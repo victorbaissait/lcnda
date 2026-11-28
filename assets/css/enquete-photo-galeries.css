@@ -58,3 +58,25 @@
 .ld-page[data-ldg-render="bw"] .ldg-th img { filter: url(#epg-bw); }
 .ld-page[data-ldg-render="ortho"] .ldg-th img { filter: url(#epg-ortho); }
 .ldg-gal { white-space: nowrap; }
+
+/* 🕘 les versions d'un drapeau : le badge des cartes, la frise (de la plus ancienne à la plus récente) ; une version sans image : une place
+   vide (fond de l'app, bord pointillé : lisible en mode sombre) avec « ↗ Voir sur Wikimedia Commons » */
+.epg-nv { align-self: flex-start; font-size: 11px; padding: 0 6px; white-space: nowrap; }
+.epg-tl { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--line-color, #d6d6d6); display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.epg-tl-it { position: relative; display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; align-items: start; min-width: 0; }
+.epg-tl-it::before { content: ''; position: absolute; left: -20px; top: 10px; width: 10px; height: 10px; border-radius: 50%; background: var(--blue-bright, #055dff); }
+.epg-tl-it.is-deprecated::before { background: var(--muted, #888); }
+.epg-tl-it.is-deprecated .epg-tl-img { opacity: .75; }
+.epg-tl-img { display: grid; place-items: center; min-height: 90px; background: #f3f3f3; border-radius: 6px; padding: 4px; min-width: 0; }
+.epg-tl-img img { max-width: 100%; max-height: 110px; object-fit: contain; }
+.epg-tl-ph { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; min-height: 82px; padding: 4px; text-align: center; border: 1px dashed var(--line-color, #c8c8c8); border-radius: 4px; background: var(--paper, #fbfbfb); overflow-wrap: anywhere; font-size: 12px; }
+.epg-tl-img:has(.epg-tl-ph) { background: transparent; padding: 0; }
+.epg-tl-ph-ico { font-size: 22px; opacity: .45; }
+.epg-tl-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+.epg-tl-when { font-size: 15px; color: var(--blue-bright, #055dff); }
+.epg-tl-note, .epg-tl-dep { margin: 0; }
+.epg-tl-dep { color: var(--muted, #666); }
+.epg-tl-links { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.epg-tl-shade { margin: 0; }
+@media (max-width: 600px) { .epg-tl-it { grid-template-columns: minmax(0, 1fr); } .epg-tl-img { max-width: 220px; } }
+.ldg-vers { white-space: nowrap; }

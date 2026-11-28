@@ -11,7 +11,12 @@ process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '
  *     sortes, recherche, pays ; Noir et blanc / photo ancienne changent le rendu ; ⚖ comparer avec un morceau découpé de la photo
  *     (même rendu) ; ＋ Indice → « Supposé » avec pas avant / pas après ; mode consultation : ni Installer ni ＋ Indice ; 390 px : rien
  *     ne déborde ; aucune erreur JS.
- * Noms inventés (Valombre, Pré-Vert, Clairmont).
+ *  3. 🕘 Les versions (index livré assets/vendor/flag-icons/versions.json pour les pays ; lignes datées du pack pour les autres) :
+ *     badge « N versions » ; « 🕘 Toutes les versions (N) » → la frise (de la plus ancienne à la plus récente, « 1830–1958 », « 2020–… ») ;
+ *     sans pack : une place vide + « ↗ Voir sur Wikimedia Commons » ; avec le pack : l'image (même nom de fichier Commons) ;
+ *     un propriétaire inventé à 3 versions dont une dépréciée ; les rendus ; ＋ Indice (pas avant / pas après = ses années) ;
+ *     la phrase sur les changements de nuance ; mode consultation ; 390 px.
+ * Noms inventés (Valombre, Pré-Vert, Clairmont, Brumecourt).
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -41,13 +46,22 @@ function fixturePack() {
         'Flag of Valombre (1814-1830).svg': [svg('#ffffff', '#ff0000'), 'Public domain', 'Atelier fictif', ''],
         'Flag of Pre-Vert.svg': [svg('#0000ff', '#ffff00'), 'CC BY-SA 4.0', 'Dessinateur fictif', 'https://creativecommons.org/licenses/by-sa/4.0'],
         'Flag of Clairmont.svg': [svg('#00aa00', '#ffffff'), 'CC0', 'Graveur fictif', ''],
+        'Flag of Brumecourt (1600-1700).svg': [svg('#ff0000', '#ffffff'), 'Public domain', 'Héraut fictif', ''],
+        'Flag of Brumecourt (1700-1789).svg': [svg('#ff0000', '#0000ff'), 'Public domain', 'Héraut fictif', ''],
+        'Flag of Brumecourt.svg': [svg('#0000ff', '#ffffff'), 'CC0', 'Héraut fictif', ''],
+        'Flag of France (1790–1794).svg': [svg('#ffffff', '#0000ff'), 'Public domain', 'Atelier fictif', ''],
     };
     const rows = [['Q900001', 'Drapeau de Valombre', 'historique', 1814, 1830, 'Valombre', 'fr', 'Flag of Valombre (1814-1830).svg', 'drapeau d’un royaume inventé'],
         ['Q900002', 'Bannière de Pré-Vert', 'region', null, null, 'Pré-Vert', 'fr', 'Flag of Pre-Vert.svg', ''],
         ['Q900003', 'Drapeau de Clairmont', 'ville', 1901, null, 'Clairmont', 'be', 'Flag of Clairmont.svg', ''],
-        ['Q900004', 'Sans image gardée', 'ville', null, null, '', 'fr', 'Missing.svg', '']];
+        ['Q900004', 'Sans image gardée', 'ville', null, null, '', 'fr', 'Missing.svg', ''],
+        // les colonnes ajoutées pour les versions (iso, périodes) : un propriétaire inventé à 3 versions (une dépréciée), et une ancienne version d'un pays
+        ['Q900005', 'Drapeau de Brumecourt', 'region', 1600, 1700, 'Brumecourt', 'lu', 'Flag of Brumecourt (1600-1700).svg', '', '', [[1600, 1700, 'n']]],
+        ['Q900005', 'Drapeau de Brumecourt', 'region', 1700, 1789, 'Brumecourt', 'lu', 'Flag of Brumecourt (1700-1789).svg', '', '', [[1700, 1789, 'd']]],
+        ['Q900005', 'Drapeau de Brumecourt', 'region', 1960, null, 'Brumecourt', 'lu', 'Flag of Brumecourt.svg', '', '', [[1960, null, 'p']]],
+        ['Q142', 'France', 'autre', 1790, 1794, '', 'fr', 'Flag of France (1790–1794).svg', '', 'fr', [[1790, 1794, 'n']]]];
     return { source: 'essai', licence: 'Données CC0 1.0 (Wikidata) ; images voir chaque image', url: 'https://www.wikidata.org/wiki/Wikidata:Copyright', built: '2026-11-28',
-        family: 'flags', cols: ['q', 'nom', 'cat', 'de', 'a', 'lieu', 'pays', 'fichier', 'desc'], rows, imgs, cats: {}, skipped: {} };
+        family: 'flags', cols: ['q', 'nom', 'cat', 'de', 'a', 'lieu', 'pays', 'fichier', 'desc', 'iso', 'periodes'], rows, imgs, cats: {}, skipped: {} };
 }
 
 async function browserPart(out) {
@@ -96,6 +110,22 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
             frSrc: document.querySelector(`${g} [data-epg-it="fi-fr"] img`)?.getAttribute('src') || '' }), G);
         await shot('gal-avant.png');
 
+        /* 🕘 les versions, sans pack : le badge, « Toutes les versions (N) », la frise (places vides + ↗ Commons ; aujourd'hui : le drapeau livré) */
+        const TL = 'dialog[data-epg-versions][open]';
+        const readTl = () => p.evaluate(s => { const d = document.querySelector(s); return { key: d.dataset.epgVersions, title: d.querySelector('h2').textContent,
+            items: [...d.querySelectorAll('[data-epg-v]')].map(li => ({ i: Number(li.dataset.epgV), when: li.querySelector('[data-epg-when]').textContent, img: li.querySelector('.epg-tl-img img')?.getAttribute('src') || '',
+                filter: li.querySelector('.epg-tl-img img')?.style.filter || '', ph: !!li.querySelector('[data-epg-ph]'), phLink: li.querySelector('[data-epg-ph] a')?.getAttribute('href') || '', phText: li.querySelector('[data-epg-ph]')?.textContent || '',
+                dep: li.classList.contains('is-deprecated') && !!li.querySelector('[data-epg-dep]'), links: [...li.querySelectorAll('.epg-tl-links a')].map(a => a.getAttribute('href')), clue: !!li.querySelector('[data-epg-vclue]'), text: li.textContent })),
+            shade: d.querySelector('[data-epg-shade]')?.textContent || '', hint: d.textContent }; }, TL);
+        out.vBadges = await p.evaluate(g => ({ fr: document.querySelector(`${g} [data-epg-it="fi-fr"] [data-epg-nv]`)?.textContent || '', n: document.querySelectorAll(`${g} [data-epg-nv]`).length, cards: document.querySelectorAll(`${g} [data-epg-it]`).length }), G);
+        await p.click(`${G} [data-epg-it="fi-fr"]`); await p.waitForSelector(`${G} [data-epg-vers]`);
+        out.vBtn = await p.$eval(`${G} [data-epg-vers]`, b => b.textContent);
+        await p.click(`${G} [data-epg-vers]`); await p.waitForSelector(TL);
+        out.vFr = await readTl();
+        await shot('gal-versions-sans-pack.png');
+        await p.evaluate(s => document.querySelector(s).close(), TL);
+        out.vIndex = JSON.parse(fs.readFileSync(path.join(appRoot, 'assets/vendor/flag-icons/versions.json'), 'utf8')).fr;
+
         /* installer le pack (servi par le dossier des essais, comme une version GitHub) */
         await p.click(`${G} [data-gp-install="tv-flags"]`);
         await p.waitForSelector(`${G} [data-epg-cat="historique"]`, { timeout: 30000 }) // la galerie s'est rechargée : les sortes du pack sont là
@@ -118,6 +148,23 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
         await p.click(`${G} [data-epg-cat="region"]`); await p.selectOption(`${G} [data-epg-where]`, 'cc:fr'); await sleep(150);
         out.region = await names();
         await p.selectOption(`${G} [data-epg-where]`, ''); await p.click(`${G} [data-epg-cat="historique"]`); await sleep(100);
+
+        /* 🕘 avec le pack : l'ancienne version de la France prend son image (même fichier Commons) ; Brumecourt : 3 versions, une dépréciée */
+        await p.click(`${G} [data-epg-cat=""]`); await p.fill(`${G} [data-epg-q]`, ''); await sleep(100);
+        await p.click(`${G} [data-epg-it="fi-fr"]`); await p.click(`${G} [data-epg-vers]`); await p.waitForSelector(TL);
+        out.vFrPack = await readTl();
+        await p.evaluate(s => document.querySelector(s).close(), TL);
+        await p.fill(`${G} [data-epg-q]`, 'brumecourt'); await sleep(150);
+        out.vBrBadges = await p.$$eval(`${G} [data-epg-it]`, bs => bs.map(b => b.querySelector('[data-epg-nv]')?.textContent || ''));
+        await p.click(`${G} [data-epg-it]`); await p.click(`${G} [data-epg-vers]`); await p.waitForSelector(TL);
+        out.vBr = await readTl();
+        await p.click(`${TL} [data-epg-mode="bw"]`); out.vBrBw = (await readTl()).items.map(x => x.filter);
+        await p.click(`${TL} [data-epg-mode="ortho"]`); out.vBrOrtho = (await readTl()).items.map(x => x.filter);
+        out.vBrWhy = await p.$eval(`${TL} [data-epg-why]`, e => !e.hidden);
+        await p.click(`${TL} [data-epg-mode="color"]`);
+        await shot('gal-versions.png');
+        await p.evaluate(s => document.querySelector(s).close(), TL);
+        await p.fill(`${G} [data-epg-q]`, ''); await p.click(`${G} [data-epg-cat="historique"]`); await sleep(100); // comme avant : Historiques
 
         /* les rendus : la grille (filtre SVG) et le canevas (le même calcul) */
         const filt = () => p.$eval(`${G} [data-epg-it] img`, i => i.style.filter || '');
@@ -148,6 +195,17 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
         const got = await p.evaluate(id => window.LCNDA_APP.api('ep', { op: 'get', id }), q.id);
         out.clue = got.inquiry.clues.map(c => [c.text, c.certainty, c.date_from, c.date_to]).find(c => /Valombre/.test(c[0])) || null;
 
+        /* ＋ Indice depuis une version : la 1re de Brumecourt (1600–1700) ; la galerie et la frise se ferment */
+        await p.evaluate(() => window.LCNDA_EXT.enquetePhotoGalleries.open('flags', { filter: { q: 'Brumecourt' }, api: window.LCNDA_EXT.enquetePhoto.current.api() }));
+        await p.waitForSelector(`${G} [data-epg-it]`); await p.click(`${G} [data-epg-it]`); await p.click(`${G} [data-epg-vers]`); await p.waitForSelector(TL);
+        await p.click(`${TL} [data-epg-v="1"] [data-epg-vclue]`);
+        await p.waitForSelector('dialog.h-modal[open] [name="date_to"]', { timeout: 8000 }); await sleep(200);
+        out.vClueForm = await p.evaluate(() => { const f = document.querySelector('dialog.h-modal[open]'); return { text: f.querySelector('[name="text"]').value, from: f.querySelector('[name="date_from"]').value, to: f.querySelector('[name="date_to"]').value,
+            galOpen: document.querySelectorAll('dialog[data-epg][open], dialog[data-epg-versions][open]').length }; });
+        await p.click('dialog.h-modal[open] button[type="submit"]'); await sleep(1300);
+        const got2 = await p.evaluate(id => window.LCNDA_APP.api('ep', { op: 'get', id }), q.id);
+        out.vClue = got2.inquiry.clues.map(c => [c.text, c.certainty, c.date_from, c.date_to]).find(c => /Brumecourt/.test(c[0])) || null;
+
         /* une autre famille, pas installée : « 📦 Installer » et un état vide ; le choix d'une étape (filter = clé du groupe) */
         await p.evaluate(() => window.LCNDA_EXT.enquetePhotoGalleries.open('decorations', { api: window.LCNDA_EXT.enquetePhoto.current.api() }));
         await p.waitForSelector('dialog[data-epg="decorations"] [data-epg-offer]', { timeout: 10000 }); await sleep(300);
@@ -167,6 +225,14 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
             return { page: document.documentElement.scrollWidth <= window.innerWidth, dlg: d.scrollWidth <= d.clientWidth + 1, bad }; }, G);
         await shot('gal-390.png');
         await p.evaluate(() => document.querySelectorAll('dialog[data-epg]').forEach(d => d.close()));
+        out.narrowTl = [];
+        for (const key of ['cc:fr', 'q:Q900005']) {
+            await p.evaluate(k => window.LCNDA_EXT.enquetePhotoGalleries.openVersions(k, { api: window.LCNDA_EXT.enquetePhoto.current.api() }), key); await p.waitForSelector(TL); await sleep(300);
+            out.narrowTl.push(await p.evaluate(s => { const d = document.querySelector(s), bad = [...d.querySelectorAll('*')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > window.innerWidth + 1 || r.left < -1); }).map(e => e.className || e.tagName).slice(0, 5);
+                return { page: document.documentElement.scrollWidth <= window.innerWidth, dlg: d.scrollWidth <= d.clientWidth + 1, bad }; }, TL));
+            if (key === 'cc:fr') await shot('gal-versions-390.png');
+            await p.evaluate(s => document.querySelector(s).close(), TL);
+        }
         await p.evaluate(() => window.LCNDA_EXT.enquetePhotoGalleries.openHub(window.LCNDA_EXT.enquetePhoto.current.api())); await sleep(400);
         out.hub = await p.evaluate(() => ({ tiles: document.querySelectorAll('dialog[open] [data-epg-fam]').length, over: document.documentElement.scrollWidth > window.innerWidth }));
         await p.evaluate(() => document.querySelectorAll('dialog[open]:not(.ep-dlg)').forEach(d => d.close()));
@@ -180,6 +246,9 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
         await p.evaluate(() => window.LCNDA_EXT.enquetePhotoGalleries.open('flags', window.LCNDA_EXT.enquetePhoto.current.api()));
         await p.waitForSelector(`${G} [data-epg-it]`); await p.click(`${G} [data-epg-it]`); await sleep(200);
         out.kioskFlags = await p.evaluate(g => ({ clue: !!document.querySelector(`${g} [data-epg-clue]`), cmp: !!document.querySelector(`${g} [data-epg-cmp]`), remove: !!document.querySelector(`${g} [data-gp-remove]`) }), G);
+        await p.evaluate(() => window.LCNDA_EXT.enquetePhotoGalleries.openVersions('q:Q900005', { api: window.LCNDA_EXT.enquetePhoto.current.api() })); await p.waitForSelector(TL);
+        out.kioskTl = await p.evaluate(s => ({ n: document.querySelectorAll(`${s} [data-epg-v]`).length, clue: !!document.querySelector(`${s} [data-epg-vclue]`) }), TL);
+        await p.evaluate(s => document.querySelector(s).close(), TL);
         out.errs = errs;
     } finally { await browser.close(); proc.kill(); fs.rmSync(tmp, { recursive: true, force: true }); }
 }
@@ -261,6 +330,47 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
         b('mode consultation : on regarde et on compare ; ni « 📦 Installer », ni ＋ Indice, ni 🗑', () => {
             assert.equal(out.kioskDeco.install, false); assert.match(out.kioskDeco.note, /Mode consultation/);
             assert.equal(out.kioskFlags.clue, false); assert.equal(out.kioskFlags.cmp, true); assert.equal(out.kioskFlags.remove, false);
+        });
+        const yearsOf = w => w.split('–').map(x => (x === '…' ? null : Number(x)));
+        b('🕘 sans pack : badge « N versions » sur la France (pas sur toutes les cartes), « Toutes les versions (N) », la frise de la plus ancienne à la plus récente (« 1830–1958 », « 2020–… »)', () => {
+            const N = out.vIndex.v.length; assert.ok(N >= 3, String(N));
+            assert.equal(out.vBadges.fr, `🕘 ${N} versions`); assert.ok(out.vBadges.n > 10 && out.vBadges.n < out.vBadges.cards, JSON.stringify(out.vBadges));
+            assert.equal(out.vBtn, `🕘 Toutes les versions (${N})`);
+            assert.equal(out.vFr.key, 'cc:fr'); assert.match(out.vFr.title, /France/); assert.equal(out.vFr.items.length, N);
+            assert.deepEqual(out.vFr.items.map(x => x.i), out.vFr.items.map((_, i) => i + 1));
+            const firsts = out.vFr.items.map(x => yearsOf(x.when)[0] ?? yearsOf(x.when)[1]); assert.deepEqual(firsts, [...firsts].sort((a, b) => a - b), 'de la plus ancienne à la plus récente');
+            assert.deepEqual(out.vFr.items.map(x => x.when), out.vIndex.v.map(([f, t]) => (f != null && t != null ? `${f}–${t}` : f != null ? `${f}–…` : `…–${t}`)));
+            assert.ok(out.vFr.items.some(x => x.when === '1830–1958'), 'la version 1830–1958'); assert.equal(out.vFr.items.at(-1).when, '2020–…');
+            assert.match(out.vFr.items[0].text, /version 1 sur \d+/);
+        });
+        b('🕘 sans pack : une place vide avec « ↗ Voir sur Wikimedia Commons » (adresse du fichier) ; la version d’aujourd’hui : le drapeau livré ; la phrase sur les nuances', () => {
+            const ph = out.vFr.items.filter(x => x.ph); assert.equal(ph.length, out.vFr.items.length - 1);
+            const v1815 = out.vFr.items.find(x => x.when === '1815–1830'); assert.ok(v1815 && v1815.ph && !v1815.img, JSON.stringify(v1815));
+            assert.match(v1815.phText, /↗ Voir sur Wikimedia Commons/); assert.equal(v1815.phLink, 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent('Flag_of_France_(1814–1830).svg'));
+            assert.ok(ph.every(x => /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(x.phLink)));
+            assert.equal(out.vFr.items.at(-1).img, 'assets/vendor/flag-icons/4x3/fr.svg'); assert.ok(out.vFr.items.at(-1).links.includes('https://www.wikidata.org/wiki/Q142'));
+            assert.match(out.vFr.shade, /changement de nuance/); assert.match(out.vFr.hint, /pack des drapeaux/);
+        });
+        b('🕘 avec le pack : l’image d’une ancienne version (même nom de fichier Commons) ; Brumecourt : 3 versions, dans l’ordre, la dépréciée signalée, ↗ Commons et ↗ Wikidata', () => {
+            const v = out.vFrPack.items.find(x => x.when === '1790–1794'); assert.ok(v && !v.ph && /^data:image\/svg\+xml;base64,/.test(v.img), JSON.stringify(v)); assert.match(v.text, /Atelier fictif/);
+            assert.ok(v.links.some(h => /commons\.wikimedia\.org\/wiki\/File:Flag_of_France_\(1790%E2%80%931794\)\.svg/.test(h)), v.links.join(' '));
+            assert.equal(out.vFrPack.items.find(x => x.when === '1815–1830').ph, true, 'pas dans le pack : toujours la place vide');
+            assert.deepEqual(out.vBrBadges, ['🕘 3 versions', '🕘 3 versions', '🕘 3 versions']);
+            assert.equal(out.vBr.key, 'q:Q900005'); assert.deepEqual(out.vBr.items.map(x => x.when), ['1600–1700', '1700–1789', '1960–…']);
+            assert.ok(out.vBr.items.every(x => /^data:image\/svg\+xml;base64,/.test(x.img) && !x.ph));
+            assert.deepEqual(out.vBr.items.map(x => x.dep), [false, true, false]); assert.match(out.vBr.items[1].text, /déprécié/);
+            assert.ok(out.vBr.items.every(x => x.links.includes('https://www.wikidata.org/wiki/Q900005') && x.links.some(h => /Flag_of_Brumecourt/.test(h))));
+        });
+        b('🕘 la frise suit les rendus : Noir et blanc / Comme sur une photo ancienne (filtres de la galerie), et l’explication', () => {
+            assert.ok(out.vBrBw.every(f => /epg-bw/.test(f)), out.vBrBw.join()); assert.ok(out.vBrOrtho.every(f => /epg-ortho/.test(f))); assert.equal(out.vBrWhy, true);
+        });
+        b('🕘 ＋ Indice depuis une version : pas avant 1600, pas après 1700, « Supposé » ; la galerie et la frise se ferment', () => {
+            assert.equal(out.vClueForm.text, 'Drapeau ressemblant : Drapeau de Brumecourt, en usage 1600–1700'); assert.equal(out.vClueForm.from, '1600'); assert.equal(out.vClueForm.to, '1700'); assert.equal(out.vClueForm.galOpen, 0);
+            assert.ok(out.vClue, 'indice enregistré'); assert.equal(out.vClue[1], 'supposed'); assert.equal(out.vClue[2], 1600); assert.equal(out.vClue[3], 1700);
+        });
+        b('🕘 390 px, sombre : la frise ne déborde pas (France, Brumecourt) ; mode consultation : la frise se lit, sans ＋ Indice', () => {
+            for (const n of out.narrowTl) { assert.equal(n.page, true); assert.equal(n.dlg, true, JSON.stringify(n)); assert.deepEqual(n.bad, []); }
+            assert.equal(out.narrowTl.length, 2); assert.equal(out.kioskTl.n, 3); assert.equal(out.kioskTl.clue, false);
         });
         b('aucune erreur JS', () => assert.deepEqual(out.errs, []));
     }

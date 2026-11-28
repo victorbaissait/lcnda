@@ -84,7 +84,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/atelier-plus2.css?v=2">
     <link rel="stylesheet" href="assets/css/atelier-plus3.css?v=1">
     <link rel="stylesheet" href="assets/css/enquete-photo.css?v=7">
-    <link rel="stylesheet" href="assets/css/enquete-photo-galeries.css?v=5">
+    <link rel="stylesheet" href="assets/css/enquete-photo-galeries.css?v=6">
     <link rel="stylesheet" href="assets/css/albums.css?v=3">
     <link rel="stylesheet" href="assets/css/photomaps.css?v=9">
     <link rel="stylesheet" href="assets/css/shortcuts.css?v=4">
@@ -1373,7 +1373,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-sidegroups.js?v=17" defer></script>
 <script src="assets/js/app-reordonner.js?v=3" defer></script>
 <script src="assets/js/app-listes.js?v=73" defer></script>
-<script src="assets/js/app-listes-donnees.js?v=22" defer></script>
+<script src="assets/js/app-listes-donnees.js?v=23" defer></script>
 <script src="assets/js/app-carte-fiche.js?v=3" defer></script><!-- 🗺 la fiche d'un point de carte (bulle, 📌 panneau, feuille en bas), sans quitter la carte -->
 <script src="assets/js/app-listes-themes.js?v=11" defer></script><!-- 🗂 Listes → Données par thème (20 thèmes), recherche sur toutes les listes ; Réglages → 🧰 Listes de données -->
 <script src="assets/js/app-listes-reunies.js?v=8" defer></script><!-- 🔀 listes réunies (🌋 Séismes réunis) : plusieurs sources, sans doublons -->
@@ -1832,13 +1832,13 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-enquete-photo-core.js?v=4" defer></script>
 <script src="assets/js/heritage-enquete-photo-guides-data.js?v=1" defer></script>
 <script src="assets/js/heritage-enquete-photo-guides.js?v=1" defer></script>
-<script src="assets/js/heritage-enquete-photo-galeries.js?v=3" defer></script><!-- 🖼 galeries d'images des guides (drapeaux livrés, le reste en packs tv-* à la demande) -->
+<script src="assets/js/heritage-enquete-photo-galeries.js?v=4" defer></script><!-- 🖼 galeries d'images des guides (drapeaux livrés, le reste en packs tv-* à la demande) -->
 <script src="assets/js/heritage-enquete-photo.js?v=4" defer></script>
 <script src="assets/js/heritage-enquete-photo-aides.js?v=4" defer></script>
 <script src="assets/js/heritage-enquete-photo-plus.js?v=1" defer></script>
 <script src="assets/js/heritage-enquete-photo-suite.js?v=2" defer></script>
 <script src="assets/js/heritage-enquete-photo-classement.js?v=1" defer></script>
-<script src="assets/js/app-listes-galeries.js?v=2" defer></script><!-- 🚩 Drapeaux et les autres galeries, 📚 repères, 📜 mots anciens et latin, 👔 tenues : en listes de données (Listes et 📊 Données) -->
+<script src="assets/js/app-listes-galeries.js?v=3" defer></script><!-- 🚩 Drapeaux et les autres galeries, 📚 repères, 📜 mots anciens et latin, 👔 tenues : en listes de données (Listes et 📊 Données) -->
 <script>
 (function () {
     var toggle = document.getElementById('lightbox-tag-toggle');

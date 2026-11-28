@@ -12,8 +12,11 @@ process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '
  *     🔎 Ouvrir dans la galerie (filtrée) ; 📎 🧺 au bout des lignes ; crédits (flag-icons MIT, Wikidata CC0) ;
  *   - 🎖 Décorations : pas installé → l'écran « 📦 Installer » du moteur ; installer → ses lignes ;
  *   - les guides : toutes leurs lignes, période, recherche, 🔎 vers la galerie du groupe ;
+ *   - 🕘 les versions : la colonne « Versions » (nombre), « 🕘 Versions » au bout des lignes (la frise de la galerie), l'affichage
+ *     « 🕘 Toutes les versions » (une ligne par version : propriétaire, années, n°) où 📅 Période trouve la bonne version (France 1830–1958
+ *     en 1900, d'après l'index livré ; Brumecourt, inventé, 3 versions dont une dépréciée) ; au départ : un drapeau par ligne ;
  *   - mode consultation : rien à installer ; 390 px sombre : rien ne déborde ; aucune erreur JS.
- * Noms inventés (Valombre, Pré-Vert, Clairmont, ordre de la Licorne d'argent).
+ * Noms inventés (Valombre, Pré-Vert, Clairmont, Brumecourt, ordre de la Licorne d'argent).
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -33,15 +36,21 @@ let fails = 0, passed = 0;
 const t = async (name, fn) => { try { await fn(); passed++; console.log('✓ ' + name); } catch (e) { fails++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 8).join('\n  ')); } };
 
 const svg = (a, b) => 'data:image/svg+xml;base64,' + Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="${a}"/><rect width="1.5" height="2" fill="${b}"/></svg>`).toString('base64');
-const COLS = ['q', 'nom', 'cat', 'de', 'a', 'lieu', 'pays', 'fichier', 'desc'];
+const COLS = ['q', 'nom', 'cat', 'de', 'a', 'lieu', 'pays', 'fichier', 'desc', 'iso', 'periodes'];
 const pack = (family, rows, imgs) => ({ source: 'essai', licence: 'Données CC0 1.0 (Wikidata) ; images voir chaque image', url: 'https://www.wikidata.org/wiki/Wikidata:Copyright', built: '2026-11-28', family, cols: COLS, rows, imgs, cats: {}, skipped: {} });
 const flagsPack = () => pack('flags', [
     ['Q900001', 'Drapeau de Valombre', 'historique', 1814, 1830, 'Valombre', 'fr', 'Flag of Valombre (1814-1830).svg', 'drapeau d’un royaume inventé'],
     ['Q900002', 'Bannière de Pré-Vert', 'region', null, null, 'Pré-Vert', 'fr', 'Flag of Pre-Vert.svg', ''],
-    ['Q900003', 'Drapeau de Clairmont', 'ville', 1901, null, 'Clairmont', 'be', 'Flag of Clairmont.svg', '']], {
+    ['Q900003', 'Drapeau de Clairmont', 'ville', 1901, null, 'Clairmont', 'be', 'Flag of Clairmont.svg', ''],
+    // les colonnes des versions (iso, périodes) : un propriétaire inventé à 3 versions, dont une dépréciée
+    ['Q900005', 'Drapeau de Brumecourt', 'region', 1600, 1700, 'Brumecourt', 'lu', 'Flag of Brumecourt (1600-1700).svg', '', '', [[1600, 1700, 'n']]],
+    ['Q900005', 'Drapeau de Brumecourt', 'region', 1700, 1789, 'Brumecourt', 'lu', 'Flag of Brumecourt (1700-1789).svg', '', '', [[1700, 1789, 'd']]],
+    ['Q900005', 'Drapeau de Brumecourt', 'region', 1960, null, 'Brumecourt', 'lu', 'Flag of Brumecourt.svg', '', '', [[1960, null, 'p']]]], {
     'Flag of Valombre (1814-1830).svg': [svg('#ffffff', '#ff0000'), 'Public domain', 'Atelier fictif', ''],
     'Flag of Pre-Vert.svg': [svg('#0000ff', '#ffff00'), 'CC BY-SA 4.0', 'Dessinateur fictif', 'https://creativecommons.org/licenses/by-sa/4.0'],
-    'Flag of Clairmont.svg': [svg('#00aa00', '#ffffff'), 'CC0', 'Graveur fictif', ''] });
+    'Flag of Clairmont.svg': [svg('#00aa00', '#ffffff'), 'CC0', 'Graveur fictif', ''],
+    'Flag of Brumecourt (1600-1700).svg': [svg('#ff0000', '#ffffff'), 'Public domain', 'Héraut fictif', ''], 'Flag of Brumecourt (1700-1789).svg': [svg('#ff0000', '#0000ff'), 'Public domain', 'Héraut fictif', ''],
+    'Flag of Brumecourt.svg': [svg('#0000ff', '#ffffff'), 'CC0', 'Héraut fictif', ''] });
 const decoPack = () => pack('decorations', [
     ['Q900101', 'Ordre de la Licorne d’argent', 'ordre', 1802, null, '', 'fr', 'Licorne.svg', ''],
     ['Q900102', 'Médaille de Valombre', 'medaille', 1870, 1871, 'Valombre', 'fr', 'Medaille Valombre.svg', '']], {
@@ -118,7 +127,7 @@ require 'lib/bootstrap.php'; $pdo = db(); $pdo->exec("INSERT INTO persons(id,fir
             const before = nOf(await count());
             await p.click('[data-ldg-offer] [data-gp-install="tv-flags"]');
             await p.waitForSelector('[data-ldg-installed]', { timeout: 30000 });
-            await waitCount(new RegExp(`^${(before + 3).toLocaleString('fr-FR').replace(/\s/g, '\\s')} lignes$`));
+            await waitCount(new RegExp(`^${(before + flagsPack().rows.length).toLocaleString('fr-FR').replace(/\s/g, '\\s')} lignes$`));
             await open('epg_flags', { q: 'Valombre' }); await waitCount(/^1 ligne$/);
             const r = await p.evaluate(() => { const tr = document.querySelector('.ld-table tbody tr'); return { t: tr.textContent, links: [...tr.querySelectorAll('.ld-links a')].map(a => a.getAttribute('href')), img: tr.querySelector('.ldg-th img')?.getAttribute('src') || '' }; });
             assert.match(r.t, /Drapeau de Valombre/); assert.match(r.t, /Ancien/); assert.match(r.t, /1814/); assert.match(r.t, /1830/); assert.match(r.t, /Public domain/); assert.match(r.t, /Atelier fictif/);
@@ -139,6 +148,52 @@ require 'lib/bootstrap.php'; $pdo = db(); $pdo->exec("INSERT INTO persons(id,fir
             await open('epg_flags', { crit: [{ key: 'country', kind: 'enum', values: ['Pays-Bas'] }], period: { mode: 'in', from: 1820, to: 1820 } }); await waitCount(/^1 ligne$/); // un pays dont le dessin date d'avant 1820
             await open('epg_flags', { q: 'pré-vert' }); await waitCount(/^1 ligne$/); assert.match(await p.textContent('.ld-table tbody'), /Bannière de Pré-Vert/);
             assert.ok(await p.$('[data-ld-period]'), '📅 Période'); assert.equal(await p.$('[data-ld-near]'), null, 'pas de coordonnées : pas de 📍 Autour de…');
+        });
+
+        const FR = [{ key: 'cat', kind: 'enum', values: ['Pays'] }, { key: 'country', kind: 'enum', values: ['France'] }]; // (« France » dans la recherche trouverait aussi la Réunion : « Flag of France.svg » depuis 1794)
+        const FR_V = JSON.parse(fs.readFileSync(path.join(appRoot, 'assets/vendor/flag-icons/versions.json'), 'utf8')).fr.v.length;
+        await t('🕘 colonne « Versions » (nombre) et « 🕘 Versions » au bout des lignes qui en ont plusieurs ; la frise s’ouvre (sans ＋ Indice hors enquête)', async () => {
+            await open('epg_flags', { q: 'Brumecourt' }); await waitCount(/^3 lignes$/);
+            const head = await p.$$eval('.ld-table thead th', ths => ths.map(th => th.textContent.trim()));
+            assert.ok(head.some(h => /^Versions/.test(h)), head.join(' | '));
+            const col = head.findIndex(h => /^Versions/.test(h));
+            const rows = await p.evaluate(c => [...document.querySelectorAll('.ld-table tbody tr')].map(tr => ({ v: tr.children[c]?.textContent.trim(), btn: tr.querySelector('[data-ldg-vers]')?.textContent || '' })), col);
+            assert.deepEqual(rows.map(r => r.v), ['3', '3', '3']); assert.ok(rows.every(r => /🕘 Versions/.test(r.btn)), JSON.stringify(rows));
+            await open('epg_flags', { q: 'Clairmont' }); await waitCount(/^1 ligne$/);
+            assert.equal(await p.$('.ld-table tbody tr [data-ldg-vers]'), null, 'une seule version : pas de 🕘');
+            assert.equal(await p.evaluate(c => document.querySelector('.ld-table tbody tr').children[c].textContent.trim(), col), '1');
+            await open('epg_flags', { crit: [{ key: 'cat', kind: 'enum', values: ['Pays'] }], q: 'France' }); await waitCount(/^1 ligne$/);
+            assert.equal(await p.evaluate(c => document.querySelector('.ld-table tbody tr').children[c].textContent.trim(), col), String(FR_V));
+            await p.click('.ld-table tbody tr [data-ldg-vers]');
+            await p.waitForSelector('dialog[data-epg-versions="cc:fr"][open] [data-epg-v]', { timeout: 15000 });
+            const tl = await p.evaluate(() => { const d = document.querySelector('dialog[data-epg-versions][open]'); return { n: d.querySelectorAll('[data-epg-v]').length, clue: !!d.querySelector('[data-epg-vclue]'), whens: [...d.querySelectorAll('[data-epg-when]')].map(x => x.textContent) }; });
+            assert.equal(tl.n, FR_V); assert.equal(tl.clue, false); assert.ok(tl.whens.includes('1830–1958')); assert.equal(tl.whens.at(-1), '2020–…');
+            await shot('ldg-versions.png');
+            await p.evaluate(() => document.querySelectorAll('dialog[data-epg-versions]').forEach(d => d.close()));
+        });
+
+        await t('🕘 « Toutes les versions » : une ligne par version ; 📅 Période trouve la France de 1830–1958 en 1900, la version dépréciée de Brumecourt en 1750 ; au départ un drapeau par ligne', async () => {
+            await open('epg_flags'); await pageReady('epg_flags'); const one = nOf(await waitCount(/lignes$/));
+            assert.equal(await p.$eval('[data-ld-dview="flags"]', b => b.getAttribute('aria-pressed')), 'true', 'au départ : un drapeau par ligne');
+            await p.click('[data-ld-dview="versions"]'); await p.waitForFunction(() => document.querySelector('[data-ld-dview="versions"]')?.getAttribute('aria-pressed') === 'true');
+            await p.waitForFunction(n => Number((document.querySelector('[data-ld-count]')?.textContent || '').replace(/\D/g, '')) > n, one, { timeout: 30000 });
+            const all = nOf(await count()); assert.ok(all > one + 300, `${one} → ${all}`);
+            const head = await p.$$eval('.ld-table thead th', ths => ths.map(th => th.textContent.trim()).join(' | '));
+            assert.match(head, /Version n°/); assert.match(head, /Années/); assert.match(head, /Rang sur Wikidata/);
+            await open('epg_flags', { dview: 'versions', crit: FR, period: { mode: 'in', from: 1900, to: 1900 } }); await waitCount(/^1 ligne$/);
+            const fr = await p.textContent('.ld-table tbody tr'); assert.match(fr, /France/); assert.match(fr, /1830–1958/); assert.match(fr, /Normal/);
+            await open('epg_flags', { dview: 'versions', crit: FR }); assert.equal(nOf(await waitCount(/lignes?$/)), FR_V);
+            await open('epg_flags', { dview: 'versions', q: 'Brumecourt' }); await waitCount(/^3 lignes$/);
+            const br = await p.evaluate(() => [...document.querySelectorAll('.ld-table tbody tr')].map(tr => ({ t: tr.textContent, img: tr.querySelector('.ldg-th img')?.getAttribute('src') || '', vers: !!tr.querySelector('[data-ldg-vers]') })));
+            assert.ok(br.every(x => /^data:image\/svg\+xml;base64,/.test(x.img) && x.vers), JSON.stringify(br.map(x => x.img.slice(0, 20))));
+            await open('epg_flags', { dview: 'versions', q: 'Brumecourt', period: { mode: 'in', from: 1750, to: 1750 } }); await waitCount(/^1 ligne$/);
+            const dep = await p.textContent('.ld-table tbody tr'); assert.match(dep, /1700–1789/); assert.match(dep, /Déprécié/);
+            await open('epg_flags', { dview: 'versions', q: 'Brumecourt', period: { mode: 'in', from: 1990, to: 1990 } }); await waitCount(/^1 ligne$/); assert.match(await p.textContent('.ld-table tbody tr'), /1960–…/);
+            await open('epg_flags', { dview: 'versions', crit: FR, period: { mode: 'in', from: 1900, to: 1900 } }, 'donnees'); await pageReady('epg_flags'); await waitCount(/^1 ligne$/);
+            assert.equal(await p.evaluate(() => window.LCNDA_APP.state.module), 'donnees'); assert.match(await p.textContent('.ld-table tbody tr'), /1830–1958/);
+            assert.ok(await p.$('[data-ld-dview="versions"][aria-pressed="true"]'), 'le choix est là aussi dans 📊 Données');
+            await open('epg_flags', { q: 'Brumecourt' }); await waitCount(/^3 lignes$/); // de nouveau : un drapeau par ligne
+            assert.equal(await p.$eval('[data-ld-dview="flags"]', b => b.getAttribute('aria-pressed')), 'true');
         });
 
         await t('Noir et blanc / photo ancienne : les filtres de la galerie sur les vignettes, retenus', async () => {

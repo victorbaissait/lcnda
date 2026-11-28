@@ -347,7 +347,7 @@
         paintSaved(); paintChips(); await refresh();
     }
 
-    const rerun = () => { saveState(cur.d.id, cur.st); paintChips(); refresh(); };
+    const rerun = () => { saveState(cur.d.id, cur.st); if (cur.base) cur.d = viewDef(cur.base, cur.st); paintChips(); refresh(); }; // la vue choisie (👁) d'abord : son bouton s'allume tout de suite
     function paintSaved() {
         const box = ws()?.querySelector('[data-ld-saved]'), d = cur.d; if (!box || !d) return;
         const list = savedOf(d.id);

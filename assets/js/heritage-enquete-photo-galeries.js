@@ -13,8 +13,17 @@
  *    domaine public, CC0, CC BY, CC BY-SA — la licence et l'auteur de chaque image sont dans le pack).
  * Rien de la photo ni de l'enquête ne part sur Internet. Mode consultation : on regarde, rien ne s'installe ni ne s'écrit.
  *
+ * 🕘 Les versions d'un drapeau : Wikidata note chaque version comme une déclaration « drapeau » (P41) de son propriétaire (pays,
+ *   région, ville), avec « date de début » / « date de fin » et un rang (ex. France : 1101–1300 … 1830–1958 … 2020–…). Pour les pays
+ *   d'aujourd'hui, l'index est livré (assets/vendor/flag-icons/versions.json, CC0 : années, nom du fichier Commons, rang) ; pour les
+ *   autres propriétaires, les lignes datées du pack tv-flags (même élément Q). Les images des anciennes versions ne sont pas livrées :
+ *   celles du pack (même nom de fichier Commons), sinon une place vide avec « ↗ Voir sur Wikimedia Commons ». Une carte qui a plusieurs
+ *   versions porte « N versions » ; le détail : « 🕘 Toutes les versions (N) » → la frise (de la plus ancienne à la plus récente), avec
+ *   les mêmes rendus et « ＋ Indice » depuis une version (pas avant / pas après = ses années). Rien n'est inventé : « ce qui a changé »
+ *   seulement quand Wikidata le dit (légende de la déclaration).
+ *
  * window.LCNDA_EXT.enquetePhotoGalleries = {open(famille, {filter, step, api}) | open(famille, api, {filter}), openHub(api), families (les clés), FAMILIES, ALIASES, tone, renderCanvas, load, packOf,
- *   MODE_LABEL, ensureFilters, imgStyle, period, countryName} — les mêmes images en 📋 Listes / 📊 Données : app-listes-galeries.js
+ *   MODE_LABEL, ensureFilters, imgStyle, period, countryName, openVersions(clé | ligne, {api, mode, close}), commonsPage} — les mêmes images en 📋 Listes / 📊 Données : app-listes-galeries.js
  *   familles : flags, decorations, processes, vehicles, coiffes, uniforms, churches, buildings, tools, household, signs, stamps, arms ;
  *   filter : la clé d'un groupe d'étape (« voitures ») ou {cat: 'historique', q: 'France', country: 'fr'} ; open('drapeaux', …) marche aussi (ALIASES).
  * Essai : tests/test-galeries.js.
@@ -120,19 +129,62 @@
             const base = fam.shipped ? await shippedFlags().catch(() => []) : [];
             let meta = null;
             try { const r = await fetch(`assets/data/${packOf(key)}.json.gz`, {credentials: 'same-origin', cache: 'no-cache'}); if (r.ok) meta = await readGz(r); } catch (_) { meta = null; }
-            const rows = [...base];
+            const rows = [...base], imgs = meta?.imgs || {};
             if (meta && Array.isArray(meta.rows)) {
-                const imgs = meta.imgs || {};
-                for (const [q, name, cat, from, to, place, cc, file, desc] of meta.rows) {
-                    const im = imgs[file]; if (!im || !/^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,/.test(String(im[0]))) continue;
+                for (const [q, name, cat, from, to, place, cc, file, desc, iso, per] of meta.rows) { // iso, per : packs fabriqués depuis l'ajout des versions (facultatifs)
+                    const im = imgOk(imgs[file]); if (!im) continue;
                     rows.push({id: `${q}-${rows.length}`, q, name, cat, from: Number.isFinite(from) ? from : null, to: Number.isFinite(to) ? to : null, place: place || (cc ? countryName(cc) : ''), cc: cc || '', cont: '',
-                        src: im[0], lic: im[1] || '', author: im[2] || '', licurl: im[3] || '', page: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(String(file).replace(/ /g, '_'))}`, file, desc: desc || ''});
+                        src: im[0], lic: im[1] || '', author: im[2] || '', licurl: im[3] || '', page: commonsPage(file), file, desc: desc || '',
+                        iso: /^[a-z]{2}$/.test(String(iso || '')) ? iso : '', per: Array.isArray(per) ? per.filter(Array.isArray) : null});
                 }
             }
-            return {rows, installed: !!meta, meta};
+            const versions = fam.shipped ? buildVersions(rows, await versionsIndex(), imgs) : {};
+            return {rows, installed: !!meta, meta, versions};
         })().catch(e => { delete cache[key]; throw e; });
         return cache[key];
     }
+    const imgOk = im => (im && /^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,/.test(String(im[0])) ? im : null);
+    const commonsPage = f => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(String(f || '').replace(/ /g, '_'))}`;
+
+    /* ═════ 🕘 les versions : l'index livré des pays (versions.json) + les lignes datées du pack, regroupés par propriétaire ═════ */
+    let vIndex = null;
+    const versionsIndex = () => vIndex || (vIndex = fetch('assets/vendor/flag-icons/versions.json', {credentials: 'same-origin'}).then(r => (r.ok ? r.json() : {})).catch(() => ({})));
+    const yr = v => (Number.isFinite(v) ? v : null);
+    const vSort = (a, b) => ((a.from ?? a.to ?? 1e5) - (b.from ?? b.to ?? 1e5)) || ((a.to ?? 1e5) - (b.to ?? 1e5));
+    /** {clé: {key, q, cc, name, list: [{i, from, to, file, rank, note, src, lic, author, licurl, shipped}]}} ; et sur chaque ligne : vkey, nv */
+    function buildVersions(rows, vx, imgs) {
+        const groups = {}, byQ = {};
+        for (const [cc, o] of Object.entries(vx || {})) {
+            if (!o || !Array.isArray(o.v) || !o.v.length) continue;
+            if (/^Q\d+$/.test(String(o.q || ''))) byQ[o.q] = cc;
+            groups['cc:' + cc] = {key: 'cc:' + cc, q: o.q || '', cc, name: '', list: o.v.filter(Array.isArray).map(([from, to, file, rank, note]) => ({from: yr(from), to: yr(to), file: String(file || ''), rank: String(rank || ''), note: String(note || '')}))};
+        }
+        for (const r of rows) {
+            if (r.id.startsWith('fi-')) { const g = groups['cc:' + r.id.slice(3)]; if (g) { g.name = g.name || r.name; g.ship = r; r.vkey = g.key; } continue; }
+            const own = r.iso && groups['cc:' + r.iso] ? 'cc:' + r.iso : byQ[r.q] ? 'cc:' + byQ[r.q] : '';
+            const per = r.per && r.per.length ? r.per.map(([f, t, k]) => ({from: yr(f), to: yr(t), rank: String(k || '')})) : r.from != null || r.to != null ? [{from: r.from, to: r.to, rank: ''}] : [];
+            if (own) { const g = groups[own]; r.vkey = own; if (!g.list.some(v => v.file === r.file)) per.forEach(p => g.list.push({...p, file: r.file, note: ''})); continue; }
+            if (!per.length || !/^Q\d+$/.test(String(r.q || ''))) continue;
+            const g = groups['q:' + r.q] = groups['q:' + r.q] || {key: 'q:' + r.q, q: r.q, cc: r.cc, name: r.name, place: r.place, list: []};
+            per.forEach(p => { if (!g.list.some(v => v.file === r.file && v.from === p.from && v.to === p.to)) g.list.push({...p, file: r.file, note: ''}); });
+            r.vkey = g.key;
+        }
+        for (const [k, g] of Object.entries(groups)) {
+            if (k.startsWith('q:') && g.list.length < 2) { delete groups[k]; continue; }
+            g.list.sort(vSort);
+            const cur = g.ship ? [...g.list].reverse().find(v => v.to == null && v.rank !== 'd') : null; // la version d'aujourd'hui : le drapeau livré
+            g.list.forEach((v, i) => {
+                v.i = i + 1; const im = imgOk(imgs[v.file]);
+                if (im) Object.assign(v, {src: im[0], lic: im[1] || '', author: im[2] || '', licurl: im[3] || ''});
+                else if (v === cur) Object.assign(v, {src: g.ship.src, lic: g.ship.lic, author: g.ship.author, licurl: g.ship.licurl, shipped: true});
+            });
+            if (!g.name) g.name = countryName(g.cc) || g.cc.toUpperCase();
+            delete g.ship;
+        }
+        for (const r of rows) { if (r.vkey && !groups[r.vkey]) r.vkey = ''; r.nv = r.vkey ? groups[r.vkey].list.length : 1; }
+        return groups;
+    }
+
     window.addEventListener('lcnda:installs-changed', () => { Object.keys(cache).forEach(k => delete cache[k]); document.querySelectorAll('[data-epg]').forEach(dg => dg._epgReload?.()); });
 
     const period = r => (r.from != null && r.to != null ? `${r.from}–${r.to}` : r.from != null ? `${r.from}–…` : r.to != null ? `…–${r.to}` : ''); // « 1830–1848 », toujours en usage : « 1991–… »
@@ -198,7 +250,7 @@
             const list = filtered(), shown = list.slice(0, st.n), style = imgStyle(st.mode);
             $('[data-epg-grid]').innerHTML = shown.length ? shown.map(r => `<button type="button" class="epg-card${st.pick === r ? ' is-on' : ''}" data-epg-it="${esc(r.id)}" title="${esc(r.desc || r.name)}">
                 <span class="epg-img"><img src="${esc(r.src)}" alt="" loading="lazy" decoding="async" style="${style}"></span>
-                <b class="epg-name">${esc(r.name)}</b>${r.place ? `<small class="muted epg-place">${esc(r.place)}</small>` : ''}${period(r) ? `<small class="epg-when"${r.adopted ? ` title="${esc(T('Année de la version actuelle du dessin (Wikidata) : un simple changement de nuance compte aussi. Les drapeaux plus anciens sont dans « Historiques ».'))}"` : ''}>${esc(period(r))}</small>` : ''}</button>`).join('')
+                <b class="epg-name">${esc(r.name)}</b>${r.place ? `<small class="muted epg-place">${esc(r.place)}</small>` : ''}${period(r) ? `<small class="epg-when"${r.adopted ? ` title="${esc(T('Année de la version actuelle du dessin (Wikidata) : un simple changement de nuance compte aussi. Les drapeaux plus anciens sont dans « Historiques ».'))}"` : ''}>${esc(period(r))}</small>` : ''}${r.nv > 1 ? `<small class="ui-badge epg-nv" data-epg-nv>🕘 ${esc(T('{n} versions', {n: r.nv}))}</small>` : ''}</button>`).join('')
                 : empty(data.rows.length ? T('Rien ne correspond : change la recherche ou la sorte.') : T('Pas encore d’images pour cette galerie.'));
             $('[data-epg-more]').innerHTML = list.length > shown.length ? `<button type="button" class="link-button" data-epg-more-btn>${esc(T('Voir plus… ({n})', {n: list.length - shown.length}))}</button>` : `<small class="muted">${esc(T('{n} images', {n: list.length.toLocaleString('fr-FR')}))}</small>`;
         }
@@ -209,7 +261,7 @@
             box.innerHTML = `<div class="epg-big"><img src="${esc(r.src)}" alt="${esc(r.name)}" style="${imgStyle(st.mode)}" data-epg-bigimg></div>
                 <div class="epg-info"><h3>${esc(r.name)}</h3>${p ? `<span class="ui-badge is-date">${esc(fam.useTo ? T('en usage {p}', {p}) : p)}</span>` : ''}${r.place ? `<p class="muted">${esc(r.place)}</p>` : ''}${r.desc ? `<p><small>${esc(r.desc)}</small></p>` : ''}
                     <p class="epg-attr"><small>${esc(T('Image : {a} · licence {l}', {a: r.author || T('auteur inconnu'), l: r.lic || '?'}))}</small><br>${link(r.page, r.id.startsWith('fi-') ? 'flag-icons' : 'Wikimedia Commons')}${r.q ? ' ' + link(`https://www.wikidata.org/wiki/${r.q}`, 'Wikidata') : ''}${r.licurl ? ' ' + link(r.licurl, T('la licence')) : ''}</p>
-                    <div class="epg-act"><button type="button" class="button small secondary" data-epg-cmp>⚖ ${esc(T('Comparer avec la photo'))}</button>${ro ? '' : `<button type="button" class="button small" data-epg-clue>＋ ${esc(T('Indice'))}</button>`}</div>
+                    <div class="epg-act">${r.nv > 1 ? `<button type="button" class="button small secondary" data-epg-vers>🕘 ${esc(T('Toutes les versions ({n})', {n: r.nv}))}</button>` : ''}<button type="button" class="button small secondary" data-epg-cmp>⚖ ${esc(T('Comparer avec la photo'))}</button>${ro ? '' : `<button type="button" class="button small" data-epg-clue>＋ ${esc(T('Indice'))}</button>`}</div>
                     <div class="epg-cmp" data-epg-cmpbox hidden></div></div>`;
         }
         const redrawAll = () => { drawPack(); drawFilters(); drawGrid(); drawDetail(); };
@@ -265,10 +317,56 @@
             const m = t.closest('[data-epg-mode]'); if (m) { st.mode = m.dataset.epgMode; segPick(m); $('[data-epg-why]').hidden = st.mode !== 'ortho'; drawGrid(); const bi = $('[data-epg-bigimg]'); if (bi) bi.style.filter = st.mode === 'color' ? '' : `url(#epg-${st.mode})`; paintCompare(); return; }
             const it = t.closest('[data-epg-it]'); if (it) { st.pick = data.rows.find(r => r.id === it.dataset.epgIt) || null; drawGrid(); drawDetail(); $('[data-epg-detail]')?.scrollIntoView?.({block: 'nearest', behavior: 'smooth'}); return; }
             if (t.closest('[data-epg-more-btn]')) { st.n += FIRST * 2; drawGrid(); return; }
+            if (t.closest('[data-epg-vers]')) { if (st.pick?.vkey) openVersions(st.pick.vkey, {api, mode: st.mode, close: () => dg.close()}); return; }
             if (t.closest('[data-epg-cmp]')) { compare(); return; }
             if (t.closest('[data-epg-clue]')) { clue(); return; }
             if (t.closest('[data-epg-guide]')) { dg.close(); ext.enquetePhotoAides?.guide?.(fam.guide, api); return; }
             if (t.closest('[data-epg-hub]')) { dg.close(); openHub(api); }
+        });
+        return dg;
+    }
+
+    /** 🕘 la frise des versions d'un drapeau (clé « cc:fr » / « q:Q… », ou une ligne de la galerie) ; o = {api, mode, close} :
+     *  api (une enquête ouverte) → « ＋ Indice » depuis une version ; close → ferme aussi la galerie avant l'indice */
+    async function openVersions(ref, o = {}) {
+        const fam = FAMILIES.flags, data = await load('flags');
+        const g = data.versions?.[typeof ref === 'string' ? ref : ref?.vkey || ''];
+        if (!g) { toast(T('Pas d’autres versions connues pour ce drapeau.')); return null; }
+        ensureFilters();
+        const api = o.api && typeof o.api.editClue === 'function' ? o.api : null, ro = !api || !!api.ro || kiosk();
+        let mode = MODES[o.mode] !== undefined ? o.mode : 'color';
+        const N = g.list.length, wd = g.q ? `https://www.wikidata.org/wiki/${g.q}` : '';
+        const missing = g.list.some(v => !v.src);
+        const item = v => `<li class="epg-tl-it${v.rank === 'd' ? ' is-deprecated' : ''}" data-epg-v="${v.i}">
+            <div class="epg-tl-img">${v.src ? `<img src="${esc(v.src)}" alt="${esc(`${g.name} ${period(v)}`)}" loading="lazy" decoding="async" style="${imgStyle(mode)}">`
+                : `<span class="epg-tl-ph" data-epg-ph><span class="epg-tl-ph-ico" aria-hidden="true">🚩</span><small class="muted">${esc(T('Image pas dans l’app'))}</small>${link(commonsPage(v.file), T('Voir sur Wikimedia Commons'))}</span>`}</div>
+            <div class="epg-tl-txt"><b class="epg-tl-when" data-epg-when>${esc(period(v) || T('dates inconnues'))}</b> <small class="muted">${esc(T('version {i} sur {n}', {i: v.i, n: N}))}</small>
+                ${v.note ? `<p class="epg-tl-note"><small>${esc(v.note)}</small></p>` : ''}
+                ${v.rank === 'd' ? `<p class="epg-tl-dep" data-epg-dep><small>⚠ ${esc(T('Rang « déprécié » sur Wikidata : cette version est contestée ou jugée erronée.'))}</small></p>` : ''}
+                ${v.src ? `<small class="muted">${esc(T('Image : {a} · licence {l}', {a: v.author || T('auteur inconnu'), l: v.lic || '?'}))}</small>` : ''}
+                <span class="epg-tl-links">${v.src && !v.shipped ? link(commonsPage(v.file), 'Wikimedia Commons') : ''}${v.shipped ? link(FI.page, 'flag-icons') : ''} ${wd ? link(wd, 'Wikidata') : ''}</span>
+                ${ro ? '' : `<button type="button" class="button small" data-epg-vclue="${v.i}">＋ ${esc(T('Indice'))}</button>`}</div></li>`;
+        const dg = ext.openDialog?.({eyebrow: T('🕘 VERSIONS'), title: `${fam.icon} ${g.name}`, submitLabel: T('Fermer'), wide: true, onSubmit: () => true,
+            body: `<div class="epg epg-tlw" data-epg-tl="${esc(g.key)}">
+                <div class="epg-bar">${seg(MODE_LABEL.map(([m, l]) => ({on: m === mode, attrs: `data-epg-mode="${m}"`, html: esc(T(l))})), T('Rendu des images'))}</div>
+                <p class="ui-hint epg-why" data-epg-why ${mode === 'ortho' ? '' : 'hidden'}>${esc(T('Avant les années 1920-1930, les plaques et les films voyaient le bleu mais pas le rouge (« orthochromatiques ») : un rouge sortait presque noir et un bleu presque blanc ; « Noir et blanc » montre un film plus récent (panchromatique), où chaque couleur garde sa clarté.'))}</p>
+                <p class="muted">${esc(T('{n} versions, de la plus ancienne à la plus récente (Wikidata : déclarations « drapeau » datées).', {n: N}))}</p>
+                <ol class="epg-tl" data-epg-tl-list>${g.list.map(item).join('')}</ol>
+                <p class="muted epg-tl-shade" data-epg-shade><small>${esc(T('Sur Wikidata, une nouvelle version peut n’être qu’un changement de nuance (ex. le bleu du drapeau français en 2020).'))}</small></p>
+                ${missing ? `<p class="ui-hint">${esc(T('Les images des anciennes versions viennent du pack des drapeaux (📦, à installer une fois) ; sans lui, chaque version garde son lien ↗ Wikimedia Commons.'))}</p>` : ''}
+                <p class="muted"><small>${esc(T('Dates : Wikidata (CC0).'))} ${link('https://www.wikidata.org/wiki/Wikidata:Copyright', 'Wikidata (CC0)')}</small></p></div>`,
+            onOpen: d => { d.classList.add('epg-dlg', 'epg-tl-dlg'); d.dataset.epgVersions = g.key; }});
+        if (!dg) return null;
+        dg.addEventListener('click', e => {
+            const m = e.target.closest('[data-epg-mode]');
+            if (m) { mode = m.dataset.epgMode; segPick(m); dg.querySelectorAll('.epg-tl-img img').forEach(i => { i.style.filter = mode === 'color' ? '' : `url(#epg-${mode})`; }); const w = dg.querySelector('[data-epg-why]'); if (w) w.hidden = mode !== 'ortho'; return; }
+            const c = e.target.closest('[data-epg-vclue]'); if (!c || ro) return;
+            const v = g.list[Number(c.dataset.epgVclue) - 1]; if (!v) return;
+            const p = period(v);
+            dg.close(); o.close?.();
+            api.editClue({kind: fam.kind, text: (T(fam.clue, {n: g.name}) + (p ? `, ${T('en usage {p}', {p})}` : '')).slice(0, 590), certainty: 'supposed', date_from: v.from ?? null, date_to: v.to ?? null,
+                why: [T('Comparé à l’œil dans la galerie « {g} »', {g: T(fam.title)}), T('version {i} sur {n}', {i: v.i, n: N}), g.place].filter(Boolean).join(' · '),
+                url: wd || commonsPage(v.file), images: api.img?.id ? {[api.img.id]: 'yes'} : {}});
         });
         return dg;
     }
@@ -285,5 +383,5 @@
         return dg;
     }
 
-    ext.enquetePhotoGalleries = {open, openHub, FAMILIES, KEYS, families: KEYS, ALIASES, keyOf, packOf, tone, renderCanvas, load, MODES, MODE_LABEL, ensureFilters, imgStyle, period, countryName, _cache: cache}; // MODE_LABEL, ensureFilters, imgStyle, period, countryName : aussi pour les listes de données (app-listes-galeries.js)
+    ext.enquetePhotoGalleries = {open, openHub, FAMILIES, KEYS, families: KEYS, ALIASES, keyOf, packOf, tone, renderCanvas, load, MODES, MODE_LABEL, ensureFilters, imgStyle, period, countryName, openVersions, commonsPage, _cache: cache}; // MODE_LABEL, ensureFilters, imgStyle, period, countryName : aussi pour les listes de données (app-listes-galeries.js)
 })();

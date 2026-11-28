@@ -9,7 +9,10 @@
 # Les images sont réduites : un petit SVG d'origine (≤ 12 Ko) est gardé tel quel, sinon la vignette de Commons (120 px, une taille
 # standard de Commons). Une image utilisée par plusieurs lignes n'est gardée qu'une fois (« imgs »).
 # Sortie : <dossier>/tv-<famille>.json.gz = {"built", "licence", "source", "url", "family", "cols", "rows", "imgs", "cats", "skipped"}
-#   rows : [q, nom, catégorie, pas avant, pas après, lieu, code pays, fichier, description]
+#   rows : [q, nom, catégorie, pas avant, pas après, lieu, code pays, fichier, description, iso, périodes]
+#     (les deux dernières colonnes sont nouvelles et facultatives — un ancien pack s'arrête à « description » et reste lisible :
+#      iso = le code ISO 3166 du propriétaire quand c'est un pays (P297), sinon « » ; périodes = une [début, fin, rang] par
+#      déclaration « drapeau » (P41) datée, rang « p » préféré, « n » normal, « d » déprécié — sinon [])
 #   imgs : {fichier: [data:…, licence, auteur, adresse de la licence]}
 # Requêtes polies (scripts/telech-l/wm.py) : une à la fois, une pause entre deux appels au même site, Retry-After respecté,
 # un nom d'outil descriptif (User-Agent), réponses gardées dans le cache (TL_RAW). Seulement les API officielles : rien n'est « aspiré ».
@@ -57,9 +60,11 @@ def q_instances(classes, extra='', img='wdt:P18', limit=3000, **kw):
 
 
 # les drapeaux d'autrefois : la déclaration « drapeau » (P41) d'un pays, d'une région, d'une ville… avec ses dates (qualificatifs)
-Q_FLAGS_DATED = f'''SELECT ?x ?xLabel ?xDescription ?img ?from ?to ?cc WHERE {{
-  ?x p:P41 ?st . ?st ps:P41 ?img . {{ ?st pq:P580 ?from }} UNION {{ ?st pq:P582 ?to }}
-  OPTIONAL {{ ?st pq:P580 ?from }} OPTIONAL {{ ?st pq:P582 ?to }} OPTIONAL {{ ?x wdt:P17/wdt:P297 ?cc }}
+#   + ?iso (le code ISO du propriétaire quand c'est un pays, P297) et ?rank (le rang de la déclaration) : l'app regroupe les versions
+#   d'un même propriétaire (?x) et les relie à son index livré (assets/vendor/flag-icons/versions.json) par le nom du fichier Commons.
+Q_FLAGS_DATED = f'''SELECT ?x ?xLabel ?xDescription ?img ?from ?to ?cc ?iso ?rank WHERE {{
+  ?x p:P41 ?st . ?st ps:P41 ?img ; wikibase:rank ?rank . {{ ?st pq:P580 ?from }} UNION {{ ?st pq:P582 ?to }}
+  OPTIONAL {{ ?st pq:P580 ?from }} OPTIONAL {{ ?st pq:P582 ?to }} OPTIONAL {{ ?x wdt:P17/wdt:P297 ?cc }} OPTIONAL {{ ?x wdt:P297 ?iso }}
   {LABELS} }} LIMIT 8000'''
 # les États disparus : leur drapeau et leurs dates (fondation, dissolution)
 Q_FLAGS_STATES = q_simple('?x wdt:P31 wd:Q3024240 ; wdt:P41 ?img .', 4000, date_from='wdt:P571', date_to='wdt:P576', place='wdt:P30', cc='wdt:P17/wdt:P297')
@@ -213,6 +218,14 @@ def val(b, k):
     return (b.get(k) or {}).get('value', '')
 
 
+RANK = {'PreferredRank': 'p', 'NormalRank': 'n', 'DeprecatedRank': 'd'}
+
+
+def rank_of(b):
+    """http://wikiba.se/ontology#PreferredRank → « p » ; pas de rang dans la requête → « »"""
+    return RANK.get(val(b, 'rank').rsplit('#', 1)[-1], '')
+
+
 def build(key, out_dir):
     fam = FAMILIES[key]
     rows, seen, skipped = [], {}, {'licence': 0, 'image': 0, 'requete': 0}
@@ -233,6 +246,8 @@ def build(key, out_dir):
                 continue
             k = (qid, img)
             fr, to = wm.year(val(b, 'from')), wm.year(val(b, 'to'))
+            iso, rk = val(b, 'iso').lower()[:2], rank_of(b)
+            per = [fr, to, rk] if rk and (fr is not None or to is not None) else None  # une version datée (déclaration P41)
             if k in seen:
                 r = rows[seen[k]]
                 if fr is not None and (r[3] is None or fr < r[3]):
@@ -241,11 +256,19 @@ def build(key, out_dir):
                     r[4] = to
                 if not r[6] and val(b, 'cc'):
                     r[6] = val(b, 'cc').lower()[:2]
+                if not r[9] and iso:
+                    r[9] = iso
+                if per and per not in r[10]:
+                    r[10].append(per)
                 continue
             place = val(b, 'placeLabel')
             seen[k] = len(rows)
-            rows.append([qid, name[:120], cat, fr, to, '' if re.match(r'^Q\d+$', place) else place[:80], val(b, 'cc').lower()[:2], img, val(b, 'xDescription')[:160]])
+            rows.append([qid, name[:120], cat, fr, to, '' if re.match(r'^Q\d+$', place) else place[:80], val(b, 'cc').lower()[:2], img, val(b, 'xDescription')[:160],
+                         iso, [per] if per else []])
         print(f'  {key}/{cat} : {len(res)} réponses, {len(rows) - n0} lignes nouvelles')
+    # les versions d'un même fichier, de la plus ancienne à la plus récente
+    for r in rows:
+        r[10].sort(key=lambda p: (p[0] if p[0] is not None else p[1], p[1] if p[1] is not None else 99999))
     # un drapeau « en usage jusqu'à … » est un drapeau d'autrefois, d'où qu'il vienne
     if key == 'flags':
         for r in rows:
@@ -276,7 +299,7 @@ def build(key, out_dir):
         cats[r[2]] = cats.get(r[2], 0) + 1
     meta = {'source': 'Wikidata (données, CC0) ; Wikimedia Commons (images : licence et auteur pour chacune)', 'licence': 'Données CC0 1.0 (Wikidata) ; images domaine public, CC0, CC BY ou CC BY-SA (Wikimedia Commons, voir chaque image)',
             'url': LIC_WD, 'built': wm.today(), 'family': key, 'title': fam['title'],
-            'cols': ['q', 'nom', 'cat', 'de', 'a', 'lieu', 'pays', 'fichier', 'desc'], 'rows': keep, 'imgs': imgs, 'cats': cats, 'skipped': skipped}
+            'cols': ['q', 'nom', 'cat', 'de', 'a', 'lieu', 'pays', 'fichier', 'desc', 'iso', 'periodes'], 'rows': keep, 'imgs': imgs, 'cats': cats, 'skipped': skipped}
     size = wm.write_gz(out_dir, f'tv-{key}.json.gz', meta)
     print(f'tv-{key} : {len(keep)} images gardées ({len(imgs)} fichiers), {size / 1e6:.1f} Mo ; laissées de côté : {skipped}')
     return len(keep)
