@@ -84,7 +84,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/atelier-plus2.css?v=2">
     <link rel="stylesheet" href="assets/css/atelier-plus3.css?v=1">
     <link rel="stylesheet" href="assets/css/enquete-photo.css?v=7">
-    <link rel="stylesheet" href="assets/css/enquete-photo-galeries.css?v=4">
+    <link rel="stylesheet" href="assets/css/enquete-photo-galeries.css?v=5">
     <link rel="stylesheet" href="assets/css/albums.css?v=3">
     <link rel="stylesheet" href="assets/css/photomaps.css?v=9">
     <link rel="stylesheet" href="assets/css/shortcuts.css?v=4">
@@ -1838,7 +1838,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-enquete-photo-plus.js?v=1" defer></script>
 <script src="assets/js/heritage-enquete-photo-suite.js?v=2" defer></script>
 <script src="assets/js/heritage-enquete-photo-classement.js?v=1" defer></script>
-<script src="assets/js/app-listes-galeries.js?v=1" defer></script><!-- 🚩 Drapeaux et les autres galeries, 📚 repères, 📜 mots anciens et latin, 👔 tenues : en listes de données (Listes et 📊 Données) -->
+<script src="assets/js/app-listes-galeries.js?v=2" defer></script><!-- 🚩 Drapeaux et les autres galeries, 📚 repères, 📜 mots anciens et latin, 👔 tenues : en listes de données (Listes et 📊 Données) -->
 <script>
 (function () {
     var toggle = document.getElementById('lightbox-tag-toggle');

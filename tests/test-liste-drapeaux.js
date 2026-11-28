@@ -140,7 +140,7 @@ require 'lib/bootstrap.php'; $pdo = db(); $pdo->exec("INSERT INTO persons(id,fir
 
         await t('Noir et blanc / photo ancienne : les filtres de la galerie sur les vignettes, retenus', async () => {
             await open('epg_flags', { q: 'Valombre' }); await waitCount(/^1 ligne$/);
-            const f = () => p.evaluate(() => ({ mode: document.querySelector('.ld-page').dataset.ldgMode, filter: getComputedStyle(document.querySelector('.ldg-th img')).filter, svg: !!document.getElementById('epg-filters'), why: !document.querySelector('[data-ldg-why]').hidden }));
+            const f = () => p.evaluate(() => ({ mode: document.querySelector('.ld-page').dataset.ldgRender, filter: getComputedStyle(document.querySelector('.ldg-th img')).filter, svg: !!document.getElementById('epg-filters'), why: !document.querySelector('[data-ldg-why]').hidden }));
             assert.equal((await f()).filter, 'none');
             await p.click('[data-ldg-mode="bw"]'); let o = await f(); assert.equal(o.mode, 'bw'); assert.match(o.filter, /epg-bw/); assert.ok(o.svg); assert.equal(o.why, false);
             await p.click('[data-ldg-mode="ortho"]'); o = await f(); assert.match(o.filter, /epg-ortho/); assert.equal(o.why, true);
@@ -150,9 +150,7 @@ require 'lib/bootstrap.php'; $pdo = db(); $pdo->exec("INSERT INTO persons(id,fir
 
         await t('🔎 Ouvrir dans la galerie : la galerie des drapeaux, filtrée sur cette image', async () => {
             await open('epg_flags', { q: 'Valombre' }); await waitCount(/^1 ligne$/);
-            await p.evaluate(() => { window.__lg = []; ['click'].forEach(ev => document.addEventListener(ev, e => window.__lg.push('doc:' + (e.target.className || e.target.tagName) + ':' + e.defaultPrevented), true)); document.querySelector('.ld-page').addEventListener('click', e => window.__lg.push('page-bubble:' + e.cancelBubble)); });
             await p.click('.ld-table tbody tr [data-ldg-gal]');
-            await sleep(500); console.log(await p.evaluate(() => window.__lg.join(' ; '))); console.log(await p.evaluate(() => JSON.stringify([document.querySelectorAll('dialog[open]').length, document.querySelector('.ld-table tbody tr [data-ldg-gal]')?.outerHTML, document.querySelector('[data-ldg-tools]')?.closest('.ld-page') === document.querySelector('.ld-page'), [...document.querySelectorAll('.toast,[class*=toast]')].map(x => x.textContent).join('|')])));
             await p.waitForSelector('dialog[data-epg="flags"][open] [data-epg-it]', { timeout: 15000 }).catch(async e => { throw new Error(e.message + ' — ' + await p.evaluate(() => [...document.querySelectorAll('dialog[open]')].map(d => d.dataset.epg + ':' + d.textContent.slice(0, 300)).join(' | '))); }); await sleep(200);
             const g = await p.evaluate(() => { const d = document.querySelector('dialog[data-epg="flags"][open]'); return { q: d.querySelector('[data-epg-q]').value, names: [...d.querySelectorAll('.epg-name')].map(b => b.textContent) }; });
             assert.equal(g.q, 'Drapeau de Valombre'); assert.deepEqual(g.names, ['Drapeau de Valombre']);

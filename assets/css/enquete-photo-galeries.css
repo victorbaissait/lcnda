@@ -55,6 +55,6 @@
 .ldg-th { flex: 0 0 auto; display: inline-grid; place-items: center; width: 52px; height: 38px; background: #f3f3f3; border-radius: 4px; overflow: hidden; }
 .ldg-th img { max-width: 100%; max-height: 38px; object-fit: contain; }
 .ldg-nm { min-width: 0; overflow-wrap: anywhere; }
-.ld-page[data-ldg-mode="bw"] .ldg-th img { filter: url(#epg-bw); }
-.ld-page[data-ldg-mode="ortho"] .ldg-th img { filter: url(#epg-ortho); }
+.ld-page[data-ldg-render="bw"] .ldg-th img { filter: url(#epg-bw); }
+.ld-page[data-ldg-render="ortho"] .ldg-th img { filter: url(#epg-ortho); }
 .ldg-gal { white-space: nowrap; }

@@ -69,7 +69,7 @@
     function painted(k, res) {
         const page = res.closest('.ld-page'); if (!page) return;
         try { G()?.ensureFilters?.(); } catch (_) {}
-        const mode = readMode(); page.dataset.ldgMode = mode;
+        const mode = readMode(); page.dataset.ldgRender = mode;
         let box = page.querySelector('[data-ldg-tools]');
         if (!box) {
             box = document.createElement('div'); box.className = 'ldg-tools'; box.dataset.ldgTools = k;
@@ -79,8 +79,8 @@
                 <div data-ldg-pack></div><p class="ldg-cred muted" data-ldg-cred></p>`;
             res.parentElement.insertBefore(box, res);
             page.addEventListener('click', e => {
-                const m = e.target.closest('[data-ldg-mode]');
-                if (m) { writeMode(m.dataset.ldgMode); page.dataset.ldgMode = m.dataset.ldgMode; (UI().segPick || (b => b.parentElement.querySelectorAll('button').forEach(x => { x.classList.toggle('is-active', x === b); x.setAttribute('aria-pressed', String(x === b)); })))(m); const w = page.querySelector('[data-ldg-why]'); if (w) w.hidden = m.dataset.ldgMode !== 'ortho'; return; }
+                const m = e.target.closest('button[data-ldg-mode]');
+                if (m) { writeMode(m.dataset.ldgMode); page.dataset.ldgRender = m.dataset.ldgMode; (UI().segPick || (b => b.parentElement.querySelectorAll('button').forEach(x => { x.classList.toggle('is-active', x === b); x.setAttribute('aria-pressed', String(x === b)); })))(m); const w = page.querySelector('[data-ldg-why]'); if (w) w.hidden = m.dataset.ldgMode !== 'ortho'; return; }
                 const b = e.target.closest('[data-ldg-gal]'); if (!b) return;
                 const r = E().page?.()?.rows?.()[Number(b.dataset.ldgGal)]; if (r) openGallery(k, r);
             });
