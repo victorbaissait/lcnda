@@ -13,7 +13,8 @@
  *    domaine public, CC0, CC BY, CC BY-SA — la licence et l'auteur de chaque image sont dans le pack).
  * Rien de la photo ni de l'enquête ne part sur Internet. Mode consultation : on regarde, rien ne s'installe ni ne s'écrit.
  *
- * window.LCNDA_EXT.enquetePhotoGalleries = {open(famille, {filter, step, api}) | open(famille, api, {filter}), openHub(api), families (les clés), FAMILIES, ALIASES, tone, renderCanvas, load, packOf}
+ * window.LCNDA_EXT.enquetePhotoGalleries = {open(famille, {filter, step, api}) | open(famille, api, {filter}), openHub(api), families (les clés), FAMILIES, ALIASES, tone, renderCanvas, load, packOf,
+ *   MODE_LABEL, ensureFilters, imgStyle, period, countryName} — les mêmes images en 📋 Listes / 📊 Données : app-listes-galeries.js
  *   familles : flags, decorations, processes, vehicles, coiffes, uniforms, churches, buildings, tools, household, signs, stamps, arms ;
  *   filter : la clé d'un groupe d'étape (« voitures ») ou {cat: 'historique', q: 'France', country: 'fr'} ; open('drapeaux', …) marche aussi (ALIASES).
  * Essai : tests/test-galeries.js.
@@ -282,5 +283,5 @@
         return dg;
     }
 
-    ext.enquetePhotoGalleries = {open, openHub, FAMILIES, KEYS, families: KEYS, ALIASES, keyOf, packOf, tone, renderCanvas, load, MODES, _cache: cache};
+    ext.enquetePhotoGalleries = {open, openHub, FAMILIES, KEYS, families: KEYS, ALIASES, keyOf, packOf, tone, renderCanvas, load, MODES, MODE_LABEL, ensureFilters, imgStyle, period, countryName, _cache: cache}; // MODE_LABEL, ensureFilters, imgStyle, period, countryName : aussi pour les listes de données (app-listes-galeries.js)
 })();
