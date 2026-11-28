@@ -1,0 +1,282 @@
+/* LCNDA — 🔎 Enquête photo : 🖼 les galeries d'images des guides (drapeaux, décorations, véhicules, coiffes, bâtiments…).
+ *
+ * Un même écran pour toutes les familles : une grille (nom, période « 1814–1830 », lieu), la recherche, les sortes (Pays / Régions /
+ * Villes / Historiques…), le pays ou le continent, et trois rendus : « Couleur », « Noir et blanc » (film panchromatique : chaque
+ * couleur selon sa clarté) et « Comme sur une photo ancienne » (plaque orthochromatique : sensible au bleu, aveugle au rouge).
+ * Une image choisie : sa licence et son auteur (↗ la page du fichier), « ⚖ Comparer » (le morceau découpé de la photo à côté, dans le
+ * même rendu) et « ＋ Indice » (« Supposé », avec pas avant / pas après quand les dates sont connues).
+ *
+ * D'où viennent les images (rien n'est demandé à Internet en parcourant) :
+ *  - les drapeaux des pays d'aujourd'hui : livrés avec l'app (assets/vendor/flag-icons, licence MIT, LICENSE lu dans le paquet) ;
+ *  - tout le reste : un pack par famille, tv-<famille>.json.gz, installé à la demande (📦 grands packs, lot V : lib/grands_packs.php,
+ *    fabriqué par scripts/telech-v/build_galeries.py et .github/workflows/telech-v.yml : Wikidata CC0 + Wikimedia Commons, seulement
+ *    domaine public, CC0, CC BY, CC BY-SA — la licence et l'auteur de chaque image sont dans le pack).
+ * Rien de la photo ni de l'enquête ne part sur Internet. Mode consultation : on regarde, rien ne s'installe ni ne s'écrit.
+ *
+ * window.LCNDA_EXT.enquetePhotoGalleries = {open(famille, api | {filter, api}), openHub(api), FAMILIES, KEYS, ALIASES, tone, renderCanvas, load, packOf}
+ *   open('drapeaux', api, {filter: {cat: 'historique', q: 'France', country: 'fr'}}) ; open('flags', …) marche aussi (ALIASES).
+ * Essai : tests/test-galeries.js.
+ */
+(function () {
+    'use strict';
+    const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
+    const A = () => window.LCNDA_APP || {}, UI = () => window.LCNDA_UI || {};
+    const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+    const toast = (m, k) => A().toast?.(m, k);
+    const kiosk = () => document.body.classList.contains('is-kiosk') || !!window.LCNDA_GUEST;
+    const link = (u, n) => (UI().extLink ? UI().extLink(u, n) : `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">↗ ${esc(n)}</a>`);
+    const empty = (t, icon = '🖼') => (A().empty ? A().empty(t, {icon}) : `<p class="empty-line">${esc(t)}</p>`);
+    const seg = (items, label, attrs = '') => (UI().segmented ? UI().segmented({items, label, attrs}) : `<span class="segmented" role="group" aria-label="${esc(label)}" ${attrs}>${items.map(i => `<button type="button"${i.on ? ' class="is-active"' : ''} ${i.attrs} aria-pressed="${i.on}">${i.html}</button>`).join('')}</span>`);
+    const segPick = b => (UI().segPick ? UI().segPick(b) : b.closest('.segmented')?.querySelectorAll('button').forEach(x => { x.classList.toggle('is-active', x === b); x.setAttribute('aria-pressed', String(x === b)); }));
+    const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const FIRST = 120;
+
+    /* ═════ les familles : une par sorte de chose ; chaque pack est installé à part ═════ */
+    const F = (icon, title, cats, o = {}) => ({icon, title, cats, kind: 'objet', clue: 'Ressemble à : {n}', useTo: false, ...o});
+    const FAMILIES = {
+        drapeaux: F('🚩', 'Drapeaux', {pays: 'Pays', region: 'Régions', ville: 'Villes', historique: 'Historiques', autre: 'Autres drapeaux'},
+            {clue: 'Drapeau ressemblant : {n}', useTo: true, shipped: true}),
+        decorations: F('🎖', 'Décorations et médailles', {ordre: 'Ordres', militaire: 'Décorations militaires', medaille: 'Médailles', ruban: 'Rubans'}, {kind: 'gens', clue: 'Décoration ressemblante : {n}'}),
+        procedes: F('🖼', 'Procédés et formats photo', {procede: 'Procédés', format: 'Formats'}, {kind: 'support', clue: 'Procédé ressemblant : {n}'}),
+        vehicules: F('🚲', 'Véhicules', {auto: 'Automobiles', moto: 'Motos', avion: 'Avions', train: 'Locomotives', tram: 'Tramways', velo: 'Vélos', attelage: 'Attelages'}, {clue: 'Véhicule ressemblant : {n}'}),
+        coiffes: F('👒', 'Coiffes et costumes', {coiffe: 'Coiffes et chapeaux', costume: 'Costumes'}, {kind: 'gens'}),
+        uniformes: F('🎩', 'Uniformes et grades', {uniforme: 'Uniformes', grade: 'Grades', casque: 'Casques et shakos'}, {kind: 'gens'}),
+        batiments: F('🏛', 'Bâtiments et monuments', {type: 'Les types', lavoir: 'Lavoirs', halle: 'Halles', calvaire: 'Calvaires', kiosque: 'Kiosques', phare: 'Phares', moulin: 'Moulins', gare: 'Gares', eglise: 'Églises', clocher: 'Clochers'}, {kind: 'lieu'}),
+        outils: F('🔨', 'Outils et machines agricoles', {outil: 'Outils', agricole: 'Machines agricoles'}),
+        objets: F('🛋', 'Objets de la maison', {lampe: 'Lampes', poele: 'Poêles', telephone: 'Téléphones', radio: 'Radios', couture: 'Machines à coudre', appareil: 'Appareils photo', cuisine: 'Cuisine'}),
+        plaques: F('🪧', 'Plaques émaillées', {plaque: 'Plaques émaillées'}, {kind: 'texte'}),
+        blasons: F('🛡', 'Blasons', {region: 'Provinces et départements', commune: 'Communes'}, {kind: 'lieu', clue: 'Blason ressemblant : {n}'}),
+    };
+    const KEYS = Object.keys(FAMILIES);
+    /** les noms des guides et des étapes qui mènent à une galerie */
+    const ALIASES = {flags: 'drapeaux', drapeau: 'drapeaux', decoration: 'decorations', insignes: 'decorations', medailles: 'decorations', vehicles: 'vehicules', vehicule: 'vehicules',
+        tirages: 'procedes', supports: 'procedes', formats: 'procedes', coiffe: 'coiffes', costumes: 'coiffes', uniforms: 'uniformes', militaires: 'uniformes', civils: 'uniformes', grades: 'uniformes',
+        interieur: 'objets', objet: 'objets', maison: 'objets', outil: 'outils', agricole: 'outils', batiment: 'batiments', eglises: 'batiments', clochers: 'batiments', monuments: 'batiments',
+        plaque: 'plaques', enseignes: 'plaques', blason: 'blasons', armoiries: 'blasons'};
+    const keyOf = k => (FAMILIES[k] ? k : ALIASES[k] || '');
+    const packOf = k => `tv-${keyOf(k)}`;
+
+    /* ═════ les rendus : couleur, noir et blanc (panchromatique), photo ancienne (orthochromatique) ═════
+     * Orthochromatique : la plaque voit le bleu et le vert, pas le rouge — un rouge sort presque noir, un bleu presque blanc. */
+    const MODES = {
+        color: null,
+        bw: [0.299, 0.587, 0.114],
+        ortho: [0.02, 0.48, 0.9],
+    };
+    const tone = (r, g, b, mode) => { const w = MODES[mode]; if (!w) return [r, g, b]; const y = Math.max(0, Math.min(255, Math.round(w[0] * r + w[1] * g + w[2] * b))); return [y, y, y]; };
+    /** le même rendu sur un canevas (le morceau de la photo et l'image comparée) */
+    function renderCanvas(cv, mode) {
+        if (!MODES[mode]) return cv;
+        const g = cv.getContext('2d', {willReadFrequently: true}), d = g.getImageData(0, 0, cv.width, cv.height), p = d.data;
+        for (let i = 0; i < p.length; i += 4) { const [y] = tone(p[i], p[i + 1], p[i + 2], mode); p[i] = p[i + 1] = p[i + 2] = y; }
+        g.putImageData(d, 0, 0); return cv;
+    }
+    /* la grille : le même calcul par un filtre SVG (rien à recalculer en faisant défiler) */
+    function ensureFilters() {
+        if (document.getElementById('epg-filters')) return;
+        const m = w => `${w[0]} ${w[1]} ${w[2]} 0 0 `.repeat(3) + '0 0 0 1 0';
+        const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        s.id = 'epg-filters'; s.setAttribute('aria-hidden', 'true'); s.setAttribute('width', '0'); s.setAttribute('height', '0'); s.style.position = 'absolute';
+        s.innerHTML = `<filter id="epg-bw" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${m(MODES.bw)}"/></filter><filter id="epg-ortho" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${m(MODES.ortho)}"/></filter>`;
+        document.body.appendChild(s);
+    }
+    const MODE_LABEL = [['color', 'Couleur'], ['bw', 'Noir et blanc'], ['ortho', 'Comme sur une photo ancienne']];
+
+    /* ═════ les données : les drapeaux livrés, puis le pack installé (lu une fois) ═════ */
+    const CONT = {Europe: 'Europe', Asia: 'Asie', Africa: 'Afrique', 'North America': 'Amérique du Nord', 'South America': 'Amérique du Sud', Oceania: 'Océanie'};
+    const NONISO = {'es-pv': 'Pays basque (Espagne)', 'es-ct': 'Catalogne', 'es-ga': 'Galice', ic: 'Îles Canaries', 'gb-eng': 'Angleterre', 'gb-sct': 'Écosse', 'gb-wls': 'pays de Galles',
+        'gb-nir': 'Irlande du Nord', 'sh-ac': 'Île de l’Ascension', 'sh-hl': 'Sainte-Hélène', 'sh-ta': 'Tristan da Cunha', eu: 'Union européenne', un: 'Nations unies', asean: 'ASEAN',
+        arab: 'Ligue arabe', cefta: 'ALECE (CEFTA)', eac: 'Communauté d’Afrique de l’Est', pc: 'Communauté du Pacifique', xk: 'Kosovo', cp: 'Île Clipperton', dg: 'Diego Garcia'};
+    let regionNames = null;
+    const countryName = cc => { if (!cc) return ''; try { regionNames = regionNames || new Intl.DisplayNames([window.LCNDA_I18N?.lang || 'fr', 'fr'], {type: 'region'}); return regionNames.of(cc.toUpperCase()) || cc.toUpperCase(); } catch (_) { return cc.toUpperCase(); } };
+    const FI = {lic: 'MIT', author: 'flag-icons (Panayiotis Lipiridis et contributeurs)', page: 'https://github.com/lipis/flag-icons', licurl: 'https://github.com/lipis/flag-icons/blob/main/LICENSE'};
+    const cache = {};
+    async function readGz(r) {
+        const buf = new Uint8Array(await r.arrayBuffer());
+        if (buf[0] !== 0x1f || buf[1] !== 0x8b) return JSON.parse(new TextDecoder().decode(buf));
+        if (typeof DecompressionStream === 'undefined') throw new Error(T('Ce navigateur ne sait pas ouvrir ces fichiers.'));
+        return JSON.parse(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+    }
+    async function shippedFlags() {
+        const r = await fetch('assets/vendor/flag-icons/countries.json', {credentials: 'same-origin'}); if (!r.ok) return [];
+        return (await r.json()).map(([code, en, cont, iso]) => ({id: 'fi-' + code, name: iso ? countryName(code.length === 2 ? code : '') || en : T(NONISO[code] || en),
+            cat: iso || code === 'xk' ? 'pays' : /^(es|gb|sh)-|^ic$/.test(code) ? 'region' : 'autre', from: null, to: null, place: T(CONT[cont] || ''), cont: T(CONT[cont] || ''),
+            cc: code.length === 2 ? code : code.slice(0, 2), src: `assets/vendor/flag-icons/4x3/${code}.svg`, ...FI, q: '', desc: ''}));
+    }
+    /** {rows, installed, meta} ; un pack absent : installed = false (404 : pas installé) */
+    function load(key) {
+        key = keyOf(key); if (!key) return Promise.resolve({rows: [], installed: false});
+        if (cache[key]) return cache[key];
+        cache[key] = (async () => {
+            const fam = FAMILIES[key];
+            const base = fam.shipped ? await shippedFlags().catch(() => []) : [];
+            let meta = null;
+            try { const r = await fetch(`assets/data/${packOf(key)}.json.gz`, {credentials: 'same-origin', cache: 'no-cache'}); if (r.ok) meta = await readGz(r); } catch (_) { meta = null; }
+            const rows = [...base];
+            if (meta && Array.isArray(meta.rows)) {
+                const imgs = meta.imgs || {};
+                for (const [q, name, cat, from, to, place, cc, file, desc] of meta.rows) {
+                    const im = imgs[file]; if (!im || !/^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,/.test(String(im[0]))) continue;
+                    rows.push({id: `${q}-${rows.length}`, q, name, cat, from: Number.isFinite(from) ? from : null, to: Number.isFinite(to) ? to : null, place: place || (cc ? countryName(cc) : ''), cc: cc || '', cont: '',
+                        src: im[0], lic: im[1] || '', author: im[2] || '', licurl: im[3] || '', page: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(String(file).replace(/ /g, '_'))}`, file, desc: desc || ''});
+                }
+            }
+            return {rows, installed: !!meta, meta};
+        })().catch(e => { delete cache[key]; throw e; });
+        return cache[key];
+    }
+    window.addEventListener('lcnda:installs-changed', () => { Object.keys(cache).forEach(k => delete cache[k]); document.querySelectorAll('[data-epg]').forEach(dg => dg._epgReload?.()); });
+
+    const period = r => (r.from != null && r.to != null ? `${r.from}–${r.to}` : r.from != null ? T('depuis {y}', {y: r.from}) : r.to != null ? T('jusqu’en {y}', {y: r.to}) : '');
+    const imgStyle = mode => (mode === 'color' ? '' : `filter:url(#epg-${mode})`);
+
+    /* ═════ l'écran ═════ */
+    let lastApi = null;
+    function open(key, a = null, b = null) {
+        const api = a && typeof a.editClue === 'function' ? a : (a?.api || b?.api || lastApi);
+        const opts = (a && typeof a.editClue === 'function' ? b : a) || {};
+        if (api) lastApi = api;
+        const k = keyOf(key); if (!k) return openHub(api);
+        const fam = FAMILIES[k], f = opts.filter || {};
+        const st = {cat: f.cat && fam.cats[f.cat] ? f.cat : '', q: f.q || '', where: f.country ? 'cc:' + String(f.country).toLowerCase() : '', mode: 'color', n: FIRST, pick: null};
+        ensureFilters();
+        const ro = !api || !!api.ro || kiosk();
+        const dg = ext.openDialog?.({eyebrow: T('🖼 GALERIE'), title: `${fam.icon} ${T(fam.title)}`, submitLabel: T('Fermer'), wide: true, onSubmit: () => true,
+            body: `<div class="epg" data-epg-root>
+                <div class="epg-bar">
+                    <input type="search" class="epg-q" data-epg-q placeholder="${esc(T('Chercher un nom, un lieu, une date…'))}" aria-label="${esc(T('Chercher dans la galerie'))}" value="${esc(st.q)}">
+                    <select data-epg-where aria-label="${esc(T('Pays ou continent'))}"><option value="">${esc(T('Tous les pays'))}</option></select>
+                </div>
+                <div class="epg-bar" data-epg-cats></div>
+                <div class="epg-bar">${seg(MODE_LABEL.map(([m, l]) => ({on: m === st.mode, attrs: `data-epg-mode="${m}"`, html: esc(T(l))})), T('Rendu des images'))}</div>
+                <p class="ui-hint epg-why" data-epg-why hidden>${esc(T('Avant les années 1920-1930, les plaques et les films voyaient le bleu mais pas le rouge (« orthochromatiques ») : un rouge sortait presque noir et un bleu presque blanc ; « Noir et blanc » montre un film plus récent (panchromatique), où chaque couleur garde sa clarté.'))}</p>
+                <div data-epg-pack></div>
+                <div class="epg-grid" data-epg-grid></div>
+                <div data-epg-more></div>
+                <div class="epg-detail" data-epg-detail hidden></div>
+                <p class="ui-hint">${esc(T('Les images restent sur cet ordinateur : rien de ta photo ni de ton enquête ne part sur Internet.'))}${ext.enquetePhotoAides?.guide && fam.guide !== false ? ` <button type="button" class="link-button" data-epg-guide>📚 ${esc(T('Le guide'))}</button>` : ''} <button type="button" class="link-button" data-epg-hub>🖼 ${esc(T('Les autres galeries'))}</button></p>
+            </div>`,
+            onOpen: d => {
+                d.classList.add('epg-dlg'); d.dataset.epg = k;
+                d.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('[data-epg-q]')) e.preventDefault(); });
+            }});
+        if (!dg) return null;
+        let data = {rows: [], installed: false};
+        const $ = s => dg.querySelector(s);
+        const filtered = () => {
+            const q = norm(st.q).trim(), words = q ? q.split(/\s+/) : [];
+            return data.rows.filter(r => (!st.cat || r.cat === st.cat)
+                && (!st.where || (st.where.startsWith('cc:') ? r.cc === st.where.slice(3) : r.cont === st.where.slice(5)))
+                && (!words.length || words.every(w => norm(`${r.name} ${r.place} ${r.desc} ${period(r)} ${countryName(r.cc)}`).includes(w))));
+        };
+        function drawPack() {
+            const gp = ext.grandsPacks, id = packOf(k), box = $('[data-epg-pack]');
+            if (data.installed) { const m = data.meta || {}; box.innerHTML = `<p class="muted epg-src">📦 ${esc(T('Pack installé'))} · ${esc(T('{n} images', {n: (data.rows.length - (fam.shipped ? data.rows.filter(r => r.id.startsWith('fi-')).length : 0)).toLocaleString('fr-FR')}))}${m.built ? ` · ${esc(m.built)}` : ''} · ${esc(T('Données Wikidata (CC0), images Wikimedia Commons : licence et auteur sous chaque image.'))}${!kiosk() && gp?.removeHtml ? ' ' + gp.removeHtml(id) : ''}</p>`; return; }
+            const what = fam.shipped ? T('Les drapeaux des pays d’aujourd’hui sont déjà là. Pour les régions, les villes et les drapeaux d’autrefois, installe le pack (une fois ; ensuite sans Internet).') : T('Ces images ne sont pas livrées avec l’app : installe le pack (une fois ; ensuite sans Internet).');
+            box.innerHTML = `<div class="ui-notice epg-offer" data-epg-offer>${esc(what)} ${kiosk() ? `<span class="muted">${esc(T('Mode consultation : rien ne s’installe.'))}</span>` : (gp?.offerHtml?.(id) || '')}<br><small class="muted">${esc(T('Images de Wikimedia Commons (domaine public, CC0, CC BY, CC BY-SA), dates de Wikidata.'))}</small></div>`;
+        }
+        function drawFilters() {
+            const present = new Set(data.rows.map(r => r.cat));
+            const cats = Object.entries(fam.cats).filter(([c]) => present.has(c));
+            $('[data-epg-cats]').innerHTML = cats.length > 1 ? seg([{on: !st.cat, attrs: 'data-epg-cat=""', html: esc(T('Tout'))}, ...cats.map(([c, l]) => ({on: st.cat === c, attrs: `data-epg-cat="${c}"`, html: esc(T(l))}))], T('Sorte')) : '';
+            const conts = [...new Set(data.rows.map(r => r.cont).filter(Boolean))].sort((x, y) => x.localeCompare(y, 'fr'));
+            const ccs = [...new Set(data.rows.map(r => r.cc).filter(c => /^[a-z]{2}$/.test(c)))].map(c => [c, countryName(c)]).sort((x, y) => x[1].localeCompare(y[1], 'fr'));
+            const sel = $('[data-epg-where]');
+            sel.innerHTML = `<option value="">${esc(T('Tous les pays'))}</option>${conts.length ? `<optgroup label="${esc(T('Continents'))}">${conts.map(c => `<option value="cont:${esc(c)}">${esc(c)}</option>`).join('')}</optgroup>` : ''}${ccs.length ? `<optgroup label="${esc(T('Pays'))}">${ccs.map(([c, n]) => `<option value="cc:${c}">${esc(n)}</option>`).join('')}</optgroup>` : ''}`;
+            sel.value = st.where; if (sel.value !== st.where) st.where = '';
+            sel.hidden = !conts.length && ccs.length < 2;
+        }
+        function drawGrid() {
+            const list = filtered(), shown = list.slice(0, st.n), style = imgStyle(st.mode);
+            $('[data-epg-grid]').innerHTML = shown.length ? shown.map(r => `<button type="button" class="epg-card${st.pick === r ? ' is-on' : ''}" data-epg-it="${esc(r.id)}" title="${esc(r.desc || r.name)}">
+                <span class="epg-img"><img src="${esc(r.src)}" alt="" loading="lazy" decoding="async" style="${style}"></span>
+                <b class="epg-name">${esc(r.name)}</b>${period(r) ? `<small class="epg-when">${esc(period(r))}</small>` : ''}${r.place ? `<small class="muted epg-place">${esc(r.place)}</small>` : ''}</button>`).join('')
+                : empty(data.rows.length ? T('Rien ne correspond : change la recherche ou la sorte.') : T('Pas encore d’images pour cette galerie.'));
+            $('[data-epg-more]').innerHTML = list.length > shown.length ? `<button type="button" class="link-button" data-epg-more-btn>${esc(T('Voir plus… ({n})', {n: list.length - shown.length}))}</button>` : `<small class="muted">${esc(T('{n} images', {n: list.length.toLocaleString('fr-FR')}))}</small>`;
+        }
+        function drawDetail() {
+            const r = st.pick, box = $('[data-epg-detail]'); if (!r) { box.hidden = true; box.innerHTML = ''; return; }
+            const p = period(r);
+            box.hidden = false;
+            box.innerHTML = `<div class="epg-big"><img src="${esc(r.src)}" alt="${esc(r.name)}" style="${imgStyle(st.mode)}" data-epg-bigimg></div>
+                <div class="epg-info"><h3>${esc(r.name)}</h3>${p ? `<span class="ui-badge is-date">${esc(fam.useTo ? T('en usage {p}', {p}) : p)}</span>` : ''}${r.place ? `<p class="muted">${esc(r.place)}</p>` : ''}${r.desc ? `<p><small>${esc(r.desc)}</small></p>` : ''}
+                    <p class="epg-attr"><small>${esc(T('Image : {a} · licence {l}', {a: r.author || T('auteur inconnu'), l: r.lic || '?'}))}</small><br>${link(r.page, r.id.startsWith('fi-') ? 'flag-icons' : 'Wikimedia Commons')}${r.q ? ' ' + link(`https://www.wikidata.org/wiki/${r.q}`, 'Wikidata') : ''}${r.licurl ? ' ' + link(r.licurl, T('la licence')) : ''}</p>
+                    <div class="epg-act"><button type="button" class="button small secondary" data-epg-cmp>⚖ ${esc(T('Comparer avec la photo'))}</button>${ro ? '' : `<button type="button" class="button small" data-epg-clue>＋ ${esc(T('Indice'))}</button>`}</div>
+                    <div class="epg-cmp" data-epg-cmpbox hidden></div></div>`;
+        }
+        const redrawAll = () => { drawPack(); drawFilters(); drawGrid(); drawDetail(); };
+        dg._epgReload = () => load(k).then(d => { data = d; st.pick = null; redrawAll(); }).catch(e => toast(e.message, 'error'));
+        $('[data-epg-grid]').innerHTML = `<p class="muted">${esc(T('Chargement…'))}</p>`;
+        dg._epgReload();
+
+        async function compare() {
+            const r = st.pick, box = $('[data-epg-cmpbox]'); if (!r) return;
+            box.hidden = false;
+            if (!api?.img) { box.innerHTML = `<p class="muted">${esc(T('Ouvre la galerie depuis une enquête pour comparer avec sa photo.'))}</p>`; return; }
+            const crops = api.layersOf?.(api.img)?.find(l => l.id === 'crops'), s = crops?.shapes?.slice(-1)[0] || null;
+            let photo;
+            try {
+                const im = api.img, faces = (im.faces || []).map(x => ({...x, t: 'blur'})); // les visages identifiés restent floutés
+                const cv = await api.composite(im, {layers: false, extraBlur: faces});
+                const sx = s ? Math.max(0, Math.min(s.x, s.x + s.w)) * cv.width : 0, sy = s ? Math.max(0, Math.min(s.y, s.y + s.h)) * cv.height : 0;
+                const sw = s ? Math.max(1, Math.abs(s.w) * cv.width) : cv.width, sh = s ? Math.max(1, Math.abs(s.h) * cv.height) : cv.height, k2 = Math.min(1, 480 / Math.max(sw, sh));
+                photo = document.createElement('canvas'); photo.width = Math.max(1, Math.round(sw * k2)); photo.height = Math.max(1, Math.round(sh * k2));
+                photo.getContext('2d').drawImage(cv, sx, sy, sw, sh, 0, 0, photo.width, photo.height);
+            } catch (e) { box.innerHTML = `<p class="muted">${esc(T('La photo ne peut pas être lue : {e}', {e: e.message || e}))}</p>`; return; }
+            const pic = new Image(); pic.src = r.src; await pic.decode().catch(() => {});
+            const k3 = Math.min(1, 480 / Math.max(pic.naturalWidth || 1, pic.naturalHeight || 1)) || 1, other = document.createElement('canvas');
+            other.width = Math.max(1, Math.round((pic.naturalWidth || 300) * k3)); other.height = Math.max(1, Math.round((pic.naturalHeight || 200) * k3));
+            try { other.getContext('2d').drawImage(pic, 0, 0, other.width, other.height); } catch (_) {}
+            box._src = [photo, other];
+            paintCompare();
+            if (!s) box.insertAdjacentHTML('afterbegin', `<p class="ui-hint">${esc(T('Toute la photo est montrée : découpe d’abord le drapeau ou l’objet (✂ sur l’image) pour comparer seulement ce morceau.'))}</p>`);
+        }
+        function paintCompare() {
+            const box = $('[data-epg-cmpbox]'); if (!box?._src) return;
+            const [a, b2] = box._src.map(src => { const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0); return renderCanvas(c, st.mode); });
+            const hint = box.querySelector('.ui-hint')?.outerHTML || '';
+            box.innerHTML = `${hint}<div class="epg-pair"><figure data-epg-cmp-photo></figure><figure data-epg-cmp-ref></figure></div>`;
+            const f1 = box.querySelector('[data-epg-cmp-photo]'), f2 = box.querySelector('[data-epg-cmp-ref]');
+            f1.appendChild(a); f1.insertAdjacentHTML('beforeend', `<figcaption>${esc(T('Ta photo'))}</figcaption>`);
+            f2.appendChild(b2); f2.insertAdjacentHTML('beforeend', `<figcaption>${esc(st.pick?.name || '')}</figcaption>`);
+        }
+        function clue() {
+            const r = st.pick; if (!r || ro) return;
+            const p = period(r);
+            const text = T(fam.clue, {n: r.name}) + (p ? (fam.useTo ? `, ${T('en usage {p}', {p})}` : ` (${p})`) : '');
+            dg.close();
+            api.editClue({kind: fam.kind, text: text.slice(0, 590), certainty: 'supposed', date_from: r.from ?? null, date_to: fam.useTo ? (r.to ?? null) : null,
+                why: [T('Comparé à l’œil dans la galerie « {g} »', {g: T(fam.title)}), r.place].filter(Boolean).join(' · '),
+                url: r.q ? `https://www.wikidata.org/wiki/${r.q}` : r.page, images: api.img?.id ? {[api.img.id]: 'yes'} : {}});
+        }
+        dg.addEventListener('input', e => { if (e.target.closest('[data-epg-q]')) { st.q = e.target.value; st.n = FIRST; drawGrid(); } });
+        dg.addEventListener('change', e => { if (e.target.closest('[data-epg-where]')) { st.where = e.target.value; st.n = FIRST; drawGrid(); } });
+        dg.addEventListener('click', e => {
+            const t = e.target;
+            const c = t.closest('[data-epg-cat]'); if (c) { st.cat = c.dataset.epgCat; st.n = FIRST; segPick(c); drawGrid(); return; }
+            const m = t.closest('[data-epg-mode]'); if (m) { st.mode = m.dataset.epgMode; segPick(m); $('[data-epg-why]').hidden = st.mode !== 'ortho'; drawGrid(); const bi = $('[data-epg-bigimg]'); if (bi) bi.style.filter = st.mode === 'color' ? '' : `url(#epg-${st.mode})`; paintCompare(); return; }
+            const it = t.closest('[data-epg-it]'); if (it) { st.pick = data.rows.find(r => r.id === it.dataset.epgIt) || null; drawGrid(); drawDetail(); $('[data-epg-detail]')?.scrollIntoView?.({block: 'nearest', behavior: 'smooth'}); return; }
+            if (t.closest('[data-epg-more-btn]')) { st.n += FIRST * 2; drawGrid(); return; }
+            if (t.closest('[data-epg-cmp]')) { compare(); return; }
+            if (t.closest('[data-epg-clue]')) { clue(); return; }
+            if (t.closest('[data-epg-guide]')) { dg.close(); ext.enquetePhotoAides?.guide?.(k, api); return; }
+            if (t.closest('[data-epg-hub]')) { dg.close(); openHub(api); }
+        });
+        return dg;
+    }
+
+    /** toutes les galeries : une tuile par famille, avec ce qui est installé */
+    async function openHub(api = lastApi) {
+        if (api) lastApi = api;
+        const st = await ext.grandsPacks?.status?.().catch(() => null);
+        const dg = ext.openDialog?.({eyebrow: T('🖼 GALERIE'), title: T('Les galeries d’images'), submitLabel: T('Fermer'), wide: true, onSubmit: () => true,
+            body: `<p class="ui-hint">${esc(T('Des images datées et sourcées pour comparer avec ta photo. Chaque galerie s’installe à part, une fois ; ensuite sans Internet.'))}</p>
+                <div class="epg-hub">${KEYS.map(k => { const f = FAMILIES[k], on = f.shipped || !!st?.packs?.[packOf(k)];
+                    return `<button type="button" class="epg-tile" data-epg-fam="${k}"><span class="epg-tile-ico">${esc(f.icon)}</span><b>${esc(T(f.title))}</b><small class="muted">${esc(on ? (st?.packs?.[packOf(k)] ? T('installée') : T('en partie livrée')) : T('à installer'))}</small></button>`; }).join('')}</div>`,
+            onOpen: d => d.addEventListener('click', e => { const b = e.target.closest('[data-epg-fam]'); if (b) { d.close(); open(b.dataset.epgFam, api); } })});
+        return dg;
+    }
+
+    ext.enquetePhotoGalleries = {open, openHub, FAMILIES, KEYS, ALIASES, keyOf, packOf, tone, renderCanvas, load, MODES, _cache: cache};
+})();

@@ -17,9 +17,12 @@
     const FIRST = 8;
     const KIND = {support: 'support', texte: 'texte', lieu: 'lieu', gens: 'gens', objets: 'objet', date: 'date'};
     const open = {}, more = {};
-    /** 🖼 les groupes qui ont une galerie d'images (fichiers à part : ext.enquetePhotoGalleries) ; sans elle, rien ne s'affiche */
-    const GALLERY = {drapeaux: 'flags', decorations: 'decorations'};
-    const gallery = g => (GALLERY[g.k] && ext.enquetePhotoGalleries?.open ? GALLERY[g.k] : ''); // le groupe ouvert de chaque étape ; « Voir plus… » déplié
+    /** 🖼 la famille de galerie de chaque groupe (ext.enquetePhotoGalleries, fichiers à part) : le bouton ne paraît que si la famille existe */
+    const GALLERY = {'support.unique': 'processes', 'support.carton': 'processes', 'support.carte': 'processes', 'support.papier': 'processes', 'support.film': 'processes', 'support.imprime': 'processes',
+        'texte.rue': 'signs', 'lieu.religieux': 'churches', 'lieu.public': 'buildings', 'lieu.defense': 'buildings', 'lieu.travail': 'buildings', 'lieu.toits': 'buildings',
+        'gens.militaire': 'uniforms', 'gens.decorations': 'decorations', 'gens.coiffes': 'coiffes', 'gens.civils': 'uniforms',
+        'objets.transport': 'vehicles', 'objets.voitures': 'vehicles', 'objets.outils': 'tools', 'objets.maison': 'household', 'objets.pub': 'signs', 'objets.drapeaux': 'flags', 'date.poste': 'stamps'};
+    const gallery = (k, g) => { const G = ext.enquetePhotoGalleries, f = GALLERY[`${k}.${g.k}`]; if (!f || !G?.open) return ''; const fam = typeof G.families === 'function' ? G.families() : G.families; return !fam || (Array.isArray(fam) ? fam.includes(f) : f in fam) ? f : ''; }; // le groupe ouvert de chaque étape ; « Voir plus… » déplié
 
     const groups = k => D().DATA[k]?.groups || [];
     const groupOf = (k, g) => groups(k).find(x => x.k === g) || null;
@@ -49,7 +52,7 @@
         const src = sourcesOf(cur);
         return `<div class="ep-tree" data-ep-tree="${esc(k)}">${main}
             <div class="ep-tree-sub" data-ep-tsub="${esc(cur.k)}"><div class="ep-chipset">${subs}${plus}</div>
-                <p class="ep-tree-src"><span class="muted">${esc(T('Pour en savoir plus :'))}</span> ${src.map(u => link(u)).join(' ')} <button type="button" class="link-button" data-ep-tsrc>📚 ${esc(T('Dates et sources'))}</button>${gallery(cur) ? ` <button type="button" class="link-button" data-ep-tgal>🖼 ${esc(T('Voir les images'))}</button>` : ''}</p>
+                <p class="ep-tree-src"><span class="muted">${esc(T('Pour en savoir plus :'))}</span> ${src.map(u => link(u)).join(' ')} <button type="button" class="link-button" data-ep-tsrc>📚 ${esc(T('Dates et sources'))}</button>${gallery(k, cur) ? ` <button type="button" class="link-button" data-ep-tgal="${esc(gallery(k, cur))}">🖼 ${esc(T('Voir la galerie'))}</button>` : ''}</p>
                 ${ro ? '' : `<p class="ui-hint">${esc(T('Un choix devient un indice « Supposé » : relis-le, change la certitude si tu as une preuve.'))}</p>`}</div></div>`;
     }
     /** la fiche d'un groupe : chaque sous-choix, sa fourchette, sa page */
@@ -71,7 +74,7 @@
         const cur = groupOf(k, open[k]); if (!cur) return t.closest('a') ? false : true;
         if (t.closest('[data-ep-tmore]')) { more[k] = cur.k; redraw(); return true; }
         if (t.closest('[data-ep-tsrc]')) { sourcesDialog(k, cur, api); return true; }
-        if (t.closest('[data-ep-tgal]')) { if (gallery(cur)) ext.enquetePhotoGalleries.open(gallery(cur), api); else sourcesDialog(k, cur, api); return true; }
+        if (t.closest('[data-ep-tgal]')) { const f = gallery(k, cur); if (f) ext.enquetePhotoGalleries.open(f, {filter: cur.k, step: k, api}); return true; }
         const it = t.closest('[data-ep-ti]'); if (it) { if (!api.ro) api.editClue(clueOf(k, cur, cur.items[Number(it.dataset.epTi)], api.img?.id)); return true; }
         return !t.closest('a');
     }

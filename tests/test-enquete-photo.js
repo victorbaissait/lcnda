@@ -466,6 +466,55 @@ echo json_encode(['m' => $m]);`.replace('getenv(\'EXIF_JPG\')', `'${jpegWithExif
         out.privacyFree = await api('privacy', { id: free.r.id });
         await p.evaluate(() => document.querySelector('dialog.ep-dlg')?.close()); await sleep(300);
 
+        /* ═════ les choix en deux temps (heritage-enquete-photo-guides.js) : groupes → sous-choix → indice « Supposé » daté ═════ */
+        { const gq = await post('create', { media_ids: [m['img011.png']], title: 'Choix guidés' }); out.tree = { id: gq.r.id };
+            await p.evaluate(id => window.LCNDA_EXT.enquetePhoto.open(id), gq.r.id); await p.waitForSelector(`${D} .ep-chip`); await sleep(400);
+            const step = k => p.evaluate(([d, k2]) => { const t = window.LCNDA_EXT.enquetePhoto.current; t.st.panel = 'questions'; t.st.openQ = k2; t.renderSide(); return !!document.querySelector(`${d} [data-ep-tree="${k2}"]`); }, [D, k]);
+            out.tree.steps = {}; for (const k of ['support', 'texte', 'lieu', 'gens', 'objets', 'date']) out.tree.steps[k] = await step(k);
+            await step('support');
+            out.tree.before = await p.evaluate(d => document.querySelectorAll(`${d} [data-ep-tree] [data-ep-ti]`).length, D);
+            await p.click(`${D} [data-ep-tree="support"] [data-ep-tg="unique"]`); await sleep(200);
+            out.tree.sub = await p.evaluate(d => ({ items: [...document.querySelectorAll(`${d} [data-ep-tree] [data-ep-ti]`)].map(b => b.textContent.trim()), links: [...document.querySelectorAll(`${d} .ep-tree-src a`)].map(a => ({ t: a.textContent.trim(), href: a.href, target: a.target })) }), D);
+            await p.click(`${D} [data-ep-tree] [data-ep-ti="0"]`); await p.waitForSelector('dialog.h-modal[open] [name="date_from"]', { timeout: 5000 });
+            out.tree.form = await p.evaluate(() => { const f = document.querySelector('dialog.h-modal[open]'); const v = n => f.querySelector(`[name="${n}"]`)?.value; return { text: v('text'), from: v('date_from'), to: v('date_to'), kind: v('kind'), cert: f.querySelector('.ep-cert .is-active')?.dataset.epCert, url: v('url') }; });
+            await p.click('dialog.h-modal[open] button[type="submit"]'); await sleep(1200);
+            out.tree.saved = (await api('get', { id: gq.r.id })).inquiry.clues.map(c => [c.text, c.kind, c.certainty, c.date_from, c.date_to, c.url]);
+            // « Voir plus… » : l'église a plus de 8 sous-choix ; 📚 Dates et sources : chaque page ↗ ; un « pas après » (pantalon garance)
+            await step('lieu'); await p.click(`${D} [data-ep-tree="lieu"] [data-ep-tg="religieux"]`); await sleep(150);
+            out.tree.more = { before: await p.evaluate(d => document.querySelectorAll(`${d} [data-ep-ti]`).length, D) };
+            await p.click(`${D} [data-ep-tmore]`); await sleep(150);
+            out.tree.more.after = await p.evaluate(d => document.querySelectorAll(`${d} [data-ep-ti]`).length, D);
+            out.tree.more.total = await p.evaluate(() => window.LCNDA_EXT.enquetePhotoGuidesData.DATA.lieu.groups.find(g => g.k === 'religieux').items.length);
+            await step('gens'); await p.click(`${D} [data-ep-tree="gens"] [data-ep-tg="militaire"]`); await sleep(150);
+            await p.click(`${D} [data-ep-tsrc]`); await p.waitForSelector('dialog.h-modal[open] .ep-tree-list'); await sleep(200);
+            out.tree.dlg = await p.evaluate(() => { const dl = document.querySelector('dialog.h-modal[open]'); return { links: [...dl.querySelectorAll('.ep-tree-list a')].map(a => a.textContent.trim()), n: dl.querySelectorAll('.ep-tree-list li').length }; });
+            await p.click('dialog.h-modal[open] [data-ep-tgi="0"]'); await p.waitForSelector('dialog.h-modal[open] [name="date_to"]'); await sleep(200);
+            out.tree.garance = await p.evaluate(() => { const f = document.querySelector('dialog.h-modal[open]'); return { from: f.querySelector('[name="date_from"]').value, to: f.querySelector('[name="date_to"]').value, kind: f.querySelector('[name="kind"]').value }; });
+            await p.evaluate(() => document.querySelector('dialog.h-modal[open]')?.close()); await sleep(200);
+            // la langue : quelques mots en breton, basque, occitan, catalan s'ajoutent à la devinette
+            out.tree.lang = await p.evaluate(() => ['Straed an iliz', 'Herriko etxea', 'Carrer de l’església'].map(t => window.LCNDA_EXT.enquetePhotoAides.guessLang(t)?.lang));
+            // 🖼 pas de galerie chargée → pas de bouton ; une galerie qui annonce « flags » → le bouton sur 🚩 Drapeaux, et il l'ouvre avec le filtre
+            out.tree.gal = { none: await p.evaluate(d => { const t = window.LCNDA_EXT.enquetePhoto.current; t.st.openQ = 'objets'; t.renderSide(); document.querySelector(`${d} [data-ep-tg="drapeaux"]`).click(); return !!document.querySelector(`${d} [data-ep-tgal]`); }, D) };
+            out.tree.gal.yes = await p.evaluate(d => { window.LCNDA_EXT.enquetePhotoGalleries = { families: ['flags'], open: (f, o) => { window.__gal = [f, o.filter]; } }; const t = window.LCNDA_EXT.enquetePhoto.current; t.renderSide(); const b = document.querySelector(`${d} [data-ep-tgal]`); b?.click(); const r = { btn: !!b, call: window.__gal }; delete window.LCNDA_EXT.enquetePhotoGalleries; t.renderSide(); return r; }, D);
+            // la conclusion : 👪 personnes, 🎉 occasion, 📷 photographe, chacun avec sa certitude et son « parce que »
+            await step('conclusion');
+            await p.fill(`${D} [name="c_people"]`, 'Paul DURAND et sa sœur'); await p.fill(`${D} [name="c_peoplewhy"]`, 'parce que c’est écrit au dos');
+            await p.click(`${D} [data-ep-facet="people"] [data-ep-cert="probable"]`);
+            await p.fill(`${D} [name="c_occasion"]`, 'Communion'); await p.fill(`${D} [name="c_photographer"]`, 'Studio fictif, Tulle');
+            await p.click(`${D} [data-ep-csave]`); await sleep(1200);
+            out.tree.conc = (await api('get', { id: gq.r.id })).inquiry.conclusion;
+            out.tree.concUi = await p.evaluate(d => { const t = window.LCNDA_EXT.enquetePhoto.current; t.st.openQ = 'conclusion'; t.renderSide(); return document.querySelector(`${d} [name="c_people"]`)?.value; }, D);
+            out.tree.facetsN = await p.evaluate(d => document.querySelectorAll(`${d} [data-ep-facet]`).length, D);
+            await p.evaluate(() => document.querySelector('dialog.ep-dlg')?.close()); await sleep(300);
+            // 390 px, sombre : un groupe ouvert avec ses sources ne déborde pas
+            await p.setViewportSize({ width: 390, height: 844 }); await p.emulateMedia({ colorScheme: 'dark' });
+            await p.evaluate(id => window.LCNDA_EXT.enquetePhoto.open(id), gq.r.id); await p.waitForSelector(`${D} .ep-chip`); await sleep(500);
+            await step('gens'); await p.click(`${D} [data-ep-tree="gens"] [data-ep-tg="decorations"]`); await sleep(150); await p.click(`${D} [data-ep-tmore]`); await sleep(200);
+            out.tree.narrow = await p.evaluate(d => { const dl = document.querySelector(d), sub = document.querySelector(`${d} .ep-tree-sub`), r = sub?.getBoundingClientRect(); return { dlg: dl.scrollWidth - dl.clientWidth, sub: sub ? sub.scrollWidth - sub.clientWidth : 99, right: r ? r.right : 999, vw: innerWidth }; }, D);
+            await p.evaluate(() => document.querySelector('dialog.ep-dlg')?.close()); await sleep(300);
+            await p.setViewportSize({ width: 1440, height: 900 }); await p.emulateMedia({ colorScheme: 'light' });
+            out.tree.del = await post('delete', { id: gq.r.id }); }
+
         /* ═════ 390 px, sombre : rien ne déborde ═════ */
         await p.setViewportSize({ width: 390, height: 844 }); await p.emulateMedia({ colorScheme: 'dark' });
         await p.evaluate(id => window.LCNDA_EXT.enquetePhoto.open(id), inqId); await p.waitForSelector(`${D} .ep-chip`); await sleep(600);
@@ -622,6 +671,7 @@ echo json_encode(['m' => $m]);`.replace('getenv(\'EXIF_JPG\')', `'${jpegWithExif
         await p.evaluate(id => window.LCNDA_EXT.enquetePhoto.open(id), inqId); await p.waitForSelector(`${D} .ep-chip`); await sleep(500);
         out.kiosk = { entered: kin, circleDisabled: await p.$eval(`${D} [data-ep-tool="circle"]`, b => b.disabled), status: await p.$eval(`${D} [data-ui-status]`, e => e.textContent), add: await p.evaluate(d => !!document.querySelector(`${d} [data-ep-add]`), D), x: await p.evaluate(d => !!document.querySelector(`${d} [data-ep-imgx], ${d} [data-ep-delinq]`), D) };
         out.kioskWrite = await post('clue_save', { inquiry_id: inqId, text: 'test', certainty: 'supposed' });
+        out.kioskTree = await p.evaluate(d => { const t = window.LCNDA_EXT.enquetePhoto.current; t.st.panel = 'questions'; t.st.openQ = 'objets'; t.renderSide(); document.querySelector(`${d} [data-ep-tg="voitures"]`)?.click(); const it = [...document.querySelectorAll(`${d} [data-ep-ti]`)]; return { n: it.length, disabled: it.every(b => b.disabled), links: document.querySelectorAll(`${d} .ep-tree-src a`).length }; }, D);
         // 🔢 en consultation : la personne vivante reliée au n° 3 n'est jamais nommée (ni la fiche, ni le serveur) ; la légende le dit
         { const g = (await api('get', { id: inqId })).inquiry, e = Object.entries(g.settings.people || {}).find(([, L]) => L.some(x => x.id === 'pm3'));
             out.suite.kiosk = { m3: e ? e[1].find(x => x.id === 'pm3') : null, privNames: g.private_names };
@@ -789,6 +839,16 @@ echo json_encode(['m' => $m]);`.replace('getenv(\'EXIF_JPG\')', `'${jpegWithExif
             ['🕳 les années sans photo : Pierre MAZAUD (1904–1980), une photo vers 1910 (date de l’enquête) ; le trou 1911–1980 en tête ; en consultation, une vivante n’est pas montrée', () => { const Y = out.c3.years; assert.equal(Y.person.name, 'Pierre MAZAUD'); assert.deepEqual(Y.photos.map(x => [x.media_id, x.year, x.from_inquiry]), [[out.seed.m['img004.png'], 1910, true]]);
                 const U = out.c3.gapsUi; assert.equal(U.cells, 77); assert.equal(U.on, 1); assert.match(U.gaps[0], /^1911–1980 · 70 ans sans photo/); assert.ok(U.gaps.some(g => /^1904–1909/.test(g)), JSON.stringify(U.gaps)); assert.match(out.c3.kYears, /Personne confidentielle/); }],
             ['2ᵉ partie, 390 px : la fenêtre du classement ne déborde pas', () => { const n = out.c3.narrow; assert.ok(n.left >= -1 && n.right <= n.vw + 1 && n.rows, JSON.stringify(n)); }],
+            ['choix en deux temps : les 6 étapes ont leur rangée de choix ; rien avant d’ouvrir un groupe ; « 🪞 Plaque ancienne » montre ses sous-choix et ses sources ↗ (Wikipédia, Commons, Wikidata)', () => { const t = out.tree; assert.deepEqual(Object.values(t.steps), [true, true, true, true, true, true], JSON.stringify(t.steps)); assert.equal(t.before, 0);
+                assert.ok(t.sub.items.length >= 4 && /Daguerréotype/.test(t.sub.items[0]) && /1839/.test(t.sub.items[0]), JSON.stringify(t.sub.items)); const names = t.sub.links.map(l => l.t);
+                assert.ok(names.includes('↗ Wikipédia') && names.includes('↗ Wikimedia Commons') && names.includes('↗ Wikidata'), JSON.stringify(names)); assert.ok(t.sub.links.every(l => l.target === '_blank' && /^https:\/\//.test(l.href)), JSON.stringify(t.sub.links)); }],
+            ['choix en deux temps : un sous-choix → un indice « Supposé » prérempli (sorte Support, pas avant 1839, la page Wikipédia) ; enregistré tel quel', () => { const f = out.tree.form; assert.deepEqual([f.text, f.from, f.to, f.kind, f.cert], ['Daguerréotype', '1839', '', 'support', 'supposed'], JSON.stringify(f)); assert.match(f.url, /^https:\/\/fr\.wikipedia\.org\/wiki\/Daguerr/);
+                assert.ok(out.tree.saved.some(([t, k, c, a, b, u]) => t === 'Daguerréotype' && k === 'support' && c === 'supposed' && Number(a) === 1839 && !b && /wikipedia/.test(u)), JSON.stringify(out.tree.saved)); }],
+            ['choix en deux temps : « Voir plus… » montre tout ; 📚 Dates et sources : une page ↗ par sous-choix ; « Pantalon rouge garance » → pas après 1915 (Gens)', () => { const M = out.tree.more; assert.equal(M.before, 8); assert.equal(M.after, M.total); assert.ok(M.total > 8);
+                assert.ok(out.tree.dlg.n >= 8 && out.tree.dlg.links.length >= 8 && out.tree.dlg.links.every(l => l === '↗ Wikipédia'), JSON.stringify(out.tree.dlg)); assert.deepEqual(out.tree.garance, { from: '', to: '1915', kind: 'gens' }); }],
+            ['choix en deux temps : la langue devinée aussi en breton, basque, catalan ; 🖼 « Voir la galerie » seulement quand une galerie annonce la famille, ouverte avec le filtre du groupe', () => { assert.deepEqual(out.tree.lang, ['breton', 'basque', 'catalan']); assert.equal(out.tree.gal.none, false); assert.deepEqual(out.tree.gal.yes, { btn: true, call: ['flags', 'drapeaux'] }); }],
+            ['ma conclusion : 👪 personnes, 🎉 occasion, 📷 photographe, chacun avec sa certitude et son « parce que », gardés (sans migration)', () => { const c = out.tree.conc; assert.equal(out.tree.facetsN, 3); assert.deepEqual(c.people, { text: 'Paul DURAND et sa sœur', certainty: 'probable', why: 'parce que c’est écrit au dos' }); assert.equal(c.occasion.text, 'Communion'); assert.equal(c.occasion.certainty, 'supposed'); assert.equal(c.photographer.text, 'Studio fictif, Tulle'); assert.equal(out.tree.concUi, 'Paul DURAND et sa sœur'); assert.equal(out.tree.del.ok, true); }],
+            ['choix en deux temps, 390 px sombre : un groupe ouvert (toutes les décorations) ne déborde pas ; en consultation : groupes et liens oui, sous-choix grisés', () => { const n = out.tree.narrow; assert.ok(n.dlg <= 1 && n.sub <= 1 && n.right <= n.vw + 1, JSON.stringify(n)); const K = out.kioskTree; assert.ok(K.n >= 8 && K.disabled && K.links >= 2, JSON.stringify(K)); }],
             ['aucune erreur JS', () => assert.deepEqual(out.errs, [], JSON.stringify(out.errs))],
         );
     } else console.log('  (Playwright absent : la partie navigateur n’est pas vérifiée)');

@@ -71,8 +71,8 @@
             {n: 'Croix de guerre 1939-1945', from: 1939, url: W('Croix_de_guerre_1939-1945')}, {n: 'Ordre de la Libération', from: 1940, url: W('Ordre_de_la_Libération')},
             {n: 'Médaille de la Résistance', from: 1943, url: W('Médaille_de_la_Résistance_française')}, {n: 'Ordre national du Mérite', from: 1963, url: W('Ordre_national_du_Mérite')}]},
         uniformes: {icon: '🎖', title: 'Uniformes militaires (France, 1914-1918)', intro: 'Le numéro au col et les galons se notent comme des textes lus.', items: [
-            {n: 'Pantalon rouge garance', t: 'Infanterie au début de la guerre, remplacé par le bleu horizon.', to: 1915, url: W('Uniforme_bleu_horizon')},
-            {n: 'Uniforme bleu horizon', t: 'Adopté pendant la guerre.', from: 1915, url: W('Uniforme_bleu_horizon')},
+            {n: 'Pantalon rouge garance', t: 'Infanterie au début de la guerre, remplacé par le bleu horizon.', to: 1915, url: W('Bleu_horizon')},
+            {n: 'Uniforme bleu horizon', t: 'Adopté pendant la guerre.', from: 1915, url: W('Bleu_horizon')},
             {n: 'Casque Adrian', svg: 'adrian', t: 'Casque d’acier à cimier.', from: 1915, url: W('Casque_Adrian')},
             {n: 'Képi et capote, sans casque', t: 'Seul, ce n’est qu’une piste (le képi est resté porté hors du front).', to: 1915, cert: 'supposed', url: W('Casque_Adrian')}]},
         vehicules: {icon: '🚲', title: 'Véhicules', intro: 'Un modèle reconnu donne un « pas avant » sa sortie.', items: [
@@ -95,7 +95,7 @@
             {n: 'Photo coloriée à la main', t: 'Couleurs posées au pinceau sur un tirage noir et blanc.', url: W('Colorisation')}]},
         cartepostale: {icon: '✉️', title: 'Le papier de la carte postale', intro: 'Le dos de la carte et le timbre donnent une époque.', items: [
             {n: 'Dos divisé (France)', svg: 'divided', t: 'La correspondance à gauche, l’adresse à droite.', from: 1904, url: W('Carte_postale')},
-            {n: 'Timbre « Semeuse »', from: 1903, url: W('Semeuse_(timbre)')}, {n: 'Timbre « Marianne de Gandon »', from: 1945, url: W('Marianne_de_Gandon')}]},
+            {n: 'Timbre « Semeuse »', from: 1903, url: W('Type_Semeuse_(timbre)')}, {n: 'Timbre « Marianne de Gandon »', from: 1945, url: W('Marianne_de_Gandon')}]},
     };
     const SVGS = {mirror: '<svg viewBox="0 0 60 40" aria-hidden="true"><rect x="4" y="4" width="52" height="32" rx="3" fill="#cfd6dd" stroke="#555"/><path d="M8 32 L52 8" stroke="#fff" stroke-width="3" opacity=".7"/></svg>',
         cdv: '<svg viewBox="0 0 40 60" aria-hidden="true"><rect x="2" y="2" width="36" height="56" fill="#efe4cc" stroke="#777"/><rect x="6" y="6" width="28" height="40" fill="#a08a6a"/><rect x="10" y="50" width="20" height="3" fill="#777"/></svg>',
