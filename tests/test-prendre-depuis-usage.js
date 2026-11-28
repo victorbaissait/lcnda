@@ -393,7 +393,7 @@ const t = async (name, fn) => {
             const sects = await p.$$eval('.cx-put h4.cx-sect', a => a.map(x => x.textContent)); assert.ok(sects.includes('Récemment utilisées') && sects.some(x => /Ma recherche/.test(x)) && sects.includes('Écrire et montrer') && sects.includes('Ranger'), sects.join('|'));
             assert.match(await p.textContent('.cx-put [data-cx-dest="basket"]'), /Ça donne/);
             assert.strictEqual(await p.getAttribute('.cx-put [data-cx-dest].is-on', 'data-cx-dest'), 'basket', 'la dernière (le panier, L2) est déjà choisie');
-            await F('.cx-put [data-cx-dq]', 'livre'); assert.strictEqual(await L('.cx-put [data-cx-dest]:visible').count(), 1);
+            await F('.cx-put [data-cx-dq]', 'livre de famille'); assert.strictEqual(await L('.cx-put [data-cx-dest]:visible').count(), 1); // « livre » seul trouve aussi 📐 la Mise en page (un livre)
             await K('Enter'); assert.match(await p.textContent('.cx-put [data-cx-putgo]'), /Mettre dans Le Livre de famille/);
             await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
             const bg = await p.evaluate(() => getComputedStyle(document.querySelector('.cx-put')).backgroundColor); assert.ok(/28, 31, 36/.test(bg), bg);

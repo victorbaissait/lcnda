@@ -1422,7 +1422,9 @@
         chips.querySelectorAll('[data-cx-rank]').forEach(b => b.addEventListener('click', () => { st.rank = b.dataset.cxRank; drawTab(st); }));
         chips.querySelectorAll('[data-cx-mview]').forEach(b => b.addEventListener('click', () => { st.mview = b.dataset.cxMview; drawTab(st); }));
         const seq = st.seq = (st.seq || 0) + 1, mine = () => seq === st.seq && st.dlg.isConnected;
-        if (!res.children.length || special) res.innerHTML = UI().spinner ? UI().spinner(T('Chargement…'), {inline: true}) : '…';
+        // un autre onglet : l'ancienne liste disparaît tout de suite (sinon on cocherait une fiche en croyant cocher un lieu)
+        const otherTab = !String(res.dataset.cxShown || '').startsWith(`${st.tab}|`);
+        if (!res.children.length || special || otherTab) { res.innerHTML = UI().spinner ? UI().spinner(T('Chargement…'), {inline: true}) : '…'; delete res.dataset.cxShown; }
         else res.setAttribute('aria-busy', 'true');
         let list = []; st.more = false;
         try {
