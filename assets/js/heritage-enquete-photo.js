@@ -634,39 +634,41 @@
             const plus = XP?.stepButtons ? XP.stepButtons(k, mk) : '';
             const skip = this.ro ? '' : `<button type="button" class="link-button" data-ep-skip="${k}">${esc(T('Passer cette question'))}</button>`;
             const clueList = this.clues.filter(c => c.kind === this.qKind(k)).map(c => this.clueRow(c, true)).join('');
+            const tree = (fallback = '') => ext.enquetePhotoGuides?.stepHtml?.(k, this.api()) || fallback; // les choix en deux temps (heritage-enquete-photo-guides.js)
             const head = clueList ? `<ul class="ep-clues is-mini">${clueList}</ul>` : '';
             if (k === 'support') return `<p class="ui-hint">${esc(T('Photo papier, carte postale, carte de visite… : le support donne souvent une fourchette de dates.'))}</p>${head}
-                ${this.chips('support', ['Photo papier', 'Carte postale', 'Carte de visite', 'Carte cabinet', 'Daguerréotype', 'Ferrotype', 'Plaque de verre', 'Diapositive', 'Photo numérique', 'Lettre ou document'])}
+                ${tree(this.chips('support', ['Photo papier', 'Carte postale', 'Carte de visite', 'Carte cabinet', 'Daguerréotype', 'Ferrotype', 'Plaque de verre', 'Diapositive', 'Photo numérique', 'Lettre ou document']))}
                 <div class="ep-row">${mk('data-ep-guide="tirages"', T('🖼 Type de tirage (guide)'))}${mk('data-ep-aide="exif"', T('🏷 Métadonnées cachées (EXIF)'))}${mk('data-ep-aide="photographe"', T('📮 Le photographe'))}${mk('data-ep-aide="recadrage"', T('✂ Recadrage d’origine'))}</div>${plus}${skip}`;
             if (k === 'dos') return `<p class="ui-hint">${esc(T('Retourne la photo : texte, tampon, cachet, timbre.'))}</p>${head}
                 ${this.chips('dos', ['Dos divisé', 'Dos non divisé', 'Tampon du photographe', 'Texte au crayon', 'Texte à l’encre', 'Cachet de la poste', 'Timbre', 'Rien au dos'])}
                 <div class="ep-row">${mk('data-ep-guide="cartepostale"', T('✉️ Le papier de la carte postale'))}${mk('data-ep-aide="timbre"', T('📮 Timbre et oblitération'))}${mk('data-ep-aide="ecriture"', T('✍ L’écriture au dos'))}</div>${plus}${skip}`;
-            if (k === 'texte') return `<p class="ui-hint">${esc(T('Entoure chaque texte, puis recopie ce que tu lis. Un mot illisible : mets « ? ».'))}</p>${head}
+            if (k === 'texte') return `<p class="ui-hint">${esc(T('Entoure chaque texte, puis recopie ce que tu lis. Un mot illisible : mets « ? ».'))}</p>${head}${tree()}
                 <div class="ep-row">${mk('data-ep-newtext', T('＋ Un autre texte'))}${mk('data-ep-atelier', T('📜 Lire avec l’atelier'))}${prefs().ai ? mk('data-ep-ai="texte"', T('🤖 Demander à l’IA')) : ''}${mk('data-ep-notext', T('Pas de texte'))}</div>
                 <div class="ep-row">${mk('data-ep-aide="police"', T('🔤 Essayer une police'))}<small class="ui-hint">${esc(T('Une enseigne à moitié cachée : écris ce que tu crois lire, et pose-le sur la photo dans une police qui ressemble.'))}</small></div>
                 <div class="ep-row">${mk('data-ep-aide="affiches"', T('🪧 Affiches et enseignes'))}${mk('data-ep-guide="panneaux"', T('🪧 Panneaux et langue'))}${mk('data-ep-guide="plaques"', T('🔢 Plaques et numéros'))}</div>${plus}${skip}`;
             if (k === 'lieu') return `<p class="ui-hint">${esc(T('Décris-le même sans savoir ce que c’est.'))}</p>${head}
-                ${this.chips('lieu', ['Clocher', 'Château', 'Pont', 'Montagne', 'Mer', 'Usine', 'Gare', 'Monument aux morts', 'Place', 'Rue', 'Ferme', 'Studio de photographe'])}
-                ${this.chips('lieu2', ['à bulbe', 'pointu', 'carré', 'toit d’ardoise', 'toit de tuiles'])}
+                ${tree(`${this.chips('lieu', ['Clocher', 'Château', 'Pont', 'Montagne', 'Mer', 'Usine', 'Gare', 'Monument aux morts', 'Place', 'Rue', 'Ferme', 'Studio de photographe'])}
+                ${this.chips('lieu2', ['à bulbe', 'pointu', 'carré', 'toit d’ardoise', 'toit de tuiles'])}`)}
                 <div class="ep-row" data-ep-landmarks></div>
                 <div class="ep-row">${mk('data-ep-aide="nearby"', T('📍 Mes photos proches'))}${mk('data-ep-aide="avantapres"', T('↔ Avant / après'))}${mk('data-ep-aide="horizon"', T('⛰ Ligne d’horizon'))}${mk('data-ep-aide="monument"', T('🗿 Monument aux morts'))}${mk('data-ep-aide="arbres"', T('🌳 Les arbres'))}${mk('data-ep-aide="cadastre"', T('🗺 Cadastre et vieux plans'))}${mk('data-ep-aide="hypmap"', T('🗺 Carte des hypothèses'))}</div>${plus}${skip}`;
             if (k === 'gens') return `<p class="ui-hint">${esc(T('Habits, uniforme, décorations : tu notes ce que tu vois. L’IA ne regarde jamais les visages ; « 👤 Qui est-ce ? » compare seulement, sur l’ordinateur, aux visages que tu as identifiés toi-même.'))}</p>${head}
-                ${this.chips('gens', ['Coiffe', 'Chapeau', 'Uniforme', 'Décoration', 'Habit de travail', 'Brassard de deuil', 'Robe noire', 'Communion', 'Mariage', 'Conscrits', 'Photo de classe'])}
+                ${tree(this.chips('gens', ['Coiffe', 'Chapeau', 'Uniforme', 'Décoration', 'Habit de travail', 'Brassard de deuil', 'Robe noire', 'Communion', 'Mariage', 'Conscrits', 'Photo de classe']))}
                 <div class="ep-row">${mk('data-ep-guide="uniformes"', T('🎖 Uniformes (guide)'))}${mk('data-ep-guide="insignes"', T('🎖 Insignes et décorations'))}${mk('data-ep-guide="civils"', T('📯 Uniformes civils'))}${mk('data-ep-aide="mode"', T('📅 Dater par la mode'))}</div>
                 <div class="ep-row">${mk('data-ep-aide="age"', T('🧒 Âge apparent'))}${mk('data-ep-aide="missing"', T('👥 Qui manque ?'))}${mk('data-ep-aide="fete"', T('🎉 La fête du jour'))}${mk('data-ep-aide="deuil"', T('🖤 Deuil'))}${mk('data-ep-aide="classe"', T('🏫 Photo de classe'))}</div>${plus}${skip}`;
             if (k === 'objets') return `<p class="ui-hint">${esc(T('Une voiture, un vélo, une affiche donnent souvent un « pas avant telle année ».'))}</p>${head}
-                ${this.chips('objet', ['Voiture', 'Vélo', 'Tramway', 'Train', 'Outil', 'Affiche', 'Drapeau', 'Plaque de rue'])}
+                ${tree(this.chips('objet', ['Voiture', 'Vélo', 'Tramway', 'Train', 'Outil', 'Affiche', 'Drapeau', 'Plaque de rue']))}
                 <div class="ep-row">${mk('data-ep-guide="vehicules"', T('🚲 Véhicules (guide)'))}${mk('data-ep-guide="drapeaux"', T('🚩 Drapeaux'))}${mk('data-ep-guide="retouches"', T('🖌 Retouches anciennes'))}</div>${plus}${skip}`;
             if (k === 'date') { const w = C().dateWindow(this.clues);
                 return `<p class="ui-hint">${esc(T('Chaque indice réduit la fenêtre de dates : « pas avant 1904 », « pas après 1915 ».'))}</p>${head}
                 <div class="ep-frise-mini" data-ep-frise>${X ? X.friseHtml(this.api()) : esc(w.from || w.to ? `${w.from || '…'} – ${w.to || '…'}` : '')}</div>
-                ${this.chips('date', ['Tampon de la poste', 'Date écrite', 'Saison : feuilles aux arbres', 'Saison : arbres nus', 'Neige', 'Gens en manteau'])}
+                ${tree(this.chips('date', ['Tampon de la poste', 'Date écrite', 'Saison : feuilles aux arbres', 'Saison : arbres nus', 'Neige', 'Gens en manteau']))}
                 <div class="ep-row">${mk('data-ep-newdate', T('＋ Pas avant / pas après…'))}${mk('data-ep-aide="mode"', T('📅 Par la mode'))}${mk('data-ep-aide="shadow"', T('☀️ Par les ombres'))}${mk('data-ep-aide="lune"', T('🌙 La lune'))}${mk('data-ep-aide="meteo"', T('🌧 Météo du jour'))}${mk('data-ep-aide="exif"', T('🏷 EXIF'))}</div>${plus}${skip}`; }
             if (k === 'conclusion') return this.conclusionHtml() + plus;
             return '';
         }
         async qClick(e, pane) {
             const t = e.target;
+            if (ext.enquetePhotoGuides?.click?.(e, this.api())) return;
             const qo = t.closest('[data-ep-qopen]'); if (qo) { this.st.openQ = this.st.openQ === qo.dataset.epQopen && qo.getAttribute('aria-expanded') === 'true' ? '__none' : qo.dataset.epQopen; this.renderQuestions(pane); if (this.st.openQ !== '__none') this.loadLandmarks(pane); return; }
             if (t.closest('[data-ep-ten]')) { setPrefs({tenMinutes: !prefs().tenMinutes}); this.st.openQ = ''; return this.renderQuestions(pane); }
             if (t.closest('[data-ep-ten-next]')) return ext.enquetePhotoAides?.nextUnnamed(this.api());
@@ -674,7 +676,8 @@
             if (t.closest('[data-ep-delinq]')) return this.remove(); // 🗑 tout de suite, ↶ Annuler la remet
             const sk = t.closest('[data-ep-skip]'); if (sk) { await this.mark(sk.dataset.epSkip); const Q = C().QUESTIONS; const i = Q.findIndex(q => q.k === sk.dataset.epSkip); this.st.openQ = Q[i + 1]?.k || 'conclusion'; return this.renderQuestions(pane); }
             const ch = t.closest('[data-ep-chip]'); if (ch && !this.ro) { const grp = ch.closest('[data-ep-chips]').dataset.epChips; return this.chipClue(grp, ch.dataset.epChip); }
-            const g = t.closest('[data-ep-guide]'); if (g) return ext.enquetePhotoAides?.guide(g.dataset.epGuide, this.api());
+            const g = t.closest('[data-ep-guide]'); if (g) { const gal = {drapeaux: 'flags', insignes: 'decorations'}[g.dataset.epGuide]; // 🖼 les galeries d'images, quand elles existent
+                if (gal && ext.enquetePhotoGalleries?.open) return ext.enquetePhotoGalleries.open(gal, this.api()); return ext.enquetePhotoAides?.guide(g.dataset.epGuide, this.api()); }
             const a = t.closest('[data-ep-aide]'); if (a) return ext.enquetePhotoAides?.open(a.dataset.epAide, this.api());
             if (t.closest('[data-ep-newtext]')) { this.setTool('rect'); this.st.openQ = 'texte'; return toast(T('Encadre le texte sur l’image (▭), puis recopie-le.')); }
             if (t.closest('[data-ep-atelier]')) { const im = this.img; return ext.openActTranscriber ? ext.openActTranscriber({mediaId: im.media_id, filename: im.media?.filename, title: im.media?.title || ''}) : toast(T('L’Atelier de transcription n’est pas encore chargé.'), 'error'); }
@@ -826,6 +829,7 @@
                     <p class="ui-hint">${esc(T('Pour : {a} · À vérifier : {b} · Contre : {c}.', {a: pour, b: check, c: contre}))}</p></div>
                 <div><span class="pk-lab">📅 ${esc(T('Date'))}</span><input name="c_date" value="${esc(c.date?.text || (w.from || w.to ? T('entre {a} et {b}', {a: w.from || '…', b: w.to || '…'}) : ''))}" placeholder="${esc(T('vers 1910, entre 1905 et 1915…'))}" data-ep-cdate ${this.ro ? 'readonly' : ''}><small class="ui-hint" data-ep-cdate-ok></small>${certSeg('c_dcert', c.date?.certainty || 'probable')}
                     <label>${esc(T('Pourquoi'))}<input name="c_dwhy" value="${esc(c.date?.why || w.steps.map(s => `${s.text}${s.from ? ` (${T('après {y}', {y: s.from})})` : ''}${s.to ? ` (${T('avant {y}', {y: s.to})})` : ''}`).join(' · '))}" ${this.ro ? 'readonly' : ''}></label></div>
+                ${ext.enquetePhotoGuides?.facetsHtml?.(c, {ro: this.ro, certSeg}) || ''}
                 ${miss.length ? `<p class="ui-notice">❓ ${esc(T('Pour aller plus loin :'))} ${miss.map(esc).join(' ')}</p>` : ''}
                 ${ext.enquetePhotoSuite?.becauseHtml?.(this.api()) || ''}
                 ${this.ro ? '' : `<div class="ep-row"><button type="button" class="button small secondary" data-ep-csave>✎ ${esc(T('Enregistrer la conclusion'))}</button><button type="button" class="button small" data-ep-apply>📍 ${esc(T('Mettre ce lieu sur la photo'))}</button></div>
@@ -845,6 +849,7 @@
             conc.place = pid ? {place_id: pid, certainty: v('c_pcert') || 'probable', why: v('c_pwhy')} : null;
             conc.date = dateText ? {text: dateText, from: nums.length ? Math.min(...nums) : y, to: nums.length ? Math.max(...nums) : y, certainty: v('c_dcert') || 'probable', why: v('c_dwhy')} : null;
             if (!conc.place) delete conc.place; if (!conc.date) delete conc.date;
+            ext.enquetePhotoGuides?.facetsRead?.(pane, conc); // 👪 personnes, 🎉 occasion, 📷 photographe
             return conc;
         }
         async saveConclusion(pane) {

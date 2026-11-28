@@ -83,7 +83,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/atelier-idees.css?v=4">
     <link rel="stylesheet" href="assets/css/atelier-plus2.css?v=2">
     <link rel="stylesheet" href="assets/css/atelier-plus3.css?v=1">
-    <link rel="stylesheet" href="assets/css/enquete-photo.css?v=6">
+    <link rel="stylesheet" href="assets/css/enquete-photo.css?v=7">
     <link rel="stylesheet" href="assets/css/albums.css?v=2">
     <link rel="stylesheet" href="assets/css/photomaps.css?v=9">
     <link rel="stylesheet" href="assets/css/shortcuts.css?v=4">
@@ -1829,7 +1829,9 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-htr-correction.js?v=2" defer></script>
 <script src="assets/js/app-lignes-alignement.js?v=2" defer></script>
 <script src="assets/js/app-enquete-photo-core.js?v=4" defer></script>
-<script src="assets/js/heritage-enquete-photo.js?v=3" defer></script>
+<script src="assets/js/heritage-enquete-photo-guides-data.js?v=1" defer></script>
+<script src="assets/js/heritage-enquete-photo-guides.js?v=1" defer></script>
+<script src="assets/js/heritage-enquete-photo.js?v=4" defer></script>
 <script src="assets/js/heritage-enquete-photo-aides.js?v=3" defer></script>
 <script src="assets/js/heritage-enquete-photo-plus.js?v=1" defer></script>
 <script src="assets/js/heritage-enquete-photo-suite.js?v=2" defer></script>

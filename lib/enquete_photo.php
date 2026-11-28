@@ -1118,6 +1118,13 @@ function ep_conclusion(PDO $pdo, array $d): array
     if (is_array($c['date'] ?? null)) { $dt = $c['date'];
         $out['date'] = ['text' => ep_text($dt['text'] ?? '', 80), 'from' => ep_year($dt['from'] ?? null), 'to' => ep_year($dt['to'] ?? null), 'certainty' => ep_cert($dt['certainty'] ?? 'probable'), 'why' => ep_text($dt['why'] ?? '', 2000, true)];
         if ($out['date']['certainty'] === 'refuted') { $out['date']['certainty'] = 'supposed'; } }
+    // 👪 les personnes, 🎉 l'occasion, 📷 le photographe : un texte, sa certitude et son « parce que » (dans le même JSON, sans migration)
+    foreach (['people', 'occasion', 'photographer'] as $f) {
+        if (!is_array($c[$f] ?? null)) { continue; }
+        $t = ep_text($c[$f]['text'] ?? '', 300); if ($t === '') { continue; }
+        $cert = ep_cert($c[$f]['certainty'] ?? 'supposed');
+        $out[$f] = ['text' => $t, 'certainty' => $cert === 'refuted' ? 'supposed' : $cert, 'why' => ep_text($c[$f]['why'] ?? '', 2000, true)];
+    }
     if (isset($c['text'])) { $out['text'] = ep_text($c['text'], 4000, true); }
     $pdo->prepare('UPDATE photo_inquiries SET conclusion_json=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([ep_json($out), $id]);
     ep_journal_conclusion($pdo, $id, $before, $out, safe_int($d['because'] ?? 0));

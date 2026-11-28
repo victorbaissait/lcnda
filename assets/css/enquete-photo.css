@@ -333,3 +333,17 @@
     .ep3-oi { grid-template-columns: auto 44px minmax(0, 1fr) auto; } .ep3-grip { display: none; } .ep3-oi img { width: 44px; height: 33px; }
     .ep3-ty { grid-template-columns: 1fr; } .ep3-fig { width: calc(50% - 5px); }
 }
+
+/* ─── les choix en deux temps des questions guidées (heritage-enquete-photo-guides.js) ─── */
+.ep-tree { display: grid; gap: 6px; margin: 4px 0 6px; min-width: 0; }
+.ep-tree-g { font-weight: 600; }
+.ep-tree-sub { border-left: 3px solid var(--blue-bright, #055dff); padding: 4px 0 2px 8px; display: grid; gap: 4px; min-width: 0; }
+.ep-tree-it { max-width: 100%; white-space: normal; text-align: left; }
+.ep-tree-y { color: var(--muted, #666); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ep-tree-more { font-size: 12.5px; }
+.ep-tree-src { margin: 0; font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; overflow-wrap: anywhere; }
+.ep-tree-list li { align-items: flex-start; }
+.ep-facet { display: grid; gap: 4px; min-width: 0; }
+.ep-facet input { max-width: 100%; box-sizing: border-box; }
+:root[data-theme="dark"] .ep-tree-sub { border-left-color: #5b8dff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ep-tree-sub { border-left-color: #5b8dff; } }
