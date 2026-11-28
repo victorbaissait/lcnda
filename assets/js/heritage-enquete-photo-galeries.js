@@ -36,16 +36,16 @@
     const F = (icon, title, cats, o = {}) => ({icon, title, cats, kind: 'objet', clue: 'Ressemble à : {n}', useTo: false, ...o});
     const FAMILIES = {
         drapeaux: F('🚩', 'Drapeaux', {pays: 'Pays', region: 'Régions', ville: 'Villes', historique: 'Historiques', autre: 'Autres drapeaux'},
-            {clue: 'Drapeau ressemblant : {n}', useTo: true, shipped: true}),
-        decorations: F('🎖', 'Décorations et médailles', {ordre: 'Ordres', militaire: 'Décorations militaires', medaille: 'Médailles', ruban: 'Rubans'}, {kind: 'gens', clue: 'Décoration ressemblante : {n}'}),
-        procedes: F('🖼', 'Procédés et formats photo', {procede: 'Procédés', format: 'Formats'}, {kind: 'support', clue: 'Procédé ressemblant : {n}'}),
-        vehicules: F('🚲', 'Véhicules', {auto: 'Automobiles', moto: 'Motos', avion: 'Avions', train: 'Locomotives', tram: 'Tramways', velo: 'Vélos', attelage: 'Attelages'}, {clue: 'Véhicule ressemblant : {n}'}),
+            {clue: 'Drapeau ressemblant : {n}', useTo: true, shipped: true, guide: 'drapeaux'}),
+        decorations: F('🎖', 'Décorations et médailles', {ordre: 'Ordres', militaire: 'Décorations militaires', medaille: 'Médailles', ruban: 'Rubans'}, {kind: 'gens', clue: 'Décoration ressemblante : {n}', guide: 'insignes'}),
+        procedes: F('🖼', 'Procédés et formats photo', {procede: 'Procédés', format: 'Formats'}, {kind: 'support', clue: 'Procédé ressemblant : {n}', guide: 'tirages'}),
+        vehicules: F('🚲', 'Véhicules', {auto: 'Automobiles', moto: 'Motos', avion: 'Avions', train: 'Locomotives', tram: 'Tramways', velo: 'Vélos', attelage: 'Attelages'}, {clue: 'Véhicule ressemblant : {n}', guide: 'vehicules'}),
         coiffes: F('👒', 'Coiffes et costumes', {coiffe: 'Coiffes et chapeaux', costume: 'Costumes'}, {kind: 'gens'}),
-        uniformes: F('🎩', 'Uniformes et grades', {uniforme: 'Uniformes', grade: 'Grades', casque: 'Casques et shakos'}, {kind: 'gens'}),
+        uniformes: F('🎩', 'Uniformes et grades', {uniforme: 'Uniformes', grade: 'Grades', casque: 'Casques et shakos'}, {kind: 'gens', guide: 'uniformes'}),
         batiments: F('🏛', 'Bâtiments et monuments', {type: 'Les types', lavoir: 'Lavoirs', halle: 'Halles', calvaire: 'Calvaires', kiosque: 'Kiosques', phare: 'Phares', moulin: 'Moulins', gare: 'Gares', eglise: 'Églises', clocher: 'Clochers'}, {kind: 'lieu'}),
         outils: F('🔨', 'Outils et machines agricoles', {outil: 'Outils', agricole: 'Machines agricoles'}),
         objets: F('🛋', 'Objets de la maison', {lampe: 'Lampes', poele: 'Poêles', telephone: 'Téléphones', radio: 'Radios', couture: 'Machines à coudre', appareil: 'Appareils photo', cuisine: 'Cuisine'}),
-        plaques: F('🪧', 'Plaques émaillées', {plaque: 'Plaques émaillées'}, {kind: 'texte'}),
+        plaques: F('🪧', 'Plaques émaillées', {plaque: 'Plaques émaillées'}, {kind: 'texte', guide: 'plaques'}),
         blasons: F('🛡', 'Blasons', {region: 'Provinces et départements', commune: 'Communes'}, {kind: 'lieu', clue: 'Blason ressemblant : {n}'}),
     };
     const KEYS = Object.keys(FAMILIES);
@@ -53,7 +53,8 @@
     const ALIASES = {flags: 'drapeaux', drapeau: 'drapeaux', decoration: 'decorations', insignes: 'decorations', medailles: 'decorations', vehicles: 'vehicules', vehicule: 'vehicules',
         tirages: 'procedes', supports: 'procedes', formats: 'procedes', coiffe: 'coiffes', costumes: 'coiffes', uniforms: 'uniformes', militaires: 'uniformes', civils: 'uniformes', grades: 'uniformes',
         interieur: 'objets', objet: 'objets', maison: 'objets', outil: 'outils', agricole: 'outils', batiment: 'batiments', eglises: 'batiments', clochers: 'batiments', monuments: 'batiments',
-        plaque: 'plaques', enseignes: 'plaques', blason: 'blasons', armoiries: 'blasons'};
+        plaque: 'plaques', enseignes: 'plaques', pub: 'plaques', blason: 'blasons', armoiries: 'blasons',
+        militaire: 'uniformes', transport: 'vehicules', voitures: 'vehicules', outils: 'outils', religieux: 'batiments', toits: 'batiments', papier: 'procedes', carton: 'procedes', film: 'procedes'};
     const keyOf = k => (FAMILIES[k] ? k : ALIASES[k] || '');
     const packOf = k => `tv-${keyOf(k)}`;
 
@@ -155,7 +156,7 @@
                 <div class="epg-grid" data-epg-grid></div>
                 <div data-epg-more></div>
                 <div class="epg-detail" data-epg-detail hidden></div>
-                <p class="ui-hint">${esc(T('Les images restent sur cet ordinateur : rien de ta photo ni de ton enquête ne part sur Internet.'))}${ext.enquetePhotoAides?.guide && fam.guide !== false ? ` <button type="button" class="link-button" data-epg-guide>📚 ${esc(T('Le guide'))}</button>` : ''} <button type="button" class="link-button" data-epg-hub>🖼 ${esc(T('Les autres galeries'))}</button></p>
+                <p class="ui-hint">${esc(T('Les images restent sur cet ordinateur : rien de ta photo ni de ton enquête ne part sur Internet.'))}${ext.enquetePhotoAides?.guide && fam.guide ? ` <button type="button" class="link-button" data-epg-guide>📚 ${esc(T('Le guide'))}</button>` : ''} <button type="button" class="link-button" data-epg-hub>🖼 ${esc(T('Les autres galeries'))}</button></p>
             </div>`,
             onOpen: d => {
                 d.classList.add('epg-dlg'); d.dataset.epg = k;
@@ -260,7 +261,7 @@
             if (t.closest('[data-epg-more-btn]')) { st.n += FIRST * 2; drawGrid(); return; }
             if (t.closest('[data-epg-cmp]')) { compare(); return; }
             if (t.closest('[data-epg-clue]')) { clue(); return; }
-            if (t.closest('[data-epg-guide]')) { dg.close(); ext.enquetePhotoAides?.guide?.(k, api); return; }
+            if (t.closest('[data-epg-guide]')) { dg.close(); ext.enquetePhotoAides?.guide?.(fam.guide, api); return; }
             if (t.closest('[data-epg-hub]')) { dg.close(); openHub(api); }
         });
         return dg;
