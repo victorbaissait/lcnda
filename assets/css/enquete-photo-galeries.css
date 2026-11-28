@@ -39,3 +39,22 @@
     .epg-detail { grid-template-columns: minmax(0, 1fr); }
     .epg-hub { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* les choix (Tout, Pays, Régions…) et le rendu : sur une seule ligne, cases à la taille de leur texte ; défilement de côté si l'écran est trop étroit */
+.epg-bar .segmented, [data-epg-cats] .segmented { display: inline-grid; grid-auto-flow: column; grid-auto-columns: max-content; grid-template-columns: none; flex-wrap: nowrap; max-width: 100%; margin-bottom: 0; }
+.epg-bar .segmented button, [data-epg-cats] .segmented button { white-space: nowrap; padding-left: 12px; padding-right: 12px; }
+@media (max-width: 600px) { /* téléphone : les choix passent à la ligne plutôt que de dépasser */
+    .epg-bar .segmented, [data-epg-cats] .segmented { display: flex; flex-wrap: wrap; overflow: visible; }
+}
+
+/* 📋 Listes / 📊 Données : les mêmes images en liste (assets/js/app-listes-galeries.js) — vignette, rendu, pack, crédits */
+.ldg-tools { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 8px; min-width: 0; }
+.ldg-tools .segmented { flex-wrap: wrap; max-width: 100%; }
+.ldg-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.ldg-pack, .ldg-cred { margin: 0; font-size: 12.5px; overflow-wrap: anywhere; }
+.ldg-name { display: inline-flex; align-items: center; gap: 8px; min-width: 0; text-align: left; }
+.ldg-th { flex: 0 0 auto; display: inline-grid; place-items: center; width: 52px; height: 38px; background: #f3f3f3; border-radius: 4px; overflow: hidden; }
+.ldg-th img { max-width: 100%; max-height: 38px; object-fit: contain; }
+.ldg-nm { min-width: 0; overflow-wrap: anywhere; }
+.ld-page[data-ldg-render="bw"] .ldg-th img { filter: url(#epg-bw); }
+.ld-page[data-ldg-render="ortho"] .ldg-th img { filter: url(#epg-ortho); }
+.ldg-gal { white-space: nowrap; }
