@@ -85,7 +85,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/atelier-plus3.css?v=1">
     <link rel="stylesheet" href="assets/css/enquete-photo.css?v=7">
     <link rel="stylesheet" href="assets/css/enquete-photo-galeries.css?v=1">
-    <link rel="stylesheet" href="assets/css/albums.css?v=2">
+    <link rel="stylesheet" href="assets/css/albums.css?v=3">
     <link rel="stylesheet" href="assets/css/photomaps.css?v=9">
     <link rel="stylesheet" href="assets/css/shortcuts.css?v=4">
     <link rel="stylesheet" href="assets/css/meteo.css?v=5">

@@ -119,7 +119,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         const into = (fn, arg, opts = {}) => p.evaluate(async ([f, a, o]) => { const h = document.createElement('div'); document.body.appendChild(h); const n = await window.LCNDA_EXT.telechL[f](h, a, {detached: true, ...o}); const r = [n, h.innerHTML, h.textContent]; h.remove(); return r; }, [fn, arg, opts]);
 
         await t('fiche de Giulia ROSSI : 🌊 crues de Florence de son vivant (1966) ; ↗ source ; liens http(s) seulement ; aucune image', async () => {
-            await p.evaluate(() => { const A = window.LCNDA_APP; A.state.currentPersonId = 1; A.setModule('personnes'); });
+            await p.evaluate(() => { window.LCNDA_SHEET_LAZY_OFF = true; /* la fiche en entier (le chargement à mesure : test-fiche-lazy.js) */ const A = window.LCNDA_APP; A.state.currentPersonId = 1; A.setModule('personnes'); });
             await p.waitForSelector('[data-tlx-person="1"] .tlx-row', {timeout: 30000}); await sleep(400);
             const txt = await p.textContent('[data-tlx-person="1"]'); assert.match(txt, /crue/); assert.match(txt, /1966/); assert.match(txt, /↗ source/);
             const html = await p.innerHTML('[data-tlx-person="1"]'); assert.ok(!/href="(?!https?:)/.test(html)); assert.ok(!/<img/.test(html));
