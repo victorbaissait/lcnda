@@ -105,8 +105,10 @@
     }
     async function shippedFlags() {
         const r = await fetch('assets/vendor/flag-icons/countries.json', {credentials: 'same-origin'}); if (!r.ok) return [];
+        // l'année de la version actuelle du dessin (Wikidata, CC0 : déclaration « drapeau » P41 sans date de fin, qualificatif « date de début »)
+        const ad = await fetch('assets/vendor/flag-icons/adopted.json', {credentials: 'same-origin'}).then(x => (x.ok ? x.json() : {})).catch(() => ({}));
         return (await r.json()).map(([code, en, cont, iso]) => ({id: 'fi-' + code, name: iso ? countryName(code.length === 2 ? code : '') || en : T(NONISO[code] || en),
-            cat: iso || code === 'xk' ? 'pays' : /^(es|gb|sh)-|^ic$/.test(code) ? 'region' : 'autre', from: null, to: null, place: T(CONT[cont] || ''), cont: T(CONT[cont] || ''),
+            cat: iso || code === 'xk' ? 'pays' : /^(es|gb|sh)-|^ic$/.test(code) ? 'region' : 'autre', from: Number.isFinite(ad[code]) ? ad[code] : null, to: null, adopted: Number.isFinite(ad[code]), place: T(CONT[cont] || ''), cont: T(CONT[cont] || ''),
             cc: code.length === 2 ? code : code.slice(0, 2), src: `assets/vendor/flag-icons/4x3/${code}.svg`, ...FI, q: '', desc: ''}));
     }
     /** {rows, installed, meta} ; un pack absent : installed = false (404 : pas installé) */
@@ -133,7 +135,7 @@
     }
     window.addEventListener('lcnda:installs-changed', () => { Object.keys(cache).forEach(k => delete cache[k]); document.querySelectorAll('[data-epg]').forEach(dg => dg._epgReload?.()); });
 
-    const period = r => (r.from != null && r.to != null ? `${r.from}–${r.to}` : r.from != null ? T('depuis {y}', {y: r.from}) : r.to != null ? T('jusqu’en {y}', {y: r.to}) : '');
+    const period = r => (r.from != null && r.to != null ? `${r.from}–${r.to}` : r.from != null ? `${r.from}–…` : r.to != null ? `…–${r.to}` : ''); // « 1830–1848 », toujours en usage : « 1991–… »
     const imgStyle = mode => (mode === 'color' ? '' : `filter:url(#epg-${mode})`);
 
     /* ═════ l'écran ═════ */
@@ -196,7 +198,7 @@
             const list = filtered(), shown = list.slice(0, st.n), style = imgStyle(st.mode);
             $('[data-epg-grid]').innerHTML = shown.length ? shown.map(r => `<button type="button" class="epg-card${st.pick === r ? ' is-on' : ''}" data-epg-it="${esc(r.id)}" title="${esc(r.desc || r.name)}">
                 <span class="epg-img"><img src="${esc(r.src)}" alt="" loading="lazy" decoding="async" style="${style}"></span>
-                <b class="epg-name">${esc(r.name)}</b>${period(r) ? `<small class="epg-when">${esc(period(r))}</small>` : ''}${r.place ? `<small class="muted epg-place">${esc(r.place)}</small>` : ''}</button>`).join('')
+                <b class="epg-name">${esc(r.name)}</b>${r.place ? `<small class="muted epg-place">${esc(r.place)}</small>` : ''}${period(r) ? `<small class="epg-when"${r.adopted ? ` title="${esc(T('Année de la version actuelle du dessin (Wikidata) : un simple changement de nuance compte aussi. Les drapeaux plus anciens sont dans « Historiques ».'))}"` : ''}>${esc(period(r))}</small>` : ''}</button>`).join('')
                 : empty(data.rows.length ? T('Rien ne correspond : change la recherche ou la sorte.') : T('Pas encore d’images pour cette galerie.'));
             $('[data-epg-more]').innerHTML = list.length > shown.length ? `<button type="button" class="link-button" data-epg-more-btn>${esc(T('Voir plus… ({n})', {n: list.length - shown.length}))}</button>` : `<small class="muted">${esc(T('{n} images', {n: list.length.toLocaleString('fr-FR')}))}</small>`;
         }

@@ -132,8 +132,11 @@ require 'lib/bootstrap.php'; $pdo = db(); $pdo->exec("INSERT INTO persons(id,fir
             await open('epg_flags', { crit: [{ key: 'cat', kind: 'enum', values: ['Ville'] }] }); await waitCount(/^1 ligne$/); assert.match(await p.textContent('.ld-table tbody'), /Clairmont/);
             await open('epg_flags', { crit: [{ key: 'country', kind: 'enum', values: ['Belgique'] }] }); await waitCount(/^2 lignes$/);
             assert.match(await p.textContent('.ld-table tbody'), /Clairmont/);
-            await open('epg_flags', { period: { mode: 'in', from: 1820, to: 1820 } }); await waitCount(/^1 ligne$/); assert.match(await p.textContent('.ld-table tbody'), /Valombre/);
-            await open('epg_flags', { period: { mode: 'in', from: 1950, to: 1950 } }); await waitCount(/^1 ligne$/); assert.match(await p.textContent('.ld-table tbody'), /Clairmont/);
+            // les pays ont aussi leurs dates (version actuelle du dessin, assets/vendor/flag-icons/adopted.json) : la période se vérifie sans eux
+            const notPays = [{ key: 'cat', kind: 'enum', values: ['Ancien', 'Ville', 'Région', 'Autre'] }];
+            await open('epg_flags', { crit: notPays, period: { mode: 'in', from: 1820, to: 1820 } }); await waitCount(/^1 ligne$/); assert.match(await p.textContent('.ld-table tbody'), /Valombre/);
+            await open('epg_flags', { crit: notPays, period: { mode: 'in', from: 1950, to: 1950 } }); await waitCount(/^1 ligne$/); assert.match(await p.textContent('.ld-table tbody'), /Clairmont/);
+            await open('epg_flags', { crit: [{ key: 'country', kind: 'enum', values: ['Pays-Bas'] }], period: { mode: 'in', from: 1820, to: 1820 } }); await waitCount(/^1 ligne$/); // un pays dont le dessin date d'avant 1820
             await open('epg_flags', { q: 'pré-vert' }); await waitCount(/^1 ligne$/); assert.match(await p.textContent('.ld-table tbody'), /Bannière de Pré-Vert/);
             assert.ok(await p.$('[data-ld-period]'), '📅 Période'); assert.equal(await p.$('[data-ld-near]'), null, 'pas de coordonnées : pas de 📍 Autour de…');
         });
