@@ -50,7 +50,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/saisies.css?v=4">
     <link rel="stylesheet" href="assets/css/board-shapelib.css?v=1">
     <link rel="stylesheet" href="assets/css/artist.css?v=5">
-    <link rel="stylesheet" href="assets/css/onglets.css?v=20">
+    <link rel="stylesheet" href="assets/css/onglets.css?v=21">
     <link rel="stylesheet" href="assets/css/audit-chrono.css?v=2">
     <link rel="stylesheet" href="assets/css/audit-listes.css?v=3">
     <link rel="stylesheet" href="assets/css/audit-recherche.css?v=6">
@@ -81,6 +81,11 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/sections.css?v=5">
     <link rel="stylesheet" href="assets/css/transcribe.css?v=29">
     <link rel="stylesheet" href="assets/css/atelier-idees.css?v=4">
+    <link rel="stylesheet" href="assets/css/atelier-plus2.css?v=2">
+    <link rel="stylesheet" href="assets/css/atelier-plus3.css?v=1">
+    <link rel="stylesheet" href="assets/css/enquete-photo.css?v=7">
+    <link rel="stylesheet" href="assets/css/enquete-photo-galeries.css?v=1">
+    <link rel="stylesheet" href="assets/css/albums.css?v=3">
     <link rel="stylesheet" href="assets/css/photomaps.css?v=9">
     <link rel="stylesheet" href="assets/css/shortcuts.css?v=4">
     <link rel="stylesheet" href="assets/css/meteo.css?v=5">
@@ -136,7 +141,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/donnees-recap.css?v=1"><!-- 📊 Récap des données -->
     <link rel="stylesheet" href="assets/css/donnees-onglet.css?v=1"><!-- 📊 l’onglet Données : sa colonne de gauche -->
     <link rel="stylesheet" href="assets/css/diagrammes-onglet.css?v=1"><!-- 📈 l’onglet Diagrammes : la colonne, les vignettes, l’éditeur dans la page -->
-    <link rel="stylesheet" href="assets/css/donnees-plus.css?v=3"><!-- 📊 Données, en plus -->
+    <link rel="stylesheet" href="assets/css/donnees-plus.css?v=5"><!-- 📊 Données, en plus -->
     <link rel="stylesheet" href="assets/css/guerres-temps.css?v=2"><!-- ▶ Dans le temps -->
     <link rel="stylesheet" href="assets/css/listes-personnes.css?v=1">
     <link rel="stylesheet" href="assets/css/metiers-rivieres.css?v=1">
@@ -1259,7 +1264,7 @@ header('X-Content-Type-Options: nosniff');
 <script>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=2"></script>
 <?= i18n_page_script() ?>
-<script src="assets/js/app-i18n.js?v=128"></script>
+<script src="assets/js/app-i18n.js?v=129"></script>
 <script>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond.js?v=9" defer></script>
 <script src="assets/js/app-accord.js?v=1" defer></script>
@@ -1267,7 +1272,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=11" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=638" defer></script>
+<script src="assets/js/app.js?v=640" defer></script>
 <script src="assets/js/app-media-limits.js?v=2" defer></script>
 <script src="assets/js/app-verrou.js?v=7" defer></script>
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
@@ -1344,7 +1349,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/aide-langues/ar.js?v=1" defer></script>
 <!-- aide-langues : fin -->
 <script src="assets/js/app-autrefois-engine.js?v=2" defer></script>
-<script src="assets/js/app-montants-core.js?v=1" defer></script>
+<script src="assets/js/app-montants-core.js?v=2" defer></script>
 <script src="assets/js/app-calculette-engine.js?v=2" defer></script>
 <script src="assets/js/app-texte-engine.js?v=2" defer></script>
 <script src="assets/js/app-texte-formats.js?v=5" defer></script>
@@ -1378,13 +1383,14 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-listes-maj.js?v=8" defer></script>
 <script src="assets/js/app-donnees-accueil.js?v=11" defer></script><!-- 📊 Récap des données et la question en français : Listes → 🧰 Données et l’onglet 📊 Données (un seul écran) -->
 <script src="assets/js/app-donnees-onglet.js?v=2" defer></script><!-- 📊 l’onglet Données : on y reste (thèmes, listes réunies, listes), sa colonne de gauche, ranger / masquer les thèmes -->
-<script src="assets/js/app-donnees-plus.js?v=14" defer></script><!-- 📊 Données, en plus : ⚙ Organiser le récap, Réglages → 📊 Données, ⭐ 🕘 🆕 💾 📊 👤 🕳 📝 ➕ ⚠️ 🔎 📶 -->
-<script src="assets/js/app-donnees-plus-outils.js?v=6" defer></script><!-- ⚖️ 🗺 🕳 📖 📜 📄 🎞 🔗 💽 🕰 -->
+<script src="assets/js/app-donnees-plus.js?v=15" defer></script><!-- 📊 Données, en plus : ⚙ Organiser le récap, Réglages → 📊 Données, ⭐ 🕘 🆕 💾 📊 👤 🕳 📝 ➕ ⚠️ 🔎 📶 -->
+<script src="assets/js/app-donnees-plus-outils.js?v=8" defer></script><!-- ⚖️ 🗺 🕳 📖 📜 📄 🎞 🔗 💽 🕰 -->
+<script src="assets/js/app-autour-lieu.js?v=2" defer></script><!-- 🗺 Tout autour d’un lieu : données, ma famille ou les deux ; carte | tableau | dans le temps | comparer, 🖨 fiche (📊 Données et 🔍 Recherche) -->
 <script src="assets/js/app-listes-personnes.js?v=3" defer></script>
 <script src="assets/js/app-listes-perso-core.js?v=1" defer></script>
 <script src="assets/js/app-listes-perso.js?v=3" defer></script>
 <script src="assets/js/app-maintenance.js?v=72" defer></script>
-<script src="assets/js/app-recherche.js?v=42" defer></script>
+<script src="assets/js/app-recherche.js?v=43" defer></script>
 <script src="assets/js/app-recherche-outils.js?v=7" defer></script>
 <script src="assets/js/app-recherche-kit.js?v=4" defer></script><!-- 🔎 🗺 Carte · 🧺 📎 sur les résultats de recherche -->
 <script src="assets/js/app-graphiques.js?v=31" defer></script>
@@ -1619,10 +1625,12 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-blocs-school.js?v=3" defer></script>
 <script src="assets/js/heritage-creations.js?v=5" defer></script>
 <script src="assets/js/app-correspondances-core.js?v=2" defer></script>
-<script src="assets/js/heritage-onglets-documents.js?v=30" defer></script>
+<script src="assets/js/heritage-onglets-documents.js?v=36" defer></script>
+<script src="assets/js/app-albums-core.js?v=1" defer></script>
+<script src="assets/js/heritage-albums.js?v=2" defer></script>
 <script src="assets/js/heritage-onglets-catalogue.js?v=6" defer></script>
-<script src="assets/js/heritage-transcribe-view.js?v=14" defer></script>
-<script src="assets/js/heritage-transcribe-acte-core.js?v=5" defer></script>
+<script src="assets/js/heritage-transcribe-view.js?v=15" defer></script>
+<script src="assets/js/heritage-transcribe-acte-core.js?v=6" defer></script>
 <script src="assets/js/heritage-transcribe-acte.js?v=25" defer></script>
 <script src="assets/js/heritage-transcribe-trouve.js?v=6" defer></script>
 <script src="assets/js/heritage-transcribe-relecture.js?v=7" defer></script>
@@ -1636,17 +1644,21 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-transcribe-compare.js?v=5" defer></script>
 <script src="assets/js/heritage-transcribe-xml.js?v=1" defer></script>
 <script src="assets/js/heritage-transcribe-contexte.js?v=7" defer></script>
-<script src="assets/js/heritage-transcribe.js?v=97" defer></script>
+<script src="assets/js/heritage-transcribe.js?v=100" defer></script>
 <script src="assets/js/heritage-photomaps-time.js?v=2" defer></script>
 <script src="assets/js/heritage-photomaps.js?v=15" defer></script>
 <script src="assets/js/heritage-transcribe-list.js?v=9" defer></script>
-<script src="assets/js/heritage-atelier-regle.js?v=1" defer></script>
+<script src="assets/js/heritage-atelier-regle.js?v=2" defer></script>
 <script src="assets/js/heritage-atelier-suivant.js?v=3" defer></script>
 <script src="assets/js/heritage-atelier-iiif.js?v=3" defer></script>
 <script src="assets/js/heritage-atelier-recherche.js?v=3" defer></script>
 <script src="assets/js/heritage-atelier-couches.js?v=1" defer></script>
 <script src="assets/js/heritage-atelier-entrainer.js?v=1" defer></script>
-<script src="assets/js/heritage-atelier-aides.js?v=2" defer></script>
+<script src="assets/js/heritage-atelier-aides.js?v=3" defer></script>
+<script src="assets/js/heritage-atelier-plus2-data.js?v=1" defer></script>
+<script src="assets/js/heritage-atelier-plus2.js?v=1" defer></script><!-- 📜 Atelier, outils en plus (2) : mots d’autrefois, latin, lettres du scribe, voix, résumé, seconde lecture, relevé, objectif (lib/atelier_plus2.php) -->
+<script src="assets/js/heritage-atelier-plus3-data.js?v=2" defer></script>
+<script src="assets/js/heritage-atelier-plus3.js?v=2" defer></script><!-- 📜 Atelier, outils en plus (3) : plan, personnes et croquis, rayé / ajout / marge, mots douteux, dictée, relevé comparé, actes jumeaux (lib/atelier_plus3.php) -->
 <script src="assets/js/heritage-slideshow.js?v=27" defer></script>
 <script src="assets/js/heritage-keynote.js?v=30" defer></script>
 <script src="assets/js/heritage-tableur.js?v=16" defer></script>
@@ -1755,7 +1767,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-pistes-auto.js?v=5" defer></script>
 <script src="assets/js/heritage-branches-isolees.js?v=1" defer></script>
 <script src="assets/js/heritage-parents-celebres.js?v=2" defer></script>
-<script src="assets/js/heritage-connexions.js?v=25" defer></script>
+<script src="assets/js/heritage-connexions.js?v=27" defer></script>
 <script src="assets/js/app-paniers-core.js?v=4" defer></script>
 <script src="assets/js/app-paniers.js?v=10" defer></script><!-- 🧺 l’onglet Paniers (caché au départ ; lib/paniers.php) -->
 <script src="assets/js/app-inserer.js?v=8" defer></script><!-- 📎 Insérer une info à l’endroit du curseur, dans tout texte libre (« / », 📎, ⌥⌘K) -->
@@ -1785,7 +1797,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-telech-m.js?v=5" defer></script>
 <script src="assets/js/app-lot-n-archives.js?v=3" defer></script>
 <script src="assets/js/app-lot-n2-chiffres.js?v=3" defer></script>
-<script src="assets/js/app-grands-packs.js?v=1" defer></script><!-- 📦 grands packs des lots K et L, installés à la demande (lib/grands_packs.php) -->
+<script src="assets/js/app-grands-packs.js?v=2" defer></script><!-- 📦 grands packs des lots K, L et V (galeries), installés à la demande (lib/grands_packs.php) -->
 <script src="assets/js/heritage-telech-k.js?v=7" defer></script>
 <script src="assets/js/heritage-telech-l.js?v=4" defer></script><!-- 🌐 Les équivalents d’ailleurs (lot L) -->
 <script src="assets/js/heritage-telech-j.js?v=2" defer></script>
@@ -1817,6 +1829,15 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-comptes-famille.js?v=3" defer></script>
 <script src="assets/js/app-htr-correction.js?v=2" defer></script>
 <script src="assets/js/app-lignes-alignement.js?v=2" defer></script>
+<script src="assets/js/app-enquete-photo-core.js?v=4" defer></script>
+<script src="assets/js/heritage-enquete-photo-guides-data.js?v=1" defer></script>
+<script src="assets/js/heritage-enquete-photo-guides.js?v=1" defer></script>
+<script src="assets/js/heritage-enquete-photo-galeries.js?v=1" defer></script><!-- 🖼 galeries d'images des guides (drapeaux livrés, le reste en packs tv-* à la demande) -->
+<script src="assets/js/heritage-enquete-photo.js?v=4" defer></script>
+<script src="assets/js/heritage-enquete-photo-aides.js?v=4" defer></script>
+<script src="assets/js/heritage-enquete-photo-plus.js?v=1" defer></script>
+<script src="assets/js/heritage-enquete-photo-suite.js?v=2" defer></script>
+<script src="assets/js/heritage-enquete-photo-classement.js?v=1" defer></script>
 <script>
 (function () {
     var toggle = document.getElementById('lightbox-tag-toggle');

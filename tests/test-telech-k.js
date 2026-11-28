@@ -132,7 +132,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         const into = (mod, fn, arg, opts = {}) => p.evaluate(async ([m, f, a, o]) => { const h = document.createElement('div'); document.body.appendChild(h); const n = await window.LCNDA_EXT[m][f](h, a, {detached: true, ...o}); const r = [n, h.innerHTML, h.textContent]; h.remove(); return r; }, [mod, fn, arg, opts]);
 
         await t('fiche de Jean LE GOFF : 🏛 le Mont-Saint-Michel (patrimoine mondial), 🎨 des forgerons au Met, 🌸 Kyoto 1850 ; ↗ source ; liens sûrs ; aucune image', async () => {
-            await p.evaluate(() => { const A = window.LCNDA_APP; A.state.currentPersonId = 1; A.setModule('personnes'); });
+            await p.evaluate(() => { window.LCNDA_SHEET_LAZY_OFF = true; /* la fiche en entier (le chargement à mesure : test-fiche-lazy.js) */ const A = window.LCNDA_APP; A.state.currentPersonId = 1; A.setModule('personnes'); });
             await p.waitForSelector('[data-tkx-person="1"] .tkx-row', {timeout: 30000});
             await sleep(500);
             const txt = await p.textContent('[data-tkx-person="1"]');

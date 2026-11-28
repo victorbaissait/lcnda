@@ -122,7 +122,8 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env: {...env, TX
             const r = await p.evaluate(async () => { const x = await window.LCNDA_APP.api('save_probate_inventory', {}, {method: 'POST', body: {person_id: 1, date_text: '12 mars 1782', notary: 'Me Dubois', place_text: 'Tulle', currency: 'livre',
                 items: [{room: 'Cuisine', category: 'meubles', description: 'Une table de noyer', quantity: '1', value_text: '3 l 10 s'}, {room: 'Étable', category: 'betail', description: 'Deux vaches', quantity: '2', value_text: '60 l'}]}}); return x.result || x; });
             assert.ok(r.id || r.ok, JSON.stringify(r));
-            await p.evaluate(() => { const A = window.LCNDA_APP; A.state.currentPersonId = 1; A.setModule('personnes'); });
+            // la fiche se charge bloc par bloc au défilement (tests/test-fiche-lazy.js) : ici, tous les blocs d'un coup
+            await p.evaluate(() => { window.LCNDA_SHEET_LAZY_OFF = true; const A = window.LCNDA_APP; A.state.currentPersonId = 1; A.setModule('personnes'); });
             await p.waitForSelector('.h-probate-total', {timeout: 20000});
             assert.match(await p.textContent('.h-probate-total'), /≈ [\d\s\u202f]+ € d’aujourd’hui/);
             await p.evaluate(() => document.querySelector('[data-h-open-list="probate"][data-h-edit]:not([data-h-edit="0"])').click());

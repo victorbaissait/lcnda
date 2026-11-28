@@ -184,7 +184,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await go('personnes', {currentPersonId: 1}); await p.waitForSelector('#workspace .event-row[data-event-id="1"]');
             await p.mouse.click(700, 300); await p.keyboard.press('Control+Alt+O');
             await p.waitForSelector('.cx-take');
-            const pick = async (tab, q, text) => { await p.click(`.cx-take [data-cx-tab="${tab}"]`); await p.fill('.cx-take [data-cx-q]', q); await p.waitForFunction(x => [...document.querySelectorAll('.cx-take .cx-rlist li')].some(li => li.textContent.includes(x)), text, {timeout: 10000});
+            const pick = async (tab, q, text) => { await p.click(`.cx-take [data-cx-tab="${tab}"]`); await p.waitForSelector(`.cx-take [data-cx-tab="${tab}"][aria-selected="true"]`, {timeout: 5000}); await p.fill('.cx-take [data-cx-q]', q); await p.waitForFunction(x => [...document.querySelectorAll('.cx-take .cx-rlist li')].some(li => li.textContent.includes(x)), text, {timeout: 10000});
                 const li = p.locator('.cx-take .cx-rlist li', {hasText: text}).first(); await li.locator('input[type=checkbox]').check(); };
             await pick('person', 'DURAND', 'DURAND'); await pick('place', 'Tulle', 'Tulle'); await pick('event', 'Naissance', 'Naissance');
             assert.match(await p.textContent('.cx-take [data-cx-n]'), /3 cochées/);

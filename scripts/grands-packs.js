@@ -2,7 +2,7 @@
 /* 📦 Les grands packs (lots K et L) : ceux qui ne sont PAS livrés avec l'app, mais déposés dans une version GitHub et installés à la
  * demande (Réglages → 🗂 Données, ou le bouton « 📦 Installer (≈ N Mo) » de la page du lot ; lib/grands_packs.php).
  *
- *   node scripts/grands-packs.js <lot> <dossier de sortie>      lot = k ou l
+ *   node scripts/grands-packs.js <lot> <dossier de sortie>      lot = k, l ou v (v : les galeries d'images, tous les tv-*)
  *
  * Range dans <dossier de sortie> (puis .github/workflows/telech-k.yml / telech-l.yml les déposent dans la version
  * « telech-<lot>-donnees ») :
@@ -26,7 +26,8 @@ const DATA = path.join(ROOT, 'assets', 'data');
 
 /** ce qui part dans la version : la règle, partagée avec les tests */
 function isBig(lot, file, size) {
-    if (!/^t[kl]-[a-z]+(_[a-z]{2,5})?\.json\.gz$/.test(file) || !file.startsWith(`t${lot}-`)) return false;
+    if (!/^t[klv]-[a-z]+(_[a-z]{2,5})?\.json\.gz$/.test(file) || !file.startsWith(`t${lot}-`)) return false;
+    if (lot === 'v') return true; // 🖼 les galeries d'images (lot V) : jamais livrées, toujours dans la version
     if (lot === 'k' && /^tk-patrimoine_[a-z]{2}\.json\.gz$/.test(file)) return true;
     return size >= MAX_SHIPPED;
 }
@@ -42,7 +43,7 @@ function entryOf(abs, name) {
 
 function main() {
     const [lot, out] = process.argv.slice(2);
-    if (!['k', 'l'].includes(lot) || !out) { console.error('usage : node scripts/grands-packs.js k|l <dossier de sortie>'); process.exit(2); }
+    if (!['k', 'l', 'v'].includes(lot) || !out) { console.error('usage : node scripts/grands-packs.js k|l|v <dossier de sortie>'); process.exit(2); }
     fs.mkdirSync(out, {recursive: true});
     const mf = path.join(out, `telech-${lot}-manifest.json`);
     let m = {version: '', packs: {}};

@@ -21,7 +21,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/grands_packs_route.php';
 
-const GP_LOTS = ['k' => 'telech-k-donnees', 'l' => 'telech-l-donnees'];
+const GP_LOTS = ['k' => 'telech-k-donnees', 'l' => 'telech-l-donnees', 'v' => 'telech-v-donnees']; // v : 🖼 galeries d'images de l'Enquête photo (.github/workflows/telech-v.yml)
 const GP_DL_BASE = 'https://github.com/victorbaissait/lcnda/releases/download/';
 const GP_DL_STEP = 16 * 1024 * 1024;
 const GP_PACK_MAX = 256 * 1024 * 1024;
@@ -230,10 +230,10 @@ function gp_status(): array
     $packs = []; $removed = [];
     foreach (glob(gp_dir() . '/t*.json.gz*') ?: [] as $f) {
         $b = basename($f);
-        if (preg_match('/^(t[kl]-[a-z]+(?:_[a-z]{2,5})?)\.json\.gz$/', $b, $m)) {
+        if (preg_match('/^(t[klv]-[a-z]+(?:_[a-z]{2,5})?)\.json\.gz$/', $b, $m)) {
             $meta = json_decode((string) @file_get_contents($f . '.meta'), true);
             $packs[$m[1]] = (is_array($meta) ? $meta : []) + ['pack' => $m[1], 'built' => '', 'rows' => 0, 'size' => (int) filesize($f), 'shipped' => gp_shipped($m[1])];
-        } elseif (preg_match('/^(t[kl]-[a-z]+(?:_[a-z]{2,5})?)\.json\.gz\.removed$/', $b, $m)) { $removed[] = $m[1]; }
+        } elseif (preg_match('/^(t[klv]-[a-z]+(?:_[a-z]{2,5})?)\.json\.gz\.removed$/', $b, $m)) { $removed[] = $m[1]; }
     }
     ksort($packs);
     return ['packs' => (object) $packs, 'removed' => $removed];

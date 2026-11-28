@@ -347,6 +347,22 @@ try {
         require_once __DIR__ . '/lib/tresors.php';
         tresors_dispatch($pdo, (string) $action, $isWrite, $payload);
     }
+    if ($action === 'albums' || $action === 'albums_write') { // 📒 Albums photo : photos dans l'ordre, légendes, mise en page (lib/albums.php)
+        require_once __DIR__ . '/lib/albums.php';
+        albums_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    }
+    if ($action === 'ep' || $action === 'ep_write') { // 🔎 Enquête photo : enquêtes, images et calques, indices, conclusion, aides (lib/enquete_photo.php)
+        require_once __DIR__ . '/lib/enquete_photo.php';
+        ep_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    }
+    if ($action === 'atelier_plus2' || $action === 'atelier_plus2_write') { // 📜 Atelier, outils en plus (2) : lettres du scribe, résumé, relevé, pile (lib/atelier_plus2.php)
+        require_once __DIR__ . '/lib/atelier_plus2.php';
+        txp2_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    }
+    if ($action === 'atelier_plus3' || $action === 'atelier_plus3_write') { // 📜 Atelier, outils en plus (3) : mots douteux, actes jumeaux, vie privée (lib/atelier_plus3.php)
+        require_once __DIR__ . '/lib/atelier_plus3.php';
+        txp3_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    }
     if ($action === 'atelier_idees' || $action === 'atelier_idees_write') { // 📜 Atelier, idées 35 à 40 : registre, IIIF, recherche, deux couches, entraîner (lib/atelier_idees.php)
         require_once __DIR__ . '/lib/atelier_idees.php';
         txi_idees_dispatch($pdo, (string) $action, $isWrite, $payload);
@@ -940,6 +956,7 @@ try {
         'place_name_facets' => place_name_facets_data($pdo),
         'date_search' => date_search_data($pdo),
         'proximity_search' => proximity_search_data($pdo),
+        'autour_lieu' => (static function () use ($pdo) { require_once __DIR__ . '/lib/autour_lieu.php'; json_response(al_data($pdo, $_GET)); })(), // 🗺 Tout autour d'un lieu : « Ma famille » (lecture seule ; consultation : ni vivants ni confidentiels)
         'investigations' => investigations_data($pdo),
         'investigation' => investigation_detail($pdo, safe_int($_GET['id'] ?? 0)),
         'hypotheses' => hypotheses_data($pdo),
@@ -1128,6 +1145,8 @@ function site_defaults_allowed_keys(): array
         'genealogie-meteo', // 🌦 Météo d’autrefois
         'genealogie-connexions', // 🧺 Panier et connexions (heritage-connexions.js)
         'genealogie-tx-glossaire', // 📖 Mon glossaire de l’Atelier (heritage-atelier-aides.js)
+        'genealogie-enquete-photo', // 🔎 Enquête photo (heritage-enquete-photo.js)
+        'genealogie-autour-lieu', // 🗺 Tout autour d'un lieu : rayon, quoi, vue, réglages (app-autour-lieu.js)
         'genealogie-elections', // 🗳 Élections d’autrefois
         'genealogie-gov', // 🏰 Lieux anciens GOV
         'genealogie-menu-names',
@@ -6738,6 +6757,12 @@ function restore_last_delete(PDO $pdo,array $data): array
         'vault_copy'=>['cousin_vault'],
         'voter_cards'=>['voter_cards','voter_votes','label_links','family_collection_media','persons'],
         'resistance'=>['resistance_steps','resistance_profiles','label_links','family_collection_media','persons'],
+        // 🔎 Enquête photo (lib/enquete_photo.php) : une enquête entière, un indice, une image sortie avec ses indices (✂ Séparer)
+        'photo_inquiry'=>['photo_inquiries','photo_inquiry_images','photo_inquiry_clues','photo_inquiry_hypotheses','photo_inquiry_links','photo_inquiry_journal'],
+        'photo_inquiry_clue'=>['photo_inquiry_clues'],
+        'photo_inquiry_image'=>['photo_inquiry_images','photo_inquiry_clues'],
+        // 📒 Albums photo (lib/albums.php) : un album entier, avec ses photos (les médias, eux, ne sont jamais touchés)
+        'photo_album'=>['photo_albums','photo_album_items'],
     ];
     if($id&&isset($kept[$type]))return undo_keep_restore($pdo,$type,$id,$kept[$type]);
     // une simple ligne, gardée entière dans le journal au moment de la suppression (rappel, ligne de budget, courrier)

@@ -18,7 +18,7 @@
     const toast = (m, k) => A().toast?.(m, k);
     const kiosk = () => !!(root.document?.body?.classList.contains('is-kiosk') || root.LCNDA_GUEST);
     const fmtSize = b => { b = Number(b) || 0; return b >= 1e6 ? `${(Math.round(b / 1e5) / 10).toLocaleString('fr-FR')} ${T('Mo')}` : `${Math.max(1, Math.round(b / 1e3))} ${T('Ko')}`; };
-    const ID_RE = /^t[kl]-[a-z]+(_[a-z]{2,5})?$/;
+    const ID_RE = /^t[klv]-[a-z]+(_[a-z]{2,5})?$/; // v : 🖼 les galeries d'images de l'Enquête photo (heritage-enquete-photo-galeries.js)
 
     /* les packs connus de l'app et leur poids (≈, la dernière fabrication) : le bouton le dit sans rien demander à Internet */
     const PAYS = {gb: 'Royaume-Uni', ie: 'Irlande', nl: 'Pays-Bas', be: 'Belgique', lu: 'Luxembourg', de: 'Allemagne', ch: 'Suisse', at: 'Autriche', it: 'Italie', es: 'Espagne',
@@ -28,7 +28,11 @@
     const SIZE = {ad: 3772, at: 1094138, be: 214082, bg: 6546, ch: 580016, cz: 1417818, de: 10077769, dk: 451860, ee: 173314, es: 1793916, fi: 306587, gb: 16193959, gr: 120645, hr: 24315,
         hu: 8400, ie: 19208, is: 991, it: 1469981, li: 2147, lt: 1558, lu: 4345, lv: 49834, mc: 661, mt: 17248, nl: 1647793, no: 352386, pl: 2255011, pt: 393550, ro: 85426, se: 5756362,
         si: 73909, sk: 57539, 'tl-cimetieres': 4279325, 'tl-mines': 3590188};
-    const OTHER = {'tl-cimetieres': '✝️ Cimetières du monde (Wikidata)', 'tl-mines': '⛏ Mines du monde (USGS MRDS)'};
+    const OTHER = {'tl-cimetieres': '✝️ Cimetières du monde (Wikidata)', 'tl-mines': '⛏ Mines du monde (USGS MRDS)',
+        // 🖼 lot V : une galerie d'images par famille (Wikidata CC0 + Wikimedia Commons, licence de chaque image dans le pack)
+        'tv-flags': '🚩 Galerie : drapeaux', 'tv-decorations': '🎖 Galerie : décorations', 'tv-processes': '🖼 Galerie : procédés photo', 'tv-vehicles': '🚲 Galerie : véhicules',
+        'tv-coiffes': '👒 Galerie : coiffes et costumes', 'tv-uniforms': '🎩 Galerie : uniformes et grades', 'tv-churches': '⛪ Galerie : églises et calvaires', 'tv-buildings': '🏛 Galerie : bâtiments',
+        'tv-tools': '🔨 Galerie : outils', 'tv-household': '🛋 Galerie : objets de la maison', 'tv-signs': '🪧 Galerie : plaques émaillées', 'tv-stamps': '📮 Galerie : timbres-poste', 'tv-arms': '🛡 Galerie : blasons'};
     const nameOf = id => { const m = String(id).match(/^tk-patrimoine_([a-z]{2})$/); return m ? `🏛 ${T('Biens protégés')} · ${T(PAYS[m[1]] || m[1].toUpperCase())}` : T(OTHER[id] || id); };
     const approx = id => { const m = String(id).match(/^tk-patrimoine_([a-z]{2})$/); return (m ? SIZE[m[1]] : SIZE[id]) || 0; };
     const KNOWN = [...Object.keys(PAYS).map(c => `tk-patrimoine_${c}`), ...Object.keys(OTHER)];
