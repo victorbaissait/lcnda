@@ -1,0 +1,41 @@
+/* LCNDA — 🔎 Enquête photo : 🖼 les galeries d'images (assets/js/heritage-enquete-photo-galeries.js).
+ * Couleurs par variables de l'app (--card-bg, --paper, --line-color, --muted, --blue-bright) : le mode sombre suit tout seul.
+ * Les images gardent un fond clair (un drapeau blanc doit rester visible en mode sombre). */
+.epg { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.epg-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.epg-bar .segmented { flex-wrap: wrap; max-width: 100%; }
+.epg-q { flex: 1 1 200px; min-width: 0; }
+.epg-bar select { max-width: 100%; min-width: 0; flex: 0 1 220px; }
+.epg-why { margin: 0; }
+.epg-offer { margin: 0; }
+.epg-src { margin: 0; font-size: 12.5px; }
+.epg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; min-width: 0; }
+.epg-card { display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 6px; min-width: 0; border: 1px solid var(--line-color, #d6d6d6); border-radius: 8px; background: var(--paper, #fbfbfb); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.epg-card:hover { border-color: var(--blue-bright, #055dff); }
+.epg-card.is-on { border-color: var(--blue-bright, #055dff); box-shadow: inset 0 0 0 1px var(--blue-bright, #055dff); }
+.epg-img { display: grid; place-items: center; height: 82px; background: #f3f3f3; border-radius: 4px; overflow: hidden; }
+.epg-img img { max-width: 100%; max-height: 82px; object-fit: contain; }
+.epg-name { font-size: 12.5px; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.epg-when { font-size: 11.5px; color: var(--blue-bright, #055dff); }
+.epg-place { font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.epg-detail { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 12px; padding: 10px; border: 1px solid var(--line-color, #d6d6d6); border-radius: 8px; background: var(--card-bg, #fff); min-width: 0; }
+.epg-big { display: grid; place-items: center; background: #f3f3f3; border-radius: 6px; min-height: 120px; padding: 6px; }
+.epg-big img { max-width: 100%; max-height: 240px; object-fit: contain; }
+.epg-info { min-width: 0; }
+.epg-info h3 { margin: 0 0 4px; font-size: 16px; overflow-wrap: anywhere; }
+.epg-attr { overflow-wrap: anywhere; }
+.epg-act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.epg-cmp { margin-top: 8px; }
+.epg-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.epg-pair figure { margin: 0; min-width: 0; text-align: center; background: #f3f3f3; border-radius: 6px; padding: 4px; }
+.epg-pair canvas { max-width: 100%; height: auto; max-height: 260px; object-fit: contain; }
+.epg-pair figcaption { font-size: 12px; color: #444; overflow-wrap: anywhere; }
+.epg-hub { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.epg-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px; border: 1px solid var(--line-color, #d6d6d6); border-radius: 8px; background: var(--paper, #fbfbfb); color: inherit; font: inherit; text-align: left; cursor: pointer; min-width: 0; }
+.epg-tile:hover { border-color: var(--blue-bright, #055dff); }
+.epg-tile-ico { font-size: 22px; }
+@media (max-width: 600px) {
+    .epg-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+    .epg-detail { grid-template-columns: minmax(0, 1fr); }
+    .epg-hub { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

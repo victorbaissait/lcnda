@@ -13,8 +13,9 @@
  *    domaine public, CC0, CC BY, CC BY-SA — la licence et l'auteur de chaque image sont dans le pack).
  * Rien de la photo ni de l'enquête ne part sur Internet. Mode consultation : on regarde, rien ne s'installe ni ne s'écrit.
  *
- * window.LCNDA_EXT.enquetePhotoGalleries = {open(famille, api | {filter, api}), openHub(api), FAMILIES, KEYS, ALIASES, tone, renderCanvas, load, packOf}
- *   open('drapeaux', api, {filter: {cat: 'historique', q: 'France', country: 'fr'}}) ; open('flags', …) marche aussi (ALIASES).
+ * window.LCNDA_EXT.enquetePhotoGalleries = {open(famille, {filter, step, api}) | open(famille, api, {filter}), openHub(api), families (les clés), FAMILIES, ALIASES, tone, renderCanvas, load, packOf}
+ *   familles : flags, decorations, processes, vehicles, coiffes, uniforms, churches, buildings, tools, household, signs, stamps, arms ;
+ *   filter : la clé d'un groupe d'étape (« voitures ») ou {cat: 'historique', q: 'France', country: 'fr'} ; open('drapeaux', …) marche aussi (ALIASES).
  * Essai : tests/test-galeries.js.
  */
 (function () {
@@ -35,26 +36,28 @@
     /* ═════ les familles : une par sorte de chose ; chaque pack est installé à part ═════ */
     const F = (icon, title, cats, o = {}) => ({icon, title, cats, kind: 'objet', clue: 'Ressemble à : {n}', useTo: false, ...o});
     const FAMILIES = {
-        drapeaux: F('🚩', 'Drapeaux', {pays: 'Pays', region: 'Régions', ville: 'Villes', historique: 'Historiques', autre: 'Autres drapeaux'},
+        flags: F('🚩', 'Drapeaux', {pays: 'Pays', region: 'Régions', ville: 'Villes', historique: 'Historiques', autre: 'Autres drapeaux'},
             {clue: 'Drapeau ressemblant : {n}', useTo: true, shipped: true, guide: 'drapeaux'}),
         decorations: F('🎖', 'Décorations et médailles', {ordre: 'Ordres', militaire: 'Décorations militaires', medaille: 'Médailles', ruban: 'Rubans'}, {kind: 'gens', clue: 'Décoration ressemblante : {n}', guide: 'insignes'}),
-        procedes: F('🖼', 'Procédés et formats photo', {procede: 'Procédés', format: 'Formats'}, {kind: 'support', clue: 'Procédé ressemblant : {n}', guide: 'tirages'}),
-        vehicules: F('🚲', 'Véhicules', {auto: 'Automobiles', moto: 'Motos', avion: 'Avions', train: 'Locomotives', tram: 'Tramways', velo: 'Vélos', attelage: 'Attelages'}, {clue: 'Véhicule ressemblant : {n}', guide: 'vehicules'}),
+        processes: F('🖼', 'Procédés et formats photo', {procede: 'Procédés', format: 'Formats'}, {kind: 'support', clue: 'Procédé ressemblant : {n}', guide: 'tirages'}),
+        vehicles: F('🚲', 'Véhicules', {auto: 'Automobiles', moto: 'Motos', avion: 'Avions', train: 'Locomotives', tram: 'Tramways', velo: 'Vélos', attelage: 'Attelages'}, {clue: 'Véhicule ressemblant : {n}', guide: 'vehicules',
+            groups: {voitures: 'auto'}}),
         coiffes: F('👒', 'Coiffes et costumes', {coiffe: 'Coiffes et chapeaux', costume: 'Costumes'}, {kind: 'gens'}),
-        uniformes: F('🎩', 'Uniformes et grades', {uniforme: 'Uniformes', grade: 'Grades', casque: 'Casques et shakos'}, {kind: 'gens', guide: 'uniformes'}),
-        batiments: F('🏛', 'Bâtiments et monuments', {type: 'Les types', lavoir: 'Lavoirs', halle: 'Halles', calvaire: 'Calvaires', kiosque: 'Kiosques', phare: 'Phares', moulin: 'Moulins', gare: 'Gares', eglise: 'Églises', clocher: 'Clochers'}, {kind: 'lieu'}),
-        outils: F('🔨', 'Outils et machines agricoles', {outil: 'Outils', agricole: 'Machines agricoles'}),
-        objets: F('🛋', 'Objets de la maison', {lampe: 'Lampes', poele: 'Poêles', telephone: 'Téléphones', radio: 'Radios', couture: 'Machines à coudre', appareil: 'Appareils photo', cuisine: 'Cuisine'}),
-        plaques: F('🪧', 'Plaques émaillées', {plaque: 'Plaques émaillées'}, {kind: 'texte', guide: 'plaques'}),
-        blasons: F('🛡', 'Blasons', {region: 'Provinces et départements', commune: 'Communes'}, {kind: 'lieu', clue: 'Blason ressemblant : {n}'}),
+        uniforms: F('🎩', 'Uniformes et grades', {uniforme: 'Uniformes', grade: 'Grades', casque: 'Casques et shakos'}, {kind: 'gens', guide: 'uniformes'}),
+        churches: F('⛪', 'Églises, clochers et calvaires', {type: 'Les types', eglise: 'Églises', clocher: 'Clochers', calvaire: 'Calvaires'}, {kind: 'lieu'}),
+        buildings: F('🏛', 'Bâtiments de nos villages', {type: 'Les types', lavoir: 'Lavoirs', halle: 'Halles', kiosque: 'Kiosques', phare: 'Phares', moulin: 'Moulins', gare: 'Gares'}, {kind: 'lieu'}),
+        tools: F('🔨', 'Outils et machines agricoles', {outil: 'Outils', agricole: 'Machines agricoles'}),
+        household: F('🛋', 'Objets de la maison', {lampe: 'Lampes', poele: 'Poêles', telephone: 'Téléphones', radio: 'Radios', couture: 'Machines à coudre', appareil: 'Appareils photo', cuisine: 'Cuisine'}),
+        signs: F('🪧', 'Plaques émaillées', {plaque: 'Plaques émaillées'}, {kind: 'texte', guide: 'plaques'}),
+        stamps: F('📮', 'Timbres-poste', {timbre: 'Timbres'}, {kind: 'date', clue: 'Timbre ressemblant : {n}'}),
+        arms: F('🛡', 'Blasons', {region: 'Provinces et départements', commune: 'Communes'}, {kind: 'lieu', clue: 'Blason ressemblant : {n}'}),
     };
     const KEYS = Object.keys(FAMILIES);
-    /** les noms des guides et des étapes qui mènent à une galerie */
-    const ALIASES = {flags: 'drapeaux', drapeau: 'drapeaux', decoration: 'decorations', insignes: 'decorations', medailles: 'decorations', vehicles: 'vehicules', vehicule: 'vehicules',
-        tirages: 'procedes', supports: 'procedes', formats: 'procedes', coiffe: 'coiffes', costumes: 'coiffes', uniforms: 'uniformes', militaires: 'uniformes', civils: 'uniformes', grades: 'uniformes',
-        interieur: 'objets', objet: 'objets', maison: 'objets', outil: 'outils', agricole: 'outils', batiment: 'batiments', eglises: 'batiments', clochers: 'batiments', monuments: 'batiments',
-        plaque: 'plaques', enseignes: 'plaques', pub: 'plaques', blason: 'blasons', armoiries: 'blasons',
-        militaire: 'uniformes', transport: 'vehicules', voitures: 'vehicules', outils: 'outils', religieux: 'batiments', toits: 'batiments', papier: 'procedes', carton: 'procedes', film: 'procedes'};
+    /** d'autres noms qui mènent à une galerie (guides, étapes, français) */
+    const ALIASES = {drapeaux: 'flags', drapeau: 'flags', decoration: 'decorations', insignes: 'decorations', medailles: 'decorations', vehicules: 'vehicles', vehicule: 'vehicles', transport: 'vehicles', voitures: 'vehicles',
+        procedes: 'processes', tirages: 'processes', formats: 'processes', coiffe: 'coiffes', costumes: 'coiffes', uniformes: 'uniforms', militaire: 'uniforms', civils: 'uniforms', grades: 'uniforms',
+        objets: 'household', interieur: 'household', maison: 'household', outils: 'tools', agricole: 'tools', batiments: 'buildings', eglises: 'churches', clochers: 'churches', religieux: 'churches',
+        plaques: 'signs', enseignes: 'signs', pub: 'signs', timbres: 'stamps', poste: 'stamps', blasons: 'arms', armoiries: 'arms', insignia: 'uniforms'};
     const keyOf = k => (FAMILIES[k] ? k : ALIASES[k] || '');
     const packOf = k => `tv-${keyOf(k)}`;
 
@@ -139,7 +142,7 @@
         const opts = (a && typeof a.editClue === 'function' ? b : a) || {};
         if (api) lastApi = api;
         const k = keyOf(key); if (!k) return openHub(api);
-        const fam = FAMILIES[k], f = opts.filter || {};
+        const fam = FAMILIES[k], f = typeof opts.filter === 'string' ? {cat: fam.groups?.[opts.filter] || opts.filter} : (opts.filter || {});
         const st = {cat: f.cat && fam.cats[f.cat] ? f.cat : '', q: f.q || '', where: f.country ? 'cc:' + String(f.country).toLowerCase() : '', mode: 'color', n: FIRST, pick: null};
         ensureFilters();
         const ro = !api || !!api.ro || kiosk();
@@ -279,5 +282,5 @@
         return dg;
     }
 
-    ext.enquetePhotoGalleries = {open, openHub, FAMILIES, KEYS, ALIASES, keyOf, packOf, tone, renderCanvas, load, MODES, _cache: cache};
+    ext.enquetePhotoGalleries = {open, openHub, FAMILIES, KEYS, families: KEYS, ALIASES, keyOf, packOf, tone, renderCanvas, load, MODES, _cache: cache};
 })();

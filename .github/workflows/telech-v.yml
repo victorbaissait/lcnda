@@ -1,0 +1,85 @@
+# 🖼 Les galeries d'images de l'Enquête photo (lot V) : un pack par famille, tv-<famille>.json.gz, installé à la demande
+# (📦 grands packs : lib/grands_packs.php ; écran : assets/js/heritage-enquete-photo-galeries.js). Rien n'est livré avec l'app :
+# les packs vont dans la version GitHub « telech-v-donnees » avec leur sommaire telech-v-manifest.json (scripts/grands-packs.js v).
+#  - les données : Wikidata (CC0 — Wikidata:Copyright relue à chaque fabrication) ;
+#  - les images : Wikimedia Commons ; la licence de CHAQUE fichier est lue dans l'API de Commons (extmetadata LicenseShortName) :
+#    seuls restent domaine public, CC0, CC BY, CC BY-SA, avec l'auteur et la page du fichier (attribution ↗ dans l'app).
+# Requêtes polies (scripts/telech-l/wm.py) : une à la fois, une pause entre deux appels au même site, Retry-After respecté,
+# un nom d'outil descriptif ; seulement les API officielles (service de requêtes de Wikidata, API de Commons, vignettes standard).
+# Familles : flags decorations processes vehicles coiffes uniforms churches buildings tools household signs stamps arms
+# (les drapeaux des pays d'aujourd'hui sont livrés avec l'app : assets/vendor/flag-icons, licence MIT).
+#
+# Lancer : onglet « Actions » → « Galeries d'images (lot V) » → « Run workflow » (familles : tout, ou une liste séparée par des espaces).
+
+name: "Galeries d'images (lot V)"
+
+on:
+  workflow_dispatch:
+    inputs:
+      familles:
+        description: 'tout, ou une liste : flags decorations processes vehicles coiffes uniforms churches buildings tools household signs stamps arms'
+        required: false
+        default: 'tout'
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/telech-v.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: telech-v-donnees
+  cancel-in-progress: false
+
+jobs:
+  galeries:
+    # le « push » sert seulement à faire connaître ce travail à GitHub : il ne fabrique rien
+    if: github.event_name != 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      FAMILLES: ${{ github.event.inputs.familles || 'tout' }}
+    steps:
+      - name: Dossier de travail
+        run: echo "TL_RAW=$RUNNER_TEMP/tv-cache" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: "Préférer IPv4 (pas d’IPv6 sur la machine GitHub, « Network is unreachable »)"
+        run: echo 'precedence ::ffff:0:0/96 100' | sudo tee -a /etc/gai.conf
+      - name: Reprendre les réponses déjà téléchargées
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/tv-cache
+          key: telech-v-${{ github.run_id }}
+          restore-keys: telech-v-
+      - name: "🖼 Wikidata + Wikimedia Commons (licence de chaque image)"
+        timeout-minutes: 330
+        run: |
+          case "$FAMILLES" in *[!a-z\ ]*) echo "familles refusées : $FAMILLES"; exit 1;; esac
+          python3 -I scripts/telech-v/build_galeries.py assets/data $FAMILLES
+      - name: Garder les réponses pour la prochaine fois
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/tv-cache
+          key: telech-v-${{ github.run_id }}
+      - name: "📦 Dans la version « telech-v-donnees » (installés à la demande ; rien dans la branche)"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          R=telech-v-donnees
+          mkdir -p gp-sortie
+          gh release download $R --repo "$GITHUB_REPOSITORY" --dir gp-sortie --pattern 'telech-v-manifest.json' 2>/dev/null || echo "pas encore de version"
+          node scripts/grands-packs.js v gp-sortie
+          gh release view $R --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create $R --repo "$GITHUB_REPOSITORY" --title "Galeries d'images de l'Enquête photo (lot V)" --prerelease \
+              --notes "Packs installés à la demande par l'app (Enquête photo → 🖼 galeries, ou Réglages → 🗂 Données). Données Wikidata (CC0) ; images Wikimedia Commons, seulement domaine public, CC0, CC BY ou CC BY-SA : licence, auteur et page de chaque image dans le pack."
+          if ls gp-sortie/*.json.gz >/dev/null 2>&1; then gh release upload $R --repo "$GITHUB_REPOSITORY" --clobber gp-sortie/*.json.gz; fi
+          gh release upload $R --repo "$GITHUB_REPOSITORY" --clobber gp-sortie/telech-v-manifest.json
+          cat gp-sortie/telech-v-manifest.json

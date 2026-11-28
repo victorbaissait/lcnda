@@ -1,0 +1,271 @@
+'use strict';
+process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '1';
+/**
+ * 🖼 Les galeries d'images de l'Enquête photo (assets/js/heritage-enquete-photo-galeries.js ; packs tv-* du lot V) :
+ *   node tests/test-galeries.js            (SHOTS=dossier pour garder des captures)
+ *  1. Sans navigateur : les rendus (« Comme sur une photo ancienne » : un rouge pur sort plus sombre qu'un bleu pur ; « Noir et blanc » :
+ *     l'inverse) ; les familles annoncées = celles du fabricant (scripts/telech-v/build_galeries.py) et celles des étapes guidées ;
+ *     le tri des licences de Commons (domaine public, CC0, CC BY, CC BY-SA seulement) ; scripts/grands-packs.js range tous les tv-*.
+ *  2. Navigateur (un petit pack inventé, servi comme une version GitHub) : 🚩 Drapeaux ouvre la galerie ; les drapeaux des pays sont là
+ *     sans rien installer ; pas installé → « 📦 Installer » (aussi pour les décorations) ; installer → les drapeaux d'autrefois ;
+ *     sortes, recherche, pays ; Noir et blanc / photo ancienne changent le rendu ; ⚖ comparer avec un morceau découpé de la photo
+ *     (même rendu) ; ＋ Indice → « Supposé » avec pas avant / pas après ; mode consultation : ni Installer ni ＋ Indice ; 390 px : rien
+ *     ne déborde ; aucune erreur JS.
+ * Noms inventés (Valombre, Pré-Vert, Clairmont).
+ */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const net = require('node:net');
+const zlib = require('node:zlib');
+const crypto = require('node:crypto');
+const path = require('node:path');
+const { spawn, spawnSync } = require('node:child_process');
+const { findPhp, devBundledPhp, phpRuntimeArgs } = require('../electron/php-server');
+
+const appRoot = path.resolve(__dirname, '..');
+let chromium = null;
+try { ({ chromium } = require('playwright')); } catch (_) { try { ({ chromium } = require('/opt/node22/lib/node_modules/playwright')); } catch (__) { chromium = null; } }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* le module, chargé sans navigateur (seulement ce qui ne touche pas à la page) */
+function loadModule() {
+    const w = { LCNDA_EXT: {}, addEventListener() {} };
+    const src = fs.readFileSync(path.join(appRoot, 'assets/js/heritage-enquete-photo-galeries.js'), 'utf8');
+    new Function('window', 'document', src)(w, { body: { classList: { contains: () => false } }, addEventListener() {} });
+    return w.LCNDA_EXT.enquetePhotoGalleries;
+}
+const svg = (a, b) => 'data:image/svg+xml;base64,' + Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="${a}"/><rect width="1.5" height="2" fill="${b}"/></svg>`).toString('base64');
+function fixturePack() {
+    const imgs = {
+        'Flag of Valombre (1814-1830).svg': [svg('#ffffff', '#ff0000'), 'Public domain', 'Atelier fictif', ''],
+        'Flag of Pre-Vert.svg': [svg('#0000ff', '#ffff00'), 'CC BY-SA 4.0', 'Dessinateur fictif', 'https://creativecommons.org/licenses/by-sa/4.0'],
+        'Flag of Clairmont.svg': [svg('#00aa00', '#ffffff'), 'CC0', 'Graveur fictif', ''],
+    };
+    const rows = [['Q900001', 'Drapeau de Valombre', 'historique', 1814, 1830, 'Valombre', 'fr', 'Flag of Valombre (1814-1830).svg', 'drapeau d’un royaume inventé'],
+        ['Q900002', 'Bannière de Pré-Vert', 'region', null, null, 'Pré-Vert', 'fr', 'Flag of Pre-Vert.svg', ''],
+        ['Q900003', 'Drapeau de Clairmont', 'ville', 1901, null, 'Clairmont', 'be', 'Flag of Clairmont.svg', ''],
+        ['Q900004', 'Sans image gardée', 'ville', null, null, '', 'fr', 'Missing.svg', '']];
+    return { source: 'essai', licence: 'Données CC0 1.0 (Wikidata) ; images voir chaque image', url: 'https://www.wikidata.org/wiki/Wikidata:Copyright', built: '2026-11-28',
+        family: 'flags', cols: ['q', 'nom', 'cat', 'de', 'a', 'lieu', 'pays', 'fichier', 'desc'], rows, imgs, cats: {}, skipped: {} };
+}
+
+async function browserPart(out) {
+    const phpPath = findPhp([devBundledPhp()]);
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-gal-'));
+    const dir = path.join(tmp, 'data'); fs.mkdirSync(path.join(dir, 'media'), { recursive: true });
+    const gpDir = path.join(tmp, 'gp'); fs.mkdirSync(gpDir, { recursive: true });
+    const pack = zlib.gzipSync(Buffer.from(JSON.stringify(fixturePack())));
+    fs.writeFileSync(path.join(gpDir, 'tv-flags.json.gz'), pack);
+    fs.writeFileSync(path.join(gpDir, 'telech-v-manifest.json'), JSON.stringify({ version: '2026-11-28', packs: { 'tv-flags': { name: 'tv-flags.json.gz', size: pack.length,
+        sha256: crypto.createHash('sha256').update(pack).digest('hex'), built: '2026-11-28', rows: 4, licence: 'CC0 + Commons', source: 'essai' } } }));
+    const env = { ...process.env, GENEALOGY_DATA_DIR: dir, GENEALOGY_MEDIA_DIR: path.join(dir, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4', GENEALOGY_TEST: '1', LCNDA_TEST_GP_DIR: gpDir };
+    const php = code => { const r = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', code], { cwd: appRoot, encoding: 'utf8', env }); if (r.status !== 0) throw new Error(r.stderr || r.stdout); return r.stdout; };
+    // une photo : la moitié gauche rouge pur, la droite bleu pur
+    const seed = JSON.parse(php(String.raw`require 'lib/paths.php'; $p = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p = null;
+require 'lib/bootstrap.php'; $pdo = db();
+$pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start) VALUES(1,'Jean','VALOMBRE','male','deceased',1)");
+$im = imagecreatetruecolor(400, 200); imagefilledrectangle($im, 0, 0, 199, 199, imagecolorallocate($im, 255, 0, 0)); imagefilledrectangle($im, 200, 0, 399, 199, imagecolorallocate($im, 0, 0, 255)); imagepng($im, MEDIA_DIR . '/mairie.png');
+$pdo->prepare("INSERT INTO media(title, media_type, filename, thumbnail) VALUES(?, 'image', ?, ?)")->execute(['Le drapeau de la mairie', 'mairie.png', 'mairie.png']);
+echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
+    const freePort = () => new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
+    const port = await freePort(), base = `http://127.0.0.1:${port}/`;
+    const proc = spawn(phpPath, [...phpRuntimeArgs(phpPath), '-S', `127.0.0.1:${port}`, '-t', appRoot, path.join(appRoot, 'router.php')], { cwd: appRoot, env, stdio: 'ignore' });
+    const browser = await chromium.launch();
+    try {
+        for (let i = 0; i < 100; i++) { try { await fetch(base + 'api.php?action=kiosk_state'); break; } catch (_) { await sleep(100); } }
+        const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+        const p = await ctx.newPage(); const errs = [];
+        p.on('pageerror', e => errs.push(e.message));
+        await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; });
+        await p.goto(base);
+        await p.waitForFunction(() => window.LCNDA_EXT?.enquetePhoto && window.LCNDA_EXT?.enquetePhotoGalleries && window.LCNDA_EXT?.grandsPacks && window.LCNDA_APP?.state?.csrf, null, { timeout: 30000 });
+        const post = (op, b = {}) => p.evaluate(([o, x]) => window.LCNDA_APP.api('ep_write', {}, { method: 'POST', body: { op: o, ...x } }), [op, b]);
+        const shot = async n => { if (process.env.SHOTS) { fs.mkdirSync(process.env.SHOTS, { recursive: true }); await p.screenshot({ path: path.join(process.env.SHOTS, n) }); } };
+        const G = 'dialog[data-epg]';
+        const q = await post('create', { media_ids: [seed.m], title: 'Le drapeau de la mairie' });
+        out.inqId = q.id;
+        await p.evaluate(id => window.LCNDA_EXT.enquetePhoto.open(id), q.id); await p.waitForSelector('dialog.ep-dlg .ep-chip', { timeout: 15000 }); await sleep(500);
+
+        /* 🚩 Drapeaux → la galerie ; pas installé : les pays, et « 📦 Installer » */
+        await p.evaluate(() => { const t = window.LCNDA_EXT.enquetePhoto.current; t.st.panel = 'questions'; t.st.openQ = 'objets'; t.renderSide(); });
+        await p.click('dialog.ep-dlg [data-ep-guide="drapeaux"]');
+        await p.waitForSelector(`${G} [data-epg-it]`, { timeout: 15000 });
+        out.before = await p.evaluate(g => ({ fam: document.querySelector(g).dataset.epg, cards: document.querySelectorAll(`${g} [data-epg-it]`).length, total: document.querySelector(`${g} [data-epg-more]`).textContent,
+            offer: !!document.querySelector(`${g} [data-epg-offer] [data-gp-install="tv-flags"]`), france: [...document.querySelectorAll(`${g} .epg-name`)].some(b => b.textContent === 'France'),
+            frSrc: document.querySelector(`${g} [data-epg-it="fi-fr"] img`)?.getAttribute('src') || '' }), G);
+        await shot('gal-avant.png');
+
+        /* installer le pack (servi par le dossier des essais, comme une version GitHub) */
+        await p.click(`${G} [data-gp-install="tv-flags"]`);
+        await p.waitForSelector(`${G} [data-epg-cat="historique"]`, { timeout: 30000 }) // la galerie s'est rechargée : les sortes du pack sont là
+            .catch(async e => { throw new Error(e.message + ' — ' + await p.evaluate(async () => [...document.querySelectorAll('.toast, [class*="toast"]')].map(t => t.textContent).join(' | ') + JSON.stringify(await window.LCNDA_APP.api('gp_status')) + JSON.stringify(await window.LCNDA_APP.api('gp_dl_info')) + (await fetch('assets/data/tv-flags.json.gz')).status)); });
+        out.status = await p.evaluate(() => window.LCNDA_APP.api('gp_status')).then(s => s.packs['tv-flags']?.rows);
+        out.installedLine = await p.$eval(`${G} [data-epg-pack]`, e => e.textContent);
+        out.installedDir = fs.existsSync(path.join(dir, 'grands-packs/tv-flags.json.gz'));
+        out.notShipped = !fs.existsSync(path.join(appRoot, 'assets/data/tv-flags.json.gz'));
+
+        /* sortes, recherche, pays */
+        const names = () => p.$$eval(`${G} .epg-name`, bs => bs.map(b => b.textContent));
+        out.cats = await p.$$eval(`${G} [data-epg-cat]`, bs => bs.map(b => b.dataset.epgCat));
+        await p.click(`${G} [data-epg-cat="historique"]`); await sleep(150);
+        out.hist = await names();
+        out.histWhen = await p.$eval(`${G} .epg-when`, e => e.textContent);
+        await p.click(`${G} [data-epg-cat=""]`); await sleep(100);
+        await p.fill(`${G} [data-epg-q]`, 'clairmont'); await sleep(150);
+        out.search = await names();
+        await p.fill(`${G} [data-epg-q]`, ''); await sleep(100);
+        await p.click(`${G} [data-epg-cat="region"]`); await p.selectOption(`${G} [data-epg-where]`, 'cc:fr'); await sleep(150);
+        out.region = await names();
+        await p.selectOption(`${G} [data-epg-where]`, ''); await p.click(`${G} [data-epg-cat="historique"]`); await sleep(100);
+
+        /* les rendus : la grille (filtre SVG) et le canevas (le même calcul) */
+        const filt = () => p.$eval(`${G} [data-epg-it] img`, i => i.style.filter || '');
+        out.fColor = await filt();
+        await p.click(`${G} [data-epg-mode="bw"]`); await sleep(100); out.fBw = await filt();
+        await p.click(`${G} [data-epg-mode="ortho"]`); await sleep(100); out.fOrtho = await filt();
+        out.why = await p.$eval(`${G} [data-epg-why]`, e => !e.hidden && e.textContent.length > 40);
+        out.pixels = await p.evaluate(() => { const G2 = window.LCNDA_EXT.enquetePhotoGalleries, px = m => { const c = document.createElement('canvas'); c.width = 2; c.height = 1; const g = c.getContext('2d'); g.fillStyle = '#ff0000'; g.fillRect(0, 0, 1, 1); g.fillStyle = '#0000ff'; g.fillRect(1, 0, 1, 1); G2.renderCanvas(c, m); const d = g.getImageData(0, 0, 2, 1).data; return [d[0], d[4]]; }; return { ortho: px('ortho'), bw: px('bw'), color: px('color') }; });
+        // le rendu vu à l'écran (la grille, filtre SVG) : la moitié rouge du drapeau de Valombre plus sombre que sa moitié blanche… et qu'un bleu
+        await shot('gal-ortho.png');
+
+        /* choisir, ⚖ comparer avec un morceau découpé (la moitié rouge de la photo), ＋ Indice */
+        await p.evaluate(() => { const t = window.LCNDA_EXT.enquetePhoto.current; t.img.layers = (t.img.layers || []).filter(l => l.id !== 'crops'); t.img.layers.push({ id: 'crops', name: '✂', visible: true, locked: false, shapes: [{ id: 'cx1', t: 'crop', x: 0.05, y: 0.1, w: 0.4, h: 0.8 }] }); });
+        await p.click(`${G} [data-epg-it]`); await p.waitForSelector(`${G} [data-epg-detail]:not([hidden]) [data-epg-cmp]`);
+        out.attr = await p.$eval(`${G} .epg-attr`, e => ({ t: e.textContent, links: [...e.querySelectorAll('a')].map(a => a.getAttribute('href')) }));
+        await p.click(`${G} [data-epg-cmp]`);
+        await p.waitForSelector(`${G} [data-epg-cmp-photo] canvas`, { timeout: 10000 });
+        const cmpPx = () => p.evaluate(g => { const [a, b] = [...document.querySelectorAll(`${g} .epg-pair canvas`)]; const at = (c, fx) => [...c.getContext('2d').getImageData(Math.floor(c.width * fx), Math.floor(c.height / 2), 1, 1).data].slice(0, 3); return { photo: at(a, 0.5), size: [a.width, a.height], ref: at(b, 0.2), refWhite: at(b, 0.8) }; }, G);
+        out.cmpOrtho = await cmpPx();
+        await p.click(`${G} [data-epg-mode="color"]`); await sleep(200);
+        out.cmpColor = await cmpPx();
+        await p.click(`${G} [data-epg-mode="ortho"]`); await sleep(150);
+        await shot('gal-comparer.png');
+        await p.click(`${G} [data-epg-clue]`);
+        await p.waitForSelector('dialog.h-modal[open] [name="date_to"]', { timeout: 8000 }); await sleep(200);
+        out.clueForm = await p.evaluate(() => { const f = document.querySelector('dialog.h-modal[open]'); return { text: f.querySelector('[name="text"]').value, from: f.querySelector('[name="date_from"]').value, to: f.querySelector('[name="date_to"]').value, kind: f.querySelector('[name="kind"]')?.value, cert: f.querySelector('[data-ep-cert].is-active, [data-ep-cert][aria-pressed="true"]')?.dataset.epCert || '' }; });
+        await p.click('dialog.h-modal[open] button[type="submit"]'); await sleep(1300);
+        const got = await p.evaluate(id => window.LCNDA_APP.api('ep', { op: 'get', id }), q.id);
+        out.clue = got.inquiry.clues.map(c => [c.text, c.certainty, c.date_from, c.date_to]).find(c => /Valombre/.test(c[0])) || null;
+
+        /* une autre famille, pas installée : « 📦 Installer » et un état vide ; le choix d'une étape (filter = clé du groupe) */
+        await p.evaluate(() => window.LCNDA_EXT.enquetePhotoGalleries.open('decorations', { api: window.LCNDA_EXT.enquetePhoto.current.api() }));
+        await p.waitForSelector('dialog[data-epg="decorations"] [data-epg-offer]', { timeout: 10000 }); await sleep(300);
+        out.deco = await p.evaluate(() => { const d = document.querySelector('dialog[data-epg="decorations"]'); return { offer: !!d.querySelector('[data-gp-install="tv-decorations"]'), empty: d.querySelector('[data-epg-grid]').textContent.trim().length > 0, cards: d.querySelectorAll('[data-epg-it]').length }; });
+        await p.evaluate(() => document.querySelector('dialog[data-epg="decorations"]').close());
+        out.families = await p.evaluate(() => window.LCNDA_EXT.enquetePhotoGalleries.families);
+        await p.evaluate(() => window.LCNDA_EXT.enquetePhotoGalleries.open('flags', { filter: 'drapeaux', api: window.LCNDA_EXT.enquetePhoto.current.api() }));
+        await sleep(600);
+        out.stepOpen = await p.evaluate(() => document.querySelectorAll('dialog[data-epg="flags"][open]').length);
+        await p.evaluate(() => document.querySelectorAll('dialog[data-epg]').forEach(d => d.close()));
+
+        /* 390 px, sombre : rien ne déborde */
+        await p.setViewportSize({ width: 390, height: 844 }); await p.emulateMedia({ colorScheme: 'dark' }); await sleep(300);
+        await p.evaluate(() => window.LCNDA_EXT.enquetePhotoGalleries.open('flags', window.LCNDA_EXT.enquetePhoto.current.api()));
+        await p.waitForSelector(`${G} [data-epg-it]`); await p.click(`${G} [data-epg-cat="historique"]`); await p.click(`${G} [data-epg-it]`); await p.click(`${G} [data-epg-cmp]`); await sleep(800);
+        out.narrow = await p.evaluate(g => { const d = document.querySelector(g), bad = [...d.querySelectorAll('*')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > window.innerWidth + 1 || r.left < -1); }).map(e => e.className || e.tagName).slice(0, 5);
+            return { page: document.documentElement.scrollWidth <= window.innerWidth, dlg: d.scrollWidth <= d.clientWidth + 1, bad }; }, G);
+        await shot('gal-390.png');
+        await p.evaluate(() => document.querySelectorAll('dialog[data-epg]').forEach(d => d.close()));
+        await p.evaluate(() => window.LCNDA_EXT.enquetePhotoGalleries.openHub(window.LCNDA_EXT.enquetePhoto.current.api())); await sleep(400);
+        out.hub = await p.evaluate(() => ({ tiles: document.querySelectorAll('dialog[open] [data-epg-fam]').length, over: document.documentElement.scrollWidth > window.innerWidth }));
+        await p.evaluate(() => document.querySelectorAll('dialog[open]:not(.ep-dlg)').forEach(d => d.close()));
+
+        /* mode consultation : on regarde ; ni « 📦 Installer » ni « ＋ Indice » */
+        await p.setViewportSize({ width: 1280, height: 900 });
+        await p.evaluate(() => { document.body.classList.add('is-kiosk'); window.LCNDA_EXT.enquetePhotoGalleries.open('decorations', window.LCNDA_EXT.enquetePhoto.current.api()); });
+        await p.waitForSelector('dialog[data-epg="decorations"] [data-epg-offer]'); await sleep(200);
+        out.kioskDeco = await p.evaluate(() => ({ install: !!document.querySelector('dialog[data-epg="decorations"] [data-gp-install]'), note: document.querySelector('dialog[data-epg="decorations"] [data-epg-offer]').textContent }));
+        await p.evaluate(() => document.querySelectorAll('dialog[data-epg]').forEach(d => d.close()));
+        await p.evaluate(() => window.LCNDA_EXT.enquetePhotoGalleries.open('flags', window.LCNDA_EXT.enquetePhoto.current.api()));
+        await p.waitForSelector(`${G} [data-epg-it]`); await p.click(`${G} [data-epg-it]`); await sleep(200);
+        out.kioskFlags = await p.evaluate(g => ({ clue: !!document.querySelector(`${g} [data-epg-clue]`), cmp: !!document.querySelector(`${g} [data-epg-cmp]`), remove: !!document.querySelector(`${g} [data-gp-remove]`) }), G);
+        out.errs = errs;
+    } finally { await browser.close(); proc.kill(); fs.rmSync(tmp, { recursive: true, force: true }); }
+}
+
+(async () => {
+    const G = loadModule();
+    const results = [];
+    const t = (name, fn) => { try { fn(); results.push(['✓', name]); } catch (e) { results.push(['✗', name, e.message]); } };
+    t('les rendus : photo ancienne (orthochromatique) → un rouge pur plus sombre qu’un bleu pur ; noir et blanc (panchromatique) → l’inverse ; couleur inchangée', () => {
+        const [r] = G.tone(255, 0, 0, 'ortho'), [b] = G.tone(0, 0, 255, 'ortho'); assert.ok(r < 30 && b > 200 && r < b, `${r} ${b}`);
+        const [r2] = G.tone(255, 0, 0, 'bw'), [b2] = G.tone(0, 0, 255, 'bw'); assert.ok(r2 > b2, `${r2} ${b2}`);
+        assert.deepEqual(G.tone(12, 34, 56, 'color'), [12, 34, 56]); assert.deepEqual(G.tone(255, 255, 255, 'ortho'), [255, 255, 255]);
+    });
+    t('les familles : celles des étapes guidées (heritage-enquete-photo-guides.js) existent toutes ; les mêmes que le fabricant ; les alias mènent au bon pack', () => {
+        const guides = fs.readFileSync(path.join(appRoot, 'assets/js/heritage-enquete-photo-guides.js'), 'utf8');
+        const used = [...new Set([...guides.matchAll(/'[a-z]+\.[a-z]+': '([a-z]+)'/g)].map(m => m[1]))];
+        assert.ok(used.length >= 10, used.join(','));
+        for (const k of used) assert.ok(G.families.includes(k), `famille manquante : ${k}`);
+        const py = spawnSync('python3', ['-I', '-c', 'import sys,json; sys.path.insert(0, "scripts/telech-v"); import build_galeries as b; print(json.dumps({"keys": list(b.FAMILIES), "ok": [b.lic_ok(x) for x in ["Public domain", "CC0", "CC BY 4.0", "CC BY-SA 3.0", "CC BY-SA 3.0 de", "PD-old", "CC BY-NC 2.0", "CC BY-NC-SA 4.0", "CC BY-ND 4.0", "GFDL", "Fair use", "All rights reserved", ""]]}))'], { cwd: appRoot, encoding: 'utf8' });
+        assert.equal(py.status, 0, py.stderr);
+        const j = JSON.parse(py.stdout);
+        assert.deepEqual([...j.keys].sort(), [...G.KEYS].sort());
+        assert.deepEqual(j.ok, [true, true, true, true, true, true, false, false, false, false, false, false, false]);
+        assert.equal(G.packOf('drapeaux'), 'tv-flags'); assert.equal(G.packOf('insignes'), 'tv-decorations'); assert.equal(G.keyOf('inconnu'), '');
+    });
+    t('les packs du lot V ne sont jamais livrés : scripts/grands-packs.js les range tous dans la version ; les drapeaux des pays sont livrés (MIT, LICENSE lue)', () => {
+        const GP = require('../scripts/grands-packs.js');
+        assert.equal(GP.isBig('v', 'tv-flags.json.gz', 10), true); assert.equal(GP.isBig('v', 'tk-langues.json.gz', 10), false); assert.equal(GP.isBig('k', 'tv-flags.json.gz', 10), false);
+        assert.match(fs.readFileSync(path.join(appRoot, 'assets/vendor/flag-icons/LICENSE'), 'utf8'), /The MIT License/);
+        const list = JSON.parse(fs.readFileSync(path.join(appRoot, 'assets/vendor/flag-icons/countries.json'), 'utf8'));
+        assert.ok(list.length > 250 && list.every(([c]) => fs.existsSync(path.join(appRoot, `assets/vendor/flag-icons/4x3/${c}.svg`))));
+        const size = fs.readdirSync(path.join(appRoot, 'assets/vendor/flag-icons/4x3')).reduce((n, f) => n + fs.statSync(path.join(appRoot, 'assets/vendor/flag-icons/4x3', f)).size, 0);
+        assert.ok(size < 3e6, `${size}`);
+        for (const f of fs.readdirSync(path.join(appRoot, 'assets/vendor/flag-icons/4x3'))) assert.doesNotMatch(fs.readFileSync(path.join(appRoot, 'assets/vendor/flag-icons/4x3', f), 'utf8'), /<script|javascript:/i, f);
+        assert.ok(!fs.readdirSync(path.join(appRoot, 'assets/data')).some(f => /^tv-/.test(f)), 'aucun tv-* livré');
+    });
+
+    const out = {};
+    if (!chromium) results.push(['–', 'navigateur : playwright absent, partie sautée']);
+    else {
+        try { await browserPart(out); } catch (e) { results.push(['✗', 'navigateur', e.stack || e.message]); }
+        const b = (name, fn) => t(name, fn);
+        b('🚩 Drapeaux ouvre la galerie ; sans rien installer : les drapeaux des pays (livrés), et « 📦 Installer » pour le reste', () => {
+            assert.equal(out.before.fam, 'flags'); assert.ok(out.before.cards >= 100, String(out.before.cards)); assert.match(out.before.total, /Voir plus/);
+            assert.equal(out.before.offer, true); assert.equal(out.before.france, true); assert.equal(out.before.frSrc, 'assets/vendor/flag-icons/4x3/fr.svg');
+        });
+        b('📦 installer le pack : rangé dans le dossier des données (pas dans l’app) ; la galerie se recharge avec les drapeaux d’autrefois', () => {
+            assert.equal(out.status, 4); assert.equal(out.installedDir, true); assert.equal(out.notShipped, true); assert.match(out.installedLine, /Pack installé/);
+            assert.ok(['pays', 'region', 'ville', 'historique'].every(c => out.cats.includes(c)), out.cats.join(','));
+        });
+        b('sortes, recherche et pays : Historiques → Valombre (1814–1830) ; « clairmont » ; Régions + France → Pré-Vert', () => {
+            assert.deepEqual(out.hist, ['Drapeau de Valombre']); assert.equal(out.histWhen, '1814–1830');
+            assert.deepEqual(out.search, ['Drapeau de Clairmont']); assert.deepEqual(out.region, ['Bannière de Pré-Vert']);
+        });
+        b('Couleur / Noir et blanc / Comme sur une photo ancienne : le rendu change (filtre de la grille, pixels du canevas : rouge plus sombre que bleu en ancienne)', () => {
+            assert.equal(out.fColor, ''); assert.match(out.fBw, /epg-bw/); assert.match(out.fOrtho, /epg-ortho/); assert.equal(out.why, true);
+            assert.ok(out.pixels.ortho[0] < out.pixels.ortho[1], JSON.stringify(out.pixels)); assert.ok(out.pixels.bw[0] > out.pixels.bw[1], JSON.stringify(out.pixels)); assert.deepEqual(out.pixels.color, [255, 0]);
+        });
+        b('⚖ comparer : le morceau découpé de la photo (rouge) et le drapeau, côte à côte, dans le même rendu ; licence, auteur et liens ↗', () => {
+            const { photo, ref, refWhite, size } = out.cmpOrtho;
+            assert.ok(photo[0] < 30 && photo[0] === photo[1] && photo[1] === photo[2], JSON.stringify(out.cmpOrtho)); // rouge → presque noir, en gris
+            assert.ok(ref[0] < 30 && refWhite[0] > 240, JSON.stringify(out.cmpOrtho)); assert.ok(size[0] < size[1] * 2, 'seulement le morceau découpé (pas toute la photo, 2:1)');
+            assert.ok(out.cmpColor.photo[0] > 240 && out.cmpColor.photo[2] < 20, JSON.stringify(out.cmpColor));
+            assert.match(out.attr.t, /Atelier fictif/); assert.match(out.attr.t, /Public domain/);
+            assert.ok(out.attr.links.some(u => /commons\.wikimedia\.org\/wiki\/File:Flag_of_Valombre/.test(u)) && out.attr.links.some(u => /wikidata\.org\/wiki\/Q900001/.test(u)), out.attr.links.join(' '));
+        });
+        b('＋ Indice : « Supposé », « drapeau ressemblant : …, en usage 1814–1830 », pas avant 1814, pas après 1830', () => {
+            assert.match(out.clueForm.text, /^Drapeau ressemblant : Drapeau de Valombre, en usage 1814–1830$/); assert.equal(out.clueForm.from, '1814'); assert.equal(out.clueForm.to, '1830');
+            assert.ok(out.clue, 'indice enregistré'); assert.equal(out.clue[1], 'supposed'); assert.equal(out.clue[2], 1814); assert.equal(out.clue[3], 1830);
+        });
+        b('une autre famille pas installée (décorations) : « 📦 Installer » et un état vide ; open(famille, {filter, api}) des étapes ; toutes les familles annoncées', () => {
+            assert.equal(out.deco.offer, true); assert.equal(out.deco.cards, 0); assert.equal(out.deco.empty, true);
+            assert.equal(out.stepOpen, 1); assert.ok(out.families.length >= 12 && out.families.includes('stamps') && out.families.includes('flags'));
+        });
+        b('390 px, sombre : la galerie, le détail et la comparaison ne débordent pas ; les galeries (13 tuiles)', () => {
+            assert.equal(out.narrow.page, true); assert.equal(out.narrow.dlg, true, JSON.stringify(out.narrow)); assert.deepEqual(out.narrow.bad, []);
+            assert.equal(out.hub.tiles, 13); assert.equal(out.hub.over, false);
+        });
+        b('mode consultation : on regarde et on compare ; ni « 📦 Installer », ni ＋ Indice, ni 🗑', () => {
+            assert.equal(out.kioskDeco.install, false); assert.match(out.kioskDeco.note, /Mode consultation/);
+            assert.equal(out.kioskFlags.clue, false); assert.equal(out.kioskFlags.cmp, true); assert.equal(out.kioskFlags.remove, false);
+        });
+        b('aucune erreur JS', () => assert.deepEqual(out.errs, []));
+    }
+    for (const r of results) console.log(r[0], r[1], r[2] ? '\n   ' + r[2] : '');
+    const bad = results.filter(r => r[0] === '✗').length;
+    console.log(`\n${results.filter(r => r[0] === '✓').length} réussi(s), ${bad} raté(s)`);
+    process.exit(bad ? 1 : 0);
+})();
