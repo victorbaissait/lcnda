@@ -252,7 +252,7 @@
     async function flip(id, start = 0) {
         let al; try { al = await load(id, true); } catch (e) { return toast(e.message, 'error'); }
         const P = K().pages(al.items, al.per_page), pr = prefs(), N = P.length + 1; let at = Math.max(0, Math.min(N - 1, start));
-        const dlg = document.createElement('dialog'); dlg.className = `modal alb-flip alb-st-${al.style}`; dlg.setAttribute('aria-label', T('📖 Feuilleter l’album « {a} »', {a: al.title}));
+        const dlg = document.createElement('dialog'); dlg.className = `modal alb-flip alb-st-${al.style}`; dlg.dataset.noFoot = '1'; dlg.dataset.ownClose = '1'; dlg.setAttribute('aria-label', T('📖 Feuilleter l’album « {a} »', {a: al.title}));
         const cover = () => `<div class="alb-page alb-coverpage">${al.cover ? `<img src="${esc(full(al.cover))}" alt="">` : '<span class="alb-bigico" aria-hidden="true">📒</span>'}<h2>${esc(al.title)}</h2>${al.range?.text ? `<p class="alb-range">${esc(al.range.text)}</p>` : ''}${al.description ? `<p class="alb-fdesc">${esc(al.description)}</p>` : ''}</div>`;
         const page = k => `<div class="alb-page alb-per-${P[k].length}">${P[k].map(it => `<figure class="alb-fig">${isImg(it.media) ? `<img src="${esc(full(it.media))}" alt="${esc(K().captionOf(it))}">` : '<span class="alb-bigico">📄</span>'}${pr.captions ? `<figcaption>${esc(K().captionOf(it))}</figcaption>` : ''}</figure>`).join('')}</div>`;
         dlg.innerHTML = `<div class="alb-fhead"><b>📒 ${esc(al.title)}</b><span class="alb-fpos" data-alb-pos aria-live="polite"></span><button type="button" class="icon-button" data-alb-x aria-label="${esc(T('Fermer'))}" title="${esc(T('Fermer'))}">×</button></div>

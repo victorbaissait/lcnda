@@ -100,10 +100,11 @@ echo json_encode(['m' => $m, 'v' => (int) $pdo->query('PRAGMA user_version')->fe
         B.grid = await p.evaluate(() => [...document.querySelectorAll('#sidebar-content .ong-mode [data-ong-mode]')].map(b => b.textContent.trim()));
         await p.click('#sidebar-content .ong-mode [data-ong-mode="recueils"]'); await sleep(500);
         B.toggle = await p.evaluate(() => [...document.querySelectorAll('#sidebar-content .ong-booktoggle [data-ong-mode]')].map(b => b.textContent.trim()));
+        B.toggleFits = await p.evaluate(() => [...document.querySelectorAll('#sidebar-content .ong-booktoggle [data-ong-mode]')].every(b => b.scrollWidth <= b.clientWidth + 1));
         await p.click('#sidebar-content .ong-booktoggle [data-ong-mode="albums"]');
         await p.waitForSelector('#sidebar-content [data-ong-album]', { timeout: 10000 });
         B.gridAfter = await p.evaluate(() => ({ n: document.querySelectorAll('#sidebar-content .ong-mode [data-ong-mode]').length, active: document.querySelector('#sidebar-content .ong-mode .is-active')?.textContent.trim(), sub: document.querySelector('#sidebar-content .ong-booktoggle .is-active')?.textContent.trim() }));
-        B.column = await p.evaluate(() => ({ heads: [...document.querySelectorAll('#sidebar-content .ong-rh')].map(x => x.textContent.replace(/\s+/g, ' ').trim()), rows: [...document.querySelectorAll('#sidebar-content .ong-list [data-ong-doc] strong')].map(x => x.textContent.trim()) }));
+        B.column = await p.evaluate(() => ({ heads: [...document.querySelectorAll('#sidebar-content .ong-rh')].map(x => `${x.textContent.replace(/\s+/g, ' ').trim()} | ${x.title}`), rows: [...document.querySelectorAll('#sidebar-content .ong-list [data-ong-doc] strong')].map(x => x.textContent.trim()) }));
         await p.waitForSelector('#workspace [data-alb-card]', { timeout: 10000 });
         B.cards = await p.evaluate(() => [...document.querySelectorAll('#workspace [data-alb-card]')].map(c => c.textContent.replace(/\s+/g, ' ').trim()));
         await shot('alb-cards.png');
@@ -135,11 +136,13 @@ echo json_encode(['m' => $m, 'v' => (int) $pdo->query('PRAGMA user_version')->fe
         await p.fill(`#workspace [data-alb-cap="${B.tiles0[1]}"]`, 'La classe de 1912');
         await p.dispatchEvent(`#workspace [data-alb-cap="${B.tiles0[1]}"]`, 'change'); await sleep(800);
         B.capSaved = (await get('get', { id: aid })).album.items.find(i => i.id === B.tiles0[1])?.caption;
+        B.errToast = await p.evaluate(() => [...document.querySelectorAll('.toast, [class*="toast"]')].some(t => /pas pu être relu/.test(t.textContent)));
         B.capToast = await p.evaluate(() => [...document.querySelectorAll('.toast, [class*="toast"]')].some(t => /Légende enregistrée/.test(t.textContent) && /Annuler/.test(t.textContent)));
         // 📖 feuilleter : la couverture, puis les pages (2 photos par page)
         await p.click(`#workspace [data-alb-flip="${aid}"]`); await p.waitForSelector('dialog.alb-flip[open] .alb-coverpage', { timeout: 5000 });
         B.flip = { cover: await p.evaluate(() => document.querySelector('dialog.alb-flip .alb-coverpage h2')?.textContent), pos0: await p.evaluate(() => document.querySelector('dialog.alb-flip [data-alb-pos]').textContent) };
-        await p.keyboard.press('ArrowRight'); await sleep(200);
+        await p.keyboard.press('ArrowRight'); await sleep(700); // la page a fini de tourner
+        B.flip.fit = await p.evaluate(() => { const st = document.querySelector('dialog.alb-flip [data-alb-stage]').getBoundingClientRect(); return { ok: [...document.querySelectorAll('dialog.alb-flip .alb-fig img')].every(i => i.getBoundingClientRect().bottom <= st.bottom + 1) && !document.querySelector('dialog.alb-flip .modal-actions'), st: st.bottom, imgs: [...document.querySelectorAll('dialog.alb-flip .alb-fig img')].map(i => Math.round(i.getBoundingClientRect().bottom)), foot: !!document.querySelector('dialog.alb-flip .modal-actions') }; });
         B.flip.page1 = await p.evaluate(() => ({ figs: document.querySelectorAll('dialog.alb-flip .alb-fig').length, cap: [...document.querySelectorAll('dialog.alb-flip figcaption')].map(f => f.textContent), pos: document.querySelector('dialog.alb-flip [data-alb-pos]').textContent }));
         await p.click('dialog.alb-flip [data-alb-go="1"]'); await sleep(200);
         B.flip.page2 = await p.evaluate(() => ({ figs: document.querySelectorAll('dialog.alb-flip .alb-fig').length, next: document.querySelector('dialog.alb-flip [data-alb-go="1"]').disabled }));
@@ -250,18 +253,18 @@ echo json_encode(['m' => $m, 'v' => (int) $pdo->query('PRAGMA user_version')->fe
             ['légende enregistrée (et l’ancienne rendue) ; retirer puis remettre une photo, à sa place ; une photo déjà là : ignorée', () => { assert.equal(S.caption.now, 'Le jour de la noce, devant la mairie'); assert.equal(S.caption.before, ''); assert.equal(S.removed, 2); assert.deepEqual(S.restored, [m['noce.png'], m['ecole.png'], m['plage.png']]); assert.equal(S.dup, 0); }],
             ['les albums de chaque média (colonne de Documents) : place dans l’album', () => { assert.deepEqual(S.idx.of[m['ecole.png']].map(x => x[1]).sort(), [1, 2]); assert.ok(S.idx.albums.length >= 2); }],
             ['supprimer un album : les photos restent ; ↶ Annuler le remet avec ses photos', () => { assert.ok(S.deleted); assert.deepEqual(S.undoDelete, { ok: true, back: 'Les écoles', n: 1 }); }],
-            ['Documents : la grille garde 9 cases (pas de 10ᵉ) ; « 📚 Recueils » → le petit choix « 📚 Recueils | 📒 Albums photo »', () => { assert.equal(B.grid.length, 9, JSON.stringify(B.grid)); assert.ok(B.grid.includes('📚 Recueils')); assert.deepEqual(B.toggle, ['📚 Recueils', '📒 Albums photo']);
-                assert.deepEqual(B.gridAfter, { n: 9, active: '📒 Albums', sub: '📒 Albums photo' }); }],
-            ['la colonne : chaque album (dates · nombre), ses photos « n° 1, 2… » dans l’ordre, puis « Dans aucun album »', () => { assert.ok(B.column.heads.some(h => /📒 Album de la famille MAZAUD\s*1905–1920 · 3/.test(h)), JSON.stringify(B.column.heads)); assert.ok(B.column.heads.some(h => /Dans aucun album/.test(h)));
+            ['Documents : la grille garde 9 cases (pas de 10ᵉ) ; « 📚 Recueils » → le petit choix « 📚 Recueils | 📒 Albums », sans libellé coupé', () => { assert.equal(B.grid.length, 9, JSON.stringify(B.grid)); assert.ok(B.grid.includes('📚 Recueils')); assert.deepEqual(B.toggle, ['📚 Recueils', '📒 Albums']);
+                assert.deepEqual(B.gridAfter, { n: 9, active: '📒 Albums', sub: '📒 Albums' }); assert.ok(B.toggleFits, 'le petit choix tient sans être coupé'); }],
+            ['la colonne : chaque album (nombre ; dates dans la bulle), ses photos « n° 1, 2… » dans l’ordre, puis « Dans aucun album »', () => { assert.ok(B.column.heads.some(h => /📒 Album de la famille MAZAUD\s*3 \| 1905–1920 · Voir l’album à droite/.test(h)), JSON.stringify(B.column.heads)); assert.ok(B.column.heads.some(h => /Dans aucun album/.test(h)));
                 assert.ok(B.column.rows.slice(0, 3).every((r, i) => r.startsWith(`n° ${i + 1}`)), JSON.stringify(B.column.rows)); }],
             ['à droite : les albums en vignettes (titre, dates, nombre de photos)', () => { assert.ok(B.cards.some(c => /Album de la famille MAZAUD/.test(c) && /1905–1920/.test(c) && /3 photos/.test(c)), JSON.stringify(B.cards)); }],
             ['un album : ses photos dans l’ordre, numérotées, avec les pages (2 par page → « page 1 », « page 2 »)', () => { assert.equal(B.tiles0.length, 3); assert.deepEqual(B.pages, ['page 1', 'page 2']); }],
             ['↕ glisser une photo à sa place : enregistré ; ↶ Annuler remet l’ordre', () => { assert.deepEqual(B.dragServer, [B.tiles0[2], B.tiles0[0], B.tiles0[1]]); assert.deepEqual(B.dragged, B.dragServer); assert.ok(B.dragUndo); assert.deepEqual(B.afterUndo, B.tiles0); }],
             ['⋯ d’une photo : ↓ Reculer, couverture, nouvelle page, retirer ; ↓ enregistré', () => { assert.ok(B.itemMenu.some(t => /Reculer/.test(t)) && B.itemMenu.some(t => /couverture/.test(t)) && B.itemMenu.some(t => /Nouvelle page/.test(t)) && B.itemMenu.some(t => /Retirer de l’album/.test(t)), JSON.stringify(B.itemMenu));
                 assert.deepEqual(B.moved, [B.tiles0[1], B.tiles0[0], B.tiles0[2]]); }],
-            ['légende écrite sur place : enregistrée, « Légende enregistrée » + ↶ Annuler', () => { assert.equal(B.capSaved, 'La classe de 1912'); assert.ok(B.capToast); }],
+            ['légende écrite sur place : enregistrée, « Légende enregistrée » + ↶ Annuler ; les boutons de l’album ne réveillent pas ceux d’un document (pas de « pas pu être relu »)', () => { assert.equal(B.capSaved, 'La classe de 1912'); assert.ok(B.capToast); assert.equal(B.errToast, false); }],
             ['📖 feuilleter : couverture, puis 2 photos par page avec leurs légendes, ‹ › et flèches, la dernière page arrête « Suivante »', () => { assert.equal(B.flip.cover, 'Album de la famille MAZAUD'); assert.equal(B.flip.pos0, 'Couverture'); assert.equal(B.flip.page1.figs, 2); assert.equal(B.flip.page1.pos, 'Page 1 sur 2');
-                assert.ok(B.flip.page1.cap.includes('Le jour de la noce, devant la mairie') && B.flip.page1.cap.includes('La classe de 1912'), JSON.stringify(B.flip.page1.cap)); assert.equal(B.flip.page2.figs, 1); assert.equal(B.flip.page2.next, true); }],
+                assert.ok(B.flip.page1.cap.includes('Le jour de la noce, devant la mairie') && B.flip.page1.cap.includes('La classe de 1912'), JSON.stringify(B.flip.page1.cap)); assert.equal(B.flip.page2.figs, 1); assert.equal(B.flip.page2.next, true); assert.ok(B.flip.fit.ok, JSON.stringify(B.flip.fit)); }],
             ['⋯ de l’album : Imprimer, Exporter, Enquêter, Personnaliser, Supprimer ; 🖨 la fenêtre Imprimer commune (photos par page, légendes), aperçu en pages', () => { assert.ok(['Imprimer', 'Exporter', 'Enquêter', 'Personnaliser', 'Supprimer'].every(w => B.more.some(t => t.includes(w))), JSON.stringify(B.more));
                 assert.deepEqual(B.print, { per: true, captions: true, key: 'album-photo' }); assert.ok(B.printPrev >= 2, String(B.printPrev)); }],
             ['⚙️ Personnaliser : photos par page d’un nouvel album, tourner les pages', () => { assert.deepEqual(B.prefs, { per: true, turn: true }); }],

@@ -84,7 +84,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/atelier-plus2.css?v=2">
     <link rel="stylesheet" href="assets/css/atelier-plus3.css?v=1">
     <link rel="stylesheet" href="assets/css/enquete-photo.css?v=6">
-    <link rel="stylesheet" href="assets/css/albums.css?v=1">
+    <link rel="stylesheet" href="assets/css/albums.css?v=2">
     <link rel="stylesheet" href="assets/css/photomaps.css?v=9">
     <link rel="stylesheet" href="assets/css/shortcuts.css?v=4">
     <link rel="stylesheet" href="assets/css/meteo.css?v=5">
@@ -1624,9 +1624,9 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-blocs-school.js?v=3" defer></script>
 <script src="assets/js/heritage-creations.js?v=5" defer></script>
 <script src="assets/js/app-correspondances-core.js?v=2" defer></script>
-<script src="assets/js/heritage-onglets-documents.js?v=35" defer></script>
+<script src="assets/js/heritage-onglets-documents.js?v=36" defer></script>
 <script src="assets/js/app-albums-core.js?v=1" defer></script>
-<script src="assets/js/heritage-albums.js?v=1" defer></script>
+<script src="assets/js/heritage-albums.js?v=2" defer></script>
 <script src="assets/js/heritage-onglets-catalogue.js?v=6" defer></script>
 <script src="assets/js/heritage-transcribe-view.js?v=15" defer></script>
 <script src="assets/js/heritage-transcribe-acte-core.js?v=6" defer></script>

@@ -204,7 +204,7 @@
     const modeOf = () => (MODES.some(m => m[0] === readPref().mode) || (readPref().mode === 'albums' && ext.albums) ? readPref().mode : 'az');
     const isSet = m => SETS.some(x => x[0] === m) || m === 'albums';
     /* 📒 les albums photo vont avec les recueils (pas de 10ᵉ case) : « 📚 Recueils | 📒 Albums photo » */
-    const BOOKS = [['recueils', '📚 Recueils'], ['albums', '📒 Albums photo']];
+    const BOOKS = [['recueils', '📚 Recueils'], ['albums', '📒 Albums']];
     const isBook = m => m === 'recueils' || m === 'albums';
     const bookOf = mode => (isBook(mode) ? mode : (readPref().lastBook === 'albums' && ext.albums ? 'albums' : 'recueils'));
     const bookBtn = (k, l, mode) => (k === 'recueils' ? [bookOf(mode), bookOf(mode) === 'albums' ? '📒 Albums' : l] : [k, l]);
@@ -416,7 +416,7 @@
             else if (e.xh) { const x = e.xh, fold = `<button type="button" class="ong-fold" data-ong-exfold="${esc(x.key)}" aria-expanded="${!e.shut}" aria-label="${esc(e.shut ? T('Montrer') : T('Masquer'))}">${e.shut ? '▸' : '▾'}</button>`;
                 html += `<div class="ong-ph ong-rhrow ong-exrow">${fold}<button type="button" class="ong-rh" data-ong-ex="${esc(x.key)}" title="${esc(T('Voir le fil à droite'))}"><span>✉️ ${esc(x.title || T('Correspondant inconnu'))}</span><small>${x.from ? esc(x.from === x.to ? String(x.from) : `${x.from}–${x.to}`) + ' · ' : ''}${x.pieces.length}</small></button></div>`; }
             else if (e.ah !== undefined) { const k = e.ah ? String(e.ah.id) : '0', fold = `<button type="button" class="ong-fold" data-ong-gfold="${k}" data-ong-gkey="albFold" aria-expanded="${!e.shut}" title="${esc(e.shut ? T('Montrer') : T('Masquer'))}" aria-label="${esc(e.shut ? T('Montrer') : T('Masquer'))}">${e.shut ? '▸' : '▾'}</button>`;
-                html += e.ah ? `<div class="ong-ph ong-rhrow">${fold}<button type="button" class="ong-rh" data-ong-album="${e.ah.id}" title="${esc(T('Voir l’album à droite'))}"><span>📒 ${esc(e.ah.title)}</span><small>${e.ah.range ? esc(e.ah.range) + ' · ' : ''}${e.n}</small></button></div>`
+                html += e.ah ? `<div class="ong-ph ong-rhrow">${fold}<button type="button" class="ong-rh" data-ong-album="${e.ah.id}" title="${esc([e.ah.range, T('Voir l’album à droite')].filter(Boolean).join(' · '))}"><span>📒 ${esc(e.ah.title)}</span><small>${e.n}</small></button></div>`
                     : `<div class="ong-ph ong-rhrow">${fold}<button type="button" class="ong-rh" data-ong-gfold="0" data-ong-gkey="albFold"><span>${esc(T('Dans aucun album'))}</span><small>${e.n}</small></button></div>`; }
             else if (e.gap) html += `<div class="ong-gap" role="note">⚠ ${esc(T('rien entre {a} et {b} ({n} mois)', {a: e.gap.from, b: e.gap.to, n: String(e.gap.months)}))}</div>`;
             else if (e.sh) { const [k, ic, l] = CO().sortMeta(e.sh), fold = `<button type="button" class="ong-fold" data-ong-sortfold="${esc(k)}" aria-expanded="${!e.shut}" aria-label="${esc(e.shut ? T('Montrer') : T('Masquer'))}">${e.shut ? '▸' : '▾'}</button>`;
@@ -1055,7 +1055,7 @@
     document.addEventListener('click', async e => {
         const page = e.target.closest?.('#workspace [data-ong-page]'); if (!page || A().state?.module !== 'documents') return;
         const b = e.target.closest('button, a'); if (!b) return;
-        if (b.matches('[data-ong-missadd], [data-ong-missdel], [data-ong-zoom], [data-ong-dupopen], [data-ong-inline-cancel], [data-ong-inline-save]') || b.closest('.pk, .sel-bar')) return; // leurs propres écouteurs
+        if (b.matches('[data-ong-missadd], [data-ong-missdel], [data-ong-zoom], [data-ong-dupopen], [data-ong-inline-cancel], [data-ong-inline-save]') || b.closest('.pk, .sel-bar, [data-alb-host]')) return; // leurs propres écouteurs (📒 les albums : heritage-albums.js)
         if (b.matches('[data-ong-pick]')) { pick.on = !pick.on; if (!pick.on) pick.ids = []; if ((modeOf() === 'recueils' && !wsRec()) || modeOf() === 'albums') paintWorkspaceList(); paintPick(); return; }
         if (b.matches('[data-ong-pick-close]')) { pick.on = false; pick.ids = []; if ((modeOf() === 'recueils' && !wsRec()) || modeOf() === 'albums') paintWorkspaceList(); paintPick(); return; }
         if (b.matches('[data-ong-pick-none]')) { pick.ids = []; paintPick(); return; }

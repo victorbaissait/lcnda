@@ -551,9 +551,8 @@ echo json_encode(['m' => $m]);`.replace('getenv(\'EXIF_JPG\')', `'${jpegWithExif
         await p.evaluate(id => window.LCNDA_EXT.enquetePhoto.open(id), inqId); await p.waitForSelector(`${D} .ep-chip`); await sleep(500);
         q3.aides = await p.evaluate(d => { const t = window.LCNDA_EXT.enquetePhoto.current; t.st.panel = 'aides'; t.renderSide(); return ['classement', 'memelieu', 'apprend', 'groupe', 'dos2', 'trous'].filter(k => document.querySelector(`${d} [data-ep-aidek="${k}"]`)); }, D);
         // 📒 classement : B après A alors que « le petit » y paraît plus jeune → signalé ; ↓ → plus rien ; l'ordre gardé
-        await PL('classement'); await p.waitForSelector('dialog.h-modal[open] [data-c3-list]', { timeout: 5000 });
+        await PL('classement'); await p.waitForSelector('dialog.h-modal[open] [data-c3-list]', { timeout: 5000 }); await shot('ep3-classement.png');
         q3.cls = await p.evaluate(() => ({ rows: document.querySelectorAll('dialog.h-modal[open] [data-c3-id]').length, issues: [...document.querySelectorAll('dialog.h-modal[open] .ep3-issues li')].map(l => l.textContent), bad: document.querySelectorAll('dialog.h-modal[open] .ep3-oi.is-bad').length }));
-        q3.dlgs = await p.evaluate(() => [...document.querySelectorAll('dialog[open]')].map(d => d.className));
         await p.evaluate(id => document.querySelector(`dialog.h-modal[open] [data-c3-down="${id}"]`)?.click(), q3.ids[0]); await sleep(300);
         q3.cls2 = await p.evaluate(() => ({ ok: document.querySelector('dialog.h-modal[open] .ep3-ok')?.textContent || '', first: document.querySelector('dialog.h-modal[open] [data-c3-id]')?.dataset.c3Id }));
         await p.evaluate(() => document.querySelector('dialog.h-modal[open] [data-c3-keep]')?.click()); await sleep(900);
@@ -567,6 +566,7 @@ echo json_encode(['m' => $m]);`.replace('getenv(\'EXIF_JPG\')', `'${jpegWithExif
         // 📝 cette photo m'apprend : Jean MAZAUD (relié) habite Brive ; forgeron ; « ＋ Ajouter à la fiche » : un événement et sa source, puis ↶ Annuler
         await p.evaluate(() => window.LCNDA_EXT.enquetePhoto.current.reload()); await sleep(400);
         await PL('apprend'); await p.waitForSelector('dialog.h-modal[open] .ep3-fact', { timeout: 8000 }).catch(() => null);
+        await shot('ep3-apprend.png');
         q3.facts = await p.evaluate(() => [...document.querySelectorAll('dialog.h-modal[open] .ep3-fact')].map(f => f.textContent.replace(/\s+/g, ' ').trim()));
         const evCount = () => JSON.parse(php(`require 'lib/bootstrap.php'; $p = db(); echo json_encode(['ev' => (int) $p->query("SELECT count(*) FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=1 AND t.gedcom_tag='RESI' AND e.place_id=1")->fetchColumn(), 'src' => (int) $p->query("SELECT count(*) FROM sources WHERE title LIKE 'Enquête photo%'")->fetchColumn(), 'link' => (int) $p->query("SELECT count(*) FROM source_links sl JOIN events e ON sl.entity_type='event' AND e.id=sl.entity_id WHERE e.person_id=1")->fetchColumn()]);`));
         q3.before = evCount();
@@ -581,6 +581,7 @@ echo json_encode(['m' => $m]);`.replace('getenv(\'EXIF_JPG\')', `'${jpegWithExif
         q3.wedding = (await api('group_expected', { id: inqId, kind: 'wedding', year: 1930, person_ids: '4' })).people.map(x => [x.name, x.role]);
         await PL('groupe'); await p.waitForSelector('dialog.h-modal[open] [data-c3-kind]', { timeout: 5000 });
         await p.evaluate(() => { const d = document.querySelector('dialog.h-modal[open]'); d.querySelector('[data-c3-kind="school"]').click(); const y = d.querySelector('[data-c3-year]'); y.value = '1912'; y.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForSelector('dialog.h-modal[open] [data-c3-p]', { timeout: 6000 }).catch(() => null);
+        await shot('ep3-groupe.png');
         q3.groupUi = await p.evaluate(() => [...document.querySelectorAll('dialog.h-modal[open] .ep3-group li')].map(l => l.textContent.replace(/\s+/g, ' ').trim()));
         const pinsBefore = (await api('get', { id: inqId })).inquiry.settings.people || {};
         await p.evaluate(() => document.querySelector('dialog.h-modal[open] [data-c3-p="0"]')?.click()); await sleep(150);
@@ -596,10 +597,11 @@ echo json_encode(['m' => $m]);`.replace('getenv(\'EXIF_JPG\')', `'${jpegWithExif
         await p.evaluate(() => window.LCNDA_EXT.enquetePhoto.current.reload()); await sleep(400);
         await PL('dos2'); await p.waitForSelector('dialog.h-modal[open] .ep3-back', { timeout: 6000 }).catch(() => null);
         q3.backsUi = await p.evaluate(() => document.querySelectorAll('dialog.h-modal[open] .ep3-back').length);
-        await closeSub(); await post('image_save', { image_id: q3.ids[1], side: '' });
+        await closeSub(); await post('image_save', { image_id: q3.ids[1], side: '' }); await p.evaluate(() => window.LCNDA_EXT.enquetePhoto.current.reload()); await sleep(400);
         // 🕳 les années sans photo de Pierre MAZAUD (1904–1980) : une photo vers 1910 (date de l'enquête) ; les trous
         q3.years = await api('person_years', { person_id: 4 });
         await p.evaluate(() => window.LCNDA_EXT.enquetePhotoClassement.gaps(window.LCNDA_EXT.enquetePhoto.current.api(), 4)); await p.waitForSelector('dialog.h-modal[open] .ep3-strip', { timeout: 6000 }).catch(() => null);
+        await shot('ep3-trous.png');
         q3.gapsUi = await p.evaluate(() => ({ cells: document.querySelectorAll('dialog.h-modal[open] .ep3-cell').length, on: document.querySelectorAll('dialog.h-modal[open] .ep3-cell.is-on').length, gaps: [...document.querySelectorAll('dialog.h-modal[open] .ep3-gaps li')].map(l => l.textContent.replace(/\s+/g, ' ').trim()) }));
         await closeSub();
         // ⚙️ Personnaliser : les réglages de la 2ᵉ partie ; 390 px : la fenêtre du classement ne déborde pas
