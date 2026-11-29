@@ -26,7 +26,7 @@ const DATA = path.join(ROOT, 'assets', 'data');
 
 /** ce qui part dans la version : la règle, partagée avec les tests */
 function isBig(lot, file, size) {
-    if (!/^t[klv]-[a-z]+(_[a-z]{2,5})?\.json\.gz$/.test(file) || !file.startsWith(`t${lot}-`)) return false;
+    if (!/^t[klv]-[a-z]+(_[a-z]{2,8}){0,2}\.json\.gz$/.test(file) || !file.startsWith(`t${lot}-`)) return false;
     if (lot === 'v') return true; // 🖼 les galeries d'images (lot V) : jamais livrées, toujours dans la version
     if (lot === 'k' && /^tk-patrimoine_[a-z]{2}\.json\.gz$/.test(file)) return true;
     return size >= MAX_SHIPPED;
@@ -36,6 +36,7 @@ function entryOf(abs, name) {
     const buf = fs.readFileSync(abs);
     let j = null; try { j = JSON.parse(zlib.gunzipSync(buf).toString('utf8')); } catch (_) {}
     if (!j || !Array.isArray(j.rows)) throw new Error(`${name} : pas un pack lisible (gzip → JSON avec rows)`);
+    if (j.mock) throw new Error(`${name} : pack d'essai (images factices, TV_IMAGES=mock) — jamais publié`);
     const str = v => (typeof v === 'string' ? v : '').replace(/\s+/g, ' ').trim().slice(0, 200);
     return {name, size: buf.length, sha256: crypto.createHash('sha256').update(buf).digest('hex'), built: str(j.built).slice(0, 10), rows: j.rows.length,
         licence: str(j.licence), source: str(j.source), ...(typeof j.url === 'string' && /^https:\/\//.test(j.url) ? {url: j.url} : {})};

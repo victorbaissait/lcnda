@@ -9,15 +9,33 @@
 # Les images sont réduites : un petit SVG d'origine (≤ 12 Ko) est gardé tel quel, sinon la vignette de Commons (120 px, une taille
 # standard de Commons). Une image utilisée par plusieurs lignes n'est gardée qu'une fois (« imgs »).
 # Sortie : <dossier>/tv-<famille>.json.gz = {"built", "licence", "source", "url", "family", "cols", "rows", "imgs", "cats", "skipped"}
-#   rows : [q, nom, catégorie, pas avant, pas après, lieu, code pays, fichier, description]
+#   rows : [q, nom, catégorie, pas avant, pas après, lieu, code pays, fichier, description, iso, périodes]
+#     (les deux dernières colonnes sont nouvelles et facultatives — un ancien pack s'arrête à « description » et reste lisible :
+#      iso = le code ISO 3166 du propriétaire quand c'est un pays (P297), sinon « » ; périodes = une [début, fin, rang] par
+#      déclaration « drapeau » (P41) datée, rang « p » préféré, « n » normal, « d » déprécié — sinon [])
 #   imgs : {fichier: [data:…, licence, auteur, adresse de la licence]}
 # Requêtes polies (scripts/telech-l/wm.py) : une à la fois, une pause entre deux appels au même site, Retry-After respecté,
 # un nom d'outil descriptif (User-Agent), réponses gardées dans le cache (TL_RAW). Seulement les API officielles : rien n'est « aspiré ».
+#
+# Le journal (sortie non tamponnée) : chaque requête (début, fin, durée, statut, nombre de réponses), chaque nouvel essai, les paquets
+#   de l'API de Commons, l'avancée des images (toutes les 100 ou chaque minute : faites, ratées, débit, reste estimé), et le bilan.
+# Le temps (variables d'environnement) :
+#   TV_BUDGET_MIN  minutes en tout depuis le lancement (0 = sans limite) ; passé ce temps, plus aucun appel réseau : le pack est écrit
+#                  avec ce qui est déjà là (« partial »: true) — le cache (TL_RAW) garde tout, la fois suivante reprend où on s'est arrêté ;
+#   TV_IMAGES      « » (télécharger), « skip » (ne rien télécharger : seulement les images déjà dans le cache), « mock » (essai local :
+#                  une image grise à la place de chaque vignette — un pack « mock » ne doit jamais être publié).
+# Chaque famille est écrite dès qu'elle est finie (tv-<famille>.json.gz) ; le workflow lance une famille par tâche.
 import base64, gzip, json, os, re, sys, time, urllib.parse
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'telech-l'))
 import wm  # noqa: E402
 
+try:
+    sys.stdout.reconfigure(line_buffering=True)
+except Exception:  # noqa
+    pass
+wm.LOG = True
+wm.QUIET.update({'upload.wikimedia.org', 'thumb.wikimedia.org'})   # les images : seulement les échecs au journal (et l'avancée)
 wm.GAP.setdefault('commons.wikimedia.org', 1.5)
 wm.GAP.setdefault('upload.wikimedia.org', 1.0)
 wm.GAP.setdefault('thumb.wikimedia.org', 1.0)
@@ -27,7 +45,21 @@ wm.GAP['query.wikidata.org'] = float(os.environ.get('TL_WDQS_GAP') or 20)
 LIC_WD = 'https://www.wikidata.org/wiki/Wikidata:Copyright'
 COMMONS_API = 'https://commons.wikimedia.org/w/api.php'
 SVG_MAX = 12 * 1024
+RASTER_MAX = 24 * 1024   # un petit PNG/JPEG d'origine est pris tel quel (déjà en cache chez Commons : pas de vignette à fabriquer)
 THUMB = 120
+T0 = time.time()
+BUDGET = float(os.environ.get('TV_BUDGET_MIN') or 0) * 60
+IMAGES = (os.environ.get('TV_IMAGES') or '').strip().lower()
+MOCK = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNoAAAAggCBd81ytgAAAABJRU5ErkJggg=='
+IMG_STOP = 60            # échecs d'affilée sur les images : le site refuse (429…) — on arrête les images de cette famille
+
+
+def log(msg):
+    wm.log(f'{(time.time() - T0) / 60:6.1f} min  {msg}')
+
+
+def over_budget():
+    return bool(wm.DEADLINE) and time.time() >= wm.DEADLINE
 # licences gardées (LicenseShortName de Commons) : domaine public, CC0, CC BY, CC BY-SA — pas de NC, pas de ND, pas de « fair use »
 LIC_OK = re.compile(r'^(public domain|pd(\b|-)|cc0|cc[ -]by([ -]sa)?[ -]\d(\.\d)?([ -][a-z]{2,8})?$|cc[ -]by([ -]sa)?$)', re.I)
 LIC_NO = re.compile(r'\b(nc|nd|non-?commercial|no ?derivs?|fair ?use|non-free)\b', re.I)
@@ -44,11 +76,33 @@ def q_simple(where, limit=3000, date_from='wdt:P571|wdt:P5204|wdt:P606|wdt:P729'
   {LABELS} }} LIMIT {limit}'''
 
 
-def q_classes(classes, img='wdt:P18', depth='wdt:P279*', limit=2500, **kw):
+def q_classes(classes, img='wdt:P18', depth='wdt:P279*', limit=2500, in_order=True, **kw):
     """les sortes de choses (sous-classes) : le lavoir, le képi, la lampe à pétrole…"""
+    # l'arbre des sous-classes d'abord, puis l'image, dans l'ordre écrit (hint:optimizer "None") — sinon le service part de « tout ce
+    #   qui a une image » (des millions) et dépasse ses 60 s (504) : lampes, casques, attelages, clochers, outils agricoles… (≈ 5 s ainsi)
     vals = ' '.join('wd:' + c for c in classes)
     link = '{ ?x wdt:P279+ ?root } UNION { ?x wdt:P31 ?root }' if depth == 'union' else f'?x {depth} ?root .'
-    return q_simple(f'VALUES ?root {{ {vals} }} {link} ?x {img} ?img .', limit, **kw)
+    hint = 'hint:Query hint:optimizer "None" . ' if in_order else ''   # (les outils, deux niveaux seulement : plus rapide sans)
+    return q_simple(f'{hint}VALUES ?root {{ {vals} }} {link} ?x {img} ?img .', limit, **kw)
+
+
+class TwoStep:
+    """une requête lourde en deux temps : d'abord le cœur (élément, image, dates — sans noms ni pays : rapide), puis, par paquets de
+    ENRICH_CHUNK éléments (VALUES), les noms, descriptions et codes pays (le service des noms sur des milliers d'éléments et les
+    chemins vers le pays faisaient passer la requête entière près des 60 s du service)"""
+    def __init__(self, core, enrich, ccmap=None, drop_iso=False, chunk=0):
+        self.core, self.enrich = core, enrich   # enrich : avec « {values} » (les wd:Q… du paquet)
+        self.chunk = chunk or ENRICH_CHUNK      # éléments par paquet
+        self.ccmap = ccmap        # {QID du pays : code} : le cœur rend ?c (le pays), le code pays en est tiré (?cc)
+        self.drop_iso = drop_iso  # les éléments qui ont un code ISO (?iso, P297 : les pays eux-mêmes) sont laissés de côté
+
+
+ENRICH_CHUNK = 400
+
+
+def q_enrich(cc='wdt:P17/wdt:P297', iso=True):
+    return ('SELECT ?x ?xLabel ?xDescription ?cc' + (' ?iso' if iso else '') + ' WHERE { VALUES ?x { {values} } OPTIONAL { ?x ' + cc + ' ?cc } '
+            + ('OPTIONAL { ?x wdt:P297 ?iso } ' if iso else '') + LABELS + ' }')
 
 
 def q_instances(classes, extra='', img='wdt:P18', limit=3000, **kw):
@@ -57,10 +111,17 @@ def q_instances(classes, extra='', img='wdt:P18', limit=3000, **kw):
 
 
 # les drapeaux d'autrefois : la déclaration « drapeau » (P41) d'un pays, d'une région, d'une ville… avec ses dates (qualificatifs)
-Q_FLAGS_DATED = f'''SELECT ?x ?xLabel ?xDescription ?img ?from ?to ?cc WHERE {{
-  ?x p:P41 ?st . ?st ps:P41 ?img . {{ ?st pq:P580 ?from }} UNION {{ ?st pq:P582 ?to }}
-  OPTIONAL {{ ?st pq:P580 ?from }} OPTIONAL {{ ?st pq:P582 ?to }} OPTIONAL {{ ?x wdt:P17/wdt:P297 ?cc }}
-  {LABELS} }} LIMIT 8000'''
+#   + ?iso (le code ISO du propriétaire quand c'est un pays, P297) et ?rank (le rang de la déclaration) : l'app regroupe les versions
+#   d'un même propriétaire (?x) et les relie à son index livré (assets/vendor/flag-icons/versions.json) par le nom du fichier Commons.
+#   En deux requêtes (≈ 40 s en une seule, trop près de la limite de 60 s du service) : les déclarations qui ont une date de début,
+#   puis celles qui n'ont qu'une date de fin.
+#   En deux temps (TwoStep) : en une seule requête avec les noms et les pays, ≈ 40–50 s, trop près de la limite de 60 s du service.
+Q_FLAGS_DATED = TwoStep('''SELECT ?x ?img ?from ?to ?rank WHERE {
+  ?x p:P41 ?st . ?st ps:P41 ?img ; wikibase:rank ?rank . { ?st pq:P580 ?from } UNION { ?st pq:P582 ?to }
+  OPTIONAL { ?st pq:P580 ?from } OPTIONAL { ?st pq:P582 ?to } } LIMIT 8000''', q_enrich())
+# les images de toutes les versions des drapeaux des pays d'aujourd'hui (assets/vendor/flag-icons/versions.json, même les versions
+#   sans date) : l'app les montre dans « 🕘 Toutes les versions » quand le pack contient le même nom de fichier (« imgs », sans ligne)
+VERSIONS_JSON = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'assets', 'vendor', 'flag-icons', 'versions.json')
 # les États disparus : leur drapeau et leurs dates (fondation, dissolution)
 Q_FLAGS_STATES = q_simple('?x wdt:P31 wd:Q3024240 ; wdt:P41 ?img .', 4000, date_from='wdt:P571', date_to='wdt:P576', place='wdt:P30', cc='wdt:P17/wdt:P297')
 # les drapeaux décrits comme des objets (« drapeau de la Savoie », « drapeau blanc »…)
@@ -68,8 +129,77 @@ Q_FLAGS_ITEMS = q_simple('?x wdt:P31 wd:Q14660 ; wdt:P18 ?img .', 8000, date_fro
 # régions, provinces, départements (premier et deuxième niveau d'un pays ; régions et départements de France)
 Q_FLAGS_REGIONS = q_simple('VALUES ?k { wd:Q10864048 wd:Q13220204 wd:Q36784 wd:Q6465 } ?x wdt:P31 ?k ; wdt:P41 ?img .', 8000, date_from='wdt:P571', date_to='wdt:P576')
 # villes (les plus connues : au moins 8 pages Wikipédia) et communes de France
-Q_FLAGS_CITIES = q_simple('VALUES ?k { wd:Q515 wd:Q1549591 wd:Q484170 wd:Q262166 wd:Q747074 wd:Q2074737 wd:Q2039348 wd:Q493522 wd:Q70208 wd:Q667509 wd:Q3957 } '
+Q_FLAGS_CITIES = q_simple('VALUES ?k { wd:Q515 wd:Q1093829 wd:Q1549591 wd:Q484170 wd:Q262166 wd:Q747074 wd:Q2074737 wd:Q2039348 wd:Q493522 wd:Q70208 wd:Q667509 wd:Q3957 } '
                           '?x wdt:P31 ?k ; wdt:P41 ?img ; wikibase:sitelinks ?sl . FILTER(?sl >= 8 || ?k = wd:Q484170)', 6000, date_from='wdt:P571', date_to='wdt:P576')
+
+# TOUS les drapeaux connus de Wikidata (États, provinces, comtés, villes, villages : Pocatello comme Chicago, une commune tchèque
+#   comme Madrid), pays par pays : un pack par partie du monde (flags_<partie>, installé à part — l'app les réunit dans 🚩 Drapeaux).
+#   Mesuré en novembre 2026 (éléments avec P41, hors pays eux-mêmes) : ≈ 59 000 en tout — Europe ≈ 41 000 (Russie 6 400, Tchéquie
+#   5 800, Espagne 4 900, Ukraine 3 200, Slovaquie 2 700, Allemagne 2 300, Italie 2 000, Pologne 2 000, Suisse 1 900, Hongrie 1 600,
+#   Pays-Bas 1 600…), Amériques ≈ 10 600 (Brésil 4 200, États-Unis 1 800, Colombie 1 200…), Asie ≈ 6 200 (Japon 2 600, Philippines
+#   1 300…), Afrique ≈ 1 000, Océanie ≈ 300. ≈ 5,6 Ko par image dans le pack (tv-flags : 49 Mo pour 8 831 images) : l'Europe est
+#   coupée en cinq, aucun pack au-delà de ≈ 70 Mo, chacun fini — ou presque — en une fabrication de 300 min (≈ 1 image par seconde ;
+#   sinon le pack partiel est publié et la fabrication suivante reprend du cache). Éléments / fichiers distincts (novembre 2026) :
+#   europe_west 9 300 / 8 400 (≈ 47 Mo), europe_north 6 000 / 5 700 (≈ 32 Mo), europe_central 12 200 / 12 100 (≈ 67 Mo),
+#   europe_south 3 200 / 2 800 (≈ 16 Mo), europe_east 10 100 / 8 900 (≈ 50 Mo), americas 10 500 / 9 600 (≈ 54 Mo),
+#   asia 6 100 / 5 400 (≈ 31 Mo), africa 1 000 / 620 (≈ 3,5 Mo), oceania 310 / 220 (≈ 1,2 Mo).
+#   Les pays : code ISO 3166 (la colonne « pays » des lignes, toujours celui du pays demandé) et élément Wikidata (QID) ; les pays
+#   d'Europe et du monde suivent les continents de assets/vendor/flag-icons/countries.json. Pays-Bas : Q29999 (royaume) et Q55 (le pays
+#   européen, où sont les communes) ; Somaliland (Q34754) avec la Somalie.
+#   Le lieu montré : la division où ils se trouvent (P131 : « Idaho », « comté de Cook », « Pelhřimov ») ; la sorte : « Régions » pour
+#   les divisions de premier et deuxième niveau (P31/P279* Q10864048, Q13220204 : États, provinces, comtés…), « Villes » pour les
+#   autres lieux (coordonnées P625), « Autres drapeaux » pour le reste (peuples, partis, équipes) ; « Historiques » quand Wikidata
+#   donne une fin (P576). Dates : fondation (P571), dissolution (P576).
+FLAG_PARTS = {
+    'europe_west': ('Europe de l’Ouest (France, Espagne, Portugal, Benelux, îles Britanniques)',
+                    'es:Q29 nl:Q55 fr:Q142 pt:Q45 be:Q31 gb:Q145 ie:Q27 ad:Q228 lu:Q32 je:Q785 gg:Q25230 nl:Q29999 mc:Q235 gi:Q1410 im:Q9676'),
+    'europe_north': ('Europe du Nord (Allemagne, Pologne, pays nordiques et baltes)',
+                     'de:Q183 pl:Q36 no:Q20 ee:Q191 lv:Q211 lt:Q37 se:Q34 fi:Q33 dk:Q35 is:Q189 fo:Q4628 ax:Q5689 sj:Q842829'),
+    'europe_central': ('Europe centrale (Tchéquie, Slovaquie, Suisse, Hongrie, Autriche)', 'cz:Q213 sk:Q214 ch:Q39 hu:Q28 at:Q40 li:Q347'),
+    'europe_south': ('Europe du Sud et Balkans (Italie, Grèce, Roumanie, Bulgarie…)',
+                     'it:Q38 bg:Q219 hr:Q224 ro:Q218 mk:Q221 rs:Q403 mt:Q233 ba:Q225 gr:Q41 me:Q236 al:Q222 si:Q215 xk:Q1246 sm:Q238 cy:Q229 va:Q237'),
+    'europe_east': ('Europe de l’Est (Russie, Ukraine, Biélorussie, Moldavie)', 'ru:Q159 ua:Q212 by:Q184 md:Q217'),
+    'americas': ('Amériques', 'br:Q155 us:Q30 co:Q739 pe:Q419 ar:Q414 ve:Q717 ec:Q736 bo:Q750 ca:Q16 cl:Q298 cr:Q800 uy:Q77 mx:Q96 gt:Q774 py:Q733 ni:Q811 '
+                 'sv:Q792 pa:Q804 hn:Q783 cu:Q241 ht:Q790 tt:Q754 do:Q786 jm:Q766 bs:Q778 bb:Q244 bz:Q242 gl:Q223 lc:Q760 gd:Q769 gy:Q734 sr:Q730 kn:Q763 '
+                 'ag:Q781 bm:Q23635 aw:Q21203 vc:Q757 dm:Q784 tc:Q18221 fk:Q9648 ky:Q5785 ms:Q13353 pr:Q1183 mf:Q126125 sx:Q26273 vg:Q25305 vi:Q11703 '
+                 'ai:Q25228 gp:Q17012 mq:Q17054 bl:Q25362 pm:Q34617 um:Q16645 bq:Q27561 cw:Q25279 gf:Q3769'),
+    'asia': ('Asie', 'jp:Q17 ph:Q928 id:Q252 th:Q869 kr:Q884 in:Q668 ge:Q230 il:Q801 mm:Q836 my:Q833 pk:Q843 bd:Q902 ir:Q794 tw:Q865 tr:Q43 sy:Q858 '
+             'iq:Q796 cn:Q148 kz:Q232 mn:Q711 az:Q227 af:Q889 vn:Q881 ye:Q805 kg:Q813 sa:Q851 lb:Q822 kp:Q423 lk:Q854 ae:Q878 am:Q399 kh:Q424 uz:Q265 '
+             'np:Q837 ps:Q219060 jo:Q810 bh:Q398 la:Q819 qa:Q846 tj:Q863 om:Q842 tl:Q574 tm:Q874 bn:Q921 bt:Q917 mv:Q826 sg:Q334 kw:Q817 hk:Q8646 '
+             'io:Q43448 cx:Q31063 cc:Q36004 mo:Q14773'),
+    'africa': ('Afrique', 'eg:Q79 za:Q258 ma:Q1028 ng:Q1033 so:Q1045 so:Q34754 ke:Q114 et:Q115 sd:Q1049 ug:Q1036 dz:Q262 cv:Q1011 gh:Q117 lr:Q1014 '
+               'tn:Q948 na:Q1030 ss:Q958 gn:Q1006 ao:Q916 ly:Q1016 ml:Q912 zw:Q954 cm:Q1009 mz:Q1029 tz:Q924 bw:Q963 cd:Q974 dj:Q977 gq:Q983 mg:Q1019 '
+               'ne:Q1032 st:Q1039 bf:Q965 mu:Q1027 bj:Q962 ci:Q1008 er:Q986 ga:Q1000 gw:Q1007 td:Q657 gm:Q1005 rw:Q1037 sn:Q1041 tg:Q945 zm:Q953 '
+               'sz:Q1050 km:Q970 ls:Q1013 mr:Q1025 sc:Q1042 sl:Q1044 bi:Q967 mw:Q1020 cg:Q971 cf:Q929 sh:Q192184 tf:Q129003 yt:Q17063 re:Q17070 eh:Q6250'),
+    'oceania': ('Océanie (et les terres australes)', 'au:Q408 nz:Q664 pg:Q691 vu:Q686 pw:Q695 sb:Q685 to:Q678 fj:Q712 fm:Q702 ws:Q683 ck:Q26988 mh:Q709 '
+                'tv:Q672 ki:Q710 nu:Q34020 tk:Q36823 as:Q16641 pf:Q30971 gu:Q16635 nr:Q697 nc:Q33788 nf:Q31057 mp:Q16644 pn:Q35672 wf:Q35555 '
+                'aq:Q10372207 bv:Q23408 cp:Q161258 hm:Q131198 gs:Q35086'),
+}
+# la sorte : divisions de premier et deuxième niveau (États, provinces, régions, comtés, districts) → « region » ; un lieu (qui a des
+#   coordonnées, P625 : villes, villages, communes, quartiers) → « ville » ; le reste (peuples, partis, équipes, sociétés…) → « autre »
+#   (un « P31/P279* lieu habité ou entité territoriale » à la place de P625 : 35 s au lieu de 3 s par paquet de 400, pour le même tri)
+ADMIN_CLASSES = 'wd:Q10864048 wd:Q13220204'
+
+
+def q_country_flags(pairs):
+    """TOUS les éléments avec un drapeau (P41) de ces pays [(code, QID)], en deux temps (TwoStep) :
+    le cœur — seulement élément, image, pays (FILTER IN : ≈ 3 s pour 12 000 éléments ; avec l'exclusion des pays, les dates ou VALUES
+    sur les pays, le service partait de « tout ce qui est dans ce pays » : 50 s à plus de 60 s, 504) — puis, par paquets de
+    ENRICH_CHUNK éléments, les noms, la description, la division (P131), les dates, la sorte et le code ISO (les pays eux-mêmes,
+    P297, sont alors laissés de côté : drop_iso)"""
+    core = ('SELECT ?x ?img ?c WHERE { ?x wdt:P41 ?img ; wdt:P17 ?c . FILTER(?c IN (' + ', '.join(f'wd:{q}' for _, q in pairs) + ')) } LIMIT 20000')
+    enrich = ('SELECT ?x ?xLabel ?xDescription ?place ?placeLabel ?from ?to ?iso ?cat WHERE { VALUES ?x { {values} } OPTIONAL { ?x wdt:P131 ?place } '
+              'OPTIONAL { ?x wdt:P571 ?from } OPTIONAL { ?x wdt:P576 ?to } OPTIONAL { ?x wdt:P297 ?iso } '
+              'BIND(IF(EXISTS { VALUES ?adm { ' + ADMIN_CLASSES + ' } ?x wdt:P31/wdt:P279* ?adm }, "region", IF(EXISTS { ?x wdt:P625 [] }, "ville", "autre")) AS ?cat) '
+              + LABELS + ' }')
+    # paquets de 200 : un paquet de 400 (sortes, dates, divisions, noms) a pris jusqu'à 46 s un jour chargé — trop près des 60 s
+    return TwoStep(core, enrich, ccmap={q: cc for cc, q in pairs}, drop_iso=True, chunk=200)
+
+
+def flag_part_queries(part):
+    """les requêtes d'une partie du monde (une seule pour le cœur : rapide, voir q_country_flags)"""
+    return [q_country_flags([tuple(p.split(':')) for p in FLAG_PARTS[part][1].split()])]
+
 
 FAMILIES = {
     'flags': {'title': 'Drapeaux (régions, villes, d’autrefois)', 'parts': [
@@ -78,7 +208,10 @@ FAMILIES = {
         ('ordre', q_instances(['Q193622'], limit=4000, place='wdt:P1027|wdt:P17', cc='wdt:P17/wdt:P297')),
         ('militaire', q_instances(['Q1788716'], limit=4000, place='wdt:P1027|wdt:P17', cc='wdt:P17/wdt:P297')),
         ('medaille', q_instances(['Q131647'], limit=4000, place='wdt:P1027|wdt:P17', cc='wdt:P17/wdt:P297')),
-        ('ruban', q_instances(['Q193622', 'Q1788716', 'Q131647'], img='wdt:P2425', limit=4000, cc='wdt:P17/wdt:P297'))]},
+        # les rubans : une requête par sorte (≈ 40 s pour les trois ensemble)
+        ('ruban', q_instances(['Q193622'], img='wdt:P2425', limit=4000, cc='wdt:P17/wdt:P297')),
+        ('ruban', q_instances(['Q1788716'], img='wdt:P2425', limit=4000, cc='wdt:P17/wdt:P297')),
+        ('ruban', q_instances(['Q131647'], img='wdt:P2425', limit=4000, cc='wdt:P17/wdt:P297'))]},
     'processes': {'title': 'Procédés et formats photographiques', 'parts': [
         ('procede', q_classes(['Q172839', 'Q47179108'], depth='union', limit=800)),
         ('format', q_simple('VALUES ?x { wd:Q1757923 wd:Q361825 wd:Q913381 wd:Q35158 wd:Q64028676 wd:Q97572753 } ?x wdt:P18 ?img .', 50))]},
@@ -111,7 +244,7 @@ FAMILIES = {
         ('moulin', q_instances(['Q38720', 'Q185187'], '?x wdt:P17 wd:Q142 .', limit=1500)),
         ('gare', q_instances(['Q55488'], '?x wdt:P17 wd:Q142 ; wdt:P571 ?d0 . FILTER(YEAR(?d0) < 1950)', limit=1500))]},
     'tools': {'title': 'Outils et machines agricoles', 'parts': [
-        ('outil', q_classes(['Q39546'], depth='wdt:P279/wdt:P279?', limit=2000)),
+        ('outil', q_classes(['Q39546'], depth='wdt:P279/wdt:P279?', limit=2000, in_order=False)),
         ('agricole', q_classes(['Q16000047', 'Q3629395'], limit=1000))]},
     'household': {'title': 'Objets de la maison', 'parts': [
         ('lampe', q_classes(['Q1138737', 'Q215628'], limit=600)),
@@ -127,8 +260,13 @@ FAMILIES = {
         ('timbre', q_simple('{ ?x wdt:P31/wdt:P279* wd:Q37930 } UNION { ?x wdt:P279+ wd:Q37930 } ?x wdt:P18 ?img .', 1500, date_from='wdt:P571|wdt:P577', place='wdt:P17|wdt:P495', cc='(wdt:P17|wdt:P495)/wdt:P297'))]},
     'arms': {'title': 'Blasons des communes, départements et provinces', 'parts': [
         ('region', q_simple('VALUES ?k { wd:Q36784 wd:Q6465 wd:Q3024240 } ?x wdt:P31 ?k ; wdt:P17|wdt:P30 ?c ; wdt:P94 ?img . FILTER(?c IN (wd:Q142, wd:Q46))', 3000, date_from='wdt:P571', date_to='wdt:P576')),
-        ('commune', q_simple('?x wdt:P31 wd:Q484170 ; wdt:P94 ?img ; wdt:P1082 ?pop . FILTER(?pop >= 3000)', 6000, date_from='wdt:P571', date_to='wdt:P576'))]},
+        # les communes : en deux temps (≈ 45 s en une seule requête avec les noms, trop près de la limite de 60 s)
+        ('commune', TwoStep('''SELECT ?x ?img ?from ?to WHERE { ?x wdt:P31 wd:Q484170 ; wdt:P94 ?img ; wdt:P1082 ?pop . FILTER(?pop >= 3000)
+  OPTIONAL { ?x wdt:P571 ?from } OPTIONAL { ?x wdt:P576 ?to } } LIMIT 6000''', q_enrich(iso=False)))]},
 }
+# 🚩 tous les drapeaux, une famille par partie du monde (flags_europe_west…) : la sorte de chaque ligne vient de la requête (« auto »)
+for _part, (_title, _) in FLAG_PARTS.items():
+    FAMILIES['flags_' + _part] = {'title': f'Drapeaux : {_title}', 'parts': [('auto', q) for q in flag_part_queries(_part)]}
 # timbres-poste : Wikidata en décrit très peu avec une image (≈ 80 dans le monde, 3 de France en novembre 2026), et leurs images
 # sont souvent sous droits (le filtre des licences les écarte) — la galerie est petite, à enrichir quand il y en aura plus.
 
@@ -153,15 +291,22 @@ def lic_ok(name):
 def commons_info(files):
     """{fichier: {lic, author, licurl, page, mime, size, url, thumb}} par paquets de 50 (API officielle de Commons)"""
     out = {}
-    files = list(dict.fromkeys(f for f in files if f))
+    files = sorted(set(f for f in files if f))   # toujours dans le même ordre : les mêmes paquets, donc le cache sert
+    nb, t0 = (len(files) + 49) // 50, time.time()
+    log(f'  Commons : licences de {len(files)} fichiers, {nb} paquets de 50')
     for i in range(0, len(files), 50):
         chunk = files[i:i + 50]
+        if i and (i // 50) % 20 == 0:
+            log(f'  Commons : paquet {i // 50 + 1}/{nb}, {len({id(v) for v in out.values()})} fichiers lus, {time.time() - t0:.0f} s')
         try:
             r = json.loads(wm.get(COMMONS_API + '?' + urllib.parse.urlencode({
                 'action': 'query', 'titles': '|'.join('File:' + f for f in chunk), 'prop': 'imageinfo', 'iiprop': 'url|extmetadata|size|mime',
                 'iiurlwidth': str(THUMB), 'iiextmetadatafilter': 'LicenseShortName|Artist|LicenseUrl|Credit', 'format': 'json', 'formatversion': '2', 'maxlag': '5'})))
+        except wm.Budget:
+            log(f'  Commons : temps écoulé — {len(files) - i} fichiers sans licence lue (laissés de côté)')
+            break
         except Exception as e:  # noqa
-            print('  Commons : paquet laissé de côté :', e)
+            log(f'  Commons : paquet {i // 50 + 1} laissé de côté : {e}')
             continue
         norm = {n['to']: n['from'] for n in r.get('query', {}).get('normalized', [])}
         for p in r.get('query', {}).get('pages', []):
@@ -174,6 +319,7 @@ def commons_info(files):
             out[key] = out[name] = {'lic': text((em.get('LicenseShortName') or {}).get('value'), 60), 'author': text((em.get('Artist') or {}).get('value') or (em.get('Credit') or {}).get('value')),
                                     'licurl': text((em.get('LicenseUrl') or {}).get('value'), 200), 'page': ii.get('descriptionurl', ''), 'mime': ii.get('mime', ''),
                                     'size': ii.get('size', 0), 'url': ii.get('url', ''), 'thumb': ii.get('thumburl', '')}
+    log(f'  Commons : {len({id(v) for v in out.values()})} fichiers décrits en {time.time() - t0:.0f} s')
     return out
 
 
@@ -188,39 +334,209 @@ def svg_safe(b):
     return t
 
 
+IMG_HOSTS = ('upload.wikimedia.org', 'thumb.wikimedia.org')
+IMG_GAP = {h: wm.GAP[h] for h in IMG_HOSTS}
+
+
+def _slow_down(e):
+    """429 (trop de demandes) : la pause entre deux images s'allonge (jusqu'à 10 s) ; elle revient peu à peu après un succès"""
+    if '429' in str(e) or 'too many' in str(e).lower():
+        for h in IMG_HOSTS:
+            wm.GAP[h] = min(10.0, wm.GAP[h] * 1.5)
+
+
+def _speed_up():
+    for h in IMG_HOSTS:
+        wm.GAP[h] = max(IMG_GAP[h], wm.GAP[h] * 0.9)
+
+
+def _img(u, accept):
+    # un essai, 30 s au plus : une image ratée coûte quelques secondes (avant : 6 essais × 2 sites, ≈ 9 min par image refusée) ;
+    #   un 429 allonge la pause entre deux images (_slow_down), et les ratées sont reprises une fois à la fin (fetch_images)
+    return wm.get(u, accept, tries=1, timeout=30)
+
+
 def image_data(info):
-    """le petit SVG d'origine, sinon la vignette PNG/JPEG de 120 px : en data: (rien n'est redemandé ensuite)"""
+    """le petit SVG (ou PNG/JPEG) d'origine, sinon la vignette PNG/JPEG de 120 px : en data: (rien n'est redemandé ensuite).
+    None si l'image n'a pas pu être lue ; wm.Budget passe à l'appelant (temps écoulé)."""
+    if IMAGES == 'mock':
+        return MOCK
     try:
         if info['mime'] == 'image/svg+xml' and 0 < info['size'] <= SVG_MAX and info['url']:
-            t = svg_safe(wm.get(clean_url(info['url']), 'image/svg+xml'))
+            t = svg_safe(_img(clean_url(info['url']), 'image/svg+xml'))
             if t:
+                _speed_up()
                 return 'data:image/svg+xml;base64,' + base64.b64encode(t.encode()).decode()
-        if info['thumb']:
+        b = None
+        if info['mime'] in ('image/png', 'image/jpeg', 'image/gif') and 0 < info['size'] <= RASTER_MAX and info['url']:
+            b = _img(clean_url(info['url']), 'image/*')
+        elif info['thumb']:
             u = clean_url(info['thumb'])
+            alt = u.replace('https://thumb.wikimedia.org/wikipedia/commons/thumb/', 'https://upload.wikimedia.org/wikipedia/commons/thumb/')
             try:
-                b = wm.get(u, 'image/*')
+                b = _img(u, 'image/*')
+            except wm.Budget:
+                raise
             except Exception:  # noqa — la même vignette à l'adresse historique de Commons
-                b = wm.get(u.replace('https://thumb.wikimedia.org/wikipedia/commons/thumb/', 'https://upload.wikimedia.org/wikipedia/commons/thumb/'), 'image/*')
+                if alt == u:
+                    raise
+                b = _img(alt, 'image/*')
+        if b:
             mime = 'image/png' if b[:4] == b'\x89PNG' else 'image/jpeg' if b[:2] == b'\xff\xd8' else 'image/webp' if b[8:12] == b'WEBP' else 'image/gif' if b[:3] == b'GIF' else ''
             if mime and len(b) < 80 * 1024:
+                _speed_up()
                 return f'data:{mime};base64,' + base64.b64encode(b).decode()
+    except wm.Budget:
+        raise
     except Exception as e:  # noqa
-        print('  image laissée de côté :', e)
+        _slow_down(e)
     return None
+
+
+def cached_only(info):
+    """TV_IMAGES=skip : seulement ce qui est déjà dans le cache (aucun appel réseau)"""
+    saved = wm.DEADLINE
+    wm.DEADLINE = 1.0   # « déjà passé » : wm.get ne lit que le cache
+    try:
+        return image_data(info)
+    except wm.Budget:
+        return None
+    finally:
+        wm.DEADLINE = saved
+
+
+def fetch_images(key, files, info, imgs):
+    """remplit imgs[fichier] = [data:…, licence, auteur, adresse] (None : pas d'image) ; journal de l'avancée.
+    Un second passage reprend les images ratées (souvent un 429 passager), s'il reste du temps.
+    Rend {fichier: raison} des fichiers pas même essayés (« budget » : temps écoulé ; « image » : le site refusait tout)."""
+    todo, notread = [f for f in dict.fromkeys(files) if f not in imgs], {}
+    for rnd in (1, 2):
+        if rnd == 2:
+            todo = [f for f in todo if not imgs.get(f) and f not in notread]
+            if not todo or IMAGES in ('skip', 'mock') or over_budget() or notread:
+                break
+            log(f'  images : second passage pour {len(todo)} fichiers ratés')
+        n, t0, last, ok, bad, streak, stopped = len(todo), time.time(), time.time(), 0, 0, 0, ''
+        log(f'  images : {n} fichiers à lire (pause {wm.GAP["upload.wikimedia.org"]:.1f} s entre deux ; mode « {IMAGES or "télécharger"} »)')
+        for j, f in enumerate(todo):
+            i = info[f]
+            if stopped:
+                notread[f] = stopped
+                continue
+            try:
+                d = cached_only(i) if IMAGES == 'skip' else image_data(i)
+            except wm.Budget:
+                stopped = 'budget'
+                log(f'  images : temps écoulé — {n - j} fichiers pas lus (repris la prochaine fois : le cache garde les autres)')
+                notread[f] = stopped
+                continue
+            if d:
+                ok, streak = ok + 1, 0
+                imgs[f] = [d, i['lic'], i['author'], i['licurl'] if i['licurl'].startswith('http') else '']
+            else:
+                bad, streak = bad + 1, streak + 1
+                imgs[f] = None
+                if streak >= IMG_STOP and IMAGES not in ('skip', 'mock'):
+                    stopped = 'image'
+                    log(f'  images : {streak} échecs d’affilée (le site refuse ?) — arrêt des images de « {key} », {n - j - 1} fichiers pas lus')
+            if (j + 1) % 100 == 0 and time.time() - last >= 10 or time.time() - last >= 60 or j + 1 == n:
+                last, dt = time.time(), time.time() - t0
+                rate = (j + 1) / dt if dt > 0 else 0
+                eta = (n - j - 1) / rate / 60 if rate else 0
+                hs = ' ; '.join(f'{h} {v["ok"]} lues, {v["cache"]} du cache, {v["fail"]} ratées' for h, v in wm.STATS.items() if h in IMG_HOSTS)
+                log(f'  images {key} : {j + 1}/{n} (gardées {ok}, ratées {bad}) — {rate:.2f}/s, reste ≈ {eta:.0f} min, pause {wm.GAP["upload.wikimedia.org"]:.1f} s ; {hs}')
+    return notread
 
 
 def val(b, k):
     return (b.get(k) or {}).get('value', '')
 
 
+RANK = {'PreferredRank': 'p', 'NormalRank': 'n', 'DeprecatedRank': 'd'}
+
+
+def rank_of(b):
+    """http://wikiba.se/ontology#PreferredRank → « p » ; pas de rang dans la requête → « »"""
+    return RANK.get(val(b, 'rank').rsplit('#', 1)[-1], '')
+
+
+LOST = {'requete': 0, 'budget': 0}   # paquets de noms ratés, éléments pas nommés faute de temps (run_part) : le pack est « partiel »
+
+
+def run_part(key, cat, q):
+    """les réponses d'une partie : une requête, ou (TwoStep) le cœur puis les noms et pays par paquets"""
+    if not isinstance(q, TwoStep):
+        return wm.sparql(q)
+    res = wm.sparql(q.core)
+    if q.ccmap:
+        for b in res:
+            cc = q.ccmap.get(wm.qid(val(b, 'c')))
+            if cc and 'cc' not in b:
+                b['cc'] = {'type': 'literal', 'value': cc}
+    xs = list(dict.fromkeys(val(b, 'x').rsplit('/', 1)[-1] for b in res))
+    xs = [x for x in xs if re.match(r'^Q\d+$', x)]
+    n = q.chunk
+    log(f'  {key}/{cat} : cœur {len(res)} réponses, {len(xs)} éléments — noms et pays en {(len(xs) + n - 1) // n} paquets')
+    more, lost = {}, set()
+    for i in range(0, len(xs), n):
+        t0 = time.time()
+        if over_budget():
+            lost.update(xs[i:])
+            LOST['budget'] += len(xs) - i
+            log(f'  {key}/{cat} : temps écoulé — {len(xs) - i} éléments sans nom (laissés de côté)')
+            break
+        try:
+            part = wm.sparql(q.enrich.replace('{values}', ' '.join('wd:' + x for x in xs[i:i + n])))
+        except Exception as e:  # noqa — un paquet raté : ses éléments seulement sont laissés de côté (le pack est « partiel »)
+            lost.update(xs[i:i + n])
+            LOST['requete'] += 1
+            log(f'  {key}/{cat} : noms {i // n + 1} ratés en {time.time() - t0:.0f} s ({str(e)[-160:]}) — {len(xs[i:i + n])} éléments laissés de côté')
+            continue
+        for b in part:
+            m = more.setdefault(b['x']['value'], {})
+            for k, v in b.items():
+                # un seul code pays (le premier) quand il y en a plusieurs ; une division (P131) qui a un nom passe avant une sans nom (« Q… »)
+                if k not in m or (k == 'placeLabel' and re.match(r'^Q\d+$', m[k].get('value', '')) and not re.match(r'^Q\d+$', v.get('value', ''))):
+                    m[k] = v
+                elif k in ('from', 'to') and wm.year(v.get('value')) is not None:   # plusieurs dates : la plus ancienne (début), la plus récente (fin)
+                    y0, y1 = wm.year(m[k].get('value')), wm.year(v.get('value'))
+                    if y0 is None or (y1 < y0 if k == 'from' else y1 > y0):
+                        m[k] = v
+        log(f'  {key}/{cat} : noms {i // n + 1} : {len(part)} réponses en {time.time() - t0:.0f} s')
+    out = [{**more.get(b['x']['value'], {}), **b} for b in res if wm.qid(val(b, 'x')) not in lost]
+    if q.drop_iso:
+        out = [b for b in out if not val(b, 'iso')]
+    return out
+
+
+def versions_files():
+    """les noms de fichiers Commons de toutes les versions des drapeaux des pays (versions.json livré avec l'app)"""
+    try:
+        vx = json.load(open(VERSIONS_JSON, encoding='utf-8'))
+    except Exception as e:  # noqa
+        log(f'  versions.json illisible ({e}) : pas d’images des anciennes versions en plus')
+        return []
+    return list(dict.fromkeys(str(v[2]).replace('_', ' ').strip() for o in vx.values() if isinstance(o, dict)
+                              for v in (o.get('v') or []) if isinstance(v, list) and len(v) > 2 and v[2]))
+
+
 def build(key, out_dir):
     fam = FAMILIES[key]
-    rows, seen, skipped = [], {}, {'licence': 0, 'image': 0, 'requete': 0}
-    for cat, q in fam['parts']:
+    t_fam = time.time()
+    rows, seen, skipped = [], {}, {'licence': 0, 'image': 0, 'requete': 0, 'budget': 0}
+    LOST.update(requete=0, budget=0)
+    nparts = len(fam['parts'])
+    for j, (cat, q) in enumerate(fam['parts'], 1):
+        if over_budget():
+            log(f'  {key}/{cat} ({j}/{nparts}) : temps écoulé — requête pas faite')
+            skipped['requete'] += 1
+            continue
+        t0 = time.time()
+        log(f'  {key}/{cat} ({j}/{nparts}) : requête Wikidata…')
         try:
-            res = wm.sparql(q)
+            res = run_part(key, cat, q)
         except Exception as e:  # noqa
-            print(f'  {key}/{cat} : requête ratée ({e}) — partie laissée de côté')
+            log(f'  {key}/{cat} : requête ratée en {time.time() - t0:.0f} s ({str(e)[-200:]}) — partie laissée de côté')
             skipped['requete'] += 1
             continue
         n0 = len(rows)
@@ -229,10 +545,12 @@ def build(key, out_dir):
             if not re.match(r'^Q\d+$', qid) or not img:
                 continue
             name = val(b, 'xLabel')
-            if re.match(r'^Q\d+$', name or ''):
+            if not name or re.match(r'^Q\d+$', name):
                 continue
             k = (qid, img)
             fr, to = wm.year(val(b, 'from')), wm.year(val(b, 'to'))
+            iso, rk = val(b, 'iso').lower()[:2], rank_of(b)
+            per = [fr, to, rk] if rk and (fr is not None or to is not None) else None  # une version datée (déclaration P41)
             if k in seen:
                 r = rows[seen[k]]
                 if fr is not None and (r[3] is None or fr < r[3]):
@@ -241,45 +559,61 @@ def build(key, out_dir):
                     r[4] = to
                 if not r[6] and val(b, 'cc'):
                     r[6] = val(b, 'cc').lower()[:2]
+                if not r[9] and iso:
+                    r[9] = iso
+                if per and per not in r[10]:
+                    r[10].append(per)
                 continue
             place = val(b, 'placeLabel')
             seen[k] = len(rows)
-            rows.append([qid, name[:120], cat, fr, to, '' if re.match(r'^Q\d+$', place) else place[:80], val(b, 'cc').lower()[:2], img, val(b, 'xDescription')[:160]])
-        print(f'  {key}/{cat} : {len(res)} réponses, {len(rows) - n0} lignes nouvelles')
+            rows.append([qid, name[:120], (val(b, 'cat') if val(b, 'cat') in ('region', 'ville', 'autre') else 'ville') if cat == 'auto' else cat, fr, to, '' if re.match(r'^Q\d+$', place) else place[:80], val(b, 'cc').lower()[:2], img, val(b, 'xDescription')[:160],
+                         iso, [per] if per else []])
+        log(f'  {key}/{cat} : {len(res)} réponses en {time.time() - t0:.0f} s, {len(rows) - n0} lignes nouvelles (en tout {len(rows)})')
+    skipped['requete'] += LOST['requete']
+    skipped['budget'] += LOST['budget']
+    # les versions d'un même fichier, de la plus ancienne à la plus récente
+    for r in rows:
+        r[10].sort(key=lambda p: (p[0] if p[0] is not None else p[1], p[1] if p[1] is not None else 99999))
     # un drapeau « en usage jusqu'à … » est un drapeau d'autrefois, d'où qu'il vienne
-    if key == 'flags':
+    if key == 'flags' or key.startswith('flags_'):
         for r in rows:
             if r[4] is not None and r[2] != 'historique':
                 r[2] = 'historique'
-    info = commons_info([r[7] for r in rows])
-    imgs, keep = {}, []
-    for r in rows:
-        f = r[7]
-        i = info.get(f)
-        if not i or not lic_ok(i['lic']):
-            skipped['licence'] += 1
-            continue
-        if f not in imgs:
-            d = image_data(i)
-            if not d:
-                skipped['image'] += 1
-                imgs[f] = None
-                continue
-            imgs[f] = [d, i['lic'], i['author'], i['licurl'] if i['licurl'].startswith('http') else '']
-        if imgs[f] is None:
-            skipped['image'] += 1
-            continue
-        keep.append(r)
-    imgs = {k: v for k, v in imgs.items() if v}
+    extra = [f for f in versions_files() if f not in {r[7] for r in rows}] if key == 'flags' else []
+    if extra:
+        log(f'  {key} : + {len(extra)} fichiers des versions des drapeaux des pays (versions.json), images sans ligne')
+    info = commons_info([r[7] for r in rows] + extra)
+    ok_rows = [r for r in rows if info.get(r[7]) and lic_ok(info[r[7]]['lic'])]
+    no_info = sum(1 for r in rows if not info.get(r[7]))
+    late = over_budget()   # l'API de Commons arrêtée faute de temps : les lignes sans réponse ne sont pas « sous droits »
+    skipped['licence'] = len(rows) - len(ok_rows) - (no_info if late else 0)
+    skipped['budget'] += no_info if late else 0
+    ok_extra = [f for f in extra if info.get(f) and lic_ok(info[f]['lic'])]
+    log(f'  {key} : {len(ok_rows)}/{len(rows)} lignes de licence libre ({no_info} sans réponse de Commons)' + (f' ; versions : {len(ok_extra)}/{len(extra)}' if extra else ''))
+    imgs = {}
+    notread = fetch_images(key, [r[7] for r in ok_rows] + ok_extra, info, imgs)
+    keep = []
+    for r in ok_rows:
+        if imgs.get(r[7]):
+            keep.append(r)
+        else:
+            skipped['budget' if notread.get(r[7]) == 'budget' else 'image'] += 1
+    used = {r[7] for r in keep} | set(ok_extra)
+    imgs = {k: v for k, v in imgs.items() if v and k in used}
     cats = {}
     for r in keep:
         cats[r[2]] = cats.get(r[2], 0) + 1
     meta = {'source': 'Wikidata (données, CC0) ; Wikimedia Commons (images : licence et auteur pour chacune)', 'licence': 'Données CC0 1.0 (Wikidata) ; images domaine public, CC0, CC BY ou CC BY-SA (Wikimedia Commons, voir chaque image)',
             'url': LIC_WD, 'built': wm.today(), 'family': key, 'title': fam['title'],
-            'cols': ['q', 'nom', 'cat', 'de', 'a', 'lieu', 'pays', 'fichier', 'desc'], 'rows': keep, 'imgs': imgs, 'cats': cats, 'skipped': skipped}
+            'cols': ['q', 'nom', 'cat', 'de', 'a', 'lieu', 'pays', 'fichier', 'desc', 'iso', 'periodes'], 'rows': keep, 'imgs': imgs, 'cats': cats, 'skipped': skipped}
+    if skipped['budget'] or skipped['requete'] or any(v == 'budget' for v in notread.values()):
+        meta['partial'] = True   # pas tout : le temps manquait ou une requête a raté — la prochaine fabrication complète (cache)
+    if IMAGES == 'mock':
+        meta['mock'] = True
     size = wm.write_gz(out_dir, f'tv-{key}.json.gz', meta)
-    print(f'tv-{key} : {len(keep)} images gardées ({len(imgs)} fichiers), {size / 1e6:.1f} Mo ; laissées de côté : {skipped}')
-    return len(keep)
+    log(f'tv-{key} : {len(keep)} images gardées ({len(imgs)} fichiers' + (f', dont {len([f for f in ok_extra if f in imgs])} des versions' if extra else '')
+        + f'), {size / 1e6:.1f} Mo, en {(time.time() - t_fam) / 60:.1f} min ; laissées de côté : {skipped}' + (' — PARTIEL' if meta.get('partial') else ''))
+    return {'rows': len(keep), 'files': len(imgs), 'mo': round(size / 1e6, 2), 'min': round((time.time() - t_fam) / 60, 1), 'partial': bool(meta.get('partial'))}
 
 
 def main():
@@ -290,16 +624,24 @@ def main():
     bad = [w for w in wanted if w not in FAMILIES]
     if bad:
         sys.exit('famille inconnue : ' + ', '.join(bad))
+    if BUDGET > 0:
+        wm.DEADLINE = T0 + BUDGET
+    log(f'familles : {" ".join(wanted)} ; temps donné : {f"{BUDGET / 60:.0f} min" if BUDGET else "sans limite"} ; cache : {wm.CACHE} ; '
+        f'pause Wikidata {wm.GAP["query.wikidata.org"]:.0f} s, Commons {wm.GAP["commons.wikimedia.org"]:.1f} s, images {wm.GAP["upload.wikimedia.org"]:.1f} s'
+        + (f' ; images : {IMAGES}' if IMAGES else ''))
     # la licence de Wikidata, relue au moment de fabriquer
     wm.licence_check('https://www.wikidata.org/w/index.php?title=Wikidata:Copyright&action=raw', 'Creative Commons CC0 License', '*/*')
     counts = {}
     for k in wanted:
-        print(f'— {k} —')
+        log(f'— {k} —')
         try:
             counts[k] = build(k, out)
         except Exception as e:  # noqa
-            print(f'raté : {k} ({e})')
-    print('Résumé :', json.dumps(counts, ensure_ascii=False))
+            log(f'raté : {k} ({e})')
+    log('Résumé : ' + json.dumps(counts, ensure_ascii=False))
+    log('Appels : ' + json.dumps({h: {**v, 'secs': round(v['secs'])} for h, v in wm.STATS.items()}, ensure_ascii=False))
+    if not counts:
+        sys.exit(1)
 
 
 if __name__ == '__main__':

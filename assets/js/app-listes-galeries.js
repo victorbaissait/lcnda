@@ -1,7 +1,9 @@
 /* LCNDA — 🖼 Les images et les guides de l'Enquête photo, aussi en listes de données (📋 Listes → 🧰 Données et l'onglet 📊 Données).
  *
  * Une liste par famille de galerie (heritage-enquete-photo-galeries.js : le même chargeur, le même pack tv-<famille>.json.gz du lot V) :
- *   🚩 Drapeaux (les drapeaux des pays, livrés : assets/vendor/flag-icons ; + régions, villes, d'autrefois quand tv-flags est installé),
+ *   🚩 Drapeaux (les drapeaux des pays, livrés : assets/vendor/flag-icons ; + régions, villes, d'autrefois quand tv-flags est installé ;
+ *      + tous les drapeaux de Wikidata d'une partie du monde pour chaque pack tv-flags_<partie> installé, offert à part au-dessus du
+ *      tableau : « 📦 Installer les drapeaux d'Europe de l'Ouest (≈ 50 Mo) »… — les mêmes lignes que la galerie, sans doublon),
  *   🎖 Décorations, 🖼 Procédés photo, 🚲 Véhicules, 👒 Coiffes, 🎩 Uniformes, ⛪ Églises, 🏛 Bâtiments, 🔨 Outils, 🛋 Objets de la maison,
  *   🪧 Plaques émaillées, 📮 Timbres, 🛡 Blasons (pas installé : l'écran « 📦 Installer » du moteur, les mêmes packs que la galerie).
  *   Colonnes : la vignette et le nom, la sorte, le pays (et le continent pour les drapeaux), le lieu, les dates (« en usage » pour les
@@ -9,6 +11,10 @@
  *   Au-dessus du tableau : « Couleur | Noir et blanc | Comme sur une photo ancienne » (les filtres de la galerie), le pack (installé, ou
  *   « 📦 Installer les drapeaux des régions, villes et d'autrefois ») et les crédits. Au bout de chaque ligne : 📎 🧺 (le moteur) et
  *   « 🔎 Ouvrir dans la galerie » (la galerie, filtrée sur cette image). Pas de 📍 Autour de… : les packs n'ont pas de coordonnées.
+ *   🚩 aussi : la colonne « Versions » (combien de versions du drapeau Wikidata connaît pour son propriétaire), « 🕘 Versions » au bout
+ *   des lignes qui en ont plusieurs (la frise de la galerie), et l'affichage « 🕘 Toutes les versions » (une ligne par version : le
+ *   propriétaire, ses années, son numéro) pour que 📅 Période trouve, par ex., le drapeau de la France de 1830–1958 en 1900.
+ *   Au départ : un drapeau par ligne.
  * Et les guides (lus, pas copiés) : 📚 Repères pour dater une photo (heritage-enquete-photo-guides-data.js), 📜 Mots anciens et latin
  *   des actes (heritage-atelier-plus2-data.js + aide-langues/la.js), 👔 Tenues de métier et occasions de photo (heritage-enquete-photo-suite.js).
  * Lecture seule (rien n'est écrit) ; mode consultation : rien ne s'installe. Essai : tests/test-liste-drapeaux.js.
@@ -46,13 +52,30 @@
         const country = ccName(r.cc), cont = r.cont || '';
         return {key: r.id, name: r.name, cat: T(isFlags(k) ? FLAG_CAT[r.cat] || fam.cats[r.cat] || r.cat : fam.cats[r.cat] || r.cat), country, cont,
             place: r.place && r.place !== cont && r.place !== country ? r.place : '', from: r.from ?? null, to: r.to ?? null, lic: r.lic || '', author: r.author || '', desc: r.desc || '',
-            page: http(r.page), wd: wd(r.q), licurl: http(r.licurl), _src: r.src, _cat: r.cat, _cc: r.cc || '', _q: r.q || ''};
+            page: http(r.page), wd: wd(r.q), licurl: http(r.licurl), _src: r.src, _cat: r.cat, _cc: r.cc || '', _q: r.q || '',
+            ...(isFlags(k) ? {nv: r.nv || 1, _vkey: r.vkey || ''} : {})};
     }
-    const packState = {}; // k → {installed, n, built}
+    const RANK = {p: 'Préféré', n: 'Normal', d: 'Déprécié'};
+    /** 🕘 Toutes les versions : une ligne par version (le propriétaire, ses années, son numéro) ; un drapeau sans versions connues : sa ligne */
+    async function versionRows(k) {
+        const g = G(); if (!g?.load) return [];
+        const fam = g.FAMILIES[k], data = await g.load(k), vs = data.versions || {}, out = [], done = new Set();
+        packState[k] = stateOf(k, data);
+        for (const r of data.rows) {
+            const base = rowOf(k, fam, r), grp = r.vkey && vs[r.vkey];
+            if (!grp) { out.push({...base, vi: 1, years: g.period(r), rank: ''}); continue; }
+            if (done.has(grp.key)) continue; done.add(grp.key);
+            for (const v of grp.list) out.push({...base, key: `${grp.key}#${v.i}`, name: grp.name, from: v.from, to: v.to, vi: v.i, nv: grp.list.length, years: g.period(v), rank: T(RANK[v.rank] || ''),
+                lic: v.lic || '', author: v.author || '', licurl: http(v.licurl), desc: v.note || '', file: v.file, page: v.shipped ? base.page : http(g.commonsPage(v.file)), _src: v.src || '', _vkey: grp.key, _vi: v.i});
+        }
+        return out;
+    }
+    const packState = {}; // k → {installed, n, built, packs} (packs : chaque pack de la galerie, pour 🚩 aussi ceux des parties du monde)
+    const stateOf = (k, data) => ({installed: !!data.installed, n: data.packs?.[G().packOf(k)]?.n ?? data.rows.filter(r => !String(r.id).startsWith('fi-')).length, built: data.meta?.built || '', packs: data.packs || {}});
     async function loadFam(k) {
         const g = G(); if (!g?.load) return [];
         const fam = g.FAMILIES[k], data = await g.load(k);
-        packState[k] = {installed: !!data.installed, n: data.rows.filter(r => !String(r.id).startsWith('fi-')).length, built: data.meta?.built || ''};
+        packState[k] = stateOf(k, data);
         return data.rows.map(r => rowOf(k, fam, r));
     }
     /** installé ? (le sommaire des grands packs, sans lire le pack ; sinon la galerie le lit) */
@@ -61,7 +84,7 @@
         if (gp?.installed) return (await gp.installed(/^tv-/)).includes(id);
         return !!(await G().load(k)).installed;
     }
-    const thumb = r => `<span class="ldg-name"><span class="ldg-th">${r._src ? `<img src="${esc(r._src)}" alt="" loading="lazy" decoding="async">` : ''}</span><span class="ldg-nm">${esc(r.name)}</span></span>`;
+    const thumb = r => `<span class="ldg-name"><span class="ldg-th">${r._src ? `<img src="${esc(r._src)}" alt="" loading="lazy" decoding="async">` : r._vkey ? `<span class="muted" title="${esc(T('Image pas dans l’app'))}" aria-hidden="true">🚩</span>` : ''}</span><span class="ldg-nm">${esc(r.name)}</span></span>`;
     const openGallery = (k, r) => { try { G()?.open?.(k, {filter: {cat: r._cat || '', q: r.name || '', country: /^[a-z]{2}$/.test(r._cc) ? r._cc : ''}}); } catch (e) { A().toast?.(e.message, 'error'); } };
     const sources = k => (isFlags(k) ? 'flag-icons, Wikimedia Commons, Wikidata (MIT ; licence de chaque image ; CC0)' : 'Wikimedia Commons, Wikidata (licence de chaque image ; CC0)');
 
@@ -81,21 +104,27 @@
             page.addEventListener('click', e => {
                 const m = e.target.closest('button[data-ldg-mode]');
                 if (m) { writeMode(m.dataset.ldgMode); page.dataset.ldgRender = m.dataset.ldgMode; (UI().segPick || (b => b.parentElement.querySelectorAll('button').forEach(x => { x.classList.toggle('is-active', x === b); x.setAttribute('aria-pressed', String(x === b)); })))(m); const w = page.querySelector('[data-ldg-why]'); if (w) w.hidden = m.dataset.ldgMode !== 'ortho'; return; }
+                const vb = e.target.closest('[data-ldg-vers]');
+                if (vb) { const r = E().page?.()?.rows?.()[Number(vb.dataset.ldgVers)]; if (r?._vkey) G()?.openVersions?.(r._vkey, {mode: readMode()})?.catch?.(x => A().toast?.(x.message, 'error')); return; }
                 const b = e.target.closest('[data-ldg-gal]'); if (!b) return;
                 const r = E().page?.()?.rows?.()[Number(b.dataset.ldgGal)]; if (r) openGallery(k, r);
             });
         }
         const ps = packState[k] || {}, gp = GP(), id = G()?.packOf?.(k) || '';
         const packBox = box.querySelector('[data-ldg-pack]');
-        if (isFlags(k)) packBox.innerHTML = ps.installed
+        const more = isFlags(k) && G()?.morePacksHtml ? G().morePacksHtml(k, ps.packs || {}, {attr: 'data-ldg-more'}) : '';
+        if (isFlags(k)) packBox.innerHTML = (ps.installed
             ? `<p class="ldg-pack muted" data-ldg-installed>📦 ${esc(T('Pack installé'))} · ${esc(T('{n} images', {n: Number(ps.n || 0).toLocaleString('fr-FR')}))}${ps.built ? ` · ${esc(ps.built)}` : ''}${!kiosk() && gp?.removeHtml ? ' ' + gp.removeHtml(id) : ''}</p>`
-            : `<div class="ui-notice ldg-pack" data-ldg-offer>${esc(T('Les drapeaux des pays d’aujourd’hui sont déjà là. Pour les régions, les villes et les drapeaux d’autrefois, installe le pack (une fois ; ensuite sans Internet).'))} ${kiosk() ? `<span class="muted">${esc(T('Mode consultation : rien ne s’installe.'))}</span>` : (gp?.offerHtml?.(id, {label: T('Installer les drapeaux des régions, villes et d’autrefois')}) || '')}</div>`;
+            : `<div class="ui-notice ldg-pack" data-ldg-offer>${esc(T('Les drapeaux des pays d’aujourd’hui sont déjà là. Pour les régions, les villes et les drapeaux d’autrefois, installe le pack (une fois ; ensuite sans Internet).'))} ${kiosk() ? `<span class="muted">${esc(T('Mode consultation : rien ne s’installe.'))}</span>` : (gp?.offerHtml?.(id, {label: T('Installer les drapeaux des régions, villes et d’autrefois')}) || '')}</div>`) + more;
         else packBox.innerHTML = ps.installed ? `<p class="ldg-pack muted" data-ldg-installed>📦 ${esc(T('Pack installé'))} · ${esc(T('{n} images', {n: Number(ps.n || 0).toLocaleString('fr-FR')}))}${ps.built ? ` · ${esc(ps.built)}` : ''}${!kiosk() && gp?.removeHtml ? ' ' + gp.removeHtml(id) : ''}</p>` : '';
         box.querySelector('[data-ldg-cred]').innerHTML = `${esc(isFlags(k) ? T('Drapeaux des pays : flag-icons (licence MIT).') : '')} ${esc(T('Données Wikidata (CC0), images Wikimedia Commons : licence et auteur sous chaque image.'))} ${isFlags(k) ? link('https://github.com/lipis/flag-icons/blob/main/LICENSE', 'flag-icons (MIT)') : ''} ${link('https://www.wikidata.org/wiki/Wikidata:Copyright', 'Wikidata (CC0)')}`;
         // 🔎 au bout de chaque ligne, à côté de 📎 et 🧺
+        const rowsNow = E().page?.()?.rows?.() || [];
         res.querySelectorAll('tr[data-ld-row]').forEach(tr => {
             if (tr.querySelector('[data-ldg-gal]')) return;
-            const i = tr.dataset.ldRow, btn = `<button type="button" class="ld-act ldg-gal" data-ldg-gal="${esc(i)}" title="${esc(T('🔎 Ouvrir dans la galerie'))}" aria-label="${esc(T('🔎 Ouvrir dans la galerie'))}">🔎</button>`;
+            const i = tr.dataset.ldRow, r = rowsNow[Number(i)];
+            const vers = r && r._vkey && r.nv > 1 ? `<button type="button" class="ld-act ldg-vers" data-ldg-vers="${esc(i)}" title="${esc(T('🕘 Toutes les versions ({n})', {n: r.nv}))}" aria-label="${esc(T('🕘 Toutes les versions ({n})', {n: r.nv}))}">🕘 ${esc(T('Versions'))}</button>` : '';
+            const btn = vers + `<button type="button" class="ld-act ldg-gal" data-ldg-gal="${esc(i)}" title="${esc(T('🔎 Ouvrir dans la galerie'))}" aria-label="${esc(T('🔎 Ouvrir dans la galerie'))}">🔎</button>`;
             const acts = tr.querySelector('td.ld-acts');
             if (acts) acts.insertAdjacentHTML('afterbegin', btn); else tr.insertAdjacentHTML('beforeend', `<td class="ld-acts">${btn}</td>`);
         });
@@ -103,15 +132,22 @@
 
     function galleryList(k) {
         const fam = G().FAMILIES[k], flags = isFlags(k), useTo = !!fam.useTo;
+        const tail = [F('lic', 'Licence', 'enum'), F('author', 'Auteur'), F('desc', 'Description'),
+            F('page', flags ? 'Page de l’image (Commons ou flag-icons)' : 'Page de l’image (Commons)', 'url'), F('wd', 'Wikidata', 'url'), F('licurl', 'La licence', 'url')];
+        const per = r => (r.from != null ? [r.from, r.to ?? NOW] : r.to != null ? [r.to, r.to] : null);
+        // 🚩 un drapeau par ligne (au départ) | 🕘 Toutes les versions (une ligne par version)
+        const views = flags ? {views: [{id: 'flags', icon: '🚩', label: 'Un drapeau par ligne'},
+            {id: 'versions', icon: '🕘', label: 'Toutes les versions', load: () => versionRows(k), rowKey: r => r.key,
+                fields: [F('name', 'Nom', 'text', {html: thumb}), F('vi', 'Version n°', 'number'), F('nv', 'Versions', 'number'), F('years', 'Années'), F('from', 'En usage depuis', 'year'), F('to', 'En usage jusqu’en', 'year'),
+                    F('rank', 'Rang sur Wikidata', 'enum'), F('cat', 'Sorte', 'enum'), F('country', 'Pays', 'enum'), F('cont', 'Continent', 'enum'), F('file', 'Fichier (Commons)'), ...tail]}]} : {};
         return {id: idOf(k), icon: fam.icon, label: fam.title, group: 'Le monde', theme: THEME[k] || 'images',
             get source() { return T(sources(k)); }, sourceUrl: flags ? 'https://github.com/lipis/flag-icons' : 'https://commons.wikimedia.org/', licence: flags ? 'MIT ; CC0 ; Commons' : 'CC0 ; Commons',
             pack: G().packOf(k), keywords: ['image', 'galerie', 'photo', 'Commons'],
             ...(flags ? {} : {installed: () => packInstalled(k), install: () => GP()?.install?.(G().packOf(k))}),
             load: () => loadFam(k),
             fields: [F('name', 'Nom', 'text', {html: thumb}), F('cat', 'Sorte', 'enum'), F('country', 'Pays', 'enum'), ...(flags ? [F('cont', 'Continent', 'enum')] : []), F('place', 'Lieu', 'place'),
-                F('from', useTo ? 'En usage depuis' : 'Pas avant', 'year'), F('to', useTo ? 'En usage jusqu’en' : 'Jusqu’en', 'year'), F('lic', 'Licence', 'enum'), F('author', 'Auteur'), F('desc', 'Description'),
-                F('page', flags ? 'Page de l’image (Commons ou flag-icons)' : 'Page de l’image (Commons)', 'url'), F('wd', 'Wikidata', 'url'), F('licurl', 'La licence', 'url')],
-            period: r => (r.from != null ? [r.from, r.to ?? NOW] : r.to != null ? [r.to, r.to] : null),
+                F('from', useTo ? 'En usage depuis' : 'Pas avant', 'year'), F('to', useTo ? 'En usage jusqu’en' : 'Jusqu’en', 'year'), ...(flags ? [F('nv', 'Versions', 'number')] : []), ...tail],
+            period: per, ...views,
             open: r => openGallery(k, r), rowKey: r => r.key, cards: true, hideCols: ['desc'], defaultSort: ['name', 'asc'],
             itemOf: (r, it) => ({...it, title: String(r.name || '').slice(0, 200), value: [r.cat, r.country || r.place, r.from != null || r.to != null ? [r.from, r.to].map(x => x ?? '…').join('–') : '', r.lic ? T('licence {l}', {l: r.lic}) : '', r.author].filter(Boolean).join(' · ').slice(0, 2000),
                 origin: {...(it.origin || {}), url: r.page || r.wd || it.origin?.url || ''}}),
@@ -192,5 +228,5 @@
             if (d) { try { E().render(d, A().state?.workspaceToken); } catch (e) { console.error(e); } }
         }, 60);
     });
-    ext.listesGaleries = {THEME, idOf, rowsOf: loadFam, reperesRows, motsRows, tenuesRows, register};
+    ext.listesGaleries = {THEME, idOf, rowsOf: loadFam, versionRows, reperesRows, motsRows, tenuesRows, register};
 })();

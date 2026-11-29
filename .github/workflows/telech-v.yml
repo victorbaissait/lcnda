@@ -7,9 +7,16 @@
 # Requêtes polies (scripts/telech-l/wm.py) : une à la fois, une pause entre deux appels au même site, Retry-After respecté,
 # un nom d'outil descriptif ; seulement les API officielles (service de requêtes de Wikidata, API de Commons, vignettes standard).
 # Familles : flags decorations processes vehicles coiffes uniforms churches buildings tools household signs stamps arms
+#   + tous les drapeaux connus de Wikidata, un pack par partie du monde (installés à part ; l'app les réunit dans 🚩 Drapeaux) :
+#   flags_europe_west flags_europe_north flags_europe_central flags_europe_south flags_europe_east flags_americas flags_asia flags_africa flags_oceania
 # (les drapeaux des pays d'aujourd'hui sont livrés avec l'app : assets/vendor/flag-icons, licence MIT).
 #
 # Lancer : onglet « Actions » → « Galeries d'images (lot V) » → « Run workflow » (familles : tout, ou une liste séparée par des espaces).
+#
+# Une tâche par famille (matrice, deux à la fois au plus : polis), chacune avec son temps (TV_BUDGET_MIN : passé ce temps, plus aucun
+# appel réseau, le pack est écrit avec ce qui est là) et son cache (telech-v-<famille>-…, gardé même si la tâche s'arrête : la fois
+# suivante reprend où elle en était). Puis une tâche « publier » réunit les packs de toutes les familles finies, complète le sommaire
+# de la version (scripts/grands-packs.js v : les packs déjà en ligne gardent leur ligne) et les dépose.
 
 name: "Galeries d'images (lot V)"
 
@@ -17,12 +24,9 @@ on:
   workflow_dispatch:
     inputs:
       familles:
-        description: 'tout, ou une liste : flags decorations processes vehicles coiffes uniforms churches buildings tools household signs stamps arms'
+        description: 'tout, ou une liste : flags decorations processes vehicles coiffes uniforms churches buildings tools household signs stamps arms flags_europe_west flags_europe_north flags_europe_central flags_europe_south flags_europe_east flags_americas flags_asia flags_africa flags_oceania'
         required: false
         default: 'tout'
-  push:
-    branches: ['claude/**']
-    paths: ['.github/workflows/telech-v.yml']
 
 permissions:
   contents: write
@@ -32,47 +36,115 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  galeries:
-    # le « push » sert seulement à faire connaître ce travail à GitHub : il ne fabrique rien
-    if: github.event_name != 'push'
+  plan:
     runs-on: ubuntu-24.04
-    timeout-minutes: 360
-    env:
-      FAMILLES: ${{ github.event.inputs.familles || 'tout' }}
+    timeout-minutes: 5
+    outputs:
+      familles: ${{ steps.p.outputs.familles }}
     steps:
+      - id: p
+        env:
+          FAMILLES: ${{ github.event.inputs.familles || 'tout' }}
+        run: |
+          ALL="flags decorations processes vehicles coiffes uniforms churches buildings tools household signs stamps arms flags_europe_west flags_europe_north flags_europe_central flags_europe_south flags_europe_east flags_americas flags_asia flags_africa flags_oceania"
+          case "$FAMILLES" in *[!a-z_\ ]*) echo "familles refusées : $FAMILLES"; exit 1;; esac
+          [ -z "${FAMILLES// /}" ] || [ "$FAMILLES" = tout ] && FAMILLES="$ALL"
+          L=""
+          for f in $FAMILLES; do
+            case " $ALL " in *" $f "*) ;; *) echo "famille inconnue : $f"; exit 1;; esac
+            case " $L " in *" $f "*) ;; *) L="$L $f";; esac
+          done
+          echo "familles :$L"
+          echo "familles=$L " >> "$GITHUB_OUTPUT"
+
+  galerie:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        # liste fixe (une liste calculée au démarrage a fait refuser le fichier) : les familles non demandées s'arrêtent tout de suite
+        famille: [flags, decorations, processes, vehicles, coiffes, uniforms, churches, buildings, tools, household, signs, stamps, arms,
+                  flags_europe_west, flags_europe_north, flags_europe_central, flags_europe_south, flags_europe_east, flags_americas, flags_asia, flags_africa, flags_oceania]
+    env:
+      PYTHONUNBUFFERED: '1'
+      # passé ce temps (minutes), plus aucun appel réseau : le pack est écrit avec ce qui est là (le pas s'arrête de force à 330)
+      TV_BUDGET_MIN: '300'
+      # le contact que demande la politique des robots de Wikimedia (User-Agent) : l'adresse de ce dépôt
+      TL_UA_CONTACT: ${{ github.server_url }}/${{ github.repository }}
+    steps:
+      - name: Cette famille est-elle demandée ?
+        env:
+          LISTE: ${{ needs.plan.outputs.familles }}
+          F: ${{ matrix.famille }}
+        run: |
+          case " $LISTE " in *" $F "*) echo "WANT=1" >> "$GITHUB_ENV"; echo "$F : à fabriquer";; *) echo "WANT=0" >> "$GITHUB_ENV"; echo "$F : pas demandée";; esac
       - name: Dossier de travail
+        if: env.WANT == '1'
         run: echo "TL_RAW=$RUNNER_TEMP/tv-cache" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
+        if: env.WANT == '1'
       - uses: actions/setup-python@v5
+        if: env.WANT == '1'
         with:
           python-version: '3.12'
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
       - name: "Préférer IPv4 (pas d’IPv6 sur la machine GitHub, « Network is unreachable »)"
+        if: env.WANT == '1'
         run: echo 'precedence ::ffff:0:0/96 100' | sudo tee -a /etc/gai.conf
       - name: Reprendre les réponses déjà téléchargées
+        if: env.WANT == '1'
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/tv-cache
-          key: telech-v-${{ github.run_id }}
-          restore-keys: telech-v-
-      - name: "🖼 Wikidata + Wikimedia Commons (licence de chaque image)"
+          key: telech-v-${{ matrix.famille }}-${{ github.run_id }}
+          restore-keys: |
+            telech-v-${{ matrix.famille }}-
+            telech-v-
+      - name: "🖼 ${{ matrix.famille }} : Wikidata + Wikimedia Commons (licence de chaque image)"
+        if: env.WANT == '1'
         timeout-minutes: 330
-        run: |
-          case "$FAMILLES" in *[!a-z\ ]*) echo "familles refusées : $FAMILLES"; exit 1;; esac
-          python3 -I scripts/telech-v/build_galeries.py assets/data $FAMILLES
+        run: python3 -u -I scripts/telech-v/build_galeries.py assets/data "${{ matrix.famille }}"
       - name: Garder les réponses pour la prochaine fois
-        if: always()
+        if: always() && env.WANT == '1'
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/tv-cache
-          key: telech-v-${{ github.run_id }}
+          key: telech-v-${{ matrix.famille }}-${{ github.run_id }}
+      - name: Le pack, pour la tâche « publier »
+        if: always() && env.WANT == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tv-${{ matrix.famille }}
+          path: assets/data/tv-${{ matrix.famille }}.json.gz
+          if-no-files-found: warn
+          retention-days: 3
+          compression-level: 0
+
+  publier:
+    needs: [plan, galerie]
+    # même si une famille a raté ou manqué de temps : les autres sont publiées
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Les packs des familles
+        uses: actions/download-artifact@v4
+        with:
+          pattern: tv-*
+          path: assets/data
+          merge-multiple: true
       - name: "📦 Dans la version « telech-v-donnees » (installés à la demande ; rien dans la branche)"
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -e
+          ls -l assets/data/tv-*.json.gz 2>/dev/null || { echo "aucun pack fabriqué : rien à publier"; exit 1; }
           R=telech-v-donnees
           mkdir -p gp-sortie
           gh release download $R --repo "$GITHUB_REPOSITORY" --dir gp-sortie --pattern 'telech-v-manifest.json' 2>/dev/null || echo "pas encore de version"
