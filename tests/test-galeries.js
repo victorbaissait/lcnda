@@ -16,7 +16,11 @@ process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '
  *     sans pack : une place vide + « ↗ Voir sur Wikimedia Commons » ; avec le pack : l'image (même nom de fichier Commons) ;
  *     un propriétaire inventé à 3 versions dont une dépréciée ; les rendus ; ＋ Indice (pas avant / pas après = ses années) ;
  *     la phrase sur les changements de nuance ; mode consultation ; 390 px.
- * Noms inventés (Valombre, Pré-Vert, Clairmont, Brumecourt).
+ *  4. 🚩 tous les drapeaux, un pack par partie du monde (tv-flags_<partie>) : une offre par pack (« 📦 Installer les drapeaux des
+ *     Amériques (≈ N Mo) »…) ; installer tv-flags_americas (inventé) → ses lignes rejoignent la galerie, sans doublon (même élément et
+ *     même fichier que tv-flags : une carte), le continent (Amérique du Nord / du Sud) et le pays filtrent ; la frise 🕘 de la France
+ *     trouve une image d'ancienne version dans ce pack ; les familles du fabricant = la galerie + ces packs = la matrice du workflow.
+ * Noms inventés (Valombre, Pré-Vert, Clairmont, Brumecourt, Roche-Bleue, Nouvelle-Aurore, Pinheiro-Claro).
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -64,6 +68,22 @@ function fixturePack() {
         family: 'flags', cols: ['q', 'nom', 'cat', 'de', 'a', 'lieu', 'pays', 'fichier', 'desc', 'iso', 'periodes'], rows, imgs, cats: {}, skipped: {} };
 }
 
+/* tv-flags_americas : un comté et une ville inventés, et Clairmont (même élément, même fichier que tv-flags : une seule carte) ;
+ * + l'image d'une ancienne version du drapeau de la France (sans ligne) : la frise la trouve dans n'importe quel pack des drapeaux */
+function americasPack() {
+    const imgs = {
+        'Flag of Roche-Bleue County.svg': [svg('#3366cc', '#ffffff'), 'CC0', 'Vexillologue fictif', ''],
+        'Flag of Pinheiro-Claro.svg': [svg('#009933', '#ffcc00'), 'Public domain', 'Prefeitura fictícia', ''],
+        'Flag of Clairmont.svg': [svg('#00aa00', '#ffffff'), 'CC0', 'Graveur fictif', ''],
+        'Flag of France (1814–1830).svg': [svg('#ffffff', '#eeeeee'), 'Public domain', 'Atelier fictif', ''],
+    };
+    const rows = [['Q900201', 'Drapeau du comté de Roche-Bleue', 'region', 1850, null, 'État de Nouvelle-Aurore', 'us', 'Flag of Roche-Bleue County.svg', 'comté inventé', '', []],
+        ['Q900202', 'Drapeau de Pinheiro-Claro', 'ville', 1890, null, 'Serra Fictícia', 'br', 'Flag of Pinheiro-Claro.svg', '', '', []],
+        ['Q900003', 'Drapeau de Clairmont', 'ville', 1901, null, 'Clairmont', 'be', 'Flag of Clairmont.svg', '', '', []]];
+    return { source: 'essai', licence: 'Données CC0 1.0 (Wikidata) ; images voir chaque image', url: 'https://www.wikidata.org/wiki/Wikidata:Copyright', built: '2026-11-29',
+        family: 'flags_americas', title: 'Drapeaux : Amériques', cols: ['q', 'nom', 'cat', 'de', 'a', 'lieu', 'pays', 'fichier', 'desc', 'iso', 'periodes'], rows, imgs, cats: {}, skipped: {} };
+}
+
 async function browserPart(out) {
     const phpPath = findPhp([devBundledPhp()]);
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-gal-'));
@@ -71,8 +91,11 @@ async function browserPart(out) {
     const gpDir = path.join(tmp, 'gp'); fs.mkdirSync(gpDir, { recursive: true });
     const pack = zlib.gzipSync(Buffer.from(JSON.stringify(fixturePack())));
     fs.writeFileSync(path.join(gpDir, 'tv-flags.json.gz'), pack);
+    const am = zlib.gzipSync(Buffer.from(JSON.stringify(americasPack())));
+    fs.writeFileSync(path.join(gpDir, 'tv-flags_americas.json.gz'), am);
     fs.writeFileSync(path.join(gpDir, 'telech-v-manifest.json'), JSON.stringify({ version: '2026-11-28', packs: { 'tv-flags': { name: 'tv-flags.json.gz', size: pack.length,
-        sha256: crypto.createHash('sha256').update(pack).digest('hex'), built: '2026-11-28', rows: 4, licence: 'CC0 + Commons', source: 'essai' } } }));
+        sha256: crypto.createHash('sha256').update(pack).digest('hex'), built: '2026-11-28', rows: 4, licence: 'CC0 + Commons', source: 'essai' },
+        'tv-flags_americas': { name: 'tv-flags_americas.json.gz', size: am.length, sha256: crypto.createHash('sha256').update(am).digest('hex'), built: '2026-11-29', rows: 3, licence: 'CC0 + Commons', source: 'essai' } } }));
     const env = { ...process.env, GENEALOGY_DATA_DIR: dir, GENEALOGY_MEDIA_DIR: path.join(dir, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4', GENEALOGY_TEST: '1', LCNDA_TEST_GP_DIR: gpDir };
     const php = code => { const r = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', code], { cwd: appRoot, encoding: 'utf8', env }); if (r.status !== 0) throw new Error(r.stderr || r.stdout); return r.stdout; };
     // une photo : la moitié gauche rouge pur, la droite bleu pur
@@ -206,6 +229,38 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
         const got2 = await p.evaluate(id => window.LCNDA_APP.api('ep', { op: 'get', id }), q.id);
         out.vClue = got2.inquiry.clues.map(c => [c.text, c.certainty, c.date_from, c.date_to]).find(c => /Brumecourt/.test(c[0])) || null;
 
+        /* 🚩 les packs des parties du monde : une offre chacun ; installer tv-flags_americas → ses lignes, sans doublon ; continent et pays */
+        await p.evaluate(() => window.LCNDA_EXT.enquetePhotoGalleries.open('flags', { api: window.LCNDA_EXT.enquetePhoto.current.api() }));
+        await p.waitForSelector(`${G} [data-epg-it]`); await sleep(200);
+        out.amBefore = await p.evaluate(g => { const d = document.querySelector(g), box = d.querySelector('[data-epg-more-packs]');
+            return { ids: [...(box?.querySelectorAll('[data-gp-install]') || [])].map(b => b.dataset.gpInstall), labels: [...(box?.querySelectorAll('[data-gp-install]') || [])].map(b => b.textContent.trim()),
+                cards: d.querySelectorAll('[data-epg-it]').length, main: d.querySelector('[data-epg-pack] .epg-src')?.textContent || '' }; }, G);
+        const namesNow = () => p.$$eval(`${G} .epg-name`, bs => bs.map(b => b.textContent));
+        await p.click(`${G} [data-gp-install="tv-flags_americas"]`);
+        await p.waitForSelector(`${G} [data-epg-pk="tv-flags_americas"].is-on`, { timeout: 30000 })
+            .catch(async e => { throw new Error(e.message + ' — ' + await p.evaluate(async () => [...document.querySelectorAll('.toast, [class*="toast"]')].map(t => t.textContent).join(' | ') + JSON.stringify(await window.LCNDA_APP.api('gp_status')))); });
+        await sleep(200);
+        out.amAfter = await p.evaluate(g => { const d = document.querySelector(g); return { on: d.querySelector('[data-epg-pk="tv-flags_americas"]').textContent, left: d.querySelectorAll('[data-epg-more-packs] [data-gp-install]').length,
+            installedDir: true, conts: [...d.querySelectorAll('[data-epg-where] option')].map(o => o.value).filter(v => v.startsWith('cont:')) }; }, G);
+        out.amFile = fs.existsSync(path.join(dir, 'grands-packs/tv-flags_americas.json.gz'));
+        await p.fill(`${G} [data-epg-q]`, 'roche-bleue'); await sleep(150);
+        out.amRoche = await p.evaluate(g => [...document.querySelectorAll(`${g} [data-epg-it]`)].map(c => ({ name: c.querySelector('.epg-name').textContent, place: c.querySelector('.epg-place')?.textContent || '', when: c.querySelector('.epg-when')?.textContent || '' })), G);
+        await p.fill(`${G} [data-epg-q]`, 'clairmont'); await sleep(150);
+        out.amClair = await namesNow();
+        await p.fill(`${G} [data-epg-q]`, 'drapeau'); await p.selectOption(`${G} [data-epg-where]`, 'cont:Amérique du Sud'); await sleep(150);
+        out.amSouth = await namesNow();
+        await p.selectOption(`${G} [data-epg-where]`, 'cont:Amérique du Nord'); await sleep(150);
+        out.amNorth = await namesNow();
+        await p.selectOption(`${G} [data-epg-where]`, 'cont:Europe'); await sleep(150);
+        out.amEurope = await namesNow();
+        await p.fill(`${G} [data-epg-q]`, ''); await p.click(`${G} [data-epg-cat="region"]`); await p.selectOption(`${G} [data-epg-where]`, 'cc:us'); await sleep(150);
+        out.amUs = await namesNow();
+        await p.selectOption(`${G} [data-epg-where]`, ''); await p.click(`${G} [data-epg-cat=""]`); await sleep(100);
+        await p.click(`${G} [data-epg-it="fi-fr"]`); await p.click(`${G} [data-epg-vers]`); await p.waitForSelector(TL);
+        out.amVfr = await readTl();
+        await p.evaluate(s => document.querySelector(s).close(), TL);
+        await p.evaluate(() => document.querySelectorAll('dialog[data-epg]').forEach(d => d.close()));
+
         /* une autre famille, pas installée : « 📦 Installer » et un état vide ; le choix d'une étape (filter = clé du groupe) */
         await p.evaluate(() => window.LCNDA_EXT.enquetePhotoGalleries.open('decorations', { api: window.LCNDA_EXT.enquetePhoto.current.api() }));
         await p.waitForSelector('dialog[data-epg="decorations"] [data-epg-offer]', { timeout: 10000 }); await sleep(300);
@@ -270,13 +325,22 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
         const py = spawnSync('python3', ['-I', '-c', 'import sys,json; sys.path.insert(0, "scripts/telech-v"); import build_galeries as b; print(json.dumps({"keys": list(b.FAMILIES), "ok": [b.lic_ok(x) for x in ["Public domain", "CC0", "CC BY 4.0", "CC BY-SA 3.0", "CC BY-SA 3.0 de", "PD-old", "CC BY-NC 2.0", "CC BY-NC-SA 4.0", "CC BY-ND 4.0", "GFDL", "Fair use", "All rights reserved", ""]]}))'], { cwd: appRoot, encoding: 'utf8' });
         assert.equal(py.status, 0, py.stderr);
         const j = JSON.parse(py.stdout);
-        assert.deepEqual([...j.keys].sort(), [...G.KEYS].sort());
+        // le fabricant : les familles de la galerie + un pack par partie du monde pour 🚩 (FLAG_PACKS) ; le workflow : les mêmes (matrice et liste admise)
+        assert.deepEqual([...j.keys].sort(), [...G.KEYS, ...G.FLAG_PACKS.map(m => m.key)].sort());
+        assert.ok(G.FLAG_PACKS.length >= 5 && G.FLAG_PACKS.every(m => /^flags_[a-z]+(_[a-z]+)?$/.test(m.key) && m.id === 'tv-' + m.key), JSON.stringify(G.FLAG_PACKS));
+        assert.deepEqual(G.packsOf('drapeaux'), ['tv-flags', ...G.FLAG_PACKS.map(m => m.id)]); assert.deepEqual(G.packsOf('arms'), ['tv-arms']);
+        const wf = spawnSync('python3', ['-I', '-c', 'import yaml,json; d=yaml.safe_load(open(".github/workflows/telech-v.yml")); print(json.dumps({"m": d["jobs"]["galerie"]["strategy"]["matrix"]["famille"], "p": d["jobs"]["galerie"]["strategy"]["max-parallel"], "run": d["jobs"]["plan"]["steps"][0]["run"]}))'], { cwd: appRoot, encoding: 'utf8' });
+        assert.equal(wf.status, 0, wf.stderr);
+        const w = JSON.parse(wf.stdout), all = (w.run.match(/ALL="([^"]+)"/) || [])[1] || '';
+        assert.deepEqual([...w.m].sort(), [...j.keys].sort()); assert.deepEqual(all.split(' ').sort(), [...j.keys].sort()); assert.equal(w.p, 2);
+        assert.match(w.run, /\[!a-z_\\ \]/, 'le tiret bas est admis dans la liste des familles');
         assert.deepEqual(j.ok, [true, true, true, true, true, true, false, false, false, false, false, false, false]);
         assert.equal(G.packOf('drapeaux'), 'tv-flags'); assert.equal(G.packOf('insignes'), 'tv-decorations'); assert.equal(G.keyOf('inconnu'), '');
     });
     t('les packs du lot V ne sont jamais livrés : scripts/grands-packs.js les range tous dans la version ; les drapeaux des pays sont livrés (MIT, LICENSE lue)', () => {
         const GP = require('../scripts/grands-packs.js');
         assert.equal(GP.isBig('v', 'tv-flags.json.gz', 10), true); assert.equal(GP.isBig('v', 'tk-langues.json.gz', 10), false); assert.equal(GP.isBig('k', 'tv-flags.json.gz', 10), false);
+        for (const m of G.FLAG_PACKS) assert.equal(GP.isBig('v', `${m.id}.json.gz`, 10), true, m.id); // tv-flags_europe_west… : aussi dans la version
         assert.match(fs.readFileSync(path.join(appRoot, 'assets/vendor/flag-icons/LICENSE'), 'utf8'), /The MIT License/);
         const list = JSON.parse(fs.readFileSync(path.join(appRoot, 'assets/vendor/flag-icons/countries.json'), 'utf8'));
         assert.ok(list.length > 250 && list.every(([c]) => fs.existsSync(path.join(appRoot, `assets/vendor/flag-icons/4x3/${c}.svg`))));
@@ -371,6 +435,20 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
         b('🕘 390 px, sombre : la frise ne déborde pas (France, Brumecourt) ; mode consultation : la frise se lit, sans ＋ Indice', () => {
             for (const n of out.narrowTl) { assert.equal(n.page, true); assert.equal(n.dlg, true, JSON.stringify(n)); assert.deepEqual(n.bad, []); }
             assert.equal(out.narrowTl.length, 2); assert.equal(out.kioskTl.n, 3); assert.equal(out.kioskTl.clue, false);
+        });
+        b('🚩 packs des parties du monde : une offre chacun (« 📦 Installer les drapeaux des Amériques (≈ 54 Mo) »…) ; tv-flags_americas installé → ses lignes, sans doublon, continent et pays ; la frise trouve l’image d’une ancienne version de la France dans ce pack', () => {
+            const ids = loadModule().FLAG_PACKS.map(m => m.id);
+            assert.deepEqual(out.amBefore.ids, ids); assert.ok(out.amBefore.labels.includes('📦 Installer les drapeaux des Amériques (≈ 54 Mo)'), out.amBefore.labels.join(' | '));
+            assert.ok(out.amBefore.labels.some(l => /^📦 Installer les drapeaux d’Europe de l’Ouest \(≈ \d+ Mo\)$/.test(l)), out.amBefore.labels.join(' | '));
+            assert.match(out.amBefore.main, /Pack installé · 7 images/);
+            assert.match(out.amAfter.on, /Drapeaux des Amériques · 2 images/); assert.equal(out.amAfter.left, ids.length - 1); assert.equal(out.amFile, true);
+            assert.ok(['cont:Amérique du Nord', 'cont:Amérique du Sud', 'cont:Europe'].every(c => out.amAfter.conts.includes(c)), out.amAfter.conts.join(','));
+            assert.deepEqual(out.amRoche, [{ name: 'Drapeau du comté de Roche-Bleue', place: 'État de Nouvelle-Aurore', when: '1850–…' }]);
+            assert.deepEqual(out.amClair, ['Drapeau de Clairmont'], 'même élément, même fichier : une seule carte');
+            assert.deepEqual(out.amSouth, ['Drapeau de Pinheiro-Claro']); assert.deepEqual(out.amNorth, ['Drapeau du comté de Roche-Bleue']);
+            assert.ok(out.amEurope.includes('Drapeau de Valombre') && out.amEurope.includes('Drapeau de Clairmont') && !out.amEurope.includes('Drapeau de Pinheiro-Claro'), out.amEurope.join(','));
+            assert.deepEqual(out.amUs, ['Drapeau du comté de Roche-Bleue']);
+            const v = out.amVfr.items.find(x => x.when === '1815–1830'); assert.ok(v && !v.ph && /^data:image\/svg\+xml;base64,/.test(v.img), JSON.stringify(v));
         });
         b('aucune erreur JS', () => assert.deepEqual(out.errs, []));
     }

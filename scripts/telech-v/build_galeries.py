@@ -90,8 +90,11 @@ class TwoStep:
     """une requête lourde en deux temps : d'abord le cœur (élément, image, dates — sans noms ni pays : rapide), puis, par paquets de
     ENRICH_CHUNK éléments (VALUES), les noms, descriptions et codes pays (le service des noms sur des milliers d'éléments et les
     chemins vers le pays faisaient passer la requête entière près des 60 s du service)"""
-    def __init__(self, core, enrich):
+    def __init__(self, core, enrich, ccmap=None, drop_iso=False, chunk=0):
         self.core, self.enrich = core, enrich   # enrich : avec « {values} » (les wd:Q… du paquet)
+        self.chunk = chunk or ENRICH_CHUNK      # éléments par paquet
+        self.ccmap = ccmap        # {QID du pays : code} : le cœur rend ?c (le pays), le code pays en est tiré (?cc)
+        self.drop_iso = drop_iso  # les éléments qui ont un code ISO (?iso, P297 : les pays eux-mêmes) sont laissés de côté
 
 
 ENRICH_CHUNK = 400
@@ -129,19 +132,78 @@ Q_FLAGS_REGIONS = q_simple('VALUES ?k { wd:Q10864048 wd:Q13220204 wd:Q36784 wd:Q
 Q_FLAGS_CITIES = q_simple('VALUES ?k { wd:Q515 wd:Q1093829 wd:Q1549591 wd:Q484170 wd:Q262166 wd:Q747074 wd:Q2074737 wd:Q2039348 wd:Q493522 wd:Q70208 wd:Q667509 wd:Q3957 } '
                           '?x wdt:P31 ?k ; wdt:P41 ?img ; wikibase:sitelinks ?sl . FILTER(?sl >= 8 || ?k = wd:Q484170)', 6000, date_from='wdt:P571', date_to='wdt:P576')
 
-# pays où l'on prend TOUS les drapeaux connus de Wikidata (États, comtés, villes, villages : Pocatello comme Chicago), pas seulement
-#   les villes les plus connues ; le lieu montré est la division où ils se trouvent (P131 : « Idaho », « comté de Cook »)
-#   États-Unis (≈ 1 800 éléments avec un drapeau en 2026), Canada, Royaume-Uni
-Q_FLAGS_US_STATES = q_simple('?x wdt:P31 wd:Q35657 ; wdt:P41 ?img .', 200, date_from='wdt:P571', date_to='wdt:P576')
-Q_FLAGS_US_COUNTIES = q_simple('?x wdt:P31 wd:Q47168 ; wdt:P41 ?img .', 2000, date_from='wdt:P571', date_to='wdt:P576', place='wdt:P131')
-def q_country_all(qid, limit=4000):
-    return q_simple(f'?x wdt:P17 wd:{qid} ; wdt:P41 ?img . FILTER NOT EXISTS {{ ?x wdt:P297 [] }}', limit, date_from='wdt:P571', date_to='wdt:P576', place='wdt:P131')
+# TOUS les drapeaux connus de Wikidata (États, provinces, comtés, villes, villages : Pocatello comme Chicago, une commune tchèque
+#   comme Madrid), pays par pays : un pack par partie du monde (flags_<partie>, installé à part — l'app les réunit dans 🚩 Drapeaux).
+#   Mesuré en novembre 2026 (éléments avec P41, hors pays eux-mêmes) : ≈ 59 000 en tout — Europe ≈ 41 000 (Russie 6 400, Tchéquie
+#   5 800, Espagne 4 900, Ukraine 3 200, Slovaquie 2 700, Allemagne 2 300, Italie 2 000, Pologne 2 000, Suisse 1 900, Hongrie 1 600,
+#   Pays-Bas 1 600…), Amériques ≈ 10 600 (Brésil 4 200, États-Unis 1 800, Colombie 1 200…), Asie ≈ 6 200 (Japon 2 600, Philippines
+#   1 300…), Afrique ≈ 1 000, Océanie ≈ 300. ≈ 5,6 Ko par image dans le pack (tv-flags : 49 Mo pour 8 831 images) : l'Europe est
+#   coupée en cinq, aucun pack au-delà de ≈ 70 Mo, chacun fini — ou presque — en une fabrication de 300 min (≈ 1 image par seconde ;
+#   sinon le pack partiel est publié et la fabrication suivante reprend du cache). Éléments / fichiers distincts (novembre 2026) :
+#   europe_west 9 300 / 8 400 (≈ 47 Mo), europe_north 6 000 / 5 700 (≈ 32 Mo), europe_central 12 200 / 12 100 (≈ 67 Mo),
+#   europe_south 3 200 / 2 800 (≈ 16 Mo), europe_east 10 100 / 8 900 (≈ 50 Mo), americas 10 500 / 9 600 (≈ 54 Mo),
+#   asia 6 100 / 5 400 (≈ 31 Mo), africa 1 000 / 620 (≈ 3,5 Mo), oceania 310 / 220 (≈ 1,2 Mo).
+#   Les pays : code ISO 3166 (la colonne « pays » des lignes, toujours celui du pays demandé) et élément Wikidata (QID) ; les pays
+#   d'Europe et du monde suivent les continents de assets/vendor/flag-icons/countries.json. Pays-Bas : Q29999 (royaume) et Q55 (le pays
+#   européen, où sont les communes) ; Somaliland (Q34754) avec la Somalie.
+#   Le lieu montré : la division où ils se trouvent (P131 : « Idaho », « comté de Cook », « Pelhřimov ») ; la sorte : « Régions » pour
+#   les divisions de premier et deuxième niveau (P31/P279* Q10864048, Q13220204 : États, provinces, comtés…), « Villes » pour les
+#   autres lieux (coordonnées P625), « Autres drapeaux » pour le reste (peuples, partis, équipes) ; « Historiques » quand Wikidata
+#   donne une fin (P576). Dates : fondation (P571), dissolution (P576).
+FLAG_PARTS = {
+    'europe_west': ('Europe de l’Ouest (France, Espagne, Portugal, Benelux, îles Britanniques)',
+                    'es:Q29 nl:Q55 fr:Q142 pt:Q45 be:Q31 gb:Q145 ie:Q27 ad:Q228 lu:Q32 je:Q785 gg:Q25230 nl:Q29999 mc:Q235 gi:Q1410 im:Q9676'),
+    'europe_north': ('Europe du Nord (Allemagne, Pologne, pays nordiques et baltes)',
+                     'de:Q183 pl:Q36 no:Q20 ee:Q191 lv:Q211 lt:Q37 se:Q34 fi:Q33 dk:Q35 is:Q189 fo:Q4628 ax:Q5689 sj:Q842829'),
+    'europe_central': ('Europe centrale (Tchéquie, Slovaquie, Suisse, Hongrie, Autriche)', 'cz:Q213 sk:Q214 ch:Q39 hu:Q28 at:Q40 li:Q347'),
+    'europe_south': ('Europe du Sud et Balkans (Italie, Grèce, Roumanie, Bulgarie…)',
+                     'it:Q38 bg:Q219 hr:Q224 ro:Q218 mk:Q221 rs:Q403 mt:Q233 ba:Q225 gr:Q41 me:Q236 al:Q222 si:Q215 xk:Q1246 sm:Q238 cy:Q229 va:Q237'),
+    'europe_east': ('Europe de l’Est (Russie, Ukraine, Biélorussie, Moldavie)', 'ru:Q159 ua:Q212 by:Q184 md:Q217'),
+    'americas': ('Amériques', 'br:Q155 us:Q30 co:Q739 pe:Q419 ar:Q414 ve:Q717 ec:Q736 bo:Q750 ca:Q16 cl:Q298 cr:Q800 uy:Q77 mx:Q96 gt:Q774 py:Q733 ni:Q811 '
+                 'sv:Q792 pa:Q804 hn:Q783 cu:Q241 ht:Q790 tt:Q754 do:Q786 jm:Q766 bs:Q778 bb:Q244 bz:Q242 gl:Q223 lc:Q760 gd:Q769 gy:Q734 sr:Q730 kn:Q763 '
+                 'ag:Q781 bm:Q23635 aw:Q21203 vc:Q757 dm:Q784 tc:Q18221 fk:Q9648 ky:Q5785 ms:Q13353 pr:Q1183 mf:Q126125 sx:Q26273 vg:Q25305 vi:Q11703 '
+                 'ai:Q25228 gp:Q17012 mq:Q17054 bl:Q25362 pm:Q34617 um:Q16645 bq:Q27561 cw:Q25279 gf:Q3769'),
+    'asia': ('Asie', 'jp:Q17 ph:Q928 id:Q252 th:Q869 kr:Q884 in:Q668 ge:Q230 il:Q801 mm:Q836 my:Q833 pk:Q843 bd:Q902 ir:Q794 tw:Q865 tr:Q43 sy:Q858 '
+             'iq:Q796 cn:Q148 kz:Q232 mn:Q711 az:Q227 af:Q889 vn:Q881 ye:Q805 kg:Q813 sa:Q851 lb:Q822 kp:Q423 lk:Q854 ae:Q878 am:Q399 kh:Q424 uz:Q265 '
+             'np:Q837 ps:Q219060 jo:Q810 bh:Q398 la:Q819 qa:Q846 tj:Q863 om:Q842 tl:Q574 tm:Q874 bn:Q921 bt:Q917 mv:Q826 sg:Q334 kw:Q817 hk:Q8646 '
+             'io:Q43448 cx:Q31063 cc:Q36004 mo:Q14773'),
+    'africa': ('Afrique', 'eg:Q79 za:Q258 ma:Q1028 ng:Q1033 so:Q1045 so:Q34754 ke:Q114 et:Q115 sd:Q1049 ug:Q1036 dz:Q262 cv:Q1011 gh:Q117 lr:Q1014 '
+               'tn:Q948 na:Q1030 ss:Q958 gn:Q1006 ao:Q916 ly:Q1016 ml:Q912 zw:Q954 cm:Q1009 mz:Q1029 tz:Q924 bw:Q963 cd:Q974 dj:Q977 gq:Q983 mg:Q1019 '
+               'ne:Q1032 st:Q1039 bf:Q965 mu:Q1027 bj:Q962 ci:Q1008 er:Q986 ga:Q1000 gw:Q1007 td:Q657 gm:Q1005 rw:Q1037 sn:Q1041 tg:Q945 zm:Q953 '
+               'sz:Q1050 km:Q970 ls:Q1013 mr:Q1025 sc:Q1042 sl:Q1044 bi:Q967 mw:Q1020 cg:Q971 cf:Q929 sh:Q192184 tf:Q129003 yt:Q17063 re:Q17070 eh:Q6250'),
+    'oceania': ('Océanie (et les terres australes)', 'au:Q408 nz:Q664 pg:Q691 vu:Q686 pw:Q695 sb:Q685 to:Q678 fj:Q712 fm:Q702 ws:Q683 ck:Q26988 mh:Q709 '
+                'tv:Q672 ki:Q710 nu:Q34020 tk:Q36823 as:Q16641 pf:Q30971 gu:Q16635 nr:Q697 nc:Q33788 nf:Q31057 mp:Q16644 pn:Q35672 wf:Q35555 '
+                'aq:Q10372207 bv:Q23408 cp:Q161258 hm:Q131198 gs:Q35086'),
+}
+# la sorte : divisions de premier et deuxième niveau (États, provinces, régions, comtés, districts) → « region » ; un lieu (qui a des
+#   coordonnées, P625 : villes, villages, communes, quartiers) → « ville » ; le reste (peuples, partis, équipes, sociétés…) → « autre »
+#   (un « P31/P279* lieu habité ou entité territoriale » à la place de P625 : 35 s au lieu de 3 s par paquet de 400, pour le même tri)
+ADMIN_CLASSES = 'wd:Q10864048 wd:Q13220204'
+
+
+def q_country_flags(pairs):
+    """TOUS les éléments avec un drapeau (P41) de ces pays [(code, QID)], en deux temps (TwoStep) :
+    le cœur — seulement élément, image, pays (FILTER IN : ≈ 3 s pour 12 000 éléments ; avec l'exclusion des pays, les dates ou VALUES
+    sur les pays, le service partait de « tout ce qui est dans ce pays » : 50 s à plus de 60 s, 504) — puis, par paquets de
+    ENRICH_CHUNK éléments, les noms, la description, la division (P131), les dates, la sorte et le code ISO (les pays eux-mêmes,
+    P297, sont alors laissés de côté : drop_iso)"""
+    core = ('SELECT ?x ?img ?c WHERE { ?x wdt:P41 ?img ; wdt:P17 ?c . FILTER(?c IN (' + ', '.join(f'wd:{q}' for _, q in pairs) + ')) } LIMIT 20000')
+    enrich = ('SELECT ?x ?xLabel ?xDescription ?place ?placeLabel ?from ?to ?iso ?cat WHERE { VALUES ?x { {values} } OPTIONAL { ?x wdt:P131 ?place } '
+              'OPTIONAL { ?x wdt:P571 ?from } OPTIONAL { ?x wdt:P576 ?to } OPTIONAL { ?x wdt:P297 ?iso } '
+              'BIND(IF(EXISTS { VALUES ?adm { ' + ADMIN_CLASSES + ' } ?x wdt:P31/wdt:P279* ?adm }, "region", IF(EXISTS { ?x wdt:P625 [] }, "ville", "autre")) AS ?cat) '
+              + LABELS + ' }')
+    # paquets de 200 : un paquet de 400 (sortes, dates, divisions, noms) a pris jusqu'à 46 s un jour chargé — trop près des 60 s
+    return TwoStep(core, enrich, ccmap={q: cc for cc, q in pairs}, drop_iso=True, chunk=200)
+
+
+def flag_part_queries(part):
+    """les requêtes d'une partie du monde (une seule pour le cœur : rapide, voir q_country_flags)"""
+    return [q_country_flags([tuple(p.split(':')) for p in FLAG_PARTS[part][1].split()])]
+
 
 FAMILIES = {
     'flags': {'title': 'Drapeaux (régions, villes, d’autrefois)', 'parts': [
-        ('historique', Q_FLAGS_DATED), ('historique', Q_FLAGS_STATES), ('autre', Q_FLAGS_ITEMS), ('region', Q_FLAGS_REGIONS),
-        ('region', Q_FLAGS_US_STATES), ('region', Q_FLAGS_US_COUNTIES),
-        ('ville', Q_FLAGS_CITIES), ('ville', q_country_all('Q30')), ('ville', q_country_all('Q16')), ('ville', q_country_all('Q145'))]},
+        ('historique', Q_FLAGS_DATED), ('historique', Q_FLAGS_STATES), ('autre', Q_FLAGS_ITEMS), ('region', Q_FLAGS_REGIONS), ('ville', Q_FLAGS_CITIES)]},
     'decorations': {'title': 'Décorations, ordres et médailles', 'parts': [
         ('ordre', q_instances(['Q193622'], limit=4000, place='wdt:P1027|wdt:P17', cc='wdt:P17/wdt:P297')),
         ('militaire', q_instances(['Q1788716'], limit=4000, place='wdt:P1027|wdt:P17', cc='wdt:P17/wdt:P297')),
@@ -202,6 +264,9 @@ FAMILIES = {
         ('commune', TwoStep('''SELECT ?x ?img ?from ?to WHERE { ?x wdt:P31 wd:Q484170 ; wdt:P94 ?img ; wdt:P1082 ?pop . FILTER(?pop >= 3000)
   OPTIONAL { ?x wdt:P571 ?from } OPTIONAL { ?x wdt:P576 ?to } } LIMIT 6000''', q_enrich(iso=False)))]},
 }
+# 🚩 tous les drapeaux, une famille par partie du monde (flags_europe_west…) : la sorte de chaque ligne vient de la requête (« auto »)
+for _part, (_title, _) in FLAG_PARTS.items():
+    FAMILIES['flags_' + _part] = {'title': f'Drapeaux : {_title}', 'parts': [('auto', q) for q in flag_part_queries(_part)]}
 # timbres-poste : Wikidata en décrit très peu avec une image (≈ 80 dans le monde, 3 de France en novembre 2026), et leurs images
 # sont souvent sous droits (le filtre des licences les écarte) — la galerie est petite, à enrichir quand il y en aura plus.
 
@@ -395,24 +460,53 @@ def rank_of(b):
     return RANK.get(val(b, 'rank').rsplit('#', 1)[-1], '')
 
 
+LOST = {'requete': 0, 'budget': 0}   # paquets de noms ratés, éléments pas nommés faute de temps (run_part) : le pack est « partiel »
+
+
 def run_part(key, cat, q):
     """les réponses d'une partie : une requête, ou (TwoStep) le cœur puis les noms et pays par paquets"""
     if not isinstance(q, TwoStep):
         return wm.sparql(q)
     res = wm.sparql(q.core)
+    if q.ccmap:
+        for b in res:
+            cc = q.ccmap.get(wm.qid(val(b, 'c')))
+            if cc and 'cc' not in b:
+                b['cc'] = {'type': 'literal', 'value': cc}
     xs = list(dict.fromkeys(val(b, 'x').rsplit('/', 1)[-1] for b in res))
     xs = [x for x in xs if re.match(r'^Q\d+$', x)]
-    log(f'  {key}/{cat} : cœur {len(res)} réponses, {len(xs)} éléments — noms et pays en {(len(xs) + ENRICH_CHUNK - 1) // ENRICH_CHUNK} paquets')
-    more = {}
-    for i in range(0, len(xs), ENRICH_CHUNK):
+    n = q.chunk
+    log(f'  {key}/{cat} : cœur {len(res)} réponses, {len(xs)} éléments — noms et pays en {(len(xs) + n - 1) // n} paquets')
+    more, lost = {}, set()
+    for i in range(0, len(xs), n):
         t0 = time.time()
-        part = wm.sparql(q.enrich.replace('{values}', ' '.join('wd:' + x for x in xs[i:i + ENRICH_CHUNK])))
+        if over_budget():
+            lost.update(xs[i:])
+            LOST['budget'] += len(xs) - i
+            log(f'  {key}/{cat} : temps écoulé — {len(xs) - i} éléments sans nom (laissés de côté)')
+            break
+        try:
+            part = wm.sparql(q.enrich.replace('{values}', ' '.join('wd:' + x for x in xs[i:i + n])))
+        except Exception as e:  # noqa — un paquet raté : ses éléments seulement sont laissés de côté (le pack est « partiel »)
+            lost.update(xs[i:i + n])
+            LOST['requete'] += 1
+            log(f'  {key}/{cat} : noms {i // n + 1} ratés en {time.time() - t0:.0f} s ({str(e)[-160:]}) — {len(xs[i:i + n])} éléments laissés de côté')
+            continue
         for b in part:
             m = more.setdefault(b['x']['value'], {})
             for k, v in b.items():
-                m.setdefault(k, v)     # un seul code pays (le premier) quand il y en a plusieurs
-        log(f'  {key}/{cat} : noms {i // ENRICH_CHUNK + 1} : {len(part)} réponses en {time.time() - t0:.0f} s')
-    return [{**more.get(b['x']['value'], {}), **b} for b in res]
+                # un seul code pays (le premier) quand il y en a plusieurs ; une division (P131) qui a un nom passe avant une sans nom (« Q… »)
+                if k not in m or (k == 'placeLabel' and re.match(r'^Q\d+$', m[k].get('value', '')) and not re.match(r'^Q\d+$', v.get('value', ''))):
+                    m[k] = v
+                elif k in ('from', 'to') and wm.year(v.get('value')) is not None:   # plusieurs dates : la plus ancienne (début), la plus récente (fin)
+                    y0, y1 = wm.year(m[k].get('value')), wm.year(v.get('value'))
+                    if y0 is None or (y1 < y0 if k == 'from' else y1 > y0):
+                        m[k] = v
+        log(f'  {key}/{cat} : noms {i // n + 1} : {len(part)} réponses en {time.time() - t0:.0f} s')
+    out = [{**more.get(b['x']['value'], {}), **b} for b in res if wm.qid(val(b, 'x')) not in lost]
+    if q.drop_iso:
+        out = [b for b in out if not val(b, 'iso')]
+    return out
 
 
 def versions_files():
@@ -430,6 +524,7 @@ def build(key, out_dir):
     fam = FAMILIES[key]
     t_fam = time.time()
     rows, seen, skipped = [], {}, {'licence': 0, 'image': 0, 'requete': 0, 'budget': 0}
+    LOST.update(requete=0, budget=0)
     nparts = len(fam['parts'])
     for j, (cat, q) in enumerate(fam['parts'], 1):
         if over_budget():
@@ -450,7 +545,7 @@ def build(key, out_dir):
             if not re.match(r'^Q\d+$', qid) or not img:
                 continue
             name = val(b, 'xLabel')
-            if re.match(r'^Q\d+$', name or ''):
+            if not name or re.match(r'^Q\d+$', name):
                 continue
             k = (qid, img)
             fr, to = wm.year(val(b, 'from')), wm.year(val(b, 'to'))
@@ -471,14 +566,16 @@ def build(key, out_dir):
                 continue
             place = val(b, 'placeLabel')
             seen[k] = len(rows)
-            rows.append([qid, name[:120], cat, fr, to, '' if re.match(r'^Q\d+$', place) else place[:80], val(b, 'cc').lower()[:2], img, val(b, 'xDescription')[:160],
+            rows.append([qid, name[:120], (val(b, 'cat') if val(b, 'cat') in ('region', 'ville', 'autre') else 'ville') if cat == 'auto' else cat, fr, to, '' if re.match(r'^Q\d+$', place) else place[:80], val(b, 'cc').lower()[:2], img, val(b, 'xDescription')[:160],
                          iso, [per] if per else []])
         log(f'  {key}/{cat} : {len(res)} réponses en {time.time() - t0:.0f} s, {len(rows) - n0} lignes nouvelles (en tout {len(rows)})')
+    skipped['requete'] += LOST['requete']
+    skipped['budget'] += LOST['budget']
     # les versions d'un même fichier, de la plus ancienne à la plus récente
     for r in rows:
         r[10].sort(key=lambda p: (p[0] if p[0] is not None else p[1], p[1] if p[1] is not None else 99999))
     # un drapeau « en usage jusqu'à … » est un drapeau d'autrefois, d'où qu'il vienne
-    if key == 'flags':
+    if key == 'flags' or key.startswith('flags_'):
         for r in rows:
             if r[4] is not None and r[2] != 'historique':
                 r[2] = 'historique'

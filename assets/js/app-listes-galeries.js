@@ -1,7 +1,9 @@
 /* LCNDA — 🖼 Les images et les guides de l'Enquête photo, aussi en listes de données (📋 Listes → 🧰 Données et l'onglet 📊 Données).
  *
  * Une liste par famille de galerie (heritage-enquete-photo-galeries.js : le même chargeur, le même pack tv-<famille>.json.gz du lot V) :
- *   🚩 Drapeaux (les drapeaux des pays, livrés : assets/vendor/flag-icons ; + régions, villes, d'autrefois quand tv-flags est installé),
+ *   🚩 Drapeaux (les drapeaux des pays, livrés : assets/vendor/flag-icons ; + régions, villes, d'autrefois quand tv-flags est installé ;
+ *      + tous les drapeaux de Wikidata d'une partie du monde pour chaque pack tv-flags_<partie> installé, offert à part au-dessus du
+ *      tableau : « 📦 Installer les drapeaux d'Europe de l'Ouest (≈ 50 Mo) »… — les mêmes lignes que la galerie, sans doublon),
  *   🎖 Décorations, 🖼 Procédés photo, 🚲 Véhicules, 👒 Coiffes, 🎩 Uniformes, ⛪ Églises, 🏛 Bâtiments, 🔨 Outils, 🛋 Objets de la maison,
  *   🪧 Plaques émaillées, 📮 Timbres, 🛡 Blasons (pas installé : l'écran « 📦 Installer » du moteur, les mêmes packs que la galerie).
  *   Colonnes : la vignette et le nom, la sorte, le pays (et le continent pour les drapeaux), le lieu, les dates (« en usage » pour les
@@ -58,7 +60,7 @@
     async function versionRows(k) {
         const g = G(); if (!g?.load) return [];
         const fam = g.FAMILIES[k], data = await g.load(k), vs = data.versions || {}, out = [], done = new Set();
-        packState[k] = {installed: !!data.installed, n: data.rows.filter(r => !String(r.id).startsWith('fi-')).length, built: data.meta?.built || ''};
+        packState[k] = stateOf(k, data);
         for (const r of data.rows) {
             const base = rowOf(k, fam, r), grp = r.vkey && vs[r.vkey];
             if (!grp) { out.push({...base, vi: 1, years: g.period(r), rank: ''}); continue; }
@@ -68,11 +70,12 @@
         }
         return out;
     }
-    const packState = {}; // k → {installed, n, built}
+    const packState = {}; // k → {installed, n, built, packs} (packs : chaque pack de la galerie, pour 🚩 aussi ceux des parties du monde)
+    const stateOf = (k, data) => ({installed: !!data.installed, n: data.packs?.[G().packOf(k)]?.n ?? data.rows.filter(r => !String(r.id).startsWith('fi-')).length, built: data.meta?.built || '', packs: data.packs || {}});
     async function loadFam(k) {
         const g = G(); if (!g?.load) return [];
         const fam = g.FAMILIES[k], data = await g.load(k);
-        packState[k] = {installed: !!data.installed, n: data.rows.filter(r => !String(r.id).startsWith('fi-')).length, built: data.meta?.built || ''};
+        packState[k] = stateOf(k, data);
         return data.rows.map(r => rowOf(k, fam, r));
     }
     /** installé ? (le sommaire des grands packs, sans lire le pack ; sinon la galerie le lit) */
@@ -109,9 +112,10 @@
         }
         const ps = packState[k] || {}, gp = GP(), id = G()?.packOf?.(k) || '';
         const packBox = box.querySelector('[data-ldg-pack]');
-        if (isFlags(k)) packBox.innerHTML = ps.installed
+        const more = isFlags(k) && G()?.morePacksHtml ? G().morePacksHtml(k, ps.packs || {}, {attr: 'data-ldg-more'}) : '';
+        if (isFlags(k)) packBox.innerHTML = (ps.installed
             ? `<p class="ldg-pack muted" data-ldg-installed>📦 ${esc(T('Pack installé'))} · ${esc(T('{n} images', {n: Number(ps.n || 0).toLocaleString('fr-FR')}))}${ps.built ? ` · ${esc(ps.built)}` : ''}${!kiosk() && gp?.removeHtml ? ' ' + gp.removeHtml(id) : ''}</p>`
-            : `<div class="ui-notice ldg-pack" data-ldg-offer>${esc(T('Les drapeaux des pays d’aujourd’hui sont déjà là. Pour les régions, les villes et les drapeaux d’autrefois, installe le pack (une fois ; ensuite sans Internet).'))} ${kiosk() ? `<span class="muted">${esc(T('Mode consultation : rien ne s’installe.'))}</span>` : (gp?.offerHtml?.(id, {label: T('Installer les drapeaux des régions, villes et d’autrefois')}) || '')}</div>`;
+            : `<div class="ui-notice ldg-pack" data-ldg-offer>${esc(T('Les drapeaux des pays d’aujourd’hui sont déjà là. Pour les régions, les villes et les drapeaux d’autrefois, installe le pack (une fois ; ensuite sans Internet).'))} ${kiosk() ? `<span class="muted">${esc(T('Mode consultation : rien ne s’installe.'))}</span>` : (gp?.offerHtml?.(id, {label: T('Installer les drapeaux des régions, villes et d’autrefois')}) || '')}</div>`) + more;
         else packBox.innerHTML = ps.installed ? `<p class="ldg-pack muted" data-ldg-installed>📦 ${esc(T('Pack installé'))} · ${esc(T('{n} images', {n: Number(ps.n || 0).toLocaleString('fr-FR')}))}${ps.built ? ` · ${esc(ps.built)}` : ''}${!kiosk() && gp?.removeHtml ? ' ' + gp.removeHtml(id) : ''}</p>` : '';
         box.querySelector('[data-ldg-cred]').innerHTML = `${esc(isFlags(k) ? T('Drapeaux des pays : flag-icons (licence MIT).') : '')} ${esc(T('Données Wikidata (CC0), images Wikimedia Commons : licence et auteur sous chaque image.'))} ${isFlags(k) ? link('https://github.com/lipis/flag-icons/blob/main/LICENSE', 'flag-icons (MIT)') : ''} ${link('https://www.wikidata.org/wiki/Wikidata:Copyright', 'Wikidata (CC0)')}`;
         // 🔎 au bout de chaque ligne, à côté de 📎 et 🧺

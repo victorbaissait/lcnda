@@ -230,10 +230,10 @@ function gp_status(): array
     $packs = []; $removed = [];
     foreach (glob(gp_dir() . '/t*.json.gz*') ?: [] as $f) {
         $b = basename($f);
-        if (preg_match('/^(t[klv]-[a-z]+(?:_[a-z]{2,5})?)\.json\.gz$/', $b, $m)) {
+        if (preg_match('/^(t[klv]-[a-z]+(?:_[a-z]{2,8}){0,2})\.json\.gz$/', $b, $m)) {
             $meta = json_decode((string) @file_get_contents($f . '.meta'), true);
             $packs[$m[1]] = (is_array($meta) ? $meta : []) + ['pack' => $m[1], 'built' => '', 'rows' => 0, 'size' => (int) filesize($f), 'shipped' => gp_shipped($m[1])];
-        } elseif (preg_match('/^(t[klv]-[a-z]+(?:_[a-z]{2,5})?)\.json\.gz\.removed$/', $b, $m)) { $removed[] = $m[1]; }
+        } elseif (preg_match('/^(t[klv]-[a-z]+(?:_[a-z]{2,8}){0,2})\.json\.gz\.removed$/', $b, $m)) { $removed[] = $m[1]; }
     }
     ksort($packs);
     return ['packs' => (object) $packs, 'removed' => $removed];

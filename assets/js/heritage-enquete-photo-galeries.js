@@ -8,6 +8,10 @@
  *
  * D'où viennent les images (rien n'est demandé à Internet en parcourant) :
  *  - les drapeaux des pays d'aujourd'hui : livrés avec l'app (assets/vendor/flag-icons, licence MIT, LICENSE lu dans le paquet) ;
+ *  - 🚩 tous les autres drapeaux connus de Wikidata (provinces, comtés, villes, villages) : tv-flags (régions, villes connues, d'autrefois)
+ *    + un pack par partie du monde (tv-flags_europe_west, …_north, …_central, …_south, …_east, tv-flags_americas, _asia, _africa,
+ *    _oceania : FLAG_PACKS), chacun installé à part ; la galerie et la liste 🚩 réunissent tous ceux qui sont installés (une ligne par
+ *    élément Wikidata et fichier Commons : pas de doublon), et la frise 🕘 trouve ses images dans n'importe lequel ;
  *  - tout le reste : un pack par famille, tv-<famille>.json.gz, installé à la demande (📦 grands packs, lot V : lib/grands_packs.php,
  *    fabriqué par scripts/telech-v/build_galeries.py et .github/workflows/telech-v.yml : Wikidata CC0 + Wikimedia Commons, seulement
  *    domaine public, CC0, CC BY, CC BY-SA — la licence et l'auteur de chaque image sont dans le pack).
@@ -23,6 +27,7 @@
  *   seulement quand Wikidata le dit (légende de la déclaration).
  *
  * window.LCNDA_EXT.enquetePhotoGalleries = {open(famille, {filter, step, api}) | open(famille, api, {filter}), openHub(api), families (les clés), FAMILIES, ALIASES, tone, renderCanvas, load, packOf,
+ *   packsOf (tous les packs d'une galerie), FLAG_PACKS, morePacksHtml (les offres des packs des parties du monde),
  *   MODE_LABEL, ensureFilters, imgStyle, period, countryName, openVersions(clé | ligne, {api, mode, close}), commonsPage} — les mêmes images en 📋 Listes / 📊 Données : app-listes-galeries.js
  *   familles : flags, decorations, processes, vehicles, coiffes, uniforms, churches, buildings, tools, household, signs, stamps, arms ;
  *   filter : la clé d'un groupe d'étape (« voitures ») ou {cat: 'historique', q: 'France', country: 'fr'} ; open('drapeaux', …) marche aussi (ALIASES).
@@ -44,10 +49,15 @@
     const FIRST = 120;
 
     /* ═════ les familles : une par sorte de chose ; chaque pack est installé à part ═════ */
+    /* 🚩 tous les drapeaux de Wikidata : un pack de plus par partie du monde (scripts/telech-v/build_galeries.py, FLAG_PARTS) ;
+     *  cont : le continent montré quand le pays d'une ligne n'est pas dans la liste livrée (countries.json) */
+    const FLAG_PACKS = [['flags_europe_west', 'd’Europe de l’Ouest', 'Europe'], ['flags_europe_north', 'd’Europe du Nord', 'Europe'], ['flags_europe_central', 'd’Europe centrale', 'Europe'],
+        ['flags_europe_south', 'd’Europe du Sud et des Balkans', 'Europe'], ['flags_europe_east', 'd’Europe de l’Est', 'Europe'], ['flags_americas', 'des Amériques', ''],
+        ['flags_asia', 'd’Asie', 'Asia'], ['flags_africa', 'd’Afrique', 'Africa'], ['flags_oceania', 'd’Océanie', 'Oceania']].map(([key, of, cont]) => ({key, of, cont, id: `tv-${key}`}));
     const F = (icon, title, cats, o = {}) => ({icon, title, cats, kind: 'objet', clue: 'Ressemble à : {n}', useTo: false, ...o});
     const FAMILIES = {
         flags: F('🚩', 'Drapeaux', {pays: 'Pays', region: 'Régions', ville: 'Villes', historique: 'Historiques', autre: 'Autres drapeaux'},
-            {clue: 'Drapeau ressemblant : {n}', useTo: true, shipped: true, guide: 'drapeaux'}),
+            {clue: 'Drapeau ressemblant : {n}', useTo: true, shipped: true, guide: 'drapeaux', more: FLAG_PACKS}),
         decorations: F('🎖', 'Décorations et médailles', {ordre: 'Ordres', militaire: 'Décorations militaires', medaille: 'Médailles', ruban: 'Rubans'}, {kind: 'gens', clue: 'Décoration ressemblante : {n}', guide: 'insignes'}),
         processes: F('🖼', 'Procédés et formats photo', {procede: 'Procédés', format: 'Formats'}, {kind: 'support', clue: 'Procédé ressemblant : {n}', guide: 'tirages'}),
         vehicles: F('🚲', 'Véhicules', {auto: 'Automobiles', moto: 'Motos', avion: 'Avions', train: 'Locomotives', tram: 'Tramways', velo: 'Vélos', attelage: 'Attelages'}, {clue: 'Véhicule ressemblant : {n}', guide: 'vehicules',
@@ -70,6 +80,8 @@
         plaques: 'signs', enseignes: 'signs', pub: 'signs', timbres: 'stamps', poste: 'stamps', blasons: 'arms', armoiries: 'arms', insignia: 'uniforms'};
     const keyOf = k => (FAMILIES[k] ? k : ALIASES[k] || '');
     const packOf = k => `tv-${keyOf(k)}`;
+    /** tous les packs d'une galerie : le sien, et pour 🚩 ceux des parties du monde */
+    const packsOf = k => { const key = keyOf(k); return key ? [packOf(key), ...(FAMILIES[key].more || []).map(m => m.id)] : []; };
 
     /* ═════ les rendus : couleur, noir et blanc (panchromatique), photo ancienne (orthochromatique) ═════
      * Orthochromatique : la plaque voit le bleu et le vert, pas le rouge — un rouge sort presque noir, un bleu presque blanc. */
@@ -120,28 +132,63 @@
             cat: iso || code === 'xk' ? 'pays' : /^(es|gb|sh)-|^ic$/.test(code) ? 'region' : 'autre', from: Number.isFinite(ad[code]) ? ad[code] : null, to: null, adopted: Number.isFinite(ad[code]), place: T(CONT[cont] || ''), cont: T(CONT[cont] || ''),
             cc: code.length === 2 ? code : code.slice(0, 2), src: `assets/vendor/flag-icons/4x3/${code}.svg`, ...FI, q: '', desc: ''}));
     }
-    /** {rows, installed, meta} ; un pack absent : installed = false (404 : pas installé) */
+    /** {rows, installed, meta, versions, packs} ; un pack absent : installed = false (404 : pas installé) ;
+     *  packs = {tv-…: {installed, n, built}} (🚩 : tv-flags et chaque pack d'une partie du monde) */
+    async function readPack(id) {
+        try { const r = await fetch(`assets/data/${id}.json.gz`, {credentials: 'same-origin', cache: 'no-cache'}); if (r.ok) return await readGz(r); } catch (_) {}
+        return null;
+    }
+    /** les packs des parties du monde installés (le sommaire des grands packs ; sans lui, on essaie de les lire tous) */
+    async function morePacks(fam) {
+        if (!fam.more?.length) return [];
+        const inst = await ext.grandsPacks?.installed?.(/^tv-/).catch(() => null);
+        const list = Array.isArray(inst) ? fam.more.filter(m => inst.includes(m.id)) : fam.more;
+        return Promise.all(list.map(async m => ({m, meta: await readPack(m.id)})));
+    }
     function load(key) {
-        key = keyOf(key); if (!key) return Promise.resolve({rows: [], installed: false});
+        key = keyOf(key); if (!key) return Promise.resolve({rows: [], installed: false, packs: {}});
         if (cache[key]) return cache[key];
         cache[key] = (async () => {
             const fam = FAMILIES[key];
             const base = fam.shipped ? await shippedFlags().catch(() => []) : [];
-            let meta = null;
-            try { const r = await fetch(`assets/data/${packOf(key)}.json.gz`, {credentials: 'same-origin', cache: 'no-cache'}); if (r.ok) meta = await readGz(r); } catch (_) { meta = null; }
-            const rows = [...base], imgs = meta?.imgs || {};
-            if (meta && Array.isArray(meta.rows)) {
-                for (const [q, name, cat, from, to, place, cc, file, desc, iso, per] of meta.rows) { // iso, per : packs fabriqués depuis l'ajout des versions (facultatifs)
-                    const im = imgOk(imgs[file]); if (!im) continue;
-                    rows.push({id: `${q}-${rows.length}`, q, name, cat, from: Number.isFinite(from) ? from : null, to: Number.isFinite(to) ? to : null, place: place || (cc ? countryName(cc) : ''), cc: cc || '', cont: '',
-                        src: im[0], lic: im[1] || '', author: im[2] || '', licurl: im[3] || '', page: commonsPage(file), file, desc: desc || '',
-                        iso: /^[a-z]{2}$/.test(String(iso || '')) ? iso : '', per: Array.isArray(per) ? per.filter(Array.isArray) : null});
+            const [meta, more] = await Promise.all([readPack(packOf(key)), morePacks(fam)]);
+            const rows = [...base], imgs = {}, packs = {}, seen = new Set();
+            const ccCont = {}; base.forEach(r => { if (r.id.startsWith('fi-') && /^fi-[a-z]{2}$/.test(r.id) && r.cont) ccCont[r.cc] = r.cont; }); // le continent de chaque pays (liste livrée)
+            const add = (id, m, cont) => {
+                const im0 = m?.imgs || {}; let n = 0;
+                Object.assign(imgs, im0);
+                if (m && Array.isArray(m.rows)) {
+                    for (const [q, name, cat, from, to, place, cc, file, desc, iso, per] of m.rows) { // iso, per : packs fabriqués depuis l'ajout des versions (facultatifs)
+                        const im = imgOk(im0[file]); if (!im) continue;
+                        const k2 = `${q}|${file}`; if (seen.has(k2)) continue; seen.add(k2); // le même drapeau dans deux packs : une seule ligne
+                        n++;
+                        rows.push({id: `${q}-${rows.length}`, q, name, cat, from: Number.isFinite(from) ? from : null, to: Number.isFinite(to) ? to : null, place: place || (cc ? countryName(cc) : ''), cc: cc || '', cont: ccCont[cc] || (cont ? T(CONT[cont] || cont) : ''),
+                            src: im[0], lic: im[1] || '', author: im[2] || '', licurl: im[3] || '', page: commonsPage(file), file, desc: desc || '', pack: id,
+                            iso: /^[a-z]{2}$/.test(String(iso || '')) ? iso : '', per: Array.isArray(per) ? per.filter(Array.isArray) : null});
+                    }
                 }
-            }
+                packs[id] = {installed: !!m, n, built: m?.built || ''};
+            };
+            add(packOf(key), meta, '');
+            for (const mp of fam.more || []) add(mp.id, more.find(x => x.m === mp)?.meta || null, mp.cont);
             const versions = fam.shipped ? buildVersions(rows, await versionsIndex(), imgs) : {};
-            return {rows, installed: !!meta, meta, versions};
+            return {rows, installed: !!meta, meta, versions, packs};
         })().catch(e => { delete cache[key]; throw e; });
         return cache[key];
+    }
+    /** 🚩 les packs des parties du monde : installés (📦 · N images · 🗑) ou à installer (« 📦 Installer les drapeaux d'Europe de l'Ouest (≈ 50 Mo) ») */
+    function morePacksHtml(key, packs = {}, {attr = 'data-epg-more-packs'} = {}) {
+        const fam = FAMILIES[keyOf(key)], gp = ext.grandsPacks; if (!fam?.more?.length) return '';
+        const ro = kiosk();
+        const items = fam.more.map(m => {
+            const p = packs[m.id];
+            if (p?.installed) return `<span class="epg-pk is-on" data-epg-pk="${esc(m.id)}">📦 ${esc(T('Drapeaux {of}', {of: T(m.of)}))} · ${esc(T('{n} images', {n: Number(p.n || 0).toLocaleString('fr-FR')}))}${p.built ? ` · ${esc(p.built)}` : ''}${!ro && gp?.removeHtml ? ' ' + gp.removeHtml(m.id) : ''}</span>`;
+            if (ro || !gp?.offerHtml) return '';
+            const sz = gp.approx?.(m.id) || 0;
+            return `<span class="epg-pk" data-epg-pk="${esc(m.id)}">${gp.offerHtml(m.id, {label: sz && gp.fmtSize ? T('Installer les drapeaux {of} (≈ {s})', {of: T(m.of), s: gp.fmtSize(sz)}) : T('Installer les drapeaux {of}', {of: T(m.of)})})}</span>`;
+        }).filter(Boolean);
+        if (!items.length) return '';
+        return `<div class="ui-notice epg-more" ${attr}><small class="muted">${esc(T('Tous les drapeaux connus de Wikidata (provinces, comtés, villes, villages), une partie du monde à la fois (une fois ; ensuite sans Internet) :'))}</small><div class="epg-pks">${items.join(' ')}</div></div>`;
     }
     const imgOk = im => (im && /^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,/.test(String(im[0])) ? im : null);
     const commonsPage = f => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(String(f || '').replace(/ /g, '_'))}`;
@@ -231,9 +278,10 @@
         };
         function drawPack() {
             const gp = ext.grandsPacks, id = packOf(k), box = $('[data-epg-pack]');
-            if (data.installed) { const m = data.meta || {}; box.innerHTML = `<p class="muted epg-src">📦 ${esc(T('Pack installé'))} · ${esc(T('{n} images', {n: (data.rows.length - (fam.shipped ? data.rows.filter(r => r.id.startsWith('fi-')).length : 0)).toLocaleString('fr-FR')}))}${m.built ? ` · ${esc(m.built)}` : ''} · ${esc(T('Données Wikidata (CC0), images Wikimedia Commons : licence et auteur sous chaque image.'))}${!kiosk() && gp?.removeHtml ? ' ' + gp.removeHtml(id) : ''}</p>`; return; }
+            const more = morePacksHtml(k, data.packs);
+            if (data.installed) { const m = data.meta || {}; box.innerHTML = `<p class="muted epg-src">📦 ${esc(T('Pack installé'))} · ${esc(T('{n} images', {n: Number(data.packs?.[id]?.n ?? 0).toLocaleString('fr-FR')}))}${m.built ? ` · ${esc(m.built)}` : ''} · ${esc(T('Données Wikidata (CC0), images Wikimedia Commons : licence et auteur sous chaque image.'))}${!kiosk() && gp?.removeHtml ? ' ' + gp.removeHtml(id) : ''}</p>${more}`; return; }
             const what = fam.shipped ? T('Les drapeaux des pays d’aujourd’hui sont déjà là. Pour les régions, les villes et les drapeaux d’autrefois, installe le pack (une fois ; ensuite sans Internet).') : T('Ces images ne sont pas livrées avec l’app : installe le pack (une fois ; ensuite sans Internet).');
-            box.innerHTML = `<div class="ui-notice epg-offer" data-epg-offer>${esc(what)} ${kiosk() ? `<span class="muted">${esc(T('Mode consultation : rien ne s’installe.'))}</span>` : (gp?.offerHtml?.(id) || '')}<br><small class="muted">${esc(T('Images de Wikimedia Commons (domaine public, CC0, CC BY, CC BY-SA), dates de Wikidata.'))}</small></div>`;
+            box.innerHTML = `<div class="ui-notice epg-offer" data-epg-offer>${esc(what)} ${kiosk() ? `<span class="muted">${esc(T('Mode consultation : rien ne s’installe.'))}</span>` : (gp?.offerHtml?.(id) || '')}<br><small class="muted">${esc(T('Images de Wikimedia Commons (domaine public, CC0, CC BY, CC BY-SA), dates de Wikidata.'))}</small></div>${more}`;
         }
         function drawFilters() {
             const present = new Set(data.rows.map(r => r.cat));
@@ -383,5 +431,5 @@
         return dg;
     }
 
-    ext.enquetePhotoGalleries = {open, openHub, FAMILIES, KEYS, families: KEYS, ALIASES, keyOf, packOf, tone, renderCanvas, load, MODES, MODE_LABEL, ensureFilters, imgStyle, period, countryName, openVersions, commonsPage, _cache: cache}; // MODE_LABEL, ensureFilters, imgStyle, period, countryName : aussi pour les listes de données (app-listes-galeries.js)
+    ext.enquetePhotoGalleries = {open, openHub, FAMILIES, KEYS, families: KEYS, ALIASES, keyOf, packOf, packsOf, FLAG_PACKS, morePacksHtml, tone, renderCanvas, load, MODES, MODE_LABEL, ensureFilters, imgStyle, period, countryName, openVersions, commonsPage, _cache: cache}; // MODE_LABEL, ensureFilters, imgStyle, period, countryName : aussi pour les listes de données (app-listes-galeries.js)
 })();

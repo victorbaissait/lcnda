@@ -9,6 +9,11 @@
 .epg-why { margin: 0; }
 .epg-offer { margin: 0; }
 .epg-src { margin: 0; font-size: 12.5px; }
+.epg-more { margin: 6px 0 0; }
+.epg-pks { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 4px; }
+.epg-pk { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; max-width: 100%; }
+.epg-pk .button { white-space: normal; text-align: left; }
+.epg-pk.is-on { font-size: 12.5px; color: var(--muted, inherit); }
 .epg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; min-width: 0; }
 .epg-card { display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 6px; min-width: 0; border: 1px solid var(--line-color, #d6d6d6); border-radius: 8px; background: var(--paper, #fbfbfb); color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .epg-card:hover { border-color: var(--blue-bright, #055dff); }

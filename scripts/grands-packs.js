@@ -26,7 +26,7 @@ const DATA = path.join(ROOT, 'assets', 'data');
 
 /** ce qui part dans la version : la règle, partagée avec les tests */
 function isBig(lot, file, size) {
-    if (!/^t[klv]-[a-z]+(_[a-z]{2,5})?\.json\.gz$/.test(file) || !file.startsWith(`t${lot}-`)) return false;
+    if (!/^t[klv]-[a-z]+(_[a-z]{2,8}){0,2}\.json\.gz$/.test(file) || !file.startsWith(`t${lot}-`)) return false;
     if (lot === 'v') return true; // 🖼 les galeries d'images (lot V) : jamais livrées, toujours dans la version
     if (lot === 'k' && /^tk-patrimoine_[a-z]{2}\.json\.gz$/.test(file)) return true;
     return size >= MAX_SHIPPED;

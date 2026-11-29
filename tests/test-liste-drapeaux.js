@@ -15,8 +15,11 @@ process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '
  *   - 🕘 les versions : la colonne « Versions » (nombre), « 🕘 Versions » au bout des lignes (la frise de la galerie), l'affichage
  *     « 🕘 Toutes les versions » (une ligne par version : propriétaire, années, n°) où 📅 Période trouve la bonne version (France 1830–1958
  *     en 1900, d'après l'index livré ; Brumecourt, inventé, 3 versions dont une dépréciée) ; au départ : un drapeau par ligne ;
+ *   - 🚩 tous les drapeaux, un pack par partie du monde : une offre chacun au-dessus du tableau (« 📦 Installer les drapeaux des
+ *     Amériques (≈ N Mo) »…) ; tv-flags_americas (inventé) installé → ses lignes rejoignent la liste sans doublon, la colonne
+ *     Continent (Amérique du Nord / du Sud) et le pays filtrent ;
  *   - mode consultation : rien à installer ; 390 px sombre : rien ne déborde ; aucune erreur JS.
- * Noms inventés (Valombre, Pré-Vert, Clairmont, Brumecourt, ordre de la Licorne d'argent).
+ * Noms inventés (Valombre, Pré-Vert, Clairmont, Brumecourt, ordre de la Licorne d'argent, Roche-Bleue, Nouvelle-Aurore, Pinheiro-Claro).
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -51,6 +54,13 @@ const flagsPack = () => pack('flags', [
     'Flag of Clairmont.svg': [svg('#00aa00', '#ffffff'), 'CC0', 'Graveur fictif', ''],
     'Flag of Brumecourt (1600-1700).svg': [svg('#ff0000', '#ffffff'), 'Public domain', 'Héraut fictif', ''], 'Flag of Brumecourt (1700-1789).svg': [svg('#ff0000', '#0000ff'), 'Public domain', 'Héraut fictif', ''],
     'Flag of Brumecourt.svg': [svg('#0000ff', '#ffffff'), 'CC0', 'Héraut fictif', ''] });
+// un pack d'une partie du monde : un comté et une ville inventés, et Clairmont (même élément, même fichier que tv-flags : une seule ligne)
+const americasPack = () => pack('flags_americas', [
+    ['Q900201', 'Drapeau du comté de Roche-Bleue', 'region', 1850, null, 'État de Nouvelle-Aurore', 'us', 'Flag of Roche-Bleue County.svg', 'comté inventé', '', []],
+    ['Q900202', 'Drapeau de Pinheiro-Claro', 'ville', 1890, null, 'Serra Fictícia', 'br', 'Flag of Pinheiro-Claro.svg', '', '', []],
+    ['Q900003', 'Drapeau de Clairmont', 'ville', 1901, null, 'Clairmont', 'be', 'Flag of Clairmont.svg', '', '', []]], {
+    'Flag of Roche-Bleue County.svg': [svg('#3366cc', '#ffffff'), 'CC0', 'Vexillologue fictif', ''], 'Flag of Pinheiro-Claro.svg': [svg('#009933', '#ffcc00'), 'Public domain', 'Prefeitura fictícia', ''],
+    'Flag of Clairmont.svg': [svg('#00aa00', '#ffffff'), 'CC0', 'Graveur fictif', ''] });
 const decoPack = () => pack('decorations', [
     ['Q900101', 'Ordre de la Licorne d’argent', 'ordre', 1802, null, '', 'fr', 'Licorne.svg', ''],
     ['Q900102', 'Médaille de Valombre', 'medaille', 1870, 1871, 'Valombre', 'fr', 'Medaille Valombre.svg', '']], {
@@ -63,7 +73,7 @@ const decoPack = () => pack('decorations', [
     const dir = path.join(tmp, 'data'); fs.mkdirSync(path.join(dir, 'media'), { recursive: true });
     const gpDir = path.join(tmp, 'gp'); fs.mkdirSync(gpDir, { recursive: true });
     const man = { version: '2026-11-28', packs: {} };
-    for (const [id, p] of [['tv-flags', flagsPack()], ['tv-decorations', decoPack()]]) {
+    for (const [id, p] of [['tv-flags', flagsPack()], ['tv-decorations', decoPack()], ['tv-flags_americas', americasPack()]]) {
         const gz = zlib.gzipSync(Buffer.from(JSON.stringify(p)));
         fs.writeFileSync(path.join(gpDir, `${id}.json.gz`), gz);
         man.packs[id] = { name: `${id}.json.gz`, size: gz.length, sha256: crypto.createHash('sha256').update(gz).digest('hex'), built: '2026-11-28', rows: p.rows.length, licence: 'CC0 + Commons', source: 'essai' };
@@ -252,6 +262,29 @@ require 'lib/bootstrap.php'; $pdo = db(); $pdo->exec("INSERT INTO persons(id,fir
             await open('tx_mots_latin', { q: 'laboureur' }); await waitCount(/lignes?$/); assert.ok(await p.$('.ld-table .ld-links a[href="https://fr.wikipedia.org/wiki/Laboureur"]'));
             await open('epg_tenues'); await pageReady('epg_tenues'); assert.equal(nOf(await waitCount(/lignes$/)), n.ten);
             await open('epg_tenues', { q: 'forgeron' }); await waitCount(/^1 ligne$/); assert.match(await p.textContent('.ld-table tbody'), /Tablier de cuir/);
+        });
+
+        await t('🚩 packs des parties du monde : une offre chacun ; tv-flags_americas installé → ses lignes, sans doublon ; Continent et pays filtrent', async () => {
+            await open('epg_flags'); await pageReady('epg_flags'); await waitCount(/lignes$/);
+            const before = nOf(await count());
+            const ids = await p.evaluate(() => window.LCNDA_EXT.enquetePhotoGalleries.FLAG_PACKS.map(m => m.id));
+            const o = await p.evaluate(() => { const box = document.querySelector('[data-ldg-tools] [data-ldg-more]'); return { ids: [...(box?.querySelectorAll('[data-gp-install]') || [])].map(b => b.dataset.gpInstall), labels: [...(box?.querySelectorAll('[data-gp-install]') || [])].map(b => b.textContent.trim()), installed: !!document.querySelector('[data-ldg-installed]') }; });
+            assert.deepEqual(o.ids, ids); assert.ok(o.labels.includes('📦 Installer les drapeaux des Amériques (≈ 54 Mo)'), o.labels.join(' | ')); assert.ok(o.labels.some(l => /^📦 Installer les drapeaux d’Asie \(≈ \d+ Mo\)$/.test(l)), o.labels.join(' | '));
+            assert.ok(o.installed, 'tv-flags : toujours « Pack installé »');
+            await p.click('[data-ldg-more] [data-gp-install="tv-flags_americas"]');
+            await p.waitForSelector('[data-ldg-more] [data-epg-pk="tv-flags_americas"].is-on', { timeout: 30000 });
+            assert.equal(nOf(await waitCount(new RegExp(`^${(before + 2).toLocaleString('fr-FR').replace(/\s/g, '\\s')} lignes$`))), before + 2, 'deux lignes de plus (Clairmont : déjà là)');
+            assert.match(await p.textContent('[data-ldg-more] [data-epg-pk="tv-flags_americas"]'), /Drapeaux des Amériques · 2 images/);
+            assert.equal(await p.$$eval('[data-ldg-more] [data-gp-install]', bs => bs.length), ids.length - 1);
+            await open('epg_flags', { q: 'Clairmont' }); await waitCount(/^1 ligne$/);
+            await open('epg_flags', { q: 'Roche-Bleue' }); await waitCount(/^1 ligne$/);
+            const r = await p.textContent('.ld-table tbody tr'); assert.match(r, /Région/); assert.match(r, /Amérique du Nord/); assert.match(r, /État de Nouvelle-Aurore/); assert.match(r, /Vexillologue fictif/);
+            await open('epg_flags', { crit: [{ key: 'cont', kind: 'enum', values: ['Amérique du Sud'] }, { key: 'cat', kind: 'enum', values: ['Ville'] }] }); await waitCount(/^1 ligne$/);
+            assert.match(await p.textContent('.ld-table tbody'), /Pinheiro-Claro/);
+            await open('epg_flags', { crit: [{ key: 'country', kind: 'enum', values: ['États-Unis'] }, { key: 'cat', kind: 'enum', values: ['Région'] }] }); await waitCount(/^1 ligne$/);
+            assert.match(await p.textContent('.ld-table tbody'), /Roche-Bleue/);
+            await open('epg_flags', { dview: 'versions', q: 'Roche-Bleue' }); await waitCount(/^1 ligne$/);
+            await open('epg_flags', { q: 'Brumecourt' }); await waitCount(/^3 lignes$/);
         });
 
         await t('mode consultation : pas de « 📦 Installer », pas de 🗑 ; les lignes se lisent, 📎 🧺 éteints', async () => {
