@@ -126,12 +126,22 @@ Q_FLAGS_ITEMS = q_simple('?x wdt:P31 wd:Q14660 ; wdt:P18 ?img .', 8000, date_fro
 # régions, provinces, départements (premier et deuxième niveau d'un pays ; régions et départements de France)
 Q_FLAGS_REGIONS = q_simple('VALUES ?k { wd:Q10864048 wd:Q13220204 wd:Q36784 wd:Q6465 } ?x wdt:P31 ?k ; wdt:P41 ?img .', 8000, date_from='wdt:P571', date_to='wdt:P576')
 # villes (les plus connues : au moins 8 pages Wikipédia) et communes de France
-Q_FLAGS_CITIES = q_simple('VALUES ?k { wd:Q515 wd:Q1549591 wd:Q484170 wd:Q262166 wd:Q747074 wd:Q2074737 wd:Q2039348 wd:Q493522 wd:Q70208 wd:Q667509 wd:Q3957 } '
+Q_FLAGS_CITIES = q_simple('VALUES ?k { wd:Q515 wd:Q1093829 wd:Q1549591 wd:Q484170 wd:Q262166 wd:Q747074 wd:Q2074737 wd:Q2039348 wd:Q493522 wd:Q70208 wd:Q667509 wd:Q3957 } '
                           '?x wdt:P31 ?k ; wdt:P41 ?img ; wikibase:sitelinks ?sl . FILTER(?sl >= 8 || ?k = wd:Q484170)', 6000, date_from='wdt:P571', date_to='wdt:P576')
+
+# pays où l'on prend TOUS les drapeaux connus de Wikidata (États, comtés, villes, villages : Pocatello comme Chicago), pas seulement
+#   les villes les plus connues ; le lieu montré est la division où ils se trouvent (P131 : « Idaho », « comté de Cook »)
+#   États-Unis (≈ 1 800 éléments avec un drapeau en 2026), Canada, Royaume-Uni
+Q_FLAGS_US_STATES = q_simple('?x wdt:P31 wd:Q35657 ; wdt:P41 ?img .', 200, date_from='wdt:P571', date_to='wdt:P576')
+Q_FLAGS_US_COUNTIES = q_simple('?x wdt:P31 wd:Q47168 ; wdt:P41 ?img .', 2000, date_from='wdt:P571', date_to='wdt:P576', place='wdt:P131')
+def q_country_all(qid, limit=4000):
+    return q_simple(f'?x wdt:P17 wd:{qid} ; wdt:P41 ?img . FILTER NOT EXISTS {{ ?x wdt:P297 [] }}', limit, date_from='wdt:P571', date_to='wdt:P576', place='wdt:P131')
 
 FAMILIES = {
     'flags': {'title': 'Drapeaux (régions, villes, d’autrefois)', 'parts': [
-        ('historique', Q_FLAGS_DATED), ('historique', Q_FLAGS_STATES), ('autre', Q_FLAGS_ITEMS), ('region', Q_FLAGS_REGIONS), ('ville', Q_FLAGS_CITIES)]},
+        ('historique', Q_FLAGS_DATED), ('historique', Q_FLAGS_STATES), ('autre', Q_FLAGS_ITEMS), ('region', Q_FLAGS_REGIONS),
+        ('region', Q_FLAGS_US_STATES), ('region', Q_FLAGS_US_COUNTIES),
+        ('ville', Q_FLAGS_CITIES), ('ville', q_country_all('Q30')), ('ville', q_country_all('Q16')), ('ville', q_country_all('Q145'))]},
     'decorations': {'title': 'Décorations, ordres et médailles', 'parts': [
         ('ordre', q_instances(['Q193622'], limit=4000, place='wdt:P1027|wdt:P17', cc='wdt:P17/wdt:P297')),
         ('militaire', q_instances(['Q1788716'], limit=4000, place='wdt:P1027|wdt:P17', cc='wdt:P17/wdt:P297')),
