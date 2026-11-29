@@ -36,6 +36,7 @@ function entryOf(abs, name) {
     const buf = fs.readFileSync(abs);
     let j = null; try { j = JSON.parse(zlib.gunzipSync(buf).toString('utf8')); } catch (_) {}
     if (!j || !Array.isArray(j.rows)) throw new Error(`${name} : pas un pack lisible (gzip → JSON avec rows)`);
+    if (j.mock) throw new Error(`${name} : pack d'essai (images factices, TV_IMAGES=mock) — jamais publié`);
     const str = v => (typeof v === 'string' ? v : '').replace(/\s+/g, ' ').trim().slice(0, 200);
     return {name, size: buf.length, sha256: crypto.createHash('sha256').update(buf).digest('hex'), built: str(j.built).slice(0, 10), rows: j.rows.length,
         licence: str(j.licence), source: str(j.source), ...(typeof j.url === 'string' && /^https:\/\//.test(j.url) ? {url: j.url} : {})};
