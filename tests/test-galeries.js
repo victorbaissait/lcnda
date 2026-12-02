@@ -134,7 +134,8 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
 
         /* 🚩 Drapeaux → la galerie ; pas installé : les pays, et « 📦 Installer » */
         await p.evaluate(() => { const t = window.LCNDA_EXT.enquetePhoto.current; t.st.panel = 'questions'; t.st.openQ = 'objets'; t.renderSide(); });
-        await p.click('dialog.ep-dlg [data-ep-guide="drapeaux"]');
+        await p.click('dialog.ep-dlg [data-ep-guide="drapeaux"]'); // le guide (ses faits sûrs + « 🖼 Mes images téléchargées ») → la galerie
+        await p.waitForSelector('dialog[open] section.epd [data-epd-open="flags"]', { timeout: 15000 }); await p.click('dialog[open] section.epd [data-epd-open="flags"]');
         await p.waitForSelector(`${G} [data-epg-it]`, { timeout: 15000 });
         out.before = await p.evaluate(g => ({ fam: document.querySelector(g).dataset.epg, cards: document.querySelectorAll(`${g} [data-epg-it]`).length, total: document.querySelector(`${g} [data-epg-more]`).textContent,
             offer: !!document.querySelector(`${g} [data-epg-offer] [data-gp-install="tv-flags"]`), france: [...document.querySelectorAll(`${g} .epg-name`)].some(b => b.textContent === 'France'),

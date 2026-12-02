@@ -408,12 +408,15 @@ const live = async () => {
                         assert.equal(r.vext, 'webm'); deq(r.vhead, [0x1A, 0x45, 0xDF, 0xA3], 'en-tête WebM (EBML)'); assert.ok(r.vsize > 1000, 'vidéo : ' + r.vsize);
                     });
                     await t(`🖼 un clic sur une vignette ouvre la visionneuse ; 🎯 un clic sur un lieu « à préciser » l’ouvre (${label})`, async () => {
-                        await closeAll(p); await p.evaluate(() => { const s = window.LCNDA_EXT.diagramRender.KINDS.mediamap.sample(); s.rows = [{label: 'Naves 45.3118, 1.7521', kind: 'photo', title: 'La ferme', mid: '1', file: 'p1.jpg', type: 'image'}]; window.LCNDA_EXT.openDiagramEditor({kind: 'mediamap', ...s}); });
+                        await closeAll(p); await p.evaluate(() => { const s = window.LCNDA_EXT.diagramRender.KINDS.mediamap.sample(); s.rows = [{label: 'Naves 45.3118, 1.7521', kind: 'photo', title: 'La ferme', mid: '1', file: 'p1.jpg', type: 'image'}]; window.LCNDA_EXT.openDiagramEditor(null, {spec: {kind: 'mediamap', ...s}}); });
                         await p.waitForSelector('dialog.h-dg-dlg[open] [data-dg-preview] .p8-mc', {timeout: 30000});
+                        await p.evaluate(() => { window.__clk = []; document.addEventListener('click', e => window.__clk.push((e.target.tagName || '') + '|' + (e.target.closest?.('[data-cq-i]') ? 'cq' : '-') + '|' + e.defaultPrevented), true); const o = window.LCNDA_APP.openLightbox; window.__lb = 0; });
                         await p.click('dialog.h-dg-dlg[open] [data-dg-preview] .p8-mc');
+                        console.log('DEBUG2', await p.evaluate(() => JSON.stringify(window.__clk)));
+                        console.log('DEBUG', await p.evaluate(() => { const g = document.querySelector('[data-dg-preview] .p8-mc'), d = g?.closest('[data-cq-d]')?.getAttribute('data-cq-d'); return JSON.stringify({d, has: window.LCNDA_EXT.diagramCartesPlus2.H.DETAIL.has(d), keys: [...window.LCNDA_EXT.diagramCartesPlus2.H.DETAIL.keys()], lb: typeof window.LCNDA_APP.openLightbox, open: document.getElementById('lightbox')?.open, st: (window.LCNDA_APP.state.lightboxMedia||[]).length}); }));
                         await p.waitForFunction(() => document.getElementById('lightbox')?.open || (window.LCNDA_APP.state.lightboxMedia || []).some(m => m.filename === 'p1.jpg'), null, {timeout: 10000});
                         await closeAll(p);
-                        await p.evaluate(() => { window.LCNDA_EXT.openDiagramEditor({kind: 'precisionmap', o: {map: 'fr'}, rows: [{label: 'Corrèze', level: 'dep', dep: '19', n: '3', id: 4}]}); });
+                        await p.evaluate(() => { window.LCNDA_EXT.openDiagramEditor(null, {spec: {kind: 'precisionmap', o: {map: 'fr'}, rows: [{label: 'Corrèze', level: 'dep', dep: '19', n: '3', id: 4}]}}); });
                         await p.waitForSelector('dialog.h-dg-dlg[open] [data-dg-preview] [data-cq-i]', {timeout: 30000});
                         await p.click('dialog.h-dg-dlg[open] [data-dg-preview] g[data-cq-d] > g[data-cq-i]');
                         await p.waitForFunction(() => window.LCNDA_APP.state.graphMode === 'place_monograph' && Number(window.LCNDA_APP.state.graphPlaceMonograph?.id) === 4, null, {timeout: 10000});
