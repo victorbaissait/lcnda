@@ -144,6 +144,13 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
                 assert.equal(await faq.locator('.ah-answer').isVisible(), true, 'la réponse ouverte');
                 assert.equal(await faq.getAttribute('aria-expanded'), 'true');
                 assert.ok((await faq.locator('.ah-answer').innerText()).length > 40);
+                if (dark) { // sombre : fond sombre, texte clair (lisible)
+                    const lum = c => { const m = c.match(/\d+(\.\d+)?/g).map(Number); return (m[0] * .299 + m[1] * .587 + m[2] * .114); };
+                    const col = await p.$eval('#aide-haut .ah-panel', e => [getComputedStyle(e).backgroundColor, getComputedStyle(e).color]);
+                    assert.ok(lum(col[0]) < 80 && lum(col[1]) > 180, col.join(' / '));
+                    const ans = await p.$eval('#aide-haut .ah-answer:not([hidden])', e => [getComputedStyle(e).backgroundColor, getComputedStyle(e).color]);
+                    assert.ok(lum(ans[0]) < 80 && lum(ans[1]) > 180, ans.join(' / '));
+                }
                 await noHScroll(p, 'fenêtre');
                 await glue(p, '#aide-haut .ah-panel', 'fenêtre (réponses)');
             });

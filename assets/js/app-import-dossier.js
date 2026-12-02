@@ -187,7 +187,6 @@
             inp.addEventListener('change', () => {
                 const files = [...(inp.files || [])]; if (!files.length) return finish(null);
                 const name = String(files[0].webkitRelativePath || files[0].name).split('/')[0] || T('Dossier');
-                G.__idosDbg = files.map(f => (f.webkitRelativePath || f.name) + ':' + f.size).join(' | ');
                 finish({name, entries: files.map(f => ({rel: f.webkitRelativePath || f.name, size: f.size, read: async () => new Uint8Array(await f.arrayBuffer())})), skipped: []});
             });
             inp.addEventListener('cancel', () => finish(null));

@@ -172,7 +172,7 @@
         const row = (i, txt) => `<li class="apn-row" data-apn-row="${i}">
             <figure class="apn-img">${P[i]?.src ? `<img src="${esc(P[i].src)}" alt="${esc(pageName(i))}" loading="lazy" decoding="async">` : '<span aria-hidden="true">📄</span>'}<figcaption>${esc(pageName(i))}</figcaption></figure>
             <div class="apn-txt${drag === i ? ' is-drag' : ''}" data-apn-txt="${i}">
-                <div class="apn-txt-h"><span class="apn-grip" draggable="true" data-apn-grip="${i}" title="${esc(i18n('Glisser ce texte sur une autre page'))}" aria-hidden="true">⠿</span>
+                <div class="apn-txt-h"><span class="ui-grip apn-grip" draggable="true" data-apn-grip="${i}" title="${esc(i18n('Glisser ce texte sur une autre page'))}" aria-hidden="true">⠿</span>
                     <b>${esc(i18n('Texte de la {page}', {page: pageName(i)}))}</b> <small class="muted">${esc(A()?.plural ? A().plural(lines(txt), 'ligne') : `${lines(txt)} lignes`)}</small>
                     <span class="apn-mv"><button type="button" class="icon-button small" data-apn-up="${i}" ${i ? '' : 'disabled'} title="${esc(i18n('Monter ce texte d’une page'))}" aria-label="${esc(i18n('Monter ce texte d’une page'))}">↑</button><button type="button" class="icon-button small" data-apn-down="${i}" ${i < m.pages.length - 1 ? '' : 'disabled'} title="${esc(i18n('Descendre ce texte d’une page'))}" aria-label="${esc(i18n('Descendre ce texte d’une page'))}">↓</button></span></div>
                 <textarea class="apn-ta" readonly rows="${Math.min(10, Math.max(3, txt.split('\n').length))}" data-apn-ta="${i}" aria-label="${esc(i18n('Texte de la {page}', {page: pageName(i)}))}" data-i18n-off>${esc(txt)}</textarea>
@@ -180,7 +180,7 @@
                     ${m.pages.map((_, j) => (j === i ? '' : `<button type="button" class="button small secondary" data-apn-to="${i}:${j}">${esc(i18n('C’est la page {n}', {n: j + 1}))}</button>`)).join('')}</div>
                 ${txt.trim() ? '' : `<p class="muted apn-empty">${esc(i18n('Rien pour cette page.'))}</p>`}</div></li>`;
         const html = () => { const T = X.pageTexts(m);
-            return `<ol class="apn-rows" data-apn-rows>${m.pages.map((_, i) => row(i, T[i] || '')).join('')}</ol>
+            return `<ol class="apn-rows" data-apn-rows data-dnd-off>${m.pages.map((_, i) => row(i, T[i] || '')).join('')}</ol>
                 <details class="apn-all"><summary>${esc(i18n('Tout le texte, avec les repères'))}</summary><pre data-i18n-off>${esc(X.build(m, host.marker).body)}</pre></details>`; };
         const dg = ext.openDialog({eyebrow: i18n('PLUSIEURS PAGES'), title: `📑 ${i18n('Répartir en pages')}`, wide: true, submitLabel: i18n('Appliquer'),
             body: `<div class="apn-bar"><button type="button" class="button small secondary" data-apn-rev>↕ ${esc(i18n('Inverser les pages'))}</button>

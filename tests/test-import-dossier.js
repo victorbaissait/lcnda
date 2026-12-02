@@ -111,7 +111,8 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
     const D = path.join(tmp, 'Photos VERDALIN');
     const put = (rel, b) => { fs.mkdirSync(path.dirname(path.join(D, rel)), {recursive: true}); fs.writeFileSync(path.join(D, rel), b); };
     put('portrait.png', png('portrait')); put('Mariage/sortie.png', png('sortie')); put('Mariage/sortie (copie).png', png('sortie'));
-    put('Vacances/1962/Ete/plage.jpg', JPG('plage')); // (Playwright envoie vide un fichier dont le chemin a un accent : un nom sans accent ici) put('Actes/naissance.pdf', Buffer.from('%PDF-1.4\n% acte\n%%EOF\n'));
+    put('Actes/naissance.pdf', Buffer.from('%PDF-1.4\n% acte\n%%EOF\n'));
+    put('Vacances/1962/Ete/plage.jpg', JPG('plage')); // (Playwright envoie vide un fichier dont le chemin a un accent : un nom sans accent ici)
     put('Mariage/lettre.docx', Buffer.from('PK\x03\x04 word')); put('faux.png', Buffer.from('ce n’est pas une image')); put('vide.png', Buffer.alloc(0)); put('deja-la.png', png('déjà là'));
 
     const port = await new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
@@ -147,7 +148,6 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             const r = await p.evaluate(() => { const d = document.querySelector('dialog.idos[open]');
                 return {sum: d.querySelector('.idos-sum').textContent, rows: [...d.querySelectorAll('.idos-row:not(.idos-head)')].map(x => [...x.children].map(c => c.textContent.trim())),
                     det: [...d.querySelectorAll('.idos-det')].map(x => x.textContent.replace(/\s+/g, ' ')), go: d.querySelector('[data-idos-go]').textContent}; });
-            if (!/4 fichiers à importer/.test(r.sum)) console.log(JSON.stringify(r.rows), JSON.stringify(fs.readdirSync(D, {recursive: true})), await p.evaluate(() => window.__idosDbg));
             assert.match(r.sum, /4 fichiers à importer/); assert.match(r.sum, /2 doublons/); assert.match(r.sum, /3 laissés de côté/);
             assert.deepEqual(r.rows, [['📁 Photos VERDALIN', '1', '1', '2'], ['📁 Photos VERDALIN/Actes', '1', '—', '—'], ['📁 Photos VERDALIN/Mariage', '1', '1', '1'], ['📁 Photos VERDALIN/Vacances/1962/Ete', '1', '—', '—']]);
             assert.match(r.det[0], /sortie( \(copie\))?\.png — identique à Photos VERDALIN\/Mariage\/sortie( \(copie\))?\.png/); assert.match(r.det[0], /deja-la\.png — déjà dans les médias/);
@@ -160,10 +160,10 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.click('dialog.idos[open] [data-idos-go]');
             await p.waitForFunction(() => !document.querySelector('dialog.idos[open]'), null, {timeout: 30000});
             await p.waitForFunction(() => /4 fichiers importés depuis « Photos VERDALIN »/.test([...document.querySelectorAll('.ui-toast')].map(x => x.textContent).join(' ')), null, {timeout: 10000});
-            assert.deepEqual(await docs(), ['Déjà là', 'naissance', 'plage', 'portrait', 'sortie']);
+            assert.deepEqual((await docs()).map(x => x.replace(' (copie)', '')), ['Déjà là', 'naissance', 'plage', 'portrait', 'sortie'], 'les doublons n’entrent pas (une des deux « sortie » seulement)');
             const sf = await p.evaluate(() => { const d = window.LCNDA_SIDE_FOLDERS.read('document'); const path = id => { const o = []; let f = d.folders.find(x => x.id === id); while (f) { o.unshift(f.name); f = d.folders.find(x => x.id === f.parent); } return o.join(' / '); };
                 return {folders: d.folders.length, of: Object.fromEntries(Object.entries(d.of).map(([k, v]) => [k, path(v)]))}; });
-            const byTitle = await p.evaluate(async () => Object.fromEntries((await window.LCNDA_APP.api('onglets', {op: 'documents'})).documents.map(d => [d.title, String(d.id)])));
+            const byTitle = await p.evaluate(async () => Object.fromEntries((await window.LCNDA_APP.api('onglets', {op: 'documents'})).documents.map(d => [d.title.replace(' (copie)', ''), String(d.id)])));
             ids = ['naissance', 'plage', 'portrait', 'sortie'].map(x => Number(byTitle[x]));
             assert.equal(sf.of[byTitle.portrait], 'Photos VERDALIN'); assert.equal(sf.of[byTitle.sortie], 'Photos VERDALIN / Mariage');
             assert.equal(sf.of[byTitle.plage], 'Photos VERDALIN / Vacances / 1962 › Ete'); assert.equal(sf.of[byTitle.naissance], 'Photos VERDALIN / Actes');

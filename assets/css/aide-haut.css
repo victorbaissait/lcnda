@@ -74,3 +74,15 @@ html.a11y-simple .screen-tool.ah-topbtn, html.is-screen-embed .screen-tool.ah-to
 .ah-pdo-go { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 8px 10px; border: 1px solid var(--line-color); background: var(--card-bg, #fff); color: var(--ink); font: inherit; cursor: pointer; border-radius: 6px; }
 .ah-pdo-go:hover, .ah-pdo-go:focus-visible { background: var(--blue-soft); border-color: var(--blue-bright, #055dff); }
 .ah-pdo-go .ah-mark { background: var(--blue-bright, #055dff); color: #fff; padding-left: 2px; box-sizing: border-box; }
+/* la case devenue « .ui-search » (UI.scan, comme sur la page FAQ) : un seul cadre */
+.ah-search:has(.ui-search) { border: 0; padding: 0; background: none; box-shadow: none; }
+.ah-search:has(.ui-search) > span[aria-hidden] { display: none; }
+.ah-search > .ui-search { flex: 1; width: 100%; }
+/* sombre (les couleurs de l'Apparence peuvent garder un fond clair dans les variables : on le dit en dur, comme .h-faq-search) */
+:root[data-theme="dark"] .ah-panel { background: #212121; color: #e8e8e8; border-color: #555; }
+:root[data-theme="dark"] .ah-search { background: #1a1a1a; border-color: #555; }
+:root[data-theme="dark"] .ah-answer, :root[data-theme="dark"] .ah-pdo-go { background: #1a1a1a; color: #e8e8e8; }
+:root[data-theme="dark"] .ah-opt:hover, :root[data-theme="dark"] .ah-opt.is-active, :root[data-theme="dark"] .ah-pdo-go:hover { background: #1a2a3d; }
+:root[data-theme="dark"] .ah-opt:is(.is-faq, .is-cat, .is-back) .ah-mark { border-color: #e8e8e8; color: #e8e8e8; }
+:root[data-theme="dark"] .ah-sec.is-faq .ah-sec-t, :root[data-theme="dark"] .ah-pdo-h.is-faq b { color: #e8e8e8; }
+:root[data-theme="dark"] .ah-sec-t, :root[data-theme="dark"] .ah-pdo-h b { color: #6fb0ff; }
