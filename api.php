@@ -1156,6 +1156,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-tx-glossaire', // 📖 Mon glossaire de l’Atelier (heritage-atelier-aides.js)
         'genealogie-tx-consignes', // ⚙️ mes consignes pour l'IA (« 🧠 Aider l'IA », heritage-transcribe-contexte.js)
         'genealogie-enquete-photo', // 🔎 Enquête photo (heritage-enquete-photo.js)
+        'genealogie-enquete-perso', 'genealogie-enquete-modeles', // 🧩 page d’une enquête à la carte : réglage par défaut des nouvelles enquêtes, mes modèles (heritage-enquete-perso.js)
         'genealogie-autour-lieu', // 🗺 Tout autour d'un lieu : rayon, quoi, vue, réglages (app-autour-lieu.js)
         'genealogie-elections', // 🗳 Élections d’autrefois
         'genealogie-gov', // 🏰 Lieux anciens GOV

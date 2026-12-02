@@ -13,8 +13,12 @@ declare(strict_types=1);
  * - 📎 pièces jointes d'une recherche négative : des images de l'app (table investigation_negative_media : seul le lien,
  *   le média reste dans l'app quand la recherche est supprimée) et un dossier de l'ordinateur (colonne folder_path : le chemin
  *   seulement, rien n'est copié ; ouvert par l'app de bureau, electron/preload.js openFolder).
+ * - 🧩 page d'une enquête à la carte (assets/js/heritage-enquete-perso.js) : blocs (ordre, largeur, plié, caché), cadres à soi,
+ *   boutons du haut, apparence, état des documents, états des pistes, champs en plus des pistes (dépôt, cote, coût, demandée le,
+ *   réponse attendue le → un rappel sur la piste), filtres gardés, blocs imprimés : un texte JSON (colonne perso de investigation_extras) ;
+ *   cotes d'archives retrouvées dans les sources de la base ; un document devenu source.
  * GET api.php?action=enquetes_plus&op=…, POST action=enquetes_plus {op, …}. Tables créées à la première utilisation.
- * Essai : tests/test-audit-enquetes.js
+ * Essais : tests/test-audit-enquetes.js, tests/test-enquete-perso.js
  */
 
 function enqp_ensure(PDO $pdo): void
@@ -22,7 +26,7 @@ function enqp_ensure(PDO $pdo): void
     static $done = false; if ($done) { return; }
     $pdo->exec("CREATE TABLE IF NOT EXISTS investigation_extras (investigation_id INTEGER PRIMARY KEY, conclusion TEXT NOT NULL DEFAULT '', proof TEXT NOT NULL DEFAULT '',
         kept_item_ids TEXT NOT NULL DEFAULT '', concluded_at TEXT NOT NULL DEFAULT '', seconds INTEGER NOT NULL DEFAULT 0, chrono_started TEXT NOT NULL DEFAULT '',
-        updated_at TEXT DEFAULT CURRENT_TIMESTAMP)");
+        updated_at TEXT DEFAULT CURRENT_TIMESTAMP, perso TEXT NOT NULL DEFAULT '')");
     $pdo->exec("CREATE TABLE IF NOT EXISTS investigation_negatives (id INTEGER PRIMARY KEY AUTOINCREMENT, investigation_id INTEGER NOT NULL, repository TEXT NOT NULL DEFAULT '',
         cote TEXT NOT NULL DEFAULT '', year_from INTEGER NOT NULL DEFAULT 0, year_to INTEGER NOT NULL DEFAULT 0, searched_on TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '',
         created_at TEXT DEFAULT CURRENT_TIMESTAMP)");
@@ -33,6 +37,9 @@ function enqp_ensure(PDO $pdo): void
     $pdo->exec("CREATE INDEX IF NOT EXISTS idx_inv_neg_media ON investigation_negative_media(media_id)");
     $cols = array_column($pdo->query('PRAGMA table_info(investigation_negatives)')->fetchAll(PDO::FETCH_ASSOC), 'name');
     if (!in_array('folder_path', $cols, true)) { $pdo->exec("ALTER TABLE investigation_negatives ADD COLUMN folder_path TEXT NOT NULL DEFAULT ''"); }
+    // 🧩 la page à la carte : un texte JSON par enquête (heritage-enquete-perso.js)
+    $cols = array_column($pdo->query('PRAGMA table_info(investigation_extras)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    if (!in_array('perso', $cols, true)) { $pdo->exec("ALTER TABLE investigation_extras ADD COLUMN perso TEXT NOT NULL DEFAULT ''"); }
     $done = true;
 }
 
@@ -47,6 +54,7 @@ function enqp_extras(PDO $pdo, int $id): array
     $s = $pdo->prepare('SELECT * FROM investigation_extras WHERE investigation_id=?'); $s->execute([$id]);
     $r = $s->fetch(PDO::FETCH_ASSOC) ?: ['investigation_id' => $id, 'conclusion' => '', 'proof' => '', 'kept_item_ids' => '', 'concluded_at' => '', 'seconds' => 0, 'chrono_started' => ''];
     $r['seconds'] = (int) $r['seconds'];
+    $r['perso'] = enqp_perso_decode((string) ($r['perso'] ?? ''));
     $r['kept_item_ids'] = array_values(array_filter(array_map('intval', explode(',', (string) $r['kept_item_ids']))));
     $r['running'] = $r['chrono_started'] !== '';
     $r['elapsed'] = $r['seconds'] + ($r['running'] ? max(0, time() - (int) strtotime((string) $r['chrono_started'])) : 0);
@@ -61,6 +69,94 @@ function enqp_upsert(PDO $pdo, int $id, array $set): void
     foreach ($set as $k => $v) { $cols[] = "$k=?"; $vals[] = $v; }
     $vals[] = $id;
     $pdo->prepare('UPDATE investigation_extras SET ' . implode(',', $cols) . ',updated_at=CURRENT_TIMESTAMP WHERE investigation_id=?')->execute($vals);
+}
+
+/* ── 🧩 la page à la carte ── */
+function enqp_perso_decode(string $json)
+{
+    if ($json === '') { return new stdClass(); }
+    $v = json_decode($json, true);
+    return is_array($v) && $v ? $v : new stdClass();
+}
+
+function enqp_perso(PDO $pdo, int $id): array
+{
+    $v = enqp_extras($pdo, $id)['perso'];
+    return is_array($v) ? $v : [];
+}
+
+function enqp_perso_store(PDO $pdo, int $id, array $perso): void
+{
+    $json = $perso ? json_encode($perso, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : '';
+    if ($json === false) { throw new RuntimeException('Réglages illisibles.'); }
+    if (strlen($json) > 400000) { throw new RuntimeException('Trop de contenu dans les cadres de cette enquête.'); }
+    enqp_upsert($pdo, $id, ['perso' => $json]);
+}
+
+/** une date AAAA-MM-JJ, ou rien */
+function enqp_ymd($v): string
+{
+    $v = trim((string) $v);
+    return preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) ? $v : '';
+}
+
+/** les champs en plus d'une piste, propres */
+function enqp_item_fields(array $f): array
+{
+    $t = static fn($k, $n = 200) => mb_substr(trim((string) ($f[$k] ?? '')), 0, $n);
+    $out = ['depot' => $t('depot'), 'cote' => $t('cote', 120), 'cost' => $t('cost', 40), 'asked' => enqp_ymd($f['asked'] ?? ''), 'due' => enqp_ymd($f['due'] ?? ''),
+        'place_id' => max(0, (int) ($f['place_id'] ?? 0)), 'place' => $t('place'), 'answered' => !empty($f['answered']) ? 1 : 0];
+    if (isset($f['st'])) { $out['st'] = mb_substr(preg_replace('/[^a-z0-9_]/', '', strtolower((string) $f['st'])) ?? '', 0, 40); }
+    return array_filter($out, static fn($v) => $v !== '' && $v !== 0);
+}
+
+/** 🗺 les lieux des pistes (pour la vue « Carte ») : celui choisi dans les champs de la piste, sinon celui de l'événement relié */
+function enqp_item_places(PDO $pdo, int $id): array
+{
+    $out = [];
+    try {
+        $perso = enqp_perso($pdo, $id); $want = [];
+        foreach ((array) ($perso['items'] ?? []) as $iid => $f) { if (is_array($f) && (int) ($f['place_id'] ?? 0) > 0) { $want[(int) $iid] = (int) $f['place_id']; } }
+        $s = $pdo->prepare('SELECT ii.id, e.place_id FROM investigation_items ii JOIN events e ON e.id=ii.linked_event_id WHERE ii.investigation_id=? AND ii.linked_event_id>0 AND e.place_id IS NOT NULL'); $s->execute([$id]);
+        foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) { if (!isset($want[(int) $r['id']])) { $want[(int) $r['id']] = (int) $r['place_id']; } }
+        if (!$want) { return []; }
+        $pl = $pdo->prepare('SELECT id, name, latitude, longitude FROM places WHERE id=?');
+        foreach ($want as $iid => $pid) {
+            $pl->execute([$pid]); $r = $pl->fetch(PDO::FETCH_ASSOC);
+            if ($r && $r['latitude'] !== null && $r['longitude'] !== null && $r['latitude'] !== '' ) { $out[$iid] = ['id' => (int) $r['id'], 'name' => (string) $r['name'], 'lat' => (float) $r['latitude'], 'lon' => (float) $r['longitude']]; }
+        }
+    } catch (Throwable $_) { return []; }
+    return $out;
+}
+
+/** les cotes : la source de la base qui porte cette cote (et son service d'archives) */
+function enqp_cote_lookup(PDO $pdo, array $cotes): array
+{
+    $cotes = array_slice(array_values(array_unique(array_filter(array_map(static fn($c) => mb_substr(trim((string) $c), 0, 80), $cotes)))), 0, 60);
+    if (!$cotes) { return []; }
+    $cols = array_column($pdo->query('PRAGMA table_info(sources)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    $hasCote = in_array('archive_cote', $cols, true); $hasSvc = in_array('archive_service_id', $cols, true);
+    $hasSvcT = (bool) $pdo->query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='archive_services'")->fetchColumn();
+    $rows = $pdo->query('SELECT id, title, publication, text' . ($hasCote ? ', archive_cote' : '') . ($hasSvc ? ', archive_service_id' : '') . ' FROM sources ORDER BY id DESC LIMIT 20000')->fetchAll(PDO::FETCH_ASSOC);
+    $out = [];
+    foreach ($cotes as $c) {
+        $k = enqp_cote_key($c); if (strlen($k) < 2) { continue; }
+        $hit = null;
+        foreach ($rows as $r) {
+            $own = $hasCote ? enqp_cote_key((string) $r['archive_cote']) : '';
+            if ($own !== '' && $own === $k) { $hit = $r; break; }
+        }
+        if (!$hit) {
+            $chars = preg_split('//u', (string) preg_replace('/\s+/u', '', mb_strtolower($c)), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+            $re = '/(^|[^a-z0-9])' . implode('\s*', array_map(static fn($ch) => preg_quote($ch, '/'), $chars)) . '($|[^a-z0-9])/u';
+            foreach ($rows as $r) { if (@preg_match($re, mb_strtolower($r['title'] . ' ' . $r['publication'] . ' ' . $r['text']))) { $hit = $r; break; } }
+        }
+        if (!$hit) { continue; }
+        $svc = null;
+        if ($hasSvc && $hasSvcT && !empty($hit['archive_service_id'])) { $s = $pdo->prepare('SELECT id, name, short_name FROM archive_services WHERE id=?'); $s->execute([(int) $hit['archive_service_id']]); $svc = $s->fetch(PDO::FETCH_ASSOC) ?: null; }
+        $out[$c] = ['source' => ['id' => (int) $hit['id'], 'title' => (string) $hit['title']], 'service' => $svc ? ['id' => (int) $svc['id'], 'name' => (string) ($svc['short_name'] ?: $svc['name'])] : null];
+    }
+    return $out;
 }
 
 /** la cote « AD19 - 4 E 272/12 » et « ad 19 4e272/12 » sont la même : lettres et chiffres seulement, en minuscules */
@@ -129,8 +225,9 @@ function enqp_get(PDO $pdo, array $q): array
 {
     enqp_ensure($pdo);
     $op = (string) ($q['op'] ?? '');
-    if ($op === 'detail') { $id = safe_int($q['id'] ?? 0); return ['extras' => enqp_extras($pdo, $id), 'negatives' => enqp_negatives($pdo, $id)]; }
+    if ($op === 'detail') { $id = safe_int($q['id'] ?? 0); return ['extras' => enqp_extras($pdo, $id), 'negatives' => enqp_negatives($pdo, $id), 'places' => (object) enqp_item_places($pdo, $id)]; }
     if ($op === 'check_negative') { return enqp_check_negative($pdo, $q); }
+    if ($op === 'cotes') { $c = $q['cotes'] ?? ''; return ['found' => (object) enqp_cote_lookup($pdo, is_array($c) ? $c : explode('|', (string) $c))]; }
     if ($op === 'times') { // le temps passé de chaque enquête (la liste)
         $out = [];
         foreach ($pdo->query('SELECT investigation_id FROM investigation_extras')->fetchAll(PDO::FETCH_COLUMN) as $id) { $e = enqp_extras($pdo, (int) $id); $out[(int) $id] = ['elapsed' => $e['elapsed'], 'running' => $e['running'], 'concluded' => $e['conclusion'] !== '']; }
@@ -248,6 +345,76 @@ function enqp_post(PDO $pdo, array $d): array
             $pdo->prepare('INSERT OR IGNORE INTO investigation_media_items(investigation_media_id, investigation_item_id) VALUES(?,?)')->execute([$lid, $iid]);
             return ['ok' => true];
         }
+        case 'perso_save': { // 🧩 la page à la carte d'une enquête (tout le réglage ; « before » pour ↶ Annuler)
+            $needInv();
+            $before = enqp_perso($pdo, $id);
+            $p = $d['perso'] ?? [];
+            if (is_string($p)) { $p = json_decode($p, true); }
+            if (!is_array($p)) { $p = []; }
+            enqp_perso_store($pdo, $id, $p);
+            return ['perso' => enqp_extras($pdo, $id)['perso'], 'before' => $before ?: new stdClass()];
+        }
+        case 'set_text': { // ✎ la question, ce que je sais, les documents : écrits sur la page
+            $needInv();
+            $field = (string) ($d['field'] ?? '');
+            if (!in_array($field, ['question', 'known_facts', 'documents'], true)) { throw new RuntimeException('Champ inconnu.'); }
+            $s = $pdo->prepare("SELECT $field FROM investigations WHERE id=?"); $s->execute([$id]); $before = (string) $s->fetchColumn();
+            $value = mb_substr(str_replace("\r\n", "\n", (string) ($d['value'] ?? '')), 0, 60000);
+            $pdo->prepare("UPDATE investigations SET $field=?, updated_at=CURRENT_TIMESTAMP WHERE id=?")->execute([$value, $id]);
+            if (function_exists('log_change')) { log_change($pdo, 'investigation', $id, 'update', 'Enquête : ' . $field, [$field => $before], [$field => $value]); }
+            return ['before' => $before, 'value' => $value];
+        }
+        case 'item_fields': { // 📋 les champs en plus d'une piste ; « réponse attendue le » → un rappel sur la piste (s'il n'y en a pas déjà un)
+            $needInv();
+            $iid = safe_int($d['item_id'] ?? 0);
+            $s = $pdo->prepare('SELECT * FROM investigation_items WHERE id=? AND investigation_id=?'); $s->execute([$iid, $id]); $item = $s->fetch(PDO::FETCH_ASSOC);
+            if (!$item) { throw new RuntimeException('Piste introuvable.'); }
+            $perso = enqp_perso($pdo, $id);
+            $items = is_array($perso['items'] ?? null) ? $perso['items'] : [];
+            $beforeFields = $items[(string) $iid] ?? new stdClass();
+            $f = enqp_item_fields(is_array($d['fields'] ?? null) ? $d['fields'] : []);
+            if (!empty($d['keep_st']) && is_array($beforeFields) && isset($beforeFields['st']) && !isset($f['st'])) { $f['st'] = $beforeFields['st']; }
+            if ($f) { $items[(string) $iid] = $f; } else { unset($items[(string) $iid]); }
+            $perso['items'] = $items ?: new stdClass();
+            enqp_perso_store($pdo, $id, $perso);
+            $beforeRem = ['reminder_mode' => (string) $item['reminder_mode'], 'reminder_due_at' => (string) $item['reminder_due_at'], 'reminder_done' => (int) $item['reminder_done']];
+            $reminder = false;
+            $due = $f['due'] ?? '';
+            if ($due !== '' && empty($f['answered']) && ((string) $item['reminder_mode'] === 'none' || (string) $item['reminder_due_at'] === '' || !empty($d['set_reminder']))) {
+                $pdo->prepare("UPDATE investigation_items SET reminder_mode='on', reminder_due_at=?, reminder_done=0 WHERE id=?")->execute([$due, $iid]);
+                $reminder = true;
+            }
+            $pdo->prepare('UPDATE investigations SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$id]);
+            return ['fields' => $f ?: new stdClass(), 'before' => $beforeFields, 'before_reminder' => $beforeRem, 'reminder' => $reminder, 'overdue' => $due !== '' && $due < date('Y-m-d') && empty($f['answered'])];
+        }
+        case 'item_reminder_restore': { // ↶ le rappel d'avant
+            $iid = safe_int($d['item_id'] ?? 0); $r = is_array($d['reminder'] ?? null) ? $d['reminder'] : [];
+            $mode = in_array($r['reminder_mode'] ?? 'none', ['none', 'on', 'before', 'after'], true) ? $r['reminder_mode'] : 'none';
+            $pdo->prepare('UPDATE investigation_items SET reminder_mode=?, reminder_due_at=?, reminder_done=? WHERE id=?')->execute([$mode, enqp_ymd($r['reminder_due_at'] ?? ''), (int) ($r['reminder_done'] ?? 0) ? 1 : 0, $iid]);
+            return ['ok' => true];
+        }
+        case 'doc_to_source': { // 📚 « → en faire une source » : une source de la base, reliée à la personne de l'enquête
+            $needInv();
+            $s = $pdo->prepare('SELECT person_id FROM investigations WHERE id=?'); $s->execute([$id]); $pid = (int) $s->fetchColumn();
+            $title = mb_substr(safe_text($d['title'] ?? ''), 0, 300); $url = safe_text($d['url'] ?? '');
+            if ($title === '') { throw new RuntimeException('Donne un nom à la source.'); }
+            if ($url !== '' && (!filter_var($url, FILTER_VALIDATE_URL) || !in_array(parse_url($url, PHP_URL_SCHEME), ['http', 'https'], true))) { $url = ''; }
+            $pdo->prepare("INSERT INTO sources(title, url, text) VALUES(?,?,?)")->execute([$title, $url, mb_substr(safe_text($d['note'] ?? ''), 0, 4000)]);
+            $sid = (int) $pdo->lastInsertId();
+            $cols = array_column($pdo->query('PRAGMA table_info(sources)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+            if (in_array('source_type', $cols, true)) { $pdo->prepare('UPDATE sources SET source_type=? WHERE id=?')->execute([$url !== '' ? 'internet' : 'archive', $sid]); }
+            $cote = mb_substr(safe_text($d['cote'] ?? ''), 0, 120);
+            if ($cote !== '' && in_array('archive_cote', $cols, true)) { $pdo->prepare('UPDATE sources SET archive_cote=? WHERE id=?')->execute([$cote, $sid]); }
+            if ($pid) { $pdo->prepare("INSERT INTO source_links(entity_type, entity_id, source_record_id, page, note) VALUES('person',?,?,'',?)")->execute([$pid, $sid, mb_substr(safe_text($d['link_note'] ?? ''), 0, 300)]); }
+            if (function_exists('log_change')) { log_change($pdo, 'source', $sid, 'create', 'Source « ' . $title . ' » (depuis une enquête)'); }
+            return ['id' => $sid];
+        }
+        case 'undo_source': { // ↶ la source faite depuis un document (seulement si personne d'autre ne la cite)
+            $sid = safe_int($d['source_id'] ?? 0);
+            $pdo->prepare('DELETE FROM source_links WHERE source_record_id=?')->execute([$sid]);
+            $pdo->prepare('DELETE FROM sources WHERE id=?')->execute([$sid]);
+            return ['ok' => true];
+        }
         case 'duplicate': { // ⧉ question, personnes, pistes (sans les pièces ni le temps)
             $needInv();
             $s = $pdo->prepare('SELECT * FROM investigations WHERE id=?'); $s->execute([$id]); $inv = $s->fetch(PDO::FETCH_ASSOC);
@@ -256,6 +423,8 @@ function enqp_post(PDO $pdo, array $d): array
             $new = (int) $pdo->lastInsertId();
             $pdo->prepare('INSERT OR IGNORE INTO investigation_persons(investigation_id, person_id, role) SELECT ?, person_id, role FROM investigation_persons WHERE investigation_id=?')->execute([$new, $id]);
             $pdo->prepare("INSERT INTO investigation_items(investigation_id, kind, title, url, notes, status) SELECT ?, kind, title, url, notes, status FROM investigation_items WHERE investigation_id=? ORDER BY id")->execute([$new, $id]);
+            $perso = enqp_perso($pdo, $id); unset($perso['items'], $perso['docs']); // 🧩 la page à la carte suit (pas l'état des documents ni les champs des pistes)
+            if ($perso) { enqp_perso_store($pdo, $new, $perso); }
             if (function_exists('log_change')) { log_change($pdo, 'investigation', $new, 'create', 'Enquête « ' . $title . ' » (copie)'); }
             return ['id' => $new];
         }
