@@ -34,7 +34,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/recueil-etat.css?v=12">
     <link rel="stylesheet" href="assets/css/transcription-actes.css?v=15">
     <link rel="stylesheet" href="assets/css/heritage-diagram-genea.css?v=2">
-    <link rel="stylesheet" href="assets/css/heritage-diagram-cartes.css?v=3">
+    <link rel="stylesheet" href="assets/css/heritage-diagram-cartes.css?v=4">
     <link rel="stylesheet" href="assets/css/heritage-diagram-more.css?v=1">
     <link rel="stylesheet" href="assets/css/heritage-diagram-famille.css?v=1">
     <link rel="stylesheet" href="assets/css/heritage-diagram-adn-chiffres.css?v=2">
@@ -200,8 +200,8 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/editeurs.css?v=4">
     <link rel="stylesheet" href="assets/css/versions.css?v=2">
     <link rel="stylesheet" href="assets/css/premier.css?v=2">
-    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=45" id="lc-frame-css" media="not all">
-    <link rel="stylesheet" href="assets/css/designs-gen.css?v=90" id="lc-designs-gen" media="not all">
+    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=46" id="lc-frame-css" media="not all">
+    <link rel="stylesheet" href="assets/css/designs-gen.css?v=91" id="lc-designs-gen" media="not all">
     <link rel="stylesheet" href="assets/css/designs.css?v=15">
     <link rel="stylesheet" href="assets/css/a-trier.css?v=1">
     <link rel="stylesheet" href="assets/css/colonne-espacement.css?v=2">
@@ -1284,7 +1284,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-verrou.js?v=9" defer></script>
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
 <script src="assets/js/app-indicateurs.js?v=2" defer></script>
-<script src="assets/js/app-picker.js?v=33" defer></script>
+<script src="assets/js/app-picker.js?v=34" defer></script>
 <script src="assets/js/app-lieux-doublons.js?v=2" defer></script>
 <script src="assets/js/app-media-picker.js?v=5" defer></script>
 <script src="assets/js/app-piece-archives.js?v=10" defer></script>
@@ -1548,7 +1548,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-diagram-ensembles.js?v=1" defer></script><!-- ⭐ Favoris, mes ensembles, onglets de la galerie des diagrammes -->
 <script src="assets/js/heritage-graphs.js?v=8" defer></script>
 <script src="assets/js/heritage-diagram-chiffres.js?v=6" defer></script>
-<script src="assets/js/heritage-diagram-cartes.js?v=21" defer></script>
+<script src="assets/js/heritage-diagram-cartes.js?v=22" defer></script>
 <script src="assets/js/heritage-diagram-more.js?v=9" defer></script>
 <script src="assets/js/heritage-diagram-famille.js?v=6" defer></script>
 <script src="assets/js/heritage-diagram-vie.js?v=5" defer></script>
@@ -1564,7 +1564,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-diagram-cartes-plus6.js?v=3" defer></script><!-- 🗺️ vague 6 : anamorphoses (formes étirées, réduites sur place, temps de trajet) -->
 <script src="assets/js/heritage-diagram-cartes-plus7.js?v=6" defer></script><!-- 🗺️ vague 7 : semis de points, courbes de niveau, surface lissée, petits graphiques, trois chiffres, zones d’influence, plus présent qu’attendu -->
 <script src="assets/js/heritage-diagram-cartes-plus8.js?v=2" defer></script><!-- 🗺️ vague 8 : précision des lieux, variantes d’un nom, archives disponibles, documents et photos, carte en 3D, flux animés -->
-<script src="assets/js/heritage-diagram-cartes-plus9.js?v=4" defer></script><!-- 🗺️ vague 9 : carte aux drapeaux, parcours GPS -->
+<script src="assets/js/heritage-diagram-cartes-plus9.js?v=5" defer></script><!-- 🗺️ vague 9 : carte aux drapeaux, parcours GPS -->
 <script src="assets/js/heritage-diagram-graphique.js?v=17" defer></script>
 <script src="assets/js/heritage-diagram-nouveaux.js?v=7" defer></script>
 <script src="assets/js/heritage-diagram-manquants.js?v=3" defer></script>

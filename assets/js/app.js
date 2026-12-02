@@ -386,6 +386,7 @@
         'genealogie-accessibilite', // ♿ Accessibilité (app-access.js)
         'genealogie-audio-quick-design','genealogie-audio-fx-presets', // 🎧 ⚡ Son rapide : le design choisi, et les réglages du son enregistrés (heritage-audio-quick.js)
         'genealogie-accord', // ✍️ Accord des mots pour les fiches ni homme ni femme (app-accord.js)
+        'genealogie-cadres-app', // 🖌 Cadres de l’app : trait, coins et ombre de tous les cadres (heritage-cadres.js)
         'genealogie-design-custom-presets','genealogie-avatar-shapes','genealogie-person-header','genealogie-topbar-buttons', // ✎ Mes thèmes (qu’un design peut choisir), formes des avatars, en-tête des fiches
         'genealogie-arbre-dit', // 🌳 Ce que dit l’arbre : les réglages de chaque carte (app-lot-o-arbre.js)
         'genealogie-diagram-grilles', // 🔲 Carte en grille : mes grilles à moi (« Ma propre grille », heritage-diagram-cartes-plus3.js)
@@ -2453,7 +2454,8 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         // ✎ Mes thèmes : couleur du texte, couleur et épaisseur des traits qui entourent (assets/css/apparence-traits.css)
         {const root=document.documentElement,mine=!Object.hasOwn(BUILTIN_DESIGN_PRESETS,design.preset)&&Object.hasOwn(presets,design.preset)?preset:null,frame=!!mine&&(mine.line!==mine.ink||mine.lineW!==2);
             if(mine)root.style.setProperty('--ink',mine.ink);else root.style.removeProperty('--ink');
-            root.classList.toggle('lc-frame',frame);if(frame){root.style.setProperty('--lc-frame-color',mine.line);root.style.setProperty('--lc-frame-k',String(mine.lineW/2));const sheet=document.getElementById('lc-frame-css');if(sheet)sheet.media='all';}}
+            root.classList.toggle('lc-frame',frame);if(frame){root.style.setProperty('--lc-frame-color',mine.line);root.style.setProperty('--lc-frame-k',String(mine.lineW/2));const sheet=document.getElementById('lc-frame-css');if(sheet)sheet.media='all';}
+            window.LCNDA_EXT?.cadres?.app?.apply?.({themeFrame:frame});} // 🖌 Cadres de l’app (heritage-cadres.js) : trait, style, coins et ombre de tous les cadres, par-dessus le thème
         document.documentElement.lang=window.LCNDA_I18N?window.LCNDA_I18N.lang:'fr'; // 🌐 la langue choisie (app-i18n.js)
         // Agencement : menu des onglets en haut ou en bas, colonne latérale à gauche ou à droite
         // 🧩 Fond des pages (app-fond.js) : le motif, sa couleur, les pages concernées ; « grid » = 'off' (Uni) pour les anciens réglages

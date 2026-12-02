@@ -1069,7 +1069,7 @@ function website_cadres_css(array $site): string
     if ($all) { $out[] = '[data-lc-block]{' . cadre_inline($all, true) . '}'; }
     $seen = [];
     foreach ($site['pages'] ?? [] as $p) {
-        if (!preg_match_all('#\sdata-cadre\s*=\s*"([^"]{1,200})"#i', (string) ($p['html'] ?? ''), $mm)) { continue; }
+        if (!preg_match_all('#\sdata-cadre\s*=\s*"([^"]{1,400})"#i', (string) ($p['html'] ?? ''), $mm)) { continue; }
         foreach ($mm[1] as $raw) {
             $st = cadre_from_attr($raw); $a = cadre_to_attr($st);
             if ($a === '' || isset($seen[$a])) { continue; }

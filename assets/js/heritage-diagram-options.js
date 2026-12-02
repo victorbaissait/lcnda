@@ -218,7 +218,7 @@
         'app:birth_countries': 'births_country', 'app:death_countries': 'deaths_country', 'app:sex_distribution': 'sex', 'app:birth_years': 'births_decade', 'app:death_years': 'deaths_decade',
         'app:age_at_death': 'age_death', 'app:death_causes': 'causes', 'app:children_per_family': 'kids'};
     const DEF = {what: 'persons', distinct: false, rules: [], match: 'all', pop: '', root: 0, gens: 0, label: 0, list: 0, search: '', ids: '', from: '', to: '', by: 'last_name', series: '', sort: '', limit: 15, others: true, empty: false, unit: 'count', value: '', live: false, more: [], cert: '', mval: ''};
-    const ORDER = ['what', 'distinct', 'rules', 'pop', 'period', 'by', 'series', 'more', 'sort', 'limit', 'others', 'empty', 'unit', 'live'];
+    const ORDER = ['what', 'distinct', 'pop', 'rules', 'period', 'by', 'series', 'more', 'sort', 'limit', 'others', 'empty', 'unit', 'live'];
     const COUNT_ONLY = ['what', 'distinct', 'rules', 'pop', 'period', 'by', 'series', 'more']; // ce qui demande « Compter dans ma base »
 
     /** q complet et propre (valeurs connues seulement) */
@@ -277,6 +277,9 @@
             if (q.pop === 'people') out.dg_ids = q.ids;
         }
         if (period) { const f = fromYear(q.from), t = toYear(q.to); if (f !== null) out.dg_from = f; if (t !== null) out.dg_to = t; }
+        // « ＋ Ajouter un critère » : avec le groupe, pour toutes les données de diagrammes (lib/diagram_options.php → criteria_clean, criteria_person_ids)
+        const rules = (Array.isArray(q.rules) ? q.rules : []).filter(r => !ext.criteria?.useful || ext.criteria.useful(r));
+        if (rules.length) { out.dg_rules = JSON.stringify(rules); out.dg_match = q.match === 'any' ? 'any' : 'all'; }
         return out;
     }
     function params(q0) {
@@ -326,12 +329,13 @@
     /* ─── « ＋ Critère » : les mêmes critères que Mes listes et les Distributions (lib/my_lists.php, ext.listRuleRowHtml) ─── */
     let ruleMeta = null, ruleMetaP = null; // types d'événements et étiquettes, pour les lignes de critères
     const loadRuleMeta = () => ruleMeta ? Promise.resolve(ruleMeta) : (ruleMetaP ||= (A().state?.statsRuleMeta ? Promise.resolve(A().state.statsRuleMeta) : A().api('my_lists')).then(m => { ruleMeta = m; return m; }).catch(() => { ruleMetaP = null; return null; }));
-    const RULE_DEF = {gender: 'female', living: 'deceased', of_person: 'ancestors'};
-    const ruleRows = rules => ruleMeta && ext.listRuleRowHtml ? rules.map((r, i) => ext.listRuleRowHtml(r, i, 'persons', ruleMeta)).join('') : '';
-    const rulesBlock = q => `<div class="h-dgo-row h-dgo-rules" data-dgo-row="rules">${lab('rules', 'Seulement les personnes…')}<div class="h-dgo-rulebox">
+    /** le bloc « ＋ Ajouter un critère » : le composant commun (heritage-more.js, ext.criteria), sous « Groupe de personnes » */
+    const rulesBlock = q => ext.criteria ? `<div class="h-dgo-row h-dgo-rules" data-dgo-row="rules">${lab('rules', 'Seulement les personnes…')}<div class="h-dgo-rulebox" data-dgo-rules data-rules="${esc(JSON.stringify(q.rules))}">${ext.criteria.html({rules: q.rules, match: q.match}, {addAttrs: 'data-dgo-addrule', matchClass: 'h-dgo-match'})}</div></div>`
+        // sans le composant (bac à sable des essais) : les mêmes champs, sans lignes
+        : `<div class="h-dgo-row h-dgo-rules" data-dgo-row="rules">${lab('rules', 'Seulement les personnes…')}<div class="h-dgo-rulebox">
         <label class="h-dgo-match" ${q.rules.length > 1 ? '' : 'hidden'}>${i18n('qui ont', {ctx: 'critere'})} <select data-dgo="match">${opt([['all', 'tous ces critères (ET)'], ['any', 'au moins un de ces critères (OU)']], q.match)}</select></label>
-        <div class="h-dgo-rulelist" data-dgo-rules data-rules="${esc(JSON.stringify(q.rules))}">${ruleRows(q.rules)}</div>
-        <label class="h-dgo-addrule">＋ Critère <select data-dgo-addrule><option value="">choisir… (métier, enfants, lieu, période…)</option>${ext.ruleOptionsHtml ? ext.ruleOptionsHtml('pe') : ''}</select></label></div></div>`;
+        <div class="h-dgo-rulelist" data-dgo-rules data-rules="${esc(JSON.stringify(q.rules))}"></div>
+        <label class="h-dgo-addrule">＋ Critère <select data-dgo-addrule><option value="">choisir… (métier, enfants, lieu, période…)</option></select></label></div></div>`;
     /** un critère en clair : « métier « bûcheron » », « ayant 3 enfants », « nés à « Pernay » » */
     function ruleText(r) {
         const v = r.value ? String(r.value) : '';
@@ -346,7 +350,19 @@
         const OR = ` ${i18n('ou', {ctx: 'liste'})} `;
         const types = () => (ruleMeta?.event_types || []).filter(t => (r.values || []).map(Number).includes(Number(t.id))).map(t => String(t.label).toLowerCase()).join(OR);
         let t = '';
+        const SECT = Object.fromEntries((ext.criteria?.SECTORS || []).map(([k, l]) => [k, String(l).replace(/^\S+\s/, '')]));
+        if (['filled', 'empty'].includes(r.op)) { const L = String(ext.listRules?.()?.[r.field]?.pe || r.field).replace(/\s*\(.*\)\s*$/, '').replace(/ contient$/, '').toLowerCase();
+            t = r.op === 'filled' ? i18n('{champ} renseigné', {champ: L}) : i18n('{champ} vide', {champ: L}); return r.not ? i18n('sauf {x}', {x: t, ctx: 'critere'}) : t; }
         switch (r.field) {
+            case 'trade_sector': t = r.value && i18n('métier du secteur « {v} »', {v: i18n(SECT[r.value] || r.value)}); break;
+            case 'age_first_marriage': t = range(' ans') && i18n('mariés la première fois {r}', {r: range(' ans')}); break;
+            case 'marriage_place': t = v && i18n('mariés à « {v} »', {v}); break;
+            case 'religion': t = v && i18n('religion « {v} »', {v}); break;
+            case 'has_source': t = i18n('avec une source'); break;
+            case 'lineage': t = r.value === 'mat' ? i18n('côté mère (lignée maternelle)') : i18n('côté père (lignée paternelle)'); break;
+            case 'migrant': t = i18n('nés ailleurs que là où ils sont morts'); break;
+            case 'signed': t = r.value === 'no' ? i18n('qui n’ont pas signé') : i18n('qui ont signé'); break;
+            case 'in_list': t = (ruleMeta?.lists || []).filter(x => (r.values || []).map(Number).includes(Number(x.id))).map(x => x.name).join(OR); t = t && i18n('dans la liste « {v} »', {v: t}); break;
             case 'occupation': t = v && i18n('métier « {v} »', {v}); break;
             case 'last_name': t = v && i18n('nom « {v} »', {v}); break;
             case 'first_name': t = v && i18n('prénom « {v} »', {v}); break;
@@ -394,7 +410,7 @@
                 if (!cfg.locked && !cfg.noSaved) rows.push(savedRow());
             }
             if (k === 'more' && !cfg.locked) rows.push(moreBlock(q));
-            if (k === 'rules' && !cfg.locked) rows.push(rulesBlock(q));
+            if (k === 'rules' && !cfg.locked) rows.push(rulesBlock(q)); // sous « Groupe de personnes » (ORDER)
             if (k === 'distinct') rows.push(toggle('distinct', 'Compter chaque personne une seule fois', q.distinct, dis('distinct')).replace('data-dgo-row="distinct"', `data-dgo-row="distinct" ${['baptisms', 'burials', 'events'].includes(q.what) ? '' : 'hidden'}`));
             if (k === 'pop') {
                 rows.push(`<label class="h-dgo-row" data-dgo-row="pop">${lab('pop', 'Groupe de personnes')}<select data-dgo="pop" ${dis('pop')}>${opt(POP, q.pop)}</select></label>`);
@@ -438,10 +454,12 @@
         if (box.querySelector('[data-dgo-row="label"]')) q.label = Number(hid('dgo_label')) || 0;
         if (box.querySelector('[data-dgo-row="list"]')) q.list = Number(hid('dgo_list')) || 0;
         if (box.querySelector('[data-dgo-row="people"]')) q.ids = hid('dgo_ids');
-        if (box.querySelector('[data-dgo-rules]')) { q.rules = clone(box._rules || rulesOf(box)); q.match = v('match')?.value === 'any' ? 'any' : 'all'; }
+        if (box.querySelector('[data-dgo-rules]')) { const c = critOf(box); if (c) { const x = c.get(); q.rules = x.rules; q.match = x.match; } else { q.rules = clone(box._rules || rulesOf(box)); q.match = v('match')?.value === 'any' ? 'any' : 'all'; } }
         Object.assign(q, box._names || {});
         return norm(q);
     }
+    /** le composant des critères du bloc (ext.criteria), relié à la première lecture */
+    const critOf = box => { const h = box.querySelector('[data-dgo-rules]'); if (!h || !ext.criteria) return null; return h.querySelector('[data-crit]')?._crit || ext.criteria.bind(h); };
     const rulesOf = box => { try { const r = JSON.parse(box.querySelector('[data-dgo-rules]')?.dataset.rules || '[]'); return Array.isArray(r) ? r : []; } catch (_) { return []; } };
     /** la période et le groupe sont-ils remplis comme il faut ? (K1 : le champ fautif encadré, la phrase dessous) */
     function check(box) {
@@ -481,7 +499,7 @@
         const b = box.querySelector('[data-dgo="by"]'); if (b) b.dataset.what = '';
         refresh(box); set('mval', q.mval); if (q.unit) set('unit', q.unit);
         if (q.root) { const pk = box.querySelector('input[name="dgo_root"]')?.closest('.pk'); if (pk) try { PK().pickerSet(pk, q.root); } catch (_) {} }
-        if (box.querySelector('[data-dgo-rules]')) { box._rules = clone(q.rules); const m = box.querySelector('[data-dgo="match"]'); if (m) m.value = q.match; loadRuleMeta().then(() => { const list = box.querySelector('[data-dgo-rules]'); if (list) list.innerHTML = ruleRows(box._rules); const mm = box.querySelector('.h-dgo-match'); if (mm) mm.hidden = box._rules.length < 2; }); }
+        if (box.querySelector('[data-dgo-rules]')) { const c = critOf(box); if (c) c.set({rules: q.rules, match: q.match}, {silent: true, keepHistory: true}); else box._rules = clone(q.rules); }
         if (box.querySelector('[data-dgo-morelist]')) { box._more = clone(q.more); box._paintMore?.(); }
     }
     /** relie le bloc : chaque changement → onChange(q) */
@@ -489,21 +507,8 @@
         if (!box) return;
         box._cfg = cfg; box._names = box._names || {};
         const fire = () => { refresh(box); onChange?.(read(box)); };
-        // « ＋ Critère » : la liste des critères est gardée sur le bloc (box._rules), chaque ligne relue à chaque changement
-        const list = box.querySelector('[data-dgo-rules]');
-        if (list) {
-            box._rules = rulesOf(box);
-            const paintRules = () => { list.innerHTML = ruleRows(box._rules); const m = box.querySelector('.h-dgo-match'); if (m) m.hidden = box._rules.length < 2; };
-            const readRule = row => { const r = box._rules[Number(row.dataset.lrI)]; if (!r) return;
-                row.querySelectorAll('[data-lr]').forEach(el => { const f = el.dataset.lr; r[f] = f === 'not' ? el.checked : f === 'values' ? [...el.selectedOptions].map(o => Number(o.value)) : ['from', 'to', 'km'].includes(f) ? (el.value === '' ? null : Number(el.value)) : el.value; }); };
-            if (box._rules.length && !ruleMeta) loadRuleMeta().then(paintRules);
-            box.querySelector('[data-dgo-addrule]')?.addEventListener('change', async e => { const field = e.target.value; e.target.value = ''; if (!field) return;
-                await loadRuleMeta(); box._rules.push({field, value: RULE_DEF[field] || '', values: []}); paintRules();
-                list.querySelector(`[data-lr-i="${box._rules.length - 1}"] input:not([type=checkbox]), [data-lr-i="${box._rules.length - 1}"] select`)?.focus(); fire(); });
-            list.addEventListener('change', e => { const row = e.target.closest('[data-lr-i]'); if (row) readRule(row); });
-            list.addEventListener('input', e => { const row = e.target.closest('[data-lr-i]'); if (row && e.target.matches('input')) { readRule(row); onChange?.(read(box)); } });
-            list.addEventListener('click', e => { const row = e.target.closest('[data-lr-i]'); if (!row || !e.target.closest('[data-lr-del]')) return; box._rules.splice(Number(row.dataset.lrI), 1); paintRules(); fire(); });
-        }
+        // « ＋ Ajouter un critère » : le composant commun (ext.criteria) ; chaque changement relit le bloc, ↶ défait
+        if (box.querySelector('[data-dgo-rules]')) { const c = critOf(box); c?.onChange(() => fire()); if (c) loadRuleMeta(); }
         // « ＋ Ajouter une donnée » et « ＋ Un calcul » : la liste est gardée sur le bloc (box._more)
         const mlist = box.querySelector('[data-dgo-morelist]');
         if (mlist) {
@@ -535,9 +540,10 @@
         box.addEventListener('change', e => { if (e.target.matches('[data-dgo-savedpick]')) { if (e.target.value) applySaved(e.target.value); return; }
             if (e.target.matches('[data-dgo="what"]') && e.target.value.startsWith('saved:')) { applySaved(e.target.value.slice(6)); return; } });
         if (!META) loadMeta().then(() => { if (!box.isConnected) return; datalists(); const w = box.querySelector('[data-dgo="what"]'); if (w && !box._cfg?.locked) { const cur = w.value; w.innerHTML = whatOptions(cur, cfg); w.value = cur; } const r = box.querySelector('[data-dgo-row="mval"]'); if (r) r.dataset.need = '?'; refresh(box); }); else datalists();
-        box.addEventListener('change', e => { if (e.target.matches('[data-dgo-addrule], [data-dgo-savedpick], [data-dgm-f]') || e.target.closest('[data-dgo-morelist]')) return; if (e.target.matches('[data-dgo="what"]')) { if (e.target.value.startsWith('saved:')) return; const b = box.querySelector('[data-dgo="by"]'); if (b) b.dataset.what = ''; } fire(); });
+        box.addEventListener('change', e => { if (e.target.matches('[data-dgo-addrule], [data-dgo-savedpick], [data-dgm-f]') || e.target.closest('[data-dgo-morelist], [data-crit]')) return; if (e.target.matches('[data-dgo="what"]')) { if (e.target.value.startsWith('saved:')) return; const b = box.querySelector('[data-dgo="by"]'); if (b) b.dataset.what = ''; } fire(); });
         box.addEventListener('input', e => { if (e.target.matches('input[type=range], input[data-ui-date], input[type=search]')) { UI()?.clearFieldError?.(e.target); onChange?.(read(box)); } });
         box.addEventListener('picker-change', e => {
+            if (e.target.closest?.('[data-crit]')) return; // la case d'un lieu dans un critère : lue par le composant
             const n = e.detail?.name, it = e.detail?.item, items = e.detail?.items;
             if (n === 'dgo_root') box._names.rootName = it?.title || '';
             if (n === 'dgo_label') box._names.labelName = it?.title || '';
@@ -684,9 +690,9 @@
     };
     // les types dont « 🌳 Des données de mon arbre » (kind.app) accepte le groupe et la période (lib/diagram_chiffres.php, diagram_adn_chiffres.php)
     const TREE = new Set(['bump', 'stream', 'histogram', 'boxplot', 'dumbbell', 'slope', 'waterfall', 'beeswarm', 'smallmult', 'ridgeline', 'marimekko', 'dotplot', 'nightingale', 'mobility']);
-    const treeFields = kind => TREE.has(kind) ? ['pop', 'period', 'live'] : [];
+    const treeFields = kind => TREE.has(kind) ? ['pop', 'rules', 'period', 'live'] : [];
     /** les champs communs d'un type à panneau propre (rien = le type n'en a pas l'usage) */
-    const customFields = kind => { const c = CUSTOM[kind]; return c ? ['pop', ...(c.period ? ['period'] : [])] : []; };
+    const customFields = kind => { const c = CUSTOM[kind]; return c ? ['pop', 'rules', ...(c.period ? ['period'] : [])] : []; };
 
     /** le bloc ajouté au panneau propre d'un type ; les anciens champs (« Seulement mes ancêtres », années) cachés et tenus à jour */
     function adopt(pane, kind, {onChange = null} = {}) {

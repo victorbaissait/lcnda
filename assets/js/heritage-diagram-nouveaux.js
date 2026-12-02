@@ -240,7 +240,9 @@
     const sel6 = (k, label, opts, def) => `<label>${esc(label)}<select data-n6="${k}">${opts.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(def) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
     /** vivant (déclaré ou probable) ou fiche confidentielle : écarté par « Décédées seulement » */
     const hidden6 = p => !!(p && (p.living || p.sh || p.priv));
-    const keepOf = pane => (v6(pane, 'alive') === 'dead' ? p => !!p && !hidden6(p) : p => !!p);
+    /** « Décédées seulement », puis « ＋ Ajouter un critère » du panneau (pane._critIds : les personnes qui répondent, heritage-diagrams.js) */
+    const keepOf = pane => { const base = v6(pane, 'alive') === 'dead' ? p => !!p && !hidden6(p) : p => !!p, ids = pane?._critIds;
+        if (!ids) return base; pane._critUsed = true; return p => base(p) && ids.has(Number(p.id)); };
     /** les ancêtres d'une personne : [{p, gen, side}] (gen 1 = parents ; side : 'pat' côté père, 'mat' côté mère), chacun une seule fois */
     function anc6(tr, p, max) { const out = [], seen = new Set([p.id]); let cur = [[p.id, '']];
         for (let g = 1; g <= max && cur.length; g++) { const nx = []; cur.forEach(([id, side]) => { const q = tr.byId.get(id); [[q?.father, 'pat'], [q?.mother, 'mat']].forEach(([a, s0]) => { if (!a || seen.has(a) || !tr.byId.get(a)) return; seen.add(a); const sd = side || s0; out.push({p: tr.byId.get(a), gen: g, side: sd}); nx.push([a, sd]); }); }); cur = nx; }
@@ -311,7 +313,7 @@
             bind: (pane, io) => { const btn = pane.querySelector('[data-n6-go]'), msg = pane.querySelector('[data-n6-msg]'); if (!btn) return;
                 const put = (rows, o) => { const s = io.spec(); s.rows = rows.slice(0, 400); s.o = {...s.o, ...o}; io.apply(s); if (msg) msg.textContent = ''; APP().toast?.(i18n('{n} lignes prises dans l’arbre.', {n: rows.length > 400 ? 400 : rows.length})); };
                 btn.addEventListener('click', async () => { btn.disabled = true; if (msg) msg.innerHTML = window.LCNDA_UI.spinner('Lecture de ta généalogie…', {inline: true});
-                    try { const tr = await tree6(), r = await run(pane, tr); if (!r.rows.length) throw new Error(i18n('Rien trouvé dans l’arbre pour ce choix.')); put(r.rows, r.o || {}); }
+                    try { if (pane._critReady) await pane._critReady; const tr = await tree6(), r = await run(pane, tr); if (!r.rows.length) throw new Error(i18n('Rien trouvé dans l’arbre pour ce choix.')); put(r.rows, r.o || {}); }
                     catch (e) { if (msg) msg.textContent = '⚠️ ' + (e.message || e); } finally { btn.disabled = false; } });
                 const box = pane.querySelector('[data-n6-dgo] [data-dgo-box]'), go2 = pane.querySelector('[data-n6-dgogo]'), O = DGO6();
                 if (!box || !go2 || !O) return;

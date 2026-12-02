@@ -1,15 +1,22 @@
-/* LCNDA — 🖌 Cadres : l'épaisseur du trait, sa couleur, la rondeur des coins (et le style du trait, l'ombre, l'en-tête) de
- * n'importe quel bloc, widget ou section. Un seul module, branché partout (fiches thématiques, fiches des personnes, tableau de
- * bord et ses widgets — horloges et météo compris —, widgets de l'Atelier, livrets de famille…).
+/* LCNDA — 🖌 Cadres : l'épaisseur du trait, son style, sa couleur (les 4 côtés ensemble ou chacun à part), la rondeur des coins
+ * (ensemble ou chacun à part), l'ombre (sur mesure : jusqu'à 3 ombres, comme box-shadow) et l'en-tête de n'importe quel bloc, widget
+ * ou section. Un seul module, branché partout (fiches thématiques, fiches des personnes, tableau de bord et ses widgets — horloges et
+ * météo compris —, widgets de l'Atelier, livrets de famille, enquête, animaux, village, profils, site web, rapports…).
+ * Aussi « Cadres de l'app » (Réglages → Apparence, sous « ✎ Mes thèmes ») : le cadre par défaut de toute l'app et de chaque famille
+ * de cadres (cartes, boutons, champs, fenêtres, menus, listes, onglets) ; le 🖌 d'un bloc garde toujours le dernier mot.
  *
- * Un style = {bw, bc, br, bs, shadow, head} ; une valeur vide = comme maintenant (aucun changement tant qu'on ne règle rien) :
+ * Un style = {bw, bc, br, bs, shadow, head, sides, rc, sh} ; une valeur vide = comme maintenant (rien ne change tant qu'on ne règle rien) :
  *   bw     épaisseur du trait, 0 à 8 px (0 = pas de trait)
  *   bc     couleur : un nom de la palette (PALETTE) ou « #rrggbb » ; rien d'autre (pas de CSS glissé dedans)
  *   br     rondeur des coins, 0 à 24 px
- *   bs     style du trait : 'solid' (plein), 'dashed' (tirets), 'dotted' (pointillé)
- *   shadow 'on' (l'ombre décalée bleue de l'app) ou 'off' (sans ombre)
+ *   bs     style du trait : solid, dashed, dotted, double, groove, ridge, inset, outset, none, hidden (liste fermée)
+ *   shadow 'on' (l'ombre décalée bleue de l'app) ou 'off' (sans ombre) — les anciens réglages ; « Aucune » = 'off'
  *   head   en-tête : 'plain' (sans fond) ou 'color' (coloré, de la couleur du trait)
- * Posé par des variables CSS (--cadre-bw, --cadre-bc, --cadre-br, --cadre-bs) et des classes (has-cadre-bw…), voir cadres.css.
+ *   sides  chaque côté à part : {t, r, b, l} → {w: 0..8, s: style, c: couleur} (ce qui manque suit bw / bs / bc)
+ *   rc     chaque coin à part : [haut gauche, haut droit, bas droit, bas gauche], 0 à 24 px (passe avant br)
+ *   sh     l'ombre sur mesure : 1 à 3 ombres {x: -40..40, y: -40..40, b (flou): 0..60, s (étendue): -20..40, c: couleur, o: 0..100 %, i: true (intérieure)}
+ * Posé par des variables CSS (--cadre-bw, --cadre-bc, --cadre-br, --cadre-bs, --cadre-side-t…, --cadre-rc, --cadre-shadow) et des classes
+ * (has-cadre-bw…), voir cadres.css.
  *
  * API : window.LCNDA_EXT.cadres
  *   clean(style)                 → le style validé (nombres bornés, couleurs de la palette ou #hex seulement, le reste jeté)
@@ -18,16 +25,19 @@
  *   apply(el, style)             → pose (ou retire) le style sur l'élément ; renvoie l'élément
  *   attrs(style)                 → {cls, css} pour écrire le style dans un gabarit HTML (class="… ${cls}" style="${css}")
  *   inline(style)                → CSS simple (border, border-radius, box-shadow) pour un export ou une impression sans cadres.css
+ *   shadowCss(sh, flat)          → la valeur de box-shadow d'une liste d'ombres validée (flat : couleurs rgba, sans variables)
  *   label(style)                 → « 2 px · Bleu · coins 8 px » (ou « Comme avant »)
  *   buttonHtml(attrs, {title})   → le petit bouton 🖌 « Cadre » à mettre dans une barre d'outils
- *   editor(anchor, style, onChange, {title, allowNone, preview, base, all, allLabel, head, onClose})
+ *   editor(anchor, style, onChange, {title, allowNone, preview, base, all, allLabel, head, sides, onClose})
  *        → le petit panneau (aperçu en direct, ↶ Annuler, ↺ Comme avant, « Pour tous les blocs de cette page ») ; renvoie
  *          {el, close(), get()} ; onChange(style) à chaque changement gardé ; preview = élément(s) qui suivent en direct ;
- *          base = le style commun de la page (pour l'aperçu d'un bloc) ; all(style) = « Pour tous les blocs de cette page ».
- *   toAttr(style) / fromAttr(texte) → « bw:5;bc:rouge;br:12 » (un attribut data-cadre, Mon site web) ; cleanMap(table) → {clé: style} validée
+ *          base = le style commun de la page (pour l'aperçu d'un bloc) ; all(style) = « Pour tous les blocs de cette page » ;
+ *          sides: false = pas de « chaque côté à part ».
+ *   toAttr(style) / fromAttr(texte) → « bw:5;bc:rouge;br:12;sh:4,4,0,0,bleu,28 » (un attribut data-cadre, Mon site web) ; cleanMap(table) → {clé: style} validée
  *   blocks({root, sel, key, get, set, …}) → 🖌 sur chaque bloc d'un écran, « Cadre de tous les blocs… », ↶ Annuler (voir plus bas)
- *   PALETTE, KEYS
- * Serveur : lib/cadres.php (cadre_clean), mêmes règles. Essai : tests/test-cadres.js.
+ *   app : {FAMS, KEY, read(), write(table), clean(table), apply({themeFrame}), mount(el)} — « Cadres de l'app »
+ *   PALETTE, KEYS, STYLES, PRESETS
+ * Serveur : lib/cadres.php (cadre_clean, cadre_inline, cadre_to_attr / cadre_from_attr), mêmes règles. Essai : tests/test-cadres.js.
  */
 (() => {
     'use strict';
@@ -35,6 +45,7 @@
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+    const J = v => JSON.parse(JSON.stringify(v));
 
     /** la palette : [nom gardé, couleur à l'écran, libellé, couleur pour un export sans la feuille de l'app] */
     const PALETTE = [
@@ -43,13 +54,36 @@
         ['bleuclair', '#3c78d8', 'Bleu clair'], ['rouge', '#d0182f', 'Rouge'], ['orange', '#e9a23b', 'Orange'], ['jaune', '#e1a500', 'Jaune d’or'],
         ['vert', '#1aa34a', 'Vert'], ['sepia', '#c9a25a', 'Sépia'], ['brun', '#5b3a29', 'Brun'], ['parchemin', '#e8dcc4', 'Parchemin'], ['blanc', '#ffffff', 'Blanc'],
     ];
-    const KEYS = ['bw', 'bc', 'br', 'bs', 'shadow', 'head'];
-    const BS = [['solid', 'Plein'], ['dashed', 'Tirets'], ['dotted', 'Pointillé']];
+    const KEYS = ['bw', 'bc', 'br', 'bs', 'shadow', 'head', 'sides', 'rc', 'sh'];
+    /** tous les styles de trait de CSS (border-style), liste fermée */
+    const BS = [['solid', 'Plein'], ['dashed', 'Tirets'], ['dotted', 'Pointillé'], ['double', 'Double'], ['groove', 'Creusé'], ['ridge', 'En relief'],
+        ['inset', 'Enfoncé'], ['outset', 'Bombé'], ['none', 'Aucun'], ['hidden', 'Caché']];
+    const STYLES = BS.map(x => x[0]);
     const SHADOW = [['on', 'Oui'], ['off', 'Non']];
     const HEAD = [['plain', 'Sans fond'], ['color', 'Coloré']];
-    const CLASSES = ['has-cadre', 'has-cadre-bw', 'has-cadre-bc', 'has-cadre-br', 'has-cadre-bs', 'cadre-shadow-on', 'cadre-shadow-off', 'cadre-head-plain', 'cadre-head-color'];
+    const SIDES = [['t', 'Haut'], ['r', 'Droite'], ['b', 'Bas'], ['l', 'Gauche']];
+    const CORNERS = ['Haut gauche', 'Haut droit', 'Bas droit', 'Bas gauche'];
+    /** les nombres d'une ombre : [clé, min, max, valeur si absente, libellé, unité] */
+    const SH_NUM = [['x', -40, 40, 0, 'Décalage horizontal (X)', 'px'], ['y', -40, 40, 0, 'Décalage vertical (Y)', 'px'], ['b', 0, 60, 0, 'Flou', 'px'],
+        ['s', -20, 40, 0, 'Étendue', 'px'], ['o', 0, 100, 100, 'Opacité', '%']];
+    const SH_MAX = 3;
+    const APP_SH = {x: 4, y: 4, b: 0, s: 0, c: 'bleu', o: 28};
+    /** préréglages de l'ombre, en un clic */
+    const PRESETS = [
+        ['app', 'Décalée de l’app', [APP_SH]],
+        ['douce', 'Douce', [{x: 0, y: 4, b: 14, s: 0, c: 'encre', o: 18}]],
+        ['longue', 'Portée longue', [{x: 14, y: 16, b: 24, s: -2, c: 'encre', o: 30}]],
+        ['nette', 'Nette, sans flou', [{x: 6, y: 6, b: 0, s: 0, c: 'encre', o: 100}]],
+        ['lueur', 'Lueur', [{x: 0, y: 0, b: 18, s: 3, c: 'bleu', o: 60}]],
+        ['creusee', 'Creusée (intérieure)', [{x: 2, y: 3, b: 8, s: 0, c: 'encre', o: 35, i: true}]],
+        ['double', 'Double trait', [{x: 0, y: 0, b: 0, s: 3, c: 'blanc', o: 100}, {x: 0, y: 0, b: 0, s: 6, c: 'encre', o: 100}]],
+    ];
+    const CLASSES = ['has-cadre', 'has-cadre-bw', 'has-cadre-bc', 'has-cadre-br', 'has-cadre-bs', 'cadre-shadow-on', 'cadre-shadow-off', 'cadre-head-plain', 'cadre-head-color',
+        'has-cadre-st', 'has-cadre-sr', 'has-cadre-sb', 'has-cadre-sl', 'has-cadre-rc', 'has-cadre-sh'];
+    const VARS = ['bw', 'bc', 'br', 'bs', 'side-t', 'side-r', 'side-b', 'side-l', 'rc', 'r1', 'r2', 'shadow'];
 
-    const int = (v, lo, hi) => { if (typeof v === 'number' && Number.isInteger(v)) return v >= lo && v <= hi ? v : null; if (typeof v === 'string' && /^\d{1,2}$/.test(v)) { const n = Number(v); return n >= lo && n <= hi ? n : null; } return null; };
+    /** un nombre entier borné (nombre ou texte « -12 ») ; sinon null */
+    const int = (v, lo, hi) => { let n = null; if (typeof v === 'number' && Number.isInteger(v)) n = v; else if (typeof v === 'string' && /^-?\d{1,3}$/.test(v)) n = Number(v); return n !== null && n >= lo && n <= hi ? n + 0 : null; };
     function color(v) {
         if (typeof v !== 'string') return '';
         const s = v.trim().toLowerCase();
@@ -58,15 +92,37 @@
         if (/^#[0-9a-f]{3}$/.test(s)) return `#${s[1]}${s[1]}${s[2]}${s[2]}${s[3]}${s[3]}`;
         return '';
     }
+    function cleanSide(v) {
+        if (!isObj(v)) return null;
+        const o = {}, w = int(v.w, 0, 8), c = color(v.c);
+        if (w !== null) o.w = w;
+        if (STYLES.includes(v.s)) o.s = v.s;
+        if (c) o.c = c;
+        return Object.keys(o).length ? o : null;
+    }
+    /** une ombre : tout est borné ; une valeur fausse = l'ombre entière est refusée */
+    function cleanShadow(v) {
+        if (!isObj(v)) return null;
+        const o = {};
+        for (const [k, lo, hi, d] of SH_NUM.slice(0, 4)) { if (v[k] === undefined || v[k] === null) { o[k] = d; continue; } const n = int(v[k], lo, hi); if (n === null) return null; o[k] = n; }
+        if (v.c === undefined || v.c === null) o.c = 'encre'; else { const c = color(v.c); if (!c) return null; o.c = c; }
+        if (v.o === undefined || v.o === null) o.o = 100; else { const n = int(v.o, 0, 100); if (n === null) return null; o.o = n; }
+        if (v.i === true || v.i === 1 || v.i === '1') o.i = true;
+        else if (!(v.i === undefined || v.i === null || v.i === false || v.i === 0 || v.i === '0' || v.i === '')) return null;
+        return o;
+    }
     /** validation stricte : ce qui n'est pas prévu est jeté (jamais de texte CSS gardé tel quel) */
     function clean(style) {
         const s = isObj(style) ? style : {}, out = {};
         const bw = int(s.bw, 0, 8); if (bw !== null) out.bw = bw;
         const bc = color(s.bc); if (bc) out.bc = bc;
         const br = int(s.br, 0, 24); if (br !== null) out.br = br;
-        if (BS.some(x => x[0] === s.bs)) out.bs = s.bs;
+        if (STYLES.includes(s.bs)) out.bs = s.bs;
         if (SHADOW.some(x => x[0] === s.shadow)) out.shadow = s.shadow;
         if (HEAD.some(x => x[0] === s.head)) out.head = s.head;
+        if (isObj(s.sides)) { const sd = {}; SIDES.forEach(([k]) => { const c = cleanSide(s.sides[k]); if (c) sd[k] = c; }); if (Object.keys(sd).length) out.sides = sd; }
+        if (Array.isArray(s.rc) && s.rc.length === 4) { const rc = s.rc.map(v => int(v, 0, 24)); if (rc.every(v => v !== null)) out.rc = rc; }
+        if (Array.isArray(s.sh) && s.sh.length) { const sh = s.sh.slice(0, SH_MAX).map(cleanShadow).filter(Boolean); if (sh.length) { out.sh = sh; delete out.shadow; } }
         return out;
     }
     const isEmpty = s => !Object.keys(clean(s)).length;
@@ -74,14 +130,25 @@
     const colorCss = c => (PALETTE.find(p => p[0] === c)?.[1]) || c;
     const colorFlat = c => { const p = PALETTE.find(x => x[0] === c); return p ? (p[3] || p[1]) : c; };
     const colorLabel = c => { const p = PALETTE.find(x => x[0] === c); return p ? T(p[2]) : c; };
+    const alpha = o => String(+(o / 100).toFixed(2));
+    const rgba = (hex, o) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${alpha(o)})`;
+    /** la couleur d'une ombre avec son opacité : rgba ; une couleur de l'app (encre, bleu, gris) suit le thème à l'écran (color-mix) */
+    const shColor = (c, o, flat) => { const v = flat ? colorFlat(c) : colorCss(c); return v.startsWith('#') ? rgba(v, o) : `color-mix(in srgb, ${v} ${o}%, transparent)`; };
+    /** box-shadow d'une liste d'ombres (déjà validée par clean) */
+    const shadowCss = (sh, flat = false) => (Array.isArray(sh) ? sh : []).map(h => `${h.i ? 'inset ' : ''}${h.x}px ${h.y}px ${h.b}px ${h.s}px ${shColor(h.c, h.o, flat)}`).join(', ');
+    /** un côté à part : ce qui manque suit le trait des 4 côtés */
+    const sideOf = (s, k, flat) => { const d = s.sides?.[k]; if (!d) return ''; const c = d.c || s.bc; return `${d.w ?? s.bw ?? 2}px ${d.s || s.bs || 'solid'} ${c ? (flat ? colorFlat(c) : colorCss(c)) : (flat ? '#080808' : 'var(--cadre-bc, var(--ink))')}`; };
 
     /** {cls, css} : les classes et les variables, pour un gabarit HTML */
     function attrs(style) {
         const s = clean(style), cls = [], css = [];
         if ('bw' in s) { cls.push('has-cadre-bw'); css.push(`--cadre-bw:${s.bw}px`); }
         if (s.bc) { cls.push('has-cadre-bc'); css.push(`--cadre-bc:${colorCss(s.bc)}`); }
-        if ('br' in s) { cls.push('has-cadre-br'); css.push(`--cadre-br:${s.br}px`); }
+        if ('br' in s && !s.rc) { cls.push('has-cadre-br'); css.push(`--cadre-br:${s.br}px`); }
         if (s.bs) { cls.push('has-cadre-bs'); css.push(`--cadre-bs:${s.bs}`); }
+        if (s.sides) SIDES.forEach(([k]) => { if (s.sides[k]) { cls.push(`has-cadre-s${k}`); css.push(`--cadre-side-${k}:${sideOf(s, k, false)}`); } });
+        if (s.rc) { cls.push('has-cadre-rc'); css.push(`--cadre-rc:${s.rc.map(v => `${v}px`).join(' ')}`, `--cadre-r1:${s.rc[0]}px`, `--cadre-r2:${s.rc[1]}px`); }
+        if (s.sh) { cls.push('has-cadre-sh'); css.push(`--cadre-shadow:${shadowCss(s.sh)}`); }
         if (s.shadow) cls.push(`cadre-shadow-${s.shadow}`);
         if (s.head) cls.push(`cadre-head-${s.head}`);
         if (cls.length) cls.unshift('has-cadre');
@@ -91,7 +158,7 @@
     function apply(el, style) {
         if (!el || !el.classList) return el;
         el.classList.remove(...CLASSES);
-        ['bw', 'bc', 'br', 'bs'].forEach(k => el.style.removeProperty(`--cadre-${k}`));
+        VARS.forEach(k => el.style.removeProperty(`--cadre-${k}`));
         const a = attrs(style);
         if (a.cls) el.classList.add(...a.cls.split(' '));
         a.css.split(';').filter(Boolean).forEach(d => { const i = d.indexOf(':'); el.style.setProperty(d.slice(0, i), d.slice(i + 1)); });
@@ -101,7 +168,10 @@
     function inline(style) {
         const s = clean(style), out = [];
         if ('bw' in s || s.bc || s.bs) out.push(`border:${'bw' in s ? s.bw : 2}px ${s.bs || 'solid'} ${s.bc ? colorFlat(s.bc) : '#080808'}`);
-        if ('br' in s) out.push(`border-radius:${s.br}px`);
+        if (s.sides) SIDES.forEach(([k, , ], i) => { if (s.sides[k]) out.push(`border-${['top', 'right', 'bottom', 'left'][i]}:${sideOf(s, k, true)}`); });
+        if (s.rc) out.push(`border-radius:${s.rc.map(v => `${v}px`).join(' ')}`);
+        else if ('br' in s) out.push(`border-radius:${s.br}px`);
+        if (s.sh) out.push(`box-shadow:${shadowCss(s.sh, true)}`);
         if (s.shadow === 'off') out.push('box-shadow:none');
         if (s.shadow === 'on') out.push('box-shadow:4px 4px 0 rgba(5,93,255,.28)');
         return out.join(';');
@@ -112,48 +182,90 @@
         if ('bw' in s) parts.push(s.bw ? T('trait {n} px', {n: s.bw}) : T('sans trait'));
         if (s.bs) parts.push(T(BS.find(x => x[0] === s.bs)[1]).toLowerCase());
         if (s.bc) parts.push(colorLabel(s.bc));
-        if ('br' in s) parts.push(T('coins {n} px', {n: s.br}));
+        if (s.sides) parts.push(T('côtés à part'));
+        if (s.rc) parts.push(T('coins {v} px', {v: s.rc.join(' / ')}));
+        else if ('br' in s) parts.push(T('coins {n} px', {n: s.br}));
+        if (s.sh) parts.push(s.sh.length > 1 ? T('{n} ombres sur mesure', {n: s.sh.length}) : T('ombre sur mesure'));
         if (s.shadow) parts.push(s.shadow === 'on' ? T('avec ombre') : T('sans ombre'));
         if (s.head) parts.push(s.head === 'plain' ? T('en-tête sans fond') : T('en-tête coloré'));
         return parts.join(' · ');
     }
     const buttonHtml = (attr, {title = '', cls = 'icon-button small'} = {}) => `<button type="button" class="${esc(cls)} cadre-btn" ${attr} title="${esc(title || T('Cadre : trait, couleur, coins'))}" aria-label="${esc(title || T('Cadre : trait, couleur, coins'))}">🖌</button>`;
 
+    /* ── un réglage par son chemin : 'bw', 'sides.t.w', 'rc.2', 'sh.1.x' ── */
+    const RANGE = {bw: [0, 8], w: [0, 8], br: [0, 24], rc: [0, 24], x: [-40, 40], y: [-40, 40], b: [0, 60], s: [-20, 40], o: [0, 100]};
+    const isNum = path => /^(bw|br|rc\.\d|sides\.[trbl]\.w|sh\.\d\.[xybso])$/.test(path);
+    const rangeOf = path => { const p = path.split('.'); return RANGE[p[0] === 'rc' ? 'rc' : p[p.length - 1]] || [0, 8]; };
+    const getP = (o, path) => path.split('.').reduce((v, k) => (v == null ? undefined : v[k]), o);
+    function setP(o, path, v) {
+        const out = J(o), p = path.split('.');
+        if (p[0] === 'sh' && !out.sh) { out.sh = J(out.shadow === 'on' ? [APP_SH] : []); delete out.shadow; }
+        let t = out;
+        for (let i = 0; i < p.length - 1; i++) { if (t[p[i]] == null || typeof t[p[i]] !== 'object') t[p[i]] = {}; t = t[p[i]]; }
+        const last = p[p.length - 1];
+        if (v === undefined) delete t[last]; else t[last] = v;
+        return clean(out);
+    }
+
     /* ═════════════ Le petit panneau de réglage ═════════════ */
     let open = null;
     function editor(anchor, style, onChange, opts = {}) {
         if (open) open.close();
-        const {title = '', allowNone = true, base = null, all = null, allLabel = '', head = true, onClose = null} = opts;
+        const {title = '', allowNone = true, base = null, all = null, allLabel = '', head = true, sides: withSides = true, onClose = null} = opts;
         const previews = () => [].concat(typeof opts.preview === 'function' ? opts.preview() : (opts.preview || [])).filter(Boolean);
         let cur = clean(style);
         const start = {...cur}, hist = [];
+        let side = cur.sides ? 't' : ''; // '' : les 4 côtés pareils ; 't'… : le côté réglé
         const host = anchor?.closest?.('dialog[open]') || document.body;
         const pop = document.createElement('div');
         pop.className = 'cadre-pop';
         pop.setAttribute('role', 'dialog');
         pop.setAttribute('aria-label', T('Cadre'));
+        pop.setAttribute('data-ui-off', '1'); // nos curseurs ont déjà leur case : pas de seconde case ajoutée par app-ui.js
         pop.tabIndex = -1;
-        const seg = (k, list, none) => `<div class="cadre-seg" role="group" data-cadre-seg="${k}"><button type="button" data-cadre-set="${k}" data-v="" aria-pressed="${!cur[k]}">${esc(T(none))}</button>${list.map(([v, l]) => `<button type="button" data-cadre-set="${k}" data-v="${v}" aria-pressed="${cur[k] === v}">${esc(T(l))}</button>`).join('')}</div>`;
-        const slider = (k, lab, lo, hi) => { const on = k in cur, v = on ? cur[k] : (k === 'bw' ? 2 : 0);
-            return `<div class="cadre-row"><span class="cadre-lab">${esc(T(lab))}</span><input type="range" min="${lo}" max="${hi}" step="1" value="${v}" data-cadre-range="${k}" aria-label="${esc(T(lab))}" class="${on ? '' : 'is-default'}"><span class="cadre-num"><input type="number" min="${lo}" max="${hi}" step="1" value="${on ? v : ''}" placeholder="—" data-cadre-num="${k}" aria-label="${esc(T(lab))}"><small>px</small></span><button type="button" class="cadre-def${on ? '' : ' is-on'}" data-cadre-set="${k}" data-v="" title="${esc(T('Par défaut'))}">${esc(T('Par défaut'))}</button></div>`; };
-        const swatches = () => `<div class="cadre-sws" role="group" aria-label="${esc(T('Couleur'))}"><button type="button" class="cadre-sw is-def" data-cadre-set="bc" data-v="" aria-pressed="${!cur.bc}" title="${esc(T('Par défaut'))}"><span>${esc(T('Par défaut'))}</span></button>${PALETTE.map(([n, c, l]) => `<button type="button" class="cadre-sw" data-cadre-set="bc" data-v="${n}" aria-pressed="${cur.bc === n}" title="${esc(T(l))}" aria-label="${esc(T(l))}"><i style="background:${c}"></i></button>`).join('')}<button type="button" class="cadre-sw is-other" data-cadre-other aria-pressed="${!!cur.bc && cur.bc.startsWith('#')}" title="${esc(T('Autre couleur…'))}" aria-label="${esc(T('Autre couleur…'))}"><i style="background:${cur.bc && cur.bc.startsWith('#') ? cur.bc : 'conic-gradient(red, yellow, lime, cyan, blue, magenta, red)'}"></i></button></div>`;
+        const P = k => (side && /^(bw|bs|bc)$/.test(k) ? `sides.${side}.${({bw: 'w', bs: 's', bc: 'c'})[k]}` : k);
+        const shList = () => cur.sh || (cur.shadow === 'on' ? [APP_SH] : null);
+        const shMode = () => (shList() ? 'custom' : cur.shadow === 'off' ? 'off' : '');
+        const seg = (k, list, none, val) => `<div class="segmented cadre-seg" role="group" data-cadre-seg="${esc(k)}">${none ? `<button type="button" data-cadre-set="${esc(k)}" data-v="" aria-pressed="${val == null}">${esc(T(none))}</button>` : ''}${list.map(([v, l]) => `<button type="button" data-cadre-set="${esc(k)}" data-v="${esc(v)}" aria-pressed="${String(val) === String(v)}">${esc(T(l))}</button>`).join('')}</div>`;
+        /** une ligne à curseur : le titre et « Par défaut » au-dessus ; le curseur et sa case (avec l'unité) dessous */
+        const slider = (k, lab, {def = 0, unit = 'px', compact = false, lo, hi, canDefault = true} = {}) => {
+            const v = getP(cur, k), on = v !== undefined && v !== null, [l0, h0] = rangeOf(k), min = lo ?? (k === 'bw' && !allowNone ? 1 : l0), max = hi ?? h0;
+            const shown = on ? v : def;
+            return `<div class="cadre-row${compact ? ' is-compact' : ''}"><span class="cadre-lab">${esc(T(lab))}</span>${canDefault && !compact ? `<button type="button" class="cadre-def${on ? '' : ' is-on'}" data-cadre-set="${esc(k)}" data-v="" aria-pressed="${!on}" title="${esc(T('Revenir à la valeur par défaut'))}">${esc(T('Par défaut'))}</button>` : ''}<input type="range" min="${min}" max="${max}" step="1" value="${shown}" data-cadre-range="${esc(k)}" aria-label="${esc(T(lab))}" class="${on ? '' : 'is-default'}"><label class="cadre-num"><input type="number" min="${min}" max="${max}" step="1" value="${on ? v : ''}" placeholder="${shown}" data-cadre-num="${esc(k)}" aria-label="${esc(T(lab))}" class="${on ? '' : 'is-default'}"><small>${esc(unit)}</small></label></div>`; };
+        const swatches = (k, val, {small = false, none = true} = {}) => `<div class="cadre-sws${small ? ' is-small' : ''}" role="group" aria-label="${esc(T('Couleur'))}">${none ? `<button type="button" class="cadre-sw is-def" data-cadre-set="${esc(k)}" data-v="" aria-pressed="${!val}" title="${esc(T('Par défaut'))}"><span>${esc(T('Par défaut'))}</span></button>` : ''}${PALETTE.map(([n, c, l]) => `<button type="button" class="cadre-sw" data-cadre-set="${esc(k)}" data-v="${n}" aria-pressed="${val === n}" title="${esc(T(l))}" aria-label="${esc(T(l))}"><i style="background:${c}"></i></button>`).join('')}<button type="button" class="cadre-sw is-other" data-cadre-other="${esc(k)}" aria-pressed="${!!val && val.startsWith('#')}" title="${esc(T('Autre couleur…'))}" aria-label="${esc(T('Autre couleur…'))}"><i style="background:${val && val.startsWith('#') ? val : 'conic-gradient(red, yellow, lime, cyan, blue, magenta, red)'}"></i></button></div>`;
+        /** les styles du trait, chacun avec son petit dessin */
+        const styles = (k, val) => `<div class="cadre-bsx" role="group" aria-label="${esc(T('Style du trait'))}"><button type="button" data-cadre-set="${esc(k)}" data-v="" aria-pressed="${!val}" title="${esc(T('Par défaut'))}"><i class="is-def"></i><small>${esc(T('Par défaut'))}</small></button>${BS.map(([v, l]) => `<button type="button" data-cadre-set="${esc(k)}" data-v="${v}" aria-pressed="${val === v}" title="${esc(T(l))}"><i style="border-style:${v}"></i><small>${esc(T(l))}</small></button>`).join('')}</div>`;
+        const shBox = (h, i, n) => `<div class="cadre-shbox" data-cadre-shbox="${i}"><div class="cadre-shbox-head"><b>${esc(n > 1 ? T('Ombre {n}', {n: i + 1}) : T('Ton ombre'))}</b><button type="button" class="icon-button small" data-cadre-shdel="${i}" title="${esc(T('Retirer cette ombre'))}" aria-label="${esc(T('Retirer cette ombre'))}">×</button></div>
+                ${SH_NUM.map(([k, , , d, lab, unit]) => slider(`sh.${i}.${k}`, lab, {def: d, unit, compact: true})).join('')}
+                <div class="cadre-row is-col is-compact"><span class="cadre-lab">${esc(T('Couleur de l’ombre'))}</span>${swatches(`sh.${i}.c`, h.c, {small: true, none: false})}</div>
+                <div class="cadre-row is-col is-compact"><span class="cadre-lab">${esc(T('Intérieure (dans le cadre)'))}</span>${seg(`sh.${i}.i`, [['', 'Non'], ['1', 'Oui']], '', h.i ? '1' : '')}</div></div>`;
         const draw = () => {
+            const sd = side ? (cur.sides?.[side] || {}) : null, list = shList();
+            const curBw = side ? sd.w : cur.bw, curBs = side ? sd.s : cur.bs, curBc = side ? sd.c : cur.bc;
             pop.innerHTML = `<div class="cadre-pop-head"><b>🖌 ${esc(title ? T('Cadre — {t}', {t: title}) : T('Cadre'))}</b><button type="button" class="icon-button small" data-cadre-close title="${esc(T('Fermer'))}" aria-label="${esc(T('Fermer'))}">×</button></div>
                 <div class="cadre-pv-wrap"><div class="cadre-pv card" data-cadre-pv><div class="card-head cadre-head"><h3>${esc(T('Aperçu'))}</h3></div><p>${esc(T('Le bloc ressemblera à ceci.'))}</p></div></div>
-                ${slider('bw', 'Épaisseur du trait', allowNone ? 0 : 1, 8)}
-                <div class="cadre-row is-col"><span class="cadre-lab">${esc(T('Style du trait'))}</span>${seg('bs', BS, 'Par défaut')}</div>
-                <div class="cadre-row is-col"><span class="cadre-lab">${esc(T('Couleur'))}</span>${swatches()}</div>
-                ${slider('br', 'Rondeur des coins', 0, 24)}
-                <div class="cadre-row is-col"><span class="cadre-lab">${esc(T('Ombre'))}</span>${seg('shadow', SHADOW, 'Par défaut')}</div>
-                ${head ? `<div class="cadre-row is-col"><span class="cadre-lab">${esc(T('En-tête'))}</span>${seg('head', HEAD, 'Comme maintenant')}</div>` : ''}
-                <p class="cadre-sum muted" data-cadre-sum>${esc(label(cur))}</p>
+                <div class="cadre-grp"><h4>${esc(T('Le trait'))}</h4>
+                ${withSides ? (side ? `<div class="cadre-sides">${seg('__side', SIDES, '', side)}<button type="button" class="link-button" data-cadre-sides="off">${esc(T('Les 4 côtés pareils'))}</button></div>` : `<button type="button" class="link-button cadre-link" data-cadre-sides="on">${esc(T('Régler chaque côté à part…'))}</button>`) : ''}
+                ${slider(P('bw'), side ? T('Épaisseur du trait ({c})', {c: T(SIDES.find(x => x[0] === side)[1]).toLowerCase()}) : 'Épaisseur du trait', {def: side ? (cur.bw ?? 2) : 2})}
+                <div class="cadre-row is-col"><span class="cadre-lab">${esc(T('Style du trait'))}</span>${styles(P('bs'), curBs)}</div>
+                <div class="cadre-row is-col"><span class="cadre-lab">${esc(T('Couleur'))}</span>${swatches(P('bc'), curBc)}</div></div>
+                <div class="cadre-grp"><h4>${esc(T('Les coins'))}</h4>
+                ${cur.rc ? `${CORNERS.map((l, i) => slider(`rc.${i}`, l, {canDefault: false, compact: true})).join('')}<button type="button" class="link-button cadre-link" data-cadre-corners="off">${esc(T('Tous les coins pareils'))}</button>`
+                    : `${slider('br', 'Rondeur des coins', {def: 0})}<button type="button" class="link-button cadre-link" data-cadre-corners="on">${esc(T('Régler chaque coin à part…'))}</button>`}</div>
+                <div class="cadre-grp"><h4>${esc(T('L’ombre'))}</h4>
+                <div class="segmented cadre-seg" role="group" data-cadre-seg="shmode">${[['', 'Par défaut'], ['off', 'Aucune'], ['custom', 'Sur mesure']].map(([v, l]) => `<button type="button" data-cadre-shmode="${v}" aria-pressed="${shMode() === v}">${esc(T(l))}</button>`).join('')}</div>
+                ${list ? `<div class="cadre-presets" role="group" aria-label="${esc(T('Préréglages'))}">${PRESETS.map(([k, l, v]) => `<button type="button" class="cadre-preset" data-cadre-preset="${k}" title="${esc(T(l))}"><i style="box-shadow:${esc(shadowCss(v))}"></i><small>${esc(T(l))}</small></button>`).join('')}</div>
+                    ${list.map((h, i) => shBox(h, i, list.length)).join('')}
+                    ${list.length < SH_MAX ? `<button type="button" class="button small secondary cadre-shadd" data-cadre-shadd>${esc(T('＋ Une autre ombre'))}</button>` : ''}` : `<p class="cadre-hint muted">${esc(shMode() === 'off' ? T('Le bloc n’a pas d’ombre.') : T('L’ombre de l’app (ou celle de « Cadres de l’app »).'))}</p>`}</div>
+                ${head ? `<div class="cadre-grp"><h4>${esc(T('En-tête'))}</h4>${seg('head', HEAD, 'Comme maintenant', cur.head)}</div>` : ''}
+                <p class="cadre-sum" data-cadre-sum></p>
                 <div class="cadre-foot"><button type="button" class="button small secondary" data-cadre-undo ${hist.length ? '' : 'disabled'}>${esc(T('↶ Annuler'))}</button><button type="button" class="button small secondary" data-cadre-reset ${isEmpty(cur) ? 'disabled' : ''}>${esc(T('↺ Comme avant'))}</button>${all ? `<button type="button" class="button small secondary" data-cadre-all>${esc(allLabel || T('Pour tous les blocs de cette page'))}</button>` : ''}<button type="button" class="button small" data-cadre-close>${esc(T('Fermer'))}</button></div>`;
             live();
         };
         const live = () => {
             const pv = pop.querySelector('[data-cadre-pv]'); if (pv) apply(pv, merge(base, cur));
             previews().forEach(el => apply(el, merge(base, cur)));
-            const sum = pop.querySelector('[data-cadre-sum]'); if (sum) sum.textContent = label(cur);
+            const sum = pop.querySelector('[data-cadre-sum]'); if (sum) sum.textContent = isEmpty(cur) ? T('Rien de réglé : le bloc reste comme avant.') : T('Ton réglage : {s}', {s: label(cur)});
         };
         const commit = (next, redraw = true) => {
             next = clean(next);
@@ -167,34 +279,56 @@
         let dragFrom = null; // le style d'avant un glissé de curseur (une seule entrée d'↶ par glissé)
         pop.addEventListener('input', e => {
             const r = e.target.closest('[data-cadre-range], [data-cadre-num]'); if (!r) return;
-            const k = r.dataset.cadreRange || r.dataset.cadreNum; if (r.value === '') return;
+            const k = r.dataset.cadreRange || r.dataset.cadreNum; if (r.value === '' || !Number.isFinite(Number(r.value))) return;
             if (!dragFrom) dragFrom = {...cur};
             const v = Math.max(Number(r.min), Math.min(Number(r.max), Math.round(Number(r.value) || 0)));
-            cur = clean({...cur, [k]: v}); live();
+            cur = setP(cur, k, v); live();
             const other = pop.querySelector(r.dataset.cadreRange ? `[data-cadre-num="${k}"]` : `[data-cadre-range="${k}"]`); if (other && other !== r) other.value = v;
-            pop.querySelector(`[data-cadre-range="${k}"]`)?.classList.remove('is-default');
-            pop.querySelector(`.cadre-def[data-cadre-set="${k}"]`)?.classList.remove('is-on');
+            pop.querySelectorAll(`[data-cadre-range="${k}"], [data-cadre-num="${k}"]`).forEach(x => x.classList.remove('is-default'));
+            const d = pop.querySelector(`.cadre-def[data-cadre-set="${k}"]`); if (d) { d.classList.remove('is-on'); d.setAttribute('aria-pressed', 'false'); }
         });
         pop.addEventListener('change', e => {
             const r = e.target.closest('[data-cadre-range], [data-cadre-num]'); if (!r) return;
             const k = r.dataset.cadreRange || r.dataset.cadreNum;
             const from = dragFrom || {...cur}; dragFrom = null;
-            const next = r.value === '' ? (({[k]: _, ...rest}) => rest)(cur) : cur;
-            cur = from; commit(next, r.value === '');
+            const bad = r.value === '' || !Number.isFinite(Number(r.value));
+            const next = bad ? setP(cur, k, undefined) : cur;
+            if (!bad && Number(r.value) !== getP(cur, k)) r.value = getP(cur, k) ?? ''; // hors des bornes : la case montre la valeur gardée
+            cur = from; commit(next, bad);
         });
-        pop.addEventListener('dblclick', e => { const r = e.target.closest('[data-cadre-range]'); if (!r) return; const k = r.dataset.cadreRange; const {[k]: _, ...rest} = cur; commit(rest); }); // C3 : double-clic = valeur de départ
+        pop.addEventListener('dblclick', e => { const r = e.target.closest('[data-cadre-range]'); if (!r) return; commit(setP(cur, r.dataset.cadreRange, undefined)); }); // C3 : double-clic = valeur de départ
         pop.addEventListener('click', e => {
             const b = e.target.closest('button'); if (!b || !pop.contains(b)) return;
             if (b.matches('[data-cadre-close]')) { close(); return; }
-            if (b.matches('[data-cadre-set]')) { const k = b.dataset.cadreSet, v = b.dataset.v; if (v === '') { const {[k]: _, ...rest} = cur; commit(rest); } else commit({...cur, [k]: k === 'bw' || k === 'br' ? Number(v) : v}); return; }
+            if (b.matches('[data-cadre-set="__side"]')) { side = b.dataset.v; draw(); return; }
+            if (b.matches('[data-cadre-set]')) {
+                const k = b.dataset.cadreSet, v = b.dataset.v, last = k.split('.').pop();
+                commit(setP(cur, k, v === '' ? undefined : isNum(k) ? Number(v) : last === 'i' ? true : v)); return;
+            }
+            if (b.matches('[data-cadre-sides]')) {
+                if (b.dataset.cadreSides === 'on') { side = 't'; draw(); } else { side = ''; commit(setP(cur, 'sides', undefined)); }
+                return;
+            }
+            if (b.matches('[data-cadre-corners]')) {
+                if (b.dataset.cadreCorners === 'on') { const r = cur.br ?? 0; commit({...cur, rc: [r, r, r, r]}); } else { const {rc, ...rest} = cur; commit(rc ? {...rest, br: rc[0]} : rest); }
+                return;
+            }
+            if (b.matches('[data-cadre-shmode]')) {
+                const m = b.dataset.cadreShmode, {sh, shadow, ...rest} = cur;
+                if (m === 'off') commit({...rest, shadow: 'off'}); else if (m === 'custom') commit({...rest, sh: shList() || [APP_SH]}); else commit(rest);
+                return;
+            }
+            if (b.matches('[data-cadre-preset]')) { const p = PRESETS.find(x => x[0] === b.dataset.cadrePreset); if (p) { const {shadow, ...rest} = cur; commit({...rest, sh: J(p[2])}); } return; }
+            if (b.matches('[data-cadre-shadd]')) { const list = J(shList() || []); if (list.length < SH_MAX) { list.push({...(list[list.length - 1] || APP_SH), i: undefined}); const {shadow, ...rest} = cur; commit({...rest, sh: list}); } return; }
+            if (b.matches('[data-cadre-shdel]')) { const list = J(shList() || []); list.splice(Number(b.dataset.cadreShdel), 1); const {sh, shadow, ...rest} = cur; commit(list.length ? {...rest, sh: list} : rest); return; }
             if (b.matches('[data-cadre-undo]')) { if (!hist.length) return; cur = hist.pop(); draw(); try { onChange?.({...cur}); } catch (err) { console.error(err); } return; }
-            if (b.matches('[data-cadre-reset]')) { commit({}); return; }
+            if (b.matches('[data-cadre-reset]')) { side = ''; commit({}); return; }
             if (b.matches('[data-cadre-all]')) { const s = {...cur}; viaAll = true; close(); try { all(s); } catch (err) { console.error(err); } return; }
             if (b.matches('[data-cadre-other]')) {
-                const UI = window.LCNDA_UI || {};
-                const now = cur.bc && cur.bc.startsWith('#') ? cur.bc : '#055dff';
-                if (UI.openColorBox) UI.openColorBox(b, {get: () => now, set: (v, final) => { const c = color(String(v || '').slice(0, 7)); if (!c) return; if (final) commit({...cur, bc: c}); else { cur = clean({...cur, bc: c}); live(); } }});
-                else { const inp = document.createElement('input'); inp.type = 'color'; inp.value = now; inp.addEventListener('change', () => commit({...cur, bc: inp.value})); inp.click(); }
+                const k = b.dataset.cadreOther, was = getP(cur, k), UI = window.LCNDA_UI || {};
+                const now = typeof was === 'string' && was.startsWith('#') ? was : '#055dff';
+                if (UI.openColorBox) UI.openColorBox(b, {get: () => now, set: (v, final) => { const c = color(String(v || '').slice(0, 7)); if (!c) return; if (final) commit(setP(cur, k, c)); else { cur = setP(cur, k, c); live(); } }});
+                else { const inp = document.createElement('input'); inp.type = 'color'; inp.value = now; inp.addEventListener('change', () => commit(setP(cur, k, inp.value))); inp.click(); }
             }
         });
         pop.addEventListener('keydown', e => {
@@ -207,7 +341,7 @@
             pop.classList.toggle('is-sheet', narrow);
             if (narrow) { Object.assign(pop.style, {left: '8px', right: '8px', top: 'auto', bottom: '8px'}); return; }
             const r = anchor?.getBoundingClientRect?.() || {left: 40, bottom: 80, top: 80, right: 40};
-            const w = pop.offsetWidth || 340, h = pop.offsetHeight || 420;
+            const w = pop.offsetWidth || 360, h = pop.offsetHeight || 420;
             let left = Math.min(window.innerWidth - w - 8, Math.max(8, r.right - w));
             let top = r.bottom + 6; if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 6);
             if (top + h > window.innerHeight - 8) top = Math.max(8, window.innerHeight - h - 8);
@@ -233,9 +367,26 @@
         return open;
     }
 
-    /* ═════════════ Un style écrit dans un attribut (« bw:5;bc:rouge;br:12 ») : Mon site web (data-cadre d'un bloc) ═════════════ */
-    const toAttr = style => { const s = clean(style); return KEYS.filter(k => k in s).map(k => `${k}:${s[k]}`).join(';'); };
-    const fromAttr = str => { const o = {}; String(str || '').slice(0, 200).split(';').forEach(d => { const i = d.indexOf(':'); if (i > 0) o[d.slice(0, i).trim()] = d.slice(i + 1).trim(); }); return clean(o); };
+    /* ═════════════ Un style écrit dans un attribut (« bw:5;bc:rouge;br:12 ») : Mon site web (data-cadre d'un bloc) ═════════════
+     * Court et sûr : chaque côté « st:3,dashed,rouge » (épaisseur, style, couleur ; vide = suit les 4 côtés), les coins « rc:4,8,4,8 »,
+     * les ombres « sh:4,4,0,0,bleu,28/0,0,8,2,#ff0000,50,i » (x, y, flou, étendue, couleur, opacité, i = intérieure). Relu par clean(). */
+    const toAttr = style => {
+        const s = clean(style), out = [];
+        ['bw', 'bc', 'br', 'bs', 'shadow', 'head'].forEach(k => { if (k in s) out.push(`${k}:${s[k]}`); });
+        if (s.sides) SIDES.forEach(([k]) => { const d = s.sides[k]; if (d) out.push(`s${k}:${d.w ?? ''},${d.s || ''},${d.c || ''}`); });
+        if (s.rc) out.push(`rc:${s.rc.join(',')}`);
+        if (s.sh) out.push(`sh:${s.sh.map(h => [h.x, h.y, h.b, h.s, h.c, h.o].join(',') + (h.i ? ',i' : '')).join('/')}`);
+        return out.join(';');
+    };
+    const fromAttr = str => {
+        const o = {};
+        String(str || '').slice(0, 400).split(';').forEach(d => { const i = d.indexOf(':'); if (i > 0) o[d.slice(0, i).trim()] = d.slice(i + 1).trim(); });
+        const opt = v => (v === '' ? undefined : v);
+        SIDES.forEach(([k]) => { const v = o[`s${k}`]; delete o[`s${k}`]; if (typeof v !== 'string') return; const [w, s, c] = v.split(','); (o.sides = o.sides || {})[k] = {w: opt(w ?? ''), s: opt(s ?? ''), c: opt(c ?? '')}; });
+        if (typeof o.rc === 'string') o.rc = o.rc.split(',');
+        if (typeof o.sh === 'string') o.sh = o.sh.split('/').map(p => { const a = p.split(','); if (a.length < 6 || a.length > 7) return null; return {x: a[0], y: a[1], b: a[2], s: a[3], c: a[4], o: a[5], i: a.length === 7 ? (a[6] === 'i' ? true : 'x') : undefined}; });
+        return clean(o);
+    };
     /** une table {clé: style} validée (clés simples ; styles vides retirés) */
     const cleanMap = m => { const out = {}; if (!isObj(m)) return out; Object.entries(m).slice(0, 400).forEach(([k, st]) => { if (!/^[A-Za-z0-9_:.-]{1,80}$/.test(k)) return; const c = clean(st); if (Object.keys(c).length) out[k] = c; }); return out; };
 
@@ -299,6 +450,105 @@
         return ctl;
     }
 
+    /* ═════════════ 🖌 Cadres de l'app (Réglages → Apparence, sous « ✎ Mes thèmes ») ═════════════
+     * Le cadre par défaut de toute l'app (« Tous les cadres ») puis, si on veut, de chaque famille (« comme les cadres » au départ).
+     * Gardé dans localStorage « genealogie-cadres-app » (aussi dans les 💾 Réglages enregistrés et le défaut du site) ; validé par clean().
+     * Posé sur <html> : le trait de tous les cadres par apparence-traits.css (classe lc-frame, --lc-frame-k, --lc-frame-color,
+     * --lc-frame-style), l'ombre de l'app (--shadow-small, --shadow), et pour chaque famille des classes lc-cf-<famille>-<réglage>
+     * avec leurs variables (cadres.css, sans poids : le 🖌 d'un bloc passe toujours devant). Rien de réglé : rien n'est posé. */
+    const APP_KEY = 'genealogie-cadres-app';
+    const FAMS = [['all', 'Tous les cadres'], ['card', 'Cartes et blocs'], ['button', 'Boutons'], ['field', 'Champs à remplir'], ['dialog', 'Fenêtres'],
+        ['menu', 'Menus'], ['list', 'Éléments des listes'], ['tab', 'Onglets et choix']];
+    const appClean = t => { const out = {}; if (!isObj(t)) return out; FAMS.forEach(([k]) => { const c = clean(t[k]); delete c.head; delete c.sides; if (Object.keys(c).length) out[k] = c; }); return out; };
+    const appRead = () => { try { return appClean(JSON.parse(localStorage.getItem(APP_KEY) || '{}')); } catch (_) { return {}; } };
+    const appWrite = t => { const c = appClean(t); try { if (Object.keys(c).length) localStorage.setItem(APP_KEY, JSON.stringify(c)); else localStorage.removeItem(APP_KEY); } catch (_) {} return c; };
+    const appSet = new Set(); // les variables posées sur <html> par « Cadres de l'app »
+    function appApply(opt = {}) {
+        if (typeof document === 'undefined') return;
+        const root = document.documentElement, S = appRead(), all = S.all || {};
+        const themeFrame = opt.themeFrame ?? (root.classList.contains('lc-frame') && root.dataset.lcCadres !== 'frame');
+        // 1. le trait de tous les cadres (apparence-traits.css) ; un thème à soi garde ses traits pour ce qui n'est pas réglé ici
+        if ('bw' in all || all.bc || all.bs) {
+            root.classList.add('lc-frame'); root.dataset.lcCadres = themeFrame ? 'theme' : 'frame';
+            if ('bw' in all) root.style.setProperty('--lc-frame-k', String(all.bw / 2)); else if (!themeFrame) root.style.setProperty('--lc-frame-k', '1');
+            if (all.bc) root.style.setProperty('--lc-frame-color', colorCss(all.bc)); else if (!themeFrame) root.style.setProperty('--lc-frame-color', 'var(--ink)');
+            if (all.bs) root.style.setProperty('--lc-frame-style', all.bs); else root.style.removeProperty('--lc-frame-style');
+            const sheet = document.getElementById('lc-frame-css'); if (sheet && sheet.media !== 'all') sheet.media = 'all';
+        } else {
+            root.style.removeProperty('--lc-frame-style');
+            if (root.dataset.lcCadres === 'frame' && !themeFrame) root.classList.remove('lc-frame');
+            delete root.dataset.lcCadres;
+        }
+        // 2. l'ombre de l'app (cartes, boutons… tout ce qui prend --shadow-small ou --shadow)
+        const sh = all.sh ? shadowCss(all.sh) : all.shadow === 'off' ? 'none' : '';
+        ['--shadow-small', '--shadow'].forEach(v => { if (sh) { root.style.setProperty(v, sh); appSet.add(v); } else if (appSet.has(v)) { root.style.removeProperty(v); appSet.delete(v); } });
+        // 3. chaque famille de cadres
+        [...root.classList].filter(c => c.startsWith('lc-cf-')).forEach(c => root.classList.remove(c));
+        [...appSet].filter(v => v.startsWith('--lc-cf-')).forEach(v => { root.style.removeProperty(v); appSet.delete(v); });
+        FAMS.slice(1).forEach(([f]) => {
+            const own = S[f] || {}, eff = {...own};
+            if (!('br' in own) && !own.rc) { if (all.rc) eff.rc = all.rc; else if ('br' in all) eff.br = all.br; }
+            const put = (p, v) => { root.classList.add(`lc-cf-${f}-${p}`); root.style.setProperty(`--lc-cf-${f}-${p}`, v); appSet.add(`--lc-cf-${f}-${p}`); };
+            if ('bw' in eff) put('bw', `${eff.bw}px`);
+            if (eff.bs) put('bs', eff.bs);
+            if (eff.bc) put('bc', colorCss(eff.bc));
+            if (eff.rc) put('r', eff.rc.map(v => `${v}px`).join(' ')); else if ('br' in eff) put('r', `${eff.br}px`);
+            if (eff.sh) put('sh', shadowCss(eff.sh)); else if (eff.shadow) put('sh', eff.shadow === 'off' ? 'none' : 'var(--shadow-small)');
+        });
+    }
+    const appRefresh = () => { const A = window.LCNDA_APP; if (A?.applyDesign) A.applyDesign(); else appApply(); };
+    const famLabel = k => T((FAMS.find(x => x[0] === k) || [, ''])[1]);
+    function appDraw(box) {
+        const S = appRead();
+        box.innerHTML = `<div class="cadres-app-head"><h4>🖌 ${esc(T('Cadres de l’app'))}</h4><button type="button" class="button small secondary" data-cadres-app-reset ${Object.keys(S).length ? '' : 'disabled'}>${esc(T('↺ Comme avant'))}</button></div>
+            <p class="muted">${esc(T('Le trait, les coins et l’ombre de tous les cadres de l’app, puis, si tu veux, de chaque famille de cadres. Un bloc réglé avec son 🖌 garde son propre cadre.'))}</p>
+            <div class="cadres-app-pv" aria-label="${esc(T('Aperçu'))}">
+                <div class="card" data-cf-s="card"><div class="card-head"><h3>${esc(T('Une carte'))}</h3></div><p>${esc(T('Les blocs des fiches et du tableau de bord.'))}</p></div>
+                <div class="cadres-app-pv-col">
+                    <button type="button" class="button" data-cf-s="button" tabindex="-1">${esc(T('Un bouton'))}</button>
+                    <input type="text" data-cf-s="field" value="${esc(T('Un champ'))}" readonly tabindex="-1" aria-label="${esc(T('Un champ'))}">
+                    <div class="segmented" data-cf-s="tab"><button type="button" aria-pressed="true" tabindex="-1">${esc(T('Onglet'))}</button><button type="button" tabindex="-1">${esc(T('Autre'))}</button></div>
+                </div>
+                <div class="lc-cf-s-dialog" data-cf-s="dialog"><b>${esc(T('Une fenêtre'))}</b><small>${esc(T('Les fenêtres qui s’ouvrent par-dessus.'))}</small></div>
+                <div class="cadres-app-pv-col">
+                    <div class="lc-cf-s-menu" data-cf-s="menu"><span>${esc(T('Un menu'))}</span><span>${esc(T('Un autre choix'))}</span></div>
+                    <button type="button" class="person-list-item" data-cf-s="list" tabindex="-1"><strong>MAZAUD Jean</strong><small>${esc(T('Un élément de liste'))}</small></button>
+                </div>
+            </div>
+            <div class="cadres-app-list">${FAMS.map(([k, l]) => `<div class="cadres-app-row${k === 'all' ? ' is-all' : ''}"><b>${esc(T(l))}</b><span class="muted" data-cadres-app-sum="${k}">${esc(S[k] ? label(S[k]) : (k === 'all' ? T('Comme avant') : T('Comme les cadres')))}</span><button type="button" class="button small secondary" data-cadres-app-edit="${k}">🖌 ${esc(T('Régler…'))}</button></div>`).join('')}</div>`;
+    }
+    const appToast = (msg, before, after) => {
+        const A = window.LCNDA_APP;
+        const put = t => { appWrite(t); appRefresh(); document.querySelectorAll('[data-cadres-app]').forEach(appDraw); };
+        if (A?.undoToast) A.undoToast(msg, {undo: () => put(before), redo: () => put(after)});
+    };
+    function appEdit(fam, anchor) {
+        const before = appRead(), box = anchor.closest('[data-cadres-app]');
+        const samples = () => (box ? [...box.querySelectorAll(fam === 'all' ? '[data-cf-s]' : `[data-cf-s="${fam}"]`)] : []);
+        return editor(anchor, before[fam] || {}, st => { const t = appRead(); if (isEmpty(st)) delete t[fam]; else t[fam] = st; appWrite(t); appRefresh(); }, {
+            title: famLabel(fam), head: false, sides: false, preview: samples,
+            onClose: (st, changed) => { samples().forEach(el => apply(el, {})); if (box) appDraw(box); if (changed) appToast(T('Cadres de l’app changés'), before, appRead()); }});
+    }
+    function appMount(host) {
+        if (!host || host.querySelector('[data-cadres-app]')) return;
+        const box = document.createElement('div'); box.className = 'cadres-app'; box.dataset.cadresApp = '1';
+        host.appendChild(box); appDraw(box);
+    }
+    if (typeof document !== 'undefined' && document.documentElement) {
+        document.addEventListener('click', e => {
+            const b = e.target.closest?.('[data-cadres-app-edit], [data-cadres-app-reset]'); if (!b) return;
+            e.preventDefault();
+            if (b.dataset.cadresAppEdit) { appEdit(b.dataset.cadresAppEdit, b); return; }
+            const before = appRead(); if (!Object.keys(before).length) return;
+            appWrite({}); appRefresh(); document.querySelectorAll('[data-cadres-app]').forEach(appDraw);
+            appToast(T('Cadres de l’app remis comme avant'), before, {});
+        });
+        const mountAll = () => { const h = document.getElementById('my-presets'); if (h && !h.querySelector('[data-cadres-app]')) appMount(h); };
+        if (typeof MutationObserver === 'function') { let q = false; new MutationObserver(() => { if (q) return; q = true; queueMicrotask(() => { q = false; mountAll(); }); }).observe(document.documentElement, {childList: true, subtree: true}); }
+        if (Object.keys(appRead()).length) appRefresh(); // au lancement (app.js l'appelle ensuite à chaque applyDesign)
+    }
+
     // (ext.cadres.on / set : « Un cadre par personne » des listes de recherche, heritage-research-gaps.js ; gardés)
-    ext.cadres = Object.assign(ext.cadres || {}, {clean, isEmpty, merge, apply, attrs, inline, label, buttonHtml, editor, colorCss, toAttr, fromAttr, cleanMap, blocks, PALETTE, KEYS, close: () => open?.close()});
+    ext.cadres = Object.assign(ext.cadres || {}, {clean, isEmpty, merge, apply, attrs, inline, shadowCss, label, buttonHtml, editor, colorCss, toAttr, fromAttr, cleanMap, blocks, PALETTE, KEYS, STYLES, PRESETS: PRESETS.map(([k, l, v]) => ({k, label: l, sh: J(v)})),
+        app: {KEY: APP_KEY, FAMS, read: appRead, write: appWrite, clean: appClean, apply: appApply, mount: appMount}, close: () => open?.close()});
 })();

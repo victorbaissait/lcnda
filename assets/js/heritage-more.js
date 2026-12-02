@@ -2887,7 +2887,11 @@
         first_name: {ev: 'Prénom contient', pe: 'Prénom contient', ui: 'text', g: 'Identité'},
         gender: {ev: 'Sexe', pe: 'Sexe', ui: 'gender', g: 'Identité'},
         living: {ev: 'Statut (vivant, décédé)', pe: 'Statut (vivant, décédé)', ui: 'living', g: 'Identité'},
-        occupation: {ev: 'Métier contient', pe: 'Métier contient', ui: 'text', g: 'Identité'},
+        occupation: {ev: 'Métier contient', pe: 'Métier contient', ui: 'trade', g: 'Identité'},
+        trade_sector: {ev: 'Métier d’un secteur', pe: 'Métier d’un secteur (agriculture, artisanat…)', ui: 'sector', g: 'Identité'},
+        religion: {ev: 'Religion', pe: 'Religion', ui: 'text', g: 'Identité'},
+        signed: {pe: 'A signé un acte (ou non)', ui: 'signed', g: 'Identité'},
+        in_list: {ev: 'Dans une de « Mes listes »', pe: 'Dans une de « Mes listes »', ui: 'lists', g: 'Identité'},
         label: {ev: 'Étiquette', pe: 'Étiquette', ui: 'labels', g: 'Identité'},
         bookmarked: {ev: 'Dans mes favoris', pe: 'Dans mes favoris', ui: 'none', g: 'Identité'},
         year: {ev: 'Année entre', pe: 'Naissance entre (années)', ui: 'range', g: 'Dates et âges'},
@@ -2896,10 +2900,13 @@
         death_year: {pe: 'Décès entre (années)', ui: 'range', g: 'Dates et âges'},
         age_at: {ev: 'Âge à l’événement entre', pe: 'Âge à un événement entre', ui: 'age', g: 'Dates et âges'},
         lifespan: {ev: 'A vécu entre … ans', pe: 'A vécu entre … ans', ui: 'years_old', g: 'Dates et âges'},
-        place: {ev: 'Lieu contient', pe: 'Lieu de naissance (contient)', ui: 'text', g: 'Lieux'},
-        death_place: {ev: 'Personne morte à (lieu contient)', pe: 'Lieu de décès ou d’inhumation (contient)', ui: 'text', g: 'Lieux'},
-        any_place: {pe: 'A un événement à (lieu contient)', ui: 'text', g: 'Lieux'},
-        county: {ev: 'Département, région ou pays contient', pe: 'A un événement dans le département, la région ou le pays', ui: 'text', g: 'Lieux'},
+        age_first_marriage: {ev: 'Âge au premier mariage', pe: 'Âge au premier mariage', ui: 'years_old', g: 'Dates et âges'},
+        place: {ev: 'Lieu contient', pe: 'Lieu de naissance (contient)', ui: 'place', g: 'Lieux'},
+        marriage_place: {pe: 'Lieu de mariage', ui: 'place', g: 'Lieux'},
+        death_place: {ev: 'Personne morte à (lieu contient)', pe: 'Lieu de décès ou d’inhumation (contient)', ui: 'place', g: 'Lieux'},
+        any_place: {pe: 'A un événement à (lieu contient)', ui: 'place', g: 'Lieux'},
+        county: {ev: 'Département, région ou pays contient', pe: 'A un événement dans le département, la région ou le pays', ui: 'place', g: 'Lieux'},
+        migrant: {pe: 'Migrant : né ailleurs que là où il est mort', ui: 'none', g: 'Lieux'},
         near_place: {ev: 'Lieu à moins de … km de', pe: 'A un événement à moins de … km de', ui: 'near', g: 'Lieux'},
         event_type: {ev: 'Type d’événement', pe: 'A eu un événement (mariage, divorce, voyage…)', ui: 'types', g: 'Vie et famille'},
         event_count: {ev: 'Nombre d’événements d’un type entre', pe: 'Nombre d’événements d’un type entre', ui: 'count_types', g: 'Vie et famille'},
@@ -2912,7 +2919,9 @@
         sosa: {ev: 'Seulement mes ancêtres (Sosa)', pe: 'Seulement mes ancêtres (Sosa)', ui: 'none', g: 'Lignée'},
         of_person: {ev: 'Par rapport à la personne de la fiche', pe: 'Par rapport à la personne de la fiche (ses ancêtres, sa famille…)', ui: 'relative', g: 'Lignée'},
         sosa_generation: {ev: 'Génération Sosa entre', pe: 'Génération Sosa entre', ui: 'range', g: 'Lignée'},
+        lineage: {ev: 'Lignée (côté père ou côté mère)', pe: 'Lignée (côté père ou côté mère)', ui: 'lineage', g: 'Lignée'},
         no_source: {ev: 'Sans source', pe: 'Sans source', ui: 'none', g: 'Recherche'},
+        has_source: {ev: 'A une source', pe: 'A une source', ui: 'none', g: 'Recherche'},
         source_count: {ev: 'Nombre de sources entre', pe: 'Nombre de sources entre', ui: 'count', g: 'Recherche'},
         has_media: {ev: 'A une photo ou un document', pe: 'A une photo ou un document', ui: 'none', g: 'Recherche'},
         note: {ev: 'Note contient', pe: 'Note contient', ui: 'text', g: 'Recherche'},
@@ -3023,16 +3032,37 @@
     /** Pour l'éditeur de widgets (heritage-widgets.js) : les mêmes critères que « Mes listes ». */
     ext.listRules = () => RULES;
     ext.listRuleRowHtml = (r, i, source, meta) => { if (meta) listMeta = meta; return ruleRowHtml(r, i, source); };
+    /* ─── Les conditions d'un critère : un champ texte (contient, est, est renseigné, est vide), un nombre (entre, au moins, au plus, exactement) ;
+     *     « pas » inverse (n'est pas). La valeur d'un lieu : la case de recherche commune de l'app (pickerField, lieu de la base ou texte libre). ─── */
+    const TEXT_OPS = [['contains', 'contient'], ['is', 'est'], ['filled', 'est renseigné'], ['empty', 'est vide']];
+    const NUM_OPS = [['between', 'entre'], ['min', 'au moins'], ['max', 'au plus'], ['eq', 'exactement']];
+    const TEXT_UI = new Set(['text', 'place', 'trade']);
+    const NUM_UI = new Set(['range', 'count', 'count_types', 'years_old']);
+    /** les secteurs de métier (les mêmes clés que METIERS_SECTORS de lib/metiers_carte.php) */
+    const RULE_SECTORS = [['agri', '🌾 Agriculture et forêt'], ['arti', '🔨 Artisanat'], ['indu', '🏭 Industrie, mines'], ['comm', '🛒 Commerce'], ['tran', '🚂 Transports et mer'], ['serv', '🏠 Services, domestiques'],
+        ['armee', '🎖 Armée et police'], ['clerge', '⛪ Clergé'], ['lib', '⚖️ Professions libérales, école, administration'], ['rang', '🏰 Rentiers, rangs et statuts'], ['foyer', '🧺 Au foyer, sans profession'], ['autre', '❔ Autre métier']];
+    const numOpOf = r => r.op && NUM_OPS.some(([k]) => k === r.op) ? r.op : (r.from ?? '') !== '' && (r.to ?? '') !== '' ? (Number(r.from) === Number(r.to) ? 'eq' : 'between') : (r.from ?? '') !== '' ? 'min' : (r.to ?? '') !== '' ? 'max' : 'between';
+    const opSel = (list, cur) => `<select data-lr="op" aria-label="Condition">${list.map(([v, l]) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+    const numInputs = (r, unit = '', min = '') => `<input type="number" ${min} data-lr="from" value="${esc(r.from ?? '')}" placeholder="de" class="h-lr-year" aria-label="De"><span class="h-lr-and">et</span><input type="number" ${min} data-lr="to" value="${esc(r.to ?? '')}" placeholder="à" class="h-lr-year" aria-label="À">${unit}`;
+    const placeValue = (r, ph = 'Ville, département, pays…') => `<input data-lr="value" value="${esc(r.value || '')}" placeholder="${esc(ph)}" class="h-lr-place">${window.LCNDA_PICKER?.openPicker ? `<button type="button" class="button small secondary h-lr-pick" data-lr-pick="place" title="${esc(i18n('Chercher un lieu de ma base'))}" aria-label="${esc(i18n('Chercher un lieu de ma base'))}">🔍</button>` : ''}`;
     function ruleRowHtml(r, i, source) {
         const meta = RULES[r.field] || {}; const k = source === 'events' ? 'ev' : 'pe';
-        let input = '';
+        let input = '', op = '';
+        if (TEXT_UI.has(meta.ui)) op = r.op && TEXT_OPS.some(([x]) => x === r.op) ? r.op : 'contains';
+        if (NUM_UI.has(meta.ui)) op = numOpOf(r);
         if (meta.ui === 'text') input = `<input data-lr="value" value="${esc(r.value || '')}" placeholder="…">`;
-        if (meta.ui === 'range') input = `<input type="number" data-lr="from" value="${esc(r.from || '')}" placeholder="de" class="h-lr-year"> et <input type="number" data-lr="to" value="${esc(r.to || '')}" placeholder="à" class="h-lr-year">`;
+        if (meta.ui === 'trade') input = `<input data-lr="value" value="${esc(r.value || '')}" placeholder="bûcheron, laboureur…" list="h-lr-dl-trades">`;
+        if (meta.ui === 'place') input = placeValue(r);
+        if (meta.ui === 'range') input = numInputs(r);
+        if (meta.ui === 'years_old') input = numInputs(r, ' ans <small class="muted">d’après les années</small>', 'min="0"');
+        if (meta.ui === 'count' || meta.ui === 'count_types') input = numInputs(r, '', 'min="0"') + (meta.ui === 'count_types' ? ` <select data-lr="values" multiple size="4">${listMeta.event_types.map(t => `<option value="${t.id}" ${(r.values || []).map(Number).includes(Number(t.id)) ? 'selected' : ''}>${esc(t.label)}</option>`).join('')}</select>` : '') + '<small class="muted">« 0 » : aucun ; une case vide : pas de limite</small>';
+        if (meta.ui === 'near') input = `<input type="number" min="1" max="1000" data-lr="km" value="${esc(r.km || 20)}" class="h-lr-year" aria-label="Kilomètres"> km de ${placeValue(r, 'Brest')}<small class="muted">lieux qui ont des coordonnées sur la carte</small>`;
+        if (meta.ui === 'sector') input = `<select data-lr="value" aria-label="Secteur">${RULE_SECTORS.map(([v, l]) => `<option value="${v}" ${(r.value || 'agri') === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select><small class="muted">métier de la fiche, des actes « Profession » et des recensements</small>`;
+        if (meta.ui === 'lineage') input = `<select data-lr="value" aria-label="Lignée">${[['pat', 'côté père (lignée paternelle)'], ['mat', 'côté mère (lignée maternelle)']].map(([v, l]) => `<option value="${v}" ${(r.value || 'pat') === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select><small class="muted">les ancêtres de la personne de départ</small>`;
+        if (meta.ui === 'signed') input = `<select data-lr="value" aria-label="Signature">${[['yes', 'a signé'], ['no', 'n’a pas signé']].map(([v, l]) => `<option value="${v}" ${(r.value || 'yes') === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select><small class="muted">d’après les cases « signé » des actes</small>`;
+        if (meta.ui === 'lists') input = `<select data-lr="values" multiple size="3" aria-label="Listes">${(listMeta.lists || []).filter(l => ['persons', 'events', 'records'].includes(l.source)).map(l => `<option value="${l.id}" ${(r.values || []).map(Number).includes(Number(l.id)) ? 'selected' : ''}>${esc((l.icon || '📋') + ' ' + l.name)}</option>`).join('')}</select><small class="muted">⌘-clic pour en choisir plusieurs</small>`;
         if (meta.ui === 'dates') input = `le <input type="date" data-lr="date_from" value="${esc(r.date_from || '')}" title="Première date (facultatif)"> et le <input type="date" data-lr="date_to" value="${esc(r.date_to || '')}" title="Dernière date (facultatif)"><small class="muted">une année seule compte si toute l’année est dans la période</small>`;
-        if (meta.ui === 'near') input = `<input type="number" min="1" max="1000" data-lr="km" value="${esc(r.km || 20)}" class="h-lr-year"> km de <input data-lr="value" value="${esc(r.value || '')}" placeholder="Brest"><small class="muted">lieux qui ont des coordonnées sur la carte</small>`;
         if (meta.ui === 'age') input = `<input type="number" data-lr="from" value="${esc(r.from || '')}" placeholder="de" class="h-lr-year"> et <input type="number" data-lr="to" value="${esc(r.to || '')}" placeholder="à" class="h-lr-year"> ans${source === 'persons' ? ', à l’événement' : ''} <select data-lr="values" multiple size="4" title="Aucun choisi : n’importe quel événement">${listMeta.event_types.map(t => `<option value="${t.id}" ${(r.values || []).map(Number).includes(Number(t.id)) ? 'selected' : ''}>${esc(t.label)}</option>`).join('')}</select><small class="muted">aucun choisi : n’importe quel événement ; ⌘-clic pour en choisir plusieurs</small>`;
-        if (meta.ui === 'years_old') input = `<input type="number" min="0" data-lr="from" value="${esc(r.from ?? '')}" placeholder="de" class="h-lr-year"> et <input type="number" min="0" data-lr="to" value="${esc(r.to ?? '')}" placeholder="à" class="h-lr-year"> ans <small class="muted">d’après la naissance et le décès</small>`;
-        if (meta.ui === 'count' || meta.ui === 'count_types') input = `<input type="number" min="0" data-lr="from" value="${esc(r.from ?? '')}" placeholder="de" class="h-lr-year"> et <input type="number" min="0" data-lr="to" value="${esc(r.to ?? '')}" placeholder="à" class="h-lr-year">${meta.ui === 'count_types' ? ` <select data-lr="values" multiple size="4">${listMeta.event_types.map(t => `<option value="${t.id}" ${(r.values || []).map(Number).includes(Number(t.id)) ? 'selected' : ''}>${esc(t.label)}</option>`).join('')}</select>` : ''}<small class="muted">« 2 et 2 » : exactement 2 ; « 0 et 0 » : aucun ; une case vide : pas de limite</small>`;
         if (meta.ui === 'relative') input = `<select data-lr="value">${[['ancestors', 'ses ancêtres'], ['descendants', 'ses descendants'], ['branch', 'ses ancêtres, ses descendants et elle'], ['family', 'sa famille proche (parents, frères et sœurs, conjoints, enfants)'], ['surname', 'les personnes de même nom']].map(([v, l]) => `<option value="${v}" ${(r.value || 'ancestors') === v ? 'selected' : ''}>${l}</option>`).join('')}</select><small class="muted">dans un bloc de fiche : la personne de la fiche ; ailleurs (tableau de bord, Graphiques) : le de cujus</small>`;
         if (meta.ui === 'living') input = `<select data-lr="value">${[['deceased', 'personne décédée'], ['living', 'personne en vie'], ['unknown', 'à vérifier']].map(([v, l]) => `<option value="${v}" ${r.value === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
         if (meta.ui === 'months') input = `<select data-lr="values" multiple size="4">${RULE_MONTHS.map((m, i) => `<option value="${i + 1}" ${(r.values || []).map(Number).includes(i + 1) ? 'selected' : ''}>${m}</option>`).join('')}</select><small class="muted">dates complètes seulement ; ⌘-clic pour en choisir plusieurs</small>`;
@@ -3040,8 +3070,95 @@
         if (meta.ui === 'types') input = `<select data-lr="values" multiple size="4">${listMeta.event_types.map(t => `<option value="${t.id}" ${(r.values || []).map(Number).includes(Number(t.id)) ? 'selected' : ''}>${esc(t.label)}</option>`).join('')}</select>${source === 'persons' ? ` entre <input type="number" data-lr="from" value="${esc(r.from || '')}" placeholder="de" class="h-lr-year"> et <input type="number" data-lr="to" value="${esc(r.to || '')}" placeholder="à" class="h-lr-year">` : ''}`;
         if (meta.ui === 'labels') input = `<select data-lr="values" multiple size="3">${listMeta.labels.map(t => `<option value="${t.id}" ${(r.values || []).map(Number).includes(Number(t.id)) ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select>`;
         if (meta.ui === 'types' || meta.ui === 'labels') input += '<small class="muted">⌘-clic pour en choisir plusieurs</small>';
-        return `<div class="h-lr-row" data-lr-i="${i}"><label class="checkbox-line h-lr-not" title="Inverser ce critère"><input type="checkbox" data-lr="not" ${r.not ? 'checked' : ''}> pas</label><strong>${esc(meta[k] || r.field)}</strong> ${input}<button type="button" class="icon-button danger" data-lr-del title="Retirer ce critère">🗑</button></div>`;
+        const opHtml = !op ? '' : TEXT_UI.has(meta.ui) ? opSel(TEXT_OPS, op) : opSel(NUM_OPS, op);
+        return `<div class="h-lr-row" data-lr-i="${i}" data-lr-field="${esc(r.field)}"${op ? ` data-op="${op}"` : ''}><label class="checkbox-line h-lr-not" title="Inverser ce critère (n’est pas)"><input type="checkbox" data-lr="not" ${r.not ? 'checked' : ''}> pas</label><strong>${esc(meta[k] || r.field)}</strong> ${opHtml}${input}<button type="button" class="icon-button danger h-lr-del" data-lr-del title="Retirer ce critère" aria-label="Retirer ce critère">×</button></div>`;
     }
+    // la condition change : les cases utiles seulement (le reste est gardé mais caché) ; un lieu choisi dans la case de recherche → sa valeur
+    document.addEventListener('change', e => { const sel = e.target; if (!sel?.matches?.('.h-lr-row select[data-lr="op"]')) return; sel.closest('.h-lr-row').dataset.op = sel.value; });
+    // 🔍 un lieu : la recherche commune de l'app (le même menu de choix que partout) ; le nom choisi va dans la case
+    document.addEventListener('click', async e => { const b = e.target?.closest?.('.h-lr-row [data-lr-pick]'); if (!b) return;
+        const inp = b.closest('.h-lr-row').querySelector('input[data-lr="value"]'); if (!inp) return;
+        let it = null; try { it = await window.LCNDA_PICKER.openPicker({kind: 'place', allowFree: true}); } catch (_) { it = null; }
+        if (!it) { inp.focus(); return; }
+        inp.value = String(it.name || it.title || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+        inp.dispatchEvent(new Event('input', {bubbles: true})); inp.dispatchEvent(new Event('change', {bubbles: true})); inp.focus(); });
+
+    /* ═══════════ ＋ Ajouter un critère : LE composant commun (diagrammes, cartes, Graphiques, widgets, listes…) ═══════════
+     * Format partout (le même que Mes listes, les Rapports, les widgets) : {match: 'all' | 'any', rules: [{field, op?, value, from, to, values, not, km, date_from, date_to}]}
+     * Serveur : lib/my_lists.php — criteria_clean($json, $match) (liste blanche stricte, 422 sinon) et criteria_person_ids($pdo, $rules, $match) ;
+     *           les données de diagrammes les lisent par dg_rules / dg_match (lib/diagram_options.php, avec le groupe de personnes).
+     *  const c = ext.criteria.mount(el, {value, source: 'persons', onChange: v => …, label: 'Seulement les personnes…'})
+     *      → {get() → {match, rules}, set(v), onChange(fn), undo(), el} : les lignes (champ, condition, valeur, ×), « toutes (ET) / au moins une (OU) », ↶
+     *  ext.criteria.html(value, opts) puis ext.criteria.bind(el, opts) : la même chose en deux temps (HTML d'abord, comme le bloc ⚙ Options)
+     *  ext.criteria.text(value) : la phrase (« métier « bûcheron », ayant au moins 3 enfants ») ; ext.criteria.params(value) → {dg_rules, dg_match}
+     *  ext.criteria.ids(value) → Promise<Set | null> : les personnes (null = tout le monde) ; ext.criteria.norm(value) ; ext.criteria.meta() → Promise
+     */
+    const CRIT_DEF = {gender: 'female', living: 'deceased', of_person: 'ancestors', trade_sector: 'agri', lineage: 'pat', signed: 'yes'};
+    let critMetaP = null;
+    const critMeta = () => listMeta ? Promise.resolve(listMeta) : (critMetaP ||= (A().state?.statsRuleMeta ? Promise.resolve(A().state.statsRuleMeta) : api('my_lists')).then(m => { listMeta = listMeta || m; return listMeta; }).catch(e => { critMetaP = null; throw e; }));
+    let tradesP = null;
+    /** les métiers de la base, proposés dans la case « Métier » (une seule lecture) */
+    const critTrades = () => { if (tradesP || typeof document === 'undefined') return; tradesP = Promise.resolve(api('diagram_app_count', {meta: 1})).then(m => { let dl = document.getElementById('h-lr-dl-trades');
+        if (!dl) { dl = document.createElement('datalist'); dl.id = 'h-lr-dl-trades'; document.body.append(dl); } dl.innerHTML = (m?.trades || []).map(v => `<option value="${esc(v)}"></option>`).join(''); }).catch(() => { tradesP = null; }); };
+    const critNorm = v => { const o = v && typeof v === 'object' ? v : {};
+        const rules = (Array.isArray(o.rules) ? o.rules : []).filter(r => r && typeof r === 'object' && Object.prototype.hasOwnProperty.call(RULES, String(r.field || ''))).slice(0, 30).map(r => JSON.parse(JSON.stringify(r)));
+        return {match: o.match === 'any' ? 'any' : 'all', rules}; };
+    /** une règle « vide » (rien à chercher) ne restreint rien : elle n'est pas envoyée */
+    const critUseful = r => { const m = RULES[r.field] || {}; if (['filled', 'empty'].includes(r.op)) return true;
+        if (['text', 'place', 'trade', 'near'].includes(m.ui)) return String(r.value || '').trim() !== '';
+        if (NUM_UI.has(m.ui) || m.ui === 'age') return (r.from ?? '') !== '' || (r.to ?? '') !== '';
+        if (m.ui === 'dates') return !!(r.date_from || r.date_to);
+        return true; };
+    const critText = v => { const n = critNorm(v), D = ext.diagramAppOpts; if (D?.rulesText) return D.rulesText({rules: n.rules.filter(critUseful), match: n.match});
+        return n.rules.filter(critUseful).map(r => (RULES[r.field]?.pe || r.field) + (r.value ? ` « ${r.value} »` : '')).join(n.match === 'any' ? ' ou ' : ', '); };
+    const critParams = (v, prefix = 'dg_') => { const n = critNorm(v), rules = n.rules.filter(critUseful); return rules.length ? {[prefix + 'rules']: JSON.stringify(rules), [prefix + 'match']: n.match} : {}; };
+    const idsMem = new Map();
+    /** les personnes qui répondent aux critères (même calcul que le serveur des diagrammes) : Set d'ids, ou null s'il n'y a pas de critère */
+    const critIds = v => { const p = critParams(v); if (!p.dg_rules) return Promise.resolve(null); const key = JSON.stringify(p);
+        if (!idsMem.has(key)) { idsMem.set(key, Promise.resolve(api('diagram_app_count', {what: 'persons', by: 'none', out: 'ids', ...p})).then(r => { if (r?.error) throw new Error(r.error); return r?.all ? null : new Set((r?.ids || []).map(Number)); }).catch(e => { idsMem.delete(key); throw e; }));
+            if (idsMem.size > 30) idsMem.delete(idsMem.keys().next().value); }
+        return idsMem.get(key); };
+    function critHtml(v, {source = 'persons', label = '', addLabel = '＋ Ajouter un critère', addAttrs = '', matchClass = ''} = {}) {
+        const n = critNorm(v), k = source === 'events' ? 'ev' : 'pe', uid = 'crit' + Math.random().toString(36).slice(2, 8);
+        return `<div class="h-crit" data-crit data-crit-source="${esc(source)}" data-crit-value="${esc(JSON.stringify(n))}">${label ? `<span class="h-crit-lab">${esc(label)}</span>` : ''}
+            <div class="h-crit-match ${esc(matchClass)}" role="radiogroup" aria-label="${esc(i18n('Combiner les critères'))}" ${n.rules.length > 1 ? '' : 'hidden'}><label class="checkbox-line"><input type="radio" name="${uid}" value="all" data-crit-match ${n.match !== 'any' ? 'checked' : ''}> ${esc(i18n('toutes les conditions (ET)'))}</label><label class="checkbox-line"><input type="radio" name="${uid}" value="any" data-crit-match ${n.match === 'any' ? 'checked' : ''}> ${esc(i18n('au moins une (OU)'))}</label></div>
+            <div class="h-crit-list" data-crit-list>${listMeta ? n.rules.map((r, i) => ruleRowHtml(r, i, source)).join('') : ''}</div>
+            <div class="h-crit-bar"><label class="h-crit-add">${esc(i18n(addLabel))} <select data-crit-add ${addAttrs} aria-label="${esc(i18n(addLabel))}"><option value="">${esc(i18n('choisir… (métier, enfants, lieu, période…)'))}</option>${ext.ruleOptionsHtml(k)}</select></label><button type="button" class="button small secondary" data-crit-undo hidden title="${esc(i18n('Défaire la dernière action'))}">↶ ${esc(i18n('Annuler'))}</button></div></div>`;
+    }
+    function critBind(el, {onChange = null, source = null} = {}) {
+        const root = el?.matches?.('[data-crit]') ? el : el?.querySelector?.('[data-crit]'); if (!root) return null;
+        if (root._crit) { if (onChange) root._crit.onChange(onChange); return root._crit; }
+        const src = source || root.dataset.critSource || 'persons';
+        let cur = critNorm((() => { try { return JSON.parse(root.dataset.critValue || '{}'); } catch (_) { return {}; } })());
+        const subs = onChange ? [onChange] : [], hist = [], list = root.querySelector('[data-crit-list]'), undoBtn = root.querySelector('[data-crit-undo]');
+        const emit = () => { root.dataset.critValue = JSON.stringify(cur); subs.forEach(f => { try { f(critNorm(cur)); } catch (e) { console.error(e); } }); };
+        const paint = () => { list.innerHTML = listMeta ? cur.rules.map((r, i) => ruleRowHtml(r, i, src)).join('') : '';
+            const m = root.querySelector('.h-crit-match'); if (m) { m.hidden = cur.rules.length < 2; m.querySelectorAll('[data-crit-match]').forEach(x => { x.checked = x.value === cur.match; }); }
+            if (undoBtn) undoBtn.hidden = !hist.length;
+            if (cur.rules.some(r => RULES[r.field]?.ui === 'trade')) critTrades(); };
+        const snap = () => { hist.push(JSON.stringify(cur)); if (hist.length > 50) hist.shift(); if (undoBtn) undoBtn.hidden = false; };
+        let typing = null; // une suite de frappes dans une même case ne compte que pour une action
+        const readRow = row => { const r = cur.rules[Number(row.dataset.lrI)]; if (!r) return;
+            row.querySelectorAll('[data-lr]').forEach(x => { const f = x.dataset.lr; r[f] = f === 'not' ? x.checked : f === 'values' ? [...x.selectedOptions].map(o => Number(o.value)) : ['from', 'to', 'km'].includes(f) ? (x.value === '' ? null : Number(x.value)) : x.value; }); };
+        root.querySelector('[data-crit-add]')?.addEventListener('change', async e => { const field = e.target.value; e.target.value = ''; if (!field) return;
+            await critMeta().catch(() => null); snap(); cur.rules.push({field, value: CRIT_DEF[field] || '', values: []}); paint(); emit();
+            list.querySelector(`[data-lr-i="${cur.rules.length - 1}"] :is(input:not([type=checkbox]):not([type=hidden]), select)`)?.focus(); });
+        root.addEventListener('change', e => { if (e.target.matches('[data-crit-match]')) { snap(); cur.match = e.target.value === 'any' ? 'any' : 'all'; emit(); return; }
+            const row = e.target.closest('[data-lr-i]'); if (!row || !list.contains(row)) return; if (typing !== row) snap(); typing = null; readRow(row); emit(); });
+        root.addEventListener('input', e => { const row = e.target.closest('[data-lr-i]'); if (!row || !list.contains(row) || !e.target.matches('input')) return; if (typing !== row) { snap(); typing = row; } readRow(row); emit(); });
+        root.addEventListener('click', e => { const row = e.target.closest('[data-lr-i]');
+            if (row && e.target.closest('[data-lr-del]')) { snap(); cur.rules.splice(Number(row.dataset.lrI), 1); paint(); emit(); root.querySelector('[data-crit-add]')?.focus(); return; }
+            if (e.target.closest('[data-crit-undo]')) { const back = hist.pop(); if (back) { cur = JSON.parse(back); paint(); emit(); } if (undoBtn) undoBtn.hidden = !hist.length; } });
+        root.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && hist.length && !e.target.matches('input:not([type=checkbox]):not([type=radio]), textarea')) { e.preventDefault(); e.stopPropagation(); root.querySelector('[data-crit-undo]')?.click(); } });
+        if (cur.rules.length && !listMeta) critMeta().then(paint).catch(() => {}); else if (cur.rules.some(r => RULES[r.field]?.ui === 'trade')) critTrades();
+        const api0 = {el: root, get: () => critNorm(cur), set: (v, {silent = false, keepHistory = false} = {}) => { if (keepHistory) snap(); cur = critNorm(v); critMeta().then(paint).catch(paint); if (!silent) emit(); else root.dataset.critValue = JSON.stringify(cur); },
+            onChange: f => { if (typeof f === 'function') subs.push(f); }, undo: () => root.querySelector('[data-crit-undo]')?.click(), text: () => critText(cur), params: () => critParams(cur), ids: () => critIds(cur)};
+        root._crit = api0;
+        return api0;
+    }
+    const critMount = (el, opts = {}) => { if (!el) return null; el.innerHTML = critHtml(opts.value, opts); const c = critBind(el, opts); critMeta().then(() => c && c.set(c.get(), {silent: true})).catch(() => {}); return c; };
+    ext.criteria = {mount: critMount, html: critHtml, bind: critBind, text: critText, params: critParams, ids: critIds, norm: critNorm, useful: critUseful, meta: critMeta, RULES, TEXT_OPS, NUM_OPS, SECTORS: RULE_SECTORS, DEF: CRIT_DEF};
+
     function renderListEditor(token) {
         const L = listEditor, d = L.definition = L.definition || {};
         d.match ??= 'all'; d.rules ??= []; d.columns ??= []; d.custom ??= []; d.filters ??= {}; // un modèle peut n'avoir que ses colonnes

@@ -14,6 +14,51 @@
     const R = () => ext.diagramRender;
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const api = (...a) => A().api(...a);
+
+    /* ─── « ＋ Ajouter un critère » dans les panneaux « Depuis l'app » sans le bloc ⚙ Options (carte mentale, sablier, frises, ADN…) ───
+     * Le composant commun (ext.criteria, heritage-more.js), au-dessus du bouton du panneau. Il agit de deux façons :
+     *  - les données lues au serveur qui suivent le groupe de personnes (dgo_request) reçoivent dg_rules / dg_match ;
+     *  - les panneaux qui comptent sur l'arbre (heritage-diagram-nouveaux.js : keepOf) lisent pane._critIds (les personnes qui répondent).
+     * Un dessin qui ne s'en sert pas le dit (« ces critères ne changent pas ce dessin-ci »). Pas de critère pour ce qui ne parle pas des
+     * personnes de la base : un texte à écrire, un fichier GPS, une seule fiche de lieu (CRIT_SKIP). */
+    const CRIT_SKIP = new Set(['flowtext', 'timetable', 'annotated', 'gpxtrack', 'gpx', 'elevation', 'chromo', 'cmruler']);
+    const CRIT_ACTIONS = new Set(['diagram_vie', 'diagram_lot_c', 'diagram_lot_a', 'diagram_famille', 'diagram_plus', 'diagram_adn_numbers', 'prenoms_transmis', 'famille_france', 'diagram_numbers', 'diagram_genea', 'diagram_more', 'diagram_geo', 'diagram_cartes2', 'diagram_lot_b', 'diagram_app_count']);
+    let critPane = null;
+    function critWrapApi() {
+        const app = A(); if (!app?.api || app.__critWrapped) return;
+        const api0 = app.api.bind(app);
+        app.api = (action, q, ...rest) => {
+            const P = critPane;
+            if (P && P.pane.isConnected && (CRIT_ACTIONS.has(action) || /^lot_o_/.test(String(action))) && (q === undefined || (q && typeof q === 'object' && !Array.isArray(q))) && !q?.dg_rules && !q?.meta && q?.out !== 'ids') {
+                const p = ext.criteria?.params(P.ctl.get()) || {};
+                if (p.dg_rules) { q = {...(q || {}), ...p}; if (!(action === 'diagram_genea' && !['dates', 'lives', 'events'].includes(q.what))) P.pane._critUsed = true; }
+            }
+            return api0(action, q, ...rest);
+        };
+        app.__critWrapped = true;
+    }
+    function critPanel(pane, kind, value, onSum) {
+        if (!ext.criteria || CRIT_SKIP.has(kind) || pane.querySelector('[data-crit-panel]')) return null;
+        const go = [...pane.querySelectorAll('button')].find(b => [...b.attributes].some(a => /^data-[a-z0-9]+-go$/.test(a.name)) && !b.closest('details, [data-dgo-box]'));
+        if (!go) return null; // rien à prendre dans la base : pas de critère
+        const host = document.createElement('div'); host.className = 'h-crit-panel'; host.dataset.critPanel = kind;
+        host.innerHTML = `<div class="h-crit-head"><span class="h-crit-title">${esc(i18n('Seulement les personnes…'))}</span></div><div data-crit-host></div><p class="muted h-crit-note" data-crit-note aria-live="polite" hidden></p>`;
+        go.before(host);
+        const ctl = ext.criteria.mount(host.querySelector('[data-crit-host]'), {value: value || {match: 'all', rules: []}});
+        if (!ctl) return null;
+        critWrapApi();
+        const ready = () => { const v = ctl.get(); critPane = v.rules.some(r => ext.criteria.useful(r)) ? {pane, ctl} : (critPane?.pane === pane ? null : critPane);
+            pane._critReady = ext.criteria.ids(v).then(ids => { pane._critIds = ids; }).catch(e => { pane._critIds = null; toast(e.message || String(e), 'error'); });
+            const t = ext.criteria.text(v); onSum?.(t ? i18n('Seulement : {c}', {c: t}) : ''); const n = host.querySelector('[data-crit-note]'); if (n) n.hidden = true; };
+        ctl.onChange(ready); ready();
+        pane.addEventListener('click', e => { if (e.target.closest('button') === go) { pane._critUsed = false; critPane = ctl.get().rules.some(r => ext.criteria.useful(r)) ? {pane, ctl} : critPane; } }, true);
+        return ctl;
+    }
+    /** après « Prendre… » : des critères qui n'ont rien changé (le dessin ne parle pas de ces personnes) → on le dit */
+    function critAfter(pane, ctl) {
+        const v = ctl.get(), on = v.rules.some(r => ext.criteria.useful(r)), n = pane.querySelector('[data-crit-note]');
+        if (n) { n.hidden = !on || !!pane._critUsed; n.textContent = on && !pane._critUsed ? '⚠️ ' + i18n('Ces critères ne changent pas ce dessin-ci : il ne compte pas les personnes une à une.') : ''; }
+    }
     const toast = (...a) => A().toast(...a);
     const S = () => A().state;
     const post = (action, body) => api(action, {}, {method: 'POST', body});
@@ -441,9 +486,12 @@
         function bindAppPane() {
             const O = DGO(), k = spec.kind;
             if (kindOf().fromApp?.bind) {
-                kindOf().fromApp.bind(pane, {spec: () => clone(spec), apply: s => { spec = s; delete spec.live; appSum = lastSum; tab = 'data'; paint(); later(); }, set: s => { spec = s; appSum = lastSum; later(); } /* set : sans changer d'onglet, spec.live gardé */});
-                // le groupe de personnes et la période communs, ajoutés au panneau propre du type (heritage-diagram-options.js)
                 const c = O?.CUSTOM[k], title = pane.querySelector('h4')?.textContent.replace(/^\W+\s*/u, '') || kindOf().label;
+                // « ＋ Ajouter un critère » dans un panneau sans le bloc ⚙ Options : gardés avec le diagramme (spec.crit)
+                const crit = !c ? critPanel(pane, k, spec.crit, t => setSum(t)) : null;
+                const keepCrit = s => { if (!crit) return s; const v = crit.get(); if (v.rules.some(r => ext.criteria.useful(r))) s.crit = v; else delete s.crit; critAfter(pane, crit); return s; };
+                kindOf().fromApp.bind(pane, {spec: () => clone(spec), apply: s => { spec = keepCrit(s); delete spec.live; appSum = lastSum; tab = 'data'; paint(); later(); }, set: s => { spec = keepCrit(s); appSum = lastSum; later(); } /* set : sans changer d'onglet, spec.live gardé */});
+                // le groupe de personnes et la période communs, ajoutés au panneau propre du type (heritage-diagram-options.js)
                 if (!c) { ext.diagramGraphique?.mount(pane, k); return; } // « Graphique » : des points de départ tout prêts (heritage-diagram-graphique.js)
                 let box = null;
                 // la phrase : le premier choix du type (« Naissances (ou baptêmes) »…), puis le groupe et la période

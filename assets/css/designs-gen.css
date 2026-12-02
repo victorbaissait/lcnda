@@ -4225,8 +4225,7 @@
 :root[data-lc-density] .dgm-places li{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-dg-grid td.dgm-zcell input[data-dgm-zone]{padding-right:calc(24px * var(--lc-sp))}
 :root[data-lc-density] .dgm-zhint{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
-:root[data-lc-density] .dgm-ac .pk-item{padding:calc(7px * var(--lc-sp)) calc(10px * var(--lc-sp))}
-:root[data-lc-density] .dgm-ac .pk-item{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .h-dg-grid td.dgm-zcell input[data-dgm-zone]:focus{padding:calc(2px * var(--lc-sp)) calc(23px * var(--lc-sp)) calc(2px * var(--lc-sp)) calc(4px * var(--lc-sp))}
 @media (max-width:600px){
   :root[data-lc-density] .dgm-bar{gap:calc(4px * var(--lc-sp))}
 }

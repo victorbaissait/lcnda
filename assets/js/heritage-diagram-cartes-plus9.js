@@ -993,7 +993,7 @@
     const flagApp = {
         html: () => pane('🚩 Les drapeaux de ta généalogie', 'Le pays de naissance de ceux qui ont vécu, se sont mariés ou sont morts dans chaque zone. Jamais un vivant ni une fiche confidentielle.',
             `${sel('mode', 'Les drapeaux', FLAG_MODES)}${sel('pop', 'Qui', POP)}`)
-            + `<details class="p9-pick"><summary>${esc(i18n('🚩 Choisir un drapeau pour une zone (à la main)'))}</summary><div class="c2-form"><label>${esc(i18n('Zone'))}<input type="text" data-p9-zone list="p9-zones" autocomplete="off" placeholder="${esc(i18n('Texas, Bretagne, Italie…'))}"><datalist id="p9-zones"></datalist></label>
+            + `<details class="p9-pick"><summary>${esc(i18n('🚩 Choisir un drapeau pour une zone (à la main)'))}</summary><div class="c2-form"><label>${esc(i18n('Zone'))}<input type="text" data-p9-zone autocomplete="off" placeholder="${esc(i18n('Texas, Bretagne, Italie…'))}"></label>
             <label>${esc(i18n('Chercher un drapeau'))}<input type="search" data-p9-q autocomplete="off" placeholder="${esc(i18n('Italie, Écosse, Texas…'))}"></label><div class="p9-res" data-p9-res role="listbox" aria-label="${esc(i18n('Drapeaux'))}"></div><p class="c2-msg" data-p9-pmsg role="status"></p>
             <p class="muted">${esc(i18n('Les pays sont livrés avec l’app ; les drapeaux des régions, États et provinces viennent des packs installés (Enquête photo → Galeries → Drapeaux).'))}</p></div></details>`,
         bind: (box, io) => {
@@ -1008,7 +1008,9 @@
                 io.apply(s); return pl(new Set(s.rows.map(x => x.pid)).size, 'personne');
             });
             const q = box.querySelector('[data-p9-q]'), res = box.querySelector('[data-p9-res]'), zin = box.querySelector('[data-p9-zone]'), pm = box.querySelector('[data-p9-pmsg]');
-            box.querySelector('.p9-pick')?.addEventListener('toggle', async () => { const s = io.spec(), o = s.o || {}; try { const b = await GC.load(GC.baseIdOf(o, GC.viewOf(o))); box.querySelector('#p9-zones').innerHTML = b.zones.filter(z => !z.old).slice(0, 800).map(z => `<option value="${esc(z.name)}"></option>`).join(''); } catch (_) {} fiList(); packRows(); });
+            // la zone : la même case que le tableau de la carte colorée (heritage-diagram-cartes.js → zoneField, liste de la case commune), seulement les zones dessinées
+            GC.zoneField?.(zin, {spec: () => io.spec(), here: true});
+            box.querySelector('.p9-pick')?.addEventListener('toggle', () => { fiList(); packRows(); });
             let tq = 0;
             q?.addEventListener('input', () => { clearTimeout(tq); tq = setTimeout(async () => {
                 const k = fold(q.value); if (k.length < 2) { res.innerHTML = ''; return; } const FI = await fiList(), packs = await packRows() || [], out = [];

@@ -457,6 +457,27 @@ mark.h-htr-unsure.is-fixed{background:transparent;box-shadow:inset 0 -2px #2e854
 .h-lr-row small.muted{flex:1 1 100%;font-size:.78em}
 .h-lr-year{width:6rem}
 .h-lr-not{font-size:.85em;opacity:.8}
+.h-lr-row select[multiple]{min-width:0}
+/* ＋ Ajouter un critère (le composant commun : ext.criteria, heritage-more.js) — la condition choisie montre les cases utiles */
+.h-lr-row[data-op="min"] [data-lr="to"],.h-lr-row[data-op="min"] .h-lr-and,.h-lr-row[data-op="max"] [data-lr="from"],.h-lr-row[data-op="max"] .h-lr-and,.h-lr-row[data-op="eq"] [data-lr="to"],.h-lr-row[data-op="eq"] .h-lr-and{display:none}
+.h-lr-row[data-op="filled"] [data-lr="value"],.h-lr-row[data-op="empty"] [data-lr="value"],.h-lr-row[data-op="filled"] .h-lr-pick,.h-lr-row[data-op="empty"] .h-lr-pick{display:none}
+.h-lr-row .h-lr-place{flex:1 1 140px;min-width:0}
+.h-lr-row .h-lr-del{font-size:1.15em;line-height:1;min-width:34px;min-height:34px}
+.h-crit{display:grid;gap:6px;min-width:0}
+.h-crit-lab,.h-crit-title{font-weight:600;font-size:.92em}
+.h-crit-match{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.9em}
+.h-crit-match[hidden]{display:none}
+.h-crit-list:empty{display:none}
+.h-crit-list .h-lr-row{margin:0}
+.h-crit-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.h-crit-add{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:.92em;min-width:0}
+.h-crit-add select{max-width:100%;min-width:0}
+.h-crit-panel{display:grid;gap:6px;margin:8px 0;padding:8px 10px;border:1px dashed var(--line-color);min-width:0}
+.h-crit-note{margin:0;font-size:.85em}
+.h-crit :focus-visible{outline:2px solid var(--focus-color,#2563c9);outline-offset:2px}
+:root[data-theme="dark"] .h-crit-panel{border-color:#4c4c4c}
+:root[data-theme="dark"] .h-crit .h-lr-row{background:#1f2328;border-color:#3a3f47;color:#e8eaed}
+@media (max-width:480px){.h-lr-row{padding:.5rem}.h-lr-row .h-lr-year{width:4.6rem}.h-crit-add{width:100%}.h-crit-add select{flex:1 1 100%}}
 .h-lv-scroll{overflow-x:auto}
 .h-lv-table td input[type=text],.h-lv-table td input[type=number],.h-lv-table td select{min-width:8rem;width:100%}
 .h-lv-own{background:rgba(255,230,140,.12)}

@@ -25,6 +25,8 @@
      *  « @pop », « @from », « @to », « @gens » : les options communes (groupe de personnes, période) ;
      *  une liste de valeurs : les cases à cocher de ce sélecteur (cochées si leur valeur y est) ;
      *  « pk:nom » : un menu de choix (valeur = un numéro ou une liste, ou une fonction async qui la rend). */
+    // « @rules » : les critères du bloc commun (ext.criteria, format {match, rules}) — un exemple : les bûcherons pères d'au moins 3 enfants
+    const BUCHERONS = {match: 'all', rules: [{field: 'occupation', op: 'contains', value: 'bûcheron', values: []}, {field: 'gender', value: 'male', values: []}, {field: 'children_count', op: 'min', from: 3, to: null, values: []}]};
     const ANC = {'@pop': 'anc'}, XIX = {'@from': '1801', '@to': '1900'}, XVIII = {'@from': '1701', '@to': '1800'};
     const gensList = (sel, list, word = g => `${g} générations`) => list.map(([g, l]) => [l || word(g), {[sel]: String(g)}]);
     const popList = (extra = {}) => [['Toute ma base', {...extra}], ['Mes ancêtres', {...extra, ...ANC}], ['Mes descendants', {...extra, '@pop': 'desc'}],
@@ -34,7 +36,8 @@
         ['Naissances, mariages et décès', {[sel]: 'all'}], ['Départs (nés ici, morts ailleurs)', {[sel]: 'departures'}], ['Arrivées (nés ailleurs, morts ici)', {[sel]: 'arrivals'}],
         ['Personnes différentes par lieu', {[sel]: 'people'}], ['Familles (patronymes différents) par lieu', {[sel]: 'surnames'}], ['Âge moyen au décès par lieu', {[sel]: 'age_death'}],
         ['Actes trouvés (événements avec une source)', {[sel]: 'sourced'}], ['Métiers (lieux où on les exerçait)', {[sel]: 'occupations'}], ['Recensements', {[sel]: 'census'}],
-        ['Naissances au XIXe siècle', {[sel]: 'births', ...XIX}], ['Naissances avant la Révolution', {[sel]: 'births', '@to': '1789'}]];
+        ['Naissances au XIXe siècle', {[sel]: 'births', ...XIX}], ['Naissances avant la Révolution', {[sel]: 'births', '@to': '1789'}],
+        ['Naissances des bûcherons pères d’au moins 3 enfants', {[sel]: 'births', '@rules': BUCHERONS}]];
     const C2EV = [['Naissances', {'[data-c2="ev"]': 'births'}], ['Naissances de mes ancêtres', {'[data-c2="ev"]': 'births', ...ANC}], ['Décès', {'[data-c2="ev"]': 'deaths'}], ['Mariages', {'[data-c2="ev"]': 'marriages'}],
         ['Résidences et recensements', {'[data-c2="ev"]': 'residences'}], ['Naissances, mariages et décès', {'[data-c2="ev"]': 'all'}], ['Tout au XIXe siècle', {'[data-c2="ev"]': 'all', ...XIX}], ['Tout, avant la Révolution', {'[data-c2="ev"]': 'all', '@to': '1789'}]];
     const N6 = k => `[data-n6="${k}"]`; // les panneaux de heritage-diagram-nouveaux.js
@@ -219,14 +222,19 @@
         if (el.value === s) return;
         el.value = s; fire(el);
     }
-    const find = (pane, sel) => sel.startsWith('@') ? [...pane.querySelectorAll(`[data-dgo-box] [data-dgo="${sel.slice(1)}"]`)]
+    const find = (pane, sel) => sel === '@rules' ? [...pane.querySelectorAll('[data-dgo-box] [data-crit]')] : sel.startsWith('@') ? [...pane.querySelectorAll(`[data-dgo-box] [data-dgo="${sel.slice(1)}"]`)]
         : sel.startsWith('pk:') ? [...pane.querySelectorAll(`input[name="${sel.slice(3)}"]`)].map(i => i.closest('.pk')).filter(Boolean) : [...pane.querySelectorAll(sel)];
-    const readVal = (el, sel) => sel.startsWith('pk:') ? (el.querySelector('input[type=hidden]')?.value || '') : el.type === 'checkbox' ? el.checked : el.value;
+    const readVal = (el, sel) => sel === '@rules' ? JSON.stringify(el._crit?.get() || {match: 'all', rules: []}) : sel.startsWith('pk:') ? (el.querySelector('input[type=hidden]')?.value || '') : el.type === 'checkbox' ? el.checked : el.value;
     async function applySet(pane, set, snap) {
         // ce que règle un autre point de départ et pas celui-ci revient comme à l'ouverture
         const all = {...Object.fromEntries(Object.keys(snap).map(k => [k, undefined])), ...set};
         for (const [sel, v0] of Object.entries(all)) {
             const els = find(pane, sel); if (!els.length) continue;
+            if (sel === '@rules') { // les critères : posés dans le composant (↶ les défait)
+                const v = v0 === undefined ? JSON.parse(snap[sel] || '{"rules":[]}') : v0;
+                els.forEach(el => { if (el._crit && JSON.stringify(el._crit.get()) !== JSON.stringify(ext.criteria?.norm?.(v) || v)) el._crit.set(v, {keepHistory: true}); });
+                continue;
+            }
             if (v0 === undefined) { // retour à l'ouverture
                 const old = snap[sel];
                 if (sel.startsWith('pk:')) { els.forEach(pk => PK()?.pickerSet?.(pk, old ? String(old).split(',').map(Number).filter(Boolean) : [])); continue; }

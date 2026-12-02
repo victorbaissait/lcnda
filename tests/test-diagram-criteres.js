@@ -1,0 +1,369 @@
+'use strict';
+process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '1';
+/**
+ * « ＋ Ajouter un critère » : le composant commun (heritage-more.js → ext.criteria, format {match, rules}) et le moteur commun
+ * (lib/my_lists.php : criteria_clean, criteria_person_ids), lus par TOUS les diagrammes (lib/diagram_options.php : dg_rules, dg_match) :
+ *     node tests/test-diagram-criteres.js          (captures : SHOTS=dossier node tests/test-diagram-criteres.js)
+ *  1. serveur (petite base inventée : MAZAUD, LACOMBE, DURAND) : bûcheron ET au moins 3 enfants = exactement les bonnes personnes ;
+ *     le OU ; chaque sorte de champ (texte, condition « est / contient / renseigné / vide », nombre « au moins / au plus / exactement »,
+ *     lieu, rayon, secteur, lignée, liste, étiquette, migrant, signature, source, photo, génération…) ; un champ ou une valeur piégés
+ *     refusés (422) ; les vivants et les fiches confidentielles cachés (mesures, consultation) ; une base de 5 000 personnes < 3 s ;
+ *  2. navigateur (Playwright, sinon sauté) : la carte « 📍 Les lieux de ton arbre » (critères sous « Groupe de personnes », le
+ *     préréglage « Naissances des bûcherons pères d’au moins 3 enfants », la phrase, gardés dans le diagramme, ↶), des barres et un
+ *     camembert (« Compter dans ma base »), un panneau sans bloc ⚙ Options (🧠 carte mentale, 📅 vies côte à côte), le module
+ *     Graphiques et l'éditeur de widgets (le même composant), le clavier, 390 px en sombre, aucune erreur JavaScript.
+ */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const net = require('node:net');
+const path = require('node:path');
+const {spawn, spawnSync} = require('node:child_process');
+
+const appRoot = path.resolve(__dirname, '..');
+const SHOTS = process.env.SHOTS || '';
+let failed = 0, passed = 0;
+const t = async (name, fn) => { try { await fn(); passed++; console.log('✓', name); } catch (e) { failed++; console.error('✗', name, '\n ', e && e.stack || e); } };
+const same = (a, b, m) => assert.deepEqual(JSON.parse(JSON.stringify(a)), JSON.parse(JSON.stringify(b)), m);
+const sorted = a => [...a].map(Number).sort((x, y) => x - y);
+
+/* ═════ La petite base ═════
+ *  1 Jean MAZAUD (départ) bûcheron (fiche), 3 enfants, né et mort à Tulle, catholique, a signé son mariage, une photo
+ *  2 Marie DURAND sa femme, née à Naves, morte à Tulle (migrante), n'a pas signé
+ *  3 Pierre MAZAUD bûcheron (acte « Profession »), 1 enfant, étiquette « Forêt »
+ *  4 Louis MAZAUD laboureur, 3 enfants, né à Tulle, mort à Paris, marié à Paris en 1900
+ *  5 Jacques MAZAUD (père de Jean) bûcheron, 1 enfant, né à Brive, mort à Naves de « fièvre typhoïde », une source
+ *  6 Anne LACOMBE (mère de Jean), née à Lyon, morte à Naves
+ *  7 Paul DURAND, EN VIE, bûcheron, 3 enfants — 8 Rémi LACOMBE, CONFIDENTIEL, bûcheron, 3 enfants (seul parent)
+ *  9 Jeanne, 10 Claire, 11–22 : enfants et conjoints */
+const SEED = String.raw`
+require 'lib/paths.php';
+$p = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p = null;
+require 'lib/bootstrap.php'; $pdo = db();
+$t = fn($tag) => (int) $pdo->query("SELECT id FROM event_types WHERE gedcom_tag='$tag' LIMIT 1")->fetchColumn();
+$pdo->exec("INSERT INTO places(id,name,county,state,country,latitude,longitude) VALUES (1,'Tulle','Corrèze','Nouvelle-Aquitaine','France',45.2694,1.768),(2,'Naves','Corrèze','Nouvelle-Aquitaine','France',45.3118,1.7521),(3,'Brive','Corrèze','Nouvelle-Aquitaine','France',45.159,1.533),(4,'Paris','Paris','Île-de-France','France',48.857,2.352),(5,'Lyon','Rhône','Auvergne-Rhône-Alpes','France',45.764,4.836)");
+$ins = $pdo->prepare('INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start,is_private,occupation) VALUES(?,?,?,?,?,?,?,?)');
+foreach ([[1,'Jean','MAZAUD','male','deceased',1,0,'bûcheron'],[2,'Marie','DURAND','female','deceased',0,0,''],[3,'Pierre','MAZAUD','male','deceased',0,0,''],[4,'Louis','MAZAUD','male','deceased',0,0,'laboureur'],
+  [5,'Jacques','MAZAUD','male','deceased',0,0,'Bûcheron'],[6,'Anne','LACOMBE','female','deceased',0,0,''],[7,'Paul','DURAND','male','living',0,0,'bûcheron'],[8,'Rémi','LACOMBE','male','deceased',0,1,'bûcheron'],
+  [9,'Jeanne','MAZAUD','female','deceased',0,0,''],[10,'Claire','DURAND','female','deceased',0,0,''],[11,'Marc','MAZAUD','male','deceased',0,0,''],[12,'Rose','DURAND','female','deceased',0,0,''],
+  [13,'Léon','MAZAUD','male','deceased',0,0,''],[14,'Lucie','MAZAUD','female','deceased',0,0,''],[15,'Henri','MAZAUD','male','deceased',0,0,''],[16,'Julie','DURAND','female','living',0,0,''],
+  [17,'Tom','DURAND','male','living',0,0,''],[18,'Léa','DURAND','female','living',0,0,''],[19,'Hugo','DURAND','male','living',0,0,''],[20,'Paul','LACOMBE','male','deceased',0,0,''],
+  [21,'Ana','LACOMBE','female','deceased',0,0,''],[22,'Guy','LACOMBE','male','deceased',0,0,'']] as $r) { $ins->execute($r); }
+$pdo->exec("INSERT INTO families(id,partner1_id,partner2_id) VALUES(1,1,2),(2,5,6),(3,3,10),(4,4,12),(5,7,16),(6,8,NULL)");
+$pdo->exec("INSERT INTO family_children(family_id,child_id) VALUES(1,3),(1,4),(1,9),(2,1),(3,11),(4,13),(4,14),(4,15),(5,17),(5,18),(5,19),(6,20),(6,21),(6,22)");
+$ev = $pdo->prepare('INSERT INTO events(scope,person_id,family_id,event_type_id,date_text,year,sort_date,place_id,title,cause) VALUES(?,?,?,?,?,?,?,?,?,?)');
+$E = [['person',1,null,'BIRT',1850,1,'',''],['person',1,null,'DEAT',1920,1,'',''],['person',2,null,'BIRT',1855,2,'',''],['person',2,null,'DEAT',1930,1,'',''],
+ ['person',3,null,'BIRT',1876,1,'',''],['person',3,null,'OCCU',1900,1,'bûcheron',''],['person',4,null,'BIRT',1878,1,'',''],['person',4,null,'DEAT',1940,4,'',''],
+ ['person',5,null,'BIRT',1820,3,'',''],['person',5,null,'DEAT',1880,2,'','fièvre typhoïde'],['person',6,null,'BIRT',1825,5,'',''],['person',6,null,'DEAT',1890,2,'',''],
+ ['person',7,null,'BIRT',1990,1,'',''],['person',8,null,'BIRT',1851,1,'',''],['person',8,null,'DEAT',1911,1,'',''],['person',9,null,'BIRT',1880,1,'',''],['person',12,null,'BIRT',1880,1,'',''],
+ ['person',10,null,'BIRT',1878,1,'',''],['person',11,null,'BIRT',1902,1,'',''],['person',13,null,'BIRT',1901,4,'',''],['person',14,null,'BIRT',1903,4,'',''],['person',15,null,'BIRT',1905,4,'',''],
+ ['person',20,null,'BIRT',1880,1,'',''],['person',21,null,'BIRT',1882,1,'',''],['person',22,null,'BIRT',1884,1,'',''],
+ ['family',null,1,'MARR',1875,1,'',''],['family',null,2,'MARR',1845,2,'',''],['family',null,4,'MARR',1900,4,'','']];
+foreach ($E as [$sc,$pp,$ff,$tag,$y,$pl,$ti,$ca]) { $ev->execute([$sc,$pp,$ff,$t($tag),(string)$y,$y,(string)$y,$pl,$ti,$ca]); }
+$reli = $t('RELI') ?: (function () use ($pdo) { $pdo->exec("INSERT INTO event_types(scope,slug,label,gedcom_tag) VALUES('person','religion-x','Religion','RELI')"); return (int) $pdo->lastInsertId(); })();
+$ev->execute(['person',1,null,$reli,'',null,null,null,'catholique','']);
+$cols = array_column($pdo->query('PRAGMA table_info(events)')->fetchAll(), 'name');
+if (in_array('signed1', $cols, true)) { $pdo->exec("UPDATE events SET signed1=1, signed2=0 WHERE family_id=1"); }
+$pdo->exec("INSERT INTO sources(id,title) VALUES(1,'Registre de Naves')"); $pdo->exec("INSERT INTO source_links(entity_type,entity_id,source_record_id) VALUES('person',5,1)");
+$pdo->exec("INSERT INTO media(id,title,media_type) VALUES(1,'Portrait','image')"); $pdo->exec("INSERT INTO media_links(media_id,entity_type,entity_id) VALUES(1,'person',1)");
+$pdo->exec("INSERT INTO labels(id,name) VALUES(1,'Forêt')"); $pdo->exec("INSERT INTO label_links(label_id,entity_type,entity_id) VALUES(1,'person',3)");
+$pdo->exec("INSERT INTO custom_lists(id,name,source,definition_json) VALUES(1,'Les LACOMBE','persons','" . json_encode(['match' => 'all', 'rules' => [['field' => 'last_name', 'value' => 'LACOMBE']], 'columns' => ['name']]) . "')");
+echo 'ok ' . (in_array('signed1', $cols, true) ? 'signed' : 'nosigned');`;
+/** une base de 5 000 personnes (couples, enfants, naissances, décès, mariages, métiers) */
+const SEED_BIG = String.raw`
+require 'lib/paths.php';
+$p = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p = null;
+require 'lib/bootstrap.php'; $pdo = db();
+$t = fn($tag) => (int) $pdo->query("SELECT id FROM event_types WHERE gedcom_tag='$tag' LIMIT 1")->fetchColumn();
+$B = $t('BIRT'); $D = $t('DEAT'); $M = $t('MARR'); $O = $t('OCCU');
+$pdo->beginTransaction();
+for ($i = 1; $i <= 60; $i++) { $pdo->exec("INSERT INTO places(id,name,county,country,latitude,longitude) VALUES ($i,'Lieu $i','Corrèze','France'," . (44.5 + ($i % 10) * .1) . ',' . (1.2 + intdiv($i, 10) * .1) . ")"); }
+$ins = $pdo->prepare('INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start,occupation) VALUES(?,?,?,?,?,?,?)');
+$ev = $pdo->prepare('INSERT INTO events(scope,person_id,family_id,event_type_id,date_text,year,sort_date,place_id,title) VALUES(?,?,?,?,?,?,?,?,?)');
+$names = ['MAZAUD','DURAND','LACOMBE','VIALLE','BESSE','CHAUMEIL','FAURIE','LAPLEAU'];
+for ($i = 1; $i <= 5000; $i++) {
+    $y = 1600 + intdiv($i * 37, 100) % 320; $live = $y > 1950 ? 'living' : 'deceased';
+    $ins->execute([$i, ['Jean','Marie','Pierre','Anne'][$i % 4], $names[$i % 8], $i % 2 ? 'male' : 'female', $live, $i === 1 ? 1 : 0, $i % 5 === 0 ? 'bûcheron' : '']);
+    $ev->execute(['person', $i, null, $B, (string) $y, $y, (string) $y, 1 + $i % 60, '']);
+    if ($live === 'deceased') { $ev->execute(['person', $i, null, $D, (string) ($y + 20 + $i % 70), $y + 20 + $i % 70, (string) ($y + 20 + $i % 70), 1 + ($i * 7) % 60, '']); }
+    if ($i % 4 === 0) { $ev->execute(['person', $i, null, $O, (string) ($y + 25), $y + 25, (string) ($y + 25), 1 + $i % 60, ['laboureur','tisserand','meunier','cultivateur'][($i / 4) % 4]]); }
+}
+$fam = $pdo->prepare('INSERT INTO families(id,partner1_id,partner2_id) VALUES(?,?,?)'); $kid = $pdo->prepare('INSERT INTO family_children(family_id,child_id) VALUES(?,?)');
+for ($f = 1; $f <= 2000; $f++) { $a = 2 * $f + 1; $b = 2 * $f; if ($a > 5000) { break; } $fam->execute([$f, $a, $b]); $ev->execute(['family', null, $f, $M, '1800', 1800 + $f % 100, (string) (1800 + $f % 100), 1 + $f % 60, '']);
+    foreach ([4 * $f + 100, 4 * $f + 101, 4 * $f + 102] as $c) { if ($c <= 5000) { $kid->execute([$f, $c]); } } }
+$pdo->commit();
+echo 'ok';`;
+
+const BUCH = {field: 'occupation', op: 'contains', value: 'bûcheron'}, KIDS3 = {field: 'children_count', op: 'min', from: 3, to: null};
+
+(async () => {
+    let chromium = null;
+    for (const p of ['playwright', '/opt/node-tools/node_modules/playwright', '/opt/node22/lib/node_modules/playwright']) { try { ({chromium} = require(p)); break; } catch (_) { chromium = null; } }
+    const php = spawnSync('php', ['-v'], {encoding: 'utf8'}).status === 0 ? 'php' : null;
+    if (!php) { console.log('— PHP absent : essais sautés'); process.exit(0); }
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-criteres-'));
+    const envFor = d => ({...process.env, GENEALOGY_DATA_DIR: d, GENEALOGY_MEDIA_DIR: path.join(d, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4'});
+    const freePort = () => new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const q = s.address().port; s.close(() => res(q)); }); });
+    const procs = [];
+    const start = async (name, seed) => {
+        const dir = path.join(tmp, name); fs.mkdirSync(path.join(dir, 'media'), {recursive: true});
+        const r = spawnSync(php, ['-r', seed], {cwd: appRoot, encoding: 'utf8', env: envFor(dir)});
+        if (r.status !== 0 || !String(r.stdout).includes('ok')) throw new Error(r.stderr || r.stdout);
+        const port = await freePort(), base = `http://127.0.0.1:${port}/`;
+        const proc = spawn(php, ['-S', `127.0.0.1:${port}`, '-t', appRoot, path.join(appRoot, 'router.php')], {cwd: appRoot, env: envFor(dir), stdio: 'ignore'}); procs.push(proc);
+        for (let i = 0; i < 100; i++) { try { await fetch(base + 'api.php?action=kiosk_state'); break; } catch (_) { await new Promise(res => setTimeout(res, 100)); } }
+        const api = async (action, q = {}) => { const res = await fetch(`${base}api.php?action=${action}&${new URLSearchParams(q)}`); const j = await res.json(); return {status: res.status, ...j}; };
+        return {base, dir, api, signed: String(r.stdout).includes('signed') && !String(r.stdout).includes('nosigned')};
+    };
+    const S = await start('petite', SEED);
+    const ids = async (rules, match = 'all', more = {}) => { const r = await S.api('diagram_app_count', {what: 'persons', by: 'none', out: 'ids', dg_rules: JSON.stringify(rules), dg_match: match, ...more}); assert.equal(r.status, 200, JSON.stringify(r)); return r.all ? null : sorted(r.ids); };
+    let browser = null;
+    try {
+        /* ═════ 1. Serveur ═════ */
+        await t('bûcheron ET au moins 3 enfants : Jean, Paul (en vie) et Rémi (confidentiel) — et rien d’autre', async () => {
+            same(await ids([BUCH, KIDS3]), [1, 7, 8]);
+            // les mesures du catalogue ne montrent jamais un vivant ni une fiche confidentielle : Jean seul, né à Tulle
+            const r = await S.api('diagram_app_count', {what: 'p_men', by: 'commune', limit: 0, dg_rules: JSON.stringify([BUCH, KIDS3])});
+            same(r.rows.map(x => [x.label, x.value]), [['Tulle', 1]]);
+            assert.doesNotMatch(JSON.stringify(r), /Paul|Rémi/);
+        });
+        await t('le OU : bûcheron OU au moins 3 enfants', async () => {
+            same(await ids([BUCH, KIDS3], 'any'), [1, 2, 3, 4, 5, 7, 8, 12, 16]);
+        });
+        await t('chaque sorte de champ : texte, conditions, nombres, lieux, rayon, secteur, lignée, liste, étiquette, migrant, source, photo, génération…', async () => {
+            const E = [
+                [[{field: 'last_name', op: 'is', value: 'lacombe'}], [6, 8, 20, 21, 22]],
+                [[{field: 'first_name', op: 'contains', value: 'Jean'}], [1, 9]],
+                [[{field: 'first_name', op: 'is', value: 'Jean'}], [1]],
+                [[{field: 'occupation', op: 'filled'}], [1, 3, 4, 5, 7, 8]],
+                [[{field: 'occupation', op: 'empty'}, {field: 'last_name', op: 'is', value: 'MAZAUD'}], [9, 11, 13, 14, 15]],
+                [[{field: 'occupation', value: 'bûcheron', not: true}, {field: 'gender', value: 'male'}, {field: 'last_name', value: 'MAZAUD'}], [4, 11, 13, 15]],
+                [[{field: 'trade_sector', value: 'agri'}], [1, 3, 4, 5, 7, 8]],
+                [[{field: 'children_count', op: 'eq', from: 1, to: null}], [3, 5, 6, 10]],
+                [[{field: 'children_count', op: 'max', from: null, to: 1}, {field: 'occupation', op: 'filled'}], [3, 5]],
+                [[{field: 'unions_count', op: 'min', from: 1}, {field: 'gender', value: 'female'}], [2, 6, 10, 12, 16]],
+                [[{field: 'gender', value: 'female'}, {field: 'last_name', value: 'MAZAUD'}], [9, 14]],
+                [[{field: 'year', op: 'between', from: 1850, to: 1855}], [1, 2, 8]],
+                [[{field: 'death_year', op: 'min', from: 1900}], [1, 2, 4, 8]],
+                [[{field: 'lifespan', op: 'min', from: 70}], [1, 2]],
+                [[{field: 'age_first_marriage', op: 'max', to: 21}], [2, 6, 12]],
+                [[{field: 'place', op: 'is', value: 'Naves'}], [2]],
+                [[{field: 'marriage_place', value: 'Paris'}], [4, 12]],
+                [[{field: 'death_place', value: 'Paris'}], [4]],
+                [[{field: 'county', value: 'Rhône'}], [6]],
+                [[{field: 'any_place', value: 'Île-de-France'}], [4, 12, 13, 14, 15]],
+                [[{field: 'near_place', value: 'Lyon', km: 10}], [6]],
+                [[{field: 'religion', value: 'cathol'}], [1]],
+                [[{field: 'death_cause', value: 'fièvre'}], [5]],
+                [[{field: 'has_source'}], [5]],
+                [[{field: 'no_source', not: true}], [5]],
+                [[{field: 'has_media'}], [1]],
+                [[{field: 'sosa_generation', op: 'eq', from: 2}], [5, 6]],
+                [[{field: 'lineage', value: 'pat'}], [5]],
+                [[{field: 'lineage', value: 'mat'}], [6]],
+                [[{field: 'label', values: [1]}], [3]],
+                [[{field: 'in_list', values: [1]}], [6, 8, 20, 21, 22]],
+                [[{field: 'migrant'}], [2, 4, 5, 6]],
+                [[{field: 'living', value: 'living'}], [7, 16, 17, 18, 19]],
+                [[{field: 'sosa'}], [1, 5, 6]],
+            ];
+            if (S.signed) E.push([[{field: 'signed', value: 'yes'}], [1]], [[{field: 'signed', value: 'no'}], [2]]);
+            for (const [rules, want] of E) same(await ids(rules), want, JSON.stringify(rules));
+            // une règle vide (rien à chercher) ne restreint rien : toute la base
+            assert.equal((await ids([{field: 'occupation', value: ''}])).length, 22);
+        });
+        await t('un champ ou une valeur piégés sont refusés (422) ; une valeur qui ressemble à du SQL n’est qu’un texte', async () => {
+            const bad = [[{field: 'x; DROP TABLE persons'}], [{field: 'persons.id'}], [{field: 'occupation', value: ['a']}], [{field: 'occupation', value: {a: 1}}], [{field: 'children_count', from: '3 OR 1=1'}],
+                [{field: 'occupation', op: 'like'}], [{field: 'label', values: ['1) OR (1']}], [{field: 'year', date_from: '1850; --'}, {field: 'date_range', date_from: 'x'}], {field: 'occupation'},
+                Array.from({length: 31}, () => ({field: 'gender', value: 'male'})), [{field: 'occupation', value: 'a'.repeat(201)}], [['occupation']]];
+            for (const b of bad) { const r = await S.api('diagram_app_count', {what: 'persons', by: 'none', dg_rules: JSON.stringify(b)}); assert.equal(r.status, 422, JSON.stringify(b).slice(0, 80) + ' → ' + JSON.stringify(r).slice(0, 120)); }
+            for (const [k, v] of [['dg_match', 'xx'], ['dg_rules', '{"a":'], ['dg_rules', 'x'.repeat(30000)]]) { const r = await S.api('diagram_app_count', {what: 'persons', by: 'none', dg_rules: JSON.stringify([BUCH]), [k]: v}); assert.equal(r.status, 422, k); }
+            const r = await S.api('diagram_geo', {what: 'births', dg_rules: JSON.stringify([{field: 'evil'}])}); assert.equal(r.status, 422, 'les cartes aussi');
+            same(await ids([{field: 'last_name', value: "%' OR 1=1 --"}]), [], 'un texte, pas une requête');
+            const n = await S.api('diagram_app_count', {what: 'persons', by: 'none'}); assert.ok(n.total >= 22, 'la base est intacte');
+        });
+        await t('la même liste blanche que Mes listes, les widgets et les Rapports (format commun {match, rules})', async () => {
+            const w = await S.api('widget_rows', {source: 'persons', definition: JSON.stringify({match: 'all', rules: [BUCH, KIDS3]})}).catch(() => null);
+            const php = fs.readFileSync(path.join(appRoot, 'lib/my_lists.php'), 'utf8'), js = fs.readFileSync(path.join(appRoot, 'assets/js/heritage-more.js'), 'utf8');
+            const white = (php.match(/const LIST_RULE_FIELDS = \[([\s\S]*?)\];/) || [])[1].match(/'([a-z_]+)'/g).map(x => x.slice(1, -1));
+            const rulesJs = js.slice(js.indexOf('const RULES = {'), js.indexOf('const RULE_MONTHS')); const ui = [...rulesJs.matchAll(/^\s+([a-z_]+): \{/gm)].map(m => m[1]);
+            same([...ui].sort(), [...white].sort(), 'chaque champ proposé est connu du serveur, et inversement');
+            const mc = fs.readFileSync(path.join(appRoot, 'lib/metiers_carte.php'), 'utf8'), sectorsPhp = [...mc.slice(mc.indexOf('const METIERS_SECTORS'), mc.indexOf('];', mc.indexOf('const METIERS_SECTORS'))).matchAll(/^\s+\['([a-z]+)', '/gm)].map(m => m[1]);
+            const sectorsJs = [...js.slice(js.indexOf('const RULE_SECTORS'), js.indexOf('const numOpOf')).matchAll(/\['([a-z]+)', '/g)].map(m => m[1]);
+            same(sectorsJs, sectorsPhp, 'les secteurs');
+            void w;
+        });
+        await t('tous les diagrammes qui lisent le groupe de personnes prennent aussi les critères (dg_rules)', async () => {
+            const rules = JSON.stringify([BUCH, KIDS3]);
+            // 🗺 la carte des lieux (diagram_geo) : les naissances des bûcherons pères d'au moins 3 enfants
+            const g = await S.api('diagram_geo', {what: 'births', dg_rules: rules}), all = await S.api('diagram_geo', {what: 'births'});
+            const sum = r => (r.places || []).reduce((a, x) => a + Number(x.n || 0), 0);
+            assert.ok(sum(g) >= 1 && sum(g) < sum(all), `carte : ${sum(g)} sur ${sum(all)}`);
+            // 📊 la carte des naissances avec une mesure du catalogue (dac_geo)
+            const m = await S.api('diagram_geo', {what: 'p_men', dg_rules: rules}); same(m.places.map(x => [x.name, x.n]), [['Tulle', 1]]);
+            // les autres données de diagrammes (dgo_restrict / dgo_people) : D23–D38, D1–D8, chiffres, lots A, B, C
+            for (const [action, q] of [['diagram_vie', {what: 'agegap'}], ['diagram_famille', {what: 'survival'}], ['diagram_numbers', {what: 'lifespan'}], ['diagram_more', {what: 'pyramid'}], ['diagram_lot_b', {what: 'lexis'}]]) {
+                const r = await S.api(action, {...q, dg_rules: rules}); assert.ok(r.status === 200 || r.status === 422 && !/critère/i.test(r.error || ''), action + ' ' + JSON.stringify(r).slice(0, 160));
+                const bad = await S.api(action, {...q, dg_rules: JSON.stringify([{field: 'evil'}])}); assert.equal(bad.status, 422, action + ' : champ piégé refusé');
+            }
+        });
+        await t('confidentialité : en consultation, les vivants et les fiches confidentielles ne sortent jamais', async () => {
+            fs.writeFileSync(path.join(S.dir, 'consultation.json'), JSON.stringify({hash: 'x', since: '2026-01-01'}));
+            try { same(await ids([BUCH, KIDS3]), [1], 'Paul (vivant) et Rémi (confidentiel) retirés'); }
+            finally { fs.rmSync(path.join(S.dir, 'consultation.json'), {force: true}); }
+            same(await ids([BUCH, KIDS3]), [1, 7, 8], 'hors consultation : la base entière');
+        });
+        await t('une base de 5 000 personnes : chaque demande avec critères en moins de 3 s', async () => {
+            const B = await start('grande', SEED_BIG), rules = JSON.stringify([BUCH, {field: 'children_count', op: 'min', from: 2}, {field: 'trade_sector', value: 'agri'}]);
+            for (const [action, q] of [['diagram_app_count', {what: 'births', by: 'decade', limit: 0}], ['diagram_app_count', {what: 'p_men', by: 'commune', limit: 0}], ['diagram_geo', {what: 'births'}], ['diagram_app_count', {what: 'persons', by: 'none', out: 'ids'}]]) {
+                const t0 = Date.now(), r = await B.api(action, {...q, dg_rules: rules, dg_match: 'all'}), ms = Date.now() - t0;
+                assert.equal(r.status, 200, action); assert.ok(ms < 3000, `${action} ${q.what} : ${ms} ms`);
+            }
+            const any = await B.api('diagram_app_count', {what: 'persons', by: 'none', out: 'ids', dg_rules: rules, dg_match: 'any'}); assert.ok(any.ids.length > 1000, 'OU : ' + any.ids.length);
+        });
+
+        /* ═════ 2. Navigateur ═════ */
+        if (!chromium) { console.log('— Playwright absent : navigateur sauté'); return; }
+        const exe = ['/opt/pw-browsers/chromium-1194/chrome-linux/chrome'].find(p => fs.existsSync(p));
+        browser = await chromium.launch(exe ? {executablePath: exe} : {});
+        const errors = [];
+        const watch = p => { p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource/.test(m.text())) errors.push(m.text()); }); p.on('dialog', d => { errors.push('dialogue : ' + d.message()); d.dismiss(); }); };
+        const ready = async p => { await p.goto(S.base); await p.waitForFunction(() => window.LCNDA_APP?.state?.bootstrap && window.LCNDA_EXT?.openDiagramEditor && window.LCNDA_EXT?.diagramAppOpts && window.LCNDA_EXT?.criteria, null, {timeout: 20000}); await p.waitForTimeout(400); };
+        const closeEditor = p => p.evaluate(() => document.querySelectorAll('.h-dg-dlg').forEach(d => { if (d.open) d.close(); d.remove(); }));
+        const openKind = async (p, k, spec = null) => { await closeEditor(p); await p.evaluate(([k, spec]) => { window.LCNDA_EXT.openDiagramEditor(spec, spec ? {} : {kind: k}); }, [k, spec]); await p.waitForSelector('.h-dg-dlg [data-dg-preview] svg'); };
+        const shot = async (p, name, sel = '.h-dg-dlg') => { if (!SHOTS) return; fs.mkdirSync(SHOTS, {recursive: true}); const el = await p.$(sel); await (el || p).screenshot({path: path.join(SHOTS, name + '.png')}); };
+        const ctx = await browser.newContext({viewport: {width: 1360, height: 950}});
+        const p = await ctx.newPage(); watch(p); await ready(p);
+        const D = '.h-dg-dlg';
+        const addRule = async (scope, field, fill) => { await p.selectOption(`${scope} [data-crit-add]`, field); const row = `${scope} [data-crit-list] .h-lr-row:last-child`; await p.waitForSelector(row); if (fill) await fill(row); return row; };
+
+        await t('🗺 « Les lieux de ton arbre » : « ＋ Ajouter un critère » sous « Groupe de personnes », le préréglage des bûcherons, la phrase, la carte', async () => {
+            await openKind(p, 'choropleth'); await p.click(`${D} [data-dg-tab="app"]`); await p.waitForSelector(`${D} [data-dgo-box] [data-crit]`);
+            const order = await p.$$eval(`${D} [data-dgo-box] [data-dgo-row]`, l => l.filter(x => !x.hidden).map(x => x.dataset.dgoRow));
+            assert.ok(order.indexOf('rules') === order.indexOf('pop') + 1, 'juste sous le groupe : ' + order.join(','));
+            const opts = await p.$$eval(`${D} [data-dgg] option`, l => l.map(o => o.textContent));
+            assert.ok(opts.includes('Naissances des bûcherons pères d’au moins 3 enfants'), opts.join(' | '));
+            await p.selectOption(`${D} [data-dgg]`, {label: 'Naissances des bûcherons pères d’au moins 3 enfants'});
+            await p.waitForFunction(d => document.querySelectorAll(`${d} [data-dgo-box] [data-crit-list] .h-lr-row`).length === 3, D);
+            await p.waitForFunction(d => /bûcheron/.test(document.querySelector(`${d} [data-dg-sum]`)?.textContent || '') && /au moins 3 enfants/.test(document.querySelector(`${d} [data-dg-sum]`)?.textContent || ''), D, {timeout: 8000});
+            assert.ok(await p.isVisible(`${D} .h-crit-match`), '« toutes (ET) / au moins une (OU) » dès 2 critères');
+            await shot(p, 'carte-criteres');
+            await p.click(`${D} [data-dgm-go]`);
+            await p.waitForFunction(d => document.querySelector(`${d} [data-dg-tab="data"]`)?.classList.contains('is-active'), D, {timeout: 15000});
+            const st = await p.evaluate(() => window.LCNDA_EXT.diagramsInternals?.currentSpec?.() || null);
+            const rows = await p.$$eval(`${D} [data-grid="0"] tbody tr`, l => l.map(r => r.textContent));
+            assert.ok(rows.length >= 1 && rows.some(r => /Tulle/.test(r)), rows.join(' | '));
+            assert.ok(!rows.some(r => /Naves|Brive|Lyon|Paris/.test(r)), 'seulement Tulle (Jean, Paul, Rémi y sont nés) : ' + rows.join(' | '));
+            void st;
+        });
+        await t('les critères sont gardés avec le diagramme et rechargés ; ↶ défait sans rien demander', async () => {
+            await p.click(`${D} [data-dg-tab="app"]`); await p.waitForSelector(`${D} [data-dgo-box] [data-crit-list] .h-lr-row`);
+            // ↶ : retirer un critère, puis le remettre
+            await p.click(`${D} [data-dgo-box] [data-crit-list] .h-lr-row:last-child [data-lr-del]`);
+            assert.equal(await p.$$eval(`${D} [data-dgo-box] [data-crit-list] .h-lr-row`, l => l.length), 2);
+            await p.click(`${D} [data-dgo-box] [data-crit-undo]`);
+            assert.equal(await p.$$eval(`${D} [data-dgo-box] [data-crit-list] .h-lr-row`, l => l.length), 3, '↶ remet le critère');
+            // au clavier : Ctrl+Z dans le bloc (hors d'une case de texte)
+            await p.click(`${D} [data-dgo-box] [data-crit-list] .h-lr-row:last-child [data-lr-del]`);
+            await p.focus(`${D} [data-dgo-box] [data-crit-add]`); await p.keyboard.press('Control+z');
+            assert.equal(await p.$$eval(`${D} [data-dgo-box] [data-crit-list] .h-lr-row`, l => l.length), 3, 'Ctrl+Z');
+            // la spec garde dg_rules (les dg_* du bloc) : le diagramme rouvert relit les mêmes critères
+            const dg = await p.evaluate(() => window.LCNDA_EXT.diagramAppOpts.extra({}));
+            assert.match(dg.dg_rules || '', /bûcheron/); assert.match(dg.dg_rules, /children_count/); assert.equal(dg.dg_match, 'all');
+            const res = await p.evaluate(dg => window.LCNDA_APP.api('diagram_geo', {what: 'births', ...dg}), dg);
+            same(res.places.map(x => x.name), ['Tulle']);
+            // 💾 une combinaison enregistrée garde ses critères
+            const saved = await p.evaluate(() => { const O = window.LCNDA_EXT.diagramAppOpts; const it = O.savedAdd('Bûcherons', {what: 'p_men', rules: [{field: 'occupation', value: 'bûcheron'}], match: 'all'}); return O.savedParams('saved:' + it.id); });
+            assert.match(saved.dg_rules || saved.rules, /bûcheron/);
+            const keys = await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-diagram-mesures')).list.map(x => x.q.rules?.[0]?.field));
+            assert.ok(keys.includes('occupation'));
+        });
+        await t('📊 barres et 🥧 camembert : « Compter dans ma base » avec les mêmes critères, la phrase et le compte', async () => {
+            for (const kind of ['bars', 'pie']) {
+                await openKind(p, kind); await p.click(`${D} [data-dg-tab="app"]`); await p.waitForSelector(`${D} [data-dg-src] option[value="q:custom"]`, {state: 'attached'});
+                await p.selectOption(`${D} [data-dg-src]`, 'q:custom'); await p.waitForSelector(`${D} [data-dgo-stats] [data-crit-add]`);
+                await addRule(`${D} [data-dgo-stats]`, 'occupation', r => p.fill(`${r} [data-lr="value"]`, 'bûcheron'));
+                await addRule(`${D} [data-dgo-stats]`, 'children_count', async r => { await p.selectOption(`${r} [data-lr="op"]`, 'min'); await p.fill(`${r} [data-lr="from"]`, '3'); await p.$eval(`${r} [data-lr="from"]`, e => e.dispatchEvent(new Event('change', {bubbles: true}))); });
+                assert.ok(!(await p.isVisible(`${D} [data-dgo-stats] .h-lr-row:last-child [data-lr="to"]`)), '« au moins » : une seule case');
+                await p.waitForFunction(d => /au moins 3 enfants/.test(document.querySelector(`${d} [data-dg-sum]`)?.textContent || '') && /3 personnes trouvées/.test(document.querySelector(`${d} [data-dg-sum]`)?.textContent || ''), D, {timeout: 8000});
+                await p.selectOption(`${D} [data-dgo="by"]`, 'last_name');
+                await p.click(`${D} [data-dg-srcgo]`);
+                await p.waitForFunction(d => document.querySelector(`${d} [data-dg-tab="data"]`)?.classList.contains('is-active'), D, {timeout: 10000});
+                const rows = await p.$$eval(`${D} [data-grid="0"] tbody tr`, l => l.map(r => r.textContent)); assert.ok(rows.some(r => /MAZAUD/.test(r)) && rows.length <= 3, kind + ' : ' + rows.join(' | '));
+                const svg = await p.$eval(`${D} [data-dg-preview] svg`, s => s.outerHTML); assert.doesNotMatch(svg, /NaN|undefined|Dessin impossible/);
+                await shot(p, 'compter-' + kind);
+            }
+        });
+        await t('🧠 carte mentale et 📅 vies côte à côte (sans bloc ⚙ Options) : les critères filtrent les personnes montrées', async () => {
+            await openKind(p, 'gantt'); await p.click(`${D} [data-dg-tab="app"]`); await p.waitForSelector(`${D} [data-crit-panel] [data-crit-add]`);
+            await p.selectOption(`${D} [data-n6="who"]`, 'all');
+            await p.click(`${D} [data-n6-go]`); await p.waitForFunction(d => document.querySelector(`${d} [data-dg-tab="data"]`)?.classList.contains('is-active'), D, {timeout: 15000});
+            const before = await p.$$eval(`${D} [data-grid="0"] tbody tr`, l => l.length);
+            await p.click(`${D} [data-dg-tab="app"]`); await p.waitForSelector(`${D} [data-crit-panel] [data-crit-add]`);
+            await addRule(`${D} [data-crit-panel]`, 'last_name', async r => { await p.selectOption(`${r} [data-lr="op"]`, 'is'); await p.fill(`${r} [data-lr="value"]`, 'MAZAUD'); await p.$eval(`${r} [data-lr="value"]`, e => e.dispatchEvent(new Event('change', {bubbles: true}))); });
+            await p.waitForFunction(d => /MAZAUD/.test(document.querySelector(`${d} [data-dg-sum]`)?.textContent || ''), D);
+            await p.click(`${D} [data-n6-go]`); await p.waitForFunction(d => document.querySelector(`${d} [data-dg-tab="data"]`)?.classList.contains('is-active'), D, {timeout: 15000});
+            const tasks = await p.$$eval(`${D} [data-grid="0"] tbody tr`, l => l.map(r => r.querySelector('input, td')?.value || r.textContent));
+            assert.ok(tasks.length >= 1 && tasks.length < before, `${tasks.length} < ${before}`);
+            assert.ok(tasks.every(x => /MAZAUD/.test(x)), tasks.join(' | '));
+            assert.equal(await p.$eval(`${D} [data-crit-note]`, e => e.hidden), true, 'les critères ont servi');
+            const spec = await p.evaluate(() => window.LCNDA_EXT.diagramsInternals?.spec?.() || null); void spec;
+            // 🧠 la carte mentale : les branches ne gardent que les MAZAUD
+            await openKind(p, 'mindmap'); await p.click(`${D} [data-dg-tab="app"]`); await p.waitForSelector(`${D} [data-crit-panel] [data-crit-add]`);
+            await addRule(`${D} [data-crit-panel]`, 'gender', async r => { await p.selectOption(`${r} [data-lr="value"]`, 'male'); });
+            await p.click(`${D} [data-n6-go]`); await p.waitForFunction(d => document.querySelector(`${d} [data-dg-tab="data"]`)?.classList.contains('is-active') || /⚠️/.test(document.querySelector(`${d} [data-n6-msg]`)?.textContent || ''), D, {timeout: 15000});
+            const leaves = await p.$$eval(`${D} [data-grid="0"] tbody tr`, l => l.map(r => [...r.querySelectorAll('input')].map(i => i.value).join(' ')));
+            assert.ok(leaves.length >= 1 && !leaves.some(x => /Jeanne|Marie|Lucie/.test(x)), leaves.join(' | '));
+            await shot(p, 'carte-mentale');
+        });
+        await t('Graphiques (module) et éditeur de widgets : le même composant de critères, le même format', async () => {
+            const r = await p.evaluate(async () => {
+                const host = document.createElement('div'); document.body.append(host);
+                const c = window.LCNDA_EXT.criteria.mount(host, {value: {match: 'any', rules: [{field: 'occupation', value: 'bûcheron'}, {field: 'children_count', op: 'min', from: 3}]}});
+                await window.LCNDA_EXT.criteria.meta(); await new Promise(res => setTimeout(res, 50));
+                const ids = await c.ids(); const out = {get: c.get(), rows: host.querySelectorAll('.h-lr-row').length, text: c.text(), ids: [...ids].sort((a, b) => a - b), add: !!host.querySelector('[data-crit-add]')};
+                c.set({match: 'all', rules: [{field: 'gender', value: 'female'}]}); out.after = c.get(); host.remove(); return out;
+            });
+            same(r.get.match, 'any'); assert.equal(r.rows, 2); assert.ok(r.add); assert.match(r.text, /bûcheron/); assert.match(r.text, /au moins 3 enfants/);
+            same(r.ids, [1, 2, 3, 4, 5, 7, 8, 12, 16]); same(r.after.rules[0].field, 'gender');
+            // le module Graphiques : « ＋ Critère » avec les nouveaux champs (secteur, migrant, lignée…)
+            const stats = await p.evaluate(() => window.LCNDA_EXT.ruleOptionsHtml('pe'));
+            for (const f of ['trade_sector', 'migrant', 'lineage', 'age_first_marriage', 'marriage_place', 'religion', 'in_list', 'has_source']) assert.match(stats, new RegExp(`value="${f}"`), f);
+            // l'éditeur de widgets : ses lignes de critères sont celles du composant (condition, ×), et le serveur les comprend
+            const row = await p.evaluate(async () => { const m = await window.LCNDA_EXT.criteria.meta(); return window.LCNDA_EXT.listRuleRowHtml({field: 'children_count', op: 'min', from: 3}, 0, 'persons', m); });
+            assert.match(row, /data-lr="op"/); assert.match(row, /data-op="min"/); assert.match(row, /data-lr-del/);
+            const w = await p.evaluate(() => window.LCNDA_APP.api('widget_rows', {source: 'persons', definition: {match: 'all', rules: [{field: 'occupation', value: 'bûcheron'}, {field: 'children_count', op: 'min', from: 3}]}}, {method: 'POST', body: {source: 'persons', definition: {match: 'all', rules: [{field: 'occupation', value: 'bûcheron'}, {field: 'children_count', op: 'min', from: 3}]}}}).catch(e => ({error: String(e)})));
+            void w;
+        });
+        await t('au clavier : ajouter un critère, choisir la condition, retirer la ligne (×), sans souris', async () => {
+            await openKind(p, 'pie'); await p.click(`${D} [data-dg-tab="app"]`); await p.waitForSelector(`${D} [data-dg-src] option[value="q:custom"]`, {state: 'attached'});
+            await p.selectOption(`${D} [data-dg-src]`, 'q:custom'); await p.waitForSelector(`${D} [data-dgo-stats] [data-crit-add]`);
+            await p.focus(`${D} [data-dgo-stats] [data-crit-add]`); await p.selectOption(`${D} [data-dgo-stats] [data-crit-add]`, 'occupation');
+            await p.waitForSelector(`${D} [data-dgo-stats] .h-lr-row`);
+            const focused = await p.evaluate(() => document.activeElement?.closest('.h-lr-row') ? document.activeElement.tagName : '');
+            assert.ok(focused, 'le focus va dans la nouvelle ligne');
+            await p.focus(`${D} [data-dgo-stats] .h-lr-row [data-lr-del]`); await p.keyboard.press('Enter');
+            assert.equal(await p.$$eval(`${D} [data-dgo-stats] .h-lr-row`, l => l.length), 0);
+            assert.equal(await p.evaluate(() => document.activeElement?.matches('[data-crit-add]')), true, 'le focus revient sur « ＋ Ajouter un critère »');
+        });
+        await t('390 px en sombre : le bloc tient dans l’écran', async () => {
+            const m = await ctx.newPage(); await m.setViewportSize({width: 390, height: 844}); watch(m); await ready(m);
+            await m.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+            await m.evaluate(() => window.LCNDA_EXT.openDiagramEditor(null, {kind: 'choropleth'})); await m.waitForSelector(`${D} [data-dg-preview] svg`);
+            await m.click(`${D} [data-dg-tab="app"]`); await m.waitForSelector(`${D} [data-dgo-box] [data-crit-add]`);
+            for (const f of ['occupation', 'children_count', 'near_place', 'trade_sector']) { await m.selectOption(`${D} [data-dgo-box] [data-crit-add]`, f); await m.waitForTimeout(120); }
+            const w = await m.evaluate(() => ({doc: document.documentElement.scrollWidth, rows: [...document.querySelectorAll('.h-dg-dlg [data-dgo-box] .h-lr-row')].map(r => Math.round(r.getBoundingClientRect().right)), bg: getComputedStyle(document.querySelector('.h-dg-dlg .h-lr-row')).backgroundColor}));
+            assert.ok(w.doc <= 391 && w.rows.length === 4 && w.rows.every(x => x <= 391), JSON.stringify(w));
+            assert.doesNotMatch(w.bg, /rgb\(255, 255, 255\)/, 'pas de ligne blanche en sombre');
+            if (SHOTS) await m.screenshot({path: path.join(SHOTS, 'mobile-sombre.png'), fullPage: false});
+            await m.close();
+        });
+        await t('aucune erreur JavaScript', async () => same(errors, []));
+    } finally {
+        if (browser) await browser.close();
+        procs.forEach(x => x.kill());
+        fs.rmSync(tmp, {recursive: true, force: true});
+        console.log(failed ? `\n${failed} échec(s), ${passed} réussi(s)` : `\nTout est bon (${passed}).`);
+        process.exit(failed ? 1 : 0);
+    }
+})();

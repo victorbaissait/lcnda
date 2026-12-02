@@ -1234,6 +1234,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-mode-simple-presets', // 🧓 Mode simple : réglages enregistrés
         'genealogie-accessibilite', // ♿ Accessibilité (app-access.js)
         'genealogie-design-custom-presets', // ✎ Mes thèmes (un design peut en choisir un)
+        'genealogie-cadres-app', // 🖌 Cadres de l’app : trait, coins et ombre de tous les cadres (heritage-cadres.js)
         'genealogie-avatar-shapes', // formes des avatars (app-apparence.js)
         'genealogie-person-header', // en-tête des fiches (app-apparence.js)
         'genealogie-topbar-buttons', // boutons en haut à droite : ordre et boutons cachés (app-apparence.js)

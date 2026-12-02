@@ -28,12 +28,13 @@ svg .dgm-f:hover path{stroke-opacity:1}
 .dgm-zdot[hidden]{display:none}
 .dgm-zhint{margin:4px 0 6px;padding:6px 10px;border-radius:8px;background:#fff6e5;border:1px solid #f3d29a;font-size:13px}
 .dgm-zhint[hidden]{display:none}
-.dgm-ac{position:fixed;z-index:1000;font-size:14px}
-.dgm-ac .pk-list{margin-top:0}
-.dgm-ac .pk-item{padding:7px 10px;gap:10px}
-.dgm-ac .pk-ic.dgm-ac-ic{width:30px;height:30px;font-size:16px;border-radius:8px;border-width:1.5px}
-.dgm-ac .pk-name,.dgm-ac .pk-meta{display:block}
-.dgm-ac .pk-name small{font-weight:400;color:#666}
+/* la liste : rien à elle, tout vient de la case commune (picker.css) ; seulement fixée à la fenêtre */
+.dgm-ac{position:fixed;z-index:1000}
+.dgm-ac .pk-list{margin:0}
+/* la case qui a la main : le cadre de la case commune (.pk-box : trait de 2 px, anneau bleu) */
+.h-dg-grid td.dgm-zcell input[data-dgm-zone]:focus{border:2px solid #111;outline:3px solid rgba(5,93,255,.35);outline-offset:0;background:#fff;padding:2px 23px 2px 4px}
+:root[data-theme="dark"] .h-dg-grid td.dgm-zcell input[data-dgm-zone]:focus{border-color:#6a6a6a;outline-color:rgba(77,159,255,.45);background:var(--panel,#242424)}
+:root[data-theme="dark"] .dgm-ac .pk-hint .link-button,:root[data-theme="dark"] .dgm-zhint .link-button{color:#5599ff}
 .dgm-ac .pk-hint .link-button,.dgm-zhint .link-button{font-size:inherit;padding:0;color:#055dff;text-decoration:underline;font-weight:600;background:none;border:0;cursor:pointer}
 @media (max-width:600px){.dgm-bar-h{display:none}.dgm-bar{gap:4px}}
 /* 🌍 « Un autre pays… » : la case de recherche au-dessus de la liste des pays ; la source du fond sous l'aperçu */
@@ -46,6 +47,5 @@ svg .dgm-f:hover path{stroke-opacity:1}
 :root[data-theme="dark"] .dgm-places li{border:1px solid #4c4c4c;background:#232323}
 :root[data-theme="dark"] .dgm-zdot{border:2px solid #4c4c4c}
 :root[data-theme="dark"] .dgm-zhint{background:#3c2e12;border:1px solid #6b542e}
-:root[data-theme="dark"] .dgm-ac .pk-name small{color:#c7c7c7}
 :root[data-theme="dark"] .dgm-src{color:#c2c6cc}
 /* ═════ fin du mode sombre automatique ═════ */

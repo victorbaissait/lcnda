@@ -1757,7 +1757,7 @@
     function zoneCtx(spec) {
         const o = spec.o || {}, map = mapOf(o), M = MAPS[map], cur = levelOf(o)[0];
         const levels = levelsOf(o).map(([lv, id, name]) => ({lv, id: lv === cur ? baseIdOf(o, viewOf(o)) : id === 'monde' ? 'monde-110m' : id, name, word: levelWord(map, lv), cur: lv === cur}))
-            .filter(L => L.cur || !EXTRA_LV.has(L.lv)); // 🗳 circonscriptions, anciens découpages : ni chargés ni proposés tant que la carte n'est pas à ce niveau
+            .filter(L => L.cur || (!EXTRA_LV.has(L.lv) && L.lv !== 'par')); // 🗳 circonscriptions, anciens découpages : ni chargés ni proposés tant que la carte n'est pas à ce niveau ; ⛪ « paroisse » n'a pas de zones à elle (le fond des départements) : pas proposée ailleurs
         return {o, map, M, levels, here: levels.find(l => l.cur), com: levels.find(l => l.lv === 'com') || null};
     }
     /** la ville (communes) de la carte qui contient ce fond, si son fichier est déjà chargé */
@@ -1857,51 +1857,76 @@
         if (changed) api.changed();
         if (pending && C.com && !store.get(C.com.id)?.error) load(C.com.id).then(() => { if (pane.isConnected) refreshZoneCells(pane, api); }).catch(() => {});
     }
-    /* la liste qui s'ouvre sous la case (fixée à la fenêtre : le tableau défile dans sa boîte) */
+    /* la liste qui s'ouvre sous la case : celle de la case commune de l'app (app-picker.js, picker.css) — « N lieux trouvés · ↑ ↓ Entrée »,
+       groupes, repère des villes, symbole des zones, lettres tapées surlignées, étiquette de sorte ; fixée à la fenêtre (le tableau défile dans sa boîte) */
     let AC = null, acSeq = 0, escAt = 0;
+    const PKR = () => (typeof window !== 'undefined' && window.LCNDA_PICKER?.pickerRender) || null;
     function acClose() { if (!AC) return; AC.input.setAttribute('aria-expanded', 'false'); AC.input.removeAttribute('aria-activedescendant'); AC.el.remove(); AC = null; }
     function acPlace() {
         if (!AC) return; if (!AC.input.isConnected) return acClose();
-        const r = AC.input.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight, w = Math.min(vw - 16, Math.max(r.width + 40, 380));
-        const left = clamp(r.left, 8, Math.max(8, vw - w - 8)), below = vh - r.bottom, up = below < 280 && r.top > below;
-        Object.assign(AC.el.style, {left: left + 'px', width: w + 'px', top: up ? '' : (r.bottom + 4) + 'px', bottom: up ? (vh - r.top + 4) + 'px' : ''});
-        AC.el.querySelector('.pk-list').style.maxHeight = Math.max(160, Math.min(380, (up ? r.top : below) - 16)) + 'px';
+        const r = AC.input.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight, w = Math.min(vw - 16, Math.max(r.width, 360));
+        const left = clamp(r.left, 8, Math.max(8, vw - w - 8)), below = vh - r.bottom, up = below < 280 && r.top > below, list = AC.el.querySelector('.pk-list');
+        Object.assign(AC.el.style, {left: left + 'px', width: w + 'px', top: up ? '' : (r.bottom + 6) + 'px', bottom: up ? (vh - r.top + 6) + 'px' : ''});
+        list.style.maxHeight = Math.max(160, Math.min(460, (up ? r.top : below) - 16)) + 'px'; list.classList.toggle('pk-up', up); // comme la case commune : vers le haut si la place manque
     }
     const hl = (t, q) => { const i = String(t).toLowerCase().indexOf(String(q).trim().toLowerCase()); return i < 0 || !String(q).trim() ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + String(q).trim().length)) + '</mark>' + esc(t.slice(i + String(q).trim().length)); };
-    function acRender(input, items, {loading, C, q}) {
+    const acMark = (t, q, min) => PKR()?.mark ? PKR().mark(t, q, min) : min ? esc(t) : hl(t, q);
+    /** le symbole de gauche, comme la case commune : le repère des lieux pour une ville, le symbole de la sorte (🏛 🌍) pour une zone */
+    const acSym = it => it.L.lv === 'com' ? (PKR()?.sym?.({kind: 'place', group: 'map'}) || '<span class="pk-ic pin ref" aria-hidden="true"><span>○</span></span>') : `<span class="pk-ic" aria-hidden="true">${esc(it.icon)}</span>`;
+    const acFound = n => PKR()?.found?.(n, 'place') || `${n} ${n > 1 ? 'lieux trouvés' : 'lieu trouvé'}`;
+    function acRender(input, items, {loading, C, q}, ctx) {
         const host = input.closest('dialog') || document.body;
         if (!AC || AC.input !== input) { acClose(); const el = document.createElement('div'); el.className = 'pk dgm-ac'; el.innerHTML = '<div class="pk-list is-static"></div>'; host.appendChild(el);
             el.addEventListener('mousedown', e => e.preventDefault()); // la case garde la main
-            el.addEventListener('click', e => { const it = e.target.closest('[data-i]'); if (it) acPick(Number(it.dataset.i)); const b = e.target.closest('[data-dgm-tocom]'); if (b) toCommunes(); });
+            el.addEventListener('click', e => { const it = e.target.closest('[data-i]'); if (it) acPick(Number(it.dataset.i)); const b = e.target.closest('[data-dgm-tocom]'); if (b) AC?.ctx.toCom?.(); });
             AC = {el, input, items: [], on: 0}; input.setAttribute('aria-expanded', 'true'); }
-        AC.on = !items.length ? -1 : AC.q !== q || AC.on < 0 ? 0 : Math.min(AC.on, items.length - 1); AC.items = items; AC.q = q; AC.C = C; // nouveau texte : le premier choix
-        const lid = 'dgm-ac-' + (input.dataset.r || 0), hasCom = items.some(it => it.L.lv === 'com');
-        AC.el.querySelector('.pk-list').innerHTML = `<div class="pk-scroll" role="listbox" id="${lid}" aria-label="Zones proposées">${items.map((it, i) => `<div class="pk-item${i === AC.on ? ' on' : ''}" role="option" id="${lid}-${i}" data-i="${i}" aria-selected="${i === AC.on}">
-                <span class="pk-ic dgm-ac-ic" aria-hidden="true">${it.icon}</span><span class="pk-txt"><span class="pk-name">${hl(it.title, String(q).replace(/\s*[(,].*$/, ''))}</span>${it.meta ? `<span class="pk-meta">${esc(it.meta)}</span>` : ''}</span>
-                <span class="pk-badge2${it.cur ? ' blue' : ''}">${esc(it.kind)}</span></div>`).join('')}
-            ${!items.length && !loading ? '<div class="pk-empty">Rien de ce nom sur cette carte.</div>' : ''}</div>
-            ${loading ? '<div class="pk-loading" data-dgm-acload><span class="pk-spin"></span> chargement des communes…</div>' : ''}
-            <div class="pk-hint">${hasCom && C.here.lv !== 'com' ? `🏘 ${esc(i18n('Une ville compte dans {where} sur cette carte.', {where: C.here.word[2]}))} <button type="button" class="link-button" data-dgm-tocom>Colorer les villes elles-mêmes</button>` : '↑ ↓ pour choisir · Entrée pour valider · Échap pour fermer'}</div>`;
+        // par sorte, comme les groupes de la case commune : le niveau de la carte d'abord, puis les autres niveaux, puis les villes
+        const groups = [];
+        items.forEach(it => { let g = groups.find(x => x.L === it.L); if (!g) groups.push(g = {L: it.L, items: [], t: it.L.cur ? 0 : it.L.lv === 'com' ? 2 : 1}); g.items.push(it); });
+        groups.sort((a, b) => a.t - b.t); items = groups.flatMap(g => g.items);
+        AC.on = !items.length ? -1 : AC.q !== q || AC.on < 0 ? 0 : Math.min(AC.on, items.length - 1); AC.items = items; AC.q = q; AC.C = C; AC.ctx = ctx; // nouveau texte : le premier choix
+        const lid = 'dgm-ac-' + (input.dataset.r || input.dataset.dgmAcId || 0), hasCom = items.some(it => it.L.lv === 'com'), qq = String(q).replace(/\s*[(,].*$/, '');
+        let i = 0;
+        const body = groups.map(g => `<div class="pk-grp${g.t ? ' gray' : ''}" role="presentation">${esc(i18n(g.L.name))}</div>` + g.items.map(it => { const n = i++, on = n === AC.on, title = acMark(it.title, qq), hit = title.includes('<mark>');
+            return `<div class="pk-item pk-row${on ? ' on' : ''}" role="option" id="${lid}-${n}" data-i="${n}" data-row="${n}" aria-selected="${on}">${acSym(it)}<div class="pk-txt"><div class="pk-name">${title}</div>${it.meta ? `<div class="pk-meta">${hit ? esc(it.meta) : acMark(it.meta, qq, 3)}</div>` : ''}</div><span class="pk-badge2${it.cur ? ' blue' : ''}">${esc(it.kind)}</span></div>`; }).join('')).join('');
+        AC.el.querySelector('.pk-list').innerHTML = (items.length ? `<div class="pk-head"><span>${esc(acFound(items.length))}</span><span>↑ ↓ Entrée</span></div>` : '')
+            + `<div class="pk-scroll" role="listbox" id="${lid}" aria-label="${esc(i18n('Zones proposées'))}">${body}${!items.length && !loading ? `<div class="pk-empty">${i18n('{none} pour « {q} ». Vérifie l’orthographe', {none: esc(i18n('Aucun lieu')), q: esc(q)})}.</div>` : ''}</div>`
+            + (loading ? `<div class="pk-loading" data-dgm-acload><span class="pk-spin"></span> ${esc(i18n('chargement des communes…'))}</div>` : '')
+            + (hasCom && C.here.lv !== 'com' && ctx.toCom ? `<div class="pk-hint">${esc(i18n('Une ville compte dans {where} sur cette carte.', {where: C.here.word[2]}))} <button type="button" class="link-button" data-dgm-tocom>${esc(i18n('Colorer les villes elles-mêmes'))}</button></div>` : '');
         input.setAttribute('aria-controls', lid); if (AC.on >= 0) input.setAttribute('aria-activedescendant', `${lid}-${AC.on}`); else input.removeAttribute('aria-activedescendant');
         acPlace();
     }
-    async function acOpen(input, pane, api) {
-        const q = input.value.trim(), spec = api.spec(), tok = ++acSeq; if (!q) return acClose();
+    async function acOpen(input, ctx) {
+        const q = input.value.trim(), spec = ctx.spec(), tok = ++acSeq; if (!q) return acClose();
         const C = zoneCtx(spec);
         await Promise.all([...C.levels.filter(L => L.lv !== 'com').map(L => L.id), C.M.zoneBase, C.map === 'fr' ? 'fr-regions' : ''].filter(Boolean).map(id => load(id).catch(() => {})));
         if (tok !== acSeq || document.activeElement !== input) return;
-        const wantCom = !!C.com && (/[a-z]{2}/.test(fold(q)) || /^\d{3,}/.test(q)), loading = wantCom && !loaded(C.com.id) && !store.get(C.com.id)?.error;
-        if (loading) load(C.com.id).then(() => { if (AC?.input === input && document.activeElement === input) acOpen(input, pane, api); refreshZoneCells(pane, api); }).catch(() => { if (AC?.input === input) acOpen(input, pane, api); });
-        acRender(input, zoneSuggest(spec, q), {loading, C, q});
+        const wantCom = !ctx.here && !!C.com && (/[a-z]{2}/.test(fold(q)) || /^\d{3,}/.test(q)), loading = wantCom && !loaded(C.com.id) && !store.get(C.com.id)?.error;
+        if (loading) load(C.com.id).then(() => { if (AC?.input === input && document.activeElement === input) acOpen(input, ctx); ctx.loaded?.(); }).catch(() => { if (AC?.input === input) acOpen(input, ctx); });
+        let items = zoneSuggest(spec, q); if (ctx.here) items = items.filter(it => it.L.cur); // ctx.here : seulement les zones dessinées (un drapeau par zone)
+        acRender(input, items, {loading, C, q}, ctx);
     }
     function acMove(d) { if (!AC?.items.length) return; AC.on = (AC.on + d + AC.items.length) % AC.items.length; AC.el.querySelectorAll('.pk-item').forEach((el, i) => { el.classList.toggle('on', i === AC.on); el.setAttribute('aria-selected', String(i === AC.on)); if (i === AC.on) el.scrollIntoView({block: 'nearest'}); }); AC.input.setAttribute('aria-activedescendant', `${AC.input.getAttribute('aria-controls')}-${AC.on}`); }
     let picking = false, zonePane = null;
-    function acPick(i, next = false) {
-        const it = AC?.items[i]; if (!it || !zonePane) return; const input = AC.input, api = zonePane._dgmZApi, spec = api.spec();
-        picking = true; input.value = it.value; input.dispatchEvent(new Event('input', {bubbles: true})); picking = false; // le tableau (et le dessin) suivent
-        if (it.remember) rememberPick(spec, it.value, it); else prunePlaces(spec);
-        api.changed(); acClose(); refreshZoneCells(zonePane, api);
-        if (next) input.closest('tr')?.querySelector('input.is-num')?.focus();
+    function acPick(i, next = false) { const it = AC?.items[i]; if (!it) return; const input = AC.input, ctx = AC.ctx; acClose(); ctx.pick(it, input, next); }
+    /** les touches de la case, comme la case commune : ↑ ↓ choisir, Entrée valider, Échap fermer (la liste, pas l'éditeur), Tab partir */
+    function acKey(e, inp, ctx) {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (AC?.input === inp) acMove(e.key === 'ArrowDown' ? 1 : -1); else acOpen(inp, ctx); }
+        else if (e.key === 'Enter' && AC?.input === inp && AC.on >= 0) { e.preventDefault(); acPick(AC.on, true); }
+        else if (e.key === 'Escape' && AC?.input === inp) { e.preventDefault(); e.stopPropagation(); escAt = Date.now(); acClose(); }
+        else if (e.key === 'Tab') acClose();
+    }
+    const acKeepDialog = dlg => { if (!dlg || dlg._dgmAcEsc) return; dlg._dgmAcEsc = true; dlg.addEventListener('cancel', e => { if (Date.now() - escAt < 300) { e.preventDefault(); e.stopImmediatePropagation(); } }, true); };
+    const acAttrs = inp => { inp.setAttribute('autocomplete', 'off'); inp.setAttribute('role', 'combobox'); inp.setAttribute('aria-autocomplete', 'list'); inp.setAttribute('aria-expanded', 'false'); };
+    /** une case « zone » ailleurs (🚩 un drapeau par zone…) : la même liste ; opts = {spec: () => spec, pick(it, input), here: seulement le niveau dessiné} */
+    let acN = 0;
+    function zoneField(inp, opts) {
+        if (!inp || inp._dgmAc) return; inp._dgmAc = true; inp.dataset.dgmAcId = 'z' + (++acN); acAttrs(inp);
+        const ctx = {spec: opts.spec, here: !!opts.here, pick: (it, input) => { input.value = it.value; input.dispatchEvent(new Event('change', {bubbles: true})); opts.pick?.(it, input); }};
+        inp.addEventListener('input', () => acOpen(inp, ctx));
+        inp.addEventListener('keydown', e => acKey(e, inp, ctx));
+        inp.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== inp && AC?.input === inp) acClose(); }, 150));
+        inp.addEventListener('focus', () => acKeepDialog(inp.closest('dialog')));
     }
     function toCommunes() { if (!zonePane) return; const api = zonePane._dgmZApi; acClose(); api.set({level: 'com'}); setTimeout(() => refreshZoneCells(zonePane, api), 0); A()?.toast?.('Niveau « Communes » : chaque ville a sa couleur.'); }
     /** l'onglet Données de la carte colorée : chaque case « Zone » devient un champ à propositions */
@@ -1911,30 +1936,30 @@
         pane._dgmZApi = api; zonePane = pane;
         const sec = pane.querySelector('[data-grid="0"]'); if (!sec) return;
         sec.querySelectorAll('input[data-k="label"]').forEach(inp => {
-            Object.assign(inp.dataset, {dgmZone: '1'}); inp.setAttribute('autocomplete', 'off'); inp.setAttribute('role', 'combobox'); inp.setAttribute('aria-autocomplete', 'list'); inp.setAttribute('aria-expanded', 'false');
+            Object.assign(inp.dataset, {dgmZone: '1'}); acAttrs(inp);
             if (!inp.placeholder) inp.placeholder = 'Tape un nom ou un code…';
             const td = inp.parentElement; td.classList.add('dgm-zcell'); td.insertAdjacentHTML('beforeend', '<button type="button" class="dgm-zdot" data-dgm-dot hidden></button>');
         });
         sec.querySelector('.h-dg-tablewrap')?.insertAdjacentHTML('beforebegin', '<p class="dgm-zhint" data-dgm-zhint hidden></p>');
         if (!pane._dgmZBound) {
             pane._dgmZBound = true;
+            pane._dgmZCtx = {spec: () => pane._dgmZApi.spec(), loaded: () => refreshZoneCells(pane, pane._dgmZApi), toCom: toCommunes,
+                pick: (it, input, next) => { const a = pane._dgmZApi, spec = a.spec();
+                    picking = true; input.value = it.value; input.dispatchEvent(new Event('input', {bubbles: true})); picking = false; // le tableau (et le dessin) suivent
+                    if (it.remember) rememberPick(spec, it.value, it); else prunePlaces(spec);
+                    a.changed(); refreshZoneCells(pane, a);
+                    if (next) input.closest('tr')?.querySelector('input.is-num')?.focus(); }};
             const zin = e => e.target?.matches?.('input[data-dgm-zone]') && pane._dgmZApi?.spec().kind === 'choropleth' ? e.target : null;
-            pane.addEventListener('input', e => { const inp = zin(e); if (inp && !picking) acOpen(inp, pane, pane._dgmZApi); });
-            pane.addEventListener('keydown', e => {
-                const inp = zin(e); if (!inp) return;
-                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (AC?.input === inp) acMove(e.key === 'ArrowDown' ? 1 : -1); else acOpen(inp, pane, pane._dgmZApi); }
-                else if (e.key === 'Enter' && AC?.input === inp && AC.on >= 0) { e.preventDefault(); acPick(AC.on, true); }
-                else if (e.key === 'Escape' && AC?.input === inp) { e.preventDefault(); e.stopPropagation(); escAt = Date.now(); acClose(); }
-                else if (e.key === 'Tab') acClose();
-            });
+            pane.addEventListener('input', e => { const inp = zin(e); if (inp && !picking) acOpen(inp, pane._dgmZCtx); });
+            pane.addEventListener('keydown', e => { const inp = zin(e); if (inp) acKey(e, inp, pane._dgmZCtx); });
             pane.addEventListener('focusout', e => { const inp = zin(e); if (!inp) return; setTimeout(() => { if (document.activeElement === inp) return; if (AC?.input === inp) acClose(); if (pane.isConnected) refreshZoneCells(pane, pane._dgmZApi); }, 150); });
             pane.addEventListener('click', e => {
-                const dot = e.target.closest('[data-dgm-dot]'); if (dot) { const inp = dot.parentElement.querySelector('input[data-dgm-zone]'); if (inp) { inp.focus(); acOpen(inp, pane, pane._dgmZApi); } return; }
+                const dot = e.target.closest('[data-dgm-dot]'); if (dot) { const inp = dot.parentElement.querySelector('input[data-dgm-zone]'); if (inp) { inp.focus(); acOpen(inp, pane._dgmZCtx); } return; }
                 if (e.target.closest('[data-dgm-tocom]')) toCommunes();
             });
             pane.addEventListener('scroll', acPlace, true); window.addEventListener('resize', acPlace);
             // Échap ferme la liste, pas l'éditeur
-            pane.closest('dialog')?.addEventListener('cancel', e => { if (Date.now() - escAt < 300) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+            acKeepDialog(pane.closest('dialog'));
         }
         refreshZoneCells(pane, api);
     }
@@ -1955,7 +1980,7 @@
             describe: spec => i18n('Carte à symboles proportionnels : {n} lieux.', {n: rowsOf(spec).length})},
     };
     for (const [k, kind] of Object.entries(KINDS)) { if (!DR.KINDS[k]) DR.KINDS[k] = kind; }
-    ext.diagramCartes = {MAPS, paysIndex, paysLevels, paysName, paysOf, fileOf, mapForPoints, paysList: () => (paysIdx ? paysIdx.map(x => [x.c, x.n, x.a || []]) : PAYS_SHORT.map(c => [c, PAYS_FR[c], []])), FRAMES_WORLD, FRAMES_FR, load, loaded, decode, makeProj, fitProj, matchZone, matchCommune, joinRows, zoneOfRow, zoneSuggest, rowStatus, rememberPick, zoneOfPlace, placeOf, flowsOf, breaksOf, scaleOf, resolve, parseLive, liveKey, inZone, idfOf, SRC_GROUPS, bubblesOf,
+    ext.diagramCartes = {MAPS, paysIndex, paysLevels, paysName, paysOf, fileOf, mapForPoints, paysList: () => (paysIdx ? paysIdx.map(x => [x.c, x.n, x.a || []]) : PAYS_SHORT.map(c => [c, PAYS_FR[c], []])), FRAMES_WORLD, FRAMES_FR, load, loaded, decode, makeProj, fitProj, matchZone, matchCommune, joinRows, zoneOfRow, zoneSuggest, zoneField, rowStatus, rememberPick, zoneOfPlace, placeOf, flowsOf, breaksOf, scaleOf, resolve, parseLive, liveKey, inZone, idfOf, SRC_GROUPS, bubblesOf,
         // pour les cartes de heritage-diagram-cartes2.js (points, hexagones, cartogramme, carte qui raconte) : mêmes fonds, mêmes projections
         // 🗂 carte en couches, ▦ motifs, 📐 Jenks, 〰 faisceaux (heritage-diagram-couches.js, cartes-plus4.js) ; pending() : les fonds en cours de chargement
         okFrame, jenks, centreOf, DIVERGE, patternsFor, patternize, bundleFlows, polyPath, cutEnd, pending: () => Promise.allSettled([...store.values()].filter(x => x.promise).map(x => x.promise)),
