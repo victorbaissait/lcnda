@@ -308,6 +308,13 @@ async function browserPart(base) {
                 await p.selectOption('.cq-app [data-dgo="what"]', 'p_cent'); await p.click('[data-cq-go]');
                 await p.waitForFunction(() => /data-cq3-tile="19" data-n="1"/.test(document.querySelector('[data-dg-preview]')?.innerHTML || ''), null, {timeout: 15000});
                 assert.doesNotMatch(await p.$eval('[data-dg-preview]', e => e.innerHTML), /VIVANT|SECRET|Rose|Paul/); await noSide();
+                // la carte à deux chiffres : le même panneau que la grille, mais la donnée va sur son premier chiffre (o.a)
+                await closeAll(p); await p.evaluate(() => window.LCNDA_EXT.openDiagramEditor(null, {kind: 'bivarmap'}));
+                await p.waitForSelector('[data-dg-preview] svg [data-cq3-biv]', {timeout: 20000});
+                await p.click('[data-dg-tab="app"]'); await p.waitForSelector('.cq-app [data-dgo="what"]');
+                await p.selectOption('.cq-app [data-dgo="what"]', 'p_death'); await p.click('[data-cq-go]');
+                await p.waitForFunction(() => /Carte à deux chiffres : personnes, à leur lieu de décès/i.test(document.querySelector('[data-dg-preview] desc')?.textContent || ''), null, {timeout: 15000});
+                await closeAll(p);
             });
             await t(`navigateur : barres, camembert, pyramide, courbe à 3 séries et des cartes dessinés avec le catalogue (${label})`, async () => {
                 await closeAll(p);

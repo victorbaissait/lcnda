@@ -812,7 +812,7 @@
         const fa = K.fromApp;
         if (fa?.bind && !fa._mesures) {
             const b0 = fa.bind; fa._mesures = true;
-            fa.bind = (box, io) => { b0(box, io); try { adoptMap(box, kind, io); } catch (_) {} };
+            fa.bind = (box, io) => { b0(box, io); try { const k = io?.spec?.()?.kind || kind; if (MAP_CFG[k]) adoptMap(box, k, io); } catch (_) {} }; // un même panneau peut servir à plusieurs cartes (vague 3)
         }
         return true;
     }
