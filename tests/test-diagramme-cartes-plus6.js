@@ -56,6 +56,9 @@ const sandbox = async () => {
         assert.ok(R.KINDS.travelmap.options.some(o => o.type === 'link' && /approximatifs/.test(o.hint)), 'temps approximatifs, écrit');
         const idx = fs.readFileSync(path.join(appRoot, 'index.php'), 'utf8'); assert.match(idx, /heritage-diagram-cartes-plus6\.js\?v=\d+/);
         assert.ok(idx.indexOf('heritage-diagram-cartes-plus6.js') > idx.indexOf('heritage-diagram-cartes-plus2.js'), 'après la vague 2 (P2.add)');
+        // 📜 Qui a vu quoi : l'export de ces cartes est noté (logExport) — la sorte doit être connue du serveur et du registre
+        const ver = fs.readFileSync(path.join(appRoot, 'lib/verrou.php'), 'utf8').match(/what === 'map_export'[\s\S]*?in_array\(\$kind, \[([^\]]*)\]/)[1], reg = fs.readFileSync(path.join(appRoot, 'assets/js/app-verrou.js'), 'utf8');
+        for (const k of KINDS) { assert.ok(R.KINDS[k].logExport, k); assert.ok(ver.includes(`'${k}'`), `${k} accepté par lib/verrou.php`); assert.match(reg, new RegExp(`map_${k}: '`), `${k} nommé dans le registre`); }
     });
 
     await t('🌀 maillage : chaque sommet une seule fois, les limites communes partagées', () => {

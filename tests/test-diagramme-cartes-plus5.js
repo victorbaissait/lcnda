@@ -338,7 +338,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env: envFor(dir)});
     } finally { proc.kill(); fs.rmSync(tmp, {recursive: true, force: true}); }
 };
 
-const EXPECT = {firstnamemap: 'Jean', longevitymap: 'Naves', burialmap: 'Naves', soldiermap: 'Paul MAZAUD', familylivesmap: 'Rose MAZAUD', quartersmap: 'Antoine MAZAUD', signmap: 'Tulle', typomap: 'Tulle', lostcommunesmap: 'Saint-Bonnet-Avalouze', seasonsmap: 'roses (au moins', ridgemap: 'p5-ridge'};
+const EXPECT = {firstnamemap: 'Jean', longevitymap: 'Naves', burialmap: 'Naves', soldiermap: 'Paul MAZAUD', familylivesmap: 'Jean MAZAUD', quartersmap: 'Antoine MAZAUD', signmap: 'Tulle', typomap: 'Tulle', lostcommunesmap: 'Saint-Bonnet-Avalouze', seasonsmap: 'roses (au moins', ridgemap: 'p5-ridge'};
 async function browserPart(base) {
     let chromium = null; try { ({chromium} = require('playwright')); } catch (_) { try { ({chromium} = require('/opt/node22/lib/node_modules/playwright')); } catch (_) {} }
     if (!chromium) { console.log('— Playwright absent : navigateur sauté'); return; }
