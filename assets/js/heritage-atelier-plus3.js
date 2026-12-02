@@ -120,11 +120,12 @@
     function extractNow(plug) {
         const C = window.LCNDA_TXACTE; if (!C?.extractAct) return null;
         const $ = plug.$, helpers = {detect: ext.actDetect, findDates: ext.actFindDates || plug.findDates, wordsToNumber: ext.actWordsToNumber};
-        try { return C.extractAct(plug.area.value, {kind: plug.kindNow?.() || $('[data-tx="kind"]')?.value || '', place: $('[data-tx="place"]')?.value || '', date: $('[data-tx="date_text"]')?.value || '', helpers}); } catch (_) { return null; }
+        try { const ex = C.extractAct(plug.area.value, {kind: plug.kindNow?.() || $('[data-tx="kind"]')?.value || '', place: $('[data-tx="place"]')?.value || '', date: $('[data-tx="date_text"]')?.value || '', helpers}); return plug.names?.apply ? plug.names.apply(ex) : ex; } catch (_) { return null; } // 👥 avec les décisions de l'acte (renommé, fusionné…)
     }
     const actYear = plug => Number(String(plug.$('[data-tx="date_text"]')?.value || '').match(/\b(1[2-9]\d{2}|20\d{2})\b/)?.[1]) || 0;
     async function openPeople(plug, tab = 'table') {
-        const ex = extractNow(plug); if (!ex) return toast(i18n('Le repérage des personnes n’est pas chargé.'), 'error');
+        const nm = () => !ro() && !!plug.names?.menuFor;
+        let ex = extractNow(plug); if (!ex) return toast(i18n('Le repérage des personnes n’est pas chargé.'), 'error');
         let rows = D().peopleRows(ex, plug.t.data.people), info = new Map(), cur = tab;
         const loadInfo = async () => { const ids = [...new Set(rows.map(r => r.person_id).filter(Boolean))]; if (!ids.length) return; try { (await get({op: 'people_info', ids: ids.join(',')})).people.forEach(p => info.set(Number(p.id), p)); } catch (_) {} };
         await loadInfo();
@@ -135,9 +136,9 @@
             return `<span class="ap3-pbtns"><button type="button" class="button small secondary" data-ap3-link="${esc(r.key)}">🔗 ${esc(i18n('Relier à une fiche…'))}</button>
                 <button type="button" class="button small secondary" data-ap3-create="${esc(r.key)}" ${recent ? `disabled title="${esc(i18n('Acte de moins de 100 ans : la personne vit peut-être encore. Passe par « Ajouter à la généalogie » et vérifie.'))}"` : ''}>＋ ${esc(i18n('Créer une fiche'))}</button></span>`;
         };
-        const tableHtml = () => (rows.length ? `<div class="ap3-ptab-w"><table class="ap3-ptab"><thead><tr><th>${esc(i18n('Rôle'))}</th><th>${esc(i18n('Nom'))}</th><th>${esc(i18n('Âge'))}</th><th>${esc(i18n('Métier'))}</th><th>${esc(i18n('Domicile'))}</th><th>${esc(i18n('Fiche'))}</th></tr></thead><tbody>
+        const tableHtml = () => (rows.length ? `<div class="ap3-ptab-w"><table class="ap3-ptab"><thead><tr><th>${esc(i18n('Rôle'))}</th><th>${esc(i18n('Nom'))}</th><th>${esc(i18n('Âge'))}</th><th>${esc(i18n('Métier'))}</th><th>${esc(i18n('Domicile'))}</th><th>${esc(i18n('Fiche'))}</th>${nm() ? '<th><span class="sr-only">⋯</span></th>' : ''}</tr></thead><tbody>
             ${rows.map(r => `<tr data-ap3-row="${esc(r.key)}"><td data-label="${esc(i18n('Rôle'))}">${esc(r.label)}</td><td data-label="${esc(i18n('Nom'))}"><button type="button" class="link-button" data-ap3-goname="${esc(r.key)}" data-i18n-off>${esc(r.name)}${r.deceased ? ' †' : ''}</button></td>
-                <td data-label="${esc(i18n('Âge'))}">${r.age != null ? esc(i18n('{n} ans', {n: r.age})) : '—'}</td><td data-label="${esc(i18n('Métier'))}" data-i18n-off>${esc(r.job || '—')}</td><td data-label="${esc(i18n('Domicile'))}" data-i18n-off>${esc(r.residence || '—')}</td><td data-label="${esc(i18n('Fiche'))}">${fiche(r)}</td></tr>`).join('')}</tbody></table></div>`
+                <td data-label="${esc(i18n('Âge'))}">${r.age != null ? esc(i18n('{n} ans', {n: r.age})) : '—'}</td><td data-label="${esc(i18n('Métier'))}" data-i18n-off>${esc(r.job || '—')}</td><td data-label="${esc(i18n('Domicile'))}" data-i18n-off>${esc(r.residence || '—')}</td><td data-label="${esc(i18n('Fiche'))}">${fiche(r)}</td>${nm() ? `<td class="ap3-pmore"><button type="button" class="icon-button small" data-ap3-pmore="${esc(r.key)}" title="${esc(i18n('Renommer, fusionner, séparer, ignorer, rôle…'))}" aria-label="${esc(i18n('Actions'))}" aria-haspopup="menu">⋯</button></td>` : ''}</tr>`).join('')}</tbody></table></div>`
             : emptyLine(i18n('Aucune personne trouvée dans le texte : relis-le, puis « 🧭 Repérer ».'), '👥'));
         const sketchHtml = () => { const svg = D().sketchSvg(D().sketchLayout(ex), {title: i18n('Croquis des liens dits par l’acte')});
             return svg ? `<div class="ap3-sk-w" data-ap3-skw>${svg}</div><p class="ui-hint">${esc(i18n('Seulement ce que dit l’acte : rien n’est encore changé dans l’arbre. Un clic sur une personne la montre dans le texte.'))}</p>
@@ -157,9 +158,13 @@
             r.person_id = pid; plug.touch();
             return before;
         };
-        const refresh = async () => { rows = D().peopleRows(ex, plug.t.data.people); await loadInfo(); if (dg.isConnected) paint(); };
+        const refresh = async () => { ex = extractNow(plug) || ex; rows = D().peopleRows(ex, plug.t.data.people); await loadInfo(); if (dg.isConnected) paint(); };
+        // 👥 ✎ Renommer, ⤵ Fusionner, ✂ Séparer, 🗑 Ignorer, 🎭 Rôle (heritage-atelier-pages-noms.js) : le tableau suit
+        const off = plug.names?.onChange?.(() => { if (dg.isConnected) refresh(); }); dg.addEventListener('close', () => off?.());
+        const personOf = r => ex.people.find(p => p.key === r.key) || {key: r.key, name: r.name, s: r.s, e: r.e, role: r.role, mentions: [[r.s, r.e]]};
         dg.addEventListener('click', async e => {
             const t = e.target.closest('[data-ap3-ptab]'); if (t) { cur = t.dataset.ap3Ptab; UI().segPick?.(t); paint(); return; }
+            const pm = e.target.closest('[data-ap3-pmore]'); if (pm) { const r = byKey(pm.dataset.ap3Pmore); if (r) UI().menuAt?.(pm, plug.names.menuFor(personOf(r), rows.map(personOf)), {title: r.name}); return; }
             const g = e.target.closest('[data-ap3-goname]'); if (g) { const r = byKey(g.dataset.ap3Goname); if (r && r.e > r.s) plug.gotoRange(r.s, r.e); return; }
             const n = e.target.closest('[data-ap3-sk]'); if (n) { const r = ex.people.find(p => p.key === n.dataset.ap3Sk); if (r && r.e > r.s) plug.gotoRange(r.s, r.e); return; }
             if (e.target.closest('[data-ap3-found]')) { dg.close(); const b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.dataset.txCmd = 'found'; plug.dlg.appendChild(b); b.click(); b.remove(); return; }

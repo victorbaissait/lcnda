@@ -126,7 +126,8 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
         await t('1 · « ⠿ Ordre du menu » : glisser une ligne change le menu, le même ordre que Réglages → Menus ; ↶ Annuler', async () => {
             await openPlus();
             await dlg.locator('[data-tp-filter="order"]').click();
-            const rows = () => dlg.locator('[data-tp-order] .order-row').evaluateAll(rs => rs.map(r => r.dataset.orderKey));
+            // les onglets cachés sont dans la liste aussi (grisés, case « Afficher dans le menu » décochée) : les montrés = le menu
+            const rows = () => dlg.locator('[data-tp-order] .order-row:not(.is-hidden)').evaluateAll(rs => rs.map(r => r.dataset.orderKey));
             const first = await rows();
             assert.deepStrictEqual(first, await navKeys(), 'la liste = le menu');
             assert.equal(await dlg.locator('[data-tp-q]').isVisible(), false, 'pas de recherche ici');
@@ -156,7 +157,10 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             await page.waitForTimeout(400);
             const keys = await dlg.locator('[data-tp-order] .order-row').evaluateAll(rs => rs.map(r => r.dataset.orderKey));
             assert.equal(keys[1], k0, keys.join(','));
-            assert.equal((await navKeys())[1], k0, 'le menu suit');
+            // le menu suit (la ligne d'à côté peut être un onglet caché : l'ordre complet, cachés compris, est celui de la liste)
+            const om = await page.evaluate(() => window.LCNDA_APP.orderedMenuKeys());
+            assert.ok(om.indexOf(k0) > om.indexOf(keys[0]), 'le menu suit : ' + om.join(','));
+            const nk = await navKeys(); if (nk.includes(keys[0]) && nk.includes(k0)) assert.ok(nk.indexOf(k0) > nk.indexOf(keys[0]), 'le menu suit');
             await closeAll();
         });
 

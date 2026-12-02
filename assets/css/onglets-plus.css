@@ -43,3 +43,9 @@ body.is-kiosk .nav-add-tab, html.ms-open .nav-add-tab { display: none !important
 .tp-order .order-row b { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .tp-order .order-row.is-own { border-style: dashed; }
 .tp-own-last { margin: 4px 0; }
+/* 👁 « Montré » dans ⠿ Ordre du menu (la case de Réglages → Menus) : un onglet caché reste dans la liste, grisé */
+.tp-order .order-row.is-hidden { opacity: .6; border-style: dotted; }
+.tp-order .order-row.is-hidden b { text-decoration: line-through; text-decoration-thickness: 1px; }
+.tp-order .tp-vis { flex: 0 0 auto; margin-left: auto; cursor: pointer; }
+.tp-order .tp-vis:has(input:disabled) { cursor: not-allowed; }
+@media (max-width: 640px) { .tp-order .order-row { flex-wrap: wrap; } .tp-order .tp-vis { font-size: 11px; } }

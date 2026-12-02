@@ -224,11 +224,14 @@
         const vs = viewsOf(d), v = vs.length ? (vs.find(x => x.id === st?.dview) || vs[0]) : null;
         return v ? {...d, ...v, id: d.id, icon: d.icon, label: d.label, views: d.views, chips: v.chips || d.chips, geo: v.geo || d.geo, _ck: `${d.id}~${v.id}`, _base: d, _view: v.id} : d;
     }
+    /* le même ordre que localeCompare('fr', {numeric, base}), mais un seul comparateur : trier 66 000 lignes (🚩) en recréait un à chaque comparaison */
+    let collator = null;
+    const collate = (a, b) => { try { collator = collator || new Intl.Collator('fr', {numeric: true, sensitivity: 'base'}); } catch (_) { return a.localeCompare(b, 'fr', {numeric: true, sensitivity: 'base'}); } return collator.compare(a, b); };
     function sortRows(rows, key, dir) {
         if (!key) return rows;
         const s = dir === 'desc' ? -1 : 1, empty = v => v == null || v === '';
         return [...rows].sort((a, b) => { const x = a[key], y = b[key]; if (empty(x)) return empty(y) ? 0 : 1; if (empty(y)) return -1;
-            const nx = Number(x), ny = Number(y); return s * (Number.isFinite(nx) && Number.isFinite(ny) && typeof x !== 'boolean' ? nx - ny : String(x).localeCompare(String(y), 'fr', {numeric: true, sensitivity: 'base'})); });
+            const nx = Number(x), ny = Number(y); return s * (Number.isFinite(nx) && Number.isFinite(ny) && typeof x !== 'boolean' ? nx - ny : collate(String(x), String(y))); });
     }
 
     /* ═════════════ les données d'une liste ═════════════ */

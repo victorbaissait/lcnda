@@ -129,7 +129,7 @@
         P.input.value = q;
         document.getElementById('aide-haut-open')?.setAttribute('aria-expanded', 'true');
         P.input.addEventListener('input', () => schedule());
-        el.addEventListener('keydown', onKey);
+        el.addEventListener('keydown', onKey, true); // avant la case de recherche (qui viderait le texte à Échap)
         el.addEventListener('mousedown', e => { if (e.target === el) e.preventDefault(); });
         el.addEventListener('click', e => {
             if (e.target === el || e.target.closest('[data-ah-close]')) { close(); return; }

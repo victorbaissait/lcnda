@@ -6,6 +6,7 @@
  * lister les navigateurs installés et y ouvrir une page de l’application (aperçu en direct d’un site ; adresse vérifiée) ;
  * regarder s’il existe une nouvelle version, la télécharger (vérifiée par empreinte) et l’ouvrir ; 🖧 ouvrir ou couper la porte du
  * wifi, accepter ou refuser un appareil, le retirer (seulement des identifiants : ni jeton, ni empreinte, ni adresse choisie).
+ * 📁 Importer un dossier : elle ne reçoit que des chemins relatifs au dossier choisi et un jeton (electron/import-folder.js).
  * Elle ne voit jamais de chemin et ne peut pas en désigner un elle-même, sauf 📁 le dossier qu'on vient de choisir dans la
  * fenêtre système pour une recherche sans résultat (Enquêtes) : elle le garde comme texte et demande ensuite à l'ouvrir ;
  * l'ouverture vérifie que c'est bien un dossier existant (jamais un fichier ni un programme).
@@ -36,6 +37,14 @@ contextBridge.exposeInMainWorld('lcnda', {
   },
   /** 📁 Choisir un dossier de l'ordinateur (fenêtre système) : {canceled: true} | {dir, name}. Rien n'est copié. */
   chooseFolder: () => ipcRenderer.invoke('lcnda:choose-folder'),
+  /** 📁 Documents → « Importer un dossier » : la fenêtre système, puis chaque fichier par son numéro (chemins relatifs seulement,
+   *  aucun lien suivi, rien lu hors du dossier choisi). choose() → {canceled} | {ok, token, name, files: [{rel, size}], skipped: [{rel, why}]} ;
+   *  read(token, i) → {ok, data: Uint8Array} ; forget(token). */
+  importFolder: {
+    choose: () => ipcRenderer.invoke('lcnda:import-folder', 'choose', '', 0),
+    read: (token, index) => ipcRenderer.invoke('lcnda:import-folder', 'read', String(token || ''), Number(index) || 0),
+    forget: (token) => ipcRenderer.invoke('lcnda:import-folder', 'forget', String(token || ''), 0),
+  },
   /** 📁 Ouvrir ce dossier dans l'explorateur de fichiers (seulement un dossier existant) : {ok, error?} */
   openFolder: (dir) => ipcRenderer.invoke('lcnda:open-folder', String(dir || '').slice(0, 1000)),
   /** 🌐 Navigateurs installés : [{id: 'safari'|'chrome'|'firefox'|'edge'|'brave'|'opera'|'chromium', name, installed}] */

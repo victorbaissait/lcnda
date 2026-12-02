@@ -36,7 +36,13 @@
 
     /** chiffres « tenus à jour » : relus dans l'app à chaque affichage (une minute de mémoire) */
     const liveMem = new Map();
+    /** 🗺 une carte dont le fond est fait de tuiles : lues et mises dans le dessin avant qu'il sorte (heritage-diagram-fond-carte.js) */
     async function resolveLive(spec, ro = {}) {
+        const out = await resolveLive0(spec, ro);
+        try { if (out && ext.diagramFondCarte?.isMap(out) && ext.diagramFondCarte.read(out.o || {}).tile) await ext.diagramFondCarte.prefetch(out); } catch (_) {}
+        return out;
+    }
+    async function resolveLive0(spec, ro = {}) {
         if (spec?.live?.data && ext.diagramData) { try { return await ext.diagramData.resolve(spec, ro); } catch (_) { return spec; } } // 📊 Partir des données : une liste, une question (heritage-diagram-donnees.js) ; ro.share : exporté, envoyé (sans les vivants, figé)
         if (spec?.live?.sheet && ext.sheetLink) { try { return await ext.sheetLink.resolve(spec); } catch (_) { return spec; } } // 🔗 une plage d'un classeur du Tableur (heritage-tableur-cibles.js)
         const kr = R().KINDS[spec?.kind]?.resolve; if (kr) { try { return await kr(spec); } catch (_) { return spec; } } // kind.resolve(spec) → Promise<spec> : une sorte qui prépare son dessin (fond de carte à charger, chiffres relus…) — heritage-diagram-cartes.js

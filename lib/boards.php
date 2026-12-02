@@ -83,7 +83,7 @@ function board_clean_read(string $json): array
 /** Garde ce qui est sûr dans un élément du tableau (les textes restent des textes, les adresses web sont vérifiées) */
 function board_clean_item(array $it): ?array
 {
-    $types = ['shape', 'text', 'note', 'draw', 'line', 'media', 'webimage', 'link', 'tag', 'folder', 'recueil', 'widget', 'screen', 'person', 'weblink', 'table', 'timeline', 'map', 'frame', 'card', 'data', 'gaps', 'agecalc', 'checklist', 'columns', 'compare'];
+    $types = ['shape', 'text', 'note', 'draw', 'line', 'media', 'webimage', 'link', 'tag', 'folder', 'recueil', 'widget', 'screen', 'person', 'weblink', 'table', 'timeline', 'map', 'frame', 'card', 'data', 'gaps', 'agecalc', 'checklist', 'columns', 'compare', 'txcrop'];
     if (!in_array($it['type'] ?? '', $types, true)) { return null; }
     $num = static fn($v, $min = -1e6, $max = 1e6) => is_numeric($v) ? max($min, min($max, (float) $v)) : 0.0;
     $str = static fn($v, $n = 300) => mb_substr((string) ($v ?? ''), 0, $n);
@@ -123,6 +123,17 @@ function board_clean_item(array $it): ?array
         if (isset($it['media_id2'])) { $out['media_id2'] = max(0, (int) $it['media_id2']); }
         if (isset($it['url2'])) { $out['url2'] = $url($it['url2']); }
         if (isset($it['cz']) && is_array($it['cz'])) { $out['cz'] = ['k' => $num($it['cz']['k'] ?? 1, 1, 12), 'x' => $num($it['cz']['x'] ?? 0, -1e5, 1e5), 'y' => $num($it['cz']['y'] ?? 0, -1e5, 1e5)]; }
+    }
+    // 📜 des lignes d'un acte transcrit (heritage-board-tx.js) : l'acte, l'image (media_id, sa taille), la bande découpée, les lignes (texte et zones)
+    if (($it['type'] ?? '') === 'txcrop') {
+        $out['tx'] = ($it['tx'] ?? '') === 'excerpt' ? 'excerpt' : 'line';
+        $out['act_id'] = max(0, (int) ($it['act_id'] ?? 0));
+        foreach (['iw', 'ih'] as $k) { $out[$k] = round($num($it[$k] ?? 0, 0, 200000), 1); }
+        $rect = static fn($r) => is_array($r) && count($r) === 4 ? array_map(static fn($v) => round($num($v, -200000, 200000), 1), array_values($r)) : null;
+        if (($c = $rect($it['crop'] ?? null)) !== null) { $out['crop'] = $c; }
+        $out['txl'] = array_values(array_map(static fn($l) => ['n' => max(0, min(100000, (int) ($l['n'] ?? 0))), 't' => mb_substr(is_scalar($l['t'] ?? null) ? (string) $l['t'] : '', 0, 2000),
+            'z' => array_values(array_filter(array_map($rect, array_slice(is_array($l['z'] ?? null) ? $l['z'] : [], 0, 12))))], array_slice(array_filter(is_array($it['txl'] ?? null) ? $it['txl'] : [], 'is_array'), 0, 120)));
+        $out['showText'] = !empty($it['showText']);
     }
     if (($it['type'] ?? '') === 'checklist') { $out['checks'] = array_values(array_map(static fn($c) => ['t' => mb_substr(is_scalar($c['t'] ?? null) ? (string) $c['t'] : '', 0, 300), 'done' => !empty($c['done'])], array_slice(array_filter(is_array($it['checks'] ?? null) ? $it['checks'] : [], 'is_array'), 0, 100))); }
     // 📊 🧺 📎 ce qui est posé avec sa source : carte d'info (icône, ligne, source, d'où elle vient), données vivantes (le réglage du widget), sources d'un texte

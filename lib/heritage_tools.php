@@ -45,7 +45,7 @@ function kiosk_path(): string { return DATA_DIR . '/consultation.json'; }
 
 /** Ce qui sort de l'app pour d'autres (exports, partage, site, livre, rapport, musée, synchronisation) : sans les événements confidentiels. */
 // (sync_export s'en charge lui-même : il pose d'abord les uid, lib/heritage_tools.php sync_export)
-const PRIVATE_EVENT_EXPORT_ACTIONS = ['export_gedcom', 'export_json', 'export_plus', 'export_csv', 'export_csv_global', 'export_family_book', 'sources_export', // ⤓ RIS / BibTeX : pas une source jointe seulement à un événement confidentiel
+const PRIVATE_EVENT_EXPORT_ACTIONS = ['export_gedcom', 'gedcom_rapport_export', 'export_json', 'export_plus', 'export_csv', 'export_csv_global', 'export_family_book', 'sources_export', // ⤓ RIS / BibTeX : pas une source jointe seulement à un événement confidentiel
     'export_research_report', 'museum_export', 'export_my_list', 'compl_export', 'family_share_preview', 'family_share_export',
     'website_preview', 'website_export', 'website_export_check', 'website_render', 'website_map_points', 'website_publish',
     'website_live', 'website_php_run', 'layout_family_data', 'layout_tree_data']; // 📐 la mise en page : un livre qui s'imprime et s'exporte

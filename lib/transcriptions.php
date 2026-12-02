@@ -423,7 +423,8 @@ function act_transcription_clean_data(PDO $pdo, $data): array
         + (safe_int($data['hinted'] ?? 0) > 0 ? ['hinted' => min(99, safe_int($data['hinted']))] : []) // 🧠 le texte vient d'une lecture faite avec N indices de « Aider l'IA » (ses mots [?] : « lu avec un indice »)
         + ((require_once __DIR__ . '/atelier_idees_data.php') ? txi_idees_clean_extra($data) : []) // ⏭ 🌐 le registre (reg) et 🔤 la version modernisée (modern) : lib/atelier_idees_data.php
         + ((require_once __DIR__ . '/atelier_plus2_data.php') ? txp2_clean_extra($data) : []) // 🧾 le résumé (summary) et ✍️ les lettres du scribe (letters) : lib/atelier_plus2_data.php
-        + ((require_once __DIR__ . '/atelier_plus3_data.php') ? txp3_clean_extra($data) : []); // 🗂 le plan (outline) et 🔗 les actes jumeaux (twins) : lib/atelier_plus3_data.php
+        + ((require_once __DIR__ . '/atelier_plus3_data.php') ? txp3_clean_extra($data) : []) // 🗂 le plan (outline) et 🔗 les actes jumeaux (twins) : lib/atelier_plus3_data.php
+        + ((require_once __DIR__ . '/atelier_pages_noms_data.php') ? txpn_clean_extra($data) : []); // 👥 les décisions sur les personnes repérées (noms) : lib/atelier_pages_noms_data.php
 }
 
 function save_act_transcription(PDO $pdo, array $data): array

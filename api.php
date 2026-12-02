@@ -410,7 +410,7 @@ try {
         require_once __DIR__ . '/lib/sheet_link.php';
         sheet_link_dispatch($pdo, (string) $action, $isWrite, $payload);
     }
-    if (in_array($action, ['lot_begin', 'lot_item', 'lot_undo'], true)) { // ⚙️ Traitements par lot : ranger les fichiers traités, ↶ Annuler (lib/lots.php)
+    if (in_array($action, ['lot_begin', 'lot_item', 'lot_undo', 'lot_dup_check'], true)) { // ⚙️ Traitements par lot : ranger les fichiers traités, ↶ Annuler (lib/lots.php)
         require_once __DIR__ . '/lib/lots.php';
         lot_dispatch($pdo, (string) $action, $isWrite, $payload);
     }
@@ -982,6 +982,7 @@ try {
         'export_csv' => export_csv($pdo),
         'export_csv_global' => export_csv_global($pdo),
         'export_gedcom' => export_gedcom($pdo),
+        'gedcom_rapport_export' => gedcom_rapport_export($pdo), // 🔎 ce qui est perdu, ce qui s'est bien passé (lib/gedcom_rapport.php)
         'export_plus' => export_plus($pdo), // ⤓ Gramps, GEDCOM-X, .ics, vCard, KML, GeoJSON (lib/echanges.php)
         'sources_export' => sources_export($pdo), // ⤓ toutes les sources en RIS ou BibTeX (lib/imports_plus.php)
         'export_json' => export_json($pdo),

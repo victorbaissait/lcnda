@@ -4,6 +4,7 @@
  *   ext.recueilDocs.create(docs, {onDone})   → « 📚 Faire un recueil avec ces documents » (nom, cote, lieu, années ; l'ordre se range ⠿ ↑ ↓)
  *   ext.recueilDocs.addTo(docs, {onDone})    → « 📚 Ajouter à un recueil… » (un recueil au choix, ou un nouveau)
  *   ext.recueilDocs.mountPlace(el, mediaId, {ro, onOpen}) → « 📚 Dans le recueil … · page 12 sur 40 · ‹ page 11 · page 13 › · Ouvrir le recueil »
+ *   ext.recueilDocs.createEmpty({onDone}) → « ＋ Nouveau recueil » (nom, description), vide ; ext.recueilDocs.addInto(docs, rec, {onDone}) → les documents à la fin de CE recueil
  * Chaque ajout se défait (↶ Annuler). Essai : tests/test-recueils-documents.js.
  */
 (() => {
@@ -88,6 +89,37 @@
             }});
     }
 
+    /* ─── « ＋ Nouveau recueil » (Documents → « Voir la liste des recueils ») : un recueil vide (nom, description), ↶ Annuler ;
+       onDone(r) l'ouvre ensuite à droite, prêt à recevoir des documents (« ＋ Ajouter des documents ») ─── */
+    function createEmpty({onDone} = {}) {
+        if (document.body.classList.contains('is-kiosk')) return toast(T('Mode consultation : rien ne peut être ajouté.'), 'error');
+        return ext.openDialog({eyebrow: T('📚 RECUEIL'), title: T('Nouveau recueil'), submitLabel: T('＋ Créer le recueil'),
+            body: `<p class="muted">${esc(T('Un registre, une liasse, un carnet… Tu y mettras ensuite les documents, dans l’ordre des pages.'))}</p>
+                <div class="form-grid rd-grid">
+                    <label class="full">${esc(T('Nom du recueil'))}<input name="title" required maxlength="200" placeholder="${esc(T('ex. Registre de Sancoins, 1870-1872'))}"></label>
+                    <label class="full">${esc(T('Description (facultatif)'))}<textarea name="description" rows="3" maxlength="20000" placeholder="${esc(T('Ce que contient le recueil, ce qui manque, où le consulter…'))}"></textarea></label>
+                </div>`,
+            onOpen: d => setTimeout(() => d.querySelector('[name=title]')?.focus(), 0),
+            onSubmit: async form => {
+                const fd = new FormData(form), title = String(fd.get('title') || '').trim();
+                if (!title) { const i = form.querySelector('[name=title]'); window.LCNDA_UI?.fieldError ? window.LCNDA_UI.fieldError(i, T('Donne un nom au recueil.')) : toast(T('Donne un nom au recueil.'), 'error'); i?.focus(); return false; }
+                const r = await post('save_recueil', {id: 0, title, icon: '📚', description: String(fd.get('description') || '').trim()});
+                const rec = {id: Number(r.id), title};
+                A().undoToast?.(T('Recueil « {t} » créé', {t: title}), {icon: '📚', undoneText: T('Recueil « {t} »', {t: title}), undo: async () => { await post('delete_recueil', {id: rec.id}); changed(); await onDone?.(null); }});
+                changed(); await onDone?.(rec);
+                return true;
+            }});
+    }
+    /** les documents choisis vont à la fin de CE recueil (sans fenêtre de choix), ↶ Annuler */
+    async function addInto(docs, rec, {onDone} = {}) {
+        if (!docs.length) return toast(T('Choisis au moins un document.'), 'error');
+        const r = await post('recueil_from_documents', {recueil_id: Number(rec.id), media_ids: docs.map(d => Number(d.id))});
+        if (!r.added) toast(T('Rien à ajouter : {x}', {x: doneText(r)}));
+        else A().undoToast?.(T('Ajouté à « {t} » : {x}', {t: r.title || rec.title, x: doneText(r)}), {icon: '📚', undo: async () => { await post('recueil_undo_documents', {recueil_id: r.id, page_ids: r.page_ids, image_ids: r.image_ids}); changed(); await onDone?.(r); }});
+        changed(); await onDone?.(r);
+        return r;
+    }
+
     /* ─── « 📚 Dans le recueil » sur la page d'un document ─── */
     async function mountPlace(el, mediaId, {ro = false, onOpen = null} = {}) {
         if (!el) return;
@@ -108,5 +140,5 @@
             if (mid && onOpen) onOpen(mid); else ext.openRecueil?.(Number(g.dataset.rdRec), Number(g.dataset.rdPage)); // une page sans image : le recueil, sur cette page
         };
     }
-    ext.recueilDocs = {create, addTo, mountPlace};
+    ext.recueilDocs = {create, addTo, mountPlace, createEmpty, addInto};
 })();

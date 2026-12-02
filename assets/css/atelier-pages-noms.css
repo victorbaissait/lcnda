@@ -1,0 +1,44 @@
+/* LCNDA — 📑 Répartir en pages et 👥 les noms de l'acte (heritage-atelier-pages-noms.js) : discret, rangé dans ce qui existe.
+ * pn-dlg (la fenêtre « Répartir en pages » : une rangée par page, l'image à gauche, son texte à droite ; l'un sous l'autre au téléphone)
+ * pn-form (Renommer, Fusionner, Séparer, Rôle) · h-tx-repartir (le bouton dans la barre des pages) · ap3-pmore (⋯ du tableau des personnes) */
+:root{--pn-over:#e7f0ff;--pn-line:#c9ced8}
+:root[data-theme="dark"]{--pn-over:#1c2b45;--pn-line:#4a5466}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pn-over:#1c2b45;--pn-line:#4a5466}}
+
+.pn-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}
+.pn-bar .ui-hint{flex:1 1 220px;min-width:0;margin:0}
+.pn-rows{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pn-row{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr);gap:10px;align-items:start;min-width:0}
+.pn-img{margin:0;display:grid;gap:3px;justify-items:center;min-width:0}
+.pn-img img{max-width:100%;max-height:220px;object-fit:contain;border:1px solid var(--line2,var(--pn-line));border-radius:6px;background:var(--paper,#fff)}
+.pn-img figcaption{font-size:12px;color:var(--soft,#666);text-align:center;overflow-wrap:anywhere}
+.pn-txt{display:grid;gap:5px;min-width:0;padding:6px 8px;border:1px solid var(--line2,var(--pn-line));border-radius:8px;background:var(--paper,#fff)}
+.pn-txt.is-drag{opacity:.55}
+.pn-txt.is-over{outline:2px dashed currentColor;outline-offset:2px;background:var(--pn-over)}
+.pn-txt-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;font-size:13px}
+.pn-txt-h b{overflow-wrap:anywhere}
+.pn-grip{cursor:grab;user-select:none;font-size:15px;line-height:1;padding:2px 3px;border-radius:4px}
+.pn-grip:active{cursor:grabbing}
+.pn-mv{margin-left:auto;display:inline-flex;gap:3px}
+.pn-ta{width:100%;min-width:0;box-sizing:border-box;resize:vertical;font:inherit;font-size:13px;line-height:1.45;padding:6px 8px;border:1px solid var(--line2,var(--pn-line));border-radius:6px;background:transparent;color:inherit}
+.pn-to{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0}
+.pn-to small{flex:1 1 100%;color:var(--soft,#666)}
+.pn-empty{margin:0;font-size:12.5px}
+.pn-all{margin-top:10px}
+.pn-all pre{max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;padding:8px;border:1px solid var(--line2,var(--pn-line));border-radius:6px}
+
+.pn-form{display:grid;gap:10px;min-width:0}
+.pn-f{display:grid;gap:4px;min-width:0}
+.pn-f input,.pn-f textarea{width:100%;box-sizing:border-box;min-width:0}
+.pn-radios,.pn-checks{display:grid;gap:5px;margin:0;padding:6px 10px;border:1px solid var(--line2,var(--pn-line));border-radius:8px;min-width:0}
+.pn-radios label,.pn-checks label{display:flex;align-items:baseline;gap:6px;overflow-wrap:anywhere}
+.pn-roles{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+
+.h-tx-repartir{flex:none}
+.ap3-pmore{width:1%;white-space:nowrap}
+
+@media (max-width:700px){
+    .pn-row{grid-template-columns:minmax(0,1fr)}
+    .pn-img img{max-height:150px}
+    .h-tx-repartir span{display:none}
+}

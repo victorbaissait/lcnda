@@ -22,6 +22,8 @@
  *  - ☑ « Cocher » dans la colonne : la barre commune (LCNDA_EXT.selectionBar) → 📁 Ranger, 🏷 Étiqueter, 👤 Relier, ⤓ ZIP, 🗑 Supprimer ;
  *  - 📋 Copier la citation (style au choix, retenu) ; 👯 « peut-être un doublon de… » (empreintes d'images) ; 🗑 Supprimer + ↶ Annuler ;
  *  - ✉️ « Noter une pièce manquante » dans le fil d'une correspondance (table doc_missing_pieces, ↶ Annuler).
+ *  📁 « Importer un dossier » (app-import-dossier.js) : un dossier et ses sous-dossiers d'un coup (doublons écartés, ↶ Annuler) ;
+ *  📚 « Voir la liste des recueils » → « ＋ Nouveau recueil » (nom, description), ouvert aussitôt avec « ＋ Ajouter des documents ».
  *  📒 Albums photo (heritage-albums.js, lib/albums.php) : pas une 10ᵉ case (la grille 3 × 3 reste entière) ; la case « 📚 Recueils »
  *  devient le couple « 📚 Recueils | 📒 Albums photo » (petit choix dessous, le dernier retenu : lastBook) ; « ☑ Choisir plusieurs »
  *  → « 📒 Mettre dans un album… », ☑ Cocher → la barre commune, clic droit, « ⋯ » d'un document.
@@ -554,6 +556,14 @@
         barEl.hidden = !pick.on; if (!pick.on) return;
         const n = pick.ids.length;
         const what = plural(n, 'document choisi', 'documents choisis');
+        if (pick.into) { // ＋ Ajouter des documents à CE recueil (le recueil qu'on vient de créer, ou celui montré à droite)
+            barEl.innerHTML = `<span class="ong-pickcount">${n ? esc(n > 1 ? T('{x}, dans l’ordre des clics', {x: what}) : what) : esc(T('Clique sur les documents à mettre dans « {t} », dans l’ordre des pages.', {t: pick.into.title}))}</span><span class="spacer"></span>
+                <button type="button" class="button small" data-ong-pick-into ${n ? '' : 'disabled'}>${esc(T('📚 Ajouter au recueil « {t} »', {t: String(pick.into.title).slice(0, 40)}))}</button>
+                <button type="button" class="button small secondary" data-ong-pick-all>${esc(T('Tout choisir (ceux montrés)'))}</button>
+                ${n ? `<button type="button" class="button small secondary" data-ong-pick-none>${esc(T('Tout enlever'))}</button>` : ''}
+                <button type="button" class="icon-button small" data-ong-pick-close aria-label="${esc(T('Fermer'))}" title="${esc(T('Fermer'))}">×</button>`;
+            return;
+        }
         barEl.innerHTML = `<span class="ong-pickcount">${n ? esc(n > 1 ? T('{x}, dans l’ordre des clics', {x: what}) : what) : esc(T('Clique sur les documents à prendre, dans l’ordre des pages.'))}</span><span class="spacer"></span>
             <button type="button" class="button small" data-ong-pick-make ${n ? '' : 'disabled'}>${esc(n > 1 ? T('📚 Faire un recueil avec {x}', {x: plural(n, 'document', 'documents')}) : T('📚 Faire un recueil'))}</button>
             <button type="button" class="button small secondary" data-ong-pick-add ${n ? '' : 'disabled'}>${esc(T('📚 Ajouter à un recueil…'))}</button>
@@ -603,8 +613,10 @@
                 badges: [{text: T('{n} % transcrit', {n: String(pct)}), kind: pct >= 100 ? 'green' : pct ? 'blue' : 'grey'}, r.loose ? {text: plural(r.loose, 'photo à ranger', 'photos à ranger'), kind: 'yellow'} : null].filter(Boolean),
                 when: r.updated_at, whenLabel: 'Modifié', menu: [`<button type="button" data-ong-recopen="${r.id}">📚 ${esc(T('Ouvrir le recueil'))}</button>`]}; });
         if (none && !foldedRecs().includes(0)) items.push({thumb: '<span class="ui-card-ico">🗂️</span>', name: T('Dans aucun recueil'), open: `data-ong-wsrec="none"`, openLabel: T('Voir ces documents'), attrs: 'data-ong-reccard="none"', lines: [plural(none, 'document', 'documents'), T('Ni rangés ni classés dans un recueil')]});
-        if (!items.length) return A().emptyState({icon: '📚', text: T('Aucun recueil pour l’instant'), hint: T('« ☑ Choisir plusieurs », puis « 📚 Faire un recueil » : les documents choisis deviennent ses pages, dans l’ordre des clics.')});
-        return UI().cardsHtml(items);
+        // ＋ Nouveau recueil : un recueil vide (nom, description), ouvert aussitôt à droite pour y mettre des documents
+        const head = kiosk() ? '' : `<div class="ong-recbar ong-recnewbar"><strong>📚 ${esc(T('Recueils'))}</strong><span class="spacer"></span><button type="button" class="button small" data-ong-recnew>${esc(T('＋ Nouveau recueil'))}</button></div>`;
+        if (!items.length) return head + A().emptyState({icon: '📚', text: T('Aucun recueil pour l’instant'), hint: T('« ☑ Choisir plusieurs », puis « 📚 Faire un recueil » : les documents choisis deviennent ses pages, dans l’ordre des clics.'), action: kiosk() ? null : {label: T('＋ Nouveau recueil'), attrs: 'data-empty-click="[data-ong-recnew]"'}});
+        return head + UI().cardsHtml(items);
     }
     /* ─── 🗺 Carte et 📅 Frise : les documents trouvés, par lieu ou par décennie (réglage retenu) ─── */
     const WS_VIEWS = [['cards', '▦ Vignettes'], ['map', '🗺 Carte'], ['time', '📅 Frise']];
@@ -795,7 +807,9 @@
         const w = wsRec(), rec = w && w !== 'none' ? (recOf(w) || {id: Number(w), title: '', icon: '📚'}) : null, ws0 = wsSort(), list = ws0 && CO() ? all.filter(d => CO().sortOf(d) === ws0) : wsDocs(all);
         const head = ws0 && CO() ? `<div class="ong-recbar"><button type="button" class="button small secondary" data-ong-wssort="">← ${esc(T('Toutes les sortes'))}</button><strong>${CO().sortMeta(ws0)[1]} ${esc(T(CO().sortMeta(ws0)[2]))}</strong><small class="muted">${esc(plural(list.length, 'document', 'documents'))}</small></div>` : w ? `<div class="ong-recbar" data-ong-recbar><button type="button" class="button small secondary" data-ong-wsrec="">← ${esc(T('Tous les recueils'))}</button>
             <strong>${rec ? `${esc(rec.icon || '📚')} ${esc(rec.title || T('Recueil'))}` : `🗂️ ${esc(T('Dans aucun recueil'))}`}</strong><small class="muted">${esc(plural(list.length, 'document', 'documents'))}${rec ? ` · ${esc(T('dans l’ordre des pages'))}` : ''}</small>
-            <span class="spacer"></span>${rec ? `<button type="button" class="button small secondary" data-ong-recopen="${rec.id}">↗ ${esc(T('Ouvrir le recueil'))}</button>` : ''}</div>` : '';
+            <span class="spacer"></span>${rec && !kiosk() ? `<button type="button" class="button small" data-ong-recfill="${rec.id}">${esc(T('＋ Ajouter des documents'))}</button>` : ''}${rec ? `<button type="button" class="button small secondary" data-ong-recopen="${rec.id}">↗ ${esc(T('Ouvrir le recueil'))}</button>` : ''}</div>` : '';
+        if (!list.length && rec && !ws0 && !(recOf(rec.id)?.pages)) { // 📚 un recueil encore vide (« ＋ Nouveau recueil ») : on y met des documents
+            box.innerHTML = head + A().emptyState({icon: '📚', text: T('Ce recueil est encore vide'), hint: T('« ＋ Ajouter des documents » : choisis-les dans l’ordre des pages, puis « 📚 Ajouter au recueil ».'), action: kiosk() ? null : {label: T('＋ Ajouter des documents'), attrs: `data-empty-click="[data-ong-recfill='${rec.id}']"`}}); return; }
         if (!list.length) { box.innerHTML = head + A().emptyState({icon: '🔎', text: 'Rien ne correspond', hint: 'Change les mots cherchés ou retire un filtre dans la colonne de gauche.'}); return; }
         const vw = wsView(), seg = `<div class="ong-wsview segmented" role="tablist" aria-label="${esc(T('Montrer les documents'))}">${WS_VIEWS.map(([k, l]) => `<button type="button" class="${vw === k ? 'is-active' : ''}" data-ong-wsview="${k}" aria-pressed="${vw === k}">${esc(T(l))}</button>`).join('')}</div>`;
         if (vw === 'map') { box.innerHTML = head + seg + docsMapHtml(list); bindDocsMap(box, list); paintPick(); return; }
@@ -816,7 +830,7 @@
         ws.innerHTML = `<section class="page ong-page" data-ong-page="documents">${UI().pageHeader ? UI().pageHeader({title: 'Documents', icon: '📄',
             help: 'Les médias et pièces d’archives de ta base, comme les personnes : la liste à gauche (A → Z, 👤 par personne, 📚 par recueil ou en 📁 dossiers), la fiche à droite.',
             primary: ro ? '' : '<button type="button" class="button" data-ong-import>⤒ Importer des documents</button>',
-            actions: [ro ? '' : `<button type="button" class="button secondary" data-ong-pick aria-pressed="${pick.on}">${esc(T('☑ Choisir plusieurs'))}</button>`, '<button type="button" class="button secondary" data-ong-medias>↗ Listes → Médias</button>'].filter(Boolean)}) : '<h1>Documents</h1>'}
+            actions: [ro || !window.LCNDA_IMPORT_DOSSIER ? '' : `<button type="button" class="button secondary" data-ong-importdir title="${esc(T('Toutes les images et tous les PDF d’un dossier et de ses sous-dossiers'))}">${esc(T('📁 Importer un dossier'))}</button>`, ro ? '' : `<button type="button" class="button secondary" data-ong-pick aria-pressed="${pick.on}">${esc(T('☑ Choisir plusieurs'))}</button>`, '<button type="button" class="button secondary" data-ong-medias>↗ Listes → Médias</button>'].filter(Boolean)}) : '<h1>Documents</h1>'}
             ${failed ? `<div class="ui-msg is-error">⛔ ${esc(failed)}</div>` : ''}${lost ? `<div class="ong-lost" data-ong-lost>${A().empty(`Document introuvable (n° ${lost}) : il n’existe pas, ou plus (supprimé ?). Choisis-en un ci-dessous.`, {icon: '🔍'})}</div>` : ''}<div class="ong-pickbar" data-ong-pickbar hidden></div><div class="ong-cards" data-ong-cards></div></section>`;
         paintWorkspaceList();
     }
@@ -1055,9 +1069,32 @@
     document.addEventListener('click', async e => {
         const page = e.target.closest?.('#workspace [data-ong-page]'); if (!page || A().state?.module !== 'documents') return;
         const b = e.target.closest('button, a'); if (!b) return;
-        if (b.matches('[data-ong-missadd], [data-ong-missdel], [data-ong-zoom], [data-ong-dupopen], [data-ong-inline-cancel], [data-ong-inline-save]') || b.closest('.pk, .sel-bar, [data-alb-host]')) return; // leurs propres écouteurs (📒 les albums : heritage-albums.js)
-        if (b.matches('[data-ong-pick]')) { pick.on = !pick.on; if (!pick.on) pick.ids = []; if ((modeOf() === 'recueils' && !wsRec()) || modeOf() === 'albums') paintWorkspaceList(); paintPick(); return; }
-        if (b.matches('[data-ong-pick-close]')) { pick.on = false; pick.ids = []; if ((modeOf() === 'recueils' && !wsRec()) || modeOf() === 'albums') paintWorkspaceList(); paintPick(); return; }
+        if (b.matches('[data-ong-missadd], [data-ong-missdel], [data-ong-zoom], [data-ong-dupopen], [data-ong-inline-cancel], [data-ong-inline-save], [data-empty-click]') || b.closest('.pk, .sel-bar, [data-alb-host]')) return; // leurs propres écouteurs (📒 les albums : heritage-albums.js)
+        if (b.matches('[data-ong-pick]')) { pick.on = !pick.on; pick.into = null; if (!pick.on) pick.ids = []; if ((modeOf() === 'recueils' && !wsRec()) || modeOf() === 'albums') paintWorkspaceList(); paintPick(); return; }
+        if (b.matches('[data-ong-importdir]')) { // 📁 un dossier avec ses sous-dossiers (app-import-dossier.js) ; Documents se relit tout seul (lcnda:media-changed)
+            if (kiosk()) return A().toast(T('Mode consultation : rien ne peut être ajouté.'), 'error');
+            window.LCNDA_IMPORT_DOSSIER?.open({onDone: async () => { cache.clear(); await load(true); if (A().state?.module === 'documents') { A().renderSidebar(); paintWorkspaceList(); } }});
+            return;
+        }
+        if (b.matches('[data-ong-recnew]')) { // ＋ Nouveau recueil (la liste des recueils, à droite)
+            if (kiosk() || !ext.recueilDocs?.createEmpty) return;
+            ext.recueilDocs.createEmpty({onDone: async rec => { await afterRecueil(); if (rec) { await loadRecFull(); showRec(String(rec.id)); } else showRec(''); }});
+            return;
+        }
+        if (b.matches('[data-ong-recfill]')) { // ＋ Ajouter des documents : « ☑ Choisir plusieurs » vers CE recueil, parmi tous les documents
+            if (kiosk()) return;
+            const id = Number(b.dataset.ongRecfill), r = recOf(id) || (recFull || []).find(x => x.id === id) || {id, title: T('Recueil')};
+            Object.assign(pick, {on: true, ids: [], into: {id, title: r.title || T('Recueil')}});
+            writePref({wsRec: ''}); wsShown = 24; paintWorkspaceList(); paintPick(); return;
+        }
+        if (b.matches('[data-ong-pick-into]')) {
+            const into = pick.into, chosen = pick.ids.map(byId).filter(Boolean); if (!into || !chosen.length || !ext.recueilDocs?.addInto) return;
+            b.disabled = true;
+            try { await ext.recueilDocs.addInto(chosen, into, {onDone: async () => { Object.assign(pick, {on: false, ids: [], into: null}); await afterRecueil(); showRec(String(into.id)); paintPick(); }}); }
+            catch (err) { b.disabled = false; A().toast(err.message, 'error'); }
+            return;
+        }
+        if (b.matches('[data-ong-pick-close]')) { pick.into = null; pick.on = false; pick.ids = []; if ((modeOf() === 'recueils' && !wsRec()) || modeOf() === 'albums') paintWorkspaceList(); paintPick(); return; }
         if (b.matches('[data-ong-pick-none]')) { pick.ids = []; paintPick(); return; }
         if (b.matches('[data-ong-pick-all]')) { wsDocs().slice(0, wsShown).forEach(x => { if (!pick.ids.includes(x.id)) pick.ids.push(x.id); }); paintPick(); return; }
         if (b.matches('[data-ong-pick-album]')) { // 📒 dans l'ordre des clics

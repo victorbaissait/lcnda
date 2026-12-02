@@ -90,7 +90,7 @@
                 : cs.length ? `${esc(cs.length > 1 ? i18n('Fiches proches :') : i18n('Fiche existante :'))} ${cs.map(c => `<button type="button" class="h-txa-chip" data-tf-link="${p.key}:${c.id}" title="${esc(i18n('Garder et relier à cette fiche'))}"><b>${esc(c.title)}</b> <small>${esc(c.years || '')}</small></button>`).join(' ')} ${cs[0].same ? `<span class="h-txa-badge is-ok">${esc(i18n('même personne probable'))}</span>` : `<span class="h-txa-badge is-warn">${esc(i18n('à vérifier'))}</span>`}` : '';
             const sex = p.sex === 'f' ? 'f' : p.sex === 'm' ? 'm' : 'u';
             return `<div class="h-tf-card${offCls(p.key)}" data-tf-card="${p.key}" data-ctx-menu><div class="h-tf-card-h"><span class="h-txa-av is-${sex}">${esc(p.name ? (p.given || p.name).charAt(0) + (p.surname || '').charAt(0) : '?')}</span>
-                <div class="h-tf-name"><button type="button" class="link-button"${gotoAttr(p.s, p.e)}><b>${p.name ? raw(personTitle(p)) : esc(personTitle(p))}</b></button>${wherePerson(p)}${p.variants?.length ? ` <small class="muted">${esc(i18n('aussi écrit :'))} ${raw(p.variants.join(', '))}</small>` : ''}${aiBadge(p)}${st.off.has(p.key) ? ` <span class="h-txa-badge">${esc(i18n('Écarté'))}</span>` : ''}</div>${more(p.key)}</div>
+                <div class="h-tf-name"><button type="button" class="link-button"${gotoAttr(p.s, p.e)}><b>${p.name ? raw(personTitle(p)) : esc(personTitle(p))}</b></button>${wherePerson(p)}${p.variants?.length ? ` <small class="muted">${esc(i18n('aussi écrit :'))} ${raw(p.variants.join(', '))}</small>` : ''}${aiBadge(p)}${p.byHand || p.roleByHand ? ` <span class="h-txa-badge is-ok" title="${esc(i18n('Changé par toi : gardé quand le texte change'))}">✎</span>` : ''}${st.off.has(p.key) ? ` <span class="h-txa-badge">${esc(i18n('Écarté'))}</span>` : ''}</div>${more(p.key)}</div>
                 ${fields ? `<ul class="h-tf-fields">${fields}</ul>` : `<p class="muted h-tf-none">${esc(i18n('Le texte ne dit rien d’autre sur cette personne.'))}</p>`}
                 ${match ? `<div class="h-tf-match">${match}</div>` : ''}
                 <div class="h-tf-acts">${p.name && !lid ? `<button type="button" class="button small secondary" data-tf-keep="${p.key}">＋ ${esc(i18n('Garder dans l’acte'))}</button>` : ''}${addBtn(p.key)}</div></div>`;
@@ -101,7 +101,7 @@
             if (P.show.people) {
                 const ppl = rf.people;
                 out.push(`<section class="h-tf-sec" data-tf-sec="people">${head('people', ppl.length)}${ppl.map(card).join('') || `${window.LCNDA_APP.empty(i18n('Aucune personne repérée.'))}`}
-                    ${rf.rejected.length ? `<details class="h-tf-rej"${st.open.has('rej') ? ' open' : ''} data-tf-rej><summary>${esc(i18n('Écartés : pas des noms ({n})', {n: rf.rejected.length}))}</summary><ul>${rf.rejected.map(r => `<li><button type="button" class="link-button"${gotoAttr(r.s, r.e)}>${raw(r.label)}</button> <small class="muted">${esc(i18n({particle: 'finit par une particule seule', letters: 'lettres mal lues', common: 'mot courant', job: 'c’est un métier', place: 'c’est un lieu'}[r.why] || 'pas un nom'))}</small></li>`).join('')}</ul></details>` : ''}</section>`);
+                    ${rf.rejected.length ? `<details class="h-tf-rej"${st.open.has('rej') ? ' open' : ''} data-tf-rej><summary>${esc(i18n('Écartés : pas des noms ({n})', {n: rf.rejected.length}))}</summary><ul>${rf.rejected.map(r => `<li><button type="button" class="link-button"${gotoAttr(r.s, r.e)}>${raw(r.label)}</button> <small class="muted">${esc(i18n({particle: 'finit par une particule seule', letters: 'lettres mal lues', common: 'mot courant', job: 'c’est un métier', place: 'c’est un lieu', user: 'ignoré par toi'}[r.why] || 'pas un nom'))}</small>${r.why === 'user' && ctx.nameUndoIgnore ? ` <button type="button" class="link-button" data-tf-unignore="${esc(r.label)}">↶ ${esc(i18n('C’est une personne'))}</button>` : ''}</li>`).join('')}</ul></details>` : ''}</section>`);
             }
             if (P.show.places) out.push(`<section class="h-tf-sec" data-tf-sec="places">${head('places', rf.places.length)}<div class="h-tf-list">${rf.places.map(p => { const m = st.match?.places?.[p.name] || [];
                 return item(p.key, raw(p.name), esc(i18n(PLACE_KIND[p.kind] || 'lieu')), `${m.length ? ` <span class="h-tf-base" title="${esc(i18n('Lieu de ta base'))}">↔ ${m.map(x => raw(x.name)).join(', ')}${m[0].same ? '' : ` <span class="h-txa-badge is-warn">${esc(i18n('à vérifier'))}</span>`}</span>` : ''}<button type="button" class="icon-button" data-tf-setplace="${p.key}" title="${esc(i18n('Lieu de l’acte'))}">⇢</button>`, p); }).join('')}</div></section>`);
@@ -172,6 +172,7 @@
             if (x && x.s >= 0) list.push({icon: '↗', label: i18n('Montrer dans le texte'), run: () => el.querySelector(`[data-tf-card="${k}"] [data-tx-goto], [data-tf-item="${k}"] [data-tx-goto]`)?.click()});
             list.push({icon: '＋', label: i18n('Ajouter à une fiche…'), run: () => addToFiche(k)});
             if (isPerson(k) && x.name && !linkedId(x)) list.push({icon: '＋', label: i18n('Garder dans l’acte'), run: () => keepPerson(x)});
+            if (isPerson(k) && ctx.nameMenu) list.push('-', ...ctx.nameMenu(x, rf.people)); // 👥 ✎ Renommer, ⤵ Fusionner, ✂ Séparer, 🗑 Ignorer, rôle (heritage-atelier-pages-noms.js)
             if (/^l\d+$/.test(k)) list.push({icon: '⇢', label: i18n('Lieu de l’acte'), run: () => ctx.setPlace?.(x.name)});
             if (/^d\d+$/.test(k) && !x.fromField) list.push({icon: '⇢', label: i18n('Date de l’acte'), run: () => ctx.setDate?.(x.label)});
             list.push('-');
@@ -195,6 +196,7 @@
             if (d.tfSetdate) { ctx.setDate?.(byKey(d.tfSetdate)?.label); return; }
             if (d.tfSetkind) { ctx.setKind?.(d.tfSetkind); ctx.kind = d.tfSetkind; paint(); return; }
             if (d.tfWorld !== undefined) return void createWorld(byKey(d.tfWorld));
+            if (d.tfUnignore !== undefined && ctx.nameUndoIgnore) return void ctx.nameUndoIgnore(d.tfUnignore);
             if (b.matches('[data-tf-aigo]')) return void runAi();
             if (b.matches('[data-tf-aistop]')) { clearTimeout(timer); if (st.ai?.id) post('tx_deep_cancel', {id: st.ai.id}).catch(() => {}); st.ai = {state: 'error', error: i18n('La lecture a été arrêtée.')}; paint(); return; }
             if (b.matches('[data-tf-prefs]')) return void openPrefs(() => { if (el.isConnected) paint(); });
@@ -300,5 +302,13 @@
             onSubmit: frm => { savePrefs({show: Object.fromEntries(SECTIONS.map(([k]) => [k, !!frm.querySelector(`[name="tfp_${k}"]`)?.checked])), ai: frm.querySelector('[name="tfp_ai"]:checked')?.value || 'propose'}); done?.(); }});
     }
 
-    ext.txTrouve = {mount, selection, prefs, openPrefs, PREF_KEY};
+    /** 👥 le texte a changé et tout est repéré à nouveau : ce qui était écarté, décoché, ouvert ou proposé par l'IA reste
+     *  (map : la clé d'une personne d'avant → celle d'après, ext.txPN.mapPeople ; les autres éléments gardent leur clé) */
+    function carry(fromText, toText, map = {}) {
+        const a = STATES.get(fromText); if (!a || fromText === toText) return;
+        const b = stateFor(toText), mk = k => { const [x, f] = String(k).split(':'); const y = /^r\d+$/.test(x) ? map[x] : x; return y ? (f ? `${y}:${f}` : y) : null; };
+        a.off.forEach(k => { const y = mk(k); if (y) b.off.add(y); }); a.unchecked.forEach(k => { const y = mk(k); if (y) b.unchecked.add(y); }); a.open.forEach(k => b.open.add(k));
+        if (a.aiFound && !b.aiFound) { b.aiFound = a.aiFound; b.ai = a.ai?.state === 'done' ? a.ai : b.ai; } b.autoTried = b.autoTried || a.autoTried;
+    }
+    ext.txTrouve = {mount, selection, prefs, openPrefs, PREF_KEY, carry};
 })();

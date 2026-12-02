@@ -27,6 +27,65 @@ Les versions actuelles ne sont pas encore signées : au premier lancement, macOS
 *Réglages Système → Confidentialité et sécurité → Ouvrir quand même*, et Windows affiche « Windows a protégé votre
 ordinateur » (*Informations complémentaires → Exécuter quand même*).
 
+## GEDCOM : échanger son arbre avec les autres logiciels
+
+LCNDA lit et écrit le **GEDCOM 5.5.1** (le plus répandu) et le **GEDCOM 7.0** (le plus récent), en UTF-8.
+*Réglages → Export → Export GEDCOM configurable* pour exporter ; *Importer un arbre* pour importer.
+
+**Ce que l'export écrit** (5.5.1 et 7.0) :
+
+- personnes (`INDI`) et familles (`FAM`), enfants avec adoption ou accueil (`PEDI`, `_FREL` / `_MREL`), personne de
+  départ (Sosa 1, `_ROOT`) ;
+- noms : prénoms et nom (`GIVN`, `SURN`, `NPFX`, `NSFX`), surnom (`NICK`), variantes et nom d'épouse (`NAME` + `TYPE`) ;
+  sexe ; numéro de fiche (`REFN`) ; identifiant (`UID` en 7, `_UID` en 5.5.1) ; Wikidata et FamilySearch (`EXID` en 7) ;
+  date de dernière modification (`CHAN`) ;
+- tous les événements et faits : les types connus de la norme avec leur balise, les autres en `EVEN` + `TYPE` (le nom du
+  type), métier, résidence, nationalité, description physique ; cause, adresse, autorité ;
+- dates : exactes, approximatives (`ABT`, `EST`, `CAL`), avant / après, intervalles (`BET … AND`, `FROM … TO`),
+  calendrier républicain (`@#DFRENCH R@` en 5.5.1, `FRENCH_R` en 7), julien (avec double année), heure (`TIME`, en 7),
+  et la date en clair quand elle ne se convertit pas (`(texte)` ; en 7 : `PHRASE`) ;
+- lieux découpés (commune, département, région, pays, lieu-dit) avec leurs coordonnées (`MAP` / `LATI` / `LONG`), leurs
+  autres noms et leur description ;
+- notes, sources (`SOUR`) avec dépôt d'archives (`REPO`) et cote (`CALN`), citations (`PAGE`, qualité `QUAY`) ;
+- médias (`OBJE` / `FILE` avec `FORM`, photo principale), transcription des documents ; le paquet **GedZip** (.gdz,
+  GEDCOM 7 + fichiers des médias) se fait depuis *⤓ Vers d'autres logiciels et sites* ;
+- témoins, parrains, marraines d'un événement et relations entre personnes (`ASSO` + `RELA` en 5.5.1, `ROLE` + `PHRASE`
+  en 7 ; une relation avec un nom sans fiche : `ASSO @VOID@` en 7, une note en 5.5.1) ;
+- fiche confidentielle (`RESN`), étiquettes, animaux.
+
+**Ce qui n'a pas d'équivalent dans la norme** est écrit dans des balises propres à LCNDA, commençant par `_` et déclarées
+dans l'en-tête en GEDCOM 7 (`HEAD.SCHMA`) : `_LCNDA` (en JSON : statut vivant ou décédé, taille, yeux, « Mort pour la
+France », date alternative et confiance d'un événement, nom ancien du lieu, code GeoNames, série d'archives, détail d'une
+citation…), `_TITL`, `_CAL`, `_LABEL`, `_COLR`, `_KIND`, `_PET`, `_MIDN`, `_SIGN`, `_PRIM`, `_ALTN`, `_TYPE`, `_DATE`,
+`_QUAL`, `_WWW`, `_ROOT`. Les autres logiciels les ignorent ; LCNDA les relit : un fichier exporté puis réimporté dans
+LCNDA revient avec les mêmes données (seules les dates de modification sont celles du nouvel import). Les exports « Pour Geneanet » et « Pour Ancestry » n'en écrivent aucune.
+
+**Vie privée** : un événement confidentiel n'est jamais exporté. « Inclure les personnes vivantes » décoché les laisse de
+côté ; « Pour partager » (ou le mode confidentialité) remplace les vivants et les fiches confidentielles par « Personne
+vivante » / « Fiche confidentielle » (sexe et liens familiaux seulement), ou les retire du fichier.
+
+**L'import** lit les fichiers de presque tous les logiciels (Hérédis, Geneanet, Ancestry, MyHeritage, FamilySearch,
+Gramps, RootsMagic, Legacy, Family Historian, Ancestris, webtrees…), en UTF-8, UTF-16, ANSEL, Windows, Mac ou MS-DOS,
+même abîmés (lignes coupées, niveaux qui sautent, identifiants en double, boucles).
+
+**Les rapports** (🔎) disent ce qui s'est passé, et se téléchargent en .txt :
+
+- **avant ou après un export** (« 🔎 Vérifier avant d'exporter ») : le fichier est fabriqué, puis relu par l'import
+  pour de faux (rien n'est écrit dans la base). Pour chaque sorte (personnes, familles, liens parent-enfant, événements,
+  lieux, notes, sources, citations, dépôts, médias, autres noms, témoins et relations) : le nombre dans LCNDA, écrit,
+  dans le fichier et relu, avec les écarts signalés ; la forme du fichier est contrôlée (UTF-8, niveaux, lignes de 255
+  caractères au plus en 5.5.1). **« Ce qui est perdu »** liste, avec des nombres et des exemples, ce que la version
+  choisie ne porte pas, ce que la confidentialité masque, ce que tes cases laissent de côté, et les outils de LCNDA qui
+  ne vont pas dans un GEDCOM (relevés de recensement, enquêtes, journal de recherche, biographies…) ;
+- **après un import** : le nombre de chaque sorte dans le fichier et repris, et **« Ce qui n'a pas été repris »** : les
+  balises et enregistrements que LCNDA ne lit pas (par exemple `INDI › BIRT › AGE`, `RESI › ADDR › CITY`, un
+  enregistrement `_PLAC`), avec leurs numéros de ligne et un exemple.
+
+**Ce qui reste perdu**, et pourquoi : ce que la norme ne connaît pas et qu'aucun autre logiciel ne lirait (notes posées
+sur un lieu ou une enquête, médias rattachés à rien, recensements, enquêtes, journal, cartes, ateliers… : garde pour eux
+la sauvegarde complète) ; à l'import, l'âge noté sur un événement (`AGE`), l'adresse découpée (`ADR1`, `CITY`…), les
+ordonnances LDS, les dates de modification (`CHAN`) et numéros internes d'autres logiciels.
+
 ## Licence
 
 Le code de LCNDA est distribué sous licence **GNU Affero General Public License v3.0 ou ultérieure**

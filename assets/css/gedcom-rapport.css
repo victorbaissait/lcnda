@@ -1,0 +1,19 @@
+/* 🔎 Rapports GEDCOM (assets/js/heritage-gedcom-rapport.js) : « Ce qui est perdu », « Ce qui s'est bien passé » */
+.gr-report { margin-top: 1rem; }
+.gr-report > summary { cursor: pointer; font-weight: 600; padding: .3rem 0; }
+.gr-report h3 { margin: 0 0 .5rem; }
+.gr-report h4 { margin: 1rem 0 .4rem; }
+.gr-scroll { overflow-x: auto; max-width: 100%; }
+.gr-table { width: 100%; border-collapse: collapse; font-size: .92em; }
+.gr-table th, .gr-table td { padding: .3rem .45rem; border-bottom: 1px solid var(--line-color, #d6d6d6); text-align: right; font-variant-numeric: tabular-nums; }
+.gr-table th:first-child { text-align: left; font-weight: 500; }
+.gr-table thead th { font-weight: 600; font-size: .85em; color: var(--muted, #6d6d6d); }
+.gr-table tr.gr-bad th, .gr-table tr.gr-bad td { color: var(--danger, #c0392b); font-weight: 600; }
+.gr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.gr-list > li { padding: .35rem .5rem; border-left: 3px solid var(--line-color, #d6d6d6); overflow-wrap: anywhere; }
+.gr-list > li.gr-k-lost { border-left-color: var(--danger, #c0392b); }
+.gr-list > li.gr-k-privacy { border-left-color: #7a47db; }
+.gr-list > li.gr-k-choice { border-left-color: var(--muted, #6d6d6d); }
+.gr-kind { font-size: .85em; font-weight: 600; margin-right: .3rem; }
+.gr-list code { overflow-wrap: anywhere; }
+@media (max-width: 520px) { .gr-table th, .gr-table td { padding: .25rem .3rem; } .gr-table { font-size: .85em; } }

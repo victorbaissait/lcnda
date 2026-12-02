@@ -87,8 +87,8 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env: envFor(tmp)});
     const shot = async (page, name) => { if (shots) { fs.mkdirSync(shots, {recursive: true}); await page.screenshot({path: path.join(shots, name)}); } };
     try {
         const page = await open(1440);
-        await t('par défaut : ◫ ↗ 🔒 🧮 🤖 🐞 🌳 (🤖 l’assistant IA, allumé au départ, est dans la liste comme les autres), 🧓 et 🧭 cachés', async () => {
-            assert.deepEqual(await bar(page), ['side-panel-open', 'new-window-open', 'kiosk-toggle', 'calculette-open', 'aia-open', 'report-problem-open', 'genealogy-switch']);
+        await t('par défaut : ◫ ↗ 🔒 🧮 🤖 🐞 🌳 ? (🤖 l’assistant IA, allumé au départ, est dans la liste comme les autres), 🧓 et 🧭 cachés', async () => {
+            assert.deepEqual(await bar(page), ['side-panel-open', 'new-window-open', 'kiosk-toggle', 'calculette-open', 'aia-open', 'report-problem-open', 'genealogy-switch', 'aide-haut-open']);
             assert.equal(await page.evaluate(k => localStorage.getItem(k), KEY), null, 'rien d’enregistré');
         });
         await t('l’ancienne adresse #maintenance/design ouvre l’Apparence ; menu, colonne et sur-titre disent « Réglages »', async () => {
@@ -102,11 +102,11 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env: envFor(tmp)});
             assert.equal(await page.$eval('#lc-topbar-buttons', e => e.previousElementSibling?.classList.contains('design-order-grid-four')), true, 'juste après l’ordre du menu');
         });
         await t('la liste : même modèle que les boutons de la fiche (⠿, numéro, case), aperçu', async () => {
-            assert.deepEqual(await rows(page), ['split', 'window', 'kiosk', 'simple', 'calc', 'aia', 'report', 'genealogies', 'jeveux']);
+            assert.deepEqual(await rows(page), ['split', 'window', 'kiosk', 'simple', 'calc', 'aia', 'report', 'genealogies', 'jeveux', 'aide']);
             const r0 = await page.$eval('#lc-tb-order .order-row', e => ({grip: e.querySelector('.order-grip')?.textContent, n: e.querySelector('.order-number')?.textContent, box: !!e.querySelector('.order-visible input[type=checkbox]')}));
             assert.deepEqual(r0, {grip: '⠿', n: '01', box: true});
             assert.equal(await page.$eval('#lc-tb-order [data-order-key="simple"] [data-tb-show]', e => e.checked), false, '🧓 décoché au départ');
-            assert.equal(await page.$$eval('[data-tb-preview] .lc-tb-btn', e => e.length), 7, 'aperçu : 7 boutons');
+            assert.equal(await page.$$eval('[data-tb-preview] .lc-tb-btn', e => e.length), 8, 'aperçu : 8 boutons (❓ compris)');
             assert.equal(await page.$eval('#lc-tb-order [data-order-key="jeveux"] [data-tb-show]', e => e.checked), false, '🧭 décoché au départ');
             await page.locator('#lc-topbar-buttons').scrollIntoViewIfNeeded(); await shot(page, 'boutons-1440.png');
         });
@@ -125,27 +125,27 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env: envFor(tmp)});
         await t('changer l’ordre (Alt + ↑) : l’ordre suit dans la barre ; cacher 🔒', async () => {
             for (let i = 0; i < 7; i++) { await page.focus('#lc-tb-order [data-order-key="genealogies"] .order-grip'); await page.keyboard.press('Alt+ArrowUp'); await page.waitForTimeout(200); }
             await page.waitForTimeout(400);
-            assert.deepEqual(await rows(page), ['genealogies', 'split', 'window', 'kiosk', 'simple', 'calc', 'aia', 'report', 'jeveux']);
+            assert.deepEqual(await rows(page), ['genealogies', 'split', 'window', 'kiosk', 'simple', 'calc', 'aia', 'report', 'jeveux', 'aide']);
             assert.equal(await page.$eval('#lc-tb-order .order-row', e => e.querySelector('.order-number').textContent), '01', 'numéros refaits');
             await page.click('#lc-tb-order [data-order-key="kiosk"] [data-tb-show]'); await page.waitForTimeout(600);
-            assert.deepEqual(await bar(page), ['genealogy-switch', 'side-panel-open', 'new-window-open', 'aia-open', 'report-problem-open']);
-            { const v = JSON.parse(await page.evaluate(k => localStorage.getItem(k), KEY)); assert.deepEqual(v.order.slice(0, 9), ['genealogies', 'split', 'window', 'kiosk', 'simple', 'calc', 'aia', 'report', 'jeveux']); assert.deepEqual(v.hidden, ['kiosk']); assert.deepEqual(v.on, []); }
+            assert.deepEqual(await bar(page), ['genealogy-switch', 'side-panel-open', 'new-window-open', 'aia-open', 'report-problem-open', 'aide-haut-open']);
+            { const v = JSON.parse(await page.evaluate(k => localStorage.getItem(k), KEY)); assert.deepEqual(v.order.slice(0, 10), ['genealogies', 'split', 'window', 'kiosk', 'simple', 'calc', 'aia', 'report', 'jeveux', 'aide']); assert.deepEqual(v.hidden, ['kiosk']); assert.deepEqual(v.on, []); }
         });
         await t('🧓 coché dans la liste = « Montrer le bouton » du mode simple', async () => {
             await page.click('#lc-tb-order [data-order-key="simple"] [data-tb-show]'); await page.waitForTimeout(600);
             assert.equal(await page.evaluate(() => window.LCNDA_EXT.modeSimple.settings().forAll), true);
-            assert.deepEqual(await bar(page), ['genealogy-switch', 'side-panel-open', 'new-window-open', 'mode-simple-open', 'aia-open', 'report-problem-open']);
+            assert.deepEqual(await bar(page), ['genealogy-switch', 'side-panel-open', 'new-window-open', 'mode-simple-open', 'aia-open', 'report-problem-open', 'aide-haut-open']);
         });
         await t('après un rechargement : même ordre, mêmes boutons cachés', async () => {
             await page.reload(); await page.waitForTimeout(2500);
-            assert.deepEqual(await bar(page), ['genealogy-switch', 'side-panel-open', 'new-window-open', 'mode-simple-open', 'aia-open', 'report-problem-open']);
+            assert.deepEqual(await bar(page), ['genealogy-switch', 'side-panel-open', 'new-window-open', 'mode-simple-open', 'aia-open', 'report-problem-open', 'aide-haut-open']);
             await shot(page, 'boutons-change-1440.png');
         });
         await t('↺ Remettre comme au départ : ordre de l’app, tout montré sauf 🧓', async () => {
             await page.click('[data-tb-reset]'); await page.waitForTimeout(900);
             assert.equal(await page.evaluate(k => localStorage.getItem(k), KEY), null);
-            assert.deepEqual(await bar(page), ['side-panel-open', 'new-window-open', 'kiosk-toggle', 'calculette-open', 'aia-open', 'report-problem-open', 'genealogy-switch']);
-            assert.deepEqual(await rows(page), ['split', 'window', 'kiosk', 'simple', 'calc', 'aia', 'report', 'genealogies', 'jeveux']);
+            assert.deepEqual(await bar(page), ['side-panel-open', 'new-window-open', 'kiosk-toggle', 'calculette-open', 'aia-open', 'report-problem-open', 'genealogy-switch', 'aide-haut-open']);
+            assert.deepEqual(await rows(page), ['split', 'window', 'kiosk', 'simple', 'calc', 'aia', 'report', 'genealogies', 'jeveux', 'aide']);
         });
         await t('raccourcis vers les outils : cachés au départ, un par outil de modification (Tableaux compris) et par partie d’Enquêtes', async () => {
             const all = await allRows(page);
@@ -158,7 +158,7 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env: envFor(tmp)});
             await page.click('#lc-tb-order [data-order-key="enq_tableaux"] [data-tb-show]'); await page.waitForTimeout(500);
             assert.deepEqual(JSON.parse(await page.evaluate(k => localStorage.getItem(k), KEY)).on.sort(), ['enq_tableaux', 'et_sheet']);
             assert.deepEqual((await bar(page)).filter(x => /^tb-go-/.test(x)), ['tb-go-et_sheet', 'tb-go-enq_tableaux']);
-            assert.equal(await page.$$eval('[data-tb-preview] .lc-tb-btn', e => e.length), 9, 'aperçu : 7 + 2');
+            assert.equal(await page.$$eval('[data-tb-preview] .lc-tb-btn', e => e.length), 10, 'aperçu : 8 + 2');
             await page.click('#tb-go-et_sheet'); await page.waitForTimeout(1800);
             assert.equal(await page.evaluate(() => window.LCNDA_APP.state.module + '/' + window.LCNDA_APP.state.listType), 'listes/edit_tools');
             assert.ok(await page.$('.h-et-page'), 'page des outils');
