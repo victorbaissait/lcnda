@@ -346,7 +346,7 @@ const SEED = `0 HEAD
             const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, name + '.png') }); };
             try {
                 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-                const page = await ctx.newPage();
+                const page = await ctx.newPage(); await page.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; /* la fiche en entier (le chargement à mesure : test-fiche-lazy.js) */ });
                 page.on('pageerror', e => errors.push('pageerror: ' + e.message));
                 page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
                 // Wikidata simulé (aucune vraie requête vers internet pendant le test)
@@ -422,7 +422,7 @@ const SEED = `0 HEAD
                 });
                 await step('390 px et mode sombre : la fiche et la fenêtre du paquet Gramps', async () => {
                     const c2 = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'dark' });
-                    const p2 = await c2.newPage();
+                    const p2 = await c2.newPage(); await p2.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; /* la fiche en entier (le chargement à mesure : test-fiche-lazy.js) */ });
                     p2.on('pageerror', e => errors.push('pageerror 390: ' + e.message));
                     p2.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push('console 390: ' + m.text()); });
                     await p2.goto(base + '#personnes/' + paul);
