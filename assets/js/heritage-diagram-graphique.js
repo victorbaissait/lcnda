@@ -239,12 +239,37 @@
             else els.forEach(el => setVal(el, v));
         }
     }
+    /** les réglages du panneau qu'un point de départ peut régler : [sélecteur, menu] (ni le bloc commun, ni les menus de personnes, ni « Graphique ») */
+    function panelSelects(pane) {
+        const out = [], seen = new Set();
+        pane.querySelectorAll('select').forEach(el => {
+            if (el.closest('[data-dgo-box], .h-dgg, .pk, [data-dgo-count]') || el.options.length < 2 || el.disabled) return;
+            const at = [...el.attributes].find(a => a.name.startsWith('data-') && !/^data-(help|dgg)/.test(a.name)); if (!at) return;
+            const sel = at.value ? `[${at.name}="${at.value}"]` : `[${at.name}]`;
+            if (seen.has(sel) || pane.querySelectorAll(sel).length !== 1) return; seen.add(sel); out.push([sel, el]);
+        });
+        return out;
+    }
+    /** des points de départ en plus pour un panneau qui en a peu (moins de 8) : chaque autre choix d'un menu, puis deux menus combinés,
+     *  tirés des menus du panneau tels qu'ils sont (leurs textes, déjà dans la langue de l'écran) ; jamais deux fois le même réglage */
+    function autoSets(pane, list, want = 10) {
+        if (list.length >= 8) return [];
+        const S = panelSelects(pane), have = new Set(list.map(([, x]) => JSON.stringify(x))), out = [];
+        const labelOf = el => { const l = el.closest('label'); return l ? [...l.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(' ').replace(/\s+/g, ' ').trim() : ''; };
+        const others = el => [...el.options].filter(o => o.value !== el.value && !o.disabled).slice(0, 6);
+        const add = (name, set) => { const k = JSON.stringify(set); if (have.has(k) || list.length + out.length >= want) return; have.add(k); out.push([name, set]); };
+        S.forEach(([sel, el]) => others(el).forEach(o => add(`${labelOf(el) ? labelOf(el) + ' : ' : ''}${o.textContent.trim()}`, {[sel]: o.value})));
+        for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) others(S[i][1]).forEach(a => others(S[j][1]).forEach(b => add(`${a.textContent.trim()} · ${b.textContent.trim()}`, {[S[i][0]]: a.value, [S[j][0]]: b.value})));
+        return out;
+    }
     /** « Graphique » en tête d'un panneau propre ; rien à faire pour un type sans points de départ */
     function mount(pane, kind, {onApply = null} = {}) {
-        const list = PANELS[kind]; if (!pane || !list?.length || pane.querySelector('[data-dgg]')) return null;
+        const own = PANELS[kind]; if (!pane || !own?.length || pane.querySelector('[data-dgg]')) return null;
+        const more = autoSets(pane, own), list = [...own, ...more]; // un panneau qui en avait peu : ses autres choix, seuls ou à deux
         const app = pane.querySelector('.h-dg-app') || pane, head = app.querySelector('h4'), after = head?.nextElementSibling?.matches('p.muted') ? head.nextElementSibling : head;
         const lab = document.createElement('label'); lab.className = 'h-dgg';
-        lab.innerHTML = `<span>Graphique</span><select data-dgg aria-label="Graphique : un point de départ tout prêt"><option value="">✏️ Sur mesure (les réglages ci-dessous)</option>${list.map(([l], i) => `<option value="${i}">${esc(l)}</option>`).join('')}</select><small class="muted" data-dgg-hint hidden></small>`;
+        const opts = (from, to) => list.slice(from, to).map(([l], i) => `<option value="${from + i}">${esc(l)}</option>`).join('');
+        lab.innerHTML = `<span>Graphique</span><select data-dgg aria-label="Graphique : un point de départ tout prêt"><option value="">✏️ Sur mesure (les réglages ci-dessous)</option>${opts(0, own.length)}${more.length ? `<optgroup label="${esc(i18n('D’autres réglages du panneau'))}">${opts(own.length, list.length)}</optgroup>` : ''}</select><small class="muted" data-dgg-hint hidden></small>`;
         if (after) after.after(lab); else app.prepend(lab);
         // l'état de départ des champs que les points de départ règlent
         const keys = [...new Set(list.flatMap(([, s]) => Object.keys(s)))], snap = {};
@@ -376,5 +401,5 @@
         return true;
     }
     wire(); document.addEventListener('DOMContentLoaded', wire); // encore une fois quand tout est chargé : les types des fichiers venus après (🕯 chandeliers…)
-    ext.diagramGraphique = {PANELS, APP, mount, applySet, wire};
+    ext.diagramGraphique = {PANELS, APP, mount, applySet, wire, autoSets, panelSelects};
 })();

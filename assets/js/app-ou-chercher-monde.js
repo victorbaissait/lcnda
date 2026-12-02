@@ -7,7 +7,9 @@
  *                 Gallica. Chaque site porte sa règle (`rel` : pays, années, profils), sa sorte (`cats`), sa période et s'il est
  *                 en ligne ou sur place (`period`, `access`).
  *  - GUIDES       pour chaque pays : les registres qui existent, leur période, en ligne ou sur place, et où ; ceux qui croisent
- *                 la vie de la personne passent devant (guide(ctx)).
+ *                 la vie de la personne passent devant (guide(ctx)) ; aussi Pologne, Autriche, Hongrie, Tchéquie, Danemark, Suède,
+ *                 Norvège, Finlande, Argentine, Brésil, Mexique, Suriname, Indonésie ; pour la France, les périodes en ligne de SES
+ *                 départements (config/archives-en-ligne.json, sourcées : guide(ctx)[].depts).
  *  - tips(ctx)    le PLAN : ce qui manque sur la fiche → le registre qui a le plus de chances de le dire, pourquoi, sa période,
  *                 en ligne ou sur place ; rangé du plus probable au moins probable (décès inconnu → fichier INSEE ; homme né
  *                 1847-1901 → registre matricule ; protestant → registres pastoraux ; émigré aux États-Unis → passagers,
@@ -28,15 +30,20 @@
 
     /* ═════ les pays : le nom anglais que FamilySearch attend (f.recordCountry) et la page de son mode d'emploi ═════ */
     const FS_COUNTRY = {be: 'Belgium', ch: 'Switzerland', it: 'Italy', es: 'Spain', pt: 'Portugal', de: 'Germany', nl: 'Netherlands', lu: 'Luxembourg', gb: 'England', ie: 'Ireland',
-        us: 'United States', ca: 'Canada', pl: 'Poland', at: 'Austria', hu: 'Hungary', dk: 'Denmark', se: 'Sweden', no: 'Norway', ar: 'Argentina', br: 'Brazil', dz: 'Algeria'};
+        us: 'United States', ca: 'Canada', pl: 'Poland', at: 'Austria', hu: 'Hungary', dk: 'Denmark', se: 'Sweden', no: 'Norway', ar: 'Argentina', br: 'Brazil', dz: 'Algeria',
+        cz: 'Czech Republic', fi: 'Finland', mx: 'Mexico', cl: 'Chile', uy: 'Uruguay'};
     const WIKI = {fr: 'France', be: 'Belgium', nl: 'Netherlands', lu: 'Luxembourg', ch: 'Switzerland', it: 'Italy', es: 'Spain', pt: 'Portugal', de: 'Germany', gb: 'England', ie: 'Ireland',
-        us: 'United_States', ca: 'Quebec', dz: 'Algeria', pl: 'Poland', at: 'Austria'};
+        us: 'United_States', ca: 'Quebec', dz: 'Algeria', pl: 'Poland', at: 'Austria', hu: 'Hungary', cz: 'Czech_Republic', sk: 'Slovakia', dk: 'Denmark', se: 'Sweden', no: 'Norway', fi: 'Finland',
+        ar: 'Argentina', br: 'Brazil', mx: 'Mexico', cl: 'Chile', uy: 'Uruguay', sr: 'Suriname', id: 'Indonesia'};
     const wikiUrl = c => (WIKI[c] ? `https://www.familysearch.org/en/wiki/${WIKI[c]}_Genealogy` : 'https://www.familysearch.org/en/wiki/');
-    const FLAG = {be: '🇧🇪', ch: '🇨🇭', it: '🇮🇹', es: '🇪🇸', pt: '🇵🇹', de: '🇩🇪', nl: '🇳🇱', lu: '🇱🇺', gb: '🇬🇧', ie: '🇮🇪', us: '🇺🇸', ca: '🇨🇦', pl: '🇵🇱', at: '🇦🇹', hu: '🇭🇺', dk: '🇩🇰', se: '🇸🇪', no: '🇳🇴', ar: '🇦🇷', br: '🇧🇷', dz: '🇩🇿', fr: '🇫🇷'};
+    const FLAG = {be: '🇧🇪', ch: '🇨🇭', it: '🇮🇹', es: '🇪🇸', pt: '🇵🇹', de: '🇩🇪', nl: '🇳🇱', lu: '🇱🇺', gb: '🇬🇧', ie: '🇮🇪', us: '🇺🇸', ca: '🇨🇦', pl: '🇵🇱', at: '🇦🇹', hu: '🇭🇺', dk: '🇩🇰', se: '🇸🇪', no: '🇳🇴', ar: '🇦🇷', br: '🇧🇷', dz: '🇩🇿', fr: '🇫🇷',
+        cz: '🇨🇿', sk: '🇸🇰', fi: '🇫🇮', mx: '🇲🇽', cl: '🇨🇱', uy: '🇺🇾', sr: '🇸🇷', id: '🇮🇩'};
     const NAME = {fr: 'France', be: 'Belgique', ch: 'Suisse', it: 'Italie', es: 'Espagne', pt: 'Portugal', de: 'Allemagne', nl: 'Pays-Bas', lu: 'Luxembourg', gb: 'Royaume-Uni', ie: 'Irlande',
-        us: 'États-Unis', ca: 'Canada', pl: 'Pologne', at: 'Autriche', hu: 'Hongrie', dk: 'Danemark', se: 'Suède', no: 'Norvège', ar: 'Argentine', br: 'Brésil', dz: 'Algérie'};
+        us: 'États-Unis', ca: 'Canada', pl: 'Pologne', at: 'Autriche', hu: 'Hongrie', dk: 'Danemark', se: 'Suède', no: 'Norvège', ar: 'Argentine', br: 'Brésil', dz: 'Algérie',
+        cz: 'Tchéquie', sk: 'Slovaquie', fi: 'Finlande', mx: 'Mexique', cl: 'Chili', uy: 'Uruguay', sr: 'Suriname', id: 'Indonésie'};
     const IN = {fr: 'en France', be: 'en Belgique', ch: 'en Suisse', it: 'en Italie', es: 'en Espagne', pt: 'au Portugal', de: 'en Allemagne', nl: 'aux Pays-Bas', lu: 'au Luxembourg', gb: 'au Royaume-Uni', ie: 'en Irlande',
-        us: 'aux États-Unis', ca: 'au Canada', pl: 'en Pologne', at: 'en Autriche', hu: 'en Hongrie', dk: 'au Danemark', se: 'en Suède', no: 'en Norvège', ar: 'en Argentine', br: 'au Brésil', dz: 'en Algérie'};
+        us: 'aux États-Unis', ca: 'au Canada', pl: 'en Pologne', at: 'en Autriche', hu: 'en Hongrie', dk: 'au Danemark', se: 'en Suède', no: 'en Norvège', ar: 'en Argentine', br: 'au Brésil', dz: 'en Algérie',
+        cz: 'en Tchéquie', sk: 'en Slovaquie', fi: 'en Finlande', mx: 'au Mexique', cl: 'au Chili', uy: 'en Uruguay', sr: 'au Suriname', id: 'en Indonésie'};
     const inC = c => (I18() ? T('en {country}', {country: T(NAME[c] || c)}) : IN[c] || `en ${NAME[c] || c}`);
     const lived = ctx => (ctx.female ? 'Elle a vécu' : 'Il a vécu');
 
@@ -145,6 +152,74 @@
             G('Registres matricules d’Algérie', 1867, 1940, 'both', 'ANOM', {who: 'male', born: [1847, 1921]}),
         ]},
     };
+    /* Pologne, Autriche-Hongrie, Scandinavie, Amérique latine, Suriname, Indonésie (ajoutés le 2026-12-02) : les sites officiels des
+     * archives d'État (et la société de généalogie qui fait l'index, quand c'est elle) ; dates générales, le mode d'emploi du pays dit le détail */
+    Object.assign(GUIDES, {
+        pl: {url: 'https://www.szukajwarchiwach.gov.pl/', items: [
+            G('Registres paroissiaux (catholiques, protestants, juifs)', 1600, 0, 'both', 'Archives d’État (szukajwarchiwach.gov.pl) ou archives du diocèse ; index des bénévoles sur Geneteka'),
+            G('État civil confessionnel (Royaume de Pologne, actes en double)', 1808, 1945, 'online', 'Archives d’État : naissances de plus de 100 ans, mariages et décès de plus de 80 ans'),
+            G('Registres de population (księgi ludności)', 1810, 1931, 'onsite', 'Archives d’État, par commune'),
+        ]},
+        at: {url: 'https://data.matricula-online.eu/', items: [
+            G('Registres paroissiaux (Matriken), qui servaient aussi d’état civil', 1600, 1938, 'online', 'Matricula (diocèses autrichiens, gratuit)'),
+            G('État civil (Standesamt)', 1938, 0, 'onsite', 'Office de l’état civil de la commune'),
+            G('Archives militaires de l’Empire (Kriegsarchiv)', 1740, 1918, 'onsite', 'Archives d’État autrichiennes (oesta.gv.at)', {who: 'male'}),
+        ]},
+        hu: {url: 'https://hungaricana.hu/', items: [
+            G('Registres paroissiaux', 1700, 1895, 'online', 'Copies aux Archives nationales de Hongrie ; images sur FamilySearch'),
+            G('État civil (polgári anyakönyv, depuis octobre 1895)', 1895, 0, 'both', 'Archives des comitats (images anciennes sur FamilySearch) ; les récents à la commune'),
+            G('Recensement de 1869', 1869, 1869, 'online', 'Hungaricana (en partie)'),
+        ]},
+        cz: {url: wikiUrl('cz'), items: [
+            G('Registres paroissiaux (matriky), aussi état civil jusqu’en 1949', 1600, 1949, 'online', 'Archives régionales (en ligne gratuitement, par région)'),
+            G('État civil', 1950, 0, 'onsite', 'Office de l’état civil de la commune'),
+            G('Recensements de l’Empire (1857, 1869, 1880, 1890, 1900, 1910)', 1857, 1910, 'both', 'Archives de district (en partie en ligne)'),
+        ]},
+        dk: {url: 'https://www.sa.dk/', items: [
+            G('Registres paroissiaux (kirkebøger)', 1646, 0, 'online', 'Archives nationales du Danemark (Rigsarkivet, Arkivalieronline, gratuit)'),
+            G('Recensements (folketællinger)', 1787, 1940, 'online', 'Rigsarkivet, et l’index des bénévoles'),
+            G('Registres de conscription (lægdsruller), hommes', 1788, 1932, 'online', 'Rigsarkivet', {who: 'male'}),
+        ]},
+        se: {url: 'https://sok.riksarkivet.se/', items: [
+            G('Registres paroissiaux (kyrkböcker : naissances, mariages, décès)', 1686, 1991, 'online', 'Archives nationales de Suède (Riksarkivet, gratuit)'),
+            G('Registres des examens de catéchisme (husförhörslängder) : tout le foyer, année après année', 1700, 1894, 'online', 'Riksarkivet'),
+            G('Recensements', 1860, 1930, 'online', 'Riksarkivet'),
+        ]},
+        no: {url: 'https://www.digitalarkivet.no/', items: [
+            G('Registres paroissiaux (kirkebøker)', 1700, 0, 'online', 'Archives numériques de Norvège (Digitalarkivet, gratuit)'),
+            G('Recensements (1801, 1865, 1875, 1900, 1910…)', 1801, 1920, 'online', 'Digitalarkivet (index nominatifs)'),
+            G('Listes d’émigrants', 1825, 1930, 'online', 'Digitalarkivet'),
+        ]},
+        fi: {url: 'https://kansallisarkisto.fi/', items: [
+            G('Registres paroissiaux et registres de communion', 1648, 0, 'online', 'Archives nationales de Finlande ; index HisKi des bénévoles'),
+            G('Registres des contribuables (henkikirjat)', 1634, 1900, 'both', 'Archives nationales de Finlande'),
+        ]},
+        ar: {url: 'https://www.argentina.gob.ar/interior/archivo-general-de-la-nacion', items: [
+            G('Registres paroissiaux', 1600, 0, 'online', 'Images sur FamilySearch (gratuit, compte demandé)'),
+            G('Registro civil (Buenos Aires dès 1886)', 1886, 0, 'both', 'Registro civil de la province ; images anciennes sur FamilySearch'),
+            G('Arrivées au port de Buenos Aires', 1882, 1960, 'online', 'CEMLA (Centre d’études migratoires latino-américaines)'),
+        ]},
+        br: {url: 'https://www.gov.br/arquivonacional/', items: [
+            G('Registres paroissiaux', 1600, 0, 'online', 'Images sur FamilySearch ; originaux à l’archevêché'),
+            G('Registro civil', 1889, 0, 'both', 'Cartório de la commune ; images anciennes sur FamilySearch'),
+            G('Arrivées d’immigrants (São Paulo, Rio de Janeiro)', 1870, 1960, 'online', 'Arquivo Nacional et archives de l’État de São Paulo'),
+        ]},
+        mx: {url: 'https://www.gob.mx/agn', items: [
+            G('Registres paroissiaux', 1530, 0, 'online', 'Images sur FamilySearch ; originaux à la paroisse ou au diocèse'),
+            G('Registro civil', 1859, 0, 'both', 'Registro civil de l’État ; images anciennes sur FamilySearch'),
+        ]},
+        sr: {url: 'https://www.nationaalarchief.nl/', items: [
+            G('Registres des esclaves (slavenregisters)', 1830, 1863, 'online', 'Archives nationales des Pays-Bas ; index sur Open Archives'),
+            G('Registres de l’émancipation (1863) : nom de famille donné à chacun', 1863, 1863, 'online', 'Archives nationales des Pays-Bas ; index sur Open Archives'),
+            G('État civil (Burgerlijke Stand)', 1828, 0, 'both', 'Archives nationales du Suriname (Paramaribo) ; index anciens sur Open Archives'),
+            G('Contrats des travailleurs venus d’Inde et de Java', 1873, 1940, 'online', 'Archives nationales des Pays-Bas'),
+        ]},
+        id: {url: 'https://www.nationaalarchief.nl/', items: [
+            G('État civil des Européens et assimilés (Indes néerlandaises)', 1828, 1940, 'both', 'Index sur Open Archives ; registres aux Archives nationales des Pays-Bas et à l’ANRI (Jakarta)'),
+            G('Registres paroissiaux protestants (Batavia et autres villes)', 1620, 1830, 'online', 'Archives nationales des Pays-Bas ; index sur Open Archives'),
+            G('Dossiers militaires de l’armée des Indes (KNIL)', 1815, 1950, 'onsite', 'Archives nationales des Pays-Bas', {who: 'male'}),
+        ]},
+    });
     ['ma', 'tn', 'sn', 'vn', 'nc', 'gf', 're', 'gp', 'mq', 'mg'].forEach(c => { GUIDES[c] = {url: GUIDES.dz.url, items: [GUIDES.dz.items[0]]}; });
     const ACCESS = {online: ['🌐', 'En ligne'], onsite: ['🏛', 'Sur place'], both: ['🌐🏛', 'En ligne et sur place']};
     const periodText = (a, b) => (a ? (a === b ? String(a) : `${a}–${b || T('aujourd’hui')}`) : '');
@@ -163,7 +238,9 @@
                 return {...it, period: periodText(it.from, it.to), inLife, access: it.access, accessText: ACCESS[it.access]};
             }).filter(Boolean);
             items.sort((a, b) => (b.inLife === true) - (a.inLife === true));
-            return {code: c, flag: FLAG[c] || '🌐', name: NAME[c] || c, url: g.url, wiki: wikiUrl(c), items};
+            // 🗓 France : ce que les Archives de SES départements ont mis en ligne, et jusqu'à quand (sourcé : config/archives-en-ligne.json)
+            const depts = c === 'fr' ? (ctx.depts || []).filter(d => d.acts?.items?.length).map(d => ({code: d.code, name: d.name, site: d.acts.site || d.url || '', items: d.acts.items.map(a => ({...a, period: a.from && a.until ? `${a.from}–${a.until}` : a.until ? T('jusqu’en {y}', {y: a.until}) : T('depuis {y}', {y: a.from})}))})) : [];
+            return {code: c, flag: FLAG[c] || '🌐', name: NAME[c] || c, url: g.url, wiki: wikiUrl(c), items, depts};
         });
     }
 
@@ -221,7 +298,8 @@
         // 9. recensements, vie dans le temps
         if (fr && by && by <= 1936 && (by + 90) >= 1836) add(5, 'recensements', '👥', 'Les recensements', T('{lived} en France entre 1836 et 1936 : tous les 5 ans, son foyer (âges, métiers, voisins) ; utile pour trouver un lieu ou des frères et sœurs', {lived: lived(ctx)}), 1836, 1936, 'online', {site: 'socface'});
         // 10. Pays-Bas, Belgique : Open Archives en direct
-        if (['nl', 'be'].some(c => inCountry(ctx, c))) add(8.7, 'openarch', '🇳🇱', 'Open Archives (Pays-Bas, Belgique)', T('{lived} {where} : des millions d’actes indexés ; cherche ici même, dans « Open Archives » plus bas', {lived: lived(ctx), where: inC(['nl', 'be'].find(c => inCountry(ctx, c)))}), 1550, 0, 'online', {oa: true});
+        if (['nl', 'be', 'sr', 'id'].some(c => inCountry(ctx, c))) add(8.7, 'openarch', '🇳🇱', 'Open Archives (Pays-Bas, Belgique, Suriname, Indonésie)', T('{lived} {where} : des millions d’actes indexés ; cherche ici même, dans « Open Archives » plus bas', {lived: lived(ctx), where: inC(['nl', 'be', 'sr', 'id'].find(c => inCountry(ctx, c)))}), 1550, 0, 'online', {oa: true});
+        if (inCountry(ctx, 'sr') && by && by < 1875) add(8.2, 'sr_esclaves', '⛓', 'Les registres des esclaves et de l’émancipation (Suriname)', T('{lived} au Suriname avant 1863 : les registres des esclaves (1830-1863) et de l’émancipation (1863) donnent les noms, les mères, et le nom de famille reçu en 1863', {lived: lived(ctx)}), 1830, 1863, 'online', {oa: true});
         if (inCountry(ctx, 'it')) add(8, 'antenati', '🇮🇹', 'Antenati : l’état civil italien', T('{lived} en Italie : les registres d’état civil (1806 →) des Archivi di Stato sont en images sur Antenati', {lived: lived(ctx)}), 1806, 0, 'online', {site: 'so3_antenati_nom'});
         // l'ordre : le plus probable d'abord ; un seul conseil par sujet
         const seen = new Set();

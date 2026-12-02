@@ -10299,6 +10299,7 @@ function handle_write(PDO $pdo, string $action, array $data): never
             'ou_chercher_openarch_add' => ouc_oa_add($pdo,$data), // 🇳🇱🇧🇪 Open Archives : ＋ source / événement à vérifier
             'ou_chercher_openarch_undo' => ouc_oa_undo($pdo,$data), // 🇳🇱🇧🇪 Open Archives : ↶ Annuler l'ajout
             'ou_chercher_openarch_mark' => ouc_oa_mark($pdo,$data), // 🇳🇱🇧🇪 Open Archives : ✗ Pas lui (et ↶)
+            'ou_chercher_plan_semaine' => ouc_plan_week($pdo,$data), // 🧭 une étape du plan de recherche → 🗓 Ma semaine (et ↶) (lib/ou_chercher.php)
             'ba_add', 'ba_undo', 'ba_mark' => (static function () use ($pdo, $data, $action) { require_once __DIR__ . '/lib/brevets_annuaires.php'; return ba_api_write($pdo, $action, $data); })(), // 📇 ✓ C'est lui (source + lieu de résidence), ↶, ✗ Pas lui (lib/brevets_annuaires.php)
             'bo_add', 'bo_undo' => (static function () use ($pdo, $data, $action) { require_once __DIR__ . '/lib/bases_officielles.php'; return bo_api_write($pdo, $action, $data); })(), // 🎖️🏅 ＋ Ajouter comme source (à vérifier), ↶ Annuler (lib/bases_officielles.php)
             'preuve_write' => preuve_api_post($pdo,$data), // ⚖️ dossiers de preuve, 🛡 niveau choisi à la main, ↶ Annuler (lib/preuve.php)

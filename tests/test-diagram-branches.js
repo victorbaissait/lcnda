@@ -117,7 +117,7 @@ const secret = /SECRET|Lucie|Zoé|Secrète/;
         assert.match((await run('mindmap', { by: 'ancgen', gens: 2, leaf: 'place' })).rows[0].leaf, / — Naves/);
         same((await run('mindmap', { by: 'last', among: 'anc', gens: 4, sort: 'az', leaf: 'count' })).rows.map(r => r.branch), ['DURAND', 'LACOMBE', 'MAZAUD']);
         same((await run('mindmap', { by: 'last', among: 'anc', gens: 4, sort: 'n', leaf: 'count' })).rows.map(r => r.branch), ['LACOMBE', 'MAZAUD', 'DURAND']);
-        same((await run('mindmap', { by: 'occ', among: 'anc', gens: 4, sort: 'date', leaf: 'count' })).rows.map(r => r.branch)[0], 'laboureur');
+        same((await run('mindmap', { by: 'occ', among: 'anc', gens: 4, sort: 'date', leaf: 'count', alive: 'dead' })).rows.map(r => r.branch)[0], 'laboureur');
         const oth = await run('mindmap', { by: 'occ', among: 'anc', gens: 4, min: 2, sort: 'n' }); same([...new Set(oth.rows.map(r => r.branch))], ['laboureur', 'Autres']); assert.ok(oth.rows.some(r => r.leaf === 'forgeron : Pierre MAZAUD'));
         const max = await run('mindmap', { by: 'first', among: 'all', max: 6 }); assert.equal(new Set(max.rows.map(r => r.branch)).size, 6); assert.ok(max.rows.some(r => r.branch === 'Autres'));
         const many = N.shape6(Array.from({ length: 30 }, (_, i) => ({ b: 'A', leaf: 'L' + i }))); assert.equal(many.length, 12); assert.equal(many[11].leaf, '… et 19 de plus');
@@ -254,6 +254,39 @@ const secret = /SECRET|Lucie|Zoé|Secrète/;
             await t(`navigateur (${label}) : 🧮 « Compter dans ma base » dans les barres en cercle`, async () => {
                 await open('radialbar'); await p.click('.h-dg-dlg [data-n6-dgo] summary'); await p.waitForSelector('.h-dg-dlg [data-n6-dgo] [data-dgo="what"]');
                 await p.click('.h-dg-dlg [data-n6-dgogo]'); await waitDone2(); const s = await preview(); assert.match(s, /MAZAUD/); assert.doesNotMatch(s, BAD); await shot('dgo');
+            });
+            // les autres panneaux branchés sur « Ce qu'on compte » (heritage-diagram-options.js : MAPS, wirePeople, countBlock ; cartes-plus7 : trois mesures)
+            const openAny = async (k, sel) => { await p.evaluate(() => document.querySelectorAll('.h-dg-dlg').forEach(d => { if (d.open) d.close(); d.remove(); })); await p.evaluate(k => window.LCNDA_EXT.openDiagramEditor(null, { kind: k }), k);
+                await p.waitForSelector('.h-dg-dlg [data-dg-preview] svg'); await p.click('.h-dg-dlg [data-dg-tab="app"]'); await p.waitForSelector('.h-dg-dlg ' + sel); };
+            const MSG = '.h-dg-dlg [data-cq-msg], .h-dg-dlg [data-dgo-countmsg], .h-dg-dlg [data-n1-msg], .h-dg-dlg [data-dn3-msg]';
+            const doneAny = async () => { await p.waitForFunction(m => document.querySelector('.h-dg-dlg [data-dg-tab="data"]')?.classList.contains('is-active') || [...document.querySelectorAll(m)].some(e => /⚠️/.test(e.textContent)), MSG, { timeout: 20000 });
+                await p.waitForTimeout(600); const m = await p.$$eval(MSG, l => l.map(e => e.textContent).join(' ')); assert.doesNotMatch(m, /⚠️/, m); const s = await preview(); assert.doesNotMatch(s, BAD); return s; };
+            const specOf = () => p.evaluate(() => { const r = document.querySelectorAll('.h-dg-dlg [data-grid="0"] tbody tr').length; return r; });
+            await t(`navigateur (${label}) : 🧮 « Compter dans ma base » sous 🎯 barres radiales, 🌞 soleil hiérarchique, 〰️ courbes compactes`, async () => {
+                for (const [k, go] of [['radialstack', '[data-dn3-go]'], ['sunhier', '[data-dn3-go]'], ['n1horizon', '[data-n1-go]']]) {
+                    await openAny(k, '[data-dgo-count] summary'); const n = await p.$$eval('.h-dg-dlg [data-dgg] option', o => o.length); assert.ok(n >= 7, `${k} : ${n - 1} préréglages`);
+                    await p.click('.h-dg-dlg [data-dgo-count] summary');
+                    await p.selectOption('.h-dg-dlg [data-dgo-count] [data-dgo="what"]', 'persons');
+                    await p.selectOption('.h-dg-dlg [data-dgo-count] [data-dgo="by"]', k === 'n1horizon' ? 'century' : 'last_name');
+                    await p.selectOption('.h-dg-dlg [data-dgo-count] [data-dgo="series"]', 'sex');
+                    await p.click('.h-dg-dlg [data-dgo-countgo]'); const s = await doneAny(); assert.ok(await specOf() > 0, k); assert.ok(s.length > 800, k); await shot('compter-' + k); }
+            });
+            await t(`navigateur (${label}) : △ carte à trois chiffres avec trois mesures du catalogue`, async () => {
+                await openAny('ternarymap', '[data-cq="mode"]'); await p.selectOption('.h-dg-dlg [data-cq="mode"]', 'ms');
+                await p.selectOption('.h-dg-dlg [data-cq="ta"]', 'p_men'); await p.selectOption('.h-dg-dlg [data-cq="tb"]', 'p_women'); await p.selectOption('.h-dg-dlg [data-cq="tc"]', 'p_anc');
+                await p.click('.h-dg-dlg [data-cq-go]'); await doneAny(); assert.ok(await specOf() > 0); await shot('ternaire');
+            });
+            await t(`navigateur (${label}) : 🌸 saisons, ➰ flux et 🚩 drapeaux avec « Ce qu’on compte » (personnes comptées)`, async () => {
+                for (const [k, w] of [['seasonsmap', 'p_anc'], ['flowsmap', 'p_men'], ['flagmap', 'p_men']]) {
+                    await openAny(k, '.h-dgo-host [data-dgo="what"]'); await p.selectOption('.h-dg-dlg .h-dgo-host [data-dgo="what"]', w);
+                    await p.click('.h-dg-dlg [data-cq-go]'); await doneAny(); await shot('mesure-' + k);
+                    const o = await p.evaluate(() => window.LCNDA_EXT.diagramsInternals?.current?.()?.o || null).catch(() => null); if (o) assert.ok(o.ev === w || o.mWho === w, k);
+                }
+            });
+            await t(`navigateur (${label}) : un panneau qui avait peu de points de départ en a d’autres, tirés de ses menus`, async () => {
+                await openAny('dplhills', '[data-dgg]'); const n = await p.$$eval('.h-dg-dlg [data-dgg] option', o => o.length); assert.ok(n >= 9, 'dplhills : ' + (n - 1) + ' (3 avant)');
+                assert.ok(await p.$('.h-dg-dlg [data-dgg] optgroup'), 'le groupe « D’autres réglages du panneau »');
+                await p.selectOption('.h-dg-dlg [data-dgg]', String(n - 2)); await p.waitForTimeout(150); assert.ok(await p.$('.h-dg-dlg [data-dgg-hint]:not([hidden])'), 'réglé');
             });
             await t(`navigateur (${label}) : aucune erreur JavaScript`, () => { assert.deepEqual(errors, []); });
             await ctx.close();

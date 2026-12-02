@@ -82,7 +82,7 @@ pour un appareil invité (`body.is-kiosk`, `LCNDA_GUEST`). Il n'y a donc pas de 
 - **Où** : fiche (« L'hiver 1829-1830 (à 10 ans) fut le plus froid de sa vie à Paris : −4,9 °C… l'un des trois plus froids du
   XIXe siècle »), village (les 5 hivers les plus froids et étés les plus chauds depuis 1500), monographie, à la demande.
 
-### 5. Fossiles trouvés près du village — **code prêt, données à fabriquer sur GitHub**
+### 5. Fossiles trouvés près du village — **construit (fabriqué sur GitHub le 2026-11-26)**
 - **Existait** : non (on peut noter un fossile comme « découverte » à la main, `heritage-sciences.js`).
 - **Licence** : la PBDB publie ses données sous CC BY 4.0, mais **paleobiodb.org est refusé par le réseau de l'atelier** : la page
   n'a pas pu être lue ici. Le script `build_fossiles.py` **lit la licence au moment de fabriquer** (réponse `datainfo` de l'API et
@@ -112,7 +112,7 @@ pour un appareil invité (`body.is-kiosk`, `LCNDA_GUEST`). Il n'y a donc pas de 
   laissées de côté. Dump Zenodo de 2019 (le plus récent avec une adresse stable).
 - **Où** : village (« 80 inscriptions romaines trouvées à Nîmes : … »), monographie, Listes, Cartes, à la demande.
 
-### 8. Arbres de la Liberté — **construit en partie ; OpenStreetMap à fabriquer sur GitHub**
+### 8. Arbres de la Liberté — **construit (Wikidata + OpenStreetMap par l’extrait Geofabrik, le 2026-11-26)**
 - **Existait** : non.
 - **Licences** : Wikidata CC0 (https://www.wikidata.org/wiki/Wikidata:Licensing : « All structured data … is released into the
   public domain under Creative Commons Zero ») ; OpenStreetMap ODbL 1.0 (https://www.openstreetmap.org/copyright, page injoignable
@@ -148,13 +148,30 @@ pour un appareil invité (`body.is-kiosk`, `LCNDA_GUEST`). Il n'y a donc pas de 
 - Pas de code serveur, donc pas de requête sortante depuis l'app. Les scripts de fabrication n'appellent que des adresses fixes ;
   `build_inscriptions.py` refuse une adresse de fichier qui ne serait pas celle du dépôt Zenodo.
 
-## Ce qui reste à faire
-- Lancer une fois Actions → « Ciel, climat et mémoire (lot E) » avec `quoi = fossiles` : il fabrique `te-fossiles` (PBDB) puis refait
-  `assets/data/manifest.json`. Les arbres de la Liberté d'OpenStreetMap : Actions → « OpenStreetMap France (extrait Geofabrik) »,
-  `quoi = e` (voir plus bas).
-- Hôtes refusés par le réseau de l'atelier pendant le travail : dataservices.gfz-potsdam.de, api.datacite.org, b2find.eudat.eu,
-  paleobiodb.org, edh.ub.uni-heidelberg.de, www.imo.net, overpass-api.de, www.openstreetmap.org, inculpes-juin-1848.fr,
-  poursuivis-decembre-1851.fr, data.cquest.org ; geoservices.brgm.fr répond « Request Rejected ».
+## Ce qui reste à faire (mis à jour le 2026-12-02)
+
+**Les lots E et F sont construits et livrés** (sommaire `assets/data/manifest.json`, versions du 2026-11-26) : il n'y a plus rien
+à lancer pour qu'ils marchent.
+
+- **Lot E** (« 🌌 Ciel, climat et mémoire ») : `te-ciel`, `te-secheresses` (436 lignes), `te-hivers` (516), `te-inscriptions` (3 400),
+  `te-religion` (64), **`te-fossiles` (11 102 fossiles, PBDB, CC BY 4.0)** fabriqué sur GitHub (commit 6d5e0a4) et **`te-libertes`
+  (222 arbres : Wikidata CC0 + OpenStreetMap ODbL)** refait depuis l'extrait Geofabrik (commit d8c8832). Les idées 5 et 8 ne sont
+  donc plus « à fabriquer ».
+- **Lot F** (« Le pays au XIXᵉ siècle », `docs/telechargements-lot-f.md`) : `tf-ballons`, `tf-forges`, `tf-montyon`, `tf-ponts`,
+  `tf-potager`, `tf-rosieres`, `tf-salines`, `tf-silence`, `tf-volcans` et les fichiers OpenStreetMap `tf-osm-cocher`,
+  `tf-osm-forges`, `tf-osm-salines` (extrait Geofabrik).
+- **Pour les refaire** (mise à jour des sources, pas obligatoire) : Actions → « Ciel, climat et mémoire (lot E) »
+  (`.github/workflows/telech-e.yml`, `quoi = tout` ou une partie : `fossiles`, `libertes`, `ciel`, `secheresses`, `hivers`,
+  `inscriptions`, `religion`) ; Actions → « Le pays au XIXe siècle (lot F) » (`.github/workflows/telech-f.yml`) ; la partie
+  OpenStreetMap : Actions → « OpenStreetMap France (extrait Geofabrik) » (`osm-france.yml`, `quoi = e`, `f` ou `tout`).
+- **Restent des liens seulement** (pas de données dans l'app) : 6. Vieux puits et forages (BRGM, BSS) et 10. Insurgés de 1848 et
+  poursuivis de 1851 (J.-C. Farcy) — voir leurs paragraphes plus haut.
+- **À relire avant le prochain lancement d'OpenStreetMap** : les conditions de Geofabrik (pages refusées par le réseau de l'atelier le
+  2026-11-26, voir plus bas).
+- Hôtes refusés par le réseau de l'atelier pendant le premier travail (pour mémoire) : dataservices.gfz-potsdam.de, api.datacite.org,
+  b2find.eudat.eu, paleobiodb.org, edh.ub.uni-heidelberg.de, www.imo.net, overpass-api.de, www.openstreetmap.org,
+  inculpes-juin-1848.fr, poursuivis-decembre-1851.fr, data.cquest.org ; geoservices.brgm.fr répond « Request Rejected ». Les
+  fabrications se font sur GitHub, où ces hôtes répondent.
 
 ## OpenStreetMap sans Overpass : l'extrait Geofabrik (depuis le 2026-11-26)
 

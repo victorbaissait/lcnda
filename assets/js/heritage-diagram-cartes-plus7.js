@@ -621,7 +621,6 @@
     const TMS = [['ta', 'Premier chiffre', '#d9480f'], ['tb', 'Deuxième chiffre', '#1864ab'], ['tc', 'Troisième chiffre', '#2b8a3e']];
     const TMS_DEF = {ta: 'p_men', tb: 'p_women', tc: 'p_infant'};
     const tmsLabel = (o, k) => str(o['l' + k], 60) || (DGO()?.mLabel ? DGO().mLabel(o[k]) : String(o[k] || ''));
-    const tmsChoices = () => (DGO()?.MESURES || []).filter(m => DGO().isMeasure(m[0]) && m[3] === 'count').map(m => [m[0], m[1]]);
     const tmsSelects = (o = {}) => DGO()?.mGroups ? TMS.map(([k, l]) => `<label class="p7-tms">${esc(i18n(l))}<select data-cq="${k}">${DGO().groupsHtml(DGO().mGroups({units: ['count'], saved: false}), o[k] || TMS_DEF[k])}</select></label>`).join('') : '';
     /** la couleur d'un mélange de trois parts : chaque couleur pèse sa part (une zone toute « A » a la couleur de A) */
     P7.mix = (shares, cols) => { const t = shares.reduce((a, b) => a + b, 0) || 1; return toHex([0, 1, 2].map(i => shares.reduce((a, s, k) => a + s / t * hex(cols[k])[i], 0))); };
@@ -871,7 +870,13 @@
     const EVSETS = [['Tous les événements', {'[data-cq="ev"]': ALL_EV, '[data-cq="pop"]': 'all'}], ['Les naissances', {'[data-cq="ev"]': ['births'], '[data-cq="pop"]': 'all'}], ['Mes ancêtres', {'[data-cq="ev"]': ALL_EV, '[data-cq="pop"]': 'anc'}]];
     const PRESETS = {dotdensity: EVSETS, contourmap: EVSETS, minichartmap: EVSETS,
         surfacemap: ATTR_Q.map(([k, l]) => [l, {'[data-cq="attr"]': k, '[data-cq="pop"]': 'all'}]),
-        ternarymap: [['Naissances, mariages, décès', {'[data-cq="mode"]': 'ev', '[data-cq="pop"]': 'all'}], ['Côté père, côté mère, les deux', {'[data-cq="mode"]': 'side', '[data-cq="pop"]': 'anc'}]],
+        ternarymap: [['Naissances, mariages, décès', {'[data-cq="mode"]': 'ev', '[data-cq="pop"]': 'all'}], ['Côté père, côté mère, les deux', {'[data-cq="mode"]': 'side', '[data-cq="pop"]': 'anc'}],
+            ['Mes ancêtres : naissances, mariages, décès', {'[data-cq="mode"]': 'ev', '[data-cq="pop"]': 'anc'}],
+            ['Hommes, femmes, enfants morts avant 5 ans', {'[data-cq="mode"]': 'ms', '[data-cq="ta"]': 'p_men', '[data-cq="tb"]': 'p_women', '[data-cq="tc"]': 'p_infant', '[data-cq="pop"]': 'all'}],
+            ['Départs, arrivées, restés', {'[data-cq="mode"]': 'ms', '[data-cq="ta"]': 'mv_dep', '[data-cq="tb"]': 'mv_arr', '[data-cq="tc"]': 'mv_stay', '[data-cq="pop"]': 'all'}],
+            ['Résidences, recensements, professions', {'[data-cq="mode"]': 'ms', '[data-cq="ta"]': 'ev_resi', '[data-cq="tb"]': 'ev_cens', '[data-cq="tc"]': 'ev_occu', '[data-cq="pop"]': 'all'}],
+            ['Contrats de mariage, divorces, testaments', {'[data-cq="mode"]': 'ms', '[data-cq="ta"]': 'ev_marc', '[data-cq="tb"]': 'ev_div', '[data-cq="tc"]': 'ev_will', '[data-cq="pop"]': 'all'}],
+            ['Ancêtres côté père, côté mère, et descendants', {'[data-cq="mode"]': 'ms', '[data-cq="ta"]': 'p_pat', '[data-cq="tb"]': 'p_mat', '[data-cq="tc"]': 'p_desc', '[data-cq="pop"]': 'all'}]],
         voronoimap: [['Les villages de chaque nom', {'[data-cq="colorBy"]': 'surname', '[data-cq="ev"]': ALL_EV}], ['Les villages de chaque côté', {'[data-cq="colorBy"]': 'side', '[data-cq="pop"]': 'anc', '[data-cq="ev"]': ALL_EV}], ['La sorte d’événement qui domine', {'[data-cq="colorBy"]': 'ev', '[data-cq="ev"]': ALL_EV}]],
         hotspotmap: [['Les naissances', {'[data-cq="what"]': 'births', '[data-cq="pop"]': 'all'}], ['Les décès', {'[data-cq="what"]': 'deaths', '[data-cq="pop"]': 'all'}], ['Mes ancêtres (tous les événements)', {'[data-cq="what"]': 'all', '[data-cq="pop"]': 'anc'}]]};
     function presets() { const G = ext.diagramGraphique; if (G?.PANELS) Object.entries(PRESETS).forEach(([k, v]) => { if (!G.PANELS[k]) G.PANELS[k] = v; }); }

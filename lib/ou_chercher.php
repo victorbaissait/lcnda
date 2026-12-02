@@ -21,7 +21,9 @@ declare(strict_types=1);
  *  - ouc_wall_detail()     GET mur_de_brique&id= : déjà cherché (Journal, courriers, pistes, hypothèses), indices dans la base ;
  *  - ouc_wall_save()       POST mur_save {person_id, manual?, status?, note?} → {prev} pour ↶ Annuler (POST mur_restore) ;
  *  - ouc_make_lead()       POST ou_chercher_piste {person_id, title, url, notes} → {item_id, investigation_id, created} ;
- *  - ouc_semaine_rows()    « Ma semaine de recherche » : un mur par semaine (lib/semaine.php).
+ *  - ouc_semaine_rows()    « Ma semaine de recherche » : un mur par semaine, et les étapes du plan qu'on y a mises (lib/semaine.php) ;
+ *  - ouc_plan_week()       POST ou_chercher_plan_semaine {person_id, tip, title, why, op: add | remove} (↶ par l'op inverse) ;
+ *  - ouc_dept_acts()       les périodes en ligne d'un département (config/archives-en-ligne.json, sourcées).
  * Aucune requête sortante : l'app ne fait que fabriquer des adresses que le navigateur de la personne ouvre.
  */
 
@@ -126,6 +128,7 @@ function ouc_person_context(PDO $pdo, int $pid): array
     // l'adresse du site des Archives du département (la même liste que « 🗂 Archives en ligne »)
     foreach ($events as &$e) {
         if ($e['dept'] && function_exists('so_department')) { $d = so_department($e['dept']['name'], $e['place']); if ($d && $d['url'] !== '') { $e['dept']['url'] = $d['url']; } }
+        if ($e['dept']) { $e['dept']['acts'] = ouc_dept_acts((string) $e['dept']['code']); } // 🗓 périodes en ligne de CE département (config/archives-en-ligne.json)
     }
     unset($e);
     [$father, $mother] = ouc_parents($pdo, $pid);
@@ -213,8 +216,56 @@ function ouc_person_context(PDO $pdo, int $pid): array
         'parents' => ['father' => $father, 'mother' => $mother], 'partners' => $partners, 'children' => $children,
         'searched' => $searched, 'journal' => $journal, 'leads' => $leads,
         'oa_kin' => (static function () use ($pdo, $pid) { try { return ouc_oa_person($pdo, $pid)['kin'] ?: (object) []; } catch (Throwable $_) { return (object) []; } })(), // 🇳🇱🇧🇪 « dans le même acte » d'Open Archives
+        'plan_week' => array_values(array_map(static fn($x) => (string) $x['tip'], array_filter(ouc_plan_week_all($pdo), static fn($x) => (int) $x['pid'] === $pid))), // 🗓 les étapes du plan déjà dans « Ma semaine »
         'wall' => $wall ? ['manual' => (int) $wall['manual'] === 1, 'status' => (string) $wall['status'], 'note' => (string) $wall['note'], 'updated_at' => (string) $wall['updated_at']] : null,
     ];
+}
+
+/** 🗓 Ce que les Archives de CE département ont mis en ligne, et jusqu'à quand (la table des « 🏛 Actes en ligne aux archives » :
+ *  config/archives-en-ligne.json, chaque ligne avec sa source et sa date de vérification ; une ligne sans source n'existe pas) */
+function ouc_dept_acts(string $code): array
+{
+    static $memo = [];
+    $code = strtoupper(trim($code));
+    if ($code === '' || !preg_match('/^(\d{2}|2[AB]|97\d)$/', $code)) { return []; }
+    if (isset($memo[$code])) { return $memo[$code]; }
+    if (!function_exists('ad_config')) { require_once __DIR__ . '/archives_dispo.php'; }
+    $d = ad_config()['departements'][$code] ?? null;
+    $out = [];
+    foreach (is_array($d['acts'] ?? null) ? $d['acts'] : [] as $k => $a) {
+        $out[] = ['act' => (string) $k, 'label' => i18n_t(AD_ACTS[$k] ?? $k), 'from' => $a['from'], 'until' => $a['until'], 'source' => $a['source'], 'checked' => $a['checked'], 'verified' => $a['verified']];
+    }
+    return $memo[$code] = ['site' => (string) ($d['site'] ?? ''), 'items' => $out];
+}
+
+/* ═════ 🗓 « Ma semaine » construite à partir du plan de recherche ═════
+ * Une étape du plan (« Son registre matricule », « Le fichier des décès de l'INSEE »…) mise dans « 🗓 Ma semaine de recherche » d'un clic :
+ * gardée dans app_settings (clé « lcnda-ouc-plan-semaine », au plus 40 étapes), montrée par ouc_semaine_rows() ; ✓ fait et ⏭ reporter
+ * passent par les marques de lib/semaine.php (clé « ouplan:<personne>:<étape> »). */
+const OUC_PLAN_KEY = 'lcnda-ouc-plan-semaine';
+function ouc_plan_week_all(PDO $pdo): array
+{
+    try { $s = $pdo->prepare('SELECT value FROM app_settings WHERE key=?'); $s->execute([OUC_PLAN_KEY]); $v = json_decode((string) ($s->fetchColumn() ?: '[]'), true); } catch (Throwable $_) { return []; }
+    return is_array($v) ? array_values(array_filter($v, static fn($x) => is_array($x) && isset($x['pid'], $x['tip']))) : [];
+}
+/** POST ou_chercher_plan_semaine {person_id, tip, title, why, op: add | remove} → {prev} (l'étape telle qu'elle était, pour ↶ Annuler) */
+function ouc_plan_week(PDO $pdo, array $d): array
+{
+    $pid = safe_int($d['person_id'] ?? 0);
+    if (!$pid || !person_exists($pdo, $pid)) { throw new RuntimeException('Fiche introuvable.'); }
+    $tip = (string) ($d['tip'] ?? '');
+    if (!preg_match('/^[a-z0-9_]{2,40}$/', $tip)) { throw new RuntimeException('Étape inconnue.'); }
+    $all = ouc_plan_week_all($pdo);
+    $prev = null;
+    foreach ($all as $i => $x) { if ((int) $x['pid'] === $pid && $x['tip'] === $tip) { $prev = $x; unset($all[$i]); } }
+    if ((string) ($d['op'] ?? 'add') === 'add') {
+        $title = mb_substr(trim(safe_text($d['title'] ?? '')), 0, 160); $why = mb_substr(trim(safe_text($d['why'] ?? '')), 0, 400);
+        if ($title === '') { throw new RuntimeException('Étape sans titre.'); }
+        array_unshift($all, ['pid' => $pid, 'tip' => $tip, 'title' => $title, 'why' => $why, 'at' => date('Y-m-d')]);
+    }
+    $all = array_slice(array_values($all), 0, 40);
+    $pdo->prepare('INSERT OR REPLACE INTO app_settings(key, value, updated_at) VALUES(?, ?, CURRENT_TIMESTAMP)')->execute([OUC_PLAN_KEY, json_encode($all, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]);
+    return ['ok' => true, 'person_id' => $pid, 'tip' => $tip, 'prev' => $prev, 'in_week' => (string) ($d['op'] ?? 'add') === 'add'];
 }
 
 /** les pistes d'enquête d'une personne (enquêtes sur elle, ou pistes qui la citent) */
@@ -507,16 +558,25 @@ function ouc_wall_restore(PDO $pdo, array $d): array
 /** une ligne « 🧩 Mur de la semaine » : le mur ouvert le plus proche (petite génération), qui change chaque semaine */
 function ouc_semaine_rows(PDO $pdo): array
 {
-    try { $d = ouc_walls_data($pdo, ['gen' => 10]); } catch (Throwable $_) { return []; }
+    $plan = [];
+    foreach (ouc_plan_week_all($pdo) as $x) { // 🧭 les étapes du plan mises dans ma semaine (les fiches confidentielles : jamais en consultation)
+        $s = $pdo->prepare('SELECT first_name, last_name, COALESCE(is_private,0) AS priv FROM persons WHERE id=?'); $s->execute([(int) $x['pid']]); $p = $s->fetch(PDO::FETCH_ASSOC);
+        if (!$p || ((int) $p['priv'] === 1 && function_exists('kiosk_state') && !empty(kiosk_state()['on']))) { continue; }
+        $name = trim($p['first_name'] . ' ' . $p['last_name']);
+        $plan[] = ['key' => 'ouplan:' . (int) $x['pid'] . ':' . $x['tip'], 'sort' => 'piste', 'urgency' => 'week', 'badge' => i18n_t('🧭 Plan de recherche'),
+            'title' => i18n_t('{name} : {step}', ['name' => $name, 'step' => (string) $x['title']]), 'detail' => (string) ($x['why'] ?? ''),
+            'person_id' => (int) $x['pid'], 'open' => ['kind' => 'ou_chercher', 'id' => (int) $x['pid']], 'done_label' => i18n_t('Étape faite'), 'snooze' => 'mark'];
+    }
+    try { $d = ouc_walls_data($pdo, ['gen' => 10]); } catch (Throwable $_) { return $plan; }
     $open = array_values(array_filter($d['items'] ?? [], static fn($w) => in_array($w['status'], ['open', 'progress'], true)));
-    if (!$open) { return []; }
+    if (!$open) { return $plan; }
     $week = (int) date('oW');
     // les murs « en cours » d'abord ; parmi les 8 premiers, un par semaine (le même toute la semaine)
     usort($open, static fn($a, $b) => [($a['status'] === 'progress') ? 0 : 1, $a['generation'] ?? 99, $a['sosa'] ?? PHP_INT_MAX] <=> [($b['status'] === 'progress') ? 0 : 1, $b['generation'] ?? 99, $b['sosa'] ?? PHP_INT_MAX]);
     $pool = array_slice($open, 0, 8);
     $w = $pool[$week % count($pool)];
     $title = ['both' => 'Mur de brique : {name} — chercher ses deux parents', 'father' => 'Mur de brique : {name} — chercher son père', 'mother' => 'Mur de brique : {name} — chercher sa mère'][$w['missing']] ?? 'Mur de brique : {name} — chercher ce qui manque';
-    return [['key' => 'mur:' . (int) $w['person_id'] . ':' . $week, 'sort' => 'piste', 'urgency' => 'week', 'badge' => i18n_t('🧩 Mur de la semaine'),
+    return [...$plan, ['key' => 'mur:' . (int) $w['person_id'] . ':' . $week, 'sort' => 'piste', 'urgency' => 'week', 'badge' => i18n_t('🧩 Mur de la semaine'),
         'title' => i18n_t($title, ['name' => $w['name']]),
         'detail' => implode(' · ', array_filter([$w['sosa'] ? 'Sosa ' . $w['sosa'] : '', $w['generation'] ? i18n_t('génération {n}', ['n' => $w['generation']]) : '', i18n_t('🌍 Où chercher ? te propose les sites à consulter')])),
         'person_id' => (int) $w['person_id'], 'open' => ['kind' => 'murs', 'id' => (int) $w['person_id']], 'done_label' => i18n_t('Piste faite'), 'snooze' => 'mark']];

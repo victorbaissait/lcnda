@@ -8,6 +8,10 @@
  *    demande seulement (lib/ou_chercher_openarch.php : réponses gardées 30 jours, pas plus de 3 requêtes par seconde) ; chaque
  *    acte : type, date, lieu, archive, personnes de l'acte, « ↗ Voir l'acte », « ＋ Ajouter comme source » ou « …et un
  *    événement à vérifier » (↶ Annuler), « ✗ Pas lui » (↶). Jamais de fusion automatique.
+ *  - 🗓 « Dans ma semaine » sur chaque étape du plan : elle part dans « Ma semaine de recherche » (POST ou_chercher_plan_semaine, ↶) ;
+ *  - 🗓 en France, les périodes en ligne des Archives de SES départements (sourcées) sous « Les registres de ses pays » ;
+ *  - la fenêtre d'un 🧩 mur de brique reçoit aussi Open Archives (mountWall).
+ * Consultation et invité : ni Open Archives ni « Dans ma semaine » ; personne vivante ou confidentielle : jamais Open Archives.
  * Branché par ext.ouChercher.afterRedraw (heritage-ou-chercher.js) : rien à changer ailleurs.
  */
 (() => {
@@ -26,6 +30,7 @@
     const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch (_) { return d; } };
     const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
     const PLAN_N = 4;
+    const ro = () => document.body.classList.contains('is-kiosk') || document.documentElement.classList.contains('base-readonly') || !!window.LCNDA_GUEST; // consultation, invité : rien ne s'écrit, rien ne part
     const STATE = new Map(); // personne → état d'Open Archives (formulaire, résultats, actes ouverts)
     const BODY = new WeakMap(); // corps de la page → affichage (view de heritage-ou-chercher.js)
 
@@ -42,14 +47,23 @@
         if (!tips.length) return '';
         const all = lsGet('genealogie-ouc-plan-tout', '0') === '1';
         const shown = all ? tips : tips.slice(0, PLAN_N);
+        const week = new Set(Array.isArray(view.data?.raw?.plan_week) ? view.data.raw.plan_week : []);
         const li = t => {
             const href = t.site ? siteHref(view, t.site) : '';
-            const act = t.oa ? `<button type="button" class="button small secondary" data-oa-jump>${esc(i18n('↓ Chercher ici'))}</button>`
-                : href ? `<a class="button small secondary" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(i18n('↗ Ouvrir'))}</a>` : '';
+            const act = (t.oa ? `<button type="button" class="button small secondary" data-oa-jump>${esc(i18n('↓ Chercher ici'))}</button>`
+                : href ? `<a class="button small secondary" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(i18n('↗ Ouvrir'))}</a>` : '')
+                + (ro() ? '' : week.has(t.id) ? `<button type="button" class="button small secondary is-on" data-ouc-week="${esc(t.id)}" aria-pressed="true" title="${esc(i18n('Retirer de « 🗓 Ma semaine de recherche »'))}">✓ ${esc(i18n('Dans ma semaine'))}</button>`
+                    : `<button type="button" class="button small secondary" data-ouc-week="${esc(t.id)}" aria-pressed="false" title="${esc(i18n('Ajouter cette étape à « 🗓 Ma semaine de recherche »'))}">🗓 ${esc(i18n('Dans ma semaine'))}</button>`);
             return `<li class="ouc-tip"><span class="ouc-ico" aria-hidden="true">${esc(t.icon)}</span><div class="ouc-main"><div class="ouc-name"><b>${esc(t.title)}</b>${t.period ? ` <span class="ouc-period">🗓 ${esc(t.period)}</span>` : ''} ${accessBadge(t.access)}</div><div class="ouc-why">${esc(t.why)}</div></div><div class="ouc-acts">${act}</div></li>`;
         };
         return `<section class="ouc-plan" aria-label="${esc(i18n('Ton plan de recherche'))}"><h3>🧭 ${esc(i18n('Ton plan de recherche'))} <small class="muted">${esc(i18n('ce qui manque, et où ça a le plus de chances d’être'))}</small></h3>
             <ul class="ouc-list">${shown.map(li).join('')}</ul>${tips.length > PLAN_N ? `<button type="button" class="link-button" data-ouc-plan-all>${esc(all ? i18n('Moins de conseils') : i18n('Tous les conseils ({n})', {n: tips.length}))}</button>` : ''}</section>`;
+    }
+    /** 🗓 en France : ce que les Archives de SES départements ont mis en ligne (périodes sourcées, ✓ vérifié ou à confirmer) */
+    function deptsHtml(g) {
+        if (!g.depts?.length) return '';
+        return `<div class="ouc-depts" data-ouc-depts><h5>🗓 ${esc(i18n('En ligne aux Archives de ses départements'))}</h5>${g.depts.map(d => `<p class="ouc-dept"><b>${esc(d.name)} (${esc(d.code)})</b>${d.site ? ` <a class="link-button" href="${esc(d.site)}" target="_blank" rel="noopener noreferrer">${esc(i18n('↗ Le site'))}</a>` : ''}<br>${d.items.map(a => `<span class="ouc-dact">${esc(a.label)} : <b>${esc(a.period)}</b>${a.verified ? '' : ` <small class="muted">(${esc(i18n('à confirmer'))})</small>`} <a class="srca" href="${esc(a.source)}" target="_blank" rel="noopener noreferrer" title="${esc(i18n('La source, vérifiée le {d}', {d: a.checked || '?'}))}" aria-label="${esc(i18n('La source'))}">↗</a></span>`).join(' · ')}</p>`).join('')}
+            <p class="ui-hint">${esc(i18n('D’après la table des « 🏛 Actes en ligne aux archives » (Réglages), chaque période avec sa source.'))}</p></div>`;
     }
     function guidesHtml(view) {
         if (!M()) return '';
@@ -58,7 +72,7 @@
         const open = lsGet('genealogie-ouc-registres', '0') === '1';
         return `<details class="ouc-guides" data-ouc-guides ${open ? 'open' : ''}><summary>📖 ${esc(i18n('Les registres de ses pays'))} <small class="muted">${esc(gs.map(g => `${g.flag} ${i18n(g.name)}`).join(' · '))}</small></summary>
             ${gs.map(g => `<section class="ouc-guide"><h4>${esc(g.flag)} ${esc(i18n(g.name))} <a class="link-button" href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">${esc(i18n('↗ Le site'))}</a> <a class="link-button" href="${esc(g.wiki)}" target="_blank" rel="noopener noreferrer">${esc(i18n('↗ Mode d’emploi du pays (FamilySearch Wiki)'))}</a></h4>
-                <table class="ouc-reg"><thead><tr><th>${esc(i18n('Registre'))}</th><th>${esc(i18n('Période'))}</th><th>${esc(i18n('Où'))}</th></tr></thead><tbody>${g.items.map(it => `<tr class="${it.inLife ? 'is-life' : ''}"><td>${esc(i18n(it.name))}${it.inLife ? ` ${badge(i18n('pendant sa vie'), 'blue')}` : ''}</td><td class="ouc-nowrap">${esc(it.period)}</td><td>${accessBadge(it.access)} <span class="muted">${esc(i18n(it.where))}</span></td></tr>`).join('')}</tbody></table></section>`).join('')}
+                <table class="ouc-reg"><thead><tr><th>${esc(i18n('Registre'))}</th><th>${esc(i18n('Période'))}</th><th>${esc(i18n('Où'))}</th></tr></thead><tbody>${g.items.map(it => `<tr class="${it.inLife ? 'is-life' : ''}"><td>${esc(i18n(it.name))}${it.inLife ? ` ${badge(i18n('pendant sa vie'), 'blue')}` : ''}</td><td class="ouc-nowrap">${esc(it.period)}</td><td>${accessBadge(it.access)} <span class="muted">${esc(i18n(it.where))}</span></td></tr>`).join('')}</tbody></table>${deptsHtml(g)}</section>`).join('')}
             <p class="ui-hint">${esc(i18n('Dates générales : elles changent d’une région à l’autre. Le mode d’emploi du pays donne le détail.'))}</p></details>`;
     }
 
@@ -69,7 +83,7 @@
         const pid = view.pid;
         if (!STATE.has(pid)) {
             const ctx = view.res.ctx, by = ctx.by || 0, dy = ctx.deathKnown ? ctx.dy : (by ? by + 90 : 0);
-            const abroad = ['nl', 'be', 'de', 'lu'].some(c => ctx.countries.has(c));
+            const abroad = ['nl', 'be', 'de', 'lu', 'sr', 'id'].some(c => ctx.countries.has(c));
             STATE.set(pid, {open: abroad, f: {first: (ctx.first || '').split(/[\s,]+/)[0] || '', last: ctx.last || '', y1: by ? by - 5 : '', y2: dy ? dy + 5 : '', type: '', place: '', how: 'exact', with: ''},
                 res: null, loading: false, err: '', rec: {}, openRec: new Set(), showNo: false, kin: null});
         }
@@ -121,10 +135,11 @@
         return head + (k.list.length ? `<ul class="ouc-list">${k.list.map(x => oaRowHtml(st, x)).join('')}</ul>` : A().empty ? A().empty('Aucun acte avec ces critères.', {icon: '📜', hint: 'Essaie « Sons voisins », élargis les années ou enlève le lieu.'}) : '') + more + noHtml;
     }
     function oaHtml(view) {
-        if (!O()) return '';
+        if (!O() || ro()) return ''; // consultation, invité : rien ne part vers Open Archives
+        if (view.res?.ctx?.living === 'living' || view.res?.ctx?.private) return `<p class="ui-hint ouc-oa-off" data-ouc-oa-off>🇳🇱🇧🇪 ${esc(i18n('Open Archives : rien n’est envoyé pour une personne vivante ou une fiche confidentielle.'))}</p>`;
         const st = stateOf(view);
         const hist = st.res?.history || [];
-        return `<details class="ouc-oa" data-ouc-oa ${st.open ? 'open' : ''}><summary>🇳🇱🇧🇪 <b>${esc(i18n('Open Archives'))}</b> <small class="muted">${esc(i18n('chercher ici dans les actes indexés : Pays-Bas, Belgique, une partie de l’Allemagne, Suriname…'))}</small></summary>
+        return `<details class="ouc-oa" data-ouc-oa ${st.open ? 'open' : ''}><summary>🇳🇱🇧🇪 <b>${esc(i18n('Open Archives'))}</b> <small class="muted">${esc(i18n('chercher ici dans les actes indexés : Pays-Bas, Belgique, une partie de l’Allemagne, Suriname, Indonésie…'))}</small></summary>
             <p class="ouc-intro">${esc(i18n('Une recherche seulement quand tu cliques ; la réponse est gardée 30 jours. Rien n’est ajouté à la fiche sans ton clic, et tout ajout est marqué « à vérifier ».'))}</p>
             ${oaFormHtml(view, st)}
             ${hist.length ? `<p class="ouc-oa-hist muted">✓ ${esc(i18n('Déjà cherché :'))} ${hist.slice(0, 4).map(h => `${esc(h.query)} <small>(${esc(i18n('{n} actes', {n: h.found}))}, ${esc(String(h.date).slice(0, 10))})</small>`).join(' · ')}</p>` : ''}
@@ -140,8 +155,9 @@
         const neu = tmp.firstElementChild; if (wasOpen) neu.open = true;
         sec.replaceWith(neu);
     }
+    /** form : le <form>, ou la section Open Archives quand elle est dans une fenêtre (un <form> dans le <form> de la fenêtre n'existe pas) */
     function readForm(form, st) {
-        const d = Object.fromEntries(new FormData(form).entries());
+        const d = {}; form.querySelectorAll('[name]').forEach(x => { d[x.name] = x.value; });
         st.f = {first: String(d.first || '').trim(), last: String(d.last || '').trim(), y1: Number(d.y1) || '', y2: Number(d.y2) || '', type: String(d.type || ''), place: String(d.place || ''), how: String(d.how || 'exact'), with: String(d.with || '')};
     }
     async function search(body, {fresh = false, start = 0} = {}) {
@@ -180,7 +196,7 @@
         st.res.marks = {...st.res.marks, [key]: {verdict: 'added', batch: r.batch}};
         repaint(body);
         const extra = (r.notes || []).length ? ` (${r.notes.join(' ; ')})` : '';
-        A().undoToast(i18n(r.event_ids?.length ? '＋ Source et événement « à vérifier » ajoutés à sa fiche{extra}' : '＋ Source « à vérifier » ajoutée à sa fiche{extra}', {extra}), {undo: async () => {
+        A().undoToast(i18n(r.event_ids?.length || r.family_event_ids?.length ? '＋ Source et événement « à vérifier » ajoutés à sa fiche{extra}' : '＋ Source « à vérifier » ajoutée à sa fiche{extra}', {extra}), {undo: async () => {
             await post('ou_chercher_openarch_undo', {batch: r.batch});
             const m = {...st.res.marks}; delete m[key]; st.res.marks = m; repaint(body);
         }});
@@ -199,6 +215,28 @@
         if (verdict === 'no') A().undoToast(i18n('✗ Écarté : ce n’est pas cette personne.'), {undo: async () => { await post('ou_chercher_openarch_mark', {person_id: view.pid, key, verdict: ''}); set(''); }});
     }
 
+    /* ═════════════════════ 🗓 une étape du plan → « Ma semaine de recherche » (↶ Annuler) ═════════════════════ */
+    async function toggleWeek(body, id) {
+        const view = BODY.get(body); if (!view || ro()) return;
+        const t = (M()?.tips(view.res.ctx) || []).find(x => x.id === id); if (!t) return;
+        const raw = view.data.raw, list = Array.isArray(raw.plan_week) ? raw.plan_week : (raw.plan_week = []);
+        const on = !list.includes(id), body0 = {person_id: view.pid, tip: id, title: t.title, why: t.why};
+        const set = v => { raw.plan_week = v ? [...new Set([...(raw.plan_week || []), id])] : (raw.plan_week || []).filter(x => x !== id); view.redraw?.(); };
+        try { const r = await post('ou_chercher_plan_semaine', {...body0, op: on ? 'add' : 'remove'}); if (r?.error) throw new Error(r.error); } catch (e) { A().toast(e.message, 'error'); return; }
+        set(on);
+        A().undoToast(i18n(on ? '🗓 « {t} » ajouté à ta semaine de recherche' : '« {t} » retiré de ta semaine de recherche', {t: t.title}), {undo: async () => { await post('ou_chercher_plan_semaine', {...body0, op: on ? 'remove' : 'add'}); set(!on); }});
+    }
+
+    /* ═════════════════════ 🧩 la fenêtre d'un mur de brique : Open Archives aussi ═════════════════════ */
+    function mountWall(view, box) {
+        if (!view?.res || !box?.isConnected || !O()) return;
+        BODY.set(box, view); loadKin(box);
+        const html = oaHtml(view); if (!html) return;
+        box.querySelector('[data-ouc-wall-oa]')?.remove();
+        box.insertAdjacentHTML('beforeend', `<div class="ouc-plus ouc-wall-oa" data-ouc-wall-oa>${html}</div>`);
+        if (!box.dataset.oucPlusWired) { box.dataset.oucPlusWired = '1'; wire(box); }
+    }
+
     /* ═════════════════════ branchement sur la page ═════════════════════ */
     function afterRedraw(view, body) {
         if (!view?.res || !body) return;
@@ -211,6 +249,11 @@
     }
     function wire(body) {
         body.addEventListener('submit', e => { const f = e.target.closest?.('[data-oa-form]'); if (!f) return; e.preventDefault(); const st = stateOf(BODY.get(body)); readForm(f, st); search(body); });
+        body.addEventListener('keydown', e => { // Entrée dans une case d'Open Archives, dans une fenêtre : chercher (pas fermer la fenêtre)
+            if (e.key !== 'Enter' || !e.target.matches?.('input') || e.target.closest('form[data-oa-form]')) return;
+            const sec = sectionOf(e.target); if (!sec) return;
+            e.preventDefault(); readForm(sec, stateOf(BODY.get(body))); search(body);
+        });
         body.addEventListener('toggle', e => {
             const t = e.target;
             if (t.matches?.('[data-ouc-oa]')) { const v = BODY.get(body); if (v) stateOf(v).open = t.open; }
@@ -221,8 +264,11 @@
             const t = e.target;
             if (t.closest('[data-ouc-plan-all]')) { lsSet('genealogie-ouc-plan-tout', lsGet('genealogie-ouc-plan-tout', '0') === '1' ? '0' : '1'); BODY.get(body)?.redraw?.(); return; }
             if (t.closest('[data-oa-jump]')) { const sec = body.querySelector('[data-ouc-oa]'); if (sec) { sec.open = true; stateOf(BODY.get(body)).open = true; sec.scrollIntoView({block: 'start', behavior: 'smooth'}); sec.querySelector('[data-oa-go]')?.focus(); } return; }
+            const wk = t.closest('[data-ouc-week]'); if (wk) { toggleWeek(body, wk.dataset.oucWeek); return; }
             if (!sectionOf(t)) return;
             const st = stateOf(BODY.get(body));
+            const go = t.closest('[data-oa-go]');
+            if (go && !go.closest('form[data-oa-form]')) { e.preventDefault(); readForm(sectionOf(go), st); search(body); return; } // 🧩 dans la fenêtre d'un mur
             if (t.closest('[data-oa-fresh]')) { search(body, {fresh: true, start: st.res?.query?.start || 0}); return; }
             if (t.closest('[data-oa-next]')) { search(body, {start: (st.res?.query?.start || 0) + 100}); return; }
             const row = t.closest('[data-oa-key]'); if (!row) return;
@@ -242,5 +288,5 @@
     }
     const oc = ext.ouChercher = ext.ouChercher || {};
     (oc.afterRedraw = oc.afterRedraw || []).push(afterRedraw);
-    oc.plus = {planHtml, guidesHtml, oaHtml, search, stateOf};
+    oc.plus = {planHtml, guidesHtml, oaHtml, search, stateOf, mountWall, toggleWeek, deptsHtml};
 })();

@@ -18,7 +18,9 @@ declare(strict_types=1);
  *
  *  - ouc_oa_search()  GET ou_chercher_openarch&id=&y1=&y2=&type=&place=&start=&fresh=
  *  - ouc_oa_record()  GET ou_chercher_openarch_record&archive=&identifier=   (les personnes de l'acte, la référence, le scan)
- *  - ouc_oa_add()     POST ou_chercher_openarch_add {person_id, archive, identifier, pid, mode: source|event} → {batch}
+ *  - ouc_oa_add()     POST ou_chercher_openarch_add {person_id, archive, identifier, pid, mode: source|event} → {batch} ; un mariage
+ *                     va dans l'union avec le conjoint nommé dans l'acte (événement de famille « doute »), jamais deviné
+ * Mode consultation et appareil invité : aucune recherche, aucun acte lu (ouc_oa_no_kiosk).
  *  - ouc_oa_undo()    POST ou_chercher_openarch_undo {batch}
  *  - ouc_oa_mark()    POST ou_chercher_openarch_mark {person_id, key, verdict: no|''} (« ✗ Pas lui », ↶)
  * Essais : GENEALOGY_TEST=1 + LCNDA_TEST_OPENARCH_DIR (search.json, show-<archive>-<identifier>.json) à la place du réseau.
@@ -156,6 +158,7 @@ function ouc_oa_person(PDO $pdo, int $pid): array
 function ouc_oa_search(PDO $pdo, array $g): array
 {
     ouc_oa_schema($pdo);
+    ouc_oa_no_kiosk();
     $pid = safe_int($g['id'] ?? 0);
     $p = ouc_oa_person($pdo, $pid);
     if ($p['living'] === 'living') { throw new RuntimeException(i18n_t('Personne vivante : rien n’est envoyé à un site extérieur.')); }
@@ -260,8 +263,15 @@ function ouc_oa_date(mixed $d): array
 function ouc_oa_list(mixed $v): array { return is_array($v) ? (array_is_list($v) ? $v : [$v]) : []; }
 
 /** GET ou_chercher_openarch_record : l'acte, lu et rangé (gardé 30 jours lui aussi) */
+/** en mode consultation et pour un appareil invité du réseau local (kiosk_state) : rien ne part vers Open Archives */
+function ouc_oa_no_kiosk(): void
+{
+    if (function_exists('kiosk_state') && !empty(kiosk_state()['on'])) { throw new RuntimeException(i18n_t('Mode consultation ou appareil invité : rien n’est envoyé à Open Archives.')); }
+}
+
 function ouc_oa_record(PDO $pdo, array $g): array
 {
+    ouc_oa_no_kiosk();
     $arch = preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($g['archive'] ?? '')) ?? '';
     $id = preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($g['identifier'] ?? '')) ?? '';
     if ($arch === '' || $id === '') { throw new LcndaBadInput('Acte inconnu.'); }
@@ -331,7 +341,7 @@ function ouc_oa_add(PDO $pdo, array $d): array
     if ($rec['persons']) { $lines[] = i18n_t('Personnes de l’acte :') . "\n" . implode("\n", array_map(static fn($p) => '- ' . $p['name'] . ($p['role'] ? ' — ' . $p['role'] : '') . ($p['birth'] ? ', ' . i18n_t('né(e) {d}', ['d' => $p['birth']]) : '') . ($p['age'] ? ', ' . $p['age'] . ' ans' : '') . ($p['profession'] ? ', ' . $p['profession'] : ''), array_slice($rec['persons'], 0, 30))); }
     if ($rec['source']['scan'] !== '') { $lines[] = i18n_t('Image de l’acte : {url}', ['url' => $rec['source']['scan']]); }
     $lines[] = i18n_t('Données : {archive}, via Open Archives (openarchieven.nl).', ['archive' => $archive]);
-    $ids = ['sources' => [], 'source_links' => [], 'events' => []];
+    $ids = ['sources' => [], 'source_links' => [], 'events' => [], 'family_events' => []];
     $notes = [];
     $batch = 'oa-' . bin2hex(random_bytes(6));
     $own = !$pdo->inTransaction(); // api.php ouvre déjà une transaction pour chaque écriture
@@ -345,7 +355,26 @@ function ouc_oa_add(PDO $pdo, array $d): array
         if ($mode === 'event') {
             $tag = $ev['tag'];
             if (!$who || !$who['main']) { $notes[] = i18n_t('la personne n’est pas le sujet de cet acte : seule la source est ajoutée'); }
-            elseif ($tag === '' || $tag === 'MARR') { $notes[] = $tag === 'MARR' ? i18n_t('un mariage se range dans son union : seule la source est ajoutée') : i18n_t('type d’acte inconnu : seule la source est ajoutée'); }
+            elseif ($tag === 'MARR') { // 💍 un mariage : l'événement va dans son union avec le conjoint NOMMÉ dans l'acte (jamais deviné), marqué « doute »
+                $fam = ouc_oa_marriage_family($pdo, $pid, $rec['persons'], $who);
+                if (!$fam['id']) { $notes[] = $fam['why']; }
+                else {
+                    $has = $pdo->prepare("SELECT count(*) FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.family_id=? AND t.gedcom_tag='MARR'"); $has->execute([$fam['id']]);
+                    if ((int) $has->fetchColumn()) { $notes[] = i18n_t('leur union a déjà un mariage : gardé tel quel, seule la source est ajoutée'); }
+                    else {
+                        $type = $pdo->query("SELECT id FROM event_types WHERE gedcom_tag='MARR' ORDER BY (scope='family') DESC, id LIMIT 1"); $typeId = (int) $type->fetchColumn();
+                        if ($typeId) {
+                            $e = add_event($pdo, ['event_scope' => 'family', 'family_id' => $fam['id'], 'event_type_id' => $typeId, 'date_text' => $ev['date'] !== '' ? $ev['date'] : ($ev['year'] ? (string) $ev['year'] : ''), 'place_name' => $ev['place'], 'country' => '',
+                                'description' => mb_substr(i18n_t('D’après {what} (Open Archives) — à vérifier', ['what' => $rec['source']['type'] ?: 'un acte']), 0, 500), 'fact_confidence' => 'doubt',
+                                'confidence_origin' => 'Open Archives — ' . $archive, 'research_note' => i18n_t('À vérifier : trouvé dans Open Archives, pas encore confronté à l’acte original.')]);
+                            $eid = (int) ($e['id'] ?? 0);
+                            if ($eid) { $ids['family_events'][] = $eid; $link->execute(['event', $eid, $sid, mb_substr($rec['source']['reference'], 0, 120), '', i18n_t('À vérifier (Open Archives)')]); $ids['source_links'][] = (int) $pdo->lastInsertId();
+                                $notes[] = i18n_t('mariage ajouté à son union avec {name}, marqué « doute »', ['name' => $fam['name']]); }
+                        }
+                    }
+                }
+            }
+            elseif ($tag === '') { $notes[] = i18n_t('type d’acte inconnu : seule la source est ajoutée'); }
             else {
                 $has = $pdo->prepare('SELECT count(*) FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=? AND t.gedcom_tag=?'); $has->execute([$pid, $tag]);
                 if ($tag !== 'RESI' && (int) $has->fetchColumn()) { $notes[] = i18n_t('sa fiche a déjà cet événement : gardé tel quel, seule la source est ajoutée'); }
@@ -368,7 +397,28 @@ function ouc_oa_add(PDO $pdo, array $d): array
         if (function_exists('log_change')) { log_change($pdo, 'person', $pid, 'update', 'Open Archives : source ajoutée (à vérifier) — ' . $what); }
         if ($own) { $pdo->commit(); }
     } catch (Throwable $e) { if ($own && $pdo->inTransaction()) { $pdo->rollBack(); } throw $e; }
-    return ['batch' => $batch, 'source_id' => $ids['sources'][0], 'event_ids' => $ids['events'], 'notes' => $notes, 'what' => $what, 'prev_mark' => $prev];
+    return ['batch' => $batch, 'source_id' => $ids['sources'][0], 'event_ids' => $ids['events'], 'family_event_ids' => $ids['family_events'], 'notes' => $notes, 'what' => $what, 'prev_mark' => $prev];
+}
+
+/** 💍 l'union où ranger un mariage trouvé : celle de la personne avec le conjoint NOMMÉ dans l'acte (l'autre marié : même nom de famille,
+ *  même premier prénom, sans accents ni majuscules) → {id, name, why} ; id = 0 quand rien ne correspond (seule la source est alors ajoutée) */
+function ouc_oa_marriage_family(PDO $pdo, int $pid, array $persons, ?array $who): array
+{
+    $fold = static function (string $x): string { $x = mb_strtolower($x); if (class_exists('Normalizer')) { $x = (string) preg_replace('/\p{Mn}/u', '', (string) Normalizer::normalize($x, Normalizer::FORM_D)); } return trim((string) preg_replace('/[^a-z]+/', ' ', $x)); };
+    $spouseRoles = ['bruid', 'bruidegom', 'mariée', 'mariee', 'marié', 'marie'];
+    $other = null;
+    foreach ($persons as $p) { if ($who && $p['pid'] === $who['pid']) { continue; } if (in_array(mb_strtolower((string) $p['role_raw']), $spouseRoles, true) || in_array(mb_strtolower((string) $p['role']), $spouseRoles, true)) { $other = $p; break; } }
+    if (!$other) { return ['id' => 0, 'name' => '', 'why' => i18n_t('l’acte ne nomme pas son conjoint : seule la source est ajoutée')]; }
+    $oLast = $fold((string) $other['last']); $oFirst = explode(' ', $fold((string) $other['first']))[0] ?? '';
+    $s = $pdo->prepare('SELECT f.id, p.first_name, p.last_name FROM families f JOIN persons p ON p.id = CASE WHEN f.partner1_id=? THEN f.partner2_id ELSE f.partner1_id END WHERE f.partner1_id=? OR f.partner2_id=?');
+    $s->execute([$pid, $pid, $pid]);
+    $hits = [];
+    foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $f) {
+        $l = $fold((string) $f['last_name']); $fi = explode(' ', $fold((string) $f['first_name']))[0] ?? '';
+        if ($oLast !== '' && $l === $oLast && ($oFirst === '' || $fi === $oFirst)) { $hits[] = ['id' => (int) $f['id'], 'name' => trim($f['first_name'] . ' ' . $f['last_name'])]; }
+    }
+    if (count($hits) !== 1) { return ['id' => 0, 'name' => '', 'why' => i18n_t('son union avec {name} n’est pas dans l’arbre : seule la source est ajoutée', ['name' => (string) $other['name']])]; }
+    return $hits[0] + ['why' => ''];
 }
 
 /** POST ou_chercher_openarch_undo : retire la source, ses liens et l'événement ajoutés (s'ils sont encore là) */
@@ -387,6 +437,10 @@ function ouc_oa_undo(PDO $pdo, array $d): array
         foreach (array_map('intval', $ids['events'] ?? []) as $id) {
             foreach (['media_links', 'source_links', 'notes'] as $t) { try { $pdo->prepare("DELETE FROM $t WHERE entity_type='event' AND entity_id=?")->execute([$id]); } catch (Throwable $_) {} }
             $pdo->prepare('DELETE FROM events WHERE id=? AND person_id=?')->execute([$id, $pid]);
+        }
+        foreach (array_map('intval', $ids['family_events'] ?? []) as $id) { // 💍 le mariage rangé dans l'union
+            foreach (['media_links', 'source_links', 'notes'] as $t) { try { $pdo->prepare("DELETE FROM $t WHERE entity_type='event' AND entity_id=?")->execute([$id]); } catch (Throwable $_) {} }
+            $pdo->prepare('DELETE FROM events WHERE id=? AND family_id IN (SELECT id FROM families WHERE partner1_id=? OR partner2_id=?)')->execute([$id, $pid, $pid]);
         }
         foreach (array_map('intval', $ids['sources'] ?? []) as $id) {
             $n = $pdo->prepare('SELECT count(*) FROM source_links WHERE source_record_id=?'); $n->execute([$id]);

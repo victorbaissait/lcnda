@@ -254,10 +254,13 @@
         if (!top.length) return '';
         return `<div class="ouc-shortcuts" role="group" aria-label="${esc(i18n('Ouvrir la page filtrée sur une sorte de source'))}">${top.map(s => `<button type="button" class="ouc-chip${s.profile ? ' is-profile' : ''}" data-ouc-short="${esc(s.id)}" data-ouc-pid="${pid}">${esc(s.profile ? `${s.icon} ${i18n(SHORT_ALL[s.id] || s.short)}` : sortName(s))} <small>${s.n}</small></button>`).join('')}${rest.length ? `<button type="button" class="ouc-chip is-more" data-ouc-short-more="${pid}" title="${esc(i18n('Les autres sortes'))}" aria-label="${esc(i18n('Les autres sortes'))}">⋯</button>` : ''}</div>`;
     }
-    /** 🧭 le premier conseil du plan de recherche (app-ou-chercher-monde.js) : ce qui manque, et où ça a le plus de chances d'être */
+    /** 🧭 le plan de recherche dans le bloc de la fiche (app-ou-chercher-monde.js) : ses 3 premières étapes — ce qui manque, et où ça a
+     *  le plus de chances d'être ; le plan entier (et « 🗓 Dans ma semaine ») sur la page */
+    const PLAN_BLOCK_N = 3;
     function topTipHtml(res, pid) {
-        const t = window.LCNDA_OUC_MONDE?.tips?.(res.ctx)?.[0]; if (!t) return '';
-        return `<p class="ouc-toptip">🧭 <b>${esc(t.title)}</b>${t.period ? ` <span class="ouc-period">🗓 ${esc(t.period)}</span>` : ''} — ${esc(t.why)} <button type="button" class="link-button" data-ouc-page="${pid}">${esc(i18n('Ton plan de recherche ↗'))}</button></p>`;
+        const all = window.LCNDA_OUC_MONDE?.tips?.(res.ctx) || [], ts = all.slice(0, PLAN_BLOCK_N); if (!ts.length) return '';
+        return `<div class="ouc-toptip ouc-blockplan" data-ouc-blockplan><p>🧭 <b>${esc(i18n('Ton plan de recherche'))}</b></p><ol>${ts.map(t => `<li><b>${esc(t.icon)} ${esc(t.title)}</b>${t.period ? ` <span class="ouc-period">🗓 ${esc(t.period)}</span>` : ''} — ${esc(t.why)}</li>`).join('')}</ol>
+            <button type="button" class="link-button" data-ouc-page="${pid}">${esc(all.length > ts.length ? i18n('Tout le plan ({n} étapes) ↗', {n: all.length}) : i18n('Ton plan de recherche ↗'))}</button></div>`;
     }
     /** le libellé d'un raccourci de profil : « Tout le militaire » */
     const SHORT_ALL = {militaire: 'Tout le militaire', marins: 'Tout pour un marin', emigration: 'Tout sur l’émigration', metiers: 'Tout sur son métier', notaires: 'Tout chez les notaires'};
@@ -615,6 +618,7 @@
                   <section><h4>✎ Note</h4><textarea class="ouc-note" data-ouc-note rows="4" maxlength="4000" placeholder="Ce que tu sais, ce que tu soupçonnes, où tu as déjà regardé…">${esc(wall.note || '')}</textarea><p class="ui-hint" data-ouc-note-hint>Gardée toute seule.</p>
                     <label class="ui-toggle"><input type="checkbox" data-ouc-manual ${wall.manual ? 'checked' : ''}><i></i>🧱 Je bloque ici (marqué à la main)</label></section>
                 </div>`;
+            try { ext.ouChercher?.plus?.mountWall?.(view, box); } catch (e) { console.error(e); } // 🇳🇱🇧🇪 Open Archives dans la fenêtre du mur (heritage-ou-chercher-plus.js)
         };
         try { await load(); view.redraw(); } catch (e) { box.innerHTML = UI().notice ? UI().notice('error', e.message) : esc(e.message); return; }
         let noteT = 0;

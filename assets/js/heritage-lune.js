@@ -248,7 +248,7 @@
         {id: 'lune_personne', icon: '🌒', label: T('La Lune et le ciel de sa vie (phases, éclipses)'), group: 'La personne', needs: ['person'], online: false, installed: () => !!L(), source: SRC,
             run: async (ctx, host) => {
                 const pid = Number(ctx?.person?.id || ctx?.id || ctx?.person) || 0; if (!pid || !L()) { host.innerHTML = ''; return false; }
-                let detail = ctx?.events ? {person: ctx.person || ctx, events: ctx.events} : null;
+                const pc = ctx?.person || ctx; let detail = pc?.person && Array.isArray(pc.events) ? pc : null; // 🔎 Ce qui le concerne donne la fiche entière (asPersonCtx)
                 if (!detail) { try { detail = await A().api('person', {id: pid}); } catch (_) { host.innerHTML = ''; return false; } }
                 details.set(pid, detail);
                 host.innerHTML = `<div class="lune-block" data-lune-host="${pid}" data-lune-done="1"></div>`; fill(host.firstElementChild);

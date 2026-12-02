@@ -896,6 +896,30 @@
         }, true);
         return box;
     }
+    /* ─── « 🧮 Compter dans ma base » ajouté sous le panneau propre d'un type qui compte (🎯 barres radiales superposées, 🌞 soleil
+     * hiérarchique…) : le bloc commun (ce qu'on compte, critères, groupe, période, regroupé par, séries, tri, N premiers, Autres, unité)
+     * et un bouton ; toRows(réponse, q) → les lignes du dessin (ou {rows, series}). La réponse : {rows: [{label, value} | {label, values}], series}. ─── */
+    const COUNT_FIELDS = ['what', 'distinct', 'rules', 'pop', 'period', 'by', 'series', 'more', 'sort', 'limit', 'others', 'empty', 'unit'];
+    function countBlock(pane, kind, io, toRows, {fields = COUNT_FIELDS, after = null, title = ''} = {}) {
+        if (!pane || pane.querySelector('[data-dgo-count]')) return null;
+        const app = pane.querySelector('.h-dg-app') || pane, cfg = {fields, kind, period: 'event'};
+        const det = document.createElement('details'); det.className = 'h-dgo-count'; det.dataset.dgoCount = kind;
+        det.innerHTML = `<summary>${esc(i18n('🧮 Ou compter dans ma base (« Ce qu’on compte » : mesures, critères, groupe, période)'))}</summary>${html({...DEF, limit: 15}, cfg)}<button type="button" class="button small" data-dgo-countgo>${esc(i18n('Compter dans ma base'))}</button><p class="muted" data-dgo-countmsg aria-live="polite"></p>`;
+        (after && pane.querySelector(after)) ? pane.querySelector(after).after(det) : app.append(det);
+        const box = det.querySelector('[data-dgo-box]'), go = det.querySelector('[data-dgo-countgo]'), msg = det.querySelector('[data-dgo-countmsg]');
+        bind(box, {cfg});
+        go.addEventListener('click', async () => { if (!check(box)) return; current = box; const q = read(box); go.disabled = true; msg.textContent = i18n('Lecture de ta généalogie…');
+            try { const res = await count(q); if (res?.error) throw new Error(res.error); const got = toRows(res, q), rows = Array.isArray(got) ? got : got?.rows; if (!rows?.length) throw new Error(i18n('Rien à compter dans ta base.'));
+                const sp = io.spec(); sp.rows = rows.slice(0, 3000); if (!Array.isArray(got) && got.series) sp.series = got.series; sp.o = {...(sp.o || {}), title: String(summary(q, {...cfg, source: title})).slice(0, 90) || sp.o?.title}; io.apply(sp); msg.textContent = ''; }
+            catch (e) { msg.textContent = '⚠️ ' + (e.message || e); } finally { go.disabled = false; } });
+        return box;
+    }
+    /** la réponse de « Compter dans ma base » → [{label, values: [nombre…]}] et les noms des séries (une seule série : son nom) */
+    function countSeries(res) {
+        const names = res?.series?.length ? res.series : [res?.what ? (MBY.get(res.what)?.[1] || WHAT_SUM[res.what] || '') : ''];
+        const rows = (res?.rows || []).map(r => ({label: String(r.label ?? ''), values: Array.isArray(r.values) ? r.values.map(v => (v === null ? null : Number(v))) : [Number(r.value)]})).filter(r => r.label);
+        return {names: names.map(n => i18n(String(n))), rows};
+    }
     /** un réglage gardé → les paramètres d'api (sa mesure, ses critères, son groupe, sa période) */
     function savedParams(key) { const sv = savedGet(String(key || '').replace(/^saved:/, '')); if (!sv) return {}; const q = norm(sv.q);
         return {what: q.what, ...dgParams(q), ...(q.rules.length ? {rules: JSON.stringify(q.rules), match: q.match} : {}), ...(q.mval ? {mval: q.mval} : {}), ...(q.cert ? {cert: q.cert} : {})}; }
@@ -903,7 +927,7 @@
     if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('DOMContentLoaded', wireMaps);
 
     ext.diagramAppOpts = {MESURES, MG, OPS, CERT, SKEY, isMeasure, isPicked, mGroups, mLabel, byFor, unitsFor, loadMeta, combine, calcName, savedList, savedAdd, savedRename, savedDelete, savedGet, applyQ,
-        items, mapRows, mapFilters, savedParams, groupsHtml, aggBy, aggValue, unitOfOpt, realWhat, wireMap, wireMaps, adoptMap, wirePeople, adoptPeople, personMeasure, PEOPLE_MAPS, PEOPLE_CFG, MAPS, MAP_CFG, NO_FIG, get META() { return META; },
+        items, mapRows, mapFilters, savedParams, groupsHtml, aggBy, aggValue, unitOfOpt, realWhat, wireMap, wireMaps, adoptMap, wirePeople, adoptPeople, personMeasure, countBlock, countSeries, COUNT_FIELDS, PEOPLE_MAPS, PEOPLE_CFG, MAPS, MAP_CFG, NO_FIG, get META() { return META; },
         DEF, ORDER, PRESETS, FITS, fits, ruleText, rulesText, FROM_APPSTAT, WHAT, BY, POP, HELP, FAQ, norm, html, bind, read, check, refresh, summary, popText, periodText, params, dgParams, post, postOf, count, toSpec, extra, setCurrent, adopt,
         customFields, treeFields, multiSeries, yearsOf, fromYear, toYear, CUSTOM, TREE, get current() { return current; }};
 })();

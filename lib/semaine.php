@@ -372,6 +372,7 @@ function semaine_parse_key(string $key): array
     if (preg_match('/^manque:\d{1,10}:[a-z]{2,20}:\d{1,4}$/', $key)) { return ['manque', 0, '']; }
     if (preg_match('/^succ:(\d{1,10})$/', $key, $m)) { return ['succ', (int) $m[1], '']; } // ⚖️ échéance d'un dossier de succession
     if (preg_match('/^mur:\d{1,10}:\d{6}$/', $key)) { return ['mur', 0, '']; } // 🧩 mur de la semaine : une marque « fait »
+    if (preg_match('/^ouplan:\d{1,10}:[a-z0-9_]{2,40}$/', $key)) { return ['ouplan', 0, '']; } // 🧭 une étape du plan de recherche (lib/ou_chercher.php) : une marque « fait »
     if (preg_match('/^solidite:\d{1,10}:\d{1,10}:\d{6}$/', $key)) { return ['solidite', 0, '']; } // 🛡 lien fragile de la semaine : une marque « fait »
     if (preg_match('/^controle:[\p{L}\p{N}:_.,\- ]{1,160}$/u', $key)) { return ['controle', 0, '']; }
     throw new RuntimeException('Ligne inconnue.');
@@ -450,7 +451,7 @@ function semaine_mark(PDO $pdo, array $data): array
                 $prev['status'] = (string) $r['status']; $label = 'Demande résolue';
                 break;
             default: // hypothèse, recherche proposée, contrôle : une marque « fait »
-                $marks[$key] = ['s' => 'done', 'at' => $today, 't' => $title ?: $key, 'l' => ['hypo' => 'Hypothèse revue', 'manque' => 'Recherche faite', 'controle' => 'Alerte revue', 'mur' => 'Piste du mur faite', 'solidite' => 'Lien vérifié'][$sort] ?? 'Fait', 'o' => $open];
+                $marks[$key] = ['s' => 'done', 'at' => $today, 't' => $title ?: $key, 'l' => ['hypo' => 'Hypothèse revue', 'manque' => 'Recherche faite', 'controle' => 'Alerte revue', 'mur' => 'Piste du mur faite', 'ouplan' => 'Étape faite', 'solidite' => 'Lien vérifié'][$sort] ?? 'Fait', 'o' => $open];
                 semaine_marks_save($pdo, $marks);
                 return ['ok' => true, 'key' => $key, 'prev' => $prev, 'label' => i18n_t($marks[$key]['l'])]; // la marque garde le mot français, traduit à l'affichage
         }

@@ -88,6 +88,31 @@ const ctxOf = (country, by, extra = {}) => C.context({person: {gender: extra.gen
         assert.ok(C.rank([{key: 'matchid', label: 'INSEE'}], ctxOf('France', 1700, {missing: ['death']})).out.length === 1);
         assert.ok(C.rank([{key: 'matchid', label: 'INSEE'}], ctxOf('France', 1890, {events: [{tag: 'DEAT', year: 1950, place: 'X', country: 'France'}]})).out.length === 1, 'mort en 1950 : écarté');
     });
+    await t('Suriname et Indonésie : reconnus, Open Archives proposé (et les registres des esclaves avant 1863) ; leurs registres', () => {
+        assert.equal(C.canonCountry('Paramaribo, Suriname'), 'sr'); assert.equal(C.canonCountry('Batavia, Nederlandsch Indië'), 'id'); assert.equal(C.canonCountry('Indonésie'), 'id');
+        const sr = M.tips(ctxOf('Suriname', 1840, {missing: ['parents']})), id = M.tips(ctxOf('Indonésie', 1880, {missing: ['parents']}));
+        assert.ok(sr.some(x => x.id === 'openarch' && x.oa) && sr.some(x => x.id === 'sr_esclaves' && x.period === '1830–1863'), sr.map(x => x.id).join(','));
+        assert.ok(id.some(x => x.id === 'openarch' && x.oa) && !id.some(x => x.id === 'sr_esclaves'));
+        assert.ok(!M.tips(ctxOf('Suriname', 1900, {missing: ['parents']})).some(x => x.id === 'sr_esclaves'), 'né en 1900 : pas les registres des esclaves');
+        assert.equal(M.guide(ctxOf('Suriname', 1840))[0].code, 'sr'); assert.match(M.guide(ctxOf('Indonésie', 1880))[0].wiki, /Indonesia_Genealogy$/);
+    });
+    await t('guides : Pologne, Autriche-Hongrie, Scandinavie, Amérique latine — sites officiels https, périodes, mode d’emploi du pays', () => {
+        for (const c of ['pl', 'at', 'hu', 'cz', 'dk', 'se', 'no', 'fi', 'ar', 'br', 'mx', 'sr', 'id']) {
+            const G = M.GUIDES[c]; assert.ok(G && G.items.length >= 2, c); assert.match(G.url, /^https:\/\//, c);
+            const g = M.guide(ctxOf({pl: 'Pologne', at: 'Autriche', hu: 'Hongrie', cz: 'Tchéquie', dk: 'Danemark', se: 'Suède', no: 'Norvège', fi: 'Finlande', ar: 'Argentine', br: 'Brésil', mx: 'Mexique', sr: 'Suriname', id: 'Indonésie'}[c], 1850))[0];
+            assert.equal(g.code, c); assert.match(g.wiki, /^https:\/\/www\.familysearch\.org\/en\/wiki\/\w+_Genealogy$/, c);
+        }
+        assert.ok(M.GUIDES.hu.items.some(i => i.from === 1895 && /État civil/.test(i.name)), 'Hongrie : état civil de 1895');
+        assert.ok(M.GUIDES.se.items.some(i => /husförhörslängder/.test(i.name)), 'Suède : registres des examens');
+        assert.ok(!M.guide(ctxOf('Danemark', 1850, {gender: 'female'}))[0].items.some(i => /conscription/.test(i.name)), 'une femme : pas la conscription');
+    });
+    await t('périodes par département : la table des actes en ligne (sourcée) passe dans le guide de la France', () => {
+        const c = C.context({person: {gender: 'male', birth_year: 1850}, events: [{tag: 'BIRT', year: 1850, place: 'Tulle', country: 'France', dept: {code: '19', name: 'Corrèze', acts: {site: 'https://www.archives.correze.fr/', items: [{act: 'N', label: 'Naissances', from: null, until: 1922, source: 'https://example.org/l', checked: '2026-11-20', verified: true}, {act: 'BMS', label: 'Registres paroissiaux', from: 1600, until: null, source: 'https://example.org/l', checked: '2026-11-20', verified: false}]}}}]});
+        const fr = M.guide(c).find(g => g.code === 'fr');
+        assert.equal(fr.depts.length, 1); assert.equal(fr.depts[0].name, 'Corrèze'); assert.equal(fr.depts[0].site, 'https://www.archives.correze.fr/');
+        assert.deepEqual(fr.depts[0].items.map(a => a.period), ['jusqu’en 1922', 'depuis 1600']);
+        assert.deepEqual(M.guide(ctxOf('Belgique', 1850))[0].depts, [], 'hors de France : rien');
+    });
     const rows = [
         {key: 'aaa:1', name: 'Jan MAZAUD', role: 'Enfant', role_nl: 'Kind', type: 'Naissance', type_nl: 'Geboorte', year: 1850, place: 'Leuven', pid: 'Person11'},
         {key: 'aaa:2', name: 'Jan MAZAUD', role: 'Marié', role_nl: 'Bruidegom', type: 'Mariage', type_nl: 'Huwelijk', year: 1876, place: 'Brussel', pid: 'Person21'},
@@ -131,18 +156,26 @@ const ctxOf = (country, by, extra = {}) => C.context({person: {gender: extra.gen
         {'@pid': 'Person21', PersonName: {PersonNameFirstName: 'Jan', PersonNameLastName: 'MAZAUD'}}],
         [{PersonKeyRef: 'Person20', EventKeyRef: 'Event1', RelationType: 'Kind'}, {PersonKeyRef: 'Person21', EventKeyRef: 'Event1', RelationType: 'Vader'}], 'Geboorte')));
     const calls = () => (fs.existsSync(path.join(site, 'calls.log')) ? fs.readFileSync(path.join(site, 'calls.log'), 'utf8').trim().split('\n').filter(Boolean) : []);
-    const envFor = d => ({ ...process.env, GENEALOGY_DATA_DIR: d, GENEALOGY_MEDIA_DIR: path.join(d, 'media'), GENEALOGY_SKIP_REFERENCE: '1', GENEALOGY_TEST: '1', LCNDA_TEST_OPENARCH_DIR: site });
+    // 🗓 une table des actes en ligne d'essai (la vraie : config/archives-en-ligne.json)
+    fs.writeFileSync(path.join(tmp, 'ael.json'), JSON.stringify({format: 'lcnda-archives-en-ligne', departements: {19: {name: 'Corrèze', site: 'https://www.archives.correze.fr/', acts: {N: {until: 1922, source: 'https://example.org/limites', checked: '2026-11-20', verified: true}, BMS: {from: 1600, source: 'https://example.org/limites', checked: '2026-11-20'}}}}}));
+    // 💍 un mariage : Jan MAZAUD et Marie LACOMBE (leur union existe), puis Jan MAZAUD et Anna DURAND (pas dans l'arbre)
+    const marr = (id, bride) => ({Person: [{'@pid': 'Person1', PersonName: {PersonNameFirstName: 'Jan', PersonNameLastName: 'MAZAUD'}}, {'@pid': 'Person2', PersonName: bride}],
+        Event: {'@eid': 'Event1', EventType: 'Huwelijk', EventDate: {Year: '1876', Month: '05', Day: '12'}, EventPlace: {Place: 'Brussel'}}, RelationEP: [{PersonKeyRef: 'Person1', EventKeyRef: 'Event1', RelationType: 'Bruidegom'}, {PersonKeyRef: 'Person2', EventKeyRef: 'Event1', RelationType: 'Bruid'}],
+        Source: {SourceType: 'BS Huwelijk', SourceReference: {InstitutionName: 'Archives de test', DocumentNumber: id}}});
+    fs.writeFileSync(path.join(site, 'show-tst-M1.json'), JSON.stringify(marr('7', {PersonNameFirstName: 'Marie', PersonNameLastName: 'Lacombe'})));
+    fs.writeFileSync(path.join(site, 'show-tst-M2.json'), JSON.stringify(marr('8', {PersonNameFirstName: 'Anna', PersonNameLastName: 'DURAND'})));
+    const envFor = d => ({ ...process.env, GENEALOGY_DATA_DIR: d, GENEALOGY_MEDIA_DIR: path.join(d, 'media'), GENEALOGY_SKIP_REFERENCE: '1', GENEALOGY_TEST: '1', LCNDA_TEST_OPENARCH_DIR: site, LCNDA_ARCHIVES_EN_LIGNE: path.join(tmp, 'ael.json') });
     const seed = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', String.raw`
 require 'lib/paths.php';
 $p = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p = null;
 require 'lib/bootstrap.php'; $pdo = db();
 $t = fn($tag) => (int) $pdo->query("SELECT id FROM event_types WHERE gedcom_tag='$tag' LIMIT 1")->fetchColumn();
 $pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,is_start,living_status) VALUES(1,'Jan Pieter','MAZAUD','male',1,'deceased'),(2,'Marie','LACOMBE','female',0,'deceased'),(3,'Paul','DURAND','male',0,'living'),(4,'Karel','MAZAUD','male',0,'deceased')");
-$pdo->exec("INSERT INTO places(id,name,county,state,country,admin2_code) VALUES(1,'Leuven','Brabant','','Belgique',''),(2,'Brussel','Brabant','','Belgique','')");
+$pdo->exec("INSERT INTO places(id,name,county,state,country,admin2_code) VALUES(1,'Leuven','Brabant','','Belgique',''),(2,'Brussel','Brabant','','Belgique',''),(3,'Tulle','Corrèze','','France','')");
 $pdo->exec("INSERT INTO families(id,partner1_id,partner2_id) VALUES(1,1,2)");
 $pdo->exec("INSERT INTO family_children(family_id,child_id) VALUES(1,4)");
 $ev = $pdo->prepare('INSERT INTO events(scope,person_id,event_type_id,date_text,year,place_id) VALUES(?,?,?,?,?,?)');
-foreach ([[1,'MARR','1876',1876,2],[1,'RESI','1880',1880,1],[3,'BIRT','1990',1990,2],[4,'BIRT','1880',1880,1]] as [$pid,$tag,$dt,$y,$pl]) { $ev->execute(['person',$pid,$t($tag),$dt,$y,$pl]); }
+foreach ([[1,'MARR','1876',1876,2],[1,'RESI','1880',1880,1],[3,'BIRT','1990',1990,2],[4,'BIRT','1880',1880,1],[4,'RESI','1910',1910,3]] as [$pid,$tag,$dt,$y,$pl]) { $ev->execute(['person',$pid,$t($tag),$dt,$y,$pl]); }
 echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env: envFor(dir), maxBuffer: 1 << 26 });
     if (seed.status !== 0 || !String(seed.stdout).includes('ok')) { console.error(seed.stderr || seed.stdout); process.exit(1); }
     const php = code => { const r = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', `require 'lib/paths.php'; require 'lib/bootstrap.php'; $pdo = db(); ${code}`], { cwd: appRoot, encoding: 'utf8', env: envFor(dir) }); return String(r.stdout).trim(); };
@@ -220,6 +253,48 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env: envFor(dir), maxBuffer: 1 <
             assert.notEqual((await post('ou_chercher_openarch_add', { person_id: 1, archive: 'tst', identifier: 'A1', pid: 'Person11' }, 'faux')).status, 200, 'CSRF');
         });
 
+        await t('💍 un mariage trouvé → un événement de leur union (« doute »), seulement avec le conjoint nommé dans l’acte ; ↶ Annuler', async () => {
+            const r = await post('ou_chercher_openarch_add', { person_id: 1, archive: 'tst', identifier: 'M1', pid: 'Person1', mode: 'event' });
+            assert.equal(r.status, 200, JSON.stringify(r.json)); assert.deepEqual(r.res.event_ids, []); assert.equal(r.res.family_event_ids.length, 1);
+            assert.match(r.res.notes.join(' '), /union avec Marie LACOMBE/);
+            const ev = JSON.parse(php(`echo json_encode($pdo->query("SELECT e.scope, e.family_id, e.person_id, e.fact_confidence, e.date_text, t.gedcom_tag FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.id=${r.res.family_event_ids[0]}")->fetch(PDO::FETCH_ASSOC));`));
+            assert.equal(ev.family_id, 1); assert.equal(ev.person_id, null); assert.equal(ev.gedcom_tag, 'MARR'); assert.equal(ev.fact_confidence, 'doubt'); assert.equal(ev.date_text, '12 mai 1876');
+            assert.equal(php(`echo (int) $pdo->query("SELECT count(*) FROM source_links WHERE entity_type='event' AND entity_id=${r.res.family_event_ids[0]}")->fetchColumn();`), '1', 'la source sur l’événement');
+            const u = await post('ou_chercher_openarch_undo', { batch: r.res.batch }); assert.equal(u.status, 200, JSON.stringify(u.json));
+            assert.equal(php(`echo (int) $pdo->query("SELECT count(*) FROM events WHERE id=${r.res.family_event_ids[0]}")->fetchColumn();`), '0', '↶ retiré');
+            const k = await post('ou_chercher_openarch_add', { person_id: 1, archive: 'tst', identifier: 'M2', pid: 'Person1', mode: 'event' });
+            assert.deepEqual(k.res.family_event_ids, []); assert.match(k.res.notes.join(' '), /Anna DURAND n’est pas dans l’arbre/);
+            assert.equal(php(`echo (int) $pdo->query("SELECT count(*) FROM events WHERE family_id=1")->fetchColumn();`), '0', 'jamais deviné');
+            await post('ou_chercher_openarch_undo', { batch: k.res.batch });
+        });
+        await t('mode consultation (et appareil invité) : aucune recherche Open Archives, aucun acte lu', async () => {
+            const before = calls().length;
+            const on = await post('kiosk_enter', { password: 'essai-lcnda' }); assert.equal(on.status, 200, JSON.stringify(on.json));
+            try {
+                assert.match((await get('ou_chercher_openarch', { id: 1, type: 'death' })).error || '', /consultation/);
+                assert.match((await get('ou_chercher_openarch_record', { archive: 'tst', identifier: 'A1' })).error || '', /consultation/);
+                assert.equal(calls().length, before, 'rien n’est parti');
+            } finally { const off = await post('kiosk_exit', { password: 'essai-lcnda' }); assert.equal(off.status, 200, JSON.stringify(off.json)); }
+        });
+        await t('🗓 périodes par département : GET ou_chercher_person les donne (sourcées) pour Tulle (Corrèze)', async () => {
+            const r = await get('ou_chercher_person', { id: 4 });
+            const d = r.events.find(e => e.dept?.code === '19')?.dept; assert.ok(d, JSON.stringify(r.events));
+            assert.equal(d.acts.site, 'https://www.archives.correze.fr/');
+            assert.deepEqual(d.acts.items.map(a => `${a.act}|${a.from ?? ''}|${a.until ?? ''}|${a.verified}`), ['N||1922|true', 'BMS|1600||false']); assert.equal(d.acts.items[0].source, 'https://example.org/limites');
+        });
+        await t('🗓 une étape du plan → « Ma semaine de recherche » ; ✓ faite ; retirée (↶)', async () => {
+            let r = await post('ou_chercher_plan_semaine', { person_id: 1, tip: 'openarch', title: 'Open Archives (Pays-Bas, Belgique, Suriname, Indonésie)', why: 'Il a vécu en Belgique', op: 'add' });
+            assert.equal(r.status, 200, JSON.stringify(r.json)); assert.equal(r.res.prev, null);
+            assert.deepEqual((await get('ou_chercher_person', { id: 1 })).plan_week, ['openarch']);
+            let w = await get('semaine'); const row = w.items.find(x => x.key === 'ouplan:1:openarch');
+            assert.ok(row, JSON.stringify(w.items.map(x => x.key))); assert.match(row.title, /Jan Pieter MAZAUD : Open Archives/); assert.deepEqual(row.open, { kind: 'ou_chercher', id: 1 });
+            const done = await post('semaine_mark', { op: 'done', key: 'ouplan:1:openarch', title: row.title }); assert.equal(done.status, 200, JSON.stringify(done.json));
+            w = await get('semaine'); assert.ok(!w.items.some(x => x.key === 'ouplan:1:openarch'), '✓ faite : plus à faire');
+            r = await post('ou_chercher_plan_semaine', { person_id: 1, tip: 'openarch', op: 'remove' }); assert.equal(r.res.prev.title, 'Open Archives (Pays-Bas, Belgique, Suriname, Indonésie)', 'de quoi la remettre (↶)');
+            assert.deepEqual((await get('ou_chercher_person', { id: 1 })).plan_week, []);
+            assert.ok((await post('ou_chercher_plan_semaine', { person_id: 1, tip: "x'; DROP", title: 'x', op: 'add' })).json.error, 'étape forgée refusée');
+        });
+
         /* ═════ 3. le navigateur ═════ */
         let pw = null; try { pw = require('/opt/node22/lib/node_modules/playwright'); } catch (_) { try { pw = require('playwright'); } catch (__) { pw = null; } }
         if (!pw) console.log('— Playwright absent : partie navigateur sautée');
@@ -273,6 +348,52 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env: envFor(dir), maxBuffer: 1 <
                     await ctx.close();
                 });
             }
+            await t('navigateur : le plan dans le bloc de la fiche, « 🗓 Dans ma semaine » (↶), Open Archives dans la fenêtre d’un mur de brique, la source « Où chercher » à la demande', async () => {
+                const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+                const p = await ctx.newPage(); watch(p, 'plus');
+                await p.goto(base);
+                await p.waitForFunction(() => window.LCNDA_APP?.state && window.LCNDA_EXT?.ouChercher?.plus && window.LCNDA_OUC_MONDE, null, { timeout: 20000 });
+                await p.evaluate(() => { const A = window.LCNDA_APP; A.state.currentPersonId = 1; A.setModule('personnes'); });
+                await p.waitForSelector('#workspace .person-page', { timeout: 20000 }); await p.evaluate(() => window.LCNDA_SHEET_LAZY?.showAll?.()); // ⏱ les blocs loin de l'écran attendent (app-fiche-lazy.js)
+                await p.waitForSelector('[data-ouc-block="1"] [data-ouc-blockplan] li', { timeout: 30000 });
+                const n = await p.$$eval('[data-ouc-block="1"] [data-ouc-blockplan] li', a => a.length); assert.ok(n >= 1 && n <= 3, String(n));
+                assert.match(await p.textContent('[data-ouc-block="1"] [data-ouc-blockplan]'), /Ton plan de recherche[\s\S]*Open Archives/);
+                // la page : 🗓 Dans ma semaine, puis ↶
+                await p.evaluate(() => window.LCNDA_EXT.ouChercher.openPerson(1));
+                await p.waitForSelector('.ouc-page .ouc-plan [data-ouc-week="openarch"]', { timeout: 20000 });
+                await p.click('.ouc-page .ouc-plan [data-ouc-week="openarch"]');
+                await p.waitForSelector('.ouc-page .ouc-plan [data-ouc-week="openarch"][aria-pressed="true"]', { timeout: 15000 });
+                assert.deepEqual((await get('ou_chercher_person', { id: 1 })).plan_week, ['openarch']);
+                await p.locator('#toast-region button', { hasText: 'Annuler' }).first().click();
+                await p.waitForSelector('.ouc-page .ouc-plan [data-ouc-week="openarch"][aria-pressed="false"]', { timeout: 15000 });
+                assert.deepEqual((await get('ou_chercher_person', { id: 1 })).plan_week, [], '↶');
+                // la fenêtre du mur : Open Archives, qui cherche à la demande
+                await p.evaluate(() => window.LCNDA_EXT.ouChercher.openWall(1));
+                await p.waitForSelector('dialog[open] [data-ouc-wall-oa] [data-ouc-oa] [data-oa-go]', { timeout: 20000 });
+                const c0 = calls().length;
+                await p.evaluate(() => { document.querySelector('dialog[open] [data-ouc-oa]').open = true; });
+                await p.click('dialog[open] [data-ouc-oa] [data-oa-go]');
+                await p.waitForSelector('dialog[open] [data-ouc-oa] [data-oa-key="tst:A1"]', { timeout: 15000 });
+                assert.ok(calls().length <= c0 + 1, 'une requête au plus (réponse gardée 30 jours)');
+                await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+                // une personne vivante : jamais Open Archives, même dans la fenêtre du mur
+                await p.evaluate(() => window.LCNDA_EXT.ouChercher.openWall(3));
+                await p.waitForSelector('dialog[open] .ouc-wall-grid', { timeout: 20000 });
+                assert.equal(await p.locator('dialog[open] [data-ouc-oa]').count(), 0); assert.equal(await p.locator('dialog[open] [data-ouc-oa-off]').count(), 1);
+                await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+                // 🔎 à la demande (LCNDA_EXT.dataSources) : le plan et les sites, chacun avec son lien ↗
+                const ds = await p.evaluate(async () => { const d = (window.LCNDA_EXT.dataSources || []).find(x => x.id === 'ouc_personne'); const det = await window.LCNDA_APP.api('person', { id: 1 }); const h = document.createElement('div');
+                    const r = await d.run({ person: { ...det, ...det.person, person: det.person, events: det.events } }, h); return { needs: d.needs, online: d.online, inst: d.installed(), r, txt: h.textContent, links: [...h.querySelectorAll('a[href^="https://"]')].length, plan: (window.LCNDA_EXT.toutSur?.plan?.({ person: det }) || []).some(x => x.d.id === 'ouc_personne') }; });
+                assert.deepEqual(ds.needs, ['person']); assert.equal(ds.online, false); assert.equal(ds.inst, true); assert.equal(ds.r, true);
+                assert.match(ds.txt, /Ton plan de recherche[\s\S]*Open Archives/); assert.ok(ds.links >= 1, 'chaque site avec son lien ↗');
+                assert.equal(ds.plan, true, '🔎 Ce qui le concerne la voit');
+                // consultation : ni Open Archives ni « Dans ma semaine »
+                await p.evaluate(() => { document.body.classList.add('is-kiosk'); window.LCNDA_EXT.ouChercher.openPerson(1); });
+                await p.waitForSelector('.ouc-page .ouc-plan .ouc-tip', { timeout: 20000 });
+                assert.equal(await p.locator('.ouc-page [data-ouc-oa]').count(), 0); assert.equal(await p.locator('.ouc-page [data-ouc-week]').count(), 0);
+                await p.evaluate(() => document.body.classList.remove('is-kiosk'));
+                await ctx.close();
+            });
             await browser.close();
             await t('aucune erreur JavaScript', async () => { assert.deepEqual(errors, []); });
         }

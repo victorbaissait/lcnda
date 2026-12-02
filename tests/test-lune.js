@@ -5,7 +5,8 @@
  *     éclipse totale du 11 août 1999 (totale à Reims vers 12 h 30, ~99 % à Paris), 22 mai 1724 (totale dans le nord-ouest de la France),
  *     17 avril 1912 (presque totale à Paris), éclipse totale de Lune du 27 juillet 2018 vue de France, lever et coucher du soleil ;
  *  2. écran (Playwright, base temporaire) : MAZAUD né à Reims le 11 août 1999 → le bloc de la fiche montre l'éclipse ;
- *     Listes → Histoire → « 🌒 Éclipses vues par la famille » la montre ; aucune erreur JS.
+ *     Listes → Histoire → « 🌒 Éclipses vues par la famille » la montre ; à la demande (LCNDA_EXT.dataSources) : 🌒 et 🌘 ;
+ *     aucune erreur JS.
  *   node tests/test-lune.js */
 'use strict';
 const assert = require('assert');
@@ -159,6 +160,23 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
             assert.ok(await p.evaluate(() => /Éclipses vues par la famille/.test(document.querySelector('#workspace h1, #workspace h2')?.textContent || '')));
             await p.click('[data-lune-ecl="s1999-08-11"] [data-lune-open]');
             await p.waitForSelector('[data-lune-host]', {timeout: 20000});
+        });
+        await t('à la demande (LCNDA_EXT.dataSources) : 🌒 la Lune de sa vie (personne) et 🌘 les éclipses d’un lieu une année ; 🔎 Ce qui le concerne les voit', async () => {
+            const r = await p.evaluate(async id => {
+                const E = window.LCNDA_EXT, ds = E.dataSources || [], lp = ds.find(d => d.id === 'lune_personne'), ly = ds.find(d => d.id === 'lune_lieu_annee');
+                const det = await window.LCNDA_APP.api('person', {id});
+                const h1 = document.createElement('div'), h2 = document.createElement('div'), h3 = document.createElement('div');
+                const r1 = await lp.run({person: {...det, ...det.person, person: det.person, events: det.events}}, h1);
+                const r2 = await ly.run({place: {name: 'Reims', lat: 49.258, lon: 4.031, country: 'France'}, year: 1999}, h2);
+                const r3 = await ly.run({place: {name: 'Reims', lat: 49.258, lon: 4.031}, year: 1998}, h3);
+                const plan = E.toutSur?.plan ? E.toutSur.plan({person: det}).filter(x => /^lune_/.test(x.d.id)).map(x => x.d.id) : [];
+                return {ids: [lp && lp.needs.join(), ly && ly.needs.join()], off: [lp.online, ly.online], inst: [lp.installed(), ly.installed()], r1, t1: h1.textContent, r2, t2: h2.textContent, r3, t3: h3.textContent, plan};
+            }, ID.paul);
+            assert.deepStrictEqual(r.ids, ['person', 'place,year']); assert.deepStrictEqual(r.off, [false, false], 'sans Internet'); assert.deepStrictEqual(r.inst, [true, true]);
+            assert.strictEqual(r.r1, true); assert.match(r.t1, /Éclipse totale de soleil visible à Reims ce jour-là/);
+            assert.strictEqual(r.r2, true); assert.match(r.t2, /Éclipse totale de soleil — 11 août 1999 · Reims[\s\S]*nuit en plein jour/); assert.match(r.t2, /Jean Meeus/);
+            assert.strictEqual(typeof r.r3, 'boolean'); assert.ok(!/1999/.test(r.t3), 'seulement l’année demandée');
+            assert.ok(r.plan.includes('lune_personne'), '🔎 Ce qui le concerne : ' + r.plan.join(','));
         });
         assert.deepStrictEqual(errs, [], 'erreurs JS : ' + errs.join(' | '));
     } catch (e) { fails++; console.log('✗ ' + (e.stack || e)); } finally { await browser.close(); proc.kill(); fs.rmSync(tmp, {recursive: true, force: true}); }

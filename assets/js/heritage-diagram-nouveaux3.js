@@ -353,7 +353,11 @@
                 if (!d?.rows?.length) throw new Error(i18n('Aucun ancêtre trouvé pour cette personne.'));
                 const s = io.spec(); s.rows = d.rows.map(r => ({group: i18n(r.group), label: i18n(r.label), value: r.value, max: r.max, color: ''})); s.o = {...(s.o || {}), scale: '', title: s.o?.title || i18n('Où en est ma recherche, branche par branche')};
                 io.apply(s); A().toast?.(i18n('Chiffres pris dans ta base ({n} générations).', {n: String(d.gens)})); if (msg?.isConnected) msg.textContent = '';
-            } catch (e) { if (msg) msg.textContent = '⚠️ ' + (e.message || e); } finally { b.disabled = false; } }); },
+            } catch (e) { if (msg) msg.textContent = '⚠️ ' + (e.message || e); } finally { b.disabled = false; } });
+            // 🧮 le bloc commun « Ce qu'on compte » : un dessin par valeur regroupée, un anneau par série (ou un anneau par valeur, sans série)
+            if (b) ext.diagramAppOpts?.countBlock?.(pane, 'radialstack', io, res => { const O = ext.diagramAppOpts, {names, rows} = O.countSeries(res), multi = names.length > 1;
+                if (!multi) { const max = Math.max(1, ...rows.map(r => r.values[0] || 0)); return rows.map(r => ({group: '', label: r.label, value: r.values[0] || 0, max, color: ''})); }
+                return rows.flatMap(r => { const tot = r.values.reduce((t, v) => t + Math.max(0, v || 0), 0) || 1; return names.map((n, i) => ({group: r.label, label: n, value: r.values[i] || 0, max: tot, color: ''})); }); }); },
     };
 
     /* ═════════ 🌞 Soleil hiérarchique ═════════ */
@@ -448,7 +452,10 @@
                 const s = io.spec(), none = i18n('(non précisé)'); s.rows = d.rows.map(r => ({...Object.fromEntries(LV.map(k => [k, r[k] === '(non précisé)' ? none : i18n(String(r[k] ?? ''))])), value: r.value}));
                 s.o = {...(s.o || {}), zoom: '', levels: (d.levels || []).map(x => i18n(x)).join(SEP), title: i18n((HIER.find(x => x[0] === h) || HIER[0])[1].split(' : ')[0])};
                 io.apply(s); A().toast?.(i18n('{n} lignes prises dans ta base.', {n: String(s.rows.length)})); if (msg?.isConnected) msg.textContent = d.more ? i18n('Les 3 000 plus grandes parts (et {n} autres, trop petites).', {n: String(d.more)}) : '';
-            } catch (e) { if (msg) msg.textContent = '⚠️ ' + (e.message || e); } finally { b.disabled = false; } }); },
+            } catch (e) { if (msg) msg.textContent = '⚠️ ' + (e.message || e); } finally { b.disabled = false; } });
+            // 🧮 le bloc commun « Ce qu'on compte » : « regroupé par » = l'anneau du centre, « séries » = l'anneau autour
+            if (b) ext.diagramAppOpts?.countBlock?.(pane, 'sunhier', io, res => { const {names, rows} = ext.diagramAppOpts.countSeries(res), multi = names.length > 1;
+                return rows.flatMap(r => (multi ? names.map((n, i) => ({l1: r.label, l2: n, l3: '', l4: '', l5: '', value: r.values[i] || 0})) : [{l1: r.label, l2: '', l3: '', l4: '', l5: '', value: r.values[0] || 0}])).filter(r => r.value > 0); }); },
     };
 
     /* ═════════ Les sortes : tableaux, réglages ═════════ */
@@ -505,9 +512,15 @@
     // « Graphique » en tête de « Partir des données » : des points de départ tout prêts (heritage-diagram-graphique.js)
     const PRESETS = {
         dataplan: [['Les ancêtres sur 3 générations (parents, grands-parents)', {'[data-dn3="gens"]': '3'}], ['Les ancêtres sur 4 générations', {'[data-dn3="gens"]': '4'}], ['Les ancêtres sur 5 générations', {'[data-dn3="gens"]': '5'}]],
-        radialstack: [['Mes ancêtres sur 4 générations, côté père et côté mère', {'[data-dn3="gens"]': '4'}], ['Sur 6 générations', {'[data-dn3="gens"]': '6'}], ['Sur 8 générations', {'[data-dn3="gens"]': '8'}]],
+        radialstack: [['Mes ancêtres sur 4 générations, côté père et côté mère', {'[data-dn3="gens"]': '4'}], ['Sur 6 générations', {'[data-dn3="gens"]': '6'}], ['Sur 8 générations', {'[data-dn3="gens"]': '8'}],
+            // 🧮 « Compter dans ma base » (le bloc commun, heritage-diagram-options.js countBlock) : un dessin par valeur, un anneau par série
+            ['Naissances par siècle, hommes et femmes', {'@what': 'persons', '@by': 'century', '@series': 'sex'}], ['Métiers, par siècle', {'@what': 'persons', '@by': 'occupation', '@series': 'century', '@limit': '6'}],
+            ['Mes ancêtres par génération, côté père et côté mère', {'@what': 'persons', '@pop': 'anc', '@by': 'generation', '@series': 'branch'}], ['Décès par département, par siècle', {'@what': 'deaths', '@by': 'county', '@series': 'century', '@limit': '6'}]],
         sunhier: [['Les lieux : pays › région › département › commune', {'[data-dn3="h"]': 'places', '[data-dn3="count"]': ''}], ['Les lieux, chaque événement compté', {'[data-dn3="h"]': 'places', '[data-dn3="count"]': 'events'}],
-            ['Les métiers : secteur › métier', {'[data-dn3="h"]': 'trades', '[data-dn3="count"]': ''}], ['Les sources : sorte › dépôt › cote', {'[data-dn3="h"]': 'sources', '[data-dn3="count"]': ''}], ['Les patronymes : initiale › nom › variante', {'[data-dn3="h"]': 'names', '[data-dn3="count"]': ''}]],
+            ['Les métiers : secteur › métier', {'[data-dn3="h"]': 'trades', '[data-dn3="count"]': ''}], ['Les sources : sorte › dépôt › cote', {'[data-dn3="h"]': 'sources', '[data-dn3="count"]': ''}], ['Les patronymes : initiale › nom › variante', {'[data-dn3="h"]': 'names', '[data-dn3="count"]': ''}],
+            // 🧮 « Compter dans ma base » : « regroupé par » au centre, « séries » autour
+            ['Départements › siècles (naissances)', {'@what': 'births', '@by': 'county', '@series': 'century'}], ['Pays › sexe (personnes)', {'@what': 'persons', '@by': 'country', '@series': 'sex'}],
+            ['Noms de famille › côté père / côté mère (mes ancêtres)', {'@what': 'persons', '@pop': 'anc', '@by': 'last_name', '@series': 'branch'}]],
     };
     const panels = () => { const P = ext.diagramGraphique?.PANELS; if (!P) return false; Object.entries(PRESETS).forEach(([k, v]) => { if (!P[k]) P[k] = v; }); return true; };
     if (!panels() && typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', panels, {once: true});

@@ -46,3 +46,15 @@
 .ouc-ukus .ouc-oa-go { grid-column: 1 / -1; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
 .ouc-ukus-set { margin-top: 8px; }
 .so27-place { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+/* 🧭 le plan dans le bloc de la fiche ; 🗓 périodes en ligne des départements ; 🇳🇱🇧🇪 Open Archives dans la fenêtre d'un mur */
+.ouc-blockplan p { margin: 0 0 4px; }
+.ouc-blockplan ol { margin: 0 0 4px; padding-left: 20px; }
+.ouc-blockplan li { margin: 2px 0; }
+.ouc-plan-mini, .ouc-list-mini { margin: 4px 0; padding-left: 20px; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+.ouc-depts { margin: 8px 0 4px; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.ouc-depts h5 { margin: 0 0 4px; font-size: 13px; }
+.ouc-dept { margin: 0 0 6px; }
+.ouc-dact { white-space: normal; }
+.ouc-wall-oa { margin-top: 14px; }
+.ouc-oa-off { margin: 8px 0; }
+[data-ouc-week].is-on { border-color: var(--green, #2b8a3e); }

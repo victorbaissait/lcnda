@@ -57,12 +57,15 @@
         sk: ['slovaquie'], at: ['autriche', 'osterreich', 'austria', 'at', 'autriche hongrie'], hu: ['hongrie', 'magyarorszag', 'hungary', 'hu'],
         dz: ['algerie', 'algeria', 'dz'], ma: ['maroc', 'morocco'], tn: ['tunisie', 'tunisia'], sn: ['senegal'], vn: ['indochine', 'vietnam', 'viet nam', 'cochinchine', 'tonkin', 'annam'],
         nc: ['nouvelle caledonie'], gf: ['guyane'], re: ['la reunion', 'ile bourbon'], gp: ['guadeloupe'], mq: ['martinique'], mg: ['madagascar'],
-        au: ['australie', 'australia'], nz: ['nouvelle zelande', 'new zealand'], ar: ['argentine', 'argentina'], br: ['bresil', 'brasil', 'brazil'], il: ['israel'], lt: ['lituanie', 'lietuva', 'lithuania'], lv: ['lettonie', 'latvija', 'latvia'], ee: ['estonie', 'eesti', 'estonia'], ro: ['roumanie'],
+        au: ['australie', 'australia'], nz: ['nouvelle zelande', 'new zealand'], ar: ['argentine', 'argentina'], br: ['bresil', 'brasil', 'brazil'],
+        mx: ['mexique', 'mexico', 'estados unidos mexicanos'], cl: ['chili', 'chile'], uy: ['uruguay'],
+        sr: ['suriname', 'surinam', 'guyane hollandaise', 'guyane neerlandaise', 'paramaribo'],
+        id: ['indonesie', 'indonesia', 'indes neerlandaises', 'indes orientales neerlandaises', 'nederlands indie', 'nederlandsch indie', 'java', 'sumatra', 'batavia', 'celebes'], il: ['israel'], lt: ['lituanie', 'lietuva', 'lithuania'], lv: ['lettonie', 'latvija', 'latvia'], ee: ['estonie', 'eesti', 'estonia'], ro: ['roumanie'],
     };
     const COUNTRY_NAME = {fr: 'France', it: 'Italie', es: 'Espagne', pt: 'Portugal', de: 'Allemagne', be: 'Belgique', ch: 'Suisse', lu: 'Luxembourg', nl: 'Pays-Bas', gb: 'Royaume-Uni', ie: 'Irlande',
         us: 'États-Unis', ca: 'Canada', pl: 'Pologne', ru: 'Russie', ua: 'Ukraine', no: 'Norvège', se: 'Suède', dk: 'Danemark', fi: 'Finlande', cz: 'Tchéquie', sk: 'Slovaquie', at: 'Autriche', hu: 'Hongrie',
         dz: 'Algérie', ma: 'Maroc', tn: 'Tunisie', sn: 'Sénégal', vn: 'Indochine', nc: 'Nouvelle-Calédonie', gf: 'Guyane', re: 'La Réunion', gp: 'Guadeloupe', mq: 'Martinique', mg: 'Madagascar',
-        au: 'Australie', nz: 'Nouvelle-Zélande', ar: 'Argentine', br: 'Brésil', il: 'Israël', lt: 'Lituanie', lv: 'Lettonie', ee: 'Estonie', ro: 'Roumanie'};
+        au: 'Australie', nz: 'Nouvelle-Zélande', ar: 'Argentine', br: 'Brésil', mx: 'Mexique', cl: 'Chili', uy: 'Uruguay', sr: 'Suriname', id: 'Indonésie', il: 'Israël', lt: 'Lituanie', lv: 'Lettonie', ee: 'Estonie', ro: 'Roumanie'};
     const WORD_TO_CODE = new Map();
     Object.entries(COUNTRY_WORDS).forEach(([c, ws]) => ws.forEach(w => WORD_TO_CODE.set(w, c)));
     const WORLD = /^(international|monde|world|europe.*|tous pays|partout)$/;
@@ -433,8 +436,8 @@ if (typeof window !== 'undefined') (() => {
         run: async (ctx, host) => {
             const OC = ext.ouChercher, M = window.LCNDA_OUC_MONDE, pid = Number(ctx?.person?.id || ctx?.id || ctx?.person) || 0;
             if (!pid || !OC?.loadPerson || !OC.suggest) { host.innerHTML = ''; return false; }
-            const pers = ctx?.person || ctx; if (pers?.is_private && document.body.classList.contains('is-kiosk')) { host.innerHTML = ''; return false; }
-            let res; try { res = OC.suggest(await OC.loadPerson(pid, {detail: ctx?.events ? {person: ctx.person || ctx, events: ctx.events} : null})); } catch (_) { host.innerHTML = ''; return false; }
+            const pc = ctx?.person || ctx, pers = pc?.person || pc; if (pers?.is_private && document.body.classList.contains('is-kiosk')) { host.innerHTML = ''; return false; }
+            let res; try { res = OC.suggest(await OC.loadPerson(pid, {detail: pc?.person && Array.isArray(pc.events) ? pc : null})); } catch (_) { host.innerHTML = ''; return false; }
             const tips = (M?.tips?.(res.ctx) || []).slice(0, 3), top = (res.list || []).slice(0, 5);
             if (!tips.length && !top.length) { host.innerHTML = ''; return false; }
             host.innerHTML = `${tips.length ? `<p><b>🧭 ${esc(T('Ton plan de recherche'))}</b></p><ol class="ouc-plan-mini">${tips.map(t => `<li><b>${esc(t.icon)} ${esc(t.title)}</b>${t.period ? ` <span class="ouc-period">🗓 ${esc(t.period)}</span>` : ''} — ${esc(t.why)}</li>`).join('')}</ol>` : ''}

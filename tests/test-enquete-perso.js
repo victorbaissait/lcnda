@@ -419,14 +419,15 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
                 await p.evaluate(d => { document.documentElement.dataset.theme = d ? 'dark' : 'light'; }, dark);
                 await openInv(ID.inv);
                 assert.ok(!(await p.isVisible('#edit-investigation')), '« Modifier » caché');
-                await p.click('.investigation-detail > .page-header details.ui-ph-more > summary');
-                await p.waitForSelector('.investigation-detail > .page-header details.ui-ph-more[open] .ui-ph-menu');
-                await sleep(200);
-                const r = await p.$eval('.investigation-detail > .page-header details.ui-ph-more[open] .ui-ph-menu', m => { const b = m.getBoundingClientRect(); return {l: b.left, r: b.right, w: b.width, vw: window.innerWidth, items: [...m.children].filter(c => c.getBoundingClientRect().width).map(c => { const x = c.getBoundingClientRect(); return [x.left, x.right]; })}; });
+                await p.click('.investigation-detail > .page-header details.ui-ph-more > summary'); // le ⋯ ouvre le menu de l'app (app-actions.js : UI.menuAt)
+                await p.waitForFunction(() => [...document.querySelectorAll('.ui-actmenu')].some(m => m.getBoundingClientRect().width > 0));
+                await sleep(250);
+                const r = await p.evaluate(() => { const m = [...document.querySelectorAll('.ui-actmenu')].filter(x => x.getBoundingClientRect().width > 0).pop(); const b = m.getBoundingClientRect(); return {l: b.left, r: b.right, t: b.top, w: b.width, vw: window.innerWidth, items: [...m.querySelectorAll('button')].filter(c => c.getBoundingClientRect().width).map(c => { const x = c.getBoundingClientRect(); return [x.left, x.right]; }), txt: m.textContent}; });
+                assert.match(r.txt, /Organiser la page/, 'le menu de la page');
                 assert.ok(r.l >= 0 && r.r <= r.vw + 1 && r.w > 150, `${dark ? 'sombre' : 'clair'} : menu ${JSON.stringify([r.l, r.r, r.vw])}`);
                 assert.ok(r.items.every(([l, rr]) => l >= 0 && rr <= r.vw + 1), 'chaque ligne du menu est visible');
                 assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2), 'pas de défilement horizontal');
-                await p.click('.investigation-detail > .page-header details.ui-ph-more > summary');
+                await p.keyboard.press('Escape'); await sleep(200);
             }
             await openInv(ID.inv); await organise();
             await p.click('.enq-orgbar [data-enq-buttons]'); await p.waitForSelector('dialog.enq-btn-dlg[open]');

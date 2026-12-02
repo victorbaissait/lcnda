@@ -244,6 +244,7 @@
         if (o.kind === 'investigation') { Object.assign(st, {currentInvestigationId: Number(o.id), enquetesTab: 'enquetes'}); return app.setModule('enquetes'); }
         if (o.kind === 'journal') return ext.journal?.open ? ext.journal.open(o.target) : (st.researchKind = 'journal', app.setModule('recherche'));
         if (o.kind === 'gaps') { st.researchKind = 'gaps'; return app.setModule('recherche'); }
+        if (o.kind === 'ou_chercher') return ext.ouChercher?.openPerson ? ext.ouChercher.openPerson(Number(o.id) || 0, 'ou_chercher') : (st.researchKind = 'ou_chercher', app.setModule('recherche')); // 🧭 une étape du plan de recherche
         if (o.kind === 'murs') return ext.ouChercher?.openPerson ? ext.ouChercher.openPerson(Number(o.id) || 0, 'murs') : (st.researchKind = 'murs', app.setModule('recherche')); // 🧩 heritage-ou-chercher.js
         if (o.kind === 'socface') { st.researchKind = 'socface'; return app.setModule('recherche'); }
         if (o.kind === 'controle') return ext.openControle ? ext.openControle({level: o.level || ''}) : (st.maintenanceTab = 'controle', app.setModule('maintenance'));

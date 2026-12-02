@@ -688,19 +688,13 @@
     if (typeof document !== 'undefined' && document.addEventListener) {
         document.addEventListener('click', e => {
             const st = e.target.closest?.('[data-c2-step]'); if (st && !st.closest('.h-dg-mini')) { const g = st.closest('[data-c2-story]'); if (g) { e.preventDefault(); storyGo(g, Number(st.getAttribute('data-c2-step'))); } return; }
-            const c = clickable(e.target); if (!c || c.closest('.h-dg-mini') || c.closest('[data-dg-preview] [data-geo-map]')) return; // dans l'aperçu d'une carte : le glisser déplace la carte (voir afterDraw)
+            const c = clickable(e.target); if (!c || c.closest('.h-dg-mini')) return; // dans l'aperçu d'une carte, le clic qui suit un glisser est avalé (heritage-diagram-cartes.js, afterDraw)
             e.preventDefault(); showPeople(c);
         });
         document.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const c = clickable(e.target); if (c && !c.closest('.h-dg-mini')) { e.preventDefault(); showPeople(c); } });
     }
-    /** l'aperçu d'une carte (éditeur) : le cadrage à la souris de la carte colorée, et un clic sans glisser sur un point */
-    function mapAfterDraw(prev, api) {
-        GC.afterDraw(prev, api);
-        if (prev._c2Click) return; prev._c2Click = true;
-        let down = null;
-        prev.addEventListener('pointerdown', e => { down = {el: clickable(e.target), x: e.clientX, y: e.clientY}; }, true);
-        prev.addEventListener('pointerup', e => { const d = down; down = null; if (d?.el && Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) < 4 && d.el.isConnected) showPeople(d.el); }, true);
-    }
+    /** l'aperçu d'une carte (éditeur) : le cadrage à la souris de la carte colorée ; un clic sans glisser sur un point arrive au document (plus haut) */
+    function mapAfterDraw(prev, api) { GC.afterDraw(prev, api); }
     /* ── 📖 la carte qui raconte : ◀ ▶, lecture, curseur des étapes ── */
     function storyGo(g, i, persist = true) {
         const svg = g.ownerSVGElement, host = svg?.parentElement, n = Number(g.getAttribute('data-c2-n')) || 0; if (!svg || !host || !n) return;

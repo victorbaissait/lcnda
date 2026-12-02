@@ -46,10 +46,14 @@
         const def = typeof o.def === 'string' && valid.has(o.def) && !hidden.includes(o.def) ? o.def : 'all';
         return {v: 1, fav: ids(o.fav), sets, order, hidden, def};
     }
+    let memo = {txt: undefined, st: null}; // la même chaîne : pas relue (une vignette sur 200 demande si elle est en favori)
     function load() {
+        let txt = null; try { txt = localStorage.getItem(KEY); } catch (_) { txt = null; }
+        if (txt === memo.txt && memo.st) return JSON.parse(JSON.stringify(memo.st));
         let raw = null;
-        try { raw = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) { raw = null; }
-        return clean(raw);
+        try { raw = JSON.parse(txt || 'null'); } catch (_) { raw = null; }
+        memo = {txt, st: clean(raw)};
+        return JSON.parse(JSON.stringify(memo.st));
     }
     function save(st) {
         const c = clean(st);
