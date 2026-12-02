@@ -67,6 +67,13 @@ const P2 = 'a comparu Louis VIDAL, laboureur,\nlequel a déclaré la naissance.'
         X.reverse(m); assert.equal(X.build(m, MK).body, 'deux\n' + MK(2) + '\nun\n' + MK(3) + '\ntrois');
         assert.deepEqual(X.emptyPages('\n' + MK(2) + '\nx'), [0]);
     });
+    await t('📑 ✂ les titres de page écrits (« Page 2 », « --- page 2 --- », « [p. 3] », « Folio 1 ») : le texte va dans sa page, le titre s’en va ; une phrase qui parle d’une page n’est pas un titre', () => {
+        const typed = 'Page 1\nAAA\n--- page 2 ---\nBBB\n\n[p. 3]\nCCC', m = X.model(typed + '\n' + MK(2) + '\n\n' + MK(3) + '\n', 3);
+        assert.deepEqual(X.headings(typed).map(h => h.n), [1, 2, 3]);
+        assert.equal(X.splitAtHeadings(m), 3); assert.equal(X.build(m, MK).body, 'AAA\n' + MK(2) + '\nBBB\n' + MK(3) + '\nCCC');
+        const m2 = X.model('Folio 2 :\nDeux\nFolio 1\nUn\n' + MK(2) + '\n', 2); X.splitAtHeadings(m2); assert.equal(X.build(m2, MK).body, 'Un\n' + MK(2) + '\nDeux', 'une lecture qui a rendu la page 2 avant la page 1');
+        assert.deepEqual(X.headings('Il a payé page 2 de son livre\nla page 3 est blanche'), []);
+    });
     const RF = () => ({people: [
         {key: 'r1', name: 'Catherine LAERAP', given: 'Catherine', surname: 'LAERAP', mentions: [[30, 46]], s: 30, e: 46, variants: [], fields: {age: {value: 20}}},
         {key: 'r2', name: 'Jacques LAERAP', given: 'Jacques', surname: 'LAERAP', mentions: [[60, 74]], s: 60, e: 74, variants: [], fields: {role: {value: 'pere'}}},
@@ -263,6 +270,19 @@ echo json_encode(['ok' => 1, 'clean' => txpn_clean_extra(['noms' => [
             await closeAct();
         });
 
+        await t('📑 ✂ « Couper aux titres de page écrits » : un texte tapé ou lu avec « Page 2 … Page 1 … » va dans ses pages', async () => {
+            await openAct(2);
+            await p.evaluate(v => { const a = document.querySelector('dialog.h-tx-dlg [data-tx-body]'); a.value = v; a.dispatchEvent(new Event('input', {bubbles: true})); }, 'Page 2\nDeux\nPage 1\nUn\n' + MK(2) + '\n');
+            await p.click(`${D} [data-tx-repartir]`); await p.waitForSelector('dialog.apn-dlg[open] [data-apn-heads]:not([hidden])');
+            assert.match(await p.$eval('dialog.apn-dlg [data-apn-heads]', x => x.textContent), /\(2\)/);
+            await p.click('dialog.apn-dlg [data-apn-heads]'); await sleep(200);
+            assert.equal(await p.$eval('dialog.apn-dlg [data-apn-ta="0"]', x => x.value), 'Un'); assert.equal(await p.$eval('dialog.apn-dlg [data-apn-ta="1"]', x => x.value), 'Deux');
+            assert.equal(await p.$eval('dialog.apn-dlg [data-apn-heads]', x => x.hidden), true, 'plus de titre à couper');
+            await submitTop(); await sleep(600);
+            assert.equal(await body(), 'Un\n' + MK(2) + '\nDeux');
+            await closeAct();
+        });
+
         /* ─── 👥 les noms ─── */
         const cards = () => p.$$eval(`${D} [data-tf-card]`, x => x.map(c => ({k: c.dataset.tfCard, name: c.querySelector('.h-tf-name b')?.textContent.trim(), off: c.classList.contains('is-off')})));
         const detect = async () => { await p.evaluate(d => document.querySelector(`${d} [data-tx-cmd="detect"]`).click(), D); await p.waitForSelector(`${D} [data-tf-card]`, {state: 'attached', timeout: 10000}); await sleep(500); };
@@ -353,15 +373,17 @@ echo json_encode(['ok' => 1, 'clean' => txpn_clean_extra(['noms' => [
             await closeAct();
         });
         await t('📱 390 px et 🌙 sombre : « Répartir en pages » sans défilement de côté, l’image au-dessus du texte ; couleurs du thème sombre', async () => {
-            await p.setViewportSize({width: 390, height: 800}); await p.emulateMedia({colorScheme: 'dark'});
+            await p.setViewportSize({width: 390, height: 800}); await p.emulateMedia({colorScheme: 'dark'}); await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
             await openAct(2);
             await p.evaluate(d => document.querySelector(`${d} [data-tx-repartir]`).click(), D); await p.waitForSelector('dialog.apn-dlg[open] [data-apn-row]');
             const s = await p.evaluate(() => { const d = document.querySelector('dialog.apn-dlg'), b = d.querySelector('.h-dialog-body'), row = d.querySelector('[data-apn-row]'), img = row.querySelector('.apn-img').getBoundingClientRect(), txt = row.querySelector('.apn-txt').getBoundingClientRect();
-                return {over: b.scrollWidth - b.clientWidth, dw: d.getBoundingClientRect().width, stacked: txt.top >= img.bottom - 1, over2: getComputedStyle(document.documentElement).getPropertyValue('--apn-over').trim()}; });
+                return {over: b.scrollWidth - b.clientWidth, dw: d.getBoundingClientRect().width, stacked: txt.top >= img.bottom - 1, over2: getComputedStyle(document.documentElement).getPropertyValue('--apn-over').trim(), bg: getComputedStyle(row.querySelector('.apn-txt')).backgroundColor, dbg: getComputedStyle(d).backgroundColor, ink: getComputedStyle(row.querySelector('.apn-ta')).color, page: document.documentElement.scrollWidth - window.innerWidth}; });
+            const lum = c => { const [r, g, b] = (c.match(/\d+/g) || [255, 255, 255]).map(Number); return (r * 299 + g * 587 + b * 114) / 1000; };
+            assert.ok(Math.abs(lum(s.bg) - lum(s.dbg)) < 40, 'le bloc suit le fond de la fenêtre (thème) : ' + s.bg + ' / ' + s.dbg); assert.ok(Math.abs(lum(s.ink) - lum(s.bg)) > 100, 'le texte se lit : ' + s.ink + ' sur ' + s.bg); assert.ok(s.page <= 2, 'pas de défilement de côté de la page');
             assert.ok(s.over <= 1, 'pas de défilement de côté : ' + s.over); assert.ok(s.dw <= 390, 'la fenêtre tient : ' + s.dw); assert.equal(s.stacked, true); assert.equal(s.over2, '#1c2b45');
             await shot('repartir-390-sombre.png');
             await p.evaluate(() => document.querySelector('dialog.apn-dlg').close()); await closeAct();
-            await p.setViewportSize({width: 1440, height: 900}); await p.emulateMedia({colorScheme: 'light'});
+            await p.setViewportSize({width: 1440, height: 900}); await p.emulateMedia({colorScheme: 'light'}); await p.evaluate(() => document.documentElement.removeAttribute('data-theme'));
         });
         await t('aucune erreur JS', async () => { assert.deepEqual(errs, []); });
     } finally {

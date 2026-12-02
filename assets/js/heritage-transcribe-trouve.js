@@ -172,7 +172,7 @@
             if (x && x.s >= 0) list.push({icon: '↗', label: i18n('Montrer dans le texte'), run: () => el.querySelector(`[data-tf-card="${k}"] [data-tx-goto], [data-tf-item="${k}"] [data-tx-goto]`)?.click()});
             list.push({icon: '＋', label: i18n('Ajouter à une fiche…'), run: () => addToFiche(k)});
             if (isPerson(k) && x.name && !linkedId(x)) list.push({icon: '＋', label: i18n('Garder dans l’acte'), run: () => keepPerson(x)});
-            if (isPerson(k) && ctx.nameMenu) list.push('-', ...ctx.nameMenu(x, rf.people)); // 👥 ✎ Renommer, ⤵ Fusionner, ✂ Séparer, 🗑 Ignorer, rôle (heritage-atelier-pages-noms.js)
+            if (isPerson(k) && ctx.nameMenu) { const nm = ctx.nameMenu(x, rf.people); if (nm.length) list.push('-', ...nm); } // 👥 ✎ Renommer, ⤵ Fusionner, ✂ Séparer, 🗑 Ignorer, rôle (heritage-atelier-pages-noms.js)
             if (/^l\d+$/.test(k)) list.push({icon: '⇢', label: i18n('Lieu de l’acte'), run: () => ctx.setPlace?.(x.name)});
             if (/^d\d+$/.test(k) && !x.fromField) list.push({icon: '⇢', label: i18n('Date de l’acte'), run: () => ctx.setDate?.(x.label)});
             list.push('-');

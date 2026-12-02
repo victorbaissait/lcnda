@@ -123,6 +123,31 @@
         const b = build(m, markerOf);
         return {body: b.body, pages: order, remap: b.remap};
     }
+    /**
+     * Les titres de page écrits dans le texte (tapés, collés ou rendus par une lecture) : « Page 2 », « --- page 2 --- », « [p. 2] »,
+     * « Folio 3 », « f° 3 : », « — page 2 — » d'une autre langue… une ligne seule. → [{at, end (fin de ligne, retour compris), n}]
+     */
+    const LOOSE = /^[ \t]*[-—–=_*#\[(<]{0,6}[ \t]*(?:page|pages?|p\.|pg\.?|folio|fol\.|f°|feuillet|seite|pagina|página|strona|blz\.?)[ \t]*(\d{1,3})[ \t]*[-—–=_*#\])>]{0,6}[ \t]*:?[ \t]*$/gimu;
+    function headings(text) {
+        const s = String(text || ''), out = [], rx = new RegExp(LOOSE.source, 'gimu'); let m;
+        while ((m = rx.exec(s))) { const end = Math.min(s.length, m.index + m[0].length + (s[m.index + m[0].length] === '\n' ? 1 : 0)); out.push({at: m.index, end, n: Number(m[1])}); if (!m[0].length) rx.lastIndex++; }
+        return out;
+    }
+    /** ✂ Couper aux titres de page écrits : le texte qui suit « Page 2 » va dans la page 2 (le titre s'en va) → le nombre de titres lus */
+    function splitAtHeadings(m) {
+        let done = 0;
+        for (let i = m.pages.length - 1; i >= 0; i--) {
+            const hs = headings(pageText(m, i)).filter(h => h.n >= 1 && h.n <= m.pages.length);
+            for (let k = hs.length - 1; k >= 0; k--) {
+                const h = hs[k], txt = pageText(m, i), j = h.n - 1, stop = k + 1 < hs.length ? hs[k + 1].at : txt.length;
+                take(m, i, h.at, h.end); done++;
+                const a = h.at, b = Math.max(a, stop - (h.end - h.at));
+                if (j !== i && pageText(m, i).slice(a, b).trim()) moveText(m, i, a, b, j);
+                tidy(m, i);
+            }
+        }
+        return done;
+    }
     /** les pages dont le texte est vide (pour « ✨ Lire » et l'aperçu) */
     const emptyPages = body => segments(body).map((sg, i) => (String(body).slice(sg.s, sg.e).trim() ? -1 : i)).filter(i => i >= 0);
 
@@ -292,7 +317,7 @@
         return [p.name || '', ''];
     }
 
-    const api = {marks, segments, model, pageText, pageTexts, take, moveText, movePage, reverse, build, remap, sortToOrder, emptyPages, tidy,
+    const api = {marks, segments, model, pageText, pageTexts, take, moveText, movePage, reverse, build, remap, sortToOrder, emptyPages, tidy, headings, splitAtHeadings,
         fold, norm, lev, nameSim, splitName, ROLES, KEPT_ROLE, FROM_KEPT, OPS, cleanRule, cleanRules, findTarget, targetOf, applyRich, applyEx, mapPeople, shiftRules, syncKept, occurrences, splitGuess};
     ext.txPN = api;
     if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -3,6 +3,7 @@
  *  📑 « Répartir en pages » (bloc de page ⋯, menu 📑 des pages, Édition) — un seul texte coupé par « — page 2 — » :
  *     chaque page avec son image et son texte (l'aperçu de ce qui ira dans cette page) ; un passage choisi → « C'est la page X »
  *     (rien de choisi : la suite, depuis le curseur) ; ⠿ glisser le texte d'une page sur une autre (ou ↑ ↓), « ↕ Inverser les pages » ;
+ *     « ✂ Couper aux titres de page écrits » (« Page 2 », « --- page 2 --- », « Folio 3 » tapés ou rendus par une lecture) ;
  *     ↶ dans la fenêtre ; « Appliquer » : l'ancien texte dans 🕘 Versions, ↶ Annuler ; zones, personnes et noms suivent leur texte.
  *  👥 Les personnes repérées (« Ce que l'app a trouvé », ⋯ ; le tableau 👥 Personnes et liens) : ✎ Renommer (et, au choix, le nom
  *     remplacé dans le texte : partout ou seulement ici), ⤵ Fusionner avec…, ✂ Séparer, 🗑 Ignorer (pas une personne), 🎭 Rôle… ;
@@ -184,13 +185,18 @@
                 <details class="apn-all"><summary>${esc(i18n('Tout le texte, avec les repères'))}</summary><pre data-i18n-off>${esc(X.build(m, host.marker).body)}</pre></details>`; };
         const dg = ext.openDialog({eyebrow: i18n('PLUSIEURS PAGES'), title: `📑 ${i18n('Répartir en pages')}`, wide: true, submitLabel: i18n('Appliquer'),
             body: `<div class="apn-bar"><button type="button" class="button small secondary" data-apn-rev>↕ ${esc(i18n('Inverser les pages'))}</button>
+                <button type="button" class="button small secondary" data-apn-heads hidden></button>
                 <button type="button" class="button small secondary" data-apn-undo disabled>↶ ${esc(i18n('Annuler'))}</button>
                 <span class="ui-hint">${esc(i18n('Choisis un passage dans le texte d’une page, puis dis de quelle page il est. Les images ne bougent pas : c’est le texte qui change de page.'))}</span></div>
                 <div class="apn-body" data-apn-body></div>`,
             onOpen: d => d.classList.add('apn-dlg'),
             onSubmit: () => { if (!hist.length) return true; const b = X.build(m, host.marker); if (b.body === body0) return true; host.apply({body: b.body, remap: b.remap}); return true; }});
         const box = dg.querySelector('[data-apn-body]'), undoB = dg.querySelector('[data-apn-undo]');
-        const paint = () => { box.innerHTML = html(); undoB.disabled = !hist.length; };
+        const headsB = dg.querySelector('[data-apn-heads]');
+        const paint = () => { box.innerHTML = html(); undoB.disabled = !hist.length;
+            // ✂ des titres de page écrits dans le texte (« Page 2 », « --- page 2 --- », « Folio 3 ») : couper le texte à ces titres
+            const n = X.pageTexts(m).reduce((k, txt) => k + X.headings(txt).filter(h => h.n >= 1 && h.n <= m.pages.length).length, 0);
+            headsB.hidden = !n; headsB.textContent = `✂ ${i18n('Couper aux titres de page écrits ({n})', {n})}`; headsB.title = i18n('Le texte qui suit « Page 2 » va dans la page 2 (le titre s’en va)'); };
         const change = fn => { const before = clone(m.pages); if (fn() === false) { m.pages = before; return; } hist.push(before); sel = null; paint(); };
         paint();
         box.addEventListener('select', e => { const ta = e.target.closest?.('[data-apn-ta]'); if (ta) sel = {i: Number(ta.dataset.apnTa), a: ta.selectionStart, b: ta.selectionEnd}; }, true);
@@ -198,6 +204,7 @@
         dg.addEventListener('click', e => {
             const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
             if ('apnRev' in d) return change(() => X.reverse(m));
+            if ('apnHeads' in d) return change(() => X.splitAtHeadings(m) > 0);
             if ('apnUndo' in d) { if (hist.length) { m.pages = hist.pop(); paint(); } return; }
             if (d.apnUp) { const i = Number(d.apnUp); return change(() => X.movePage(m, i, i - 1)); }
             if (d.apnDown) { const i = Number(d.apnDown); return change(() => X.movePage(m, i, i + 1)); }
