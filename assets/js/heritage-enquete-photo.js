@@ -737,6 +737,7 @@
                 const lk = t.closest('[data-ep-link]'); if (lk) return this.openLink(this.inq.links.find(x => x.id === Number(lk.dataset.epLink)));
                 const lx = t.closest('[data-ep-unlink]'); if (lx) return this.unlink(this.inq.links.find(x => x.id === Number(lx.dataset.epUnlink)));
                 if (t.closest('[data-ep-linkadd]')) return this.linkMenu(t.closest('[data-ep-linkadd]'));
+                if (t.closest('[data-ep-attach-inv]')) return this.attachInvestigation(); // 🕵️ le lien se voit aussi sur la page de l'enquête (bloc 📷, heritage-enquete-perso.js)
                 if (ext.enquetePhotoAides?.hypClick(this.api(), e)) return;
             };
         }
@@ -868,7 +869,7 @@
         /* ─── § 7 relier ─── */
         linksHtml() {
             const L = this.inq.links || [], icon = {person: '👤', place: '📍', event: '📅', investigation: '🕵️', source: '📚', board: '🧩'};
-            return `<span class="pk-lab">${esc(T('Relier à…'))}</span><div class="ep-links">${L.map(l => `<span class="ep-link"><button type="button" class="link-button" data-ep-link="${l.id}">${icon[l.kind] || '•'} ${esc(l.label)}</button>${this.ro ? '' : `<button type="button" class="icon-button small" data-ep-unlink="${l.id}" aria-label="${esc(T('Retirer'))}" title="${esc(T('Retirer'))}">×</button>`}</span>`).join('')}${this.ro ? '' : `<button type="button" class="button small secondary" data-ep-linkadd>🔗 ${esc(T('Relier…'))}</button>`}</div>`;
+            return `<span class="pk-lab">${esc(T('Relier à…'))}</span><div class="ep-links">${L.map(l => `<span class="ep-link"><button type="button" class="link-button" data-ep-link="${l.id}">${icon[l.kind] || '•'} ${esc(l.kind === 'investigation' ? T('Liée à l’enquête « {t} »', {t: l.label}) : l.label)}</button>${this.ro ? '' : `<button type="button" class="icon-button small" data-ep-unlink="${l.id}" aria-label="${esc(T('Retirer'))}" title="${esc(T('Retirer'))}">×</button>`}</span>`).join('')}${this.ro ? '' : `<button type="button" class="button small secondary" data-ep-linkadd>🔗 ${esc(T('Relier…'))}</button><button type="button" class="button small secondary" data-ep-attach-inv>🕵️ ${esc(T('Attacher à une enquête…'))}</button>`}</div>`;
         }
         linkMenu(anchor) {
             const P = window.LCNDA_PICKER, pick = async (kind, label) => {
@@ -879,6 +880,11 @@
             if (ext.connexions?.putInto) items.push('-', {icon: '🧺', label: T('Un panier précis…'), run: () => ext.connexions.putInto([{kind: 'text', title: `🔎 ${this.inq.title}`, value: this.summaryText(), origin: {kind: 'photo_inquiry', id: this.inq.id, label: this.inq.title}}], {anchor})});
             if (ext.sendTo && this.img?.media) items.push({icon: '📍', label: T('Mettre dans… (retouche, mise en page, présentation)'), run: () => ext.sendTo('image', {media: {id: this.img.media_id, filename: this.img.media.filename, title: this.img.media.title}}, {anchor, exclude: ['enquete-photo']})});
             UI().menuAt?.(anchor, items, {title: T('Relier à… plusieurs choix possibles')});
+        }
+        /** 🕵️ attacher à une enquête (le même lien que « Relier… → Une enquête »), ↶ Annuler */
+        async attachInvestigation() {
+            const P = window.LCNDA_PICKER, it = P?.openPicker ? await P.openPicker({kind: 'investigation', title: T('Attacher à une enquête…')}) : null; if (!it || !Number(it.id)) return;
+            try { const r = await post('link_save', {inquiry_id: this.inq.id, kind: 'investigation', ref_id: Number(it.id)}); this.inq.links = r.links; this.renderSide(); undoToast(T('Attachée à l’enquête « {t} »', {t: it.title || ''}), {undo: async () => { await post('link_delete', {id: r.id}); await this.reload(); }}); } catch (e) { toast(e.message, 'error'); }
         }
         summaryText() { const c = this.inq.conclusion || {}; return [c.place?.name && `${T('Lieu')} : ${c.place.name} (${T(CERT[c.place.certainty]?.[0] || '')})`, c.date?.text && `${T('Date')} : ${c.date.text}`, plural(this.clues.length, 'indice')].filter(Boolean).join(' · '); }
         async unlink(l) { if (!l) return; try { const r = await post('link_delete', {id: l.id}); await this.reload(); undoToast(T('Lien retiré'), {undo: async () => { await post('link_save', {inquiry_id: this.inq.id, kind: r.row.kind, ref_id: r.row.ref_id}); await this.reload(); }}); } catch (e) { toast(e.message, 'error'); } }

@@ -81,6 +81,10 @@ function topic_clean_block($b): ?array
     $out = ['id' => $id, 'type' => $b['type'], 'title' => topic_text($b['title'] ?? '', 200),
         'width' => in_array((string) ($b['width'] ?? ''), TOPIC_WIDTHS, true) ? (string) $b['width'] : '12',
         'color' => preg_match('/^#[0-9a-f]{6}$/i', $color) ? $color : ''];
+    // 🖌 le cadre du bloc (trait, couleur, coins…, lib/cadres.php) ; un intertitre : « Cadre autour de la section » (frame) et son style
+    $cadre = function_exists('cadre_clean') ? cadre_clean($b['cadre'] ?? null) : [];
+    if ($cadre) { $out['cadre'] = $cadre; }
+    if ($b['type'] === 'divider' && !empty($b['frame'])) { $out['frame'] = true; }
     switch ($b['type']) {
         case 'text': $out['text'] = topic_text($b['text'] ?? '', 60000); break;
         case 'quote': $out['text'] = topic_text($b['text'] ?? '', 8000); $out['source'] = topic_text($b['source'] ?? '', 400); break;
@@ -308,7 +312,7 @@ function topic_sheet_detail(PDO $pdo, int $id): array
             FROM persons p WHERE p.id IN ($in)") as $p) { $people[(int) $p['id']] = $p; }
     }
     return ['id' => (int) $r['id'], 'title' => $r['title'], 'subtitle' => $r['subtitle'], 'icon' => $r['icon'], 'color' => $r['color'],
-        'template' => !empty($d['template']), 'blocks' => $blocks, 'people' => $people, 'media' => heritage_media($pdo, 'topic_sheet', [$id])[$id] ?? [],
+        'template' => !empty($d['template']), 'blocks' => $blocks, 'cadre' => function_exists('cadre_clean') ? (object) cadre_clean($d['cadre'] ?? null) : new stdClass(), 'people' => $people, 'media' => heritage_media($pdo, 'topic_sheet', [$id])[$id] ?? [],
         'labels' => function_exists('collection_labels') ? (collection_labels($pdo, 'topic_sheet', [$id])[$id] ?? []) : [], 'created_at' => $r['created_at'], 'updated_at' => $r['updated_at'],
         'cited_in' => topic_cited_in($pdo, $id, (string) $r['title']), 'versions' => count(topic_versions_list($pdo, $id))];
 }
@@ -336,11 +340,15 @@ function save_topic_sheet(PDO $pdo, array $data): array
     $color = preg_match('/^#[0-9a-f]{6}$/i', (string) ($data['color'] ?? '')) ? (string) $data['color'] : '';
     $blocks = array_values(array_filter(array_map('topic_clean_block', array_slice(is_array($data['blocks'] ?? null) ? $data['blocks'] : [], 0, 300))));
     $template = !empty($data['template']);
+    $oldCadre = null;
     if ($id) { // une fiche garde ce qu'elle est (fiche ou modèle)
         $s = $pdo->prepare('SELECT data_json FROM topic_sheets WHERE id=?'); $s->execute([$id]);
-        $template = !empty((json_decode((string) $s->fetchColumn(), true) ?: [])['template']);
+        $old = json_decode((string) $s->fetchColumn(), true) ?: [];
+        $template = !empty($old['template']);
+        $oldCadre = $old['cadre'] ?? null; // 🖌 un enregistrement qui ne parle pas du cadre de la page le garde
     }
-    $json = json_encode(['blocks' => $blocks] + ($template ? ['template' => true] : []), JSON_UNESCAPED_UNICODE);
+    $cadreAll = function_exists('cadre_clean') ? cadre_clean(array_key_exists('cadre', $data) ? $data['cadre'] : $oldCadre) : []; // 🖌 « Pour tous les blocs de cette page »
+    $json = json_encode(['blocks' => $blocks] + ($template ? ['template' => true] : []) + ($cadreAll ? ['cadre' => $cadreAll] : []), JSON_UNESCAPED_UNICODE);
     $subtitle = topic_text($data['subtitle'] ?? '', 600);
     if ($id) {
         topic_snapshot($pdo, $id); // 🕘 l'état d'avant (une version toutes les 2 minutes au plus)

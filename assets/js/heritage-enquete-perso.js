@@ -106,7 +106,8 @@
         const p = fixPerso(clone(perso)), d = defaults();
         const custom = (Array.isArray(p.custom) ? p.custom : Array.isArray(d.custom) ? d.custom : []).filter(c => c && /^c_[a-z0-9]+$/i.test(String(c.id)));
         const groups = (Array.isArray(p.groups) ? p.groups : Array.isArray(d.groups) ? d.groups : []).filter(g => g && isGroup(g.id)).map(g => ({id: String(g.id), title: String(g.title || '').slice(0, 80), icon: String(g.icon || '').slice(0, 8), eyebrow: String(g.eyebrow || '').slice(0, 40)}));
-        const keys = [...BKEYS, ...custom.map(c => c.id), ...groups.map(g => g.id)];
+        const fb = (Array.isArray(p.fb) ? p.fb : Array.isArray(d.fb) ? d.fb : []).filter(b => b && isFb(b.id) && FB_TYPES.includes(b.type));
+        const keys = [...BKEYS, ...custom.map(c => c.id), ...groups.map(g => g.id), ...fb.map(b => b.id)];
         const L0 = obj(p.layout && typeof p.layout === 'object' ? p.layout : d.layout);
         const order0 = Array.isArray(L0.order) ? L0.order.filter(k => keys.includes(k)) : [];
         const order = [...new Set([...order0, ...keys.filter(k => !order0.includes(k))])];
@@ -119,7 +120,7 @@
         const st0 = Array.isArray(p.statuses) && p.statuses.length ? p.statuses : Array.isArray(d.statuses) && d.statuses.length ? d.statuses : DEF_STATUSES;
         const statuses = st0.filter(s => s && s.key && BASE_STATUSES[s.base]).map(s => ({key: String(s.key).replace(/[^a-z0-9_]/gi, '').slice(0, 40) || uid('s_'), name: String(s.name || '').slice(0, 60) || T('État'), base: s.base, color: /^#[0-9a-f]{3,8}$/i.test(String(s.color || '')) ? s.color : '', icon: String(s.icon || '').slice(0, 8)}));
         return {
-            layout: {order, hidden, widths, folded, parent}, custom, groups, bx: obj(p.bx), statuses: statuses.length ? statuses : clone(DEF_STATUSES),
+            layout: {order, hidden, widths, folded, parent}, custom, groups, fb, bx: obj(p.bx), statuses: statuses.length ? statuses : clone(DEF_STATUSES),
             fields: Array.isArray(p.fields) ? p.fields.filter(f => FKEYS.includes(f)) : Array.isArray(d.fields) ? d.fields.filter(f => FKEYS.includes(f)) : FKEYS.slice(),
             buttonsOff: Array.isArray(p.buttonsOff) ? p.buttonsOff : Array.isArray(d.buttonsOff) ? d.buttonsOff : [],
             look: obj(p.look && typeof p.look === 'object' ? p.look : d.look),
@@ -128,7 +129,7 @@
     }
     const widthOf = (e, k) => e.layout.widths[k] || BUILTIN.find(b => b[0] === k)?.[4] || '12';
     const isDefaultStatuses = st => st.length === DEF_STATUSES.length && st.every((s, i) => s.key === DEF_STATUSES[i].key && s.name === DEF_STATUSES[i].name && s.base === DEF_STATUSES[i].base && !s.color && !s.icon);
-    const blockLabel = (e, k) => { const b = BUILTIN.find(x => x[0] === k); if (b) return `${b[1]} ${T(b[2])}`; const g = e.groups?.find(x => x.id === k); if (g) return `${g.icon || '🗂'} ${g.title || T('Section')}`; const c = e.custom.find(x => x.id === k); return c ? `${c.icon || KINDS[c.kind]?.[0] || '📝'} ${c.title || T('Cadre')}` : k; };
+    const blockLabel = (e, k) => { const b = BUILTIN.find(x => x[0] === k); if (b) return `${b[1]} ${T(b[2])}`; const g = e.groups?.find(x => x.id === k); if (g) return `${g.icon || '🗂'} ${g.title || T('Section')}`; const f = e.fb?.find(x => x.id === k); if (f) return `${fbKind(f.type)[1]} ${fbTitle(f)}`; const c = e.custom.find(x => x.id === k); return c ? `${c.icon || KINDS[c.kind]?.[0] || '📝'} ${c.title || T('Cadre')}` : k; };
 
     /* ═════════ l'enquête affichée ═════════ */
     let cur = {id: 0, perso: {}, places: {}, data: null, ctx: null};
@@ -609,24 +610,34 @@
     async function loadAuto(page, ctx) {
         const e = E(), id = cur.id, ro = kiosk();
         const want = [...AUTO, ...NEEDS_PERSON].filter(k => isShown(e, k) && page.querySelector(`[data-enq-xb="${k}"]`));
-        if (!want.length) return;
+        const fbs = e.fb.filter(b => isShown(e, b.id) && page.querySelector(`[data-enq-fb="${CSS.escape(b.id)}"]`));
+        if (fbs.some(b => ['people', 'auto'].includes(b.type))) want.push('fiches');
+        if (fbs.some(b => b.type === 'photo')) want.push('photos');
+        const mountFb = () => fbs.forEach(b => { const el = page.querySelector(`[data-enq-fb="${CSS.escape(b.id)}"]`); if (el && b.type !== 'photo' && !el.querySelector('.enq-xb-wait')) { try { FB()?.mount?.(el, fbHost(E())); } catch (_) {} } });
+        if (!want.length && !fbs.some(b => b.type === 'photo' && b.inquiry)) { mountFb(); return; }
         const box = autoBox(id, autoSig(ctx));
         let data;
-        try { data = await autoFetch(id, want.filter(k => AUTO.includes(k)), box); } catch (error) { want.forEach(k => { const el = page.querySelector(`[data-enq-xb="${k}"]`); if (el) el.innerHTML = emptyLine('⚠️', error.message); }); return; }
+        try { data = await autoFetch(id, want.filter(k => AUTO.includes(k) || k === 'fiches' || k === 'photos'), box); } catch (error) { want.forEach(k => { const el = page.querySelector(`[data-enq-xb="${k}"]`); if (el) el.innerHTML = emptyLine('⚠️', error.message); }); return; }
         if (cur.id !== id) return;
         if (want.some(k => NEEDS_PERSON.includes(k)) && !('ouc' in data)) { try { data.ouc = data.person ? await oucData(data.person.id) : null; } catch (_) { data.ouc = null; } }
-        want.forEach(k => {
+        for (const b of fbs.filter(x => x.type === 'photo' && x.inquiry)) { const k = 'ep:' + b.inquiry; if (!(k in data)) { try { data[k] = await A().api('ep', {op: 'get', id: Number(b.inquiry)}); } catch (error) { data[k] = {error: error.message}; } } }
+        if (cur.id !== id) return;
+        want.filter(k => k !== 'fiches' && k !== 'photos').forEach(k => {
             const el = page.querySelector(`[data-enq-xb="${k}"]`); if (!el || !el.isConnected) return;
             if (k === 'letters') { const reg = el.querySelector('[data-enq-letters-reg]'); if (reg) reg.innerHTML = lettersRegHtml(data.letters); return; }
             el.innerHTML = moreBody(k, e, ctx, {ro, width: el.clientWidth - 4}, data);
         });
+        fbs.forEach(b => { const el = page.querySelector(`[data-enq-fb="${CSS.escape(b.id)}"]`); if (el && b.type !== 'divider' && (b.type === 'photo' || el.querySelector('.enq-xb-wait'))) el.innerHTML = fbBody(b, e, {ro}, data); });
+        mountFb();
         page.dispatchEvent(new CustomEvent('enq-auto-done', {bubbles: true}));
     }
     /** pour le rapport : les données des blocs choisis */
     async function reportPrep(id, perso, order) {
-        const keys = (order || []).filter(k => AUTO.includes(k) || NEEDS_PERSON.includes(k));
-        if (!keys.length) return {};
-        const r = await get('blocks', {id, keys: keys.filter(k => AUTO.includes(k)).join(',')});
+        const keys = (order || []).filter(k => AUTO.includes(k) || NEEDS_PERSON.includes(k)), e = eff(perso), fbs = e.fb.filter(b => (order || []).includes(b.id));
+        if (fbs.some(b => ['people', 'auto'].includes(b.type))) keys.push('fiches');
+        if (!keys.length && !fbs.length) return {};
+        const r = await get('blocks', {id, keys: keys.filter(k => AUTO.includes(k) || k === 'fiches').join(',')});
+        for (const b of fbs.filter(x => x.type === 'photo' && x.inquiry)) { try { r['ep:' + b.inquiry] = await A().api('ep', {op: 'get', id: Number(b.inquiry)}); } catch (error) { r['ep:' + b.inquiry] = {error: error.message}; } }
         if (keys.some(k => NEEDS_PERSON.includes(k)) && r.person) { try { r.ouc = await oucData(r.person.id); } catch (_) { r.ouc = null; } }
         return r;
     }
@@ -634,11 +645,134 @@
     const saveBx = (key, mut, msg, opts) => save(p => { p.bx = obj(p.bx); const v = mut(clone(p.bx[key] ?? null)); if (v === undefined || v === null) delete p.bx[key]; else p.bx[key] = v; }, msg, opts);
     const arr = v => (Array.isArray(v) ? v : []);
 
+    /* ═════════ 📒 « Comme dans les fiches » et 📷 Enquête photo : des blocs à poser plusieurs fois (perso.fb) ═════════
+     * Les dessins et la fenêtre ✎ sont ceux des Fiches (heritage-fiches.js, LCNDA_EXT.fichesBlocks) : la page de l'enquête leur
+     * prête une « fiche » (FI_HOST) dont l'enregistrement est capté ici et rangé dans perso.fb (↶ Annuler comme le reste).
+     * Fusionnés avec ce qui existait déjà sur la page : Texte → un cadre texte à toi, Liens → 🔗 Liens utiles, Images → 🖼 Galerie. */
+    const FI_HOST = -424242;
+    const FB_TYPES = ['people', 'dates', 'quote', 'divider', 'screen', 'diagram', 'widget', 'photomap', 'auto', 'basket', 'data', 'photo'];
+    const FB_MERGED = {text: 'custom-text', links: 'links', images: 'gallery'};
+    const FB = () => ext.fichesBlocks || null;
+    const isFb = k => /^f_[a-z0-9]+$/i.test(String(k));
+    const fbKind = t => (t === 'photo' ? ['photo', '📷', 'Enquête photo', 'Une enquête photo reliée : la photo, ses indices, sa date, les personnes'] : FB()?.kindOf?.(t) || [t, '📒', t, '']);
+    const fbTitle = b => (b.type === 'photo' ? (b.title || T('Enquête photo')) : (FB()?.titleOf ? FB().titleOf(b) : b.title) || T(fbKind(b.type)[2]));
+    let fiHost = null; // la fiche prêtée pendant une fenêtre ✎ des Fiches
+    function fiInstall() {
+        const app = A(); if (!app || app.__enqFi) return; app.__enqFi = true;
+        const api0 = app.api, set0 = app.setModule;
+        app.api = function (action, q = {}, opts = {}) {
+            const body = opts && opts.body;
+            if (action === 'save_topic_sheet' && body && Number(body.id) === FI_HOST) return Promise.resolve(fiHost?.onSave?.(Array.isArray(body.blocks) ? body.blocks : [])).then(() => ({result: {id: FI_HOST}}));
+            if (action === 'topic_sheet' && q && Number(q.id) === FI_HOST) return Promise.resolve({id: FI_HOST, title: '', subtitle: '', icon: '', color: '', blocks: clone(E().fb), people: {}, media: []});
+            return api0.apply(this, arguments);
+        };
+        app.setModule = function (m) { if (m === 'fiches' && fiHost?.hold) { fiHost.hold = false; return fiHost.refresh?.(); } return set0.apply(this, arguments); };
+    }
+    function fbHost(e) {
+        const box = autoCache.get(cur.id)?.data?.fiches;
+        const people = obj(box?.people), ids = obj(box?.ids);
+        return {id: FI_HOST, title: '', blocks: e.fb.map(b => (b.type === 'auto' ? {...b, ids: ids[b.id] || []} : b)), people, media: []};
+    }
+    /** ✎ la fenêtre des Fiches pour un bloc (fresh : un nouveau, à poser dans la section group) */
+    function fbEdit(b, {fresh = false, group = ''} = {}) {
+        if (kiosk() || !FB()?.edit) return;
+        fiInstall();
+        const id = cur.id, before = clone(cur.perso);
+        fiHost = {hold: true, refresh: () => cur.ctx?.reload?.(), onSave: async blocks => {
+            const mine = blocks.map(x => (x && FB_TYPES.includes(x.type) ? {...x, id: isFb(x.id) ? x.id : uid('f_')} : null)).filter(Boolean).map(x => { if (x.type === 'auto') delete x.ids; return x; });
+            const data = mine.find(x => x.id === b.id)?.type === 'data';
+            await save(p => { p.fb = mine; const L = own(p, 'layout'); mine.forEach(x => { if (!L.order.includes(x.id)) { L.order.push(x.id); if (fresh && x.id === b.id && group) { L.parent = obj(L.parent); L.parent[x.id] = group; } if (fresh && x.id === b.id && x.width) L.widths[x.id] = String(x.width); } }); },
+                fresh ? T('Bloc « {b} » ajouté', {b: fbTitle(b)}) : T('Bloc « {b} » enregistré', {b: fbTitle(b)}), {quiet: data, redraw: false}); // « Données » : la fiche donne déjà son ↶
+            if (cur.id === id) autoCache.delete(id);
+        }};
+        const host = {...fbHost(E()), blocks: clone(E().fb)};
+        FB().edit(fresh ? b : clone(b), host, fresh);
+        void before;
+    }
+    function addFb(type, group = '') {
+        if (type === 'photo') return save(p => { const nb = {id: uid('f_'), type: 'photo', title: '', inquiry: 0}; p.fb = [...arr(own(p, 'fb')), nb]; const L = own(p, 'layout'); L.order.push(nb.id); if (group) { L.parent = obj(L.parent); L.parent[nb.id] = group; } L.widths[nb.id] = '6'; }, T('Bloc « {b} » ajouté', {b: T('Enquête photo')}));
+        const nb = {id: uid('f_'), type, title: '', width: ['divider', 'screen', 'data'].includes(type) ? '12' : '6', text: '', rows: [], ids: [], layout: 'grid', target: 'module:carte', height: 560};
+        fbEdit(nb, {fresh: true, group});
+    }
+    /* — 📷 une enquête photo reliée — */
+    const CERT_EP = {proven: ['Prouvé', 'green'], probable: ['Probable', 'blue'], supposed: ['Supposé', 'yellow'], refuted: ['Réfuté', 'red']};
+    function photoBody(b, o, auto) {
+        const linked = auto?.photos?.list || [], q = b.inquiry ? auto?.['ep:' + b.inquiry] : null;
+        if (b.inquiry && !auto) return `<p class="muted enq-xb-wait">⏳ ${esc(T('Chargement…'))}</p>`;
+        if (b.inquiry && q && !q.error) {
+            const inq = q.inquiry || {}, img = (inq.images || []).find(i => i.media?.filename && !i.media.missing), c = inq.conclusion || {};
+            const people = [...new Set([...(inq.links || []).filter(l => l.kind === 'person' && !l.private).map(l => l.label), ...Object.values(obj(inq.settings?.people)).flat().filter(m => m && m.label).map(m => m.label)])].slice(0, 10);
+            const clues = (inq.clues || []).slice(0, 8);
+            return `<div class="enq-ep">${img ? (o.plain ? `<img class="enq-ep-img" src="media/${encodeURIComponent(img.media.thumbnail || img.media.filename)}" alt="">` : `<button type="button" class="enq-ep-imgb" data-enq-ep-open="${Number(inq.id)}" title="${esc(T('Ouvrir l’enquête photo'))}"><img class="enq-ep-img" src="media/${encodeURIComponent(img.media.filename)}" alt="${esc(img.media.title || '')}" loading="lazy"></button>`) : ''}<div class="enq-ep-main">
+                <p><b>📷 ${esc(inq.title || T('Enquête photo'))}</b> <span class="ui-badge${inq.status === 'done' ? ' is-green' : ''}">${esc(inq.status === 'done' ? T('terminée') : T('en cours'))}</span></p>
+                <dl class="enq-kv"><dt>${esc(T('Date estimée'))}</dt><dd>${c.date?.text ? `${esc(c.date.text)}${c.date.certainty && CERT_EP[c.date.certainty] ? ` <span class="ui-badge is-${CERT_EP[c.date.certainty][1]}">${esc(T(CERT_EP[c.date.certainty][0]))}</span>` : ''}` : `<span class="muted">${esc(T('pas encore'))}</span>`}</dd>
+                ${c.place?.name ? `<dt>${esc(T('Lieu'))}</dt><dd>📍 ${esc(c.place.name)}</dd>` : ''}<dt>${esc(T('Personnes'))}</dt><dd>${people.length ? people.map(esc).join(' · ') : `<span class="muted">${esc(T('personne d’identifié'))}</span>`}</dd></dl>
+                <h4 class="enq-bx-sub">${esc(T('Indices ({n})', {n: (inq.clues || []).length}))}</h4>${clues.length ? `<ul class="enq-xlist">${clues.map(x => `<li>${esc(x.num ? x.num + '. ' : '')}${esc(x.text)} ${CERT_EP[x.certainty] ? `<span class="ui-badge is-${CERT_EP[x.certainty][1]}">${esc(T(CERT_EP[x.certainty][0]))}</span>` : ''}</li>`).join('')}</ul>` : `<p class="muted">${esc(T('Aucun indice pour l’instant.'))}</p>`}
+                ${o.plain ? '' : `<p class="enq-ep-acts"><button type="button" class="button small" data-enq-ep-open="${Number(inq.id)}">↗ ${esc(T('Ouvrir'))}</button>${o.ro ? '' : `<button type="button" class="button small secondary" data-enq-ep-detach="${esc(b.id)}">⛓ ${esc(T('Détacher'))}</button>`}</p>`}</div></div>`;
+        }
+        if (b.inquiry && q?.error) return emptyLine('⚠️', q.error) + (o.ro ? '' : `<p><button type="button" class="button small secondary" data-enq-ep-detach="${esc(b.id)}">⛓ ${esc(T('Détacher'))}</button></p>`);
+        const shown = new Set(E().fb.filter(x => x.type === 'photo').map(x => Number(x.inquiry)));
+        const other = linked.filter(x => !shown.has(Number(x.id)));
+        return `${emptyLine('📷', T('Aucune enquête photo attachée à ce bloc.'))}${other.length ? `<p class="muted">${esc(T('Déjà reliées à cette enquête :'))}</p><ul class="enq-xlist">${other.map(x => `<li>📷 <b>${esc(x.title)}</b> ${o.ro ? '' : `<button type="button" class="button small secondary" data-enq-ep-show="${esc(b.id)}:${x.id}">${esc(T('Montrer ici'))}</button>`}</li>`).join('')}</ul>` : ''}${o.ro || o.plain ? '' : `<p class="enq-ep-acts"><button type="button" class="button small secondary" data-enq-ep-attach="${esc(b.id)}">🔗 ${esc(T('Attacher une enquête photo existante…'))}</button><button type="button" class="button small secondary" data-enq-ep-new="${esc(b.id)}">＋ ${esc(T('Nouvelle enquête photo'))}</button></p>`}`;
+    }
+    function fbBody(b, e, o, auto) {
+        if (b.type === 'photo') return photoBody(b, o, auto);
+        if (!FB()?.body) return emptyLine('📒', T('Les Fiches ne sont pas chargées.'));
+        if (['people', 'auto'].includes(b.type) && !auto?.fiches) return `<p class="muted enq-xb-wait">⏳ ${esc(T('Chargement…'))}</p>`;
+        const host = fbHost(e); if (auto?.fiches) { host.people = obj(auto.fiches.people); host.blocks = e.fb.map(x => (x.type === 'auto' ? {...x, ids: obj(auto.fiches.ids)[x.id] || []} : x)); }
+        const bb = host.blocks.find(x => x.id === b.id) || b;
+        if (o.plain && b.type === 'data' && FB().dStatic) return FB().dStatic(bb);
+        if (o.plain && ['screen', 'widget', 'photomap', 'diagram'].includes(b.type)) return `<p><i>${esc(T('(à voir dans LCNDA)'))}</i></p>`;
+        try { return FB().body(bb, host); } catch (error) { return emptyLine('⚠️', error.message); }
+    }
+    /** 📷 attacher, détacher, créer (le lien est du côté des enquêtes photo : table photo_inquiry_links) */
+    const epPost = (op, body) => A().api('ep_write', {}, {method: 'POST', body: {op, ...body}}).then(r => r?.result ?? r);
+    async function epLinkId(qid) { const r = await A().api('ep', {op: 'get', id: qid}); return (r.inquiry?.links || []).find(l => l.kind === 'investigation' && Number(l.ref_id) === cur.id)?.id || 0; }
+    async function epAttach(fbId, qid) {
+        const id = cur.id, had = await epLinkId(qid).catch(() => 0);
+        try {
+            const r = had ? {id: had} : await epPost('link_save', {inquiry_id: qid, kind: 'investigation', ref_id: id});
+            const setQ = v => async () => { const n = clone(cur.perso); n.fb = arr(n.fb).map(x => (x.id === fbId ? {...x, inquiry: v} : x)); await post('perso_save', {investigation_id: id, perso: n}); if (cur.id === id) { cur.perso = n; autoCache.delete(id); await cur.ctx?.reload?.(); } };
+            await setQ(qid)();
+            undoToast(T('Enquête photo attachée'), {undo: async () => { if (!had) await epPost('link_delete', {id: r.id}).catch(() => {}); await setQ(0)(); }, redo: async () => { if (!had) await epPost('link_save', {inquiry_id: qid, kind: 'investigation', ref_id: id}); await setQ(qid)(); }});
+        } catch (error) { toast(error.message, 'error'); }
+    }
+    async function epDetach(fbId) {
+        const id = cur.id, b = E().fb.find(x => x.id === fbId); if (!b?.inquiry) return;
+        const qid = Number(b.inquiry);
+        try {
+            const lid = await epLinkId(qid).catch(() => 0);
+            if (lid) await epPost('link_delete', {id: lid});
+            const setQ = v => async () => { const n = clone(cur.perso); n.fb = arr(n.fb).map(x => (x.id === fbId ? {...x, inquiry: v} : x)); await post('perso_save', {investigation_id: id, perso: n}); if (cur.id === id) { cur.perso = n; autoCache.delete(id); await cur.ctx?.reload?.(); } };
+            await setQ(0)();
+            undoToast(T('Enquête photo détachée'), {undo: async () => { if (lid) await epPost('link_save', {inquiry_id: qid, kind: 'investigation', ref_id: id}); await setQ(qid)(); }, redo: async () => { const l2 = await epLinkId(qid).catch(() => 0); if (l2) await epPost('link_delete', {id: l2}); await setQ(0)(); }});
+        } catch (error) { toast(error.message, 'error'); }
+    }
+    async function epAttachDialog(fbId) {
+        let list = []; try { list = (await A().api('ep', {op: 'list'})).inquiries || []; } catch (error) { return toast(error.message, 'error'); }
+        if (!Array.isArray(list)) list = [];
+        const dlg = dialog('enq-ep-dlg', T('ENQUÊTE PHOTO'), `🔗 ${T('Attacher une enquête photo existante…')}`, list.length ? `<div class="enq-lib-grid">${list.map(q => `<button type="button" class="enq-lib-card" data-enq-ep-pick="${Number(q.id)}">${q.thumb ? `<img class="enq-ep-thumb" src="media/${encodeURIComponent(q.thumb)}" alt="">` : '<span class="enq-lib-ico" aria-hidden="true">📷</span>'}<b>${esc(q.title)}</b><small class="muted">${esc([T('{n} image(s)', {n: q.n_images || 0}), T('{n} indice(s)', {n: q.n_clues || 0})].join(' · '))}</small></button>`).join('')}</div>` : emptyLine('📷', T('Aucune enquête photo pour l’instant : « ＋ Nouvelle enquête photo ».')), {okLabel: ''});
+        dlg.addEventListener('click', ev => { const b = ev.target.closest('[data-enq-ep-pick]'); if (!b) return; dlg.close(); epAttach(fbId, Number(b.dataset.enqEpPick)); });
+    }
+    async function epNewDialog(fbId) {
+        const imgs = galleryImgs(cur.data);
+        const dlg = dialog('enq-ep-dlg', T('ENQUÊTE PHOTO'), `＋ ${T('Nouvelle enquête photo')}`, `<p class="muted">${esc(T('Choisis la photo à étudier : une pièce de l’enquête, ou une autre image de la base.'))}</p>${imgs.length ? `<div class="enq-lib-grid">${imgs.map(m => `<button type="button" class="enq-lib-card" data-enq-ep-media="${Number(m.id)}"><img class="enq-ep-thumb" src="media/${encodeURIComponent(m.thumbnail || m.filename)}" alt=""><b>${esc(m.title || m.filename)}</b></button>`).join('')}</div>` : ''}<p><button type="button" class="button small secondary" data-enq-ep-other>🖼 ${esc(T('Une autre image de la base…'))}</button></p>`, {okLabel: ''});
+        const go = async mid => {
+            dlg.close();
+            try { const r = await epPost('create', {media_ids: [mid]}); await epAttach(fbId, Number(r.id)); } catch (error) { toast(error.message, 'error'); }
+        };
+        dlg.addEventListener('click', async ev => {
+            const b = ev.target.closest('[data-enq-ep-media]'); if (b) return go(Number(b.dataset.enqEpMedia));
+            if (ev.target.closest('[data-enq-ep-other]')) { const P = window.LCNDA_PICKER; const it = P?.openPicker ? await P.openPicker({kind: 'media', title: T('Une image de la base')}) : null; if (it && Number(it.id)) go(Number(it.id)); }
+        });
+    }
+    if (!ext.openInvestigation) ext.openInvestigation = id => { const S = A().state; S.enquetesTab = 'enquetes'; S.currentInvestigationId = Number(id); S.investigationFolderId = 0; A().setModule('enquetes'); }; // 🕵️ depuis une enquête photo
+
     /* ═════════ dessiner : la page rangée en blocs ═════════ */
     const head = (key, icon, title, eyebrow) => `<div class="section-title enq-gen-head"><div><span class="eyebrow">${esc(eyebrow)}</span><h3>${icon ? `<span aria-hidden="true">${esc(icon)}</span> ` : ''}${esc(title)}</h3></div><div class="page-actions"></div></div>`;
     function toolsHtml(e, key, ro) {
         if (ro) return '';
-        const folded = e.layout.folded.includes(key), w = widthOf(e, key), group = isGroup(key), custom = !BKEYS.includes(key) && !group;
+        const folded = e.layout.folded.includes(key), w = widthOf(e, key), group = isGroup(key), fbk = isFb(key), custom = !BKEYS.includes(key) && !group && !fbk;
         const extra = group ? `<button type="button" class="icon-button small" data-enq-gedit="${key}" title="${esc(T('Renommer la section'))}" aria-label="${esc(T('Renommer la section'))}">🏷</button><button type="button" class="icon-button small" data-enq-gdel="${key}" title="${esc(T('Retirer la section (ses blocs restent sur la page)'))}" aria-label="${esc(T('Retirer la section (ses blocs restent sur la page)'))}">🗑</button>`
             : e.groups.length ? `<button type="button" class="icon-button small" data-enq-bmove="${key}" title="${esc(T('Mettre dans la section…'))}" aria-label="${esc(T('Mettre dans la section…'))}">📥</button>` : '';
         return `<span class="enq-blk-tools"><span class="enq-edit-only enq-blk-edit"><span class="enq-grip" title="${esc(T('Glisser pour ranger'))}" aria-hidden="true">⠿</span><button type="button" class="icon-button small" data-enq-bup="${key}" title="${esc(T('Plus haut'))}" aria-label="${esc(T('Plus haut'))}">↑</button><button type="button" class="icon-button small" data-enq-bdown="${key}" title="${esc(T('Plus bas'))}" aria-label="${esc(T('Plus bas'))}">↓</button><span class="block-widths enq-widths" role="group" aria-label="${esc(T('Largeur du bloc'))}">${WIDTHS.map(([v, t]) => `<button type="button" data-enq-bw="${key}:${v}" aria-pressed="${w === v}" title="${esc(T('Largeur {w}', {w: t}))}">${t}</button>`).join('')}</span>${custom ? `<button type="button" class="icon-button small" data-enq-cedit="${key}" title="${esc(T('Titre et icône'))}" aria-label="${esc(T('Titre et icône'))}">🏷</button>` : ''}${extra}<button type="button" class="icon-button small" data-enq-bhide="${key}" title="${esc(T(group ? 'Cacher cette section' : custom ? 'Retirer ce cadre' : 'Cacher ce bloc'))}" aria-label="${esc(T(group ? 'Cacher cette section' : custom ? 'Retirer ce cadre' : 'Cacher ce bloc'))}">×</button></span><button type="button" class="icon-button small enq-fold" data-enq-bfold="${key}" aria-expanded="${!folded}" title="${esc(T(folded ? 'Déplier' : 'Plier'))}" aria-label="${esc(T(folded ? 'Déplier' : 'Plier'))}">${folded ? '▸' : '▾'}</button></span>`;
@@ -694,13 +828,14 @@
         MORE.forEach(([k, ic, n, , , sec]) => { gen[k] = () => head(k, ic, T(n), T(LIB_SECTIONS.find(x => x[0] === sec)?.[1] || '').toUpperCase()) + `<div class="enq-xb" data-enq-xb="${k}">${moreBody(k, e, ctx, {ro})}</div>`; });
         const els = {};
         e.layout.order.forEach(key => {
-            const custom = e.custom.find(c => c.id === key), group = e.groups.find(g => g.id === key);
-            if (!BKEYS.includes(key) && !custom && !group) return;
+            const custom = e.custom.find(c => c.id === key), group = e.groups.find(g => g.id === key), fbb = e.fb.find(b => b.id === key);
+            if (!BKEYS.includes(key) && !custom && !group && !fbb) return;
             const blk = document.createElement('section');
-            blk.className = `enq-blk enq-w-${widthOf(e, key)}${e.layout.folded.includes(key) && !ro ? ' is-folded' : ''}${custom ? ' enq-custom' : ''}${group ? ' enq-group' : ''}${isMore(key) ? ' enq-more' : ''}`;
+            blk.className = `enq-blk enq-w-${widthOf(e, key)}${e.layout.folded.includes(key) && !ro ? ' is-folded' : ''}${custom ? ' enq-custom' : ''}${group ? ' enq-group' : ''}${isMore(key) || fbb ? ' enq-more' : ''}${fbb ? ' enq-fb is-' + fbb.type : ''}`;
             blk.dataset.enqBlk = key;
             if (e.layout.hidden.includes(key)) blk.hidden = true;
             if (group) blk.innerHTML = head(key, group.icon || '🗂', group.title || T('Section'), group.eyebrow || '') + `<div class="enq-gbody" data-enq-gbody="${esc(key)}"><p class="empty-line enq-edit-only enq-gempty"><span class="empty-line-ico" aria-hidden="true">🗂</span><span class="empty-line-text">${esc(T('Glisse des blocs ici, ou « ＋ » pour en ajouter.'))}</span></p></div>`;
+            else if (fbb) blk.innerHTML = head(key, fbKind(fbb.type)[1], fbTitle(fbb), fbb.type === 'photo' ? T('ENQUÊTE PHOTO') : T('COMME DANS LES FICHES')) + `<div class="enq-xb" data-enq-fb="${esc(key)}">${fbb.type === 'divider' ? '' : fbBody(fbb, e, {ro}, autoCache.get(id)?.sig === autoSig(ctx) ? autoCache.get(id).data : null)}</div>`;
             else if (custom) blk.innerHTML = head(key, custom.icon || KINDS[custom.kind]?.[0], custom.title || T('Cadre'), T(KINDS[custom.kind]?.[1] || 'Cadre').toUpperCase()) + `<div class="enq-cbody" data-enq-cbody="${esc(key)}">${customBody(custom, ro)}</div>`;
             else if (gen[key]) blk.innerHTML = gen[key]();
             (parts[key] || []).forEach(el => blk.appendChild(el));
@@ -711,6 +846,7 @@
                 const acts = h.querySelector('.page-actions');
                 if (custom && custom.kind === 'text' && !ro) acts?.insertAdjacentHTML('beforeend', `<button type="button" class="icon-action icon-edit" data-enq-ctext="${esc(key)}" title="${esc(T('Écrire ici'))}" aria-label="${esc(T('Écrire ici'))}">${PEN}</button>`);
                 if (key === 'postit' && !ro) acts?.insertAdjacentHTML('beforeend', `<button type="button" class="icon-action icon-edit" data-enq-postit-edit title="${esc(T('Écrire ici'))}" aria-label="${esc(T('Écrire ici'))}">${PEN}</button>`);
+                if (fbb && fbb.type !== 'photo' && !ro && FB()?.edit) acts?.insertAdjacentHTML('beforeend', `<button type="button" class="icon-action icon-edit" data-enq-fbedit="${esc(key)}" title="${esc(T('Modifier le bloc'))}" aria-label="${esc(T('Modifier le bloc'))}">${PEN}</button>`);
                 if (group && !ro) acts?.insertAdjacentHTML('beforeend', `<button type="button" class="icon-button small enq-gadd" data-enq-gadd="${esc(key)}" title="${esc(T('Ajouter un bloc dans cette section'))}" aria-label="${esc(T('Ajouter un bloc dans cette section'))}">＋</button>`);
                 h.insertAdjacentHTML('beforeend', toolsHtml(e, key, ro)); markFold(blk, h);
             }
@@ -881,9 +1017,16 @@
         const moreCard = m => { const on = !e.layout.hidden.includes(m[0]), inHere = target && e.layout.parent[m[0]] === target;
             if (on && (!target || inHere)) return card(`disabled aria-disabled="true" data-enq-lib-there="${m[0]}"`, m[1], T(m[2]), T(m[3]), `<small class="enq-lib-there">✓ ${esc(T('déjà sur la page'))}</small>`);
             return card(`data-enq-lib-show="${m[0]}"`, m[1], T(m[2]), T(m[3]), on ? `<small class="enq-lib-there">${esc(T('déjà sur la page : le mettre ici'))}</small>` : ''); };
+        const fbCards = [...(FB()?.KINDS || []).map(([k, ic, n, h]) => {
+            const mg = FB_MERGED[k];
+            if (mg === 'custom-text') return card(`data-enq-lib-preset-text`, ic, T(n), T('Un cadre texte à toi (même mise en forme)'));
+            if (mg) { const m = MORE.find(x => x[0] === mg); return moreCard([mg, ic, n, T('C’est le bloc « {b} » de la page', {b: `${m[1]} ${T(m[2])}`}), m[4], m[5]]); }
+            return FB_TYPES.includes(k) ? card(`data-enq-lib-fb="${k}"`, ic, T(n), T(h)) : '';
+        }), card('data-enq-lib-fb="photo"', '📷', T('Enquête photo'), T('Une enquête photo reliée : la photo, ses indices, sa date, les personnes'))].join('');
         const secs = LIB_SECTIONS.map(([k, n]) => `<h3>${esc(T(n))}</h3><div class="enq-lib-grid" data-enq-lib-sec="${k}">${MORE.filter(m => m[5] === k).map(moreCard).join('')}</div>`).join('');
         const dlg = dialog('enq-lib', g ? T('SECTION « {t} »', {t: g.title}) : T('BIBLIOTHÈQUE DES BLOCS'), `＋ ${T('Ajouter un bloc')}`, `${hiddenB.length || hiddenC.length ? `<h3>${esc(T('Blocs cachés'))}</h3><div class="enq-lib-grid">${hiddenB.map(b => card(`data-enq-lib-show="${b[0]}"`, b[1], T(b[2]), T(b[3]))).join('')}${hiddenC.map(c => card(`data-enq-lib-show="${c.id}"`, c.icon || (isGroup(c.id) ? '🗂' : '📝'), c.title, isGroup(c.id) ? T('Section') : T(KINDS[c.kind]?.[1] || ''))).join('')}</div>` : ''}
             ${secs}
+            <h3>${esc(T('Comme dans les fiches'))}</h3><div class="enq-lib-grid" data-enq-lib-sec="fiches">${fbCards}</div>
             <h3>${esc(T('Tes propres cadres'))}</h3><div class="enq-lib-grid">${PRESETS.map(([n, ic, k], i) => card(`data-enq-lib-preset="${i}"`, ic, T(n), T(KINDS[k][1]))).join('')}${card('data-enq-lib-blank', '✎', T('Un cadre vide…'), T('Ton titre, ton icône : texte, liste ou budget'))}${target ? '' : card('data-enq-lib-group', '🗂', T('Une section…'), T('Un grand titre qui range plusieurs blocs'))}</div>`, {okLabel: ''});
         dlg.addEventListener('click', async ev => {
             const s = ev.target.closest('[data-enq-lib-show]'), pr = ev.target.closest('[data-enq-lib-preset]'), bl = ev.target.closest('[data-enq-lib-blank]'), gr = ev.target.closest('[data-enq-lib-group]');
@@ -891,6 +1034,8 @@
             else if (pr) { dlg.close(); const [n, ic, k] = PRESETS[Number(pr.dataset.enqLibPreset)]; await addCustom({title: T(n), icon: ic, kind: k, group: target}); }
             else if (bl) { dlg.close(); openCustomDialog(null, target); }
             else if (gr) { dlg.close(); openGroupDialog(null); }
+            else if (ev.target.closest('[data-enq-lib-fb]')) { dlg.close(); addFb(ev.target.closest('[data-enq-lib-fb]').dataset.enqLibFb, target); }
+            else if (ev.target.closest('[data-enq-lib-preset-text]')) { dlg.close(); await addCustom({title: T('Texte'), icon: '📝', kind: 'text', group: target}); }
         });
     }
     async function addCustom({title, icon, kind, group = ''}) {
@@ -1006,7 +1151,7 @@
         const offPage = k => L.hidden.includes(k) || (L.parent[k] && L.hidden.includes(L.parent[k]));
         // les blocs en plus : seulement ceux montrés sur la page (ou déjà choisis pour le rapport)
         const more = MORE.map(m => m[0]).filter(k => !offPage(k) || (pr && Array.isArray(pr.order) && pr.order.includes(k)));
-        const all = [...keys, ...RPT_EXTRA, ...more, ...e.custom.map(c => c.id), ...e.groups.map(g => g.id)];
+        const all = [...keys, ...RPT_EXTRA, ...more, ...e.custom.map(c => c.id), ...e.groups.map(g => g.id), ...e.fb.map(b => b.id)];
         const flat = flatOrder(e);
         const pageOrder = flat.filter(k => all.includes(k)).concat(all.filter(k => !flat.includes(k)));
         const order0 = pr && Array.isArray(pr.order) ? pr.order.filter(k => all.includes(k)) : pageOrder;
@@ -1032,13 +1177,13 @@
     }
     /** ⭐ ce rangement pour les nouvelles enquêtes (les cadres sans leur contenu) ; ↶ Annuler */
     function asDefault() {
-        const e = E(), d = {layout: e.layout, groups: e.groups, custom: e.custom.map(c => ({id: c.id, title: c.title, icon: c.icon, kind: c.kind, text: '', items: []})), statuses: e.statuses, fields: e.fields, buttonsOff: e.buttonsOff, look: {...e.look, cover: 0}};
+        const e = E(), d = {layout: e.layout, groups: e.groups, fb: e.fb.map(b => (b.type === 'photo' ? {...b, inquiry: 0} : b)), custom: e.custom.map(c => ({id: c.id, title: c.title, icon: c.icon, kind: c.kind, text: '', items: []})), statuses: e.statuses, fields: e.fields, buttonsOff: e.buttonsOff, look: {...e.look, cover: 0}};
         const act = () => lsSet(KEY, clone(d));
         if (A().undoLocalChange) A().undoLocalChange(T('Les nouvelles enquêtes auront cette page'), [KEY], act, () => cur.ctx?.reload?.());
         else { act(); toast(T('Les nouvelles enquêtes auront cette page')); }
     }
     async function resetLayout() {
-        await save(p => { ['layout', 'custom', 'groups', 'statuses', 'fields', 'buttonsOff', 'look', 'print'].forEach(k => { delete p[k]; }); p.layout = {order: [...BKEYS], hidden: OFF0.slice(), widths: {}, folded: [], parent: {}}; }, T('Page remise comme au départ'));
+        await save(p => { ['layout', 'custom', 'groups', 'fb', 'statuses', 'fields', 'buttonsOff', 'look', 'print'].forEach(k => { delete p[k]; }); p.layout = {order: [...BKEYS], hidden: OFF0.slice(), widths: {}, folded: [], parent: {}}; }, T('Page remise comme au départ'));
     }
     /* 🗂 mes modèles */
     const models = () => (Array.isArray(lsGet(MKEY, [])) ? lsGet(MKEY, []) : []).filter(m => m && m.id && m.name);
@@ -1050,7 +1195,7 @@
             if (!name) { toast(T('Donne un nom au modèle.'), 'error'); return; }
             const m = {id: uid('m_'), name: name.slice(0, 80), icon: f.icon.value.trim().slice(0, 8) || '🧩', question: f.question.checked ? String(inv.question || '') : '',
                 items: f.items.checked ? items.map(it => [it.kind, it.title, ['to_explore_priority', 'to_explore'].includes(it.status) ? it.status : 'to_explore', it.url || '']) : [],
-                perso: {layout: e.layout, groups: e.groups, ...(f.content.checked && Object.keys(e.bx).length ? {bx: clone(e.bx)} : {}), custom: e.custom.map(c => (f.content.checked ? clone(c) : {id: c.id, title: c.title, icon: c.icon, kind: c.kind, text: '', items: []})), statuses: e.statuses, fields: e.fields, buttonsOff: e.buttonsOff, look: {...e.look, cover: 0}}};
+                perso: {layout: e.layout, groups: e.groups, fb: e.fb.map(b => (b.type === 'photo' ? {...b, inquiry: 0} : b)), ...(f.content.checked && Object.keys(e.bx).length ? {bx: clone(e.bx)} : {}), custom: e.custom.map(c => (f.content.checked ? clone(c) : {id: c.id, title: c.title, icon: c.icon, kind: c.kind, text: '', items: []})), statuses: e.statuses, fields: e.fields, buttonsOff: e.buttonsOff, look: {...e.look, cover: 0}}};
             dlg.close();
             const act = () => lsSet(MKEY, [...models(), m]);
             if (A().undoLocalChange) A().undoLocalChange(T('Modèle « {n} » enregistré : « 🗂 Depuis un modèle… »', {n: m.name}), [MKEY], act); else { act(); toast(T('Modèle « {n} » enregistré', {n: m.name})); }
@@ -1087,8 +1232,14 @@
             if (d.enqAct) { if (ext.openActTranscriber) return ext.openActTranscriber({id: Number(d.enqAct), onSaved: () => {}, onClose: () => {}}); return toast(T('L’Atelier de transcription n’est pas chargé.'), 'error'); }
             if (d.enqNeed) { const el = page.querySelector(`[data-enq-piste="${CSS.escape(d.enqNeed)}"], [data-enq-kcard="${CSS.escape(d.enqNeed)}"]`); if (el) { el.scrollIntoView({block: 'center', behavior: 'smooth'}); el.classList.add('enq-flash'); setTimeout(() => el.classList.remove('enq-flash'), 1600); } return; }
             if (d.enqDnaOpen !== undefined) { A().state.adnTab = 'matches'; return A().setModule?.('adn'); }
+            if (d.enqEpOpen) return ext.enquetePhoto?.open ? ext.enquetePhoto.open(Number(d.enqEpOpen)) : toast(T('L’enquête photo n’est pas chargée.'), 'error');
             if (d.enqOucOpen !== undefined) { const pid = Number(ctx.inv.person_id); return ext.ouChercher?.openPerson ? ext.ouChercher.openPerson(pid) : null; }
             if (ro) return;
+            if (d.enqFbedit) { const b = E().fb.find(x => x.id === d.enqFbedit); return b ? fbEdit(b) : null; }
+            if (d.enqEpAttach) return epAttachDialog(d.enqEpAttach);
+            if (d.enqEpNew) return epNewDialog(d.enqEpNew);
+            if (d.enqEpDetach) return epDetach(d.enqEpDetach);
+            if (d.enqEpShow) { const [fid, qid] = d.enqEpShow.split(':'); return epAttach(fid, Number(qid)); }
             if (d.enqGnew !== undefined) return openGroupDialog(null);
             if (d.enqGedit) return openGroupDialog(d.enqGedit);
             if (d.enqGdel) return deleteGroup(d.enqGdel);
@@ -1226,6 +1377,8 @@
         if (key === 'progress') return `<h2>${esc(T('Avancement'))}</h2>${progressHtml(e, d.items || [], d.investigation?.documents, ex?.elapsed || 0, true)}`;
         const g = e.groups.find(x => x.id === key);
         if (g) return `<div class="enq-rpt-sect">${g.eyebrow ? `<small>${esc(g.eyebrow)}</small>` : ''}<h1>${esc(g.icon || '')} ${esc(g.title)}</h1></div>`;
+        const fbb = e.fb.find(x => x.id === key);
+        if (fbb) { if (fbb.type === 'divider') return `<h2>${esc(fbTitle(fbb))}</h2>`; const body = fbBody(fbb, e, {plain: true, ro: true}, auto || {}); return `<h2>${esc(fbKind(fbb.type)[1])} ${esc(fbTitle(fbb))}</h2>${body.replace(/<form[\s\S]*?<\/form>/g, '').replace(/<button\b[^>]*>/g, '<span>').replace(/<\/button>/g, '</span>').replace(/<iframe[\s\S]*?<\/iframe>/g, '')}`; }
         const m = MORE.find(x => x[0] === key);
         if (m) { const body = moreBody(key, e, {data: d, inv: d.investigation}, {plain: true, ro: true}, auto || {}); return `<h2>${esc(m[1])} ${esc(T(m[2]))}</h2>${body.replace(/<form[\s\S]*?<\/form>/g, '')}`; }
         const c = e.custom.find(x => x.id === key); if (!c) return '';
