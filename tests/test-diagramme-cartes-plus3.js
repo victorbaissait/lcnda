@@ -407,6 +407,57 @@ async function browserPart(base) {
                 assert.deepEqual(posts, [], 'aucune écriture'); await closeAll(p);
                 await p.evaluate(() => document.body.classList.remove('is-kiosk'));
             });
+            await t(`navigateur : ✏️ ma propre grille — chercher, poser (flèches, glisser), enregistrer, utiliser, rouvrir, dupliquer, supprimer et ↶ Annuler, exporter, importer, consultation (${label})`, async () => {
+                const grids = () => p.evaluate(() => { try { return JSON.parse(localStorage.getItem('genealogie-diagram-grilles') || '{"grids":[]}').grids; } catch (_) { return []; } });
+                await closeAll(p); await p.evaluate(() => { try { localStorage.removeItem('genealogie-diagram-grilles'); } catch (_) {} });
+                await p.evaluate(() => window.LCNDA_EXT.openDiagramEditor(null, { kind: 'tilegrid' }));
+                await p.waitForSelector('[data-dg-preview] svg .cq3-grid', { state: 'attached', timeout: 20000 });
+                await p.click('[data-dg-tab="app"]'); await p.click('[data-cq-go]');
+                await p.waitForFunction(() => /data-cq3-tile="19" data-n="[1-9]/.test(document.querySelector('[data-dg-preview]')?.innerHTML || ''), null, { timeout: 15000 });
+                await p.click('[data-cq3g-open]'); await p.waitForSelector('dialog.cq3g-dlg[open]');
+                await noSide(); assert.ok(await p.$eval('dialog.cq3g-dlg', d => d.scrollWidth <= d.clientWidth + 1), 'la fenêtre tient dans la largeur');
+                if (label !== '1440 px') { await shot(p, `grille-editeur-${tag}`); await p.click('[data-cq3g-close]'); await closeAll(p); return; }
+                await p.fill('[data-cq3g-name]', 'Ma Corrèze');
+                const add = async (src, q, text) => { await p.selectOption('[data-cq3g-src]', src); await p.fill('[data-cq3g-q]', q);
+                    const b = p.locator('[data-cq3g-add]', { hasText: text }).first(); await b.waitFor({ timeout: 10000 }); await b.click(); };
+                await add('fr-departements', 'Corr', 'Corrèze'); await add('monde-50m', 'Ital', 'Italie'); await add('place', 'Tull', 'Tulle');
+                assert.equal(await p.$$eval('[data-cq3g-cell]', x => x.length), 3);
+                const where = i => p.$eval(`[data-cq3g-cell="${i}"]`, e => e.getAttribute('aria-label'));
+                await p.focus('[data-cq3g-cell="0"]'); for (const k of ['ArrowDown', 'ArrowDown', 'ArrowRight']) await p.keyboard.press(k);
+                assert.match(await where(0), /colonne 2, ligne 3/, 'bougé aux flèches');
+                await p.dragAndDrop('[data-cq3g-cell="1"]', '[data-cq3g-slot="5,1"]'); assert.match(await where(1), /colonne 6, ligne 2/, 'glissé-déposé');
+                await p.click('[data-cq3g-cell="0"]'); await p.fill('[data-cq3g-code]', 'CZE');
+                await p.selectOption('[data-cq3g-shape]', 'hex'); assert.ok(await p.$('[data-cq3g-board].cq3g-hex'), 'alvéoles');
+                await p.click('[data-cq3g-save]');
+                let G = await grids(); assert.equal(G.length, 1); assert.equal(G[0].name, 'Ma Corrèze'); assert.equal(G[0].shape, 'hex');
+                const cze = G[0].cells.find(x => x.code === 'CZE'); assert.deepEqual([cze.c, cze.r, cze.ref.base, cze.ref.id], [1, 2, 'fr-departements', '19']);
+                assert.ok(G[0].cells.some(x => x.ref?.t === 'place' && x.ref.id === 2), 'une ville de la base, par son numéro');
+                await shot(p, `grille-editeur-${tag}`);
+                await p.click('[data-cq3g-use]'); await p.waitForSelector('dialog.cq3g-dlg', { state: 'detached' });
+                await p.waitForFunction(() => { const h = document.querySelector('[data-dg-preview]')?.innerHTML || ''; return /data-cq3-grid="my:/.test(h) && /data-cq3-shape="hex"/.test(h) && /data-cq3-tile="CZE" data-n="[1-9]/.test(h) && /data-cq3-tile="TUL" data-n="[1-9]/.test(h); }, null, { timeout: 15000 });
+                await p.click('[data-dg-tab="opts"]'); await p.waitForSelector('[data-opt="grid"]');
+                assert.ok(await p.$eval('[data-opt="grid"]', s => [...s.querySelectorAll('optgroup')].some(g => [...g.querySelectorAll('option')].some(o => o.value.startsWith('my:') && o.textContent === 'Ma Corrèze'))), '« Mes grilles » dans « Zones »');
+                // rouvrir : la même grille, à la même place
+                await p.click('[data-cq3g-open]'); await p.waitForSelector('dialog.cq3g-dlg[open]');
+                assert.equal(await p.inputValue('[data-cq3g-name]'), 'Ma Corrèze'); assert.match(await p.$eval('[data-cq3g-cell="0"]', e => e.textContent + ' ' + e.getAttribute('aria-label')), /CZE[^]*colonne 2, ligne 3/);
+                await p.click('[data-cq3g-dup]'); G = await grids(); assert.equal(G.length, 2); assert.match(await p.inputValue('[data-cq3g-name]'), /Ma Corrèze \(copie\)/);
+                await p.click('[data-cq3g-del]'); assert.equal((await grids()).length, 1, 'supprimée');
+                await p.locator('.ui-toast-btn', { hasText: 'Annuler' }).last().click(); await p.waitForFunction(() => JSON.parse(localStorage.getItem('genealogie-diagram-grilles')).grids.length === 2, null, { timeout: 5000 });
+                const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-cq3g-export]')]); const file = await dl.path(), J = JSON.parse(fs.readFileSync(file, 'utf8'));
+                assert.equal(J.lcnda, 'grille'); assert.equal(J.grid.cells.length, 3);
+                await p.setInputFiles('[data-cq3g-file]', file); await p.waitForFunction(() => JSON.parse(localStorage.getItem('genealogie-diagram-grilles')).grids.length === 3, null, { timeout: 5000 });
+                G = await grids(); assert.equal(new Set(G.map(g => g.id)).size, 3, 'importée sous un nouveau numéro');
+                await p.click('[data-cq3g-close]');
+                // consultation : on voit et on utilise, on ne change rien
+                await p.evaluate(() => document.body.classList.add('is-kiosk'));
+                await p.evaluate(() => window.LCNDA_EXT.diagramCartesPlus3.openGridEditor({ api: { set: o => { window.__used = o; } } })); await p.waitForSelector('dialog.cq3g-dlg[open]');
+                for (const q of ['[data-cq3g-save]', '[data-cq3g-name]', '[data-cq3g-new]', '[data-cq3g-del]', '[data-cq3g-import]', '[data-cq3g-shape]']) assert.equal(await p.$eval(q, e => e.disabled), true, q + ' : désactivé');
+                assert.equal(await p.$eval('[data-cq3g-q]', e => e.closest('.cq3g-row').hidden), true, 'pas de recherche');
+                const before = await where(0); await p.focus('[data-cq3g-cell="0"]'); await p.keyboard.press('ArrowRight'); assert.equal(await where(0), before, 'rien ne bouge');
+                await p.click('[data-cq3g-use]'); assert.match(String(await p.evaluate(() => window.__used?.grid)), /^my:/, 'utilisable');
+                assert.equal((await grids()).length, 3, 'rien d’écrit');
+                await p.evaluate(() => document.body.classList.remove('is-kiosk')); await closeAll(p);
+            });
             await t(`navigateur : aucune erreur JavaScript, rien demandé à Internet par ces cartes (${label})`, () => { assert.deepEqual(errors, []); assert.deepEqual(outside.filter(u => /insee|tn2-sgf/.test(u)), []); });
             await ctx.close();
         }
