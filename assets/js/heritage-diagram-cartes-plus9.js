@@ -333,7 +333,7 @@
         const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), le = u8[s] === 0x49, in_ = (o, n) => s + o >= s && s + o + n <= e;
         const u16 = o => (in_(o, 2) ? dv.getUint16(s + o, le) : null), u32 = o => (in_(o, 4) ? dv.getUint32(s + o, le) : null);
         const ifd = off => { const out = {}, n = u16(off); if (n === null || n > 500) return out;
-            for (let i = 0; i < n; i++) { const o = off + 2 + i * 12, tag = u16(o), type = u16(o + 4), cnt = u32(o + 8); if (tag === null || cnt === null || cnt > 100000) continue; const sz = ({1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8}[type] || 1) * cnt; out[tag] = {type, cnt, at: sz <= 4 ? o + 8 : u32(o + 8)}; } return out; };
+            for (let i = 0; i < n; i++) { const o = off + 2 + i * 12, tag = u16(o), type = u16(o + 2), cnt = u32(o + 4); if (tag === null || cnt === null || cnt > 100000) continue; const sz = ({1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8}[type] || 1) * cnt; out[tag] = {type, cnt, at: sz <= 4 ? o + 8 : u32(o + 8)}; } return out; };
         const rat = (f, i = 0) => { if (!f || f.type !== 5) return null; const a = u32(f.at + i * 8), b = u32(f.at + i * 8 + 4); return a !== null && b ? a / b : null; };
         const ascii = f => { if (!f || f.type !== 2 || !in_(f.at, f.cnt)) return ''; let x = ''; for (let i = 0; i < f.cnt && u8[s + f.at + i]; i++) x += String.fromCharCode(u8[s + f.at + i]); return x; };
         const i0 = ifd(u32(4) ?? 0), gp = i0[0x8825] ? ifd(u32(i0[0x8825].at)) : {}, ex = i0[0x8769] ? ifd(u32(i0[0x8769].at)) : {};
@@ -747,7 +747,7 @@
                     return i18n('{a} lus ({fmt}) : {b}, {c}', {a: pl(list.length, 'fichier'), fmt: [...new Set(list.map(r => r.formatName))].join(', '), b: pl(list.reduce((n, r) => n + r.tracks.length, 0), 'parcours', 'parcours'), c: pl(list.reduce((n, r) => n + r.wpts.length, 0), 'repère')}); }
                 if (src === 'paste') { const res = await parse(box.querySelector('[data-p9-paste]')?.value || ''); const s = addParsed(base, [res], keep()); await apply(s); return pl(res.wpts.length + res.tracks.reduce((n, t) => n + t.segs[0].length, 0), 'point') + (res.skipped ? ' · ' + i18n('{n} ligne(s) pas comprise(s)', {n: String(res.skipped)}) : ''); }
                 if (src === 'life') { const r = await get9({what: 'life', root: pickedId(box, 'p9who') || startId()}); if (r.error) throw new Error(r.error); const s = lifeToSpec(base, r, keep()); if (sizeOf(s) > STORE_MAX) throw bad('C’est trop pour un seul diagramme (plus d’environ 1 Mo de points) : garde moins de parcours, ou un parcours plus court.'); await apply(s); return i18n('L’itinéraire de {name}', {name: r.name}); }
-                const r = await get9({what: 'places', pop: val(box, 'pop'), root: startId()}); if (r.error) throw new Error(r.error); const s = placesToSpec(base, r, keep()); await apply(s); return pl(s.rows.length, 'lieu');
+                const r = await get9({what: 'places', pop: val(box, 'pop'), root: startId()}); if (r.error) throw new Error(r.error); const s = placesToSpec(base, r, keep()); await apply(s); return pl(s.rows.length, 'lieu', 'lieux');
             }
             bindGo(box, run);
             box.querySelector('[data-p9-file]')?.addEventListener('change', () => box.querySelector('[data-cq-go]')?.click());
@@ -880,7 +880,7 @@
         want('fi', () => fiList()); if (mode !== '') want('packs', () => packRows());
         if (!isReady('fi') || (mode !== '' && !isReady('packs'))) return waitSvg(spec, W, '🚩 ' + i18n('Chargement des drapeaux…'));
         const base = GC.loaded(baseId), ctx = ctxId ? GC.loaded(ctxId) : null, A0 = assign(spec, base);
-        const keys = [...new Set([...A0.Z.values()].flatMap(e => [e.key, o.second !== false && e.second ? e.second.key : null]).filter(Boolean))];
+        const keys = [...new Set([...A0.Z.values()].flatMap(e => [e.key, (o.second !== false || e.tie) && e.second ? e.second.key : null]).filter(Boolean))];
         keys.forEach(k => want('img:' + k, () => imgOf(k)));
         if (keys.some(k => !isReady('img:' + k))) return waitSvg(spec, W, '🚩 ' + i18n('Chargement des drapeaux…'));
         const IMG = new Map(keys.map(k => [k, DATA.get('img:' + k)?.data]).filter(([, v]) => v?.url));
@@ -912,7 +912,7 @@
         // la légende « Drapeaux présents » : chaque drapeau, son nom, ses zones (et ses personnes)
         const items = [...count].filter(([, c]) => c.zones || c.small).sort((a, b) => b[1].zones - a[1].zones || b[1].n - a[1].n);
         if (items.length) {
-            const fw = fs * 1.6, fh = fs * 1.15, gap = fs, y0 = H + fs * .6, cw = Math.min(W, fw + fs * .8 + Math.max(...items.slice(0, 60).map(([k, c]) => DR.textW(`${flagName(k)} · ${pl(c.zones || 1, 'zone')}, ${pl(c.n || 10, 'personne')}${c.small ? ', 10 fois en 2e' : ''}`, fs * .75)))), cols = Math.max(1, Math.floor(W / cw)), shown = items.slice(0, 60);
+            const fw = fs * 1.6, fh = fs * 1.15, gap = fs, y0 = H + fs * .6, cw = Math.min(W, fw + fs * .8 + Math.max(...items.slice(0, 60).map(([k, c]) => DR.textW(`${flagName(k)} · ${pl(c.zones || 1, 'zone')}, ${pl(c.n || 10, 'personne')}${c.small ? ', ' + i18n('{n} fois en 2e', {n: '10'}) : ''}`, fs * .75)))), cols = Math.max(1, Math.floor(W / cw)), shown = items.slice(0, 60);
             after += `<g data-p9-legend="${items.length}">${T(0, y0 + fs * .5, i18n('Drapeaux présents'), {size: fs * .9, weight: 700})}`;
             shown.forEach(([k, c], i) => { const x = (i % cols) * cw, y = y0 + fs * 1.3 + Math.floor(i / cols) * (fh + gap * .6);
                 const what = mode === '' ? [c.zones ? pl(c.zones, 'zone') : '', c.n ? pl(c.n, 'personne') : '', c.small ? i18n('{n} fois en 2e', {n: String(c.small)}) : ''].filter(Boolean).join(', ') : pl(c.zones, 'zone');
@@ -927,7 +927,7 @@
         if (A0.unknown.length) foot.push([`⚠ ${i18n('Pas trouvé sur cette carte : {list}', {list: A0.unknown.slice(0, 6).join(', ') + (A0.unknown.length > 6 ? '…' : '')})}`, {fill: '#a5552a'}]);
         if (mode === '' && A0.Z.size) foot.push([o.native === true ? i18n('Le pays de naissance le plus fréquent de ceux qui ont vécu, se sont mariés ou sont morts dans chaque zone.') : i18n('Le pays de naissance le plus fréquent de ceux qui ont vécu, se sont mariés ou sont morts dans chaque zone (sans ceux nés dans le pays même).'), {}]);
         if (foot.length) { const L = wrapLines(foot.map(([s, x]) => [s, x]), H, fs, W); svg += A0.miss.length ? `<g class="p9-inst" data-p9-install="1" role="button" tabindex="0">${L.svg}</g>` : L.svg; H += L.h; }
-        return {h: H, svg, legend: [], geo: {uid, pr, w: W, h: pr.h}, desc: i18n('Carte aux drapeaux : {a}, {b}.', {a: pl(A0.Z.size, 'zone'), b: pl(items.length, 'drapeau')})};
+        return {h: H, svg, legend: [], geo: {uid, pr, w: W, h: pr.h}, desc: i18n('Carte aux drapeaux : {a}, {b}.', {a: pl(A0.Z.size, 'zone'), b: pl(items.length, 'drapeau', 'drapeaux')})};
     }
     async function resolveFlags(spec) {
         const s = await GC.resolve(spec), o = s.o || {}, mode = ['own', 'hand'].includes(o.mode) ? o.mode : '';

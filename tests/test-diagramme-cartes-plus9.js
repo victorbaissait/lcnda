@@ -136,6 +136,7 @@ const draw = async (kind, spec, W = 900) => R.svg(await K[kind].resolve({kind, .
 const attrs = (svg, re) => [...svg.matchAll(re)].map(m => m[1]);
 const parse = (x, n = '') => G.parse(typeof x === 'string' ? x : new Uint8Array(x), n);
 const npts = r => r.tracks.map(tr => tr.segs.map(s => s.length));
+const has = (svg, re, msg) => assert.ok(re.test(svg), (msg || '') + ' — attendu ' + re);
 const rejects = async (p, re, msg) => { let e = null; try { await p; } catch (x) { e = x; } assert.ok(e, msg + ' : pas refusé'); assert.match(String(e.message), re, msg); };
 
 const sandbox = async () => {
@@ -240,25 +241,25 @@ const sandbox = async () => {
     await t('🥾 le dessin : tracé, départ ●, arrivée ⚑, bornes, repères, profil d’altitude, dégradé ; noms échappés ; repère relié à une personne', async () => {
         const r = await parse(GPX), s = G.addParsed({o: {map: 'fr'}}, [r]); s.rows[0].pid = 7; s.rows[0].who = 'Jean MAZAUD';
         const svg = await draw('gpstrack', s);
-        assert.match(svg, /data-geo-map/); assert.match(svg, /data-p9-track="0"/); assert.match(svg, /data-p9-start="0"/); assert.match(svg, /data-p9-end="0"/); assert.match(svg, /data-p9-profile="1"/);
+        has(svg, /data-geo-map/); has(svg, /data-p9-track="0"/); has(svg, /data-p9-start="0"/); has(svg, /data-p9-end="0"/); has(svg, /data-p9-profile="1"/);
         assert.ok(attrs(svg, /data-p9-km="([\d.]+)"/g).length >= 3, 'des bornes kilométriques'); assert.equal(attrs(svg, /data-p9-wpt="(\d+)"/g).length, 2);
-        assert.match(svg, /data-cq-person="7"/); assert.match(svg, /👤 Maison natale/);
-        assert.doesNotMatch(svg, /<script>alert/); assert.match(svg, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/); assert.match(svg, /Le long du méridien &amp; retour/);
-        assert.match(svg, /33,4 km · D\+ 130 m · D− 30 m · durée 30 min · 66,7 km\/h de moyenne · 12 juin 2024/);
-        const ele = await draw('gpstrack', {...s, o: {...s.o, colorBy: 'ele'}}); assert.match(ele, /data-p9-grad="ele"/); assert.ok(new Set(attrs(ele, /data-p9-track="0" d="[^"]*" stroke="(#[0-9a-f]{6})"/g)).size >= 3, 'plusieurs teintes');
-        const spd = await draw('gpstrack', {...s, o: {...s.o, colorBy: 'speed'}}); assert.match(spd, /data-p9-grad="speed"/);
-        const none = await draw('gpstrack', {...s, o: {...s.o, mapBg: 'none', proj: 'mercator'}}); assert.match(none, /data-map-bg="none"/, 'le fond de ⚙️ Personnaliser passe par drawBase');
-        assert.doesNotMatch(none, /data-geo-wait|data-p9-wait/);
-        const s0 = K.gpstrack.sample(); const sv = await draw('gpstrack', s0); assert.match(sv, /data-p9-profile/); assert.match(sv, /Maison natale de Jean MAZAUD/);
+        has(svg, /data-cq-person="7"/); has(svg, /👤 Maison natale/);
+        assert.ok(!/<script>alert/.test(svg)); has(svg, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/); has(svg, /Le long du méridien &amp; retour/);
+        has(svg, /33,4 km · D\+ 130 m · D− 30 m · durée 30 min · 66,7 km\/h de moyenne · 12 juin 2024/);
+        const ele = await draw('gpstrack', {...s, o: {...s.o, colorBy: 'ele'}}); has(ele, /data-p9-grad="ele"/); assert.ok(new Set(attrs(ele, /data-p9-track="0" d="[^"]*" stroke="(#[0-9a-f]{6})"/g)).size >= 3, 'plusieurs teintes');
+        const spd = await draw('gpstrack', {...s, o: {...s.o, colorBy: 'speed'}}); has(spd, /data-p9-grad="speed"/);
+        const none = await draw('gpstrack', {...s, o: {...s.o, mapBg: 'none', proj: 'mercator'}}); has(none, /data-map-bg="none"/, 'le fond de ⚙️ Personnaliser passe par drawBase');
+        assert.ok(!/data-geo-wait|data-p9-wait/.test(none));
+        const s0 = K.gpstrack.sample(); const sv = await draw('gpstrack', s0); has(sv, /data-p9-profile/); has(sv, /Maison natale de Jean MAZAUD/);
     });
     await t('🧭 l’itinéraire d’une vie et 📍 les lieux de la famille (réponses de l’app → parcours et repères)', async () => {
         const life = {id: 3, name: 'Jean MAZAUD', steps: [['BIRT', '1850', 1850, '1850-03-02', 1], ['RESI', '1875', 1875, '', 2], ['MARR', '1880', 1880, '', 2], ['DEAT', '1920', 1920, '', 3]],
             places: {1: ['Naves', 45.3118, 1.7521, 'France', '', ''], 2: ['Tulle', 45.2694, 1.768, 'France', '', ''], 3: ['Paris', 48.8566, 2.3522, 'France', '', '']}};
         const s = G.lifeToSpec({}, life, false); deq(J(s.tracks[0].segs[0].map(p => [p[0], p[1]])), [[1.7521, 45.3118], [1.768, 45.2694], [2.3522, 48.8566]], 'un point par lieu, dans l’ordre');
         assert.equal(s.tracks[0].kind, 'life'); assert.equal(s.rows.length, 4); assert.equal(s.rows[0].pid, 3);
-        const svg = await draw('gpstrack', s); assert.match(svg, /3 lieux/); assert.match(svg, /1850–1920/); assert.doesNotMatch(svg, /data-p9-profile/);
+        const svg = await draw('gpstrack', s); has(svg, /3 lieux/); has(svg, /1850–1920/); assert.ok(!/data-p9-profile/.test(svg));
         const pl = G.placesToSpec({}, {rows: [[1, 5, 1800, 1900], [2, 2, null, null]], places: {1: ['Naves', 45.3118, 1.7521, 'France', '', ''], 2: ['Tulle', 45.2694, 1.768, 'France', '', '']}}, false);
-        assert.equal(pl.rows.length, 2); assert.equal(pl.o.coords, 'dec'); const sp = await draw('gpstrack', pl); assert.match(sp, /45,3118° N · 1,7521° E/);
+        assert.equal(pl.rows.length, 2); assert.equal(pl.o.coords, 'dec'); const sp = await draw('gpstrack', pl); has(sp, /45,3118° N · 1,7521° E/);
     });
 
     /* ── 🚩 la carte aux drapeaux ── */
@@ -266,17 +267,17 @@ const sandbox = async () => {
     const zoneFlags = svg => Object.fromEntries(attrs(svg, /<g class="p9-flag" ([^>]*)>/g).map(a => [a.match(/data-p9-zone="([^"]*)"/)[1], a.match(/data-p9-flag="([^"]*)"/)[1]]));
     await t('🚩 pays d’origine le plus fréquent : des Italiens à New York → 🇮🇹, égalité, le 2e dans un coin, sans ceux nés dans le pays même', async () => {
         const rows = [...Array(4)].map((_, i) => ({name: 'P' + i, origin: 'Italie', label: 'New York 40.7128, -74.006'})).concat([{name: 'Q', origin: 'Irlande', label: 'New York 40.7128, -74.006'}, {name: 'R', origin: 'IE', label: 'Boston 42.36, -71.06'},
-            {name: 'S', origin: 'États-Unis', label: 'Boston 42.36, -71.06'}, {name: 'U', origin: 'France', label: 'Providence 41.82, -71.41'}, {name: 'V', origin: 'Portugal', label: 'Providence 41.82, -71.41'}, {name: 'W', origin: '', born: 'Naples 40.85, 14.27', label: 'Chicago 41.88, -87.63'}]);
+            {name: 'S', origin: 'États-Unis', label: 'Boston 42.36, -71.06'}, {name: 'U', origin: 'France', label: 'San Antonio 29.42, -98.49'}, {name: 'V', origin: 'Portugal', label: 'San Antonio 29.42, -98.49'}, {name: 'W', origin: '', born: 'Naples 40.85, 14.27', label: 'Chicago 41.88, -87.63'}]);
         const svg = await draw('flagmap', {o: US, rows}), Z = zoneFlags(svg);
-        assert.equal(Z['US-NY'], 'fi:it'); assert.equal(Z['US-MA'], 'fi:ie', 'le natif des États-Unis ne compte pas'); assert.equal(Z['US-IL'], 'fi:it', 'le pays d’après le lieu de naissance (Naples)'); assert.equal(Z['US-RI'], 'fi:fr', 'égalité : par ordre alphabétique');
-        assert.match(svg, /data-p9-zone="US-RI" data-p9-tie="1"/); assert.match(svg, /data-p9-second="fi:ie"/, 'le 2e à New York dans un coin'); assert.match(svg, /data-p9-second="fi:pt"/);
-        assert.equal(Z['US-TX'], undefined, 'personne : la zone reste unie');
-        assert.match(svg, /<clipPath id="[^"]+"><path d="M[^"]+" clip-rule="evenodd"\/><\/clipPath>/); assert.match(svg, /clip-path="url\(#p9f\d+z\d+\)"/);
-        assert.match(svg, /<symbol id="[^"]+" viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice"><image href="data:image\/svg\+xml;base64,[A-Za-z0-9+/=]+"/, 'les images dans le dessin (export)');
-        assert.doesNotMatch(svg, /href="(?!#|data:image\/)/, 'aucune image prise ailleurs');
-        assert.match(svg, /Drapeaux présents/); assert.match(svg, /data-p9-item="fi:it"/); assert.match(svg, /Italie · 2 zones, 5 personnes/);
-        const nat = await draw('flagmap', {o: {...US, native: true}, rows}); assert.equal(zoneFlags(nat)['US-MA'], 'fi:ie', 'avec les natifs : égalité 1–1, Irlande avant États-Unis');
-        const no2 = await draw('flagmap', {o: {...US, second: false}, rows}); assert.doesNotMatch(no2, /data-p9-second="fi:ie"/); assert.match(no2, /data-p9-second="fi:pt"/, 'une égalité garde ses deux drapeaux');
+        assert.equal(Z['US-NY'], 'fi:it'); assert.equal(Z['US-MA'], 'fi:ie', 'le natif des États-Unis ne compte pas'); assert.equal(Z['US-IL'], 'fi:it', 'le pays d’après le lieu de naissance (Naples)'); assert.equal(Z['US-TX'], 'fi:fr', 'égalité : par ordre alphabétique');
+        has(svg, /data-p9-zone="US-TX" data-p9-tie="1"/); has(svg, /data-p9-second="fi:ie"/, 'le 2e à New York dans un coin'); has(svg, /data-p9-second="fi:pt"/);
+        assert.equal(Z['US-NV'], undefined, 'personne : la zone reste unie');
+        has(svg, /<clipPath id="[^"]+"><path d="M[^"]+" clip-rule="evenodd"\/><\/clipPath>/); has(svg, /clip-path="url\(#p9f\d+z\d+\)"/);
+        has(svg, /<symbol id="[^"]+" viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice"><image href="data:image\/svg\+xml;base64,[A-Za-z0-9+/=]+"/, 'les images dans le dessin (export)');
+        assert.ok(!/href="(?!#|data:image\/)/.test(svg), 'aucune image prise ailleurs');
+        has(svg, /Drapeaux présents/); has(svg, /data-p9-item="fi:it"/); has(svg, /Italie · 2 zones, 5 personnes/);
+        const nat = await draw('flagmap', {o: {...US, native: true}, rows}); assert.equal(zoneFlags(nat)['US-MA'], 'fi:us', 'avec les natifs : égalité 1–1, États-Unis avant Irlande (ordre alphabétique)');
+        const no2 = await draw('flagmap', {o: {...US, second: false}, rows}); assert.ok(!/data-p9-second="fi:ie"/.test(no2)); has(no2, /data-p9-second="fi:pt"/, 'une égalité garde ses deux drapeaux');
         const world = await draw('flagmap', {o: {map: 'monde'}, rows: [{name: 'A', origin: 'Italie', label: 'Paris 48.85, 2.35'}, {name: 'B', origin: 'Espagne', label: 'Buenos Aires -34.6, -58.38'}, {name: 'C', origin: 'Italie', label: 'Buenos Aires -34.6, -58.38'}, {name: 'D', origin: 'Italie', label: 'Buenos Aires -34.6, -58.38'}]});
         deq([zoneFlags(world).FR, zoneFlags(world).AR], ['fi:it', 'fi:it'], 'pays du monde');
     });
@@ -285,18 +286,18 @@ const sandbox = async () => {
         assert.equal(Z.FR, 'fi:fr'); assert.equal(Z.DE, 'fi:de'); assert.equal(Z.IT, 'fi:it');
         const us = await draw('flagmap', {o: {...US, mode: 'own'}}), U = zoneFlags(us);
         assert.equal(U['US-TX'], 'q:Q1', 'Texas : par le nom du lieu'); assert.equal(U['US-LA'], 'q:Q2', 'Louisiane : « Flag of Louisiana » (nom anglais de la zone)'); assert.equal(Object.keys(U).length, 2);
-        assert.match(us, /Drapeau non installé : [^<]*Washington/); assert.match(us, /data-p9-install="1"/); assert.match(us, /📦 Installer/);
-        assert.match(us, /<image href="data:image\/svg\+xml;base64,/);
+        has(us, /Drapeau non installé : [^<]*Washington/); has(us, /data-p9-install="1"/); has(us, /📦 Installer/);
+        has(us, /<image href="data:image\/svg\+xml;base64,/);
         assert.equal(F9.keysOf('Drapeau de l’État du Texas').includes('texas'), true); assert.equal(F9.keysOf('Flag of the State of Ohio').includes('ohio'), true);
     });
     await t('🚩 à la main : code, nom de pays, élément d’un pack ; drapeau inconnu listé ; zone inconnue signalée', async () => {
         const svg = await draw('flagmap', {o: {...US, mode: 'hand'}, hand: [{zone: 'Texas', flag: 'mx'}, {zone: 'Ohio', flag: 'Hongrie'}, {zone: 'Louisiane', flag: 'Q2'}, {zone: 'Maine', flag: 'gb-sct'}, {zone: 'Iowa', flag: 'zzz-inconnu'}, {zone: 'Atlantide', flag: 'fr'}]});
         deq(zoneFlags(svg), {'US-TX': 'fi:mx', 'US-OH': 'fi:hu', 'US-LA': 'q:Q2', 'US-ME': 'fi:gb-sct'});
-        assert.match(svg, /Iowa \(zzz-inconnu\)/); assert.match(svg, /Pas trouvé sur cette carte : Atlantide/);
+        has(svg, /Iowa \(zzz-inconnu\)/); has(svg, /Pas trouvé sur cette carte : Atlantide/);
     });
     await t('🚩 les textes venus des données sont échappés ; rien en attente ; le fond de ⚙️ Personnaliser s’applique', async () => {
         const svg = await draw('flagmap', {o: {...US, mapBg: 'none'}, rows: [{name: '<b>x</b>', origin: 'Italie', label: '"><script>x</script> 40.71, -74.0'}]});
-        assert.doesNotMatch(svg, /<script>x|<b>x/); assert.match(svg, /data-map-bg="none"/); assert.doesNotMatch(svg, /data-geo-wait|data-p9-wait/);
+        assert.ok(!/<script>x|<b>x/.test(svg)); has(svg, /data-map-bg="none"/); assert.ok(!/data-geo-wait|data-p9-wait/.test(svg));
         const ex = await draw('flagmap', K.flagmap.sample()); assert.ok(Object.keys(zoneFlags(ex)).length >= 10, 'l’exemple'); assert.equal(zoneFlags(ex)['US-NY'], 'fi:it');
     });
 
@@ -410,7 +411,7 @@ const live = async () => {
                     await p.setInputFiles('[data-p9-file]', gpxPath);
                     await p.waitForFunction(() => { const h = document.querySelector('[data-dg-preview]')?.innerHTML || ''; return h.includes('data-p9-profile') && h.includes('Le long du méridien'); }, null, {timeout: 30000})
                         .catch(async () => { throw new Error('pas de tracé : ' + (await p.evaluate(() => (document.querySelector('[data-cq-msg]')?.textContent || '') + ' | ' + (document.querySelector('[data-dg-preview]')?.textContent || '').slice(0, 300)))); });
-                    const svg = await p.$eval('[data-dg-preview]', e => e.innerHTML); assert.match(svg, /data-p9-track="0"/); assert.match(svg, /D\+ 130 m/); assert.doesNotMatch(svg, /<script>alert/);
+                    const svg = await p.$eval('[data-dg-preview]', e => e.innerHTML); has(svg, /data-p9-track="0"/); has(svg, /D\+ 130 m/); assert.ok(!/<script>alert/.test(svg));
                     await noSide(); await shot(p, `gpstrack-gpx-${tag}`);
                     await p.selectOption('[data-cq="src"]', 'life'); await p.click('[data-cq-go]');
                     await p.waitForFunction(() => (document.querySelector('[data-dg-preview]')?.innerHTML || '').includes('Itinéraire de Jean MAZAUD'), null, {timeout: 20000}); await shot(p, `gpstrack-vie-${tag}`);
@@ -424,7 +425,7 @@ const live = async () => {
                     await p.click('[data-cq-go]');
                     await p.waitForFunction(() => { const h = document.querySelector('[data-dg-preview]')?.innerHTML || ''; return /data-p9-zone="US-NY"/.test(h) && !h.includes('data-p9-wait'); }, null, {timeout: 30000})
                         .catch(async () => { throw new Error('attendu New York : ' + (await p.evaluate(() => (document.querySelector('[data-cq-msg]')?.textContent || '') + ' | ' + (document.querySelector('[data-dg-preview]')?.textContent || '').slice(0, 300)))); });
-                    const svg = await p.$eval('[data-dg-preview]', e => e.innerHTML); assert.match(svg, /data-p9-flag="fi:it" data-p9-zone="US-NY"/); assert.doesNotMatch(svg, SECRET);
+                    const svg = await p.$eval('[data-dg-preview]', e => e.innerHTML); has(svg, /data-p9-flag="fi:it" data-p9-zone="US-NY"/); assert.doesNotMatch(svg, SECRET);
                     await noSide(); await shot(p, `flagmap-app-${tag}`); await closeAll(p);
                 });
                 await t(`les deux cartes : SVG valides qui s’ouvrent comme une image, drapeaux en data: (export) (${label})`, async () => {

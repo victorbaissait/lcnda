@@ -309,7 +309,8 @@ const browserPart = async () => {
             await p.$eval('[data-prj-rot]', e => { e.value = '45'; e.dispatchEvent(new Event('input', {bubbles: true})); e.dispatchEvent(new Event('change', {bubbles: true})); });
             await until(p, b => document.querySelector('.h-dg-dlg [data-dg-preview] svg')?.outerHTML !== b, b2, 'tournée');
             await p.selectOption('[data-prj-centre]', 'values'); await until(p, () => document.querySelector('[data-prj-lon]'), null, 'valeurs');
-            await p.fill('[data-prj-lon]', '-60'); await p.fill('[data-prj-lat]', '-15'); await p.$eval('[data-prj-lat]', e => e.dispatchEvent(new Event('change', {bubbles: true})));
+            await p.fill('[data-prj-lon]', '-60'); await p.press('[data-prj-lon]', 'Tab'); await p.waitForTimeout(600);
+            await p.fill('[data-prj-lat]', '-15'); await p.press('[data-prj-lat]', 'Tab'); await p.waitForTimeout(600);
             await until(p, () => document.querySelector('[data-prj-lon]')?.value === '-60' && document.querySelector('[data-prj-lat]')?.value === '-15', null, 'valeurs gardées').catch(async e => { throw new Error(e.message + ' : ' + await p.evaluate(() => JSON.stringify([document.querySelector('[data-prj-lon]')?.value, document.querySelector('[data-prj-lat]')?.value, document.querySelector('[data-prj-centre]')?.value]))); });
             // ↶ Annuler un changement de projection
             await p.selectOption('[data-prj-proj]', 'mercator'); await until(p, () => document.querySelector('[data-prj-proj]')?.value === 'mercator' && !document.querySelector('[data-prj-rot]'), null, 'Mercator');
