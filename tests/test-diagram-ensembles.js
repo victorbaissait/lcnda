@@ -172,7 +172,7 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
             await p.fill('dialog.dgs-ask [name=name]', 'Pour le livret'); await p.fill('dialog.dgs-ask [name=icon]', '📖'); await p.click('dialog.dgs-ask [data-dgs-ok]'); await sleep(200);
             s = await store(); assert.deepStrictEqual([s.sets[1].name, s.sets[1].icon], ['Pour le livret', '📖']);
             assert.match(await p.$eval(`${G} [data-dgs-tab="${copy.id}"]`, e => e.textContent), /📖 Pour le livret/);
-            await p.click(`${G} [data-dgs-cfg]`); await sleep(100);
+            if (!(await p.$(`${G} [data-dgs-panel]`))) { await p.click(`${G} [data-dgs-cfg]`); await sleep(100); }
             await p.click(`${G} [data-dgs-new]`); await p.waitForSelector('dialog.dgs-ask[open]');
             await p.fill('dialog.dgs-ask [name=name]', 'Vide'); await p.click('dialog.dgs-ask [data-dgs-ok]'); await sleep(200);
             const msg = await p.$eval(`${G} .dgs-body`, e => e.textContent);

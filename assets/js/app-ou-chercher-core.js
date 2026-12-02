@@ -417,3 +417,28 @@
 
     return {fold, canonCountry, COUNTRY_NAME, PROFILES, MISSING, RULES, ALIAS, WHERE_PROFILE, context, score, rank, addRules, isPaid, ruleOf, bornText, lifeText, countryIn: c => countryIn(null, c), deptIn, deptOf};
 });
+
+/* 🔎 À la demande (LCNDA_EXT.dataSources, sur le modèle des autres registres) : « 🌍 Où chercher ? » pour une personne, dans
+ * 🔎 Ce qui le concerne et 🧰 Chercher dans toutes les données. Seulement dans le navigateur ; le moteur ci-dessus reste pur.
+ * Ce qui est montré : les 3 premières étapes du plan de recherche (app-ou-chercher-monde.js) et les 5 sites les plus utiles, chacun
+ * avec son lien ↗ (rien n'est demandé à Internet : les liens s'ouvrent seulement si on clique ; les fiches confidentielles : rien). */
+if (typeof window !== 'undefined') (() => {
+    'use strict';
+    const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
+    const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+    (ext.dataSources = ext.dataSources || []).push({id: 'ouc_personne', icon: '🌍', label: T('Où chercher ? Les sites et registres les plus utiles pour lui'), group: 'Chercher', needs: ['person'], online: false,
+        source: T('Où chercher ? (LCNDA), d’après ses lieux, ses dates et ce qui manque'),
+        installed: () => !!(ext.ouChercher?.loadPerson && window.LCNDA_OU_CHERCHER),
+        run: async (ctx, host) => {
+            const OC = ext.ouChercher, M = window.LCNDA_OUC_MONDE, pid = Number(ctx?.person?.id || ctx?.id || ctx?.person) || 0;
+            if (!pid || !OC?.loadPerson || !OC.suggest) { host.innerHTML = ''; return false; }
+            const pers = ctx?.person || ctx; if (pers?.is_private && document.body.classList.contains('is-kiosk')) { host.innerHTML = ''; return false; }
+            let res; try { res = OC.suggest(await OC.loadPerson(pid, {detail: ctx?.events ? {person: ctx.person || ctx, events: ctx.events} : null})); } catch (_) { host.innerHTML = ''; return false; }
+            const tips = (M?.tips?.(res.ctx) || []).slice(0, 3), top = (res.list || []).slice(0, 5);
+            if (!tips.length && !top.length) { host.innerHTML = ''; return false; }
+            host.innerHTML = `${tips.length ? `<p><b>🧭 ${esc(T('Ton plan de recherche'))}</b></p><ol class="ouc-plan-mini">${tips.map(t => `<li><b>${esc(t.icon)} ${esc(t.title)}</b>${t.period ? ` <span class="ouc-period">🗓 ${esc(t.period)}</span>` : ''} — ${esc(t.why)}</li>`).join('')}</ol>` : ''}
+                ${top.length ? `<ul class="ouc-list-mini">${top.map(x => `<li>${esc(x.site.icon || '🌐')} <b>${esc(x.site.label)}</b> — ${esc(x.reasons?.[0] || '')} <a href="${esc(x.site.href)}" target="_blank" rel="noopener noreferrer">${esc(x.site.host || T('la source'))} ↗</a></li>`).join('')}</ul>` : ''}`;
+            return true;
+        }});
+})();

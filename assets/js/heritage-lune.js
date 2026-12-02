@@ -6,6 +6,8 @@
  *    Case « Seulement ce qui sort de l'ordinaire » (pleine lune, éclipses), retenue dans localStorage « genealogie-lune-prefs ».
  *  - Listes → Histoire → « 🌒 Éclipses vues par la famille » : chaque éclipse visible des lieux où vivaient les membres de la
  *    famille de leur vivant (GET lune_family, lib/lune.php), qui l'a vue et combien.
+ *  - à la demande (LCNDA_EXT.dataSources) : « 🌒 La Lune et le ciel de sa vie » (une personne) et « 🌘 Les éclipses vues de ce lieu
+ *    cette année-là » (un lieu, une année), pour 🔎 Ce qui le concerne et 🧰 Chercher dans toutes les données.
  * Lecture seule (rien à annuler), marche en mode consultation. Essai : tests/test-lune.js
  */
 (() => {
@@ -237,5 +239,29 @@
         const Ls = A()?.defaultListTypes; if (Array.isArray(Ls) && !Ls.some(x => x[0] === 'lune_eclipses')) { const i = Ls.findIndex(x => x[0] === 'historical_context'); Ls.splice(i < 0 ? Ls.length : i, 0, ['lune_eclipses', '34c', '🌒 Éclipses vues par la famille']); }
     };
     boot(); document.addEventListener('DOMContentLoaded', boot, {once: true});
+
+    /* ─────────── à la demande (LCNDA_EXT.dataSources : 🔎 Ce qui le concerne, 🧰 Chercher dans toutes les données) ───────────
+     *  🌒 « La Lune et le ciel de sa vie » : le bloc de la fiche, pour une personne (ses événements datés au jour près, avec un lieu) ;
+     *  🌘 « Les éclipses vues de ce lieu cette année-là » : un lieu placé et une année. Calculé ici, rien à télécharger, pas d'Internet. */
+    const SRC = 'Jean Meeus, « Astronomical Algorithms » (calcul fait dans l’app)';
+    (ext.dataSources = ext.dataSources || []).push(
+        {id: 'lune_personne', icon: '🌒', label: T('La Lune et le ciel de sa vie (phases, éclipses)'), group: 'La personne', needs: ['person'], online: false, installed: () => !!L(), source: SRC,
+            run: async (ctx, host) => {
+                const pid = Number(ctx?.person?.id || ctx?.id || ctx?.person) || 0; if (!pid || !L()) { host.innerHTML = ''; return false; }
+                let detail = ctx?.events ? {person: ctx.person || ctx, events: ctx.events} : null;
+                if (!detail) { try { detail = await A().api('person', {id: pid}); } catch (_) { host.innerHTML = ''; return false; } }
+                details.set(pid, detail);
+                host.innerHTML = `<div class="lune-block" data-lune-host="${pid}" data-lune-done="1"></div>`; fill(host.firstElementChild);
+                return !!host.querySelector('.lune-row');
+            }},
+        {id: 'lune_lieu_annee', icon: '🌘', label: T('Les éclipses vues de ce lieu cette année-là'), group: 'Le monde', needs: ['place', 'year'], online: false, installed: () => !!L(), source: SRC,
+            run: async (ctx, host) => {
+                const pl = ctx?.place, y = Number(ctx?.year) || 0, lat = Number(pl?.lat ?? pl?.latitude), lon = Number(pl?.lon ?? pl?.longitude);
+                if (!L() || !y || y < 1000 || y > 2150 || !Number.isFinite(lat) || !Number.isFinite(lon) || (pl?.lat ?? pl?.latitude) == null) { host.innerHTML = ''; return false; }
+                const p = {lat, lon, name: pl.name || '', country: pl.country || ''}, X = L();
+                const rows = eclipsesOf(y).map(e => { const r = seenFrom(e, p); if (!visible(e, r)) return null; const s = seenText(e, r, p); return {e, s, c: clock(e.kind === 'solar' ? r.jd : (r.total || r.umbral || r.penumbral).from, p)}; }).filter(Boolean).sort((a, b) => X.jd(a.c.y, a.c.m, a.c.d) - X.jd(b.c.y, b.c.m, b.c.d));
+                host.innerHTML = rows.length ? `<ul class="lune-rows">${rows.map(x => `<li class="lune-row is-rare"><span class="lune-ico" aria-hidden="true">${eclIcon(x.e)}</span><div><p class="lune-ecl">${esc(x.s.label)} — ${esc(dateFr(x.c))}${p.name ? ` · ${esc(p.name)}` : ''}</p><p>${esc(x.s.short)}</p></div></li>`).join('')}</ul><p class="muted"><small>${esc(T('Calculé d’après Jean Meeus (« Astronomical Algorithms »), à quelques minutes près. Heure légale française depuis 1891, heure solaire du lieu avant.'))}</small></p>` : '';
+                return rows.length > 0;
+            }});
     ext.lune = {dayInfo, seenText, livesOf, compute, phaseText};
 })();

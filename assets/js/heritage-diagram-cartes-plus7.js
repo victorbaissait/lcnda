@@ -616,6 +616,13 @@
 
     /* ═════════ △ Carte à trois chiffres ═════════ */
     const TRI = {ev: [['b', 'Naissances', '#d9480f'], ['m', 'Mariages', '#1864ab'], ['d', 'Décès', '#2b8a3e']], side: [['p', 'Côté père', '#1864ab'], ['m', 'Côté mère', '#d9480f'], ['b', 'Les deux', '#2b8a3e']]};
+    /* « Trois données de ma base » : trois mesures du catalogue commun « Ce qu'on compte » (heritage-diagram-options.js), une par coin du triangle */
+    const DGO = () => ext.diagramAppOpts;
+    const TMS = [['ta', 'Premier chiffre', '#d9480f'], ['tb', 'Deuxième chiffre', '#1864ab'], ['tc', 'Troisième chiffre', '#2b8a3e']];
+    const TMS_DEF = {ta: 'p_men', tb: 'p_women', tc: 'p_infant'};
+    const tmsLabel = (o, k) => str(o['l' + k], 60) || (DGO()?.mLabel ? DGO().mLabel(o[k]) : String(o[k] || ''));
+    const tmsChoices = () => (DGO()?.MESURES || []).filter(m => DGO().isMeasure(m[0]) && m[3] === 'count').map(m => [m[0], m[1]]);
+    const tmsSelects = (o = {}) => DGO()?.mGroups ? TMS.map(([k, l]) => `<label class="p7-tms">${esc(i18n(l))}<select data-cq="${k}">${DGO().groupsHtml(DGO().mGroups({units: ['count'], saved: false}), o[k] || TMS_DEF[k])}</select></label>`).join('') : '';
     /** la couleur d'un mélange de trois parts : chaque couleur pèse sa part (une zone toute « A » a la couleur de A) */
     P7.mix = (shares, cols) => { const t = shares.reduce((a, b) => a + b, 0) || 1; return toHex([0, 1, 2].map(i => shares.reduce((a, s, k) => a + s / t * hex(cols[k])[i], 0))); };
     /** le triangle des couleurs : A en bas à gauche, B en bas à droite, C en haut ; points [a, b, c] → x, y */
@@ -632,9 +639,10 @@
         return {svg: svg + '</g>', h: hh + fs * 1.4 + lab * 2.2};
     }
     function ternarymap(spec, W, fs) {
-        const o = spec.o || {}, mode = o.mode === 'side' ? 'side' : 'ev', lvl = lvlOf(o), byPlace = o.zoneLevel === 'place', B0 = bases(spec, W); if (B0.wait) return B0.wait;
+        const o = spec.o || {}, mode = o.mode === 'side' ? 'side' : o.mode === 'ms' && o.ta && o.tb && o.tc ? 'ms' : 'ev', lvl = lvlOf(o), byPlace = o.zoneLevel === 'place', B0 = bases(spec, W); if (B0.wait) return B0.wait;
         if (!byPlace) { const w0 = needZones(spec, W, lvl); if (w0) return w0; }
-        const D = TRI[mode], cols = D.map(x => color(o['col' + x[0]], x[2])), names = D.map(x => i18n(x[1])), keyOf = mode === 'side' ? r => str(r.side, 2) : r => evOf(r);
+        const D = mode === 'ms' ? TMS.map(([k, , c]) => [k, tmsLabel(o, k), c]) : TRI[mode], cols = D.map(x => color(o['col' + x[0]], x[2])), names = D.map(x => (mode === 'ms' ? x[1] : i18n(x[1])));
+        const keyOf = mode === 'side' ? r => str(r.side, 2) : mode === 'ms' ? r => (r.tk ? str(r.tk, 3) : r.ms === o.ta ? 'ta' : r.ms === o.tb ? 'tb' : r.ms === o.tc ? 'tc' : '') : r => evOf(r);
         const all = locate(spec, B0.list), zOf = byPlace ? null : zoneFinder(lvl), Z = new Map(), minN = Math.round(optN(o, 'minN', 3, 1, 500));
         all.pts.forEach(p => { const c = D.findIndex(x => x[0] === keyOf(p.r)); if (c < 0) return; let k, name, z = null, lon = p.lon, lat = p.lat;
             if (byPlace) { k = `${r2(p.lon)}|${r2(p.lat)}`; name = p.place; } else { z = zOf(p); if (!z) return; k = z.id; name = z.name; lon = z.label[0]; lat = z.label[1]; }
@@ -661,15 +669,26 @@
     }
     const ternApp = {
         html: () => pane('△ Les événements de ta généalogie', 'Les trois parts sont comptées zone par zone. « Côté père / côté mère » : d’après la personne de départ. Jamais un vivant ni une fiche confidentielle.',
-            popField() + sel('mode', 'Les trois chiffres', [['ev', 'Naissances, mariages, décès'], ['side', 'Côté père, côté mère, les deux']])),
-        bind: (box, io) => bindGo(box, async () => { const mode = val(box, 'mode') || 'ev';
+            popField() + sel('mode', 'Les trois chiffres', [['ev', 'Naissances, mariages, décès'], ['side', 'Côté père, côté mère, les deux'], ...(DGO()?.items ? [['ms', 'Trois données de ma base (« Ce qu’on compte »)']] : [])]) + tmsSelects()),
+        bind: (box, io) => { const tms = () => { const on = val(box, 'mode') === 'ms'; box.querySelectorAll('.p7-tms').forEach(l => { l.hidden = !on; }); };
+            box.querySelector('[data-cq="mode"]')?.addEventListener('change', tms); tms();
+            bindGo(box, async () => { const mode = val(box, 'mode') || 'ev';
+            if (mode === 'ms') { // trois mesures, chacune lue dans la base avec son lieu (jamais un vivant ni une fiche confidentielle : diagram_app_count)
+                const O = DGO(), keys = TMS.map(([k]) => val(box, k) || TMS_DEF[k]); if (new Set(keys).size < 3) throw new Error(i18n('Choisis trois données différentes.'));
+                const f = {pop: val(box, 'pop') === 'all' ? '' : val(box, 'pop'), root: startId()}, s = io.spec(); s.rows = []; s.places = {...(s.places || {})};
+                const got = await Promise.all(keys.map(k => O.items(k, f)));
+                got.forEach((r, i) => { const m = O.mapRows(r, keys[i]); m.rows.forEach(x => { x.tk = TMS[i][0]; }); s.rows.push(...m.rows); Object.assign(s.places, m.places); });
+                s.rows = s.rows.slice(0, 60000); s.unplaced = [];
+                s.o = {...(s.o || {}), map: s.o?.map || 'fr', mode: 'ms', ta: keys[0], tb: keys[1], tc: keys[2], title: keys.map(k => O.mLabel(k)).join(' · '), source: i18n('Source : ta généalogie (événements situés).')};
+                if (!s.rows.length) throw new Error(i18n('Aucun événement avec un lieu pour ce choix.')); io.apply(s); return pl(s.rows.length, 'événement'); }
             const r = await get7({what: 'events', ev: 'births,marriages,deaths', ...popQ(box)}); if (r.error) throw new Error(r.error);
             const s = fill(io.spec(), r, evRow(r), {mode, title: i18n(mode === 'side' ? 'Côté père, côté mère' : 'Naissances, mariages, décès'), source: i18n('Source : ta généalogie (événements situés).')});
             if (mode === 'side') s.rows = s.rows.filter(x => x.side);
-            if (!s.rows.length) throw new Error(i18n(mode === 'side' ? 'Aucun ancêtre avec un lieu : choisis une personne de départ qui a des ancêtres.' : 'Aucun événement avec un lieu pour ce choix.')); io.apply(s); return pl(s.rows.length, 'événement'); }),
+            if (!s.rows.length) throw new Error(i18n(mode === 'side' ? 'Aucun ancêtre avec un lieu : choisis une personne de départ qui a des ancêtres.' : 'Aucun événement avec un lieu pour ce choix.')); io.apply(s); return pl(s.rows.length, 'événement'); }); },
     };
     P2.add('ternarymap', {icon: '△', label: 'Carte à trois chiffres (le mélange de trois parts)', render: GC.remember(ternarymap), legend: 'bottom', resolve: resolveWith(['label'], true),
-        grids: EV_GRID, options: [REC, C('mode', 'Les trois chiffres', 'select', {choices: [['ev', 'Naissances, mariages, décès'], ['side', 'Côté père, côté mère, les deux']]}),
+        grids: EV_GRID, options: [REC, C('mode', 'Les trois chiffres', 'select', {choices: [['ev', 'Naissances, mariages, décès'], ['side', 'Côté père, côté mère, les deux'], ['ms', 'Trois données de ma base (« Ce qu’on compte »)']]}),
+            ...TMS.map(([k, l]) => C('l' + k, i18n('{x} : son nom', {x: i18n(l)}), 'text', {when: s => s.o?.mode === 'ms'})),
             C('zoneLevel', 'Zones', 'select', {choices: [['', 'Les départements (France)'], ['reg', 'Les régions (France)'], ['pays', 'Les pays (Europe)'], ['place', 'Les lieux (des ronds)']]}),
             C('minN', 'Trop peu : moins de', 'number', {min: 1, max: 500, def: 3, unit: i18n('événements')}), ...zoneOpts, ...COMMON],
         sample: () => ({o: {title: i18n('Naissances, mariages, décès'), map: 'fr', mode: 'ev'}, rows: EV_SAMPLE()}), fromApp: ternApp,
