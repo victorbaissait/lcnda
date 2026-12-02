@@ -42,3 +42,14 @@
 :root[data-theme="dark"] .h-dgo .h-lr-row{background:#1f2328;border-color:#3a3f47;color:#e8eaed}
 :root[data-theme="dark"] .h-dgo .h-lr-row small{color:#b8bec7}
 :root[data-theme="dark"] .h-dgg{border-color:#2c4a7a;background:#1b2433}
+/* « ＋ Ajouter une donnée », « ＋ Un calcul », 💾 Mes données enregistrées (heritage-diagram-options.js) */
+.h-dgo .h-dgo-morelist{display:grid;gap:6px;min-width:0}
+.h-dgo .h-dgo-morelist:empty{display:none}
+.h-dgo .h-dgo-more-it{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;padding:6px 8px;border:1px solid var(--line,#d9dde3);border-radius:8px}
+.h-dgo .h-dgo-more-it>select,.h-dgo .h-dgo-more-it>input:not([type=color]){flex:1 1 160px;width:auto}
+.h-dgo .h-dgo-more-it>label{display:flex;align-items:center;gap:4px;flex:1 1 120px;min-width:0;font-size:.9em}
+.h-dgo .h-dgo-more-it>label[hidden]{display:none}
+.h-dgo .h-dgo-more-it input[type=color]{width:36px;height:30px;padding:0;flex:0 0 auto}
+.h-dgo .h-dgo-more-l{font-weight:800;min-width:1.2em;text-align:center}
+.h-dgo .h-dgo-more-it.is-calc{background:var(--panel-soft,rgba(127,127,127,.06))}
+.h-dgo .h-dgo-saved .h-dgo-two>select{flex:1 1 140px;min-width:0;width:auto}

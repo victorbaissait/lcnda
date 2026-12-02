@@ -14,6 +14,10 @@
  * Branchements (heritage-diagrams.js) : kind.resolve(spec) → Promise<spec> (fond chargé, chiffres de l'app relus),
  * kind.afterDraw(aperçu, api) (cadrage à la souris dans l'éditeur), kind.appPane(boîte, api) (onglet « Depuis l'app »).
  * Données de l'app : api.php?action=diagram_geo (lib/diagram_cartes.php).
+ * 🗂 Carte en couches (heritage-diagram-couches.js) : o.__frame = {view, proj, w, h, bare} impose à une carte la vue, la projection et la
+ * taille communes (viewOf, projOf, fitProj) ; bare : sans son propre fond (drawBase). Aussi : 📐 seuils naturels de Jenks (jenks),
+ * ↔ couleurs divergentes (colorMode 'diverge'), ▦ motifs au lieu des couleurs (o.patterns : patternsFor, patternize), 〰 faisceaux
+ * des flux (o.bundle : bundleFlows). Test : tests/test-diagramme-couches.js.
  * Onglet Données (kind.dataPane) : la case « Zone » propose, au fil de la frappe, les zones de chaque niveau de la carte et
  * les communes ; une ville choisie est retenue avec sa position (spec.places) et compte dans son département, sa région…
  */
@@ -43,11 +47,14 @@
     /* ═════════ Les fonds de carte ═════════ */
     const GEO_DIR = 'assets/data/geo/', GEO_V = 2;
     const ATTR = {ne: 'Fond : Natural Earth', ign: 'Fond : IGN Admin Express (Licence Ouverte)', nuts: 'Fond : © EuroGeographics (Eurostat GISCO)', osm: 'Fond : © contributeurs OpenStreetMap (ODbL)',
-        ne1: 'Fond : Natural Earth (domaine public)', usc: 'Fond : U.S. Census Bureau (domaine public)', frc: 'Fond : IGN Admin Express, INSEE COG 2025 (Licence Ouverte)', bec: 'Fond : IGN-NGI, Statbel (CC BY 4.0)', chc: 'Fond : © swisstopo (Opendata BY)', luc: 'Fond : ACT Luxembourg (CC0)'};
+        ne1: 'Fond : Natural Earth (domaine public)', usc: 'Fond : U.S. Census Bureau (domaine public)', frc: 'Fond : IGN Admin Express, INSEE COG 2025 (Licence Ouverte)', bec: 'Fond : IGN-NGI, Statbel (CC BY 4.0)', chc: 'Fond : © swisstopo (Opendata BY)', luc: 'Fond : ACT Luxembourg (CC0)',
+        // 🗳 circonscriptions législatives et anciens découpages (scripts/build-geo-decoupages.js, LICENCES.txt point 7)
+        circ12: 'Fond : data.gouv.fr, Ministère de l’Intérieur (Licence Ouverte)', circ88: 'Fond : Ministère de l’Intérieur, législatives 2007 ; IGN Admin Express (Licence Ouverte)', cog14: 'Fond : INSEE COG 2014, IGN Admin Express (Licence Ouverte)', ar89: 'Fond : Atlas d’Ancien Régime (CC BY-SA 4.0), IGN Admin Express'};
     const FILES = {'monde-110m': 'ne', 'monde-50m': 'ne', continents: 'ne', 'fr-departements': 'ign', 'fr-regions': 'ign', 'be-provinces': 'nuts', 'be-regions': 'nuts', 'ch-cantons': 'nuts', 'ch-regions': 'nuts', 'lu-cantons': 'osm', 'eu-nuts1': 'nuts', 'eu-nuts2': 'nuts', 'eu-nuts3': 'nuts', 'us-comtes': 'usc',
-        'fr-communes': 'frc', 'be-communes': 'bec', 'ch-communes': 'chc', 'lu-communes': 'luc'};
+        'fr-communes': 'frc', 'be-communes': 'bec', 'ch-communes': 'chc', 'lu-communes': 'luc', 'fr-circo-2012': 'circ12', 'fr-circo-1988': 'circ88', 'fr-cantons-2014': 'cog14', 'fr-arrondissements-2014': 'cog14', 'fr-regions-2015': 'cog14',
+        'fr-1789-generalites': 'ar89', 'fr-1789-provinces': 'ar89', 'fr-1789-dioceses': 'ar89', 'fr-1789-bailliages': 'ar89'};
     // les communes : gros fichiers livrés compressés (gzip), chargés seulement quand on choisit ce niveau
-    const GZ = new Set(['fr-communes', 'be-communes', 'ch-communes', 'lu-communes', 'eu-nuts3', 'us-comtes']);
+    const GZ = new Set(['fr-communes', 'be-communes', 'ch-communes', 'lu-communes', 'eu-nuts3', 'us-comtes', 'fr-circo-2012', 'fr-circo-1988', 'fr-cantons-2014', 'fr-arrondissements-2014', 'fr-regions-2015', 'fr-1789-generalites', 'fr-1789-provinces', 'fr-1789-dioceses', 'fr-1789-bailliages']);
     // 🌍 « Un autre pays… » (scripts/build-geo-pays.js) : la liste des pays (pays/index.json) et un fichier par pays
     // (adm1-XX : régions, États, provinces ; reg-XX : grandes régions), lus seulement quand on choisit ce pays ;
     // le NUTS 3 d'un pays (« nuts3-IT ») = eu-nuts3.json.gz, lu une fois et découpé ici
@@ -88,7 +95,10 @@
     const DOM = {971: 'Guadeloupe', 972: 'Martinique', 973: 'Guyane', 974: 'La Réunion', 976: 'Mayotte'};
     // les cartes, leurs niveaux de détail [niveau, fond, nom] et leur cadrage de départ [ouest, sud, est, nord]
     const MAPS = {
-        fr: {label: 'France', levels: [['dep', 'fr-departements', 'Départements'], ['reg', 'fr-regions', 'Régions'], ['com', 'fr-communes', 'Communes (villes)'], ['par', 'fr-departements', 'Paroisses (zones autour des églises)']], view: [-5.2, 41.3, 9.6, 51.15], ctx: true, insets: true, zoneBase: 'fr-departements', zoneWord: ['un département', 'Département', 'des départements', '35, Gers, Côtes-d’Armor…']},
+        fr: {label: 'France', levels: [['dep', 'fr-departements', 'Départements'], ['reg', 'fr-regions', 'Régions'], ['com', 'fr-communes', 'Communes (villes)'], ['par', 'fr-departements', 'Paroisses (zones autour des églises)'], ['circo', 'fr-circo-2012', 'Circonscriptions législatives (depuis 2012)'],
+            ['circoA', '@circo', 'Circonscriptions législatives : automatique selon la date'], ['regA', '@reg', 'Régions : automatique selon la date'],
+            ['circo88', 'fr-circo-1988', 'Circonscriptions législatives (1988–2007)'], ['reg15', 'fr-regions-2015', 'Anciennes régions (22, de 1982 à 2015)'], ['can14', 'fr-cantons-2014', 'Cantons d’avant 2015 (en 2014)'], ['arr14', 'fr-arrondissements-2014', 'Arrondissements (en 2014)'],
+            ['g1789', 'fr-1789-generalites', 'Généralités (1789)'], ['p1789', 'fr-1789-provinces', 'Provinces (1789)'], ['d1789', 'fr-1789-dioceses', 'Diocèses (1789)'], ['b1789', 'fr-1789-bailliages', 'Bailliages et sénéchaussées (1789)']], view: [-5.2, 41.3, 9.6, 51.15], ctx: true, insets: true, zoneBase: 'fr-departements', zoneWord: ['un département', 'Département', 'des départements', '35, Gers, Côtes-d’Armor…']},
         be: {label: 'Belgique', levels: [['prov', 'be-provinces', 'Provinces'], ['reg', 'be-regions', 'Régions'], ['nuts3', 'nuts3-BE', 'Arrondissements (NUTS 3)'], ['com', 'be-communes', 'Communes (villes)']], view: [2.5, 49.47, 6.43, 51.53], ctx: true, zoneBase: 'be-provinces', zoneWord: ['une province', 'Province', 'des provinces', 'Liège, Anvers, Hainaut…']},
         ch: {label: 'Suisse', levels: [['cant', 'ch-cantons', 'Cantons'], ['reg', 'ch-regions', 'Grandes régions'], ['com', 'ch-communes', 'Communes (villes)']], view: [5.92, 45.8, 10.52, 47.84], ctx: true, zoneBase: 'ch-cantons', zoneWord: ['un canton', 'Canton', 'des cantons', 'Vaud, VD, Berne…']},
         lu: {label: 'Luxembourg', levels: [['cant', 'lu-cantons', 'Cantons'], ['com', 'lu-communes', 'Communes (villes)']], view: [5.72, 49.43, 6.55, 50.19], ctx: true, zoneBase: 'lu-cantons', zoneWord: ['un canton', 'Canton', 'des cantons', 'Clervaux, Esch-sur-Alzette…']},
@@ -149,7 +159,7 @@
                 const arr = ka.match(/^(.+ \d+)(e|er) arrondissement$/); if (arr) { push(byAlt, arr[1] + arr[2], z); push(byAlt, arr[1], z); } } }); // « Paris 12e », « Lyon 3 »
         });
         const dupNames = new Set(); const seen = new Set(); zones.forEach(z => { const f = fold(z.name); if (seen.has(f)) dupNames.add(f); seen.add(f); });
-        return {id, name: String(raw.name || id), attr: fileOf(id)?.attr || '', zones, index, dupNames, bbox: raw.bbox, communes, byName, byAlt, lines, pfx, parentBase: String(raw.parentBase || ''),
+        return {id, name: String(raw.name || id), attr: fileOf(id)?.attr || '', zones, index, dupNames, bbox: raw.bbox, communes, byName, byAlt, lines, pfx, parentBase: String(raw.parentBase || ''), byParent: !!raw.byParent, period: Array.isArray(raw.period) ? raw.period : null,
             country: COUNTRY[id] || (Array.isArray(raw.country) ? raw.country.map(fold).filter(Boolean) : []), view: Array.isArray(raw.view) && raw.view.length === 4 ? raw.view.map(Number) : null};
     }
     /** un fichier compressé (gzip) : décompressé ici, sans dépendre du serveur */
@@ -180,33 +190,331 @@
         }, 30);
     }
 
-    /* ═════════ Les projections : (λ, φ en radians) → (x, y) ; y vers le haut ═════════ */
-    const RAD = Math.PI / 180;
+    /* ═════════ Les projections : (λ, φ en radians) → (x, y) ; y vers le haut ═════════
+     * Chaque projection : f(λ, φ) → [x, y] (NaN = point caché : face cachée du globe, trop loin du centre), inv(x, y) → [λ, φ]
+     * (formule exacte quand elle existe, sinon Newton à deux dimensions), fq (sans tableau, pour les 35 000 communes),
+     * cut(anneau) → les morceaux d'un contour coupés proprement (à la ligne opposée au centre, au bord du globe) ou null s'il
+     * n'y a rien à couper, outline() → le bord de la Terre projetée (ellipse, cercle…).
+     * Trois familles : « coupées » (monde, cylindres, coniques : λ' = λ − λ0 entre −π et π, coupure à λ0 ± 180°) ; « en 3D »
+     * (azimutales, Transverse Mercator, Cassini : le point tourné vers le centre, puis gardé dans des demi-espaces) ;
+     * la Lambert azimutale équivalente (par défaut, la plus rapide, inchangée). */
+    const RAD = Math.PI / 180, HALF = Math.PI / 2, SQ2 = Math.SQRT2;
     const wrap = l => { while (l > Math.PI) l -= 2 * Math.PI; while (l < -Math.PI) l += 2 * Math.PI; return l; };
     const EE = {A1: 1.340264, A2: -0.081106, A3: 0.000893, A4: 0.003796, M: Math.sqrt(3) / 2};
     const ROB_X = [1, .9986, .9954, .99, .9822, .973, .96, .9427, .9216, .8962, .8679, .835, .7986, .7597, .7186, .6732, .6213, .5722, .5322];
     const ROB_Y = [0, .062, .124, .186, .248, .31, .372, .434, .4958, .5571, .6176, .6769, .7346, .7903, .8435, .8936, .9394, .9761, 1];
     const robI = (tab, d) => { const a = clamp(Math.abs(d) / 5, 0, 18), i = Math.min(17, Math.floor(a)), f = a - i; return tab[i] + (tab[i + 1] - tab[i]) * f; };
-    function makeProj(kind, view) {
-        const [w, s, e, n] = view, lam0 = ((w + e) / 2) * RAD, phi0 = clamp((s + n) / 2, -89, 89) * RAD;
-        if (kind === 'equalearth') return {
-            f: (l, p) => { l = l - lam0; const t = Math.asin(EE.M * Math.sin(p)), t2 = t * t, t6 = t2 * t2 * t2; return [l * Math.cos(t) / (EE.M * (EE.A1 + 3 * EE.A2 * t2 + t6 * (7 * EE.A3 + 9 * EE.A4 * t2))), t * (EE.A1 + EE.A2 * t2 + t6 * (EE.A3 + EE.A4 * t2))]; },
-            inv: (x, y) => { let t = y, t2, t6, fy, fpy; for (let i = 0; i < 12; i++) { t2 = t * t; t6 = t2 * t2 * t2; fy = t * (EE.A1 + EE.A2 * t2 + t6 * (EE.A3 + EE.A4 * t2)) - y; fpy = EE.A1 + 3 * EE.A2 * t2 + t6 * (7 * EE.A3 + 9 * EE.A4 * t2); t -= fy / fpy; if (Math.abs(fy) < 1e-9) break; } t2 = t * t; t6 = t2 * t2 * t2; return [lam0 + EE.M * x * (EE.A1 + 3 * EE.A2 * t2 + t6 * (7 * EE.A3 + 9 * EE.A4 * t2)) / Math.cos(t), Math.asin(clamp(Math.sin(t) / EE.M, -1, 1))]; }};
-        if (kind === 'robinson') return {
-            f: (l, p) => { l = l - lam0; const d = p / RAD; return [.8487 * robI(ROB_X, d) * l, 1.3523 * robI(ROB_Y, d) * Math.sign(d)]; },
-            inv: (x, y) => { const yy = clamp(Math.abs(y) / 1.3523, 0, 1); let i = 0; while (i < 17 && ROB_Y[i + 1] < yy) i++; const d = (i + (yy - ROB_Y[i]) / ((ROB_Y[i + 1] - ROB_Y[i]) || 1)) * 5; return [lam0 + x / (.8487 * robI(ROB_X, d)), Math.sign(y) * d * RAD]; }};
-        if (kind === 'mercator') return {
-            f: (l, p) => [l - lam0, Math.log(Math.tan(Math.PI / 4 + clamp(p, -1.48, 1.48) / 2))],
-            inv: (x, y) => [lam0 + x, 2 * Math.atan(Math.exp(y)) - Math.PI / 2]};
-        if (kind === 'lambert') {
-            const p1 = (s + (n - s) / 6) * RAD, p2 = (n - (n - s) / 6) * RAD;
-            if (Math.abs(p1 + p2) > 4 * RAD && Math.abs(p1) < 1.5 && Math.abs(p2) < 1.5) {
+    const NAN2 = () => [NaN, NaN];
+    const asinC = v => Math.asin(v > 1 ? 1 : v < -1 ? -1 : v);
+    const sinc = a => (Math.abs(a) < 1e-12 ? 1 : Math.sin(a) / a);
+    /** la liste montrée dans les menus : [clé, nom, groupe, ce qu'elle garde et quand la prendre] */
+    const PROJ_GROUPS = ['Monde', 'Pays et régions', 'Globe et vues', 'Historiques'];
+    const PROJS = [
+        ['equalearth', 'Equal Earth', 0, 'Surfaces justes, formes douces : la carte du monde conseillée aujourd’hui.'],
+        ['robinson', 'Robinson', 0, 'Ni surfaces ni angles exacts, mais un monde agréable à l’œil (atlas d’école).'],
+        ['naturalearth', 'Natural Earth I', 0, 'Un compromis doux, proche de Robinson, aux coins arrondis.'],
+        ['winkel3', 'Winkel tripel', 0, 'Le meilleur compromis pour le monde (National Geographic) : peu de déformation partout.'],
+        ['mollweide', 'Mollweide', 0, 'Surfaces justes, le monde dans une ellipse ; les bords sont étirés.'],
+        ['hammer', 'Hammer', 0, 'Surfaces justes, le monde dans une ellipse aux bords moins pincés.'],
+        ['aitoff', 'Aitoff', 0, 'Le monde dans une ellipse, avec peu de déformation au centre.'],
+        ['eckert4', 'Eckert IV', 0, 'Surfaces justes, pôles en ligne, bords arrondis.'],
+        ['eckert6', 'Eckert VI', 0, 'Surfaces justes, pôles en ligne, bords en courbe douce.'],
+        ['kavrayskiy7', 'Kavraïski VII', 0, 'Un compromis simple : les distances sont peu faussées.'],
+        ['wagner6', 'Wagner VI', 0, 'Un compromis simple : ni trop étiré aux pôles, ni trop écrasé.'],
+        ['sinusoidal', 'Sinusoïdale', 0, 'Surfaces justes et distances justes le long des parallèles ; bords très penchés.'],
+        ['equirect', 'Équirectangulaire (plate carrée)', 0, 'Longitude et latitude en simple quadrillage : la plus simple ; étire les pays du Nord.'],
+        ['miller', 'Miller', 0, 'Comme Mercator, mais moins étirée vers les pôles, qui se voient.'],
+        ['gallpeters', 'Gall-Peters (surfaces justes)', 0, 'Surfaces justes dans un rectangle : la vraie taille de l’Afrique, des formes écrasées.'],
+        ['vandergrinten', 'Van der Grinten', 0, 'Le monde dans un cercle, comme les anciennes cartes du National Geographic.'],
+        ['patterson', 'Patterson', 0, 'Un rectangle de compromis, plus doux que Mercator ou Miller.'],
+        ['laea', 'Lambert azimutale équivalente', 1, 'Surfaces justes autour du centre : la projection officielle des cartes de l’Europe.'],
+        ['lambert', 'Lambert conique conforme', 1, 'Angles et formes justes : bien pour un pays plus large que haut.'],
+        ['lambert93', 'Lambert-93 (France officielle)', 1, 'La projection officielle de la France (IGN) : parallèles 44° et 49°, centre 3° Est. Fixe : son centre ne se change pas.'],
+        ['albers', 'Albers conique équivalente', 1, 'Surfaces justes pour un grand pays large (États-Unis, Russie, Europe).'],
+        ['conic', 'Conique équidistante', 1, 'Distances justes le long des méridiens : bien pour une région moyenne.'],
+        ['tmerc', 'Transverse Mercator (UTM)', 1, 'Angles justes près du méridien du centre : pour un pays plus haut que large (Chili, Italie, Norvège).'],
+        ['mercator', 'Mercator', 1, 'Angles justes (le cap des marins), comme les cartes en ligne ; grossit beaucoup le Nord.'],
+        ['polyconic', 'Polyconique', 1, 'L’ancienne carte des États-Unis : juste le long du méridien du centre.'],
+        ['ortho', 'Orthographique (globe vu de l’espace)', 2, 'La Terre vue de très loin, comme une photo : la face cachée ne se voit pas. Règle le centre et la rotation.'],
+        ['perspective', 'Perspective verticale (vue de satellite)', 2, 'La Terre vue d’un satellite proche (à une fois son rayon) : on en voit moins qu’avec le globe.'],
+        ['stereo', 'Stéréographique', 2, 'Angles justes, les cercles restent des cercles : belle pour les régions polaires.'],
+        ['azeq', 'Azimutale équidistante', 2, 'Distances justes depuis le centre : centre-la sur le village de la famille pour voir jusqu’où elle est partie.'],
+        ['gnomonic', 'Gnomonique', 2, 'Le plus court chemin (grand cercle) est une ligne droite ; très déformée loin du centre.'],
+        ['cassini', 'Cassini (carte de Cassini, XVIIIe siècle)', 3, 'Distances justes le long du méridien du centre : la projection de la carte de Cassini.'],
+        ['bonne', 'Bonne (carte d’État-major, 1820-1866)', 3, 'Surfaces justes : la projection de la carte d’État-major française.'],
+    ];
+    const PROJ_KEYS = new Set(PROJS.map(p => p[0]));
+    const GLOBE = new Set(['ortho', 'perspective', 'stereo', 'azeq', 'gnomonic']);
+    const WORLD = new Set(PROJS.filter(p => p[2] === 0).map(p => p[0]));
+
+    /** inverse sans formule : Newton à deux dimensions, parti du point le plus proche d'une grille grossière (ou d'un départ donné) */
+    function newtonInv(raw, seed = null) {
+        let grid = null;
+        return (x, y) => {
+            let l = 0, p = 0;
+            const s0 = seed ? seed(x, y) : null;
+            if (s0 && Number.isFinite(s0[0]) && Number.isFinite(s0[1])) { l = clamp(s0[0], -Math.PI, Math.PI); p = clamp(s0[1], -HALF, HALF); } else {
+                if (!grid) { grid = []; for (let i = 0; i <= 36; i++) for (let j = 0; j <= 18; j++) { const gl = (-Math.PI + i * Math.PI / 18) * .999, gp = (-HALF + j * Math.PI / 18) * .999, q = raw(gl, gp); if (Number.isFinite(q[0]) && Number.isFinite(q[1])) grid.push([q[0], q[1], gl, gp]); } }
+                let best = Infinity; for (const g of grid) { const dd = (g[0] - x) ** 2 + (g[1] - y) ** 2; if (dd < best) { best = dd; l = g[2]; p = g[3]; } }
+            }
+            for (let it = 0; it < 60; it++) {
+                const f = raw(l, p), ex = f[0] - x, ey = f[1] - y;
+                if (!(Math.abs(ex) + Math.abs(ey) > 1e-14)) break;
+                const h = 1e-8, hl = l > 0 ? -h : h, hp = p > 0 ? -h : h, fl = raw(l + hl, p), fp = raw(l, p + hp);
+                const a = (fl[0] - f[0]) / hl, c = (fl[1] - f[1]) / hl, b = (fp[0] - f[0]) / hp, d = (fp[1] - f[1]) / hp, det = a * d - b * c;
+                if (!det || !Number.isFinite(det)) break;
+                let dl = (d * ex - b * ey) / det, dp = (a * ey - c * ex) / det; const m = Math.max(Math.abs(dl), Math.abs(dp));
+                if (m > .25) { dl *= .25 / m; dp *= .25 / m; }
+                l = Math.max(-Math.PI, Math.min(Math.PI, l - dl)); p = Math.max(-HALF, Math.min(HALF, p - dp));
+            }
+            const f = raw(l, p); return Math.abs(f[0] - x) + Math.abs(f[1] - y) < 1e-8 ? [l, p] : [NaN, NaN];
+        };
+    }
+    /** une équation θ ↦ g(θ) = k résolue par Newton (Mollweide, Eckert) */
+    const solve = (g, dg, k, t0) => { let t = t0; for (let i = 0; i < 60; i++) { const d = dg(t); if (Math.abs(d) < 1e-15) break; const s = (g(t) - k) / d; t -= s; if (Math.abs(s) < 1e-15) break; } return t; };
+
+    /* ── les projections « coupées » : f(λ', φ) avec λ' = λ − λ0 déjà entre −π et π ── */
+    const MW_K = 2 * SQ2 / Math.PI, E4_X = 2 / Math.sqrt(Math.PI * (4 + Math.PI)), E4_Y = 2 * Math.sqrt(Math.PI / (4 + Math.PI)), E4_K = 2 + HALF, E6_S = Math.sqrt(2 + Math.PI), E6_K = 1 + HALF;
+    const WT_C = 2 / Math.PI, KV_C = Math.PI * Math.PI / 3, PT = [1.0148, 0.23185, -0.14499, 0.02406];
+    const L93 = {n: 0.7256077650532670, C: 11754255.426096, Xs: 700000, Ys: 12655612.049876, e: 0.0818191910428158, l0: 3 * RAD, A: 6378137};
+    const isoLat = p => { const es = L93.e * Math.sin(p); return Math.log(Math.tan(Math.PI / 4 + p / 2)) - L93.e / 2 * Math.log((1 + es) / (1 - es)); };
+    /** Lambert-93 (ellipsoïde GRS80, constantes de l'IGN) : longitude, latitude en degrés → X, Y en mètres */
+    function lambert93(lo, la) { const g = L93.n * (lo * RAD - L93.l0), R = L93.C * Math.exp(-L93.n * isoLat(clamp(la, -89.9, 89.9) * RAD)); return [L93.Xs + R * Math.sin(g), L93.Ys - R * Math.cos(g)]; }
+    function lambert93inv(X, Y) {
+        const dx = X - L93.Xs, dy = L93.Ys - Y, R = Math.hypot(dx, dy), g = Math.atan2(dx, dy), L = -Math.log(R / L93.C) / L93.n;
+        let p = 2 * Math.atan(Math.exp(L)) - HALF;
+        for (let i = 0; i < 30; i++) { const es = L93.e * Math.sin(p), q = 2 * Math.atan(Math.pow((1 + es) / (1 - es), L93.e / 2) * Math.exp(L)) - HALF; if (Math.abs(q - p) < 1e-14) { p = q; break; } p = q; }
+        return [(L93.l0 + g / L93.n) / RAD, p / RAD];
+    }
+    function cutRaw(kind, view, phi0) {
+        const [, s, , n] = view;
+        const p1 = (s + (n - s) / 6) * RAD, p2 = (n - (n - s) / 6) * RAD; // les deux parallèles des coniques (comme Lambert)
+        const R = (f, inv, world = false, maxLat = 90) => ({f, inv, world, maxLat});
+        switch (kind) {
+            case 'equalearth': return R((l, p) => { const t = Math.asin(EE.M * Math.sin(p)), t2 = t * t, t6 = t2 * t2 * t2; return [l * Math.cos(t) / (EE.M * (EE.A1 + 3 * EE.A2 * t2 + t6 * (7 * EE.A3 + 9 * EE.A4 * t2))), t * (EE.A1 + EE.A2 * t2 + t6 * (EE.A3 + EE.A4 * t2))]; },
+                (x, y) => { let t = y, t2, t6, fy, fpy; for (let i = 0; i < 12; i++) { t2 = t * t; t6 = t2 * t2 * t2; fy = t * (EE.A1 + EE.A2 * t2 + t6 * (EE.A3 + EE.A4 * t2)) - y; fpy = EE.A1 + 3 * EE.A2 * t2 + t6 * (7 * EE.A3 + 9 * EE.A4 * t2); t -= fy / fpy; if (Math.abs(fy) < 1e-12) break; } t2 = t * t; t6 = t2 * t2 * t2; const sp = Math.sin(t) / EE.M; if (Math.abs(sp) > 1 + 1e-9) return NAN2(); return [EE.M * x * (EE.A1 + 3 * EE.A2 * t2 + t6 * (7 * EE.A3 + 9 * EE.A4 * t2)) / Math.cos(t), asinC(sp)]; }, true);
+            case 'robinson': return R((l, p) => { const d = p / RAD; return [.8487 * robI(ROB_X, d) * l, 1.3523 * robI(ROB_Y, d) * Math.sign(d)]; },
+                (x, y) => { const yy = clamp(Math.abs(y) / 1.3523, 0, 1); let i = 0; while (i < 17 && ROB_Y[i + 1] < yy) i++; const d = (i + (yy - ROB_Y[i]) / ((ROB_Y[i + 1] - ROB_Y[i]) || 1)) * 5; return [x / (.8487 * robI(ROB_X, d)), Math.sign(y) * d * RAD]; }, true);
+            case 'naturalearth': { const f = (l, p) => { const p2 = p * p, p4 = p2 * p2; return [l * (.8707 - .131979 * p2 + p4 * (-.013791 + p4 * (.003971 * p2 - .001529 * p4))), p * (1.007226 + p2 * (.015085 + p4 * (-.044475 + .028874 * p2 - .005916 * p4)))]; };
+                return R(f, (x, y) => { let p = y; for (let i = 0; i < 40; i++) { const p2 = p * p, p4 = p2 * p2, d = (p * (1.007226 + p2 * (.015085 + p4 * (-.044475 + .028874 * p2 - .005916 * p4))) - y) / (1.007226 + p2 * (.015085 * 3 + p4 * (-.044475 * 7 + .028874 * 9 * p2 - .005916 * 11 * p4))); p -= d; if (Math.abs(d) < 1e-15) break; }
+                    if (Math.abs(p) > HALF + 1e-9) return NAN2(); const p2 = p * p, p4 = p2 * p2; return [x / (.8707 + p2 * (-.131979 + p2 * (-.013791 + p4 * p2 * (.003971 - .001529 * p2)))), p]; }, true); }
+            case 'winkel3': { const f = (l, p) => { const cp = Math.cos(p), a = Math.acos(clamp(cp * Math.cos(l / 2), -1, 1)), sa = sinc(a); return [(2 * cp * Math.sin(l / 2) / sa + l * WT_C) / 2, (Math.sin(p) / sa + p) / 2]; };
+                return R(f, newtonInv(f, (x, y) => [x / ((1 + WT_C) / 2), y]), true); }
+            case 'aitoff': { const f = (l, p) => { const cp = Math.cos(p), a = Math.acos(clamp(cp * Math.cos(l / 2), -1, 1)), sa = sinc(a); return [2 * cp * Math.sin(l / 2) / sa, Math.sin(p) / sa]; };
+                return R(f, newtonInv(f), true); }
+            case 'hammer': return R((l, p) => { const cp = Math.cos(p), z = Math.sqrt(1 + cp * Math.cos(l / 2)); return [2 * SQ2 * cp * Math.sin(l / 2) / z, SQ2 * Math.sin(p) / z]; },
+                (x, y) => { if (x * x / 8 + y * y / 2 > 1 + 1e-9) return NAN2(); const z = Math.sqrt(Math.max(0, 1 - x * x / 16 - y * y / 4)); return [2 * Math.atan2(z * x, 2 * (2 * z * z - 1)), asinC(z * y)]; }, true);
+            case 'mollweide': return R((l, p) => { const k = Math.PI * Math.sin(p), t = Math.abs(p) > HALF - 1e-12 ? Math.sign(p) * Math.PI : solve(u => u + Math.sin(u), u => 1 + Math.cos(u), k, p) ; return [MW_K * l * Math.cos(t / 2), SQ2 * Math.sin(t / 2)]; },
+                (x, y) => { if (Math.abs(y) > SQ2 + 1e-9) return NAN2(); const t = asinC(y / SQ2), c = Math.cos(t); return [c < 1e-12 ? 0 : x / (MW_K * c), asinC((2 * t + Math.sin(2 * t)) / Math.PI)]; }, true);
+            case 'eckert4': return R((l, p) => { const t = Math.abs(p) > HALF - 1e-12 ? Math.sign(p) * HALF : solve(u => u + Math.sin(u) * Math.cos(u) + 2 * Math.sin(u), u => 2 * Math.cos(u) * (1 + Math.cos(u)), E4_K * Math.sin(p), p / 2); return [E4_X * l * (1 + Math.cos(t)), E4_Y * Math.sin(t)]; },
+                (x, y) => { if (Math.abs(y) > E4_Y + 1e-9) return NAN2(); const t = asinC(y / E4_Y); return [x / (E4_X * (1 + Math.cos(t))), asinC((t + Math.sin(t) * Math.cos(t) + 2 * Math.sin(t)) / E4_K)]; }, true);
+            case 'eckert6': return R((l, p) => { const t = Math.abs(p) > HALF - 1e-12 ? Math.sign(p) * HALF : solve(u => u + Math.sin(u), u => 1 + Math.cos(u), E6_K * Math.sin(p), p); return [l * (1 + Math.cos(t)) / E6_S, 2 * t / E6_S]; },
+                (x, y) => { const t = y * E6_S / 2; if (Math.abs(t) > HALF + 1e-9) return NAN2(); return [x * E6_S / (1 + Math.cos(t)), asinC((t + Math.sin(t)) / E6_K)]; }, true);
+            case 'kavrayskiy7': return R((l, p) => [3 * l / (2 * Math.PI) * Math.sqrt(KV_C - p * p), p], (x, y) => (Math.abs(y) > HALF + 1e-9 ? NAN2() : [x * 2 * Math.PI / (3 * Math.sqrt(KV_C - y * y)), y]), true);
+            case 'wagner6': return R((l, p) => [l * Math.sqrt(1 - 3 * (p / Math.PI) ** 2), p], (x, y) => (Math.abs(y) > HALF + 1e-9 ? NAN2() : [x / Math.sqrt(1 - 3 * (y / Math.PI) ** 2), y]), true);
+            case 'sinusoidal': return R((l, p) => [l * Math.cos(p), p], (x, y) => (Math.abs(y) > HALF + 1e-9 ? NAN2() : [Math.cos(y) < 1e-12 ? 0 : x / Math.cos(y), y]), true);
+            case 'equirect': return R((l, p) => [l, p], (x, y) => [x, y], true);
+            case 'miller': return R((l, p) => [l, 1.25 * Math.log(Math.tan(Math.PI / 4 + .4 * p))], (x, y) => [x, 2.5 * Math.atan(Math.exp(.8 * y)) - .625 * Math.PI], true);
+            case 'gallpeters': return R((l, p) => [l / SQ2, SQ2 * Math.sin(p)], (x, y) => (Math.abs(y) > SQ2 + 1e-9 ? NAN2() : [x * SQ2, asinC(y / SQ2)]), true);
+            case 'patterson': { const fy = p => { const p2 = p * p; return p * (PT[0] + p2 * p2 * (PT[1] + p2 * (PT[2] + PT[3] * p2))); };
+                return R((l, p) => [l, fy(p)], (x, y) => { let p = y; for (let i = 0; i < 40; i++) { const p2 = p * p, d = (fy(p) - y) / (PT[0] + p2 * p2 * (5 * PT[1] + p2 * (7 * PT[2] + 9 * PT[3] * p2))); p -= d; if (Math.abs(d) < 1e-15) break; } return Math.abs(p) > HALF + 1e-9 ? NAN2() : [x, p]; }, true); }
+            case 'vandergrinten': {
+                const f = (l, p) => {
+                    if (Math.abs(p) < 1e-12) return [l, 0];
+                    const sT = Math.min(1, Math.abs(p / HALF)), th = Math.asin(sT);
+                    if (Math.abs(l) < 1e-12 || Math.abs(Math.abs(p) - HALF) < 1e-12) return [0, Math.sign(p) * Math.PI * Math.tan(th / 2)];
+                    const cT = Math.cos(th), A = Math.abs(Math.PI / l - l / Math.PI) / 2, A2 = A * A, G = cT / (sT + cT - 1), P = G * (2 / sT - 1), P2 = P * P, PA = P2 + A2, GP = G - P2, Q = A2 + G;
+                    return [Math.sign(l) * Math.PI * (A * GP + Math.sqrt(Math.max(0, A2 * GP * GP - PA * (G * G - P2)))) / PA, Math.sign(p) * Math.PI * (P * Q - A * Math.sqrt(Math.max(0, (A2 + 1) * PA - Q * Q))) / PA];
+                };
+                // départ : la formule inverse de Snyder (exacte sur le papier, un peu bruitée en machine), puis Newton
+                const seed = (x, y) => {
+                    const X = x / Math.PI, Y = y / Math.PI, XY = X * X + Y * Y, c1 = -Math.abs(Y) * (1 + XY), c2 = c1 - 2 * Y * Y + X * X, c3 = -2 * c1 + 1 + 2 * Y * Y + XY * XY;
+                    const dd = Y * Y / c3 + (2 * c2 ** 3 / c3 ** 3 - 9 * c1 * c2 / c3 ** 2) / 27, a1 = (c1 - c2 * c2 / (3 * c3)) / c3, m1 = 2 * Math.sqrt(Math.max(0, -a1 / 3)), t1 = Math.acos(clamp(3 * dd / (a1 * m1), -1, 1)) / 3;
+                    const p = Math.sign(y) * Math.PI * (-m1 * Math.cos(t1 + Math.PI / 3) - c2 / (3 * c3)), l = Math.abs(X) < 1e-12 ? 0 : Math.PI * (XY - 1 + Math.sqrt(1 + 2 * (X * X - Y * Y) + XY * XY)) / (2 * X);
+                    return [l, p];
+                };
+                return R(f, newtonInv(f, seed), true, 89);
+            }
+            case 'mercator': return R((l, p) => [l, Math.log(Math.tan(Math.PI / 4 + clamp(p, -1.48, 1.48) / 2))], (x, y) => [x, 2 * Math.atan(Math.exp(y)) - HALF], false, 84.8);
+            case 'lambert': {
+                if (!(Math.abs(p1 + p2) > 4 * RAD && Math.abs(p1) < 1.5 && Math.abs(p2) < 1.5)) return null; // presque symétrique autour de l'équateur : la Lambert azimutale
                 const tn = p => Math.tan(Math.PI / 4 + p / 2), nn = Math.abs(p1 - p2) < 1e-6 ? Math.sin(p1) : Math.log(Math.cos(p1) / Math.cos(p2)) / Math.log(tn(p2) / tn(p1));
                 const F = Math.cos(p1) * Math.pow(tn(p1), nn) / nn, rho = p => F / Math.pow(tn(clamp(p, -1.5, 1.5)), nn), rho0 = rho(phi0);
-                return {f: (l, p) => { const r = rho(p), t = nn * wrap(l - lam0); return [r * Math.sin(t), rho0 - r * Math.cos(t)]; },
-                    inv: (x, y) => { const dy = rho0 - y, r = Math.sign(nn) * Math.sqrt(x * x + dy * dy), t = Math.atan2(nn < 0 ? -x : x, nn < 0 ? -dy : dy); return [lam0 + t / nn, 2 * Math.atan(Math.pow(F / r, 1 / nn)) - Math.PI / 2]; }};
+                return R((l, p) => { const r = rho(p), t = nn * l; return [r * Math.sin(t), rho0 - r * Math.cos(t)]; },
+                    (x, y) => { const dy = rho0 - y, r = Math.sign(nn) * Math.sqrt(x * x + dy * dy), t = Math.atan2(nn < 0 ? -x : x, nn < 0 ? -dy : dy); return [t / nn, 2 * Math.atan(Math.pow(F / r, 1 / nn)) - HALF]; }, false, 85);
+            }
+            case 'lambert93': return R((l, p) => { const g = L93.n * l, Rr = L93.C * Math.exp(-L93.n * isoLat(clamp(p, -1.55, 1.55))); return [Rr * Math.sin(g) / L93.A, (L93.Ys - Rr * Math.cos(g)) / L93.A]; },
+                (x, y) => { const q = lambert93inv(x * L93.A + L93.Xs, y * L93.A); return [q[0] * RAD - L93.l0, q[1] * RAD]; }, false, 85);
+            case 'albers': {
+                const nn = (Math.sin(p1) + Math.sin(p2)) / 2;
+                if (Math.abs(nn) < 1e-3) return R((l, p) => [l, Math.sin(p)], (x, y) => (Math.abs(y) > 1 + 1e-9 ? NAN2() : [x, asinC(y)]));
+                const C = Math.cos(p1) ** 2 + 2 * nn * Math.sin(p1), rho = p => Math.sqrt(Math.max(0, C - 2 * nn * Math.sin(p))) / nn, r0 = rho(phi0);
+                return R((l, p) => { const r = rho(p), t = nn * l; return [r * Math.sin(t), r0 - r * Math.cos(t)]; },
+                    (x, y) => { const dy = r0 - y, r = Math.sign(nn) * Math.hypot(x, dy), t = Math.atan2(nn < 0 ? -x : x, nn < 0 ? -dy : dy), sp = (C - r * r * nn * nn) / (2 * nn); return Math.abs(sp) > 1 + 1e-9 ? NAN2() : [t / nn, asinC(sp)]; });
+            }
+            case 'conic': {
+                const nn = Math.abs(p1 - p2) < 1e-6 ? Math.sin(p1) : (Math.cos(p1) - Math.cos(p2)) / (p2 - p1);
+                if (Math.abs(nn) < 1e-3) return R((l, p) => [l, p], (x, y) => [x, y]);
+                const G = Math.cos(p1) / nn + p1, r0 = G - phi0;
+                return R((l, p) => { const r = G - p, t = nn * l; return [r * Math.sin(t), r0 - r * Math.cos(t)]; },
+                    (x, y) => { const dy = r0 - y, r = Math.sign(nn) * Math.hypot(x, dy), t = Math.atan2(nn < 0 ? -x : x, nn < 0 ? -dy : dy), p = G - r; return Math.abs(p) > HALF + 1e-9 ? NAN2() : [t / nn, p]; });
+            }
+            case 'polyconic': { const f = (l, p) => { if (Math.abs(p) < 1e-10) return [l, -phi0]; const E = l * Math.sin(p), ct = 1 / Math.tan(p); return [ct * Math.sin(E), p - phi0 + ct * (1 - Math.cos(E))]; };
+                return R(f, newtonInv(f, (x, y) => [x / Math.max(.2, Math.cos(clamp(y + phi0, -1.4, 1.4))), y + phi0]), false, 89); }
+            case 'bonne': {
+                const b1 = Math.abs(phi0) < 1e-3 ? 0 : phi0;
+                if (!b1) return R((l, p) => [l * Math.cos(p), p], (x, y) => (Math.abs(y) > HALF + 1e-9 ? NAN2() : [Math.cos(y) < 1e-12 ? 0 : x / Math.cos(y), y]));
+                const c1 = Math.cos(b1) / Math.sin(b1), sg = Math.sign(b1);
+                return R((l, p) => { const r = c1 + b1 - p, E = Math.abs(r) < 1e-12 ? 0 : l * Math.cos(p) / r; return [r * Math.sin(E), c1 - r * Math.cos(E)]; },
+                    (x, y) => { const r = sg * Math.hypot(x, c1 - y), p = c1 + b1 - r; if (Math.abs(p) > HALF + 1e-9) return NAN2(); const cp = Math.cos(p); return [cp < 1e-12 ? 0 : r * Math.atan2(sg * x, sg * (c1 - y)) / cp, p]; });
             }
         }
+        return null;
+    }
+    /** un contour coupé à la ligne opposée au centre (λ' = ±180°) : chaque morceau refermé le long de cette ligne (ou par le pôle) */
+    function seamCut(r, L0, rf, maxLat) {
+        const n = r.length >> 1; if (n < 3) return null;
+        const L = new Float64Array(n + 1), P = new Float64Array(n + 1);
+        let v = ((r[0] - L0 + 180) % 360 + 360) % 360 - 180, lo = v, hi = v; L[0] = v; P[0] = r[1];
+        for (let i = 1; i < n; i++) { let d = r[2 * i] - r[2 * i - 2]; if (d > 180) d -= 360; else if (d < -180) d += 360; v += d; L[i] = v; P[i] = r[2 * i + 1]; if (v < lo) lo = v; if (v > hi) hi = v; }
+        let d = r[0] - r[2 * n - 2]; if (d > 180) d -= 360; else if (d < -180) d += 360;
+        L[n] = L[n - 1] + d; P[n] = r[1]; const W = Math.round((L[n] - L[0]) / 360);
+        if (!W && lo > -180 && hi < 180) return null; // rien à couper : le tracé rapide
+        // K : la copie de chaque point (λ' − 360 K entre −180 et 180) ; un point pile sur la coupure garde la copie de son voisin
+        const onB = x => { const m = ((x + 180) % 360 + 360) % 360; return m < 1e-9 || m > 360 - 1e-9; }, K = new Array(n + 1);
+        let free = -1; for (let i = 0; i < n; i++) if (!onB(L[i])) { K[i] = Math.floor((L[i] + 180) / 360); if (free < 0) free = i; }
+        if (free < 0) return [];
+        for (let s = 1, c = K[free]; s < n; s++) {
+            let i = free + s; if (i >= n) { i -= n; if (i === 0) c -= W; }
+            if (K[i] === undefined) { K[i] = Math.abs(L[i] - 360 * c) <= 180 + 1e-9 ? c : Math.floor((L[i] + 180) / 360); }
+            c = K[i];
+        }
+        K[n] = K[0] + W;
+        let j0 = -1; for (let i = 0; i < n; i++) if (K[i] !== K[i + 1]) { j0 = i; break; }
+        if (j0 < 0) { // pas de coupure franchie : le contour entier, ramené entre −180° et 180°
+            const xy = new Float64Array(2 * n); for (let i = 0; i < n; i++) { const q = rf(clamp(L[i] - 360 * K[i], -180, 180) * RAD, clamp(P[i], -maxLat, maxLat) * RAD); xy[2 * i] = q[0]; xy[2 * i + 1] = q[1]; } return [xy];
+        }
+        const runs = []; let cur = null;
+        const cross = (i, side) => { // la coupure franchie sur l'arête i → i+1 : fin d'un morceau, début d'un autre
+            const B = side > 0 ? 180 + 360 * K[i] : -180 + 360 * K[i], t = (B - L[i]) / ((L[i + 1] - L[i]) || 1), ph = P[i] + clamp(t, 0, 1) * (P[i + 1] - P[i]);
+            if (cur) { cur.pts.push(side * 180, ph); cur.end = side; cur.endP = ph; runs.push(cur); }
+            cur = {k: K[i + 1], start: -side, startP: ph, pts: [-side * 180, ph]};
+        };
+        for (let s = 0; s <= n; s++) { // de la première coupure jusqu'à elle, une fois le tour fait (le dernier début de morceau est laissé)
+            const i = (j0 + s) % n;
+            if (s > 0) cur.pts.push(L[i] - 360 * K[i], P[i]);
+            if (K[i] !== K[i + 1]) cross(i, K[i + 1] > K[i] ? 1 : -1);
+        }
+        // les morceaux d'une même copie, refermés le long de la coupure
+        const groups = new Map(); runs.forEach(u => { const g = W ? 0 : u.k; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(u); });
+        const mean = P.reduce((a, b) => a + b, 0) / (n + 1), pole = (mean < 0 ? -1 : 1) * Math.min(90, maxLat);
+        const along = (out, side, a, b) => { const st = Math.max(1, Math.ceil(Math.abs(b - a) / 2)); for (let i = 1; i < st; i++) out.push(side * 180, a + (b - a) * i / st); };
+        const join = (out, A, B) => {
+            if (A.end === B.start) { along(out, A.end, A.endP, B.startP); return; }
+            along(out, A.end, A.endP, pole); out.push(A.end * 180, pole); const st = 72; for (let i = 1; i < st; i++) out.push(A.end * 180 + (B.start - A.end) * 180 * i / st, pole); out.push(B.start * 180, pole); along(out, B.start, pole, B.startP);
+        };
+        const pieces = [];
+        groups.forEach(list => {
+            const out = [];
+            list.forEach((u, i) => { for (let j = 0; j < u.pts.length; j++) out.push(u.pts[j]); join(out, u, list[(i + 1) % list.length]); });
+            const xy = new Float64Array(out.length);
+            for (let j = 0; j < out.length; j += 2) { const q = rf(clamp(out[j], -180, 180) * RAD, clamp(out[j + 1], -maxLat, maxLat) * RAD); xy[j] = q[0]; xy[j + 1] = q[1]; }
+            pieces.push(xy);
+        });
+        return pieces;
+    }
+    function seamProj(R, lam0) {
+        const L0 = lam0 / RAD;
+        return {
+            f: (l, p) => R.f(wrap(l - lam0), p),
+            inv: (x, y) => { const q = R.inv(x, y); if (!q || !(Math.abs(q[0]) <= Math.PI + 1e-7) || !(Math.abs(q[1]) <= HALF + 1e-9)) return NAN2(); return [q[0] + lam0, q[1]]; },
+            cut: r => seamCut(r, L0, R.f, R.maxLat),
+            crosses: (a, b) => { const sm = L0 + 180; for (let m = -2; m <= 2; m++) { const x = sm + 360 * m; if (x > Math.min(a, b) + 1e-9 && x < Math.max(a, b) - 1e-9) return true; } return false; },
+            // le bord : la ligne opposée au centre (λ' = ±180°) et les deux pôles (un arc pour les coniques, un point ou une ligne sinon)
+            outline: () => { const o = [], M = R.maxLat * RAD, E = (l, p) => o.push(R.f(l, p)); for (let i = 0; i <= 90; i++) E(Math.PI, -M + 2 * M * i / 90); for (let i = 1; i < 72; i++) E(Math.PI - 2 * Math.PI * i / 72, M); for (let i = 0; i <= 90; i++) E(-Math.PI, M - 2 * M * i / 90); for (let i = 1; i < 72; i++) E(-Math.PI + 2 * Math.PI * i / 72, -M); return o.filter(q => Number.isFinite(q[0]) && Number.isFinite(q[1])); },
+        };
+    }
+
+    /* ── les projections « en 3D » : le point tourné (X vers le centre, Y vers l'est, Z vers le nord), puis f3(X, Y, Z) ── */
+    function solidRaw(kind) {
+        const cap = deg => [[1, 0, 0, Math.cos(deg * RAD)]];
+        const band = [[0, -1, 0, -Math.sin(80 * RAD)], [0, 1, 0, -Math.sin(80 * RAD)], [1, 0, 0, 0]];
+        const az = (cF, planes) => ({planes, globe: true, f3: (X, Y, Z) => { const s = Math.hypot(Y, Z); if (s < 1e-15) return [0, 0]; const k = cF.k(X, s); return [k * Y, k * Z]; },
+            inv3: (x, y) => { const r = Math.hypot(x, y); if (r < 1e-15) return [1, 0, 0]; const c = cF.c(r); if (!Number.isFinite(c)) return null; const sc = Math.sin(c); return [Math.cos(c), sc * x / r, sc * y / r]; }});
+        switch (kind) {
+            case 'ortho': return az({k: () => 1, c: r => (r > 1 + 1e-12 ? NaN : Math.asin(Math.min(1, r)))}, cap(90));
+            case 'stereo': return az({k: X => 2 / (1 + X), c: r => 2 * Math.atan(r / 2)}, cap(120));
+            case 'azeq': return az({k: (X, s) => Math.atan2(s, X) / s, c: r => (r > Math.PI ? NaN : r)}, cap(175));
+            case 'gnomonic': return az({k: X => 1 / X, c: r => Math.atan(r)}, cap(65));
+            case 'perspective': { const PP = 2; return az({k: X => (PP - 1) / (PP - X), c: r => { const q = 1 - r * r * (PP + 1) / (PP - 1); if (q < -1e-12) return NaN; return Math.asin(Math.min(1, (PP - Math.sqrt(Math.max(0, q))) / ((PP - 1) / r + r / (PP - 1)))); }}, [[1, 0, 0, 1 / PP]]); }
+            case 'tmerc': return {planes: band, frame0: true, f3: (X, Y, Z) => [Math.atanh(clamp(Y, -1 + 1e-15, 1 - 1e-15)), Math.atan2(Z, X)],
+                inv3: (x, y) => { const Y = Math.tanh(x), c = Math.sqrt(Math.max(0, 1 - Y * Y)); return [c * Math.cos(y), Y, c * Math.sin(y)]; }};
+            case 'cassini': return {planes: band, frame0: true, f3: (X, Y, Z) => [asinC(Y), Math.atan2(Z, X)],
+                inv3: (x, y) => { if (Math.abs(x) > HALF) return null; const c = Math.cos(x); return [c * Math.cos(y), Math.sin(x), c * Math.sin(y)]; }};
+        }
+        return null;
+    }
+    /** un contour gardé dans un demi-espace a·v ≥ d (Sutherland-Hodgman sur la sphère) ; les sorties sont refermées par un arc
+     *  du bord, parcouru dans le sens où le contour a tourné dehors (un grand pays à cheval sur le bord reste juste) */
+    function clipHalf(poly, q) {
+        const [a0, a1, a2, d] = q, sv = v => a0 * v[0] + a1 * v[1] + a2 * v[2] - d, m = poly.length;
+        let st = -1; for (let i = 0; i < m; i++) if (sv(poly[i]) >= 0) { st = i; break; }
+        if (st < 0) return [];
+        // deux axes du plan du bord (pour l'angle autour de l'axe a)
+        const tmp = Math.abs(a0) < .9 ? [1, 0, 0] : [0, 1, 0];
+        let u = [tmp[1] * a2 - tmp[2] * a1, tmp[2] * a0 - tmp[0] * a2, tmp[0] * a1 - tmp[1] * a0]; const un = Math.hypot(...u); u = u.map(c => c / un);
+        const w = [a1 * u[2] - a2 * u[1], a2 * u[0] - a0 * u[2], a0 * u[1] - a1 * u[0]];
+        const ang = v => Math.atan2(v[0] * w[0] + v[1] * w[1] + v[2] * w[2], v[0] * u[0] + v[1] * u[1] + v[2] * u[2]);
+        const nrm = x => { while (x > Math.PI) x -= 2 * Math.PI; while (x <= -Math.PI) x += 2 * Math.PI; return x; };
+        const hit = (P, Q) => { let lo = 0, hi = 1; const sP = sv(P); for (let i = 0; i < 40; i++) { const t = (lo + hi) / 2, V = [P[0] + t * (Q[0] - P[0]), P[1] + t * (Q[1] - P[1]), P[2] + t * (Q[2] - P[2])], l = Math.hypot(...V), s = (a0 * V[0] + a1 * V[1] + a2 * V[2]) / l - d; if ((s >= 0) === (sP >= 0)) lo = t; else hi = t; }
+            const t = (lo + hi) / 2, V = [P[0] + t * (Q[0] - P[0]), P[1] + t * (Q[1] - P[1]), P[2] + t * (Q[2] - P[2])], l = Math.hypot(...V); return [V[0] / l, V[1] / l, V[2] / l]; };
+        const rho = Math.sqrt(Math.max(0, 1 - d * d)), c0 = [d * a0, d * a1, d * a2];
+        const out = [poly[st]]; let exitV = null, acc = 0, last = 0;
+        for (let j = 1; j <= m; j++) {
+            const P = poly[(st + j - 1) % m], Q = poly[(st + j) % m], sp = sv(P), sq = sv(Q), endQ = j === m;
+            if (sp >= 0 && sq >= 0) { if (!endQ) out.push(Q); }
+            else if (sp >= 0) { const I = hit(P, Q); out.push(I); exitV = I; acc = 0; last = ang(I); const aq = ang(Q); acc += nrm(aq - last); last = aq; }
+            else if (sq < 0) { const aq = ang(Q); acc += nrm(aq - last); last = aq; }
+            else {
+                const I = hit(P, Q), ai = ang(I); acc += nrm(ai - last);
+                const th0 = ang(exitV), N = Math.ceil(Math.abs(acc) / (3 * RAD));
+                for (let i = 1; i < N; i++) { const th = th0 + acc * i / N, c = Math.cos(th), s = Math.sin(th); out.push([c0[0] + rho * (c * u[0] + s * w[0]), c0[1] + rho * (c * u[1] + s * w[1]), c0[2] + rho * (c * u[2] + s * w[2])]); }
+                out.push(I); if (!endQ) out.push(Q);
+            }
+        }
+        return out;
+    }
+    function solidProj(R, lam0, phiF, rot) {
+        const sF = Math.sin(phiF), cF = Math.cos(phiF), cr = Math.cos(rot), sr = Math.sin(rot), PL = R.planes;
+        const vis = (X, Y, Z) => { for (let i = 0; i < PL.length; i++) { const q = PL[i]; if (q[0] * X + q[1] * Y + q[2] * Z < q[3] - 1e-12) return false; } return true; };
+        const turn = xy => (rot ? [xy[0] * cr - xy[1] * sr, xy[0] * sr + xy[1] * cr] : xy);
+        const vec = (l, p) => { const dl = l - lam0, cp = Math.cos(p), sp = Math.sin(p), cl = Math.cos(dl); return [sF * sp + cF * cp * cl, cp * Math.sin(dl), cF * sp - sF * cp * cl]; };
+        const f = (l, p) => { const v = vec(l, p); return vis(v[0], v[1], v[2]) ? turn(R.f3(v[0], v[1], v[2])) : NAN2(); };
+        return {f, globe: !!R.globe,
+            inv: (x, y) => { if (rot) { const a = x * cr + y * sr, b = -x * sr + y * cr; x = a; y = b; } const v = R.inv3(x, y); if (!v || !vis(v[0], v[1], v[2])) return NAN2(); return [lam0 + Math.atan2(v[1], v[0] * cF - v[2] * sF), asinC(v[0] * sF + v[2] * cF)]; },
+            cut: r => {
+                const n = r.length >> 1; if (n < 3) return null; const poly = new Array(n); let inside = 0;
+                for (let i = 0; i < n; i++) { const v = vec(r[2 * i] * RAD, r[2 * i + 1] * RAD); poly[i] = v; if (vis(v[0], v[1], v[2])) inside++; }
+                if (inside === n) return null; if (!inside) return [];
+                let pp = poly; for (const q of PL) { pp = clipHalf(pp, q); if (pp.length < 3) return []; }
+                const xy = new Float64Array(pp.length * 2); pp.forEach((v, i) => { const q = turn(R.f3(v[0], v[1], v[2])); xy[2 * i] = q[0]; xy[2 * i + 1] = q[1]; });
+                return [xy];
+            },
+            outline: R.globe ? () => { const q = PL[0], d = q[3], rr = Math.sqrt(Math.max(0, 1 - d * d)), o = []; for (let i = 0; i <= 120; i++) { const t = i / 120 * 2 * Math.PI; o.push(turn(R.f3(d, rr * Math.cos(t), rr * Math.sin(t)))); } return o; } : null,
+        };
+    }
+    /** la projection d'un réglage : « kind » (texte) ou {kind, lon, lat, rot} (centre en degrés, rotation du globe en degrés) */
+    function makeProj(spec, view) {
+        const P = spec && typeof spec === 'object' ? spec : {kind: spec}, kind = String(P.kind || 'laea');
+        const [w, s, e, n] = view;
+        let lam0 = ((w + e) / 2) * RAD, phi0 = clamp((s + n) / 2, -89, 89) * RAD;
+        if (Number.isFinite(P.lon)) lam0 = wrap(clamp(P.lon, -180, 180) * RAD);
+        if (Number.isFinite(P.lat)) phi0 = clamp(P.lat, -89.9, 89.9) * RAD;
+        if (kind === 'lambert93') lam0 = L93.l0;
+        const rc = cutRaw(kind, view, phi0);
+        if (rc) return seamProj(rc, lam0);
+        const r3 = solidRaw(kind);
+        if (r3) return solidProj(r3, lam0, r3.frame0 ? 0 : phi0, GLOBE.has(kind) && Number.isFinite(P.rot) ? clamp(P.rot, -180, 180) * RAD : 0);
         // Lambert azimutale équivalente, centrée sur le cadrage (comme la projection officielle européenne ETRS89-LAEA)
         const sp0 = Math.sin(phi0), cp0 = Math.cos(phi0);
         return {
@@ -216,28 +524,63 @@
             inv: (x, y) => { const r = Math.sqrt(x * x + y * y); if (r < 1e-12) return [lam0, phi0]; const c = 2 * Math.asin(clamp(r / 2, -1, 1)), sc = Math.sin(c), cc = Math.cos(c); return [lam0 + Math.atan2(x * sc, r * cp0 * cc - y * sp0 * sc), Math.asin(clamp(cc * sp0 + y * sc * cp0 / r, -1, 1))]; }};
     }
     // un pays très large loin de l'équateur (Russie) : Lambert conique ; le monde : Equal Earth ; sinon Lambert azimutale
+    /** 🗂 un cadre imposé par la carte en couches (o.__frame = {view, proj, w, h, bare}) : chaque couche le suit tel quel */
+    const okFrame = F => !!F && typeof F === 'object' && Array.isArray(F.view) && F.view.length === 4 && F.view.every(isF) && F.view[2] > F.view[0] && F.view[3] > F.view[1] && isF(F.w) && isF(F.h) && F.w > 0 && F.h > 0;
     const autoProj = view => view[2] - view[0] > 100 && view[3] - view[1] < 50 && Math.min(Math.abs(view[1]), Math.abs(view[3])) > 30 ? 'lambert' : (view[2] - view[0] > 100 || view[3] - view[1] > 80) ? 'equalearth' : 'laea';
+    const optNum = v => { if (v === '' || v == null) return NaN; const x = Number(String(v).replace(',', '.').trim()); return Number.isFinite(x) ? x : NaN; };
+    /** 🧭 la projection d'une carte (spec.o) : proj (une clé connue, sinon automatique), centre (projCentre = place | values :
+     *  projLon, projLat), rotation du globe (projRot). Sans réglage : la même chose qu'avant (un texte, autoProj). */
+    function projOf(o, view) {
+        o = o || {};
+        if (okFrame(o.__frame)) { // 🗂 carte en couches : la projection commune, et le cadre (vue, largeur, hauteur) qui va avec
+            const F = o.__frame, P = F.proj && typeof F.proj === 'object' ? F.proj : {kind: F.proj}, k = PROJ_KEYS.has(P.kind) ? P.kind : autoProj(F.view);
+            return {kind: k, lon: isF(P.lon) ? P.lon : NaN, lat: isF(P.lat) ? P.lat : NaN, rot: isF(P.rot) ? P.rot : NaN, explicit: !!P.explicit, __frame: F};
+        }
+        const chosen = PROJ_KEYS.has(o.proj), kind = chosen ? o.proj : autoProj(view);
+        const ctr = o.projCentre === 'place' || o.projCentre === 'values';
+        const lon = ctr ? optNum(o.projLon) : NaN, lat = ctr ? optNum(o.projLat) : NaN, rot = GLOBE.has(kind) ? optNum(o.projRot) : NaN;
+        const okLon = Number.isFinite(lon) && Math.abs(lon) <= 180, okLat = Number.isFinite(lat) && Math.abs(lat) <= 90, okRot = Number.isFinite(rot) && rot !== 0;
+        if (!chosen && !okLon && !okLat && !okRot) return kind;
+        return {kind, lon: okLon ? lon : NaN, lat: okLat ? lat : NaN, rot: okRot ? clamp(rot, -180, 180) : NaN, explicit: chosen};
+    }
+    /** le menu des projections, rangé en groupes (textes traduits ici : le menu en groupes n'est pas traduit par la page) */
+    const projChoices = () => [[i18n('Automatique'), [['', i18n('Automatique (selon la carte)')]]], ...PROJ_GROUPS.map((g, i) => [i18n(g), PROJS.filter(p => p[2] === i).map(p => [p[0], i18n(p[1])])])];
     /** projection ajustée à une boîte de w × h pixels (le cadrage tient en entier, centré) */
-    function fitProj(kind, view, w, hMax, hAuto) {
-        const P = makeProj(kind, view), pts = [];
+    function fitProj(spec, view, w, hMax, hAuto) {
+        // 🗂 un cadre imposé (carte en couches) : la même vue, la même taille pour toutes les couches → les mêmes pixels
+        if (spec && typeof spec === 'object' && okFrame(spec.__frame)) { const F = spec.__frame; view = F.view; w = F.w; hMax = F.h; hAuto = false; }
+        const S = spec && typeof spec === 'object' ? spec : {kind: spec}, P = makeProj(S, view), pts = [], kind = String(S.kind || 'laea');
+        const params = [S.lon, S.lat, S.rot].some(Number.isFinite) ? `@${[S.lon, S.lat, S.rot].map(v => (Number.isFinite(v) ? Math.round(v * 1e4) / 1e4 : '')).join(',')}` : '';
         for (let i = 0; i <= 24; i++) { const lo = view[0] + (view[2] - view[0]) * i / 24, la = view[1] + (view[3] - view[1]) * i / 24; pts.push([lo, view[1]], [lo, view[3]], [view[0], la], [view[2], la], [lo, (view[1] + view[3]) / 2]); }
-        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-        pts.forEach(([lo, la]) => { const [x, y] = P.f(lo * RAD, la * RAD); if (!Number.isFinite(x) || !Number.isFinite(y)) return; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, hidden = 0;
+        const add = (x, y) => { if (!Number.isFinite(x) || !Number.isFinite(y)) { hidden++; return; } x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); };
+        pts.forEach(([lo, la]) => { const [x, y] = P.f(lo * RAD, la * RAD); add(x, y); });
+        // un globe dont une part du cadrage est cachée : le disque entier (sinon on ne verrait qu'un morceau)
+        if (hidden && P.outline) P.outline().forEach(q => add(q[0], q[1]));
+        if (!Number.isFinite(x0)) { x0 = -1; x1 = 1; y0 = -1; y1 = 1; }
         const bw = Math.max(1e-9, x1 - x0), bh = Math.max(1e-9, y1 - y0);
         const h = hAuto ? clamp(w * bh / bw, w * .3, Math.min(hMax, w * 1.6)) : hMax;
         const k = Math.min(w / bw, h / bh), ox = (w - bw * k) / 2, oy = (h - bh * k) / 2;
         const fq = P.fq || ((l, p, o) => { const r = P.f(l, p); o[0] = r[0]; o[1] = r[1]; });
-        return {h, k, kind, view,
+        const scr = a => { const o = new Float64Array(a.length); for (let i = 0; i < a.length; i += 2) { o[i] = ox + (a[i] - x0) * k; o[i + 1] = oy + (y1 - a[i + 1]) * k; } return o; };
+        const pathOf = list => list.length ? 'M' + list.map(q => `${r1(ox + (q[0] - x0) * k)} ${r1(oy + (y1 - q[1]) * k)}`).join('L') + 'Z' : '';
+        return {h, k, kind: kind + params, proj: kind, view, explicit: !!S.explicit, globe: !!P.globe,
             p: (lo, la) => { const [x, y] = P.f(lo * RAD, la * RAD); return [ox + (x - x0) * k, oy + (y1 - y) * k]; },
             q: (lo, la) => { fq(lo * RAD, la * RAD, PQ); PQ[0] = ox + (PQ[0] - x0) * k; PQ[1] = oy + (y1 - PQ[1]) * k; }, // résultat dans PQ
-            inv: (px, py) => { const [l, p] = P.inv((px - ox) / k + x0, y1 - (py - oy) / k); return [clamp(l / RAD, -540, 540), clamp(p / RAD, -90, 90)]; }};
+            inv: (px, py) => { const [l, p] = P.inv((px - ox) / k + x0, y1 - (py - oy) / k); if (!Number.isFinite(l) || !Number.isFinite(p)) return [NaN, NaN]; return [clamp(l / RAD, -540, 540), clamp(p / RAD, -90, 90)]; },
+            // un contour à couper (ligne opposée au centre, bord du globe) : ses morceaux, en pixels ; null = rien à couper
+            cut: P.cut ? r => { const pcs = P.cut(r); return pcs === null ? null : pcs.map(scr); } : null,
+            crosses: P.crosses || null,
+            outline: P.outline ? () => pathOf(P.outline()) : null};
     }
 
     /* ── les tracés en SVG (mémoire des derniers dessins : les mêmes zones ne sont pas recalculées) ── */
     const pathMem = new Map(), PQ = new Float64Array(2);
     function zonePath(z, pr, w, h, cull = true) {
-        let d = ''; const jump = Math.max(w, h) * .55;
+        let d = ''; const jump = Math.max(w, h) * .55, cut = pr.cut;
         for (const poly of z.polys) for (const r of poly) {
+            // 🧭 une projection qui coupe (ligne opposée au centre, face cachée du globe) : les morceaux déjà coupés, en pixels
+            if (cut) { const pcs = cut(r); if (pcs) { for (const a of pcs) d += piecePath(a, w, h, cull); continue; } }
             let s = '', n = 0, lx = NaN, ly = NaN, bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity, off = 0, plo = NaN;
             for (let i = 0; i < r.length; i += 2) {
                 // un contour qui passe la ligne des 180° (Russie, Fidji…) : longitudes suivies d'un seul tenant (190° au lieu de -170°)
@@ -254,6 +597,19 @@
         }
         return d;
     }
+    /** un morceau de contour déjà en pixels [x, y, x, y…] → « M…L…Z » (mêmes arrondis que zonePath) */
+    function piecePath(a, w, h, cull) {
+        let s = '', n = 0, lx = NaN, ly = NaN, bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
+        for (let i = 0; i < a.length; i += 2) {
+            const x = a[i], y = a[i + 1]; if (!isF(x) || !isF(y)) continue;
+            if (n && mabs(x - lx) < .5 && mabs(y - ly) < .5 && i < a.length - 2) continue;
+            s += (n ? 'L' : 'M') + mround(x * 10) / 10 + ' ' + mround(y * 10) / 10; n++; lx = x; ly = y;
+            if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y;
+        }
+        if (n < 3 || (bx1 - bx0 < .4 && by1 - by0 < .4)) return '';
+        if (cull && (bx1 < -20 || by1 < -20 || bx0 > w + 20 || by0 > h + 20)) return '';
+        return s + 'Z';
+    }
     function pathsOf(base, pr, w, h, key) {
         const k = `${base.id}|${key}`; let m = pathMem.get(k);
         if (m) { pathMem.delete(k); pathMem.set(k, m); return m; }
@@ -266,11 +622,22 @@
     /* ── ce que dessine une carte : fond, cadrage, projection ── */
     const mapOf = o => MAPS[o.map] ? o.map : 'fr';
     const levelsOf = o => mapOf(o) === 'pays' ? paysLevels(paysOf(o)) : MAPS[mapOf(o)].levels;
-    const levelOf = o => { const L = levelsOf(o), l = L.find(x => x[0] === o.level); return l || L[0]; };
+    /* 🗳 niveaux « automatique selon la date » (France) : le découpage valable l'année choisie (o.decoupageYear), sinon la fin de la
+     * période des chiffres pris dans l'app (o.autoYear, mis par fillZones), sinon cette année */
+    const AUTO_LV = {circoA: y => (y >= 2012 ? 'circo' : 'circo88'), regA: y => (y >= 2016 ? 'reg' : 'reg15')};
+    const yearNum = v => (v === '' || v === null || v === undefined || !isF(Number(v)) ? NaN : Number(v));
+    const autoYearOf = o => { const a = yearNum(o?.decoupageYear), b = yearNum(o?.autoYear); return isF(a) ? a : isF(b) ? b : new Date().getFullYear(); };
+    const levelOf = o => { const L = levelsOf(o), l = L.find(x => x[0] === o.level) || L[0], f = AUTO_LV[l[0]]; if (!f || mapOf(o) !== 'fr') return l; const r = L.find(x => x[0] === f(autoYearOf(o))); return r ? [l[0], r[1], r[2]] : l; };
+    // les niveaux ajoutés (circonscriptions, anciens découpages) : chargés seulement quand on les choisit
+    const EXTRA_LV = new Set(['circo', 'circoA', 'regA', 'circo88', 'reg15', 'can14', 'arr14', 'g1789', 'p1789', 'd1789', 'b1789']);
+    const LV_GROUP = {circoA: 1, regA: 1, circo88: 2, reg15: 2, can14: 2, arr14: 2, g1789: 2, p1789: 2, d1789: 2, b1789: 2};
+    /** la case « Niveau de détail » de la France, rangée en groupes (this : la case, ses choix éventuellement filtrés par une sorte) */
+    function levelGroups() { const G = [[i18n('Aujourd’hui'), []], [i18n('Selon la date'), []], [i18n('Anciens découpages'), []]]; (this.choices || []).forEach(c => G[LV_GROUP[c[0]] || 0][1].push([c[0], i18n(c[1])])); /* noms traduits ici : la liste en groupes ne l'est pas d'elle-même (data-i18n-off) */ return G.filter(g => g[1].length); }
     /** le cadrage d'un pays : pays/index.json, sinon son fond déjà chargé, sinon le monde */
     const paysView = o => { const b = loaded(levelOf(o)[1]); return paysEntry(paysOf(o))?.v || b?.view || (Array.isArray(b?.bbox) ? b.bbox : null) || MAPS.monde.view; };
     const parseView = v => { const a = String(v || '').split(/[\s,;]+/).map(Number); return a.length === 4 && a.every(Number.isFinite) && a[2] > a[0] && a[3] > a[1] ? [clamp(a[0], -180, 180), clamp(a[1], -85, 85), clamp(a[2], -180, 180), clamp(a[3], -85, 85)] : null; };
     function viewOf(o, auto = null) {
+        if (okFrame(o?.__frame)) return o.__frame.view.slice(); // 🗂 carte en couches : le cadrage commun
         const M = MAPS[mapOf(o)];
         if (o.frame === 'custom') { const v = parseView(o.view); if (v) return v; }
         if (o.frame === 'zone' && M.zoneBase) { // un département, une province, un canton : sa boîte, avec une marge
@@ -301,21 +668,26 @@
     const SEA = '#e3edf6', LAND = '#f1f0ec', LAND_LINE = '#c9c6bd';
     /** le dessin du fond : mer, pays autour, zones (remplies par fillOf), encarts d'outre-mer */
     function drawBase(spec, base, ctx, pr, w, h, fillOf, uid) {
-        const o = spec.o || {}, key = `${pr.kind}|${pr.view.join(',')}|${Math.round(w)}x${Math.round(h)}`;
+        const o = spec.o || {}, key = `${pr.kind}|${pr.view.join(',')}|${Math.round(w)}x${Math.round(h)}`, bare = !!(o.__frame && o.__frame.bare); // 🗂 une couche : pas de fond (dessiné une fois, dessous)
         let line = color(o.borderColor, '#ffffff'); const lw = clamp(num(o.borderWidth) || (base.communes ? .2 : .8), .1, 6); // communes : traits fins
         let svg = `<defs><clipPath id="${uid}c"><rect width="${r1(w)}" height="${r1(h)}"/></clipPath></defs><g clip-path="url(#${uid}c)">`;
-        const oldBg = () => (o.sea !== false ? `<rect width="${r1(w)}" height="${r1(h)}" fill="${color(o.seaColor, SEA)}"/>` : '') + (ctx ? `<path d="${pathsOf(ctx, pr, w, h, key).join('')}" fill="${color(o.landColor, LAND)}" stroke="${LAND_LINE}" stroke-width=".6" stroke-linejoin="round"/>` : '');
+        const rim = pr.explicit && pr.outline ? pr.outline() : ''; // 🧭 une projection choisie : la mer dans le bord de la Terre (ellipse, cercle du globe)
+        const oldBg = () => (o.sea !== false ? (rim ? `<path d="${rim}" fill="${color(o.seaColor, SEA)}"/>` : `<rect width="${r1(w)}" height="${r1(h)}" fill="${color(o.seaColor, SEA)}"/>`) : '') + (ctx ? `<path d="${pathsOf(ctx, pr, w, h, key).join('')}" fill="${color(o.landColor, LAND)}" stroke="${LAND_LINE}" stroke-width=".6" stroke-linejoin="round"/>` : '');
         // 🗺 le fond choisi dans ⚙️ Personnaliser (aucun, couleur, frontières seules, tuiles de l'app, opacité, filtre) : heritage-diagram-fond-carte.js
-        let bgx = null; try { bgx = ext.diagramFondCarte?.under(o, ctx ? () => pathsOf(ctx, pr, w, h, key) : null, pr, w, h, uid, oldBg) || null; } catch (e) { console.error(e); }
-        if (bgx) { svg += bgx.svg; line = bgx.line(line); } else svg += oldBg();
+        let bgx = null; if (!bare) { try { bgx = ext.diagramFondCarte?.under(o, ctx ? () => pathsOf(ctx, pr, w, h, key) : null, pr, w, h, uid, oldBg) || null; } catch (e) { console.error(e); } }
+        if (bgx) { svg += bgx.svg; line = bgx.line(line); } else if (!bare) svg += oldBg();
         const paths = pathsOf(base, pr, w, h, key), zones = [];
         base.zones.forEach((z, i) => { if (!paths[i] || (z.outre && !pr.allOutre)) return; const f = fillOf(z); zones.push({z, d: paths[i], f}); });
         // les zones sans chiffre d'abord, en un seul tracé ; puis chaque zone avec sa couleur et sa bulle
-        const plain = zones.filter(x => !x.f.title).map(x => x.d).join('');
+        const plain = bare ? '' : zones.filter(x => !x.f.title).map(x => x.d).join('');
         if (plain) svg += `<path d="${plain}" fill="${bgx && bgx.plainFill !== undefined ? bgx.plainFill : zones.find(x => !x.f.title)?.f.fill || '#e8e8e8'}" stroke="${line}" stroke-width="${lw}" stroke-linejoin="round"/>`;
         // le trait est porté par le groupe (35 000 communes : des mégaoctets de moins à lire pour le navigateur)
         const titled = zones.filter(x => x.f.title);
-        if (titled.length) svg += `<g stroke="${line}" stroke-width="${lw}" stroke-linejoin="round">${titled.map(x => `<path class="dgm-z" d="${x.d}" fill="${x.f.fill}"><title>${esc(x.f.title)}</title></path>`).join('')}</g>`;
+        // ▦ motifs au lieu des couleurs (⚙️ Personnaliser, impression en noir et blanc) : une couleur → un motif (la légende suit : patternize)
+        const pat = o.patterns && titled.length ? patternsFor(titled.map(x => x.f), uid) : null; if (pat) svg += pat.defs;
+        const fillZ = f => { const id = pat && pat.map.get(String(f.fill).toLowerCase()); return id ? `url(#${id})` : f.fill; };
+        if (titled.length) svg += `<g stroke="${pat ? '#222' : line}" stroke-width="${lw}" stroke-linejoin="round">${titled.map(x => `<path class="dgm-z" d="${x.d}" fill="${fillZ(x.f)}"><title>${esc(x.f.title)}</title></path>`).join('')}</g>`;
+        if (rim && !bare) svg += `<path d="${rim}" fill="none" stroke="#8a96a3" stroke-width=".8" data-map-rim="1"/>`;
         if (base.communes && o.parentLines !== false) { const d = linesPath(base, pr, w, h, key, !!pr.allOutre); if (d) svg += `<path d="${d}" fill="none" stroke="${PARENT_LINE}" stroke-opacity=".7" stroke-width="${r2(clamp(lw * 4 * Math.sqrt(Math.min(1, w / 900)), .4, 3))}" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>`; }
         svg += '</g>';
         return {svg, zones};
@@ -323,11 +695,13 @@
     /** les limites des départements (provinces, cantons), par-dessus les communes */
     function linesPath(base, pr, w, h, key, outre, filter = null) {
         const k = `${base.id}|L|${key}|${outre ? 1 : 0}`; let d = filter ? null : pathMem.get(k); if (d !== undefined && d !== null) return d;
-        const v = pr.view, mx = (v[2] - v[0]) * .05, my = (v[3] - v[1]) * .05; d = '';
+        const v = pr.view, mx = (v[2] - v[0]) * .05, my = (v[3] - v[1]) * .05, brk = !!pr.cut, jump = Math.max(w, h) * .55; d = '';
         for (const ln of base.lines) {
             if ((ln.outre && !outre) || ln.bbox[2] < v[0] - mx || ln.bbox[0] > v[2] + mx || ln.bbox[3] < v[1] - my || ln.bbox[1] > v[3] + my || (filter && !filter(ln))) continue;
             const a = ln.a; let s = '', n = 0, lx = NaN, ly = NaN;
-            for (let i = 0; i < a.length; i += 2) { pr.q(a[i], a[i + 1]); const x = PQ[0], y = PQ[1]; if (!isF(x) || !isF(y)) continue; if (n && mabs(x - lx) < .5 && mabs(y - ly) < .5 && i < a.length - 2) continue; s += (n ? 'L' : 'M') + mround(x * 10) / 10 + ' ' + mround(y * 10) / 10; n++; lx = x; ly = y; }
+            for (let i = 0; i < a.length; i += 2) { pr.q(a[i], a[i + 1]); const x = PQ[0], y = PQ[1];
+                if (brk && (!isF(x) || !isF(y) || (n && mabs(x - lx) > jump))) { if (n > 1) d += s; s = ''; n = 0; if (!isF(x) || !isF(y)) continue; } // 🧭 face cachée, ligne opposée au centre : le trait reprend plus loin
+                if (!isF(x) || !isF(y)) continue; if (n && mabs(x - lx) < .5 && mabs(y - ly) < .5 && i < a.length - 2) continue; s += (n ? 'L' : 'M') + mround(x * 10) / 10 + ' ' + mround(y * 10) / 10; n++; lx = x; ly = y; }
             if (n > 1) d += s;
         }
         if (!filter) { pathMem.set(k, d); if (pathMem.size > 16) pathMem.delete(pathMem.keys().next().value); }
@@ -337,8 +711,8 @@
     function insetsOf(spec, base, w, h, fillOf) {
         const out = base.zones.filter(z => z.outre); if (!out.length) return {svg: '', zones: []};
         // un encart par département d'outre-mer (au niveau des communes, toutes ses communes dedans)
-        const groups = new Map(); out.forEach(z => { const k = base.communes ? z.parent : z.id; const g = groups.get(k); if (g) g.push(z); else groups.set(k, [z]); });
-        const list = [...groups].map(([k, zs]) => ({k, name: base.communes ? DOM[k] || k : zs[0].name, zs, bbox: zs.reduce((b, z) => [Math.min(b[0], z.bbox[0]), Math.min(b[1], z.bbox[1]), Math.max(b[2], z.bbox[2]), Math.max(b[3], z.bbox[3])], [Infinity, Infinity, -Infinity, -Infinity])}));
+        const groups = new Map(); out.forEach(z => { const k = base.communes || base.byParent ? z.parent : z.id; const g = groups.get(k); if (g) g.push(z); else groups.set(k, [z]); });
+        const list = [...groups].map(([k, zs]) => ({k, name: base.communes || base.byParent ? DOM[k] || k : zs[0].name, zs, bbox: zs.reduce((b, z) => [Math.min(b[0], z.bbox[0]), Math.min(b[1], z.bbox[1]), Math.max(b[2], z.bbox[2]), Math.max(b[3], z.bbox[3])], [Infinity, Infinity, -Infinity, -Infinity])}));
         const s = Math.min(w * .1, h * .12, 120), gap = Math.max(3, s * .08), cols = 2, rowsN = Math.ceil(list.length / cols), fsz = clamp(s / 8, 7, 12);
         const line = color(spec.o?.borderColor, '#ffffff'), lw = base.communes ? .25 : .7;
         let svg = ''; const placed = [];
@@ -407,6 +781,97 @@
         return {svg, box: [x0, y0, S, H], below: pick.below ? H + 12 : 0, geo: {x: x0, y: y0 + cap * 1.7, w: S, h: ih, pr: ipr}};
     }
 
+    /* ═════════ ▦ Motifs au lieu des couleurs (noir et blanc) ═════════
+     * Chaque couleur de zone → un motif (points, hachures, quadrillage), plus serré quand le chiffre est plus grand (moyenne des
+     * zones de cette couleur ; sinon, plus foncé = plus serré) ; zones sans chiffre : un pointillé très léger ; au plus 9 motifs. */
+    const PAT_KINDS = ['dots', 'diag', 'horiz', 'diag2', 'cross', 'vert', 'bigdots', 'diag', 'cross'];
+    const lumOf = c => { const [r, g, b] = rgb(c); return (r * 299 + g * 587 + b * 114) / 1000; };
+    function patternOf(id, bin, nb, hex, none) {
+        const head = (s, rot = 0) => `<pattern id="${id}" data-pat-for="${hex}" data-pat-level="${none ? 'none' : bin}" patternUnits="userSpaceOnUse" width="${s}" height="${s}"${rot ? ` patternTransform="rotate(${rot})"` : ''}><rect width="${s}" height="${s}" fill="#fff"/>`;
+        if (none) return head(6) + '<circle cx="3" cy="3" r=".5" fill="#aaa"/></pattern>';
+        const d = nb > 1 ? bin / (nb - 1) : .5, s = r2(9 - 5.6 * d), sw = r2(.65 + 1.05 * d), kind = nb > 2 && bin === nb - 1 ? 'cross' : PAT_KINDS[bin % PAT_KINDS.length], m = r2(s / 2);
+        const ln = `<line x1="${m}" y1="0" x2="${m}" y2="${s}" stroke="#222" stroke-width="${sw}"/>`;
+        if (kind === 'dots' || kind === 'bigdots') return head(s) + `<circle cx="${m}" cy="${m}" r="${r2(sw * (kind === 'bigdots' ? 1.5 : 1.1))}" fill="#222"/></pattern>`;
+        if (kind === 'cross') return head(s, 45) + ln + `<line x1="0" y1="${m}" x2="${s}" y2="${m}" stroke="#222" stroke-width="${sw}"/></pattern>`;
+        return head(s, {diag: 45, diag2: -45, horiz: 90, vert: 0}[kind]) + ln + '</pattern>';
+    }
+    /** les motifs des zones : fills = [{fill, v}] → {defs, map: couleur → id} (null s'il n'y a pas de couleur à remplacer) */
+    function patternsFor(fills, uid) {
+        const by = new Map();
+        fills.forEach(f => { const c = hex6(f.fill).toLowerCase(); if (!c) return; const e = by.get(c) || {c, sum: 0, n: 0}; if (isF(f.v)) { e.sum += f.v; e.n++; } by.set(c, e); });
+        if (!by.size) return null;
+        const list = [...by.values()], withV = list.some(e => e.n), none = withV ? list.filter(e => !e.n) : [], ranked = withV ? list.filter(e => e.n).sort((a, b) => a.sum / a.n - b.sum / b.n) : list.sort((a, b) => lumOf(b.c) - lumOf(a.c));
+        const nb = Math.min(9, ranked.length), map = new Map(); let defs = '';
+        ranked.forEach((e, i) => { const bin = ranked.length > 9 ? Math.floor(i * 9 / ranked.length) : i, id = `${uid}pt${bin}`; if (!defs.includes(`id="${id}"`)) defs += patternOf(id, bin, nb, e.c, false); map.set(e.c, id); });
+        none.forEach((e, i) => { const id = `${uid}pn${i}`; defs += patternOf(id, 0, 1, e.c, true); map.set(e.c, id); });
+        return {defs: `<defs>${defs}</defs>`, map};
+    }
+    /** les mêmes motifs ailleurs (légende, encarts) : dans target, les rectangles et tracés d'une couleur qui a un motif dans source */
+    function patternize(target, source = target) {
+        const map = new Map(); for (const m of String(source).matchAll(/<pattern id="([^"]+)" data-pat-for="(#[0-9a-f]{6})"/g)) if (!map.has(m[2])) map.set(m[2], m[1]);
+        if (!map.size) return target;
+        return String(target).replace(/<(rect|path|circle)\b([^>]*?)\sfill="(#[0-9a-fA-F]{6})"/g, (all, tag, attrs, c) => { const id = map.get(c.toLowerCase()); if (!id || /class="dg-bg"|width="100%"/.test(attrs)) return all; return `<${tag}${attrs} fill="url(#${id})" data-pat="1"${/\sstroke=/.test(attrs) ? '' : ' stroke="#444" stroke-width=".5"'}`; });
+    }
+
+    /* ═════════ 〰 Faisceaux (edge bundling) : des flux proches et de même sens rapprochés en câbles ═════════
+     * Version simplifiée du « force-directed edge bundling » (Holten et van Wijk, 2009) : chaque flux coupé en points (1, 2, 4, 8,
+     * 16), chaque point attiré par les points correspondants des flux compatibles (même direction, longueur voisine, milieux
+     * proches) et retenu par ses voisins (ressort) ; les deux bouts ne bougent jamais. strength (0 à 1) : mélange avec la ligne droite.
+     * segs = [[x1, y1, x2, y2, poids?]] (pixels) → une ligne brisée [[x, y]…] par flux. */
+    function bundleFlows(segs, {strength = 1, compat = .55, max = 220} = {}) {
+        const st = clamp(strength, 0, 1), E = segs.map(q => ({a: [q[0], q[1]], b: [q[2], q[3]], w: Math.max(0, Number(q[4]) || 1)}));
+        const straight = (e, P) => Array.from({length: P + 2}, (_, k) => [e.a[0] + (e.b[0] - e.a[0]) * k / (P + 1), e.a[1] + (e.b[1] - e.a[1]) * k / (P + 1)]);
+        if (!st || E.length < 2) return E.map(e => [e.a.slice(), e.b.slice()]);
+        const m = Math.min(E.length, max), len = e => Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]), pairs = Array.from({length: m}, () => []);
+        for (let i = 0; i < m; i++) for (let j = i + 1; j < m; j++) {
+            const p = E[i], q = E[j], lp = len(p), lq = len(q); if (lp < 1 || lq < 1) continue;
+            const dot = ((p.b[0] - p.a[0]) * (q.b[0] - q.a[0]) + (p.b[1] - p.a[1]) * (q.b[1] - q.a[1])) / (lp * lq);
+            const la = (lp + lq) / 2, cs = 2 / (la / Math.min(lp, lq) + Math.max(lp, lq) / la);
+            const dm = Math.hypot((p.a[0] + p.b[0] - q.a[0] - q.b[0]) / 2, (p.a[1] + p.b[1] - q.a[1] - q.b[1]) / 2), cp = la / (la + dm);
+            const c = Math.abs(dot) * cs * cp; if (c < compat) continue;
+            pairs[i].push([j, c, dot < 0]); pairs[j].push([i, c, dot < 0]);
+        }
+        let P = 1, pts = E.map(e => straight(e, 1));
+        const sub = (pl, P2) => { // la ligne brisée recoupée en P2 points intérieurs réguliers (le long de sa longueur)
+            const L = [0]; for (let k = 1; k < pl.length; k++) L.push(L[k - 1] + Math.hypot(pl[k][0] - pl[k - 1][0], pl[k][1] - pl[k - 1][1]));
+            const tot = L[L.length - 1] || 1, out = [pl[0].slice()]; let k = 1;
+            for (let i = 1; i <= P2; i++) { const t = tot * i / (P2 + 1); while (k < pl.length - 1 && L[k] < t) k++; const f = (t - L[k - 1]) / ((L[k] - L[k - 1]) || 1); out.push([pl[k - 1][0] + (pl[k][0] - pl[k - 1][0]) * f, pl[k - 1][1] + (pl[k][1] - pl[k - 1][1]) * f]); }
+            out.push(pl[pl.length - 1].slice()); return out;
+        };
+        for (const iters of [24, 18, 14, 10, 8]) {
+            for (let it = 0; it < iters; it++) {
+                const next = pts.map(pl => pl.map(q => q.slice()));
+                for (let i = 0; i < m; i++) { const pl = pts[i], pr0 = pairs[i]; if (!pr0.length) continue;
+                    for (let k = 1; k <= P; k++) {
+                        let sx = 0, sy = 0, sw = 0;
+                        for (const [j, c, rev] of pr0) { const q = pts[j][rev ? P + 1 - k : k]; sx += c * q[0]; sy += c * q[1]; sw += c; }
+                        const ax = sw ? sx / sw - pl[k][0] : 0, ay = sw ? sy / sw - pl[k][1] : 0, mx = (pl[k - 1][0] + pl[k + 1][0]) / 2 - pl[k][0], my = (pl[k - 1][1] + pl[k + 1][1]) / 2 - pl[k][1];
+                        next[i][k][0] += .3 * ax * sw / (sw + .6) + .35 * mx; next[i][k][1] += .3 * ay * sw / (sw + .6) + .35 * my;
+                    } }
+                pts = next;
+            }
+            if (P >= 16) break;
+            P *= 2; pts = pts.map(pl => sub(pl, P));
+        }
+        // lissage léger, puis le mélange avec la ligne droite (force), les bouts remis exactement
+        pts = pts.map(pl => pl.map((q, k) => (k === 0 || k === pl.length - 1 ? q : [(pl[k - 1][0] + 2 * q[0] + pl[k + 1][0]) / 4, (pl[k - 1][1] + 2 * q[1] + pl[k + 1][1]) / 4])));
+        return E.map((e, i) => { const S0 = straight(e, P); if (i >= m) return [e.a.slice(), e.b.slice()]; const pl = pts[i];
+            return S0.map((q, k) => (k === 0 ? e.a.slice() : k === S0.length - 1 ? e.b.slice() : [q[0] + st * (pl[k][0] - q[0]), q[1] + st * (pl[k][1] - q[1])])); });
+    }
+    /** une ligne brisée → un tracé doux (courbes passant par le milieu de chaque côté) */
+    function polyPath(pl) {
+        if (!pl?.length) return ''; if (pl.length < 3) return `M${r1(pl[0][0])} ${r1(pl[0][1])}L${r1(pl[pl.length - 1][0])} ${r1(pl[pl.length - 1][1])}`;
+        let d = `M${r1(pl[0][0])} ${r1(pl[0][1])}`;
+        for (let k = 1; k < pl.length - 1; k++) d += `Q${r1(pl[k][0])} ${r1(pl[k][1])} ${r1((pl[k][0] + pl[k + 1][0]) / 2)} ${r1((pl[k][1] + pl[k + 1][1]) / 2)}`;
+        return d + `L${r1(pl[pl.length - 1][0])} ${r1(pl[pl.length - 1][1])}`;
+    }
+    /** la ligne brisée raccourcie de d au bout (la place de la pointe) : {pts, x, y, ux, uy} (ux, uy : le sens du dernier bout) */
+    function cutEnd(pl, d) {
+        const last = pl[pl.length - 1]; let rest = Math.max(0, d), k = pl.length - 1;
+        while (k > 0) { const a = pl[k - 1], b = pl[k], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l >= rest || k === 1) { const f = l ? Math.min(1, rest / l) : 0, x = b[0] - (b[0] - a[0]) * f, y = b[1] - (b[1] - a[1]) * f, ux = (last[0] - x) / (Math.hypot(last[0] - x, last[1] - y) || 1), uy = (last[1] - y) / (Math.hypot(last[0] - x, last[1] - y) || 1); return {pts: [...pl.slice(0, k), [x, y]], x, y, ux, uy}; } rest -= l; k--; }
+        return {pts: pl.slice(), x: last[0], y: last[1], ux: 1, uy: 0};
+    }
+
     /* ═════════ Couleurs : dégradés et classes ═════════ */
     const RAMPS = {bleus: ['#eef4fb', '#9ecae1', '#2171b5', '#08306b'], verts: ['#f1f9ec', '#a1d99b', '#31a354', '#00441b'], oranges: ['#fff3e6', '#fdae6b', '#e6550d', '#7f2704'], rouges: ['#fff0ec', '#fc9272', '#de2d26', '#67000d'],
         violets: ['#f6f2fa', '#bcbddc', '#756bb1', '#3f007d'], jaunerouge: ['#ffffcc', '#feb24c', '#f03b20', '#800026'], bleurouge: ['#2166ac', '#92c5de', '#f7f7f7', '#f4a582', '#b2182b'], sepia: ['#f7efe0', '#d9bf94', '#a67c45', '#5c3d1e'], gris: ['#f2f2f2', '#bdbdbd', '#737373', '#252525']};
@@ -414,17 +879,53 @@
     const toHex = a => '#' + a.map(v => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join('');
     function rampAt(stops, t) { t = clamp(t, 0, 1); const n = stops.length - 1, i = Math.min(n - 1, Math.floor(t * n)), f = t * n - i, a = rgb(stops[i]), b = rgb(stops[i + 1]); return toHex(a.map((v, j) => v + (b[j] - v) * f)); }
     const rampOf = o => o.ramp === 'perso' ? [hex6(o.lowColor) || '#eef4fb', hex6(o.highColor) || '#08306b'] : RAMPS[o.ramp] || RAMPS.bleus;
+    /** 📐 seuils naturels de Jenks (Fisher-Jenks : la somme des écarts au carré dans les classes la plus petite possible) :
+     *  n classes → n − 1 seuils (le début de chaque classe après la 1re) ; au-delà de 2 000 valeurs, un échantillon régulier */
+    function jenks(vals, k) {
+        let s = vals.filter(isF).sort((a, b) => a - b); const uniq = [...new Set(s)];
+        k = Math.round(k); if (k < 2 || !s.length) return [];
+        if (uniq.length <= k) return uniq.slice(1);
+        if (s.length > 2000) { const st = s.length / 2000; s = Array.from({length: 2000}, (_, i) => s[Math.min(s.length - 1, Math.round(i * st))]); s[s.length - 1] = uniq[uniq.length - 1]; }
+        const n = s.length, low = Array.from({length: n + 1}, () => new Int32Array(k + 1)), vr = Array.from({length: n + 1}, () => new Float64Array(k + 1).fill(Infinity));
+        for (let j = 1; j <= k; j++) { low[1][j] = 1; vr[1][j] = 0; }
+        for (let l = 2; l <= n; l++) {
+            let s1 = 0, s2 = 0, v = 0;
+            for (let m = 1; m <= l; m++) {
+                const i3 = l - m + 1, x = s[i3 - 1]; s2 += x * x; s1 += x; v = s2 - s1 * s1 / m; const i4 = i3 - 1;
+                if (i4) for (let j = 2; j <= k; j++) { const c = v + vr[i4][j - 1]; if (vr[l][j] >= c) { low[l][j] = i3; vr[l][j] = c; } }
+            }
+            low[l][1] = 1; vr[l][1] = v;
+        }
+        const out = []; let kk = n;
+        for (let j = k; j >= 2; j--) { const lo = low[kk][j]; out.unshift(s[lo - 1]); kk = lo - 1; if (kk < 1) break; }
+        return out.filter((x, i, a) => x > s[0] && a.indexOf(x) === i);
+    }
     /** les seuils des classes (n classes → n − 1 seuils) */
     function breaksOf(vals, o) {
         const n = clamp(Math.round(num(o.classes) || 5), 2, 9), s = [...vals].sort((a, b) => a - b), lo = s[0], hi = s[s.length - 1];
         if (o.method === 'manual') { const b = String(o.breaks || '').split(/[;\s]+/).filter(x => /^-?\d[\d.,]*$/.test(x)).map(x => num(x)).filter((x, i, a) => a.indexOf(x) === i).sort((a, b) => a - b).slice(0, 8); if (b.length) return b; }
+        if (o.method === 'jenks' && s.length > n) { const b = jenks(s, n); if (b.length) return b; }
         const ints = s.every(Number.isInteger), nice = v => { if (ints) return Math.ceil(v); const m = Math.pow(10, Math.floor(Math.log10(Math.abs(v) || 1)) - 1); return Math.round(v / m) * m; };
         if (o.method === 'equal' || s.length < n) return [...new Set(Array.from({length: n - 1}, (_, i) => nice(lo + (hi - lo) * (i + 1) / n)))].filter(v => v > lo && v <= hi).concat(hi > lo ? [] : [hi]).filter((v, i, x) => x.indexOf(v) === i).slice(0, 8);
         const out = []; for (let i = 1; i < n; i++) { const q = s[Math.min(s.length - 1, Math.floor(s.length * i / n))]; if ((!out.length || q > out[out.length - 1]) && q > lo) out.push(q); }
         return out.length ? out : [lo + (hi - lo) / 2];
     }
+    // ↔ couleurs divergentes : au-dessous du centre d'un côté, au-dessus de l'autre, le centre neutre (au milieu de la gamme)
+    const DIVERGE = {bleurouge: ['#2166ac', '#67a9cf', '#f7f7f7', '#ef8a62', '#b2182b'], vertviolet: ['#1b7837', '#7fbf7b', '#f7f7f7', '#af8dc3', '#762a83'], brunvert: ['#8c510a', '#d8b365', '#f5f5f5', '#5ab4ac', '#01665e']};
+    const CENTRE_WORD = {'': 'la moyenne', median: 'la médiane', value: 'la valeur choisie'};
+    function centreOf(vals, o) {
+        const s = [...vals].sort((a, b) => a - b), m = s.length;
+        if (o.divCentre === 'median') return m % 2 ? s[(m - 1) / 2] : (s[m / 2 - 1] + s[m / 2]) / 2;
+        if (o.divCentre === 'value') { const v = optNum(o.divValue); if (isF(v)) return v; }
+        return s.reduce((a, b) => a + b, 0) / (m || 1);
+    }
     function scaleOf(vals, o) {
         const stops = rampOf(o), lo = Math.min(...vals), hi = Math.max(...vals);
+        if (o.colorMode === 'diverge') {
+            const st = DIVERGE[o.divRamp] || DIVERGE.bleurouge, c0 = centreOf(vals, o), c = Math.max(lo, Math.min(hi, c0));
+            const pos = v => (v < c ? (c > lo ? .5 * (v - lo) / (c - lo) : .5) : v > c ? (hi > c ? .5 + .5 * (v - c) / (hi - c) : .5) : .5);
+            return {classes: false, diverge: true, lo, hi, centre: c, centreRaw: c0, stops: st, pos, color: v => rampAt(st, pos(v))};
+        }
         if (o.colorMode === 'classes') {
             const br = breaksOf(vals, o), n = br.length + 1, cols = Array.from({length: n}, (_, i) => rampAt(stops, n === 1 ? 1 : i / (n - 1)));
             return {classes: true, br, cols, lo, hi, color: v => { let i = 0; while (i < br.length && v >= br[i]) i++; return cols[i]; }};
@@ -526,20 +1027,20 @@
         const base = loaded(baseId), ctx = ctxId ? loaded(ctxId) : null, uid = 'dgm' + (++uidSeq);
         const legPos = o.legend === 'none' ? 'none' : o.legend === 'right' ? 'right' : 'bottom';
         const legW = legPos === 'right' ? clamp(W * .24, 110, 220) : 0, w = W - legW - (legW ? fs : 0);
-        const pr = fitProj(o.proj && o.proj !== 'auto' ? o.proj : autoProj(view), view, w, clamp(num(o.height) || 2400, 120, 3000), !num(o.height));
+        const pr = fitProj(projOf(o, view), view, w, clamp(num(o.height) || 2400, 120, 3000), !num(o.height));
         const h = pr.h, unit = o.unit ? ' ' + String(o.unit).slice(0, 30) : '', series = String(spec.series?.[0]?.name || '').slice(0, 60);
         const {byZone, missing} = joinRows(spec, base);
-        const vals = [...byZone.values()].filter(e => e.has).map(e => e.v), sc = vals.length ? scaleOf(vals, o) : null, noData = color(o.noData, '#e4e4e7');
+        const vals = [...byZone.values()].filter(e => e.has).map(e => e.v), sc = vals.length ? scaleOf(vals, o.patterns && o.colorMode !== 'classes' ? {...o, colorMode: 'classes'} : o) : null, noData = color(o.noData, '#e4e4e7');
         const hoverAll = o.hoverAll ?? !base.communes; // 35 000 bulles : seulement si on le demande
         const nameOf = z => `${z.name}${z.id && !/^[xr]-/.test(z.id) ? ` (${z.old ? 'ancienne commune, ' : ''}${z.id})` : ''}`;
         const fillOf = z => { const e = byZone.get(z); if (!e) return {fill: noData, title: hoverAll ? i18n('{name} : pas de chiffre', {name: nameOf(z)}) : ''};
             return {fill: e.has && sc ? sc.color(e.v) : noData, title: `${e.has ? `${nameOf(z)} : ${fmt(e.v) + unit}` : i18n('{name} : pas de chiffre', {name: nameOf(z)})}${series && e.has ? ' — ' + series : ''}${e.notes.length ? '\n' + e.notes.join('\n') : ''}`, v: e.has ? e.v : null}; };
-        pr.allOutre = o.frame === 'custom' || (o.frame && o.frame !== '') || !MAPS[mapOf(o)].insets || o.insets === false;
+        pr.allOutre = okFrame(o.__frame) || o.frame === 'custom' || (o.frame && o.frame !== '') || !MAPS[mapOf(o)].insets || o.insets === false;
         const B = drawBase(spec, base, ctx, pr, w, h, fillOf, uid);
         let svg = `<g data-geo-map="${uid}">${B.svg}`, boxes = [];
         if (!pr.allOutre) { const I = insetsOf(spec, base, w, h, fillOf); svg += I.svg; boxes = I.boxes || []; }
         const lab = o.labels || 'auto', lf = clamp(fs * .78 * (num(o.labelSize) || 1), 6, 40), insetGeo = []; let belowSvg = '';
-        const idf = idfInset(spec, base, pr, w, h, fillOf, boxes, lf, byZone, uid); // l'Île-de-France en grand, dans un coin libre
+        const idf = okFrame(o.__frame) ? null : idfInset(spec, base, pr, w, h, fillOf, boxes, lf, byZone, uid); // 🗂 une couche : pas d'encart (il ne serait pas à sa place sur la carte commune) // l'Île-de-France en grand, dans un coin libre
         if (idf) { if (idf.below) belowSvg = idf.svg; else { svg += idf.svg; boxes = [...boxes, idf.box]; } insetGeo.push(idf.geo); }
         // étiquettes : les plus grandes zones d'abord, sans se chevaucher (communes : seulement celles qui ont un chiffre, en automatique)
         if (lab !== 'none') {
@@ -576,12 +1077,13 @@
                 const gid = uid + 'g', bw = legPos === 'right' ? fs * 1.3 : Math.min(W * .6, 360), bh = legPos === 'right' ? Math.min(h * .6, 260) : fs * 1.1;
                 const stops = sc.stops.map((c, i) => `<stop offset="${r2(i / (sc.stops.length - 1) * 100)}%" stop-color="${c}"/>`).join('');
                 const ticks = DR.ticks ? DR.ticks(sc.lo, sc.hi, 4).ticks.filter(t => t >= sc.lo - 1e-9 && t <= sc.hi + 1e-9) : [sc.lo, sc.hi];
-                const tv = [...new Set([sc.lo, ...ticks, sc.hi])].slice(0, 7), pos = v => sc.hi > sc.lo ? (sc.log ? (Math.log(v) - Math.log(sc.lo)) / (Math.log(sc.hi) - Math.log(sc.lo)) : (v - sc.lo) / (sc.hi - sc.lo)) : 1;
+                const half = (a, b) => { const v = (a + b) / 2, m = Math.pow(10, Math.floor(Math.log10(Math.abs(b - a) || 1)) - 1); return Math.round(v / m) * m; }; // ↔ divergentes : les deux bouts, le centre, le milieu de chaque côté
+                const tv = sc.diverge ? [...new Set([sc.lo, ...(bw > 260 ? [half(sc.lo, sc.centre)] : []), sc.centre, ...(bw > 260 ? [half(sc.centre, sc.hi)] : []), sc.hi])] : [...new Set([sc.lo, ...ticks, sc.hi])].slice(0, 7), pos = v => sc.pos ? sc.pos(v) : sc.hi > sc.lo ? (sc.log ? (Math.log(v) - Math.log(sc.lo)) / (Math.log(sc.hi) - Math.log(sc.lo)) : (v - sc.lo) / (sc.hi - sc.lo)) : 1;
                 if (legPos === 'right') {
                     leg += `<defs><linearGradient id="${gid}" x1="0" y1="1" x2="0" y2="0">${stops}</linearGradient></defs>`; let y0 = 0; if (title) { leg += T(0, fs * .7, title, {size: fs * .9, weight: 600}); y0 = fs * 1.6; }
                     leg += `<rect x="0" y="${r1(y0)}" width="${r1(bw)}" height="${r1(bh)}" fill="url(#${gid})" stroke="#0002"/>`;
                     tv.forEach(v => { const y = y0 + bh * (1 - pos(v)); leg += `<line x1="${r1(bw)}" x2="${r1(bw + 4)}" y1="${r1(y)}" y2="${r1(y)}" stroke="currentColor" stroke-opacity=".5"/>` + T(bw + 7, y, fmt(v), {size: fs * .8}); });
-                    legH = y0 + bh; if (hasNo) { leg += `<rect x="0" y="${r1(legH + fs * .8)}" width="${r1(bw)}" height="${r1(fs)}" fill="${noData}" stroke="#0002"/>` + T(bw + 7, legH + fs * 1.3, i18n('pas de chiffre'), {size: fs * .8}); legH += fs * 2; }
+                    legH = y0 + bh; if (sc.diverge) { const yc = y0 + bh * .5; leg += `<path d="M${r1(bw + 1)} ${r1(yc)}l6 -4v8z" fill="currentColor" data-div-centre="${r2(sc.centre)}"/>` + T(0, legH + fs * .9, i18n('Au centre : {what}, {v}', {what: i18n(CENTRE_WORD[o.divCentre === 'median' || o.divCentre === 'value' ? o.divCentre : '']), v: fmt(sc.centre)}), {size: fs * .74, fill: '#555'}); legH += fs * 1.5; } if (hasNo) { leg += `<rect x="0" y="${r1(legH + fs * .8)}" width="${r1(bw)}" height="${r1(fs)}" fill="${noData}" stroke="#0002"/>` + T(bw + 7, legH + fs * 1.3, i18n('pas de chiffre'), {size: fs * .8}); legH += fs * 2; }
                 } else {
                     leg += `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="0">${stops}</linearGradient></defs>`; const x0 = (W - bw) / 2; let y0 = 0;
                     if (title) { leg += T(W / 2, fs * .7, title, {size: fs * .9, weight: 600, anchor: 'middle'}); y0 = fs * 1.6; }
@@ -589,6 +1091,7 @@
                     tv.forEach(v => { const x = x0 + bw * pos(v); leg += `<line x1="${r1(x)}" x2="${r1(x)}" y1="${r1(y0 + bh)}" y2="${r1(y0 + bh + 4)}" stroke="currentColor" stroke-opacity=".5"/>` + T(x, y0 + bh + fs * .95, fmt(v), {size: fs * .8, anchor: 'middle'}); });
                     legH = y0 + bh + fs * 1.6;
                     if (hasNo) { leg += `<rect x="${r1(x0 + bw + fs)}" y="${r1(y0)}" width="${r1(fs * 1.3)}" height="${r1(bh)}" fill="${noData}" stroke="#0002"/>` + T(x0 + bw + fs * 2.6, y0 + bh / 2, i18n('pas de chiffre'), {size: fs * .8}); }
+                    if (sc.diverge) { const xc = x0 + bw * .5; leg += `<path d="M${r1(xc)} ${r1(y0 - 1)}l-4 -6h8z" fill="currentColor" data-div-centre="${r2(sc.centre)}"/>` + T(W / 2, legH + fs * .4, i18n('Au centre (couleur neutre) : {what}, {v}', {what: i18n(CENTRE_WORD[o.divCentre === 'median' || o.divCentre === 'value' ? o.divCentre : '']), v: fmt(sc.centre)}), {size: fs * .78, anchor: 'middle', fill: '#555'}); legH += fs * 1.2; }
                 }
             }
         }
@@ -637,7 +1140,7 @@
         if (!o.frame && o.fit !== false && list.length) { const lo = list.map(p => p.lon), la = list.map(p => p.lat), x0 = Math.min(...lo), x1 = Math.max(...lo), y0 = Math.min(...la), y1 = Math.max(...la), mx = Math.max(.04, (x1 - x0) * .12), my = Math.max(.03, (y1 - y0) * .12); auto = [x0 - mx, y0 - my, x1 + mx, y1 + my]; }
         const view = viewOf(o, auto || MAPS.fr.view);
         const legPos = o.legend === 'none' ? 'none' : 'bottom', w = W;
-        const pr = fitProj(o.proj && o.proj !== 'auto' ? o.proj : autoProj(view), view, w, clamp(num(o.height) || 2400, 120, 3000), !num(o.height)), h = pr.h; pr.allOutre = true;
+        const pr = fitProj(projOf(o, view), view, w, clamp(num(o.height) || 2400, 120, 3000), !num(o.height)), h = pr.h; pr.allOutre = true;
         const ctx = loaded('monde-50m'), B = drawBase({...spec, o: {...o, borderColor: o.borderColor || '#ffffff'}}, deps, ctx, pr, w, h, () => ({fill: color(o.noData, '#e4e4e7'), title: ''}), uid);
         const pts = list.map(p => { const [x, y] = pr.p(p.lon, p.lat); return {...p, x, y}; }).filter(p => isF(p.x) && isF(p.y) && p.x > -w && p.x < 2 * w && p.y > -h && p.y < 2 * h);
         const cells = voronoi(pts, w, h), vals = pts.filter(p => p.has).map(p => p.v), sc = vals.length ? scaleOf(vals, o) : null, noData = color(o.noData, '#e4e4e7');
@@ -726,7 +1229,7 @@
         const baseId = baseIdOf(o, view), ctxId = ctxIdOf(o, baseId, view);
         const wait = needBases(spec, W, [baseId, ctxId]); if (wait) return wait;
         const base = loaded(baseId), ctx = ctxId ? loaded(ctxId) : null, uid = 'dgm' + (++uidSeq);
-        const w = W, pr = fitProj(o.proj && o.proj !== 'auto' ? o.proj : autoProj(view), view, w, clamp(num(o.height) || 2400, 120, 3000), !num(o.height)), h = pr.h;
+        const w = W, pr = fitProj(projOf(o, view), view, w, clamp(num(o.height) || 2400, 120, 3000), !num(o.height)), h = pr.h;
         pr.allOutre = true;
         const zoneFill = color(o.zoneColor, LAND), B = drawBase({...spec, o: {...o, borderColor: o.borderColor || '#cfcabe'}}, base, ctx, pr, w, h, () => ({fill: zoneFill, title: ''}), uid);
         let svg = `<g data-geo-map="${uid}">${B.svg}<g clip-path="url(#${uid}c)">`;
@@ -735,12 +1238,21 @@
         const originIdx = new Map(); F.flows.forEach(f => { const k = fold(f.a[2]); if (!originIdx.has(k)) originIdx.set(k, originIdx.size); });
         const destIdx = new Map(); F.flows.forEach(f => { const k = fold(f.b[2]); if (!destIdx.has(k)) destIdx.set(k, destIdx.size); });
         const colOf = f => hex6(f.color) || (o.colorBy === 'origin' ? pal[originIdx.get(fold(f.a[2])) % pal.length] : o.colorBy === 'dest' ? pal[destIdx.get(fold(f.b[2])) % pal.length] : base0);
+        // 〰 faisceaux : les flux proches et dans le même sens regroupés en câbles (o.bundle : force, 0 = sans)
+        const bund = clamp(num(o.bundle), 0, 100) / 100, BF = bund > 0 ? (() => { const segs = [], at = new Map(); F.flows.forEach((f, i) => { const a = pr.p(f.a[0], f.a[1]), b = pr.p(f.b[0], f.b[1]); if ([...a, ...b].every(Number.isFinite) && Math.hypot(b[0] - a[0], b[1] - a[1]) >= 1) { at.set(i, segs.length); segs.push([a[0], a[1], b[0], b[1], f.v]); } }); const P = bundleFlows(segs, {strength: bund}); return i => (at.has(i) ? P[at.get(i)] : null); })() : null;
         // les plus gros flux d'abord : les petits restent visibles par-dessus
-        F.flows.forEach(f => {
+        F.flows.forEach((f, fi) => {
             const [x1, y1] = pr.p(f.a[0], f.a[1]), [x2, y2] = pr.p(f.b[0], f.b[1]); if (![x1, y1, x2, y2].every(Number.isFinite)) return;
             const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy); if (len < 1) return;
             const sw = Math.max(minW, maxW * f.v / max), cx = (x1 + x2) / 2 - dy * curve, cy = (y1 + y2) / 2 + dx * curve, c = colOf(f);
             const head = o.arrows === false ? 0 : Math.min(len * .45, Math.max(6, sw * 2.2)), t1 = clamp(1 - head / (len * 1.05), .05, 1);
+            const bp = BF && BF(fi);
+            if (bp) { // le câble : la ligne du faisceau, raccourcie de la pointe, puis la pointe dans le sens du dernier bout
+                const cut = cutEnd(bp, head * 1.05), tip0 = `${f.a[2]} → ${f.b[2]} : ${fmt(f.v)} ${unitFor(f.v, unit)}`;
+                svg += `<g class="dgm-f" data-bundled="1"><title>${esc(tip0)}</title><path d="${polyPath(cut.pts)}" fill="none" stroke="${c}" stroke-opacity="${r2(opa)}" stroke-width="${r2(sw)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+                if (head) { const hw = Math.max(sw * 1.1, head * .55), ex = cut.x, ey = cut.y, ux = cut.ux, uy = cut.uy; svg += `<path d="M${r1(x2)} ${r1(y2)}L${r1(ex - uy * hw)} ${r1(ey + ux * hw)}L${r1(ex + uy * hw)} ${r1(ey - ux * hw)}Z" fill="${c}" fill-opacity="${r2(Math.min(1, opa + .1))}"/>`; }
+                svg += '</g>'; return;
+            }
             const q = t => [(1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * cx + t * t * x2, (1 - t) * (1 - t) * y1 + 2 * (1 - t) * t * cy + t * t * y2];
             const [ex, ey] = q(t1), [qx, qy] = [(1 - t1) * x1 + t1 * cx, (1 - t1) * y1 + t1 * cy]; // point de contrôle de la courbe raccourcie (de Casteljau)
             const tip = `${f.a[2]} → ${f.b[2]} : ${fmt(f.v)} ${unitFor(f.v, unit)}`;
@@ -796,7 +1308,7 @@
         const wait = needBases(spec, W, [baseId, ctxId]); if (wait) return wait;
         const base = loaded(baseId), ctx = ctxId ? loaded(ctxId) : null, uid = 'dgm' + (++uidSeq);
         const F = baseId === baseId0 ? B0 : bubblesOf(spec, bases, base);
-        const w = W, pr = fitProj(o.proj && o.proj !== 'auto' ? o.proj : autoProj(view), view, w, clamp(num(o.height) || 2400, 120, 3000), !num(o.height)), h = pr.h; pr.allOutre = true;
+        const w = W, pr = fitProj(projOf(o, view), view, w, clamp(num(o.height) || 2400, 120, 3000), !num(o.height)), h = pr.h; pr.allOutre = true;
         const zoneFill = color(o.zoneColor, LAND), Bd = drawBase({...spec, o: {...o, borderColor: o.borderColor || '#cfcabe'}}, base, ctx, pr, w, h, () => ({fill: zoneFill, title: ''}), uid);
         const max = Math.max(1, ...F.pts.map(p => p.v)), maxR = clamp(num(o.maxRadius) || Math.min(w, h) * .07, 3, 200), unit = String(o.unit || '').slice(0, 30), c0 = color(o.bubbleColor, '#e15759'), opa = clamp(num(o.opacity) || 60, 10, 100) / 100;
         const rad = v => Math.max(1.5, maxR * Math.sqrt(v / max));
@@ -848,12 +1360,13 @@
         C('country', 'Pays', 'select', {def: 'DE', search: 'Chercher un pays…', groups: paysGroups, choices: PAYS_SHORT.map(c => [c, PAYS_FR[c]]), when: s => mapOf(s.o || {}) === 'pays'}),
         ...PAYS_COMBOS().map(([key, L]) => C('level', 'Niveau de détail', 'select', {choices: L.map(([l, , n]) => [l, n]), when: s => mapOf(s.o || {}) === 'pays' && paysKey(paysOf(s.o)) === key})),
         C('frame', 'Partie de la carte (cadrage)', 'select', {choices: [['', 'Le pays entier'], ['custom', '✋ Mon cadrage (souris ou cadre tracé)']], when: s => mapOf(s.o || {}) === 'pays'}),
-        ...Object.entries(MAPS).filter(([k, m]) => k !== 'pays' && m.levels.length > 1).map(([k, m]) => C('level', 'Niveau de détail', 'select', {choices: m.levels.filter(([l]) => parishes || l !== 'par').map(([l, , n]) => [l, n]), when: s => mapOf(s.o || {}) === k})),
+        ...Object.entries(MAPS).filter(([k, m]) => k !== 'pays' && m.levels.length > 1).map(([k, m]) => C('level', 'Niveau de détail', 'select', {choices: m.levels.filter(([l]) => parishes || l !== 'par').map(([l, , n]) => [l, n]), ...(k === 'fr' ? {groups: levelGroups} : {}), when: s => mapOf(s.o || {}) === k})),
+        C('decoupageYear', 'Année (choisit le découpage ; vide = la fin de la période des chiffres)', 'number', {min: 1700, max: 2100, when: s => mapOf(s.o || {}) === 'fr' && !!AUTO_LV[s.o?.level]}),
         ...Object.keys(MAPS).filter(k => k !== 'pays').map(k => C('frame', 'Partie de la carte (cadrage)', 'select', {choices: [['', k === 'fr' ? 'France entière' : k === 'monde' ? 'Le monde entier' : `${MAPS[k].label} entière`], ...framesOf(k).map(([f, n]) => [f, n]),
             ...(MAPS[k].zoneWord ? [['zone', `📍 Zoomer sur ${MAPS[k].zoneWord[0]}…`]] : []), ['custom', '✋ Mon cadrage (souris ou cadre tracé)']], when: s => mapOf(s.o || {}) === k})),
         ...Object.entries(MAPS).filter(([, m]) => m.zoneWord).map(([k, m]) => C('frameZone', `${m.zoneWord[1]} (nom ou numéro : ${m.zoneWord[3]})`, 'text', {when: s => mapOf(s.o || {}) === k && s.o?.frame === 'zone'})),
         C('view', 'Mon cadrage : ouest, sud, est, nord (degrés)', 'text', {when: s => s.o?.frame === 'custom'}),
-        C('proj', 'Projection', 'select', {choices: [['', 'Automatique'], ['equalearth', 'Equal Earth (monde, surfaces justes)'], ['robinson', 'Robinson (monde)'], ['laea', 'Lambert azimutale équivalente (Europe, pays)'], ['lambert', 'Lambert conique conforme'], ['mercator', 'Mercator']]}),
+        C('proj', 'Projection', 'select', {choices: [['', 'Automatique'], ...PROJS.map(p => [p[0], p[1]])], groups: projChoices}), // 🧭 rangées en groupes ; aussi dans ⚙️ Personnaliser → 🧭 Projection (heritage-diagram-projections.js)
         C('insets', 'Outre-mer en encarts', 'check', {def: true, when: s => mapOf(s.o || {}) === 'fr' && !s.o?.frame}),
         ...[['pc', l => l !== 'reg' && l !== 'par'], ['none', l => l === 'reg']].map(([def, ok]) => C('idf', 'Encart zoomé sur l’Île-de-France', 'select', {choices: [['none', 'Aucun'], ['pc', 'Paris et petite couronne'], ['idf', 'Toute l’Île-de-France']], def, when: s => mapOf(s.o || {}) === 'fr' && ok(levelOf(s.o || {})[0])})),
         ...Object.entries(MAPS).filter(([, m]) => m.zoneWord).map(([k, m]) => C('parentLines', `Limites ${m.zoneWord[2]} par-dessus les communes`, 'check', {def: true, when: s => mapOf(s.o || {}) === k && levelOf(s.o || {})[0] === 'com'})),
@@ -863,13 +1376,16 @@
     const CHORO_OPTS = [...mapOpts({parishes: true}),
         C('churches', 'Un point à chaque église', 'check', {def: true, when: s => levelOf(s.o || {})[0] === 'par'}), C('parentLines', 'Limites des départements par-dessus les paroisses', 'check', {def: true, when: s => levelOf(s.o || {})[0] === 'par'}),
         C('fit', 'Cadrer tout seul sur les paroisses', 'check', {def: true, when: s => levelOf(s.o || {})[0] === 'par' && !s.o?.frame}),
-        C('colorMode', 'Couleurs', 'select', {choices: [['', 'Dégradé continu'], ['classes', 'Par classes (tranches)']]}),
-        C('ramp', 'Gamme de couleurs', 'select', {choices: [['', 'Bleus'], ['verts', 'Verts'], ['oranges', 'Oranges'], ['rouges', 'Rouges'], ['violets', 'Violets'], ['jaunerouge', 'Du jaune au rouge'], ['bleurouge', 'Du bleu au rouge (écarts)'], ['sepia', 'Sépia (ancien)'], ['gris', 'Gris'], ['perso', 'Mes deux couleurs…']]}),
+        C('colorMode', 'Couleurs', 'select', {choices: [['', 'Dégradé continu'], ['classes', 'Par classes (tranches)'], ['diverge', 'Couleurs divergentes (au-dessous / au-dessus d’un centre)']]}),
+        C('divCentre', 'Le centre (couleur neutre)', 'select', {choices: [['', 'La moyenne'], ['median', 'La médiane'], ['value', 'Une valeur que je tape…']], when: s => s.o?.colorMode === 'diverge'}),
+        C('divValue', 'Valeur du centre', 'number', {when: s => s.o?.colorMode === 'diverge' && s.o?.divCentre === 'value'}),
+        C('divRamp', 'Couleurs de part et d’autre', 'select', {choices: [['', 'Bleu (au-dessous) ↔ rouge (au-dessus)'], ['vertviolet', 'Vert ↔ violet'], ['brunvert', 'Brun ↔ bleu-vert']], when: s => s.o?.colorMode === 'diverge'}),
+        C('ramp', 'Gamme de couleurs', 'select', {when: s => s.o?.colorMode !== 'diverge', choices: [['', 'Bleus'], ['verts', 'Verts'], ['oranges', 'Oranges'], ['rouges', 'Rouges'], ['violets', 'Violets'], ['jaunerouge', 'Du jaune au rouge'], ['bleurouge', 'Du bleu au rouge (écarts)'], ['sepia', 'Sépia (ancien)'], ['gris', 'Gris'], ['perso', 'Mes deux couleurs…']]}),
         C('lowColor', 'Couleur des petits chiffres', 'color', {def: '#eef4fb', when: s => s.o?.ramp === 'perso'}), C('highColor', 'Couleur des grands chiffres', 'color', {def: '#08306b', when: s => s.o?.ramp === 'perso'}),
         C('classes', 'Nombre de classes', 'range', {min: 2, max: 9, def: 5, when: s => s.o?.colorMode === 'classes'}),
-        C('method', 'Découpage des classes', 'select', {choices: [['', 'Autant de zones dans chaque classe (quantiles)'], ['equal', 'Classes de même largeur'], ['manual', 'Mes seuils…']], when: s => s.o?.colorMode === 'classes'}),
+        C('method', 'Découpage des classes', 'select', {choices: [['', 'Autant de zones dans chaque classe (quantiles)'], ['equal', 'Classes de même largeur'], ['jenks', 'Seuils naturels (Jenks)'], ['manual', 'Mes seuils…']], when: s => s.o?.colorMode === 'classes'}),
         C('breaks', 'Mes seuils (ex. 5; 10; 50)', 'text', {when: s => s.o?.colorMode === 'classes' && s.o?.method === 'manual'}),
-        C('logScale', 'Échelle logarithmique (très grands écarts)', 'check', {when: s => s.o?.colorMode !== 'classes'}),
+        C('logScale', 'Échelle logarithmique (très grands écarts)', 'check', {when: s => !s.o?.colorMode}),
         C('noData', 'Couleur des zones sans chiffre', 'color', {def: '#e4e4e7'}), C('borderColor', 'Couleur des limites', 'color', {def: '#ffffff'}),
         C('borderWidth', 'Épaisseur des limites', 'range', {min: .1, max: 4, step: .1, def: .8, when: s => levelOf(s.o || {})[0] !== 'com'}), C('borderWidth', 'Épaisseur des limites des communes', 'range', {min: .1, max: 2, step: .05, def: .2, when: s => levelOf(s.o || {})[0] === 'com'}),
         C('labels', 'Étiquettes', 'select', {choices: [['', 'Automatiques (là où il y a la place)'], ['name', 'Noms des zones'], ['value', 'Chiffres'], ['both', 'Noms et chiffres'], ['none', 'Aucune']]}),
@@ -878,7 +1394,7 @@
     const FLOW_OPTS = [...mapOpts(), C('fit', 'Cadrer tout seul sur les lieux', 'check', {def: true, when: s => !s.o?.frame}),
         C('hub', 'Carte en étoile : seulement les liens de ce lieu (vide = tous les flux)'), C('hubDir', 'Liens montrés', 'select', {choices: [['', 'Ceux qui arrivent et ceux qui partent'], ['in', 'Seulement ceux qui arrivent'], ['out', 'Seulement ceux qui partent']], when: s => !!String(s.o?.hub || '').trim()}),
         C('maxWidth', 'Épaisseur du plus gros flux', 'range', {min: 2, max: 50, def: 14}), C('minWidth', 'Épaisseur du plus petit flux', 'range', {min: .3, max: 10, step: .1, def: 1.2}),
-        C('curve', 'Courbure des flèches', 'range', {unit: '%', min: 0, max: 60, def: 25}), C('arrows', 'Pointes de flèche', 'check', {def: true}), C('opacity', 'Opacité des flèches', 'range', {unit: '%', min: 10, max: 100, def: 75}),
+        C('curve', 'Courbure des flèches', 'range', {unit: '%', min: 0, max: 60, def: 25, when: s => !(num(s.o?.bundle) > 0)}), C('bundle', 'Faisceaux : regrouper les flux proches en câbles (force)', 'range', {unit: '%', min: 0, max: 100, step: 5, def: 0}), C('arrows', 'Pointes de flèche', 'check', {def: true}), C('opacity', 'Opacité des flèches', 'range', {unit: '%', min: 10, max: 100, def: 75}),
         C('colorBy', 'Couleur des flèches', 'select', {choices: [['', 'Une seule couleur'], ['origin', 'Selon le lieu de départ'], ['dest', 'Selon le lieu d’arrivée']]}), C('flowColor', 'Couleur des flèches', 'color', {def: '#c0392b', when: s => !s.o?.colorBy}),
         C('dots', 'Ronds sur les lieux', 'check', {def: true}), C('dotSize', 'Taille des ronds', 'range', {min: 1, max: 30, def: 7}), C('dotColor', 'Couleur du tour des ronds', 'color', {def: '#1d1d1f'}),
         C('placeLabels', 'Noms des lieux', 'select', {choices: [['', 'Tous (sans se chevaucher)'], ['big', 'Les 12 plus importants'], ['none', 'Aucun']]}), C('labelSize', 'Taille des noms', 'range', {min: .5, max: 2.5, step: .1, def: 1}),
@@ -911,7 +1427,11 @@
     const eventTypes = () => (TYPES || A()?.state?.bootstrap?.eventTypes || []).filter(t => t && Number(t.id) > 0 && Number(t.is_active ?? 1) !== 0)
         .map(t => ({id: Number(t.id), label: String(t.label || ''), scope: t.scope, n: Number(t.usage_count) || 0, ic: A()?.typeGlyph ? A().typeGlyph(t.icon, t.gedcom_tag) : '◆'}))
         .sort((a, b) => (b.n > 0) - (a.n > 0) || a.label.localeCompare(b.label, 'fr', {sensitivity: 'base'}));
-    const srcLabel = q => q.what === 'type' ? (eventTypes().find(t => t.id === Number(q.type))?.label || 'Une sorte d’événement') : (SRC_ZONES.find(x => x[0] === q.what)?.[1] || SRC_FLOWS.find(x => x[0] === q.what)?.[1] || '');
+    const srcLabel = q => q.what === 'type' ? (eventTypes().find(t => t.id === Number(q.type))?.label || 'Une sorte d’événement') : (SRC_ZONES.find(x => x[0] === q.what)?.[1] || SRC_FLOWS.find(x => x[0] === q.what)?.[1] || window.LCNDA_EXT?.diagramAppOpts?.mLabel?.(q.what) || '');
+    /** le catalogue commun « Ce qu'on compte » (heritage-diagram-options.js), après les choix de la carte : lu par lib/diagram_appcount.php (dac_geo) */
+    const catalog = (bub, cur) => { const D = window.LCNDA_EXT?.diagramAppOpts; if (!D?.mGroups) return '';
+        const g = D.mGroups({units: bub ? ['count', 'avg', 'median', 'share'] : null, only: m => D.isMeasure(m[0]) && !SRC_ZONES.some(x => x[0] === m[0]) && !['surname', 'firstname', 'trade', 'gen', 'sector'].includes(m[4])});
+        return g.map(([name, items]) => `<optgroup label="${esc(i18n('Plus de choix') + ' · ' + name)}">${items.map(([k, l]) => `<option value="${esc(k)}" ${cur === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</optgroup>`).join(''); };
     const SRC_FLOWS = [['birth_death', 'Lieu de naissance → lieu de décès'], ['birth_marriage', 'Lieu de naissance → lieu du mariage'], ['generation', 'D’une génération à l’autre (naissance du parent → de l’enfant)']];
     const geoMem = new Map();
     function fetchGeo(q) {
@@ -949,6 +1469,7 @@
     }
     const zoneLabel = (base, z) => base.dupNames.has(fold(z.name)) ? `${z.name} (${base.id === 'us-comtes' && z.parent ? z.parent.replace(/^US-/, '') : z.id})` : z.name; // « Washington (OR) »
     async function fillZones(spec, q) {
+        if (spec.o && AUTO_LV[spec.o.level]) { const y = [q?.to, q?.from].map(yearNum).find(isF); if (y) spec.o.autoYear = y; else delete spec.o.autoYear; } // 🗳 « selon la date » : la fin de la période
         const o = spec.o || {}, view = viewOf(o), base = await load(baseIdOf(o, view)), r = await fetchGeo(q);
         const sums = new Map(); let lost = 0, lostN = 0; const lostNames = [];
         if (base.parentBase) await load(base.parentBase).catch(() => {}); // pour lire « Gers », « Liège »… à côté du nom
@@ -1016,7 +1537,7 @@
         return {parishes: rows.length, mapped: Number(r?.mapped) || 0};
     }
     /** chiffres « tenus à jour » : spec.live = {key: 'geo:<sorte>:<ancêtres 0|1>:<de>:<à>[:<sorte d'événement>]', label} (la fin, seulement pour « type » : les anciennes clés restent bonnes) */
-    const parseLive = key => { const m = String(key || '').match(/^geo:([a-z_]+):([01]):(-?\d*):(-?\d*)(?::(\d{1,9}))?$/); if (!m || ![...SRC_ZONES, ...SRC_FLOWS].some(x => x[0] === m[1])) return null; if ((m[1] === 'type') !== !!m[5]) return null;
+    const parseLive = key => { const m = String(key || '').match(/^geo:([a-z_]+):([01]):(-?\d*):(-?\d*)(?::(\d{1,9}))?$/); if (!m || (![...SRC_ZONES, ...SRC_FLOWS].some(x => x[0] === m[1]) && !window.LCNDA_EXT?.diagramAppOpts?.isMeasure?.(m[1]))) return null; if ((m[1] === 'type') !== !!m[5]) return null;
         const q = {what: m[1]}; if (m[2] === '1') q.ancestors = 1; if (m[3] !== '') q.from = Number(m[3]); if (m[4] !== '') q.to = Number(m[4]); if (m[5]) q.type = Number(m[5]); return q; };
     const liveKey = q => `geo:${q.what}:${q.ancestors ? 1 : 0}:${q.from ?? ''}:${q.to ?? ''}${q.what === 'type' ? ':' + (Number(q.type) || 0) : ''}`;
 
@@ -1049,7 +1570,7 @@
 
     /* ═════════ Dans l'éditeur : le cadrage à la souris ═════════ */
     const geoReg = new Map(); // uid → {pr, w, h} (pour retrouver les degrés sous la souris)
-    function remember(fn) { return (spec, W, fs) => { const out = fn(spec, W, fs); if (out.geo) { geoReg.set(out.geo.uid, out.geo); if (geoReg.size > 60) geoReg.delete(geoReg.keys().next().value); } return out; }; }
+    function remember(fn) { return (spec, W, fs) => { const out = fn(spec, W, fs); if (spec?.o?.patterns && out?.svg && out.svg.includes('data-pat-for=')) out.svg = patternize(out.svg); if (out.geo) { geoReg.set(out.geo.uid, out.geo); if (geoReg.size > 60) geoReg.delete(geoReg.keys().next().value); } return out; }; }
     function afterDraw(prev, api) {
         prev._dgmApi = api;
         let bar = prev.parentElement?.querySelector(':scope > .dgm-bar');
@@ -1085,9 +1606,10 @@
             if (!drag) return; const d = drag; drag = null; prev.querySelector('.dgm-rubber')?.remove();
             if (!d.moved) { d.g.el.style.transform = ''; return; }
             const [x, y] = pt(d.g, e), api2 = prev._dgmApi; if (!api2) return;
-            if (d.box) { const a = d.g.pr.inv(Math.min(x, d.x), Math.max(y, d.y)), b = d.g.pr.inv(Math.max(x, d.x), Math.min(y, d.y)); if (Math.abs(x - d.x) < 8 || Math.abs(y - d.y) < 8) return; setView(api2, [a[0], a[1], b[0], b[1]]);
+            if (d.box) { const a = d.g.pr.inv(Math.min(x, d.x), Math.max(y, d.y)), b = d.g.pr.inv(Math.max(x, d.x), Math.min(y, d.y)); if (Math.abs(x - d.x) < 8 || Math.abs(y - d.y) < 8 || ![...a, ...b].every(Number.isFinite)) return; setView(api2, [a[0], a[1], b[0], b[1]]);
                 prev._dgmBox = false; prev.parentElement?.querySelector('[data-dgm="box"]')?.classList.remove('is-active'); return; }
             const v = d.g.pr.view, c0 = d.g.pr.inv(d.g.w / 2, d.g.h / 2), c1 = d.g.pr.inv(d.g.w / 2 - (x - d.x), d.g.h / 2 - (y - d.y));
+            if (![...c0, ...c1].every(Number.isFinite)) { d.g.el.style.transform = ''; return; } // 🧭 hors de la Terre (bord du globe)
             setView(api2, [v[0] + c1[0] - c0[0], v[1] + c1[1] - c0[1], v[2] + c1[0] - c0[0], v[3] + c1[1] - c0[1]]);
         };
         prev.addEventListener('pointerup', end); prev.addEventListener('pointercancel', () => { if (drag) drag.g.el.style.transform = ''; drag = null; prev.querySelector('.dgm-rubber')?.remove(); });
@@ -1101,7 +1623,10 @@
     /** sous l'aperçu : la source du fond de carte, avec un lien vers sa licence (↗) — le dessin, lui, la rappelle en petit */
     const SRC_LINKS = [[/Natural Earth/, 'Natural Earth', 'https://www.naturalearthdata.com/about/terms-of-use/'], [/EuroGeographics|GISCO/, 'Eurostat GISCO, © EuroGeographics', 'https://ec.europa.eu/eurostat/web/gisco/geodata/administrative-units'],
         [/Census/, 'U.S. Census Bureau', 'https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html'], [/IGN Admin|INSEE/, 'IGN Admin Express (Licence Ouverte)', 'https://geoservices.ign.fr/adminexpress'],
-        [/OpenStreetMap/, '© OpenStreetMap (ODbL)', 'https://www.openstreetmap.org/copyright'], [/swisstopo/, '© swisstopo', 'https://www.swisstopo.admin.ch/fr/conditions-d-utilisation-des-geodonnees-ogd'], [/IGN-NGI|Statbel/, 'Statbel (CC BY 4.0)', 'https://creativecommons.org/licenses/by/4.0/'], [/ACT Luxembourg/, 'ACT Luxembourg (CC0)', 'https://data.public.lu/']];
+        [/OpenStreetMap/, '© OpenStreetMap (ODbL)', 'https://www.openstreetmap.org/copyright'], [/swisstopo/, '© swisstopo', 'https://www.swisstopo.admin.ch/fr/conditions-d-utilisation-des-geodonnees-ogd'], [/IGN-NGI|Statbel/, 'Statbel (CC BY 4.0)', 'https://creativecommons.org/licenses/by/4.0/'], [/ACT Luxembourg/, 'ACT Luxembourg (CC0)', 'https://data.public.lu/'],
+        [/data\.gouv\.fr/, 'data.gouv.fr : contours des circonscriptions législatives (Licence Ouverte 2.0)', 'https://www.data.gouv.fr/fr/datasets/contours-geographiques-des-circonscriptions-legislatives/'],
+        [/législatives 2007/, 'Ministère de l’Intérieur : législatives 2007 par bureau de vote (Licence Ouverte)', 'https://www.data.gouv.fr/fr/datasets/elections-legislatives-2007-resultats-par-bureaux-de-vote/'],
+        [/COG 2014/, 'INSEE : Code officiel géographique 2014 (Licence Ouverte)', 'https://www.insee.fr/fr/information/2560563'], [/Ancien Régime/, 'Atlas d’Ancien Régime (CC BY-SA 4.0)', 'https://github.com/t-fressin/atlas-ancien-regime']];
     function srcNote(prev) {
         const t = [...(prev.querySelectorAll('[data-geo-map] text') || [])].map(x => x.textContent || '').find(x => /^Fond : /.test(x)) || '';
         let el = prev.nextElementSibling?.classList?.contains('dgm-src') ? prev.nextElementSibling : null;
@@ -1114,7 +1639,7 @@
     function geoOf(prev) { const el = prev.querySelector('[data-geo-map]'); const g = el && geoReg.get(el.getAttribute('data-geo-map')); const hit = el?.querySelector('[data-geo-hit]'); return g && hit ? {...g, el, hit} : null; }
     function zoomAt(prev, g, x, y, k) {
         const api = prev._dgmApi; if (!api) return;
-        const [lo, la] = g.pr.inv(x, y), v = g.pr.view;
+        const [lo, la] = g.pr.inv(x, y), v = g.pr.view; if (!Number.isFinite(lo) || !Number.isFinite(la)) { g.el.style.transform = ''; return; }
         setView(api, [lo - (lo - v[0]) / k, la - (la - v[1]) / k, lo + (v[2] - lo) / k, la + (v[3] - la) / k]);
     }
     function setView(api, v) {
@@ -1133,7 +1658,7 @@
         box.innerHTML = `<h4>📍 ${flows ? i18n('Les migrations de ton arbre') : i18n('Les lieux de ton arbre')}</h4>
             <p class="muted">${bub ? 'Chaque lieu de ta base devient un rond, plus gros quand plus de personnes y sont nées (mariées, décédées). Les lieux avec des coordonnées sont placés exactement ; les autres sont cherchés par leur nom sur la carte. Le tableau est remplacé.' : flows ? 'Chaque personne relie deux lieux de ta base (ceux qui ont des coordonnées, ou une zone de la carte reconnue). Le tableau est remplacé.' : 'Chaque lieu de ta base est rattaché à sa zone (d’après ses coordonnées, sinon son département, sa région ou son pays ; pour les communes : son code INSEE, puis son nom et son département), puis les zones sont comptées. Le tableau est remplacé.'}</p>${!flows && !bub ? `<p class="muted">${esc(i18n('⛪ Au niveau « Paroisses » (Réglages → Niveau de détail) : une zone autour de chaque église, d’après les paroisses d’Ancien Régime de tes lieux ; un lieu sans paroisse compte pour lui-même.'))}</p>` : ''}
             <div class="dgm-form"><label>Quoi<select data-dgm-what>${flows ? srcs.map(([k, l]) => `<option value="${k}" ${cur.what === k ? 'selected' : ''}>${esc(l)}</option>`).join('') + `<option value="star">${esc(i18n('✳️ Tous les liens d’un lieu (carte en étoile)'))}</option>`
-                : SRC_GROUPS.map(([g, items]) => `<optgroup label="${esc(g)}">${items.map(([k, l]) => `<option value="${k}" ${cur.what === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+                : SRC_GROUPS.map(([g, items]) => `<optgroup label="${esc(g)}">${items.map(([k, l]) => `<option value="${k}" ${cur.what === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</optgroup>`).join('') + catalog(bub, cur.what)}</select></label>
             ${flows ? `<div data-dgm-starbox hidden><span class="pk-lab">${esc(i18n('Le village'))}</span><div data-dgm-hub>${P.pickerField({name: '', hiddenName: false, kind: 'place', inline: true})}</div>
                 ${[['in', 'Conjoints venus s’y marier'], ['out', 'Enfants partis (nés ici, morts ou mariés ailleurs)'], ['emig', 'Émigrés (morts dans un autre pays)']].map(([k, l]) => `<label class="checkbox-line"><input type="checkbox" data-dgm-link="${k}" checked> ${esc(i18n(l))}</label>`).join('')}</div>` : ''}
             ${flows ? '' : `<label data-dgm-typebox ${cur.what === 'type' ? '' : 'hidden'}>Quelle sorte d’événement<select data-dgm-type>${typeOptions(cur.type)}</select></label>`}
@@ -1147,7 +1672,7 @@
         if (!flows) loadTypes().then(() => { const sel = box.querySelector('[data-dgm-type]'); if (sel && box.isConnected) { const v = sel.value || cur.type; sel.innerHTML = typeOptions(v); } });
         box.querySelector('[data-dgm-what]').addEventListener('change', e => { const tb = box.querySelector('[data-dgm-typebox]'); if (tb) tb.hidden = e.target.value !== 'type'; const sb = box.querySelector('[data-dgm-starbox]'); if (sb) sb.hidden = e.target.value !== 'star'; });
         box.querySelector('[data-dgm-hub]')?.addEventListener('picker-change', e => { box._hub = e.detail?.item || null; });
-        const query = () => { const q = {what: box.querySelector('[data-dgm-what]').value}; if (q.what === 'type') q.type = Number(box.querySelector('[data-dgm-type]')?.value) || 0; if (box.querySelector('[data-dgm-anc]').checked) q.ancestors = 1; const f = box.querySelector('[data-dgm-from]').value.trim(), t = box.querySelector('[data-dgm-to]').value.trim(); if (/^-?\d{1,4}$/.test(f)) q.from = Number(f); if (/^-?\d{1,4}$/.test(t)) q.to = Number(t); return {...q, ...(window.LCNDA_EXT?.diagramAppOpts?.extra() || {})}; }; // + le groupe de personnes commun (heritage-diagram-options.js)
+        const query = () => { const q = {what: box.querySelector('[data-dgm-what]').value}; if (q.what.startsWith('saved:')) Object.assign(q, window.LCNDA_EXT?.diagramAppOpts?.savedParams?.(q.what) || {}); if (q.what === 'type') q.type = Number(box.querySelector('[data-dgm-type]')?.value) || 0; if (box.querySelector('[data-dgm-anc]').checked) q.ancestors = 1; const f = box.querySelector('[data-dgm-from]').value.trim(), t = box.querySelector('[data-dgm-to]').value.trim(); if (/^-?\d{1,4}$/.test(f)) q.from = Number(f); if (/^-?\d{1,4}$/.test(t)) q.to = Number(t); return {...q, ...(window.LCNDA_EXT?.diagramAppOpts?.extra() || {})}; }; // + le groupe de personnes commun (heritage-diagram-options.js)
         box.querySelector('[data-dgm-go]').addEventListener('click', async e => {
             const b = e.currentTarget, q = query(); if (q.what === 'type' && !q.type) return msg('Choisis d’abord une sorte d’événement.');
             if (q.what === 'star') { // ✳️ la carte en étoile : les liens d'un lieu (api diagram_lot_c)
@@ -1214,7 +1739,8 @@
      * zone plus fine que le niveau de la carte) est retenue avec sa position (spec.places) : elle compte dans son
      * département, sa région… tant que la carte n'est pas au niveau des communes. Pastille orange : ligne ambiguë ou inconnue. */
     // niveau → [mot, finesse (0 = commune), « son … », « leur … », un/une]
-    const LV = {com: ['ville', 0, 'sa commune', 'leur commune', 'une ville'], par: ['paroisse', 0, 'sa paroisse', 'leur paroisse', 'une paroisse'], dep: ['département', 1, 'son département', 'leur département', 'un département'], prov: ['province', 1, 'sa province', 'leur province', 'une province'],
+    const LV = {circo: ['circonscription', .9, 'sa circonscription', 'leur circonscription', 'une circonscription'], circoA: ['circonscription', .9, 'sa circonscription', 'leur circonscription', 'une circonscription'], circo88: ['circonscription', .9, 'sa circonscription', 'leur circonscription', 'une circonscription'], can14: ['canton', .7, 'son canton', 'leur canton', 'un canton'],
+        com: ['ville', 0, 'sa commune', 'leur commune', 'une ville'], par: ['paroisse', 0, 'sa paroisse', 'leur paroisse', 'une paroisse'], dep: ['département', 1, 'son département', 'leur département', 'un département'], prov: ['province', 1, 'sa province', 'leur province', 'une province'],
         cant: ['canton', 1, 'son canton', 'leur canton', 'un canton'], nuts2: ['région', 1, 'sa région', 'leur région', 'une région'], reg: ['région', 2, 'sa région', 'leur région', 'une région'],
         nuts1: ['grande région', 2, 'sa grande région', 'leur grande région', 'une grande région'], adm1: ['région', 1, 'sa région', 'leur région', 'une région'], nuts3: ['zone', .8, 'sa zone', 'leur zone', 'une zone'], cty: ['comté', .5, 'son comté', 'leur comté', 'un comté'], pays: ['pays', 3, 'son pays', 'leur pays', 'un pays'], cont: ['continent', 4, 'son continent', 'leur continent', 'un continent']};
     const levelWord = (map, lv) => { const w = map === 'ch' && lv === 'reg' ? LV.nuts1 : LV[lv] || ['zone', 1, 'sa zone', 'leur zone', 'une zone']; return [i18n(w[0], {ctx: 'niveau'}), w[1], i18n(w[2]), i18n(w[3]), i18n(w[4])]; };
@@ -1222,7 +1748,8 @@
     /** les niveaux de la carte choisie, avec leur fond ; here = le niveau dessiné, com = celui des communes (ou null) */
     function zoneCtx(spec) {
         const o = spec.o || {}, map = mapOf(o), M = MAPS[map], cur = levelOf(o)[0];
-        const levels = levelsOf(o).map(([lv, id, name]) => ({lv, id: lv === cur ? baseIdOf(o, viewOf(o)) : id === 'monde' ? 'monde-110m' : id, name, word: levelWord(map, lv), cur: lv === cur}));
+        const levels = levelsOf(o).map(([lv, id, name]) => ({lv, id: lv === cur ? baseIdOf(o, viewOf(o)) : id === 'monde' ? 'monde-110m' : id, name, word: levelWord(map, lv), cur: lv === cur}))
+            .filter(L => L.cur || !EXTRA_LV.has(L.lv)); // 🗳 circonscriptions, anciens découpages : ni chargés ni proposés tant que la carte n'est pas à ce niveau
         return {o, map, M, levels, here: levels.find(l => l.cur), com: levels.find(l => l.lv === 'com') || null};
     }
     /** la ville (communes) de la carte qui contient ce fond, si son fichier est déjà chargé */
@@ -1422,5 +1949,7 @@
     for (const [k, kind] of Object.entries(KINDS)) { if (!DR.KINDS[k]) DR.KINDS[k] = kind; }
     ext.diagramCartes = {MAPS, paysIndex, paysLevels, paysName, paysOf, fileOf, mapForPoints, paysList: () => (paysIdx ? paysIdx.map(x => [x.c, x.n, x.a || []]) : PAYS_SHORT.map(c => [c, PAYS_FR[c], []])), FRAMES_WORLD, FRAMES_FR, load, loaded, decode, makeProj, fitProj, matchZone, matchCommune, joinRows, zoneOfRow, zoneSuggest, rowStatus, rememberPick, zoneOfPlace, placeOf, flowsOf, breaksOf, scaleOf, resolve, parseLive, liveKey, inZone, idfOf, SRC_GROUPS, bubblesOf,
         // pour les cartes de heritage-diagram-cartes2.js (points, hexagones, cartogramme, carte qui raconte) : mêmes fonds, mêmes projections
-        mapOf, levelOf, viewOf, baseIdOf, ctxIdOf, needBases, drawBase, attrOf, autoProj, fitView, mapOpts, remember, afterDraw, fillZones, communeOfPlace, zoneAt, RAMPS, rampAt, SEA, LAND, FROM_APP};
+        // 🗂 carte en couches, ▦ motifs, 📐 Jenks, 〰 faisceaux (heritage-diagram-couches.js, cartes-plus4.js) ; pending() : les fonds en cours de chargement
+        okFrame, jenks, centreOf, DIVERGE, patternsFor, patternize, bundleFlows, polyPath, cutEnd, pending: () => Promise.allSettled([...store.values()].filter(x => x.promise).map(x => x.promise)),
+        mapOf, levelOf, viewOf, baseIdOf, ctxIdOf, needBases, drawBase, attrOf, autoProj, projOf, PROJS, PROJ_GROUPS, GLOBE, lambert93, lambert93inv, projChoices, fitView, mapOpts, remember, afterDraw, fillZones, communeOfPlace, zoneAt, RAMPS, rampAt, SEA, LAND, FROM_APP};
 })();

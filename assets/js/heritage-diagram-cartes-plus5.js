@@ -50,7 +50,7 @@
         const view = GC.viewOf(o, auto || M.view), baseId = GC.baseIdOf(o, view), ctxId = GC.ctxIdOf(o, baseId, view);
         const wait = GC.needBases(spec, W, [baseId, ctxId]); if (wait) return {wait};
         const base = GC.loaded(baseId), ctx = ctxId ? GC.loaded(ctxId) : null, uid = 'cq5' + (++seq);
-        const pr = GC.fitProj(o.proj && o.proj !== 'auto' ? o.proj : GC.autoProj(view), view, W, clamp(num(o.height) || 2400, 120, 3000), !num(o.height)); pr.allOutre = true;
+        const pr = GC.fitProj(GC.projOf(o, view), view, W, clamp(num(o.height) || 2400, 120, 3000), !num(o.height)); pr.allOutre = true;
         const plain = bare && !ext.diagramFondCarte?.active?.(o);
         const land = color(o.zoneColor, GC.LAND);
         const B = plain ? {svg: `<defs><clipPath id="${uid}c"><rect width="${r1(W)}" height="${r1(pr.h)}"/></clipPath></defs>`} : GC.drawBase({...spec, o: {...o, borderColor: o.borderColor || '#cfcabe'}}, base, ctx, pr, W, pr.h, fillOf || (() => ({fill: land, title: ''})), uid);
@@ -536,7 +536,9 @@
             C('textSize', 'Taille du texte', 'range', {min: .4, max: 3, step: .1, def: 1}), C('dots', 'Un point au vrai lieu quand le nom est décalé', 'check', {def: true}), ...mapOpts, ...COMMON],
         sample: () => ({o: {title: i18n('Les lieux de la famille'), map: 'fr'}, rows: EV_SAMPLE()}),
         fromApp: evApp('🔤 Les lieux de ta généalogie', 'Chaque lieu est écrit d’autant plus gros qu’il s’y passe d’événements. Jamais un vivant ni une fiche confidentielle.', () => ({}), 'Les lieux de la famille'),
-        describe: spec => i18n('Carte typographique : {n}.', {n: pl(rows(spec).length, 'événement')})});
+        describe: spec => i18n('Carte typographique : {n}.', {n: pl(rows(spec).length, 'événement')}),
+        // 🎞 Studio d'animation (contrat en tête de heritage-anim-render.js) : les noms grandissent ou rapetissent
+        animParams: [{key: 'textSize', label: 'Taille du texte', min: .4, max: 3, step: .05, default: 1, get: s => clamp(num(s.o?.textSize) || 1, .4, 3), apply: (s, v) => ({...s, o: {...(s.o || {}), textSize: v}})}]});
 
     /* ═════════ 🏚 Les communes disparues ═════════ */
     const INSEE_URL = 'https://www.insee.fr/fr/information/2560452';
@@ -677,7 +679,9 @@
             C('lineWidth', 'Épaisseur des traits', 'range', {min: .3, max: 4, step: .1, def: 1.1}), ...mapOpts, ...COMMON],
         sample: () => ({o: {title: i18n('Les lieux de la famille en lignes de crête'), map: 'fr', lines: 28}, rows: EV_SAMPLE()}),
         fromApp: evApp('〰️ Les événements de ta généalogie', 'Chaque ligne se soulève là où il y a beaucoup d’événements. Jamais un vivant ni une fiche confidentielle.', () => ({}), 'Les lieux de la famille en lignes de crête'),
-        describe: spec => i18n('Lignes de crête : {n}.', {n: pl(rows(spec).length, 'événement')})});
+        describe: spec => i18n('Lignes de crête : {n}.', {n: pl(rows(spec).length, 'événement')}),
+        // 🎞 Studio d'animation : les bosses se soulèvent (hauteur 0,5 → 10)
+        animParams: [{key: 'amp', label: 'Hauteur des bosses', min: .5, max: 10, step: .1, default: 2.5, get: s => clamp(num(s.o?.amp) || 2.5, .5, 10), apply: (s, v) => ({...s, o: {...(s.o || {}), amp: v}})}]});
 
     /* ═════════ « Graphique » : des points de départ tout prêts pour « Depuis l'app » (heritage-diagram-graphique.js, chargé après) ═════════ */
     const POPS = [['Toute ma base', {'[data-cq="pop"]': 'all'}], ['Mes ancêtres', {'[data-cq="pop"]': 'anc'}], ['Ma branche paternelle (côté père)', {'[data-cq="pop"]': 'pat'}], ['Ma branche maternelle (côté mère)', {'[data-cq="pop"]': 'mat'}]];

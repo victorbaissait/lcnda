@@ -14,7 +14,28 @@
  *   vectormap  — une carte du Dessin vectoriel (heritage-vector-map.js) : le curseur du temps joue d'une année à l'autre, les objets
  *                apparaissent à leur date (une image par état de la carte, gardée) ; docId (relue) ou doc (une copie) ;
  *   house      — une maison par époques (heritage-house.js, ext.houseEpochPlans) : le plan de chaque époque tour à tour, en fondu, l'année en légende.
- *   ext.animRender = {FORMATS, sizeOf, scenesAt, totalDur, yearAt, camAt, prepare, drawFrame, autoCaptions, raceData, pyramidData, lineData, fanData, easing}
+ *   ext.animRender = {FORMATS, sizeOf, scenesAt, totalDur, yearAt, camAt, prepare, drawFrame, autoCaptions, raceData, pyramidData, lineData, fanData, easing,
+ *                     animParamsOf, paramAt, paramValue, paramValues}
+ *
+ * 🎚 Les réglages qui bougent d'un diagramme (contrat « animParams », pour toutes les sortes de ext.diagramRender.KINDS) :
+ *   une sorte peut déclarer  animParams: [{key, label, min, max, step, default, unit?, wrap?, auto?, get?, apply?}]
+ *     key      — le nom du réglage ; dans la scène, ses points ◆ : scene.params[key] = [{t (0 → 1 dans la scène), v (valeur), e ('linear' | 'ease')}]
+ *                (e : la façon d'aller de ce point au suivant : régulière, ou en douceur) ;
+ *     label    — le nom montré (en français, traduit par l'écran), unit (facultatif) — « % », « km », « ° »… ;
+ *     min, max, step — les bornes et le pas ; la valeur est arrondie au pas : UNE image du diagramme par valeur arrondie, gardée
+ *                (un pas trop fin fait beaucoup d'images : choisir 1 % plutôt que 0,1 %) ;
+ *     default  — la valeur de départ d'un premier point (sinon get(spec), sinon min) ;
+ *     get(spec) (facultatif) → la valeur que le diagramme a déjà (ex. spec.o.morph) : le premier point part de là ;
+ *     wrap (facultatif) — la valeur tourne en boucle : v ramené dans [min, min + wrap) (une phase de 0 à 1 qui recommence) ;
+ *     auto (facultatif) {perSecond} — sans aucun point ◆, la valeur avance seule avec le temps de la scène (min + secondes × perSecond,
+ *                en boucle avec wrap) : les billes d'un flux filent même dans la vidéo, sans rien régler ;
+ *     apply(spec, value) → spec'  — une COPIE du spec avec ce réglage : pure (pas de DOM, pas de réseau), rapide, sans toucher au spec reçu.
+ *                Forme courte : sans apply, la valeur va dans spec.o[key] (une liste de clés de spec.o avec leurs bornes suffit donc).
+ *   Sans point ◆ (et sans auto), le réglage ne change rien : le diagramme reste comme il est enregistré.
+ *   Le dessin : année (timeInfo, fondu d'une année à l'autre) PUIS les réglages, dans l'ordre de la liste ; une image par
+ *   (année, valeurs arrondies), gardée (les 64 dernières) ; l'aperçu et l'export passent par le même chemin (image par image).
+ *   Avant le premier dessin, le diagramme est préparé comme dans Graphiques (ext.diagramsInternals.resolveLive : fonds de carte,
+ *   données suivies, tuiles du fond mises en data:) ; les images « media/… » et « api.php?… » du SVG sont mises dedans.
  * Essais : tests/test-anim-studio.js (calculs, dans Node) et tests/test-anim-studio-ui.js (navigateur).
  */
 (() => {
@@ -184,7 +205,7 @@
 
     /* ═════ préparer une scène (données, images, fond de carte) — gardé tant que ses réglages ne changent pas ═════ */
     const cache = new Map();
-    const NOPREP = new Set(['captions', 'name', 'dur', 'trans', 'transDur', 'hiddenAuto', 'title', 'showTitle', 'overlays', 'ease', 'doc', 'fade', 'labels']); // doc : la copie d'une carte (docRev change avec elle)
+    const NOPREP = new Set(['captions', 'name', 'dur', 'trans', 'transDur', 'hiddenAuto', 'title', 'showTitle', 'overlays', 'ease', 'doc', 'fade', 'labels', 'params']); // params : les points ◆ des réglages qui bougent (lus à chaque image) // doc : la copie d'une carte (docRev change avec elle)
     /** ce qui oblige à refaire la préparation (pas le nom, la durée, les légendes à soi… ni ce que la préparation a trouvé : _from, _to) */
     const sig = s => JSON.stringify(Object.fromEntries(Object.entries(s).filter(([k]) => !NOPREP.has(k) && !k.startsWith('_'))));
     /** une image ; au bout de ms sans réponse (pas de réseau, site lent) : null, le dessin continue sans elle */
@@ -226,28 +247,99 @@
     function fillRange(scene, d) { if (!d) return; scene._from = Number.isFinite(num(scene.from)) ? num(scene.from) : Math.floor(d.from); scene._to = Number.isFinite(num(scene.to)) ? num(scene.to) : Math.ceil(d.to); }
     const range = s => ({...s, from: Number.isFinite(num(s.from)) ? s.from : s._from, to: Number.isFinite(num(s.to)) ? s.to : s._to});
 
+    /* ── 🎚 les réglages qui bougent (contrat animParams, en tête du fichier) ── */
+    const roundTo = (v, step, base) => { const r = base + Math.round((v - base) / step) * step; return Math.round(r * 1e6) / 1e6; };
+    /** un réglage déclaré → sa forme complète (bornes en nombres, apply par défaut : spec.o[key]) ; null s'il est mal déclaré */
+    function normParam(q) {
+        if (!q || typeof q !== 'object' || !/^[\w.-]{1,40}$/.test(String(q.key || ''))) return null;
+        const min = Number(q.min), max = Number(q.max); if (!Number.isFinite(min) || !Number.isFinite(max) || !(max > min)) return null;
+        const step = Number(q.step) > 0 ? Number(q.step) : (max - min) / 100, wrap = Number(q.wrap) > 0 ? Number(q.wrap) : 0;
+        const apply = typeof q.apply === 'function' ? q.apply : (spec, v) => ({...spec, o: {...(spec?.o || {}), [q.key]: v}});
+        const get = typeof q.get === 'function' ? q.get : spec => { const v = spec?.o?.[q.key]; return v === '' || v === null || v === undefined ? NaN : Number(v); };
+        return {...q, key: String(q.key), label: String(q.label || q.key), unit: q.unit ? String(q.unit) : '', min, max, step, wrap, apply, get,
+            default: Number.isFinite(Number(q.default)) ? Number(q.default) : min, auto: q.auto && Number(q.auto.perSecond) ? {perSecond: Number(q.auto.perSecond)} : null};
+    }
+    /** les réglages qui bougent d'un diagramme (selon sa sorte) : [] s'il n'en déclare pas */
+    function animParamsOf(spec) {
+        const L = ext.diagramRender?.KINDS?.[spec?.kind]?.animParams;
+        return Array.isArray(L) ? L.map(normParam).filter(Boolean) : [];
+    }
+    /** la valeur des points ◆ keys = [{t, v, e}] à l'avancement p (0..1) ; def sans point */
+    function paramAt(keys, p, def = 0) {
+        const ks = (Array.isArray(keys) ? keys : []).filter(k => k && Number.isFinite(Number(k.t)) && Number.isFinite(Number(k.v))).slice().sort((a, b) => a.t - b.t);
+        if (!ks.length) return def;
+        if (p <= ks[0].t) return Number(ks[0].v);
+        const last = ks[ks.length - 1]; if (p >= last.t) return Number(last.v);
+        const j = ks.findIndex(k => k.t > p), a = ks[j - 1], b = ks[j], x = clamp((p - a.t) / ((b.t - a.t) || 1), 0, 1);
+        return lerp(Number(a.v), Number(b.v), a.e === 'ease' ? easing.smooth(x) : x);
+    }
+    /** la valeur d'un réglage (normParam) à l'avancement p, local secondes dans la scène : bornée (ou en boucle), arrondie au pas ; NaN = ne rien changer */
+    function paramValue(P, keys, p, local = 0) {
+        let v;
+        if (Array.isArray(keys) && keys.length) v = paramAt(keys, p, P.default);
+        else if (P.auto) v = P.min + Math.max(0, Number(local) || 0) * P.auto.perSecond;
+        else return NaN;
+        if (P.wrap) v = P.min + (((v - P.min) % P.wrap) + P.wrap) % P.wrap;
+        else v = clamp(v, P.min, P.max);
+        v = roundTo(v, P.step, P.min);
+        if (P.wrap && v >= P.min + P.wrap - 1e-9) v = P.min;
+        return v;
+    }
+    /** {key: valeur} pour une scène « diagramme » à l'avancement p (seulement les réglages qui ont des points ◆, ou qui avancent seuls) */
+    function paramValues(scene, p, local = 0, list = null) {
+        const out = {}; (list || animParamsOf(scene?.spec)).forEach(P => { const v = paramValue(P, scene?.params?.[P.key], p, local); if (Number.isFinite(v)) out[P.key] = v; });
+        return out;
+    }
+
     /* ── diagramme ── */
+    const withTimeout = (pr, ms, fb) => Promise.race([pr, new Promise(res => setTimeout(() => res(fb), ms))]);
     async function prepDiagram(scene, st) {
         const P = ext.diagramPerso, R = ext.diagramRender; st.ok = !!(R && scene.spec);
         if (!st.ok) return;
-        const TI = P?.timeInfo?.(scene.spec);
+        // préparé comme dans Graphiques : fonds de carte chargés, données suivies relues, tuiles du fond mises dedans (data:)
+        let spec = scene.spec;
+        try {
+            const copy = JSON.parse(JSON.stringify(scene.spec)), I = ext.diagramsInternals, kr = R.KINDS?.[copy.kind]?.resolve;
+            const out = await withTimeout(I?.resolveLive ? I.resolveLive(copy) : kr ? kr(copy) : Promise.resolve(copy), 25000, null);
+            if (out && typeof out === 'object' && out.kind && out.kind !== '_missing') spec = out;
+            if (!I?.resolveLive && ext.diagramFondCarte?.isMap?.(spec) && ext.diagramFondCarte.read(spec.o || {}).tile) await withTimeout(ext.diagramFondCarte.prefetch(spec), 15000, null);
+        } catch (_) { spec = scene.spec; }
+        st.spec = spec;
+        st.params = animParamsOf(spec);
+        const TI = P?.timeInfo?.(spec);
         st.time = TI && TI.years?.length > 1 ? TI : null;
         if (st.time) { scene._from = st.time.from; scene._to = st.time.to; }
         st.rasters = new Map();
     }
     function svgSize(svg) { const m = String(svg).match(/viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"/); return m ? [Number(m[3]), Number(m[4])] : [900, 600]; }
-    async function diagramRaster(scene, st, year) {
-        const R = ext.diagramRender, key = st.time ? st.time.years.reduce((b, y) => (y <= year + 1e-9 ? y : b), st.time.years[0]) : 'all';
-        if (st.rasters.has(key)) return st.rasters.get(key);
+    /** le SVG du diagramme (année yk de timeInfo, ou 'all') avec les réglages vals, à la taille du raster, images mises dedans → {svg, w, h} */
+    async function diagramSvg(scene, st, yk, vals = null) {
+        const R = ext.diagramRender;
+        let spec = st.time && yk !== 'all' ? st.time.at(yk) : (st.spec || scene.spec);
+        for (const P of st.params || []) { if (!vals || !Number.isFinite(vals[P.key])) continue; try { const s2 = P.apply(spec, vals[P.key]); if (s2 && typeof s2 === 'object') spec = s2; } catch (e) { console.error(e); } }
+        let svg = R.svg(spec);
+        if (!/xmlns=/.test(svg)) svg = svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+        const [w, h] = svgSize(svg), k = Math.max(.25, Math.min(4, (st.W * 2) / w, 4096 / Math.max(w, h)));
+        svg = svg.replace(/<svg([^>]*?)\swidth="[^"]*"/, '<svg$1').replace(/<svg([^>]*?)\sheight="[^"]*"/, '<svg$1').replace('<svg', `<svg width="${Math.round(w * k)}" height="${Math.round(h * k)}"`);
+        return {svg: await inlineSvg(svg), w: Math.round(w * k), h: Math.round(h * k)};
+    }
+    /** pour les essais et l'export d'une image : le SVG d'une scène « diagramme » à l'avancement p (année, réglages qui bougent) */
+    async function diagramSvgAt(scene, W, H, p = 0, local = 0) {
+        const st = await prepare(scene, W, H); if (!st.ok) return null;
+        const year = yearAt(range(scene), p, st.warp), yk = st.time ? st.time.years.reduce((b, y) => (y <= year + 1e-9 ? y : b), st.time.years[0]) : 'all';
+        return {...(await diagramSvg(scene, st, yk, st.params?.length ? paramValues(scene, p, local, st.params) : null)), year: yk};
+    }
+    /** le diagramme à l'année year avec les réglages vals ({key: valeur}) → {img, w, h} ; gardé par (année, valeurs) */
+    async function diagramRaster(scene, st, year, vals = null) {
+        const R = ext.diagramRender, yk = st.time ? st.time.years.reduce((b, y) => (y <= year + 1e-9 ? y : b), st.time.years[0]) : 'all';
+        const used = (st.params || []).filter(P => vals && Number.isFinite(vals[P.key])), key = used.length ? `${yk}|${used.map(P => `${P.key}=${vals[P.key]}`).join('|')}` : String(yk);
+        if (st.rasters.has(key)) { const hit = st.rasters.get(key); st.rasters.delete(key); st.rasters.set(key, hit); return hit; } // le plus récent à la fin
         const pr = (async () => {
-            let svg = R.svg(st.time ? st.time.at(key) : scene.spec);
-            if (!/xmlns=/.test(svg)) svg = svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
-            const [w, h] = svgSize(svg), k = Math.max(1, Math.min(4, (st.W * 2) / w));
-            svg = svg.replace(/<svg([^>]*?)\swidth="[^"]*"/, '<svg$1').replace(/<svg([^>]*?)\sheight="[^"]*"/, '<svg$1').replace('<svg', `<svg width="${Math.round(w * k)}" height="${Math.round(h * k)}"`);
+            const {svg, w, h} = await diagramSvg(scene, st, yk, used.length ? vals : null);
             const img = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
-            return img ? {img, w: Math.round(w * k), h: Math.round(h * k)} : null;
+            return img ? {img, w, h} : null;
         })();
-        st.rasters.set(key, pr); if (st.rasters.size > 80) st.rasters.delete(st.rasters.keys().next().value);
+        st.rasters.set(key, pr); while (st.rasters.size > 64) st.rasters.delete(st.rasters.keys().next().value);
         return pr;
     }
 
@@ -255,7 +347,7 @@
     const inlineCache = new Map();
     /** les images « media/… » d'un SVG, mises dedans (un SVG chargé comme image ne va rien chercher dehors) */
     async function inlineSvg(svg) {
-        const refs = [...new Set([...String(svg).matchAll(/href="(media\/[^"]+)"/g)].map(m => m[1]))];
+        const refs = [...new Set([...String(svg).matchAll(/href="((?:media\/|api\.php\?)[^"]+)"/g)].map(m => m[1]))]; // les images de la base, les tuiles hors ligne
         for (const r of refs) {
             if (!inlineCache.has(r)) inlineCache.set(r, (async () => { try { const b = await (await fetch(r.replace(/&amp;/g, '&'))).blob(); return await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result)); fr.onerror = () => ok(''); fr.readAsDataURL(b); }); } catch (_) { return ''; } })());
             const d = await inlineCache.get(r); if (/^data:image\//.test(d)) svg = svg.split(`href="${r}"`).join(`href="${d}"`);
@@ -476,7 +568,7 @@
         let legend = [], epochCap = '';
         if (s.type === 'title') drawTitle(g, s, p, W, H, font);
         else if (s.type === 'image') drawImage(g, s, st, p, W, H);
-        else if (s.type === 'diagram') await drawDiagram(g, s, st, p, year, W, H, proj);
+        else if (s.type === 'diagram') await drawDiagram(g, s, st, p, year, W, H, proj, local);
         else if (s.type === 'vectormap') await drawVectorMap(g, s, st, p, year, W, H, proj);
         else if (s.type === 'house') { const r = await drawHouse(g, s, st, p, W, H, proj); year = Number.isFinite(r.year) ? r.year : NaN; epochCap = r.cap || ''; }
         else if (s.type === 'migrations') legend = drawMigrations(g, s, st, p, year, W, H, font);
@@ -531,12 +623,13 @@
         g.save(); g.translate(W / 2, H / 2); g.scale(c.z, c.z); g.translate(-W / 2 + (.5 - c.x) * W * .4, -H / 2 + (.5 - c.y) * H * .4); g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); g.restore();
         if (s.text) drawCaption(g, s.text, W, H, FONT.system, {});
     }
-    async function drawDiagram(g, s, st, p, year, W, H, proj) {
+    async function drawDiagram(g, s, st, p, year, W, H, proj, local = 0) {
         g.fillStyle = s.bg || '#ffffff'; g.fillRect(0, 0, W, H);
         if (!st.ok) { text(g, T('Diagramme introuvable'), W / 2, H / 2, {size: H * .04, align: 'center', color: '#333', font: fontOf(proj)}); return; }
         const pad = Math.round(Math.min(W, H) * .05), top = s.title && s.showTitle !== false ? H * .11 : pad;
+        const vals = st.params?.length ? paramValues(s, p, local, st.params) : null; // 🎚 les réglages qui bougent, à cet instant
         const draw = async (y, alpha) => {
-            const r = await diagramRaster(s, st, y); if (!r) return;
+            const r = await diagramRaster(s, st, y, vals); if (!r) return;
             const k = Math.min((W - pad * 2) / r.w, (H - top - pad) / r.h), w = r.w * k, h = r.h * k, x = (W - w) / 2, yy = top + (H - top - pad - h) / 2;
             const c = camAt(s.cam, p), [sx, sy, sw, sh] = camRect(c, r.w, r.h);
             g.globalAlpha = alpha; g.drawImage(r.img, sx, sy, sw, sh, x, yy, w, h); g.globalAlpha = 1;
@@ -672,6 +765,6 @@
         });
     }
 
-    ext.animRender = {mapYears, houseAt, epochLabel, epochYear, FORMATS, sizeOf, scenesAt, totalDur, durOf, yearAt, makeWarp, camAt, camRect, prepare, drawFrame, autoCaptions, raceData, pyramidData, lineData, fanData, easing, loadPeople, indexPeople, PALETTE, FONT, range, clearCache: (all = true) => { cache.clear(); if (all) { people = null; bgCache.clear(); tileCache.clear(); } }};
+    ext.animRender = {animParamsOf, paramAt, paramValue, paramValues, diagramSvgAt, mapYears, houseAt, epochLabel, epochYear, FORMATS, sizeOf, scenesAt, totalDur, durOf, yearAt, makeWarp, camAt, camRect, prepare, drawFrame, autoCaptions, raceData, pyramidData, lineData, fanData, easing, loadPeople, indexPeople, PALETTE, FONT, range, clearCache: (all = true) => { cache.clear(); if (all) { people = null; bgCache.clear(); tileCache.clear(); } }};
     if (typeof module === 'object' && module.exports) module.exports = ext.animRender;
 })();

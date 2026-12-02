@@ -57,14 +57,26 @@ function dac_bool(array $q, string $k, bool $def): bool
 /** tous les réglages, vérifiés */
 function dac_clean(array $q): array
 {
-    $what = dac_enum($q, 'what', DAC_WHAT, 'persons', 'Je ne sais pas compter cela.');
-    $by = dac_enum($q, 'by', DAC_BY[$what], $what === 'places' ? 'county' : ($what === 'media' ? 'mtype' : 'last_name'), 'Ce regroupement ne va pas avec ce qu’on compte.');
+    $rawWhat = dgo_scalar($q, 'what');
+    $what = dac_is_measure($rawWhat) ? $rawWhat : dac_enum($q, 'what', DAC_WHAT, 'persons', 'Je ne sais pas compter cela.'); // le catalogue commun (plus bas)
+    $byList = dac_is_measure($what) ? dac_measure_by($what) : DAC_BY[$what];
+    $by = dac_enum($q, 'by', $byList, $what === 'places' ? 'county' : ($what === 'media' ? 'mtype' : (dac_is_measure($what) && !in_array('last_name', $byList, true) ? 'county' : 'last_name')), 'Ce regroupement ne va pas avec ce qu’on compte.');
     $series = dac_enum($q, 'series', ['', 'sex', 'century', 'branch', 'generation', 'county', 'country'], '', 'Séries inconnues.'); // branche, génération, lieu : aussi pour les petits multiples (⚙️ Personnaliser)
     if ($series === 'sex' && in_array($what, ['places', 'media', 'marriages', 'families'], true)) { dgo_bad('Une série par sexe ne va pas avec ce qu’on compte.'); }
     if ($series !== '' && $series === $by) { $series = ''; }
-    $unit = dac_enum($q, 'unit', ['count', 'pct', 'avg', 'median'], 'count', 'Unité inconnue.');
+    $unit = dac_enum($q, 'unit', ['count', 'pct', 'avg', 'median', 'share', 'sum'], 'count', 'Unité inconnue.');
     $value = dac_enum($q, 'value', ['age_death', 'age_marriage', 'kids', 'age_first_child'], '', 'Valeur inconnue.');
-    if (in_array($unit, ['avg', 'median'], true)) {
+    $mval = mb_substr(preg_replace('/[\x00-\x1f\x7f]/u', '', dgo_scalar($q, 'mval')) ?? '', 0, 80);
+    $cert = dac_enum($q, 'cert', ['', 'probable', 'proved'], '', 'Certitude inconnue.');
+    if (dac_is_measure($what)) {
+        $mu = dac_measure($what)[1]; // une mesure du catalogue a son unité : une moyenne reste une moyenne
+        if ($mu !== 'count') { $unit = $mu === 'sum' ? 'count' : $mu; } elseif (!in_array($unit, ['count', 'pct'], true)) { $unit = 'count'; }
+        $value = '';
+        $need = dac_measure($what)[3];
+        if (in_array($need, ['surname', 'firstname', 'trade'], true) && trim($mval) === '') { dgo_bad('Écris la valeur à compter (un nom, un prénom, un métier).'); }
+        if ($need === 'gen' && !preg_match('/^\d{1,2}$/', trim($mval))) { dgo_bad('Écris le numéro de la génération (1 = la personne de départ, 2 = ses parents…).'); }
+    } elseif (in_array($unit, ['share', 'sum'], true)) { dgo_bad('Unité inconnue.'); } // une part (oui ÷ tous), un solde : seulement pour les mesures du catalogue
+    if (!dac_is_measure($what) && in_array($unit, ['avg', 'median'], true)) {
         if (!DAC_VALUES[$what]) { dgo_bad('Pas de moyenne possible pour ce qu’on compte.'); }
         if ($value === '') { $value = DAC_VALUES[$what][0]; }
         if (!in_array($value, DAC_VALUES[$what], true)) { dgo_bad('Cette valeur ne va pas avec ce qu’on compte.'); }
@@ -83,6 +95,7 @@ function dac_clean(array $q): array
     return ['what' => $what, 'by' => $by, 'series' => $series, 'unit' => $unit, 'value' => $value, 'limit' => $limit, 'rules' => $rules, 'match' => dgo_scalar($q, 'match') === 'any' ? 'any' : 'all',
         'sort' => dac_enum($q, 'sort', ['', 'big', 'small', 'az', 'za', 'natural'], '', 'Tri inconnu.'),
         'others' => dac_bool($q, 'others', true), 'empty' => dac_bool($q, 'empty', false), 'distinct' => dac_bool($q, 'distinct', false),
+        'mval' => trim($mval), 'cert' => $cert, 'out' => dac_enum($q, 'out', ['', 'items'], '', 'Sortie inconnue.'),
         'opts' => dgo_clean($q)];
 }
 
@@ -182,6 +195,7 @@ function dac_gen_label(int $g, bool $up): string
 function diagram_app_count(PDO $pdo, array $q): array
 {
     $t0 = microtime(true);
+    if (dgo_scalar($q, 'meta') === '1') { return dac_meta($pdo); }
     $c = dac_clean($q); $o = $c['opts']; $what = $c['what']; $by = $c['by'];
     $keep = dgo_people($pdo, $o);
     if ($c['rules']) { // « ＋ Critère » : les personnes qui répondent aux critères, croisées avec le groupe
@@ -196,11 +210,28 @@ function diagram_app_count(PDO $pdo, array $q): array
     $P = dac_people($pdo); $PL = dac_places($pdo);
     $inPop = static fn(int $p) => $p > 0 && isset($P[$p]) && ($keep === null || isset($keep[$p]));
     $inYear = static fn(?array $d) => ($o['from'] === null && $o['to'] === null) || ($d && ($o['from'] === null || $d[0] >= $o['from']) && ($o['to'] === null || $d[0] <= $o['to']));
+    $isM = dac_is_measure($what);
+    if ($isM) { // le catalogue : jamais un vivant ni une fiche confidentielle (mêmes règles que les cartes, cp_hidden)
+        require_once __DIR__ . '/cartes_plus.php';
+        if (!function_exists('gedcom_share_hidden')) { require_once __DIR__ . '/gedcom.php'; } // sinon cp_hidden() ne cache personne (appel depuis diagram_geo)
+        $hidden = cp_hidden($pdo); $inPop0 = $inPop;
+        $inPop = static fn(int $p) => $inPop0($p) && !isset($hidden[$p]);
+    }
 
     // chaque chose comptée : [personnes, date, lieu, personne qui donne nom/sexe/métier, extra]
     $items = [];
     $add = static function (array $who, ?array $d, int $pl, int $ref, array $x = []) use (&$items) { $items[] = ['who' => $who, 'd' => $d, 'pl' => $pl, 'ref' => $ref, 'x' => $x]; };
-    if ($what === 'persons' || $what === 'births' || $what === 'deaths') {
+    if ($isM) {
+        $items = dac_measure_items($pdo, $what, $c, $o, $inPop, $inYear, $P);
+        $sx = dgo_scalar($q, 'msex'); // le sexe (ET) : hommes, femmes
+        if (in_array($sx, ['male', 'female'], true)) { $items = array_values(array_filter($items, static fn($it) => ($P[$it['ref']]['g'] ?? '') === $sx)); }
+        if ($c['out'] === 'items') { // pour les cartes : chaque chose comptée, avec son lieu
+            $rows = []; foreach ($items as $it) { if ($it['pl'] > 0) { $rows[] = [$it['ref'], $it['pl'], $it['d'][0] ?? null, $it['x']['v'] ?? null, $it['x']['w'] ?? 1]; } }
+            $rows = array_slice($rows, 0, 60000);
+            $places = cp_places($pdo, array_column($rows, 1));
+            return ['items' => $rows, 'places' => $places, 'people' => cp_people($pdo, array_slice(array_column($rows, 0), 0, 20000)), 'unit' => $c['unit'], 'what' => $what, 'counted' => count($items), 'ms' => (int) round((microtime(true) - $t0) * 1000)];
+        }
+    } elseif ($what === 'persons' || $what === 'births' || $what === 'deaths') {
         foreach ($P as $id => $p) {
             if (!$inPop($id)) { continue; }
             if ($what === 'deaths') { if (!$p['d'] && !$p['dp'] && $p['dr'] === 9) { continue; } if (!$inYear($p['d'])) { continue; } $add([$id], $p['d'], $p['dp'], $id); continue; }
@@ -288,7 +319,8 @@ function diagram_app_count(PDO $pdo, array $q): array
         if (preg_match('/^-?\d+/', $k, $m)) { return (float) $m[0]; }
         return 0;
     };
-    $valOf = static function (array $it) use ($P, $c, $what, $ageOf): ?float {
+    $valOf = static function (array $it) use ($P, $c, $what, $ageOf, $isM): ?float {
+        if ($isM) { return isset($it['x']['v']) ? (float) $it['x']['v'] : null; } // la valeur de la mesure (âge, enfants, a signé)
         if ($c['value'] === 'kids') { return (float) ($it['x']['kids'] ?? ($P[$it['ref']]['kids'] ?? 0)); }
         if ($c['value'] === 'age_first_child') { $p = $P[$it['ref']] ?? null; if (!$p || !$p['b'] || !$p['fc']) { return null; } $a = dchf_age($p['b'], $p['fc']); return $a === null || $a < 10 ? null : (float) $a; }
         if ($c['value'] === 'age_marriage') {
@@ -299,7 +331,7 @@ function diagram_app_count(PDO $pdo, array $q): array
     };
 
     // regrouper : groupe → série → [nombre, valeurs, personnes vues]
-    $groups = []; $seriesTot = []; $counted = 0; $avg = in_array($c['unit'], ['avg', 'median'], true);
+    $groups = []; $seriesTot = []; $counted = 0; $avg = in_array($c['unit'], ['avg', 'median', 'share'], true);
     foreach ($items as $it) {
         $k = $keyOf($it, $by);
         if ($k === '' && !$c['empty']) { continue; }
@@ -310,7 +342,7 @@ function diagram_app_count(PDO $pdo, array $q): array
         if ($g === null) { $g = ['n' => 0, 'v' => [], 'seen' => [], 'ids' => []]; }
         foreach ($it['who'] as $wid) { if (count($g['ids']) < 400) { $g['ids'][$wid] = true; } } // pour le clic : la liste des personnes
         if ($c['distinct'] && in_array($what, ['baptisms', 'burials', 'events'], true)) { $pid = $it['who'][0] ?? 0; if (isset($g['seen'][$pid])) { unset($g); continue; } $g['seen'][$pid] = true; }
-        $g['n']++; if ($avg) { $g['v'][] = $v; }
+        $g['n'] += $it['x']['w'] ?? 1; if ($avg) { $g['v'][] = $v; } // un poids : −1 / +1 pour le solde arrivées − départs
         unset($g);
         $seriesTot[$s] = ($seriesTot[$s] ?? 0) + 1; $counted++;
     }
@@ -349,7 +381,7 @@ function diagram_app_count(PDO $pdo, array $q): array
     // l'unité
     $total = $counted;
     $num = static function (array $x) use ($c, $total): float {
-        return match ($c['unit']) { 'pct' => $total ? round($x['n'] / $total * 100, 1) : 0.0, 'avg', 'median' => round(dac_stat($x['v'], $c['unit']), 1), default => (float) $x['n'] };
+        return match ($c['unit']) { 'pct' => $total ? round($x['n'] / $total * 100, 1) : 0.0, 'avg', 'median', 'share' => round(dac_stat($x['v'], $c['unit']), 1), default => (float) $x['n'] };
     };
     $out = [];
     foreach ($rows as $r) {
@@ -360,7 +392,7 @@ function diagram_app_count(PDO $pdo, array $q): array
         $all = ['n' => $r['n'], 'v' => []]; foreach ($r['s'] as $x) { array_push($all['v'], ...$x['v']); }
         $out[] = ['label' => $label, 'value' => $num($all), 'values' => $vals, 'ids_s' => empty($r['other']) ? array_map(static fn($s) => $idsOf($r['s'][$s] ?? null), $seriesNames) : []];
     }
-    $unitLabel = match ($c['unit']) { 'pct' => '%', 'avg', 'median' => $c['value'] === 'kids' ? 'enfants' : 'ans', default => '' };
+    $unitLabel = match ($c['unit']) { 'pct', 'share' => '%', 'avg', 'median' => $isM ? (in_array($what, ['fam_kids', 'kids_woman'], true) ? 'enfants' : 'ans') : ($c['value'] === 'kids' ? 'enfants' : 'ans'), default => '' };
     return ['rows' => $out, 'series' => $c['series'] === '' ? [] : array_values($seriesNames), 'total' => $total, 'counted' => $counted,
         'unit' => $c['unit'], 'unit_label' => $unitLabel, 'what' => $what, 'by' => $by, 'people' => $keep === null ? count($P) : count(array_intersect_key($keep, $P)), 'ms' => (int) round((microtime(true) - $t0) * 1000)];
 }
@@ -389,5 +421,318 @@ function dac_stat(array $v, string $unit): float
 {
     if (!$v) { return 0.0; }
     if ($unit === 'median') { sort($v); $n = count($v); return $n % 2 ? (float) $v[intdiv($n, 2)] : ($v[$n / 2 - 1] + $v[$n / 2]) / 2; }
+    if ($unit === 'share') { return array_sum($v) / count($v) * 100; } // une part : la moyenne de 0 et de 1, en %
     return array_sum($v) / count($v);
+}
+
+/* ═════════ Le catalogue « Ce qu'on compte » commun à tous les diagrammes (cartes comprises) ═════════
+ * Une seule liste, lue par assets/js/heritage-diagram-options.js (DGO.MESURES) : chaque mesure dit son groupe, son unité
+ * (count nombre, avg moyenne, median médiane, share part en %), où elle se place (lieu de l'événement, de naissance, de décès…)
+ * et si elle demande une personne (dg_root) ou une valeur (mval : un nom, un prénom, un métier, une génération, un secteur).
+ * Une passe de lecture par mesure ; jamais un vivant ni une fiche confidentielle (cp_hidden, comme lib/cartes_plus*.php).
+ * Filtres communs (ET) : le groupe et la période (dg_*), « ＋ Critère » (rules, « pas » = sauf), le sexe (msex),
+ * la certitude minimale (cert : probable, proved — lib/cartes_plus4.php, cp4_level).
+ * out=items : chaque chose comptée avec son lieu [personne, lieu, année, valeur, poids] et la position des lieux (pour les cartes).
+ * meta=1 : les sortes d'événements de la base (les nouvelles apparaissent seules), noms, prénoms, métiers, secteurs. */
+const DAC_MEASURES = [
+    // clé => [groupe, unité, placé au lieu de…, il faut… (''|person|surname|firstname|trade|sector|gen), regroupements]
+    'ev_marc' => ['events', 'count', 'event', '', 'event'], 'ev_div' => ['events', 'count', 'event', '', 'event'],
+    'ev_resi' => ['events', 'count', 'event', '', 'event'], 'ev_cens' => ['events', 'count', 'event', '', 'event'],
+    'ev_occu' => ['events', 'count', 'event', '', 'event'], 'ev_milt' => ['events', 'count', 'event', '', 'event'],
+    'ev_emig' => ['events', 'count', 'event', '', 'event'], 'ev_immi' => ['events', 'count', 'event', '', 'event'],
+    'ev_natu' => ['events', 'count', 'event', '', 'event'], 'ev_will' => ['events', 'count', 'event', '', 'event'],
+    'p_death' => ['persons', 'count', 'death', '', 'person'], 'p_life' => ['persons', 'count', 'life', '', 'person'],
+    'p_men' => ['persons', 'count', 'birth', '', 'person'], 'p_women' => ['persons', 'count', 'birth', '', 'person'],
+    'p_infant' => ['persons', 'count', 'death', '', 'person'], 'p_cent' => ['persons', 'count', 'death', '', 'person'],
+    'p_anc' => ['persons', 'count', 'birth', 'person', 'person'], 'p_pat' => ['persons', 'count', 'birth', 'person', 'person'],
+    'p_mat' => ['persons', 'count', 'birth', 'person', 'person'], 'p_desc' => ['persons', 'count', 'birth', 'person', 'person'],
+    'p_gen' => ['persons', 'count', 'birth', 'gen', 'person'], 'p_surname' => ['persons', 'count', 'birth', 'surname', 'person'],
+    'p_first' => ['persons', 'count', 'birth', 'firstname', 'person'],
+    'mv_dep' => ['moves', 'count', 'birth', '', 'person'], 'mv_arr' => ['moves', 'count', 'death', '', 'person'],
+    'mv_stay' => ['moves', 'count', 'birth', '', 'person'], 'mv_net' => ['moves', 'sum', 'both', '', 'place'],
+    'fam_couples' => ['families', 'count', 'marriage', '', 'family'], 'fam_kids' => ['families', 'avg', 'marriage', '', 'family'],
+    'fam_mixed' => ['families', 'count', 'marriage', '', 'family'],
+    'age_death' => ['ages', 'avg', 'death', '', 'person'], 'age_death_med' => ['ages', 'median', 'death', '', 'person'],
+    'age_marr1' => ['ages', 'avg', 'marriage', '', 'person'], 'age_gap' => ['ages', 'avg', 'marriage', '', 'family'],
+    'kids_woman' => ['ages', 'avg', 'birth', '', 'person'], 'signed' => ['ages', 'share', 'event', '', 'person'],
+    'r_sources' => ['research', 'count', 'event', '', 'person'], 'r_transcribed' => ['research', 'count', 'event', '', 'person'],
+    'r_media' => ['research', 'count', 'event', '', 'person'], 'r_nosource' => ['research', 'count', 'birth', '', 'person'],
+    'r_registers' => ['research', 'count', 'place', '', 'place'], 'r_proof' => ['research', 'count', 'event', '', 'person'],
+    'tr_sector' => ['trades', 'count', 'event', 'sector', 'person'], 'tr_one' => ['trades', 'count', 'event', 'trade', 'person'],
+];
+/** les balises (et mots des libellés) de chaque sorte d'événement du catalogue */
+const DAC_EV_TAGS = [
+    'ev_marc' => [['MARC', 'MARS', 'MARL'], '/contrat|convention/u'], 'ev_div' => [['DIV', 'DIVF', 'ANUL'], '/divorce/u'],
+    'ev_resi' => [['RESI'], ''], 'ev_cens' => [['CENS'], ''], 'ev_occu' => [['OCCU'], ''],
+    'ev_milt' => [['_MILT', '_MILTID'], '/milit|conscri|incorporation|recrutement|matricule/u'], 'ev_emig' => [['EMIG'], '/émigr|emigr/u'],
+    'ev_immi' => [['IMMI'], '/immigr/u'], 'ev_natu' => [['NATU'], '/naturalis/u'], 'ev_will' => [['WILL', 'PROB'], '/testament|succession|inventaire après/u'],
+];
+/** les balises déjà comptées par une mesure fixe (le reste apparaît comme « sorte d'événement de ma base ») */
+const DAC_FIXED_TAGS = ['BIRT', 'CHR', 'BAPM', 'DEAT', 'BURI', 'CREM', 'MARR', 'MARC', 'MARS', 'MARL', 'DIV', 'DIVF', 'ANUL', 'RESI', 'CENS', 'OCCU', '_MILT', '_MILTID', 'EMIG', 'IMMI', 'NATU', 'WILL', 'PROB'];
+const DAC_PLACE_BY = ['commune', 'county', 'state', 'country', 'century', 'decade', 'year', 'none'];
+
+/** est-ce une mesure du catalogue (ou une sorte d'événement de la base « type:12 ») ? */
+function dac_is_measure(string $what): bool
+{
+    return isset(DAC_MEASURES[$what]) || (bool) preg_match('/^type:\d{1,9}$/', $what);
+}
+
+/** la fiche d'une mesure : [groupe, unité, placé, il faut, regroupements] */
+function dac_measure(string $what): array
+{
+    return DAC_MEASURES[$what] ?? ['events', 'count', 'event', '', 'event'];
+}
+
+/** les regroupements possibles d'une mesure */
+function dac_measure_by(string $what): array
+{
+    $k = dac_measure($what)[4];
+    return match ($k) { 'event' => [...DAC_PERSON_BY, 'type'], 'family' => DAC_BY['families'], 'place' => DAC_PLACE_BY, default => DAC_PERSON_BY };
+}
+
+/** les sortes d'événements de la base : id → [balise, libellé, scope] */
+function dac_event_types(PDO $pdo): array
+{
+    static $memo = null;
+    if ($memo !== null) { return $memo; }
+    $memo = [];
+    foreach ($pdo->query('SELECT id, COALESCE(gedcom_tag,\'\') AS tag, label, scope FROM event_types') as $t) { $memo[(int) $t['id']] = [strtoupper(trim((string) $t['tag'])), trim((string) $t['label']), (string) $t['scope']]; }
+    return $memo;
+}
+
+/** les sortes d'événements d'une mesure « ev_* » ou « type:12 » */
+function dac_type_ids(PDO $pdo, string $what): array
+{
+    $T = dac_event_types($pdo);
+    if (preg_match('/^type:(\d+)$/', $what, $m)) { return isset($T[(int) $m[1]]) ? [(int) $m[1]] : [0]; }
+    [$tags, $re] = DAC_EV_TAGS[$what] ?? [[], ''];
+    $ids = [];
+    foreach ($T as $id => [$tag, $label]) { if (in_array($tag, $tags, true) || ($re !== '' && preg_match($re, mb_strtolower($label)))) { $ids[] = $id; } }
+    return $ids ?: [0];
+}
+
+/** la solidité de chaque événement (dossiers de preuve, qualité des sources, « doute ») : id → proved|probable|supposed|unsourced|refuted */
+function dac_cert_levels(PDO $pdo): array
+{
+    static $memo = null;
+    if ($memo !== null) { return $memo; }
+    require_once __DIR__ . '/cartes_plus4.php';
+    $quals = []; $cases = [];
+    foreach ($pdo->query("SELECT entity_id, quality FROM source_links WHERE entity_type='event'") as $r) { $v = trim((string) $r['quality']); $quals[(int) $r['entity_id']][] = preg_match('/^[0-3]$/', $v) ? (int) $v : null; }
+    try { foreach ($pdo->query("SELECT event_id, certainty FROM proof_cases WHERE deleted_at='' AND event_id IS NOT NULL AND certainty<>'tocheck' ORDER BY updated_at, id") as $r) { $cases[(int) $r['event_id']] = (string) $r['certainty']; } } catch (Throwable $_) {}
+    $memo = [];
+    foreach ($pdo->query('SELECT id, fact_confidence FROM events') as $e) { $id = (int) $e['id']; $memo[$id] = cp4_level($cases[$id] ?? null, $quals[$id] ?? [], (string) $e['fact_confidence'])[0]; }
+    return $memo;
+}
+
+/** la certitude d'un événement est-elle assez bonne ? ('' = tout) */
+function dac_cert_ok(PDO $pdo, string $cert, int $eventId): bool
+{
+    if ($cert === '' || $eventId <= 0) { return true; }
+    $lvl = dac_cert_levels($pdo)[$eventId] ?? 'unsourced';
+    return $cert === 'proved' ? $lvl === 'proved' : in_array($lvl, ['proved', 'probable'], true);
+}
+
+/** le meilleur événement de naissance et de décès de chaque personne (pour la certitude des mesures « personnes ») : id → [naissance, décès] */
+function dac_vital_events(PDO $pdo): array
+{
+    static $memo = null;
+    if ($memo !== null) { return $memo; }
+    $memo = []; $rank = ['BIRT' => 0, 'CHR' => 1, 'BAPM' => 2, 'DEAT' => 0, 'BURI' => 1, 'CREM' => 2]; $best = [];
+    foreach ($pdo->query("SELECT e.id, e.person_id, t.gedcom_tag AS tag FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id IS NOT NULL AND t.gedcom_tag IN ('BIRT','CHR','BAPM','DEAT','BURI','CREM')") as $e) {
+        $p = (int) $e['person_id']; $i = in_array($e['tag'], ['BIRT', 'CHR', 'BAPM'], true) ? 0 : 1; $r = $rank[$e['tag']];
+        if (!isset($best[$p][$i]) || $r < $best[$p][$i]) { $best[$p][$i] = $r; $memo[$p][$i] = (int) $e['id']; }
+    }
+    return $memo;
+}
+
+/** les choses comptées d'une mesure du catalogue : [{who, d, pl, ref, x: {v?, w?, type?, eid?}}] */
+function dac_measure_items(PDO $pdo, string $what, array $c, array $o, callable $inPop, callable $inYear, array $P): array
+{
+    $items = [];
+    $add = static function (array $who, ?array $d, int $pl, int $ref, array $x = []) use (&$items) { $items[] = ['who' => $who, 'd' => $d, 'pl' => $pl, 'ref' => $ref, 'x' => $x]; };
+    $cert = $c['cert']; $mval = $c['mval']; $fold = static fn(string $s) => cp_fold($s);
+    $vital = $cert !== '' ? dac_vital_events($pdo) : [];
+    $certP = static fn(int $p, int $i) => $cert === '' || dac_cert_ok($pdo, $cert, $vital[$p][$i] ?? 0);
+    $PL = dac_places($pdo);
+    $samePlace = static fn(int $a, int $b) => $a === $b || ($fold($PL[$a]['commune'] ?? "\0a") === $fold($PL[$b]['commune'] ?? "\0b") && ($PL[$a]['county'] ?? '') === ($PL[$b]['county'] ?? ''));
+    $ageAtDeath = static fn(array $p) => $p['b'] && $p['d'] ? dchf_age($p['b'], $p['d']) : null;
+    $kind = dac_measure($what)[0];
+
+    if (str_starts_with($what, 'ev_') || str_starts_with($what, 'type:')) {
+        $ids = implode(',', array_map('intval', dac_type_ids($pdo, $what))); $F = dac_marriages($pdo); $T = dac_event_types($pdo);
+        foreach ($pdo->query("SELECT e.id, e.person_id, e.family_id, e.sort_date, e.year, e.place_id, e.event_type_id FROM events e WHERE e.event_type_id IN ($ids)") as $e) {
+            $who = $e['person_id'] ? [(int) $e['person_id']] : (isset($F[(int) $e['family_id']]) ? array_values(array_filter([$F[(int) $e['family_id']]['p1'], $F[(int) $e['family_id']]['p2']])) : []);
+            if (!$who || count(array_filter($who, $inPop)) !== count($who)) { continue; } // un vivant ou une fiche confidentielle dans l'événement : pas compté
+            $d = dchf_date($e['sort_date'], $e['year']); if (!$inYear($d) || !dac_cert_ok($pdo, $cert, (int) $e['id'])) { continue; }
+            $add($who, $d, (int) $e['place_id'], $who[0], ['type' => mb_substr($T[(int) $e['event_type_id']][1] ?? '', 0, 60), 'eid' => (int) $e['id']]);
+        }
+        return $items;
+    }
+    if ($kind === 'persons' || in_array($what, ['mv_dep', 'mv_arr', 'mv_stay', 'mv_net', 'age_death', 'age_death_med', 'kids_woman', 'r_nosource'], true)) {
+        $set = null;
+        if (in_array($what, ['p_anc', 'p_pat', 'p_mat', 'p_desc', 'p_gen'], true)) {
+            $root = dgn_root($pdo, $o['root']);
+            $set = !$root ? [] : match ($what) { 'p_desc' => dgo_walk($pdo, $root, 0, false), 'p_pat' => dgo_branch($pdo, $root, 0, true), 'p_mat' => dgo_branch($pdo, $root, 0, false), default => dgo_walk($pdo, $root, 0, true) };
+            if ($what === 'p_gen') { $g = (int) $mval; $set = array_filter($set, static fn($x) => $x === $g); }
+        }
+        $resi = [];
+        if ($what === 'p_life') {
+            foreach ($pdo->query("SELECT e.person_id, e.place_id, e.sort_date, e.year FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE t.gedcom_tag IN ('RESI','CENS') AND e.person_id IS NOT NULL AND e.place_id IS NOT NULL ORDER BY COALESCE(NULLIF(e.sort_date,''),'0000'), e.id") as $r) { $resi[(int) $r['person_id']] = [(int) $r['place_id'], dchf_date($r['sort_date'], $r['year'])]; }
+        }
+        $mv = $fold($mval);
+        foreach ($P as $id => $p) {
+            if (!$inPop($id) || ($set !== null && !isset($set[$id]))) { continue; }
+            $sex = $p['g'];
+            switch ($what) {
+                case 'p_death': if (!$p['d'] && !$p['dp']) { break; } if ($inYear($p['d']) && $certP($id, 1)) { $add([$id], $p['d'], $p['dp'], $id); } break;
+                case 'p_life': { [$pl, $d] = $resi[$id] ?? [$p['bp'], $p['b']]; if ($pl && $inYear($d)) { $add([$id], $d, $pl, $id); } break; }
+                case 'p_men': case 'p_women': if ($sex !== ($what === 'p_men' ? 'male' : 'female') || (!$p['b'] && !$p['bp'])) { break; } if ($inYear($p['b']) && $certP($id, 0)) { $add([$id], $p['b'], $p['bp'], $id); } break;
+                case 'p_infant': case 'p_cent': { $a = $ageAtDeath($p); if ($a === null || ($what === 'p_infant' ? $a >= 5 : $a < 100)) { break; } if ($inYear($p['d']) && $certP($id, 1)) { $add([$id], $p['d'], $p['dp'], $id, ['v' => (float) $a]); } break; }
+                case 'p_surname': if ($mv === '' || $fold($p['last']) !== $mv) { break; } if ($inYear($p['b'])) { $add([$id], $p['b'], $p['bp'], $id); } break;
+                case 'p_first': if ($mv === '' || !in_array($mv, array_map($fold, preg_split('/[\s,-]+/u', $p['first']) ?: []), true)) { break; } if ($inYear($p['b'])) { $add([$id], $p['b'], $p['bp'], $id); } break;
+                case 'mv_dep': case 'mv_arr': case 'mv_stay': case 'mv_net': {
+                    if (!$p['bp'] || !$p['dp']) { break; }
+                    $same = $samePlace($p['bp'], $p['dp']);
+                    if ($what === 'mv_stay') { if ($same && $inYear($p['b'])) { $add([$id], $p['b'], $p['bp'], $id); } break; }
+                    if ($same) { break; }
+                    if (($what === 'mv_dep' || $what === 'mv_net') && $inYear($p['b'])) { $add([$id], $p['b'], $p['bp'], $id, $what === 'mv_net' ? ['w' => -1] : []); }
+                    if (($what === 'mv_arr' || $what === 'mv_net') && $inYear($p['d'])) { $add([$id], $p['d'], $p['dp'], $id, $what === 'mv_net' ? ['w' => 1] : []); }
+                    break;
+                }
+                case 'age_death': case 'age_death_med': { $a = $ageAtDeath($p); if ($a === null || !$inYear($p['d']) || !$certP($id, 1)) { break; } $add([$id], $p['d'], $p['dp'], $id, ['v' => (float) $a]); break; }
+                case 'kids_woman': if ($sex !== 'female' || $p['unions'] < 1 || !$inYear($p['b'])) { break; } $add([$id], $p['b'], $p['bp'], $id, ['v' => (float) $p['kids']]); break;
+                case 'r_nosource': if (!$p['src'] && $inYear($p['b'])) { $add([$id], $p['b'], $p['bp'], $id); } break;
+                default: if ((!$p['b'] && !$p['bp']) || !$inYear($p['b']) || !$certP($id, 0)) { break; } $add([$id], $p['b'], $p['bp'], $id); // p_anc, p_pat, p_mat, p_desc, p_gen
+            }
+        }
+        return $items;
+    }
+    if (in_array($what, ['fam_couples', 'fam_kids', 'fam_mixed', 'age_marr1', 'age_gap'], true)) {
+        $first = [];
+        if ($what === 'age_marr1') { foreach (dac_marriages($pdo) as $f) { if (!$f['d']) { continue; } foreach ([$f['p1'], $f['p2']] as $x) { if ($x && (!isset($first[$x]) || $f['d'] < $first[$x]['d'])) { $first[$x] = $f; } } } }
+        if ($what === 'age_marr1') {
+            foreach ($first as $x => $f) { $p = $P[$x] ?? null; if (!$p || !$p['b'] || !$inPop($x) || !$inYear($f['d'])) { continue; } $a = dchf_age($p['b'], $f['d']); if ($a === null || $a < 12) { continue; } $add([$x], $f['d'], $f['pl'], $x, ['v' => (float) $a]); }
+            return $items;
+        }
+        foreach (dac_marriages($pdo) as $f) {
+            if (!$f['has'] || !$f['p1'] || !$f['p2'] || !$inPop($f['p1']) || !$inPop($f['p2']) || !$inYear($f['d'])) { continue; }
+            $a = $P[$f['p1']] ?? null; $b = $P[$f['p2']] ?? null; if (!$a || !$b) { continue; }
+            $husband = $a['g'] !== 'female' ? $f['p1'] : $f['p2'];
+            if ($what === 'fam_mixed') { if (!$a['bp'] || !$b['bp'] || $samePlace($a['bp'], $b['bp'])) { continue; } $add([$f['p1'], $f['p2']], $f['d'], $f['pl'], $husband); continue; }
+            if ($what === 'fam_kids') { $add([$f['p1'], $f['p2']], $f['d'], $f['pl'], $husband, ['v' => (float) $f['kids'], 'kids' => $f['kids']]); continue; }
+            if ($what === 'age_gap') { if (!$a['b'] || !$b['b']) { continue; } $add([$f['p1'], $f['p2']], $f['d'], $f['pl'], $husband, ['v' => (float) abs($a['b'][0] - $b['b'][0])]); continue; }
+            $add([$f['p1'], $f['p2']], $f['d'], $f['pl'], $husband, ['kids' => $f['kids']]);
+        }
+        return $items;
+    }
+    if ($what === 'signed') {
+        $cols = array_column($pdo->query('PRAGMA table_info(events)')->fetchAll(), 'name'); if (!in_array('signed1', $cols, true)) { return []; }
+        foreach ($pdo->query("SELECT e.id, e.scope, e.person_id, e.place_id, e.year, e.sort_date, e.signed1, e.signed2, f.partner1_id, f.partner2_id FROM events e LEFT JOIN families f ON f.id=e.family_id WHERE e.signed1 IS NOT NULL OR e.signed2 IS NOT NULL") as $e) {
+            $d = dchf_date($e['sort_date'], $e['year']); if (!$inYear($d) || !dac_cert_ok($pdo, $cert, (int) $e['id'])) { continue; }
+            $pairs = $e['scope'] === 'family' ? [[(int) $e['partner1_id'], $e['signed1']], [(int) $e['partner2_id'], $e['signed2']]] : [[(int) $e['person_id'], $e['signed1']]];
+            foreach ($pairs as [$pid, $s]) { if ($s === null || $s === '' || !$inPop($pid)) { continue; } $add([$pid], $d, (int) $e['place_id'], $pid, ['v' => (int) $s ? 1.0 : 0.0]); }
+        }
+        return $items;
+    }
+    if (in_array($what, ['r_sources', 'r_transcribed', 'r_media', 'r_proof'], true)) {
+        // une personne → son lieu de naissance ; un événement → son lieu ; une famille → le lieu du mariage
+        $ev = []; foreach ($pdo->query('SELECT id, person_id, family_id, place_id, sort_date, year FROM events') as $e) { $ev[(int) $e['id']] = $e; }
+        $F = dac_marriages($pdo);
+        $at = static function (string $type, int $id) use ($ev, $F, $P): ?array {
+            if ($type === 'person') { $p = $P[$id] ?? null; return $p ? [[$id], $p['b'], $p['bp'], $id] : null; }
+            if ($type === 'family') { $f = $F[$id] ?? null; if (!$f) { return null; } $w = array_values(array_filter([$f['p1'], $f['p2']])); return [$w, $f['d'], $f['pl'], $w[0] ?? 0]; }
+            if ($type === 'event') { $e = $ev[$id] ?? null; if (!$e) { return null; } $w = $e['person_id'] ? [(int) $e['person_id']] : (isset($F[(int) $e['family_id']]) ? array_values(array_filter([$F[(int) $e['family_id']]['p1'], $F[(int) $e['family_id']]['p2']])) : []); return [$w, dchf_date($e['sort_date'], $e['year']), (int) $e['place_id'], $w[0] ?? 0]; }
+            return null;
+        };
+        $take = static function (?array $a, array $x = []) use ($add, $inPop, $inYear) { if (!$a || !$a[0] || count(array_filter($a[0], $inPop)) !== count($a[0]) || !$inYear($a[1])) { return; } $add($a[0], $a[1], (int) $a[2], (int) $a[3], $x); };
+        if ($what === 'r_sources') { foreach ($pdo->query("SELECT entity_type, entity_id FROM source_links WHERE entity_type IN ('person','event','family')") as $l) { $take($at((string) $l['entity_type'], (int) $l['entity_id'])); } }
+        elseif ($what === 'r_media' || $what === 'r_transcribed') {
+            $only = $what === 'r_transcribed' ? " AND TRIM(COALESCE(m.transcription,''))<>''" : '';
+            foreach ($pdo->query("SELECT ml.entity_type, ml.entity_id FROM media_links ml JOIN media m ON m.id=ml.media_id WHERE ml.entity_type IN ('person','event','family')$only") as $l) { $take($at((string) $l['entity_type'], (int) $l['entity_id'])); }
+        } else {
+            try { foreach ($pdo->query("SELECT person_id, event_id FROM proof_cases WHERE deleted_at=''") as $r) { $take($r['event_id'] ? $at('event', (int) $r['event_id']) : $at('person', (int) $r['person_id'])); } } catch (Throwable $_) {}
+            try { foreach ($pdo->query('SELECT person_id, event_id FROM hypotheses') as $r) { $take($r['event_id'] ? $at('event', (int) $r['event_id']) : $at('person', (int) $r['person_id'])); } } catch (Throwable $_) {}
+        }
+        return $items;
+    }
+    if ($what === 'r_registers') {
+        try {
+            foreach ($pdo->query("SELECT place_id, year_text, status FROM archive_digest_entries WHERE place_id IS NOT NULL") as $r) {
+                $ys = preg_match_all('/\b(1[0-9]{3}|20[0-9]{2})\b/', (string) $r['year_text'], $m) ? array_map('intval', $m[1]) : [];
+                $d = $ys ? [min($ys), 0, 0, false] : null; if (!$inYear($d)) { continue; }
+                $add([], $d, (int) $r['place_id'], 0);
+            }
+        } catch (Throwable $_) {}
+        return $items;
+    }
+    if ($what === 'tr_sector' || $what === 'tr_one') {
+        require_once __DIR__ . '/cartes_plus2.php';
+        $r = cp2_trades($pdo, []); $want = $fold($mval);
+        foreach ($r['rows'] as [$pid, $pl, $y, $key, $sector]) {
+            if (!$inPop((int) $pid)) { continue; }
+            if ($what === 'tr_sector' ? ($mval !== '' && $sector !== $mval) : ($want === '' || ($key !== $mval && !str_contains($fold($r['names'][$key] ?? $key), $want)))) { continue; }
+            $d = $y !== null ? [(int) $y, 0, 0, false] : null; if (!$inYear($d)) { continue; }
+            $add([(int) $pid], $d, (int) $pl, (int) $pid, ['type' => (string) ($r['names'][$key] ?? $key)]);
+        }
+        return $items;
+    }
+    return $items;
+}
+
+/** les choix qui dépendent de la base : sortes d'événements (les nouvelles apparaissent seules), noms, prénoms, métiers, secteurs */
+function dac_meta(PDO $pdo): array
+{
+    require_once __DIR__ . '/cartes_plus.php'; require_once __DIR__ . '/metiers_carte.php';
+    if (!function_exists('gedcom_share_hidden')) { require_once __DIR__ . '/gedcom.php'; }
+    $types = [];
+    foreach ($pdo->query('SELECT t.id, t.label, COALESCE(t.gedcom_tag,\'\') AS tag, count(e.id) AS n FROM event_types t JOIN events e ON e.event_type_id=t.id GROUP BY t.id ORDER BY n DESC, t.label') as $t) {
+        $tag = strtoupper(trim((string) $t['tag']));
+        if (in_array($tag, DAC_FIXED_TAGS, true)) { continue; }
+        $label = mb_strtolower((string) $t['label']); $fixed = false;
+        foreach (DAC_EV_TAGS as [$tags, $re]) { if ($re !== '' && preg_match($re, $label)) { $fixed = true; break; } }
+        if ($fixed) { continue; }
+        $types[] = ['k' => 'type:' . (int) $t['id'], 'label' => mb_substr(trim((string) $t['label']), 0, 60), 'n' => (int) $t['n']];
+        if (count($types) >= 120) { break; }
+    }
+    $hidden = cp_hidden($pdo); $sn = []; $fn = [];
+    foreach (dac_people($pdo) as $id => $p) {
+        if (isset($hidden[$id])) { continue; }
+        $l = mb_strtoupper(trim($p['last'])); if ($l !== '') { $sn[$l] = ($sn[$l] ?? 0) + 1; }
+        $f = dchf_first_given($p['first']); if ($f !== '') { $fn[$f] = ($fn[$f] ?? 0) + 1; }
+    }
+    arsort($sn); arsort($fn);
+    $occ = []; foreach (dac_occupations($pdo) as $id => $v) { if (!isset($hidden[$id])) { $occ[$v] = ($occ[$v] ?? 0) + 1; } } arsort($occ);
+    return ['types' => $types, 'surnames' => array_slice(array_keys($sn), 0, 300), 'firstnames' => array_slice(array_keys($fn), 0, 200), 'trades' => array_slice(array_map('strval', array_keys($occ)), 0, 200),
+        'sectors' => array_map(static fn($s) => ['k' => $s[0], 'label' => $s[2]], METIERS_SECTORS), 'signed' => in_array('signed1', array_column($pdo->query('PRAGMA table_info(events)')->fetchAll(), 'name'), true)];
+}
+
+/** 🗺️ une mesure du catalogue pour les cartes de lib/diagram_cartes.php (zones colorées, ronds, anamorphose) : la forme de diagram_geo
+ *  [{id, name, county, state, country, code, insee, lat, lon, n, w?}] ; une moyenne (âge, enfants, part) : n = la valeur, w = combien */
+function dac_geo(PDO $pdo, array $get): array
+{
+    $p = ['what' => (string) ($get['what'] ?? ''), 'out' => 'items'];
+    foreach ($get as $k => $v) { if (is_scalar($v) && (str_starts_with((string) $k, 'dg_') || in_array($k, ['rules', 'match', 'mval', 'cert', 'msex'], true))) { $p[$k] = (string) $v; } }
+    if (!empty($get['ancestors']) && empty($p['dg_pop'])) { $p['dg_pop'] = 'anc'; }
+    foreach (['from' => 'dg_from', 'to' => 'dg_to'] as $a => $b) { if (isset($get[$a]) && is_scalar($get[$a]) && !isset($p[$b])) { $p[$b] = (string) $get[$a]; } }
+    $r = diagram_app_count($pdo, $p);
+    if (isset($r['error'])) { return $r; }
+    $avg = in_array($r['unit'], ['avg', 'median', 'share'], true); $g = [];
+    foreach ($r['items'] as [$pid, $pl, $y, $v, $w]) { $g[$pl] ??= ['n' => 0, 'v' => [], 'c' => 0]; $g[$pl]['n'] += $w; $g[$pl]['c']++; if ($v !== null) { $g[$pl]['v'][] = (float) $v; } }
+    $places = [];
+    foreach (array_chunk(array_keys($g), 500) as $chunk) {
+        foreach ($pdo->query("SELECT id, name, county, state, country, COALESCE(admin2_code,'') AS code, COALESCE(admin4_code,'') AS insee, latitude, longitude FROM places WHERE id IN (" . implode(',', array_map('intval', $chunk)) . ')') as $row) {
+            $id = (int) $row['id']; $x = $g[$id];
+            $pl = ['id' => $id, 'name' => (string) $row['name'], 'county' => (string) $row['county'], 'state' => (string) $row['state'], 'country' => (string) $row['country'], 'code' => (string) $row['code'], 'insee' => (string) $row['insee'],
+                'lat' => is_numeric($row['latitude']) && abs((float) $row['latitude']) <= 90 ? round((float) $row['latitude'], 5) : null,
+                'lon' => is_numeric($row['longitude']) && abs((float) $row['longitude']) <= 180 ? round((float) $row['longitude'], 5) : null,
+                'n' => $avg ? ($x['v'] ? round(dac_stat($x['v'], $r['unit']), 1) : 0) : $x['n']];
+            if ($avg) { $pl['w'] = count($x['v']); }
+            $places[] = $pl;
+        }
+    }
+    usort($places, static fn($a, $b) => ($b['w'] ?? $b['n']) <=> ($a['w'] ?? $a['n']));
+    $out = ['what' => $p['what'], 'places' => array_slice($places, 0, 6000), 'mesure' => true];
+    if ($avg) { $out['avg'] = true; $out['unit'] = $r['unit'] === 'share' ? '%' : (in_array($p['what'], ['fam_kids', 'kids_woman'], true) ? 'enfants' : 'ans'); }
+    return $out;
 }

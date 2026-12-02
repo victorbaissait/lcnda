@@ -927,6 +927,9 @@ try {
         'cartes_plus2' => (static function () use ($pdo) { require_once __DIR__ . '/lib/cartes_plus2.php'; try { json_response(cp2_data($pdo, $_GET)); } catch (RuntimeException $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🗺️ vague 2 : métiers, lignées en miroir, aire de vie, parrains et témoins, crises (lib/cartes_plus2.php)
         'cartes_plus4' => (static function () use ($pdo) { require_once __DIR__ . '/lib/cartes_plus4.php'; try { json_response(cp4_data($pdo, $_GET)); } catch (RuntimeException $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🗺️ vague 4 : mariages, temps de trajet, frontières de l'époque, certitude, flux regroupés, carte animée (lib/cartes_plus4.php)
         'cartes_plus5' => (static function () use ($pdo) { require_once __DIR__ . '/lib/cartes_plus5.php'; try { json_response(cp5_data($pdo, $_GET)); } catch (RuntimeException $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🗺️ vague 5 : prénoms, longévité, sépultures, soldats, vies, quartiers, signatures, typographie, communes disparues, saisons, crêtes (lib/cartes_plus5.php)
+        'cartes_plus8' => (static function () use ($pdo) { require_once __DIR__ . '/lib/cartes_plus8.php'; try { json_response(cp8_data($pdo, $_GET)); } catch (RuntimeException $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🗺️ vague 8 : précision des lieux, variantes d'un nom, archives disponibles, documents et photos, carte en 3D, flux animés (lib/cartes_plus8.php)
+        'cartes_plus7' => (static function () use ($pdo) { require_once __DIR__ . '/lib/cartes_plus7.php'; try { json_response(cp7_data($pdo, $_GET)); } catch (RuntimeException $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🗺️ vague 7 : semis de points, courbes de niveau, surface lissée, petits graphiques, trois chiffres, zones d'influence, plus présent qu'attendu (lib/cartes_plus7.php)
+        'cartes_plus9' => (static function () use ($pdo) { require_once __DIR__ . '/lib/cartes_plus9.php'; try { json_response(cp9_data($pdo, $_GET)); } catch (RuntimeException $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🗺️ vague 9 : carte aux drapeaux, parcours GPS (lib/cartes_plus9.php)
         'quick_search' => json_response(quick_search_data($pdo, safe_text($_GET['q'] ?? ''))),
         'rfr_parse' => json_response(rfr_api_parse($pdo, mb_substr(safe_text($_GET['q'] ?? ''), 0, 200))), // 🔎 ce que la recherche comprend d'un texte (lib/recherche_fr.php)
         'implexe' => json_response(implexe_data($pdo, safe_int($_GET['id'] ?? 0) ?: (int) $pdo->query('SELECT id FROM persons WHERE is_start=1 LIMIT 1')->fetchColumn())),
@@ -1176,6 +1179,8 @@ function site_defaults_allowed_keys(): array
         'genealogie-ouc-ukus', 'genealogie-sources-ouvertes-27-sites', // 🇬🇧🇺🇸 Où chercher ? ; 🔗 adresses des sites (sources ouvertes)
         'genealogie-carte-couleurs', 'genealogie-recherche-icones', 'genealogie-recherche-boutons', // 🎨 couleurs des cartes ; 🔎 icônes et boutons de la Recherche
         'genealogie-arbre-dit', // 🌳 Ce que dit l’arbre (app-lot-o-arbre.js)
+        'genealogie-diagram-grilles', // 🔲 Carte en grille : « Ma propre grille » (heritage-diagram-cartes-plus3.js)
+        'genealogie-diagram-mesures', // 💾 « Ce qu’on compte » : mes données enregistrées (mesure, critères, séries, calculs ; heritage-diagram-options.js)
         'genealogie-dashboard-blocks',
         'genealogie-animal-blocks', // 🗂 blocs et sections des fiches des animaux
         'genealogie-sheet-sections', // 🗂 sections des fiches (app-sections.js)

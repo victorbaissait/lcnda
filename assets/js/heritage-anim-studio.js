@@ -1,7 +1,9 @@
 /* LCNDA — 🎞 Studio d'animation : l'écran (maquette docs/design/studio-animation.html).
  * Un petit logiciel de montage : les scènes à gauche, l'aperçu au milieu (lecture, curseur, caméra à la souris), les réglages à droite
  * (la scène choisie, ou le film : musique, voix, textes, police), la ligne de temps en bas (le film entier ; et pour la scène : temps,
- * caméra ◆, légendes, images). Chaque changement : ↶ Annuler / ↷ Rétablir, enregistrement tout seul. Export : heritage-anim-export.js.
+ * caméra ◆, légendes, images ; pour un diagramme dont la sorte déclare des « animParams », une piste 🎚 par réglage qui bouge :
+ * points ◆ à poser, glisser, régler, enlever, scene.params = {clé: [{t, v, e}]}, contrat en tête de heritage-anim-render.js).
+ * Chaque changement : ↶ Annuler / ↷ Rétablir, enregistrement tout seul. Export : heritage-anim-export.js.
  * Ouvrir : Listes → 🛠️ Outils de modification → 🎞 Studio d'animation ; « 🎞 Animer » sous un diagramme daté ; le 🎬 Film de la famille.
  *   ext.openAnimStudio({id, diagram: {spec, name}, template: 'migrations' | 'grandfilm' | …, image: {id, filename, title}, audio: {id, filename, title},
  *                       vectormap: {docId, doc, name} (🗺️ une carte : le curseur du temps), house: {id, name, level} (🏠 une maison par époques)})
@@ -334,7 +336,9 @@
             const houseRow = s.type === 'house' ? `<p class="an-media">🏠 ${esc(s.houseName || s.name || '')} ${ro ? '' : `<button type="button" class="link-button" data-an="housepick">${esc(T('Changer…'))}</button>`}${s.houseId && ext.openHouse ? ` <button type="button" class="link-button" data-an="houseopen">${esc(T('Ouvrir la maison'))}</button>` : ''}</p>` : '';
             const diaRow = s.type === 'diagram' ? `<p class="an-media">📊 ${esc(s.title || s.name || '')} ${ro ? '' : `<button type="button" class="link-button" data-an="diapick">${esc(T('Changer…'))}</button>`}</p>` : '';
             const colorRows = (s.type === 'migrations' && (s.colorBy || 'surname') !== 'one') || s.type === 'race' ? `<h4>🎨 ${esc(T('Couleurs'))}</h4><div class="an-colors" data-an-colors></div>` : '';
-            pane.innerHTML = `<h4>${TYPES[s.type]?.icon || ''} ${esc(T(TYPES[s.type]?.label || ''))}</h4>${mediaRow}${diaRow}${mapRow}${houseRow}${fieldsFor(s).map(x => fieldHtml(s, x)).join('')}${colorRows}
+            const prm = paramsOf(s), prmRows = prm.length ? `<h4>🎚 ${esc(T('Réglages qui bougent'))}</h4><p class="muted">${esc(T('Mets le curseur du temps où tu veux, puis règle la valeur : un point ◆ se pose à ce moment. Entre deux points, la valeur glisse.'))}</p>
+                ${prm.map(P => { const v = pvNow(s, P), id = 'an-pv-' + P.key.replace(/\W/g, '-'); return `<label class="an-f an-pf" for="${id}"><span>${esc(T(P.label))}</span><span class="an-pv"><input id="${id}" type="range" data-an-pv="${esc(P.key)}" min="${P.min}" max="${P.max}" step="${P.step}" value="${v}" ${ro ? 'disabled' : ''}><output data-an-pvo="${esc(P.key)}">${esc(fmtPv(P, v))}</output></span></label>`; }).join('')}` : '';
+            pane.innerHTML = `<h4>${TYPES[s.type]?.icon || ''} ${esc(T(TYPES[s.type]?.label || ''))}</h4>${mediaRow}${diaRow}${mapRow}${houseRow}${fieldsFor(s).map(x => fieldHtml(s, x)).join('')}${colorRows}${prmRows}
                 ${['migrations', 'diagram', 'image', 'vectormap'].includes(s.type) ? `<h4>📷 ${esc(T('Caméra'))}</h4><p class="muted">${esc(T('« Points de caméra ◆ » : sur l’aperçu, glisse pour déplacer, molette pour zoomer, puis « 📷 Garder ce cadrage ici ». Entre deux points, la caméra glisse.'))}</p>` : ''}`;
             if (colorRows) paintColors();
         }
@@ -348,6 +352,30 @@
 
         /* ── la ligne de temps ── */
         const pOfScene = () => { const s = S(); if (!s) return 0; const d = RN().durOf(s); return clamp((t - sceneStart(sel)) / d, 0, 1); };
+        /* ── 🎚 les réglages qui bougent (diagramme dont la sorte déclare animParams) ── */
+        const paramsOf = s => (s?.type === 'diagram' && s.spec && RN().animParamsOf ? RN().animParamsOf(s.spec) : []);
+        const localOf = () => { const s = S(); return s ? clamp(t - sceneStart(sel), 0, RN().durOf(s)) : 0; };
+        /** la valeur d'un réglage maintenant : celle des points ◆, sinon celle du diagramme, sinon sa valeur de départ */
+        const pvNow = (s, P) => { const v = RN().paramValue(P, s.params?.[P.key], pOfScene(), localOf()); if (Number.isFinite(v)) return v; const g0 = Number(P.get(s.spec)); return Number.isFinite(g0) ? clamp(g0, P.min, P.max) : P.default; };
+        const fmtPv = (P, v) => `${Number(v).toLocaleString(document.documentElement.lang || 'fr', {maximumFractionDigits: P.step < .1 ? 2 : P.step < 1 ? 1 : 0})}${P.unit ? ' ' + (P.unit.length > 2 ? T(P.unit) : P.unit) : ''}`; // « % », « ° », « km » : tels quels
+        /** un point ◆ à l'avancement p (remplace celui qui était au même moment) */
+        function setPKey(s, key, p, v) {
+            const P = paramsOf(s).find(x => x.key === key); if (!P || !Number.isFinite(v)) return;
+            s.params = s.params && typeof s.params === 'object' ? s.params : {};
+            const old = (s.params[key] || []).find(k => Math.abs(k.t - p) <= .005), L = (s.params[key] || []).filter(k => Math.abs(k.t - p) > .005);
+            L.push({t: Math.round(p * 1000) / 1000, v: Math.round(clamp(v, P.min, P.max) * 1e6) / 1e6, e: old?.e === 'ease' ? 'ease' : 'linear'}); L.sort((a, b) => a.t - b.t);
+            s.params[key] = L; changed();
+        }
+        function pkeyMenu(el, key, i) {
+            const s = S(), P = paramsOf(s).find(x => x.key === key), k = s?.params?.[key]?.[i]; if (!P || !k) return;
+            UI().menuAt?.(el, [
+                {icon: '⏱', label: T('Aller à ce point'), run: () => { t = sceneStart(sel) + k.t * RN().durOf(s); stopPlay(); draw(); }},
+                {icon: '✎', label: T('Changer la valeur…'), run: async () => { const n = await A().askText({title: T(P.label), message: T('De {a} à {b}.', {a: fmtPv(P, P.min), b: fmtPv(P, P.max)}), value: String(k.v), okLabel: T('Valider')}); if (n === null || n === undefined || !String(n).trim()) return; const v = Number(String(n).replace(',', '.').replace(/[^\d.+-]/g, '')); if (!Number.isFinite(v)) return; k.v = Math.round(clamp(v, P.min, P.max) * 1e6) / 1e6; changed({pane: true}); }},
+                '-', {icon: k.e !== 'ease' ? '✓' : '', label: T('Jusqu’au point suivant : régulier'), run: () => { k.e = 'linear'; changed(); }},
+                {icon: k.e === 'ease' ? '✓' : '', label: T('Jusqu’au point suivant : en douceur'), run: () => { k.e = 'ease'; changed(); }},
+                '-', {icon: '🗑', label: T('Enlever le point'), danger: true, run: () => { s.params[key].splice(i, 1); changed({pane: true}); }},
+            ], {title: `${T(P.label)} · ${fmtPv(P, Number(k.v))}`});
+        }
         async function yearToP(s, y) { const [W, H] = RN().sizeOf(D().format, 540), st = await RN().prepare(s, W, H), rg = RN().range(s); for (let j = 0; j <= 300; j++) if (RN().yearAt(rg, j / 300, st.warp) >= y) return j / 300; return 1; }
         async function paintTimeline() {
             const box = $('[data-an-tl]'), s = S(), tot = total() || 1;
@@ -366,6 +394,7 @@
                 scene = `<div class="an-tl-head"><b>${TYPES[s.type]?.icon || ''} ${esc(s.name || '')}</b><span class="an-ticks">${ticks.map(x => `<span>${esc(String(x))}</span>`).join('')}</span></div>
                     ${dated ? `<div class="an-trk-row"><b>📅 ${esc(T('Temps'))}</b><div class="an-trk"><span class="an-blk" style="left:0;width:100%">${esc(String(rg.from))} → ${esc(String(rg.to))}${s.slow !== false && s.type === 'migrations' ? ` · ${esc(T('ralenti là où il se passe beaucoup'))}` : ''}</span><span class="an-head" data-an-shead></span></div></div>` : ''}
                     ${['migrations', 'diagram', 'vectormap'].includes(s.type) ? `<div class="an-trk-row"><b>📷 ${esc(T('Caméra'))}</b><div class="an-trk" data-an-keys>${keys}<span class="an-head" data-an-shead></span></div>${ro ? '' : `<button type="button" class="link-button" data-an="camkey">📷 ${esc(T('Garder ce cadrage ici'))}</button>`}</div>` : ''}
+                    ${paramsOf(s).map(P => `<div class="an-trk-row an-prow"><b title="${esc(T(P.label))}">🎚 ${esc(T(P.label))}</b><div class="an-trk" data-an-ptrk="${esc(P.key)}">${(s.params?.[P.key] || []).map((k, i) => `<span class="an-key an-pkey${k.e === 'ease' ? ' is-ease' : ''}" style="left:${clamp(Number(k.t) || 0, 0, 1) * 100}%" data-an-pkey="${esc(P.key)}|${i}" title="${esc(`${T(P.label)} : ${fmtPv(P, Number(k.v))} — ${T('clic : réglages · glisser : déplacer · double-clic : enlever')}`)}"></span>`).join('')}<span class="an-head" data-an-shead></span></div><span class="an-pact"><output data-an-pvo="${esc(P.key)}">${esc(fmtPv(P, pvNow(s, P)))}</output>${ro ? '' : `<button type="button" class="link-button" data-an="pkey" data-an-k="${esc(P.key)}">◆ ${esc(T('Point ici'))}</button>`}</span></div>`).join('')}
                     <div class="an-trk-row"><b>💬 ${esc(T('Légendes'))}</b><div class="an-trk" data-an-caps>${autos.join('')}${caps.join('')}<span class="an-head" data-an-shead></span></div>${ro ? '' : `<button type="button" class="link-button" data-an="capadd">＋ ${esc(T('Légende ici'))}</button>`}</div>
                     ${s.type !== 'title' ? `<div class="an-trk-row"><b>🖼 ${esc(T('Images'))}</b><div class="an-trk" data-an-pics>${pics}<span class="an-head" data-an-shead></span></div>${ro ? '' : `<button type="button" class="link-button" data-an="picadd">＋ ${esc(T('Image ici'))}</button>`}</div>` : ''}`;
             }
@@ -379,6 +408,7 @@
             const s = S(), cb = $('[data-an-cambar]');
             if (cb) cb.innerHTML = s && s.cam?.mode === 'keys' && !ro ? `<button type="button" class="link-button" data-an="camkey">📷 ${esc(T('Garder ce cadrage ici'))}</button>${liveCam ? ` <button type="button" class="link-button" data-an="camreset">${esc(T('Annuler le cadrage'))}</button>` : ''}` : '';
             const hint = $('[data-an-camhint]'); if (hint) { hint.hidden = !(s && s.cam?.mode === 'keys'); hint.textContent = T('Glisser : déplacer · molette : zoomer'); }
+            paramsOf(s).forEach(P => { const v = pvNow(s, P), k = CSS.escape(P.key); dlg.querySelectorAll(`[data-an-pvo="${k}"]`).forEach(o => { o.textContent = fmtPv(P, v); }); const r = $(`[data-an-pv="${k}"]`); if (r && document.activeElement !== r) r.value = String(v); });
         }
         const paintFmt = () => { $('[data-an-fmt]').innerHTML = [['16:9', '16:9'], ['1:1', T('Carré')], ['9:16', T('Vertical')], ['4:3', '4:3']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${D().format === k}" class="${D().format === k ? 'is-active' : ''}" data-an-fmtv="${k}" ${ro ? 'disabled' : ''}>${esc(l)}</button>`).join(''); };
         function paintAll() { paintFmt(); paintList(); paintPane(); paintTimeline(); draw(); }
@@ -393,6 +423,9 @@
         $('[data-an-tl]').addEventListener('pointerdown', async e => {
             if (ro) return;
             const s = S(), key = e.target.closest('[data-an-key]'), cap = e.target.closest('[data-an-cap]'), pic = e.target.closest('[data-an-pic]'), voice = e.target.closest('[data-an-voice]');
+            const pk = e.target.closest('[data-an-pkey]');
+            if (pk) { e.preventDefault(); const [k, i0] = pk.dataset.anPkey.split('|'), i = Number(i0), K = s.params?.[k]?.[i]; if (!K) return;
+                dragOn(pk.parentElement, pk, p => { K.t = Math.round(p * 1000) / 1000; pk.style.left = p * 100 + '%'; }, moved => { if (moved) { s.params[k].sort((a, b) => a.t - b.t); changed(); } else pkeyMenu(pk, k, i); }); return; }
             if (key) { e.preventDefault(); const i = Number(key.dataset.anKey); dragOn(key.parentElement, key, p => { s.cam.keys[i].t = p; key.style.left = p * 100 + '%'; }, moved => { if (moved) changed({tl: true}); else { t = sceneStart(sel) + s.cam.keys[i].t * RN().durOf(s); liveCam = null; draw(); } }); return; }
             if (cap) { e.preventDefault(); const i = Number(cap.dataset.anCap), c = s.captions[i], startL = parseFloat(cap.style.left) / 100, r = cap.parentElement.getBoundingClientRect(), off = (e.clientX - r.left) / r.width - startL;
                 dragOn(cap.parentElement, cap, p => { cap.style.left = clamp(p - off, 0, 1) * 100 + '%'; }, async (moved, p) => { if (!moved) return; const np = clamp(p - off, 0, 1); if (Number.isFinite(c.year)) { const rg = RN().range(s), [W, H] = RN().sizeOf(D().format, 540), st = await RN().prepare(s, W, H); c.year = Math.round(RN().yearAt(rg, np, st.warp)); } else c.t = np; changed(); }); return; }
@@ -408,6 +441,7 @@
         });
         $('[data-an-tl]').addEventListener('dblclick', async e => {
             if (ro) return; const s = S();
+            const pk = e.target.closest('[data-an-pkey]'); if (pk) { const [k, i] = pk.dataset.anPkey.split('|'); if (s.params?.[k]?.[Number(i)]) { s.params[k].splice(Number(i), 1); changed({pane: true}); } return; }
             const key = e.target.closest('[data-an-key]'); if (key) { s.cam.keys.splice(Number(key.dataset.anKey), 1); changed(); return; }
             const cap = e.target.closest('[data-an-cap]'); if (cap) { const c = s.captions[Number(cap.dataset.anCap)]; const n = await A().askText({title: T('Légende'), message: T('Vide : enlever la légende.'), value: c.text || '', okLabel: T('Valider')}); if (n === null || n === undefined) return; if (!n.trim()) s.captions.splice(Number(cap.dataset.anCap), 1); else c.text = n.trim().slice(0, 300); changed(); return; }
             const ac = e.target.closest('[data-an-acap]'); if (ac) { const [W, H] = RN().sizeOf(D().format, 540), st = await RN().prepare(s, W, H), c = (st.caps || []).find(x => x.text === ac.dataset.anAcap); if (!c) return; const n = await A().askText({title: T('Légende'), value: c.text, okLabel: T('Valider')}); if (!n?.trim()) return; s.hiddenAuto = [...new Set([...(s.hiddenAuto || []), c.text])]; s.captions.push({year: c.year, text: n.trim().slice(0, 300), dur: 3.5}); changed(); }
@@ -467,6 +501,7 @@
                 case 'diapick': { const x = await pickDiagram(); if (x) { Object.assign(s, x); RN().clearCache(); changed({pane: true}); } return; }
                 case 'camkey': { const c = liveCam || RN().camAt(s.cam, pOfScene()); s.cam = {...(s.cam || {}), mode: 'keys'}; s.cam.keys = (s.cam.keys || []).filter(k => Math.abs(k.t - pOfScene()) > .01); s.cam.keys.push({t: Math.round(pOfScene() * 1000) / 1000, x: c.x, y: c.y, z: c.z}); liveCam = null; changed(); return; }
                 case 'camreset': liveCam = null; draw(); paintPlayhead(); return;
+                case 'pkey': { const P = paramsOf(s).find(x => x.key === b.dataset.anK); if (P) setPKey(s, P.key, pOfScene(), pvNow(s, P)); return; }
                 case 'capadd': { const n = await A().askText({title: T('Nouvelle légende'), message: T('Elle s’affiche à ce moment-là, quelques secondes.'), okLabel: T('Ajouter')}); if (!n?.trim()) return; const [W, H] = RN().sizeOf(D().format, 540), st = await RN().prepare(s, W, H), rg = RN().range(s), y = RN().yearAt(rg, pOfScene(), st.warp);
                     s.captions.push(Number.isFinite(y) ? {year: Math.round(y), text: n.trim().slice(0, 300), dur: 3.5} : {t: pOfScene(), text: n.trim().slice(0, 300), dur: 3.5}); changed(); return; }
                 case 'picadd': { const m = await pickImage(); if (!m) return; s.pics.push({media: m, t: pOfScene(), dur: 3, pos: 'tr', size: .28}); changed(); return; }
@@ -480,6 +515,7 @@
         dlg.addEventListener('change', e => {
             const f = e.target.closest('[data-an-f]'), col = e.target.closest('[data-an-color]'), vv = e.target.closest('[data-an-vvol]');
             if (vv) { D().voices[Number(vv.dataset.anVvol)].vol = clamp(Number(vv.value) || 0, 0, 2); changed({pane: false}); return; }
+            const pv = e.target.closest('[data-an-pv]'); if (pv) { if (!ro && S()) setPKey(S(), pv.dataset.anPv, pOfScene(), Number(pv.value)); return; }
             if (col) { const s = S(); s.colors = {...(s.colors || {}), [col.dataset.anColor]: col.value}; changed(); return; }
             if (!f || ro) return;
             const k = f.dataset.anF, onFilm = tab === 'film', obj = onFilm ? D() : S(); if (!obj) return;
@@ -489,6 +525,7 @@
             if (k === 'cam.mode' && v === 'keys' && !(obj.cam.keys || []).length) obj.cam.keys = [{t: 0, x: .5, y: .5, z: 1}];
                         changed({pane: ['colorBy', 'cam.mode', 'type', 'what'].includes(k)});
         });
+        dlg.addEventListener('input', e => { const pv = e.target.closest('[data-an-pv]'), s = S(); if (!pv || !s) return; const P = paramsOf(s).find(x => x.key === pv.dataset.anPv); if (P) dlg.querySelectorAll(`[data-an-pvo="${CSS.escape(P.key)}"]`).forEach(o => { o.textContent = fmtPv(P, Number(pv.value)); }); });
         $('[data-an-name]').addEventListener('change', e => { P.title = e.target.value.trim().slice(0, 200) || T('Mon film'); changed({list: false, tl: false, redraw: false}); });
         $('[data-an-scrub]').addEventListener('input', e => { stopPlay(); t = Number(e.target.value) / 1000 * total(); liveCam = null; const at = RN().scenesAt(D(), t); if (at && at.i !== sel) { sel = at.i; paintList(); paintPane(); paintTimeline(); } draw(); });
         dlg.addEventListener('keydown', e => {

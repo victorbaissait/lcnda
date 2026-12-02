@@ -37,6 +37,7 @@ const src = f => fs.readFileSync(path.join(appRoot, f), 'utf8');
 const readFile = url => fs.readFileSync(path.join(appRoot, String(url).split('?')[0]));
 const sb = { window: {}, console, setTimeout, clearTimeout, performance, TextDecoder, Response, Blob, DecompressionStream, Intl, Math, JSON,
     fetch: async url => { const b = readFile(url); return { ok: true, status: 200, json: async () => JSON.parse(b.toString('utf8')), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }; } };
+const STORE = new Map(); sb.localStorage = { getItem: k => (STORE.has(k) ? STORE.get(k) : null), setItem: (k, v) => STORE.set(k, String(v)), removeItem: k => STORE.delete(k) };
 vm.createContext(sb);
 for (const f of ['heritage-diagrams-render.js', 'heritage-diagram-cartes.js', 'heritage-diagram-fond-carte.js', 'heritage-diagram-cartes-plus2.js', 'heritage-diagram-cartes-plus3.js']) vm.runInContext(src('assets/js/' + f), sb, { filename: f });
 const ext = sb.window.LCNDA_EXT, R = ext.diagramRender, GC = ext.diagramCartes, P3 = ext.diagramCartesPlus3;
@@ -60,7 +61,7 @@ const sandbox = async () => {
             }
             const svg = R.svg({ kind: k, ...s }, 480); assert.match(svg, /^<svg /); // la vignette de la galerie : sans attendre
         }
-        const idx = src('index.php'), i2 = idx.indexOf('heritage-diagram-cartes-plus2.js'), i3 = idx.indexOf('heritage-diagram-cartes-plus3.js?v=1');
+        const idx = src('index.php'), i2 = idx.indexOf('heritage-diagram-cartes-plus2.js'), i3 = idx.indexOf('heritage-diagram-cartes-plus3.js?v=');
         assert.ok(i2 > 0 && i3 > i2 && idx.slice(i2, i3).split('\n').length === 2, 'chargé juste après heritage-diagram-cartes-plus2.js, avec ?v=1');
     });
 
@@ -174,6 +175,109 @@ const sandbox = async () => {
         assert.match(eu, /data-cq3-tile="FR" data-n="8"/); assert.match(eu, /data-cq3-tile="IT" data-n="1"/);
         const s390 = await draw('tilegrid', { o: {}, rows }, 358); const xs = attrs(s390, /<rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/g).map(m => Number(m[1]) + Number(m[2]));
         assert.ok(Math.max(...xs) <= 358 - 32 + .5, 'téléphone : la grille tient dans la largeur');
+    });
+
+    await t('🔲 grilles toutes faites : nombre de cases, jamais deux zones dans la même case, chaque code vient du fond de carte', async () => {
+        const L = P3.LAYOUTS, want = { '': 96, reg: 18, pays: 42, us: 51, ca: 13, de: 16, it: 20, es: 19, uk: 4, ch: 26, be: 11 };
+        for (const [k, n] of Object.entries(want)) assert.equal(Object.keys(L[k].sq).length, n, `${k || 'dep'} : ${n} cases`);
+        assert.ok(Object.keys(L.world.sq).length >= 190, 'pays du monde : ' + Object.keys(L.world.sq).length);
+        const metro = ['IDF', 'CVL', 'BFC', 'NOR', 'HDF', 'GES', 'PDL', 'BRE', 'NAQ', 'OCC', 'ARA', 'PAC', 'COR'], outre = ['GUA', 'MTQ', 'GUF', 'REU', 'MAY'];
+        assert.deepEqual(Object.keys(L.reg.sq).filter(c => metro.includes(c)).length, 13, '13 régions de métropole');
+        assert.ok(Math.min(...outre.map(c => L.reg.sq[c][1])) > Math.max(...metro.map(c => L.reg.sq[c][1])) + 1, 'l’outre-mer à part, plus bas, une rangée vide entre deux');
+        for (const [k, lay] of Object.entries(L)) {
+            for (const g of [lay.sq, lay.hex].filter(Boolean)) { const cells = Object.values(g).map(String); assert.equal(new Set(cells).size, cells.length, `${k} : une zone par case`); assert.ok(Object.values(g).every(([c, r]) => Number.isInteger(c) && Number.isInteger(r) && c >= 0 && r >= 0), k); }
+            if (lay.hex) assert.equal(JSON.stringify(Object.keys(lay.hex).sort()), JSON.stringify(Object.keys(lay.sq).sort()), `${k} : mêmes zones en alvéoles`);
+            const base = GC.loaded(lay.base) || await GC.load(lay.base), codes = new Set(base.zones.map(z => (lay.key ? z.id : P3.codeIn(lay, z.id))).filter(Boolean));
+            const lost = Object.keys(lay.sq).filter(c => !codes.has(c)); assert.deepEqual(lost, [], `${k || 'dep'} : chaque case a sa zone sur le fond ${lay.base}`);
+        }
+        assert.ok(['us', '', 'pays', 'world'].every(k => L[k].hex), 'alvéoles faites exprès : États-Unis, départements, Europe, monde');
+    });
+
+    await t('🔲 lieux rattachés : villes → États, régions, provinces, Länder, nations, cantons, pays', async () => {
+        const cases = { us: [['Albany', 42.65, -73.75, 'NY'], ['Boston', 42.36, -71.06, 'MA'], ['Chicago', 41.88, -87.63, 'IL'], ['Los Angeles', 34.05, -118.24, 'CA'], ['Honolulu', 21.3, -157.85, 'HI'], ['Anchorage', 61.2, -149.9, 'AK'], ['Washington', 38.9, -77.03, 'DC']],
+            reg: [['Tulle', 45.27, 1.77, 'NAQ'], ['Paris', 48.857, 2.352, 'IDF'], ['Lyon', 45.76, 4.83, 'ARA'], ['Fort-de-France', 14.6, -61.07, 'MTQ']], ca: [['Québec', 46.81, -71.21, 'QC'], ['Toronto', 43.65, -79.38, 'ON']], de: [['Munich', 48.14, 11.58, 'BY'], ['Berlin', 52.52, 13.4, 'BE']],
+            it: [['Rome', 41.9, 12.5, 'LAZ'], ['Milan', 45.46, 9.19, 'LOM']], es: [['Madrid', 40.42, -3.7, 'MD'], ['Barcelone', 41.39, 2.17, 'CT']], uk: [['Londres', 51.5, -0.12, 'ENG'], ['Édimbourg', 55.95, -3.19, 'SCT'], ['Cardiff', 51.48, -3.18, 'WLS'], ['Belfast', 54.6, -5.93, 'NIR']],
+            ch: [['Genève', 46.2, 6.14, 'GE'], ['Zurich', 47.37, 8.54, 'ZH']], be: [['Liège', 50.63, 5.57, 'LIE'], ['Bruxelles', 50.85, 4.35, 'BRU']], world: [['Tokyo', 35.68, 139.7, 'JP'], ['Lima', -12.05, -77.04, 'PE'], ['Tulle', 45.27, 1.77, 'FR']] };
+        for (const [k, list] of Object.entries(cases)) {
+            const rows = list.map(([n, la, lo], i) => ev(place(n, la, lo), 1850, 'n', i + 1)).concat([ev(place('Sydney', -33.87, 151.2), 1850, 'n', 99)]);
+            const svg = await draw('tilegrid', { o: { grid: k, title: '' }, rows });
+            for (const [n, , , code] of list) assert.match(svg, new RegExp(`data-cq3-tile="${code}" data-n="[1-9]`), `${k} : ${n} → ${code}`);
+            if (k !== 'world') assert.match(svg, /1 événement hors des zones de la grille/, k + ' : Sydney signalé hors de la grille');
+            assert.equal((svg.match(/class="cq3-tile"/g) || []).length, Object.keys(P3.LAYOUTS[k].sq).length, k + ' : toutes les cases, même vides');
+        }
+    });
+
+    await t('🔲 alvéoles : hexagones réguliers pointe en haut, une rangée sur deux décalée, voisins à égale distance ; note quand elles sont calculées', async () => {
+        const svg = await draw('tilegrid', { o: { grid: 'us', shape: 'hex', title: '' }, rows: [] });
+        assert.match(svg, /data-cq3-shape="hex"/); const s = Number(svg.match(/data-cq3-s="([\d.]+)"/)[1]);
+        const H = attrs(svg, /<path class="cq3-hex" d="M([^"]+)Z"/g); assert.equal(H.length, 51, '51 alvéoles');
+        const pts = H[0][1].split('L').map(p => p.split(',').map(Number)); assert.equal(pts.length, 6);
+        const cx = pts.reduce((a, p) => a + p[0], 0) / 6, cy = pts.reduce((a, p) => a + p[1], 0) / 6, d = pts.map(p => Math.hypot(p[0] - cx, p[1] - cy));
+        assert.ok(d.every(x => Math.abs(x - d[0]) < .05), 'régulier : ' + d.join(', ')); assert.ok(Math.abs(pts[0][0] - cx) < .05 && pts[0][1] < cy, 'pointe en haut');
+        const at = code => { const m = svg.match(new RegExp(`data-cq3-tile="${code}" data-n="\\d+" data-c="(\\d+)" data-r="(\\d+)" data-x="([\\d.]+)" data-y="([\\d.]+)"`)); return m.slice(1).map(Number); };
+        const [wc, wr, wx, wy] = at('WA'), [, , ix, iy] = at('ID'), [oc, or, ox, oy] = at('OR');
+        assert.equal(wr % 2, 0); assert.equal(or, wr + 1); assert.equal(oc, wc);
+        assert.ok(Math.abs(ix - wx - s) < .2 && Math.abs(iy - wy) < .2, 'voisin de droite : une largeur');
+        assert.ok(Math.abs(ox - wx - s / 2) < .2, 'rangée impaire décalée d’une demi-alvéole'); assert.ok(Math.abs(Math.hypot(ox - wx, oy - wy) - s) < .2, 'voisin du dessous : même distance');
+        assert.doesNotMatch(svg, /Alvéoles calculées depuis la grille de carrés/);
+        const reg = await draw('tilegrid', { o: { grid: 'reg', shape: 'hex' }, rows: [] }); assert.match(reg, /Alvéoles calculées depuis la grille de carrés/); assert.equal((reg.match(/class="cq3-hex"/g) || []).length, 18);
+        const sqr = await draw('tilegrid', { o: { grid: 'world' }, rows: [] }, 358); const xs = attrs(sqr, /data-x="([\d.]+)"/g).map(m => Number(m[1]));
+        assert.ok(Math.max(...xs) < 358 - 32, 'téléphone : le monde tient dans la largeur');
+    });
+
+    await t('🌍 n’importe quel pays (213 fonds de régions) et les continents : une case par zone, sans partage, l’ordre des centres gardé', async () => {
+        const rank = a => { const s2 = a.map((v, i) => [v, i]).sort((x, y) => x[0] - y[0]), r = new Array(a.length); let i = 0; while (i < s2.length) { let j = i; while (j + 1 < s2.length && s2[j + 1][0] === s2[i][0]) j++; for (let k = i; k <= j; k++) r[s2[k][1]] = (i + j) / 2; i = j + 1; } return r; };
+        const spearman = (a, b) => { const ra = rank(a), rb = rank(b), n = a.length, ma = ra.reduce((x, y) => x + y) / n, mb = rb.reduce((x, y) => x + y) / n; let u = 0, da = 0, db = 0; for (let i = 0; i < n; i++) { u += (ra[i] - ma) * (rb[i] - mb); da += (ra[i] - ma) ** 2; db += (rb[i] - mb) ** 2; } return u / Math.sqrt(da * db); };
+        await GC.paysIndex(); const list = P3.countryChoices(); assert.ok(list.length >= 200, list.length + ' pays');
+        assert.ok(list.every(([k]) => /^cc:[A-Z]{2}$/.test(k))); const names = list.map(x => x[1]); assert.deepEqual([...names], [...names].sort((a, b) => a.localeCompare(b, 'fr')), 'triés par nom'); assert.ok(names.includes('Brésil') && names.includes('Japon'));
+        for (const c of ['BR', 'IN', 'JP', 'MX', 'AU', 'NG', 'CN', 'RU', 'PL', 'NL']) {
+            const b = await GC.load('adm1-' + c), zones = b.zones.filter(z => !z.old), t0 = performance.now(), L = P3.autoLayout('cc:' + c), ms = performance.now() - t0;
+            assert.ok(ms < 300, `${c} : ${ms.toFixed(0)} ms`);
+            for (const [shape, g] of [['carrés', L.sq], ['alvéoles', L.hex]]) {
+                assert.equal(Object.keys(g).length, zones.length, `${c} ${shape} : une case par zone`); assert.equal(new Set(Object.values(g).map(String)).size, zones.length, `${c} ${shape} : jamais deux zones dans la même case`);
+                const keys = Object.keys(g), sx = spearman(keys.map(k => L.at[k][0]), keys.map(k => g[k][0])), sy = spearman(keys.map(k => L.at[k][1]), keys.map(k => g[k][1]));
+                assert.ok(sx >= .8 && sy >= .8, `${c} ${shape} : ordre gardé (x ${sx.toFixed(2)}, y ${sy.toFixed(2)})`);
+            }
+            assert.ok(zones.every(z => L.ids[z.id]), c + ' : chaque zone a son code');
+        }
+        assert.equal(P3.autoLayout('cc:BR'), P3.autoLayout('cc:BR'), 'gardé en mémoire'); assert.equal(P3.autoLayout('cc:ZZ')?.pending, 'adm1-ZZ'); assert.equal(P3.autoLayout('xx'), null);
+        await GC.load('monde-50m');
+        for (const [k, min] of [['AF', 50], ['AS', 40], ['AM', 30], ['OC', 10], ['ME', 15]]) { const L = P3.autoLayout('ct:' + k), n = Object.keys(L.sq).length; assert.ok(n >= min, `${k} : ${n}`); assert.equal(new Set(Object.values(L.sq).map(String)).size, n); }
+        assert.ok(P3.autoLayout('ct:ME').sq.IL && P3.autoLayout('ct:AM').sq.BR && P3.autoLayout('ct:AM').sq.CA && !P3.autoLayout('ct:AF').sq.FR);
+        // les lieux : point dans le polygone du même fichier
+        const rows = [ev(place('São Paulo', -23.55, -46.63), 1900, 'n', 1), ev(place('Mumbai', 19.08, 72.88), 1900, 'n', 2), ev(place('Osaka', 34.69, 135.5), 1900, 'n', 3), ev(place('Lagos', 6.45, 3.4), 1900, 'n', 4)];
+        const br = await draw('tilegrid', { o: { grid: 'cc:BR', title: '' }, rows }); assert.match(br, /data-cq3-tile="SP" data-n="1"/); assert.equal((br.match(/class="cq3-tile"/g) || []).length, 27); assert.match(br, /3 événements hors des zones de la grille/);
+        assert.match(await draw('tilegrid', { o: { grid: 'cc:IN' }, rows }), /data-cq3-tile="MH" data-n="1"/);
+        assert.match(await draw('tilegrid', { o: { grid: 'cc:JP' }, rows }), /data-n="1"[^>]*><rect[^>]*><title>[^<]*Osaka[^<]*: 1<\/title>/, 'Osaka → la préfecture d’Osaka');
+        const hx = await draw('tilegrid', { o: { grid: 'cc:NG', shape: 'hex' }, rows }); assert.equal((hx.match(/class="cq3-hex"/g) || []).length, 37); assert.doesNotMatch(hx, /Alvéoles calculées depuis la grille de carrés/);
+        assert.match(await draw('tilegrid', { o: { grid: 'ct:AF' }, rows }), /data-cq3-tile="NG" data-n="1"/);
+        const opt = R.KINDS.tilegrid.options.find(o => o.k === 'grid'), groups = opt.groups({}); assert.ok(opt.search, 'menu « Zones » avec recherche');
+        assert.ok(groups.some(g => g[1].length >= 200 && g[1].every(([k]) => k.startsWith('cc:'))), '« Un autre pays… »'); assert.ok(groups.some(g => g[1].some(([k]) => k === 'ct:ME')), 'continents');
+        assert.ok(P3.cleanGrid({ cells: [{ code: 'SP', c: 0, r: 0, ref: { t: 'zone', base: 'adm1-BR', id: 'BR-SP' } }] }).cells[0].ref, 'une grille à moi peut viser le fond d’un pays');
+    });
+
+    await t('🔲 ma propre grille : lue et nettoyée, enregistrée, rattachée (zone, département, lieu), gardée avec le dessin', async () => {
+        const TRAP = '<img src=x onerror=alert(1)>';
+        const g = P3.cleanGrid({ id: 'abc123', name: TRAP, shape: 'hex', cells: [
+            { code: 'COR', label: 'Corrèze', c: 0, r: 0, ref: { t: 'zone', base: 'fr-departements', id: '19' } },
+            { code: 'IT', label: 'Italie', c: 1, r: 0, ref: { t: 'zone', base: 'monde-50m', id: 'IT' } },
+            { code: 'PAR', label: 'Paris', c: 0, r: 1, ref: { t: 'place', id: 7, name: 'Paris' } },
+            { code: 'X', c: 0, r: 0, ref: { t: 'zone', base: 'monde-50m', id: 'FR' } }, // même case : laissée
+            { code: 'BAD', c: 3, r: 3, ref: { t: 'zone', base: '../../etc', id: 'x' } }, { code: '', c: 4, r: 4 }, null] });
+        assert.equal(g.cells.length, 4, 'doublon de case et case sans code laissés'); assert.equal(g.cells[3].ref, null, 'fond inconnu refusé'); assert.equal(g.shape, 'hex');
+        assert.ok(P3.writeGrids([g])); assert.equal(P3.readGrids()[0].name, TRAP);
+        assert.ok(STORE.has(P3.GKEY) && P3.GKEY === 'genealogie-diagram-grilles');
+        const rows = [ev(TULLE, 1800, 'n', 1, { zone: '19' }), ev(TULLE, 1801, 'n', 2), ev(place('Rome', 41.9, 12.5), 1802, 'n', 3), ev('Paris', 1803, 'n', 4, { plc: 7 }), ev(LIMOGES, 1804, 'n', 5)];
+        const svg = await draw('tilegrid', { o: { grid: 'my:abc123', title: TRAP }, rows, places: { paris: { lat: 48.857, lon: 2.352 } } });
+        assert.match(svg, /data-cq3-shape="hex"/, 'la forme de ma grille'); assert.match(svg, /data-cq3-tile="COR" data-n="2"/); assert.match(svg, /data-cq3-tile="IT" data-n="1"/); assert.match(svg, /data-cq3-tile="PAR" data-n="1"/);
+        assert.match(svg, /1 événement hors des zones de ma grille/); assert.doesNotMatch(svg, /<img/);
+        const sq = await draw('tilegrid', { o: { grid: 'my:abc123', shape: 'square' }, rows }); assert.match(sq, /data-cq3-shape="square"/);
+        const s = await R.KINDS.tilegrid.resolve({ kind: 'tilegrid', o: { grid: 'my:abc123' }, rows }); assert.equal(s.grille.id, 'abc123', 'gardée avec le dessin (export)');
+        STORE.delete(P3.GKEY); assert.match(R.svg(s, 900), /data-cq3-tile="COR" data-n="2"/, 'redessinée sans les réglages, depuis le dessin');
+        assert.match(R.svg({ kind: 'tilegrid', o: { grid: 'my:zzz' }, rows }, 900), /Cette grille n’existe plus/);
+        const choices = R.KINDS.tilegrid.options.find(o => o.k === 'grid'); P3.writeGrids([g]); const gr = choices.groups({}), mine = gr[gr.length - 1]; assert.equal(gr.length, 4); assert.deepEqual([...mine[1][0]], ['my:abc123', TRAP]);
+        assert.ok(src('api.php').includes("'genealogie-diagram-grilles'") && src('assets/js/app.js').includes("'genealogie-diagram-grilles'"), 'dans SITE_DEFAULT_KEYS (api.php et app.js)');
+        STORE.clear();
     });
 
     await t('le 🗺 fond de ⚙️ Personnaliser vaut pour les cinq cartes géographiques (drawBase)', async () => {
@@ -334,6 +438,67 @@ async function browserPart(base) {
                 assert.deepEqual(posts, [], 'aucune écriture'); await closeAll(p);
                 await p.evaluate(() => document.body.classList.remove('is-kiosk'));
             });
+            await t(`navigateur : ✏️ ma propre grille — chercher, poser (flèches, glisser), enregistrer, utiliser, rouvrir, dupliquer, supprimer et ↶ Annuler, exporter, importer, consultation (${label})`, async () => {
+                const grids = () => p.evaluate(() => { try { return JSON.parse(localStorage.getItem('genealogie-diagram-grilles') || '{"grids":[]}').grids; } catch (_) { return []; } });
+                await closeAll(p); await p.evaluate(() => { try { localStorage.removeItem('genealogie-diagram-grilles'); } catch (_) {} });
+                await p.evaluate(() => window.LCNDA_EXT.openDiagramEditor(null, { kind: 'tilegrid' }));
+                await p.waitForSelector('[data-dg-preview] svg .cq3-grid', { state: 'attached', timeout: 20000 });
+                await p.click('[data-dg-tab="app"]'); await p.click('[data-cq-go]');
+                await p.waitForFunction(() => /data-cq3-tile="19" data-n="[1-9]/.test(document.querySelector('[data-dg-preview]')?.innerHTML || ''), null, { timeout: 15000 });
+                await p.click('[data-cq3g-open]'); await p.waitForSelector('dialog.cq3g-dlg[open]');
+                await noSide(); assert.ok(await p.$eval('dialog.cq3g-dlg', d => d.scrollWidth <= d.clientWidth + 1), 'la fenêtre tient dans la largeur');
+                if (label !== '1440 px') { await shot(p, `grille-editeur-${tag}`); await p.click('[data-cq3g-close]'); await closeAll(p); return; }
+                await p.fill('[data-cq3g-name]', 'Ma Corrèze');
+                const add = async (src, q, text) => { await p.selectOption('[data-cq3g-src]', src); await p.fill('[data-cq3g-q]', q);
+                    const b = p.locator('[data-cq3g-add]', { hasText: text }).first(); await b.waitFor({ timeout: 10000 }); await b.click(); };
+                await add('fr-departements', 'Corr', 'Corrèze'); await add('monde-50m', 'Ital', 'Italie'); await add('place', 'Tull', 'Tulle');
+                assert.equal(await p.$$eval('[data-cq3g-cell]', x => x.length), 3);
+                const where = i => p.$eval(`[data-cq3g-cell="${i}"]`, e => e.getAttribute('aria-label'));
+                await p.focus('[data-cq3g-cell="0"]'); for (const k of ['ArrowDown', 'ArrowDown', 'ArrowRight']) await p.keyboard.press(k);
+                assert.match(await where(0), /colonne 2, ligne 3/, 'bougé aux flèches');
+                await p.dragAndDrop('[data-cq3g-cell="1"]', '[data-cq3g-slot="5,1"]'); assert.match(await where(1), /colonne 6, ligne 2/, 'glissé-déposé');
+                await p.click('[data-cq3g-cell="0"]'); await p.fill('[data-cq3g-code]', 'CZE');
+                await p.selectOption('[data-cq3g-shape]', 'hex'); assert.ok(await p.$('[data-cq3g-board].cq3g-hex'), 'alvéoles');
+                await p.click('[data-cq3g-save]');
+                let G = await grids(); assert.equal(G.length, 1); assert.equal(G[0].name, 'Ma Corrèze'); assert.equal(G[0].shape, 'hex');
+                const cze = G[0].cells.find(x => x.code === 'CZE'); assert.deepEqual([cze.c, cze.r, cze.ref.base, cze.ref.id], [1, 2, 'fr-departements', '19']);
+                assert.ok(G[0].cells.some(x => x.ref?.t === 'place' && x.ref.id === 2), 'une ville de la base, par son numéro');
+                await shot(p, `grille-editeur-${tag}`);
+                await p.click('[data-cq3g-use]'); await p.waitForSelector('dialog.cq3g-dlg', { state: 'detached' });
+                await p.waitForFunction(() => { const h = document.querySelector('[data-dg-preview]')?.innerHTML || ''; return /data-cq3-grid="my:/.test(h) && /data-cq3-shape="hex"/.test(h) && /data-cq3-tile="CZE" data-n="[1-9]/.test(h) && /data-cq3-tile="TUL" data-n="[1-9]/.test(h); }, null, { timeout: 15000 });
+                const tm = await p.evaluate(async () => { const P = window.LCNDA_EXT.diagramCartesPlus3, GC = window.LCNDA_EXT.diagramCartes, out = {};
+                    for (const c of ['BR', 'IN', 'JP', 'MX', 'AU', 'NG', 'CN', 'RU', 'PL', 'NL', 'GB']) { await GC.load('adm1-' + c); const t0 = performance.now(); const L = P.autoLayout('cc:' + c); void L.hex; out[c] = performance.now() - t0; } return out; });
+                for (const [c, ms] of Object.entries(tm)) assert.ok(ms < 300, `${c} : ${ms.toFixed(0)} ms dans le navigateur (carrés et alvéoles)`);
+                await p.click('[data-dg-tab="opts"]'); await p.waitForSelector('[data-opt="grid"]');
+                assert.ok(await p.$eval('[data-opt="grid"]', s => [...s.querySelectorAll('optgroup')].some(g => [...g.querySelectorAll('option')].some(o => o.value.startsWith('my:') && o.textContent === 'Ma Corrèze'))), '« Mes grilles » dans « Zones »');
+                assert.ok(await p.$eval('[data-opt="grid"]', s2 => [...s2.options].filter(o => o.value.startsWith('cc:')).length) >= 200, '« Zones » : ≥ 200 pays'); assert.ok(await p.$('[data-opt-filter="grid"]'), 'avec une case pour chercher');
+                // rouvrir : la même grille, à la même place
+                await p.click('[data-cq3g-open]'); await p.waitForSelector('dialog.cq3g-dlg[open]');
+                assert.equal(await p.inputValue('[data-cq3g-name]'), 'Ma Corrèze'); assert.match(await p.$eval('[data-cq3g-cell="0"]', e => e.textContent + ' ' + e.getAttribute('aria-label')), /CZE[^]*colonne 2, ligne 3/);
+                await p.click('[data-cq3g-dup]'); G = await grids(); assert.equal(G.length, 2); assert.match(await p.inputValue('[data-cq3g-name]'), /Ma Corrèze \(copie\)/);
+                await p.click('[data-cq3g-del]'); assert.equal((await grids()).length, 1, 'supprimée');
+                await p.locator('.ui-toast-btn', { hasText: 'Annuler' }).last().click(); await p.waitForFunction(() => JSON.parse(localStorage.getItem('genealogie-diagram-grilles')).grids.length === 2, null, { timeout: 5000 });
+                const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-cq3g-export]')]); const file = await dl.path(), J = JSON.parse(fs.readFileSync(file, 'utf8'));
+                assert.equal(J.lcnda, 'grille'); assert.equal(J.grid.cells.length, 3);
+                await p.setInputFiles('[data-cq3g-file]', file); await p.waitForFunction(() => JSON.parse(localStorage.getItem('genealogie-diagram-grilles')).grids.length === 3, null, { timeout: 5000 });
+                G = await grids(); assert.equal(new Set(G.map(g => g.id)).size, 3, 'importée sous un nouveau numéro'); let n0 = G.length;
+                // à partir d'une grille calculée (Brésil) : copiée, rattachée au fond du pays
+                await p.selectOption('[data-cq3g-from]', 'cc:BR'); await p.click('[data-cq3g-copy]');
+                await p.waitForFunction(() => document.querySelectorAll('[data-cq3g-cell]').length === 27, null, { timeout: 10000 });
+                await p.click('[data-cq3g-save]'); G = await grids(); const br = G.find(g => g.cells.length === 27); assert.ok(br, 'enregistrée');
+                assert.ok(br.cells.every(x => x.ref?.base === 'adm1-BR' && /^BR-/.test(x.ref.id)), 'chaque case rattachée à sa zone'); assert.ok(br.cells.some(x => x.code === 'SP'));
+                assert.ok(await p.$$eval('[data-cq3g-from] option', os => os.filter(o => o.value.startsWith('cc:')).length) >= 200, '« à partir de » : tous les pays');
+                await p.click('[data-cq3g-close]'); await p.waitForSelector('dialog.cq3g-dlg', { state: 'detached' }); await closeAll(p);
+                // consultation : on voit et on utilise, on ne change rien
+                await p.evaluate(() => document.body.classList.add('is-kiosk'));
+                await p.evaluate(() => window.LCNDA_EXT.diagramCartesPlus3.openGridEditor({ api: { set: o => { window.__used = o; } } })); await p.waitForSelector('dialog.cq3g-dlg[open]');
+                for (const q of ['[data-cq3g-save]', '[data-cq3g-name]', '[data-cq3g-new]', '[data-cq3g-del]', '[data-cq3g-import]', '[data-cq3g-shape]']) assert.equal(await p.$eval(q, e => e.disabled), true, q + ' : désactivé');
+                assert.equal(await p.$eval('[data-cq3g-q]', e => e.closest('.cq3g-row').hidden), true, 'pas de recherche');
+                const before = await where(0); await p.focus('[data-cq3g-cell="0"]'); await p.keyboard.press('ArrowRight'); assert.equal(await where(0), before, 'rien ne bouge');
+                await p.click('[data-cq3g-use]'); assert.match(String(await p.evaluate(() => window.__used?.grid)), /^my:/, 'utilisable');
+                assert.equal((await grids()).length, 4, 'rien d’écrit');
+                await p.evaluate(() => document.body.classList.remove('is-kiosk')); await closeAll(p);
+            });
             await t(`navigateur : aucune erreur JavaScript, rien demandé à Internet par ces cartes (${label})`, () => { assert.deepEqual(errors, []); assert.deepEqual(outside.filter(u => /insee|tn2-sgf/.test(u)), []); });
             await ctx.close();
         }
@@ -342,7 +507,7 @@ async function browserPart(base) {
 
 (async () => {
     await sandbox();
-    try { await serverPart(); } catch (e) { failed++; console.error('✗ serveur / navigateur\n ', e && e.stack || e); }
+    if (!process.env.CQ3_SANDBOX_ONLY) try { await serverPart(); } catch (e) { failed++; console.error('✗ serveur / navigateur\n ', e && e.stack || e); }
     console.log(failed ? `✗ ${failed} échec(s), ${passed} réussi(s)` : `✓ 🗺️ Cartes en plus, vague 3 : ${passed} essais réussis.`);
     process.exit(failed ? 1 : 0);
 })();

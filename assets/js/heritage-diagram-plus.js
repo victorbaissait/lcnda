@@ -126,7 +126,7 @@
         const view = GC.viewOf(o, auto || M.view), baseId = GC.baseIdOf(o, view), ctxId = GC.ctxIdOf(o, baseId, view);
         const wait = GC.needBases(spec, W, [baseId, ctxId]); if (wait) return {wait};
         const base = GC.loaded(baseId), ctx = ctxId ? GC.loaded(ctxId) : null, uid = 'dplm' + (++mseq);
-        const pr = GC.fitProj(o.proj && o.proj !== 'auto' ? o.proj : GC.autoProj(view), view, W, clamp(num(o.height) || 2400, 120, 3000), !num(o.height)); pr.allOutre = true;
+        const pr = GC.fitProj(GC.projOf(o, view), view, W, clamp(num(o.height) || 2400, 120, 3000), !num(o.height)); pr.allOutre = true;
         const B = GC.drawBase({...spec, o: {...o, borderColor: o.borderColor || '#cfcabe'}}, base, ctx, pr, W, pr.h, () => ({fill: color(o.zoneColor, GC.LAND), title: ''}), uid);
         const close = `</g>${T(W - 4, pr.h - 4, GC.attrOf(base, ctx), {anchor: 'end', size: clamp(fs * .62, 7, 12), fill: '#555'})}<rect data-geo-hit="1" width="${r1(W)}" height="${r1(pr.h)}" fill="none" stroke="#c8cdd3" stroke-width=".6"/></g>`;
         return {pr, h: pr.h, open: `<g data-geo-map="${uid}">${B.svg}<g clip-path="url(#${uid}c)">`, close, geo: {uid, pr, w: W, h: pr.h}};

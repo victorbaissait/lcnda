@@ -35,6 +35,10 @@ function diagram_geo_data(PDO $pdo, array $get): array
             $pdo->query('SELECT t.id, t.label, t.scope, t.icon, t.gedcom_tag, (SELECT COUNT(*) FROM events e WHERE e.event_type_id=t.id AND e.place_id IS NOT NULL) AS n FROM event_types t WHERE t.is_active=1 ORDER BY n>0 DESC, t.label COLLATE NOCASE')->fetchAll())];
     }
     $what = (string) ($get['what'] ?? 'births');
+    if (!in_array($what, ['births', 'deaths', 'marriages', 'all', 'baptisms', 'burials', 'residences', 'census', 'occupations', 'departures', 'arrivals', 'people', 'surnames', 'age_death', 'sourced', 'type', 'birth_death', 'birth_marriage', 'generation'], true)) {
+        require_once __DIR__ . '/diagram_appcount.php'; // le catalogue commun « Ce qu'on compte » (lib/diagram_appcount.php)
+        if (dac_is_measure($what)) { return dac_geo($pdo, $get); }
+    }
     if (!in_array($what, DIAGRAM_GEO_WHAT, true)) { $what = 'births'; }
     $year = static fn($v) => is_numeric($v) && (int) $v >= -3000 && (int) $v <= 3000 ? (int) $v : null;
     $from = $year($get['from'] ?? null); $to = $year($get['to'] ?? null);

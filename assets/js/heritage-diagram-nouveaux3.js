@@ -111,7 +111,7 @@
     const SK = {line: '#8a8170', fill: '#f4efe4', path: '#e6dccb', green: '#dfe9d3', water: '#cfe3f0', roof: '#d9c7b0'};
     function sketch(kind, w, h, fs) {
         const L = (x, y, s, o = {}) => T(x * w, y * h, i18n(s), {size: fs * .75, anchor: 'middle', fill: '#6b6253', ...o});
-        const rect = (x, y, rw, rh, f = SK.fill, extra = '') => `<rect x="${r2(x * w)}" y="${r2(y * h)}" width="${r2(rw * w)}" height="${r2(rh * h)}" fill="${f}" stroke="${SK.line}" stroke-width="1"${extra}/>`;
+        const rect = (x, y, rw, rh, f = SK.fill, extra = '') => `<rect x="${r2(x * w)}" y="${r2(y * h)}" width="${r2(rw * w)}" height="${r2(rh * h)}" fill="${f}"${/\sstroke=/.test(extra) ? '' : ` stroke="${SK.line}" stroke-width="1"`}${extra}/>`; // un seul stroke (deux : SVG invalide, l'image ne se lit plus)
         let s = `<rect width="${r2(w)}" height="${r2(h)}" fill="#fbf8f1"/>`;
         if (kind === 'cemetery') {
             s += rect(.04, .06, .92, .88, SK.green) + rect(.46, .06, .08, .88, SK.path, ' stroke="none"') + rect(.04, .46, .92, .08, SK.path, ' stroke="none"') + rect(.42, .02, .16, .06, SK.roof) + L(.5, .97, 'Entrée');

@@ -70,7 +70,9 @@
     /** ⌗ méridiens et parallèles tous les « step » degrés, dans la projection de la carte */
     function graticule(pr, w, h, step, color = '#7d8796') {
         const [W, S, E, N] = boundsOf(pr, w, h), out = [];
-        const line = pts => { let d = '', on = false; pts.forEach(([lo, la]) => { let p; try { p = pr.p(lo, la); } catch (_) { p = null; } if (!p || !Number.isFinite(p[0]) || !Number.isFinite(p[1])) { on = false; return; } d += `${on ? 'L' : 'M'}${r1(p[0])},${r1(p[1])}`; on = true; }); return d; };
+        // 🧭 un point caché (face cachée du globe) ou un saut (ligne opposée au centre) : la ligne reprend plus loin
+        const jump = Math.max(w, h) * .55;
+        const line = pts => { let d = '', on = false, lx = 0, ly = 0; pts.forEach(([lo, la]) => { let p; try { p = pr.p(lo, la); } catch (_) { p = null; } if (!p || !Number.isFinite(p[0]) || !Number.isFinite(p[1])) { on = false; return; } if (on && Math.hypot(p[0] - lx, p[1] - ly) > jump) on = false; d += `${on ? 'L' : 'M'}${r1(p[0])},${r1(p[1])}`; on = true; lx = p[0]; ly = p[1]; }); return d; };
         const n = 60, a0 = Math.floor(W / step) * step, b0 = Math.floor(S / step) * step;
         if ((E - W) / step > 400 || (N - S) / step > 400) return '';
         for (let lo = a0; lo <= E + 1e-9; lo += step) out.push(line(Array.from({length: n + 1}, (_, i) => [lo, S + (N - S) * i / n])));
@@ -114,10 +116,16 @@
         const P = (u, v) => { const lo = x2lon(x + u / 256, z), la = y2lat(y + v / 256, z); const p = pr.p(lo, la); return p && Number.isFinite(p[0]) && Number.isFinite(p[1]) ? p : null; };
         // carrés d'au plus ~40 px une fois projetés (et 5° de côté) : l'écart au vrai tracé reste sous le demi-pixel
         const c0 = P(0, 0), c1 = P(256, 0), c2 = P(0, 256), px = c0 && c1 && c2 ? Math.max(Math.hypot(c1[0] - c0[0], c1[1] - c0[1]), Math.hypot(c2[0] - c0[0], c2[1] - c0[1])) : 256;
-        const k = mercator ? 1 : clamp(Math.ceil(Math.max(px / 40, 360 / 2 ** z / 5)), 1, 8), s = 256 / k;
+        // 🧭 une tuile à cheval sur la ligne opposée au centre : coupée plus fin, les carrés sur la ligne laissés ; un globe : plus fin au bord
+        const cross = !!pr.crosses?.(x2lon(x, z), x2lon(x + 1, z)), globe = !!pr.globe;
+        const k = mercator && !cross ? 1 : clamp(Math.ceil(Math.max(px / 40, 360 / 2 ** z / 5, cross ? 360 / 2 ** z / 2 : 0)), 1, globe || cross ? 16 : 8), s = 256 / k;
         let out = '';
         for (let i = 0; i < k; i++) for (let j = 0; j < k; j++) {
-            const u0 = i * s, v0 = j * s, a = P(u0, v0), b = P(u0 + s, v0), c = P(u0, v0 + s), d = P(u0 + s, v0 + s);
+            const u0 = i * s, v0 = j * s; let a = P(u0, v0), b = P(u0 + s, v0), c = P(u0, v0 + s), d = P(u0 + s, v0 + s);
+            if (cross && pr.crosses(x2lon(x + u0 / 256, z), x2lon(x + (u0 + s) / 256, z))) continue;
+            // au bord du globe : trois coins vus suffisent (le quatrième est déduit), le bord de la Terre coupe le reste
+            if (globe && !a && b && c && d) a = [b[0] + c[0] - d[0], b[1] + c[1] - d[1]];
+            if (globe && a && b && c && !d) d = [b[0] + c[0] - a[0], b[1] + c[1] - a[1]];
             if (!a || !b || !c || !d) continue;
             const xs = [a[0], b[0], c[0], d[0]], ys = [a[1], b[1], c[1], d[1]];
             if (Math.max(...xs) < -2 || Math.min(...xs) > w + 2 || Math.max(...ys) < -2 || Math.min(...ys) > h + 2) continue;
@@ -131,7 +139,7 @@
         return out;
     }
     function tileLayer(key, pr, w, h, uid) {
-        const list = tilesFor(pr, w, h), mercator = pr.kind === 'mercator';
+        const list = tilesFor(pr, w, h), mercator = (pr.proj || pr.kind) === 'mercator';
         let defs = '', body = '';
         list.forEach(([z, x, y], i) => {
             const url = tileUrl(key, z, x, y), id = `${uid}bt${i}`, data = cache.get(url);
@@ -139,7 +147,9 @@
             defs += `<image id="${id}" width="256.6" height="256.6" preserveAspectRatio="none" href="${esc(data || url)}"/>`;
             body += placeTile(id, z, x, y, pr, w, h, mercator);
         });
-        return `<defs>${defs}</defs>${body}`;
+        // 🧭 une projection choisie qui a un bord (globe, ellipse) : les tuiles coupées à ce bord
+        const rim = pr.explicit && pr.outline ? pr.outline() : '';
+        return rim ? `<defs>${defs}<clipPath id="${uid}rim"><path d="${rim}"/></clipPath></defs><g clip-path="url(#${uid}rim)">${body}</g>` : `<defs>${defs}</defs>${body}`;
     }
     const FILTER_M = {bw: '<feColorMatrix type="saturate" values="0"/>', sepia: '<feColorMatrix type="matrix" values=".393 .769 .189 0 0 .349 .686 .168 0 0 .272 .534 .131 0 0 0 0 0 1 0"/>',
         faded: '<feComponentTransfer><feFuncR type="linear" slope=".55" intercept=".45"/><feFuncG type="linear" slope=".55" intercept=".45"/><feFuncB type="linear" slope=".55" intercept=".45"/></feComponentTransfer>',

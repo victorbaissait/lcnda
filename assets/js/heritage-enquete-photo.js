@@ -676,8 +676,9 @@
             if (t.closest('[data-ep-delinq]')) return this.remove(); // 🗑 tout de suite, ↶ Annuler la remet
             const sk = t.closest('[data-ep-skip]'); if (sk) { await this.mark(sk.dataset.epSkip); const Q = C().QUESTIONS; const i = Q.findIndex(q => q.k === sk.dataset.epSkip); this.st.openQ = Q[i + 1]?.k || 'conclusion'; return this.renderQuestions(pane); }
             const ch = t.closest('[data-ep-chip]'); if (ch && !this.ro) { const grp = ch.closest('[data-ep-chips]').dataset.epChips; return this.chipClue(grp, ch.dataset.epChip); }
-            const g = t.closest('[data-ep-guide]'); if (g) { const gal = {drapeaux: 'flags', insignes: 'decorations'}[g.dataset.epGuide]; // 🖼 les galeries d'images, quand elles existent
-                const G = ext.enquetePhotoGalleries, fam = typeof G?.families === 'function' ? G.families() : G?.families; if (gal && G?.open && (!fam || (Array.isArray(fam) ? fam.includes(gal) : gal in fam))) return G.open(gal, {api: this.api()}); return ext.enquetePhotoAides?.guide(g.dataset.epGuide, this.api()); }
+            const g = t.closest('[data-ep-guide]'); if (g) { const key = g.dataset.epGuide, X = ext.enquetePhotoAides; // le guide : ses faits sûrs + « 🖼 Mes images téléchargées » (heritage-enquete-photo-donnees.js)
+                if (X?.GUIDES?.[key] || !ext.enquetePhotoGalleries?.open) return X?.guide(key, this.api());
+                return ext.enquetePhotoGalleries.open(key, {api: this.api()}); } // sans guide : la galerie du même nom (ALIASES)
             const a = t.closest('[data-ep-aide]'); if (a) return ext.enquetePhotoAides?.open(a.dataset.epAide, this.api());
             if (t.closest('[data-ep-newtext]')) { this.setTool('rect'); this.st.openQ = 'texte'; return toast(T('Encadre le texte sur l’image (▭), puis recopie-le.')); }
             if (t.closest('[data-ep-atelier]')) { const im = this.img; return ext.openActTranscriber ? ext.openActTranscriber({mediaId: im.media_id, filename: im.media?.filename, title: im.media?.title || ''}) : toast(T('L’Atelier de transcription n’est pas encore chargé.'), 'error'); }

@@ -31,6 +31,7 @@
  * window.LCNDA_EXT.enquetePhotoGalleries = {open(famille, {filter, step, api}) | open(famille, api, {filter}), openHub(api), families (les clés), FAMILIES, ALIASES, tone, renderCanvas, load, packOf,
  *   packsOf (tous les packs d'une galerie), FLAG_PACKS, VEHICLE_PACKS, morePacks() (tous les packs en plus), morePacksHtml (les offres des packs en plus),
  *   MODE_LABEL, ensureFilters, imgStyle, period, countryName, openVersions(clé | ligne, {api, mode, close}), commonsPage} — les mêmes images en 📋 Listes / 📊 Données : app-listes-galeries.js
+ *   clueOf(famille, ligne, api) (l'indice d'une image : aussi pour 🔎 Chercher dans mes données) ; filter.pack : un seul pack (« tv-vehicles_cars ») ; filter.pick : l’id d’une image, montrée agrandie à l’ouverture.
  *   familles : flags, decorations, processes, vehicles, coiffes, uniforms, churches, buildings, tools, household, signs, stamps, arms ;
  *   filter : la clé d'un groupe d'étape (« voitures ») ou {cat: 'historique', q: 'France', country: 'fr'} ; open('drapeaux', …) marche aussi (ALIASES).
  * Essai : tests/test-galeries.js.
@@ -299,7 +300,8 @@
         if (api) lastApi = api;
         const k = keyOf(key); if (!k) return openHub(api);
         const fam = FAMILIES[k], f = typeof opts.filter === 'string' ? {cat: fam.groups?.[opts.filter] || opts.filter} : (opts.filter || {});
-        const st = {cat: f.cat && fam.cats[f.cat] ? f.cat : '', q: f.q || '', where: f.country ? 'cc:' + String(f.country).toLowerCase() : '', mode: 'color', n: FIRST, pick: null};
+        const st = {cat: f.cat && fam.cats[f.cat] ? f.cat : '', q: f.q || '', where: f.country ? 'cc:' + String(f.country).toLowerCase() : '', mode: 'color', n: FIRST, pick: null,
+            pack: packsOf(k).includes(f.pack) ? f.pack : '', pickId: f.pick ? String(f.pick) : ''}; // pick : l'image à montrer tout de suite (agrandie depuis un guide) // 📦 un seul pack de la galerie (🚗 les automobiles…) : ouvert depuis un guide de l'enquête
         ensureFilters();
         const ro = !api || !!api.ro || kiosk();
         const dg = ext.openDialog?.({eyebrow: T('🖼 GALERIE'), title: `${fam.icon} ${T(fam.title)}`, submitLabel: T('Fermer'), wide: true, onSubmit: () => true,
@@ -326,7 +328,7 @@
         const $ = s => dg.querySelector(s);
         const filtered = () => {
             const q = norm(st.q).trim(), words = q ? q.split(/\s+/) : [];
-            return data.rows.filter(r => (!st.cat || r.cat === st.cat)
+            return data.rows.filter(r => (!st.cat || r.cat === st.cat) && (!st.pack || r.pack === st.pack)
                 && (!st.where || (st.where.startsWith('cc:') ? r.cc === st.where.slice(3) : r.cont === st.where.slice(5)))
                 && (!words.length || words.every(w => norm(`${r.name} ${r.place} ${r.desc} ${period(r)} ${countryName(r.cc)}`).includes(w))));
         };
@@ -340,7 +342,8 @@
         function drawFilters() {
             const present = new Set(data.rows.map(r => r.cat));
             const cats = Object.entries(fam.cats).filter(([c]) => present.has(c));
-            $('[data-epg-cats]').innerHTML = cats.length > 1 ? seg([{on: !st.cat, attrs: 'data-epg-cat=""', html: esc(T('Tout'))}, ...cats.map(([c, l]) => ({on: st.cat === c, attrs: `data-epg-cat="${c}"`, html: esc(T(l))}))], T('Sorte')) : '';
+            const only = st.pack ? `<button type="button" class="ui-badge epg-only" data-epg-only aria-label="${esc(T('Montrer tous les packs'))}" title="${esc(T('Montrer tous les packs'))}">📦 ${esc(ext.grandsPacks?.nameOf?.(st.pack) || st.pack)} ✕</button>` : '';
+            $('[data-epg-cats]').innerHTML = only + (cats.length > 1 ? seg([{on: !st.cat, attrs: 'data-epg-cat=""', html: esc(T('Tout'))}, ...cats.map(([c, l]) => ({on: st.cat === c, attrs: `data-epg-cat="${c}"`, html: esc(T(l))}))], T('Sorte')) : '');
             const conts = [...new Set(data.rows.map(r => r.cont).filter(Boolean))].sort((x, y) => x.localeCompare(y, 'fr'));
             const ccs = [...new Set(data.rows.map(r => r.cc).filter(c => /^[a-z]{2}$/.test(c)))].map(c => [c, countryName(c)]).sort((x, y) => x[1].localeCompare(y[1], 'fr'));
             const sel = $('[data-epg-where]');
@@ -367,7 +370,7 @@
                     <div class="epg-cmp" data-epg-cmpbox hidden></div></div>`;
         }
         const redrawAll = () => { drawPack(); drawFilters(); drawGrid(); drawDetail(); };
-        dg._epgReload = () => load(k).then(d => { data = d; st.pick = null; redrawAll(); }).catch(e => toast(e.message, 'error'));
+        dg._epgReload = () => load(k).then(d => { data = d; st.pick = st.pickId ? data.rows.find(r => r.id === st.pickId) || null : null; st.pickId = ''; redrawAll(); if (st.pick) $('[data-epg-detail]')?.scrollIntoView?.({block: 'nearest'}); }).catch(e => toast(e.message, 'error'));
         $('[data-epg-grid]').innerHTML = `<p class="muted">${esc(T('Chargement…'))}</p>`;
         dg._epgReload();
 
@@ -404,12 +407,8 @@
         }
         function clue() {
             const r = st.pick; if (!r || ro) return;
-            const p = period(r);
-            const text = T(fam.clue, {n: r.name}) + (p ? (fam.useTo ? `, ${T('en usage {p}', {p})}` : ` (${p})`) : '');
             dg.close();
-            api.editClue({kind: fam.kind, text: text.slice(0, 590), certainty: 'supposed', date_from: r.from ?? null, date_to: fam.useTo ? (r.to ?? null) : null,
-                why: [T('Comparé à l’œil dans la galerie « {g} »', {g: T(fam.title)}), r.place].filter(Boolean).join(' · '),
-                url: r.q ? `https://www.wikidata.org/wiki/${r.q}` : r.page, images: api.img?.id ? {[api.img.id]: 'yes'} : {}});
+            api.editClue(clueOf(k, r, api));
         }
         dg.addEventListener('input', e => { if (e.target.closest('[data-epg-q]')) { st.q = e.target.value; st.n = FIRST; drawGrid(); } });
         dg.addEventListener('change', e => { if (e.target.closest('[data-epg-where]')) { st.where = e.target.value; st.n = FIRST; drawGrid(); } });
@@ -418,6 +417,7 @@
             const c = t.closest('[data-epg-cat]'); if (c) { st.cat = c.dataset.epgCat; st.n = FIRST; segPick(c); drawGrid(); return; }
             const m = t.closest('[data-epg-mode]'); if (m) { st.mode = m.dataset.epgMode; segPick(m); $('[data-epg-why]').hidden = st.mode !== 'ortho'; drawGrid(); const bi = $('[data-epg-bigimg]'); if (bi) bi.style.filter = st.mode === 'color' ? '' : `url(#epg-${st.mode})`; paintCompare(); return; }
             const it = t.closest('[data-epg-it]'); if (it) { st.pick = data.rows.find(r => r.id === it.dataset.epgIt) || null; drawGrid(); drawDetail(); $('[data-epg-detail]')?.scrollIntoView?.({block: 'nearest', behavior: 'smooth'}); return; }
+            if (t.closest('[data-epg-only]')) { st.pack = ''; st.n = FIRST; drawFilters(); drawGrid(); return; }
             if (t.closest('[data-epg-more-btn]')) { st.n += FIRST * 2; drawGrid(); return; }
             if (t.closest('[data-epg-vers]')) { if (st.pick?.vkey) openVersions(st.pick.vkey, {api, mode: st.mode, close: () => dg.close()}); return; }
             if (t.closest('[data-epg-cmp]')) { compare(); return; }
@@ -426,6 +426,16 @@
             if (t.closest('[data-epg-hub]')) { dg.close(); openHub(api); }
         });
         return dg;
+    }
+
+    /** l'indice tiré d'une image d'une galerie (« Supposé », pas avant / pas après quand les dates sont connues, la licence et la page source) :
+     *  le même pour « ＋ Indice » de la galerie et pour 🔎 Chercher dans mes données (heritage-enquete-photo-donnees.js) */
+    function clueOf(key, r, api = null) {
+        const fam = FAMILIES[keyOf(key)] || F('🖼', '', {}), p = period(r);
+        const text = T(fam.clue, {n: r.name}) + (p ? (fam.useTo ? `, ${T('en usage {p}', {p})}` : ` (${p})`) : '');
+        return {kind: fam.kind, text: text.slice(0, 590), certainty: 'supposed', date_from: r.from ?? null, date_to: fam.useTo ? (r.to ?? null) : null,
+            why: [T('Comparé à l’œil dans la galerie « {g} »', {g: T(fam.title)}), r.place, r.lic || r.author ? T('Image : {a} · licence {l}', {a: r.author || T('auteur inconnu'), l: r.lic || '?'}) : ''].filter(Boolean).join(' · ').slice(0, 1000),
+            url: r.q ? `https://www.wikidata.org/wiki/${r.q}` : r.page, images: api?.img?.id ? {[api.img.id]: 'yes'} : {}};
     }
 
     /** 🕘 la frise des versions d'un drapeau (clé « cc:fr » / « q:Q… », ou une ligne de la galerie) ; o = {api, mode, close} :
@@ -485,5 +495,5 @@
         return dg;
     }
 
-    ext.enquetePhotoGalleries = {open, openHub, FAMILIES, KEYS, families: KEYS, ALIASES, keyOf, packOf, packsOf, FLAG_PACKS, VEHICLE_PACKS, morePacks: () => KEYS.flatMap(k => FAMILIES[k].more || []), morePacksHtml, tone, renderCanvas, load, MODES, MODE_LABEL, ensureFilters, imgStyle, period, countryName, openVersions, commonsPage, yieldNow, _cache: cache}; // MODE_LABEL, ensureFilters, imgStyle, period, countryName : aussi pour les listes de données (app-listes-galeries.js)
+    ext.enquetePhotoGalleries = {open, openHub, FAMILIES, KEYS, families: KEYS, ALIASES, keyOf, packOf, packsOf, FLAG_PACKS, VEHICLE_PACKS, morePacks: () => KEYS.flatMap(k => FAMILIES[k].more || []), morePacksHtml, tone, renderCanvas, load, MODES, MODE_LABEL, ensureFilters, imgStyle, period, countryName, openVersions, commonsPage, yieldNow, clueOf, _cache: cache}; // MODE_LABEL, ensureFilters, imgStyle, period, countryName : aussi pour les listes de données (app-listes-galeries.js)
 })();

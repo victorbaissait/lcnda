@@ -5,7 +5,7 @@
  * « 📦 Installer (≈ N Mo) » de Réglages → 🌍 Le monde à côté et → 🌐 Les équivalents d'ailleurs), puis ils sont lus sans Internet,
  * à l'adresse habituelle assets/data/<pack>.json.gz (le routeur les sert). Rien en mode consultation.
  * Rien n'est demandé à Internet avant un clic : la taille « ≈ » est celle connue de l'app ; le sommaire en ligne est lu au clic.
- * window.LCNDA_EXT.grandsPacks = {status, info, installed, install, remove, offerHtml, nameOf, approx, FAMILY}
+ * window.LCNDA_EXT.grandsPacks = {status, info, installed, install, remove, offerHtml, nameOf, approx, approxRows, FAMILY}
  */
 (function (root) {
     'use strict';
@@ -46,6 +46,10 @@
         'tv-flags_africa': '🚩 Galerie : drapeaux d’Afrique', 'tv-flags_oceania': '🚩 Galerie : drapeaux d’Océanie',
         // 🚲 les véhicules en plus (réunis dans la galerie des véhicules)
         'tv-vehicles_cars': '🚗 Galerie : automobiles (jusqu’en 1990)', 'tv-vehicles_other': '🚂 Galerie : locomotives, avions et bateaux'};
+    /* le nombre d'images connu de quelques packs (la dernière fabrication : sommaire telech-v-donnees, décembre 2026) : « 📦 Installer (N images, ≈ X Mo) »
+     *  sans rien demander à Internet ; les autres : seulement la taille */
+    const ROWS = {'tv-vehicles': 6547, 'tv-vehicles_cars': 9062, 'tv-vehicles_other': 7977};
+    const approxRows = id => ROWS[id] || 0;
     const nameOf = id => { const m = String(id).match(/^tk-patrimoine_([a-z]{2})$/); return m ? `🏛 ${T('Biens protégés')} · ${T(PAYS[m[1]] || m[1].toUpperCase())}` : T(OTHER[id] || id); };
     const approx = id => { const m = String(id).match(/^tk-patrimoine_([a-z]{2})$/); return (m ? SIZE[m[1]] : SIZE[id]) || 0; };
     const KNOWN = [...Object.keys(PAYS).map(c => `tk-patrimoine_${c}`), ...Object.keys(OTHER)];
@@ -122,5 +126,5 @@
     function addFamily() { const M = ext.listesMaj; if (!M?.families || M.families.some(f => f.id === FAMILY.id)) return !!M?.families; M.families.push(FAMILY); return true; }
     if (root.document && !addFamily()) root.document.addEventListener('DOMContentLoaded', () => { if (!addFamily()) setTimeout(addFamily, 500); }, {once: true});
 
-    ext.grandsPacks = {status, info, installed, install, remove, offerHtml, removeHtml, nameOf, approx, fmtSize, FAMILY, KNOWN, ID_RE};
+    ext.grandsPacks = {status, info, installed, install, remove, offerHtml, removeHtml, nameOf, approx, approxRows, fmtSize, FAMILY, KNOWN, ID_RE};
 })(typeof window !== 'undefined' ? window : globalThis);
