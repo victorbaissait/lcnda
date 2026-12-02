@@ -257,7 +257,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
             posts.push(q.method() + ' ' + q.url() + ' ' + keys.join(','));
         });
         await page.goto(base);
-        await page.waitForFunction(() => window.LCNDA_APP?.state?.csrf && ['echecs', 'dames', 'dominos', 'yams'].every(k => window.LCNDA_JEUX_FAMILLE?.KEYS?.includes(k)), null, {timeout: 30000});
+        await page.waitForFunction(() => window.LCNDA_LAZY?.load('jeux') && window.LCNDA_APP?.state?.csrf && ['echecs', 'dames', 'dominos', 'yams'].every(k => window.LCNDA_JEUX_FAMILLE?.KEYS?.includes(k)), null, {timeout: 30000});
         await page.evaluate(async () => { document.documentElement.classList.add('a11y-calm'); await window.LCNDA_APP.setModule('jeu'); });
         await page.waitForSelector('select[name="variant"]');
         const J = (fn, arg) => page.evaluate(fn, arg);

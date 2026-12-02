@@ -113,7 +113,7 @@ require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding: 'utf8', e
         await ctx.addInitScript(l => { try { if (!sessionStorage.getItem('i18n-test-set')) { if (l) localStorage.setItem('lcnda-langue', l); else localStorage.removeItem('lcnda-langue'); sessionStorage.setItem('i18n-test-set', '1'); } localStorage.setItem('genealogie-visite-guidee', JSON.stringify({never: true, done: true})); } catch (_) {} }, lang);
         const page = await ctx.newPage(); watch(page, `${lang || 'fr'} ${w}px`);
         await page.goto(base, {waitUntil: 'load'});
-        await page.waitForFunction(() => window.LCNDA_APP?.setModule && window.LCNDA_APP.state.csrf && window.LCNDA_JEUX_FAMILLE?.KEYS?.includes('cartes') && window.LCNDA_LABY);
+        await page.waitForFunction(() => window.LCNDA_LAZY?.load('jeux') && window.LCNDA_APP?.setModule && window.LCNDA_APP.state.csrf && window.LCNDA_JEUX_FAMILLE?.KEYS?.includes('cartes') && window.LCNDA_LABY);
         await page.evaluate(async () => { await window.LCNDA_APP.setModule('jeu'); });
         await page.waitForSelector('select[name="variant"]');
         await page.waitForTimeout(500);

@@ -1288,31 +1288,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-lieux-doublons.js?v=2" defer></script>
 <script src="assets/js/app-media-picker.js?v=5" defer></script>
 <script src="assets/js/app-piece-archives.js?v=10" defer></script>
-<script src="assets/js/app-puzzle.js?v=11" defer></script>
-<script src="assets/js/app-labyrinthe-core.js?v=1" defer></script>
-<script src="assets/js/app-labyrinthe.js?v=5" defer></script>
-<script src="assets/js/app-jeu-famille-logique.js?v=4" defer></script>
-<script src="assets/js/app-jeu-famille.js?v=5" defer></script>
-<script src="assets/js/app-jeu-quiestce.js?v=2" defer></script>
-<script src="assets/js/app-jeu-memory.js?v=2" defer></script>
-<script src="assets/js/app-jeu-timeline.js?v=2" defer></script>
-<script src="assets/js/app-jeu-morpion.js?v=3" defer></script>
-<script src="assets/js/app-jeu-naval.js?v=6" defer></script>
-<script src="assets/js/app-jeu-cables.js?v=7" defer></script>
-<script src="assets/js/app-jeu-patience-regles.js?v=7" defer></script>
-<script src="assets/js/app-jeu-patience.js?v=9" defer></script>
-<script src="assets/js/app-jeu-plateau.js?v=4" defer></script>
-<script src="assets/js/app-jeu-echecs-moteur.js?v=1" defer></script>
-<script src="assets/js/app-jeu-echecs.js?v=3" defer></script>
-<script src="assets/js/app-jeu-dames-moteur.js?v=1" defer></script>
-<script src="assets/js/app-jeu-dames.js?v=3" defer></script>
-<script src="assets/js/app-jeu-dominos-moteur.js?v=1" defer></script>
-<script src="assets/js/app-jeu-dominos.js?v=3" defer></script>
-<script src="assets/js/app-jeu-yams-moteur.js?v=1" defer></script>
-<script src="assets/js/app-jeu-yams.js?v=3" defer></script>
-<script src="assets/js/app-jeu-cartes-regles.js?v=2" defer></script>
-<script src="assets/js/app-jeu-cartes.js?v=3" defer></script>
-<script src="assets/js/app-jeu.js?v=19" defer></script>
+<script src="assets/js/app-a-la-demande.js?v=1" defer></script><!-- ⏳ les jeux (puzzle, labyrinthe, cartes, plateau… ≈ 0,8 Mo) : chargés la première fois qu’on ouvre le Jeu (la liste et les ?v= sont dans ce fichier) -->
+<script src="assets/js/app-jeu.js?v=20" defer></script>
 <script src="assets/js/app-chronologie.js?v=16" defer></script>
 <script src="assets/js/app-comparaison.js?v=12" defer></script>
 <script src="assets/js/app-carte-couleurs.js?v=2" defer></script><!-- 🎨 couleurs et formes des sortes sur toutes les cartes (Réglages → Cartes et fonds de carte) -->
@@ -1385,10 +1362,10 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-sidegroups.js?v=17" defer></script>
 <script src="assets/js/app-reordonner.js?v=3" defer></script>
 <script src="assets/js/app-listes.js?v=73" defer></script>
-<script src="assets/js/app-listes-donnees.js?v=25" defer></script>
+<script src="assets/js/app-listes-donnees.js?v=26" defer></script>
 <script src="assets/js/app-carte-fiche.js?v=3" defer></script><!-- 🗺 la fiche d'un point de carte (bulle, 📌 panneau, feuille en bas), sans quitter la carte -->
 <script src="assets/js/app-listes-themes.js?v=12" defer></script><!-- 🗂 Listes → Données par thème (20 thèmes), recherche sur toutes les listes ; Réglages → 🧰 Listes de données -->
-<script src="assets/js/app-listes-reunies.js?v=8" defer></script><!-- 🔀 listes réunies (🌋 Séismes réunis) : plusieurs sources, sans doublons -->
+<script src="assets/js/app-listes-reunies.js?v=9" defer></script><!-- 🔀 listes réunies (🌋 Séismes réunis) : plusieurs sources, sans doublons -->
 <script src="assets/js/app-listes-famille.js?v=3" defer></script><!-- 👪 « Dans la famille » : calculé ici (GET ld_famille) -->
 <script src="assets/js/app-listes-reunies-plus.js?v=1" defer></script><!-- 🔀 Éruptions, Crues, Batailles, Monuments, Soldats réunis ; 🔎 chercher dans les valeurs ; 👪 cercles de la famille sur la carte -->
 <script src="assets/js/app-listes-choix.js?v=7" defer></script><!-- ☑ plusieurs lignes d’un coup : cases, Tout cocher, barre du bas (📎 · 🧺 · ⤓) -->
@@ -1555,7 +1532,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-monde.js?v=6" defer></script>
 <script src="assets/js/app-lune-core.js?v=1" defer></script>
 <script src="assets/js/heritage-lune.js?v=2" defer></script>
-<script src="assets/js/heritage-eclipses-liste.js?v=3" defer></script>
+<script src="assets/js/heritage-eclipses-liste.js?v=4" defer></script>
 <script src="assets/js/heritage-mouvements.js?v=1" defer></script>
 <script src="assets/js/heritage-metiers-anciens.js?v=4" defer></script>
 <script src="assets/js/heritage-archive-services.js?v=7" defer></script>
@@ -1809,7 +1786,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/ia-serveur.js?v=2" defer></script><!-- 🖥 serveur d’IA : Ollama, Unsloth ou compatible OpenAI (lib/ia_serveur.php) -->
 <script src="assets/js/heritage-assistant-ia.js?v=6" defer></script>
 <script src="assets/js/heritage-reseau.js?v=1" defer></script>
-<script src="assets/js/heritage-tout-sur.js?v=33" defer></script>
+<script src="assets/js/heritage-tout-sur.js?v=34" defer></script>
 <script src="assets/js/heritage-monographie-plus.js?v=5" defer></script>
 <script src="assets/js/heritage-territoires.js?v=3" defer></script>
 <script src="assets/js/heritage-carto-donnees.js?v=3" defer></script>

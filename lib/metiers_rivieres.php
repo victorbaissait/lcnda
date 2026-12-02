@@ -92,6 +92,17 @@ function mr_cache_dir(bool $create = false): string
 /** après un échec de connexion, on attend 10 minutes avant de redemander Internet (les données gardées servent en attendant) */
 const MR_OFFLINE_RETRY = 600;
 
+/**
+ * ⏱ le temps qu'une demande peut passer sur Internet (secondes, depuis maintenant) ; null = sans limite.
+ * Une fois dépassé : seulement ce qui est déjà gardé (même vieux), rien ne part plus sur Internet ; la réponse dit « offline » (partielle).
+ * Ainsi une fiche (4 lieux × rivière, stations, hautes eaux) ne tient jamais un des 4 PHP plus de quelques secondes.
+ */
+function mr_budget(?float $seconds = null, bool $set = false): ?float
+{
+    static $until = null;
+    if ($set) { $until = $seconds === null ? null : microtime(true) + $seconds; }
+    return $until === null ? null : $until - microtime(true);
+}
 function mr_cached(string $kind, string $key, callable $make): array
 {
     $f = mr_cache_dir() . '/' . sha1($kind . ':' . $key) . '.json';
@@ -101,6 +112,11 @@ function mr_cached(string $kind, string $key, callable $make): array
     $down = (getenv('GENEALOGY_TEST') === '1' && (string) getenv('LCNDA_TEST_MR_DIR') !== '') ? '' : mr_cache_dir() . '/offline.flag'; // (essais : leurs réponses enregistrées, jamais de pause)
     if ($down !== '' && !(is_array($c) && isset($c['data'])) && is_file($down) && (int) @filemtime($down) > time() - MR_OFFLINE_RETRY) {
         return ['ok' => false, 'offline' => true, 'message' => i18n_t('Pas de connexion à Internet : réessaie quand tu seras connecté.')];
+    }
+    $left = mr_budget();
+    if ($left !== null && $left <= 0.5 && $down !== '') { // le temps est passé (pas dans les essais à réponses enregistrées) : ce qui est gardé, même vieux, sinon « plus tard »
+        if (is_array($c) && isset($c['data'])) { return $c['data'] + ['cached' => true, 'stale' => true, 'fetched_at' => (int) $c['at']]; }
+        return ['ok' => false, 'offline' => true, 'later' => true, 'message' => i18n_t('Pas de connexion à Internet : réessaie quand tu seras connecté.')];
     }
     try { $data = $make(); }
     catch (Throwable $e) {
@@ -126,7 +142,8 @@ function mr_http(string $step, string $url, int $max = 8_000_000, string $accept
     if (!in_array(strtolower((string) parse_url($url, PHP_URL_HOST)), MR_HOSTS, true) || parse_url($url, PHP_URL_SCHEME) !== 'https') { throw new RuntimeException('Adresse refusée.'); }
     $body = ''; $too = false;
     $ch = curl_init($url);
-    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => false, CURLOPT_FOLLOWLOCATION => false, CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_TIMEOUT => 15, // court : une recherche en ligne ne bloque jamais longtemps CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
+    $left = mr_budget(); $tmo = $left === null ? 15 : max(2, min(15, (int) ceil($left))); // ⏱ jamais plus que le temps qui reste à la demande
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => false, CURLOPT_FOLLOWLOCATION => false, CURLOPT_CONNECTTIMEOUT => min(4, $tmo), CURLOPT_TIMEOUT => $tmo, // court : une recherche en ligne ne bloque jamais longtemps CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
         CURLOPT_USERAGENT => MR_UA, CURLOPT_HTTPHEADER => ['Accept: ' . $accept],
         CURLOPT_WRITEFUNCTION => function ($c, $chunk) use (&$body, &$too, $max) { $body .= $chunk; if (strlen($body) > $max) { $too = true; return 0; } return strlen($chunk); }] + (function_exists('lcnda_curl_tls') ? lcnda_curl_tls() : []));
     curl_exec($ch);
@@ -464,6 +481,12 @@ function mr_pick_station(array $stations, array $rivers): ?array
 }
 /** GET mr_rivers&id= (une personne) | &place_id=… (un lieu) → rivières, repères de crues, hautes eaux, métiers de la rivière */
 function mr_rivers_data(PDO $pdo, array $q): array
+{
+    mr_budget(MR_RIVERS_BUDGET, true); // ⏱ 6 s d'Internet au plus pour toute la réponse (le reste vient la fois suivante, gardé)
+    try { return mr_rivers_data_in($pdo, $q); } finally { mr_budget(null, true); }
+}
+const MR_RIVERS_BUDGET = 6.0;
+function mr_rivers_data_in(PDO $pdo, array $q): array
 {
     $pid = safe_int($q['id'] ?? 0);
     if ($pid > 0) {

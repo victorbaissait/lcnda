@@ -429,12 +429,12 @@
             const html = `<form method="dialog" class="cx-tk"><header class="cx-tk-head"${x.color ? ` style="box-shadow: inset 6px 0 0 ${esc(x.color)}"` : ''}><div class="cx-tk-ht"><span class="cx-eyebrow">🧺 ${esc(T('Panier'))}</span>
                     <h2 id="cx-bview-h">${basketSelect(b, 'data-cx-vsel')}</h2><p class="cx-tk-say">${basketMeta(b)}</p></div>
                     <button type="button" class="cx-b is-ter is-sm" data-cx-vedit>✎ ${esc(T('Modifier'))}</button><button type="button" class="cx-x" data-cx-x aria-label="${esc(T('Fermer'))}">×</button></header>
-                <div class="cx-put-body">${vs.pick ? `<div class="cx-pickbar"><input type="checkbox" data-cx-pall data-mixed="${nOn && nOn < items.length ? 1 : 0}" ${items.length && nOn === items.length ? 'checked' : ''} aria-label="${esc(T('Tout'))}"><b>${esc(T('Coche ce que tu mets dans…'))}</b><button type="button" class="cx-b is-sec is-sm" data-cx-pall2>☑ ${esc(T('Tout'))}</button><button type="button" class="cx-b is-ter is-sm" data-cx-pnone>${esc(T('Rien'))}</button></div>` : ''}
+                <div class="cx-put-body">${vs.pick ? `<div class="cx-pickbar"><input type="checkbox" data-cx-pall data-mixed="${nOn && nOn < items.length ? 1 : 0}" ${items.length && nOn === items.length ? 'checked' : ''} aria-label="${esc(T('Tout'))}"><b>${esc(T('Coche ce que tu mets dans…'))}</b><button type="button" class="button small secondary cx-b is-sec is-sm" data-cx-pall2>☑ ${esc(T('Tout'))}</button><button type="button" class="cx-b is-ter is-sm" data-cx-pnone>${esc(T('Rien'))}</button></div>` : ''}
                     ${items.length ? `<ol class="cx-blist">${items.map(row).join('')}</ol>` : `<div class="cx-empty"><span class="cx-empty-i" aria-hidden="true">🧺</span><b>${esc(T('Le panier est vide'))}</b><p>${esc(T('Le panier garde des choses pour plus tard, d’un écran à l’autre. Coche des lignes n’importe où dans l’app, puis « 🧺 Garder dans le panier ».'))}</p></div>`}</div>
                 <footer class="cx-tk-foot"><div class="cx-cnt"><span class="cx-what">${esc(vs.pick ? T('{n} sur {t}', {n: plural(nOn, T('élément coché'), T('éléments cochés')), t: nf(items.length)}) : T('Coche « ✓ utilisé » au fur et à mesure ; glisse les lignes pour les ranger.'))}</span></div><div class="cx-acts">
-                    ${vs.pick ? `<button type="button" class="cx-b is-ter" data-cx-vpick>${esc(T('Annuler le choix'))}</button><button type="button" class="cx-b is-pri" data-cx-vputsel ${nOn ? '' : 'disabled'}><span>📍 ${esc(T(nOn > 1 ? 'Mettre les {n} cochés dans…' : 'Mettre le coché dans…', {n: nf(nOn)}))}</span></button>`
-                    : `<button type="button" class="cx-b is-ter" data-cx-vdup>⧉ ${esc(T('Dupliquer'))}</button>${(b.baskets || []).length > 1 ? `<button type="button" class="cx-b is-ter" data-cx-vdel>🗑 ${esc(T('Supprimer'))}</button>` : ''}<button type="button" class="cx-b is-sec" data-cx-vpick ${items.length ? '' : 'disabled'}>☑ ${esc(T('Choisir…'))}</button>
-                    <button type="button" class="cx-b is-pri" data-cx-vput ${items.length ? '' : 'disabled'}><span>📍 ${esc(T('Mettre tout dans…'))}</span></button>`}</div></footer></form>`;
+                    ${vs.pick ? `<button type="button" class="cx-b is-ter" data-cx-vpick>${esc(T('Annuler le choix'))}</button><button type="button" class="button cx-b is-pri" data-cx-vputsel ${nOn ? '' : 'disabled'}><span>📍 ${esc(T(nOn > 1 ? 'Mettre les {n} cochés dans…' : 'Mettre le coché dans…', {n: nf(nOn)}))}</span></button>`
+                    : `<button type="button" class="cx-b is-ter" data-cx-vdup>⧉ ${esc(T('Dupliquer'))}</button>${(b.baskets || []).length > 1 ? `<button type="button" class="cx-b is-ter" data-cx-vdel>🗑 ${esc(T('Supprimer'))}</button>` : ''}<button type="button" class="button secondary cx-b is-sec" data-cx-vpick ${items.length ? '' : 'disabled'}>☑ ${esc(T('Choisir…'))}</button>
+                    <button type="button" class="button cx-b is-pri" data-cx-vput ${items.length ? '' : 'disabled'}><span>📍 ${esc(T('Mettre tout dans…'))}</span></button>`}</div></footer></form>`;
             // seul le formulaire est redessiné : un message « ↶ Annuler » posé dans la fenêtre reste là
             const tpl = document.createElement('template'); tpl.innerHTML = html; const old = dlg.querySelector(':scope > form'); if (old) old.replaceWith(tpl.content.firstElementChild); else dlg.prepend(tpl.content.firstElementChild);
             setMixed(dlg);
@@ -659,7 +659,7 @@
                 <div class="cx-srch"><input type="search" class="cx-dq" data-cx-dq placeholder="${esc(T('Chercher une destination (enquête, note, Atelier…)'))}" aria-label="${esc(T('Chercher une destination'))}" autocomplete="off"></div>
                 <div class="cx-dests" data-cx-dests></div></div>
             <footer class="cx-tk-foot"><div class="cx-cnt"><span class="cx-what" data-cx-putsay aria-live="polite"></span></div>
-                <div class="cx-acts"><button type="submit" class="cx-b is-ter" value="cancel">${esc(T('Annuler'))}</button><button type="button" class="cx-b is-pri" data-cx-putgo disabled><span></span></button></div></footer></form>`;
+                <div class="cx-acts"><button type="submit" class="cx-b is-ter" value="cancel">${esc(T('Annuler'))}</button><button type="button" class="button cx-b is-pri" data-cx-putgo disabled><span></span></button></div></footer></form>`;
         document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove()); dlg.showModal();
         dlg.querySelector('[data-cx-x]').addEventListener('click', () => dlg.close());
         dlg.querySelector('[data-cx-dq]').addEventListener('input', filter);
@@ -1073,7 +1073,7 @@
             <header class="cx-tk-head"><div class="cx-tk-ht"><span class="cx-eyebrow">📥 ${esc(T('Prendre depuis…'))}</span>
                 <h2 id="cx-take-h">${target ? `${esc(T('Ajouter à'))} <span class="cx-destpill"><span aria-hidden="true">${esc(target.icon || '📥')}</span> ${esc(dn)}</span>` : esc(T('Prendre depuis…'))}</h2>
                 <p class="cx-tk-say">${esc(target ? T('Coche ce que tu veux prendre, puis « 📥 Prendre ». Clique une ligne pour la voir en grand à droite.') : T('Coche ce que tu veux prendre, puis garde-le dans le panier ou mets-le ailleurs. Clique une ligne pour la voir en grand.'))}</p></div>
-                ${ext.insertInfo ? `<button type="button" class="cx-b is-sec is-sm cx-everywhere" data-cx-everywhere>🔍 ${esc(T('Chercher partout'))}</button>` : ''}<button type="button" class="cx-x" data-cx-x aria-label="${esc(T('Fermer'))}">×</button></header>
+                ${ext.insertInfo ? `<button type="button" class="button small secondary cx-b is-sec is-sm cx-everywhere" data-cx-everywhere>🔍 ${esc(T('Chercher partout'))}</button>` : ''}<button type="button" class="cx-x" data-cx-x aria-label="${esc(T('Fermer'))}">×</button></header>
             <div class="cx-quoi"><button type="button" data-cx-quoi aria-expanded="false" aria-controls="cx-rail"><span><span class="cx-quoi-lab">${esc(T('Quoi :'))}</span> <b data-cx-quoi-t></b></span><span aria-hidden="true">▾</span></button></div>
             <div class="cx-tk-body">
                 <nav class="cx-rail" id="cx-rail" role="tablist" aria-orientation="vertical" aria-label="${esc(T('Où chercher'))}">${RAIL.map(([g, a]) => `<h5>${esc(T(g))}</h5>${a.map(([k, i, l]) => `<button type="button" role="tab" data-cx-tab="${k}" aria-selected="false"><span aria-hidden="true">${i}</span> <span class="cx-rl">${esc(T(l))}</span>${k === 'basket' && count ? `<span class="cx-rn is-b">${nf(count)}</span>` : ''}</button>`).join('')}`).join('')}</nav>
@@ -1087,8 +1087,8 @@
             <footer class="cx-tk-foot"><div class="cx-cnt"><b data-cx-n class="cx-n"></b><span class="cx-what">${esc(target ? T('Prendre = les ajouter à {d}', {d: dn}) : T('Garder dans le panier = les retrouver plus tard, depuis n’importe quel écran'))}</span></div>
                 <div class="cx-acts">
                     <button type="button" class="cx-b is-ter" data-cx-toput>${esc(T('Mettre ailleurs…'))}</button>
-                    <button type="button" class="cx-b ${target ? 'is-sec' : 'is-pri'}" data-cx-tobasket>🧺 ${esc(T('Garder dans le panier'))}</button>
-                    ${target ? `<button type="button" class="cx-b is-pri" data-cx-takehere><span>📥 ${esc(T('Prendre'))} <span data-cx-n2></span></span><small>${esc(T('dans {d}', {d: dn}))}</small></button>` : ''}</div></footer></form>`;
+                    <button type="button" class="button cx-b ${target ? 'secondary is-sec' : 'is-pri'}" data-cx-tobasket>🧺 ${esc(T('Garder dans le panier'))}</button>
+                    ${target ? `<button type="button" class="button cx-b is-pri" data-cx-takehere><span>📥 ${esc(T('Prendre'))} <span data-cx-n2></span></span><small>${esc(T('dans {d}', {d: dn}))}</small></button>` : ''}</div></footer></form>`;
         document.body.appendChild(dlg); dlg.addEventListener('close', () => { dlg.remove(); if (takeState === st) takeState = null; }); dlg.showModal();
         st.dlg = dlg;
         dlg.querySelector('[data-cx-x]').addEventListener('click', () => dlg.close());
@@ -1314,7 +1314,7 @@
             ${it.kind === 'set' ? `<div class="cx-set">${setTable(it, 30)}</div>` : ''}
             ${v.fields?.filter(([, s]) => s).length ? `<dl class="cx-dl">${v.fields.filter(([, s]) => s).map(([l, s]) => `<dt>${esc(l)}</dt><dd>${esc(s)}</dd>`).join('')}</dl>` : !v.fields?.length && it.value && it.kind !== 'set' && !sameText(it.title, it.value) ? `<p>${esc(String(it.value).slice(0, 600))}</p>` : ''}
             ${it.origin?.label && it.kind !== 'set' ? `<p class="cx-src"><small>${esc(T('Source :'))} ${esc(it.origin.label)}${it.origin.url ? ` · ${srcLink(it.origin.url)}` : ''}</small></p>` : ''}
-            ${canOpen ? `<p><button type="button" class="cx-b is-sec is-sm" data-cx-open>↗ ${esc(T('ouvrir'))}</button></p>` : ''}
+            ${canOpen ? `<p><button type="button" class="button small secondary cx-b is-sec is-sm" data-cx-open>↗ ${esc(T('ouvrir'))}</button></p>` : ''}
             ${up.length ? `<h5 class="cx-sect">${esc(T('Déjà utilisé dans'))}</h5><ul class="cx-used">${up.map(u => `<li>🕵️ ${esc(u.title)}${u.item_title ? ` — <small>${esc(u.item_title)}</small>` : ''}</li>`).join('')}</ul>` : it.ref_id && ['event', 'act', 'media', 'source', 'note', 'place'].includes(it.kind) ? `<p class="cx-muted"><small>${esc(T('Pas encore utilisé dans une enquête.'))}</small></p>` : ''}
             ${parts.length > 1 ? `<h5 class="cx-sect">${esc(T('Prendre seulement une info'))}</h5><ul class="cx-parts">${parts.map(([l, p], i) => `<li><label class="checkbox-line"><input type="checkbox" data-cx-part="${i}" ${st.picked.has(pickKey(partOf(it, l, p))) ? 'checked' : ''}> ${l ? `<span class="cx-muted">${esc(l)} :</span> ` : ''}${esc(p)}</label></li>`).join('')}</ul>` : ''}`;
         box.querySelectorAll('[data-cx-part]').forEach(b => b.addEventListener('change', () => { const [l, p] = parts[Number(b.dataset.cxPart)]; togglePick(st, partOf(it, l, p), b.checked); const keep = st.preview; paintCount(st); st.preview = keep; }));
@@ -1362,7 +1362,7 @@
             filter: ['🔎', T('Rien avec ces filtres'), T('Les filtres cochés cachent tout ce qui est ici.'), [['nofilter', T('Enlever les filtres')]]],
             none: [tab[1] || '📭', T('Rien dans « {r} » pour l’instant', {r: name}), T('Ajoute-en dans l’app, ou va chercher ailleurs : Listes, Données, De l’extérieur.'), [['lists', T('Voir les listes')], ['outside', T('Importer…')]]],
         }[why];
-        return `<div class="cx-empty"><span class="cx-empty-i" aria-hidden="true">${E[0]}</span><b>${esc(E[1])}</b><p>${esc(E[2])}</p><div class="cx-empty-row">${E[3].map(([k, l]) => `<button type="button" class="cx-b is-sec is-sm" data-cx-empty="${k}">${esc(l)}</button>`).join('')}</div></div>`;
+        return `<div class="cx-empty"><span class="cx-empty-i" aria-hidden="true">${E[0]}</span><b>${esc(E[1])}</b><p>${esc(E[2])}</p><div class="cx-empty-row">${E[3].map(([k, l]) => `<button type="button" class="button small secondary cx-b is-sec is-sm" data-cx-empty="${k}">${esc(l)}</button>`).join('')}</div></div>`;
     }
     function bindEmpty(st, host) {
         host.querySelectorAll('[data-cx-empty]').forEach(b => b.addEventListener('click', () => {
@@ -1378,8 +1378,8 @@
         if (st.tab === 'event') F.push(['n', T('Naissances')], ['m', T('Mariages')], ['d', T('Décès')], ['nosrc', T('Sans source')]);
         if (st.tab === 'act' || st.tab === 'media') F.push(['todo', T('À décrire')]);
         if (inv && ['event', 'act', 'media', 'source', 'note', 'place', 'person'].includes(st.tab)) F.push(['notused', T('Pas encore dans l’enquête')]);
-        const rank = ['event', 'act', 'media'].includes(st.tab) ? `<span class="cx-lab">${esc(T('Ranger par'))}</span><span class="cx-seg" role="group" aria-label="${esc(T('Ranger par'))}">${[['date', T('date')], ['person', T('personne')], ['place', T('lieu')]].map(([k, l]) => `<button type="button" data-cx-rank="${k}" aria-pressed="${st.rank === k}">${esc(l)}</button>`).join('')}</span>` : '';
-        const view = st.tab === 'media' ? `<span class="cx-seg" role="group" aria-label="${esc(T('Affichage'))}">${[['list', '☰ ' + T('liste')], ['grid', '▦ ' + T('grille')]].map(([k, l]) => `<button type="button" data-cx-mview="${k}" aria-pressed="${st.mview === k}">${esc(l)}</button>`).join('')}</span>` : '';
+        const rank = ['event', 'act', 'media'].includes(st.tab) ? `<span class="cx-lab">${esc(T('Ranger par'))}</span><span class="segmented cx-seg" role="group" aria-label="${esc(T('Ranger par'))}">${[['date', T('date')], ['person', T('personne')], ['place', T('lieu')]].map(([k, l]) => `<button type="button" data-cx-rank="${k}" aria-pressed="${st.rank === k}">${esc(l)}</button>`).join('')}</span>` : '';
+        const view = st.tab === 'media' ? `<span class="segmented cx-seg" role="group" aria-label="${esc(T('Affichage'))}">${[['list', '☰ ' + T('liste')], ['grid', '▦ ' + T('grille')]].map(([k, l]) => `<button type="button" data-cx-mview="${k}" aria-pressed="${st.mview === k}">${esc(l)}</button>`).join('')}</span>` : '';
         return F.length || rank || view ? `<span class="cx-cf">${F.map(([k, l]) => `<button type="button" class="cx-chip" data-cx-chip="${k}" aria-pressed="${st.filters.has(k)}">${esc(l)}</button>`).join('')}</span><span class="cx-sp"></span><span class="cx-ca">${rank}${view}</span>` : '';
     }
     function applyFilters(st, list) {
@@ -1472,7 +1472,7 @@
         const groups = [...new Set(all.map(d => d.group || T('Autres')))];
         const shared = !!ext.dataListPicker; // 🧰 le choix commun (app-listes-themes.js) : 🔍, les 20 thèmes, installé / à télécharger, ↑ ↓ Entrée
         res.innerHTML = `<div class="cx-pad cx-data"><h6 class="cx-step">1. ${esc(T('Quelle donnée ?'))}</h6>
-            ${cur && shared ? `<div class="cx-dchosen"><b>${esc(`${cur.icon || '🧰'} ${T(cur.label)}`)}</b> <button type="button" class="cx-b is-sec is-sm" data-cx-dchange>${esc(T('Changer'))}</button></div>` : shared ? '<div class="cx-dpick" data-cx-dpick></div>' : `<label class="cx-dsel"><span class="cx-sr">${esc(T('Une source de données'))}</span><select data-cx-ds aria-label="${esc(T('Une source de données'))}"><option value="">${esc(T('— choisir —'))}</option>${groups.map(g => `<optgroup label="${esc(T(g))}">${all.filter(d => (d.group || T('Autres')) === g).map(d => `<option value="${esc(d.id)}" ${cur?.id === d.id ? 'selected' : ''}>${esc(`${d.icon || '🧰'} ${T(d.label)}`)}</option>`).join('')}</optgroup>`).join('')}</select></label>`}
+            ${cur && shared ? `<div class="cx-dchosen"><b>${esc(`${cur.icon || '🧰'} ${T(cur.label)}`)}</b> <button type="button" class="button small secondary cx-b is-sec is-sm" data-cx-dchange>${esc(T('Changer'))}</button></div>` : shared ? '<div class="cx-dpick" data-cx-dpick></div>' : `<label class="cx-dsel"><span class="cx-sr">${esc(T('Une source de données'))}</span><select data-cx-ds aria-label="${esc(T('Une source de données'))}"><option value="">${esc(T('— choisir —'))}</option>${groups.map(g => `<optgroup label="${esc(T(g))}">${all.filter(d => (d.group || T('Autres')) === g).map(d => `<option value="${esc(d.id)}" ${cur?.id === d.id ? 'selected' : ''}>${esc(`${d.icon || '🧰'} ${T(d.label)}`)}</option>`).join('')}</optgroup>`).join('')}</select></label>`}
             ${cur ? '' : `<p class="cx-muted">${esc(T('Une info précise pour une date, un lieu, une personne : la météo d’un jour, les cimetières autour d’une commune, les prénoms d’une année… Chaque info garde sa source.'))}</p>`}
             <div data-cx-dform></div></div>`;
         res.querySelector('[data-cx-ds]')?.addEventListener('change', e => { st.dataId = e.target.value; drawData(st, res); });
@@ -1483,7 +1483,7 @@
         const host = res.querySelector('[data-cx-dform]');
         let ok = true; try { ok = typeof cur.installed === 'function' ? (await cur.installed()) !== false : true; } catch (_) { ok = true; }
         if (!ok) {
-            host.innerHTML = `<p class="cx-notinst">${esc(T('Ces données ne sont pas encore installées sur cet ordinateur.'))}</p>${cur.install && !kiosk() ? `<button type="button" class="cx-b is-sec is-sm" data-cx-install>📦 ${esc(T('Installer'))}</button>` : ''}`;
+            host.innerHTML = `<p class="cx-notinst">${esc(T('Ces données ne sont pas encore installées sur cet ordinateur.'))}</p>${cur.install && !kiosk() ? `<button type="button" class="button small secondary cx-b is-sec is-sm" data-cx-install>📦 ${esc(T('Installer'))}</button>` : ''}`;
             host.querySelector('[data-cx-install]')?.addEventListener('click', () => { st.dlg.close(); try { cur.install(); } catch (e) { toast(e.message, 'error'); } });
             return;
         }
@@ -1496,7 +1496,7 @@
             ${needs.includes('place') ? `<label><span class="pk-lab">${esc(T('Lieu'))}</span>${PK.pickerField?.({name: 'cx_place', hiddenName: false, kind: 'place', value: v.place || null, inline: true}) || ''}</label>` : ''}
             ${needs.includes('year') ? `<label>${esc(T('Année'))}<input type="number" min="1" max="2100" name="cx_year" value="${esc(v.year || '')}"></label>` : ''}
             ${needs.includes('date') ? `<label>${esc(T('Date'))}<input type="date" name="cx_date" value="${esc(v.date || '')}"></label>${cur.range ? `<label>${esc(T('… jusqu’au (pour une période)'))}<input type="date" name="cx_to" value="${esc(v.to || '')}"></label>` : ''}` : ''}
-            <button type="button" class="cx-b is-pri is-sm" data-cx-run>🔍 ${esc(T('Chercher : {w}', {w: T(cur.label)}))}</button></div>
+            <button type="button" class="button small cx-b is-pri is-sm" data-cx-run>🔍 ${esc(T('Chercher : {w}', {w: T(cur.label)}))}</button></div>
             ${cur.source ? `<p class="cx-muted"><small>${esc(T('Source :'))} ${cur.sourceUrl ? srcLink(cur.sourceUrl, cur.source) : esc(cur.source)}</small></p>` : ''}
             <div class="cx-dout" data-cx-dout></div>`;
         const f = host.querySelector('.cx-dform');
@@ -1572,7 +1572,7 @@
         const lists = listsAll();
         const groups = [...new Set(lists.map(d => d.group || 'Autres'))];
         res.innerHTML = `<div class="cx-pad"><div class="cx-ask"><label for="cx-ask-in"><b>${esc(T('Dis ce qu’il te faut :'))}</b></label>
-            <div class="cx-ask-row"><input id="cx-ask-in" type="search" data-cx-ask placeholder="${esc(T('ex. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive'))}"><button type="button" class="cx-b is-pri is-sm" data-cx-askgo>${esc(T('Chercher'))}</button></div>
+            <div class="cx-ask-row"><input id="cx-ask-in" type="search" data-cx-ask placeholder="${esc(T('ex. les décès à Tulle du 1er au 30 juin 1980 · les châteaux à 4 km de Brive'))}"><button type="button" class="button small cx-b is-pri is-sm" data-cx-askgo>${esc(T('Chercher'))}</button></div>
             <p class="cx-ex"><span class="cx-muted">${esc(T('Par exemple :'))}</span> ${ASK_EX.map(x => `<button type="button" class="cx-chip" data-cx-askex data-i18n-off>${esc(x)}</button>`).join(' ')}</p>
             <p class="cx-muted" data-cx-askmsg role="status"><small>${esc(T('Ou choisis une liste : elle s’ouvre ici, avec ses critères ; tu coches des lignes ou tu prends tout le tableau.'))}</small></p></div>
             ${groups.map(g => `<h6 class="cx-gh">${esc(T(g))}</h6><ul class="cx-llist">${lists.filter(d => (d.group || 'Autres') === g).map(d => `<li><button type="button" class="cx-lrow" data-cx-list="${esc(d.id)}"><span class="cx-ico" aria-hidden="true">${esc(d.icon || '📋')}</span><span class="cx-lt"><b>${esc(T(d.label))}</b><small>${esc(T('Ça donne : une ligne par élément, avec sa source'))}${d.source ? ` · ${esc(d.source)}` : ''}</small></span><span aria-hidden="true">›</span></button></li>`).join('')}</ul>`).join('')}</div>`;
@@ -1622,7 +1622,7 @@
             ${st.list.asked ? `<p class="cx-understood" role="status">${esc(T('J’ai compris : « {q} »', {q: st.list.asked}))} → <b>${esc(T(d.label))}</b>${crit.length ? ` · ${esc(crit.join(' · '))}` : ''}</p>` : ''}
             <div class="cx-lcrit">${crit.length ? crit.map(c => `<span class="cx-chip is-on">${esc(c)}</span>`).join('') : `<span class="cx-muted"><small>${esc(T('Aucun critère : toute la liste.'))}</small></span>`}</div>
             <div class="cx-srch cx-lsrch"><input type="search" data-cx-lq value="${esc(s.q || '')}" placeholder="${esc(T('Chercher dans cette liste (un nom, une commune, une année…)'))}" aria-label="${esc(T('Chercher dans cette liste'))}"></div>
-            <div class="cx-lacts"><span class="cx-lcount" data-cx-lcount aria-live="polite"></span><button type="button" class="cx-b is-sec is-sm" data-cx-lall>☑ ${esc(T('Tout cocher'))}</button><button type="button" class="cx-b is-sec is-sm" data-cx-lset>▦ ${esc(T('Prendre tout le tableau'))}</button>
+            <div class="cx-lacts"><span class="cx-lcount" data-cx-lcount aria-live="polite"></span><button type="button" class="button small secondary cx-b is-sec is-sm" data-cx-lall>☑ ${esc(T('Tout cocher'))}</button><button type="button" class="button small secondary cx-b is-sec is-sm" data-cx-lset>▦ ${esc(T('Prendre tout le tableau'))}</button>
                 <button type="button" class="cx-b is-ter is-sm" data-cx-lfull title="${esc(T('Tu quittes cette fenêtre ; un bandeau te ramène ici, et ce que tu as coché reste coché.'))}">↗ ${esc(T('Ouvrir la liste complète dans l’app'))}</button></div>
             <p class="cx-muted cx-lnote"><small>${esc(T('« Ouvrir la liste complète » : pour trier, ajouter un critère, enregistrer la recherche. Un bandeau te ramène ici, ce que tu as coché reste coché.'))}</small></p></div><div data-cx-lrows></div>`;
         res.innerHTML = `<div class="cx-pad">${top}</div>`;
@@ -1638,7 +1638,7 @@
         });
         res.querySelector('[data-cx-lfull]').addEventListener('click', () => openFullList(st, d, s));
         let ok = true; try { ok = d.installed ? await d.installed() : true; } catch (err) { rowsBox.innerHTML = `<p class="error" role="alert">${esc(T('Impossible de vérifier si ces données sont installées : {e}', {e: err?.message || String(err)}))}</p>`; return; } // pas « pas encore installées » : on ne sait pas
-        if (!ok) { rowsBox.innerHTML = `<div class="cx-empty"><span class="cx-empty-i" aria-hidden="true">⤓</span><b>${esc(T('Ces données ne sont pas encore installées sur cet ordinateur.'))}</b>${d.install && !kiosk() ? `<div class="cx-empty-row"><button type="button" class="cx-b is-sec is-sm" data-cx-lfull2>↗ ${esc(T('Les installer (page de la liste)'))}</button></div>` : ''}</div>`; rowsBox.querySelector('[data-cx-lfull2]')?.addEventListener('click', () => openFullList(st, d, s)); return; }
+        if (!ok) { rowsBox.innerHTML = `<div class="cx-empty"><span class="cx-empty-i" aria-hidden="true">⤓</span><b>${esc(T('Ces données ne sont pas encore installées sur cet ordinateur.'))}</b>${d.install && !kiosk() ? `<div class="cx-empty-row"><button type="button" class="button small secondary cx-b is-sec is-sm" data-cx-lfull2>↗ ${esc(T('Les installer (page de la liste)'))}</button></div>` : ''}</div>`; rowsBox.querySelector('[data-cx-lfull2]')?.addEventListener('click', () => openFullList(st, d, s)); return; }
         const paintRows = async () => {
             const seq = st.lseq = (st.lseq || 0) + 1;
             rowsBox.innerHTML = UI().spinner ? UI().spinner(T('On cherche…'), {inline: true}) : '…';
@@ -1758,7 +1758,7 @@
             const dn = destName({ctx: back.ctx, target: back.target}).replace(/[«»"]/g, '').replace(/\s+/g, ' ').trim();
             const bar = pt.bar = document.createElement('div'); bar.className = 'cx-ltake'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', T('Prendre des lignes'));
             bar.innerHTML = `<div class="cx-ltake-t"><b>📥 ${esc(T('Tu choisis des lignes pour {d}', {d: dn}))}</b><span>${esc(T('Coche les lignes, ou prends tout. Chaque ligne garde la liste comme source.'))}</span></div>
-                <button type="button" class="cx-b is-pri is-sm" data-cx-ltake-sel disabled></button><button type="button" class="cx-b is-sec is-sm" data-cx-ltake></button>
+                <button type="button" class="button small cx-b is-pri is-sm" data-cx-ltake-sel disabled></button><button type="button" class="button small secondary cx-b is-sec is-sm" data-cx-ltake></button>
                 <button type="button" class="cx-b is-ter is-sm" data-cx-lback>← ${esc(T('Revenir à Prendre depuis…'))}</button><button type="button" class="cx-x" data-cx-lx aria-label="${esc(T('Fermer ce bandeau'))}">×</button>`;
             page.querySelector('.ld-bar')?.before(bar);
             const done = () => { listTake = null; bar.remove(); btn.hidden = false; pt.back = null; CHx()?.clear?.(); };
@@ -1856,11 +1856,11 @@
     function drawOutside(st, res) {
         res.innerHTML = `<div class="cx-pad cx-out"><p class="cx-muted">${esc(T('Ce qui n’est pas encore dans ta base : chaque import garde d’où il vient et la date.'))}</p><div class="cx-cards">
             <div class="cx-card"><h6>📄 ${esc(T('Un fichier de données'))}</h6><p>${esc(T('CSV, TSV, XLSX, ODS, JSON : un relevé, un tableau d’association…'))}</p><p class="cx-gives">${esc(T('Ça donne : un tableau, filtrable par date, lieu, mot, distance'))}</p>
-                <label class="cx-b is-sec is-sm cx-file">${esc(T('Choisir un fichier…'))}<input type="file" data-cx-file accept=".csv,.tsv,.txt,.json,.xlsx,.ods" hidden></label></div>
+                <label class="button small secondary cx-b is-sec is-sm cx-file">${esc(T('Choisir un fichier…'))}<input type="file" data-cx-file accept=".csv,.tsv,.txt,.json,.xlsx,.ods" hidden></label></div>
             <div class="cx-card"><h6>🖼 ${esc(T('Une image ou un PDF'))}</h6><p>${esc(T('Une photo, un acte scanné, un document.'))}</p><p class="cx-gives">${esc(T('Ça donne : un média de ta base, déjà coché'))}</p>
-                <label class="cx-b is-sec is-sm cx-file">${esc(T('Choisir une image ou un PDF…'))}<input type="file" data-cx-media accept="image/*,application/pdf" hidden></label></div>
-            <div class="cx-card"><details><summary><h6>📋 ${esc(T('Coller un tableau (copié d’un site, d’un PDF, d’Excel)'))}</h6></summary><textarea data-cx-paste rows="5" aria-label="${esc(T('Le tableau collé'))}" placeholder="${esc(T('Colle ici les lignes, la première avec les titres des colonnes'))}"></textarea><button type="button" class="cx-b is-sec is-sm" data-cx-pastego>${esc(T('Lire le tableau'))}</button></details><p class="cx-gives">${esc(T('Ça donne : un tableau, avec ses colonnes reconnues'))}</p></div>
-            <div class="cx-card"><details><summary><h6>🌐 ${esc(T('L’adresse d’un fichier de données (CSV, JSON)'))}</h6></summary><input type="url" data-cx-url aria-label="${esc(T('L’adresse du fichier'))}" placeholder="https://…/donnees.csv"><button type="button" class="cx-b is-sec is-sm" data-cx-urlgo>⤓ ${esc(T('Télécharger ce fichier'))}</button></details><p class="cx-gives">${esc(T('Seulement un fichier de données (pas une page web) ; téléchargé une fois, quand tu cliques.'))}</p></div>
+                <label class="button small secondary cx-b is-sec is-sm cx-file">${esc(T('Choisir une image ou un PDF…'))}<input type="file" data-cx-media accept="image/*,application/pdf" hidden></label></div>
+            <div class="cx-card"><details><summary><h6>📋 ${esc(T('Coller un tableau (copié d’un site, d’un PDF, d’Excel)'))}</h6></summary><textarea data-cx-paste rows="5" aria-label="${esc(T('Le tableau collé'))}" placeholder="${esc(T('Colle ici les lignes, la première avec les titres des colonnes'))}"></textarea><button type="button" class="button small secondary cx-b is-sec is-sm" data-cx-pastego>${esc(T('Lire le tableau'))}</button></details><p class="cx-gives">${esc(T('Ça donne : un tableau, avec ses colonnes reconnues'))}</p></div>
+            <div class="cx-card"><details><summary><h6>🌐 ${esc(T('L’adresse d’un fichier de données (CSV, JSON)'))}</h6></summary><input type="url" data-cx-url aria-label="${esc(T('L’adresse du fichier'))}" placeholder="https://…/donnees.csv"><button type="button" class="button small secondary cx-b is-sec is-sm" data-cx-urlgo>⤓ ${esc(T('Télécharger ce fichier'))}</button></details><p class="cx-gives">${esc(T('Seulement un fichier de données (pas une page web) ; téléchargé une fois, quand tu cliques.'))}</p></div>
             </div><div data-cx-imp aria-live="polite"></div></div>`;
         const imp = res.querySelector('[data-cx-imp]');
         const fromRows = (rows, prov) => showImport(st, imp, rows, prov);

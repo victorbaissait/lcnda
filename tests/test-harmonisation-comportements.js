@@ -105,7 +105,7 @@ const step = async (name, fn) => { try { await fn(); passed++; console.log('  �
 
         await step('Jeu : une partie supprimée revient avec ↶ Annuler', async () => {
             await page.evaluate(() => { const g = {id: 'hc1', name: 'Partie des MAZAUD', config: {cells: 63, dice: 2, questionMode: 'before', variant: 'goose', horseColorsConfigured: false, scope: 'all', branch: '', specials: []}, personIds: [1, 2, 3], players: [{name: 'Jean', color: '#d93636', position: 0, skip: 0, finished: false}, {name: 'Marie', color: '#2878c8', position: 0, skip: 0, finished: false}], turn: 0, phase: 'roll', question: null, lastRoll: [], message: '', createdAt: Date.now(), updatedAt: Date.now()}; localStorage.setItem('genealogie-goose-games-v1', JSON.stringify([g])); localStorage.setItem('genealogie-goose-active-v1', 'hc1'); });
-            await go('jeu'); await sleep(1500);
+            await go('jeu'); await page.waitForFunction(() => !window.LCNDA_LAZY || window.LCNDA_LAZY.ready('jeux'), null, {timeout: 15000}); await sleep(1500); // les jeux se chargent à la demande (app-a-la-demande.js)
             const del = page.locator('[data-goose-delete]');
             if (!(await del.count())) { console.log('      (partie non affichée avec ces données : vérification à l’écran sautée)'); return; }
             await del.first().click(); await sleep(400);

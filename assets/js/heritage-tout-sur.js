@@ -22,6 +22,8 @@
  *  6. 📊 Widget du tableau de bord « 🔎 Ce qui le/la concerne » (personne choisie, de départ, ou un ancêtre au hasard chaque jour).
  * Mode consultation : pas d'installation ni d'écriture. Essai : tests/test-tout-sur.js
  * Pour d'autres fichiers : LCNDA_EXT.toutSur = {open, openPlace, openYear, openTool, run, plan, suggestions, missing, keep}.
+ * 🌐 Les sources en ligne (isOnline) : dans le bloc de la fiche, seulement quand il est à l'écran (ou « ▸ plus »), 4 s au plus chacune ;
+ *    dans « ⤢ Tout voir », 2 à la fois, 10 s au plus. Un raté (trop long, pas de connexion) est gardé 15 min (sessionStorage) : pas redemandé.
  */
 (() => {
     'use strict';
@@ -775,5 +777,5 @@
     document.addEventListener('picker-change', e => { const box = e.target.closest?.('[data-tsw-person]'); if (!box) return; const it = e.detail?.item; box.querySelector('[data-tsw=person]').value = it && !it.free ? Number(it.id) || '' : ''; const r = box.closest('fieldset')?.querySelector('[data-tsw-mode][value=person]'); if (r && it) r.checked = true; });
 
     boot(); document.addEventListener('DOMContentLoaded', boot, {once: true}); setTimeout(boot, 500);
-    ext.toutSur = {open, openPlace, openYear, openTool: () => { const st0 = A().state; if (!st0) return; st0.listType = TOOL; A().setModule?.('listes'); }, run: runAll, plan, lifeOf, suggestions, missing, keep, digest, meaningful, renderReport, cache: CACHE, forget};
+    ext.toutSur = {open, openPlace, openYear, openTool: () => { const st0 = A().state; if (!st0) return; st0.listType = TOOL; A().setModule?.('listes'); }, run: runAll, plan, lifeOf, suggestions, missing, keep, digest, meaningful, renderReport, cache: CACHE, forget, isOnline, offlineMemo: () => ({...hsGet(), down: netDown()})};
 })();

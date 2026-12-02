@@ -62,7 +62,7 @@ const freePort = () => new Promise(res => { const s = net.createServer(); s.list
         const page = await ctx.newPage();
         await page.addInitScript(() => { try { if (!localStorage.getItem('genealogie-reglages-presentation')) localStorage.setItem('genealogie-reglages-presentation', 'old'); } catch (_) {} }); // ce test vise la page « Apparence » d'avant, en un seul morceau
         const errors = []; page.on('pageerror', e => errors.push(String(e.message)));
-        await page.goto(base); await page.waitForFunction(() => window.LCNDA_APP?.api && window.LCNDA_PUZZLE && window.LCNDA_UI?.openFontPicker);
+        await page.goto(base); await page.waitForFunction(() => window.LCNDA_LAZY?.load('jeux') && window.LCNDA_APP?.api && window.LCNDA_PUZZLE && window.LCNDA_UI?.openFontPicker);
         const csrf = await page.evaluate(() => window.LCNDA_APP.state.csrf || window.INSTALL_CSRF);
         const n = 12, st = { v: 1, cx: Array.from({ length: n }, (_, i) => i * 10), cy: Array(n).fill(-50), rot: Array(n).fill(0), grp: Array.from({ length: n }, (_, i) => i), lk: Array(n).fill(0), order: Array.from({ length: n }, (_, i) => i) };
         const meta = { name: 'Partie A', image: { key: 'm:1', url: 'media/photo.jpg', title: 'Photo', mediaId: 1, w: 1200, h: 800 }, cols: 4, rows: 3, seed: 3 };

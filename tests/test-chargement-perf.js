@@ -40,6 +40,14 @@ const get = (url, headers = {}, method = 'GET') => new Promise((res, rej) => { c
         assert.ok(first > 0);
         assert.match(html.slice(first, first + 80), /^<script src="assets\/js\/app-observateurs\.js\?v=\d+"><\/script>/);
     });
+    await t('⏳ les jeux ne sont plus dans index.php : app-a-la-demande.js les liste (fichiers présents, ?v=), app-jeu.js les demande', () => {
+        const html = read('index.php'), lazy = read('assets/js/app-a-la-demande.js');
+        const files = [...lazy.matchAll(/'([a-z0-9-]+\.js)\?v=\d+'/g)].map(m => m[1]);
+        assert.ok(files.length >= 20 && files.includes('app-puzzle.js') && files.includes('app-jeu-cartes.js'), files.join());
+        for (const x of files) { assert.ok(fs.existsSync(path.join(appRoot, 'assets/js', x)), x); assert.ok(!html.includes(`assets/js/${x}?`), `${x} encore dans index.php`); }
+        assert.ok(html.indexOf('app-a-la-demande.js') > 0 && html.indexOf('app-a-la-demande.js') < html.indexOf('assets/js/app-jeu.js'), 'le chargeur avant app-jeu.js');
+        assert.match(read('assets/js/app-jeu.js'), /LCNDA_LAZY[^;]*;if\(LZ&&!LZ\.ready\('jeux'\)\)/);
+    });
     await t('router.php : .js / .css servis avec ETag, Last-Modified, no-cache, 304', () => {
         const r = read('router.php');
         assert.match(r, /function router_serve_static\(/);
@@ -183,6 +191,16 @@ const get = (url, headers = {}, method = 'GET') => new Promise((res, rej) => { c
                 await page.waitForSelector('#perf-ts .ts-widget .ts-head', { timeout: 30000 });
                 await page.evaluate(() => document.getElementById('perf-ts').remove());
             });
+            await t('⏳ les jeux : pas chargés à l’ouverture ; ouvrir le Jeu les charge (puzzle, labyrinthe, cartes, plateau)', async () => {
+                const before = await page.evaluate(() => ({ lazy: !!window.LCNDA_LAZY, ready: window.LCNDA_LAZY?.ready('jeux'), puzzle: !!window.LCNDA_PUZZLE, fam: !!window.LCNDA_JEUX_FAMILLE,
+                    tags: document.querySelectorAll('script[src*="app-jeu-cartes.js"], script[src*="app-puzzle.js"]').length }));
+                assert.deepEqual(before, { lazy: true, ready: false, puzzle: false, fam: false, tags: 0 });
+                await page.evaluate(() => window.LCNDA_APP.setModule('jeu'));
+                await page.waitForFunction(() => window.LCNDA_LAZY.ready('jeux') && window.LCNDA_PUZZLE && window.LCNDA_LABY && ['cartes', 'patience', 'echecs', 'yams'].every(k => window.LCNDA_JEUX_FAMILLE?.KEYS?.includes(k)), null, { timeout: 30000 });
+                await page.waitForFunction(() => window.LCNDA_APP.state.module === 'jeu' && !document.querySelector('#workspace .loading-screen') && document.querySelector('#workspace select[name="variant"] option[value="puzzle"]'), null, { timeout: 30000 });
+                assert.equal(await page.evaluate(() => window.LCNDA_LAZY.load('jeux').then(() => document.querySelectorAll('script[src*="app-puzzle.js"]').length)), 1, 'chargé une seule fois');
+                await page.evaluate(() => window.LCNDA_APP.setModule('dashboard'));
+            });
             await t('« @[Nom|id] » ajouté à la page devient un lien vers la fiche', async () => {
                 await page.evaluate(() => { const d = document.createElement('div'); d.id = 'perf-men'; d.innerHTML = '<p>Vu chez @[Jean Essai|1] hier</p>'; document.getElementById('workspace').append(d); });
                 await page.waitForSelector('#perf-men button.h-mention[data-h-person="1"]', { timeout: 10000 });
@@ -227,8 +245,19 @@ const get = (url, headers = {}, method = 'GET') => new Promise((res, rej) => { c
                 const ecl = () => page.evaluate(() => [...(window.LCNDA_EXT.toutSur?.cache?.keys() || [])].filter(k => /^eclipses-(vues|lieu)\|/.test(k)).length);
                 const off = await page.evaluate(() => { const r = document.querySelector('#workspace [data-pblock="tout_sur"]').getBoundingClientRect(); return r.top > innerHeight + 220 || r.bottom < -220; });
                 if (off) { await sleep(3000); assert.equal(await ecl(), 0, 'éclipses calculées alors que le bloc n’est pas à l’écran'); }
+                // 🌐 ses sources en ligne non plus : aucune demandée tant que le bloc n'est pas vu
+                const net = () => page.evaluate(() => { const T = window.LCNDA_EXT.toutSur, ds = window.LCNDA_EXT.dataSources || []; return [...(T?.cache?.keys() || [])].filter(k => { const d = ds.find(x => x.id === k.split('|')[0]); return d && T.isOnline(d); }).length; });
+                if (off) assert.equal(await net(), 0, 'sources en ligne demandées alors que le bloc n’est pas à l’écran');
                 await page.evaluate(() => document.querySelector('#workspace [data-pblock="tout_sur"]').scrollIntoView());
                 await page.waitForSelector('#workspace [data-ts-block] .ts-head', { timeout: 30000 });
+                // sans Internet : les sources en ligne ratent vite (4 s au plus), le raté est gardé (sessionStorage), le bloc le dit avec ↻ Réessayer
+                const onl = await page.evaluate(async () => { const T = window.LCNDA_EXT.toutSur, d = await window.LCNDA_APP.api('person', { id: 1 }); return T.plan({ person: d }).filter(x => T.isOnline(x.d)).length; });
+                if (onl) {
+                    await page.waitForSelector('#workspace [data-ts-block] [data-ts-online-again]', { timeout: 60000 });
+                    const memo = await page.evaluate(() => window.LCNDA_EXT.toutSur.offlineMemo());
+                    assert.ok(Object.keys(memo.k).length >= 1, JSON.stringify(memo).slice(0, 300));
+                    assert.ok(Object.keys(JSON.parse(await page.evaluate(() => sessionStorage.getItem('lcnda-tout-sur-hors-ligne')) || '{}').k || {}).length >= 1, 'gardé dans sessionStorage');
+                }
                 await page.waitForFunction(() => [...(window.LCNDA_EXT.toutSur?.cache?.keys() || [])].some(k => /^eclipses-(vues|lieu)\|/.test(k)), null, { timeout: 30000 }).catch(() => {});
                 const planned = await page.evaluate(async () => { const T = window.LCNDA_EXT.toutSur, d = await window.LCNDA_APP.api('person', { id: 1 }); return T.plan({ person: d }).filter(x => /^eclipses-(vues|lieu)$/.test(x.d.id)).length; });
                 console.log(`    (bloc 🔎 ${off ? 'hors de l’écran au départ' : 'déjà à l’écran'} ; éclipses prévues : ${planned}, demandées : ${await ecl()})`);

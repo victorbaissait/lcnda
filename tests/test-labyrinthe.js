@@ -106,7 +106,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
         page.on('pageerror', e => errors.push(String(e.message)));
         page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) errors.push(m.text()); });
         page.on('request', q => { if (!/^(GET|HEAD)$/.test(q.method())) posts.push(q.method() + ' ' + q.url()); });
-        await page.goto(base); await page.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_LABY && window.LCNDA_APP.setModule, null, {timeout: 30000});
+        await page.goto(base); await page.waitForFunction(() => window.LCNDA_LAZY?.load('jeux') && window.LCNDA_APP?.state?.csrf && window.LCNDA_LABY && window.LCNDA_APP.setModule, null, {timeout: 30000});
         if (dark) await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
         return page;
     };
