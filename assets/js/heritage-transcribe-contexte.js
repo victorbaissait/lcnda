@@ -330,6 +330,76 @@
         const hs = hintsOf(o, list).filter(h => h.checked).map(h => `${h.label} : ${h.text}`), about = String(o.about?.() || '').trim(), doc = String(o.doc?.() || '').trim();
         return doc || about || hs.length ? {doc, about, hints: hs} : null;
     }
+    /* ═════════ ⚙️ Option avancée : la consigne envoyée à l'IA ═════════
+     * genealogie-tx-consignes = {active: '' (celle d'origine) | id, draft: texte en cours (non enregistré) | null, list: [{id, name, text}]}
+     * La consigne d'origine reste toujours là (↺ Revenir à l'origine) ; « {langue} » devient la langue choisie ; ce que l'on sait de
+     * l'acte (et sa règle : ne rien inventer) s'ajoute toujours après. Retenu dans les réglages de la généalogie. */
+    const CS_KEY = 'genealogie-tx-consignes';
+    const CS = {base: '', max: 6000,
+        read() { let v = null; try { v = JSON.parse(localStorage.getItem(CS_KEY) || 'null'); } catch (_) { v = null; }
+            v = v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+            const list = (Array.isArray(v.list) ? v.list : []).filter(x => x && typeof x.id === 'string' && typeof x.text === 'string').slice(0, 50).map(x => ({id: x.id.slice(0, 40), name: String(x.name || '').slice(0, 80) || i18n('Ma consigne'), text: x.text.slice(0, CS.max)}));
+            const active = list.some(x => x.id === v.active) ? v.active : '';
+            return {active, draft: typeof v.draft === 'string' ? v.draft.slice(0, CS.max) : null, list}; },
+        write(v) { try { localStorage.setItem(CS_KEY, JSON.stringify(v)); } catch (_) {} },
+        saved(v = CS.read()) { return v.active ? (v.list.find(x => x.id === v.active)?.text ?? '') : ''; },
+        /** le texte à envoyer : '' = la consigne d'origine */
+        text() { const v = CS.read(); const t = v.draft != null ? v.draft : CS.saved(v); return CS.base && t.trim() === CS.base.trim() ? '' : t.trim(); }};
+    ext.txConsigne = {text: () => CS.text(), read: () => CS.read(), KEY: CS_KEY};
+    function consigneHtml() {
+        return `<details class="h-ia-adv" data-ia-adv><summary>⚙️ ${esc(i18n('Option avancée : modifier la consigne envoyée à l’IA'))} <small class="h-ia-advstate" data-ia-advstate></small></summary>
+            <div class="h-ia-advbody">
+                <p class="muted">${esc(i18n('La consigne dit à l’IA comment lire. « {langue} » devient la langue choisie. Ce que l’on sait déjà de l’acte (et la règle : ne rien inventer) s’ajoute toujours après.'))}</p>
+                <label class="h-ia-advrow"><span>${esc(i18n('Consigne'))}</span><select data-ia-cs-pick aria-label="${esc(i18n('Consigne'))}"></select></label>
+                <textarea data-ia-cs-text rows="8" spellcheck="false" data-i18n-off aria-label="${esc(i18n('Texte de la consigne'))}"></textarea>
+                <div class="h-ia-advbtns">
+                    <button type="button" class="button small secondary" data-ia-cs="save">💾 ${esc(i18n('Enregistrer'))}</button>
+                    <span class="h-ia-advname"><input type="text" data-ia-cs-name maxlength="80" placeholder="${esc(i18n('Nom de la consigne'))}" aria-label="${esc(i18n('Nom de la consigne'))}" autocomplete="off" spellcheck="false"><button type="button" class="button small secondary" data-ia-cs="saveas">💾 ${esc(i18n('Enregistrer sous ce nom'))}</button></span>
+                    <button type="button" class="button small secondary" data-ia-cs="reset" title="${esc(i18n('Remettre le texte de la consigne choisie (ou celle d’origine), sans tes changements'))}">↺ ${esc(i18n('Réinitialiser'))}</button>
+                    <button type="button" class="button small secondary" data-ia-cs="orig">↩ ${esc(i18n('Revenir à la consigne d’origine'))}</button>
+                    <button type="button" class="button small secondary danger" data-ia-cs="del">🗑 ${esc(i18n('Supprimer'))}</button>
+                </div></div></details>`;
+    }
+    function paintConsigne(box) {
+        const v = CS.read(), pick = box.querySelector('[data-ia-cs-pick]'), ta = box.querySelector('[data-ia-cs-text]'); if (!pick || !ta) return;
+        pick.innerHTML = `<option value="">${esc(i18n('Consigne d’origine'))}</option>` + v.list.map(x => `<option value="${esc(x.id)}" data-i18n-off>${esc(x.name)}</option>`).join('');
+        pick.value = v.active;
+        const want = v.draft != null ? v.draft : (v.active ? CS.saved(v) : CS.base);
+        if (document.activeElement !== ta && ta.value !== want) ta.value = want;
+        ta.maxLength = CS.max;
+        const changed = v.draft != null && v.draft.trim() !== (v.active ? CS.saved(v) : CS.base).trim();
+        box.querySelector('[data-ia-cs="save"]').disabled = !v.active || !changed;
+        box.querySelector('[data-ia-cs="del"]').disabled = !v.active;
+        box.querySelector('[data-ia-cs="reset"]').disabled = !changed;
+        box.querySelector('[data-ia-cs="orig"]').disabled = !v.active && !changed;
+        const st = box.querySelector('[data-ia-advstate]'); const own = !!CS.text();
+        st.textContent = own ? `· ${v.active ? v.list.find(x => x.id === v.active)?.name : i18n('modifiée')}${changed ? ` (${i18n('non enregistrée')})` : ''}` : '';
+        box.querySelector('[data-ia-adv]')?.classList.toggle('is-own', own);
+    }
+    function consigneWire(box, onChange) {
+        const ta = box.querySelector('[data-ia-cs-text]'); if (!ta) return;
+        const done = () => { paintConsigne(box); onChange(); };
+        // tout de suite (avant que « Voir ce qui est envoyé » se redessine) ; le texte envoyé suit grâce au même « input » sur la fenêtre
+        ta.addEventListener('input', () => { const v = CS.read(); v.draft = ta.value; if (v.draft.trim() === (v.active ? CS.saved(v) : CS.base).trim()) v.draft = null; CS.write(v); paintConsigne(box); });
+        box.querySelector('[data-ia-cs-pick]').addEventListener('change', e => { const v = CS.read(); v.active = e.target.value; v.draft = null; CS.write(v); ta.value = v.active ? CS.saved(v) : CS.base; done(); });
+        box.addEventListener('click', e => {
+            const b = e.target.closest('[data-ia-cs]'); if (!b || !box.contains(b)) return; const k = b.dataset.iaCs; const v = CS.read(), cur = ta.value.trim();
+            if (k === 'save') { const it = v.list.find(x => x.id === v.active); if (!it || !cur) return; it.text = cur; v.draft = null; CS.write(v); A().toast?.(i18n('Consigne enregistrée : « {x} »', {x: it.name})); return done(); }
+            if (k === 'saveas') { const inp = box.querySelector('[data-ia-cs-name]'), name = inp.value.trim().slice(0, 80);
+                if (!name) { inp.focus(); return A().toast?.(i18n('Donne un nom à la consigne.'), 'error'); }
+                if (!cur) return A().toast?.(i18n('La consigne est vide.'), 'error');
+                const same = v.list.find(x => x.name.toLowerCase() === name.toLowerCase());
+                if (same) { same.text = cur; v.active = same.id; } else { const id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); v.list.push({id, name, text: cur}); v.active = id; }
+                v.draft = null; CS.write(v); inp.value = ''; A().toast?.(i18n('Consigne enregistrée : « {x} »', {x: name})); return done(); }
+            if (k === 'reset') { v.draft = null; CS.write(v); ta.value = v.active ? CS.saved(v) : CS.base; return done(); }
+            if (k === 'orig') { const was = JSON.parse(JSON.stringify(v)); v.active = ''; v.draft = null; CS.write(v); ta.value = CS.base; done();
+                return A().undoToast?.(i18n('Consigne d’origine remise'), {icon: '↩', undo: () => { CS.write(was); ta.value = was.draft != null ? was.draft : CS.saved(was); done(); }}); }
+            if (k === 'del') { const it = v.list.find(x => x.id === v.active); if (!it) return; const was = JSON.parse(JSON.stringify(v));
+                v.list = v.list.filter(x => x.id !== it.id); v.active = ''; v.draft = null; CS.write(v); ta.value = CS.base; done();
+                return A().undoToast?.(i18n('Consigne supprimée : « {x} »', {x: it.name}), {icon: '🗑', undo: () => { CS.write(was); ta.value = was.draft != null ? was.draft : CS.saved(was); done(); }}); }
+        });
+        paintConsigne(box);
+    }
     const checkedCount = (o, list) => hintsOf(o, list).filter(h => h.checked).length;
     async function openAide(o) {
         let list = []; try { list = await o.hints(); } catch (_) { list = []; }
@@ -344,6 +414,7 @@
                 <h4>${esc(i18n('Ce que la base sait déjà (indices)'))}</h4><div class="h-ia-hints" data-ia-hints></div>
                 <div class="ui-notice ui-notice-warn h-txa-msg" role="note"><span class="ui-notice-ico" aria-hidden="true">⚠️</span><span><b>${esc(i18n('L’IA ne doit rien inventer.'))}</b> ${esc(i18n('Les indices servent seulement à lire un mot douteux. Un mot lu grâce à un indice reste marqué douteux [?] jusqu’à ce que tu le valides. Ce qui n’est pas sur l’image n’est jamais ajouté.'))}</span></div>
                 <details class="h-ia-sent" data-ia-sentbox><summary>${esc(i18n('Voir ce qui est envoyé'))}</summary><pre data-ia-sent data-i18n-off></pre></details>
+                ${consigneHtml()}
                 <p class="muted h-ia-count" data-ia-count></p></div>`,
             onOpen: d => { d.querySelector('.modal-actions [data-h-close]')?.addEventListener('click', () => { read = false; }); d.addEventListener('close', () => { if (read !== null) o.onRead?.(read); }); },
             onSubmit: () => { read = true; }});
@@ -354,7 +425,8 @@
             const n = hs.filter(h => h.checked).length; box.querySelector('[data-ia-count]').textContent = i18n(n > 1 ? '{n} indices cochés' : '{n} indice coché', {n}); };
         let st = 0;
         const paintSent = () => { clearTimeout(st); st = setTimeout(async () => { const pre = box.querySelector('[data-ia-sent]'); if (!pre) return;
-            try { const r = await A().api('tx_deep_prompt', {}, {method: 'POST', body: {language: o.lang?.() || 'fra', context: contextOf(o, list) || {}}}); pre.textContent = (r.result || r).prompt || ''; } catch (e) { pre.textContent = e.message; } }, 150); };
+            try { const r = await A().api('tx_deep_prompt', {}, {method: 'POST', body: {language: o.lang?.() || 'fra', context: contextOf(o, list) || {}, ...(CS.text() ? {consigne: CS.text()} : {})}}); const res = r.result || r; pre.textContent = res.prompt || ''; if (res.base) { CS.base = res.base; CS.max = res.max || CS.max; paintConsigne(box); } } catch (e) { pre.textContent = e.message; } }, 150); };
+        consigneWire(box, () => paintSent());
         box.addEventListener('change', e => { const k = e.target.dataset?.iaHint; if (!k) return; sel[k] = e.target.checked; paintHints(); paintSent(); o.onChange?.(); });
         box.addEventListener('input', e => { if (e.target.matches('[data-ia-title]')) o.setTitle?.(e.target.value); if (e.target.matches('[data-ia-about]')) o.setAbout?.(e.target.value); paintSent(); });
         paintHints(); paintSent();
@@ -387,5 +459,5 @@
 `; document.head.appendChild(st); }
 
     ext.txCtx = {REASONS, reasonOf, reasonGuess, reasonHtml, whyHtml, reasonHint, WCOL_KEY, WORD_COLORS, wordColor, setWordColor, wordColorHtml, wordBoxes, wordsOfLine, wordAt, doubtWords, hintTitle, roHtml,
-        chipOf, metaLines, versionsStrip, versionLines, VLINES_KEY, removeVersions, relinkZones, openAide, contextOf, checkedCount, hintsOf};
+        chipOf, metaLines, versionsStrip, versionLines, VLINES_KEY, removeVersions, relinkZones, openAide, contextOf, checkedCount, hintsOf, consigne: CS};
 })();

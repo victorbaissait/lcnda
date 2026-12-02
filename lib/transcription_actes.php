@@ -173,10 +173,26 @@ function tx_deep_job_dir(string $id): string
 }
 
 /** La consigne donnée au modèle : une transcription diplomatique, ligne par ligne, sans rien inventer. */
-function tx_deep_prompt(string $lang, array $ctx = []): string
+function tx_deep_prompt(string $lang, array $ctx = [], $consigne = null): string
 {
     $l = TX_DEEP_LANGS[$lang] ?? 'français';
-    return tx_deep_base_prompt($l) . tx_deep_context_text($ctx);
+    $own = tx_deep_consigne_clean($consigne, $l);
+    return ($own !== '' ? $own : tx_deep_base_prompt($l)) . tx_deep_context_text($ctx);
+}
+
+/**
+ * ⚙️ Option avancée de « 🧠 Aider l'IA » : une consigne à soi à la place de celle d'origine (enregistrée dans les réglages,
+ * genealogie-tx-consignes). Du texte seul, borné ; « {langue} » devient la langue choisie. Vide : la consigne d'origine.
+ * Ce que l'on sait déjà de l'acte (et sa règle : ne rien inventer) s'ajoute toujours après.
+ */
+const TX_DEEP_CONSIGNE_MAX = 6000;
+function tx_deep_consigne_clean($v, string $l = 'français'): string
+{
+    if (!is_string($v)) { return ''; }
+    $v = str_replace(["\0", "\r\n", "\r"], ['', "\n", "\n"], $v);
+    $v = preg_replace('/[\x{0001}-\x{0008}\x{000B}\x{000C}\x{000E}-\x{001F}\x{007F}]/u', '', $v) ?? '';
+    $v = trim(mb_substr($v, 0, TX_DEEP_CONSIGNE_MAX));
+    return $v === '' ? '' : str_replace('{langue}', $l, $v);
 }
 
 /**
@@ -384,7 +400,7 @@ function tx_deep_read_start(array $data): array
     file_put_contents($dir . '/image.b64', base64_encode($bin)); unset($bin);
     // 🔁 bornée : les lignes attendues (zones de la page envoyées par l'Atelier, sinon d'après la hauteur), les jetons, le temps maximum
     $budget = tx_deep_budget((int) $info[1], is_numeric($data['lines'] ?? null) ? (int) $data['lines'] : 0);
-    file_put_contents($dir . '/job.json', json_encode(['kind' => 'read', 'model' => $m['tag'], 'base' => tx_deep_base(), 'prompt' => tx_deep_prompt($lang, is_array($data['context'] ?? null) ? $data['context'] : []), 'created' => time(),
+    file_put_contents($dir . '/job.json', json_encode(['kind' => 'read', 'model' => $m['tag'], 'base' => tx_deep_base(), 'prompt' => tx_deep_prompt($lang, is_array($data['context'] ?? null) ? $data['context'] : [], $data['consigne'] ?? null), 'created' => time(),
         'lines' => $budget['lines'], 'num_predict' => $budget['num_predict'], 'limit' => tx_deep_time_limit($m['tag'], $data['time_limit'] ?? null)], JSON_UNESCAPED_UNICODE));
     file_put_contents($dir . '/result.json', json_encode(['state' => 'running', 'updated' => time(), 'text' => '']));
     htr_spawn_php([APP_ROOT . '/scripts/tx_deep_job.php', $dir, APP_ROOT], $dir . '/run.log');
@@ -519,7 +535,7 @@ function tx_deep_dispatch(string $action, bool $isWrite, array $payload): never
         if ($isWrite && $action === 'tx_deep_pull') { json_response(['ok' => true, 'result' => tx_deep_pull_start($payload)]); }
         if ($isWrite && $action === 'tx_deep_read') { json_response(['ok' => true, 'result' => tx_deep_read_start($payload)]); }
         if ($isWrite && $action === 'tx_find_start') { json_response(['ok' => true, 'result' => tx_find_start($payload)]); }
-        if ($isWrite && $action === 'tx_deep_prompt') { $lang = (string) ($payload['language'] ?? 'fra'); json_response(['ok' => true, 'result' => ['prompt' => tx_deep_prompt(isset(TX_DEEP_LANGS[$lang]) ? $lang : 'fra', is_array($payload['context'] ?? null) ? $payload['context'] : [])]]); } // 🧠 « Voir ce qui est envoyé »
+        if ($isWrite && $action === 'tx_deep_prompt') { $lang = (string) ($payload['language'] ?? 'fra'); $lg = isset(TX_DEEP_LANGS[$lang]) ? $lang : 'fra'; json_response(['ok' => true, 'result' => ['prompt' => tx_deep_prompt($lg, is_array($payload['context'] ?? null) ? $payload['context'] : [], $payload['consigne'] ?? null), 'base' => tx_deep_base_prompt('{langue}'), 'max' => TX_DEEP_CONSIGNE_MAX]]); } // 🧠 « Voir ce qui est envoyé »
         if ($isWrite && $action === 'tx_deep_cancel') { json_response(['ok' => true, 'result' => tx_deep_cancel(safe_text($payload['id'] ?? ''))]); }
     } catch (Throwable $e) { json_response(['error' => readable_error_message($e)], 422); }
     json_response(['error' => 'Action inconnue'], 404);

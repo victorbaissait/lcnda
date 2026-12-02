@@ -262,7 +262,7 @@
                     let img; try { img = await o.getImage(m); } catch (err) { b.disabled = false; stepLabel = ''; return toast(err.message, 'error'); }
                     stepLabel = runs.length > 1 ? i18n('Image {i} sur {n}', {i: i + 1, n: runs.length}) : '';
                     let ctxv = null; try { ctxv = o.context ? await o.context() : null; } catch (_) { ctxv = null; } // 🧠 ce que l'on sait déjà de l'acte (rien si « Lire sans »)
-                    const j = await new Promise(res => { post('tx_deep_read', {model: pick(), language: o.lang || 'fra', image_b64: img, time_limit: timeLimit(), ...(lines ? {lines} : {}), ...(ctxv ? {context: ctxv} : {})}).then(r => { job = {id: r.result.id, state: 'running'}; prog(true, 2, `${i18n('Lecture approfondie')}…`); poll(res, () => res(null)); }, err => { toast(err.message, 'error'); res(null); }); });
+                    const j = await new Promise(res => { post('tx_deep_read', {model: pick(), language: o.lang || 'fra', image_b64: img, time_limit: timeLimit(), ...(lines ? {lines} : {}), ...(ctxv ? {context: ctxv} : {}), ...(ext.txConsigne?.text() ? {consigne: ext.txConsigne.text()} : {})}).then(r => { job = {id: r.result.id, state: 'running'}; prog(true, 2, `${i18n('Lecture approfondie')}…`); poll(res, () => res(null)); }, err => { toast(err.message, 'error'); res(null); }); });
                     if (!j || !box.isConnected) { b.disabled = false; stepLabel = ''; return; }
                     got.push({mode: m, text: String(j.text || ''), warn: warnText(j)}); o.onReading?.(j.text, pick(), {img: m, hints: ctxv?.hints?.length || 0});
                     if (stopReq) break; // ■ Arrêter : pas d'autre image
