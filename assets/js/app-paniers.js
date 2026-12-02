@@ -207,7 +207,7 @@
     function itemHtml(b, it, {manual, dups}) {
         const s = C().statusOf(it), S = C().STATUSES.find(x => x[0] === s), on = st.picked.has(Number(it.id)), d = dups.get(C().sameKey(it));
         return `<li class="pn-it${s === 'utilise' ? ' is-done' : ''}${on ? ' is-on' : ''}" data-pn-i="${it.id}"${manual ? ' draggable="true"' : ' draggable="true"'}>
-            ${manual ? `<span class="pn-grip" aria-hidden="true" title="${esc(T('Glisser pour changer l’ordre'))}">⋮⋮</span>` : ''}
+            ${manual ? `<span class="pn-grip dnd-grip" aria-hidden="true" title="${esc(T('Glisser pour changer l’ordre'))}">⋮⋮</span>` : ''}
             ${st.pick || st.find ? `<span class="pn-pk"><input type="checkbox" data-pn-pick="${it.id}" data-sel-check ${on ? 'checked' : ''} aria-label="${esc(T('Cocher'))}"></span>` : ''}
             <span class="pn-ico" aria-hidden="true">${esc(icoOf(it))}</span>
             <div class="pn-itx"><b>${esc(it.title)}</b>${it.value ? `<small>${esc(String(it.value).slice(0, 300))}</small>` : ''}${srcHtml(it)}
@@ -252,7 +252,7 @@
                 ${sort.k !== 'main' ? `<button type="button" class="pn-b is-ter is-sm" data-pn-a="sort-main">↶ ${esc(T('Mon ordre à la main'))}</button>` : ''}
                 <span class="segmented pn-seg" role="group" aria-label="${esc(T('Vue'))}"><button type="button" data-pn-view="liste" aria-pressed="${v === 'liste'}">☰ ${esc(T('Liste'))}</button><button type="button" data-pn-view="carte" aria-pressed="${v === 'carte'}">🗺 ${esc(T('Carte'))}</button><button type="button" data-pn-view="frise" aria-pressed="${v === 'frise'}">⏳ ${esc(T('Frise'))}</button></span></div>
             ${st.find ? `<p class="pn-mini pn-found">${esc(T('{n} trouvés sur {m}', {n: vis.length, m: all.length}))}</p>` : ''}
-            ${v === 'carte' ? `<div class="pn-map" data-pn-map><p class="pn-mini">${esc(T('La carte se prépare…'))}</p></div>` : v === 'frise' ? friseHtml(vis) : vis.length ? `<ul class="pn-items" data-pn-items>${listHtml}</ul>` : `<div class="empty-line pn-empty">${esc(all.length ? T('Rien de trouvé dans ce panier.') : T('Ce panier est vide. Prends des choses avec « Prendre depuis… », la pastille 🧺 ou une recherche.'))}</div>`}`;
+            ${v === 'carte' ? `<div class="pn-map" data-pn-map><p class="pn-mini">${esc(T('La carte se prépare…'))}</p></div>` : v === 'frise' ? friseHtml(vis) : vis.length ? `<ul class="pn-items" data-pn-items data-ord-off>${listHtml}</ul>` : `<div class="empty-line pn-empty">${esc(all.length ? T('Rien de trouvé dans ce panier.') : T('Ce panier est vide. Prends des choses avec « Prendre depuis… », la pastille 🧺 ou une recherche.'))}</div>`}`;
         paintFoot(b, vis);
         if (v === 'carte') paintMap(b, vis);
     }

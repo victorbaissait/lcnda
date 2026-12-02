@@ -131,6 +131,7 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
     try {
         const p = await (await browser.newContext({viewport: {width: 1440, height: 900}})).newPage();
         p.on('pageerror', e => errs.push(e.message));
+        await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // la fiche entière tout de suite (app-fiche-lazy.js : sinon chaque bloc attend d'être à l'écran)
         await p.goto(base); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.world, null, {timeout: 30000});
         // tant que index.php ne charge pas encore les deux fichiers, l'essai les ajoute lui-même
         if (!(await p.evaluate(() => !!window.LCNDA_EXT?.lune))) { await p.addScriptTag({url: 'assets/js/app-lune-core.js'}); await p.addScriptTag({url: 'assets/js/heritage-lune.js'}); }

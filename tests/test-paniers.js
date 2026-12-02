@@ -125,7 +125,9 @@ const t = async (name, fn) => { try { await t.before?.(); await fn(); console.lo
             assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= 390 && document.querySelector('dialog.cx-bview').getBoundingClientRect().right <= 390));
             await takeBasket(); assert.ok(await p.evaluate(() => document.querySelector('dialog.cx-take').scrollWidth <= 390));
             await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
-            assert.match(await p.evaluate(() => getComputedStyle(document.querySelector('dialog.cx-take')).backgroundColor), /28, 31, 36/);
+            // sombre : le fond des fenêtres de l'app (.modal), pas un gris à elle
+            const bg = await p.evaluate(() => { const ref = document.createElement('dialog'); ref.className = 'modal'; document.body.append(ref); const want = getComputedStyle(ref).backgroundColor; ref.remove(); return {got: getComputedStyle(document.querySelector('dialog.cx-take')).backgroundColor, want}; });
+            assert.strictEqual(bg.got, bg.want, JSON.stringify(bg)); assert.match(bg.got, /rgb\((\d|[1-5]\d), (\d|[1-5]\d), (\d|[1-5]\d)\)/, 'fond sombre : ' + bg.got);
             await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'light')); await p.setViewportSize({width: 1440, height: 900});
         });
         await t('LCNDA_EXT.cxBaskets (pour l’écran « Paniers » à venir) : tree, items, create, createFolder, move, moveFolder, remove…', async () => {

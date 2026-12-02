@@ -60,6 +60,8 @@ const step = async (name, fn) => { try { await fn(); passed++; console.log('  �
     const {start, sleep} = require('./prendre-depuis-seed.js');
     const B = await start({});
     const {page, go} = B;
+    // la fiche en entier tout de suite (le chargement à mesure qu'on la lit : app-fiche-lazy.js, essayé dans test-fiche-lazy.js)
+    await page.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); await page.evaluate(() => { window.LCNDA_SHEET_LAZY_OFF = true; });
     const lastToast = () => page.evaluate(() => [...document.querySelectorAll('.toast')].map(t => t.querySelector('.ui-toast-text')?.textContent || '').filter(Boolean).at(-1) || '');
     const clickToast = async label => { await page.locator('.ui-toast-btn', {hasText: label}).last().click(); };
     try {

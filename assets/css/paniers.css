@@ -25,7 +25,6 @@
 .pn-pill.is-red { background: var(--pn-red-bg); color: var(--pn-red); border-color: currentColor; }
 .pn a { color: var(--blue); font-weight: 700; }
 /* l'en-tête (UI.pageHeader), puis la recherche qui crée un panier */
-.pn .pn-ph { margin-bottom: 16px; }
 .pn-tb { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 20px; }
 .pn-smart { flex: 1 1 360px; min-width: 0; min-height: 46px; display: flex; align-items: center; gap: 12px; border: var(--line); background: var(--white); color: var(--muted); font: inherit; font-size: 14px; padding: 8px 14px; cursor: pointer; text-align: left; box-shadow: var(--shadow-small); transition: .15s ease; }
 .pn-smart b { color: var(--ink); }
@@ -52,7 +51,7 @@
 .pn-treeh { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 8px; padding: 0 0 10px; flex-wrap: wrap; }
 .pn-treeh > b { color: var(--blue); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
 .pn-tlist, .pn-tlist ul { list-style: none; margin: 0; padding: 0; }
-.pn-tr { display: flex; align-items: center; gap: 6px; min-height: 38px; padding: 6px 8px; margin: 0 4px 7px calc(var(--d, 0) * 14px); border: 2px solid var(--ink); background: var(--white); color: var(--ink); font-weight: 600; cursor: pointer; user-select: none; box-shadow: 3px 3px 0 rgba(5, 93, 255, .18); transition: transform .15s ease, box-shadow .15s ease; }
+.pn-tr { display: flex; align-items: center; gap: 6px; min-height: 38px; padding: 6px 8px; margin: 0 4px 7px calc(var(--d, 0) * 14px); border: 2px solid var(--ink); background: var(--white); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; user-select: none; box-shadow: 3px 3px 0 rgba(5, 93, 255, .18); transition: transform .15s ease, box-shadow .15s ease; }
 .pn-tr.is-f { background: var(--card-head-bg); font-weight: 800; }
 .pn-tr:hover { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--blue); }
 .pn-tr.is-sel { background: var(--blue); color: var(--on-blue, #fff); box-shadow: 4px 4px 0 var(--ink); }
@@ -69,7 +68,7 @@
 .pn-tsec { display: block; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--blue); margin: 14px 0 8px; border: 0; background: none; padding: 0; text-align: left; }
 .pn-tsec.is-arch { cursor: pointer; margin-top: 18px; padding: 4px 0; font: inherit; font-size: 10px; font-weight: 700; letter-spacing: .14em; }
 .pn-tnote { margin: 14px 0 0; line-height: 1.4; }
-.pn-tclose { display: none; }
+.pn .pn-tclose { display: none; }
 .pn-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .pn-mscroll { flex: 1; min-height: 0; padding: 20px 24px 24px; }
 .pn-mfoot { border-top: var(--line); padding: 12px 24px 14px; display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; background: var(--card-head-bg); position: sticky; bottom: 0; }
@@ -253,7 +252,7 @@
     .pn-bd { grid-template-columns: minmax(0, 1fr); position: relative; }
     .pn-tree { display: none; position: absolute; inset: -2px -2px auto -2px; z-index: 9; border: var(--line); box-shadow: var(--shadow); padding: 14px 14px 16px; }
     .pn.is-treeopen .pn-tree { display: block; }
-    .pn-tclose { display: inline-flex; }
+    .pn .pn-tclose { display: inline-flex; }
     .pn-mscroll { padding: 14px 14px 18px; }
     .pn-mfoot { padding: 10px 14px 12px; }
     .pn-mfoot .pn-b { flex: 1 1 auto; white-space: normal; text-align: center; min-width: 0; }

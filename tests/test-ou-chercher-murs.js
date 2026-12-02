@@ -259,7 +259,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env: envFor(dir), maxBuffer: 1 <
             for (const [name, vp, dark] of [['1440', { width: 1440, height: 1000 }, false], ['390', { width: 390, height: 860 }, false], ['sombre', { width: 1440, height: 1000 }, true]]) {
                 await t(`navigateur ${name} : registre, bloc, ⋯, Où chercher ?, Murs de brique, widget`, async () => {
                     const ctx = await browser.newContext({ viewport: vp, colorScheme: dark ? 'dark' : 'light' });
-                    await ctx.addInitScript(() => { try { localStorage.setItem('genealogie-last-route', '#tableau-de-bord'); } catch (_) {} });
+                    await ctx.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; try { localStorage.setItem('genealogie-last-route', '#tableau-de-bord'); } catch (_) {} }); // la fiche entière tout de suite (app-fiche-lazy.js)
                     const p = await ctx.newPage(); watch(p, name);
                     await p.goto(base);
                     await p.waitForFunction(() => window.LCNDA_APP?.state && window.LCNDA_EXT?.ouChercher && window.LCNDA_OU_CHERCHER, null, { timeout: 20000 });

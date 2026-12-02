@@ -617,7 +617,7 @@
             results = []; found = 0; counter(0); paint();
             const paintSoon = perFrame(paint); // ⏱ 600 réponses (souvent déjà gardées, toutes d'un coup) : redessiné au plus une fois par image, puis à la fin
             // ⏱ deux files : les données de l'app (4 à la fois) et les sources en ligne (2 à la fois, 10 s au plus chacune) — une source lente sur Internet ne retient plus les autres
-            let seen = 0; const each = r => { results.push(r); if (r.state === 'found') found++; counter(++seen); paintSoon(); };
+            let seen = 0; const each = r => { results.push(r); if (r.state === 'found') found++; counter(Math.min(++seen, tasks.length - 1)); paintSoon(); }; // « … ont trouvé » seulement une fois tout dessiné (plus bas)
             await Promise.all([runAll(tasks.filter(x => !isOnline(x.d)), each, {force}), runAll(tasks.filter(x => isOnline(x.d)), each, {force, limit: 2, netMs: NET_MS_REPORT})]);
             paint(); counter(tasks.length); host.querySelector('.ts-prog-bar')?.classList.add('is-done');
             if (!tasks.length) host.querySelector('[data-ts-count]').textContent = T('Aucune donnée ne sait parler de ça pour l’instant.');

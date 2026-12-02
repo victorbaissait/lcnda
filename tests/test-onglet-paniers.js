@@ -393,7 +393,9 @@ const FIXTURES = () => {
             await page2.click('.pn-tclose');
             await page2.click('[data-pn-a="search"]'); await page2.fill('[data-pn-q]', 'les naissances de la famille LACOMBE à Treignac entre 1780 et 1800'); await page2.keyboard.press('Enter');
             await page2.waitForSelector('.pn-res', {timeout: 60000}); await sleep(400); await scan('la recherche'); await noSide();
-            const bg = await page2.evaluate(() => getComputedStyle(document.querySelector('[data-pn]')).backgroundColor); assert.match(bg, /rgb\(28, 31, 36\)/, 'fond sombre : ' + bg);
+            // le fond du cadre du Panier = celui des cartes de l'app en sombre (--card-bg), pas un gris à lui
+            const bg = await page2.evaluate(() => { const ref = document.createElement('div'); ref.style.background = 'var(--card-bg)'; document.body.append(ref); const want = getComputedStyle(ref).backgroundColor; ref.remove(); return {got: getComputedStyle(document.querySelector('[data-pn] .pn-bd')).backgroundColor, want}; });
+            assert.strictEqual(bg.got, bg.want, 'fond sombre : ' + JSON.stringify(bg)); assert.match(bg.got, /rgb\((\d|[1-5]\d), (\d|[1-5]\d), (\d|[1-5]\d)\)/, 'fond sombre : ' + bg.got);
             await page2.click('[data-pn-a="search-close"]'); await page2.click('[data-pn-a="share"]'); await page2.waitForSelector('.pn-dlg[open]'); await sleep(300);
             const fd = await page2.evaluate(detect, {root: '.pn-dlg[open]', min: 4}); assert.deepStrictEqual(fd.map(x => `${x.kind} « ${x.label} »`), [], 'la fenêtre Partager');
             assert.deepStrictEqual(errs2, []); await page2.close();
@@ -403,6 +405,36 @@ const FIXTURES = () => {
             const r = await p.evaluate(async () => { const lists = window.LCNDA_EXT.connexions.kit.listsAll(); const a = await window.LCNDA_EXT.connexions.parseAsk('les éclipses qu’a vues Jean MAZAUD entre 10 et 12 ans', lists); const b = await window.LCNDA_EXT.connexions.parseAsk('les batailles à 4 km autour du château de Rochefière', lists); return {a, b}; });
             assert.strictEqual(r.a?.id, 'eclipses', JSON.stringify(r.a)); assert.deepStrictEqual([r.a.preset.period.from, r.a.preset.period.to], [1790, 1793], JSON.stringify(r.a.preset));
             assert.strictEqual(r.b?.id, 'ha_batailles', JSON.stringify(r.b));
+        });
+
+        await t('🎨 au dessin de l’app : coins carrés, boutons, segmenté et en-tête communs ; « Prendre depuis… » pareil', async () => {
+            await openBasket('Témoins');
+            // une référence : un vrai .button de l'app, posé dans la même page
+            const look = sel => p.evaluate(s => {
+                const ref = document.createElement('button'); ref.className = 'button'; ref.textContent = 'x'; (document.querySelector('#workspace .page') || document.body).append(ref);
+                const r = getComputedStyle(ref), refB = {w: r.borderTopWidth, s: r.borderTopStyle, c: r.borderTopColor}; ref.remove();
+                const el = document.querySelector(s); if (!el) return {missing: s};
+                const c = getComputedStyle(el), corners = [c.borderTopLeftRadius, c.borderTopRightRadius, c.borderBottomLeftRadius, c.borderBottomRightRadius];
+                return {corners, b: {w: c.borderTopWidth, s: c.borderTopStyle, c: c.borderTopColor}, refB, isButton: el.classList.contains('button')};
+            }, sel);
+            const pri = await look('[data-pn-main] [data-pn-a="putall"]');
+            assert.ok(pri.isButton, 'le bouton principal est un .button de l’app');
+            assert.deepStrictEqual(pri.corners, ['0px', '0px', '0px', '0px'], 'bouton principal sans arrondi');
+            assert.deepStrictEqual(pri.b, pri.refB, 'bouton principal : même bordure que les .button de l’app');
+            const sec = await look('[data-pn-main] [data-pn-a="rename"]'); assert.ok(sec.isButton); assert.deepStrictEqual(sec.b.w, sec.refB.w, 'bouton secondaire : même épaisseur');
+            for (const s of ['[data-pn] .pn-bd', '[data-pn] .pn-smart', '[data-pn] .pn-tr.is-sel', '[data-pn] .pn-seg button', '[data-pn] .pn-srch input', '[data-pn] .pn-it', '[data-pn] .pn-stt'])
+                assert.deepStrictEqual((await look(s)).corners, ['0px', '0px', '0px', '0px'], s + ' : coins carrés');
+            assert.ok(await p.evaluate(() => !!document.querySelector('[data-pn] .page-header .eyebrow') && !!document.querySelector('[data-pn] .segmented.pn-seg') && !!document.querySelector('[data-pn] .page-header [data-pn-a="newb"].button')), 'en-tête commun (sur-titre), .segmented, bouton bleu');
+            // la fenêtre « Partager » : la fenêtre commune (.modal), sans arrondi
+            await p.click('[data-pn-a="share"]'); await p.waitForSelector(`${dlg}`); await sleep(300);
+            const sh = await look(`${dlg}`); assert.deepStrictEqual(sh.corners, ['0px', '0px', '0px', '0px'], 'Partager : coins carrés');
+            assert.ok(await p.evaluate(d => document.querySelector(d).classList.contains('modal'), dlg)); await closeAll();
+            // « Prendre depuis… » : coins carrés, son bouton bleu est un .button
+            await p.evaluate(() => window.LCNDA_EXT.connexions.openTake()); await p.waitForSelector('dialog.cx-take[open] .cx-b.is-pri', {timeout: 10000}); await sleep(300);
+            const tk = await look('dialog.cx-take[open]'); assert.deepStrictEqual(tk.corners, ['0px', '0px', '0px', '0px'], 'Prendre depuis… : coins carrés');
+            const tkb = await look('dialog.cx-take[open] .cx-tk-foot .cx-b.is-pri'); assert.ok(tkb.isButton); assert.deepStrictEqual(tkb.corners, ['0px', '0px', '0px', '0px']); assert.deepStrictEqual(tkb.b, tkb.refB, 'Prendre depuis… : bordure des .button');
+            const srch = await look('dialog.cx-take[open] .cx-srch input'); assert.deepStrictEqual(srch.corners, ['0px', '0px', '0px', '0px'], 'champ de recherche carré');
+            await closeAll();
         });
 
         await t('aucune erreur dans la page', async () => { assert.deepStrictEqual(B.errs, []); });

@@ -65,7 +65,8 @@ const t = async (name, fn) => { try { await t.before?.(); await fn(); console.lo
         await t('le pied reste en bas quand la liste défile (seule la liste défile) ; de l’air autour de la recherche et de la liste', async () => {
             await tab('event', 'MAZAUD');
             const m = () => p.evaluate(() => { const d = document.querySelector('.cx-take'), f = d.querySelector('.cx-tk-foot').getBoundingClientRect(), r = d.querySelector('[data-cx-res]'), dr = d.getBoundingClientRect();
-                return {fb: Math.round(dr.bottom - f.bottom), ft: Math.round(f.top), rb: Math.round(r.getBoundingClientRect().bottom), scroll: r.scrollHeight > r.clientHeight, dScroll: d.scrollTop + d.querySelector('form').scrollTop,
+                return {fb: Math.round(dr.bottom - parseFloat(getComputedStyle(d).borderBottomWidth) - f.bottom), // (le trait de la fenêtre .modal n'est pas un écart)
+                    ft: Math.round(f.top), rb: Math.round(r.getBoundingClientRect().bottom), scroll: r.scrollHeight > r.clientHeight, dScroll: d.scrollTop + d.querySelector('form').scrollTop,
                     pad: parseFloat(getComputedStyle(d.querySelector('.cx-tools')).paddingLeft), rpad: parseFloat(getComputedStyle(r).paddingLeft) + parseFloat(getComputedStyle(r.querySelector('li')).paddingLeft)}; });
             const a = await m(); assert.ok(a.scroll, 'la liste est assez longue pour défiler');
             await p.evaluate(() => { const r = document.querySelector('.cx-take [data-cx-res]'); r.scrollTop = r.scrollHeight; }); await sleep(100);

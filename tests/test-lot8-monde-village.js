@@ -167,7 +167,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             assert.match(txt, /L’année de son mariage \(1875\), création de l’opéra-comique Carmen \(Georges Bizet\) à Paris/);
             assert.match(txt, /Il avait 50 ans pendant l’Exposition universelle de 1900 \(Paris, [\d,]+ millions de visiteurs\)/);
             assert.match(txt, /Il a eu 68 ans le 11 novembre 1918/);
-            assert.match(txt, /Source : Wikidata/); assert.match(txt, /▸ plus/);
+            assert.match(txt, /Source : ↗ Wikidata/); assert.match(txt, /▸ plus/); // la source avec son lien ↗ (UI.extLink)
             const a = await p.$$eval('[data-l8c-person="1"] a', l => l.map(x => [x.href, x.target, x.rel]));
             assert.ok(a.length && a.every(([h, tg, rel]) => /^https:\/\//.test(h) && tg === '_blank' && /noopener/.test(rel)), JSON.stringify(a.slice(0, 2)));
             assert.strictEqual(await p.evaluate(() => document.querySelector('[data-l8c-person="1"]').closest('section.card').hidden), false);

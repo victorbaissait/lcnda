@@ -396,7 +396,9 @@ const t = async (name, fn) => {
             await F('.cx-put [data-cx-dq]', 'livre de famille'); assert.strictEqual(await L('.cx-put [data-cx-dest]:visible').count(), 1); // « livre » seul trouve aussi 📐 la Mise en page (un livre)
             await K('Enter'); assert.match(await p.textContent('.cx-put [data-cx-putgo]'), /Mettre dans Le Livre de famille/);
             await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
-            const bg = await p.evaluate(() => getComputedStyle(document.querySelector('.cx-put')).backgroundColor); assert.ok(/28, 31, 36/.test(bg), bg);
+            // sombre : le fond des fenêtres de l'app (.modal), pas un gris à elle
+            const bg = await p.evaluate(() => { const ref = document.createElement('dialog'); ref.className = 'modal'; document.body.append(ref); const want = getComputedStyle(ref).backgroundColor; ref.remove(); return {got: getComputedStyle(document.querySelector('.cx-put')).backgroundColor, want}; });
+            assert.strictEqual(bg.got, bg.want, JSON.stringify(bg)); assert.match(bg.got, /rgb\((\d|[1-5]\d), (\d|[1-5]\d), (\d|[1-5]\d)\)/, 'fond sombre : ' + bg.got);
             await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
             await p.setViewportSize({width: 390, height: 800}); await sleep(200);
             assert.ok(await p.evaluate(() => document.querySelector('.cx-put').getBoundingClientRect().right <= 390 && document.documentElement.scrollWidth <= 390));

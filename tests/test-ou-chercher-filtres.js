@@ -158,7 +158,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env: {...env, XSS}});
     try {
         const open = async (vp, dark) => {
             const ctx = await browser.newContext({viewport: vp, colorScheme: dark ? 'dark' : 'light'});
-            await ctx.addInitScript(() => { try { localStorage.setItem('genealogie-last-route', '#tableau-de-bord'); } catch (_) {} });
+            await ctx.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; try { localStorage.setItem('genealogie-last-route', '#tableau-de-bord'); } catch (_) {} }); // la fiche entière tout de suite (app-fiche-lazy.js)
             const p = await ctx.newPage();
             p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|favicon/.test(m.text())) errors.push(m.text()); });
             await p.goto(base);
