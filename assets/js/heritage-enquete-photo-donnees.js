@@ -79,10 +79,96 @@
         if (s) return T('Installer (≈ {s})', {s});
         return T('Installer');
     }
+    /* ═════ les images tout de suite : une grille par pack installé, et la vignette de chaque fait sûr ═════
+     * Les images viennent du pack (petites vignettes data:, lues dans le fil à part de la galerie : galeries.load) ; une grille ne se
+     * remplit que quand elle paraît à l'écran (IntersectionObserver) ; chercher et « entre … et … » ne trient que ce pack. */
+    const GRID_MAX = 30;
+    /** pack : l'id du pack, « * » (toute la famille, un seul pack), « shipped » (les drapeaux livrés) */
+    const gridHtml = (fam, pack) => `<div class="epd-grid" data-epd-grid="${esc(pack)}" data-epd-fam="${esc(fam)}">
+        <div class="epd-gbar"><input type="search" data-epd-gq placeholder="${esc(T('Chercher dans ces images'))}" aria-label="${esc(T('Chercher dans ces images'))}">
+            <span class="epd-per">${esc(T('entre'))} <input type="number" inputmode="numeric" min="1000" max="2100" step="1" data-epd-gfrom aria-label="${esc(T('Pas avant (année)'))}" placeholder="1850"> ${esc(T('et'))} <input type="number" inputmode="numeric" min="1000" max="2100" step="1" data-epd-gto aria-label="${esc(T('Pas après (année)'))}" placeholder="1950"></span></div>
+        <div class="epd-thumbs" data-epd-thumbs><p class="muted"><small>${esc(T('Chargement…'))}</small></p></div>
+        <div class="epd-gfoot" data-epd-gfoot></div></div>`;
+    const rowsOfGrid = (data, pack) => (pack === '*' ? data.rows : pack === 'shipped' ? data.rows.filter(r => String(r.id).startsWith('fi-')) : data.rows.filter(r => r.pack === pack));
+    /** la période d'un guide (ses faits sûrs) : les images de cette époque passent devant */
+    function guidePeriod(key) {
+        const its = X()?.GUIDES?.[key]?.items || [], ys = its.flatMap(it => [it.from, it.to]).filter(y => Number.isFinite(y));
+        return ys.length ? [Math.min(...ys) - 10, Math.max(...ys) + 10] : null;
+    }
+    function sortUseful(rows, per) {
+        const rank = r => (r.from == null ? 2 : per && r.from >= per[0] && r.from <= per[1] ? 0 : 1);
+        return rows.map(r => [rank(r), r.from ?? 9999, r]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || String(a[2].name).localeCompare(String(b[2].name), 'fr')).map(x => x[2]);
+    }
+    const whenTxt = r => (r.from != null ? T('pas avant {y}', {y: String(r.from)}) : r.to != null ? T('pas après {y}', {y: String(r.to)}) : '');
+    const thumbHtml = (r, w, i) => { const src = imgSrc(r.src); if (!src) return ''; const tip = [r.name, whenTxt(r)].filter(Boolean).join(' · ');
+        return `<figure class="epd-tn" data-epd-tn="${i}"><button type="button" class="epd-tnb" data-epd-big="${i}" title="${esc(tip)}" aria-label="${esc(tip)}"><img src="${esc(src)}" alt="" loading="lazy" decoding="async"><span class="epd-tnc"><b>${esc(r.name)}</b>${whenTxt(r) ? `<small>${esc(whenTxt(r))}</small>` : ''}</span></button>${w ? `<button type="button" class="button small epd-tclue" data-epd-tclue="${i}" aria-label="＋ ${esc(T('Indice'))} : ${esc(r.name)}">＋ ${esc(T('Indice'))}</button>` : ''}</figure>`; };
+    /** remplit une grille (au premier passage à l'écran, puis à chaque recherche) */
+    async function drawGrid(grid, ctx) {
+        const fam = grid.dataset.epdFam, pack = grid.dataset.epdGrid, my = (grid._seq = (grid._seq || 0) + 1);
+        let data; try { data = await G().load(fam); } catch (e) { grid.querySelector('[data-epd-thumbs]').innerHTML = `<p class="muted">${esc(e.message || e)}</p>`; return; }
+        if (my !== grid._seq || !grid.isConnected) return;
+        const all = rowsOfGrid(data, pack), words = wordsOf(grid.querySelector('[data-epd-gq]').value).map(stem);
+        const a = Number(grid.querySelector('[data-epd-gfrom]').value) || null, b = Number(grid.querySelector('[data-epd-gto]').value) || null;
+        const list = [];
+        for (let i = 0; i < all.length; i++) {
+            if (i && i % 3000 === 0) { await yieldNow(); if (my !== grid._seq) return; }
+            const r = all[i]; if (!imgSrc(r.src)) continue;
+            if (words.length && !words.every(w => hayOf(fam, r).includes(w))) continue;
+            if (a != null && (r.to ?? r.from ?? -1e9) < a) continue; // « entre a et b » : la période de l'image touche celle-là
+            if (b != null && (r.from ?? r.to ?? 1e9) > b) continue;
+            if ((a != null || b != null) && r.from == null && r.to == null) continue;
+            list.push(r);
+        }
+        const shown = sortUseful(list, ctx.period).slice(0, GRID_MAX), w = canWrite(ctx.api);
+        grid._rows = shown;
+        grid.querySelector('[data-epd-thumbs]').innerHTML = shown.length ? shown.map((r, i) => thumbHtml(r, w, i)).join('') : `<p class="muted"><small>${esc(T('Rien ne correspond : change la recherche ou les années.'))}</small></p>`;
+        const famo = famOf(fam), open = `data-epd-open="${esc(fam)}" data-epd-pack="${pack === '*' || pack === 'shipped' ? '' : esc(pack)}" data-epd-q="${esc(grid.querySelector('[data-epd-gq]').value.trim())}"`;
+        grid.querySelector('[data-epd-gfoot]').innerHTML = `<small class="muted">${esc(T('{a} sur {n} images', {a: nf(shown.length), n: nf(list.length)}))}</small> <button type="button" class="link-button" ${open} data-epd-all>${esc(T('Voir les {n} images', {n: nf(list.length)}))} ${esc(famo?.icon || '')} →</button>`;
+    }
+    let io = null;
+    function activateGrids(box, ctx) {
+        const grids = [...box.querySelectorAll('[data-epd-grid]')]; if (!grids.length) return;
+        const start = g => { if (g._on) return; g._on = true; drawGrid(g, ctx); };
+        if (typeof IntersectionObserver === 'undefined') { grids.forEach(start); return; }
+        io = io || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); start(e.target); } }), {rootMargin: '200px'});
+        grids.forEach(g => { g._ctx = ctx; io.observe(g); });
+        if (box._epdInput) return; box._epdInput = true;
+        let tm = 0;
+        box.addEventListener('input', e => { const g = e.target.closest('[data-epd-grid]'); if (!g) return; clearTimeout(tm); tm = setTimeout(() => { g._on = true; drawGrid(g, ctx); }, 220); });
+    }
+    /* la vignette d'un fait sûr : même élément Wikidata (it.q), sinon tous ses mots dans le nom (« Ford T » ↔ « Ford Model T ») */
+    const STOP = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'l', 'd', 'et', 'en', 'a', 'au', 'aux', 'un', 'une', 'type', 'modele', 'model']);
+    const toks = s => fold(String(s || '').replace(/\([^)]*\)|«[^»]*»/g, ' ')).split(/[^a-z0-9]+/).filter(x => x && !STOP.has(x));
+    const tokCache = new WeakMap();
+    const rowToks = r => { let t = tokCache.get(r); if (!t) { t = new Set(toks(r.name)); tokCache.set(r, t); } return t; };
+    async function matchItems(key, dg, ctx) {
+        const g = X()?.GUIDES?.[key], lis = [...dg.querySelectorAll('.ep-guide > li')]; if (!g || !lis.length) return;
+        const st = await statusNow(), fams = (GUIDE_FAMS[key] || []).filter(k => famOf(k) && (famOf(k).shipped || packsState(k, st).some(p => p.on)));
+        const want = g.items.map(it => { const t = toks(it.n); return {it, q: /^Q\d+$/.test(String(it.q || '')) ? it.q : '', t, ok: t.some(x => x.length >= 3)}; });
+        const found = want.map(() => []);
+        for (const k of fams) {
+            let data; try { data = await G().load(k); } catch (_) { continue; }
+            if (!dg.isConnected) return;
+            for (let i = 0; i < data.rows.length; i++) {
+                if (i && i % 3000 === 0) await yieldNow();
+                const r = data.rows[i]; if (!imgSrc(r.src)) continue;
+                want.forEach((w, j) => { if (found[j].length >= 6) return; if ((w.q && r.q === w.q) || (!w.q && w.ok && w.t.every(x => rowToks(r).has(x)))) found[j].push({fam: k, row: r}); });
+            }
+        }
+        if (!dg.isConnected) return;
+        found.forEach((list, j) => {
+            const li = lis[j]; if (!li || !list.length || li.querySelector('.epd-match')) return;
+            const f = list[0], more = list.length - 1, tip = [f.row.name, whenTxt(f.row)].filter(Boolean).join(' · ');
+            const el = document.createElement('span'); el.className = 'epd-match';
+            el.innerHTML = `<button type="button" class="epd-mb" data-epd-mbig title="${esc(tip)}" aria-label="${esc(tip)}"><img src="${esc(imgSrc(f.row.src))}" alt="" loading="lazy" decoding="async"></button>${more ? `<button type="button" class="ui-badge epd-mmore" data-epd-mall title="${esc(T('Voir les {n} images', {n: list.length}))}">+${more}</button>` : ''}`;
+            el._m = list; li.insertBefore(el, li.firstChild);
+        });
+    }
+
     /** une ligne : installé → ouvrir la galerie (sur ce pack) ; pas installé → 📦 Installer (le flux des grands packs) ; consultation : « pas installé » */
     function packRow(p, multi) {
         const fam = famOf(p.fam), name = multi ? packName(p.id) : `${fam.icon} ${T(fam.title)}`;
-        if (p.on) return `<li class="epd-it is-on" data-epd-src="${esc(p.id)}"><button type="button" class="button small secondary epd-open" data-epd-open="${esc(p.fam)}" ${multi ? `data-epd-pack="${esc(p.id)}"` : ''}>${esc(name)}</button> <small class="muted" data-epd-count>${p.n ? esc(T('{n} images', {n: nf(p.n)})) : esc(T('installé'))}</small></li>`;
+        if (p.on) return `<li class="epd-it is-on" data-epd-src="${esc(p.id)}"><button type="button" class="button small secondary epd-open" data-epd-open="${esc(p.fam)}" ${multi ? `data-epd-pack="${esc(p.id)}"` : ''}>${esc(name)}</button> <small class="muted" data-epd-count>${p.n ? esc(T('{n} images', {n: nf(p.n)})) : esc(T('installé'))}</small>${gridHtml(p.fam, multi ? p.id : '*')}</li>`;
         const ro = kiosk(), offer = ro ? '' : (GP()?.offerHtml?.(p.id, {label: installLabel(p)}) || '');
         return `<li class="epd-it" data-epd-src="${esc(p.id)}"><span class="epd-nm">${esc(name)}</span> <small class="muted">${esc(T('pas installé'))}</small> ${offer}</li>`;
     }
@@ -92,7 +178,7 @@
         for (const k of fams) {
             const fam = famOf(k); if (!fam) continue;
             const ps = packsState(k, st), multi = ps.length > 1;
-            if (fam.shipped) rows.push(`<li class="epd-it is-on" data-epd-src="shipped-${esc(k)}"><button type="button" class="button small secondary epd-open" data-epd-open="${esc(k)}" data-epd-pack="">${esc(fam.icon)} ${esc(T(fam.title))}</button> <small class="muted">${esc(T('les pays d’aujourd’hui sont livrés avec l’app'))}</small></li>`);
+            if (fam.shipped) rows.push(`<li class="epd-it is-on" data-epd-src="shipped-${esc(k)}"><button type="button" class="button small secondary epd-open" data-epd-open="${esc(k)}" data-epd-pack="">${esc(fam.icon)} ${esc(T(fam.title))}</button> <small class="muted">${esc(T('les pays d’aujourd’hui sont livrés avec l’app'))}</small>${gridHtml(k, 'shipped')}</li>`);
             ps.forEach(p => (p.on || !multi || p.main ? rows : later).push(packRow(p, multi)));
         }
         const more = later.length > 2 ? `<li class="epd-it"><details class="epd-more"><summary>${esc(T('📦 Encore {n} packs à installer', {n: later.length}))}</summary><ul class="epd-list">${later.join('')}</ul></details></li>` : later.join('');
@@ -104,12 +190,15 @@
     async function fillSection(box) {
         const fams = String(box.dataset.epdFams || '').split(',').filter(Boolean), my = (box._epdSeq = (box._epdSeq || 0) + 1);
         const html = await sectionHtml(fams).catch(e => `<p class="muted">${esc(e.message || e)}</p>`);
-        if (box._epdSeq === my && box.isConnected) box.innerHTML = html;
+        if (box._epdSeq === my && box.isConnected) { box.innerHTML = html; if (box._epdCtx) activateGrids(box, box._epdCtx); }
     }
     function bindSection(box, api, close) {
         box.addEventListener('click', e => {
+            const grid = e.target.closest('[data-epd-grid]');
+            const big = e.target.closest('[data-epd-big]'); if (big && grid) { const r = grid._rows?.[Number(big.dataset.epdBig)]; if (r) G()?.open?.(grid.dataset.epdFam, {api, filter: {pack: r.pack || '', q: r.name, pick: r.id}}); return; } // agrandir : la galerie, sur cette image (le guide reste dessous)
+            const tc = e.target.closest('[data-epd-tclue]'); if (tc && grid) { const r = grid._rows?.[Number(tc.dataset.epdTclue)]; if (r && canWrite(api)) { close?.(); api.editClue(G().clueOf(grid.dataset.epdFam, r, api)); } return; }
             const o = e.target.closest('[data-epd-open]');
-            if (o) { e.preventDefault(); const pack = o.dataset.epdPack || ''; close?.(); G()?.open?.(o.dataset.epdOpen, {api, filter: pack ? {pack} : {}}); return; }
+            if (o) { e.preventDefault(); const pack = o.dataset.epdPack || '', q = o.dataset.epdQ || ''; if (!o.hasAttribute('data-epd-all')) close?.(); G()?.open?.(o.dataset.epdOpen, {api, filter: {...(pack ? {pack} : {}), ...(q ? {q} : {})}}); return; }
             if (e.target.closest('[data-epd-search]')) { e.preventDefault(); close?.(); openSearch(api); }
         });
     }
@@ -121,7 +210,12 @@
         box.innerHTML = `<p class="muted">${esc(T('Chargement…'))}</p>`;
         const list = host.querySelector('.ep-guide'); if (list) list.insertAdjacentElement('afterend', box); else host.appendChild(box);
         bindSection(box, api, () => dg.close?.());
+        const ctx = {api, period: guidePeriod(key)}; box._epdCtx = ctx;
         fillSection(box);
+        // la vignette de chaque fait sûr ; un clic l'agrandit (la galerie, sur cette image)
+        matchItems(key, dg, ctx).catch(() => {});
+        dg.addEventListener('click', e => { const m = e.target.closest('.epd-match'); if (!m?._m) return; e.stopPropagation(); const f = m._m[0];
+            if (e.target.closest('[data-epd-mall]')) G()?.open?.(f.fam, {api, filter: {q: f.row.name}}); else if (e.target.closest('[data-epd-mbig]')) G()?.open?.(f.fam, {api, filter: {pack: f.row.pack || '', q: f.row.name, pick: f.row.id}}); }, true);
     }
     window.addEventListener('lcnda:installs-changed', () => { setTimeout(() => document.querySelectorAll('section.epd[data-epd-fams]').forEach(b => fillSection(b)), 30); });
 

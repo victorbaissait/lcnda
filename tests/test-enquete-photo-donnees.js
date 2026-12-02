@@ -38,8 +38,9 @@ const FIX = {
         ['Q910002', 'Tracteur Brumecourt T1', 'tracteur', 1948, 1955, 'Brumecourt', 'be', 'Tracteur Brumecourt.svg', '', '', []]],
         { 'Moto Valombre.svg': [svg('#222222', '#aa0000'), 'CC BY-SA 4.0', 'Photographe fictif', 'https://creativecommons.org/licenses/by-sa/4.0'], 'Tracteur Brumecourt.svg': [svg('#cc3300', '#333333'), 'CC0', 'Agriculteur fictif', ''] }),
     'tv-vehicles_cars': packOf('vehicles_cars', [['Q910101', 'Valombre Torpédo 12 CV', 'auto', 1925, 1931, 'Automobiles Valombre', 'fr', 'Valombre Torpedo.svg', 'modèle inventé', '', []],
-        ['Q910102', 'Brumecourt Cabriolet', 'auto', 1952, 1958, 'Brumecourt Motors', 'be', 'Brumecourt Cabriolet.svg', '', '', []]],
-        { 'Valombre Torpedo.svg': [svg('#111111', '#cc0000'), 'Public domain', 'Photographe fictif', ''], 'Brumecourt Cabriolet.svg': [svg('#336699', '#eeeeee'), 'CC0', 'Photographe fictif', ''] }),
+        ['Q910102', 'Brumecourt Cabriolet', 'auto', 1952, 1958, 'Brumecourt Motors', 'be', 'Brumecourt Cabriolet.svg', '', '', []],
+        ['Q910103', 'Ford Model T', 'auto', 1908, 1927, 'Ford', 'us', 'Ford T.svg', 'le « Ford T » du guide (nom différent)', '', []]],
+        { 'Ford T.svg': [svg('#000000', '#444444'), 'Public domain', 'Photographe fictif', ''], 'Valombre Torpedo.svg': [svg('#111111', '#cc0000'), 'Public domain', 'Photographe fictif', ''], 'Brumecourt Cabriolet.svg': [svg('#336699', '#eeeeee'), 'CC0', 'Photographe fictif', ''] }),
     'tv-uniforms': packOf('uniforms', [['Q910201', 'Uniforme de la garde de Valombre', 'uniforme', 1872, 1914, 'Valombre', 'fr', 'Garde Valombre.svg', 'uniforme inventé', '', []],
         ['Q910202', 'Shako de Brumecourt', 'casque', 1830, 1870, 'Brumecourt', 'be', 'Shako Brumecourt.svg', '', '', []]],
         { 'Garde Valombre.svg': [svg('#1d2b6b', '#c0a040'), 'CC BY 4.0', 'Dessinateur fictif', 'https://creativecommons.org/licenses/by/4.0'], 'Shako Brumecourt.svg': [svg('#000000', '#ffffff'), 'Public domain', 'Dessinateur fictif', ''] }),
@@ -98,11 +99,20 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
             return { facts: d.querySelectorAll('.ep-guide > li').length, factsBefore: !!sec && !!d.querySelector('.ep-guide') && !!(d.querySelector('.ep-guide').compareDocumentPosition(sec) & Node.DOCUMENT_POSITION_FOLLOWING), h: sec?.querySelector('.epd-h')?.textContent || '',
                 rows: [...(sec?.querySelectorAll('[data-epd-src]') || [])].map(li => ({ id: li.dataset.epdSrc, on: li.classList.contains('is-on'), text: li.textContent.replace(/\s+/g, ' ').trim(),
                     open: li.querySelector('[data-epd-open]')?.dataset.epdOpen || '', pack: li.querySelector('[data-epd-open]')?.dataset.epdPack ?? null, install: li.querySelector('[data-gp-install]')?.dataset.gpInstall || '',
-                    installText: li.querySelector('[data-gp-install]')?.textContent || '' })), search: !!sec?.querySelector('[data-epd-search]'), addClue: d.querySelectorAll('[data-g]').length }; });
+                    installText: li.querySelector('[data-gp-install]')?.textContent || '',
+                    grid: li.querySelector('[data-epd-grid]') ? { thumbs: li.querySelectorAll('.epd-tn').length, names: [...li.querySelectorAll('.epd-tnc b')].map(b => b.textContent), clue: li.querySelectorAll('[data-epd-tclue]').length,
+                        all: li.querySelector('[data-epd-all]')?.textContent || '', tips: [...li.querySelectorAll('.epd-tnb')].map(b => b.title) } : null })),
+                matches: [...d.querySelectorAll('.ep-guide > li')].map(li => ({ name: li.querySelector('b')?.textContent || '', img: !!li.querySelector('.epd-match img'), more: li.querySelector('.epd-mmore')?.textContent || '' })), search: !!sec?.querySelector('[data-epd-search]'), addClue: d.querySelectorAll('[data-g]').length }; });
         out.guides = {};
+        const fillGrids = async () => { const n = await p.evaluate(() => [...document.querySelectorAll('dialog[open]')].pop().querySelectorAll('section.epd [data-epd-grid]').length);
+            for (let i = 0; i < n; i++) {
+                await p.evaluate(j => [...document.querySelectorAll('dialog[open]')].pop().querySelectorAll('section.epd [data-epd-grid]')[j].scrollIntoView({ block: 'center' }), i);
+                await p.waitForFunction(j => { const g = [...document.querySelectorAll('dialog[open]')].pop().querySelectorAll('section.epd [data-epd-grid]')[j]; return g && g.querySelector('[data-epd-gfoot]').textContent.trim(); }, i, { timeout: 15000 });
+            } };
         for (const key of out.map.guides) {
             await p.evaluate(k => window.LCNDA_EXT.enquetePhotoAides.guide(k, window.LCNDA_EXT.enquetePhoto.current.api()), key);
             await p.waitForFunction(() => [...document.querySelectorAll('dialog[open]')].pop()?.querySelector('section.epd [data-epd-src]'), null, { timeout: 10000 }).catch(() => {});
+            await fillGrids();
             out.guides[key] = await readGuide();
             if (key === 'vehicules') await shot('guide-vehicules-1440.png');
             await closeOthers();
@@ -162,6 +172,36 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
         out.clues = got.inquiry.clues.map(c => ({ text: c.text, from: c.date_from, to: c.date_to, cert: c.certainty, url: c.url || '', why: c.why || '' }));
         await closeOthers();
 
+        /* 2 bis. les images tout de suite dans le guide : chercher, « entre … et … », agrandir, ＋ Indice depuis une vignette */
+        await p.evaluate(() => window.LCNDA_EXT.enquetePhotoAides.guide('vehicules', window.LCNDA_EXT.enquetePhoto.current.api()));
+        await p.waitForSelector('dialog[open] section.epd [data-epd-src]'); await fillGrids();
+        const CG = 'dialog[open] section.epd [data-epd-grid="tv-vehicles_cars"]';
+        const gridNames = () => p.$$eval(`${CG} .epd-tnc b`, bs => bs.map(b => b.textContent));
+        out.inline = { start: await gridNames() };
+        await p.fill(`${CG} [data-epd-gq]`, 'ford'); await sleep(600); out.inline.ford = await gridNames();
+        out.inline.fordAll = await p.$eval(`${CG} [data-epd-all]`, b => b.textContent);
+        await p.fill(`${CG} [data-epd-gq]`, ''); await p.fill(`${CG} [data-epd-gfrom]`, '1950'); await p.fill(`${CG} [data-epd-gto]`, '1960'); await sleep(600); out.inline.period = await gridNames();
+        await p.fill(`${CG} [data-epd-gfrom]`, ''); await p.fill(`${CG} [data-epd-gto]`, ''); await sleep(600);
+        out.inline.focusTip = await p.evaluate(s => { const b = document.querySelector(`${s} .epd-tnb`); b.focus(); return getComputedStyle(b.querySelector('.epd-tnc')).display; }, CG);
+        // agrandir : la galerie, sur cette image (le guide reste dessous)
+        await p.click(`${CG} .epd-tn:first-child [data-epd-big]`);
+        await p.waitForSelector(`${G} [data-epg-detail]:not([hidden]) h3`, { timeout: 15000 });
+        out.inline.big = await p.evaluate(g => ({ h: document.querySelector(`${g} [data-epg-detail] h3`).textContent, guideOpen: !!document.querySelector('dialog[open] section.epd') }), G);
+        await p.evaluate(g => document.querySelector(g).close(), G);
+        // la vignette du fait sûr « Ford T » → la galerie sur « Ford Model T »
+        await p.click('dialog[open] .ep-guide .epd-match [data-epd-mbig]');
+        await p.waitForSelector(`${G} [data-epg-detail]:not([hidden]) h3`, { timeout: 15000 });
+        out.inline.matchBig = await p.$eval(`${G} [data-epg-detail] h3`, h => h.textContent);
+        await p.evaluate(g => document.querySelector(g).close(), G);
+        // ＋ Indice depuis une vignette : Ford Model T (pas avant 1908), sa source
+        await p.fill(`${CG} [data-epd-gq]`, 'ford'); await sleep(600);
+        await p.click(`${CG} [data-epd-tclue]`);
+        await p.waitForSelector('dialog.h-modal[open] [name="date_from"]', { timeout: 8000 }); await sleep(200);
+        out.inline.clueForm = await p.evaluate(() => { const f = [...document.querySelectorAll('dialog.h-modal[open]')].pop(); return { text: f.querySelector('[name="text"]').value, from: f.querySelector('[name="date_from"]').value, why: f.querySelector('[name="why"]')?.value || '', url: f.querySelector('[name="url"]')?.value || '' }; });
+        await p.click('dialog.h-modal[open] button[type="submit"]'); await sleep(1300);
+        out.inline.saved = (await p.evaluate(id => window.LCNDA_APP.api('ep', { op: 'get', id }), q.id)).inquiry.clues.find(c => /Ford Model T/.test(c.text)) || null;
+        await closeOthers();
+
         /* 4. 📦 Installer depuis le guide : rien avant le clic, puis « installé » */
         out.beforeInstall = fs.existsSync(path.join(inst, 'tv-vehicles_other.json.gz'));
         await p.evaluate(() => window.LCNDA_EXT.enquetePhotoAides.guide('vehicules', window.LCNDA_EXT.enquetePhoto.current.api()));
@@ -177,12 +217,13 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
             return { page: document.documentElement.scrollWidth <= window.innerWidth, dlg: d.scrollWidth <= d.clientWidth + 1, bad }; }, sel);
         out.wide = {};
         await p.evaluate(() => window.LCNDA_EXT.enquetePhotoAides.guide('vehicules', window.LCNDA_EXT.enquetePhoto.current.api()));
-        await p.waitForSelector('dialog[open] section.epd [data-epd-src]'); out.wide.guide = await overflow('dialog[open]'); await closeOthers();
+        await p.waitForSelector('dialog[open] section.epd [data-epd-src]'); await fillGrids(); out.wide.guide = await overflow('dialog[open]'); await closeOthers();
         await p.setViewportSize({ width: 390, height: 844 }); await p.emulateMedia({ colorScheme: 'dark' }); await sleep(300);
         out.narrow = {};
         await p.evaluate(() => window.LCNDA_EXT.enquetePhotoAides.guide('vehicules', window.LCNDA_EXT.enquetePhoto.current.api()));
-        await p.waitForSelector('dialog[open] section.epd [data-epd-src]'); await sleep(200);
+        await p.waitForSelector('dialog[open] section.epd [data-epd-src]'); await fillGrids(); await sleep(200);
         out.narrow.guide = await overflow('dialog[open]');
+        out.narrowCols = await p.evaluate(() => getComputedStyle(document.querySelector('dialog[open] [data-epd-thumbs]')).gridTemplateColumns.split(' ').length);
         out.darkText = await p.evaluate(() => { const el = document.querySelector('dialog[open] section.epd .epd-h'), c = getComputedStyle(el).color, bg = getComputedStyle(el.closest('dialog')).backgroundColor; return { c, bg }; });
         await shot('guide-vehicules-390-sombre.png');
         await closeOthers();
@@ -197,7 +238,9 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
         await p.evaluate(() => { document.body.classList.add('is-kiosk'); });
         await p.evaluate(() => window.LCNDA_EXT.enquetePhotoAides.guide('uniformes', window.LCNDA_EXT.enquetePhoto.current.api()));
         await p.waitForSelector('dialog[open] section.epd [data-epd-src]'); await sleep(100);
-        out.kioskGuide = await p.evaluate(() => { const s = document.querySelector('dialog[open] section.epd'); return { install: !!s.querySelector('[data-gp-install]'), open: s.querySelectorAll('[data-epd-open]').length, text: s.textContent }; });
+        await fillGrids();
+        out.kioskGuide = await p.evaluate(() => { const s = document.querySelector('dialog[open] section.epd'); return { install: !!s.querySelector('[data-gp-install]'), open: s.querySelectorAll('[data-epd-open]').length, text: s.textContent,
+            thumbs: s.querySelectorAll('.epd-tn').length, tclue: s.querySelectorAll('[data-epd-tclue]').length }; });
         await closeOthers();
         await p.evaluate(() => window.LCNDA_EXT.enquetePhotoDonnees.openSearch(window.LCNDA_EXT.enquetePhoto.current.api(), 'Valombre'));
         await p.waitForSelector(`${S} [data-epd-grp]`, { timeout: 20000 }); await sleep(200);
@@ -256,13 +299,36 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
                 assert.deepEqual(v.rows.map(r => r.id), ['tv-vehicles', 'tv-vehicles_cars', 'tv-vehicles_other']);
                 const [a, b, c] = v.rows;
                 assert.ok(a.on && a.open === 'vehicles' && a.pack === 'tv-vehicles' && /2images/.test(n(a.text)), JSON.stringify(a));
-                assert.ok(b.on && b.pack === 'tv-vehicles_cars' && /2images/.test(n(b.text)) && /automobiles/i.test(b.text), JSON.stringify(b));
+                assert.ok(b.on && b.pack === 'tv-vehicles_cars' && /3images/.test(n(b.text)) && /automobiles/i.test(b.text), JSON.stringify(b));
                 assert.ok(!c.on && c.install === 'tv-vehicles_other' && /7977images/.test(n(c.installText)) && /44Mo/.test(n(c.installText)), JSON.stringify(c));
+            });
+            t('les images tout de suite : une grille par pack installé (≤ 30 vignettes, nom et « pas avant » au survol, ＋ Indice), « Voir les N images »', () => {
+                for (const [k, g] of Object.entries(out.guides)) for (const r of g.rows) if (r.on) { assert.ok(r.grid, `${k} ${r.id} : grille`); assert.ok(r.grid.thumbs <= 30, `${k} ${r.id} : ${r.grid.thumbs}`); }
+                const v = out.guides.vehicules.rows, cars = v.find(r => r.id === 'tv-vehicles_cars').grid, road = v.find(r => r.id === 'tv-vehicles').grid;
+                assert.equal(cars.thumbs, 3); assert.equal(road.thumbs, 2); assert.equal(cars.clue, 3); assert.match(n(cars.all), /Voirles3images/);
+                assert.deepEqual(cars.names, ['Ford Model T', 'Valombre Torpédo 12 CV', 'Brumecourt Cabriolet'], 'les plus utiles d’abord : par date dans l’époque du guide');
+                assert.ok(cars.tips.includes('Ford Model T · pas avant 1908'), JSON.stringify(cars.tips));
+                assert.equal(out.inline.focusTip, 'flex', 'le nom et la date paraissent au focus');
+                const u = out.guides.uniformes.rows.find(r => r.id === 'tv-uniforms').grid; assert.equal(u.thumbs, 2);
+                assert.ok(out.guides.drapeaux.rows.find(r => r.id === 'shipped-flags').grid.thumbs > 0, 'drapeaux livrés : des vignettes');
+                assert.equal(out.guides.vehicules.rows.find(r => r.id === 'tv-vehicles_other').grid, null, 'pas installé : pas de grille');
+            });
+            t('un fait sûr reçoit sa vignette (« Ford T » ↔ « Ford Model T ») ; pas de vignette inventée', () => {
+                const m = out.guides.vehicules.matches; assert.ok(m.find(x => x.name === 'Ford T')?.img, JSON.stringify(m));
+                assert.ok(!m.find(x => x.name === 'Citroën DS')?.img && !m.find(x => x.name === 'Renault 4')?.img, 'rien pour les modèles absents des packs');
+                assert.equal(out.inline.matchBig, 'Ford Model T');
+            });
+            t('dans la grille : chercher et « entre … et … » trient ce pack ; agrandir ouvre la galerie sur l’image ; ＋ Indice ajoute sa date et sa source', () => {
+                assert.deepEqual(out.inline.start.length, 3); assert.deepEqual(out.inline.ford, ['Ford Model T']); assert.match(n(out.inline.fordAll), /Voirles1images/);
+                assert.deepEqual(out.inline.period, ['Brumecourt Cabriolet']);
+                assert.ok(out.inline.big.h && out.inline.big.guideOpen, JSON.stringify(out.inline.big));
+                const f = out.inline.clueForm; assert.match(f.text, /Ford Model T/); assert.equal(f.from, '1908'); assert.match(f.why, /Public domain/); assert.equal(f.url, 'https://www.wikidata.org/wiki/Q910103');
+                assert.ok(out.inline.saved && Number(out.inline.saved.date_from) === 1908 && out.inline.saved.certainty === 'supposed', JSON.stringify(out.inline.saved));
             });
             t('Questions → guide Véhicules (pas directement la galerie) → 🚗 automobiles : la galerie sur ce pack seulement ; ✕ montre tout', () => {
                 assert.ok(out.fromQuestion.guide && !out.fromQuestion.gallery, JSON.stringify(out.fromQuestion));
-                assert.deepEqual(out.carsOnly.names.sort(), ['Brumecourt Cabriolet', 'Valombre Torpédo 12 CV']); assert.match(out.carsOnly.only, /automobiles/i);
-                assert.deepEqual(out.allVehicles.sort(), ['Brumecourt Cabriolet', 'Moto Valombre Sport', 'Tracteur Brumecourt T1', 'Valombre Torpédo 12 CV']);
+                assert.deepEqual(out.carsOnly.names.sort(), ['Brumecourt Cabriolet', 'Ford Model T', 'Valombre Torpédo 12 CV']); assert.match(out.carsOnly.only, /automobiles/i);
+                assert.deepEqual(out.allVehicles.sort(), ['Brumecourt Cabriolet', 'Ford Model T', 'Moto Valombre Sport', 'Tracteur Brumecourt T1', 'Valombre Torpédo 12 CV']);
             });
             t('galerie → ＋ Indice : « Supposé », pas avant 1925, licence de l’image, Wikidata ↗ ; enregistré dans l’enquête', () => {
                 const f = out.galClueForm; assert.match(f.text, /Valombre Torpédo 12 CV/); assert.equal(f.from, '1925'); assert.equal(f.to, '');
@@ -298,7 +364,7 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
                 assert.equal(out.beforeInstall, false); assert.equal(out.installedFile, true); assert.match(n(out.afterInstall), /2images/);
             });
             t('mode consultation : guide, recherche et galerie se regardent ; ni 📦 Installer ni ＋ Indice', () => {
-                assert.equal(out.kioskGuide.install, false); assert.ok(out.kioskGuide.open >= 1); assert.match(out.kioskGuide.text, /Mode consultation/);
+                assert.equal(out.kioskGuide.install, false); assert.ok(out.kioskGuide.open >= 1); assert.ok(out.kioskGuide.thumbs >= 2 && out.kioskGuide.tclue === 0, JSON.stringify(out.kioskGuide)); assert.match(out.kioskGuide.text, /Mode consultation/);
                 assert.ok(out.kioskSearch.hits >= 3 && out.kioskSearch.see >= 3, JSON.stringify(out.kioskSearch)); assert.equal(out.kioskSearch.clue, 0);
                 assert.ok(out.kioskSugg.sugg >= 1 && out.kioskSugg.install === 0, JSON.stringify(out.kioskSugg));
                 assert.deepEqual(out.kioskGallery, { clue: false, cmp: true });
@@ -306,7 +372,7 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
             });
             t('1440 px, 390 px, sombre : rien ne déborde ; le titre se lit ; aucune erreur JS', () => {
                 for (const [k, o] of Object.entries({ ...out.wide, ...Object.fromEntries(Object.entries(out.narrow).map(([a, b]) => ['390 ' + a, b])) })) assert.ok(o.page && o.dlg && !o.bad.length, `${k} : ${JSON.stringify(o)}`);
-                assert.notEqual(out.darkText.c, out.darkText.bg);
+                assert.notEqual(out.darkText.c, out.darkText.bg); assert.ok(out.narrowCols >= 2, 'la grille passe à la ligne à 390 px');
                 assert.deepEqual(out.errs, []);
             });
         }

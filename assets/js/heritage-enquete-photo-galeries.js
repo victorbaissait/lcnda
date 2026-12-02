@@ -31,7 +31,7 @@
  * window.LCNDA_EXT.enquetePhotoGalleries = {open(famille, {filter, step, api}) | open(famille, api, {filter}), openHub(api), families (les clés), FAMILIES, ALIASES, tone, renderCanvas, load, packOf,
  *   packsOf (tous les packs d'une galerie), FLAG_PACKS, VEHICLE_PACKS, morePacks() (tous les packs en plus), morePacksHtml (les offres des packs en plus),
  *   MODE_LABEL, ensureFilters, imgStyle, period, countryName, openVersions(clé | ligne, {api, mode, close}), commonsPage} — les mêmes images en 📋 Listes / 📊 Données : app-listes-galeries.js
- *   clueOf(famille, ligne, api) (l'indice d'une image : aussi pour 🔎 Chercher dans mes données) ; filter.pack : un seul pack (« tv-vehicles_cars »).
+ *   clueOf(famille, ligne, api) (l'indice d'une image : aussi pour 🔎 Chercher dans mes données) ; filter.pack : un seul pack (« tv-vehicles_cars ») ; filter.pick : l’id d’une image, montrée agrandie à l’ouverture.
  *   familles : flags, decorations, processes, vehicles, coiffes, uniforms, churches, buildings, tools, household, signs, stamps, arms ;
  *   filter : la clé d'un groupe d'étape (« voitures ») ou {cat: 'historique', q: 'France', country: 'fr'} ; open('drapeaux', …) marche aussi (ALIASES).
  * Essai : tests/test-galeries.js.
@@ -301,7 +301,7 @@
         const k = keyOf(key); if (!k) return openHub(api);
         const fam = FAMILIES[k], f = typeof opts.filter === 'string' ? {cat: fam.groups?.[opts.filter] || opts.filter} : (opts.filter || {});
         const st = {cat: f.cat && fam.cats[f.cat] ? f.cat : '', q: f.q || '', where: f.country ? 'cc:' + String(f.country).toLowerCase() : '', mode: 'color', n: FIRST, pick: null,
-            pack: packsOf(k).includes(f.pack) ? f.pack : ''}; // 📦 un seul pack de la galerie (🚗 les automobiles…) : ouvert depuis un guide de l'enquête
+            pack: packsOf(k).includes(f.pack) ? f.pack : '', pickId: f.pick ? String(f.pick) : ''}; // pick : l'image à montrer tout de suite (agrandie depuis un guide) // 📦 un seul pack de la galerie (🚗 les automobiles…) : ouvert depuis un guide de l'enquête
         ensureFilters();
         const ro = !api || !!api.ro || kiosk();
         const dg = ext.openDialog?.({eyebrow: T('🖼 GALERIE'), title: `${fam.icon} ${T(fam.title)}`, submitLabel: T('Fermer'), wide: true, onSubmit: () => true,
@@ -370,7 +370,7 @@
                     <div class="epg-cmp" data-epg-cmpbox hidden></div></div>`;
         }
         const redrawAll = () => { drawPack(); drawFilters(); drawGrid(); drawDetail(); };
-        dg._epgReload = () => load(k).then(d => { data = d; st.pick = null; redrawAll(); }).catch(e => toast(e.message, 'error'));
+        dg._epgReload = () => load(k).then(d => { data = d; st.pick = st.pickId ? data.rows.find(r => r.id === st.pickId) || null : null; st.pickId = ''; redrawAll(); if (st.pick) $('[data-epg-detail]')?.scrollIntoView?.({block: 'nearest'}); }).catch(e => toast(e.message, 'error'));
         $('[data-epg-grid]').innerHTML = `<p class="muted">${esc(T('Chargement…'))}</p>`;
         dg._epgReload();
 
