@@ -25,7 +25,7 @@
     'use strict';
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const P2 = ext.diagramCartesPlus2, DR = ext.diagramRender; if (!P2 || !DR?.KINDS) return;
-    const {T, esc, num, clamp, r1, r2, fmt, fold, rows, str, C, pl, tip, pidsAttr, opt, optN, KM, median, bases, locate, missing, emptyMsg, slice,
+    const {T, esc, num, clamp, r1, r2, fmt, rows, str, C, pl, tip, pidsAttr, opt, optN, KM, bases, locate, missing, emptyMsg, slice,
         placesOf, keepUnplaced, pane: pane0, bindGo, sel, val, startId, mapOpts, COMMON, REC, i18n, A, GC, color} = P2.H;
     const pane = (...a) => { presets(); return pane0(...a); }; // le menu « Graphique » connaît nos points de départ
     const get5 = q => A().api('cartes_plus5', q), get7 = q => A().api('cartes_plus7', q);
@@ -136,8 +136,9 @@
         Guéret: [46.1714, 1.8717, '23', 4], 'Clermont-Ferrand': [45.7772, 3.087, '63', 5], Cahors: [44.4475, 1.4419, '46', 3], Paris: [48.8566, 2.3522, '75', 8], Bordeaux: [44.8378, -.5792, '33', 3]};
     const sp = n => `${n} ${SP[n][0]}, ${SP[n][1]}`;
     const NAMES = ['MAZAUD', 'LACOMBE', 'DURAND', 'BESSE'];
-    const EV_SAMPLE = (keep = null) => { const out = []; let k = 0;
-        Object.entries(SP).forEach(([p, v]) => { if (keep && !keep.includes(p)) return; for (let i = 0; i < v[3]; i++, k++) { const tag = ['BIRT', 'BIRT', 'MARR', 'DEAT', 'RESI', 'BIRT', 'DEAT'][(k + p.length * (i % 3)) % 7];
+    const FAR = ['Paris', 'Bordeaux', 'Clermont-Ferrand'];
+    const EV_SAMPLE = (far = false) => { const out = []; let k = 0;
+        Object.entries(SP).forEach(([p, v]) => { if (!far && FAR.includes(p)) return; for (let i = 0; i < v[3]; i++, k++) { const tag = ['BIRT', 'BIRT', 'MARR', 'DEAT', 'RESI', 'BIRT', 'DEAT'][(k + p.length * (i % 3)) % 7];
             const y = 1760 + ((k * 37 + p.length * 11) % 150), surname = NAMES[(p.length + (i % 3 === 0 ? 1 : 0)) % NAMES.length], side = ['p', 'p', 'm', 'b', 'm'][(p.length + i) % 5];
             out.push({label: sp(p), date: `${y}-${String(1 + k % 12).padStart(2, '0')}-${String(1 + k % 27).padStart(2, '0')}`, tag, surname, side, name: `${surname} ${k}`, zone: v[2]}); } });
         return out; };
@@ -167,7 +168,7 @@
         const unit = String(o.unit ?? '').trim() && num(o.unit) >= 1 ? Math.round(clamp(num(o.unit), 1, 1e6)) : P7.autoUnit(total, Math.round(optN(o, 'target', 800, 50, 6000)));
         const land = color(o.zoneColor, GC.LAND), byId = new Map(zs.map(e => [e.z.id, e]));
         const F = frame(spec, W, fs, all.pts.map(p => [p.lon, p.lat]), z => { const e = byId.get(z.id); return e ? {fill: land, title: `${z.name} : ${pl(e.n, 'événement')}`} : {fill: land, title: ''}; }, lvl); if (F.wait) return F.wait;
-        const {pr, w} = F, r = clamp(w / 500, 1, 3.2) * clamp(num(o.dotSize) || 1, .3, 3), used = new Set();
+        const {pr, w} = F, r = clamp(w / 340, 1.4, 4) * clamp(num(o.dotSize) || 1, .3, 3), used = new Set();
         let svg = `<g data-c2-total="${all.pts.length}" data-p7-unit="${unit}"></g>` + F.open, dots = 0;
         zs.forEach(e => {
             const A0 = P7.allocate(e.by, unit), P = P7.dotsIn(e.z, A0.total, `${e.z.id}|${o.seed ?? ''}`), cats = [];
@@ -187,7 +188,7 @@
     P2.add('dotdensity', {icon: '⁘', label: 'Semis de points (1 point = N événements, dans sa zone)', render: GC.remember(dotdensity), legend: 'bottom', resolve: resolveWith(['label'], true),
         grids: EV_GRID, options: [REC, ZLVL, C('unit', '1 point = (vide = tout seul)', 'number', {min: 1, max: 1000000, ph: 'auto'}), C('target', 'Points sur la carte, à peu près (si tout seul)', 'number', {min: 50, max: 6000, def: 800}),
             C('dotSize', 'Taille des points', 'range', {min: .3, max: 3, step: .1, def: 1}), C('seed', 'Autre tirage (un mot ou un nombre)', 'text', {ph: '1'}), ...zoneOpts, ...COMMON],
-        sample: () => ({o: {title: i18n('Les événements de la famille, en points'), map: 'fr', unit: 2}, rows: EV_SAMPLE()}),
+        sample: () => ({o: {title: i18n('Les événements de la famille, en points'), map: 'fr', unit: 1}, rows: EV_SAMPLE()}),
         fromApp: evApp('⁘ Les événements de ta généalogie', 'Chaque événement situé compte dans sa zone. Jamais un vivant ni une fiche confidentielle.', 'Les événements de la famille, en points'),
         describe: spec => i18n('Semis de points : {n}.', {n: pl(rows(spec).length, 'événement')})});
 
@@ -249,7 +250,7 @@
         const sigma = bw > 0 ? clamp(bw * kpx, 2, w / 2) : clamp(1.06 * sd * Math.pow(Math.max(1, P.reduce((a, p) => a + p.w, 0)), -.2), w / 80, w / 6);
         const g = clamp(w / 110, 3, 10), x0 = -g * 2, y0 = -g * 2, nx = Math.ceil((w + g * 4) / g) + 1, ny = Math.ceil((h + g * 4) / g) + 1;
         const G = P7.kde(P, nx, ny, g, x0, y0, sigma), dens = []; P.forEach(p => { const v = P7.at(G, nx, ny, g, x0, y0, p.x, p.y); for (let i = 0; i < Math.min(p.w, 400); i++) dens.push(v); });
-        const L = P7.levels(dens, CT_SHARES[opt(o, 'levels', '')] || CT_SHARES['']), stops = GC.RAMPS[o.ramp] || GC.RAMPS.oranges, bands = o.bands !== false, id = uid('p7c');
+        const L = P7.levels(dens, CT_SHARES[opt(o, 'levels', '')] || CT_SHARES['']), stops = GC.RAMPS[o.ramp] || GC.RAMPS.oranges, bands = o.bands !== false;
         const colAt = k => GC.rampAt(stops, L.length < 2 ? .7 : .25 + .75 * k / (L.length - 1));
         let svg = `<g data-c2-total="${pts0.length}" data-p7-levels="${L.map(l => l.p).join(',')}"></g>${F.landClip}` + F.open + `<g${o.clipLand !== false ? ` clip-path="${F.landRef}"` : ''}>`, labels = '';
         L.forEach((l, k) => {
@@ -269,7 +270,7 @@
             ['note', pts0.length ? i18n('Une courbe « 50 % » entoure les endroits les plus denses où se trouve à peu près la moitié des événements. Plus la couleur est foncée, plus les événements sont serrés.') : '']]);
         svg += ft.svg; if (!pts0.length) svg += emptyMsg(w, h, fs, all.pts.length ? 'Aucun événement de cette sorte.' : 'Prends les événements de ta généalogie (« Depuis l’app »).');
         const legend = L.map((l, k) => ({label: i18n('{p} % des événements', {p: String(l.p)}), color: colAt(k)})).reverse();
-        return {h: ft.h, svg: svg.replace('</g>' + F.landClip, '</g>' + F.landClip), legend, geo: F.geo, desc: i18n('Courbes de niveau : {n}.', {n: pl(pts0.length, 'événement')}), id};
+        return {h: ft.h, svg, legend, geo: F.geo, desc: i18n('Courbes de niveau : {n}.', {n: pl(pts0.length, 'événement')})};
     }
     P2.add('contourmap', {icon: '◎', label: 'Courbes de niveau (où les événements se serrent)', render: GC.remember(contourmap), legend: 'bottom', resolve: resolveWith(['label']),
         grids: EV_GRID, options: [REC, C('ev', 'Quels événements', 'select', {choices: [['', 'Tous'], ['b', 'Les naissances'], ['m', 'Les mariages'], ['d', 'Les décès'], ['r', 'Les résidences']]}),
@@ -297,11 +298,11 @@
         const lo = S.length ? Math.min(...S.map(s => s.v)) : 0, hi = S.length ? Math.max(...S.map(s => s.v)) : 1, k = Math.round(optN(o, 'classes', 6, 3, 9)), stops = GC.RAMPS[o.ramp] || GC.RAMPS[ramp0];
         const classOf = v => (hi > lo ? clamp(Math.floor((v - lo) / (hi - lo) * k), 0, k - 1) : Math.floor(k / 2)), colOf = c => GC.rampAt(stops, .1 + .9 * c / Math.max(1, k - 1));
         const power = SMOOTH[opt(o, 'smooth', '')] ?? 2, far = optN(o, 'far', 50, 0, 2000) * kpx, g = clamp(w / 140, 3, 8);
-        let svg = `<g data-c2-total="${pts.length}" data-p7-lo="${r2(lo)}" data-p7-hi="${r2(hi)}"></g>${F.landClip}` + F.open + `<g class="p7-surface" clip-path="${F.landRef}" shape-rendering="crispEdges">`, cells = 0;
+        let svg = `<g data-c2-total="${pts.length}" data-p7-lo="${r2(lo)}" data-p7-hi="${r2(hi)}"></g>${F.landClip}` + F.open + `<g class="p7-surface" clip-path="${F.landRef}" shape-rendering="crispEdges">`;
         if (S.length) for (let y = 0; y < h; y += g) { let run = null; const flush = () => { if (run) { svg += `<rect x="${r1(run.x)}" y="${r1(y)}" width="${r1(run.w + .4)}" height="${r1(g + .4)}" fill="${colOf(run.c)}"/>`; run = null; } };
             for (let x = 0; x < w; x += g) { const cx = x + g / 2, cy = y + g / 2;
                 if (far > 0 && !S.some(s => (s.x - cx) ** 2 + (s.y - cy) ** 2 <= far * far)) { flush(); continue; }
-                const c = classOf(P7.idw(S, cx, cy, power)); cells++; if (run && run.c === c) run.w += g; else { flush(); run = {x, w: g, c}; } }
+                const c = classOf(P7.idw(S, cx, cy, power)); if (run && run.c === c) run.w += g; else { flush(); run = {x, w: g, c}; } }
             flush(); }
         svg += '</g>';
         if (o.points !== false) S.forEach(s => { svg += `<circle class="p7-sample" data-p7-v="${r2(s.v)}" cx="${r1(s.x)}" cy="${r1(s.y)}" r="${r2(clamp(1.5 + Math.sqrt(s.n), 2, 6))}" fill="${colOf(classOf(s.v))}" stroke="#1d1d1f" stroke-width=".8"><title>${esc(`${s.place} : ${fmt(r1(s.v))}${unit} (${pl(s.n, at === 'children' ? 'couple' : 'personne')})`)}</title></circle>`; });
@@ -310,7 +311,7 @@
             ['note', S.length ? i18n('C’est une estimation : entre deux lieux, la couleur est devinée d’après les lieux les plus proches. Loin de tout lieu (plus de {km} km), rien n’est colorié.', {km: fmt(Math.round(far / kpx))}) : '']]);
         svg += ft.svg; if (!S.length) svg += emptyMsg(w, h, fs, all.pts.length ? 'Pas assez de lieux avec une valeur.' : 'Prends une valeur de ta généalogie (« Depuis l’app »).');
         const legend = S.length ? Array.from({length: k}, (_, c) => ({label: `${fmt(r1(lo + (hi - lo) * c / k))} – ${fmt(r1(lo + (hi - lo) * (c + 1) / k))}${unit}`, color: colOf(c)})) : [];
-        return {h: ft.h, svg, legend, geo: F.geo, desc: i18n('Surface lissée : {what}, {n} lieux.', {what: i18n(word).toLowerCase(), n: String(S.length)}), cells};
+        return {h: ft.h, svg, legend, geo: F.geo, desc: i18n('Surface lissée : {what}, {n} lieux.', {what: i18n(word).toLowerCase(), n: String(S.length)})};
     }
     const ATTR_Q = [['death', 'L’âge au décès'], ['marriage', 'L’âge au mariage'], ['signed', 'La part qui savait signer'], ['children', 'Le nombre d’enfants par couple']];
     const surfApp = {
@@ -629,7 +630,7 @@
             C('neigh', 'Écart', 'select', {choices: [['', 'Département seul'], ['yes', 'Avec les départements voisins (lissé)']]}), C('labels', 'Chiffres sur la carte', 'select', {choices: [['', 'Le rapport (× 2…)'], ['none', 'Aucun']]}),
             C('fit', 'Cadrer sur les événements (sinon : la France entière)', 'check', {def: false}), C('zoneColor', 'Couleur des terres', 'color', {def: GC.LAND}), C('borderColor', 'Couleur des limites', 'color', {def: '#cfcabe'}), C('showMissing', 'Signaler les lieux sans position', 'check', {def: true}),
             ...mapOpts.filter(x => ['proj'].includes(x.k))],
-        sample: () => ({o: {title: i18n('Où la famille est plus présente qu’attendu'), map: 'fr', what: 'all'}, rows: EV_SAMPLE().map((r, i) => ({...r, date: String(1801 + (i * 13) % 120)}))}), fromApp: hotApp,
+        sample: () => ({o: {title: i18n('Où la famille est plus présente qu’attendu'), map: 'fr', what: 'all'}, rows: EV_SAMPLE(true).map((r, i) => ({...r, date: String(1801 + (i * 13) % 120)}))}), fromApp: hotApp,
         describe: spec => i18n('Plus présent qu’attendu : {n}.', {n: pl(rows(spec).length, 'événement')})});
 
     /* ═════════ « Graphique » : des points de départ tout prêts pour « Depuis l'app » ═════════ */

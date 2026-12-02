@@ -47,3 +47,6 @@
 /* 🗺 Fond de carte (heritage-diagram-fond-carte.js) : l’opacité et son chiffre sur une ligne */
 .h-fdc-op{display:flex;gap:8px;align-items:center;min-width:0}.h-fdc-op input{flex:1 1 auto;min-width:0}.h-fdc-op output{flex:0 0 auto;font-variant-numeric:tabular-nums;font-size:12px}
 .h-fdc-chips{display:flex;flex-wrap:wrap;gap:4px;min-width:0}.h-fdc-chips .button{margin:0}
+/* 🧭 Projection (heritage-diagram-projections.js) : un lieu et son bouton ; longitude et latitude côte à côte */
+.h-prj-place input{min-width:0;width:100%}.h-prj-place .button{margin:0;justify-self:start}
+.h-prj-xy label{display:flex;flex-direction:column;gap:2px;min-width:0}.h-prj-xy label span{color:var(--muted,#6b7280);font-size:12px}.h-prj-xy input{width:100%;min-width:0}
