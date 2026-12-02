@@ -236,13 +236,13 @@ def veh_keep(dated, maker_after):
     return keep
 
 
-def q_models(classes, dated=False, maker_after=True, limit=40000, cc='(wdt:P176/wdt:P17|wdt:P17)/wdt:P297', chunk=400):
-    """les modèles (instances de « modèle d'automobile »…) avec une image, jusqu'en VEH_YEAR, en deux temps (TwoStep, voir plus haut) ;
+def q_models(cls, dated=False, maker_after=True, limit=40000, cc='(wdt:P176/wdt:P17|wdt:P17)/wdt:P297', chunk=400):
+    """les modèles (instances de cls, « modèle d'automobile »…) avec une image, jusqu'en VEH_YEAR, en deux temps (TwoStep, voir plus haut) ;
     dated : seulement ceux qui ont une date (locomotives, avions, navires : sans date, trop de modèles récents).
     Le cœur ne filtre rien (élément, image, dates : quelques secondes) — avec les FILTER sur les dates et le constructeur, le service
     dépassait souvent 60 s (504) ; le tri est fait ensuite (veh_keep), la fin et la date de naissance du constructeur lues avec les noms."""
-    vals = ' '.join('wd:' + c for c in classes)
-    core = f'SELECT ?x ?img ?from WHERE {{ VALUES ?k {{ {vals} }} ?x wdt:P31 ?k ; wdt:P18 ?img . OPTIONAL {{ ?x {VEH_FROM} ?from }} }} LIMIT {limit}'
+    # une classe par requête (« VALUES ?k { deux classes } » : plus de 60 s, contre 10 à 20 s pour une seule)
+    core = f'SELECT ?x ?img ?from WHERE {{ ?x wdt:P31 wd:{cls} ; wdt:P18 ?img . OPTIONAL {{ ?x {VEH_FROM} ?from }} }} LIMIT {limit}'
     enrich = ('SELECT ?x ?xLabel ?xDescription ?place ?placeLabel ?cc ?to ?mf WHERE { VALUES ?x { {values} } OPTIONAL { ?x wdt:P176 ?place } '
               'OPTIONAL { ?x ' + cc + ' ?cc } OPTIONAL { ?x ' + VEH_TO + ' ?to } '
               + ('OPTIONAL { ?x wdt:P176/wdt:P571 ?mf } ' if maker_after else '') + LABELS + ' }')
@@ -266,21 +266,21 @@ FAMILIES = {
         ('format', q_simple('VALUES ?x { wd:Q1757923 wd:Q361825 wd:Q913381 wd:Q35158 wd:Q64028676 wd:Q97572753 } ?x wdt:P18 ?img .', 50))]},
     # 🚲 la route (le pack d'avant, sans les automobiles, les locomotives ni les avions : partis dans vehicles_cars et vehicles_other)
     'vehicles': {'title': 'Véhicules d’autrefois : motos, camions, autobus, tracteurs, tramways, vélos, attelages', 'parts': [
-        ('moto', q_models(['Q23866334', 'Q71310524'])),                      # modèle de moto, série de modèles de moto
-        ('camion', q_models(['Q21546143'])), ('camion', q_classes(['Q43193'], limit=1500)),        # modèle de camion ; les sortes de camions
-        ('bus', q_models(['Q23039057'])), ('bus', q_classes(['Q5638'], limit=2000)),               # modèle d'autobus ; les sortes d'autobus
-        ('tracteur', q_models(['Q55725952', 'Q55901595'])), ('tracteur', q_classes(['Q39495'], limit=500)),   # modèle (série) de tracteur ; les sortes
-        ('tram', q_models(['Q76154857'])), ('tram', q_classes(['Q3407658'], limit=1000)),          # modèle de tramway ; les sortes
-        ('velo', q_models(['Q102234498'])), ('velo', q_classes(['Q11442'], limit=400)),            # modèle de vélo ; les sortes
+        ('moto', q_models('Q23866334')), ('moto', q_models('Q71310524')),     # modèle de moto, série de modèles de moto
+        ('camion', q_models('Q21546143')), ('camion', q_classes(['Q43193'], limit=1500)),        # modèle de camion ; les sortes de camions
+        ('bus', q_models('Q23039057')), ('bus', q_classes(['Q5638'], limit=2000)),               # modèle d'autobus ; les sortes d'autobus
+        ('tracteur', q_models('Q55725952')), ('tracteur', q_models('Q55901595')), ('tracteur', q_classes(['Q39495'], limit=500)),   # modèle (série) de tracteur ; les sortes
+        ('tram', q_models('Q76154857')), ('tram', q_classes(['Q3407658'], limit=1000)),          # modèle de tramway ; les sortes
+        ('velo', q_models('Q102234498')), ('velo', q_classes(['Q11442'], limit=400)),            # modèle de vélo ; les sortes
         ('attelage', q_classes(['Q1112950', 'Q235356'], limit=600))]},
     # 🚗 tous les modèles d'automobile (et séries de modèles) jusqu'en 1990, datés ou non (voir q_models)
     'vehicles_cars': {'title': 'Véhicules d’autrefois : automobiles (modèles jusqu’en 1990)', 'parts': [
-        ('auto', q_models(['Q3231690', 'Q59773381']))]},
+        ('auto', q_models('Q3231690')), ('auto', q_models('Q59773381'))]},   # modèle d'automobile, série de modèles
     # 🚂 ✈️ ⛴ locomotives, avions, navires : seulement les modèles datés jusqu'en 1990 ; les sortes de bateaux et de navires (pas les classes)
     'vehicles_other': {'title': 'Véhicules d’autrefois : locomotives, avions et bateaux', 'parts': [
-        ('train', q_models(['Q19832486'], dated=True, maker_after=False)),
-        ('avion', q_models(['Q15056995'], dated=True, maker_after=False)),
-        ('bateau', q_models(['Q559026'], dated=True, maker_after=False, cc='(wdt:P17|wdt:P176/wdt:P17)/wdt:P297')),
+        ('train', q_models('Q19832486', dated=True, maker_after=False)),
+        ('avion', q_models('Q15056995', dated=True, maker_after=False)),
+        ('bateau', q_models('Q559026', dated=True, maker_after=False, cc='(wdt:P17|wdt:P176/wdt:P17)/wdt:P297')),
         ('bateau', q_simple(f'hint:Query hint:optimizer "None" . VALUES ?root {{ wd:Q35872 wd:Q11446 }} ?x wdt:P279* ?root . ?x wdt:P18 ?img . '
                             f'FILTER NOT EXISTS {{ ?x wdt:P31 wd:Q559026 }} OPTIONAL {{ ?x {VEH_FROM} ?d0 }} FILTER(!BOUND(?d0) || YEAR(?d0) <= {VEH_YEAR})', 3000))]},
     # 👒 + les coiffes et chapeaux eux-mêmes (instances : « coiffe de Plougastel », un bicorne de musée : 715 avec image en décembre 2026)
