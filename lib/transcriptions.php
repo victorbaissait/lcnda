@@ -388,6 +388,9 @@ function act_transcription_clean_data(PDO $pdo, $data): array
     // 📑 plusieurs pages (un seul texte) : les réglages de l'image de chaque page (n° du média → réglages), 200 pages au plus
     $pageViews = [];
     foreach (array_slice(is_array($data['pageViews'] ?? null) ? $data['pageViews'] : [], 0, 200, true) as $mid => $pv) { if (safe_int($mid) > 0 && is_array($pv)) { $pageViews[(string) safe_int($mid)] = $cleanOne($pv); } }
+    // 📑 le texte d'une autre page déjà repris une fois dans l'acte (n° du média → empreinte) : il n'est plus remis (heritage-transcribe.js, layoutText)
+    $pageMerged = [];
+    foreach (array_slice(is_array($data['pageMerged'] ?? null) ? $data['pageMerged'] : [], 0, 200, true) as $mid => $hv) { if (safe_int($mid) > 0 && is_string($hv) && preg_match('/^[0-9a-f]{8}$/', $hv)) { $pageMerged[(string) safe_int($mid)] = $hv; } }
     $status = in_array($data['status'] ?? '', ['todo', 'doing', 'checked', 'done'], true) ? $data['status'] : '';
     // 🧩 le gabarit (heritage-transcribe-gabarit.js) : la sorte d'acte et ses cases {v, s, e, ok, own} — du texte borné, 40 cases au plus
     $gabarit = null; $gb = is_array($data['gabarit'] ?? null) ? $data['gabarit'] : null;
@@ -419,7 +422,7 @@ function act_transcription_clean_data(PDO $pdo, $data): array
     if ($rs && in_array($rs['k'] ?? '', ACT_REASONS, true)) { $reason = ['k' => $rs['k'], 't' => mb_substr(safe_text(is_scalar($rs['t'] ?? '') ? (string) ($rs['t'] ?? '') : ''), 0, 300)] + (!empty($rs['auto']) ? ['auto' => true] : []); }
     // 🧠 « Aider l'IA » : en quelques mots, de quoi parle l'acte
     $about = mb_substr(safe_text(is_string($data['about'] ?? null) ? $data['about'] : ''), 0, 600);
-    return ['zones' => $zones, 'people' => $people, 'view' => $cleanView, 'status' => $status] + ($reason ? ['reason' => $reason] : []) + ($about !== '' ? ['about' => $about] : []) + (count($pages) >= 2 ? ['pages' => $pages] : []) + ($pageViews ? ['pageViews' => $pageViews] : []) + ($gabarit ? ['gabarit' => $gabarit] : []) + ($frame !== '' ? ['frame_text' => $frame] : []) + ($translation !== '' ? ['translation' => $translation] : []) + ($reviewed ? ['reviewed' => $reviewed] : [])
+    return ['zones' => $zones, 'people' => $people, 'view' => $cleanView, 'status' => $status] + ($reason ? ['reason' => $reason] : []) + ($about !== '' ? ['about' => $about] : []) + (count($pages) >= 2 ? ['pages' => $pages] : []) + ($pageViews ? ['pageViews' => $pageViews] : []) + ($pageMerged ? ['pageMerged' => $pageMerged] : []) + ($gabarit ? ['gabarit' => $gabarit] : []) + ($frame !== '' ? ['frame_text' => $frame] : []) + ($translation !== '' ? ['translation' => $translation] : []) + ($reviewed ? ['reviewed' => $reviewed] : [])
         + (safe_int($data['hinted'] ?? 0) > 0 ? ['hinted' => min(99, safe_int($data['hinted']))] : []) // 🧠 le texte vient d'une lecture faite avec N indices de « Aider l'IA » (ses mots [?] : « lu avec un indice »)
         + ((require_once __DIR__ . '/atelier_idees_data.php') ? txi_idees_clean_extra($data) : []) // ⏭ 🌐 le registre (reg) et 🔤 la version modernisée (modern) : lib/atelier_idees_data.php
         + ((require_once __DIR__ . '/atelier_plus2_data.php') ? txp2_clean_extra($data) : []) // 🧾 le résumé (summary) et ✍️ les lettres du scribe (letters) : lib/atelier_plus2_data.php
@@ -733,6 +736,14 @@ function act_page_owner(PDO $pdo, int $mediaId): int
  * media.transcription (la recherche, la visionneuse, la page du document la lisent). Jamais d'écrasement : un texte de la page
  * qui n'est pas déjà dans l'acte reste tel quel (l'Atelier le reprend à la prochaine ouverture).
  */
+/** 📑 l'empreinte d'un texte de page (FNV-1a 32 bits sur l'UTF-8, sans les blancs du bord) : la même que pageHash() de heritage-transcribe.js */
+function act_page_text_hash(string $t): string
+{
+    $t = trim(str_replace(["\r\n", "\r"], "\n", $t)); $h = 0x811c9dc5;
+    for ($i = 0, $n = strlen($t); $i < $n; $i++) { $h ^= ord($t[$i]); $h = ($h * 0x01000193) & 0xffffffff; }
+    return sprintf('%08x', $h);
+}
+
 /** toutes les lignes (non vides) de $part sont des lignes de $all : un morceau de l'acte dont des lignes ont changé de page */
 function act_lines_all_in(string $part, string $all): bool
 {
@@ -761,7 +772,8 @@ function act_pages_text_sync(PDO $pdo, int $mediaId, string $body, array $data, 
         $was = trim(str_replace("\r\n", "\n", (string) $was)); $text = trim($seg[$i]);
         $oldFlat = str_replace("\r\n", "\n", $oldBody);
         if ($was === $text) { continue; }
-        if ($was !== '' && !str_contains($flat, $was) && ($oldFlat === '' || !str_contains($oldFlat, $was)) && !act_lines_all_in($was, $flat)) { continue; }
+        $merged = is_array($data['pageMerged'] ?? null) && ($data['pageMerged'][(string) $mid] ?? '') === act_page_text_hash($was); // déjà repris dans l'acte : l'acte fait foi
+        if ($was !== '' && !$merged && !str_contains($flat, $was) && ($oldFlat === '' || !str_contains($oldFlat, $was)) && !act_lines_all_in($was, $flat)) { continue; }
         $put->execute([$text, $mid]);
     }
 }

@@ -591,6 +591,8 @@
             t.filename = PAGES[pageIx].filename; paintPages();
             const pv0 = t.data.pageViews?.[curPid()]; if (pageForm === 'one' && pv0 && typeof pv0 === 'object') { t.data.view = TV.viewOf(pv0); syncControls(); paintBadge(); } // 🎚 les réglages de cette page
         }
+        /** 📑 l'empreinte d'un texte de page (FNV-1a 32 bits sur l'UTF-8) : la même que act_page_text_hash() (lib/transcriptions.php) */
+        function pageHash(x) { const b = new TextEncoder().encode(String(x || '').replace(/\r\n?/g, '\n').trim()); let h = 0x811c9dc5; for (const c of b) { h ^= c; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); }
         function layoutText() {
             const ids = PAGES.map(p => Number(p.media_id)), byId = id => PAGES.find(p => Number(p.media_id) === id);
             let pages = Array.isArray(t.data.pages) && t.data.pages.length > 1 ? t.data.pages.map(Number) : null, changed = false;
@@ -602,8 +604,11 @@
                 } else pages = [Number(t.media_id)];
             }
             // une page sans acte à elle dont le texte n'est pas dans l'acte : gardé à la fin de son morceau (rien n'est perdu)
+            // une seule fois : effacé ensuite à la main, il ne revient plus (t.data.pageMerged : n° du média → empreinte du texte repris)
+            const pm = t.data.pageMerged = (t.data.pageMerged && typeof t.data.pageMerged === 'object' && !Array.isArray(t.data.pageMerged)) ? t.data.pageMerged : {};
             pages.forEach((id, i) => { const p = byId(id); const tx = String(p?.transcription || '').trim(); if (!i || !p || (p.acts || []).length || !tx || area.value.includes(tx)) return;
-                const sg = PG.segments(area.value)[i]; if (!sg) return; const had = !!area.value.slice(sg.s, sg.e).trim(); spliceText(sg.e, sg.e, (had ? '\n———\n' : '') + tx); changed = true; });
+                const h = pageHash(tx); if (pm[id] === h) return;
+                const sg = PG.segments(area.value)[i]; if (!sg) return; const had = !!area.value.slice(sg.s, sg.e).trim(); spliceText(sg.e, sg.e, (had ? '\n———\n' : '') + tx); pm[id] = h; changed = true; });
             // les pages reliées depuis : un repère de plus à la fin, avec le texte qu'elles avaient déjà
             ids.forEach(id => { if (pages.includes(id)) return; const v = area.value, tx = String(byId(id)?.transcription || '').trim();
                 spliceText(v.length, v.length, (v.endsWith('\n') ? '' : '\n') + PG.markerText(ids.indexOf(id) + 1) + '\n' + tx); pages.push(id); changed = true; });
