@@ -359,8 +359,6 @@ article.enq-pc { border: 1px solid var(--line-color); padding: 8px 10px; margin:
 .enq-wbtn { min-height: 28px; padding: 2px 8px; font-size: 12px; white-space: nowrap; }
 .enq-editing .enq-fold { display: none; } /* « Plier » est dans ⋯ */
 .enq-pop { position: absolute; top: calc(100% + 4px); right: 0; z-index: 70; display: grid; min-width: 220px; max-width: min(320px, calc(100vw - 24px)); padding: 6px; background: var(--card-bg, #fff); color: var(--ink); border: 2px solid var(--ink); box-shadow: var(--shadow-small); }
-.enq-pop.is-left { right: auto; left: 0; }
-.enq-pop.is-fit { position: fixed; left: 12px; right: 12px; top: auto; max-width: none; }
 .enq-pop > button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 34px; padding: 6px 10px; border: 0; background: transparent; color: inherit; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
 .enq-pop > button:hover, .enq-pop > button:focus-visible { background: var(--blue-soft); outline: none; }
 .enq-pop > button[aria-checked="true"] { font-weight: 700; }

@@ -1,9 +1,11 @@
 /* 🗂 Calques et éléments (assets/js/ui-objets.js) : le panneau commun des éditeurs, au design de l'app
    (traits noirs, coins carrés, ombre bleue décalée, petits titres, .button, .segmented) ; à 640 px et moins, une feuille en bas de l'écran.
    Plus bas : les autres panneaux de la barre du Tableau (🔍 Chercher, 🗺 Mini-carte) remis au même design. */
+.ui-ob,.h-board{--ob-head:#f6f7f9}
+:root[data-theme="dark"] .ui-ob,:root[data-theme="dark"] .h-board{--ob-head:#2c3036}
 .ui-ob{position:fixed;z-index:9000;width:380px;max-width:calc(100vw - 16px);max-height:min(640px,calc(100vh - 24px));display:flex;flex-direction:column;
     background:var(--white,#fff);color:var(--ink,#080808);border:2px solid var(--ink,#080808);border-radius:0;box-shadow:5px 5px 0 #c9d6ff;font-size:13px}
-.ui-ob-head{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:2px solid var(--ink,#080808);background:var(--card-head-bg,#fafafa)}
+.ui-ob-head{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:2px solid var(--ink,#080808);background:var(--ob-head)}
 .ui-ob-head>div{flex:1;min-width:0;display:grid;gap:2px}
 .ui-ob-head h3{margin:0;font-size:15px;font-weight:800;line-height:1.2}
 .ui-ob-eyebrow{color:var(--blue,#0066cc);font-weight:700;font-size:10px;letter-spacing:.14em;text-transform:uppercase}
@@ -11,10 +13,11 @@
 .ui-ob-handle{display:none}
 .ui-ob-tools{padding:8px 12px;border-bottom:1px solid var(--line-color,#d6d6d6)}
 .ui-ob-q{width:100%;box-sizing:border-box;min-height:34px;border:2px solid var(--ink,#080808);border-radius:0;padding:5px 9px;background:var(--white,#fff);color:inherit;font:inherit}
-.ui-ob-list{flex:1 1 auto;min-height:80px;overflow:auto;padding:8px 12px;display:grid;align-content:start;gap:8px;overscroll-behavior:contain}
+.ui-ob-list{flex:1 1 auto;min-height:80px;overflow:auto;overflow-x:hidden;padding:8px 12px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:8px;overscroll-behavior:contain}
 .ui-ob-group{border:2px solid var(--ink,#080808);background:var(--white,#fff)}
 .ui-ob-group.is-active{box-shadow:3px 3px 0 rgba(5,93,255,.28)}
-.ui-ob-lrow{display:flex;align-items:center;gap:4px;padding:5px 6px;background:var(--card-head-bg,#fafafa);border-bottom:1px solid var(--line-color,#d6d6d6);font-weight:700}
+.ui-ob-group{min-width:0}
+.ui-ob-lrow{display:flex;min-width:0;align-items:center;gap:4px;padding:5px 6px;background:var(--ob-head);border-bottom:1px solid var(--line-color,#d6d6d6);font-weight:700}
 .ui-ob-group.is-active>.ui-ob-lrow{background:var(--blue-soft,#eaf2ff)}
 .ui-ob-group.is-hidden>.ui-ob-lrow .ui-ob-lname,.ui-ob-group.is-hidden .ui-ob-items{opacity:.5}
 .ui-ob-lname{flex:1;min-width:0;font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -49,8 +52,10 @@ input.ui-ob-lname:focus{border:2px solid var(--blue,#0066cc);background:var(--wh
 .ui-ob-item.is-drop-below,.ui-ob-group.is-drop-below{box-shadow:inset 0 -3px 0 var(--blue,#0066cc)}
 .ui-ob-group.is-drop-into{outline:3px solid var(--blue,#0066cc);outline-offset:-3px}
 .ui-ob-empty{list-style:none;padding:8px 10px;color:var(--muted,#6d6d6d);font-size:12px;margin:0}
-.ui-ob-order{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;border-top:1px solid var(--line-color,#d6d6d6)}
-.ui-ob-order .segmented button{min-width:38px;font-size:15px}
+.ui-ob-order{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;border-top:1px solid var(--line-color,#d6d6d6)}
+.ui-ob .ui-ob-order .segmented.ui-ob-seg{display:inline-flex;grid-template-columns:none;margin:0;width:auto;flex:none}
+.ui-ob .ui-ob-order .segmented.ui-ob-seg>button{flex:0 0 40px;width:40px;min-height:32px;font-size:15px;padding:0}
+.ui-ob-order .segmented button:disabled{opacity:.4;cursor:not-allowed}
 .ui-ob-foot{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;border-top:2px solid var(--ink,#080808)}
 .ui-ob-help{margin:0;padding:0 12px 10px;color:var(--muted,#6d6d6d);font-size:11.5px;line-height:1.4}
 .ui-ob.is-ro .ui-ob-grip{cursor:default;opacity:.35}
@@ -78,7 +83,7 @@ input.ui-ob-lname:focus{border:2px solid var(--blue,#0066cc);background:var(--wh
 .h-board .h-bd-search .h-bd-results button{border:0;border-bottom:1px solid var(--line-color,#d6d6d6);border-radius:0;background:var(--white,#fff);padding:7px 10px}
 .h-board .h-bd-search .h-bd-results button.is-on{background:var(--blue-soft,#eaf2ff);box-shadow:inset 4px 0 0 var(--blue,#0066cc)}
 .h-board .h-bd-minimap{border:2px solid var(--ink,#080808);border-radius:0;box-shadow:5px 5px 0 #c9d6ff}
-.h-board .h-bd-minimap header{border-bottom:1px solid var(--line-color,#d6d6d6);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue,#0066cc);background:var(--card-head-bg,#fafafa)}
+.h-board .h-bd-minimap header{border-bottom:1px solid var(--line-color,#d6d6d6);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue,#0066cc);background:var(--ob-head)}
 :root[data-theme="dark"] .h-board .h-bd-pop,:root[data-theme="dark"] .h-board .h-bd-minimap{box-shadow:5px 5px 0 rgba(77,159,255,.25);border-color:#666}
 :root[data-theme="dark"] .h-board .h-bd-search input[type=search],:root[data-theme="dark"] .h-board .h-bd-search .h-bd-results button{background:#1e1e1e}
 :root[data-theme="dark"] .h-board .h-bd-search .h-bd-results button.is-on{background:#1a2a3d}

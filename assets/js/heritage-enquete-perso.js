@@ -827,7 +827,7 @@
         btn.insertAdjacentElement('afterend', el); btn.setAttribute('aria-expanded', 'true');
         pop = {el, btn};
         // dans l'écran (390 px) : calé à droite du bouton, ou à gauche s'il déborde
-        const r = el.getBoundingClientRect(); if (r.right > window.innerWidth - 4) el.classList.add('is-left'); if (el.getBoundingClientRect().left < 4) { el.classList.remove('is-left'); el.classList.add('is-fit'); }
+        const r = el.getBoundingClientRect(); if (r.left < 8 || r.right > window.innerWidth - 8) { const o = el.offsetParent?.getBoundingClientRect() || {left: 0}; el.style.right = 'auto'; el.style.left = `${Math.round(Math.max(8, Math.min(window.innerWidth - 8 - r.width, r.left)) - o.left)}px`; }
         const items = () => [...el.querySelectorAll('[role^=menuitem]')];
         items()[0]?.focus();
         el.addEventListener('keydown', ev => {
