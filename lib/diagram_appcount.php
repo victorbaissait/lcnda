@@ -75,7 +75,7 @@ function dac_clean(array $q): array
         $need = dac_measure($what)[3];
         if (in_array($need, ['surname', 'firstname', 'trade'], true) && trim($mval) === '') { dgo_bad('Écris la valeur à compter (un nom, un prénom, un métier).'); }
         if ($need === 'gen' && !preg_match('/^\d{1,2}$/', trim($mval))) { dgo_bad('Écris le numéro de la génération (1 = la personne de départ, 2 = ses parents…).'); }
-    } elseif (in_array($unit, ['share', 'sum'], true)) { $unit = 'count'; }
+    } elseif (in_array($unit, ['share', 'sum'], true)) { dgo_bad('Unité inconnue.'); } // une part (oui ÷ tous), un solde : seulement pour les mesures du catalogue
     if (!dac_is_measure($what) && in_array($unit, ['avg', 'median'], true)) {
         if (!DAC_VALUES[$what]) { dgo_bad('Pas de moyenne possible pour ce qu’on compte.'); }
         if ($value === '') { $value = DAC_VALUES[$what][0]; }
@@ -213,6 +213,7 @@ function diagram_app_count(PDO $pdo, array $q): array
     $isM = dac_is_measure($what);
     if ($isM) { // le catalogue : jamais un vivant ni une fiche confidentielle (mêmes règles que les cartes, cp_hidden)
         require_once __DIR__ . '/cartes_plus.php';
+        if (!function_exists('gedcom_share_hidden')) { require_once __DIR__ . '/gedcom.php'; } // sinon cp_hidden() ne cache personne (appel depuis diagram_geo)
         $hidden = cp_hidden($pdo); $inPop0 = $inPop;
         $inPop = static fn(int $p) => $inPop0($p) && !isset($hidden[$p]);
     }
@@ -683,6 +684,7 @@ function dac_measure_items(PDO $pdo, string $what, array $c, array $o, callable 
 function dac_meta(PDO $pdo): array
 {
     require_once __DIR__ . '/cartes_plus.php'; require_once __DIR__ . '/metiers_carte.php';
+    if (!function_exists('gedcom_share_hidden')) { require_once __DIR__ . '/gedcom.php'; }
     $types = [];
     foreach ($pdo->query('SELECT t.id, t.label, COALESCE(t.gedcom_tag,\'\') AS tag, count(e.id) AS n FROM event_types t JOIN events e ON e.event_type_id=t.id GROUP BY t.id ORDER BY n DESC, t.label') as $t) {
         $tag = strtoupper(trim((string) $t['tag']));

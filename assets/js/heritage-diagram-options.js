@@ -86,7 +86,7 @@
     const SKEY = 'genealogie-diagram-mesures';
     const SAVED_KEYS = ['what', 'rules', 'match', 'pop', 'root', 'gens', 'label', 'list', 'search', 'ids', 'from', 'to', 'more', 'cert', 'mval', 'unit', 'value', 'distinct'];
     function savedList() { try { const j = JSON.parse(localStorage.getItem(SKEY) || 'null'); return (Array.isArray(j?.list) ? j.list : []).filter(x => x && x.id && x.name && x.q).slice(0, 80); } catch (_) { return []; } }
-    function savedWrite(list) { try { localStorage.setItem(SKEY, JSON.stringify({v: 1, list: list.slice(0, 80)})); A()?.saveSiteSetting?.(SKEY); return true; } catch (_) { return false; } }
+    function savedWrite(list) { try { localStorage.setItem(SKEY, JSON.stringify({v: 1, list: list.slice(0, 80)})); return true; } catch (_) { return false; } }
     const savedGet = id => savedList().find(x => x.id === id) || null;
     function savedAdd(name, q) { const n = norm(q), keep = {}; SAVED_KEYS.forEach(k => { if (n[k] !== undefined && n[k] !== DEF[k] && !(Array.isArray(n[k]) && !n[k].length)) keep[k] = n[k]; }); keep.what = n.what;
         const it = {id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: String(name).trim().slice(0, 60), q: keep}; const list = savedList(); list.push(it); savedWrite(list); return it; }
@@ -199,7 +199,10 @@
         ['occupations_sex', 'Métiers des femmes et des hommes', {what: 'persons', by: 'occupation', series: 'sex', limit: 12}, 'Métiers', 'cat'],
         ['occupations_age', 'Âge moyen au décès, par métier', {what: 'persons', by: 'occupation', unit: 'avg', value: 'age_death', limit: 12}, 'Métiers', 'cat'],
         ['births_decade', 'Naissances par décennie', {what: 'births', by: 'decade', limit: 0}, 'Dates', 'time'], ['deaths_decade', 'Décès par décennie', {what: 'deaths', by: 'decade', limit: 0}, 'Dates', 'time'],
-        ['deaths_month', 'Décès par mois', {what: 'deaths', by: 'month', limit: 0}, 'Dates', 'month'], ['events_century', 'Événements par siècle', {what: 'events', by: 'century', limit: 0}, 'Dates', 'time'],
+        ['deaths_month', 'Décès par mois', {what: 'deaths', by: 'month', limit: 0}, 'Dates', 'month'],
+        ['bmd_decade', 'Naissances, mariages et décès, par décennie (3 séries)', {what: 'births', by: 'decade', limit: 0, more: [{what: 'marriages'}, {what: 'deaths'}]}, 'Dates', 'time'],
+        ['infant_rate', 'Enfants morts avant 5 ans pour 1 000 naissances, par décennie', {what: 'p_infant', by: 'decade', limit: 0, more: [{what: 'births'}, {op: 'per1000', a: 0, b: 1, label: ''}]}, 'Dates', 'time'],
+        ['moves_net', 'Arrivées − départs, par département', {what: 'mv_net', by: 'county'}, 'Lieux', 'cat'], ['events_century', 'Événements par siècle', {what: 'events', by: 'century', limit: 0}, 'Dates', 'time'],
         ['generation', 'Mes ancêtres par génération', {what: 'persons', pop: 'anc', by: 'generation', limit: 0}, 'Ma recherche', 'age'], ['branch', 'Mes ancêtres, côté père et côté mère', {what: 'persons', pop: 'anc', by: 'branch', limit: 0}, 'Ma recherche', 'few'],
         ['sourced', 'Fiches avec ou sans source', {what: 'persons', by: 'sourced', limit: 0}, 'Ma recherche', 'few'], ['sourced_anc', 'Mes ancêtres avec ou sans source', {what: 'persons', pop: 'anc', by: 'sourced', limit: 0}, 'Ma recherche', 'few'],
         ['events_type', 'Événements par sorte', {what: 'events', by: 'type'}, 'Ma recherche', 'cat'],

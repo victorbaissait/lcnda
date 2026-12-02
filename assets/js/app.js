@@ -388,6 +388,7 @@
         'genealogie-design-custom-presets','genealogie-avatar-shapes','genealogie-person-header','genealogie-topbar-buttons', // ✎ Mes thèmes (qu’un design peut choisir), formes des avatars, en-tête des fiches
         'genealogie-arbre-dit', // 🌳 Ce que dit l’arbre : les réglages de chaque carte (app-lot-o-arbre.js)
         'genealogie-diagram-grilles', // 🔲 Carte en grille : mes grilles à moi (« Ma propre grille », heritage-diagram-cartes-plus3.js)
+        'genealogie-diagram-mesures', // 💾 « Ce qu’on compte » : mes données enregistrées (mesure, critères, séries, calculs ; heritage-diagram-options.js)
     ];
     const DEFAULT_PERSON_BADGE_COLORS = {
         // K8 (validé) : bleu plein pour le Sosa, vert vivant, noir décès, jaune à vérifier, gris hors généalogie

@@ -180,10 +180,10 @@
 
     /* ═════════ ▦ Petites cartes en série ═════════ */
     function groupsOf(spec, pts) {
-        const by = opt(spec.o || {}, 'by', ''), g = new Map();
-        pts.forEach(p => { const k = by === 'gen' ? (p.gen > 0 ? p.gen : null) : p.y === null ? null : Math.floor(p.y / 100) * 100; if (k === null) return; if (!g.has(k)) g.set(k, []); g.get(k).push(p); });
+        const by = opt(spec.o || {}, 'by', ''), g = new Map(), step = {half: 50, quarter: 25, decade: 10}[by] || 100; // un siècle, un demi-siècle, 25 ans, une décennie
+        pts.forEach(p => { const k = by === 'gen' ? (p.gen > 0 ? p.gen : null) : p.y === null ? null : Math.floor(p.y / step) * step; if (k === null) return; if (!g.has(k)) g.set(k, []); g.get(k).push(p); });
         const keys = [...g.keys()].sort((a, b) => (by === 'gen' ? b - a : a - b)).slice(0, 16);
-        return keys.map(k => ({k, pts: g.get(k), label: by === 'gen' ? i18n('Gén. {g}', {g: String(k)}) : siecle(k)}));
+        return keys.map(k => ({k, pts: g.get(k), label: by === 'gen' ? i18n('Gén. {g}', {g: String(k)}) : step === 100 ? siecle(k) : `${k}–${k + step - 1}`}));
     }
     function smallmaps(spec, W, fs) {
         const o = spec.o || {}, B0 = bases(spec, W); if (B0.wait) return B0.wait;
@@ -789,7 +789,7 @@
     const appPane = {
         html: () => pane('🗺️ Les événements de ta généalogie', 'Naissances, mariages, décès et résidences qui ont un lieu. Jamais un vivant ni une fiche confidentielle.',
             sel('group', 'Qui', [['century', 'Toute ma base'], ['gen', 'Mes ancêtres (génération par génération)']]) + personField('cq_root', 'Personne de départ')
-            + sel('gens', 'Générations', [['8', '8'], ['6', '6'], ['10', '10'], ['14', '14'], ['4', '4']])),
+            + sel('gens', 'Générations', [['8', '8'], ['3', '3'], ['4', '4'], ['5', '5'], ['6', '6'], ['10', '10'], ['12', '12'], ['14', '14'], ['20', '20']])),
         bind: (box, io) => {
             pickerPut(box, 'cq_root', startId());
             bindGo(box, async () => {
@@ -847,7 +847,7 @@
         // d'avant (0) à celle d'après (1) en fondu ; sans point, les deux cartes restent côte à côte
         animParams: [{key: 'mix', label: 'Fondu entre les deux périodes', min: 0, max: 1, step: .02, default: 0, get: () => NaN, apply: (s, v) => ({...s, o: {...(s.o || {}), __mix: v}})}]});
     add('smallmaps', {icon: '▦', label: 'Petites cartes en série (une par siècle ou par génération)', render: GC.remember(smallmaps), legend: 'bottom',
-        options: [REC, WHAT_OPT, C('by', 'Une petite carte par', 'select', {choices: [['', 'Siècle'], ['gen', 'Génération (ancêtres)']]}), DRAW_OPT,
+        options: [REC, WHAT_OPT, C('by', 'Une petite carte par', 'select', {choices: [['', 'Siècle'], ['half', 'Demi-siècle (50 ans)'], ['quarter', 'Quart de siècle (25 ans)'], ['decade', 'Décennie'], ['gen', 'Génération (ancêtres)']]}), DRAW_OPT,
             C('cols', 'Cartes par rangée (0 = selon la largeur)', 'number', {min: 0, max: 6, def: 0}), C('dotColor', 'Couleur des ronds', 'color', {def: '#b5461b'}), C('dotSize', 'Taille des ronds', 'range', {min: .3, max: 3, step: .1, def: 1}), ...mapOpts, ...COMMON],
         sample: sampleOf('smallmaps')});
     add('spikemap', {icon: '📍', label: 'Carte en pics (un pic par lieu)', render: GC.remember(spikemap), noLegend: true,

@@ -1430,7 +1430,7 @@
     const srcLabel = q => q.what === 'type' ? (eventTypes().find(t => t.id === Number(q.type))?.label || 'Une sorte d’événement') : (SRC_ZONES.find(x => x[0] === q.what)?.[1] || SRC_FLOWS.find(x => x[0] === q.what)?.[1] || window.LCNDA_EXT?.diagramAppOpts?.mLabel?.(q.what) || '');
     /** le catalogue commun « Ce qu'on compte » (heritage-diagram-options.js), après les choix de la carte : lu par lib/diagram_appcount.php (dac_geo) */
     const catalog = (bub, cur) => { const D = window.LCNDA_EXT?.diagramAppOpts; if (!D?.mGroups) return '';
-        const g = D.mGroups({units: bub ? ['count', 'avg', 'median', 'share'] : null, only: m => D.isMeasure(m[0]) && !['surname', 'firstname', 'trade', 'gen', 'sector'].includes(m[4])});
+        const g = D.mGroups({units: bub ? ['count', 'avg', 'median', 'share'] : null, only: m => D.isMeasure(m[0]) && !SRC_ZONES.some(x => x[0] === m[0]) && !['surname', 'firstname', 'trade', 'gen', 'sector'].includes(m[4])});
         return g.map(([name, items]) => `<optgroup label="${esc(i18n('Plus de choix') + ' · ' + name)}">${items.map(([k, l]) => `<option value="${esc(k)}" ${cur === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</optgroup>`).join(''); };
     const SRC_FLOWS = [['birth_death', 'Lieu de naissance → lieu de décès'], ['birth_marriage', 'Lieu de naissance → lieu du mariage'], ['generation', 'D’une génération à l’autre (naissance du parent → de l’enfant)']];
     const geoMem = new Map();

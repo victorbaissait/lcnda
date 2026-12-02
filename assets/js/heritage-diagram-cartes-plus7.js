@@ -240,7 +240,7 @@
     };
     /** l'échelle de la carte : pixels pour 1 km au milieu */
     const pxPerKm = (pr, w, h) => { const c = pr.inv(w / 2, h / 2), [lo, la] = Number.isFinite(c[0]) && Number.isFinite(c[1]) ? c : [(pr.view[0] + pr.view[2]) / 2, (pr.view[1] + pr.view[3]) / 2], a = pr.p(lo, la), b = pr.p(lo, la + .2); const d = Math.hypot(b[0] - a[0], b[1] - a[1]); return Number.isFinite(d) && d > 0 ? d / 22.24 : 1; };
-    const CT_SHARES = {'': [25, 50, 75, 90], few: [50, 90], many: [10, 25, 50, 75, 90]};
+    const CT_SHARES = {'': [25, 50, 75, 90], few: [50, 90], many: [10, 25, 50, 75, 90], half: [50], quart: [25, 50, 75], dix: [10, 20, 30, 40, 50, 60, 70, 80, 90]};
     function contourmap(spec, W, fs) {
         const o = spec.o || {}, B0 = bases(spec, W); if (B0.wait) return B0.wait;
         const all = locate(spec, B0.list), ev = opt(o, 'ev', ''), pts0 = all.pts.filter(p => !ev || evOf(p.r) === ev);
@@ -277,10 +277,10 @@
     }
     P2.add('contourmap', {icon: '◎', label: 'Courbes de niveau (où les événements se serrent)', render: GC.remember(contourmap), legend: 'bottom', resolve: resolveWith(['label']),
         grids: EV_GRID, options: [REC, C('ev', 'Quels événements', 'select', {choices: [['', 'Tous'], ['b', 'Les naissances'], ['m', 'Les mariages'], ['d', 'Les décès'], ['r', 'Les résidences']]}),
-            C('levels', 'Courbes', 'select', {choices: [['', '25 %, 50 %, 75 %, 90 %'], ['few', '50 % et 90 %'], ['many', '10 %, 25 %, 50 %, 75 %, 90 %']]}), C('bw', 'Lissage en km (0 = tout seul)', 'number', {min: 0, max: 300, def: 0, unit: 'km'}),
+            C('levels', 'Courbes', 'select', {choices: [['', '25 %, 50 %, 75 %, 90 %'], ['few', '50 % et 90 %'], ['many', '10 %, 25 %, 50 %, 75 %, 90 %'], ['half', '50 % seulement (le cœur)'], ['quart', '25 %, 50 %, 75 %'], ['dix', 'Tous les 10 % (10 % à 90 %)']]}), C('bw', 'Lissage en km (0 = tout seul)', 'number', {min: 0, max: 300, def: 0, unit: 'km'}),
             C('bands', 'Bandes colorées entre les courbes', 'check', {def: true}), C('opacity', 'Force des couleurs', 'range', {min: .05, max: 1, step: .05, def: .35}), C('lineLabels', 'Écrire « 50 % » sur les courbes', 'check', {def: true}),
             C('points', 'Montrer les lieux', 'check', {def: true}), C('clipLand', 'Couper au bord des terres', 'check', {def: true}),
-            C('ramp', 'Couleurs', 'select', {choices: [['', 'Oranges'], ['rouges', 'Rouges'], ['bleus', 'Bleus'], ['verts', 'Verts'], ['violets', 'Violets']]}), ...mapOpts, ...COMMON],
+            C('ramp', 'Couleurs', 'select', {choices: [['', 'Oranges'], ['rouges', 'Rouges'], ['bleus', 'Bleus'], ['verts', 'Verts'], ['violets', 'Violets'], ['jaunerouge', 'Jaune → rouge'], ['sepia', 'Sépia (comme une vieille carte)'], ['gris', 'Gris (pour imprimer)']]}), ...mapOpts, ...COMMON],
         sample: () => ({o: {title: i18n('Où se serrent les événements de la famille'), map: 'fr'}, rows: EV_SAMPLE()}),
         fromApp: evApp('◎ Les événements de ta généalogie', 'Leurs lieux donnent la densité. Jamais un vivant ni une fiche confidentielle.', 'Où se serrent les événements de la famille'),
         describe: spec => i18n('Courbes de niveau : {n}.', {n: pl(rows(spec).length, 'événement')}),
@@ -337,7 +337,7 @@
         options: [REC, C('attr', 'Ce que montre la valeur', 'select', {choices: [['death', 'Âge au décès'], ['marriage', 'Âge au mariage'], ['signed', 'Part qui savait signer (%)'], ['children', 'Enfants par couple'], ['', 'Autre valeur']]}),
             C('smooth', 'Lissage', 'select', {choices: [['', 'Moyen'], ['fort', 'Fort (une couleur plus égale)'], ['faible', 'Faible (chaque lieu se voit)']]}), C('far', 'Rien au-delà de (km d’un lieu ; 0 = partout)', 'number', {min: 0, max: 2000, def: 50, unit: 'km'}),
             C('minN', 'Un lieu compte à partir de', 'number', {min: 1, max: 50, def: 1, unit: i18n('valeurs')}), C('classes', 'Nombre de couleurs', 'number', {min: 3, max: 9, def: 6}), C('points', 'Montrer les lieux mesurés', 'check', {def: true}),
-            C('ramp', 'Couleurs', 'select', {choices: [['', 'Selon la valeur'], ['bleus', 'Bleus'], ['verts', 'Verts'], ['oranges', 'Oranges'], ['violets', 'Violets'], ['jaunerouge', 'Jaune → rouge']]}), ...mapOpts, ...COMMON],
+            C('ramp', 'Couleurs', 'select', {choices: [['', 'Selon la valeur'], ['bleus', 'Bleus'], ['verts', 'Verts'], ['oranges', 'Oranges'], ['violets', 'Violets'], ['jaunerouge', 'Jaune → rouge'], ['rouges', 'Rouges'], ['bleurouge', 'Bleu → rouge (en dessous, au-dessus)'], ['sepia', 'Sépia (comme une vieille carte)'], ['gris', 'Gris (pour imprimer)']]}), ...mapOpts, ...COMMON],
         sample: () => ({o: {title: i18n('Âge au décès'), map: 'fr', attr: 'death'}, rows: SURF_SAMPLE()}), fromApp: surfApp,
         describe: spec => i18n('Surface lissée : {n}.', {n: pl(rows(spec).length, 'valeur')})});
 
