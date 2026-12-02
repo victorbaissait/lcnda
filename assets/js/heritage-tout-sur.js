@@ -138,16 +138,17 @@
     }
 
     /* ═════════════ 📴 une source en ligne qui n'a pas répondu : pas redemandée avant 15 min (sessionStorage) ═════════════
-     * Raté = trop long, erreur, ou « pas de connexion ». 3 ratés de suite sans une seule réponse = pas de réseau : plus aucune source en ligne
+     * Raté = trop long (sa réponse, si elle arrive quand même, est prise), erreur réseau, ou « pas de connexion ». 3 ratés réseau de suite sans une seule réponse = pas de réseau : plus aucune source en ligne
      * jusqu'à une réponse, ou ↻ (« ▸ plus », « ↻ Relancer »). Jamais dans les réglages ni dans la base. */
     const HS_KEY = 'lcnda-tout-sur-hors-ligne', HS_TTL = 15 * 60e3;
     let hsMem = null;
     const hsGet = () => { if (hsMem) return hsMem; try { hsMem = JSON.parse(sessionStorage.getItem(HS_KEY) || 'null'); } catch (_) {} if (!hsMem || typeof hsMem !== 'object') hsMem = {k: {}, net: []}; hsMem.k = hsMem.k || {}; hsMem.net = hsMem.net || []; return hsMem; };
     const hsSave = () => { try { sessionStorage.setItem(HS_KEY, JSON.stringify(hsMem)); } catch (_) {} };
-    function hsFail(key) {
+    function hsFail(key, net = true) {
         const now = Date.now(), v = hsGet();
         v.k = Object.fromEntries(Object.entries(v.k).filter(([, t]) => now - t < HS_TTL).slice(-300)); v.k[key] = now;
-        v.net = [...v.net.filter(t => now - t < HS_TTL), now].slice(-10); hsSave();
+        if (net) v.net = [...v.net.filter(t => now - t < HS_TTL), now].slice(-10);
+        hsSave();
     }
     function hsOk(key) { const v = hsGet(); if (!v.k[key] && !v.net.length) return; delete v.k[key]; v.net = []; hsSave(); }
     const hsFailed = key => { const t = hsGet().k[key]; return !!t && Date.now() - t < HS_TTL; };
@@ -181,22 +182,32 @@
             const d = task.d;
             if (!(await isInstalled(d))) return {task, state: 'missing'};
             const host = document.createElement('div'); host.className = 'ts-res-host'; park().appendChild(host);
-            let ret, err = '';
-            try { ret = await timeout(d.run(task.ctx, host), net ? (o.netMs || NET_MS_REPORT) : RUN_MS, '__timeout__'); } catch (e) { err = e?.message || String(e); }
-            if (ret === '__timeout__' && net) { host.remove(); hsFail(task.key); CACHE.delete(task.key); return {task, state: 'empty', offline: true}; } // trop long : on ne l'attend plus
+            const work = (async () => { try { return {ret: await d.run(task.ctx, host)}; } catch (e) { return {err: e?.message || String(e)}; } })();
+            const first = await timeout(work, net ? (o.netMs || NET_MS_REPORT) : RUN_MS, null);
+            if (!first) {
+                if (!net) return settle(task, host, {ret: '__timeout__'}, net); // les données de l'app : ce qui est déjà dans l'hôte compte (comme avant)
+                // ⏱ en ligne et trop long : on ne l'attend plus (gardé comme raté) ; si la réponse arrive quand même, elle remplace le raté (o.onLate)
+                hsFail(task.key, false); CACHE.delete(task.key); // trop long n'est pas « pas de réseau » : seulement cette source
+                work.then(x => settle(task, host, x, net)).then(r => { if (r.offline || CACHE.has(task.key)) return; CACHE.set(task.key, Promise.resolve(r)); try { o.onLate?.(r); } catch (_) {} }).catch(() => {});
+                return {task, state: 'empty', offline: true, slow: true};
+            }
+            return settle(task, host, first, net);
+        })();
+        CACHE.set(task.key, pr); return pr;
+    }
+    /** ce que la source a laissé dans son hôte → trouvé / vide / erreur ; en ligne : un raté (réseau) est gardé, une réponse l'efface */
+    async function settle(task, host, {ret, err = ''}, net) {
             for (let i = 0; i < (net ? 5 : 15) && loading(host); i++) await new Promise(r => setTimeout(r, 200));
             if (net) { const bad = !!err && /fetch|network|réseau|connexion|internet|timed? ?out|abort/i.test(err) || (!err && host.textContent.length < 400 && OFFLINE_RE.test(host.textContent)) || loading(host);
                 if (bad) { hsFail(task.key); CACHE.delete(task.key); return {task, state: 'empty', offline: true, host}; } else hsOk(task.key); }
             if (err) return {task, state: 'error', error: err, host};
             if (ret === false || loading(host) || !meaningful(host)) return {task, state: 'empty', host};
             return {task, state: 'found', host, ...digest(host)};
-        })();
-        CACHE.set(task.key, pr); return pr;
     }
     /** les tâches, LIMIT à la fois ; onEach(résultat, fait, total) */
-    async function runAll(tasks, onEach, {force = false, netMs = 0, retry = false, limit = LIMIT} = {}) {
+    async function runAll(tasks, onEach, {force = false, netMs = 0, retry = false, limit = LIMIT, onLate = null} = {}) {
         const out = new Array(tasks.length); let i = 0, done = 0;
-        const worker = async () => { while (i < tasks.length) { const k = i++; try { out[k] = await runOne(tasks[k], force, {netMs, retry}); } catch (e) { out[k] = {task: tasks[k], state: 'error', error: e.message}; } done++; try { onEach?.(out[k], done, tasks.length); } catch (_) {} } };
+        const worker = async () => { while (i < tasks.length) { const k = i++; try { out[k] = await runOne(tasks[k], force, {netMs, retry, onLate}); } catch (e) { out[k] = {task: tasks[k], state: 'error', error: e.message}; } done++; try { onEach?.(out[k], done, tasks.length); } catch (_) {} } };
         await Promise.all(Array.from({length: Math.min(limit, tasks.length)}, worker));
         return out;
     }
@@ -502,7 +513,8 @@
         };
         const drawSoon = perFrame(draw); // ⏱ une réponse après l'autre : redessiné au plus une fois par image
         // ⏱ en ligne : 4 s au plus chacune ; retry (« ▸ plus », « ↻ Réessayer ») : même celles qui viennent de rater
-        const goOnline = async (retry = false) => { if (onlineStarted) return; onlineStarted = true; draw(); const r = await runAll(online, x => { done++; results = [...results.filter(y => y.task.key !== x.task.key), x]; drawSoon(); }, {netMs: NET_MS_BLOCK, retry});
+        const goOnline = async (retry = false) => { if (onlineStarted) return; onlineStarted = true; draw(); const late = x => { if (!host.isConnected) return; results = [...results.filter(y => y.task.key !== x.task.key), x]; offN = Math.max(0, offN - 1); drawSoon(); };
+            const r = await runAll(online, x => { done++; results = [...results.filter(y => y.task.key !== x.task.key), x]; drawSoon(); }, {netMs: NET_MS_BLOCK, retry, onLate: late});
             offN = (r || []).filter(x => x?.offline).length; onlineDone = !!r; draw(); };
         draw();
         // ⏱ les calculs lourds (éclipses vues de ses lieux : plusieurs secondes) attendent que le bloc arrive à l'écran ; le reste tout de suite
