@@ -47,11 +47,14 @@
     /* ═════════ Les fonds de carte ═════════ */
     const GEO_DIR = 'assets/data/geo/', GEO_V = 2;
     const ATTR = {ne: 'Fond : Natural Earth', ign: 'Fond : IGN Admin Express (Licence Ouverte)', nuts: 'Fond : © EuroGeographics (Eurostat GISCO)', osm: 'Fond : © contributeurs OpenStreetMap (ODbL)',
-        ne1: 'Fond : Natural Earth (domaine public)', usc: 'Fond : U.S. Census Bureau (domaine public)', frc: 'Fond : IGN Admin Express, INSEE COG 2025 (Licence Ouverte)', bec: 'Fond : IGN-NGI, Statbel (CC BY 4.0)', chc: 'Fond : © swisstopo (Opendata BY)', luc: 'Fond : ACT Luxembourg (CC0)'};
+        ne1: 'Fond : Natural Earth (domaine public)', usc: 'Fond : U.S. Census Bureau (domaine public)', frc: 'Fond : IGN Admin Express, INSEE COG 2025 (Licence Ouverte)', bec: 'Fond : IGN-NGI, Statbel (CC BY 4.0)', chc: 'Fond : © swisstopo (Opendata BY)', luc: 'Fond : ACT Luxembourg (CC0)',
+        // 🗳 circonscriptions législatives et anciens découpages (scripts/build-geo-decoupages.js, LICENCES.txt point 7)
+        circ12: 'Fond : data.gouv.fr, Ministère de l’Intérieur (Licence Ouverte)', circ88: 'Fond : Ministère de l’Intérieur, législatives 2007 ; IGN Admin Express (Licence Ouverte)', cog14: 'Fond : INSEE COG 2014, IGN Admin Express (Licence Ouverte)', ar89: 'Fond : Atlas d’Ancien Régime (CC BY-SA 4.0), IGN Admin Express'};
     const FILES = {'monde-110m': 'ne', 'monde-50m': 'ne', continents: 'ne', 'fr-departements': 'ign', 'fr-regions': 'ign', 'be-provinces': 'nuts', 'be-regions': 'nuts', 'ch-cantons': 'nuts', 'ch-regions': 'nuts', 'lu-cantons': 'osm', 'eu-nuts1': 'nuts', 'eu-nuts2': 'nuts', 'eu-nuts3': 'nuts', 'us-comtes': 'usc',
-        'fr-communes': 'frc', 'be-communes': 'bec', 'ch-communes': 'chc', 'lu-communes': 'luc'};
+        'fr-communes': 'frc', 'be-communes': 'bec', 'ch-communes': 'chc', 'lu-communes': 'luc', 'fr-circo-2012': 'circ12', 'fr-circo-1988': 'circ88', 'fr-cantons-2014': 'cog14', 'fr-arrondissements-2014': 'cog14', 'fr-regions-2015': 'cog14',
+        'fr-1789-generalites': 'ar89', 'fr-1789-provinces': 'ar89', 'fr-1789-dioceses': 'ar89', 'fr-1789-bailliages': 'ar89'};
     // les communes : gros fichiers livrés compressés (gzip), chargés seulement quand on choisit ce niveau
-    const GZ = new Set(['fr-communes', 'be-communes', 'ch-communes', 'lu-communes', 'eu-nuts3', 'us-comtes']);
+    const GZ = new Set(['fr-communes', 'be-communes', 'ch-communes', 'lu-communes', 'eu-nuts3', 'us-comtes', 'fr-circo-2012', 'fr-circo-1988', 'fr-cantons-2014', 'fr-arrondissements-2014', 'fr-regions-2015', 'fr-1789-generalites', 'fr-1789-provinces', 'fr-1789-dioceses', 'fr-1789-bailliages']);
     // 🌍 « Un autre pays… » (scripts/build-geo-pays.js) : la liste des pays (pays/index.json) et un fichier par pays
     // (adm1-XX : régions, États, provinces ; reg-XX : grandes régions), lus seulement quand on choisit ce pays ;
     // le NUTS 3 d'un pays (« nuts3-IT ») = eu-nuts3.json.gz, lu une fois et découpé ici
@@ -92,7 +95,10 @@
     const DOM = {971: 'Guadeloupe', 972: 'Martinique', 973: 'Guyane', 974: 'La Réunion', 976: 'Mayotte'};
     // les cartes, leurs niveaux de détail [niveau, fond, nom] et leur cadrage de départ [ouest, sud, est, nord]
     const MAPS = {
-        fr: {label: 'France', levels: [['dep', 'fr-departements', 'Départements'], ['reg', 'fr-regions', 'Régions'], ['com', 'fr-communes', 'Communes (villes)'], ['par', 'fr-departements', 'Paroisses (zones autour des églises)']], view: [-5.2, 41.3, 9.6, 51.15], ctx: true, insets: true, zoneBase: 'fr-departements', zoneWord: ['un département', 'Département', 'des départements', '35, Gers, Côtes-d’Armor…']},
+        fr: {label: 'France', levels: [['dep', 'fr-departements', 'Départements'], ['reg', 'fr-regions', 'Régions'], ['com', 'fr-communes', 'Communes (villes)'], ['par', 'fr-departements', 'Paroisses (zones autour des églises)'], ['circo', 'fr-circo-2012', 'Circonscriptions législatives (depuis 2012)'],
+            ['circoA', '@circo', 'Circonscriptions législatives : automatique selon la date'], ['regA', '@reg', 'Régions : automatique selon la date'],
+            ['circo88', 'fr-circo-1988', 'Circonscriptions législatives (1988–2007)'], ['reg15', 'fr-regions-2015', 'Anciennes régions (22, de 1982 à 2015)'], ['can14', 'fr-cantons-2014', 'Cantons d’avant 2015 (en 2014)'], ['arr14', 'fr-arrondissements-2014', 'Arrondissements (en 2014)'],
+            ['g1789', 'fr-1789-generalites', 'Généralités (1789)'], ['p1789', 'fr-1789-provinces', 'Provinces (1789)'], ['d1789', 'fr-1789-dioceses', 'Diocèses (1789)'], ['b1789', 'fr-1789-bailliages', 'Bailliages et sénéchaussées (1789)']], view: [-5.2, 41.3, 9.6, 51.15], ctx: true, insets: true, zoneBase: 'fr-departements', zoneWord: ['un département', 'Département', 'des départements', '35, Gers, Côtes-d’Armor…']},
         be: {label: 'Belgique', levels: [['prov', 'be-provinces', 'Provinces'], ['reg', 'be-regions', 'Régions'], ['nuts3', 'nuts3-BE', 'Arrondissements (NUTS 3)'], ['com', 'be-communes', 'Communes (villes)']], view: [2.5, 49.47, 6.43, 51.53], ctx: true, zoneBase: 'be-provinces', zoneWord: ['une province', 'Province', 'des provinces', 'Liège, Anvers, Hainaut…']},
         ch: {label: 'Suisse', levels: [['cant', 'ch-cantons', 'Cantons'], ['reg', 'ch-regions', 'Grandes régions'], ['com', 'ch-communes', 'Communes (villes)']], view: [5.92, 45.8, 10.52, 47.84], ctx: true, zoneBase: 'ch-cantons', zoneWord: ['un canton', 'Canton', 'des cantons', 'Vaud, VD, Berne…']},
         lu: {label: 'Luxembourg', levels: [['cant', 'lu-cantons', 'Cantons'], ['com', 'lu-communes', 'Communes (villes)']], view: [5.72, 49.43, 6.55, 50.19], ctx: true, zoneBase: 'lu-cantons', zoneWord: ['un canton', 'Canton', 'des cantons', 'Clervaux, Esch-sur-Alzette…']},
@@ -153,7 +159,7 @@
                 const arr = ka.match(/^(.+ \d+)(e|er) arrondissement$/); if (arr) { push(byAlt, arr[1] + arr[2], z); push(byAlt, arr[1], z); } } }); // « Paris 12e », « Lyon 3 »
         });
         const dupNames = new Set(); const seen = new Set(); zones.forEach(z => { const f = fold(z.name); if (seen.has(f)) dupNames.add(f); seen.add(f); });
-        return {id, name: String(raw.name || id), attr: fileOf(id)?.attr || '', zones, index, dupNames, bbox: raw.bbox, communes, byName, byAlt, lines, pfx, parentBase: String(raw.parentBase || ''),
+        return {id, name: String(raw.name || id), attr: fileOf(id)?.attr || '', zones, index, dupNames, bbox: raw.bbox, communes, byName, byAlt, lines, pfx, parentBase: String(raw.parentBase || ''), byParent: !!raw.byParent, period: Array.isArray(raw.period) ? raw.period : null,
             country: COUNTRY[id] || (Array.isArray(raw.country) ? raw.country.map(fold).filter(Boolean) : []), view: Array.isArray(raw.view) && raw.view.length === 4 ? raw.view.map(Number) : null};
     }
     /** un fichier compressé (gzip) : décompressé ici, sans dépendre du serveur */
@@ -616,7 +622,17 @@
     /* ── ce que dessine une carte : fond, cadrage, projection ── */
     const mapOf = o => MAPS[o.map] ? o.map : 'fr';
     const levelsOf = o => mapOf(o) === 'pays' ? paysLevels(paysOf(o)) : MAPS[mapOf(o)].levels;
-    const levelOf = o => { const L = levelsOf(o), l = L.find(x => x[0] === o.level); return l || L[0]; };
+    /* 🗳 niveaux « automatique selon la date » (France) : le découpage valable l'année choisie (o.decoupageYear), sinon la fin de la
+     * période des chiffres pris dans l'app (o.autoYear, mis par fillZones), sinon cette année */
+    const AUTO_LV = {circoA: y => (y >= 2012 ? 'circo' : 'circo88'), regA: y => (y >= 2016 ? 'reg' : 'reg15')};
+    const yearNum = v => (v === '' || v === null || v === undefined || !isF(Number(v)) ? NaN : Number(v));
+    const autoYearOf = o => { const a = yearNum(o?.decoupageYear), b = yearNum(o?.autoYear); return isF(a) ? a : isF(b) ? b : new Date().getFullYear(); };
+    const levelOf = o => { const L = levelsOf(o), l = L.find(x => x[0] === o.level) || L[0], f = AUTO_LV[l[0]]; if (!f || mapOf(o) !== 'fr') return l; const r = L.find(x => x[0] === f(autoYearOf(o))); return r ? [l[0], r[1], r[2]] : l; };
+    // les niveaux ajoutés (circonscriptions, anciens découpages) : chargés seulement quand on les choisit
+    const EXTRA_LV = new Set(['circo', 'circoA', 'regA', 'circo88', 'reg15', 'can14', 'arr14', 'g1789', 'p1789', 'd1789', 'b1789']);
+    const LV_GROUP = {circoA: 1, regA: 1, circo88: 2, reg15: 2, can14: 2, arr14: 2, g1789: 2, p1789: 2, d1789: 2, b1789: 2};
+    /** la case « Niveau de détail » de la France, rangée en groupes (this : la case, ses choix éventuellement filtrés par une sorte) */
+    function levelGroups() { const G = [[i18n('Aujourd’hui'), []], [i18n('Selon la date'), []], [i18n('Anciens découpages'), []]]; (this.choices || []).forEach(c => G[LV_GROUP[c[0]] || 0][1].push([c[0], i18n(c[1])])); /* noms traduits ici : la liste en groupes ne l'est pas d'elle-même (data-i18n-off) */ return G.filter(g => g[1].length); }
     /** le cadrage d'un pays : pays/index.json, sinon son fond déjà chargé, sinon le monde */
     const paysView = o => { const b = loaded(levelOf(o)[1]); return paysEntry(paysOf(o))?.v || b?.view || (Array.isArray(b?.bbox) ? b.bbox : null) || MAPS.monde.view; };
     const parseView = v => { const a = String(v || '').split(/[\s,;]+/).map(Number); return a.length === 4 && a.every(Number.isFinite) && a[2] > a[0] && a[3] > a[1] ? [clamp(a[0], -180, 180), clamp(a[1], -85, 85), clamp(a[2], -180, 180), clamp(a[3], -85, 85)] : null; };
@@ -695,8 +711,8 @@
     function insetsOf(spec, base, w, h, fillOf) {
         const out = base.zones.filter(z => z.outre); if (!out.length) return {svg: '', zones: []};
         // un encart par département d'outre-mer (au niveau des communes, toutes ses communes dedans)
-        const groups = new Map(); out.forEach(z => { const k = base.communes ? z.parent : z.id; const g = groups.get(k); if (g) g.push(z); else groups.set(k, [z]); });
-        const list = [...groups].map(([k, zs]) => ({k, name: base.communes ? DOM[k] || k : zs[0].name, zs, bbox: zs.reduce((b, z) => [Math.min(b[0], z.bbox[0]), Math.min(b[1], z.bbox[1]), Math.max(b[2], z.bbox[2]), Math.max(b[3], z.bbox[3])], [Infinity, Infinity, -Infinity, -Infinity])}));
+        const groups = new Map(); out.forEach(z => { const k = base.communes || base.byParent ? z.parent : z.id; const g = groups.get(k); if (g) g.push(z); else groups.set(k, [z]); });
+        const list = [...groups].map(([k, zs]) => ({k, name: base.communes || base.byParent ? DOM[k] || k : zs[0].name, zs, bbox: zs.reduce((b, z) => [Math.min(b[0], z.bbox[0]), Math.min(b[1], z.bbox[1]), Math.max(b[2], z.bbox[2]), Math.max(b[3], z.bbox[3])], [Infinity, Infinity, -Infinity, -Infinity])}));
         const s = Math.min(w * .1, h * .12, 120), gap = Math.max(3, s * .08), cols = 2, rowsN = Math.ceil(list.length / cols), fsz = clamp(s / 8, 7, 12);
         const line = color(spec.o?.borderColor, '#ffffff'), lw = base.communes ? .25 : .7;
         let svg = ''; const placed = [];
@@ -1344,7 +1360,8 @@
         C('country', 'Pays', 'select', {def: 'DE', search: 'Chercher un pays…', groups: paysGroups, choices: PAYS_SHORT.map(c => [c, PAYS_FR[c]]), when: s => mapOf(s.o || {}) === 'pays'}),
         ...PAYS_COMBOS().map(([key, L]) => C('level', 'Niveau de détail', 'select', {choices: L.map(([l, , n]) => [l, n]), when: s => mapOf(s.o || {}) === 'pays' && paysKey(paysOf(s.o)) === key})),
         C('frame', 'Partie de la carte (cadrage)', 'select', {choices: [['', 'Le pays entier'], ['custom', '✋ Mon cadrage (souris ou cadre tracé)']], when: s => mapOf(s.o || {}) === 'pays'}),
-        ...Object.entries(MAPS).filter(([k, m]) => k !== 'pays' && m.levels.length > 1).map(([k, m]) => C('level', 'Niveau de détail', 'select', {choices: m.levels.filter(([l]) => parishes || l !== 'par').map(([l, , n]) => [l, n]), when: s => mapOf(s.o || {}) === k})),
+        ...Object.entries(MAPS).filter(([k, m]) => k !== 'pays' && m.levels.length > 1).map(([k, m]) => C('level', 'Niveau de détail', 'select', {choices: m.levels.filter(([l]) => parishes || l !== 'par').map(([l, , n]) => [l, n]), ...(k === 'fr' ? {groups: levelGroups} : {}), when: s => mapOf(s.o || {}) === k})),
+        C('decoupageYear', 'Année (choisit le découpage ; vide = la fin de la période des chiffres)', 'number', {min: 1700, max: 2100, when: s => mapOf(s.o || {}) === 'fr' && !!AUTO_LV[s.o?.level]}),
         ...Object.keys(MAPS).filter(k => k !== 'pays').map(k => C('frame', 'Partie de la carte (cadrage)', 'select', {choices: [['', k === 'fr' ? 'France entière' : k === 'monde' ? 'Le monde entier' : `${MAPS[k].label} entière`], ...framesOf(k).map(([f, n]) => [f, n]),
             ...(MAPS[k].zoneWord ? [['zone', `📍 Zoomer sur ${MAPS[k].zoneWord[0]}…`]] : []), ['custom', '✋ Mon cadrage (souris ou cadre tracé)']], when: s => mapOf(s.o || {}) === k})),
         ...Object.entries(MAPS).filter(([, m]) => m.zoneWord).map(([k, m]) => C('frameZone', `${m.zoneWord[1]} (nom ou numéro : ${m.zoneWord[3]})`, 'text', {when: s => mapOf(s.o || {}) === k && s.o?.frame === 'zone'})),
@@ -1448,6 +1465,7 @@
     }
     const zoneLabel = (base, z) => base.dupNames.has(fold(z.name)) ? `${z.name} (${base.id === 'us-comtes' && z.parent ? z.parent.replace(/^US-/, '') : z.id})` : z.name; // « Washington (OR) »
     async function fillZones(spec, q) {
+        if (spec.o && AUTO_LV[spec.o.level]) { const y = [q?.to, q?.from].map(yearNum).find(isF); if (y) spec.o.autoYear = y; else delete spec.o.autoYear; } // 🗳 « selon la date » : la fin de la période
         const o = spec.o || {}, view = viewOf(o), base = await load(baseIdOf(o, view)), r = await fetchGeo(q);
         const sums = new Map(); let lost = 0, lostN = 0; const lostNames = [];
         if (base.parentBase) await load(base.parentBase).catch(() => {}); // pour lire « Gers », « Liège »… à côté du nom
@@ -1601,7 +1619,10 @@
     /** sous l'aperçu : la source du fond de carte, avec un lien vers sa licence (↗) — le dessin, lui, la rappelle en petit */
     const SRC_LINKS = [[/Natural Earth/, 'Natural Earth', 'https://www.naturalearthdata.com/about/terms-of-use/'], [/EuroGeographics|GISCO/, 'Eurostat GISCO, © EuroGeographics', 'https://ec.europa.eu/eurostat/web/gisco/geodata/administrative-units'],
         [/Census/, 'U.S. Census Bureau', 'https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html'], [/IGN Admin|INSEE/, 'IGN Admin Express (Licence Ouverte)', 'https://geoservices.ign.fr/adminexpress'],
-        [/OpenStreetMap/, '© OpenStreetMap (ODbL)', 'https://www.openstreetmap.org/copyright'], [/swisstopo/, '© swisstopo', 'https://www.swisstopo.admin.ch/fr/conditions-d-utilisation-des-geodonnees-ogd'], [/IGN-NGI|Statbel/, 'Statbel (CC BY 4.0)', 'https://creativecommons.org/licenses/by/4.0/'], [/ACT Luxembourg/, 'ACT Luxembourg (CC0)', 'https://data.public.lu/']];
+        [/OpenStreetMap/, '© OpenStreetMap (ODbL)', 'https://www.openstreetmap.org/copyright'], [/swisstopo/, '© swisstopo', 'https://www.swisstopo.admin.ch/fr/conditions-d-utilisation-des-geodonnees-ogd'], [/IGN-NGI|Statbel/, 'Statbel (CC BY 4.0)', 'https://creativecommons.org/licenses/by/4.0/'], [/ACT Luxembourg/, 'ACT Luxembourg (CC0)', 'https://data.public.lu/'],
+        [/data\.gouv\.fr/, 'data.gouv.fr : contours des circonscriptions législatives (Licence Ouverte 2.0)', 'https://www.data.gouv.fr/fr/datasets/contours-geographiques-des-circonscriptions-legislatives/'],
+        [/législatives 2007/, 'Ministère de l’Intérieur : législatives 2007 par bureau de vote (Licence Ouverte)', 'https://www.data.gouv.fr/fr/datasets/elections-legislatives-2007-resultats-par-bureaux-de-vote/'],
+        [/COG 2014/, 'INSEE : Code officiel géographique 2014 (Licence Ouverte)', 'https://www.insee.fr/fr/information/2560563'], [/Ancien Régime/, 'Atlas d’Ancien Régime (CC BY-SA 4.0)', 'https://github.com/t-fressin/atlas-ancien-regime']];
     function srcNote(prev) {
         const t = [...(prev.querySelectorAll('[data-geo-map] text') || [])].map(x => x.textContent || '').find(x => /^Fond : /.test(x)) || '';
         let el = prev.nextElementSibling?.classList?.contains('dgm-src') ? prev.nextElementSibling : null;
@@ -1714,7 +1735,8 @@
      * zone plus fine que le niveau de la carte) est retenue avec sa position (spec.places) : elle compte dans son
      * département, sa région… tant que la carte n'est pas au niveau des communes. Pastille orange : ligne ambiguë ou inconnue. */
     // niveau → [mot, finesse (0 = commune), « son … », « leur … », un/une]
-    const LV = {com: ['ville', 0, 'sa commune', 'leur commune', 'une ville'], par: ['paroisse', 0, 'sa paroisse', 'leur paroisse', 'une paroisse'], dep: ['département', 1, 'son département', 'leur département', 'un département'], prov: ['province', 1, 'sa province', 'leur province', 'une province'],
+    const LV = {circo: ['circonscription', .9, 'sa circonscription', 'leur circonscription', 'une circonscription'], circoA: ['circonscription', .9, 'sa circonscription', 'leur circonscription', 'une circonscription'], circo88: ['circonscription', .9, 'sa circonscription', 'leur circonscription', 'une circonscription'], can14: ['canton', .7, 'son canton', 'leur canton', 'un canton'],
+        com: ['ville', 0, 'sa commune', 'leur commune', 'une ville'], par: ['paroisse', 0, 'sa paroisse', 'leur paroisse', 'une paroisse'], dep: ['département', 1, 'son département', 'leur département', 'un département'], prov: ['province', 1, 'sa province', 'leur province', 'une province'],
         cant: ['canton', 1, 'son canton', 'leur canton', 'un canton'], nuts2: ['région', 1, 'sa région', 'leur région', 'une région'], reg: ['région', 2, 'sa région', 'leur région', 'une région'],
         nuts1: ['grande région', 2, 'sa grande région', 'leur grande région', 'une grande région'], adm1: ['région', 1, 'sa région', 'leur région', 'une région'], nuts3: ['zone', .8, 'sa zone', 'leur zone', 'une zone'], cty: ['comté', .5, 'son comté', 'leur comté', 'un comté'], pays: ['pays', 3, 'son pays', 'leur pays', 'un pays'], cont: ['continent', 4, 'son continent', 'leur continent', 'un continent']};
     const levelWord = (map, lv) => { const w = map === 'ch' && lv === 'reg' ? LV.nuts1 : LV[lv] || ['zone', 1, 'sa zone', 'leur zone', 'une zone']; return [i18n(w[0], {ctx: 'niveau'}), w[1], i18n(w[2]), i18n(w[3]), i18n(w[4])]; };
@@ -1722,7 +1744,8 @@
     /** les niveaux de la carte choisie, avec leur fond ; here = le niveau dessiné, com = celui des communes (ou null) */
     function zoneCtx(spec) {
         const o = spec.o || {}, map = mapOf(o), M = MAPS[map], cur = levelOf(o)[0];
-        const levels = levelsOf(o).map(([lv, id, name]) => ({lv, id: lv === cur ? baseIdOf(o, viewOf(o)) : id === 'monde' ? 'monde-110m' : id, name, word: levelWord(map, lv), cur: lv === cur}));
+        const levels = levelsOf(o).map(([lv, id, name]) => ({lv, id: lv === cur ? baseIdOf(o, viewOf(o)) : id === 'monde' ? 'monde-110m' : id, name, word: levelWord(map, lv), cur: lv === cur}))
+            .filter(L => L.cur || !EXTRA_LV.has(L.lv)); // 🗳 circonscriptions, anciens découpages : ni chargés ni proposés tant que la carte n'est pas à ce niveau
         return {o, map, M, levels, here: levels.find(l => l.cur), com: levels.find(l => l.lv === 'com') || null};
     }
     /** la ville (communes) de la carte qui contient ce fond, si son fichier est déjà chargé */

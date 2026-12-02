@@ -161,3 +161,82 @@ Pas livrés (lien seulement) :
     conditions ni télécharger les fichiers (et des milliers de communes par pays dépasseraient vite la taille raisonnable). https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units/local-administrative-units
   - Frontières historiques : déjà dans l'app (monde-frontieres.json.gz, CShapes 2.0, ETH Zürich, CC BY-NC-SA 4.0,
     heritage-monde-contexte.js) ; pas reprises dans les diagrammes (licence non commerciale, partage à l'identique).
+
+
+7. Circonscriptions législatives et anciens découpages de la France — niveaux de la carte « France »
+-------------------------------------------------------------------------------------------------------
+Produits par scripts/build-geo-decoupages.js (sources téléchargées et licences lues le 2 décembre 2026). Fichiers JSON compressés
+en gzip, chargés seulement quand on choisit le niveau ; rien n'est demandé à Internet. Tracés simplifiés en gardant les limites
+partagées (TopoJSON, topojson-simplify), coordonnées quantifiées ; aucun tracé n'est dessiné à la main. Une ligne du tableau
+ou un lieu de la base est rattaché à sa zone par ses coordonnées (point dans le polygone) : une commune coupée entre plusieurs
+circonscriptions (grandes villes) est donc bien partagée selon l'endroit exact du lieu, quand le découpage a un tracé assez fin.
+
+fr-circo-2012.json.gz — circonscriptions législatives depuis 2012 (ordonnance n° 2009-935, loi n° 2010-165 ; élections de
+2012, 2017, 2022, 2024) :
+  Source : data.gouv.fr, « Contours géographiques des circonscriptions législatives », publié le 13 juin 2024 par Jérôme
+  Desbœufs (équipe data.gouv.fr), fichier circonscriptions-legislatives-p20.geojson, d'après la « Liste des bureaux de vote
+  associés à leur circonscription législative » (données du Ministère de l'Intérieur) et la « Proposition de contours des
+  bureaux de vote » (data.gouv.fr, d'après l'INSEE, Répertoire électoral unique).
+  https://www.data.gouv.fr/fr/datasets/contours-geographiques-des-circonscriptions-legislatives/
+  Licence : Licence Ouverte / Open Licence 2.0 (Etalab), https://www.etalab.gouv.fr/licence-ouverte-open-licence
+  Mention à afficher (sur la carte : « Fond : data.gouv.fr, Ministère de l’Intérieur (Licence Ouverte) ») ;
+  le lien ↗ sous l'aperçu mène à la page du jeu de données.
+  577 circonscriptions : 559 tracées (539 en métropole, 19 dans les 5 départements d'outre-mer, 1 à Saint-Pierre-et-Miquelon),
+  7 des collectivités d'outre-mer (Saint-Barthélemy et Saint-Martin, Wallis-et-Futuna, Polynésie française ×3,
+  Nouvelle-Calédonie ×2) absentes de la source et 11 des Français établis hors de France (pas de territoire à dessiner) :
+  listées dans le fichier (champ « missing »). Codes « 19-01 » (département-numéro ; 971-01… pour l'outre-mer), noms
+  « 1re circonscription de la Corrèze », département (p, d), numéro (k), période (period : 2012 → aujourd'hui).
+
+fr-circo-1988.json.gz — circonscriptions de la loi n° 86-1197 du 24 novembre 1986 (élections de 1988, 1993, 1997, 2002, 2007) :
+  Aucun tracé officiel ouvert n'a été trouvé (data.gouv.fr, INSEE, IGN, Sciences Po : seulement le découpage de 2010).
+  Les zones sont donc les communes d'aujourd'hui (tracés IGN Admin Express, point 5) réunies selon la circonscription de
+  leurs bureaux de vote aux législatives de 2007 :
+    - Ministère de l'Intérieur, « Elections législatives 2007 – Résultats par bureaux de vote » (LG07_Bvot_T1T2.txt),
+      https://www.data.gouv.fr/fr/datasets/elections-legislatives-2007-resultats-par-bureaux-de-vote/ — Licence Ouverte ;
+    - Ministère de l'Intérieur, « Elections législatives des 10 et 17 juin 2007 - Listes des candidats du 1er tour »
+      (circonscription de chaque candidat), https://www.data.gouv.fr/fr/datasets/elections-legislatives-des-10-et-17-juin-2007-listes-des-candidats-du-1er-tour-et-du-2nd-tour/
+      — Licence Ouverte 2.0.
+  Chaque bureau est rattaché à la circonscription des candidats pour qui il a voté (même nom, prénom, département).
+  577 circonscriptions (555 en métropole, 22 outre-mer) : 571 dessinées ; les 6 des collectivités d'outre-mer
+  (Saint-Pierre-et-Miquelon, Wallis-et-Futuna, Polynésie ×2, Nouvelle-Calédonie ×2) n'ont pas de commune dans le fond.
+  86 communes partagées entre plusieurs circonscriptions (Paris 21, Marseille 8, Toulouse 6, Rennes 4…) sont des zones à elles
+  seules, nommées par le partage (« Paris : 1re à 21e circonscriptions ») : aucune source ouverte n'en donne le tracé fin pour ce
+  découpage ; les circonscriptions entièrement dans une ville partagée (Paris) se retrouvent par leur code (« 75-07 ») sur la zone
+  de la ville. 18 communes sans bureau retrouvé (918 lignes de vote sur 965 000 sans candidat reconnu) prennent la circonscription
+  de la plupart de leurs voisines. Mention (sur la carte) : « Fond : Ministère de l’Intérieur, législatives 2007 ; IGN Admin
+  Express (Licence Ouverte) ».
+
+fr-cantons-2014.json.gz, fr-arrondissements-2014.json.gz, fr-regions-2015.json.gz — cantons d'avant le redécoupage de 2015,
+arrondissements et les 22 régions de métropole (+ 5 d'outre-mer) d'avant 2016 :
+  Source : INSEE, Code officiel géographique au 1er janvier 2014 (comsimp2014, canton2014, arrond2014, reg2014),
+  https://www.insee.fr/fr/information/2560563 — Licence Ouverte / Open Licence (jeu « Code officiel géographique » de l'INSEE
+  sur data.gouv.fr : https://www.data.gouv.fr/fr/datasets/code-officiel-geographique-cog/). Communes d'aujourd'hui (point 5)
+  réunies selon leur canton, arrondissement, région de 2014 (les communes fusionnées depuis suivent la plupart de leurs
+  anciennes communes). 342 communes partagées entre plusieurs cantons (codes 90 à 99 du COG : pseudo-cantons) sont des zones à elles seules
+  (« Rennes (plusieurs cantons) ») : le COG ne donne pas les fractions de cantons. Cantons : 3 801 zones ; arrondissements : 342 ;
+  régions : 27. Mention (sur la carte) : « Fond : INSEE COG 2014, IGN Admin Express (Licence Ouverte) ».
+  Remarque : ce sont les limites de 2014 ; elles ont peu changé depuis 1926 (arrondissements) ou les années 1970-1990 (cantons),
+  mais des cantons ont été créés ou coupés au fil du temps : à lire comme « les cantons tels qu'en 2014 ».
+
+fr-1789-generalites.json.gz, fr-1789-provinces.json.gz, fr-1789-dioceses.json.gz, fr-1789-bailliages.json.gz — la France de 1789 :
+  Source : Atlas d'Ancien Régime (Thomas Fressin, version 1.0.3, https://github.com/t-fressin/atlas-ancien-regime), déjà livré
+  dans l'app (assets/data/dp-ancien-regime.json.gz, lot « Droit et pouvoir ») : pour chaque commune d'aujourd'hui, sa généralité,
+  son bailliage ou sa sénéchaussée, son diocèse, sa province en 1789. Généralités et bailliages : d'après V. Gay, P. E. Gobbi et
+  M. Goñi, « Bailliages in 1789 France », d'après A. Brette (1904), doi:10.7910/DVN/T8UXHK — CC BY 4.0 ; diocèses et provinces :
+  d'après Maxence Jeanjean et Milenioscuro (Wikimedia Commons) — CC BY-SA 4.0 ; communes : IGN (Licence Ouverte 2.0).
+  Les fichiers dérivés restent sous CC BY-SA 4.0 (partage à l'identique) : https://creativecommons.org/licenses/by-sa/4.0/deed.fr
+  Mention (sur la carte) : « Fond : Atlas d’Ancien Régime (CC BY-SA 4.0), IGN Admin Express ». Les communes hors du royaume en
+  1789 (Savoie, comté de Nice, Comtat Venaissin, Montbéliard, Mulhouse…) n'ont pas de zone.
+
+Pas livrés (lien seulement) :
+  - Circonscriptions de 1958 à 1986 (ordonnance n° 58-945 ; 465 puis 470, 474, 491 circonscriptions) : pas de jeu de données ouvert
+    et sourcé trouvé (ni data.gouv.fr, ni INSEE, ni IGN, ni Sciences Po). Les résultats par commune existent (Cagé et Piketty,
+    unehistoireduconflitpolitique.fr, pack « Élections d'autrefois » de l'app), mais les conditions n'y nomment aucune licence.
+  - Scrutin de liste par département (1986, 1945-1958) : les départements eux-mêmes (niveau « Départements »).
+  - Arrondissements électoraux de la IIIe République (1876-1919, 1928-1940) : pas de jeu de données ouvert trouvé.
+  - Districts et départements de 1790 : « Des villages de Cassini aux communes d'aujourd'hui » (EHESS, Cassini.ehess.fr) et
+    geohistoricaldata.org / didomena.ehess.fr : serveurs pas joignables depuis la machine de construction, licence non vérifiée.
+    https://www.geohistoricaldata.org/ — https://didomena.ehess.fr/
+  - Gouvernements et parlements de 1789 : déjà dans l'Atlas d'Ancien Régime (même script, une ligne à ajouter si besoin).
+  - Circonscriptions des cantons (élections départementales depuis 2015) : les cantons d'aujourd'hui sont dans
+    assets/data/communes-decoupage.json.gz (par commune), pas encore en fond de carte.

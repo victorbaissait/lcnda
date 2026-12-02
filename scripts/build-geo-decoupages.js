@@ -100,6 +100,8 @@ const circoAlt = (dep, n) => [`${dep}${String(n).padStart(2, '0')}`, `${dep}-${n
 const rangeList = nums => { const s = [...new Set(nums)].sort((a, b) => a - b), parts = []; for (let i = 0; i < s.length;) { let j = i; while (j + 1 < s.length && s[j + 1] === s[j] + 1) j++; parts.push(j - i >= 2 ? `${ord(s[i])} à ${ord(s[j])}` : j > i ? `${ord(s[i])}, ${ord(s[j])}` : ord(s[i])); i = j + 1; }
     return parts.length > 1 ? parts.slice(0, -1).join(', ') + ' et ' + parts[parts.length - 1] : parts[0]; };
 const isOutre = dep => /^97/.test(dep);
+/** « de Tulle », « d'Ussel », « du Havre », « des Andelys », « de la Souterraine », « de l'Isle-Adam » */
+const deName = n => /^Le /.test(n) ? 'du ' + n.slice(3) : /^Les /.test(n) ? 'des ' + n.slice(4) : /^La /.test(n) ? 'de la ' + n.slice(3) : /^L'/.test(n) ? "de l'" + n.slice(2) : /^[AEIOUYÉÈÊÂÎÔH]/i.test(n) ? "d'" + n : 'de ' + n;
 
 /* ═════════ 1. Circonscriptions depuis 2012 : les tracés de data.gouv.fr ═════════ */
 const ZDOM = {ZA: '971', ZB: '972', ZC: '973', ZD: '974', ZS: '975', ZM: '976', ZN: '988', ZP: '987', ZW: '986', ZX: '977'};
@@ -112,7 +114,7 @@ if (want('circo2012')) {
     write('fr-circo-2012', {name: 'France — circonscriptions législatives (depuis 2012)', period: [2012, null], byParent: 1, parentBase: 'fr-departements',
         attr: 'data.gouv.fr (J. Desbœufs, 2024) d’après Ministère de l’Intérieur et INSEE, Licence Ouverte 2.0',
         codes: 'département-numéro (19-01) ; 577 circonscriptions : 559 tracées (métropole et 5 départements d’outre-mer + Saint-Pierre-et-Miquelon), 7 de collectivités d’outre-mer et 11 des Français de l’étranger sans tracé',
-        missing: {etranger: 11, com: ['977-01 Saint-Barthélemy et Saint-Martin', '986-01 Wallis-et-Futuna', '987-01', '987-02', '987-03 Polynésie française', '988-01', '988-02 Nouvelle-Calédonie']}}, feats, {keep: .35});
+        missing: {etranger: 11, com: ['977-01 Saint-Barthélemy et Saint-Martin', '986-01 Wallis-et-Futuna', '987-01', '987-02', '987-03 Polynésie française', '988-01', '988-02 Nouvelle-Calédonie']}}, feats, {keep: .18});
 }
 
 /* ═════════ Les communes d'aujourd'hui (tracés IGN 2018 réunis en communes 2025) ═════════ */
@@ -124,9 +126,9 @@ const SUCC = gz('assets/data/communes-decoupage.json.gz').succ || {};
 const today = code => { let c = String(code), guard = 0; while (!COMS.has(c) && SUCC[c] && guard++ < 10) c = SUCC[c]; return COMS.has(c) ? c : null; };
 /** les communes réunies par groupe : assign = Map(code 2025 → clé du groupe) ; props(clé) → propriétés ; les communes sans groupe
  *  prennent celui de la plupart de leurs voisines (trous des sources) */
-function dissolve(assign, props) {
-    // voisines : pour boucher les trous (communes absentes de la source)
-    TOPOS.forEach(t => { const G = t.objects.z.geometries, nb = neighbors(G); let left = true, pass = 0;
+function dissolve(assign, props, fill = true) {
+    // voisines : pour boucher les trous (communes absentes de la source) ; pas pour 1789 (hors du royaume : rien)
+    if (fill) TOPOS.forEach(t => { const G = t.objects.z.geometries, nb = neighbors(G); let left = true, pass = 0;
         while (left && pass++ < 6) { left = false; G.forEach((g, i) => { const c = String(g.properties?.i || ''); if (!c || assign.has(c)) return; const cnt = new Map(); nb[i].forEach(j => { const k = assign.get(String(G[j].properties?.i)); if (k && !String(k).startsWith('S:')) cnt.set(k, (cnt.get(k) || 0) + 1); }); if (!cnt.size) { left = true; return; } assign.set(c, [...cnt].sort((a, b) => b[1] - a[1])[0][0]); filled++; }); } });
     const groups = new Map(); assign.forEach((k, c) => { const e = COMS.get(c); if (!e) return; const key = k + '|' + e.t; if (!groups.has(key)) groups.set(key, {k, t: e.t, gs: []}); groups.get(key).gs.push(e.g); });
     const byKey = new Map(); groups.forEach(G => { const geom = merge(TOPOS[G.t], G.gs); const prev = byKey.get(G.k); if (prev) prev.geometry.coordinates.push(...geom.coordinates); else byKey.set(G.k, {type: 'Feature', geometry: geom, properties: props(G.k)}); });
@@ -158,7 +160,8 @@ if (want('circo1988')) {
     filled = 0;
     const feats = dissolve(assign, k => {
         if (k.startsWith('S:')) { const c = k.slice(2), s = split.get(c), nm = COMS.get(c).g.properties.n;
-            return {i: `S-${c}`, n: `${nm} : ${rangeList(s.nums)} circonscriptions`, a: [nm], p: s.dep, k: 0, s: s.nums.map(n => `${s.dep}-${String(n).padStart(2, '0')}`), o: isOutre(s.dep) ? 1 : undefined}; }
+            const codes = s.nums.map(n => `${s.dep}-${String(n).padStart(2, '0')}`); // pas de code à montrer : « S-75056 » et les circonscriptions en autres noms
+            return {n: `${nm} : ${rangeList(s.nums)} circonscriptions`, a: [nm, `S-${c}`, ...codes], p: s.dep, k: 0, s: codes, o: isOutre(s.dep) ? 1 : undefined}; }
         const [dep, n] = k.split('-'); return {i: k, n: circoName(dep, Number(n)), a: circoAlt(dep, Number(n)), p: dep, k: Number(n), d: DEPS[dep]?.n || dep, o: isOutre(dep) ? 1 : undefined};
     });
     const circs = new Set(); com07.forEach((m, c) => m.forEach((_, k) => circs.add(`${depOf(c)}-${circNum(k)}`)));
@@ -180,12 +183,12 @@ if (want('cog2014')) {
         const assign = new Map(); votes.forEach((v, c) => { if (!split.has(c)) assign.set(c, [...v].sort((a, b) => b[1] - a[1])[0][0]); }); split.forEach((r, c) => assign.set(c, 'S:' + c));
         filled = 0; const feats = dissolve(assign, props); console.log(`${id} : ${split.size} communes partagées, ${filled} communes prises chez leurs voisines`); return write(id, meta, feats, {keep}); };
     const DEPNAME = d => DEPS[d]?.n || d;
-    run('fr-cantons-2014', r => r.CT === '99' ? 'S:' : r.CT ? `${r.DEP}-${r.CT}` : '', k => {
-        if (k.startsWith('S:')) { const c = k.slice(2), nm = COMS.get(c).g.properties.n, dep = /^97/.test(c) ? c.slice(0, 3) : c.slice(0, 2); return {i: `S-${c}`, n: `${nm} (plusieurs cantons)`, a: [nm], p: dep, o: isOutre(dep) ? 1 : undefined}; }
-        const [dep, ct] = k.split('-'), nm = CAN.get(k) || k; return {i: k, n: `Canton de ${nm}`, a: [`${nm} (${dep})`, `${nm}, ${DEPNAME(dep)}`], p: dep, o: isOutre(dep) ? 1 : undefined, k: ct};
+    run('fr-cantons-2014', r => !r.CT ? '' : CAN.has(`${r.DEP}-${r.CT}`) ? `${r.DEP}-${r.CT}` : 'S:', k => { // CT 90 à 99 : commune partagée entre plusieurs cantons (pseudo-canton)
+        if (k.startsWith('S:')) { const c = k.slice(2), nm = COMS.get(c).g.properties.n, dep = /^97/.test(c) ? c.slice(0, 3) : c.slice(0, 2); return {n: `${nm} (plusieurs cantons)`, a: [nm, `S-${c}`], p: dep, o: isOutre(dep) ? 1 : undefined}; }
+        const [dep, ct] = k.split('-'), nm = CAN.get(k) || k; return {i: k, n: `Canton ${deName(nm)}`, a: [`${nm} (${dep})`, `${nm}, ${DEPNAME(dep)}`], p: dep, o: isOutre(dep) ? 1 : undefined, k: ct};
     }, {name: 'France — cantons avant 2015', period: [1801, 2014], byParent: 1, parentBase: 'fr-departements', attr: 'INSEE COG 2014, IGN Admin Express, Licence Ouverte',
         codes: 'département-canton (19-25) au 1er janvier 2014 ; S-<code INSEE> : commune partagée entre plusieurs cantons'}, .22);
-    run('fr-arrondissements-2014', r => r.AR ? `${r.DEP}-${r.AR}` : '', k => { const [dep] = k.split('-'), nm = ARR.get(k) || k; return {i: k, n: `Arrondissement de ${nm}`, a: [`${nm} (${dep})`], p: dep, o: isOutre(dep) ? 1 : undefined}; },
+    run('fr-arrondissements-2014', r => r.AR ? `${r.DEP}-${r.AR}` : '', k => { const [dep] = k.split('-'), nm = ARR.get(k) || k; return {i: k, n: `Arrondissement ${deName(nm)}`, a: [`${nm} (${dep})`], p: dep, o: isOutre(dep) ? 1 : undefined}; },
         {name: 'France — arrondissements en 2014', period: [1926, 2016], byParent: 1, parentBase: 'fr-departements', attr: 'INSEE COG 2014, IGN Admin Express, Licence Ouverte', codes: 'département-arrondissement (19-2) au 1er janvier 2014'}, .2);
     run('fr-regions-2015', r => r.REG || '', k => ({i: k, n: REG.get(k) || k, o: Number(k) < 10 ? 1 : undefined}),
         {name: 'France — régions avant 2016 (22 en métropole)', period: [1982, 2015], attr: 'INSEE COG 2014, IGN Admin Express, Licence Ouverte', codes: 'code INSEE des régions de 2014 (11 Île-de-France… 01 Guadeloupe)'}, .12);
@@ -194,13 +197,12 @@ if (want('cog2014')) {
 /* ═════════ 4. La France de 1789 (Atlas d'Ancien Régime, déjà dans l'app : dp-ancien-regime.json.gz) ═════════ */
 if (want('1789')) {
     const AR = gz('assets/data/dp-ancien-regime.json.gz');
-    const de = n => /^[AEIOUYÉÈÂÎH]/i.test(n) ? `d’${n}` : `de ${n}`;
-    const LAYERS = [['g', 'generalites', 'généralités', n => `Généralité ${de(n)}`], ['p', 'provinces', 'provinces', n => n], ['d', 'dioceses', 'diocèses', n => `Diocèse ${de(n)}`], ['b', 'bailliages', 'bailliages et sénéchaussées', n => n]];
+    const LAYERS = [['g', 'generalites', 'généralités', n => `Généralité ${deName(n)}`], ['p', 'provinces', 'provinces', n => n], ['d', 'dioceses', 'diocèses', n => `Diocèse ${deName(n)}`], ['b', 'bailliages', 'bailliages et sénéchaussées', n => n]];
     LAYERS.forEach(([k, id, word, nameOf]) => {
         const li = AR.layers.indexOf(k), ents = AR.ents[k], assign = new Map();
         Object.entries(AR.c).forEach(([insee, r]) => { const j = r[3 + li]; if (!(j >= 0)) return; const c = today(insee); if (c && !assign.has(c)) assign.set(c, String(j)); });
         filled = 0;
-        const feats = dissolve(assign, j => { const e = ents[Number(j)]; return e ? {i: e.id, n: nameOf(e.n), a: [e.n, ...(e.nb && e.nb !== e.n ? [e.nb] : [])], ...(e.lic ? {li: e.lic} : {})} : null; });
+        const feats = dissolve(assign, j => { const e = ents[Number(j)]; return e ? {n: nameOf(e.n), a: [e.id, e.n, ...(e.nb && e.nb !== e.n ? [e.nb] : [])], ...(e.lic ? {li: e.lic} : {})} : null; }, false); // l'identifiant de l'Atlas en autre nom (pas montré dans les bulles)
         const lic = [...new Set(ents.map(e => e.lic).filter(Boolean))].join(', ');
         write(`fr-1789-${id}`, {name: `France — ${word} en 1789`, period: [1789, 1789], attr: `Atlas d’Ancien Régime (Th. Fressin, ${AR.atlas_version}), ${lic} ; IGN`,
             codes: `identifiants de l’Atlas d’Ancien Régime (${ents[0]?.id}…) ; communes d’aujourd’hui réunies`, licence: lic, source: AR.url}, feats, {keep: k === 'b' ? .14 : .1});
