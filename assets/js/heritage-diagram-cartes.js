@@ -367,23 +367,33 @@
         const L = new Float64Array(n + 1), P = new Float64Array(n + 1);
         let v = ((r[0] - L0 + 180) % 360 + 360) % 360 - 180, lo = v, hi = v; L[0] = v; P[0] = r[1];
         for (let i = 1; i < n; i++) { let d = r[2 * i] - r[2 * i - 2]; if (d > 180) d -= 360; else if (d < -180) d += 360; v += d; L[i] = v; P[i] = r[2 * i + 1]; if (v < lo) lo = v; if (v > hi) hi = v; }
-        if (lo >= -180 && hi <= 180) return null; // rien à couper : le tracé rapide
         let d = r[0] - r[2 * n - 2]; if (d > 180) d -= 360; else if (d < -180) d += 360;
         L[n] = L[n - 1] + d; P[n] = r[1]; const W = Math.round((L[n] - L[0]) / 360);
-        const cp = i => Math.floor((L[i] + 180) / 360);
-        // une arête i → i+1 (le point n = le point 0 décalé de W tours)
-        let j0 = -1; for (let i = 0; i < n; i++) if (cp(i) !== cp(i + 1)) { j0 = i; break; }
-        if (j0 < 0) return null;
+        if (!W && lo > -180 && hi < 180) return null; // rien à couper : le tracé rapide
+        // K : la copie de chaque point (λ' − 360 K entre −180 et 180) ; un point pile sur la coupure garde la copie de son voisin
+        const onB = x => { const m = ((x + 180) % 360 + 360) % 360; return m < 1e-9 || m > 360 - 1e-9; }, K = new Array(n + 1);
+        let free = -1; for (let i = 0; i < n; i++) if (!onB(L[i])) { K[i] = Math.floor((L[i] + 180) / 360); if (free < 0) free = i; }
+        if (free < 0) return [];
+        for (let s = 1, c = K[free]; s < n; s++) {
+            let i = free + s; if (i >= n) { i -= n; if (i === 0) c -= W; }
+            if (K[i] === undefined) { K[i] = Math.abs(L[i] - 360 * c) <= 180 + 1e-9 ? c : Math.floor((L[i] + 180) / 360); }
+            c = K[i];
+        }
+        K[n] = K[0] + W;
+        let j0 = -1; for (let i = 0; i < n; i++) if (K[i] !== K[i + 1]) { j0 = i; break; }
+        if (j0 < 0) { // pas de coupure franchie : le contour entier, ramené entre −180° et 180°
+            const xy = new Float64Array(2 * n); for (let i = 0; i < n; i++) { const q = rf(clamp(L[i] - 360 * K[i], -180, 180) * RAD, clamp(P[i], -maxLat, maxLat) * RAD); xy[2 * i] = q[0]; xy[2 * i + 1] = q[1]; } return [xy];
+        }
         const runs = []; let cur = null;
         const cross = (i, side) => { // la coupure franchie sur l'arête i → i+1 : fin d'un morceau, début d'un autre
-            const kA = cp(i), kB = cp(i + 1), B = side > 0 ? 180 + 360 * kA : -180 + 360 * kA, t = (B - L[i]) / ((L[i + 1] - L[i]) || 1), ph = P[i] + clamp(t, 0, 1) * (P[i + 1] - P[i]);
+            const B = side > 0 ? 180 + 360 * K[i] : -180 + 360 * K[i], t = (B - L[i]) / ((L[i + 1] - L[i]) || 1), ph = P[i] + clamp(t, 0, 1) * (P[i + 1] - P[i]);
             if (cur) { cur.pts.push(side * 180, ph); cur.end = side; cur.endP = ph; runs.push(cur); }
-            cur = {k: kB, start: -side, startP: ph, pts: [-side * 180, ph]};
+            cur = {k: K[i + 1], start: -side, startP: ph, pts: [-side * 180, ph]};
         };
         for (let s = 0; s <= n; s++) { // de la première coupure jusqu'à elle, une fois le tour fait (le dernier début de morceau est laissé)
             const i = (j0 + s) % n;
-            if (s > 0) cur.pts.push(L[i] - 360 * cp(i), P[i]);
-            if (cp(i) !== cp(i + 1)) cross(i, cp(i + 1) > cp(i) ? 1 : -1);
+            if (s > 0) cur.pts.push(L[i] - 360 * K[i], P[i]);
+            if (K[i] !== K[i + 1]) cross(i, K[i + 1] > K[i] ? 1 : -1);
         }
         // les morceaux d'une même copie, refermés le long de la coupure
         const groups = new Map(); runs.forEach(u => { const g = W ? 0 : u.k; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(u); });
@@ -410,7 +420,8 @@
             inv: (x, y) => { const q = R.inv(x, y); if (!q || !(Math.abs(q[0]) <= Math.PI + 1e-7) || !(Math.abs(q[1]) <= HALF + 1e-9)) return NAN2(); return [q[0] + lam0, q[1]]; },
             cut: r => seamCut(r, L0, R.f, R.maxLat),
             crosses: (a, b) => { const sm = L0 + 180; for (let m = -2; m <= 2; m++) { const x = sm + 360 * m; if (x > Math.min(a, b) + 1e-9 && x < Math.max(a, b) - 1e-9) return true; } return false; },
-            outline: R.world ? () => { const o = []; for (let p = -90; p <= 90; p += 2) o.push(R.f(Math.PI, clamp(p, -R.maxLat, R.maxLat) * RAD)); for (let p = 90; p >= -90; p -= 2) o.push(R.f(-Math.PI, clamp(p, -R.maxLat, R.maxLat) * RAD)); return o; } : null,
+            // le bord : la ligne opposée au centre (λ' = ±180°) et les deux pôles (un arc pour les coniques, un point ou une ligne sinon)
+            outline: () => { const o = [], M = R.maxLat * RAD, E = (l, p) => o.push(R.f(l, p)); for (let i = 0; i <= 90; i++) E(Math.PI, -M + 2 * M * i / 90); for (let i = 1; i < 72; i++) E(Math.PI - 2 * Math.PI * i / 72, M); for (let i = 0; i <= 90; i++) E(-Math.PI, M - 2 * M * i / 90); for (let i = 1; i < 72; i++) E(-Math.PI + 2 * Math.PI * i / 72, -M); return o.filter(q => Number.isFinite(q[0]) && Number.isFinite(q[1])); },
         };
     }
 

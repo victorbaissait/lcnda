@@ -443,11 +443,79 @@
     };
     const codeIn = (lay, id) => (lay.ids ? lay.ids[id] || null : lay.id ? lay.id(id) : id);
 
+    /* ── 🌍 grilles calculées : n'importe quel pays (ses régions, États, provinces : pays/adm1-XX) et les continents ──
+     * Les centres des zones sont projetés comme sur la carte (fitProj du pays), puis chaque zone reçoit une case : l'affectation qui
+     * rend la somme des écarts² la plus petite (méthode hongroise : toujours le même résultat, jamais deux zones dans la même case).
+     * Grille de ~1,8 case par zone, à l'allure du pays ; carrés et alvéoles (même méthode sur un réseau d'alvéoles). Gardé en mémoire. */
+    function assign(cost) { // méthode hongroise, n lignes ≤ m colonnes → la colonne de chaque ligne
+        const n = cost.length, m = cost[0].length, INF = 1e18, u = new Float64Array(n + 1), v = new Float64Array(m + 1), pp = new Int32Array(m + 1), way = new Int32Array(m + 1);
+        for (let i = 1; i <= n; i++) {
+            pp[0] = i; let j0 = 0; const minv = new Float64Array(m + 1).fill(INF), used = new Uint8Array(m + 1);
+            do { used[j0] = 1; const i0 = pp[j0], row = cost[i0 - 1]; let d = INF, j1 = 0;
+                for (let j = 1; j <= m; j++) if (!used[j]) { const cur = row[j - 1] - u[i0] - v[j]; if (cur < minv[j]) { minv[j] = cur; way[j] = j0; } if (minv[j] < d) { d = minv[j]; j1 = j; } }
+                for (let j = 0; j <= m; j++) if (used[j]) { u[pp[j]] += d; v[j] -= d; } else minv[j] -= d; j0 = j1; } while (pp[j0] !== 0);
+            do { const j1 = way[j0]; pp[j0] = pp[j1]; j0 = j1; } while (j0);
+        }
+        const out = new Int32Array(n); for (let j = 1; j <= m; j++) if (pp[j]) out[pp[j] - 1] = j - 1; return out;
+    }
+    /** des points [x, y] (écran) → une case [colonne, ligne] chacun ; hex : réseau d'alvéoles (rangées impaires décalées d'une demi-case) */
+    function cellsFor(P, hex) {
+        const n = P.length; if (!n) return [];
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; P.forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+        const w = Math.max(1e-6, x1 - x0), h = Math.max(1e-6, y1 - y0), m = Math.max(n + 2, Math.ceil(n * 1.8)), ky = hex ? .866 : 1;
+        let cols = clamp(Math.round(Math.sqrt(m * w / (h / ky))), 1, m), rows = Math.ceil(m / cols); if (n === 1) { cols = 1; rows = 1; }
+        const sx = cols > 1 ? (cols - 1) / w : 0, sy = rows > 1 ? (rows - 1) * ky / h : 0, k = Math.min(sx || sy, sy || sx) || 1; // même échelle en x et en y
+        const ox = ((cols - 1) - w * k) / 2, oy = ((rows - 1) * ky - h * k) / 2;
+        const pts = P.map(([x, y]) => [ox + (x - x0) * k, oy + (y - y0) * k]), cells = [];
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cells.push([c, r, c + (hex && r % 2 ? .5 : 0), r * ky]);
+        const a = assign(pts.map(([x, y]) => cells.map(([, , cx, cy]) => (cx - x) ** 2 + (cy - y) ** 2)));
+        let out = Array.from(a, j => [cells[j][0], cells[j][1]]);
+        // sans colonnes ni rangées vides au bord (alvéoles : un nombre pair de rangées, pour garder le décalage)
+        const c0 = Math.min(...out.map(q => q[0])), r0 = Math.min(...out.map(q => q[1])), rr = hex ? r0 - (r0 % 2) : r0;
+        if (hex) out = out.map(([c, r]) => [c - c0, r - rr]);
+        else { const C = [...new Set(out.map(q => q[0]))].sort((x, y) => x - y), R2 = [...new Set(out.map(q => q[1]))].sort((x, y) => x - y); out = out.map(([c, r]) => [C.indexOf(c), R2.indexOf(r)]); }
+        return out;
+    }
+    const AUTO = new Map();
+    // les continents (fond monde-50m : sa propriété p), et le Moyen-Orient
+    const MIDDLE_EAST = new Set(['TR', 'CY', 'SY', 'LB', 'IL', 'PS', 'JO', 'IQ', 'IR', 'KW', 'SA', 'BH', 'QA', 'AE', 'OM', 'YE', 'EG']);
+    const CONTINENTS = {AF: ['Afrique', z => z.parent === 'AF'], AS: ['Asie', z => z.parent === 'AS'], AM: ['Amériques (Nord et Sud)', z => z.parent === 'NA' || z.parent === 'SA'], OC: ['Océanie', z => z.parent === 'OC'], ME: ['Moyen-Orient', z => MIDDLE_EAST.has(z.id)]};
+    const WORLD_SKIP = new Set('MP VI GU AS PR GS IO SH PN AI FK KY BM VG TC MS JE GG IM NU CK AW CW PM WF MF BL PF NC TF AX FO MO HK HM NF AQ SX'.split(' '));
+    /** le code court d'une zone d'un pays : son code ISO 3166-2 sans le pays (« BR-SP » → « SP ») ; un numéro seul → le code en lettres du fichier s'il y en a un */
+    const admCode = z => { const c = strip(z.id); if (!/^\d+$/.test(c)) return c.slice(0, 6); const a = (z.alt || []).find(x => /^[A-Z]{2,3}$/.test(x)); return a || c; };
+    /** une grille calculée : « cc:BR » (un pays) ou « ct:AF » (un continent) ; null si la valeur ne va pas ; {pending: fond} s'il n'est pas encore là */
+    function autoLayout(v) {
+        if (AUTO.has(v)) return AUTO.get(v);
+        const m = String(v).match(/^(cc|ct):([A-Z]{2})$/); if (!m) return null;
+        const cont = m[1] === 'ct' ? CONTINENTS[m[2]] : null; if (m[1] === 'ct' && !cont) return null;
+        const base = cont ? PAYS_BASE : `adm1-${m[2]}`, b = GC.loaded(base); if (!b) return {pending: base};
+        const seen = new Set(), zones = b.zones.filter(z => !z.old && (cont ? cont[1](z) && !/^x-/.test(z.id) && !WORLD_SKIP.has(z.id) : true) && !seen.has(z.id) && (seen.add(z.id), true));
+        if (!zones.length) return null;
+        const ids = {}, used = new Set(), names = {};
+        zones.forEach(z => { let c = cont ? z.id : admCode(z); if (used.has(c)) { let i = 2; while (used.has(c + i)) i++; c = c + i; } used.add(c); ids[z.id] = c; names[c] = z.name; });
+        // un pays à cheval sur les 180° (Russie, Fidji…) : les longitudes suivies d'un seul tenant, et une projection simple
+        const lons = zones.map(z => z.label[0]), wrap = Math.max(...lons) - Math.min(...lons) > 180, L0 = zones.map(z => [wrap && z.label[0] < 0 ? z.label[0] + 360 : z.label[0], z.label[1]]);
+        let view = [Infinity, Infinity, -Infinity, -Infinity]; L0.forEach(([lo, la]) => { view = [Math.min(view[0], lo), Math.min(view[1], la), Math.max(view[2], lo), Math.max(view[3], la)]; });
+        const pad = Math.max(.5, (view[2] - view[0]) * .05, (view[3] - view[1]) * .05); view = [view[0] - pad, clamp(view[1] - pad, -85, 85), view[2] + pad, clamp(view[3] + pad, -85, 85)];
+        const lat0 = (view[1] + view[3]) / 2, pr = !wrap && view[0] >= -180 && view[2] <= 180 ? GC.fitProj(GC.autoProj(view), view, 1000, 1000, true) : {p: (lo, la) => [lo * Math.cos(lat0 * Math.PI / 180), -la]};
+        const P = L0.map(([lo, la]) => pr.p(lo, la)).map(([x, y]) => [Number.isFinite(x) ? x : 0, Number.isFinite(y) ? y : 0]);
+        const toSq = cl => Object.fromEntries(zones.map((z, i) => [ids[z.id], cl[i]]));
+        const label = cont ? cont[0] : (GC.paysList().find(x => x[0] === m[2])?.[1] || m[2]);
+        let hexMemo = null;
+        const lay = {label, base, sq: toSq(cellsFor(P, false)), ids, names, auto: true, at: toSq(P), // at : le centre projeté de chaque zone (essais) max: zones.length > 80 ? 40 : zones.length > 30 ? 52 : 64,
+            get hex() { return hexMemo || (hexMemo = toSq(cellsFor(P, true))); }};
+        AUTO.set(v, lay); if (AUTO.size > 40) AUTO.delete(AUTO.keys().next().value);
+        return lay;
+    }
+    /** les pays qui ont un fond de régions (pays/index.json, 213), triés par leur nom en français */
+    const countryChoices = () => { try { GC.paysIndex?.().catch(() => {}); } catch (_) {} return GC.paysList().map(([c, n]) => ['cc:' + c, n]).sort((a, b) => a[1].localeCompare(b[1], 'fr')); };
+    const continentChoices = () => Object.entries(CONTINENTS).map(([k, [l]]) => ['ct:' + k, l]);
+
     /* ── « Ma propre grille » : gardée dans les réglages (genealogie-diagram-grilles, partagés avec les défauts du site) ── */
     const GKEY = 'genealogie-diagram-grilles';
     const SOURCES = [[PAYS_BASE, 'Pays du monde'], [DEP_BASE, 'Départements de France'], ['fr-regions', 'Régions de France'], ['adm1-US', 'États des États-Unis (50 et Washington DC)'], ['adm1-CA', 'Provinces et territoires du Canada'],
         ['adm1-DE', 'Länder d’Allemagne'], ['reg-IT', 'Régions d’Italie'], ['reg-ES', 'Communautés autonomes d’Espagne'], ['ch-cantons', 'Cantons suisses'], ['be-provinces', 'Provinces de Belgique'], ['place', 'Villes et lieux de ta base']];
-    const BASE_OK = new Set(SOURCES.map(x => x[0]).filter(x => x !== 'place'));
+    const BASE_SET = new Set(SOURCES.map(x => x[0]).filter(x => x !== 'place')), BASE_OK = {has: b => BASE_SET.has(b) || /^(adm1|reg)-[A-Z]{2}$/.test(String(b))};
     const int = (v, lo, hi) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? clamp(n, lo, hi) : lo; };
     const newId = () => Date.now().toString(36).slice(-6) + Math.random().toString(36).slice(2, 6);
     /** une grille lue (réglages, fichier importé) : tout est vérifié, borné ; ce qui ne va pas est laissé de côté */
@@ -480,8 +548,8 @@
         return {label: g.name, custom: true, shape: g.shape, sq, codes: Object.fromEntries(g.cells.map((x, i) => [String(i), x.code])), names, bases: [...byBase.keys()], key, max: 64};
     }
     /** la grille à dessiner : toute faite, ou à moi */
-    function layoutOf(spec) { const v = String(spec.o?.grid || ''); if (v.startsWith('my:')) { const g = gridOf(spec); return g ? customLayout(g) : null; } return LAYOUTS[v] || LAYOUTS['']; }
-    const basesOf = lay => (lay.custom ? lay.bases : [lay.base]);
+    function layoutOf(spec) { const v = String(spec.o?.grid || ''); if (v.startsWith('my:')) { const g = gridOf(spec); return g ? customLayout(g) : null; } if (/^(cc|ct):/.test(v)) return autoLayout(v); return LAYOUTS[v] || LAYOUTS['']; }
+    const basesOf = lay => (lay.custom ? lay.bases : lay.pending ? [lay.pending] : [lay.base]);
     /** la clé (code de la grille) d'un événement placé */
     const keyFn = lay => lay.key || (p => { const z = zoneAt(lay.base, p.lon, p.lat); return z ? codeIn(lay, z.id) : null; });
     /** une alvéole (hexagone pointe en haut) de rayon R */
@@ -496,12 +564,13 @@
     function tilegrid(spec, W, fs) {
         const o = spec.o || {}, lay = layoutOf(spec);
         if (!lay) return {h: 120, svg: emptyMsg(W, 60, fs, 'Cette grille n’existe plus : choisis-en une autre dans « Zones ».'), legend: []};
+        if (lay.pending) { const w1 = GC.needBases(spec, W, [lay.pending]); if (w1) return w1; return tilegrid(spec, W, fs); } // le fond du pays arrive : la grille se calcule
         const B0 = bases(spec, W); if (B0.wait) return B0.wait;
         const need = [...new Set(basesOf(lay))].filter(Boolean); const w0 = need.length ? GC.needBases(spec, W, need) : null; if (w0) return w0;
         const E = events(spec, B0.list), what = opt(o, 'what', 'births'), a = yearOpt(o, 'from'), b = yearOpt(o, 'to');
         const pts = pick(E.pts, what).filter(p => (a === null || (p.y !== null && p.y >= a)) && (b === null || (p.y !== null && p.y <= b)));
         // les noms : ceux des fonds de carte (en français, comme les autres cartes), ou ceux de ma grille
-        const NAMES = new Map(); if (lay.names) Object.entries(lay.names).forEach(([k, v]) => NAMES.set(k, lay.custom ? v : i18n(v)));
+        const NAMES = new Map(); if (lay.names) Object.entries(lay.names).forEach(([k, v]) => NAMES.set(k, lay.custom || lay.auto ? v : i18n(v)));
         if (!lay.custom) (GC.loaded(lay.base)?.zones || []).forEach(z => { const k = codeIn(lay, z.id); if (k && !NAMES.has(k)) NAMES.set(k, z.name); });
         const kf = keyFn(lay), counts = new Map(); let outside = 0;
         pts.forEach(p => { const k = kf(p); if (k && lay.sq[k]) counts.set(k, (counts.get(k) || 0) + 1); else outside++; });
@@ -524,7 +593,7 @@
         const where = lay.custom ? i18n('{n} hors des zones de ma grille.', {n: pl(outside, 'événement')}) : String(o.grid || '') === '' ? i18n('{n} hors de France métropolitaine.', {n: pl(outside, 'événement')}) : i18n('{n} hors des zones de la grille.', {n: pl(outside, 'événement')});
         if (outside && o.showMissing !== false) { svg += T(0, y + fs * .6, where, {size: fs * .78, fill: '#a5552a'}); y += fs * 1.4; }
         svg += T(0, y + fs * .6, shape === 'hex' ? i18n('Une alvéole par zone, à peu près à sa place : la taille ne dit rien de la surface.') : i18n('Un carré par zone, à peu près à sa place : la taille ne dit rien de la surface.'), {size: fs * .75, fill: '#555'}); y += fs * 1.4;
-        if (shape === 'hex' && !lay.hex && !lay.custom) { svg += T(0, y + fs * .6, i18n('Alvéoles calculées depuis la grille de carrés : une rangée sur deux décalée d’une demi-alvéole.'), {size: fs * .75, fill: '#555'}); y += fs * 1.4; }
+        if (shape === 'hex' && !lay.hex && !lay.custom && !lay.auto) { svg += T(0, y + fs * .6, i18n('Alvéoles calculées depuis la grille de carrés : une rangée sur deux décalée d’une demi-alvéole.'), {size: fs * .75, fill: '#555'}); y += fs * 1.4; }
         svg += srcLine(spec, y, fs, ownSrc(spec, pts.length)); y += spec.o?.source ? 0 : fs * 1.5;
         if (E.unknown.length && o.showMissing !== false) { svg += missing(E.unknown, y, fs, spec); y += fs * 1.5; }
         if (!E.pts.length) svg += emptyMsg(W, Gm.h / 2, fs, 'Prends les événements de ta généalogie (« Depuis l’app »).');
@@ -562,6 +631,7 @@
             <div class="cq3g-row"><label>${esc(i18n('Mes grilles'))}<select data-cq3g-pick></select></label>
               <span class="cq3g-bar"><button type="button" class="button small secondary" data-cq3g-new${dis}>＋ ${esc(i18n('Nouvelle'))}</button><button type="button" class="button small secondary" data-cq3g-dup${dis}>⧉ ${esc(i18n('Dupliquer'))}</button><button type="button" class="button small secondary" data-cq3g-del${dis}>🗑 ${esc(i18n('Supprimer'))}</button><button type="button" class="button small secondary" data-cq3g-export>⤓ ${esc(i18n('Exporter (JSON)'))}</button><button type="button" class="button small secondary" data-cq3g-import${dis}>⤒ ${esc(i18n('Importer (JSON)'))}</button><input type="file" accept=".json,application/json" data-cq3g-file hidden></span></div>
             <div class="cq3g-row"><label>${esc(i18n('Nom'))}<input data-cq3g-name maxlength="80"${dis}></label><label>${esc(i18n('Forme'))}<select data-cq3g-shape${dis}><option value="square">${esc(i18n('Carrés'))}</option><option value="hex">${esc(i18n('Hexagones (alvéoles)'))}</option></select></label></div>
+            <div class="cq3g-row"${ro ? ' hidden' : ''}><label>${esc(i18n('Partir d’une grille toute faite'))}<select data-cq3g-from></select></label><button type="button" class="button small secondary" data-cq3g-copy>⧉ ${esc(i18n('Copier dans une nouvelle grille'))}</button></div>
             <div class="cq3g-row"${ro ? ' hidden' : ''}><label>${esc(i18n('Ajouter'))}<select data-cq3g-src>${srcSel}</select></label><label>${esc(i18n('Chercher'))}<input type="search" data-cq3g-q autocomplete="off" placeholder="${esc(i18n('Un nom ou un code…'))}"></label></div>
             <div class="cq3g-res" data-cq3g-res role="list"></div>
             <div class="cq3g-board" data-cq3g-board></div>
@@ -586,6 +656,20 @@
             const ed = $('[data-cq3g-edit]'); ed.hidden = sel < 0 || !cur.cells[sel];
             if (!ed.hidden) { $('[data-cq3g-code]').value = cur.cells[sel].code; $('[data-cq3g-label]').value = cur.cells[sel].label; }
             if (focus && sel >= 0) b.querySelector(`[data-cq3g-cell="${sel}"]`)?.focus();
+        }
+        const paintFrom = () => { const g = [[i18n('Grilles toutes faites'), zonesChoices().map(([k, l]) => [k, i18n(l)])], [i18n('Continents'), continentChoices().map(([k, l]) => [k, i18n(l)])], [i18n('Un autre pays…'), countryChoices()]];
+            const el = $('[data-cq3g-from]'), v = el.value; el.innerHTML = g.map(([lab, items]) => `<optgroup label="${esc(lab)}">${items.map(([k, l]) => `<option value="${esc(k)}">${esc(l)}</option>`).join('')}</optgroup>`).join(''); if (v) el.value = v; };
+        /** une grille toute faite (ou calculée) → une nouvelle grille à moi, chaque case rattachée à sa zone */
+        async function copyFrom(v) {
+            const m = String(v).match(/^(cc|ct):([A-Z]{2})$/); if (m) await GC.load(m[1] === 'cc' ? `adm1-${m[2]}` : PAYS_BASE);
+            const lay = m ? autoLayout(v) : LAYOUTS[v]; if (!lay || lay.pending) throw new Error(i18n('Grille introuvable.'));
+            await GC.load(lay.base); const b = GC.loaded(lay.base), byCode = new Map(), many = new Set();
+            b.zones.forEach(z => { const k = lay.key ? z.id : codeIn(lay, z.id); if (!k) return; if (byCode.has(k)) many.add(k); else byCode.set(k, z); });
+            const sq = cur.shape === 'hex' && lay.hex ? lay.hex : lay.sq;
+            const cells = Object.entries(sq).slice(0, 400).map(([k, [c, r]]) => { const z = byCode.get(k), code = lay.codes ? lay.codes[k] : k;
+                return {code, label: lay.names?.[k] ? (lay.auto ? lay.names[k] : i18n(lay.names[k])) : z?.name || code, c, r, ref: z && !many.has(k) ? {t: 'zone', base: lay.base, id: z.id} : null}; });
+            cur = {id: newId(), name: i18n('{n} (copie)', {n: i18n(lay.label)}).slice(0, 80), shape: cur.shape, cells}; saved = false; sel = -1; paintAll();
+            msg(i18n('{n} copiées : change ce que tu veux, puis enregistre.', {n: pl(cells.length, 'case')}));
         }
         const paintAll = () => { $('[data-cq3g-name]').value = cur.name; $('[data-cq3g-shape]').value = cur.shape; paintPick(); paintBoard(); };
         const freeCell = () => { for (let r = 0; r < 80; r++) for (let c = 0; c < 10; c++) if (occupant(c, r) < 0) return [c, r]; return [0, 0]; };
@@ -630,6 +714,7 @@
                 if (gone) { all.splice(i, 1); writeGrids(all); toast(i18n('Grille « {n} » supprimée.', {n: gone.name}), '', {kind: 'undo', action: {label: '↶ ' + i18n('Annuler'), run: () => { const back = readGrids(); back.splice(Math.min(i, back.length), 0, gone); writeGrids(back); if (dlg.open) { cur = JSON.parse(JSON.stringify(gone)); saved = true; sel = -1; paintAll(); } refresh(); }}}); }
                 const rest = readGrids(); cur = rest[0] ? JSON.parse(JSON.stringify(rest[0])) : {id: newId(), name: i18n('Ma grille'), shape: 'square', cells: []}; saved = !!rest[0]; sel = -1; paintAll(); refresh(); return; }
             if (t.matches('[data-cq3g-import]')) { $('[data-cq3g-file]').click(); return; }
+            if (t.matches('[data-cq3g-copy]')) { copyFrom($('[data-cq3g-from]').value).catch(err => msg('⚠️ ' + (err.message || err))); return; }
             if (t.matches('[data-cq3g-rm]')) { if (sel >= 0) { cur.cells.splice(sel, 1); sel = -1; paintBoard(); } }
         });
         dlg.addEventListener('change', async e => {
@@ -663,7 +748,7 @@
         dlg.addEventListener('drop', e => { const t = e.target.closest?.('[data-cq3g-slot],[data-cq3g-cell]'); if (!t || ro) return; e.preventDefault(); const i = Number(e.dataTransfer.getData('text/plain')); if (!Number.isInteger(i) || !cur.cells[i]) return;
             const [c, r] = t.dataset.cq3gSlot ? t.dataset.cq3gSlot.split(',').map(Number) : [cur.cells[Number(t.dataset.cq3gCell)].c, cur.cells[Number(t.dataset.cq3gCell)].r]; moveTo(i, c, r); });
         dlg.addEventListener('close', () => dlg.remove());
-        paintAll(); dlg.showModal();
+        paintAll(); paintFrom(); GC.paysIndex?.().then(() => { if (dlg.isConnected) paintFrom(); }).catch(() => {}); dlg.showModal();
         return dlg;
     }
     /** dans l'aperçu de la carte en grille : « ✏️ Ma propre grille… » */
@@ -710,7 +795,7 @@
         const need = [];
         if (k === 'ratemap' || (['beforeafter', 'smallmaps'].includes(k) && s.o?.draw === 'deps')) need.push(DEP_BASE);
         if (k === 'bivarmap') need.push(...(s.o?.zones === 'pays' ? [PAYS_BASE, 'monde-110m'] : [DEP_BASE]));
-        if (k === 'tilegrid') { const lay = layoutOf(s); if (lay) need.push(...basesOf(lay)); const g = gridOf(s); if (g) s.grille = g; } // ma grille : gardée avec le dessin (export)
+        if (k === 'tilegrid') { GC.paysIndex?.().catch(() => {}); const lay = layoutOf(s); if (lay) need.push(...basesOf(lay)); const g = gridOf(s); if (g) s.grille = g; } // ma grille : gardée avec le dessin (export)
         await Promise.all(need.map(id => GC.load(id).catch(() => {})));
         if (k === 'ratemap') await loadPop().catch(() => {});
         return s;
@@ -768,7 +853,7 @@
         sample: sampleOf('bivarmap')});
     const zonesChoices = () => Object.entries(LAYOUTS).map(([k, l]) => [k, l.label]);
     add('tilegrid', {icon: '🔲', label: 'Carte en grille (un carré ou une alvéole par zone)', render: tilegrid, legend: 'bottom',
-        options: [REC, WHAT_OPT, C('grid', 'Zones', 'select', {choices: zonesChoices(), groups: () => { const mine = readGrids(); return [[i18n('Grilles toutes faites'), zonesChoices().map(([k, l]) => [k, i18n(l)])], ...(mine.length ? [[i18n('Mes grilles'), mine.map(g => ['my:' + g.id, g.name])]] : [])]; }}),
+        options: [REC, WHAT_OPT, C('grid', 'Zones', 'select', {search: 'Chercher un pays…', choices: zonesChoices(), groups: () => { const mine = readGrids(); return [[i18n('Grilles toutes faites'), zonesChoices().map(([k, l]) => [k, i18n(l)])], [i18n('Continents'), continentChoices().map(([k, l]) => [k, i18n(l)])], [i18n('Un autre pays…'), countryChoices()], ...(mine.length ? [[i18n('Mes grilles'), mine.map(g => ['my:' + g.id, g.name])]] : [])]; }}),
             C('shape', 'Forme', 'select', {choices: [['', 'Carrés (ou la forme de ma grille)'], ['hex', 'Hexagones (alvéoles)'], ['square', 'Carrés']]}),
             C('from', 'De l’année (vide = toutes)', 'text', {ph: '1700'}), C('to', 'À l’année', 'text', {ph: '1900'}),
             C('zoneColor', 'Couleur des cases sans événement', 'color', {def: ZERO}), C('showMissing', 'Signaler les lieux sans position', 'check', {def: true})],
@@ -787,6 +872,6 @@
     function presets() { const G = ext.diagramGraphique; if (G?.PANELS) Object.entries(PRESETS).forEach(([k, v]) => { if (!G.PANELS[k]) G.PANELS[k] = v; }); }
     presets(); if (typeof document !== 'undefined' && document.readyState !== 'complete') document.addEventListener?.('DOMContentLoaded', presets); // déjà chargé, ou à la fin du chargement de la page
 
-    ext.diagramCartesPlus3 = {PRESETS, presets, beforeafter, smallmaps, spikemap, ratemap, bivarmap, tilegrid, events, pick, breaks, classOf, terciles, BIV, GRID_DEP, GRID_EU, LAYOUTS, layoutOf, keyFn, codeIn, geometry, hexPath, cleanGrid, readGrids, writeGrids, customLayout, openGridEditor, GKEY, parsePop, popFor, rates, loadPop, sample,
+    ext.diagramCartesPlus3 = {PRESETS, presets, beforeafter, smallmaps, spikemap, ratemap, bivarmap, tilegrid, events, pick, breaks, classOf, terciles, BIV, GRID_DEP, GRID_EU, LAYOUTS, layoutOf, autoLayout, countryChoices, continentChoices, cellsFor, keyFn, codeIn, geometry, hexPath, cleanGrid, readGrids, writeGrids, customLayout, openGridEditor, GKEY, parsePop, popFor, rates, loadPop, sample,
         setPopulation: f => { POP = parsePop(f); popErr = ''; return POP; }, KINDS: ['beforeafter', 'smallmaps', 'spikemap', 'ratemap', 'bivarmap', 'tilegrid']};
 })();

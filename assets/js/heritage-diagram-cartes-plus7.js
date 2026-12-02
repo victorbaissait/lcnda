@@ -73,8 +73,8 @@
         const view = GC.viewOf(o, auto || M.view), baseId = GC.baseIdOf(o, view), ctxId = GC.ctxIdOf(o, baseId, view);
         const wait = GC.needBases(spec, W, [baseId, ctxId]); if (wait) return {wait};
         const base = GC.loaded(baseId), ctx = ctxId ? GC.loaded(ctxId) : null, id = uid('cq7');
-        // la projection : celle choisie (spec.o.proj), sinon l'automatique — GC.fitProj (heritage-diagram-cartes.js)
-        const pr = GC.fitProj(o.proj && o.proj !== 'auto' ? o.proj : GC.autoProj(view), view, W, clamp(num(o.height) || 2400, 120, 3000), !num(o.height)); pr.allOutre = true;
+        // 🧭 la projection : celle choisie dans ⚙️ Personnaliser (spec.o.proj, centre, rotation : GC.projOf), sinon l'automatique — GC.fitProj
+        const pr = GC.fitProj(typeof GC.projOf === 'function' ? GC.projOf(o, view) : o.proj && o.proj !== 'auto' ? o.proj : GC.autoProj(view), view, W, clamp(num(o.height) || 2400, 120, 3000), !num(o.height)); pr.allOutre = true;
         const land = color(o.zoneColor, GC.LAND);
         const B = GC.drawBase({...spec, o: {...o, borderColor: o.borderColor || '#cfcabe'}}, base, ctx, pr, W, pr.h, fillOf || (() => ({fill: land, title: ''})), id);
         const landD = B.zones.filter(x => !x.z.outre || lvl === 'pays').map(x => x.d).join('');
@@ -236,7 +236,7 @@
         return out;
     };
     /** l'échelle de la carte : pixels pour 1 km au milieu */
-    const pxPerKm = (pr, w, h) => { const [lo, la] = pr.inv(w / 2, h / 2), a = pr.p(lo, la), b = pr.p(lo, la + .2); const d = Math.hypot(b[0] - a[0], b[1] - a[1]); return d > 0 ? d / 22.24 : 1; };
+    const pxPerKm = (pr, w, h) => { const c = pr.inv(w / 2, h / 2), [lo, la] = Number.isFinite(c[0]) && Number.isFinite(c[1]) ? c : [(pr.view[0] + pr.view[2]) / 2, (pr.view[1] + pr.view[3]) / 2], a = pr.p(lo, la), b = pr.p(lo, la + .2); const d = Math.hypot(b[0] - a[0], b[1] - a[1]); return Number.isFinite(d) && d > 0 ? d / 22.24 : 1; };
     const CT_SHARES = {'': [25, 50, 75, 90], few: [50, 90], many: [10, 25, 50, 75, 90]};
     function contourmap(spec, W, fs) {
         const o = spec.o || {}, B0 = bases(spec, W); if (B0.wait) return B0.wait;
