@@ -390,6 +390,7 @@
                     <div class="h-tx-editor${TV.lineNos() ? ' has-ln' : ''}" data-tx-editor><div class="h-tx-mirror" data-tx-mirror aria-hidden="true"></div><textarea data-tx-body spellcheck="false" placeholder="${esc(i18n('La transcription, ligne à ligne comme sur l’acte. Choisis un passage, puis dessine sa zone sur l’image (▭ Zone) : les deux restent liés.'))}">${esc(t.body)}</textarea><div class="h-tx-abtip" data-tx-abtip hidden role="tooltip"></div></div>
                     <div class="h-tx-fixbar" data-tx-fixbar hidden></div>
                     <div class="h-tx-vers" data-tx-vers hidden></div><div class="h-tx-vprev" data-tx-vprev hidden></div><p class="h-tx-docnote" data-tx-docnote hidden title="${esc(i18n('Ce texte est celui du document : il se voit dans la visionneuse, la page du document et la fiche des personnes reliées.'))}">📄 ${esc(i18n('Ce texte est celui du document : il se voit dans la visionneuse, la page du document et la fiche des personnes reliées.'))}</p>
+                    <div class="h-tx-foundgrip" data-tx-foundgrip role="separator" aria-orientation="horizontal" tabindex="0" aria-controls="h-tx-found" aria-label="${esc(i18n('Hauteur de « Ce que l’app a trouvé » (glisser, ou ↑ ↓)'))}" title="${esc(i18n('Glisser vers le haut pour agrandir « Ce que l’app a trouvé » (double-clic : grand / normal)'))}"><span class="h-tx-foundgrip-h" aria-hidden="true"></span><button type="button" class="h-tx-foundbig" data-tx-foundbig aria-pressed="false">⤢ ${esc(i18n('Agrandir'))}</button></div>
                     <button type="button" class="h-tx-foundhead" data-tx-foundtoggle aria-expanded="true" aria-controls="h-tx-found"><span class="h-tx-foundt">🧾 ${esc(i18n('Ce que l’app a trouvé'))}</span><small class="h-tx-foundsum" data-tx-foundsum></small><span class="h-tx-foundcar" aria-hidden="true">▾</span></button>
                     <div class="h-tx-found" id="h-tx-found" data-tx-found></div>
                 </section>
@@ -1327,6 +1328,36 @@
             const sum = foundSum || (t.data.people.length ? plural(t.data.people.length, 'personne') : found.length ? i18n(found.length > 1 ? '{n} éléments repérés' : '{n} élément repéré', {n: found.length}) : i18n('Rien encore : à l’étape 3, « 🧭 Repérer » cherche les noms, les dates et les lieux'));
             head.querySelector('[data-tx-foundsum]').textContent = on ? '' : sum; dlg.dataset.txFound = on ? 'open' : 'folded';
         }
+        /* ⤢ la hauteur de « Ce que l'app a trouvé » : glisser la barre au-dessus, ↑ ↓ au clavier, « ⤢ Agrandir » / « ⤡ Réduire » (retenu sur cet appareil) */
+        const FH_KEY = 'lcnda-tx-trouve-hauteur';
+        const fhMax = () => { const col = $('[data-tx-found]')?.closest('.h-tx-right'), box = $('[data-tx-found]'); if (!col || !box) return 600; const r = col.getBoundingClientRect(), b = box.getBoundingClientRect(); return Math.max(160, Math.round(b.bottom - r.top - 150)); };
+        function paintFoundSize(h = lsGet(FH_KEY, '')) {
+            const big = h === 'big', px = big ? fhMax() : Number(h) > 0 ? Math.min(fhMax(), Math.max(110, Math.round(Number(h)))) : 0;
+            if (px) { dlg.style.setProperty('--tx-found-h', px + 'px'); dlg.dataset.txFoundSize = big ? 'big' : 'set'; } else { dlg.style.removeProperty('--tx-found-h'); delete dlg.dataset.txFoundSize; }
+            const b = $('[data-tx-foundbig]'); if (b) { const on = !!px && (big || px >= fhMax() - 4); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? `⤡ ${i18n('Réduire')}` : `⤢ ${i18n('Agrandir')}`; }
+            const g = $('[data-tx-foundgrip]'); if (g) { g.setAttribute('aria-valuenow', String(px || Math.round($('[data-tx-found]')?.getBoundingClientRect().height || 0))); g.setAttribute('aria-valuemin', '110'); g.setAttribute('aria-valuemax', String(fhMax())); }
+        }
+        function setFoundSize(v) { if (v === '' || v == null) { try { localStorage.removeItem(FH_KEY); } catch (_) {} } else lsSet(FH_KEY, String(v)); if (!foundOpen(flowView || flowCur)) toggleFound(true); paintFoundSize(); }
+        const foundBigToggle = () => setFoundSize($('[data-tx-foundbig]')?.getAttribute('aria-pressed') === 'true' ? '' : 'big');
+        (() => {
+            const g = $('[data-tx-foundgrip]'); if (!g) return;
+            g.addEventListener('pointerdown', e => {
+                if (e.button !== 0 || e.target.closest('button')) return; e.preventDefault();
+                const box = $('[data-tx-found]'); if (!box) return; const br = box.getBoundingClientRect(), bottom = br.bottom, off = bottom - e.clientY - br.height; g.setPointerCapture?.(e.pointerId); g.classList.add('is-drag');
+                let h = 0; const mv = ev => { h = Math.min(fhMax(), Math.max(110, Math.round(bottom - ev.clientY - off))); dlg.style.setProperty('--tx-found-h', h + 'px'); dlg.dataset.txFoundSize = 'set'; };
+                const up = () => { g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up); g.classList.remove('is-drag'); if (h) setFoundSize(h >= fhMax() - 4 ? 'big' : h); };
+                g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+            });
+            g.addEventListener('dblclick', e => { if (!e.target.closest('button')) foundBigToggle(); });
+            g.addEventListener('keydown', e => {
+                if (e.target.closest('button')) return; const cur = Math.round($('[data-tx-found]')?.getBoundingClientRect().height || 200);
+                if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); const h = Math.min(fhMax(), Math.max(110, cur + (e.key === 'ArrowUp' ? 40 : -40))); setFoundSize(h >= fhMax() - 4 ? 'big' : h); }
+                else if (e.key === 'Home') { e.preventDefault(); setFoundSize('big'); } else if (e.key === 'End' || e.key === 'Escape') { if (e.key === 'Escape' && !dlg.dataset.txFoundSize) return; e.preventDefault(); e.stopPropagation(); setFoundSize(''); }
+            });
+            g.querySelector('[data-tx-foundbig]')?.addEventListener('click', foundBigToggle);
+            let rz = 0; window.addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if (dlg.isConnected) paintFoundSize(); }); });
+            setTimeout(() => paintFoundSize(), 0);
+        })();
         function toggleFound(on = !foundOpen(flowView || flowCur)) { if (foundMode() === 'B') lsSet('genealogie-tx-trouve-ouvert', on ? '1' : '0'); else foundManual = on; paintFoundFold(); }
         function paintHint() { if (!txBar) return; txBar.setHelp(tool === 'zone' ? TOOL_HELP.zone : i18n(STEP_HINT[flowView || flowCur] || STEP_HINT.read)); }
         function paintFlow() {

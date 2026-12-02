@@ -147,6 +147,35 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env: {...env, TX
             await ev(() => window.LCNDA_EXT.txView.setTrouveMode('A')); await sleep(150);
         });
 
+        await t('⤢ « Ce que l’app a trouvé » s’agrandit : « ⤢ Agrandir » / « ⤡ Réduire », glisser la barre, ↑ ↓ au clavier ; retenu sur cet appareil ; le texte garde au moins 110 px', async () => {
+            await ev(() => localStorage.removeItem('lcnda-tx-trouve-hauteur'));
+            await step('find'); assert.equal((await seen()).found, 'open');
+            const hs = () => ev(() => { const d = document.querySelector('dialog.h-tx-dlg'); return {found: Math.round(d.querySelector('[data-tx-found]').getBoundingClientRect().height), ed: Math.round(d.querySelector('[data-tx-editor]').getBoundingClientRect().height), big: d.querySelector('[data-tx-foundbig]').getAttribute('aria-pressed'), label: d.querySelector('[data-tx-foundbig]').textContent.trim(), grip: (() => { const r = d.querySelector('[data-tx-foundgrip]').getBoundingClientRect(); return r.height > 0 ? {x: r.left + 30, y: r.top + r.height / 2} : null; })(), sw: d.querySelector('.h-tx-right').scrollWidth - d.querySelector('.h-tx-right').clientWidth}; });
+            const h0 = await hs(); assert.ok(h0.grip, 'la barre se voit quand c’est ouvert'); assert.equal(h0.big, 'false'); assert.match(h0.label, /Agrandir/);
+            await p.click(`${D} [data-tx-foundbig]`); await sleep(150);
+            const h1 = await hs(); assert.equal(h1.big, 'true'); assert.match(h1.label, /Réduire/);
+            assert.ok(h1.found > h0.found + 150, `plus grand : ${h0.found} → ${h1.found}`); assert.ok(h1.ed >= 108, `le texte garde sa place : ${h1.ed}`); assert.ok(h1.sw <= 1, 'rien ne dépasse');
+            assert.equal(await ev(() => localStorage.getItem('lcnda-tx-trouve-hauteur')), 'big');
+            await shot('etapes-trouve-grand.png');
+            await openAct(); await step('find'); await sleep(100); assert.equal((await hs()).big, 'true', 'retenu à la réouverture');
+            await p.click(`${D} [data-tx-foundbig]`); await sleep(150);
+            const h2 = await hs(); assert.equal(h2.big, 'false'); assert.ok(Math.abs(h2.found - h0.found) <= 4, `⤡ Réduire : la taille de départ (${h0.found} / ${h2.found})`);
+            // glisser la barre vers le haut de 120 px
+            await p.mouse.move(h2.grip.x, h2.grip.y); await p.mouse.down(); await p.mouse.move(h2.grip.x, h2.grip.y - 60, {steps: 4}); await p.mouse.move(h2.grip.x, h2.grip.y - 120, {steps: 4}); await p.mouse.up(); await sleep(150);
+            const h3 = await hs(); assert.ok(Math.abs(h3.found - (h2.found + 120)) <= 16, `glissé : ${h2.found} → ${h3.found}`);
+            assert.ok(Number(await ev(() => localStorage.getItem('lcnda-tx-trouve-hauteur'))) > 0);
+            // au clavier
+            await p.focus(`${D} [data-tx-foundgrip]`); await p.keyboard.press('ArrowDown'); await sleep(100);
+            const h4 = await hs(); assert.ok(Math.abs(h4.found - (h3.found - 40)) <= 4, `↓ : ${h3.found} → ${h4.found}`);
+            await p.keyboard.press('End'); await sleep(100); assert.equal(await ev(() => localStorage.getItem('lcnda-tx-trouve-hauteur')), null, 'Fin : la taille de départ');
+            // fermé : pas de barre
+            await p.click(`${D} [data-tx-foundtoggle]`); await sleep(100); assert.equal((await hs()).grip, null, 'fermé : la barre s’en va');
+            await p.click(`${D} [data-tx-foundtoggle]`); await sleep(100);
+            await theme('dark'); await p.click(`${D} [data-tx-foundbig]`); await sleep(150); await shot('etapes-trouve-grand-sombre.png');
+            const dk = await ev(() => { const b = document.querySelector('dialog.h-tx-dlg [data-tx-foundbig]'); return [getComputedStyle(b).color, getComputedStyle(b.parentElement).backgroundColor]; }); assert.notEqual(dk[0], dk[1]);
+            await p.click(`${D} [data-tx-foundbig]`); await theme(''); await ev(() => localStorage.removeItem('lcnda-tx-trouve-hauteur'));
+        });
+
         /* ─── 4. 👁 Corriger : « N / M relues », ○ devant les lignes, « J'ai relu » ─── */
         const gutter = n => ev(x => { const d = document.querySelector('dialog.h-tx-dlg'), sp = d.querySelector(`[data-tx-mirror] .h-tx-ln[data-n="${x}"]`), a = d.querySelector('[data-tx-body]').getBoundingClientRect(), r = sp.getBoundingClientRect();
             return {x: Math.round(a.left + parseFloat(getComputedStyle(d.querySelector('.h-tx-ln.is-tk'), '::after').left) + 10), y: Math.round(r.top + 10), tk: sp.classList.contains('is-tk'), rv: sp.classList.contains('is-rv')}; }, n);
