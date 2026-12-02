@@ -233,6 +233,7 @@
     let mediaT = 0; const mediaSeen = [];
     document.addEventListener('lcnda:media-changed', e => {
         if (!enabled() || settings().msg === 'off' || !/upload|api/.test(e.detail?.source || '')) return;
+        if (/transcri|version|undo|trash|restore|delete/.test(e.detail?.action || '')) return; // enregistrer un texte lu ou défaire n'ajoute aucun média : pas de « Ce média que tu viens d'ajouter… » pour une vieille image
         clearTimeout(mediaT); mediaT = setTimeout(async () => {
             let r; try { r = await post('need_media_recent', {seen: mediaSeen.slice(-200)}); } catch (_) { return; }
             (r.seen || []).forEach(id => mediaSeen.push(id));
