@@ -31,7 +31,7 @@ const BAD = /NaN|undefined|Infinity|Dessin impossible/;
 const ctx2d = {font: '', measureText: t => ({width: String(t).length * 55})};
 const sb = {window: {}, console, setTimeout, clearTimeout, performance, Intl, MutationObserver: class { observe() {} }, CSS: {escape: s => s},
     document: {documentElement: {}, querySelectorAll: () => [], addEventListener() {}, createElement: () => ({getContext: () => ctx2d})}};
-sb.window.LCNDA_APP = {state: {bootstrap: {startPersonId: 1}}, plural: (k, one, many) => `${k} ${k < 2 ? one : many}`};
+sb.window.LCNDA_APP = {state: {bootstrap: {startPersonId: 1}}, plural: (k, one, many) => `${k} ${k < 2 ? one : many}`, personName: p => p?.name || [p?.first_name, p?.last_name].filter(Boolean).join(' ')}; // comme l'app (app.js personName)
 vm.createContext(sb);
 for (const f of ['heritage-diagrams-render.js', 'heritage-diagram-options.js', 'heritage-diagram-genea.js', 'heritage-diagram-more.js', 'heritage-diagram-nouveaux.js', 'app-diagram-plus-core.js', 'heritage-diagram-plus.js', 'heritage-vector-tree.js', 'heritage-diagram-lot-a.js'])
     vm.runInContext(fs.readFileSync(path.join(root, 'assets/js', f), 'utf8'), sb, {filename: f});
