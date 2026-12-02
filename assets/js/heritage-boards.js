@@ -653,7 +653,7 @@
         }
         function render(keepInspector = false) {
             const hiddenL = new Set(layers.filter(l => l.hidden).map(l => l.id)), lockedL = new Set(layers.filter(l => l.locked).map(l => l.id));
-            hiddenIds = new Set(items.filter(i => i.layer && hiddenL.has(i.layer)).map(i => i.id)); lockedIds = new Set(items.filter(i => i.layer && lockedL.has(i.layer)).map(i => i.id));
+            hiddenIds = new Set(items.filter(i => i.hidden || (i.layer && hiddenL.has(i.layer))).map(i => i.id)); lockedIds = new Set(items.filter(i => i.layer && lockedL.has(i.layer)).map(i => i.id)); // i.hidden : masqué seul (🗂 Calques et éléments)
             items.filter(f => f.type === 'frame' && f.collapsed).forEach(f => framed(f).forEach(i => hiddenIds.add(i.id)));
             items.forEach(i => { if (i.type === 'line' && (hiddenIds.has(i.from) || hiddenIds.has(i.to))) hiddenIds.add(i.id); });
             if (hiddenIds.size || lockedIds.size) sel = new Set([...sel].filter(k => !hiddenIds.has(k) && !lockedIds.has(k))); // caché ou verrouillé par son calque : ni choisi, ni bougé, ni supprimé
@@ -822,7 +822,9 @@
             if (grpLayer.hidden) { grpLayer.innerHTML = ''; return; }
             grpLayer.innerHTML = names.map((g, n) => { const l = items.filter(i => i.group === g), bb = bbox(l); return `<div class="h-bgrp${l.some(i => sel.has(i.id)) ? ' is-sel' : ''}" style="left:${bb.x - 8}px;top:${bb.y - 8}px;width:${bb.w + 16}px;height:${bb.h + 16}px;--g:${GROUP_COLORS[n % GROUP_COLORS.length]}"><button type="button" class="h-bgrp-tag" data-bd-grp="${esc(g)}" title="${esc(i18n('Choisir ce groupe'))}">⧉ ${esc(i18n('Groupe {n}', {n: String(n + 1)}))} · ${l.length}</button></div>`; }).join('');
         }
+        let obPanel = null, obRaf = 0; // 🗂 le panneau Calques et éléments, s'il est ouvert
         function drawSelection(keepInspector = false) {
+            obSync(); // 🗂 Calques et éléments : la ligne de l'élément choisi surlignée
             const list = [...sel].map(byId).filter(Boolean);
             if (!list.length) { selLayer.hidden = true; if (!keepInspector) renderInspector(); return; }
             const single = list.length === 1 ? list[0] : null;
@@ -878,7 +880,7 @@
         }
         // ── miniature (et image PNG) : les éléments redessinés sur un canevas ──
         async function thumbnail(W, H, scale0 = 0, type = 'image/png', onlySel = false) {
-            const items = onlySel && sel.size ? items0().filter(i => sel.has(i.id)) : items0();
+            const items = (onlySel && sel.size ? items0().filter(i => sel.has(i.id)) : items0()).filter(i => !hiddenIds.has(i.id)); // masqué : ni dessiné, ni compté dans le cadrage
             const bb = bbox(items) || {x: 0, y: 0, w: W, h: H};
             const k = scale0 || Math.min(W / (bb.w + 40), H / (bb.h + 40));
             const cw = scale0 ? Math.ceil((bb.w + 80) * k) : W, ch = scale0 ? Math.ceil((bb.h + 80) * k) : H;
@@ -1274,7 +1276,9 @@
         const toolsFor = id => { const it = byId(id); if (!it || boardLocked || kioskOn()) return []; const el = els.get(id);
             const imgs = selItems().filter(i => i.type === 'webimage' || (i.type === 'media' && kindOfMedia(media[i.media_id]) === 'image'));
             const cmpTool = imgs.length === 2 ? [{icon: '🔍', label: i18n('Deux actes côte à côte'), inEditor: true, run: () => placeCompare(imgs)}] : [];
-            return [...cmpTool, ...(it.type !== 'line' ? [{icon: '🧵', label: i18n('Relier par un fil rouge à…'), inEditor: true, run: () => startFil(it.id)}] : []), {icon: '🏷', label: i18n('Tampon ›'), inEditor: true, run: () => stampMenu(it, el)}]; };
+            return [...cmpTool, ...(it.type !== 'line' ? [{icon: '🧵', label: i18n('Relier par un fil rouge à…'), inEditor: true, run: () => startFil(it.id)}] : []), {icon: '🏷', label: i18n('Tampon ›'), inEditor: true, run: () => stampMenu(it, el)},
+                // l'ordre d'empilement (dans son calque) : aussi dans 🗂 Calques et éléments
+                ...[['⇈', 'Mettre au premier plan', 'front', ']'], ['↑', 'Monter d’un cran', 'up'], ['↓', 'Descendre d’un cran', 'down'], ['⇊', 'Mettre à l’arrière-plan', 'back', '[']].map(([icon, label, how, shortcut]) => ({icon, label: i18n(label), shortcut, inEditor: true, run: () => orderItems(sel.has(it.id) ? selItems() : [it], how)}))]; };
         const inlItem = t => byId(t.closest('[data-bi]')?.dataset.bi);
         stage.addEventListener('click', e => {
             const b = e.target.closest('[data-bd-inl], [data-bd-gapopen]'); if (!b) return; const it = inlItem(b); if (!it) return;
@@ -1479,14 +1483,15 @@
             group: () => { const l = selItems(); if (l.length < 2) return; const g = uid(); l.forEach(i => { i.group = g; }); render(); commit(); },
             ungroup: () => { selItems().forEach(i => { i.group = ''; }); render(); commit(); },
             lock: () => { const l = selItems(); const v = !l.every(i => i.locked); l.forEach(i => { i.locked = v; }); render(); commit(); },
-            front: () => { let z = topZ(); selItems().forEach(i => { i.z = ++z; }); render(); commit(); },
-            back: () => { let z = items.reduce((m, i) => Math.min(m, i.z || 0), 0); selItems().forEach(i => { i.z = --z; }); render(); commit(); },
+            front: () => orderItems(selItems(), 'front'), back: () => orderItems(selItems(), 'back'), // dans son calque (🗂 Calques et éléments)
+            up: () => orderItems(selItems(), 'up'), down: () => orderItems(selItems(), 'down'),
             all: () => { sel = new Set(items.map(i => i.id)); render(); },
         };
         const actions = Object.fromEntries(Object.entries(actions0).map(([k, f]) => [k, (...a) => (['all', 'copy'].includes(k) || !ro()) && f(...a)]));
         const onKey = e => {
             if (!root.isConnected || document.querySelector('dialog[open]') || root.classList.contains('is-present')) return; // en présentation, ses propres touches
             if (typing(e) || !root.contains(document.activeElement) && document.activeElement !== document.body) return;
+            if (e.target.closest?.('.ui-ob, .h-bd-pop') && !((e.metaKey || e.ctrlKey) && ['z', 'y'].includes(e.key.toLowerCase()))) return; // 🗂 le panneau des calques a ses propres touches (↑ ↓, Échap)
             const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
             // nos raccourcis passent avant ceux de l'app (⌘Z annule ici, pas la dernière modification d'une fiche)
             const ours = mod ? ['z', 'y', 'd', 'g', 'l', 'a', 's', ...(sel.size ? ['c'] : [])].includes(k) : ['delete', 'backspace', 'escape', ' ', ']', '[', 'v', 'h', 't', 'n', 's', 'l', 'a', 'p', 'e', 'g', '+', '=', '-', '0'].includes(k) || (k.startsWith('arrow') && sel.size);
@@ -1622,7 +1627,7 @@
                     <button type="button" class="button small secondary" data-bd-act="lock" data-shortcut="⌘L">${esc(i18n(l.every(i => i.locked) ? '🔓 Déverrouiller' : '🔒 Verrouiller'))}</button>
                     ${l.length > 1 ? '<button type="button" class="button small secondary" data-bd-act="group" data-shortcut="⌘G">⧉ Grouper</button>' : ''}${l.some(i => i.group) ? '<button type="button" class="button small secondary" data-bd-act="ungroup" data-shortcut="⇧⌘G">Dégrouper</button>' : ''}
                     ${l.some(i => i.type === 'draw') ? '<button type="button" class="button small secondary" data-bd-act="toshape" title="Faire de ce dessin une forme à toi (réutilisable)">✏️ En faire une forme</button>' : ''}
-                    <button type="button" class="button small secondary" data-bd-act="front" data-shortcut="]">Devant</button><button type="button" class="button small secondary" data-bd-act="back" data-shortcut="[">Derrière</button>
+                    <button type="button" class="button small secondary" data-bd-act="front" data-shortcut="]">Devant</button><button type="button" class="button small secondary" data-bd-act="up" title="Monter d’un cran" aria-label="Monter d’un cran">↑</button><button type="button" class="button small secondary" data-bd-act="down" title="Descendre d’un cran" aria-label="Descendre d’un cran">↓</button><button type="button" class="button small secondary" data-bd-act="back" data-shortcut="[">Derrière</button>
                     <button type="button" class="button small secondary danger" data-bd-act="delete" data-shortcut="Suppr">Supprimer</button></div>`,
             };
             const order = ordered(p.inspectorOrder, p.inspectorHidden, Object.keys(SECTIONS));
@@ -2250,6 +2255,11 @@
             m.innerHTML = rows.map(r => r === '-' ? '<hr>' : `<button type="button" role="menuitem" data-k="${r[0]}" ${r[2] ? 'disabled' : ''}>${r[1]}</button>`).join('');
             (anchor.closest('.h-bd-menuwrap') || anchor.parentElement).appendChild(m);
             m.addEventListener('click', ev => { const bt = ev.target.closest('[data-k]'); if (!bt) return; m.remove(); onPick(bt.dataset.k); });
+            // au clavier : ↑ ↓ d'une ligne à l'autre, Échap ferme (et rend la main au bouton)
+            m.addEventListener('keydown', ev => { const bs = [...m.querySelectorAll('button:not([disabled])')], k = bs.indexOf(document.activeElement);
+                if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); ev.stopPropagation(); bs[(k + (ev.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length]?.focus(); }
+                if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); m.remove(); anchor.focus?.(); } });
+            m.querySelector('button:not([disabled])')?.focus({preventScroll: true});
             setTimeout(() => document.addEventListener('pointerdown', function off(ev) { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener('pointerdown', off, true); } }, true), 0);
         }
         // le fichier du tableau : léger (sans les photos) ou complet (photos, sons, PDF dedans)
@@ -2673,33 +2683,80 @@
                     toast(i18n('Modèle « {name} » enregistré : il est dans « Nouveau tableau ».', {name: tpl.name}));
                 }});
         }
-        // ── calques : montrer, cacher, verrouiller ; les nouveaux éléments vont sur le calque choisi ──
-        function layersPanel(btn) {
-            const old = root.querySelector('.h-bd-layers'); if (old) { old.remove(); return; }
-            const m = document.createElement('div'); m.className = 'h-bd-pop h-bd-layers';
-            const count = id0 => items.filter(i => (i.layer || '') === id0).length;
-            const row = (L, main = false) => `<div class="h-bd-layrow ${activeLayer === (main ? '' : L.id) ? 'is-active' : ''}"><label title="Les nouveaux éléments vont sur ce calque"><input type="radio" name="bdact" data-lact="${main ? '' : esc(L.id)}" ${activeLayer === (main ? '' : L.id) ? 'checked' : ''}></label>
-                ${main ? `<span class="h-bd-layname">Calque principal</span>` : `<input class="h-bd-layname" data-lname="${esc(L.id)}" value="${esc(L.name)}" maxlength="60">`}<small class="muted">${count(main ? '' : L.id)}</small>
-                ${main ? '' : `<button type="button" class="h-bt ${L.hidden ? '' : 'is-on'}" data-lhide="${esc(L.id)}" title="${esc(i18n(L.hidden ? 'Montrer' : 'Cacher'))}">${L.hidden ? '🙈' : '👁'}</button><button type="button" class="h-bt ${L.locked ? 'is-on' : ''}" data-llock="${esc(L.id)}" title="${esc(i18n(L.locked ? 'Déverrouiller' : 'Verrouiller'))}">${L.locked ? '🔒' : '🔓'}</button><button type="button" class="h-bt" data-lup="${esc(L.id)}" title="Monter">↑</button><button type="button" class="h-bt" data-lsel="${esc(L.id)}" title="Choisir ce qu’il contient">⬚</button><button type="button" class="h-bd-unlink" data-ldel="${esc(L.id)}" title="Supprimer le calque (ses éléments vont sur le calque principal)">×</button>`}</div>`;
-            const draw = () => { m.innerHTML = `<h5>🗂 Calques</h5>${[...layers].reverse().map(L => row(L)).join('')}${row({}, true)}<div class="h-bd-row"><button type="button" class="button small" data-lnew>＋ Nouveau calque</button>${sel.size ? `<button type="button" class="button small secondary" data-lmove>Mettre la sélection sur le calque choisi</button>` : ''}</div><p class="muted"><small>Un calque caché ne s’affiche pas (ni dans les images exportées) ; verrouillé, on ne peut plus le choisir ni le bouger.</small></p>`; };
-            draw();
-            btn.closest('.h-bd-menuwrap').appendChild(m);
-            const changed = () => { render(); queueSave(true); draw(); };
-            m.addEventListener('click', async e => {
-                if (e.target.closest('[data-lnew]')) { if (ro()) return; const L = {id: 'l' + uid(), name: 'Calque ' + (layers.length + 1), hidden: false, locked: false}; layers.push(L); activeLayer = L.id; changed(); return; }
-                if (e.target.closest('[data-lmove]')) { if (ro()) return; selItems().forEach(i => { if (activeLayer) i.layer = activeLayer; else delete i.layer; }); render(); commit(); draw(); return; }
-                const L = id0 => layers.find(x => x.id === id0);
-                const h = e.target.closest('[data-lhide]'); if (h) { const l0 = L(h.dataset.lhide); l0.hidden = !l0.hidden; changed(); return; }
-                const lk = e.target.closest('[data-llock]'); if (lk) { const l0 = L(lk.dataset.llock); l0.locked = !l0.locked; changed(); return; }
-                const up = e.target.closest('[data-lup]'); if (up) { const i = layers.findIndex(x => x.id === up.dataset.lup); if (i < layers.length - 1) { [layers[i], layers[i + 1]] = [layers[i + 1], layers[i]]; restackLayers(); } changed(); return; }
-                const ls = e.target.closest('[data-lsel]'); if (ls) { sel = new Set(items.filter(i => i.layer === ls.dataset.lsel && !hiddenIds.has(i.id)).map(i => i.id)); render(); draw(); return; }
-                const dl = e.target.closest('[data-ldel]'); if (dl) { if (ro()) return; const id0 = dl.dataset.ldel, nm = layers.find(x => x.id === id0)?.name || ''; items.forEach(i => { if (i.layer === id0) delete i.layer; }); layers = layers.filter(x => x.id !== id0); if (activeLayer === id0) activeLayer = ''; render(); commit(); draw(); undoable(nm ? i18n('Calque « {name} » supprimé (ses éléments restent sur le calque principal)', {name: nm}) : i18n('Calque supprimé (ses éléments restent sur le calque principal)')); }
-            });
-            m.addEventListener('change', e => { const a = e.target.closest('[data-lact]'); if (a) { activeLayer = a.dataset.lact; draw(); } const n = e.target.closest('[data-lname]'); if (n) { const l0 = layers.find(x => x.id === n.dataset.lname); if (l0) { l0.name = n.value.trim() || l0.name; queueSave(true); } } });
-            setTimeout(() => document.addEventListener('pointerdown', function off(ev) { if (!m.contains(ev.target) && !btn.contains(ev.target)) { m.remove(); document.removeEventListener('pointerdown', off, true); } }, true), 0);
+        /* ── 🗂 Calques et éléments (le panneau commun LCNDA_UI.objectsPanel, assets/js/ui-objets.js) : chaque calque et, dedans, chaque élément
+         *    (le haut de la liste = le devant) ; 👁 afficher / masquer, 🔒 verrouiller, ⠿ glisser pour l'ordre ou le calque, ↑ ↓ au clavier ;
+         *    une ligne choisit l'élément, l'élément choisi surligne sa ligne ; tout s'enregistre avec le tableau et se défait avec ↶ ── */
+        const OB_KINDS = {note: ['🗒', 'Note'], text: ['T', 'Texte'], shape: ['⬠', 'Forme'], draw: ['✍︎', 'Dessin'], table: ['▦', 'Tableur'], line: ['╱', 'Trait'], media: ['🖼', 'Photo'], txcrop: ['✂', 'Extrait d’acte'], webimage: ['🖼', 'Image du web'], weblink: ['🔗', 'Lien'], tag: ['🏷', 'Étiquette'], folder: ['📁', 'Dossier'], recueil: ['📚', 'Recueil'], person: ['👤', 'Fiche'], timeline: ['🗓', 'Frise'], map: ['🗺', 'Carte'], frame: ['▭', 'Cadre'], gaps: ['🔎', 'Ce qui manque'], agecalc: ['🧮', 'Calculette d’âge'], checklist: ['☐', 'Liste à cocher'], columns: ['▥', 'Colonnes'], compare: ['🔍', 'Deux actes côte à côte'], widget: ['🧩', 'Widget'], card: ['📋', 'Carte d’info'], data: ['📊', 'Données'], link: ['📺', 'Écran de l’app'], screen: ['📺', 'Écran de l’app']};
+        const obKind = it => { if (it.type === 'line') return it.kind === 'redstring' ? ['🧵', 'Fil rouge'] : it.arrowEnd || (it.headEnd && it.headEnd !== 'none') ? ['➝', 'Flèche'] : ['╱', 'Trait'];
+            if (it.type === 'media') { const k = kindOfMedia(media[it.media_id]); return k === 'image' ? ['🖼', 'Photo'] : k === 'audio' ? ['🔊', 'Son'] : k === 'video' ? ['🎬', 'Vidéo'] : k === 'pdf' ? ['📄', 'PDF'] : ['📎', 'Média']; }
+            return OB_KINDS[it.type] || ['•', 'Élément']; };
+        const obPeople = new Map();
+        const obName = it => {
+            const clean = v => String(v ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+            if (it.type === 'person') { const pid = Number(it.person_id); if (!obPeople.has(pid)) { obPeople.set(pid, ''); personData(pid).then(p => { obPeople.set(pid, p?.name || ''); obSync(); }).catch(() => {}); } return obPeople.get(pid) || clean(it.title) || i18n('Fiche #{id}', {id: String(pid)}); }
+            if (it.type === 'media') { const m = media[it.media_id] || {}; return clean(it.title || m.title || m.filename); }
+            if (it.type === 'table') return clean((it.cells || []).flat().find(v => String(v || '').trim()));
+            if (it.type === 'checklist') return clean(it.title || it.checks?.[0]?.t);
+            const s = clean(it.title || it.text || it.label || (it.type === 'webimage' || it.type === 'weblink' ? it.url : ''));
+            return s.length > 48 ? s.slice(0, 46) + '…' : s;
+        };
+        // l'ordre d'empilement, calque par calque (du fond vers le devant) ; le calque du haut de la liste passe devant
+        const stackOf = () => { const by = new Map([['', []], ...layers.map(L => [L.id, []])]); [...items].sort((a, b2) => (a.z || 0) - (b2.z || 0)).forEach(i => by.get(i.layer && by.has(i.layer) ? i.layer : '').push(i)); return by; };
+        const restackFrom = by => { let z = 0; ['', ...layers.map(L => L.id)].forEach(k => (by.get(k) || []).forEach(i => { i.z = ++z; })); };
+        /** premier plan, un cran plus haut ou plus bas, arrière-plan : dans son calque ; rend vrai si l'ordre a changé */
+        function reorder(list, how) {
+            const ids = new Set(list.map(i => i.id)); if (!ids.size) return false;
+            const before = JSON.stringify(items.map(i => [i.id, i.z])), by = stackOf();
+            for (const [k, arr] of by) {
+                if (!arr.some(i => ids.has(i.id))) continue;
+                if (how === 'front') by.set(k, [...arr.filter(i => !ids.has(i.id)), ...arr.filter(i => ids.has(i.id))]);
+                else if (how === 'back') by.set(k, [...arr.filter(i => ids.has(i.id)), ...arr.filter(i => !ids.has(i.id))]);
+                else if (how === 'up') { for (let n = arr.length - 2; n >= 0; n--) if (ids.has(arr[n].id) && !ids.has(arr[n + 1].id)) [arr[n], arr[n + 1]] = [arr[n + 1], arr[n]]; }
+                else if (how === 'down') { for (let n = 1; n < arr.length; n++) if (ids.has(arr[n].id) && !ids.has(arr[n - 1].id)) [arr[n], arr[n - 1]] = [arr[n - 1], arr[n]]; }
+            }
+            restackFrom(by);
+            return JSON.stringify(items.map(i => [i.id, i.z])) !== before;
         }
-        // l'ordre des calques : ceux d'en haut de la liste passent devant
-        function restackLayers() { const rank = id0 => id0 ? layers.findIndex(x => x.id === id0) + 1 : 0; [...items].sort((a, b2) => rank(a.layer) - rank(b2.layer) || (a.z || 0) - (b2.z || 0)).forEach((i, n) => { i.z = n; }); commit(); }
+        const orderItems = (list, how) => { if (ro() || !list.length) return; if (reorder(list, how)) { render(); commit(); } };
+        /** une place précise : sur ce calque, à ce rang (0 = tout devant) */
+        function placeItem(id0, layerId, index) {
+            const it = byId(id0); if (!it || ro()) return;
+            const by = stackOf(); for (const arr of by.values()) { const n = arr.indexOf(it); if (n >= 0) arr.splice(n, 1); }
+            const key = layerId && by.has(layerId) ? layerId : '', arr = by.get(key);
+            arr.splice(Math.max(0, Math.min(arr.length, arr.length - index)), 0, it);
+            if (key) it.layer = key; else delete it.layer;
+            restackFrom(by); render(); commit();
+        }
+        function obSync() { if (!obPanel?.isOpen) return; cancelAnimationFrame(obRaf); obRaf = requestAnimationFrame(() => obPanel?.refresh()); }
+        const obData = () => {
+            const by = stackOf(), row = it => { const [icon, kind] = obKind(it); return {id: it.id, icon, kind: i18n(kind), name: obName(it), hidden: !!it.hidden, locked: !!it.locked, sel: sel.has(it.id)}; };
+            const top = arr => [...arr].reverse().map(row);
+            return {readOnly: boardLocked || kioskOn(), layers: [...[...layers].reverse().map(L => ({id: L.id, name: L.name, active: activeLayer === L.id, hidden: !!L.hidden, locked: !!L.locked, items: top(by.get(L.id) || [])})),
+                {id: '', main: true, name: i18n('Calque principal'), active: !activeLayer, items: top(by.get('') || [])}]};
+        };
+        function layersPanel(btn) {
+            if (obPanel?.isOpen) { obPanel.close(); return; }
+            if (!window.LCNDA_UI?.objectsPanel) return toast(i18n('Le panneau des calques n’est pas chargé.'), 'error');
+            const L = id0 => layers.find(x => x.id === id0);
+            obPanel = window.LCNDA_UI.objectsPanel({host: root, anchor: btn, title: i18n('🗂 Calques et éléments'), data: obData,
+                hasSel: () => sel.size > 0,
+                select: (id0, add) => { const it = byId(id0); if (!it) return; if (add) { if (sel.has(id0)) sel.delete(id0); else sel.add(id0); } else sel = new Set([id0]);
+                    render(); if (sel.has(id0) && !hiddenIds.has(id0)) { const r = stage.getBoundingClientRect(), e0 = els.get(id0)?.getBoundingClientRect(); if (e0 && (e0.right < r.left || e0.left > r.right || e0.bottom < r.top || e0.top > r.bottom)) focusOn([it], view.k); } },
+                toggle: (kind, id0, what) => { if (ro()) return; if (kind === 'layer') { const l0 = L(id0); if (!l0) return; l0[what] = !l0[what]; }
+                    else { const it = byId(id0); if (!it) return; if (it[what]) delete it[what]; else it[what] = true; if (what === 'hidden' && it.hidden) sel.delete(id0); }
+                    render(); commit(); },
+                rename: (id0, name) => { const l0 = L(id0); if (!l0 || ro() || l0.name === name) return; l0.name = name; commit(); },
+                newLayer: () => { if (ro()) return; const l0 = {id: 'l' + uid(), name: i18n('Calque {n}', {n: String(layers.length + 1)}), hidden: false, locked: false}; layers.push(l0); activeLayer = l0.id; render(); commit(); },
+                activate: id0 => { activeLayer = id0 && L(id0) ? id0 : ''; },
+                moveSelToActive: () => { if (ro()) return; const l = selItems(); if (!l.length) return; l.forEach(i => { if (activeLayer) i.layer = activeLayer; else delete i.layer; }); restackFrom(stackOf()); render(); commit(); },
+                selectLayer: id0 => { sel = new Set(items.filter(i => (i.layer || '') === id0 && !hiddenIds.has(i.id) && !lockedIds.has(i.id)).map(i => i.id)); render(); },
+                removeLayer: id0 => { if (ro()) return; const nm = L(id0)?.name || ''; items.forEach(i => { if (i.layer === id0) delete i.layer; }); layers = layers.filter(x => x.id !== id0); if (activeLayer === id0) activeLayer = ''; render(); commit();
+                    undoable(nm ? i18n('Calque « {name} » supprimé (ses éléments restent sur le calque principal)', {name: nm}) : i18n('Calque supprimé (ses éléments restent sur le calque principal)')); },
+                moveItem: (id0, layerId, index) => placeItem(id0, layerId, index),
+                moveLayer: (id0, index) => { if (ro()) return; const shown = [...layers].reverse(), l0 = L(id0); if (!l0) return; const rest = shown.filter(x => x !== l0); rest.splice(Math.max(0, Math.min(rest.length, index)), 0, l0); layers = rest.reverse(); restackFrom(stackOf()); render(); commit(); },
+                order: (id0, how) => orderItems(id0 && !sel.has(id0) ? [byId(id0)].filter(Boolean) : selItems(), how),
+                onClose: () => { obPanel = null; }});
+        }
         root.querySelector('[data-bd-layers]').addEventListener('click', e => layersPanel(e.currentTarget));
         // ── chercher dans le tableau : textes, titres, noms des fiches ──
         function searchPanel(btn) {

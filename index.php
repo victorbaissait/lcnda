@@ -50,6 +50,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/ui.css?v=31">
     <link rel="stylesheet" href="assets/css/saisies.css?v=4">
     <link rel="stylesheet" href="assets/css/board-shapelib.css?v=1">
+    <link rel="stylesheet" href="assets/css/ui-objets.css?v=1"><!-- 🗂 Calques et éléments (panneau commun des éditeurs) -->
     <link rel="stylesheet" href="assets/css/artist.css?v=5">
     <link rel="stylesheet" href="assets/css/onglets.css?v=21">
     <link rel="stylesheet" href="assets/css/audit-chrono.css?v=2">
@@ -1452,7 +1453,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-board-shapes.js?v=2" defer></script>
 <script src="assets/js/heritage-board-kit.js?v=34" defer></script>
 <script src="assets/js/heritage-board-shapelib.js?v=2" defer></script>
-<script src="assets/js/heritage-boards.js?v=62" defer></script>
+<script src="assets/js/ui-objets.js?v=1" defer></script>
+<script src="assets/js/heritage-boards.js?v=63" defer></script>
 <script src="assets/js/heritage-board-tx.js?v=2" defer></script>
 <script src="assets/js/heritage-dnd.js?v=18" defer></script>
 <script src="assets/js/heritage-retouch-rotation.js?v=2" defer></script>
