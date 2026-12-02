@@ -366,9 +366,7 @@
             if (g.world?.total) parts.push(g.world.total >= 300 ? i18n('300 villes du monde et plus') : i18n('{what} du monde', {what: tPlural(g.world.total, 'ville')}));
             return parts.join(' · ');
         }
-        const k = K[kind] || K.person, n = st.groups.reduce((a, g) => a + (g.total || 0), 0);
-        if (!i18nFr()) return i18n('{what} trouvés', {what: tPlural(n, k.one, k.many), n}); // 🌐 « 3 records found »
-        return `${plural(n, k.one, k.many)} ${k.fem ? (n > 1 ? 'trouvées' : 'trouvée') : (n > 1 ? 'trouvés' : 'trouvé')}`;
+        return found(st.groups.reduce((a, g) => a + (g.total || 0), 0), kind); // 🌐 « 3 records found »
     }
     function renderList(c, s, keepScroll) {
         const st = S(s), list = s.querySelector('.pk-list'), q = st.q, mixedField = c.opts.kind.includes(',');
@@ -795,7 +793,10 @@
     document.addEventListener('focusin', e => { const el = e.target.closest?.('.pk[data-picker]'); if (el && !CTRL.has(el)) { bind(el); el.querySelector('.pk-search:not([hidden]) .pk-input') === e.target && onFocus(CTRL.get(el), e.target.closest('.pk-search')); } }, true);
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => scan(document)); else scan(document);
 
-    const api = {pickerField, pickerView, pickerValue, pickerSet, openPicker, PICKER_KINDS: Object.keys(K), PICKER_ROLES: ROLES};
+    /** 🧩 le rendu de la case commune, pour une liste qui cherche ailleurs (zones et villes d'une carte de diagramme : heritage-diagram-cartes.js) :
+     *  sym(it) le symbole de gauche, mark(texte, q) les lettres tapées surlignées, found(n, sorte) « 3 lieux trouvés » */
+    function found(n, kind) { const k = K[kind] || K.person; if (!i18nFr()) return i18n('{what} trouvés', {what: tPlural(n, k.one, k.many), n}); return `${plural(n, k.one, k.many)} ${k.fem ? (n > 1 ? 'trouvées' : 'trouvée') : (n > 1 ? 'trouvés' : 'trouvé')}`; }
+    const api = {pickerField, pickerView, pickerValue, pickerSet, openPicker, PICKER_KINDS: Object.keys(K), PICKER_ROLES: ROLES, pickerRender: {sym, mark, found}};
     window.LCNDA_PICKER = api;
     // aussi sur LCNDA_APP (créé par app.js, parfois après ce fichier)
     const expose = () => { const app = window.LCNDA_APP; if (!app) return false; Object.entries(api).forEach(([k, v]) => { if (!(k in app) || app[k] === v || String(k).startsWith('picker') || k === 'openPicker') app[k] = v; }); app.picker = api; return true; };

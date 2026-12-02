@@ -293,7 +293,7 @@ function dla_census_pyr(PDO $pdo, array $q): array
 {
     $place = dla_int($q, 'place', 0, 0, PHP_INT_MAX); $years = array_values(array_unique(array_filter([dla_int($q, 'year', 0, 0, 2200), dla_int($q, 'year2', 0, 0, 2200)])));
     if (!$years) { dla_bad('Choisis un recensement (commune et année).'); }
-    $keep = dla_people($pdo, $q); $grp = dgo_request()['pop'] !== '' || (is_scalar($q['rules'] ?? null) && trim((string) $q['rules']) !== '');
+    $keep = dla_people($pdo, $q); $grp = dgo_grouped(dgo_request()) || (is_scalar($q['rules'] ?? null) && trim((string) $q['rules']) !== '');
     $rows = []; $skipped = 0;
     $s = $pdo->prepare("SELECT cr.year, cm.display_name, cm.age_text, cm.household_position, cm.personal_status, cm.person_id, p.gender, p.first_name, p.last_name FROM census_members cm JOIN census_records cr ON cr.id=cm.census_id LEFT JOIN persons p ON p.id=cm.person_id
         WHERE cr.year=? AND " . ($place ? 'cr.place_id=?' : 'cr.place_id IS NULL') . ' ORDER BY cr.id, cm.id LIMIT 20000');

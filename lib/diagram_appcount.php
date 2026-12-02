@@ -85,17 +85,16 @@ function dac_clean(array $q): array
     if ($limit !== '' && !preg_match('/^\d{1,4}$/', $limit)) { dgo_bad('Nombre de valeurs de mauvaise forme.'); }
     $limit = $limit === '' ? (in_array($by, DAC_TIME_BY, true) ? 0 : 15) : min(200, (int) $limit);
     // « ＋ Critère » : les mêmes critères que Mes listes et les distributions (lib/my_lists.php), ET ou OU
+    // (les diagrammes envoient maintenant dg_rules, lu avec le groupe par dgo_clean ; « rules » reste lu pour les réglages déjà gardés)
     $rules = []; $rawRules = dgo_scalar($q, 'rules');
     if ($rawRules !== '') {
-        if (strlen($rawRules) > 20000) { dgo_bad('Trop de critères.'); }
-        $dec = json_decode($rawRules, true); if (!is_array($dec)) { dgo_bad('Critères de mauvaise forme.'); }
-        if (!function_exists('my_list_clean_definition')) { require_once __DIR__ . '/my_lists.php'; }
-        $rules = array_slice(my_list_clean_definition(['rules' => array_slice(array_values($dec), 0, 30), 'match' => dgo_scalar($q, 'match')], 'persons')['rules'], 0, 30);
+        if (!function_exists('criteria_clean')) { require_once __DIR__ . '/my_lists.php'; }
+        [$rules] = criteria_clean($rawRules, dgo_scalar($q, 'match'));
     }
     return ['what' => $what, 'by' => $by, 'series' => $series, 'unit' => $unit, 'value' => $value, 'limit' => $limit, 'rules' => $rules, 'match' => dgo_scalar($q, 'match') === 'any' ? 'any' : 'all',
         'sort' => dac_enum($q, 'sort', ['', 'big', 'small', 'az', 'za', 'natural'], '', 'Tri inconnu.'),
         'others' => dac_bool($q, 'others', true), 'empty' => dac_bool($q, 'empty', false), 'distinct' => dac_bool($q, 'distinct', false),
-        'mval' => trim($mval), 'cert' => $cert, 'out' => dac_enum($q, 'out', ['', 'items'], '', 'Sortie inconnue.'),
+        'mval' => trim($mval), 'cert' => $cert, 'out' => dac_enum($q, 'out', ['', 'items', 'ids'], '', 'Sortie inconnue.'),
         'opts' => dgo_clean($q)];
 }
 
@@ -201,6 +200,12 @@ function diagram_app_count(PDO $pdo, array $q): array
     if ($c['rules']) { // « ＋ Critère » : les personnes qui répondent aux critères, croisées avec le groupe
         $ruleIds = dac_rule_ids($pdo, $c['rules'], $c['match']);
         $keep = $keep === null ? $ruleIds : array_intersect_key($keep, $ruleIds);
+    }
+    if ($c['out'] === 'ids') { // les personnes du groupe et des critères, pour les panneaux qui comptent sur l'arbre (ext.criteria.ids) ; en consultation, jamais une fiche cachée
+        $kiosk = function_exists('kiosk_state') && !empty(kiosk_state()['on']); $hid = [];
+        if ($kiosk) { require_once __DIR__ . '/cartes_plus.php'; if (!function_exists('gedcom_share_hidden')) { require_once __DIR__ . '/gedcom.php'; } $hid = cp_hidden($pdo); }
+        $ids = $keep === null ? null : array_values(array_filter(array_map('intval', array_keys($keep)), static fn($id) => !isset($hid[$id])));
+        return ['ids' => $ids, 'all' => $keep === null, 'n' => $ids === null ? null : count($ids), 'ms' => (int) round((microtime(true) - $t0) * 1000)];
     }
     $branch = [];
     if ($by === 'branch' || $c['series'] === 'branch') { foreach (dgn_sosa($pdo, dgn_root($pdo, $o['root']), 30, 120000) as $s => $id) { if ($s > 1 && !isset($branch[$id])) { $branch[$id] = (($s >> (strlen(decbin($s)) - 2)) & 1) === 0 ? 'Côté père' : 'Côté mère'; } } }
@@ -402,14 +407,8 @@ function diagram_app_count(PDO $pdo, array $q): array
 /** les personnes qui répondent aux critères « ＋ Critère » (moteur de Mes listes) : id → true */
 function dac_rule_ids(PDO $pdo, array $rules, string $match): array
 {
-    if (!function_exists('my_list_rows_for')) { require_once __DIR__ . '/my_lists.php'; }
-    $res = my_list_rows_for($pdo, ['id' => 0, 'source' => 'persons', 'definition_json' => json_encode(['rules' => $rules, 'match' => $match, 'columns' => ['name']])]);
-    $out = [];
-    foreach ($res['rows'] ?? [] as $r) { // une ligne de liste : key « p:12 » et ses personnes
-        if (preg_match('/^p:(\d+)$/', (string) ($r['key'] ?? ''), $m)) { $out[(int) $m[1]] = true; continue; }
-        foreach ($r['people'] ?? [] as $pp) { $id = (int) ($pp['id'] ?? 0); if ($id > 0) { $out[$id] = true; } }
-    }
-    return $out;
+    if (!function_exists('criteria_person_ids')) { require_once __DIR__ . '/my_lists.php'; }
+    return criteria_person_ids($pdo, $rules, $match); // sans limite (avant : les 3 000 premières lignes de la liste)
 }
 
 /** pour ranger de A à Z sans tenir compte des accents ni des capitales */
