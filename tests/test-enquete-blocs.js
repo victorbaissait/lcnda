@@ -517,6 +517,41 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid, 'sourc
             await p.evaluate(() => { document.documentElement.dataset.theme = 'light'; }); await p.setViewportSize({width: 1440, height: 900});
         });
 
+        await t('🏷 partout : la fiche d’une source (sa cote, reconnue ou non ; « 🏷 Cote… » dans ⋯) et une transcription (cotes connues de son texte)', async () => {
+            await closeDialogs();
+            const ids = JSON.parse(php(`$pdo->exec("INSERT INTO sources(title,text,archive_cote) VALUES('Matricules de Tulle','','gr2c14')"); $a = (int) $pdo->lastInsertId();
+                $pdo->exec("INSERT INTO sources(title,text,archive_cote) VALUES('Papiers DURAND','','Z 99 Q 7')"); $b = (int) $pdo->lastInsertId();
+                act_transcriptions_ensure($pdo); $pdo->exec("INSERT INTO act_transcriptions(title,kind,body,source) VALUES('Conseil de révision LACOMBE','militaire','Voir le registre GR 2 C 14, folio 3, et le 3 E 999 du notaire.','')"); $c = (int) $pdo->lastInsertId();
+                echo json_encode([$a, $b, $c]);`));
+            const openSrc = async id => { if (await p.$('.lp-source [data-lp-back]')) { await p.click('.lp-source [data-lp-back]'); await sleep(400); } await p.evaluate(() => { const A = window.LCNDA_APP; A.state.listType = 'sources_list'; A.setModule('listes'); }); await p.waitForSelector(`[data-lp-src-open="${id}"]`, {timeout: 15000}); await p.click(`[data-lp-src-open="${id}"]`); await p.waitForSelector('.lp-source [name="archive_cote"]'); };
+            // une source dont la cote a sa fiche (écrite autrement) : la puce verte avec le nom de la fiche
+            await openSrc(ids[0]);
+            await p.waitForSelector('.lp-source .lc-cote-field .enq-cote.is-found', {timeout: 10000});
+            assert.strictEqual(await p.$eval('.lp-source .lc-cote-field .enq-cote', b => b.dataset.name), 'Registre matricule MAZAUD');
+            await p.click('.lp-source .lc-cote-field .enq-cote'); await appMenu();
+            let txt = await p.evaluate(() => [...document.querySelectorAll('.ui-actmenu')].filter(m => m.getBoundingClientRect().width).pop().textContent);
+            assert.match(txt, /Registre matricule MAZAUD/); assert.match(txt, /🧺/); assert.match(txt, /📎/); await p.keyboard.press('Escape'); await sleep(200);
+            // une source dont la cote n'a pas de fiche : reconnue par sa source ; « Fiche de la cote… » pour en faire une ; « 🏷 Cote… » dans le ⋯
+            await openSrc(ids[1]);
+            await p.waitForSelector('.lp-source .lc-cote-field .enq-cote[data-enq-cote="Z 99 Q 7"]', {timeout: 10000});
+            await p.waitForFunction(() => document.querySelector('.lp-source .lc-cote-field .enq-cote')?.dataset.name === 'Papiers DURAND', null, {timeout: 10000});
+            await p.click('.lp-source .lc-cote-field .enq-cote'); await appMenu();
+            txt = await p.evaluate(() => [...document.querySelectorAll('.ui-actmenu')].filter(m => m.getBoundingClientRect().width).pop().textContent);
+            assert.match(txt, /Fiche de la cote…/); assert.match(txt, /Ouvrir la source « Papiers DURAND »/); await p.keyboard.press('Escape'); await sleep(200);
+            await p.waitForSelector('.lp-source .ui-ph-menu [data-lc-cote-open]', {state: 'attached', timeout: 10000});
+            await p.click('.lp-source details.ui-ph-more > summary'); await appMenu(); await pickApp(/Cote…/);
+            await p.waitForSelector('dialog.enq-cote-dlg[open]'); assert.strictEqual(await p.inputValue('dialog.enq-cote-dlg [name=cote]'), 'Z 99 Q 7');
+            await p.fill('dialog.enq-cote-dlg [name=title]', 'Papiers de la famille DURAND'); await p.click('dialog.enq-cote-dlg [data-ok]');
+            await p.waitForFunction(() => document.querySelector('.lp-source .lc-cote-field .enq-cote')?.dataset.name === 'Papiers de la famille DURAND', null, {timeout: 10000});
+            assert.strictEqual((await api('enquetes_plus', {op: 'cote_get', cote: 'z99q7'})).record.source_id, ids[1], 'la fiche est reliée à la source');
+            // une transcription : la bande des cotes connues (pas « 3 E 999 », inconnue, dans un texte libre)
+            await p.evaluate(id => window.LCNDA_EXT.openActTranscriber({id, onSaved: () => {}, onClose: () => {}}), ids[2]);
+            await p.waitForSelector('dialog.h-tx-dlg[open] .lc-cote-strip .enq-cote.is-found', {timeout: 15000});
+            const strip = await p.$$eval('dialog.h-tx-dlg[open] .lc-cote-strip .enq-cote', l => l.map(b => [b.dataset.enqCote, b.dataset.name]));
+            assert.deepStrictEqual(strip, [['GR 2 C 14', 'Registre matricule MAZAUD']]);
+            await closeDialogs();
+        });
+
         /* ═════════ 🖌 cadres (heritage-cadres.js) ═════════ */
         await t('🖌 cadres : un bloc et une section (« Cadre autour : oui »), gardés au rechargement, ↶, imprimés ; une valeur piégée refusée', async () => {
             await closeDialogs(); await openInv(ID.inv); await organise();

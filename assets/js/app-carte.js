@@ -362,7 +362,7 @@ return `<button type="button" data-open-person="${item.person_id||''}"><span>${e
         $('#map-lin-label')?.addEventListener('change',e=>linSet({label:Number(e.target.value)||0}));
         const critHost=$('#map-crit');
         if(critHost&&window.LCNDA_EXT?.criteria){const C=window.LCNDA_EXT.criteria,st=state._mapCritFocus;state._mapCritFocus=null;state._mapCritHist=state._mapCritHist||[];
-            C.mount(critHost,{value:lineage().crit||{match:'all',rules:[]},history:state._mapCritHist,onChange:v=>{setLineage({...lineage(),crit:v});clearTimeout(state._mapCritT);state._mapCritT=setTimeout(()=>{state._mapCritFocus=C.focusOf(critHost);reload();},450);}});
+            C.mount(critHost,{value:lineage().crit||{match:'all',rules:[]},history:state._mapCritHist,onChange:v=>{setLineage({...lineage(),crit:v});clearTimeout(state._mapCritT);state._mapCritT=setTimeout(()=>{if(state.module!=='carte')return;state._mapCritFocus=C.focusOf(critHost);reload();},450);}});
             C.refocus(critHost,st);}
         $('#map-goto')?.addEventListener('picker-change',e=>{const it=e.detail?.item;if(it&&!it.free&&Number(it.id))goToPlace(Number(it.id),it.title||'');});
         $('#map-export')?.addEventListener('click',()=>openMapExport());

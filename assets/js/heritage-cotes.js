@@ -39,7 +39,7 @@
         const k = Object.keys(await known()).filter(x => x.length >= 3).sort((a, b) => b.length - a.length).slice(0, 1500);
         if (!k.length || !root.isConnected) return 0;
         const re = new RegExp(`(?<![\\p{L}\\p{N}])(?:${k.map(flex).join('|')})(?![\\p{L}\\p{N}])`, 'giu');
-        const skip = 'button, a, input, textarea, select, option, script, style, [contenteditable], .enq-cote, .enq-blk-tools, .enq-orgbar, .page-header, .enq-editor, .enq-pop';
+        const skip = 'button, a, input, textarea, select, option, script, style, [contenteditable], .enq-cote, .enq-blk-tools, .enq-orgbar, .page-header, .enq-editor, .ui-actmenu, .lc-cote-field, .lc-cote-strip';
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n => (n.nodeValue.trim().length >= 3 && !n.parentElement?.closest(skip) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT)});
         const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
         let n = 0;
@@ -232,6 +232,98 @@
         if (UI().openExportDialog) return UI().openExportDialog({title: T('Exporter les cotes'), defaultName: 'cotes', quality: false, formats: [{id: 'csv', label: T('📊 Tableau CSV'), hint: T('pour un tableur'), ext: 'csv', run: async o => save(o.filename || 'cotes.csv')}]});
         save('cotes.csv');
     }
+    /* ═════════ 🏷 partout ailleurs : les cotes reconnues dans les écrans de l'app (sans toucher leurs fichiers) ═════════
+     * - texte libre (fiche d'une source, en-tête d'un recueil, fiche d'une personne, fiches thématiques, documents) : seulement les cotes
+     *   déjà connues (une fiche de cote, une source, un recueil), pour ne jamais prendre « 3 E 12 » d'une phrase pour une cote ;
+     * - champs qui SONT une cote (sources.archive_cote, la cote d'un média, la source d'une transcription) : la puce, même inconnue
+     *   (son menu propose alors « ✎ Fiche de la cote… ») ; une transcription (son texte et sa référence) : la bande « 🏷 Cotes de ce texte »
+     *   sous le texte, cotes connues seulement. */
+    const hits = new Map(); let hitsAt = 0;
+    const chipHtml = c => `<button type="button" class="enq-cote lc-cote" data-enq-cote="${esc(c)}" title="${esc(T('Cote d’archives : clique pour la retrouver ou la chercher'))}">🏷 ${esc(c)}</button>`;
+    /** ce que la base sait de chaque 🏷 de root : en vert, avec son nom (comme sur la page d'une enquête) */
+    async function resolve(root) {
+        const els = [...root.querySelectorAll('[data-enq-cote]')]; if (!els.length) return;
+        if (Date.now() - hitsAt > 60000) { hits.clear(); hitsAt = Date.now(); }
+        const want = [...new Set(els.map(b => b.dataset.enqCote))].filter(c => !hits.has(c));
+        if (want.length) { try { const r = await get('cotes', {cotes: want.join('|')}); want.forEach(c => hits.set(c, (r.found || {})[c] || null)); } catch (_) { return; } }
+        els.forEach(b => {
+            const hit = hits.get(b.dataset.enqCote); b.classList.toggle('is-found', !!hit); if (!hit) { delete b.dataset.name; return; }
+            const name = nameOf(hit); if (name) b.dataset.name = name.length > 40 ? name.slice(0, 39) + '…' : name;
+            b.title = (hit.record ? T('Fiche de la cote : {t}', {t: name || hit.record.cote}) : hit.source ? T('Dans ta base : la source « {t} »', {t: hit.source.title}) : T('Dans ta base : le recueil « {t} »', {t: hit.recueil?.title || ''})) + (hit.service ? ` · ${hit.service.name}` : '');
+        });
+    }
+    /** decorate(root) : les cotes connues du texte de root deviennent des 🏷 ; fields : les champs « cote » (une puce à côté, même inconnue) */
+    async function decorate(root, {fields = []} = {}) {
+        if (!root || root.closest?.('.investigation-detail')) return; // la page d'une enquête a les siennes (heritage-enquete-perso.js)
+        try { await mark(root); } catch (_) {}
+        fields.forEach(inp => fieldChip(inp));
+        await resolve(root);
+    }
+    /** un champ qui est une cote : sa puce juste après (mise à jour quand on le change) */
+    function fieldChip(inp) {
+        if (!inp || !inp.isConnected) return;
+        let box = inp.nextElementSibling?.matches?.('.lc-cote-field') ? inp.nextElementSibling : null;
+        const v = String(inp.value || inp.textContent || '').trim();
+        if (!box) { box = document.createElement('span'); box.className = 'lc-cote-field'; inp.after(box); inp.addEventListener('change', () => { fieldChip(inp); resolve(box); }); }
+        if (box.dataset.v === v) return; box.dataset.v = v;
+        box.innerHTML = key(v).length >= 2 ? chipHtml(v) : '';
+    }
+    const SCOPES = ['.lp-source', '.h-rc-one > .page-header', '.h-fi .h-fi-text', '.h-fi .h-fi-quote', '.h-fi .h-fi-dates', '.person-page', '[data-cote-scan]'];
+    const FIELDS = ['.lp-source [name="archive_cote"]', '[name="document_reference"]'];
+    let scanT = 0, scanning = false, gen = 0; const seen = new WeakMap();
+    async function scan() {
+        if (scanning) return; scanning = true;
+        try {
+            const ws = document.getElementById('workspace');
+            const roots = [...document.querySelectorAll(SCOPES.map(x => `#workspace ${x}, dialog[open] ${x}`).join(', '))].filter(r => !r.closest('.investigation-detail'));
+            const fields = [...document.querySelectorAll(FIELDS.join(', '))].filter(f => f.isConnected && !f.closest('.investigation-detail'));
+            const kv = Object.keys(await known()).length;
+            for (const r of roots) { const sig = `${gen}:${kv}:${r.textContent.length}`; if (seen.get(r) === sig) continue; await decorate(r); seen.set(r, `${gen}:${kv}:${r.textContent.length}`); } // rien de nouveau dans ce morceau : on ne relit pas
+            fields.forEach(fieldChip); for (const f of fields) { const box = f.nextElementSibling; if (box?.matches('.lc-cote-field')) await resolve(box); }
+            document.querySelectorAll('dialog.h-tx-dlg[open]').forEach(txStrip);
+            sourceMenu(ws);
+        } finally { scanning = false; }
+    }
+    const later = () => { clearTimeout(scanT); scanT = setTimeout(scan, 350); };
+    const rescan = () => { gen++; hits.clear(); forget(); document.querySelectorAll('.lc-cote-field').forEach(x => { delete x.dataset.v; }); later(); };
+    new MutationObserver(muts => { if (muts.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && !n.matches?.('.enq-cote, .lc-cote-field, .lc-cote-strip') && !n.closest?.('.ui-actmenu, .ui-toast')))) later(); })
+        .observe(document.documentElement, {childList: true, subtree: true});
+    /** 📜 une transcription : les cotes connues de son texte (et celle de sa source), sous le texte */
+    async function txStrip(dlg) {
+        const area = dlg.querySelector('[data-tx-body]'); if (!area) return;
+        let strip = dlg.querySelector('.lc-cote-strip');
+        const draw = async () => {
+            const kn = await known(), text = `${area.value || ''}\n${dlg.querySelector('[data-tx="source"]')?.value || ''}`; // le texte et sa « source » (référence libre)
+            const found = new Map();
+            Object.entries(kn).forEach(([k, v]) => { if (k.length >= 3 && new RegExp(`(?<![\\p{L}\\p{N}])${flex(k)}(?![\\p{L}\\p{N}])`, 'iu').test(text)) found.set(k, v.cote); });
+            if (!strip) { strip = document.createElement('div'); strip.className = 'lc-cote-strip'; strip.setAttribute('aria-label', T('Cotes de ce texte')); (dlg.querySelector('[data-tx-editor]') || area).after(strip); }
+            const sig = [...found.values()].join('|'); if (strip.dataset.sig === sig) return; strip.dataset.sig = sig;
+            strip.innerHTML = found.size ? `<span class="muted">🏷 ${esc(T('Cotes de ce texte'))} :</span> ${[...found.values()].map(chipHtml).join(' ')}` : '';
+            await resolve(strip);
+        };
+        if (!area.dataset.lcCotes) { area.dataset.lcCotes = '1'; let t = 0; const soon = () => { clearTimeout(t); t = setTimeout(draw, 600); }; area.addEventListener('input', soon); dlg.querySelector('[data-tx="source"]')?.addEventListener('input', soon); }
+        await draw();
+    }
+    /** 📚 la fiche d'une source : « 🏷 Cote… » dans son ⋯ (ouvrir ou faire la fiche de sa cote) */
+    function sourceMenu(ws) {
+        const page = ws?.querySelector('.lp-source'); if (!page) return;
+        const menu = page.querySelector('.ui-ph-menu'); if (!menu || menu.querySelector('[data-lc-cote-open]')) return;
+        menu.insertAdjacentHTML('afterbegin', `<button type="button" data-lc-cote-open>🏷 ${esc(T('Cote…'))}</button>`);
+    }
+    // un clic sur une 🏷 hors de la page d'une enquête : le même menu ; « 🏷 Cote… » d'une source
+    document.addEventListener('click', ev => {
+        const op = ev.target.closest?.('[data-lc-cote-open]');
+        if (op) {
+            ev.preventDefault(); const page = op.closest('.lp-source') || document.querySelector('#workspace .lp-source');
+            const c = page?.querySelector('[name="archive_cote"]')?.value?.trim() || '', title = page?.querySelector('[name="title"]')?.value?.trim() || '';
+            if (!c && kiosk()) return toast(T('Cette source n’a pas de cote.'));
+            return openRecord(c, {after: rescan}).then(dlg => { if (dlg && !c) { const f = dlg.querySelector('[name="title"]'); if (f && !f.value) f.value = title; } });
+        }
+        const b = ev.target.closest?.('.enq-cote[data-enq-cote]'); if (!b || b.closest('.investigation-detail')) return;
+        ev.preventDefault(); ev.stopPropagation();
+        menu(b, b.dataset.enqCote, hits.get(b.dataset.enqCote), {after: rescan});
+    }, true);
+
     ext.lists[LIST] = token => renderList(token);
-    ext.cotes = {menu, openRecord, known, mark, key, forget, STATES, TYPES};
+    ext.cotes = {menu, openRecord, known, mark, key, forget, decorate, resolve, chip: chipHtml, STATES, TYPES};
 })();

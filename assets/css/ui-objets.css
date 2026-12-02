@@ -133,7 +133,8 @@ input.ui-ob-lname:focus{border:2px solid var(--blue,#0066cc);background:var(--wh
 :root[data-theme="dark"] .vx-dlg .vx-layers .vx-layer.is-layer,:root[data-theme="dark"] .vx-dlg .vx-layers .vx-layer.is-active{background:#2c3036}
 :root[data-theme="dark"] .vx-dlg .vx-layers .vx-layer input{color:#e8e8e8}
 :root[data-theme="dark"] .vx-dlg .vx-layers .vx-layer button:hover{background:#1e1e1e;border-color:#e8e8e8}
-@media (max-width:640px){.vx-dlg .vx-layers .vx-layer{min-height:40px}.vx-dlg .vx-layers .vx-layer button{width:32px;height:32px}}
+@media (max-width:640px){.vx-dlg .vx-layers .vx-layer{min-height:40px}.vx-dlg .vx-layers .vx-layer button{width:24px;height:32px}.vx-dlg .vx-layers{overflow-x:auto}}
+:root[data-theme="dark"] .vx-dlg .vx-layers .vx-layer button{background:transparent;color:#e8e8e8}
 /* 🖼 Retouche photo (heritage-studio.js : onglet 🗂) */
 .h-rt-layers li{border-radius:0;border-color:var(--line-color,#d6d6d6)}
 .h-rt-layers li.is-active{border:2px solid var(--ink,#080808);box-shadow:inset 4px 0 0 var(--blue,#0066cc);background:var(--blue-soft,#eaf2ff)}

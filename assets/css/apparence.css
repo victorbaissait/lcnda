@@ -26,6 +26,7 @@
 .lc-hh-order .order-row > b, .lc-shapes .order-row > b { flex: 1 1 140px; min-width: 0; text-align: left; overflow-wrap: anywhere; }
 .lc-hh-order .order-row > .page-actions, .lc-shapes .order-row > .page-actions { margin-left: auto; flex-wrap: wrap; gap: 4px; }
 /* Bouton / Dans ⋯ / Caché : un choix sur chaque ligne (passe sous le nom quand c'est étroit) */
+.lc-hh-order .order-row > b { text-align: left !important; }
 .lc-hh-order .order-row > b small { display: block; font-weight: 400; }
 .lc-hh-seg { grid-template-columns: repeat(3, auto); margin: 0; flex: 0 0 auto; }
 .lc-hh-seg button { min-height: 32px; padding: 0 10px; white-space: nowrap; }

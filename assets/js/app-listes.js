@@ -239,7 +239,7 @@
         // « ＋ Ajouter un critère » (liste Personnes) : le composant commun, à côté des filtres de la barre ; gardé dans les réglages de l'écran
         if(type==='persons'&&bar&&window.LCNDA_EXT?.criteria){const host=document.createElement('details');host.className='list-crit';const cv=state.listPersonsCrit,n=(cv?.rules||[]).length;host.open=n>0;
             host.innerHTML=`<summary>${escapeHtml(i18n('＋ Ajouter un critère'))}${n?` <b class="ui-listbar-n">${n}</b>`:''}</summary><div data-list-crit></div>`;bar.after(host);let t=0;state._listCritHist=state._listCritHist||[];
-            window.LCNDA_EXT.criteria.mount(host.querySelector('[data-list-crit]'),{value:cv||{match:'all',rules:[]},history:state._listCritHist,onChange:v=>{state.listPersonsCrit=v.rules.length?v:null;try{persistUiState();}catch(_){}clearTimeout(t);t=setTimeout(()=>reloadNow(),450);}});}
+            window.LCNDA_EXT.criteria.mount(host.querySelector('[data-list-crit]'),{value:cv||{match:'all',rules:[]},history:state._listCritHist,onChange:v=>{state.listPersonsCrit=v.rules.length?v:null;try{persistUiState();}catch(_){}clearTimeout(t);t=setTimeout(()=>{if(state.module==='listes'&&state.listType==='persons'&&host.isConnected)reloadNow();},450);}});}
         const setListCount=t=>{if(bar?.setCount)bar.setCount(t);}; // K5 : le nombre dans la barre H10, pas dans le titre
         const params=(extra={})=>listParams(type,bar,{effectiveListSosaRootId,...extra});
         try{data=await api('list',params(),{signal:listControllerSignal()});}catch(error){if(error.name==='AbortError')return;throw error;}

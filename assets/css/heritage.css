@@ -470,8 +470,20 @@ mark.h-htr-unsure.is-fixed{background:transparent;box-shadow:inset 0 -2px #2e854
 .h-crit-list:empty{display:none}
 .h-crit-list .h-lr-row{margin:0}
 .h-crit-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
-.h-crit-add{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:.92em;min-width:0}
-.h-crit-add select{max-width:100%;min-width:0}
+.h-crit-add{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:.92em;min-width:0;max-width:100%}
+.h-crit .h-crit-add select,.h-crit select[data-crit-add]{flex:1 1 12rem;width:100%;max-width:100%;min-width:0;text-overflow:ellipsis}
+.h-crit,.h-crit-bar,.h-crit-list,.h-crit .h-lr-row{max-width:100%;box-sizing:border-box}
+.h-crit .h-lr-row select:not([multiple]),.h-crit .h-lr-row input:not([type=checkbox]):not([type=radio]){max-width:100%;min-width:0}
+.h-crit .h-lr-row>strong{min-width:0;overflow-wrap:anywhere}
+/* le menu des champs en feuille en bas (petit écran) */
+.h-crit-sheet-bg{position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
+.h-crit-sheet{width:100%;max-width:560px;max-height:72vh;display:flex;flex-direction:column;background:var(--card-bg,#fff);color:inherit;border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.25);padding:8px 12px calc(12px + env(safe-area-inset-bottom,0px))}
+.h-crit-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0 8px}
+.h-crit-sheet-list{overflow:auto;min-height:0}
+.h-crit-sheet-list h4{margin:10px 0 4px;font-size:.8em;text-transform:uppercase;letter-spacing:.04em;opacity:.7}
+.h-crit-sheet-it{display:block;width:100%;text-align:left;padding:10px 8px;border:0;border-bottom:1px solid var(--line-color);background:none;color:inherit;font:inherit;cursor:pointer}
+.h-crit-sheet-it:focus-visible,.h-crit-sheet-it:hover{background:rgba(37,99,201,.08)}
+:root[data-theme="dark"] .h-crit-sheet{background:#1f2328;color:#e8eaed}
 .h-crit-panel{display:grid;gap:6px;margin:8px 0;padding:8px 10px;border:1px dashed var(--line-color);min-width:0}
 .h-crit-note{margin:0;font-size:.85em}
 .h-lr-group{flex:1 1 160px;font-size:.9em;min-width:0}

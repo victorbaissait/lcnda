@@ -3164,6 +3164,22 @@
         root._crit = api0;
         return api0;
     }
+    /* ＋ Ajouter un critère sur un petit écran : le menu des champs s'ouvre en feuille en bas (comme les autres menus), pas en liste qui déborde */
+    const CRIT_NARROW = '(max-width: 600px)';
+    function critSheet(sel) {
+        document.querySelector('.h-crit-sheet-bg')?.remove();
+        const bg = document.createElement('div'); bg.className = 'h-crit-sheet-bg';
+        const groups = [...sel.querySelectorAll('optgroup')].map(g => `<h4>${esc(g.label)}</h4>${[...g.querySelectorAll('option')].map(o => `<button type="button" class="h-crit-sheet-it" data-v="${esc(o.value)}">${esc(o.textContent)}</button>`).join('')}`).join('');
+        bg.innerHTML = `<div class="h-crit-sheet" role="dialog" aria-modal="true" aria-label="${esc(i18n('＋ Ajouter un critère'))}"><div class="h-crit-sheet-head"><strong>${esc(i18n('＋ Ajouter un critère'))}</strong><button type="button" class="icon-button" data-x aria-label="${esc(i18n('Fermer'))}">×</button></div><div class="h-crit-sheet-list">${groups}</div></div>`;
+        document.body.append(bg);
+        const close = (v = '') => { bg.remove(); sel.focus(); if (v) { sel.value = v; sel.dispatchEvent(new Event('change', {bubbles: true})); } };
+        bg.addEventListener('click', e => { const it = e.target.closest('[data-v]'); if (it) return close(it.dataset.v); if (e.target === bg || e.target.closest('[data-x]')) close(); });
+        bg.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); close(); } });
+        requestAnimationFrame(() => bg.querySelector('.h-crit-sheet-it')?.focus());
+    }
+    const critNarrow = () => !!window.matchMedia?.(CRIT_NARROW).matches;
+    document.addEventListener('mousedown', e => { const sel = e.target?.closest?.('.h-crit [data-crit-add]'); if (!sel || !critNarrow()) return; e.preventDefault(); critSheet(sel); }, true);
+    document.addEventListener('keydown', e => { const sel = e.target?.closest?.('.h-crit [data-crit-add]'); if (!sel || !critNarrow() || !['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(e.key)) return; e.preventDefault(); critSheet(sel); }, true);
     /** pour une page redessinée à chaque changement (Graphiques, Carte…) : où était le focus dans le bloc, et l'y remettre */
     const critFocusOf = el => { const a = document.activeElement; if (!el || !a || !el.contains(a)) return null; const row = a.closest('[data-lr-i]');
         return {i: row?.dataset.lrI ?? null, f: a.dataset?.lr || '', add: a.matches('[data-crit-add]'), undo: a.matches('[data-crit-undo]'), s: typeof a.selectionStart === 'number' ? a.selectionStart : null}; };
