@@ -2117,7 +2117,7 @@
                 b = await pageArea({ask: false}); if (b === false) b = null;
                 const img = await areaB64(b, {max: 2200, mode: ext.txActe?.imageMode?.() || 'auto'}); // 🖼 l'image choisie dans la fenêtre
                 const lines = knownLines(b); // 🔁 bornée (lignes attendues, temps maximum choisi dans la fenêtre)
-                if (!R.stop) { const r = await post('tx_deep_read', {model: R.model, language: R.lang, image_b64: img, time_limit: ext.txActe?.timeLimit?.() || 0, ...(lines ? {lines} : {}), ...(R.ctx ? {context: R.ctx} : {})}); R.job = r.result.id; } // 🧠 « Aider l'IA »
+                if (!R.stop) { const r = await post('tx_deep_read', {model: R.model, language: R.lang, image_b64: img, time_limit: ext.txActe?.timeLimit?.() || 0, ...(lines ? {lines} : {}), ...(R.ctx ? {context: R.ctx} : {}), ...(ext.txConsigne?.text() ? {consigne: ext.txConsigne.text()} : {})}); R.job = r.result.id; } // 🧠 « Aider l'IA »
                 // ■ Arrêter : la lecture en cours s'arrête et rend le texte déjà lu (gardé pour cette page) ; on l'attend quelques secondes
                 for (let waited = 0; R.job;) { await new Promise(res => setTimeout(res, 900));
                     const j = await api('tx_deep_job', {id: R.job}); if (j.state === 'running') { if (R.stop && ++waited > 12) break; continue; }

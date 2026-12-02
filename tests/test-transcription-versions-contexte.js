@@ -151,6 +151,33 @@ echo json_encode(['g' => $g, 'c' => $c]);`, { TX_BODY: BODY, TX_ZONES: JSON.stri
         await p.waitForFunction(() => /Catherine LACOMBE/.test(document.querySelector('dialog[open] [data-ia-sent]')?.textContent || '') && /célibataire/.test(document.querySelector('dialog[open] [data-ia-sent]').textContent), null, { timeout: 10000 });
         out.sentShown = await p.evaluate(() => document.querySelector('dialog[open] [data-ia-sent]').textContent);
         out.iaCount = await p.evaluate(() => document.querySelector('dialog[open] [data-ia-count]').textContent);
+        /* ⚙️ option avancée : la consigne envoyée à l'IA (modifier, enregistrer sous un nom, réinitialiser, revenir à l'origine, supprimer ↶) */
+        const D2 = 'dialog[open] [data-ia]';
+        const sentNow = () => p.evaluate(() => document.querySelector('dialog[open] [data-ia-sent]').textContent);
+        const typeCs = v => p.evaluate(v => { const t = document.querySelector('dialog[open] [data-ia-cs-text]'); t.focus(); t.value = v; t.dispatchEvent(new Event('input', {bubbles: true})); t.blur(); }, v);
+        const csState = () => p.evaluate(() => { const b = document.querySelector('dialog[open] [data-ia]'), pick = b.querySelector('[data-ia-cs-pick]');
+            return {text: b.querySelector('[data-ia-cs-text]').value, opts: [...pick.options].map(o => o.textContent), val: pick.value, state: b.querySelector('[data-ia-advstate]').textContent,
+                dis: Object.fromEntries([...b.querySelectorAll('[data-ia-cs]')].map(x => [x.dataset.iaCs, x.disabled])), stored: JSON.parse(localStorage.getItem('genealogie-tx-consignes') || 'null')}; });
+        await p.evaluate(() => { document.querySelector('dialog[open] [data-ia-adv]').open = true; });
+        await p.waitForFunction(() => /Tu es paléographe/.test(document.querySelector('dialog[open] [data-ia-cs-text]')?.value || ''), null, {timeout: 10000});
+        out.cs0 = await csState();
+        const MINE = out.cs0.text + '\n- Consigne d’essai : garde les ſ longs tels quels.';
+        await typeCs(MINE); await p.waitForFunction(() => /ſ longs/.test(document.querySelector('dialog[open] [data-ia-sent]').textContent), null, {timeout: 10000});
+        out.cs1 = await csState(); out.sent1 = await sentNow();
+        await p.click(`${D2} [data-ia-cs="reset"]`); await p.waitForFunction(() => !/ſ longs/.test(document.querySelector('dialog[open] [data-ia-sent]').textContent), null, {timeout: 10000});
+        out.cs2 = await csState(); out.sent2 = await sentNow();
+        await typeCs(MINE); await sleep(400);
+        await p.fill(`${D2} [data-ia-cs-name]`, 'Garder les ſ'); await p.click(`${D2} [data-ia-cs="saveas"]`); await sleep(500);
+        out.cs3 = await csState();
+        await p.selectOption(`${D2} [data-ia-cs-pick]`, ''); await sleep(500); out.cs4 = await csState(); out.sent4 = await sentNow();
+        await p.selectOption(`${D2} [data-ia-cs-pick]`, out.cs3.val); await p.waitForFunction(() => /ſ longs/.test(document.querySelector('dialog[open] [data-ia-sent]').textContent), null, {timeout: 10000});
+        out.cs5 = await csState(); await shot('aider-ia-consigne.png');
+        // 🗑 supprimer, puis ↶ Annuler : elle revient
+        await p.click(`${D2} [data-ia-cs="del"]`); await sleep(400); out.cs6 = await csState();
+        out.csUndo = await p.evaluate(() => { const tt = [...document.querySelectorAll('.ui-toast, .toast')].filter(x => /Consigne supprimée/.test(x.textContent)).at(-1); const b = tt && [...tt.querySelectorAll('button')].find(x => /Annuler/.test(x.textContent)); if (b) b.click(); return !!b; }); await sleep(500);
+        out.cs7 = await csState();
+        await p.waitForFunction(() => /ſ longs/.test(document.querySelector('dialog[open] [data-ia-sent]').textContent), null, {timeout: 10000});
+        out.sentShown2 = await sentNow();
         await p.evaluate(() => document.querySelector('dialog[open] [data-ia]').closest('dialog').querySelector('[type=submit]').click()); // ✨ Lire avec ces indices
         await p.waitForSelector('[data-txa-read]', { timeout: 15000 });
         out.ctxLine = await p.evaluate(() => document.querySelector('[data-txa-ctxline]')?.textContent.replace(/\s+/g, ' ').trim() || '');
@@ -158,6 +185,7 @@ echo json_encode(['g' => $g, 'c' => $c]);`, { TX_BODY: BODY, TX_ZONES: JSON.stri
         await p.evaluate(() => document.querySelector('[data-txa-read]').click());
         await p.waitForFunction(() => document.querySelector('[data-txa-t="deep"]') && !document.querySelector('[data-txa-read]').disabled, null, { timeout: 30000 });
         out.prompts = prompts.slice();
+        await p.evaluate(() => localStorage.removeItem('genealogie-tx-consignes')); // la suite : la consigne d'origine
         await p.evaluate(() => document.querySelector('[data-txa-deep]').closest('dialog').close()); await sleep(1200);
 
         /* ─── 1. 🕘 la bande « Versions » ─── */
@@ -334,8 +362,21 @@ echo json_encode(['g' => $g, 'c' => $c]);`, { TX_BODY: BODY, TX_ZONES: JSON.stri
             const s = out.sentShown; assert.match(s, /Document : Acte de notoriété de Gaspard MAZAUD — Acte de notoriété \(12 oct\. 1813, Treignac\)/); assert.match(s, /De quoi il parle : Acte de notoriété de Gaspard MAZAUD pour prouver qu’il est célibataire/);
             assert.match(s, /- mariage connu : Gaspard MAZAUD × Catherine LACOMBE, 1813, Treignac/); assert.match(s, /- façons d’écrire : MAZAUD, Mazaud, Mazaut/); assert.match(s, /- pourquoi cet acte : remplacer un acte de naissance perdu/);
             assert.match(s, /N'ajoute jamais un nom/); assert.match(s, /marque-le \[\?\] même s'il ressemble à un indice/); assert.doesNotMatch(s, /cultivateur|Pierre LACOMBE et Marie/); }],
-        ['🧠 les indices partent dans la consigne de l’IA (le faux Ollama reçoit exactement le texte montré)', () => {
-            assert.equal(out.prompts.length, 1); assert.equal(out.prompts[0], out.sentShown); assert.match(out.prompts[0], /Tu es paléographe/);
+        ['⚙️ option avancée : la consigne d’origine montrée (« {langue} »), modifiée → le texte envoyé change ; ↺ Réinitialiser la remet', () => {
+            assert.match(out.cs0.text, /^Tu es paléographe/); assert.match(out.cs0.text, /\(langue : \{langue\}\)/); assert.equal(out.cs0.val, ''); assert.equal(out.cs0.state, '');
+            assert.deepEqual([out.cs0.dis.save, out.cs0.dis.del, out.cs0.dis.reset, out.cs0.dis.orig], [true, true, true, true]);
+            assert.match(out.sent1, /^Tu es paléographe[\s\S]*langue : français[\s\S]*ſ longs[\s\S]*Ce que l'on sait déjà[\s\S]*N'ajoute jamais un nom/, 'la consigne à soi, puis ce que l’on sait (et la règle) après');
+            assert.match(out.cs1.state, /modifiée.*non enregistrée/); assert.equal(out.cs1.dis.reset, false);
+            assert.equal(out.cs2.text, out.cs0.text); assert.equal(out.sent2, out.sentShown, '↺ : exactement le texte d’origine'); }],
+        ['⚙️ « Enregistrer sous ce nom », choisir « Consigne d’origine » puis la sienne ; 🗑 Supprimer → ↶ Annuler la rend ; retenue dans les réglages', () => {
+            assert.deepEqual(out.cs3.opts, ['Consigne d’origine', 'Garder les ſ']); assert.notEqual(out.cs3.val, ''); assert.match(out.cs3.state, /Garder les ſ/); assert.doesNotMatch(out.cs3.state, /non enregistrée/);
+            assert.equal(out.cs3.stored.list[0].name, 'Garder les ſ'); assert.match(out.cs3.stored.list[0].text, /ſ longs/);
+            assert.equal(out.cs4.val, ''); assert.equal(out.cs4.text, out.cs0.text); assert.equal(out.sent4, out.sentShown, 'l’origine : rien de changé');
+            assert.match(out.cs5.text, /ſ longs/);
+            assert.deepEqual(out.cs6.opts, ['Consigne d’origine']); assert.equal(out.cs6.val, '');
+            assert.equal(out.csUndo, true); assert.deepEqual(out.cs7.opts, ['Consigne d’origine', 'Garder les ſ']); assert.equal(out.cs7.val, out.cs3.val); }],
+        ['🧠 les indices partent dans la consigne de l’IA (le faux Ollama reçoit exactement le texte montré, avec la consigne choisie)', () => {
+            assert.equal(out.prompts.length, 1); assert.equal(out.prompts[0], out.sentShown2); assert.match(out.prompts[0], /Tu es paléographe/); assert.match(out.prompts[0], /ſ longs/);
             assert.match(out.ctxLine, /4 indices cochés/); assert.match(out.headCount, /4/); }],
         ['🕘 la bande « Versions » juste au-dessus de « 📄 Ce texte est celui du document » : ma version, la lecture de l’IA (modèle, date, image), ⧉ Dupliquer', () => {
             const s = out.strip1; assert.equal(s.hidden, false); assert.equal(s.before, true); assert.equal(s.dup, true);
