@@ -520,7 +520,9 @@
             C('color', 'Couleur des traits', 'select', {choices: [['', 'Une seule'], ['from', 'Une par zone de départ']]}), C('lineColor', 'Couleur', 'color', {def: '#b2182b', when: s => !s.o?.color}),
             C('arrow', 'Flèches', 'select', {choices: [['', 'Avec flèches'], ['none', 'Sans flèche']]}), C('lineW', 'Épaisseur des traits', 'range', {min: .3, max: 3, step: .1, def: 1}), PLACE_LABELS, ...mapOpts, ...COMMON],
         sample: () => ({o: {title: i18n('D’où à où : les flux de la famille'), map: 'fr', level: 'dep', source: i18n('Exemple inventé (familles MAZAUD, LACOMBE, DURAND).')}, rows: flowSample()}),
-        fromApp: flowApp, describe: spec => i18n('Flux regroupés : {n}.', {n: pl(rows(spec).length, 'déplacement')})});
+        fromApp: flowApp, describe: spec => i18n('Flux regroupés : {n}.', {n: pl(rows(spec).length, 'déplacement')}),
+        // 🎞 Studio d'animation : le nombre de traits dessinés (les plus forts d'abord), de 1 à 50
+        animParams: [{key: 'top', label: 'Traits dessinés (les plus forts)', min: 1, max: 50, step: 1, default: 10, get: s => (s.o?.top === 'all' ? 50 : optN(s.o || {}, 'top', 10, 1, 50)), apply: (s, v) => ({...s, o: {...(s.o || {}), top: String(Math.round(v))}})}]});
 
     /* ═════════ 🎞 Carte animée ═════════ */
     const WHAT = [['birth', 'Naissances', '#2e7d32', /naiss|bapt|birt|chr|bapm/], ['marr', 'Mariages', '#c2185b', /mari|marr/], ['death', 'Décès', '#37474f', /dec|deat|inhum|buri|mort|crem/], ['resi', 'Domiciles', '#1565c0', /domic|resi|recens|cens/], ['other', 'Autres', '#8d6e63', /./]];
@@ -636,7 +638,11 @@
         options: [REC, C('dotSize', 'Taille des ronds', 'range', {min: .3, max: 3, step: .1, def: 1}), PLACE_LABELS, ...mapOpts, ...COMMON],
         sample: () => ({o: {title: i18n('La famille sur la carte, année après année'), map: 'fr', time: {show: true}, source: i18n('Exemple inventé (familles MAZAUD, LACOMBE, DURAND).')}, rows: animSample()}),
         fromApp: evApp('🎞 Les événements de ta généalogie', 'Les événements placés et datés apparaissent année après année (▶ sous l’aperçu). Export en GIF animé ou en vidéo WebM, fabriqués sur cet ordinateur.'),
-        describe: spec => i18n('Carte animée : {n}.', {n: pl(rows(spec).length, 'événement')})});
+        describe: spec => i18n('Carte animée : {n}.', {n: pl(rows(spec).length, 'événement')}),
+        // 🎞 Studio d'animation (contrat en tête de heritage-anim-render.js) : « Avancée » 0 → 1 = de la première à la dernière année
+        // (o.__year, comme le curseur ▶) ; avec des points ◆, elle prend la main sur l'année de la scène. Une image par pas de 0,5 %.
+        animParams: [{key: 'progress', label: 'Avancée dans les années', min: 0, max: 1, step: .005, default: 0, get: () => NaN,
+            apply: (s, v) => { const [a, b] = animTime.range(s); return Number.isFinite(a) && b > a ? {...s, o: {...(s.o || {}), __year: a + (b - a) * clamp(v, 0, 1)}} : s; }}]});
 
     /* ═════════ « Graphique » : des points de départ tout prêts pour « Depuis l'app » (heritage-diagram-graphique.js, chargé après) ═════════ */
     const PRESETS = {

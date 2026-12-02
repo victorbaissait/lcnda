@@ -190,7 +190,9 @@
             C('dotSize', 'Taille des points', 'range', {min: .3, max: 3, step: .1, def: 1}), C('seed', 'Autre tirage (un mot ou un nombre)', 'text', {ph: '1'}), ...zoneOpts, ...COMMON],
         sample: () => ({o: {title: i18n('Les événements de la famille, en points'), map: 'fr', unit: 1}, rows: EV_SAMPLE()}),
         fromApp: evApp('⁘ Les événements de ta généalogie', 'Chaque événement situé compte dans sa zone. Jamais un vivant ni une fiche confidentielle.', 'Les événements de la famille, en points'),
-        describe: spec => i18n('Semis de points : {n}.', {n: pl(rows(spec).length, 'événement')})});
+        describe: spec => i18n('Semis de points : {n}.', {n: pl(rows(spec).length, 'événement')}),
+        // 🎞 Studio d'animation (contrat en tête de heritage-anim-render.js) : « 1 point = N » (de 1 à 100 ; le tirage reste le même)
+        animParams: [{key: 'unit', label: '1 point =', unit: 'événements', min: 1, max: 100, step: 1, default: 1, get: s => (String(s.o?.unit ?? '').trim() && num(s.o.unit) >= 1 ? Math.min(100, Math.round(num(s.o.unit))) : NaN), apply: (s, v) => ({...s, o: {...(s.o || {}), unit: Math.round(v)}})}]});
 
     /* ═════════ ◎ Courbes de niveau ═════════ */
     /** la densité sur une grille (pixels) : noyau de Gauss de largeur sigma ; le tour de la grille reste à 0 (courbes fermées) */
@@ -281,7 +283,9 @@
             C('ramp', 'Couleurs', 'select', {choices: [['', 'Oranges'], ['rouges', 'Rouges'], ['bleus', 'Bleus'], ['verts', 'Verts'], ['violets', 'Violets']]}), ...mapOpts, ...COMMON],
         sample: () => ({o: {title: i18n('Où se serrent les événements de la famille'), map: 'fr'}, rows: EV_SAMPLE()}),
         fromApp: evApp('◎ Les événements de ta généalogie', 'Leurs lieux donnent la densité. Jamais un vivant ni une fiche confidentielle.', 'Où se serrent les événements de la famille'),
-        describe: spec => i18n('Courbes de niveau : {n}.', {n: pl(rows(spec).length, 'événement')})});
+        describe: spec => i18n('Courbes de niveau : {n}.', {n: pl(rows(spec).length, 'événement')}),
+        // 🎞 Studio d'animation : le lissage en km (5 → 300, pas de 5 km : chaque pas refait la densité)
+        animParams: [{key: 'bw', label: 'Lissage', unit: 'km', min: 5, max: 300, step: 5, default: 30, get: s => (optN(s.o || {}, 'bw', 0, 0, 300) || NaN), apply: (s, v) => ({...s, o: {...(s.o || {}), bw: v}})}]});
 
     /* ═════════ 🌡 Surface lissée ═════════ */
     const ATTR = {death: ['Âge au décès', ' ans', 'bleus'], marriage: ['Âge au mariage', ' ans', 'violets'], signed: ['Part qui savait signer', ' %', 'verts'], children: ['Enfants par couple', '', 'oranges'], '': ['Valeur', '', 'bleus']};

@@ -60,7 +60,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/audit-personnes.css?v=6">
     <link rel="stylesheet" href="assets/css/audit-dashboard.css?v=2">
     <link rel="stylesheet" href="assets/css/audit-options.css?v=3">
-    <link rel="stylesheet" href="assets/css/anim-studio.css?v=3">
+    <link rel="stylesheet" href="assets/css/anim-studio.css?v=4">
     <link rel="stylesheet" href="assets/css/onglets-plus.css?v=3">
     <link rel="stylesheet" href="assets/css/scene.css?v=1">
     <link rel="stylesheet" href="assets/css/oeuvres.css?v=2">
@@ -1571,12 +1571,12 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-prenoms-pays.js?v=5" defer></script>
 <script src="assets/js/heritage-diagram-cartes-plus.js?v=5" defer></script>
 <script src="assets/js/heritage-diagram-cartes-plus2.js?v=7" defer></script><!-- 🗺️ vague 2 : métiers, lignées, aire de vie, parrains, crises -->
-<script src="assets/js/heritage-diagram-cartes-plus3.js?v=4" defer></script><!-- 🗺️ vague 3 : avant / après, petites cartes, pics, pour 1 000 habitants, deux chiffres, grille -->
-<script src="assets/js/heritage-diagram-cartes-plus4.js?v=1" defer></script><!-- 🗺️ vague 4 : mariages, temps de trajet, frontières de l’époque, certitude, flux regroupés, carte animée -->
-<script src="assets/js/heritage-diagram-cartes-plus5.js?v=2" defer></script><!-- 🗺️ vague 5 : prénoms, longévité, sépultures, soldats, vies d’une famille, quartiers, signatures, typographie, communes disparues, saisons, lignes de crête -->
-<script src="assets/js/heritage-diagram-cartes-plus6.js?v=2" defer></script><!-- 🗺️ vague 6 : anamorphoses (formes étirées, réduites sur place, temps de trajet) -->
-<script src="assets/js/heritage-diagram-cartes-plus7.js?v=1" defer></script><!-- 🗺️ vague 7 : semis de points, courbes de niveau, surface lissée, petits graphiques, trois chiffres, zones d’influence, plus présent qu’attendu -->
-<script src="assets/js/heritage-diagram-cartes-plus8.js?v=1" defer></script><!-- 🗺️ vague 8 : précision des lieux, variantes d’un nom, archives disponibles, documents et photos, carte en 3D, flux animés -->
+<script src="assets/js/heritage-diagram-cartes-plus3.js?v=5" defer></script><!-- 🗺️ vague 3 : avant / après, petites cartes, pics, pour 1 000 habitants, deux chiffres, grille -->
+<script src="assets/js/heritage-diagram-cartes-plus4.js?v=2" defer></script><!-- 🗺️ vague 4 : mariages, temps de trajet, frontières de l’époque, certitude, flux regroupés, carte animée -->
+<script src="assets/js/heritage-diagram-cartes-plus5.js?v=3" defer></script><!-- 🗺️ vague 5 : prénoms, longévité, sépultures, soldats, vies d’une famille, quartiers, signatures, typographie, communes disparues, saisons, lignes de crête -->
+<script src="assets/js/heritage-diagram-cartes-plus6.js?v=3" defer></script><!-- 🗺️ vague 6 : anamorphoses (formes étirées, réduites sur place, temps de trajet) -->
+<script src="assets/js/heritage-diagram-cartes-plus7.js?v=2" defer></script><!-- 🗺️ vague 7 : semis de points, courbes de niveau, surface lissée, petits graphiques, trois chiffres, zones d’influence, plus présent qu’attendu -->
+<script src="assets/js/heritage-diagram-cartes-plus8.js?v=2" defer></script><!-- 🗺️ vague 8 : précision des lieux, variantes d’un nom, archives disponibles, documents et photos, carte en 3D, flux animés -->
 <script src="assets/js/heritage-diagram-cartes-plus9.js?v=1" defer></script><!-- 🗺️ vague 9 : carte aux drapeaux, parcours GPS -->
 <script src="assets/js/heritage-diagram-graphique.js?v=14" defer></script>
 <script src="assets/js/heritage-diagram-nouveaux.js?v=6" defer></script>
@@ -1733,9 +1733,9 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-house-equip.js?v=1" defer></script>
 <script src="assets/js/heritage-house-objets.js?v=1" defer></script>
 <script src="assets/js/heritage-frontieres.js?v=2" defer></script>
-<script src="assets/js/heritage-anim-render.js?v=4" defer></script>
+<script src="assets/js/heritage-anim-render.js?v=5" defer></script>
 <script src="assets/js/heritage-anim-export.js?v=2" defer></script>
-<script src="assets/js/heritage-anim-studio.js?v=8" defer></script>
+<script src="assets/js/heritage-anim-studio.js?v=9" defer></script>
 <script src="assets/js/heritage-envoyer.js?v=2" defer></script>
 <script src="assets/js/heritage-dna.js?v=28" defer></script>
 <script src="assets/js/heritage-press-ads.js?v=11" defer></script>

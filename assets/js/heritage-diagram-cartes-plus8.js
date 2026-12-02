@@ -505,7 +505,10 @@
             C('hScale', 'Hauteur des blocs', 'range', {min: .2, max: 3, step: .1, def: 1}), C('ramp', 'Couleurs', 'select', {choices: [['', 'Bleus'], ['verts', 'Verts'], ['oranges', 'Oranges'], ['rouges', 'Rouges']]}),
             C('values', 'Les nombres sur les blocs', 'check', {def: true}), C('placeLabels', 'Nombres écrits', 'select', {choices: [['', 'Les 10 plus hauts'], ['all', 'Tous']]}), ...mapOpts, ...COMMON],
         sample: () => ({o: {title: i18n('La famille en relief'), map: 'fr', level: 'dep', source: DEMO()}, rows: z3Sample()}),
-        fromApp: z3App, describe: spec => i18n('Carte en 3D : {n}.', {n: pl(rows(spec).length, 'ligne')})});
+        fromApp: z3App, describe: spec => i18n('Carte en 3D : {n}.', {n: pl(rows(spec).length, 'ligne')}),
+        // 🎞 Studio d'animation (contrat en tête de heritage-anim-render.js) : on se penche sur la carte, les blocs montent
+        animParams: [{key: 'tilt', label: 'Angle de vue', unit: '°', min: 15, max: 80, step: 1, default: 50, get: s => optN(s.o || {}, 'tilt', 50, 15, 80), apply: (s, v) => ({...s, o: {...(s.o || {}), tilt: v}})},
+            {key: 'hScale', label: 'Hauteur des blocs', min: .2, max: 3, step: .05, default: 1, get: s => clamp(num(s.o?.hScale) || 1, .2, 3), apply: (s, v) => ({...s, o: {...(s.o || {}), hScale: v}})}]});
 
     /* ═════════ ✨ Flux animés ═════════ */
     const LOOP = 4; // secondes pour un tour de l'animation (le GIF boucle sans à-coup)
@@ -660,7 +663,11 @@
             C('density', 'Nombre de billes', 'range', {min: .2, max: 4, step: .1, def: 1}), C('lineW', 'Épaisseur des traits', 'range', {min: .3, max: 3, step: .1, def: 1}),
             C('lineColor', 'Couleur des traits', 'color', {def: '#b2182b'}), C('dotColor', 'Couleur des billes', 'color', {def: '#ffd43b'}), PLACE_LABELS, ...mapOpts, ...COMMON],
         sample: () => ({o: {title: i18n('La famille en mouvement'), map: 'fr', level: 'dep', source: DEMO()}, rows: flowSample()}),
-        fromApp: flowApp, describe: spec => i18n('Flux animés : {n}.', {n: pl(rows(spec).length, 'déplacement')})});
+        fromApp: flowApp, describe: spec => i18n('Flux animés : {n}.', {n: pl(rows(spec).length, 'déplacement')}),
+        // 🎞 Studio d'animation : les billes filent toutes seules (un tour en LOOP secondes, en boucle, aussi dans la vidéo) ;
+        // des points ◆ règlent leur avancée à la main (en tours : 0 → 3 = trois tours). Une image par 1/50 de tour, gardée.
+        animParams: [{key: 'phase', label: 'Avancée des billes', unit: 'tours', min: 0, max: 30, step: .02, wrap: 1, default: 0, auto: {perSecond: 1 / LOOP}, get: () => 0,
+            apply: (s, v) => ({...s, o: {...(s.o || {}), __t: ((Number(v) % 1) + 1) % 1}})}]});
 
     /* ═════════ « Graphique » : des points de départ tout prêts pour « Depuis l'app » (heritage-diagram-graphique.js, chargé après) ═════════ */
     const POPS = [['Toute ma base', {'[data-cq="pop"]': 'all'}], ['Mes ancêtres', {'[data-cq="pop"]': 'anc'}], ['Ma branche paternelle (côté père)', {'[data-cq="pop"]': 'pat'}], ['Ma branche maternelle (côté mère)', {'[data-cq="pop"]': 'mat'}]];

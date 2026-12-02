@@ -134,6 +134,7 @@ for (const f of ['heritage-diagrams-render.js', 'heritage-diagram-cartes.js', 'h
 const ext = sb.window.LCNDA_EXT, R = ext.diagramRender, P9 = ext.diagramCartesPlus9, G = P9.G9, F9 = P9.F9, K = R.KINDS;
 const draw = async (kind, spec, W = 900) => R.svg(await K[kind].resolve({kind, ...spec}), W);
 const attrs = (svg, re) => [...svg.matchAll(re)].map(m => m[1]);
+const zoneFlags = svg => Object.fromEntries(attrs(svg, /<g class="p9-flag" ([^>]*)>/g).map(a => [a.match(/data-p9-zone="([^"]*)"/)[1], a.match(/data-p9-flag="([^"]*)"/)[1]]));
 const parse = (x, n = '') => G.parse(typeof x === 'string' ? x : new Uint8Array(x), n);
 const npts = r => r.tracks.map(tr => tr.segs.map(s => s.length));
 const has = (svg, re, msg) => assert.ok(re.test(svg), (msg || '') + ' — attendu ' + re);
@@ -264,7 +265,6 @@ const sandbox = async () => {
 
     /* ── 🚩 la carte aux drapeaux ── */
     const US = {map: 'pays', country: 'US', level: 'adm1'};
-    const zoneFlags = svg => Object.fromEntries(attrs(svg, /<g class="p9-flag" ([^>]*)>/g).map(a => [a.match(/data-p9-zone="([^"]*)"/)[1], a.match(/data-p9-flag="([^"]*)"/)[1]]));
     await t('🚩 pays d’origine le plus fréquent : des Italiens à New York → 🇮🇹, égalité, le 2e dans un coin, sans ceux nés dans le pays même', async () => {
         const rows = [...Array(4)].map((_, i) => ({name: 'P' + i, origin: 'Italie', label: 'New York 40.7128, -74.006'})).concat([{name: 'Q', origin: 'Irlande', label: 'New York 40.7128, -74.006'}, {name: 'R', origin: 'IE', label: 'Boston 42.36, -71.06'},
             {name: 'S', origin: 'États-Unis', label: 'Boston 42.36, -71.06'}, {name: 'U', origin: 'France', label: 'San Antonio 29.42, -98.49'}, {name: 'V', origin: 'Portugal', label: 'San Antonio 29.42, -98.49'}, {name: 'W', origin: '', born: 'Naples 40.85, 14.27', label: 'Chicago 41.88, -87.63'}]);

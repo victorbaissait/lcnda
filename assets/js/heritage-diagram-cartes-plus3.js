@@ -147,7 +147,9 @@
         const E = events(spec, B0.list), what = opt(o, 'what', 'births'), all = pick(E.pts, what), [P1, P2b] = periodsOf(o, all);
         const inP = ([a, b]) => p => p.y !== null && a !== null && p.y >= a && p.y <= b;
         const L = [all.filter(inP(P1)), all.filter(inP(P2b))], G = L.map(byPlace);
-        const side = W >= 520, gap = fs * 1.2, pw = side ? (W - gap) / 2 : W, ph = Math.round(clamp(pw * .92, 140, 1400));
+        // 🎞 o.__mix (0 → 1, Studio d'animation) : une seule carte, la période d'après apparaît en fondu par-dessus celle d'avant
+        const mix = o.__mix !== undefined && o.__mix !== null && o.__mix !== '' && Number.isFinite(Number(o.__mix)) ? clamp(Number(o.__mix), 0, 1) : null;
+        const side = W >= 520 && mix === null, gap = fs * 1.2, pw = side ? (W - gap) / 2 : W, ph = Math.round(clamp(pw * .92, 140, 1400));
         const framePts = (L[0].length + L[1].length ? [...L[0], ...L[1]] : E.pts).map(p => [p.lon, p.lat]);
         const maxN = Math.max(1, ...G.flat().map(x => x.n)), rMax = clamp(pw / 22, 5, 26) * clamp(num(o.dotSize) || 1, .3, 3);
         // départements : les mêmes classes pour les deux périodes
@@ -156,10 +158,11 @@
         let svg = `<g data-c2-total="${all.length}"></g>`, y = 0, H = 0;
         const labs = [P1, P2b].map(([a, b], j) => a === null ? '' : `${j ? i18n('Après') : i18n('Avant')} · ${span(a, b)} · ${nInt(L[j].length)}`);
         for (let j = 0; j < 2; j++) {
-            const x = side ? j * (pw + gap) : 0, yy = side ? 0 : j * (ph + fs * 2.2 + gap);
+            const x = side ? j * (pw + gap) : 0, yy = side || mix !== null ? 0 : j * (ph + fs * 2.2 + gap);
+            const op = mix === null ? '' : ` opacity="${r2(j ? mix : 1 - mix)}"`, opP = mix === null || !j ? '' : ` opacity="${r2(mix)}"`;
             const R = panel(spec, pw, ph, fs, framePts, deps ? {fillOf: fillOf(j)} : {inside: F => dots(F, G[j], maxN, rMax, DOT[j], fs, o.placeLabels === 'none' ? 0 : o.placeLabels === 'all' ? 80 : 5)}); if (R.wait) return R.wait;
-            svg += T(x + pw / 2, yy + fs * .8, labs[j] || i18n('Aucune date'), {size: fs * 1.05, weight: 800, anchor: 'middle', fill: deps ? '#1d1d1f' : DOT[j]});
-            svg += `<g class="cq3-panel" data-cq3-panel="${j}" data-cq3-proj="${esc(R.proj)}" data-cq3-n="${L[j].length}" transform="translate(${r1(x)} ${r1(yy + fs * 1.8)})">${R.svg}</g>`;
+            svg += `<g${op}>` + T(x + pw / 2, yy + fs * .8, labs[j] || i18n('Aucune date'), {size: fs * 1.05, weight: 800, anchor: 'middle', fill: deps ? '#1d1d1f' : DOT[j]}) + '</g>';
+            svg += `<g class="cq3-panel" data-cq3-panel="${j}" data-cq3-proj="${esc(R.proj)}" data-cq3-n="${L[j].length}"${opP} transform="translate(${r1(x)} ${r1(yy + fs * 1.8)})">${R.svg}</g>`;
             H = Math.max(H, yy + fs * 1.8 + R.F.h);
         }
         y = H + fs * .6;
@@ -832,7 +835,10 @@
     add('beforeafter', {icon: '↔️', label: 'Avant / après (deux périodes côte à côte)', render: GC.remember(beforeafter), legend: 'bottom',
         options: [REC, WHAT_OPT, C('from1', 'Avant : de l’année', 'text', {ph: '1700'}), C('to1', 'Avant : à l’année', 'text', {ph: '1799'}), C('from2', 'Après : de l’année', 'text', {ph: '1800'}), C('to2', 'Après : à l’année', 'text', {ph: '1899'}),
             DRAW_OPT, C('dotSize', 'Taille des ronds', 'range', {min: .3, max: 3, step: .1, def: 1}), NAMES_OPT, ...mapOpts, ...COMMON],
-        sample: sampleOf('beforeafter', {to1: '1799', from2: '1800'})});
+        sample: sampleOf('beforeafter', {to1: '1799', from2: '1800'}),
+        // 🎞 Studio d'animation (contrat en tête de heritage-anim-render.js) : avec des points ◆, une seule carte, de la période
+        // d'avant (0) à celle d'après (1) en fondu ; sans point, les deux cartes restent côte à côte
+        animParams: [{key: 'mix', label: 'Fondu entre les deux périodes', min: 0, max: 1, step: .02, default: 0, get: () => NaN, apply: (s, v) => ({...s, o: {...(s.o || {}), __mix: v}})}]});
     add('smallmaps', {icon: '▦', label: 'Petites cartes en série (une par siècle ou par génération)', render: GC.remember(smallmaps), legend: 'bottom',
         options: [REC, WHAT_OPT, C('by', 'Une petite carte par', 'select', {choices: [['', 'Siècle'], ['gen', 'Génération (ancêtres)']]}), DRAW_OPT,
             C('cols', 'Cartes par rangée (0 = selon la largeur)', 'number', {min: 0, max: 6, def: 0}), C('dotColor', 'Couleur des ronds', 'color', {def: '#b5461b'}), C('dotSize', 'Taille des ronds', 'range', {min: .3, max: 3, step: .1, def: 1}), ...mapOpts, ...COMMON],

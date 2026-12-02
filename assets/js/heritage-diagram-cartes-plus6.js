@@ -253,6 +253,8 @@
 
     /* ═════════ 🌀 Anamorphose (formes étirées) ═════════ */
     const morphOf = o => clamp(o.morph === '' || o.morph == null ? 100 : Number(o.morph), 0, 100);
+    const pullOf = o => clamp(o.pull === '' || o.pull == null ? 100 : Number(o.pull), 0, 100) || 0;
+    const shrinkOf = o => clamp(o.shrink === '' || o.shrink == null ? 100 : Number(o.shrink), 0, 100) || 0;
     function anamorph(spec, W, fs) {
         const S = setup(spec, W); if (S.wait) return S.wait;
         const {o, base, ctx, pr, w, h, byZone, miss, zones} = S;
@@ -302,16 +304,23 @@
             const O = olson(mesh, vals, by), list = [];
             mesh.zones.forEach((m, j) => { if (!(vals[j] > 0) || !(O[j].s > 0)) return; list.push({src: m.z, polys: O[j].polys.map(pp => pp.map(r => { const ll = new Float64Array(r.length + 2); for (let i = 0; i < r.length; i += 2) { const [lo, la] = unproject(pr, r[i], r[i + 1]); ll[i] = lo; ll[i + 1] = la; } ll[r.length] = ll[0]; ll[r.length + 1] = ll[1]; return ll; })), extra: {j, scaled: true}}); });
             list.sort((a, b) => O[b.extra.j].A0 * O[b.extra.j].s ** 2 - O[a.extra.j].A0 * O[a.extra.j].s ** 2); // les grandes d'abord, les petites par-dessus
-            E = remember(key, {mesh, vals, O, list});
+            E = remember(key, {mesh, vals, O, list, lists: new Map([[100, list]])});
+        }
+        // 🎞 « Réduction » (o.shrink, 0 → 100 %) : de la vraie taille (0 %) à la taille d'Olson (100 %) ; chaque valeur gardée (Studio d'animation)
+        const kS = Math.round(shrinkOf(o)), sAt = j => 1 + (E.O[j].s - 1) * kS / 100;
+        let list = E.lists.get(kS);
+        if (!list) {
+            list = E.list.map(it => { const j = it.extra.j, Oj = E.O[j], f = sAt(j) / Oj.s; return {...it, polys: Oj.polys.map(pp => pp.map(r => { const ll = new Float64Array(r.length + 2); for (let i = 0; i < r.length; i += 2) { const [lo, la] = unproject(pr, Oj.cx + (r[i] - Oj.cx) * f, Oj.cy + (r[i + 1] - Oj.cy) * f); ll[i] = lo; ll[i + 1] = la; } ll[r.length] = ll[0]; ll[r.length + 1] = ll[1]; return ll; }))}; });
+            E.lists.set(kS, list); if (E.lists.size > 8) { const old = [...E.lists.keys()].find(x => x !== 100); E.lists.delete(old); }
         }
         const {mesh, vals, O} = E, ghost = o.ghost !== false, land = color(o.ghostColor, '#ecebe6');
-        const fb = fakeBase('olson' + uid, [...(ghost ? mesh.zones.map((m, j) => ({src: m.z, polys: m.z.polys, extra: {j, ghost: true}})) : []), ...E.list]);
+        const fb = fakeBase('olson' + uid, [...(ghost ? mesh.zones.map((m, j) => ({src: m.z, polys: m.z.polys, extra: {j, ghost: true}})) : []), ...list]);
         const sc = scaleFor(o, vals.filter(v => v > 0)), one = color(o.shapeColor, '#e15759');
         const top = O.findIndex(x => x.ref);
-        const fillOf = fz => fz.ghost ? {fill: land, title: ''} : {fill: sc ? sc.color(vals[fz.j]) : one, title: zoneTitle(fz.src, byZone.get(fz.src), unit, series, '\n' + i18n('{p} % de sa vraie surface', {p: fmt(O[fz.j].s * O[fz.j].s * 100, 1)}))};
+        const fillOf = fz => fz.ghost ? {fill: land, title: ''} : {fill: sc ? sc.color(vals[fz.j]) : one, title: zoneTitle(fz.src, byZone.get(fz.src), unit, series, '\n' + i18n('{p} % de sa vraie surface', {p: fmt(sAt(fz.j) ** 2 * 100, 1)}))};
         const B = GC.drawBase({...S.s2, o: {...o, borderColor: o.borderColor || '#ffffff', borderWidth: o.borderWidth || .7}}, fb, ghost ? ctx : null, pr, w, h, fillOf, uid);
-        let svg = `<g data-geo-map="${uid}" data-ana="olson">${B.svg}<g clip-path="url(#${uid}c)">`;
-        svg += zoneLabels(o, fs, mesh.zones.map((m, j) => ({z: m.z, e: byZone.get(m.z), A: O[j].A0 * O[j].s * O[j].s, cx: O[j].cx, cy: O[j].cy, fill: sc ? sc.color(vals[j] || 0) : one})).filter((_, j) => vals[j] > 0));
+        let svg = `<g data-geo-map="${uid}" data-ana="olson" data-ana-shrink="${kS}">${B.svg}<g clip-path="url(#${uid}c)">`;
+        svg += zoneLabels(o, fs, mesh.zones.map((m, j) => ({z: m.z, e: byZone.get(m.z), A: O[j].A0 * sAt(j) ** 2, cx: O[j].cx, cy: O[j].cy, fill: sc ? sc.color(vals[j] || 0) : one})).filter((_, j) => vals[j] > 0));
         svg += closeMap(base, ctx, w, h, fs);
         let H = h; const nHas = vals.filter(v => v > 0).length;
         if (o.legend !== 'none' && nHas) {
@@ -345,7 +354,8 @@
         list.forEach(g => { const [x, y] = pr.p(g.lon, g.lat); g.x = x; g.y = y; });
         const ok = list.filter(g => Number.isFinite(g.x)), tmax = Math.max(1, ...ok.map(g => g.hours));
         const kk = room * .94 / tmax; // le lieu le plus long à atteindre touche presque le bord
-        const L = travelLayout([cx, cy], ok, kk);
+        const L = travelLayout([cx, cy], ok, kk), pull = pullOf(o) / 100; // 🎞 o.pull : de la vraie place (0 %) à la place selon le temps (100 %)
+        if (pull < 1) L.forEach(g => { g.nx = g.x + (g.nx - g.x) * pull; g.ny = g.y + (g.ny - g.y) * pull; });
         let svg = `<g data-ana="travel" data-ana-k="${r2(kk)}" data-c2-total="${all.pts.length}">` + F.open;
         if (!ghost) svg += `<rect width="${r1(w)}" height="${r1(h)}" fill="${land}" fill-opacity=".35"/>`;
         // les cercles du temps
@@ -416,12 +426,16 @@
             ...COLOR_OPTS, C('ghost', 'Le contour de la vraie carte (pointillés)', 'check', {def: false}), ...LABEL_OPTS,
             C('tilesHint', '', 'link', {href: () => '', hint: 'Fond de carte : sous une carte étirée, les tuiles (relief, Cassini, OpenStreetMap…) ne tomberaient plus juste ; elles sont remplacées par un fond simple dès que la déformation dépasse 0 %. Les autres fonds (aucun, couleur, vieux papier, nuit…) restent.'}),
             ...lvlOpts()],
-        sample: ZONE_SAMPLE, describe: describeZones('Anamorphose (formes étirées) : {n} zones.')});
+        sample: ZONE_SAMPLE, describe: describeZones('Anamorphose (formes étirées) : {n} zones.'),
+        // 🎞 Studio d'animation (contrat en tête de heritage-anim-render.js) : la carte se déforme peu à peu, une image par pas de 1 %
+        animParams: [{key: 'morph', label: 'Déformation', unit: '%', min: 0, max: 100, step: 1, default: 0, get: s => morphOf(s.o || {}), apply: (s, v) => ({...s, o: {...(s.o || {}), morph: v}})}]});
     P2.add('olsonmap', {icon: '🔻', label: 'Anamorphose (formes réduites sur place)', render: GC.remember(olsonmap), noLegend: true, grids: [ZONE_GRID], resolve: GC.resolve, afterDraw: GC.afterDraw, fromApp: GC.FROM_APP,
         help: i18n('Chaque zone garde sa forme exacte, réduite autour de son centre selon son chiffre ; la vraie carte reste derrière.'),
         options: [REC, C('sizeBy', 'Qui garde sa taille', 'select', {choices: [['', 'La zone au plus grand chiffre (une petite zone très remplie peut déborder)'], ['dense', 'La plus remplie pour sa surface (aucune ne grandit)']]}),
             ...COLOR_OPTS, C('ghost', 'La vraie carte derrière (pâle)', 'check', {def: true}), C('ghostColor', 'Couleur de la carte derrière', 'color', {def: '#ecebe6', when: s => s.o?.ghost !== false}), ...LABEL_OPTS, ...lvlOpts()],
-        sample: () => ({...ZONE_SAMPLE(), o: {...ZONE_SAMPLE().o, subtitle: i18n('chaque département réduit sur place selon le nombre de naissances')}}), describe: describeZones('Anamorphose (formes réduites sur place) : {n} zones.')});
+        sample: () => ({...ZONE_SAMPLE(), o: {...ZONE_SAMPLE().o, subtitle: i18n('chaque département réduit sur place selon le nombre de naissances')}}), describe: describeZones('Anamorphose (formes réduites sur place) : {n} zones.'),
+        // 🎞 Studio d'animation : « Réduction » 0 % (vraie taille) → 100 % (taille selon le chiffre) ; pas de 2 % (chaque pas refait les contours)
+        animParams: [{key: 'shrink', label: 'Réduction des zones', unit: '%', min: 0, max: 100, step: 2, default: 0, get: s => shrinkOf(s.o || {}), apply: (s, v) => ({...s, o: {...(s.o || {}), shrink: v}})}]});
     P2.add('travelmap', {icon: '⏱️', label: 'Anamorphose par le temps de trajet', render: GC.remember(travelmap), legend: 'bottom', fromApp: K.dotmap?.fromApp,
         help: i18n('Depuis un village, chaque lieu est placé à la distance du temps qu’il fallait pour y aller (approximatif).'),
         grids: [{key: 'rows', label: 'Les événements (un lieu par ligne)', cols: [C('label', 'Lieu (« Tulle », « Tulle 45.27, 1.77 »)'), C('date', 'Date ou année', 'text', {ph: '1850'}), C('kind', 'Sorte (naissance, mariage…)'), C('name', 'Personne')]}],
@@ -433,7 +447,9 @@
             C('dotSize', 'Taille des points', 'range', {min: .4, max: 3, step: .1, def: 1}), C('placeLabels', 'Noms des lieux', 'select', {choices: [['', 'Les plus présents'], ['all', 'Tous (sans se chevaucher)'], ['none', 'Aucun']]}),
             C('travelHint', '', 'link', {href: () => '', hint: 'Les temps sont approximatifs : à vol d’oiseau, plus un quart pour les détours. À pied 4,5 km/h, à cheval 8 km/h, diligence 10 km/h (après 1775), train 35 km/h plus 1 h pour la gare. Le fond reste la vraie carte : seuls les points bougent, sur leur direction.'}),
             ...(GC.mapOpts?.() || []).filter(x => x.k !== 'level'), C('fit', 'Cadrer tout seul autour du village', 'check', {def: true, when: s => !s.o?.frame}), C('showMissing', 'Signaler les lieux sans position', 'check', {def: true})],
-        sample: TRAVEL_SAMPLE, describe: spec => i18n('Temps de trajet : {n} événements.', {n: rows(spec).length})});
+        sample: TRAVEL_SAMPLE, describe: spec => i18n('Temps de trajet : {n} événements.', {n: rows(spec).length}),
+        // 🎞 Studio d'animation : les lieux glissent de leur vraie place (0 %) à leur place selon le temps de trajet (100 %)
+        animParams: [{key: 'pull', label: 'Déplacement des lieux', unit: '%', min: 0, max: 100, step: 1, default: 0, get: s => pullOf(s.o || {}), apply: (s, v) => ({...s, o: {...(s.o || {}), pull: v}})}]});
 
     /* ═════════ « Graphique » : des points de départ tout prêts pour « Partir des données » (heritage-diagram-graphique.js, chargé après) ═════════
      * 🌀 et 🔻 prennent les chiffres comme la carte colorée (naissances, décès, mariages… par lieu ; pas l'âge moyen : une surface
