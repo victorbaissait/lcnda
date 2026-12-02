@@ -43804,6 +43804,7 @@
  "Les données : dans Listes seulement": "Data: in Lists only",
  "Les données dans l’app": "The data in the app",
  "Les données de « {name} »": "The data of “{name}”",
+ "Les données de ma base ne sont pas chargées.": "The data from my database is not loaded.",
  "Les données de ta généalogie n’ont pas pu être lues : {err}": "Your family tree data could not be read: {err}",
  "Les données des prénoms ne sont pas encore en ligne : réessaie plus tard, ou importe un fichier.": "The first name data is not online yet: try again later, or import a file.",
  "Les données des prénoms ne sont pas installées.": "The first name data is not installed.",

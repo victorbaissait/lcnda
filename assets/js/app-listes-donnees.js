@@ -56,7 +56,7 @@
 
     /* ═════════════ l'annuaire : ce qui est enregistré, avant ou après nous ═════════════ */
     let changed = null, syncTries = 0;
-    const schedule = () => { try { sync(false); } catch (_) {} clearTimeout(changed); changed = setTimeout(sync, 30); };
+    const schedule = () => { keyIdx = null; try { sync(false); } catch (_) {} clearTimeout(changed); changed = setTimeout(sync, 30); };
     const adopt = arr => {
         if (!Array.isArray(arr)) arr = [];
         if (arr.__ld) return arr;
@@ -70,7 +70,12 @@
     const keyOf = d => 'data_' + String(d.id || '').replace(/[^a-z0-9_]/gi, '_');
     const all = () => { const seen = new Set(); return REG.filter(d => d && d.id && d.label && !seen.has(d.id) && seen.add(d.id)); };
     const shown = d => { try { return d.enabled ? d.enabled() !== false : true; } catch (_) { return true; } };
-    const byKey = k => all().find(d => keyOf(d) === k);
+    // ⏱ la colonne des Listes demande chacune des ≈ 600 listes (listShown) : un index gardé tant que le registre ne change pas (sinon 600 × 600)
+    let keyIdx = null;
+    const byKey = k => {
+        if (!keyIdx || keyIdx.reg !== REG || keyIdx.n !== REG.length) { const m = new Map(); for (const d of all()) { const x = keyOf(d); if (!m.has(x)) m.set(x, d); } keyIdx = {reg: REG, n: REG.length, m}; }
+        return keyIdx.m.get(k);
+    };
     const groupOf = d => (GROUPS.some(g => g[0] === d.group) ? d.group : 'Le monde');
 
     /** range chaque liste dans Listes : le nom (app.js defaultListTypes), le groupe « 🧰 Données », la page */

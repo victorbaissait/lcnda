@@ -64,7 +64,18 @@
      * recs : [{src: {short, rank, …}, key, rec: {date, year, lat, lon, …}}] → [{_k, _members: [{src, key, rec}], …valeurs, sources, _diff}]
      * Une passe : on prend les lignes de la meilleure source d'abord ; chacune rejoint la ligne réunie la plus proche parmi celles
      * du même jour (± days) et à moins de km, qui n'a pas encore de ligne de la même source, et dont aucune n'en a été séparée. */
-    function merge(M, recs, apart = new Set()) {
+    /** ⏱ réunir d'une traite (les essais, les petites listes) */
+    function merge(M, recs, apart = new Set()) { const g = mergeSteps(M, recs, apart); let r; do { r = g.next(); } while (!r.done); return r.value; }
+    /** ⏱ réunir par petits morceaux, dans les moments calmes (requestIdleCallback ; 40 ms au plus d'un tenant s'il n'y en a pas) : la page reste vive */
+    function mergeIdle(M, recs, apart = new Set()) {
+        const g = mergeSteps(M, recs, apart), ric = typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback : null;
+        return new Promise((ok, ko) => {
+            const step = dl => { try { const t0 = performance.now(); for (;;) { const r = g.next(); if (r.done) return ok(r.value); if (dl && !dl.didTimeout ? dl.timeRemaining() < 2 : performance.now() - t0 > 40) break; } next(); } catch (e) { ko(e); } };
+            const next = () => (ric ? ric(step, {timeout: 300}) : setTimeout(step, 0));
+            next();
+        });
+    }
+    function* mergeSteps(M, recs, apart = new Set()) {
         const same = M.same || {}, KM = Number(same.km) || 50, DAYS = Number.isFinite(Number(same.days)) ? Number(same.days) : 1, BYS = [].concat(same.by || []).filter(Boolean), BY = BYS.length > 0; // by : une clé, ou plusieurs (ex. ['qid', 'merimee'] : l'une OU l'autre)
         const vOf = (x, k) => { const v = x.rec[k]; return v == null || v === '' ? '' : `${k}=${v}`; };
         const prepared = recs.map(x => { const p = parseDate(x.rec.date, x.rec.year), lat = num(x.rec.lat), lon = num(x.rec.lon); return {...x, year: p.year, dn: p.dn, lat, lon, geo: lat != null && lon != null && !(lat === 0 && lon === 0)}; });
@@ -74,7 +85,9 @@
         const okWith = (c, x) => (x.src.many || !c.srcs.has(x.src.id)) && !(apart.size && c.members.some(m => apart.has(pair(m.key, x.key)))); // many : une source qui a plusieurs lignes du même événement (ex. les repères d'une crue)
         // ⏱ plus loin en latitude que KM (1° ≥ 111 km, toujours) : pas la peine du calcul exact (on ne compare qu'à KM ; ≈ 1,5 s de moins pour une grosse liste)
         const dist = (c, x) => (c.geo && x.geo ? (Math.abs(c.lat - x.lat) * 111 >= KM ? Infinity : km(c.lat, c.lon, x.lat, x.lon)) : Infinity);
+        let step = 0;
         for (const x of prepared) {
+            if (!(++step & 127)) yield;
             let best = -1;
             if (BY) { for (const k of BYS) { const v = vOf(x, k); if (!v) continue; best = (byKey.get(v) || []).find(i => okWith(clusters[i], x)) ?? -1; if (best >= 0) break; } }
             else if (x.dn != null && x.geo) {
@@ -92,15 +105,18 @@
             if (x.year != null) push(byYear, x.year, i);
         }
         const keys = [...new Set([...fieldsOf(M).map(f => f.key), ...(M.keep || []), ...(typeof M.chips === 'string' ? [M.chips] : []), 'date', 'year', 'lat', 'lon', 'url'])].filter(k => k !== 'sources');
-        return clusters.map(c => {
+        const done = [];
+        for (const c of clusters) {
+            if (!(++step & 255)) yield;
             const ms = c.members.sort((a, b) => (a.src.rank || 9) - (b.src.rank || 9)), out = {_k: ms[0].key, _members: ms.map(m => ({src: m.src, key: m.key, rec: m.rec}))};
             for (const k of keys) { const m = ms.find(x => x.rec[k] != null && x.rec[k] !== ''); out[k] = m ? m.rec[k] : null; }
             if (out.year == null && c.year != null) out.year = c.year; // l'année : celle de la date quand la source ne la donne pas à part
             out.sources = [...new Set(ms.map(m => m.src.short))];
             out._diff = (M.diff || []).some(df => { const vs = ms.map(m => num(m.rec[df.key])).filter(v => v != null); if (vs.length < 2) return false; const lo = Math.min(...vs), hi = Math.max(...vs); return df.abs != null ? hi - lo > df.abs : df.ratio != null ? lo > 0 && hi / lo >= df.ratio : false; });
             try { M.finish?.(out); } catch (_) {}
-            return out;
-        });
+            done.push(out);
+        }
+        return done;
     }
 
     /** les colonnes : M.fields, sinon M.columns (les clés) avec le libellé et la sorte trouvés dans les listes sources ; « Sources » au bout */
@@ -155,7 +171,8 @@
                 rows.forEach((r, i) => { try { if (s.when && !s.when(r)) return; const rec = s.row(r); if (!rec) return; const key = `${s.list}:${rec.key ?? r.id ?? r.qid ?? `${rec.date ?? rec.year}|${num(rec.lat)?.toFixed(2)}|${num(rec.lon)?.toFixed(2)}|${i}`}`; recs.push({src, key, rec}); n++; } catch (_) {} });
                 per[src.short] = n;
             }));
-            const t0 = performance.now(), rows = merge(M, recs, apartOf(id));
+            // ⏱ la réunion (≈ 1 s pour une grosse liste) se fait au calme, par petits morceaux : la page qui l'a demandée s'affiche d'abord
+            const t0 = performance.now(), rows = recs.length > 400 ? await mergeIdle(M, recs, apartOf(id)) : merge(M, recs, apartOf(id));
             return {rows, stats: {sources: now.length, lines: recs.length, rows: rows.length, merged: recs.length - rows.length, per, ms: Math.round(performance.now() - t0), pending: later.map(s => s.short)}};
         })();
         built.set(id, pr); pr.catch(() => built.delete(id));
@@ -270,5 +287,5 @@
     Object.defineProperty(ext, 'dataListMerges', {get: () => REGM, set: v => { REGM = adopt(v); publish(); }, configurable: true});
     publish();
 
-    ext.listesReunies = {merge, build, reset, defs: () => REGM, sourcesOf, parseDate, dateText, roman};
+    ext.listesReunies = {merge, mergeIdle, build, reset, defs: () => REGM, sourcesOf, parseDate, dateText, roman};
 })();

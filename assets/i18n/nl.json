@@ -43804,6 +43804,7 @@
  "Les données : dans Listes seulement": "Gegevens: alleen in Lijsten",
  "Les données dans l’app": "De gegevens in de app",
  "Les données de « {name} »": "De gegevens van ‘{name}’",
+ "Les données de ma base ne sont pas chargées.": "De gegevens uit mijn database zijn niet geladen.",
  "Les données de ta généalogie n’ont pas pu être lues : {err}": "De gegevens van je genealogie konden niet worden gelezen: {err}",
  "Les données des prénoms ne sont pas encore en ligne : réessaie plus tard, ou importe un fichier.": "De voornaamgegevens staan nog niet online: probeer het later opnieuw, of importeer een bestand.",
  "Les données des prénoms ne sont pas installées.": "De voornaamgegevens zijn niet geïnstalleerd.",

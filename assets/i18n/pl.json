@@ -44614,6 +44614,7 @@
  "Les données : dans Listes seulement": "Dane: tylko w Listach",
  "Les données dans l’app": "Dane w aplikacji",
  "Les données de « {name} »": "Dane z „{name}”",
+ "Les données de ma base ne sont pas chargées.": "Dane z mojej bazy nie są wczytane.",
  "Les données de ta généalogie n’ont pas pu être lues : {err}": "Nie udało się odczytać danych twojej genealogii: {err}",
  "Les données des prénoms ne sont pas encore en ligne : réessaie plus tard, ou importe un fichier.": "Dane imion nie są jeszcze online: spróbuj później lub zaimportuj plik.",
  "Les données des prénoms ne sont pas installées.": "Dane imion nie są zainstalowane.",

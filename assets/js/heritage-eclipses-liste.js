@@ -67,12 +67,34 @@
 
     /* ─────────── le catalogue (calculé une fois) ─────────── */
     const TYPES = {total: 'totale', annular: 'annulaire', hybrid: 'hybride', partial: 'partielle', penumbral: 'par la pénombre'};
-    let CAT = null;
+    let CAT = null, catGen = null;
+    /** ⏱ le catalogue se fait par morceaux de 30 ms au plus (≈ 15 000 éclipses, 0,8 s d'un seul tenant avant) */
+    function* catSteps() {
+        const L = X(), all = [...L.solarEclipses(Y1, Y2), ...L.lunarEclipses(Y1, Y2)].sort((a, b) => a.jd - b.jd), out = [];
+        let t0 = performance.now();
+        yield;
+        for (const e of all) { out.push(catRow(L, e)); if (performance.now() - t0 > 30) { yield; t0 = performance.now(); } }
+        return out;
+    }
+    /** tout de suite (le reste du calcul, s'il a commencé par morceaux) */
     function catalogue() {
         if (CAT) return CAT;
-        const L = X(); if (!L) return [];
-        const all = [...L.solarEclipses(Y1, Y2), ...L.lunarEclipses(Y1, Y2)].sort((a, b) => a.jd - b.jd);
-        CAT = all.map(e => {
+        if (!X()) return [];
+        catGen = catGen || catSteps(); let r; do { r = catGen.next(); } while (!r.done);
+        CAT = r.value; catGen = null; return CAT;
+    }
+    /** par morceaux, en laissant la page respirer entre deux */
+    async function catalogueSoon() {
+        for (;;) {
+            if (CAT) return CAT;
+            if (!X()) return [];
+            catGen = catGen || catSteps();
+            const r = catGen.next(); if (r.done) { CAT = r.value; catGen = null; return CAT; }
+            await pause();
+        }
+    }
+    function catRow(L, e) {
+        {
             const c = L.fromJd(e.jd), g = bestPoint(e), solar = e.kind === 'solar';
             const tot = !solar && e.contacts.u2 ? (e.contacts.u3 - e.contacts.u2) * 86400 : 0;
             const where = solar ? (e.central ? T('centrale ; au plus fort : {z} ({a}, {o})', {z: zoneOf(...g), a: latText(g[0]), o: lonText(g[1])}) : T('partielle partout ; au plus fort : {z} ({a}, {o})', {z: zoneOf(...g), a: latText(g[0]), o: lonText(g[1])}))
@@ -82,8 +104,7 @@
                 mag: solar ? (e.mag != null ? Math.round(e.mag * 1000) / 1000 : null) : Math.round((e.type === 'penumbral' ? e.magPen : e.magUmb) * 1000) / 1000,
                 totality: dur(tot), _tot: tot, gamma: Math.round(e.gamma * 10000) / 10000, region: where,
                 seen: '', local: '', pct: null, nasa: nasaUrl(e, c)};
-        });
-        return CAT;
+        }
     }
     /** les détails d'une éclipse de soleil centrale (grandeur et durée au point de plus grande éclipse) : seulement pour ce qui est montré */
     function detail(row) {
@@ -161,7 +182,7 @@
         const key = JSON.stringify({...query, offset: 0, limit: 0});
         if (last?.key === key) return last.rows;
         const fs = query.filters || [], base = fs.filter(f => !LOCAL.has(f.key)), loc = fs.filter(f => LOCAL.has(f.key));
-        let rows = catalogue().filter(r => yearsOk(r, query.years) && base.every(f => rowMatch(r, f)));
+        let rows = (await catalogueSoon()).filter(r => yearsOk(r, query.years) && base.every(f => rowMatch(r, f)));
         const near = query.near && Number.isFinite(Number(query.near.lat)) ? {lat: Number(query.near.lat), lon: Number(query.near.lon), name: query.near.title || '', country: query.near.country || ''} : null;
         if (near) {
             // ⏱ « vu d'ici » gardé par lieu + années + filtres (mémoire, et sessionStorage : retrouvé en rouvrant la fiche ou la page)
@@ -241,7 +262,7 @@
         const now = Date.now() / 86400000 + 2440587.5, from = birth.jd + 5 * 365.25, to = Math.min(death ? death.jd : birth.jd + 90 * 365.25, now);
         const at = j => { let p = placed[0].p; for (const e of placed) { if (e.jd <= j) p = e.p; else break; } return p; };
         const out = []; let t0 = Date.now();
-        for (const row of catalogue()) {
+        for (const row of await catalogueSoon()) {
             if (row._jd < from || row._jd > to) continue;
             const p = at(row._jd), s = seenFrom(row, p); if (s) out.push({row, s, where: p.name, p});
             if (Date.now() - t0 > 60) { await pause(); t0 = Date.now(); }
@@ -277,5 +298,5 @@
                 return true;
             }});
 
-    ext.eclipsesListe = {catalogue, run, query, seenFrom, bestPoint, zoneOf, nasaUrl, nasaLabel, dateText, personSeen};
+    ext.eclipsesListe = {catalogue, catalogueSoon, run, query, seenFrom, bestPoint, zoneOf, nasaUrl, nasaLabel, dateText, personSeen};
 })();

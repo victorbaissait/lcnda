@@ -1627,6 +1627,11 @@ ERA5_STATE = 'era5-demandes.json'
 # année) est réduit quand ses 3 groupes sont arrivés.
 ERA5_GROUPS = {'instant': ('t2m', 'tcc'), 'cumul': ('tp', 'sf'), 'rafales': ('fg',)}
 ERA5_SPLIT_AFTER = 2  # échecs de la même demande groupée avant de passer aux demandes séparées
+# « The job has been rejected — Maximum number queued requests for this dataset has been reached. Please configure your
+# scripts to request data sequentially » : la file de Copernicus pour CE jeu et CE compte est pleine (nos demandes, et celles
+# d'une fabrication coupée). Ce n'est pas un échec de la demande : on attend (pause qui s'allonge) et on en dépose moins.
+QUEUE_FULL = re.compile(r'maximum number (of )?queued requests|request data sequentially|too many (queued |active )?(requests|jobs)', re.I)
+ERA5_OLD_DATASETS = ('derived-era5-single-levels-daily-statistics',)  # ce que déposaient les versions d'avant (à effacer)
 
 
 def era5_request(y, ms, area, group=None, days=None, hours=None):
@@ -1664,6 +1669,14 @@ def cds_error_text(e):
     return (' — '.join(out) or type(e).__name__)[:700]
 
 
+def same_area(a, b, tol=0.01):
+    """deux zones [N, O, S, E] identiques (Copernicus les renvoie parfois en chaînes)"""
+    try:
+        return a is not None and len(a) == 4 and all(abs(float(x) - float(y)) <= tol for x, y in zip(a, b))
+    except (TypeError, ValueError):
+        return False
+
+
 class Era5Queue:
     """les demandes ERA5 déposées chez Copernicus, sans les attendre une à une :
     - leur numéro est écrit dans <cache>/era5-demandes.json dès le dépôt : une fabrication coupée (6 h de GitHub) les retrouve
@@ -1673,10 +1686,11 @@ class Era5Queue:
     - toutes les `log_s` secondes, une ligne dit où en est chaque demande (en file / en cours, depuis combien de temps) ;
     - « trop gros » pour Copernicus → les demandes suivantes portent sur moins de mois."""
 
-    def __init__(self, client, cache, months_per=3, in_flight=6, in_flight_max=12, stale_s=90 * 60, poll_s=60, log_s=600,
+    def __init__(self, client, cache, months_per=3, in_flight=2, in_flight_max=3, stale_s=90 * 60, poll_s=60, log_s=600,
                  clock=time.time, sleep=time.sleep):
         self.c, self.cache = client, cache
         self.in_flight, self.in_flight_max, self.stale_s, self.poll_s, self.log_s = in_flight, in_flight_max, stale_s, poll_s, log_s
+        self.in_flight_default, self.in_flight_max_default = in_flight, in_flight_max
         self.clock, self.sleep = clock, sleep
         self.path = os.path.join(cache, ERA5_STATE)
         st = {}
@@ -1686,16 +1700,22 @@ class Era5Queue:
                     st = json.load(f)
             except (OSError, ValueError):
                 st = {}
+        v2 = st.get('v') == 2  # avant : les refus « file pleine » comptaient comme des échecs → essais et groupes oubliés
         self.months_per = int(st.get('mois') or months_per)
-        self.split = bool(st.get('separees'))  # les variables demandées par groupe (ERA5_GROUPS) depuis un refus
+        self.split = bool(st.get('par_groupe')) if v2 else False  # les variables demandées par groupe (ERA5_GROUPS) depuis un refus
         self.jobs = st.get('demandes') or {}   # étiquette → {id, depuis, jeu, annee, mois[, groupe]}
-        self.tries = st.get('essais') or {}    # étiquette → combien de fois déposée (oublié une fois le fichier reçu)
+        self.tries = (st.get('essais') or {}) if v2 else {}  # étiquette → combien de fois refusée (oublié une fois le fichier reçu)
+        if v2 and st.get('a_la_fois'):  # la file pleine la dernière fois : on repart avec ce qui passait
+            self.in_flight = max(1, min(self.in_flight, int(st['a_la_fois'])))
+            self.in_flight_max = max(self.in_flight, min(self.in_flight_max, int(st['a_la_fois'])))
         self.remotes, self.status, self.last_log = {}, {}, 0.0
+        self.pause_until, self.backoff, self.ok_streak = 0.0, 0, 0
 
     def save(self):
         tmp = self.path + '.part'
         with open(tmp, 'w', encoding='utf-8') as f:
-            json.dump({'mois': self.months_per, 'separees': self.split, 'demandes': self.jobs, 'essais': self.tries}, f, indent=1)
+            json.dump({'v': 2, 'mois': self.months_per, 'par_groupe': self.split, 'a_la_fois': self.in_flight,
+                       'demandes': self.jobs, 'essais': self.tries}, f, indent=1)
         os.replace(tmp, self.path)
 
     def submit(self, label, dataset, req, extra=None):
@@ -1726,7 +1746,73 @@ class Era5Queue:
         return [k for k, j in self.jobs.items() if self.status.get(k) == 'running' or now - j['depuis'] < self.stale_s]
 
     def has_room(self):
-        return len(self.jobs) < self.in_flight_max and len(self.active()) < self.in_flight
+        return self.clock() >= self.pause_until and len(self.jobs) < self.in_flight_max and len(self.active()) < self.in_flight
+
+    def queue_full(self, label=None, msg=''):
+        """« Maximum number queued requests for this dataset » : une demande de moins à la fois (au moins 1), une pause qui
+        s'allonge (2, 4, 8… 30 min), et ce refus ne compte pas parmi les 3 échecs d'une demande"""
+        live = len([k for k in self.jobs if k != label])
+        new = max(1, min(self.in_flight - 1, live))
+        self.in_flight, self.in_flight_max = new, new
+        self.backoff = min(1800, max(120, self.backoff * 2))
+        self.pause_until = self.clock() + self.backoff
+        self.ok_streak = 0
+        if label and label in self.tries:
+            self.tries[label] = max(0, self.tries[label] - 1)
+        self.save()
+        say(f'     ERA5 {label or ""} : la file de Copernicus est pleine pour ce jeu{f" ({msg[:160]})" if msg else ""} → '
+            f'{plural(new, "demande")} à la fois, nouvel essai dans {self.backoff // 60} min')
+
+    def went_well(self):
+        """une demande reçue : la pause est oubliée ; après 4 réussites de suite, une demande de plus à la fois (jusqu'au réglage)"""
+        self.backoff, self.pause_until = 0, 0.0
+        self.ok_streak += 1
+        if self.ok_streak >= 4 and self.in_flight < self.in_flight_default:
+            self.in_flight += 1
+            self.in_flight_max = self.in_flight_max_default if self.in_flight == self.in_flight_default else self.in_flight
+            self.ok_streak = 0
+
+    def sweep(self, datasets, area, want):
+        """au départ : nos demandes encore chez Copernicus mais absentes de era5-demandes.json (fabrication coupée avant
+        l'écriture, anciennes versions du programme) occupent la file du jeu. Sur la même zone que nous seulement (un autre
+        pack a sa zone) : reprise si elle sert encore (want → (étiquette, extra)), sinon effacée"""
+        if not hasattr(self.c, 'get_jobs'):
+            return
+        known = {j.get('id') for j in self.jobs.values()}
+        adopted, drop = [], []
+        try:
+            page, n = self.c.get_jobs(limit=100, sortby='-created', status=['accepted', 'running', 'successful']), 0
+            while page is not None and n < 5:
+                for job in (page.json or {}).get('jobs', []):
+                    jid, ds = job.get('jobID'), job.get('processID')
+                    if not jid or jid in known or ds not in datasets:
+                        continue
+                    try:
+                        r = self.c.get_remote(jid)
+                        req = r.request
+                    except Exception:  # noqa: BLE001
+                        continue
+                    if not same_area(req.get('area'), area):
+                        continue
+                    got = want(ds, req)
+                    if got == 'garder':
+                        continue
+                    if got and got[0] not in self.jobs:
+                        label, extra = got
+                        self.jobs[label] = dict(extra, id=jid, depuis=self.clock(), jeu=ds)
+                        self.remotes[label] = r
+                        adopted.append(label)
+                    else:
+                        drop.append(jid)
+                page, n = page.next, n + 1
+            for i in range(0, len(drop), 20):
+                self.c.delete(*drop[i:i + 20])
+        except Exception as e:  # noqa: BLE001 — un ménage raté n'empêche rien
+            say(f'     ERA5 : liste des demandes chez Copernicus illisible ({type(e).__name__} : {cds_error_text(e)}) — on continue')
+        if adopted or drop:
+            self.save()
+            say(f'     ERA5 : chez Copernicus, demandes d’une fabrication précédente : {len(adopted)} reprise(s)'
+                f'{" (" + ", ".join(sorted(adopted)) + ")" if adopted else ""}, {len(drop)} effacée(s) (inutiles, elles occupaient la file)')
 
     def poll(self, label):
         """→ 'successful' / 'accepted' / 'running' / 'gone' (à redéposer) / ('failed', message)"""
@@ -1775,12 +1861,25 @@ class Era5Queue:
         """une petite demande attendue tout de suite (la carte terre/mer), avec la même reprise par numéro"""
         while not os.path.exists(target):
             if label not in self.jobs:
-                self.submit(label, dataset, req)
+                if self.clock() < self.pause_until:
+                    self.sleep(self.poll_s)
+                    continue
+                try:
+                    self.submit(label, dataset, req)
+                except Exception as e:  # noqa: BLE001
+                    if not QUEUE_FULL.search(f'{e} {cds_error_text(e)}'):
+                        raise
+                    self.queue_full(label, cds_error_text(e))
+                    continue
             s = self.poll(label)
             if s == 'successful':
                 self.download(label, target)
                 self.forget(label, done=True)
+                self.went_well()
             elif s == 'gone':
+                self.forget(label)
+            elif isinstance(s, tuple) and QUEUE_FULL.search(s[1]):
+                self.queue_full(label, s[1])
                 self.forget(label)
             elif isinstance(s, tuple):
                 raise Stop(f'ERA5 : Copernicus refuse la demande {label} : {s[1]}')
@@ -1904,6 +2003,10 @@ def do_era5(db, years, box, boxes, cache, hours_step=6, test=False, client=None,
     for old in _glob.glob(os.path.join(cache, 'era5-*-daily_*.nc')) + _glob.glob(os.path.join(cache, 'era5-*-heures*.nc')):
         os.remove(old)  # les fichiers de l'ancienne façon (une demande par statistique du jour) : plus lus
     lsm_p = os.path.join(cache, 'era5-lsm.nc')
+    all_names = {v for v, _ in ERA5_VARS.values()}
+    # 1er ménage (avant la carte terre/mer, que la file pleine bloquerait) : les demandes de notre forme sont gardées pour le 2e
+    q.sweep((ERA5_HOURLY_DATASET,) + ERA5_OLD_DATASETS, area, lambda ds, req: 'garder' if ds == ERA5_HOURLY_DATASET and
+            len(req.get('time') or []) == 24 and set(req.get('variable') or []) <= all_names else None)
     q.wait_one('terre-mer', ERA5_HOURLY_DATASET, {'product_type': ['reanalysis'], 'variable': ['land_sea_mask', 'geopotential'], 'year': ['2000'], 'month': ['01'],
                                                         'day': ['01'], 'time': ['00:00'], 'area': area, 'data_format': 'netcdf', 'download_format': 'unarchived'}, lsm_p)
     ds = nc.Dataset(lsm_p)
@@ -1954,10 +2057,9 @@ def do_era5(db, years, box, boxes, cache, hours_step=6, test=False, client=None,
         out = []
         for y in todo:
             have = {m for ms, _ in reduced(y).values() for m in ms}
-            if q.split:  # les morceaux à moitié faits d'abord : leurs groupes qui manquent
-                for (yy, ms), gs in sorted(pending.items()):
-                    if yy == y and None not in gs and ms[0] not in have:
-                        out += [(y, list(ms), g) for g in ERA5_GROUPS if g not in gs]
+            for (yy, ms), gs in sorted(pending.items()):  # les morceaux à moitié faits par groupe d'abord : les groupes qui manquent
+                if yy == y and None not in gs and ms[0] not in have:
+                    out += [(y, list(ms), g) for g in ERA5_GROUPS if g not in gs]
             left = [m for m in all_months if m not in have and (y, m) not in asked]
             for ms in era5_month_groups(left, q.months_per):
                 out += [(y, ms, g) for g in (ERA5_GROUPS if q.split else [None])]
@@ -1985,6 +2087,33 @@ def do_era5(db, years, box, boxes, cache, hours_step=6, test=False, client=None,
                 era5_reduce(nc, [files[g] for g in ERA5_GROUPS], y, list(ms), keep, len(lats), len(lons), hours_step,
                             os.path.join(cache, f'era5-{era5_label(y, ms)}.npz'))
 
+    def want(dataset, req):
+        """une demande trouvée chez Copernicus (même zone) : (étiquette, extra) si elle a notre forme et sert encore, sinon None"""
+        if dataset != ERA5_HOURLY_DATASET:
+            return None
+        vs = set(req.get('variable') or [])
+        names = lambda ks: {ERA5_VARS[k][0] for k in ks}
+        grp = None if vs == names(ERA5_VARS) else next((g for g, ks in ERA5_GROUPS.items() if vs == names(ks)), '?')
+        try:
+            ys = [int(x) for x in req.get('year') or []]
+            ms = sorted(int(x) for x in req.get('month') or [])
+        except (TypeError, ValueError):
+            return None
+        if grp == '?' or len(ys) != 1 or ys[0] not in todo or not ms or ms != list(range(ms[0], ms[-1] + 1)) \
+                or len(req.get('time') or []) != 24 or len(req.get('day') or []) != 31:
+            return None
+        y = ys[0]
+        if set(ms) & {m for mm, _ in reduced(y).values() for m in mm}:
+            return None
+        for j in q.jobs.values():
+            if j.get('annee') == y and set(ms) & set(j['mois']) and (grp is None or j.get('groupe') in (None, grp)):
+                return None
+        for (yy, mm), gs in group_files().items():
+            if yy == y and set(ms) & set(mm) and (grp is None or grp in gs):
+                return None
+        return era5_label(y, ms) + (f'-{grp}' if grp else ''), dict({'annee': y, 'mois': ms}, **({'groupe': grp} if grp else {}))
+
+    q.sweep((ERA5_HOURLY_DATASET,) + ERA5_OLD_DATASETS, area, want)
     reduce_groups()
     finish_years()
     while todo:
@@ -1998,7 +2127,9 @@ def do_era5(db, years, box, boxes, cache, hours_step=6, test=False, client=None,
                 q.submit(label, ERA5_HOURLY_DATASET, era5_request(y, ms, area, grp), extra)
             except Exception as e:  # noqa: BLE001 — Copernicus peut refuser dès le dépôt (« cost limits exceeded »)
                 msg = f'{e} {getattr(getattr(e, "response", None), "text", "") or ""}'
-                if P.TOO_LARGE.search(msg) and q.months_per > 1:
+                if QUEUE_FULL.search(msg):
+                    q.queue_full(None, cds_error_text(e))
+                elif P.TOO_LARGE.search(msg) and q.months_per > 1:
                     q.months_per = max(1, q.months_per // 2)
                     q.save()
                     say(f'     ERA5 {label} : « trop gros » pour Copernicus → {q.months_per} mois par demande désormais')
@@ -2024,6 +2155,7 @@ def do_era5(db, years, box, boxes, cache, hours_step=6, test=False, client=None,
                     say(f'     ERA5 {label} : téléchargement interrompu ({type(e).__name__}) — on réessaiera')
                     q.remotes.pop(label, None)
                     continue
+                q.went_well()
                 if grp:
                     q.forget(label, done=True)
                     reduce_groups()
@@ -2038,7 +2170,9 @@ def do_era5(db, years, box, boxes, cache, hours_step=6, test=False, client=None,
                 busy = True
             elif isinstance(s, tuple):
                 msg = s[1].strip() or 'échec'
-                if P.TOO_LARGE.search(s[1]) and q.months_per > 1:
+                if QUEUE_FULL.search(msg):
+                    q.queue_full(label, msg)
+                elif P.TOO_LARGE.search(s[1]) and q.months_per > 1:
                     q.months_per = max(1, q.months_per // 2)
                     say(f'     ERA5 {label} : « trop gros » pour Copernicus → {q.months_per} mois par demande désormais')
                 elif not j.get('groupe') and not q.split and q.tries.get(label, 1) >= ERA5_SPLIT_AFTER:

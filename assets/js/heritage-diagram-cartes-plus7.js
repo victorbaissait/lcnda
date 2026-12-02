@@ -621,7 +621,10 @@
     const TMS = [['ta', 'Premier chiffre', '#d9480f'], ['tb', 'Deuxième chiffre', '#1864ab'], ['tc', 'Troisième chiffre', '#2b8a3e']];
     const TMS_DEF = {ta: 'p_men', tb: 'p_women', tc: 'p_infant'};
     const tmsLabel = (o, k) => str(o['l' + k], 60) || (DGO()?.mLabel ? DGO().mLabel(o[k]) : String(o[k] || ''));
-    const tmsSelects = (o = {}) => DGO()?.mGroups ? TMS.map(([k, l]) => `<label class="p7-tms">${esc(i18n(l))}<select data-cq="${k}">${DGO().groupsHtml(DGO().mGroups({units: ['count'], saved: false}), o[k] || TMS_DEF[k])}</select></label>`).join('') : '';
+    // sans le catalogue chargé : quelques mesures sûres (mêmes clés, noms du catalogue)
+    const TMS_FALLBACK = [['p_men', 'Hommes'], ['p_women', 'Femmes'], ['p_infant', 'Enfants morts avant 5 ans'], ['p_anc', 'Mes ancêtres seulement'], ['mv_dep', 'Départs (né ici, mort ailleurs)'], ['mv_arr', 'Arrivées (mort ici, né ailleurs)'], ['mv_stay', 'Restés (né et mort au même lieu)']];
+    const tmsSelects = (o = {}) => TMS.map(([k, l]) => `<label class="p7-tms">${esc(i18n(l))}<select data-cq="${k}">${DGO()?.mGroups ? DGO().groupsHtml(DGO().mGroups({units: ['count'], saved: false}), o[k] || TMS_DEF[k])
+        : TMS_FALLBACK.map(([v, t]) => `<option value="${v}"${v === (o[k] || TMS_DEF[k]) ? ' selected' : ''}>${esc(i18n(t))}</option>`).join('')}</select></label>`).join('');
     /** la couleur d'un mélange de trois parts : chaque couleur pèse sa part (une zone toute « A » a la couleur de A) */
     P7.mix = (shares, cols) => { const t = shares.reduce((a, b) => a + b, 0) || 1; return toHex([0, 1, 2].map(i => shares.reduce((a, s, k) => a + s / t * hex(cols[k])[i], 0))); };
     /** le triangle des couleurs : A en bas à gauche, B en bas à droite, C en haut ; points [a, b, c] → x, y */
@@ -668,12 +671,13 @@
     }
     const ternApp = {
         html: () => pane('△ Les événements de ta généalogie', 'Les trois parts sont comptées zone par zone. « Côté père / côté mère » : d’après la personne de départ. Jamais un vivant ni une fiche confidentielle.',
-            popField() + sel('mode', 'Les trois chiffres', [['ev', 'Naissances, mariages, décès'], ['side', 'Côté père, côté mère, les deux'], ...(DGO()?.items ? [['ms', 'Trois données de ma base (« Ce qu’on compte »)']] : [])]) + tmsSelects()),
+            popField() + sel('mode', 'Les trois chiffres', [['ev', 'Naissances, mariages, décès'], ['side', 'Côté père, côté mère, les deux'], ['ms', 'Trois données de ma base (« Ce qu’on compte »)']]) + tmsSelects()),
         bind: (box, io) => { const tms = () => { const on = val(box, 'mode') === 'ms'; box.querySelectorAll('.p7-tms').forEach(l => { l.hidden = !on; }); };
             box.querySelector('[data-cq="mode"]')?.addEventListener('change', tms); tms();
             bindGo(box, async () => { const mode = val(box, 'mode') || 'ev';
             if (mode === 'ms') { // trois mesures, chacune lue dans la base avec son lieu (jamais un vivant ni une fiche confidentielle : diagram_app_count)
-                const O = DGO(), keys = TMS.map(([k]) => val(box, k) || TMS_DEF[k]); if (new Set(keys).size < 3) throw new Error(i18n('Choisis trois données différentes.'));
+                const O = DGO(); if (!O?.items) throw new Error(i18n('Les données de ma base ne sont pas chargées.'));
+                const keys = TMS.map(([k]) => val(box, k) || TMS_DEF[k]); if (new Set(keys).size < 3) throw new Error(i18n('Choisis trois données différentes.'));
                 const f = {pop: val(box, 'pop') === 'all' ? '' : val(box, 'pop'), root: startId()}, s = io.spec(); s.rows = []; s.places = {...(s.places || {})};
                 const got = await Promise.all(keys.map(k => O.items(k, f)));
                 got.forEach((r, i) => { const m = O.mapRows(r, keys[i]); m.rows.forEach(x => { x.tk = TMS[i][0]; }); s.rows.push(...m.rows); Object.assign(s.places, m.places); });
