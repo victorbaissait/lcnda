@@ -174,7 +174,7 @@
         const byBirth = (x, y) => (x.by ?? 9999) - (y.by ?? 9999) || x.i - y.i;
         // les conjoints venus d'ailleurs (sans parents dans le dessin) : à gauche du premier enfant d'une fratrie, à droite des autres
         const placeWithSpouses = (row, id, L, left = false) => { if (row.includes(id)) return; const sp = spouses(id).filter(s => inSet(s) && lvl.get(s) === L && !hasParents(all.get(s)) && !row.includes(s));
-            if (left) { row.push(...sp, id); } else { row.push(id, ...sp); } };
+            if (sp.length >= 2) row.push(sp[0], id, ...sp.slice(1)); else if (left) row.push(...sp, id); else row.push(id, ...sp); }; // remariage : un conjoint de chaque côté
         levels.forEach((L, li) => {
             const row = [];
             if (li === 0) { const tp = [...lvl.keys()].filter(id => lvl.get(id) === L).map(id => all.get(id)).sort(byBirth);
@@ -477,7 +477,7 @@
     function braid(spec, W, fs) {
         const o = spec.o || {}, B = braidThreads(spec);
         if (!B.threads.length) return empty(W, fs, 'Ajoute des ancêtres : leur numéro Sosa (1 = la personne en bas) et leur nom.');
-        const {Tg, at, threads, by} = B, genH = clamp(num(o.genH) || fs * 6.5, fs * 3, 260), topPad = fs * (W < 500 ? 7 : 5.5), H = topPad + Tg * genH + fs * 3;
+        const {Tg, at, threads, by} = B, genH = clamp(num(o.genH) || fs * 6.5, fs * 3, 260), topPad = fs * (W < 500 ? 7.5 : 7), H = topPad + Tg * genH + fs * 3;
         const tw = clamp(num(o.thick) || Math.min(10, W / threads.length / 2.2), 1.5, 24);
         const colorKey = t => B.mode === 'patri' ? fold(t.line) : String(t.top);
         const keys = [...new Set(threads.map(colorKey))], colOf = t => t.known ? pick(spec, keys.indexOf(colorKey(t))) : '#bbbbbb';
@@ -556,9 +556,9 @@
         svg += T(0, y + fs * .6, i18n('L’Histoire'), {size: fs * .95, weight: 700}); y += fs * 1.5;
         const histTop = y;
         // les grands événements : des barres (une durée) ou des points, numérotés ; leur source en dessous
-        const hi2 = hist.map((e, k) => ({...e, k: k + 1, x0: X(e.from), x1: Math.max(X(e.to), X(e.from) + 4)})).map(e => ({...e, lx1: Math.max(e.x1, e.x0 + textW(`${e.k}. ${e.title}`, fs * .75) + 12)}));
+        const hi2 = hist.map((e, k) => ({...e, k: k + 1, x0: X(e.from), x1: Math.max(X(e.to), X(e.from) + 4)})).map(e => ({...e, pt: e.to - e.from < (hi - lo) / 300})).map(e => ({...e, lx1: Math.min(x1 + 40, (e.pt ? e.x0 + laneH * .4 : e.x1) + 10 + textW(`${e.k}. ${e.title}`, fs * .75))}));
         const hl = lanes(hi2.map(e => ({x0: e.x0, x1: e.lx1})), 6);
-        hi2.forEach((e, i) => { const yy = y + hl[i] * laneH, c = CATS[e.cat][1], point = e.to - e.from < (hi - lo) / 300;
+        hi2.forEach((e, i) => { const yy = y + hl[i] * laneH, c = CATS[e.cat][1], point = e.pt;
             svg += `<g data-hist="${e.k}">${point ? `<circle cx="${r2(e.x0)}" cy="${r2(yy + laneH * .39)}" r="${r2(laneH * .3)}" fill="${c}"/>` : `<rect x="${r2(e.x0)}" y="${r2(yy)}" width="${r2(e.x1 - e.x0)}" height="${r2(laneH * .78)}" rx="3" fill="${c}" fill-opacity=".85"/>`}<title>${esc(`${Math.round(e.from)}${e.to > e.from ? '–' + Math.round(e.to) : ''} · ${e.title} · ${i18n('Source')} : ${e.src || e.url}`)}</title>`
                 + T((point ? e.x0 + laneH * .4 : e.x1) + 4, yy + laneH * .4, cut(`${e.k}. ${e.title}`, Math.max(30, x1 - e.x1 - 6), fs * .75), {size: fs * .75}) + '</g>';
             if (o.guides !== false) svg += `<line x1="${r2(e.x0)}" y1="${r2(famTop)}" x2="${r2(e.x0)}" y2="${r2(yy)}" stroke="${c}" stroke-opacity=".28" stroke-dasharray="2 3"/>`; });
@@ -748,7 +748,7 @@
             const rows0 = [...S.entries()].map(([s, id]) => { const p = D.byId.get(id) || {}; return {sosa: String(s), name: p.n || '?', years: yrs(p), line: p.l ? p.l.toUpperCase() : '', pid: p.pid ? String(p.pid) : ''}; });
             return {rows: rows0, o: {mode, gens}, title: i18n('Les lignées de {name}', {name: D.byId.get(r)?.n || ''}), msg: i18n('{n} ancêtres pris dans ta base.', {n: rows0.length - 1})}; },
         n1history: async (D, q) => { const r = q.root || D.root; let ids = [];
-            if (q.who === 'desc') ids = descendants(D, r, 3, 40).ids; else if (q.who === 'one') ids = [r]; else ids = [...ancestors(D, r, q.who === 'anc3' ? 3 : 2).values()];
+            if (q.who === 'desc') ids = descendants(D, r, 3, 40).ids; else if (q.who === 'one') ids = [r]; else ids = [...ancestors(D, r, q.who === 'anc3' ? 4 : 3).values()];
             const P0 = ids.map(id => D.byId.get(id)).filter(p => p && p.by).slice(0, 40); if (!P0.length) throw new Error(i18n('Aucune personne datée pour ce choix.'));
             const lo = Math.min(...P0.map(p => p.by)), hi = Math.max(...P0.map(p => p.dy || (p.liv ? NOW : p.by + 60)));
             const set = new Set(P0.map(p => p.id)), marks = (D.families || []).filter(f => f.my && (set.has(f.a) || set.has(f.b))).slice(0, 20).map(f => ({date: String(f.my), label: i18n('Mariage de {name}', {name: (D.byId.get(set.has(f.a) ? f.a : f.b)?.n || '').split(' ')[0]})}));
@@ -788,13 +788,15 @@
         n1braid: ['🧶 Les lignées d’une personne', 'Chaque fil part d’un ancêtre du haut et descend jusqu’à la personne : les fils se rejoignent à chaque mariage.', () => `${ROOT()}<label>${esc(i18n('Fils'))}${sel('mode', [['q4', '4 quartiers (grands-parents)'], ['q8', '8 quartiers'], ['q16', '16 quartiers'], ['patri', 'Lignées par nom (génération choisie)']], 'q8')}</label><label>${esc(i18n('Générations'))}${sel('gens', [3, 4, 5, 6, 7].map(n => [n, String(n)]), 5)}</label>${SHARE}`],
         n1history: ['🏛️ Des vies de ma base et l’Histoire', 'En haut, les vies choisies ; en bas, les grands événements de la liste « Le monde autour », seulement ceux qui ont une source.', () => `${ROOT()}<label>${esc(i18n('Qui'))}${sel('who', [['anc2', 'La personne, ses parents et grands-parents'], ['anc3', 'Et ses arrière-grands-parents'], ['desc', 'Ses descendants'], ['one', 'Seulement elle']], 'anc2')}</label><label class="ui-toggle"><input type="checkbox" data-n1="all"><i></i>${esc(i18n('Aussi les petits événements'))}</label>${SHARE}`],
         n1horizon: ['〰️ Des séries de ma base', 'Une ligne par village ou par nom, le nombre d’événements à chaque période.', () => `<label>${esc(i18n('Une ligne par'))}${sel('by', [['place', 'Village'], ['surname', 'Nom de famille']])}</label><label>${esc(i18n('Ce qu’on compte'))}${sel('meas', [['both', 'Naissances et décès'], ['births', 'Naissances'], ['deaths', 'Décès']])}</label><label>${esc(i18n('Pas'))}${sel('step', [[5, '5 ans'], [10, '10 ans'], [25, '25 ans']], 10)}</label><label>${esc(i18n('Lignes'))}${sel('top', [4, 6, 8, 12, 16, 20].map(n => [n, String(n)]), 8)}</label>`],
-        n1compare: ['⚖️ Deux familles de ma base', 'Deux branches côte à côte avec les mêmes indicateurs ; « trop peu » quand moins de 5 personnes sont comptées.', () => `<label>${esc(i18n('Comparer'))}${sel('how', [['desc', 'Les descendants de deux personnes'], ['surname', 'Deux noms de famille']])}</label><span class="pk-lab">${esc(i18n('Première personne'))}</span>${PK('n1_a', {value: startId()})}<span class="pk-lab">${esc(i18n('Deuxième personne'))}</span>${PK('n1_b')}<label>${esc(i18n('Premier nom'))}<input data-n1="sa" type="text" maxlength="60"></label><label>${esc(i18n('Deuxième nom'))}<input data-n1="sb" type="text" maxlength="60"></label>${SHARE}`],
+        n1compare: ['⚖️ Deux familles de ma base', 'Deux branches côte à côte avec les mêmes indicateurs ; « trop peu » quand moins de 5 personnes sont comptées.', () => `<label>${esc(i18n('Comparer'))}${sel('how', [['desc', 'Les descendants de deux personnes'], ['surname', 'Deux noms de famille']])}</label><div data-n1-for="desc"><span class="pk-lab">${esc(i18n('Première personne'))}</span>${PK('n1_a', {value: startId()})}<span class="pk-lab">${esc(i18n('Deuxième personne'))}</span>${PK('n1_b')}</div><div data-n1-for="surname" hidden><label>${esc(i18n('Premier nom'))}<input data-n1="sa" type="text" maxlength="60"></label><label>${esc(i18n('Deuxième nom'))}<input data-n1="sb" type="text" maxlength="60"></label></div>${SHARE}`],
     };
     const appOf = k => ({
         html: () => { const [h, p, f] = FORMS[k]; return `<div class="h-dg-app gn-app"><h4>${esc(i18n(h))}</h4><p class="muted">${esc(i18n(p))}</p>${f()}<button type="button" class="button small" data-n1-go>${esc(i18n('Prendre dans ma base'))}</button><p class="muted" data-n1-msg aria-live="polite"></p></div>`; },
         bind: (pane, io) => {
             const btn = pane.querySelector('[data-n1-go]'), msg = pane.querySelector('[data-n1-msg]'); if (!btn) return;
             const v = key => pane.querySelector(`[data-n1="${key}"]`), field = name => Number(pane.querySelector(`[name="${name}"]`)?.value) || 0;
+            const how = () => pane.querySelectorAll('[data-n1-for]').forEach(d => { d.hidden = d.dataset.n1For !== (v('how')?.value || 'desc'); });
+            v('how')?.addEventListener('change', how);
             btn.addEventListener('click', async () => {
                 btn.disabled = true; if (msg) msg.innerHTML = window.LCNDA_UI?.spinner ? window.LCNDA_UI.spinner(i18n('Lecture de ta généalogie…'), {inline: true}) : esc(i18n('Lecture de ta généalogie…'));
                 try {
