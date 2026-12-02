@@ -17,11 +17,14 @@ declare(strict_types=1);
  *  - time        : le temps passé par semaine (table investigation_time_log, remplie par le chronomètre) ;
  *  - transcripts : actes de l'Atelier reliés aux pistes et ceux où la personne est relevée (lib/transcriptions.php) ;
  *  - sources     : sources de la personne et de ses événements, avec leur qualité ;
- *  - letters     : le Registre de courriers pour ces personnes (table courriers, colonne person_id).
+ *  - letters     : le Registre de courriers pour ces personnes (table courriers, colonne person_id) ;
+ *  - fiches      : pour les blocs « comme dans les fiches » (perso.fb) « Personnes » et « Les personnes de la base qui… » : les personnes
+ *                  (lib/topic_sheets.php, topic_auto_people : la même règle que les Fiches) ;
+ *  - photos      : les enquêtes photo reliées à cette enquête (lib/enquete_photo.php, table photo_inquiry_links, sorte « investigation »).
  * Essai : tests/test-enquete-blocs.js
  */
 
-const ENQB_KEYS = ['tree', 'lifeline', 'known_db', 'homonyms', 'dna', 'context', 'map', 'needs', 'time', 'transcripts', 'sources', 'letters'];
+const ENQB_KEYS = ['tree', 'lifeline', 'known_db', 'homonyms', 'dna', 'context', 'map', 'needs', 'time', 'transcripts', 'sources', 'letters', 'fiches', 'photos'];
 const ENQB_GAP = 15; // un trou dans la frise : plus de 15 ans sans aucun acte connu
 
 function enqb_has_table(PDO $pdo, string $t): bool
@@ -331,6 +334,40 @@ function enqb_letters(PDO $pdo, array $pids): array
         'state' => (string) $r['statut'], 'due' => (string) $r['relance_date'], 'done' => (int) $r['fait'] === 1], $s->fetchAll(PDO::FETCH_ASSOC))];
 }
 
+/** 📒 les blocs « comme dans les fiches » : les personnes des blocs Personnes et « Les personnes de la base qui… » (même calcul que les Fiches) */
+function enqb_fiches(PDO $pdo, int $invId): array
+{
+    $perso = enqp_perso($pdo, $invId); $ids = []; $all = [];
+    foreach ((array) ($perso['fb'] ?? []) as $b) {
+        if (!is_array($b) || !in_array($b['type'] ?? '', ['people', 'auto'], true)) { continue; }
+        $bid = (string) ($b['id'] ?? '');
+        if ($b['type'] === 'auto') {
+            $c = function_exists('topic_clean_block') ? topic_clean_block($b) : $b;
+            $list = is_array($c) && function_exists('topic_auto_people') ? topic_auto_people($pdo, $c) : [];
+        } else { $list = array_values(array_filter(array_map('intval', (array) ($b['ids'] ?? [])))); }
+        $ids[$bid] = $list; $all = array_merge($all, $list);
+    }
+    $people = [];
+    if ($all) {
+        $in = implode(',', array_map('intval', array_unique($all)));
+        $occ = enqb_has_col($pdo, 'persons', 'occupation') ? 'p.occupation' : "'' AS occupation";
+        foreach ($pdo->query("SELECT p.id, p.first_name, p.last_name, p.gender, p.living_status, p.is_private, $occ,
+                (SELECT min(e.year) FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag IN ('BIRT','CHR','BAPM')) AS birth_year,
+                (SELECT min(e.year) FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag IN ('DEAT','BURI')) AS death_year
+            FROM persons p WHERE p.id IN ($in)")->fetchAll(PDO::FETCH_ASSOC) as $p) { $people[(int) $p['id']] = $p; }
+    }
+    return ['ids' => (object) $ids, 'people' => (object) $people];
+}
+
+/** 📷 les enquêtes photo reliées à cette enquête (le lien est rangé du côté des enquêtes photo : on le voit des deux côtés) */
+function enqb_photos(PDO $pdo, int $invId): array
+{
+    if (!enqb_has_table($pdo, 'photo_inquiry_links') || !enqb_has_table($pdo, 'photo_inquiries')) { return ['list' => []]; }
+    $s = $pdo->prepare("SELECT l.id AS link_id, q.id, q.title, q.status FROM photo_inquiry_links l JOIN photo_inquiries q ON q.id=l.inquiry_id WHERE l.kind='investigation' AND l.ref_id=? ORDER BY l.id");
+    $s->execute([$invId]);
+    return ['list' => array_map(static fn($r) => ['link_id' => (int) $r['link_id'], 'id' => (int) $r['id'], 'title' => (string) $r['title'], 'status' => (string) $r['status']], $s->fetchAll(PDO::FETCH_ASSOC))];
+}
+
 /** GET op=blocks : les données des blocs demandés (keys), d'un seul appel */
 function enqb_blocks(PDO $pdo, array $q): array
 {
@@ -362,6 +399,8 @@ function enqb_blocks(PDO $pdo, array $q): array
                 'transcripts' => enqb_transcripts($pdo, $id, $pid),
                 'sources' => ['list' => $src()],
                 'letters' => enqb_letters($pdo, [$pid, ...$linked]),
+                'fiches' => enqb_fiches($pdo, $id),
+                'photos' => enqb_photos($pdo, $id),
             };
         } catch (Throwable $e) { $out[$k] = ['error' => $e->getMessage()]; }
     }

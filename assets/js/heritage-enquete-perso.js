@@ -807,10 +807,10 @@
         } catch (error) { toast(error.message, 'error'); }
     }
     /** ✎ écrire sur la page : la question, ce que je sais (mise en forme et @mentions), les documents, un cadre texte */
-    function openEditor(host, {value, rich: withRich, save: onSave, label}) {
+    function openEditor(host, {value, rich: withRich, save: onSave, label, hint = ''}) {
         if (kiosk() || !host || host.querySelector('.enq-editor')) return;
         const old = host.innerHTML;
-        host.innerHTML = `<div class="enq-editor">${withRich ? `<div class="enq-rt-tools" role="toolbar" aria-label="${esc(T('Mise en forme'))}"><button type="button" data-rt="b" title="${esc(T('Gras'))}" aria-label="${esc(T('Gras'))}"><b>G</b></button><button type="button" data-rt="i" title="${esc(T('Italique'))}" aria-label="${esc(T('Italique'))}"><i>I</i></button><button type="button" data-rt="ul" title="${esc(T('Liste'))}" aria-label="${esc(T('Liste'))}">•</button><button type="button" data-rt="ol" title="${esc(T('Liste numérotée'))}" aria-label="${esc(T('Liste numérotée'))}">1.</button><button type="button" data-rt="a" title="${esc(T('Lien'))}" aria-label="${esc(T('Lien'))}">🔗</button><button type="button" data-rt="at" title="${esc(T('Mentionner une personne ou un lieu de la base'))}" aria-label="${esc(T('Mentionner une personne ou un lieu de la base'))}">@</button></div>` : ''}<textarea rows="${Math.min(14, Math.max(4, String(value || '').split('\n').length + 1))}" aria-label="${esc(label)}">${esc(value || '')}</textarea><div class="enq-mention-list" hidden role="listbox"></div><small class="muted">${esc(T(withRich ? '**gras**, *italique*, « - » pour une liste, @ pour une personne ou un lieu de la base' : 'Un document par ligne, avec son adresse'))}</small><div class="enq-editor-acts"><button type="button" class="button small secondary" data-ed-x>${esc(T('Annuler'))}</button><button type="button" class="button small" data-ed-ok>${esc(T('Enregistrer'))}</button></div></div>`;
+        host.innerHTML = `<div class="enq-editor">${withRich ? `<div class="enq-rt-tools" role="toolbar" aria-label="${esc(T('Mise en forme'))}"><button type="button" data-rt="b" title="${esc(T('Gras'))}" aria-label="${esc(T('Gras'))}"><b>G</b></button><button type="button" data-rt="i" title="${esc(T('Italique'))}" aria-label="${esc(T('Italique'))}"><i>I</i></button><button type="button" data-rt="ul" title="${esc(T('Liste'))}" aria-label="${esc(T('Liste'))}">•</button><button type="button" data-rt="ol" title="${esc(T('Liste numérotée'))}" aria-label="${esc(T('Liste numérotée'))}">1.</button><button type="button" data-rt="a" title="${esc(T('Lien'))}" aria-label="${esc(T('Lien'))}">🔗</button><button type="button" data-rt="at" title="${esc(T('Mentionner une personne ou un lieu de la base'))}" aria-label="${esc(T('Mentionner une personne ou un lieu de la base'))}">@</button></div>` : ''}<textarea rows="${Math.min(14, Math.max(4, String(value || '').split('\n').length + 1))}" aria-label="${esc(label)}">${esc(value || '')}</textarea><div class="enq-mention-list" hidden role="listbox"></div><small class="muted">${esc(hint || T(withRich ? '**gras**, *italique*, « - » pour une liste, @ pour une personne ou un lieu de la base' : 'Un document par ligne, avec son adresse'))}</small><div class="enq-editor-acts"><button type="button" class="button small secondary" data-ed-x>${esc(T('Annuler'))}</button><button type="button" class="button small" data-ed-ok>${esc(T('Enregistrer'))}</button></div></div>`;
         const ta = host.querySelector('textarea'), list = host.querySelector('.enq-mention-list');
         ta.focus();
         const wrap = (a, b, ph) => { const s = ta.selectionStart, en = ta.selectionEnd, sel = ta.value.slice(s, en) || ph; ta.setRangeText(a + sel + b, s, en, 'end'); if (!ta.value.slice(s, en - 0)) { ta.selectionStart = s + a.length; ta.selectionEnd = s + a.length + sel.length; } ta.focus(); };
@@ -1082,7 +1082,24 @@
             if (d.enqJview) { setPref('pistesView', d.enqJview); return ctx.reload(); }
             if (d.enqTsort) { const s = cur.tsort || {k: 'created', dir: 1}; cur.tsort = {k: d.enqTsort, dir: s.k === d.enqTsort ? -s.dir : 1}; const jb = page.querySelector('[data-enq-blk="journal"]'); renderJView(jb, e(), ctx.data); resolveCotes(jb); return; }
             if (d.enqFilters !== undefined) return filtersMenu(t, page, ctx);
+            if (d.enqPp) { ev.preventDefault(); return A().openPersonById ? A().openPersonById(Number(d.enqPp)) : (A().state.currentPersonId = Number(d.enqPp), A().setModule?.('personnes')); }
+            if (d.enqGal !== undefined) { const imgs = galleryImgs(ctx.data); if (imgs.length && A().openLightbox) A().openLightbox(imgs.map(m => ({...m})), Number(d.enqGal), kiosk()); return; }
+            if (d.enqAct) { if (ext.openActTranscriber) return ext.openActTranscriber({id: Number(d.enqAct), onSaved: () => {}, onClose: () => {}}); return toast(T('L’Atelier de transcription n’est pas chargé.'), 'error'); }
+            if (d.enqNeed) { const el = page.querySelector(`[data-enq-piste="${CSS.escape(d.enqNeed)}"], [data-enq-kcard="${CSS.escape(d.enqNeed)}"]`); if (el) { el.scrollIntoView({block: 'center', behavior: 'smooth'}); el.classList.add('enq-flash'); setTimeout(() => el.classList.remove('enq-flash'), 1600); } return; }
+            if (d.enqDnaOpen !== undefined) { A().state.adnTab = 'matches'; return A().setModule?.('adn'); }
+            if (d.enqOucOpen !== undefined) { const pid = Number(ctx.inv.person_id); return ext.ouChercher?.openPerson ? ext.ouChercher.openPerson(pid) : null; }
             if (ro) return;
+            if (d.enqGnew !== undefined) return openGroupDialog(null);
+            if (d.enqGedit) return openGroupDialog(d.enqGedit);
+            if (d.enqGdel) return deleteGroup(d.enqGdel);
+            if (d.enqGadd) return openLibrary(d.enqGadd);
+            if (d.enqBmove) return moveMenu(t, d.enqBmove);
+            if (d.enqTreeFind) { const title = d.title || T('Trouver un ancêtre'); return addPiste({kind: 'lead', title, url: ''}); }
+            if (d.enqPreuve !== undefined) return ext.preuve?.chooseQuestion?.(Number(ctx.inv.person_id));
+            if (d.enqPcolor) { const c = d.enqPcolor; return saveBx('postit', v => ({...obj(v), color: c}), T('Couleur du post-it changée')); }
+            if (d.enqPostitEdit !== undefined) { const host = page.querySelector('[data-enq-xb="postit"] [data-enq-postit]'); const pv = obj(E().bx.postit); return openEditor(host, {value: pv.text || '', rich: false, hint: T('Une note courte'), label: T('Post-it'), save: v => saveBx('postit', x => ({...obj(x), text: v.slice(0, 2000)}), T('Post-it enregistré'))}); }
+            if (d.enqBxDel) { const [k, iid] = d.enqBxDel.split(':'); const lab = {letters: T('Courrier retiré'), family_q: T('Question retirée'), links: T('Lien retiré'), proscons: T('Hypothèse retirée')}[k] || T('Ligne retirée'); return saveBx(k, v => arr(v).filter(x => String(x.id) !== iid), lab); }
+            if (d.enqPcDel) { const [hid, iid] = d.enqPcDel.split(':'); return saveBx('proscons', v => arr(v).map(h => (String(h.id) === hid ? {...h, items: arr(h.items).filter(x => String(x.id) !== iid)} : h)), T('Indice retiré')); }
             if (d.enqOrg !== undefined) { t.closest('details')?.removeAttribute('open'); if (editing.has(id)) editing.delete(id); else editing.add(id); return ctx.reload(); }
             if (d.enqAdd !== undefined) return openLibrary();
             if (d.enqButtons !== undefined) return openButtonsDialog();
@@ -1093,7 +1110,7 @@
             if (d.enqAsdefault !== undefined) return asDefault();
             if (d.enqSavemodel !== undefined) return openSaveModelDialog();
             if (d.enqReset !== undefined) return resetLayout();
-            if (d.enqBup || d.enqBdown) { const k = d.enqBup || d.enqBdown, up = !!d.enqBup; return save(p => { const L = own(p, 'layout'), vis = L.order.filter(x => !L.hidden.includes(x)); const i = vis.indexOf(k), j = i + (up ? -1 : 1); if (i < 0 || j < 0 || j >= vis.length) return; const other = vis[j], a = L.order.indexOf(k), b = L.order.indexOf(other); [L.order[a], L.order[b]] = [L.order[b], L.order[a]]; }, T('Bloc « {b} » déplacé', {b: blockLabel(e(), k)})); }
+            if (d.enqBup || d.enqBdown) { const k = d.enqBup || d.enqBdown, up = !!d.enqBup; return save(p => { const L = own(p, 'layout'), box = x => (isGroup(x) ? '' : obj(L.parent)[x] || ''), vis = L.order.filter(x => !L.hidden.includes(x) && box(x) === box(k)); const i = vis.indexOf(k), j = i + (up ? -1 : 1); if (i < 0 || j < 0 || j >= vis.length) return; const other = vis[j], a = L.order.indexOf(k), b = L.order.indexOf(other); [L.order[a], L.order[b]] = [L.order[b], L.order[a]]; }, T('Bloc « {b} » déplacé', {b: blockLabel(e(), k)})); }
             if (d.enqBw) { const [k, w] = d.enqBw.split(':'); return save(p => { own(p, 'layout').widths[k] = w; }, T('Largeur de « {b} » : {w}', {b: blockLabel(e(), k), w: WIDTHS.find(x => x[0] === w)?.[1] || w})); }
             if (d.enqBhide) { const k = d.enqBhide; return save(p => { const L = own(p, 'layout'); if (!L.hidden.includes(k)) L.hidden.push(k); }, T('Bloc « {b} » caché : « ＋ Ajouter un bloc » pour le remettre', {b: blockLabel(e(), k)})); }
             if (d.enqBfold) { const k = d.enqBfold; return save(p => { const L = own(p, 'layout'); L.folded = L.folded.includes(k) ? L.folded.filter(x => x !== k) : [...L.folded, k]; }, '', {quiet: true}); }
@@ -1109,13 +1126,19 @@
             const t = ev.target;
             if (t.matches('[data-enq-doc-state]') && !ro) { const k = t.dataset.enqDocState, v = t.value; const li = t.closest('[data-enq-doc]'); if (li) { li.className = `enq-doc is-${v}`; li.dataset.state = v; } return save(p => { p.docs = obj(p.docs); p.docs[k] = {...obj(p.docs[k]), s: v}; }, T('Document : {s}', {s: T(DOC_STATES.find(x => x[0] === v)?.[2] || v)}), {redraw: false}).then(() => repaintProgress(page, ctx)); }
             if (t.matches('[data-enq-ci-done]') && !ro) { const k = t.closest('[data-enq-cbody]').dataset.enqCbody, i = Number(t.dataset.enqCiDone), on = t.checked; t.closest('li')?.classList.toggle('is-done', on); return save(p => { const x = custOf(p, k); if (x?.items?.[i]) x.items[i].done = on; }, '', {quiet: true, redraw: false}); }
+            if (t.matches('[data-enq-fq-done]') && !ro) { const iid = t.dataset.enqFqDone, on = t.checked; t.closest('li')?.classList.toggle('is-done', on); return saveBx('family_q', v => arr(v).map(x => (String(x.id) === iid ? {...x, done: on} : x)), '', {quiet: true, redraw: false}); }
+            if (t.matches('[data-enq-lt-state]') && !ro) { const iid = t.dataset.enqLtState, v0 = t.value; return saveBx('letters', v => arr(v).map(x => (String(x.id) === iid ? {...x, state: v0} : x)), T('Courrier : {s}', {s: T(LETTER_STATES.find(x => x[0] === v0)?.[2] || v0)})); }
+            if (t.matches('[data-enq-pc-cert]') && !ro) { const hid = t.dataset.enqPcCert, v0 = t.value; return saveBx('proscons', v => arr(v).map(h => (String(h.id) === hid ? {...h, cert: v0} : h)), T('Hypothèse : {s}', {s: T(CERT()[v0]?.[0] || v0)})); }
             if (t.matches('[data-enq-jst]')) { cur.filter = {...(cur.filter || {}), st: t.value}; const jb = page.querySelector('[data-enq-blk="journal"]'); renderJView(jb, e(), ctx.data); applyListFilter(jb, e(), ctx.data); resolveCotes(jb); }
         });
         page.addEventListener('input', ev => {
             const t = ev.target; if (!t.matches('[data-enq-jq]')) return;
             clearTimeout(t._t); t._t = setTimeout(() => { cur.filter = {...(cur.filter || {}), q: t.value.trim()}; const jb = page.querySelector('[data-enq-blk="journal"]'); renderJView(jb, e(), ctx.data); applyListFilter(jb, e(), ctx.data); }, 150);
         });
+        page.addEventListener('picker-change', ev => { const f = ev.target.closest?.('form[data-enq-bx-add]'); if (f) { const it = ev.detail?.item; f._pick = it && it.id ? {id: Number(it.id), name: it.title || it.name || ''} : null; } });
         page.addEventListener('submit', ev => {
+            const bf = ev.target.closest('[data-enq-bx-add], [data-enq-pc-add]');
+            if (bf) { ev.preventDefault(); if (!ro) submitBx(bf); return; }
             const f = ev.target.closest('[data-enq-ci-add]'); if (!f || ro) return; ev.preventDefault();
             const k = f.closest('[data-enq-cbody]').dataset.enqCbody, txt = f.t.value.trim(), amount = f.amount ? f.amount.value.trim() : '';
             if (!txt) return;
@@ -1128,12 +1151,52 @@
         grid.addEventListener('pointerdown', ev => { const g = ev.target.closest('.enq-grip'); const b = g?.closest('.enq-blk'); if (b && page.classList.contains('enq-editing')) b.draggable = true; });
         grid.addEventListener('pointerup', () => { if (!dragged) grid.querySelectorAll('.enq-blk[draggable="true"]').forEach(b => { b.draggable = false; }); });
         grid.addEventListener('dragstart', ev => { const b = ev.target.closest?.('.enq-blk[draggable="true"]'); if (!b) return; dragged = b; b.classList.add('is-dragging'); ev.dataTransfer.effectAllowed = 'move'; try { ev.dataTransfer.setData('text/enq-blk', b.dataset.enqBlk); } catch (_) {} });
-        grid.addEventListener('dragover', ev => { if (!dragged) return; ev.preventDefault(); const over = ev.target.closest('.enq-blk'); if (!over || over === dragged) return; const r = over.getBoundingClientRect(); const after = (ev.clientY - r.top) > r.height / 2 || (ev.clientX - r.left) > r.width * 0.66; over[after ? 'after' : 'before'](dragged); });
+        const top = el => { while (el && el.parentElement !== grid) el = el.parentElement?.closest('.enq-blk'); return el; };
+        grid.addEventListener('dragover', ev => {
+            if (!dragged) return; ev.preventDefault();
+            const isG = dragged.classList.contains('enq-group'), over0 = ev.target.closest('.enq-blk'), gbody = ev.target.closest('.enq-gbody');
+            // au-dessus du cadre d'une section (pas d'un de ses blocs) : le bloc y entre
+            if (!isG && gbody && over0 && over0.classList.contains('enq-group') && over0.contains(gbody)) { if (dragged.parentElement !== gbody) gbody.appendChild(dragged); return; }
+            const over = isG ? top(over0) : over0;
+            if (!over || over === dragged || dragged.contains(over)) return;
+            const r = over.getBoundingClientRect(); const after = (ev.clientY - r.top) > r.height / 2 || (ev.clientX - r.left) > r.width * 0.66; over[after ? 'after' : 'before'](dragged);
+        });
         grid.addEventListener('dragend', () => {
             if (!dragged) return; dragged.classList.remove('is-dragging'); dragged.draggable = false; const k = dragged.dataset.enqBlk; dragged = null;
-            const seen = [...grid.querySelectorAll(':scope > .enq-blk')].map(b => b.dataset.enqBlk);
-            save(p => { const L = own(p, 'layout'); L.order = [...seen, ...L.order.filter(x => !seen.includes(x))]; }, T('Bloc « {b} » déplacé', {b: blockLabel(e(), k)}));
+            const seen = [], parent = {};
+            grid.querySelectorAll(':scope > .enq-blk').forEach(b => { seen.push(b.dataset.enqBlk); if (b.classList.contains('enq-group')) b.querySelectorAll(':scope > .enq-gbody > .enq-blk').forEach(c => { seen.push(c.dataset.enqBlk); parent[c.dataset.enqBlk] = b.dataset.enqBlk; }); });
+            save(p => { const L = own(p, 'layout'); const old = obj(L.parent); L.order = [...seen, ...L.order.filter(x => !seen.includes(x))]; L.parent = {...Object.fromEntries(Object.entries(old).filter(([x]) => !seen.includes(x))), ...parent}; }, T('Bloc « {b} » déplacé', {b: blockLabel(e(), k)}));
         });
+    }
+    /** ＋ une ligne d'un bloc à remplir (courriers, questions, liens, hypothèses, indices) */
+    function submitBx(f) {
+        const v = n => (f.elements[n] ? String(f.elements[n].value || '').trim() : '');
+        const fail = (n, m) => { const el = f.elements[n]; if (UI().fail && el) UI().fail(el, m); else toast(m, 'error'); };
+        const kind = f.dataset.enqBxAdd;
+        if (f.dataset.enqPcAdd) {
+            const hid = f.dataset.enqPcAdd, t = v('t'); if (!t) return fail('t', T('Écris l’indice.'));
+            const it = {id: uid('i'), t: t.slice(0, 300), side: v('side') === 'against' ? 'against' : 'for', ev: EVID.some(x => x[0] === v('ev')) ? v('ev') : 'direct', q: QUAL.some(x => x[0] === v('q')) ? v('q') : 'original'};
+            return saveBx('proscons', l => arr(l).map(h => (String(h.id) === hid ? {...h, items: [...arr(h.items), it]} : h)), it.side === 'for' ? T('Indice pour ajouté') : T('Indice contre ajouté'));
+        }
+        if (kind === 'letters') {
+            const who = v('who'), subject = v('subject'); if (!who && !subject) return fail('who', T('Écris à qui, ou l’objet du courrier.'));
+            const x = {id: uid('l'), dir: v('dir') === 'in' ? 'in' : 'out', date: /^\d{4}-\d{2}-\d{2}$/.test(v('date')) ? v('date') : today(), who: who.slice(0, 120), subject: subject.slice(0, 200), state: v('dir') === 'in' ? 'answered' : 'waiting', due: /^\d{4}-\d{2}-\d{2}$/.test(v('due')) ? v('due') : ''};
+            return saveBx('letters', l => [...arr(l), x], T('Courrier ajouté'));
+        }
+        if (kind === 'family_q') {
+            const t = v('t'); if (!t) return fail('t', T('Écris la question.'));
+            const pk = f._pick || null;
+            return saveBx('family_q', l => [...arr(l), {id: uid('q'), t: t.slice(0, 300), who: (v('who') || pk?.name || '').slice(0, 120), pid: pk?.id || 0, done: false}], T('Question ajoutée'));
+        }
+        if (kind === 'links') {
+            const url = v('url'); if (!/^https?:\/\/[^\s]+$/i.test(url)) return fail('url', T('Une adresse qui commence par http:// ou https://'));
+            const clean = cleanUrl(url);
+            return saveBx('links', l => [...arr(l), {id: uid('u'), title: (v('title') || UI().siteName?.(clean) || clean).slice(0, 120), url: clean.slice(0, 1000)}], T('Lien ajouté'));
+        }
+        if (kind === 'proscons') {
+            const h = v('h'); if (!h) return fail('h', T('Écris l’hypothèse.'));
+            return saveBx('proscons', l => [...arr(l), {id: uid('h'), h: h.slice(0, 200), cert: 'tocheck', items: []}], T('Hypothèse ajoutée'));
+        }
     }
     function repaintProgress(page, ctx) {
         const box = page.querySelector('[data-enq-blk="progress"] .enq-prog'); if (!box) return;

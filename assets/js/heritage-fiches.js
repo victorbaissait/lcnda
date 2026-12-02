@@ -1016,4 +1016,14 @@
         (host.querySelector(':scope > .card-body') || host).appendChild(box);
     });
     ext.fichesInternals = {md}; // pour les essais
+    /* 🧱 les blocs des fiches posés ailleurs (la page d'une enquête : heritage-enquete-perso.js) : les mêmes dessins et la même fenêtre ✎.
+     * host = {id, blocks, people, media} tient lieu de fiche le temps de l'appel (son enregistrement est capté par la page hôte). */
+    const withHost = (host, fn) => { const keep = cur; cur = host; try { return fn(); } finally { cur = keep; } };
+    ext.fichesBlocks = {KINDS, md, kindOf, titleOf: b => titleOf(b), dStatic: b => dStatic(b),
+        body: (b, host) => withHost(host, () => blockBody(b)),
+        mount: (root, host) => { fillBaskets(root);
+            root.querySelectorAll('[data-fi-photomap]').forEach(el => { let c = {}; try { c = JSON.parse(el.dataset.fiPhotomap || '{}'); } catch (_) {} if (ext.photomapEmbed) ext.photomapEmbed(el, c); else el.innerHTML = '<p class="muted">Carte de photos indisponible.</p>'; });
+            root.querySelectorAll('[data-fi-widget]').forEach(el => { if (ext.renderCustomWidgetInto) ext.renderCustomWidgetInto(el, el.dataset.fiWidget).catch?.(() => { el.innerHTML = '<p class="muted">Ce widget n’existe plus.</p>'; }); else el.innerHTML = '<p class="muted">Widget indisponible.</p>'; });
+            dMount(root, host); },
+        edit: (b, host, fresh = false) => { cur = host; editBlock(fresh ? -1 : host.blocks.findIndex(x => x.id === b.id), fresh ? b : null); }};
 })();
