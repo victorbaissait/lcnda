@@ -580,7 +580,7 @@
         const o = spec.o || {}, TR = rows(spec, 'tracks', 40).map(unpack).filter(t => t.segs.length), WP = wptsOf(spec);
         const sample = []; TR.forEach(t => t.segs.forEach(s => { const k = Math.max(1, Math.floor(s.length / 200)); for (let i = 0; i < s.length; i += k) sample.push([s[i][0], s[i][1]]); sample.push([s[s.length - 1][0], s[s.length - 1][1]]); }));
         WP.forEach(w => sample.push([w.lon, w.lat]));
-        const F = frame(spec, W, fs, sample); if (F.wait) return F.wait;
+        const F = frame(gpsSpec(spec, sample), W, fs, sample); if (F.wait) return F.wait;
         const {pr, w, h} = F, by = BY[o.colorBy] ? o.colorBy : '', lw = clamp(w / 300, 1.6, 4.5) * clamp(num(o.lineW) || 1, .3, 3);
         // la gamme de couleurs commune à tous les parcours
         const VAL = TR.map(t => (by ? valuesOf(t, by) : null)), flat = VAL.flatMap(v => (v ? v.flat() : [])).filter(Number.isFinite);
@@ -603,13 +603,14 @@
         });
         svg += '</g>';
         // bornes kilométriques, départ ●, arrivée ⚑
+        let ends = '';
         const kmTot = Math.max(0, ...TR.filter(t => !t.life).map(t => t.st.km)), auto = kmTot ? niceStep(kmTot, 8) : 0, step = o.kmStep === 'none' ? 0 : Number(o.kmStep) > 0 ? Number(o.kmStep) : auto;
         TR.forEach((t, k) => {
             if (step && !t.life) { let acc = 0, next = step, n = 0; t.segs.forEach(s => { for (let i = 1; i < s.length && n < 200; i++) { const d = hav(s[i - 1], s[i]); while (acc + d >= next && n < 200) { const f = d ? (next - acc) / d : 0, [x, y] = pr.p(s[i - 1][0] + (s[i][0] - s[i - 1][0]) * f, s[i - 1][1] + (s[i][1] - s[i - 1][1]) * f);
                 if (Number.isFinite(x)) svg += `<g data-p9-km="${r2(next)}"><circle cx="${r1(x)}" cy="${r1(y)}" r="${r2(fs * .62)}" fill="#ffffff" stroke="${t.color}" stroke-width="1.2"/>${T(x, y, fmt(next), {anchor: 'middle', size: fs * .55, weight: 700, fill: '#1d1d1f'})}</g>`; next += step; n++; } acc += d; } }); }
             const s0 = t.segs[0][0], sl = t.segs[t.segs.length - 1], e0 = sl[sl.length - 1], [ax, ay] = pr.p(s0[0], s0[1]), [bx, by2] = pr.p(e0[0], e0[1]), r = clamp(fs * .45, 3.5, 8);
-            if (Number.isFinite(ax)) svg += `<circle data-p9-start="${k}" cx="${r1(ax)}" cy="${r1(ay)}" r="${r2(r)}" fill="#2f9e44" stroke="#ffffff" stroke-width="1.6">${tip(i18n('Départ : {name}', {name: t.name}))}</circle>`;
-            if (Number.isFinite(bx)) svg += `<g data-p9-end="${k}"><line x1="${r1(bx)}" y1="${r1(by2)}" x2="${r1(bx)}" y2="${r1(by2 - r * 3)}" stroke="#1d1d1f" stroke-width="1.4"/><path d="M${r1(bx)},${r1(by2 - r * 3)}l${r2(r * 2)},${r2(r * .6)}l${r2(-r * 2)},${r2(r * .6)}Z" fill="#c92a2a" stroke="#ffffff" stroke-width=".6"/>${tip(i18n('Arrivée : {name}', {name: t.name}))}</g>`;
+            if (Number.isFinite(ax)) ends += `<circle data-p9-start="${k}" cx="${r1(ax)}" cy="${r1(ay)}" r="${r2(r)}" fill="#2f9e44" stroke="#ffffff" stroke-width="1.6">${tip(i18n('Départ : {name}', {name: t.name}))}</circle>`;
+            if (Number.isFinite(bx)) ends += `<g data-p9-end="${k}"><line x1="${r1(bx)}" y1="${r1(by2)}" x2="${r1(bx)}" y2="${r1(by2 - r * 3)}" stroke="#1d1d1f" stroke-width="1.4"/><path d="M${r1(bx)},${r1(by2 - r * 3)}l${r2(r * 2)},${r2(r * .6)}l${r2(-r * 2)},${r2(r * .6)}Z" fill="#c92a2a" stroke="#ffffff" stroke-width=".6"/>${tip(i18n('Arrivée : {name}', {name: t.name}))}</g>`;
         });
         // les repères (et les photos)
         const how = o.coords || '', showImg = o.photos !== false, many = WP.length > 40;
@@ -623,7 +624,7 @@
             if (label && o.labels !== 'none' && (!many || o.labels === 'all' || p.i < 40)) svg += T(x + fs * .6, y - fs * .5, (pid ? '👤 ' : who ? '📍 ' : '') + label, {size: clamp(fs * .7, 7, 14), weight: 600, fill: '#1d1d1f', halo: 'rgba(255,255,255,.9)'});
             svg += '</g>';
         });
-        svg += F.close;
+        svg += ends + F.close;
         let H = h;
         if (!TR.length && !WP.length) { svg += emptyMsg(w, h, fs, 'Importe un fichier GPS ou prends les lieux de ta généalogie (« Depuis l’app »).'); return {h: H, svg, legend: [], geo: F.geo, desc: ''}; }
         // le dégradé : sa légende
@@ -637,10 +638,10 @@
         // le profil d'altitude : distance en bas, altitude à gauche, mêmes couleurs
         const withEle = TR.filter(t => !t.life && t.segs.some(s => s.some(p => p[2] !== null)));
         if (withEle.length && o.profile !== false) {
-            const ph = clamp(w * .2, 90, 220), pad = fs * 3, x0 = pad, pw = w - pad - fs, y0 = H + fs * 1.2, prof = withEle.map(t => { let acc = 0; const out = []; t.segs.forEach((s, j) => s.forEach((p, i) => { if (i) acc += hav(s[i - 1], p); out.push({d: acc, e: p[2], v: by ? VAL[TR.indexOf(t)]?.[j]?.[i] : null}); })); return {t, out}; });
+            const ph = clamp(w * .2, 90, 220), pad = fs * 3, x0 = pad, pw = w - pad - fs, y0 = H + fs * 2.2, prof = withEle.map(t => { let acc = 0; const out = []; t.segs.forEach((s, j) => s.forEach((p, i) => { if (i) acc += hav(s[i - 1], p); out.push({d: acc, e: p[2], v: by ? VAL[TR.indexOf(t)]?.[j]?.[i] : null}); })); return {t, out}; });
             const all = prof.flatMap(p => p.out.map(x => x.e)).filter(Number.isFinite), eLo = Math.min(...all), eHi = Math.max(...all), dMax = Math.max(...prof.map(p => p.out[p.out.length - 1]?.d || 0)) || 1;
             const es = niceStep(Math.max(10, eHi - eLo), 4), yLo = Math.floor(eLo / es) * es, yHi = Math.max(yLo + es, Math.ceil(eHi / es) * es), X = d => x0 + d / dMax * pw, Y = e => y0 + ph - (e - yLo) / (yHi - yLo) * ph;
-            svg += `<g data-p9-profile="${withEle.length}">${T(0, y0 - fs * .4, i18n('Profil d’altitude'), {size: fs * .85, weight: 700})}<rect x="${r1(x0)}" y="${r1(y0)}" width="${r1(pw)}" height="${r1(ph)}" fill="#f6f7f9" stroke="#c8cdd3" stroke-width=".6"/>`;
+            svg += `<g data-p9-profile="${withEle.length}">${T(0, y0 - fs * 1.1, i18n('Profil d’altitude'), {size: fs * .85, weight: 700})}<rect x="${r1(x0)}" y="${r1(y0)}" width="${r1(pw)}" height="${r1(ph)}" fill="#f6f7f9" stroke="#c8cdd3" stroke-width=".6"/>`;
             for (let e = yLo; e <= yHi + 1e-9; e += es) svg += `<line x1="${r1(x0)}" x2="${r1(x0 + pw)}" y1="${r1(Y(e))}" y2="${r1(Y(e))}" stroke="#dde1e6" stroke-width=".6"/>${T(x0 - 4, Y(e), `${fmt(e)} m`, {size: fs * .62, anchor: 'end', fill: '#555'})}`;
             const ds = niceStep(dMax, 6); for (let d = 0; d <= dMax + 1e-9; d += ds) svg += `<line x1="${r1(X(d))}" x2="${r1(X(d))}" y1="${r1(y0 + ph)}" y2="${r1(y0 + ph + 3)}" stroke="#888"/>${T(X(d), y0 + ph + fs * .8, `${fmt(d)} km`, {size: fs * .62, anchor: 'middle', fill: '#555'})}`;
             prof.forEach(({t, out}) => {
@@ -661,18 +662,28 @@
         const L = wrapLines(lines, H, fs, w); svg += `<g data-p9-stats="1">${L.svg}</g>`; H += L.h;
         return {h: H, svg, legend: [], geo: F.geo, desc: i18n('Parcours GPS : {a}, {b}.', {a: pl(TR.length, 'parcours', 'parcours'), b: pl(WP.length, 'repère')})};
     }
+    /** le cadrage au plus près du parcours (une marche de 5 km : pas une marge d'un dixième de degré) */
+    function tightGps(pts) {
+        let w0 = Infinity, s0 = Infinity, e0 = -Infinity, n0 = -Infinity; pts.forEach(p => { if (!okLL(p[1], p[0])) return; w0 = Math.min(w0, p[0]); e0 = Math.max(e0, p[0]); s0 = Math.min(s0, p[1]); n0 = Math.max(n0, p[1]); });
+        if (!Number.isFinite(w0)) return null; let dx = Math.max(.04, (e0 - w0) * .15), dy = Math.max(.03, (n0 - s0) * .15);
+        // pas trop en hauteur : la largeur (en km) au moins la hauteur
+        const k = Math.cos((s0 + n0) / 2 * Math.PI / 180) || 1, wk = (e0 - w0 + 2 * dx) * k, hk = n0 - s0 + 2 * dy; if (wk < hk) dx += (hk - wk) / k / 2;
+        return [clamp(w0 - dx, -180, 180), clamp(s0 - dy, -85, 85), clamp(e0 + dx, -180, 180), clamp(n0 + dy, -85, 85)].map(v => Math.round(v * 1e4) / 1e4);
+    }
+    /** le réglage du dessin : cadrage serré ; une petite zone (une marche, un village) se dessine sur les communes (les départements
+     *  sont trop simplifiés à cette échelle) */
+    function gpsSpec(spec, pts) {
+        const o = spec.o || {}, v = !o.frame && o.fit !== false ? tightGps(pts) : null; if (!v) return spec;
+        const small = v[2] - v[0] < 1.2 && v[3] - v[1] < 1.2 && ['fr', 'be', 'ch', 'lu'].includes(GC.mapOf(o));
+        return {...spec, o: {...o, frame: 'custom', view: v.join(','), ...(small ? {level: 'com', parentLines: o.parentLines ?? true} : {})}};
+    }
     /** avant le dessin : le fond qui va avec les points (et le cadrage serré) */
     async function resolveGps(spec) {
-        const s = await GC.resolve(spec), o = s.o || {}, pts = [];
+        const s = await GC.resolve(spec), pts = [];
         rows(s, 'tracks', 40).forEach(r => (r.segs || []).forEach(sg => (sg || []).forEach((p, i) => { if (i % 25 === 0 || i === sg.length - 1) pts.push([Number(p[0]), Number(p[1])]); })));
         wptsOf(s).forEach(w => pts.push([w.lon, w.lat]));
-        const ok = pts.filter(p => okLL(p[1], p[0]));
-        const pre = GC.viewOf(o), b0 = GC.baseIdOf(o, pre); await Promise.all([b0, GC.ctxIdOf(o, b0, pre)].filter(Boolean).map(id => GC.load(id).catch(() => {})));
-        if (ok.length && !o.frame && o.fit !== false) {
-            let w0 = Infinity, s0 = Infinity, e0 = -Infinity, n0 = -Infinity; ok.forEach(p => { w0 = Math.min(w0, p[0]); e0 = Math.max(e0, p[0]); s0 = Math.min(s0, p[1]); n0 = Math.max(n0, p[1]); });
-            const dx = Math.max(.12, (e0 - w0) * .2), dy = Math.max(.08, (n0 - s0) * .2), v = [clamp(w0 - dx, -180, 180), clamp(s0 - dy, -85, 85), clamp(e0 + dx, -180, 180), clamp(n0 + dy, -85, 85)];
-            const b = GC.baseIdOf(o, v); await Promise.all([b, GC.ctxIdOf(o, b, v)].filter(Boolean).map(id => GC.load(id).catch(() => {})));
-        }
+        const o2 = gpsSpec(s, pts.filter(p => okLL(p[1], p[0]))).o || {}, v = GC.viewOf(o2), b = GC.baseIdOf(o2, v);
+        await Promise.all([b, GC.ctxIdOf(o2, b, v)].filter(Boolean).map(id => GC.load(id).catch(() => {})));
         return s;
     }
     /** « 🌍 la carte qui va » à des points (France, un pays, l'Europe) */
@@ -831,7 +842,7 @@
             if (!c && r.born && world) { const p = GC.placeOf(spec, str(r.born, 120), []); if (p) { const z = GC.zoneOfPlace(world, {lat: p[1], lon: p[0], name: '', country: ''}); if (z) c = z.id; } }
             memoC.set(k, c); return c; };
         const zoneOf = r => { const k = `${str(r.label, 120)}|${str(r.state, 80)}`; if (memoZ.has(k)) return memoZ.get(k); let z = null; const p = GC.placeOf(spec, str(r.label, 120), []);
-            if (p) z = GC.zoneOfPlace(base, {lat: p[1], lon: p[0], name: p[2], country: str(r.country, 60), state: str(r.state, 60), county: '', code: ''});
+            if (p) z = GC.zoneOfPlace(base, {lat: p[1], lon: p[0], name: p[2], country: str(r.country, 60), state: str(r.state, 60), county: '', code: ''}) || nearZone(base, p[0], p[1]);
             if (!z && (r.state || r.label)) z = GC.matchZone(base, str(r.state, 80) || str(r.label, 120)) || null;
             memoZ.set(k, z); return z; };
         const by = new Map(), seen = new Set();
@@ -846,6 +857,13 @@
             const key = c => (FI?.has(c.toLowerCase()) ? 'fi:' + c.toLowerCase() : null), k0 = key(list[0][0]); if (!k0) { miss.push(list[0][0]); return; }
             Z.set(z, {key: k0, n: list[0][1], tot, second: list[1] && key(list[1][0]) ? {key: key(list[1][0]), n: list[1][1]} : null, tie: !!list[1] && list[1][1] === list[0][1]}); });
         return {mode, Z, miss, unknown: [...unknown], people};
+    }
+    /** un point tout près d'une côte (contours simplifiés : New York, Venise…) → la zone la plus proche, à moins de 0,4° */
+    function nearZone(base, lon, lat) {
+        if (base.communes) return null; let best = null, bd = Infinity;
+        for (const z of base.zones) { if (z.old || lon < z.bbox[0] - .4 || lon > z.bbox[2] + .4 || lat < z.bbox[1] - .4 || lat > z.bbox[3] + .4) continue;
+            for (const poly of z.polys) { const r = poly[0]; for (let i = 0; i < r.length; i += 2) { const d = (r[i] - lon) ** 2 + (r[i + 1] - lat) ** 2; if (d < bd) { bd = d; best = z; } } } }
+        return bd <= .16 ? best : null;
     }
     /** les morceaux d'un tracé « M…Z M…Z » : leurs boîtes (une image par grand morceau ; les trous et enclaves restent dans le découpage) */
     function piecesOf(d) {
@@ -892,7 +910,7 @@
         // la légende « Drapeaux présents » : chaque drapeau, son nom, ses zones (et ses personnes)
         const items = [...count].filter(([, c]) => c.zones || c.small).sort((a, b) => b[1].zones - a[1].zones || b[1].n - a[1].n);
         if (items.length) {
-            const fw = fs * 1.6, fh = fs * 1.15, gap = fs, y0 = H + fs * .6, cw = Math.min(W, fs * 15), cols = Math.max(1, Math.floor(W / cw)), shown = items.slice(0, 60);
+            const fw = fs * 1.6, fh = fs * 1.15, gap = fs, y0 = H + fs * .6, cw = Math.min(W, fw + fs * .8 + Math.max(...items.slice(0, 60).map(([k, c]) => DR.textW(`${flagName(k)} · ${pl(c.zones || 1, 'zone')}, ${pl(c.n || 10, 'personne')}${c.small ? ', 10 fois en 2e' : ''}`, fs * .75)))), cols = Math.max(1, Math.floor(W / cw)), shown = items.slice(0, 60);
             after += `<g data-p9-legend="${items.length}">${T(0, y0 + fs * .5, i18n('Drapeaux présents'), {size: fs * .9, weight: 700})}`;
             shown.forEach(([k, c], i) => { const x = (i % cols) * cw, y = y0 + fs * 1.3 + Math.floor(i / cols) * (fh + gap * .6);
                 const what = mode === '' ? [c.zones ? pl(c.zones, 'zone') : '', c.n ? pl(c.n, 'personne') : '', c.small ? i18n('{n} fois en 2e', {n: String(c.small)}) : ''].filter(Boolean).join(', ') : pl(c.zones, 'zone');
@@ -916,7 +934,7 @@
         if (base) { const A0 = assign(s, base); await Promise.all([...new Set([...A0.Z.values()].flatMap(e => [e.key, e.second?.key]).filter(Boolean))].map(imgOf)); }
         return s;
     }
-    const STATES = {NY: ['New York', 40.7128, -74.006], MA: ['Boston', 42.3601, -71.0589], LA: ['La Nouvelle-Orléans', 29.9511, -90.0715], MN: ['Minneapolis', 44.9778, -93.265], TX: ['San Antonio', 29.4241, -98.4936], CA: ['Los Angeles', 34.0522, -118.2437],
+    const STATES = {NY: ['Albany', 42.6526, -73.7562], MA: ['Boston', 42.3601, -71.0589], LA: ['La Nouvelle-Orléans', 29.9511, -90.0715], MN: ['Minneapolis', 44.9778, -93.265], TX: ['San Antonio', 29.4241, -98.4936], CA: ['Los Angeles', 34.0522, -118.2437],
         IL: ['Chicago', 41.8781, -87.6298], PA: ['Pittsburgh', 40.4406, -79.9959], WI: ['Milwaukee', 43.0389, -87.9065], ME: ['Lewiston', 44.1004, -70.2148], RI: ['Providence', 41.824, -71.4128], NJ: ['Newark', 40.7357, -74.1724], MI: ['Détroit', 42.3314, -83.0458], OH: ['Cleveland', 41.4993, -81.6944]};
     function FLAG_SAMPLE() {
         const NAMES = ['MAZAUD', 'LACOMBE', 'DURAND'], FIRST = ['Jean', 'Marie', 'Pierre', 'Anne', 'Antoine', 'Jeanne', 'Louis', 'Rose'], out = []; let k = 0;

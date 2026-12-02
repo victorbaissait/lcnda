@@ -302,7 +302,9 @@
         afterDraw(prev, api);
         const host = prev.parentElement; if (!host) return;
         let box = host.querySelector(':scope > .p8-arch-list');
-        if (!box) { box = document.createElement('div'); box.className = 'p8-arch-list'; box.style.cssText = 'max-width:100%;overflow-wrap:anywhere;margin:6px 0;font-size:.9em'; prev.after(box); }
+        if (!box) { box = document.createElement('div'); box.className = 'p8-arch-list'; box.style.cssText = 'max-width:100%;overflow-wrap:anywhere;margin:6px 0;font-size:.9em'; prev.after(box);
+            new MutationObserver(() => { box.hidden = !prev.querySelector('.p8-arch'); }).observe(prev, {childList: true}); } // une autre sorte dans l'aperçu : la liste se cache
+        box.hidden = false;
         const spec = api?.spec?.() || {}, list = [...rows(spec)].map(r => ({r, n: num(r.n) || 0})).sort((a, b) => b.n - a.n).slice(0, 40);
         const a = (url, label) => { const u = safeUrl(url); return u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>` : esc(label); };
         box.innerHTML = list.length ? `<details${list.length <= 12 ? ' open' : ''}><summary>${esc(i18n('🏛 Où chercher, commune par commune ({n})', {n: String(list.length)}))}</summary><ul style="padding-left:1.2em;margin:.3em 0">${list.map(({r}) => {
@@ -618,6 +620,7 @@
             const canVideo = typeof MediaRecorder !== 'undefined' && !!document.createElement('canvas').captureStream;
             bar.innerHTML = `<button type="button" class="button small secondary" data-p8-play aria-pressed="true">⏸ ${esc(i18n('Pause'))}</button><span class="muted">${esc(i18n('Exporter l’animation :'))}</span><button type="button" class="button small secondary" data-p8-gif>🎞 GIF</button>${canVideo ? `<button type="button" class="button small secondary" data-p8-webm>🎬 ${esc(i18n('Vidéo'))}</button>` : ''}<span class="muted" data-p8-st role="status"></span>`;
             prev.after(bar);
+            new MutationObserver(() => { bar.hidden = !prev.querySelector('.p8-flows'); }).observe(prev, {childList: true}); // une autre sorte dans l'aperçu : la barre se cache
             bar.addEventListener('click', async e => {
                 const pb = e.target.closest('[data-p8-play]');
                 if (pb) { const st = bar._prev?._p8; if (!st) return; st.on = !st.on; if (st.on) st.t0 = performance.now() - (st.tStop ?? 0) * LOOP * 1000; else st.tStop = ((performance.now() - st.t0) / 1000 / LOOP) % 1; animate(bar._prev); pb.setAttribute('aria-pressed', String(st.on)); pb.textContent = st.on ? `⏸ ${i18n('Pause')}` : `▶ ${i18n('Lecture')}`; return; }
@@ -633,7 +636,7 @@
                 finally { bar.querySelectorAll('[data-p8-gif], [data-p8-webm]').forEach(x => { x.disabled = false; }); }
             });
         }
-        bar._api = api; bar._prev = prev;
+        bar._api = api; bar._prev = prev; bar.hidden = false;
         const st = animate(prev), pb = bar.querySelector('[data-p8-play]'); if (pb) { pb.setAttribute('aria-pressed', String(st.on)); pb.textContent = st.on ? `⏸ ${i18n('Pause')}` : `▶ ${i18n('Lecture')}`; }
     }
     const flowApp = {

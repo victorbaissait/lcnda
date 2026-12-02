@@ -255,7 +255,7 @@ const browserPart = async () => {
         const ctx = await browser.newContext({viewport: {width: 1440, height: 950}, acceptDownloads: true});
         const p = await ctx.newPage(); watch(p); await ready(p);
         const kinds = await p.evaluate(() => Object.entries(window.LCNDA_EXT.diagramRender.KINDS).filter(([, k]) => k.group === 'Cartes').map(([k]) => k));
-        await t(`navigateur : la section 🧭 Projection pour chaque carte géographique de la galerie (${kinds.length} cartes), pas pour la carte en grille ni un camembert`, async () => {
+        if (!process.env.PRJ_DEV) await t(`navigateur : la section 🧭 Projection pour chaque carte géographique de la galerie (${kinds.length} cartes), pas pour la carte en grille ni un camembert`, async () => {
             assert.ok(kinds.length >= 40, kinds.length + ' cartes');
             for (const k of kinds) {
                 await openSpec(p, await sampleOf(p, k)); await perso(p);
@@ -265,7 +265,7 @@ const browserPart = async () => {
             await openSpec(p, {kind: 'pie', o: {title: 'Parts'}, series: [{name: 'N'}], rows: [{label: 'A', s0: 3}, {label: 'B', s0: 5}]}); await perso(p);
             assert.equal(await p.$('[data-dgp-xsec="projection"]'), null, 'pas pour un camembert');
         });
-        await t('navigateur : chaque carte de la galerie se dessine avec une projection de chaque groupe, sans NaN', async () => {
+        if (!process.env.PRJ_DEV) await t('navigateur : chaque carte de la galerie se dessine avec une projection de chaque groupe, sans NaN', async () => {
             const bad = await p.evaluate(async ks => {
                 const R = window.LCNDA_EXT.diagramRender, out = [];
                 for (const k of ks) for (const proj of ['', 'mollweide', 'ortho', 'albers', 'bonne', 'lambert93']) {
@@ -278,7 +278,7 @@ const browserPart = async () => {
             assert.deepEqual(bad, []);
         });
         const pick = [['choropleth', 'heritage-diagram-cartes.js'], ['dotmap', 'cartes2'], ['surnamemap', 'cartes-plus'], ['trademap', 'cartes-plus2'], ['spikemap', 'cartes-plus3'], ['marriagemap', 'cartes-plus4'], ['firstnamemap', 'cartes-plus5'], ['anamorph', 'cartes-plus6'], ['dplgenmap', 'diagram-plus']].filter(([k]) => kinds.includes(k));
-        await t(`navigateur : changer la projection redessine l’aperçu (${pick.map(x => x[0]).join(', ')})`, async () => {
+        if (!process.env.PRJ_DEV) await t(`navigateur : changer la projection redessine l’aperçu (${pick.map(x => x[0]).join(', ')})`, async () => {
             assert.ok(pick.length >= 8, pick.length);
             for (const [k, file] of pick) {
                 await openSpec(p, await sampleOf(p, k)); await until(p, () => document.querySelector('.h-dg-dlg [data-dg-preview] svg [data-geo-map]') && !document.querySelector('.h-dg-dlg [data-dg-preview] [data-geo-wait]'), null, `${k} dessinée`);
@@ -310,7 +310,7 @@ const browserPart = async () => {
             await until(p, b => document.querySelector('.h-dg-dlg [data-dg-preview] svg')?.outerHTML !== b, b2, 'tournée');
             await p.selectOption('[data-prj-centre]', 'values'); await until(p, () => document.querySelector('[data-prj-lon]'), null, 'valeurs');
             await p.fill('[data-prj-lon]', '-60'); await p.fill('[data-prj-lat]', '-15'); await p.$eval('[data-prj-lat]', e => e.dispatchEvent(new Event('change', {bubbles: true})));
-            await until(p, () => document.querySelector('[data-prj-lon]')?.value === '-60' && document.querySelector('[data-prj-lat]')?.value === '-15', null, 'valeurs gardées');
+            await until(p, () => document.querySelector('[data-prj-lon]')?.value === '-60' && document.querySelector('[data-prj-lat]')?.value === '-15', null, 'valeurs gardées').catch(async e => { throw new Error(e.message + ' : ' + await p.evaluate(() => JSON.stringify([document.querySelector('[data-prj-lon]')?.value, document.querySelector('[data-prj-lat]')?.value, document.querySelector('[data-prj-centre]')?.value]))); });
             // ↶ Annuler un changement de projection
             await p.selectOption('[data-prj-proj]', 'mercator'); await until(p, () => document.querySelector('[data-prj-proj]')?.value === 'mercator' && !document.querySelector('[data-prj-rot]'), null, 'Mercator');
             await p.locator('.toast:has-text("Projection changée") button:has-text("Annuler")').last().click();
