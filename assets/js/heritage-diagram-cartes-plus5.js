@@ -523,7 +523,7 @@
         html: () => pane(head, help, popField() + `<fieldset><legend>${esc(i18n('Événements'))}</legend><div class="cq-checks">${EVS.map(([k, l]) => `<label class="checkbox-line"><input type="checkbox" data-cq="ev" value="${k}" checked> ${esc(i18n(l))}</label>`).join('')}</div></fieldset>`),
         bind: (box, io) => bindGo(box, async () => { const ev = [...box.querySelectorAll('[data-cq="ev"]:checked')].map(x => x.value).join(',') || 'births';
             const r = await get5({what: 'events', ev, ...popQ(box)}); if (r.error) throw new Error(r.error);
-            const s = fill(io.spec(), r, ([, plc, d, tag], nm, zn) => nm(plc) && {label: nm(plc), date: d, tag, zone: zn(plc)}, {title: i18n(t), source: i18n('Source : ta généalogie (événements situés).'), ...extra(io.spec())});
+            const s = fill(io.spec(), r, ([, plc, d, tag], nm, zn) => nm(plc) && {label: nm(plc), date: d, tag, zone: zn(plc)}, {title: i18n(t), source: i18n('Source : ta généalogie (événements situés).'), ...extra(io.spec(), ev)});
             if (!s.rows.length) throw new Error(i18n('Aucun événement avec un lieu pour ce choix.')); io.apply(s); return pl(s.rows.length, 'événement'); }),
     });
     const EV_SAMPLE = () => { const out = []; const W8 = {Tulle: 40, Naves: 26, Brive: 22, Seilhac: 12, Meymac: 9, Ussel: 8, Chameyrat: 6, Laguenne: 5, Gimel: 4, Egletons: 4, Uzerche: 3, Limoges: 7, Aurillac: 2, Périgueux: 2, Argentat: 3, Treignac: 2};
@@ -642,7 +642,7 @@
             C('size', 'Taille des roses', 'select', {choices: [['', 'Selon le nombre d’événements'], ['same', 'Toutes pareilles']]}), C('key', 'La rose modèle (les mois) dans un coin', 'check', {def: true}), C('dotSize', 'Taille des roses', 'range', {min: .3, max: 3, step: .1, def: 1}),
             C('placeLabels', 'Noms des lieux', 'select', {choices: [['', 'Les plus grands'], ['none', 'Aucun']]}), ...mapOpts, ...COMMON],
         sample: () => ({o: {title: i18n('Les saisons de la famille'), map: 'fr', ev: 'marriages', minN: 3}, rows: EV_SAMPLE()}),
-        fromApp: evApp('🌸 Les saisons de ta généalogie', 'Le mois de chaque naissance, mariage ou décès, zone par zone. Seulement les dates avec le mois. Jamais un vivant ni une fiche confidentielle.', () => ({}), 'Les saisons de la famille'),
+        fromApp: evApp('🌸 Les saisons de ta généalogie', 'Le mois de chaque naissance, mariage ou décès, zone par zone. Seulement les dates avec le mois. Jamais un vivant ni une fiche confidentielle.', (sp, ev) => ({ev: ev === 'marriages' ? 'marriages' : ev === 'deaths' ? 'deaths' : ev === 'births' ? '' : sp.o?.ev || ''}), 'Les saisons de la famille'),
         describe: spec => i18n('Saisons : {n}.', {n: pl(rows(spec).length, 'événement')})});
 
     /* ═════════ 〰️ Lignes de crête ═════════ */
@@ -679,5 +679,16 @@
         fromApp: evApp('〰️ Les événements de ta généalogie', 'Chaque ligne se soulève là où il y a beaucoup d’événements. Jamais un vivant ni une fiche confidentielle.', () => ({}), 'Les lieux de la famille en lignes de crête'),
         describe: spec => i18n('Lignes de crête : {n}.', {n: pl(rows(spec).length, 'événement')})});
 
-    ext.diagramCartesPlus5 = {P5, dkey, monthOf, firstOf, textW, KINDS: ['firstnamemap', 'longevitymap', 'burialmap', 'soldiermap', 'familylivesmap', 'quartersmap', 'signmap', 'typomap', 'lostcommunesmap', 'seasonsmap', 'ridgemap']};
+    /* ═════════ « Graphique » : des points de départ tout prêts pour « Depuis l'app » (heritage-diagram-graphique.js, chargé après) ═════════ */
+    const POPS = [['Toute ma base', {'[data-cq="pop"]': 'all'}], ['Mes ancêtres', {'[data-cq="pop"]': 'anc'}], ['Ma branche paternelle (côté père)', {'[data-cq="pop"]': 'pat'}], ['Ma branche maternelle (côté mère)', {'[data-cq="pop"]': 'mat'}]];
+    const ALL_EV = ['births', 'marriages', 'deaths', 'residences'];
+    const EVSETS = [['Tous les événements', {'[data-cq="ev"]': ALL_EV, '[data-cq="pop"]': 'all'}], ['Les naissances', {'[data-cq="ev"]': ['births'], '[data-cq="pop"]': 'all'}], ['Mes ancêtres', {'[data-cq="ev"]': ALL_EV, '[data-cq="pop"]': 'anc'}]];
+    const PRESETS = {firstnamemap: POPS, longevitymap: POPS, burialmap: POPS, soldiermap: POPS, signmap: POPS, lostcommunesmap: POPS, typomap: EVSETS, ridgemap: EVSETS,
+        seasonsmap: [['Les naissances', {'[data-cq="ev"]': ['births']}], ['Les mariages (Carême, Avent, moissons)', {'[data-cq="ev"]': ['marriages']}], ['Les décès', {'[data-cq="ev"]': ['deaths']}]],
+        familylivesmap: [['Les frères et sœurs de la personne', {'[data-cq="set"]': 'siblings'}], ['La personne, ses conjoints et ses enfants', {'[data-cq="set"]': 'couple'}], ['Ses descendants sur 2 générations', {'[data-cq="set"]': 'desc', '[data-cq="gens"]': '2'}], ['Ses descendants sur 3 générations', {'[data-cq="set"]': 'desc', '[data-cq="gens"]': '3'}]],
+        quartersmap: [['4 (les grands-parents)', {'[data-cq="n"]': '4'}], ['8 (les arrière-grands-parents)', {'[data-cq="n"]': '8'}], ['16 quartiers', {'[data-cq="n"]': '16'}]]};
+    function presets() { const G = ext.diagramGraphique; if (G?.PANELS) Object.entries(PRESETS).forEach(([k, v]) => { if (!G.PANELS[k]) G.PANELS[k] = v; }); }
+    presets(); if (typeof document !== 'undefined' && document.readyState !== 'complete') document.addEventListener?.('DOMContentLoaded', presets); // déjà chargé, ou à la fin du chargement de la page
+
+    ext.diagramCartesPlus5 = {PRESETS, presets, P5, dkey, monthOf, firstOf, textW, KINDS: ['firstnamemap', 'longevitymap', 'burialmap', 'soldiermap', 'familylivesmap', 'quartersmap', 'signmap', 'typomap', 'lostcommunesmap', 'seasonsmap', 'ridgemap']};
 })();

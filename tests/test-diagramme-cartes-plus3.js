@@ -293,6 +293,9 @@ async function browserPart(base) {
                     await p.waitForSelector(`dialog.h-dg-dlg[open] [data-dg-preview] svg ${ready}, .h-dg-dlg [data-dg-preview] svg ${ready}`, { timeout: 20000 });
                     if (k === 'ratemap') await p.waitForSelector('[data-dg-preview] svg [data-cq3-census]', { state: 'attached', timeout: 15000 });
                     await p.click('[data-dg-tab="app"]'); await p.waitForSelector('[data-cq-go]');
+                    const dgg = await p.$$eval('[data-dgg] option', x => x.filter(o => !o.disabled).map(o => o.textContent));
+                    assert.ok(dgg.length >= 3, `« Graphique » : « Sur mesure » et au moins deux points de départ (${dgg.join(' | ')})`);
+                    assert.ok(await p.evaluate(kind => window.LCNDA_EXT.diagramGraphique?.PANELS?.[kind]?.length >= 2, k), 'rangés dans ext.diagramGraphique.PANELS');
                     await p.click('[data-cq-go]');
                     // le panneau est redessiné quand les données arrivent : le message, ou plus de panneau (comme pour les cartes de la vague 2)
                     await p.waitForFunction(() => !document.querySelector('[data-cq-msg]') || /✓|⚠️/.test(document.querySelector('[data-cq-msg]').textContent), null, { timeout: 15000 });

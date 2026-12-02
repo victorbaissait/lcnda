@@ -221,6 +221,7 @@
         website_publish: 'Site web publié', offsite: 'Copie hors de l’ordinateur', access_csv: 'Registre « Qui a vu quoi » (CSV)', sources: 'Sources', succ_archive: 'Archive du dossier (.zip)',
         map_trademap: 'Carte des métiers', map_mirrormap: 'Carte des deux lignées', map_lifearea: 'Carte de l’aire de vie', map_linkmap: 'Carte des parrains et témoins', map_crisismap: 'Carte des années de crise', // 🗺️ vague 2
         map_marriagemap: 'Carte des mariages', map_traveltime: 'Carte des temps de trajet', map_bordermap: 'Carte avec les frontières de l’époque', map_certaintymap: 'Carte de la certitude', map_flowsmap: 'Carte des flux regroupés', map_animmap: 'Carte animée', // 🗺️ vague 4
+        map_anamorph: 'Anamorphose (formes étirées)', map_olsonmap: 'Anamorphose (formes réduites sur place)', map_travelmap: 'Anamorphose par le temps de trajet', // 🗺️ vague 6
         succ_move: 'Dossier déplacé vers une autre généalogie', succ_journal_csv: 'Journal du dossier (CSV)', succ_pdf: 'Tableau, arbre ou parts imprimés',
         // ⚖️ outils de plus (lib/successoral_plus2.php)
         succ_questionnaire: 'Questionnaire d’héritier fabriqué', succ_answers: 'Réponses d’un questionnaire écrites', succ_notary_copy: 'Copie du dossier pour le notaire', succ_invoice: 'Facture émise ou imprimée', succ_invoice_csv: 'Registre des factures (CSV)',

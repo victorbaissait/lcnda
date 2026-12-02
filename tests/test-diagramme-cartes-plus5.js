@@ -212,6 +212,12 @@ const sandboxPart = async () => {
             assert.deepEqual([...miss], [], l); }
         assert.match(src('assets/i18n/src/diagramme-cartes-plus5.tsv'), /^fr ¦ en ¦ es ¦ de ¦ it ¦ pt ¦ pl ¦ nl\n/);
     });
+    await t('« Graphique » : au moins deux points de départ pour chacune des 11 cartes, sur les champs de leur panneau', () => {
+        const G = {PANELS: {}}; ext.diagramGraphique = G; X.presets();
+        for (const k of KINDS) { const list = G.PANELS[k]; assert.ok(list && list.length >= 2, k);
+            const html = R.KINDS[k].fromApp.html({o: {}}); for (const [, set] of list) for (const sel of Object.keys(set)) assert.ok(html.includes(sel.replace(/^\[|\]$/g, '')), `${k} : ${sel} absent du panneau`); }
+        delete ext.diagramGraphique;
+    });
     await t('chargé par l’app (index.php après la vague 4, ?v=) ; api.php ; lecture seule, aucun appel en ligne', () => {
         const idx = src('index.php'), a = idx.indexOf('heritage-diagram-cartes-plus5.js?v='), b = idx.indexOf('heritage-diagram-cartes-plus4.js'), c = idx.indexOf('heritage-diagram-cartes-plus2.js');
         assert.ok(a > 0 && a > c && (b < 0 || a > b), 'après plus4 (sinon plus3, plus2)'); assert.match(idx, /heritage-diagram-cartes-plus5\.js\?v=\d+" defer/);
@@ -364,6 +370,10 @@ async function browserPart(base) {
                     await closeAll(p); await p.evaluate(k => { window.LCNDA_EXT.openDiagramEditor(null, {kind: k}); }, kind);
                     await p.waitForSelector('dialog.h-dg-dlg[open] [data-dg-preview] svg [data-geo-map]', {timeout: 20000});
                     await p.click('[data-dg-tab="app"]'); await p.waitForSelector('[data-cq-go]');
+                    await p.waitForSelector('dialog[open] .h-dg-side [data-dgg]', {timeout: 8000});
+                    const g = await p.$$eval('dialog[open] .h-dg-side [data-dgg] option', os => os.filter(o => o.value && !o.disabled).map(o => o.textContent));
+                    assert.ok(g.length >= 2, `« Graphique » : ${g.length} choix`);
+                    if (kind === 'familylivesmap') { await p.selectOption('dialog[open] [data-dgg]', '1'); await p.waitForFunction(() => document.querySelector('[data-cq="set"]')?.value === 'couple', null, {timeout: 8000}); }
                     await p.click('[data-cq-go]');
                     await p.waitForFunction(() => !document.querySelector('[data-cq-msg]') || /✓|⚠️/.test(document.querySelector('[data-cq-msg]').textContent), null, {timeout: 20000});
                     const msg = await p.evaluate(() => document.querySelector('[data-cq-msg]')?.textContent || '✓ onglet Données'); assert.match(msg, /^✓/, msg);

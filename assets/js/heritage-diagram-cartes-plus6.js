@@ -435,5 +435,21 @@
             ...(GC.mapOpts?.() || []).filter(x => x.k !== 'level'), C('fit', 'Cadrer tout seul autour du village', 'check', {def: true, when: s => !s.o?.frame}), C('showMissing', 'Signaler les lieux sans position', 'check', {def: true})],
         sample: TRAVEL_SAMPLE, describe: spec => i18n('Temps de trajet : {n} événements.', {n: rows(spec).length})});
 
-    ext.diagramCartesPlus6 = {meshOf, dcn, morph, olson, areasOf, errorOf, fitInto, zoneGeom, flatArea, unproject, fakeBase, travelHours, travelLayout, modeFor, MODES, RINGS, DETOUR, MEM, cartogramOf, setup, anamorph, olsonmap, travelmap};
+    /* ═════════ « Graphique » : des points de départ tout prêts pour « Partir des données » (heritage-diagram-graphique.js, chargé après) ═════════
+     * 🌀 et 🔻 prennent les chiffres comme la carte colorée (naissances, décès, mariages… par lieu ; pas l'âge moyen : une surface
+     * doit être un nombre de choses) ; ⏱️ les événements comme la carte en points. */
+    const ZONE_PRESETS = [['Naissances par lieu', {'[data-dgm-what]': 'births'}], ['Naissances de mes ancêtres', {'[data-dgm-what]': 'births', '@pop': 'anc'}], ['Décès par lieu', {'[data-dgm-what]': 'deaths'}], ['Mariages par lieu', {'[data-dgm-what]': 'marriages'}],
+        ['Naissances, mariages et décès', {'[data-dgm-what]': 'all'}], ['Personnes différentes par lieu', {'[data-dgm-what]': 'people'}]];
+    const EV_PRESETS = [['Naissances, mariages et décès', {'[data-c2="ev"]': 'all'}], ['Naissances', {'[data-c2="ev"]': 'births'}], ['Naissances de mes ancêtres', {'[data-c2="ev"]': 'births', '@pop': 'anc'}], ['Mariages', {'[data-c2="ev"]': 'marriages'}], ['Décès', {'[data-c2="ev"]': 'deaths'}], ['Résidences et recensements', {'[data-c2="ev"]': 'residences'}]];
+    const PRESETS = {anamorph: ZONE_PRESETS, olsonmap: ZONE_PRESETS, travelmap: EV_PRESETS};
+    function presets() {
+        const G = ext.diagramGraphique; if (!G?.PANELS) return;
+        const geo = (G.PANELS.cartogram || []).filter(([, set]) => !Object.values(set).includes('age_death')), ev = G.PANELS.dotmap || [];
+        if (!G.PANELS.anamorph) G.PANELS.anamorph = geo.length >= 2 ? geo : ZONE_PRESETS;
+        if (!G.PANELS.olsonmap) G.PANELS.olsonmap = geo.length >= 2 ? geo : ZONE_PRESETS;
+        if (!G.PANELS.travelmap) G.PANELS.travelmap = ev.length >= 2 ? ev : EV_PRESETS;
+    }
+    presets(); if (typeof document !== 'undefined' && document.readyState !== 'complete') document.addEventListener?.('DOMContentLoaded', presets); // déjà chargé, ou à la fin du chargement de la page
+
+    ext.diagramCartesPlus6 = {PRESETS, presets, meshOf, dcn, morph, olson, areasOf, errorOf, fitInto, zoneGeom, flatArea, unproject, fakeBase, travelHours, travelLayout, modeFor, MODES, RINGS, DETOUR, MEM, cartogramOf, setup, anamorph, olsonmap, travelmap};
 })();

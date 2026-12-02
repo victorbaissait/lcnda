@@ -829,7 +829,7 @@ function access_log_dispatch(PDO $pdo, string $action, bool $isWrite, array $d):
             $what = (string) ($d['what'] ?? '');
             if ($what === 'map_export') { // 🗺️ une carte de Graphiques exportée ou imprimée (vague 2 : heritage-diagram-cartes-plus2.js) : la sorte et le format, connus d'avance
                 $kind = (string) ($d['kind'] ?? ''); $fmt = (string) ($d['format'] ?? '');
-                if (!in_array($kind, ['trademap', 'mirrormap', 'lifearea', 'linkmap', 'crisismap', 'marriagemap', 'traveltime', 'bordermap', 'certaintymap', 'flowsmap', 'animmap'], true) || !in_array($fmt, ['png', 'jpg', 'svg', 'print', 'csv', 'json', 'copy'], true)) { throw new LcndaBadInput('Demande inconnue.'); }
+                if (!in_array($kind, ['trademap', 'mirrormap', 'lifearea', 'linkmap', 'crisismap', 'marriagemap', 'traveltime', 'bordermap', 'certaintymap', 'flowsmap', 'animmap', 'anamorph', 'olsonmap', 'travelmap'], true) || !in_array($fmt, ['png', 'jpg', 'svg', 'print', 'csv', 'json', 'copy'], true)) { throw new LcndaBadInput('Demande inconnue.'); }
                 access_log_add($pdo, 'export', '', null, '', 'map_' . $kind . '|' . $fmt);
                 json_response(['ok' => true]);
             }

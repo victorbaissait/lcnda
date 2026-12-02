@@ -233,6 +233,17 @@ const browserPart = async () => {
             const minis = await p.$$eval('.h-dg-gallery .h-dg-tile .h-dg-mini svg [data-ana]', els => els.map(e => e.getAttribute('data-ana'))); assert.deepEqual([...new Set(minis)].sort(), ['anamorph', 'olson', 'travel']);
             await p.click('.h-dg-gallery [data-close]');
         });
+        await t('navigateur : « Graphique » avec au moins deux choix dans « Partir des données », pour chaque sorte', async () => {
+            for (const k of KINDS) {
+                assert.ok(await p.evaluate(k2 => (window.LCNDA_EXT.diagramGraphique?.PANELS?.[k2] || []).length, k) >= 2, `${k} : points de départ`);
+                await closeEditor(p); await p.evaluate(k2 => { window.LCNDA_EXT.openDiagramEditor(null, {kind: k2}); }, k);
+                await p.waitForSelector('dialog[open].h-dg-dlg [data-dg-tab="app"]'); await p.click('dialog[open].h-dg-dlg [data-dg-tab="app"]');
+                const count = () => p.evaluate(() => { const pane = document.querySelector('dialog[open] .h-dg-side'); const lab = [...pane.querySelectorAll('label')].find(l => /^Graphique/.test(l.textContent.trim())); const s = lab?.querySelector('select'); return s ? [...s.options].filter(o => o.value && !o.disabled).length : 0; });
+                await p.waitForFunction(() => [...document.querySelectorAll('dialog[open] .h-dg-side label')].some(l => /^Graphique/.test(l.textContent.trim()) && [...(l.querySelector('select')?.options || [])].filter(o => o.value && !o.disabled).length >= 2), null, {timeout: 8000}).catch(() => {});
+                const nb = await count(); assert.ok(nb >= 2, `${k} : ${nb} choix dans « Graphique »`);
+            }
+            await closeEditor(p);
+        });
         await t('navigateur 1440 px : chaque sorte s’ouvre et se dessine en moins de 2 s', async () => {
             for (const k of KINDS) {
                 const open = await openKind(p, k), ms = await drawMs(p, k); console.log(`    ${k} : dessin ${Math.round(ms)} ms (sans mémoire), éditeur ouvert et dessiné en ${Math.round(open)} ms`);
