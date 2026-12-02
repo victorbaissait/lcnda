@@ -312,5 +312,88 @@ class Others(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.out, 'travail', 'stations.sqlite')), 'le travail du socle n’est pas touché')
 
 
+class FakeConstraints:
+    """l'API des contraintes d'un faux EWDS (cems-glofas-historical) : les combinaisons valables, comme la table du serveur"""
+    VALID = [dict(system_version='version_4_0', hydrological_model='lisflood', product_type='consolidated',
+                  variable='average_river_discharge_in_the_last_24_hours'),
+             dict(system_version='version_3_1', hydrological_model='htessel_lisflood', product_type='consolidated',
+                  variable='river_discharge_in_the_last_24_hours')]
+    YEARS = [str(y) for y in range(1979, 2026)]
+    MONTHS = P.MONTH_NAMES
+    DAYS = [f'{d:02d}' for d in range(1, 32)]
+
+    def __init__(self):
+        self.calls = []
+
+    def apply_constraints(self, dataset, sel):
+        self.calls.append(dict(sel))
+        rows = [r for r in self.VALID if all(k not in sel or r[k] in [str(x) for x in (sel[k] if isinstance(sel[k], list) else [sel[k]])] for k in r)]
+        out = {k: sorted({r[k] for r in rows}) for k in self.VALID[0]}
+        if rows:
+            out.update(hyear=self.YEARS, hmonth=self.MONTHS, hday=self.DAYS)
+        return out
+
+
+class FakeLegacy:
+    """cdsapi : refuse une demande hors des combinaisons (400 « invalid request »), sinon écrit un fichier"""
+
+    def __init__(self, cons):
+        self.client, self.asked = cons, []
+
+    def retrieve(self, dataset, req, target):
+        self.asked.append(dict(req))
+        row = {k: req[k][0] if isinstance(req[k], list) else req[k] for k in FakeConstraints.VALID[0]}
+        if row not in FakeConstraints.VALID or not set(req['hmonth']) <= set(FakeConstraints.MONTHS):
+            raise Exception('400 Client Error: Bad Request for url: https://ewds.climate.copernicus.eu/api/retrieve/v1/processes/cems-glofas-historical/execution\n'
+                            'invalid request\nRequest has not produced a valid combination of values, please check your selection.\n' + repr(req))
+        with open(target, 'w') as f:
+            f.write('ok')
+
+
+class Constraints(unittest.TestCase):
+    """« Request has not produced a valid combination of values » (le run plus-rivieres) : le vrai motif est écrit, puis la
+    demande est réparée avec l'API officielle des contraintes, sans appeler Copernicus ici"""
+
+    def cds(self):
+        c = P.CDS.__new__(P.CDS)
+        cons = FakeConstraints()
+        c.client, c.url, c.key, c.forms, c.fixed = FakeLegacy(cons), P.EWDS_URL, 'x', {'cems-glofas-historical': None}, {}
+        return c, cons
+
+    def test_fit_values(self):
+        self.assertEqual(P.fit_values('hmonth', ['01', '02'], P.MONTH_NAMES), ['january', 'february'])
+        self.assertEqual(P.fit_values('hday', ['29', '30', '31'], ['28', '29']), ['29'])
+        self.assertIsNone(P.fit_values('hyear', ['1975'], ['1979', '1980']))
+        self.assertEqual(P.fit_values('variable', ['river_discharge_in_the_last_24_hours'], ['average_river_discharge_in_the_last_24_hours', 'snow_melt'],
+                                      {'variable': 'discharge'}), ['average_river_discharge_in_the_last_24_hours'])
+
+    def test_glofas_request_repaired(self):
+        c, cons = self.cds()
+        req = dict(P.SPECS['plus-rivieres']['requests'][0]['req'])
+        req.update(hyear=['1979'], hmonth=[f'{m:02d}' for m in range(1, 13)], hday=[f'{d:02d}' for d in range(1, 32)], area=list(P.SPECS['plus-rivieres']['area']))
+        said = []
+        real = P.say
+        P.say = lambda *a: said.append(' '.join(map(str, a)))
+        try:
+            c.retrieve('cems-glofas-historical', req, os.devnull, P.SPECS['plus-rivieres']['requests'][0].get('hint'))
+        finally:
+            P.say = real
+        good = c.client.asked[-1]
+        self.assertEqual(good['variable'], ['average_river_discharge_in_the_last_24_hours'])
+        self.assertEqual(good['hmonth'][:2], ['january', 'february'])
+        self.assertEqual((good['area'], good['data_format'], good['download_format']), (req['area'], 'netcdf', 'unarchived'), 'forme et zone gardées')
+        self.assertIn('valid combination', '\n'.join(said), 'le motif de Copernicus est écrit')
+        self.assertNotIn('area', set().union(*cons.calls), 'la zone et le format ne passent pas par les contraintes')
+        # la demande suivante part tout de suite avec les champs réparés
+        n = len(c.client.asked)
+        c.retrieve('cems-glofas-historical', dict(req, hmonth=['03']), os.devnull, None)
+        self.assertEqual(c.client.asked[-1]['hmonth'], ['march'])
+        self.assertEqual(len(c.client.asked), n + 1)
+
+    def test_error_text(self):
+        e = Exception('400 Client Error: Bad Request for url: https://x/execution\ninvalid request\nRequest has not produced a valid combination of values')
+        self.assertEqual(P.error_text(e), 'invalid request — Request has not produced a valid combination of values')
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=1)

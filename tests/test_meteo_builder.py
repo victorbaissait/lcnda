@@ -317,8 +317,8 @@ class FakeRemote:
     @property
     def status(self):
         self.cds.polls += 1
-        if self.wait == 'failed':
-            return 'failed'
+        if self.wait in ('failed', 'rejected', 'deleted'):
+            return self.wait
         if self.wait is None:
             return 'accepted'  # coincée dans la file
         if self.wait > 0:
@@ -328,9 +328,20 @@ class FakeRemote:
 
     @property
     def results_ready(self):
-        if self.status == 'failed':  # comme ecmwf.datastores : /results répond 400, le motif est dans le JSON
-            raise FakeHTTPError(self.cds.fail_json)
-        return self.status == 'successful'
+        s = self.status
+        if s in ('failed', 'rejected'):  # comme ecmwf.datastores : /results répond 400, le motif est dans le JSON
+            raise FakeHTTPError(self.cds.fail_json if s == 'failed' else self.cds.reject_json)
+        return s == 'successful'
+
+    def peek(self):
+        """le statut sans faire avancer la file (pour la liste des demandes)"""
+        if self.wait in ('failed', 'rejected', 'deleted'):
+            return self.wait
+        return 'accepted' if self.wait is None or self.wait > 0 else 'successful'
+
+    @property
+    def request(self):
+        return self.req
 
     def download(self, target):
         self.cds.downloads.append(self.request_id)
@@ -339,6 +350,7 @@ class FakeRemote:
 
     def delete(self):
         self.cds.deleted.append(self.request_id)
+        self.wait = 'deleted'
 
 
 class FakeResponse:
@@ -370,8 +382,11 @@ class FakeCDS:
     les variables instantanées et cumulées arrivent dans deux fichiers d'un zip, comme chez Copernicus"""
     LAT, LON = [51.0, 50.75, 50.5], [2.0, 2.25, 2.5]
 
-    def __init__(self, stuck=(), too_large_over=None, wait=2, fail_mixed=False):
-        self.remotes, self.submitted, self.downloads, self.deleted, self.polls = {}, [], [], [], 0
+    def __init__(self, stuck=(), too_large_over=None, wait=2, fail_mixed=False, queue_limit=None):
+        self.remotes, self.submitted, self.downloads, self.deleted, self.polls, self.swept = {}, [], [], [], 0, []
+        self.queue_limit = queue_limit  # au-delà : « Maximum number queued requests for this dataset » (statut « rejected »)
+        self.reject_json = {'title': 'The job has been rejected', 'detail': 'Maximum number queued requests for this dataset has been reached. '
+                                                                            'Please configure your scripts to request data sequentially'}
         self.stuck, self.too_large_over, self.wait = set(stuck), too_large_over, wait
         self.fail_mixed = fail_mixed  # refuse (statut « failed ») une demande qui mêle instantanés, cumuls et rafales
         self.fail_json = {'title': 'The job has failed', 'traceback': 'Traceback (most recent call last):\n  ...\nValueError: conversion to netCDF failed',
@@ -385,11 +400,29 @@ class FakeCDS:
         self.submitted.append((dataset, tuple(req['variable']), req['year'][0], tuple(req['month'])))
         mixed = self.fail_mixed and len({next(g for g, ks in B.ERA5_GROUPS.items() if SHORT[v].replace('fg10', 'fg') in ks)
                                          for v in req['variable'] if v in SHORT}) > 1
-        self.remotes[rid] = FakeRemote(self, rid, dataset, req, 'failed' if mixed else None if key in self.stuck else 0 if 'land_sea_mask' in req['variable'] else self.wait)
+        queued = sum(1 for r in self.remotes.values() if r.dataset == dataset and r.peek() == 'accepted')
+        full = self.queue_limit is not None and queued >= self.queue_limit
+        self.remotes[rid] = FakeRemote(self, rid, dataset, req, 'rejected' if full else 'failed' if mixed else None if key in self.stuck
+                                       else 0 if 'land_sea_mask' in req['variable'] else self.wait)
         return self.remotes[rid]
 
     def get_remote(self, rid):
         return self.remotes[rid]
+
+    def orphan(self, dataset, req, wait=None):
+        """une demande déposée par une fabrication d'avant, que era5-demandes.json ne connaît pas"""
+        rid = f'orphan-{len(self.remotes)}'
+        self.remotes[rid] = FakeRemote(self, rid, dataset, req, wait)
+        return rid
+
+    def get_jobs(self, limit=None, sortby=None, status=None):
+        jobs = [{'jobID': k, 'processID': r.dataset, 'status': r.peek()} for k, r in self.remotes.items() if not status or r.peek() in status]
+        return type('Jobs', (), {'json': {'jobs': jobs}, 'next': None})()
+
+    def delete(self, *ids):
+        for i in ids:
+            self.swept.append(i)
+            self.remotes[i].wait = 'deleted'
 
     def write(self, req, target):
         import datetime as dt
@@ -471,7 +504,7 @@ class Era5(unittest.TestCase):
             # 1re fabrication, coupée : les demandes déposées sont gardées (numéro) dans le cache
             cds = FakeCDS(wait=50)
             with self.assertRaises(KeyboardInterrupt):
-                self.run_era5(tmp, cds, Clock(stop_after=8))
+                self.run_era5(tmp, cds, Clock(stop_after=8), in_flight=6, in_flight_max=12)
             st = read_json(os.path.join(cache, 'era5-demandes.json'))
             self.assertEqual(sorted(st['demandes']), ['2001-01-03', '2001-04-06', '2001-07-09', '2001-10-12'], 'une année = 4 demandes de 3 mois')
             self.assertTrue(all(j['id'] for j in st['demandes'].values()))
@@ -480,7 +513,7 @@ class Era5(unittest.TestCase):
             cds.wait = 2
             for r in cds.remotes.values():
                 r.wait = 1
-            self.run_era5(tmp, cds, Clock())
+            self.run_era5(tmp, cds, Clock(), in_flight=6, in_flight_max=12)
             self.assertEqual(len(cds.submitted), first, 'aucune demande redéposée après la coupure')
             self.assertEqual(cds.submitted[1], ('reanalysis-era5-single-levels', ('2m_temperature', '10m_wind_gust_since_previous_post_processing', 'total_precipitation', 'total_cloud_cover', 'snowfall'), '2001', ('01', '02', '03')))
             self.assertEqual(sorted(set(cds.downloads)), sorted(set(cds.deleted)), 'chaque résultat reçu est effacé chez Copernicus')
@@ -544,7 +577,7 @@ class Era5(unittest.TestCase):
             self.assertIn('conversion to netCDF failed', log, 'le motif de Copernicus est écrit, pas seulement « 400 Client Error »')
             self.assertIn('par groupe', log)
             st = read_json(os.path.join(tmp, 'era5', 'era5-demandes.json'))
-            self.assertTrue(st['separees'])
+            self.assertTrue(st['par_groupe'])
             groups = {vs for _, vs, *_ in cds.submitted[1:] if len(vs) < 5}
             self.assertEqual(groups, {('2m_temperature', 'total_cloud_cover'), ('total_precipitation', 'snowfall'),
                                       ('10m_wind_gust_since_previous_post_processing',)})
@@ -554,6 +587,58 @@ class Era5(unittest.TestCase):
             self.assertEqual((cols['TN'][40], cols['TX'][40], cols['RR'][40], cols['SN'][40], cols['FX'][40], cols['NN'][40]), (0, 230, 240, 0, 100, 50))
             db.close()
             self.assertEqual(sorted(os.listdir(os.path.join(tmp, 'era5'))), ['era5-demandes.json', 'era5-lsm.nc'])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_queue_full_waits_and_lowers(self):
+        """« Maximum number queued requests for this dataset » : pas un échec — on attend, on en dépose moins, on finit"""
+        tmp = tempfile.mkdtemp(prefix='meteo-era5-')
+        try:
+            cds = FakeCDS(wait=2, queue_limit=1)
+            said = []
+            real_say = B.say
+            B.say = lambda m: (said.append(m), real_say(m))
+            try:
+                self.run_era5(tmp, cds, Clock(), in_flight=3, in_flight_max=4)
+            finally:
+                B.say = real_say
+            self.assertIn('file de Copernicus est pleine', '\n'.join(said))
+            st = read_json(os.path.join(tmp, 'era5', 'era5-demandes.json'))
+            self.assertIn('1 demande à la fois', '\n'.join(said), 'une demande à la fois après les refus')
+            self.assertLessEqual(st['a_la_fois'], 3, 'puis on remonte doucement après des réussites')
+            self.assertFalse(st['par_groupe'], 'la file pleine ne fait pas passer aux demandes par groupe')
+            db = sqlite3.connect(os.path.join(tmp, 'rea.sqlite'))
+            self.assertEqual(db.execute("SELECT value FROM meta WHERE key='era5-2001'").fetchone()[0], 'ok')
+            db.close()
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_sweep_adopts_and_cleans_old_requests(self):
+        """au départ : la demande d'une fabrication coupée (même forme, même zone) est reprise au lieu d'être redéposée ;
+        les anciennes formes (statistiques du jour, une variable) sont effacées ; une autre zone (un autre pack) n'est pas touchée ;
+        l'état d'avant (« separees », essais comptés avec les refus « file pleine ») est oublié"""
+        tmp = tempfile.mkdtemp(prefix='meteo-era5-')
+        try:
+            cache = os.path.join(tmp, 'era5')
+            os.makedirs(cache)
+            with open(os.path.join(cache, 'era5-demandes.json'), 'w') as f:
+                json.dump({'mois': 3, 'separees': True, 'demandes': {}, 'essais': {'2001-01-03': 3}}, f)
+            cds = FakeCDS(wait=0)
+            ours = cds.orphan('reanalysis-era5-single-levels', B.era5_request(2001, [1, 2, 3], self.BOX), wait=1)
+            old = cds.orphan('derived-era5-single-levels-daily-statistics', {'variable': ['2m_temperature'], 'year': ['2001'], 'area': [str(x) for x in self.BOX]})
+            old1 = cds.orphan('reanalysis-era5-single-levels', dict(B.era5_request(2001, [1], self.BOX), variable=['2m_temperature'], time=['00:00', '06:00']))
+            other = cds.orphan('reanalysis-era5-single-levels', B.era5_request(2001, [1, 2, 3], B.BOX_EUROPE))
+            self.run_era5(tmp, cds, Clock())
+            self.assertEqual(sorted(cds.swept), sorted([old, old1]))
+            self.assertIn(ours, cds.downloads, 'la demande déjà en file est reprise')
+            self.assertNotIn(('reanalysis-era5-single-levels', tuple(B.era5_request(2001, [1], self.BOX)['variable']), '2001', ('01', '02', '03')),
+                             cds.submitted, 'pas redéposée')
+            self.assertEqual(cds.remotes[other].wait, None, 'la demande d’un autre pack (autre zone) reste')
+            st = read_json(os.path.join(cache, 'era5-demandes.json'))
+            self.assertEqual((st['v'], st['par_groupe']), (2, False))
+            db = sqlite3.connect(os.path.join(tmp, 'rea.sqlite'))
+            self.assertEqual(db.execute("SELECT value FROM meta WHERE key='era5-2001'").fetchone()[0], 'ok')
+            db.close()
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 

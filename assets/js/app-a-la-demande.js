@@ -1,0 +1,60 @@
+/* LCNDA — ⏳ Les gros modules rares, chargés à la demande (la première fois qu'on en a besoin), pas à l'ouverture de l'app.
+ *
+ *  window.LCNDA_LAZY = {load(groupe) → Promise<bool>, ready(groupe) → bool, files(groupe), groups()}
+ *  Les fichiers d'un groupe sont ajoutés dans l'ordre (balises <script> insérées, async = false : exécutés dans cet ordre,
+ *  comme s'ils étaient dans index.php). Un fichier déjà chargé ne l'est jamais deux fois ; un fichier qui n'a pas pu se charger
+ *  est redemandé au prochain load().
+ *
+ *  Groupes :
+ *   - jeux : 🧩 puzzle, 🌀 labyrinthe, 🕵️ Qui est-ce ?, 🃏 Memory, patiences, cartes, échecs, dames, dominos, yams… (≈ 0,8 Mo).
+ *     Seul app-jeu.js (le Jeu : oie, serpents, petits chevaux) reste dans index.php : il appelle LCNDA_LAZY.load('jeux')
+ *     en ouvrant le Jeu (« On prépare les jeux… »), puis redessine sa colonne. Personne d'autre ne s'en sert.
+ *
+ *  ⚠️ Un fichier d'un groupe modifié : incrémenter son ?v= ICI (plus dans index.php).
+ *  Essai : tests/test-chargement-perf.js (« modules à la demande »).
+ */
+(function () {
+    'use strict';
+    var GROUPS = {
+        jeux: [
+            'app-puzzle.js?v=11', 'app-labyrinthe-core.js?v=1', 'app-labyrinthe.js?v=5',
+            'app-jeu-famille-logique.js?v=4', 'app-jeu-famille.js?v=5', 'app-jeu-quiestce.js?v=2', 'app-jeu-memory.js?v=2', 'app-jeu-timeline.js?v=2',
+            'app-jeu-morpion.js?v=3', 'app-jeu-naval.js?v=6', 'app-jeu-cables.js?v=7', 'app-jeu-patience-regles.js?v=7', 'app-jeu-patience.js?v=9',
+            'app-jeu-plateau.js?v=4', 'app-jeu-echecs-moteur.js?v=1', 'app-jeu-echecs.js?v=3', 'app-jeu-dames-moteur.js?v=1', 'app-jeu-dames.js?v=3',
+            'app-jeu-dominos-moteur.js?v=1', 'app-jeu-dominos.js?v=3', 'app-jeu-yams-moteur.js?v=1', 'app-jeu-yams.js?v=3',
+            'app-jeu-cartes-regles.js?v=2', 'app-jeu-cartes.js?v=3'
+        ]
+    };
+    var base = (function () { var s = document.currentScript && document.currentScript.src; return s ? s.replace(/[^/]*$/, '') : 'assets/js/'; })();
+    var files = {}, groups = {};
+    function addScript(src) {
+        if (files[src]) return files[src];
+        files[src] = new Promise(function (ok) {
+            var s = document.createElement('script');
+            s.src = base + src; s.async = false; s.dataset.lcndaLazy = '1';
+            s.onload = function () { ok(true); };
+            s.onerror = function () { delete files[src]; s.remove(); ok(false); };
+            document.head.appendChild(s);
+        });
+        return files[src];
+    }
+    function load(name) {
+        var list = GROUPS[name]; if (!list) return Promise.resolve(false);
+        if (groups[name] && groups[name].done) return Promise.resolve(true);
+        if (groups[name] && groups[name].p) return groups[name].p;
+        var p = Promise.all(list.map(addScript)).then(function (r) {
+            var ok = r.every(Boolean);
+            groups[name] = ok ? { done: true, p: null } : null;
+            try { document.dispatchEvent(new CustomEvent('lcnda:lazy-loaded', { detail: { name: name, ok: ok } })); } catch (_) { /* vieux navigateur */ }
+            return ok;
+        });
+        groups[name] = { done: false, p: p };
+        return p;
+    }
+    window.LCNDA_LAZY = {
+        load: load,
+        ready: function (name) { return !!(groups[name] && groups[name].done); },
+        files: function (name) { return (GROUPS[name] || []).slice(); },
+        groups: function () { return Object.keys(GROUPS); }
+    };
+})();

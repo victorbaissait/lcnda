@@ -44,7 +44,8 @@
     const fmtSize = b => (!b ? '' : b >= 1e9 ? `${String(Math.round(b / 1e8) / 10).replace('.', ',')} Go` : b >= 1e6 ? `${Math.round(b / 1e6)} Mo` : `${Math.max(1, Math.round(b / 1e3))} Ko`);
     const timeout = (p, ms, v) => Promise.race([Promise.resolve(p), new Promise(r => setTimeout(() => r(v), ms))]);
     const GROUPS = [['person', '👤', 'La personne'], ['places', '📍', 'Ses lieux'], ['era', '📅', 'Son époque'], ['search', '🔎', 'À chercher']];
-    const LIMIT = 4, RUN_MS = 25000, ONLINE_DELAY = 2500;
+    // ⏱ en ligne : 4 s dans le bloc de la fiche (on ne fait pas attendre la page), 10 s dans le rapport « ⤢ Tout voir » (demandé exprès)
+    const LIMIT = 4, RUN_MS = 25000, NET_MS_BLOCK = 4000, NET_MS_REPORT = 10000, ONLINE_DELAY = 800;
     const KEY = 'genealogie-tout-sur';
     const BLOCK = ['tout_sur', '🔎 Ce qui le concerne'];
 
@@ -134,6 +135,23 @@
         return out;
     }
 
+    /* ═════════════ 📴 une source en ligne qui n'a pas répondu : pas redemandée avant 15 min (sessionStorage) ═════════════
+     * Raté = trop long, erreur, ou « pas de connexion ». 3 ratés de suite sans une seule réponse = pas de réseau : plus aucune source en ligne
+     * jusqu'à une réponse, ou ↻ (« ▸ plus », « ↻ Relancer »). Jamais dans les réglages ni dans la base. */
+    const HS_KEY = 'lcnda-tout-sur-hors-ligne', HS_TTL = 15 * 60e3;
+    let hsMem = null;
+    const hsGet = () => { if (hsMem) return hsMem; try { hsMem = JSON.parse(sessionStorage.getItem(HS_KEY) || 'null'); } catch (_) {} if (!hsMem || typeof hsMem !== 'object') hsMem = {k: {}, net: []}; hsMem.k = hsMem.k || {}; hsMem.net = hsMem.net || []; return hsMem; };
+    const hsSave = () => { try { sessionStorage.setItem(HS_KEY, JSON.stringify(hsMem)); } catch (_) {} };
+    function hsFail(key) {
+        const now = Date.now(), v = hsGet();
+        v.k = Object.fromEntries(Object.entries(v.k).filter(([, t]) => now - t < HS_TTL).slice(-300)); v.k[key] = now;
+        v.net = [...v.net.filter(t => now - t < HS_TTL), now].slice(-10); hsSave();
+    }
+    function hsOk(key) { const v = hsGet(); if (!v.k[key] && !v.net.length) return; delete v.k[key]; v.net = []; hsSave(); }
+    const hsFailed = key => { const t = hsGet().k[key]; return !!t && Date.now() - t < HS_TTL; };
+    const netDown = () => (typeof navigator !== 'undefined' && navigator.onLine === false) || hsGet().net.filter(t => Date.now() - t < HS_TTL).length >= 3;
+    const OFFLINE_RE = /pas de connexion à internet|s’afficheront quand tu seras connecté|hors ligne|pas de réponse|trop long|réessaie/i;
+
     /* ═════════════ lancer : un hôte caché, une limite de 4 à la fois, gardé pour la session ═════════════ */
     const CACHE = new Map(); // key → Promise<résultat>
     let parking = null;
@@ -152,15 +170,21 @@
         return true;
     }
     const loading = node => !!node.querySelector('.ui-spinner,.loading-block,.skeleton,.ui-skeleton') || /(on cherche|recherche|chargement)[^.]{0,80}…\s*$/i.test(node.textContent.trim());
-    function runOne(task, force = false) {
+    /** o.netMs : le délai d'une source en ligne ; une source en ligne ratée il y a peu (ou pas de réseau) n'est pas relancée, sauf force */
+    function runOne(task, force = false, o = {}) {
         if (!force && CACHE.has(task.key)) return CACHE.get(task.key);
+        const net = isOnline(task.d);
+        if (net && !force && !o.retry && (hsFailed(task.key) || netDown())) return Promise.resolve({task, state: 'empty', offline: true}); // pas gardé dans CACHE : réessayé quand le réseau revient
         const pr = (async () => {
             const d = task.d;
             if (!(await isInstalled(d))) return {task, state: 'missing'};
             const host = document.createElement('div'); host.className = 'ts-res-host'; park().appendChild(host);
             let ret, err = '';
-            try { ret = await timeout(d.run(task.ctx, host), RUN_MS, '__timeout__'); } catch (e) { err = e?.message || String(e); }
-            for (let i = 0; i < 15 && loading(host); i++) await new Promise(r => setTimeout(r, 200));
+            try { ret = await timeout(d.run(task.ctx, host), net ? (o.netMs || NET_MS_REPORT) : RUN_MS, '__timeout__'); } catch (e) { err = e?.message || String(e); }
+            if (ret === '__timeout__' && net) { host.remove(); hsFail(task.key); CACHE.delete(task.key); return {task, state: 'empty', offline: true}; } // trop long : on ne l'attend plus
+            for (let i = 0; i < (net ? 5 : 15) && loading(host); i++) await new Promise(r => setTimeout(r, 200));
+            if (net) { const bad = !!err && /fetch|network|réseau|connexion|internet|timed? ?out|abort/i.test(err) || (!err && host.textContent.length < 400 && OFFLINE_RE.test(host.textContent)) || loading(host);
+                if (bad) { hsFail(task.key); CACHE.delete(task.key); return {task, state: 'empty', offline: true, host}; } else hsOk(task.key); }
             if (err) return {task, state: 'error', error: err, host};
             if (ret === false || loading(host) || !meaningful(host)) return {task, state: 'empty', host};
             return {task, state: 'found', host, ...digest(host)};
@@ -168,10 +192,10 @@
         CACHE.set(task.key, pr); return pr;
     }
     /** les tâches, LIMIT à la fois ; onEach(résultat, fait, total) */
-    async function runAll(tasks, onEach, {force = false} = {}) {
+    async function runAll(tasks, onEach, {force = false, netMs = 0, retry = false, limit = LIMIT} = {}) {
         const out = new Array(tasks.length); let i = 0, done = 0;
-        const worker = async () => { while (i < tasks.length) { const k = i++; try { out[k] = await runOne(tasks[k], force); } catch (e) { out[k] = {task: tasks[k], state: 'error', error: e.message}; } done++; try { onEach?.(out[k], done, tasks.length); } catch (_) {} } };
-        await Promise.all(Array.from({length: Math.min(LIMIT, tasks.length)}, worker));
+        const worker = async () => { while (i < tasks.length) { const k = i++; try { out[k] = await runOne(tasks[k], force, {netMs, retry}); } catch (e) { out[k] = {task: tasks[k], state: 'error', error: e.message}; } done++; try { onEach?.(out[k], done, tasks.length); } catch (_) {} } };
+        await Promise.all(Array.from({length: Math.min(limit, tasks.length)}, worker));
         return out;
     }
     const forget = prefix => { [...CACHE.keys()].forEach(k => { if (!prefix || k.includes(prefix)) CACHE.delete(k); }); };
@@ -456,7 +480,7 @@
         if (!detail?.person || !host.isConnected) return;
         const life = lifeOf(detail), tasks = plan({person: detail});
         const offline = tasks.filter(t => !isOnline(t.d)), online = tasks.filter(t => isOnline(t.d));
-        let results = [], miss = [], onlineDone = false, onlineStarted = false, done = 0;
+        let results = [], miss = [], onlineDone = false, onlineStarted = false, done = 0, offN = 0;
         const draw = () => {
             if (!host.isConnected) return;
             const sug = suggestions(results, life), shown = sug.filter(s => !s.nope && !s.kept), kept = sug.filter(s => s.kept).length;
@@ -467,20 +491,26 @@
                 ${top.length ? `<ul class="ts-sugs">${top.map(s => lineHtml(s, sug.indexOf(s))).join('')}</ul>` : ''}
                 ${rest.length ? `<details class="ts-more"><summary>${esc(T('▸ voir les {n}', {n: String(rest.length)}))}</summary><ul class="ts-sugs">${rest.map(s => lineHtml(s, sug.indexOf(s))).join('')}</ul></details>` : ''}
                 ${!onlineStarted && online.length ? `<p><button type="button" class="link-button" data-ts-online>${esc(T('▸ plus (en ligne : {n} sources)', {n: String(online.length)}))}</button></p>` : ''}
+                ${onlineDone && offN ? `<p class="muted ts-off">📴 ${esc(T('{n} sources en ligne n’ont pas répondu (pas de réseau ?).', {n: String(offN)}))} <button type="button" class="link-button" data-ts-online-again>↻ ${esc(T('Réessayer'))}</button></p>` : ''}
                 ${missingLine(miss, {compact: true})}`;
             bindLines(host, sug, life, () => draw());
-            host.querySelector('[data-ts-online]')?.addEventListener('click', () => goOnline());
+            host.querySelector('[data-ts-online]')?.addEventListener('click', () => goOnline(true));
+            host.querySelector('[data-ts-online-again]')?.addEventListener('click', () => { onlineStarted = false; onlineDone = false; offN = 0; done = tasks.length - online.length; goOnline(true); });
             heroBadge(pid, top.length + rest.filter(s => !s.sheet).length);
         };
         const drawSoon = perFrame(draw); // ⏱ une réponse après l'autre : redessiné au plus une fois par image
-        const goOnline = async () => { if (onlineStarted) return; onlineStarted = true; draw(); const r = await runAll(online, x => { done++; results = [...results.filter(y => y.task.key !== x.task.key), x]; drawSoon(); }); onlineDone = !!r; draw(); };
+        // ⏱ en ligne : 4 s au plus chacune ; retry (« ▸ plus », « ↻ Réessayer ») : même celles qui viennent de rater
+        const goOnline = async (retry = false) => { if (onlineStarted) return; onlineStarted = true; draw(); const r = await runAll(online, x => { done++; results = [...results.filter(y => y.task.key !== x.task.key), x]; drawSoon(); }, {netMs: NET_MS_BLOCK, retry});
+            offN = (r || []).filter(x => x?.offline).length; onlineDone = !!r; draw(); };
         draw();
         // ⏱ les calculs lourds (éclipses vues de ses lieux : plusieurs secondes) attendent que le bloc arrive à l'écran ; le reste tout de suite
         const heavy = offline.filter(isHeavy), light = offline.filter(t => !isHeavy(t));
         const W = heavy.length ? window.LCNDA_PERF?.whenSeen : null;
         let seen = !W, onlineAt = false;
-        const startOnline = () => { if (onlineAt) return; onlineAt = true; setTimeout(() => { if (host.isConnected) goOnline(); }, ONLINE_DELAY); };
         const seenP = seen ? Promise.resolve() : new Promise(ok => W(host, () => { seen = true; ok(); }, {now: true}));
+        // 🌐 les sources en ligne : seulement quand le bloc est à l'écran (jamais s'il n'est pas vu), un court moment après les données de l'app
+        const seenNet = online.length && window.LCNDA_PERF?.whenSeen ? new Promise(ok => window.LCNDA_PERF.whenSeen(host, ok)) : Promise.resolve();
+        const startOnline = () => { if (onlineAt) return; onlineAt = true; seenNet.then(() => setTimeout(() => { if (host.isConnected) goOnline(); }, ONLINE_DELAY)); };
         const moreP = heavy.length ? seenP.then(() => (host.isConnected ? runAll(heavy, x => { done++; results = [...results, x]; drawSoon(); }) : [])) : Promise.resolve([]);
         const got = await runAll(light, x => { done++; results = [...results, x]; drawSoon(); });
         // les sources en ligne partent 2,5 s après TOUTES les données de l'app, comme avant : si les éclipses attendent l'écran, elles attendent aussi
@@ -584,7 +614,9 @@
         const go = async force => {
             results = []; found = 0; counter(0); paint();
             const paintSoon = perFrame(paint); // ⏱ 600 réponses (souvent déjà gardées, toutes d'un coup) : redessiné au plus une fois par image, puis à la fin
-            await runAll(tasks, (r, n) => { results.push(r); if (r.state === 'found') found++; counter(n); paintSoon(); }, {force});
+            // ⏱ deux files : les données de l'app (4 à la fois) et les sources en ligne (2 à la fois, 10 s au plus chacune) — une source lente sur Internet ne retient plus les autres
+            let seen = 0; const each = r => { results.push(r); if (r.state === 'found') found++; counter(++seen); paintSoon(); };
+            await Promise.all([runAll(tasks.filter(x => !isOnline(x.d)), each, {force}), runAll(tasks.filter(x => isOnline(x.d)), each, {force, limit: 2, netMs: NET_MS_REPORT})]);
             paint(); counter(tasks.length); host.querySelector('.ts-prog-bar')?.classList.add('is-done');
             if (!tasks.length) host.querySelector('[data-ts-count]').textContent = T('Aucune donnée ne sait parler de ça pour l’instant.');
             if (life) { const hb = hiddenBlocks(life.pid), box = host.querySelector('[data-ts-hidden]');

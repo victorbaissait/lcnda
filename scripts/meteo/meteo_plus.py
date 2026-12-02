@@ -56,6 +56,61 @@ class Stop(Exception):
     pass
 
 
+INVALID_COMBO = re.compile(r'valid combination|invalid request|not produced a valid', re.I)
+DATE_KEYS = ('year', 'month', 'day', 'hyear', 'hmonth', 'hday')
+FREE_KEYS = ('area', 'data_format', 'download_format', 'format')  # hors des contraintes (la forme du fichier, la zone)
+MONTH_NAMES = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
+USER_AGENT = 'LCNDA-meteo-builder/1.0 (genealogy app; scripts/meteo, official CDS/EWDS API)'
+
+
+def error_text(e):
+    """le vrai motif d'un refus de Copernicus (titre, détail, fin de la trace), pas seulement « 400 Client Error … for url »"""
+    parts = []
+    resp = getattr(e, 'response', None)
+    try:
+        j = resp.json() if resp is not None else None
+    except Exception:  # noqa: BLE001
+        j = None
+    if isinstance(j, dict):
+        parts = [str(j[k]).strip() for k in ('title', 'detail') if j.get(k)]
+        parts += [ln.strip() for ln in str(j.get('traceback') or '').splitlines()
+                  if ln.strip() and not re.match(r'^(Traceback \(most recent|File "|\^+$|\.\.\.$|~+)', ln.strip())][-2:]
+    if not parts:
+        lines = [ln.strip() for ln in str(e).splitlines() if ln.strip()]
+        rest = [ln for ln in lines if not re.match(r'^\d{3} (Client|Server) Error\b', ln)]
+        parts = (rest[:2] + [ln for ln in rest[2:][-3:] if ln not in rest[:2]]) if rest else lines[:1]
+    out, seen = [], set()
+    for p in parts:
+        p = re.sub(r'\s+', ' ', p)
+        if p and p not in seen:
+            seen.add(p)
+            out.append(p)
+    return (' — '.join(out) or type(e).__name__)[:900]
+
+
+def fit_values(key, vals, allowed, hint=None):
+    """nos valeurs d'un champ → celles que Copernicus permet encore (l'API des contraintes) : les mêmes si elles y sont ;
+    un mois « 01 » écrit « january » si c'est la forme permise ; les jours qui n'existent pas (30 février) retirés ;
+    sinon, pour un champ de choix, la valeur permise la plus proche (hint, ou le même premier mot). None : rien ne va."""
+    allowed = [str(a) for a in allowed]
+    vals = [str(v) for v in (vals if isinstance(vals, list) else [vals])]
+    ok = [v for v in vals if v in allowed]
+    if ok:
+        return ok
+    if key in ('month', 'hmonth'):
+        named = [MONTH_NAMES[int(v) - 1] for v in vals if v.isdigit() and 1 <= int(v) <= 12]
+        ok = [v for v in named if v in allowed] or [v for v in (f'{int(x):02d}' for x in vals if x.isdigit()) if v in allowed]
+        return ok or None
+    if key in ('day', 'hday'):
+        ok = [v for v in (f'{int(x):02d}' for x in vals if x.isdigit()) if v in allowed] or [v for v in (str(int(x)) for x in vals if x.isdigit()) if v in allowed]
+        return ok or None
+    if key in DATE_KEYS:
+        return None
+    want = (hint or {}).get(key)
+    pick = [a for a in allowed if want and want in a] or [a for a in allowed if any(b.split('_')[0] in a for b in vals)]
+    return [sorted(pick)[-1]] if pick else None
+
+
 class TooLarge(Exception):
     """Copernicus refuse la demande : trop grosse (on la recoupe)"""
 
@@ -203,12 +258,12 @@ class CDS:
         self.url = EWDS_URL if server == 'ewds' else url
         self.key = key
         self.client = cdsapi.Client(url=self.url, key=key, quiet=True, progress=False)
-        self.forms = {}
+        self.forms, self.fixed = {}, {}
 
     def form(self, dataset):
         if dataset not in self.forms:
             try:
-                rq = urllib.request.Request(f'{self.url}/retrieve/v1/processes/{dataset}', headers={'PRIVATE-TOKEN': self.key, 'User-Agent': 'LCNDA-meteo/1.0'})
+                rq = urllib.request.Request(f'{self.url}/retrieve/v1/processes/{dataset}', headers={'PRIVATE-TOKEN': self.key, 'User-Agent': USER_AGENT})
                 with urllib.request.urlopen(rq, timeout=60) as r:
                     self.forms[dataset] = json.load(r).get('inputs') or None
             except Exception as e:  # noqa: BLE001 — le formulaire aide, il n'est pas indispensable
@@ -216,15 +271,74 @@ class CDS:
                 self.forms[dataset] = None
         return self.forms[dataset]
 
+    def datastores(self):
+        """le client ecmwf.datastores (celui que cdsapi utilise) : il sait interroger l'API des contraintes"""
+        c = getattr(self.client, 'client', None)
+        if c is None or not hasattr(c, 'apply_constraints'):
+            from ecmwf.datastores import Client
+            c = Client(url=self.url, key=self.key, progress=False)
+        return c
+
+    def repair(self, dataset, req, hint=None, log=say):
+        """« Request has not produced a valid combination of values » : l'API officielle des contraintes
+        (POST …/retrieve/v1/processes/<jeu>/constraints) dit, champ après champ, les valeurs encore possibles avec celles déjà
+        choisies : on garde les nôtres quand elles y sont, sinon la plus proche ; chaque changement est écrit. Les champs de
+        choix réparés sont retenus pour les demandes suivantes du même jeu."""
+        c = self.datastores()
+        out, sel = dict(req), {}
+        keys = [k for k in req if k not in FREE_KEYS and k not in DATE_KEYS] + [k for k in req if k in DATE_KEYS]
+        for k in keys:
+            allowed = c.apply_constraints(dataset, sel).get(k)
+            if allowed is None:  # champ sans contrainte
+                sel[k] = req[k]
+                continue
+            got = fit_values(k, req[k], allowed, hint)
+            if got is None:
+                shown = ', '.join(str(a) for a in list(allowed)[:15]) or 'aucune'
+                if k in DATE_KEYS:  # une période sans données : « no data » (les relevés anciens passent alors au morceau suivant)
+                    raise Stop(f'Copernicus ({dataset}) : no data — « {k} » = {", ".join(map(str, req[k]))[:60]} hors de ce qui existe '
+                               f'avec {sel} (permis : {shown})')
+                raise Stop(f'Copernicus ({dataset}) : « {k} » = {req[k]} n’est possible avec {sel or "rien"} (permis : {shown}). '
+                           'Corrige scripts/meteo/meteo_plus.py.')
+            was = req[k] if isinstance(req[k], list) else [req[k]]
+            if [str(v) for v in was] != got:
+                log(f'     (contraintes Copernicus : « {k} » = {", ".join(map(str, was))[:80]} → {", ".join(got)[:80]})')
+            out[k] = got if isinstance(req[k], list) else got[0]
+            sel[k] = got
+            if k not in DATE_KEYS:
+                self.fixed.setdefault(dataset, {})[k] = out[k]
+            elif k in ('month', 'hmonth') and got and got[0] in MONTH_NAMES:
+                self.fixed.setdefault(dataset, {})['__mois_en_lettres__'] = True
+        return out
+
     def retrieve(self, dataset, req, target, hint=None):
         req = adapt(self.form(dataset), req, hint)
-        try:
-            self.client.retrieve(dataset, req, target)
-        except Exception as e:  # noqa: BLE001
-            msg = str(e)
-            if TOO_LARGE.search(msg):
-                raise TooLarge(msg)
-            raise
+        fx = self.fixed.get(dataset, {})
+        req.update({k: v for k, v in fx.items() if k in req})
+        if fx.get('__mois_en_lettres__'):
+            for k in ('month', 'hmonth'):
+                if k in req:
+                    req[k] = [MONTH_NAMES[int(m) - 1] if str(m).isdigit() else m for m in req[k]]
+        for attempt in (1, 2):
+            try:
+                self.client.retrieve(dataset, req, target)
+                return
+            except Exception as e:  # noqa: BLE001
+                msg = f'{e} {error_text(e)}'
+                if TOO_LARGE.search(msg):
+                    raise TooLarge(error_text(e))
+                if attempt == 1 and INVALID_COMBO.search(msg):
+                    say(f'     Copernicus refuse la demande ({error_text(e)[:300]}) → vérification avec l’API des contraintes')
+                    try:
+                        fixed = self.repair(dataset, req, hint)
+                    except Stop as s_:
+                        raise Stop(f'{s_} [motif de départ : {error_text(e)[:300]}]')
+                    except Exception as e2:  # noqa: BLE001
+                        raise Stop(f'Copernicus refuse la demande {dataset} : {error_text(e)} (contraintes illisibles : {error_text(e2)})')
+                    if fixed != req:
+                        req = fixed
+                        continue
+                raise Stop(f'Copernicus refuse la demande {dataset} : {error_text(e)}')
 
 
 class Offline:

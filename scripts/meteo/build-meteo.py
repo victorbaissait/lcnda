@@ -1655,7 +1655,9 @@ def cds_error_text(e):
         j = None
     if isinstance(j, dict):
         parts = [str(j[k]).strip() for k in ('title', 'detail') if j.get(k)]
-        parts += [ln.strip() for ln in str(j.get('traceback') or '').splitlines() if ln.strip()][-3:]
+        tb = [ln.strip() for ln in str(j.get('traceback') or '').splitlines()
+              if ln.strip() and not re.match(r'^(Traceback \(most recent|File "|\^+$|\.\.\.$|~+)', ln.strip())]
+        parts += tb[-2:]
     if not parts:
         lines = [ln.strip() for ln in str(e).splitlines() if ln.strip()]
         rest = [ln for ln in lines if not re.match(r'^\d{3} (Client|Server) Error\b', ln)]
@@ -1710,6 +1712,7 @@ class Era5Queue:
             self.in_flight_max = max(self.in_flight, min(self.in_flight_max, int(st['a_la_fois'])))
         self.remotes, self.status, self.last_log = {}, {}, 0.0
         self.pause_until, self.backoff, self.ok_streak = 0.0, 0, 0
+        self.t0 = self.clock()  # les refus des demandes déposées AVANT cette fabrication ne disent rien de la file d'aujourd'hui
 
     def save(self):
         tmp = self.path + '.part'
@@ -1751,14 +1754,17 @@ class Era5Queue:
     def queue_full(self, label=None, msg=''):
         """« Maximum number queued requests for this dataset » : une demande de moins à la fois (au moins 1), une pause qui
         s'allonge (2, 4, 8… 30 min), et ce refus ne compte pas parmi les 3 échecs d'une demande"""
+        if label and label in self.tries:
+            self.tries[label] = max(0, self.tries[label] - 1)
+        if label and self.jobs.get(label, {}).get('depuis', self.t0) < self.t0:
+            say(f'     ERA5 {label} : refusée lors d’une fabrication précédente (file pleine) — redemandée')
+            return
         live = len([k for k in self.jobs if k != label])
         new = max(1, min(self.in_flight - 1, live))
         self.in_flight, self.in_flight_max = new, new
         self.backoff = min(1800, max(120, self.backoff * 2))
         self.pause_until = self.clock() + self.backoff
         self.ok_streak = 0
-        if label and label in self.tries:
-            self.tries[label] = max(0, self.tries[label] - 1)
         self.save()
         say(f'     ERA5 {label or ""} : la file de Copernicus est pleine pour ce jeu{f" ({msg[:160]})" if msg else ""} → '
             f'{plural(new, "demande")} à la fois, nouvel essai dans {self.backoff // 60} min')
@@ -1781,7 +1787,7 @@ class Era5Queue:
         known = {j.get('id') for j in self.jobs.values()}
         adopted, drop = [], []
         try:
-            page, n = self.c.get_jobs(limit=100, sortby='-created', status=['accepted', 'running', 'successful']), 0
+            page, n = self.c.get_jobs(limit=100, sortby='-created', status=['accepted', 'running']), 0
             while page is not None and n < 5:
                 for job in (page.json or {}).get('jobs', []):
                     jid, ds = job.get('jobID'), job.get('processID')
