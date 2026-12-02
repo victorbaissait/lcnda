@@ -1218,7 +1218,8 @@
      *  📊 Excel, et « Les lignes : ce qu'on voit / toute la liste » quand all() est donné (comme Mes listes).
      *  UI.exportRows({title, name, rows: () => [[titres…], [ligne…], …], all: () => …, info, quote: 'auto'|'always', extra: [formats E3 en plus (PDF, KML…)]}) ;
      *  rows / all peuvent être async. */
-    UI.exportRows = async ({title = 'Exporter', name = '', rows, all = null, info = '', sep = ';', quote = 'auto', extra = []} = {}) => {
+    UI.exportRows = (o = {}) => exportRowsAsync(o); // async : la liste est lue une fois pour ses colonnes (⚙ ce qu'on prend)
+    const exportRowsAsync = async ({title = 'Exporter', name = '', rows, all = null, info = '', sep = ';', quote = 'auto', extra = []} = {}) => {
         const X = window.LCNDA_EXT || {}, SH = window.LCNDA_SHEET, XP = window.LCNDA_EXPORT_PLUS;
         // ⚙ les colonnes choisies, dans l'ordre (la fenêtre commune : app-fiche-exports.js) ; sans choix : toutes, comme avant
         let content = null;

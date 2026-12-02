@@ -2028,7 +2028,9 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
                 ...(images?[{id:'png',run:o=>exportGraphImage('png',o)},{id:'jpg',run:o=>exportGraphImage('jpeg',o)}]:[]),
                 {id:'svg',hint:'dessin, à agrandir sans flou',quality:false,copy:false,run:async o=>exportGraphSvg(o)},
                 {id:'print',quality:false,run:async()=>printGraphExport(false)},
-            ]});
+            ],
+            // 📄 aussi les formats d'un document (le graphique dans une page web, un ePub, Word…) et 📤 vers un outil de l'app (app-fiche-exports.js)
+            content:{key:'graphique',tools:['textdoc','keynote','layout','site','fiche','basket','board','other'],get:async()=>{const clone=cloneGraphForExport();return {title,html:`<h1>${escapeHtml(title)}</h1>${clone.outerHTML}`,css:graphExportCss()};}}});
     }
     function bindGraphExportControls(){
         $$('[data-graph-export]').forEach(button=>{
