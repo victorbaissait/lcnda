@@ -67,6 +67,9 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
         const settle = () => sleep(700);
         /** un clic qui enregistre et redessine la page : attendre la nouvelle page */
         const act = async sel => { await p.evaluate(() => { const g = document.querySelector('[data-enq-grid]'); if (g) g.dataset.stale = '1'; }); if (typeof sel === 'function') await sel(); else await p.click(sel); await p.waitForSelector('.investigation-detail [data-enq-grid]:not([data-stale])', {timeout: 15000}); await sleep(150); };
+        /** en rangeant, l'en-tête n'a plus que ⠿, la largeur, 🖌 et ⋯ : ouvrir le bon petit menu, puis choisir (en enregistrant) */
+        const tool = async (key, sel) => { const m = /data-enq-bw=/.test(sel) ? 'wmenu' : 'bmenu'; await p.click(`[data-enq-${m}="${key}"]`); await p.waitForSelector(`.enq-pop ${sel}`); await act(`.enq-pop ${sel}`); };
+        const orgMore = async sel => { await p.click('.enq-orgbar [data-enq-orgmore]'); await p.waitForSelector(`.enq-pop ${sel}`); await p.click(`.enq-pop ${sel}`); };
         const toastUndo = async re => { await p.waitForFunction(r => [...document.querySelectorAll('.ui-toast')].some(x => new RegExp(r).test(x.textContent) && x.querySelector('button')), re, {timeout: 10000});
             await p.evaluate(r => [...document.querySelectorAll('.ui-toast')].reverse().find(x => new RegExp(r).test(x.textContent) && x.querySelector('button')).querySelector('button').click(), re); await sleep(900); };
         const closeDialogs = () => p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())).then(() => sleep(200));
@@ -91,28 +94,29 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
         await t('blocs : ranger (↑), cacher, largeur 1/2, plier — gardés après rechargement ; ↶ Annuler', async () => {
             await openInv(ID.inv);
             const b0 = await blocks();
-            assert.deepStrictEqual(b0, ['question', 'known', 'documents', 'conclusion', 'journal', 'negatives', 'pieces'], 'au départ (pas de personne liée : pas de bloc Personnes)');
+            assert.deepStrictEqual(b0, ['question', 'known', 'documents', 'conclusion', 'journal', 'negatives', 'pieces', 'diagrams', 'boards'], 'au départ (pas de personne liée : pas de bloc Personnes)');
             assert.strictEqual(await p.$('.investigation-detail > .investigation-summary'), null, 'les encadrés sont devenus des blocs');
             await organise();
             assert.ok(await p.isVisible('.enq-orgbar [data-enq-add]'));
-            await act('[data-enq-bup="journal"]');
+            await tool('journal', '[data-enq-bup="journal"]');
             assert.deepStrictEqual((await blocks()).slice(3, 5), ['journal', 'conclusion']);
-            await act('[data-enq-bhide="negatives"]');
+            await tool('negatives', '[data-enq-bhide="negatives"]');
             assert.ok(!(await blocks()).includes('negatives'));
             for (const w of ['3', '9']) { // 1/4 et 3/4, comme sur la fiche et les sections
-                await act(`[data-enq-bw="journal:${w}"]`);
+                await tool('journal', `[data-enq-bw="journal:${w}"]`);
                 assert.ok(await p.$eval('[data-enq-blk="journal"]', (b, w) => b.classList.contains('enq-w-' + w), w), 'largeur ' + w);
             }
-            await act('[data-enq-bw="journal:6"]');
+            await tool('journal', '[data-enq-bw="journal:6"]');
+            assert.match(await p.textContent('[data-enq-wmenu="journal"]'), /1\/2 ▾/, 'la largeur se lit sur son bouton');
             assert.ok(await p.$eval('[data-enq-blk="journal"]', b => b.classList.contains('enq-w-6')));
-            await act('[data-enq-bfold="pieces"]');
+            await tool('pieces', '[data-enq-bfold="pieces"]');
             assert.ok(await p.$eval('[data-enq-blk="pieces"]', b => b.classList.contains('is-folded')));
             assert.ok(!(await p.isVisible('.investigation-media-grid')), 'plié : les pièces ne se voient plus');
             await done();
             await p.reload(); await p.waitForFunction(() => window.LCNDA_EXT?.enqPerso && window.LCNDA_PARTS?.renderInvestigations, null, {timeout: 30000});
             await openInv(ID.inv);
             const b1 = await blocks();
-            assert.deepStrictEqual(b1, ['question', 'known', 'documents', 'journal', 'conclusion', 'pieces'], JSON.stringify(b1));
+            assert.deepStrictEqual(b1, ['question', 'known', 'documents', 'journal', 'conclusion', 'pieces', 'diagrams', 'boards'], JSON.stringify(b1));
             assert.ok(await p.$eval('[data-enq-blk="journal"]', b => b.classList.contains('enq-w-6')));
             assert.ok(await p.$eval('[data-enq-blk="pieces"]', b => b.classList.contains('is-folded')));
             const pp = await perso(ID.inv); assert.deepStrictEqual(pp.layout.folded, ['pieces']); assert.ok(pp.layout.hidden.includes('negatives'));
@@ -149,7 +153,7 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
         /* ═════════ 1 bis. par défaut pour les nouvelles enquêtes ═════════ */
         await t('⭐ par défaut : une nouvelle enquête a les mêmes blocs, largeurs et cadres (vides)', async () => {
             await openInv(ID.inv); await organise();
-            await p.click('.enq-orgbar [data-enq-asdefault]'); await sleep(500);
+            await orgMore('[data-enq-asdefault]'); await sleep(500);
             const d = await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-enquete-perso')));
             assert.strictEqual(d.layout.widths.journal, '6'); assert.strictEqual(d.custom.length, 2); assert.deepStrictEqual(d.custom[0].items, []);
             await done();
@@ -166,7 +170,7 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
         /* ═════════ 3. boutons du haut ═════════ */
         await t('🔘 boutons du haut : sans « Modifier » ni chronomètre', async () => {
             await openInv(ID.inv); await organise();
-            await p.click('.enq-orgbar [data-enq-buttons]'); await p.waitForSelector('dialog.enq-btn-dlg[open]');
+            await orgMore('[data-enq-buttons]'); await p.waitForSelector('dialog.enq-btn-dlg[open]');
             await p.uncheck('dialog.enq-btn-dlg [name=b][value=edit]'); await p.uncheck('dialog.enq-btn-dlg [name=b][value=chrono]');
             await act('dialog.enq-btn-dlg [data-ok]');
             assert.ok(!(await p.isVisible('#edit-investigation'))); assert.ok(!(await p.isVisible('[data-enq-chrono]')));
@@ -178,7 +182,7 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
         /* ═════════ 4. apparence ═════════ */
         await t('🎨 apparence : couleur, icône, couverture (une pièce), compacte', async () => {
             await openInv(ID.inv); await organise();
-            await p.click('.enq-orgbar [data-enq-look]'); await p.waitForSelector('dialog.enq-look-dlg[open]');
+            await orgMore('[data-enq-look]'); await p.waitForSelector('dialog.enq-look-dlg[open]');
             await p.check('dialog.enq-look-dlg [name=color][value="#1aa34a"]', {force: true}); await p.check('dialog.enq-look-dlg [name=icon][value="⛪"]', {force: true});
             await p.check(`dialog.enq-look-dlg [name=cover][value="${ID.media}"]`, {force: true}); await p.check('dialog.enq-look-dlg [name=density][value=compact]');
             await act('dialog.enq-look-dlg [data-ok]');
@@ -248,7 +252,7 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
         /* ═════════ 9. états à soi → colonnes ═════════ */
         await t('🏷 états à soi : cinq colonnes (avec « À demander »), une piste glissée dedans', async () => {
             await openInv(ID.inv); await organise();
-            await p.click('.enq-orgbar [data-enq-statuses]'); await p.waitForSelector('dialog.enq-st-dlg[open]');
+            await orgMore('[data-enq-statuses]'); await p.waitForSelector('dialog.enq-st-dlg[open]');
             await p.click('dialog.enq-st-dlg [data-st-add]');
             await p.fill('dialog.enq-st-dlg .enq-st-row:last-child [name=name]', 'À demander'); await p.fill('dialog.enq-st-dlg .enq-st-row:last-child [name=icon]', '📮');
             await p.click('dialog.enq-st-dlg .enq-st-row:last-child [data-st-up]'); await p.click('dialog.enq-st-dlg .enq-st-row:nth-child(4) [data-st-up]'); await p.click('dialog.enq-st-dlg .enq-st-row:nth-child(3) [data-st-up]');
@@ -328,7 +332,7 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
         /* ═════════ 13. mes modèles ═════════ */
         await t('🗂 modèle : enregistré (blocs, cadres, états), une nouvelle enquête « depuis un modèle », renommé, supprimé + ↶', async () => {
             await openInv(ID.inv); await organise();
-            await p.click('.enq-orgbar [data-enq-savemodel]'); await p.waitForSelector('dialog.enq-model-dlg[open]');
+            await orgMore('[data-enq-savemodel]'); await p.waitForSelector('dialog.enq-model-dlg[open]');
             await p.fill('dialog.enq-model-dlg [name=name]', 'Mariage en Corrèze'); await p.uncheck('dialog.enq-model-dlg [name=items]');
             await p.click('dialog.enq-model-dlg [data-ok]'); await sleep(500); await done();
             const m = await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-enquete-modeles')));
@@ -363,7 +367,7 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
         /* ═════════ 14. le rapport : les blocs choisis ═════════ */
         await t('🖨 rapport : sans « Pièces », la conclusion d’abord, un cadre à toi ; la fenêtre Imprimer montre les blocs', async () => {
             await openInv(ID.inv); await organise();
-            await p.click('.enq-orgbar [data-enq-print-blocks]'); await p.waitForSelector('dialog.enq-pr-dlg[open]');
+            await orgMore('[data-enq-print-blocks]'); await p.waitForSelector('dialog.enq-pr-dlg[open]');
             const keys = await p.$$eval('dialog.enq-pr-dlg li', l => l.map(x => x.dataset.k));
             const ci = keys.indexOf('conclusion'); for (let i = ci; i > 0; i--) await p.click(`dialog.enq-pr-dlg [data-pr-up="${i}"]`);
             await p.uncheck('dialog.enq-pr-dlg li[data-k="pieces"] input');
@@ -411,7 +415,7 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
         await t('390 px, clair et sombre : sans « Modifier » (boutons du haut), le menu ⋯ tient dans l’écran', async () => {
             await p.setViewportSize({width: 390, height: 860});
             await openInv(ID.inv); await organise();
-            await p.click('.enq-orgbar [data-enq-buttons]'); await p.waitForSelector('dialog.enq-btn-dlg[open]');
+            await orgMore('[data-enq-buttons]'); await p.waitForSelector('dialog.enq-btn-dlg[open]');
             await p.check('dialog.enq-btn-dlg [name=b][value=more]');
             if (await p.isChecked('dialog.enq-btn-dlg [name=b][value=edit]')) await p.uncheck('dialog.enq-btn-dlg [name=b][value=edit]');
             await act('dialog.enq-btn-dlg [data-ok]'); await done();
@@ -430,7 +434,7 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
                 await p.keyboard.press('Escape'); await sleep(200);
             }
             await openInv(ID.inv); await organise();
-            await p.click('.enq-orgbar [data-enq-buttons]'); await p.waitForSelector('dialog.enq-btn-dlg[open]');
+            await orgMore('[data-enq-buttons]'); await p.waitForSelector('dialog.enq-btn-dlg[open]');
             await p.check('dialog.enq-btn-dlg [name=b][value=edit]'); await act('dialog.enq-btn-dlg [data-ok]'); await done();
             await p.evaluate(() => { document.documentElement.dataset.theme = 'light'; }); await p.setViewportSize({width: 1440, height: 900});
         });

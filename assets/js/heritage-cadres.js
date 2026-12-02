@@ -558,10 +558,11 @@
         });
         const mountAll = () => { const h = document.getElementById('my-presets'); if (h && !h.querySelector('[data-cadres-app]')) appMount(h); };
         if (typeof MutationObserver === 'function') { let q = false; new MutationObserver(() => { if (q) return; q = true; queueMicrotask(() => { q = false; mountAll(); }); }).observe(document.documentElement, {childList: true, subtree: true}); }
-        if (Object.keys(appRead()).length) appRefresh(); // au lancement (app.js l'appelle ensuite à chaque applyDesign)
     }
 
     // (ext.cadres.on / set : « Un cadre par personne » des listes de recherche, heritage-research-gaps.js ; gardés)
     ext.cadres = Object.assign(ext.cadres || {}, {clean, isEmpty, merge, apply, attrs, inline, shadowCss, label, buttonHtml, editor, colorCss, toAttr, fromAttr, cleanMap, blocks, PALETTE, KEYS, STYLES, PRESETS: PRESETS.map(([k, l, v]) => ({k, label: l, sh: J(v)})),
         app: {KEY: APP_KEY, FAMS, read: appRead, write: appWrite, clean: appClean, apply: appApply, mount: appMount}, close: () => open?.close()});
+    // au lancement (une fois ext.cadres.app en place : applyDesign d'app.js l'appelle, puis à chacun de ses appels)
+    if (typeof document !== 'undefined' && Object.keys(appRead()).length) appRefresh();
 })();

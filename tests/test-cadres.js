@@ -107,13 +107,15 @@ const EVIL = 'red;background:url(https://example.org/x.png)';
         assert.strictEqual(at, 'bw:3;bc:bleu;bs:double;st:6,dashed,;sl:,,rouge;rc:2,10,16,24;sh:-6,7,9,3,rouge,40,i/10,7,9,3,#2f6b3a,100');
         assert.ok(at.length < 200 && !/[\s"'<>()\\]/.test(at), 'court, sans espace, guillemet ni parenthèse');
         assert.deepStrictEqual(J(C.fromAttr(at)), FULL, 'relu tel quel');
-        assert.deepStrictEqual(J(C.fromAttr('bw:2;sh:0,0,0,0,red,5;bs:solid; background:url(x)')), {bw: 2}, 'couleur CSS et style piégé jetés');
+        assert.deepStrictEqual(J(C.fromAttr('bw:2;sh:0,0,0,0,red,5;bs:solid; background:url(x)')), {bw: 2, bs: 'solid'}, 'couleur CSS jetée ; « ; background:… » n’est qu’une clé inconnue, jetée');
+        assert.deepStrictEqual(J(C.fromAttr('bw:2;bs:solid background:url(x)')), {bw: 2}, 'style piégé jeté');
         assert.deepStrictEqual(J(C.fromAttr('sh:1,2,3,4,encre,50,x')), {}, 'la 7ᵉ valeur ne peut être que « i »');
         assert.deepStrictEqual(J(C.fromAttr('sh:99999,0,0,0,encre,50/1,1,1,1,rouge,50')).sh, [{x: 1, y: 1, b: 1, s: 1, c: 'rouge', o: 50}]);
         assert.deepStrictEqual(J(C.fromAttr('shadow:on;bw:1')), {shadow: 'on', bw: 1}, 'ancien attribut');
     });
     await t('serveur : cadre_clean, cadre_inline, cadre_to_attr / cadre_from_attr donnent la même chose que le navigateur (ombres, côtés, coins, pièges)', () => {
-        const cases = [{sh: SH2}, FULL, {shadow: 'on'}, {shadow: 'off', bw: 1}, {sh: [{}]}, {sh: [{x: 1}, {x: 2}, {x: 3}, {x: 4}]}, {sh: [{c: 'encre', o: 30}]}, ...TRAPS];
+        // (sauf {sh: {0: …}} : en PHP, un objet JSON à clés 0, 1… devient une liste ; il reste validé ombre par ombre)
+        const cases = [{sh: SH2}, FULL, {shadow: 'on'}, {shadow: 'off', bw: 1}, {sh: [{}]}, {sh: [{x: 1}, {x: 2}, {x: 3}, {x: 4}]}, {sh: [{c: 'encre', o: 30}]}, ...TRAPS.filter(x => !(x.sh && !Array.isArray(x.sh) && typeof x.sh === 'object'))];
         const js = cases.map(x => [C.clean(x), C.inline(x), C.inline(x).replace(/;/g, ' !important;') + (C.inline(x) ? ' !important' : ''), C.toAttr(x), C.fromAttr(C.toAttr(x))]);
         const r = spawnSync(php, [...phpRuntimeArgs(php), '-r', String.raw`require 'lib/cadres.php'; $c = json_decode(stream_get_contents(STDIN), true);
 echo json_encode(array_map(fn($x) => [cadre_clean($x) ?: new stdClass, cadre_inline($x), cadre_inline($x, true), cadre_to_attr(is_array($x) ? $x : []), cadre_from_attr(cadre_to_attr(is_array($x) ? $x : [])) ?: new stdClass], $c));`], {cwd: root, input: JSON.stringify(cases), encoding: 'utf8'});
@@ -121,7 +123,7 @@ echo json_encode(array_map(fn($x) => [cadre_clean($x) ?: new stdClass, cadre_inl
         const ph = JSON.parse(r.stdout);
         js.forEach((x, i) => assert.deepStrictEqual(ph[i], J(x), 'cas ' + i + ' : ' + JSON.stringify(cases[i])));
         const r2 = spawnSync(php, [...phpRuntimeArgs(php), '-r', String.raw`require 'lib/cadres.php'; echo json_encode([cadre_from_attr('bw:2;sh:0,0,0,0,red,5;bs:solid; background:url(x)'), cadre_from_attr('sh:1,2,3,4,encre,50,x'), cadre_clean(['sh' => '0 0 0 red; background:url(x)', 'bs' => 'solid; background:url(x)'])]);`], {cwd: root, encoding: 'utf8'});
-        assert.deepStrictEqual(JSON.parse(r2.stdout), [{bw: 2}, [], []]);
+        assert.deepStrictEqual(JSON.parse(r2.stdout), [{bw: 2, bs: 'solid'}, [], []]);
     });
     await t('serveur : cadre_clean, bloc et intertitre d’une fiche, apparence d’un livret', () => {
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-cadres-'));

@@ -159,7 +159,12 @@
     }
     function reset() { commit({}, T('Couleurs de la carte remises comme au départ.')); }
     function setShapes(on) { const cur = read(); commit({...cur, shapes: !!on}, on ? T('Une forme par sorte sur la carte.') : T('Tous les lieux en losange sur la carte.')); }
-    function setShape(k, s) { const cur = read(); if (!PATHS[s] || !KEYS.includes(k)) return; commit({...cur, shape: {...cur.shape, [k]: s}}, T('Forme des « {k} » changée.', {k: kindName(k)})); }
+    function setShape(k, s) {
+        const cur = read(); if (!PATHS[s] || !KEYS.includes(k)) return;
+        // formes pas encore allumées : seule cette sorte change, les autres restent en losange (comme on les voit)
+        const shape = cur.shapes ? {...cur.shape, [k]: s} : {...Object.fromEntries(KEYS.map(x => [x, 'diamond'])), [k]: s};
+        commit({...cur, shapes: true, shape}, T('Forme des « {k} » changée.', {k: kindName(k)}));
+    }
     /** la fenêtre de couleur de l'app, ouverte sur un bouton (pastille de la légende) */
     function openPicker(k, anchor) {
         if (!KEYS.includes(k)) return;
@@ -194,7 +199,7 @@
             <span class="kc-preset-sw" aria-hidden="true">${KEYS.map(k => shapes ? shapeSvg(DEFAULT_SHAPE[k], cols[k], {size: 13, stroke: '#111', sw: 2.4}) : `<i style="background:${cols[k]}"></i>`).join('')}</span><span>${esc(T(name))}</span></button>`;
         const row = ([k, name]) => `<div class="kc-row" data-kc-row="${k}"><span class="kc-prev" aria-hidden="true">${shapeSvg(shapeOf(k), c.colors[k], {size: 20})}</span>
             <span class="kc-name">${esc(T(name))}</span><span class="kc-color" data-kc-color="${k}"></span><small class="muted kc-hex">${esc(c.colors[k].toUpperCase())}${NAMES[c.colors[k]] ? ' · ' + esc(T(NAMES[c.colors[k]])) : ''}</small>
-            ${c.shapes ? `<select class="kc-shape-sel" data-kc-shape="${k}" aria-label="${esc(T('Forme des « {k} »', {k: T(name)}))}">${SHAPES.map(([s, l]) => `<option value="${s}"${c.shape[k] === s ? ' selected' : ''}>${esc(T(l))}</option>`).join('')}</select>` : ''}</div>`;
+            <select class="kc-shape-sel" data-kc-shape="${k}" aria-label="${esc(T('Forme des « {k} »', {k: T(name)}))}">${SHAPES.map(([s, l]) => `<option value="${s}"${shapeOf(k) === s ? ' selected' : ''}>${esc(T(l))}</option>`).join('')}</select></div>`; // la forme se choisit toujours (sans la case cochée : les autres sortes gardent le losange)
         box.innerHTML = `<h3 id="kc-title">🎨 ${esc(T('Couleurs de la carte'))}</h3>
             <p class="muted">${esc(T('Les couleurs des sortes d’événements sur la Carte : les lieux, les regroupements, la légende, la carte d’une fiche, l’animation, la superposition, l’export et l’impression.'))}</p>
             <p class="muted kc-help">${esc(T(HELP))}</p>

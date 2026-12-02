@@ -57,6 +57,8 @@
         ['journal', '🧭', 'Journal (pistes)', 'Les pistes : liste, colonnes, frise, carte, tableau', '12'],
         ['negatives', '🚫', 'Recherches sans résultat', 'Les registres parcourus sans rien trouver', '12'],
         ['pieces', '🖼', 'Pièces (médias)', 'Les médias évalués et leurs dossiers', '12'],
+        ['diagrams', '📊', 'Diagrammes', 'Les diagrammes de l’enquête (hémicycle, frise, camembert…)', '12'], // sortis de « Pièces » : un bloc à part (heritage-diagrams.js)
+        ['boards', '🧩', 'Tableaux', 'Les tableaux libres de l’enquête : notes, flèches, photos, fiches', '12'], // sortis de « Pièces » (heritage-boards.js)
         ['progress', '📊', 'Avancement', 'Pistes à explorer, explorées, impasses, documents reçus, temps passé', '12'],
     ];
     // 🧱 les blocs en plus, rangés par rubrique dans la bibliothèque (cachés au départ) : clé, icône, nom, aide, largeur, rubrique
@@ -87,6 +89,8 @@
     const BKEYS = BUILTIN.map(b => b[0]);
     const OFF0 = ['progress', ...MORE.map(m => m[0])]; // pas montrés au départ : « ＋ Ajouter un bloc »
     const isGroup = k => /^g_[a-z0-9]+$/i.test(String(k)); // 🗂 une section : un cadre qui range plusieurs blocs
+    // un bloc sorti d'un autre (anciennes pages) : il apparaît juste après lui, même largeur, même section, caché / plié s'il l'était
+    const SPLIT_FROM = {diagrams: 'pieces', boards: 'diagrams'};
     const WIDTHS = [['12', '1'], ['6', '1/2'], ['4', '1/3'], ['3', '1/4'], ['8', '2/3'], ['9', '3/4']]; // comme ailleurs (fiche, sections, livrets)
     const KINDS = {text: ['📝', 'Texte'], list: ['☑️', 'Liste à cocher'], budget: ['💶', 'Budget']};
     const PRESETS = [['Hypothèses', '🧪', 'list'], ['À demander aux archives', '📮', 'list'], ['Contacts', '📇', 'list'], ['Cotes à consulter', '🏷', 'list'], ['Budget', '💶', 'budget'], ['Notes', '📝', 'text']];
@@ -107,7 +111,7 @@
     const defaults = () => obj(lsGet(KEY, {}));
     /** 🖌 les cadres de la page (heritage-cadres.js) : {__all: tous les blocs, <bloc>: le sien, <section>: le cadre autour} — validés */
     const CAD = () => ext.cadres || null;
-    function cleanCadres(v, keys) { const out = {}, C = CAD(); if (!C) return out; Object.entries(obj(v)).forEach(([k, st]) => { if (k !== '__all' && !keys.includes(k)) return; const c = C.clean(st); if (!C.isEmpty(c)) out[k] = c; }); return out; }
+    function cleanCadres(v, keys) { const out = {}, C = CAD(); if (!C) return out; Object.entries(obj(v)).forEach(([k, st]) => { if (k !== '__all' && !keys.includes(k) && !(/^in:g_[a-z0-9]+$/i.test(k) && keys.includes(k.slice(3)))) return; const c = C.clean(st); if (!C.isEmpty(c)) out[k] = c; }); return out; }
     const cadreTarget = blk => blk.querySelector(':scope > .investigation-summary > .enq-sum') || blk; // la boîte qui a déjà un trait (Question, Ce que je sais…), sinon le bloc
     function eff(perso) {
         const p = fixPerso(clone(perso)), d = defaults();
@@ -118,12 +122,18 @@
         const L0 = obj(p.layout && typeof p.layout === 'object' ? p.layout : d.layout);
         const order0 = Array.isArray(L0.order) ? L0.order.filter(k => keys.includes(k)) : [];
         const order = [...new Set([...order0, ...keys.filter(k => !order0.includes(k))])];
+        const fresh = Array.isArray(L0.order) ? Object.keys(SPLIT_FROM).filter(k => !order0.includes(k)) : []; // à placer après leur ancien bloc
+        fresh.forEach(k => { const i = order.indexOf(k); order.splice(i, 1); const at = order.indexOf(SPLIT_FROM[k]); order.splice(at < 0 ? order.length : at + 1, 0, k); });
         const hidden = Array.isArray(L0.hidden) ? L0.hidden.filter(k => keys.includes(k)) : OFF0.slice();
+        fresh.forEach(k => { if (hidden.includes(SPLIT_FROM[k]) && !hidden.includes(k)) hidden.push(k); });
         // une clé qui n'était pas encore connue de ce réglage (bloc ajouté à l'app plus tard) : cachée si elle l'est au départ
         keys.filter(k => !order0.includes(k) && OFF0.includes(k) && Array.isArray(L0.order) && !hidden.includes(k)).forEach(k => hidden.push(k));
         const widths = {}; Object.entries(obj(L0.widths)).forEach(([k, w]) => { if (keys.includes(k) && WIDTHS.some(x => x[0] === String(w))) widths[k] = String(w); });
         const folded = Array.isArray(L0.folded) ? L0.folded.filter(k => keys.includes(k)) : [];
-        const parent = {}; Object.entries(obj(L0.parent)).forEach(([k, g]) => { if (keys.includes(k) && !isGroup(k) && groups.some(x => x.id === String(g))) parent[k] = String(g); });
+        // la section de chaque bloc ; une section peut être dans une section (un seul niveau : la section du dessus n'est dans aucune)
+        const P0 = obj(L0.parent), gIds = new Set(groups.map(x => x.id)), parent = {};
+        Object.entries(P0).forEach(([k, g]) => { g = String(g); if (!keys.includes(k) || !gIds.has(g) || g === k) return; if (isGroup(k) && (P0[g] || Object.values(P0).some((v, i) => String(v) === k && isGroup(Object.keys(P0)[i])))) return; parent[k] = g; });
+        fresh.forEach(k => { const f = SPLIT_FROM[k]; if (!widths[k] && widths[f]) widths[k] = widths[f]; if (folded.includes(f) && !folded.includes(k)) folded.push(k); if (parent[f] && !parent[k]) parent[k] = parent[f]; });
         const st0 = Array.isArray(p.statuses) && p.statuses.length ? p.statuses : Array.isArray(d.statuses) && d.statuses.length ? d.statuses : DEF_STATUSES;
         const statuses = st0.filter(s => s && s.key && BASE_STATUSES[s.base]).map(s => ({key: String(s.key).replace(/[^a-z0-9_]/gi, '').slice(0, 40) || uid('s_'), name: String(s.name || '').slice(0, 60) || T('État'), base: s.base, color: /^#[0-9a-f]{3,8}$/i.test(String(s.color || '')) ? s.color : '', icon: String(s.icon || '').slice(0, 8)}));
         return {
@@ -612,7 +622,9 @@
         }
         return '';
     }
-    const isShown = (e, k) => { const L = e.layout, g = L.parent[k]; return !L.hidden.includes(k) && !L.folded.includes(k) && (!g || (!L.hidden.includes(g) && !L.folded.includes(g))); };
+    /** les sections qui contiennent un bloc, de la plus proche à la plus large (au plus deux) */
+    const ancestors = (e, k) => { const out = []; let g = e.layout.parent[k]; while (g && !out.includes(g) && out.length < 3) { out.push(g); g = e.layout.parent[g]; } return out; };
+    const isShown = (e, k) => { const L = e.layout; return [k, ...ancestors(e, k)].every(x => !L.hidden.includes(x) && !L.folded.includes(x)); };
     /** remplir les blocs automatiques montrés : un seul appel au serveur */
     async function loadAuto(page, ctx) {
         const e = E(), id = cur.id, ro = kiosk();
@@ -777,15 +789,58 @@
 
     /* ═════════ dessiner : la page rangée en blocs ═════════ */
     const head = (key, icon, title, eyebrow) => `<div class="section-title enq-gen-head"><div><span class="eyebrow">${esc(eyebrow)}</span><h3>${icon ? `<span aria-hidden="true">${esc(icon)}</span> ` : ''}${esc(title)}</h3></div><div class="page-actions"></div></div>`;
+    /** l'en-tête d'un bloc en rangeant : ⠿ glisser, la largeur (« 1/2 ▾ »), 🖌 le cadre, ⋯ le reste ; hors rangement, ▾ plier */
     function toolsHtml(e, key, ro) {
         if (ro) return '';
-        const folded = e.layout.folded.includes(key), w = widthOf(e, key), group = isGroup(key), fbk = isFb(key), custom = !BKEYS.includes(key) && !group && !fbk;
-        const C = CAD(), framed = group && e.groups.find(g => g.id === key)?.frame;
-        const brush = C ? (group ? `<button type="button" class="icon-button small enq-gframe" data-enq-gframe="${key}" aria-pressed="${!!framed}" title="${esc(framed ? T('Cadre autour : oui (toucher pour non)') : T('Cadre autour : non (toucher pour oui)'))}" aria-label="${esc(T('Cadre autour de la section'))}">▣</button>` : '') + C.buttonHtml(`data-enq-cadre="${key}"`, {title: T('Cadre : trait, couleur, coins')}) : '';
-        const extra = brush + (group ? `<button type="button" class="icon-button small" data-enq-gedit="${key}" title="${esc(T('Renommer la section'))}" aria-label="${esc(T('Renommer la section'))}">🏷</button><button type="button" class="icon-button small" data-enq-gdel="${key}" title="${esc(T('Retirer la section (ses blocs restent sur la page)'))}" aria-label="${esc(T('Retirer la section (ses blocs restent sur la page)'))}">🗑</button>`
-            : e.groups.length ? `<button type="button" class="icon-button small" data-enq-bmove="${key}" title="${esc(T('Mettre dans la section…'))}" aria-label="${esc(T('Mettre dans la section…'))}">📥</button>` : '');
-        return `<span class="enq-blk-tools"><span class="enq-edit-only enq-blk-edit"><span class="enq-grip" title="${esc(T('Glisser pour ranger'))}" aria-hidden="true">⠿</span><button type="button" class="icon-button small" data-enq-bup="${key}" title="${esc(T('Plus haut'))}" aria-label="${esc(T('Plus haut'))}">↑</button><button type="button" class="icon-button small" data-enq-bdown="${key}" title="${esc(T('Plus bas'))}" aria-label="${esc(T('Plus bas'))}">↓</button><span class="block-widths enq-widths" role="group" aria-label="${esc(T('Largeur du bloc'))}">${WIDTHS.map(([v, t]) => `<button type="button" data-enq-bw="${key}:${v}" aria-pressed="${w === v}" title="${esc(T('Largeur {w}', {w: t}))}">${t}</button>`).join('')}</span>${custom ? `<button type="button" class="icon-button small" data-enq-cedit="${key}" title="${esc(T('Titre et icône'))}" aria-label="${esc(T('Titre et icône'))}">🏷</button>` : ''}${extra}<button type="button" class="icon-button small" data-enq-bhide="${key}" title="${esc(T(group ? 'Cacher cette section' : custom ? 'Retirer ce cadre' : 'Cacher ce bloc'))}" aria-label="${esc(T(group ? 'Cacher cette section' : custom ? 'Retirer ce cadre' : 'Cacher ce bloc'))}">×</button></span><button type="button" class="icon-button small enq-fold" data-enq-bfold="${key}" aria-expanded="${!folded}" title="${esc(T(folded ? 'Déplier' : 'Plier'))}" aria-label="${esc(T(folded ? 'Déplier' : 'Plier'))}">${folded ? '▸' : '▾'}</button></span>`;
+        const folded = e.layout.folded.includes(key), w = widthOf(e, key), C = CAD(), wl = WIDTHS.find(x => x[0] === w)?.[1] || w;
+        return `<span class="enq-blk-tools"><span class="enq-edit-only enq-blk-edit"><span class="enq-grip" title="${esc(T('Glisser pour ranger'))}" aria-hidden="true">⠿</span><button type="button" class="button small secondary enq-wbtn" data-enq-wmenu="${key}" aria-haspopup="menu" aria-expanded="false" title="${esc(T('Largeur du bloc'))}" aria-label="${esc(T('Largeur du bloc : {w}', {w: wl}))}">${esc(wl)} ▾</button>${C ? C.buttonHtml(`data-enq-cadre="${key}"`, {title: T('Cadre : trait, couleur, coins')}) : ''}<button type="button" class="icon-button small enq-mbtn" data-enq-bmenu="${key}" aria-haspopup="menu" aria-expanded="false" title="${esc(T('Plus d’actions (⋯)'))}" aria-label="${esc(T('Plus d’actions (⋯)'))}">⋯</button></span><button type="button" class="icon-button small enq-fold" data-enq-bfold="${key}" aria-expanded="${!folded}" title="${esc(T(folded ? 'Déplier' : 'Plier'))}" aria-label="${esc(T(folded ? 'Déplier' : 'Plier'))}">${folded ? '▸' : '▾'}</button></span>`;
     }
+    /** les choix du menu ⋯ d'un bloc ou d'une section (des boutons ordinaires : le clic passe par bind, comme avant) */
+    function blockMenuHtml(e, key) {
+        const group = isGroup(key), fbk = isFb(key), custom = !BKEYS.includes(key) && !group && !fbk, folded = e.layout.folded.includes(key), C = CAD();
+        const g = group ? e.groups.find(x => x.id === key) : null, it = (attrs, ic, label, cls = '') => `<button type="button" role="menuitem" class="${cls}" ${attrs}><span aria-hidden="true">${ic}</span> ${esc(label)}</button>`;
+        const canMove = !group ? e.groups.length > 0 : e.groups.some(x => x.id !== key && !e.layout.parent[x.id]) && !Object.entries(e.layout.parent).some(([k, v]) => v === key && isGroup(k));
+        return [it(`data-enq-bup="${key}"`, '↑', T('Plus haut')), it(`data-enq-bdown="${key}"`, '↓', T('Plus bas')),
+            canMove || e.layout.parent[key] ? it(`data-enq-bmove="${key}"`, '📥', T('Mettre dans la section…')) : '',
+            it(`data-enq-bfold="${key}"`, folded ? '▸' : '▾', T(folded ? 'Déplier' : 'Plier')),
+            custom ? it(`data-enq-cedit="${key}"`, '🏷', T('Titre et icône')) : '',
+            group ? it(`data-enq-gedit="${key}"`, '🏷', T('Titre et icône')) : '',
+            group ? it(`data-enq-gadd="${key}"`, '＋', T('Ajouter un bloc dans cette section')) : '',
+            group && C ? it(`data-enq-gframe="${key}" aria-pressed="${!!g?.frame}"`, '▣', g?.frame ? T('Cadre autour : oui (toucher pour non)') : T('Cadre autour : non (toucher pour oui)')) : '',
+            group && C ? it(`data-enq-gcadre="${key}"`, '🖌', T('Cadre de tous les blocs de cette section…')) : '',
+            '<hr>',
+            it(`data-enq-bhide="${key}"`, '×', T(group ? 'Cacher cette section' : custom ? 'Retirer ce cadre' : 'Cacher ce bloc')),
+            group ? it(`data-enq-gdel="${key}"`, '🗑', T('Retirer la section (ses blocs restent sur la page)'), 'is-danger') : ''].filter(Boolean).join('');
+    }
+    const widthMenuHtml = (e, key) => { const w = widthOf(e, key); return WIDTHS.map(([v, t]) => `<button type="button" role="menuitemradio" aria-checked="${w === v}" data-enq-bw="${key}:${v}" title="${esc(T('Largeur {w}', {w: t}))}">${w === v ? '✓ ' : ''}${t}</button>`).join(''); };
+    /** « ⋯ Plus » de la barre « Organiser » : les réglages moins fréquents */
+    const orgMoreHtml = () => [['data-enq-buttons', '🔘', 'Boutons du haut'], ['data-enq-look', '🎨', 'Apparence'], ['data-enq-statuses', '🏷', 'États des pistes'], ['data-enq-fieldsel', '📋', 'Champs des pistes'], ['data-enq-print-blocks', '🖨', 'Blocs du rapport'], '-',
+        ['data-enq-asdefault', '⭐', 'Par défaut pour les nouvelles', 'Les nouvelles enquêtes auront ces blocs, ces cadres, ces états et ces boutons'], ['data-enq-savemodel', '🗂', 'Enregistrer comme modèle'], '-', ['data-enq-reset', '↺', 'Comme au départ']]
+        .map(x => (x === '-' ? '<hr>' : `<button type="button" role="menuitem" ${x[0]}${x[3] ? ` title="${esc(T(x[3]))}"` : ''}><span aria-hidden="true">${x[1]}</span> ${esc(T(x[2]))}</button>`)).join('');
+    /** un petit menu sous un bouton (la largeur, ⋯) : flèches ↑ ↓, Échap, Tab ; il se ferme au clic ailleurs */
+    let pop = null;
+    function closePop(focus = false) { if (!pop) return; const {el, btn} = pop; pop = null; el.remove(); btn.setAttribute('aria-expanded', 'false'); if (focus && btn.isConnected) btn.focus(); }
+    function openPop(btn, html, label) {
+        if (pop && pop.btn === btn) return closePop(true);
+        closePop();
+        const el = document.createElement('div'); el.className = 'enq-pop'; el.setAttribute('role', 'menu'); el.setAttribute('aria-label', label); el.innerHTML = html;
+        btn.insertAdjacentElement('afterend', el); btn.setAttribute('aria-expanded', 'true');
+        pop = {el, btn};
+        // dans l'écran (390 px) : calé à droite du bouton, ou à gauche s'il déborde
+        const r = el.getBoundingClientRect(); if (r.right > window.innerWidth - 4) el.classList.add('is-left'); if (el.getBoundingClientRect().left < 4) { el.classList.remove('is-left'); el.classList.add('is-fit'); }
+        const items = () => [...el.querySelectorAll('[role^=menuitem]')];
+        items()[0]?.focus();
+        el.addEventListener('keydown', ev => {
+            const l = items(), i = l.indexOf(document.activeElement);
+            if (ev.key === 'ArrowDown') { ev.preventDefault(); l[(i + 1) % l.length]?.focus(); }
+            else if (ev.key === 'ArrowUp') { ev.preventDefault(); l[(i - 1 + l.length) % l.length]?.focus(); }
+            else if (ev.key === 'Home') { ev.preventDefault(); l[0]?.focus(); }
+            else if (ev.key === 'End') { ev.preventDefault(); l[l.length - 1]?.focus(); }
+            else if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); closePop(true); }
+            else if (ev.key === 'Tab') closePop();
+        });
+    }
+    document.addEventListener('click', ev => { if (pop && !pop.el.contains(ev.target) && !pop.btn.contains(ev.target)) closePop(); }, true);
     function markFold(block, headEl) {
         let node = headEl;
         while (node && node !== block && node.parentElement) { [...node.parentElement.children].forEach(sib => { if (sib !== node && !sib.classList.contains('enq-blk-tools')) sib.classList.add('enq-fold-x'); }); node = node.parentElement; }
@@ -814,7 +869,11 @@
         /* — les morceaux de la page — */
         const titles = [...page.querySelectorAll(':scope > .section-title')];
         const jTitle = titles.find(t => t.querySelector('[data-enq-pview]')) || null, pTitle = titles.find(t => t.querySelector('#new-investigation-folder, #add-investigation-media')) || null;
-        const piecesEls = []; if (pTitle) { let n = pTitle; while (n) { piecesEls.push(n); n = n.nextElementSibling; } }
+        const piecesEls = []; if (pTitle) { let n = pTitle; while (n) { if (!n.matches('[data-dg-host], [data-board-host]')) piecesEls.push(n); n = n.nextElementSibling; } }
+        // 📊 Diagrammes et 🧩 Tableaux : leurs propres blocs (avant, heritage-diagrams.js / heritage-boards.js les posaient dans « Pièces », à côté des recueils)
+        const hostOf = (sel, html) => { const old = page.querySelector(`:scope > ${sel}`); if (old) return old; const t = document.createElement('div'); t.innerHTML = html; return t.firstElementChild; };
+        const dgHost = hostOf('[data-dg-host]', `<div data-dg-host data-dg-owner="investigation" data-dg-key="${id}"></div>`), bdHost = hostOf('[data-board-host]', `<div data-board-host data-board-owner="investigation" data-board-key="${id}"></div>`);
+        const holders = `<div data-dg-host data-dg-owner="investigation" data-dg-key="${id}" data-dg-filled hidden data-enq-holder></div><div data-board-host data-board-owner="investigation" data-board-key="${id}" data-bd-filled hidden data-enq-holder></div>`; // à côté des recueils : ils ne reposent pas les leurs
         const summary = page.querySelector(':scope > .investigation-summary');
         const parts = {
             persons: [page.querySelector(':scope > .inv-linked-persons')].filter(Boolean),
@@ -822,6 +881,8 @@
             journal: [jTitle, page.querySelector(':scope > [data-enq-kanban]'), page.querySelector(':scope > .investigation-items')].filter(Boolean),
             negatives: [page.querySelector(':scope > [data-enq-negatives]')].filter(Boolean),
             pieces: piecesEls,
+            diagrams: [dgHost],
+            boards: [bdHost],
         };
         const grid = document.createElement('div'); grid.className = 'enq-grid'; grid.dataset.enqGrid = ''; grid.dataset.dndOff = ''; grid.dataset.ordOff = ''; // les blocs ont leur poignée à eux (heritage-dnd.js ne s'en mêle pas)
         (summary || meta || page.querySelector(':scope > .page-header'))?.after(grid);
@@ -833,6 +894,8 @@
             documents: () => sum('documents', '📄', T('Documents disponibles'), docsHtml(e, inv.documents, ro), pen('documents')),
             progress: () => head('progress', '📊', T('Avancement'), T('AVANCEMENT')) + progressHtml(e, data.items || [], inv.documents, ctx.ex?.elapsed || 0),
             persons: () => (parts.persons.length ? head('persons', '👥', T('Personnes liées'), T('PERSONNES')) : ''),
+            diagrams: () => head('diagrams', '📊', T('Diagrammes'), T('DIAGRAMMES')),
+            boards: () => head('boards', '🧩', T('Tableaux'), T('TABLEAUX')),
         };
         MORE.forEach(([k, ic, n, , , sec]) => { gen[k] = () => head(k, ic, T(n), T(LIB_SECTIONS.find(x => x[0] === sec)?.[1] || '').toUpperCase()) + `<div class="enq-xb" data-enq-xb="${k}">${moreBody(k, e, ctx, {ro})}</div>`; });
         const els = {};
@@ -862,13 +925,16 @@
             // 🖌 le cadre : celui de tous les blocs puis le sien ; une section encadrée (« Cadre autour : oui ») a le sien seulement
             const C = CAD();
             if (C && group) { if (group.frame) { blk.classList.add('cadre-box', 'is-framed'); blk.querySelector(':scope > .enq-blk-head')?.classList.add('cadre-head'); C.apply(blk, e.cadres[key]); } }
-            else if (C) { const st = C.merge(e.cadres.__all, e.cadres[key]); if (!C.isEmpty(st)) { const tg = cadreTarget(blk); (tg.querySelector(':scope > .section-title') || tg.querySelector(':scope > .enq-blk-head'))?.classList.add('cadre-head'); C.apply(tg, st); tg.dataset.enqCadred = key; } }
+            else if (C) { const st = [...ancestors(e, key).reverse().map(g => e.cadres['in:' + g]), e.cadres[key]].reduce((a, b) => C.merge(a, b), e.cadres.__all || {}); /* tous les blocs, puis ceux de la section (et de celle du dessus), puis le sien */ if (!C.isEmpty(st)) { const tg = cadreTarget(blk); (tg.querySelector(':scope > .section-title') || tg.querySelector(':scope > .enq-blk-head'))?.classList.add('cadre-head'); C.apply(tg, st); tg.dataset.enqCadred = key; } }
             els[key] = blk;
         });
+        // les recueils (dans « Pièces ») : à côté d'eux, de quoi dire aux diagrammes et aux tableaux qu'ils ont déjà leur place
+        const rc = page.querySelector('[data-enq-blk="pieces"] > [data-rc-host]');
+        if (rc) rc.insertAdjacentHTML('beforebegin', holders); else els.pieces?.insertAdjacentHTML('beforeend', holders);
         // les blocs d'une section vont dans son cadre, dans l'ordre de la page
-        e.layout.order.forEach(key => { const blk = els[key]; if (!blk) return; const g = !isGroup(key) && e.layout.parent[key]; const body = g && els[g]?.querySelector(':scope > .enq-gbody'); (body || grid).appendChild(blk); });
+        e.layout.order.forEach(key => { const blk = els[key]; if (!blk) return; const g = e.layout.parent[key]; const body = g && els[g]?.querySelector(':scope > .enq-gbody'); (body || grid).appendChild(blk); });
         summary?.remove();
-        if (!ro) grid.insertAdjacentHTML('afterbegin', `<div class="enq-orgbar enq-edit-only" role="toolbar" aria-label="${esc(T('Organiser la page'))}"><button type="button" class="button small" data-enq-add>＋ ${esc(T('Ajouter un bloc'))}</button><button type="button" class="button small secondary" data-enq-gnew>🗂 ${esc(T('Ajouter une section'))}</button>${CAD() ? `<button type="button" class="button small secondary" data-enq-cadreall>🖌 ${esc(T('Cadre de tous les blocs…'))}</button>` : ''}<button type="button" class="button small secondary" data-enq-buttons>🔘 ${esc(T('Boutons du haut'))}</button><button type="button" class="button small secondary" data-enq-look>🎨 ${esc(T('Apparence'))}</button><button type="button" class="button small secondary" data-enq-statuses>🏷 ${esc(T('États des pistes'))}</button><button type="button" class="button small secondary" data-enq-fieldsel>📋 ${esc(T('Champs des pistes'))}</button><button type="button" class="button small secondary" data-enq-print-blocks>🖨 ${esc(T('Blocs du rapport'))}</button><button type="button" class="button small secondary" data-enq-asdefault title="${esc(T('Les nouvelles enquêtes auront ces blocs, ces cadres, ces états et ces boutons'))}">⭐ ${esc(T('Par défaut pour les nouvelles'))}</button><button type="button" class="button small secondary" data-enq-savemodel>🗂 ${esc(T('Enregistrer comme modèle'))}</button><button type="button" class="button small secondary" data-enq-reset>↺ ${esc(T('Comme au départ'))}</button></div>`);
+        if (!ro) grid.insertAdjacentHTML('afterbegin', `<div class="enq-orgbar enq-edit-only" role="toolbar" aria-label="${esc(T('Organiser la page'))}"><button type="button" class="button small" data-enq-add>＋ ${esc(T('Ajouter un bloc'))}</button><button type="button" class="button small secondary" data-enq-gnew>🗂 ${esc(T('Ajouter une section'))}</button>${CAD() ? `<button type="button" class="button small secondary" data-enq-cadreall>🖌 ${esc(T('Cadre de tous les blocs…'))}</button>` : ''}<span class="enq-orgmore"><button type="button" class="button small secondary" data-enq-orgmore aria-haspopup="menu" aria-expanded="false">⋯ ${esc(T('Plus'))}</button></span></div>`);
         /* — le journal : ses vues en plus, son filtre — */
         paintJournal(page, e, data, ro);
         /* — les pistes de la liste : l'état à soi, les champs en plus — */
@@ -1089,6 +1155,14 @@
             all: group ? null : st => save(p => { const c = {}; Object.entries(own(p, 'cadres')).forEach(([k, v]) => { if (isGroup(k)) c[k] = v; }); if (!C.isEmpty(st)) c.__all = C.clean(st); p.cadres = c; }, T('Tous les blocs de la page ont ce cadre')),
             onClose: (st, changed) => { if (!changed) return cur.ctx?.reload?.(); save(p => { const c = own(p, 'cadres'); if (C.isEmpty(st)) delete c[key]; else c[key] = C.clean(st); if (group && !C.isEmpty(st)) { const g = own(p, 'groups').find(x => x.id === key); if (g) g.frame = true; } }, T('Cadre de « {nm} » changé', {nm: name})); }});
     }
+    /** 🖌 « Cadre de tous les blocs de cette section » : sous le cadre propre de chaque bloc (le sien gagne toujours) */
+    function cadreSection(gid, anchor) {
+        const C = CAD(); if (!C || kiosk()) return;
+        const e = E(), g = e.groups.find(x => x.id === gid); if (!g) return;
+        const inside = () => [...document.querySelectorAll(`.investigation-detail [data-enq-blk="${CSS.escape(gid)}"] .enq-blk:not(.enq-group)`)].filter(b => !e.cadres[b.dataset.enqBlk]).map(cadreTarget);
+        C.editor(anchor, e.cadres['in:' + gid] || {}, () => {}, {title: T('les blocs de la section « {t} »', {t: g.title}), base: e.cadres.__all, preview: inside,
+            onClose: (st, changed) => { if (!changed) return cur.ctx?.reload?.(); save(p => { const c = own(p, 'cadres'); if (C.isEmpty(st)) delete c['in:' + gid]; else c['in:' + gid] = C.clean(st); }, T('Cadre des blocs de « {t} » changé', {t: g.title})); }});
+    }
     function cadreAll(anchor) {
         const C = CAD(); if (!C || kiosk()) return;
         const e = E();
@@ -1100,14 +1174,16 @@
     function reportWrap(perso, key, html) {
         const C = CAD(); if (!C || !html) return html;
         const e = eff(perso), g = e.groups.find(x => x.id === key);
-        const st = g ? (g.frame ? e.cadres[key] || {bw: 2} : null) : C.merge(e.cadres.__all, e.cadres[key]);
+        const st = g ? (g.frame ? e.cadres[key] || {bw: 2} : null) : [...ancestors(e, key).reverse().map(x => e.cadres['in:' + x]), e.cadres[key]].reduce((a, b) => C.merge(a, b), e.cadres.__all || {});
         const css = st ? C.inline(st) : '';
         return css ? `<div class="enq-rpt-cadre" style="${css};padding:2pt 8pt 6pt;margin:8pt 0;break-inside:avoid">${html}</div>` : html;
     }
     /** 📥 mettre un bloc dans une section (ou l'en sortir) */
     function moveMenu(btn, key) {
         const e = E(), inG = e.layout.parent[key];
-        const items = e.groups.filter(g => g.id !== inG).map(g => ({icon: g.icon || '🗂', label: g.title, run: () => save(p => { const L = own(p, 'layout'); L.parent = obj(L.parent); L.parent[key] = g.id; L.order = [...L.order.filter(x => x !== key), key]; L.hidden = L.hidden.filter(x => x !== g.id); }, T('Bloc « {b} » mis dans « {s} »', {b: blockLabel(e, key), s: g.title}))}));
+        // une section dans une section : un seul niveau (la section d'accueil n'est dans aucune, celle qu'on range n'en contient aucune)
+        const kidGroups = Object.entries(e.layout.parent).some(([k, v]) => v === key && isGroup(k));
+        const items = e.groups.filter(g => g.id !== inG && g.id !== key && (!isGroup(key) || (!e.layout.parent[g.id] && !kidGroups))).map(g => ({icon: g.icon || '🗂', label: g.title, run: () => save(p => { const L = own(p, 'layout'); L.parent = obj(L.parent); L.parent[key] = g.id; L.order = [...L.order.filter(x => x !== key), key]; L.hidden = L.hidden.filter(x => x !== g.id); }, T('Bloc « {b} » mis dans « {s} »', {b: blockLabel(e, key), s: g.title}))}));
         if (inG) items.push('-', {icon: '⤴', label: T('Hors de la section'), run: () => save(p => { const L = own(p, 'layout'); L.parent = obj(L.parent); delete L.parent[key]; const o = L.order.filter(x => x !== key), i = o.indexOf(inG); o.splice(i < 0 ? o.length : i + 1, 0, key); L.order = o; }, T('Bloc « {b} » sorti de la section', {b: blockLabel(e, key)}))});
         UI().menuAt?.(btn, items, {title: T('Mettre dans la section…')});
     }
@@ -1180,12 +1256,13 @@
     /** l'ordre de la page « à plat » : chaque section, puis ses blocs */
     function flatOrder(e) {
         const L = e.layout, out = [];
-        L.order.filter(k => !L.parent[k]).forEach(k => { out.push(k); if (isGroup(k)) L.order.filter(x => L.parent[x] === k).forEach(x => out.push(x)); });
+        const walk = k => { out.push(k); if (isGroup(k)) L.order.filter(x => L.parent[x] === k).forEach(walk); };
+        L.order.filter(k => !L.parent[k]).forEach(walk);
         return out;
     }
     function printChoices(perso, keys) {
         const e = eff(perso), pr = e.print, L = e.layout;
-        const offPage = k => L.hidden.includes(k) || (L.parent[k] && L.hidden.includes(L.parent[k]));
+        const offPage = k => [k, ...ancestors(e, k)].some(x => L.hidden.includes(x));
         // les blocs en plus : seulement ceux montrés sur la page (ou déjà choisis pour le rapport)
         const more = MORE.map(m => m[0]).filter(k => !offPage(k) || (pr && Array.isArray(pr.order) && pr.order.includes(k)));
         const all = [...keys, ...RPT_EXTRA, ...more, ...e.custom.map(c => c.id), ...e.groups.map(g => g.id), ...e.fb.map(b => b.id)];
@@ -1272,6 +1349,11 @@
             if (d.enqEpOpen) return ext.enquetePhoto?.open ? ext.enquetePhoto.open(Number(d.enqEpOpen)) : toast(T('L’enquête photo n’est pas chargée.'), 'error');
             if (d.enqOucOpen !== undefined) { const pid = Number(ctx.inv.person_id); return ext.ouChercher?.openPerson ? ext.ouChercher.openPerson(pid) : null; }
             if (ro) return;
+            if (t.closest('.enq-pop')) setTimeout(() => closePop(), 0); // un choix du menu : il se ferme (la page se redessine souvent)
+            if (d.enqWmenu) return openPop(t, widthMenuHtml(e(), d.enqWmenu), T('Largeur du bloc'));
+            if (d.enqBmenu) return openPop(t, blockMenuHtml(e(), d.enqBmenu), T('Plus d’actions (⋯)'));
+            if (d.enqOrgmore !== undefined) return openPop(t, orgMoreHtml(), T('Organiser la page'));
+            if (d.enqGcadre) return cadreSection(d.enqGcadre, t.closest('.enq-blk')?.querySelector('[data-enq-bmenu]') || t);
             if (d.enqFbedit) { const b = E().fb.find(x => x.id === d.enqFbedit); return b ? fbEdit(b) : null; }
             if (d.enqEpAttach) return epAttachDialog(d.enqEpAttach);
             if (d.enqEpNew) return epNewDialog(d.enqEpNew);
@@ -1284,7 +1366,7 @@
             if (d.enqGedit) return openGroupDialog(d.enqGedit);
             if (d.enqGdel) return deleteGroup(d.enqGdel);
             if (d.enqGadd) return openLibrary(d.enqGadd);
-            if (d.enqBmove) return moveMenu(t, d.enqBmove);
+            if (d.enqBmove) return moveMenu(t.closest('.enq-pop') ? t.closest('.enq-blk-edit')?.querySelector('[data-enq-bmenu]') || t : t, d.enqBmove);
             if (d.enqTreeFind) { const title = d.title || T('Trouver un ancêtre'); return addPiste({kind: 'lead', title, url: ''}); }
             if (d.enqPreuve !== undefined) return ext.preuve?.chooseQuestion?.(Number(ctx.inv.person_id));
             if (d.enqPcolor) { const c = d.enqPcolor; return saveBx('postit', v => ({...obj(v), color: c}), T('Couleur du post-it changée')); }
@@ -1301,7 +1383,7 @@
             if (d.enqAsdefault !== undefined) return asDefault();
             if (d.enqSavemodel !== undefined) return openSaveModelDialog();
             if (d.enqReset !== undefined) return resetLayout();
-            if (d.enqBup || d.enqBdown) { const k = d.enqBup || d.enqBdown, up = !!d.enqBup; return save(p => { const L = own(p, 'layout'), box = x => (isGroup(x) ? '' : obj(L.parent)[x] || ''), vis = L.order.filter(x => !L.hidden.includes(x) && box(x) === box(k)); const i = vis.indexOf(k), j = i + (up ? -1 : 1); if (i < 0 || j < 0 || j >= vis.length) return; const other = vis[j], a = L.order.indexOf(k), b = L.order.indexOf(other); [L.order[a], L.order[b]] = [L.order[b], L.order[a]]; }, T('Bloc « {b} » déplacé', {b: blockLabel(e(), k)})); }
+            if (d.enqBup || d.enqBdown) { const k = d.enqBup || d.enqBdown, up = !!d.enqBup; return save(p => { const L = own(p, 'layout'), box = x => obj(L.parent)[x] || '', vis = L.order.filter(x => !L.hidden.includes(x) && box(x) === box(k)); const i = vis.indexOf(k), j = i + (up ? -1 : 1); if (i < 0 || j < 0 || j >= vis.length) return; const other = vis[j], a = L.order.indexOf(k), b = L.order.indexOf(other); [L.order[a], L.order[b]] = [L.order[b], L.order[a]]; }, T('Bloc « {b} » déplacé', {b: blockLabel(e(), k)})); }
             if (d.enqBw) { const [k, w] = d.enqBw.split(':'); return save(p => { own(p, 'layout').widths[k] = w; }, T('Largeur de « {b} » : {w}', {b: blockLabel(e(), k), w: WIDTHS.find(x => x[0] === w)?.[1] || w})); }
             if (d.enqBhide) { const k = d.enqBhide; return save(p => { const L = own(p, 'layout'); if (!L.hidden.includes(k)) L.hidden.push(k); }, T('Bloc « {b} » caché : « ＋ Ajouter un bloc » pour le remettre', {b: blockLabel(e(), k)})); }
             if (d.enqBfold) { const k = d.enqBfold; return save(p => { const L = own(p, 'layout'); L.folded = L.folded.includes(k) ? L.folded.filter(x => x !== k) : [...L.folded, k]; }, '', {quiet: true}); }
@@ -1355,7 +1437,8 @@
         grid.addEventListener('dragend', () => {
             if (!dragged) return; dragged.classList.remove('is-dragging'); dragged.draggable = false; const k = dragged.dataset.enqBlk; dragged = null;
             const seen = [], parent = {};
-            grid.querySelectorAll(':scope > .enq-blk').forEach(b => { seen.push(b.dataset.enqBlk); if (b.classList.contains('enq-group')) b.querySelectorAll(':scope > .enq-gbody > .enq-blk').forEach(c => { seen.push(c.dataset.enqBlk); parent[c.dataset.enqBlk] = b.dataset.enqBlk; }); });
+            const walk = (b, g) => { const k = b.dataset.enqBlk; seen.push(k); if (g) parent[k] = g; if (b.classList.contains('enq-group')) b.querySelectorAll(':scope > .enq-gbody > .enq-blk').forEach(c => walk(c, k)); };
+            grid.querySelectorAll(':scope > .enq-blk').forEach(b => walk(b, ''));
             save(p => { const L = own(p, 'layout'); const old = obj(L.parent); L.order = [...seen, ...L.order.filter(x => !seen.includes(x))]; L.parent = {...Object.fromEntries(Object.entries(old).filter(([x]) => !seen.includes(x))), ...parent}; }, T('Bloc « {b} » déplacé', {b: blockLabel(e(), k)}));
         });
     }

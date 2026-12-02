@@ -78,6 +78,8 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid, 'sourc
         const organise = async () => { if (!(await p.$('.investigation-detail.enq-editing'))) { await p.click('.enq-meta-bar [data-enq-org]'); await p.waitForSelector('.investigation-detail.enq-editing'); } };
         const done = async () => { if (await p.$('.investigation-detail.enq-editing')) { await p.click('.enq-meta-bar [data-enq-org]'); await p.waitForSelector('.investigation-detail:not(.enq-editing) [data-enq-grid]'); } };
         const act = async sel => { await p.evaluate(() => { const g = document.querySelector('[data-enq-grid]'); if (g) g.dataset.stale = '1'; }); if (typeof sel === 'function') await sel(); else await p.click(sel); await p.waitForSelector('.investigation-detail [data-enq-grid]:not([data-stale])', {timeout: 15000}); await sleep(200); };
+        const tool = async (key, sel, save = true) => { const m = /data-enq-bw=/.test(sel) ? 'wmenu' : 'bmenu'; await p.click(`[data-enq-${m}="${key}"]`); await p.waitForSelector(`.enq-pop ${sel}`); if (save) await act(`.enq-pop ${sel}`); else await p.click(`.enq-pop ${sel}`); };
+        const orgMore = async sel => { await p.click('.enq-orgbar [data-enq-orgmore]'); await p.waitForSelector(`.enq-pop ${sel}`); await p.click(`.enq-pop ${sel}`); };
         const toastUndo = async re => { await p.waitForFunction(r => [...document.querySelectorAll('.ui-toast')].some(x => new RegExp(r).test(x.textContent) && x.querySelector('button')), re, {timeout: 10000});
             await act(() => p.evaluate(r => [...document.querySelectorAll('.ui-toast')].reverse().find(x => new RegExp(r).test(x.textContent) && x.querySelector('button')).querySelector('button').click(), re)); await sleep(500); };
         const closeDialogs = () => p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())).then(() => sleep(200));
@@ -213,13 +215,13 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid, 'sourc
             const gid = (await perso(ID.inv)).groups[0].id;
             assert.ok(await p.$(`[data-enq-grid] > [data-enq-blk="${gid}"].enq-group`));
             const inMenu = () => [...document.querySelectorAll('button')].find(b => b.offsetParent && /Aux archives/.test(b.textContent) && !b.closest('[data-enq-grid]') && !b.closest('dialog'));
-            await p.click('[data-enq-bmove="letters"]'); await p.waitForFunction(inMenu);
+            await tool('letters', '[data-enq-bmove="letters"]', false); await p.waitForFunction(inMenu);
             await act(() => p.evaluate(f => eval(f)().click(), `(${inMenu})`));
             assert.ok(await p.$(`[data-enq-blk="${gid}"] > .enq-gbody > [data-enq-blk="letters"]`), 'le bloc est dans la section');
             // ＋ de la section : un bloc directement dedans
             await act(async () => { await p.click(`[data-enq-gadd="${gid}"]`); await p.waitForSelector('dialog.enq-lib[open]'); await p.click('dialog.enq-lib [data-enq-lib-show="links"]'); });
             assert.ok(await p.$(`[data-enq-blk="${gid}"] > .enq-gbody > [data-enq-blk="links"]`));
-            await act(`[data-enq-bfold="${gid}"]`);
+            await tool(gid, `[data-enq-bfold="${gid}"]`);
             assert.ok(await p.$eval(`[data-enq-blk="${gid}"]`, b => b.classList.contains('is-folded')));
             assert.ok(!(await p.isVisible(`[data-enq-blk="${gid}"] [data-enq-blk="letters"]`)), 'pliée : ses blocs ne se voient plus');
             await done(); await boot(); await openInv(ID.inv);
@@ -230,7 +232,7 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid, 'sourc
             const at = html.indexOf('Aux archives'), lt = html.indexOf('Courriers');
             assert.ok(lt > at, 'ses blocs suivent'); assert.match(html, /Petit arbre/); assert.match(html, /Jean MAZAUD/);
             await act(`[data-enq-bfold="${gid}"]`);
-            await organise(); await act(`[data-enq-gdel="${gid}"]`);
+            await organise(); await tool(gid, `[data-enq-gdel="${gid}"]`);
             const pp = await perso(ID.inv);
             assert.ok(!pp.groups.length); assert.ok(!pp.layout.parent.letters);
             assert.ok(await p.$('[data-enq-grid] > [data-enq-blk="letters"]'), 'les blocs reviennent sur la page');
@@ -321,7 +323,7 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid, 'sourc
             // une section : « Cadre autour : oui », puis son 🖌
             let pp = await perso(ID.inv); let gid = pp.groups?.[0]?.id;
             if (!gid) { await p.click('.enq-orgbar [data-enq-gnew]'); await p.waitForSelector('dialog.enq-grp-dlg[open]'); await p.fill('dialog.enq-grp-dlg [name=title]', 'Aux archives'); await act('dialog.enq-grp-dlg [data-ok]'); gid = (await perso(ID.inv)).groups[0].id; }
-            await act(`[data-enq-gframe="${gid}"]`);
+            await tool(gid, `[data-enq-gframe="${gid}"]`);
             assert.ok(await p.$(`[data-enq-blk="${gid}"].cadre-box > .enq-blk-head.cadre-head`), 'section encadrée');
             await p.click(`[data-enq-cadre="${gid}"]`); await p.waitForSelector('.cadre-pop');
             await num('bw', 4); await p.click('.cadre-pop [data-cadre-set="bc"][data-v="vert"]');
@@ -356,7 +358,7 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid, 'sourc
 
         /* ═════════ ⭐ défaut, 390 px, sombre ═════════ */
         await t('⭐ par défaut : une nouvelle enquête garde les blocs en plus (sans leur contenu)', async () => {
-            await closeDialogs(); await openInv(ID.inv); await organise(); await p.click('.enq-orgbar [data-enq-asdefault]'); await sleep(500); await done();
+            await closeDialogs(); await openInv(ID.inv); await organise(); await orgMore('[data-enq-asdefault]'); await sleep(500); await done();
             const d = await p.evaluate(k => JSON.parse(localStorage.getItem(k) || '{}'), 'genealogie-enquete-perso');
             assert.ok(!d.layout.hidden.includes('tree')); assert.ok(!d.bx, 'pas le contenu');
             assert.strictEqual(d.cadres?.question?.bw, 5, 'les cadres aussi');

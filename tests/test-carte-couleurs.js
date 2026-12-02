@@ -159,6 +159,15 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
             await sleep(150);
             assert.strictEqual(await p.evaluate(() => window.LCNDA_CARTE_COULEURS.read().colors.deaths), '#000000');
             assert.match(await p.textContent('[data-kc-row="deaths"] .kc-hex'), /#000000/);
+            // une forme se choisit toujours, même sans « Formes différentes par sorte » : seule cette sorte change
+            assert.strictEqual(await p.$$eval('[data-kc-panel] [data-kc-shape]', x => x.length), 7, 'une forme par sorte, toujours proposée');
+            const before = await p.evaluate(() => window.LCNDA_CARTE_COULEURS.read().shapes);
+            if (!before) {
+                await p.selectOption('[data-kc-shape="deaths"]', 'cross'); await sleep(200);
+                assert.deepStrictEqual(await p.evaluate(() => ['deaths', 'births'].map(k => window.LCNDA_CARTE_COULEURS.shapeOf(k))), ['cross', 'diamond'], 'décès en croix, naissances toujours en losange');
+                await p.getByRole('button', {name: /↶ Annuler/}).last().click(); await sleep(250);
+                assert.strictEqual(await p.evaluate(() => window.LCNDA_CARTE_COULEURS.shapeOf('deaths')), 'diamond', '↶ Annuler la forme');
+            }
         });
 
         await t('palette « Pour daltoniens » (Okabe-Ito) : couleurs nommées, appliquées à la carte', async () => {
