@@ -428,7 +428,9 @@ echo 'ok';`;
                 assert.ok(!await p.$(dot), 'pastille partie après le choix');
                 // « Depuis l'app » : quatre groupes, une sorte d'événement au choix, âge moyen en années
                 await p.click('[data-dg-tab="app"]'); await p.waitForSelector('[data-dgm-what]');
-                assert.deepEqual(await p.$$eval('[data-dgm-what] optgroup', g => g.map(x => x.label)), ['Événements', 'Personnes', 'Valeurs', 'Autres']);
+                const og = await p.$$eval('[data-dgm-what] optgroup', g => g.map(x => x.label));
+                assert.deepEqual(og.slice(0, 4), ['Événements', 'Personnes', 'Valeurs', 'Autres'], 'les choix de la carte d’abord');
+                assert.deepEqual(og.slice(4), ['Plus de choix · Personnes', 'Plus de choix · Événements', 'Plus de choix · Mouvements', 'Plus de choix · Familles', 'Plus de choix · Âges et chiffres', 'Plus de choix · Ma recherche'], 'puis le catalogue commun « Ce qu’on compte » (heritage-diagram-options.js)');
                 await p.selectOption('[data-dgm-what]', 'type'); assert.ok(await p.isVisible('[data-dgm-type]'));
                 await p.waitForFunction(() => document.querySelectorAll('[data-dgm-type] option').length > 20 && / Mariage \(famille\) — 2/.test(document.querySelector('[data-dgm-type]').textContent), null, { timeout: 5000 });
                 await p.selectOption('[data-dgm-type]', { label: await p.$$eval('[data-dgm-type] option', o => o.find(x => / Mariage \(famille\) — 2/.test(x.textContent)).textContent) });
