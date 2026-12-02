@@ -188,6 +188,11 @@ const draw = (spec, W = 900) => R.svg(spec, W);
             const r = await get({ what: 'impasses', gens: 4 });
             same(r.rows.map(x => [x.gen, x.reason, x.n, x.ids]), [[3, 'Enfant trouvé, parents inconnus', 2, String(P.anne)], [3, 'Raison non notée', 1, String(P.antoine)], [4, 'Mur : je bloque ici', 2, String(P.guillaume)]]);
             same(r.gens, [{ gen: 2, possible: 2, found: 2 }, { gen: 3, possible: 4, found: 1 }, { gen: 4, possible: 2, found: 0 }]); assert.equal(r.root_name, 'Jean MAZAUD');
+            const pa = await get({ what: 'impasses', gens: 4, side: 'p' }); same(pa.rows.map(x => [x.gen, x.reason, x.n]), [[3, 'Raison non notée', 1], [4, 'Mur : je bloque ici', 2]], 'côté père : Antoine et Guillaume');
+            same(pa.gens.map(x => [x.gen, x.possible, x.found]), [[2, 1, 1], [3, 2, 1], [4, 2, 0]]);
+            const ma = await get({ what: 'impasses', gens: 4, side: 'm' }); same(ma.rows.map(x => [x.gen, x.reason, x.n]), [[3, 'Enfant trouvé, parents inconnus', 2]], 'côté mère : Anne');
+            assert.equal((await get({ what: 'impasses', side: 'x' })).status, 422);
+            const sm = await get({ what: 'srcgen', gens: 3, side: 'm' }); same(sm.rows.map(x => [x.gen, x.found, x.not, x.par]), [[1, 1, 0, 0], [2, 1, 1, 0]]);
             const r3 = await get({ what: 'impasses', gens: 3 }); same(r3.rows.map(x => [x.gen, x.n]), [[3, 2], [3, 1]], 'génération 4 hors champ');
             assert.ok(draw({ kind: 'n2impasses', o: {}, rows: r.rows, gens: r.gens }).includes('5 parents manquants ; 4 avec une raison notée.'));
         });
@@ -255,6 +260,20 @@ const draw = (spec, W = 900) => R.svg(spec, W);
                     await p.evaluate(() => localStorage.setItem('genealogie-usage', JSON.stringify({ usages: ['genealogie', 'successoral'] })));
                     ({ g } = await gallery());
                     for (const k of KINDS) { const l = await labelOf(k); assert.ok(g[GROUP[k]]?.some(x => x.includes(l)), `${k} dans « ${GROUP[k]} »`); }
+                });
+                await t(`navigateur : « Graphique » propose au moins deux points de départ pour chacun des 8 (${label})`, async () => {
+                    for (const k of KINDS) { await open(k); await p.click('.h-dg-dlg [data-dg-tab="app"]'); await p.waitForSelector('.h-dg-dlg [data-dgg]');
+                        const opts = await p.$$eval('.h-dg-dlg [data-dgg] option', l => l.filter(o => o.value && !o.disabled).map(o => o.textContent)); assert.ok(opts.length >= 2, `${k} : ${opts.length} choix`);
+                        const lab = await p.evaluate(() => [...document.querySelectorAll('.h-dg-dlg label')].find(l => l.querySelector('[data-dgg]'))?.textContent.trim() || ''); assert.match(lab, /^Graphique/, k); }
+                    // un point de départ règle le panneau : côté mère pour les impasses, puis le dessin le suit
+                    await open('n2impasses'); await p.click('.h-dg-dlg [data-dg-tab="app"]'); await p.waitForSelector('.h-dg-dlg [data-dgg]');
+                    const v = await p.$eval('.h-dg-dlg [data-dgg]', s => [...s.options].find(o => o.textContent === 'Côté mère (8 générations)')?.value); assert.ok(v); await p.selectOption('.h-dg-dlg [data-dgg]', v); await p.waitForTimeout(300);
+                    same(await p.evaluate(() => [document.querySelector('.h-dg-dlg [data-dn2="gens"]').value, document.querySelector('.h-dg-dlg [data-dn2="side"]').value]), ['8', 'm']);
+                    await p.click('.h-dg-dlg [data-dn2-go]'); await p.waitForFunction(() => { const t = document.querySelector('.h-dg-dlg [data-dg-preview] svg')?.outerHTML || ''; return /Enfant trouvé/.test(t) && !/Plus d’actes plus anciens/.test(t); }, null, { timeout: 15000 });
+                    const s = await preview(); assert.match(s, /Enfant trouvé/); assert.doesNotMatch(s, /Mur : je bloque ici/, 'côté père laissé de côté');
+                    await open('n2vie'); await p.click('.h-dg-dlg [data-dg-tab="app"]'); await p.waitForSelector('.h-dg-dlg [data-dgg]');
+                    const vm2 = await p.$eval('.h-dg-dlg [data-dgg]', s => [...s.options].find(o => o.textContent === 'Son père')?.value); await p.selectOption('.h-dg-dlg [data-dgg]', vm2); await p.waitForTimeout(800);
+                    await p.click('.h-dg-dlg [data-dn2-go]'); await p.waitForFunction(() => />Antoine MAZAUD</.test(document.querySelector('.h-dg-dlg [data-dg-preview] svg')?.outerHTML || ''), null, { timeout: 15000 });
                 });
                 await t(`navigateur : chaque type se dessine dans l’éditeur, sans débordement (${label})`, async () => {
                     for (const k of KINDS) { await open(k); const s = await preview(); assert.doesNotMatch(s, BAD, k); const ov = await overflow(); assert.ok(ov <= 1, `${k} : débordement ${ov}`); }

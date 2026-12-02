@@ -87,17 +87,26 @@ function dn2_wall_reasons(PDO $pdo): array
     return $out;
 }
 
-function dn2_impasses(PDO $pdo, int $root, int $gens, bool $share): array
+/** côté père (p) ou côté mère (m) : seulement les numéros Sosa de cette moitié de l'ascendance (la personne de départ gardée) */
+function dn2_side(array $sosa, string $side): array
+{
+    if ($side !== 'p' && $side !== 'm') { return $sosa; }
+    $top = $side === 'p' ? 2 : 3;
+    return array_filter($sosa, static function ($s) use ($top) { $s = (int) $s; $g = strlen(decbin($s)); return $g === 1 || ($s >> ($g - 2)) === $top; }, ARRAY_FILTER_USE_KEY);
+}
+
+function dn2_impasses(PDO $pdo, int $root, int $gens, bool $share, string $side = ''): array
 {
     $root = dgn_root($pdo, $root); $gens = max(2, min(14, $gens));
     if (!$root) { return ['rows' => [], 'gens' => [], 'root_name' => '']; }
-    $L = dgn_links($pdo); $sosa = dgn_sosa($pdo, $root, $gens, 40000); $lives = dmo_lives($pdo);
+    $L = dgn_links($pdo); $sosa = dn2_side(dgn_sosa($pdo, $root, $gens, 40000), $side); $lives = dmo_lives($pdo);
     $why = dn2_wall_reasons($pdo); $priv = dn2_privacy($pdo, $share);
     $cells = []; $found = [];
     foreach ($sosa as $s => $id) {
         $g = strlen(decbin((int) $s)); $found[$g] = ($found[$g] ?? 0) + 1;
         if ($g >= $gens) { continue; }
         foreach ([0, 1] as $k) {
+            if ($g === 1 && $side !== '' && $k !== ($side === 'p' ? 0 : 1)) { continue; } // l'autre moitié n'est pas demandée
             if (!empty($L['parents'][$id][$k])) { continue; }
             $w = $why[$id] ?? [];
             $reason = $w['all'] ?? ($k === 0 ? ($w['f'] ?? '') : '');
@@ -111,7 +120,7 @@ function dn2_impasses(PDO $pdo, int $root, int $gens, bool $share): array
     usort($rows, static fn($a, $b) => ($a['gen'] <=> $b['gen']) ?: (($a['reason'] === 'Raison non notée') <=> ($b['reason'] === 'Raison non notée')) ?: strcmp($a['reason'], $b['reason']));
     $rows = array_map(static fn($r) => ['gen' => $r['gen'], 'reason' => $r['reason'], 'n' => $r['n'], 'ids' => dn2_ids(array_unique($r['ids']), $priv)], $rows);
     $out = [];
-    for ($g = 2; $g <= $gens; $g++) { if (!empty($found[$g - 1])) { $out[] = ['gen' => $g, 'possible' => 2 * $found[$g - 1], 'found' => $found[$g] ?? 0]; } }
+    for ($g = 2; $g <= $gens; $g++) { if (!empty($found[$g - 1])) { $out[] = ['gen' => $g, 'possible' => $g === 2 && $side !== '' ? 1 : 2 * $found[$g - 1], 'found' => $found[$g] ?? 0]; } }
     return ['rows' => $rows, 'gens' => $out, 'root_name' => dn2_who($root, $lives, $priv)[0]];
 }
 
@@ -167,13 +176,13 @@ function dn2_person_sources(PDO $pdo): array
     return $by;
 }
 
-function dn2_srcgen(PDO $pdo, int $root, int $gens, bool $share): array
+function dn2_srcgen(PDO $pdo, int $root, int $gens, bool $share, string $side = ''): array
 {
     $root = dgn_root($pdo, $root); $gens = max(2, min(12, $gens));
     if (!$root) { return ['rows' => [], 'root_name' => '']; }
     $by = dn2_person_sources($pdo); $priv = dn2_privacy($pdo, $share); $lives = dmo_lives($pdo);
     $rows = [];
-    foreach (dgn_sosa($pdo, $root, $gens, 20000) as $s => $id) {
+    foreach (dn2_side(dgn_sosa($pdo, $root, $gens, 20000), $side) as $s => $id) {
         $g = strlen(decbin((int) $s));
         $rows[$g] ??= ['gen' => $g, 'found' => 0] + array_fill_keys(DN2_SRC_TYPES, 0) + ['ids' => array_fill_keys(DN2_SRC_TYPES, [])];
         $rows[$g]['found']++;
@@ -323,9 +332,11 @@ function diagram_nouveaux2_data(PDO $pdo, array $q): array
     if (!in_array($what, DN2_WHAT, true)) { throw new LcndaBadInput('Donnée inconnue.'); }
     foreach (['root', 'gens', 'kit', 'months', 'id'] as $k) { if (($q[$k] ?? '') !== '' && !preg_match('/^\d{1,9}$/', $q[$k])) { throw new LcndaBadInput('Valeur incorrecte : ' . $k . '.'); } }
     $share = ($q['share'] ?? '') === '1';
+    $side = (string) ($q['side'] ?? '');
+    if (!in_array($side, ['', 'p', 'm'], true)) { throw new LcndaBadInput('Valeur incorrecte : side.'); }
     return match ($what) {
-        'impasses' => dn2_impasses($pdo, (int) ($q['root'] ?? 0), (int) ($q['gens'] ?? 8), $share),
-        'srcgen' => dn2_srcgen($pdo, (int) ($q['root'] ?? 0), (int) ($q['gens'] ?? 6), $share),
+        'impasses' => dn2_impasses($pdo, (int) ($q['root'] ?? 0), (int) ($q['gens'] ?? 8), $share, $side),
+        'srcgen' => dn2_srcgen($pdo, (int) ($q['root'] ?? 0), (int) ($q['gens'] ?? 6), $share, $side),
         'progress' => dn2_progress($pdo, (int) ($q['months'] ?? 60)),
         'dna' => dn2_dna($pdo, (int) ($q['kit'] ?? 0), ($q['names'] ?? '') === '1'),
         'life' => dn2_life($pdo, (int) ($q['id'] ?? 0), $share),

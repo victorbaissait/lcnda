@@ -586,6 +586,7 @@
     const rootOf = pane => Number(pane.querySelector('[name="dn2_root"]')?.value) || startId() || 0;
     const val = (pane, k) => pane.querySelector(`[data-dn2="${k}"]`)?.value || '';
     const sel = (label, k, opts, def = '') => `<label>${esc(i18n(label))}<select data-dn2="${k}">${opts.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(def) ? 'selected' : ''}>${esc(i18n(l))}</option>`).join('')}</select></label>`;
+    const SIDE = sel('Quelle moitié', 'side', [['', 'Toute l’ascendance'], ['p', 'Côté père'], ['m', 'Côté mère']]);
     const GENS = (def, min, max) => sel('Générations', 'gens', Array.from({length: max - min + 1}, (_, i) => [min + i, i18n('{n} générations', {n: min + i})]), def);
     const box = (title, intro, inner, go = 'Prendre dans ma base') => `<div class="h-dg-app dn2-app"><h4>${esc(i18n(title))}</h4><p class="muted">${esc(i18n(intro))}</p>${inner}<button type="button" class="button small" data-dn2-go>${esc(i18n(go))}</button><p class="muted" data-dn2-msg aria-live="polite"></p></div>`;
     const titleIf = (s, kind, t) => { s.o = s.o || {}; if (!s.o.title || s.o.title === K[kind].sample().o?.title) s.o.title = i18n(t); };
@@ -596,12 +597,12 @@
     }
     const app = (html, run, init = null) => ({html, bind: (pane, io) => { init?.(pane, io); bindGo(pane, async () => { const s = io.spec(); const msg = await run(pane, s); io.apply(s); return msg; }); }});
     const APPS = {
-        n2impasses: app(() => box('🧱 L’ascendance d’une personne', 'Génération par génération : les parents qui manquent, et la raison notée dans l’app (branche fermée, « 🧱 Je bloque ici »).', `${rootField()}${GENS(8, 3, 14)}`),
-            async (pane, s) => { const r = await api({what: 'impasses', root: rootOf(pane), gens: val(pane, 'gens')}); if (!r.rows?.length) throw new Error('Aucun parent manquant sur ces générations : bravo !');
+        n2impasses: app(() => box('🧱 L’ascendance d’une personne', 'Génération par génération : les parents qui manquent, et la raison notée dans l’app (branche fermée, « 🧱 Je bloque ici »).', `${rootField()}${GENS(8, 3, 14)}${SIDE}`),
+            async (pane, s) => { const r = await api({what: 'impasses', root: rootOf(pane), gens: val(pane, 'gens'), side: val(pane, 'side')}); if (!r.rows?.length) throw new Error('Aucun parent manquant sur ces générations : bravo !');
                 s.rows = r.rows.map(x => ({gen: String(x.gen), reason: x.reason, n: String(x.n), ids: x.ids})); s.gens = (r.gens || []).map(x => ({gen: String(x.gen), possible: String(x.possible), found: String(x.found)}));
                 titleIf(s, 'n2impasses', i18n('Tes impasses — {name}', {name: r.root_name})); return i18n('{n} générations prises dans ta base.', {n: new Set(r.rows.map(x => x.gen)).size}); }),
-        n2srcgen: app(() => box('🗂️ L’ascendance d’une personne', 'Pour chaque génération d’ancêtres : combien ont une source d’état civil, de registre paroissial, de notaire, de recensement, militaire ou autre (d’après le titre de la source, sinon la sorte d’acte et son année).', `${rootField()}${GENS(6, 2, 12)}`),
-            async (pane, s) => { const r = await api({what: 'srcgen', root: rootOf(pane), gens: val(pane, 'gens')}); if (!r.rows?.length) throw new Error('Aucun ancêtre trouvé pour cette personne.');
+        n2srcgen: app(() => box('🗂️ L’ascendance d’une personne', 'Pour chaque génération d’ancêtres : combien ont une source d’état civil, de registre paroissial, de notaire, de recensement, militaire ou autre (d’après le titre de la source, sinon la sorte d’acte et son année).', `${rootField()}${GENS(6, 2, 12)}${SIDE}`),
+            async (pane, s) => { const r = await api({what: 'srcgen', root: rootOf(pane), gens: val(pane, 'gens'), side: val(pane, 'side')}); if (!r.rows?.length) throw new Error('Aucun ancêtre trouvé pour cette personne.');
                 s.rows = r.rows.map(x => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, String(v)]))); titleIf(s, 'n2srcgen', i18n('Mes sources par génération — {name}', {name: r.root_name}));
                 return i18n('{n} générations prises dans ta base.', {n: r.rows.length}); }),
         n2progres: app(() => box('📈 Ce que tu as ajouté', 'Chaque mois : les personnes, les sources, les actes (événements) et les médias ajoutés. Les sources n’ont pas de date d’ajout dans la base : on prend celle du journal des changements.', sel('Mois montrés', 'months', [[12, '12 derniers mois'], [24, '24 derniers mois'], [60, '5 dernières années'], [600, 'Depuis le début']], 24)),
@@ -616,16 +617,19 @@
     const dnaHtml = (title, intro, extra = '') => box(title, intro, `<label>${esc(i18n('Test ADN'))}<select data-dn2="kit"><option value="">${esc(i18n('Chargement…'))}</option></select></label>${extra}<label class="checkbox-line"><input type="checkbox" data-dn2="names"${kiosk() ? ' disabled' : ''}> ${esc(i18n('Écrire le nom des correspondances (pas pour un export partagé)'))}</label>`);
     const dnaInit = pane => { const s = pane.querySelector('[data-dn2="kit"]'); if (!s) return; api({what: 'dna'}).then(d => { s.innerHTML = (d.kits || []).length ? d.kits.map(k => `<option value="${Number(k.id) || 0}">${esc(k.name)}</option>`).join('') : `<option value="">${esc(i18n('Aucun test ADN'))}</option>`; }).catch(() => { s.innerHTML = '<option value="">—</option>'; }); };
     const dnaGet = async pane => { const d = await api({what: 'dna', kit: val(pane, 'kit') || '', names: pane.querySelector('[data-dn2="names"]')?.checked && !kiosk() ? '1' : ''}); if (!d.rows?.length) throw new Error('Aucune correspondance ADN pour ce test (onglet ADN → Correspondances).'); return d; };
-    APPS.n2adnres = app(() => dnaHtml('🕸️ Les correspondances d’un test', 'Chaque correspondance est un rond (plus gros = plus de cM) ; un trait la relie à ses « correspondances en commun ». Les grappes de couleur montrent souvent une même branche.'),
+    const MIN = sel('Correspondances d’au moins', 'min', [['', 'toutes'], ['20', '20 cM'], ['90', '90 cM']]);
+    APPS.n2adnres = app(() => dnaHtml('🕸️ Les correspondances d’un test', 'Chaque correspondance est un rond (plus gros = plus de cM) ; un trait la relie à ses « correspondances en commun ». Les grappes de couleur montrent souvent une même branche.',
+        sel('Grappes', 'method', [['', 'Trouvées dans le réseau (toutes)'], ['leeds', 'Méthode de Leeds (90 à 400 cM)']]) + MIN),
         async (pane, s) => { const d = await dnaGet(pane); if (!d.rows.some(r => r.shared)) throw new Error('Il manque les « correspondances en commun » : remplis-les dans l’onglet ADN (ou importe-les).');
-            s.rows = d.rows.map(r => ({name: r.name, cm: String(r.cm), side: r.side, shared: r.shared, pid: r.pid ? String(r.pid) : ''})); titleIf(s, 'n2adnres', 'Grappes de correspondances ADN');
+            s.rows = d.rows.map(r => ({name: r.name, cm: String(r.cm), side: r.side, shared: r.shared, pid: r.pid ? String(r.pid) : ''})); s.o = {...(s.o || {}), method: val(pane, 'method'), min: val(pane, 'min')}; titleIf(s, 'n2adnres', 'Grappes de correspondances ADN');
             return i18n('{n} correspondances prises dans l’onglet ADN.', {n: d.rows.length}); }, dnaInit);
-    APPS.n2cmhist = app(() => dnaHtml('📊 Les correspondances d’un test', 'Combien de correspondances dans chaque tranche de cM, avec dessous les parentés possibles (Shared cM Project, comme la règle des cM).'),
-        async (pane, s) => { const d = await dnaGet(pane); s.rows = d.rows.filter(r => r.cm > 0).map(r => ({name: r.name, cm: String(r.cm)})); if (!s.rows.length) throw new Error('Aucune correspondance avec des cM pour ce test.');
+    APPS.n2cmhist = app(() => dnaHtml('📊 Les correspondances d’un test', 'Combien de correspondances dans chaque tranche de cM, avec dessous les parentés possibles (Shared cM Project, comme la règle des cM).',
+        sel('Échelle', 'scale', [['', 'Logarithmique (les petites valeurs lisibles)'], ['lin', 'Linéaire']]) + MIN),
+        async (pane, s) => { const d = await dnaGet(pane), min = Number(val(pane, 'min')) || 0; s.rows = d.rows.filter(r => r.cm > 0 && r.cm >= min).map(r => ({name: r.name, cm: String(r.cm)})); s.o = {...(s.o || {}), scale: val(pane, 'scale')}; if (!s.rows.length) throw new Error('Aucune correspondance avec des cM pour ce test.');
             titleIf(s, 'n2cmhist', 'Répartition des cM partagés'); return i18n('{n} correspondances prises dans l’onglet ADN.', {n: s.rows.length}); }, dnaInit);
     // ⚖️ Succession : un dossier de l'onglet Successions, calculé par l'app
-    const succHtml = title => box(title, 'Un dossier de l’onglet ⚖️ Successions : les héritiers et leurs parts, comme l’app les calcule (indicatif, à vérifier par un notaire).',
-        `<label>${esc(i18n('Dossier'))}<select data-dn2="case"><option value="">${esc(i18n('Chargement…'))}</option></select></label>`);
+    const succHtml = (title, extra = '') => box(title, 'Un dossier de l’onglet ⚖️ Successions : les héritiers et leurs parts, comme l’app les calcule (indicatif, à vérifier par un notaire).',
+        `<label>${esc(i18n('Dossier'))}<select data-dn2="case"><option value="">${esc(i18n('Chargement…'))}</option></select></label>${extra}`);
     const succInit = pane => { const s = pane.querySelector('[data-dn2="case"]'); if (!s) return;
         if (kiosk()) { s.innerHTML = `<option value="">${esc(i18n('Mode consultation : les dossiers ne se montrent pas'))}</option>`; return; }
         A().api('successoral', {op: 'list'}).then(d => { const l = d.items || []; s.innerHTML = l.length ? l.map(c => `<option value="${Number(c.id) || 0}">${esc([c.number, c.deceased || c.title].filter(Boolean).join(' — '))}</option>`).join('') : `<option value="">${esc(i18n('Aucun dossier de succession'))}</option>`; }).catch(() => { s.innerHTML = '<option value="">—</option>'; }); };
@@ -638,11 +642,13 @@
         if (!Rz || Rz.error) throw new Error(Rz?.error || 'Calcul impossible.');
         s.rows = fromCompute(Rz); const dp = D.graph.persons?.[D.deceased_id];
         s.o = {...(s.o || {}), deceased: S()?.name ? S().name(dp) : String(D.deceased_id)};
+        if (kind === 'n2devol') s.o.layout = val(pane, 'layout');
+        if (kind === 'n2succflux') { const out = val(pane, 'out'); if (out === 'heirs') s.rows = s.rows.filter(r => r.role !== 'out'); }
         titleIf(s, kind, i18n(title + ' — {name}', {name: s.o.deceased}));
         return i18n('{n} personnes prises dans le dossier.', {n: s.rows.length});
     }
-    APPS.n2succflux = app(() => succHtml('🌊 Un dossier de succession'), (pane, s) => succRun(pane, s, 'n2succflux', 'Flux de la succession'), succInit);
-    APPS.n2devol = app(() => succHtml('⚖️ Un dossier de succession'), (pane, s) => succRun(pane, s, 'n2devol', 'Arbre de dévolution'), succInit);
+    APPS.n2succflux = app(() => succHtml('🌊 Un dossier de succession', sel('Personnes', 'out', [['', 'Les héritiers et les écartés'], ['heirs', 'Seulement ceux qui reçoivent']])), (pane, s) => succRun(pane, s, 'n2succflux', 'Flux de la succession'), succInit);
+    APPS.n2devol = app(() => succHtml('⚖️ Un dossier de succession', sel('Présentation', 'layout', [['', 'Selon la place'], ['tree', 'Arbre de haut en bas'], ['list', 'Liste décalée']])), (pane, s) => succRun(pane, s, 'n2devol', 'Arbre de dévolution'), succInit);
     APPS.n2vie = app(() => box('🪪 Une personne de ta base', 'Ses chiffres clés, ses lieux, sa famille proche et ses grandes dates. Une fiche confidentielle n’est jamais prise ; en mode consultation, pas de personne vivante.', rootField('La personne')),
         async (pane, s) => { const r = await api({what: 'life', id: rootOf(pane), share: kiosk() ? '1' : ''});
             if (r.refused) throw new Error(r.refused === 'private' ? 'Fiche confidentielle : pas d’infographie.' : r.refused === 'living' ? 'Personne vivante : pas d’infographie en mode consultation.' : 'Personne introuvable.');
@@ -737,5 +743,22 @@
         const g = {}; list.forEach(t => { (g[t.group] = g[t.group] || []).push(t); }); return Object.entries(g);
     };
 
-    ext.diagramNouveaux2 = {KINDS: Object.keys(NEW), impassesData, srcCells, progressData, clusters, cmBins, succTree, succFlows, fromCompute, frac, fracText, lifeFigures, monthKey, succUsage, LOG_EDGES, SRC, PROG};
+    // « Graphique » en tête de « Depuis l'app » : des points de départ tout prêts (heritage-diagram-graphique.js)
+    const casePick = last => () => { const o = [...(document.querySelector('[data-dn2="case"]')?.options || [])].filter(x => x.value); return (last ? o[o.length - 1] : o[0])?.value || ''; };
+    const parentOf = sosa => async () => { const id = startId(); if (!id) return []; const r = await api({what: 'life', id}); return (r.rels || []).filter(x => x.role === (sosa === 2 ? 'Père' : 'Mère') && x.pid).map(x => Number(x.pid)).slice(0, 1); };
+    const G = (gens, side = '') => ({'[data-dn2="gens"]': String(gens), '[data-dn2="side"]': side});
+    const PRESETS = {
+        n2impasses: [['Toute l’ascendance (8 générations)', G(8)], ['Côté père (8 générations)', G(8, 'p')], ['Côté mère (8 générations)', G(8, 'm')], ['Le plus loin possible (14 générations)', G(14)]],
+        n2srcgen: [['Mes ancêtres sur 4 générations', G(4)], ['Mes ancêtres sur 8 générations', G(8)], ['Côté père (6 générations)', G(6, 'p')], ['Côté mère (6 générations)', G(6, 'm')]],
+        n2progres: [['Les 12 derniers mois', {'[data-dn2="months"]': '12'}], ['Les 24 derniers mois', {'[data-dn2="months"]': '24'}], ['Les 5 dernières années', {'[data-dn2="months"]': '60'}], ['Depuis le début', {'[data-dn2="months"]': '600'}]],
+        n2adnres: [['Grappes trouvées dans le réseau', {'[data-dn2="method"]': '', '[data-dn2="min"]': ''}], ['Méthode de Leeds (90 à 400 cM)', {'[data-dn2="method"]': 'leeds', '[data-dn2="min"]': ''}], ['Les plus proches seulement (90 cM ou plus)', {'[data-dn2="method"]': '', '[data-dn2="min"]': '90'}]],
+        n2cmhist: [['Toutes, échelle logarithmique', {'[data-dn2="scale"]': '', '[data-dn2="min"]': ''}], ['Toutes, échelle linéaire', {'[data-dn2="scale"]': 'lin', '[data-dn2="min"]': ''}], ['20 cM ou plus (sans les très petites)', {'[data-dn2="scale"]': '', '[data-dn2="min"]': '20'}]],
+        n2succflux: [['Le dossier le plus récent', {'[data-dn2="case"]': casePick(false), '[data-dn2="out"]': ''}], ['Le dossier le plus récent, seulement ceux qui reçoivent', {'[data-dn2="case"]': casePick(false), '[data-dn2="out"]': 'heirs'}], ['Le dossier le plus ancien', {'[data-dn2="case"]': casePick(true), '[data-dn2="out"]': ''}]],
+        n2devol: [['Le dossier le plus récent, en arbre', {'[data-dn2="case"]': casePick(false), '[data-dn2="layout"]': 'tree'}], ['Le dossier le plus récent, en liste', {'[data-dn2="case"]': casePick(false), '[data-dn2="layout"]': 'list'}], ['Le dossier le plus ancien', {'[data-dn2="case"]': casePick(true), '[data-dn2="layout"]': ''}]],
+        n2vie: [['La personne de départ', {'pk:dn2_root': () => (startId() ? [startId()] : [])}], ['Son père', {'pk:dn2_root': parentOf(2)}], ['Sa mère', {'pk:dn2_root': parentOf(3)}]],
+    };
+    const panels = () => { const P = ext.diagramGraphique?.PANELS; if (!P) return false; Object.entries(PRESETS).forEach(([k, v]) => { if (!P[k]) P[k] = v; }); return true; };
+    if (!panels() && typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', panels, {once: true});
+
+    ext.diagramNouveaux2 = {PRESETS, KINDS: Object.keys(NEW), impassesData, srcCells, progressData, clusters, cmBins, succTree, succFlows, fromCompute, frac, fracText, lifeFigures, monthKey, succUsage, LOG_EDGES, SRC, PROG};
 })();
