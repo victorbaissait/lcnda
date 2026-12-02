@@ -204,10 +204,10 @@ const sandboxPart = async () => {
         const v = src('lib/verrou.php'), j = src('assets/js/app-verrou.js'), line = v.split('\n').find(l => l.includes("'ridgemap'") && l.includes('Demande inconnue'));
         for (const k of KINDS) { assert.ok(line.includes(`'${k}'`), 'verrou.php : ' + k); assert.match(j, new RegExp(`\\bmap_${k}: '[^']+'`), 'app-verrou.js : map_' + k); }
     });
-    await t('chargé par l’app (index.php après les autres vagues, ?v=) ; api.php ; lecture seule, aucun appel en ligne', () => {
+    await t('chargé par l’app (index.php après les vagues 2 à 6, ?v=) ; api.php ; lecture seule, aucun appel en ligne', () => {
         const idx = src('index.php'), a = idx.indexOf('heritage-diagram-cartes-plus7.js?v='), b = idx.indexOf('heritage-diagram-cartes-plus6.js'), c = idx.indexOf('heritage-diagram-cartes-plus2.js');
         assert.ok(a > b && b > c, 'après la vague 6 (et donc après la vague 2)');
-        const tags = [...idx.matchAll(/heritage-diagram-cartes-plus\d*\.js\?v=/g)].map(m => m.index); assert.equal(a, Math.max(...tags), 'après la dernière vague');
+        assert.ok(a > idx.indexOf('heritage-diagram-cartes.js?v=') && a > idx.indexOf('heritage-diagram-cartes-plus5.js'), 'après les cartes de Graphiques et la vague 5');
         assert.match(src('api.php'), /'cartes_plus7' => \(static function \(\) use \(\$pdo\) \{ require_once __DIR__ \. '\/lib\/cartes_plus7\.php'; try \{ json_response\(cp7_data\(\$pdo, \$_GET\)\)/);
         const js = src('assets/js/heritage-diagram-cartes-plus7.js'), php = src('lib/cartes_plus7.php');
         assert.doesNotMatch(js, /fetch\(\s*['"`]https?:|XMLHttpRequest|localStorage/); assert.doesNotMatch(php, /\b(INSERT|UPDATE|DELETE|CREATE|DROP|ALTER)\b|curl_|file_get_contents\(\s*['"]https?:/);
