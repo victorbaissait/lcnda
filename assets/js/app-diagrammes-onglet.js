@@ -333,7 +333,7 @@
         ws.innerHTML = `<section class="page dgo-page" data-dgo-page="new"><header class="page-header"><div>${crumbHtml([[T('Nouveau')]])}<h2>＋ ${esc(T('Nouveau diagramme'))}</h2><p>${esc(T('Choisis une façon de commencer. Tu pourras tout changer ensuite (le dessin, les chiffres, les couleurs).'))}</p></div>
             <div class="page-actions"><button type="button" class="button secondary" data-dgo-nav="all">${esc(T('← Mes diagrammes'))}</button></div></header>
             <div class="dgo-doors" role="group" aria-label="${esc(T('Comment commencer'))}">${doorsHtml(door)}</div>
-            <p class="dgo-doors-tools">${kiosk() ? '' : `<button type="button" class="link-button" data-dgo-doorsorder>⇅ ${esc(T('Ordre des trois façons et celle qui s’ouvre au départ'))}</button>`}</p>
+            <p class="dgo-doors-tools">${kiosk() ? '' : `<button type="button" class="button small secondary" data-dgo-doorsorder>⇅ ${esc(T('Ordre des trois façons et celle qui s’ouvre au départ'))}</button>`}</p>
             <div class="dgo-panel" data-dgo-doorpane></div>${folderNote()}</section>`;
         const pane = ws.querySelector('[data-dgo-doorpane]');
         if (door === 'ask') {

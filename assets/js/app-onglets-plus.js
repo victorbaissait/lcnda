@@ -237,6 +237,25 @@
         }
         /** ⠿ Ordre du menu : les onglets montrés, dans l'ordre du menu */
         function navButton(key) { const n = nav(); if (!n) return null; return /^ct_/.test(key) ? n.querySelector(`.nav-custom-tab[data-board="${key}"]`) : n.querySelector(`.nav-item[data-module="${key}"]:not([data-board])`); }
+        /* 🙂 l'émoji de chaque onglet, réglé ici (même réglage que Réglages → Menus : genealogie-menu-icons) */
+        const EMOJI_RE = /^((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:[\uFE0F\u200D\u20E3]|\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator})*)\s*/u;
+        const stripIcon = t => String(t || '').replace(EMOJI_RE, '').trim();
+        const iconOf = t => (String(t || '').match(EMOJI_RE) || [])[1] || '';
+        const iconsMap = () => { const o = ls.get('genealogie-menu-icons', {}); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; };
+        const iconBtn = (k, txt) => { const ic = iconOf(txt); return `<button type="button" class="tp-icon-btn${ic ? '' : ' is-empty'}" data-tp-icon="${esc(k)}" title="${esc(i18n('Changer l’émoji de l’onglet'))}" aria-label="${esc(i18n('Émoji de l’onglet « {n} »', {n: stripIcon(txt) || k}))}">${ic ? esc(ic) : '＋🙂'}</button>`; };
+        function setIcon(k, v) {
+            const snap = Object.fromEntries(['genealogie-menu-icons'].map(x => [x, ls.raw(x)])), o = iconsMap();
+            if (v === null) delete o[k]; else o[k] = String(v).replace(/[<>&"'`\s]/g, '').slice(0, 48);
+            ls.put('genealogie-menu-icons', Object.keys(o).length ? JSON.stringify(o) : null);
+            A()?.applyMenuOrder?.(); A()?.renderSidebar?.(); paintPlus(); orderChanged = true; refreshDialog();
+            A()?.undoToast?.(i18n('Émoji de l’onglet changé'), {undo: () => { Object.entries(snap).forEach(([x, val]) => ls.put(x, val)); A()?.applyMenuOrder?.(); A()?.renderSidebar?.(); paintPlus(); refreshDialog(); }});
+        }
+        function openIconMenu(btn) {
+            const k = btn.dataset.tpIcon, has = Object.prototype.hasOwnProperty.call(iconsMap(), k);
+            const pick = () => { const run = v => { if (v != null) setIcon(k, v); }; if (UI()?.pickEmojiGrid) UI().pickEmojiGrid(btn, run, {title: i18n('Émoji de l’onglet')}); else if (win.LCNDA_EXT?.pickEmoji) win.LCNDA_EXT.pickEmoji(btn, run); };
+            if (!UI()?.menuAt) return pick();
+            UI().menuAt(btn, [{icon: '🙂', label: i18n('Choisir un émoji…'), run: pick}, {icon: '∅', label: i18n('Sans émoji'), run: () => setIcon(k, '')}, {icon: '↺', label: i18n('L’émoji d’origine'), disabled: !has, run: () => setIcon(k, null)}], {title: i18n('Émoji de l’onglet')});
+        }
         function orderHtml() {
             const own = new Set(ownTabs().map(t => t.id));
             // 👁 tous les onglets du menu, cachés compris (grisés) : la case « Montré » est la même que dans Réglages → Menus
@@ -246,7 +265,7 @@
             return `<p class="ui-hint">${esc(i18n('Glisse ⠿ pour changer l’ordre des onglets du menu, ou prends ⠿ au clavier (Tab) puis Alt + ↑ / ↓. C’est le même ordre que dans Réglages → Menus.'))}</p>
                 <p class="ui-hint">${esc(i18n('La case à droite : décochée, l’onglet est caché (pas effacé) ; cochée, il revient. C’est la même case que dans Réglages → Menus ; Réglages reste toujours dans le menu.'))}</p>
                 <div class="order-list tp-order" data-tp-order>${rows.map(([k, b]) => { const txt = [...b.childNodes].filter(x => !(x.nodeType === 1 && x.tagName === 'SPAN')).map(x => x.textContent).join('').trim(), on = keyShown(k), fixed = k === 'maintenance';
-                    return `<div class="order-row has-visibility${own.has(k) ? ' is-own' : ''}${on ? '' : ' is-hidden'}" data-order-key="${esc(k)}"><span class="order-grip" draggable="true" aria-hidden="true">⠿</span><span class="order-number">${String(++n).padStart(2, '0')}</span><b>${esc(txt || k)}</b>${own.has(k) ? `<span class="tp-tag is-own">${esc(i18n('mon onglet'))}</span>` : ''}<label class="order-visible tp-vis" title="${esc(fixed ? i18n('Toujours visible') : i18n('Afficher dans le menu'))}"><input type="checkbox" data-tp-vis="${esc(k)}" ${on ? 'checked' : ''} ${fixed ? 'disabled' : ''} aria-label="${esc(i18n('Afficher « {name} » dans le menu', {name: txt || k}))}"></label></div>`; }).join('')}</div>
+                    return `<div class="order-row has-visibility${own.has(k) ? ' is-own' : ''}${on ? '' : ' is-hidden'}" data-order-key="${esc(k)}"><span class="order-grip" draggable="true" aria-hidden="true">⠿</span><span class="order-number">${String(++n).padStart(2, '0')}</span>${iconBtn(k, txt)}<b>${esc(stripIcon(txt) || k)}</b>${own.has(k) ? `<span class="tp-tag is-own">${esc(i18n('mon onglet'))}</span>` : ''}<label class="order-visible tp-vis" title="${esc(fixed ? i18n('Toujours visible') : i18n('Afficher dans le menu'))}"><input type="checkbox" data-tp-vis="${esc(k)}" ${on ? 'checked' : ''} ${fixed ? 'disabled' : ''} aria-label="${esc(i18n('Afficher « {name} » dans le menu', {name: txt || k}))}"></label></div>`; }).join('')}</div>
                 <label class="checkbox-line tp-own-last"><input type="checkbox" data-tp-own-last ${ownLast() ? 'checked' : ''}> ${esc(i18n('Mettre mes onglets à la fin du menu'))}</label>
                 <p class="ui-hint">${esc(i18n('Un onglet que tu crées arrive au bout du menu ; l’ordre que tu as déjà réglé ne bouge pas.'))}</p>
                 ${own.size && !grouped ? `<p><button type="button" class="button small secondary" data-tp-own-group>${esc(i18n('⤓ Regrouper mes onglets à la fin'))}</button></p>` : ''}`;
@@ -275,7 +294,7 @@
                 <div class="tp-list">${groups || `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">🔍</span><span class="empty-line-text">${esc(i18n('Aucun onglet ne correspond.'))}</span></p>`}</div>
                 ${f === 'order' ? '' : `<p class="ui-hint">${esc(i18n('Une carte cochée = l’onglet est dans le menu. Cocher l’ajoute à la fin du menu ; décocher le cache (un raccourci est caché, pas effacé).'))}</p>`}
                 <p class="tp-own"><button type="button" class="button small secondary" data-tp-newpage="web">${esc(i18n('🌐 Une page web (archives en ligne) et mes notes…'))}</button> <button type="button" class="button small secondary" data-tp-newpage="fiche">${esc(i18n('📒 Une Fiche comme onglet…'))}</button></p>
-                <p><button type="button" class="link-button" data-tp-editor>${esc(i18n('↗ Faire un onglet à moi (Éditeur d’onglets)'))}</button></p>`;
+                <p><button type="button" class="button small secondary" data-tp-editor>${esc(i18n('↗ Faire un onglet à moi (Éditeur d’onglets)'))}</button></p>`;
         }
         function openCatalog() {
             if (kiosk() || simple()) return;
@@ -297,6 +316,7 @@
                         const c = e.target.closest('[data-tp-item]'); if (!c) return; const item = CATALOG.find(x => x.k === c.dataset.tpItem); if (item) { setShown(item, c.checked); refreshDialog(); } });
                     box.addEventListener('click', e => {
                         const f = e.target.closest('[data-tp-filter]'); if (f) { dlgState.filter = f.dataset.tpFilter; return refreshDialog(); }
+                        const ib = e.target.closest('[data-tp-icon]'); if (ib) { e.preventDefault(); return openIconMenu(ib); }
                         const mo = e.target.closest('[data-tp-more]'); if (mo) { addMore(mo.dataset.tpMore); return; }
                         if (e.target.closest('[data-tp-own-group]')) { const snap = snapshot(); ls.put('genealogie-menu-order', JSON.stringify(ownGrouped(menuKeys()))); A()?.applyMenuOrder?.(); paintPlus(); orderChanged = true; refreshDialog(); A()?.undoToast?.(i18n('Tes onglets sont regroupés à la fin du menu'), {undo: () => { restore(snap); refreshDialog(); }}); return; }
                         const np = e.target.closest('[data-tp-newpage]'); if (np) { dlg.close(); return ext.tabsEditorStart ? ext.tabsEditorStart(np.dataset.tpNewpage) : null; } // 🌐 📒 heritage-tabs.js (audit §18)

@@ -49,3 +49,8 @@ body.is-kiosk .nav-add-tab, html.ms-open .nav-add-tab { display: none !important
 .tp-order .tp-vis { flex: 0 0 auto; margin-left: auto; cursor: pointer; }
 .tp-order .tp-vis:has(input:disabled) { cursor: not-allowed; }
 @media (max-width: 640px) { .tp-order .order-row { flex-wrap: wrap; } .tp-order .tp-vis { font-size: 11px; } }
+/* 🙂 l'émoji de l'onglet, réglable dans « Ordre du menu » */
+.tp-icon-btn { min-width: 34px; height: 30px; padding: 0 6px; border: 2px solid var(--line-color, var(--ink)); background: var(--card-bg, #fff); color: var(--ink); font: inherit; font-size: 17px; line-height: 1; cursor: pointer; margin-right: 8px; flex: none; }
+.tp-icon-btn.is-empty { font-size: 12px; color: var(--muted); border-style: dashed; }
+.tp-icon-btn:hover, .tp-icon-btn:focus-visible { border-color: var(--blue-bright, var(--blue)); outline: none; box-shadow: var(--shadow-small); }
+.order-row.is-hidden .tp-icon-btn { opacity: .6; }

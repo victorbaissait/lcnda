@@ -90,6 +90,15 @@ function cadre_clean(mixed $s): array
     return $out;
 }
 
+/** Le style commun (« tous les blocs ») puis celui du bloc (comme ext.cadres.merge) : l'ombre et les coins du bloc remplacent ceux d'en commun. */
+function cadre_merge(mixed $base, mixed $own): array
+{
+    $b = cadre_clean($base); $o = cadre_clean($own);
+    if (isset($o['shadow']) || isset($o['sh'])) { unset($b['shadow'], $b['sh']); }
+    if (isset($o['br']) || isset($o['rc'])) { unset($b['br'], $b['rc']); }
+    return cadre_clean(array_merge($b, $o));
+}
+
 /** Une table de styles par clé (['cover' => style, …]) : clés permises seulement, styles vides retirés. */
 function cadre_clean_map(mixed $m, array $keys): array
 {

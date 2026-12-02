@@ -164,6 +164,22 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             await closeAll();
         });
 
+        await t('1 · 🙂 l’émoji d’un onglet se règle dans « Ordre du menu » (Sans émoji, puis l’émoji d’origine) ; « Faire un onglet à moi » est un bouton', async () => {
+            await openPlus();
+            assert.ok(await dlg.locator('button.button[data-tp-editor]').count() === 1, 'Éditeur d’onglets : un vrai bouton');
+            await dlg.locator('[data-tp-filter="order"]').click();
+            const ib = () => dlg.locator('[data-tp-order] .order-row[data-order-key="graphiques"] [data-tp-icon]');
+            assert.strictEqual(await ib().count(), 1, 'un bouton d’émoji par ligne');
+            await ib().click(); await page.waitForSelector('.ui-actmenu');
+            await page.locator('.ui-actmenu button, .ui-actmenu [role="menuitem"]', {hasText: 'Sans émoji'}).first().click(); await page.waitForTimeout(300);
+            assert.strictEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('genealogie-menu-icons') || '{}').graphiques), '', 'rangé dans genealogie-menu-icons');
+            assert.ok(await ib().evaluate(b => b.classList.contains('is-empty')), 'la ligne montre « sans émoji »');
+            await ib().click(); await page.waitForSelector('.ui-actmenu');
+            await page.locator('.ui-actmenu button, .ui-actmenu [role="menuitem"]', {hasText: 'L’émoji d’origine'}).first().click(); await page.waitForTimeout(300);
+            assert.ok(!('graphiques' in await page.evaluate(() => JSON.parse(localStorage.getItem('genealogie-menu-icons') || '{}'))), 'l’émoji d’origine revient');
+            await closeAll();
+        });
+
         await t('1 · Réglages → Menus montre le même ordre', async () => {
             const menu = await navKeys();
             await page.evaluate(() => { window.LCNDA_APP.state.maintenanceTab = 'nav_menus'; window.LCNDA_APP.setModule('maintenance'); });

@@ -183,7 +183,15 @@ const BUCH = {field: 'occupation', op: 'contains', value: 'bûcheron'}, KIDS3 = 
             const n = await S.api('diagram_app_count', {what: 'persons', by: 'none'}); assert.ok(n.total >= 22, 'la base est intacte');
         });
         await t('la même liste blanche que Mes listes, les widgets et les Rapports (format commun {match, rules})', async () => {
-            const w = await S.api('widget_rows', {source: 'persons', definition: JSON.stringify({match: 'all', rules: [BUCH, KIDS3]})}).catch(() => null);
+            // 🧩 l'éditeur de widgets (widget_rows) et 📈 le module Graphiques (graph_stats, « ＋ Critère ») : le même moteur, les nouvelles conditions
+            const w = await S.api('widget_rows', {q: JSON.stringify({source: 'persons', count: 1, definition: {match: 'all', rules: [BUCH, KIDS3]}})});
+            assert.equal(w.count, 3, 'widget : ' + JSON.stringify(w).slice(0, 200));
+            const wor = await S.api('widget_rows', {q: JSON.stringify({source: 'persons', count: 1, definition: {match: 'any', rules: [BUCH, KIDS3]}})}); assert.equal(wor.count, 9, 'widget, OU');
+            const ws = await S.api('widget_rows', {q: JSON.stringify({source: 'persons', count: 1, definition: {match: 'all', rules: [{field: 'migrant'}, {field: 'trade_sector', value: 'agri'}]}})}); assert.equal(ws.count, 2, 'widget : migrants agriculteurs (Louis, Jacques)');
+            const g = await S.api('graph_stats', {type: 'surnames', def: JSON.stringify({rules: [BUCH, KIDS3]})});
+            const gl = Object.fromEntries((g.rows || []).map(x => [x.label, Number(x.value)])); assert.ok(gl.MAZAUD === 1 && !gl.VIALLE && Object.values(gl).reduce((a, b) => a + b, 0) <= 3, 'Graphiques : ' + JSON.stringify(g.rows));
+            const g2 = await S.api('graph_stats', {type: 'surnames', def: JSON.stringify({rules: [{field: 'last_name', op: 'is', value: 'LACOMBE'}, {field: 'children_count', op: 'eq', from: 1}]})});
+            same((g2.rows || []).map(x => [x.label, Number(x.value)]), [['LACOMBE', 1]], 'Graphiques : « est » et « exactement » (Anne)');
             const php = fs.readFileSync(path.join(appRoot, 'lib/my_lists.php'), 'utf8'), js = fs.readFileSync(path.join(appRoot, 'assets/js/heritage-more.js'), 'utf8');
             const white = (php.match(/const LIST_RULE_FIELDS = \[([\s\S]*?)\];/) || [])[1].match(/'([a-z_]+)'/g).map(x => x.slice(1, -1));
             const rulesJs = js.slice(js.indexOf('const RULES = {'), js.indexOf('const RULE_MONTHS')); const ui = [...rulesJs.matchAll(/^\s+([a-z_]+): \{/gm)].map(m => m[1]);
@@ -191,7 +199,6 @@ const BUCH = {field: 'occupation', op: 'contains', value: 'bûcheron'}, KIDS3 = 
             const mc = fs.readFileSync(path.join(appRoot, 'lib/metiers_carte.php'), 'utf8'), sectorsPhp = [...mc.slice(mc.indexOf('const METIERS_SECTORS'), mc.indexOf('];', mc.indexOf('const METIERS_SECTORS'))).matchAll(/^\s+\['([a-z]+)', '/gm)].map(m => m[1]);
             const sectorsJs = [...js.slice(js.indexOf('const RULE_SECTORS'), js.indexOf('const numOpOf')).matchAll(/\['([a-z]+)', '/g)].map(m => m[1]);
             same(sectorsJs, sectorsPhp, 'les secteurs');
-            void w;
         });
         await t('tous les diagrammes qui lisent le groupe de personnes prennent aussi les critères (dg_rules)', async () => {
             const rules = JSON.stringify([BUCH, KIDS3]);

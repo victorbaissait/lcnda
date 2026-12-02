@@ -1074,7 +1074,7 @@ function website_cadres_css(array $site): string
             $st = cadre_from_attr($raw); $a = cadre_to_attr($st);
             if ($a === '' || isset($seen[$a])) { continue; }
             $seen[$a] = true;
-            $out[] = '[data-lc-block][data-cadre="' . $a . '"]{' . cadre_inline(array_merge($all, $st), true) . '}';
+            $out[] = '[data-lc-block][data-cadre="' . $a . '"]{' . cadre_inline(cadre_merge($all, $st), true) . '}';
         }
     }
     return $out ? "/* 🖌 Cadres des blocs (LCNDA) */\n" . implode("\n", $out) . "\n" : '';

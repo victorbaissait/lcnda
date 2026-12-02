@@ -51,3 +51,11 @@ Ouvrir au départ sur « {n} » ¦ Open first on “{n}” ¦ Abrir al principio
 Mettre « {n} » plus tôt ¦ Move “{n}” earlier ¦ Poner «{n}» antes ¦ „{n}“ nach vorne ¦ Sposta «{n}» prima ¦ Pôr «{n}» antes ¦ Przesuń „{n}” wcześniej ¦ „{n}” eerder zetten
 Mettre « {n} » plus tard ¦ Move “{n}” later ¦ Poner «{n}» después ¦ „{n}“ nach hinten ¦ Sposta «{n}» dopo ¦ Pôr «{n}» depois ¦ Przesuń „{n}” później ¦ „{n}” later zetten
 Les façons de commencer ¦ Ways to start ¦ Formas de empezar ¦ Wege zum Start ¦ Modi di iniziare ¦ Formas de começar ¦ Sposoby rozpoczęcia ¦ Manieren om te beginnen
+# ═════ 🙂 l'émoji d'un onglet dans « Ordre du menu » (app-onglets-plus.js) ═════
+Changer l’émoji de l’onglet ¦ Change the tab’s emoji ¦ Cambiar el emoji de la pestaña ¦ Emoji des Reiters ändern ¦ Cambia l’emoji della scheda ¦ Mudar o emoji do separador ¦ Zmień emoji karty ¦ Emoji van het tabblad wijzigen
+Émoji de l’onglet « {n} » ¦ Emoji of the “{n}” tab ¦ Emoji de la pestaña «{n}» ¦ Emoji des Reiters „{n}“ ¦ Emoji della scheda «{n}» ¦ Emoji do separador «{n}» ¦ Emoji karty „{n}” ¦ Emoji van tabblad „{n}”
+Émoji de l’onglet changé ¦ Tab emoji changed ¦ Emoji de la pestaña cambiado ¦ Emoji des Reiters geändert ¦ Emoji della scheda cambiato ¦ Emoji do separador alterado ¦ Emoji karty zmienione ¦ Emoji van tabblad gewijzigd
+Émoji de l’onglet ¦ Tab emoji ¦ Emoji de la pestaña ¦ Emoji des Reiters ¦ Emoji della scheda ¦ Emoji do separador ¦ Emoji karty ¦ Emoji van tabblad
+Choisir un émoji… ¦ Choose an emoji… ¦ Elegir un emoji… ¦ Emoji wählen… ¦ Scegli un emoji… ¦ Escolher um emoji… ¦ Wybierz emoji… ¦ Kies een emoji…
+Sans émoji ¦ No emoji ¦ Sin emoji ¦ Ohne Emoji ¦ Senza emoji ¦ Sem emoji ¦ Bez emoji ¦ Zonder emoji
+L’émoji d’origine ¦ The original emoji ¦ El emoji original ¦ Das ursprüngliche Emoji ¦ L’emoji originale ¦ O emoji original ¦ Pierwotne emoji ¦ De oorspronkelijke emoji

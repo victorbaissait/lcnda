@@ -3582,6 +3582,8 @@ html.side-right:not(.is-screen-embed).lc-frame .sidebar-reopen, html.side-right:
 :root.lc-frame .cadre-pop.is-sheet .cadre-foot, :root .cadre-pop.is-sheet .cadre-foot:is([data-lc-lines], [data-lc-lines] *) {border-top:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 :root.lc-frame .cadres-app, :root .cadres-app:is([data-lc-lines], [data-lc-lines] *) {border-top:var(--line)}
 :root.lc-frame .cadres-app-pv, :root .cadres-app-pv:is([data-lc-lines], [data-lc-lines] *) {border:1px dashed var(--line-color, var(--muted) )}
+:root.lc-frame .lc-cf-s-dialog, :root .lc-cf-s-dialog:is([data-lc-lines], [data-lc-lines] *) {border:calc(3px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
+:root.lc-frame .lc-cf-s-menu, :root .lc-cf-s-menu:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 :root.lc-frame .cadres-app-list, :root .cadres-app-list:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
 :root.lc-frame .cadres-app-row, :root .cadres-app-row:is([data-lc-lines], [data-lc-lines] *) {border-top:1px solid var(--line-color, var(--muted) )}
 :root.lc-frame .cadres-app-row:first-child, :root .cadres-app-row:first-child:is([data-lc-lines], [data-lc-lines] *) {border-top:0}

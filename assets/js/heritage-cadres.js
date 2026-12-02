@@ -126,7 +126,13 @@
         return out;
     }
     const isEmpty = s => !Object.keys(clean(s)).length;
-    const merge = (base, own) => ({...clean(base), ...clean(own)});
+    /** base (ex. « tous les blocs de la page ») puis le bloc : l'ombre et les coins du bloc remplacent ceux de la base */
+    const merge = (base, own) => {
+        const b = clean(base), o = clean(own);
+        if ('shadow' in o || o.sh) { delete b.shadow; delete b.sh; }
+        if ('br' in o || o.rc) { delete b.br; delete b.rc; }
+        return clean({...b, ...o});
+    };
     const colorCss = c => (PALETTE.find(p => p[0] === c)?.[1]) || c;
     const colorFlat = c => { const p = PALETTE.find(x => x[0] === c); return p ? (p[3] || p[1]) : c; };
     const colorLabel = c => { const p = PALETTE.find(x => x[0] === c); return p ? T(p[2]) : c; };
@@ -461,7 +467,12 @@
         ['menu', 'Menus'], ['list', 'Éléments des listes'], ['tab', 'Onglets et choix']];
     const appClean = t => { const out = {}; if (!isObj(t)) return out; FAMS.forEach(([k]) => { const c = clean(t[k]); delete c.head; delete c.sides; if (Object.keys(c).length) out[k] = c; }); return out; };
     const appRead = () => { try { return appClean(JSON.parse(localStorage.getItem(APP_KEY) || '{}')); } catch (_) { return {}; } };
-    const appWrite = t => { const c = appClean(t); try { if (Object.keys(c).length) localStorage.setItem(APP_KEY, JSON.stringify(c)); else localStorage.removeItem(APP_KEY); } catch (_) {} return c; };
+    const appWrite = t => {
+        const c = appClean(t);
+        try { if (Object.keys(c).length) localStorage.setItem(APP_KEY, JSON.stringify(c)); else localStorage.removeItem(APP_KEY); } catch (_) {}
+        try { window.LCNDA_UI?.settingsRebase?.(); } catch (_) {} // la page a déjà son « ↶ Annuler » : pas de second « Réglage changé »
+        return c;
+    };
     const appSet = new Set(); // les variables posées sur <html> par « Cadres de l'app »
     function appApply(opt = {}) {
         if (typeof document === 'undefined') return;

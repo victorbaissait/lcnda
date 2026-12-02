@@ -164,3 +164,82 @@ et les boutons redécorés après chaque redessin du bloc 🔎), après ≈ 90 (
 
 Reste à voir : la fiche personne se calme encore lentement (≈ 20 s) — ce sont les sources **en ligne** de « Ce qui le concerne »
 (délai de 25 s chacune sans Internet) ; la construction des listes réunies pourrait se faire au calme (`requestIdleCallback`).
+
+## 3ᵉ passe (2026-12-02)
+
+Avant = `git archive 2bc6abc` (l'app juste avant ces changements ; le travail des autres en cours ce jour-là y est aussi) ; même méthode
+(`scripts/mesure-chargement.js`, Internet coupé), mesures alternées A/B, ordinateur partagé avec d'autres essais (charge variable).
+
+| Changement | Fichier |
+|---|---|
+| 🌐 « Ce qui le concerne », bloc de la fiche : les sources **en ligne** partent seulement quand le bloc est à l'écran (jamais s'il n'est pas vu), 0,8 s après les données de l'app, ou tout de suite avec « ▸ plus » ; le bloc n'attend chacune que **4 s** (avant : 25 s). Une réponse qui arrive plus tard n'est pas perdue : elle remplace le raté dans le bloc. | `heritage-tout-sur.js` |
+| 📴 Un raté en ligne (trop long, erreur réseau, « pas de connexion ») est gardé **15 min** dans `sessionStorage` (`lcnda-tout-sur-hors-ligne`, jamais dans les réglages ni la base) : pas redemandé. 3 ratés de suite sans une réponse (ou `navigator.onLine === false`) = pas de réseau : plus aucune source en ligne jusqu'à une réponse. Le bloc le dit : « 📴 N sources en ligne n'ont pas répondu (pas de réseau ?) ↻ Réessayer ». « ▸ plus », « ↻ Réessayer » et « ↻ Relancer » (rapport) passent outre. | `heritage-tout-sur.js` |
+| ⤢ Tout voir : deux files — les données de l'app (4 à la fois) et les sources en ligne (2 à la fois, 10 s au plus) ; « N données regardées, M ont trouvé » seulement une fois tout dessiné. | `heritage-tout-sur.js` |
+| 🔀 Listes réunies : la réunion (≈ 1 s pour la plus grosse) commence **au calme** (`requestIdleCallback`, 1 s d'attente au plus) puis se fait par morceaux de 12 ms (jamais de longue tâche) dès 400 lignes ; `merge()` reste d'une traite pour les essais. (Un premier essai « seulement dans les moments calmes » étirait la réunion sur 20 s quand la page est occupée : abandonné.) | `app-listes-reunies.js` |
+| 🌘 Catalogue des éclipses (≈ 15 000, 0,8 s d'un seul tenant) : fait par morceaux de 30 ms (`catalogueSoon`) pour « vu d'ici », « éclipses qu'il a pu voir », la liste ; `catalogue()` (d'une traite) reste pour les autres. | `heritage-eclipses-liste.js` |
+| `listShown` des ≈ 600 listes de données : `byKey` passait par `all()` + recherche à chaque liste (600 × 600) ; maintenant un index gardé tant que le registre ne change pas. | `app-listes-donnees.js` |
+| ⏳ **Jeux chargés à la demande** : 24 fichiers (puzzle, labyrinthe, Qui est-ce ?, Memory, patiences, cartes, échecs, dames, dominos, yams… ≈ 0,8 Mo) ne sont plus dans `index.php`. Une petite amorce, `app-a-la-demande.js` (`LCNDA_LAZY.load('jeux')`), les ajoute dans le même ordre la première fois qu'on ouvre le Jeu (« On prépare les jeux… »), puis la colonne est redessinée. Seul `app-jeu.js` s'en sert (vérifié : aucun autre fichier ne lit `LCNDA_PUZZLE`, `LCNDA_LABY`, `LCNDA_JEUX_FAMILLE`…). Les `?v=` de ces fichiers sont maintenant dans l'amorce. | `app-a-la-demande.js`, `app-jeu.js`, `index.php` |
+| 🌊 `mr_rivers` (rivières, stations, hautes eaux ; jusqu'à 4 lieux × 3 services en ligne, 15 s chacun) : **6 s d'Internet au plus** pour toute la réponse, chaque appel limité au temps qui reste ; après, seulement ce qui est déjà gardé (même vieux), la réponse dit « en partie hors ligne ». Un PHP sur 4 n'est plus tenu 1 à 3 min. | `lib/metiers_rivieres.php` |
+
+### Avant / après
+
+**Ouverture** (froid / chaud 1 / chaud 2 ; deux mesures de chaque, alternées ; l'ordinateur était partagé et a même redémarré entre deux : à prendre comme des fourchettes) :
+
+| | avant | après |
+|---|---|---|
+| scripts chargés à l'ouverture | 603 | **580** (− 24 fichiers de jeux, + l'amorce) |
+| octets, froid | 38,7 Mo | 38,1 Mo |
+| utilisable (jeton + écran), froid | 3,2 – 4,7 s | 2,8 – 3,4 s |
+| calme, froid | 5,7 – 9,0 s | 4,1 – 9,7 s |
+| temps JavaScript, froid | 2,5 – 3,2 s | 2,7 – 2,8 s |
+
+(Le gain des jeux est petit — ≈ 0,8 Mo à analyser et compiler la toute première fois, rien ensuite grâce au cache du navigateur — et noyé dans
+le bruit de cet ordinateur.)
+
+**Dans l'app ouverte** (affiché → calme ; longues tâches : nombre / total) :
+
+| | avant (2 mesures) | après (2 mesures) |
+|---|---|---|
+| fiche personne (bloc 🔎 pas amené à l'écran) | 0,3 → 7,7 s ; 14 / 1,8 s · 0,4 → 9,6 s ; 23 / 2,8 s | 0,3 → 7,0 s ; 16 / 1,8 s · 0,3 → 5,9 s ; 11 / 1,3 s |
+| fiche village | 1,0 → 4,6 s ; 12 / 0,9 s · 0,8 → 5,4 s ; 22 / 2,6 s | 0,8 → 3,7 s ; 11 / 1,0 s · 0,8 → 3,7 s ; 12 / 0,9 s |
+| Listes → Données (Récap) | 0,2 → 4,1 s · 0,5 → 4,0 s | 0,2 → 4,4 s · 0,2 → 4,3 s |
+| Réglages | 0,4 → 1,3 s · 0,3 → 0,8 s | 0,3 → 1,1 s · 0,5 → 1,3 s |
+
+**Le bloc 🔎 « Ce qui le concerne » amené à l'écran**, Internet coupé (script de mesure à part : fiche ouverte, bloc mis à l'écran, jusqu'à ce que
+le bloc ait fini, sources en ligne comprises) :
+
+| | avant | après |
+|---|---|---|
+| 1re ouverture : bloc fini | 17,8 s ; 50 longues tâches / 5,0 s | **13,2 s** ; 41 / 3,3 s |
+| sans le voir (pas défilé jusqu'à lui) | ses sources en ligne partaient quand même (si pas d'éclipses à calculer) | **aucune** requête en ligne |
+| une source en ligne qui ne répond pas | attendue 25 s, redemandée à chaque fiche | 4 s, puis plus demandée pendant 15 min |
+
+**Essais** : `test-tout-sur` échouait (« toutes les vraies sources » au-delà de 120 s : ≈ 130 s, des `l10v_*`, `wikidata_*`, `mr_*`,
+`ta_paysage` tenaient les 4 places 25 s chacune, et derrière eux « mode consultation ») → le rapport va au bout en ≈ 60 s.
+
+### Pas fait (et pourquoi)
+
+- **Studio photo / Montage / Studio son** (`heritage-studio.js` 0,65 Mo, `heritage-studio-av.js` 0,35 Mo, `heritage-audio-studio.js` 0,12 Mo) :
+  ≈ 55 points d'entrée posés au chargement (`ext.openRetouch`, `idPhoto`, `newMontage`, `openAudioStudio`, onglets de Réglages, blocs de fiche,
+  `afterPerson`, « Envoyer vers… »), que d'autres fichiers testent tout de suite (`if (ext.openRetouch)`) pour montrer ou non un bouton.
+  Il faudrait une amorce qui recopie chacun : trop risqué pour un gain d'environ 0,1 à 0,3 s de compilation à la toute première ouverture.
+- **Présentation** (`heritage-slideshow.js`, 0,1 Mo) : elle remplit `afterPerson`, `lifeStory`, `storyOptions`, `editToolsExtra` (partie de la fiche).
+- **Tableur** (≈ 0,57 Mo) : `LCNDA_SHEET`, `openSheetEditor`, `openRowsInSheet`, `sheetLink`… servent à une vingtaine de fichiers
+  (Listes, Recherche, Chronologie, Paniers, Comparaison, tableau de bord, exports) qui décident à l'affichage s'ils montrent « Ouvrir dans le tableur ».
+- **Studio d'animation** (`heritage-anim-studio.js`, 90 Ko) : petit ; `animRender` / `animExport` servent aussi aux cartes animées des diagrammes
+  (fichiers modifiés en ce moment par un autre travail). Gain trop faible pour le risque.
+- **Atelier** (≈ 0,4 Mo en 20 fichiers) : ses fichiers remplissent les registres de l'Atelier, des widgets et des blocs de projet au chargement.
+- Les jeux ne sont pas préchargés au calme : à la demande seulement (≈ 0,3 à 0,6 s la première fois qu'on ouvre le Jeu, sur cet ordinateur).
+
+### 🌟 Wikidata « étendu » (jusqu'à 100 Mo) : pas simple
+
+Le pack de base (15 Mo, 148 616 personnes) est un **dossier** de 855 petits fichiers (`people/`, `events/`, `days/` + index) que le
+navigateur lit directement (`heritage-wikidata-autour.js`, `assets/data/wikidata/…?v=1`). Les grands packs (`lib/grands_packs.php`,
+versions GitHub `telech-k/l/v-donnees`) sont **un seul fichier** `t[klv]-….json.gz` servi à `assets/data/<pack>.json.gz`. Il faudrait :
+1. un format « plusieurs fichiers dans un » (ou tar) et une étape qui le défait à l'installation (`gp_dl_finish`) ;
+2. que le routeur serve `assets/data/wikidata/*` depuis le pack installé quand il existe (et l'index étendu à la place du livré),
+   avec un autre `?v=` (l'app de bureau garde les fichiers versionnés : sinon les anciens morceaux resteraient) ;
+3. `build-wikidata.py` : des seuils de sitelinks plus bas en option (`SL_FRANCO`/`SL_OTHER` sont fixes, 4 et 12) et un dossier de sortie ;
+   à 100 Mo, ≈ 1 million de personnes : bien plus de questions au service de Wikidata (le pack de base prend déjà 2 à 4 h) → un workflow
+   en plusieurs passes avec cache (comme `telech-k.yml`), au-delà des 6 h d'une tâche GitHub.
+Rien n'a donc été préparé ; c'est un petit chantier (installeur + routeur + fabricant + workflow), pas une entrée de plus.

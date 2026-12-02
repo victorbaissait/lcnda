@@ -119,5 +119,5 @@
   .dgo-selbar { bottom: 8px; }
 }
 .dgo-page .tw { max-width: 100%; overflow-x: auto; }
-.dgo-doors-tools { margin: -8px 0 14px; font-size: 13px; }
+.dgo-doors-tools { margin: -4px 0 14px; }
 .dgo-door-def { color: var(--blue, #055dff); font-size: 13px; }

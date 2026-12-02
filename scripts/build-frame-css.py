@@ -109,7 +109,7 @@ def build():
             sel = sel.strip()
             if not sel or sel.startswith('@') or re.search(r'^(from|to|\d+%)$', sel) or '@' in sel:
                 continue
-            if 'lc-cf-' in sel:  # « 🖌 Cadres de l'app » (cadres.css) : déjà posé sur <html>, rien à recopier
+            if ':root.lc-cf-' in sel:  # « 🖌 Cadres de l'app » (cadres.css) : déjà posé sur <html>, rien à recopier
                 continue
             decls = []
             dark = 'data-theme="dark"' in sel or "data-theme='dark'" in sel

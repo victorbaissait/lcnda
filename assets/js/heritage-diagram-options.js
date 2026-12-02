@@ -350,7 +350,7 @@
         const OR = ` ${i18n('ou', {ctx: 'liste'})} `;
         const types = () => (ruleMeta?.event_types || []).filter(t => (r.values || []).map(Number).includes(Number(t.id))).map(t => String(t.label).toLowerCase()).join(OR);
         let t = '';
-        const SECT = Object.fromEntries((ext.criteria?.SECTORS || []).map(([k, l]) => [k, String(l).replace(/^\S+\s/, '')]));
+        const SECT = Object.fromEntries(ext.criteria?.SECTORS || []);
         if (['filled', 'empty'].includes(r.op)) { const L = String(ext.listRules?.()?.[r.field]?.pe || r.field).replace(/\s*\(.*\)\s*$/, '').replace(/ contient$/, '').toLowerCase();
             t = r.op === 'filled' ? i18n('{champ} renseigné', {champ: L}) : i18n('{champ} vide', {champ: L}); return r.not ? i18n('sauf {x}', {x: t, ctx: 'critere'}) : t; }
         switch (r.field) {

@@ -68,6 +68,58 @@ const EVIL = 'red;background:url(https://example.org/x.png)';
     });
 
     const php = findPhp([devBundledPhp()]) || 'php';
+    /* ── l'ombre sur mesure, chaque côté, chaque coin, tous les styles du trait ── */
+    const SH2 = [{x: -6, y: 7, b: 9, s: 3, c: 'rouge', o: 40, i: true}, {x: 10, y: 7, b: 9, s: 3, c: '#2f6b3a', o: 100}];
+    const FULL = {bw: 3, bc: 'bleu', bs: 'double', sides: {t: {w: 6, s: 'dashed'}, l: {c: 'rouge'}}, rc: [2, 10, 16, 24], sh: SH2};
+    const TRAPS = [{sh: '0 0 0 red; background:url(x)'}, {sh: [{x: 99999}]}, {sh: [{x: 1, y: 2, b: 3, s: 4, c: 'expression(alert(1))', o: 50}]}, {sh: [{x: '1px', o: 50}]},
+        {sh: [{x: 0, o: 101}]}, {sh: [{b: -1}]}, {sh: [{s: 41}]}, {sh: [{i: 'inset; background:url(x)'}]}, {sh: [{c: '#12345'}]}, {sh: {0: {x: 1}}},
+        {bs: 'solid; background:url(x)'}, {bs: 'wavy'}, {rc: [1, 2, 3]}, {rc: [1, 2, 3, 99]}, {rc: '4 8 4 8'}, {sides: {t: {w: 99, s: 'solid;x', c: 'url(x)'}}}, {sides: 'top:3px'}];
+    await t('ombre sur mesure : clean (X, Y, flou, étendue, couleur, opacité, intérieure ; 3 au plus), valeurs piégées refusées, anciens styles', () => {
+        assert.deepStrictEqual(J(C.clean({sh: SH2})), {sh: SH2});
+        assert.deepStrictEqual(J(C.clean({sh: [{x: '-4', y: '5', b: '0', s: '-2', c: '#ABC', o: '60', i: 1}]})).sh, [{x: -4, y: 5, b: 0, s: -2, c: '#aabbcc', o: 60, i: true}], 'textes de nombres, #abc');
+        assert.deepStrictEqual(J(C.clean({sh: [{}]})).sh, [{x: 0, y: 0, b: 0, s: 0, c: 'encre', o: 100}], 'ce qui manque : valeur de départ');
+        assert.strictEqual(C.clean({sh: [{x: 1}, {x: 2}, {x: 3}, {x: 4}]}).sh.length, 3, '3 ombres au plus');
+        assert.deepStrictEqual(J(C.clean({sh: [{x: -40, y: 40, b: 60, s: -20, o: 0}, {s: 40}]})).sh.map(h => [h.x, h.y, h.b, h.s, h.o]), [[-40, 40, 60, -20, 0], [0, 0, 0, 40, 100]], 'les bornes');
+        TRAPS.forEach(x => assert.deepStrictEqual(J(C.clean(x)), {}, 'refusé : ' + JSON.stringify(x)));
+        assert.deepStrictEqual(J(C.clean({sh: [{x: 1}, {x: 9999}]})).sh, [{x: 1, y: 0, b: 0, s: 0, c: 'encre', o: 100}], 'seule l’ombre fausse est jetée');
+        assert.deepStrictEqual(J(C.clean({shadow: 'on'})), {shadow: 'on'}); assert.deepStrictEqual(J(C.clean({shadow: 'off', bw: 2})), {shadow: 'off', bw: 2}, 'anciens styles compris');
+        assert.deepStrictEqual(J(C.clean({shadow: 'off', sh: [{x: 1}]})).shadow, undefined, 'l’ombre sur mesure passe avant');
+        ['solid', 'dashed', 'dotted', 'double', 'groove', 'ridge', 'inset', 'outset', 'none', 'hidden'].forEach(b => assert.strictEqual(C.clean({bs: b}).bs, b, b));
+        assert.deepStrictEqual(J(C.clean(FULL)), FULL, 'chaque côté, chaque coin');
+    });
+    await t('ombre sur mesure : attrs (--cadre-shadow), inline (impression, rgba), label, toAttr / fromAttr court et sûr', () => {
+        const a = C.attrs({sh: SH2});
+        assert.match(a.cls, /has-cadre-sh/);
+        assert.strictEqual(a.css, '--cadre-shadow:inset -6px 7px 9px 3px rgba(208,24,47,0.4), 10px 7px 9px 3px rgba(47,107,58,1)');
+        assert.match(C.attrs({sh: [{c: 'encre', o: 30}]}).css, /color-mix\(in srgb, var\(--ink\) 30%, transparent\)/, 'le noir suit le mode sombre');
+        assert.strictEqual(C.inline({sh: SH2}), 'box-shadow:inset -6px 7px 9px 3px rgba(208,24,47,0.4), 10px 7px 9px 3px rgba(47,107,58,1)');
+        assert.strictEqual(C.inline({sh: [{c: 'encre', o: 30}]}), 'box-shadow:0px 0px 0px 0px rgba(8,8,8,0.3)', 'impression : rgba, sans variable');
+        assert.strictEqual(C.inline(FULL), 'border:3px double #0066cc;border-top:6px dashed #0066cc;border-left:3px double #d0182f;border-radius:2px 10px 16px 24px;box-shadow:inset -6px 7px 9px 3px rgba(208,24,47,0.4), 10px 7px 9px 3px rgba(47,107,58,1)');
+        assert.strictEqual(C.inline({shadow: 'on'}), 'box-shadow:4px 4px 0 rgba(5,93,255,.28)', 'ancien style');
+        TRAPS.forEach(x => assert.strictEqual(C.inline(x), '', 'rien d’écrit : ' + JSON.stringify(x)));
+        assert.deepStrictEqual(J(C.merge({sh: SH2, br: 4}, {shadow: 'off', rc: [1, 2, 3, 4]})), {shadow: 'off', rc: [1, 2, 3, 4]}, '« Aucune » et les coins du bloc passent devant');
+        assert.deepStrictEqual(J(C.merge({shadow: 'off', bw: 2}, {sh: [{x: 1}]})), {bw: 2, sh: [{x: 1, y: 0, b: 0, s: 0, c: 'encre', o: 100}]});
+        assert.match(C.label({sh: SH2}), /2 ombres sur mesure/); assert.match(C.label(FULL), /côtés à part · coins 2 \/ 10 \/ 16 \/ 24 px/);
+        const at = C.toAttr(FULL);
+        assert.strictEqual(at, 'bw:3;bc:bleu;bs:double;st:6,dashed,;sl:,,rouge;rc:2,10,16,24;sh:-6,7,9,3,rouge,40,i/10,7,9,3,#2f6b3a,100');
+        assert.ok(at.length < 200 && !/[\s"'<>()\\]/.test(at), 'court, sans espace, guillemet ni parenthèse');
+        assert.deepStrictEqual(J(C.fromAttr(at)), FULL, 'relu tel quel');
+        assert.deepStrictEqual(J(C.fromAttr('bw:2;sh:0,0,0,0,red,5;bs:solid; background:url(x)')), {bw: 2}, 'couleur CSS et style piégé jetés');
+        assert.deepStrictEqual(J(C.fromAttr('sh:1,2,3,4,encre,50,x')), {}, 'la 7ᵉ valeur ne peut être que « i »');
+        assert.deepStrictEqual(J(C.fromAttr('sh:99999,0,0,0,encre,50/1,1,1,1,rouge,50')).sh, [{x: 1, y: 1, b: 1, s: 1, c: 'rouge', o: 50}]);
+        assert.deepStrictEqual(J(C.fromAttr('shadow:on;bw:1')), {shadow: 'on', bw: 1}, 'ancien attribut');
+    });
+    await t('serveur : cadre_clean, cadre_inline, cadre_to_attr / cadre_from_attr donnent la même chose que le navigateur (ombres, côtés, coins, pièges)', () => {
+        const cases = [{sh: SH2}, FULL, {shadow: 'on'}, {shadow: 'off', bw: 1}, {sh: [{}]}, {sh: [{x: 1}, {x: 2}, {x: 3}, {x: 4}]}, {sh: [{c: 'encre', o: 30}]}, ...TRAPS];
+        const js = cases.map(x => [C.clean(x), C.inline(x), C.inline(x).replace(/;/g, ' !important;') + (C.inline(x) ? ' !important' : ''), C.toAttr(x), C.fromAttr(C.toAttr(x))]);
+        const r = spawnSync(php, [...phpRuntimeArgs(php), '-r', String.raw`require 'lib/cadres.php'; $c = json_decode(stream_get_contents(STDIN), true);
+echo json_encode(array_map(fn($x) => [cadre_clean($x) ?: new stdClass, cadre_inline($x), cadre_inline($x, true), cadre_to_attr(is_array($x) ? $x : []), cadre_from_attr(cadre_to_attr(is_array($x) ? $x : [])) ?: new stdClass], $c));`], {cwd: root, input: JSON.stringify(cases), encoding: 'utf8'});
+        assert.strictEqual(r.status, 0, r.stderr || r.stdout);
+        const ph = JSON.parse(r.stdout);
+        js.forEach((x, i) => assert.deepStrictEqual(ph[i], J(x), 'cas ' + i + ' : ' + JSON.stringify(cases[i])));
+        const r2 = spawnSync(php, [...phpRuntimeArgs(php), '-r', String.raw`require 'lib/cadres.php'; echo json_encode([cadre_from_attr('bw:2;sh:0,0,0,0,red,5;bs:solid; background:url(x)'), cadre_from_attr('sh:1,2,3,4,encre,50,x'), cadre_clean(['sh' => '0 0 0 red; background:url(x)', 'bs' => 'solid; background:url(x)'])]);`], {cwd: root, encoding: 'utf8'});
+        assert.deepStrictEqual(JSON.parse(r2.stdout), [{bw: 2}, [], []]);
+    });
     await t('serveur : cadre_clean, bloc et intertitre d’une fiche, apparence d’un livret', () => {
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-cadres-'));
         fs.mkdirSync(path.join(dir, 'media'));
@@ -136,6 +188,30 @@ echo json_encode([
         assert.match(j.site_css, /\[data-lc-block\]\[data-cadre="bw:3"\]\{border:3px solid #080808 !important;border-radius:6px !important\}/, 'tous les blocs, puis celui-ci');
         assert.deepStrictEqual(j.graph.cadre, {bw: 4}); assert.strictEqual(j.graph.cadreAll, undefined); assert.deepStrictEqual(j.graph.parts[0].cadre, {br: 6});
         assert.deepStrictEqual(j.rt.cadres, {head: {bw: 3}, __all: {br: 4}}); assert.strictEqual(j.rt0.cadres, undefined);
+    });
+
+    await t('🌐 Mon site web publié : data-cadre avec ombres, côtés et coins (cadre_inline), pièges jetés', () => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-cadres3-'));
+        fs.mkdirSync(path.join(dir, 'media'));
+        const at = C.toAttr(FULL);
+        const env = {...process.env, GENEALOGY_DATA_DIR: dir, GENEALOGY_MEDIA_DIR: path.join(dir, 'media'), GENEALOGY_SKIP_REFERENCE: '1', AT: at};
+        const r = spawnSync(php, [...phpRuntimeArgs(php), '-r', String.raw`
+require 'lib/paths.php';
+$p0 = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p0->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p0 = null;
+require 'lib/bootstrap.php';
+$at = getenv('AT');
+$site = website_check(['pages' => [['html' => '<div data-lc-block="person" data-person="1" data-cadre="' . $at . '"></div><div data-lc-block="tree" data-person="1" data-cadre="sh:0,0,0,0,red,5;bs:solid; background:url(x)"></div><div data-lc-block="tree" data-person="2" data-cadre="shadow:off"></div>']], 'theme' => ['cadre' => ['sh' => [['x' => 0, 'y' => 4, 'b' => 14, 'c' => 'encre', 'o' => 18]], 'bs' => 'dashed; color:red']]])[0];
+echo json_encode(['html' => $site['pages'][0]['html'], 'theme' => $site['theme']['cadre'] ?? null, 'css' => website_cadres_css($site)]);`], {cwd: root, encoding: 'utf8', env});
+        fs.rmSync(dir, {recursive: true, force: true});
+        assert.strictEqual(r.status, 0, r.stderr || r.stdout);
+        const j = JSON.parse(r.stdout.trim().split('\n').pop());
+        assert.ok(j.html.includes(`data-cadre="${at}"`), 'gardé tel quel : ' + j.html);
+        assert.ok(!/red,5|url\(|background/.test(j.html), 'pièges jetés : ' + j.html);
+        assert.deepStrictEqual(j.theme, {sh: [{x: 0, y: 4, b: 14, s: 0, c: 'encre', o: 18}]}, 'le style piégé du thème est jeté');
+        assert.ok(j.css.includes('[data-lc-block]{box-shadow:0px 4px 14px 0px rgba(8,8,8,0.18) !important}'), j.css);
+        assert.ok(j.css.includes(`[data-lc-block][data-cadre="${at}"]{border:3px double #0066cc !important;border-top:6px dashed #0066cc !important;border-left:3px double #d0182f !important;border-radius:2px 10px 16px 24px !important;box-shadow:inset -6px 7px 9px 3px rgba(208,24,47,0.4), 10px 7px 9px 3px rgba(47,107,58,1) !important}`), j.css);
+        assert.ok(j.css.includes('[data-lc-block][data-cadre="shadow:off"]{box-shadow:none !important}'), '« Aucune » d’un bloc passe devant l’ombre de tous les blocs : ' + j.css);
+        assert.ok(!/url\(|expression|red,5/.test(j.css), j.css);
     });
 
     /* ═════════ 2. les fichiers ═════════ */
