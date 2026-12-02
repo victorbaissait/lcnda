@@ -310,6 +310,18 @@
                 C('grid', 'Grille', 'check', {def: true}), C('labels', 'Date sous chaque colonne', 'check', {def: true}), ...UNIT_OPTS, H_OPT],
             sample: () => { const s = samplePrices(i18n('Prix du blé en point et figure')); delete s.bands; Object.assign(s.o, {box: 1, rev: 3}); return s; }},
     };
+    // ± barres d'erreur : « 🌳 Des données de mon arbre » = l'âge au décès, au mariage, au premier enfant, moyenne et sa marge par quart de siècle
+    // de naissance (les calculs de la courbe avec marge, heritage-diagram-lot-b.js ; lecture seule)
+    const LB = () => ext.diagramLotB;
+    Object.defineProperty(NEW.errorbars, 'app', {enumerable: true, configurable: true, get() { const lb = LB(); if (!lb?.MARGIN_SRC || !lb.marginRows || !lb.tree) return undefined;
+        return {sources: lb.MARGIN_SRC.map(([k, l]) => [k, i18n('📏 Moyenne et marge : {x}', {x: l.split(', ').map(x => i18n(x)).join(', ')})]),
+            fill: async (spec, key) => { const src = lb.MARGIN_SRC.find(s => s[0] === key); if (!src) throw new Error(i18n('Données inconnues.')); const {w, c, p, wl} = src[2];
+                const tr = await lb.tree(), start = Number(window.LCNDA_APP?.state?.bootstrap?.startPersonId) || tr.people.find(x => x.start)?.id || tr.people[0]?.id;
+                const out = lb.marginRows(tr, p === 'anc' ? lb.walk(tr, start, true) : null, w, c, 25);
+                if (!out.length) throw new Error(i18n('Pas assez de personnes datées (au moins 3 par période).'));
+                spec.rows = out.map(r => ({label: `${r.label}–${Number(r.label) + 24}`, value: r.s0, low: r.s1, high: r.s2}));
+                spec.o = {...(spec.o || {}), unit: i18n('ans'), title: i18n('{x} : moyenne et marge', {x: i18n(wl)}), subtitle: i18n(c === 'ci95' ? 'Marge : intervalle de confiance à 95 % de la moyenne, par quart de siècle de naissance' : 'Marge : un écart-type de part et d’autre, par quart de siècle de naissance')};
+                return spec; }}; }, set(v) { Object.defineProperty(NEW.errorbars, 'app', {value: v, writable: true, enumerable: true, configurable: true}); }});
     // les prix : les « 🌳 Des données de mon arbre » des chandeliers (heritage-diagram-graphique.js), lus au moment où on les demande
     for (const k of ['ohlc', 'kagi', 'pnf']) { let own; Object.defineProperty(NEW[k], 'app', {enumerable: true, configurable: true, get: () => own || K.candles?.app, set: v => { own = v; }}); }
     for (const [k, kind] of Object.entries(NEW)) { if (!K[k]) K[k] = kind; }

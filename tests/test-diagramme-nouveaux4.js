@@ -93,6 +93,16 @@ const sandbox = async () => {
         const s1 = rects.slice(0, 3).map(r => r.h); assert.ok(s1[0] > s1[2] && s1[2] > s1[1], 'hauteurs ∝ valeurs (30 > 25 > 8)');
     });
 
+    await t('barres d’erreur : « Des données de mon arbre » = âge au décès / mariage / 1er enfant, moyenne et marge par quart de siècle', async () => {
+        const app = R.KINDS.errorbars.app; assert.ok(app && app.sources.length >= 2, 'au moins deux choix');
+        assert.deepEqual([...app.sources.map(s => s[0])], [...ext.diagramLotB.MARGIN_SRC.map(s => s[0])]);
+        const real = ext.diagramLotB; ext.diagramLotB = { ...real, tree: async () => ({ people: [{ id: 1, start: true }] }), walk: () => new Set([1]),
+            marginRows: () => [{ label: '1700', s0: '52.5', s1: '40', s2: '65', n: '12' }, { label: '1725', s0: '55', s1: '45', s2: '66', n: '8' }] };
+        try { const s = await R.KINDS.errorbars.app.fill({ kind: 'errorbars', o: {} }, 'lb:death:sd:anc');
+            assert.deepEqual(J(s.rows), [{ label: '1700–1724', value: '52.5', low: '40', high: '65' }, { label: '1725–1749', value: '55', low: '45', high: '66' }]);
+            assert.match(s.o.title, /Âge au décès/); const g = groups(R.svg(s, 600), 'data-n4-eb'); assert.deepEqual(g.map(x => [num(x.a.v), num(x.a.lo), num(x.a.hi)]), [[52.5, 40, 65], [55, 45, 66]]);
+        } finally { ext.diagramLotB = real; }
+    });
     /* ┤ OHLC */
     await t('OHLC : trait du plus bas au plus haut, ouverture à gauche, clôture à droite, couleur selon hausse / baisse', () => {
         const rows = [{ label: '1770', open: 10, close: 14, low: 10, high: 14 }, { label: '1771', open: 14, close: 11, low: 9, high: 15 }];
@@ -233,13 +243,17 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
                 for (const k of KINDS) assert.equal(found.out[k], true, k + ' : une tuile avec sa vignette');
                 await noSide(); await shot('galerie');
             });
-            for (const k of KINDS) await t(`navigateur : ${k} — l’éditeur s’ouvre avec l’exemple dessiné, réglages lisibles (${label})`, async () => {
+            for (const k of KINDS) await t(`navigateur : ${k} — l’éditeur s’ouvre avec l’exemple dessiné, réglages, « Depuis l’app » (≥ 2 choix) (${label})`, async () => {
                 await closeAll(p); await p.evaluate(kind => window.LCNDA_EXT.openDiagramEditor(null, { kind }), k);
                 const mark = { errorbars: 'data-n4-eb', ohlc: 'data-n4-ohlc', kagi: 'data-n4-kagi', pnf: 'data-n4-pf' }[k];
                 await p.waitForSelector(`[data-dg-preview] svg [${mark}]`, { timeout: 20000 });
                 const html = await p.$eval('[data-dg-preview]', e => e.innerHTML); assert.doesNotMatch(html, /Dessin impossible|NaN/);
                 await noSide(); await shot(k);
                 await p.click('[data-dg-tab="opts"]'); await p.waitForSelector('[data-opt]'); await noSide();
+                // « Depuis l'app » : « Graphique » avec au moins deux choix (comme chaque type : tests/test-verif-demandes.js)
+                await p.click('dialog[open].h-dg-dlg [data-dg-tab="app"]');
+                await p.waitForFunction(() => [...document.querySelectorAll('dialog[open] .h-dg-side label')].some(l => /^Graphique/.test(l.textContent.trim()) && [...(l.querySelector('select')?.options || [])].filter(o => o.value && !o.disabled).length >= 2), null, { timeout: 8000 });
+                await noSide();
                 await closeAll(p);
             });
             await t(`navigateur : aucune erreur JavaScript (${label})`, () => assert.deepEqual(errors, []));

@@ -83,7 +83,11 @@
         const at = label => { const l = str(label, 120); if (!l) return null; if (!memo.has(l)) memo.set(l, GC.placeOf(spec, l, list)); const p = memo.get(l); if (!p && unknown.size < 30) unknown.add(l.slice(0, 40)); return p ? [p[0], p[1], nameOf(p[2] || l)] : null; };
         return {at, unknown};
     }
-    const foot = (lines, y, fs) => { let svg = '', h = 0; lines.filter(Boolean).forEach(([s, o2 = {}]) => { svg += T(0, y + h + fs * .9, s, {size: fs * (o2.size || .8), fill: o2.fill || '#444', weight: o2.weight || 400}); h += fs * (o2.gap || 1.25); }); return {svg, h: h ? h + fs * .4 : 0}; };
+    /** les lignes sous la carte, coupées aux espaces pour tenir dans la largeur (téléphone compris) */
+    const wrap = (s, max) => { const out = []; let cur = ''; String(s).split(' ').forEach(w => { if (cur && (cur + ' ' + w).length > max) { out.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; }); if (cur) out.push(cur); return out; };
+    const foot = (lines, y, fs, W = 900) => { let svg = '', h = 0; lines.filter(l => l && l[0]).forEach(([s, o2 = {}]) => { const size = fs * (o2.size || .8);
+        wrap(s, Math.max(24, Math.floor(W / (size * .56)))).forEach(part => { svg += T(0, y + h + fs * .9, part, {size, fill: o2.fill || '#444', weight: o2.weight || 400}); h += Math.max(size * 1.3, fs * (o2.gap || 1.25) * size / (fs * .8)); }); });
+        return {svg, h: h ? h + fs * .4 : 0}; };
     const NEW = {};
     const add = (k, kind) => { NEW[k] = kind; if (!K[k]) K[k] = {group: 'Cartes', resolve, afterDraw: P2.H.afterDraw, logExport: true, ...kind}; };
     const POP = [['all', 'Toute ma base'], ['anc', 'Mes ancêtres'], ['pat', 'Ma branche paternelle (côté père)'], ['mat', 'Ma branche maternelle (côté mère)']];
@@ -136,7 +140,7 @@
             const hk = rows(spec).flatMap(r => [r.hk, r.wk]).filter(Boolean), nr = hk.filter(k => k === 'resi').length, nb = hk.filter(k => k === 'birth').length;
             if (hk.length) lines.push([i18n('Lieux pris : domicile avant le mariage pour {a}, lieu de naissance pour {b}.', {a: pl(nr, 'personne'), b: pl(nb, 'personne')}), {fill: '#666', size: .72}]);
             const skipped = rows(spec).length - all.length; if (skipped > 0) lines.push([i18n('{n} sans les deux lieux : pas dessinés.', {n: pl(skipped, 'couple')}), {fill: '#666', size: .72}]);
-            const f = foot(lines, H, fs); svg += f.svg; H += f.h;
+            const f = foot(lines, H, fs, w); svg += f.svg; H += f.h;
         }
         if (L.unknown.size && o.showMissing !== false) { svg += missing([...L.unknown], H, fs, spec); H += fs * 1.5; }
         if (!rows(spec).length) svg += emptyMsg(w, h, fs, 'Prends les mariages de ta généalogie (« Depuis l’app »).');
@@ -161,7 +165,7 @@
         }),
     };
     const marSample = () => { const plan = [['Naves', 'Naves', 1712], ['Naves', 'Seilhac', 1725], ['Tulle', 'Naves', 1748], ['Gimel', 'Tulle', 1760], ['Seilhac', 'Chamboulive', 1771], ['Naves', 'Tulle', 1789],
-        ['Tulle', 'Tulle', 1805], ['Tulle', 'Uzerche', 1822], ['Naves', 'Brive', 1838], ['Meymac', 'Ussel', 1851], ['Tulle', 'Égletons', 1866], ['Tulle', 'Limoges', 1884], ['Brive', 'Paris', 1902], ['Tulle', 'Clermont-Ferrand', 1921], ['Brive', 'Bordeaux', 1935]];
+        ['Tulle', 'Tulle', 1805], ['Tulle', 'Uzerche', 1822], ['Naves', 'Brive', 1838], ['Meymac', 'Ussel', 1851], ['Tulle', 'Égletons', 1866], ['Tulle', 'Limoges', 1884], ['Brive', 'Aurillac', 1902], ['Tulle', 'Clermont-Ferrand', 1921], ['Ussel', 'Limoges', 1935]];
         return plan.map(([a, b, y], i) => ({label: sp(b), from: sp(a), to: sp(b), date: String(y), hk: i % 3 ? 'resi' : 'birth', wk: 'birth', husband: who(i * 2), wife: who(i * 2 + 1)})); };
     add('marriagemap', {icon: '💍', label: 'Carte des mariages (jusqu’où on allait chercher son conjoint)', render: GC.remember(marriagemap), legend: 'bottom', time: timeOf(100, {yearKey: 'date'}),
         grids: [{key: 'rows', label: 'Les couples (un par ligne)', cols: [C('from', 'Lieu de l’époux'), C('to', 'Lieu de l’épouse'), C('date', 'Année du mariage', 'text', {ph: '1850'}), C('husband', 'Époux'), C('wife', 'Épouse'), C('label', 'Lieu du mariage')]}],
@@ -182,7 +186,7 @@
         const hs = [[1, i18n('1 h')], [day / 2, i18n('½ journée')], [day, i18n('1 journée')], [day * 2, i18n('2 jours')], [day * 4, i18n('4 jours')]];
         return {mode, year, day, speed, fallback, rings: hs.map(([hh, label]) => ({h: hh, label, km: hh * speed}))};
     }
-    const hoursText = (hh, day) => (hh < 1 ? i18n('{n} min', {n: String(Math.max(1, Math.round(hh * 60)))}) : hh < day ? i18n('{n} h', {n: fmt(Math.round(hh * 2) / 2)}) : i18n('{n} jours de route', {n: fmt(Math.round(hh / day * 2) / 2)}));
+    const hoursText = (hh, day) => (hh * 60 < 1 ? i18n('sur place') : hh < 1 ? i18n('{n} min', {n: String(Math.max(1, Math.round(hh * 60)))}) : hh < day ? i18n('{n} h', {n: fmt(Math.round(hh * 2) / 2)}) : i18n('{n} jours de route', {n: fmt(Math.round(hh / day * 2) / 2)}));
     const POSTE_MEMO = new Map();
     /** de 1632 à 1850 : le plus court chemin sur les routes de poste de l'année (Dijkstra de app-lot-o-core.js), à cheval jusqu'au relais */
     function posteFor(P, year, org) {
@@ -244,7 +248,7 @@
         if (note) lines.push([note, {size: .74, fill: '#a5552a'}]);
         if (o.table !== false && org && timed.length) lines.push([timed.filter(x => x.t).slice(0, 10).map(x => `${x.p[2]} ${hoursText(x.t.h, R.day)}`).join(' · '), {size: .72, fill: '#333'}]);
         if (net) lines.push([i18n('Routes de poste : Verdier, Giraud, Mimeur, Bretagnolle (2024), Zenodo — ODbL 1.0.'), {size: .66, fill: '#666'}]);
-        const f = foot(lines, H, fs); svg += f.svg; H += f.h;
+        const f = foot(lines, H, fs, w); svg += f.svg; H += f.h;
         if (L.unknown.size && o.showMissing !== false) { svg += missing([...L.unknown], H, fs, spec); H += fs * 1.5; }
         if (!org) svg += emptyMsg(w, h, fs, 'Choisis le village de départ (Réglages) ou prends les lieux de ta généalogie (« Depuis l’app »).');
         const legend = R.rings.map((g, i) => ({label: `${g.label} · ${fmt(Math.round(g.km))} km`, color: RING_COL[i]})).concat([{label: i18n('Plus loin'), color: '#7a7f88'}]);
@@ -332,7 +336,7 @@
         else lines.push([i18n('Frontières de {y} : CShapes 2.0 et CShapes-Europe (ETH Zürich, CC BY-NC-SA 4.0), tracé simplifié.', {y: String(Y)}) + (Y < 1886 ? ' ' + i18n('Avant 1886 : l’Europe seulement.') : ''), {size: .7, fill: '#555'}]);
         const out = shown.filter(x => !x.t).length;
         if (evs.length) lines.push([i18n('{n} montrés ({w}) ; {k} hors des frontières connues.', {n: pl(shown.length, 'événement'), w: win === 'all' ? i18n('toutes les dates') : win === 'upto' ? i18n('jusqu’en {y}', {y: String(Y)}) : i18n('à {k} ans près', {k: String(Number(win || 25))}), k: String(out)}), {size: .74, fill: '#444'}]);
-        const f = foot(lines, H, fs); svg += f.svg; H += f.h;
+        const f = foot(lines, H, fs, w); svg += f.svg; H += f.h;
         if (L.unknown.size && o.showMissing !== false) { svg += missing([...L.unknown], H, fs, spec); H += fs * 1.5; }
         if (!evs.length) svg += emptyMsg(w, h, fs, 'Prends les événements de ta généalogie (« Depuis l’app »).');
         const legend = order.map(k => ({label: `${n.get(k).name} · ${n.get(k).n}`, color: colOf(k)})).concat(out ? [{label: `${i18n('Hors des frontières connues')} · ${out}`, color: '#9a9a9a'}] : []);
@@ -401,7 +405,7 @@
             lines.push([i18n('{p} % des événements placés sont prouvés, {q} % sans source.', {p: String(Math.round(S.counts.proved / total * 100)), q: String(Math.round(S.counts.unsourced / total * 100))}), {size: .76}]);
             lines.push([i18n('Prouvé : acte cité ou dossier de preuve · Probable : source secondaire, ou fiabilité « certain » ou « déduit » · Supposé : source peu sûre, date estimée ou « doute » · Sans source : rien de cité.'), {size: .64, fill: '#666'}]);
         }
-        const f = foot(lines, H, fs); svg += f.svg; H += f.h;
+        const f = foot(lines, H, fs, w); svg += f.svg; H += f.h;
         if (L.unknown.size && o.showMissing !== false) { svg += missing([...L.unknown], H, fs, spec); H += fs * 1.5; }
         if (!rows(spec).length) svg += emptyMsg(w, h, fs, 'Prends les événements et leurs sources (« Depuis l’app »).');
         const legend = LV.map(l => ({label: `${i18n(l[1])} · ${S.counts[l[0]]}`, color: l[2]})).concat(S.fragile.length ? [{label: i18n('Lieu fragile (entouré)'), color: '#d7301f', type: 'dash'}] : []);
@@ -465,14 +469,15 @@
         const F = frame(spec, W, fs, pts.length ? pts : list.flatMap(x => [[x.a[0], x.a[1]], [x.b[0], x.b[1]]])); if (F.wait) return F.wait;
         const {pr, w, h} = F, maxN = Math.max(1, ...A0.shown.map(e => e.n)), wmax = clamp(w / 45, 4, 22) * clamp(num(o.lineW) || 1, .3, 3);
         const byFrom = opt(o, 'color', '') === 'from', zc = new Map(), colOf = e => { if (!byFrom) return color(o.lineColor, '#b2182b'); if (!zc.has(e.from.id)) zc.set(e.from.id, FLOW_COL[zc.size % FLOW_COL.length]); return zc.get(e.from.id); };
-        const uid = 'p4f' + Math.random().toString(36).slice(2, 7), cols = [...new Set(A0.shown.map(colOf))], arrow = opt(o, 'arrow', '') !== 'none';
-        let svg = `<g data-c2-total="${list.length}"></g>` + F.open + (arrow ? `<defs>${cols.map((c, i) => `<marker id="${uid}m${i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}</defs>` : '') + '<g class="p4-flows">';
+        const uid = 'p4f' + Math.random().toString(36).slice(2, 7), arrow = opt(o, 'arrow', '') !== 'none', widthOf = e => Math.max(1, wmax * e.n / maxN);
+        // une flèche par trait, à sa couleur, de taille bornée (un trait épais ne fait pas une flèche géante)
+        let svg = `<g data-c2-total="${list.length}"></g>` + F.open + (arrow ? `<defs>${A0.shown.map((e, i) => { const s0 = clamp(widthOf(e) * 1.6 + 5, 7, 22); return `<marker id="${uid}m${i}" viewBox="0 0 10 10" refX="7" refY="5" markerUnits="userSpaceOnUse" markerWidth="${r1(s0)}" markerHeight="${r1(s0)}" orient="auto"><path d="M0,0L10,5L0,10z" fill="${colOf(e)}"/></marker>`; }).join('')}</defs>` : '') + '<g class="p4-flows">';
         [...A0.shown].reverse().forEach(e => {
             const [x1, y1] = pr.p(e.from.lon, e.from.lat), [x2, y2] = pr.p(e.to.lon, e.to.lat); if (!Number.isFinite(x1) || !Number.isFinite(x2)) return;
-            const wd = Math.max(1, wmax * e.n / maxN), c = colOf(e), lab = `${e.from.name} → ${e.to.name} : ${pl(e.n, 'personne')}`;
+            const wd = widthOf(e), c = colOf(e), lab = `${e.from.name} → ${e.to.name} : ${pl(e.n, 'personne')}`;
             // le trait s'arrête un peu avant le point d'arrivée, pour que la flèche se voie
             const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1, cut = Math.min(len * .25, 6 + wd), ex = x2 - dx / len * cut, ey = y2 - dy / len * cut;
-            svg += `<path data-p4-flow="${esc(e.from.id + '→' + e.to.id)}" data-n="${e.n}" d="${curve(x1, y1, ex, ey, .2)}" fill="none" stroke="${c}" stroke-width="${r2(wd)}" stroke-opacity=".78" stroke-linecap="round"${arrow ? ` marker-end="url(#${uid}m${cols.indexOf(c)})"` : ''}>${tip(lab)}</path>`;
+            svg += `<path data-p4-flow="${esc(e.from.id + '→' + e.to.id)}" data-n="${e.n}" d="${curve(x1, y1, ex, ey, .2)}" fill="none" stroke="${c}" stroke-width="${r2(wd)}" stroke-opacity=".78" stroke-linecap="round"${arrow ? ` marker-end="url(#${uid}m${A0.shown.indexOf(e)})"` : ''}>${tip(lab)}</path>`;
         });
         const nodes = new Map(); A0.shown.forEach(e => { [[e.from, 'out'], [e.to, 'in']].forEach(([z, k]) => { const x = nodes.get(z.id) || {z, out: 0, in: 0}; x[k] += e.n; nodes.set(z.id, x); }); });
         [...nodes.values()].sort((a, b) => (b.out + b.in) - (a.out + a.in)).forEach((x, i) => { const [cx, cy] = pr.p(x.z.lon, x.z.lat); if (!Number.isFinite(cx)) return;
@@ -481,10 +486,10 @@
         svg += '</g>' + F.close;
         let H = h; const lines = [];
         if (list.length) {
-            lines.push([i18n('{a} montrés sur {b} ; {c} dans la légende ; {d} restés dans la même zone.', {a: String(A0.shown.length), b: String(A0.all.length), c: pl(A0.rest.n, 'personne'), d: pl(A0.inside, 'personne')}), {size: .76}]);
+            lines.push([i18n('{a} flux dessinés sur {b}. Sans changer de zone : {d}.', {a: String(A0.shown.length), b: String(A0.all.length), d: pl(A0.inside, 'personne')}), {size: .76}]);
             lines.push([i18n('Épaisseur proportionnelle au nombre de personnes. D’où à où : le lieu de naissance, puis le lieu du décès (ou le dernier domicile).'), {size: .68, fill: '#666'}]);
         }
-        const f = foot(lines, H, fs); svg += f.svg; H += f.h;
+        const f = foot(lines, H, fs, w); svg += f.svg; H += f.h;
         if (L.unknown.size && o.showMissing !== false) { svg += missing([...L.unknown], H, fs, spec); H += fs * 1.5; }
         if (!rows(spec).length) svg += emptyMsg(w, h, fs, 'Prends les déplacements de ta généalogie (« Depuis l’app »).');
         else if (!A0.all.length) svg += emptyMsg(w, h, fs, 'Aucun déplacement d’une zone à une autre pour ce choix.');
@@ -554,9 +559,9 @@
             svg += `<g class="p4-bar"><rect x="${x0}" y="${r1(yy - 2)}" width="${r1(x1 - x0)}" height="4" rx="2" fill="#000" fill-opacity=".15"/><rect x="${x0}" y="${r1(yy - 2)}" width="${r1((x1 - x0) * k)}" height="4" rx="2" fill="#c2185b"/><circle cx="${r1(x0 + (x1 - x0) * k)}" cy="${r1(yy)}" r="5" fill="#c2185b" stroke="#fff" stroke-width="1.4"/></g>` + T(x0, yy - 10, String(a), {size: fs * .7, fill: '#333', halo: 'rgba(255,255,255,.85)'}) + T(x1, yy - 10, String(b), {size: fs * .7, anchor: 'end', fill: '#333', halo: 'rgba(255,255,255,.85)'}); }
         svg += F.close;
         let H = h;
-        const lines = [[Y === null ? (Number.isFinite(a) ? i18n('État final : {n}, de {a} à {b}. Avec ▶ (sous l’aperçu), les événements apparaissent année après année.', {n: pl(all.length, 'événement'), a: String(a), b: String(b)}) : '') : i18n('En {y} : {n} déjà arrivés.', {y: String(Math.round(Y)), n: pl(shown.length, 'événement')}), {size: .76}]];
-        const f = foot(lines, H, fs); svg += f.svg; H += f.h;
-        if (L.unknown.size && o.showMissing !== false && Y === null) { svg += missing([...L.unknown], H, fs, spec); H += fs * 1.5; }
+        const lines = [[Y === null ? (Number.isFinite(a) ? i18n('État final : {n}, de {a} à {b}.', {n: pl(all.length, 'événement'), a: String(a), b: String(b)}) : '') : i18n('En {y} : {n} déjà arrivés.', {y: String(Math.round(Y)), n: pl(shown.length, 'événement')}), {size: .76}]];
+        const f = foot(lines, H, fs, w); svg += f.svg; H += f.h;
+        if (L.unknown.size && o.showMissing !== false) { svg += missing([...L.unknown], H, fs, spec); H += fs * 1.5; }
         if (!all.length) svg += emptyMsg(w, h, fs, 'Prends les événements de ta généalogie (« Depuis l’app »).');
         const present = WHAT.filter(x => all.some(e => e.k === x[0])), legend = present.map(x => ({label: `${i18n(x[1])} · ${shown.filter(e => e.k === x[0]).length}`, color: x[2]}));
         return {h: H, svg, legend, geo: F.geo, desc: Number.isFinite(a) ? i18n('Carte animée : {n}, de {a} à {b}.', {n: pl(all.length, 'événement'), a: String(a), b: String(b)}) : i18n('Carte animée : {n}.', {n: pl(all.length, 'événement')})};
@@ -623,8 +628,8 @@
         bar._api = api;
     }
     const animSample = () => { const out = []; const plan = [['Naves', 1702, 'naissance'], ['Naves', 1726, 'mariage'], ['Seilhac', 1731, 'naissance'], ['Naves', 1758, 'décès'], ['Tulle', 1761, 'naissance'], ['Tulle', 1785, 'mariage'], ['Gimel', 1790, 'naissance'],
-        ['Tulle', 1812, 'décès'], ['Brive', 1816, 'naissance'], ['Brive', 1840, 'mariage'], ['Ussel', 1846, 'naissance'], ['Meymac', 1851, 'domicile'], ['Limoges', 1872, 'mariage'], ['Brive', 1880, 'décès'], ['Paris', 1896, 'naissance'], ['Paris', 1921, 'mariage'],
-        ['Clermont-Ferrand', 1934, 'domicile'], ['Bordeaux', 1948, 'décès'], ['Tulle', 1772, 'naissance'], ['Égletons', 1866, 'naissance'], ['Uzerche', 1801, 'mariage'], ['Argentat', 1830, 'décès']];
+        ['Tulle', 1812, 'décès'], ['Brive', 1816, 'naissance'], ['Brive', 1840, 'mariage'], ['Ussel', 1846, 'naissance'], ['Meymac', 1851, 'domicile'], ['Limoges', 1872, 'mariage'], ['Brive', 1880, 'décès'], ['Limoges', 1896, 'naissance'], ['Clermont-Ferrand', 1921, 'mariage'],
+        ['Clermont-Ferrand', 1934, 'domicile'], ['Aurillac', 1948, 'décès'], ['Tulle', 1772, 'naissance'], ['Égletons', 1866, 'naissance'], ['Uzerche', 1801, 'mariage'], ['Argentat', 1830, 'décès']];
         plan.forEach(([p, y, wh], i) => out.push({label: sp(p), date: String(y), what: wh, name: who(i)})); return out; };
     add('animmap', {icon: '🎞', label: 'Carte animée (les événements apparaissent année après année)', render: GC.remember(animmap), legend: 'bottom', time: animTime, afterDraw: animAfterDraw,
         grids: [{key: 'rows', label: 'Les événements (un par ligne)', cols: [C('label', 'Lieu (« Tulle », « Tulle 45.27, 1.77 »)'), C('date', 'Date ou année', 'text', {ph: '1850'}), C('what', 'Événement (naissance, mariage, décès, domicile)'), C('name', 'Personne')]}],

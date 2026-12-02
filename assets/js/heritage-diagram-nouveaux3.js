@@ -489,5 +489,14 @@
         if (!AN.resolve) AN.resolve = async spec => { const s = clone(spec); const img = str(s.o?.img, 300); if (img) s.__img = await imgData(img); return s; };
         if (!AN.afterDraw) AN.afterDraw = placer;
     }
+    // « Graphique » en tête de « Partir des données » : des points de départ tout prêts (heritage-diagram-graphique.js)
+    const PRESETS = {
+        dataplan: [['Les ancêtres sur 3 générations (parents, grands-parents)', {'[data-dn3="gens"]': '3'}], ['Les ancêtres sur 4 générations', {'[data-dn3="gens"]': '4'}], ['Les ancêtres sur 5 générations', {'[data-dn3="gens"]': '5'}]],
+        radialstack: [['Mes ancêtres sur 4 générations, côté père et côté mère', {'[data-dn3="gens"]': '4'}], ['Sur 6 générations', {'[data-dn3="gens"]': '6'}], ['Sur 8 générations', {'[data-dn3="gens"]': '8'}]],
+        sunhier: [['Les lieux : pays › région › département › commune', {'[data-dn3="h"]': 'places', '[data-dn3="count"]': ''}], ['Les lieux, chaque événement compté', {'[data-dn3="h"]': 'places', '[data-dn3="count"]': 'events'}],
+            ['Les métiers : secteur › métier', {'[data-dn3="h"]': 'trades', '[data-dn3="count"]': ''}], ['Les sources : sorte › dépôt › cote', {'[data-dn3="h"]': 'sources', '[data-dn3="count"]': ''}], ['Les patronymes : initiale › nom › variante', {'[data-dn3="h"]': 'names', '[data-dn3="count"]': ''}]],
+    };
+    const panels = () => { const P = ext.diagramGraphique?.PANELS; if (!P) return false; Object.entries(PRESETS).forEach(([k, v]) => { if (!P[k]) P[k] = v; }); return true; };
+    if (!panels() && typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', panels, {once: true});
     ext.diagramNouveaux3 = {KINDS: Object.keys(KINDS), planModel, ringModel, sunTree, sunLayout, fieldOf, statusOf, branchOf, okData, planResolve};
 })();

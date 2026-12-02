@@ -175,7 +175,7 @@ const sandbox = async () => {
         assert.ok(!flows.some(f => f === 'd19→d19'), 'dans la même zone : pas de trait');
         const order = ns.map((n, i) => [n, ws[i]]).sort((a, b) => a[0] - b[0]); for (let i = 1; i < order.length; i++) assert.ok(order[i][1] >= order[i - 1][1], 'plus de personnes, trait plus épais');
         const maxW = Math.max(...ws); ns.forEach((n, i) => { if (ws[i] > 1.01) near(ws[i] / maxW, n / 14, .02, 'épaisseur proportionnelle'); });
-        assert.match(svg, /marker-end="url\(#p4f[a-z0-9]+m0\)"/, 'flèches'); assert.match(svg, /restés dans la même zone/);
+        assert.match(svg, /marker-end="url\(#p4f[a-z0-9]+m0\)"/, 'flèches'); assert.match(svg, /flux dessinés sur \d+\. Sans changer de zone : \d+ personnes/);
         const top3 = await draw('flowsmap', {...s0, o: {...s0.o, top: '3'}}); assert.equal(attrs(top3, /data-p4-flow="([^"]+)"/g).length, 3); assert.match(top3, /\+ \d+ autres flux, pas dessinés · \d+ personnes/);
         const pays = await draw('flowsmap', {...s0, o: {...s0.o, level: 'pays'}}); assert.match(pays, /Aucun déplacement d’une zone à une autre/, 'tout en France : rien entre pays');
         const reg = await draw('flowsmap', {...s0, o: {...s0.o, level: 'reg'}}); assert.ok(attrs(reg, /data-p4-flow="([^"]+)"/g).every(f => /^r\S+→r\S+$/.test(f)), 'par région');
