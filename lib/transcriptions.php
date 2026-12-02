@@ -437,7 +437,8 @@ function save_act_transcription(PDO $pdo, array $data): array
         if (!$c->fetchColumn()) { if (empty($data['restore'])) { throw new RuntimeException('Image de l’acte introuvable.'); } $mediaId = 0; } }
     $kind = in_array($data['kind'] ?? '', TRANSCRIPTION_KINDS, true) ? $data['kind'] : 'apreciser'; // « À préciser », comme l'Atelier
     $oldMedia = 0;
-    if ($id) { $om = $pdo->prepare('SELECT media_id FROM act_transcriptions WHERE id=?'); $om->execute([$id]); $oldMedia = (int) $om->fetchColumn(); }
+    $oldBody = '';
+    if ($id) { $om = $pdo->prepare('SELECT media_id, COALESCE(body, \'\') FROM act_transcriptions WHERE id=?'); $om->execute([$id]); $orow = $om->fetch(PDO::FETCH_NUM) ?: [0, '']; $oldMedia = (int) $orow[0]; $oldBody = (string) $orow[1]; }
     $title = mb_substr(safe_text($data['title'] ?? ''), 0, 200) ?: 'Acte sans titre';
     $body = str_replace("\0", '', (string) (is_scalar($data['body'] ?? '') ? ($data['body'] ?? '') : ''));
     // 31 (audit) : un texte trop long n'est plus coupé sans rien dire
@@ -482,7 +483,7 @@ function save_act_transcription(PDO $pdo, array $data): array
     // l'ancienne image d'un acte déplacé garde son texte si elle n'a plus d'acte
     media_doc_text_sync($pdo, $mediaId);
     if ($oldMedia && $oldMedia !== $mediaId) { media_doc_text_sync($pdo, $oldMedia); }
-    act_pages_text_sync($pdo, $mediaId, $body, json_decode($json, true) ?: []); // 📑 chaque autre page reçoit son morceau du texte
+    act_pages_text_sync($pdo, $mediaId, $body, json_decode($json, true) ?: [], $oldBody); // 📑 chaque autre page reçoit son morceau du texte
     act_version_on_save($pdo, $id, $body, is_array($data['data'] ?? null) ? $data['data'] : [], !empty($data['auto'])); // 🕘 une version à chaque enregistrement (si le texte a changé)
     if (!empty($data['restore'])) { $pdo->prepare('DELETE FROM act_transcription_deleted WHERE act_id=?')->execute([$id]); } // ↶ Annuler : ses versions restent
     log_change($pdo, 'meta', 0, 'update', 'Transcription d’acte enregistrée : ' . $title);
@@ -732,7 +733,20 @@ function act_page_owner(PDO $pdo, int $mediaId): int
  * media.transcription (la recherche, la visionneuse, la page du document la lisent). Jamais d'écrasement : un texte de la page
  * qui n'est pas déjà dans l'acte reste tel quel (l'Atelier le reprend à la prochaine ouverture).
  */
-function act_pages_text_sync(PDO $pdo, int $mediaId, string $body, array $data): void
+/** toutes les lignes (non vides) de $part sont des lignes de $all : un morceau de l'acte dont des lignes ont changé de page */
+function act_lines_all_in(string $part, string $all): bool
+{
+    $have = []; foreach (explode("\n", $all) as $l) { $l = trim($l); if ($l !== '') { $have[$l] = true; } }
+    $n = 0; foreach (explode("\n", $part) as $l) { $l = trim($l); if ($l === '' || $l === '———') { continue; } if (!isset($have[$l])) { return false; } $n++; }
+    return $n > 0;
+}
+
+/**
+ * 📑 Chaque autre page (sans acte à elle) reçoit son morceau du texte. Un texte de page qui ne vient pas de l'acte (écrit dans la
+ * visionneuse) est gardé ; celui qui venait de l'acte (dans le texte d'avant, $oldBody) suit le nouveau texte, même quand des lignes ont
+ * changé de page (sinon l'Atelier, à la réouverture, croyait ce vieux morceau écrit à part et le remettait : un doublon qui revenait).
+ */
+function act_pages_text_sync(PDO $pdo, int $mediaId, string $body, array $data, string $oldBody = ''): void
 {
     $pages = is_array($data['pages'] ?? null) ? array_map('intval', $data['pages']) : [];
     if (count($pages) < 2) { return; }
@@ -745,7 +759,9 @@ function act_pages_text_sync(PDO $pdo, int $mediaId, string $body, array $data):
         $own->execute([$mid]); if ((int) $own->fetchColumn()) { continue; }
         $cur->execute([$mid]); $was = $cur->fetchColumn(); if ($was === false) { continue; }
         $was = trim(str_replace("\r\n", "\n", (string) $was)); $text = trim($seg[$i]);
-        if ($was === $text || ($was !== '' && !str_contains($flat, $was))) { continue; }
+        $oldFlat = str_replace("\r\n", "\n", $oldBody);
+        if ($was === $text) { continue; }
+        if ($was !== '' && !str_contains($flat, $was) && ($oldFlat === '' || !str_contains($oldFlat, $was)) && !act_lines_all_in($was, $flat)) { continue; }
         $put->execute([$text, $mid]);
     }
 }

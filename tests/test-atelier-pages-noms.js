@@ -289,6 +289,32 @@ echo json_encode(['ok' => 1, 'clean' => txpn_clean_extra(['noms' => [
             await closeAct();
         });
 
+        await t('📑 « Mettre dans la Page 1 », Enregistrer, rouvrir : pas de doublon (l’autre page suit le nouveau texte) ; supprimer à la main reste supprimé', async () => {
+            await openAct(2);
+            assert.equal(await body(), '\n' + MK(2) + '\n' + P2 + '\n' + P1);
+            await save(); // la page 2 (feuillet 4) reçoit son morceau : la page 2 puis la page 1
+            await p.evaluate(s => { const a = document.querySelector('dialog.h-tx-dlg [data-tx-body]'); a.focus(); const i = a.value.indexOf(s); a.setSelectionRange(i, a.value.length); }, P1.slice(0, 12));
+            await p.evaluate(() => { const a = document.querySelector('dialog.h-tx-dlg [data-tx-body]'), r = a.getBoundingClientRect(); a.dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, cancelable: true, clientX: r.x + 60, clientY: r.bottom - 30})); }); await sleep(300);
+            await pickMenu('Mettre dans la Page 1'); await sleep(700);
+            assert.equal(await body(), P1 + '\n' + MK(2) + '\n' + P2);
+            await save(); await closeAct(); await openAct(2);
+            const b = await body(); assert.equal(b, P1 + '\n' + MK(2) + '\n' + P2, 'rouvert sans doublon : ' + JSON.stringify(b)); assert.ok(!b.includes('———'));
+            // un vieux doublon supprimé à la main : il ne revient pas
+            await p.evaluate(v => { const a = document.querySelector('dialog.h-tx-dlg [data-tx-body]'); a.value = v; a.dispatchEvent(new Event('input', {bubbles: true})); }, P1 + '\n' + MK(2) + '\n' + P2 + '\n———\n' + P2 + '\n' + P1);
+            await save();
+            await p.evaluate(v => { const a = document.querySelector('dialog.h-tx-dlg [data-tx-body]'); a.value = v; a.dispatchEvent(new Event('input', {bubbles: true})); }, P1 + '\n' + MK(2) + '\n' + P2);
+            await save(); await closeAct(); await openAct(2);
+            assert.equal(await body(), P1 + '\n' + MK(2) + '\n' + P2, 'le doublon supprimé reste supprimé');
+            // un document déjà touché avant la correction : le vieux morceau de la page 2 (page 2 puis page 1) est encore gardé à part
+            await p.evaluate(() => window.LCNDA_APP.api('save_media_transcription', {}, {method: 'POST', body: {media_id: 4, transcription: 'a comparu Louis VIDAL, laboureur,\nlequel a déclaré la naissance.\nL’an mil huit cent douze, le trois mai,\npar-devant nous, maire de la commune,'}}));
+            await closeAct(); await openAct(2);
+            assert.match(await body(), /———/, 'le vieux morceau revient une fois (comme chez toi)');
+            await p.evaluate(v => { const a = document.querySelector('dialog.h-tx-dlg [data-tx-body]'); a.value = v; a.dispatchEvent(new Event('input', {bubbles: true})); }, P1 + '\n' + MK(2) + '\n' + P2);
+            await save(); await closeAct(); await openAct(2);
+            assert.equal(await body(), P1 + '\n' + MK(2) + '\n' + P2, 'supprimé à la main : il ne revient plus');
+            await closeAct();
+        });
+
         await t('📑 ✂ « Couper aux titres de page écrits » : un texte tapé ou lu avec « Page 2 … Page 1 … » va dans ses pages', async () => {
             await openAct(2);
             await p.evaluate(v => { const a = document.querySelector('dialog.h-tx-dlg [data-tx-body]'); a.value = v; a.dispatchEvent(new Event('input', {bubbles: true})); }, 'Page 2\nDeux\nPage 1\nUn\n' + MK(2) + '\n');
