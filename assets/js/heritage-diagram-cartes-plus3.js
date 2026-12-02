@@ -502,6 +502,19 @@
             C('zoneColor', 'Couleur des carrés sans événement', 'color', {def: ZERO}), C('showMissing', 'Signaler les lieux sans position', 'check', {def: true})],
         sample: sampleOf('tilegrid'), afterDraw: undefined}); // une grille, pas une carte : pas de cadrage à la souris
 
-    ext.diagramCartesPlus3 = {beforeafter, smallmaps, spikemap, ratemap, bivarmap, tilegrid, events, pick, breaks, classOf, terciles, BIV, GRID_DEP, GRID_EU, parsePop, popFor, rates, loadPop, sample,
+    /* ═════════ « Graphique » : des points de départ tout prêts pour « Depuis l'app » (heritage-diagram-graphique.js, chargé après) ═════════ */
+    const ALL = ['Toute ma base', {'[data-cq="group"]': 'century'}], ANC = (label, g) => [label, {'[data-cq="group"]': 'gen', '[data-cq="gens"]': g}];
+    const PRESETS = {
+        beforeafter: [ALL, ANC('Mes ancêtres, 8 générations', '8'), ANC('Le plus loin possible (14 générations)', '14')],
+        smallmaps: [ALL, ANC('Mes ancêtres, 8 générations', '8'), ANC('Le plus loin possible (14 générations)', '14')],
+        spikemap: [ALL, ANC('Mes ancêtres, 8 générations', '8'), ANC('Mes ancêtres proches (4 générations)', '4')],
+        ratemap: [ALL, ANC('Mes ancêtres, 8 générations', '8'), ANC('Le plus loin possible (14 générations)', '14')],
+        bivarmap: [ALL, ANC('Mes ancêtres, 8 générations', '8'), ANC('Le plus loin possible (14 générations)', '14')],
+        tilegrid: [ALL, ANC('Mes ancêtres, 8 générations', '8'), ANC('Mes ancêtres proches (4 générations)', '4')],
+    };
+    function presets() { const G = ext.diagramGraphique; if (G?.PANELS) Object.entries(PRESETS).forEach(([k, v]) => { if (!G.PANELS[k]) G.PANELS[k] = v; }); }
+    presets(); if (typeof document !== 'undefined' && document.readyState !== 'complete') document.addEventListener?.('DOMContentLoaded', presets); // déjà chargé, ou à la fin du chargement de la page
+
+    ext.diagramCartesPlus3 = {PRESETS, presets, beforeafter, smallmaps, spikemap, ratemap, bivarmap, tilegrid, events, pick, breaks, classOf, terciles, BIV, GRID_DEP, GRID_EU, parsePop, popFor, rates, loadPop, sample,
         setPopulation: f => { POP = parsePop(f); popErr = ''; return POP; }, KINDS: ['beforeafter', 'smallmaps', 'spikemap', 'ratemap', 'bivarmap', 'tilegrid']};
 })();
