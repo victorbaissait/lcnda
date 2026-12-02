@@ -399,6 +399,7 @@ const BUCH = {field: 'occupation', op: 'contains', value: 'bûcheron'}, KIDS3 = 
             await m.evaluate(() => window.LCNDA_EXT.openDiagramEditor(null, {kind: 'choropleth'})); await m.waitForSelector(`${D} [data-dg-preview] svg`);
             await m.click(`${D} [data-dg-tab="app"]`); await m.waitForSelector(`${D} [data-dgo-box] [data-crit-add]`);
             for (const f of ['occupation', 'children_count', 'near_place', 'trade_sector']) { await m.selectOption(`${D} [data-dgo-box] [data-crit-add]`, f); await m.waitForTimeout(120); }
+            await m.waitForFunction(d => document.querySelectorAll(`${d} [data-dgo-box] .h-lr-row`).length === 4, D, {timeout: 5000});
             const w = await m.evaluate(() => ({doc: document.documentElement.scrollWidth, rows: [...document.querySelectorAll('.h-dg-dlg [data-dgo-box] .h-lr-row')].map(r => Math.round(r.getBoundingClientRect().right)), bg: getComputedStyle(document.querySelector('.h-dg-dlg .h-lr-row')).backgroundColor}));
             assert.ok(w.doc <= 391 && w.rows.length === 4 && w.rows.every(x => x <= 391), JSON.stringify(w));
             assert.doesNotMatch(w.bg, /rgb\(255, 255, 255\)/, 'pas de ligne blanche en sombre');
@@ -462,7 +463,8 @@ const BUCH = {field: 'occupation', op: 'contains', value: 'bûcheron'}, KIDS3 = 
             await p.waitForSelector(crit('#timeline-crit'), {timeout: 15000}); await p.waitForSelector('#workspace [data-event-id]', {timeout: 15000}); await p.waitForTimeout(1500);
             const n0 = await p.$$eval('#workspace [data-event-id]', l => l.length);
             await pick('#timeline-crit', 'gender', r => p.selectOption(`${r} [data-lr="value"]`, 'female'));
-            await p.waitForFunction(n => document.querySelectorAll('#workspace [data-event-id]').length < n, n0, {timeout: 8000});
+            await p.waitForFunction(n => document.querySelectorAll('#workspace [data-event-id]').length < n, n0, {timeout: 8000})
+                .catch(async e => { throw new Error(e.message + ' ' + JSON.stringify(await p.evaluate(() => ({n: document.querySelectorAll('#workspace [data-event-id]').length, m: window.LCNDA_APP.state.module, crit: window.LCNDA_APP.state.timeline.crit, rows: document.querySelectorAll('#timeline-crit .h-lr-row').length, head: document.querySelector('#workspace .ui-ph-count')?.textContent}))) + ' n0=' + n0); });
             const pids = await p.$$eval('#workspace [data-event-id]', l => l.map(x => Number(x.dataset.personId) || 0).filter(Boolean));
             assert.ok(pids.length && pids.every(x => [2, 6, 9, 10, 12, 14].includes(x)), pids.join(','));
             assert.equal(await p.evaluate(() => window.LCNDA_APP.state.timeline.crit?.rules?.[0]?.field), 'gender');

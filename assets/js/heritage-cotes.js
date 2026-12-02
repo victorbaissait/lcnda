@@ -307,8 +307,10 @@
     /** 📚 la fiche d'une source : « 🏷 Cote… » dans son ⋯ (ouvrir ou faire la fiche de sa cote) */
     function sourceMenu(ws) {
         const page = ws?.querySelector('.lp-source'); if (!page) return;
-        const menu = page.querySelector('.ui-ph-menu'); if (!menu || menu.querySelector('[data-lc-cote-open]')) return;
-        menu.insertAdjacentHTML('afterbegin', `<button type="button" data-lc-cote-open>🏷 ${esc(T('Cote…'))}</button>`);
+        if (page.querySelector('[data-lc-cote-open]')) return;
+        const menu = page.querySelector('.page-header .ui-ph-menu'), acts = page.querySelector('.page-header .ui-ph-actions'); // dans son ⋯ s'il en a un, sinon à côté de ses boutons
+        if (menu) menu.insertAdjacentHTML('afterbegin', `<button type="button" data-lc-cote-open>🏷 ${esc(T('Cote…'))}</button>`);
+        else acts?.insertAdjacentHTML('afterbegin', `<button type="button" class="button small secondary" data-lc-cote-open>🏷 ${esc(T('Cote…'))}</button>`);
     }
     // un clic sur une 🏷 hors de la page d'une enquête : le même menu ; « 🏷 Cote… » d'une source
     document.addEventListener('click', ev => {

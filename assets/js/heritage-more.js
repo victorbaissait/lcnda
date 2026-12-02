@@ -3146,7 +3146,9 @@
         const readRow = row => { const r = cur.rules[Number(row.dataset.lrI)]; if (!r) return;
             row.querySelectorAll('[data-lr]').forEach(x => { const f = x.dataset.lr; r[f] = f === 'not' ? x.checked : f === 'values' ? [...x.selectedOptions].map(o => Number(o.value)) : ['from', 'to', 'km'].includes(f) ? (x.value === '' ? null : Number(x.value)) : x.value; }); };
         root.querySelector('[data-crit-add]')?.addEventListener('change', async e => { const field = e.target.value; e.target.value = ''; if (!field) return;
-            await critMeta().catch(() => null); snap(); cur.rules.push({field, value: CRIT_DEF[field] || '', values: []}); paint(); emit();
+            await critMeta().catch(() => null); snap(); cur.rules.push({field, value: CRIT_DEF[field] || '', values: []}); paint();
+            const nr = list.querySelector(`[data-lr-i="${cur.rules.length - 1}"]`); if (nr) readRow(nr); // la ligne telle qu'elle se lit (une relecture sans changement n'est pas une action)
+            emit();
             list.querySelector(`[data-lr-i="${cur.rules.length - 1}"] :is(input:not([type=checkbox]):not([type=hidden]), select)`)?.focus(); });
         root.addEventListener('change', e => { if (e.target.matches('[data-crit-match]')) { snap(); cur.match = e.target.value === 'any' ? 'any' : 'all'; emit(); return; }
             const row = e.target.closest('[data-lr-i]'); if (!row || !list.contains(row)) return; const was = JSON.stringify(cur); readRow(row); if (JSON.stringify(cur) === was) { typing = null; return; } // rien de changé (la case quittée) : rien à refaire
@@ -3171,7 +3173,7 @@
         const bg = document.createElement('div'); bg.className = 'h-crit-sheet-bg';
         const groups = [...sel.querySelectorAll('optgroup')].map(g => `<h4>${esc(g.label)}</h4>${[...g.querySelectorAll('option')].map(o => `<button type="button" class="h-crit-sheet-it" data-v="${esc(o.value)}">${esc(o.textContent)}</button>`).join('')}`).join('');
         bg.innerHTML = `<div class="h-crit-sheet" role="dialog" aria-modal="true" aria-label="${esc(i18n('＋ Ajouter un critère'))}"><div class="h-crit-sheet-head"><strong>${esc(i18n('＋ Ajouter un critère'))}</strong><button type="button" class="icon-button" data-x aria-label="${esc(i18n('Fermer'))}">×</button></div><div class="h-crit-sheet-list">${groups}</div></div>`;
-        document.body.append(bg);
+        (sel.closest('dialog[open]') || document.body).append(bg); // dans une fenêtre modale : à l'intérieur (le reste de la page est inerte)
         const close = (v = '') => { bg.remove(); sel.focus(); if (v) { sel.value = v; sel.dispatchEvent(new Event('change', {bubbles: true})); } };
         bg.addEventListener('click', e => { const it = e.target.closest('[data-v]'); if (it) return close(it.dataset.v); if (e.target === bg || e.target.closest('[data-x]')) close(); });
         bg.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); close(); } });

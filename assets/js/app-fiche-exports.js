@@ -9,7 +9,14 @@
  * confidentielles : masqués » remplace le nom des proches vivants (ou probablement vivants : moins de 100 ans, sans décès connu) et des
  * fiches confidentielles par « Personne vivante » / « Fiche confidentielle », sans dates. Mode consultation : toujours masqués, et ni
  * GEDCOM ni dossier complet (le serveur refuse ces exports en consultation).
- * Les fonctions qui fabriquent les fichiers n'ont pas besoin de la page : tests/test-fiche-exports.js les essaie dans Node.
+ * ⚙ « Choisir ce qu'on prend (facultatif) » : les parties de la fiche (identité, photo, biographie, événements, chronologie, métiers, lieux,
+ * famille, arbre, notes, sources, médias, recensements, enquêtes liées), leur ordre, les sortes d'événements et la période, les images ;
+ * sans choix, la sortie est exactement celle d'avant. La vie privée passe toujours avant le choix.
+ * 📤 « Ou l'envoyer dans un outil de l'app » : Traitement de texte, Présentation, Mise en page, Tableur, Livre de famille, Fiche thématique,
+ * Mon site, Studio d'animation, Montage, Panier, Tableau, et « Un autre outil… » (le menu « 📤 Envoyer vers… » commun, heritage-envoyer.js).
+ * Ces deux parties servent à TOUTES les fenêtres d'export : UI.openExportDialog({…, content}) → window.LCNDA_EXPORT_PLUS.augment (plus bas).
+ * Les fonctions qui fabriquent les fichiers n'ont pas besoin de la page : tests/test-fiche-exports.js les essaie dans Node,
+ * tests/test-export-commun.js essaie la fenêtre commune sur les autres écrans.
  */
 (function (root, factory) {
     const M = factory(root);
