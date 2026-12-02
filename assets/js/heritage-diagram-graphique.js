@@ -173,7 +173,7 @@
         timetable: [['Modèle vide à remplir', {'[data-dgm="tpl"]': 'blank'}], ['Les événements avec une heure, de la personne ouverte', {'[data-dgm="tpl"]': 'hours'}]],
         annotated: [['Modèle vide à remplir', {'[data-dgm="tpl"]': 'blank'}], ['Le portrait de la personne ouverte et ses événements', {'[data-dgm="tpl"]': 'person'}]],
     };
-    const GO = '[data-gn-go], [data-n6-go], [data-dm-go], [data-dfa-go], [data-dgm-go], [data-c2-go], [data-dac-go], [data-cp-go], [data-lotc-go], [data-dpl-go], [data-dla-go], [data-cq-go]';
+    const GO = '[data-gn-go], [data-n6-go], [data-dm-go], [data-dfa-go], [data-dgm-go], [data-c2-go], [data-dac-go], [data-cp-go], [data-lotc-go], [data-dpl-go], [data-dla-go], [data-cq-go], [data-lay-go]';
 
     /** les valeurs à poser : une fonction est appelée (personnes calculées) */
     const fire = el => { el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); };

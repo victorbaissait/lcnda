@@ -514,12 +514,18 @@
             inv: (x, y) => { const r = Math.sqrt(x * x + y * y); if (r < 1e-12) return [lam0, phi0]; const c = 2 * Math.asin(clamp(r / 2, -1, 1)), sc = Math.sin(c), cc = Math.cos(c); return [lam0 + Math.atan2(x * sc, r * cp0 * cc - y * sp0 * sc), Math.asin(clamp(cc * sp0 + y * sc * cp0 / r, -1, 1))]; }};
     }
     // un pays très large loin de l'équateur (Russie) : Lambert conique ; le monde : Equal Earth ; sinon Lambert azimutale
+    /** 🗂 un cadre imposé par la carte en couches (o.__frame = {view, proj, w, h, bare}) : chaque couche le suit tel quel */
+    const okFrame = F => !!F && typeof F === 'object' && Array.isArray(F.view) && F.view.length === 4 && F.view.every(isF) && F.view[2] > F.view[0] && F.view[3] > F.view[1] && isF(F.w) && isF(F.h) && F.w > 0 && F.h > 0;
     const autoProj = view => view[2] - view[0] > 100 && view[3] - view[1] < 50 && Math.min(Math.abs(view[1]), Math.abs(view[3])) > 30 ? 'lambert' : (view[2] - view[0] > 100 || view[3] - view[1] > 80) ? 'equalearth' : 'laea';
     const optNum = v => { if (v === '' || v == null) return NaN; const x = Number(String(v).replace(',', '.').trim()); return Number.isFinite(x) ? x : NaN; };
     /** 🧭 la projection d'une carte (spec.o) : proj (une clé connue, sinon automatique), centre (projCentre = place | values :
      *  projLon, projLat), rotation du globe (projRot). Sans réglage : la même chose qu'avant (un texte, autoProj). */
     function projOf(o, view) {
         o = o || {};
+        if (okFrame(o.__frame)) { // 🗂 carte en couches : la projection commune, et le cadre (vue, largeur, hauteur) qui va avec
+            const F = o.__frame, P = F.proj && typeof F.proj === 'object' ? F.proj : {kind: F.proj}, k = PROJ_KEYS.has(P.kind) ? P.kind : autoProj(F.view);
+            return {kind: k, lon: isF(P.lon) ? P.lon : NaN, lat: isF(P.lat) ? P.lat : NaN, rot: isF(P.rot) ? P.rot : NaN, explicit: !!P.explicit, __frame: F};
+        }
         const chosen = PROJ_KEYS.has(o.proj), kind = chosen ? o.proj : autoProj(view);
         const ctr = o.projCentre === 'place' || o.projCentre === 'values';
         const lon = ctr ? optNum(o.projLon) : NaN, lat = ctr ? optNum(o.projLat) : NaN, rot = GLOBE.has(kind) ? optNum(o.projRot) : NaN;
@@ -531,6 +537,8 @@
     const projChoices = () => [[i18n('Automatique'), [['', i18n('Automatique (selon la carte)')]]], ...PROJ_GROUPS.map((g, i) => [i18n(g), PROJS.filter(p => p[2] === i).map(p => [p[0], i18n(p[1])])])];
     /** projection ajustée à une boîte de w × h pixels (le cadrage tient en entier, centré) */
     function fitProj(spec, view, w, hMax, hAuto) {
+        // 🗂 un cadre imposé (carte en couches) : la même vue, la même taille pour toutes les couches → les mêmes pixels
+        if (spec && typeof spec === 'object' && okFrame(spec.__frame)) { const F = spec.__frame; view = F.view; w = F.w; hMax = F.h; hAuto = false; }
         const S = spec && typeof spec === 'object' ? spec : {kind: spec}, P = makeProj(S, view), pts = [], kind = String(S.kind || 'laea');
         const params = [S.lon, S.lat, S.rot].some(Number.isFinite) ? `@${[S.lon, S.lat, S.rot].map(v => (Number.isFinite(v) ? Math.round(v * 1e4) / 1e4 : '')).join(',')}` : '';
         for (let i = 0; i <= 24; i++) { const lo = view[0] + (view[2] - view[0]) * i / 24, la = view[1] + (view[3] - view[1]) * i / 24; pts.push([lo, view[1]], [lo, view[3]], [view[0], la], [view[2], la], [lo, (view[1] + view[3]) / 2]); }
@@ -609,6 +617,7 @@
     const paysView = o => { const b = loaded(levelOf(o)[1]); return paysEntry(paysOf(o))?.v || b?.view || (Array.isArray(b?.bbox) ? b.bbox : null) || MAPS.monde.view; };
     const parseView = v => { const a = String(v || '').split(/[\s,;]+/).map(Number); return a.length === 4 && a.every(Number.isFinite) && a[2] > a[0] && a[3] > a[1] ? [clamp(a[0], -180, 180), clamp(a[1], -85, 85), clamp(a[2], -180, 180), clamp(a[3], -85, 85)] : null; };
     function viewOf(o, auto = null) {
+        if (okFrame(o?.__frame)) return o.__frame.view.slice(); // 🗂 carte en couches : le cadrage commun
         const M = MAPS[mapOf(o)];
         if (o.frame === 'custom') { const v = parseView(o.view); if (v) return v; }
         if (o.frame === 'zone' && M.zoneBase) { // un département, une province, un canton : sa boîte, avec une marge
@@ -639,23 +648,26 @@
     const SEA = '#e3edf6', LAND = '#f1f0ec', LAND_LINE = '#c9c6bd';
     /** le dessin du fond : mer, pays autour, zones (remplies par fillOf), encarts d'outre-mer */
     function drawBase(spec, base, ctx, pr, w, h, fillOf, uid) {
-        const o = spec.o || {}, key = `${pr.kind}|${pr.view.join(',')}|${Math.round(w)}x${Math.round(h)}`;
+        const o = spec.o || {}, key = `${pr.kind}|${pr.view.join(',')}|${Math.round(w)}x${Math.round(h)}`, bare = !!(o.__frame && o.__frame.bare); // 🗂 une couche : pas de fond (dessiné une fois, dessous)
         let line = color(o.borderColor, '#ffffff'); const lw = clamp(num(o.borderWidth) || (base.communes ? .2 : .8), .1, 6); // communes : traits fins
         let svg = `<defs><clipPath id="${uid}c"><rect width="${r1(w)}" height="${r1(h)}"/></clipPath></defs><g clip-path="url(#${uid}c)">`;
         const rim = pr.explicit && pr.outline ? pr.outline() : ''; // 🧭 une projection choisie : la mer dans le bord de la Terre (ellipse, cercle du globe)
         const oldBg = () => (o.sea !== false ? (rim ? `<path d="${rim}" fill="${color(o.seaColor, SEA)}"/>` : `<rect width="${r1(w)}" height="${r1(h)}" fill="${color(o.seaColor, SEA)}"/>`) : '') + (ctx ? `<path d="${pathsOf(ctx, pr, w, h, key).join('')}" fill="${color(o.landColor, LAND)}" stroke="${LAND_LINE}" stroke-width=".6" stroke-linejoin="round"/>` : '');
         // 🗺 le fond choisi dans ⚙️ Personnaliser (aucun, couleur, frontières seules, tuiles de l'app, opacité, filtre) : heritage-diagram-fond-carte.js
-        let bgx = null; try { bgx = ext.diagramFondCarte?.under(o, ctx ? () => pathsOf(ctx, pr, w, h, key) : null, pr, w, h, uid, oldBg) || null; } catch (e) { console.error(e); }
-        if (bgx) { svg += bgx.svg; line = bgx.line(line); } else svg += oldBg();
+        let bgx = null; if (!bare) { try { bgx = ext.diagramFondCarte?.under(o, ctx ? () => pathsOf(ctx, pr, w, h, key) : null, pr, w, h, uid, oldBg) || null; } catch (e) { console.error(e); } }
+        if (bgx) { svg += bgx.svg; line = bgx.line(line); } else if (!bare) svg += oldBg();
         const paths = pathsOf(base, pr, w, h, key), zones = [];
         base.zones.forEach((z, i) => { if (!paths[i] || (z.outre && !pr.allOutre)) return; const f = fillOf(z); zones.push({z, d: paths[i], f}); });
         // les zones sans chiffre d'abord, en un seul tracé ; puis chaque zone avec sa couleur et sa bulle
-        const plain = zones.filter(x => !x.f.title).map(x => x.d).join('');
+        const plain = bare ? '' : zones.filter(x => !x.f.title).map(x => x.d).join('');
         if (plain) svg += `<path d="${plain}" fill="${bgx && bgx.plainFill !== undefined ? bgx.plainFill : zones.find(x => !x.f.title)?.f.fill || '#e8e8e8'}" stroke="${line}" stroke-width="${lw}" stroke-linejoin="round"/>`;
         // le trait est porté par le groupe (35 000 communes : des mégaoctets de moins à lire pour le navigateur)
         const titled = zones.filter(x => x.f.title);
-        if (titled.length) svg += `<g stroke="${line}" stroke-width="${lw}" stroke-linejoin="round">${titled.map(x => `<path class="dgm-z" d="${x.d}" fill="${x.f.fill}"><title>${esc(x.f.title)}</title></path>`).join('')}</g>`;
-        if (rim) svg += `<path d="${rim}" fill="none" stroke="#8a96a3" stroke-width=".8" data-map-rim="1"/>`;
+        // ▦ motifs au lieu des couleurs (⚙️ Personnaliser, impression en noir et blanc) : une couleur → un motif (la légende suit : patternize)
+        const pat = o.patterns && titled.length ? patternsFor(titled.map(x => x.f), uid) : null; if (pat) svg += pat.defs;
+        const fillZ = f => { const id = pat && pat.map.get(String(f.fill).toLowerCase()); return id ? `url(#${id})` : f.fill; };
+        if (titled.length) svg += `<g stroke="${pat ? '#222' : line}" stroke-width="${lw}" stroke-linejoin="round">${titled.map(x => `<path class="dgm-z" d="${x.d}" fill="${fillZ(x.f)}"><title>${esc(x.f.title)}</title></path>`).join('')}</g>`;
+        if (rim && !bare) svg += `<path d="${rim}" fill="none" stroke="#8a96a3" stroke-width=".8" data-map-rim="1"/>`;
         if (base.communes && o.parentLines !== false) { const d = linesPath(base, pr, w, h, key, !!pr.allOutre); if (d) svg += `<path d="${d}" fill="none" stroke="${PARENT_LINE}" stroke-opacity=".7" stroke-width="${r2(clamp(lw * 4 * Math.sqrt(Math.min(1, w / 900)), .4, 3))}" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>`; }
         svg += '</g>';
         return {svg, zones};
@@ -749,6 +761,97 @@
         return {svg, box: [x0, y0, S, H], below: pick.below ? H + 12 : 0, geo: {x: x0, y: y0 + cap * 1.7, w: S, h: ih, pr: ipr}};
     }
 
+    /* ═════════ ▦ Motifs au lieu des couleurs (noir et blanc) ═════════
+     * Chaque couleur de zone → un motif (points, hachures, quadrillage), plus serré quand le chiffre est plus grand (moyenne des
+     * zones de cette couleur ; sinon, plus foncé = plus serré) ; zones sans chiffre : un pointillé très léger ; au plus 9 motifs. */
+    const PAT_KINDS = ['dots', 'diag', 'horiz', 'diag2', 'cross', 'vert', 'bigdots', 'diag', 'cross'];
+    const lumOf = c => { const [r, g, b] = rgb(c); return (r * 299 + g * 587 + b * 114) / 1000; };
+    function patternOf(id, bin, nb, hex, none) {
+        const head = (s, rot = 0) => `<pattern id="${id}" data-pat-for="${hex}" data-pat-level="${none ? 'none' : bin}" patternUnits="userSpaceOnUse" width="${s}" height="${s}"${rot ? ` patternTransform="rotate(${rot})"` : ''}><rect width="${s}" height="${s}" fill="#fff"/>`;
+        if (none) return head(6) + '<circle cx="3" cy="3" r=".5" fill="#aaa"/></pattern>';
+        const d = nb > 1 ? bin / (nb - 1) : .5, s = r2(9 - 5.6 * d), sw = r2(.65 + 1.05 * d), kind = nb > 2 && bin === nb - 1 ? 'cross' : PAT_KINDS[bin % PAT_KINDS.length], m = r2(s / 2);
+        const ln = `<line x1="${m}" y1="0" x2="${m}" y2="${s}" stroke="#222" stroke-width="${sw}"/>`;
+        if (kind === 'dots' || kind === 'bigdots') return head(s) + `<circle cx="${m}" cy="${m}" r="${r2(sw * (kind === 'bigdots' ? 1.5 : 1.1))}" fill="#222"/></pattern>`;
+        if (kind === 'cross') return head(s, 45) + ln + `<line x1="0" y1="${m}" x2="${s}" y2="${m}" stroke="#222" stroke-width="${sw}"/></pattern>`;
+        return head(s, {diag: 45, diag2: -45, horiz: 90, vert: 0}[kind]) + ln + '</pattern>';
+    }
+    /** les motifs des zones : fills = [{fill, v}] → {defs, map: couleur → id} (null s'il n'y a pas de couleur à remplacer) */
+    function patternsFor(fills, uid) {
+        const by = new Map();
+        fills.forEach(f => { const c = hex6(f.fill).toLowerCase(); if (!c) return; const e = by.get(c) || {c, sum: 0, n: 0}; if (isF(f.v)) { e.sum += f.v; e.n++; } by.set(c, e); });
+        if (!by.size) return null;
+        const list = [...by.values()], withV = list.some(e => e.n), none = withV ? list.filter(e => !e.n) : [], ranked = withV ? list.filter(e => e.n).sort((a, b) => a.sum / a.n - b.sum / b.n) : list.sort((a, b) => lumOf(b.c) - lumOf(a.c));
+        const nb = Math.min(9, ranked.length), map = new Map(); let defs = '';
+        ranked.forEach((e, i) => { const bin = ranked.length > 9 ? Math.floor(i * 9 / ranked.length) : i, id = `${uid}pt${bin}`; if (!defs.includes(`id="${id}"`)) defs += patternOf(id, bin, nb, e.c, false); map.set(e.c, id); });
+        none.forEach((e, i) => { const id = `${uid}pn${i}`; defs += patternOf(id, 0, 1, e.c, true); map.set(e.c, id); });
+        return {defs: `<defs>${defs}</defs>`, map};
+    }
+    /** les mêmes motifs ailleurs (légende, encarts) : dans target, les rectangles et tracés d'une couleur qui a un motif dans source */
+    function patternize(target, source = target) {
+        const map = new Map(); for (const m of String(source).matchAll(/<pattern id="([^"]+)" data-pat-for="(#[0-9a-f]{6})"/g)) if (!map.has(m[2])) map.set(m[2], m[1]);
+        if (!map.size) return target;
+        return String(target).replace(/<(rect|path|circle)\b([^>]*?)\sfill="(#[0-9a-fA-F]{6})"/g, (all, tag, attrs, c) => { const id = map.get(c.toLowerCase()); if (!id || /class="dg-bg"|width="100%"/.test(attrs)) return all; return `<${tag}${attrs} fill="url(#${id})" data-pat="1"${/\sstroke=/.test(attrs) ? '' : ' stroke="#444" stroke-width=".5"'}`; });
+    }
+
+    /* ═════════ 〰 Faisceaux (edge bundling) : des flux proches et de même sens rapprochés en câbles ═════════
+     * Version simplifiée du « force-directed edge bundling » (Holten et van Wijk, 2009) : chaque flux coupé en points (1, 2, 4, 8,
+     * 16), chaque point attiré par les points correspondants des flux compatibles (même direction, longueur voisine, milieux
+     * proches) et retenu par ses voisins (ressort) ; les deux bouts ne bougent jamais. strength (0 à 1) : mélange avec la ligne droite.
+     * segs = [[x1, y1, x2, y2, poids?]] (pixels) → une ligne brisée [[x, y]…] par flux. */
+    function bundleFlows(segs, {strength = 1, compat = .55, max = 220} = {}) {
+        const st = clamp(strength, 0, 1), E = segs.map(q => ({a: [q[0], q[1]], b: [q[2], q[3]], w: Math.max(0, Number(q[4]) || 1)}));
+        const straight = (e, P) => Array.from({length: P + 2}, (_, k) => [e.a[0] + (e.b[0] - e.a[0]) * k / (P + 1), e.a[1] + (e.b[1] - e.a[1]) * k / (P + 1)]);
+        if (!st || E.length < 2) return E.map(e => [e.a.slice(), e.b.slice()]);
+        const m = Math.min(E.length, max), len = e => Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]), pairs = Array.from({length: m}, () => []);
+        for (let i = 0; i < m; i++) for (let j = i + 1; j < m; j++) {
+            const p = E[i], q = E[j], lp = len(p), lq = len(q); if (lp < 1 || lq < 1) continue;
+            const dot = ((p.b[0] - p.a[0]) * (q.b[0] - q.a[0]) + (p.b[1] - p.a[1]) * (q.b[1] - q.a[1])) / (lp * lq);
+            const la = (lp + lq) / 2, cs = 2 / (la / Math.min(lp, lq) + Math.max(lp, lq) / la);
+            const dm = Math.hypot((p.a[0] + p.b[0] - q.a[0] - q.b[0]) / 2, (p.a[1] + p.b[1] - q.a[1] - q.b[1]) / 2), cp = la / (la + dm);
+            const c = Math.abs(dot) * cs * cp; if (c < compat) continue;
+            pairs[i].push([j, c, dot < 0]); pairs[j].push([i, c, dot < 0]);
+        }
+        let P = 1, pts = E.map(e => straight(e, 1));
+        const sub = (pl, P2) => { // la ligne brisée recoupée en P2 points intérieurs réguliers (le long de sa longueur)
+            const L = [0]; for (let k = 1; k < pl.length; k++) L.push(L[k - 1] + Math.hypot(pl[k][0] - pl[k - 1][0], pl[k][1] - pl[k - 1][1]));
+            const tot = L[L.length - 1] || 1, out = [pl[0].slice()]; let k = 1;
+            for (let i = 1; i <= P2; i++) { const t = tot * i / (P2 + 1); while (k < pl.length - 1 && L[k] < t) k++; const f = (t - L[k - 1]) / ((L[k] - L[k - 1]) || 1); out.push([pl[k - 1][0] + (pl[k][0] - pl[k - 1][0]) * f, pl[k - 1][1] + (pl[k][1] - pl[k - 1][1]) * f]); }
+            out.push(pl[pl.length - 1].slice()); return out;
+        };
+        for (const iters of [24, 18, 14, 10, 8]) {
+            for (let it = 0; it < iters; it++) {
+                const next = pts.map(pl => pl.map(q => q.slice()));
+                for (let i = 0; i < m; i++) { const pl = pts[i], pr0 = pairs[i]; if (!pr0.length) continue;
+                    for (let k = 1; k <= P; k++) {
+                        let sx = 0, sy = 0, sw = 0;
+                        for (const [j, c, rev] of pr0) { const q = pts[j][rev ? P + 1 - k : k]; sx += c * q[0]; sy += c * q[1]; sw += c; }
+                        const ax = sw ? sx / sw - pl[k][0] : 0, ay = sw ? sy / sw - pl[k][1] : 0, mx = (pl[k - 1][0] + pl[k + 1][0]) / 2 - pl[k][0], my = (pl[k - 1][1] + pl[k + 1][1]) / 2 - pl[k][1];
+                        next[i][k][0] += .3 * ax * sw / (sw + .6) + .35 * mx; next[i][k][1] += .3 * ay * sw / (sw + .6) + .35 * my;
+                    } }
+                pts = next;
+            }
+            if (P >= 16) break;
+            P *= 2; pts = pts.map(pl => sub(pl, P));
+        }
+        // lissage léger, puis le mélange avec la ligne droite (force), les bouts remis exactement
+        pts = pts.map(pl => pl.map((q, k) => (k === 0 || k === pl.length - 1 ? q : [(pl[k - 1][0] + 2 * q[0] + pl[k + 1][0]) / 4, (pl[k - 1][1] + 2 * q[1] + pl[k + 1][1]) / 4])));
+        return E.map((e, i) => { const S0 = straight(e, P); if (i >= m) return [e.a.slice(), e.b.slice()]; const pl = pts[i];
+            return S0.map((q, k) => (k === 0 ? e.a.slice() : k === S0.length - 1 ? e.b.slice() : [q[0] + st * (pl[k][0] - q[0]), q[1] + st * (pl[k][1] - q[1])])); });
+    }
+    /** une ligne brisée → un tracé doux (courbes passant par le milieu de chaque côté) */
+    function polyPath(pl) {
+        if (!pl?.length) return ''; if (pl.length < 3) return `M${r1(pl[0][0])} ${r1(pl[0][1])}L${r1(pl[pl.length - 1][0])} ${r1(pl[pl.length - 1][1])}`;
+        let d = `M${r1(pl[0][0])} ${r1(pl[0][1])}`;
+        for (let k = 1; k < pl.length - 1; k++) d += `Q${r1(pl[k][0])} ${r1(pl[k][1])} ${r1((pl[k][0] + pl[k + 1][0]) / 2)} ${r1((pl[k][1] + pl[k + 1][1]) / 2)}`;
+        return d + `L${r1(pl[pl.length - 1][0])} ${r1(pl[pl.length - 1][1])}`;
+    }
+    /** la ligne brisée raccourcie de d au bout (la place de la pointe) : {pts, x, y, ux, uy} (ux, uy : le sens du dernier bout) */
+    function cutEnd(pl, d) {
+        const last = pl[pl.length - 1]; let rest = Math.max(0, d), k = pl.length - 1;
+        while (k > 0) { const a = pl[k - 1], b = pl[k], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l >= rest || k === 1) { const f = l ? Math.min(1, rest / l) : 0, x = b[0] - (b[0] - a[0]) * f, y = b[1] - (b[1] - a[1]) * f, ux = (last[0] - x) / (Math.hypot(last[0] - x, last[1] - y) || 1), uy = (last[1] - y) / (Math.hypot(last[0] - x, last[1] - y) || 1); return {pts: [...pl.slice(0, k), [x, y]], x, y, ux, uy}; } rest -= l; k--; }
+        return {pts: pl.slice(), x: last[0], y: last[1], ux: 1, uy: 0};
+    }
+
     /* ═════════ Couleurs : dégradés et classes ═════════ */
     const RAMPS = {bleus: ['#eef4fb', '#9ecae1', '#2171b5', '#08306b'], verts: ['#f1f9ec', '#a1d99b', '#31a354', '#00441b'], oranges: ['#fff3e6', '#fdae6b', '#e6550d', '#7f2704'], rouges: ['#fff0ec', '#fc9272', '#de2d26', '#67000d'],
         violets: ['#f6f2fa', '#bcbddc', '#756bb1', '#3f007d'], jaunerouge: ['#ffffcc', '#feb24c', '#f03b20', '#800026'], bleurouge: ['#2166ac', '#92c5de', '#f7f7f7', '#f4a582', '#b2182b'], sepia: ['#f7efe0', '#d9bf94', '#a67c45', '#5c3d1e'], gris: ['#f2f2f2', '#bdbdbd', '#737373', '#252525']};
@@ -756,17 +859,53 @@
     const toHex = a => '#' + a.map(v => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join('');
     function rampAt(stops, t) { t = clamp(t, 0, 1); const n = stops.length - 1, i = Math.min(n - 1, Math.floor(t * n)), f = t * n - i, a = rgb(stops[i]), b = rgb(stops[i + 1]); return toHex(a.map((v, j) => v + (b[j] - v) * f)); }
     const rampOf = o => o.ramp === 'perso' ? [hex6(o.lowColor) || '#eef4fb', hex6(o.highColor) || '#08306b'] : RAMPS[o.ramp] || RAMPS.bleus;
+    /** 📐 seuils naturels de Jenks (Fisher-Jenks : la somme des écarts au carré dans les classes la plus petite possible) :
+     *  n classes → n − 1 seuils (le début de chaque classe après la 1re) ; au-delà de 2 000 valeurs, un échantillon régulier */
+    function jenks(vals, k) {
+        let s = vals.filter(isF).sort((a, b) => a - b); const uniq = [...new Set(s)];
+        k = Math.round(k); if (k < 2 || !s.length) return [];
+        if (uniq.length <= k) return uniq.slice(1);
+        if (s.length > 2000) { const st = s.length / 2000; s = Array.from({length: 2000}, (_, i) => s[Math.min(s.length - 1, Math.round(i * st))]); s[s.length - 1] = uniq[uniq.length - 1]; }
+        const n = s.length, low = Array.from({length: n + 1}, () => new Int32Array(k + 1)), vr = Array.from({length: n + 1}, () => new Float64Array(k + 1).fill(Infinity));
+        for (let j = 1; j <= k; j++) { low[1][j] = 1; vr[1][j] = 0; }
+        for (let l = 2; l <= n; l++) {
+            let s1 = 0, s2 = 0, v = 0;
+            for (let m = 1; m <= l; m++) {
+                const i3 = l - m + 1, x = s[i3 - 1]; s2 += x * x; s1 += x; v = s2 - s1 * s1 / m; const i4 = i3 - 1;
+                if (i4) for (let j = 2; j <= k; j++) { const c = v + vr[i4][j - 1]; if (vr[l][j] >= c) { low[l][j] = i3; vr[l][j] = c; } }
+            }
+            low[l][1] = 1; vr[l][1] = v;
+        }
+        const out = []; let kk = n;
+        for (let j = k; j >= 2; j--) { const lo = low[kk][j]; out.unshift(s[lo - 1]); kk = lo - 1; if (kk < 1) break; }
+        return out.filter((x, i, a) => x > s[0] && a.indexOf(x) === i);
+    }
     /** les seuils des classes (n classes → n − 1 seuils) */
     function breaksOf(vals, o) {
         const n = clamp(Math.round(num(o.classes) || 5), 2, 9), s = [...vals].sort((a, b) => a - b), lo = s[0], hi = s[s.length - 1];
         if (o.method === 'manual') { const b = String(o.breaks || '').split(/[;\s]+/).filter(x => /^-?\d[\d.,]*$/.test(x)).map(x => num(x)).filter((x, i, a) => a.indexOf(x) === i).sort((a, b) => a - b).slice(0, 8); if (b.length) return b; }
+        if (o.method === 'jenks' && s.length > n) { const b = jenks(s, n); if (b.length) return b; }
         const ints = s.every(Number.isInteger), nice = v => { if (ints) return Math.ceil(v); const m = Math.pow(10, Math.floor(Math.log10(Math.abs(v) || 1)) - 1); return Math.round(v / m) * m; };
         if (o.method === 'equal' || s.length < n) return [...new Set(Array.from({length: n - 1}, (_, i) => nice(lo + (hi - lo) * (i + 1) / n)))].filter(v => v > lo && v <= hi).concat(hi > lo ? [] : [hi]).filter((v, i, x) => x.indexOf(v) === i).slice(0, 8);
         const out = []; for (let i = 1; i < n; i++) { const q = s[Math.min(s.length - 1, Math.floor(s.length * i / n))]; if ((!out.length || q > out[out.length - 1]) && q > lo) out.push(q); }
         return out.length ? out : [lo + (hi - lo) / 2];
     }
+    // ↔ couleurs divergentes : au-dessous du centre d'un côté, au-dessus de l'autre, le centre neutre (au milieu de la gamme)
+    const DIVERGE = {bleurouge: ['#2166ac', '#67a9cf', '#f7f7f7', '#ef8a62', '#b2182b'], vertviolet: ['#1b7837', '#7fbf7b', '#f7f7f7', '#af8dc3', '#762a83'], brunvert: ['#8c510a', '#d8b365', '#f5f5f5', '#5ab4ac', '#01665e']};
+    const CENTRE_WORD = {'': 'la moyenne', median: 'la médiane', value: 'la valeur choisie'};
+    function centreOf(vals, o) {
+        const s = [...vals].sort((a, b) => a - b), m = s.length;
+        if (o.divCentre === 'median') return m % 2 ? s[(m - 1) / 2] : (s[m / 2 - 1] + s[m / 2]) / 2;
+        if (o.divCentre === 'value') { const v = optNum(o.divValue); if (isF(v)) return v; }
+        return s.reduce((a, b) => a + b, 0) / (m || 1);
+    }
     function scaleOf(vals, o) {
         const stops = rampOf(o), lo = Math.min(...vals), hi = Math.max(...vals);
+        if (o.colorMode === 'diverge') {
+            const st = DIVERGE[o.divRamp] || DIVERGE.bleurouge, c0 = centreOf(vals, o), c = Math.max(lo, Math.min(hi, c0));
+            const pos = v => (v < c ? (c > lo ? .5 * (v - lo) / (c - lo) : .5) : v > c ? (hi > c ? .5 + .5 * (v - c) / (hi - c) : .5) : .5);
+            return {classes: false, diverge: true, lo, hi, centre: c, centreRaw: c0, stops: st, pos, color: v => rampAt(st, pos(v))};
+        }
         if (o.colorMode === 'classes') {
             const br = breaksOf(vals, o), n = br.length + 1, cols = Array.from({length: n}, (_, i) => rampAt(stops, n === 1 ? 1 : i / (n - 1)));
             return {classes: true, br, cols, lo, hi, color: v => { let i = 0; while (i < br.length && v >= br[i]) i++; return cols[i]; }};
@@ -871,7 +1010,7 @@
         const pr = fitProj(projOf(o, view), view, w, clamp(num(o.height) || 2400, 120, 3000), !num(o.height));
         const h = pr.h, unit = o.unit ? ' ' + String(o.unit).slice(0, 30) : '', series = String(spec.series?.[0]?.name || '').slice(0, 60);
         const {byZone, missing} = joinRows(spec, base);
-        const vals = [...byZone.values()].filter(e => e.has).map(e => e.v), sc = vals.length ? scaleOf(vals, o) : null, noData = color(o.noData, '#e4e4e7');
+        const vals = [...byZone.values()].filter(e => e.has).map(e => e.v), sc = vals.length ? scaleOf(vals, o.patterns && o.colorMode !== 'classes' ? {...o, colorMode: 'classes'} : o) : null, noData = color(o.noData, '#e4e4e7');
         const hoverAll = o.hoverAll ?? !base.communes; // 35 000 bulles : seulement si on le demande
         const nameOf = z => `${z.name}${z.id && !/^[xr]-/.test(z.id) ? ` (${z.old ? 'ancienne commune, ' : ''}${z.id})` : ''}`;
         const fillOf = z => { const e = byZone.get(z); if (!e) return {fill: noData, title: hoverAll ? i18n('{name} : pas de chiffre', {name: nameOf(z)}) : ''};
@@ -918,12 +1057,12 @@
                 const gid = uid + 'g', bw = legPos === 'right' ? fs * 1.3 : Math.min(W * .6, 360), bh = legPos === 'right' ? Math.min(h * .6, 260) : fs * 1.1;
                 const stops = sc.stops.map((c, i) => `<stop offset="${r2(i / (sc.stops.length - 1) * 100)}%" stop-color="${c}"/>`).join('');
                 const ticks = DR.ticks ? DR.ticks(sc.lo, sc.hi, 4).ticks.filter(t => t >= sc.lo - 1e-9 && t <= sc.hi + 1e-9) : [sc.lo, sc.hi];
-                const tv = [...new Set([sc.lo, ...ticks, sc.hi])].slice(0, 7), pos = v => sc.hi > sc.lo ? (sc.log ? (Math.log(v) - Math.log(sc.lo)) / (Math.log(sc.hi) - Math.log(sc.lo)) : (v - sc.lo) / (sc.hi - sc.lo)) : 1;
+                const tv = [...new Set([sc.lo, ...ticks, sc.hi])].slice(0, 7), pos = v => sc.pos ? sc.pos(v) : sc.hi > sc.lo ? (sc.log ? (Math.log(v) - Math.log(sc.lo)) / (Math.log(sc.hi) - Math.log(sc.lo)) : (v - sc.lo) / (sc.hi - sc.lo)) : 1;
                 if (legPos === 'right') {
                     leg += `<defs><linearGradient id="${gid}" x1="0" y1="1" x2="0" y2="0">${stops}</linearGradient></defs>`; let y0 = 0; if (title) { leg += T(0, fs * .7, title, {size: fs * .9, weight: 600}); y0 = fs * 1.6; }
                     leg += `<rect x="0" y="${r1(y0)}" width="${r1(bw)}" height="${r1(bh)}" fill="url(#${gid})" stroke="#0002"/>`;
                     tv.forEach(v => { const y = y0 + bh * (1 - pos(v)); leg += `<line x1="${r1(bw)}" x2="${r1(bw + 4)}" y1="${r1(y)}" y2="${r1(y)}" stroke="currentColor" stroke-opacity=".5"/>` + T(bw + 7, y, fmt(v), {size: fs * .8}); });
-                    legH = y0 + bh; if (hasNo) { leg += `<rect x="0" y="${r1(legH + fs * .8)}" width="${r1(bw)}" height="${r1(fs)}" fill="${noData}" stroke="#0002"/>` + T(bw + 7, legH + fs * 1.3, i18n('pas de chiffre'), {size: fs * .8}); legH += fs * 2; }
+                    legH = y0 + bh; if (sc.diverge) { const yc = y0 + bh * .5; leg += `<path d="M${r1(bw + 1)} ${r1(yc)}l6 -4v8z" fill="currentColor" data-div-centre="${r2(sc.centre)}"/>` + T(0, legH + fs * .9, i18n('Au centre : {what}, {v}', {what: i18n(CENTRE_WORD[o.divCentre === 'median' || o.divCentre === 'value' ? o.divCentre : '']), v: fmt(sc.centre)}), {size: fs * .74, fill: '#555'}); legH += fs * 1.5; } if (hasNo) { leg += `<rect x="0" y="${r1(legH + fs * .8)}" width="${r1(bw)}" height="${r1(fs)}" fill="${noData}" stroke="#0002"/>` + T(bw + 7, legH + fs * 1.3, i18n('pas de chiffre'), {size: fs * .8}); legH += fs * 2; }
                 } else {
                     leg += `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="0">${stops}</linearGradient></defs>`; const x0 = (W - bw) / 2; let y0 = 0;
                     if (title) { leg += T(W / 2, fs * .7, title, {size: fs * .9, weight: 600, anchor: 'middle'}); y0 = fs * 1.6; }
@@ -931,6 +1070,7 @@
                     tv.forEach(v => { const x = x0 + bw * pos(v); leg += `<line x1="${r1(x)}" x2="${r1(x)}" y1="${r1(y0 + bh)}" y2="${r1(y0 + bh + 4)}" stroke="currentColor" stroke-opacity=".5"/>` + T(x, y0 + bh + fs * .95, fmt(v), {size: fs * .8, anchor: 'middle'}); });
                     legH = y0 + bh + fs * 1.6;
                     if (hasNo) { leg += `<rect x="${r1(x0 + bw + fs)}" y="${r1(y0)}" width="${r1(fs * 1.3)}" height="${r1(bh)}" fill="${noData}" stroke="#0002"/>` + T(x0 + bw + fs * 2.6, y0 + bh / 2, i18n('pas de chiffre'), {size: fs * .8}); }
+                    if (sc.diverge) { const xc = x0 + bw * .5; leg += `<path d="M${r1(xc)} ${r1(y0 - 1)}l-4 -6h8z" fill="currentColor" data-div-centre="${r2(sc.centre)}"/>` + T(W / 2, legH + fs * .4, i18n('Au centre (couleur neutre) : {what}, {v}', {what: i18n(CENTRE_WORD[o.divCentre === 'median' || o.divCentre === 'value' ? o.divCentre : '']), v: fmt(sc.centre)}), {size: fs * .78, anchor: 'middle', fill: '#555'}); legH += fs * 1.2; }
                 }
             }
         }
@@ -1077,12 +1217,21 @@
         const originIdx = new Map(); F.flows.forEach(f => { const k = fold(f.a[2]); if (!originIdx.has(k)) originIdx.set(k, originIdx.size); });
         const destIdx = new Map(); F.flows.forEach(f => { const k = fold(f.b[2]); if (!destIdx.has(k)) destIdx.set(k, destIdx.size); });
         const colOf = f => hex6(f.color) || (o.colorBy === 'origin' ? pal[originIdx.get(fold(f.a[2])) % pal.length] : o.colorBy === 'dest' ? pal[destIdx.get(fold(f.b[2])) % pal.length] : base0);
+        // 〰 faisceaux : les flux proches et dans le même sens regroupés en câbles (o.bundle : force, 0 = sans)
+        const bund = clamp(num(o.bundle), 0, 100) / 100, BF = bund > 0 ? (() => { const segs = [], at = new Map(); F.flows.forEach((f, i) => { const a = pr.p(f.a[0], f.a[1]), b = pr.p(f.b[0], f.b[1]); if ([...a, ...b].every(Number.isFinite) && Math.hypot(b[0] - a[0], b[1] - a[1]) >= 1) { at.set(i, segs.length); segs.push([a[0], a[1], b[0], b[1], f.v]); } }); const P = bundleFlows(segs, {strength: bund}); return i => (at.has(i) ? P[at.get(i)] : null); })() : null;
         // les plus gros flux d'abord : les petits restent visibles par-dessus
-        F.flows.forEach(f => {
+        F.flows.forEach((f, fi) => {
             const [x1, y1] = pr.p(f.a[0], f.a[1]), [x2, y2] = pr.p(f.b[0], f.b[1]); if (![x1, y1, x2, y2].every(Number.isFinite)) return;
             const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy); if (len < 1) return;
             const sw = Math.max(minW, maxW * f.v / max), cx = (x1 + x2) / 2 - dy * curve, cy = (y1 + y2) / 2 + dx * curve, c = colOf(f);
             const head = o.arrows === false ? 0 : Math.min(len * .45, Math.max(6, sw * 2.2)), t1 = clamp(1 - head / (len * 1.05), .05, 1);
+            const bp = BF && BF(fi);
+            if (bp) { // le câble : la ligne du faisceau, raccourcie de la pointe, puis la pointe dans le sens du dernier bout
+                const cut = cutEnd(bp, head * 1.05), tip0 = `${f.a[2]} → ${f.b[2]} : ${fmt(f.v)} ${unitFor(f.v, unit)}`;
+                svg += `<g class="dgm-f" data-bundled="1"><title>${esc(tip0)}</title><path d="${polyPath(cut.pts)}" fill="none" stroke="${c}" stroke-opacity="${r2(opa)}" stroke-width="${r2(sw)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+                if (head) { const hw = Math.max(sw * 1.1, head * .55), ex = cut.x, ey = cut.y, ux = cut.ux, uy = cut.uy; svg += `<path d="M${r1(x2)} ${r1(y2)}L${r1(ex - uy * hw)} ${r1(ey + ux * hw)}L${r1(ex + uy * hw)} ${r1(ey - ux * hw)}Z" fill="${c}" fill-opacity="${r2(Math.min(1, opa + .1))}"/>`; }
+                svg += '</g>'; return;
+            }
             const q = t => [(1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * cx + t * t * x2, (1 - t) * (1 - t) * y1 + 2 * (1 - t) * t * cy + t * t * y2];
             const [ex, ey] = q(t1), [qx, qy] = [(1 - t1) * x1 + t1 * cx, (1 - t1) * y1 + t1 * cy]; // point de contrôle de la courbe raccourcie (de Casteljau)
             const tip = `${f.a[2]} → ${f.b[2]} : ${fmt(f.v)} ${unitFor(f.v, unit)}`;
@@ -1205,13 +1354,16 @@
     const CHORO_OPTS = [...mapOpts({parishes: true}),
         C('churches', 'Un point à chaque église', 'check', {def: true, when: s => levelOf(s.o || {})[0] === 'par'}), C('parentLines', 'Limites des départements par-dessus les paroisses', 'check', {def: true, when: s => levelOf(s.o || {})[0] === 'par'}),
         C('fit', 'Cadrer tout seul sur les paroisses', 'check', {def: true, when: s => levelOf(s.o || {})[0] === 'par' && !s.o?.frame}),
-        C('colorMode', 'Couleurs', 'select', {choices: [['', 'Dégradé continu'], ['classes', 'Par classes (tranches)']]}),
-        C('ramp', 'Gamme de couleurs', 'select', {choices: [['', 'Bleus'], ['verts', 'Verts'], ['oranges', 'Oranges'], ['rouges', 'Rouges'], ['violets', 'Violets'], ['jaunerouge', 'Du jaune au rouge'], ['bleurouge', 'Du bleu au rouge (écarts)'], ['sepia', 'Sépia (ancien)'], ['gris', 'Gris'], ['perso', 'Mes deux couleurs…']]}),
+        C('colorMode', 'Couleurs', 'select', {choices: [['', 'Dégradé continu'], ['classes', 'Par classes (tranches)'], ['diverge', 'Couleurs divergentes (au-dessous / au-dessus d’un centre)']]}),
+        C('divCentre', 'Le centre (couleur neutre)', 'select', {choices: [['', 'La moyenne'], ['median', 'La médiane'], ['value', 'Une valeur que je tape…']], when: s => s.o?.colorMode === 'diverge'}),
+        C('divValue', 'Valeur du centre', 'number', {when: s => s.o?.colorMode === 'diverge' && s.o?.divCentre === 'value'}),
+        C('divRamp', 'Couleurs de part et d’autre', 'select', {choices: [['', 'Bleu (au-dessous) ↔ rouge (au-dessus)'], ['vertviolet', 'Vert ↔ violet'], ['brunvert', 'Brun ↔ bleu-vert']], when: s => s.o?.colorMode === 'diverge'}),
+        C('ramp', 'Gamme de couleurs', 'select', {when: s => s.o?.colorMode !== 'diverge', choices: [['', 'Bleus'], ['verts', 'Verts'], ['oranges', 'Oranges'], ['rouges', 'Rouges'], ['violets', 'Violets'], ['jaunerouge', 'Du jaune au rouge'], ['bleurouge', 'Du bleu au rouge (écarts)'], ['sepia', 'Sépia (ancien)'], ['gris', 'Gris'], ['perso', 'Mes deux couleurs…']]}),
         C('lowColor', 'Couleur des petits chiffres', 'color', {def: '#eef4fb', when: s => s.o?.ramp === 'perso'}), C('highColor', 'Couleur des grands chiffres', 'color', {def: '#08306b', when: s => s.o?.ramp === 'perso'}),
         C('classes', 'Nombre de classes', 'range', {min: 2, max: 9, def: 5, when: s => s.o?.colorMode === 'classes'}),
-        C('method', 'Découpage des classes', 'select', {choices: [['', 'Autant de zones dans chaque classe (quantiles)'], ['equal', 'Classes de même largeur'], ['manual', 'Mes seuils…']], when: s => s.o?.colorMode === 'classes'}),
+        C('method', 'Découpage des classes', 'select', {choices: [['', 'Autant de zones dans chaque classe (quantiles)'], ['equal', 'Classes de même largeur'], ['jenks', 'Seuils naturels (Jenks)'], ['manual', 'Mes seuils…']], when: s => s.o?.colorMode === 'classes'}),
         C('breaks', 'Mes seuils (ex. 5; 10; 50)', 'text', {when: s => s.o?.colorMode === 'classes' && s.o?.method === 'manual'}),
-        C('logScale', 'Échelle logarithmique (très grands écarts)', 'check', {when: s => s.o?.colorMode !== 'classes'}),
+        C('logScale', 'Échelle logarithmique (très grands écarts)', 'check', {when: s => !s.o?.colorMode}),
         C('noData', 'Couleur des zones sans chiffre', 'color', {def: '#e4e4e7'}), C('borderColor', 'Couleur des limites', 'color', {def: '#ffffff'}),
         C('borderWidth', 'Épaisseur des limites', 'range', {min: .1, max: 4, step: .1, def: .8, when: s => levelOf(s.o || {})[0] !== 'com'}), C('borderWidth', 'Épaisseur des limites des communes', 'range', {min: .1, max: 2, step: .05, def: .2, when: s => levelOf(s.o || {})[0] === 'com'}),
         C('labels', 'Étiquettes', 'select', {choices: [['', 'Automatiques (là où il y a la place)'], ['name', 'Noms des zones'], ['value', 'Chiffres'], ['both', 'Noms et chiffres'], ['none', 'Aucune']]}),
@@ -1220,7 +1372,7 @@
     const FLOW_OPTS = [...mapOpts(), C('fit', 'Cadrer tout seul sur les lieux', 'check', {def: true, when: s => !s.o?.frame}),
         C('hub', 'Carte en étoile : seulement les liens de ce lieu (vide = tous les flux)'), C('hubDir', 'Liens montrés', 'select', {choices: [['', 'Ceux qui arrivent et ceux qui partent'], ['in', 'Seulement ceux qui arrivent'], ['out', 'Seulement ceux qui partent']], when: s => !!String(s.o?.hub || '').trim()}),
         C('maxWidth', 'Épaisseur du plus gros flux', 'range', {min: 2, max: 50, def: 14}), C('minWidth', 'Épaisseur du plus petit flux', 'range', {min: .3, max: 10, step: .1, def: 1.2}),
-        C('curve', 'Courbure des flèches', 'range', {unit: '%', min: 0, max: 60, def: 25}), C('arrows', 'Pointes de flèche', 'check', {def: true}), C('opacity', 'Opacité des flèches', 'range', {unit: '%', min: 10, max: 100, def: 75}),
+        C('curve', 'Courbure des flèches', 'range', {unit: '%', min: 0, max: 60, def: 25, when: s => !(num(s.o?.bundle) > 0)}), C('bundle', 'Faisceaux : regrouper les flux proches en câbles (force)', 'range', {unit: '%', min: 0, max: 100, step: 5, def: 0}), C('arrows', 'Pointes de flèche', 'check', {def: true}), C('opacity', 'Opacité des flèches', 'range', {unit: '%', min: 10, max: 100, def: 75}),
         C('colorBy', 'Couleur des flèches', 'select', {choices: [['', 'Une seule couleur'], ['origin', 'Selon le lieu de départ'], ['dest', 'Selon le lieu d’arrivée']]}), C('flowColor', 'Couleur des flèches', 'color', {def: '#c0392b', when: s => !s.o?.colorBy}),
         C('dots', 'Ronds sur les lieux', 'check', {def: true}), C('dotSize', 'Taille des ronds', 'range', {min: 1, max: 30, def: 7}), C('dotColor', 'Couleur du tour des ronds', 'color', {def: '#1d1d1f'}),
         C('placeLabels', 'Noms des lieux', 'select', {choices: [['', 'Tous (sans se chevaucher)'], ['big', 'Les 12 plus importants'], ['none', 'Aucun']]}), C('labelSize', 'Taille des noms', 'range', {min: .5, max: 2.5, step: .1, def: 1}),
@@ -1391,7 +1543,7 @@
 
     /* ═════════ Dans l'éditeur : le cadrage à la souris ═════════ */
     const geoReg = new Map(); // uid → {pr, w, h} (pour retrouver les degrés sous la souris)
-    function remember(fn) { return (spec, W, fs) => { const out = fn(spec, W, fs); if (out.geo) { geoReg.set(out.geo.uid, out.geo); if (geoReg.size > 60) geoReg.delete(geoReg.keys().next().value); } return out; }; }
+    function remember(fn) { return (spec, W, fs) => { const out = fn(spec, W, fs); if (spec?.o?.patterns && out?.svg && out.svg.includes('data-pat-for=')) out.svg = patternize(out.svg); if (out.geo) { geoReg.set(out.geo.uid, out.geo); if (geoReg.size > 60) geoReg.delete(geoReg.keys().next().value); } return out; }; }
     function afterDraw(prev, api) {
         prev._dgmApi = api;
         let bar = prev.parentElement?.querySelector(':scope > .dgm-bar');
@@ -1765,5 +1917,7 @@
     for (const [k, kind] of Object.entries(KINDS)) { if (!DR.KINDS[k]) DR.KINDS[k] = kind; }
     ext.diagramCartes = {MAPS, paysIndex, paysLevels, paysName, paysOf, fileOf, mapForPoints, paysList: () => (paysIdx ? paysIdx.map(x => [x.c, x.n, x.a || []]) : PAYS_SHORT.map(c => [c, PAYS_FR[c], []])), FRAMES_WORLD, FRAMES_FR, load, loaded, decode, makeProj, fitProj, matchZone, matchCommune, joinRows, zoneOfRow, zoneSuggest, rowStatus, rememberPick, zoneOfPlace, placeOf, flowsOf, breaksOf, scaleOf, resolve, parseLive, liveKey, inZone, idfOf, SRC_GROUPS, bubblesOf,
         // pour les cartes de heritage-diagram-cartes2.js (points, hexagones, cartogramme, carte qui raconte) : mêmes fonds, mêmes projections
+        // 🗂 carte en couches, ▦ motifs, 📐 Jenks, 〰 faisceaux (heritage-diagram-couches.js, cartes-plus4.js) ; pending() : les fonds en cours de chargement
+        okFrame, jenks, centreOf, DIVERGE, patternsFor, patternize, bundleFlows, polyPath, cutEnd, pending: () => Promise.allSettled([...store.values()].filter(x => x.promise).map(x => x.promise)),
         mapOf, levelOf, viewOf, baseIdOf, ctxIdOf, needBases, drawBase, attrOf, autoProj, projOf, PROJS, PROJ_GROUPS, GLOBE, lambert93, lambert93inv, projChoices, fitView, mapOpts, remember, afterDraw, fillZones, communeOfPlace, zoneAt, RAMPS, rampAt, SEA, LAND, FROM_APP};
 })();

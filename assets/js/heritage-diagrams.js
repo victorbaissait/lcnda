@@ -343,7 +343,7 @@
     /* ─── L'éditeur ─── */
     /** host : 📈 l'onglet Diagrammes — le même éditeur DANS la page (pleine largeur, enregistré tout seul, ↶ ↷, « ← Mes diagrammes ») au lieu d'une fenêtre ;
      *  onCreated(id) : le premier enregistrement d'un nouveau ; onBack() : « ← Mes diagrammes » ; crumb : le fil d'Ariane (HTML) ; onRename(nom) */
-    async function openEditor(id = null, {link = null, kind = null, onSave = null, onClose = null, spec: given = null, name: givenName = '', data: startData0 = null, host = null, onCreated = null, onBack = null, crumb = '', onRename = null} = {}) {
+    async function openEditor(id = null, {link = null, kind = null, onSave = null, onClose = null, spec: given = null, name: givenName = '', data: startData0 = null, host = null, onCreated = null, onBack = null, crumb = '', onRename = null, local = null} = {}) {
         let rec, startData = startData0; // data : {src: 'list'|'ask', list?, ask?} → l'onglet « 📊 Partir des données » déjà sur cette source (Listes → « 📊 Faire un diagramme »)
         if (!id && given && R().KINDS[given.kind]) rec = {id: 0, name: givenName || given.o?.title || R().KINDS[given.kind].label, spec: clone(given), links: link ? [link] : []}; // données déjà prêtes (statistique, import)
         else if (id) { const d = await get(id); if (!d) return toast('Diagramme introuvable.', 'error');
@@ -368,6 +368,8 @@
             <div class="h-dg-body"><aside class="h-dg-side"><nav class="segmented h-dg-tabs"><button type="button" data-dg-tab="data">Données</button><button type="button" data-dg-tab="opts">Réglages</button><button type="button" data-dg-tab="perso" title="Style, annotations, lignes de repère, petits multiples, lecture dans le temps">⚙️ Personnaliser</button><button type="button" data-dg-tab="app" title="Mon arbre, une liste de données ou une question">📊 Partir des données</button><button type="button" data-dg-tab="links">Relier</button></nav><div class="h-dg-pane"></div></aside>
                 <main class="h-dg-preview"><p class="h-dg-sum" data-dg-sum aria-live="polite" hidden></p><div class="h-dg-svg" data-dg-preview></div></main></div></div>`;
         if (inline) host.replaceChildren(dlg); else document.body.appendChild(dlg);
+        // local(spec, nom) : une partie d'un autre diagramme (une couche de 🗂 la carte en couches) : rien d'enregistré ici, le diagramme revient à qui l'a ouvert
+        if (local) { const b = dlg.querySelector('[data-dg-save]'); b.textContent = '↩ ' + i18n('Garder et revenir'); b.title = i18n('Garder ces changements et revenir'); }
         const pane = dlg.querySelector('.h-dg-pane'), prev = dlg.querySelector('[data-dg-preview]');
         /* 📈 dans l'onglet : enregistré tout seul (« ✓ Enregistré »), ↶ ↷ (un instantané du nom, des chiffres, des réglages et des liens) */
         let autoT = 0, snapT = 0, ver = 0, saving = null;
@@ -687,6 +689,7 @@
         dlg.querySelector('[data-dg-expdlg]').addEventListener('click', () => exportDialog(rec.name || spec.o?.title || 'Diagramme', () => spec));
         window.LCNDA_UI?.onPrintKey?.(dlg, () => printSpec(rec.name || spec.o?.title || 'Diagramme', spec)); // L1 : ⌘P
         dlg.querySelector('[data-dg-save]').addEventListener('click', async () => {
+            if (local) { dirty = false; dlg.close(); dlg.remove(); try { local(clone(spec), rec.name); } catch (e) { console.error(e); } return; }
             if (inline) return saveInline();
             const btn = dlg.querySelector('[data-dg-save]'); btn.disabled = true;
             try {

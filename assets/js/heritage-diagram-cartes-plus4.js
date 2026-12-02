@@ -472,12 +472,15 @@
         const uid = 'p4f' + Math.random().toString(36).slice(2, 7), arrow = opt(o, 'arrow', '') !== 'none', widthOf = e => Math.max(1, wmax * e.n / maxN);
         // une flèche par trait, à sa couleur, de taille bornée (un trait épais ne fait pas une flèche géante)
         let svg = `<g data-c2-total="${list.length}"></g>` + F.open + (arrow ? `<defs>${A0.shown.map((e, i) => { const s0 = clamp(widthOf(e) * 1.6 + 5, 7, 22); return `<marker id="${uid}m${i}" viewBox="0 0 10 10" refX="7" refY="5" markerUnits="userSpaceOnUse" markerWidth="${r1(s0)}" markerHeight="${r1(s0)}" orient="auto"><path d="M0,0L10,5L0,10z" fill="${colOf(e)}"/></marker>`; }).join('')}</defs>` : '') + '<g class="p4-flows">';
+        // 〰 faisceaux (o.bundle, force en %) : les traits proches et de même sens regroupés en câbles (GC.bundleFlows, heritage-diagram-cartes.js)
+        const bundle = clamp(num(o.bundle), 0, 100) / 100, BL = bundle > 0 && GC.bundleFlows ? (() => { const at = new Map(), segs = []; A0.shown.forEach((e, i) => { const a = pr.p(e.from.lon, e.from.lat), b = pr.p(e.to.lon, e.to.lat); if (![...a, ...b].every(Number.isFinite)) return; const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, cut = Math.min(l * .25, 6 + widthOf(e)); at.set(i, segs.length); segs.push([a[0], a[1], b[0] - (b[0] - a[0]) / l * cut, b[1] - (b[1] - a[1]) / l * cut, e.n]); }); const P = GC.bundleFlows(segs, {strength: bundle}); return i => (at.has(i) ? P[at.get(i)] : null); })() : null;
         [...A0.shown].reverse().forEach(e => {
             const [x1, y1] = pr.p(e.from.lon, e.from.lat), [x2, y2] = pr.p(e.to.lon, e.to.lat); if (!Number.isFinite(x1) || !Number.isFinite(x2)) return;
+            const bp = BL && BL(A0.shown.indexOf(e));
             const wd = widthOf(e), c = colOf(e), lab = `${e.from.name} → ${e.to.name} : ${pl(e.n, 'personne')}`;
             // le trait s'arrête un peu avant le point d'arrivée, pour que la flèche se voie
             const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1, cut = Math.min(len * .25, 6 + wd), ex = x2 - dx / len * cut, ey = y2 - dy / len * cut;
-            svg += `<path data-p4-flow="${esc(e.from.id + '→' + e.to.id)}" data-n="${e.n}" d="${curve(x1, y1, ex, ey, .2)}" fill="none" stroke="${c}" stroke-width="${r2(wd)}" stroke-opacity=".78" stroke-linecap="round"${arrow ? ` marker-end="url(#${uid}m${A0.shown.indexOf(e)})"` : ''}>${tip(lab)}</path>`;
+            svg += `<path data-p4-flow="${esc(e.from.id + '→' + e.to.id)}" data-n="${e.n}" d="${bp ? GC.polyPath(bp) : curve(x1, y1, ex, ey, .2)}"${bp ? ' data-bundled="1"' : ''} fill="none" stroke="${c}" stroke-width="${r2(wd)}" stroke-opacity=".78" stroke-linecap="round"${arrow ? ` marker-end="url(#${uid}m${A0.shown.indexOf(e)})"` : ''}>${tip(lab)}</path>`;
         });
         const nodes = new Map(); A0.shown.forEach(e => { [[e.from, 'out'], [e.to, 'in']].forEach(([z, k]) => { const x = nodes.get(z.id) || {z, out: 0, in: 0}; x[k] += e.n; nodes.set(z.id, x); }); });
         [...nodes.values()].sort((a, b) => (b.out + b.in) - (a.out + a.in)).forEach((x, i) => { const [cx, cy] = pr.p(x.z.lon, x.z.lat); if (!Number.isFinite(cx)) return;
@@ -518,7 +521,8 @@
         options: [REC, C('level', 'Regrouper par', 'select', {choices: [['dep', 'Département (hors de France : le pays)'], ['reg', 'Région (hors de France : le pays)'], ['pays', 'Pays'], ['place', 'Commune (sans regrouper)']]}),
             C('top', 'Traits dessinés', 'select', {choices: [['', 'Les 10 plus forts'], ['5', 'Les 5 plus forts'], ['20', 'Les 20 plus forts'], ['50', 'Les 50 plus forts'], ['all', 'Tous']]}),
             C('color', 'Couleur des traits', 'select', {choices: [['', 'Une seule'], ['from', 'Une par zone de départ']]}), C('lineColor', 'Couleur', 'color', {def: '#b2182b', when: s => !s.o?.color}),
-            C('arrow', 'Flèches', 'select', {choices: [['', 'Avec flèches'], ['none', 'Sans flèche']]}), C('lineW', 'Épaisseur des traits', 'range', {min: .3, max: 3, step: .1, def: 1}), PLACE_LABELS, ...mapOpts, ...COMMON],
+            C('arrow', 'Flèches', 'select', {choices: [['', 'Avec flèches'], ['none', 'Sans flèche']]}), C('lineW', 'Épaisseur des traits', 'range', {min: .3, max: 3, step: .1, def: 1}),
+            C('bundle', 'Faisceaux : regrouper les flux proches en câbles (force)', 'range', {unit: '%', min: 0, max: 100, step: 5, def: 0}), PLACE_LABELS, ...mapOpts, ...COMMON],
         sample: () => ({o: {title: i18n('D’où à où : les flux de la famille'), map: 'fr', level: 'dep', source: i18n('Exemple inventé (familles MAZAUD, LACOMBE, DURAND).')}, rows: flowSample()}),
         fromApp: flowApp, describe: spec => i18n('Flux regroupés : {n}.', {n: pl(rows(spec).length, 'déplacement')}),
         // 🎞 Studio d'animation : le nombre de traits dessinés (les plus forts d'abord), de 1 à 50

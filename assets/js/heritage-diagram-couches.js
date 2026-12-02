@@ -162,7 +162,7 @@
         // 4. chaque couche dans le même cadre, sans son fond
         const fade = o.fade === '' || o.fade == null ? NaN : Number(o.fade), n = usable.length;
         const probe = [[(view[0] + view[2]) / 2, (view[1] + view[3]) / 2], [view[0] + (view[2] - view[0]) * .2, view[1] + (view[3] - view[1]) * .7]];
-        const parts = [], legs = [], attrs = new Set([G.attrOf(base, ctx).replace(/^Fond : /, '')]);
+        const parts = [], legs = [], attrs = new Set(G.attrOf(base, ctx).replace(/^Fond : /, '').split(' ; '));
         let waiting = false;
         usable.forEach((L, i) => {
             const K = DR.KINDS[L.spec.kind], so = {...(L.spec.o || {})};
@@ -218,19 +218,21 @@
     /* ═════════ Les assemblages tout prêts ═════════ */
     const sub = (kind, extra = {}) => { const K = DR.KINDS[kind]; if (!K) return null; const s = {kind, ...clone(K.sample ? K.sample() : {})}; s.o = {...(s.o || {}), ...extra}; return s; };
     const PRESET_DEF = {
-        zones_ronds: ['Zones colorées + ronds', [['choropleth', 'Naissances par département', 100, {key: 'geo:births:0::', label: 'Naissances (ou baptêmes)'}], ['bubblemap', 'Décès par lieu', 85, {key: 'geo:deaths:0::', label: 'Décès (ou sépultures)'}]]],
+        zones_ronds: ['Zones colorées + ronds', [['choropleth', 'Naissances par département', 100, {key: 'geo:births:0::', label: 'Naissances (ou baptêmes)'}], ['bubblemap', 'Naissances par lieu (ronds)', 85, {key: 'geo:deaths:0::', label: 'Décès (ou sépultures)', name: 'Décès par lieu (ronds)'}]]],
         chaleur_points: ['Chaleur + points', [['contourmap', 'Où les événements se serrent', 75], ['dotmap', 'Un point par événement', 100]]],
         flux_frontieres: ['Flux sur la carte des frontières', [['bordermap', 'Frontières de l’époque', 100], ['flowmap', 'Départs et arrivées', 90, {key: 'geo:birth_death:0::', label: 'Lieu de naissance → lieu de décès'}]]],
         zones_flux: ['Zones colorées + flux', [['choropleth', 'Naissances par département', 100, {key: 'geo:births:0::', label: 'Naissances (ou baptêmes)'}], ['flowmap', 'Départs et arrivées', 90, {key: 'geo:birth_death:0::', label: 'Lieu de naissance → lieu de décès'}]]],
     };
+    // par-dessus une autre couche : moins de noms (ceux de la couche du dessous suffisent)
+    const QUIET = {choropleth: {labels: 'none'}, flowmap: {placeLabels: 'none'}, bubblemap: {placeLabels: 'none'}, dotmap: {}, contourmap: {}, bordermap: {}};
     /** un assemblage → les couches (exemples ; tree : les chiffres de l'arbre pour les cartes qui savent les relire) */
     function presetLayers(key, tree = false) {
         const P = PRESET_DEF[key] || PRESET_DEF.zones_ronds;
-        return P[1].map(([kind, name, opacity, live], i) => { const s = sub(kind); if (!s) return null; if (tree && live) { s.live = {key: live.key, label: i18n(live.label)}; s.rows = []; }
-            return {id: `${key.slice(0, 6)}${i}`, name: i18n(name), opacity, visible: true, spec: s}; }).filter(Boolean);
+        return P[1].map(([kind, name, opacity, live], i) => { const s = sub(kind, i ? QUIET[kind] || {} : {}); if (!s) return null; const t = tree && live; if (t) { s.live = {key: live.key, label: i18n(live.label)}; s.rows = []; }
+            return {id: `${key.slice(0, 6)}${i}`, name: i18n(t && live.name ? live.name : name), opacity, visible: true, spec: s}; }).filter(Boolean);
     }
     const SAMPLE = () => ({o: {title: i18n('Ma famille sur une carte en couches'), subtitle: i18n('zones, ronds et flux sur le même fond')},
-        layers: [...presetLayers('zones_ronds'), ...presetLayers('zones_flux').slice(1)].map((L, i) => ({...L, id: ['zones', 'ronds', 'flux'][i] || L.id}))});
+        layers: [...presetLayers('zones_ronds'), ...presetLayers('zones_flux').slice(1)].map((L, i) => ({...L, id: ['zones', 'ronds', 'flux'][i] || L.id, spec: i === 2 ? {...L.spec, o: {...L.spec.o, placeLabels: 'none'}} : L.spec}))});
 
     /* ═════════ L'onglet Données : 🗂 Couches ═════════ */
     let CSS_DONE = false;
@@ -404,7 +406,7 @@
 
     /* ═════════ ⚙️ Personnaliser → ▦ Motifs au lieu des couleurs (cartes à zones colorées) ═════════ */
     // les cartes dont les zones prennent une couleur selon leur chiffre (heritage-diagram-cartes.js drawBase : une zone avec une bulle)
-    const ZONE_KINDS = new Set(['choropleth', 'ratemap', 'bivarmap', 'firstnamemap', 'longevitymap', 'signmap', 'hotspotmap', 'ternarymap', 'surnamemap', 'researchmap', 'quartersmap', 'certaintymap', 'olsonmap', 'anamorph', 'lostcommunesmap', 'flagmap', 'voronoimap', 'dplgenmap']);
+    const ZONE_KINDS = new Set(['choropleth', 'ratemap', 'bivarmap', 'hotspotmap', 'ternarymap', 'surnamemap', 'olsonmap', 'anamorph', 'dotdensity', 'flagmap']);
     const isZone = s => ZONE_KINDS.has(s?.kind) && DR.KINDS[s.kind]?.group === 'Cartes';
     (ext.diagramPersoExtra = ext.diagramPersoExtra || []).push({
         id: 'motifs', title: `▦ ${esc(i18n('Motifs au lieu des couleurs'))}`, when: isZone,
