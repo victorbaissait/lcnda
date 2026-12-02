@@ -270,6 +270,7 @@
         const l = pts[pts.length - 1]; return d + ` L${l[0]},${l[1]}`;
     };
     const mediaUrl = m => m ? `media/${encodeURIComponent(m.filename)}` : '';
+    const BT = () => ext.boardTx; // 📜 lignes d'actes transcrits, images légères à l'écran (heritage-board-tx.js)
     const kindOfMedia = m => { const t = String(m?.media_type || ''), f = String(m?.filename || '').toLowerCase(); if (/^(audio|video|pdf)$/.test(t)) return t; if (/\.(mp3|m4a|wav|ogg|flac|aiff?)$/.test(f)) return 'audio'; if (/\.(mp4|mov|webm|m4v)$/.test(f)) return 'video'; if (/\.pdf$/.test(f)) return 'pdf'; return 'image'; };
     /* Les fiches posées : lues ensemble (une requête pour toutes), relues à chaque ouverture du tableau (elles suivent les fiches) */
     const personCache = new Map(), fullCache = new Map(), pq = new Map();
@@ -319,6 +320,7 @@
         const s = cxSrc(it), o = cxOrigin(it.origin), base = {cxkind: String(it.kind || ''), ...(Number(it.ref_id) ? {ref_id: Number(it.ref_id)} : {}), ...(o ? {origin: o} : {}), ...(s.source ? {source: s.source} : {}), ...(s.url ? {url: s.url} : {})};
         const title = String(it.title || '').slice(0, 300), sub = it.value && it.value !== it.title ? String(it.value).slice(0, 600) : '';
         if (it.kind === 'person' && Number(it.ref_id)) return {type: 'person', person_id: Number(it.ref_id), w: 230, h: 90};
+        if (it.kind === 'actline' && BT()?.specOf && Number(it.data?.media_id)) return {...base, ...BT().specOf(it)}; // 📜 une ligne d'un acte, ou l'image et un extrait
         if (it.kind === 'media' && Number(it.ref_id)) { const k = kindOfMedia(media[it.ref_id] || it.data || {}); return {type: 'media', media_id: Number(it.ref_id), w: k === 'audio' ? 300 : 280, h: k === 'audio' ? 92 : 200}; }
         if (it.kind === 'place' && it.data && Number.isFinite(Number(it.data.lat)) && Number.isFinite(Number(it.data.lon)) && it.data.lat !== null && it.data.lon !== null)
             return {...base, type: 'map', title, pins: [{lat: Number(it.data.lat), lon: Number(it.data.lon), label: title, color: '#d0021b'}], w: 300, h: 230};
@@ -333,7 +335,7 @@
     }
     /** une liste de choses posées en grille nette autour de (cx, cy) ; un ▭ cadre autour si on veut */
     function gridLayout(specs, cx, cy, frameTitle = '') {
-        const gap = 24, n = specs.length, cols = Math.max(1, Math.min(n, Math.ceil(Math.sqrt(n * 1.4)))), cw = Math.max(...specs.map(s => s.w));
+        const gap = 24, n = specs.length, cols = specs.every(s => s.type === 'txcrop' && s.tx === 'line') ? 1 : Math.max(1, Math.min(n, Math.ceil(Math.sqrt(n * 1.4)))), cw = Math.max(...specs.map(s => s.w)); // 📜 des lignes d'un acte : l'une sous l'autre, comme dans l'acte
         const rowsH = []; specs.forEach((s, i) => { const r = Math.floor(i / cols); rowsH[r] = Math.max(rowsH[r] || 0, s.h); });
         const W = cols * cw + (cols - 1) * gap, H = rowsH.reduce((a, h) => a + h, 0) + (rowsH.length - 1) * gap, pad = frameTitle ? 30 : 0, head = frameTitle ? 34 : 0;
         const x0 = cx - W / 2, y0 = cy - H / 2;
@@ -342,12 +344,21 @@
         return out;
     }
     /** les briefs des médias pris (pour savoir si c'est un son, une image…) */
-    const mediaBriefs = async list => { const ids = [...new Set(list.filter(x => x.kind === 'media' && Number(x.ref_id)).map(x => Number(x.ref_id)))]; if (!ids.length) return {}; try { return (await api('media_brief', {ids: ids.join(',')})).media || {}; } catch (_) { return {}; } };
+    const mediaBriefs = async list => { const ids = [...new Set([...list.filter(x => x.kind === 'media' && Number(x.ref_id)).map(x => Number(x.ref_id)), ...list.filter(x => x.kind === 'actline' && Number(x.data?.media_id)).map(x => Number(x.data.media_id))])]; if (!ids.length) return {}; try { return (await api('media_brief', {ids: ids.join(',')})).media || {}; } catch (_) { return {}; } };
+    /** b) une image posée à sa vraie forme (jamais rognée) : dans une boîte de 420 × 360 au plus, l'image entière */
+    async function fitMediaSpecs(specs, media) {
+        await Promise.all(specs.map(async s => {
+            if (s.type !== 'media' || kindOfMedia(media[s.media_id]) !== 'image' || !media[s.media_id]?.filename || !BT()?.imageInfo) return;
+            const {iw, ih} = await BT().imageInfo(mediaUrl(media[s.media_id])).catch(() => ({})); if (!iw || !ih) return;
+            const k = Math.min(420 / iw, 360 / ih, 1); s.w = Math.max(60, Math.round(iw * k)); s.h = Math.max(40, Math.round(ih * k));
+        }));
+        return specs;
+    }
     /** poser sur un tableau qui n'est pas ouvert : lu, complété à droite de ce qu'il contient, enregistré ; ↶ retire ce qui a été posé */
     async function placeOnClosedBoard(boardId, list) {
         const media = await mediaBriefs(list), nb = await api('board', {id: boardId}), old = nb.data?.items || [];
         let x1 = 0, y0 = 0; if (old.length) { x1 = Math.max(...old.map(i => (i.x || 0) + (i.w || 0))); y0 = Math.min(...old.map(i => i.y || 0)); }
-        const specs = list.map(x => cxSpec(x, media)), g0 = gridLayout(specs, 0, 0), minX = Math.min(...g0.map(i => i.x)), minY = Math.min(...g0.map(i => i.y));
+        const specs = await fitMediaSpecs(list.map(x => cxSpec(x, media)), media), g0 = gridLayout(specs, 0, 0), minX = Math.min(...g0.map(i => i.x)), minY = Math.min(...g0.map(i => i.y));
         let z = old.reduce((m, i) => Math.max(m, i.z || 0), 0); const added = g0.map(i => ({...i, x: i.x - minX + x1 + (old.length ? 160 : 40), y: i.y - minY + y0 + (old.length ? 0 : 40), z: ++z}));
         const body = d => ({id: boardId, title: nb.title, icon: nb.icon, color: nb.color, status: nb.status, owner_type: nb.owner_type || '', owner_id: nb.owner_id || 0, part: nb.part || '', data: d});
         await api('save_board', {}, {method: 'POST', body: body({...nb.data, items: [...old, ...added]})});
@@ -602,11 +613,12 @@
                 case 'media': {
                     const m = media[it.media_id]; if (!m) return `<div class="h-bi-card">${esc(i18n('Média introuvable'))}</div>`;
                     const k = kindOfMedia(m), title = esc(m.title || m.filename);
-                    if (k === 'image') return `<img class="h-bi-img" src="${esc(mediaUrl(m))}" alt="" draggable="false" loading="lazy">${it.text ? `<div class="h-bi-caption">${esc(it.text)}</div>` : ''}`;
+                    if (k === 'image') { const full = mediaUrl(m), now = BT()?.displayNow(full), url = BT() ? now?.url : full; return `<img class="h-bi-img" data-bd-full="${esc(full)}"${url ? ` src="${esc(url)}"` : ''} alt="" draggable="false" decoding="async">${it.text ? `<div class="h-bi-caption">${esc(it.text)}</div>` : ''}`; } // c) à l'écran : la copie légère (≤ 2048 px, entière) ; l'original pour l'export
                     if (k === 'video') return `<video class="h-bi-img" src="${esc(mediaUrl(m))}" controls preload="metadata"></video>`;
                     if (k === 'audio') return `<div class="h-bi-card h-bi-audio"><strong>🎧 ${title}</strong><audio src="${esc(mediaUrl(m))}" controls preload="none"></audio></div>`;
                     return it.preview ? `<iframe class="h-bi-frame" src="${esc(mediaUrl(m))}" title="${title}"></iframe>` : `<div class="h-bi-card h-bi-pdf"><span class="h-bi-big">📄</span><strong data-i18n-off>${title}</strong><small>${esc(i18n('PDF · double-clic pour l’ouvrir'))}</small></div>`;
                 }
+                case 'txcrop': return BT() ? BT().html(it, media) : `<div class="h-bi-card">📜 ${esc(it.title || '')}</div>`;
                 case 'webimage': return `<img class="h-bi-img" src="${esc(it.url)}" alt="" draggable="false" referrerpolicy="no-referrer" loading="lazy">`;
                 case 'weblink': { let host0 = ''; try { host0 = new URL(it.url).hostname; } catch (_) {} return `<div class="h-bi-card h-bi-web"><span class="h-bi-big">🌐</span><strong>${esc(it.title || host0 || it.url)}</strong><small>${esc(host0)}</small></div>`; }
                 case 'tag': return `<span class="h-bi-tag" style="background:${it.fill || '#0066cc'};color:${it.color || '#fff'}">🏷 <span data-i18n-off>${esc(it.text || i18n('étiquette'))}</span></span>`;
@@ -647,27 +659,48 @@
             if (hiddenIds.size || lockedIds.size) sel = new Set([...sel].filter(k => !hiddenIds.has(k) && !lockedIds.has(k))); // caché ou verrouillé par son calque : ni choisi, ni bougé, ni supprimé
             items.forEach(it => { if (it.type === 'line') fixLine(it); });
             const seen = new Set();
-            [...items].sort((a, b) => (a.z || 0) - (b.z || 0)).forEach((it, i) => {
-                seen.add(it.id);
-                let el = els.get(it.id);
-                if (!el) { el = document.createElement('div'); el.className = 'h-bi'; el.dataset.bi = it.id; world.appendChild(el); els.set(it.id, el); }
-                const sig = contentSig(it);
-                if (sigs.get(it.id) !== sig) { el.innerHTML = itemInner(it) + cmtBubble(it) + srcLine(it) + stampHtml(it); sigs.set(it.id, sig); hydrate(el, it); }
-                el.className = `h-bi is-type-${it.type}${sel.has(it.id) ? ' is-sel' : ''}${it.locked ? ' is-locked' : ''}${it.group ? ' is-grouped' : ''}${lockedIds.has(it.id) ? ' is-layerlocked' : ''}`;
-                el.hidden = hiddenIds.has(it.id);
-                Object.assign(el.style, {left: it.x + 'px', top: it.y + 'px', width: it.w + 'px', height: it.h + 'px', zIndex: String(10 + i), transform: it.rot ? `rotate(${it.rot}deg)` : '', opacity: it.opacity !== undefined && it.opacity < 1 ? String(it.opacity) : ''});
-                // arrondi (notes, médias, tableurs, étiquettes) et contour des médias
-                if (it.radius !== undefined && it.type !== 'shape') el.style.setProperty('--r', it.radius + 'px'); else el.style.removeProperty('--r');
-                if ((it.bw || 0) > 0 && ['media', 'webimage'].includes(it.type)) { el.style.setProperty('--bw', it.bw + 'px'); el.style.setProperty('--bc', it.stroke || '#111111'); } else { el.style.removeProperty('--bw'); el.style.removeProperty('--bc'); }
-                el.querySelectorAll('td.is-cell').forEach(td => td.classList.remove('is-cell'));
-                if (cellSel?.id === it.id && sel.has(it.id)) { const r0 = Math.min(cellSel.r, cellSel.r2 ?? cellSel.r), r1 = Math.max(cellSel.r, cellSel.r2 ?? cellSel.r), c0 = Math.min(cellSel.c, cellSel.c2 ?? cellSel.c), c1 = Math.max(cellSel.c, cellSel.c2 ?? cellSel.c); el.querySelectorAll('td[data-r]').forEach(td => { const r = Number(td.dataset.r), c = Number(td.dataset.c); if (r >= r0 && r <= r1 && c >= c0 && c <= c1) td.classList.add('is-cell'); }); }
-            });
+            [...items].sort((a, b) => (a.z || 0) - (b.z || 0)).forEach((it, i) => { seen.add(it.id); paintOne(it, i); });
             for (const [k, el] of els) if (!seen.has(k)) { el.remove(); els.delete(k); sigs.delete(k); }
             drawGroups();
             drawSelection(keepInspector);
             root.querySelector('[data-bd-empty]')?.toggleAttribute('hidden', items.length > 0);
             afterRender();
         }
+        /** un élément dessiné à sa place (i : son rang, pour zIndex ; sans rang, il garde le sien) */
+        function paintOne(it, i) {
+            let el = els.get(it.id);
+            if (!el) { el = document.createElement('div'); el.className = 'h-bi'; el.dataset.bi = it.id; world.appendChild(el); els.set(it.id, el); }
+            const sig = contentSig(it);
+            if (sigs.get(it.id) !== sig) { el.innerHTML = itemInner(it) + cmtBubble(it) + srcLine(it) + stampHtml(it); sigs.set(it.id, sig); hydrate(el, it); }
+            el.className = `h-bi is-type-${it.type}${sel.has(it.id) ? ' is-sel' : ''}${it.locked ? ' is-locked' : ''}${it.group ? ' is-grouped' : ''}${lockedIds.has(it.id) ? ' is-layerlocked' : ''}`;
+            el.hidden = hiddenIds.has(it.id);
+            Object.assign(el.style, {left: it.x + 'px', top: it.y + 'px', width: it.w + 'px', height: it.h + 'px', ...(i === undefined ? {} : {zIndex: String(10 + i)}), transform: it.rot ? `rotate(${it.rot}deg)` : '', opacity: it.opacity !== undefined && it.opacity < 1 ? String(it.opacity) : ''});
+            // arrondi (notes, médias, tableurs, étiquettes) et contour des médias
+            if (it.radius !== undefined && it.type !== 'shape') el.style.setProperty('--r', it.radius + 'px'); else el.style.removeProperty('--r');
+            if ((it.bw || 0) > 0 && ['media', 'webimage'].includes(it.type)) { el.style.setProperty('--bw', it.bw + 'px'); el.style.setProperty('--bc', it.stroke || '#111111'); } else { el.style.removeProperty('--bw'); el.style.removeProperty('--bc'); }
+            el.querySelectorAll('td.is-cell').forEach(td => td.classList.remove('is-cell'));
+            if (cellSel?.id === it.id && sel.has(it.id)) { const r0 = Math.min(cellSel.r, cellSel.r2 ?? cellSel.r), r1 = Math.max(cellSel.r, cellSel.r2 ?? cellSel.r), c0 = Math.min(cellSel.c, cellSel.c2 ?? cellSel.c), c1 = Math.max(cellSel.c, cellSel.c2 ?? cellSel.c); el.querySelectorAll('td[data-r]').forEach(td => { const r = Number(td.dataset.r), c = Number(td.dataset.c); if (r >= r0 && r <= r1 && c >= c0 && c <= c1) td.classList.add('is-cell'); }); }
+            return el;
+        }
+        /* 🐢→🐇 (tableaux-plus, c) glisser des éléments : une image par écran au plus (requestAnimationFrame) ; les éléments bougés
+         * seulement déplacés (transform, will-change : pas de nouveau dessin de leur contenu, ni d'une grande image), les traits qui leur
+         * sont accrochés redessinés, le panneau de droite laissé tel quel ; tout est remis à sa place (left / top) au lâcher. */
+        let moveRaf = 0;
+        function moveFrame() {
+            moveRaf = 0; if (!drag || drag.kind !== 'move') return;
+            const moved = new Set();
+            for (const s0 of drag.start) {
+                const it = byId(s0.id), el = it && els.get(it.id); if (!el) continue; moved.add(it.id);
+                if (it.type === 'line') continue;
+                el.classList.add('is-moving');
+                el.style.transform = `translate(${it.x - s0.x}px,${it.y - s0.y}px)${it.rot ? ` rotate(${it.rot}deg)` : ''}`;
+            }
+            items.forEach(l => { if (l.type === 'line' && (moved.has(l.id) || moved.has(l.from) || moved.has(l.to))) { fixLine(l); paintOne(l); } });
+            if (drag.start.some(s0 => byId(s0.id)?.group)) drawGroups();
+            const s0 = drag.start.find(q => byId(q.id)?.type !== 'line') || drag.start[0], it0 = s0 && byId(s0.id); // le cadre de sélection suit, sans être refait
+            if (it0 && !selLayer.hidden && !selLayer.classList.contains('is-line')) selLayer.style.transform = `translate(${it0.x - s0.x}px,${it0.y - s0.y}px)`; else drawSelection(true);
+        }
+        function endMoveFrame() { cancelAnimationFrame(moveRaf); moveRaf = 0; selLayer.style.transform = ''; world.querySelectorAll('.h-bi.is-moving').forEach(el => el.classList.remove('is-moving')); }
         // ── fiche posée : ce qu'elle montre (photo, dates, années, lieux, métier, âge, parents), lu dans la fiche ──
         const PSHOW = [['photo', 'Photo'], ['dates', 'Dates complètes'], ['years', 'Années'], ['places', 'Lieux'], ['job', 'Métier'], ['age', 'Âge'], ['parents', 'Parents']].map(([k, l]) => [k, i18n(l)]);
         function fillPersonCard(c, it, p) {
@@ -766,6 +799,8 @@
         }
         const framed = f => items.filter(i => i !== f && i.type !== 'frame' && i.x >= f.x - 1 && i.y >= f.y - 1 && i.x + i.w <= f.x + f.w + 1 && i.y + i.h <= f.y + (f.collapsed ? (f.fh || f.h) : f.h) + 1);
         function hydrate(el, it) {
+            if (it.type === 'media' && BT()) el.querySelectorAll('img[data-bd-full]').forEach(img => BT().displayUrl(img.dataset.bdFull).then(r => { if (img.isConnected && r.url && img.getAttribute('src') !== r.url) img.src = r.url; }));
+            if (it.type === 'txcrop') BT()?.hydrate(el, it, media);
             if (it.type === 'person') personBrief(it.person_id).then(p => { const c = el.querySelector('.h-bi-person'); if (c) fillPersonCard(c, it, p); });
             if (it.type === 'timeline') fillTimeline(el, it);
             if (it.type === 'map') fillMap(el, it);
@@ -891,8 +926,9 @@
                     const all = routePts(it), p = all[all.length - 2], q = all[all.length - 1], p0 = all[0], q0 = all[1]; x.strokeStyle = it.color || '#111'; x.lineWidth = it.sw || 2; x.beginPath(); x.moveTo(all[0][0], all[0][1]); all.slice(1).forEach(v => x.lineTo(v[0], v[1])); x.stroke();
                     const tip = (to, from) => { const a = Math.atan2(to[1] - from[1], to[0] - from[0]), s = it.hs || headSize(it); x.fillStyle = it.headColor || it.color || '#111'; x.beginPath(); x.moveTo(to[0], to[1]); x.lineTo(to[0] - s * Math.cos(a - .45), to[1] - s * Math.sin(a - .45)); x.lineTo(to[0] - s * Math.cos(a + .45), to[1] - s * Math.sin(a + .45)); x.fill(); };
                     if (headOf(it, 'end') !== 'none') tip(q, p); if (headOf(it, 'start') !== 'none') tip(p0, q0);
+                } else if (it.type === 'txcrop' && BT()) { await BT().drawTo(x, it, media, loadImg, !scale0);
                 } else if (it.type === 'media' || it.type === 'webimage') {
-                    const src = it.type === 'media' ? mediaUrl(media[it.media_id]) : it.url; const im = src ? await loadImg(src) : null;
+                    const src0 = it.type === 'media' ? mediaUrl(media[it.media_id]) : it.url, src = (!scale0 && it.type === 'media' && BT()?.displayNow(src0)?.url) || src0; const im = src ? await loadImg(src) : null; // la miniature : la copie légère ; l'export : l'original
                     try { if (im) x.drawImage(im, it.x, it.y, it.w, it.h); else { x.fillStyle = '#ddd'; x.fillRect(it.x, it.y, it.w, it.h); } } catch (_) { x.fillStyle = '#ddd'; x.fillRect(it.x, it.y, it.w, it.h); }
                 }
                 x.restore(); stampDraw(it);
@@ -1081,7 +1117,7 @@
                 drag.moved = drag.moved || Math.hypot(dx, dy) > 1;
                 if (snapOn && !e.altKey) [dx, dy] = snapMove(drag, dx, dy);
                 for (const s0 of drag.start) { const it = byId(s0.id); if (s0.bends === undefined) s0.bends = it.bends ? clone(it.bends) : null; it.x = s0.x + dx; it.y = s0.y + dy; if (s0.pts) { it.points = s0.pts.map(p => [p[0] + dx, p[1] + dy]); } if (s0.bends) it.bends = s0.bends.map(p => [p[0] + dx, p[1] + dy]); }
-                render(); return;
+                if (!moveRaf) moveRaf = requestAnimationFrame(moveFrame); return;
             }
             if (drag.kind === 'resize') {
                 const {bb, h} = drag; let x0 = bb.x, y0 = bb.y, x1 = bb.x + bb.w, y1 = bb.y + bb.h;
@@ -1121,6 +1157,7 @@
             cancelAnimationFrame(edgeRaf); edgeRaf = 0; edgeEv = null;
             if (!drag) return;
             const d = drag; drag = null; root.querySelector('[data-bd-marquee]').hidden = true; guides.innerHTML = '';
+            if (d.kind === 'move') { endMoveFrame(); render(); } // remis à sa place (left / top), le panneau de droite à jour
             if (d.kind === 'bend') { commit(); return; }
             if (d.kind === 'pan') { queueSave(false); return; }
             if (d.kind === 'draw') { if (d.raw.length < 2) { const p = d.d; p.points = [[p.sw, p.sw]]; p.w = p.h = p.vw = p.vh = p.sw * 2; } render(); commit(); return; }
@@ -1371,6 +1408,7 @@
             if (it.type === 'person' || (it.type === 'timeline' && it.person_id)) { S().currentPersonId = Number(it.person_id); return A().setModule('personnes'); }
             if (it.type === 'map' && /^(person|family|investigation):/.test(it.mapSrc || '')) { const [k, v] = it.mapSrc.split(':'); if (k === 'investigation') { Object.assign(S(), {enquetesTab: 'enquetes', currentBattueId: 0, currentInvestigationId: Number(v)}); return A().setModule('enquetes'); } S().currentPersonId = Number(v); return A().setModule('personnes'); }
             if (it.type === 'frame') return toggleFrame(it);
+            if (it.type === 'txcrop') return BT()?.openAct(it);
             if (it.type === 'data') return ext.atelierData?.open?.(it.cfg || {});
             if (it.type === 'card') { if (it.origin && ext.connexions?.openOrigin) return ext.connexions.openOrigin({kind: it.cxkind, ref_id: it.ref_id || 0, title: it.title, origin: it.origin, data: {url: it.url}}); if (okUrl(it.url)) return window.open(it.url, '_blank', 'noopener'); return; }
             if (it.type === 'link' || it.type === 'screen') return A().openCustomScreen(it.target);
@@ -1497,6 +1535,19 @@
             };
             return ordered(p.legendOrder, p.legendHidden, Object.keys(parts)).map(k => parts[k]()).join('');
         }
+        /** 📜 un morceau d'acte posé : choisir à nouveau ses lignes (même place, même largeur) */
+        async function relineTx(it) {
+            if (!it || it.type !== 'txcrop' || ro() || !BT()) return;
+            let act; try { act = await BT().loadAct(it.act_id); } catch (error) { toast(error.message, 'error'); return; }
+            const choice = await BT().pickLines(act, {pre: (it.txl || []).map(l => l.n), mode: it.tx, showText: !!it.showText, okLabel: i18n('Appliquer')}); if (!choice || !byId(it.id)) return;
+            const list = await BT().cxFromAct(act, choice); if (!list.length) return;
+            const mids = list.map(c => Number(c.data.media_id)).filter(m => !media[m]); if (mids.length) Object.entries(await mediaBriefs(mids.map(m => ({kind: 'media', ref_id: m})))).forEach(([k, v]) => { media[k] = {...v, id: Number(k)}; });
+            const specs = list.map(c => cxSpec(c, media)), k = it.w / (BT().sizeOf(it).w || it.w);
+            const [first, ...more] = specs; Object.keys(it).forEach(key => { if (!['id', 'x', 'y', 'z', 'layer', 'group', 'locked', 'cmt', 'stamp', 'rot', 'opacity'].includes(key)) delete it[key]; });
+            Object.assign(it, first, {w: Math.round(first.w * k), h: Math.round(first.h * k)});
+            let y = it.y + it.h + 24, z = topZ(); more.forEach(sp => { items.push({...sp, id: uid(), x: it.x, y, w: Math.round(sp.w * k), h: Math.round(sp.h * k), z: ++z, ...(it.layer ? {layer: it.layer} : {})}); y += sp.h * k + 24; });
+            sigs.delete(it.id); render(); commit();
+        }
         function renderInspector() {
             const p = P(), l = selItems();
             if (!l.length) {
@@ -1546,6 +1597,7 @@
                     t === 'tag' ? `<label>Étiquette <input data-bd-str="text" value="${esc(one.text || '')}"></label>` : '',
                     t === 'media' && kindOfMedia(media[one.media_id]) === 'image' ? `<label>Légende <input data-bd-str="text" value="${esc(one.text || '')}"></label>` : '',
                     t === 'weblink' ? `<label>Adresse <input data-bd-str="url" value="${esc(one.url || '')}"></label>` : ''].join(''),
+                txcrop: () => t === 'txcrop' ? `<p class="muted"><small data-i18n-off>📜 ${esc(one.title || i18n('Transcription'))}</small><br><small>${esc(i18n(one.tx === 'excerpt' ? 'L’image complète + un extrait' : 'Une ligne'))} · ${esc(plural((one.txl || []).length, i18n('ligne')))}</small></p><label class="ui-toggle"><input type="checkbox" data-bd-txtext ${one.showText ? 'checked' : ''}><i></i><span>${esc(i18n('avec la transcription'))}</span></label><button type="button" class="button small secondary" data-bd-txlines>📜 ${esc(i18n('Choisir les lignes…'))}</button>` : '',
                 preview: () => (t === 'link' || t === 'screen' || (t === 'media' && kindOfMedia(media[one.media_id]) === 'pdf')) ? `<label class="ui-toggle"><input type="checkbox" data-bd-check="preview" ${one.preview ? 'checked' : ''}><i></i><span>aperçu vivant dans le tableau</span></label>` : '',
                 pshow: () => t === 'person' ? `<label>La fiche montre</label><div class="h-bd-checks">${PSHOW.map(([k, lb]) => `<label class="checkbox-line"><input type="checkbox" data-bd-pshow="${k}" ${(one.pshow ?? 'photo,years').split(',').includes(k) ? 'checked' : ''}> <span>${esc(lb)}</span></label>`).join('')}</div><p class="muted"><small>Lu dans la fiche à chaque ouverture du tableau : si la fiche change, la carte suit.</small></p>` : '',
                 hyp: () => any('note') ? `<label>Piste d’enquête</label><div class="h-bd-row">${[['', '—', i18n('Simple note')], ...Object.entries(HYP).map(([k, v]) => [k, v[0] + ' ' + v[1], v[1]])].map(([k, h, lb]) => `<button type="button" class="h-bt ${(one?.hyp || '') === k ? 'is-on' : ''}" data-bd-hyp="${k}" title="${esc(lb)}">${esc(h)}</button>`).join('')}</div>` : '',
@@ -1564,7 +1616,7 @@
                 comments: () => one ? `<button type="button" class="button small secondary" data-bd-comments>💬 ${(one.cmt || []).length ? `Commentaires (${one.cmt.filter(c => !c.done).length} ouvert${one.cmt.filter(c => !c.done).length > 1 ? 's' : ''} / ${one.cmt.length})` : 'Commenter'}</button>` : '',
                 opacity: () => numField('opacity', 'Opacité', 5, 100, 1, Math.round((one?.opacity ?? 1) * 100), '%', 5, 100),
                 actions: () => `<div class="h-bd-actions">
-                    ${['folder', 'recueil', 'person', 'link', 'screen', 'weblink', 'media', 'timeline', 'card'].includes(t) || (t === 'map' && one.mapSrc) ? '<button type="button" class="button small" data-bd-act="open">↗ Ouvrir</button>' : ''}
+                    ${['folder', 'recueil', 'person', 'link', 'screen', 'weblink', 'media', 'timeline', 'card', 'txcrop'].includes(t) || (t === 'map' && one.mapSrc) ? '<button type="button" class="button small" data-bd-act="open">↗ Ouvrir</button>' : ''}
                     ${one && t === 'media' && kindOfMedia(media[one.media_id]) === 'image' && media[one.media_id]?.filename ? `${ext.retouchMedia && !boardLocked ? `<button type="button" class="button small secondary" data-bd-act="retouch" title="${esc(i18n('Ouvrir cette image dans la Retouche des photos'))}">🎚️ ${esc(i18n('Retoucher'))}</button>` : ''}${ext.sendTo ? `<button type="button" class="button small secondary" data-bd-act="sendimg" title="${esc(i18n('Envoyer cette image vers un autre outil'))}">📤 ${esc(i18n('Envoyer vers…'))}</button>` : ''}` : ''}
                     <button type="button" class="button small secondary" data-bd-act="duplicate" data-shortcut="⌘D">Dupliquer</button>
                     <button type="button" class="button small secondary" data-bd-act="lock" data-shortcut="⌘L">${esc(i18n(l.every(i => i.locked) ? '🔓 Déverrouiller' : '🔒 Verrouiller'))}</button>
@@ -1580,6 +1632,7 @@
         }
         const setOnSel = (k, v, keep = false) => { if (ro()) return; selItems().forEach(i => { if (k === 'fill' && !['shape', 'note', 'tag', 'folder', 'frame'].includes(i.type)) return; if (k === 'stroke' && !['shape', 'media', 'webimage', 'frame'].includes(i.type)) return; if (k === 'shape' && i.type !== 'shape') return; i[k] = v; sigs.delete(i.id); }); render(keep); };
         inspector.addEventListener('click', e => {
+            if (e.target.closest('[data-bd-txlines]')) { relineTx(selItems()[0]); return; }
             const s = e.target.closest('[data-bd-set]'); if (s) {
                 // une pastille : seules les pastilles de ce réglage changent, le panneau n'est pas refait (sinon le carré « autre couleur » se redessine et tout bouge)
                 const k = s.dataset.bdSet, v = s.dataset.v, quiet = s.classList.contains('h-sw') && k !== 'headColor';
@@ -1864,10 +1917,29 @@
             if (!at) focusOn(out, view.k);
             return {ids: out.map(i => i.id)};
         }
+        /** b) des médias posés en grille nette (au centre de la vue), chaque image à sa vraie forme ; ↶ les retire tous */
+        async function placeMedias(ids) {
+            if (!ids.length || noAdd()) return null;
+            Object.entries(await mediaBriefs(ids.map(id => ({kind: 'media', ref_id: id})))).forEach(([k, v]) => { media[k] = {...v, id: Number(k)}; });
+            const specs = ids.filter(id => media[id]).map(id => { const k = kindOfMedia(media[id]); return {type: 'media', media_id: id, w: k === 'audio' ? 300 : k === 'pdf' ? 200 : k === 'video' ? 400 : 280, h: k === 'audio' ? 92 : k === 'pdf' ? 150 : k === 'video' ? 240 : 200}; });
+            await fitMediaSpecs(specs, media); if (noAdd(true)) return null;
+            const r = placeSpecs(specs);
+            if (r && specs.length > 1) A().undoToast?.(i18n('🖼 {n} posés sur le tableau', {n: plural(specs.length, 'média')}), {icon: '🖼', undo: () => removeIds(r.ids)});
+            return r;
+        }
+        /** a) 📜 un acte transcrit : la fenêtre des lignes, puis ce qui a été choisi posé (une bande par ligne, ou l'image et l'extrait) */
+        async function placeActLines(actId) {
+            if (noAdd() || !BT()) return null;
+            let act; try { act = await BT().loadAct(actId); } catch (error) { toast(error.message, 'error'); return null; }
+            const choice = await BT().pickLines(act); if (!choice) return null;
+            const list = await BT().cxFromAct(act, choice); if (!list.length) { toast(i18n('Rien à poser.')); return null; }
+            return placeCx(list);
+        }
         async function placeCx(list, o = {}) {
             list = (list || []).filter(Boolean); if (!list.length || noAdd(true)) return null;
             const m = await mediaBriefs(list); Object.entries(m).forEach(([k, v]) => { media[k] = {...v, id: Number(k)}; });
-            return placeSpecs(list.map(x => cxSpec(x, m)), o);
+            const specs = await fitMediaSpecs(list.map(x => cxSpec(x, m)), media); if (noAdd(true)) return null;
+            return placeSpecs(specs, o);
         }
         async function removeIds(ids) {
             const s0 = new Set(ids);
@@ -1887,6 +1959,7 @@
                     case 'data': { const d = dataList(it.cfg); return {kind: 'data', title: it.cfg?.title || (d ? i18n(d.label) : it.title || i18n('Données téléchargées')), value: d?.source || '', origin: {...o, ...(okUrl(d?.sourceUrl) ? {url: d.sourceUrl} : {}), open: {list: String(it.cfg?.src || '')}}}; }
                     case 'map': { const p = it.pins?.[0]; return p ? {kind: 'place', title: p.label || it.title || i18n('Lieu'), data: {lat: p.lat, lon: p.lon}, origin: org} : null; }
                     case 'weblink': return {kind: 'text', title: it.title || it.url, origin: {...o, url: okUrl(it.url)}};
+                    case 'txcrop': return {kind: 'actline', ref_id: Number(it.act_id) || 0, title: it.title || i18n('Transcription'), value: BT()?.textOf(it) || '', data: {tx: it.tx, media_id: it.media_id, iw: it.iw, ih: it.ih, crop: it.crop, txl: it.txl, showText: !!it.showText}, origin: it.origin || o};
                     default: { const t = String(it.text || it.title || '').trim(); return t ? {kind: 'text', title: t.slice(0, 120), value: t.length > 120 ? t : '', origin: org} : null; }
                 }
             };
@@ -1978,7 +2051,7 @@
             const r = stage.getBoundingClientRect(); if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) cxDrop = {at: toWorld(e.clientX, e.clientY), t: Date.now()};
         }, true);
         Object.assign(ext.boardsInternals.current, {id: Number(b.id), title: boardTitle, isOpen: () => root.isConnected, locked: () => boardLocked || kioskOn(), placeCx, removeIds, asCx, toolsFor, startFil, cite: citeInto, focus: ids => focusOn(ids.map(byId).filter(Boolean), 1),
-            takeDrop: () => { const d = cxDrop; cxDrop = null; return d && Date.now() - d.t < 3000 ? d.at : null; }});
+            takeDrop: () => { const d = cxDrop; cxDrop = null; return d && Date.now() - d.t < 3000 ? d.at : null; }, placeMedias, placeActLines});
         // ── « Ajouter » : tout ce qu'on peut poser ──
         function addMenu() {
             if (noAdd()) return;
@@ -1987,7 +2060,8 @@
             ext.openDialog({eyebrow: 'TABLEAU', title: 'Ajouter au tableau', wide: true, submitLabel: 'Fermer',
                 body: `<div class="h-bd-add">
                     <section data-k="files"><h4>📎 Des fichiers</h4><p class="muted">Images, GIF, sons, vidéos, PDF (ou glisse-les sur le tableau, ou colle une image).</p><input type="file" multiple accept="image/*,audio/*,video/*,application/pdf,.aif,.aiff" data-bd-files></section>
-                    <section data-k="media"><h4>🖼 Un média de l’app</h4>${window.LCNDA_PICKER?.mediaField ? window.LCNDA_PICKER.mediaField({name: 'bd_media', types: ['image', 'video', 'audio', 'document'], eyebrow: 'TABLEAU', title: 'Un média de l’app', okLabel: 'Poser sur le tableau', placeholder: 'Choisir une image, un son, une vidéo…'}) : PKF({name: 'bd_media', kind: 'media'})}</section>
+                    <section data-k="media"><h4>🖼 Un média de l’app</h4>${window.LCNDA_PICKER?.openMediaPicker ? `<p class="muted">${esc(i18n('Une ou plusieurs images (coche-les), des sons, des vidéos : posés en grille, chaque image entière.'))}</p><button type="button" class="button small" data-bd-medias>🖼 ${esc(i18n('Choisir des médias…'))}</button>` : PKF({name: 'bd_media', kind: 'media'})}</section>
+                    <section data-k="txact"><h4>📜 ${esc(i18n('Des lignes d’un acte transcrit'))}</h4><p class="muted">${esc(i18n('Une ligne découpée dans l’image (avec ou sans son texte), ou l’image entière avec les lignes choisies surlignées et leur texte à côté.'))}</p><div data-bd-txbox><input type="search" data-btx-q placeholder="${esc(i18n('Titre, date ou lieu de l’acte'))}" aria-label="${esc(i18n('Chercher un acte'))}"><div class="h-bd-results h-btx-res" data-btx-res>${window.LCNDA_UI?.spinner ? window.LCNDA_UI.spinner(i18n('Chargement…')) : ''}</div></div></section>
                     <section data-k="web"><h4>🌐 D’ailleurs</h4><label>Adresse d’une image ou d’un site<input data-bd-url placeholder="https://…"></label><button type="button" class="button small" data-bd-addurl>Poser</button></section>
                     <section data-k="person"><h4>👤 Une fiche</h4>${PKF({name: 'bd_person', kind: 'person'})}<button type="button" class="button small" data-bd-addperson>Poser la fiche</button></section>
                     <section data-k="data"><h4>📊 Des données téléchargées</h4><p class="muted">${esc(i18n('Une liste téléchargée (séismes, gares, Tour de France…) : vivante (elle reste à jour, avec son ⚙️ à droite), ou seulement les lignes cochées, chacune en carte avec sa source.'))}</p><button type="button" class="button small secondary" data-bd-datapick>📋 ${esc(i18n('Choisir la liste…'))}</button><div data-bd-datahost hidden></div>
@@ -2022,6 +2096,15 @@
                     dlg.querySelector('[data-bd-import]').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; close(); importBoard(f); });
                     dlg.querySelector('[data-bd-files]').addEventListener('change', e => { uploadAndPlace(e.target.files); close(); });
                     const live = (input, box, fn, pick) => { let t = 0; input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(async () => { const q = input.value.trim(); if (q.length < 1) { box.innerHTML = ''; return; } const rows = await fn(q).catch(() => []); box.innerHTML = rows.slice(0, 12).map((r, i) => `<button type="button" data-i="${i}">${r.html}</button>`).join('') || `<small class="empty-line"><span class="empty-line-ico" aria-hidden="true">🔍</span><span class="empty-line-text">${esc(i18n('Rien trouvé.'))}</span></small>`; box.querySelectorAll('[data-i]').forEach(bt => bt.addEventListener('click', () => { pick(rows[Number(bt.dataset.i)]); close(); })); }, 250); }); };
+                    // b) 🖼 plusieurs médias d'un coup (la fenêtre unique des médias, cases à cocher) : en grille, chaque image entière
+                    dlg.querySelector('[data-bd-medias]')?.addEventListener('click', async () => {
+                        const list = await window.LCNDA_PICKER.openMediaPicker({multiple: true, types: ['image', 'video', 'audio', 'document'], eyebrow: 'TABLEAU', title: i18n('Des médias de l’app'), okLabel: i18n('Poser sur le tableau')});
+                        if (!Array.isArray(list) || !list.length) return;
+                        close(); await placeMedias(list.map(x => Number(x.id)).filter(Boolean));
+                    });
+                    // a) 📜 des lignes d'un acte transcrit
+                    const txBox = dlg.querySelector('[data-bd-txbox]');
+                    if (txBox && BT()) BT().chooseAct(txBox, async id => { close(); await placeActLines(id); });
                     // média et étiquette : le menu de choix unique ; la chose est posée dès qu'elle est choisie
                     dlg.addEventListener('picker-change', async e => {
                         const it = e.detail.item; if (!it?.id) return;
@@ -2403,6 +2486,7 @@
         }
         function inspectorChange(e) {
             const one = selItems()[0];
+            if (e.target.matches('[data-bd-txtext]') && one?.type === 'txcrop') { if (ro()) { e.target.checked = !!one.showText; return true; } const o0 = BT()?.sizeOf(one); one.showText = e.target.checked; const sz = BT()?.sizeOf(one); if (o0 && sz) { const k = one.w / o0.w; one.w = Math.round(sz.w * k); one.h = Math.round(sz.h * k); } sigs.delete(one.id); render(true); commit(); return true; } // le texte montré ou non : la hauteur suit
             if (e.target.matches('[data-bd-weight]')) { if (ro()) return true; const w = Number(e.target.value) || 400; selItems().forEach(i => { i.weight = w; i.bold = w >= 600; sigs.delete(i.id); }); render(true); commit(); return true; }
             if (e.target.matches('[data-bd-pshow]')) { if (ro()) return true; const ks = [...inspector.querySelectorAll('[data-bd-pshow]:checked')].map(x => x.dataset.bdPshow).join(','); selItems().filter(i => i.type === 'person').forEach(i => { i.pshow = ks; sigs.delete(i.id); }); render(true); commit(); return true; }
             if (e.target.matches('[data-bd-conn]')) { if (ro() || !e.target.value) return true; const pr = connectorProps(e.target.value); selItems().filter(i => i.type === 'line').forEach(i => { Object.assign(i, pr); sigs.delete(i.id); }); render(); commit(); return true; }

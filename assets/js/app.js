@@ -9343,6 +9343,8 @@ ${backupSectionHtml()}
     }
     function openPersonExportMenu(anchor,detail){
         const UI=window.LCNDA_UI;if(!detail?.person)return;
+        // ⤓ tous les formats (Word, LibreOffice, page web, GEDCOM, ePub, dossier complet…) : app-fiche-exports.js
+        if(window.LCNDA_FICHE_EXPORTS?.openMenu)return window.LCNDA_FICHE_EXPORTS.openMenu(anchor,detail,{print:()=>printScreen(personPrintTitle(),{pdf:true}),json:()=>exportPersonJson(detail),customize:paKiosk()?null:()=>openPersonExportDialog(detail),family:()=>openFamilySheetDialog(detail.person.id)});
         const items=[
             {icon:'📄',label:i18n('PDF (aperçu d’impression)'),run:()=>printScreen(personPrintTitle(),{pdf:true})},
             {icon:'🧾',label:i18n('Fiche en JSON'),run:()=>exportPersonJson(detail)},

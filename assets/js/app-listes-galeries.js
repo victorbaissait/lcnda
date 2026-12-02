@@ -61,7 +61,9 @@
         const g = G(); if (!g?.load) return [];
         const fam = g.FAMILIES[k], data = await g.load(k), vs = data.versions || {}, out = [], done = new Set();
         packState[k] = stateOf(k, data);
+        let step = 0;
         for (const r of data.rows) {
+            if (++step % 4000 === 0) await pause();
             const base = rowOf(k, fam, r), grp = r.vkey && vs[r.vkey];
             if (!grp) { out.push({...base, vi: 1, years: g.period(r), rank: ''}); continue; }
             if (done.has(grp.key)) continue; done.add(grp.key);
@@ -70,13 +72,16 @@
         }
         return out;
     }
+    const pause = () => (G()?.yieldNow ? G().yieldNow() : Promise.resolve());
     const packState = {}; // k → {installed, n, built, packs} (packs : chaque pack de la galerie, pour 🚩 aussi ceux des parties du monde)
     const stateOf = (k, data) => ({installed: !!data.installed, n: data.packs?.[G().packOf(k)]?.n ?? data.rows.filter(r => !String(r.id).startsWith('fi-')).length, built: data.meta?.built || '', packs: data.packs || {}});
     async function loadFam(k) {
         const g = G(); if (!g?.load) return [];
         const fam = g.FAMILIES[k], data = await g.load(k);
         packState[k] = stateOf(k, data);
-        return data.rows.map(r => rowOf(k, fam, r));
+        const out = []; // 🚩 jusqu'à 66 000 lignes : par paquets, la page répond entre deux (un clic sur un autre onglet n'attend pas)
+        for (let i = 0; i < data.rows.length; i++) { if (i && i % 4000 === 0) await pause(); out.push(rowOf(k, fam, data.rows[i])); }
+        return out;
     }
     /** installé ? (le sommaire des grands packs, sans lire le pack ; sinon la galerie le lit) */
     async function packInstalled(k) {
@@ -112,11 +117,11 @@
         }
         const ps = packState[k] || {}, gp = GP(), id = G()?.packOf?.(k) || '';
         const packBox = box.querySelector('[data-ldg-pack]');
-        const more = isFlags(k) && G()?.morePacksHtml ? G().morePacksHtml(k, ps.packs || {}, {attr: 'data-ldg-more'}) : '';
+        const more = G()?.morePacksHtml ? G().morePacksHtml(k, ps.packs || {}, {attr: 'data-ldg-more'}) : ''; // 🚩 les parties du monde, 🚲 automobiles et trains, avions, bateaux
         if (isFlags(k)) packBox.innerHTML = (ps.installed
             ? `<p class="ldg-pack muted" data-ldg-installed>📦 ${esc(T('Pack installé'))} · ${esc(T('{n} images', {n: Number(ps.n || 0).toLocaleString('fr-FR')}))}${ps.built ? ` · ${esc(ps.built)}` : ''}${!kiosk() && gp?.removeHtml ? ' ' + gp.removeHtml(id) : ''}</p>`
             : `<div class="ui-notice ldg-pack" data-ldg-offer>${esc(T('Les drapeaux des pays d’aujourd’hui sont déjà là. Pour les régions, les villes et les drapeaux d’autrefois, installe le pack (une fois ; ensuite sans Internet).'))} ${kiosk() ? `<span class="muted">${esc(T('Mode consultation : rien ne s’installe.'))}</span>` : (gp?.offerHtml?.(id, {label: T('Installer les drapeaux des régions, villes et d’autrefois')}) || '')}</div>`) + more;
-        else packBox.innerHTML = ps.installed ? `<p class="ldg-pack muted" data-ldg-installed>📦 ${esc(T('Pack installé'))} · ${esc(T('{n} images', {n: Number(ps.n || 0).toLocaleString('fr-FR')}))}${ps.built ? ` · ${esc(ps.built)}` : ''}${!kiosk() && gp?.removeHtml ? ' ' + gp.removeHtml(id) : ''}</p>` : '';
+        else packBox.innerHTML = ps.installed ? `<p class="ldg-pack muted" data-ldg-installed>📦 ${esc(T('Pack installé'))} · ${esc(T('{n} images', {n: Number(ps.n || 0).toLocaleString('fr-FR')}))}${ps.built ? ` · ${esc(ps.built)}` : ''}${!kiosk() && gp?.removeHtml ? ' ' + gp.removeHtml(id) : ''}</p>${more}` : more;
         box.querySelector('[data-ldg-cred]').innerHTML = `${esc(isFlags(k) ? T('Drapeaux des pays : flag-icons (licence MIT).') : '')} ${esc(T('Données Wikidata (CC0), images Wikimedia Commons : licence et auteur sous chaque image.'))} ${isFlags(k) ? link('https://github.com/lipis/flag-icons/blob/main/LICENSE', 'flag-icons (MIT)') : ''} ${link('https://www.wikidata.org/wiki/Wikidata:Copyright', 'Wikidata (CC0)')}`;
         // 🔎 au bout de chaque ligne, à côté de 📎 et 🧺
         const rowsNow = E().page?.()?.rows?.() || [];

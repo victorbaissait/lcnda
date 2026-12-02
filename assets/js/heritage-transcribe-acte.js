@@ -299,7 +299,7 @@
      */
     async function openFound(ctx) {
         // 🧭 le repérage riche (heritage-transcribe-trouve.js) complète : âges, métiers, domiciles cochés, personnes en plus, rien d'écarté
-        const enrich = e => (ctx.rich?.rf && C().mergeRich ? C().mergeRich(e, ctx.rich.rf, ctx.rich.keep) : e);
+        const enrich = e0 => { const e = ctx.applyNoms ? ctx.applyNoms(e0) : e0; return ctx.rich?.rf && C().mergeRich ? C().mergeRich(e, ctx.rich.rf, ctx.rich.keep) : e; }; // 👥 avec les décisions de l'acte (renommé, fusionné, ignoré…)
         let ex = enrich(C().extractAct(ctx.text, {kind: ctx.kind, place: ctx.place, date: ctx.date, helpers: ctx.helpers}));
         // 🧩 les cases du gabarit vérifiées ✓ ou écrites à la main passent avant ce que l'app avait deviné (heritage-transcribe-gabarit.js)
         let gabChanges = [];

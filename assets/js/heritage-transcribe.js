@@ -358,6 +358,7 @@
         t.body = normBody(t.body, [t.data.zones, t.data.people]); // 🧲 \r\n → \n : la case le ferait de toute façon, les zones suivent
         let dirty = false, tool = 'pan', fitMode = 'page', fitOn = true, zoom = 1, panX = 0, panY = 0, selZone = null, found = [], imgW = 0, imgH = 0, matchCache = new Map();
         let flowView = '', flowCur = '', flowT = 0, fixCount = null, fixCountFor = ''; // la frise (plus bas)
+        let NM = null; // 👥 les actions sur les personnes repérées (heritage-atelier-pages-noms.js)
         let foundManual = null, fixWas = null, autoRelue = false, rvView = false; // « Ce que l'app a trouvé » ouvert ou fermé à la main (jusqu'au changement d'étape) ; « Corriger » fait
         const dlg = document.createElement('dialog'); dlg.className = 'modal h-tx-dlg';
         dlg.innerHTML = `<div class="h-tx" data-ptab="text">
@@ -492,7 +493,7 @@
             const v = area.value, delta = str.length - (end - at);
             const fs = x => (x >= end ? x + delta : x > at ? at : x), fe = x => (x > end || (x === end && end > at) ? x + delta : x > at ? at : x);
             const sh = r => { r.s = fs(r.s); r.e = Math.max(r.s, fe(r.e)); };
-            t.data.zones.forEach(sh); t.data.people.forEach(sh); found.forEach(sh); txFix.forEach(sh); [...hist.undo, ...hist.redo].forEach(list => list.forEach(sh));
+            t.data.zones.forEach(sh); t.data.people.forEach(sh); found.forEach(sh); txFix.forEach(sh); [...hist.undo, ...hist.redo].forEach(list => list.forEach(sh)); ext.txPN?.shiftRules(t.data.noms, sh); // 👥 les décisions sur les noms suivent leur texte
             area.value = v.slice(0, at) + str + v.slice(end); before = area.value; t.body = area.value;
         }
         /** un texte lu (text = l'ancien texte + le nouveau, zones posées dessus) : à la fin du texte, ou à la fin de la page affichée (un seul texte) */
@@ -572,7 +573,7 @@
             const sc = $('[data-tx-readscope]'); if (sc) sc.hidden = !many;
             if (!many) { bar.innerHTML = ''; return; }
             bar.innerHTML = PAGES.map((p, i) => `<button type="button" role="tab" class="h-tx-page${i === pageIx ? ' is-on' : ''}" data-tx-page="${i}" aria-selected="${i === pageIx}" title="${esc(p.title || p.filename)}"><b>${i + 1}</b> ${esc(pageName(p, i))}</button>`).join('')
-                + `<span class="h-tx-pagesinfo">${esc(pageForm === 'one' ? i18n('Un seul texte, coupé par « — page 2 — »') : i18n('Un texte par page'))}</span><button type="button" class="icon-button small h-tx-pagesmore" data-tx-pagesmenu title="${esc(i18n('Pages du document'))}" aria-label="${esc(i18n('Pages du document'))}" aria-haspopup="menu">⋯</button>`;
+                + `<span class="h-tx-pagesinfo">${esc(pageForm === 'one' ? i18n('Un seul texte, coupé par « — page 2 — »') : i18n('Un texte par page'))}</span>${pageForm === 'one' && ext.txRepartir && !document.body?.classList.contains('is-kiosk') ? `<button type="button" class="button small secondary h-tx-repartir" data-tx-repartir title="${esc(i18n('Chaque page avec son image et son texte : dire quel passage est de quelle page, remettre les pages dans l’ordre'))}">📑 <span>${esc(i18n('Répartir en pages'))}</span></button>` : ''}<button type="button" class="icon-button small h-tx-pagesmore" data-tx-pagesmenu title="${esc(i18n('Pages du document'))}" aria-label="${esc(i18n('Pages du document'))}" aria-haspopup="menu">⋯</button>`;
         }
         /** les pages du document (et, pour un seul texte, le texte coupé en morceaux : un repère par page, les textes déjà écrits gardés) */
         async function initPages() {
@@ -605,11 +606,42 @@
             // les pages reliées depuis : un repère de plus à la fin, avec le texte qu'elles avaient déjà
             ids.forEach(id => { if (pages.includes(id)) return; const v = area.value, tx = String(byId(id)?.transcription || '').trim();
                 spliceText(v.length, v.length, (v.endsWith('\n') ? '' : '\n') + PG.markerText(ids.indexOf(id) + 1) + '\n' + tx); pages.push(id); changed = true; });
+            // 📑 le texte suit l'ordre des pages du document (sinon : la page 2 en haut et la page 1 après elle, quand l'acte a été commencé
+            // sur la page 2 ou que les pages ont été remises dans un autre ordre ; les repères seuls changeaient de numéro)
+            const sorted = ext.txPN?.sortToOrder(area.value, pages, ids, PG.markerText);
+            if (sorted) { const was = t.id && area.value.trim() ? {...snapText(), noms: JSON.parse(JSON.stringify(t.data.noms || [])), pages: pages.slice()} : null;
+                if (was) versionBefore('Avant « Texte remis dans l’ordre des pages »');
+                reorderText(sorted); pages = sorted.pages; changed = true;
+                if (was) setTimeout(() => A().undoToast?.(i18n('📑 Le texte suit l’ordre des pages du document'), {icon: '📑', undo: () => { putText(was); t.data.noms = was.noms; t.data.pages = was.pages; touch(); BK?.paint(); runDetect({quiet: true, silent: true}); }}), 300); }
             // les repères suivent l'ordre des pages (« — page 3 — » après un glisser)
             const mk = PG.marks(area.value);
             for (let j = mk.length - 1; j >= 0; j--) { const n = ids.indexOf(Number(pages[j + 1])) + 1; if (n > 0 && mk[j].n !== n) { spliceText(mk[j].at, mk[j].end, PG.markerText(n)); changed = true; } }
             if (JSON.stringify(t.data.pages || []) !== JSON.stringify(pages)) { t.data.pages = pages; changed = true; }
             return changed;
+        }
+        /** 📑 un nouveau texte des pages (remis dans l'ordre, ou « Répartir en pages ») : zones, personnes, noms et repérages suivent leur texte */
+        function reorderText({body, remap}) {
+            const mv = r => Object.assign(r, remap(r));
+            t.data.zones.forEach(mv); t.data.people.forEach(mv); found.forEach(mv); (t.data.noms || []).forEach(r => (r.at || []).forEach(mv));
+            txFix = [];
+            area.value = body; before = body; t.body = body;
+        }
+        /** 📑 Répartir en pages (heritage-atelier-pages-noms.js) : chaque page avec son image et son texte ; ↶ Annuler, 🕘 Versions */
+        function openRepartir() {
+            if (!blocksOn() || !ext.txRepartir) return toast(i18n('Un seul texte sur plusieurs pages seulement.'));
+            if (document.body?.classList.contains('is-kiosk')) return;
+            flushCommit();
+            ext.txRepartir.open({body: () => area.value, marker: n => PG.markerText(n),
+                pages: () => (t.data.pages || []).map((id, i) => { const k = PAGES.findIndex(p => Number(p.media_id) === Number(id)), p = PAGES[k]; return {pid: Number(id), name: segName(i), src: p ? `media/${encodeURIComponent(p.thumbnail || p.filename)}` : ''}; }),
+                apply: ({body, remap}) => {
+                    const was = {...snapText(), noms: JSON.parse(JSON.stringify(t.data.noms || []))};
+                    versionBefore('Avant « Répartir en pages »');
+                    snap(); reorderText({body, remap}); touch(); drawZones(); paintMirror(); BK?.paint(); runDetect({quiet: true, silent: true});
+                    const now = {...snapText(), noms: JSON.parse(JSON.stringify(t.data.noms || []))};
+                    const put = x => { putText(x); t.data.noms = JSON.parse(JSON.stringify(x.noms)); touch(); BK?.paint(); runDetect({quiet: true, silent: true}); };
+                    status(i18n('Texte réparti dans les pages'));
+                    A().undoToast?.(i18n('Texte réparti dans les pages'), {icon: '📑', undo: () => put(was), redo: () => put(now)});
+                }});
         }
         async function goPage(i, {keepText = false, goto = null} = {}) {
             if (i < 0 || i >= PAGES.length || i === pageIx) return;
@@ -740,11 +772,13 @@
                 {icon: m === 'one' ? '✓' : '', label: i18n('Un seul texte, coupé par « — page 2 — » (conseillé)'), run: () => set('one')},
                 {icon: m === 'per' ? '✓' : '', label: i18n('Un texte par page'), run: () => set('per')},
                 '-', {icon: '＋', label: i18n('Relier une autre page…'), run: () => addPages()},
+                ...(blocksOn() && ext.txRepartir && !document.body?.classList.contains('is-kiosk') ? [{icon: '📑', label: `${i18n('Répartir en pages')}…`, run: () => openRepartir()}] : []),
             ], {title: i18n('Plusieurs pages')});
         }
         dlg.addEventListener('click', e => {
             const pb = e.target.closest('[data-tx-page]'); if (pb) { goPage(Number(pb.dataset.txPage)); return; }
             const pm = e.target.closest('[data-tx-pagesmenu]'); if (pm) pagesMenu(pm);
+            if (e.target.closest('[data-tx-repartir]')) openRepartir();
         });
         $('[data-tx-pages]')?.addEventListener('contextmenu', e => { e.preventDefault(); pagesMenu({x: e.clientX, y: e.clientY}); });
         /* ─── l'image ─── */
@@ -1059,15 +1093,20 @@
             const now = area.value, dd = diffOf(before, now), {p, q, oldEnd, delta} = dd;
             const shift = r => { const f = v => v >= oldEnd ? v + delta : v > p ? Math.max(p, Math.min(v, p + (now.length - q - p))) : v; r.s = f(r.s); r.e = Math.max(r.s, f(r.e)); };
             followEdit(before, now, t.data.zones, dd); t.data.people.forEach(shift); found.forEach(shift); // 🧲 les zones de ligne restent sur toute leur ligne
+            // 👥 les décisions sur les noms et les personnes repérées suivent leur texte ; un nom gardé corrigé dans le texte change aussi
+            if (ext.txPN) { ext.txPN.shiftRules(t.data.noms, shift); (lastRich?.people || []).forEach(r => { shift(r); r.mentions = (r.mentions || []).map(([a, b]) => { const x = {s: a, e: b}; shift(x); return [x.s, x.e]; }); });
+                ext.txPN.syncKept(t.data.people, now, [p, now.length - dd.q]); }
             txFix.forEach(shift); txFix = txFix.filter(f => now.slice(f.s, f.e) === f.word); if (txFixOn) { clearTimeout(txFixT); txFixT = setTimeout(() => runFix({quiet: true}), 900); }
             before = now; t.body = now; touch({text: true});
             // 28 (audit) : le texte surligné se redessine à la prochaine image de l'écran (et seulement les lignes touchées),
             // les personnes après une pause dans la frappe
-            paintSoon(); peopleSoon();
+            paintSoon(); peopleSoon(); if (found.length || lastRich) detectSoon(); // 👥 « Ce que l'app a trouvé » suit le texte (après une pause)
         });
         let paintRaf = 0, peopleT = 0;
         function paintSoon() { if (area.value.length < 20000 && !paintRaf) { if (!findBar.hidden) findRun({keep: true}); else paintMirror(); return; } // un acte court : tout de suite (le miroir ne remplace que les lignes touchées)
             if (paintRaf) return; paintRaf = requestAnimationFrame(() => { paintRaf = 0; if (!dlg.isConnected) return; if (!findBar.hidden) findRun({keep: true}); else paintMirror(); }); }
+        let detectT = 0;
+        function detectSoon() { clearTimeout(detectT); detectT = setTimeout(() => { detectT = 0; if (dlg.isConnected) runDetect({quiet: true, silent: true}); }, 900); }
         function peopleSoon() { clearTimeout(peopleT); peopleT = setTimeout(() => { peopleT = 0; if (dlg.isConnected) paintPeople(); }, 500); }
         /* 16 (audit) : un seul historique. ⌘Z dans la case passe par celui de l'Atelier (texte, zones, personnes…), un pas par mot
          * (l'état d'avant chaque espace ou retour à la ligne tapé après un mot) ou par pause dans la frappe. */
@@ -1217,7 +1256,7 @@
             const gb = GB(), gabTabs = gb ? `<div class="ui-tabs h-gab-tabs" role="tablist" aria-label="${esc(i18n('Ce que l’app a trouvé'))}">${[['found', `🧾 ${i18n('Ce que l’app a trouvé')}`], ['gab', `🧩 ${i18n('Gabarit')}`]].map(([k, l]) => `<button type="button" role="tab" class="ui-tab${gabTab === k ? ' is-active' : ''}" aria-selected="${gabTab === k}" data-gab-tab="${k}">${esc(l)}</button>`).join('')}</div>` : '';
             if (gb && gabTab === 'gab') { box.innerHTML = gabTabs + '<div class="h-gab" data-gab-box></div>'; paintGabarit(); flowSoon(60); return; }
             box.innerHTML = gabTabs + ((cta + kept + (tf || groups) + words) || `<p class="muted h-tx-hint">${i18n('« 🧭 Repérer » cherche dans le texte les noms (et leur rôle : parrain, témoin, fils de…), les dates (même en toutes lettres, ou au calendrier républicain), les lieux et les métiers, et propose les fiches de ta base qui leur ressemblent.')}</p>`);
-            if (tf) ext.txTrouve.mount($('[data-tx-trouve]'), {text: rfT === lastRichAll ? blankMarks(perCombo.text) : area.value, rf: rfT, kind: $('[data-tx="kind"]').value, date: $('[data-tx="date_text"]').value, place: $('[data-tx="place"]').value, source: $('[data-tx="source"]').value,
+            if (tf) ext.txTrouve.mount($('[data-tx-trouve]'), {text: rfT === lastRichAll ? blankMarks(perCombo.text) : (lastRichText ?? area.value), rf: rfT, nameMenu: rfT === lastRichAll ? null : (p, list) => NM?.menuFor(p, list) || [], nameUndoIgnore: label => NM?.undoIgnore(label), kind: $('[data-tx="kind"]').value, date: $('[data-tx="date_text"]').value, place: $('[data-tx="place"]').value, source: $('[data-tx="source"]').value,
                 filename: t.filename, title: $('[data-tx="title"]').value, mediaId: t.media_id, transcriptionId: t.id, people: t.data.people, keep: (f, pid) => keepAt(f, pid, rfT === lastRichAll), pageRef: rfT === lastRichAll ? perRef : pageForm === 'one' && PAGES.length > 1 ? pageRef : null,
                 gotoOf: rfT === lastRichAll ? (a, b) => { const r = perRef(a); return r ? `p${r.seg}:${r.at}:${r.at + (b - a)}` : `${a}:${b}`; } : null,
                 setDate: v => { if (!v) return; t.date_text = v; $('[data-tx="date_text"]').value = v; touch(); }, setPlace: v => { if (!v) return; t.place = v; $('[data-tx="place"]').value = v; touch(); },
@@ -1591,20 +1630,29 @@
         area.addEventListener('click', () => { if (!abbrevs.length || area.selectionStart !== area.selectionEnd) return hideAb(); const c = area.selectionStart; if (txFix.some(f => c >= f.s && c <= f.e)) return; const i = abbrevs.findIndex(a => c >= a.s && c <= a.e); if (i >= 0) showAb(i); else hideAb(); });
         area.addEventListener('input', hideAb); area.addEventListener('scroll', hideAb);
         let lastExtract = null, lastUnsure = 0, lastRich = null, lastRichAll = null;
-        async function runDetect({quiet = false} = {}) {
+        let lastRichText = null; // le texte sur lequel « Ce que l'app a trouvé » a été calculé (la clé de ses décisions : écarté, décoché…)
+        async function runDetect({quiet = false, silent = false} = {}) {
+            clearTimeout(detectT); detectT = 0;
             const src = findText(); // 📑 les repères « — page 2 — » ne sont ni des noms, ni des nombres
+            const prevRich = lastRich, prevText = lastRichText;
             if (!src.trim() && !quiet) return toast(i18n('Le texte est vide : lis ou écris d’abord l’acte.'), 'error'); // 21 : comme les autres commandes
             found = detect(src);
             const names = [...new Set(found.filter(f => f.type === 'person').map(f => f.label))].filter(n => !matchCache.has(n));
             if (names.length) { try { const r = await post('act_match_people', {names}); (r.result || []).forEach((list, i) => matchCache.set(names[i], list)); } catch (_) {} }
             try { lastExtract = window.LCNDA_TXACTE?.extractAct(src, {kind: $('[data-tx="kind"]').value, place: $('[data-tx="place"]').value, date: $('[data-tx="date_text"]').value, helpers: {detect, findDates, wordsToNumber}}) || null; } catch (_) { lastExtract = null; }
             try { lastRich = window.LCNDA_TXACTE?.richFind?.(src, {kind: $('[data-tx="kind"]').value, place: $('[data-tx="place"]').value, date: $('[data-tx="date_text"]').value, helpers: {detect, findDates, wordsToNumber}}) || null; if (lastExtract && lastRich) window.LCNDA_TXACTE.mergeRich(lastExtract, lastRich); } catch (_) { lastRich = null; }
+            // 👥 les décisions de l'acte (renommer, fusionner, séparer, ignorer, rôle : data.noms) ; celles de « Ce que l'app a trouvé » gardées
+            if (ext.txPN && t.data.noms?.length) { try { ext.txPN.applyRich(lastRich, t.data.noms); ext.txPN.applyEx(lastExtract, t.data.noms); } catch (e) { console.error(e); } }
+            if (prevRich && lastRich && prevText != null && ext.txTrouve?.carry && ext.txPN) ext.txTrouve.carry(prevText, area.value, ext.txPN.mapPeople(prevRich.people, lastRich.people));
+            lastRichText = lastRich ? area.value : null;
             // 📑 un texte par page : « Ce que l'app a trouvé » lit aussi les actes des autres pages (une carte par personne sur tout le document)
             perCombo = makeCombo(); lastRichAll = null; 
             if (perCombo) { try { lastRichAll = window.LCNDA_TXACTE?.richFind?.(blankMarks(perCombo.text), {kind: $('[data-tx="kind"]').value, place: $('[data-tx="place"]').value, date: $('[data-tx="date_text"]').value, helpers: {detect, findDates, wordsToNumber}}) || null; } catch (_) { lastRichAll = null; } }
             fillGabarit(src); guessWhy(src);
-            paintMirror(); paintPeople(); status(i18n(found.length > 1 ? '{n} éléments repérés' : '{n} élément repéré', {n: found.length}));
+            paintMirror(); paintPeople(); if (!silent) status(i18n(found.length > 1 ? '{n} éléments repérés' : '{n} élément repéré', {n: found.length}));
         }
+        // 👥 ✎ Renommer, ⤵ Fusionner, ✂ Séparer, 🗑 Ignorer, 🎭 Rôle (« Ce que l'app a trouvé », le tableau des personnes), ↶ Annuler
+        NM = ext.txNames ? ext.txNames.mount({t: () => t, area, touch, snapText: () => snapText(), putText: x => putText(x), versionBefore: label => versionBefore(label), redetect: () => runDetect({quiet: true, silent: true})}) : null;
         /* ─── 🧩 le gabarit (heritage-transcribe-gabarit.js) : les cases de la sorte d'acte, remplies par Repérer, jamais une case ✓ ou écrite écrasée ─── */
         const GB = () => (ext.txGabarit && ext.txGabarit.mode() === 'gabarit' ? ext.txGabarit : null);
         let gabTab = 'found';
@@ -2124,7 +2172,7 @@
             if (!area.value.trim()) return toast(i18n('Le texte est vide : lis ou écris d’abord l’acte.'), 'error');
             flushCommit();
             let undoSnap = null;
-            ext.txActe.openFound({text: findText(), kind: $('[data-tx="kind"]').value, date: $('[data-tx="date_text"]').value, place: $('[data-tx="place"]').value, source: $('[data-tx="source"]').value,
+            ext.txActe.openFound({applyNoms: e => (NM ? NM.apply(e) : e), text: findText(), kind: $('[data-tx="kind"]').value, date: $('[data-tx="date_text"]').value, place: $('[data-tx="place"]').value, source: $('[data-tx="source"]').value,
                 filename: t.filename, title: $('[data-tx="title"]').value, mediaId: t.media_id, transcriptionId: t.id, unsure: lastUnsure, kinds: KINDS, gabarit: GB() && t.data.gabarit?.kind === kindNow() ? t.data.gabarit : null, helpers: {detect, findDates, wordsToNumber}, frameText, rich: ext.txTrouve?.selection(area.value),
                 onKeepOnly: list => { keepPeople(list.map(p => ({...p, person_id: p.person_id || 0}))); touch(); paintPeople(); toast(i18n('Personnes gardées dans la transcription, sans créer de fiche.')); },
                 onApplied: async ({result, people, source}) => {
@@ -2594,7 +2642,7 @@ ${gb.map(([l, v]) => `        <interp n="${x(l)}">${x(v)}</interp>`).join('\n')}
         const fichierLinks = () => [ext.sendTo ? {icon: '📤', label: i18n('Envoyer vers…'), run: sendMenu} : null, ext.openTextDoc ? {icon: '📝', label: i18n('Dans le traitement de texte'), run: toTextDoc} : null,
             ext.retouchMedia ? {icon: '🎚️', label: i18n('Éclaircir / restaurer l’image'), disabled: !curMedia(), run: retouchImage} : null].filter(Boolean);
         /* 🧩 idées 35 à 40 (heritage-atelier-*.js) : ext.txPlugins (f(plug) à l'ouverture), ext.txMenus (f(menu, plug) → [items], mis avant le dernier groupe) */
-        const plug = {dlg, ctx, get t() { return t; }, area, $, touch, save, status, drawZones, gotoRange, selectText, setTool, onHere, kindNow, curPid, isDirty: () => dirty, findDates,
+        const plug = {dlg, ctx, get t() { return t; }, area, $, touch, save, status, drawZones, gotoRange, selectText, setTool, onHere, kindNow, curPid, isDirty: () => dirty, findDates, names: NM, repartir: {can: () => blocksOn() && !!ext.txRepartir, open: () => openRepartir()},
             geo: () => ({zoom, panX, panY, imgW, imgH, rotPt, unrot, stage}), reveal: z => reveal(z), runHtr: (o = {}) => runHtr(o), openCompare: (pick, mode) => openCompare(pick, mode), applyImage: () => applyImage(), versionsSoon: () => VS?.soon(),
             switchTo: async next => { if (dirty) { await save(); if (dirty) return; } switching = true; teardown(); return open({...next, onClose: ctx.onClose, onSaved: ctx.onSaved}); }};
         const txPlugMenus = defs => Object.fromEntries(Object.entries(defs).map(([k, f]) => [k, () => { const base = f(), more = (ext.txMenus || []).flatMap(g => { try { return g(k, plug) || []; } catch (_) { return []; } }).filter(Boolean);

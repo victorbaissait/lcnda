@@ -9,13 +9,15 @@ declare(strict_types=1);
  *  - POST lot_item (multipart)         → un fichier du lot : nouvelle version d'un média (l'original reste dans les
  *    versions, table media_versions comme la retouche), copie dans les médias (reliée aux mêmes fiches), nouveau média
  *    (fichier venu de l'ordinateur), ou seulement le titre, des étiquettes, une personne reliée (mode « meta ») ;
+ *  - POST lot_dup_check {items: [{size, sha256}]} → les fichiers déjà dans les médias (même taille, même empreinte sha256) :
+ *    📁 « Importer un dossier » (assets/js/app-import-dossier.js) ne les envoie pas une deuxième fois ;
  *  - POST lot_undo {token}             → remet tout comme avant (versions retirées, copies supprimées, titres, étiquettes
  *    et liens défaits), dans l'ordre inverse.
  * Le journal est un petit fichier JSON par lot (DATA_DIR/cache/lots/<jeton>.json, gardé 7 jours) : pas de table à créer.
  * Types de fichiers bornés (liste blanche : extension + premiers octets), tailles bornées, noms de fichiers tirés au hasard.
  */
 
-const LOT_ACTIONS = ['lot_begin', 'lot_item', 'lot_undo'];
+const LOT_ACTIONS = ['lot_begin', 'lot_item', 'lot_undo', 'lot_dup_check'];
 /** extension → [famille, media_type, Mo au plus] ; la famille dit ce qui peut devenir la version de quoi */
 const LOT_TYPES = [
     'jpg' => ['image', 'image', 60], 'jpeg' => ['image', 'image', 60], 'png' => ['image', 'image', 60], 'webp' => ['image', 'image', 60],
@@ -37,6 +39,7 @@ function lot_dispatch(PDO $pdo, string $action, bool $isWrite, array $payload): 
         if ($action === 'lot_begin') { json_response(['ok' => true, 'result' => lot_begin($payload)]); }
         if ($action === 'lot_item') { json_response(['ok' => true, 'result' => lot_item($pdo, $_FILES['file'] ?? null, $_POST ?: $payload)]); }
         if ($action === 'lot_undo') { json_response(['ok' => true, 'result' => lot_undo($pdo, $payload)]); }
+        if ($action === 'lot_dup_check') { json_response(['ok' => true, 'result' => lot_dup_check($pdo, $payload)]); }
     } catch (LcndaBadInput $e) {
         json_response(['error' => $e->getMessage()], 422);
     }
@@ -389,4 +392,33 @@ function lot_undo(PDO $pdo, array $data): array
     foreach ($drop as $f) { lot_drop_file($pdo, $f); }
     @unlink($file);
     return ['undone' => $n, 'media' => count($media)];
+}
+
+/**
+ * 📁 Importer un dossier : parmi ces fichiers (taille + empreinte sha256 calculée dans le navigateur), ceux qui sont déjà dans les
+ * médias. Seuls les fichiers des médias de même taille sont lus (une empreinte par fichier, 3 000 au plus) : rien d'autre n'est ouvert.
+ * Rend {dups: {<sha256>: <n° du média>}}.
+ */
+function lot_dup_check(PDO $pdo, array $data): array
+{
+    $want = []; $sizes = [];
+    foreach (array_slice(is_array($data['items'] ?? null) ? $data['items'] : [], 0, LOT_MAX_ITEMS) as $it) {
+        $h = strtolower((string) ($it['sha256'] ?? '')); $sz = safe_int($it['size'] ?? 0);
+        if ($sz > 0 && preg_match('/^[a-f0-9]{64}$/', $h)) { $want[$h] = true; $sizes[$sz] = true; }
+    }
+    $dups = [];
+    if (!$want) { return ['dups' => (object) []]; }
+    $seen = []; $hashed = 0;
+    foreach ($pdo->query("SELECT id, filename FROM media WHERE filename<>'' ORDER BY id") as $m) {
+        $f = basename((string) $m['filename']);
+        if ($f === '' || isset($seen[$f]) || !preg_match('/^[A-Za-z0-9._-]{1,200}$/', $f)) { continue; }
+        $seen[$f] = true;
+        $path = MEDIA_DIR . '/' . $f;
+        $sz = @filesize($path);
+        if ($sz === false || !isset($sizes[$sz]) || is_link($path)) { continue; }
+        if (++$hashed > 3000) { break; }
+        $h = @hash_file('sha256', $path);
+        if ($h !== false && isset($want[$h]) && !isset($dups[$h])) { $dups[$h] = (int) $m['id']; }
+    }
+    return ['dups' => (object) $dups];
 }

@@ -282,7 +282,11 @@ echo json_encode(['ok' => 1]);`, {TX_SOLO: SOLO, TX_SOLO_DATA: JSON.stringify({z
             await p.evaluate(() => window.LCNDA_EXT.mediaPages.clear());
             await openTx({id: act3a});
             const s = await tx(); assert.deepEqual(s.tabs, ['1 Recto', '2 Page 2', '3 Verso', '4 Annexe']);
-            const mk = s.body.match(/— page \d —/g); assert.deepEqual(mk, ['— page 3 —', '— page 2 —', '— page 4 —'], 'le morceau de la page 3 (Verso) dit « page 3 »');
+            // 📑 le texte suit l'ordre des pages du document (avant : seuls les repères changeaient, le texte de la page 3 restait sous la page 2)
+            const mk = s.body.match(/— page \d —/g); assert.deepEqual(mk, ['— page 2 —', '— page 3 —', '— page 4 —'], 'les repères dans l’ordre des pages');
+            const sg = s.body.split(/\n— page \d —\n/); assert.match(sg[1], /Rose TAVERGNE/, 'le texte du feuillet 3 (maintenant page 2) est dans le morceau de la page 2'); assert.match(sg[2], /ligne lue sur la feuille 2/, 'le texte du feuillet 2 (Verso, maintenant page 3) suit');
+            assert.deepEqual(await p.evaluate(() => document.querySelector('dialog.h-tx-dlg').txApi.get().data.pages), [1, 3, 2, 4]);
+            const zr = await p.evaluate(() => document.querySelector('dialog.h-tx-dlg').txApi.get().data.zones.find(q => q.p === 3)); assert.equal(s.body.slice(zr.s, zr.e), 'et Rose TAVERGNE, sa future épouse,', 'la zone suit son texte');
             await p.click(`${D} [data-tx-page="1"]`); await sleep(500); assert.match((await tx()).href, /page3\.png/);
             await saveTx(); await closeAtelier();
             await post('media_pages_save', {media_id: 1, pages: [{media_id: 1, label: 'recto'}, {media_id: 2, label: 'verso'}, {media_id: 3, label: 'page'}, {media_id: 4, label: 'annexe'}]});

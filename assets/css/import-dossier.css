@@ -1,0 +1,22 @@
+/* 📁 Documents → « Importer un dossier (avec ses sous-dossiers) » (assets/js/app-import-dossier.js) ; 📚 « ＋ Nouveau recueil » */
+dialog.modal.idos { width: min(720px, calc(100vw - 32px)); }
+.idos-body { display: grid; gap: 10px; }
+.idos-rules { margin: 0; padding-left: 1.2em; color: var(--muted); }
+.idos-sum { margin: 0; }
+.idos-opt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.idos-lab { font-weight: 600; }
+.idos-groups { display: grid; border: 1px solid var(--line-color, var(--line)); border-radius: 8px; max-height: 40vh; overflow: auto; }
+.idos-row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 5.5em); gap: 6px; padding: 5px 10px; border-top: 1px solid var(--line-color, var(--line)); align-items: center; }
+.idos-row:first-child { border-top: 0; }
+.idos-row > span:not(.idos-dir) { text-align: right; font-variant-numeric: tabular-nums; }
+.idos-head { font-size: .85em; color: var(--muted); position: sticky; top: 0; background: var(--white, #fff); }
+.idos-dir { overflow-wrap: anywhere; }
+.idos-det ul { margin: 6px 0 0; padding-left: 1.2em; max-height: 30vh; overflow: auto; overflow-wrap: anywhere; }
+.idos-prog { display: grid; gap: 6px; }
+.idos-prog progress { width: 100%; height: 14px; }
+.idos-prog small { color: var(--muted); }
+.ong-recnewbar { margin-bottom: 10px; }
+@media (max-width: 600px) {
+    .idos-row { grid-template-columns: minmax(0, 1fr) repeat(3, 3.6em); padding: 5px 8px; font-size: .92em; }
+    .idos-opt .segmented { flex-wrap: wrap; }
+}

@@ -19,6 +19,7 @@
     "dist:win": "electron-builder --win --x64",
     "dist:linux": "electron-builder --linux --x64 --arm64",
     "test:gedcom": "node tests/test-gedcom.js",
+    "test:gedcom-complet": "node tests/test-gedcom-complet.js",
     "test:import": "node tests/test-import.js",
     "test:heritage": "node tests/test-heritage.js",
     "test:tools": "node tests/test-tools.js",
@@ -74,6 +75,7 @@
       "electron/browsers.js",
       "electron/updates.js",
       "electron/lan-gate.js",
+      "electron/import-folder.js",
       "electron/loading.html"
     ],
     "extraResources": [

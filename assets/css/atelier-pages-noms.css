@@ -1,0 +1,44 @@
+/* LCNDA — 📑 Répartir en pages et 👥 les noms de l'acte (heritage-atelier-pages-noms.js) : discret, rangé dans ce qui existe.
+ * apn-dlg (la fenêtre « Répartir en pages » : une rangée par page, l'image à gauche, son texte à droite ; l'un sous l'autre au téléphone)
+ * apn-form (Renommer, Fusionner, Séparer, Rôle) · h-tx-repartir (le bouton dans la barre des pages) · ap3-pmore (⋯ du tableau des personnes) */
+:root{--apn-over:#e7f0ff;--apn-line:#c9ced8}
+:root[data-theme="dark"]{--apn-over:#1c2b45;--apn-line:#4a5466}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--apn-over:#1c2b45;--apn-line:#4a5466}}
+
+.apn-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}
+.apn-bar .ui-hint{flex:1 1 220px;min-width:0;margin:0}
+.apn-rows{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.apn-row{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr);gap:10px;align-items:start;min-width:0}
+.apn-img{margin:0;display:grid;gap:3px;justify-items:center;min-width:0}
+.apn-img img{max-width:100%;max-height:220px;object-fit:contain;border:1px solid var(--line2,var(--apn-line));border-radius:6px;background:var(--paper,#fff)}
+.apn-img figcaption{font-size:12px;opacity:.78;text-align:center;overflow-wrap:anywhere}
+.apn-txt{display:grid;gap:5px;min-width:0;padding:6px 8px;border:1px solid var(--line2,var(--apn-line));border-radius:8px;background:transparent}
+.apn-txt.is-drag{opacity:.55}
+.apn-txt.is-over{outline:2px dashed currentColor;outline-offset:2px;background:var(--apn-over)}
+.apn-txt-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;font-size:13px}
+.apn-txt-h b{overflow-wrap:anywhere}
+.apn-grip{cursor:grab;user-select:none}
+.apn-grip:active{cursor:grabbing}
+.apn-mv{margin-left:auto;display:inline-flex;gap:3px}
+.apn-ta{width:100%;min-width:0;box-sizing:border-box;resize:vertical;font:inherit;font-size:13px;line-height:1.45;padding:6px 8px;border:1px solid var(--line2,var(--apn-line));border-radius:6px;background:transparent;color:inherit}
+.apn-to{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0}
+.apn-to small{flex:1 1 100%;opacity:.78}
+.apn-empty{margin:0;font-size:12.5px}
+.apn-all{margin-top:10px}
+.apn-all pre{max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;padding:8px;border:1px solid var(--line2,var(--apn-line));border-radius:6px}
+
+.apn-form{display:grid;gap:10px;min-width:0}
+.apn-f{display:grid;gap:4px;min-width:0}
+.apn-f input,.apn-f textarea{width:100%;box-sizing:border-box;min-width:0}
+.apn-radios,.apn-checks{display:grid;gap:5px;margin:0;padding:6px 10px;border:1px solid var(--line2,var(--apn-line));border-radius:8px;min-width:0}
+.apn-radios label,.apn-checks label{display:flex;align-items:baseline;gap:6px;overflow-wrap:anywhere}
+.apn-roles{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+
+.h-tx-repartir{flex:none}
+.ap3-pmore{width:1%;white-space:nowrap}
+
+@media (max-width:700px){
+    .apn-row{grid-template-columns:minmax(0,1fr)}
+    .apn-img img{max-height:150px}
+    .h-tx-repartir span{display:none}
+}

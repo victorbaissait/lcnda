@@ -1,0 +1,1 @@
+                const opened = !!document.querySelector('.ld-page[data-ld-page="epg_flags"]'); if (!opened) console.log('DBG', localStorage.getItem('lcnda-donnees-ouvert'), location.hash, document.querySelector('

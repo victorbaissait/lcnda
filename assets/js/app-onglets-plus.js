@@ -11,12 +11,14 @@
  * colonne et listes → « Menu » → « ＋ Ajouter un onglet… » au-dessus de « Ordre et noms du menu principal » ; pas de ＋ en
  * mode consultation ni en mode simple. A3 : un raccourci se « Retire » dans la liste de l'ordre du menu (↶ Annuler).
  * « ⠿ Ordre du menu » (4e bouton du haut) : les onglets du menu, à glisser (⠿, ou Alt + ↑ / ↓ au clavier) ; le même ordre et le même
- * stockage que Réglages → Menus (genealogie-menu-order, LCNDA_APP.orderedMenuKeys / applyMenuOrder).
+ * stockage que Réglages → Menus (genealogie-menu-order, LCNDA_APP.orderedMenuKeys / applyMenuOrder). Chaque ligne a sa case « Afficher dans le menu »
+ * (onglets cachés compris, grisés) : la même que Réglages → Menus (genealogie-menu-hidden / « caché » d'un onglet à soi), ↶ Annuler,
+ * au moins un onglet reste dans le menu (Réglages y est toujours), rien en mode consultation.
  * « ＋ Une autre liste… » / « ＋ Un autre outil… » : n'importe quelle liste ou outil, choisi dans le menu de choix des raccourcis
  * (LCNDA_EXT.shortcuts.chooseTargets, recherche mêlée), devient un raccourci au bout du menu (identifiant fixe ct_p…, tiré de la cible).
  * « Mettre mes onglets à la fin du menu » (genealogie-menu-own-last, coché au départ) : les onglets à soi arrivent au bout, regroupés
  * dans les listes de la fenêtre ; un ordre réglé à la main ne bouge pas (« ⤓ Regrouper mes onglets à la fin » le fait sur demande).
- * Essais : tests/test-onglets-plus-ordre.js, tests/test-successoral-outils.js.
+ * Essais : tests/test-onglets-plus-ordre.js, tests/test-successoral-outils.js, tests/test-onglets-plus-montrer.js.
  */
 (function (root, factory) {
     const m = factory();
@@ -188,6 +190,26 @@
             const msg = names.length === 1 ? i18n('✓ Onglet « {name} » ajouté', {name: names[0]}) : i18n('✓ Onglets ajoutés au menu : {names}', {names: names.join(', ')});
             A()?.undoToast?.(msg, {undo: () => { restore(snap); refreshDialog(); }});
         }
+        /** 👁 l'onglet est-il montré dans le menu ? (Réglages y reste toujours ; même règle que app.js, applyMenuOrder) */
+        const keyShown = key => key === 'maintenance' || (!hiddenKeys().includes(key) && !ownTabs().find(t => t.id === key)?.hidden);
+        /** 👁 « Montré » dans ⠿ Ordre du menu : le même réglage que Réglages → Menus (genealogie-menu-hidden, ou « caché » d'un onglet à soi), avec ↶ Annuler ;
+         *  au moins un onglet (en plus de Réglages) reste dans le menu ; rien en mode consultation */
+        function setKeyShown(key, on) {
+            if (kiosk() || key === 'maintenance') return false;
+            if (!on && !menuKeys().some(k => k !== key && k !== 'maintenance' && navButton(k) && keyShown(k))) { A()?.toast?.(i18n('Il faut garder au moins un onglet dans le menu.'), 'error'); return false; }
+            const snap = snapshot(), mine = ownTabs().map(t => ({...t})), t = mine.find(x => x.id === key);
+            if (t) { t.hidden = !on; if (A()?.saveCustomTabs) A().saveCustomTabs(mine); else ls.put('genealogie-custom-tabs', JSON.stringify(mine)); }
+            if (!t || !on) { // un onglet à soi remontré sort aussi de la liste des cachés (Réglages → Menus l'y met)
+                let hidden = ls.get('genealogie-menu-hidden', null); if (!Array.isArray(hidden)) hidden = hiddenKeys();
+                hidden = on ? hidden.filter(k => k !== key) : [...new Set([...hidden, key])];
+                ls.put('genealogie-menu-hidden', JSON.stringify(hidden));
+            } else { const hidden = ls.get('genealogie-menu-hidden', []); if (Array.isArray(hidden) && hidden.includes(key)) ls.put('genealogie-menu-hidden', JSON.stringify(hidden.filter(k => k !== key))); }
+            if (FLAGGED.includes(key)) ls.put(`genealogie-menu-${key}`, '1');
+            A()?.applyMenuOrder?.(); paintPlus(); orderChanged = true;
+            const b = navButton(key), name = b ? [...b.childNodes].filter(x => !(x.nodeType === 1 && x.tagName === 'SPAN')).map(x => x.textContent).join('').trim() : key;
+            A()?.undoToast?.(on ? i18n('Onglet « {name} » remis dans le menu', {name}) : i18n('Onglet « {name} » caché', {name}), {undo: () => { restore(snap); refreshDialog(); }});
+            return true;
+        }
         /** ⠿ l'ordre du menu changé dans la fenêtre : les onglets cachés gardent leur place */
         let orderChanged = false;
         function saveOrder(list) {
@@ -217,11 +239,14 @@
         function navButton(key) { const n = nav(); if (!n) return null; return /^ct_/.test(key) ? n.querySelector(`.nav-custom-tab[data-board="${key}"]`) : n.querySelector(`.nav-item[data-module="${key}"]:not([data-board])`); }
         function orderHtml() {
             const own = new Set(ownTabs().map(t => t.id));
-            const rows = menuKeys().map(k => [k, navButton(k)]).filter(([, b]) => b && b.style.display !== 'none');
-            const keys = rows.map(([k]) => k), grouped = ownGrouped(menuKeys()).filter(k => keys.includes(k)).join('|') === keys.join('|');
+            // 👁 tous les onglets du menu, cachés compris (grisés) : la case « Montré » est la même que dans Réglages → Menus
+            const rows = menuKeys().map(k => [k, navButton(k)]).filter(([, b]) => b);
+            const shownKeys = rows.filter(([k]) => keyShown(k)).map(([k]) => k), grouped = ownGrouped(menuKeys()).filter(k => shownKeys.includes(k)).join('|') === shownKeys.join('|');
+            let n = 0;
             return `<p class="ui-hint">${esc(i18n('Glisse ⠿ pour changer l’ordre des onglets du menu, ou prends ⠿ au clavier (Tab) puis Alt + ↑ / ↓. C’est le même ordre que dans Réglages → Menus.'))}</p>
-                <div class="order-list tp-order" data-tp-order>${rows.map(([k, b], i) => { const txt = [...b.childNodes].filter(n => !(n.nodeType === 1 && n.tagName === 'SPAN')).map(n => n.textContent).join('').trim();
-                    return `<div class="order-row${own.has(k) ? ' is-own' : ''}" data-order-key="${esc(k)}"><span class="order-grip" draggable="true" aria-hidden="true">⠿</span><span class="order-number">${String(i + 1).padStart(2, '0')}</span><b>${esc(txt || k)}</b>${own.has(k) ? `<span class="tp-tag is-own">${esc(i18n('mon onglet'))}</span>` : ''}</div>`; }).join('')}</div>
+                <p class="ui-hint">${esc(i18n('La case à droite : décochée, l’onglet est caché (pas effacé) ; cochée, il revient. C’est la même case que dans Réglages → Menus ; Réglages reste toujours dans le menu.'))}</p>
+                <div class="order-list tp-order" data-tp-order>${rows.map(([k, b]) => { const txt = [...b.childNodes].filter(x => !(x.nodeType === 1 && x.tagName === 'SPAN')).map(x => x.textContent).join('').trim(), on = keyShown(k), fixed = k === 'maintenance';
+                    return `<div class="order-row has-visibility${own.has(k) ? ' is-own' : ''}${on ? '' : ' is-hidden'}" data-order-key="${esc(k)}"><span class="order-grip" draggable="true" aria-hidden="true">⠿</span><span class="order-number">${String(++n).padStart(2, '0')}</span><b>${esc(txt || k)}</b>${own.has(k) ? `<span class="tp-tag is-own">${esc(i18n('mon onglet'))}</span>` : ''}<label class="order-visible tp-vis" title="${esc(fixed ? i18n('Toujours visible') : i18n('Afficher dans le menu'))}"><input type="checkbox" data-tp-vis="${esc(k)}" ${on ? 'checked' : ''} ${fixed ? 'disabled' : ''} aria-label="${esc(i18n('Afficher « {name} » dans le menu', {name: txt || k}))}"></label></div>`; }).join('')}</div>
                 <label class="checkbox-line tp-own-last"><input type="checkbox" data-tp-own-last ${ownLast() ? 'checked' : ''}> ${esc(i18n('Mettre mes onglets à la fin du menu'))}</label>
                 <p class="ui-hint">${esc(i18n('Un onglet que tu crées arrive au bout du menu ; l’ordre que tu as déjà réglé ne bouge pas.'))}</p>
                 ${own.size && !grouped ? `<p><button type="button" class="button small secondary" data-tp-own-group>${esc(i18n('⤓ Regrouper mes onglets à la fin'))}</button></p>` : ''}`;
@@ -268,6 +293,7 @@
                     box.addEventListener('change', e => { dlg.dataset.dirty = '';
                         const o = e.target.closest('[data-tp-own]'); if (o) { setOwnShown(o.dataset.tpOwn, o.checked); refreshDialog(); return; }
                         if (e.target.closest('[data-tp-own-last]')) { setOwnLast(e.target.checked); refreshDialog(); return; }
+                        const v = e.target.closest('[data-tp-vis]'); if (v) { if (!setKeyShown(v.dataset.tpVis, v.checked)) v.checked = !v.checked; refreshDialog(); return; }
                         const c = e.target.closest('[data-tp-item]'); if (!c) return; const item = CATALOG.find(x => x.k === c.dataset.tpItem); if (item) { setShown(item, c.checked); refreshDialog(); } });
                     box.addEventListener('click', e => {
                         const f = e.target.closest('[data-tp-filter]'); if (f) { dlgState.filter = f.dataset.tpFilter; return refreshDialog(); }

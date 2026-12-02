@@ -739,6 +739,7 @@
         ['glock', '#glock-now', '🔐', 'Verrouiller maintenant (généalogie protégée par un mot de passe)'], // 🔐 app-verrou.js, caché au départ
         ['genealogies', '#genealogy-switch', '🌳', 'Mes généalogies (changer, en créer une autre)'],
         ['jeveux', '#jv-open', '🧭', 'Je veux… (dire ce qu’on veut faire, l’app y emmène)'], // 🧭 app-je-veux.js : son réglage à lui (Réglages → 🧭 Je veux…), caché au départ
+        ['aide', '#aide-haut-open', '?', 'Aide : la FAQ et « Je veux faire »'], // ❓ app-aide-haut.js : montré au départ, le dernier avant le compteur
     ];
     /** ⚖️ seulement en usage « Généalogiste successoral » : sinon la ligne n'apparaît pas dans la liste */
     const succUsage = () => { const c = lsGet('genealogie-usage', null); return Array.isArray(c?.usages) && c.usages.includes('successoral'); };

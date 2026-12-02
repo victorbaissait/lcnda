@@ -152,7 +152,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
         const shot = async (pg, name, full = false) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await pg.screenshot({ path: path.join(SHOTS, name + '.png'), fullPage: full }); } };
         const open = async (w0, h0, dark) => {
             const ctx = await browser.newContext({ viewport: { width: w0, height: h0 }, colorScheme: dark ? 'dark' : 'light' });
-            const pg = await ctx.newPage(); const errs = [];
+            const pg = await ctx.newPage(); const errs = []; await pg.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; /* la fiche en entier (le chargement à mesure : test-fiche-lazy.js) */ });
             await pg.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
             if (dark) { await pg.goto(base); await pg.waitForFunction(() => window.LCNDA_APP?.readDesignSettings); await pg.evaluate(() => { const A = window.LCNDA_APP; localStorage.setItem('genealogie-design', JSON.stringify({ ...A.readDesignSettings(), preset: 'dark' })); }); await pg.waitForTimeout(1800); await pg.reload(); }
             pg.on('pageerror', e => errs.push('pageerror ' + e.message)); pg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|tile\.openstreetmap|ERR_|net::/.test(m.text())) errs.push('console ' + m.text()); });

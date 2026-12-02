@@ -16,6 +16,7 @@ const desk = require('./desk-widgets'); // 🪟 widgets sur le bureau
 const browsers = require('./browsers'); // 🌐 ouvrir l'aperçu d'un site dans un navigateur précis
 const updates = require('./updates'); // 🔄 mises à jour (dernière version publiée sur GitHub)
 const { LanGate } = require('./lan-gate'); // 🖧 plusieurs ordinateurs : la porte du wifi (coupée au départ)
+const importFolder = require('./import-folder'); // 📁 Documents → importer un dossier (sans suivre de lien, rien hors du dossier)
 
 const APP_TITLE = 'Carnet numérique des ancêtres';
 app.setName(APP_TITLE);
@@ -502,6 +503,33 @@ ipcMain.handle('lcnda:choose-folder', async (event) => {
   const result = await dialog.showOpenDialog(win, { title: 'Choisir un dossier', buttonLabel: 'Choisir', properties: ['openDirectory'] });
   if (result.canceled || !result.filePaths[0]) return { canceled: true };
   return { dir: result.filePaths[0], name: path.basename(result.filePaths[0]) };
+});
+/** 📁 Documents → « Importer un dossier » : la fenêtre système, puis les fichiers un par un (chemins relatifs et jeton seulement ;
+ *  aucun lien symbolique suivi, rien lu hors du dossier choisi : electron/import-folder.js). */
+const importFolders = new Map();
+ipcMain.handle('lcnda:import-folder', async (event, cmd, token, index) => {
+  if (!fromApp(event)) return { ok: false, error: 'Refusé' };
+  cmd = String(cmd || '');
+  if (cmd === 'choose') {
+    const result = await dialog.showOpenDialog(win, { title: 'Importer un dossier (avec ses sous-dossiers)', buttonLabel: 'Importer ce dossier', properties: ['openDirectory'] });
+    if (result.canceled || !result.filePaths[0]) return { canceled: true };
+    try {
+      const scan = importFolder.scanFolder(result.filePaths[0]);
+      const t = crypto.randomBytes(16).toString('hex');
+      importFolders.clear(); // un seul dossier à la fois
+      importFolders.set(t, { root: scan.root, files: scan.files.map((f) => f.rel) });
+      return { ok: true, token: t, name: path.basename(scan.root), files: scan.files, skipped: scan.skipped };
+    } catch (err) { return { ok: false, error: 'Dossier illisible : ' + err.message }; }
+  }
+  const job = importFolders.get(String(token || ''));
+  if (!job) return { ok: false, error: 'Choisis d’abord le dossier.' };
+  if (cmd === 'forget') { importFolders.delete(String(token)); return { ok: true }; }
+  if (cmd === 'read') {
+    const rel = job.files[Number(index)];
+    if (typeof rel !== 'string') return { ok: false, error: 'Fichier inconnu.' };
+    try { return { ok: true, data: new Uint8Array(importFolder.readInside(job.root, rel)) }; } catch (err) { return { ok: false, error: err.message }; }
+  }
+  return { ok: false, error: 'Commande inconnue.' };
 });
 ipcMain.handle('lcnda:open-folder', async (event, dir) => {
   if (!fromApp(event)) return { ok: false, error: 'Refusé' };

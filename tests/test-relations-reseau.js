@@ -52,7 +52,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
     const browser = await chromium.launch();
     const errs = [];
     try {
-        const p = await (await browser.newContext({viewport: {width: 1440, height: 900}})).newPage();
+        const p = await (await browser.newContext({viewport: {width: 1440, height: 900}})).newPage(); await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; /* la fiche en entier (le chargement à mesure : test-fiche-lazy.js) */ });
         p.on('pageerror', e => errs.push(e.message));
         await p.goto(base); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP?.defaultPersonBlocks, null, {timeout: 30000});
         if (!await p.evaluate(() => !!window.LCNDA_EXT?.reseau)) { await p.addStyleTag({url: base + 'assets/css/commune-reseau.css'}); await p.addScriptTag({url: base + 'assets/js/heritage-reseau.js'}); }

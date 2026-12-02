@@ -302,15 +302,17 @@
     /** le dessin du fond : mer, pays autour, zones (remplies par fillOf), encarts d'outre-mer */
     function drawBase(spec, base, ctx, pr, w, h, fillOf, uid) {
         const o = spec.o || {}, key = `${pr.kind}|${pr.view.join(',')}|${Math.round(w)}x${Math.round(h)}`;
-        const line = color(o.borderColor, '#ffffff'), lw = clamp(num(o.borderWidth) || (base.communes ? .2 : .8), .1, 6); // communes : traits fins
+        let line = color(o.borderColor, '#ffffff'); const lw = clamp(num(o.borderWidth) || (base.communes ? .2 : .8), .1, 6); // communes : traits fins
         let svg = `<defs><clipPath id="${uid}c"><rect width="${r1(w)}" height="${r1(h)}"/></clipPath></defs><g clip-path="url(#${uid}c)">`;
-        if (o.sea !== false) svg += `<rect width="${r1(w)}" height="${r1(h)}" fill="${color(o.seaColor, SEA)}"/>`;
-        if (ctx) { const cp = pathsOf(ctx, pr, w, h, key); svg += `<path d="${cp.join('')}" fill="${color(o.landColor, LAND)}" stroke="${LAND_LINE}" stroke-width=".6" stroke-linejoin="round"/>`; }
+        const oldBg = () => (o.sea !== false ? `<rect width="${r1(w)}" height="${r1(h)}" fill="${color(o.seaColor, SEA)}"/>` : '') + (ctx ? `<path d="${pathsOf(ctx, pr, w, h, key).join('')}" fill="${color(o.landColor, LAND)}" stroke="${LAND_LINE}" stroke-width=".6" stroke-linejoin="round"/>` : '');
+        // 🗺 le fond choisi dans ⚙️ Personnaliser (aucun, couleur, frontières seules, tuiles de l'app, opacité, filtre) : heritage-diagram-fond-carte.js
+        let bgx = null; try { bgx = ext.diagramFondCarte?.under(o, ctx ? () => pathsOf(ctx, pr, w, h, key) : null, pr, w, h, uid, oldBg) || null; } catch (e) { console.error(e); }
+        if (bgx) { svg += bgx.svg; line = bgx.line(line); } else svg += oldBg();
         const paths = pathsOf(base, pr, w, h, key), zones = [];
         base.zones.forEach((z, i) => { if (!paths[i] || (z.outre && !pr.allOutre)) return; const f = fillOf(z); zones.push({z, d: paths[i], f}); });
         // les zones sans chiffre d'abord, en un seul tracé ; puis chaque zone avec sa couleur et sa bulle
         const plain = zones.filter(x => !x.f.title).map(x => x.d).join('');
-        if (plain) svg += `<path d="${plain}" fill="${zones.find(x => !x.f.title)?.f.fill || '#e8e8e8'}" stroke="${line}" stroke-width="${lw}" stroke-linejoin="round"/>`;
+        if (plain) svg += `<path d="${plain}" fill="${bgx && bgx.plainFill !== undefined ? bgx.plainFill : zones.find(x => !x.f.title)?.f.fill || '#e8e8e8'}" stroke="${line}" stroke-width="${lw}" stroke-linejoin="round"/>`;
         // le trait est porté par le groupe (35 000 communes : des mégaoctets de moins à lire pour le navigateur)
         const titled = zones.filter(x => x.f.title);
         if (titled.length) svg += `<g stroke="${line}" stroke-width="${lw}" stroke-linejoin="round">${titled.map(x => `<path class="dgm-z" d="${x.d}" fill="${x.f.fill}"><title>${esc(x.f.title)}</title></path>`).join('')}</g>`;
