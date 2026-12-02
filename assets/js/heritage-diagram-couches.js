@@ -130,18 +130,15 @@
     }
 
     /* ═════════ 🗂 Le dessin ═════════ */
-    let seq = 0;
-    function couches(spec, W, fs) {
-        const o = spec.o || {}, all = layersOf(spec), warn = [], usable = [];
-        all.forEach(L => { if (!L.visible) return; const why = refusal(L.spec); if (why) { warn.push(i18n('« {name} » n’est pas dessinée : {why}.', {name: L.name, why})); return; } usable.push(L); });
-        const empty = msg => { const h = Math.round(clamp(W * .45, 160, 520)); return {h: h + warn.length * fs * 1.5, svg: `<rect width="${r1(W)}" height="${h}" rx="10" fill="#f3f5f8" stroke="#cfd4db"/>${T(W / 2, h / 2, msg, {anchor: 'middle', size: fs, fill: '#555'})}${warn.map((t, i) => T(0, h + fs * (1 + i * 1.5), '⚠ ' + t, {size: fs * .8, fill: '#a5552a'})).join('')}`}; };
-        if (!usable.length) return empty(all.length ? i18n('Toutes les couches sont cachées : montre-en une (👁).') : i18n('Ajoute une couche (onglet Données → ＋ Ajouter une couche).'));
+    /** le cadre commun, calculé une fois : {view, pr, F} (F = o.__frame donné à chaque couche : vue, projection, largeur, hauteur) */
+    function frameOf(spec, W, fs, usable = null) {
+        const o = spec.o || {}; usable = usable || layersOf(spec).filter(L => L.visible && !refusal(L.spec));
         // 1. le cadrage commun : le mien, celui de la couche du bas, ou tout ce que montrent les couches
         let view = o.frame === 'custom' ? parseView(o.view) : null;
         if (!view) {
             let v0 = null;
             for (const L of (o.frame === 'first' ? usable.slice(0, 1) : usable)) {
-                const v = naturalView(L, fs); if (v === WAIT) return waitBox(spec, W, renderTries); if (!v) continue;
+                const v = naturalView(L, fs); if (v === WAIT) return WAIT; if (!v) continue;
                 v0 = v0 ? [Math.min(v0[0], v[0]), Math.min(v0[1], v[1]), Math.max(v0[2], v[2]), Math.max(v0[3], v[3])] : v.slice();
             }
             view = v0 || G.MAPS.fr.view.slice();
@@ -150,8 +147,17 @@
         let ps = G.projOf(o, view); if (typeof ps === 'string') ps = {kind: ps};
         const fin = v => (Number.isFinite(v) ? v : null);
         const proj = {kind: ps.kind, lon: fin(ps.lon), lat: fin(ps.lat), rot: fin(ps.rot), explicit: !!ps.explicit};
-        const pr = G.fitProj(proj, view, W, clamp(num(o.height) || 2400, 120, 3000), !num(o.height)), h = pr.h; pr.allOutre = true;
-        const F = {view: view.slice(), proj, w: W, h};
+        const pr = G.fitProj(proj, view, W, clamp(num(o.height) || 2400, 120, 3000), !num(o.height)); pr.allOutre = true;
+        return {view, pr, F: {view: view.slice(), proj, w: W, h: pr.h}};
+    }
+    let seq = 0;
+    function couches(spec, W, fs) {
+        const o = spec.o || {}, all = layersOf(spec), warn = [], usable = [];
+        all.forEach(L => { if (!L.visible) return; const why = refusal(L.spec); if (why) { warn.push(i18n('« {name} » n’est pas dessinée : {why}.', {name: L.name, why})); return; } usable.push(L); });
+        const empty = msg => { const h = Math.round(clamp(W * .45, 160, 520)); return {h: h + warn.length * fs * 1.5, svg: `<rect width="${r1(W)}" height="${h}" rx="10" fill="#f3f5f8" stroke="#cfd4db"/>${T(W / 2, h / 2, msg, {anchor: 'middle', size: fs, fill: '#555'})}${warn.map((t, i) => T(0, h + fs * (1 + i * 1.5), '⚠ ' + t, {size: fs * .8, fill: '#a5552a'})).join('')}`}; };
+        if (!usable.length) return empty(all.length ? i18n('Toutes les couches sont cachées : montre-en une (👁).') : i18n('Ajoute une couche (onglet Données → ＋ Ajouter une couche).'));
+        const FR = frameOf(spec, W, fs, usable); if (FR === WAIT) return waitBox(spec, W, renderTries);
+        const {view, pr, F} = FR, h = pr.h;
         // 3. le fond, une fois, tout en bas : celui de la couche du bas (pays, niveau), réglé ici (mer, voisins, fond de carte)
         const o1 = usable[0].spec.o || {}, oB = {...o, map: o1.map, country: o1.country, level: o1.level, frame: 'custom', view: view.join(', '), __frame: F};
         try { const lv = G.levelOf(oB)[0], M = G.MAPS[G.mapOf(oB)]; if (lv === 'com' || lv === 'par') oB.level = (G.mapOf(oB) === 'pays' ? G.paysLevels(G.paysOf(oB)) : M.levels)[0][0]; } catch (_) { /* le niveau par défaut */ }
@@ -426,5 +432,5 @@
         R0.finish = (svg, spec) => { const out = before ? before(svg, spec) : svg; try { return spec?.o?.patterns && G.patternize && /data-pat-for=/.test(out) ? G.patternize(out, out) : out; } catch (_) { return out; } }; };
     installFinish(); presets();
     if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => { installFinish(); presets(); });
-    ext.diagramCouches = {refusal, okKind, layersOf, presetLayers, PRESET_DEF, REFUSE, ZONE_KINDS, render: couches, resolve, MAX};
+    ext.diagramCouches = {refusal, okKind, layersOf, presetLayers, PRESET_DEF, REFUSE, ZONE_KINDS, render: couches, frameOf, resolve, MAX};
 })();

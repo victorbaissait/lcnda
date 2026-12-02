@@ -1015,12 +1015,12 @@
         const nameOf = z => `${z.name}${z.id && !/^[xr]-/.test(z.id) ? ` (${z.old ? 'ancienne commune, ' : ''}${z.id})` : ''}`;
         const fillOf = z => { const e = byZone.get(z); if (!e) return {fill: noData, title: hoverAll ? i18n('{name} : pas de chiffre', {name: nameOf(z)}) : ''};
             return {fill: e.has && sc ? sc.color(e.v) : noData, title: `${e.has ? `${nameOf(z)} : ${fmt(e.v) + unit}` : i18n('{name} : pas de chiffre', {name: nameOf(z)})}${series && e.has ? ' — ' + series : ''}${e.notes.length ? '\n' + e.notes.join('\n') : ''}`, v: e.has ? e.v : null}; };
-        pr.allOutre = o.frame === 'custom' || (o.frame && o.frame !== '') || !MAPS[mapOf(o)].insets || o.insets === false;
+        pr.allOutre = okFrame(o.__frame) || o.frame === 'custom' || (o.frame && o.frame !== '') || !MAPS[mapOf(o)].insets || o.insets === false;
         const B = drawBase(spec, base, ctx, pr, w, h, fillOf, uid);
         let svg = `<g data-geo-map="${uid}">${B.svg}`, boxes = [];
         if (!pr.allOutre) { const I = insetsOf(spec, base, w, h, fillOf); svg += I.svg; boxes = I.boxes || []; }
         const lab = o.labels || 'auto', lf = clamp(fs * .78 * (num(o.labelSize) || 1), 6, 40), insetGeo = []; let belowSvg = '';
-        const idf = idfInset(spec, base, pr, w, h, fillOf, boxes, lf, byZone, uid); // l'Île-de-France en grand, dans un coin libre
+        const idf = okFrame(o.__frame) ? null : idfInset(spec, base, pr, w, h, fillOf, boxes, lf, byZone, uid); // 🗂 une couche : pas d'encart (il ne serait pas à sa place sur la carte commune) // l'Île-de-France en grand, dans un coin libre
         if (idf) { if (idf.below) belowSvg = idf.svg; else { svg += idf.svg; boxes = [...boxes, idf.box]; } insetGeo.push(idf.geo); }
         // étiquettes : les plus grandes zones d'abord, sans se chevaucher (communes : seulement celles qui ont un chiffre, en automatique)
         if (lab !== 'none') {
