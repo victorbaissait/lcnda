@@ -119,7 +119,7 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
         let DF = 0;
         await t('posé sur la fiche d’une personne : « ↗ Ouvrir » arrive dans 📈 Diagrammes ; ← du navigateur ramène à la fiche', async () => {
             DF = await DO(async pid => { const r = await window.LCNDA_APP.api('save_diagram', {}, {method: 'POST', body: {name: 'Frise de vies — les LACOMBE de Nice', kind: 'timeline', spec: window.LCNDA_EXT.diagramsInternals.presetSpec({kind: 'timeline'}), links: [{type: 'person', id: pid}]}}); await window.LCNDA_EXT.diagramList(true); return Number(r.result?.id || r.id); }, PID);
-            await DO(pid => { window.LCNDA_APP.state.currentPersonId = pid; window.LCNDA_APP.setModule('personnes'); }, PID);
+            await DO(pid => { window.LCNDA_SHEET_LAZY_OFF = true; /* la fiche en entier (le chargement à mesure : test-fiche-lazy.js) */ window.LCNDA_APP.state.currentPersonId = pid; window.LCNDA_APP.setModule('personnes'); }, PID);
             await p.waitForSelector(`#workspace [data-dg-embed="${DF}"] [data-dg-open]`, {timeout: 30000}); await idle();
             const before = (await st()).hash;
             await p.click(`#workspace [data-dg-embed="${DF}"] [data-dg-open]`); await p.waitForSelector('#workspace .h-dg-inline', {timeout: 15000}); await idle();
@@ -213,7 +213,7 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
         /* ═════════ 6. là où il était posé ═════════ */
         await t('posé sur une fiche puis mis à la corbeille : « Diagramme à la corbeille — Remettre » sur la fiche ; « Remettre » le rend', async () => {
             await DO(id => window.LCNDA_EXT.diagrammesOnglet.trash([id]), DF); await sleep(700);
-            await DO(pid => { window.LCNDA_APP.state.currentPersonId = pid; window.LCNDA_APP.setModule('personnes'); }, PID);
+            await DO(pid => { window.LCNDA_SHEET_LAZY_OFF = true; /* la fiche en entier (le chargement à mesure : test-fiche-lazy.js) */ window.LCNDA_APP.state.currentPersonId = pid; window.LCNDA_APP.setModule('personnes'); }, PID);
             await p.waitForSelector(`#workspace [data-dg-embed="${DF}"] .h-dg-trashed`, {timeout: 30000});
             assert.match(await p.$eval(`#workspace [data-dg-embed="${DF}"]`, e => e.textContent), /Diagramme à la corbeille — Remettre/);
             await p.click(`#workspace [data-dg-embed="${DF}"] [data-dg-restore]`);

@@ -1,0 +1,348 @@
+'use strict';
+process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '1';
+/**
+ * 🗺️ Six cartes de plus, vague 3 (assets/js/heritage-diagram-cartes-plus3.js) :
+ *   ↔️ avant / après · ▦ petites cartes en série · 📍 carte en pics · ‰ rapportée à la population · ▩ carte à deux chiffres · 🔲 carte en grille
+ *     node tests/test-diagramme-cartes-plus3.js        (captures : SHOTS=dossier node tests/test-diagramme-cartes-plus3.js)
+ *  1. Bac à sable (sans navigateur) : chaque carte rangée dans « Cartes », son exemple, ses réglages (le premier choix réglé au
+ *     départ) ; avant / après : deux panneaux au même cadrage et à la même échelle ; petites cartes : une par siècle ou par
+ *     génération, même cadrage, même échelle ; pics : hauteur ∝ nombre, dessinés du fond vers l'avant ; pour 1 000 habitants :
+ *     taux = nombre / population × 1 000 (les vrais chiffres de l'Insee), départements sans chiffre hachurés, la source avec ↗ ;
+ *     deux chiffres : 3 × 3 couleurs, légende carrée de 9 cases ; grille : 96 départements, 42 pays, sans deux carrés au même
+ *     endroit ; le 🗺 fond de ⚙️ Personnaliser passe par drawBase ; textes piégés échappés ; textes traduits (7 langues) ;
+ *  2. serveur (base neuve, familles inventées MAZAUD, LACOMBE, DURAND) : les données ne donnent jamais un vivant ni une fiche
+ *     confidentielle ;
+ *  3. navigateur (Playwright ; sinon sauté) à 1440 px, 390 px et en sombre : les six cartes dans la galerie « Nouveau diagramme »,
+ *     dessinées dans l'aperçu, « Depuis l'app », export SVG valide (et image), mode consultation, pas de défilement de côté,
+ *     aucune erreur JavaScript.
+ */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const net = require('node:net');
+const path = require('node:path');
+const vm = require('node:vm');
+const zlib = require('node:zlib');
+const { spawn, spawnSync } = require('node:child_process');
+const { findPhp, devBundledPhp, phpRuntimeArgs } = require('../electron/php-server');
+
+const appRoot = path.resolve(__dirname, '..');
+const SHOTS = process.env.SHOTS || '';
+const KINDS = ['beforeafter', 'smallmaps', 'spikemap', 'ratemap', 'bivarmap', 'tilegrid'];
+let failed = 0, passed = 0;
+const t = async (name, fn) => { try { await fn(); passed++; console.log('✓', name); } catch (e) { failed++; console.error('✗', name, '\n ', e && e.stack || e); } };
+const src = f => fs.readFileSync(path.join(appRoot, f), 'utf8');
+
+/* ═════ 1. Bac à sable ═════ */
+const readFile = url => fs.readFileSync(path.join(appRoot, String(url).split('?')[0]));
+const sb = { window: {}, console, setTimeout, clearTimeout, performance, TextDecoder, Response, Blob, DecompressionStream, Intl, Math, JSON,
+    fetch: async url => { const b = readFile(url); return { ok: true, status: 200, json: async () => JSON.parse(b.toString('utf8')), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }; } };
+vm.createContext(sb);
+for (const f of ['heritage-diagrams-render.js', 'heritage-diagram-cartes.js', 'heritage-diagram-fond-carte.js', 'heritage-diagram-cartes-plus2.js', 'heritage-diagram-cartes-plus3.js']) vm.runInContext(src('assets/js/' + f), sb, { filename: f });
+const ext = sb.window.LCNDA_EXT, R = ext.diagramRender, GC = ext.diagramCartes, P3 = ext.diagramCartesPlus3;
+const SGF = JSON.parse(zlib.gunzipSync(readFile('assets/data/tn2-sgf-recensements.json.gz')).toString('utf8'));
+/** un dessin, fonds chargés (comme dans l'aperçu et à l'export) */
+const draw = async (kind, spec, W = 900) => { const s = await R.KINDS[kind].resolve({ kind, ...JSON.parse(JSON.stringify(spec)) }); const svg = R.svg(s, W); assert.doesNotMatch(svg, /Chargement/, kind + ' : fond chargé'); return svg; };
+const attrs = (svg, re) => [...svg.matchAll(re)];
+const place = (n, lat, lon) => `${n} ${lat}, ${lon}`;
+const ev = (label, date, what, pid, extra = {}) => ({ label, date: String(date), what, pid, name: `Personne ${pid}`, ...extra });
+const TULLE = place('Tulle', 45.2694, 1.768), NAVES = place('Naves', 45.3118, 1.7521), AURILLAC = place('Aurillac', 44.926, 2.441), PARIS = place('Paris', 48.857, 2.352), CHAMBERY = place('Chambéry', 45.564, 5.917), LIMOGES = place('Limoges', 45.833, 1.262);
+
+const sandbox = async () => {
+    await t('les six cartes sont rangées dans « Cartes », avec exemple, « Depuis l’app » et réglages (le premier choix réglé au départ)', async () => {
+        for (const k of KINDS) {
+            const K = R.KINDS[k]; assert.ok(K, k); assert.equal(K.group, 'Cartes', k); assert.ok(K.icon && K.label, k);
+            assert.equal(typeof K.render, 'function'); assert.ok(K.fromApp?.html && K.fromApp?.bind, k + ' : Depuis l’app'); assert.equal(typeof K.resolve, 'function');
+            const s = K.sample(); assert.ok(s.rows.length >= 100, k + ' : un exemple fourni'); assert.ok(s.rows.every(r => /MAZAUD|LACOMBE|DURAND/.test(r.name)), 'familles inventées');
+            for (const o of K.options.filter(x => x.type === 'select' && !GC.mapOpts().some(m => m.k === x.k) && !['placeLabels', 'legend', 'palette', 'titleAlign', 'bg'].includes(x.k))) {
+                // sans réglage, le dessin prend ce que dit le code (DEF) : c'est le premier choix du menu
+                const DEF = {what: 'births', a: 'births', b: 'departures'}, v = s.o?.[o.k] ?? DEF[o.k] ?? ''; assert.equal(String(v), String(o.choices[0][0]), `${k}.${o.k} : le premier choix au départ`);
+            }
+            const svg = R.svg({ kind: k, ...s }, 480); assert.match(svg, /^<svg /); // la vignette de la galerie : sans attendre
+        }
+        const idx = src('index.php'), i2 = idx.indexOf('heritage-diagram-cartes-plus2.js'), i3 = idx.indexOf('heritage-diagram-cartes-plus3.js?v=1');
+        assert.ok(i2 > 0 && i3 > i2 && idx.slice(i2, i3).split('\n').length === 2, 'chargé juste après heritage-diagram-cartes-plus2.js, avec ?v=1');
+    });
+
+    await t('↔️ avant / après : deux panneaux au même cadrage, même échelle, périodes choisies', async () => {
+        const rows = [ev(TULLE, 1750, 'n', 1), ev(TULLE, 1760, 'n', 2), ev(TULLE, 1770, 'n', 3), ev(NAVES, 1780, 'n', 4), ev(PARIS, 1850, 'n', 5), ev(PARIS, 1855, 'n', 6), ev(TULLE, 1860, 'n', 7), ev(TULLE, 1800, 'd', 1)];
+        const svg = await draw('beforeafter', { o: { map: 'fr', from1: '1700', to1: '1799', from2: '1800', to2: '1899', title: '' }, rows });
+        const P = attrs(svg, /data-cq3-panel="(\d)" data-cq3-proj="([^"]+)" data-cq3-n="(\d+)"/g);
+        assert.equal(P.length, 2, 'deux panneaux'); assert.equal(P[0][2], P[1][2], 'même projection, même cadrage, même zoom'); assert.deepEqual(P.map(p => Number(p[3])), [4, 3], 'naissances par période');
+        assert.equal((svg.match(/data-geo-map=/g) || []).length, 2);
+        // même échelle : rayon / √n identique dans les deux panneaux
+        const k = attrs(svg, /class="cq3-dot" data-n="(\d+)" cx="[^"]+" cy="[^"]+" r="([\d.]+)"/g).map(m => Number(m[2]) / Math.sqrt(Number(m[1])));
+        assert.ok(k.length >= 3 && k.every(x => Math.abs(x - k[0]) < .05), 'r ∝ √n partout : ' + k.join(', '));
+        assert.match(svg, /Avant · 1700–1799 · 4/); assert.match(svg, /Après · 1800–1899 · 3/);
+        const auto = await draw('beforeafter', { o: { map: 'fr' }, rows }); const P2 = attrs(auto, /data-cq3-n="(\d+)"/g).map(m => Number(m[1]));
+        assert.equal(P2[0] + P2[1], 7, 'sans période : coupé au milieu des dates, rien de perdu');
+        const deps = await draw('beforeafter', { o: { map: 'fr', draw: 'deps', to1: '1799', from2: '1800' }, rows }); assert.equal((deps.match(/data-cq3-panel=/g) || []).length, 2); assert.match(deps, /Corrèze \(19\) : 4/);
+        const phone = await draw('beforeafter', { o: { map: 'fr' }, rows }, 380); const tr = attrs(phone, /data-cq3-panel="\d" data-cq3-proj="[^"]+" data-cq3-n="\d+" transform="translate\(([\d.]+) ([\d.]+)\)"/g);
+        assert.ok(tr.length === 2 && Number(tr[0][1]) === 0 && Number(tr[1][1]) === 0 && Number(tr[1][2]) > Number(tr[0][2]), 'téléphone : l’un sous l’autre');
+    });
+
+    await t('▦ petites cartes : une par siècle (ou par génération), même cadrage, même échelle', async () => {
+        const s = R.KINDS.smallmaps.sample(), births = s.rows.filter(r => r.what === 'n'), cents = new Set(births.map(r => Math.floor(Number(r.date) / 100)));
+        const svg = await draw('smallmaps', s);
+        const P = attrs(svg, /data-cq3-panel="(\d+)" data-cq3-key="(-?\d+)" data-cq3-proj="([^"]+)" data-cq3-n="(\d+)"/g);
+        assert.equal(P.length, cents.size, `une petite carte par siècle (${cents.size})`); assert.equal(new Set(P.map(p => p[3])).size, 1, 'même cadrage partout');
+        assert.deepEqual(P.map(p => Number(p[2])), [...cents].sort((a, b) => a - b).map(c => c * 100), 'dans l’ordre des siècles');
+        assert.equal(P.reduce((a, p) => a + Number(p[4]), 0), births.length, 'toutes les naissances comptées une fois');
+        const k = attrs(svg, /class="cq3-dot" data-n="(\d+)" cx="[^"]+" cy="[^"]+" r="([\d.]+)"/g).filter(m => Number(m[2]) > 1.7).map(m => Number(m[2]) / Math.sqrt(Number(m[1])));
+        assert.ok(k.every(x => Math.abs(x - k[0]) < .05), 'même échelle des ronds dans toutes les petites cartes');
+        const gen = await draw('smallmaps', { ...s, o: { ...s.o, by: 'gen' } }), gens = new Set(births.map(r => r.gen));
+        assert.equal((gen.match(/data-cq3-panel=/g) || []).length, gens.size, 'une par génération'); assert.match(gen, /Gén\. 7/);
+        const deps = await draw('smallmaps', { ...s, o: { ...s.o, draw: 'deps', cols: 2 } }); assert.equal((deps.match(/data-cq3-panel=/g) || []).length, cents.size);
+        // 2 par rangée : la 3e carte commence une nouvelle rangée
+        const tr = attrs(deps, /data-cq3-n="\d+" transform="translate\(([\d.]+) ([\d.]+)\)"/g); assert.equal(Number(tr[2][1]), 0); assert.ok(Number(tr[2][2]) > Number(tr[0][2]));
+    });
+
+    await t('📍 carte en pics : hauteur ∝ nombre, du fond vers l’avant', async () => {
+        const rows = [...Array(6)].map((_, i) => ev(TULLE, 1800 + i, 'n', i + 1)).concat([...Array(3)].map((_, i) => ev(PARIS, 1800 + i, 'n', 20 + i)), [ev(AURILLAC, 1810, 'n', 30)], [ev(LIMOGES, 1820, 'd', 31)]);
+        const svg = await draw('spikemap', { o: { map: 'fr', title: '' }, rows });
+        const S = attrs(svg, /class="cq3-spike" data-n="(\d+)" data-h="([\d.]+)" data-y="([\d.]+)"/g).map(m => ({ n: Number(m[1]), h: Number(m[2]), y: Number(m[3]) }));
+        assert.deepEqual(S.map(s => s.n).sort((a, b) => a - b), [1, 3, 6], 'un pic par lieu (les naissances seulement)');
+        const ratio = S.map(s => s.h / s.n); assert.ok(ratio.every(r => Math.abs(r - ratio[0]) < .02), 'hauteur ∝ nombre : ' + ratio.join(', '));
+        assert.ok(S.every((s, i) => !i || s.y >= S[i - 1].y), 'dessinés du haut (fond) vers le bas (devant)'); assert.equal(S[0].n, 3, 'Paris, le plus au nord, d’abord');
+        const d = await draw('spikemap', { o: { map: 'fr', what: 'deaths' }, rows }); assert.equal((d.match(/class="cq3-spike"/g) || []).length, 1, 'les décès');
+        const per = await draw('spikemap', { o: { map: 'fr', from: '1803', to: '1810' }, rows }); assert.deepEqual(attrs(per, /class="cq3-spike" data-n="(\d+)"/g).map(m => Number(m[1])).sort(), [1, 3]);
+    });
+
+    await t('‰ pour 1 000 habitants : taux = nombre / population × 1 000 (Insee), sans chiffre → hachuré, jamais inventé', async () => {
+        P3.setPopulation(SGF);
+        const POP = P3.parsePop(SGF); assert.equal(POP.years.length, 18); assert.deepEqual([POP.years[0], POP.years[POP.years.length - 1]], [1801, 1921]);
+        const T234 = SGF.data.REC_T234, U = n => SGF.units.findIndex(u => u[0] === n), col = SGF.tables.find(x => x.id === 'REC_T234').cols.findIndex(c => /aux divers recensements, 1851/.test(c));
+        const pop = n => T234.find(r => r[0] === U(n))[col + 1];
+        const correze = pop('Corrèze'), seine = pop('Seine'); assert.ok(correze > 250000 && seine > 1e6, 'les vrais chiffres de 1851');
+        const rows = [...Array(10)].map((_, i) => ev(TULLE, 1850, 'n', i + 1, { zone: '19' })).concat([...Array(4)].map((_, i) => ev(PARIS, 1849, 'n', 20 + i, { zone: '75' })), [...Array(3)].map((_, i) => ev(CHAMBERY, 1851, 'n', 30 + i)), [ev(AURILLAC, 1700, 'n', 40)]);
+        const svg = await draw('ratemap', { o: { map: 'fr', census: '1851', title: '' }, rows });
+        assert.match(svg, /data-cq3-census="1851"/);
+        const nf = v => new Intl.NumberFormat('fr-FR', { maximumSignificantDigits: 3 }).format(v);
+        assert.ok(svg.includes(`Corrèze (19) : ${nf(10 / correze * 1000)} pour 1 000 habitants · 10 / ${new Intl.NumberFormat('fr-FR').format(correze)} (1851)`), 'Corrèze : 10 / population × 1 000');
+        assert.ok(svg.includes(`Paris (75) : ${nf(4 / seine * 1000)} pour 1 000 habitants · 4 / `), 'Paris : compté dans la Seine d’alors');
+        assert.match(svg, /Hauts-de-Seine \(92\) : [^<]* · 4 \/ [^<]*Seine d’alors \(75, 92, 93, 94\)/, 'les quatre départements de la Seine : le même taux');
+        const nopop = svg.match(/data-cq3-nopop="([^"]*)"/)[1].split(',');
+        for (const d of ['73', '74', '06', '65']) assert.ok(nopop.includes(d), d + ' : pas de chiffre en 1851 (Savoie avant 1860, Nice, Hautes-Pyrénées absentes du tableau)');
+        const hatched = attrs(svg, /<path class="dgm-z" d="[^"]+" fill="url\(#(cq3h[^)]+)\)"><title>([^<]+)<\/title>/g);
+        assert.equal(hatched.length, nopop.length, 'chaque département sans chiffre est hachuré'); assert.ok(hatched.every(m => /pas de chiffre de population \(1851\)/.test(m[2])));
+        assert.match(svg, new RegExp(`<pattern id="${hatched[0][1]}"`), 'le motif des hachures est dans le dessin');
+        assert.doesNotMatch(svg, /Savoie \(73\) : [\d,]+ pour 1 000/, 'Chambéry (Savoie, 1851) : aucun taux inventé');
+        assert.match(svg, /<a href="https:\/\/www\.insee\.fr\/fr\/statistiques\/2653233" target="_blank" rel="noopener"><text class="cq3-popsrc"[^>]*>Population : Insee[^<]*Licence Ouverte 2\.0 ↗<\/text><\/a>/, 'la source, avec ↗');
+        assert.match(svg, /pas de chiffre de population/, 'dans la légende aussi');
+        // le recensement le plus proche du milieu des dates (25 ans autour) ; Belfort avant 1872 = tout le Haut-Rhin
+        const auto = await draw('ratemap', { o: { map: 'fr' }, rows }); assert.match(auto, /data-cq3-census="1851"/);
+        const y1801 = P3.popFor(POP, 1801), y1876 = P3.popFor(POP, 1876);
+        assert.equal(y1801.byDep.get('68'), y1801.byDep.get('90'), '1801 : le Haut-Rhin d’alors couvre 68 et 90'); assert.notEqual(y1876.byDep.get('68')?.n, y1876.byDep.get('90')?.n, '1876 : Belfort à part');
+        assert.equal(y1801.byDep.get('73'), undefined, 'Savoie : pas encore française en 1801');
+        const r = P3.rates(new Map([['19', 10], ['75', 4]]), P3.popFor(POP, 1851)); assert.equal(r.find(x => x.n === 'Corrèze').rate, 10 / correze * 1000);
+    });
+
+    await t('▩ deux chiffres : 3 × 3 couleurs, légende carrée de 9 cases, couleurs selon les tiers', async () => {
+        const rows = [];
+        let pid = 1; const born = (p, n, diedAt = null) => { for (let i = 0; i < n; i++, pid++) { rows.push(ev(p, 1800, 'n', pid)); if (diedAt) rows.push(ev(diedAt, 1850, 'd', pid)); } };
+        born(TULLE, 9); born(AURILLAC, 1, PARIS); born(AURILLAC, 0); born(LIMOGES, 5, PARIS); born(CHAMBERY, 3, TULLE);
+        const svg = await draw('bivarmap', { o: { map: 'fr', title: '' }, rows });
+        const cells = attrs(svg, /class="cq3-biv" data-cq3-biv="(\d)-(\d)"[^>]* fill="(#[0-9a-f]{6})"/g);
+        assert.equal(cells.length, 9, '9 cases'); assert.equal(new Set(cells.map(c => c[3])).size, 9, '9 couleurs');
+        cells.forEach(c => assert.equal(c[3], P3.BIV[Number(c[1])][Number(c[2])]));
+        const fill = name => (svg.match(new RegExp(`fill="(#[0-9a-f]{6})"><title>${name} : `)) || [])[1];
+        const A = { 19: 9, 15: 1, 87: 5, 73: 3 }, B = { 19: 0, 15: 1, 87: 5, 73: 3 }; // Paris : des décès seulement, ni naissance ni départ → hors des zones
+        const ta = P3.terciles(Object.values(A)), tb = P3.terciles(Object.values(B)), cl = (v, t) => (v > t[1] ? 2 : v > t[0] ? 1 : 0);
+        for (const [code, name] of [['19', 'Corrèze'], ['15', 'Cantal'], ['87', 'Haute-Vienne'], ['73', 'Savoie']]) assert.equal(fill(name), P3.BIV[cl(A[code], ta)][cl(B[code], tb)], name);
+        assert.equal(fill('Corrèze'), P3.BIV[2][0], 'Corrèze : beaucoup de naissances, aucun départ → rouge');
+        assert.equal(fill('Cantal'), P3.BIV[0][0], 'Cantal : peu des deux → gris clair');
+        assert.match(svg, /↑ Naissances/); assert.match(svg, /→ Départs/);
+        const pays = await draw('bivarmap', { o: { map: 'fr', zones: 'pays', a: 'births', b: 'deaths' }, rows }); assert.match(pays, /<title>France : Naissances 18 · Décès 9<\/title>/);
+        assert.deepEqual([...P3.pick([{ who: 1, c: 'n', lon: 1, lat: 45 }, { who: 1, c: 'd', lon: 2, lat: 48 }, { who: 2, c: 'n', lon: 1, lat: 45 }, { who: 2, c: 'd', lon: 1, lat: 45 }], 'departures')].map(p => p.who), [1], 'départ : né ici, mort ailleurs');
+    });
+
+    await t('🔲 grille : 96 départements, 42 pays, un carré par place, couleur selon le nombre', async () => {
+        const coords = o => Object.values(o).map(([c, r]) => `${c},${r}`);
+        assert.equal(Object.keys(P3.GRID_DEP).length, 96); assert.equal(new Set(coords(P3.GRID_DEP)).size, 96, 'jamais deux départements au même endroit');
+        const deps = GC.loaded('fr-departements') || await GC.load('fr-departements'); assert.equal(JSON.stringify(Object.keys(P3.GRID_DEP).sort()), JSON.stringify(deps.zones.filter(z => !z.outre).map(z => z.id).sort()), 'les 96 de la métropole');
+        assert.equal(new Set(coords(P3.GRID_EU)).size, Object.keys(P3.GRID_EU).length);
+        const w = await GC.load('monde-50m'); Object.keys(P3.GRID_EU).forEach(k => assert.ok(w.zones.some(z => z.id === k), k + ' dans le fond des pays'));
+        // à peu près à sa place : le Nord en haut, les Pyrénées-Orientales en bas, le Finistère à gauche, le Bas-Rhin à droite
+        assert.ok(P3.GRID_DEP['59'][1] < P3.GRID_DEP['66'][1] && P3.GRID_DEP['29'][0] < P3.GRID_DEP['67'][0]);
+        const rows = [...Array(7)].map((_, i) => ev(TULLE, 1800, 'n', i + 1, { zone: '19' })).concat([ev(PARIS, 1800, 'n', 20)], [ev(place('Turin', 45.07, 7.687), 1800, 'n', 21)]);
+        const svg = await draw('tilegrid', { o: { title: '' }, rows });
+        assert.equal((svg.match(/class="cq3-tile"/g) || []).length, 96, '96 carrés');
+        assert.match(svg, /data-cq3-tile="19" data-n="7"/); assert.match(svg, /data-cq3-tile="75" data-n="1"/); assert.match(svg, /data-cq3-tile="2A" data-n="0"/);
+        assert.match(svg, /1 événement hors de France métropolitaine/);
+        assert.doesNotMatch(svg, /data-geo-map/, 'une grille, pas un fond de carte');
+        const eu = await draw('tilegrid', { o: { grid: 'pays' }, rows }); assert.equal((eu.match(/class="cq3-tile"/g) || []).length, Object.keys(P3.GRID_EU).length); assert.ok(Object.keys(P3.GRID_EU).length >= 40, 'les pays d’Europe');
+        assert.match(eu, /data-cq3-tile="FR" data-n="8"/); assert.match(eu, /data-cq3-tile="IT" data-n="1"/);
+        const s390 = await draw('tilegrid', { o: {}, rows }, 358); const xs = attrs(s390, /<rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/g).map(m => Number(m[1]) + Number(m[2]));
+        assert.ok(Math.max(...xs) <= 358 - 32 + .5, 'téléphone : la grille tient dans la largeur');
+    });
+
+    await t('le 🗺 fond de ⚙️ Personnaliser vaut pour les cinq cartes géographiques (drawBase)', async () => {
+        for (const k of KINDS.filter(x => x !== 'tilegrid')) {
+            const s = R.KINDS[k].sample(); const svg = await draw(k, { ...s, o: { ...s.o, mapBg: 'none' } });
+            assert.match(svg, /data-map-bg="none"/, k);
+            const c = await draw(k, { ...s, o: { ...s.o, mapBg: 'color', mapBgColor: '#123456' } }); assert.match(c, /data-map-bg="color"[^>]*>[^]*?fill="#123456"/, k);
+        }
+    });
+
+    await t('textes piégés échappés (lieu, personne, titre)', async () => {
+        const TRAP = '<img src=x onerror=alert(1)>"&\'';
+        const rows = [ev(`${TRAP} 45.27, 1.77`, 1800, 'n', 1), ev(`${TRAP} 45.27, 1.77`, 1900, 'n', 2), ev(TULLE, 1850, 'd', 1, { name: TRAP })];
+        for (const k of KINDS) { const svg = await draw(k, { o: { map: 'fr', title: TRAP, subtitle: TRAP, source: TRAP }, rows }); assert.doesNotMatch(svg, /<img/, k); assert.ok(svg.includes('&lt;img'), k + ' : le texte est là, échappé'); }
+    });
+
+    await t('les textes visibles sont traduits (en, es, de, it, pt, pl, nl) ; le fichier de langue a ses 8 colonnes', () => {
+        const X = require('../scripts/i18n-extract.js'), f = path.join(appRoot, 'assets/js/heritage-diagram-cartes-plus3.js');
+        const tsv = src('assets/i18n/src/diagramme-cartes-plus3.tsv').split('\n'); assert.equal(tsv[0].trim(), 'fr ¦ en ¦ es ¦ de ¦ it ¦ pt ¦ pl ¦ nl');
+        tsv.slice(1).filter(l => l.trim() && !l.startsWith('#')).forEach(l => assert.equal(l.split(' ¦ ').length, 8, l));
+        const LEAD = /^[\s\p{Extended_Pictographic}\p{So}\p{Sm}️‍⃣·•]+/u, TRAIL = /[\s…:▾▸→↗]+$/u;
+        for (const l of ['en', 'es', 'de', 'it', 'pt', 'pl', 'nl']) {
+            const dict = X.loadDict(l), miss = [];
+            const has = s => { if (dict[s] != null) return true; const lead = (s.match(LEAD) || [''])[0], rest = s.slice(lead.length), trail = (rest.match(TRAIL) || [''])[0], core = rest.slice(0, rest.length - trail.length); return dict[rest] != null || dict[core] != null || dict[lead + core] != null; };
+            X.tCalls(f).forEach(x => { if (!/^[a-z_0-9.]+$/.test(x.text) && dict[x.text] == null) miss.push(`${x.line} ${x.text}`); });
+            X.textsOfFile(f).forEach(x => { if (!has(x.text)) miss.push(`${x.line} « ${x.text} »`); });
+            for (const w of ['petite carte', 'événement', 'lieu', 'zone']) if (dict[w]?.one == null) miss.push('=' + w);
+            assert.deepEqual(miss, [], l);
+        }
+    });
+};
+
+/* ═════ 2 et 3. Serveur et navigateur ═════ */
+const SECRET = /Claire|informaticien|Notaire secret|Paul DURAND/;
+const serverPart = async () => {
+    const phpPath = findPhp([devBundledPhp()]);
+    if (!phpPath) { console.log('— PHP absent : serveur et navigateur sautés'); return; }
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-cartes-plus3-')), dir = path.join(tmp, 'data'); fs.mkdirSync(path.join(dir, 'media'), { recursive: true });
+    const envFor = d => ({ ...process.env, GENEALOGY_DATA_DIR: d, GENEALOGY_MEDIA_DIR: path.join(d, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4' });
+    const seed = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', String.raw`
+require 'lib/paths.php';
+$p = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p = null;
+require 'lib/bootstrap.php'; $pdo = db();
+$t = fn($tag) => (int) $pdo->query("SELECT id FROM event_types WHERE gedcom_tag='$tag' LIMIT 1")->fetchColumn();
+$pdo->exec("INSERT INTO places(id,name,county,country,latitude,longitude,admin2_code,admin4_code) VALUES
+ (1,'Naves','Corrèze','France',45.3118,1.7521,'19','19146'),(2,'Tulle','Corrèze','France',45.2694,1.7680,'19','19272'),(3,'Aurillac','Cantal','France',44.926,2.441,'15','15014'),
+ (4,'Limoges','Haute-Vienne','France',45.833,1.262,'87','87085'),(5,'Paris','Paris','France',48.857,2.352,'75','75056'),(6,'Brive-la-Gaillarde','Corrèze','France',45.159,1.533,'19','19031')");
+$ins = $pdo->prepare('INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start,is_private,occupation) VALUES(?,?,?,?,?,?,?,?)');
+$ev = $pdo->prepare('INSERT INTO events(scope,person_id,family_id,event_type_id,date_text,year,place_id) VALUES(?,?,?,?,?,?,?)');
+$fam = ['MAZAUD', 'LACOMBE', 'DURAND']; $first = ['Jean', 'Marie', 'Pierre', 'Anne', 'Antoine', 'Jeanne'];
+for ($i = 1; $i <= 40; $i++) {
+    $ins->execute([$i, $first[$i % 6], $fam[$i % 3], $i % 2 ? 'male' : 'female', 'deceased', $i === 1 ? 1 : 0, 0, '']);
+    $by = 1700 + $i * 5; $bp = [1, 2, 3, 4, 6][$i % 5]; $dp = $i % 4 === 0 ? 5 : $bp;
+    $ev->execute(['person', $i, null, $t('BIRT'), (string) $by, $by, $bp]);
+    $ev->execute(['person', $i, null, $t('DEAT'), (string) ($by + 60), $by + 60, $dp]);
+}
+// une vivante et une fiche confidentielle : jamais sur une carte
+$ins->execute([90, 'Claire', 'MAZAUD', 'female', 'living', 0, 0, 'informaticien']); $ev->execute(['person', 90, null, $t('BIRT'), '1990', 1990, 5]);
+$ins->execute([91, 'Paul', 'DURAND', 'male', 'deceased', 0, 1, 'Notaire secret']); $ev->execute(['person', 91, null, $t('BIRT'), '1850', 1850, 5]);
+echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env: envFor(dir) });
+    if (seed.status !== 0 || !String(seed.stdout).includes('ok')) throw new Error(seed.stderr || seed.stdout);
+    const freePort = () => new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const q = s.address().port; s.close(() => res(q)); }); });
+    const port = await freePort(), base = `http://127.0.0.1:${port}/`;
+    const proc = spawn(phpPath, [...phpRuntimeArgs(phpPath), '-S', `127.0.0.1:${port}`, '-t', appRoot, path.join(appRoot, 'router.php')], { cwd: appRoot, env: envFor(dir), stdio: 'ignore' });
+    try {
+        for (let i = 0; i < 100; i++) { try { await fetch(base + 'api.php?action=kiosk_state'); break; } catch (_) { await new Promise(r => setTimeout(r, 100)); } }
+        let cookie = ''; await fetch(base).then(r => { cookie = (r.headers.get('set-cookie') || '').split(';')[0]; return r.text(); });
+        const get = async q => (await fetch(`${base}api.php?action=cartes_plus2&${new URLSearchParams(q)}`, { headers: { Cookie: cookie } })).json();
+        await t('serveur : les événements de la base, jamais un vivant ni une fiche confidentielle', async () => {
+            const all = await get({ what: 'areas', group: 'century', ev: 'births,marriages,deaths,residences' });
+            assert.ok(all.rows.length >= 80, 'des événements : ' + all.rows.length);
+            assert.ok(!all.rows.some(r => r[0] === 90 || r[0] === 91), 'ni Claire (vivante) ni Paul (confidentiel)');
+            assert.doesNotMatch(JSON.stringify(all), SECRET);
+            assert.equal(all.places[2][1], '19', 'le département de chaque lieu');
+            const anc = await get({ what: 'areas', group: 'gen', gens: 8, root: 1 }); assert.ok(Array.isArray(anc.rows));
+        });
+        await browserPart(base);
+    } finally { proc.kill(); fs.rmSync(tmp, { recursive: true, force: true }); }
+};
+
+async function browserPart(base) {
+    let chromium = null; try { ({ chromium } = require('/opt/node22/lib/node_modules/playwright')); } catch (_) { try { ({ chromium } = require('playwright')); } catch (_) {} }
+    if (!chromium) { console.log('— Playwright absent : navigateur sauté'); return; }
+    const browser = await chromium.launch();
+    const shot = async (p, name) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: path.join(SHOTS, name + '.png') }); } };
+    const closeAll = p => p.evaluate(() => document.querySelectorAll('dialog[open], .h-dg-gallery').forEach(d => { if (d.close) try { d.close(); } catch (_) {} d.remove(); }));
+    try {
+        for (const [label, opts] of [['1440 px', { viewport: { width: 1440, height: 900 } }], ['390 px', { viewport: { width: 390, height: 844 } }], ['sombre', { viewport: { width: 1280, height: 860 }, colorScheme: 'dark' }]]) {
+            const ctx = await browser.newContext({ ...opts, acceptDownloads: true }), p = await ctx.newPage(), tag = label.replace(/\W+/g, '');
+            const errors = [];
+            p.on('pageerror', e => errors.push(e.message));
+            p.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource|ERR_|net::/.test(m.text())) errors.push(m.text()); });
+            const outside = [];
+            await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => { outside.push(r.request().url()); r.abort(); }); // rien d'Internet
+            await p.goto(base);
+            await p.waitForFunction(() => window.LCNDA_APP?.state?.bootstrap && window.LCNDA_EXT?.diagramCartesPlus3 && window.LCNDA_EXT?.diagramsInternals, null, { timeout: 30000 });
+            if (label === 'sombre') await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+            const noSide = async () => assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'pas de défilement de côté');
+
+            await t(`navigateur : les six cartes dans la galerie « Nouveau diagramme → Cartes » (${label})`, async () => {
+                await closeAll(p); p.evaluate(() => { window.__pick = window.LCNDA_EXT.diagramsInternals.chooseType({}); });
+                await p.waitForSelector('dialog.h-dg-gallery .h-dg-tile');
+                const found = await p.evaluate(kinds => { const R = window.LCNDA_EXT.diagramRender, out = {};
+                    const sec = [...document.querySelectorAll('dialog.h-dg-gallery h4')].find(h => h.textContent.trim() === 'Cartes' || h.textContent.trim() === window.LCNDA_I18N?.t?.('Cartes'));
+                    const tiles = sec ? [...sec.nextElementSibling.querySelectorAll('.h-dg-tile')] : [...document.querySelectorAll('dialog.h-dg-gallery .h-dg-tile')];
+                    kinds.forEach(k => { const lab = window.LCNDA_I18N ? window.LCNDA_I18N.t(R.KINDS[k].label) : R.KINDS[k].label; const tile = tiles.find(x => x.textContent.includes(lab)); out[k] = tile ? !!tile.querySelector('.h-dg-mini svg') : null; });
+                    return { out, inSection: !!sec }; }, KINDS);
+                assert.ok(found.inSection, 'le groupe « Cartes »');
+                for (const k of KINDS) assert.equal(found.out[k], true, k + ' : une tuile avec sa vignette');
+                await noSide(); await shot(p, `galerie-${tag}`);
+                await p.click('dialog.h-dg-gallery [data-close]');
+            });
+            for (const k of KINDS) {
+                await t(`navigateur : ${k} — exemple, « Depuis l’app », sans vivant (${label})`, async () => {
+                    await closeAll(p); await p.evaluate(kind => window.LCNDA_EXT.openDiagramEditor(null, { kind }), k);
+                    const ready = k === 'tilegrid' ? '.cq3-grid' : '[data-geo-map]';
+                    await p.waitForSelector(`dialog.h-dg-dlg[open] [data-dg-preview] svg ${ready}, .h-dg-dlg [data-dg-preview] svg ${ready}`, { timeout: 20000 });
+                    if (k === 'ratemap') await p.waitForSelector('[data-dg-preview] svg [data-cq3-census]', { state: 'attached', timeout: 15000 });
+                    await p.click('[data-dg-tab="app"]'); await p.waitForSelector('[data-cq-go]');
+                    const dgg = await p.$$eval('[data-dgg] option', x => x.filter(o => !o.disabled).map(o => o.textContent));
+                    assert.ok(dgg.length >= 3, `« Graphique » : « Sur mesure » et au moins deux points de départ (${dgg.join(' | ')})`);
+                    assert.ok(await p.evaluate(kind => window.LCNDA_EXT.diagramGraphique?.PANELS?.[kind]?.length >= 2, k), 'rangés dans ext.diagramGraphique.PANELS');
+                    await p.click('[data-cq-go]');
+                    // le panneau est redessiné quand les données arrivent : le message, ou plus de panneau (comme pour les cartes de la vague 2)
+                    await p.waitForFunction(() => !document.querySelector('[data-cq-msg]') || /✓|⚠️/.test(document.querySelector('[data-cq-msg]').textContent), null, { timeout: 15000 });
+                    const msg = await p.evaluate(() => document.querySelector('[data-cq-msg]')?.textContent || '✓ onglet Données'); assert.match(msg, /^✓/, msg);
+                    const expect = { beforeafter: /data-cq3-panel="1"/, smallmaps: /data-cq3-panel="1"/, spikemap: /class="cq3-spike"/, ratemap: /Corrèze \(19\) : [\d,]+ pour 1 000 habitants/, bivarmap: /data-cq3-biv="2-2"/, tilegrid: /data-cq3-tile="19" data-n="[1-9]/ }[k];
+                    await p.waitForFunction(re => new RegExp(re).test(document.querySelector('[data-dg-preview]')?.innerHTML || ''), expect.source, { timeout: 15000 });
+                    const svg = await p.$eval('[data-dg-preview]', e => e.innerHTML); assert.doesNotMatch(svg, SECRET, 'ni vivant ni fiche confidentielle');
+                    assert.doesNotMatch(svg, /Dessin impossible/);
+                    await noSide(); await shot(p, `${k}-${tag}`);
+                    await p.click('[data-dg-tab="opts"]'); await p.waitForSelector('[data-opt]'); await noSide();
+                    await closeAll(p);
+                });
+            }
+            await t(`navigateur : export SVG (fichier) et les six dessins sont des SVG valides qui s’ouvrent comme une image (${label})`, async () => {
+                const bad = await p.evaluate(async kinds => { const R = window.LCNDA_EXT.diagramRender, out = [];
+                    for (const k of kinds) { const s0 = R.KINDS[k].sample(); for (const o of [{}, { draw: 'deps' }, { by: 'gen' }, { zones: 'pays' }, { grid: 'pays' }, { what: 'departures' }]) {
+                        const svg = R.svg(await R.KINDS[k].resolve({ kind: k, ...s0, o: { ...s0.o, ...o } }), 900);
+                        if (/Chargement|data-geo-wait|data-cq3-popwait/.test(svg)) out.push(k + ' : pas chargé');
+                        if (new DOMParser().parseFromString(svg, 'image/svg+xml').querySelector('parsererror')) out.push(k + JSON.stringify(o) + ' : XML');
+                        if (!await new Promise(ok => { const i = new Image(); i.onload = () => ok(true); i.onerror = () => ok(false); i.src = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })); })) out.push(k + ' : image'); } }
+                    return out; }, KINDS);
+                assert.deepEqual(bad, []);
+                const [dl] = await Promise.all([p.waitForEvent('download'), p.evaluate(async () => { const I = window.LCNDA_EXT.diagramsInternals, R = window.LCNDA_EXT.diagramRender; await I.exportAs('svg', 'Pour mille', { kind: 'ratemap', ...R.KINDS.ratemap.sample() }); })]);
+                const txt = fs.readFileSync(await dl.path(), 'utf8'); assert.match(txt, /data-cq3-census="\d{4}"/); assert.match(txt, /pas de chiffre de population/); assert.match(txt, /↗/);
+                const [png] = await Promise.all([p.waitForEvent('download'), p.evaluate(async () => { const I = window.LCNDA_EXT.diagramsInternals, R = window.LCNDA_EXT.diagramRender; await I.exportAs('png', 'Grille', { kind: 'tilegrid', ...R.KINDS.tilegrid.sample() }); })]);
+                const buf = fs.readFileSync(await png.path()); assert.equal(buf.slice(1, 4).toString(), 'PNG');
+            });
+            if (label === '1440 px') await t('navigateur : mode consultation — les cartes se lisent, rien ne s’écrit', async () => {
+                await p.evaluate(() => document.body.classList.add('is-kiosk'));
+                const posts = []; const onReq = r => { if (r.method() === 'POST' && /api\.php/.test(r.url()) && !/access_note|kiosk|client_log/.test(r.url() + (r.postData() || ''))) posts.push(r.url()); }; p.on('request', onReq);
+                await closeAll(p); await p.evaluate(() => window.LCNDA_EXT.openDiagramEditor(null, { kind: 'bivarmap' }));
+                await p.waitForSelector('[data-dg-preview] svg [data-cq3-biv]', { timeout: 20000 });
+                await p.click('[data-dg-tab="app"]'); await p.click('[data-cq-go]');
+                await p.waitForFunction(() => !document.querySelector('[data-cq-msg]') || /✓|⚠️/.test(document.querySelector('[data-cq-msg]').textContent), null, { timeout: 15000 });
+                await p.waitForTimeout(300); p.off('request', onReq);
+                assert.deepEqual(posts, [], 'aucune écriture'); await closeAll(p);
+                await p.evaluate(() => document.body.classList.remove('is-kiosk'));
+            });
+            await t(`navigateur : aucune erreur JavaScript, rien demandé à Internet par ces cartes (${label})`, () => { assert.deepEqual(errors, []); assert.deepEqual(outside.filter(u => /insee|tn2-sgf/.test(u)), []); });
+            await ctx.close();
+        }
+    } finally { await browser.close(); }
+}
+
+(async () => {
+    await sandbox();
+    try { await serverPart(); } catch (e) { failed++; console.error('✗ serveur / navigateur\n ', e && e.stack || e); }
+    console.log(failed ? `✗ ${failed} échec(s), ${passed} réussi(s)` : `✓ 🗺️ Cartes en plus, vague 3 : ${passed} essais réussis.`);
+    process.exit(failed ? 1 : 0);
+})();
