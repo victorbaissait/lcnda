@@ -3149,8 +3149,10 @@
             await critMeta().catch(() => null); snap(); cur.rules.push({field, value: CRIT_DEF[field] || '', values: []}); paint(); emit();
             list.querySelector(`[data-lr-i="${cur.rules.length - 1}"] :is(input:not([type=checkbox]):not([type=hidden]), select)`)?.focus(); });
         root.addEventListener('change', e => { if (e.target.matches('[data-crit-match]')) { snap(); cur.match = e.target.value === 'any' ? 'any' : 'all'; emit(); return; }
-            const row = e.target.closest('[data-lr-i]'); if (!row || !list.contains(row)) return; if (typing !== row) snap(); typing = null; readRow(row); emit(); });
-        root.addEventListener('input', e => { const row = e.target.closest('[data-lr-i]'); if (!row || !list.contains(row) || !e.target.matches('input')) return; if (typing !== row) { snap(); typing = row; } readRow(row); emit(); });
+            const row = e.target.closest('[data-lr-i]'); if (!row || !list.contains(row)) return; const was = JSON.stringify(cur); readRow(row); if (JSON.stringify(cur) === was) { typing = null; return; } // rien de changé (la case quittée) : rien à refaire
+            if (typing !== row) { hist.push(was); if (undoBtn) undoBtn.hidden = false; } typing = null; emit(); });
+        root.addEventListener('input', e => { const row = e.target.closest('[data-lr-i]'); if (!row || !list.contains(row) || !e.target.matches('input')) return; const was = JSON.stringify(cur); readRow(row); if (JSON.stringify(cur) === was) return;
+            if (typing !== row) { hist.push(was); if (undoBtn) undoBtn.hidden = false; typing = row; } emit(); });
         root.addEventListener('click', e => { const row = e.target.closest('[data-lr-i]');
             if (row && e.target.closest('[data-lr-del]')) { snap(); cur.rules.splice(Number(row.dataset.lrI), 1); paint(); emit(); root.querySelector('[data-crit-add]')?.focus(); return; }
             if (e.target.closest('[data-crit-undo]')) { const back = hist.pop(); if (back) { cur = JSON.parse(back); paint(); emit(); } if (undoBtn) undoBtn.hidden = !hist.length; } });
@@ -3168,7 +3170,9 @@
     const critRefocus = (el, st) => { if (!el || !st) return; setTimeout(() => { const q = x => el.querySelector(x);
         const t = st.add ? q('[data-crit-add]') : st.undo ? (q('[data-crit-undo]:not([hidden])') || q('[data-crit-add]')) : st.i !== null ? (q(`[data-lr-i="${st.i}"] [data-lr="${st.f}"]`) || q('[data-crit-add]')) : null;
         if (t) { t.focus(); try { if (st.s !== null && t.setSelectionRange) t.setSelectionRange(st.s, st.s); } catch (_) {} } }, 60); };
-    const critMount = (el, opts = {}) => { if (!el) return null; el.innerHTML = critHtml(opts.value, opts); const c = critBind(el, opts); critMeta().then(() => c && c.set(c.get(), {silent: true})).catch(() => {}); return c; };
+    const critMount = (el, opts = {}) => { if (!el) return null; const had = !!listMeta; el.innerHTML = critHtml(opts.value, opts); const c = critBind(el, opts);
+        if (!had) critMeta().then(() => c && c.set(c.get(), {silent: true})).catch(() => {}); // les lignes déjà dessinées ne sont pas redessinées (le focus reste)
+        return c; };
     ext.criteria = {mount: critMount, html: critHtml, bind: critBind, focusOf: critFocusOf, refocus: critRefocus, text: critText, params: critParams, ids: critIds, norm: critNorm, useful: critUseful, meta: critMeta, RULES, TEXT_OPS, NUM_OPS, SECTORS: RULE_SECTORS, DEF: CRIT_DEF};
 
     function renderListEditor(token) {

@@ -4225,8 +4225,8 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         // critères : un de plus, un changé, un retiré
         $('#stats-addrule')?.addEventListener('change',event=>{const field=event.target.value;if(!field)return;state.graphStatsRules=[...statRules,{field,value:{gender:'female',living:'deceased',of_person:'ancestors'}[field]||'',values:[]}];persistUiState();renderGraphStats();});
         const readRule=row=>{const rule=statRules[Number(row.dataset.lrI)];if(!rule)return;row.querySelectorAll('[data-lr]').forEach(el=>{const f=el.dataset.lr;rule[f]=f==='not'?el.checked:f==='values'?[...el.selectedOptions].map(o=>Number(o.value)):(f==='from'||f==='to')?(el.value===''?null:Number(el.value)):el.value;});state.graphStatsRules=statRules;persistUiState();};
-        $('.stats-rules')?.addEventListener('change',event=>{const row=event.target.closest('[data-lr-i]');if(row){readRule(row);renderGraphStats();}});
-        $('.stats-rules')?.addEventListener('click',event=>{const row=event.target.closest('[data-lr-i]');if(row&&event.target.closest('[data-lr-del]')){statRules.splice(Number(row.dataset.lrI),1);state.graphStatsRules=statRules;persistUiState();renderGraphStats();}});
+        if(!critHost)$('.stats-rules')?.addEventListener('change',event=>{const row=event.target.closest('[data-lr-i]');if(row){readRule(row);renderGraphStats();}});
+        if(!critHost)$('.stats-rules')?.addEventListener('click',event=>{const row=event.target.closest('[data-lr-i]');if(row&&event.target.closest('[data-lr-del]')){statRules.splice(Number(row.dataset.lrI),1);state.graphStatsRules=statRules;persistUiState();renderGraphStats();}});
         // réglages par défaut de toutes les distributions
         $('#stats-defaults-save')?.addEventListener('click',()=>{try{localStorage.setItem('genealogie-stats-defaults',JSON.stringify(statsFilterNow()));}catch(_){}toast('Ces filtres sont maintenant ceux de départ de toutes les distributions.');renderGraphStats();});
         $('#stats-defaults-apply')?.addEventListener('click',()=>{applyStatsDefaults();persistUiState();renderGraphStats();});

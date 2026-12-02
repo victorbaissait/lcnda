@@ -229,6 +229,44 @@ const BUCH = {field: 'occupation', op: 'contains', value: 'bûcheron'}, KIDS3 = 
             const any = await B.api('diagram_app_count', {what: 'persons', by: 'none', out: 'ids', dg_rules: rules, dg_match: 'any'}); assert.ok(any.ids.length > 1000, 'OU : ' + any.ids.length);
         });
 
+        /* ═════ 1 bis. Le même moteur ailleurs dans l'app (serveur) ═════ */
+        const CR = JSON.stringify({match: 'all', rules: [BUCH, KIDS3]});
+        await t('liste Personnes (crit) : les bûcherons pères d’au moins 3 enfants ; un critère piégé refusé', async () => {
+            const r = await S.api('list', {type: 'persons', limit: 150, crit: CR}); assert.equal(r.status, 200, JSON.stringify(r).slice(0, 200));
+            same(sorted(r.rows.map(x => x.id)), [1, 7, 8]);
+            assert.equal((await S.api('list', {type: 'persons', crit: JSON.stringify({rules: [{field: 'evil'}]})})).status, 422);
+        });
+        await t('export GEDCOM (crit) : seulement ces personnes ; « Pour partager » cache encore les vivants et les confidentiels', async () => {
+            const get = async q => { const res = await fetch(`${S.base}api.php?action=export_gedcom&${new URLSearchParams(q)}`); return {status: res.status, text: await res.text()}; };
+            const all = await get({crit: CR, share: '0', include_living: '1'}); assert.equal(all.status, 200, all.text.slice(0, 200));
+            assert.equal((all.text.match(/^0 @[^@]+@ INDI/gm) || []).length, 3, 'trois fiches'); assert.match(all.text, /Jean/); assert.doesNotMatch(all.text, /Louis|Jacques/);
+            const sh = await get({crit: CR, share: '1', living: 'drop'}); assert.doesNotMatch(sh.text, /Paul|Rémi/, 'pour partager : ni Paul (vivant) ni Rémi (confidentiel)'); assert.match(sh.text, /Jean/);
+            assert.equal((await get({crit: '{"rules":[{"field":"x"}]}'})).status, 422);
+        });
+        await t('tableau de bord (filtre de page « critères ») et Graphiques en OU (groupe)', async () => {
+            const f = await S.api('tresors', {dash: 'filter', kind: 'criteria', value: CR}); same(sorted(f.ids), [1, 7, 8]); assert.equal(f.stats.persons, 3);
+            assert.equal((await S.api('tresors', {dash: 'filter', kind: 'criteria', value: '[{"field":"evil"}]'})).status, 422);
+            const g = await S.api('graph_stats', {type: 'surnames', def: JSON.stringify({match: 'any', rules: [BUCH, KIDS3]})});
+            assert.equal((g.rows || []).reduce((a, x) => a + Number(x.value), 0), 9, 'OU : 9 personnes ' + JSON.stringify(g.rows));
+            const grp = await ids([{field: 'group', match: 'any', rules: [{field: 'last_name', op: 'is', value: 'LACOMBE'}, {field: 'religion', value: 'cathol'}]}, {field: 'gender', value: 'male'}]);
+            same(grp, [1, 8, 20, 22], '(LACOMBE ou catholique) et homme');
+            assert.equal((await S.api('diagram_app_count', {what: 'persons', by: 'none', dg_rules: JSON.stringify([{field: 'group', rules: [{field: 'group', rules: []}]}])})).status, 422, 'un seul niveau de groupe');
+        });
+        await t('🧱 impasses (diagram_nouveaux2) : seulement les ancêtres qui répondent', async () => {
+            const all = await S.api('diagram_nouveaux2', {what: 'impasses', root: 1, gens: 4}), f = await S.api('diagram_nouveaux2', {what: 'impasses', root: 1, gens: 4, dg_rules: JSON.stringify([{field: 'gender', value: 'female'}])});
+            const idsOf = r => (r.rows || []).flatMap(x => String(x.ids || '').split(',').filter(Boolean).map(Number));
+            assert.ok(idsOf(all).includes(5) && idsOf(all).includes(6), JSON.stringify(all.rows)); same([...new Set(idsOf(f))], [6], 'Anne seule');
+        });
+        await t('comptes de la famille : la partie « critères » (vérifiée, jamais tout l’arbre par erreur)', async () => {
+            const php = code => { const r = spawnSync('php', ['-r', `require 'lib/paths.php'; require 'lib/bootstrap.php'; require_once 'lib/comptes_famille.php'; $pdo = db(); fc_schema($pdo); ${code}`], {cwd: appRoot, encoding: 'utf8', env: envFor(S.dir)}); if (r.status !== 0) throw new Error(r.stderr || r.stdout); return r.stdout; };
+            const out = JSON.parse(php(`$r = fc_owner_account_new($pdo, ['name' => 'Odile', 'role' => 'lire', 'scope_kind' => 'criteres', 'scope_crit' => ['match' => 'all', 'rules' => [['field' => 'occupation', 'value' => 'bûcheron'], ['field' => 'children_count', 'op' => 'min', 'from' => 3]]]]);
+                $a = fc_account($pdo, $r['account']['id']); $ids = array_keys(fc_scope_ids($pdo, $a)); sort($ids);
+                $bad = $a; $bad['scope_crit'] = '{"rules":[{"field":"evil"}]}';
+                try { fc_account_norm($pdo, ['name' => 'X', 'role' => 'branche', 'scope_kind' => 'criteres', 'scope_crit' => ['rules' => [['field' => 'gender', 'value' => 'male']]]]); $br = 'ok'; } catch (Throwable $e) { $br = 'refusé'; }
+                echo json_encode(['ids' => $ids, 'crit' => $r['account']['scope_crit'], 'bad' => fc_scope_ids($pdo, $bad), 'branche' => $br]);`));
+            same(out.ids, [1, 7, 8]); assert.equal(out.crit.rules.length, 2); same(out.bad, [], 'des critères illisibles : personne'); assert.equal(out.branche, 'refusé');
+        });
+
         /* ═════ 2. Navigateur ═════ */
         if (!chromium) { console.log('— Playwright absent : navigateur sauté'); return; }
         const exe = ['/opt/pw-browsers/chromium-1194/chrome-linux/chrome'].find(p => fs.existsSync(p));
@@ -366,6 +404,80 @@ const BUCH = {field: 'occupation', op: 'contains', value: 'bûcheron'}, KIDS3 = 
             assert.doesNotMatch(w.bg, /rgb\(255, 255, 255\)/, 'pas de ligne blanche en sombre');
             if (SHOTS) await m.screenshot({path: path.join(SHOTS, 'mobile-sombre.png'), fullPage: false});
             await m.close();
+        });
+        const crit = sel => `${sel} [data-crit-add]`;
+        const pick = async (scope, field, fill) => { await p.selectOption(crit(scope), field); const row = `${scope} [data-crit-list] .h-lr-row:last-child`; await p.waitForSelector(row); if (fill) await fill(row); return row; };
+        const typeIn = async (row, sel, v) => { await p.fill(`${row} ${sel}`, v); await p.$eval(`${row} ${sel}`, e => e.dispatchEvent(new Event('change', {bubbles: true}))); };
+        await t('👪 taille des familles (n1*) : seulement les couples dont un époux répond', async () => {
+            await openKind(p, 'n1famsize'); await p.click(`${D} [data-dg-tab="app"]`); await p.waitForSelector(crit(`${D} [data-crit-panel]`));
+            await p.click(`${D} [data-n1-go]`); await p.waitForFunction(d => document.querySelector(`${d} [data-dg-tab="data"]`)?.classList.contains('is-active'), D, {timeout: 15000});
+            const before = (await gridRows()).length;
+            await p.click(`${D} [data-dg-tab="app"]`); await p.waitForSelector(crit(`${D} [data-crit-panel]`));
+            await pick(`${D} [data-crit-panel]`, 'last_name', async r => { await p.selectOption(`${r} [data-lr="op"]`, 'is'); await typeIn(r, '[data-lr="value"]', 'LACOMBE'); });
+            await p.click(`${D} [data-n1-go]`); await p.waitForFunction(d => document.querySelector(`${d} [data-dg-tab="data"]`)?.classList.contains('is-active'), D, {timeout: 15000});
+            const rows = await gridRows(); assert.ok(rows.length >= 1 && rows.length < before && rows.every(x => /LACOMBE/.test(x)), `${before} → ${rows.join(' | ')}`);
+        });
+        await t('📈 Graphiques (distributions) : le bloc commun, ET / OU, ↶, gardé dans les réglages', async () => {
+            await closeEditor(p);
+            await p.evaluate(() => { const A = window.LCNDA_APP; A.state.graphMode = 'stats'; A.state.graphStatsType = 'surnames'; A.state.graphStatsRules = []; A.state.graphStatsMatch = 'all'; A.setModule('graphiques'); });
+            const n = () => p.evaluate(() => Number((document.querySelector('#workspace .tool-strip')?.textContent.match(/(\d+)\s*élément/) || [])[1] || -1));
+            await p.waitForSelector(crit('[data-stats-crit]'), {timeout: 15000}); const all = await n();
+            await pick('[data-stats-crit]', 'occupation', r => p.fill(`${r} [data-lr="value"]`, 'bûcheron'));
+            await p.waitForFunction(() => /\b5\s*élément/.test(document.querySelector('#workspace .tool-strip')?.textContent || ''), null, {timeout: 8000});
+            assert.equal(await p.evaluate(() => document.activeElement?.dataset?.lr), 'value', 'le focus reste dans la case');
+            await pick('[data-stats-crit]', 'children_count', async r => { await p.selectOption(`${r} [data-lr="op"]`, 'min'); await typeIn(r, '[data-lr="from"]', '3'); });
+            await p.waitForFunction(() => /\b3\s*élément/.test(document.querySelector('#workspace .tool-strip')?.textContent || ''), null, {timeout: 8000});
+            await p.check('[data-stats-crit] [data-crit-match][value="any"]'); await p.waitForFunction(() => /\b9\s*élément/.test(document.querySelector('#workspace .tool-strip')?.textContent || ''), null, {timeout: 8000});
+            assert.equal(await p.evaluate(() => window.LCNDA_APP.state.graphStatsMatch), 'any');
+            await p.click('[data-stats-crit] [data-crit-undo]'); await p.waitForFunction(() => /\b3\s*élément/.test(document.querySelector('#workspace .tool-strip')?.textContent || ''), null, {timeout: 8000});
+            assert.ok(all > 9, 'sans critère : ' + all);
+            await p.evaluate(() => { window.LCNDA_APP.state.graphStatsRules = []; window.LCNDA_APP.state.graphStatsMatch = 'all'; });
+        });
+        await t('👤 liste Personnes : « ＋ Ajouter un critère » à côté des filtres, ↶', async () => {
+            await p.evaluate(() => { const A = window.LCNDA_APP; A.state.listType = 'persons'; A.state.listPersonsCrit = null; A.setModule('listes'); });
+            await p.waitForSelector('.list-crit > summary', {timeout: 15000}); await p.click('.list-crit > summary');
+            const rows = () => p.$$eval('#table-target tbody tr', l => l.length);
+            await pick('.list-crit', 'occupation', r => p.fill(`${r} [data-lr="value"]`, 'bûcheron'));
+            await pick('.list-crit', 'children_count', async r => { await p.selectOption(`${r} [data-lr="op"]`, 'min'); await typeIn(r, '[data-lr="from"]', '3'); });
+            await p.waitForFunction(() => document.querySelectorAll('#table-target tbody tr').length === 3, null, {timeout: 8000});
+            assert.ok(await p.evaluate(() => (window.LCNDA_APP.state.listPersonsCrit?.rules || []).length === 2), 'gardé dans les réglages de l’écran');
+            await p.click('.list-crit [data-crit-undo]'); await p.waitForFunction(() => document.querySelectorAll('#table-target tbody tr').length === 5, null, {timeout: 8000});
+            void rows; await p.evaluate(() => { window.LCNDA_APP.state.listPersonsCrit = null; });
+        });
+        await t('🕰 Chronologie : seulement les événements des personnes qui répondent ; gardé avec la frise', async () => {
+            await p.evaluate(() => { const A = window.LCNDA_APP; A.state.currentPersonId = 1; Object.assign(A.state.timeline, {source: 'person', up: 2, down: 2, crit: undefined, kinds: []}); A.setModule('chronologie'); });
+            await p.waitForSelector(crit('#timeline-crit'), {timeout: 15000}); await p.waitForSelector('#workspace [data-event-id]', {timeout: 15000});
+            const n0 = await p.$$eval('#workspace [data-event-id]', l => l.length);
+            await pick('#timeline-crit', 'gender', r => p.selectOption(`${r} [data-lr="value"]`, 'female'));
+            await p.waitForFunction(n => document.querySelectorAll('#workspace [data-event-id]').length < n, n0, {timeout: 8000});
+            const pids = await p.$$eval('#workspace [data-event-id]', l => l.map(x => Number(x.dataset.personId) || 0).filter(Boolean));
+            assert.ok(pids.length && pids.every(x => [2, 6, 9, 10, 12, 14].includes(x)), pids.join(','));
+            assert.equal(await p.evaluate(() => window.LCNDA_APP.state.timeline.crit?.rules?.[0]?.field), 'gender');
+            await p.click('#timeline-crit [data-crit-undo]'); await p.waitForFunction(n => document.querySelectorAll('#workspace [data-event-id]').length === n, n0, {timeout: 8000});
+        });
+        await t('🗺 Carte : « Seulement les personnes… » dans Filtrer ▾ ; les points suivent ; gardé avec la lignée (vues enregistrées)', async () => {
+            await p.evaluate(() => { try { localStorage.removeItem('genealogie-map-lineage'); } catch (_) {} const A = window.LCNDA_APP; A.state.mapFilterOpen = true; A.state.mapMode = 'standard'; A.state.mapTag = 'all'; A.setModule('carte'); });
+            await p.waitForSelector(crit('#map-crit'), {timeout: 20000}); const n0 = await p.evaluate(() => window.LCNDA_APP.state.mapPoints.length);
+            await pick('#map-crit', 'gender', r => p.selectOption(`${r} [data-lr="value"]`, 'female'));
+            await p.waitForFunction(n => window.LCNDA_APP.state.mapPoints.length < n, n0, {timeout: 10000});
+            const pts = await p.evaluate(() => window.LCNDA_APP.state.mapPoints.map(x => Number(x.person_id)));
+            assert.ok(pts.length && pts.every(x => [2, 6, 9, 10, 12, 14, 16, 18, 21].includes(x)), pts.join(','));
+            assert.match(await p.evaluate(() => localStorage.getItem('genealogie-map-lineage') || ''), /gender/);
+            await p.waitForSelector(crit('#map-crit'));
+            await p.click('#map-crit [data-crit-undo]'); await p.waitForFunction(n => window.LCNDA_APP.state.mapPoints.length === n, n0, {timeout: 10000});
+            await p.evaluate(() => { try { localStorage.removeItem('genealogie-map-lineage'); } catch (_) {} window.LCNDA_APP.state.mapFilterOpen = false; });
+        });
+        await t('🧺 Paniers « Créer par une recherche » : le groupe des personnes qui répondent ; 🎞 Studio : une scène filtrée ; 🎲 jeu et ⤓ exports : la portée « critères »', async () => {
+            const pn = await p.evaluate(async () => { const A = window.LCNDA_APP; A.setModule('paniers'); await new Promise(r => setTimeout(r, 1500)); document.querySelector('[data-pn-a="search"]')?.click(); await new Promise(r => setTimeout(r, 600)); return !!document.querySelector('[data-pn-crit] [data-crit-add]'); });
+            assert.ok(pn, 'le bloc après la phrase');
+            await pick('[data-pn-crit]', 'occupation', r => p.fill(`${r} [data-lr="value"]`, 'bûcheron'));
+            await pick('[data-pn-crit]', 'children_count', async r => { await p.selectOption(`${r} [data-lr="op"]`, 'min'); await typeIn(r, '[data-lr="from"]', '3'); });
+            await p.waitForFunction(() => document.querySelectorAll('.pn-grp .pn-rr').length === 3, null, {timeout: 10000});
+            assert.match(await p.$eval('.pn-grp', e => e.textContent), /Jean MAZAUD/);
+            const race = await p.evaluate(async () => { const st = await window.LCNDA_EXT.animRender.prepare({id: 'crit-t', type: 'race', what: 'surname', mode: 'cumulative', crit: {match: 'all', rules: [{field: 'last_name', op: 'is', value: 'LACOMBE'}]}}, 640, 360); return st.R?.keys || []; });
+            same(race, ['LACOMBE'], 'la course des noms : seulement les LACOMBE');
+            const src = f => fs.readFileSync(path.join(appRoot, f), 'utf8');
+            assert.match(src('assets/js/app-jeu.js'), /value="criteria"/); assert.match(src('assets/js/heritage-echanges.js'), /value="criteria"/);
         });
         await t('aucune erreur JavaScript', async () => same(errors, []));
     } finally {
