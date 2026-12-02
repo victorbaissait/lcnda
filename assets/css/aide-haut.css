@@ -8,7 +8,7 @@
 @media (max-width: 1180px) {
     .topbar:has(#aide-haut-open:not([data-tb-off])) { grid-template-columns: var(--sidebar) 1fr auto; }
     .topbar-meta:has(> #aide-haut-open:not([data-tb-off])) { display: flex; padding: 0 12px 0 6px; }
-    .topbar-meta:has(> #aide-haut-open:not([data-tb-off])) > :not(#aide-haut-open, #mode-simple-open) { display: none !important; }
+    .topbar-meta:has(> #aide-haut-open:not([data-tb-off])) > :not(#aide-haut-open, #mode-simple-open, #cx-pill) { display: none !important; } /* 🧺 la pastille du panier reste aussi */
     .topbar-meta:has(> #mode-simple-open:not([hidden])) > #aide-haut-open:not([data-tb-off]) { display: inline-flex !important; }
 }
 @media (max-width: 850px) {

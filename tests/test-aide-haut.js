@@ -228,7 +228,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
                     assert.equal(await visible(p, '#aide-haut-open'), true);
                 });
             }
-            await p.context().close();
+            await p.close({runBeforeUnload: true}); await new Promise(r => setTimeout(r, 800)); await p.context().close(); // comme en vrai : en quittant, l’app envoie ses réglages (pagehide)
         }
         console.log('En anglais');
         {
