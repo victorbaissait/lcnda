@@ -219,7 +219,7 @@ echo json_encode(['me' => $me, 'ch' => $ch, 'gp' => $gp]);`], {cwd: root, encodi
         };
         const download = async (fmt, setup = null) => {
             await p.click(`dialog.ui-export[open] .ui-export-fmt[data-fmt="${fmt}"]`); if (setup) await setup();
-            const [dl] = await Promise.all([p.waitForEvent('download', {timeout: 20000}), p.click('dialog.ui-export[open] [data-ui-go]')]);
+            const [dl] = await Promise.all([p.waitForEvent('download', {timeout: 20000}), p.click('dialog.ui-export[open] [data-ui-go]')]).catch(async e => { console.log('DBG', await p.evaluate(() => [document.querySelector('[data-ui-err]')?.textContent, [...document.querySelectorAll('.toast')].map(x => x.textContent).join('|'), [...document.querySelectorAll('dialog[open]')].map(d => d.className).join(',')])); throw e; });
             const file = path.join(tmp, dl.suggestedFilename()); await dl.saveAs(file); return {name: dl.suggestedFilename(), buf: fs.readFileSync(file)};
         };
         await openPerson(ID.me);
@@ -329,7 +329,7 @@ echo json_encode(['me' => $me, 'ch' => $ch, 'gp' => $gp]);`], {cwd: root, encodi
             await closeAll(); await openDialog();
             await p.selectOption(`${X} [data-ui-fsel="privacy"]`, 'hide');
             await p.click(`${X} [data-xp-tool="${tool}"]`);
-            await p.waitForSelector(sel, {timeout: 20000}); await p.waitForTimeout(400);
+            await p.waitForSelector(sel, {timeout: 20000}).catch(async e => { console.log('DBG2', errs, await p.evaluate(() => [[...document.querySelectorAll('.toast')].map(x => x.textContent).join('|'), [...document.querySelectorAll('dialog[open]')].map(d => d.className).join(',')])); throw e; }); await p.waitForTimeout(400);
             return p.$eval(sel, d => d.textContent + ' ' + [...d.querySelectorAll('input, textarea')].map(i => i.value).join(' '));
         };
         await t('page : 📤 les cartes des outils, et l’envoi vers le Traitement de texte, le Tableur et la Présentation ouvre l’outil avec la fiche', async () => {
