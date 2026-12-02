@@ -214,3 +214,135 @@
 :root[data-theme="dark"] .enq-map { background: #1c2229; }
 :root[data-theme="dark"] .enq-mention-list button:hover, :root[data-theme="dark"] .enq-mention-list button:focus { background: #14213a; }
 :root[data-theme="dark"] .enq-iconpick input:checked + span { background: #14213a; }
+
+/* ── 🗂 sections : un grand titre qui range plusieurs blocs (sa propre grille de 12 colonnes) ── */
+.enq-blk.enq-group { border-top: 3px solid var(--ink); padding-top: 8px; }
+.enq-blk.enq-group > .enq-blk-head h3 { font-size: 1.35em; }
+.enq-blk.enq-group > .enq-blk-head { border-bottom: 1px solid var(--line-color); padding-bottom: 6px; margin-bottom: 10px; }
+.enq-gbody { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; align-items: start; min-height: 24px; }
+.enq-gbody > .enq-gempty { grid-column: 1 / -1; margin: 0; padding: 10px; border: 2px dashed var(--line-color); }
+.enq-gbody:has(> .enq-blk:not([hidden])) > .enq-gempty { display: none; }
+.enq-editing .enq-gbody { min-height: 60px; }
+.enq-gadd { font-weight: 700; }
+.enq-lib-card.is-there { opacity: .75; }
+.enq-lib-card[disabled] { cursor: default; }
+.enq-lib-there { color: var(--muted); font-style: italic; }
+.enq-flash { outline: 3px solid var(--blue-bright); outline-offset: 2px; transition: outline-color .3s; }
+
+/* ── 🧱 les blocs en plus : un encadré comme les cadres à toi ── */
+.enq-blk.enq-more { border: 2px solid var(--ink); background: var(--card-bg); color: var(--ink); padding: 14px 16px; min-width: 0; overflow-wrap: anywhere; }
+.enq-blk.enq-more > .section-title { margin: 0 0 8px; }
+.enq-blk.enq-fb.is-divider { border: 0; background: none; padding: 0; }
+.enq-xb { min-width: 0; }
+.enq-xb img { max-width: 100%; }
+.enq-xb-wait { margin: 0; }
+.enq-xlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.enq-xlist > li { min-width: 0; overflow-wrap: anywhere; }
+.enq-bx-sub { margin: 12px 0 4px; font-size: 13px; }
+.enq-link-btn, .enq-pp { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.enq-link-btn:hover, .enq-pp:hover { text-decoration: underline; }
+.enq-bx-form { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+.enq-bx-form > input, .enq-bx-form > select { flex: 1 1 8rem; min-width: 0; max-width: 100%; }
+.enq-bx-form > input[type=date] { flex: 0 1 9.5rem; }
+.enq-bx-due { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 12px; min-width: 0; }
+.enq-bx-pick { flex: 1 1 12rem; min-width: 0; }
+.enq-kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 10px; margin: 0 0 6px; }
+.enq-kv dt { font-weight: 700; }
+.enq-kv dd { margin: 0; min-width: 0; }
+.enq-kv dd ul { margin: 4px 0 0 16px; padding: 0; }
+/* 🌳 petit arbre */
+.enq-tree { display: grid; gap: 8px; }
+.enq-tree-row { display: grid; gap: 6px; }
+.enq-tree-row.is-g2 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.enq-tree-row.is-g1 { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 12%; }
+.enq-tree-row.is-g0 { grid-template-columns: minmax(0, 1fr); padding: 0 30%; }
+.enq-tree-c { min-width: 0; }
+.enq-tree-b, .enq-tree-c.is-none, .enq-tree-c > span { display: grid; gap: 1px; width: 100%; min-height: 54px; padding: 6px; border: 2px solid var(--ink); background: var(--card-bg); color: inherit; font: inherit; font-size: 12px; text-align: center; cursor: pointer; overflow-wrap: anywhere; }
+.enq-tree-c.is-empty .enq-tree-b, .enq-tree-c.is-empty > span { border-style: dashed; border-color: #b08a2e; background: #fff8e6; }
+.enq-tree-c.is-none { border-style: dotted; border-color: var(--line-color); cursor: default; color: var(--muted); }
+.enq-tree-c.is-self .enq-tree-b { border-color: var(--blue-bright); }
+@media (max-width: 520px) { .enq-tree-row.is-g1 { padding: 0; } .enq-tree-row.is-g0 { padding: 0 15%; } .enq-tree-b { font-size: 11px; padding: 4px; } }
+/* 🕰 frise de sa vie */
+.enq-life { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 3px solid var(--line-color); display: grid; gap: 4px; }
+.enq-life-i { display: flex; gap: 10px; min-width: 0; }
+.enq-life-i time { font-weight: 700; min-width: 3em; }
+.enq-life-gap { color: #a3121f; font-weight: 600; border: 1px dashed #d0182f; padding: 2px 6px; }
+/* ⏰ échéances */
+.enq-dl { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.enq-dl li { display: flex; gap: 8px; min-width: 0; }
+.enq-dl time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.enq-dl li.is-late, .enq-dl li.is-late time { color: #b3121f; }
+.enq-dl li.is-today { font-weight: 700; }
+/* 📬 courriers */
+.enq-letters { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.enq-letters li { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; border-bottom: 1px solid var(--line-color); padding-bottom: 4px; }
+.enq-lt-main { flex: 1 1 12rem; min-width: 0; }
+.enq-letters select { max-width: 100%; }
+/* 📌 post-it */
+.enq-postit { --pc: #fff3a3; background: var(--pc); color: #2b2b2b; padding: 12px; min-height: 70px; box-shadow: 2px 3px 0 rgba(0,0,0,.18); transform: rotate(-.6deg); overflow-wrap: anywhere; }
+.enq-postit[data-c=pink], .enq-pc[data-c=pink] { --pc: #ffd1e0; }
+.enq-postit[data-c=green], .enq-pc[data-c=green] { --pc: #ccf2cf; }
+.enq-postit[data-c=blue], .enq-pc[data-c=blue] { --pc: #cfe4ff; }
+.enq-postit[data-c=orange], .enq-pc[data-c=orange] { --pc: #ffdcb5; }
+.enq-postit-c { display: flex; gap: 6px; margin-top: 8px; }
+button.enq-pc { --pc: #fff3a3; width: 24px; height: 24px; border: 2px solid var(--ink); background: var(--pc); cursor: pointer; padding: 0; }
+button.enq-pc[aria-pressed=true] { outline: 3px solid var(--blue-bright); outline-offset: 1px; }
+/* ⏱ temps par semaine */
+.enq-time { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 4px; }
+.enq-time li { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.enq-time-bar { height: 10px; background: var(--line-color); }
+.enq-time-bar span { display: block; height: 100%; background: #1aa34a; }
+/* ⚖️ pour et contre */
+article.enq-pc { border: 1px solid var(--line-color); padding: 8px 10px; margin: 0 0 10px; min-width: 0; }
+.enq-pc-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.enq-pc-head > b { flex: 1 1 12rem; min-width: 0; }
+.enq-pc-head select { max-width: 100%; }
+.enq-pc-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 520px) { .enq-pc-cols { grid-template-columns: minmax(0, 1fr); } }
+.enq-pc-col h4 { margin: 6px 0 4px; font-size: 13px; }
+.enq-pc-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.enq-pc-col li { display: flex; flex-wrap: wrap; gap: 4px; align-items: baseline; min-width: 0; }
+.enq-pc-col.is-for h4 { color: #14632d; }
+.enq-pc-col.is-against h4 { color: #a3121f; }
+.enq-pc-sol { margin: 4px 0; font-size: 13px; }
+.enq-pc-sol.is-strong { color: #14632d; } .enq-pc-sol.is-mid { color: #0a3fae; } .enq-pc-sol.is-weak { color: #a3121f; }
+/* 🖼 galerie, 🗺 carte */
+.enq-gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.enq-gal figure { margin: 0; min-width: 0; }
+.enq-gal-b { display: block; width: 100%; padding: 0; border: 2px solid var(--ink); background: none; cursor: zoom-in; }
+.enq-gal-b img { display: block; width: 100%; height: 180px; object-fit: cover; }
+.enq-gal figcaption { font-size: 12px; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .enq-gal { grid-template-columns: repeat(2, minmax(0, 1fr)); } .enq-gal-b img { height: 120px; } }
+.enq-xb .enq-map { width: 100%; }
+.enq-map-pin.is-linked { filter: hue-rotate(90deg); }
+.enq-search-l li { display: block; }
+.enq-ctx li.is-commune { border-left: 3px solid #b08a2e; padding-left: 6px; }
+/* 📷 enquête photo */
+.enq-ep { display: grid; grid-template-columns: minmax(0, 160px) minmax(0, 1fr); gap: 12px; }
+@media (max-width: 520px) { .enq-ep { grid-template-columns: minmax(0, 1fr); } }
+.enq-ep-imgb { padding: 0; border: 2px solid var(--ink); background: none; cursor: zoom-in; width: 100%; }
+.enq-ep-img { display: block; width: 100%; max-height: 220px; object-fit: cover; }
+.enq-ep-main { min-width: 0; }
+.enq-ep-main p { margin: 0 0 6px; }
+.enq-ep-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.enq-ep-thumb { width: 100%; height: 90px; object-fit: cover; }
+.enq-fb .h-ct-frame { width: 100%; border: 1px solid var(--line-color); }
+
+/* ── mode sombre (blocs en plus, sections) ── */
+:root[data-theme="dark"] .enq-blk.enq-more { background: #2a2a2a; border-color: #444; color: #e8e8e8; }
+:root[data-theme="dark"] .enq-blk.enq-fb.is-divider { background: none; }
+:root[data-theme="dark"] .enq-blk.enq-group { border-top-color: #8a8f99; }
+:root[data-theme="dark"] .enq-tree-b, :root[data-theme="dark"] .enq-tree-c > span { background: #23262b; border-color: #8a8f99; color: #eef0f3; }
+:root[data-theme="dark"] .enq-tree-c.is-empty .enq-tree-b, :root[data-theme="dark"] .enq-tree-c.is-empty > span { background: #2e2410; border-color: #b08a2e; color: #f3d48a; }
+:root[data-theme="dark"] .enq-life-gap { color: #ffb3bd; border-color: #a3121f; }
+:root[data-theme="dark"] .enq-dl li.is-late, :root[data-theme="dark"] .enq-dl li.is-late time { color: #ff9aa6; }
+:root[data-theme="dark"] .enq-postit { --pc: #5a4d10; color: #fff5c2; }
+:root[data-theme="dark"] .enq-postit[data-c=pink] { --pc: #5a1f33; color: #ffd6e3; }
+:root[data-theme="dark"] .enq-postit[data-c=green] { --pc: #1f4a26; color: #d3f5d6; }
+:root[data-theme="dark"] .enq-postit[data-c=blue] { --pc: #1c3558; color: #d4e6ff; }
+:root[data-theme="dark"] .enq-postit[data-c=orange] { --pc: #5c3410; color: #ffe1c2; }
+:root[data-theme="dark"] .enq-time-bar { background: #3a3f47; }
+:root[data-theme="dark"] .enq-pc-col.is-for h4, :root[data-theme="dark"] .enq-pc-sol.is-strong { color: #8fe0a3; }
+:root[data-theme="dark"] .enq-pc-col.is-against h4, :root[data-theme="dark"] .enq-pc-sol.is-weak { color: #ff9aa6; }
+:root[data-theme="dark"] .enq-pc-sol.is-mid { color: #a9c6ff; }
+:root[data-theme="dark"] .enq-gal-b, :root[data-theme="dark"] .enq-ep-imgb { border-color: #8a8f99; }

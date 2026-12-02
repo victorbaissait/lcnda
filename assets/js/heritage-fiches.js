@@ -210,7 +210,7 @@
             },
             onSubmit: async form => {
                 const f = Object.fromEntries(new FormData(form)), title = String(f.title || '').trim() || c.title;
-                const base = {title, subtitle: c.subtitle, icon: c.icon, color: c.color};
+                const base = {title, subtitle: c.subtitle, icon: c.icon, color: c.color, cadre: c.cadre || {}};
                 let r;
                 if (f.how === 'full') { r = await post('save_topic_sheet', {...base, blocks: c.blocks.map(b => ({...b, id: b.type === 'images' ? b.id : uid()}))}); toast('Fiche dupliquée (les images restent sur l’original).'); }
                 else if (f.how === 'structure') { r = await post('save_topic_sheet', {...base, blocks: emptyBlocks(c.blocks, isTpl)}); toast('Nouvelle fiche avec le même ordre de blocs.'); }
@@ -219,7 +219,7 @@
             }});
     }
     const save = async (quiet = true, extra = {}) => {
-        try { await post('save_topic_sheet', {id: cur.id, title: cur.title, subtitle: cur.subtitle, icon: cur.icon, color: cur.color, blocks: cur.blocks, ...extra}); if (!quiet) toast('Fiche enregistrée.'); }
+        try { await post('save_topic_sheet', {id: cur.id, title: cur.title, subtitle: cur.subtitle, icon: cur.icon, color: cur.color, blocks: cur.blocks, cadre: cur.cadre || {}, ...extra}); if (!quiet) toast('Fiche enregistrée.'); }
         catch (e) { toast(e.message, 'error'); }
     };
 
@@ -253,20 +253,36 @@
     function renderSheet(token) {
         const c = cur;
         if (kiosk()) editing = false; // R6 : avant de dessiner les blocs (pas d'outils ✎ en consultation)
-        const blocks = c.blocks.map((b, i) => {
-            const tools = editing ? `<span class="h-fi-tools"><button type="button" class="h-bt h-fi-arrow" data-fi-up="${i}" title="Avant">↑</button><button type="button" class="h-bt h-fi-arrow" data-fi-down="${i}" title="Après">↓</button><button type="button" class="h-bt" data-fi-edit="${i}" title="Modifier">✎</button><button type="button" class="h-bt" data-fi-dup="${i}" title="Dupliquer">⧉</button><button type="button" class="h-bt" data-fi-del="${i}" title="Supprimer">🗑</button></span>`
+        const CD = ext.cadres, pageCadre = c.cadre || {};
+        const cadreOf = b => (CD ? CD.attrs(CD.merge(pageCadre, b.cadre)) : {cls: '', css: ''}); // 🖌 le cadre de la page, puis celui du bloc
+        const one = (b, i) => {
+            const cb = editing && CD ? CD.buttonHtml(`data-fi-cadre="${i}"`, {title: i18n('Cadre : trait, couleur, coins'), cls: 'h-bt'}) : '';
+            const frameBtn = editing && CD && b.type === 'divider' ? `<button type="button" class="h-bt h-fi-framebtn" data-fi-frame="${i}" aria-pressed="${!!b.frame}" title="${esc(i18n('Cadre autour de la section'))}">${esc(b.frame ? i18n('▣ Cadre autour : oui') : i18n('▢ Cadre autour : non'))}</button>` : '';
+            const tools = editing ? `<span class="h-fi-tools">${frameBtn}<button type="button" class="h-bt h-fi-arrow" data-fi-up="${i}" title="Avant">↑</button><button type="button" class="h-bt h-fi-arrow" data-fi-down="${i}" title="Après">↓</button><button type="button" class="h-bt" data-fi-edit="${i}" title="Modifier">✎</button>${b.type === 'divider' && !b.frame ? '' : cb}<button type="button" class="h-bt" data-fi-dup="${i}" title="Dupliquer">⧉</button><button type="button" class="h-bt" data-fi-del="${i}" title="Supprimer">🗑</button></span>`
                 : (['screen'].includes(b.type) ? `<button type="button" class="button small secondary" data-ct-open-screen="${esc(b.target)}" title="Ouvrir en grand">↗</button>` : '') + (kiosk() ? '' : `<button type="button" class="h-bt h-fi-quickedit" data-fi-edit="${i}" title="Modifier">✎</button>`);
-            if (b.type === 'divider') return `<div class="span-12 h-fi-divider" data-fi-block="${i}" style="${b.color ? `--fi-c:${esc(b.color)}` : ''}"><h3>${esc(b.title || 'Intertitre')}</h3>${tools}</div>`;
+            if (b.type === 'divider') return b.frame ? `<div class="cadre-head h-fi-divider is-framed" data-fi-block="${i}" style="${b.color ? `--fi-c:${esc(b.color)}` : ''}"><h3>${esc(b.title || 'Intertitre')}</h3>${tools}</div>` : `<div class="span-12 h-fi-divider" data-fi-block="${i}" style="${b.color ? `--fi-c:${esc(b.color)}` : ''}"><h3>${esc(b.title || 'Intertitre')}</h3>${tools}</div>`;
             const html = A().card(i + 1, '\u0001', '', blockBody(b), 'span-' + (b.width || '12'), tools).replace('\u0001', `${kindOf(b.type)[1]} ${esc(titleOf(b))}`);
-            return html.replace('<section class="card', `<section data-fi-block="${i}" style="${b.color ? `--fi-c:${esc(b.color)}` : ''}" class="h-fi-block ${b.color ? 'has-color' : ''} card`);
-        }).join('');
+            const cd = cadreOf(b);
+            return html.replace('<section class="card', `<section data-fi-block="${i}" style="${b.color ? `--fi-c:${esc(b.color)};` : ''}${cd.css}" class="h-fi-block ${b.color ? 'has-color' : ''} ${cd.cls} card`);
+        };
+        // ▣ une section (intertitre + ses blocs jusqu'au prochain intertitre) « avec un cadre autour » : un cadre réglable, ses blocs dedans
+        let blocks = '';
+        for (let i = 0; i < c.blocks.length; i++) {
+            const b = c.blocks[i];
+            if (b.type !== 'divider' || !b.frame) { blocks += one(b, i); continue; }
+            let j = i + 1, inner = '';
+            for (; j < c.blocks.length && c.blocks[j].type !== 'divider'; j++) inner += one(c.blocks[j], j);
+            const sc = CD ? CD.attrs(b.cadre) : {cls: '', css: ''};
+            blocks += `<section class="span-12 cadre-box h-fi-secframe ${sc.cls}" data-fi-secframe="${i}" style="${sc.css}">${one(b, i)}<div class="card-grid h-fi-grid h-fi-secgrid">${inner || `<p class="muted h-fi-secempty">${esc(i18n('Section vide : ajoute des blocs juste après l’intertitre.'))}</p>`}</div></section>`;
+            i = j - 1;
+        }
         if (kiosk()) editing = false;
         const ro = kiosk(), bt = (attrs, label, cls = 'secondary') => `<button type="button" class="button ${cls}" ${attrs}>${esc(i18n(label))}</button>`;
         // R1 : l'en-tête commun ; R4 : ⤓ Exporter ▾ et 🖨 Imprimer en haut à droite ; R6 : rien à modifier en consultation
         const head = UIx().pageHeader ? UIx().pageHeader({where: c.template ? i18n('⭐ Modèle de fiche') : undefined, icon: c.icon || '📒', title: c.title, help: c.subtitle ? esc(c.subtitle) : '', detail: true, cls: 'h-fi-head',
             primary: ro ? '' : `<button type="button" class="button ${editing ? '' : 'secondary'}" data-fi-mode>${esc(i18n(editing ? '✓ Terminé' : '✏️ Organiser'))}</button>`,
             actions: [ro ? '' : bt('data-fi-add', '＋ Bloc'), c.template && !ro ? bt('data-fi-use', '＋ Créer une fiche avec ce modèle', '') : '', bt('data-fi-export', '⤓ Exporter ▾'), bt('data-fi-print', '🖨 Imprimer')].filter(Boolean),
-            more: [ro ? '' : `<button type="button" data-fi-props>${esc(i18n('⚙️ Titre, icône, couleur'))}</button>`, ro ? '' : `<button type="button" data-fi-copy>${esc(i18n('⧉ Dupliquer'))}</button>`, ro ? '' : `<button type="button" data-fi-versions>${esc(i18n('🕘 Versions'))}${c.versions ? ` (${c.versions})` : ''}</button>`, ro ? '' : `<button type="button" class="danger" data-fi-delete>${esc(i18n('🗑 Supprimer'))}</button>`].filter(Boolean)})
+            more: [ro ? '' : `<button type="button" data-fi-props>${esc(i18n('⚙️ Titre, icône, couleur'))}</button>`, ro || !ext.cadres ? '' : `<button type="button" data-fi-cadreall>${esc(i18n('🖌 Cadre de tous les blocs…'))}</button>`, ro ? '' : `<button type="button" data-fi-copy>${esc(i18n('⧉ Dupliquer'))}</button>`, ro ? '' : `<button type="button" data-fi-versions>${esc(i18n('🕘 Versions'))}${c.versions ? ` (${c.versions})` : ''}</button>`, ro ? '' : `<button type="button" class="danger" data-fi-delete>${esc(i18n('🗑 Supprimer'))}</button>`].filter(Boolean)})
             : `<header class="page-header h-fi-head"><div><h2>${esc(c.icon || '📒')} ${esc(c.title)}</h2></div></header>`;
         const cited = (c.cited_in || []);
         A().$('#workspace').innerHTML = `<section class="page h-fi ${editing ? 'is-editing' : ''}" style="${c.color ? `--fi-c:${esc(c.color)}` : ''}">
@@ -285,10 +301,13 @@
         ws.querySelector('.h-fi').addEventListener('click', async e => {
             const t = e.target.closest('button'); if (!t) return;
             const d = t.dataset, i = Number(d.fiUp ?? d.fiDown ?? d.fiEdit ?? d.fiDel ?? d.fiDup ?? -1);
-            if (kiosk() && (d.fiDfreeze !== undefined || d.fiMode !== undefined || d.fiAdd !== undefined || d.fiProps !== undefined || d.fiEdit !== undefined || d.fiDelete !== undefined || d.fiCopy !== undefined || d.fiUse !== undefined || d.fiVersions !== undefined)) return toast(i18n('Mode consultation : rien ne peut être modifié.'), 'error');
+            if (kiosk() && (d.fiCadre !== undefined || d.fiCadreall !== undefined || d.fiFrame !== undefined || d.fiDfreeze !== undefined || d.fiMode !== undefined || d.fiAdd !== undefined || d.fiProps !== undefined || d.fiEdit !== undefined || d.fiDelete !== undefined || d.fiCopy !== undefined || d.fiUse !== undefined || d.fiVersions !== undefined)) return toast(i18n('Mode consultation : rien ne peut être modifié.'), 'error');
             if (d.fiMode !== undefined) { editing = !editing; return renderSheet(token); }
             if (d.fiAdd !== undefined) return addBlock();
             if (d.fiProps !== undefined) return editProps();
+            if (d.fiCadreall !== undefined) { const dt = t.closest('details'); dt?.removeAttribute('open'); return cadrePage(dt?.querySelector('summary') || t); }
+            if (d.fiCadre !== undefined) return cadreBlock(Number(d.fiCadre), t);
+            if (d.fiFrame !== undefined) return frameSection(Number(d.fiFrame));
             if (d.fiPrint !== undefined) return printSheet();
             if (d.fiExport !== undefined) return exportMenu(t);
             if (d.fiVersions !== undefined) { t.closest('details')?.removeAttribute('open'); return openVersions(); }
@@ -317,6 +336,53 @@
         });
     }
     const refresh = () => A().setModule('fiches');
+
+    /* 🖌 Cadres (heritage-cadres.js) : le cadre d'un bloc, d'une section encadrée, ou de tous les blocs de la fiche ; gardés dans la fiche
+     * (b.cadre, b.frame d'un intertitre, cur.cadre), enregistrés tout de suite ; « ↶ Annuler » en bas à gauche quand on ferme le panneau. */
+    let cadreTimer = 0;
+    const saveSoon = () => { clearTimeout(cadreTimer); cadreTimer = setTimeout(() => save(), 350); };
+    const sameSheet = c => { if (cur !== c) throw new Error('la fiche n’est plus ouverte'); };
+    const elOfBlock = i => A().$(`#workspace [data-fi-block="${i}"]`);
+    function cadreUndo(c, msg, before, after) {
+        A().undoToast?.(msg, {undo: async () => { sameSheet(c); before(); await save(); if (S().module === 'fiches') renderSheet(S().workspaceToken); },
+            redo: async () => { sameSheet(c); after(); await save(); if (S().module === 'fiches') renderSheet(S().workspaceToken); }});
+    }
+    function cadreBlock(i, anchor) {
+        const c = cur, b = c.blocks[i]; if (!b || !ext.cadres) return;
+        const sec = b.type === 'divider', start = JSON.parse(JSON.stringify(b.cadre || {})), name = sec ? (b.title || i18n('Intertitre')) : titleOf(b);
+        const target = () => (sec ? A().$(`#workspace [data-fi-secframe="${i}"]`) : elOfBlock(i));
+        ext.cadres.editor(anchor, b.cadre || {}, st => { b.cadre = st; saveSoon(); }, {
+            title: name, base: sec ? null : c.cadre, preview: target,
+            all: sec ? null : st => { // « Pour tous les blocs de cette page » : la fiche prend ce cadre, les blocs n'ont plus le leur
+                const keep = {page: JSON.parse(JSON.stringify(c.cadre || {})), own: c.blocks.map(x => (x.type === 'divider' ? null : JSON.parse(JSON.stringify(x.cadre || {}))))};
+                b.cadre = start; // (le changement en cours compte dans le « avant »)
+                keep.own[i] = JSON.parse(JSON.stringify(start));
+                const apply = () => { c.cadre = st; c.blocks.forEach(x => { if (x.type !== 'divider') delete x.cadre; }); };
+                apply(); save(); renderSheet(S().workspaceToken);
+                cadreUndo(c, i18n('Tous les blocs de la fiche ont ce cadre'), () => { c.cadre = keep.page; c.blocks.forEach((x, k) => { if (keep.own[k]) x.cadre = keep.own[k]; }); }, apply);
+            },
+            onClose: (st, changed) => {
+                clearTimeout(cadreTimer);
+                if (!changed || cur !== c) return;
+                save(); renderSheet(S().workspaceToken);
+                cadreUndo(c, i18n('Cadre de « {nm} » changé', {nm: name}), () => { b.cadre = start; }, () => { b.cadre = st; });
+            }});
+    }
+    function cadrePage(anchor) {
+        const c = cur; if (!c || !ext.cadres) return;
+        const start = JSON.parse(JSON.stringify(c.cadre || {}));
+        ext.cadres.editor(anchor, c.cadre || {}, st => { c.cadre = st; saveSoon(); }, {
+            title: i18n('tous les blocs de la fiche'), preview: () => [...A().$$('#workspace .h-fi-block')].filter(el => { const b = c.blocks[Number(el.dataset.fiBlock)]; return b && ext.cadres.isEmpty(b.cadre); }),
+            onClose: (st, changed) => { clearTimeout(cadreTimer); if (!changed || cur !== c) return; save(); renderSheet(S().workspaceToken);
+                cadreUndo(c, i18n('Cadre de tous les blocs changé'), () => { c.cadre = start; }, () => { c.cadre = st; }); }});
+    }
+    /** ▣ « Cadre autour de la section : non (comme maintenant) / oui » */
+    async function frameSection(i) {
+        const c = cur, b = c.blocks[i]; if (!b || b.type !== 'divider') return;
+        const was = !!b.frame, set = v => { if (v) b.frame = true; else delete b.frame; };
+        set(!was); await save(); renderSheet(S().workspaceToken);
+        cadreUndo(c, was ? i18n('Section « {nm} » sans cadre autour', {nm: b.title || i18n('Intertitre')}) : i18n('Section « {nm} » encadrée', {nm: b.title || i18n('Intertitre')}), () => set(was), () => set(!was));
+    }
 
     /* R13 — « Chercher dans cette page » : sur une fiche de 6 blocs ou plus, cache les blocs qui ne contiennent pas le texte */
     function pageFind(page) {
@@ -365,7 +431,8 @@
             else if (['screen', 'widget', 'diagram', 'photomap', 'basket'].includes(b.type)) inner = `<p><i>${esc(i18n('(écran de l’app : à voir dans LCNDA)'))}</i></p>`;
             else if (b.type === 'data') inner = dStatic(b);
             else inner = blockBody(b).replace(/<button[^>]*>/g, '<div class="p">').replace(/<\/button>/g, '</div>');
-            return `<section><h3>${esc(titleOf(b))}</h3>${inner}</section>`;
+            const cs = ext.cadres ? ext.cadres.inline(ext.cadres.merge(c.cadre, b.cadre)) : ''; // 🖌 le cadre choisi, en CSS simple
+            return `<section${cs ? ` style="${esc(cs)};padding:8px 12px;margin:10px 0"` : ''}><h3>${esc(titleOf(b))}</h3>${inner}</section>`;
         }).join('');
         return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(c.title)}</title><style>body{font-family:Georgia,serif;max-width:860px;margin:2rem auto;padding:0 16px;color:#111;line-height:1.5}h2{border-bottom:2px solid #111}img{max-width:100%;margin:4px 0}blockquote{border-left:3px solid #999;margin:0;padding-left:12px;font-style:italic}.p{margin:2px 0}${D_CSS}@media (prefers-color-scheme:dark){body{background:#111;color:#eee}h2{border-color:#eee}}</style></head><body><h1>${esc(c.icon || '')} ${esc(c.title)}</h1>${c.subtitle ? `<p><i>${esc(c.subtitle)}</i></p>` : ''}${body}<footer><small>${esc(i18n('Fiche exportée de LCNDA le {d}', {d: new Date().toLocaleDateString('fr-FR')}))}</small></footer></body></html>`;
     }
@@ -953,7 +1020,8 @@
             else if (b.type === 'screen' || b.type === 'widget') inner = '<p><i>(écran de l’app : à voir dans LCNDA)</i></p>';
             else if (b.type === 'data') inner = dStatic(b);
             else inner = blockBody(b).replace(/<button[^>]*data-h-person[^>]*>/g, '<div class="p">').replace(/<\/button>/g, '</div>');
-            return `<section style="width:${Math.round(Number(b.width || 12) / 12 * 100) - 2}%"><h3>${esc(titleOf(b))}</h3>${inner}</section>`;
+            const cs = ext.cadres ? ext.cadres.inline(ext.cadres.merge(c.cadre, b.cadre)) : ''; // 🖌 le cadre choisi
+            return `<section style="width:${Math.round(Number(b.width || 12) / 12 * 100) - 2}%${cs ? `;${esc(cs)};padding:6px 10px;box-sizing:border-box` : ''}"><h3>${esc(titleOf(b))}</h3>${inner}</section>`;
         }).join('');
         UI.openPrintDialog({title: c.title || 'La fiche', key: 'fiche', zone: 'Fiche', margin: 12,
             options: [{key: 'texts', label: 'Textes et images', checked: true}, {key: 'people', label: 'Personnes et dates', checked: true}, {key: 'screens', label: 'Écrans et widgets (en titre)', checked: false}, {key: 'quotes', label: 'Citations et liens', checked: true}, {key: 'data', label: i18n('📊 Données (tableaux, avec leurs sources)'), checked: true}],
