@@ -90,8 +90,10 @@ class TwoStep:
     """une requête lourde en deux temps : d'abord le cœur (élément, image, dates — sans noms ni pays : rapide), puis, par paquets de
     ENRICH_CHUNK éléments (VALUES), les noms, descriptions et codes pays (le service des noms sur des milliers d'éléments et les
     chemins vers le pays faisaient passer la requête entière près des 60 s du service)"""
-    def __init__(self, core, enrich, ccmap=None, drop_iso=False, chunk=0):
+    def __init__(self, core, enrich, ccmap=None, drop_iso=False, chunk=0, keep=None, pre=None):
         self.core, self.enrich = core, enrich   # enrich : avec « {values} » (les wd:Q… du paquet)
+        self.keep = keep          # keep(réponse) → garder ? (le tri fait ici plutôt que dans le cœur : FILTER sur des dates = 504)
+        self.pre = pre            # pre(réponse du cœur) → garder ? (avant les noms : moins de paquets à demander)
         self.chunk = chunk or ENRICH_CHUNK      # éléments par paquet
         self.ccmap = ccmap        # {QID du pays : code} : le cœur rend ?c (le pays), le code pays en est tiré (?cc)
         self.drop_iso = drop_iso  # les éléments qui ont un code ISO (?iso, P297 : les pays eux-mêmes) sont laissés de côté
@@ -220,18 +222,32 @@ VEH_TO = 'wdt:P576|wdt:P2669|wdt:P730|wdt:P582'
 VEH_YEAR = 1990
 
 
-def q_models(classes, dated=False, maker_after=True, limit=30000, cc='(wdt:P176/wdt:P17|wdt:P17)/wdt:P297', chunk=400):
+def veh_keep(dated, maker_after):
+    """le tri des modèles (TwoStep.keep) : première date jusqu'à VEH_YEAR (ou pas de date, sauf si dated) ; un modèle sans date dont le
+    constructeur est né après VEH_YEAR est écarté (il ne peut pas être plus vieux que sa marque)"""
+    def keep(b):
+        y = wm.year(val(b, 'from'))
+        if y is not None:
+            return y <= VEH_YEAR
+        if dated:
+            return False
+        m = wm.year(val(b, 'mf'))
+        return not (maker_after and m is not None and m > VEH_YEAR)
+    return keep
+
+
+def q_models(classes, dated=False, maker_after=True, limit=40000, cc='(wdt:P176/wdt:P17|wdt:P17)/wdt:P297', chunk=400):
     """les modèles (instances de « modèle d'automobile »…) avec une image, jusqu'en VEH_YEAR, en deux temps (TwoStep, voir plus haut) ;
-    dated : seulement ceux qui ont une date (locomotives, avions, navires : sans date, trop de modèles récents)"""
+    dated : seulement ceux qui ont une date (locomotives, avions, navires : sans date, trop de modèles récents).
+    Le cœur ne filtre rien (élément, image, dates : quelques secondes) — avec les FILTER sur les dates et le constructeur, le service
+    dépassait souvent 60 s (504) ; le tri est fait ensuite (veh_keep), la fin et la date de naissance du constructeur lues avec les noms."""
     vals = ' '.join('wd:' + c for c in classes)
-    when = (f'?x {VEH_FROM} ?from . FILTER(YEAR(?from) <= {VEH_YEAR})' if dated
-            else f'OPTIONAL {{ ?x {VEH_FROM} ?from }} FILTER(!BOUND(?from) || YEAR(?from) <= {VEH_YEAR})')
-    young = f' FILTER NOT EXISTS {{ ?x wdt:P176/wdt:P571 ?mf . FILTER(YEAR(?mf) > {VEH_YEAR}) }}' if maker_after else ''
-    # la fin (?to) est lue avec les noms : dans le cœur, elle le faisait passer de 18 s à plus de 60 s (504)
-    core = f'SELECT ?x ?img ?from WHERE {{ VALUES ?k {{ {vals} }} ?x wdt:P31 ?k ; wdt:P18 ?img . {when}{young} }} LIMIT {limit}'
-    enrich = ('SELECT ?x ?xLabel ?xDescription ?place ?placeLabel ?cc ?to WHERE { VALUES ?x { {values} } OPTIONAL { ?x wdt:P176 ?place } '
-              'OPTIONAL { ?x ' + cc + ' ?cc } OPTIONAL { ?x ' + VEH_TO + ' ?to } ' + LABELS + ' }')
-    return TwoStep(core, enrich, chunk=chunk)
+    core = f'SELECT ?x ?img ?from WHERE {{ VALUES ?k {{ {vals} }} ?x wdt:P31 ?k ; wdt:P18 ?img . OPTIONAL {{ ?x {VEH_FROM} ?from }} }} LIMIT {limit}'
+    enrich = ('SELECT ?x ?xLabel ?xDescription ?place ?placeLabel ?cc ?to ?mf WHERE { VALUES ?x { {values} } OPTIONAL { ?x wdt:P176 ?place } '
+              'OPTIONAL { ?x ' + cc + ' ?cc } OPTIONAL { ?x ' + VEH_TO + ' ?to } '
+              + ('OPTIONAL { ?x wdt:P176/wdt:P571 ?mf } ' if maker_after else '') + LABELS + ' }')
+    pre = (lambda b: (lambda y: y is not None and y <= VEH_YEAR if dated else y is None or y <= VEH_YEAR)(wm.year(val(b, 'from'))))
+    return TwoStep(core, enrich, chunk=chunk, keep=veh_keep(dated, maker_after), pre=pre)
 
 
 FAMILIES = {
@@ -529,6 +545,10 @@ def run_part(key, cat, q):
     if not isinstance(q, TwoStep):
         return wm.sparql(q)
     res = wm.sparql(q.core)
+    if q.pre:
+        n0 = len(res)
+        res = [b for b in res if q.pre(b)]
+        log(f'  {key}/{cat} : cœur {n0} réponses, {n0 - len(res)} écartées avant les noms (dates)')
     if q.ccmap:
         for b in res:
             cc = q.ccmap.get(wm.qid(val(b, 'c')))
@@ -567,6 +587,10 @@ def run_part(key, cat, q):
     out = [{**more.get(b['x']['value'], {}), **b} for b in res if wm.qid(val(b, 'x')) not in lost]
     if q.drop_iso:
         out = [b for b in out if not val(b, 'iso')]
+    if q.keep:
+        n0 = len(out)
+        out = [b for b in out if q.keep(b)]
+        log(f'  {key}/{cat} : {n0 - len(out)} réponses écartées (dates, constructeur)')
     return out
 
 
