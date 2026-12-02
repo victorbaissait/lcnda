@@ -1,0 +1,335 @@
+#!/usr/bin/env node
+/* 🧱 Les blocs en plus de la page d'une enquête (assets/js/heritage-enquete-perso.js, lib/enquete_blocs.php : op blocks) :
+ *  - les 20 blocs de la bibliothèque (Sur la personne, Pour chercher, Pour s'organiser, Pour conclure) s'ajoutent et s'affichent ;
+ *  - 🌳 une case vide de l'arbre → une piste (↶) ; les blocs à remplir (courriers, questions, liens, post-it, pour et contre) gardés, ↶ ;
+ *  - 🔎 jamais de recherche toute prête pour une personne vivante, ni en consultation ;
+ *  - 🗂 sections : créer, y mettre un bloc, plier, rechargement, retirer (les blocs reviennent), ↶ ;
+ *  - 📒 « Comme dans les fiches » : chaque sorte s'ajoute (fenêtre ✎ des Fiches), se voit, se garde, ↶ ;
+ *  - 📷 enquête photo : attacher, voir, ouvrir, détacher, ↶, lien vu des deux côtés, gardé au rechargement ;
+ *  - le rapport avec les blocs et la section ; 390 px et sombre sans débordement ; pas d'erreur JS.
+ * Noms fictifs (MAZAUD, LACOMBE, DURAND).   node tests/test-enquete-blocs.js   (ENQ_ONLY=regex pour n'en lancer qu'une partie) */
+'use strict';
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const net = require('net');
+const {spawn, spawnSync} = require('child_process');
+let chromium; try { ({chromium} = require('playwright')); } catch (_) { ({chromium} = require('/opt/node22/lib/node_modules/playwright')); }
+const root = path.join(__dirname, '..');
+const {findPhp, phpRuntimeArgs, devBundledPhp} = require('../electron/php-server.js');
+let fails = 0;
+const t = async (name, fn) => { if (process.env.ENQ_ONLY && !new RegExp(process.env.ENQ_ONLY).test(name)) return; try { await fn(); console.log('✓ ' + name); } catch (e) { fails++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 8).join('\n  ')); } };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const MORE = ['tree', 'lifeline', 'known_db', 'context', 'homonyms', 'dna', 'where', 'searches', 'map', 'needs', 'deadlines', 'letters', 'family_q', 'links', 'postit', 'time', 'gallery', 'proscons', 'transcripts', 'sources'];
+
+(async () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-enqb-'));
+    fs.mkdirSync(path.join(tmp, 'media'));
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+    fs.writeFileSync(path.join(tmp, 'media', 'noce.png'), png);
+    const phpPath = findPhp([devBundledPhp()]) || 'php';
+    const env = {...process.env, GENEALOGY_DATA_DIR: tmp, GENEALOGY_MEDIA_DIR: path.join(tmp, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4'};
+    const php = code => { const r = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', `require 'lib/paths.php'; require 'lib/bootstrap.php'; $pdo = db(); ${code}`], {cwd: root, encoding: 'utf8', env}); if (r.status !== 0) throw new Error(r.stderr || r.stdout); return r.stdout.trim(); };
+    const seed = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', String.raw`
+require 'lib/paths.php';
+$p0 = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p0->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p0 = null;
+require 'lib/bootstrap.php'; $pdo = db();
+$per = function ($f, $l, $g, $ls = 'deceased') use ($pdo) { $pdo->prepare("INSERT INTO persons(first_name,last_name,gender,living_status) VALUES(?,?,?,?)")->execute([$f, $l, $g, $ls]); return (int) $pdo->lastInsertId(); };
+$ids = ['pierre' => $per('Pierre', 'MAZAUD', 'male'), 'jean' => $per('Jean', 'MAZAUD', 'male'), 'homo' => $per('Pierre', 'MAZAUD', 'male'), 'marie' => $per('Marie', 'LACOMBE', 'female', 'living'), 'paul' => $per('Paul', 'DURAND', 'male')];
+$pdo->exec("INSERT INTO places(name,country,latitude,longitude) VALUES('Tulle','France',45.267,1.771)"); $tulle = (int) $pdo->lastInsertId();
+$t = fn($tag) => (int) $pdo->query("SELECT id FROM event_types WHERE gedcom_tag='$tag' AND scope='person' LIMIT 1")->fetchColumn();
+$ev = function ($pid, $tag, $y, $place = null, $desc = '') use ($pdo, $t) { $pdo->prepare("INSERT INTO events(scope,person_id,event_type_id,date_text,year,place_id,description) VALUES('person',?,?,?,?,?,?)")->execute([$pid, $t($tag), (string) $y, $y, $place, $desc]); return (int) $pdo->lastInsertId(); };
+$ev($ids['pierre'], 'BIRT', 1850, $tulle); $ev($ids['pierre'], 'OCCU', 1872, null, 'sabotier'); $ev($ids['pierre'], 'DEAT', 1910, $tulle);
+$ev($ids['homo'], 'BIRT', 1856, $tulle); $ev($ids['jean'], 'BIRT', 1820, $tulle); $ev($ids['marie'], 'BIRT', 1990, $tulle);
+$pdo->prepare('INSERT INTO families(partner1_id) VALUES(?)')->execute([$ids['jean']]); $fam = (int) $pdo->lastInsertId();
+$pdo->prepare('INSERT INTO family_children(family_id,child_id) VALUES(?,?)')->execute([$fam, $ids['pierre']]);
+$pdo->exec("INSERT INTO sources(title,text) VALUES('Registre paroissial de Tulle','')"); $src = (int) $pdo->lastInsertId();
+$pdo->prepare("INSERT INTO source_links(entity_type,entity_id,source_record_id,quality) VALUES('person',?,?,'3')")->execute([$ids['pierre'], $src]);
+$pdo->prepare("INSERT INTO investigations(person_id,title,question,status) VALUES(?,?,?,'open')")->execute([$ids['pierre'], 'Les parents de Pierre MAZAUD', 'Qui est sa mère ?']); $inv = (int) $pdo->lastInsertId();
+$pdo->prepare("INSERT INTO investigations(person_id,title,status) VALUES(?,?,'open')")->execute([$ids['marie'], 'Marie LACOMBE aujourd’hui']); $inv2 = (int) $pdo->lastInsertId();
+$pdo->prepare("INSERT INTO investigation_items(investigation_id,kind,title,status) VALUES(?,?,?,?)")->execute([$inv, 'lead', 'Acte de naissance de Pierre', 'to_explore']);
+$pdo->prepare("INSERT INTO media(title,filename,media_type) VALUES('Photo de noce','noce.png','image')")->execute(); $mid = (int) $pdo->lastInsertId();
+$pdo->prepare("INSERT INTO investigation_media(investigation_id,media_id,verdict,reason) VALUES(?,?,'interesting','')")->execute([$inv, $mid]);
+dna_ensure($pdo); $pdo->prepare("INSERT INTO dna_kits(person_id,label,company) VALUES(?,'Kit de Pierre','Test')")->execute([$ids['pierre']]); $kit = (int) $pdo->lastInsertId();
+$pdo->prepare("INSERT INTO dna_matches(kit_id,name,person_id,shared_cm,relationship) VALUES(?,?,?,45,'cousin')")->execute([$kit, 'Paul DURAND', $ids['paul']]);
+act_transcriptions_ensure($pdo); $pdo->prepare("INSERT INTO act_transcriptions(title,kind,date_text,place,data_json) VALUES('Naissance de Pierre','naissance','1850','Tulle',?)")->execute([json_encode(['people' => [['name' => 'Pierre MAZAUD', 'role' => 'enfant', 'person_id' => $ids['pierre']]]])]);
+require 'lib/enquetes_plus.php'; require_once 'lib/enquete_blocs.php'; enqp_upsert($pdo, $inv, ['seconds' => 3600]); enqb_time_log($pdo, $inv, date('Y-m-d H:i:s', time() - 7200), 3600);
+echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid, 'source' => $src]);`], {cwd: root, encoding: 'utf8', env});
+    if (seed.status !== 0 || !/pierre/.test(seed.stdout)) { console.error(seed.stderr || seed.stdout); process.exit(1); }
+    const ID = JSON.parse(seed.stdout.trim().split('\n').pop());
+    const port = await new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const pt = s.address().port; s.close(() => res(pt)); }); });
+    const proc = spawn(phpPath, [...phpRuntimeArgs(phpPath), '-S', `127.0.0.1:${port}`, '-t', root, path.join(root, 'router.php')], {cwd: root, env, stdio: 'ignore'});
+    const base = `http://127.0.0.1:${port}/`;
+    for (let i = 0; i < 100; i++) { try { await fetch(base + 'api.php?action=kiosk_state'); break; } catch (_) { await sleep(100); } }
+    const browser = await chromium.launch();
+    const errs = [];
+    try {
+        const ctx = await browser.newContext({viewport: {width: 1440, height: 900}});
+        const p = await ctx.newPage();
+        p.on('pageerror', e => errs.push(e.message));
+        p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) console.log('  [console] ' + m.text().slice(0, 300)); });
+        const boot = async () => { await p.goto(base); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_PARTS?.renderInvestigations && window.LCNDA_EXT?.enqPerso && window.LCNDA_EXT?.fichesBlocks, null, {timeout: 30000}); };
+        await boot();
+        const api = (x, q = {}) => p.evaluate(([y, z]) => window.LCNDA_APP.api(y, z).catch(e => ({error: e.message})), [x, q]);
+        const post = (a, b) => p.evaluate(async ([x, y]) => { try { const r = await window.LCNDA_APP.api(x, {}, {method: 'POST', body: y}); return r.result ?? r; } catch (e) { return {error: e.message}; } }, [a, b]);
+        const perso = async id => (await api('enquetes_plus', {op: 'detail', id})).extras.perso;
+        const openInv = async (id, again = true) => { if (again) { await openInv(id, false).catch(async () => { await sleep(1500); }); if (await p.$('.investigation-detail [data-enq-grid]')) return; } await p.evaluate(i => { const A = window.LCNDA_APP; A.state.enquetesTab = 'enquetes'; A.state.currentInvestigationId = i; A.state.investigationFolderId = 0; A.setModule('enquetes'); }, id); await p.waitForSelector('.investigation-detail [data-enq-grid]', {timeout: 20000}); await sleep(300); };
+        const organise = async () => { if (!(await p.$('.investigation-detail.enq-editing'))) { await p.click('.enq-meta-bar [data-enq-org]'); await p.waitForSelector('.investigation-detail.enq-editing'); } };
+        const done = async () => { if (await p.$('.investigation-detail.enq-editing')) { await p.click('.enq-meta-bar [data-enq-org]'); await p.waitForSelector('.investigation-detail:not(.enq-editing) [data-enq-grid]'); } };
+        const act = async sel => { await p.evaluate(() => { const g = document.querySelector('[data-enq-grid]'); if (g) g.dataset.stale = '1'; }); if (typeof sel === 'function') await sel(); else await p.click(sel); await p.waitForSelector('.investigation-detail [data-enq-grid]:not([data-stale])', {timeout: 15000}); await sleep(200); };
+        const toastUndo = async re => { await p.waitForFunction(r => [...document.querySelectorAll('.ui-toast')].some(x => new RegExp(r).test(x.textContent) && x.querySelector('button')), re, {timeout: 10000});
+            await act(() => p.evaluate(r => [...document.querySelectorAll('.ui-toast')].reverse().find(x => new RegExp(r).test(x.textContent) && x.querySelector('button')).querySelector('button').click(), re)); await sleep(500); };
+        const closeDialogs = () => p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())).then(() => sleep(200));
+        const loaded = k => p.waitForFunction(k => { const el = document.querySelector(`[data-enq-xb="${k}"]`); return el && !el.querySelector('.enq-xb-wait'); }, k, {timeout: 20000});
+        const xb = k => p.$eval(`[data-enq-xb="${k}"]`, el => el.textContent);
+        const library = async () => { await organise(); await p.click('.enq-orgbar [data-enq-add]'); await p.waitForSelector('dialog.enq-lib[open]'); };
+
+        /* ═════════ serveur ═════════ */
+        await t('serveur : op blocks (arbre, frise avec trou, base, homonymes, ADN, carte, besoins, temps, transcriptions, sources) ; vivant → pas de recherche en ligne', async () => {
+            const r = await api('enquetes_plus', {op: 'blocks', id: ID.inv, keys: 'tree,lifeline,known_db,homonyms,dna,context,map,needs,time,transcripts,sources,letters'});
+            assert.ok(!r.error, r.error);
+            assert.strictEqual(r.person.online_ok, true);
+            assert.strictEqual(r.tree.gens[1][0].id, ID.jean); assert.strictEqual(r.tree.gens[1][1], null, 'mère inconnue');
+            assert.ok(r.lifeline.gaps.some(g => g.from === 1872 && g.to === 1910), JSON.stringify(r.lifeline.gaps));
+            assert.ok(r.known_db.jobs.some(j => /sabotier/.test(j))); assert.strictEqual(r.known_db.source_count, 1);
+            assert.ok(r.homonyms.list.some(x => x.id === ID.homo)); assert.ok(!r.homonyms.list.some(x => x.id === ID.pierre));
+            assert.strictEqual(r.dna.list[0].name, 'Paul DURAND');
+            assert.ok(r.map.points.some(x => x.name === 'Tulle'));
+            assert.ok(r.needs.list.some(n => n.what === 'birth'), JSON.stringify(r.needs));
+            assert.ok(r.time.weeks.length >= 1 && r.time.weeks[0].seconds >= 3600);
+            assert.ok(r.transcripts.list.some(x => x.title === 'Naissance de Pierre'));
+            assert.strictEqual(r.sources.list[0].quality, '3');
+            const v = await api('enquetes_plus', {op: 'blocks', id: ID.inv2, keys: 'tree'});
+            assert.strictEqual(v.person.living, true); assert.strictEqual(v.person.online_ok, false);
+        });
+
+        /* ═════════ les 20 blocs depuis la bibliothèque ═════════ */
+        await t('📚 bibliothèque : quatre rubriques + « Comme dans les fiches » ; les 20 blocs s’ajoutent un à un et s’affichent', async () => {
+            await openInv(ID.inv); await library();
+            const secs = await p.$$eval('dialog.enq-lib [data-enq-lib-sec]', l => l.map(x => x.dataset.enqLibSec));
+            assert.deepStrictEqual(secs, ['person', 'search', 'organize', 'conclude', 'fiches']);
+            const h3 = await p.$$eval('dialog.enq-lib h3', l => l.map(x => x.textContent));
+            assert.ok(['Sur la personne', 'Pour chercher', 'Pour s’organiser', 'Pour conclure', 'Tes propres cadres'].every(x => h3.includes(x)), h3.join('|'));
+            await closeDialogs();
+            for (const k of MORE) {
+                await library();
+                await act(`dialog.enq-lib [data-enq-lib-show="${k}"]`);
+                assert.ok(await p.$eval(`[data-enq-blk="${k}"]`, b => !b.hidden), k);
+                await loaded(k);
+            }
+            const pp = await perso(ID.inv); assert.ok(MORE.every(k => !pp.layout.hidden.includes(k)));
+            await done();
+            assert.match(await xb('tree'), /Jean MAZAUD/); assert.ok(await p.$('[data-enq-xb="tree"] [data-enq-tree-find="m"][data-title*="Trouver la mère de Pierre MAZAUD"]'), 'case vide : la mère');
+            assert.match(await xb('lifeline'), /Aucun acte entre 1872 et 1910/);
+            assert.match(await xb('known_db'), /sabotier/);
+            assert.ok(await p.$(`[data-enq-xb="homonyms"] [data-enq-pp="${ID.homo}"]`), 'homonyme et lien vers sa fiche');
+            assert.match(await xb('dna'), /Paul DURAND/); assert.match(await xb('dna'), /45 cM/);
+            assert.ok(await p.$('[data-enq-xb="map"] .enq-map img.enq-map-tile'), 'tuiles hors ligne');
+            assert.match(await xb('needs'), /naissance/i);
+            assert.match(await xb('time'), /1 h/);
+            assert.match(await xb('transcripts'), /Naissance de Pierre/);
+            assert.match(await xb('sources'), /Registre paroissial de Tulle/);
+            assert.ok(await p.$('[data-enq-xb="gallery"] [data-enq-gal="0"] img'));
+            assert.ok((await p.$$('[data-enq-xb="searches"] [data-enq-searches] a')).length >= 2, 'des recherches toutes prêtes');
+            assert.ok(await p.$$eval('[data-enq-xb="searches"] a', l => l.every(a => /^https?:/.test(a.href) && a.target === '_blank')));
+            // déjà sur la page : la carte est grisée dans la bibliothèque
+            await library(); assert.ok(await p.$('dialog.enq-lib [data-enq-lib-there="tree"][disabled]')); await closeDialogs(); await done();
+            // la galerie ouvre la visionneuse
+            await p.click('[data-enq-gal="0"]'); await sleep(600); assert.ok(await p.evaluate(() => !!document.querySelector('.lightbox, dialog.lightbox, [class*=lightbox]')), 'visionneuse'); await p.keyboard.press('Escape'); await sleep(300); await closeDialogs();
+        });
+
+        await t('🌳 une case vide de l’arbre → la piste « Trouver la mère de… » ; ↶ la retire', async () => {
+            await openInv(ID.inv); await loaded('tree');
+            const n0 = (await api('investigation', {id: ID.inv})).items.length;
+            await act('[data-enq-tree-find="m"]');
+            const items = (await api('investigation', {id: ID.inv})).items;
+            assert.strictEqual(items.length, n0 + 1); assert.ok(items.some(i => /Trouver la mère de Pierre MAZAUD/.test(i.title)));
+            await toastUndo('Trouver la mère');
+            assert.strictEqual((await api('investigation', {id: ID.inv})).items.length, n0);
+        });
+
+        await t('✍️ blocs à remplir : courriers, questions, liens (sans utm_), post-it, pour et contre — gardés et ↶', async () => {
+            await openInv(ID.inv);
+            // 📬
+            await p.fill('[data-enq-bx-add="letters"] [name=who]', 'Mairie de Tulle'); await p.fill('[data-enq-bx-add="letters"] [name=subject]', 'Copie de l’acte'); await p.fill('[data-enq-bx-add="letters"] [name=due]', '2020-01-15');
+            await act('[data-enq-bx-add="letters"] [type=submit]');
+            assert.match(await xb('letters'), /Mairie de Tulle/);
+            assert.ok(await p.$('[data-enq-xb="deadlines"] li.is-late'), 'la réponse attendue en retard : en rouge');
+            await toastUndo('Courrier ajouté'); assert.ok(!(await perso(ID.inv)).bx?.letters?.length, '↶');
+            await p.fill('[data-enq-bx-add="letters"] [name=who]', 'Mairie de Tulle'); await act('[data-enq-bx-add="letters"] [type=submit]');
+            const lid = (await perso(ID.inv)).bx.letters[0].id;
+            await act(() => p.selectOption(`[data-enq-lt-state="${lid}"]`, 'answered'));
+            assert.strictEqual((await perso(ID.inv)).bx.letters[0].state, 'answered');
+            // 💬
+            await p.fill('[data-enq-bx-add="family_q"] [name=t]', 'Où habitait la grand-mère ?'); await p.fill('[data-enq-bx-add="family_q"] [name=who]', 'Tante Lucie');
+            await act('[data-enq-bx-add="family_q"] [type=submit]');
+            assert.match(await xb('family_q'), /Tante Lucie/);
+            const qid = (await perso(ID.inv)).bx.family_q[0].id;
+            await p.check(`[data-enq-fq-done="${qid}"]`); await sleep(700);
+            assert.strictEqual((await perso(ID.inv)).bx.family_q[0].done, true);
+            // 🔗
+            await p.fill('[data-enq-bx-add="links"] [name=url]', 'javascript:alert(1)'); await p.click('[data-enq-bx-add="links"] [type=submit]'); await sleep(300);
+            assert.ok(!(await perso(ID.inv)).bx.links, 'pas d’adresse javascript:');
+            await p.fill('[data-enq-bx-add="links"] [name=title]', 'Le registre'); await p.fill('[data-enq-bx-add="links"] [name=url]', 'https://example.org/registre?utm_source=x&id=4');
+            await act('[data-enq-bx-add="links"] [type=submit]');
+            assert.strictEqual((await perso(ID.inv)).bx.links[0].url, 'https://example.org/registre?id=4');
+            assert.ok(await p.$('[data-enq-xb="links"] a[href="https://example.org/registre?id=4"]'));
+            await toastUndo('Lien ajouté'); assert.ok(!(await perso(ID.inv)).bx.links?.length);
+            // 📌
+            await p.click('[data-enq-blk="postit"] [data-enq-postit-edit]'); await p.fill('[data-enq-xb="postit"] textarea', 'Appeler les archives lundi'); await act('[data-enq-xb="postit"] [data-ed-ok]');
+            await act('[data-enq-pcolor="pink"]');
+            assert.ok(await p.$('[data-enq-xb="postit"] .enq-postit[data-c="pink"]')); assert.match(await xb('postit'), /Appeler les archives/);
+            await toastUndo('Couleur'); assert.ok(await p.$('[data-enq-xb="postit"] .enq-postit[data-c="yellow"]'), '↶ la couleur d’avant');
+            // ⚖️
+            await p.fill('[data-enq-bx-add="proscons"] [name=h]', 'Jean MAZAUD est son père'); await act('[data-enq-bx-add="proscons"] [type=submit]');
+            const hid = (await perso(ID.inv)).bx.proscons[0].id;
+            await p.fill(`[data-enq-pc-add="${hid}"] [name=t]`, 'Acte de naissance : père Jean'); await act(`[data-enq-pc-add="${hid}"] [type=submit]`);
+            await p.fill(`[data-enq-pc-add="${hid}"] [name=t]`, 'Recensement 1856 : un autre Jean'); await p.selectOption(`[data-enq-pc-add="${hid}"] [name=side]`, 'against'); await p.selectOption(`[data-enq-pc-add="${hid}"] [name=ev]`, 'indirect'); await act(`[data-enq-pc-add="${hid}"] [type=submit]`);
+            assert.match(await xb('proscons'), /Solidité de la preuve/);
+            await act(() => p.selectOption(`[data-enq-pc-cert="${hid}"]`, 'probable'));
+            const h = (await perso(ID.inv)).bx.proscons[0]; assert.strictEqual(h.cert, 'probable'); assert.strictEqual(h.items.length, 2);
+            await toastUndo('Hypothèse'); assert.strictEqual((await perso(ID.inv)).bx.proscons[0].cert, 'tocheck');
+        });
+
+        await t('🔎 recherches toutes prêtes : rien pour une personne vivante, rien en consultation', async () => {
+            await post('enquetes_plus', {op: 'perso_save', investigation_id: ID.inv2, perso: {layout: {order: ['searches', 'question'], hidden: [], widths: {}, folded: []}}});
+            await openInv(ID.inv2); await loaded('searches');
+            assert.strictEqual((await p.$$('[data-enq-xb="searches"] a')).length, 0);
+            assert.match(await xb('searches'), /vivante/);
+            await p.evaluate(() => document.body.classList.add('is-kiosk'));
+            await openInv(ID.inv); await loaded('searches');
+            assert.strictEqual((await p.$$('[data-enq-xb="searches"] a')).length, 0, 'consultation : pas de lien avec un nom');
+            for (const sel of ['[data-enq-bx-add]', '[data-enq-tree-find]', '[data-enq-pcolor]', '[data-enq-bx-del]', '[data-enq-gnew]']) assert.strictEqual(await p.$(`.investigation-detail ${sel}`), null, sel);
+            await p.evaluate(() => { document.body.classList.remove('is-kiosk'); window.LCNDA_APP.renderSidebar(); });
+        });
+
+        /* ═════════ 🗂 sections ═════════ */
+        await t('🗂 section : créer, y mettre un bloc, plier, rechargement, retirer (les blocs reviennent), ↶', async () => {
+            await openInv(ID.inv); await organise();
+            await p.click('.enq-orgbar [data-enq-gnew]'); await p.waitForSelector('dialog.enq-grp-dlg[open]');
+            await p.fill('dialog.enq-grp-dlg [name=title]', 'Aux archives'); await p.fill('dialog.enq-grp-dlg [name=eyebrow]', 'RECHERCHES');
+            await act('dialog.enq-grp-dlg [data-ok]');
+            const gid = (await perso(ID.inv)).groups[0].id;
+            assert.ok(await p.$(`[data-enq-grid] > [data-enq-blk="${gid}"].enq-group`));
+            const inMenu = () => [...document.querySelectorAll('button')].find(b => b.offsetParent && /Aux archives/.test(b.textContent) && !b.closest('[data-enq-grid]') && !b.closest('dialog'));
+            await p.click('[data-enq-bmove="letters"]'); await p.waitForFunction(inMenu);
+            await act(() => p.evaluate(f => eval(f)().click(), `(${inMenu})`));
+            assert.ok(await p.$(`[data-enq-blk="${gid}"] > .enq-gbody > [data-enq-blk="letters"]`), 'le bloc est dans la section');
+            // ＋ de la section : un bloc directement dedans
+            await act(async () => { await p.click(`[data-enq-gadd="${gid}"]`); await p.waitForSelector('dialog.enq-lib[open]'); await p.click('dialog.enq-lib [data-enq-lib-show="links"]'); });
+            assert.ok(await p.$(`[data-enq-blk="${gid}"] > .enq-gbody > [data-enq-blk="links"]`));
+            await act(`[data-enq-bfold="${gid}"]`);
+            assert.ok(await p.$eval(`[data-enq-blk="${gid}"]`, b => b.classList.contains('is-folded')));
+            assert.ok(!(await p.isVisible(`[data-enq-blk="${gid}"] [data-enq-blk="letters"]`)), 'pliée : ses blocs ne se voient plus');
+            await done(); await boot(); await openInv(ID.inv);
+            assert.ok(await p.$(`[data-enq-blk="${gid}"].is-folded > .enq-gbody > [data-enq-blk="letters"]`), 'gardé au rechargement');
+            // le rapport : le titre de la section, puis ses blocs
+            const html = await p.evaluate(async i => (await window.LCNDA_PARTS.enqReportHtml(i)).html, ID.inv);
+            assert.ok(html.includes('Aux archives'), 'la section s’imprime');
+            const at = html.indexOf('Aux archives'), lt = html.indexOf('Courriers');
+            assert.ok(lt > at, 'ses blocs suivent'); assert.match(html, /Petit arbre/); assert.match(html, /Jean MAZAUD/);
+            await act(`[data-enq-bfold="${gid}"]`);
+            await organise(); await act(`[data-enq-gdel="${gid}"]`);
+            const pp = await perso(ID.inv);
+            assert.ok(!pp.groups.length); assert.ok(!pp.layout.parent.letters);
+            assert.ok(await p.$('[data-enq-grid] > [data-enq-blk="letters"]'), 'les blocs reviennent sur la page');
+            await toastUndo('retirée');
+            assert.ok(await p.$(`[data-enq-blk="${gid}"] > .enq-gbody > [data-enq-blk="letters"]`), '↶ la section et ses blocs');
+            await done();
+        });
+
+        /* ═════════ 📒 comme dans les fiches ═════════ */
+        const FTYPES = ['people', 'dates', 'quote', 'divider', 'screen', 'diagram', 'widget', 'photomap', 'auto', 'basket', 'data'];
+        for (const type of FTYPES) {
+            await t(`📒 comme dans les fiches : « ${type} » s’ajoute (fenêtre ✎ des Fiches), se voit, se garde, ↶`, async () => {
+                await openInv(ID.inv); await library();
+                await p.click(`dialog.enq-lib [data-enq-lib-fb="${type}"]`);
+                await p.waitForSelector('dialog.h-modal[open] form', {timeout: 10000});
+                const n0 = ((await perso(ID.inv)).fb || []).length;
+                await p.fill('dialog.h-modal[open] [name=title]', `Bloc ${type} MAZAUD`).catch(() => {});
+                if (type === 'quote') await p.fill('dialog.h-modal[open] [name=text]', 'Il était sabotier à Tulle.');
+                if (type === 'dates') await p.fill('dialog.h-modal[open] .h-fi-row [data-k=date]', '1850');
+                if (type === 'auto') await p.fill('dialog.h-modal[open] [name=occupation]', 'sabotier');
+                if (type === 'data') { await p.waitForSelector('dialog.h-modal[open] [data-ld-pick]', {timeout: 10000}); await p.click('dialog.h-modal[open] [data-ld-pick]'); await sleep(400); }
+                await act('dialog.h-modal[open] [type=submit]');
+                const fb = (await perso(ID.inv)).fb; assert.strictEqual(fb.length, n0 + 1, JSON.stringify(fb.map(x => x.type)));
+                const b = fb[fb.length - 1]; assert.strictEqual(b.type, type);
+                assert.ok(await p.$(`[data-enq-blk="${b.id}"]`), 'le bloc est sur la page');
+                if (type === 'quote') assert.match(await p.$eval(`[data-enq-blk="${b.id}"]`, x => x.textContent), /sabotier à Tulle/);
+                if (type === 'auto') { await p.waitForFunction(i => !document.querySelector(`[data-enq-fb="${i}"] .enq-xb-wait`), b.id, {timeout: 15000}); assert.match(await p.$eval(`[data-enq-blk="${b.id}"]`, x => x.textContent), /Pierre/); }
+                const html = await p.evaluate(async i => (await window.LCNDA_PARTS.enqReportHtml(i)).html, ID.inv);
+                const h3 = (await p.$eval(`[data-enq-blk="${b.id}"] h3`, x => x.textContent)).replace(/^\S+\s/, '').trim();
+                assert.ok(html.includes(h3.replace(/’/g, '’')) || html.includes(h3.replace(/&/g, '&amp;')), 'imprimé : ' + h3);
+                await toastUndo('ajouté');
+                assert.strictEqual(((await perso(ID.inv)).fb || []).length, n0, '↶');
+                await act(async () => { await p.click('[data-enq-add]').catch(() => {}); await closeDialogs(); await p.evaluate(() => window.LCNDA_APP.setModule('enquetes')); });
+            });
+        }
+        await t('📒 fusionnés : « Texte » donne un cadre texte, « Liens » le bloc 🔗 Liens utiles', async () => {
+            await openInv(ID.inv); await library();
+            const n0 = ((await perso(ID.inv)).custom || []).length;
+            await act('dialog.enq-lib [data-enq-lib-preset-text]');
+            assert.strictEqual((await perso(ID.inv)).custom.length, n0 + 1);
+            await library(); assert.ok(await p.$('dialog.enq-lib [data-enq-lib-sec="fiches"] [data-enq-lib-there="links"]'), 'Liens : déjà sur la page'); await closeDialogs(); await done();
+        });
+
+        /* ═════════ 📷 enquête photo ═════════ */
+        await t('📷 enquête photo : attacher, voir, ouvrir, détacher, ↶ ; le lien se voit des deux côtés et reste au rechargement', async () => {
+            const c = await post('ep_write', {op: 'create', media_ids: [ID.media], title: 'Photo de noce MAZAUD'}); assert.ok(c.id, JSON.stringify(c));
+            await post('ep_write', {op: 'clue_save', inquiry_id: c.id, kind: 'date', text: 'Robe à manches gigot : vers 1895', certainty: 'probable'});
+            await openInv(ID.inv); await library(); await act('dialog.enq-lib [data-enq-lib-fb="photo"]');
+            const fid = (await perso(ID.inv)).fb.find(x => x.type === 'photo').id;
+            await p.click(`[data-enq-ep-attach="${fid}"]`); await p.waitForSelector(`dialog.enq-ep-dlg[open] [data-enq-ep-pick="${c.id}"]`);
+            await act(`dialog.enq-ep-dlg [data-enq-ep-pick="${c.id}"]`);
+            await p.waitForFunction(i => /Photo de noce MAZAUD/.test(document.querySelector(`[data-enq-fb="${i}"]`)?.textContent || ''), fid, {timeout: 15000});
+            assert.match(await p.$eval(`[data-enq-fb="${fid}"]`, x => x.textContent), /manches gigot/);
+            const links = (await api('ep', {op: 'get', id: c.id})).inquiry.links;
+            assert.ok(links.some(l => l.kind === 'investigation' && l.ref_id === ID.inv), 'vu du côté de l’enquête photo');
+            await done(); await boot(); await openInv(ID.inv);
+            await p.waitForFunction(i => /Photo de noce MAZAUD/.test(document.querySelector(`[data-enq-fb="${i}"]`)?.textContent || ''), fid, {timeout: 15000});
+            await p.click(`[data-enq-fb="${fid}"] .enq-ep-acts [data-enq-ep-open]`); await p.waitForSelector('dialog.ep-dlg[open]', {timeout: 15000});
+            const side = await p.evaluate(() => window.LCNDA_EXT.enquetePhoto.current?.linksHtml?.() || '');
+            assert.match(side, /Liée à l’enquête « Les parents de Pierre MAZAUD »/); assert.match(side, /data-ep-attach-inv/, '« Attacher à une enquête… »');
+            await closeDialogs(); await openInv(ID.inv);
+            await p.waitForSelector(`[data-enq-ep-detach="${fid}"]`, {timeout: 15000});
+            await act(`[data-enq-ep-detach="${fid}"]`);
+            assert.ok(!(await api('ep', {op: 'get', id: c.id})).inquiry.links.some(l => l.kind === 'investigation'), 'détachée');
+            await toastUndo('détachée');
+            assert.ok((await api('ep', {op: 'get', id: c.id})).inquiry.links.some(l => l.kind === 'investigation' && l.ref_id === ID.inv), '↶ rattachée');
+            assert.strictEqual(Number((await perso(ID.inv)).fb.find(x => x.id === fid).inquiry), c.id);
+            const html = await p.evaluate(async i => (await window.LCNDA_PARTS.enqReportHtml(i)).html, ID.inv);
+            assert.match(html, /manches gigot/, 'le résumé s’imprime');
+            await p.evaluate(() => document.body.classList.add('is-kiosk')); await openInv(ID.inv);
+            await p.waitForFunction(i => /Photo de noce/.test(document.querySelector(`[data-enq-fb="${i}"]`)?.textContent || ''), fid, {timeout: 15000});
+            assert.strictEqual(await p.$(`[data-enq-ep-detach]`), null, 'consultation : lecture seule');
+            await p.evaluate(() => { document.body.classList.remove('is-kiosk'); window.LCNDA_APP.renderSidebar(); });
+        });
+
+        /* ═════════ ⭐ défaut, 390 px, sombre ═════════ */
+        await t('⭐ par défaut : une nouvelle enquête garde les blocs en plus (sans leur contenu)', async () => {
+            await closeDialogs(); await openInv(ID.inv); await organise(); await p.click('.enq-orgbar [data-enq-asdefault]'); await sleep(500); await done();
+            const d = await p.evaluate(k => JSON.parse(localStorage.getItem(k) || '{}'), 'genealogie-enquete-perso');
+            assert.ok(!d.layout.hidden.includes('tree')); assert.ok(!d.bx, 'pas le contenu');
+            assert.ok(d.fb.every(b => b.type !== 'photo' || !b.inquiry));
+            await p.evaluate(k => localStorage.removeItem(k), 'genealogie-enquete-perso');
+        });
+        await t('390 px et mode sombre : rien ne déborde, pas d’erreur', async () => {
+            for (const [w, dark] of [[390, false], [390, true], [1440, true]]) {
+                await p.setViewportSize({width: w, height: 860});
+                await p.evaluate(d => { document.documentElement.dataset.theme = d ? 'dark' : 'light'; }, dark);
+                await openInv(ID.inv); await organise(); await loaded('map'); await loaded('tree'); await sleep(400);
+                const over = await p.evaluate(() => [...document.querySelectorAll('#workspace .investigation-detail *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > window.innerWidth + 2 && !e.closest('.data-table-wrap,svg,.ui-actmenu,.enq-map,iframe,details:not([open]) > :not(summary)'); }).slice(0, 5).map(e => e.className + ' ' + Math.round(e.getBoundingClientRect().right)));
+                if (process.env.ENQ_SHOT) await p.screenshot({path: `${process.env.ENQ_SHOT}/b-${w}-${dark ? 'd' : 'l'}.png`, fullPage: true});
+                assert.deepStrictEqual(over, [], `${w}px ${dark ? 'sombre' : 'clair'}`);
+                assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2), 'pas de défilement horizontal');
+                if (dark) { const c = await p.$eval('.enq-blk.enq-more', x => [getComputedStyle(x).color, getComputedStyle(x).backgroundColor]); assert.notStrictEqual(c[0], c[1]); assert.notStrictEqual(c[1], 'rgb(255, 255, 255)'); }
+                await done();
+            }
+            await p.evaluate(() => { document.documentElement.dataset.theme = 'light'; }); await p.setViewportSize({width: 1440, height: 900});
+        });
+        assert.deepStrictEqual(errs, [], 'erreurs JS : ' + errs.join(' | '));
+    } catch (e) { fails++; console.log('✗ ' + (e.stack || e)); }
+    finally { await browser.close(); proc.kill(); fs.rmSync(tmp, {recursive: true, force: true}); }
+    console.log(fails ? `${fails} échec(s)` : 'tout est bon'); process.exit(fails ? 1 : 0);
+})();

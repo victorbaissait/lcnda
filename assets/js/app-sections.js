@@ -305,6 +305,7 @@
             {icon: '↑', label: 'Monter', shortcut: 'Alt+ArrowUp', disabled: i === 0, run: run(i18n('Section « {nm} » montée', {nm: tn(s.name)}), mm => { mm.sections.splice(i - 1, 0, mm.sections.splice(i, 1)[0]); })},
             {icon: '↓', label: 'Descendre', shortcut: 'Alt+ArrowDown', disabled: i === m.sections.length - 1, run: run(i18n('Section « {nm} » descendue', {nm: tn(s.name)}), mm => { mm.sections.splice(i + 1, 0, mm.sections.splice(i, 1)[0]); })},
             o.fold && !wrap.classList.contains('is-tabs') ? {icon: sec.classList.contains('is-folded') ? '▾' : '▸', label: sec.classList.contains('is-folded') ? 'Déplier' : 'Replier', run: () => fold(sec, !sec.classList.contains('is-folded'))} : null,
+            ...cadreItems(btn, m, s, sec),
             '-',
             {icon: '⚙️', label: 'Ranger les sections…', run: () => openArrangeDialog()},
             {icon: '🗑', label: 'Supprimer la section', danger: true, run: () => deleteSection(m, s.id, rerender)},
@@ -329,6 +330,35 @@
         const end = v => { input.remove(); if (v) done(cleanText(v, 8)); };
         if (ext.pickEmoji) { ext.pickEmoji(input, v => end(v), {}); setTimeout(() => { if (!document.querySelector('.h-emoji-pop')) input.remove(); }, 60000); }
         else A().askText?.({title: 'Icône de la section', value: cur || '', okLabel: 'Choisir'}).then(end);
+    }
+    /* ── 🖌 Cadres (heritage-cadres.js) : un bloc, une section (« Cadre autour de la section »), tous les blocs ; gardés avec le rangement
+     *    (même clé, même « ↶ Annuler » : undoToast quand on ferme le panneau) ── */
+    const lsRaw = keys => keys.map(k => { try { return localStorage.getItem(k); } catch (_) { return null; } });
+    const lsPut = (keys, v) => keys.forEach((k, i) => { try { if (v[i] == null) localStorage.removeItem(k); else localStorage.setItem(k, v[i]); } catch (_) {} });
+    const afterCadre = () => { redrawAll(); if (A().state?.module === 'personnes') rerender(); };
+    function cadreEdit(anchor, m0, slot, title, {all = false} = {}) {
+        const C = ext.cadres; if (!C || RO()) return;
+        const keys = keysOf(m0), before = lsRaw(keys), isSec = slot.startsWith('sec:');
+        const put = st => { const m = model(m0.kind, m0.personId); if (C.isEmpty(st)) delete m.cadres[slot]; else m.cadres[slot] = C.clean(st); save(m); };
+        const preview = () => (slot === '__all' ? [...document.querySelectorAll('#workspace .fsec-wrap [data-pblock]')].filter(el => !model(m0.kind, m0.personId).cadres[el.dataset.pblock])
+            : isSec ? [...document.querySelectorAll(`#workspace .fsec-wrap > .fsec[data-fsec="${CSS.escape(slot.slice(4))}"]`)] : [...document.querySelectorAll(`#workspace .fsec-wrap [data-pblock="${CSS.escape(slot)}"]`)]);
+        const toastUndo = msg => { const later = lsRaw(keys); A().undoToast?.(msg, {undo: async () => { lsPut(keys, before); afterCadre(); }, redo: async () => { lsPut(keys, later); afterCadre(); }}); };
+        C.editor(anchor, m0.cadres[slot] || {}, put, {title, base: slot === '__all' || isSec ? null : m0.cadres.__all, preview,
+            all: all ? st => { const m = model(m0.kind, m0.personId); m.cadres = Object.fromEntries(Object.entries(m.cadres).filter(([k]) => k.startsWith('sec:'))); if (!C.isEmpty(st)) m.cadres.__all = C.clean(st); save(m); afterCadre(); toastUndo(i18n('Tous les blocs de la fiche ont ce cadre')); } : null,
+            onClose: (st, changed) => { if (!changed) return; afterCadre(); toastUndo(i18n('Cadre de « {nm} » changé', {nm: title})); }});
+    }
+    /** les lignes 🖌 d'un menu de section : « Cadre autour de la section : non / oui », son réglage, un bloc de la section, tous les blocs */
+    function cadreItems(btn, m, s, secEl) {
+        if (!ext.cadres || RO()) return [];
+        const keys = keysOf(m), name = tn(s.name), framed = !!s.frame;
+        const toggle = () => { A().undoLocalChange ? A().undoLocalChange(framed ? i18n('Section « {nm} » sans cadre autour', {nm: name}) : i18n('Section « {nm} » encadrée', {nm: name}), keys, () => { const mm = model(m.kind, m.personId), x = mm.sections.find(y => y.id === s.id); if (x) { if (framed) delete x.frame; else x.frame = true; } save(mm); }, afterCadre) : null; afterCadre(); };
+        const inSec = m.order.filter(k => m.assign[k] === s.id && !m.hidden.includes(k));
+        return ['-',
+            {icon: framed ? '▢' : '▣', label: framed ? i18n('Cadre autour de la section : non (comme avant)') : i18n('Cadre autour de la section : oui'), run: toggle},
+            framed ? {icon: '🖌', label: i18n('Régler le cadre de la section…'), run: () => cadreEdit(secEl?.querySelector('.fsec-head') || btn, m, `sec:${s.id}`, name)} : null,
+            secEl && inSec.length ? {icon: '🖌', label: i18n('Cadre d’un bloc ▸'), run: () => subMenu(btn, inSec.map(k => ({icon: m.cadres[k] ? '✓' : '', label: blockLabel(k, m.kind), run: () => cadreEdit(document.querySelector(`#workspace [data-pblock="${CSS.escape(k)}"] .card-head`) || btn, m, k, blockLabel(k, m.kind), {all: true})})), {title: i18n('Cadre d’un bloc')})} : null,
+            {icon: '🖌', label: i18n('Cadre de tous les blocs…'), run: () => cadreEdit(btn, m, '__all', i18n('tous les blocs de la fiche'))},
+        ].filter(Boolean);
     }
     let bound = false;
     function bindSheet() {
@@ -462,7 +492,8 @@
                 {icon: '＋', label: 'Nouvelle section…', run: async () => { const name = cleanText(await A().askText?.({title: 'Nouvelle section', message: i18n('« {nm} » y sera rangé.', {nm: lab}), okLabel: 'Créer la section'}), 60); if (name) commit(host, mm => { const id = uid(); mm.sections.push({id, name, icon: '🧩', hidden: false, folded: false}); moveBlock(mm, key, id); }, {label: i18n('Section « {nm} » créée', {nm: name}), undo: true}); }}], {title: 'Déplacer vers'})},
             {icon: '↔', label: 'Largeur ▸', run: () => subMenu(btn, WIDTHS.map(([v, nu]) => ({icon: String(m.widths[key] || '12') === v ? '✓' : '', label: nu, run: () => commit(host, mm => { mm.widths[key] = v; })})), {title: 'Largeur'})},
             {icon: m.hidden.includes(key) ? '👁' : '🙈', label: m.hidden.includes(key) ? 'Montrer le bloc' : 'Cacher le bloc', run: () => commit(host, mm => { mm.hidden = mm.hidden.includes(key) ? mm.hidden.filter(x => x !== key) : [...mm.hidden, key]; })},
-        ], {title: `« ${lab} »`});
+            ext.cadres && !RO() ? {icon: '🖌', label: i18n('Cadre…'), run: () => cadreEdit(btn, m, key, lab, {all: true})} : null,
+        ].filter(Boolean), {title: `« ${lab} »`});
     }
     function secMenu(host, btn) {
         const ed = host.querySelector('[data-fsed]'), id = btn.closest('[data-fsed-sec]').dataset.fsedSec;
@@ -474,6 +505,7 @@
             {icon: s.folded ? '▾' : '▸', label: s.folded ? 'Ouverte au départ' : 'Repliée au départ', run: () => commit(host, mm => { const x = mm.sections.find(y => y.id === id); if (x) x.folded = !x.folded; })},
             {icon: '↑', label: 'Monter', shortcut: 'Alt+ArrowUp', disabled: i === 0, run: () => commit(host, mm => { mm.sections.splice(i - 1, 0, mm.sections.splice(i, 1)[0]); })},
             {icon: '↓', label: 'Descendre', shortcut: 'Alt+ArrowDown', disabled: i === m.sections.length - 1, run: () => commit(host, mm => { mm.sections.splice(i + 1, 0, mm.sections.splice(i, 1)[0]); })},
+            ...cadreItems(btn, m, s, null),
             {icon: '🗑', label: 'Supprimer la section', danger: true, run: () => { notify(host); deleteSection(m, id, () => { redrawAll(); if (A().state?.module === 'personnes') rerender(); }); }},
         ], {title: `« ${s.name} »`});
     }

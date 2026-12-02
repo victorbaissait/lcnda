@@ -7,8 +7,9 @@
  *   · 💬 Une question : la même lecture que le récap (LCNDA_EXT.dataAsk, app-donnees-accueil.js) → pastilles « J'ai compris ».
  *  Puis « Ne garder que… » (📅 période, 📍 près des lieux de la famille ± km — le rayon par liste : d.familyKm, sinon selon le thème,
  *  modifiable et retenu —, 👪 seulement quand la famille y vivait, une colonne de la liste), « Qui va où » (X, Y, couleur : ✨ proposé ;
- *  replié : taille, étiquette, groupe, temps), « Le bon dessin » (N types conseillés d'abord — Réglages « Diagrammes : nombre de types
- *  conseillés », genealogie-diagrammes-conseilles, 5 au départ, 3 à 12 ou « Tous » — puis « Tous » à un clic) et « Utiliser ».
+ *  replié : taille, étiquette, groupe, temps), « Le bon dessin » (onglets ⭐ Favoris, mes ensembles, « Tous » au départ :
+ *  heritage-diagram-ensembles.js ; ✨ sur N types conseillés — Réglages « Diagrammes : nombre de types conseillés »,
+ *  genealogie-diagrammes-conseilles, 5 au départ, 3 à 12 ou « Tous ») et « Utiliser ».
  *  Deux séries différentes (prix du pain et naissances) : deux panneaux l'un sous l'autre, même frise des années (petites courbes,
  *  échelles à elles) ; le deuxième axe à droite reste dans ⚙️ Personnaliser.
  *  Tenu à jour dans l'app (« Tenir à jour », la même case que l'arbre) ; ce qui SORT (PNG, SVG, PDF, fichier, Studio, Présentation)
@@ -44,11 +45,11 @@
     const K_N = 'genealogie-diagrammes-conseilles', K_KM = 'genealogie-diagrammes-km', K_MOD = 'genealogie-diagrammes-modeles', K_RECAP = 'genealogie-diagrammes-recap';
 
     /* ═════════ Réglages : combien de types conseillés ═════════ */
-    /** 3 à 12, ou 'all' (pas d'étape « conseillés ») ; 5 au départ */
+    /** 3 à 12, ou 'all' : combien de dessins portent « ✨ conseillé » dans « Le bon dessin » (les onglets, eux : ⭐ Favoris, mes ensembles, Tous) ; 5 au départ */
     function suggestN() { const v = String(readLS(K_N, '') || ''); if (v === 'all') return 'all'; const n = Math.round(Number(v)); return n >= 3 && n <= 12 ? n : 5; }
     const settingHtml = () => {
         const v = String(suggestN()), opts = [...Array.from({length: 10}, (_, i) => [String(i + 3), String(i + 3)]), ['all', T('Tous')]];
-        return `<label class="dgd-setting">${esc(T('Diagrammes : nombre de types conseillés'))}<select data-dgd-conseilles>${opts.map(([k, l]) => `<option value="${k}"${k === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select><small class="muted">${esc(T('Dans « 📊 Partir des données », les dessins qui vont le mieux avec la source d’abord ; « Tous » : toute la galerie tout de suite.'))}</small></label>`;
+        return `<label class="dgd-setting">${esc(T('Diagrammes : nombre de types conseillés'))}<select data-dgd-conseilles>${opts.map(([k, l]) => `<option value="${k}"${k === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select><small class="muted">${esc(T('Dans « 📊 Partir des données », ✨ marque les dessins qui vont le mieux avec la source. Tes ⭐ favoris et tes ensembles : ⚙ Onglets, dans la galerie.'))}</small></label>`;
     };
     if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('change', e => {
         const s = e.target?.closest?.('[data-dgd-conseilles]'); if (!s) return;
@@ -487,7 +488,6 @@
         st.cfg = st.cfg || (live ? clone(live) : {src: start?.src || 'tree', live: true, ...(start || {})});
         if (start) Object.assign(st.cfg, start);
         if (st.cfg.list) { const d = listById(st.cfg.list); if (d) { if (!st.cfg.km) st.cfg.km = kmFor(d); if (st.cfg.fam === undefined) st.cfg.fam = !!d.geo && !!LF() && !st.cfg.near; } }
-        st.galAll = st.galAll ?? (suggestN() === 'all');
         const ro = kiosk();
         const paint = () => {
             const c = st.cfg, src = c.src || 'tree';
@@ -533,6 +533,8 @@
                 paint();
             } catch (e) { toast(e.message || String(e), 'error'); }
         }, 120); };
+        // ⭐ ☆ ⋯ et les onglets de « Le bon dessin » (heritage-diagram-ensembles.js)
+        ext.diagramSets?.attach(box, () => st.dgsView || (st.dgsView = ext.diagramSets.view()), {repaint: () => paint(), has: k => !!galByKey(k), label: k => T(galByKey(k)?.label || k)});
         box.addEventListener('click', async e => {
             const b = e.target.closest('button, [data-dgd-fix]'); if (!b) return;
             const c = st.cfg, d = c.list ? listById(c.list) : null;
@@ -545,7 +547,6 @@
             if (b.hasAttribute('data-dgd-addfilter')) { const h = box.querySelector('[data-dgd-addf]'); h.hidden = false; h.innerHTML = await addFilterHtml(d, c); return; }
             if (b.hasAttribute('data-dgd-addok')) { const h = box.querySelector('[data-dgd-addf]'), key = h.querySelector('[data-dgd-fkey]')?.value, v = h.querySelector('[data-dgd-fval]')?.value; if (key && v) { c.filt = [...(c.filt || []).filter(f => f.key !== key), {key, values: [v]}]; paint(); run(); } return; }
             if (b.dataset.dgdGal) { c.gal = b.dataset.dgdGal; if (c.gal !== 'bars' && c.two) delete c.two; run(); return; }
-            if (b.dataset.dgdGalall !== undefined) { st.galAll = b.dataset.dgdGalall === '1'; paint(); return; }
             if (b.hasAttribute('data-dgd-alltypes')) { api.dlg?.querySelector('[data-dg-type]')?.click(); return; }
             if (b.dataset.dgdBin !== undefined) { c.bin = Number(b.dataset.dgdBin) || 0; run(); return; }
             if (b.hasAttribute('data-dgd-two-x')) { delete c.two; run(); return; }
@@ -612,13 +613,18 @@
         return `<div class="dgd-map">${sel('x', 'X', xs)}${sel('y', 'Y', ys)}${sel('color', T('Couleur'), cs)}</div>${bins}
             <details class="dgd-more"${st.more ? ' open' : ''}><summary>＋ ${esc(T('Taille, étiquette, groupe, temps'))}</summary><div class="dgd-map">${sel('size', T('Taille'), nums)}${sel('label', T('Étiquette'), txts)}${sel('group', T('Groupe'), grps)}${sel('time', T('Temps'), [['', '—'], ...(d.period ? [['_time', T('Date (pour ▶ lire dans le temps)')]] : [])])}</div></details>${two}`;
     }
+    // ⭐ Favoris, mes ensembles et « Tous » (« Tous » au départ, sauf choix) : les mêmes onglets que la galerie des diagrammes (heritage-diagram-ensembles.js) ;
+    // un dessin d'ici = le type de diagramme qu'il fait (bars → columns, lines → line…), pour partager les favoris avec la grande galerie
+    const galKey = g => KIND_OF[g.id] || 'columns';
+    const galByKey = k => GALLERY.find(g => galKey(g) === k) || null;
     function galHtml(d, c, st) {
-        const p = profileOf(d, c), N = suggestN(), sug = suggestKinds(p, N), all = N === 'all' || st.galAll;
-        const list = all ? GALLERY : GALLERY.filter(g => sug.includes(g.id)).sort((a, b) => sug.indexOf(a.id) - sug.indexOf(b.id));
+        const p = profileOf(d, c), sug = suggestKinds(p), DS = ext.diagramSets;
         const cur = c.gal || sug[0];
-        const seg = N === 'all' ? '' : window.LCNDA_UI.segmented({cls: 'sm', label: T('Dessins'), items: [{on: !all, attrs: 'data-dgd-galall="0"', html: `✨ ${esc(T('Conseillés'))} (${sug.length})`}, {on: all, attrs: 'data-dgd-galall="1"', html: `${esc(T('Tous'))} (${GALLERY.length})`}]});
-        return `<div class="dgd-galbar">${seg}<button type="button" class="link-button" data-dgd-alltypes>${esc(T('Tous les types du catalogue ▾'))}</button></div>
-            <div class="dgd-gal" data-dgd-gal>${list.map(g => { const ok = fits(g, p); return `<button type="button" class="dgd-gt${g.id === cur ? ' is-current' : ''}" data-dgd-gal="${g.id}"${ok ? '' : ' disabled'} aria-pressed="${String(g.id === cur)}"><span class="dgd-gi" aria-hidden="true">${g.icon}</span><b>${esc(T(g.label))}</b><small>${esc(T(g.help))}</small>${sug.includes(g.id) ? `<span class="ui-badge is-green">✨ ${esc(T('conseillé'))}</span>` : ''}</button>`; }).join('')}</div>`;
+        const tile = g => { const ok = fits(g, p), btn = `<button type="button" class="dgd-gt${g.id === cur ? ' is-current' : ''}" data-dgd-gal="${g.id}"${ok ? '' : ' disabled'} aria-pressed="${String(g.id === cur)}"><span class="dgd-gi" aria-hidden="true">${g.icon}</span><b>${esc(T(g.label))}</b><small>${esc(T(g.help))}</small>${sug.includes(g.id) ? `<span class="ui-badge is-green">✨ ${esc(T('conseillé'))}</span>` : ''}</button>`;
+            return DS ? DS.wrap(btn, galKey(g), T(g.label), st.dgsView) : btn; };
+        const grid = h => `<div class="dgd-gal" data-dgd-gal>${h}</div>`;
+        const body = DS ? DS.render(st.dgsView || (st.dgsView = DS.view()), {has: k => !!galByKey(k), tile: k => tile(galByKey(k)), list: grid, all: () => grid(GALLERY.map(tile).join('')), nAll: GALLERY.length, label: k => T(galByKey(k)?.label || k)}) : grid(GALLERY.map(tile).join(''));
+        return `<div class="dgd-galbar"><span class="spacer"></span><button type="button" class="link-button" data-dgd-alltypes>${esc(T('Tous les types du catalogue ▾'))}</button></div>${body}`;
     }
     function useHtml(c) {
         return `<label class="ui-toggle"><input type="checkbox" data-dgd-live${c.live !== false ? ' checked' : ''}><i></i>${esc(T('Tenir à jour'))}</label><p class="ui-hint">${esc(T('Dans l’app, il suit tes nouvelles données. Ce qui part (PNG, SVG, PDF, Studio, présentation) garde ses chiffres et sa date, sans les personnes vivantes.'))}</p>

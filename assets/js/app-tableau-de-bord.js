@@ -174,7 +174,8 @@
             if(widget.type==='__group'){
                 const c=widget.config||{};closeTo(c.depth);
                 if(hiddenFrom!==null){open.push(c.depth);blocks+='<section hidden><div>';return;} // dans un ensemble replié
-                blocks+=`<section class="dash-group span-12 depth-${c.depth}${c.collapsed?' is-collapsed':''}" data-dash-group="${escapeHtml(widget.id)}"><button type="button" class="dash-group-toggle" data-dash-group-toggle="${escapeHtml(widget.id)}" aria-expanded="${c.collapsed?'false':'true'}" title="${c.collapsed?'Ouvrir':'Fermer'}">${c.collapsed?'▸':'▾'}</button><header class="dash-group-head"><h3>${escapeHtml(c.title||'Ensemble')}</h3></header><div class="card-grid dashboard-grid dash-group-body"${c.collapsed?' hidden':''}>`;
+                const gc=cadres()?cadres().attrs(c.cadre):{cls:'',css:''}; // 🖌 le cadre de l'ensemble (un sous-cadre réglable)
+                blocks+=`<section class="dash-group span-12 depth-${c.depth}${c.collapsed?' is-collapsed':''}${gc.cls?` ${gc.cls}`:''}" data-dash-group="${escapeHtml(widget.id)}"${gc.css?` style="${gc.css}"`:''}><button type="button" class="dash-group-toggle" data-dash-group-toggle="${escapeHtml(widget.id)}" aria-expanded="${c.collapsed?'false':'true'}" title="${c.collapsed?'Ouvrir':'Fermer'}">${c.collapsed?'▸':'▾'}</button><header class="dash-group-head"><h3>${escapeHtml(c.title||'Ensemble')}</h3>${!kiosk()&&cadres()&&state.module!=='suivi'?cadres().buttonHtml(`data-dash-group-cadre="${escapeHtml(widget.id)}"`,{title:i18n('Cadre de l’ensemble')}):''}</header><div class="card-grid dashboard-grid dash-group-body"${c.collapsed?' hidden':''}>`;
                 open.push(c.depth);if(c.collapsed)hiddenFrom=open.length-1;
                 return;
             }
@@ -245,6 +246,7 @@
         const section=wrapper.querySelector('.card');
         if(!section)return html;
         section.classList.add('dashboard-widget');
+        if(cadres())cadres().apply(section,cadres().merge(pageCadre(),widget.config?.cadre)); // 🖌 tous les widgets de la page, puis celui-ci
         section.classList.toggle('is-editing',editing);
         section.dataset.dashboardWidget=widget.id;
         section.dataset.widgetType=widget.type;
@@ -518,7 +520,7 @@
         const ro=kiosk(),f=!ownTab&&state.module==='dashboard'?dashPage.filter:null;
         const print=`<button type="button" class="button secondary" data-dash-print data-shortcut="Mod+P" title="${escapeHtml(i18n('Un bilan imprimable de la page (A4, ⤓ PDF)'))}">${escapeHtml(i18n('🖨 Imprimer'))}</button>`;
         const exp=`<button type="button" class="button secondary" data-dash-export data-shortcut="Mod+E" aria-haspopup="menu">${escapeHtml(i18n('⤓ Exporter ▾'))}</button>`;
-        const more=ro?[]:[ownTab?'':`<button type="button" data-dash-filter>${escapeHtml(i18n('🔎 Filtrer cette page…'))}</button>`,`<button type="button" data-dash-add data-shortcut="Mod+Shift+N">${escapeHtml(i18n('＋ Ajouter un widget'))}</button>`,`<button type="button" data-dash-reorder>${escapeHtml(i18n('↕ Réordonner les widgets'))}</button>`].filter(Boolean);
+        const more=ro?[]:[ownTab?'':`<button type="button" data-dash-filter>${escapeHtml(i18n('🔎 Filtrer cette page…'))}</button>`,`<button type="button" data-dash-add data-shortcut="Mod+Shift+N">${escapeHtml(i18n('＋ Ajouter un widget'))}</button>`,`<button type="button" data-dash-reorder>${escapeHtml(i18n('↕ Réordonner les widgets'))}</button>`,cadres()?`<button type="button" data-dash-cadreall>${escapeHtml(i18n('🖌 Cadre de tous les widgets…'))}</button>`:''].filter(Boolean);
         const head=UI().pageHeader?UI().pageHeader(ownTab?{where:i18n('Mon onglet'),icon:ownTab.icon||'',title:ownTab.name||i18n('Mon onglet'),help:ownTab.intro?escapeHtml(ownTab.intro):'',actions:[ro?'':`<button type="button" class="button secondary small" data-edit-custom-tab="${escapeHtml(ownTab.id)}">✎ Modifier l’onglet</button>`,print,exp],more,cls:'dash-head'}
             :{where:i18n('Tableau de bord'),title:dashPage.name||i18n('Vue d’ensemble'),help:escapeHtml(i18n('Un point rapide sur la base, les dates qui approchent, les modifications récentes et le travail à suivre.')),actions:[print,exp],more,cls:'dash-head'})
             :`<header class="page-header"><div><h2>${escapeHtml(ownTab?ownTab.name:dashPage.name||'')}</h2></div><div class="page-actions">${print}${exp}</div></header>`;
@@ -580,6 +582,35 @@
         state.dashboardPage=n.id;renderDashboard(++state.workspaceToken,{reuse:'page'});renderSidebar();
     });
 
+    /* ── 🖌 Cadres (heritage-cadres.js) : un widget ou un ensemble (config.cadre), tous les widgets de la page (cadres[page] dans la même clé
+     *    que la disposition) ; gardés tout de suite, « ↶ Annuler » quand on ferme le panneau ── */
+    function cadres(){return window.LCNDA_EXT?.cadres||null;}
+    const dashKey=()=>state.module==='suivi'?'genealogie-suivi-blocks':'genealogie-dashboard-blocks';
+    const pageCadreId=()=>{const t=currentCustomTab();return t?`tab:${t.id}`:(currentDashboardPage()?.id||'pg_main');};
+    const dashStore=()=>{try{const v=JSON.parse(localStorage.getItem(dashKey())||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(_){return {};}};
+    function pageCadre(){const c=dashStore().cadres;return c&&typeof c==='object'?(c[pageCadreId()]||{}):{};}
+    function savePageCadre(st){const v=dashStore(),all={...(v.cadres&&typeof v.cadres==='object'?v.cadres:{})},C=cadres();if(C.isEmpty(st))delete all[pageCadreId()];else all[pageCadreId()]=C.clean(st);try{localStorage.setItem(dashKey(),JSON.stringify({...v,cadres:all}));}catch(_){}}
+    const cadreKeys=()=>[dashKey(),'genealogie-custom-tabs'];
+    const lsRaw=keys=>keys.map(k=>{try{return localStorage.getItem(k);}catch(_){return null;}});
+    const lsPut=(keys,v)=>keys.forEach((k,i)=>{try{if(v[i]==null)localStorage.removeItem(k);else localStorage.setItem(k,v[i]);}catch(_){}});
+    function cadreToast(msg,before){const keys=cadreKeys(),later=lsRaw(keys);window.LCNDA_APP.undoToast?.(msg,{undo:async()=>{lsPut(keys,before);await renderDashboard(undefined,{reuse:true});},redo:async()=>{lsPut(keys,later);await renderDashboard(undefined,{reuse:true});}});}
+    function cadreWidget(id,anchor){
+        const C=cadres();if(!C||kiosk())return;
+        const s0=dashboardBlockSettings(),w=s0.widgets.find(x=>x.id===id);if(!w)return;
+        const group=w.type==='__group',before=lsRaw(cadreKeys()),name=group?(w.config?.title||i18n('Ensemble')):dashboardWidgetLabel(w.type);
+        const el=()=>$(group?`#workspace [data-dash-group="${CSS.escape(id)}"]`:`#workspace [data-dashboard-widget="${CSS.escape(id)}"]`);
+        const put=st=>{const s=dashboardBlockSettings(),x=s.widgets.find(y=>y.id===id);if(!x)return;const cfg={...(x.config||{})};if(C.isEmpty(st))delete cfg.cadre;else cfg.cadre=C.clean(st);x.config=cfg;saveDashboardBlockSettings(s);};
+        C.editor(anchor,w.config?.cadre||{},put,{title:name,base:group?null:pageCadre(),preview:el,
+            all:group?null:st=>{const s=dashboardBlockSettings();s.widgets.forEach(x=>{if(x.type!=='__group'&&x.config?.cadre){const cfg={...x.config};delete cfg.cadre;x.config=cfg;}});saveDashboardBlockSettings(s);savePageCadre(st);renderDashboard(undefined,{reuse:true});cadreToast(i18n('Tous les widgets de la page ont ce cadre'),before);},
+            onClose:(st,changed)=>{if(!changed)return;renderDashboard(undefined,{reuse:true});cadreToast(i18n('Cadre de « {nm} » changé',{nm:name}),before);}});
+    }
+    function cadrePageEdit(anchor){
+        const C=cadres();if(!C||kiosk())return;
+        const before=lsRaw(cadreKeys()),own=new Set(dashboardBlockSettings().widgets.filter(x=>!C.isEmpty(x.config?.cadre)).map(x=>x.id));
+        C.editor(anchor,pageCadre(),st=>savePageCadre(st),{title:i18n('tous les widgets de la page'),preview:()=>$$('#workspace .dashboard-widget').filter(el=>!own.has(el.dataset.dashboardWidget)),
+            onClose:(st,changed)=>{if(!changed)return;renderDashboard(undefined,{reuse:true});cadreToast(i18n('Cadre de tous les widgets changé'),before);}});
+    }
+
     /* ── ⋯ d'un widget et clic droit (R11) : ✎ Régler · ⧉ Dupliquer · 📄 Copier vers une autre page · ⤓ Exporter · — · 🗑 Supprimer ── */
     function widgetMenu(id,anchor,ev=null){
         if(kiosk())return;
@@ -592,6 +623,7 @@
             {icon:'⧉',label:i18n('Dupliquer'),run:()=>{window.LCNDA_APP.undoLocalChange(i18n('Widget dupliqué.'),[key],()=>{const s=dashboardBlockSettings(),i=s.widgets.findIndex(x=>x.id===id);s.widgets.splice(i+1,0,dashboardNewWidget(w.type,{...JSON.parse(JSON.stringify(w)),id:undefined}));saveDashboardBlockSettings(s);},()=>renderDashboard());renderDashboard();}},
             ...(others.length?[{icon:'📄',label:i18n('Copier vers une autre page…'),run:()=>UI().menuAt?.(anchor||{x:ev?.clientX||100,y:ev?.clientY||100},others.map(p=>({icon:'📄',label:p.name||i18n('Page'),run:()=>{window.LCNDA_APP.undoLocalChange(i18n('Widget copié vers « {name} ».',{name:p.name||i18n('Page')}),[key],()=>{const meta=dashboardPages();saveDashboardPages(meta.pages.map(x=>x.id===p.id?{...x,widgets:[...(Array.isArray(x.widgets)?x.widgets:[]),dashboardNewWidget(w.type,{...JSON.parse(JSON.stringify(w)),id:undefined})]}:x),meta.defaultPage);});}})),{title:i18n('Copier vers…')})}]:[]),
             {icon:'⤓',label:i18n('Exporter ce widget (PDF)'),run:()=>{if(!cardEl||!UI().openPrintDialog)return;const c=cardEl.cloneNode(true);c.querySelectorAll('.dashboard-widget-tools, button, select, input').forEach(x=>x.remove());const css=[...document.querySelectorAll('link[rel=stylesheet]')].map(l=>`<link rel="stylesheet" href="${escapeHtml(l.href)}">`).join('');UI().openPrintDialog({title:dashboardWidgetLabel(w.type),html:`<!doctype html><html><head><meta charset="utf-8">${css}<style>body{background:#fff;padding:10mm}</style></head><body>${c.outerHTML}</body></html>`,photos:false});}},
+            ...(cadres()?[{icon:'🖌',label:i18n('Cadre…'),run:()=>cadreWidget(id,cardEl?.querySelector('[data-dash-more]')||anchor||cardEl)},{icon:'🖌',label:i18n('Cadre de tous les widgets de la page…'),run:()=>cadrePageEdit(cardEl?.querySelector('[data-dash-more]')||anchor||cardEl)}]:[]),
             '-',
             {icon:'🗑',label:i18n('Supprimer'),danger:true,run:()=>cardEl?.querySelector('[data-delete-dashboard-widget]')?.click()},
         ];
@@ -608,6 +640,8 @@
         ws.querySelector('[data-dash-filter-clear]')?.addEventListener('click',async()=>{const before=currentDashboardPage().filter||null;savePageFilter(null);window.LCNDA_APP?.undoToast?.(i18n('Filtre retiré : toute la base.'),{undo:async()=>{savePageFilter(before);await renderDashboard();}});await renderDashboard();});
         ws.querySelector('[data-dash-add]')?.addEventListener('click',addWidget);
         ws.querySelector('[data-dash-reorder]')?.addEventListener('click',()=>openDashboardReorderDialog());
+        ws.querySelector('[data-dash-cadreall]')?.addEventListener('click',e=>{const dt=e.currentTarget.closest('details');dt?.removeAttribute('open');cadrePageEdit(dt?.querySelector('summary')||e.currentTarget);});
+        if(!kiosk())ws.querySelectorAll('[data-dash-group-cadre]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();cadreWidget(b.dataset.dashGroupCadre,b);}));
         ws.querySelectorAll('[data-dash-period]').forEach(sel=>sel.addEventListener('change',async()=>{lsSet(PERIOD_KEY,Number(sel.value));await renderDashboard(undefined,{reuse:true});}));
         if(!suivi&&!kiosk()){
             ws.querySelectorAll('[data-dash-more]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();widgetMenu(b.dataset.dashMore,b);}));

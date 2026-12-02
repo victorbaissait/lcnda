@@ -14,6 +14,7 @@
     const esc = v => A().escapeHtml(v ?? '');
     const nl = v => esc(v).replace(/\n/g, '<br>');
     const toast = (...a) => A().toast(...a);
+    const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : s);
     const KEY = 'genealogie-atelier-widgets', TKEY = 'genealogie-atelier-timers';
     const read = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (_) { return {}; } };
     const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
@@ -132,11 +133,30 @@
         const pid = String(ctx.project.id);
         let list = listFor(pid) || [{id: uid(), type: 'words', cfg: {}}, {id: uid(), type: 'todo', cfg: {}}, {id: uid(), type: 'agenda', cfg: {}}];
         const save = () => saveList(pid, list);
+        // 🖌 cadres (heritage-cadres.js) : w.cadre pour un widget, « cadre:<projet> » pour tous les widgets du projet (même clé)
+        const CD = () => ext.cadres, ro = () => document.body.classList.contains('is-kiosk') || document.documentElement.classList.contains('base-readonly');
+        const pageCadre = () => read(KEY)['cadre:' + pid] || {};
+        const savePageCadre = st => { const all = read(KEY); if (CD().isEmpty(st)) delete all['cadre:' + pid]; else all['cadre:' + pid] = CD().clean(st); write(KEY, all); };
+        const raw = () => { try { return localStorage.getItem(KEY); } catch (_) { return null; } };
+        const putRaw = v => { try { if (v == null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, v); } catch (_) {} list = listFor(pid) || list; draw(); };
+        const cadreToast = (msg, before) => { const later = raw(); A().undoToast?.(msg, {undo: () => putRaw(before), redo: () => putRaw(later)}); };
+        const cadreWidget = (w, anchor) => {
+            if (!CD() || ro()) return; const before = raw(), el = () => box.querySelector(`[data-atw="${w.id}"]`);
+            CD().editor(anchor, w.cadre || {}, st => { if (CD().isEmpty(st)) delete w.cadre; else w.cadre = CD().clean(st); save(); }, {title: w.title || TYPES[w.type]?.[1] || '', base: pageCadre(), preview: el,
+                all: st => { list.forEach(x => { delete x.cadre; }); save(); savePageCadre(st); draw(); cadreToast(T('Tous les widgets du projet ont ce cadre'), before); },
+                onClose: (st, changed) => { if (!changed) return; draw(); cadreToast(T('Cadre du widget changé'), before); }});
+        };
+        const cadrePage = anchor => {
+            if (!CD() || ro()) return; const before = raw();
+            CD().editor(anchor, pageCadre(), st => savePageCadre(st), {title: T('tous les widgets du projet'), preview: () => list.filter(w => CD().isEmpty(w.cadre)).map(w => box.querySelector(`[data-atw="${w.id}"]`)),
+                onClose: (st, changed) => { if (!changed) return; draw(); cadreToast(T('Cadre de tous les widgets changé'), before); }});
+        };
         const mount = (b, w, edit = false) => ext.atelierData?.mountWidget(b, w, {save, edit, duplicate: cfg => { list.splice(list.indexOf(w) + 1, 0, {id: uid(), type: 'donnees', title: w.title || '', cfg: {...cfg}}); save(); draw(); }}); // 📊 Données téléchargées (⧉ Dupliquer)
         const draw = async () => {
-            box.innerHTML = `<div class="h-atw-head"><h4>🧩 Mes widgets</h4><button type="button" class="button small secondary" data-atw-add>＋ Widget</button></div><div class="h-atw-grid">${list.map((w, k) => `<section class="h-atw ${['dash', 'agenda', 'donnees'].includes(w.type) ? 'is-wide' : ''}" data-atw="${w.id}">
-                <header><b>${TYPES[w.type]?.[0] || '•'} ${esc(w.title || TYPES[w.type]?.[1] || '')}</b><span class="h-rb-tools"><button type="button" class="icon-button" data-atw-move="-1" ${k ? '' : 'disabled'} title="Avancer">←</button><button type="button" class="icon-button" data-atw-move="1" ${k < list.length - 1 ? '' : 'disabled'} title="Reculer">→</button><button type="button" class="icon-button" data-atw-cfg title="Réglages">⚙</button><button type="button" class="icon-button danger" data-atw-del title="Retirer">✕</button></span></header>
-                <div class="h-atw-body" data-atw-body><p class="muted">…</p></div></section>`).join('')}</div>`;
+            const cdOn = CD() && !ro(), pc = pageCadre();
+            box.innerHTML = `<div class="h-atw-head"><h4>🧩 Mes widgets</h4>${cdOn ? CD().buttonHtml('data-atw-cadreall', {title: T('Cadre de tous les widgets du projet'), cls: 'button small secondary'}) : ''}<button type="button" class="button small secondary" data-atw-add>＋ Widget</button></div><div class="h-atw-grid">${list.map((w, k) => { const cd = CD() ? CD().attrs(CD().merge(pc, w.cadre)) : {cls: '', css: ''}; return `<section class="h-atw ${['dash', 'agenda', 'donnees'].includes(w.type) ? 'is-wide' : ''} ${cd.cls}" data-atw="${w.id}"${cd.css ? ` style="${cd.css}"` : ''}>
+                <header><b>${TYPES[w.type]?.[0] || '•'} ${esc(w.title || TYPES[w.type]?.[1] || '')}</b><span class="h-rb-tools"><button type="button" class="icon-button" data-atw-move="-1" ${k ? '' : 'disabled'} title="Avancer">←</button><button type="button" class="icon-button" data-atw-move="1" ${k < list.length - 1 ? '' : 'disabled'} title="Reculer">→</button><button type="button" class="icon-button" data-atw-cfg title="Réglages">⚙</button>${cdOn ? CD().buttonHtml('data-atw-cadre', {title: T('Cadre : trait, couleur, coins'), cls: 'icon-button'}) : ''}<button type="button" class="icon-button danger" data-atw-del title="Retirer">✕</button></span></header>
+                <div class="h-atw-body" data-atw-body><p class="muted">…</p></div></section>`; }).join('')}</div>`;
             for (const w of list) { const b = box.querySelector(`[data-atw="${w.id}"] [data-atw-body]`); try { b.innerHTML = await widgetBody(w, ctx); if (w.type === 'donnees') mount(b, w); } catch (e) { b.innerHTML = `<p class="muted">${esc(e.message)}</p>`; } }
         };
         await draw();
@@ -144,7 +164,9 @@
             const sec = e.target.closest('[data-atw]'), w = sec ? list.find(x => x.id === sec.dataset.atw) : null;
             if (e.target.closest('[data-atw-add]')) return ext.openDialog({eyebrow: 'WIDGETS DU PROJET', title: 'Ajouter un widget', submitLabel: 'Fermer', body: `<div class="h-at-exports">${Object.entries(TYPES).map(([k, [ic, l, h]]) => `<button type="button" class="button secondary" data-atw-new="${k}">${ic} ${esc(l)}<small>${esc(h)}</small></button>`).join('')}</div>`,
                 onOpen: d => d.querySelectorAll('[data-atw-new]').forEach(b => b.addEventListener('click', () => { const nw = {id: uid(), type: b.dataset.atwNew, cfg: {}}; list.push(nw); save(); d.close(); draw(); if (['dash', 'agenda'].includes(nw.type)) settingsDialog(nw, () => { save(); draw(); }, ctx); })), onSubmit: () => true});
+            if (e.target.closest('[data-atw-cadreall]')) return cadrePage(e.target.closest('[data-atw-cadreall]'));
             if (!w) { const it = e.target.closest('[data-atw-item]'); return; }
+            if (e.target.closest('[data-atw-cadre]')) return cadreWidget(w, e.target.closest('[data-atw-cadre]'));
             const mv = e.target.closest('[data-atw-move]'); if (mv) { const i = list.indexOf(w), j = i + Number(mv.dataset.atwMove); if (j >= 0 && j < list.length) { [list[i], list[j]] = [list[j], list[i]]; save(); draw(); } return; }
             if (e.target.closest('[data-atw-del]')) { const at = list.indexOf(w); list = list.filter(x => x !== w); setTimer(w.id, null); save(); draw(); // H7 : « ↶ Annuler »
                 A().undoToast('Widget retiré.', {undo: () => { if (!list.includes(w)) list.splice(Math.min(at, list.length), 0, w); save(); draw(); }}); return; }

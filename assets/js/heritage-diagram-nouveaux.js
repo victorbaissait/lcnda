@@ -219,8 +219,15 @@
     }
     const sampleRings = () => ({o: {title: i18n('Où j’en suis')}, rows: [[i18n('Grands-parents trouvés'), 4, 4], [i18n('Arrière-grands-parents'), 7, 8], [i18n('Trisaïeuls'), 11, 16], [i18n('Actes de naissance sourcés'), 38, 60], [i18n('Photos identifiées'), 52, 120]].map(([label, value, goal]) => ({label, value, goal}))});
 
-    /* ═════════ « Depuis l'app » : les chiffres de mon arbre (l'arbre lu par ✨ Trésors, tresor_tree) ═════════ */
+    /* ═════════ « Depuis l'app » : les chiffres de mon arbre (l'arbre lu par ✨ Trésors, tresor_tree) ═════════
+     * Chaque panneau combine ses réglages : ce qu'on range (branches, objectifs, classement), parmi qui (ancêtres, descendants,
+     * famille proche, toute la base), sur combien de générations (1 à 10), personnes décédées seulement ou tous, le tri,
+     * « Autres » pour les petits groupes. Les vivants : comme partout dans ces panneaux, le serveur les retire en mode
+     * consultation (tresor_tree) ; « Décédées seulement » écarte en plus les vivants déclarés ou probables et les fiches
+     * confidentielles (même règle que l'export « Pour partager » : p.sh). Barres en cercle, bulles et anneaux ont aussi
+     * « 🧮 Compter dans ma base » (le bloc commun « Ce qu'on compte », heritage-diagram-options.js, api diagram_app_count). */
     const APP = () => window.LCNDA_APP;
+    const DGO6 = () => ext.diagramAppOpts;
     function tree6() {
         if (ext.tresors?.T?.tree) return ext.tresors.T.tree();
         return APP().api('tresor_tree').then(d => { const byId = new Map(d.people.map(p => [p.id, p])), kids = new Map();
@@ -231,71 +238,278 @@
     const v6 = (pane, k) => pane.querySelector(`[data-n6="${k}"]`)?.value || '';
     const root6 = (pane, tr) => tr.byId.get(Number(pane.querySelector('[name="n6_root"]')?.value)) || tr.byId.get(Number(APP().state?.bootstrap?.startPersonId)) || tr.people.find(p => p.start) || tr.people[0];
     const sel6 = (k, label, opts, def) => `<label>${esc(label)}<select data-n6="${k}">${opts.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(def) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
-    /** les ancêtres d'une personne : [{p, gen}] (gen 1 = parents), chacun une seule fois */
-    function anc6(tr, p, max) { const out = [], seen = new Set([p.id]); let cur = [p.id];
-        for (let g = 1; g <= max && cur.length; g++) { const nx = []; cur.forEach(id => { const q = tr.byId.get(id); [q?.father, q?.mother].filter(Boolean).forEach(a => { if (seen.has(a) || !tr.byId.get(a)) return; seen.add(a); out.push({p: tr.byId.get(a), gen: g}); nx.push(a); }); }); cur = nx; }
+    /** vivant (déclaré ou probable) ou fiche confidentielle : écarté par « Décédées seulement » */
+    const hidden6 = p => !!(p && (p.living || p.sh || p.priv));
+    const keepOf = pane => (v6(pane, 'alive') === 'dead' ? p => !!p && !hidden6(p) : p => !!p);
+    /** les ancêtres d'une personne : [{p, gen, side}] (gen 1 = parents ; side : 'pat' côté père, 'mat' côté mère), chacun une seule fois */
+    function anc6(tr, p, max) { const out = [], seen = new Set([p.id]); let cur = [[p.id, '']];
+        for (let g = 1; g <= max && cur.length; g++) { const nx = []; cur.forEach(([id, side]) => { const q = tr.byId.get(id); [[q?.father, 'pat'], [q?.mother, 'mat']].forEach(([a, s0]) => { if (!a || seen.has(a) || !tr.byId.get(a)) return; seen.add(a); const sd = side || s0; out.push({p: tr.byId.get(a), gen: g, side: sd}); nx.push([a, sd]); }); }); cur = nx; }
         return out; }
     function desc6(tr, p, max) { const out = [], seen = new Set([p.id]); let cur = [p.id];
-        for (let g = 1; g <= max && cur.length; g++) { const nx = []; cur.forEach(id => (tr.kids.get(id) || []).forEach(k => { if (seen.has(k) || !tr.byId.get(k)) return; seen.add(k); out.push({p: tr.byId.get(k), gen: g}); nx.push(k); })); cur = nx; }
+        for (let g = 1; g <= max && cur.length; g++) { const nx = []; cur.forEach(id => (tr.kids.get(id) || []).forEach(k => { if (seen.has(k) || !tr.byId.get(k)) return; seen.add(k); out.push({p: tr.byId.get(k), gen: g, from: id}); nx.push(k); })); cur = nx; }
         return out; }
-    const GEN_UP = ['Parents', 'Grands-parents', 'Arrière-grands-parents', 'Trisaïeuls', 'Quadrisaïeuls', 'Génération 6', 'Génération 7'];
-    const GEN_DOWN = ['Enfants', 'Petits-enfants', 'Arrière-petits-enfants', 'Génération +4'];
+    const GEN_UP = ['Parents', 'Grands-parents', 'Arrière-grands-parents', 'Trisaïeuls', 'Quadrisaïeuls'];
+    const GEN_DOWN = ['Enfants', 'Petits-enfants', 'Arrière-petits-enfants'];
+    const genUp = g => (GEN_UP[g - 1] ? i18n(GEN_UP[g - 1]) : i18n('Génération {g}', {g: String(g + 1)}));
+    const genDown = g => (GEN_DOWN[g - 1] ? i18n(GEN_DOWN[g - 1]) : i18n('Génération +{g}', {g: String(g)}));
     const count6 = (list, key) => { const m = new Map(); list.forEach(x => { const k = key(x); if (k) m.set(k, (m.get(k) || 0) + 1); }); return [...m].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), 'fr')); };
     const roman6 = n => { let s = '', x = n; for (const [a, b] of [[20, 'XX'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]) while (x >= a) { s += b; x -= a; } return s; };
-    const BYS = [['first', 'Les prénoms les plus donnés', p => String(p.first || '').split(/[\s-]+/)[0]], ['last', 'Les noms de famille', p => p.last || ''], ['occ', 'Les métiers', p => p.occ || ''],
-        ['place', 'Les communes de naissance', (p, tr) => (p.bplace && tr.places[p.bplace] ? tr.places[p.bplace].name.split(',')[0] : '')], ['century', 'Les siècles de naissance', p => (p.by ? i18n('{n}e siècle', {n: roman6(Math.ceil(p.by / 100))}) : '')]];
-    /** un panneau : titre, phrase, la personne (ou non), des choix, « Prendre dans mon arbre » ; run(pane, tr) → {rows, o} */
-    function app6(title, intro, fields, run, {person = true} = {}) {
-        return {html: () => `<div class="h-dg-app n6-app"><h4>${esc(title)}</h4><p class="muted">${esc(intro)}</p>${person && APP()?.pickerField ? `<span class="pk-lab">La personne</span>${APP().pickerField({name: 'n6_root', kind: 'person', animals: false, value: Number(APP().state?.bootstrap?.startPersonId) || null})}` : ''}${fields}
-                <button type="button" class="button small" data-n6-go>Prendre dans mon arbre</button><p class="muted" data-n6-msg aria-live="polite"></p></div>`,
-            bind: (pane, io) => { const btn = pane.querySelector('[data-n6-go]'), msg = pane.querySelector('[data-n6-msg]'); if (!btn) return;
-                btn.addEventListener('click', async () => { btn.disabled = true; if (msg) msg.innerHTML = window.LCNDA_UI.spinner('Lecture de ta généalogie…', {inline: true});
-                    try { const tr = await tree6(), r = run(pane, tr); if (!r.rows.length) throw new Error(i18n('Rien trouvé dans l’arbre pour ce choix.'));
-                        const s = io.spec(); s.rows = r.rows.slice(0, 400); s.o = {...s.o, ...r.o}; io.apply(s); if (msg) msg.textContent = ''; APP().toast?.(i18n('{n} lignes prises dans l’arbre.', {n: r.rows.length > 400 ? 400 : r.rows.length})); }
-                    catch (e) { if (msg) msg.textContent = '⚠️ ' + (e.message || e); } finally { btn.disabled = false; } }); }};
+    const century6 = y => (y ? i18n('{n}e siècle', {n: roman6(Math.ceil(y / 100))}) : '');
+    /* les lieux : commune (avant la 1re virgule), département (rubrique « Département » du lieu, sinon l'avant-dernière partie), pays (la dernière) */
+    const parts6 = (tr, id) => { const pl = id && tr.places?.[id]; return pl ? String(pl.name || '').split(',').map(s => s.trim()).filter(Boolean) : []; };
+    const commune6 = (tr, id) => parts6(tr, id)[0] || '';
+    const county6 = (tr, id) => { const pl = id && tr.places?.[id]; if (pl?.county) return String(pl.county); const a = parts6(tr, id); return a.length >= 3 ? a[a.length - 2] : a.length === 2 ? a[1] : ''; };
+    const country6 = (tr, id) => { const a = parts6(tr, id); return a.length >= 2 ? a[a.length - 1] : ''; };
+    /** les index de l'arbre (gardés sur l'arbre) : couples d'une personne, familles où elle est enfant, ses événements */
+    function idx6(tr) {
+        if (tr._i6) return tr._i6;
+        const fams = new Map(), childOf = new Map(), evP = new Map(), evF = new Map();
+        (tr.families || []).forEach(f => { [f.a, f.b].filter(Boolean).forEach(x => { if (!fams.has(x)) fams.set(x, []); fams.get(x).push(f); }); (f.children || []).forEach(c => { if (!childOf.has(c)) childOf.set(c, []); childOf.get(c).push(f); }); });
+        (tr.events || []).forEach(e => { if (e.p) { if (!evP.has(e.p)) evP.set(e.p, []); evP.get(e.p).push(e); } if (e.f) { if (!evF.has(e.f)) evF.set(e.f, []); evF.get(e.f).push(e); } });
+        return (tr._i6 = {fams, childOf, evP, evF});
     }
-    const N_OPTS = [[8, '8'], [10, '10'], [15, '15'], [20, '20']];
-    const ranked = (pane, tr) => { const by = BYS.find(b => b[0] === v6(pane, 'by')) || BYS[0], n = Number(v6(pane, 'n')) || 10; return {by, list: count6(tr.people, p => by[2](p, tr)).slice(0, n)}; };
+    const mplace6 = (tr, p) => (idx6(tr).fams.get(p.id) || []).find(f => f.mplace)?.mplace || null;
+    const relig6 = (tr, p) => { const e = (idx6(tr).evP.get(p.id) || []).find(x => x.tag === 'RELI'); return e ? str(e.what || e.label, 50) : ''; };
+    const cause6 = (tr, p) => { const e = (idx6(tr).evP.get(p.id) || []).find(x => (x.tag === 'DEAT' || x.tag === 'BURI') && x.cause); return e ? str(e.cause, 50) : ''; };
+    const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    const kidsN6 = (tr, p) => new Set((idx6(tr).fams.get(p.id) || []).flatMap(f => f.children || [])).size;
+    /** ce qu'on peut compter ou ranger pour une personne : [clé, nom, (p, tr) → texte] */
+    const KEYS6 = [
+        ['first', 'Les prénoms', p => String(p.first || '').split(/[\s-]+/)[0]], ['last', 'Les noms de famille', p => p.last || ''], ['occ', 'Les métiers', p => p.occ || ''],
+        ['bplace', 'Les communes de naissance', (p, tr) => commune6(tr, p.bplace)], ['mplace', 'Les communes de mariage', (p, tr) => commune6(tr, mplace6(tr, p))],
+        ['dplace', 'Les communes de décès', (p, tr) => commune6(tr, p.dplace)], ['county', 'Les départements (naissance)', (p, tr) => county6(tr, p.bplace || p.dplace)],
+        ['country', 'Les pays (naissance)', (p, tr) => country6(tr, p.bplace || p.dplace)], ['century', 'Les siècles de naissance', p => century6(p.by)],
+        ['decade', 'Les décennies de naissance', p => (p.by ? `${Math.floor(p.by / 10) * 10}` : '')], ['bmonth', 'Les mois de naissance', p => { const m = Number(String(p.bd || '').slice(5, 7)); return m >= 1 && m <= 12 ? i18n(MONTHS[m - 1]) : ''; }],
+        ['gender', 'Hommes et femmes', p => (p.gender === 'male' ? i18n('Hommes') : p.gender === 'female' ? i18n('Femmes') : '')],
+        ['agedeath', 'L’âge au décès (par 10 ans)', p => (p.by && p.dy && p.dy >= p.by ? i18n('{a} à {b} ans', {a: String(Math.floor((p.dy - p.by) / 10) * 10), b: String(Math.floor((p.dy - p.by) / 10) * 10 + 9)}) : '')],
+        ['kids', 'Le nombre d’enfants', (p, tr) => { const n = kidsN6(tr, p); return n ? i18n('{n} enfant(s)', {n: String(n)}) : ''; }],
+        ['religion', 'Les religions et confessions', (p, tr) => relig6(tr, p)], ['cause', 'Les causes de décès', (p, tr) => cause6(tr, p)]];
+    const KEY6 = new Map(KEYS6.map(k => [k[0], k]));
+    /** parmi qui : [{p, gen, side, rel}] ; la personne de départ comptée avec ses ancêtres et ses descendants (rel = le lien) */
+    const AMONG = [['anc', 'Ses ancêtres'], ['desc', 'Ses descendants'], ['both', 'Ses ancêtres et ses descendants'], ['pat', 'Ses ancêtres côté père'], ['mat', 'Ses ancêtres côté mère'], ['fam', 'Sa famille proche'], ['all', 'Toute ma base']];
+    function among6(tr, p, who, G) {
+        if (who === 'all' || !p) return tr.people.map(q => ({p: q, gen: 0}));
+        if (who === 'fam') { const out = [], seen = new Set(), add = (q, rel) => { if (q && !seen.has(q.id)) { seen.add(q.id); out.push({p: q, gen: 0, rel}); } }; const I = idx6(tr);
+            add(p, i18n('La personne')); [p.father, p.mother].forEach(id => add(tr.byId.get(id), i18n('Parents')));
+            (I.childOf.get(p.id) || []).forEach(f => (f.children || []).forEach(id => add(tr.byId.get(id), i18n('Frères et sœurs'))));
+            (I.fams.get(p.id) || []).forEach(f => { add(tr.byId.get(f.a === p.id ? f.b : f.a), i18n('Conjoints')); (f.children || []).forEach(id => add(tr.byId.get(id), i18n('Enfants'))); });
+            return out; }
+        const up = ['anc', 'both', 'pat', 'mat'].includes(who) ? anc6(tr, p, G).filter(x => who !== 'pat' && who !== 'mat' || x.side === who) : [];
+        const down = ['desc', 'both'].includes(who) ? desc6(tr, p, G).map(x => ({...x, gen: -x.gen})) : [];
+        return [...up, ...down];
+    }
+    const N6 = (a, b) => Array.from({length: b - a + 1}, (_, i) => [a + i, String(a + i)]);
+    const GENS6 = (def, max = 10) => sel6('gens', 'Combien de générations', N6(1, max), def);
+    const ALIVE6 = sel6('alive', 'Personnes', [['', 'Tous (vivants compris)'], ['dead', 'Décédées seulement (sans vivants ni fiches confidentielles)']], '');
+    /** un panneau : titre, phrase, la personne (ou non), des choix, « Prendre dans mon arbre » ; run(pane, tr) → {rows, o} (ou une promesse) ;
+     *  dgo : le bloc commun « Ce qu'on compte » en plus, toRows(réponse, q) → lignes du dessin */
+    function app6(title, intro, fields, run, {person = true, dgo = null} = {}) {
+        const dgoCfg = {fields: ['what', 'rules', 'pop', 'period', 'by', 'sort', 'limit', 'others', 'empty', 'unit'], period: 'event'};
+        return {html: () => `<div class="h-dg-app n6-app"><h4>${esc(title)}</h4><p class="muted">${esc(intro)}</p>${person && APP()?.pickerField ? `<span class="pk-lab">La personne</span>${APP().pickerField({name: 'n6_root', kind: 'person', animals: false, value: Number(APP().state?.bootstrap?.startPersonId) || null})}` : ''}${fields}
+                <button type="button" class="button small" data-n6-go>Prendre dans mon arbre</button><p class="muted" data-n6-msg aria-live="polite"></p>
+                ${dgo && DGO6()?.html ? `<details class="n6-dgo" data-n6-dgo><summary>🧮 Ou compter dans ma base (« Ce qu’on compte » : mesures, critères, groupe, période)</summary>${DGO6().html({...DGO6().DEF, limit: 15}, {...dgoCfg, kind: dgo.kind})}<button type="button" class="button small" data-n6-dgogo>Compter dans ma base</button></details>` : ''}</div>`,
+            bind: (pane, io) => { const btn = pane.querySelector('[data-n6-go]'), msg = pane.querySelector('[data-n6-msg]'); if (!btn) return;
+                const put = (rows, o) => { const s = io.spec(); s.rows = rows.slice(0, 400); s.o = {...s.o, ...o}; io.apply(s); if (msg) msg.textContent = ''; APP().toast?.(i18n('{n} lignes prises dans l’arbre.', {n: rows.length > 400 ? 400 : rows.length})); };
+                btn.addEventListener('click', async () => { btn.disabled = true; if (msg) msg.innerHTML = window.LCNDA_UI.spinner('Lecture de ta généalogie…', {inline: true});
+                    try { const tr = await tree6(), r = await run(pane, tr); if (!r.rows.length) throw new Error(i18n('Rien trouvé dans l’arbre pour ce choix.')); put(r.rows, r.o || {}); }
+                    catch (e) { if (msg) msg.textContent = '⚠️ ' + (e.message || e); } finally { btn.disabled = false; } });
+                const box = pane.querySelector('[data-n6-dgo] [data-dgo-box]'), go2 = pane.querySelector('[data-n6-dgogo]'), O = DGO6();
+                if (!box || !go2 || !O) return;
+                const cfg = {...dgoCfg, kind: dgo.kind}; O.bind(box, {cfg});
+                go2.addEventListener('click', async () => { if (!O.check(box)) return; O.setCurrent?.(box); const q = O.read(box); go2.disabled = true;
+                    if (msg) msg.innerHTML = window.LCNDA_UI.spinner('Lecture de ta généalogie…', {inline: true});
+                    try { const res = await O.count(q); if (res?.error) throw new Error(res.error); const rows = dgo.toRows(res, q); if (!rows.length) throw new Error(i18n('Rien trouvé dans l’arbre pour ce choix.'));
+                        put(rows, {title: str(O.summary(q, {...cfg, source: ''}), 90) || i18n('Compté dans ma base')}); }
+                    catch (e) { if (msg) msg.textContent = '⚠️ ' + (e.message || e); } finally { go2.disabled = false; } }); }};
+    }
+    /** la réponse de « Compter dans ma base » → [[nom, chiffre]] (une seule série : la dernière, souvent le calcul) */
+    const dgoPairs = res => { const names = res?.series || [], pick = res?.multi ? Math.max(0, names.length - 1) : -1;
+        return (res?.rows || []).map(r => [str(r.label, 60), Number(pick >= 0 ? r.values?.[pick] : r.value)]).filter(([l, v]) => l && Number.isFinite(v)); };
+
+    /* ─── 🧠 La carte mentale : branches et feuilles ─── */
+    const MM_BY = [['kids', 'Sa descendance : enfants → petits-enfants → …'], ['ancgen', 'Ses ancêtres, génération par génération'], ['side', 'Ses ancêtres par lignée (côté père, côté mère)'],
+        ['occ', 'Les métiers'], ['bplace', 'Les communes de naissance'], ['mplace', 'Les communes de mariage'], ['dplace', 'Les communes de décès'], ['county', 'Les départements'], ['country', 'Les pays'],
+        ['last', 'Les noms de famille'], ['first', 'Les prénoms'], ['century', 'Les siècles de naissance'], ['spouses', 'Ses conjoints et leurs enfants'], ['siblings', 'Ses frères et sœurs et leurs familles'],
+        ['docs', 'Ses sources et documents, par sorte'], ['events', 'Les événements de sa vie, par sorte'], ['moves', 'Les migrations (d’où → vers où)'], ['religion', 'Les religions et confessions'], ['cause', 'Les causes de décès']];
+    const MM_AMONG = new Set(['occ', 'bplace', 'mplace', 'dplace', 'county', 'country', 'last', 'first', 'century', 'moves', 'religion', 'cause']);
+    const SRC6 = {archive: 'Sources : archives', internet: 'Sources : internet', book: 'Sources : livres et registres', testimony: 'Sources : témoignages', other: 'Sources : autres'};
+    const MEDIA6 = {image: 'Photos et images', photo: 'Photos et images', document: 'Documents', audio: 'Enregistrements', video: 'Vidéos', other: 'Autres médias'};
+    function leaf6(tr, p, how) {
+        if (how === 'dates') return life(p) ? `${nm(p)} (${life(p)})` : nm(p);
+        if (how === 'occ') return p.occ ? `${nm(p)} — ${p.occ}` : nm(p);
+        if (how === 'place') { const c = commune6(tr, p.bplace) || commune6(tr, p.dplace); return c ? `${nm(p)} — ${c}` : nm(p); }
+        return nm(p);
+    }
+    /** les lignes {branch, leaf} : tri, « Autres », au plus 16 branches et 12 feuilles chacune (ce que le dessin montre) */
+    function shape6(items, {sort = '', min = 0, max = 16, count = false} = {}) {
+        const by = new Map(); items.forEach(it => { if (!it.b) return; if (!by.has(it.b)) by.set(it.b, []); by.get(it.b).push(it); });
+        let B = [...by].map(([b, list]) => ({b, list, y: Math.min(...list.map(x => x.y || 9999))}));
+        if (sort === 'az') B.sort((a, b) => a.b.localeCompare(b.b, 'fr', {numeric: true}));
+        else if (sort === 'n') B.sort((a, b) => b.list.length - a.list.length || a.b.localeCompare(b.b, 'fr'));
+        else if (sort === 'date') B.sort((a, b) => a.y - b.y || a.b.localeCompare(b.b, 'fr'));
+        const other = i18n('Autres'); let rest = [];
+        if (min > 1) { rest = B.filter(x => x.list.length < min); B = B.filter(x => x.list.length >= min); }
+        if (B.length + (rest.length ? 1 : 0) > max) { rest = [...B.slice(max - 1), ...rest]; B = B.slice(0, max - 1); }
+        if (rest.length) B.push({b: other, list: rest.flatMap(x => x.list.map(it => ({...it, leaf: count ? it.leaf : `${x.b} : ${it.leaf}`, _from: x.b}))), other: rest.length});
+        const rows = [];
+        B.forEach(x => {
+            if (count) { if (x.other) rows.push({branch: x.b, leaf: i18n('{n} groupes, {k} en tout', {n: String(x.other), k: String(x.list.length)})}); else rows.push({branch: x.b, leaf: String(x.list.length)}); return; }
+            let L = x.list; if (sort === 'date') L = [...L].sort((a, b) => (a.y || 9999) - (b.y || 9999)); else if (sort === 'az') L = [...L].sort((a, b) => String(a.leaf).localeCompare(String(b.leaf), 'fr'));
+            const shown = L.length > 12 ? L.slice(0, 11) : L; shown.forEach(it => rows.push({branch: x.b, leaf: it.leaf || '—'}));
+            if (L.length > 12) rows.push({branch: x.b, leaf: i18n('… et {n} de plus', {n: String(L.length - 11)})});
+        });
+        return rows;
+    }
+    async function mindRun(pane, tr) {
+        const p = root6(pane, tr); if (!p) return {rows: []};
+        const by = v6(pane, 'by') || 'kids', G = Number(v6(pane, 'gens')) || 3, how = v6(pane, 'leaf') || 'name', keep = keepOf(pane), who = v6(pane, 'among') || 'anc', I = idx6(tr);
+        const lf = q => leaf6(tr, q, how), it = (b, q, extra = {}) => ({b, leaf: lf(q), y: q.by || q.dy || 0, ...extra});
+        let items = [];
+        if (by === 'kids') {
+            const D = desc6(tr, p, G), top = new Map(); D.forEach(x => { top.set(x.p.id, x.gen === 1 ? x.p.id : top.get(x.from)); });
+            D.filter(x => x.gen === 1 && keep(x.p)).forEach(x => { const b = nm(x.p), under = D.filter(y => y.gen > 1 && top.get(y.p.id) === x.p.id && keep(y.p));
+                if (!under.length) items.push({b, leaf: how === 'name' ? (life(x.p) || '—') : lf(x.p), y: x.p.by || 0});
+                under.forEach(y => items.push({b, leaf: (y.gen > 2 ? '·'.repeat(y.gen - 2) + ' ' : '') + lf(y.p), y: y.p.by || 0, gen: y.gen})); });
+        } else if (by === 'ancgen') anc6(tr, p, G).filter(x => keep(x.p)).forEach(x => items.push(it(genUp(x.gen), x.p, {g: x.gen})));
+        else if (by === 'side') anc6(tr, p, G).filter(x => keep(x.p)).forEach(x => items.push(it(x.side === 'pat' ? i18n('Côté père') : i18n('Côté mère'), x.p)));
+        else if (by === 'spouses') (I.fams.get(p.id) || []).forEach(f => { const sp = tr.byId.get(f.a === p.id ? f.b : f.a);
+            if (sp && !keep(sp)) return; const b = (sp ? nm(sp) : i18n('Conjoint inconnu')) + (f.my ? ` ∞ ${f.my}` : ''), kids = (f.children || []).map(id => tr.byId.get(id)).filter(keep);
+            if (!kids.length) items.push({b, leaf: i18n('Pas d’enfant connu'), y: f.my || 0}); kids.forEach(k => items.push(it(b, k))); });
+        else if (by === 'siblings') { const sibs = [...new Set((I.childOf.get(p.id) || []).flatMap(f => f.children || []))].filter(id => id !== p.id).map(id => tr.byId.get(id)).filter(keep);
+            sibs.forEach(s => { const b = nm(s); let n = 0;
+                (I.fams.get(s.id) || []).forEach(f => { const sp = tr.byId.get(f.a === s.id ? f.b : f.a); if (sp && keep(sp)) { items.push({b, leaf: `∞ ${lf(sp)}`, y: f.my || sp.by || 0}); n++; }
+                    (f.children || []).map(id => tr.byId.get(id)).filter(keep).forEach(k => { items.push(it(b, k)); n++; }); });
+                if (!n) items.push({b, leaf: life(s) || '—', y: s.by || 0}); }); }
+        else if (by === 'events') { const fams = (I.fams.get(p.id) || []).map(f => f.id), evs = [...(I.evP.get(p.id) || []), ...fams.flatMap(id => I.evF.get(id) || [])];
+            evs.forEach(e => { const c = commune6(tr, e.place); items.push({b: str(e.label || e.tag, 40), leaf: [e.y || '?', c, e.what && e.what !== e.label ? str(e.what, 40) : ''].filter(Boolean).join(' — '), y: e.y || 0}); }); }
+        else if (by === 'docs') { if (!keep(p)) return {rows: []}; const r = await APP().api('diagram_branches', {what: 'docs', person: p.id});
+            (r.rows || []).forEach(d => items.push({b: i18n(d.t === 'source' ? SRC6[d.k] || SRC6.other : MEDIA6[d.k] || MEDIA6.other), leaf: str(d.leaf, 60), y: 0})); }
+        else if (MM_AMONG.has(by)) {
+            const L = among6(tr, p, who, G).filter(x => keep(x.p));
+            if (by === 'moves') L.forEach(x => { const a = commune6(tr, x.p.bplace), b = commune6(tr, x.p.dplace); if (a && b && a !== b) items.push(it(`${a} → ${b}`, x.p)); });
+            else { const f = KEY6.get(by)?.[2]; if (f) L.forEach(x => { const k = f(x.p, tr); if (k) items.push(it(str(k, 50), x.p)); }); }
+        }
+        const rows = shape6(items, {sort: v6(pane, 'sort'), min: Number(v6(pane, 'min')) || 0, max: Number(v6(pane, 'max')) || 16, count: how === 'count'});
+        const label = i18n((MM_BY.find(b => b[0] === by) || MM_BY[0])[1]), whoL = MM_AMONG.has(by) ? i18n((AMONG.find(a => a[0] === who) || AMONG[0])[1]).toLowerCase() : '';
+        return {rows, o: {title: MM_AMONG.has(by) && who === 'all' ? label : whoL ? i18n('{what} — {who} de {name}', {what: label, who: whoL, name: nm(p)}) : i18n('{what} — {name}', {what: label, name: nm(p)}), center: nm(p)}};
+    }
+
+    /* ─── 🎯 🫧 Le classement : ce qu'on compte, parmi qui, combien, « Autres », % ─── */
+    const RANK_AMONG = [['all', 'Toute ma base'], ...AMONG.filter(a => a[0] !== 'all')];
+    function rankRun(pane, tr, kind) {
+        const by = KEY6.get(v6(pane, 'by')) || KEYS6[0], n = Number(v6(pane, 'n')) || 10, who = v6(pane, 'among') || 'all', keep = keepOf(pane), G = Number(v6(pane, 'gens')) || 10;
+        const p = who === 'all' ? null : root6(pane, tr); if (who !== 'all' && !p) return {rows: []};
+        const L = among6(tr, p, who, G).map(x => x.p).filter(keep);
+        let list = count6(L, q => str(by[2](q, tr), 60));
+        if (v6(pane, 'sort') === 'az') list = [...list].sort((a, b) => String(a[0]).localeCompare(String(b[0]), 'fr', {numeric: true}));
+        const rest = list.slice(n); list = list.slice(0, n);
+        if (rest.length && v6(pane, 'others') === '1') list.push([i18n('Autres'), rest.reduce((t, e) => t + e[1], 0)]);
+        const pct = v6(pane, 'unit') === 'pct', tot = list.reduce((t, e) => t + e[1], 0) || 1;
+        const val = v => (pct ? Math.round(v / tot * 1000) / 10 : v);
+        const grpK = KEY6.get(v6(pane, 'group')), grpOf = grpK ? (() => { const m = new Map(); L.forEach(q => { const k = str(by[2](q, tr), 60), g = str(grpK[2](q, tr), 40); if (!k || !g) return; const e = m.get(k) || new Map(); e.set(g, (e.get(g) || 0) + 1); m.set(k, e); });
+            return k => { const e = m.get(k); return e ? [...e].sort((a, b) => b[1] - a[1])[0][0] : ''; }; })() : () => '';
+        const whoL = who === 'all' ? '' : ' — ' + i18n('{who} de {name}', {who: i18n((AMONG.find(a => a[0] === who) || AMONG[0])[1]).toLowerCase(), name: nm(p)});
+        const rows = list.map(([label, value]) => (kind === 'circlepack' ? {label, value: val(value), group: grpOf(label)} : {label, value: val(value)}));
+        return {rows, o: {title: i18n(by[1]) + whoL, ...(kind === 'radialbar' ? {unit: pct ? '%' : i18n('fiches')} : {})}};
+    }
+    const RANK_FIELDS = (kind, def) => sel6('by', 'Classer', KEYS6.map(b => [b[0], b[1]]), def) + sel6('among', 'Parmi', RANK_AMONG, 'all') + GENS6(10)
+        + sel6('n', 'Combien', [[5, '5'], [8, '8'], [10, '10'], [15, '15'], [20, '20'], [30, '30'], [40, '40']], kind === 'circlepack' ? 15 : 10)
+        + sel6('others', 'Le reste', [['', 'Laissé de côté'], ['1', 'Additionné dans « Autres »']], '') + sel6('sort', 'Ordre', [['', 'Du plus grand au plus petit'], ['az', 'A → Z']], '')
+        + sel6('unit', 'Chiffre', [['', 'Nombre de fiches'], ['pct', 'Part en %']], '') + ALIVE6
+        + (kind === 'circlepack' ? sel6('group', 'Couleur des bulles', [['', 'Une seule (pas de groupe)'], ['century', 'Le siècle le plus fréquent'], ['gender', 'Hommes ou femmes'], ['county', 'Le département le plus fréquent'], ['country', 'Le pays le plus fréquent']], '') : '');
+
+    /* ─── ⭕ Les anneaux : où j'en suis ─── */
+    const RINGS_BY = [['gens', 'Les ancêtres trouvés, génération par génération'], ['side', 'Les ancêtres trouvés, côté père et côté mère'], ['dates', 'Ancêtres avec une date de naissance, par génération'],
+        ['places', 'Ancêtres avec un lieu de naissance, par génération'], ['deaths', 'Ancêtres avec une date de décès, par génération'], ['occ', 'Ancêtres avec un métier, par génération'],
+        ['parents', 'Ancêtres dont les deux parents sont connus, par génération'], ['portraits', 'Ancêtres avec un portrait, par génération'], ['facts', 'Les fiches complètes (dates, lieux, métier, mariage, portrait)'],
+        ['descgen', 'Descendants avec une date de naissance, par génération']];
+    const HAS6 = {dates: p => !!p.by, places: p => !!p.bplace, deaths: p => !!p.dy, occ: p => !!p.occ, parents: p => !!(p.father && p.mother), portraits: p => !!p.portrait};
+    function ringsRun(pane, tr) {
+        const by = v6(pane, 'by') || 'gens', G = Math.min(10, Number(v6(pane, 'gens')) || 5), keep = keepOf(pane);
+        if (by === 'facts') { const who = v6(pane, 'among') || 'all', p = root6(pane, tr), all = among6(tr, p, who, G).map(x => x.p).filter(keep), dead = all.filter(q => !q.living), I = idx6(tr), n = all.length;
+            const rows = [['Date de naissance', all.filter(q => q.by).length, n], ['Lieu de naissance', all.filter(q => q.bplace).length, n], ['Date de décès (personnes décédées)', dead.filter(q => q.dy).length, dead.length],
+                ['Lieu de décès (personnes décédées)', dead.filter(q => q.dplace).length, dead.length], ['Métier', all.filter(q => q.occ).length, n], ['Mariage daté', all.filter(q => (I.fams.get(q.id) || []).some(f => f.my)).length, n],
+                ['Les deux parents connus', all.filter(q => q.father && q.mother).length, n], ['Portrait', all.filter(q => q.portrait).length, n]].filter(r => r[2]).map(([label, value, goal]) => ({label: i18n(label), value, goal}));
+            return {rows, o: {title: who === 'all' ? i18n('Mes fiches complètes') : i18n('Les fiches complètes : {who} de {name}', {who: i18n((AMONG.find(a => a[0] === who) || AMONG[0])[1]).toLowerCase(), name: nm(p)})}}; }
+        const p = root6(pane, tr); if (!p) return {rows: []};
+        if (by === 'descgen') { const D = desc6(tr, p, G).filter(x => keep(x.p)), gs = [...new Set(D.map(x => x.gen))].sort((a, b) => a - b);
+            return {rows: gs.map(g => { const L = D.filter(x => x.gen === g); return {label: genDown(g), value: L.filter(x => x.p.by).length, goal: L.length}; }), o: {title: i18n('Les descendants de {name} : dates de naissance', {name: nm(p)})}}; }
+        const a = anc6(tr, p, G).filter(x => keep(x.p)), rows = [];
+        for (let g = 1; g <= G; g++) { const L = a.filter(x => x.gen === g);
+            if (by === 'gens') rows.push({label: genUp(g), value: L.length, goal: 2 ** g});
+            else if (by === 'side') ['pat', 'mat'].forEach(sd => rows.push({label: `${genUp(g)} — ${sd === 'pat' ? i18n('côté père') : i18n('côté mère')}`, value: L.filter(x => x.side === sd).length, goal: 2 ** (g - 1)}));
+            else if (L.length) rows.push({label: genUp(g), value: L.filter(x => HAS6[by]?.(x.p)).length, goal: L.length}); }
+        return {rows: rows.slice(0, 12), o: {title: i18n('{what} — {name}', {what: i18n((RINGS_BY.find(b => b[0] === by) || RINGS_BY[0])[1]), name: nm(p)})}};
+    }
+
+    /* ─── 📅 Les vies côte à côte ─── */
+    const GANTT_WHO = [['anc', 'Ses ancêtres directs'], ['desc', 'Ses descendants'], ['both', 'Ses ancêtres et ses descendants'], ['pat', 'Ses ancêtres côté père'], ['mat', 'Ses ancêtres côté mère'],
+        ['fam', 'Sa famille proche (parents, frères et sœurs, conjoints, enfants)'], ['surname', 'Les personnes de son nom de famille'], ['born', 'Les personnes nées dans sa commune'], ['all', 'Toute ma base (les 400 plus anciennes)']];
+    function ganttRun(pane, tr) {
+        const p = root6(pane, tr); if (!p) return {rows: []};
+        const who = v6(pane, 'who') || 'anc', G = Number(v6(pane, 'gens')) || 3, now = new Date().getFullYear(), keep = keepOf(pane), grp = v6(pane, 'group') || 'gen', lab = v6(pane, 'label') || 'occ';
+        let list;
+        if (who === 'surname') list = tr.people.filter(q => p.last && q.last === p.last).map(q => ({p: q, gen: 0}));
+        else if (who === 'born') { const c = commune6(tr, p.bplace); list = c ? tr.people.filter(q => commune6(tr, q.bplace) === c).map(q => ({p: q, gen: 0})) : []; }
+        else list = among6(tr, p, who, G);
+        if (!list.some(x => x.p.id === p.id)) list = [{p, gen: 0, rel: i18n('La personne')}, ...list];
+        list = list.filter(x => x.p.by && keep(x.p));
+        const groupOf = x => { if (grp === 'none') return ''; if (grp === 'gen') return x.p.id === p.id ? i18n('La personne') : x.rel || (x.gen > 0 ? genUp(x.gen) : x.gen < 0 ? genDown(-x.gen) : '');
+            if (grp === 'side') return x.side === 'pat' ? i18n('Côté père') : x.side === 'mat' ? i18n('Côté mère') : x.gen < 0 ? i18n('Descendants') : i18n('Autres');
+            const f = KEY6.get(grp === 'place' ? 'bplace' : grp)?.[2]; return f ? str(f(x.p, tr), 40) || i18n('Inconnu') : ''; };
+        const sort = v6(pane, 'sort');
+        if (sort === 'birth' || who === 'all' || who === 'surname' || who === 'born') list.sort((a, b) => a.p.by - b.p.by);
+        else if (sort === 'name') list.sort((a, b) => nm(a.p).localeCompare(nm(b.p), 'fr'));
+        else if (sort === 'long') list.sort((a, b) => ((b.p.dy || now) - b.p.by) - ((a.p.dy || now) - a.p.by));
+        const text = q => { const extra = lab === 'occ' ? q.occ : lab === 'place' ? commune6(tr, q.bplace) : lab === 'dates' ? life(q) : ''; return `${nm(q)}${extra ? ` (${extra})` : ''}`; };
+        const rows = list.slice(0, 400).map(x => ({task: text(x.p), group: groupOf(x), start: String(x.p.by), end: String(x.p.dy || (x.p.living ? now : x.p.by + 1)), done: x.p.dy || x.p.living ? 100 : 0}));
+        return {rows, o: {title: i18n('Les vies autour de {name}', {name: nm(p)})}};
+    }
+
+    /* ─── ⏳ Le sablier ─── */
+    function hourRun(pane, tr) {
+        const p = root6(pane, tr); if (!p) return {rows: []};
+        const keep = keepOf(pane), val = v6(pane, 'value') || 'age', note = v6(pane, 'note'), kidsN = q => kidsN6(tr, q);
+        const value = q => (val === 'age' ? (q.by && q.dy && q.dy >= q.by ? String(q.dy - q.by) : '') : val === 'birth' ? (q.by ? String(q.by) : '') : val === 'kids' ? (kidsN(q) ? String(kidsN(q)) : '') : '');
+        const noteOf = q => [note === 'occ' || note === 'both' ? q.occ : '', note === 'place' || note === 'both' ? commune6(tr, q.bplace) : ''].filter(Boolean).join(' — ');
+        const row = (q, extra) => ({name: nm(q), dates: life(q), value: value(q), ...(note ? {note: noteOf(q)} : {}), ...extra});
+        // les ascendants avec leur numéro Sosa (père = 2 s, mère = 2 s + 1), chacun à sa première place
+        const up = [], seen = new Set([p.id]); let cur = [[p.id, 1]]; const G1 = Number(v6(pane, 'up')) || 2;
+        for (let g = 1; g <= G1 && cur.length; g++) { const nx = []; cur.forEach(([id, s0]) => { const q = tr.byId.get(id); [[q?.father, 2 * s0], [q?.mother, 2 * s0 + 1]].forEach(([a, s1]) => { if (!a || seen.has(a) || !tr.byId.get(a)) return; seen.add(a); const x = tr.byId.get(a); if (!keep(x)) return; up.push(row(x, {gen: -g, sosa: s1})); nx.push([a, s1]); }); }); cur = nx; }
+        const down = [], seenD = new Set([p.id]); let curD = [p]; const G2 = Number(v6(pane, 'down')) || 2;
+        for (let g = 1; g <= G2 && curD.length; g++) { const nx = []; curD.forEach(par => (tr.kids.get(par.id) || []).forEach(k => { if (seenD.has(k) || !tr.byId.get(k)) return; seenD.add(k); const x = tr.byId.get(k); if (!keep(x)) return; down.push(row(x, {gen: g, parent: nm(par)})); nx.push(x); })); curD = nx; }
+        const shape = v6(pane, 'shape');
+        return {rows: [...up, row(p, {gen: 0}), ...down], o: {title: i18n('Le sablier de {name}', {name: nm(p)}), ...(shape ? {shape} : {}), ...(shape === 'fans' && val !== 'none' && v6(pane, 'color') === 'value' ? {fanColor: 'value'} : {})}};
+    }
+
     const FROM6 = {
-        hourglass: app6('⏳ Le sablier de quelqu’un de mon arbre', 'Ses ancêtres au-dessus (place Sosa), ses descendants au-dessous (sous leur parent) ; le chiffre : l’âge au décès.',
-            sel6('up', 'Générations au-dessus', [[1, '1 (parents)'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6']], 2) + sel6('down', 'Générations au-dessous', [[1, '1 (enfants)'], [2, '2'], [3, '3'], [4, '4'], [5, '5']], 2) + sel6('shape', 'Forme', [['', 'Cases'], ['fans', 'Deux éventails']], ''),
-            (pane, tr) => { const p = root6(pane, tr); if (!p) return {rows: []};
-                const age = q => (q.by && q.dy && q.dy >= q.by ? String(q.dy - q.by) : '');
-                // les ascendants avec leur numéro Sosa (père = 2 s, mère = 2 s + 1), chacun à sa première place
-                const up = [], seen = new Set([p.id]); let cur = [[p.id, 1]]; const G1 = Number(v6(pane, 'up')) || 2;
-                for (let g = 1; g <= G1 && cur.length; g++) { const nx = []; cur.forEach(([id, s0]) => { const q = tr.byId.get(id); [[q?.father, 2 * s0], [q?.mother, 2 * s0 + 1]].forEach(([a, s1]) => { if (!a || seen.has(a) || !tr.byId.get(a)) return; seen.add(a); const x = tr.byId.get(a); up.push({name: nm(x), gen: -g, dates: life(x), sosa: s1, value: age(x)}); nx.push([a, s1]); }); }); cur = nx; }
-                const down = [], seenD = new Set([p.id]); let curD = [p]; const G2 = Number(v6(pane, 'down')) || 2;
-                for (let g = 1; g <= G2 && curD.length; g++) { const nx = []; curD.forEach(par => (tr.kids.get(par.id) || []).forEach(k => { if (seenD.has(k) || !tr.byId.get(k)) return; seenD.add(k); const x = tr.byId.get(k); down.push({name: nm(x), gen: g, dates: life(x), parent: nm(par), value: age(x)}); nx.push(x); })); curD = nx; }
-                const shape = v6(pane, 'shape');
-                return {rows: [...up, {name: nm(p), gen: 0, dates: life(p), value: age(p)}, ...down], o: {title: i18n('Le sablier de {name}', {name: nm(p)}), ...(shape ? {shape} : {})}}; }),
-        gantt: app6('📅 Les vies côte à côte', 'Une barre par personne, de sa naissance à son décès (ou à aujourd’hui).',
-            sel6('who', 'Qui', [['anc', 'Ses ancêtres directs'], ['fam', 'Sa famille proche (parents, frères et sœurs, enfants)'], ['desc', 'Ses descendants']], 'anc') + sel6('gens', 'Générations', [[2, '2'], [3, '3'], [4, '4'], [5, '5']], 3),
-            (pane, tr) => { const p = root6(pane, tr); if (!p) return {rows: []}; const who = v6(pane, 'who'), g = Number(v6(pane, 'gens')) || 3, now = new Date().getFullYear();
-                let list = who === 'desc' ? desc6(tr, p, g).map(x => ({p: x.p, group: GEN_DOWN[x.gen - 1] ? i18n(GEN_DOWN[x.gen - 1]) : i18n('Génération +{g}', {g: String(x.gen)})})) : who === 'fam' ? [] : anc6(tr, p, g).map(x => ({p: x.p, group: GEN_UP[x.gen - 1] ? i18n(GEN_UP[x.gen - 1]) : i18n('Génération {g}', {g: String(x.gen)})}));
-                if (who === 'fam') { const add = (q, group) => { if (q && !list.some(x => x.p.id === q.id)) list.push({p: q, group}); };
-                    [p.father, p.mother].forEach(id => add(tr.byId.get(id), i18n('Parents')));
-                    (tr.families || []).filter(f => f.children?.includes(p.id)).forEach(f => f.children.forEach(id => id !== p.id && add(tr.byId.get(id), i18n('Frères et sœurs'))));
-                    (tr.kids.get(p.id) || []).forEach(id => add(tr.byId.get(id), i18n('Enfants'))); }
-                list = [{p, group: i18n('La personne')}, ...list];
-                const rows = list.filter(x => x.p.by).map(x => ({task: `${nm(x.p)}${x.p.occ ? ` (${x.p.occ})` : ''}`, group: x.group, start: String(x.p.by), end: String(x.p.dy || (x.p.living ? now : x.p.by + 1)), done: x.p.dy || x.p.living ? 100 : 0}));
-                return {rows, o: {title: i18n('Les vies autour de {name}', {name: nm(p)})}}; }),
-        mindmap: app6('🧠 Une personne et ses branches', 'Au centre la personne ; autour, ses enfants (et leurs enfants), ou les métiers et les communes de ses ancêtres.',
-            sel6('by', 'Les branches', [['kids', 'Ses enfants, et leurs enfants'], ['occ', 'Les métiers de ses ancêtres'], ['place', 'Les communes de naissance de ses ancêtres']], 'kids'),
-            (pane, tr) => { const p = root6(pane, tr); if (!p) return {rows: []}; const by = v6(pane, 'by'); let rows = [];
-                if (by === 'kids') (tr.kids.get(p.id) || []).forEach(k => { const c = tr.byId.get(k); if (!c) return; const gk = (tr.kids.get(k) || []).map(x => tr.byId.get(x)).filter(Boolean); rows.push(...(gk.length ? gk.map(g => ({branch: nm(c), leaf: nm(g)})) : [{branch: nm(c), leaf: life(c) || '—'}])); });
-                else { const key = by === 'occ' ? q => q.occ : q => (q.bplace && tr.places[q.bplace] ? tr.places[q.bplace].name.split(',')[0] : ''); anc6(tr, p, 6).forEach(x => { const k = key(x.p); if (k) rows.push({branch: k, leaf: nm(x.p)}); }); }
-                return {rows, o: {title: by === 'kids' ? i18n('La descendance de {name}', {name: nm(p)}) : by === 'occ' ? i18n('Les métiers des ancêtres de {name}', {name: nm(p)}) : i18n('D’où viennent les ancêtres de {name}', {name: nm(p)}), center: nm(p)}}; }),
-        radialbar: app6('🎯 Un classement de mon arbre', 'Les plus fréquents dans toute la base, en barres autour d’un cercle.', sel6('by', 'Classer', BYS.map(b => [b[0], b[1]]), 'first') + sel6('n', 'Combien', N_OPTS, 10),
-            (pane, tr) => { const {by, list} = ranked(pane, tr); return {rows: list.map(([label, value]) => ({label, value})), o: {title: i18n(by[1]), unit: i18n('fiches')}}; }, {person: false}),
-        circlepack: app6('🫧 Les bulles de mon arbre', 'Une bulle par nom, métier ou commune : plus il y a de fiches, plus elle est grosse.', sel6('by', 'Les bulles', BYS.filter(b => b[0] !== 'century').map(b => [b[0], b[1]]), 'last') + sel6('n', 'Combien', N_OPTS, 15),
-            (pane, tr) => { const {by, list} = ranked(pane, tr); return {rows: list.map(([label, value]) => ({label, value, group: ''})), o: {title: i18n(by[1])}}; }, {person: false}),
-        rings: app6('⭕ Où j’en suis dans mon arbre', 'Un anneau par objectif : plein, c’est fini.', sel6('by', 'Les objectifs', [['gens', 'Les ancêtres trouvés, génération par génération'], ['facts', 'Les fiches complètes (dates, lieux, métier)']], 'gens'),
-            (pane, tr) => { const by = v6(pane, 'by');
-                if (by === 'facts') { const all = tr.people, dead = all.filter(p => !p.living), n = all.length;
-                    return {rows: [['Date de naissance', all.filter(p => p.by).length, n], ['Lieu de naissance', all.filter(p => p.bplace).length, n], ['Date de décès (personnes décédées)', dead.filter(p => p.dy).length, dead.length], ['Métier', all.filter(p => p.occ).length, n]].filter(r => r[2]).map(([label, value, goal]) => ({label: i18n(label), value, goal})), o: {title: i18n('Mes fiches complètes')}}; }
-                const p = root6(pane, tr); if (!p) return {rows: []}; const a = anc6(tr, p, 5);
-                return {rows: GEN_UP.slice(0, 5).map((label, i) => ({label: i18n(label), value: a.filter(x => x.gen === i + 1).length, goal: 2 ** (i + 1)})), o: {title: i18n('Les ancêtres de {name} : où j’en suis', {name: nm(p)})}}; }),
+        hourglass: app6('⏳ Le sablier de quelqu’un de mon arbre', 'Ses ancêtres au-dessus (place Sosa), ses descendants au-dessous (sous leur parent) ; le chiffre et la note se choisissent.',
+            sel6('up', 'Générations au-dessus', [[1, '1 (parents)'], ...N6(2, 8)], 2) + sel6('down', 'Générations au-dessous', [[1, '1 (enfants)'], ...N6(2, 8)], 2) + sel6('shape', 'Forme', [['', 'Cases'], ['fans', 'Deux éventails']], '')
+            + sel6('value', 'Le chiffre', [['age', 'L’âge au décès'], ['birth', 'L’année de naissance'], ['kids', 'Le nombre d’enfants'], ['none', 'Aucun']], 'age')
+            + sel6('color', 'Couleur des éventails', [['', 'Le côté (paternel, maternel)'], ['value', 'Le chiffre']], '')
+            + sel6('note', 'La note', [['', 'Aucune'], ['occ', 'Le métier'], ['place', 'La commune de naissance'], ['both', 'Le métier et la commune']], '') + ALIVE6,
+            hourRun),
+        gantt: app6('📅 Les vies côte à côte', 'Une barre par personne, de sa naissance à son décès (ou à aujourd’hui) ; qui, sur combien de générations, rangé comment.',
+            sel6('who', 'Qui', GANTT_WHO, 'anc') + GENS6(3)
+            + sel6('group', 'Les groupes (couleurs)', [['gen', 'La génération ou le lien'], ['side', 'Côté père, côté mère'], ['last', 'Le nom de famille'], ['century', 'Le siècle de naissance'], ['place', 'La commune de naissance'], ['occ', 'Le métier'], ['none', 'Aucun']], 'gen')
+            + sel6('label', 'Le nom des barres', [['occ', 'Nom et métier'], ['name', 'Nom seul'], ['place', 'Nom et commune de naissance'], ['dates', 'Nom et dates']], 'occ')
+            + sel6('sort', 'Ordre', [['', 'Par génération'], ['birth', 'Par date de naissance'], ['name', 'A → Z'], ['long', 'Les vies les plus longues d’abord']], '') + ALIVE6,
+            ganttRun),
+        mindmap: app6('🧠 Une personne et ses branches', 'Au centre la personne ; autour, ses branches : sa descendance, ses ancêtres, leurs métiers, leurs communes, ses conjoints, ses frères et sœurs, ses documents, les événements de sa vie…',
+            sel6('by', 'Les branches', MM_BY, 'kids') + sel6('among', 'Parmi (métiers, lieux, noms, siècles, migrations…)', AMONG, 'anc') + GENS6(3)
+            + sel6('leaf', 'Les feuilles', [['name', 'Le nom seul'], ['dates', 'Le nom et les dates'], ['occ', 'Le nom et le métier'], ['place', 'Le nom et le lieu'], ['count', 'Le nombre (une feuille par branche)']], 'name')
+            + sel6('sort', 'Trier les branches', [['', 'Dans l’ordre de l’arbre'], ['az', 'A → Z'], ['n', 'Par nombre (les plus grosses d’abord)'], ['date', 'Par date (les plus anciennes d’abord)']], '')
+            + sel6('min', 'Regrouper dans « Autres »', [[0, 'Non'], [2, 'Les branches d’une seule feuille'], [3, 'Moins de 3 feuilles'], [5, 'Moins de 5 feuilles']], 0)
+            + sel6('max', 'Au plus', [[6, '6 branches'], [8, '8 branches'], [12, '12 branches'], [16, '16 branches']], 16) + ALIVE6,
+            mindRun),
+        radialbar: app6('🎯 Un classement de mon arbre', 'Les plus fréquents, en barres autour d’un cercle : dans toute la base, ou parmi les ancêtres, les descendants, la famille de quelqu’un.', RANK_FIELDS('radialbar', 'first'),
+            (pane, tr) => rankRun(pane, tr, 'radialbar'), {dgo: {kind: 'radialbar', toRows: res => dgoPairs(res).map(([label, value]) => ({label, value}))}}),
+        circlepack: app6('🫧 Les bulles de mon arbre', 'Une bulle par nom, métier, commune, siècle… : plus il y a de fiches, plus elle est grosse ; la couleur peut montrer un deuxième critère.', RANK_FIELDS('circlepack', 'last'),
+            (pane, tr) => rankRun(pane, tr, 'circlepack'), {dgo: {kind: 'circlepack', toRows: res => dgoPairs(res).map(([label, value]) => ({label, value, group: ''}))}}),
+        rings: app6('⭕ Où j’en suis dans mon arbre', 'Un anneau par objectif : plein, c’est fini.', sel6('by', 'Les objectifs', RINGS_BY, 'gens') + GENS6(5) + sel6('among', 'Parmi (fiches complètes)', [['all', 'Toute ma base'], ...AMONG.filter(a => a[0] !== 'all')], 'all') + ALIVE6,
+            ringsRun, {dgo: {kind: 'rings', toRows: (res, q) => { const pr = dgoPairs(res).slice(0, 12), tot = q.unit === 'pct' ? 100 : pr.reduce((t, e) => t + Math.max(0, e[1]), 0); return tot > 0 ? pr.map(([label, value]) => ({label, value: Math.max(0, value), goal: tot})) : []; }}}),
     };
+    ext.diagramNouveauxApp = {mindRun, rankRun, ringsRun, ganttRun, hourRun, shape6, among6, anc6, desc6, KEYS6, MM_BY, RINGS_BY, GANTT_WHO, hidden6}; // pour les essais
 
     /* ═════════ Les sortes : tableaux, réglages ═════════ */
     const PALETTE = C('palette', 'Couleurs', 'select', {choices: Object.keys(R.PALETTES || {vive: 1}).map(k => [k, k.charAt(0).toUpperCase() + k.slice(1)])});

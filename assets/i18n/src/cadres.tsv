@@ -1,0 +1,66 @@
+fr ¦ en ¦ es ¦ de ¦ it ¦ pt ¦ pl ¦ nl
+# 🖌 Cadres des blocs, widgets et sections (assets/js/heritage-cadres.js ; fiches, sections des fiches, tableau de bord, Atelier, livrets)
+Cadre — {t} ¦ Frame — {t} ¦ Marco — {t} ¦ Rahmen — {t} ¦ Cornice — {t} ¦ Moldura — {t} ¦ Ramka — {t} ¦ Kader — {t}
+Cadre : trait, couleur, coins ¦ Frame: line, colour, corners ¦ Marco: línea, color, esquinas ¦ Rahmen: Linie, Farbe, Ecken ¦ Cornice: linea, colore, angoli ¦ Moldura: linha, cor, cantos ¦ Ramka: linia, kolor, narożniki ¦ Kader: lijn, kleur, hoeken
+Le bloc ressemblera à ceci. ¦ The block will look like this. ¦ El bloque se verá así. ¦ So wird der Block aussehen. ¦ Il blocco apparirà così. ¦ O bloco vai ficar assim. ¦ Blok będzie wyglądał tak. ¦ Zo ziet het blok eruit.
+Style du trait ¦ Line style ¦ Estilo de la línea ¦ Linienart ¦ Stile della linea ¦ Estilo da linha ¦ Styl linii ¦ Lijnstijl
+Rondeur des coins ¦ Corner roundness ¦ Redondeo de las esquinas ¦ Eckenrundung ¦ Arrotondamento degli angoli ¦ Arredondamento dos cantos ¦ Zaokrąglenie narożników ¦ Afronding van de hoeken
+Ombre ¦ Shadow ¦ Sombra ¦ Schatten ¦ Ombra ¦ Sombra ¦ Cień ¦ Schaduw
+Comme maintenant ¦ As it is now ¦ Como ahora ¦ Wie jetzt ¦ Come adesso ¦ Como agora ¦ Jak teraz ¦ Zoals nu
+↺ Comme avant ¦ ↺ As before ¦ ↺ Como antes ¦ ↺ Wie vorher ¦ ↺ Come prima ¦ ↺ Como antes ¦ ↺ Jak wcześniej ¦ ↺ Zoals eerst
+Pour tous les blocs de cette page ¦ For all blocks on this page ¦ Para todos los bloques de esta página ¦ Für alle Blöcke dieser Seite ¦ Per tutti i blocchi di questa pagina ¦ Para todos os blocos desta página ¦ Dla wszystkich bloków tej strony ¦ Voor alle blokken op deze pagina
+Autre couleur… ¦ Other colour… ¦ Otro color… ¦ Andere Farbe… ¦ Altro colore… ¦ Outra cor… ¦ Inny kolor… ¦ Andere kleur…
+Sans fond ¦ No background ¦ Sin fondo ¦ Ohne Hintergrund ¦ Senza sfondo ¦ Sem fundo ¦ Bez tła ¦ Zonder achtergrond
+Coloré ¦ Coloured ¦ De color ¦ Farbig ¦ Colorato ¦ Colorido ¦ Kolorowy ¦ Gekleurd
+Bleu de l’app ¦ App blue ¦ Azul de la app ¦ App-Blau ¦ Blu dell’app ¦ Azul da app ¦ Niebieski aplikacji ¦ App-blauw
+Or vieilli ¦ Antique gold ¦ Oro envejecido ¦ Altgold ¦ Oro anticato ¦ Ouro envelhecido ¦ Stare złoto ¦ Oud goud
+Vert sapin ¦ Fir green ¦ Verde abeto ¦ Tannengrün ¦ Verde abete ¦ Verde-pinho ¦ Zieleń jodłowa ¦ Dennengroen
+Jaune d’or ¦ Golden yellow ¦ Amarillo dorado ¦ Goldgelb ¦ Giallo oro ¦ Amarelo-ouro ¦ Złotożółty ¦ Goudgeel
+trait {n} px ¦ {n} px line ¦ línea de {n} px ¦ Linie {n} px ¦ linea {n} px ¦ linha de {n} px ¦ linia {n} px ¦ lijn {n} px
+sans trait ¦ no line ¦ sin línea ¦ ohne Linie ¦ senza linea ¦ sem linha ¦ bez linii ¦ zonder lijn
+coins {n} px ¦ {n} px corners ¦ esquinas de {n} px ¦ Ecken {n} px ¦ angoli {n} px ¦ cantos de {n} px ¦ narożniki {n} px ¦ hoeken {n} px
+avec ombre ¦ with shadow ¦ con sombra ¦ mit Schatten ¦ con ombra ¦ com sombra ¦ z cieniem ¦ met schaduw
+sans ombre ¦ no shadow ¦ sin sombra ¦ ohne Schatten ¦ senza ombra ¦ sem sombra ¦ bez cienia ¦ zonder schaduw
+en-tête sans fond ¦ header without background ¦ encabezado sin fondo ¦ Kopfzeile ohne Hintergrund ¦ intestazione senza sfondo ¦ cabeçalho sem fundo ¦ nagłówek bez tła ¦ kop zonder achtergrond
+en-tête coloré ¦ coloured header ¦ encabezado de color ¦ farbige Kopfzeile ¦ intestazione colorata ¦ cabeçalho colorido ¦ kolorowy nagłówek ¦ gekleurde kop
+Cadre… ¦ Frame… ¦ Marco… ¦ Rahmen… ¦ Cornice… ¦ Moldura… ¦ Ramka… ¦ Kader…
+Cadre de « {nm} » changé ¦ Frame of “{nm}” changed ¦ Marco de «{nm}» cambiado ¦ Rahmen von „{nm}“ geändert ¦ Cornice di «{nm}» cambiata ¦ Moldura de «{nm}» alterada ¦ Zmieniono ramkę „{nm}” ¦ Kader van ‘{nm}’ gewijzigd
+# fiches (thématiques et des personnes) : sections encadrées
+Cadre autour de la section ¦ Frame around the section ¦ Marco alrededor de la sección ¦ Rahmen um den Abschnitt ¦ Cornice attorno alla sezione ¦ Moldura em volta da secção ¦ Ramka wokół sekcji ¦ Kader rond de sectie
+▣ Cadre autour : oui ¦ ▣ Frame around: yes ¦ ▣ Marco alrededor: sí ¦ ▣ Rahmen drumherum: ja ¦ ▣ Cornice attorno: sì ¦ ▣ Moldura em volta: sim ¦ ▣ Ramka wokół: tak ¦ ▣ Kader eromheen: ja
+▢ Cadre autour : non ¦ ▢ Frame around: no ¦ ▢ Marco alrededor: no ¦ ▢ Rahmen drumherum: nein ¦ ▢ Cornice attorno: no ¦ ▢ Moldura em volta: não ¦ ▢ Ramka wokół: nie ¦ ▢ Kader eromheen: nee
+Cadre autour de la section : oui ¦ Frame around the section: yes ¦ Marco alrededor de la sección: sí ¦ Rahmen um den Abschnitt: ja ¦ Cornice attorno alla sezione: sì ¦ Moldura em volta da secção: sim ¦ Ramka wokół sekcji: tak ¦ Kader rond de sectie: ja
+Cadre autour de la section : non (comme avant) ¦ Frame around the section: no (as before) ¦ Marco alrededor de la sección: no (como antes) ¦ Rahmen um den Abschnitt: nein (wie vorher) ¦ Cornice attorno alla sezione: no (come prima) ¦ Moldura em volta da secção: não (como antes) ¦ Ramka wokół sekcji: nie (jak wcześniej) ¦ Kader rond de sectie: nee (zoals eerst)
+Section vide : ajoute des blocs juste après l’intertitre. ¦ Empty section: add blocks right after the subheading. ¦ Sección vacía: añade bloques justo después del subtítulo. ¦ Leerer Abschnitt: Füge Blöcke direkt nach der Zwischenüberschrift hinzu. ¦ Sezione vuota: aggiungi blocchi subito dopo il sottotitolo. ¦ Secção vazia: adiciona blocos logo a seguir ao subtítulo. ¦ Pusta sekcja: dodaj bloki zaraz po śródtytule. ¦ Lege sectie: voeg blokken toe direct na de tussenkop.
+Section « {nm} » encadrée ¦ Section “{nm}” framed ¦ Sección «{nm}» enmarcada ¦ Abschnitt „{nm}“ eingerahmt ¦ Sezione «{nm}» incorniciata ¦ Secção «{nm}» emoldurada ¦ Sekcja „{nm}” w ramce ¦ Sectie ‘{nm}’ omkaderd
+Section « {nm} » sans cadre autour ¦ Section “{nm}” without a frame ¦ Sección «{nm}» sin marco ¦ Abschnitt „{nm}“ ohne Rahmen ¦ Sezione «{nm}» senza cornice ¦ Secção «{nm}» sem moldura ¦ Sekcja „{nm}” bez ramki ¦ Sectie ‘{nm}’ zonder kader
+Régler le cadre de la section… ¦ Set the section frame… ¦ Ajustar el marco de la sección… ¦ Rahmen des Abschnitts einstellen… ¦ Regola la cornice della sezione… ¦ Ajustar a moldura da secção… ¦ Ustaw ramkę sekcji… ¦ Kader van de sectie instellen…
+Cadre d’un bloc ▸ ¦ Frame of a block ▸ ¦ Marco de un bloque ▸ ¦ Rahmen eines Blocks ▸ ¦ Cornice di un blocco ▸ ¦ Moldura de um bloco ▸ ¦ Ramka bloku ▸ ¦ Kader van een blok ▸
+Cadre d’un bloc ¦ Frame of a block ¦ Marco de un bloque ¦ Rahmen eines Blocks ¦ Cornice di un blocco ¦ Moldura de um bloco ¦ Ramka bloku ¦ Kader van een blok
+Cadre de tous les blocs… ¦ Frame of all blocks… ¦ Marco de todos los bloques… ¦ Rahmen aller Blöcke… ¦ Cornice di tutti i blocchi… ¦ Moldura de todos os blocos… ¦ Ramka wszystkich bloków… ¦ Kader van alle blokken…
+🖌 Cadre de tous les blocs… ¦ 🖌 Frame of all blocks… ¦ 🖌 Marco de todos los bloques… ¦ 🖌 Rahmen aller Blöcke… ¦ 🖌 Cornice di tutti i blocchi… ¦ 🖌 Moldura de todos os blocos… ¦ 🖌 Ramka wszystkich bloków… ¦ 🖌 Kader van alle blokken…
+tous les blocs de la fiche ¦ all blocks of the record ¦ todos los bloques de la ficha ¦ alle Blöcke des Eintrags ¦ tutti i blocchi della scheda ¦ todos os blocos da ficha ¦ wszystkie bloki karty ¦ alle blokken van het profiel
+Tous les blocs de la fiche ont ce cadre ¦ All blocks of the record have this frame ¦ Todos los bloques de la ficha tienen este marco ¦ Alle Blöcke des Eintrags haben diesen Rahmen ¦ Tutti i blocchi della scheda hanno questa cornice ¦ Todos os blocos da ficha têm esta moldura ¦ Wszystkie bloki karty mają tę ramkę ¦ Alle blokken van het profiel hebben dit kader
+Cadre de tous les blocs changé ¦ Frame of all blocks changed ¦ Marco de todos los bloques cambiado ¦ Rahmen aller Blöcke geändert ¦ Cornice di tutti i blocchi cambiata ¦ Moldura de todos os blocos alterada ¦ Zmieniono ramkę wszystkich bloków ¦ Kader van alle blokken gewijzigd
+# tableau de bord et Atelier
+Cadre de l’ensemble ¦ Frame of the group ¦ Marco del conjunto ¦ Rahmen der Gruppe ¦ Cornice del gruppo ¦ Moldura do conjunto ¦ Ramka zestawu ¦ Kader van de groep
+Cadre de tous les widgets de la page… ¦ Frame of all widgets on the page… ¦ Marco de todos los widgets de la página… ¦ Rahmen aller Widgets der Seite… ¦ Cornice di tutti i widget della pagina… ¦ Moldura de todos os widgets da página… ¦ Ramka wszystkich widżetów strony… ¦ Kader van alle widgets op de pagina…
+🖌 Cadre de tous les widgets… ¦ 🖌 Frame of all widgets… ¦ 🖌 Marco de todos los widgets… ¦ 🖌 Rahmen aller Widgets… ¦ 🖌 Cornice di tutti i widget… ¦ 🖌 Moldura de todos os widgets… ¦ 🖌 Ramka wszystkich widżetów… ¦ 🖌 Kader van alle widgets…
+tous les widgets de la page ¦ all widgets on the page ¦ todos los widgets de la página ¦ alle Widgets der Seite ¦ tutti i widget della pagina ¦ todos os widgets da página ¦ wszystkie widżety strony ¦ alle widgets op de pagina
+Tous les widgets de la page ont ce cadre ¦ All widgets on the page have this frame ¦ Todos los widgets de la página tienen este marco ¦ Alle Widgets der Seite haben diesen Rahmen ¦ Tutti i widget della pagina hanno questa cornice ¦ Todos os widgets da página têm esta moldura ¦ Wszystkie widżety strony mają tę ramkę ¦ Alle widgets op de pagina hebben dit kader
+Cadre de tous les widgets changé ¦ Frame of all widgets changed ¦ Marco de todos los widgets cambiado ¦ Rahmen aller Widgets geändert ¦ Cornice di tutti i widget cambiata ¦ Moldura de todos os widgets alterada ¦ Zmieniono ramkę wszystkich widżetów ¦ Kader van alle widgets gewijzigd
+Cadre de tous les widgets du projet ¦ Frame of all widgets of the project ¦ Marco de todos los widgets del proyecto ¦ Rahmen aller Widgets des Projekts ¦ Cornice di tutti i widget del progetto ¦ Moldura de todos os widgets do projeto ¦ Ramka wszystkich widżetów projektu ¦ Kader van alle widgets van het project
+tous les widgets du projet ¦ all widgets of the project ¦ todos los widgets del proyecto ¦ alle Widgets des Projekts ¦ tutti i widget del progetto ¦ todos os widgets do projeto ¦ wszystkie widżety projektu ¦ alle widgets van het project
+Tous les widgets du projet ont ce cadre ¦ All widgets of the project have this frame ¦ Todos los widgets del proyecto tienen este marco ¦ Alle Widgets des Projekts haben diesen Rahmen ¦ Tutti i widget del progetto hanno questa cornice ¦ Todos os widgets do projeto têm esta moldura ¦ Wszystkie widżety projektu mają tę ramkę ¦ Alle widgets van het project hebben dit kader
+Cadre du widget changé ¦ Widget frame changed ¦ Marco del widget cambiado ¦ Rahmen des Widgets geändert ¦ Cornice del widget cambiata ¦ Moldura do widget alterada ¦ Zmieniono ramkę widżetu ¦ Kader van de widget gewijzigd
+# livrets de famille
+Cadre de cette partie ¦ Frame of this part ¦ Marco de esta parte ¦ Rahmen dieses Teils ¦ Cornice di questa parte ¦ Moldura desta parte ¦ Ramka tej części ¦ Kader van dit deel
+🖌 : le trait, la couleur et les coins d’une partie. ¦ 🖌: the line, colour and corners of a part. ¦ 🖌: la línea, el color y las esquinas de una parte. ¦ 🖌: Linie, Farbe und Ecken eines Teils. ¦ 🖌: la linea, il colore e gli angoli di una parte. ¦ 🖌: a linha, a cor e os cantos de uma parte. ¦ 🖌: linia, kolor i narożniki części. ¦ 🖌: de lijn, kleur en hoeken van een deel.
+🖌 Cadre de toutes les parties… ¦ 🖌 Frame of all parts… ¦ 🖌 Marco de todas las partes… ¦ 🖌 Rahmen aller Teile… ¦ 🖌 Cornice di tutte le parti… ¦ 🖌 Moldura de todas as partes… ¦ 🖌 Ramka wszystkich części… ¦ 🖌 Kader van alle delen…
+toutes les parties du livret ¦ all parts of the booklet ¦ todas las partes de la libreta ¦ alle Teile des Stammbuchs ¦ tutte le parti del libretto ¦ todas as partes do livrete ¦ wszystkie części książeczki ¦ alle delen van het trouwboekje
+Toutes les parties du livret ont ce cadre (« Enregistrer » pour le garder). ¦ All parts of the booklet have this frame (“Save” to keep it). ¦ Todas las partes de la libreta tienen este marco («Guardar» para conservarlo). ¦ Alle Teile des Stammbuchs haben diesen Rahmen („Speichern“, um ihn zu behalten). ¦ Tutte le parti del libretto hanno questa cornice («Salva» per tenerla). ¦ Todas as partes do livrete têm esta moldura («Guardar» para a manter). ¦ Wszystkie części książeczki mają tę ramkę („Zapisz”, aby ją zachować). ¦ Alle delen van het trouwboekje hebben dit kader (‘Opslaan’ om het te bewaren).
+# couleurs et mots qui manquaient
+Bordeaux ¦ Burgundy ¦ Burdeos ¦ Bordeauxrot ¦ Bordeaux ¦ Bordô ¦ Bordowy ¦ Bordeauxrood
+Bleu clair ¦ Light blue ¦ Azul claro ¦ Hellblau ¦ Azzurro ¦ Azul-claro ¦ Jasnoniebieski ¦ Lichtblauw
+Intertitre ¦ Subheading ¦ Subtítulo ¦ Zwischenüberschrift ¦ Sottotitolo ¦ Subtítulo ¦ Śródtytuł ¦ Tussenkop
+Ensemble ¦ Group ¦ Conjunto ¦ Gruppe ¦ Gruppo ¦ Conjunto ¦ Zestaw ¦ Groep

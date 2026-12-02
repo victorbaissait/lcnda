@@ -37,6 +37,27 @@ const METIERS_SECTORS = [
 /** les 18 domaines du dictionnaire → les grands secteurs */
 const METIERS_DOMAIN_SECTOR = ['T' => 'agri', 'F' => 'agri', 'M' => 'arti', 'X' => 'arti', 'C' => 'arti', 'B' => 'arti', 'A' => 'arti', 'L' => 'arti',
     'P' => 'indu', 'V' => 'comm', 'R' => 'tran', 'E' => 'tran', 'S' => 'serv', 'Q' => 'armee', 'G' => 'clerge', 'J' => 'lib', 'H' => 'lib', 'N' => 'rang'];
+/**
+ * les exceptions, par clé du dictionnaire : un domaine mélange parfois deux secteurs
+ * (« La forêt et le bois » : le bûcheron est en forêt, le menuisier à l'atelier).
+ */
+const METIERS_KEY_SECTOR = [
+    // F, le bois travaillé à l'atelier → artisanat (bûcheron, charbonnier, écorceur, fagotier, fendeur, garde-forestier, scieurs : restent en forêt)
+    'boisselier' => 'arti', 'chaisier' => 'arti', 'charpentier' => 'arti', 'charron' => 'arti', 'ebeniste' => 'arti',
+    'ebeniste-marqueteur' => 'arti', 'formier' => 'arti', 'layetier' => 'arti', 'menuisier' => 'arti', 'peignier' => 'arti',
+    'pipier' => 'arti', 'rempailleur' => 'arti', 'sabotier' => 'arti', 'sabotiere' => 'arti', 'tabletier' => 'arti',
+    'tavaillonneur' => 'arti', 'tonnelier' => 'arti', 'tonnelier-cerclier' => 'arti', 'tourneur-sur-bois' => 'arti',
+    'vannier' => 'arti', 'vernisseur' => 'arti',
+    // N, rangs et statuts : ces mots disent un métier
+    'ouvrier' => 'indu', 'industriel' => 'indu', 'manufacturier' => 'indu', 'fabricant' => 'indu', 'contremaitre' => 'indu',
+    'employe' => 'lib', 'maitre-artisan' => 'arti', 'compagnon' => 'arti',
+    // M, le fer : la grande usine plutôt que l'atelier
+    'maitre-de-forges' => 'indu', 'lamineur' => 'indu', 'chauffeur-de-chaudiere' => 'indu', 'ajusteur' => 'indu', 'tourneur-sur-metaux' => 'indu',
+    // X, le fil : la filature, le linge lavé
+    'ouvrier-de-filature' => 'indu', 'blanchisseuse' => 'serv', 'lavandiere' => 'serv', 'repasseuse' => 'serv',
+    // autres
+    'potier' => 'arti', 'architecte' => 'lib', 'libraire' => 'comm', 'nourrice' => 'serv',
+];
 /** pour les métiers que le dictionnaire ne connaît pas (souvent récents) : quelques mots, dans cet ordre */
 const METIERS_WORDS = [
     ['foyer', '/\b(menagere|sans profession|sans etat|retraite|retraitee|au foyer|mere au foyer|femme au foyer|chomeur|etudiant|etudiante|eleve|ecolier|ecoliere)\b/'],
@@ -71,7 +92,7 @@ function metiers_classify(string $text): array
     if ($key && isset($D['by'][$key])) {
         $t = $D['by'][$key];
         $dom = (string) ($t['domain'] ?? '');
-        $sector = METIERS_DOMAIN_SECTOR[$dom] ?? 'autre';
+        $sector = METIERS_KEY_SECTOR[$key] ?? METIERS_DOMAIN_SECTOR[$dom] ?? 'autre';
         // « propriétaire », « rentier » : un statut ; « sans profession » n'est pas un métier
         if (preg_match(METIERS_WORDS[0][1], $f)) { $sector = 'foyer'; }
         $r = [$key, (string) $t['name'], $dom, $sector];

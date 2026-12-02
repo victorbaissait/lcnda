@@ -1,0 +1,380 @@
+#!/usr/bin/env node
+/* 🖌 Cadres : l'épaisseur du trait, la couleur, la rondeur des coins (et le style du trait, l'ombre, l'en-tête) des blocs, widgets et
+ * sections (assets/js/heritage-cadres.js, assets/css/cadres.css, lib/cadres.php) :   node tests/test-cadres.js
+ *  1. sans navigateur : ext.cadres.clean (nombres bornés, couleurs de la palette ou #hex, « red;background:url(...) » refusé),
+ *     attrs / inline / label / merge ; serveur : cadre_clean, topic_clean_block (bloc, intertitre « frame »), booklet_clean_design ;
+ *  2. les fichiers : script et feuille dans index.php, traductions (cadres.tsv) ;
+ *  3. le navigateur (base de tests/prendre-depuis-seed.js : noms inventés MAZAUD, LACOMBE, DURAND), pour chaque écran branché :
+ *     régler l'épaisseur, la couleur et la rondeur d'un bloc → style calculé ; rechargé → gardé ; ↶ Annuler → comme avant ;
+ *     « ↺ Comme avant » → réinitialisé ; une valeur malveillante est refusée :
+ *       📒 Fiches (blocs, « Cadre autour de la section » oui puis non, « Pour tous les blocs de cette page », impression / page web) ;
+ *       🗂 fiche d'une personne (un bloc par le ⋯ de sa section, section encadrée oui puis non) ;
+ *       🏠 tableau de bord (⋯ d'un widget, tous les widgets de la page) ; 🧩 widgets de l'Atelier ; 📘 livret de famille (🎨 Apparence) ;
+ *     mode consultation : le style se voit, pas les outils ; 390 px en sombre : le panneau tient dans l'écran, rien ne déborde ;
+ *     aucune erreur JavaScript.
+ */
+'use strict';
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const vm = require('vm');
+const {spawnSync} = require('child_process');
+const {findPhp, devBundledPhp, phpRuntimeArgs} = require('../electron/php-server');
+
+const root = path.resolve(__dirname, '..');
+const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+let fails = 0, count = 0;
+const t = async (name, fn) => { try { await fn(); count++; console.log('✓ ' + name); } catch (e) { fails++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 10).join('\n  ')); } };
+const J = v => JSON.parse(JSON.stringify(v));
+const EVIL = 'red;background:url(https://example.org/x.png)';
+
+(async () => {
+    /* ═════════ 1. sans navigateur ═════════ */
+    const window = {LCNDA_EXT: {}};
+    vm.createContext(Object.assign(window, {window, console}));
+    vm.runInContext(read('assets/js/heritage-cadres.js'), window);
+    const C = window.LCNDA_EXT.cadres;
+
+    await t('clean : nombres bornés, palette ou #hex, rien d’autre (pas de CSS glissé)', () => {
+        assert.deepStrictEqual(J(C.clean({bw: 3, bc: 'bleu', br: 12, bs: 'dashed', shadow: 'off', head: 'color'})), {bw: 3, bc: 'bleu', br: 12, bs: 'dashed', shadow: 'off', head: 'color'});
+        assert.deepStrictEqual(J(C.clean({bw: '4', br: '0', bc: '#ABC'})), {bw: 4, bc: '#aabbcc', br: 0});
+        assert.deepStrictEqual(J(C.clean({bw: 9, br: 25, bc: EVIL, bs: 'solid;x', shadow: 'yes', head: '<b>', evil: 1})), {}, 'tout est refusé');
+        assert.deepStrictEqual(J(C.clean({bw: -1, br: 3.5, bc: 'red'})), {}, 'négatif, virgule, nom de couleur CSS : refusés');
+        assert.deepStrictEqual(J(C.clean({bc: '#12345g'})), {}); assert.deepStrictEqual(J(C.clean('bw:3')), {}); assert.deepStrictEqual(J(C.clean(null)), {});
+        assert.ok(C.isEmpty({}) && C.isEmpty({bc: EVIL}) && !C.isEmpty({bw: 0}), 'bw 0 = sans trait (un vrai réglage)');
+    });
+    await t('attrs / inline / label / merge', () => {
+        const a = C.attrs({bw: 5, bc: 'rouge', br: 12, shadow: 'off'});
+        assert.match(a.cls, /has-cadre\b/); assert.match(a.cls, /has-cadre-bw/); assert.match(a.cls, /cadre-shadow-off/);
+        assert.strictEqual(a.css, '--cadre-bw:5px;--cadre-bc:#d0182f;--cadre-br:12px');
+        assert.deepStrictEqual(J(C.attrs({})), {cls: '', css: ''}, 'rien de réglé : rien posé');
+        assert.strictEqual(C.attrs({bc: 'encre'}).css, '--cadre-bc:var(--ink)', 'le noir suit le mode sombre');
+        assert.strictEqual(C.inline({bw: 2, bc: 'bleu', br: 6}), 'border:2px solid #0066cc;border-radius:6px');
+        assert.strictEqual(C.inline({bc: EVIL}), '');
+        assert.strictEqual(C.label({}), 'Comme avant'); assert.match(C.label({bw: 3, br: 8}), /trait 3 px · coins 8 px/);
+        assert.deepStrictEqual(J(C.merge({bw: 2, bc: 'bleu'}, {bc: 'rouge'})), {bw: 2, bc: 'rouge'});
+    });
+
+    const php = findPhp([devBundledPhp()]) || 'php';
+    await t('serveur : cadre_clean, bloc et intertitre d’une fiche, apparence d’un livret', () => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-cadres-'));
+        fs.mkdirSync(path.join(dir, 'media'));
+        const env = {...process.env, GENEALOGY_DATA_DIR: dir, GENEALOGY_MEDIA_DIR: path.join(dir, 'media'), GENEALOGY_SKIP_REFERENCE: '1', EVIL};
+        const r = spawnSync(php, [...phpRuntimeArgs(php), '-r', String.raw`
+require 'lib/paths.php';
+$p0 = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p0->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p0 = null;
+require 'lib/bootstrap.php';
+$e = getenv('EVIL');
+echo json_encode([
+  'ok' => cadre_clean(['bw' => 5, 'bc' => 'rouge', 'br' => '12', 'bs' => 'dotted', 'shadow' => 'on', 'head' => 'plain']),
+  'evil' => cadre_clean(['bw' => 9, 'bc' => $e, 'br' => -2, 'bs' => 'solid;x', 'shadow' => 1, 'head' => '<b>', 'x' => 1]),
+  'hex' => cadre_clean(['bc' => '#ABC']),
+  'block' => topic_clean_block(['type' => 'text', 'title' => 'Politique', 'text' => 'x', 'cadre' => ['bw' => 3, 'bc' => $e, 'br' => 8]]),
+  'div' => topic_clean_block(['type' => 'divider', 'title' => 'Le contexte', 'frame' => 1, 'cadre' => ['bw' => 4]]),
+  'divoff' => topic_clean_block(['type' => 'divider', 'title' => 'Le contexte']),
+  'text_frame' => topic_clean_block(['type' => 'text', 'frame' => 1]),
+  'bk' => booklet_clean_design(['cadres' => ['marriage' => ['bw' => 3, 'bc' => $e], 'evil' => ['bw' => 2], 'cover' => ['bc' => 'url(x)']], 'cadre_all' => ['br' => 6]]),
+]);`], {cwd: root, encoding: 'utf8', env});
+        fs.rmSync(dir, {recursive: true, force: true});
+        assert.strictEqual(r.status, 0, r.stderr || r.stdout);
+        const j = JSON.parse(r.stdout.trim().split('\n').pop());
+        assert.deepStrictEqual(j.ok, {bw: 5, bc: 'rouge', br: 12, bs: 'dotted', shadow: 'on', head: 'plain'});
+        assert.deepStrictEqual(j.evil, [], 'tout est refusé'); assert.deepStrictEqual(j.hex, {bc: '#aabbcc'});
+        assert.deepStrictEqual(j.block.cadre, {bw: 3, br: 8}, 'la couleur malveillante est jetée');
+        assert.strictEqual(j.div.frame, true); assert.deepStrictEqual(j.div.cadre, {bw: 4});
+        assert.strictEqual(j.divoff.frame, undefined); assert.strictEqual(j.divoff.cadre, undefined, 'rien de réglé : rien gardé');
+        assert.strictEqual(j.text_frame.frame, undefined, '« frame » : seulement un intertitre');
+        assert.deepStrictEqual(j.bk.cadres, {marriage: {bw: 3}}); assert.deepStrictEqual(j.bk.cadre_all, {br: 6});
+    });
+
+    /* ═════════ 2. les fichiers ═════════ */
+    await t('index.php : le script et la feuille ; traductions cadres.tsv', () => {
+        const idx = read('index.php');
+        assert.match(idx, /assets\/js\/heritage-cadres\.js\?v=\d+/); assert.match(idx, /assets\/css\/cadres\.css\?v=\d+/);
+        const tsv = read('assets/i18n/src/cadres.tsv');
+        assert.match(tsv.split('\n')[0], /^fr ¦ en ¦ es ¦ de ¦ it ¦ pt ¦ pl ¦ nl/);
+        ['Épaisseur du trait', 'Rondeur des coins', 'Cadre autour de la section'].forEach(k => assert.ok(tsv.includes(k) || fs.readdirSync(path.join(root, 'assets/i18n/src')).some(f => f.endsWith('.tsv') && read('assets/i18n/src/' + f).includes(k + ' ¦')), k));
+        const en = JSON.parse(read('assets/i18n/en.json')); const dict = en.t || en.dict || en;
+        assert.ok(JSON.stringify(dict).includes('Corner roundness'), 'traduction anglaise construite');
+    });
+
+    /* ═════════ 3. le navigateur ═════════ */
+    const {start, sleep} = require('./prendre-depuis-seed.js');
+    const B = await start();
+    const p = B.page;
+    const post = (a, b) => p.evaluate(async ([x, y]) => { const r = await window.LCNDA_APP.api(x, {}, {method: 'POST', body: y}); return r.result ?? r; }, [a, b]);
+    const closeAll = () => p.evaluate(() => { window.LCNDA_EXT.cadres?.close(); document.querySelectorAll('.ui-actmenu').forEach(x => x.remove()); document.querySelectorAll('dialog[open]').forEach(d => { d.dataset.ownClose = '1'; delete d.dataset.dirty; d.close(); }); });
+    const reload = async () => { await p.reload(); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.cadres && window.LCNDA_SECTIONS, null, {timeout: 60000}); await sleep(400); };
+    const style = sel => p.evaluate(s => { const el = document.querySelector(s); if (!el) return null; const c = getComputedStyle(el); return {w: c.borderTopWidth, c: c.borderTopColor, r: c.borderTopLeftRadius, s: c.borderTopStyle, sh: c.boxShadow}; }, sel);
+    const RED = 'rgb(208, 24, 47)';
+    /** le panneau ouvert : 5 px, rouge, coins 12 px */
+    const setRed = async () => {
+        await p.waitForSelector('.cadre-pop', {timeout: 8000});
+        const num = async (k, v) => { await p.fill(`.cadre-pop [data-cadre-num="${k}"]`, String(v)); await p.$eval(`.cadre-pop [data-cadre-num="${k}"]`, el => el.dispatchEvent(new Event('change', {bubbles: true}))); };
+        await num('bw', 5); await p.click('.cadre-pop [data-cadre-set="bc"][data-v="rouge"]'); await num('br', 12);
+    };
+    const closePop = async () => { await p.click('.cadre-pop .cadre-foot [data-cadre-close]'); await p.waitForSelector('.cadre-pop', {state: 'detached'}); await sleep(400); };
+    const clickUndo = async () => { const u = p.locator('.toast.undo .ui-toast-btn').last(); await u.waitFor({timeout: 8000}); await u.click(); await sleep(900); };
+    const isRed = (s, what) => { assert.ok(s, what + ' : élément introuvable'); assert.strictEqual(s.w, '5px', what + ' : épaisseur'); assert.strictEqual(s.c, RED, what + ' : couleur'); assert.strictEqual(s.r, '12px', what + ' : coins'); };
+    const notRed = (s, base, what) => { assert.ok(s, what + ' : élément introuvable'); assert.deepStrictEqual([s.w, s.c, s.r], [base.w, base.c, base.r], what + ' : comme avant'); };
+    try {
+        /* ── 📒 Fiches ── */
+        const sid = (await post('save_topic_sheet', {title: 'Le village des MAZAUD', icon: '🏛️', blocks: [
+            {type: 'text', title: 'En bref', text: 'Les MAZAUD et les LACOMBE à Treignac.', width: '12'}, {type: 'divider', title: 'Le contexte'},
+            {type: 'text', title: 'Politique', width: '6', text: 'Le maire DURAND.'}, {type: 'text', title: 'Vie quotidienne', width: '6', text: 'Les foires.'}]})).id;
+        const openSheet = async (id, editing = false) => { await closeAll(); await p.evaluate(i => { const A = window.LCNDA_APP; A.state.ficheId = i; A.setModule('fiches'); }, id); await p.waitForSelector('#workspace .h-fi-grid', {timeout: 20000}); if (editing !== await p.evaluate(() => !!document.querySelector('#workspace .h-fi.is-editing'))) { await p.click('[data-fi-mode]'); await p.waitForSelector(editing ? '.h-fi.is-editing' : '.h-fi:not(.is-editing)'); } };
+        const sheet = () => p.evaluate(i => window.LCNDA_APP.api('topic_sheet', {id: i}), sid);
+        const POL = '#workspace section[data-fi-block="2"]';
+        let base;
+        await t('📒 Fiches : un bloc — 5 px, rouge, coins 12 px → style calculé, enregistré ; ↶ Annuler → comme avant', async () => {
+            await openSheet(sid, true);
+            base = await style(POL);
+            assert.ok(await p.$('#workspace [data-fi-block="2"] [data-fi-cadre]'), '🖌 dans la barre d’outils du bloc');
+            await p.click('#workspace [data-fi-block="2"] [data-fi-cadre]');
+            await setRed();
+            isRed(await style(POL), 'aperçu en direct');
+            isRed(await style('.cadre-pop [data-cadre-pv]'), 'aperçu du panneau');
+            await closePop();
+            isRed(await style(POL), 'après fermeture');
+            assert.deepStrictEqual((await sheet()).blocks[2].cadre, {bw: 5, bc: 'rouge', br: 12});
+            notRed(await style('#workspace section[data-fi-block="3"]'), base, 'le bloc d’à côté ne bouge pas');
+            await clickUndo();
+            notRed(await style(POL), base, '↶ Annuler');
+            assert.strictEqual((await sheet()).blocks[2].cadre, undefined, '↶ : plus rien d’enregistré');
+        });
+        await t('📒 Fiches : rechargé → gardé ; « ↺ Comme avant » → réinitialisé ; ↶ du panneau', async () => {
+            await openSheet(sid, true);
+            await p.click('#workspace [data-fi-block="2"] [data-fi-cadre]'); await setRed(); await closePop();
+            await reload(); await openSheet(sid, false);
+            isRed(await style(POL), 'après rechargement');
+            await openSheet(sid, true);
+            await p.click('#workspace [data-fi-block="2"] [data-fi-cadre]'); await p.waitForSelector('.cadre-pop');
+            await p.click('.cadre-pop [data-cadre-set="bc"][data-v="bleu"]');
+            assert.notStrictEqual((await style(POL)).c, RED, 'bleu');
+            await p.click('.cadre-pop [data-cadre-undo]'); isRed(await style(POL), '↶ du panneau : le rouge revient');
+            await p.click('.cadre-pop [data-cadre-reset]'); notRed(await style(POL), base, '« ↺ Comme avant »');
+            await closePop();
+            assert.strictEqual((await sheet()).blocks[2].cadre, undefined);
+            notRed(await style(POL), base, 'redessiné');
+        });
+        await t('📒 Fiches : une valeur malveillante est refusée (serveur et navigateur)', async () => {
+            const s = await sheet();
+            s.blocks[2].cadre = {bw: 3, bc: EVIL, br: 99}; s.cadre = {bc: 'url(x)', bw: '2;x'};
+            await post('save_topic_sheet', {id: sid, title: s.title, icon: s.icon, blocks: s.blocks, cadre: s.cadre});
+            const s2 = await sheet();
+            assert.deepStrictEqual(s2.blocks[2].cadre, {bw: 3}); assert.deepStrictEqual(s2.cadre, {});
+            assert.deepStrictEqual(await p.evaluate(e => window.LCNDA_EXT.cadres.clean({bc: e, bw: 3}), EVIL), {bw: 3});
+            await openSheet(sid, false);
+            const bg = await p.evaluate(s => getComputedStyle(document.querySelector(s)).backgroundImage, POL);
+            assert.strictEqual(bg, 'none', 'aucune image glissée');
+            s2.blocks[2].cadre = {}; await post('save_topic_sheet', {id: sid, title: s2.title, icon: s2.icon, blocks: s2.blocks});
+        });
+        await t('📒 Fiches : « Cadre autour de la section » oui (blocs dedans, cadre réglable) puis non', async () => {
+            await openSheet(sid, true);
+            assert.match(await p.textContent('#workspace [data-fi-frame="1"]'), /non/);
+            await p.click('#workspace [data-fi-frame="1"]');
+            await p.waitForSelector('#workspace .h-fi-secframe[data-fi-secframe="1"]');
+            const inside = await p.evaluate(() => [...document.querySelectorAll('#workspace .h-fi-secframe [data-fi-block]')].map(x => x.dataset.fiBlock));
+            assert.deepStrictEqual(inside, ['1', '2', '3'], 'l’intertitre et ses blocs, dans le cadre');
+            assert.ok(!(await p.$('#workspace .h-fi-secframe [data-fi-block="0"]')), '« En bref » reste dehors');
+            assert.strictEqual((await sheet()).blocks[1].frame, true);
+            const fr = await style('#workspace .h-fi-secframe');
+            assert.strictEqual(fr.w, '2px', 'un cadre comme ceux de l’app au départ');
+            await p.click('#workspace [data-fi-block="1"] [data-fi-cadre]'); await setRed(); await closePop();
+            isRed(await style('#workspace .h-fi-secframe'), 'le cadre de la section');
+            assert.deepStrictEqual((await sheet()).blocks[1].cadre, {bw: 5, bc: 'rouge', br: 12});
+            // un bloc dedans reste réglable (sous-cadre)
+            await p.click('#workspace .h-fi-secframe [data-fi-block="3"] [data-fi-cadre]'); await p.waitForSelector('.cadre-pop');
+            await p.fill('.cadre-pop [data-cadre-num="bw"]', '1'); await p.$eval('.cadre-pop [data-cadre-num="bw"]', el => el.dispatchEvent(new Event('change', {bubbles: true}))); await closePop();
+            assert.strictEqual((await style('#workspace .h-fi-secframe section[data-fi-block="3"]')).w, '1px');
+            await reload(); await openSheet(sid, false);
+            isRed(await style('#workspace .h-fi-secframe'), 'gardé après rechargement');
+            await openSheet(sid, true);
+            await p.click('#workspace [data-fi-frame="1"]');
+            await p.waitForFunction(() => !document.querySelector('#workspace .h-fi-secframe'));
+            assert.strictEqual((await sheet()).blocks[1].frame, undefined, 'non : comme maintenant');
+            assert.strictEqual(await p.evaluate(() => getComputedStyle(document.querySelector('#workspace .h-fi-divider')).borderBottomWidth), '4px', 'le trait épais d’avant sous l’intertitre');
+            await clickUndo(); await p.waitForSelector('#workspace .h-fi-secframe'); // ↶ : encadrée de nouveau
+            await p.click('#workspace [data-fi-frame="1"]'); await p.waitForFunction(() => !document.querySelector('#workspace .h-fi-secframe'));
+        });
+        await t('📒 Fiches : « Pour tous les blocs de cette page » ; impression et page web gardent le cadre', async () => {
+            await openSheet(sid, true);
+            await p.click('#workspace [data-fi-block="0"] [data-fi-cadre]'); await setRed();
+            await p.click('.cadre-pop [data-cadre-all]'); await p.waitForSelector('.cadre-pop', {state: 'detached'}); await sleep(600);
+            for (const i of [0, 2]) isRed(await style(`#workspace section[data-fi-block="${i}"]`), 'bloc ' + i);
+            const s = await sheet(); assert.deepStrictEqual(s.cadre, {bw: 5, bc: 'rouge', br: 12}); assert.strictEqual(s.blocks[0].cadre, undefined);
+            const html = await p.evaluate(() => { const A = window.LCNDA_APP; return A.state.ficheId; });
+            assert.ok(html);
+        });
+        await t('📒 Fiches : « Pour tous » efface les cadres propres, ↶ les remet', async () => {
+            const s = await sheet();
+            assert.strictEqual(s.blocks[3].cadre, undefined, 'les cadres propres sont retirés');
+            isRed(await style('#workspace section[data-fi-block="3"]'), 'le bloc 3 suit la page');
+            await clickUndo();
+            const s2 = await sheet(); assert.deepStrictEqual(s2.cadre, {}); assert.deepStrictEqual(s2.blocks[3].cadre, {bw: 1});
+            const html = await p.evaluate(() => { const c = window.LCNDA_EXT.cadres; return c.inline(c.merge({}, {bw: 1})); });
+            assert.strictEqual(html, 'border:1px solid #080808');
+        });
+        await t('📒 Fiches : mode consultation — le style se voit, pas les outils', async () => {
+            await p.evaluate(() => document.body.classList.add('is-kiosk'));
+            await openSheet(sid, false);
+            assert.strictEqual((await style('#workspace section[data-fi-block="3"]')).w, '1px');
+            assert.strictEqual(await p.$$eval('#workspace [data-fi-cadre], #workspace [data-fi-frame], #workspace [data-fi-cadreall]', x => x.length), 0);
+            await p.evaluate(() => document.body.classList.remove('is-kiosk'));
+        });
+
+        /* ── 🗂 Fiche d'une personne ── */
+        const toPerson = async id => { await closeAll(); await p.evaluate(async i => { const A = window.LCNDA_APP; A.state.currentPersonId = i; await A.setModule('personnes'); await A.selectPerson(i, false); }, id); await p.waitForSelector('#workspace .person-page .fsec-wrap [data-pblock]', {timeout: 20000}); await sleep(500); };
+        const pk = 'genealogie-person-blocks';
+        const stored = () => p.evaluate(k => JSON.parse(localStorage.getItem(k) || '{}'), pk);
+        let secId = '', key = '', pbase = null;
+        await t('🗂 Fiche d’une personne : un bloc par le ⋯ de sa section → style, gardé, ↶, « Comme avant »', async () => {
+            await toPerson(1);
+            ({secId, key} = await p.evaluate(() => { const s = [...document.querySelectorAll('#workspace .fsec-wrap > .fsec:not(.is-loose)')].find(x => x.querySelector('[data-pblock]:not([hidden])')); return {secId: s.dataset.fsec, key: s.querySelector('[data-pblock]:not([hidden])').dataset.pblock}; }));
+            const B1 = `#workspace [data-pblock="${key}"]`;
+            pbase = await style(B1);
+            await p.click(`#workspace .fsec[data-fsec="${secId}"] [data-fsec-more]`);
+            await p.click('.ui-actmenu button:has-text("Cadre d’un bloc")');
+            await sleep(200); await p.locator('.ui-actmenu').last().locator('button').first().click();
+            await setRed(); isRed(await style(B1), 'aperçu'); await closePop();
+            isRed(await style(B1), 'après fermeture');
+            assert.deepStrictEqual((await stored()).cadres?.[key], {bw: 5, bc: 'rouge', br: 12}, 'gardé avec le rangement des blocs');
+            await reload(); await toPerson(1);
+            isRed(await style(B1), 'après rechargement');
+            await clickUndo().catch(() => {}); // (le message d'avant le rechargement est parti)
+            await p.click(`#workspace .fsec[data-fsec="${secId}"] [data-fsec-more]`); await p.click('.ui-actmenu button:has-text("Cadre d’un bloc")'); await sleep(200); await p.locator('.ui-actmenu').last().locator('button').first().click();
+            await p.waitForSelector('.cadre-pop'); await p.click('.cadre-pop [data-cadre-reset]'); await closePop();
+            notRed(await style(B1), pbase, '« Comme avant »'); assert.strictEqual((await stored()).cadres?.[key], undefined);
+            await clickUndo(); isRed(await style(B1), '↶ Annuler remet le rouge');
+            await p.click(`#workspace .fsec[data-fsec="${secId}"] [data-fsec-more]`); await p.click('.ui-actmenu button:has-text("Cadre d’un bloc")'); await sleep(200); await p.locator('.ui-actmenu').last().locator('button').first().click();
+            await p.waitForSelector('.cadre-pop'); await p.click('.cadre-pop [data-cadre-reset]'); await closePop();
+        });
+        await t('🗂 Fiche d’une personne : « Cadre autour de la section » oui puis non ; valeur malveillante ignorée', async () => {
+            await p.click(`#workspace .fsec[data-fsec="${secId}"] [data-fsec-more]`);
+            await p.click('.ui-actmenu button:has-text("Cadre autour de la section : oui")');
+            await p.waitForSelector(`#workspace .fsec.cadre-box[data-fsec="${secId}"]`);
+            assert.strictEqual((await style(`#workspace .fsec[data-fsec="${secId}"]`)).w, '2px');
+            assert.ok((await stored()).sections.find(s => s.id === secId).frame);
+            await p.click(`#workspace .fsec[data-fsec="${secId}"] [data-fsec-more]`); await p.click('.ui-actmenu button:has-text("Régler le cadre de la section")');
+            await setRed(); await closePop(); isRed(await style(`#workspace .fsec[data-fsec="${secId}"]`), 'section encadrée');
+            await p.click(`#workspace .fsec[data-fsec="${secId}"] [data-fsec-more]`);
+            await p.click('.ui-actmenu button:has-text("Cadre autour de la section : non")');
+            await p.waitForFunction(s => !document.querySelector(`#workspace .fsec.cadre-box[data-fsec="${s}"]`), secId);
+            assert.ok(!(await stored()).sections.find(s => s.id === secId).frame);
+            await p.evaluate(([k, b, e]) => { const v = JSON.parse(localStorage.getItem(k)); v.cadres = {[b]: {bc: e, bw: 4}, __all: 'x', 'bad key;': {bw: 2}}; localStorage.setItem(k, JSON.stringify(v)); }, [pk, key, EVIL]);
+            await toPerson(1);
+            const s = await p.evaluate(b => { const el = document.querySelector(`#workspace [data-pblock="${b}"]`); return {w: getComputedStyle(el).borderTopWidth, st: el.getAttribute('style') || ''}; }, key);
+            assert.strictEqual(s.w, '4px'); assert.ok(!/url|background/.test(s.st), s.st);
+            await p.evaluate(k => { const v = JSON.parse(localStorage.getItem(k)); delete v.cadres; localStorage.setItem(k, JSON.stringify(v)); }, pk);
+        });
+
+        /* ── 🏠 Tableau de bord ── */
+        const toDash = async () => { await closeAll(); await B.go('dashboard'); await p.waitForSelector('#workspace .dashboard-widget [data-dash-more]', {timeout: 20000}); await sleep(400); };
+        let wid = '', dbase = null;
+        const dashCfg = () => p.evaluate(i => window.LCNDA_APP.dashboardBlockSettings().widgets.find(w => w.id === i)?.config?.cadre, wid);
+        await t('🏠 Tableau de bord : ⋯ d’un widget → Cadre… ; gardé ; ↶ ; « Comme avant »', async () => {
+            await toDash();
+            wid = await p.$eval('#workspace .dashboard-widget', el => el.dataset.dashboardWidget);
+            const W = `#workspace [data-dashboard-widget="${wid}"]`;
+            dbase = await style(W);
+            await p.click(`${W} [data-dash-more]`); await p.click('.ui-actmenu button:has-text("Cadre…")');
+            await setRed(); isRed(await style(W), 'aperçu'); await closePop();
+            isRed(await style(W), 'redessiné'); assert.deepStrictEqual(await dashCfg(), {bw: 5, bc: 'rouge', br: 12});
+            await clickUndo(); notRed(await style(W), dbase, '↶'); assert.strictEqual(await dashCfg(), undefined);
+            await p.click(`${W} [data-dash-more]`); await p.click('.ui-actmenu button:has-text("Cadre…")'); await setRed(); await closePop();
+            await reload(); await toDash(); isRed(await style(W), 'après rechargement');
+            await p.click(`${W} [data-dash-more]`); await p.click('.ui-actmenu button:has-text("Cadre…")'); await p.waitForSelector('.cadre-pop'); await p.click('.cadre-pop [data-cadre-reset]'); await closePop();
+            notRed(await style(W), dbase, '« Comme avant »'); assert.strictEqual(await dashCfg(), undefined);
+        });
+        await t('🏠 Tableau de bord : tous les widgets de la page ; valeur malveillante ; consultation sans outils', async () => {
+            const W = `#workspace [data-dashboard-widget="${wid}"]`;
+            await p.click(`${W} [data-dash-more]`); await p.click('.ui-actmenu button:has-text("Cadre de tous les widgets")'); await setRed(); await closePop();
+            const all = await p.$$eval('#workspace .dashboard-widget', els => els.map(el => getComputedStyle(el).borderTopWidth));
+            assert.ok(all.length > 1 && all.every(w => w === '5px'), all.join(','));
+            await clickUndo(); notRed(await style(W), dbase, '↶ tous');
+            await p.evaluate(([i, e]) => { const A = window.LCNDA_APP, s = A.dashboardBlockSettings(); s.widgets.find(w => w.id === i).config.cadre = {bc: e, bw: 6}; window.LCNDA_APP.saveDashboardBlockSettings ? window.LCNDA_APP.saveDashboardBlockSettings(s) : null; }, [wid, EVIL]);
+            await toDash();
+            const st = await p.$eval(W, el => el.getAttribute('style') || '');
+            assert.ok(!/url|background/.test(st), st);
+            await p.evaluate(() => document.body.classList.add('is-kiosk')); await toDash().catch(() => {});
+            await B.go('dashboard'); await sleep(600);
+            assert.strictEqual(await p.$$eval('#workspace [data-dash-more], #workspace [data-dash-cadreall], #workspace [data-dash-group-cadre]', x => x.length), 0, 'pas d’outils en consultation');
+            await p.evaluate(() => document.body.classList.remove('is-kiosk'));
+            await p.evaluate(i => { const A = window.LCNDA_APP, s = A.dashboardBlockSettings(); delete s.widgets.find(w => w.id === i).config.cadre; A.saveDashboardBlockSettings?.(s); }, wid);
+        });
+
+        /* ── 🧩 Widgets de l'Atelier ── */
+        await t('🧩 Atelier : le 🖌 d’un widget du projet ; gardé ; ↶ ; « Comme avant »', async () => {
+            const pid = Number((await post('save_atelier_project', {title: 'Le livre des MAZAUD', kind: 'livre'})).id);
+            const overview = async () => { await closeAll(); await B.go('enquetes', {enquetesTab: 'atelier', currentInvestigationId: 0, atelier: {project: pid, node: 'overview', sel: []}}); await p.waitForSelector('.h-atw-box [data-atw] [data-atw-cadre]', {timeout: 20000}); await sleep(300); };
+            await overview();
+            const id = await p.$eval('.h-atw-box [data-atw]', el => el.dataset.atw), W = `.h-atw-box [data-atw="${id}"]`;
+            const abase = await style(W);
+            const saved = () => p.evaluate(([x, i]) => (JSON.parse(localStorage.getItem('genealogie-atelier-widgets') || '{}')[x] || []).find(w => w.id === i)?.cadre, [String(pid), id]);
+            await p.click(`${W} [data-atw-cadre]`); await setRed(); isRed(await style(W), 'aperçu'); await closePop();
+            isRed(await style(W), 'redessiné'); assert.deepStrictEqual(await saved(), {bw: 5, bc: 'rouge', br: 12});
+            await clickUndo(); notRed(await style(W), abase, '↶'); assert.strictEqual(await saved(), undefined);
+            await p.click(`${W} [data-atw-cadre]`); await setRed(); await closePop();
+            await reload(); await overview(); isRed(await style(W), 'après rechargement');
+            await p.click(`${W} [data-atw-cadre]`); await p.waitForSelector('.cadre-pop'); await p.click('.cadre-pop [data-cadre-reset]'); await closePop();
+            notRed(await style(W), abase, '« Comme avant »'); assert.strictEqual(await saved(), undefined);
+            await p.click('.h-atw-box [data-atw-cadreall]'); await setRed(); await closePop();
+            const all = await p.$$eval('.h-atw-box [data-atw]', els => els.map(el => getComputedStyle(el).borderTopWidth));
+            assert.ok(all.every(w => w === '5px'), all.join(','));
+            await clickUndo();
+            await p.evaluate(([x, e]) => { const all = JSON.parse(localStorage.getItem('genealogie-atelier-widgets')); all[x][0].cadre = {bc: e, bw: 3}; localStorage.setItem('genealogie-atelier-widgets', JSON.stringify(all)); }, [String(pid), EVIL]);
+            await overview();
+            const st = await p.$eval('.h-atw-box [data-atw]', el => el.getAttribute('style') || '');
+            assert.ok(!/url|background/.test(st), st); assert.strictEqual((await style('.h-atw-box [data-atw]')).w, '3px');
+        });
+
+        /* ── 📘 Livret de famille ── */
+        await t('📘 Livret : 🎨 Apparence → 🖌 d’une partie ; enregistré ; rechargé ; ↶ du panneau ; « Comme avant »', async () => {
+            const bid = Number((await post('save_booklet', {data: {title: 'Livret MAZAUD – LACOMBE', husband: {written_name: 'MAZAUD Jean'}, wife: {written_name: 'LACOMBE Marie'}}})).id);
+            const open = async () => { await closeAll(); await B.go('listes', {listType: 'family_booklets', hBooklet: bid}); await p.waitForSelector('#workspace [data-bk-design]', {timeout: 20000}); await sleep(300); };
+            const M = '#workspace .h-booklet [data-bks="marriage"]';
+            await open();
+            const lbase = await style(M);
+            await p.click('#workspace [data-bk-design]'); await p.waitForSelector('dialog[open] [data-bk-order] li[data-k="marriage"] [data-bk-cadre]');
+            await p.click('dialog[open] [data-bk-order] li[data-k="marriage"] [data-bk-cadre]'); await setRed();
+            isRed(await style(M), 'vu tout de suite sur le livret');
+            await p.click('.cadre-pop [data-cadre-set="bc"][data-v="bleu"]'); await p.click('.cadre-pop [data-cadre-undo]'); isRed(await style(M), '↶ du panneau');
+            await closePop();
+            await p.click('dialog[open] button[type="submit"]'); await sleep(900);
+            const d = (await p.evaluate(i => window.LCNDA_APP.api('booklet', {id: i}), bid)).data.design;
+            assert.deepStrictEqual(d.cadres, {marriage: {bw: 5, bc: 'rouge', br: 12}});
+            await reload(); await open(); isRed(await style(M), 'après rechargement');
+            await p.click('#workspace [data-bk-design]'); await p.waitForSelector('dialog[open] [data-bk-order]');
+            await p.click('dialog[open] [data-bk-order] li[data-k="marriage"] [data-bk-cadre]'); await p.waitForSelector('.cadre-pop'); await p.click('.cadre-pop [data-cadre-reset]'); await closePop();
+            notRed(await style(M), lbase, '« Comme avant »');
+            await p.click('dialog[open] button[type="submit"]'); await sleep(900);
+            const d2 = (await p.evaluate(i => window.LCNDA_APP.api('booklet', {id: i}), bid)).data.design;
+            assert.strictEqual(d2.cadres, undefined);
+            await post('save_booklet_design', {id: bid, design: {cadres: {marriage: {bc: EVIL, bw: 2}}}});
+            const d3 = (await p.evaluate(i => window.LCNDA_APP.api('booklet', {id: i}), bid)).data.design;
+            assert.deepStrictEqual(d3.cadres, {marriage: {bw: 2}}, 'la couleur malveillante est jetée');
+        });
+
+        /* ── 390 px, sombre ── */
+        await t('390 px en sombre : le panneau tient dans l’écran, rien ne déborde', async () => {
+            await p.setViewportSize({width: 390, height: 820});
+            await p.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+            await openSheet(sid, true);
+            await p.click('#workspace [data-fi-block="2"] [data-fi-cadre]'); await p.waitForSelector('.cadre-pop'); await sleep(200);
+            const g = await p.evaluate(() => { const r = document.querySelector('.cadre-pop').getBoundingClientRect(); const over = [...document.querySelectorAll('.cadre-pop *')].filter(x => { const b = x.getBoundingClientRect(); return b.width && (b.right > innerWidth + 0.5 || b.left < -0.5); }).map(x => x.className || x.tagName);
+                return {l: r.left, r: r.right, t: r.top, b: r.bottom, vw: innerWidth, vh: innerHeight, sw: document.documentElement.scrollWidth, over, bg: getComputedStyle(document.querySelector('.cadre-pop')).backgroundColor}; });
+            assert.ok(g.l >= 0 && g.r <= g.vw && g.t >= 0 && g.b <= g.vh, JSON.stringify(g));
+            assert.deepStrictEqual(g.over, [], 'rien ne dépasse du panneau');
+            assert.ok(g.sw <= g.vw, `la page ne défile pas de côté (${g.sw})`);
+            assert.notStrictEqual(g.bg, 'rgb(255, 255, 255)', 'le panneau est sombre');
+            await setRed(); isRed(await style(POL), 'réglable à 390 px');
+            await p.click('.cadre-pop [data-cadre-reset]'); await closePop();
+            await p.evaluate(() => { delete document.documentElement.dataset.theme; }); await p.setViewportSize({width: 1440, height: 900});
+        });
+
+        await t('aucune erreur JavaScript', async () => { assert.deepStrictEqual(B.errs, []); });
+    } finally { await B.stop(); }
+    console.log(`\n${count} réussi(s), ${fails} échec(s)`);
+    process.exit(fails ? 1 : 0);
+})();

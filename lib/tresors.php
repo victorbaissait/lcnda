@@ -18,7 +18,7 @@ declare(strict_types=1);
  *   GET  api.php?action=tresor_tree   → {people: [{id, name, first, last, gender, living, by, bd (AAAA-MM-JJ), bplace, dy, dd,
  *        dplace, occ, portrait, father, mother, start, touched (dernière modification de la fiche), priv (fiche confidentielle)}]
  *        — en mode consultation, sans les vivants ni les fiches confidentielles, families: [{id, a, b, my, md, mplace}], places: {id: {name, lat, lng}},
- *        events: [{p, f, tag, label, y, d, place}]}  (les fiches d'animaux sont laissées de côté)
+ *        events: [{p, f, tag, label, y, d, place, what, cause (décès : la cause, si notée)}]}  (les fiches d'animaux sont laissées de côté)
  *
  * Une seule table, créée à la demande (rien à mettre à jour dans la base) ; tout ce qui arrive est relu et borné ; requêtes préparées.
  */
@@ -137,13 +137,14 @@ function tresor_tree(PDO $pdo): array
         foreach ([$f['a'], $f['b']] as $par) { if ($par && isset($people[$par])) { $people[$c][$people[$par]['gender'] === 'female' ? 'mother' : 'father'] ??= $par; } }
     }
     $events = [];
-    $q = $pdo->query("SELECT e.person_id, e.family_id, e.year, e.sort_date, e.place_id, e.title, e.description, t.gedcom_tag, t.label FROM events e JOIN event_types t ON t.id=e.event_type_id ORDER BY COALESCE(e.sort_date,''), e.year, e.id");
+    $hasCause = (bool) $pdo->query("SELECT 1 FROM pragma_table_info('events') WHERE name='cause'")->fetchColumn(); // 🧠 la cause du décès (carte mentale « ses branches »)
+    $q = $pdo->query('SELECT e.person_id, e.family_id, e.year, e.sort_date, e.place_id, e.title, e.description, ' . ($hasCause ? 'e.cause' : "'' AS cause") . " , t.gedcom_tag, t.label FROM events e JOIN event_types t ON t.id=e.event_type_id ORDER BY COALESCE(e.sort_date,''), e.year, e.id");
     foreach ($q as $e) {
         $d = null; if (preg_match('/^(\d{3,4})-(\d{2})-(\d{2})/', (string) $e['sort_date'], $m) && (int) $m[2] > 0 && (int) $m[3] > 0) { $d = sprintf('%04d-%02d-%02d', $m[1], $m[2], $m[3]); }
         $y = $e['year'] !== null ? (int) $e['year'] : ($d ? (int) substr($d, 0, 4) : null);
         $pid = $e['person_id'] !== null ? (int) $e['person_id'] : null; $fid = $e['family_id'] !== null ? (int) $e['family_id'] : null; $pl = $e['place_id'] !== null ? (int) $e['place_id'] : null; $tag = (string) $e['gedcom_tag'];
         if ($pid && !isset($people[$pid])) { continue; }
-        $events[] = ['p' => $pid, 'f' => $fid, 'tag' => $tag, 'label' => (string) $e['label'], 'y' => $y, 'd' => $d, 'place' => $pl, 'what' => mb_substr(trim((string) ($e['title'] ?: $e['description'])), 0, 120)];
+        $events[] = ['p' => $pid, 'f' => $fid, 'tag' => $tag, 'label' => (string) $e['label'], 'y' => $y, 'd' => $d, 'place' => $pl, 'what' => mb_substr(trim((string) ($e['title'] ?: $e['description'])), 0, 120)] + (in_array($tag, ['DEAT', 'BURI'], true) && trim((string) $e['cause']) !== '' ? ['cause' => mb_substr(trim((string) $e['cause']), 0, 80)] : []);
         if ($pid && $tag === 'BIRT' && $people[$pid]['by'] === null) { $people[$pid]['by'] = $y; $people[$pid]['bd'] = $d; $people[$pid]['bplace'] = $pl; }
         if ($pid && in_array($tag, ['CHR', 'BAPM'], true) && $people[$pid]['by'] === null) { $people[$pid]['by'] = $y; $people[$pid]['bplace'] ??= $pl; }
         if ($pid && $tag === 'DEAT' && $people[$pid]['dy'] === null) { $people[$pid]['dy'] = $y; $people[$pid]['dd'] = $d; $people[$pid]['dplace'] = $pl; }
@@ -390,7 +391,7 @@ function tresors_dispatch(PDO $pdo, string $action, bool $isWrite, array $payloa
             // le mode consultation, l'année (« vivant probable » : moins de 100 ans) et les modules chargés comptent
             $kioskOn = function_exists('kiosk_state') && !empty(kiosk_state()['on']);
             json_response_encoded(calc_cached($pdo, 'tresor_tree' . ($kioskOn ? '_kiosk' : ''), ['persons', 'media', 'places', 'families', 'family_children', 'events', 'event_types', 'so_imports', 'items'],
-                [$kioskOn, date('Y'), $_GET['death_cutoff_year'] ?? '', function_exists('so2_respect_ids'), function_exists('so3_respect_ids'), function_exists('so7_respect_ids'), function_exists('person_select')],
+                [$kioskOn, date('Y'), $_GET['death_cutoff_year'] ?? '', 'cause1', function_exists('so2_respect_ids'), function_exists('so3_respect_ids'), function_exists('so7_respect_ids'), function_exists('person_select')],
                 static function () use ($pdo): string { if (function_exists('memory_for_persons')) { memory_for_persons($pdo, 5.5, 1024); } return json_encode(tresor_tree($pdo), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR); }));
         }
         if (!$isWrite && $action === 'tresor_media') { // les médias joints (lettres, souvenirs) : nom de fichier et sorte, pour les lire sur place

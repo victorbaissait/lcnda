@@ -307,32 +307,39 @@
             roles: [{role: 'Archives', color: '#9c755f'}, {role: 'En ligne', color: '#4e79a7'}, {role: 'Déplacement', color: '#f28e2b'}, {role: 'Écriture', color: '#59a14f'}], events: [{date: '2026-06-15', label: 'Rendez-vous', kind: 'autre'}]});
         return s;
     }
-    /** host : 📈 l'onglet Diagrammes — la même galerie DANS la page (pas de fenêtre) ; suggest : les types ✨ conseillés montrés d'abord (puis « Tous ») */
-    function chooseType({current = '', title = 'Nouveau diagramme', host = null, suggest = null} = {}) {
+    /** host : 📈 l'onglet Diagrammes — la même galerie DANS la page (pas de fenêtre).
+     *  Les onglets ⭐ Favoris, mes ensembles et « Tous » (« Tous » au départ, sauf choix) : heritage-diagram-ensembles.js */
+    function chooseType({current = '', title = 'Nouveau diagramme', host = null} = {}) {
         return new Promise(resolve => {
-            const inline = !!host;
+            const inline = !!host, DS = ext.diagramSets, view = DS ? DS.view() : null;
             const dlg = document.createElement(inline ? 'div' : 'dialog'); dlg.className = inline ? 'h-dg-gallery h-dg-inline' : 'modal h-dg-gallery';
-            let showAll = !(suggest && suggest.length);
-            const tileHtml = ([t, i]) => `<button type="button" class="h-dg-tile ${current === t.kind && !t.o && !t.preset ? 'is-current' : ''}" data-tpl="${i}"${R().KINDS[t.kind]?.help && !t.o && !t.preset ? ` title="${esc(R().KINDS[t.kind].help)}"` : ''}><span class="h-dg-mini">${R().svg({...presetSpec(t), o: {...presetSpec(t).o, title: '', subtitle: '', source: '', legend: 'none', scale: 1.6}}, 480)}</span><span>${esc(t.icon)} ${esc(t.label)}</span></button>`;
+            const tid = t => t.kind + (t.o?.layout ? ':' + t.o.layout : t.preset ? ':' + t.preset : ''); // le même identifiant que « Ranger les types » (heritage-diagram-kinds.js)
+            const tLabel = t => `${t.icon} ${i18n(t.label)}`;
+            const tileBtn = ([t, i]) => `<button type="button" class="h-dg-tile ${current === t.kind && !t.o && !t.preset ? 'is-current' : ''}" data-tpl="${i}"${R().KINDS[t.kind]?.help && !t.o && !t.preset ? ` title="${esc(R().KINDS[t.kind].help)}"` : ''}><span class="h-dg-mini">${R().svg({...presetSpec(t), o: {...presetSpec(t).o, title: '', subtitle: '', source: '', legend: 'none', scale: 1.6}}, 480)}</span><span>${esc(t.icon)} ${esc(t.label)}</span></button>`;
+            const tileHtml = e => (DS ? DS.wrap(tileBtn(e), tid(e[0]), tLabel(e[0]), view) : tileBtn(e));
+            let byId = new Map();
             const paint = () => {
                 // l'ordre, les types cachés et les groupes à soi : le ⚙️ de cette galerie (heritage-diagram-kinds.js)
                 const all = TEMPLATES(), groups = {};
                 if (ext.diagramCatalog) ext.diagramCatalog(all).forEach(([g, items]) => { groups[g] = items.map(t => [t, all.indexOf(t)]); });
                 else all.forEach((t, i) => { (groups[t.group] = groups[t.group] || []).push([t, i]); });
-                const sug = (suggest || []).map(k => all.findIndex(t => t.kind === k && !t.o && !t.preset)).filter(i => i >= 0).map(i => [all[i], i]);
+                // les favoris et les ensembles montrent aussi un type caché par « Ranger les types » (mais pas un type qui n'existe plus)
+                byId = new Map();
+                (ext.diagramCatalog ? ext.diagramCatalog(all, {all: true}).flatMap(([, items]) => items) : all).forEach(t => { const k = tid(t); if (!byId.has(k)) byId.set(k, [t, all.indexOf(t)]); });
                 const nAll = Object.values(groups).reduce((n, g) => n + g.length, 0);
-                const seg = inline && sug.length ? window.LCNDA_UI.segmented({tag: 'div', cls: 'h-dg-galseg', label: i18n('Quels dessins'), items: [{on: !showAll, attrs: 'data-dg-galall="0"', html: `✨ ${esc(i18n('Conseillés ({n})', {n: sug.length}))}`}, {on: showAll, attrs: 'data-dg-galall="1"', html: esc(i18n('Tous ({n})', {n: nAll}))}]}) : '';
-                dlg.innerHTML = `<div class="h-dg-galhead"><div>${inline ? '' : `<span class="eyebrow">📊 DIAGRAMMES</span><h2>${esc(title)}</h2>`}<p class="muted">Choisis un dessin : il arrive avec un exemple que tu remplaces par tes chiffres (à la main, collés d’un tableur, d’un CSV, ou pris dans l’app).</p>${seg}</div><span>${ext.openDiagramKindsEditor ? '<button type="button" class="button small secondary" data-kinds-cfg title="Ordre, types montrés ou cachés, groupes à toi">⚙️ Ranger les types</button>' : ''}${inline ? '' : '<button type="button" class="icon-button" data-close>×</button>'}</span></div>
-                ${!showAll ? `<h4>✨ ${esc(i18n('Conseillés'))}</h4><div class="h-dg-tiles">${sug.map(tileHtml).join('')}</div>` : Object.entries(groups).map(([g, items]) => `<h4>${esc(g)}</h4><div class="h-dg-tiles">${items.map(tileHtml).join('')}</div>`).join('')}`;
+                const allHtml = () => Object.entries(groups).map(([g, items]) => `<h4>${esc(g)}</h4><div class="h-dg-tiles">${items.map(tileHtml).join('')}</div>`).join('');
+                const sets = DS ? DS.render(view, {has: k => byId.has(k), tile: k => tileHtml(byId.get(k)), list: h => `<div class="h-dg-tiles">${h}</div>`, all: allHtml, nAll, label: k => (byId.has(k) ? tLabel(byId.get(k)[0]) : k)}) : allHtml();
+                dlg.innerHTML = `<div class="h-dg-galhead"><div>${inline ? '' : `<span class="eyebrow">📊 DIAGRAMMES</span><h2>${esc(title)}</h2>`}<p class="muted">Choisis un dessin : il arrive avec un exemple que tu remplaces par tes chiffres (à la main, collés d’un tableur, d’un CSV, ou pris dans l’app).</p></div><span>${ext.openDiagramKindsEditor ? '<button type="button" class="button small secondary" data-kinds-cfg title="Ordre, types montrés ou cachés, groupes à toi">⚙️ Ranger les types</button>' : ''}${inline ? '' : '<button type="button" class="icon-button" data-close>×</button>'}</span></div>
+                ${sets}`;
                 if (inline) return; // dans l'onglet : 💬 et 📊 sont deux autres portes, à côté
                 if (ext.diagramData && !current) dlg.querySelector('.h-dg-galhead')?.insertAdjacentHTML('afterend', ext.diagramData.galleryTileHtml()); // 📊 Partir des données : une tuile qui ouvre le même écran (heritage-diagram-donnees.js)
                 if (ext.diagramAssistant) { dlg.querySelector('.h-dg-galhead')?.insertAdjacentHTML('afterend', ext.diagramAssistant.html()); ext.diagramAssistant.bind(dlg, pickd => done(pickd)); } // 💬 « Je veux représenter… » (heritage-diagram-assistant.js)
                 dlg.insertAdjacentHTML('beforeend', '<div class="modal-actions"><span class="spacer"></span><button type="button" class="button secondary" data-close>Fermer</button></div>'); // K6 : le bas de fenêtre (K3 : « Fermer » seul, rien à valider)
             };
+            if (DS) DS.attach(dlg, () => view, {repaint: () => paint(), has: k => byId.has(k), label: k => (byId.has(k) ? tLabel(byId.get(k)[0]) : k)});
             paint();
             if (inline) host.replaceChildren(dlg); else document.body.appendChild(dlg);
             const done = v => { if (!inline) dlg.close(); dlg.remove(); resolve(v); };
-            if (inline) dlg.addEventListener('click', e => { const b = e.target.closest('[data-dg-galall]'); if (b) { showAll = b.dataset.dgGalall === '1'; paint(); } });
             dlg.addEventListener('click', e => { if (e.target.closest('[data-close]')) return done(null); if (e.target.closest('[data-kinds-cfg]')) return ext.openDiagramKindsEditor({onSave: paint}); if (e.target.closest('[data-dg-fromdata]')) return done({kind: 'stacked', fromData: true}); const b = e.target.closest('[data-tpl]'); if (b) done(TEMPLATES()[Number(b.dataset.tpl)]); });
             if (inline) return;
             dlg.addEventListener('cancel', e => { e.preventDefault(); done(null); });

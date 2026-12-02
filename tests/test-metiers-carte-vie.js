@@ -64,6 +64,16 @@ const jobs = { 1: [J('laboureur')], 2: [J('laboureur'), J('cabaretier', 'comm')]
     for (const p of ['playwright', '/opt/node-tools/node_modules/playwright', '/opt/node22/lib/node_modules/playwright']) { try { ({ chromium } = require(p)); break; } catch (_) { chromium = null; } }
     const php = spawnSync('php', ['-v'], { encoding: 'utf8' }).status === 0 ? 'php' : null;
     if (!php) { console.log('— serveur : PHP absent, partie sautée'); process.exit(failed ? 1 : 0); }
+    await t('serveur : le bois travaillé va à l’artisanat, la forêt reste à l’agriculture (exceptions par clé)', () => {
+        const words = ['menuisier', 'Ébéniste', 'tonnelier', 'sabotière', 'charron', 'bûcheron', 'scieur de long', 'garde-forestier', 'charbonnier', 'ouvrier', 'laboureur'];
+        const r = spawnSync(php, ['-r', 'require "lib/paths.php"; require "lib/metiers_carte.php"; $o=[]; foreach (json_decode($argv[1], true) as $w) { $o[$w] = metiers_classify($w); } echo json_encode($o);', JSON.stringify(words)], { cwd: appRoot, encoding: 'utf8' });
+        assert.equal(r.status, 0, r.stderr);
+        const c = JSON.parse(r.stdout);
+        assert.equal(c.menuisier[0], 'menuisier'); assert.equal(c.menuisier[2], 'F', 'domaine du dictionnaire gardé');
+        for (const w of ['menuisier', 'Ébéniste', 'tonnelier', 'sabotière', 'charron']) assert.equal(c[w][3], 'arti', w + ' → artisanat');
+        for (const w of ['bûcheron', 'scieur de long', 'garde-forestier', 'charbonnier', 'laboureur']) assert.equal(c[w][3], 'agri', w + ' → agriculture et forêt');
+        assert.equal(c.ouvrier[3], 'indu', 'ouvrier : un métier, pas un rang');
+    });
     const tmp = fs.mkdtempSync(path.join(process.env.MC_TMP || os.tmpdir(), 'lcnda-mc-'));
     const envFor = d => ({ ...process.env, GENEALOGY_DATA_DIR: d, GENEALOGY_MEDIA_DIR: path.join(d, 'media'), GENEALOGY_SKIP_REFERENCE: '1' });
     const freePort = () => new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });

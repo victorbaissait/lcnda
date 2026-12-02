@@ -246,11 +246,12 @@ function enqb_needs(PDO $pdo, int $invId): array
     try {
         require_once __DIR__ . '/connexions.php';
         if (!function_exists('cxn_investigation')) { return ['list' => []]; }
-        $r = cxn_investigation($pdo, ['investigation_id' => $invId]);
+        // la première fois, cxn_investigation crée ses tables : une base occupée un instant (une autre demande écrit) → on réessaie
+        for ($try = 0; ; $try++) { try { $r = cxn_investigation($pdo, ['investigation_id' => $invId]); break; } catch (PDOException $e) { if ($try >= 4 || !str_contains($e->getMessage(), 'locked')) { throw $e; } usleep(250000); } }
         return ['list' => array_map(static fn($n) => ['item_id' => $n['item_id'], 'item' => (string) ($n['item_title'] ?? ''), 'what' => $n['what'], 'person' => $n['person'], 'place' => $n['place'],
             'from' => $n['year_from'], 'to' => $n['year_to'], 'state' => $n['state'], 'guessed' => $n['guessed'], 'have' => count(array_filter($n['answers'] ?? [], static fn($a) => ($a['have'] ?? '') === 'yes')),
             'answers' => array_slice(array_map(static fn($a) => ['title' => (string) ($a['title'] ?? ''), 'have' => (string) ($a['have'] ?? '')], $n['answers'] ?? []), 0, 3)], $r['needs'] ?? [])];
-    } catch (Throwable $_) { return ['list' => []]; }
+    } catch (Throwable $e) { return ['list' => [], 'error' => $e->getMessage()]; }
 }
 
 /* ⏱ le temps passé par semaine : une ligne à chaque arrêt du chronomètre */
@@ -269,12 +270,13 @@ function enqb_time_log(PDO $pdo, int $invId, string $started, int $seconds): voi
 
 function enqb_time(PDO $pdo, int $invId): array
 {
-    enqb_time_ensure($pdo);
     $e = enqp_extras($pdo, $invId);
     $weeks = []; $logged = 0;
     $monday = static fn(string $d) => date('Y-m-d', strtotime('monday this week', (int) strtotime(substr($d, 0, 10))));
-    $s = $pdo->prepare('SELECT started, seconds FROM investigation_time_log WHERE investigation_id=? ORDER BY started'); $s->execute([$invId]);
-    foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) { $w = $monday((string) $r['started']); $weeks[$w] = ($weeks[$w] ?? 0) + (int) $r['seconds']; $logged += (int) $r['seconds']; }
+    if (enqb_has_table($pdo, 'investigation_time_log')) { // la table naît au premier arrêt du chronomètre (une demande qui écrit)
+        $s = $pdo->prepare('SELECT started, seconds FROM investigation_time_log WHERE investigation_id=? ORDER BY started'); $s->execute([$invId]);
+        foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) { $w = $monday((string) $r['started']); $weeks[$w] = ($weeks[$w] ?? 0) + (int) $r['seconds']; $logged += (int) $r['seconds']; }
+    }
     if ($e['running']) { $run = max(0, time() - (int) strtotime((string) $e['chrono_started'])); $w = $monday((string) $e['chrono_started']); $weeks[$w] = ($weeks[$w] ?? 0) + $run; $logged += $run; }
     krsort($weeks);
     return ['weeks' => array_map(static fn($w, $sec) => ['week' => $w, 'seconds' => $sec], array_keys($weeks), array_values($weeks)), 'total' => $e['elapsed'], 'before' => max(0, $e['elapsed'] - $logged), 'running' => $e['running']];

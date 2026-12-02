@@ -195,16 +195,27 @@ function sandbox(ls = {}) {
         await t('le rayon par défaut dépend de la liste : 150 km (séismes), 15 km (Tour de France)', async () => {
             assert.deepStrictEqual(await E(() => { localStorage.removeItem('genealogie-diagrammes-km'); const D0 = window.LCNDA_EXT.diagramData, L = window.LCNDA_EXT.dataListsEngine.list(); return ['test_seismes', 'test_tdf', 'test_batailles'].map(id => D0.kmFor(L.find(d => d.id === id))); }), [150, 15, 150]);
         });
-        await t('« Le bon dessin » : 5 conseillés au départ, « Tous » à un clic ; le réglage change le nombre (3, « Tous »)', async () => {
-            await E(() => localStorage.removeItem('genealogie-diagrammes-conseilles'));
+        await t('« Le bon dessin » : « Tous » (14) au départ, ⭐ Favoris à un clic (les mêmes que la galerie) ; ✨ sur 5 conseillés, le réglage change leur nombre (3, « Tous »)', async () => {
+            await E(() => { localStorage.removeItem('genealogie-diagrammes-conseilles'); localStorage.removeItem('genealogie-diagram-ensembles'); });
             await openData(); await waitSpec(s => s && s.rows);
-            assert.strictEqual(await p.$$eval(`${D} [data-dgd-gal] .dgd-gt`, a => a.length), 5);
-            await p.click(`${D} [data-dgd-galall="1"]`); assert.strictEqual(await p.$$eval(`${D} [data-dgd-gal] .dgd-gt`, a => a.length), 14);
+            assert.strictEqual(await p.$eval(`${D} [data-dgs-tab].is-active`, b => b.dataset.dgsTab), 'all', '« Tous » au départ');
+            assert.ok(!(await p.$(`${D} [data-dgd-galall]`)), 'plus d’onglet « Conseillés »');
+            assert.strictEqual(await p.$$eval(`${D} [data-dgd-gal] .dgd-gt`, a => a.length), 14);
+            assert.strictEqual(await p.$$eval(`${D} [data-dgd-gal] .dgd-gt .ui-badge`, a => a.length), 5, '✨ sur 5 conseillés');
+            assert.strictEqual(await p.$$eval(`${D} [data-dgd-gal] .dgs-star[aria-label]`, a => a.length), 14, 'une ☆ sur chaque dessin');
+            await p.click(`${D} .dgs-star[data-dgs-star="line"]`); await p.click(`${D} .dgs-star[data-dgs-star="treemap"]`);
+            assert.deepStrictEqual(await E(() => window.LCNDA_EXT.diagramSets.load().fav), ['line', 'treemap'], 'le même réglage que la galerie des diagrammes');
+            await p.click(`${D} [data-dgs-tab="fav"]`);
+            assert.deepStrictEqual(await p.$$eval(`${D} [data-dgd-gal] .dgd-gt`, a => a.map(b => b.dataset.dgdGal)), ['lines', 'tree'], 'Favoris : exactement les deux, dans l’ordre');
+            assert.match(await p.$eval(`${D} [data-dgs-tab="fav"]`, b => b.textContent), /⭐ Favoris \(2\)/);
             await E(() => localStorage.setItem('genealogie-diagrammes-conseilles', '3')); await openData(); await waitSpec(s => s && s.rows);
-            assert.strictEqual(await p.$$eval(`${D} [data-dgd-gal] .dgd-gt`, a => a.length), 3);
+            assert.strictEqual(await p.$eval(`${D} [data-dgs-tab].is-active`, b => b.dataset.dgsTab), 'all');
+            assert.strictEqual(await p.$$eval(`${D} [data-dgd-gal] .dgd-gt`, a => a.length), 14);
+            assert.strictEqual(await p.$$eval(`${D} [data-dgd-gal] .dgd-gt .ui-badge`, a => a.length), 3);
             await E(() => localStorage.setItem('genealogie-diagrammes-conseilles', 'all')); await openData(); await waitSpec(s => s && s.rows);
-            assert.strictEqual(await p.$$eval(`${D} [data-dgd-gal] .dgd-gt`, a => a.length), 14); assert.ok(!(await p.$(`${D} [data-dgd-galall]`)), 'pas d’étape « conseillés »');
-            await E(() => localStorage.removeItem('genealogie-diagrammes-conseilles'));
+            assert.strictEqual(await p.$$eval(`${D} [data-dgd-gal] .dgd-gt`, a => a.length), 14);
+            assert.strictEqual(await p.$$eval(`${D} [data-dgd-gal] .dgd-gt .ui-badge`, a => a.length), await p.$$eval(`${D} [data-dgd-gal] .dgd-gt:not([disabled])`, a => a.length), '« Tous » : ✨ sur chaque dessin qui va avec la source');
+            await E(() => { localStorage.removeItem('genealogie-diagrammes-conseilles'); localStorage.removeItem('genealogie-diagram-ensembles'); });
             // un clic : le dessin change, les champs suivent
             await openData(); await waitSpec(s => s && s.rows);
             await p.click(`${D} [data-dgd-gal="lines"]`); await waitSpec(s => s.kind === 'line');

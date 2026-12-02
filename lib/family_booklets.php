@@ -58,6 +58,11 @@ function booklet_clean_design(array $g): array
     if (is_array($g['hidden'] ?? null)) { $out['hidden'] = array_values(array_unique(array_filter($g['hidden'], static fn($x) => in_array($x, $secs, true)))); }
     // largeur de chaque partie (comme les widgets) : 1, 1/2, 1/3, 2/3, 1/4, 3/4
     if (is_array($g['widths'] ?? null)) { $w = []; foreach ($g['widths'] as $k => $v) { if (in_array($k, $secs, true) && in_array((string) $v, ['12', '6', '4', '8', '3', '9'], true)) { $w[$k] = (string) $v; } } if ($w) { $out['widths'] = $w; } }
+    // 🖌 cadre de chaque partie et de toutes les parties (trait, couleur, coins… : lib/cadres.php)
+    if (function_exists('cadre_clean')) {
+        $c = cadre_clean_map($g['cadres'] ?? null, $secs); if ($c) { $out['cadres'] = $c; }
+        $a = cadre_clean($g['cadre_all'] ?? null); if ($a) { $out['cadre_all'] = $a; }
+    }
     return $out;
 }
 

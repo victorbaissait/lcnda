@@ -64,16 +64,22 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
 
         /* ═════════ 2. ＋ Nouveau par les trois portes, l'éditeur dans la page ═════════ */
         let D1 = 0, D2 = 0, D3 = 0;
-        await t('🖼 « Choisir un dessin » : les ✨ conseillés puis « Tous », dans la page ; l’éditeur s’ouvre DANS l’onglet, enregistré tout seul', async () => {
+        await t('🖼 « Choisir un dessin » : « Tous » au départ, puis ⭐ Favoris (l’étoile d’une vignette), dans la page ; l’éditeur s’ouvre DANS l’onglet, enregistré tout seul', async () => {
             await p.click('#workspace [data-dgo-new]'); await idle();
             let s = await st(); assert.strictEqual(s.hash, '#diagrammes/nouveau'); assert.strictEqual(s.dialogs, 0);
             assert.strictEqual(await p.$$eval('#workspace [data-dgo-door]', a => a.length), 3);
             await p.click('[data-dgo-door="gal"]'); await p.waitForSelector('#workspace .h-dg-gallery.h-dg-inline .h-dg-tile', {timeout: 10000});
             assert.strictEqual((await st()).hash, '#diagrammes/nouveau/dessin');
-            const nSug = await p.$$eval('#workspace .h-dg-tile', a => a.length); assert.strictEqual(nSug, 5, '5 conseillés au départ (genealogie-diagrammes-conseilles)');
-            await p.click('#workspace [data-dg-galall="1"]'); await sleep(300);
+            await DO(() => localStorage.removeItem('genealogie-diagram-ensembles'));
+            assert.strictEqual(await p.$eval('#workspace [data-dgs-tab].is-active', b => b.dataset.dgsTab), 'all', '« Tous » au départ (genealogie-diagram-ensembles)');
             assert.ok(await p.$$eval('#workspace .h-dg-tile', a => a.length) > 40, 'Tous : le catalogue entier');
-            await p.click('#workspace [data-dg-galall="0"]'); await sleep(300);
+            assert.ok(!(await p.$('#workspace [data-dg-galall]')), 'plus d’onglet « Conseillés »');
+            const favs = await p.$$eval('#workspace .dgs-tw', a => a.slice(0, 5).map(x => x.dataset.dgsItem));
+            for (const id of favs) { await p.click(`#workspace .dgs-star[data-dgs-star="${id}"]`); await sleep(120); }
+            await p.click('#workspace [data-dgs-tab="fav"]'); await sleep(300);
+            const nFav = await p.$$eval('#workspace .h-dg-tile', a => a.length); assert.strictEqual(nFav, 5, '5 favoris (l’étoile de 5 vignettes)');
+            assert.deepStrictEqual(await p.$$eval('#workspace .dgs-body .dgs-tw', a => a.map(x => x.dataset.dgsItem)), favs, 'dans l’ordre où ils ont été ajoutés');
+            assert.match(await p.$eval('#workspace [data-dgs-tab="fav"]', b => b.textContent), /⭐ Favoris \(5\)/);
             await p.click('#workspace .h-dg-tile >> nth=0'); await p.waitForSelector('#workspace .h-dg-dlg.h-dg-inline', {timeout: 15000}); await idle(1200);
             s = await st(); assert.strictEqual(s.dialogs, 0, 'aucune fenêtre par-dessus'); assert.match(s.hash, /^#diagrammes\/\d+$/);
             D1 = Number(s.hash.split('/')[1]);

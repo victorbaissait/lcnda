@@ -5,8 +5,8 @@
  *  diagrammes » (heritage-diagrams.js : ext.openDiagram(id) choisit l'onglet ou Graphiques). Éteint : rien ne change.
  *  C'est le MÊME outil (heritage-diagrams.js) : la même galerie (chooseType) et le même éditeur (openEditor), posés DANS la page
  *  (option host) au lieu d'une fenêtre : pleine largeur, « Diagrammes › Dossier › Nom », ↶ ↷, enregistré tout seul, « ← Mes diagrammes ».
- *  ＋ Nouveau : trois portes — 💬 « Je veux représenter… » (heritage-diagram-assistant.js), 🖼 un dessin (✨ conseillés d'abord :
- *  genealogie-diagrammes-conseilles, puis « Tous », ⭐ modèles), 📊 « Partir des données » (heritage-diagram-donnees.js).
+ *  ＋ Nouveau : trois portes — 💬 « Je veux représenter… » (heritage-diagram-assistant.js), 🖼 un dessin (onglets « Tous » au départ,
+ *  ⭐ Favoris et mes ensembles : heritage-diagram-ensembles.js ; ⭐ modèles), 📊 « Partir des données » (heritage-diagram-donnees.js).
  *  La colonne : chercher, ＋ Nouveau, 🗂 Tous (N), puis des groupes qui se replient : ⭐ Favoris, 🕘 Récents, 📁 Dossiers (les MÊMES que
  *  Graphiques : app-side-folders.js, genealogie-side-folders partie « diagram », 3 niveaux, un dossier par diagramme ; glisser une carte
  *  sur un dossier), 🔄 À jour / 📌 Figés, 🧩 Modèles, 🗑 Corbeille ; « Réordonner » (l'ordre des groupes, ceux qui s'affichent).
@@ -45,7 +45,6 @@
     const MOD = 'diagrammes';
     const K_SET = 'genealogie-diagrammes-onglet', K_N = 'genealogie-diagrammes-conseilles', K_OPEN = 'lcnda-diagrammes-ouvert', K_GRP = 'lcnda-diagrammes-groupes', K_TH = 'lcnda-diagrammes-vignettes';
     const GROUPS = [['fav', '⭐', 'Favoris'], ['rec', '🕘', 'Récents'], ['fold', '📁', 'Dossiers'], ['st', '🔄', 'À jour · 📌 Figés'], ['mod', '🧩', 'Modèles'], ['tr', '🗑', 'Corbeille']];
-    const SUGGEST = ['pyramid', 'timeline', 'columns', 'line', 'sankey', 'bars', 'donut', 'treemap', 'parliament', 'wordcloud', 'stacked', 'waffle'];
     const SRC = {arbre: '🌳 Mon arbre', liste: '📋 Une liste', question: '💬 Une question', sheet: '🔗 Un classeur', graph: '📈 Un de mes graphiques', main: '✍️ À la main'};
     const USE = {person: '👤 Fiche d’une personne', investigation: '🔎 Enquête', investigation_item: '🧩 Partie d’enquête', atelier_project: '📚 Atelier', none: 'Posé nulle part'};
     const LINK_IC = {person: '👤', investigation: '🔎', investigation_item: '🧩', atelier_project: '📚'};
@@ -325,12 +324,12 @@
 
     /* ═════════════ ＋ Nouveau : trois portes, dans la page ═════════════ */
     function renderNew(ws) {
-        const door = cur.door, n = suggestN();
+        const door = cur.door;
         ws.innerHTML = `<section class="page dgo-page" data-dgo-page="new"><header class="page-header"><div>${crumbHtml([[T('Nouveau')]])}<h2>＋ ${esc(T('Nouveau diagramme'))}</h2><p>${esc(T('Choisis une façon de commencer. Tu pourras tout changer ensuite (le dessin, les chiffres, les couleurs).'))}</p></div>
             <div class="page-actions"><button type="button" class="button secondary" data-dgo-nav="all">${esc(T('← Mes diagrammes'))}</button></div></header>
             <div class="dgo-doors" role="group" aria-label="${esc(T('Comment commencer'))}">
                 <button type="button" class="dgo-door" data-dgo-door="ask" aria-pressed="${door === 'ask'}"><b>💬 ${esc(T('Je veux représenter…'))}</b><small>${esc(T('Tu l’écris en mots simples, l’app propose les bons dessins.'))}</small></button>
-                <button type="button" class="dgo-door" data-dgo-door="gal" aria-pressed="${door === 'gal'}"><b>🖼 ${esc(T('Choisir un dessin'))}</b><small>${esc(n === 'all' ? T('Tous les dessins, par groupes. Il arrive avec un exemple à remplacer.') : T('Les {n} conseillés d’abord, puis tous. Il arrive avec un exemple à remplacer.', {n}))}</small></button>
+                <button type="button" class="dgo-door" data-dgo-door="gal" aria-pressed="${door === 'gal'}"><b>🖼 ${esc(T('Choisir un dessin'))}</b><small>${esc(T('Tous les dessins, par groupes ; tes ⭐ favoris et tes ensembles en onglets. Il arrive avec un exemple à remplacer.'))}</small></button>
                 <button type="button" class="dgo-door" data-dgo-door="data" aria-pressed="${door === 'data'}"><b>📊 ${esc(T('Partir des données'))}</b><small>${esc(T('Ton arbre, une liste de données ou une question : les chiffres viennent de l’app.'))}</small></button></div>
             <div class="dgo-panel" data-dgo-doorpane></div>${folderNote()}</section>`;
         const pane = ws.querySelector('[data-dgo-doorpane]');
@@ -340,7 +339,7 @@
             setTimeout(() => pane.querySelector('[data-dga-q]')?.focus(), 30);
         } else if (door === 'gal') {
             const host = document.createElement('div'); pane.replaceChildren(host);
-            I().chooseType({host, suggest: n === 'all' ? null : SUGGEST.filter(k => R()?.KINDS?.[k]).slice(0, n)}).then(t => { if (t) startNew(t); });
+            I().chooseType({host}).then(t => { if (t) startNew(t); });
             const ms = models(); if (ms.length) pane.insertAdjacentHTML('beforeend', `<div class="dgo-models"><span class="lbl">⭐ ${esc(T('Ou un de mes modèles :'))}</span>${ms.map((m, i) => `<button type="button" class="ui-listbar-chip" data-dgo-usemodel="${i}">${esc(R()?.KINDS?.[m.kind]?.icon || '📊')} ${esc(m.name || T('Modèle'))}</button>`).join('')}</div>`);
         } else {
             pane.innerHTML = `<h3>📊 ${esc(T('Partir des données'))}</h3><p class="muted">${esc(T('Les chiffres viennent de l’app ; coche « Tenir à jour » et le diagramme suit tes nouvelles données.'))}</p>
@@ -598,7 +597,7 @@
             dlg.querySelector('[data-dgo-setbody]').innerHTML = [
                 row(T('Vue de départ'), T('Comment s’affiche « Tous mes diagrammes ».'), seg('view', [['grid', '▦ ' + T('Vignettes')], ['list', '☰ ' + T('Liste')]], p.view)),
                 row(T('En ouvrant l’onglet'), T('Ce qu’on voit en arrivant.'), `<select class="ui-select" data-dgo-sel="start">${[['all', T('Tous mes diagrammes')], ['recent', T('Les récents')], ['last', T('Le dernier ouvert')]].map(([x, l]) => `<option value="${x}"${p.start === x ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`),
-                row(T('Types conseillés'), T('Combien de dessins proposés d’abord, dans « ＋ Nouveau » et « 📊 Partir des données ».'), `<select class="ui-select" data-dgo-sel="n">${[3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 'all'].map(x => `<option value="${x}"${String(suggestN()) === String(x) ? ' selected' : ''}>${x === 'all' ? esc(T('Tous')) : x}</option>`).join('')}</select>`),
+                row(T('Types conseillés'), T('Combien de dessins marqués ✨ dans « 📊 Partir des données ». Tes ⭐ favoris et tes ensembles : ⚙ Onglets, dans la galerie.'), `<select class="ui-select" data-dgo-sel="n">${[3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 'all'].map(x => `<option value="${x}"${String(suggestN()) === String(x) ? ' selected' : ''}>${x === 'all' ? esc(T('Tous')) : x}</option>`).join('')}</select>`),
                 row(T('Dossier par défaut'), T('Où se range un nouveau diagramme.'), `<select class="ui-select" data-dgo-sel="folder"><option value="open"${p.folder === 'open' ? ' selected' : ''}>${esc(T('Le dossier ouvert (sinon : sans dossier)'))}</option><option value=""${p.folder === '' ? ' selected' : ''}>${esc(T('Sans dossier'))}</option>${out.map(([id, l]) => `<option value="${esc(id)}"${p.folder === id ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`),
                 row(T('Montrer les vignettes'), T('Éteint : une icône à la place du dessin (plus rapide sur un vieil ordinateur).'), tog('thumbs', T('Montrer les vignettes'), p.thumbs)),
                 row(T('Demander avant de supprimer'), T('Éteint au départ : un diagramme supprimé va à la 🗑 Corbeille (30 jours) et « ↶ Annuler » le remet.'), tog('ask', T('Demander avant de supprimer'), p.ask)),
