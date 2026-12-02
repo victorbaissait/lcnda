@@ -27,6 +27,110 @@
     const WHAT = [['persons', 'Personnes'], ['births', 'Naissances (ou baptêmes)'], ['baptisms', 'Baptêmes'], ['marriages', 'Mariages'], ['deaths', 'Décès (ou sépultures)'], ['burials', 'Sépultures'],
         ['events', 'Tous les événements'], ['families', 'Familles (couples)'], ['places', 'Lieux'], ['media', 'Médias']];
     const WHAT_SUM = {persons: 'Personnes', births: 'Naissances', baptisms: 'Baptêmes', marriages: 'Mariages', deaths: 'Décès', burials: 'Sépultures', events: 'Événements', families: 'Familles', places: 'Lieux', media: 'Médias'};
+    /* ─── Le catalogue « Ce qu'on compte » : le même pour tous les diagrammes, cartes comprises (serveur : DAC_MEASURES de
+     * lib/diagram_appcount.php). [clé, nom, groupe, unité (count, sum, avg, median, share), il faut (person, gen, surname, firstname,
+     * trade, sector), regroupements (person, event, family, place), où (b naissance, d décès, m mariage, e événement, l lieu de vie)] ─── */
+    const MG = [['persons', 'Personnes'], ['events', 'Événements'], ['moves', 'Mouvements'], ['families', 'Familles'], ['ages', 'Âges et chiffres'], ['research', 'Ma recherche'], ['trades', 'Métiers']];
+    const MESURES = [
+        ['persons', 'Personnes', 'persons', 'count', '', 'person', 'b'], ['p_death', 'Personnes, à leur lieu de décès', 'persons', 'count', '', 'person', 'd'],
+        ['p_life', 'Personnes, à leur lieu de vie', 'persons', 'count', '', 'person', 'l'], ['p_men', 'Hommes', 'persons', 'count', '', 'person', 'b'], ['p_women', 'Femmes', 'persons', 'count', '', 'person', 'b'],
+        ['p_infant', 'Enfants morts avant 5 ans', 'persons', 'count', '', 'person', 'd'], ['p_cent', 'Centenaires (100 ans et plus)', 'persons', 'count', '', 'person', 'd'],
+        ['p_anc', 'Mes ancêtres seulement', 'persons', 'count', 'person', 'person', 'b'], ['p_pat', 'Mes ancêtres côté père', 'persons', 'count', 'person', 'person', 'b'], ['p_mat', 'Mes ancêtres côté mère', 'persons', 'count', 'person', 'person', 'b'],
+        ['p_desc', 'Les descendants de…', 'persons', 'count', 'person', 'person', 'b'], ['p_gen', 'Une génération de mes ancêtres', 'persons', 'count', 'gen', 'person', 'b'],
+        ['p_surname', 'Un nom de famille', 'persons', 'count', 'surname', 'person', 'b'], ['p_first', 'Un prénom', 'persons', 'count', 'firstname', 'person', 'b'],
+        ['births', 'Naissances (ou baptêmes)', 'events', 'count', '', 'person', 'b'], ['baptisms', 'Baptêmes', 'events', 'count', '', 'event', 'e'], ['deaths', 'Décès (ou sépultures)', 'events', 'count', '', 'person', 'd'],
+        ['burials', 'Sépultures', 'events', 'count', '', 'event', 'e'], ['marriages', 'Mariages', 'events', 'count', '', 'family', 'm'], ['ev_marc', 'Contrats de mariage', 'events', 'count', '', 'event', 'e'],
+        ['ev_div', 'Divorces', 'events', 'count', '', 'event', 'e'], ['ev_resi', 'Résidences', 'events', 'count', '', 'event', 'e'], ['ev_cens', 'Recensements', 'events', 'count', '', 'event', 'e'],
+        ['ev_occu', 'Professions (événement métier)', 'events', 'count', '', 'event', 'e'], ['ev_milt', 'Service militaire', 'events', 'count', '', 'event', 'e'], ['ev_emig', 'Émigrations', 'events', 'count', '', 'event', 'e'],
+        ['ev_immi', 'Immigrations', 'events', 'count', '', 'event', 'e'], ['ev_natu', 'Naturalisations', 'events', 'count', '', 'event', 'e'], ['ev_will', 'Testaments et successions', 'events', 'count', '', 'event', 'e'],
+        ['events', 'Tous les événements', 'events', 'count', '', 'event', 'e'],
+        ['mv_dep', 'Départs (né ici, mort ailleurs)', 'moves', 'count', '', 'person', 'b'], ['mv_arr', 'Arrivées (mort ici, né ailleurs)', 'moves', 'count', '', 'person', 'd'],
+        ['mv_stay', 'Restés (né et mort au même lieu)', 'moves', 'count', '', 'person', 'b'], ['mv_net', 'Solde : arrivées − départs', 'moves', 'sum', '', 'place', 'l'],
+        ['fam_couples', 'Couples mariés ici', 'families', 'count', '', 'family', 'm'], ['families', 'Familles (couples)', 'families', 'count', '', 'family', 'm'],
+        ['fam_kids', 'Enfants par couple (moyenne)', 'families', 'avg', '', 'family', 'm'], ['fam_mixed', 'Mariages entre deux villages différents', 'families', 'count', '', 'family', 'm'],
+        ['age_death', 'Âge moyen au décès', 'ages', 'avg', '', 'person', 'd'], ['age_death_med', 'Âge médian au décès', 'ages', 'median', '', 'person', 'd'],
+        ['age_marr1', 'Âge au premier mariage (moyenne)', 'ages', 'avg', '', 'person', 'm'], ['age_gap', 'Écart d’âge entre époux (moyenne)', 'ages', 'avg', '', 'family', 'm'],
+        ['kids_woman', 'Enfants par femme (moyenne)', 'ages', 'avg', '', 'person', 'b'], ['signed', 'Part qui savait signer', 'ages', 'share', '', 'person', 'e'],
+        ['r_sources', 'Sources (citations)', 'research', 'count', '', 'person', 'e'], ['r_transcribed', 'Actes transcrits', 'research', 'count', '', 'person', 'e'],
+        ['r_media', 'Médias et photos rattachés', 'research', 'count', '', 'person', 'e'], ['r_nosource', 'Personnes sans source', 'research', 'count', '', 'person', 'b'],
+        ['r_registers', 'Lieux vus dans « Registres consultés »', 'research', 'count', '', 'place', 'l'], ['r_proof', 'Preuves et hypothèses', 'research', 'count', '', 'person', 'e'],
+        ['places', 'Lieux', 'research', 'count', '', 'place', 'l'], ['media', 'Médias', 'research', 'count', '', 'event', 'e'],
+        ['tr_sector', 'Métiers d’un secteur', 'trades', 'count', 'sector', 'person', 'e'], ['tr_one', 'Un métier', 'trades', 'count', 'trade', 'person', 'e']];
+    const MBY = new Map(MESURES.map(m => [m[0], m]));
+    const OLD_WHAT = new Set(['persons', 'births', 'baptisms', 'marriages', 'deaths', 'burials', 'events', 'families', 'places', 'media']); // comptés par l'ancien moteur (sans filtre « vivant »)
+    const isMeasure = k => typeof k === 'string' && ((MBY.has(k) && !OLD_WHAT.has(k)) || /^type:\d{1,9}$/.test(k));
+    const UNIT_OF = k => (MBY.get(k)?.[3]) || 'count';
+    const NEED_OF = k => (MBY.get(k)?.[4]) || '';
+    /** les choix qui dépendent de la base (sortes d'événements, noms, prénoms, métiers, secteurs) : lus une fois (api diagram_app_count&meta=1) */
+    let META = null, metaP = null;
+    const loadMeta = () => META ? Promise.resolve(META) : (metaP ||= Promise.resolve(A()?.api?.('diagram_app_count', {meta: 1})).then(m => { META = m && !m.error ? m : {types: [], surnames: [], firstnames: [], trades: [], sectors: []}; return META; }).catch(() => { metaP = null; return null; }));
+    const mLabel = k => { if (MBY.has(k)) return i18n(MBY.get(k)[1]); const t = (META?.types || []).find(x => x.k === k); if (t) return t.label; const sv = savedGet(String(k).replace(/^saved:/, '')); return sv ? sv.name : String(k || ''); };
+    /** les mesures rangées par groupe : [[nom du groupe, [[clé, nom]]]] ; units : les unités que le dessin sait montrer ; first : les choix propres au dessin (le conseillé en tête) */
+    function mGroups({units = null, first = null, saved = true, only = null} = {}) {
+        const ok = m => (!units || units.includes(m[3])) && (!only || only(m));
+        const out = [];
+        if (first?.length) out.push([i18n('Conseillé pour ce dessin'), first.map(([k, l]) => [k, i18n(l)])]);
+        MG.forEach(([g, gl]) => { const items = MESURES.filter(m => m[2] === g && ok(m)).map(m => [m[0], i18n(m[1])]);
+            if (g === 'events' && (!units || units.includes('count'))) (META?.types || []).forEach(t => items.splice(items.length - 1, 0, [t.k, `${t.label} ${i18n('(sorte de ma base)')}`]));
+            if (items.length) out.push([i18n(gl), items]); });
+        const sv = saved ? savedList().filter(x => !units || units.includes(UNIT_OF(x.q?.what))) : [];
+        if (sv.length) out.push([i18n('Mes données enregistrées'), sv.map(x => ['saved:' + x.id, '💾 ' + x.name])]);
+        return out;
+    }
+    const groupsHtml = (groups, cur) => groups.map(([g, items]) => `<optgroup label="${esc(g)}">${items.map(([k, l]) => `<option value="${esc(k)}" ${String(k) === String(cur) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</optgroup>`).join('');
+    const byFor = what => { const m = MBY.get(what); if (!m || !isMeasure(what)) return BY[what] || PERSON_BY;
+        return m[5] === 'event' ? ['type', ...PERSON_BY] : m[5] === 'family' ? BY.families : m[5] === 'place' ? ['county', 'commune', 'state', 'country', 'century', 'decade', 'year', 'none'] : PERSON_BY; };
+    const sumOf = what => WHAT_SUM[what] || mLabel(what);
+
+    /* ─── 💾 Mes données enregistrées (réglage « genealogie-diagram-mesures », gardé avec les réglages du site) ─── */
+    const SKEY = 'genealogie-diagram-mesures';
+    const SAVED_KEYS = ['what', 'rules', 'match', 'pop', 'root', 'gens', 'label', 'list', 'search', 'ids', 'from', 'to', 'more', 'cert', 'mval', 'unit', 'value', 'distinct'];
+    function savedList() { try { const j = JSON.parse(localStorage.getItem(SKEY) || 'null'); return (Array.isArray(j?.list) ? j.list : []).filter(x => x && x.id && x.name && x.q).slice(0, 80); } catch (_) { return []; } }
+    function savedWrite(list) { try { localStorage.setItem(SKEY, JSON.stringify({v: 1, list: list.slice(0, 80)})); A()?.saveSiteSetting?.(SKEY); return true; } catch (_) { return false; } }
+    const savedGet = id => savedList().find(x => x.id === id) || null;
+    function savedAdd(name, q) { const n = norm(q), keep = {}; SAVED_KEYS.forEach(k => { if (n[k] !== undefined && n[k] !== DEF[k] && !(Array.isArray(n[k]) && !n[k].length)) keep[k] = n[k]; }); keep.what = n.what;
+        const it = {id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: String(name).trim().slice(0, 60), q: keep}; const list = savedList(); list.push(it); savedWrite(list); return it; }
+    function savedRename(id, name) { const list = savedList(), it = list.find(x => x.id === id); if (!it) return false; it.name = String(name).trim().slice(0, 60) || it.name; return savedWrite(list); }
+    function savedDelete(id, onUndo = null) { const list = savedList(), i = list.findIndex(x => x.id === id); if (i < 0) return null; const [gone] = list.splice(i, 1); savedWrite(list);
+        A()?.toast?.(i18n('« {n} » supprimé.', {n: gone.name}), '', {kind: 'undo', action: {label: '↶ ' + i18n('Annuler'), run: () => { const back = savedList(); back.splice(Math.min(i, back.length), 0, gone); savedWrite(back); onUndo?.(); }}});
+        return gone; }
+
+    /* ─── Plusieurs données combinées : des séries en plus, et des calculs (A ÷ B, A − B, ‰, %, moyenne mobile, cumul) ─── */
+    const OPS = [['div', 'A ÷ B (un taux)'], ['pct', 'Part de A dans B (%)'], ['per1000', 'A ÷ B × 1 000 (‰)'], ['sub', 'A − B (un solde)'], ['add', 'A + B'], ['movavg', 'Moyenne mobile de A (3 valeurs)'], ['cumul', 'Cumul de A']];
+    const OP_SIGN = {div: '÷', pct: '÷', per1000: '÷', sub: '−', add: '+'};
+    const NO_FIG = 'pas de chiffre';
+    const letter = i => String.fromCharCode(65 + i); // A, B, C…
+    /** le nom d'une série calculée : « Décès ÷ Naissances », « Décès ÷ Naissances × 1 000 », « Moyenne mobile de Décès » */
+    function calcName(c, names) { const a = names[c.a] ?? letter(c.a), b = names[c.b] ?? letter(c.b);
+        switch (c.op) { case 'movavg': return i18n('Moyenne mobile de {a}', {a}); case 'cumul': return i18n('Cumul de {a}', {a}); case 'per1000': return `${a} ÷ ${b} × 1 000`; case 'pct': return i18n('Part de {a} dans {b} (%)', {a, b}); default: return `${a} ${OP_SIGN[c.op] || '÷'} ${b}`; } }
+    /** les séries (la première, puis chaque donnée en plus) → une ligne par catégorie, une valeur par série (null = « pas de chiffre ») */
+    function combine(results, more = [], names = []) {
+        const labels = [], seen = new Set();
+        results.forEach(r => (r?.rows || []).forEach(x => { if (!seen.has(x.label)) { seen.add(x.label); labels.push(x.label); } }));
+        const num = v => (v === null || v === undefined || v === '' ? null : Number(v));
+        const timeish = labels.length > 1 && labels.every(l => /^-?\d/.test(l) || /siècle|s\.$/.test(l));
+        if (timeish) { const n = l => parseFloat(String(l).replace(/[^\d.-]/g, '')); labels.sort((a, b) => n(a) - n(b) || (/e s\.$/.test(a) && /e s\.$/.test(b) ? 0 : 0)); }
+        if (labels.every(l => /e s\.$/.test(l))) { const R = {I: 1, V: 5, X: 10}; const rn = l => { let t = 0, p = 0; [...l.replace(/e s\.$/, '')].reverse().forEach(ch => { const v = R[ch] || 0; t += v < p ? -v : v; p = Math.max(p, v); }); return t; }; labels.sort((a, b) => rn(a) - rn(b)); }
+        const cols = []; let bi = 0; // bi : l'indice de la prochaine réponse du serveur
+        const base = r => labels.map(l => { const x = (r?.rows || []).find(y => y.label === l); return x ? num(x.value) : 0; });
+        cols.push(base(results[bi++]));
+        const series = [names[0] || ''];
+        more.forEach((m, i) => {
+            if (!m.op) { cols.push(base(results[bi++])); series.push(m.label || names[i + 1] || ''); return; }
+            const A0 = cols[m.a] || [], B0 = cols[m.b] || [];
+            const v = labels.map((_, j) => { const a = A0[j], b = B0[j];
+                switch (m.op) {
+                    case 'div': case 'pct': case 'per1000': if (a === null || b === null || !b) return null; return Math.round(a / b * (m.op === 'pct' ? 100 : m.op === 'per1000' ? 1000 : 1) * 1000) / 1000;
+                    case 'sub': return a === null || b === null ? null : a - b;
+                    case 'add': return a === null || b === null ? null : a + b;
+                    case 'movavg': { const w = A0.slice(Math.max(0, j - 1), j + 2).filter(x => x !== null); return w.length ? Math.round(w.reduce((t, x) => t + x, 0) / w.length * 100) / 100 : null; }
+                    case 'cumul': return A0.slice(0, j + 1).reduce((t, x) => t + (x || 0), 0);
+                } return null; });
+            cols.push(v); series.push(m.label || calcName(m, series));
+        });
+        return {rows: labels.map((l, j) => ({label: l, value: cols[0][j], values: cols.map(c => c[j]), nd: cols.map(c => c[j] === null)})), series, multi: true};
+    }
+
     const BY_LABEL = {none: 'Rien (un seul total)', last_name: 'Nom de famille', first_name: 'Prénom', sex: 'Sexe', occupation: 'Métier', generation: 'Génération', commune: 'Commune', county: 'Département', state: 'Région', country: 'Pays',
         century: 'Siècle', decade: 'Décennie', year: 'Année', month: 'Mois', age5: 'Âge (par 5 ans)', age10: 'Âge (par 10 ans)', kids: 'Nombre d’enfants', marr_age5: 'Âge au mariage (par 5 ans)', child_age5: 'Âge au premier enfant (par 5 ans)', unions: 'Nombre d’unions', branch: 'Branche (côté père, côté mère)', living: 'En vie ou décédé', sourced: 'Avec ou sans source', cause: 'Cause du décès', type: 'Sorte d’événement', mtype: 'Sorte de média'};
     const BY_SUM = {none: '', last_name: 'par nom', first_name: 'par prénom', sex: 'par sexe', occupation: 'par métier', generation: 'par génération', commune: 'par commune', county: 'par département', state: 'par région', country: 'par pays',
@@ -65,6 +169,10 @@
         empty: 'Montrer aussi ce qui n’est pas renseigné (sans lieu, sans date, sans métier…) sous le nom « Inconnu ».',
         unit: 'Un nombre, une part en %, ou la moyenne (la médiane) d’une valeur : âge au décès, âge au mariage, nombre d’enfants.',
         live: 'Le diagramme se recalcule à chaque affichage : il suit les changements de ta base.',
+        more: 'Plusieurs données dans le même dessin : une série chacune (naissances, mariages et décès par décennie…), ou un calcul entre deux séries (un taux A ÷ B, un solde A − B, pour 1 000, une part en %, une moyenne mobile, un cumul).',
+        mval: 'La valeur à compter : un nom, un prénom, un métier, un secteur ou le numéro d’une génération (2 = les parents, 3 = les grands-parents…).',
+        cert: 'Seulement les faits assez sûrs : prouvés (dossier de preuve, acte cité), ou probables et prouvés.',
+        saved: 'Garde ce réglage (ce qu’on compte, critères, groupe, période, données en plus) sous un nom, pour le reprendre dans n’importe quel diagramme, carte comprise.',
     };
     // « 🧮 Compter dans ma base » : des points de départ tout prêts, rangés par rubrique : [id, nom, réglage, rubrique, forme]
     // la forme dit pour quels diagrammes le point de départ a un sens (FITS) : cat = des catégories (noms, lieux, métiers),
@@ -106,21 +214,32 @@
     const FROM_APPSTAT = {'app:surnames': 'surnames', 'app:firstnames': 'firstnames', 'app:birth_places': 'births_place', 'app:marriage_places': 'marriages_place', 'app:death_places': 'deaths_place',
         'app:birth_countries': 'births_country', 'app:death_countries': 'deaths_country', 'app:sex_distribution': 'sex', 'app:birth_years': 'births_decade', 'app:death_years': 'deaths_decade',
         'app:age_at_death': 'age_death', 'app:death_causes': 'causes', 'app:children_per_family': 'kids'};
-    const DEF = {what: 'persons', distinct: false, rules: [], match: 'all', pop: '', root: 0, gens: 0, label: 0, list: 0, search: '', ids: '', from: '', to: '', by: 'last_name', series: '', sort: '', limit: 15, others: true, empty: false, unit: 'count', value: '', live: false};
-    const ORDER = ['what', 'distinct', 'rules', 'pop', 'period', 'by', 'series', 'sort', 'limit', 'others', 'empty', 'unit', 'live'];
-    const COUNT_ONLY = ['what', 'distinct', 'rules', 'pop', 'period', 'by', 'series']; // ce qui demande « Compter dans ma base »
+    const DEF = {what: 'persons', distinct: false, rules: [], match: 'all', pop: '', root: 0, gens: 0, label: 0, list: 0, search: '', ids: '', from: '', to: '', by: 'last_name', series: '', sort: '', limit: 15, others: true, empty: false, unit: 'count', value: '', live: false, more: [], cert: '', mval: ''};
+    const ORDER = ['what', 'distinct', 'rules', 'pop', 'period', 'by', 'series', 'more', 'sort', 'limit', 'others', 'empty', 'unit', 'live'];
+    const COUNT_ONLY = ['what', 'distinct', 'rules', 'pop', 'period', 'by', 'series', 'more']; // ce qui demande « Compter dans ma base »
 
     /** q complet et propre (valeurs connues seulement) */
     function norm(q0 = {}) {
         const q = {...DEF, ...(q0 || {})};
-        if (!WHAT.some(([k]) => k === q.what)) q.what = 'persons';
-        if (!BY[q.what].includes(q.by)) q.by = BY[q.what][0];
+        if (!WHAT.some(([k]) => k === q.what) && !isMeasure(q.what)) q.what = 'persons';
+        const byList = byFor(q.what), isM = isMeasure(q.what);
+        if (!byList.includes(q.by)) q.by = byList[0];
         if (!POP.some(([k]) => k === q.pop)) q.pop = '';
         if (!SERIES.some(([k]) => k === q.series) || (q.series === 'sex' && ['places', 'media', 'marriages', 'families'].includes(q.what)) || (q.series && q.series === q.by)) q.series = '';
         if (!SORT.some(([k]) => k === q.sort)) q.sort = '';
         if (!UNIT.some(([k]) => k === q.unit)) q.unit = 'count';
-        if (['avg', 'median'].includes(q.unit) && !VALUES[q.what].length) q.unit = 'count';
-        q.value = ['avg', 'median'].includes(q.unit) ? (VALUES[q.what].includes(q.value) ? q.value : VALUES[q.what][0]) : '';
+        const vals = VALUES[q.what] || [];
+        if (isM) { const u = UNIT_OF(q.what); q.unit = u === 'count' || u === 'sum' ? (q.unit === 'pct' && u === 'count' ? 'pct' : 'count') : u; } // une mesure du catalogue garde son unité (une moyenne reste une moyenne)
+        else if (['avg', 'median'].includes(q.unit) && !vals.length) q.unit = 'count';
+        q.value = !isM && ['avg', 'median'].includes(q.unit) ? (vals.includes(q.value) ? q.value : vals[0]) : '';
+        q.cert = ['probable', 'proved'].includes(q.cert) ? q.cert : '';
+        q.mval = String(q.mval ?? '').replace(/[\x00-\x1f]/g, '').slice(0, 80);
+        // des données en plus (séries) et des calculs : {what, label, color} ou {op, a, b, label, color} (a, b : le numéro de la série, 0 = la première)
+        q.more = (Array.isArray(q.more) ? q.more : []).filter(m => m && typeof m === 'object').slice(0, 8).map((m, i) => {
+            const label = String(m.label || '').slice(0, 60), color = /^#[0-9a-f]{6}$/i.test(m.color || '') ? m.color : '';
+            if (m.op) { const op = OPS.some(([k]) => k === m.op) ? m.op : 'div', a = Math.max(0, Math.min(i, Math.round(Number(m.a)) || 0)), b = Math.max(0, Math.min(i, Math.round(Number(m.b)) || 0)); return {op, a, b, label, color}; }
+            return {what: WHAT.some(([k]) => k === m.what) || isMeasure(m.what) ? m.what : 'deaths', label, color};
+        });
         q.limit = Math.max(0, Math.min(60, Math.round(Number(q.limit)) || 0));
         q.gens = Math.max(0, Math.min(40, Math.round(Number(q.gens)) || 0));
         q.root = Number(q.root) || 0; q.label = Number(q.label) || 0; q.list = Number(q.list) || 0;
@@ -160,14 +279,45 @@
     function params(q0) {
         const q = norm(q0);
         return {what: q.what, by: q.by, series: q.series, sort: q.sort, limit: q.limit, others: q.others ? 1 : 0, empty: q.empty ? 1 : 0, unit: q.unit, value: q.value, distinct: q.distinct ? 1 : 0, ...dgParams(q),
-            ...(q.rules.length ? {rules: JSON.stringify(q.rules), match: q.match} : {})};
+            ...(q.rules.length ? {rules: JSON.stringify(q.rules), match: q.match} : {}), ...(isMeasure(q.what) && q.mval ? {mval: q.mval} : {}), ...(isMeasure(q.what) && q.cert ? {cert: q.cert} : {})};
     }
 
     /* ─── Le HTML du bloc ─── */
     const opt = (list, cur) => list.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(l)}</option>`).join('');
     const lab = (k, text, help = HELP[k]) => `<span class="h-dgo-lab" data-help="${esc(help)}" data-help-faq="${esc(FAQ)}">${esc(text)}</span>`;
     const toggle = (k, text, on, attrs = '') => `<label class="ui-toggle h-dgo-row" data-dgo-row="${k}"><input type="checkbox" data-dgo="${k}" ${on ? 'checked' : ''} ${attrs}><i></i>${lab(k, text)}</label>`;
-    const byOptions = q => BY[q.what].map(k => [k, BY_LABEL[k]]);
+    const byOptions = q => byFor(q.what).map(k => [k, BY_LABEL[k]]);
+    const CERT = [['', 'Tout (même sans preuve)'], ['probable', 'Probable ou prouvé'], ['proved', 'Prouvé seulement']];
+    const certOk = w => isMeasure(w) && ['e', 'b', 'd'].includes(MBY.get(w)?.[6] || 'e') && !String(w).startsWith('r_') && !['mv_net'].includes(w);
+    const UNIT_L = {avg: 'Moyenne', median: 'Médiane', share: 'Part en % (oui ÷ tous)'};
+    const unitsFor = what => { if (isMeasure(what)) { const u = UNIT_OF(what); return u === 'count' ? UNIT.filter(([v]) => v === 'count' || v === 'pct') : u === 'sum' ? [['count', 'Nombre']] : [[u, UNIT_L[u]]]; }
+        return UNIT.filter(([v]) => (VALUES[what] || []).length || v === 'count' || v === 'pct'); };
+    /** le menu « Ce qu'on compte » : rangé par groupe (cfg.first : les choix propres à un dessin, en tête ; cfg.units : ce que le dessin sait montrer) */
+    const whatOptions = (cur, cfg = {}) => groupsHtml(mGroups({first: cfg.first || null, units: cfg.units || null, saved: !cfg.noSaved}), cur);
+    const MVAL_PH = {surname: 'Un nom de famille (MAZAUD)', firstname: 'Un prénom (Jean)', trade: 'Un métier (laboureur)', gen: 'Une génération (2 = parents, 3 = grands-parents)', sector: ''};
+    const mvalRow = (q, d = '') => { const need = NEED_OF(q.what), show = ['surname', 'firstname', 'trade', 'gen', 'sector'].includes(need);
+        const field = need === 'sector' ? `<select data-dgo="mval" ${d}>${opt([['', i18n('Tous les secteurs')], ...(META?.sectors || []).map(x => [x.k, x.label])], q.mval)}</select>`
+            : `<input data-dgo="mval" value="${esc(q.mval)}" maxlength="80" ${need === 'gen' ? 'inputmode="numeric"' : ''} list="h-dgo-dl-${esc(need || 'x')}" placeholder="${esc(i18n(MVAL_PH[need] || ''))}" ${d}>`;
+        return `<label class="h-dgo-row h-dgo-sub" data-dgo-row="mval" ${show ? '' : 'hidden'}>${lab('mval', 'Quelle valeur')}${field}</label>`; };
+    /** les listes de choix des cases « Quelle valeur » (noms, prénoms, métiers de ta base) */
+    function datalists() {
+        if (typeof document === 'undefined' || !META) return;
+        [['surname', META.surnames], ['firstname', META.firstnames], ['trade', META.trades]].forEach(([k, list]) => { const id = 'h-dgo-dl-' + k; let dl = document.getElementById(id);
+            if (!dl) { dl = document.createElement('datalist'); dl.id = id; document.body.append(dl); } dl.innerHTML = (list || []).map(v => `<option value="${esc(v)}"></option>`).join(''); });
+    }
+    const savedRow = () => { const list = savedList();
+        return `<div class="h-dgo-row h-dgo-sub h-dgo-saved" data-dgo-row="saved">${lab('saved', '💾 Mes données enregistrées')}<span class="h-dgo-two"><button type="button" class="button small secondary" data-dgo-save>💾 ${esc(i18n('Garder ce réglage…'))}</button>${list.length ? `<select data-dgo-savedpick aria-label="${esc(i18n('Mes données enregistrées'))}"><option value="">${esc(i18n('Choisir…'))}</option>${list.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select><button type="button" class="button small secondary" data-dgo-saveren>✎ ${esc(i18n('Renommer'))}</button><button type="button" class="button small secondary" data-dgo-savedel>🗑 ${esc(i18n('Supprimer'))}</button>` : ''}</span></div>`; };
+    /** « ＋ Ajouter une donnée » : une ligne par série en plus (ou par calcul) */
+    const moreItem = (m, i, names) => {
+        const head = `<span class="h-dgo-more-l">${letter(i + 1)}</span>`, tail = `<input data-dgm-f="label" value="${esc(m.label)}" maxlength="60" placeholder="${esc(i18n('Nom dans la légende (tout seul)'))}" aria-label="${esc(i18n('Nom dans la légende'))}"><input type="color" data-dgm-f="color" value="${esc(m.color || PAL[(i + 1) % PAL.length])}" aria-label="${esc(i18n('Couleur'))}"><button type="button" class="button small secondary" data-dgm-del aria-label="${esc(i18n('Retirer'))}">✕</button>`;
+        if (!m.op) return `<div class="h-dgo-more-it" data-dgm-i="${i}">${head}<select data-dgm-f="what" data-i18n-off aria-label="${esc(i18n('Donnée'))}">${groupsHtml(mGroups({saved: false}), m.what)}</select>${tail}</div>`;
+        const ser = names.slice(0, i + 1).map((n, j) => [String(j), `${letter(j)} · ${n}`]);
+        return `<div class="h-dgo-more-it is-calc" data-dgm-i="${i}">${head}<select data-dgm-f="op" aria-label="${esc(i18n('Calcul'))}">${opt(OPS.map(([k, l]) => [k, i18n(l)]), m.op)}</select><label>A<select data-dgm-f="a">${opt(ser, String(m.a))}</select></label><label ${['movavg', 'cumul'].includes(m.op) ? 'hidden' : ''}>B<select data-dgm-f="b">${opt(ser, String(m.b))}</select></label>${tail}</div>`;
+    };
+    const PAL = ['#4e79a7', '#f28e2b', '#59a14f', '#e15759', '#b07aa1', '#76b7b2', '#edc948', '#9c755f'];
+    const moreNames = q => [sumOf(q.what), ...q.more.map((m, i) => m.label || (m.op ? calcName(m, [sumOf(q.what), ...q.more.slice(0, i).map(x => x.label || (x.op ? '' : sumOf(x.what)))]) : sumOf(m.what)))];
+    const moreBlock = q => `<div class="h-dgo-row h-dgo-more" data-dgo-row="more">${lab('more', 'Données en plus (séries, calculs)')}<div class="h-dgo-morelist" data-dgo-morelist>${q.more.map((m, i) => moreItem(m, i, moreNames(q))).join('')}</div>
+        <span class="h-dgo-two"><button type="button" class="button small secondary" data-dgo-addmore>＋ ${esc(i18n('Ajouter une donnée'))}</button><button type="button" class="button small secondary" data-dgo-addcalc>＋ ${esc(i18n('Un calcul (A ÷ B, A − B…)'))}</button></span></div>`;
     const multiSeries = kind => { const g = R()?.KINDS?.[kind]?.grids?.[0]; return !!g && g.key === 'rows' && (g.series === true || Number(g.series) >= 2); };
 
     /* ─── « ＋ Critère » : les mêmes critères que Mes listes et les Distributions (lib/my_lists.php, ext.listRuleRowHtml) ─── */
@@ -234,7 +384,13 @@
         const P = PK();
         for (const k of ORDER) {
             if (!F.has(k)) continue;
-            if (k === 'what') rows.push(`<label class="h-dgo-row" data-dgo-row="what">${lab('what', 'Ce qu’on compte')}<select data-dgo="what" ${dis('what')}>${opt(WHAT, q.what)}</select></label>`);
+            if (k === 'what') {
+                rows.push(`<label class="h-dgo-row" data-dgo-row="what">${lab('what', 'Ce qu’on compte')}<select data-dgo="what" ${dis('what')} data-i18n-off>${whatOptions(q.what, cfg)}</select></label>`);
+                rows.push(mvalRow(q, dis('what')));
+                rows.push(`<label class="h-dgo-row h-dgo-sub" data-dgo-row="cert" ${certOk(q.what) ? '' : 'hidden'}>${lab('cert', 'Certitude minimale')}<select data-dgo="cert" ${dis('what')}>${opt(CERT, q.cert)}</select></label>`);
+                if (!cfg.locked && !cfg.noSaved) rows.push(savedRow());
+            }
+            if (k === 'more' && !cfg.locked) rows.push(moreBlock(q));
             if (k === 'rules' && !cfg.locked) rows.push(rulesBlock(q));
             if (k === 'distinct') rows.push(toggle('distinct', 'Compter chaque personne une seule fois', q.distinct, dis('distinct')).replace('data-dgo-row="distinct"', `data-dgo-row="distinct" ${['baptisms', 'burials', 'events'].includes(q.what) ? '' : 'hidden'}`));
             if (k === 'pop') {
@@ -258,9 +414,9 @@
             if (k === 'others') rows.push(toggle('others', 'Le reste dans « Autres »', q.others).replace('data-dgo-row="others"', `data-dgo-row="others" ${q.limit > 0 ? '' : 'hidden'}`));
             if (k === 'empty') rows.push(toggle('empty', 'Montrer « Inconnu » (les valeurs vides)', q.empty));
             if (k === 'unit') {
-                const units = cfg.locked ? UNIT.filter(([v]) => v === 'count' || v === 'pct') : UNIT.filter(([v]) => VALUES[q.what].length || v === 'count' || v === 'pct');
+                const units = cfg.locked ? UNIT.filter(([v]) => v === 'count' || v === 'pct') : unitsFor(q.what);
                 rows.push(`<label class="h-dgo-row" data-dgo-row="unit">${lab('unit', 'Unité')}<select data-dgo="unit">${opt(units, q.unit)}</select></label>`);
-                rows.push(`<label class="h-dgo-row h-dgo-sub" data-dgo-row="value" ${['avg', 'median'].includes(q.unit) ? '' : 'hidden'}>${lab('unit', 'De quoi')}<select data-dgo="value">${opt(VALUES[q.what].map(v => [v, VALUE_L[v].replace(/^l’/, '').replace(/^le /, '')]), q.value)}</select></label>`);
+                rows.push(`<label class="h-dgo-row h-dgo-sub" data-dgo-row="value" ${['avg', 'median'].includes(q.unit) && !isMeasure(q.what) ? '' : 'hidden'}>${lab('unit', 'De quoi')}<select data-dgo="value">${opt((VALUES[q.what] || []).map(v => [v, VALUE_L[v].replace(/^l’/, '').replace(/^le /, '')]), q.value)}</select></label>`);
             }
             if (k === 'live') rows.push(toggle('live', '🔄 Tenir à jour (relire les chiffres à chaque affichage)', q.live, cfg.liveAttr || ''));
         }
@@ -271,7 +427,8 @@
     function read(box) {
         const v = k => box.querySelector(`[data-dgo="${k}"]`), hid = n => box.querySelector(`input[name="${n}"]`)?.value || '';
         const q = {...(box._q || DEF)};
-        ['what', 'pop', 'by', 'series', 'sort', 'unit', 'value', 'search', 'from', 'to'].forEach(k => { const el = v(k); if (el) q[k] = el.value; });
+        ['what', 'pop', 'by', 'series', 'sort', 'unit', 'value', 'search', 'from', 'to', 'cert', 'mval'].forEach(k => { const el = v(k); if (el) q[k] = el.value; });
+        if (box.querySelector('[data-dgo-morelist]')) q.more = clone(box._more || []);
         ['gens', 'limit'].forEach(k => { const el = v(k); if (el) q[k] = Number(el.value) || 0; });
         ['distinct', 'others', 'empty', 'live'].forEach(k => { const el = v(k); if (el) q[k] = el.checked; });
         if (box.querySelector('[data-dgo-row="root"]')) q.root = Number(hid('dgo_root')) || 0;
@@ -300,14 +457,29 @@
         const rootish = ['anc', 'desc', 'pat', 'mat'].includes(q.pop);
         show('root', rootish); show('gens', rootish); ['label', 'list', 'search', 'people'].forEach(k => show(k, q.pop === k));
         show('distinct', ['baptisms', 'burials', 'events'].includes(q.what)); show('others', q.limit > 0); show('value', ['avg', 'median'].includes(q.unit));
-        const by = box.querySelector('[data-dgo="by"]');
-        if (by && by.dataset.what !== q.what) { const cur = by.value; by.innerHTML = opt(byOptions(q), BY[q.what].includes(cur) ? cur : BY[q.what][0]); by.dataset.what = q.what; }
+        show('value', ['avg', 'median'].includes(q.unit) && !isMeasure(q.what)); show('cert', certOk(q.what));
+        const need = NEED_OF(q.what); show('mval', ['surname', 'firstname', 'trade', 'gen', 'sector'].includes(need));
+        if (need === 'person') { show('root', true); }
+        const mrow = row('mval'); if (mrow && mrow.dataset.need !== need) { mrow.dataset.need = need; const tmp = document.createElement('div'); tmp.innerHTML = mvalRow(q); const nr = tmp.firstElementChild; if (nr) { nr.dataset.need = need; mrow.replaceWith(nr); } }
+        const by = box.querySelector('[data-dgo="by"]'), byList = byFor(q.what);
+        if (by && by.dataset.what !== q.what) { const cur = by.value; by.innerHTML = opt(byOptions(q), byList.includes(cur) ? cur : byList[0]); by.dataset.what = q.what; }
         const ser = box.querySelector('[data-dgo="series"]');
         if (ser) { const cur = ser.value; ser.innerHTML = opt(SERIES.filter(([v]) => !(v === 'sex' && ['places', 'media', 'marriages', 'families'].includes(q.what))), cur); }
         const unit = box.querySelector('[data-dgo="unit"]');
-        if (unit && !box._cfg?.locked) { const cur = unit.value, ok = UNIT.filter(([v]) => VALUES[q.what].length || v === 'count' || v === 'pct'); unit.innerHTML = opt(ok, ok.some(([v]) => v === cur) ? cur : 'count'); }
-        const val = box.querySelector('[data-dgo="value"]');
-        if (val) { const cur = val.value; val.innerHTML = opt(VALUES[q.what].map(v => [v, VALUE_L[v].replace(/^l’/, '').replace(/^le /, '')]), VALUES[q.what].includes(cur) ? cur : VALUES[q.what][0]); }
+        if (unit && !box._cfg?.locked) { const cur = unit.value, ok = unitsFor(q.what); unit.innerHTML = opt(ok, ok.some(([v]) => v === cur) ? cur : ok[0][0]); }
+        const val = box.querySelector('[data-dgo="value"]'), vl = VALUES[q.what] || [];
+        if (val) { const cur = val.value; val.innerHTML = opt(vl.map(v => [v, VALUE_L[v].replace(/^l’/, '').replace(/^le /, '')]), vl.includes(cur) ? cur : vl[0]); }
+    }
+    /** reprendre un réglage gardé dans le bloc ouvert : ce qu'on compte, critères, groupe, période, données en plus */
+    function applyQ(box, q0) {
+        const q = norm({...read(box), ...q0}), set = (k, v) => { const el = box.querySelector(`[data-dgo="${k}"]`); if (el) el.value = v; };
+        const w = box.querySelector('[data-dgo="what"]'); if (w && ![...w.options].some(o => o.value === q.what)) w.insertAdjacentHTML('beforeend', `<option value="${esc(q.what)}">${esc(mLabel(q.what))}</option>`);
+        set('what', q.what); set('pop', q.pop); set('from', q.from); set('to', q.to); set('cert', q.cert); set('search', q.search);
+        const b = box.querySelector('[data-dgo="by"]'); if (b) b.dataset.what = '';
+        refresh(box); set('mval', q.mval); if (q.unit) set('unit', q.unit);
+        if (q.root) { const pk = box.querySelector('input[name="dgo_root"]')?.closest('.pk'); if (pk) try { PK().pickerSet(pk, q.root); } catch (_) {} }
+        if (box.querySelector('[data-dgo-rules]')) { box._rules = clone(q.rules); const m = box.querySelector('[data-dgo="match"]'); if (m) m.value = q.match; loadRuleMeta().then(() => { const list = box.querySelector('[data-dgo-rules]'); if (list) list.innerHTML = ruleRows(box._rules); const mm = box.querySelector('.h-dgo-match'); if (mm) mm.hidden = box._rules.length < 2; }); }
+        if (box.querySelector('[data-dgo-morelist]')) { box._more = clone(q.more); box._paintMore?.(); }
     }
     /** relie le bloc : chaque changement → onChange(q) */
     function bind(box, {cfg = {}, onChange = null} = {}) {
@@ -329,7 +501,38 @@
             list.addEventListener('input', e => { const row = e.target.closest('[data-lr-i]'); if (row && e.target.matches('input')) { readRule(row); onChange?.(read(box)); } });
             list.addEventListener('click', e => { const row = e.target.closest('[data-lr-i]'); if (!row || !e.target.closest('[data-lr-del]')) return; box._rules.splice(Number(row.dataset.lrI), 1); paintRules(); fire(); });
         }
-        box.addEventListener('change', e => { if (e.target.matches('[data-dgo-addrule]')) return; if (e.target.matches('[data-dgo="what"]')) { const b = box.querySelector('[data-dgo="by"]'); if (b) b.dataset.what = ''; } fire(); });
+        // « ＋ Ajouter une donnée » et « ＋ Un calcul » : la liste est gardée sur le bloc (box._more)
+        const mlist = box.querySelector('[data-dgo-morelist]');
+        if (mlist) {
+            box._more = clone(box._q?.more || read(box).more || []);
+            const paintMore = () => { const q = read(box); mlist.innerHTML = q.more.map((m, i) => moreItem(m, i, moreNames(q))).join(''); };
+            box._paintMore = paintMore;
+            box.querySelector('[data-dgo-addmore]')?.addEventListener('click', () => { const used = new Set([read(box).what, ...box._more.map(m => m.what)]); const nx = ['deaths', 'marriages', 'births', 'baptisms', 'burials'].find(w => !used.has(w)) || 'deaths';
+                box._more.push({what: nx, label: '', color: ''}); paintMore(); fire(); });
+            box.querySelector('[data-dgo-addcalc]')?.addEventListener('click', () => { if (!box._more.some(m => !m.op)) box._more.push({what: read(box).what === 'births' ? 'deaths' : 'births', label: '', color: ''}); // un calcul a besoin de deux données
+                box._more.push({op: 'div', a: 0, b: box._more.findIndex(m => !m.op) + 1, label: '', color: ''}); paintMore(); fire(); });
+            mlist.addEventListener('change', e => { const it = e.target.closest('[data-dgm-i]'), f = e.target.dataset.dgmF; if (!it || !f) return; const m = box._more[Number(it.dataset.dgmI)]; if (!m) return;
+                m[f] = ['a', 'b'].includes(f) ? Number(e.target.value) || 0 : e.target.value; if (f !== 'label' && f !== 'color') paintMore(); fire(); });
+            mlist.addEventListener('input', e => { const it = e.target.closest('[data-dgm-i]'); if (it && e.target.dataset.dgmF === 'label') { const m = box._more[Number(it.dataset.dgmI)]; if (m) m.label = e.target.value; } });
+            mlist.addEventListener('click', e => { const it = e.target.closest('[data-dgm-i]'); if (!it || !e.target.closest('[data-dgm-del]')) return; const i = Number(it.dataset.dgmI); box._more.splice(i, 1);
+                box._more.forEach((m, j) => { if (m.op && j >= i) { if (m.a > i) m.a--; else if (m.a === i + 1) m.a = 0; if (m.b > i) m.b--; else if (m.b === i + 1) m.b = 0; } }); paintMore(); fire(); });
+        }
+        // 💾 Mes données enregistrées : garder, reprendre, renommer, supprimer (↶ Annuler)
+        const repaintSaved = () => { const r = box.querySelector('[data-dgo-row="saved"]'); if (r) { const tmp = document.createElement('div'); tmp.innerHTML = savedRow(); r.replaceWith(tmp.firstElementChild); }
+            const w = box.querySelector('[data-dgo="what"]'); if (w) { const cur = w.value; w.innerHTML = whatOptions(cur, cfg); w.value = cur; } };
+        box.addEventListener('click', async e => {
+            const ask = (o) => A()?.askText ? A().askText(o) : Promise.resolve(window.prompt(o.title, o.value || ''));
+            if (e.target.closest('[data-dgo-save]')) { const q = read(box); const name = String(await ask({title: i18n('Garder ce réglage'), message: i18n('Un nom pour le reprendre dans n’importe quel diagramme.'), value: summary(q, {fields: ['what', 'rules', 'pop', 'more']}).replace(/\.$/, '').slice(0, 60), okLabel: i18n('💾 Garder')}) || '').trim();
+                if (!name) return; savedAdd(name, q); repaintSaved(); A()?.toast?.(i18n('✓ « {n} » gardé.', {n: name})); return; }
+            const pick = box.querySelector('[data-dgo-savedpick]'), id = pick?.value || '';
+            if (e.target.closest('[data-dgo-saveren]')) { const it = savedGet(id); if (!it) return pick?.focus(); const name = String(await ask({title: i18n('Renommer'), value: it.name, okLabel: i18n('Renommer')}) || '').trim(); if (name) { savedRename(id, name); repaintSaved(); } return; }
+            if (e.target.closest('[data-dgo-savedel]')) { if (!savedGet(id)) return pick?.focus(); savedDelete(id, repaintSaved); repaintSaved(); }
+        });
+        const applySaved = id => { const it = savedGet(id); if (!it) return; applyQ(box, it.q); fire(); };
+        box.addEventListener('change', e => { if (e.target.matches('[data-dgo-savedpick]')) { if (e.target.value) applySaved(e.target.value); return; }
+            if (e.target.matches('[data-dgo="what"]') && e.target.value.startsWith('saved:')) { applySaved(e.target.value.slice(6)); return; } });
+        if (!META) loadMeta().then(() => { if (!box.isConnected) return; datalists(); const w = box.querySelector('[data-dgo="what"]'); if (w && !box._cfg?.locked) { const cur = w.value; w.innerHTML = whatOptions(cur, cfg); w.value = cur; } const r = box.querySelector('[data-dgo-row="mval"]'); if (r) r.dataset.need = '?'; refresh(box); }); else datalists();
+        box.addEventListener('change', e => { if (e.target.matches('[data-dgo-addrule], [data-dgo-savedpick], [data-dgm-f]') || e.target.closest('[data-dgo-morelist]')) return; if (e.target.matches('[data-dgo="what"]')) { if (e.target.value.startsWith('saved:')) return; const b = box.querySelector('[data-dgo="by"]'); if (b) b.dataset.what = ''; } fire(); });
         box.addEventListener('input', e => { if (e.target.matches('input[type=range], input[data-ui-date], input[type=search]')) { UI()?.clearFieldError?.(e.target); onChange?.(read(box)); } });
         box.addEventListener('picker-change', e => {
             const n = e.detail?.name, it = e.detail?.item, items = e.detail?.items;
@@ -363,8 +566,8 @@
         if (cfg.locked) {
             parts.push(cfg.source ? i18n(cfg.source) : i18n('Un graphique de l’app'));
         } else if (F.has('what')) {
-            const p = periodText(q, q.what === 'persons'), w = i18n(WHAT_SUM[q.what]), wl = window.LCNDA_I18N?.lang === 'de' ? w : w.toLowerCase();
-            const head = ['avg', 'median'].includes(q.unit) ? i18n(q.unit === 'avg' ? 'Moyenne de {value} ({what})' : 'Médiane de {value} ({what})', {value: i18n(VALUE_L[q.value]), what: `${wl}${p ? ' ' + p : ''}`}) : `${w}${p ? ' ' + p : ''}`;
+            const p = periodText(q, q.what === 'persons'), w = WHAT_SUM[q.what] ? i18n(WHAT_SUM[q.what]) : mLabel(q.what) + (q.mval ? ` « ${q.mval} »` : ''), wl = window.LCNDA_I18N?.lang === 'de' ? w : w.toLowerCase();
+            const head = ['avg', 'median'].includes(q.unit) && !isMeasure(q.what) ? i18n(q.unit === 'avg' ? 'Moyenne de {value} ({what})' : 'Médiane de {value} ({what})', {value: i18n(VALUE_L[q.value]), what: `${wl}${p ? ' ' + p : ''}`}) : `${w}${p ? ' ' + p : ''}`;
             parts.push(head + (q.distinct && ['baptisms', 'burials', 'events'].includes(q.what) ? ', ' + i18n('chaque personne une fois') : ''));
         } else if (cfg.source) parts.push(i18n(cfg.source));
         const crit = F.has('rules') && !cfg.locked ? rulesText(q) : '';
@@ -373,6 +576,8 @@
         if (!F.has('what') && F.has('period') && !cfg.locked) { const p = periodText(q, cfg.period === 'birth'); if (p) parts.push(cfg.period === 'birth' ? i18n('personnes {p}', {p}) : p); }
         if (F.has('by') && !cfg.locked && BY_SUM[q.by]) parts.push(i18n(BY_SUM[q.by]));
         if (F.has('series') && !cfg.locked && q.series) parts.push(q.series === 'sex' ? i18n('une série par sexe') : i18n('une série par siècle'));
+        if (F.has('more') && !cfg.locked && q.more.length) parts.push(i18n('avec : {list}', {list: moreNames(q).slice(1).join(', ')}));
+        if (isMeasure(q.what) && q.cert) parts.push(q.cert === 'proved' ? i18n('prouvé seulement') : i18n('probable ou prouvé'));
         if (F.has('sort') && q.sort) parts.push(i18n(SORT_SUM[q.sort]));
         if (F.has('limit')) parts.push(q.limit ? i18n(q.limit > 1 ? (q.others ? '{n} premiers et « Autres »' : '{n} premiers') : (q.others ? '{n} premier et « Autres »' : '{n} premier'), {n: q.limit}) : i18n('toutes les valeurs'));
         if (F.has('empty') && q.empty) parts.push(i18n('« Inconnu » montré'));
@@ -406,6 +611,16 @@
     /* ─── « 🧮 Compter dans ma base » ─── */
     const mem = new Map();
     function count(q0) {
+        const q = norm(q0);
+        if (q.more.length) { // plusieurs données : une lecture par donnée (gardée en mémoire), puis les calculs ici
+            const base = {...q, more: [], series: '', limit: 0, others: false, sort: q.sort || ''};
+            const asks = [count1(base), ...q.more.filter(m => !m.op).map(m => count1({...base, what: m.what, unit: 'count', value: '', mval: m.mval ?? q.mval}))];
+            return Promise.all(asks).then(rs => { const c = combine(rs, q.more, moreNames(q));
+                return {...rs[0], rows: c.rows, series: c.series, multi: true, colors: [PAL[0], ...q.more.map((m, i) => m.color || PAL[(i + 1) % PAL.length])], counted: rs.reduce((t, r) => t + (Number(r.counted) || 0), 0)}; });
+        }
+        return count1(q);
+    }
+    function count1(q0) {
         const p = params(q0), key = JSON.stringify(p), hit = mem.get(key);
         if (hit && Date.now() - hit.t < 60000) return hit.p;
         const pr = A().api('diagram_app_count', p).catch(e => { mem.delete(key); throw e; });
@@ -417,20 +632,22 @@
         const s = clone(spec), kind = s.kind, keep = (s.rows || []).reduce((m, r) => { const k = r.label ?? r.name ?? r.word; if (k !== undefined && r.color) m[k] = r.color; return m; }, {});
         const rows = res?.rows || [], names = res?.series || [];
         if (names.length && multiSeries(kind)) {
-            s.rows = rows.map(r => { const o = {label: r.label, color: keep[r.label] || ''}; (r.values || []).forEach((v, i) => { o['s' + i] = v; if (r.ids_s?.[i]) o['ids' + i] = r.ids_s[i]; }); return o; });
+            s.rows = rows.map(r => { const o = {label: r.label, color: keep[r.label] || ''}; (r.values || []).forEach((v, i) => { o['s' + i] = v === null ? '' : v; if (r.ids_s?.[i]) o['ids' + i] = r.ids_s[i]; }); if (r.nd?.some(Boolean)) o.note = i18n(NO_FIG); return o; });
             const old = s.series || [];
-            s.series = names.map((n, i) => ({name: n, ...(old[i]?.color ? {color: old[i].color} : n === 'Hommes' ? {color: '#4e79a7'} : n === 'Femmes' ? {color: '#e15759'} : {})}));
+            s.series = names.map((n, i) => ({name: n, ...(res.colors?.[i] ? {color: res.colors[i]} : old[i]?.color ? {color: old[i].color} : n === 'Hommes' ? {color: '#4e79a7'} : n === 'Femmes' ? {color: '#e15759'} : {})}));
             return s;
         }
-        const pairs = rows.map(r => [r.label, r.value]);
+        // une seule série possible (camembert…) : la dernière donnée de la liste (souvent le calcul)
+        const pick = res?.multi ? Math.max(0, names.length - 1) : -1;
+        const pairs = rows.map(r => [r.label, pick >= 0 ? (r.values?.[pick] ?? 0) : r.value]).filter(([, v]) => v !== null);
         const out = ext.diagramFillFrom ? ext.diagramFillFrom(s, pairs, label) : s;
         // les personnes derrière chaque barre (un clic ouvre leur liste)
         const idsOf = new Map(rows.filter(r => r.ids).map(r => [String(r.label), r.ids]));
         if (idsOf.size) (out.rows || []).forEach(r => { const k = String(r.label ?? r.name ?? r.word ?? ''); if (idsOf.has(k)) r.ids = idsOf.get(k); });
         // le nom de la série : ce qu'on compte (sauf un nom donné à la main)
         const smp = (() => { try { return R()?.KINDS?.[kind]?.sample?.()?.series?.[0]?.name || ''; } catch (_) { return ''; } })(), cur = out.series?.[0]?.name || '';
-        const auto = Object.values(WHAT_SUM).flatMap(w => [w, w + ' (%)']).concat(['Moyenne', 'Médiane', 'Nombre', smp]);
-        if (out.series && (!cur || auto.includes(cur)) && res?.what) out.series = [{...out.series[0], name: {pct: WHAT_SUM[res.what] + ' (%)', avg: 'Moyenne', median: 'Médiane'}[res.unit] || WHAT_SUM[res.what]}, ...out.series.slice(1)];
+        const auto = [...Object.values(WHAT_SUM), ...MESURES.map(m => i18n(m[1]))].flatMap(w => [w, w + ' (%)']).concat(['Moyenne', 'Médiane', 'Nombre', smp]);
+        if (out.series && (!cur || auto.includes(cur)) && res?.what) out.series = [{...out.series[0], name: pick >= 0 ? names[pick] : ({pct: sumOf(res.what) + ' (%)', avg: 'Moyenne', median: 'Médiane'}[res.unit] || sumOf(res.what))}, ...out.series.slice(1)];
         if (res?.unit_label && (R()?.KINDS?.[kind]?.options || []).some(o => o.k === 'unit')) out.o = {...(out.o || {}), unit: res.unit_label === '%' ? '%' : ' ' + res.unit_label};
         return out;
     }
@@ -494,6 +711,143 @@
         return box;
     }
 
-    ext.diagramAppOpts = {DEF, ORDER, PRESETS, FITS, fits, ruleText, rulesText, FROM_APPSTAT, WHAT, BY, POP, HELP, FAQ, norm, html, bind, read, check, refresh, summary, popText, periodText, params, dgParams, post, postOf, count, toSpec, extra, setCurrent, adopt,
+    /* ─── 🗺️ Les cartes : le même catalogue dans « Ce qui est compté » (⚙️ Réglages) et le même bloc dans « Depuis l'app » ───
+     * Une mesure choisie est lue dans ta base (api diagram_app_count&out=items : chaque chose comptée avec son lieu), gardée en
+     * mémoire pour la séance (une lecture par mesure et par filtres), puis mise à la place des lignes de la carte avant le dessin
+     * (kind.resolve) : la carte dessine comme d'habitude. Les anciens réglages (births, n, all…) restent ceux de la carte. */
+    const itemsMem = new Map();
+    const realWhat = k => String(k || '').startsWith('saved:') ? (savedGet(String(k).slice(6))?.q?.what || '') : k;
+    const unitOfOpt = k => UNIT_OF(realWhat(k));
+    /** les filtres d'une carte : ceux de « Depuis l'app » (spec.mq) puis ceux des réglages (o.mPop, o.mFrom…) */
+    function mapFilters(spec) {
+        const o = spec?.o || {}, mq = spec?.mq && typeof spec.mq === 'object' ? spec.mq : {}, f = {...mq};
+        if (o.mPop !== undefined && o.mPop !== null) f.pop = o.mPop; if (o.mFrom) f.from = String(o.mFrom); if (o.mTo) f.to = String(o.mTo);
+        if (o.mCert) f.cert = o.mCert; if (o.mVal) f.mval = String(o.mVal); if (o.mSex) f.msex = o.mSex;
+        return f;
+    }
+    /** les choses comptées d'une mesure (ou d'un réglage gardé), avec leur lieu : {items: [[personne, lieu, année, valeur, poids]], places, people} */
+    function items(key, f = {}) {
+        const sv = String(key || '').startsWith('saved:') ? savedGet(String(key).slice(6)) : null;
+        const q = norm({...(sv ? sv.q : {}), ...f, what: sv ? sv.q.what : key, ...(sv ? {mval: f.mval || sv.q.mval || ''} : {})});
+        const p = {what: q.what, out: 'items', ...dgParams(q), ...(q.rules.length ? {rules: JSON.stringify(q.rules), match: q.match} : {}), ...(q.mval ? {mval: q.mval} : {}), ...(q.cert ? {cert: q.cert} : {}), ...(['male', 'female'].includes(f.msex) ? {msex: f.msex} : {})};
+        const k = JSON.stringify(p), hit = itemsMem.get(k); if (hit) return hit;
+        const pr = Promise.resolve(A().api('diagram_app_count', p)).then(r => { if (r?.error) throw new Error(r.error); return r; }).catch(e => { itemsMem.delete(k); throw e; });
+        itemsMem.set(k, pr); if (itemsMem.size > 60) itemsMem.delete(itemsMem.keys().next().value);
+        return pr;
+    }
+    const WORD = {b: ['naissance', 'BIRT'], d: ['décès', 'DEAT'], m: ['mariage', 'MARR'], e: ['événement', 'RESI'], l: ['domicile', 'RESI']};
+    /** la réponse → des lignes d'événements (lieu, date, sorte, personne) et la position des lieux ; agg : une ligne par lieu (Nombre) */
+    function mapRows(r, key, {agg = false} = {}) {
+        const fold = ext.diagramCartesPlus2?.H?.fold || (x => String(x).toLowerCase()), P = r?.places || {}, cnt = new Map();
+        Object.values(P).forEach(p => cnt.set(fold(p[0]), (cnt.get(fold(p[0])) || 0) + 1));
+        const names = new Map(), places = {};
+        Object.entries(P).forEach(([id, p]) => { const n = cnt.get(fold(p[0])) > 1 && p[4] ? `${p[0]} (${p[4]})` : p[0]; names.set(Number(id), n); places[fold(n)] = {lat: p[2], lon: p[3], n}; });
+        const [word, tag] = WORD[MBY.get(realWhat(key))?.[6] || 'e'] || WORD.e;
+        const list = (r?.items || []).filter(x => names.has(Number(x[1])));
+        if (agg) { const u = unitOfOpt(key), g = new Map(); list.forEach(([, pl, , v, w]) => { const e = g.get(pl) || {n: 0, v: []}; e.n += Number(w ?? 1); if (v !== null && v !== undefined) e.v.push(Number(v)); g.set(pl, e); });
+            return {rows: [...g].map(([pl, e]) => ({label: names.get(Number(pl)), zone: (P[pl] || [])[1] || '', n: String(aggValue(e, u))})), places}; }
+        const rows = list.map(([pid, pl, y, v, w]) => { const name = r.people?.[pid] || '', sn = (String(name).match(/(\p{Lu}[\p{Lu}'’ -]+)$/u) || ['', ''])[1].trim();
+            return {label: names.get(Number(pl)), date: y === null || y === undefined ? '' : String(y), what: word, tag, name, surname: sn, pid: Number(pid) || 0, gen: '', zone: (P[pl] || [])[1] || '', plc: Number(pl), ms: key, ...(v !== null && v !== undefined ? {v: Number(v)} : {}), ...(Number(w ?? 1) !== 1 ? {w: Number(w)} : {})}; });
+        return {rows, places};
+    }
+    /** une valeur par lieu ou par zone selon l'unité : nombre (somme des poids), moyenne, médiane, part en % */
+    function aggValue(e, u) {
+        if (u === 'avg' || u === 'share') { if (!e.v.length) return 0; const m = e.v.reduce((t, x) => t + x, 0) / e.v.length; return Math.round(m * (u === 'share' ? 100 : 1) * 10) / 10; }
+        if (u === 'median') { if (!e.v.length) return 0; const v = [...e.v].sort((a, b) => a - b), n = v.length; return Math.round((n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2) * 10) / 10; }
+        return e.n;
+    }
+    /** des points (lignes d'une carte) → une valeur par clé, selon l'unité de la mesure (les cartes qui savent montrer une moyenne) */
+    function aggBy(pts, keyOf, unit = 'count') { const g = new Map(); pts.forEach(p => { const k = keyOf(p); if (!k) return; const r = p.r || p, e = g.get(k) || {n: 0, v: []}; e.n += Number(r.w ?? 1); if (r.v !== undefined) e.v.push(Number(r.v)); g.set(k, e); });
+        return new Map([...g].map(([k, e]) => [k, aggValue(e, unit)])); }
+    const POPM = [['', 'Toute ma base'], ['anc', 'Mes ancêtres'], ['desc', 'Mes descendants'], ['pat', 'Mes ancêtres côté père'], ['mat', 'Mes ancêtres côté mère']];
+    const MAP_UNITS = ['count', 'sum', 'avg', 'median', 'share'];
+    /** les cartes branchées : [sorte, réglages qui choisissent ce qu'on compte, valeur « tout » de la sorte (null : la carte lit elle-même ms), unités dessinables, forme (rows | agg)] */
+    const MAPS = [['beforeafter', ['what'], null, ['count']], ['smallmaps', ['what'], null, ['count']], ['spikemap', ['what'], null, ['count', 'avg', 'median', 'share']], ['ratemap', ['what'], null, ['count']],
+        ['bivarmap', ['a', 'b'], null, ['count', 'avg', 'median', 'share']], ['tilegrid', ['what'], null, MAP_UNITS],
+        ['contourmap', ['ev'], '', ['count']], ['hotspotmap', ['what'], 'all', ['count']], ['dotdensity', ['mesure'], '', ['count']], ['voronoimap', ['mesure'], '', ['count']],
+        ['minichartmap', ['mesure'], '', ['count']], ['animmap', ['mesure'], '', ['count']], ['map3d', ['mesure'], '', MAP_UNITS, 'agg']];
+    const MAP_CFG = {};
+    const isPicked = v => isMeasure(realWhat(v)) && (isMeasure(v) || String(v).startsWith('saved:'));
+    /** brancher une carte : le menu rangé par groupe (ses choix d'avant en tête), les filtres communs, la lecture avant le dessin */
+    function wireMap(kind, keys, all, units, shape = 'rows') {
+        const K = R()?.KINDS?.[kind]; if (!K || K._mesures) return false; K._mesures = true;
+        MAP_CFG[kind] = {keys, all, units, shape};
+        const only = m => !OLD_WHAT.has(m[0]); // les anciens choix de la carte restent les siens (en tête)
+        const when = s => keys.some(k => isPicked(s.o?.[k]));
+        const opts = Array.isArray(K.options) ? [...K.options] : [];
+        keys.forEach(k => {
+            let i = opts.findIndex(o => o.k === k), o0 = i >= 0 ? opts[i] : null;
+            if (!o0) { o0 = {k, label: 'Ce qui est compté', type: 'select', choices: [['', shape === 'agg' ? 'Les nombres du tableau (conseillé)' : 'Les événements pris (conseillé)']]}; i = opts[0]?.k === 'rec' ? 1 : 0; opts.splice(i, 0, o0); }
+            const first = (o0.choices || []).map(([v, l]) => [v, l]);
+            const extra = MESURES.filter(m => isMeasure(m[0]) && units.includes(m[3]) && only(m)).map(m => [m[0], m[1]]);
+            opts[i] = {...o0, label: o0.label === 'Quels événements' ? 'Ce qui est compté' : o0.label, choices: [...first, ...extra],
+                groups: () => mGroups({first, units, only: m => isMeasure(m[0]) && only(m)})};
+        });
+        const at = Math.max(...keys.map(k => opts.findIndex(o => o.k === k))) + 1;
+        opts.splice(at, 0, {k: 'mPop', label: 'Qui (pour les données de ma base)', type: 'select', choices: POPM, when},
+            {k: 'mFrom', label: 'De l’année (données de ma base)', type: 'text', def: '1700', when}, {k: 'mTo', label: 'À l’année (données de ma base)', type: 'text', def: '1900', when},
+            {k: 'mSex', label: 'Hommes ou femmes', type: 'select', choices: [['', 'Hommes et femmes'], ['male', 'Hommes'], ['female', 'Femmes']], when},
+            {k: 'mCert', label: 'Certitude minimale', type: 'select', choices: CERT, when: s => keys.some(k => certOk(realWhat(s.o?.[k])))},
+            {k: 'mVal', label: 'Quelle valeur (nom, prénom, métier, génération, secteur)', type: 'text', when: s => keys.some(k => ['surname', 'firstname', 'trade', 'gen', 'sector'].includes(NEED_OF(realWhat(s.o?.[k]))))});
+        K.options = opts;
+        const r0 = K.resolve;
+        K.resolve = async spec => {
+            const o = spec?.o || {}, used = [...new Set(keys.map(k => o[k]).filter(isPicked))];
+            if (!used.length) return r0 ? r0(spec) : spec;
+            const s = {...spec, o: {...o}, places: {...(spec.places || {})}}, f = mapFilters(spec);
+            const keepOld = keys.length > 1 && keys.some(k => !isPicked(o[k])); // carte à deux chiffres : un chiffre de la base, l'autre des lignes prises
+            s.rows = keepOld ? (Array.isArray(spec.rows) ? [...spec.rows] : []) : []; if (!keepOld) { s.unplaced = []; s.o.__unplaced = 0; }
+            try { const got = await Promise.all(used.map(k => items(k, f).then(r => [k, r])));
+                got.forEach(([k, r]) => { const m = mapRows(r, k, {agg: shape === 'agg'}); s.rows.push(...m.rows); Object.assign(s.places, m.places); }); }
+            catch (e) { s.o.__merr = String(e?.message || e).slice(0, 160); }
+            if (all !== null) keys.forEach(k => { if (used.includes(o[k])) s.o[k] = all; });
+            s.o.__mesure = Object.fromEntries(keys.filter(k => used.includes(o[k])).map(k => [k, {key: o[k], label: mLabel(o[k]), unit: unitOfOpt(o[k])}]));
+            if (!s.o.title || s.o.title === spec.o?.__mt) { s.o.title = used.map(mLabel).join(' · '); }
+            return r0 ? r0(s) : s;
+        };
+        // « Depuis l'app » : le même bloc d'options que les autres diagrammes (ce qu'on compte, critères, groupe, période)
+        const fa = K.fromApp;
+        if (fa?.bind && !fa._mesures) {
+            const b0 = fa.bind; fa._mesures = true;
+            fa.bind = (box, io) => { b0(box, io); try { adoptMap(box, kind, io); } catch (_) {} };
+        }
+        return true;
+    }
+    /** le bloc commun dans le panneau « Depuis l'app » d'une carte : rien ne change tant que « Ce qu'on compte » reste sur le choix de la carte */
+    function adoptMap(pane, kind, io) {
+        const c = MAP_CFG[kind], go = pane.querySelector('[data-cq-go], [data-c2-go], [data-dgm-go]'); if (!c || !go || pane.querySelector('.h-dgo-host')) return null;
+        const first = [['', 'Ce que cette carte prend d’habitude (conseillé)']];
+        const cfg = {fields: ['what', 'rules', 'pop', 'period'], kind, period: 'event', first, units: c.units, noSaved: false};
+        const host = document.createElement('div'); host.className = 'h-dgo-host';
+        const cur = io?.spec?.()?.o?.[c.keys[0]]; host.innerHTML = html({...DEF, what: isPicked(cur) ? cur : '', ...(io?.spec?.()?.mq || {})}, cfg);
+        go.before(host);
+        const box = host.querySelector('[data-dgo-box]');
+        const w = box.querySelector('[data-dgo="what"]'); if (w && !isPicked(cur)) w.value = '';
+        const showRows = () => { const on = isPicked(box.querySelector('[data-dgo="what"]')?.value); ['rules', 'pop', 'period', 'saved'].forEach(k => box.querySelectorAll(`[data-dgo-row="${k}"]`).forEach(r => { if (!on) r.hidden = true; })); };
+        bind(box, {cfg, onChange: () => showRows()}); showRows();
+        go.addEventListener('click', e => {
+            const v = box.querySelector('[data-dgo="what"]')?.value || ''; if (!isPicked(v)) return; // le choix de la carte : son propre bouton
+            e.stopImmediatePropagation(); e.preventDefault();
+            if (!check(box)) return;
+            const q = read(box), s = io.spec(); s.o = {...(s.o || {})};
+            s.o[c.keys[0]] = v; s.mq = {pop: q.pop, root: q.root, gens: q.gens, label: q.label, list: q.list, search: q.search, ids: q.ids, from: q.from, to: q.to, rules: q.rules, match: q.match, cert: q.cert, mval: q.mval};
+            ['mPop', 'mFrom', 'mTo', 'mCert', 'mVal'].forEach(k => delete s.o[k]);
+            if (q.mval) s.o.mVal = q.mval;
+            s.o.title = mLabel(v); s.o.__mt = s.o.title;
+            const msg = pane.querySelector('[data-cq-msg]');
+            items(v, mapFilters(s)).then(r => { if (msg) msg.textContent = '✓ ' + i18n('{n} comptés.', {n: String(r.counted ?? (r.items || []).length)}); }).catch(err => { if (msg) msg.textContent = '⚠️ ' + (err.message || err); });
+            (io.apply || io.set)(s);
+        }, true);
+        return box;
+    }
+    /** un réglage gardé → les paramètres d'api (sa mesure, ses critères, son groupe, sa période) */
+    function savedParams(key) { const sv = savedGet(String(key || '').replace(/^saved:/, '')); if (!sv) return {}; const q = norm(sv.q);
+        return {what: q.what, ...dgParams(q), ...(q.rules.length ? {rules: JSON.stringify(q.rules), match: q.match} : {}), ...(q.mval ? {mval: q.mval} : {}), ...(q.cert ? {cert: q.cert} : {})}; }
+    function wireMaps() { MAPS.forEach(([k, keys, all, units, shape]) => { try { wireMap(k, keys, all, units, shape); } catch (_) {} }); return Object.keys(MAP_CFG); }
+    if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('DOMContentLoaded', wireMaps);
+
+    ext.diagramAppOpts = {MESURES, MG, OPS, CERT, SKEY, isMeasure, isPicked, mGroups, mLabel, byFor, unitsFor, loadMeta, combine, calcName, savedList, savedAdd, savedRename, savedDelete, savedGet, applyQ,
+        items, mapRows, mapFilters, savedParams, groupsHtml, aggBy, aggValue, unitOfOpt, realWhat, wireMap, wireMaps, adoptMap, MAPS, MAP_CFG, NO_FIG, get META() { return META; },
+        DEF, ORDER, PRESETS, FITS, fits, ruleText, rulesText, FROM_APPSTAT, WHAT, BY, POP, HELP, FAQ, norm, html, bind, read, check, refresh, summary, popText, periodText, params, dgParams, post, postOf, count, toSpec, extra, setCurrent, adopt,
         customFields, treeFields, multiSeries, yearsOf, fromYear, toYear, CUSTOM, TREE, get current() { return current; }};
 })();

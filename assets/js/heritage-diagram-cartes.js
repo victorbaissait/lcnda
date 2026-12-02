@@ -1427,7 +1427,11 @@
     const eventTypes = () => (TYPES || A()?.state?.bootstrap?.eventTypes || []).filter(t => t && Number(t.id) > 0 && Number(t.is_active ?? 1) !== 0)
         .map(t => ({id: Number(t.id), label: String(t.label || ''), scope: t.scope, n: Number(t.usage_count) || 0, ic: A()?.typeGlyph ? A().typeGlyph(t.icon, t.gedcom_tag) : '◆'}))
         .sort((a, b) => (b.n > 0) - (a.n > 0) || a.label.localeCompare(b.label, 'fr', {sensitivity: 'base'}));
-    const srcLabel = q => q.what === 'type' ? (eventTypes().find(t => t.id === Number(q.type))?.label || 'Une sorte d’événement') : (SRC_ZONES.find(x => x[0] === q.what)?.[1] || SRC_FLOWS.find(x => x[0] === q.what)?.[1] || '');
+    const srcLabel = q => q.what === 'type' ? (eventTypes().find(t => t.id === Number(q.type))?.label || 'Une sorte d’événement') : (SRC_ZONES.find(x => x[0] === q.what)?.[1] || SRC_FLOWS.find(x => x[0] === q.what)?.[1] || window.LCNDA_EXT?.diagramAppOpts?.mLabel?.(q.what) || '');
+    /** le catalogue commun « Ce qu'on compte » (heritage-diagram-options.js), après les choix de la carte : lu par lib/diagram_appcount.php (dac_geo) */
+    const catalog = (bub, cur) => { const D = window.LCNDA_EXT?.diagramAppOpts; if (!D?.mGroups) return '';
+        const g = D.mGroups({units: bub ? ['count', 'avg', 'median', 'share'] : null, only: m => D.isMeasure(m[0]) && !['surname', 'firstname', 'trade', 'gen', 'sector'].includes(m[4])});
+        return g.map(([name, items]) => `<optgroup label="${esc(i18n('Plus de choix') + ' · ' + name)}">${items.map(([k, l]) => `<option value="${esc(k)}" ${cur === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</optgroup>`).join(''); };
     const SRC_FLOWS = [['birth_death', 'Lieu de naissance → lieu de décès'], ['birth_marriage', 'Lieu de naissance → lieu du mariage'], ['generation', 'D’une génération à l’autre (naissance du parent → de l’enfant)']];
     const geoMem = new Map();
     function fetchGeo(q) {
@@ -1533,7 +1537,7 @@
         return {parishes: rows.length, mapped: Number(r?.mapped) || 0};
     }
     /** chiffres « tenus à jour » : spec.live = {key: 'geo:<sorte>:<ancêtres 0|1>:<de>:<à>[:<sorte d'événement>]', label} (la fin, seulement pour « type » : les anciennes clés restent bonnes) */
-    const parseLive = key => { const m = String(key || '').match(/^geo:([a-z_]+):([01]):(-?\d*):(-?\d*)(?::(\d{1,9}))?$/); if (!m || ![...SRC_ZONES, ...SRC_FLOWS].some(x => x[0] === m[1])) return null; if ((m[1] === 'type') !== !!m[5]) return null;
+    const parseLive = key => { const m = String(key || '').match(/^geo:([a-z_]+):([01]):(-?\d*):(-?\d*)(?::(\d{1,9}))?$/); if (!m || (![...SRC_ZONES, ...SRC_FLOWS].some(x => x[0] === m[1]) && !window.LCNDA_EXT?.diagramAppOpts?.isMeasure?.(m[1]))) return null; if ((m[1] === 'type') !== !!m[5]) return null;
         const q = {what: m[1]}; if (m[2] === '1') q.ancestors = 1; if (m[3] !== '') q.from = Number(m[3]); if (m[4] !== '') q.to = Number(m[4]); if (m[5]) q.type = Number(m[5]); return q; };
     const liveKey = q => `geo:${q.what}:${q.ancestors ? 1 : 0}:${q.from ?? ''}:${q.to ?? ''}${q.what === 'type' ? ':' + (Number(q.type) || 0) : ''}`;
 
@@ -1654,7 +1658,7 @@
         box.innerHTML = `<h4>📍 ${flows ? i18n('Les migrations de ton arbre') : i18n('Les lieux de ton arbre')}</h4>
             <p class="muted">${bub ? 'Chaque lieu de ta base devient un rond, plus gros quand plus de personnes y sont nées (mariées, décédées). Les lieux avec des coordonnées sont placés exactement ; les autres sont cherchés par leur nom sur la carte. Le tableau est remplacé.' : flows ? 'Chaque personne relie deux lieux de ta base (ceux qui ont des coordonnées, ou une zone de la carte reconnue). Le tableau est remplacé.' : 'Chaque lieu de ta base est rattaché à sa zone (d’après ses coordonnées, sinon son département, sa région ou son pays ; pour les communes : son code INSEE, puis son nom et son département), puis les zones sont comptées. Le tableau est remplacé.'}</p>${!flows && !bub ? `<p class="muted">${esc(i18n('⛪ Au niveau « Paroisses » (Réglages → Niveau de détail) : une zone autour de chaque église, d’après les paroisses d’Ancien Régime de tes lieux ; un lieu sans paroisse compte pour lui-même.'))}</p>` : ''}
             <div class="dgm-form"><label>Quoi<select data-dgm-what>${flows ? srcs.map(([k, l]) => `<option value="${k}" ${cur.what === k ? 'selected' : ''}>${esc(l)}</option>`).join('') + `<option value="star">${esc(i18n('✳️ Tous les liens d’un lieu (carte en étoile)'))}</option>`
-                : SRC_GROUPS.map(([g, items]) => `<optgroup label="${esc(g)}">${items.map(([k, l]) => `<option value="${k}" ${cur.what === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+                : SRC_GROUPS.map(([g, items]) => `<optgroup label="${esc(g)}">${items.map(([k, l]) => `<option value="${k}" ${cur.what === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</optgroup>`).join('') + catalog(bub, cur.what)}</select></label>
             ${flows ? `<div data-dgm-starbox hidden><span class="pk-lab">${esc(i18n('Le village'))}</span><div data-dgm-hub>${P.pickerField({name: '', hiddenName: false, kind: 'place', inline: true})}</div>
                 ${[['in', 'Conjoints venus s’y marier'], ['out', 'Enfants partis (nés ici, morts ou mariés ailleurs)'], ['emig', 'Émigrés (morts dans un autre pays)']].map(([k, l]) => `<label class="checkbox-line"><input type="checkbox" data-dgm-link="${k}" checked> ${esc(i18n(l))}</label>`).join('')}</div>` : ''}
             ${flows ? '' : `<label data-dgm-typebox ${cur.what === 'type' ? '' : 'hidden'}>Quelle sorte d’événement<select data-dgm-type>${typeOptions(cur.type)}</select></label>`}
@@ -1668,7 +1672,7 @@
         if (!flows) loadTypes().then(() => { const sel = box.querySelector('[data-dgm-type]'); if (sel && box.isConnected) { const v = sel.value || cur.type; sel.innerHTML = typeOptions(v); } });
         box.querySelector('[data-dgm-what]').addEventListener('change', e => { const tb = box.querySelector('[data-dgm-typebox]'); if (tb) tb.hidden = e.target.value !== 'type'; const sb = box.querySelector('[data-dgm-starbox]'); if (sb) sb.hidden = e.target.value !== 'star'; });
         box.querySelector('[data-dgm-hub]')?.addEventListener('picker-change', e => { box._hub = e.detail?.item || null; });
-        const query = () => { const q = {what: box.querySelector('[data-dgm-what]').value}; if (q.what === 'type') q.type = Number(box.querySelector('[data-dgm-type]')?.value) || 0; if (box.querySelector('[data-dgm-anc]').checked) q.ancestors = 1; const f = box.querySelector('[data-dgm-from]').value.trim(), t = box.querySelector('[data-dgm-to]').value.trim(); if (/^-?\d{1,4}$/.test(f)) q.from = Number(f); if (/^-?\d{1,4}$/.test(t)) q.to = Number(t); return {...q, ...(window.LCNDA_EXT?.diagramAppOpts?.extra() || {})}; }; // + le groupe de personnes commun (heritage-diagram-options.js)
+        const query = () => { const q = {what: box.querySelector('[data-dgm-what]').value}; if (q.what.startsWith('saved:')) Object.assign(q, window.LCNDA_EXT?.diagramAppOpts?.savedParams?.(q.what) || {}); if (q.what === 'type') q.type = Number(box.querySelector('[data-dgm-type]')?.value) || 0; if (box.querySelector('[data-dgm-anc]').checked) q.ancestors = 1; const f = box.querySelector('[data-dgm-from]').value.trim(), t = box.querySelector('[data-dgm-to]').value.trim(); if (/^-?\d{1,4}$/.test(f)) q.from = Number(f); if (/^-?\d{1,4}$/.test(t)) q.to = Number(t); return {...q, ...(window.LCNDA_EXT?.diagramAppOpts?.extra() || {})}; }; // + le groupe de personnes commun (heritage-diagram-options.js)
         box.querySelector('[data-dgm-go]').addEventListener('click', async e => {
             const b = e.currentTarget, q = query(); if (q.what === 'type' && !q.type) return msg('Choisis d’abord une sorte d’événement.');
             if (q.what === 'star') { // ✳️ la carte en étoile : les liens d'un lieu (api diagram_lot_c)

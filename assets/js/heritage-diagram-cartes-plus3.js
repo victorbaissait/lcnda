@@ -33,20 +33,24 @@
         if (/^(nai|bap|birt)/.test(w)) return 'n'; if (/^(d[ée]c|s[ée]p|deat|buri)/.test(w)) return 'd'; if (/^(mar|marr)/.test(w)) return 'm'; return TAG[String(r.tag ?? '').toUpperCase()] || 'r'; };
     const WHAT = [['births', 'Naissances'], ['deaths', 'Décès'], ['marriages', 'Mariages'], ['all', 'Tous les événements'], ['departures', 'Départs (né ici, mort ailleurs)']];
     const WHAT_C = {births: 'n', deaths: 'd', marriages: 'm'};
-    const whatWord = w => i18n((WHAT.find(x => x[0] === w) || WHAT[0])[1]);
+    // le catalogue commun « Ce qu'on compte » (heritage-diagram-options.js) : une mesure lue dans ta base remplace les lignes avant le dessin (ms = sa clé)
+    const DGO = () => ext.diagramAppOpts, isM = w => !!DGO()?.isPicked?.(w), unitOf = w => (isM(w) ? DGO().unitOfOpt(w) : 'count');
+    const fmtV = (n, u) => (u === 'share' ? `${nRate(n)} %` : u === 'count' || u === 'sum' ? nInt(n) : nRate(n));
+    const whatWord = w => (isM(w) ? DGO().mLabel(w) : i18n((WHAT.find(x => x[0] === w) || WHAT[0])[1]));
     const shortWord = w => (w === 'departures' ? i18n('Départs') : whatWord(w));
     /** les lignes placées : une naissance et un décès par personne (la naissance avant le baptême), les doublons d'implexe une fois */
     function events(spec, list) {
         const L = locate(spec, list), seen = new Set(), out = [];
         const pts = L.pts.map((p, i) => ({...p, c: catOf(p.r), who: p.pid || str(p.r.name, 80), gen: Number(p.r.gen) > 0 ? Number(p.r.gen) : 0, zone: normZone(p.r.zone), i}));
         pts.sort((a, b) => (RANK[String(a.r.tag || '').toUpperCase()] ?? 0) - (RANK[String(b.r.tag || '').toUpperCase()] ?? 0) || a.i - b.i);
-        pts.forEach(p => { const k = p.who ? (p.c === 'n' || p.c === 'd' ? `${p.who}|${p.c}|${p.gen}` : `${p.who}|${p.c}|${p.place}|${p.y}|${p.gen}`) : ''; if (k && seen.has(k)) return; if (k) seen.add(k); out.push(p); });
+        pts.forEach(p => { const k = p.who && !p.r.ms ? (p.c === 'n' || p.c === 'd' ? `${p.who}|${p.c}|${p.gen}` : `${p.who}|${p.c}|${p.place}|${p.y}|${p.gen}`) : ''; if (k && seen.has(k)) return; if (k) seen.add(k); out.push(p); }); // une mesure de la base : déjà comptée une fois
         out.sort((a, b) => a.i - b.i);
         return {pts: out, unknown: L.unknown};
     }
     /** ce qui est compté : une sorte d'événement, tous, ou les départs (né ici, mort ailleurs : compté au lieu de naissance) */
     function pick(pts, what) {
-        if (what === 'all') return pts;
+        if (isM(what)) return pts.filter(p => p.r.ms === what);
+        if (what === 'all') return pts.filter(p => !p.r.ms);
         if (what === 'departures') {
             const by = new Map(); pts.forEach(p => { if (!p.who || (p.c !== 'n' && p.c !== 'd')) return; const x = by.get(p.who) || {}; if (!x[p.c]) x[p.c] = p; by.set(p.who, x); });
             return [...by.values()].filter(x => x.n && x.d && (Math.abs(x.n.lon - x.d.lon) > 1e-4 || Math.abs(x.n.lat - x.d.lat) > 1e-4)).map(x => x.n);
@@ -213,24 +217,25 @@
         const E = events(spec, B0.list), what = opt(o, 'what', 'births'), a = yearOpt(o, 'from'), b = yearOpt(o, 'to');
         const all = pick(E.pts, what).filter(p => (a === null || (p.y !== null && p.y >= a)) && (b === null || (p.y !== null && p.y <= b)));
         const F = frame(spec, W, fs, (all.length ? all : E.pts).map(p => [p.lon, p.lat])); if (F.wait) return F.wait;
-        const G = byPlace(all), maxN = Math.max(1, ...G.map(x => x.n)), Hmax = clamp(W * .2, 40, 420) * clamp(num(o.spikeH) || 1, .3, 3), half = clamp(W / 150, 2.2, 8) * clamp(num(o.spikeW) || 1, .3, 3);
+        const u = unitOf(what), G = u === 'count' ? byPlace(all) : (() => { const g = new Map(); all.forEach(p => { const k = `${r2(p.lon)}|${r2(p.lat)}`; if (!g.has(k)) g.set(k, {p, list: []}); g.get(k).list.push(p); }); return [...g.values()].map(x => ({p: x.p, n: DGO().aggBy(x.list, () => 1, u).get(1) || 0})).filter(x => x.n > 0); })();
+        const maxN = Math.max(u === 'count' ? 1 : 1e-9, ...G.map(x => x.n)), Hmax = clamp(W * .2, 40, 420) * clamp(num(o.spikeH) || 1, .3, 3), half = clamp(W / 150, 2.2, 8) * clamp(num(o.spikeW) || 1, .3, 3);
         const col = color(o.spikeColor, '#b42318');
         // du fond (en haut de la carte) vers l'avant (en bas) : un pic devant ne cache jamais le pied d'un pic derrière
         const S = G.map(x => { const [cx, cy] = F.pr.p(x.p.lon, x.p.lat); return {...x, cx, cy, h: Hmax * x.n / maxN}; }).filter(s => Number.isFinite(s.cx)).sort((p, q) => p.cy - q.cy || p.cx - q.cx);
         const top = Math.max(0, ...S.map(s => s.h - s.cy)) + (S.length ? fs * .6 : 0);
         let spikes = '';
-        S.forEach((s, i) => { const lab = `${s.p.place} : ${s.n}`;
+        S.forEach((s, i) => { const lab = `${s.p.place} : ${fmtV(s.n, u)}`;
             spikes += `<path class="cq3-spike" data-n="${s.n}" data-h="${r2(s.h)}" data-y="${r1(s.cy)}" data-i="${i}" d="M${r1(s.cx - half)},${r1(s.cy)}L${r1(s.cx)},${r1(s.cy - s.h)}L${r1(s.cx + half)},${r1(s.cy)}Z" fill="${col}" fill-opacity=".5" stroke="${col}" stroke-width="1" stroke-linejoin="round">${tip(lab)}</path>`; });
         const names = o.placeLabels === 'none' ? [] : [...S].sort((p, q) => q.n - p.n).slice(0, o.placeLabels === 'all' ? 80 : 6);
-        names.forEach(s => { spikes += T(s.cx, s.cy - s.h - fs * .55, `${s.p.place} ${s.n}`, {size: clamp(fs * .72, 7, 14), weight: 600, anchor: 'middle', fill: '#1d1d1f', halo: 'rgba(255,255,255,.85)'}); });
+        names.forEach(s => { spikes += T(s.cx, s.cy - s.h - fs * .55, `${s.p.place} ${fmtV(s.n, u)}`, {size: clamp(fs * .72, 7, 14), weight: 600, anchor: 'middle', fill: '#1d1d1f', halo: 'rgba(255,255,255,.85)'}); });
         let svg = `<g data-c2-total="${all.length}"></g><g transform="translate(0 ${r1(top)})">` + F.open + F.close + `<g class="cq3-spikes">${spikes}</g></g>`;
         let y = F.h + top + fs * .6;
         if (all.length) { // la clé : un pic pour le plus grand nombre, un pour la moitié
             // la même échelle que sur la carte : un nombre rond dont le pic tient sur quatre lignes de texte
-            const v1 = Math.max(1, nice(maxN * Math.min(1, fs * 4 / Hmax))), vals = [...new Set([v1, Math.max(1, Math.round(v1 / 2))])]; let x = half;
+            const v1 = u === 'count' ? Math.max(1, nice(maxN * Math.min(1, fs * 4 / Hmax))) : maxN, vals = u === 'count' ? [...new Set([v1, Math.max(1, Math.round(v1 / 2))])] : [maxN, maxN / 2]; let x = half;
             const kh = Hmax * v1 / maxN, base = y + kh;
-            vals.forEach(v => { const h = Hmax * v / maxN; svg += `<path d="M${r1(x - half)},${r1(base)}L${r1(x)},${r1(base - h)}L${r1(x + half)},${r1(base)}Z" fill="${col}" fill-opacity=".5" stroke="${col}"/>` + T(x + half + 4, base - h / 2, nInt(v), {size: fs * .75, fill: '#555'}); x += half * 2 + fs * 3.2; });
-            svg += T(x, base - kh / 2, i18n('La hauteur suit le nombre ({what}).', {what: whatWord(what).toLowerCase()}), {size: fs * .75, fill: '#555'}); y = base + fs * .5;
+            vals.forEach(v => { const h = Hmax * v / maxN; svg += `<path d="M${r1(x - half)},${r1(base)}L${r1(x)},${r1(base - h)}L${r1(x + half)},${r1(base)}Z" fill="${col}" fill-opacity=".5" stroke="${col}"/>` + T(x + half + 4, base - h / 2, fmtV(v, u), {size: fs * .75, fill: '#555'}); x += half * 2 + fs * 3.2; });
+            svg += T(x, base - kh / 2, u === 'count' ? i18n('La hauteur suit le nombre ({what}).', {what: whatWord(what).toLowerCase()}) : i18n('La hauteur suit la valeur ({what}).', {what: whatWord(what).toLowerCase()}), {size: fs * .75, fill: '#555'}); y = base + fs * .5;
         }
         svg += srcLine(spec, y, fs, ownSrc(spec, all.length)); y += spec.o?.source ? 0 : fs * 1.5;
         if (E.unknown.length && o.showMissing !== false) { svg += missing(E.unknown, y, fs, spec); y += fs * 1.5; }
@@ -343,7 +348,8 @@
         const B0 = bases(sp, W); if (B0.wait) return B0.wait;
         const w0 = GC.needBases(sp, W, [pays ? PAYS_BASE : DEP_BASE]); if (w0) return w0;
         const E = events(sp, B0.list), wa = opt(o, 'a', 'births'), wb = opt(o, 'b', 'departures'), keyOf = pays ? paysOf : depOf;
-        const A0 = countBy(pick(E.pts, wa), keyOf), B1 = countBy(pick(E.pts, wb), keyOf), zones = [...new Set([...A0.keys(), ...B1.keys()])];
+        const cnt = (w) => (unitOf(w) === 'count' ? countBy(pick(E.pts, w), keyOf) : DGO().aggBy(pick(E.pts, w), keyOf, unitOf(w)));
+        const A0 = cnt(wa), B1 = cnt(wb), zones = [...new Set([...A0.keys(), ...B1.keys()])];
         const ta = terciles(zones.map(z => A0.get(z) || 0)), tb = terciles(zones.map(z => B1.get(z) || 0));
         const wA = whatWord(wa), wB = whatWord(wb);
         const fillOf = z => { if (!zones.includes(z.id)) return {fill: color(o.zoneColor, GC.LAND), title: ''}; const a = A0.get(z.id) || 0, b = B1.get(z.id) || 0, i = ter(a, ta), j = ter(b, tb);
@@ -357,7 +363,7 @@
         for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) key += `<rect class="cq3-biv" data-cq3-biv="${i}-${j}" x="${r1(lx + j * c)}" y="${r1(top + (2 - i) * c)}" width="${r1(c)}" height="${r1(c)}" fill="${BIV[i][j]}" stroke="#fff" stroke-width="1"><title>${esc(`${wA} : ${['−', '±', '+'][i]} · ${wB} : ${['−', '±', '+'][j]}`)}</title></rect>`;
         key += `<path d="M${r1(lx - fs * .35)},${r1(top + 3 * c + fs * .35)}V${r1(top - fs * .1)}M${r1(lx - fs * .35)},${r1(top + 3 * c + fs * .35)}H${r1(lx + 3 * c + fs * .2)}" stroke="#555" stroke-width="1.2" fill="none"/>`;
         key += T(0, top + 3 * c + fs * 1.1, `→ ${sB}`, {size: fs * .8, weight: 700});
-        const cut = t => (Number.isFinite(t) ? nInt(t) : '0'), classes = (w, t) => i18n('{w} : jusqu’à {a} · jusqu’à {b} · plus de {b}', {w, a: cut(t[0]), b: cut(t[1])});
+        const cut = t => (Number.isFinite(t) ? (unitOf(wa) === 'count' && unitOf(wb) === 'count' ? nInt(t) : nRate(t)) : '0'), classes = (w, t) => i18n('{w} : jusqu’à {a} · jusqu’à {b} · plus de {b}', {w, a: cut(t[0]), b: cut(t[1])});
         const lines = [i18n('Gris clair : peu des deux.'), i18n('Rouge : beaucoup de {a}, peu de {b}.', {a: sA.toLowerCase(), b: sB.toLowerCase()}), i18n('Bleu : beaucoup de {b}, peu de {a}.', {a: sA.toLowerCase(), b: sB.toLowerCase()}), i18n('Foncé : beaucoup des deux.')];
         const tx = Math.max(lx + 3 * c + fs * 1.2, DR.textW(`→ ${sB}`, fs * .8) + fs), wide = W - tx > fs * 16;
         let ty = top;
@@ -575,21 +581,22 @@
         // les noms : ceux des fonds de carte (en français, comme les autres cartes), ou ceux de ma grille
         const NAMES = new Map(); if (lay.names) Object.entries(lay.names).forEach(([k, v]) => NAMES.set(k, lay.custom || lay.auto ? v : i18n(v)));
         if (!lay.custom) (GC.loaded(lay.base)?.zones || []).forEach(z => { const k = codeIn(lay, z.id); if (k && !NAMES.has(k)) NAMES.set(k, z.name); });
-        const kf = keyFn(lay), counts = new Map(); let outside = 0;
+        const kf = keyFn(lay), u = unitOf(what); let counts = new Map(), outside = 0;
         pts.forEach(p => { const k = kf(p); if (k && lay.sq[k]) counts.set(k, (counts.get(k) || 0) + 1); else outside++; });
+        if (u !== 'count') counts = DGO().aggBy(pts, p => { const k = kf(p); return k && lay.sq[k] ? k : null; }, u); // une moyenne, une part, un solde : la valeur de la zone
         const shape = o.shape === 'hex' || (o.shape !== 'square' && lay.custom && lay.shape === 'hex') ? 'hex' : 'square';
         const sq = shape === 'hex' && lay.hex ? lay.hex : lay.sq, Gm = geometry(sq, shape, W, lay.max || 56), {s, R} = Gm, g = Math.max(1, Math.round(s * .06));
-        const vals = Object.keys(sq).map(k => counts.get(k) || 0), th = breaks(vals), cols = rampOf(th.length + 1), max = Math.max(0, ...vals);
+        const vals = Object.keys(sq).map(k => counts.get(k) || 0), th = breaks(vals), cols = rampOf(th.length + 1), max = Math.max(0, ...vals), NEG = '#6f9fd8', hasNeg = vals.some(v => v < 0);
         let svg = `<g data-c2-total="${pts.length}"></g><g class="cq3-grid" data-cq3-grid="${esc(String(o.grid || 'dep'))}" data-cq3-shape="${shape}" data-cq3-s="${r2(s)}">`;
         Object.entries(sq).forEach(([k, cr]) => {
-            const n = counts.get(k) || 0, fill = n ? cols[classOf(n, th)] : color(o.zoneColor, ZERO), [cx, cy] = Gm.at(cr), fg = n && classOf(n, th) >= Math.max(2, cols.length - 2) ? '#ffffff' : '#1d1d1f';
-            const code = lay.codes ? lay.codes[k] : k, w = s - g, tt = tip(`${NAMES.get(k) || code} (${code}) : ${n}`);
+            const n = counts.get(k) || 0, fill = n < 0 ? NEG : n ? cols[classOf(n, th)] : color(o.zoneColor, ZERO), [cx, cy] = Gm.at(cr), fg = n > 0 && classOf(n, th) >= Math.max(2, cols.length - 2) ? '#ffffff' : '#1d1d1f';
+            const code = lay.codes ? lay.codes[k] : k, w = s - g, tt = tip(`${NAMES.get(k) || code} (${code}) : ${fmtV(n, u)}`);
             const shapeSvg = shape === 'hex' ? `<path class="cq3-hex" d="${hexPath(cx, cy, R - g / 2)}" fill="${fill}" stroke="#c8c3b8" stroke-width=".6">${tt}</path>`
                 : `<rect x="${r1(cx - w / 2)}" y="${r1(cy - w / 2)}" width="${r1(w)}" height="${r1(w)}" rx="${r1(w * .08)}" fill="${fill}" stroke="#c8c3b8" stroke-width=".6">${tt}</rect>`;
             const big = s >= 30;
             svg += `<g class="cq3-tile" data-cq3-tile="${esc(code)}" data-n="${n}" data-c="${cr[0]}" data-r="${cr[1]}" data-x="${r1(cx)}" data-y="${r1(cy)}">${shapeSvg}`
                 + T(cx, cy - (big && n ? w * .14 : 0), code, {size: clamp(w * (String(code).length > 3 ? .22 : .3), 6, 16), weight: 700, anchor: 'middle', fill: fg})
-                + (big && n ? T(cx, cy + w * .22, nInt(n), {size: clamp(w * .26, 6, 14), anchor: 'middle', fill: fg}) : '') + '</g>';
+                + (big && n ? T(cx, cy + w * .22, fmtV(n, u), {size: clamp(w * .26, 6, 14), anchor: 'middle', fill: fg}) : '') + '</g>';
         });
         svg += '</g>';
         let y = Gm.h + fs * .6;
@@ -600,7 +607,7 @@
         svg += srcLine(spec, y, fs, ownSrc(spec, pts.length)); y += spec.o?.source ? 0 : fs * 1.5;
         if (E.unknown.length && o.showMissing !== false) { svg += missing(E.unknown, y, fs, spec); y += fs * 1.5; }
         if (!E.pts.length) svg += emptyMsg(W, Gm.h / 2, fs, 'Prends les événements de ta généalogie (« Depuis l’app »).');
-        return {h: y, svg, legend: [{label: '0', color: color(o.zoneColor, ZERO)}, ...classLegend(th, cols, true, max)], desc: i18n('Carte en grille : {what}, {n}.', {what: whatWord(what).toLowerCase(), n: pl(counts.size, 'zone')})};
+        return {h: y, svg, legend: [...(hasNeg ? [{label: i18n('moins de 0'), color: NEG}] : []), {label: '0', color: color(o.zoneColor, ZERO)}, ...classLegend(th, cols, u === 'count' || u === 'sum', max, n => fmtV(n, u))], desc: i18n('Carte en grille : {what}, {n}.', {what: whatWord(what).toLowerCase(), n: pl(counts.size, 'zone')})};
     }
 
     /* ── ✏️ l'éditeur de « Ma propre grille » : chercher une zone, la poser (glisser, ou flèches du clavier), code et nom, carrés ou alvéoles ── */

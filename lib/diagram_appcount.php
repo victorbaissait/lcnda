@@ -704,3 +704,33 @@ function dac_meta(PDO $pdo): array
     return ['types' => $types, 'surnames' => array_slice(array_keys($sn), 0, 300), 'firstnames' => array_slice(array_keys($fn), 0, 200), 'trades' => array_slice(array_map('strval', array_keys($occ)), 0, 200),
         'sectors' => array_map(static fn($s) => ['k' => $s[0], 'label' => $s[2]], METIERS_SECTORS), 'signed' => in_array('signed1', array_column($pdo->query('PRAGMA table_info(events)')->fetchAll(), 'name'), true)];
 }
+
+/** 🗺️ une mesure du catalogue pour les cartes de lib/diagram_cartes.php (zones colorées, ronds, anamorphose) : la forme de diagram_geo
+ *  [{id, name, county, state, country, code, insee, lat, lon, n, w?}] ; une moyenne (âge, enfants, part) : n = la valeur, w = combien */
+function dac_geo(PDO $pdo, array $get): array
+{
+    $p = ['what' => (string) ($get['what'] ?? ''), 'out' => 'items'];
+    foreach ($get as $k => $v) { if (is_scalar($v) && (str_starts_with((string) $k, 'dg_') || in_array($k, ['rules', 'match', 'mval', 'cert', 'msex'], true))) { $p[$k] = (string) $v; } }
+    if (!empty($get['ancestors']) && empty($p['dg_pop'])) { $p['dg_pop'] = 'anc'; }
+    foreach (['from' => 'dg_from', 'to' => 'dg_to'] as $a => $b) { if (isset($get[$a]) && is_scalar($get[$a]) && !isset($p[$b])) { $p[$b] = (string) $get[$a]; } }
+    $r = diagram_app_count($pdo, $p);
+    if (isset($r['error'])) { return $r; }
+    $avg = in_array($r['unit'], ['avg', 'median', 'share'], true); $g = [];
+    foreach ($r['items'] as [$pid, $pl, $y, $v, $w]) { $g[$pl] ??= ['n' => 0, 'v' => [], 'c' => 0]; $g[$pl]['n'] += $w; $g[$pl]['c']++; if ($v !== null) { $g[$pl]['v'][] = (float) $v; } }
+    $places = [];
+    foreach (array_chunk(array_keys($g), 500) as $chunk) {
+        foreach ($pdo->query("SELECT id, name, county, state, country, COALESCE(admin2_code,'') AS code, COALESCE(admin4_code,'') AS insee, latitude, longitude FROM places WHERE id IN (" . implode(',', array_map('intval', $chunk)) . ')') as $row) {
+            $id = (int) $row['id']; $x = $g[$id];
+            $pl = ['id' => $id, 'name' => (string) $row['name'], 'county' => (string) $row['county'], 'state' => (string) $row['state'], 'country' => (string) $row['country'], 'code' => (string) $row['code'], 'insee' => (string) $row['insee'],
+                'lat' => is_numeric($row['latitude']) && abs((float) $row['latitude']) <= 90 ? round((float) $row['latitude'], 5) : null,
+                'lon' => is_numeric($row['longitude']) && abs((float) $row['longitude']) <= 180 ? round((float) $row['longitude'], 5) : null,
+                'n' => $avg ? ($x['v'] ? round(dac_stat($x['v'], $r['unit']), 1) : 0) : $x['n']];
+            if ($avg) { $pl['w'] = count($x['v']); }
+            $places[] = $pl;
+        }
+    }
+    usort($places, static fn($a, $b) => ($b['w'] ?? $b['n']) <=> ($a['w'] ?? $a['n']));
+    $out = ['what' => $p['what'], 'places' => array_slice($places, 0, 6000), 'mesure' => true];
+    if ($avg) { $out['avg'] = true; $out['unit'] = $r['unit'] === 'share' ? '%' : (in_array($p['what'], ['fam_kids', 'kids_woman'], true) ? 'enfants' : 'ans'); }
+    return $out;
+}
