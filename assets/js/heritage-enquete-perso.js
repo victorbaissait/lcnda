@@ -1,7 +1,7 @@
 /* LCNDA — 🧩 La page d'une enquête à la carte (« 08 Enquêtes » → une enquête), à la manière des widgets du tableau de bord
  * et des blocs de la fiche d'une personne :
  *  1. blocs à la carte (Question, Ce que je sais, Documents disponibles, Conclusion, Journal, Recherches sans résultat, Pièces,
- *     📊 Avancement, cadres à toi) : glisser pour ranger (ou ↑ ↓), cacher, plier, largeur 1 · 1/2 · 1/3 · 2/3, « ＋ Ajouter un bloc »,
+ *     📊 Avancement, cadres à toi) : glisser pour ranger (ou ↑ ↓), cacher, plier, largeur 1 · 1/2 · 1/3 · 1/4 · 2/3 · 3/4, « ＋ Ajouter un bloc »,
  *     ↶ Annuler ; gardé pour l'enquête, et « ⭐ Par défaut » pour les nouvelles enquêtes ;
  *  2. cadres à toi : texte (mise en forme simple), liste à cocher, budget (avec le total) — « Hypothèses », « Contacts »… ;
  *  3. les boutons du haut montrés ; 4. l'apparence (couleur, icône, image de couverture prise dans les pièces, compacte / aérée) ;
@@ -58,7 +58,7 @@
     ];
     const BKEYS = BUILTIN.map(b => b[0]);
     const OFF0 = ['progress']; // pas montré au départ : « ＋ Ajouter un bloc »
-    const WIDTHS = [['12', '1'], ['6', '1/2'], ['4', '1/3'], ['8', '2/3']];
+    const WIDTHS = [['12', '1'], ['6', '1/2'], ['4', '1/3'], ['3', '1/4'], ['8', '2/3'], ['9', '3/4']]; // comme ailleurs (fiche, sections, livrets)
     const KINDS = {text: ['📝', 'Texte'], list: ['☑️', 'Liste à cocher'], budget: ['💶', 'Budget']};
     const PRESETS = [['Hypothèses', '🧪', 'list'], ['À demander aux archives', '📮', 'list'], ['Contacts', '📇', 'list'], ['Cotes à consulter', '🏷', 'list'], ['Budget', '💶', 'budget'], ['Notes', '📝', 'text']];
     const BUTTONS = [['edit', '✎', 'Modifier'], ['export', '⤓', 'Exporter'], ['print', '🖨', 'Imprimer'], ['more', '⋯', 'Plus d’actions (⋯)'], ['star', '⭐', 'Raccourci (⭐)'], ['chrono', '⏱', 'Chronomètre']];

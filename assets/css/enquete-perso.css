@@ -8,9 +8,11 @@
 .enq-blk.enq-w-6 { grid-column: span 6; }
 .enq-blk.enq-w-4 { grid-column: span 4; }
 .enq-blk.enq-w-8 { grid-column: span 8; }
+.enq-blk.enq-w-3 { grid-column: span 3; }
+.enq-blk.enq-w-9 { grid-column: span 9; }
 .enq-blk[hidden] { display: none !important; }
-@media (max-width: 1000px) { .enq-blk.enq-w-4, .enq-blk.enq-w-8 { grid-column: span 6; } }
-@media (max-width: 760px) { .enq-blk.enq-w-4, .enq-blk.enq-w-6, .enq-blk.enq-w-8 { grid-column: 1 / -1; } }
+@media (max-width: 1000px) { .enq-blk.enq-w-3, .enq-blk.enq-w-4, .enq-blk.enq-w-8, .enq-blk.enq-w-9 { grid-column: span 6; } }
+@media (max-width: 760px) { .enq-blk.enq-w-3, .enq-blk.enq-w-4, .enq-blk.enq-w-6, .enq-blk.enq-w-8, .enq-blk.enq-w-9 { grid-column: 1 / -1; } }
 .enq-blk > .section-title:first-child, .enq-blk > section > .section-title:first-child { margin-top: 0; }
 .enq-blk .enq-conclusion, .enq-blk .enq-negatives { margin: 0; }
 .enq-blk-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }

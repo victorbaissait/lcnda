@@ -99,6 +99,10 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
             assert.deepStrictEqual((await blocks()).slice(3, 5), ['journal', 'conclusion']);
             await act('[data-enq-bhide="negatives"]');
             assert.ok(!(await blocks()).includes('negatives'));
+            for (const w of ['3', '9']) { // 1/4 et 3/4, comme sur la fiche et les sections
+                await act(`[data-enq-bw="journal:${w}"]`);
+                assert.ok(await p.$eval('[data-enq-blk="journal"]', (b, w) => b.classList.contains('enq-w-' + w), w), 'largeur ' + w);
+            }
             await act('[data-enq-bw="journal:6"]');
             assert.ok(await p.$eval('[data-enq-blk="journal"]', b => b.classList.contains('enq-w-6')));
             await act('[data-enq-bfold="pieces"]');
