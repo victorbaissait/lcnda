@@ -1278,7 +1278,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-fiche-lazy.js?v=11" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
 <script src="assets/js/app.js?v=643" defer></script>
 <script src="assets/js/app-media-limits.js?v=2" defer></script>
-<script src="assets/js/app-verrou.js?v=7" defer></script>
+<script src="assets/js/app-verrou.js?v=8" defer></script>
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
 <script src="assets/js/app-indicateurs.js?v=2" defer></script>
 <script src="assets/js/app-picker.js?v=33" defer></script>
@@ -1499,7 +1499,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-genealogies.js?v=7" defer></script>
 <script src="assets/js/heritage-periodicals.js?v=21" defer></script>
 <script src="assets/js/heritage-diagrams-render.js?v=12" defer></script>
-<script src="assets/js/heritage-diagrams.js?v=43" defer></script>
+<script src="assets/js/heritage-diagrams.js?v=44" defer></script>
 <script src="assets/js/app-diagrammes-onglet.js?v=5" defer></script><!-- 📈 l’onglet Diagrammes : tout s’ouvre dedans (galerie, éditeur, dossiers, ⭐, 🗑 corbeille) -->
 <script src="assets/js/heritage-diagram-options.js?v=6" defer></script>
 <script src="assets/js/heritage-diagram-genea.js?v=9" defer></script>
@@ -1565,7 +1565,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-diagram-more.js?v=9" defer></script>
 <script src="assets/js/heritage-diagram-famille.js?v=6" defer></script>
 <script src="assets/js/heritage-diagram-vie.js?v=5" defer></script>
-<script src="assets/js/heritage-diagram-adn-chiffres.js?v=9" defer></script>
+<script src="assets/js/heritage-diagram-adn-chiffres.js?v=10" defer></script>
 <script src="assets/js/heritage-diagram-cartes2.js?v=8" defer></script>
 <script src="assets/js/heritage-prenoms-france.js?v=5" defer></script>
 <script src="assets/js/heritage-prenoms-pays.js?v=5" defer></script>
