@@ -147,7 +147,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             const r = await p.evaluate(() => { const d = document.querySelector('dialog.idos[open]');
                 return {sum: d.querySelector('.idos-sum').textContent, rows: [...d.querySelectorAll('.idos-row:not(.idos-head)')].map(x => [...x.children].map(c => c.textContent.trim())),
                     det: [...d.querySelectorAll('.idos-det')].map(x => x.textContent.replace(/\s+/g, ' ')), go: d.querySelector('[data-idos-go]').textContent}; });
-            if (!/4 fichiers à importer/.test(r.sum)) console.log(JSON.stringify(r.det));
+            if (!/4 fichiers à importer/.test(r.sum)) console.log(JSON.stringify(r.rows), JSON.stringify(fs.readdirSync(D, {recursive: true})), await p.evaluate(() => window.__idosDbg));
             assert.match(r.sum, /4 fichiers à importer/); assert.match(r.sum, /2 doublons/); assert.match(r.sum, /3 laissés de côté/);
             assert.deepEqual(r.rows, [['📁 Photos VERDALIN', '1', '1', '2'], ['📁 Photos VERDALIN/Actes', '1', '—', '—'], ['📁 Photos VERDALIN/Mariage', '1', '1', '1'], ['📁 Photos VERDALIN/Vacances/1962/Ete', '1', '—', '—']]);
             assert.match(r.det[0], /sortie( \(copie\))?\.png — identique à Photos VERDALIN\/Mariage\/sortie( \(copie\))?\.png/); assert.match(r.det[0], /deja-la\.png — déjà dans les médias/);

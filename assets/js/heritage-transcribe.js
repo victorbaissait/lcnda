@@ -1256,8 +1256,7 @@
             const gb = GB(), gabTabs = gb ? `<div class="ui-tabs h-gab-tabs" role="tablist" aria-label="${esc(i18n('Ce que l’app a trouvé'))}">${[['found', `🧾 ${i18n('Ce que l’app a trouvé')}`], ['gab', `🧩 ${i18n('Gabarit')}`]].map(([k, l]) => `<button type="button" role="tab" class="ui-tab${gabTab === k ? ' is-active' : ''}" aria-selected="${gabTab === k}" data-gab-tab="${k}">${esc(l)}</button>`).join('')}</div>` : '';
             if (gb && gabTab === 'gab') { box.innerHTML = gabTabs + '<div class="h-gab" data-gab-box></div>'; paintGabarit(); flowSoon(60); return; }
             box.innerHTML = gabTabs + ((cta + kept + (tf || groups) + words) || `<p class="muted h-tx-hint">${i18n('« 🧭 Repérer » cherche dans le texte les noms (et leur rôle : parrain, témoin, fils de…), les dates (même en toutes lettres, ou au calendrier républicain), les lieux et les métiers, et propose les fiches de ta base qui leur ressemblent.')}</p>`);
-            if (tf) lastTrouveText = rfT === lastRichAll ? null : area.value;
-            if (tf) ext.txTrouve.mount($('[data-tx-trouve]'), {text: rfT === lastRichAll ? blankMarks(perCombo.text) : area.value, rf: rfT, nameMenu: rfT === lastRichAll ? null : (p, list) => NM?.menuFor(p, list) || [], nameUndoIgnore: label => NM?.undoIgnore(label), kind: $('[data-tx="kind"]').value, date: $('[data-tx="date_text"]').value, place: $('[data-tx="place"]').value, source: $('[data-tx="source"]').value,
+            if (tf) ext.txTrouve.mount($('[data-tx-trouve]'), {text: rfT === lastRichAll ? blankMarks(perCombo.text) : (lastRichText ?? area.value), rf: rfT, nameMenu: rfT === lastRichAll ? null : (p, list) => NM?.menuFor(p, list) || [], nameUndoIgnore: label => NM?.undoIgnore(label), kind: $('[data-tx="kind"]').value, date: $('[data-tx="date_text"]').value, place: $('[data-tx="place"]').value, source: $('[data-tx="source"]').value,
                 filename: t.filename, title: $('[data-tx="title"]').value, mediaId: t.media_id, transcriptionId: t.id, people: t.data.people, keep: (f, pid) => keepAt(f, pid, rfT === lastRichAll), pageRef: rfT === lastRichAll ? perRef : pageForm === 'one' && PAGES.length > 1 ? pageRef : null,
                 gotoOf: rfT === lastRichAll ? (a, b) => { const r = perRef(a); return r ? `p${r.seg}:${r.at}:${r.at + (b - a)}` : `${a}:${b}`; } : null,
                 setDate: v => { if (!v) return; t.date_text = v; $('[data-tx="date_text"]').value = v; touch(); }, setPlace: v => { if (!v) return; t.place = v; $('[data-tx="place"]').value = v; touch(); },
@@ -1631,11 +1630,11 @@
         area.addEventListener('click', () => { if (!abbrevs.length || area.selectionStart !== area.selectionEnd) return hideAb(); const c = area.selectionStart; if (txFix.some(f => c >= f.s && c <= f.e)) return; const i = abbrevs.findIndex(a => c >= a.s && c <= a.e); if (i >= 0) showAb(i); else hideAb(); });
         area.addEventListener('input', hideAb); area.addEventListener('scroll', hideAb);
         let lastExtract = null, lastUnsure = 0, lastRich = null, lastRichAll = null;
-        let lastTrouveText = null; // le texte montré par « Ce que l'app a trouvé » (pour garder ses décisions quand le texte change)
+        let lastRichText = null; // le texte sur lequel « Ce que l'app a trouvé » a été calculé (la clé de ses décisions : écarté, décoché…)
         async function runDetect({quiet = false, silent = false} = {}) {
             clearTimeout(detectT); detectT = 0;
             const src = findText(); // 📑 les repères « — page 2 — » ne sont ni des noms, ni des nombres
-            const prevRich = lastRich, prevText = lastTrouveText;
+            const prevRich = lastRich, prevText = lastRichText;
             if (!src.trim() && !quiet) return toast(i18n('Le texte est vide : lis ou écris d’abord l’acte.'), 'error'); // 21 : comme les autres commandes
             found = detect(src);
             const names = [...new Set(found.filter(f => f.type === 'person').map(f => f.label))].filter(n => !matchCache.has(n));
@@ -1645,6 +1644,7 @@
             // 👥 les décisions de l'acte (renommer, fusionner, séparer, ignorer, rôle : data.noms) ; celles de « Ce que l'app a trouvé » gardées
             if (ext.txPN && t.data.noms?.length) { try { ext.txPN.applyRich(lastRich, t.data.noms); ext.txPN.applyEx(lastExtract, t.data.noms); } catch (e) { console.error(e); } }
             if (prevRich && lastRich && prevText != null && ext.txTrouve?.carry && ext.txPN) ext.txTrouve.carry(prevText, area.value, ext.txPN.mapPeople(prevRich.people, lastRich.people));
+            lastRichText = lastRich ? area.value : null;
             // 📑 un texte par page : « Ce que l'app a trouvé » lit aussi les actes des autres pages (une carte par personne sur tout le document)
             perCombo = makeCombo(); lastRichAll = null; 
             if (perCombo) { try { lastRichAll = window.LCNDA_TXACTE?.richFind?.(blankMarks(perCombo.text), {kind: $('[data-tx="kind"]').value, place: $('[data-tx="place"]').value, date: $('[data-tx="date_text"]').value, helpers: {detect, findDates, wordsToNumber}}) || null; } catch (_) { lastRichAll = null; } }

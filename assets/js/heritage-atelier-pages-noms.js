@@ -57,8 +57,8 @@
             const occ = forms.flatMap(f => D().occurrences(text, f)).sort((a, b) => a[0] - b[0]).filter((m, i, l) => !i || m[0] >= l[i - 1][1]);
             const here = p.s >= 0 && p.e > p.s ? [p.s, p.e] : occ[0];
             ext.openDialog({eyebrow: i18n('PERSONNE REPÉRÉE'), title: `✎ ${i18n('Renommer « {name} »', {name: p.name || i18n('Nom non lu')})}`, submitLabel: i18n('Renommer'),
-                body: `<div class="pn-form"><label class="pn-f">${esc(i18n('Nouveau nom'))}<input name="to" type="text" value="${esc(p.name || '')}" maxlength="160" required spellcheck="false" autocomplete="off" data-i18n-off></label>
-                    <fieldset class="pn-radios"><legend>${esc(i18n('Dans le texte de l’acte'))}</legend>
+                body: `<div class="apn-form"><label class="apn-f">${esc(i18n('Nouveau nom'))}<input name="to" type="text" value="${esc(p.name || '')}" maxlength="160" required spellcheck="false" autocomplete="off" data-i18n-off></label>
+                    <fieldset class="apn-radios"><legend>${esc(i18n('Dans le texte de l’acte'))}</legend>
                     <label><input type="radio" name="where" value="all" ${occ.length ? 'checked' : 'disabled'}> ${esc(i18n('Remplacer partout ({n})', {n: occ.length}))}</label>
                     <label><input type="radio" name="where" value="one" ${here ? '' : 'disabled'}> ${esc(i18n('Remplacer seulement ici'))}</label>
                     <label><input type="radio" name="where" value="none" ${occ.length ? '' : 'checked'}> ${esc(i18n('Ne pas toucher au texte (le nom lu reste ; l’app montre le nouveau nom)'))}</label></fieldset>
@@ -83,10 +83,10 @@
             const others = (list || []).filter(q => q !== p && q.key !== p.key && q.name);
             if (!others.length) return toast(i18n('Pas d’autre personne repérée dans l’acte.'));
             ext.openDialog({eyebrow: i18n('PERSONNE REPÉRÉE'), title: `⤵ ${i18n('Fusionner « {name} » avec…', {name: p.name})}`, submitLabel: i18n('Fusionner'),
-                body: `<div class="pn-form"><fieldset class="pn-checks"><legend>${esc(i18n('La même personne que « {name} »', {name: p.name}))}</legend>
+                body: `<div class="apn-form"><fieldset class="apn-checks"><legend>${esc(i18n('La même personne que « {name} »', {name: p.name}))}</legend>
                     ${others.map((q, i) => `<label><input type="checkbox" name="o" value="${i}" ${D().nameSim(q.name, p.name) >= .6 ? 'checked' : ''}> <span data-i18n-off>${esc(q.name)}</span>${roleOf(q) ? ` <small class="muted">${esc(i18n(ROLE_NAME[roleOf(q)] || 'Autre personne'))}</small>` : ''}</label>`).join('')}</fieldset>
-                    <label class="pn-f">${esc(i18n('Nom gardé'))}<input name="to" type="text" value="${esc(p.name)}" maxlength="160" spellcheck="false" autocomplete="off" data-i18n-off list="pn-merge-names"></label>
-                    <datalist id="pn-merge-names">${[p, ...others].map(q => `<option value="${esc(q.name)}">`).join('')}</datalist>
+                    <label class="apn-f">${esc(i18n('Nom gardé'))}<input name="to" type="text" value="${esc(p.name)}" maxlength="160" spellcheck="false" autocomplete="off" data-i18n-off list="apn-merge-names"></label>
+                    <datalist id="apn-merge-names">${[p, ...others].map(q => `<option value="${esc(q.name)}">`).join('')}</datalist>
                     <p class="ui-hint">${esc(i18n('Ses mentions, son rôle, ce que le texte dit d’elle et sa fiche reliée sont regroupés. ↶ Annuler les sépare de nouveau.'))}</p></div>`,
                 onSubmit: f => { const pick = [...f.querySelectorAll('[name="o"]:checked')].map(x => others[Number(x.value)]).filter(Boolean);
                     if (!pick.length) { toast(i18n('Coche au moins une autre personne.'), 'error'); return false; }
@@ -103,7 +103,7 @@
         function split(p) {
             if (ro() || !p) return;
             ext.openDialog({eyebrow: i18n('PERSONNE REPÉRÉE'), title: `✂ ${i18n('Séparer « {name} »', {name: p.name})}`, submitLabel: i18n('Séparer'),
-                body: `<div class="pn-form"><label class="pn-f">${esc(i18n('Un nom par ligne (une personne par ligne)'))}<textarea name="names" rows="4" spellcheck="false" data-i18n-off>${esc(D().splitGuess(p).join('\n'))}</textarea></label>
+                body: `<div class="apn-form"><label class="apn-f">${esc(i18n('Un nom par ligne (une personne par ligne)'))}<textarea name="names" rows="4" spellcheck="false" data-i18n-off>${esc(D().splitGuess(p).join('\n'))}</textarea></label>
                     <p class="ui-hint">${esc((p.mentions || []).length > 1 ? i18n('Ses {n} mentions dans le texte sont réparties dans l’ordre.', {n: p.mentions.length}) : i18n('Le rôle et la fiche reliée restent à la première ; les autres sont à relier.'))}</p></div>`,
                 onOpen: d => setTimeout(() => d.querySelector('[name="names"]')?.focus(), 30),
                 onSubmit: f => { const to = String(f.elements.names.value || '').split('\n').map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
@@ -135,7 +135,7 @@
             if (ro() || !p) return;
             const cur = roleOf(p);
             ext.openDialog({eyebrow: i18n('PERSONNE REPÉRÉE'), title: `🎭 ${i18n('Rôle de « {name} »', {name: p.name || i18n('Nom non lu')})}`, submitLabel: i18n('Choisir'),
-                body: `<fieldset class="pn-radios pn-roles"><legend class="sr-only">${esc(i18n('Rôle dans l’acte'))}</legend>${D().ROLES.map(r => `<label><input type="radio" name="role" value="${r}" ${r === cur ? 'checked' : ''}> ${esc(i18n(ROLE_NAME[r]))}</label>`).join('')}</fieldset>`,
+                body: `<fieldset class="apn-radios apn-roles"><legend class="sr-only">${esc(i18n('Rôle dans l’acte'))}</legend>${D().ROLES.map(r => `<label><input type="radio" name="role" value="${r}" ${r === cur ? 'checked' : ''}> ${esc(i18n(ROLE_NAME[r]))}</label>`).join('')}</fieldset>`,
                 onSubmit: f => { const r = f.elements.role.value; if (!r || r === cur) return true;
                     commit(i18n('Rôle de « {name} » : {role}', {name: p.name, role: i18n(ROLE_NAME[r])}), '🎭', async () => {
                         addRule({op: 'role', at: [D().targetOf(p)], role: r});
@@ -169,47 +169,47 @@
         const hist = []; let drag = -1, sel = null; // sel = {i, a, b} : le passage choisi (ou le curseur) dans la page i
         const pageName = i => P[i]?.name || i18n('Page {n}', {n: i + 1});
         const lines = s => s.split('\n').filter(l => l.trim()).length;
-        const row = (i, txt) => `<li class="pn-row" data-pn-row="${i}">
-            <figure class="pn-img">${P[i]?.src ? `<img src="${esc(P[i].src)}" alt="${esc(pageName(i))}" loading="lazy" decoding="async">` : '<span aria-hidden="true">📄</span>'}<figcaption>${esc(pageName(i))}</figcaption></figure>
-            <div class="pn-txt${drag === i ? ' is-drag' : ''}" data-pn-txt="${i}">
-                <div class="pn-txt-h"><span class="pn-grip" draggable="true" data-pn-grip="${i}" title="${esc(i18n('Glisser ce texte sur une autre page'))}" aria-hidden="true">⠿</span>
+        const row = (i, txt) => `<li class="apn-row" data-apn-row="${i}">
+            <figure class="apn-img">${P[i]?.src ? `<img src="${esc(P[i].src)}" alt="${esc(pageName(i))}" loading="lazy" decoding="async">` : '<span aria-hidden="true">📄</span>'}<figcaption>${esc(pageName(i))}</figcaption></figure>
+            <div class="apn-txt${drag === i ? ' is-drag' : ''}" data-apn-txt="${i}">
+                <div class="apn-txt-h"><span class="apn-grip" draggable="true" data-apn-grip="${i}" title="${esc(i18n('Glisser ce texte sur une autre page'))}" aria-hidden="true">⠿</span>
                     <b>${esc(i18n('Texte de la {page}', {page: pageName(i)}))}</b> <small class="muted">${esc(A()?.plural ? A().plural(lines(txt), 'ligne') : `${lines(txt)} lignes`)}</small>
-                    <span class="pn-mv"><button type="button" class="icon-button small" data-pn-up="${i}" ${i ? '' : 'disabled'} title="${esc(i18n('Monter ce texte d’une page'))}" aria-label="${esc(i18n('Monter ce texte d’une page'))}">↑</button><button type="button" class="icon-button small" data-pn-down="${i}" ${i < m.pages.length - 1 ? '' : 'disabled'} title="${esc(i18n('Descendre ce texte d’une page'))}" aria-label="${esc(i18n('Descendre ce texte d’une page'))}">↓</button></span></div>
-                <textarea class="pn-ta" readonly rows="${Math.min(10, Math.max(3, txt.split('\n').length))}" data-pn-ta="${i}" aria-label="${esc(i18n('Texte de la {page}', {page: pageName(i)}))}" data-i18n-off>${esc(txt)}</textarea>
-                <div class="pn-to" role="group" aria-label="${esc(i18n('Le passage choisi est'))}"><small>${esc(i18n('Le passage choisi (sinon la suite, depuis le curseur) est :'))}</small>
-                    ${m.pages.map((_, j) => (j === i ? '' : `<button type="button" class="button small secondary" data-pn-to="${i}:${j}">${esc(i18n('C’est la page {n}', {n: j + 1}))}</button>`)).join('')}</div>
-                ${txt.trim() ? '' : `<p class="muted pn-empty">${esc(i18n('Rien pour cette page.'))}</p>`}</div></li>`;
+                    <span class="apn-mv"><button type="button" class="icon-button small" data-apn-up="${i}" ${i ? '' : 'disabled'} title="${esc(i18n('Monter ce texte d’une page'))}" aria-label="${esc(i18n('Monter ce texte d’une page'))}">↑</button><button type="button" class="icon-button small" data-apn-down="${i}" ${i < m.pages.length - 1 ? '' : 'disabled'} title="${esc(i18n('Descendre ce texte d’une page'))}" aria-label="${esc(i18n('Descendre ce texte d’une page'))}">↓</button></span></div>
+                <textarea class="apn-ta" readonly rows="${Math.min(10, Math.max(3, txt.split('\n').length))}" data-apn-ta="${i}" aria-label="${esc(i18n('Texte de la {page}', {page: pageName(i)}))}" data-i18n-off>${esc(txt)}</textarea>
+                <div class="apn-to" role="group" aria-label="${esc(i18n('Le passage choisi est'))}"><small>${esc(i18n('Le passage choisi (sinon la suite, depuis le curseur) est :'))}</small>
+                    ${m.pages.map((_, j) => (j === i ? '' : `<button type="button" class="button small secondary" data-apn-to="${i}:${j}">${esc(i18n('C’est la page {n}', {n: j + 1}))}</button>`)).join('')}</div>
+                ${txt.trim() ? '' : `<p class="muted apn-empty">${esc(i18n('Rien pour cette page.'))}</p>`}</div></li>`;
         const html = () => { const T = X.pageTexts(m);
-            return `<ol class="pn-rows" data-pn-rows>${m.pages.map((_, i) => row(i, T[i] || '')).join('')}</ol>
-                <details class="pn-all"><summary>${esc(i18n('Tout le texte, avec les repères'))}</summary><pre data-i18n-off>${esc(X.build(m, host.marker).body)}</pre></details>`; };
+            return `<ol class="apn-rows" data-apn-rows>${m.pages.map((_, i) => row(i, T[i] || '')).join('')}</ol>
+                <details class="apn-all"><summary>${esc(i18n('Tout le texte, avec les repères'))}</summary><pre data-i18n-off>${esc(X.build(m, host.marker).body)}</pre></details>`; };
         const dg = ext.openDialog({eyebrow: i18n('PLUSIEURS PAGES'), title: `📑 ${i18n('Répartir en pages')}`, wide: true, submitLabel: i18n('Appliquer'),
-            body: `<div class="pn-bar"><button type="button" class="button small secondary" data-pn-rev>↕ ${esc(i18n('Inverser les pages'))}</button>
-                <button type="button" class="button small secondary" data-pn-undo disabled>↶ ${esc(i18n('Annuler'))}</button>
+            body: `<div class="apn-bar"><button type="button" class="button small secondary" data-apn-rev>↕ ${esc(i18n('Inverser les pages'))}</button>
+                <button type="button" class="button small secondary" data-apn-undo disabled>↶ ${esc(i18n('Annuler'))}</button>
                 <span class="ui-hint">${esc(i18n('Choisis un passage dans le texte d’une page, puis dis de quelle page il est. Les images ne bougent pas : c’est le texte qui change de page.'))}</span></div>
-                <div class="pn-body" data-pn-body></div>`,
-            onOpen: d => d.classList.add('pn-dlg'),
+                <div class="apn-body" data-apn-body></div>`,
+            onOpen: d => d.classList.add('apn-dlg'),
             onSubmit: () => { if (!hist.length) return true; const b = X.build(m, host.marker); if (b.body === body0) return true; host.apply({body: b.body, remap: b.remap}); return true; }});
-        const box = dg.querySelector('[data-pn-body]'), undoB = dg.querySelector('[data-pn-undo]');
+        const box = dg.querySelector('[data-apn-body]'), undoB = dg.querySelector('[data-apn-undo]');
         const paint = () => { box.innerHTML = html(); undoB.disabled = !hist.length; };
         const change = fn => { const before = clone(m.pages); if (fn() === false) { m.pages = before; return; } hist.push(before); sel = null; paint(); };
         paint();
-        box.addEventListener('select', e => { const ta = e.target.closest?.('[data-pn-ta]'); if (ta) sel = {i: Number(ta.dataset.pnTa), a: ta.selectionStart, b: ta.selectionEnd}; }, true);
-        ['mouseup', 'keyup', 'touchend', 'focusin'].forEach(ev => box.addEventListener(ev, e => { const ta = e.target.closest?.('[data-pn-ta]'); if (ta) sel = {i: Number(ta.dataset.pnTa), a: ta.selectionStart, b: ta.selectionEnd}; }));
+        box.addEventListener('select', e => { const ta = e.target.closest?.('[data-apn-ta]'); if (ta) sel = {i: Number(ta.dataset.apnTa), a: ta.selectionStart, b: ta.selectionEnd}; }, true);
+        ['mouseup', 'keyup', 'touchend', 'focusin'].forEach(ev => box.addEventListener(ev, e => { const ta = e.target.closest?.('[data-apn-ta]'); if (ta) sel = {i: Number(ta.dataset.apnTa), a: ta.selectionStart, b: ta.selectionEnd}; }));
         dg.addEventListener('click', e => {
             const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-            if ('pnRev' in d) return change(() => X.reverse(m));
-            if ('pnUndo' in d) { if (hist.length) { m.pages = hist.pop(); paint(); } return; }
-            if (d.pnUp) { const i = Number(d.pnUp); return change(() => X.movePage(m, i, i - 1)); }
-            if (d.pnDown) { const i = Number(d.pnDown); return change(() => X.movePage(m, i, i + 1)); }
-            if (d.pnTo) { const [i, j] = d.pnTo.split(':').map(Number), ta = box.querySelector(`[data-pn-ta="${i}"]`), len = ta?.value.length || 0;
+            if ('apnRev' in d) return change(() => X.reverse(m));
+            if ('apnUndo' in d) { if (hist.length) { m.pages = hist.pop(); paint(); } return; }
+            if (d.apnUp) { const i = Number(d.apnUp); return change(() => X.movePage(m, i, i - 1)); }
+            if (d.apnDown) { const i = Number(d.apnDown); return change(() => X.movePage(m, i, i + 1)); }
+            if (d.apnTo) { const [i, j] = d.apnTo.split(':').map(Number), ta = box.querySelector(`[data-apn-ta="${i}"]`), len = ta?.value.length || 0;
                 let a = 0, z = len; if (sel && sel.i === i) { a = Math.min(sel.a, sel.b); z = sel.a === sel.b ? len : Math.max(sel.a, sel.b); }
                 if (!ta?.value.slice(a, z).trim()) return toast(i18n('Choisis d’abord un passage dans le texte de cette page.'), 'error');
                 return change(() => X.moveText(m, i, a, z, j)); }
         });
         // ⠿ glisser le texte d'une page sur une autre
-        box.addEventListener('dragstart', e => { const g = e.target.closest?.('[data-pn-grip]'); if (!g) return; drag = Number(g.dataset.pnGrip); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', String(drag)); } catch (_) {} g.closest('.pn-txt')?.classList.add('is-drag'); });
-        box.addEventListener('dragover', e => { if (drag < 0) return; const r = e.target.closest?.('[data-pn-txt]'); if (!r) return; e.preventDefault(); box.querySelectorAll('.pn-txt.is-over').forEach(x => x.classList.remove('is-over')); r.classList.add('is-over'); });
-        box.addEventListener('drop', e => { if (drag < 0) return; const r = e.target.closest?.('[data-pn-txt]'); e.preventDefault(); const from = drag; drag = -1; if (!r) return paint(); const to = Number(r.dataset.pnTxt); if (to === from) return paint(); change(() => X.movePage(m, from, to)); });
+        box.addEventListener('dragstart', e => { const g = e.target.closest?.('[data-apn-grip]'); if (!g) return; drag = Number(g.dataset.apnGrip); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', String(drag)); } catch (_) {} g.closest('.apn-txt')?.classList.add('is-drag'); });
+        box.addEventListener('dragover', e => { if (drag < 0) return; const r = e.target.closest?.('[data-apn-txt]'); if (!r) return; e.preventDefault(); box.querySelectorAll('.apn-txt.is-over').forEach(x => x.classList.remove('is-over')); r.classList.add('is-over'); });
+        box.addEventListener('drop', e => { if (drag < 0) return; const r = e.target.closest?.('[data-apn-txt]'); e.preventDefault(); const from = drag; drag = -1; if (!r) return paint(); const to = Number(r.dataset.apnTxt); if (to === from) return paint(); change(() => X.movePage(m, from, to)); });
         box.addEventListener('dragend', () => { if (drag >= 0) { drag = -1; paint(); } });
         return dg;
     }

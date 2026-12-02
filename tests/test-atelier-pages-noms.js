@@ -121,7 +121,7 @@ const P2 = 'a comparu Louis VIDAL, laboureur,\nlequel a déclaré la naissance.'
     fs.mkdirSync(path.join(tmp, 'media'));
     const env = {...process.env, GENEALOGY_DATA_DIR: tmp, GENEALOGY_MEDIA_DIR: path.join(tmp, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4'};
     const php = (code, extra = {}) => spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', code], {cwd: root, encoding: 'utf8', env: {...env, ...extra}});
-    const BAPT = 'L’an mil sept cent quatre-vingt, le douze mars, a été baptisée Catherine LAERAP, née d’hier, fille de Jacques LAERAP, laboureur, et de Marie FAURE.\nParrain Antoine VIDAL, tisserand, marraine Jeanne CHAMBON.\nTémoin Martin ROUX, meunier.';
+    const BAPT = 'L’an mil sept cent quatre-vingt, le douze mars, a été baptisée Catherine LAERAP, née d’hier, fille de Jacques LAERAP, laboureur, et de Marie FAURE.\nLe parrain a été Antoine VIDAL, tisserand, et la marraine Jeanne CHAMBON,\nen présence de Martin ROUX, meunier.';
     const seed = php(String.raw`
 require 'lib/paths.php';
 $p0 = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p0->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p0 = null;
@@ -136,14 +136,17 @@ $m->execute([2, 'Naissance Vidal, feuillet 2', 'feuille2.png', 'feuille2.png', '
 $m->execute([3, 'Contrat Roux, feuillet 1', 'feuille3.png', 'feuille3.png', '']);
 $m->execute([4, 'Contrat Roux, feuillet 2', 'feuille4.png', 'feuille4.png', '']);
 $m->execute([5, 'Baptême de Catherine LAERAP', 'feuille5.png', 'feuille5.png', '']);
+$m->execute([6, 'Lettre, recto', 'feuille1.png', 'feuille1.png', '']);
+$m->execute([7, 'Lettre, verso', 'feuille2.png', 'feuille2.png', 'texte du verso']);
 media_pages_save($pdo, ['media_id' => 1, 'pages' => [['media_id' => 1, 'label' => 'recto'], ['media_id' => 2, 'label' => 'verso']]]);
+media_pages_save($pdo, ['media_id' => 6, 'pages' => [['media_id' => 6, 'label' => 'recto'], ['media_id' => 7, 'label' => 'verso']]]);
 media_pages_save($pdo, ['media_id' => 3, 'pages' => [['media_id' => 3, 'label' => 'page'], ['media_id' => 4, 'label' => 'page']]]);
 act_transcriptions_ensure($pdo);
 $a = $pdo->prepare("INSERT INTO act_transcriptions(id,title,kind,media_id,body,data_json,updated_at) VALUES(?,?,?,?,?,?,?)");
 // commencé sur la page 2 (feuillet 2), avant que la page 1 soit reliée
 $a->execute([1, 'Naissance de Louis VIDAL', 'naissance', 2, getenv('TX_P2'), json_encode(['zones' => [['id' => 'zv', 'x' => 40, 'y' => 40, 'w' => 400, 'h' => 30, 's' => 10, 'e' => 21, 'p' => 2]], 'people' => [['name' => 'Louis VIDAL', 'role' => 'sujet', 'person_id' => 0, 's' => 10, 'e' => 21]]]), '2026-01-01 10:00:00']);
 // la page 2 contient la page 2, puis la page 1
-$a->execute([2, 'Contrat Roux', 'notarial', 3, getenv('TX_MIX'), json_encode(['pages' => [3, 4], 'zones' => [['id' => 'zm', 'x' => 40, 'y' => 40, 'w' => 400, 'h' => 30, 's' => strpos(getenv('TX_MIX'), 'par-devant'), 'e' => strpos(getenv('TX_MIX'), 'par-devant') + 10, 'p' => 3]]]), '2026-01-01 10:00:00']);
+$a->execute([2, 'Contrat Roux', 'notarial', 3, getenv('TX_MIX'), json_encode(['pages' => [3, 4], 'zones' => [['id' => 'zm', 'x' => 40, 'y' => 40, 'w' => 400, 'h' => 30, 's' => mb_strpos(getenv('TX_MIX'), 'par-devant'), 'e' => mb_strpos(getenv('TX_MIX'), 'par-devant') + 10, 'p' => 3]]]), '2026-01-01 10:00:00']);
 $a->execute([3, 'Baptême de Catherine LAERAP', 'bapteme', 5, getenv('TX_BAPT'), '{}', '2026-01-01 10:00:00']);
 require_once 'lib/atelier_pages_noms_data.php';
 echo json_encode(['ok' => 1, 'clean' => txpn_clean_extra(['noms' => [
@@ -212,31 +215,31 @@ echo json_encode(['ok' => 1, 'clean' => txpn_clean_extra(['noms' => [
         });
         await t('📑 un nouvel acte ouvert sur la page 2 avec son texte : chaque page reçoit le sien, dans l’ordre', async () => {
             await closeAct(); await p.evaluate(() => window.LCNDA_EXT.mediaPages.clear?.());
-            await p.evaluate(() => { window.LCNDA_EXT.openActTranscriber({mediaId: 4, filename: 'feuille4.png', title: 'Essai', text: 'texte du feuillet deux'}); });
+            await p.evaluate(() => { window.LCNDA_EXT.openActTranscriber({mediaId: 7, filename: 'feuille2.png', title: 'Essai', text: 'texte du verso'}); });
             await p.waitForFunction(d => document.querySelector(`${d} [data-tx-img]`)?.getAttribute('href'), D, {timeout: 15000}); await sleep(900);
-            assert.equal(await body(), '\n' + MK(2) + '\ntexte du feuillet deux');
-            assert.deepEqual((await get()).data.pages, [3, 4]);
+            assert.equal(await body(), '\n' + MK(2) + '\ntexte du verso', 'la page 1 (vide) d’abord, puis le texte du verso');
+            assert.deepEqual((await get()).data.pages, [6, 7]);
             await closeAct();
         });
         await t('📑 Répartir en pages : la page 2 contenait la page 2 puis la page 1 → « C’est la page 1 », ↶ dans la fenêtre, Appliquer, la zone suit, ↶ Annuler', async () => {
             await openAct(2);
             assert.equal(await body(), '\n' + MK(2) + '\n' + P2 + '\n' + P1);
             assert.equal(await p.isVisible(`${D} [data-tx-repartir]`), true, 'le bouton dans la barre des pages');
-            await p.click(`${D} [data-tx-repartir]`); await p.waitForSelector('dialog.pn-dlg[open] [data-pn-ta="1"]');
-            const imgs = await p.$$eval('dialog.pn-dlg [data-pn-row] img', x => x.map(i => i.getAttribute('src'))); assert.deepEqual(imgs, ['media/feuille3.png', 'media/feuille4.png'], 'chaque page avec son image');
+            await p.click(`${D} [data-tx-repartir]`); await p.waitForSelector('dialog.apn-dlg[open] [data-apn-ta="1"]');
+            const imgs = await p.$$eval('dialog.apn-dlg [data-apn-row] img', x => x.map(i => i.getAttribute('src'))); assert.deepEqual(imgs, ['media/feuille3.png', 'media/feuille4.png'], 'chaque page avec son image');
             await shot('repartir-avant.png');
             // ↕ Inverser puis ↶ (dans la fenêtre)
-            await p.click('dialog.pn-dlg [data-pn-rev]'); await sleep(150);
-            assert.equal(await p.$eval('dialog.pn-dlg [data-pn-ta="0"]', x => x.value), P2 + '\n' + P1);
-            await p.click('dialog.pn-dlg [data-pn-undo]'); await sleep(150);
-            assert.equal(await p.$eval('dialog.pn-dlg [data-pn-ta="0"]', x => x.value), '');
+            await p.click('dialog.apn-dlg [data-apn-rev]'); await sleep(150);
+            assert.equal(await p.$eval('dialog.apn-dlg [data-apn-ta="0"]', x => x.value), P2 + '\n' + P1);
+            await p.click('dialog.apn-dlg [data-apn-undo]'); await sleep(150);
+            assert.equal(await p.$eval('dialog.apn-dlg [data-apn-ta="0"]', x => x.value), '');
             // rien de choisi dans la page 1 vide : une phrase
-            await p.click('dialog.pn-dlg [data-pn-to="0:1"]'); await sleep(200);
+            await p.click('dialog.apn-dlg [data-apn-to="0:1"]'); await sleep(200);
             // le passage de la page 1, choisi dans le texte de la page 2
-            await p.evaluate(s => { const ta = document.querySelector('dialog.pn-dlg [data-pn-ta="1"]'); ta.focus(); const a = ta.value.indexOf(s); ta.setSelectionRange(a, ta.value.length); ta.dispatchEvent(new Event('select', {bubbles: true})); ta.dispatchEvent(new MouseEvent('mouseup', {bubbles: true})); }, P1.slice(0, 12));
-            await p.click('dialog.pn-dlg [data-pn-to="1:0"]'); await sleep(200);
-            assert.equal(await p.$eval('dialog.pn-dlg [data-pn-ta="0"]', x => x.value), P1); assert.equal(await p.$eval('dialog.pn-dlg [data-pn-ta="1"]', x => x.value), P2);
-            assert.match(await p.$eval('dialog.pn-dlg .pn-all pre', x => x.textContent), /— page 2 —/);
+            await p.evaluate(s => { const ta = document.querySelector('dialog.apn-dlg [data-apn-ta="1"]'); ta.focus(); const a = ta.value.indexOf(s); ta.setSelectionRange(a, ta.value.length); ta.dispatchEvent(new Event('select', {bubbles: true})); ta.dispatchEvent(new MouseEvent('mouseup', {bubbles: true})); }, P1.slice(0, 12));
+            await p.click('dialog.apn-dlg [data-apn-to="1:0"]'); await sleep(200);
+            assert.equal(await p.$eval('dialog.apn-dlg [data-apn-ta="0"]', x => x.value), P1); assert.equal(await p.$eval('dialog.apn-dlg [data-apn-ta="1"]', x => x.value), P2);
+            assert.match(await p.$eval('dialog.apn-dlg .apn-all pre', x => x.textContent), /— page 2 —/);
             await shot('repartir-apres.png');
             await submitTop(); await sleep(700);
             const b = await body(); assert.equal(b, P1 + '\n' + MK(2) + '\n' + P2);
@@ -248,9 +251,9 @@ echo json_encode(['ok' => 1, 'clean' => txpn_clean_extra(['noms' => [
             await p.keyboard.press('Escape');
         });
         await t('📑 glisser ⠿ le texte d’une page sur l’autre, puis Appliquer ; en consultation : pas de bouton', async () => {
-            await p.click(`${D} [data-tx-repartir]`); await p.waitForSelector('dialog.pn-dlg[open] [data-pn-grip="1"]');
-            await p.locator('dialog.pn-dlg [data-pn-grip="1"]').dragTo(p.locator('dialog.pn-dlg [data-pn-txt="0"]')); await sleep(300);
-            assert.equal(await p.$eval('dialog.pn-dlg [data-pn-ta="0"]', x => x.value), P2 + '\n' + P1);
+            await p.click(`${D} [data-tx-repartir]`); await p.waitForSelector('dialog.apn-dlg[open] [data-apn-grip="1"]');
+            await p.locator('dialog.apn-dlg [data-apn-grip="1"]').dragTo(p.locator('dialog.apn-dlg [data-apn-txt="0"]')); await sleep(300);
+            assert.equal(await p.$eval('dialog.apn-dlg [data-apn-ta="0"]', x => x.value), P2 + '\n' + P1);
             await submitTop(); await sleep(600);
             assert.equal(await body(), P2 + '\n' + P1 + '\n' + MK(2) + '\n');
             await p.evaluate(() => document.body.classList.add('is-kiosk'));
@@ -284,11 +287,11 @@ echo json_encode(['ok' => 1, 'clean' => txpn_clean_extra(['noms' => [
             await more('Antoine VIDAL'); await pickMenu('Renommer');
             await p.waitForSelector('dialog.h-modal[open] [name="to"]'); await p.fill('dialog.h-modal[open] [name="to"]', 'Antoine VIDAL-MERLE');
             assert.equal(await p.isChecked('dialog.h-modal[open] [name="where"][value="all"]'), true); await submitTop(); await sleep(900);
-            assert.match(await body(), /Parrain Antoine VIDAL-MERLE, tisserand/); assert.ok(await cardOf('Antoine VIDAL-MERLE'));
-            await undoLast('renommé'); assert.match(await body(), /Parrain Antoine VIDAL, tisserand/);
+            assert.match(await body(), /a été Antoine VIDAL-MERLE, tisserand/); assert.ok(await cardOf('Antoine VIDAL-MERLE'));
+            await undoLast('renommé'); assert.match(await body(), /a été Antoine VIDAL, tisserand/);
             await more('Antoine VIDAL'); await pickMenu('Renommer');
             await p.waitForSelector('dialog.h-modal[open] [name="to"]'); await p.fill('dialog.h-modal[open] [name="to"]', 'Antoine VIDAL (dit Merle)'); await p.check('dialog.h-modal[open] [name="where"][value="none"]'); await submitTop(); await sleep(900);
-            assert.match(await body(), /Parrain Antoine VIDAL, tisserand/, 'le texte ne change pas');
+            assert.match(await body(), /a été Antoine VIDAL, tisserand/, 'le texte ne change pas');
             // une ligne ajoutée au début : tout est repéré de nouveau, le nom choisi reste
             await p.evaluate(() => { const a = document.querySelector('dialog.h-tx-dlg [data-tx-body]'); a.setRangeText('Registre des baptêmes.\n', 0, 0, 'end'); a.dispatchEvent(new Event('input', {bubbles: true})); }); await sleep(1600);
             assert.ok(await cardOf('Antoine VIDAL (dit Merle)'), JSON.stringify(await cards()));
@@ -352,12 +355,12 @@ echo json_encode(['ok' => 1, 'clean' => txpn_clean_extra(['noms' => [
         await t('📱 390 px et 🌙 sombre : « Répartir en pages » sans défilement de côté, l’image au-dessus du texte ; couleurs du thème sombre', async () => {
             await p.setViewportSize({width: 390, height: 800}); await p.emulateMedia({colorScheme: 'dark'});
             await openAct(2);
-            await p.evaluate(d => document.querySelector(`${d} [data-tx-repartir]`).click(), D); await p.waitForSelector('dialog.pn-dlg[open] [data-pn-row]');
-            const s = await p.evaluate(() => { const d = document.querySelector('dialog.pn-dlg'), b = d.querySelector('.h-dialog-body'), row = d.querySelector('[data-pn-row]'), img = row.querySelector('.pn-img').getBoundingClientRect(), txt = row.querySelector('.pn-txt').getBoundingClientRect();
-                return {over: b.scrollWidth - b.clientWidth, dw: d.getBoundingClientRect().width, stacked: txt.top >= img.bottom - 1, over2: getComputedStyle(document.documentElement).getPropertyValue('--pn-over').trim()}; });
+            await p.evaluate(d => document.querySelector(`${d} [data-tx-repartir]`).click(), D); await p.waitForSelector('dialog.apn-dlg[open] [data-apn-row]');
+            const s = await p.evaluate(() => { const d = document.querySelector('dialog.apn-dlg'), b = d.querySelector('.h-dialog-body'), row = d.querySelector('[data-apn-row]'), img = row.querySelector('.apn-img').getBoundingClientRect(), txt = row.querySelector('.apn-txt').getBoundingClientRect();
+                return {over: b.scrollWidth - b.clientWidth, dw: d.getBoundingClientRect().width, stacked: txt.top >= img.bottom - 1, over2: getComputedStyle(document.documentElement).getPropertyValue('--apn-over').trim()}; });
             assert.ok(s.over <= 1, 'pas de défilement de côté : ' + s.over); assert.ok(s.dw <= 390, 'la fenêtre tient : ' + s.dw); assert.equal(s.stacked, true); assert.equal(s.over2, '#1c2b45');
             await shot('repartir-390-sombre.png');
-            await p.evaluate(() => document.querySelector('dialog.pn-dlg').close()); await closeAct();
+            await p.evaluate(() => document.querySelector('dialog.apn-dlg').close()); await closeAct();
             await p.setViewportSize({width: 1440, height: 900}); await p.emulateMedia({colorScheme: 'light'});
         });
         await t('aucune erreur JS', async () => { assert.deepEqual(errs, []); });
