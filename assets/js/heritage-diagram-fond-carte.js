@@ -13,7 +13,8 @@
  * est coupée en petits carrés, chacun redressé (transformation affine de ses trois coins) et découpé à sa forme projetée.
  * Export PNG / SVG / PDF : avant le dessin qui sort de l'app (resolveLive, heritage-diagrams.js), les tuiles sont lues et mises
  * DANS le SVG (data:) — l'image exportée a le même fond que l'aperçu, même sans Internet (fond hors ligne à la place).
- * Branché dans drawBase (heritage-diagram-cartes.js) : ext.diagramFondCarte.under(o, ctxPaths, pr, w, h, uid).
+ * Branché dans drawBase (heritage-diagram-cartes.js) : ext.diagramFondCarte.under(o, ctxPaths, pr, w, h, uid) — la grande carte ET chacune de
+ * ses vignettes (🔍 zooms, îles), qui ont donc le même fond ; chrome(o) : les couleurs de leur cadre et de leur titre.
  * Mode consultation : le panneau se lit, rien ne se change. Test : tests/test-diagramme-fond-carte.js.
  */
 (() => {
@@ -195,6 +196,20 @@
         return {svg, plainFill, line};
     }
 
+    /** 🔍 les couleurs du cadre, du titre et des traits des vignettes (zooms, îles : heritage-diagram-cartes.js), accordées au fond :
+     *  {panel, text, stroke, soft, link, muted} — sombres sur un fond clair, claires sur la nuit, brunes sur le vieux papier */
+    const lum = c => { const h = String(c).slice(1); return (parseInt(h.slice(0, 2), 16) * 299 + parseInt(h.slice(2, 4), 16) * 587 + parseInt(h.slice(4, 6), 16) * 114) / 1000; };
+    const LIGHT = {panel: '#ffffff', text: '#333333', stroke: '#3a3f45', soft: '#9aa3ad', link: '#3a3f45', muted: '#555555'};
+    const DARK = {panel: '#1b2232', text: '#e6ebf3', stroke: '#8796ae', soft: '#56647c', link: '#c9d3e3', muted: '#b4bdcc', dark: true};
+    function chrome(o) {
+        const b = read(o || {});
+        if (b.mode === 'night') return DARK;
+        if (b.mode === 'paper') return {panel: '#efe2c4', text: '#4a3410', stroke: '#8b6a3e', soft: '#a88b5e', link: '#5a3d12', muted: '#6b5431'};
+        if (b.mode === 'color' || b.mode === 'gradient') return lum(b.color) < 110 ? {...DARK, panel: b.color} : {...LIGHT, panel: b.color};
+        if (b.filter === 'invert' || b.filter === 'dark') return DARK;
+        return LIGHT;
+    }
+
     /** une tuile lue en data: (repli : la tuile hors ligne de l'app ; rien = elle reste une adresse) */
     async function toData(url) {
         const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, t = ctl ? setTimeout(() => ctl.abort(), 9000) : 0;
@@ -280,5 +295,5 @@
         hint: i18n('Le fond sous la carte : aucun, une couleur, un dégradé, vieux papier, nuit, mer et terres, frontières ou méridiens seuls, ou n’importe quel fond de carte de l’onglet Carte (relief, satellite, cartes anciennes, OpenStreetMap…) ; un effet (noir et blanc, sépia, pâli…) et un quadrillage. Gardé avec ce diagramme, et dans ses exports.'),
         html, bind,
     });
-    ext.diagramFondCarte = {read, active, under, prefetch, tilesFor, isMap, TILE_KEYS, cache, _boundsOf: boundsOf};
+    ext.diagramFondCarte = {read, active, under, chrome, prefetch, tilesFor, isMap, TILE_KEYS, cache, _boundsOf: boundsOf};
 })();

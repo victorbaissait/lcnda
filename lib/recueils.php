@@ -152,14 +152,18 @@ function save_recueil(PDO $pdo, array $data): array
     return ['id' => $id];
 }
 
-/** Réglage de la page « Résumé » : liste de blocs {type, on, n, text}. */
+/** Réglage de la page « Résumé » : liste de blocs {type, on, n, title, text, w, wide}.
+ *  w = largeur sur 12 colonnes (12 · 6 · 4 · 3 · 8 · 9, comme les blocs de la fiche) ; sans w, l'ancien « wide » donne 12, sinon 4.
+ *  « wide » est gardé (= pleine largeur) pour les anciennes versions de l'app. */
 function recueil_clean_summary(array $sum): array
 {
-    $types = ['cover', 'description', 'figures', 'versions', 'missing', 'toc', 'latest', 'links', 'mosaic', 'note', 'progress'];
+    $types = ['cover', 'description', 'figures', 'versions', 'missing', 'toc', 'latest', 'links', 'mosaic', 'note', 'progress', 'etat', 'todo', 'chapters', 'where', 'access', 'found'];
     $blocks = [];
     foreach (array_slice(is_array($sum['blocks'] ?? null) ? $sum['blocks'] : [], 0, 40) as $b) {
         if (!is_array($b) || !in_array($b['type'] ?? '', $types, true)) { continue; }
-        $blocks[] = ['type' => $b['type'], 'on' => !empty($b['on']), 'n' => max(1, min(200, safe_int($b['n'] ?? 12, 12))), 'title' => mb_substr(safe_text($b['title'] ?? ''), 0, 120), 'text' => mb_substr(safe_text($b['text'] ?? ''), 0, 20000), 'wide' => !empty($b['wide'])];
+        $w = isset($b['w']) && is_numeric($b['w']) ? (int) $b['w'] : 0;
+        if (!in_array($w, [12, 6, 4, 3, 8, 9], true)) { $w = !empty($b['wide']) ? 12 : 4; }
+        $blocks[] = ['type' => $b['type'], 'on' => !empty($b['on']), 'n' => max(1, min(200, safe_int($b['n'] ?? 12, 12))), 'title' => mb_substr(safe_text($b['title'] ?? ''), 0, 120), 'text' => mb_substr(safe_text($b['text'] ?? ''), 0, 20000), 'w' => $w, 'wide' => $w === 12];
     }
     return ['blocks' => $blocks];
 }

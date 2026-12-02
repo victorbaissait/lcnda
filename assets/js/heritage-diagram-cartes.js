@@ -105,7 +105,7 @@
         eu: {label: 'Europe', levels: [['pays', 'monde-50m', 'Pays'], ['nuts1', 'eu-nuts1', 'Grandes régions (NUTS 1)'], ['nuts2', 'eu-nuts2', 'Régions (NUTS 2)'], ['nuts3', 'eu-nuts3', 'NUTS 3 (départements, Kreise, provinces…)']], view: [-24.5, 34.3, 44.8, 71.3], ctx: true},
         monde: {label: 'Monde', levels: [['pays', 'monde', 'Pays'], ['cont', 'continents', 'Continents']], view: [-180, -57, 180, 83.7]},
         // 🌍 n'importe quel pays (o.country) : ses niveaux et son cadrage viennent de pays/index.json (paysLevels, viewOf)
-        pays: {label: '🌍 Un autre pays…', levels: [['adm1', 'adm1-*', 'Régions, États, provinces'], ['reg', 'reg-*', 'Grandes régions'], ['nuts3', 'nuts3-*', 'NUTS 3 (départements, Kreise, provinces…)'], ['cty', 'us-comtes', 'Comtés']], ctx: true},
+        pays: {label: '🌍 Un autre pays…', levels: [['adm1', 'adm1-*', 'Régions, États, provinces'], ['reg', 'reg-*', 'Grandes régions'], ['nuts3', 'nuts3-*', 'NUTS 3 (départements, Kreise, provinces…)'], ['cty', 'us-comtes', 'Comtés']], ctx: true, insets: true}, // 🔍 insets : ses territoires éloignés (Alaska, Hawaï, Canaries…) en vignettes
     };
     // cadrages tout faits [clé, nom, [ouest, sud, est, nord]]
     const FRAMES_WORLD = [['monde', 'Le monde entier', [-180, -57, 180, 83.7]], ['europe', 'Europe', [-24.5, 34.3, 44.8, 71.3]], ['euouest', 'Europe de l’Ouest', [-11, 35.6, 17.5, 59.5]], ['france', 'France et voisins', [-6.5, 41, 11, 51.8]],
@@ -708,78 +708,155 @@
         if (!filter) { pathMem.set(k, d); if (pathMem.size > 16) pathMem.delete(pathMem.keys().next().value); }
         return d;
     }
-    /** les encarts d'outre-mer (France) : 2 colonnes en bas à gauche */
-    function insetsOf(spec, base, w, h, fillOf) {
-        const out = base.zones.filter(z => z.outre); if (!out.length) return {svg: '', zones: []};
-        // un encart par département d'outre-mer (au niveau des communes, toutes ses communes dedans)
-        const groups = new Map(); out.forEach(z => { const k = base.communes || base.byParent ? z.parent : z.id; const g = groups.get(k); if (g) g.push(z); else groups.set(k, [z]); });
-        const list = [...groups].map(([k, zs]) => ({k, name: base.communes || base.byParent ? DOM[k] || k : zs[0].name, zs, bbox: zs.reduce((b, z) => [Math.min(b[0], z.bbox[0]), Math.min(b[1], z.bbox[1]), Math.max(b[2], z.bbox[2]), Math.max(b[3], z.bbox[3])], [Infinity, Infinity, -Infinity, -Infinity])}));
-        const s = Math.min(w * .1, h * .12, 120), gap = Math.max(3, s * .08), cols = 2, rowsN = Math.ceil(list.length / cols), fsz = clamp(s / 8, 7, 12);
-        const line = color(spec.o?.borderColor, '#ffffff'), lw = base.communes ? .25 : .7;
-        let svg = ''; const placed = [];
-        list.forEach((G, i) => {
-            const cx = (i % cols) * (s + gap), cy = h - (rowsN - Math.floor(i / cols)) * (s + gap + fsz) + gap, b = G.bbox;
-            const pad = 4, pr = fitProj('laea', [b[0] - .05, b[1] - .05, b[2] + .05, b[3] + .05], s - pad * 2, s - pad * 2 - fsz, false);
-            let plain = '', plainFill = '', inner = '';
-            G.zs.forEach(z => { const f = fillOf(z), d = zonePath(z, pr, s, s, false); if (!d) return; if (f.title) inner += `<path class="dgm-z" d="${d}" fill="${f.fill}" stroke="${line}" stroke-width="${lw}"><title>${esc(f.title)}</title></path>`; else { plain += d; plainFill = f.fill; } });
-            if (plain) inner = `<path d="${plain}" fill="${plainFill}" stroke="${line}" stroke-width="${lw}"/>` + inner;
-            if (base.communes && spec.o?.parentLines !== false) { const d = linesPath(base, pr, s, s, '', true, ln => ln.outre && ln.bbox[0] >= b[0] - .01 && ln.bbox[2] <= b[2] + .01 && ln.bbox[1] >= b[1] - .01 && ln.bbox[3] <= b[3] + .01); if (d) inner += `<path d="${d}" fill="none" stroke="${PARENT_LINE}" stroke-opacity=".6" stroke-width=".6" pointer-events="none"/>`; }
-            const nf = Math.max(5, Math.min(fsz, (s - 4) / Math.max(1, textW(G.name, 1)))); // le nom tient dans son cadre (rien de collé au voisin)
-            svg += `<g transform="translate(${r1(cx)} ${r1(cy)})"><rect width="${r1(s)}" height="${r1(s)}" fill="${color(spec.o?.seaColor, SEA)}" stroke="#9aa3ad" stroke-width=".8" rx="3"/>${T(s / 2, fsz * .8, G.name, {anchor: 'middle', size: nf, fill: '#444'})}<g transform="translate(${pad} ${r1(pad + fsz)})">${inner}</g></g>`;
-            placed.push([cx, cy, s, s]);
-        });
-        return {svg, boxes: placed};
-    }
-
-    /* ── l'encart zoomé sur l'Île-de-France (Paris et petite couronne, ou toute la région) ── */
-    const IDF = {pc: ['Paris et petite couronne', [2.06, 48.66, 2.64, 49.02]], idf: ['Île-de-France', [1.42, 48.1, 3.58, 49.26]]};
+    /* ═════════ 🔍 Zooms et îles : les vignettes de la carte colorée ═════════
+     * o.zooms = [{t, b: [ouest, sud, est, nord], k?, size: ''|s|m|l|xl, pos: ''|tl|tr|bl|br|free, at: [x, y] (0 à 1), link, box}] : les vignettes
+     *   zoomées (absent : comme avant, « Paris et petite couronne » ou o.idf) ;
+     * o.isles = {hide: [clés], only, pos: ''|left|right|bottom|free, size, order: [clés], at: {clé: [x, y]}, corse: ''|inset} : les îles et
+     *   territoires éloignés (outre-mer ; pour un autre pays, ses zones hors de son cadrage : Alaska, Hawaï, Canaries, Açores, Madère…) ;
+     *   o.insets === false : tout à sa place, sans vignette.
+     * Chaque vignette a le fond de la grande carte (drawBase : mer et terres, couleur, dégradé, papier, nuit, tuiles, quadrillage, filtre,
+     * opacité) ; son cadre, son titre et ses traits suivent ce fond (ext.diagramFondCarte.chrome). Réglé dans ⚙️ Personnaliser → 🔍 Zooms et îles. */
+    const ZOOM_PRESETS = [['pc', 'Paris et petite couronne', [2.06, 48.66, 2.64, 49.02]], ['idf', 'Île-de-France', [1.42, 48.1, 3.58, 49.26]], ['lyon', 'Lyon et sa métropole', [4.68, 45.6, 5.08, 45.94]],
+        ['marseille', 'Marseille', [5.17, 43.16, 5.62, 43.44]], ['lille', 'Lille et sa métropole', [2.82, 50.5, 3.3, 50.8]], ['toulouse', 'Toulouse', [1.24, 43.48, 1.6, 43.72]], ['bordeaux', 'Bordeaux', [-0.78, 44.72, -0.4, 45]],
+        ['nantes', 'Nantes', [-1.76, 47.1, -1.38, 47.34]], ['strasbourg', 'Strasbourg', [7.6, 48.45, 7.9, 48.7]], ['nice', 'Nice', [7.1, 43.62, 7.4, 43.82]]];
+    const IDF = {pc: ZOOM_PRESETS[0], idf: ZOOM_PRESETS[1]};
     const idfOf = o => { const l = levelOf(o)[0], v = o.idf ?? (l === 'reg' ? 'none' : 'pc'); return mapOf(o) === 'fr' && IDF[v] ? v : ''; };
-    function idfInset(spec, base, pr, w, h, fillOf, avoid, lf, byZone, uid) {
-        const o = spec.o || {}, kind = idfOf(o); if (!kind) return null;
-        const [title, T0] = IDF[kind], v = pr.view;
-        if (!(v[0] < 2.35 && v[2] > 2.35 && v[1] < 48.86 && v[3] > 48.86)) return null; // le cadrage ne montre pas Paris
-        const a = pr.p(T0[0], T0[1]), b = pr.p(T0[2], T0[3]), tx0 = Math.min(a[0], b[0]), tx1 = Math.max(a[0], b[0]), ty0 = Math.min(a[1], b[1]), ty1 = Math.max(a[1], b[1]);
-        // un coin libre : le plus grand encart possible qui ne cache (presque) rien du pays, ni l'outre-mer, ni la zone agrandie
+    const ZOOM_SIZES = {s: .18, m: .24, l: .32, xl: .42}, ZPOS = ['', 'tl', 'tr', 'bl', 'br', 'free'], IPOS = ['', 'left', 'right', 'bottom', 'free'], KEY_RX = /^[\w.-]{1,24}$/;
+    const r4 = v => Math.round(v * 1e4) / 1e4;
+    const fracOk = a => Array.isArray(a) && a.length === 2 && a.every(v => v !== null && v !== '' && isF(Number(v))) ? [r4(clamp(Number(a[0]), 0, 1)), r4(clamp(Number(a[1]), 0, 1))] : null;
+    const boxOk = b => { if (!Array.isArray(b) || b.length !== 4) return null; const q = b.map(Number); return q.every(isF) && q[2] > q[0] && q[3] > q[1] && q[2] - q[0] <= 90 && q[3] - q[1] <= 60 && q[0] >= -540 && q[2] <= 540 && q[1] >= -85 && q[3] <= 85 ? q : null; };
+    /** les zooms de la carte, bornés (un diagramme importé ne peut rien glisser d'autre) */
+    function zoomsOf(o) {
+        if (Array.isArray(o.zooms)) return o.zooms.slice(0, 8).map(z => { const b = z && typeof z === 'object' && boxOk(z.b); if (!b) return null;
+            return {t: String(z.t ?? '').slice(0, 60), b, k: typeof z.k === 'string' && KEY_RX.test(z.k) ? z.k : '', size: ZOOM_SIZES[z.size] ? z.size : '', pos: ZPOS.includes(z.pos) ? z.pos : '', at: fracOk(z.at), link: z.link !== false, box: z.box !== false}; }).filter(Boolean);
+        const k = idfOf(o); return k ? [{t: '', b: IDF[k][2].slice(), k, size: '', pos: '', at: null, link: true, box: true}] : [];
+    }
+    const zoomTitle = z => z.t || i18n(ZOOM_PRESETS.find(p => p[0] === z.k)?.[1] || 'Zoom');
+    /** un zoom tel qu'il est gardé dans le diagramme (les valeurs par défaut ne sont pas écrites) */
+    const zoomStore = z => { const s = {t: z.t, b: z.b.map(r4)}; if (z.k) s.k = z.k; if (z.size) s.size = z.size; if (z.pos) s.pos = z.pos; if (z.at) s.at = z.at; if (!z.link) s.link = false; if (!z.box) s.box = false; return s; };
+    /** le réglage des îles, borné */
+    function islesCfg(o) {
+        const I = o.isles && typeof o.isles === 'object' && !Array.isArray(o.isles) ? o.isles : {}, keys = a => Array.isArray(a) ? a.filter(k => typeof k === 'string' && KEY_RX.test(k)).slice(0, 40) : [];
+        const at = {}; if (I.at && typeof I.at === 'object') Object.entries(I.at).slice(0, 40).forEach(([k, v]) => { const f = fracOk(v); if (f && KEY_RX.test(k)) at[k] = f; });
+        const sz = Number(I.size);
+        return {hide: new Set(keys(I.hide)), only: I.only === true, pos: IPOS.includes(I.pos) ? I.pos : '', size: isF(sz) && sz > 0 ? clamp(sz, .5, 2.5) : 1, order: keys(I.order), at, corse: I.corse === 'inset' ? 'inset' : ''};
+    }
+    /** les îles en vignettes : la France entière (ou le pays entier), pas dans une carte en couches, pas décochées */
+    const islesOn = o => !okFrame(o.__frame) && !o.frame && !!MAPS[mapOf(o)].insets && o.insets !== false;
+    const CORSE = [8.3, 41.3, 9.7, 43.1];
+    const boxOf = zs => zs.reduce((b, z) => [Math.min(b[0], z.bbox[0]), Math.min(b[1], z.bbox[1]), Math.max(b[2], z.bbox[2]), Math.max(b[3], z.bbox[3])], [Infinity, Infinity, -Infinity, -Infinity]);
+    /** une boîte qui passe la ligne de changement de date (Alaska, îles du Pacifique) : les longitudes est ramenées à l'ouest */
+    function wrapBox(zs) {
+        const b = boxOf(zs); if (b[2] - b[0] <= 180) return b;
+        let x0 = Infinity, x1 = -Infinity; zs.forEach(z => z.polys.forEach(p => p.forEach(r => { for (let i = 0; i < r.length; i += 2) { const x = r[i] > 0 ? r[i] - 360 : r[i]; if (x < x0) x0 = x; if (x > x1) x1 = x; } })));
+        return isF(x0) && x1 - x0 < 300 ? [x0, b[1], x1, b[3]] : b;
+    }
+    /** les îles et territoires éloignés de ce fond : [{k, name, zs, bbox}] (France : l'outre-mer, et la Corse si on la veut en vignette ;
+     *  un autre pays : ses zones hors de son cadrage, voisines regroupées) ; dans l'ordre choisi */
+    function islandGroups(o, base) {
+        const map = mapOf(o), I = islesCfg(o); let out = [];
+        if (map === 'fr') {
+            const groups = new Map(), byName = new Map(Object.entries(DOM).map(([c, n]) => [fold(n), c]));
+            base.zones.forEach(z => { if (!z.outre) return; let k = String(base.communes || base.byParent ? z.parent : z.id); if (!DOM[k]) k = byName.get(fold(z.name)) || k; const g = groups.get(k); if (g) g.push(z); else groups.set(k, [z]); });
+            out = [...groups].sort((a, b) => a[0].localeCompare(b[0], 'fr', {numeric: true})).map(([k, zs]) => ({k: KEY_RX.test(k) ? k : 'z' + zs[0].i, name: DOM[k] || zs[0].name, zs, bbox: boxOf(zs)}));
+            if (I.corse === 'inset') { const zs = base.zones.filter(z => !z.outre && z.label[0] >= CORSE[0] && z.label[0] <= CORSE[2] && z.label[1] >= CORSE[1] && z.label[1] <= CORSE[3]); if (zs.length) out.unshift({k: 'corse', name: 'Corse', zs, bbox: boxOf(zs), corse: true}); }
+        } else if (map === 'pays') {
+            const v = paysView(o); if (!v) return [];
+            base.zones.filter(z => z.bbox[3] < v[1] || z.bbox[1] > v[3] || z.bbox[2] < v[0] || z.bbox[0] > v[2]).forEach(z => {
+                const b = wrapBox([z]), g = out.find(G => b[0] < G.bbox[2] + 1.5 && b[2] > G.bbox[0] - 1.5 && b[1] < G.bbox[3] + 1.5 && b[3] > G.bbox[1] - 1.5);
+                if (g) { g.zs.push(z); g.bbox = [Math.min(g.bbox[0], b[0]), Math.min(g.bbox[1], b[1]), Math.max(g.bbox[2], b[2]), Math.max(g.bbox[3], b[3])]; g.name = g.zs.map(x => x.name).join(' · '); }
+                else out.push({k: KEY_RX.test(z.id) ? z.id : 'z' + z.i, name: z.name, zs: [z], bbox: b});
+            });
+            if (out.length > 12) return []; // un pays aux mille îles : pas de vignettes
+        }
+        if (I.order.length) { const rank = k => { const i = I.order.indexOf(k); return i < 0 ? 999 : i; }; out.sort((a, b) => rank(a.k) - rank(b.k)); }
+        return out;
+    }
+    const CHROME0 = {panel: '#ffffff', text: '#333333', stroke: '#3a3f45', soft: '#9aa3ad', link: '#3a3f45', muted: '#555555'};
+    /** les couleurs du cadre, du titre et des traits des vignettes, accordées au fond choisi (nuit, papier, couleur…) */
+    const chromeOf = o => { try { return ext.diagramFondCarte?.chrome?.(o) || CHROME0; } catch (_) { return CHROME0; } };
+    /** où vont les vignettes des îles : 2 colonnes en bas à gauche (comme avant), une colonne à gauche ou à droite, une rangée en bas, ou à la main */
+    function placeIsles(list, I, w, h) {
+        const s = Math.max(24, Math.min(Math.min(w * .1, h * .12, 120) * I.size, w * .42, h * .45, 260)), gap = Math.max(3, s * .08), fsz = clamp(s / 8, 7, 12), cell = s + gap, n = list.length;
+        return list.map((G, i) => {
+            let x, y;
+            if (I.pos === 'left' || I.pos === 'right') { const per = Math.max(1, Math.floor((h + gap) / cell)), col = Math.floor(i / per), row = i % per, nr = Math.min(per, n - col * per); y = h - (nr - row) * cell + gap; x = I.pos === 'left' ? col * cell : w - s - col * cell; }
+            else if (I.pos === 'bottom') { const per = Math.max(1, Math.floor((w * .92 + gap) / cell)), row = Math.floor(i / per), col = i % per; x = col * cell; y = h - (Math.ceil(n / per) - row) * cell + gap; }
+            else { const cols = 2, rowsN = Math.ceil(n / cols); x = (i % cols) * cell; y = h - (rowsN - Math.floor(i / cols)) * (cell + fsz) + gap; }
+            if (I.pos === 'free' && I.at[G.k]) { x = I.at[G.k][0] * w; y = I.at[G.k][1] * h; }
+            return {G, x: clamp(x, 0, Math.max(0, w - s)), y: clamp(y, 0, Math.max(0, h - s)), s, fsz};
+        });
+    }
+    /** les vignettes des îles : chacune avec le fond de la carte (drawBase), un titre et un cadre accordés au fond */
+    function isleInsets(spec, base, ctx, groups, w, h, fillOf, byZone, uid) {
+        const o = spec.o || {}, I = islesCfg(o), th = chromeOf(o), out = {svg: '', boxes: [], geo: []};
+        const list = groups.filter(G => !I.hide.has(G.k) && (!I.only || G.zs.some(z => byZone.get(z)?.has)));
+        placeIsles(list, I, w, h).forEach(({G, x, y, s, fsz}, i) => {
+            const cap = fsz * 1.45, mh = Math.max(10, s - cap), b = G.bbox, mx = Math.max(.05, (b[2] - b[0]) * .06), my = Math.max(.05, (b[3] - b[1]) * .06);
+            const ipr = fitProj('laea', [b[0] - mx, b[1] - my, b[2] + mx, b[3] + my], s, mh, false); ipr.allOutre = true;
+            const B = drawBase(spec, base, ctx, ipr, s, mh, fillOf, `${uid}k${i}`);
+            const nf = Math.max(5, Math.min(fsz, (s - 6) / Math.max(1, textW(G.name, 1)))); // le nom tient dans son cadre (rien de collé au voisin)
+            out.svg += `<g data-geo-isle="${esc(G.k)}" data-x="${r1(x)}" data-y="${r1(y)}" transform="translate(${r1(x)} ${r1(y)})"><rect width="${r1(s)}" height="${r1(s)}" rx="3" fill="${th.panel}"/><g transform="translate(0 ${r1(cap)})">${B.svg}</g>`
+                + `<rect width="${r1(s)}" height="${r1(s)}" rx="3" fill="none" stroke="${th.soft}" stroke-width=".8"/>${T(s / 2, cap * .55, G.name, {anchor: 'middle', size: nf, fill: th.text})}</g>`;
+            out.boxes.push([x, y, s, s]); out.geo.push({x, y: y + cap, w: s, h: mh, pr: ipr});
+        });
+        return out;
+    }
+    /** les vignettes zoomées : dans un coin libre (le plus grand possible), dans le coin choisi, là où on l'a glissée, ou sous la carte */
+    function zoomInsets(spec, base, ctx, pr, w, h, fillOf, avoid, lf, byZone, uid) {
+        const o = spec.o || {}, Z = zoomsOf(o); if (!Z.length) return [];
+        const th = chromeOf(o), v = pr.view, out = [], m = 6, rects = avoid.map(([ax, ay, aw, ah]) => [ax - 3, ay - 3, ax + aw + 3, ay + ah + 3]);
+        // un coin libre : qui ne cache (presque) rien du pays, ni les autres vignettes, ni la zone agrandie
         const land = base.parentBase && loaded(base.parentBase) || base, mainland = land.zones.filter(z => !z.outre);
         const covered = (x, y, S, H) => { let n = 0; for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) { const [lo, la] = pr.inv(x + S * (i + .5) / 7, y + H * (j + .5) / 7); if (mainland.some(z => inZone(z, lo, la))) n++; } return n / 49; };
-        const m = 6, rects = [[tx0 - 4, ty0 - 4, tx1 + 4, ty1 + 4], ...avoid.map(([ax, ay, aw, ah]) => [ax - 3, ay - 3, ax + aw + 3, ay + ah + 3])];
-        let pick = null;
-        const sized = S => { const cap = clamp(S / 13, 8, 12), ipr = fitProj('laea', T0, S, S * 1.2, true); return {S, cap, ipr, ih: ipr.h, H: ipr.h + cap * 1.7}; };
-        if (Math.min(w * .27, 260) / Math.max(1, tx1 - tx0, ty1 - ty0) < 1.8) return null; // déjà assez grand sur la carte (on zoome dessus)
-        for (const f of [.27, .24, .21, .18, .15]) {
-            const S = Math.min(w * f, h * f * 1.1, 260); if (S < 80) break;
-            const z = sized(S);
-            for (const [x, y] of [[m, m], [w - S - m, m], [w - S - m, h - z.H - m - 14], [m, h - z.H - m]]) {
-                if (rects.some(r => !(x + S < r[0] || x > r[2] || y + z.H < r[1] || y > r[3]))) continue;
-                if (covered(x, y, S, z.H) <= .02) { pick = {...z, x, y}; break; }
+        const hits = (x, y, S, H) => rects.filter(r => !(x + S < r[0] || x > r[2] || y + H < r[1] || y > r[3]));
+        let belowY = 0;
+        Z.forEach((Zm, zi) => {
+            const T0 = Zm.b, cx0 = (T0[0] + T0[2]) / 2, cy0 = (T0[1] + T0[3]) / 2;
+            if (!(v[0] < cx0 && v[2] > cx0 && v[1] < cy0 && v[3] > cy0)) return; // le cadrage ne montre pas l'endroit zoomé
+            const a = pr.p(T0[0], T0[1]), b = pr.p(T0[2], T0[3]); if (![...a, ...b].every(isF)) return;
+            const tx0 = Math.min(a[0], b[0]), tx1 = Math.max(a[0], b[0]), ty0 = Math.min(a[1], b[1]), ty1 = Math.max(a[1], b[1]), big = Math.max(1, tx1 - tx0, ty1 - ty0);
+            const tgt = [tx0 - 4, ty0 - 4, tx1 + 4, ty1 + 4], onTgt = (x, y, S, H) => !(x + S < tgt[0] || x > tgt[2] || y + H < tgt[1] || y > tgt[3]);
+            const sized = S => { const cap = clamp(S / 13, 8, 12), ipr = fitProj('laea', T0, S, S * 1.2, true); return {S, cap, ipr, ih: ipr.h, H: ipr.h + cap * 1.7}; };
+            const fixed = ZOOM_SIZES[Zm.size];
+            const sizes = fixed ? [Math.max(60, Math.min(w * fixed, h * fixed * 1.4, 480))] : [.27, .24, .21, .18, .15].map(f => Math.min(w * f, h * f * 1.1, 260)).filter(S => S >= 80);
+            if (fixed ? sizes[0] / big < 1.2 : Math.min(w * .27, 260) / big < 1.8) return; // déjà assez grand sur la carte (on zoome dessus)
+            const corner = (c, z) => ({tl: [m, m], tr: [w - z.S - m, m], br: [w - z.S - m, h - z.H - m - 14], bl: [m, h - z.H - m]})[c];
+            let pick = null;
+            if (Zm.pos === 'free' && Zm.at && sizes.length) { const z = sized(sizes[0]); pick = {...z, x: clamp(Zm.at[0] * w, 0, Math.max(0, w - z.S)), y: clamp(Zm.at[1] * h, 0, Math.max(0, h - z.H))}; }
+            else if (Zm.pos && Zm.pos !== 'free' && sizes.length) { // le coin choisi : s'il est pris, la vignette se pousse (vers le bas en haut, vers le haut en bas)
+                const z = sized(sizes[0]); let [x, y] = corner(Zm.pos, z);
+                for (let k = 0; k < 6; k++) { const r = hits(x, y, z.S, z.H); if (!r.length) break; y = Zm.pos[0] === 't' ? Math.max(...r.map(q => q[3])) + 4 : Math.min(...r.map(q => q[1])) - z.H - 4; }
+                pick = {...z, x, y: clamp(y, 0, Math.max(0, h - z.H))};
+            } else {
+                for (const S of sizes) { const z = sized(S); for (const c of ['tl', 'tr', 'br', 'bl']) { const [x, y] = corner(c, z); if (hits(x, y, S, z.H).length || onTgt(x, y, S, z.H)) continue; if (covered(x, y, S, z.H) <= .02) { pick = {...z, x, y}; break; } } if (pick) break; }
             }
-            if (pick) break;
-        }
-        // aucun coin libre (téléphone, carte serrée) : l'encart se met sous la carte, en entier
-        if (!pick) { const z = sized(clamp(w * .62, 150, 260)); if (z.S > w - 8) return null; pick = {...z, x: (w - z.S) / 2, y: h + 8, below: true}; }
-        const {x: x0, y: y0, S, cap, ipr, ih, H} = pick, line = color(o.borderColor, '#ffffff'), lw = clamp(num(o.borderWidth) || (base.communes ? .35 : .8), .1, 6);
-        const paths = pathsOf(base, ipr, S, ih, `idf|${kind}|${Math.round(S)}`);
-        let plain = '', plainFill = '', zs = '';
-        base.zones.forEach((z, i) => { const d = paths[i]; if (!d || z.outre) return; const f = fillOf(z); if (f.title) zs += `<path class="dgm-z" d="${d}" fill="${f.fill}" stroke="${line}" stroke-width="${lw}" stroke-linejoin="round"><title>${esc(f.title)}</title></path>`; else { plain += d; plainFill = f.fill; } });
-        if (plain) zs = `<path d="${plain}" fill="${plainFill}" stroke="${line}" stroke-width="${lw}" stroke-linejoin="round"/>` + zs;
-        if (base.communes && o.parentLines !== false) { const d = linesPath(base, ipr, S, ih, `idf|${kind}|${Math.round(S)}`, false); if (d) zs += `<path d="${d}" fill="none" stroke="${PARENT_LINE}" stroke-opacity=".6" stroke-width="${r2(clamp(lw * 2.5, .7, 3))}" pointer-events="none"/>`; }
-        // étiquettes de l'encart : le nom s'il tient, sinon le numéro (75, 92…), avec le chiffre
-        let labs = ''; const placed = [], ilf = clamp(lf * .9, 7, 13), lab = o.labels || 'auto';
-        if (lab !== 'none') base.zones.map((z, i) => paths[i] && !z.outre ? z : null).filter(Boolean).map(z => { const [lx, ly] = ipr.p(z.label[0], z.label[1]), p0 = ipr.p(z.bbox[0], z.bbox[1]), p1 = ipr.p(z.bbox[2], z.bbox[3]); return {z, lx, ly, area: Math.abs((p1[0] - p0[0]) * (p1[1] - p0[1]))}; })
-            .filter(x => x.lx > 2 && x.lx < S - 2 && x.ly > 2 && x.ly < ih - 2 && (!base.communes || lab !== 'auto' || byZone.get(x.z)?.has)).sort((p, q) => q.area - p.area).slice(0, 120).forEach(x => {
-                const e = byZone.get(x.z), fit = t => textW(t, ilf) <= Math.sqrt(x.area) * 1.15;
-                const nm = lab === 'value' ? '' : fit(x.z.name) || lab !== 'auto' ? x.z.name : !base.communes && x.z.id && fit(x.z.id) ? x.z.id : ''; // 75, 92… (pas les codes INSEE)
-                const lines = [nm, (lab === 'value' || lab === 'both' || lab === 'auto') && e?.has ? fmt(e.v) : ''].filter(Boolean); if (!lines.length) return;
-                const tw = Math.max(...lines.map(t => textW(t, ilf))), th = lines.length * ilf * 1.15, box = [x.lx - tw / 2 - 1, x.ly - th / 2, x.lx + tw / 2 + 1, x.ly + th / 2];
-                if (box[0] < 0 || box[2] > S || placed.some(q => !(box[2] < q[0] || box[0] > q[2] || box[3] < q[1] || box[1] > q[3]))) return; placed.push(box);
-                const fc = contrast(fillOf(x.z).fill), halo = fc === '#ffffff' ? 'rgba(0,0,0,.35)' : 'rgba(255,255,255,.7)';
-                lines.forEach((t, i) => { labs += T(x.lx, x.ly - th / 2 + ilf * .58 + i * ilf * 1.15, t, {anchor: 'middle', size: i ? ilf * .92 : ilf, weight: i ? 400 : 600, fill: fc, halo}); });
-            });
-        const cid = `${uid}i`, cx = (tx0 + tx1) / 2, cy = (ty0 + ty1) / 2, ex = x0 + S / 2 < cx ? x0 + S : x0, ey = y0 + H / 2 < cy ? y0 + H : y0;
-        const link = `<rect x="${r1(tx0)}" y="${r1(ty0)}" width="${r1(Math.max(2, tx1 - tx0))}" height="${r1(Math.max(2, ty1 - ty0))}" fill="none" stroke="#3a3f45" stroke-width=".9" rx="1.5" pointer-events="none"/>` + (pick.below ? '' : `<line x1="${r1(ex)}" y1="${r1(ey)}" x2="${r1(ex === x0 ? tx0 : tx1)}" y2="${r1(ey === y0 ? ty0 : ty1)}" stroke="#3a3f45" stroke-width=".7" stroke-opacity=".7" pointer-events="none"/>`);
-        const svg = `${link}<g data-geo-inset="idf" transform="translate(${r1(x0)} ${r1(y0)})"><defs><clipPath id="${cid}"><rect width="${r1(S)}" height="${r1(ih)}" rx="3"/></clipPath></defs><rect width="${r1(S)}" height="${r1(H)}" rx="4" fill="#ffffff" stroke="#3a3f45" stroke-width="1"/>`
-            + `<g transform="translate(0 ${r1(cap * 1.7)})"><g clip-path="url(#${cid})"><rect width="${r1(S)}" height="${r1(ih)}" fill="${color(o.seaColor, SEA)}"/>${zs}${labs}</g></g>${T(S / 2, cap * .95, title, {anchor: 'middle', size: cap, weight: 600, fill: '#333'})}</g>`;
-        return {svg, box: [x0, y0, S, H], below: pick.below ? H + 12 : 0, geo: {x: x0, y: y0 + cap * 1.7, w: S, h: ih, pr: ipr}};
+            // aucun coin libre (téléphone, carte serrée) : la vignette se met sous la carte, en entier
+            if (!pick) { const z = sized(clamp(w * .62, 150, 260)); if (z.S > w - 8) return; pick = {...z, x: (w - z.S) / 2, y: h + 8 + belowY, below: true}; belowY += z.H + 8; }
+            const {x: x0, y: y0, S, cap, ipr, ih, H} = pick; rects.push([x0 - 3, y0 - 3, x0 + S + 3, y0 + H + 3]);
+            ipr.allOutre = false;
+            const B = drawBase(spec, base, ctx, ipr, S, ih, fillOf, `${uid}z${zi}`);
+            // étiquettes de la vignette : le nom s'il tient, sinon le numéro (75, 92…), avec le chiffre
+            let labs = ''; const placed = [], ilf = clamp(lf * .9, 7, 13), lab = o.labels || 'auto';
+            if (lab !== 'none') B.zones.map(x => { const [lx, ly] = ipr.p(x.z.label[0], x.z.label[1]), p0 = ipr.p(x.z.bbox[0], x.z.bbox[1]), p1 = ipr.p(x.z.bbox[2], x.z.bbox[3]); return {z: x.z, f: x.f, lx, ly, area: Math.abs((p1[0] - p0[0]) * (p1[1] - p0[1]))}; })
+                .filter(x => x.lx > 2 && x.lx < S - 2 && x.ly > 2 && x.ly < ih - 2 && (!base.communes || lab !== 'auto' || byZone.get(x.z)?.has)).sort((p, q) => q.area - p.area).slice(0, 120).forEach(x => {
+                    const e = byZone.get(x.z), fit = t => textW(t, ilf) <= Math.sqrt(x.area) * 1.15;
+                    const nm = lab === 'value' ? '' : fit(x.z.name) || lab !== 'auto' ? x.z.name : !base.communes && x.z.id && fit(x.z.id) ? x.z.id : ''; // 75, 92… (pas les codes INSEE)
+                    const lines = [nm, (lab === 'value' || lab === 'both' || lab === 'auto') && e?.has ? fmt(e.v) : ''].filter(Boolean); if (!lines.length) return;
+                    const tw = Math.max(...lines.map(t => textW(t, ilf))), tht = lines.length * ilf * 1.15, box = [x.lx - tw / 2 - 1, x.ly - tht / 2, x.lx + tw / 2 + 1, x.ly + tht / 2];
+                    if (box[0] < 0 || box[2] > S || placed.some(q => !(box[2] < q[0] || box[0] > q[2] || box[3] < q[1] || box[1] > q[3]))) return; placed.push(box);
+                    const fc = contrast(x.f.fill), halo = fc === '#ffffff' ? 'rgba(0,0,0,.35)' : 'rgba(255,255,255,.7)';
+                    lines.forEach((t, i) => { labs += T(x.lx, x.ly - tht / 2 + ilf * .58 + i * ilf * 1.15, t, {anchor: 'middle', size: i ? ilf * .92 : ilf, weight: i ? 400 : 600, fill: fc, halo}); });
+                });
+            const cxp = (tx0 + tx1) / 2, cyp = (ty0 + ty1) / 2, ex = x0 + S / 2 < cxp ? x0 + S : x0, ey = y0 + H / 2 < cyp ? y0 + H : y0, lc = th.link;
+            const mark = (Zm.box ? `<rect data-geo-zoombox="${zi}" x="${r1(tx0)}" y="${r1(ty0)}" width="${r1(Math.max(2, tx1 - tx0))}" height="${r1(Math.max(2, ty1 - ty0))}" fill="none" stroke="${lc}" stroke-width=".9" rx="1.5" pointer-events="none"/>` : '')
+                + (Zm.link && !pick.below ? `<line data-geo-zoomlink="${zi}" x1="${r1(ex)}" y1="${r1(ey)}" x2="${r1(ex === x0 ? tx0 : tx1)}" y2="${r1(ey === y0 ? ty0 : ty1)}" stroke="${lc}" stroke-width=".7" stroke-opacity=".75" pointer-events="none"/>` : '');
+            const title = zoomTitle(Zm), tf = Math.max(6, Math.min(cap, (S - 8) / Math.max(1, textW(title, 1)))), tag = Zm.k === 'pc' || Zm.k === 'idf' ? 'idf' : 'zoom';
+            const ins = `<g data-geo-inset="${tag}" data-geo-zoom="${zi}" data-x="${r1(x0)}" data-y="${r1(y0)}" transform="translate(${r1(x0)} ${r1(y0)})"><rect width="${r1(S)}" height="${r1(H)}" rx="4" fill="${th.panel}"/>`
+                + `<g transform="translate(0 ${r1(cap * 1.7)})">${B.svg}${labs}</g><rect width="${r1(S)}" height="${r1(H)}" rx="4" fill="none" stroke="${th.stroke}" stroke-width="1"/>${T(S / 2, cap * .95, title, {anchor: 'middle', size: tf, weight: 600, fill: th.text})}</g>`;
+            out.push({svg: pick.below ? ins : mark + ins, mark: pick.below ? mark : '', below: !!pick.below, belowH: pick.below ? y0 - h + H + 4 : 0, box: [x0, y0, S, H], geo: {x: x0, y: y0 + cap * 1.7, w: S, h: ih, pr: ipr}});
+        });
+        return out;
     }
 
     /* ═════════ ▦ Motifs au lieu des couleurs (noir et blanc) ═════════
@@ -1036,13 +1113,16 @@
         const nameOf = z => `${z.name}${z.id && !/^[xr]-/.test(z.id) ? ` (${z.old ? 'ancienne commune, ' : ''}${z.id})` : ''}`;
         const fillOf = z => { const e = byZone.get(z); if (!e) return {fill: noData, title: hoverAll ? i18n('{name} : pas de chiffre', {name: nameOf(z)}) : ''};
             return {fill: e.has && sc ? sc.color(e.v) : noData, title: `${e.has ? `${nameOf(z)} : ${fmt(e.v) + unit}` : i18n('{name} : pas de chiffre', {name: nameOf(z)})}${series && e.has ? ' — ' + series : ''}${e.notes.length ? '\n' + e.notes.join('\n') : ''}`, v: e.has ? e.v : null}; };
-        pr.allOutre = okFrame(o.__frame) || o.frame === 'custom' || (o.frame && o.frame !== '') || !MAPS[mapOf(o)].insets || o.insets === false;
-        const B = drawBase(spec, base, ctx, pr, w, h, fillOf, uid);
+        // 🔍 les îles et territoires éloignés en vignettes (France entière, pays entier) ; la Corse aussi si on le veut : plus sur la grande carte
+        const isOn = islesOn(o), groups = isOn ? islandGroups(o, base) : [];
+        pr.allOutre = !isOn; if (groups.length) { pr.away = new Set(groups.flatMap(G => G.zs)); pr.awayBoxes = groups.filter(G => G.corse).map(G => G.bbox); }
+        const B = drawBase(spec, base, ctx, pr, w, h, fillOf, uid), th = chromeOf(o);
         let svg = `<g data-geo-map="${uid}">${B.svg}`, boxes = [];
-        if (!pr.allOutre) { const I = insetsOf(spec, base, w, h, fillOf); svg += I.svg; boxes = I.boxes || []; }
-        const lab = o.labels || 'auto', lf = clamp(fs * .78 * (num(o.labelSize) || 1), 6, 40), insetGeo = []; let belowSvg = '';
-        const idf = okFrame(o.__frame) ? null : idfInset(spec, base, pr, w, h, fillOf, boxes, lf, byZone, uid); // 🗂 une couche : pas d'encart (il ne serait pas à sa place sur la carte commune) // l'Île-de-France en grand, dans un coin libre
-        if (idf) { if (idf.below) belowSvg = idf.svg; else { svg += idf.svg; boxes = [...boxes, idf.box]; } insetGeo.push(idf.geo); }
+        const lab = o.labels || 'auto', lf = clamp(fs * .78 * (num(o.labelSize) || 1), 6, 40), insetGeo = []; let belowSvg = '', below = 0;
+        if (groups.length) { const I = isleInsets(spec, base, ctx, groups, w, h, fillOf, byZone, uid); svg += I.svg; boxes = I.boxes; insetGeo.push(...I.geo); }
+        // les zooms (Paris et petite couronne par défaut) ; 🗂 une couche : pas de vignette (elle ne serait pas à sa place sur la carte commune)
+        (okFrame(o.__frame) ? [] : zoomInsets(spec, base, ctx, pr, w, h, fillOf, boxes, lf, byZone, uid)).forEach(Z => {
+            if (Z.below) { belowSvg += Z.svg; svg += Z.mark; below = Math.max(below, Z.belowH); } else { svg += Z.svg; boxes = [...boxes, Z.box]; } insetGeo.push(Z.geo); });
         // étiquettes : les plus grandes zones d'abord, sans se chevaucher (communes : seulement celles qui ont un chiffre, en automatique)
         if (lab !== 'none') {
             const placed = [...boxes.map(([x, y, bw, bh]) => [x, y, x + bw, y + bh])];
@@ -1062,7 +1142,7 @@
                 lines.forEach((t, i) => { svg += T(x.lx, x.ly - th / 2 + lf * .58 + i * lf * 1.15, t, {anchor: 'middle', size: i ? lf * .92 : lf, weight: i ? 400 : 600, fill: fc, halo}); });
             });
         }
-        svg += `<text x="${r1(w - 4)}" y="${r1(h - 4)}" font-size="${r2(clamp(fs * .62, 7, 12))}" text-anchor="end" fill="#555" fill-opacity=".85">${esc(attrOf(base, ctx))}</text>`;
+        svg += `<text x="${r1(w - 4)}" y="${r1(h - 4)}" font-size="${r2(clamp(fs * .62, 7, 12))}" text-anchor="end" fill="${th.muted}" fill-opacity=".85">${esc(attrOf(base, ctx))}</text>`;
         svg += `<rect data-geo-hit="1" width="${r1(w)}" height="${r1(h)}" fill="none" stroke="#c8cdd3" stroke-width=".6"/></g>`;
         // légende
         let legH = 0, leg = '';
@@ -1096,7 +1176,6 @@
                 }
             }
         }
-        const below = belowSvg ? idf.below : 0; // l'encart sous la carte (téléphone)
         let out = svg + belowSvg, H = h + below;
         if (leg) { if (legPos === 'right') out += `<g transform="translate(${r1(w + fs)} ${r1(Math.max(0, h / 2 - legH / 2))})">${leg}</g>`; else { out += `<g transform="translate(0 ${r1(h + below + fs * .9)})">${leg}</g>`; H = h + below + fs * .9 + legH; } }
         if (missing.length && o.showMissing !== false) { out += T(0, H + fs * .9, i18n('⚠ Pas trouvé sur ce fond : {list}', {list: missing.slice(0, 12).join(', ') + (missing.length > 12 ? '…' : '')}), {size: fs * .78, fill: '#a5552a'}); H += fs * 1.6; }
@@ -1368,8 +1447,8 @@
         ...Object.entries(MAPS).filter(([, m]) => m.zoneWord).map(([k, m]) => C('frameZone', `${m.zoneWord[1]} (nom ou numéro : ${m.zoneWord[3]})`, 'text', {when: s => mapOf(s.o || {}) === k && s.o?.frame === 'zone'})),
         C('view', 'Mon cadrage : ouest, sud, est, nord (degrés)', 'text', {when: s => s.o?.frame === 'custom'}),
         C('proj', 'Projection', 'select', {choices: [['', 'Automatique'], ...PROJS.map(p => [p[0], p[1]])], groups: projChoices}), // 🧭 rangées en groupes ; aussi dans ⚙️ Personnaliser → 🧭 Projection (heritage-diagram-projections.js)
-        C('insets', 'Outre-mer en encarts', 'check', {def: true, when: s => mapOf(s.o || {}) === 'fr' && !s.o?.frame}),
-        ...[['pc', l => l !== 'reg' && l !== 'par'], ['none', l => l === 'reg']].map(([def, ok]) => C('idf', 'Encart zoomé sur l’Île-de-France', 'select', {choices: [['none', 'Aucun'], ['pc', 'Paris et petite couronne'], ['idf', 'Toute l’Île-de-France']], def, when: s => mapOf(s.o || {}) === 'fr' && ok(levelOf(s.o || {})[0])})),
+        C('insets', 'Outre-mer en encarts', 'check', {def: true, when: s => mapOf(s.o || {}) === 'fr' && !s.o?.frame}), // 🔍 et ⚙️ Personnaliser → Zooms et îles (o.isles, o.zooms)
+        ...[['pc', l => l !== 'reg' && l !== 'par'], ['none', l => l === 'reg']].map(([def, ok]) => C('idf', 'Encart zoomé sur l’Île-de-France', 'select', {choices: [['none', 'Aucun'], ['pc', 'Paris et petite couronne'], ['idf', 'Toute l’Île-de-France']], def, when: s => mapOf(s.o || {}) === 'fr' && ok(levelOf(s.o || {})[0]) && !Array.isArray(s.o?.zooms)})), // 🔍 des zooms choisis : ils remplacent ce menu
         ...Object.entries(MAPS).filter(([, m]) => m.zoneWord).map(([k, m]) => C('parentLines', `Limites ${m.zoneWord[2]} par-dessus les communes`, 'check', {def: true, when: s => mapOf(s.o || {}) === k && levelOf(s.o || {})[0] === 'com'})),
         C('context', 'Pays voisins en gris', 'check', {def: true, when: s => !!MAPS[mapOf(s.o || {})].ctx}),
         C('sea', 'Mer en couleur', 'check', {def: true}), C('seaColor', 'Couleur de la mer', 'color', {def: SEA, when: s => s.o?.sea !== false}),

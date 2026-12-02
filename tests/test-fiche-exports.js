@@ -219,7 +219,7 @@ echo json_encode(['me' => $me, 'ch' => $ch, 'gp' => $gp]);`], {cwd: root, encodi
         };
         const download = async (fmt, setup = null) => {
             await p.click(`dialog.ui-export[open] .ui-export-fmt[data-fmt="${fmt}"]`); if (setup) await setup();
-            const [dl] = await Promise.all([p.waitForEvent('download', {timeout: 20000}), p.click('dialog.ui-export[open] [data-ui-go]')]).catch(async e => { console.log('DBG', await p.evaluate(() => [document.querySelector('[data-ui-err]')?.textContent, [...document.querySelectorAll('.toast')].map(x => x.textContent).join('|'), [...document.querySelectorAll('dialog[open]')].map(d => d.className).join(',')])); throw e; });
+            const [dl] = await Promise.all([p.waitForEvent('download', {timeout: 20000}), p.click('dialog.ui-export[open] [data-ui-go]')]).catch(async e => { console.log('DBG', JSON.stringify(await p.evaluate(() => [document.querySelector('[data-ui-err]')?.textContent, [...document.querySelectorAll('.toast')].map(x => x.textContent).join('|'), [...document.querySelectorAll('dialog[open]')].map(d => d.className).join(',')]))); throw e; });
             const file = path.join(tmp, dl.suggestedFilename()); await dl.saveAs(file); return {name: dl.suggestedFilename(), buf: fs.readFileSync(file)};
         };
         await openPerson(ID.me);

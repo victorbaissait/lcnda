@@ -791,7 +791,11 @@
     // le résumé d'un nouveau recueil : profil « Ma généalogie » ou « Centre d'archives » (« ⚙️ Réglages des recueils », heritage-recueil-sens.js)
     const SUMMARY_ORDER = {genealogie: ['cover', 'figures', 'etat', 'todo', 'chapters', 'found', 'where', 'access', 'description', 'progress', 'versions', 'links', 'toc', 'mosaic', 'missing'],
         archives: ['where', 'access', 'etat', 'todo', 'chapters', 'found', 'cover', 'figures', 'description', 'progress', 'versions', 'links', 'toc', 'mosaic', 'missing']};
-    const defaultSummary = () => SUMMARY_ORDER[ext.recueilSens?.opt('profil') === 'archives' ? 'archives' : 'genealogie'].filter(type => BLOCKS[type]).map(type => ({type, on: true, n: type === 'toc' ? 20 : type === 'mosaic' ? 24 : 12, wide: ['description', 'toc', 'mosaic', 'versions', 'etat', 'todo', 'chapters', 'found'].includes(type)}));
+    // largeur d'un bloc : sur 12 colonnes, comme les blocs de la fiche (1 · 1/2 · 1/3 · 1/4 · 2/3 · 3/4) ; un ancien réglage « large » = 12, sinon 1/3 (≈ l'ancienne grille auto)
+    const SB_WIDTHS = [['12', '1'], ['6', '1/2'], ['4', '1/3'], ['3', '1/4'], ['8', '2/3'], ['9', '3/4']];
+    const sbWidth = b => { const w = String(b?.w ?? ''); return SB_WIDTHS.some(x => x[0] === w) ? w : (b?.wide ? '12' : '4'); };
+    const defaultSummary = () => SUMMARY_ORDER[ext.recueilSens?.opt('profil') === 'archives' ? 'archives' : 'genealogie'].filter(type => BLOCKS[type]).map(type => { const wide = ['description', 'toc', 'mosaic', 'versions', 'etat', 'todo', 'chapters', 'found'].includes(type);
+        return {type, on: true, n: type === 'toc' ? 20 : type === 'mosaic' ? 24 : 12, w: wide ? 12 : 4, wide}; });
     const summaryBlocks = () => { const b = D.recueil.summary?.blocks; return Array.isArray(b) && b.length ? b : defaultSummary(); };
     function blockHtml(b) {
         const [icon, label] = BLOCKS[b.type] || ['•', ''], title = b.title || label, pages = D.pages, imgs = D.images;
@@ -820,7 +824,8 @@
             case 'found': inner = '<div data-rsn-host></div>'; break; // rempli après (heritage-recueil-sens.js)
             case 'note': inner = b.text ? `<p>${nl(b.text)}</p>` : '<p class="muted">Note vide : « Personnaliser » pour l’écrire.</p>'; break;
         }
-        return `<section class="maintenance-panel h-rc-block ${b.wide ? 'is-wide' : ''}"><h3>${icon} ${esc(title)}</h3>${inner}</section>`;
+        const w = sbWidth(b);
+        return `<section class="maintenance-panel h-rc-block h-rc-w${w}${w === '12' ? ' is-wide' : ''}" data-rc-w="${w}"><h3>${icon} ${esc(title)}</h3>${inner}</section>`;
     }
     function paintSummary(body) {
         const blocks = summaryBlocks().filter(b => b.on && BLOCKS[b.type]);
@@ -838,28 +843,43 @@
         A().bindTableLinks?.();
     }
     function summaryDialog() {
-        let blocks = JSON.parse(JSON.stringify(summaryBlocks()));
-        Object.keys(BLOCKS).forEach(type => { if (type !== 'note' && !blocks.some(b => b.type === type)) blocks.push({type, on: false, n: 12, wide: false}); });
-        const row = (b, i) => { const [icon, label, help] = BLOCKS[b.type];
-            return `<div class="h-cfg-row ${b.on ? '' : 'is-hidden'}" data-sb="${i}"><span class="h-rb-tools"><button type="button" class="icon-button" data-sb-move="-1" ${i ? '' : 'disabled'}>↑</button><button type="button" class="icon-button" data-sb-move="1" ${i < blocks.length - 1 ? '' : 'disabled'}>↓</button></span>
-                <label class="checkbox-line"><input type="checkbox" data-sb-f="on" ${b.on ? 'checked' : ''}> ${icon}</label><input data-sb-f="title" value="${esc(b.title || '')}" placeholder="${esc(label)}" class="h-cfg-label" title="${esc(help)}">
-                ${['toc', 'latest', 'mosaic', 'missing', 'progress', 'todo', 'chapters'].includes(b.type) ? `<label class="h-sb-n">combien <input type="number" min="1" max="200" data-sb-f="n" value="${b.n || 12}" class="h-lr-year"></label>` : ''}
-                <label class="checkbox-line"><input type="checkbox" data-sb-f="wide" ${b.wide ? 'checked' : ''}> large</label>
-                ${b.type === 'note' ? `<textarea data-sb-f="text" rows="2" placeholder="Ta note…" class="span-all">${esc(b.text || '')}</textarea><button type="button" class="icon-button danger" data-sb-del title="Supprimer">🗑</button>` : ''}</div>`; };
+        const hidden = () => Object.keys(BLOCKS).forEach(type => { if (type !== 'note' && !blocks.some(b => b.type === type)) blocks.push({type, on: false, n: 12, w: 4, wide: false}); });
+        let blocks = JSON.parse(JSON.stringify(summaryBlocks())); hidden();
+        const choices = A().personBlockWidthChoices || SB_WIDTHS;
+        // ⠿ | ☑ | n° | icône titre | combien | largeurs — comme les blocs de la fiche (Réglages → blocs de la fiche)
+        const row = (b, i) => { const [icon, label, help] = BLOCKS[b.type], name = b.title || label, w = sbWidth(b);
+            return `<div class="order-row has-visibility h-sb-row ${b.on ? '' : 'is-hidden'}" data-sb="${i}" data-order-key="${esc(b.type)}-${i}">
+                <span class="order-grip" draggable="true" tabindex="0" role="button" data-sb-grip aria-label="${esc(i18n('Déplacer « {name} » : glisse, ou ↑ / ↓', {name}))}" title="${esc(i18n('Déplacer « {name} » : glisse, ou ↑ / ↓', {name}))}">⠿</span>
+                <label class="order-visible" title="${esc(i18n('Afficher le bloc'))}"><input type="checkbox" data-sb-f="on" ${b.on ? 'checked' : ''} aria-label="${esc(i18n('Afficher le bloc'))}"></label>
+                <span class="order-number">${String(i + 1).padStart(2, '0')}</span>
+                <span class="h-sb-ico" aria-hidden="true">${icon}</span><input data-sb-f="title" value="${esc(b.title || '')}" placeholder="${esc(label)}" class="h-sb-title" title="${esc(help)}" aria-label="${esc(i18n('Titre du bloc'))}">
+                <span class="h-sb-more">${['toc', 'latest', 'mosaic', 'missing', 'progress', 'todo', 'chapters'].includes(b.type) ? `<label class="h-sb-n">${esc(i18n('combien'))} <input type="number" min="1" max="200" data-sb-f="n" value="${b.n || 12}" class="h-lr-year"></label>` : ''}${b.type === 'note' ? `<button type="button" class="icon-button danger" data-sb-del title="${esc(i18n('Supprimer'))}" aria-label="${esc(i18n('Supprimer'))}">🗑</button>` : ''}</span>
+                <div class="block-widths" role="group" aria-label="${esc(i18n('Largeur du bloc'))}">${choices.map(([v, t]) => `<button type="button" data-block-width="${v}" aria-pressed="${w === v}" title="${esc(i18n('Largeur {w}', {w: t}))}">${t}</button>`).join('')}</div>
+                ${b.type === 'note' ? `<textarea data-sb-f="text" rows="2" placeholder="${esc(i18n('Ta note…'))}" class="h-sb-text">${esc(b.text || '')}</textarea>` : ''}</div>`; };
         dialog({eyebrow: 'RÉSUMÉ DU RECUEIL', title: 'Ce qu’on voit dans le résumé', wide: true, submitLabel: 'Enregistrer',
-            body: `<p class="muted">Coche les blocs à afficher, range-les avec ↑ ↓, renomme-les, choisis combien d’éléments ils montrent.</p><div class="h-cfg-list" data-sb-list></div>
+            body: `<p class="muted">${esc(i18n('Coche les blocs à afficher, range-les avec ⠿ (ou ↑ ↓ au clavier), renomme-les, choisis combien d’éléments ils montrent et leur largeur.'))}</p><div class="order-list h-sb-list" data-sb-list></div>
                 <div class="page-actions"><button type="button" class="button small secondary" data-sb-note>＋ Note libre</button><button type="button" class="button small secondary" data-sb-reset>↺ Remettre comme au départ</button></div>`,
             onOpen: dl => {
                 const box = dl.querySelector('[data-sb-list]');
-                const read = () => box.querySelectorAll('[data-sb]').forEach(r => { const b = blocks[Number(r.dataset.sb)]; r.querySelectorAll('[data-sb-f]').forEach(el => { const k = el.dataset.sbF; b[k] = el.type === 'checkbox' ? el.checked : k === 'n' ? Number(el.value) || 12 : el.value; }); });
+                // relit les lignes dans l'ordre affiché (après un glisser ⠿, l'ordre des lignes a changé)
+                const read = () => { blocks = [...box.querySelectorAll('[data-sb]')].map(r => { const b = blocks[Number(r.dataset.sb)];
+                    r.querySelectorAll('[data-sb-f]').forEach(el => { const k = el.dataset.sbF; b[k] = el.type === 'checkbox' ? el.checked : k === 'n' ? Number(el.value) || 12 : el.value; });
+                    b.w = Number(r.querySelector('[data-block-width][aria-pressed="true"]')?.dataset.blockWidth || sbWidth(b)); b.wide = b.w === 12; return b; }); };
                 const draw = () => { box.innerHTML = blocks.map(row).join(''); };
                 draw();
-                box.addEventListener('click', e => { const r = e.target.closest('[data-sb]'); if (!r) return; read(); const i = Number(r.dataset.sb);
-                    const mv = e.target.closest('[data-sb-move]'); if (mv) { const j = i + Number(mv.dataset.sbMove); if (j >= 0 && j < blocks.length) { [blocks[i], blocks[j]] = [blocks[j], blocks[i]]; draw(); } }
-                    if (e.target.closest('[data-sb-del]')) { blocks.splice(i, 1); draw(); } });
+                if (A().setupDragOrder) A().setupDragOrder(box);
+                else box.addEventListener('dragstart', e => { if (!e.target.closest?.('.order-grip')) e.preventDefault(); });
+                box.addEventListener('dragend', () => { read(); draw(); });
+                box.addEventListener('click', e => { const r = e.target.closest('[data-sb]'); if (!r) return;
+                    const wb = e.target.closest('[data-block-width]'); if (wb) { wb.parentElement.querySelectorAll('[data-block-width]').forEach(x => x.setAttribute('aria-pressed', String(x === wb))); return; }
+                    if (e.target.closest('[data-sb-del]')) { read(); blocks.splice(Number(r.dataset.sb), 1); draw(); } });
+                // ↑ ↓ sur la poignée ⠿ (Alt + ↑ / ↓ passe par heritage-dnd.js, comme partout)
+                box.addEventListener('keydown', e => { const g = e.target.closest?.('[data-sb-grip]'); if (!g || e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+                    e.preventDefault(); read(); const i = Number(g.closest('[data-sb]').dataset.sb), j = i + (e.key === 'ArrowUp' ? -1 : 1); if (j < 0 || j >= blocks.length) return;
+                    [blocks[i], blocks[j]] = [blocks[j], blocks[i]]; draw(); box.querySelector(`[data-sb="${j}"] [data-sb-grip]`)?.focus(); });
                 box.addEventListener('change', e => { if (e.target.dataset.sbF === 'on') e.target.closest('[data-sb]').classList.toggle('is-hidden', !e.target.checked); });
-                dl.querySelector('[data-sb-note]').addEventListener('click', () => { read(); blocks.push({type: 'note', on: true, n: 12, wide: true, title: '', text: ''}); draw(); box.lastElementChild?.querySelector('textarea')?.focus(); });
-                dl.querySelector('[data-sb-reset]').addEventListener('click', () => { blocks = JSON.parse(JSON.stringify(defaultSummary())); Object.keys(BLOCKS).forEach(type => { if (type !== 'note' && !blocks.some(b => b.type === type)) blocks.push({type, on: false, n: 12, wide: false}); }); draw(); });
+                dl.querySelector('[data-sb-note]').addEventListener('click', () => { read(); blocks.push({type: 'note', on: true, n: 12, w: 12, wide: true, title: '', text: ''}); draw(); box.lastElementChild?.querySelector('textarea')?.focus(); });
+                dl.querySelector('[data-sb-reset]').addEventListener('click', () => { blocks = JSON.parse(JSON.stringify(defaultSummary())); hidden(); draw(); });
                 dl._read = read;
             },
             onSubmit: async form => { form.closest('dialog')._read(); await run('save_recueil', {...D.recueil, summary: {blocks}}, 'Résumé enregistré.'); },
