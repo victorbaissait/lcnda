@@ -158,7 +158,7 @@ SPECS = {
         order=['UX', 'UN']),
     'plus-rivieres': dict(
         title='Débit des rivières (GloFAS)', source='glofas', first=1979, server='ewds', area=BOX_4, next_day=True, rivers=True, chunk='year',
-        requests=[dict(name='debit', dataset='cems-glofas-historical',
+        requests=[dict(name='debit', dataset='cems-glofas-historical', hdate=True,  # GloFAS : les dates s'appellent hyear / hmonth / hday
                        req={'system_version': ['version_4_0'], 'hydrological_model': ['lisflood'], 'product_type': ['consolidated'],
                             'variable': ['river_discharge_in_the_last_24_hours'], 'data_format': 'netcdf', 'download_format': 'unarchived'},
                        hint={'variable': 'discharge', 'system_version': 'version_4', 'product_type': 'consolidated', 'hydrological_model': 'lisflood'},
@@ -486,6 +486,9 @@ class GridBuilder:
             return
         req = dict(r['req'])
         req.update({'year': [str(y)], 'month': [f'{m:02d}' for m in months], 'day': days})
+        if r.get('hdate'):  # cems-glofas-historical : « hyear », « hmonth », « hday » (et non year/month/day : sinon « not a valid combination »)
+            for a, h in (('year', 'hyear'), ('month', 'hmonth'), ('day', 'hday')):
+                req[h] = req.pop(a)
         if self.spec.get('area'):
             req['area'] = list(self.spec['area'])
         target = os.path.join(self.dl, f"{self.kind}-{r['name']}-{label}.nc")
