@@ -37,6 +37,7 @@ const src = f => fs.readFileSync(path.join(appRoot, f), 'utf8');
 const readFile = url => fs.readFileSync(path.join(appRoot, String(url).split('?')[0]));
 const sb = { window: {}, console, setTimeout, clearTimeout, performance, TextDecoder, Response, Blob, DecompressionStream, Intl, Math, JSON,
     fetch: async url => { const b = readFile(url); return { ok: true, status: 200, json: async () => JSON.parse(b.toString('utf8')), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }; } };
+const STORE = new Map(); sb.localStorage = { getItem: k => (STORE.has(k) ? STORE.get(k) : null), setItem: (k, v) => STORE.set(k, String(v)), removeItem: k => STORE.delete(k) };
 vm.createContext(sb);
 for (const f of ['heritage-diagrams-render.js', 'heritage-diagram-cartes.js', 'heritage-diagram-fond-carte.js', 'heritage-diagram-cartes-plus2.js', 'heritage-diagram-cartes-plus3.js']) vm.runInContext(src('assets/js/' + f), sb, { filename: f });
 const ext = sb.window.LCNDA_EXT, R = ext.diagramRender, GC = ext.diagramCartes, P3 = ext.diagramCartesPlus3;
@@ -174,6 +175,78 @@ const sandbox = async () => {
         assert.match(eu, /data-cq3-tile="FR" data-n="8"/); assert.match(eu, /data-cq3-tile="IT" data-n="1"/);
         const s390 = await draw('tilegrid', { o: {}, rows }, 358); const xs = attrs(s390, /<rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/g).map(m => Number(m[1]) + Number(m[2]));
         assert.ok(Math.max(...xs) <= 358 - 32 + .5, 'téléphone : la grille tient dans la largeur');
+    });
+
+    await t('🔲 grilles toutes faites : nombre de cases, jamais deux zones dans la même case, chaque code vient du fond de carte', async () => {
+        const L = P3.LAYOUTS, want = { '': 96, reg: 18, pays: 42, us: 51, ca: 13, de: 16, it: 20, es: 19, uk: 4, ch: 26, be: 11 };
+        for (const [k, n] of Object.entries(want)) assert.equal(Object.keys(L[k].sq).length, n, `${k || 'dep'} : ${n} cases`);
+        assert.ok(Object.keys(L.world.sq).length >= 190, 'pays du monde : ' + Object.keys(L.world.sq).length);
+        const metro = ['IDF', 'CVL', 'BFC', 'NOR', 'HDF', 'GES', 'PDL', 'BRE', 'NAQ', 'OCC', 'ARA', 'PAC', 'COR'], outre = ['GUA', 'MTQ', 'GUF', 'REU', 'MAY'];
+        assert.deepEqual(Object.keys(L.reg.sq).filter(c => metro.includes(c)).length, 13, '13 régions de métropole');
+        assert.ok(Math.min(...outre.map(c => L.reg.sq[c][1])) > Math.max(...metro.map(c => L.reg.sq[c][1])) + 1, 'l’outre-mer à part, plus bas, une rangée vide entre deux');
+        for (const [k, lay] of Object.entries(L)) {
+            for (const g of [lay.sq, lay.hex].filter(Boolean)) { const cells = Object.values(g).map(String); assert.equal(new Set(cells).size, cells.length, `${k} : une zone par case`); assert.ok(Object.values(g).every(([c, r]) => Number.isInteger(c) && Number.isInteger(r) && c >= 0 && r >= 0), k); }
+            if (lay.hex) assert.equal(JSON.stringify(Object.keys(lay.hex).sort()), JSON.stringify(Object.keys(lay.sq).sort()), `${k} : mêmes zones en alvéoles`);
+            const base = GC.loaded(lay.base) || await GC.load(lay.base), codes = new Set(base.zones.map(z => (lay.key ? z.id : P3.codeIn(lay, z.id))).filter(Boolean));
+            const lost = Object.keys(lay.sq).filter(c => !codes.has(c)); assert.deepEqual(lost, [], `${k || 'dep'} : chaque case a sa zone sur le fond ${lay.base}`);
+        }
+        assert.ok(['us', '', 'pays', 'world'].every(k => L[k].hex), 'alvéoles faites exprès : États-Unis, départements, Europe, monde');
+    });
+
+    await t('🔲 lieux rattachés : villes → États, régions, provinces, Länder, nations, cantons, pays', async () => {
+        const cases = { us: [['Albany', 42.65, -73.75, 'NY'], ['Boston', 42.36, -71.06, 'MA'], ['Chicago', 41.88, -87.63, 'IL'], ['Los Angeles', 34.05, -118.24, 'CA'], ['Honolulu', 21.3, -157.85, 'HI'], ['Anchorage', 61.2, -149.9, 'AK'], ['Washington', 38.9, -77.03, 'DC']],
+            reg: [['Tulle', 45.27, 1.77, 'NAQ'], ['Paris', 48.857, 2.352, 'IDF'], ['Lyon', 45.76, 4.83, 'ARA'], ['Fort-de-France', 14.6, -61.07, 'MTQ']], ca: [['Québec', 46.81, -71.21, 'QC'], ['Toronto', 43.65, -79.38, 'ON']], de: [['Munich', 48.14, 11.58, 'BY'], ['Berlin', 52.52, 13.4, 'BE']],
+            it: [['Rome', 41.9, 12.5, 'LAZ'], ['Milan', 45.46, 9.19, 'LOM']], es: [['Madrid', 40.42, -3.7, 'MD'], ['Barcelone', 41.39, 2.17, 'CT']], uk: [['Londres', 51.5, -0.12, 'ENG'], ['Édimbourg', 55.95, -3.19, 'SCT'], ['Cardiff', 51.48, -3.18, 'WLS'], ['Belfast', 54.6, -5.93, 'NIR']],
+            ch: [['Genève', 46.2, 6.14, 'GE'], ['Zurich', 47.37, 8.54, 'ZH']], be: [['Liège', 50.63, 5.57, 'LIE'], ['Bruxelles', 50.85, 4.35, 'BRU']], world: [['Tokyo', 35.68, 139.7, 'JP'], ['Lima', -12.05, -77.04, 'PE'], ['Tulle', 45.27, 1.77, 'FR']] };
+        for (const [k, list] of Object.entries(cases)) {
+            const rows = list.map(([n, la, lo], i) => ev(place(n, la, lo), 1850, 'n', i + 1)).concat([ev(place('Sydney', -33.87, 151.2), 1850, 'n', 99)]);
+            const svg = await draw('tilegrid', { o: { grid: k, title: '' }, rows });
+            for (const [n, , , code] of list) assert.match(svg, new RegExp(`data-cq3-tile="${code}" data-n="[1-9]`), `${k} : ${n} → ${code}`);
+            if (k !== 'world') assert.match(svg, /1 événement hors des zones de la grille/, k + ' : Sydney signalé hors de la grille');
+            assert.equal((svg.match(/class="cq3-tile"/g) || []).length, Object.keys(P3.LAYOUTS[k].sq).length, k + ' : toutes les cases, même vides');
+        }
+    });
+
+    await t('🔲 alvéoles : hexagones réguliers pointe en haut, une rangée sur deux décalée, voisins à égale distance ; note quand elles sont calculées', async () => {
+        const svg = await draw('tilegrid', { o: { grid: 'us', shape: 'hex', title: '' }, rows: [] });
+        assert.match(svg, /data-cq3-shape="hex"/); const s = Number(svg.match(/data-cq3-s="([\d.]+)"/)[1]);
+        const H = attrs(svg, /<path class="cq3-hex" d="M([^"]+)Z"/g); assert.equal(H.length, 51, '51 alvéoles');
+        const pts = H[0][1].split('L').map(p => p.split(',').map(Number)); assert.equal(pts.length, 6);
+        const cx = pts.reduce((a, p) => a + p[0], 0) / 6, cy = pts.reduce((a, p) => a + p[1], 0) / 6, d = pts.map(p => Math.hypot(p[0] - cx, p[1] - cy));
+        assert.ok(d.every(x => Math.abs(x - d[0]) < .05), 'régulier : ' + d.join(', ')); assert.ok(Math.abs(pts[0][0] - cx) < .05 && pts[0][1] < cy, 'pointe en haut');
+        const at = code => { const m = svg.match(new RegExp(`data-cq3-tile="${code}" data-n="\\d+" data-c="(\\d+)" data-r="(\\d+)" data-x="([\\d.]+)" data-y="([\\d.]+)"`)); return m.slice(1).map(Number); };
+        const [wc, wr, wx, wy] = at('WA'), [, , ix, iy] = at('ID'), [oc, or, ox, oy] = at('OR');
+        assert.equal(wr % 2, 0); assert.equal(or, wr + 1); assert.equal(oc, wc);
+        assert.ok(Math.abs(ix - wx - s) < .2 && Math.abs(iy - wy) < .2, 'voisin de droite : une largeur');
+        assert.ok(Math.abs(ox - wx - s / 2) < .2, 'rangée impaire décalée d’une demi-alvéole'); assert.ok(Math.abs(Math.hypot(ox - wx, oy - wy) - s) < .2, 'voisin du dessous : même distance');
+        assert.doesNotMatch(svg, /Alvéoles calculées depuis la grille de carrés/);
+        const reg = await draw('tilegrid', { o: { grid: 'reg', shape: 'hex' }, rows: [] }); assert.match(reg, /Alvéoles calculées depuis la grille de carrés/); assert.equal((reg.match(/class="cq3-hex"/g) || []).length, 18);
+        const sqr = await draw('tilegrid', { o: { grid: 'world' }, rows: [] }, 358); const xs = attrs(sqr, /data-x="([\d.]+)"/g).map(m => Number(m[1]));
+        assert.ok(Math.max(...xs) < 358 - 32, 'téléphone : le monde tient dans la largeur');
+    });
+
+    await t('🔲 ma propre grille : lue et nettoyée, enregistrée, rattachée (zone, département, lieu), gardée avec le dessin', async () => {
+        const TRAP = '<img src=x onerror=alert(1)>';
+        const g = P3.cleanGrid({ id: 'abc123', name: TRAP, shape: 'hex', cells: [
+            { code: 'COR', label: 'Corrèze', c: 0, r: 0, ref: { t: 'zone', base: 'fr-departements', id: '19' } },
+            { code: 'IT', label: 'Italie', c: 1, r: 0, ref: { t: 'zone', base: 'monde-50m', id: 'IT' } },
+            { code: 'PAR', label: 'Paris', c: 0, r: 1, ref: { t: 'place', id: 7, name: 'Paris' } },
+            { code: 'X', c: 0, r: 0, ref: { t: 'zone', base: 'monde-50m', id: 'FR' } }, // même case : laissée
+            { code: 'BAD', c: 3, r: 3, ref: { t: 'zone', base: '../../etc', id: 'x' } }, { code: '', c: 4, r: 4 }, null] });
+        assert.equal(g.cells.length, 4, 'doublon de case et case sans code laissés'); assert.equal(g.cells[3].ref, null, 'fond inconnu refusé'); assert.equal(g.shape, 'hex');
+        assert.ok(P3.writeGrids([g])); assert.equal(P3.readGrids()[0].name, TRAP);
+        assert.ok(STORE.has(P3.GKEY) && P3.GKEY === 'genealogie-diagram-grilles');
+        const rows = [ev(TULLE, 1800, 'n', 1, { zone: '19' }), ev(TULLE, 1801, 'n', 2), ev(place('Rome', 41.9, 12.5), 1802, 'n', 3), ev('Paris', 1803, 'n', 4, { plc: 7 }), ev(LIMOGES, 1804, 'n', 5)];
+        const svg = await draw('tilegrid', { o: { grid: 'my:abc123', title: TRAP }, rows, places: { paris: { lat: 48.857, lon: 2.352 } } });
+        assert.match(svg, /data-cq3-shape="hex"/, 'la forme de ma grille'); assert.match(svg, /data-cq3-tile="COR" data-n="2"/); assert.match(svg, /data-cq3-tile="IT" data-n="1"/); assert.match(svg, /data-cq3-tile="PAR" data-n="1"/);
+        assert.match(svg, /1 événement hors des zones de ma grille/); assert.doesNotMatch(svg, /<img/);
+        const sq = await draw('tilegrid', { o: { grid: 'my:abc123', shape: 'square' }, rows }); assert.match(sq, /data-cq3-shape="square"/);
+        const s = await R.KINDS.tilegrid.resolve({ kind: 'tilegrid', o: { grid: 'my:abc123' }, rows }); assert.equal(s.grille.id, 'abc123', 'gardée avec le dessin (export)');
+        STORE.delete(P3.GKEY); assert.match(R.svg(s, 900), /data-cq3-tile="COR" data-n="2"/, 'redessinée sans les réglages, depuis le dessin');
+        assert.match(R.svg({ kind: 'tilegrid', o: { grid: 'my:zzz' }, rows }, 900), /Cette grille n’existe plus/);
+        const choices = R.KINDS.tilegrid.options.find(o => o.k === 'grid'); P3.writeGrids([g]); const gr = choices.groups({}); assert.equal(gr.length, 2); assert.deepEqual([...gr[1][1][0]], ['my:abc123', TRAP]);
+        assert.ok(src('api.php').includes("'genealogie-diagram-grilles'") && src('assets/js/app.js').includes("'genealogie-diagram-grilles'"), 'dans SITE_DEFAULT_KEYS (api.php et app.js)');
+        STORE.clear();
     });
 
     await t('le 🗺 fond de ⚙️ Personnaliser vaut pour les cinq cartes géographiques (drawBase)', async () => {
@@ -342,7 +415,7 @@ async function browserPart(base) {
 
 (async () => {
     await sandbox();
-    try { await serverPart(); } catch (e) { failed++; console.error('✗ serveur / navigateur\n ', e && e.stack || e); }
+    if (!process.env.CQ3_SANDBOX_ONLY) try { await serverPart(); } catch (e) { failed++; console.error('✗ serveur / navigateur\n ', e && e.stack || e); }
     console.log(failed ? `✗ ${failed} échec(s), ${passed} réussi(s)` : `✓ 🗺️ Cartes en plus, vague 3 : ${passed} essais réussis.`);
     process.exit(failed ? 1 : 0);
 })();

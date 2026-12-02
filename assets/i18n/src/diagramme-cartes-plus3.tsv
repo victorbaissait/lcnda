@@ -130,5 +130,9 @@ Enregistre d’abord cette grille. ¦ Save this grid first. ¦ Guarda primero es
 ✓ Grille copiée. ¦ ✓ Grid copied. ¦ ✓ Cuadrícula copiada. ¦ ✓ Raster kopiert. ¦ ✓ Griglia copiata. ¦ ✓ Grelha copiada. ¦ ✓ Skopiowano siatkę. ¦ ✓ Raster gekopieerd.
 Grille « {n} » supprimée. ¦ Grid “{n}” deleted. ¦ Cuadrícula «{n}» eliminada. ¦ Raster „{n}“ gelöscht. ¦ Griglia «{n}» eliminata. ¦ Grelha «{n}» apagada. ¦ Usunięto siatkę „{n}”. ¦ Raster „{n}” verwijderd.
 Aucune grille dans ce fichier. ¦ No grid in this file. ¦ No hay ninguna cuadrícula en este archivo. ¦ Kein Raster in dieser Datei. ¦ Nessuna griglia in questo file. ¦ Nenhuma grelha neste ficheiro. ¦ Brak siatki w tym pliku. ¦ Geen raster in dit bestand.
-✓ {n} importée(s). ¦ ✓ {n} imported. ¦ ✓ {n} importada(s). ¦ ✓ {n} importiert. ¦ ✓ {n} importata/e. ¦ ✓ {n} importada(s). ¦ ✓ Zaimportowano: {n}. ¦ ✓ {n} geïmporteerd.
+✓ Grilles importées : {n}. ¦ ✓ Grids imported: {n}. ¦ ✓ Cuadrículas importadas: {n}. ¦ ✓ Importierte Raster: {n}. ¦ ✓ Griglie importate: {n}. ¦ ✓ Grelhas importadas: {n}. ¦ ✓ Zaimportowane siatki: {n}. ¦ ✓ Geïmporteerde rasters: {n}.
 Import impossible : {e} ¦ Import failed: {e} ¦ Importación imposible: {e} ¦ Import nicht möglich: {e} ¦ Importazione impossibile: {e} ¦ Importação impossível: {e} ¦ Import niemożliwy: {e} ¦ Importeren mislukt: {e}
+Cantons suisses ¦ Swiss cantons ¦ Cantones suizos ¦ Schweizer Kantone ¦ Cantoni svizzeri ¦ Cantões suíços ¦ Kantony szwajcarskie ¦ Zwitserse kantons
+Provinces de Belgique ¦ Provinces of Belgium ¦ Provincias de Bélgica ¦ Provinzen Belgiens ¦ Province del Belgio ¦ Províncias da Bélgica ¦ Prowincje Belgii ¦ Provincies van België
+Pays de Galles ¦ Wales ¦ Gales ¦ Wales ¦ Galles ¦ País de Gales ¦ Walia ¦ Wales
+Pays (Europe) ¦ Countries (Europe) ¦ Países (Europa) ¦ Länder (Europa) ¦ Paesi (Europa) ¦ Países (Europa) ¦ Kraje (Europa) ¦ Landen (Europa)
