@@ -83,3 +83,65 @@ Les groupes (tableaux) ¦ The groups (tables) ¦ Los grupos (tablas) ¦ Die Grup
 Le total ¦ The total ¦ El total ¦ Die Summe ¦ Il totale ¦ O total ¦ Suma ¦ Het totaal
 tous les blocs du rapport ¦ all blocks of the report ¦ todos los bloques del informe ¦ alle Blöcke des Berichts ¦ tutti i blocchi del rapporto ¦ todos os blocos do relatório ¦ wszystkie bloki raportu ¦ alle blokken van het rapport
 ou le 🖌 d’un bloc dans l’aperçu ¦ or a block’s 🖌 in the preview ¦ o el 🖌 de un bloque en la vista previa ¦ oder das 🖌 eines Blocks in der Vorschau ¦ oppure il 🖌 di un blocco nell’anteprima ¦ ou o 🖌 de um bloco na pré-visualização ¦ albo 🖌 bloku w podglądzie ¦ of de 🖌 van een blok in het voorbeeld
+# 🖌 Cadres : chaque côté, chaque coin, tous les styles du trait, l'ombre sur mesure (box-shadow), « Cadres de l'app »
+côtés à part ¦ separate sides ¦ lados por separado ¦ Seiten einzeln ¦ lati separati ¦ lados separados ¦ boki osobno ¦ zijden apart
+coins {v} px ¦ corners {v} px ¦ esquinas {v} px ¦ Ecken {v} px ¦ angoli {v} px ¦ cantos {v} px ¦ narożniki {v} px ¦ hoeken {v} px
+{n} ombres sur mesure ¦ {n} custom shadows ¦ {n} sombras a medida ¦ {n} eigene Schatten ¦ {n} ombre su misura ¦ {n} sombras personalizadas ¦ {n} cienie własne ¦ {n} eigen schaduwen
+ombre sur mesure ¦ custom shadow ¦ sombra a medida ¦ eigener Schatten ¦ ombra su misura ¦ sombra personalizada ¦ cień własny ¦ eigen schaduw
+Revenir à la valeur par défaut ¦ Back to the default value ¦ Volver al valor por defecto ¦ Zurück zum Standardwert ¦ Torna al valore predefinito ¦ Voltar ao valor padrão ¦ Wróć do wartości domyślnej ¦ Terug naar de standaardwaarde
+Ombre {n} ¦ Shadow {n} ¦ Sombra {n} ¦ Schatten {n} ¦ Ombra {n} ¦ Sombra {n} ¦ Cień {n} ¦ Schaduw {n}
+Ton ombre ¦ Your shadow ¦ Tu sombra ¦ Dein Schatten ¦ La tua ombra ¦ A tua sombra ¦ Twój cień ¦ Jouw schaduw
+Retirer cette ombre ¦ Remove this shadow ¦ Quitar esta sombra ¦ Diesen Schatten entfernen ¦ Togli questa ombra ¦ Retirar esta sombra ¦ Usuń ten cień ¦ Deze schaduw weghalen
+Intérieure (dans le cadre) ¦ Inner (inside the frame) ¦ Interior (dentro del marco) ¦ Innen (im Rahmen) ¦ Interna (dentro la cornice) ¦ Interior (dentro da moldura) ¦ Wewnętrzny (w ramce) ¦ Binnen (in het kader)
+Les 4 côtés pareils ¦ All 4 sides the same ¦ Los 4 lados iguales ¦ Alle 4 Seiten gleich ¦ I 4 lati uguali ¦ Os 4 lados iguais ¦ Wszystkie 4 boki takie same ¦ Alle 4 zijden gelijk
+Régler chaque côté à part… ¦ Set each side separately… ¦ Ajustar cada lado por separado… ¦ Jede Seite einzeln einstellen… ¦ Regola ogni lato a parte… ¦ Ajustar cada lado à parte… ¦ Ustaw każdy bok osobno… ¦ Elke zijde apart instellen…
+Épaisseur du trait ({c}) ¦ Line thickness ({c}) ¦ Grosor de la línea ({c}) ¦ Linienstärke ({c}) ¦ Spessore della linea ({c}) ¦ Espessura da linha ({c}) ¦ Grubość linii ({c}) ¦ Lijndikte ({c})
+Les coins ¦ The corners ¦ Las esquinas ¦ Die Ecken ¦ Gli angoli ¦ Os cantos ¦ Narożniki ¦ De hoeken
+Tous les coins pareils ¦ All corners the same ¦ Todas las esquinas iguales ¦ Alle Ecken gleich ¦ Tutti gli angoli uguali ¦ Todos os cantos iguais ¦ Wszystkie narożniki takie same ¦ Alle hoeken gelijk
+Régler chaque coin à part… ¦ Set each corner separately… ¦ Ajustar cada esquina por separado… ¦ Jede Ecke einzeln einstellen… ¦ Regola ogni angolo a parte… ¦ Ajustar cada canto à parte… ¦ Ustaw każdy narożnik osobno… ¦ Elke hoek apart instellen…
+L’ombre ¦ The shadow ¦ La sombra ¦ Der Schatten ¦ L’ombra ¦ A sombra ¦ Cień ¦ De schaduw
+＋ Une autre ombre ¦ ＋ Another shadow ¦ ＋ Otra sombra ¦ ＋ Noch ein Schatten ¦ ＋ Un’altra ombra ¦ ＋ Outra sombra ¦ ＋ Kolejny cień ¦ ＋ Nog een schaduw
+Le bloc n’a pas d’ombre. ¦ The block has no shadow. ¦ El bloque no tiene sombra. ¦ Der Block hat keinen Schatten. ¦ Il blocco non ha ombra. ¦ O bloco não tem sombra. ¦ Blok nie ma cienia. ¦ Het blok heeft geen schaduw.
+L’ombre de l’app (ou celle de « Cadres de l’app »). ¦ The app’s shadow (or the one from “App frames”). ¦ La sombra de la app (o la de «Marcos de la app»). ¦ Der Schatten der App (oder der aus „Rahmen der App“). ¦ L’ombra dell’app (o quella di «Cornici dell’app»). ¦ A sombra da app (ou a de «Molduras da app»). ¦ Cień aplikacji (albo ten z „Ramek aplikacji”). ¦ De schaduw van de app (of die van ‘Kaders van de app’).
+Rien de réglé : le bloc reste comme avant. ¦ Nothing set: the block stays as before. ¦ Nada ajustado: el bloque queda como antes. ¦ Nichts eingestellt: Der Block bleibt wie vorher. ¦ Niente regolato: il blocco resta come prima. ¦ Nada ajustado: o bloco fica como antes. ¦ Nic nie ustawiono: blok zostaje jak wcześniej. ¦ Niets ingesteld: het blok blijft zoals eerst.
+Ton réglage : {s} ¦ Your setting: {s} ¦ Tu ajuste: {s} ¦ Deine Einstellung: {s} ¦ La tua impostazione: {s} ¦ O teu ajuste: {s} ¦ Twoje ustawienie: {s} ¦ Jouw instelling: {s}
+Cadres de l’app ¦ App frames ¦ Marcos de la app ¦ Rahmen der App ¦ Cornici dell’app ¦ Molduras da app ¦ Ramki aplikacji ¦ Kaders van de app
+Le trait, les coins et l’ombre de tous les cadres de l’app, puis, si tu veux, de chaque famille de cadres. Un bloc réglé avec son 🖌 garde son propre cadre. ¦ The line, corners and shadow of every frame in the app, then, if you like, of each family of frames. A block set with its 🖌 keeps its own frame. ¦ La línea, las esquinas y la sombra de todos los marcos de la app y, si quieres, de cada familia de marcos. Un bloque ajustado con su 🖌 conserva su propio marco. ¦ Linie, Ecken und Schatten aller Rahmen der App, dann, wenn du willst, jeder Rahmenfamilie. Ein mit seinem 🖌 eingestellter Block behält seinen eigenen Rahmen. ¦ La linea, gli angoli e l’ombra di tutte le cornici dell’app, poi, se vuoi, di ogni famiglia di cornici. Un blocco regolato con il suo 🖌 tiene la sua cornice. ¦ A linha, os cantos e a sombra de todas as molduras da app e, se quiseres, de cada família de molduras. Um bloco ajustado com o seu 🖌 mantém a sua moldura. ¦ Linia, narożniki i cień wszystkich ramek aplikacji, a jeśli chcesz, każdej rodziny ramek. Blok ustawiony swoim 🖌 zachowuje własną ramkę. ¦ De lijn, hoeken en schaduw van alle kaders van de app, en als je wilt van elke soort kader. Een blok dat met zijn 🖌 is ingesteld houdt zijn eigen kader.
+Les blocs des fiches et du tableau de bord. ¦ The blocks of sheets and of the dashboard. ¦ Los bloques de las fichas y del panel. ¦ Die Blöcke der Blätter und des Dashboards. ¦ I blocchi delle schede e della dashboard. ¦ Os blocos das fichas e do painel. ¦ Bloki kart i pulpitu. ¦ De blokken van de fiches en het dashboard.
+Un bouton ¦ A button ¦ Un botón ¦ Eine Schaltfläche ¦ Un pulsante ¦ Um botão ¦ Przycisk ¦ Een knop
+Un champ ¦ A field ¦ Un campo ¦ Ein Feld ¦ Un campo ¦ Um campo ¦ Pole ¦ Een veld
+Onglet ¦ Tab ¦ Pestaña ¦ Reiter ¦ Scheda ¦ Separador ¦ Karta ¦ Tabblad
+Les fenêtres qui s’ouvrent par-dessus. ¦ The windows that open on top. ¦ Las ventanas que se abren encima. ¦ Die Fenster, die sich darüber öffnen. ¦ Le finestre che si aprono sopra. ¦ As janelas que abrem por cima. ¦ Okna, które otwierają się na wierzchu. ¦ De vensters die erboven openen.
+Un menu ¦ A menu ¦ Un menú ¦ Ein Menü ¦ Un menu ¦ Um menu ¦ Menu ¦ Een menu
+Un autre choix ¦ Another choice ¦ Otra opción ¦ Eine andere Wahl ¦ Un’altra scelta ¦ Outra opção ¦ Inny wybór ¦ Een andere keuze
+Un élément de liste ¦ A list item ¦ Un elemento de lista ¦ Ein Listeneintrag ¦ Un elemento di elenco ¦ Um item de lista ¦ Element listy ¦ Een lijstitem
+Comme les cadres ¦ Like the frames ¦ Como los marcos ¦ Wie die Rahmen ¦ Come le cornici ¦ Como as molduras ¦ Jak ramki ¦ Zoals de kaders
+Régler… ¦ Set… ¦ Ajustar… ¦ Einstellen… ¦ Regola… ¦ Ajustar… ¦ Ustaw… ¦ Instellen…
+Cadres de l’app changés ¦ App frames changed ¦ Marcos de la app cambiados ¦ Rahmen der App geändert ¦ Cornici dell’app cambiate ¦ Molduras da app alteradas ¦ Ramki aplikacji zmienione ¦ Kaders van de app gewijzigd
+Cadres de l’app remis comme avant ¦ App frames back to how they were ¦ Marcos de la app como antes ¦ Rahmen der App wie vorher ¦ Cornici dell’app come prima ¦ Molduras da app como antes ¦ Ramki aplikacji jak wcześniej ¦ Kaders van de app zoals eerst
+Double ¦ Double ¦ Doble ¦ Doppelt ¦ Doppia ¦ Dupla ¦ Podwójna ¦ Dubbel
+Creusé ¦ Grooved ¦ Hundido ¦ Vertieft ¦ Scavato ¦ Cavado ¦ Wklęsła ¦ Gegroefd
+En relief ¦ Ridged ¦ En relieve ¦ Erhaben ¦ In rilievo ¦ Em relevo ¦ Wypukła ¦ Verhoogd
+Enfoncé ¦ Inset ¦ Hundido hacia dentro ¦ Eingedrückt ¦ Incassato ¦ Afundado ¦ Wciśnięta ¦ Ingedrukt
+Bombé ¦ Outset ¦ Abombado ¦ Herausgewölbt ¦ Sporgente ¦ Saliente ¦ Wysunięta ¦ Uitstekend
+Haut gauche ¦ Top left ¦ Arriba izquierda ¦ Oben links ¦ In alto a sinistra ¦ Cima esquerda ¦ Lewy górny ¦ Linksboven
+Haut droit ¦ Top right ¦ Arriba derecha ¦ Oben rechts ¦ In alto a destra ¦ Cima direita ¦ Prawy górny ¦ Rechtsboven
+Bas droit ¦ Bottom right ¦ Abajo derecha ¦ Unten rechts ¦ In basso a destra ¦ Baixo direita ¦ Prawy dolny ¦ Rechtsonder
+Bas gauche ¦ Bottom left ¦ Abajo izquierda ¦ Unten links ¦ In basso a sinistra ¦ Baixo esquerda ¦ Lewy dolny ¦ Linksonder
+Décalage horizontal (X) ¦ Horizontal offset (X) ¦ Desplazamiento horizontal (X) ¦ Horizontaler Versatz (X) ¦ Spostamento orizzontale (X) ¦ Deslocamento horizontal (X) ¦ Przesunięcie poziome (X) ¦ Horizontale verschuiving (X)
+Décalage vertical (Y) ¦ Vertical offset (Y) ¦ Desplazamiento vertical (Y) ¦ Vertikaler Versatz (Y) ¦ Spostamento verticale (Y) ¦ Deslocamento vertical (Y) ¦ Przesunięcie pionowe (Y) ¦ Verticale verschuiving (Y)
+Décalée de l’app ¦ App offset ¦ Desplazada de la app ¦ Versetzt wie die App ¦ Spostata dell’app ¦ Deslocada da app ¦ Przesunięty jak w aplikacji ¦ Verschoven zoals de app
+Douce ¦ Soft ¦ Suave ¦ Weich ¦ Morbida ¦ Suave ¦ Miękki ¦ Zacht
+Portée longue ¦ Long cast ¦ Larga ¦ Lang ¦ Lunga ¦ Longa ¦ Długi ¦ Lang
+Nette, sans flou ¦ Sharp, no blur ¦ Nítida, sin desenfoque ¦ Scharf, ohne Unschärfe ¦ Netta, senza sfocatura ¦ Nítida, sem desfoque ¦ Ostry, bez rozmycia ¦ Scherp, zonder vervaging
+Lueur ¦ Glow ¦ Resplandor ¦ Leuchten ¦ Bagliore ¦ Brilho ¦ Poświata ¦ Gloed
+Creusée (intérieure) ¦ Sunken (inner) ¦ Hundida (interior) ¦ Vertieft (innen) ¦ Incavata (interna) ¦ Afundada (interior) ¦ Wklęsły (wewnętrzny) ¦ Verzonken (binnen)
+Sur mesure ¦ Custom ¦ A medida ¦ Eigene ¦ Su misura ¦ Personalizada ¦ Własny ¦ Eigen
+Tous les cadres ¦ All frames ¦ Todos los marcos ¦ Alle Rahmen ¦ Tutte le cornici ¦ Todas as molduras ¦ Wszystkie ramki ¦ Alle kaders
+Cartes et blocs ¦ Cards and blocks ¦ Tarjetas y bloques ¦ Karten und Blöcke ¦ Schede e blocchi ¦ Cartões e blocos ¦ Karty i bloki ¦ Kaarten en blokken
+Boutons ¦ Buttons ¦ Botones ¦ Schaltflächen ¦ Pulsanti ¦ Botões ¦ Przyciski ¦ Knoppen
+Champs à remplir ¦ Fields to fill in ¦ Campos para rellenar ¦ Eingabefelder ¦ Campi da compilare ¦ Campos para preencher ¦ Pola do wypełnienia ¦ Invulvelden
+Fenêtres ¦ Windows ¦ Ventanas ¦ Fenster ¦ Finestre ¦ Janelas ¦ Okna ¦ Vensters
+Menus ¦ Menus ¦ Menús ¦ Menüs ¦ Menu ¦ Menus ¦ Menu ¦ Menu’s
+Éléments des listes ¦ List items ¦ Elementos de las listas ¦ Listeneinträge ¦ Elementi degli elenchi ¦ Itens das listas ¦ Elementy list ¦ Lijstitems
+Onglets et choix ¦ Tabs and choices ¦ Pestañas y opciones ¦ Reiter und Auswahl ¦ Schede e scelte ¦ Separadores e opções ¦ Karty i wybory ¦ Tabbladen en keuzes
