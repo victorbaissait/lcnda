@@ -207,7 +207,8 @@ def flag_part_queries(part):
 #   Gardés : ceux dont la première date va jusqu'à 1990, et ceux sans date (sauf quand leur constructeur, P176, est né après 1990 : un
 #   modèle ne peut pas être plus vieux que sa marque) ; « pas avant » = la plus ancienne de ces dates (rien quand il n'y en a pas : rien
 #   d'inventé), « pas après » = fin (P576, P2669 arrêt, P730 retrait, P582). Le lieu montré : le constructeur ; le pays : le sien.
-#   En deux temps (TwoStep) : le cœur (élément, image, dates : 2 à 10 s) puis les noms, constructeurs et pays par paquets de 400.
+#   En deux temps (TwoStep) : le cœur (élément, image, première date : ≈ 20 s pour les automobiles) puis les noms, constructeurs, pays et
+#   fin par paquets de 400.
 #   Mesuré (décembre 2026, éléments avec image ; avant le tri des licences) : automobiles 8 705 (8 856 fichiers), motos 1 910,
 #   camions 686 (+ 554 sortes), autobus 912 (+ 1 090 sortes), tracteurs 609 (+ 159 sortes), tramways 598 (+ 570 sortes), vélos 12 (+ 99
 #   sortes), locomotives datées jusqu'à 1990 2 693, avions 1 769, classes de navires 1 454 (+ 2 072 sortes de bateaux et navires).
@@ -226,11 +227,10 @@ def q_models(classes, dated=False, maker_after=True, limit=30000, cc='(wdt:P176/
     when = (f'?x {VEH_FROM} ?from . FILTER(YEAR(?from) <= {VEH_YEAR})' if dated
             else f'OPTIONAL {{ ?x {VEH_FROM} ?from }} FILTER(!BOUND(?from) || YEAR(?from) <= {VEH_YEAR})')
     young = f' FILTER NOT EXISTS {{ ?x wdt:P176/wdt:P571 ?mf . FILTER(YEAR(?mf) > {VEH_YEAR}) }}' if maker_after else ''
-    # dans l'ordre écrit (hint:optimizer "None") : sans lui, le service partait des dates ou des constructeurs et dépassait 60 s (504)
-    core = (f'SELECT ?x ?img ?from ?to WHERE {{ hint:Query hint:optimizer "None" . VALUES ?k {{ {vals} }} ?x wdt:P31 ?k ; wdt:P18 ?img . {when}{young} '
-            f'OPTIONAL {{ ?x {VEH_TO} ?to }} }} LIMIT {limit}')
-    enrich = ('SELECT ?x ?xLabel ?xDescription ?place ?placeLabel ?cc WHERE { VALUES ?x { {values} } OPTIONAL { ?x wdt:P176 ?place } '
-              'OPTIONAL { ?x ' + cc + ' ?cc } ' + LABELS + ' }')
+    # la fin (?to) est lue avec les noms : dans le cœur, elle le faisait passer de 18 s à plus de 60 s (504)
+    core = f'SELECT ?x ?img ?from WHERE {{ VALUES ?k {{ {vals} }} ?x wdt:P31 ?k ; wdt:P18 ?img . {when}{young} }} LIMIT {limit}'
+    enrich = ('SELECT ?x ?xLabel ?xDescription ?place ?placeLabel ?cc ?to WHERE { VALUES ?x { {values} } OPTIONAL { ?x wdt:P176 ?place } '
+              'OPTIONAL { ?x ' + cc + ' ?cc } OPTIONAL { ?x ' + VEH_TO + ' ?to } ' + LABELS + ' }')
     return TwoStep(core, enrich, chunk=chunk)
 
 

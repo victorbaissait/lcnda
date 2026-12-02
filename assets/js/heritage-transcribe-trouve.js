@@ -308,7 +308,8 @@
         const a = STATES.get(fromText); if (!a || fromText === toText) return;
         const b = stateFor(toText), mk = k => { const [x, f] = String(k).split(':'); const y = /^r\d+$/.test(x) ? map[x] : x; return y ? (f ? `${y}:${f}` : y) : null; };
         a.off.forEach(k => { const y = mk(k); if (y) b.off.add(y); }); a.unchecked.forEach(k => { const y = mk(k); if (y) b.unchecked.add(y); }); a.open.forEach(k => b.open.add(k));
-        if (a.aiFound && !b.aiFound) { b.aiFound = a.aiFound; b.ai = a.ai?.state === 'done' ? a.ai : b.ai; } b.autoTried = b.autoTried || a.autoTried;
+        if (a.aiFound && !b.aiFound) b.aiFound = a.aiFound; // les propositions de l'IA restent (marquées 🔍 IA) ; « Repérer avec l'IA » relit le nouveau texte si on veut
+        b.autoTried = b.autoTried || a.autoTried;
     }
     ext.txTrouve = {mount, selection, prefs, openPrefs, PREF_KEY, carry};
 })();
