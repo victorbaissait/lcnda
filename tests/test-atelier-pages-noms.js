@@ -312,6 +312,16 @@ echo json_encode(['ok' => 1, 'clean' => txpn_clean_extra(['noms' => [
             await p.evaluate(v => { const a = document.querySelector('dialog.h-tx-dlg [data-tx-body]'); a.value = v; a.dispatchEvent(new Event('input', {bubbles: true})); }, P1 + '\n' + MK(2) + '\n' + P2);
             await save(); await closeAct(); await openAct(2);
             assert.equal(await body(), P1 + '\n' + MK(2) + '\n' + P2, 'supprimé à la main : il ne revient plus');
+            // une ANCIENNE LECTURE de la page 2, d'autres mots (rien de commun avec le texte) : reprise une fois, effacée, enregistrée, quittée, rouverte → partie
+            const OLD = 'Fest garçon Charpentier, âgé de vingt-un ans au plus,\nCorby aussi charpentier, âgé de 22 ans, D’infest ſ';
+            await p.evaluate(v => window.LCNDA_APP.api('save_media_transcription', {}, {method: 'POST', body: {media_id: 4, transcription: v}}), OLD);
+            await closeAct(); await openAct(2);
+            assert.equal(await body(), P1 + '\n' + MK(2) + '\n' + P2 + '\n———\n' + OLD, 'reprise une fois (rien n’est perdu)');
+            await p.evaluate(v => { const a = document.querySelector('dialog.h-tx-dlg [data-tx-body]'); a.value = v; a.dispatchEvent(new Event('input', {bubbles: true})); }, P1 + '\n' + MK(2) + '\n' + P2);
+            await save(); await closeAct(); await openAct(2);
+            assert.equal(await body(), P1 + '\n' + MK(2) + '\n' + P2, 'effacée, enregistrée, quittée, rouverte : elle ne revient plus');
+            await closeAct(); await openAct(2);
+            assert.equal(await body(), P1 + '\n' + MK(2) + '\n' + P2, 'ni la fois d’après');
             await closeAct();
         });
 
