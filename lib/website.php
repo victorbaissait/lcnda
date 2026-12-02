@@ -280,6 +280,7 @@ function website_check(mixed $data): array
         while (isset($slugs[$slug])) { $slug = $base . '-' . $k++; }
         $slugs[$slug] = true;
         $ext = ($p['ext'] ?? '') === 'php' ? 'php' : 'html';
+        $html = website_cadre_attrs($html); // 🖌 data-cadre d'un bloc : validé (cadre_clean), écrit toujours de la même façon
         $pages[] = ['id' => $id, 'name' => $name, 'slug' => $slug, 'ext' => $ext, 'html' => $ext === 'php' ? website_defuse_php($html, $removed) : website_defuse($html, $removed),
             'title' => mb_substr(safe_text($p['title'] ?? ''), 0, 160), 'desc' => mb_substr(safe_text($p['desc'] ?? ''), 0, 300)];
     }
@@ -322,6 +323,7 @@ function website_check(mixed $data): array
     $theme = ['primary' => website_color($t['primary'] ?? '', '#7a2a2a'), 'accent' => website_color($t['accent'] ?? '', '#c8a45c'), 'bg' => website_color($t['bg'] ?? '', '#fbf8f3'),
         'text' => website_color($t['text'] ?? '', '#2b2420'), 'font' => website_font($t['font'] ?? '', 'Georgia'), 'headFont' => website_font($t['headFont'] ?? '', 'Georgia'),
         'width' => (int) $num($t['width'] ?? 1100, 480, 2400, 1100), 'radius' => (int) $num($t['radius'] ?? 8, 0, 60, 8), 'size' => (int) $num($t['size'] ?? 17, 11, 28, 17)];
+    if ($cadreAll = cadre_clean($t['cadre'] ?? null)) { $theme['cadre'] = $cadreAll; } // 🖌 le cadre de tous les blocs de la généalogie (lib/cadres.php)
     $s = is_array($data['settings'] ?? null) ? $data['settings'] : [];
     $settings = ['lang' => is_string($s['lang'] ?? null) && preg_match('/^[a-z]{2}(-[A-Z]{2})?$/', $s['lang']) ? $s['lang'] : 'fr',
         'title' => mb_substr(safe_text($s['title'] ?? ''), 0, 120), 'desc' => mb_substr(safe_text($s['desc'] ?? ''), 0, 300),
@@ -1049,10 +1051,39 @@ function website_document(array $site, int $idx, string $body, ?string $css, ?st
     return $h . $xj . "</body>\n</html>\n";
 }
 
-/** La feuille complète : couleurs et polices, blocs de la généalogie, puis celle de la personne */
+/** 🖌 L'attribut data-cadre="bw:5;bc:rouge;br:12" d'un bloc (le cadre choisi dans l'éditeur) : validé par cadre_clean, réécrit
+ *  de la même façon (la feuille le retrouve par [data-cadre="…"]) ; vide ou faux : retiré. */
+function website_cadre_attrs(string $html): string
+{
+    if (stripos($html, 'data-cadre') === false) { return $html; }
+    return (string) preg_replace_callback('#\sdata-cadre\s*=\s*("([^"]*)"|\'([^\']*)\'|([^\s>]+))#i', static function ($m) {
+        $v = cadre_to_attr(cadre_from_attr(html_entity_decode(($m[2] ?? '') !== '' ? $m[2] : (($m[3] ?? '') !== '' ? $m[3] : ($m[4] ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+        return $v === '' ? '' : ' data-cadre="' . $v . '"';
+    }, $html);
+}
+
+/** 🖌 Les cadres des blocs : celui de tous les blocs (thème), puis celui de chaque bloc ([data-cadre="…"]), en CSS simple */
+function website_cadres_css(array $site): string
+{
+    $all = cadre_clean($site['theme']['cadre'] ?? null); $out = [];
+    if ($all) { $out[] = '[data-lc-block]{' . cadre_inline($all, true) . '}'; }
+    $seen = [];
+    foreach ($site['pages'] ?? [] as $p) {
+        if (!preg_match_all('#\sdata-cadre\s*=\s*"([^"]{1,200})"#i', (string) ($p['html'] ?? ''), $mm)) { continue; }
+        foreach ($mm[1] as $raw) {
+            $st = cadre_from_attr($raw); $a = cadre_to_attr($st);
+            if ($a === '' || isset($seen[$a])) { continue; }
+            $seen[$a] = true;
+            $out[] = '[data-lc-block][data-cadre="' . $a . '"]{' . cadre_inline(array_merge($all, $st), true) . '}';
+        }
+    }
+    return $out ? "/* 🖌 Cadres des blocs (LCNDA) */\n" . implode("\n", $out) . "\n" : '';
+}
+
+/** La feuille complète : couleurs et polices, blocs de la généalogie (et leurs cadres), puis celle de la personne */
 function website_full_css(array $site): string
 {
-    return website_theme_css($site['theme']) . "\n" . website_blocks_css() . "\n\n/* Ta feuille de styles */\n" . $site['css'];
+    return website_theme_css($site['theme']) . "\n" . website_blocks_css() . "\n" . website_cadres_css($site) . "\n/* Ta feuille de styles */\n" . $site['css'];
 }
 
 /** Le site enregistré, relu et revérifié (comme à l'enregistrement) */

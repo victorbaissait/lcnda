@@ -580,7 +580,7 @@
                 const S1 = k === 'pf_frise' && view !== 'all' ? {...S0, label: 'Frise de carrière'} : S0; return blockHtml(C, k, S1, cfg.widths[k] || S0.w, owner[k], r, lisOf(C, cfg, k, owner[k])); }).join('');
             const single = PF.keysOf(st).length === 1;
             body.innerHTML = `<div class="ar-page pf-page">${view === 'all' ? heroAll(C, view) : single ? heroOne(C, view, st.readonly ? '' : '<button type="button" class="pf-b is-add pf-addone" data-pf-choose title="Cocher un autre profil (artiste, sportif, élu…)">＋ profil</button>') : bar() + heroOne(C, view)}<div class="ar-blocks">${secs || `<p class="muted">Toutes les sections sont cachées : « ⚙️ Organiser la page ».</p>`}</div>${view === 'all' ? '<p class="pf-note">« Tout mélangé » : les sections de tous ses profils, dans l’ordre que tu choisis (⚙️ Organiser la page). Le liseré de couleur dit de quel profil vient la section ; les blocs communs restent toujours visibles.</p>' : ''}</div>`;
-            ART.pageCadres?.(C, body.querySelector('.ar-blocks'), view === 'all' ? ['ppage'] : ['pfpages', view]); // 🖌 (heritage-artist-page.js)
+            ART.pageCadres?.(C, body.querySelector?.('.ar-blocks'), view === 'all' ? ['ppage'] : ['pfpages', view]); // 🖌 (heritage-artist-page.js)
         }
         body.onclick = async e => {
             const t = e.target.closest('button'); if (!t) return;

@@ -1043,10 +1043,7 @@
     /* ═════════ « Graphique » : des points de départ tout prêts pour « Depuis l'app » ═════════ */
     const PRESETS = {
         flagmap: [['Le pays d’origine le plus fréquent (toute ma base)', {'[data-cq="mode"]': '', '[data-cq="pop"]': 'all'}], ['Le pays d’origine de mes ancêtres', {'[data-cq="mode"]': '', '[data-cq="pop"]': 'anc'}],
-            ['Le drapeau de chaque zone', {'[data-cq="mode"]': 'own'}], ['À la main, en partant de mes données', {'[data-cq="mode"]': 'hand', '[data-cq="pop"]': 'all'}],
-            // « Qui est compté » : une mesure du catalogue commun (heritage-diagram-options.js, wirePeople)
-            ['Le pays d’origine des hommes', {'[data-cq="mode"]': '', '[data-cq="pop"]': 'all', '@what': 'p_men'}], ['Le pays d’origine des femmes', {'[data-cq="mode"]': '', '[data-cq="pop"]': 'all', '@what': 'p_women'}],
-            ['Le pays d’origine des arrivants (nés ailleurs)', {'[data-cq="mode"]': '', '[data-cq="pop"]': 'all', '@what': 'mv_arr'}], ['Le pays d’origine de mes ancêtres côté mère', {'[data-cq="mode"]': '', '[data-cq="pop"]': 'all', '@what': 'p_mat'}]],
+            ['Le drapeau de chaque zone', {'[data-cq="mode"]': 'own'}], ['À la main, en partant de mes données', {'[data-cq="mode"]': 'hand', '[data-cq="pop"]': 'all'}]], // + ceux de « Qui est compté » : heritage-diagram-graphique.js (MORE)
         gpstrack: [['Importer un fichier GPS (GPX, KML, FIT…)', {'[data-cq="src"]': 'file'}], ['L’itinéraire d’une vie (la personne de départ)', {'[data-cq="src"]': 'life'}],
             ['Les lieux de la famille et leurs coordonnées GPS', {'[data-cq="src"]': 'places', '[data-cq="pop"]': 'all'}], ['Des coordonnées tapées ou collées', {'[data-cq="src"]': 'paste'}]]};
     function presets() { const G = ext.diagramGraphique; if (G?.PANELS) Object.entries(PRESETS).forEach(([k, v]) => { if (!G.PANELS[k]) G.PANELS[k] = v; }); }

@@ -1445,7 +1445,7 @@
         const again = () => renderVillage(++st.workspaceToken, key);
         arrangeVillage(ws);
         ws.querySelector('[data-h-village-layout]').addEventListener('click', () => villageLayoutDialog(again));
-        ws.querySelector('[data-h-village-cadreall]')?.addEventListener('click', e => villageCadres(ws.querySelector('.h-village'))?.editAll(e.currentTarget));
+        ws.querySelector('[data-h-village-cadreall]')?.addEventListener('click', e => { const dt = e.currentTarget.closest('details'); dt?.removeAttribute('open'); villageCadres(ws.querySelector('.h-village'))?.editAll(dt?.querySelector('summary') || e.currentTarget); });
         const memo = ws.querySelector('[data-h-village-memo]'); let memoT = 0;
         memo?.addEventListener('input', () => { ws.querySelector('[data-h-village-memosaved]').textContent = '…'; clearTimeout(memoT); memoT = setTimeout(async () => {
             try { await api('save_village_memo', {}, {method: 'POST', body: {key, name: v.name, memo: memo.value}}); ws.querySelector('[data-h-village-memosaved]').textContent = '✓ enregistré'; } catch (e) { ws.querySelector('[data-h-village-memosaved]').textContent = '⚠ ' + e.message; }

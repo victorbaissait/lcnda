@@ -512,15 +512,9 @@
     // « Graphique » en tête de « Partir des données » : des points de départ tout prêts (heritage-diagram-graphique.js)
     const PRESETS = {
         dataplan: [['Les ancêtres sur 3 générations (parents, grands-parents)', {'[data-dn3="gens"]': '3'}], ['Les ancêtres sur 4 générations', {'[data-dn3="gens"]': '4'}], ['Les ancêtres sur 5 générations', {'[data-dn3="gens"]': '5'}]],
-        radialstack: [['Mes ancêtres sur 4 générations, côté père et côté mère', {'[data-dn3="gens"]': '4'}], ['Sur 6 générations', {'[data-dn3="gens"]': '6'}], ['Sur 8 générations', {'[data-dn3="gens"]': '8'}],
-            // 🧮 « Compter dans ma base » (le bloc commun, heritage-diagram-options.js countBlock) : un dessin par valeur, un anneau par série
-            ['Naissances par siècle, hommes et femmes', {'@what': 'persons', '@by': 'century', '@series': 'sex'}], ['Métiers, par siècle', {'@what': 'persons', '@by': 'occupation', '@series': 'century', '@limit': '6'}],
-            ['Mes ancêtres par génération, côté père et côté mère', {'@what': 'persons', '@pop': 'anc', '@by': 'generation', '@series': 'branch'}], ['Décès par département, par siècle', {'@what': 'deaths', '@by': 'county', '@series': 'century', '@limit': '6'}]],
+        radialstack: [['Mes ancêtres sur 4 générations, côté père et côté mère', {'[data-dn3="gens"]': '4'}], ['Sur 6 générations', {'[data-dn3="gens"]': '6'}], ['Sur 8 générations', {'[data-dn3="gens"]': '8'}]], // + ceux de « Compter dans ma base » : heritage-diagram-graphique.js (MORE)
         sunhier: [['Les lieux : pays › région › département › commune', {'[data-dn3="h"]': 'places', '[data-dn3="count"]': ''}], ['Les lieux, chaque événement compté', {'[data-dn3="h"]': 'places', '[data-dn3="count"]': 'events'}],
-            ['Les métiers : secteur › métier', {'[data-dn3="h"]': 'trades', '[data-dn3="count"]': ''}], ['Les sources : sorte › dépôt › cote', {'[data-dn3="h"]': 'sources', '[data-dn3="count"]': ''}], ['Les patronymes : initiale › nom › variante', {'[data-dn3="h"]': 'names', '[data-dn3="count"]': ''}],
-            // 🧮 « Compter dans ma base » : « regroupé par » au centre, « séries » autour
-            ['Départements › siècles (naissances)', {'@what': 'births', '@by': 'county', '@series': 'century'}], ['Pays › sexe (personnes)', {'@what': 'persons', '@by': 'country', '@series': 'sex'}],
-            ['Noms de famille › côté père / côté mère (mes ancêtres)', {'@what': 'persons', '@pop': 'anc', '@by': 'last_name', '@series': 'branch'}]],
+            ['Les métiers : secteur › métier', {'[data-dn3="h"]': 'trades', '[data-dn3="count"]': ''}], ['Les sources : sorte › dépôt › cote', {'[data-dn3="h"]': 'sources', '[data-dn3="count"]': ''}], ['Les patronymes : initiale › nom › variante', {'[data-dn3="h"]': 'names', '[data-dn3="count"]': ''}]], // + ceux de « Compter dans ma base » : heritage-diagram-graphique.js (MORE)
     };
     const panels = () => { const P = ext.diagramGraphique?.PANELS; if (!P) return false; Object.entries(PRESETS).forEach(([k, v]) => { if (!P[k]) P[k] = v; }); return true; };
     if (!panels() && typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', panels, {once: true});

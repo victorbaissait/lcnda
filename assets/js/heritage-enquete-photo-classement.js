@@ -56,7 +56,7 @@
         const issueText = i => (i.kind === 'age' ? T('{a} est avant {b}, mais {w} y paraît plus âgé ({x} ans contre {y}).', {a: L(i.a), b: L(i.b), w: i.who ? `« ${i.who} »` : T('l’enfant'), x: i.ageA, y: i.ageB})
             : T('{a} est avant {b}, mais {a} n’est pas d’avant {f} et {b} pas d’après {t}.', {a: L(i.a), b: L(i.b), f: i.from, t: i.to}));
         const rowsHtml = r => { const w = windowsOf(api, list), rows = settings(api).growth || [];
-            return `<ol class="ep3-order" data-c3-list>${order.map((id, k) => { const im = byId(id), win = w[id] || {};
+            return `<ol class="ep3-order" data-c3-list data-dnd-off data-ord-off>${order.map((id, k) => { const im = byId(id), win = w[id] || {};
                 return `<li class="ep3-oi${r.bad.has(id) ? ' is-bad' : ''}" data-c3-id="${esc(id)}" ${api.ro ? '' : 'draggable="true"'}><span class="ep3-grip" aria-hidden="true">${api.ro ? '' : '⠿'}</span><span class="ep3-k">${k + 1}</span>
                     <img src="${esc(api.mediaSrc({filename: im.media.thumbnail || im.media.filename}))}" alt="" loading="lazy"><span class="ep3-ot"><b>${esc(L(id))} · ${esc(im.label || im.media.title || '')}</b>
                     <small class="muted">${esc([win.from != null || win.to != null ? (win.from === win.to ? String(win.from) : T('{a} à {b}', {a: win.from ?? '…', b: win.to ?? '…'})) : T('sans date'), ageOf(id, rows)].filter(Boolean).join(' · '))}</small></span>

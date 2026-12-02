@@ -245,8 +245,8 @@
      *   get() → la table gardée par l'écran {clé: style, __all: style} ; set(table) → l'enregistre (peut être une promesse ;
      *   appelé un peu après chaque changement, et tout de suite à la fermeture du panneau) ;
      *   name(el) → le nom du bloc ; ro() → vrai en consultation (le style se voit, les outils non ; par défaut : body.is-kiosk) ;
-     *   host(el) → où mettre le 🖌 (par défaut : en coin, sur le bloc) ; after() → redessiner l'écran après ↶ ou « Pour tous » ;
-     *   allTitle : « tous les blocs de la page » ; head : false si les blocs n'ont pas d'en-tête. */
+     *   host(el) → où mettre le 🖌 (rien : en coin, sur le bloc) ; after() → redessiner l'écran après ↶ ou « Pour tous » ;
+     *   allTitle : « tous les blocs de la page » ; head : false si les blocs n'ont pas d'en-tête ; apply : false si l'écran pose le style lui-même. */
     function blocks(o) {
         const rootEl = () => (typeof o.root === 'function' ? o.root() : o.root);
         const ro = () => (o.ro ? !!o.ro() : document.body.classList.contains('is-kiosk'));
@@ -269,13 +269,13 @@
             const m = map(), noTools = ro();
             els().forEach(el => {
                 const k = keyOf(el); if (!k) return;
-                apply(el, merge(m.__all, m[k]));
-                const h = o.host ? o.host(el) : el;
-                const b = h ? [...h.children].find(x => x.matches?.('[data-cadre-block]')) : null;
+                if (o.apply !== false) apply(el, merge(m.__all, m[k])); // (apply: false : l'écran pose lui-même le style, ex. en CSS simple)
+                const h = (o.host && o.host(el)) || el, float = h === el; // host(el) vide : en coin, comme sans host
+                const b = [...h.children].find(x => x.matches?.('[data-cadre-block]'));
                 if (noTools) { b?.remove(); return; }
-                if (b || !h) return;
-                h.insertAdjacentHTML('beforeend', buttonHtml(`data-cadre-block="${esc(k)}"`, {title: T('Cadre…'), cls: `icon-button small${o.host ? '' : ' cadre-float'}`}));
-                if (!o.host && getComputedStyle(el).position === 'static') el.classList.add('has-cadre-float');
+                if (b) return;
+                h.insertAdjacentHTML('beforeend', buttonHtml(`data-cadre-block="${esc(k)}"`, {title: T('Cadre…'), cls: `icon-button small${float ? ' cadre-float' : ''}`}));
+                if (float && getComputedStyle(el).position === 'static') el.classList.add('has-cadre-float');
             });
             const r = rootEl();
             if (r) { r.__cadreCtl = ctl; if (!r.__cadreBound) { r.__cadreBound = true; r.addEventListener('click', e => { const b = e.target.closest?.('[data-cadre-block]'); if (!b || !r.contains(b) || !r.__cadreCtl) return; e.preventDefault(); e.stopPropagation(); r.__cadreCtl.edit(b.dataset.cadreBlock, b); }, true); } }

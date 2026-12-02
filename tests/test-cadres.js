@@ -10,6 +10,9 @@
  *       📒 Fiches (blocs, « Cadre autour de la section » oui puis non, « Pour tous les blocs de cette page », impression / page web) ;
  *       🗂 fiche d'une personne (un bloc par le ⋯ de sa section, section encadrée oui puis non) ;
  *       🏠 tableau de bord (⋯ d'un widget, tous les widgets de la page) ; 🧩 widgets de l'Atelier ; 📘 livret de famille (🎨 Apparence) ;
+ *       🐾 Suivi des animaux (son ⋯ à lui) ; 🏘 fiche d'un village (chaque partie, toutes, « Organiser la fiche » les garde) ;
+ *       🎨 page d'artiste et 🧩 page de profils (réglages enregistrés, serveur) ; 🧱 Éditeur de widgets (le widget, ses parties, le tableau de bord) ;
+ *       🌐 Mon site web (data-cadre d'un bloc, tous les blocs ; aperçu, export / publication) ; 📊 Mes rapports (en-tête, groupes, total ; impression) ;
  *     mode consultation : le style se voit, pas les outils ; 390 px en sombre : le panneau tient dans l'écran, rien ne déborde ;
  *     aucune erreur JavaScript.
  */
@@ -55,6 +58,14 @@ const EVIL = 'red;background:url(https://example.org/x.png)';
         assert.strictEqual(C.label({}), 'Comme avant'); assert.match(C.label({bw: 3, br: 8}), /trait 3 px · coins 8 px/);
         assert.deepStrictEqual(J(C.merge({bw: 2, bc: 'bleu'}, {bc: 'rouge'})), {bw: 2, bc: 'rouge'});
     });
+    await t('toAttr / fromAttr (data-cadre de Mon site web) ; cleanMap', () => {
+        assert.strictEqual(C.toAttr({br: 12, bc: 'rouge', bw: 5, x: 1}), 'bw:5;bc:rouge;br:12', 'toujours dans le même ordre');
+        assert.deepStrictEqual(J(C.fromAttr('bw:5;bc:rouge;br:12;bs:dashed')), {bw: 5, bc: 'rouge', br: 12, bs: 'dashed'});
+        assert.deepStrictEqual(J(C.fromAttr(`bw:3;bc:${EVIL}`)), {bw: 3}, 'la couleur malveillante est jetée');
+        assert.deepStrictEqual(J(C.fromAttr('<b>')), {}); assert.strictEqual(C.toAttr({bc: EVIL}), '');
+        assert.deepStrictEqual(J(C.cleanMap({church: {bw: 2, bc: EVIL}, __all: {br: 4}, 'bad key;': {bw: 1}, vide: {bc: 'url(x)'}})), {church: {bw: 2}, __all: {br: 4}});
+        assert.deepStrictEqual(J(C.cleanMap([{bw: 2}])), {}); assert.deepStrictEqual(J(C.cleanMap(null)), {});
+    });
 
     const php = findPhp([devBundledPhp()]) || 'php';
     await t('serveur : cadre_clean, bloc et intertitre d’une fiche, apparence d’un livret', () => {
@@ -88,6 +99,45 @@ echo json_encode([
         assert.deepStrictEqual(j.bk.cadres, {marriage: {bw: 3}}); assert.deepStrictEqual(j.bk.cadre_all, {br: 6});
     });
 
+    await t('serveur : cadre_clean_any, data-cadre, CSS simple ; réglages des pages (art), Mon site web, widgets à soi, rapports', () => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-cadres2-'));
+        fs.mkdirSync(path.join(dir, 'media'));
+        const env = {...process.env, GENEALOGY_DATA_DIR: dir, GENEALOGY_MEDIA_DIR: path.join(dir, 'media'), GENEALOGY_SKIP_REFERENCE: '1', EVIL};
+        const r = spawnSync(php, [...phpRuntimeArgs(php), '-r', String.raw`
+require 'lib/paths.php';
+$p0 = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p0->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p0 = null;
+require 'lib/bootstrap.php'; require_once 'lib/art_engine.php'; require_once 'lib/graphs.php'; require_once 'lib/rapports_traitements.php';
+$e = getenv('EVIL');
+$site = website_check(['pages' => [['html' => '<div data-lc-block="person" data-person="1" data-cadre="br:12;bc:rouge;bw:5"></div><div data-lc-block="tree" data-person="1" data-cadre="bw:3;bc:' . $e . '"></div><p data-cadre="xx">x</p>']], 'theme' => ['cadre' => ['br' => 6, 'bc' => $e]]])[0];
+echo json_encode([
+  'any' => cadre_clean_any(['church' => ['bw' => 2, 'bc' => $e], '__all' => ['br' => 4], 'bad key;' => ['bw' => 1], 'vide' => ['bc' => 'url(x)']]),
+  'attr' => [cadre_to_attr(['br' => 12, 'bc' => 'rouge', 'bw' => 5]), cadre_from_attr('bw:3;bc:' . $e), cadre_from_attr('bw:5;bc:rouge;br:12;bs:dashed')],
+  'inline' => [cadre_inline(['bw' => 2, 'bc' => 'bleu', 'br' => 6]), cadre_inline(['bc' => $e]), cadre_inline(['bw' => 5, 'bc' => 'rouge', 'br' => 12], true)],
+  'art' => art_settings_cadres(['page' => ['cadres' => ['bio' => ['bw' => 3, 'bc' => $e], 'x;' => ['bw' => 1]], 'order' => ['bio']], 'ppage' => ['cadres' => ['__all' => ['bc' => 'url(x)']]], 'pfpages' => ['sport' => ['cadres' => ['pf_frise' => ['br' => '8']]]]]),
+  'site_html' => $site['pages'][0]['html'], 'site_theme' => $site['theme']['cadre'] ?? null, 'site_css' => website_cadres_css($site),
+  'graph' => json_decode(graph_clean_def(['id' => 'cw_essai1', 'kind' => 'text', 'name' => 'Les MAZAUD', 'cadre' => ['bw' => 4, 'bc' => $e], 'cadreAll' => ['bc' => 'url(x)'], 'parts' => [['kind' => 'text', 'cadre' => ['br' => 6, 'bs' => 'solid;x']]]])[5], true),
+  'rt' => rt_report_clean(['source' => 'persons', 'columns' => ['name'], 'layout' => ['title' => 'Les MAZAUD', 'cadres' => ['head' => ['bw' => 3, 'bc' => $e], 'evil' => ['bw' => 2], '__all' => ['br' => 4]]]])['layout'],
+  'rt0' => rt_report_clean(['source' => 'persons', 'columns' => ['name'], 'layout' => ['title' => 'x']])['layout'],
+]);`], {cwd: root, encoding: 'utf8', env});
+        fs.rmSync(dir, {recursive: true, force: true});
+        assert.strictEqual(r.status, 0, r.stderr || r.stdout);
+        const j = JSON.parse(r.stdout.trim().split('\n').pop());
+        assert.deepStrictEqual(j.any, {church: {bw: 2}, __all: {br: 4}});
+        assert.deepStrictEqual(j.attr, ['bw:5;bc:rouge;br:12', {bw: 3}, {bw: 5, bc: 'rouge', br: 12, bs: 'dashed'}]);
+        assert.deepStrictEqual(j.inline, ['border:2px solid #0066cc;border-radius:6px', '', 'border:5px solid #d0182f !important;border-radius:12px !important'], 'les mêmes règles que ext.cadres.inline');
+        assert.deepStrictEqual(j.art.page.cadres, {bio: {bw: 3}}); assert.deepStrictEqual(j.art.page.order, ['bio'], 'le reste des réglages est gardé');
+        assert.strictEqual(j.art.ppage.cadres, undefined, 'rien de valable : rien gardé'); assert.deepStrictEqual(j.art.pfpages.sport.cadres, {pf_frise: {br: 8}});
+        assert.match(j.site_html, /data-lc-block="person" data-person="1" data-cadre="bw:5;bc:rouge;br:12"/, 'data-cadre réécrit dans le même ordre');
+        assert.match(j.site_html, /data-lc-block="tree" data-person="1" data-cadre="bw:3"/, 'la couleur malveillante est jetée');
+        assert.ok(!/example\.org|xx/.test(j.site_html), 'rien de faux ne reste : ' + j.site_html);
+        assert.deepStrictEqual(j.site_theme, {br: 6});
+        assert.match(j.site_css, /\[data-lc-block\]\{border-radius:6px !important\}/);
+        assert.match(j.site_css, /\[data-lc-block\]\[data-cadre="bw:5;bc:rouge;br:12"\]\{border:5px solid #d0182f !important;border-radius:12px !important\}/);
+        assert.match(j.site_css, /\[data-lc-block\]\[data-cadre="bw:3"\]\{border:3px solid #080808 !important;border-radius:6px !important\}/, 'tous les blocs, puis celui-ci');
+        assert.deepStrictEqual(j.graph.cadre, {bw: 4}); assert.strictEqual(j.graph.cadreAll, undefined); assert.deepStrictEqual(j.graph.parts[0].cadre, {br: 6});
+        assert.deepStrictEqual(j.rt.cadres, {head: {bw: 3}, __all: {br: 4}}); assert.strictEqual(j.rt0.cadres, undefined);
+    });
+
     /* ═════════ 2. les fichiers ═════════ */
     await t('index.php : le script et la feuille ; traductions cadres.tsv', () => {
         const idx = read('index.php');
@@ -116,6 +166,8 @@ echo json_encode([
     };
     const closePop = async () => { await p.click('.cadre-pop .cadre-foot [data-cadre-close]'); await p.waitForSelector('.cadre-pop', {state: 'detached'}); await sleep(400); };
     const clickUndo = async () => { const u = p.locator('.toast.undo .ui-toast-btn').last(); await u.waitFor({timeout: 8000}); await u.click(); await sleep(900); };
+    /** le tableau de bord se redessine avec ses données (parfois plus d'une seconde) : on attend que le style soit redevenu celui d'avant */
+    const settle = (sel, base) => p.waitForFunction(([s, w]) => { const el = document.querySelector(s); return el && getComputedStyle(el).borderTopWidth === w; }, [sel, base.w], {timeout: 10000}).catch(() => {});
     const isRed = (s, what) => { assert.ok(s, what + ' : élément introuvable'); assert.strictEqual(s.w, '5px', what + ' : épaisseur'); assert.strictEqual(s.c, RED, what + ' : couleur'); assert.strictEqual(s.r, '12px', what + ' : coins'); };
     const notRed = (s, base, what) => { assert.ok(s, what + ' : élément introuvable'); assert.deepStrictEqual([s.w, s.c, s.r], [base.w, base.c, base.r], what + ' : comme avant'); };
     try {
@@ -281,7 +333,7 @@ echo json_encode([
             await p.click(`${W} [data-dash-more]`); await p.click('.ui-actmenu button:has-text("Cadre…")');
             await setRed(); isRed(await style(W), 'aperçu'); await closePop();
             isRed(await style(W), 'redessiné'); assert.deepStrictEqual(await dashCfg(), {bw: 5, bc: 'rouge', br: 12});
-            await clickUndo(); notRed(await style(W), dbase, '↶'); assert.strictEqual(await dashCfg(), undefined);
+            await clickUndo(); await settle(W, dbase); notRed(await style(W), dbase, '↶'); assert.strictEqual(await dashCfg(), undefined);
             await p.click(`${W} [data-dash-more]`); await p.click('.ui-actmenu button:has-text("Cadre…")'); await setRed(); await closePop();
             await reload(); await toDash(); isRed(await style(W), 'après rechargement');
             await p.click(`${W} [data-dash-more]`); await p.click('.ui-actmenu button:has-text("Cadre…")'); await p.waitForSelector('.cadre-pop'); await p.click('.cadre-pop [data-cadre-reset]'); await closePop();
@@ -292,7 +344,7 @@ echo json_encode([
             await p.click(`${W} [data-dash-more]`); await p.click('.ui-actmenu button:has-text("Cadre de tous les widgets")'); await setRed(); await closePop();
             const all = await p.$$eval('#workspace .dashboard-widget', els => els.map(el => getComputedStyle(el).borderTopWidth));
             assert.ok(all.length > 1 && all.every(w => w === '5px'), all.join(','));
-            await clickUndo(); notRed(await style(W), dbase, '↶ tous');
+            await clickUndo(); await settle(W, dbase); notRed(await style(W), dbase, '↶ tous');
             await p.evaluate(([i, e]) => { const A = window.LCNDA_APP, s = A.dashboardBlockSettings(); s.widgets.find(w => w.id === i).config.cadre = {bc: e, bw: 6}; window.LCNDA_APP.saveDashboardBlockSettings ? window.LCNDA_APP.saveDashboardBlockSettings(s) : null; }, [wid, EVIL]);
             await toDash();
             const st = await p.$eval(W, el => el.getAttribute('style') || '');
@@ -356,6 +408,200 @@ echo json_encode([
             assert.deepStrictEqual(d3.cadres, {marriage: {bw: 2}}, 'la couleur malveillante est jetée');
         });
 
+        /* ── 🐾 Suivi des animaux (son ⋯ à lui) ── */
+        await t('🐾 Suivi des animaux : ⋯ d’un bloc → Cadre… ; gardé (genealogie-suivi-blocks) ; ↶ ; tous les blocs ; consultation sans outils', async () => {
+            const goSuivi = async (tools = true) => { await closeAll(); await p.evaluate(() => window.LCNDA_APP.setModule('suivi')); await p.waitForSelector(`#workspace .sv-page .dashboard-widget${tools ? ' [data-dash-widget-more]' : ''}`, {timeout: 20000}); await sleep(500); };
+            await goSuivi();
+            const id = await p.$eval('#workspace .sv-page .dashboard-widget', el => el.dataset.dashboardWidget), W = `#workspace [data-dashboard-widget="${id}"]`;
+            const sbase = await style(W);
+            const cfg = () => p.evaluate(i => window.LCNDA_APP.dashboardBlockSettings().widgets.find(w => w.id === i)?.config?.cadre, id);
+            const menu = async label => { await p.click(`${W} [data-dash-widget-more]`); await p.click(`.ui-actmenu button:has-text("${label}")`); };
+            await menu('Cadre…'); await setRed(); isRed(await style(W), 'aperçu'); await closePop();
+            isRed(await style(W), 'redessiné'); assert.deepStrictEqual(await cfg(), {bw: 5, bc: 'rouge', br: 12});
+            assert.match(await p.evaluate(() => localStorage.getItem('genealogie-suivi-blocks')), /"cadre":\{"bw":5,"bc":"rouge","br":12\}/, 'gardé avec les blocs du Suivi');
+            assert.ok(!/"rouge"/.test(await p.evaluate(() => localStorage.getItem('genealogie-dashboard-blocks') || '')), 'pas dans le tableau de bord');
+            await clickUndo(); await settle(W, sbase); notRed(await style(W), sbase, '↶'); assert.strictEqual(await cfg(), undefined);
+            await menu('Cadre de tous les widgets de la page'); await setRed(); await closePop();
+            const all = await p.$$eval('#workspace .sv-page .dashboard-widget', els => els.map(el => getComputedStyle(el).borderTopWidth));
+            assert.ok(all.length > 1 && all.every(w => w === '5px'), all.join(','));
+            await clickUndo(); await settle(W, sbase); notRed(await style(W), sbase, '↶ tous');
+            assert.ok(await p.$('#workspace [data-dash-cadreall]'), '« 🖌 Cadre de tous les widgets… » dans le ⋯ de la page');
+            await menu('Cadre…'); await setRed(); await closePop();
+            await reload(); await goSuivi(); isRed(await style(W), 'après rechargement');
+            await p.evaluate(() => document.body.classList.add('is-kiosk')); await goSuivi(false);
+            isRed(await style(W), 'consultation : le cadre se voit');
+            assert.strictEqual(await p.$$eval('#workspace [data-dash-widget-more], #workspace [data-dash-cadreall]', x => x.length), 0, 'consultation : pas d’outils');
+            await p.evaluate(() => document.body.classList.remove('is-kiosk')); await goSuivi();
+            await menu('Cadre…'); await p.waitForSelector('.cadre-pop'); await p.click('.cadre-pop [data-cadre-reset]'); await closePop();
+            notRed(await style(W), sbase, '« Comme avant »'); assert.strictEqual(await cfg(), undefined);
+        });
+
+        /* ── 🏘 Fiche d'un village ── */
+        await t('🏘 Village : 🖌 d’une partie → gardé (genealogie-village-layout), ↶ ; « Organiser la fiche » les garde ; toutes les parties ; malveillant ; consultation', async () => {
+            const openV = async () => { await closeAll(); await p.evaluate(() => { const A = window.LCNDA_APP; A.state.listType = 'villages'; A.state.hVillage = 'n:treignac|corrèze'; A.state.workspaceToken = (A.state.workspaceToken || 0) + 1; A.setModule('listes'); }); await p.waitForSelector('#workspace .h-village-flow > [data-vsec="church"]', {timeout: 20000}); await sleep(900); };
+            const VK = 'genealogie-village-layout', vs = () => p.evaluate(k => JSON.parse(localStorage.getItem(k) || '{}').cadres, VK);
+            await openV();
+            const V = '#workspace .h-village-flow > [data-vsec="church"]', J2 = '#workspace .h-village-flow > [data-vsec="jobs"]';
+            const vbase = await style(V), jbase = await style(J2);
+            assert.ok(await p.$(`${V} > [data-cadre-block="church"]`), '🖌 en coin de la partie');
+            await p.click(`${V} > [data-cadre-block]`); await setRed(); isRed(await style(V), 'aperçu'); await closePop();
+            isRed(await style(V), 'après fermeture'); assert.deepStrictEqual((await vs())?.church, {bw: 5, bc: 'rouge', br: 12});
+            notRed(await style(J2), jbase, 'la partie d’à côté ne bouge pas');
+            await clickUndo(); notRed(await style(V), vbase, '↶'); assert.strictEqual(await vs(), undefined);
+            await p.click(`${V} > [data-cadre-block]`); await setRed(); await closePop();
+            await p.evaluate(() => document.querySelector('[data-h-village-layout]').click()); await p.waitForSelector('.vl-dialog [data-vl-body]');
+            await p.selectOption('.vl-dialog [data-vl-width="church"]', 'full'); await sleep(300); await closeAll(); await sleep(300);
+            assert.deepStrictEqual((await vs())?.church, {bw: 5, bc: 'rouge', br: 12}, '« Organiser la fiche » garde les cadres');
+            await reload(); await openV(); isRed(await style(V), 'après rechargement');
+            await p.evaluate(() => document.querySelector('#workspace [data-h-village-cadreall]').click()); await setRed(); await closePop(); // (dans le ⋯ de l'en-tête)
+            const ws = await p.$$eval('#workspace .h-village-flow > [data-vsec]:not([hidden])', els => els.map(e => getComputedStyle(e).borderTopWidth));
+            assert.ok(ws.length > 3 && ws.every(w => w === '5px'), ws.join(',')); assert.deepStrictEqual((await vs())?.__all, {bw: 5, bc: 'rouge', br: 12});
+            await clickUndo(); notRed(await style(J2), jbase, '↶ toutes les parties');
+            await p.evaluate(([k, e]) => { const v = JSON.parse(localStorage.getItem(k) || '{}'); v.cadres = {church: {bc: e, bw: 4}, 'x;y': {bw: 2}}; localStorage.setItem(k, JSON.stringify(v)); }, [VK, EVIL]);
+            await openV();
+            const st = await p.$eval(V, el => el.getAttribute('style') || ''); assert.ok(!/url|background/.test(st), st); assert.strictEqual((await style(V)).w, '4px');
+            await p.evaluate(() => document.body.classList.add('is-kiosk')); await openV();
+            assert.strictEqual((await style(V)).w, '4px', 'consultation : le cadre se voit');
+            assert.strictEqual(await p.$$eval('#workspace [data-cadre-block], #workspace [data-h-village-cadreall]', x => x.length), 0, 'consultation : pas d’outils');
+            await p.evaluate(() => document.body.classList.remove('is-kiosk'));
+            await p.evaluate(k => { const v = JSON.parse(localStorage.getItem(k) || '{}'); delete v.cadres; localStorage.setItem(k, JSON.stringify(v)); }, VK);
+        });
+
+        /* ── 🎨 Page d'artiste, 🧩 page de profils ── */
+        await t('🎨 Page d’artiste et 🧩 page de profils : 🖌 d’une section → réglages enregistrés (serveur), ↶ ; toutes les sections ; malveillant ; consultation', async () => {
+            await post('art_write', {op: 'set_profiles', person_id: 2, on: [{key: 'artist'}], off: []});
+            await post('art_write', {op: 'set_profiles', person_id: 3, on: [{key: 'artist'}, {key: 'sport'}], off: []});
+            const openP = async (pid, tools = true) => { await closeAll(); await p.evaluate(async i => { document.querySelectorAll('dialog').forEach(d => { if (d.querySelector('.ar-shell')) d.remove(); }); await window.LCNDA_ART.PF.openPage(i, 'all'); }, pid);
+                await p.waitForSelector(`dialog[open] .ar-blocks > .ar-blk[data-sec]${tools ? ' > .ar-bh [data-cadre-block]' : ''}`, {timeout: 20000}); await sleep(400); };
+            const boot = pid => p.evaluate(i => window.LCNDA_APP.api('art', {op: 'boot', person_id: i}), pid);
+            await openP(2);
+            const k = await p.$eval('dialog[open] .ar-blocks > .ar-blk[data-sec]', el => el.dataset.sec), S = `dialog[open] .ar-blocks > .ar-blk[data-sec="${k}"]`;
+            const k2 = await p.$$eval('dialog[open] .ar-blocks > .ar-blk[data-sec]', els => els[1].dataset.sec), S2 = `dialog[open] .ar-blocks > .ar-blk[data-sec="${k2}"]`;
+            const abase = await style(S), a2 = await style(S2);
+            await p.click(`${S} > .ar-bh [data-cadre-block]`); await setRed(); isRed(await style(S), 'aperçu'); await closePop(); await sleep(800);
+            isRed(await style(S), 'redessiné'); notRed(await style(S2), a2, 'la section d’à côté ne bouge pas');
+            assert.deepStrictEqual((await boot(2)).settings.global.page.cadres, {[k]: {bw: 5, bc: 'rouge', br: 12}}, 'enregistré avec la page (réglages)');
+            await clickUndo(); await sleep(500); notRed(await style(S), abase, '↶'); assert.strictEqual((await boot(2)).settings.global.page.cadres, undefined);
+            await p.click('dialog[open] [data-ar-cmd="organize"]'); await p.waitForSelector('dialog[open] [data-ar-panel] [data-o-cadreall]');
+            await p.click('dialog[open] [data-ar-panel] [data-o-cadreall]'); await setRed(); await closePop(); await sleep(800);
+            const ws = await p.$$eval('dialog[open] .ar-blocks > .ar-blk[data-sec]', els => els.map(e => getComputedStyle(e).borderTopWidth));
+            assert.ok(ws.length > 1 && ws.every(w => w === '5px'), ws.join(',')); assert.deepStrictEqual((await boot(2)).settings.global.page.cadres, {__all: {bw: 5, bc: 'rouge', br: 12}});
+            await clickUndo(); await sleep(500);
+            await post('art_write', {op: 'save_settings', key: 'global', data: {page: {cadres: {[k]: {bc: EVIL, bw: 3}, 'bad key;': {bw: 2}}}}});
+            assert.deepStrictEqual((await boot(2)).settings.global.page.cadres, {[k]: {bw: 3}}, 'la couleur malveillante est jetée par le serveur');
+            await p.evaluate(() => document.body.classList.add('is-kiosk')); await openP(2, false);
+            assert.strictEqual((await style(S)).w, '3px', 'consultation : le cadre se voit');
+            assert.strictEqual(await p.$$eval('dialog[open] [data-cadre-block], dialog[open] [data-o-cadreall]', x => x.length), 0, 'consultation : pas de 🖌');
+            await p.evaluate(() => document.body.classList.remove('is-kiosk'));
+            // 🧩 « Tout mélangé » (artiste + sportif) : gardé dans ppage
+            await openP(3);
+            const kk = await p.$eval('dialog[open] .pf-page .ar-blocks > .ar-blk[data-sec]', el => el.dataset.sec), SS = `dialog[open] .ar-blocks > .ar-blk[data-sec="${kk}"]`;
+            await p.click(`${SS} > .ar-bh [data-cadre-block]`); await setRed(); await closePop(); await sleep(800);
+            isRed(await style(SS), 'page de profils'); assert.deepStrictEqual((await boot(3)).settings.global.ppage.cadres, {[kk]: {bw: 5, bc: 'rouge', br: 12}});
+            await p.click(`${SS} > .ar-bh [data-cadre-block]`); await p.waitForSelector('.cadre-pop'); await p.click('.cadre-pop [data-cadre-reset]'); await closePop(); await sleep(600);
+            assert.strictEqual((await boot(3)).settings.global.ppage.cadres, undefined, '« Comme avant »');
+            await post('art_write', {op: 'save_settings', key: 'global', data: {}});
+            await closeAll(); await p.evaluate(() => document.querySelectorAll('dialog').forEach(d => { if (d.querySelector('.ar-shell')) d.remove(); }));
+        });
+
+        /* ── 🧱 Éditeur de widgets à soi ── */
+        await t('🧱 Éditeur de widgets : 🖌 d’une partie (aperçu), du widget, de tous les blocs ; ↶ ; enregistré (serveur) ; le tableau de bord le reprend', async () => {
+            const id = 'cw_cadres' + Date.now().toString(36).slice(-5);
+            await p.evaluate(async i => { const E = window.LCNDA_EXT, list = JSON.parse(JSON.stringify(E.customWidgetList())); list.push({id: i, name: 'Les MAZAUD', icon: '🌳', kind: 'text', text: 'Treignac', width: '6', parts: [{kind: 'text', title: 'Les LACOMBE', text: 'Chamberet'}]}); await E.saveCustomWidgetList(list); }, id);
+            const openEd = async () => { await closeAll(); await p.evaluate(async () => { const A = window.LCNDA_APP; A.state.maintenanceTab = 'widget_editor'; await A.setModule('maintenance'); }); await p.click(`[data-cw-edit="${id}"]`); await p.waitForSelector('[data-cw-preview] .card-body > .h-cw-part [data-cadre-block]', {timeout: 15000}); await sleep(300); };
+            await openEd();
+            const P = '[data-cw-preview] .card-body > .h-cw-part[data-cw-pi="0"]', Wc = '[data-cw-preview] .card';
+            const pb = await style(P);
+            await p.click(`${P} > [data-cadre-block]`); await setRed(); isRed(await style(P), 'aperçu'); await closePop(); await sleep(900);
+            isRed(await style(P), 'aperçu redessiné');
+            await clickUndo(); await sleep(700); notRed(await style(P), pb, '↶');
+            await p.click(`${P} > [data-cadre-block]`); await setRed(); await closePop(); await sleep(700);
+            await p.click('[data-cw-cadre]'); await p.waitForSelector('.cadre-pop');
+            await p.fill('.cadre-pop [data-cadre-num="bw"]', '3'); await p.$eval('.cadre-pop [data-cadre-num="bw"]', el => el.dispatchEvent(new Event('change', {bubbles: true}))); await closePop(); await sleep(900);
+            assert.strictEqual((await style(Wc)).w, '3px', 'le cadre du widget, dans l’aperçu');
+            await p.click('[data-cw-save]'); await sleep(1500);
+            const saved = await p.evaluate(i => window.LCNDA_EXT.customWidgetList().find(d => d.id === i), id);
+            assert.deepStrictEqual(saved.parts[0].cadre, {bw: 5, bc: 'rouge', br: 12}); assert.deepStrictEqual(saved.cadre, {bw: 3});
+            const srv = await p.evaluate(() => window.LCNDA_APP.api('graphs'));
+            const sd = srv.graphs.find(d => d.id === id);
+            assert.deepStrictEqual([sd.cadre, sd.parts[0].cadre], [{bw: 3}, {bw: 5, bc: 'rouge', br: 12}], 'gardé dans la base');
+            await post('graphs_write', {op: 'save', defs: [{...sd, cadre: {bc: EVIL, bw: 4}, cadreAll: {bc: 'url(x)'}}]});
+            const sd2 = (await p.evaluate(() => window.LCNDA_APP.api('graphs'))).graphs.find(d => d.id === id);
+            assert.deepStrictEqual(sd2.cadre, {bw: 4}); assert.strictEqual(sd2.cadreAll, undefined, 'la base refuse le malveillant');
+            // le tableau de bord reprend le cadre du widget
+            await p.evaluate(async () => window.LCNDA_EXT.reloadMyGraphs?.());
+            await closeAll(); await B.go('dashboard'); await p.waitForSelector('#workspace .dashboard-widget', {timeout: 20000});
+            await p.evaluate(i => { const A = window.LCNDA_APP, s = A.dashboardBlockSettings(); s.widgets.push(A.dashboardNewWidget(i)); A.saveDashboardBlockSettings(s); return A.renderDashboard(); }, id);
+            await p.waitForSelector(`#workspace .dashboard-widget[data-widget-type="${id}"]`, {timeout: 15000}); await sleep(500);
+            assert.strictEqual((await style(`#workspace .dashboard-widget[data-widget-type="${id}"]`)).w, '4px', 'sur le tableau de bord');
+            await p.evaluate(i => { const A = window.LCNDA_APP, s = A.dashboardBlockSettings(); s.widgets = s.widgets.filter(w => w.type !== i); A.saveDashboardBlockSettings(s); }, id);
+            await p.evaluate(async i => { const E = window.LCNDA_EXT; await E.saveCustomWidgetList(E.customWidgetList().filter(d => d.id !== i)); }, id);
+        });
+
+        /* ── 🌐 Mon site web ── */
+        await t('🌐 Mon site web : 🖌 d’un bloc de la généalogie (data-cadre), de tous les blocs (🎨 Styles) ; aperçu, ↶, enregistré, export et site publié ; malveillant', async () => {
+            const site = await p.evaluate(() => window.LCNDA_EXT.siteWeb.blankSite());
+            site.pages[0].html = '<header class="site-entete" data-lc-name="En-tête"><h1>Les MAZAUD</h1></header>\n<div data-lc-block="person" data-person="1" data-lc-name="Fiche de Jean MAZAUD"></div>\n';
+            const sid = Number((await post('save_website', {name: 'Le site des MAZAUD', data: site})).id);
+            assert.ok(sid > 0);
+            await closeAll(); await p.evaluate(i => window.LCNDA_EXT.siteWeb.open({id: i}), sid);
+            await p.waitForSelector('dialog.sw-dlg[open] [data-sw-frame]', {timeout: 20000});
+            const fr = p.frameLocator('[data-sw-frame]'), blk = fr.locator('[data-lc-block="person"]');
+            await fr.locator('[data-lc-block="person"] .lc-fiche').waitFor({timeout: 20000}); await sleep(400);
+            const fstyle = () => blk.evaluate(e => { const c = getComputedStyle(e); return {w: c.borderTopWidth, c: c.borderTopColor, r: c.borderTopLeftRadius}; });
+            const fbase = await fstyle();
+            await blk.click({position: {x: 6, y: 6}}); await p.waitForSelector('[data-sw-act="cadre"]', {timeout: 8000});
+            await p.click('[data-sw-act="cadre"]'); await setRed(); await closePop(); await sleep(600);
+            assert.deepStrictEqual(Object.values(await fstyle()), ['5px', RED, '12px'], 'l’aperçu du site');
+            const html = () => p.evaluate(() => window.LCNDA_EXT.siteWeb.current.page().html);
+            assert.match(await html(), /data-lc-block="person"[^>]*data-cadre="bw:5;bc:rouge;br:12"/);
+            await clickUndo(); await sleep(600);
+            assert.ok(!/data-cadre/.test(await html()), '↶ : plus de cadre'); assert.deepStrictEqual(Object.values(await fstyle()), Object.values(fbase));
+            await blk.click({position: {x: 6, y: 6}}); await p.waitForSelector('[data-sw-act="cadre"]'); await p.click('[data-sw-act="cadre"]'); await setRed(); await closePop(); await sleep(400);
+            if (!await p.isVisible('[data-sw-cadreall]')) await p.click('.sw-lefttabs [data-sw-left="styles"]');
+            await p.click('[data-sw-cadreall]'); await p.waitForSelector('.cadre-pop');
+            await p.fill('.cadre-pop [data-cadre-num="br"]', '6'); await p.$eval('.cadre-pop [data-cadre-num="br"]', el => el.dispatchEvent(new Event('change', {bubbles: true}))); await closePop();
+            assert.deepStrictEqual(await p.evaluate(() => window.LCNDA_EXT.siteWeb.current.site.theme.cadre), {br: 6});
+            await p.evaluate(() => window.LCNDA_EXT.siteWeb.current.save()); await sleep(800);
+            const ex = await p.evaluate(async i => (await fetch(`api.php?action=website_export&id=${i}&format=html&page=index`)).text(), sid);
+            assert.match(ex, /\[data-lc-block\]\[data-cadre="bw:5;bc:rouge;br:12"\]\{border:5px solid #d0182f !important;border-radius:12px !important\}/, 'le site exporté (et publié) garde le cadre');
+            assert.match(ex, /\[data-lc-block\]\{border-radius:6px !important\}/); assert.match(ex, /data-lc-block="person"[^>]*data-cadre="bw:5;bc:rouge;br:12"/);
+            const forged = JSON.parse(JSON.stringify(site)); forged.pages[0].html = `<div data-lc-block="person" data-person="1" data-cadre="bw:3;bc:${EVIL}"></div>`; forged.theme.cadre = {bc: 'url(x)', bw: 2};
+            await post('save_website', {id: sid, name: 'Le site des MAZAUD', data: forged});
+            const back = await p.evaluate(i => window.LCNDA_APP.api('website', {id: i}), sid);
+            assert.match(back.data.pages[0].html, /data-cadre="bw:3"/); assert.ok(!/example\.org/.test(back.data.pages[0].html)); assert.deepStrictEqual(back.data.theme.cadre, {bw: 2});
+            await closeAll(); await p.evaluate(() => document.querySelectorAll('dialog.sw-dlg').forEach(d => d.remove()));
+            await post('delete_website', {id: sid});
+        });
+
+        /* ── 📊 Mes rapports ── */
+        await t('📊 Mes rapports : 🖌 de l’en-tête, des groupes ; tous les blocs ; aperçu et impression (CSS simple) ; ↶ ; enregistré (serveur)', async () => {
+            await closeAll(); await p.evaluate(() => { localStorage.setItem('genealogie-edittools-tab', 'rapports'); const S = window.LCNDA_APP.state; S.listType = 'edit_tools'; return window.LCNDA_APP.setModule('listes'); });
+            await p.waitForSelector('[data-et-tab="rapports"].is-active', {timeout: 15000});
+            await p.click('[data-et-new]'); await p.waitForSelector('[data-rt-tpl="eclair"]', {timeout: 10000}); await p.click('[data-rt-tpl="eclair"]');
+            await p.waitForSelector('[data-rt-sheet] .rt-doc [data-rt-blk="group"] [data-cadre-block]', {timeout: 20000}); await sleep(300);
+            const H = '[data-rt-sheet] [data-rt-blk="head"]', G = '[data-rt-sheet] [data-rt-blk="group"]';
+            const hb = await style(H);
+            await p.click(`${H} > [data-cadre-block]`); await setRed(); isRed(await style(H), 'aperçu'); await closePop(); await sleep(500);
+            isRed(await style(H), 'redessiné'); assert.match(await p.$eval(H, e => e.getAttribute('style') || ''), /border:5px solid #d0182f;border-radius:12px/, 'en CSS simple (impression, fichier HTML)');
+            await clickUndo(); await sleep(500); notRed(await style(H), hb, '↶');
+            await p.click(`${G} > [data-cadre-block]`); await p.waitForSelector('.cadre-pop');
+            await p.fill('.cadre-pop [data-cadre-num="bw"]', '3'); await p.$eval('.cadre-pop [data-cadre-num="bw"]', el => el.dispatchEvent(new Event('change', {bubbles: true}))); await closePop(); await sleep(500);
+            const gs = await p.$$eval(G, els => els.map(e => getComputedStyle(e).borderTopWidth)); assert.ok(gs.length > 1 && gs.every(w => w === '3px'), 'tous les groupes : ' + gs.join(','));
+            await p.click('[data-rt-cadreall]'); await setRed(); await closePop(); await sleep(500);
+            isRed(await style(H), 'tous les blocs'); assert.strictEqual((await style(G)).w, '3px', 'un bloc garde le sien');
+            let printed = '';
+            await p.evaluate(() => { window.__rtPrint = ''; const U = window.LCNDA_UI; U.__op = U.openPrintDialog; U.openPrintDialog = o => { window.__rtPrint = o.html; }; });
+            await p.click('[data-rt-print]'); await sleep(800);
+            printed = await p.evaluate(() => { const U = window.LCNDA_UI; U.openPrintDialog = U.__op; return window.__rtPrint; });
+            assert.match(printed, /data-rt-blk="head" style="border:5px solid #d0182f;border-radius:12px;padding:6px 10px"/, 'l’impression garde le cadre');
+            assert.match(printed, /data-rt-blk="group" style="border:3px solid #d0182f;border-radius:12px;padding:6px 10px"/);
+            const r = await post('rt_saved_save', {kind: 'report', name: 'Essai des cadres MAZAUD', definition: {source: 'persons', columns: ['name'], layout: {title: 'Les MAZAUD', cadres: {head: {bw: 3, bc: EVIL}, evil: {bw: 2}, __all: {br: 4}}}}});
+            const got = await p.evaluate(i => window.LCNDA_APP.api('rt_saved_get', {id: i}), r.id);
+            assert.deepStrictEqual(got.definition.layout.cadres, {head: {bw: 3}, __all: {br: 4}}, 'le serveur valide (cadre_clean)');
+            await post('rt_saved_delete', {id: r.id});
+        });
+
         /* ── 390 px, sombre ── */
         await t('390 px en sombre : le panneau tient dans l’écran, rien ne déborde', async () => {
             await p.setViewportSize({width: 390, height: 820});
@@ -370,6 +616,14 @@ echo json_encode([
             assert.notStrictEqual(g.bg, 'rgb(255, 255, 255)', 'le panneau est sombre');
             await setRed(); isRed(await style(POL), 'réglable à 390 px');
             await p.click('.cadre-pop [data-cadre-reset]'); await closePop();
+            // la fiche d'un village à 390 px, en sombre : les 🖌 en coin ne font pas déborder la page ; le panneau tient
+            await closeAll(); await p.evaluate(() => { const A = window.LCNDA_APP; A.state.listType = 'villages'; A.state.hVillage = 'n:treignac|corrèze'; A.state.workspaceToken = (A.state.workspaceToken || 0) + 1; A.setModule('listes'); });
+            await p.waitForSelector('#workspace .h-village-flow > [data-vsec="church"] > [data-cadre-block]', {timeout: 20000}); await sleep(800);
+            const v = await p.evaluate(() => { const b = document.querySelector('#workspace [data-vsec="church"] > [data-cadre-block]').getBoundingClientRect(); return {sw: document.documentElement.scrollWidth, vw: innerWidth, l: b.left, r: b.right, bg: getComputedStyle(document.querySelector('#workspace [data-vsec="church"] > [data-cadre-block]')).backgroundColor}; });
+            assert.ok(v.sw <= v.vw && v.l >= 0 && v.r <= v.vw, 'village à 390 px : ' + JSON.stringify(v)); assert.notStrictEqual(v.bg, 'rgb(255, 255, 255)', 'le 🖌 suit le mode sombre');
+            await p.click('#workspace [data-vsec="church"] > [data-cadre-block]'); await p.waitForSelector('.cadre-pop'); await sleep(200);
+            const g2 = await p.evaluate(() => { const r = document.querySelector('.cadre-pop').getBoundingClientRect(); return {l: r.left, r: r.right, b: r.bottom, vw: innerWidth, vh: innerHeight}; });
+            assert.ok(g2.l >= 0 && g2.r <= g2.vw && g2.b <= g2.vh, JSON.stringify(g2)); await closePop();
             await p.evaluate(() => { const cur = JSON.parse(localStorage.getItem('genealogie-design') || '{}'); delete cur.preset; localStorage.setItem('genealogie-design', JSON.stringify(cur)); window.LCNDA_APP.applyDesign?.(); }); await p.setViewportSize({width: 1440, height: 900});
         });
 

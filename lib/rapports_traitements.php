@@ -121,7 +121,8 @@ function rt_report_clean(array $d): array
             'agg' => ['col' => $col($agg['col'] ?? ''), 'fn' => in_array($agg['fn'] ?? '', ['avg', 'median', 'sum', 'min', 'max'], true) ? $agg['fn'] : 'avg']],
         'layout' => ['title' => $txt($l['title'] ?? '', 160), 'subtitle' => $txt($l['subtitle'] ?? '', 300), 'header' => $txt($l['header'] ?? '', 200), 'footer' => $txt($l['footer'] ?? '', 200),
             'orientation' => ($l['orientation'] ?? '') === 'landscape' ? 'landscape' : 'portrait', 'paper' => in_array($l['paper'] ?? '', ['A4', 'A5', 'A3'], true) ? $l['paper'] : 'A4',
-            'font' => ($l['font'] ?? '') === 'plain' ? 'plain' : 'book', 'color_nosource' => !empty($l['color_nosource']), 'date' => !isset($l['date']) || !empty($l['date']), 'numbers' => !empty($l['numbers'])],
+            'font' => ($l['font'] ?? '') === 'plain' ? 'plain' : 'book', 'color_nosource' => !empty($l['color_nosource']), 'date' => !isset($l['date']) || !empty($l['date']), 'numbers' => !empty($l['numbers'])]
+            + (($cad = cadre_clean_map($l['cadres'] ?? null, ['head', 'group', 'grand', '__all'])) ? ['cadres' => $cad] : []), // 🖌 en-tête, groupes, total, tous (lib/cadres.php)
         'privacy' => ['keep_living' => !empty($p['keep_living'])],
     ];
 }
@@ -381,7 +382,8 @@ function rt_validate_file(mixed $pkg): array
         'source' => $S, 'match' => $S, 'rules' => ['l' => $rule], 'start' => ['o' => ['search' => $S, 'list' => $S]], 'columns' => ['l' => $S],
         'sort' => ['l' => ['o' => ['col' => $S, 'dir' => $S]]],
         'group' => ['o' => ['col' => $S, 'page_break' => $S, 'subtotal' => $S, 'total' => $S, 'agg' => ['o' => ['col' => $S, 'fn' => $S]]]],
-        'layout' => ['o' => array_fill_keys(['title', 'subtitle', 'header', 'footer', 'orientation', 'paper', 'font', 'color_nosource', 'date', 'numbers'], $S)],
+        'layout' => ['o' => array_fill_keys(['title', 'subtitle', 'header', 'footer', 'orientation', 'paper', 'font', 'color_nosource', 'date', 'numbers'], $S)
+            + ['cadres' => ['o' => array_fill_keys(['head', 'group', 'grand', '__all'], ['o' => array_fill_keys(['bw', 'bc', 'br', 'bs', 'shadow', 'head'], $S)])]]],
         'privacy' => ['o' => ['keep_living' => $S]],
         'steps' => ['l' => ['o' => ['op' => $S, 'params' => ['o' => array_fill_keys(['find', 'replace', 'word', 'case', 'mode', 'value', 'contains', 'country', 'field', 'spaces', 'punct', 'empty', 'before_after', 'name'], $S)]]]],
         'who' => ['o' => ['mode' => $S, 'match' => $S, 'rules' => ['l' => $rule], 'list' => $S, 'search' => $S]],

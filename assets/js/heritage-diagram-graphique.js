@@ -262,9 +262,28 @@
         for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) others(S[i][1]).forEach(a => others(S[j][1]).forEach(b => add(`${a.textContent.trim()} · ${b.textContent.trim()}`, {[S[i][0]]: a.value, [S[j][0]]: b.value})));
         return out;
     }
+    /* Les points de départ qui règlent le bloc commun « Ce qu'on compte » ajouté au panneau d'un type (« @what » : sa mesure, « @by », « @series »…),
+     * mis à la suite de ceux du type (qui ne règlent que les champs de son propre panneau) : 🌸 saisons et ➰ flux, 🚩 drapeaux (« Qui est compté »,
+     * heritage-diagram-options.js MAPS et wirePeople), 〰️ courbes compactes, 🎯 barres radiales superposées, 🌞 soleil hiérarchique (countBlock). */
+    const MORE = {
+        seasonsmap: [['Les enfants morts avant 5 ans (mois du décès)', {'@what': 'p_infant'}], ['Les naissances de mes ancêtres', {'@what': 'p_anc'}], ['Les naissances des filles', {'@what': 'p_women'}],
+            ['Les contrats de mariage', {'@what': 'ev_marc'}], ['Les recensements', {'@what': 'ev_cens'}], ['Les départs (naissance ici, décès ailleurs)', {'@what': 'mv_dep'}]],
+        flowsmap: [['Les hommes, par département', {'[data-cq="level"]': 'dep', '@what': 'p_men'}], ['Les femmes, par département', {'[data-cq="level"]': 'dep', '@what': 'p_women'}],
+            ['Mes ancêtres côté père, par région', {'[data-cq="level"]': 'reg', '@what': 'p_pat'}], ['Mes ancêtres côté mère, par région', {'[data-cq="level"]': 'reg', '@what': 'p_mat'}],
+            ['Les centenaires, par commune', {'[data-cq="level"]': 'place', '@what': 'p_cent'}]],
+        flagmap: [['Le pays d’origine des hommes', {'[data-cq="mode"]': '', '[data-cq="pop"]': 'all', '@what': 'p_men'}], ['Le pays d’origine des femmes', {'[data-cq="mode"]': '', '[data-cq="pop"]': 'all', '@what': 'p_women'}],
+            ['Le pays d’origine des arrivants (nés ailleurs)', {'[data-cq="mode"]': '', '[data-cq="pop"]': 'all', '@what': 'mv_arr'}], ['Le pays d’origine de mes ancêtres côté mère', {'[data-cq="mode"]': '', '[data-cq="pop"]': 'all', '@what': 'p_mat'}]],
+        n1horizon: [['Naissances par décennie, une courbe par département', {'@what': 'births', '@by': 'decade', '@series': 'county'}], ['Décès par décennie, hommes et femmes', {'@what': 'deaths', '@by': 'decade', '@series': 'sex'}],
+            ['Mes ancêtres par décennie, côté père et côté mère', {'@what': 'persons', '@pop': 'anc', '@by': 'decade', '@series': 'branch'}], ['Mariages par année, une courbe par pays', {'@what': 'marriages', '@by': 'year', '@series': 'country'}]],
+        radialstack: [['Naissances par siècle, hommes et femmes', {'@what': 'persons', '@by': 'century', '@series': 'sex'}], ['Métiers, par siècle', {'@what': 'persons', '@by': 'occupation', '@series': 'century', '@limit': '6'}],
+            ['Mes ancêtres par génération, côté père et côté mère', {'@what': 'persons', '@pop': 'anc', '@by': 'generation', '@series': 'branch'}], ['Décès par département, par siècle', {'@what': 'deaths', '@by': 'county', '@series': 'century', '@limit': '6'}]],
+        sunhier: [['Départements › siècles (naissances)', {'@what': 'births', '@by': 'county', '@series': 'century'}], ['Pays › sexe (personnes)', {'@what': 'persons', '@by': 'country', '@series': 'sex'}],
+            ['Noms de famille › côté père / côté mère (mes ancêtres)', {'@what': 'persons', '@pop': 'anc', '@by': 'last_name', '@series': 'branch'}]]};
+    /** les points de départ d'un type : les siens, puis ceux du bloc commun quand il est dans le panneau */
+    const listOf = (kind, pane) => [...(PANELS[kind] || []), ...(MORE[kind] && pane?.querySelector?.('[data-dgo-box]') ? MORE[kind] : [])];
     /** « Graphique » en tête d'un panneau propre ; rien à faire pour un type sans points de départ */
     function mount(pane, kind, {onApply = null} = {}) {
-        const own = PANELS[kind]; if (!pane || !own?.length || pane.querySelector('[data-dgg]')) return null;
+        const own = listOf(kind, pane); if (!pane || !own?.length || pane.querySelector('[data-dgg]')) return null;
         const more = autoSets(pane, own), list = [...own, ...more]; // un panneau qui en avait peu : ses autres choix, seuls ou à deux
         const app = pane.querySelector('.h-dg-app') || pane, head = app.querySelector('h4'), after = head?.nextElementSibling?.matches('p.muted') ? head.nextElementSibling : head;
         const lab = document.createElement('label'); lab.className = 'h-dgg';
@@ -401,5 +420,5 @@
         return true;
     }
     wire(); document.addEventListener('DOMContentLoaded', wire); // encore une fois quand tout est chargé : les types des fichiers venus après (🕯 chandeliers…)
-    ext.diagramGraphique = {PANELS, APP, mount, applySet, wire, autoSets, panelSelects};
+    ext.diagramGraphique = {PANELS, MORE, APP, mount, applySet, wire, autoSets, panelSelects, listOf};
 })();

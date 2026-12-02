@@ -872,10 +872,7 @@
         n1famsize: [['Toute ma base, par quart de siècle', {[S1('scope')]: '', [S1('step')]: '25'}], ['Toute ma base, par siècle', {[S1('scope')]: '', [S1('step')]: '100'}], ['Mes descendants, par quart de siècle', {[S1('scope')]: 'desc', [S1('step')]: '25'}]],
         n1braid: [['4 quartiers (grands-parents)', {[S1('mode')]: 'q4'}], ['8 quartiers', {[S1('mode')]: 'q8'}], ['16 quartiers', {[S1('mode')]: 'q16'}], ['Lignées par nom sur 6 générations', {[S1('mode')]: 'patri', [S1('gens')]: '6'}]],
         n1history: [['La personne, ses parents et grands-parents', {[S1('who')]: 'anc2'}], ['Et ses arrière-grands-parents', {[S1('who')]: 'anc3'}], ['Ses descendants', {[S1('who')]: 'desc'}]],
-        n1horizon: [['Naissances et décès par village', {[S1('by')]: 'place', [S1('meas')]: 'both'}], ['Naissances par nom de famille', {[S1('by')]: 'surname', [S1('meas')]: 'births'}], ['Décès par village, par 25 ans', {[S1('by')]: 'place', [S1('meas')]: 'deaths', [S1('step')]: '25'}],
-            // 🧮 « Compter dans ma base » (le bloc commun) : une ligne par date regroupée, une courbe par série
-            ['Naissances par décennie, une courbe par département', {'@what': 'births', '@by': 'decade', '@series': 'county'}], ['Décès par décennie, hommes et femmes', {'@what': 'deaths', '@by': 'decade', '@series': 'sex'}],
-            ['Mes ancêtres par décennie, côté père et côté mère', {'@what': 'persons', '@pop': 'anc', '@by': 'decade', '@series': 'branch'}], ['Mariages par année, une courbe par pays', {'@what': 'marriages', '@by': 'year', '@series': 'country'}]],
+        n1horizon: [['Naissances et décès par village', {[S1('by')]: 'place', [S1('meas')]: 'both'}], ['Naissances par nom de famille', {[S1('by')]: 'surname', [S1('meas')]: 'births'}], ['Décès par village, par 25 ans', {[S1('by')]: 'place', [S1('meas')]: 'deaths', [S1('step')]: '25'}]], // + ceux de « Compter dans ma base » : heritage-diagram-graphique.js (MORE)
         n1compare: [['Les descendants de deux personnes', {[S1('how')]: 'desc'}], ['Deux noms de famille', {[S1('how')]: 'surname'}]],
     };
     const panels = () => { const P0 = ext.diagramGraphique?.PANELS; if (!P0) return false; Object.entries(PRESETS).forEach(([k, v]) => { if (!P0[k]) P0[k] = v.map(([l, set]) => [i18n(l), set]); }); return true; };

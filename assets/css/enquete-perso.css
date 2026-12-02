@@ -346,3 +346,10 @@ article.enq-pc { border: 1px solid var(--line-color); padding: 8px 10px; margin:
 :root[data-theme="dark"] .enq-pc-col.is-against h4, :root[data-theme="dark"] .enq-pc-sol.is-weak { color: #ff9aa6; }
 :root[data-theme="dark"] .enq-pc-sol.is-mid { color: #a9c6ff; }
 :root[data-theme="dark"] .enq-gal-b, :root[data-theme="dark"] .enq-ep-imgb { border-color: #8a8f99; }
+
+/* ── 🖌 cadres (assets/css/cadres.css) : une section « Cadre autour : oui », le bouton ▣ ── */
+.enq-blk.enq-group.cadre-box { border-top: var(--line); padding: 0 14px 14px; }
+.enq-blk.enq-group.cadre-box > .enq-blk-head { margin: 0 -14px 12px; padding: 8px 14px; }
+.enq-gframe[aria-pressed="true"] { background: var(--blue-soft); border-color: var(--blue-bright); }
+:root[data-theme="dark"] .enq-gframe[aria-pressed="true"] { background: #14213a; }
+:root[data-theme="dark"] .enq-blk.enq-group.cadre-box { background: #23262b; border-color: #8a8f99; }

@@ -306,11 +306,60 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid, 'sourc
             await p.evaluate(() => { document.body.classList.remove('is-kiosk'); window.LCNDA_APP.renderSidebar(); });
         });
 
+        /* ═════════ 🖌 cadres (heritage-cadres.js) ═════════ */
+        await t('🖌 cadres : un bloc et une section (« Cadre autour : oui »), gardés au rechargement, ↶, imprimés ; une valeur piégée refusée', async () => {
+            await closeDialogs(); await openInv(ID.inv); await organise();
+            const num = async (k, v) => { await p.fill(`.cadre-pop [data-cadre-num="${k}"]`, String(v)); await p.$eval(`.cadre-pop [data-cadre-num="${k}"]`, el => el.dispatchEvent(new Event('change', {bubbles: true}))); };
+            const closePop = () => act(async () => { await p.click('.cadre-pop .cadre-foot [data-cadre-close]'); await p.waitForSelector('.cadre-pop', {state: 'detached'}); });
+            // un bloc
+            await p.click('[data-enq-cadre="question"]'); await p.waitForSelector('.cadre-pop');
+            await num('bw', 5); await p.click('.cadre-pop [data-cadre-set="bc"][data-v="rouge"]'); await num('br', 12);
+            await closePop();
+            assert.deepStrictEqual((await perso(ID.inv)).cadres.question, {bw: 5, bc: 'rouge', br: 12});
+            const q = await p.$eval('[data-enq-blk="question"] .enq-sum', el => [el.className, getComputedStyle(el).borderTopWidth, getComputedStyle(el).borderTopLeftRadius]);
+            assert.match(q[0], /has-cadre-bw/); assert.strictEqual(q[1], '5px'); assert.strictEqual(q[2], '12px');
+            // une section : « Cadre autour : oui », puis son 🖌
+            let pp = await perso(ID.inv); let gid = pp.groups?.[0]?.id;
+            if (!gid) { await p.click('.enq-orgbar [data-enq-gnew]'); await p.waitForSelector('dialog.enq-grp-dlg[open]'); await p.fill('dialog.enq-grp-dlg [name=title]', 'Aux archives'); await act('dialog.enq-grp-dlg [data-ok]'); gid = (await perso(ID.inv)).groups[0].id; }
+            await act(`[data-enq-gframe="${gid}"]`);
+            assert.ok(await p.$(`[data-enq-blk="${gid}"].cadre-box > .enq-blk-head.cadre-head`), 'section encadrée');
+            await p.click(`[data-enq-cadre="${gid}"]`); await p.waitForSelector('.cadre-pop');
+            await num('bw', 4); await p.click('.cadre-pop [data-cadre-set="bc"][data-v="vert"]');
+            await closePop();
+            assert.deepStrictEqual((await perso(ID.inv)).cadres[gid], {bw: 4, bc: 'vert'});
+            assert.strictEqual(await p.$eval(`[data-enq-blk="${gid}"]`, el => getComputedStyle(el).borderTopWidth), '4px');
+            // rechargement
+            await done(); await boot(); await openInv(ID.inv);
+            assert.strictEqual(await p.$eval('[data-enq-blk="question"] .enq-sum', el => getComputedStyle(el).borderTopWidth), '5px', 'gardé');
+            assert.ok(await p.$(`[data-enq-blk="${gid}"].cadre-box.has-cadre-bw`));
+            // ↶ (le dernier : la section)
+            await organise(); await p.click(`[data-enq-cadre="${gid}"]`); await p.waitForSelector('.cadre-pop'); await num('bw', 7); await closePop();
+            assert.strictEqual((await perso(ID.inv)).cadres[gid].bw, 7);
+            await toastUndo('Cadre de');
+            assert.strictEqual((await perso(ID.inv)).cadres[gid].bw, 4, '↶ le cadre d’avant');
+            // l'impression : en CSS simple
+            const html = await p.evaluate(async i => (await window.LCNDA_PARTS.enqReportHtml(i)).html, ID.inv);
+            assert.match(html, /class="enq-rpt-cadre" style="border:5px solid #d0182f;border-radius:12px/);
+            // consultation : le cadre sans les outils
+            await done(); await p.evaluate(() => document.body.classList.add('is-kiosk')); await openInv(ID.inv);
+            assert.strictEqual(await p.$eval('[data-enq-blk="question"] .enq-sum', el => getComputedStyle(el).borderTopWidth), '5px');
+            assert.strictEqual(await p.$('.investigation-detail [data-enq-cadre], .investigation-detail [data-enq-cadreall], .investigation-detail [data-enq-gframe]'), null);
+            await p.evaluate(() => { document.body.classList.remove('is-kiosk'); window.LCNDA_APP.renderSidebar(); });
+            // une valeur piégée : refusée par le serveur
+            pp = await perso(ID.inv);
+            const evil = {...pp, cadres: {...pp.cadres, question: {bw: 99, bc: 'red;background:url(https://example.org/x)', br: '5px', bs: 'solid', shadow: 'yes'}, 'x"><img src=x>': {bw: 2}, links: {bw: '3;color:red', bc: 'expression(alert(1))'}}};
+            const r = await post('enquetes_plus', {op: 'perso_save', investigation_id: ID.inv, perso: evil});
+            assert.deepStrictEqual(r.perso.cadres.question, {bs: 'solid'}); assert.ok(!r.perso.cadres.links); assert.ok(!Object.keys(r.perso.cadres).some(k => /["<>]/.test(k)));
+            assert.ok(!JSON.stringify(r.perso.cadres).includes('url('));
+            await post('enquetes_plus', {op: 'perso_save', investigation_id: ID.inv, perso: pp});
+        });
+
         /* ═════════ ⭐ défaut, 390 px, sombre ═════════ */
         await t('⭐ par défaut : une nouvelle enquête garde les blocs en plus (sans leur contenu)', async () => {
             await closeDialogs(); await openInv(ID.inv); await organise(); await p.click('.enq-orgbar [data-enq-asdefault]'); await sleep(500); await done();
             const d = await p.evaluate(k => JSON.parse(localStorage.getItem(k) || '{}'), 'genealogie-enquete-perso');
             assert.ok(!d.layout.hidden.includes('tree')); assert.ok(!d.bx, 'pas le contenu');
+            assert.strictEqual(d.cadres?.question?.bw, 5, 'les cadres aussi');
             assert.ok(d.fb.every(b => b.type !== 'photo' || !b.inquiry));
             await p.evaluate(k => localStorage.removeItem(k), 'genealogie-enquete-perso');
         });

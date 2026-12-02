@@ -690,10 +690,7 @@
     const ALL_EV = ['births', 'marriages', 'deaths', 'residences'];
     const EVSETS = [['Tous les événements', {'[data-cq="ev"]': ALL_EV, '[data-cq="pop"]': 'all'}], ['Les naissances', {'[data-cq="ev"]': ['births'], '[data-cq="pop"]': 'all'}], ['Mes ancêtres', {'[data-cq="ev"]': ALL_EV, '[data-cq="pop"]': 'anc'}]];
     const PRESETS = {firstnamemap: POPS, longevitymap: POPS, burialmap: POPS, soldiermap: POPS, signmap: POPS, lostcommunesmap: POPS, typomap: EVSETS, ridgemap: EVSETS,
-        seasonsmap: [['Les naissances', {'[data-cq="ev"]': ['births']}], ['Les mariages (Carême, Avent, moissons)', {'[data-cq="ev"]': ['marriages']}], ['Les décès', {'[data-cq="ev"]': ['deaths']}],
-            // « Ce qui est compté » : une mesure du catalogue commun (heritage-diagram-options.js, MAPS : la date avec le mois)
-            ['Les enfants morts avant 5 ans (mois du décès)', {'@what': 'p_infant'}], ['Les naissances de mes ancêtres', {'@what': 'p_anc'}], ['Les naissances des filles', {'@what': 'p_women'}],
-            ['Les contrats de mariage', {'@what': 'ev_marc'}], ['Les recensements', {'@what': 'ev_cens'}], ['Les départs (naissance ici, décès ailleurs)', {'@what': 'mv_dep'}]],
+        seasonsmap: [['Les naissances', {'[data-cq="ev"]': ['births']}], ['Les mariages (Carême, Avent, moissons)', {'[data-cq="ev"]': ['marriages']}], ['Les décès', {'[data-cq="ev"]': ['deaths']}]], // + ceux de « Ce qui est compté » : heritage-diagram-graphique.js (MORE)
         familylivesmap: [['Les frères et sœurs de la personne', {'[data-cq="set"]': 'siblings'}], ['La personne, ses conjoints et ses enfants', {'[data-cq="set"]': 'couple'}], ['Ses descendants sur 2 générations', {'[data-cq="set"]': 'desc', '[data-cq="gens"]': '2'}], ['Ses descendants sur 3 générations', {'[data-cq="set"]': 'desc', '[data-cq="gens"]': '3'}]],
         quartersmap: [['4 (les grands-parents)', {'[data-cq="n"]': '4'}], ['8 (les arrière-grands-parents)', {'[data-cq="n"]': '8'}], ['16 quartiers', {'[data-cq="n"]': '16'}]]};
     function presets() { const G = ext.diagramGraphique; if (G?.PANELS) Object.entries(PRESETS).forEach(([k, v]) => { if (!G.PANELS[k]) G.PANELS[k] = v; }); }

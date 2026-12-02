@@ -78,6 +78,16 @@
 
 
     const themeCss = t => { const f = x => `'${String(x || 'Georgia').replace(/'/g, '')}', Georgia, serif`; return `:root{--lc-principale:${t.primary};--lc-accent:${t.accent};--lc-fond:${t.bg};--lc-texte:${t.text};--lc-police:${f(t.font)};--lc-police-titres:${f(t.headFont)};--lc-largeur:${t.width}px;--lc-arrondi:${t.radius}px;--lc-taille:${t.size}px}`; };
+    /** 🖌 les cadres des blocs de la généalogie (heritage-cadres.js) : celui de tous (theme.cadre), puis celui de chacun (data-cadre="bw:5;bc:rouge") ;
+     *  le même CSS que le site exporté ou publié (lib/website.php : website_cadres_css) */
+    const cadreCss = site => {
+        const C = window.LCNDA_EXT?.cadres; if (!C) return '';
+        const imp = st => C.inline(st).split(';').filter(Boolean).map(d => `${d} !important`).join(';');
+        const all = C.clean(site.theme?.cadre), out = [], seen = new Set();
+        if (!C.isEmpty(all)) out.push(`[data-lc-block]{${imp(all)}}`);
+        site.pages.forEach(p => String(p.html || '').replace(/\sdata-cadre\s*=\s*"([^"]{1,200})"/gi, (m, v) => { const st = C.fromAttr(v), a = C.toAttr(st); if (a && !seen.has(a)) { seen.add(a); out.push(`[data-lc-block][data-cadre="${a}"]{${imp(C.merge(all, st))}}`); } return m; }));
+        return out.length ? `/* 🖌 Cadres des blocs (LCNDA) */\n${out.join('\n')}` : '';
+    };
     const styleMap = s => { const m = new Map(); String(s || '').split(';').forEach(d => { const i = d.indexOf(':'); if (i > 0) { const k = d.slice(0, i).trim().toLowerCase(), v = d.slice(i + 1).trim(); if (k && v) m.set(k, v); } }); return m; };
     const styleStr = m => [...m].map(([k, v]) => `${k}: ${v}`).join('; ');
     const rgbHex = c => { const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/.exec(c || ''); if (!m || (m[4] !== undefined && Number(m[4]) === 0)) return ''; return '#' + [m[1], m[2], m[3]].map(x => Number(x).toString(16).padStart(2, '0')).join(''); };
@@ -334,6 +344,7 @@
                 if (c.swSpreset) { const [sel, prop] = c.swSpreset.split('|'), sc = this.spScreen || 'all'; this.setSiteDecl(sel, prop, '', sc === 'all' ? null : this.bp(sc).query, true); return this.paintLeft(); }
                 if (c.swRole) return this.setRole(Number(c.swRole));
                 if (c.swFont) return this.pickFont(c.swFont);
+                if (c.swCadreall !== undefined) return this.cadreAll(b);
             });
             d.querySelector('[data-sw-code2sel]').addEventListener('change', e => this.openCode2(e.target.value));
             const strip = d.querySelector('[data-sw-ftabs]');
@@ -464,7 +475,22 @@
             css = inlineImages([css, ...this.filesFor('css').map(f => `/* ${f.path} */\n${f.content}`)].join('\n'), this.site.files);
             return css.replace(/url\(\s*(["']?)media\//gi, `url($1${base}`);
         }
-        themeFull() { return `${themeCss(this.site.theme)}\n${this.blocksCss}`; }
+        themeFull() { return `${themeCss(this.site.theme)}\n${this.blocksCss}\n${cadreCss(this.site)}`; }
+        /** 🖌 le cadre du bloc choisi (data-cadre) ; « Pour tous les blocs » : celui du site (theme.cadre) ; ↶ par l'historique de l'éditeur */
+        cadreEdit(anchor) {
+            const C = window.LCNDA_EXT?.cadres, s = this.sel; if (!C || !s?.block || this.isPhp()) return;
+            const k = K(), read = () => C.fromAttr(k.elByPath(k.parse(this.page().html), s.path)?.getAttribute('data-cadre') || ''), before = read(), name = s.name || i18n(KIND_LABEL[s.block] || s.block);
+            const put = st => { const v = C.toAttr(st); this.mutate((doc, el) => { if (!el || !el.hasAttribute('data-lc-block')) return false; if (v) el.setAttribute('data-cadre', v); else el.removeAttribute('data-cadre'); }); this.pushCss(); };
+            C.editor(anchor, before, put, {title: name, head: false, base: this.site.theme.cadre || null,
+                all: st => { put({}); if (C.isEmpty(st)) delete this.site.theme.cadre; else this.site.theme.cadre = C.clean(st); this.changed(true); this.pushCss(); A().undoToast?.(i18n('Tous les blocs du site ont ce cadre'), {undo: () => this.undo()}); },
+                onClose: (st, changed) => { if (changed) A().undoToast?.(i18n('Cadre de « {nm} » changé', {nm: name}), {undo: () => put(before)}); }});
+        }
+        cadreAll(anchor) {
+            const C = window.LCNDA_EXT?.cadres; if (!C) return;
+            const before = C.clean(this.site.theme.cadre);
+            const put = st => { if (C.isEmpty(st)) delete this.site.theme.cadre; else this.site.theme.cadre = C.clean(st); this.changed(true); this.pushCss(); };
+            C.editor(anchor, before, put, {title: i18n('tous les blocs du site'), head: false, onClose: (st, changed) => { if (changed) A().undoToast?.(i18n('Cadre de tous les blocs changé'), {undo: () => put(before)}); }});
+        }
         srcdoc() {
             const k = K(), origin = location.origin, play = this.mode === 'play';
             const csp = `default-src 'none'; img-src data: blob: https: ${origin}; media-src data: blob: https: ${origin}; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src data: https://fonts.gstatic.com; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'`;
@@ -731,6 +757,7 @@
                     <h4>Couleurs</h4><div class="sw-colors">${col('primary', 'Principale')}${col('accent', 'Accent')}${col('bg', 'Fond')}${col('text', 'Texte')}</div>
                     <h4>Polices</h4><div class="sw-fonts"><button type="button" class="button small secondary" data-sw-font="font" style="font-family:'${esc(t.font)}'">Aa · ${esc(t.font)}</button><small>${i18n('texte')}</small><button type="button" class="button small secondary" data-sw-font="headFont" style="font-family:'${esc(t.headFont)}'">Aa · ${esc(t.headFont)}</button><small>${i18n('titres')}</small></div>
                     <h4>Mesures</h4>${range('size', 'Taille du texte', 11, 28, 'px', 17)}${range('width', 'Largeur du contenu', 480, 2000, 'px', 1100)}${range('radius', 'Arrondi des coins', 0, 40, 'px', 8)}
+                    ${window.LCNDA_EXT?.cadres ? `<p><button type="button" class="button small secondary" data-sw-cadreall>${esc(i18n('🖌 Cadre de tous les blocs…'))}</button> <small class="sw-hint">${esc(i18n('Les blocs de la généalogie (arbre, fiche, frise, carte…) ; chacun a aussi son 🖌.'))}</small></p>` : ''}
                     ${this.spacingHtml()}
                     <h4>Le site</h4><div class="form-grid one-column sw-form"><label>${i18n('Nom du site')}<input type="text" data-sw-sf="title" maxlength="120" value="${esc(s.title)}"></label>
                     <label>${i18n('Description')}<textarea data-sw-sf="desc" rows="2" maxlength="300">${esc(s.desc)}</textarea></label>
@@ -1156,6 +1183,7 @@
                 if (!s.block) return '';
                 const a = s.battrs || {}, opts = [];
                 if (s.block === 'menu') opts.push('<p class="sw-hint">Le menu se fait tout seul avec les pages du site (📄 Pages).</p>');
+                if (window.LCNDA_EXT?.cadres && !this.isPhp()) opts.push(`<p><button type="button" class="button small secondary cadre-btn-wide" data-sw-act="cadre">${esc(i18n('🖌 Cadre…'))}</button> <small class="sw-hint">${esc(i18n('Trait, couleur, coins de ce bloc (aussi sur le site publié).'))}</small></p>`);
                 if (['person', 'tree', 'timeline', 'map', 'photos'].includes(s.block)) opts.push(`<label>Personne<span class="sw-pick" data-i18n-off>${esc(a.person ? (s.name || '').replace(/^(Arbre|Fiche|Frise|Carte|Photos) de /, '') || `n° ${a.person}` : '—')} <button type="button" class="button small secondary" data-sw-act="block-person">Changer…</button></span></label>`);
                 if (s.block === 'tree') opts.push(`<label>Générations<select data-sw-ba="gens">${[2, 3, 4, 5].map(n => `<option${Number(a.gens) === n ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`);
                 if (s.block === 'map') {
@@ -1215,6 +1243,7 @@
             const s = this.sel; if (!s) return;
             if (act === 'up') return this.move(-1); if (act === 'down') return this.move(1); if (act === 'dup') return this.duplicate(); if (act === 'del') return this.remove();
             if (act === 'code') return this.revealInCode(true);
+            if (act === 'cadre') return this.cadreEdit(b);
             if (act === 'quickcss') return this.openQuick(this.selSels());
             if (act === 'parent') { if (s.path.length > 1) this.post({type: 'select', path: s.path.slice(0, -1), report: true}); return; }
             if (act === 'center') { this.applyDecl('margin-left', 'auto', false); this.applyDecl('margin-right', 'auto'); return this.hist.commit(); }

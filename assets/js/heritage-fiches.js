@@ -282,7 +282,7 @@
         const head = UIx().pageHeader ? UIx().pageHeader({where: c.template ? i18n('⭐ Modèle de fiche') : undefined, icon: c.icon || '📒', title: c.title, help: c.subtitle ? esc(c.subtitle) : '', detail: true, cls: 'h-fi-head',
             primary: ro ? '' : `<button type="button" class="button ${editing ? '' : 'secondary'}" data-fi-mode>${esc(i18n(editing ? '✓ Terminé' : '✏️ Organiser'))}</button>`,
             actions: [ro ? '' : bt('data-fi-add', '＋ Bloc'), c.template && !ro ? bt('data-fi-use', '＋ Créer une fiche avec ce modèle', '') : '', bt('data-fi-export', '⤓ Exporter ▾'), bt('data-fi-print', '🖨 Imprimer')].filter(Boolean),
-            more: [ro ? '' : `<button type="button" data-fi-props>${esc(i18n('⚙️ Titre, icône, couleur'))}</button>`, ro || !ext.cadres ? '' : `<button type="button" data-fi-cadreall>${esc(i18n('🖌 Cadre de tous les blocs…'))}</button>`, ro ? '' : `<button type="button" data-fi-copy>${esc(i18n('⧉ Dupliquer'))}</button>`, ro ? '' : `<button type="button" data-fi-versions>${esc(i18n('🕘 Versions'))}${c.versions ? ` (${c.versions})` : ''}</button>`, ro ? '' : `<button type="button" class="danger" data-fi-delete>${esc(i18n('🗑 Supprimer'))}</button>`].filter(Boolean)})
+            more: [ro ? '' : `<button type="button" data-fi-props>${esc(i18n('⚙️ Titre, icône, couleur'))}</button>`, ro || !ext.cadres?.attrs ? '' : `<button type="button" data-fi-cadreall>${esc(i18n('🖌 Cadre de tous les blocs…'))}</button>`, ro ? '' : `<button type="button" data-fi-copy>${esc(i18n('⧉ Dupliquer'))}</button>`, ro ? '' : `<button type="button" data-fi-versions>${esc(i18n('🕘 Versions'))}${c.versions ? ` (${c.versions})` : ''}</button>`, ro ? '' : `<button type="button" class="danger" data-fi-delete>${esc(i18n('🗑 Supprimer'))}</button>`].filter(Boolean)})
             : `<header class="page-header h-fi-head"><div><h2>${esc(c.icon || '📒')} ${esc(c.title)}</h2></div></header>`;
         const cited = (c.cited_in || []);
         A().$('#workspace').innerHTML = `<section class="page h-fi ${editing ? 'is-editing' : ''}" style="${c.color ? `--fi-c:${esc(c.color)}` : ''}">
@@ -348,7 +348,7 @@
             redo: async () => { sameSheet(c); after(); await save(); if (S().module === 'fiches') renderSheet(S().workspaceToken); }});
     }
     function cadreBlock(i, anchor) {
-        const c = cur, b = c.blocks[i]; if (!b || !ext.cadres) return;
+        const c = cur, b = c.blocks[i]; if (!b || !ext.cadres?.attrs) return;
         const sec = b.type === 'divider', start = JSON.parse(JSON.stringify(b.cadre || {})), name = sec ? (b.title || i18n('Intertitre')) : titleOf(b);
         const target = () => (sec ? A().$(`#workspace [data-fi-secframe="${i}"]`) : elOfBlock(i));
         ext.cadres.editor(anchor, b.cadre || {}, st => { b.cadre = st; saveSoon(); }, {
@@ -369,7 +369,7 @@
             }});
     }
     function cadrePage(anchor) {
-        const c = cur; if (!c || !ext.cadres) return;
+        const c = cur; if (!c || !ext.cadres?.attrs) return;
         const start = JSON.parse(JSON.stringify(c.cadre || {}));
         ext.cadres.editor(anchor, c.cadre || {}, st => { c.cadre = st; saveSoon(); }, {
             title: i18n('tous les blocs de la fiche'), preview: () => [...A().$$('#workspace .h-fi-block')].filter(el => { const b = c.blocks[Number(el.dataset.fiBlock)]; return b && ext.cadres.isEmpty(b.cadre); }),
@@ -431,7 +431,7 @@
             else if (['screen', 'widget', 'diagram', 'photomap', 'basket'].includes(b.type)) inner = `<p><i>${esc(i18n('(écran de l’app : à voir dans LCNDA)'))}</i></p>`;
             else if (b.type === 'data') inner = dStatic(b);
             else inner = blockBody(b).replace(/<button[^>]*>/g, '<div class="p">').replace(/<\/button>/g, '</div>');
-            const cs = ext.cadres ? ext.cadres.inline(ext.cadres.merge(c.cadre, b.cadre)) : ''; // 🖌 le cadre choisi, en CSS simple
+            const cs = ext.cadres?.attrs ? ext.cadres.inline(ext.cadres.merge(c.cadre, b.cadre)) : ''; // 🖌 le cadre choisi, en CSS simple
             return `<section${cs ? ` style="${esc(cs)};padding:8px 12px;margin:10px 0"` : ''}><h3>${esc(titleOf(b))}</h3>${inner}</section>`;
         }).join('');
         return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(c.title)}</title><style>body{font-family:Georgia,serif;max-width:860px;margin:2rem auto;padding:0 16px;color:#111;line-height:1.5}h2{border-bottom:2px solid #111}img{max-width:100%;margin:4px 0}blockquote{border-left:3px solid #999;margin:0;padding-left:12px;font-style:italic}.p{margin:2px 0}${D_CSS}@media (prefers-color-scheme:dark){body{background:#111;color:#eee}h2{border-color:#eee}}</style></head><body><h1>${esc(c.icon || '')} ${esc(c.title)}</h1>${c.subtitle ? `<p><i>${esc(c.subtitle)}</i></p>` : ''}${body}<footer><small>${esc(i18n('Fiche exportée de LCNDA le {d}', {d: new Date().toLocaleDateString('fr-FR')}))}</small></footer></body></html>`;
@@ -1020,7 +1020,7 @@
             else if (b.type === 'screen' || b.type === 'widget') inner = '<p><i>(écran de l’app : à voir dans LCNDA)</i></p>';
             else if (b.type === 'data') inner = dStatic(b);
             else inner = blockBody(b).replace(/<button[^>]*data-h-person[^>]*>/g, '<div class="p">').replace(/<\/button>/g, '</div>');
-            const cs = ext.cadres ? ext.cadres.inline(ext.cadres.merge(c.cadre, b.cadre)) : ''; // 🖌 le cadre choisi
+            const cs = ext.cadres?.attrs ? ext.cadres.inline(ext.cadres.merge(c.cadre, b.cadre)) : ''; // 🖌 le cadre choisi
             return `<section style="width:${Math.round(Number(b.width || 12) / 12 * 100) - 2}%${cs ? `;${esc(cs)};padding:6px 10px;box-sizing:border-box` : ''}"><h3>${esc(titleOf(b))}</h3>${inner}</section>`;
         }).join('');
         UI.openPrintDialog({title: c.title || 'La fiche', key: 'fiche', zone: 'Fiche', margin: 12,

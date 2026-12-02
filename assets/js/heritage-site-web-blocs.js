@@ -309,7 +309,7 @@ a { color: var(--lc-principale); }
     const parse = html => new DOMParser().parseFromString(`<!doctype html><html><head></head><body>${html}</body></html>`, 'text/html');
     const elByPath = (doc, path) => { let el = doc.body; for (const k of path || []) { el = el?.children?.[k]; if (!el) return null; } return el; };
     const pathOf = el => { const p = []; while (el && el.parentElement && el.tagName !== 'BODY') { p.unshift([...el.parentElement.children].indexOf(el)); el = el.parentElement; } return p; };
-    const blockAttrs = el => { const o = {kind: el.getAttribute('data-lc-block') || ''}; [...el.attributes].forEach(a => { const m = /^data-([a-z][a-z0-9-]*)$/.exec(a.name); if (m && m[1] !== 'lc-block' && m[1] !== 'lc-name') o[m[1]] = a.value; }); return o; };
+    const blockAttrs = el => { const o = {kind: el.getAttribute('data-lc-block') || ''}; [...el.attributes].forEach(a => { const m = /^data-([a-z][a-z0-9-]*)$/.exec(a.name); if (m && m[1] !== 'lc-block' && m[1] !== 'lc-name' && m[1] !== 'cadre') o[m[1]] = a.value; }); return o; };
     const blockKey = o => JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]));
     /** où poser un bloc : après l'élément choisi (remonté jusqu'au corps ou au <main>), sinon avant le pied de page, sinon à la fin */
     function insertHtml(html, blockHtml, {path = null, where = 'after'} = {}) {

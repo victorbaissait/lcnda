@@ -353,6 +353,9 @@ function enqp_post(PDO $pdo, array $d): array
             $p = $d['perso'] ?? [];
             if (is_string($p)) { $p = json_decode($p, true); }
             if (!is_array($p)) { $p = []; }
+            // 🖌 les cadres (blocs, sections, « tous les blocs ») : validés comme partout (lib/cadres.php), jamais de CSS gardé tel quel
+            if (array_key_exists('cadres', $p)) { $c = function_exists('cadre_clean_any') ? cadre_clean_any($p['cadres']) : []; if ($c) { $p['cadres'] = $c; } else { unset($p['cadres']); } }
+            if (is_array($p['groups'] ?? null)) { foreach ($p['groups'] as &$g) { if (is_array($g) && array_key_exists('frame', $g)) { $g['frame'] = !empty($g['frame']); } } unset($g); }
             enqp_perso_store($pdo, $id, $p);
             return ['perso' => enqp_extras($pdo, $id)['perso'], 'before' => $before ?: new stdClass()];
         }

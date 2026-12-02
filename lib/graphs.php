@@ -129,6 +129,9 @@ function graph_clean_def(mixed $d): array
     $d['width'] = in_array($width, GRAPH_WIDTHS, true) ? $width : '6';
     $d['inStats'] = !empty($d['inStats']) && $kind !== 'app';
     if (isset($d['parts']) && (!is_array($d['parts']) || count($d['parts']) > 8)) { throw new LcndaBadInput('Graphique illisible (parties).'); }
+    // 🖌 le cadre du widget (cadre), de tous ses blocs (cadreAll) et de chaque partie (parts[i].cadre) : validés (lib/cadres.php)
+    foreach (['cadre', 'cadreAll'] as $ck) { if (array_key_exists($ck, $d)) { $c = cadre_clean($d[$ck]); if ($c) { $d[$ck] = $c; } else { unset($d[$ck]); } } }
+    if (isset($d['parts'])) { foreach ($d['parts'] as $i => $pt) { if (is_array($pt) && array_key_exists('cadre', $pt)) { $c = cadre_clean($pt['cadre']); if ($c) { $d['parts'][$i]['cadre'] = $c; } else { unset($d['parts'][$i]['cadre']); } } } }
     // le petit résumé du menu de choix, envoyé par l'éditeur (« Hémicycle » pour un dessin de diagramme) : un simple texte
     $hint = is_array($d['_hint'] ?? null) ? $d['_hint'] : [];
     unset($d['_hint']);

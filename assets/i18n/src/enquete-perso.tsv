@@ -337,3 +337,8 @@ Preuve directe ¦ Direct proof ¦ Prueba directa ¦ Direkter Beweis ¦ Prova dir
 Preuve secondaire ¦ Secondary proof ¦ Prueba secundaria ¦ Sekundärer Beweis ¦ Prova secondaria ¦ Prova secundária ¦ Dowód wtórny ¦ Secundair bewijs
 Douteuse ¦ Doubtful ¦ Dudosa ¦ Zweifelhaft ¦ Dubbia ¦ Duvidosa ¦ Wątpliwe ¦ Twijfelachtig
 Peu fiable ¦ Unreliable ¦ Poco fiable ¦ Wenig zuverlässig ¦ Poco affidabile ¦ Pouco fiável ¦ Mało wiarygodne ¦ Onbetrouwbaar
+# 🖌 cadres de la page d’une enquête (blocs, sections)
+Cadre autour : oui (toucher pour non) ¦ Frame around: yes (tap for no) ¦ Marco alrededor: sí (toca para no) ¦ Rahmen außen herum: ja (tippen für nein) ¦ Cornice intorno: sì (tocca per no) ¦ Moldura à volta: sim (toca para não) ¦ Ramka dookoła: tak (dotknij, aby nie) ¦ Kader eromheen: ja (tik voor nee)
+Cadre autour : non (toucher pour oui) ¦ Frame around: no (tap for yes) ¦ Marco alrededor: no (toca para sí) ¦ Rahmen außen herum: nein (tippen für ja) ¦ Cornice intorno: no (tocca per sì) ¦ Moldura à volta: não (toca para sim) ¦ Ramka dookoła: nie (dotknij, aby tak) ¦ Kader eromheen: nee (tik voor ja)
+Section « {t} » sans cadre autour ¦ Section “{t}” without a frame ¦ Sección «{t}» sin marco ¦ Abschnitt „{t}“ ohne Rahmen ¦ Sezione «{t}» senza cornice ¦ Secção «{t}» sem moldura ¦ Sekcja „{t}” bez ramki ¦ Sectie „{t}” zonder kader
+Section « {t} » encadrée ¦ Section “{t}” framed ¦ Sección «{t}» enmarcada ¦ Abschnitt „{t}“ eingerahmt ¦ Sezione «{t}» incorniciata ¦ Secção «{t}» emoldurada ¦ Sekcja „{t}” w ramce ¦ Sectie „{t}” omkaderd

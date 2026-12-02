@@ -105,10 +105,14 @@
 
     /* ═════════ le réglage : celui de l'enquête, sinon le défaut des nouvelles enquêtes, sinon celui de départ ═════════ */
     const defaults = () => obj(lsGet(KEY, {}));
+    /** 🖌 les cadres de la page (heritage-cadres.js) : {__all: tous les blocs, <bloc>: le sien, <section>: le cadre autour} — validés */
+    const CAD = () => ext.cadres || null;
+    function cleanCadres(v, keys) { const out = {}, C = CAD(); if (!C) return out; Object.entries(obj(v)).forEach(([k, st]) => { if (k !== '__all' && !keys.includes(k)) return; const c = C.clean(st); if (!C.isEmpty(c)) out[k] = c; }); return out; }
+    const cadreTarget = blk => blk.querySelector(':scope > .investigation-summary > .enq-sum') || blk; // la boîte qui a déjà un trait (Question, Ce que je sais…), sinon le bloc
     function eff(perso) {
         const p = fixPerso(clone(perso)), d = defaults();
         const custom = (Array.isArray(p.custom) ? p.custom : Array.isArray(d.custom) ? d.custom : []).filter(c => c && /^c_[a-z0-9]+$/i.test(String(c.id)));
-        const groups = (Array.isArray(p.groups) ? p.groups : Array.isArray(d.groups) ? d.groups : []).filter(g => g && isGroup(g.id)).map(g => ({id: String(g.id), title: String(g.title || '').slice(0, 80), icon: String(g.icon || '').slice(0, 8), eyebrow: String(g.eyebrow || '').slice(0, 40)}));
+        const groups = (Array.isArray(p.groups) ? p.groups : Array.isArray(d.groups) ? d.groups : []).filter(g => g && isGroup(g.id)).map(g => ({id: String(g.id), title: String(g.title || '').slice(0, 80), icon: String(g.icon || '').slice(0, 8), eyebrow: String(g.eyebrow || '').slice(0, 40), ...(g.frame ? {frame: true} : {})}));
         const fb = (Array.isArray(p.fb) ? p.fb : Array.isArray(d.fb) ? d.fb : []).filter(b => b && isFb(b.id) && FB_TYPES.includes(b.type));
         const keys = [...BKEYS, ...custom.map(c => c.id), ...groups.map(g => g.id), ...fb.map(b => b.id)];
         const L0 = obj(p.layout && typeof p.layout === 'object' ? p.layout : d.layout);
@@ -123,7 +127,7 @@
         const st0 = Array.isArray(p.statuses) && p.statuses.length ? p.statuses : Array.isArray(d.statuses) && d.statuses.length ? d.statuses : DEF_STATUSES;
         const statuses = st0.filter(s => s && s.key && BASE_STATUSES[s.base]).map(s => ({key: String(s.key).replace(/[^a-z0-9_]/gi, '').slice(0, 40) || uid('s_'), name: String(s.name || '').slice(0, 60) || T('État'), base: s.base, color: /^#[0-9a-f]{3,8}$/i.test(String(s.color || '')) ? s.color : '', icon: String(s.icon || '').slice(0, 8)}));
         return {
-            layout: {order, hidden, widths, folded, parent}, custom, groups, fb, bx: obj(p.bx), statuses: statuses.length ? statuses : clone(DEF_STATUSES),
+            layout: {order, hidden, widths, folded, parent}, custom, groups, fb, bx: obj(p.bx), cadres: cleanCadres(p.cadres !== undefined ? p.cadres : d.cadres, keys), statuses: statuses.length ? statuses : clone(DEF_STATUSES),
             fields: Array.isArray(p.fields) ? p.fields.filter(f => FKEYS.includes(f)) : Array.isArray(d.fields) ? d.fields.filter(f => FKEYS.includes(f)) : FKEYS.slice(),
             buttonsOff: Array.isArray(p.buttonsOff) ? p.buttonsOff : Array.isArray(d.buttonsOff) ? d.buttonsOff : [],
             look: obj(p.look && typeof p.look === 'object' ? p.look : d.look),
@@ -776,8 +780,10 @@
     function toolsHtml(e, key, ro) {
         if (ro) return '';
         const folded = e.layout.folded.includes(key), w = widthOf(e, key), group = isGroup(key), fbk = isFb(key), custom = !BKEYS.includes(key) && !group && !fbk;
-        const extra = group ? `<button type="button" class="icon-button small" data-enq-gedit="${key}" title="${esc(T('Renommer la section'))}" aria-label="${esc(T('Renommer la section'))}">🏷</button><button type="button" class="icon-button small" data-enq-gdel="${key}" title="${esc(T('Retirer la section (ses blocs restent sur la page)'))}" aria-label="${esc(T('Retirer la section (ses blocs restent sur la page)'))}">🗑</button>`
-            : e.groups.length ? `<button type="button" class="icon-button small" data-enq-bmove="${key}" title="${esc(T('Mettre dans la section…'))}" aria-label="${esc(T('Mettre dans la section…'))}">📥</button>` : '';
+        const C = CAD(), framed = group && e.groups.find(g => g.id === key)?.frame;
+        const brush = C ? (group ? `<button type="button" class="icon-button small enq-gframe" data-enq-gframe="${key}" aria-pressed="${!!framed}" title="${esc(framed ? T('Cadre autour : oui (toucher pour non)') : T('Cadre autour : non (toucher pour oui)'))}" aria-label="${esc(T('Cadre autour de la section'))}">▣</button>` : '') + C.buttonHtml(`data-enq-cadre="${key}"`, {title: T('Cadre : trait, couleur, coins')}) : '';
+        const extra = brush + (group ? `<button type="button" class="icon-button small" data-enq-gedit="${key}" title="${esc(T('Renommer la section'))}" aria-label="${esc(T('Renommer la section'))}">🏷</button><button type="button" class="icon-button small" data-enq-gdel="${key}" title="${esc(T('Retirer la section (ses blocs restent sur la page)'))}" aria-label="${esc(T('Retirer la section (ses blocs restent sur la page)'))}">🗑</button>`
+            : e.groups.length ? `<button type="button" class="icon-button small" data-enq-bmove="${key}" title="${esc(T('Mettre dans la section…'))}" aria-label="${esc(T('Mettre dans la section…'))}">📥</button>` : '');
         return `<span class="enq-blk-tools"><span class="enq-edit-only enq-blk-edit"><span class="enq-grip" title="${esc(T('Glisser pour ranger'))}" aria-hidden="true">⠿</span><button type="button" class="icon-button small" data-enq-bup="${key}" title="${esc(T('Plus haut'))}" aria-label="${esc(T('Plus haut'))}">↑</button><button type="button" class="icon-button small" data-enq-bdown="${key}" title="${esc(T('Plus bas'))}" aria-label="${esc(T('Plus bas'))}">↓</button><span class="block-widths enq-widths" role="group" aria-label="${esc(T('Largeur du bloc'))}">${WIDTHS.map(([v, t]) => `<button type="button" data-enq-bw="${key}:${v}" aria-pressed="${w === v}" title="${esc(T('Largeur {w}', {w: t}))}">${t}</button>`).join('')}</span>${custom ? `<button type="button" class="icon-button small" data-enq-cedit="${key}" title="${esc(T('Titre et icône'))}" aria-label="${esc(T('Titre et icône'))}">🏷</button>` : ''}${extra}<button type="button" class="icon-button small" data-enq-bhide="${key}" title="${esc(T(group ? 'Cacher cette section' : custom ? 'Retirer ce cadre' : 'Cacher ce bloc'))}" aria-label="${esc(T(group ? 'Cacher cette section' : custom ? 'Retirer ce cadre' : 'Cacher ce bloc'))}">×</button></span><button type="button" class="icon-button small enq-fold" data-enq-bfold="${key}" aria-expanded="${!folded}" title="${esc(T(folded ? 'Déplier' : 'Plier'))}" aria-label="${esc(T(folded ? 'Déplier' : 'Plier'))}">${folded ? '▸' : '▾'}</button></span>`;
     }
     function markFold(block, headEl) {
@@ -853,12 +859,16 @@
                 if (group && !ro) acts?.insertAdjacentHTML('beforeend', `<button type="button" class="icon-button small enq-gadd" data-enq-gadd="${esc(key)}" title="${esc(T('Ajouter un bloc dans cette section'))}" aria-label="${esc(T('Ajouter un bloc dans cette section'))}">＋</button>`);
                 h.insertAdjacentHTML('beforeend', toolsHtml(e, key, ro)); markFold(blk, h);
             }
+            // 🖌 le cadre : celui de tous les blocs puis le sien ; une section encadrée (« Cadre autour : oui ») a le sien seulement
+            const C = CAD();
+            if (C && group) { if (group.frame) { blk.classList.add('cadre-box', 'is-framed'); blk.querySelector(':scope > .enq-blk-head')?.classList.add('cadre-head'); C.apply(blk, e.cadres[key]); } }
+            else if (C) { const st = C.merge(e.cadres.__all, e.cadres[key]); if (!C.isEmpty(st)) { const tg = cadreTarget(blk); (tg.querySelector(':scope > .section-title') || tg.querySelector(':scope > .enq-blk-head'))?.classList.add('cadre-head'); C.apply(tg, st); tg.dataset.enqCadred = key; } }
             els[key] = blk;
         });
         // les blocs d'une section vont dans son cadre, dans l'ordre de la page
         e.layout.order.forEach(key => { const blk = els[key]; if (!blk) return; const g = !isGroup(key) && e.layout.parent[key]; const body = g && els[g]?.querySelector(':scope > .enq-gbody'); (body || grid).appendChild(blk); });
         summary?.remove();
-        if (!ro) grid.insertAdjacentHTML('afterbegin', `<div class="enq-orgbar enq-edit-only" role="toolbar" aria-label="${esc(T('Organiser la page'))}"><button type="button" class="button small" data-enq-add>＋ ${esc(T('Ajouter un bloc'))}</button><button type="button" class="button small secondary" data-enq-gnew>🗂 ${esc(T('Ajouter une section'))}</button><button type="button" class="button small secondary" data-enq-buttons>🔘 ${esc(T('Boutons du haut'))}</button><button type="button" class="button small secondary" data-enq-look>🎨 ${esc(T('Apparence'))}</button><button type="button" class="button small secondary" data-enq-statuses>🏷 ${esc(T('États des pistes'))}</button><button type="button" class="button small secondary" data-enq-fieldsel>📋 ${esc(T('Champs des pistes'))}</button><button type="button" class="button small secondary" data-enq-print-blocks>🖨 ${esc(T('Blocs du rapport'))}</button><button type="button" class="button small secondary" data-enq-asdefault title="${esc(T('Les nouvelles enquêtes auront ces blocs, ces cadres, ces états et ces boutons'))}">⭐ ${esc(T('Par défaut pour les nouvelles'))}</button><button type="button" class="button small secondary" data-enq-savemodel>🗂 ${esc(T('Enregistrer comme modèle'))}</button><button type="button" class="button small secondary" data-enq-reset>↺ ${esc(T('Comme au départ'))}</button></div>`);
+        if (!ro) grid.insertAdjacentHTML('afterbegin', `<div class="enq-orgbar enq-edit-only" role="toolbar" aria-label="${esc(T('Organiser la page'))}"><button type="button" class="button small" data-enq-add>＋ ${esc(T('Ajouter un bloc'))}</button><button type="button" class="button small secondary" data-enq-gnew>🗂 ${esc(T('Ajouter une section'))}</button>${CAD() ? `<button type="button" class="button small secondary" data-enq-cadreall>🖌 ${esc(T('Cadre de tous les blocs…'))}</button>` : ''}<button type="button" class="button small secondary" data-enq-buttons>🔘 ${esc(T('Boutons du haut'))}</button><button type="button" class="button small secondary" data-enq-look>🎨 ${esc(T('Apparence'))}</button><button type="button" class="button small secondary" data-enq-statuses>🏷 ${esc(T('États des pistes'))}</button><button type="button" class="button small secondary" data-enq-fieldsel>📋 ${esc(T('Champs des pistes'))}</button><button type="button" class="button small secondary" data-enq-print-blocks>🖨 ${esc(T('Blocs du rapport'))}</button><button type="button" class="button small secondary" data-enq-asdefault title="${esc(T('Les nouvelles enquêtes auront ces blocs, ces cadres, ces états et ces boutons'))}">⭐ ${esc(T('Par défaut pour les nouvelles'))}</button><button type="button" class="button small secondary" data-enq-savemodel>🗂 ${esc(T('Enregistrer comme modèle'))}</button><button type="button" class="button small secondary" data-enq-reset>↺ ${esc(T('Comme au départ'))}</button></div>`);
         /* — le journal : ses vues en plus, son filtre — */
         paintJournal(page, e, data, ro);
         /* — les pistes de la liste : l'état à soi, les champs en plus — */
@@ -1070,6 +1080,30 @@
             p.groups = own(p, 'groups').filter(x => x.id !== key);
         }, T('Section « {t} » retirée : ses blocs restent sur la page', {t: g.title}));
     }
+    /** 🖌 le cadre d'un bloc ou d'une section (le panneau commun, heritage-cadres.js) ; gardé dans perso.cadres, ↶ Annuler */
+    function cadreEdit(key, anchor) {
+        const C = CAD(); if (!C || kiosk()) return;
+        const e = E(), group = isGroup(key), name = blockLabel(e, key);
+        const tgt = () => { const b = document.querySelector(`.investigation-detail [data-enq-blk="${CSS.escape(key)}"]`); return b ? (group ? b : cadreTarget(b)) : null; };
+        C.editor(anchor, e.cadres[key] || {}, () => {}, {title: name, base: group ? null : e.cadres.__all, preview: tgt,
+            all: group ? null : st => save(p => { const c = {}; Object.entries(own(p, 'cadres')).forEach(([k, v]) => { if (isGroup(k)) c[k] = v; }); if (!C.isEmpty(st)) c.__all = C.clean(st); p.cadres = c; }, T('Tous les blocs de la page ont ce cadre')),
+            onClose: (st, changed) => { if (!changed) return cur.ctx?.reload?.(); save(p => { const c = own(p, 'cadres'); if (C.isEmpty(st)) delete c[key]; else c[key] = C.clean(st); if (group && !C.isEmpty(st)) { const g = own(p, 'groups').find(x => x.id === key); if (g) g.frame = true; } }, T('Cadre de « {nm} » changé', {nm: name})); }});
+    }
+    function cadreAll(anchor) {
+        const C = CAD(); if (!C || kiosk()) return;
+        const e = E();
+        C.editor(anchor, e.cadres.__all || {}, () => {}, {title: T('tous les blocs de la page'),
+            preview: () => [...document.querySelectorAll('.investigation-detail .enq-blk:not(.enq-group)')].filter(b => !e.cadres[b.dataset.enqBlk]).map(cadreTarget),
+            onClose: (st, changed) => { if (!changed) return cur.ctx?.reload?.(); save(p => { const c = own(p, 'cadres'); if (C.isEmpty(st)) delete c.__all; else c.__all = C.clean(st); }, T('Cadre de tous les blocs changé')); }});
+    }
+    /** pour l'impression et l'export : le cadre en CSS simple (inline) autour du bloc */
+    function reportWrap(perso, key, html) {
+        const C = CAD(); if (!C || !html) return html;
+        const e = eff(perso), g = e.groups.find(x => x.id === key);
+        const st = g ? (g.frame ? e.cadres[key] || {bw: 2} : null) : C.merge(e.cadres.__all, e.cadres[key]);
+        const css = st ? C.inline(st) : '';
+        return css ? `<div class="enq-rpt-cadre" style="${css};padding:2pt 8pt 6pt;margin:8pt 0;break-inside:avoid">${html}</div>` : html;
+    }
     /** 📥 mettre un bloc dans une section (ou l'en sortir) */
     function moveMenu(btn, key) {
         const e = E(), inG = e.layout.parent[key];
@@ -1180,13 +1214,13 @@
     }
     /** ⭐ ce rangement pour les nouvelles enquêtes (les cadres sans leur contenu) ; ↶ Annuler */
     function asDefault() {
-        const e = E(), d = {layout: e.layout, groups: e.groups, fb: e.fb.map(b => (b.type === 'photo' ? {...b, inquiry: 0} : b)), custom: e.custom.map(c => ({id: c.id, title: c.title, icon: c.icon, kind: c.kind, text: '', items: []})), statuses: e.statuses, fields: e.fields, buttonsOff: e.buttonsOff, look: {...e.look, cover: 0}};
+        const e = E(), d = {layout: e.layout, groups: e.groups, cadres: e.cadres, fb: e.fb.map(b => (b.type === 'photo' ? {...b, inquiry: 0} : b)), custom: e.custom.map(c => ({id: c.id, title: c.title, icon: c.icon, kind: c.kind, text: '', items: []})), statuses: e.statuses, fields: e.fields, buttonsOff: e.buttonsOff, look: {...e.look, cover: 0}};
         const act = () => lsSet(KEY, clone(d));
         if (A().undoLocalChange) A().undoLocalChange(T('Les nouvelles enquêtes auront cette page'), [KEY], act, () => cur.ctx?.reload?.());
         else { act(); toast(T('Les nouvelles enquêtes auront cette page')); }
     }
     async function resetLayout() {
-        await save(p => { ['layout', 'custom', 'groups', 'fb', 'statuses', 'fields', 'buttonsOff', 'look', 'print'].forEach(k => { delete p[k]; }); p.layout = {order: [...BKEYS], hidden: OFF0.slice(), widths: {}, folded: [], parent: {}}; }, T('Page remise comme au départ'));
+        await save(p => { ['layout', 'custom', 'groups', 'fb', 'cadres', 'statuses', 'fields', 'buttonsOff', 'look', 'print'].forEach(k => { delete p[k]; }); p.layout = {order: [...BKEYS], hidden: OFF0.slice(), widths: {}, folded: [], parent: {}}; }, T('Page remise comme au départ'));
     }
     /* 🗂 mes modèles */
     const models = () => (Array.isArray(lsGet(MKEY, [])) ? lsGet(MKEY, []) : []).filter(m => m && m.id && m.name);
@@ -1198,7 +1232,7 @@
             if (!name) { toast(T('Donne un nom au modèle.'), 'error'); return; }
             const m = {id: uid('m_'), name: name.slice(0, 80), icon: f.icon.value.trim().slice(0, 8) || '🧩', question: f.question.checked ? String(inv.question || '') : '',
                 items: f.items.checked ? items.map(it => [it.kind, it.title, ['to_explore_priority', 'to_explore'].includes(it.status) ? it.status : 'to_explore', it.url || '']) : [],
-                perso: {layout: e.layout, groups: e.groups, fb: e.fb.map(b => (b.type === 'photo' ? {...b, inquiry: 0} : b)), ...(f.content.checked && Object.keys(e.bx).length ? {bx: clone(e.bx)} : {}), custom: e.custom.map(c => (f.content.checked ? clone(c) : {id: c.id, title: c.title, icon: c.icon, kind: c.kind, text: '', items: []})), statuses: e.statuses, fields: e.fields, buttonsOff: e.buttonsOff, look: {...e.look, cover: 0}}};
+                perso: {layout: e.layout, groups: e.groups, cadres: e.cadres, fb: e.fb.map(b => (b.type === 'photo' ? {...b, inquiry: 0} : b)), ...(f.content.checked && Object.keys(e.bx).length ? {bx: clone(e.bx)} : {}), custom: e.custom.map(c => (f.content.checked ? clone(c) : {id: c.id, title: c.title, icon: c.icon, kind: c.kind, text: '', items: []})), statuses: e.statuses, fields: e.fields, buttonsOff: e.buttonsOff, look: {...e.look, cover: 0}}};
             dlg.close();
             const act = () => lsSet(MKEY, [...models(), m]);
             if (A().undoLocalChange) A().undoLocalChange(T('Modèle « {n} » enregistré : « 🗂 Depuis un modèle… »', {n: m.name}), [MKEY], act); else { act(); toast(T('Modèle « {n} » enregistré', {n: m.name})); }
@@ -1244,6 +1278,9 @@
             if (d.enqEpDetach) return epDetach(d.enqEpDetach);
             if (d.enqEpShow) { const [fid, qid] = d.enqEpShow.split(':'); return epAttach(fid, Number(qid)); }
             if (d.enqGnew !== undefined) return openGroupDialog(null);
+            if (d.enqCadre) return cadreEdit(d.enqCadre, t);
+            if (d.enqCadreall !== undefined) return cadreAll(t);
+            if (d.enqGframe) { const k = d.enqGframe, g = E().groups.find(x => x.id === k); if (!g) return; return save(p => { const x = own(p, 'groups').find(y => y.id === k); if (!x) return; if (x.frame) delete x.frame; else x.frame = true; }, g.frame ? T('Section « {t} » sans cadre autour', {t: g.title}) : T('Section « {t} » encadrée', {t: g.title})); }
             if (d.enqGedit) return openGroupDialog(d.enqGedit);
             if (d.enqGdel) return deleteGroup(d.enqGdel);
             if (d.enqGadd) return openLibrary(d.enqGadd);
@@ -1396,6 +1433,6 @@
         + '.enq-life,.enq-xlist,.enq-dl,.enq-letters,.enq-clist,.enq-time{margin:3pt 0 3pt 14pt;padding:0}.enq-life-gap{color:#a00}.enq-dl .is-late{color:#a00}.enq-postit{border:1px solid #bbb;background:#fff7b0;padding:6pt}'
         + '.enq-pc{border:1px solid #bbb;padding:4pt 6pt;margin:4pt 0}.enq-pc-cols{display:flex;gap:10pt}.enq-pc-col{flex:1}.enq-pc-col h4{margin:2pt 0}.enq-gal{display:flex;flex-wrap:wrap;gap:6pt}.enq-gal figure{margin:0;width:40mm;font-size:8pt}.enq-gal img{width:40mm;height:30mm;object-fit:cover}.enq-time-bar{display:none}.enq-map-legend{margin:0 0 0 14pt;padding:0}';
 
-    ext.enqPerso = {prepare, paint, kanbanCols, colOfItem: it => colOfItem(it), setItemCol, itemMenu, rich, cleanUrl, cotesIn, printChoices, printBlocks, reportText, reportDocs, reportBlock, reportPrep, reportCss, statusWord, MORE, flatOrder,
+    ext.enqPerso = {prepare, paint, kanbanCols, colOfItem: it => colOfItem(it), setItemCol, itemMenu, rich, cleanUrl, cotesIn, printChoices, printBlocks, reportText, reportDocs, reportBlock, reportPrep, reportWrap, reportCss, statusWord, MORE, flatOrder,
         modelTemplates, renameModel, deleteModel, models, eff, defaults, KEY, MKEY};
 })();

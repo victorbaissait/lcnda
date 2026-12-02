@@ -105,12 +105,15 @@
         };
         const aggLine = (val, label) => (ag && val !== null ? `<tr class="rt-tot"><td colspan="${Math.max(1, cols.length - 1)}">${esc(T('{f} · {c}', {f: T(AGG[ag.fn] || AGG.avg), c: name(ag.col)}))}${label ? ` (${esc(label)})` : ''}</td><td class="n">${esc(fmtNum(val))}</td></tr>` : '');
         const table = (rows, grp) => `<table><thead><tr>${cols.map(c => `<th${numeric(c) ? ' class="n"' : ''}>${esc(name(c))}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr${noSrc(row) ? ' class="rt-nosrc"' : ''}>${cols.map(c => `<td${numeric(c) ? ' class="n"' : ''}>${cell(row, c)}</td>`).join('')}</tr>`).join('')}${grp && g.subtotal !== false ? aggLine(grp.agg, grp.label) : ''}</tbody></table>`;
-        const head = `${L.header ? `<div class="rt-runhead">${esc(L.header)}</div>` : ''}<h1>${esc(L.title || o.name || T('Rapport'))}</h1><p class="rt-sub">${esc(sub)}</p>`;
+        // 🖌 les cadres des blocs du rapport (en-tête, chaque groupe, total), en CSS simple : l'aperçu, l'impression et le fichier HTML les gardent
+        const CD = root.LCNDA_EXT && root.LCNDA_EXT.cadres, cads = CD ? CD.cleanMap(L.cadres) : {};
+        const box = k => { if (!CD) return ''; const css = CD.inline(CD.merge(cads.__all, cads[k])); return css ? ` style="${esc(css + ';padding:6px 10px')}"` : ''; };
+        const head = `<header class="rt-head" data-rt-blk="head"${box('head')}>${L.header ? `<div class="rt-runhead">${esc(L.header)}</div>` : ''}<h1>${esc(L.title || o.name || T('Rapport'))}</h1><p class="rt-sub">${esc(sub)}</p></header>`;
         let body;
         if (!r.total) body = `<p class="rt-empty">${esc(T('Aucune ligne ne répond aux critères.'))}</p>`;
-        else if (g.col) body = r.groups.map((x, i) => `<section class="rt-group${g.page_break && i ? ' is-break' : ''}"><h2><span>${esc(x.label || T('(non renseigné)'))}</span><small>${esc(T('{n} {u}', {n: x.rows.length, u: unitOf(def, x.rows.length)}))}</small></h2>${table(x.rows, x)}</section>`).join('');
-        else body = table(r.rows, null);
-        const grand = r.total && g.total !== false ? `<div class="rt-grand"><span>${esc(T('Total'))}</span><span>${esc(T('{n} {u}', {n: r.total, u: unitOf(def, r.total)}))}${ag && r.agg !== null ? ` · ${esc(T(AGG[ag.fn] || AGG.avg))} ${esc(fmtNum(r.agg))}` : ''}</span></div>` : '';
+        else if (g.col) body = r.groups.map((x, i) => `<section class="rt-group${g.page_break && i ? ' is-break' : ''}" data-rt-blk="group"${box('group')}><h2><span>${esc(x.label || T('(non renseigné)'))}</span><small>${esc(T('{n} {u}', {n: x.rows.length, u: unitOf(def, x.rows.length)}))}</small></h2>${table(x.rows, x)}</section>`).join('');
+        else body = `<section class="rt-group rt-all" data-rt-blk="group"${box('group')}>${table(r.rows, null)}</section>`;
+        const grand = r.total && g.total !== false ? `<div class="rt-grand" data-rt-blk="grand"${box('grand')}><span>${esc(T('Total'))}</span><span>${esc(T('{n} {u}', {n: r.total, u: unitOf(def, r.total)}))}${ag && r.agg !== null ? ` · ${esc(T(AGG[ag.fn] || AGG.avg))} ${esc(fmtNum(r.agg))}` : ''}</span></div>` : '';
         return `<div class="rt-doc${L.font === 'plain' ? ' is-plain' : ''}">${head}${body}${grand}${L.footer ? `<div class="rt-runfoot">${esc(L.footer)}</div>` : ''}</div>`;
     }
     /** Le document complet (impression, fichier .html) : la page et son style, sans aucun script */
@@ -364,7 +367,8 @@
                         <select data-rt-f="layout.font" aria-label="${esc(T('Police'))}"><option value="book"${L.font !== 'plain' ? ' selected' : ''}>${esc(T('police « livre »'))}</option><option value="plain"${L.font === 'plain' ? ' selected' : ''}>${esc(T('police simple'))}</option></select></div>
                     <label class="checkbox-line"><input type="checkbox" data-rt-f="layout.color_nosource"${L.color_nosource ? ' checked' : ''}> ${esc(T('colorer les lignes sans source'))}</label>
                     <label class="checkbox-line"><input type="checkbox" data-rt-f="layout.date"${L.date !== false ? ' checked' : ''}> ${esc(T('la date du jour sous le titre'))}</label>
-                    <label class="checkbox-line"><input type="checkbox" data-rt-f="layout.numbers"${L.numbers ? ' checked' : ''}> ${esc(T('le numéro de la fiche à côté du nom (PDF)'))}</label></div>
+                    <label class="checkbox-line"><input type="checkbox" data-rt-f="layout.numbers"${L.numbers ? ' checked' : ''}> ${esc(T('le numéro de la fiche à côté du nom (PDF)'))}</label>
+                    ${ext.cadres ? `<p class="rt-row"><button type="button" class="button small secondary" data-rt-cadreall>${esc(T('🖌 Cadre de tous les blocs…'))}</button> <small class="muted">${esc(T('ou le 🖌 d’un bloc dans l’aperçu'))}</small></p>` : ''}</div>
                 <div class="rt-step"><h3><i>5</i> ${esc(T('Vie privée et export'))}</h3>
                     <p class="rt-priv" data-rt-priv>${privHtml()}</p>
                     <label class="checkbox-line"><input type="checkbox" data-rt-f="privacy.keep_living"${d.privacy.keep_living && !m.privacy_mode ? ' checked' : ''}${m.privacy_mode ? ' disabled' : ''}> ${esc(T('garder les vivants et les fiches 🔒 (pour moi seulement)'))}</label>
@@ -395,7 +399,12 @@
             if (!st.data) { sh.innerHTML = UI().spinner ? UI().spinner(T('Aperçu…')) : ''; return; }
             sh.classList.toggle('is-landscape', st.def.layout.orientation === 'landscape');
             sh.innerHTML = reportBody(st.def, st.data, {columns: cols(), name: st.name, print: true});
+            cadreCtl()?.paint();
         };
+        /** 🖌 le cadre de l'en-tête, des groupes et du total (layout.cadres : gardé avec le rapport ; serveur : rt_clean_def, cadre_clean) */
+        const RT_BLK = {head: 'En-tête du rapport', group: 'Les groupes (tableaux)', grand: 'Le total'};
+        const cadreCtl = () => (ext.cadres ? ext.cadres.blocks({root: host.querySelector('[data-rt-sheet]'), sel: '[data-rt-blk]', key: el => el.dataset.rtBlk, apply: false, head: false,
+            name: el => T(RT_BLK[el.dataset.rtBlk] || 'Bloc'), get: () => st.def.layout.cadres, set: m => { st.def.layout.cadres = m; }, after: () => paintPreview(), allTitle: T('tous les blocs du rapport')}) : null);
         let seq = 0;
         const load = async () => {
             const my = ++seq; st.loading = true; st.err = ''; paintPreview();
@@ -425,6 +434,7 @@
                 const b = e.target.closest('button'); if (!b) return; const d = st.def;
                 if (b.dataset.rtSource) { if (b.dataset.rtSource !== d.source) { const nd = blankDef(b.dataset.rtSource); nd.layout = d.layout; nd.privacy = d.privacy; st.def = nd; st.data = null; } return changed(true); }
                 if (b.dataset.rtOrient) { d.layout.orientation = b.dataset.rtOrient; return changed(true); }
+                if (b.hasAttribute('data-rt-cadreall')) return cadreCtl()?.editAll(b);
                 const li = b.closest('[data-rt-col]');
                 if (li) { const i = Number(li.dataset.rtCol); if (b.hasAttribute('data-rt-coldel')) d.columns.splice(i, 1); else { const j = b.hasAttribute('data-rt-colup') ? i - 1 : i + 1; if (j >= 0 && j < d.columns.length) [d.columns[i], d.columns[j]] = [d.columns[j], d.columns[i]]; } return changed(true); }
                 if (b.hasAttribute('data-rt-back')) return openTab('rapports');

@@ -1157,7 +1157,7 @@
         let previewTimer = 0;
         const preview = () => { clearTimeout(previewTimer); previewTimer = setTimeout(async () => {
             const box = ws.querySelector('[data-cw-preview]'); if (!box) return;
-            if (root.kind === 'app') { box.innerHTML = ext.dressWidget(root, A().card('01', appCatalog().find(x => x[0] === root.base)?.[1] || root.base, '', '<p class="muted">Le contenu du widget de l’app s’affiche ici sur le tableau de bord.</p>', 'span-12')); return; }
+            if (root.kind === 'app') { box.innerHTML = ext.dressWidget(root, A().card('01', appCatalog().find(x => x[0] === root.base)?.[1] || root.base, '', '<p class="muted">Le contenu du widget de l’app s’affiche ici sur le tableau de bord.</p>', 'span-12')); cadreCtl()?.paint(); return; }
             box.innerHTML = window.LCNDA_UI.spinner('Calcul…');
             const seq = ++previewSeq;
             const datas = await loadData(root);

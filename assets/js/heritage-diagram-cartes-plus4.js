@@ -655,11 +655,7 @@
         bordermap: [['Tous les événements', {'[data-cq="ev"]': 'all'}], ['Les naissances', {'[data-cq="ev"]': 'births'}], ['Mes ancêtres', {'[data-cq="ev"]': 'all', '[data-cq="pop"]': 'anc'}]],
         certaintymap: [['Toute ma base', {'[data-cq="pop"]': 'all'}], ['Mes ancêtres', {'[data-cq="pop"]': 'anc'}], ['Ma branche paternelle (côté père)', {'[data-cq="pop"]': 'pat'}], ['Ma branche maternelle (côté mère)', {'[data-cq="pop"]': 'mat'}]],
         flowsmap: [['Naissance → décès, par département', {'[data-cq="to"]': 'death', '[data-cq="level"]': 'dep'}], ['Naissance → décès, par région', {'[data-cq="to"]': 'death', '[data-cq="level"]': 'reg'}],
-            ['Naissance → dernier domicile, par pays', {'[data-cq="to"]': 'last', '[data-cq="level"]': 'pays'}], ['Mes ancêtres', {'[data-cq="pop"]': 'anc'}],
-            // « Qui est compté » : une mesure du catalogue commun (heritage-diagram-options.js, wirePeople)
-            ['Les hommes, par département', {'[data-cq="level"]': 'dep', '@what': 'p_men'}], ['Les femmes, par département', {'[data-cq="level"]': 'dep', '@what': 'p_women'}],
-            ['Mes ancêtres côté père, par région', {'[data-cq="level"]': 'reg', '@what': 'p_pat'}], ['Mes ancêtres côté mère, par région', {'[data-cq="level"]': 'reg', '@what': 'p_mat'}],
-            ['Les centenaires, par commune', {'[data-cq="level"]': 'place', '@what': 'p_cent'}]],
+            ['Naissance → dernier domicile, par pays', {'[data-cq="to"]': 'last', '[data-cq="level"]': 'pays'}], ['Mes ancêtres', {'[data-cq="pop"]': 'anc'}]], // + ceux de « Qui est compté » : heritage-diagram-graphique.js (MORE)
         animmap: [['Naissances, mariages et décès', {'[data-cq="ev"]': 'all'}], ['Les naissances', {'[data-cq="ev"]': 'births'}], ['Mes ancêtres', {'[data-cq="ev"]': 'all', '[data-cq="pop"]': 'anc'}]],
     };
     function presets() { const G = ext.diagramGraphique; if (G?.PANELS) Object.entries(PRESETS).forEach(([k, v]) => { if (!G.PANELS[k]) G.PANELS[k] = v; }); }

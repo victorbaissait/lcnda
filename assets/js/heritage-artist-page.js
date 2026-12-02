@@ -142,7 +142,7 @@
             const col = ART.secColor(cfg.colors, k);
             return `<section class="ar-blk ${WIDTH[w] || 'w-12'}${col ? ' has-lis' : ''}" data-sec="${esc(k)}"${col ? ` style="--pf:${esc(col)}"` : ''}><div class="ar-bh"><span class="ar-grip" title="Ranger : ⚙️ Organiser la page">⠿</span><b>${esc(S0.icon)} ${esc(S0.label)}</b>${r.count ? ` <small class="ar-g">${r.count}</small>` : ''}${r.head || ''}<span class="spacer"></span>${r.actions || ''}</div><div class="ar-bb">${r.body}</div></section>`; }).join('');
         body.innerHTML = `<div class="ar-page">${hero}<div class="ar-blocks">${secs}</div></div>`;
-        ART.pageCadres(C, body.querySelector('.ar-blocks'), ['page']);
+        ART.pageCadres(C, body.querySelector?.('.ar-blocks'), ['page']);
         body.onclick = e => { const b = e.target.closest('[data-ar-dtab]'); if (b) { secState.discography = b.dataset.arDtab === secState.discography ? 'all' : b.dataset.arDtab; ART.paintPage(C, body); return; }
             if (e.target.closest('[data-ar-editprofile]')) { const it = prof(C); if (it) C.open(it.id, {edit: true}); else C.newItem('profile', {title: st.name}); } };
     };
