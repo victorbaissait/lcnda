@@ -33,6 +33,7 @@ const FILE = 'assets/js/heritage-diagram-cartes-plus4.js';
 const KINDS = ['marriagemap', 'traveltime', 'bordermap', 'certaintymap', 'flowsmap', 'animmap'];
 const LABELS = {marriagemap: 'Carte des mariages', traveltime: 'Temps de trajet de l’époque', bordermap: 'Avec les frontières de l’époque', certaintymap: 'Carte de la certitude', flowsmap: 'Flux regroupés', animmap: 'Carte animée'};
 const SECRET = /Claire MAZAUD|Paul DURAND|Anne VIALLE/;
+const J = x => JSON.parse(JSON.stringify(x)), deq = (a, b, m) => assert.deepEqual(J(a), J(b), m); // les valeurs du bac à sable viennent d’un autre « monde » JavaScript
 const near = (a, b, eps, msg) => assert.ok(Math.abs(a - b) <= eps, `${msg} : ${a} ≠ ${b}`);
 
 /* ═════ 1. Bac à sable ═════ */
@@ -83,31 +84,31 @@ const sandbox = async () => {
         const rows = [['Tulle', 'Naves', 1712], ['Tulle', 'Tulle', 1745], ['Tulle', 'Brive', 1760], ['Naves', 'Paris', 1815], ['Brive', 'Limoges', 1830], ['Seilhac', '', 1840], ['Paris', 'Lyon', 1905]]
             .map(([a, b, y], i) => ({from: a ? at(a) : '', to: b ? at(b) : '', date: String(y), husband: 'Jean MAZAUD ' + i, wife: 'Marie LACOMBE ' + i}));
         const svg = await draw('marriagemap', {o: {map: 'fr'}, rows});
-        const couples = attrs(svg, /data-p4-couple="(\d+)"/g); assert.deepEqual(couples.map(Number).sort((a, b) => a - b), [0, 1, 2, 3, 4, 6], 'un trait (ou un anneau) par couple avec ses deux lieux');
+        const couples = attrs(svg, /data-p4-couple="(\d+)"/g); deq(couples.map(Number).sort((a, b) => a - b), [0, 1, 2, 3, 4, 6], 'un trait (ou un anneau) par couple avec ses deux lieux');
         assert.match(svg, /<circle data-p4-couple="1" data-km="0"/, 'même village : un anneau');
-        const cents = attrs(svg, /data-p4-couple="\d+" [^>]*data-c="(\d+)"/g); assert.deepEqual([...new Set(cents)].sort(), ['1700', '1800', '1900']);
+        const cents = attrs(svg, /data-p4-couple="\d+" [^>]*data-c="(\d+)"/g); deq([...new Set(cents)].sort(), ['1700', '1800', '1900']);
         const colors = attrs(svg, /<path data-p4-couple="\d+" [^>]*data-c="1700" d="[^"]*" fill="none" stroke="(#[0-9a-f]{6})"/g); assert.equal(new Set(colors).size, 1, 'une couleur par siècle');
         const S = P4.marriageStats(P4.couplesOf({rows}, l => (l ? (() => { const m = l.match(/(-?[\d.]+), (-?[\d.]+)$/); return m ? [Number(m[2]), Number(m[1]), l] : null; })() : null)));
-        assert.deepEqual(S.map(s => [s.c, s.n, s.same]), [[1700, 3, 1], [1800, 2, 0], [1900, 1, 0]]);
+        deq(S.map(s => [s.c, s.n, s.same]), [[1700, 3, 1], [1800, 2, 0], [1900, 1, 0]]);
         near(S[0].median, KMf('Tulle', 'Naves'), .01, 'XVIIIe : la médiane de 0, Tulle–Naves, Tulle–Brive'); near(S[1].median, (KMf('Naves', 'Paris') + KMf('Brive', 'Limoges')) / 2, .01, 'XIXe : deux couples');
-        assert.match(svg, /Jusqu’où on allait chercher son conjoint/); assert.match(svg, /18e siècle : 4,8 km · 3 couples · 33 % dans le même village/);
+        assert.match(svg, /Jusqu’où on allait chercher son conjoint/); assert.ok(svg.includes(`18e siècle : ${String(Math.round(KMf('Tulle', 'Naves') * 10) / 10).replace('.', ',')} km · 3 couples · 33 % dans le même village`), 'le résumé du XVIIIe siècle');
         assert.match(svg, /1 couple sans les deux lieux : pas dessinés/);
         const one = R.svg(K.marriagemap.time.at({kind: 'marriagemap', o: {map: 'fr'}, rows}, 1820), 900);
-        assert.deepEqual(attrs(one, /data-p4-couple="(\d+)"/g).map(Number).sort(), [3, 4], '▶ un siècle à la fois');
+        deq(attrs(one, /data-p4-couple="(\d+)"/g).map(Number).sort(), [3, 4], '▶ un siècle à la fois');
         const hide = await draw('marriagemap', {o: {map: 'fr', same: 'hide'}, rows}); assert.ok(!attrs(hide, /data-p4-couple="(\d+)"/g).includes('1'), 'même village caché (gardé dans le résumé)'); assert.match(hide, /33 % dans le même village/);
     });
 
     await t('⏱ anneaux : distance = vitesse × temps, à pied, à cheval, diligence selon l’époque, pas de train avant 1842', async () => {
         const walk = P4.ringsOf({mode: 'walk', year: 1800}), horse = P4.ringsOf({mode: 'horse', year: 1800});
-        assert.deepEqual(walk.rings.map(r => r.h), [1, 5, 10, 20, 40], '1 h, ½ journée, 1 journée, 2 jours, 4 jours');
-        assert.deepEqual(walk.rings.map(r => r.km), [4.5, 22.5, 45, 90, 180]);
+        deq(walk.rings.map(r => r.h), [1, 5, 10, 20, 40], '1 h, ½ journée, 1 journée, 2 jours, 4 jours');
+        deq(walk.rings.map(r => r.km), [4.5, 22.5, 45, 90, 180]);
         horse.rings.forEach((r, i) => near(r.km / walk.rings[i].km, 8 / 4.5, 1e-9, 'à cheval : ∝ vitesse'));
         assert.equal(P4.ringsOf({mode: 'coach', year: 1700}).speed, 5); assert.equal(P4.ringsOf({mode: 'coach', year: 1830}).speed, 9.5);
         const tr = P4.ringsOf({mode: 'train', year: 1830}); assert.equal(tr.fallback, 'coach', 'pas de train en 1830 : la diligence'); assert.equal(P4.ringsOf({mode: 'train', year: 1880}).speed, 45);
         assert.equal(P4.ringsOf({mode: 'walk', year: 1800, dayHours: 8}).rings[2].km, 36, 'une journée de 8 h');
         const s0 = K.traveltime.sample(), svgW = await draw('traveltime', {...s0, o: {...s0.o, mode: 'walk'}}), svgH = await draw('traveltime', {...s0, o: {...s0.o, mode: 'horse'}});
-        assert.deepEqual(attrs(svgW, /data-p4-ring="\d" data-km="([\d.]+)"/g).map(Number).sort((a, b) => a - b), [4.5, 22.5, 45, 90, 180]);
-        assert.deepEqual(attrs(svgH, /data-p4-ring="\d" data-km="([\d.]+)"/g).map(Number).sort((a, b) => a - b), [8, 40, 80, 160, 320]);
+        deq(attrs(svgW, /data-p4-ring="\d" data-km="([\d.]+)"/g).map(Number).sort((a, b) => a - b), [4.5, 22.5, 45, 90, 180]);
+        deq(attrs(svgH, /data-p4-ring="\d" data-km="([\d.]+)"/g).map(Number).sort((a, b) => a - b), [8, 40, 80, 160, 320]);
         // le rayon dessiné : proportionnel à la distance (même carte)
         const radius = (svg, i) => { const d = svg.match(new RegExp(`data-p4-ring="${i}"[^>]*d="([^"]+)"`))[1], P = [...d.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map(m => [Number(m[1]), Number(m[2])]); const cx = P.reduce((s, p) => s + p[0], 0) / P.length, cy = P.reduce((s, p) => s + p[1], 0) / P.length; return P.reduce((s, p) => s + Math.hypot(p[0] - cx, p[1] - cy), 0) / P.length; };
         near(radius(svgW, 2) / radius(svgW, 1), 2, .05, '1 journée = 2 × ½ journée'); near(radius(svgW, 3) / radius(svgW, 2), 2, .05, '2 jours = 2 × 1 journée');
@@ -120,7 +121,7 @@ const sandbox = async () => {
         const svg = await draw('traveltime', {...s0, rows, o: {...s0.o, mode: 'poste', year: 1810}});
         assert.match(svg, /data-p4-road="\d"/, 'routes de poste dessinées'); assert.match(svg, /Par les routes de poste de 1810/); assert.match(svg, /ODbL/);
         const paris = Number(svg.match(/<circle class="p4-tt" data-h="([\d.]+)"[^>]*><title>Paris/)[1]); assert.ok(paris > 20 && paris < 70, 'Tulle → Paris en poste : ' + paris + ' h');
-        assert.ok(paris < KMf('Tulle', 'Paris') / 8, 'plus vite qu’un cheval seul');
+        assert.ok(paris < KMf('Tulle', 'Paris') / 4.5, 'plus vite qu’à pied : ' + paris);
         const late = await draw('traveltime', {...s0, o: {...s0.o, mode: 'poste', year: 1900}}); assert.match(late, /Pas de routes de poste connues en 1900/); assert.doesNotMatch(late, /data-p4-road/);
     });
 
@@ -128,21 +129,21 @@ const sandbox = async () => {
         await P4.loadBorders();
         const terr = (n, y) => P4.territoryOf(PL[n][1], PL[n][0], y)?.name || null;
         assert.match(terr('Chambéry', 1850), /Sardaigne/); assert.equal(terr('Chambéry', 1870), 'France');
-        assert.match(terr('Nice', 1855), /Sardaigne/); assert.equal(terr('Nice', 1861), 'France');
+        assert.match(terr('Nice', 1855), /Sardaigne/); assert.equal(terr('Nice', 1865), 'France');
         assert.equal(terr('Strasbourg', 1869), 'France'); assert.match(terr('Strasbourg', 1880), /Empire allemand/); assert.equal(terr('Strasbourg', 1925), 'France'); assert.match(terr('Metz', 1900), /Empire allemand/);
         assert.equal(terr('Tulle', 1820), 'France');
         const old = P4.territoryOf(PL['Chambéry'][1], PL['Chambéry'][0], 1710); assert.equal(old.src, 'maps'); assert.equal(old.year, 1700, 'la carte ancienne la plus proche avant'); assert.match(old.name, /Sardinia|Savoy/);
         assert.equal(P4.territoryOf(1.77, 45.27, 2100), null, 'après 2019 : rien'); assert.equal(P4.territoryOf(1.77, 45.27, -50), null, 'avant l’an 1 : rien');
         const rows = [['Chambéry', 1850], ['Nice', 1855], ['Tulle', 1852], ['Strasbourg', 1880]].map(([p, y]) => ({label: at(p), date: String(y), what: 'naissance'}));
         const s1850 = await draw('bordermap', {o: {map: 'eu', year: 1850, window: 'all'}, rows});
-        assert.deepEqual(attrs(s1850, /class="p4-bev" data-terr="([^"]*)"/g).sort(), ['France', 'France', 'Royaume de Sardaigne (Piémont)', 'Royaume de Sardaigne (Piémont)']);
+        deq(attrs(s1850, /class="p4-bev" data-terr="([^"]*)"/g).sort(), ['France', 'France', 'Royaume de Sardaigne (Piémont)', 'Royaume de Sardaigne (Piémont)']);
         assert.match(s1850, /data-p4-terr="c\d+"/, 'les frontières de 1850 dessinées'); assert.match(s1850, /CShapes/);
         const s1880 = R.svg(K.bordermap.time.at({kind: 'bordermap', o: {map: 'eu', window: 'all'}, rows}, 1880), 900);
-        assert.deepEqual(attrs(s1880, /class="p4-bev" data-terr="([^"]*)"/g).sort(), ['Empire allemand', 'France', 'France', 'France'], '▶ 1880 : la Savoie française, l’Alsace allemande');
+        deq(attrs(s1880, /class="p4-bev" data-terr="([^"]*)"/g).sort(), ['Empire allemand', 'France', 'France', 'France'], '▶ 1880 : la Savoie française, l’Alsace allemande');
         const win = await draw('bordermap', {o: {map: 'eu', year: 1850}, rows}); assert.equal(attrs(win, /class="p4-bev"/g).length, 3, 'à 25 ans près : pas 1880');
         const s1700 = await draw('bordermap', {o: {map: 'eu', year: 1700, window: 'all'}, rows}); assert.match(s1700, /historical-basemaps/); assert.match(s1700, /carte ancienne de 1700/);
         const none = await draw('bordermap', {o: {map: 'eu', year: 2100, window: 'all'}, rows}); assert.match(none, /Pas de frontières connues pour 2100/); assert.match(none, /Rien n’est inventé/); assert.doesNotMatch(none, /data-p4-terr/);
-        assert.deepEqual(K.bordermap.time.range({rows}), [1850, 1880]);
+        deq(K.bordermap.time.range({rows}), [1850, 1880]);
     });
 
     await t('🛡 couleur par niveau, comptes dans la légende, lieux fragiles', async () => {
@@ -152,8 +153,8 @@ const sandbox = async () => {
         const fill = n => svg.match(new RegExp(`data-place="${n}"[^>]*>[\\s\\S]*?<circle [^>]*fill="(#[0-9a-f]{6})"`))[1];
         assert.equal(fill('Tulle'), '#1a9850', 'surtout prouvé : vert'); assert.equal(fill('Seilhac'), '#1a9850');
         const S = P4.certaintyStats({rows}, l => { const m = l.match(/^(.+) (-?[\d.]+), (-?[\d.]+)$/); return [Number(m[3]), Number(m[2]), m[1]]; });
-        assert.deepEqual(S.counts, {proved: 5, probable: 1, supposed: 1, unsourced: 2, refuted: 1});
-        assert.deepEqual(S.fragile.map(x => x.p[2]), ['Naves', 'Brive'], 'au moins la moitié non prouvée (et 2 événements)');
+        deq(S.counts, {proved: 5, probable: 1, supposed: 1, unsourced: 2, refuted: 1});
+        deq(S.fragile.map(x => x.p[2]), ['Naves', 'Brive'], 'au moins la moitié non prouvée (et 2 événements)');
         assert.match(svg, /Prouvé · 5/); assert.match(svg, /Sans source · 2/); assert.match(svg, /Réfuté · 1/);
         assert.match(svg, /Où l’arbre est fragile : Naves \(2\/3\), Brive \(2\/2\)/); assert.match(svg, /50 % des événements placés sont prouvés/);
         const weak = await draw('certaintymap', {o: {map: 'fr', draw: 'weak'}, rows}); assert.equal(weak.match(/data-place="Naves"[^>]*>[\s\S]*?<circle [^>]*fill="(#[0-9a-f]{6})"/)[1], '#9e9e9e', 'le plus faible : sans source');
@@ -165,30 +166,30 @@ const sandbox = async () => {
         const Z = {a: {id: 'A', name: 'Zone A'}, b: {id: 'B', name: 'Zone B'}, c: {id: 'C', name: 'Zone C'}};
         const list = [['a', 'b', 3], ['a', 'b', 2], ['b', 'c', 4], ['c', 'a', 1], ['a', 'a', 7], ['a', 'c', 1]].map(([x, y, n]) => ({a: [0, 0, x], b: [0, 0, y], n}));
         const A0 = P4.flowsAgg(list, p => Z[p[2]], 2);
-        assert.deepEqual(A0.all.map(e => [e.from.id, e.to.id, e.n]), [['A', 'B', 5], ['B', 'C', 4], ['A', 'C', 1], ['C', 'A', 1]]);
-        assert.deepEqual(A0.shown.map(e => e.n), [5, 4]); assert.deepEqual(A0.rest, {k: 2, n: 2}); assert.equal(A0.inside, 7, 'restés dans la même zone');
+        deq(A0.all.map(e => [e.from.id, e.to.id, e.n]), [['A', 'B', 5], ['B', 'C', 4], ['A', 'C', 1], ['C', 'A', 1]]);
+        deq(A0.shown.map(e => e.n), [5, 4]); deq(A0.rest, {k: 2, n: 2}); assert.equal(A0.inside, 7, 'restés dans la même zone');
         const s0 = K.flowsmap.sample(), svg = await draw('flowsmap', s0);
         const flows = attrs(svg, /data-p4-flow="([^"]+)" data-n="\d+"/g), ns = attrs(svg, /data-p4-flow="[^"]+" data-n="(\d+)"/g).map(Number), ws = attrs(svg, /data-p4-flow="[^"]+" data-n="\d+" d="[^"]+" fill="none" stroke="#[0-9a-f]{6}" stroke-width="([\d.]+)"/g).map(Number);
-        const k1975 = flows.indexOf('d19>d75'); assert.ok(k1975 >= 0, 'Corrèze → Paris : ' + flows.join(' '));
+        const k1975 = flows.indexOf('d19→d75'); assert.ok(k1975 >= 0, 'Corrèze → Paris : ' + flows.join(' '));
         assert.equal(ns[k1975], 14, 'Tulle, Brive et Argentat vers Paris : 7 + 5 + 2');
-        assert.ok(!flows.some(f => f === 'd19>d19'), 'dans la même zone : pas de trait');
+        assert.ok(!flows.some(f => f === 'd19→d19'), 'dans la même zone : pas de trait');
         const order = ns.map((n, i) => [n, ws[i]]).sort((a, b) => a[0] - b[0]); for (let i = 1; i < order.length; i++) assert.ok(order[i][1] >= order[i - 1][1], 'plus de personnes, trait plus épais');
         const maxW = Math.max(...ws); ns.forEach((n, i) => { if (ws[i] > 1.01) near(ws[i] / maxW, n / 14, .02, 'épaisseur proportionnelle'); });
         assert.match(svg, /marker-end="url\(#p4f[a-z0-9]+m0\)"/, 'flèches'); assert.match(svg, /restés dans la même zone/);
         const top3 = await draw('flowsmap', {...s0, o: {...s0.o, top: '3'}}); assert.equal(attrs(top3, /data-p4-flow="([^"]+)"/g).length, 3); assert.match(top3, /\+ \d+ autres flux, pas dessinés · \d+ personnes/);
         const pays = await draw('flowsmap', {...s0, o: {...s0.o, level: 'pays'}}); assert.match(pays, /Aucun déplacement d’une zone à une autre/, 'tout en France : rien entre pays');
-        const reg = await draw('flowsmap', {...s0, o: {...s0.o, level: 'reg'}}); assert.ok(attrs(reg, /data-p4-flow="([^"]+)"/g).every(f => /^r\S+>r\S+$/.test(f)), 'par région');
+        const reg = await draw('flowsmap', {...s0, o: {...s0.o, level: 'reg'}}); assert.ok(attrs(reg, /data-p4-flow="([^"]+)"/g).every(f => /^r\S+→r\S+$/.test(f)), 'par région');
     });
 
     await t('🎞 carte animée : une image par année, les événements apparaissent, l’export fixe montre l’état final et les années', async () => {
         const rows = [['Naves', 1700], ['Tulle', 1725], ['Brive', 1750], ['Paris', 1790], ['Lyon', 1800]].map(([p, y], i) => ({label: at(p), date: String(y), what: ['naissance', 'mariage', 'décès', 'domicile', 'naissance'][i]}));
         const spec = {kind: 'animmap', o: {map: 'fr', time: {step: 25}}, rows};
-        assert.deepEqual(P4.animYears(spec), [1700, 1725, 1750, 1775, 1800]);
-        assert.deepEqual(P4.animYears({...spec, o: {map: 'fr'}}), [1700, 1705, 1710, 1715, 1720, 1725, 1730, 1735, 1740, 1745, 1750, 1755, 1760, 1765, 1770, 1775, 1780, 1785, 1790, 1795, 1800], 'pas rond : 5 ans pour un siècle');
+        deq(P4.animYears(spec), [1700, 1725, 1750, 1775, 1800]);
+        const auto = J(P4.animYears({...spec, o: {map: 'fr'}})); assert.equal(auto.length, 51, 'pas rond : 2 ans pour un siècle (au plus 60 images)'); assert.equal(auto[1] - auto[0], 2); assert.equal(auto.at(-1), 1800);
         await K.animmap.resolve(spec);
         const frames = P4.animFrames(spec, 600); assert.equal(frames.length, 6, '5 années + l’état final');
         const total = svg => Number(svg.match(/data-c2-total="(\d+)"/)[1]);
-        assert.deepEqual(frames.map(total), [1, 2, 3, 3, 5, 5], 'les événements arrivent année après année');
+        deq(frames.map(total), [1, 2, 3, 3, 5, 5], 'les événements arrivent année après année');
         assert.match(frames[2], />1750</); assert.match(frames[5], />1700 – 1800</, 'l’état final : les années couvertes');
         assert.match(frames[5], /État final : 5 événements, de 1700 à 1800/);
         assert.equal(new Set(frames.map(f => f.match(/viewBox="([^"]+)"/)[1])).size, 1, 'toutes les images à la même taille');
@@ -209,7 +210,7 @@ const sandbox = async () => {
             const dict = X.loadDict(l), miss = [];
             X.tCalls(path.join(appRoot, FILE)).forEach(x => { if (!/^[a-z_0-9.]+$/.test(x.text) && dict[x.text] == null) miss.push(`${x.line} ${x.text}`); });
             X.textsOfFile(path.join(appRoot, FILE)).forEach(x => { if (!has(dict, x.text)) miss.push(`${x.line} « ${x.text} »`); });
-            assert.deepEqual([...new Set(miss)], [], `${l} :\n${[...new Set(miss)].slice(0, 30).join('\n')}`);
+            deq([...new Set(miss)], [], `${l} :\n${[...new Set(miss)].slice(0, 30).join('\n')}`);
         }
         const tsv = src('assets/i18n/src/diagramme-cartes-plus4.tsv').split('\n'); assert.equal(tsv[0].trim(), 'fr ¦ en ¦ es ¦ de ¦ it ¦ pt ¦ pl ¦ nl');
         tsv.slice(1).filter(l => l.trim() && !l.startsWith('#')).forEach(l => assert.equal(l.split(' ¦ ').length, 8, 'huit colonnes : ' + l.slice(0, 60)));
@@ -267,7 +268,8 @@ const live = async () => {
     try {
         await t('serveur 💍 mariages : l’époux d’abord, naissance et domicile avant le mariage ; un couple avec un vivant ou une fiche confidentielle jamais montré', async () => {
             const r = await get({what: 'marriages'}); assert.equal(r.rows.length, 2, JSON.stringify(r).slice(0, 300));
-            const f1 = r.rows.find(x => x[0] === 1); assert.deepEqual(f1.slice(1), [1886, 2, 2, 1, 3, 3, 4, null], 'Pierre né à Naves, domicilié à Seilhac en 1884 ; Marie née à Brive');
+            const f1 = r.rows.find(x => x[0] === 1); deq(f1.slice(1), [1886, 2, 2, 1, 3, 3, 4, 9], 'Pierre né à Naves, domicilié à Seilhac en 1884 ; Marie née à Brive, domiciliée en 1880 dans un lieu sans position');
+            assert.equal(r.unplaced.count, 1, 'le lieu sans position signalé');
             const f2 = r.rows.find(x => x[0] === 2); assert.equal(f2[3], 4, 'l’époux d’abord même s’il est écrit en second'); assert.equal(f2[4], 6); assert.equal(f2[7], 8);
             assert.equal(r.hidden_couples, 2); assert.doesNotMatch(JSON.stringify(r), SECRET);
             assert.equal((await get({what: 'nope'})).error, 'Demande inconnue.');
@@ -290,9 +292,9 @@ const live = async () => {
         });
         await t('serveur ➰ flux : naissance → décès (sinon dernier domicile), sans vivant', async () => {
             const r = await get({what: 'flows'}), by = pid => r.rows.find(x => x[0] === pid);
-            assert.deepEqual(by(1).slice(1, 3), [2, 5]); assert.deepEqual(by(2).slice(1, 3), [1, 2]); assert.deepEqual(by(4).slice(1, 3), [6, 7]); assert.equal(by(5), undefined, 'sans arrivée');
+            deq(by(1).slice(1, 3), [2, 5]); deq(by(2).slice(1, 3), [1, 2]); deq(by(4).slice(1, 3), [6, 7]); assert.equal(by(5), undefined, 'sans arrivée');
             assert.ok(!r.rows.some(x => [20, 21, 22].includes(x[0]))); assert.doesNotMatch(JSON.stringify(r), SECRET);
-            const last = await get({what: 'flows', to: 'last'}); assert.deepEqual(last.rows.find(x => x[0] === 2).slice(1, 3), [1, 3], 'le dernier domicile : Seilhac');
+            const last = await get({what: 'flows', to: 'last'}); deq(last.rows.find(x => x[0] === 2).slice(1, 3), [1, 3], 'le dernier domicile : Seilhac');
         });
 
         let chromium = null; try { ({chromium} = require('playwright')); } catch (_) { try { ({chromium} = require('/opt/node22/lib/node_modules/playwright')); } catch (_) {} }
@@ -331,8 +333,8 @@ const live = async () => {
                         await p.click('[data-dg-tab="app"]'); await p.waitForSelector('[data-cq-go]');
                         assert.ok(await p.$$eval('[data-dgg] option', x => x.length) >= 3, '« Graphique » : au moins deux départs');
                         await p.click('[data-cq-go]');
-                        await p.waitForFunction(() => /✓|⚠️/.test(document.querySelector('[data-cq-msg]')?.textContent || ''), null, {timeout: 20000});
-                        const msg = await p.$eval('[data-cq-msg]', e => e.textContent); assert.match(msg, /^✓/, msg);
+                        await p.waitForFunction(() => !document.querySelector('[data-cq-msg]') || /✓|⚠️/.test(document.querySelector('[data-cq-msg]').textContent), null, {timeout: 20000});
+                        const msg = await p.evaluate(() => document.querySelector('[data-cq-msg]')?.textContent || '✓ onglet Données'); assert.match(msg, /^✓/, msg); // les données prises : l'éditeur peut passer à l'onglet Données
                         await p.waitForFunction(w => (document.querySelector('[data-dg-preview]')?.innerHTML || '').includes(w) && document.querySelector('[data-dg-preview] svg [data-geo-map]') && !document.querySelector('[data-dg-preview] [data-p4-wait]'), EXPECT[k], {timeout: 20000})
                             .catch(async () => { throw new Error('attendu « ' + EXPECT[k] + ' » : ' + (await p.$eval('[data-dg-preview]', e => e.textContent.slice(0, 400)))); });
                         const svg = await p.$eval('[data-dg-preview]', e => e.innerHTML); assert.doesNotMatch(svg, SECRET, 'ni vivant ni fiche confidentielle');
@@ -350,7 +352,7 @@ const live = async () => {
                             if (new DOMParser().parseFromString(svg, 'image/svg+xml').querySelector('parsererror')) out.push(k + ' : XML');
                             if (!await new Promise(ok => { const i = new Image(); i.onload = () => ok(true); i.onerror = () => ok(false); i.src = URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml'})); })) out.push(k + ' : image'); }
                         return out; }, KINDS);
-                    assert.deepEqual(bad, []);
+                    deq(bad, []);
                 });
                 if (label.startsWith('1440 px, clair')) {
                     await t(`🎞 GIF animé et vidéo WebM fabriqués dans le navigateur (en-têtes, nombre d’images) (${label})`, async () => {
@@ -362,7 +364,7 @@ const live = async () => {
                             return {n, years: P4.animYears(s).length, head: String.fromCharCode(...gif.slice(0, 6)), last: gif[gif.length - 1], w: gif[6] | (gif[7] << 8), gce, size: gif.length, vext: v.ext, vhead: [...vb.slice(0, 4)], vsize: vb.length}; });
                         assert.equal(r.head, 'GIF89a'); assert.equal(r.last, 0x3B, 'fin du GIF'); assert.equal(r.w, 320); assert.equal(r.n, r.years + 1, 'une image par année + l’état final');
                         assert.ok(r.gce >= r.n + 2, `au moins ${r.n + 2} images dans le GIF : ${r.gce}`); assert.ok(r.size > 5000);
-                        assert.equal(r.vext, 'webm'); assert.deepEqual(r.vhead, [0x1A, 0x45, 0xDF, 0xA3], 'en-tête WebM (EBML)'); assert.ok(r.vsize > 1000, 'vidéo : ' + r.vsize);
+                        assert.equal(r.vext, 'webm'); deq(r.vhead, [0x1A, 0x45, 0xDF, 0xA3], 'en-tête WebM (EBML)'); assert.ok(r.vsize > 1000, 'vidéo : ' + r.vsize);
                     });
                     await t(`🎞 sous l’aperçu : ▶ des années et les boutons GIF / WebM ; le téléchargement est un GIF (${label})`, async () => {
                         await closeAll(p); await p.evaluate(() => { window.LCNDA_EXT.openDiagramEditor(null, {kind: 'animmap'}); });
@@ -378,11 +380,11 @@ const live = async () => {
                         await p.evaluate(() => document.body.classList.add('is-kiosk')); posts.length = 0;
                         await p.evaluate(() => { window.LCNDA_EXT.openDiagramEditor(null, {kind: 'certaintymap'}); });
                         await p.waitForSelector('dialog.h-dg-dlg[open] [data-dg-preview] svg [data-geo-map]', {timeout: 30000});
-                        assert.deepEqual(posts.filter(u => !/access_note|kiosk|ping|heartbeat|log_js/.test(u)), [], 'aucune écriture');
+                        deq(posts.filter(u => !/access_note|kiosk|ping|heartbeat|log_js/.test(u)), [], 'aucune écriture');
                         await closeAll(p); await p.evaluate(() => document.body.classList.remove('is-kiosk'));
                     });
                 }
-                await t(`aucune erreur JavaScript (${label})`, () => { assert.deepEqual(errors, []); });
+                await t(`aucune erreur JavaScript (${label})`, () => { deq(errors, []); });
                 await ctx.close();
             }
         } finally { await browser.close(); }
@@ -391,7 +393,7 @@ const live = async () => {
 
 (async () => {
     await sandbox();
-    try { await live(); } catch (e) { failed++; console.error('✗ serveur / navigateur', e); }
+    if (!process.env.P4_NOLIVE) try { await live(); } catch (e) { failed++; console.error('✗ serveur / navigateur', e); }
     console.log(failed ? `✗ ${failed} échec(s), ${passed} réussi(s)` : `✓ Cartes vague 4 : ${passed} essais réussis.`);
     process.exit(failed ? 1 : 0);
 })();

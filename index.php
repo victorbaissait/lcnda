@@ -1588,6 +1588,9 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-diagram-fond-carte.js?v=2" defer></script><!-- 🗺 le fond des cartes des diagrammes (⚙️ Personnaliser) : aucun, couleur, frontières, tuiles de l'app, opacité, filtre -->
 <script src="assets/js/heritage-diagram-lot-a.js?v=2" defer></script>
 <script src="assets/js/heritage-diagram-nouveaux3.js?v=1" defer></script><!-- 📊 plan avec données, barres radiales superposées, soleil hiérarchique -->
+<script src="assets/js/heritage-diagram-nouveaux2.js?v=1" defer></script><!-- 📊 impasses, sources par génération, progression, grappes ADN, cM partagés, flux de la succession, arbre de dévolution, infographie d'une vie -->
+<script src="assets/js/heritage-diagram-nouveaux1.js?v=1" defer></script><!-- 📊 éventail de descendance, génogramme, consanguinité couple par couple, taille des familles, tresse des lignées, famille et Histoire, horizon, comparer deux familles -->
+<script src="assets/js/heritage-diagram-nouveaux4.js?v=1" defer></script><!-- 📊 barres d’erreur, barres OHLC, graphique Kagi, point et figure -->
 <script src="assets/js/heritage-artist.js?v=19" defer></script>
 <script src="assets/js/heritage-artist-fields.js?v=13" defer></script>
 <script src="assets/js/heritage-artist-panel.js?v=16" defer></script>

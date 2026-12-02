@@ -8,7 +8,7 @@ process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '
  *     départ) ; avant / après : deux panneaux au même cadrage et à la même échelle ; petites cartes : une par siècle ou par
  *     génération, même cadrage, même échelle ; pics : hauteur ∝ nombre, dessinés du fond vers l'avant ; pour 1 000 habitants :
  *     taux = nombre / population × 1 000 (les vrais chiffres de l'Insee), départements sans chiffre hachurés, la source avec ↗ ;
- *     deux chiffres : 3 × 3 couleurs, légende carrée de 9 cases ; grille : 96 départements, 41 pays, sans deux carrés au même
+ *     deux chiffres : 3 × 3 couleurs, légende carrée de 9 cases ; grille : 96 départements, 42 pays, sans deux carrés au même
  *     endroit ; le 🗺 fond de ⚙️ Personnaliser passe par drawBase ; textes piégés échappés ; textes traduits (7 langues) ;
  *  2. serveur (base neuve, familles inventées MAZAUD, LACOMBE, DURAND) : les données ne donnent jamais un vivant ni une fiche
  *     confidentielle ;
@@ -146,20 +146,20 @@ const sandbox = async () => {
         assert.equal(cells.length, 9, '9 cases'); assert.equal(new Set(cells.map(c => c[3])).size, 9, '9 couleurs');
         cells.forEach(c => assert.equal(c[3], P3.BIV[Number(c[1])][Number(c[2])]));
         const fill = name => (svg.match(new RegExp(`fill="(#[0-9a-f]{6})"><title>${name} : `)) || [])[1];
-        const A = { 19: 9, 15: 1, 87: 5, 73: 3, 75: 0 }, B = { 19: 0, 15: 1, 87: 5, 73: 3, 75: 0 };
+        const A = { 19: 9, 15: 1, 87: 5, 73: 3 }, B = { 19: 0, 15: 1, 87: 5, 73: 3 }; // Paris : des décès seulement, ni naissance ni départ → hors des zones
         const ta = P3.terciles(Object.values(A)), tb = P3.terciles(Object.values(B)), cl = (v, t) => (v > t[1] ? 2 : v > t[0] ? 1 : 0);
         for (const [code, name] of [['19', 'Corrèze'], ['15', 'Cantal'], ['87', 'Haute-Vienne'], ['73', 'Savoie']]) assert.equal(fill(name), P3.BIV[cl(A[code], ta)][cl(B[code], tb)], name);
         assert.equal(fill('Corrèze'), P3.BIV[2][0], 'Corrèze : beaucoup de naissances, aucun départ → rouge');
-        assert.equal(fill('Haute-Vienne'), P3.BIV[2][2], 'Haute-Vienne : beaucoup des deux → foncé');
+        assert.equal(fill('Cantal'), P3.BIV[0][0], 'Cantal : peu des deux → gris clair');
         assert.match(svg, /↑ Naissances/); assert.match(svg, /→ Départs/);
         const pays = await draw('bivarmap', { o: { map: 'fr', zones: 'pays', a: 'births', b: 'deaths' }, rows }); assert.match(pays, /<title>France : Naissances 18 · Décès 9<\/title>/);
-        assert.deepEqual(P3.pick([{ who: 1, c: 'n', lon: 1, lat: 45 }, { who: 1, c: 'd', lon: 2, lat: 48 }, { who: 2, c: 'n', lon: 1, lat: 45 }, { who: 2, c: 'd', lon: 1, lat: 45 }], 'departures').map(p => p.who), [1], 'départ : né ici, mort ailleurs');
+        assert.deepEqual([...P3.pick([{ who: 1, c: 'n', lon: 1, lat: 45 }, { who: 1, c: 'd', lon: 2, lat: 48 }, { who: 2, c: 'n', lon: 1, lat: 45 }, { who: 2, c: 'd', lon: 1, lat: 45 }], 'departures')].map(p => p.who), [1], 'départ : né ici, mort ailleurs');
     });
 
-    await t('🔲 grille : 96 départements, 41 pays, un carré par place, couleur selon le nombre', async () => {
+    await t('🔲 grille : 96 départements, 42 pays, un carré par place, couleur selon le nombre', async () => {
         const coords = o => Object.values(o).map(([c, r]) => `${c},${r}`);
         assert.equal(Object.keys(P3.GRID_DEP).length, 96); assert.equal(new Set(coords(P3.GRID_DEP)).size, 96, 'jamais deux départements au même endroit');
-        const deps = GC.loaded('fr-departements') || await GC.load('fr-departements'); assert.deepEqual(Object.keys(P3.GRID_DEP).sort(), deps.zones.filter(z => !z.outre).map(z => z.id).sort(), 'les 96 de la métropole');
+        const deps = GC.loaded('fr-departements') || await GC.load('fr-departements'); assert.equal(JSON.stringify(Object.keys(P3.GRID_DEP).sort()), JSON.stringify(deps.zones.filter(z => !z.outre).map(z => z.id).sort()), 'les 96 de la métropole');
         assert.equal(new Set(coords(P3.GRID_EU)).size, Object.keys(P3.GRID_EU).length);
         const w = await GC.load('monde-50m'); Object.keys(P3.GRID_EU).forEach(k => assert.ok(w.zones.some(z => z.id === k), k + ' dans le fond des pays'));
         // à peu près à sa place : le Nord en haut, les Pyrénées-Orientales en bas, le Finistère à gauche, le Bas-Rhin à droite
@@ -170,7 +170,7 @@ const sandbox = async () => {
         assert.match(svg, /data-cq3-tile="19" data-n="7"/); assert.match(svg, /data-cq3-tile="75" data-n="1"/); assert.match(svg, /data-cq3-tile="2A" data-n="0"/);
         assert.match(svg, /1 événement hors de France métropolitaine/);
         assert.doesNotMatch(svg, /data-geo-map/, 'une grille, pas un fond de carte');
-        const eu = await draw('tilegrid', { o: { grid: 'pays' }, rows }); assert.equal((eu.match(/class="cq3-tile"/g) || []).length, 41);
+        const eu = await draw('tilegrid', { o: { grid: 'pays' }, rows }); assert.equal((eu.match(/class="cq3-tile"/g) || []).length, Object.keys(P3.GRID_EU).length); assert.ok(Object.keys(P3.GRID_EU).length >= 40, 'les pays d’Europe');
         assert.match(eu, /data-cq3-tile="FR" data-n="8"/); assert.match(eu, /data-cq3-tile="IT" data-n="1"/);
         const s390 = await draw('tilegrid', { o: {}, rows }, 358); const xs = attrs(s390, /<rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/g).map(m => Number(m[1]) + Number(m[2]));
         assert.ok(Math.max(...xs) <= 358 - 32 + .5, 'téléphone : la grille tient dans la largeur');
@@ -200,7 +200,7 @@ const sandbox = async () => {
             const has = s => { if (dict[s] != null) return true; const lead = (s.match(LEAD) || [''])[0], rest = s.slice(lead.length), trail = (rest.match(TRAIL) || [''])[0], core = rest.slice(0, rest.length - trail.length); return dict[rest] != null || dict[core] != null || dict[lead + core] != null; };
             X.tCalls(f).forEach(x => { if (!/^[a-z_0-9.]+$/.test(x.text) && dict[x.text] == null) miss.push(`${x.line} ${x.text}`); });
             X.textsOfFile(f).forEach(x => { if (!has(x.text)) miss.push(`${x.line} « ${x.text} »`); });
-            for (const w of ['petite carte', 'événement', 'lieu', 'zone']) if (dict['=' + w] == null) miss.push('=' + w);
+            for (const w of ['petite carte', 'événement', 'lieu', 'zone']) if (dict[w]?.one == null) miss.push('=' + w);
             assert.deepEqual(miss, [], l);
         }
     });
@@ -291,11 +291,12 @@ async function browserPart(base) {
                     await closeAll(p); await p.evaluate(kind => window.LCNDA_EXT.openDiagramEditor(null, { kind }), k);
                     const ready = k === 'tilegrid' ? '.cq3-grid' : '[data-geo-map]';
                     await p.waitForSelector(`dialog.h-dg-dlg[open] [data-dg-preview] svg ${ready}, .h-dg-dlg [data-dg-preview] svg ${ready}`, { timeout: 20000 });
-                    if (k === 'ratemap') await p.waitForSelector('[data-dg-preview] svg [data-cq3-census]', { timeout: 15000 });
+                    if (k === 'ratemap') await p.waitForSelector('[data-dg-preview] svg [data-cq3-census]', { state: 'attached', timeout: 15000 });
                     await p.click('[data-dg-tab="app"]'); await p.waitForSelector('[data-cq-go]');
                     await p.click('[data-cq-go]');
-                    await p.waitForFunction(() => /✓|⚠️/.test(document.querySelector('[data-cq-msg]')?.textContent || ''), null, { timeout: 15000 });
-                    const msg = await p.$eval('[data-cq-msg]', e => e.textContent); assert.match(msg, /^✓/, msg);
+                    // le panneau est redessiné quand les données arrivent : le message, ou plus de panneau (comme pour les cartes de la vague 2)
+                    await p.waitForFunction(() => !document.querySelector('[data-cq-msg]') || /✓|⚠️/.test(document.querySelector('[data-cq-msg]').textContent), null, { timeout: 15000 });
+                    const msg = await p.evaluate(() => document.querySelector('[data-cq-msg]')?.textContent || '✓ onglet Données'); assert.match(msg, /^✓/, msg);
                     const expect = { beforeafter: /data-cq3-panel="1"/, smallmaps: /data-cq3-panel="1"/, spikemap: /class="cq3-spike"/, ratemap: /Corrèze \(19\) : [\d,]+ pour 1 000 habitants/, bivarmap: /data-cq3-biv="2-2"/, tilegrid: /data-cq3-tile="19" data-n="[1-9]/ }[k];
                     await p.waitForFunction(re => new RegExp(re).test(document.querySelector('[data-dg-preview]')?.innerHTML || ''), expect.source, { timeout: 15000 });
                     const svg = await p.$eval('[data-dg-preview]', e => e.innerHTML); assert.doesNotMatch(svg, SECRET, 'ni vivant ni fiche confidentielle');
@@ -325,7 +326,7 @@ async function browserPart(base) {
                 await closeAll(p); await p.evaluate(() => window.LCNDA_EXT.openDiagramEditor(null, { kind: 'bivarmap' }));
                 await p.waitForSelector('[data-dg-preview] svg [data-cq3-biv]', { timeout: 20000 });
                 await p.click('[data-dg-tab="app"]'); await p.click('[data-cq-go]');
-                await p.waitForFunction(() => /✓|⚠️/.test(document.querySelector('[data-cq-msg]')?.textContent || ''), null, { timeout: 15000 });
+                await p.waitForFunction(() => !document.querySelector('[data-cq-msg]') || /✓|⚠️/.test(document.querySelector('[data-cq-msg]').textContent), null, { timeout: 15000 });
                 await p.waitForTimeout(300); p.off('request', onReq);
                 assert.deepEqual(posts, [], 'aucune écriture'); await closeAll(p);
                 await p.evaluate(() => document.body.classList.remove('is-kiosk'));

@@ -162,7 +162,7 @@ function cp5_soldiers(PDO $pdo, array $q): array
     foreach ($pdo->query($sql) as $r) {
         $pid = (int) $r['pid']; if (!$ok($pid)) { continue; }
         $txt = $r['label'] . ' ' . $r['title'] . ' ' . $r['descr'];
-        $kind = $r['tag'] === 'MIDE' ? 'mort' : ($r['tag'] === 'MIAW' ? 'décoration' : $kindOf($txt));
+        $kind = $r['tag'] === 'MIDE' ? 'liberation' : ($r['tag'] === 'MIAW' ? 'décoration' : ($r['tag'] === 'MIIN' ? 'recrutement' : $kindOf($txt)));
         if ($add($pid, (int) $r['place_id'], cp5_date($r['sort_date'], $r['year']), $kind, trim($r['title'] . ' ' . $r['descr']))) { $src['events']++; }
     }
     // 2. un métier de soldat noté par un acte situé

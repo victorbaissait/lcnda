@@ -45,6 +45,11 @@
     const H_OPT = C('height', 'Hauteur au plus', 'number', {unit: 'px', min: 120, max: 3000});
     const H = (spec, h) => { const m = num(spec.o?.height); return m > 0 ? Math.min(h, Math.max(120, m)) : h; };
     const sentence = (W, fs, y, t) => (t ? T(0, y, cut(t, W, fs * .85), {size: fs * .85, op: .85}) : '');
+    /** une phrase sur plusieurs lignes (au plus maxLines) : {svg, h} */
+    const para = (W, fs, y, t, maxLines = 3) => { const out = []; let cur = '';
+        for (const w of String(t ?? '').split(/\s+/).filter(Boolean)) { const nx = cur ? cur + ' ' + w : w; if (textW(nx, fs * .85) > W && cur) { out.push(cur); cur = w; } else cur = nx; }
+        if (cur) out.push(cur); const l = out.slice(0, maxLines); if (out.length > maxLines) l[maxLines - 1] = cut(l[maxLines - 1] + ' …', W, fs * .85);
+        return {svg: l.map((x, i) => T(0, y + i * fs * 1.25, cut(x, W, fs * .85), {size: fs * .85, op: .85})).join(''), h: l.length * fs * 1.25}; };
     const yearOf = v => { const m = String(v ?? '').match(/-?\d{3,4}/); return m ? Number(m[0]) : null; };
     const plural = (n, one, many) => i18n(Math.abs(n) >= 2 ? many : one, {n: fmt(n, 0)});
     const HALO = '#ffffff';
@@ -165,7 +170,7 @@
         });
         let h = hh + list.length * (ch + 2);
         const sum = o.summary !== false ? i18n('Chaque case : la part des ancêtres trouvés de la génération qui ont au moins une pièce de cette sorte.') : '';
-        if (sum) { s += sentence(W, fs, h + fs * .7, sum); h += fs * 1.7; }
+        if (sum) { const P = para(W, fs, h + fs * .7, sum); s += P.svg; h += P.h + fs * .5; }
         return {h: H(spec, h), svg: s, legend: [], desc: i18n('Types de sources par génération')};
     }
 
@@ -258,7 +263,7 @@
     function dnaNet(spec, W, fs) {
         const o = spec.o || {}, D = clusters(spec);
         if (!D.nodes.length) return empty(W, fs, 'Ajoute tes correspondances : nom, cM, et leurs correspondances en commun.');
-        const h = H(spec, clamp(W * .78, 240, 1200)), cx = W / 2, cy = h / 2, noneC = color(o.cNone, '#a3abb6');
+        const h = H(spec, clamp(W * .66, 240, 1100)), cx = W / 2, cy = h / 2, noneC = color(o.cNone, '#a3abb6');
         const maxCm = Math.max(...D.nodes.map(n => n.cm)) || 1, rMax = clamp(num(o.dot) || Math.min(W, h) / 22, 4, 30), rad = n => Math.max(2.5, rMax * Math.sqrt(n.cm / maxCm));
         const G = D.clusters.length, loners = D.nodes.filter(n => n.group < 0);
         const pos = new Map();
@@ -271,6 +276,19 @@
         });
         const outR = Math.min(W, h) * .46;
         loners.forEach((n, j) => { const a = -Math.PI / 2 + (j + .5) * 2 * Math.PI / Math.max(1, loners.length); pos.set(n.i, [cx + outR * Math.cos(a) * (W > h ? W / h * .9 : 1), cy + outR * Math.sin(a)]); });
+        // les ronds ne se chevauchent pas : quelques passes qui les écartent, chacun tiré vers le centre de sa grappe
+        const centers = D.clusters.map(g => { const p = g.map(i => pos.get(i)); return [p.reduce((a, q) => a + q[0], 0) / p.length, p.reduce((a, q) => a + q[1], 0) / p.length]; });
+        const P = D.nodes.map(n => pos.get(n.i).slice()), RR = D.nodes.map(rad);
+        for (let it = 0; it < 90; it++) {
+            let moved = 0;
+            for (let a = 0; a < P.length; a++) for (let b = a + 1; b < P.length; b++) {
+                const dx = P[b][0] - P[a][0], dy = P[b][1] - P[a][1], d = Math.hypot(dx, dy) || .01, need = RR[a] + RR[b] + fs * .9;
+                if (d < need) { const m = (need - d) / 2, ux = dx / d || 1, uy = dy / d; P[a][0] -= ux * m; P[a][1] -= uy * m; P[b][0] += ux * m; P[b][1] += uy * m; moved++; }
+            }
+            if (it < 25) D.nodes.forEach((n, i) => { if (n.group < 0) return; const c = centers[n.group]; P[i][0] += (c[0] - P[i][0]) * .03; P[i][1] += (c[1] - P[i][1]) * .03; });
+            if (!moved && it >= 25) break;
+        }
+        D.nodes.forEach((n, i) => pos.set(n.i, P[i]));
         // bornes : rien ne sort du cadre
         const fit = ([x, y], r) => [clamp(x, r + 1, W - r - 1), clamp(y, r + 1, h - r - 1)];
         D.nodes.forEach(n => pos.set(n.i, fit(pos.get(n.i), rad(n))));
@@ -279,12 +297,13 @@
         if (o.edges !== false) D.links.slice(0, 4000).forEach(([a, b]) => { const [x1, y1] = pos.get(a), [x2, y2] = pos.get(b), same = D.nodes[a].group >= 0 && D.nodes[a].group === D.nodes[b].group;
             s += `<line x1="${r2(x1)}" y1="${r2(y1)}" x2="${r2(x2)}" y2="${r2(y2)}" stroke="${same ? cOf(D.nodes[a]) : 'currentColor'}" stroke-opacity="${same ? .45 : .13}" stroke-width="${same ? 1.3 : .8}"/>`; });
         const nLab = clamp(Math.round(num(o.labels ?? 12)), 0, 200), byCm = D.nodes.slice().sort((a, b) => b.cm - a.cm), labeled = new Set(byCm.slice(0, nLab).map(n => n.i));
-        let labs = '';
+        let labs = ''; const lboxes = [];
         D.nodes.forEach(n => {
             const [x, y] = pos.get(n.i), r = rad(n), c = cOf(n), nb = D.links.filter(l => l[0] === n.i || l[1] === n.i).length;
             const t = `${n.name} : ${fmt(n.cm)} cM — ${n.group >= 0 ? i18n('Groupe {n}', {n: n.group + 1}) : i18n('Sans groupe')} — ${plural(nb, '{n} correspondance en commun', '{n} correspondances en commun')}`;
             s += `<circle cx="${r2(x)}" cy="${r2(y)}" r="${r2(r)}" fill="${c}" stroke="#ffffff" stroke-width="1"${PID1(n.pid)}>${tip(t)}</circle>`;
-            if (labeled.has(n.i)) labs += T(clamp(x, 2, W - 2), y - r - fs * .45, cut(n.name, Math.min(W * .3, 140), fs * .7), {size: fs * .7, anchor: x < W * .2 ? 'start' : x > W * .8 ? 'end' : 'middle', halo: HALO});
+            if (labeled.has(n.i)) { const t2 = cut(n.name, Math.min(W * .3, 140), fs * .7), lw = textW(t2, fs * .7), anc = x < W * .2 ? 'start' : x > W * .8 ? 'end' : 'middle', lx = clamp(x, 2, W - 2), bx = anc === 'start' ? lx : anc === 'end' ? lx - lw : lx - lw / 2, ly = y - r - fs * .45, b = [bx, ly - fs * .4, lw, fs * .8];
+                if (!lboxes.some(q => b[0] < q[0] + q[2] + 2 && b[0] + b[2] + 2 > q[0] && b[1] < q[1] + q[3] && b[1] + b[3] > q[1])) { lboxes.push(b); labs += T(lx, ly, t2, {size: fs * .7, anchor: anc, halo: HALO}); } }
         });
         const legend = D.clusters.map((g, k) => ({label: `${i18n('Groupe {n}', {n: k + 1})} (${g.length})`, color: pick(spec, k)}));
         if (loners.length) legend.push({label: `${i18n('Sans groupe')} (${loners.length})`, color: noneC});
@@ -454,7 +473,7 @@
         if (!Rz || Rz.error || !Array.isArray(Rz.rows)) return [];
         const ids = new Set(Rz.rows.map(r => String(r.id)));
         return Rz.rows.slice(0, 400).map(r => ({id: String(r.id), name: String(r.name || ''), parent: r.parent != null && ids.has(String(r.parent)) ? String(r.parent) : '', role: ['heir', 'souche', 'out', 'spouse', 'parent'].includes(r.role) ? r.role : 'heir',
-            share: r.role === 'out' ? '0' : String(r.share || '0'), kin: String(r.kin || ''), note: r.role === 'out' ? i18n(OUT_WHY[r.reason] || OUT_WHY[r.timing] || 'écarté(e)') : r.unknown ? i18n(OUT_WHY.unknown) : ''}));
+            share: r.role === 'out' ? '0' : String(r.share || '0'), kin: String(r.kin || ''), note: r.role === 'out' ? i18n(OUT_WHY[['ren', 'ind', 'notborn'].includes(r.timing) ? r.timing : r.reason] || OUT_WHY[r.timing] || 'écarté(e)') : r.unknown ? i18n(OUT_WHY.unknown) : ''}));
     }
 
     /* ═════════ 15 🪪 Infographie d'une vie ═════════ */
@@ -470,13 +489,23 @@
         const jobs = str(o.jobs, 200).split(/\s*[,;]\s*/).filter(Boolean);
         return {age, kids, places, sources: Math.max(0, Math.round(num(o.sources))), media: Math.max(0, Math.round(num(o.media))), jobs, b, d};
     }
+    const MONTHS_FULL = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    /** « 1818-03-12 » → « 12 mars 1818 » ; « 1818-03 » → « mars 1818 » ; sinon tel quel */
+    const humanDate = v => { const t = str(v, 30), m = t.match(/^(\d{3,4})-(\d{1,2})(?:-(\d{1,2}))?$/); if (!m || +m[2] < 1 || +m[2] > 12) return t; const mo = i18n(MONTHS_FULL[+m[2] - 1]); return m[3] && +m[3] > 0 ? `${+m[3]} ${mo} ${m[1]}` : `${mo} ${m[1]}`; };
     function lifePoster(spec, W, fs) {
+        const first = lifeDraw(spec, W, fs, 0, 0); if (spec.o?.a4 === false || !first.ok) return first;
+        const target = W * Math.SQRT2 - fs * 6, room = target - first.y; if (room <= fs * 2) return {...first, h: Math.max(first.y, target)};
+        const extra = Math.min(room * .45, W * .35), lines = Math.max(0, Math.floor((room - extra - fs * 2) / (fs * 1.3)));
+        const second = lifeDraw(spec, W, fs, extra, lines);
+        return {...second, h: Math.max(second.y, target)};
+    }
+    function lifeDraw(spec, W, fs, extraMap, listLines) {
         const o = spec.o || {}, F = lifeFigures(spec), name = str(o.name, 120);
-        if (!name) return empty(W, fs, 'Choisis une personne (onglet « Depuis l’app »), ou écris son nom dans les réglages.');
+        if (!name) { const e = empty(W, fs, 'Choisis une personne (onglet « Depuis l’app »), ou écris son nom dans les réglages.'); return {...e, y: e.h, ok: false}; }
         const accent = color(o.accent, '#2f5d8a'), pad = fs * .9, narrow = W < 560;
         let s = '', y = 0;
         // 1. le bandeau : nom, dates et lieux
-        const life = [F.b != null || o.birth ? `° ${str(o.birth, 20) || '?'}${o.birthPlace ? ' · ' + str(o.birthPlace, 60) : ''}` : '', o.death ? `† ${str(o.death, 20)}${o.deathPlace ? ' · ' + str(o.deathPlace, 60) : ''}` : ''].filter(Boolean);
+        const life = [F.b != null || o.birth ? `° ${humanDate(o.birth) || '?'}${o.birthPlace ? ' · ' + str(o.birthPlace, 60) : ''}` : '', o.death ? `† ${humanDate(o.death)}${o.deathPlace ? ' · ' + str(o.deathPlace, 60) : ''}` : ''].filter(Boolean);
         const bandH = fs * (narrow ? 4.6 + life.length * 1.25 : 5.4);
         s += `<rect x="0" y="0" width="${r2(W)}" height="${r2(bandH)}" rx="10" fill="${accent}"/>` + T(pad, fs * 1.9, cut(name, W - pad * 2, fs * 1.9), {size: fs * 1.9, weight: 800, fill: inkOn(accent)});
         if (narrow) life.forEach((l, i) => { s += T(pad, fs * (3.6 + i * 1.25), cut(l, W - pad * 2, fs * .85), {size: fs * .85, fill: inkOn(accent)}); });
@@ -494,7 +523,7 @@
         // 3. la carte des lieux (points sur un cadre, sans fond) et la famille proche
         const ev = rows(spec, 'rows', 200).map(r => ({date: str(r.date, 20), label: str(r.label, 60), place: str(r.place, 80), lat: num(r.lat), lon: num(r.lon), has: String(r.lat ?? '').trim() !== '' && String(r.lon ?? '').trim() !== ''})).map(r => ({...r, year: yearOf(r.date)}));
         const pts = []; ev.filter(r => r.has && Math.abs(r.lat) <= 90 && Math.abs(r.lon) <= 180).forEach(r => { const k = fold(r.place) || `${r.lat},${r.lon}`; const p = pts.find(q => q.k === k); if (p) p.n++; else pts.push({k, name: r.place, lat: r.lat, lon: r.lon, n: 1, year: r.year}); });
-        const mapW = narrow ? W : W * .5 - fs * .5, mapH = narrow ? Math.min(W * .62, 260) : Math.min(mapW * .8, 300), mx = 0, my = y;
+        const mapW = narrow ? W : W * .5 - fs * .5, mapH = (narrow ? Math.min(W * .62, 260) : Math.min(mapW * .8, 300)) + (extraMap || 0), mx = 0, my = y;
         s += T(mx, my + fs * .5, i18n('Les lieux de sa vie'), {size: fs * .95, weight: 700}); const fy = my + fs * 1.2;
         s += `<rect x="${r2(mx)}" y="${r2(fy)}" width="${r2(mapW)}" height="${r2(mapH)}" rx="8" fill="${mix('#ffffff', accent, .05)}" stroke="currentColor" stroke-opacity=".15"/>`;
         if (pts.length) {
@@ -517,8 +546,9 @@
         let lines = 0;
         groups.forEach(([g, test]) => { const l = rel.filter(test); if (!l.length || lines >= maxLines) return;
             s += T(famX, famY + fs * .45, i18n(g), {size: fs * .78, weight: 700, fill: accent}); famY += fs * 1.2; lines++;
-            l.slice(0, Math.max(1, maxLines - lines)).forEach(r => { const t = `${r.name}${r.years ? ` (${r.years})` : ''}${r.note ? ` · ${i18n('mariage')} ${r.note}` : ''}`; s += `<g${PID1(r.pid)}>${T(famX + fs * .6, famY + fs * .45, cut(t, famW - fs * .8, fs * .78), {size: fs * .78})}</g>`; famY += fs * 1.2; lines++; });
-            if (l.length > maxLines - lines + 1 && lines >= maxLines) { s += T(famX + fs * .6, famY + fs * .45, i18n('… et {n} de plus', {n: l.length}), {size: fs * .72, op: .7}); famY += fs * 1.2; } });
+            const shown = l.slice(0, Math.max(1, maxLines - lines));
+            shown.forEach(r => { const t = `${r.name}${r.years ? ` (${r.years})` : ''}${r.note ? ` · ${i18n('mariage')} ${r.note}` : ''}`; s += `<g${PID1(r.pid)}>${T(famX + fs * .6, famY + fs * .45, cut(t, famW - fs * .8, fs * .78), {size: fs * .78})}</g>`; famY += fs * 1.2; lines++; });
+            if (l.length > shown.length) { s += T(famX + fs * .6, famY + fs * .45, i18n('… et {n} de plus', {n: l.length - shown.length}), {size: fs * .72, op: .7}); famY += fs * 1.2; } });
         if (!rel.length) { s += T(famX, famY + fs * .45, i18n('Personne de sa famille dans le tableau'), {size: fs * .78, op: .6}); famY += fs * 1.2; }
         y = Math.max(fy + mapH, famY) + fs * 1.2;
         // 4. la frise de sa vie
@@ -527,18 +557,24 @@
         s += T(0, y + fs * .5, i18n('Les grandes dates'), {size: fs * .95, weight: 700}); y += fs * 1.6;
         if (y0 != null && y1 != null && dated.length) {
             const a = Math.min(y0, dated[0].year), b = Math.max(y1, dated[dated.length - 1].year, a + 1), X = v => fs + (v - a) / (b - a) * (W - fs * 2), ly = y + fs * 3.2;
-            s += `<line x1="${r2(X(a))}" x2="${r2(X(b))}" y1="${r2(ly)}" y2="${r2(ly)}" stroke="${accent}" stroke-width="3" stroke-linecap="round"/>` + T(X(a), ly + fs * 1.1, String(a), {size: fs * .72, anchor: 'start', op: .8}) + T(X(b), ly + fs * 1.1, String(b), {size: fs * .72, anchor: 'end', op: .8});
+            s += `<line x1="${r2(X(a))}" x2="${r2(X(b))}" y1="${r2(ly)}" y2="${r2(ly)}" stroke="${accent}" stroke-width="3" stroke-linecap="round"/>`;
             const slots = []; const maxE = narrow ? 8 : 14;
             dated.slice(0, 60).forEach((r, i) => { const x = X(r.year); s += `<circle cx="${r2(x)}" cy="${r2(ly)}" r="${r2(fs * .32)}" fill="#ffffff" stroke="${accent}" stroke-width="2">${tip(`${r.date} · ${r.label}${r.place ? ' · ' + r.place : ''}`)}</circle>`;
                 if (i >= maxE) return; const t = `${r.year} ${r.label}`, w = Math.min(textW(t, fs * .7), W * .4), up = i % 2 === 0, row = up ? 0 : 1;
-                const bx = clamp(x - w / 2, 0, W - w); if (slots.some(sl => sl.row === row && bx < sl.x + sl.w + 4 && bx + w + 4 > sl.x)) return; slots.push({row, x: bx, w});
+                const bx = clamp(x - w / 2, 0, W - w - fs * .6); if (slots.some(sl => sl.row === row && bx < sl.x + sl.w + 4 && bx + w + 4 > sl.x)) return; slots.push({row, x: bx, w});
                 s += `<line x1="${r2(x)}" x2="${r2(x)}" y1="${r2(ly + (up ? -fs * .4 : fs * .4))}" y2="${r2(ly + (up ? -fs * 1.6 : fs * 1.6))}" stroke="${accent}" stroke-opacity=".4"/>` + T(bx, ly + (up ? -fs * 2.1 : fs * 2.2), cut(t, w + 2, fs * .7), {size: fs * .7}); });
             y = ly + fs * 3;
         } else { s += T(0, y + fs * .5, i18n('Aucune date à placer'), {size: fs * .8, op: .6}); y += fs * 1.6; }
+        // 5. sa vie en dates (pour remplir la page A4 : autant de lignes que la place le permet)
+        if (listLines > 1 && dated.length) {
+            s += T(0, y + fs * .5, i18n('Sa vie en dates'), {size: fs * .95, weight: 700}); y += fs * 1.5;
+            const dw = Math.min(W * .3, Math.max(...dated.map(r => textW(humanDate(r.date), fs * .78))) + fs);
+            dated.slice(0, listLines - 1).forEach(r => { s += T(0, y + fs * .5, humanDate(r.date), {size: fs * .78, weight: 600, fill: accent}) + T(dw, y + fs * .5, cut(`${r.label}${r.place ? ' · ' + r.place : ''}`, W - dw, fs * .78), {size: fs * .78}); y += fs * 1.3; });
+            y += fs * .4;
+        }
         s += T(0, y + fs * .6, cut([i18n('Sources : {n}', {n: fmt(F.sources, 0)}), F.media ? i18n('Médias : {n}', {n: fmt(F.media, 0)}) : ''].filter(Boolean).join(' · '), W, fs * .8), {size: fs * .8, op: .75}); y += fs * 1.6;
-        // A4 en hauteur : la page garde la forme de la feuille (√2), le dessin ne grandit pas au-delà de son contenu
-        const h = o.a4 !== false ? Math.max(y, W * Math.SQRT2 - 80) : y;
-        return {h, svg: s, legend: [], desc: i18n('Infographie de la vie de {name}', {name})};
+        // A4 en hauteur : la page garde la forme de la feuille (√2) — lifePoster agrandit la carte et ajoute la liste des dates
+        return {h: y, y, ok: true, svg: s, legend: [], desc: i18n('Infographie de la vie de {name}', {name})};
     }
 
     /* ═════════ « Depuis l'app » ═════════ */

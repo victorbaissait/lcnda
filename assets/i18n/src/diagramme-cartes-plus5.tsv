@@ -94,6 +94,7 @@ Après 1945 ¦ After 1945 ¦ Después de 1945 ¦ Nach 1945 ¦ Dopo il 1945 ¦ De
 garnison ¦ garrison ¦ guarnición ¦ Garnison ¦ guarnigione ¦ guarnição ¦ garnizon ¦ garnizoen
 blessure ¦ wound ¦ herida ¦ Verwundung ¦ ferita ¦ ferimento ¦ rana ¦ verwonding
 recrutement ¦ recruitment ¦ reclutamiento ¦ Musterung ¦ reclutamento ¦ recrutamento ¦ pobór ¦ rekrutering
+libération du service ¦ discharge from service ¦ licenciamiento ¦ Entlassung aus dem Dienst ¦ congedo ¦ passagem à disponibilidade ¦ zwolnienie ze służby ¦ ontslag uit de dienst
 décoration ¦ decoration ¦ condecoración ¦ Auszeichnung ¦ decorazione ¦ condecoração ¦ odznaczenie ¦ onderscheiding
 métier de soldat ¦ soldier’s occupation ¦ oficio de soldado ¦ Beruf Soldat ¦ mestiere di soldato ¦ ofício de soldado ¦ zawód żołnierza ¦ beroep soldaat
 mort à la guerre ¦ died in war ¦ muerto en la guerra ¦ im Krieg gefallen ¦ morto in guerra ¦ morto na guerra ¦ poległ na wojnie ¦ gesneuveld
@@ -107,7 +108,6 @@ La personne, ses conjoints et ses enfants ¦ The person, their spouses and child
 Une de Mes listes ¦ One of My lists ¦ Una de Mis listas ¦ Eine meiner Listen ¦ Uno dei miei elenchi ¦ Uma das Minhas listas ¦ Jedna z Moich list ¦ Een van Mijn lijsten
 Toutes les vies : {a}, {b}. ¦ All the lives: {a}, {b}. ¦ Todas las vidas: {a}, {b}. ¦ Alle Leben: {a}, {b}. ¦ Tutte le vite: {a}, {b}. ¦ Todas as vidas: {a}, {b}. ¦ Wszystkie życia: {a}, {b}. ¦ Alle levens: {a}, {b}.
 Les vies d’une famille ¦ The lives of a family ¦ Las vidas de una familia ¦ Die Leben einer Familie ¦ Le vite di una famiglia ¦ As vidas de uma família ¦ Życia rodziny ¦ De levens van een familie
-Les vies autour de {name} ¦ The lives around {name} ¦ Las vidas alrededor de {name} ¦ Die Leben rund um {name} ¦ Le vite intorno a {name} ¦ As vidas à volta de {name} ¦ Życia wokół: {name} ¦ De levens rond {name}
 Source : ta généalogie (naissances, résidences, mariages, métiers, décès). ¦ Source: your family tree (births, residences, marriages, occupations, deaths). ¦ Fuente: tu genealogía (nacimientos, residencias, matrimonios, oficios, defunciones). ¦ Quelle: deine Genealogie (Geburten, Wohnorte, Heiraten, Berufe, Todesfälle). ¦ Fonte: la tua genealogia (nascite, residenze, matrimoni, mestieri, morti). ¦ Fonte: a tua genealogia (nascimentos, residências, casamentos, ofícios, óbitos). ¦ Źródło: twoja genealogia (urodzenia, miejsca zamieszkania, śluby, zawody, zgony). ¦ Bron: je stamboom (geboorten, woonplaatsen, huwelijken, beroepen, overlijdens).
 Toutes les vies : {n}. ¦ All the lives: {n}. ¦ Todas las vidas: {n}. ¦ Alle Leben: {n}. ¦ Tutte le vite: {n}. ¦ Todas as vidas: {n}. ¦ Wszystkie życia: {n}. ¦ Alle levens: {n}.
 Les étapes des vies (une par ligne) ¦ The life stages (one per row) ¦ Las etapas de las vidas (una por línea) ¦ Die Lebensstationen (eine pro Zeile) ¦ Le tappe delle vite (una per riga) ¦ As etapas das vidas (uma por linha) ¦ Etapy życia (jeden w wierszu) ¦ De levensetappes (één per rij)
@@ -117,7 +117,6 @@ recensement ¦ census ¦ censo ¦ Volkszählung ¦ censimento ¦ recenseamento �
 études ¦ studies ¦ estudios ¦ Studium ¦ studi ¦ estudos ¦ nauka ¦ studie
 retraite ¦ retirement ¦ jubilación ¦ Ruhestand ¦ pensione ¦ reforma ¦ emerytura ¦ pensioen
 armée ¦ army ¦ ejército ¦ Armee ¦ esercito ¦ exército ¦ wojsko ¦ leger
-crémation ¦ cremation ¦ cremación ¦ Einäscherung ¦ cremazione ¦ cremação ¦ kremacja ¦ crematie
 # 🧩 Les quartiers d'ascendance
 Les quartiers d’ascendance (4, 8 ou 16 couleurs) ¦ Ancestral quarters (4, 8 or 16 colours) ¦ Los cuarteles de ascendencia (4, 8 o 16 colores) ¦ Die Ahnenviertel (4, 8 oder 16 Farben) ¦ I quarti di ascendenza (4, 8 o 16 colori) ¦ Os quartéis de ascendência (4, 8 ou 16 cores) ¦ Ćwiartki przodków (4, 8 lub 16 kolorów) ¦ De kwartieren van afstamming (4, 8 of 16 kleuren)
 🧩 Les quartiers d’ascendance ¦ 🧩 Ancestral quarters ¦ 🧩 Los cuarteles de ascendencia ¦ 🧩 Die Ahnenviertel ¦ 🧩 I quarti di ascendenza ¦ 🧩 Os quartéis de ascendência ¦ 🧩 Ćwiartki przodków ¦ 🧩 De kwartieren van afstamming
@@ -130,7 +129,6 @@ Les ancêtres des quartiers (dans l’ordre) ¦ The quarters’ ancestors (in or
 {a} · {b} où plusieurs quartiers se rencontrent ¦ {a} · {b} where several quarters meet ¦ {a} · {b} donde se encuentran varios cuarteles ¦ {a} · {b}, wo sich mehrere Viertel treffen ¦ {a} · {b} dove si incontrano più quarti ¦ {a} · {b} onde vários quartéis se encontram ¦ {a} · {b}, gdzie spotyka się kilka ćwiartek ¦ {a} · {b} waar meerdere kwartieren samenkomen
 Les {n} quartiers d’ascendance : {a}. ¦ The {n} ancestral quarters: {a}. ¦ Los {n} cuarteles de ascendencia: {a}. ¦ Die {n} Ahnenviertel: {a}. ¦ I {n} quarti di ascendenza: {a}. ¦ Os {n} quartéis de ascendência: {a}. ¦ {n} ćwiartek przodków: {a}. ¦ De {n} kwartieren van afstamming: {a}.
 Les quartiers d’ascendance ¦ Ancestral quarters ¦ Los cuarteles de ascendencia ¦ Die Ahnenviertel ¦ I quarti di ascendenza ¦ Os quartéis de ascendência ¦ Ćwiartki przodków ¦ De kwartieren van afstamming
-Les quartiers de {name} ¦ {name}’s quarters ¦ Los cuarteles de {name} ¦ Die Ahnenviertel von {name} ¦ I quarti di {name} ¦ Os quartéis de {name} ¦ Ćwiartki: {name} ¦ De kwartieren van {name}
 Source : ta généalogie (naissances, mariages, décès, résidences des ancêtres). ¦ Source: your family tree (ancestors’ births, marriages, deaths, residences). ¦ Fuente: tu genealogía (nacimientos, matrimonios, defunciones, residencias de los antepasados). ¦ Quelle: deine Genealogie (Geburten, Heiraten, Todesfälle, Wohnorte der Vorfahren). ¦ Fonte: la tua genealogia (nascite, matrimoni, morti, residenze degli antenati). ¦ Fonte: a tua genealogia (nascimentos, casamentos, óbitos, residências dos antepassados). ¦ Źródło: twoja genealogia (urodzenia, śluby, zgony, miejsca zamieszkania przodków). ¦ Bron: je stamboom (geboorten, huwelijken, overlijdens, woonplaatsen van de voorouders).
 Les quartiers d’ascendance : {n}. ¦ Ancestral quarters: {n}. ¦ Los cuarteles de ascendencia: {n}. ¦ Die Ahnenviertel: {n}. ¦ I quarti di ascendenza: {n}. ¦ Os quartéis de ascendência: {n}. ¦ Ćwiartki przodków: {n}. ¦ De kwartieren van afstamming: {n}.
 # ✍️ Savait signer

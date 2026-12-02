@@ -22,8 +22,9 @@
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const P2 = ext.diagramCartesPlus2, DR = ext.diagramRender; if (!P2 || !DR?.KINDS) return;
     const {T, esc, num, clamp, r1, r2, fmt, fold, rows, str, C, pl, yearOf, tip, opt, optN, siecle, KM, median, bases, frame, missing, emptyMsg, title, curve, geoRing, poly,
-        placesOf, keepUnplaced, pane, bindGo, sel, val, startId, mapOpts, COMMON, REC, PLACE_LABELS, placeNames, timeOf, slice, i18n, A, GC, color} = P2.H;
+        placesOf, keepUnplaced, pane: pane0, bindGo, sel, val, startId, mapOpts, COMMON, REC, PLACE_LABELS, placeNames, timeOf, slice, i18n, A, GC, color} = P2.H;
     const K = DR.KINDS;
+    const pane = (...a) => { presets(); return pane0(...a); }; // le menu « Graphique » (heritage-diagram-graphique.js) connaît nos points de départ
     const get = q => A().api('cartes_plus4', q);
     const clone = v => JSON.parse(JSON.stringify(v ?? null));
     const nameOf = l => str(l, 120).replace(/\(?\s*-?\d{1,2}(?:[.,]\d+)?\s*[,;\s]\s*-?\d{1,3}(?:[.,]\d+)?\s*\)?\s*$/, '').trim() || str(l, 120);
@@ -471,7 +472,7 @@
             const wd = Math.max(1, wmax * e.n / maxN), c = colOf(e), lab = `${e.from.name} → ${e.to.name} : ${pl(e.n, 'personne')}`;
             // le trait s'arrête un peu avant le point d'arrivée, pour que la flèche se voie
             const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1, cut = Math.min(len * .25, 6 + wd), ex = x2 - dx / len * cut, ey = y2 - dy / len * cut;
-            svg += `<path data-p4-flow="${esc(e.from.id + '>' + e.to.id)}" data-n="${e.n}" d="${curve(x1, y1, ex, ey, .2)}" fill="none" stroke="${c}" stroke-width="${r2(wd)}" stroke-opacity=".78" stroke-linecap="round"${arrow ? ` marker-end="url(#${uid}m${cols.indexOf(c)})"` : ''}>${tip(lab)}</path>`;
+            svg += `<path data-p4-flow="${esc(e.from.id + '→' + e.to.id)}" data-n="${e.n}" d="${curve(x1, y1, ex, ey, .2)}" fill="none" stroke="${c}" stroke-width="${r2(wd)}" stroke-opacity=".78" stroke-linecap="round"${arrow ? ` marker-end="url(#${uid}m${cols.indexOf(c)})"` : ''}>${tip(lab)}</path>`;
         });
         const nodes = new Map(); A0.shown.forEach(e => { [[e.from, 'out'], [e.to, 'in']].forEach(([z, k]) => { const x = nodes.get(z.id) || {z, out: 0, in: 0}; x[k] += e.n; nodes.set(z.id, x); }); });
         [...nodes.values()].sort((a, b) => (b.out + b.in) - (a.out + a.in)).forEach((x, i) => { const [cx, cy] = pr.p(x.z.lon, x.z.lat); if (!Number.isFinite(cx)) return;
@@ -642,8 +643,8 @@
             ['Naissance → dernier domicile, par pays', {'[data-cq="to"]': 'last', '[data-cq="level"]': 'pays'}], ['Mes ancêtres', {'[data-cq="pop"]': 'anc'}]],
         animmap: [['Naissances, mariages et décès', {'[data-cq="ev"]': 'all'}], ['Les naissances', {'[data-cq="ev"]': 'births'}], ['Mes ancêtres', {'[data-cq="ev"]': 'all', '[data-cq="pop"]': 'anc'}]],
     };
-    const presets = () => { const G = ext.diagramGraphique; if (G?.PANELS) Object.entries(PRESETS).forEach(([k, v]) => { if (!G.PANELS[k]) G.PANELS[k] = v; }); };
-    if (typeof document !== 'undefined') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', presets); else presets(); }
+    function presets() { const G = ext.diagramGraphique; if (G?.PANELS) Object.entries(PRESETS).forEach(([k, v]) => { if (!G.PANELS[k]) G.PANELS[k] = v; }); }
+    if (typeof document !== 'undefined') { if (document.readyState === 'complete') presets(); else document.addEventListener('DOMContentLoaded', presets); }
 
     ext.diagramCartesPlus4 = {NEW, PRESETS, presets, ringsOf, MODES, posteFor, marriageStats, couplesOf, certaintyStats, levelOf, flowsAgg, zoneFn, bordersAt, territoryOf, loadBorders, loadPoste,
         animYears, animFrames, animGif, animVideo, locOf, renders: {marriagemap, traveltime, bordermap, certaintymap, flowsmap, animmap}};

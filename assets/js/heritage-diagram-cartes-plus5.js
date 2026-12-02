@@ -274,7 +274,7 @@
     /** les parcours : un par soldat, ses étapes dans l'ordre des dates (sans date : à la fin), sa guerre (celle de sa première date) */
     P5.itineraries = pts => { const g = new Map(); pts.forEach(p => { const k = who(p); if (!g.has(k)) g.set(k, {who: k, name: str(p.r.name, 80), steps: []}); g.get(k).steps.push(p); });
         return [...g.values()].map(s => { s.steps.sort((a, b) => (dkey(a.r.date) ?? 9e9) - (dkey(b.r.date) ?? 9e9)); const y = s.steps.map(p => p.y).find(v => v !== null) ?? null; return {...s, year: y, war: warOf(y)}; }).sort((a, b) => (a.year ?? 9e9) - (b.year ?? 9e9)); };
-    const SOLD_KINDS = {service: 'service', garnison: 'garnison', bataille: 'bataille', blessure: 'blessure', recrutement: 'recrutement', prisonnier: 'prisonnier', 'décoration': 'décoration', 'métier': 'métier de soldat', mort: 'mort à la guerre'};
+    const SOLD_KINDS = {service: 'service', garnison: 'garnison', bataille: 'bataille', blessure: 'blessure', recrutement: 'recrutement', prisonnier: 'prisonnier', liberation: 'libération du service', 'décoration': 'décoration', 'métier': 'métier de soldat', mort: 'mort à la guerre'};
     function soldiermap(spec, W, fs) {
         const o = spec.o || {}, B0 = bases(spec, W); if (B0.wait) return B0.wait;
         const all = locate(spec, B0.list), war = opt(o, 'war', '');

@@ -457,7 +457,7 @@
     }
 
     /* ═════════ 5. 🧶 Tresse des lignées ═════════ */
-    const surnameOf = n => { const w = String(n || '').trim().split(/\s+/); const up = w.filter(x => x.length > 1 && x === x.toUpperCase() && /\p{L}/u.test(x)); return (up.length ? up.join(' ') : w[w.length - 1] || '').replace(/[()]/g, ''); };
+    const surnameOf = n => { const w = String(n || '').trim().split(/\s+/); const up = w.filter(x => /^\p{Lu}[\p{Lu}'’-]+$/u.test(x)); return (up.length ? up.join(' ') : w[w.length - 1] || '').replace(/[()]/g, ''); };
     /** les fils : un par ancêtre du haut (quartiers 4 / 8 / 16, ou lignées d'une génération choisie), leur place à chaque génération */
     function braidThreads(spec) {
         const o = spec.o || {}, mode = ['q4', 'q8', 'q16', 'patri'].includes(o.mode) ? o.mode : 'q8';
@@ -494,7 +494,7 @@
         // les noms : en haut (les fils), et à chaque génération les ancêtres (si la place le permet)
         let lab = '';
         const fTop = Math.min(fs * .82, Math.max(6, W / threads.length * .9));
-        threads.forEach(t => { const x = xOf(Tg, t), y = yOf(Tg) - fs * 1.4; const s = t.known ? t.name : '?'; lab += T(x, y, cut(s, topPad * 1.3, fTop), {size: fTop, anchor: 'start', rotate: -55, fill: t.known ? 'currentColor' : '#999'}); });
+        threads.forEach(t => { const x = xOf(Tg, t), y = yOf(Tg) - fs * 1.4; const s = t.known ? t.name : '?'; lab += T(x, y, cut(s, Math.min((topPad - fs * 1.8) / Math.sin(55 * Math.PI / 180), (W + 14 - x) / Math.cos(55 * Math.PI / 180)), fTop), {size: fTop, anchor: 'start', rotate: -55, fill: t.known ? 'currentColor' : '#999'}); });
         if (o.labels !== 'top') for (let g = 0; g < Tg; g++) { const slotW = W / 2 ** g; for (let s = 2 ** g; s < 2 ** (g + 1); s++) { const p = by.get(s); if (!p) continue; const x = (s - 2 ** g + .5) * slotW, y = yOf(g); const f = fs * (g ? .75 : .95), t = cut(p.name, slotW * .92, f); if (!t) continue; const w = textW(t, f) + 8;
             lab += `<g${pidAttr(p.pid)}><rect x="${r2(x - w / 2)}" y="${r2(y - f * .8)}" width="${r2(w)}" height="${r2(f * 1.6)}" rx="${r2(f * .8)}" fill="#ffffff" fill-opacity=".92" stroke="currentColor" stroke-opacity=".25"/>${T(x, y, t, {size: f, anchor: 'middle', weight: g ? 500 : 700, fill: '#1d1d1f'})}</g>`; } }
         const legend = B.mode === 'patri' ? keys.slice(0, 24).map(k => { const t = threads.find(x => colorKey(x) === k); return {label: t.line, color: colOf(t)}; })
@@ -505,7 +505,7 @@
         const FM = ['Jean', 'Pierre', 'Louis', 'Antoine', 'Jules', 'Henri', 'Léon', 'Paul'], FF = ['Marie', 'Anne', 'Rose', 'Louise', 'Jeanne', 'Lucie', 'Berthe', 'Alice'];
         const LN = ['MAZAUD', 'LACOMBE', 'DURAND', 'MAZAUD', 'LACOMBE', 'DURAND', 'MAZAUD', 'DURAND'], last = {1: 'MAZAUD'}, out = [];
         for (let s = 1; s < 32; s++) { const g = Math.floor(Math.log2(s)); if (s > 1) last[s] = s % 2 === 0 ? last[s >> 1] : LN[(s * 3) % 8]; if (s === 27) continue; const f = s % 2 === 1 && s > 1;
-            out.push({sosa: String(s), name: `${(f ? FF : FM)[(s * 5) % 8]} ${last[s]}`, years: String(1990 - g * 30)}); }
+            out.push({sosa: String(s), name: `${s === 1 ? 'Jean' : (f ? FF : FM)[(s * 5) % 8]} ${last[s]}`, years: String(1990 - g * 30)}); }
         return out;
     }
 
@@ -670,7 +670,7 @@
                 const side = (v, n, x, anchor, c, tag) => (n != null && n < minN ? (tooFew.push(tag), T(x, by + bh / 2, i18n('trop peu (n = {n})', {n}), {size: fs * .78, anchor, fill: '#999', style: 'italic'})) : T(x, by + bh / 2, cut(str(v, 200) || '—', half - fs, fs * .78), {size: fs * .78, anchor, fill: c}));
                 svg += side(r.a, r.na, cx - fs * .6, 'end', 'currentColor', 'a') + side(r.b, r.nb, cx + fs * .6, 'start', 'currentColor', 'b');
             } else {
-                const va = has(r.a) ? num(r.a) : null, vb = has(r.b) ? num(r.b) : null, max = r.kind === 'pct' ? 100 : Math.max(1e-9, Math.abs(va || 0), Math.abs(vb || 0)), room = half - fs * 7.5;
+                const va = has(r.a) ? clamp(num(r.a), -1e12, 1e12) : null, vb = has(r.b) ? clamp(num(r.b), -1e12, 1e12) : null, max = r.kind === 'pct' ? 100 : Math.max(1e-9, Math.abs(va || 0), Math.abs(vb || 0)), room = half - fs * 7.5;
                 const bar = (v, n, dir, c, tag) => {
                     if (v == null || (n != null && n < minN)) { tooFew.push(tag); return T(cx + dir * fs * .6, by + bh / 2, n != null && n < minN ? i18n('trop peu (n = {n})', {n}) : '—', {size: fs * .78, anchor: dir < 0 ? 'end' : 'start', fill: '#999', style: 'italic'}); }
                     const w = Math.max(1, room * Math.abs(v) / max), x = dir < 0 ? cx - fs * .3 - w : cx + fs * .3;
@@ -717,7 +717,7 @@
         n1genogram: (D, q) => { const r = q.root || D.root, {par, kids, spouses} = links(D); if (!D.byId.has(r)) throw new Error(i18n('Choisis d’abord une personne.'));
             const keep = new Set([r]); const up = q.gens === 'g4' ? 2 : 1; let lv = [r];
             for (let g = 0; g < up; g++) { const nx = []; lv.forEach(x => { const p = par.get(x); [p?.fa, p?.mo].forEach(y => { if (y && !keep.has(y)) { keep.add(y); nx.push(y); } }); }); lv = nx; }
-            const tops = [...lv]; const st = tops.map(x => [x, 0]); while (st.length && keep.size < 150) { const [x, d] = st.pop(); if (d >= up + 1) continue; (kids.get(x) || []).forEach(c => { if (!keep.has(c)) { keep.add(c); st.push([c, d + 1]); } }); }
+            const tops = [...lv]; const st = tops.map(x => [x, 0]), walked = new Set(); while (st.length && keep.size < 150) { const [x, d] = st.pop(); if (d >= up + 1 || walked.has(x)) continue; walked.add(x); (kids.get(x) || []).forEach(c => { keep.add(c); st.push([c, d + 1]); }); }
             [...keep].forEach(x => (spouses.get(x) || []).forEach(s => { if (keep.size < 160) keep.add(s); }));
             // les jumeaux : mêmes parents, même jour de naissance
             const twinKey = id => { const p = D.byId.get(id), pp = par.get(id); return p?.bd && pp ? `${pp.f}|${p.bd}` : ''; }; const tc = new Map(); keep.forEach(id => { const k = twinKey(id); if (k) tc.set(k, (tc.get(k) || 0) + 1); });

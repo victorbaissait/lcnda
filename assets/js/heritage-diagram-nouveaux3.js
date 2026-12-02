@@ -62,13 +62,14 @@
     const OTHER = '#9aa0a6';
     const STATUS_WORDS = [[/^(done|bien|complet|fini|ok|✓)/i, 'done'], [/^(half|à compl|a compl|moiti|en cours)/i, 'half'], [/^(todo|presque|vide|à faire|a faire|rien)/i, 'todo'], [/^(verify|à vérif|a verif|vérif|verif)/i, 'verify']];
     const statusOf = v => { const t = str(v, 40); if (!t) return ''; const hit = STATUS_WORDS.find(([re]) => re.test(t)); return hit ? hit[1] : ''; };
-    const branchOf = v => { const t = str(v, 30).toLowerCase(); return /^(pat|p[eè]re|paternel|father|1)/.test(t) ? 'pat' : /^(mat|m[eè]re|maternel|mother|2)/.test(t) ? 'mat' : /^(root|d[ée]part|moi|0)/.test(t) ? 'root' : ''; };
-    /** la valeur d'un champ pour un repère : celle de la fiche liée (relue dans la base), sinon celle écrite dans le tableau */
+    const branchOf = v => { const t = str(v, 30).toLowerCase(); return /^(pat|1)$/.test(t) || /p[eè]re|patern|father/.test(t) ? 'pat' : /^(mat|2)$/.test(t) || /m[eè]re|matern|mother/.test(t) ? 'mat' : /^(root|0)$/.test(t) || /d[ée]part|^moi/.test(t) ? 'root' : ''; };
+    /** la valeur d'un champ pour un repère : celle de la fiche liée (relue dans la base, elle seule compte), sinon celle écrite dans le tableau */
     const fieldOf = (r, k) => {
-        if (k === 'gen') { const g = Number.isFinite(r._gen) ? r._gen : Math.round(num(r.gen)); return Number.isFinite(g) && g >= 1 && g < 60 ? g : null; }
-        if (k === 'century') { const y = Number.isFinite(r._dy) ? r._dy : r._hidden ? null : yearOf(r.death); return centuryOf(y); }
-        if (k === 'branch') return r._branch !== undefined && r._branch !== '' ? r._branch : branchOf(r.branch);
-        if (k === 'status') return r._status !== undefined && r._status !== '' ? r._status : statusOf(r.status);
+        const db = r._name !== undefined && r._life !== undefined && '_gen' in r; // une fiche relue (pas un lieu, pas un média)
+        if (k === 'gen') { const g = db ? r._gen : Math.round(num(r.gen)); return Number.isFinite(g) && g >= 1 && g < 60 ? g : null; }
+        if (k === 'century') { const y = db ? r._dy : yearOf(r.death); return Number.isFinite(y) ? centuryOf(y) : null; }
+        if (k === 'branch') return db ? (BRANCH[r._branch] ? r._branch : '') : branchOf(r.branch);
+        if (k === 'status') return db ? (STATUS[r._status] ? r._status : '') : statusOf(r.status);
         if (k === 'group') return str(r.group, 60);
         return '';
     };
@@ -199,7 +200,7 @@
             if (r.link === 'media') { if (d.media?.[id]) { r._name = str(d.media[id], 120); r._life = ''; } return; }
             const p = d.people?.[id]; if (!p) return;
             r._name = str(p.name, 120); r._life = str(p.life, 40); r._hidden = p.hidden === 'living' || p.hidden === 'private' ? p.hidden : '';
-            r._gen = Number.isFinite(Number(p.gen)) && p.gen !== null ? Number(p.gen) : undefined; r._branch = p.branch || ''; r._dy = Number(p.dy) > 0 ? Number(p.dy) : undefined; r._status = p.status || '';
+            r._gen = p.gen !== null && Number.isFinite(Number(p.gen)) ? Number(p.gen) : null; r._branch = String(p.branch || ''); r._dy = Number(p.dy) > 0 ? Number(p.dy) : null; r._status = String(p.status || '');
             if (r._hidden) { r.note = ''; r.life = ''; r.death = ''; }
         });
         return s;
