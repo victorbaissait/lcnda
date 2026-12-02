@@ -238,7 +238,7 @@
             });
         },
     };
-    const varSample = () => { const out = []; let k = 0; const add2 = (p, form, ys) => ys.forEach(y => out.push({label: sp(p), date: String(y), form, name: `${FIRST[k++ % FIRST.length]} ${form.toUpperCase()}`}));
+    const varSample = () => { const out = []; let k = 0; const add2 = (p, form, ys) => ys.forEach(y => out.push({label: sp(p), date: String(y), form, name: `${FIRST[k++ % FIRST.length]} LACOMBE`}));
         add2('Naves', 'La Combe', [1648, 1662, 1690]); add2('Naves', 'Lacombe', [1702, 1731, 1755, 1790]); add2('Tulle', 'Lacombe', [1712, 1760, 1805, 1840, 1866]); add2('Tulle', 'Lacoumbe', [1722, 1748]);
         add2('Seilhac', 'Lacoumbe', [1702, 1730, 1758]); add2('Gimel', 'Lacome', [1789, 1812, 1851]); add2('Brive', 'Lacombe', [1838, 1880, 1902]); add2('Brive', 'Lacombes', [1810, 1829]); add2('Uzerche', 'Delacombe', [1688, 1744]);
         add2('Limoges', 'Lacombe', [1884, 1921]); add2('Meymac', 'Lacome', [1795, 1830]); return out; };

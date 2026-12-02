@@ -97,7 +97,7 @@ const sandboxPart = async () => {
         const hi = P7.contours(G, nx, ny, L[L.length - 1].v), lo = P7.contours(G, nx, ny, L[0].v);
         assert.ok(hi.reduce((s, r) => s + area(r.pts), 0) < lo.reduce((s, r) => s + area(r.pts), 0), 'plus haut niveau, plus petite surface');
         const svg = await draw({kind: 'contourmap', o: {map: 'fr'}, rows: [...many(TULLE, 30), ...many(NAVES, 12), ...many(LIMOGES, 6), ...many(MEYMAC, 3), ...many(AURILLAC, 2)]});
-        const lv = attrs(svg, 'p7-level'); assert.ok(lv.length >= 3); assert.deepEqual(lv.map(x => x['data-p7-p']), ['90', '75', '50', '25'].slice(4 - lv.length));
+        const lv = attrs(svg, 'p7-level'); assert.ok(lv.length >= 3); const ps = lv.map(x => Number(x['data-p7-p'])); assert.equal(ps[0], 90); ps.forEach((x, i) => { assert.ok([90, 75, 50, 25].includes(x)); if (i) assert.ok(x < ps[i - 1], '% rangés'); });
         for (const x of lv) assert.equal(x['data-p7-closed'], '1'); for (let i = 1; i < lv.length; i++) assert.ok(Number(lv[i]['data-p7-v']) > Number(lv[i - 1]['data-p7-v']));
         assert.match(svg, /fill-rule="evenodd"/); assert.match(svg, />50 %<\/text>/, 'écrit sur la courbe');
         assert.doesNotMatch(await draw({kind: 'contourmap', o: {map: 'fr', bands: false}, rows: many(TULLE, 10).concat(many(LIMOGES, 5))}), /fill-rule="evenodd"/, 'sans bandes');

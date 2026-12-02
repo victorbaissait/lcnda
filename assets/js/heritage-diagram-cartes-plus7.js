@@ -201,9 +201,10 @@
     /** la valeur de la grille en un point (bilinéaire) */
     P7.at = (G, nx, ny, g, x0, y0, x, y) => { const fx = clamp((x - x0) / g, 0, nx - 1.0001), fy = clamp((y - y0) / g, 0, ny - 1.0001), i = Math.floor(fx), j = Math.floor(fy), tx = fx - i, ty = fy - j;
         return G[j * nx + i] * (1 - tx) * (1 - ty) + G[j * nx + i + 1] * tx * (1 - ty) + G[(j + 1) * nx + i] * (1 - tx) * ty + G[(j + 1) * nx + i + 1] * tx * ty; };
-    /** les niveaux : celui qui entoure p % des événements (densité au lieu de chaque événement), du plus bas au plus haut */
+    /** les niveaux : celui qui entoure p % des événements (densité au lieu de chaque événement), du plus bas au plus haut ;
+     *  un rien sous cette densité, pour que la courbe passe autour de l'événement et pas dessus */
     P7.levels = (vals, shares) => { const s = [...vals].sort((a, b) => b - a), out = [];
-        [...shares].sort((a, b) => b - a).forEach(p => { if (!s.length) return; const v = s[Math.min(s.length - 1, Math.max(0, Math.ceil(p / 100 * s.length) - 1))]; if (v > 0 && (!out.length || v > out[out.length - 1].v + 1e-12)) out.push({v, p}); });
+        [...shares].sort((a, b) => b - a).forEach(p => { if (!s.length) return; const v = s[Math.min(s.length - 1, Math.max(0, Math.ceil(p / 100 * s.length) - 1))] * .999; if (v > 0 && (!out.length || v > out[out.length - 1].v + 1e-12)) out.push({v, p}); });
         return out; };
     /** marching squares : les courbes au niveau lev, en coordonnées de grille [[i, j]…], chacune {pts, closed} */
     P7.contours = (G, nx, ny, lev) => {
@@ -229,7 +230,7 @@
         const seen = new Set(), out = [];
         for (const s of adj.keys()) {
             if (seen.has(s)) continue; const ring = []; let prev = null, cur = s, closed = false;
-            for (let guard = 0; guard < 1e6; guard++) { seen.add(cur); ring.push(ept.get(cur)); const nb = adj.get(cur); if (nb.length !== 2) break;
+            for (let guard = 0; guard < 1e6; guard++) { seen.add(cur); const q = ept.get(cur), lq = ring[ring.length - 1]; if (!lq || Math.abs(lq[0] - q[0]) + Math.abs(lq[1] - q[1]) > 1e-9) ring.push(q); const nb = adj.get(cur); if (nb.length !== 2) break;
                 const nx2 = nb[0] === prev ? nb[1] : nb[0]; if (nx2 === s && ring.length > 2) { closed = true; break; } if (seen.has(nx2)) break; prev = cur; cur = nx2; }
             if (ring.length >= 3) out.push({pts: ring, closed});
         }
