@@ -18,6 +18,18 @@ const LIST_EVENT_COLUMNS = ['date' => 'Date', 'type' => 'Événement', 'who' => 
 const LIST_PERSON_COLUMNS = ['name' => 'Personne', 'birth' => 'Naissance', 'birthplace' => 'Lieu de naissance', 'death' => 'Décès', 'deathplace' => 'Lieu de décès', 'age' => 'Âge au décès', 'occupation' => 'Métier', 'gender' => 'Sexe', 'parents' => 'Parents', 'sosa' => 'Sosa', 'sources' => 'Sources', 'labels' => 'Étiquettes',
     'last_name' => 'Nom de famille', 'first_name' => 'Prénom (le premier)', 'children' => 'Nombre d’enfants', 'marriages' => 'Nombre d’unions', 'birth_country' => 'Pays de naissance'];
 const LIST_CUSTOM_TYPES = ['text', 'select', 'checkbox', 'date', 'number', 'url', 'person'];
+/**
+ * Les critères communs (« ＋ Ajouter un critère ») : Mes listes, widgets, Rapports, Graphiques, diagrammes (DGO et panneaux « Depuis l'app »).
+ * Format partout : {match: all|any, rules: [{field, op?, value, from, to, values, not, km, date_from, date_to}]}.
+ * Les champs : seulement ceux-ci (liste blanche) ; criteria_clean() refuse tout autre champ (422), criteria_person_ids() rend les personnes.
+ */
+const LIST_RULE_FIELDS = ['event_type', 'year', 'death_year', 'date_range', 'place', 'any_place', 'near_place', 'last_name', 'first_name', 'occupation', 'gender', 'age_at', 'lifespan', 'children_count', 'unions_count', 'event_count', 'label', 'sosa', 'no_parents', 'no_source', 'text',
+    'death_place', 'county', 'spouse_name', 'parent_name', 'has_media', 'living', 'bookmarked', 'sosa_generation', 'birth_month', 'death_cause', 'source_count', 'note', 'of_person',
+    'trade_sector', 'age_first_marriage', 'marriage_place', 'religion', 'has_source', 'lineage', 'in_list', 'migrant', 'signed'];
+const LIST_RULE_TEXT_FIELDS = ['last_name', 'first_name', 'occupation', 'place', 'death_place', 'any_place', 'county', 'marriage_place', 'religion', 'death_cause', 'spouse_name', 'parent_name', 'note', 'text'];
+const LIST_RULE_TEXT_OPS = ['contains', 'is', 'filled', 'empty'];
+const LIST_RULE_NUM_OPS = ['between', 'min', 'max', 'eq'];
+const LIST_RULE_MAX = 30;
 
 /**
  * Les listes de l'onglet Listes, comme point de départ d'une de « Mes listes » : une requête par sorte, ses colonnes,
@@ -79,17 +91,24 @@ function my_lists(PDO $pdo): array
 function my_list_clean_definition(array $d, string $source): array
 {
     if ($source === 'records') { return my_list_records_definition($d); }
-    $fields = ['event_type', 'year', 'death_year', 'date_range', 'place', 'any_place', 'near_place', 'last_name', 'first_name', 'occupation', 'gender', 'age_at', 'lifespan', 'children_count', 'unions_count', 'event_count', 'label', 'sosa', 'no_parents', 'no_source', 'text',
-        'death_place', 'county', 'spouse_name', 'parent_name', 'has_media', 'living', 'bookmarked', 'sosa_generation', 'birth_month', 'death_cause', 'source_count', 'note', 'of_person'];
+    $fields = LIST_RULE_FIELDS;
     $isoDate = static function ($v): string { $v = trim((string) $v); if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $v, $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1])) { return $v; } return function_exists('exact_date') ? (string) (exact_date($v) ?? '') : ''; };
     $rules = [];
     foreach (is_array($d['rules'] ?? null) ? $d['rules'] : [] as $r) {
         if (!is_array($r) || !in_array($r['field'] ?? '', $fields, true)) { continue; }
-        $counting = in_array($r['field'], ['children_count', 'unions_count', 'event_count', 'source_count'], true); // 0 est une vraie valeur (« aucun enfant »)
+        $counting = in_array($r['field'], ['children_count', 'unions_count', 'event_count', 'source_count', 'age_first_marriage', 'lifespan'], true); // 0 est une vraie valeur (« aucun enfant »)
         $num = static fn($v) => $counting ? (is_numeric($v) ? max(0, (int) $v) : null) : (safe_int($v ?? 0) ?: null);
-        $rules[] = ['field' => $r['field'], 'value' => mb_substr(safe_text($r['value'] ?? ''), 0, 200), 'from' => $num($r['from'] ?? null), 'to' => $num($r['to'] ?? null),
+        $one = ['field' => $r['field'], 'value' => mb_substr(safe_text(is_scalar($r['value'] ?? '') ? (string) ($r['value'] ?? '') : ''), 0, 200), 'from' => $num($r['from'] ?? null), 'to' => $num($r['to'] ?? null),
             'values' => array_values(array_filter(array_map('intval', is_array($r['values'] ?? null) ? $r['values'] : []))), 'not' => !empty($r['not']),
             'date_from' => $isoDate($r['date_from'] ?? ''), 'date_to' => $isoDate($r['date_to'] ?? ''), 'km' => max(0, min(1000, safe_int($r['km'] ?? 0)))];
+        // la condition (critères des diagrammes, des listes…) : contient / est / est renseigné / est vide ; entre / au moins / au plus / exactement
+        $op = (string) ($r['op'] ?? '');
+        if (in_array($op, LIST_RULE_TEXT_OPS, true) && in_array($r['field'], LIST_RULE_TEXT_FIELDS, true)) { $one['op'] = $op; }
+        if (in_array($op, LIST_RULE_NUM_OPS, true)) {
+            $one['op'] = $op;
+            if ($op === 'min') { $one['to'] = null; } elseif ($op === 'max') { $one['from'] = null; } elseif ($op === 'eq') { $one['to'] = $one['from']; }
+        }
+        $rules[] = $one;
     }
     if ($source !== 'events' && $source !== 'persons') { $rules = []; } // listes écrites à la main ou reprises de l'onglet Listes : on trie avec les filtres de colonnes
     $allowed = $source === 'free' ? [] : array_keys(my_list_columns()[$source] ?? LIST_PERSON_COLUMNS);
