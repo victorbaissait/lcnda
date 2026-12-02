@@ -66,13 +66,13 @@
      * du même jour (± days) et à moins de km, qui n'a pas encore de ligne de la même source, et dont aucune n'en a été séparée. */
     /** ⏱ réunir d'une traite (les essais, les petites listes) */
     function merge(M, recs, apart = new Set()) { const g = mergeSteps(M, recs, apart); let r; do { r = g.next(); } while (!r.done); return r.value; }
-    /** ⏱ réunir par petits morceaux, dans les moments calmes (requestIdleCallback ; 40 ms au plus d'un tenant s'il n'y en a pas) : la page reste vive */
+    /** ⏱ réunir au calme : commence au premier moment calme (requestIdleCallback, 1 s au plus d'attente), puis par morceaux de 12 ms
+     *  (la page reste vive : jamais de longue tâche ; ≈ 1 s de calcul pour la plus grosse liste, fini en ≈ 1,5 s) */
     function mergeIdle(M, recs, apart = new Set()) {
         const g = mergeSteps(M, recs, apart), ric = typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback : null;
         return new Promise((ok, ko) => {
-            const step = dl => { try { const t0 = performance.now(); for (;;) { const r = g.next(); if (r.done) return ok(r.value); if (dl && !dl.didTimeout ? dl.timeRemaining() < 2 : performance.now() - t0 > 40) break; } next(); } catch (e) { ko(e); } };
-            const next = () => (ric ? ric(step, {timeout: 300}) : setTimeout(step, 0));
-            next();
+            const step = () => { try { const t0 = performance.now(); for (;;) { const r = g.next(); if (r.done) return ok(r.value); if (performance.now() - t0 > 12) break; } setTimeout(step, 0); } catch (e) { ko(e); } };
+            if (ric) ric(step, {timeout: 1000}); else setTimeout(step, 0);
         });
     }
     function* mergeSteps(M, recs, apart = new Set()) {
@@ -171,7 +171,7 @@
                 rows.forEach((r, i) => { try { if (s.when && !s.when(r)) return; const rec = s.row(r); if (!rec) return; const key = `${s.list}:${rec.key ?? r.id ?? r.qid ?? `${rec.date ?? rec.year}|${num(rec.lat)?.toFixed(2)}|${num(rec.lon)?.toFixed(2)}|${i}`}`; recs.push({src, key, rec}); n++; } catch (_) {} });
                 per[src.short] = n;
             }));
-            // ⏱ la réunion (≈ 1 s pour une grosse liste) se fait au calme, par petits morceaux : la page qui l'a demandée s'affiche d'abord
+            // ⏱ la réunion (≈ 1 s pour une grosse liste) se fait au calme, par morceaux de 12 ms : la page qui l'a demandée s'affiche d'abord
             const t0 = performance.now(), rows = recs.length > 400 ? await mergeIdle(M, recs, apartOf(id)) : merge(M, recs, apartOf(id));
             return {rows, stats: {sources: now.length, lines: recs.length, rows: rows.length, merged: recs.length - rows.length, per, ms: Math.round(performance.now() - t0), pending: later.map(s => s.short)}};
         })();

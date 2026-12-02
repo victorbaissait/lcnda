@@ -220,7 +220,7 @@
                 <span class="pm-step-box" data-tl="winbox" hidden><input type="text" data-tl="wintext" value="${esc(tl.winText)}" spellcheck="false" autocomplete="off" aria-label="Largeur de la fenêtre"><small class="pm-step-help" data-tl="winhelp"></small></span>
                 <label class="pm-time-speed"><span>Vitesse</span><select data-tl="speed">${SPEEDS.map(([v, l]) => `<option value="${v}" ${Number(v) === tl.speed ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
                 <label class="pm-time-group"><span>Regrouper</span><select data-tl="group"><option value="auto">selon le zoom</option><option value="h">par heure</option><option value="d">par jour</option><option value="mo">par mois</option><option value="y">par année</option></select></label>`}
-                <span class="pm-time-info" data-tl="info"></span><button type="button" class="link-button" data-tl="clear" hidden>Tout effacer</button>
+                <span class="pm-time-info" data-tl="info"></span><button type="button" class="button small secondary" data-tl="clear" hidden>Tout effacer</button>
             </div>
             <div class="pm-hist" data-tl="hist" tabindex="0" aria-label="Frise : glisse pour choisir une période, molette pour zoomer, double-clic pour tout voir"><svg></svg></div>`;
         const $ = s => host.querySelector(s), svg = $('[data-tl=hist] svg'), hist = $('[data-tl=hist]');

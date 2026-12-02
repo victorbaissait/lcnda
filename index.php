@@ -147,7 +147,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/donnees-maj.css?v=2">
     <link rel="stylesheet" href="assets/css/donnees-recap.css?v=1"><!-- 📊 Récap des données -->
     <link rel="stylesheet" href="assets/css/donnees-onglet.css?v=1"><!-- 📊 l’onglet Données : sa colonne de gauche -->
-    <link rel="stylesheet" href="assets/css/diagrammes-onglet.css?v=1"><!-- 📈 l’onglet Diagrammes : la colonne, les vignettes, l’éditeur dans la page -->
+    <link rel="stylesheet" href="assets/css/diagrammes-onglet.css?v=2"><!-- 📈 l’onglet Diagrammes : la colonne, les vignettes, l’éditeur dans la page -->
     <link rel="stylesheet" href="assets/css/donnees-plus.css?v=6"><!-- 📊 Données, en plus -->
     <link rel="stylesheet" href="assets/css/guerres-temps.css?v=2"><!-- ▶ Dans le temps -->
     <link rel="stylesheet" href="assets/css/listes-personnes.css?v=1">
@@ -1365,7 +1365,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-listes-donnees.js?v=26" defer></script>
 <script src="assets/js/app-carte-fiche.js?v=3" defer></script><!-- 🗺 la fiche d'un point de carte (bulle, 📌 panneau, feuille en bas), sans quitter la carte -->
 <script src="assets/js/app-listes-themes.js?v=12" defer></script><!-- 🗂 Listes → Données par thème (20 thèmes), recherche sur toutes les listes ; Réglages → 🧰 Listes de données -->
-<script src="assets/js/app-listes-reunies.js?v=9" defer></script><!-- 🔀 listes réunies (🌋 Séismes réunis) : plusieurs sources, sans doublons -->
+<script src="assets/js/app-listes-reunies.js?v=10" defer></script><!-- 🔀 listes réunies (🌋 Séismes réunis) : plusieurs sources, sans doublons -->
 <script src="assets/js/app-listes-famille.js?v=3" defer></script><!-- 👪 « Dans la famille » : calculé ici (GET ld_famille) -->
 <script src="assets/js/app-listes-reunies-plus.js?v=1" defer></script><!-- 🔀 Éruptions, Crues, Batailles, Monuments, Soldats réunis ; 🔎 chercher dans les valeurs ; 👪 cercles de la famille sur la carte -->
 <script src="assets/js/app-listes-choix.js?v=7" defer></script><!-- ☑ plusieurs lignes d’un coup : cases, Tout cocher, barre du bas (📎 · 🧺 · ⤓) -->
@@ -1431,7 +1431,7 @@ header('X-Content-Type-Options: nosniff');
 
 <script src="assets/js/heritage-atelier-donnees.js?v=5" defer></script><!-- 📊 Données téléchargées : widget du projet, widget du tableau de bord, élément de l’Atelier -->
 <script src="assets/js/heritage-voters.js?v=12" defer></script>
-<script src="assets/js/heritage-widgets.js?v=59" defer></script>
+<script src="assets/js/heritage-widgets.js?v=60" defer></script>
 <script src="assets/js/heritage-shortcuts.js?v=18" defer></script>
 <script src="assets/js/heritage-tabs.js?v=20" defer></script>
 <script src="assets/js/app-onglets-plus.js?v=11" defer></script>
@@ -1485,8 +1485,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-genealogies.js?v=7" defer></script>
 <script src="assets/js/heritage-periodicals.js?v=21" defer></script>
 <script src="assets/js/heritage-diagrams-render.js?v=12" defer></script>
-<script src="assets/js/heritage-diagrams.js?v=46" defer></script>
-<script src="assets/js/app-diagrammes-onglet.js?v=6" defer></script><!-- 📈 l’onglet Diagrammes : tout s’ouvre dedans (galerie, éditeur, dossiers, ⭐, 🗑 corbeille) -->
+<script src="assets/js/heritage-diagrams.js?v=47" defer></script>
+<script src="assets/js/app-diagrammes-onglet.js?v=7" defer></script><!-- 📈 l’onglet Diagrammes : tout s’ouvre dedans (galerie, éditeur, dossiers, ⭐, 🗑 corbeille) -->
 <script src="assets/js/heritage-diagram-options.js?v=8" defer></script>
 <script src="assets/js/heritage-diagram-genea.js?v=9" defer></script>
 <script src="assets/js/heritage-vector.js?v=45" defer></script>
@@ -1654,7 +1654,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-transcribe-contexte.js?v=8" defer></script>
 <script src="assets/js/heritage-transcribe.js?v=105" defer></script>
 <script src="assets/js/heritage-photomaps-time.js?v=2" defer></script>
-<script src="assets/js/heritage-photomaps.js?v=15" defer></script>
+<script src="assets/js/heritage-photomaps.js?v=16" defer></script>
 <script src="assets/js/heritage-transcribe-list.js?v=9" defer></script>
 <script src="assets/js/heritage-atelier-regle.js?v=2" defer></script>
 <script src="assets/js/heritage-atelier-suivant.js?v=3" defer></script>
@@ -1676,7 +1676,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-tableur-base.js?v=3" defer></script>
 <script src="assets/js/heritage-tableur-plus.js?v=4" defer></script>
 <script src="assets/js/heritage-tableur-outils.js?v=4" defer></script>
-<script src="assets/js/heritage-calculette.js?v=4" defer></script>
+<script src="assets/js/heritage-calculette.js?v=5" defer></script>
 <script src="assets/js/heritage-traitement-texte.js?v=11" defer></script>
 <script src="assets/js/heritage-traitement-texte-cmd.js?v=5" defer></script>
 <script src="assets/js/heritage-traitement-texte-outils.js?v=5" defer></script>

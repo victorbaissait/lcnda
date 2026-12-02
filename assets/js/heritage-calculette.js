@@ -106,7 +106,7 @@
             <div class="cm-body">
                 <section class="cm-calc" data-cm-calc>
                     <div class="cm-tape-wrap">
-                        <div class="cm-tape-bar"><span class="cm-tape-t">Ruban</span><span class="cm-tape-n" data-cm-tape-n></span><span class="cm-head-sp"></span><button type="button" class="link-button cm-tape-clear" data-cm-tape-clear title="${esc(i18n('Vider le ruban (on peut l’annuler juste après)'))}">🗑 Vider</button></div>
+                        <div class="cm-tape-bar"><span class="cm-tape-t">Ruban</span><span class="cm-tape-n" data-cm-tape-n></span><span class="cm-head-sp"></span><button type="button" class="button small secondary cm-tape-clear" data-cm-tape-clear title="${esc(i18n('Vider le ruban (on peut l’annuler juste après)'))}">🗑 Vider</button></div>
                         <ol class="cm-tape" data-cm-tape aria-label="${esc(i18n('Calculs déjà faits : un clic reprend le résultat'))}"></ol>
                     </div>
                     <div class="cm-screen">

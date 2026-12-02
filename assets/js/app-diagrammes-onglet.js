@@ -80,9 +80,14 @@
         const ids = GROUPS.map(g => g[0]);
         o.groups = Array.isArray(p.groups) ? p.groups.filter((x, i, a) => ids.includes(x) && a.indexOf(x) === i) : [];
         o.hidden = Array.isArray(p.hidden) ? p.hidden.filter(x => ids.includes(x)) : [];
+        const DOORS = ['ask', 'gal', 'data']; // ＋ Nouveau : l'ordre des trois façons de commencer et celle qui s'ouvre au départ
+        o.doors = Array.isArray(p.doors) ? p.doors.filter((x, i, a) => DOORS.includes(x) && a.indexOf(x) === i) : [];
+        DOORS.forEach(d => { if (!o.doors.includes(d)) o.doors.push(d); });
+        o.door = DOORS.includes(p.door) ? p.door : 'ask';
         o.trashFolder = p.trashFolder && typeof p.trashFolder === 'object' && !Array.isArray(p.trashFolder) ? Object.fromEntries(Object.entries(p.trashFolder).filter(([k, v]) => /^\d{1,12}$/.test(k) && /^f_[a-z0-9]{1,16}$/.test(String(v))).slice(0, 500)) : {};
         return o;
     }
+    const defDoor = () => prefs().door;
     const savePrefs = patch => { const p = {...prefs(), ...patch}; writeLS(K_SET, JSON.stringify(p)); return p; };
     const orderedGroups = () => { const p = prefs(), o = [...p.groups]; GROUPS.forEach(g => { if (!o.includes(g[0])) o.push(g[0]); }); return o.map(id => GROUPS.find(g => g[0] === id)); };
     const suggestN = () => { const v = String(readLS(K_N, '') || ''); if (v === 'all') return 'all'; const n = Math.round(Number(v)); return n >= 3 && n <= 12 ? n : 5; };
@@ -123,7 +128,7 @@
     const NAVH = {all: '', fav: 'favoris', rec: 'recents', live: 'a-jour', frozen: 'figes', nofold: 'dossier/aucun'};
     function hashFor(c = cur) {
         if (c.view === 'edit' && c.id) return `#${MOD}/${c.id}`;
-        if (c.view === 'new') return `#${MOD}/nouveau${c.door === 'gal' ? '/dessin' : c.door === 'data' ? '/donnees' : ''}`;
+        if (c.view === 'new') return `#${MOD}/nouveau${c.door === defDoor() ? '' : c.door === 'gal' ? '/dessin' : c.door === 'data' ? '/donnees' : '/ecrire'}`;
         if (c.view === 'trash') return `#${MOD}/corbeille`;
         if (c.view === 'model') return `#${MOD}/modeles/${Math.max(0, c.model)}`;
         if (/^f_/.test(c.nav)) return `#${MOD}/dossier/${c.nav}`;
@@ -135,7 +140,7 @@
         const parts = p.split('/').filter(Boolean), home = nav => ({view: 'home', nav, id: 0, door: 'ask', model: -1});
         if (!parts.length) return home('all');
         if (/^\d{1,12}$/.test(parts[0])) return {view: 'edit', nav: cur.nav, id: Number(parts[0]), door: 'ask', model: -1};
-        if (parts[0] === 'nouveau') return {view: 'new', nav: cur.nav, id: 0, door: parts[1] === 'dessin' ? 'gal' : parts[1] === 'donnees' ? 'data' : 'ask', model: -1};
+        if (parts[0] === 'nouveau') return {view: 'new', nav: cur.nav, id: 0, door: parts[1] === 'dessin' ? 'gal' : parts[1] === 'donnees' ? 'data' : parts[1] === 'ecrire' ? 'ask' : defDoor(), model: -1};
         if (parts[0] === 'corbeille') return {view: 'trash', nav: 'trash', id: 0, door: 'ask', model: -1};
         if (parts[0] === 'modeles') return {view: 'model', nav: 'model', id: 0, door: 'ask', model: Math.max(0, Number(parts[1]) || 0)};
         if (parts[0] === 'dossier') return home(parts[1] === 'aucun' ? 'nofold' : /^f_[a-z0-9]{1,16}$/.test(parts[1] || '') ? parts[1] : 'all');
@@ -182,7 +187,7 @@
     function edit(id = null, opts = {}) {
         if (id) return open(id);
         if (opts && (opts.spec || opts.kind || opts.data || opts.link)) return create(opts);
-        return go({view: 'new', door: 'ask'});
+        return go({view: 'new', door: defDoor()});
     }
     function create(opts = {}) { pendingNew = opts; return go({view: 'edit', id: 0}); }
 
@@ -327,10 +332,8 @@
         const door = cur.door;
         ws.innerHTML = `<section class="page dgo-page" data-dgo-page="new"><header class="page-header"><div>${crumbHtml([[T('Nouveau')]])}<h2>＋ ${esc(T('Nouveau diagramme'))}</h2><p>${esc(T('Choisis une façon de commencer. Tu pourras tout changer ensuite (le dessin, les chiffres, les couleurs).'))}</p></div>
             <div class="page-actions"><button type="button" class="button secondary" data-dgo-nav="all">${esc(T('← Mes diagrammes'))}</button></div></header>
-            <div class="dgo-doors" role="group" aria-label="${esc(T('Comment commencer'))}">
-                <button type="button" class="dgo-door" data-dgo-door="ask" aria-pressed="${door === 'ask'}"><b>💬 ${esc(T('Je veux représenter…'))}</b><small>${esc(T('Tu l’écris en mots simples, l’app propose les bons dessins.'))}</small></button>
-                <button type="button" class="dgo-door" data-dgo-door="gal" aria-pressed="${door === 'gal'}"><b>🖼 ${esc(T('Choisir un dessin'))}</b><small>${esc(T('Tous les dessins, par groupes ; tes ⭐ favoris et tes ensembles en onglets. Il arrive avec un exemple à remplacer.'))}</small></button>
-                <button type="button" class="dgo-door" data-dgo-door="data" aria-pressed="${door === 'data'}"><b>📊 ${esc(T('Partir des données'))}</b><small>${esc(T('Ton arbre, une liste de données ou une question : les chiffres viennent de l’app.'))}</small></button></div>
+            <div class="dgo-doors" role="group" aria-label="${esc(T('Comment commencer'))}">${doorsHtml(door)}</div>
+            <p class="dgo-doors-tools">${kiosk() ? '' : `<button type="button" class="link-button" data-dgo-doorsorder>⇅ ${esc(T('Ordre des trois façons et celle qui s’ouvre au départ'))}</button>`}</p>
             <div class="dgo-panel" data-dgo-doorpane></div>${folderNote()}</section>`;
         const pane = ws.querySelector('[data-dgo-doorpane]');
         if (door === 'ask') {
@@ -345,6 +348,32 @@
             pane.innerHTML = `<h3>📊 ${esc(T('Partir des données'))}</h3><p class="muted">${esc(T('Les chiffres viennent de l’app ; coche « Tenir à jour » et le diagramme suit tes nouvelles données.'))}</p>
                 <div class="dgo-srcs">${[['tree', '🌳', 'Mon arbre'], ['list', '📋', 'Une liste'], ['ask', '💬', 'Une question']].map(([k, i, l]) => `<button type="button" class="button secondary" data-dgo-fromdata="${k}">${i} ${esc(T(l))}</button>`).join('')}</div>`;
         }
+    }
+    const DOOR_INFO = {
+        ask: ['💬', 'Je veux représenter…', 'Tu l’écris en mots simples, l’app propose les bons dessins.'],
+        gal: ['🖼', 'Choisir un dessin', 'Tous les dessins, par groupes ; tes ⭐ favoris et tes ensembles en onglets. Il arrive avec un exemple à remplacer.'],
+        data: ['📊', 'Partir des données', 'Ton arbre, une liste de données ou une question : les chiffres viennent de l’app.'],
+    };
+    function doorsHtml(door) {
+        const p = prefs();
+        return p.doors.map(k => { const [ic, ti, sm] = DOOR_INFO[k]; return `<button type="button" class="dgo-door" data-dgo-door="${k}" aria-pressed="${door === k}"><b>${ic} ${esc(T(ti))}${p.door === k ? ` <span class="dgo-door-def" title="${esc(T('S’ouvre au départ'))}">★</span>` : ''}</b><small>${esc(T(sm))}</small></button>`; }).join('');
+    }
+    /** ⇅ l'ordre des trois portes et celle qui s'ouvre au départ (↶ Annuler) */
+    function openDoorsOrder(btn) {
+        const p = prefs(), before = {doors: [...p.doors], door: p.door};
+        const redraw = () => { const ws = document.getElementById('workspace'); if (ws && cur.view === 'new' && A().state?.module === MOD) renderNew(ws); };
+        const apply = patch => { savePrefs(patch); redraw(); const undo = () => { savePrefs(before); redraw(); }; if (A().undoToast) A().undoToast(T('Façons de commencer rangées.'), {undo}); else toast(T('Façons de commencer rangées.')); };
+        const move = (k, d) => { const o = [...p.doors], i = o.indexOf(k), j = i + d; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; apply({doors: o}); };
+        const items = [];
+        p.doors.forEach((k, i) => {
+            const [ic, ti] = DOOR_INFO[k], name = `${ic} ${T(ti)}`;
+            items.push({icon: p.door === k ? '★' : '☆', label: p.door === k ? T('« {n} » s’ouvre au départ', {n: name}) : T('Ouvrir au départ sur « {n} »', {n: name}), disabled: p.door === k, run: () => apply({door: k})});
+            items.push({icon: '↑', label: T('Mettre « {n} » plus tôt', {n: name}), disabled: i === 0, run: () => move(k, -1)});
+            items.push({icon: '↓', label: T('Mettre « {n} » plus tard', {n: name}), disabled: i === p.doors.length - 1, run: () => move(k, 1)});
+            if (i < p.doors.length - 1) items.push('-');
+        });
+        items.push('-', {icon: '↺', label: T('Comme au départ'), run: () => apply({doors: ['ask', 'gal', 'data'], door: 'ask'})});
+        UI().menuAt?.(btn, items, {title: T('Les façons de commencer')});
     }
     function folderNote() { const f = defaultFolder(); return `<p class="dgo-where muted">${esc(T('Il sera rangé dans :'))} ${f ? `📁 ${esc(fById(f)?.name || '')}` : esc(T('sans dossier'))} · <button type="button" class="link-button" data-dgo-settings>${esc(T('changer'))}</button></p>`; }
     const defaultFolder = () => { const p = prefs(); const f = p.folder === 'open' ? (/^f_/.test(cur.nav) ? cur.nav : '') : p.folder; return f && fById(f) ? f : ''; };
@@ -678,7 +707,7 @@
             if (e.target.closest('[data-dgo-newfolder]')) return newFolder();
             const b = e.target.closest('[data-side-value]'); if (!b) return; e.preventDefault();
             const v = b.dataset.sideValue;
-            if (v === 'new') return go({view: 'new', door: 'ask'});
+            if (v === 'new') return go({view: 'new', door: defDoor()});
             if (v === 'trash') return go({view: 'trash'});
             if (v.startsWith('d:')) return open(Number(v.slice(2)));
             if (v.startsWith('model:')) return go({view: 'model', model: Number(v.slice(6))});
@@ -703,11 +732,12 @@
         const page = inPage(e); if (!page) return;
         const t = e.target;
         const nav = t.closest('[data-dgo-nav]'); if (nav) { e.preventDefault(); return go({view: 'home', nav: nav.dataset.dgoNav}); }
-        if (t.closest('[data-dgo-new]')) return go({view: 'new', door: cur.view === 'new' ? cur.door : 'ask'});
+        if (t.closest('[data-dgo-new]')) return go({view: 'new', door: cur.view === 'new' ? cur.door : defDoor()});
         const door = t.closest('[data-dgo-door]'); if (door) return go({view: 'new', door: door.dataset.dgoDoor}, {push: false});
         const fd = t.closest('[data-dgo-fromdata]'); if (fd) return create({spec: I().presetSpec({kind: 'stacked'}), name: T('Mon diagramme'), data: {src: fd.dataset.dgoFromdata}});
         const um = t.closest('[data-dgo-usemodel]'); if (um) return useModel(Number(um.dataset.dgoUsemodel));
         if (t.closest('[data-dgo-settings]')) return openSettings();
+        const dor = t.closest('[data-dgo-doorsorder]'); if (dor && !kiosk()) return openDoorsOrder(dor);
         const gl = t.closest('[data-dgo-golink]'); if (gl) { e.preventDefault(); const [type, id, inv] = gl.dataset.dgoGolink.split(':'); return I().goLink?.(type, Number(id), Number(inv)); }
         const st = t.closest('[data-dgo-star]'); if (st) { e.stopPropagation(); const d = byId(st.dataset.dgoStar); return d && star([d.id], !Number(d.favorite)); }
         const mo = t.closest('[data-dgo-more]'); if (mo) { e.stopPropagation(); const d = byId(mo.dataset.dgoMore); return d && cardMenu(mo, d); }

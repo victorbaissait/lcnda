@@ -68,6 +68,17 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
             await p.click('#workspace [data-dgo-new]'); await idle();
             let s = await st(); assert.strictEqual(s.hash, '#diagrammes/nouveau'); assert.strictEqual(s.dialogs, 0);
             assert.strictEqual(await p.$$eval('#workspace [data-dgo-door]', a => a.length), 3);
+            // ⇅ l'ordre des trois façons et celle qui s'ouvre au départ (↶ Annuler)
+            assert.deepStrictEqual(await p.$$eval('#workspace [data-dgo-door]', a => a.map(x => x.dataset.dgoDoor)), ['ask', 'gal', 'data']);
+            await DO(() => { const k = 'genealogie-diagrammes-onglet', o = JSON.parse(localStorage.getItem(k) || '{}'); localStorage.setItem(k, JSON.stringify({...o, doors: ['data', 'gal', 'ask', 'pirate'], door: 'gal'})); });
+            await p.click('#workspace [data-dgo-nav="all"]'); await idle(); await p.click('#workspace [data-dgo-new]'); await idle();
+            assert.deepStrictEqual(await p.$$eval('#workspace [data-dgo-door]', a => a.map(x => x.dataset.dgoDoor)), ['data', 'gal', 'ask'], 'ordre choisi, valeur inconnue écartée');
+            assert.strictEqual(await p.$eval('#workspace [data-dgo-door][aria-pressed="true"]', b => b.dataset.dgoDoor), 'gal', '« Choisir un dessin » s’ouvre au départ');
+            assert.strictEqual((await st()).hash, '#diagrammes/nouveau');
+            await p.click('#workspace [data-dgo-doorsorder]'); await p.waitForSelector('.ui-actmenu');
+            await p.locator('.ui-actmenu button, .ui-actmenu [role="menuitem"]', {hasText: 'Comme au départ'}).first().click(); await idle();
+            assert.deepStrictEqual(await p.$$eval('#workspace [data-dgo-door]', a => a.map(x => x.dataset.dgoDoor)), ['ask', 'gal', 'data'], '↺ Comme au départ');
+            assert.strictEqual(await p.$eval('#workspace [data-dgo-door][aria-pressed="true"]', b => b.dataset.dgoDoor), 'gal', 'la porte ouverte ne change pas d’elle-même');
             await p.click('[data-dgo-door="gal"]'); await p.waitForSelector('#workspace .h-dg-gallery.h-dg-inline .h-dg-tile', {timeout: 10000});
             assert.strictEqual((await st()).hash, '#diagrammes/nouveau/dessin');
             await DO(() => localStorage.removeItem('genealogie-diagram-ensembles'));
