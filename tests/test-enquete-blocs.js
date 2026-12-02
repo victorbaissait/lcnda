@@ -538,6 +538,7 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid, 'sourc
             await p.click('.lp-source .lc-cote-field .enq-cote'); await appMenu();
             txt = await p.evaluate(() => [...document.querySelectorAll('.ui-actmenu')].filter(m => m.getBoundingClientRect().width).pop().textContent);
             assert.match(txt, /Fiche de la cote…/); assert.match(txt, /Ouvrir la source « Papiers DURAND »/); await p.keyboard.press('Escape'); await sleep(200);
+            console.log(await p.evaluate(() => document.querySelector('.lp-source .page-header')?.outerHTML.slice(0, 3000)));
             await p.waitForSelector('.lp-source .ui-ph-menu [data-lc-cote-open]', {state: 'attached', timeout: 10000});
             await p.click('.lp-source details.ui-ph-more > summary'); await appMenu(); await pickApp(/Cote…/);
             await p.waitForSelector('dialog.enq-cote-dlg[open]'); assert.strictEqual(await p.inputValue('dialog.enq-cote-dlg [name=cote]'), 'Z 99 Q 7');
