@@ -489,7 +489,7 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid, 'sourc
             // ⇄ 3 E 124 est la même cote que 3 E 123
             await p.click('[data-ct-more="3e124"]'); await p.waitForFunction(() => [...document.querySelectorAll('.ui-actmenu')].some(m => m.getBoundingClientRect().width));
             await p.evaluate(() => { const m = [...document.querySelectorAll('.ui-actmenu')].filter(x => x.getBoundingClientRect().width).pop(); [...m.querySelectorAll('button')].find(b => /Fusionner/.test(b.textContent)).click(); });
-            await p.waitForFunction(() => [...document.querySelectorAll('.ui-actmenu button')].some(b => b.getBoundingClientRect().width && /^·?\s*3 E 123/.test(b.textContent.trim().replace(/^\S+\s/, ''))));
+            await p.waitForFunction(() => [...document.querySelectorAll('.ui-actmenu button')].some(b => b.getBoundingClientRect().width && /3 E 123/.test(b.textContent)));
             await p.evaluate(() => { const b = [...document.querySelectorAll('.ui-actmenu button')].filter(x => x.getBoundingClientRect().width).find(x => /3 E 123/.test(x.textContent)); b.click(); });
             await p.waitForFunction(() => !document.querySelector('[data-ct-row="3e124"]') && document.querySelector('[data-ct-row="3e123"]'), null, {timeout: 10000});
             const rec = (await api('enquetes_plus', {op: 'cote_get', cote: '3E124'})).record;
@@ -498,6 +498,10 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid, 'sourc
             await p.evaluate(() => [...document.querySelectorAll('.ui-toast')].reverse().find(x => /même cote/.test(x.textContent)).querySelector('button').click());
             await p.waitForFunction(() => document.querySelector('[data-ct-row="3e124"]'), null, {timeout: 10000});
             assert.strictEqual((await api('enquetes_plus', {op: 'cote_get', cote: '3 E 123'})).record, null, '↶ plus de fiche faite pour la fusion');
+            // la source qui porte cette cote (écrite autrement) : reliée toute seule à la fiche
+            const sv = await post('enquetes_plus', {op: 'cote_save', cote: '6M456', title: 'Recensement'});
+            assert.ok(sv.record.source_id && /Recensement de Tulle/.test(sv.record.source), JSON.stringify(sv.record));
+            await post('enquetes_plus', {op: 'cote_restore', id: sv.id, before: null});
             // 390 px sombre
             await p.setViewportSize({width: 390, height: 844}); await p.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
             await p.evaluate(() => { const A = window.LCNDA_APP; A.setModule('listes'); }); await p.waitForSelector('[data-ct-page] .ct-table');

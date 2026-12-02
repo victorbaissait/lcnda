@@ -69,10 +69,13 @@ require 'lib/paths.php';
 $p0 = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p0->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p0 = null;
 require 'lib/bootstrap.php'; $pdo = db();
 $pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start) VALUES(1,'Jean','MAZAUD','male','deceased',1)");
-foreach (range(1, 3) as $id) { $im = imagecreatetruecolor(80, 100); imagefill($im, 0, 0, imagecolorallocate($im, 230, 215, 180)); imagepng($im, MEDIA_DIR . "/m$id.png"); }
-$m = $pdo->prepare("INSERT INTO media(id,title,filename,thumbnail,media_type) VALUES(?,?,?,?,'image')"); foreach (range(1, 3) as $id) { $m->execute([$id, "Vue $id", "m$id.png", "m$id.png"]); }
-$r = save_recueil($pdo, ['title' => 'Registre de Sancoins', 'reference' => '3 E 1234', 'description' => 'Baptêmes, mariages, sépultures.']);
+foreach (range(1, 8) as $id) { $im = imagecreatetruecolor(80, 100); imagefill($im, 0, 0, imagecolorallocate($im, 200 + $id * 5, 215, 180)); imagepng($im, MEDIA_DIR . "/m$id.png"); }
+$m = $pdo->prepare("INSERT INTO media(id,title,filename,thumbnail,media_type) VALUES(?,?,?,?,'image')"); foreach (range(1, 8) as $id) { $m->execute([$id, "Vue $id", "m$id.png", "m$id.png"]); }
+$r = save_recueil($pdo, ['title' => 'Registre de Sancoins', 'reference' => '3 E 1234', 'description' => 'Baptêmes, mariages, sépultures.', 'first_version' => 'Photos 2015']);
 recueil_add_images($pdo, ['recueil_id' => $r['id'], 'version_id' => (int) $pdo->query('SELECT MAX(id) FROM recueil_versions')->fetchColumn(), 'mode' => 'new_pages', 'media_ids' => [1, 2, 3]]);
+// 3 versions : 2015 (3 pages), 2020 (3 pages), 2024 (2 pages seulement : la page 3 n'a pas de photo)
+recueil_add_images($pdo, ['recueil_id' => $r['id'], 'new_version' => 'Photos 2020', 'media_ids' => [4, 5, 6], 'mode' => 'fill']);
+recueil_add_images($pdo, ['recueil_id' => $r['id'], 'new_version' => 'Photos 2024', 'media_ids' => [7, 8], 'mode' => 'fill']);
 save_recueil_link($pdo, ['recueil_id' => $r['id'], 'entity_type' => 'person', 'entity_key' => '1', 'note' => 'son baptême']);
 // un ancien réglage : « wide » seulement (sans w)
 $old = save_recueil($pdo, ['title' => 'Ancien réglage']);
@@ -92,6 +95,14 @@ echo json_encode(['ok' => 1, 'rid' => $r['id'], 'old' => $old['id']]);`);
         p.on('pageerror', e => errs.push(e.message));
         await p.goto(base); await p.waitForFunction(() => window.LCNDA_EXT?.openRecueil && window.LCNDA_APP?.state?.csrf, null, {timeout: 30000});
         const api = (x, q = {}) => p.evaluate(([y, z]) => window.LCNDA_APP.api(y, z).catch(e => ({error: e.message})), [x, q]);
+        // 📱 390 px, design sombre (comme tests/test-rien-de-colle.js)
+        const darkPhone = async () => { const c = await browser.newContext({viewport: {width: 390, height: 844}});
+            await c.addInitScript(() => { try { localStorage.setItem('genealogie-premier-vu', '1'); const cur = JSON.parse(localStorage.getItem('genealogie-design') || '{}'); localStorage.setItem('genealogie-design', JSON.stringify({...cur, preset: 'dark'})); } catch (_) {} });
+            const m = await c.newPage(); m.on('pageerror', e => errs.push(e.message));
+            await m.goto(base); await m.waitForFunction(() => window.LCNDA_EXT?.openRecueil && window.LCNDA_APP?.state?.csrf, null, {timeout: 30000});
+            await m.evaluate(() => window.LCNDA_APP.applyDesign?.());
+            assert.equal(await m.evaluate(() => document.documentElement.dataset.theme), 'dark'); return m; };
+        const bgOf = (m, sel) => m.$eval(sel, el => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (!/rgba\(0, 0, 0, 0\)|transparent/.test(c)) return c; } return 'rgb(255, 255, 255)'; });
         const tab = async k => { await p.evaluate(k => document.querySelector(`[data-rc-tab="${k}"]`).click(), k); await sleep(500); };
         const openDlg = async () => { await tab('summary'); await p.waitForSelector('[data-rc-custom]'); await p.click('[data-rc-custom]'); await p.waitForSelector('dialog[open] [data-sb-list] .h-sb-row'); };
         const order = () => p.$$eval('dialog[open] [data-sb-list] .h-sb-row', rs => rs.map(r => r.dataset.orderKey.replace(/-\d+$/, '')));
@@ -163,10 +174,7 @@ echo json_encode(['ok' => 1, 'rid' => $r['id'], 'old' => $old['id']]);`);
             await p.setViewportSize({width: 1440, height: 900});
         });
         await t('390 px en sombre : les blocs prennent toute la largeur ; la fenêtre tient sans défiler de côté, largeurs sous le titre', async () => {
-            const m = await ctx.newPage(); m.on('pageerror', e => errs.push(e.message));
-            await m.setViewportSize({width: 390, height: 844});
-            await m.goto(base); await m.waitForFunction(() => window.LCNDA_EXT?.openRecueil && window.LCNDA_APP?.state?.csrf, null, {timeout: 30000});
-            await m.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+            const m = await darkPhone();
             await m.evaluate(id => window.LCNDA_EXT.openRecueil(id), rid); await m.waitForSelector('.h-rc-summary .h-rc-block', {timeout: 20000});
             const full = await m.evaluate(() => [...document.querySelectorAll('.h-rc-summary .h-rc-block')].every(x => Math.abs(x.getBoundingClientRect().width - x.parentElement.getBoundingClientRect().width) < 1));
             assert.ok(full, 'toute la largeur');
@@ -174,11 +182,68 @@ echo json_encode(['ok' => 1, 'rid' => $r['id'], 'old' => $old['id']]);`);
             const s = await m.evaluate(() => { const d = document.querySelector('dialog[open]'), rows = [...d.querySelectorAll('.h-sb-row')];
                 const over = rows.flatMap(r => { const R = r.getBoundingClientRect(); return [...r.querySelectorAll('*')].filter(e => { const q = e.getBoundingClientRect(); return q.width && (q.right > R.right + 1 || q.left < R.left - 1); }).map(e => e.className || e.tagName); });
                 const r = rows.find(x => x.querySelector('[data-sb-f="n"]')) || rows[0], ti = r.querySelector('.h-sb-title').getBoundingClientRect(), wi = r.querySelector('.block-widths').getBoundingClientRect();
-                return {over, docW: document.documentElement.scrollWidth, dlgW: d.getBoundingClientRect().width, below: wi.top >= ti.bottom - 1, bg: getComputedStyle(r).backgroundColor, btn: getComputedStyle(r.querySelector('.block-widths button[aria-pressed="false"]')).backgroundColor}; });
+                return {over, docW: document.documentElement.scrollWidth, dlgW: d.getBoundingClientRect().width, below: wi.top >= ti.bottom - 1, bg: '', btn: getComputedStyle(r.querySelector('.block-widths button[aria-pressed="false"]')).backgroundColor}; });
+            s.bg = await bgOf(m, 'dialog[open] .h-sb-row');
             assert.deepEqual(s.over, []); assert.ok(s.docW <= 390 && s.dlgW <= 390, JSON.stringify(s)); assert.ok(s.below, 'largeurs sous le titre');
             const lum = c => { const [r, g, b] = c.match(/\d+/g).map(Number); return (r + g + b) / 3; };
             assert.ok(lum(s.bg) < 80 && lum(s.btn) < 80, 'sombre : ' + s.bg + ' / ' + s.btn);
-            await m.close();
+            await m.context().close();
+        });
+        await t('⇄ Comparer les versions : 3 colonnes, « Pas de photo » quand il manque, ⭐ Garder celle-ci, ⭐ pour toutes les pages, ↶ Annuler', async () => {
+            await p.evaluate(id => window.LCNDA_EXT.openRecueil(id), rid); await p.waitForSelector('.h-rc-summary .h-rc-block', {timeout: 20000});
+            await tab('versions'); await p.waitForSelector('.h-rc-cmpbox');
+            assert.match(await p.$eval('.h-rc-cmpbox h3', x => x.textContent), /Comparer les versions/);
+            assert.equal(await p.$$eval('.h-rc-cmprow.is-head .h-rc-cmphead', x => x.length), 2, 'deux versions au départ');
+            await p.click('[data-rc-cmpadd]'); await p.waitForFunction(() => document.querySelectorAll('.h-rc-cmprow.is-head .h-rc-cmphead').length === 3);
+            assert.ok(!(await p.$('[data-rc-cmpadd]')), 'plus de ＋ : les 3 versions sont là');
+            const names = () => p.$$eval('.h-rc-cmphead select', ss => ss.map(x => x.selectedOptions[0].textContent));
+            assert.deepEqual(await names(), ['Photos 2015', 'Photos 2020', 'Photos 2024']);
+            // ranger les colonnes : 2024 à gauche de 2020
+            await p.click('[data-rc-cmpmove="2:-1"]'); await p.waitForFunction(() => document.querySelectorAll('.h-rc-cmphead select')[1].selectedOptions[0].textContent === 'Photos 2024');
+            const row3 = await p.$$eval('.h-rc-cmprow:not(.is-head)', rs => rs.map(r => [...r.querySelectorAll('.h-rc-cmpcell')].map(c => c.classList.contains('is-empty') ? 'vide' : 'img')));
+            assert.deepEqual(row3, [['img', 'img', 'img'], ['img', 'img', 'img'], ['img', 'vide', 'img']], 'page 3 : pas de photo en 2024');
+            assert.match(await p.$eval('.h-rc-cmprow:nth-child(4) .h-rc-cmpcell.is-empty', x => x.textContent), /Pas de photo de cette page dans « Photos 2024 »/);
+            // côte à côte : trois colonnes de même largeur sur la même ligne
+            const xs = await p.$$eval('.h-rc-cmprow:nth-child(2) .h-rc-cmpcell', cs => cs.map(c => Math.round(c.getBoundingClientRect().top)));
+            assert.equal(new Set(xs).size, 1);
+            const best = async () => (await api('recueil', {id: rid})).pages.map(x => x.best_image_id);
+            const imgOf = async (pageIdx, ver) => { const R = await api('recueil', {id: rid}), v = R.versions.find(x => x.name === ver); return R.images.find(i => i.page_id === R.pages[pageIdx].id && i.version_id === v.id && i.role === 'page').id; };
+            assert.deepEqual(await best(), [null, null, null]);
+            // ⭐ page 1 : la photo de 2015
+            await p.click('.h-rc-cmprow:nth-child(2) .h-rc-cmpcell[data-col="0"] [data-rc-keep]');
+            await p.waitForFunction(() => document.querySelector('.h-rc-cmprow:nth-child(2) .h-rc-cmpcell[data-col="0"]')?.classList.contains('is-best'), null, {timeout: 10000});
+            assert.deepEqual(await best(), [await imgOf(0, 'Photos 2015'), null, null]);
+            assert.match(await p.$eval('.h-rc-cmprow:nth-child(2) .h-rc-cmpkept', x => x.textContent), /⭐ Photos 2015/);
+            assert.equal(await p.$eval('.h-rc-cmprow:nth-child(2) [data-col="0"] [data-rc-keep]', x => x.getAttribute('aria-pressed')), 'true');
+            // ⭐ 2024 pour toutes les pages où elle existe (pages 1 et 2 ; la page 3 garde son choix)
+            await p.click('.h-rc-cmphead[data-col="1"] [data-rc-keepall]');
+            await p.waitForFunction(() => /gardée pour 2 pages/.test([...document.querySelectorAll('.ui-toast')].map(x => x.textContent).join(' ')), null, {timeout: 10000});
+            assert.deepEqual(await best(), [await imgOf(0, 'Photos 2024'), await imgOf(1, 'Photos 2024'), null]);
+            // ↶ Annuler : tout revient comme avant (page 1 : 2015, page 2 : rien)
+            await p.evaluate(() => [...document.querySelectorAll('.ui-toast')].reverse().find(x => /gardée pour 2 pages/.test(x.textContent)).querySelector('button').click());
+            await p.waitForFunction(() => document.querySelector('.h-rc-cmprow:nth-child(2) .h-rc-cmpcell[data-col="0"]')?.classList.contains('is-best'), null, {timeout: 10000});
+            assert.deepEqual(await best(), [await imgOf(0, 'Photos 2015'), null, null]);
+            // × retirer une colonne
+            await p.click('[data-rc-cmpdel="2"]'); await p.waitForFunction(() => document.querySelectorAll('.h-rc-cmphead').length === 2);
+            await p.click('[data-rc-cmpadd]'); await p.waitForFunction(() => document.querySelectorAll('.h-rc-cmphead').length === 3);
+        });
+        await t('⇄ Comparer à 390 px en sombre : une version à la fois, ‹ › pour passer à la suivante, rien ne déborde', async () => {
+            const m = await darkPhone();
+            await m.evaluate(id => window.LCNDA_EXT.openRecueil(id), rid); await m.waitForSelector('[data-rc-tab="versions"]', {timeout: 20000});
+            await m.evaluate(() => document.querySelector('[data-rc-tab="versions"]').click()); await m.waitForSelector('.h-rc-cmpbox');
+            await m.click('[data-rc-cmpadd]'); await m.waitForFunction(() => document.querySelectorAll('.h-rc-cmphead').length === 3);
+            const shown = () => m.evaluate(() => [...document.querySelectorAll('.h-rc-cmprow:nth-child(2) .h-rc-cmpcell')].filter(c => c.getBoundingClientRect().width > 0).map(c => c.dataset.col));
+            const at = await m.$eval('.h-rc-cmp', x => x.dataset.at);
+            assert.deepEqual(await shown(), [at], 'une seule version à la fois');
+            await m.click(`.h-rc-cmphead[data-col="${at}"] [data-rc-cmpat="-1"]`); await m.waitForFunction(a => document.querySelector('.h-rc-cmp').dataset.at === String(a - 1), Number(at));
+            assert.deepEqual(await shown(), [String(at - 1)]);
+            const s = await m.evaluate(() => ({w: document.documentElement.scrollWidth, cell: document.querySelector('.h-rc-cmprow:nth-child(2) .h-rc-cmpcell:not([style*="none"])').getBoundingClientRect().right,
+}));
+            s.bg = await bgOf(m, '.h-rc-cmpbox');
+            assert.ok(s.w <= 390 && s.cell <= 390, JSON.stringify(s));
+            const lum = c => { const [r, g, b] = c.match(/\d+/g).map(Number); return (r + g + b) / 3; }; assert.ok(lum(s.bg) < 80, 'sombre : ' + s.bg);
+            await m.screenshot({path: path.join(os.tmpdir(), 'lcnda-rc-cmp-390.png')}).catch(() => {});
+            await m.context().close();
         });
         await t('rien de collé : chaque onglet du recueil et la liste des recueils (boutons voisins ≥ 6 px et alignés, bouton sous un tableau ≥ 8 px)', async () => {
             await p.evaluate(id => window.LCNDA_EXT.openRecueil(id), rid); await p.waitForSelector('.h-rc-summary .h-rc-block', {timeout: 20000});

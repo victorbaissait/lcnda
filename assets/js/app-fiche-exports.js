@@ -680,7 +680,8 @@
         let formats = own;
         if (c.formats !== false) {
             const std = docFormats(c, getC, title), have = new Map(own.map(f => [f.id, f]));
-            formats = [...DOC_IDS.map(id => have.get(id) || std.find(f => f.id === id)).filter(Boolean), ...own.filter(f => !DOC_IDS.includes(f.id))];
+            formats = c.ownFirst ? [...own, ...std.filter(f => !have.has(f.id))] // une liste : ses formats d'abord (CSV, tableur, Excel), puis ceux d'un document
+                : [...DOC_IDS.map(id => have.get(id) || std.find(f => f.id === id)).filter(Boolean), ...own.filter(f => !DOC_IDS.includes(f.id))];
             if (c.privacy && !ro && !(o.fields || []).some(f => f.id === 'privacy')) {
                 let pref = 'hide'; try { pref = JSON.parse(G.localStorage.getItem('genealogie-export-privacy') || '{}').enabled === false ? 'show' : 'hide'; } catch (_) {}
                 o = {...o, fields: [{id: 'privacy', label: T('Proches vivants et fiches confidentielles'), value: pref, options: [['hide', T('Masqués (pour partager)')], ['show', T('Montrés (pour moi)')]], show: id => !['png', 'jpg', 'svg'].includes(id)}, ...(o.fields || [])]};
@@ -723,7 +724,11 @@
             const ev = box.querySelector('[data-xp-ev]'); if (ev) ev.hidden = !s.events;
             const md = box.querySelector('[data-xp-media]'); if (md) md.hidden = !s.media;
         }
-        const move = (k, d) => { const i = st.order.indexOf(k), j = i + d; if (i < 0 || j < 0 || j >= st.order.length) return; st.order.splice(i, 1); st.order.splice(j, 0, k); paint(); };
+        const move = (k, d) => { // la ligne change de place sans être redessinée : le focus (clavier) reste dessus
+            const i = st.order.indexOf(k), j = i + d; if (i < 0 || j < 0 || j >= st.order.length) return; st.order.splice(i, 1); st.order.splice(j, 0, k);
+            const li = dlg.querySelector(`[data-xp-key="${G.CSS?.escape ? G.CSS.escape(k) : k}"]`), sib = li && (d < 0 ? li.previousElementSibling : li.nextElementSibling);
+            if (sib) { if (d < 0) sib.before(li); else sib.after(li); } else paint();
+            dlg.querySelector('[data-xp-sum]').textContent = summary(); };
         function mount() {
             const anchor = dlg.querySelector('[data-ui-namerow]'); if (!anchor) return;
             const box = G.document.createElement('details'); box.className = 'ui-xp'; box.dataset.uiXp = '';

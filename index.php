@@ -27,10 +27,10 @@ header('X-Content-Type-Options: nosniff');
     <meta name="color-scheme" content="light">
     <title>Carnet numérique des ancêtres</title>
     <script src="assets/js/app-observateurs.js?v=2"></script>
-    <link rel="stylesheet" href="assets/css/app.css?v=294">
+    <link rel="stylesheet" href="assets/css/app.css?v=295">
     <link rel="stylesheet" href="assets/css/picker.css?v=7">
     <link rel="stylesheet" href="assets/css/lieux-doublons.css?v=2">
-    <link rel="stylesheet" href="assets/css/heritage.css?v=289">
+    <link rel="stylesheet" href="assets/css/heritage.css?v=290">
     <link rel="stylesheet" href="assets/css/recueil-etat.css?v=12">
     <link rel="stylesheet" href="assets/css/transcription-actes.css?v=15">
     <link rel="stylesheet" href="assets/css/heritage-diagram-genea.css?v=2">
@@ -81,7 +81,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/jeux-cartes.css?v=2">
     <link rel="stylesheet" href="assets/css/bunker.css?v=19">
     <link rel="stylesheet" href="assets/css/graphs.css?v=1">
-    <link rel="stylesheet" href="assets/css/apparence.css?v=9">
+    <link rel="stylesheet" href="assets/css/apparence.css?v=10">
     <link rel="stylesheet" href="assets/css/aide-haut.css?v=3">
     <link rel="stylesheet" href="assets/css/sections.css?v=5">
     <link rel="stylesheet" href="assets/css/transcribe.css?v=30">
@@ -1280,7 +1280,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=11" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=648" defer></script>
+<script src="assets/js/app.js?v=649" defer></script>
 <script src="assets/js/app-media-limits.js?v=2" defer></script>
 <script src="assets/js/app-verrou.js?v=9" defer></script>
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
@@ -1296,13 +1296,13 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-carte-couleurs.js?v=3" defer></script><!-- 🎨 couleurs et formes des sortes sur toutes les cartes (Réglages → Cartes et fonds de carte) -->
 <script src="assets/js/app-carte.js?v=21" defer></script>
 <script src="assets/js/app-tableau-de-bord.js?v=31" defer></script>
-<script src="assets/js/app-enquetes.js?v=26" defer></script>
+<script src="assets/js/app-enquetes.js?v=27" defer></script>
 <script src="assets/js/heritage-enquete-perso.js?v=6" defer></script><!-- 🧩 page d’une enquête à la carte : blocs, cadres à soi, documents, cotes, états et champs des pistes, frise / carte / tableau, modèles -->
 <script src="assets/js/heritage-cotes.js?v=1" defer></script><!-- 🏷 cotes d’archives : fiche d’une cote (reconnue partout), menu 🧺 📎, liste « 🏷 Cotes » (lib/cotes.php) -->
 
 <script src="assets/js/app-chrono-recherche.js?v=1" defer></script>
 <script src="assets/js/app-harmony.js?v=10" defer></script>
-<script src="assets/js/app-ui.js?v=48" defer></script>
+<script src="assets/js/app-ui.js?v=49" defer></script>
 <script src="assets/js/heritage-cadres.js?v=3" defer></script><!-- 🖌 cadres : trait, couleur, coins des blocs, widgets et sections -->
 <script src="assets/js/app-tableur-engine.js?v=11" defer></script>
 <script src="assets/js/app-aide-lecture.js?v=5" defer></script>
@@ -1415,7 +1415,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-recueil-index.js?v=1" defer></script>
 <script src="assets/js/heritage-recueil-fiche.js?v=3" defer></script>
 <script src="assets/js/heritage-recueil-fonds.js?v=8" defer></script>
-<script src="assets/js/heritage-recueils.js?v=42" defer></script>
+<script src="assets/js/heritage-recueils.js?v=43" defer></script>
 <script src="assets/js/heritage-depouillements.js?v=33" defer></script>
 <script src="assets/js/heritage-decennales.js?v=4" defer></script>
 <script src="assets/js/heritage-addrmap.js?v=15" defer></script>
@@ -1459,7 +1459,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-board-tx.js?v=2" defer></script>
 <script src="assets/js/heritage-dnd.js?v=18" defer></script>
 <script src="assets/js/heritage-retouch-rotation.js?v=2" defer></script>
-<script src="assets/js/heritage-studio.js?v=123" defer></script>
+<script src="assets/js/heritage-studio.js?v=124" defer></script>
 <script src="assets/js/heritage-retouch-plus.js?v=2" defer></script>
 <script src="assets/js/heritage-retouch-fluidite.js?v=3" defer></script>
 <script src="assets/js/heritage-retouch-gomme.js?v=3" defer></script>
@@ -1483,7 +1483,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-tresors-widgets.js?v=5" defer></script>
 <script src="assets/js/heritage-tresors-listes.js?v=7" defer></script>
 <script src="assets/js/heritage-retouch-simple.js?v=16" defer></script>
-<script src="assets/js/heritage-fiches.js?v=40" defer></script>
+<script src="assets/js/heritage-fiches.js?v=41" defer></script>
 
 <script src="assets/js/heritage-genealogies.js?v=7" defer></script>
 <script src="assets/js/heritage-periodicals.js?v=21" defer></script>
@@ -1833,9 +1833,9 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-imports-plus.js?v=3" defer></script>
 <script src="assets/js/heritage-gedcom-rapport.js?v=2" defer></script>
 <script src="assets/js/heritage-photos-import.js?v=2" defer></script>
-<script src="assets/js/app-apparence.js?v=31" defer></script>
+<script src="assets/js/app-apparence.js?v=32" defer></script>
 <script src="assets/js/app-designs.js?v=29" defer></script>
-<script src="assets/js/app-sections.js?v=17" defer></script>
+<script src="assets/js/app-sections.js?v=18" defer></script>
 
 <script src="assets/js/app-premier.js?v=7" defer></script>
 <script src="assets/js/app-visite.js?v=3" defer></script>

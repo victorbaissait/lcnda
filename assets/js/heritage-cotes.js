@@ -209,7 +209,7 @@
         if (ext.connexions?.take) items.push({icon: '🧺', label: T('Mettre dans un panier'), run: () => ext.connexions.take([basketItem(r.cote, r.record ? {record: {title: r.title, url: r.url}} : null)], {anchor: btn})});
         // ⇄ fusionner : deux écritures de la même cote (l'une devient une « autre écriture » de l'autre, qui a ou prend une fiche)
         const others = rows.filter(x => x.key !== r.key);
-        if (others.length) items.push('-', {icon: '⇄', label: T('Fusionner avec une autre écriture…'), run: () => UI().menuAt?.(btn, others.slice(0, 60).map(x => ({icon: x.record ? '🏷' : '·', label: `${x.cote}${x.title ? ' — ' + x.title : ''}`, run: () => merge(r, x, reload)})), {title: T('« {c} » est la même cote que…', {c: r.cote})})});
+        if (others.length) items.push('-', {icon: '⇄', label: T('Fusionner avec une autre écriture…'), run: () => setTimeout(() => UI().menuAt?.(btn, others.slice(0, 60).map(x => ({icon: x.record ? '🏷' : '·', label: `${x.cote}${x.title ? ' — ' + x.title : ''}`, run: () => merge(r, x, reload)})), {title: T('« {c} » est la même cote que…', {c: r.cote})}), 0)}); // (après la fermeture du premier menu)
         UI().menuAt?.(btn, items, {title: `🏷 ${r.cote}`});
     }
     /** a et b : deux lignes de la liste ; celle qui a une fiche la garde (sinon une fiche est faite pour b) ; ↶ Annuler */

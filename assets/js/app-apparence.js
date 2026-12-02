@@ -704,7 +704,6 @@
     }
     function headerPanelHtml() {
         const cfg = headerCfg(), cat = menuCatalog(cfg);
-        const keys = fullOrder(cfg, cat);
         const radio = (name, value, cur, label, help = '') => `<label class="lc-hh-radio"><input type="radio" name="${name}" value="${value}" ${String(cur) === String(value) ? 'checked' : ''}><span>${label}${help ? `<small>${help}</small>` : ''}</span></label>`;
         return `<section class="person-block-config" id="lc-person-header"><header><span class="eyebrow">FICHES PERSONNES ET ANIMAUX</span><h3 data-help="Le grand cadre en haut de chaque fiche : le nom, les badges (Sosa, À vérifier, Hors généalogie, Artiste) et la colonne de boutons carrés. Tu peux le masquer pour une fiche épurée (diaporama), ranger les boutons, les cacher, les mettre sur 2 colonnes." data-help-faq="en-tête de la fiche">En-tête de la fiche</h3><p>Le cadre du haut (nom, badges, boutons carrés) de toutes les fiches de personnes et d’animaux. Glisse les boutons pour changer leur ordre ; pour chacun : « Bouton », « Dans ⋯ » ou « Caché ».</p></header>
             <div class="design-order-grid block-grid">
@@ -745,7 +744,7 @@
     /* ⚙️ Boutons de l'en-tête… (menu ⋯ de la fiche) : la liste dans une fenêtre, sur la fiche ; chaque changement se voit tout de suite
      * (↶ Annuler, « ↺ Comme au départ » : seulement les boutons, pas le cadre ni la disposition), « Plus de réglages » → Réglages. */
     function openHeadButtons() {
-        if (!ext.openDialog) { ext.openSheetsPage?.('lc-hh-buttons'); return null; }
+        if (!ext.openDialog) { window.LCNDA_SECTIONS?.openSheetsPage?.('lc-hh-buttons'); return null; }
         const dlg = ext.openDialog({eyebrow: i18n('⚙️ EN-TÊTE DE LA FICHE'), title: i18n('Boutons de l’en-tête'), wide: true, submitLabel: 'Fermer', onSubmit: () => true,
             body: `<div class="lc-hh-dlg order-editor"><p class="muted">${esc(i18n('Pour chaque bouton : « Bouton » (un carré dans l’en-tête), « Dans ⋯ » (dans le menu ⋯) ou « Caché » (nulle part). Glisse ⠿, ou Alt + ↑ / ↓, pour l’ordre : il vaut aussi dans le menu ⋯.'))}</p>
                 <div class="order-list block-order-list lc-hh-order" data-hh-list>${hhListHtml()}</div>
@@ -759,7 +758,7 @@
             save: () => { const prev = headerCfg(), v = {...prev, ...readHhList(list, prev)}; if (JSON.stringify(v) !== JSON.stringify(prev)) { lsSet(HEADER_KEY, v); refreshPerson(); } },
             reload: () => { draw(); refreshPerson(); },
             reset: () => { const v = lsGet(HEADER_KEY, null); if (!v || typeof v !== 'object') return; BTN_FIELDS.forEach(k => delete v[k]); v.v = 2; lsSet(HEADER_KEY, v); refreshPerson(); }});
-        dlg.querySelector('[data-hh-settings]').addEventListener('click', () => { dlg.close(); (window.LCNDA_SECTIONS?.openSheetsPage || ext.openSheetsPage)?.('lc-hh-buttons'); });
+        dlg.querySelector('[data-hh-settings]').addEventListener('click', () => { dlg.close(); window.LCNDA_SECTIONS?.openSheetsPage?.('lc-hh-buttons'); });
         UI().scan?.(dlg);
         return dlg;
     }

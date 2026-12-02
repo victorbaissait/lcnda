@@ -22,9 +22,21 @@
 .lc-hh-radio { display: flex !important; align-items: flex-start; gap: 8px; font-size: 14px; cursor: pointer; }
 .lc-hh-radio input { width: auto !important; min-height: 0 !important; margin-top: 3px; }
 .lc-hh-radio small { display: block; color: #666; font-size: 12px; font-weight: 400; }
-#lc-hh-order .order-row.has-visibility, .lc-shapes .order-row.has-visibility { display: flex !important; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px; }
-#lc-hh-order .order-row > b, .lc-shapes .order-row > b { flex: 1 1 140px; min-width: 0; text-align: left; overflow-wrap: anywhere; }
-#lc-hh-order .order-row > .page-actions, .lc-shapes .order-row > .page-actions { margin-left: auto; flex-wrap: wrap; gap: 4px; }
+.lc-hh-order .order-row.has-visibility, .lc-shapes .order-row.has-visibility { display: flex !important; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px; }
+.lc-hh-order .order-row > b, .lc-shapes .order-row > b { flex: 1 1 140px; min-width: 0; text-align: left; overflow-wrap: anywhere; }
+.lc-hh-order .order-row > .page-actions, .lc-shapes .order-row > .page-actions { margin-left: auto; flex-wrap: wrap; gap: 4px; }
+/* Bouton / Dans ⋯ / Caché : un choix sur chaque ligne (passe sous le nom quand c'est étroit) */
+.lc-hh-order .order-row > b small { display: block; font-weight: 400; }
+.lc-hh-seg { grid-template-columns: repeat(3, auto); margin: 0; flex: 0 0 auto; }
+.lc-hh-seg button { min-height: 32px; padding: 0 10px; white-space: nowrap; }
+.lc-hh-seg button:disabled { cursor: not-allowed; opacity: .45; }
+.lc-hh-seg button:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; z-index: 2; }
+.lc-hh-row.is-hidden > b, .lc-hh-row.is-hidden > .lc-hh-ico { opacity: .55; }
+.lc-hh-row.is-hidden > b { text-decoration: line-through; text-decoration-thickness: 1px; }
+.lc-hh-dlg > p { margin: 0 0 10px; }
+.lc-hh-dlg-foot { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 12px; }
+/* « Plus de réglages de l'en-tête » : le cadre demandé, mis en évidence un moment */
+.fsec-spot { outline: 3px solid var(--blue); outline-offset: 4px; transition: outline-color .6s; }
 .lc-hh-ico { font-size: 17px; text-align: center; }
 .lc-hh-prev { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; border: 2px solid var(--ink); background: var(--white, #fff); padding: 12px; box-shadow: 4px 4px 0 rgba(5, 93, 255, .25); }
 .lc-hh-prev.is-off { display: block; color: #555; font-size: 13px; border-style: dashed; box-shadow: none; }
@@ -99,11 +111,14 @@
     .lc-shp-canvas { max-width: 300px; }
     .lc-hh-prev { grid-template-columns: minmax(0, 1fr) auto; }
     .lc-hh-badges { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+    .lc-hh-order .order-row > .lc-hh-seg { order: 5; flex: 1 1 100%; }
+    .lc-hh-seg button { padding: 0 6px; }
 }
 
 /* ── Mode sombre ── */
 :root[data-theme="dark"] .lc-pf-link, :root[data-theme="dark"] .lc-hh-prev, :root[data-theme="dark"] .lc-hh-btn, :root[data-theme="dark"] .lc-shp-tile { background: #242424; color: var(--ink); }
 :root[data-theme="dark"] .lc-hh-av { background: #333; }
+:root[data-theme="dark"] .lc-hh-seg button:disabled { color: #888; }
 :root[data-theme="dark"] .lc-hh-radio small, :root[data-theme="dark"] .lc-hh-prev.is-off { color: #b8b8b8; }
 :root[data-theme="dark"] .lc-shp-tile { border-color: #4c4c4c; }
 :root[data-theme="dark"] .lc-shp-tile.is-active { background: #1a2a3d; }

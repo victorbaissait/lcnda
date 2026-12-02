@@ -359,7 +359,7 @@
         'genealogie-design','genealogie-design-presets','genealogie-menu-order','genealogie-menu-hidden','genealogie-menu-names','genealogie-menu-icons','genealogie-lightbox-sections','genealogie-calendar-choices','genealogie-diagram-kinds','genealogie-house-snap','genealogie-house-lib','genealogie-decor-tree','genealogie-decor-tree-formats','genealogie-decor-tree-styles','genealogie-edit-tools-order','genealogie-maintenance-groups','genealogie-list-groups','genealogie-mylists-order','genealogie-keynote-prefs','genealogie-vector-map-palette',
         'genealogie-connexions', // 🧺 Panier et connexions (heritage-connexions.js)
         'genealogie-tx-glossaire', // 📖 Mon glossaire de l’Atelier de transcription (heritage-atelier-aides.js)
-        'genealogie-tx-consignes', // ⚙️ mes consignes pour l'IA (« 🧠 Aider l'IA », heritage-transcribe-contexte.js)
+        'genealogie-tx-consignes', // ⚙️ mes consignes pour l’IA (« 🧠 Aider l’IA », heritage-transcribe-contexte.js)
         'genealogie-enquete-photo', // 🔎 Enquête photo : l’IA (éteinte au départ), marge de l’ombre, vue, questions guidées (heritage-enquete-photo.js)
         'genealogie-enquete-perso','genealogie-enquete-modeles', // 🧩 page d’une enquête à la carte : réglage par défaut des nouvelles enquêtes, mes modèles (heritage-enquete-perso.js)
         'genealogie-autour-lieu', // 🗺 Tout autour d’un lieu : rayon, quoi, vue, réglages (app-autour-lieu.js)
@@ -9394,10 +9394,17 @@ ${backupSectionHtml()}
         const printIt=(pdf=false)=>{const UI=window.LCNDA_UI;const html=`<h1 class="pa-fs-h1">${escapeHtml(title)}</h1>${familySheetHtml(data,true)}`;if(UI?.openPrintDialog)UI.openPrintDialog({title,icon:'👪',key:'fiche-familiale',html,pdf:true,info:pdf?i18n('Choisis « ⤓ PDF » pour enregistrer le fichier.'):''});};
         dlg.querySelector('[data-pa-fs-print]').addEventListener('click',()=>printIt());
         dlg.querySelector('[data-pa-fs-export]').addEventListener('click',e=>{
-            const rows=[[i18n('Union'),i18n('Rôle'),i18n('Nom'),i18n('Naissance'),i18n('Décès'),i18n('Conjoint(s)')]];
+            const rowsOf=data=>{const rows=[[i18n('Union'),i18n('Rôle'),i18n('Nom'),i18n('Naissance'),i18n('Décès'),i18n('Conjoint(s)')]];
             (data.families||[]).forEach((f,i)=>{[f.partner1,f.partner2].forEach(p=>{if(p)rows.push([String(i+1),p.gender==='female'?i18n('Épouse'):i18n('Époux'),p.name,paEvText(p.birth),paEvText(p.death),'']);});(f.children||[]).forEach(c=>rows.push([String(i+1),i18n('Enfant'),c.name,paEvText(c.birth),paEvText(c.death),(c.spouses||[]).map(s=>s.name).join(', ')]));});
+            return rows;};const rows=rowsOf(data);
             const csv=()=>{const text='﻿'+rows.map(r=>r.map(v=>csvCell(v)).join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));a.download=`fiche-familiale-${personId}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
-            window.LCNDA_UI?.menuAt?.(e.currentTarget,[{icon:'📄',label:i18n('PDF (aperçu d’impression)'),run:()=>printIt(true)},{icon:'📊',label:i18n('Tableau (CSV)'),run:csv}],{title:i18n('⤓ Exporter')});
+            // ⤓ la fenêtre d'export commune (app-fiche-exports.js) : tous les formats, ⚙ les unions choisies, 📤 vers un outil de l'app
+            const UI=window.LCNDA_UI;if(!UI?.openExportDialog||!window.LCNDA_EXPORT_PLUS)return UI?.menuAt?.(e.currentTarget,[{icon:'📄',label:i18n('PDF (aperçu d’impression)'),run:()=>printIt(true)},{icon:'📊',label:i18n('Tableau (CSV)'),run:csv}],{title:i18n('⤓ Exporter')});
+            const fams=data.families||[],pick=sel=>({...data,families:sel.isDefault?fams:sel.keys.map(k=>fams[Number(k.slice(1))]).filter(Boolean)});
+            const flat=h=>h.replace(/<button\b[^>]*>/g,'<span>').replace(/<\/button>/g,'</span>');
+            const content={key:'fiche-familiale',rows:true,parts:fams.map((f,i)=>({key:'u'+i,label:i18n('Union {n} : {who}',{n:String(i+1),who:[f.partner1?.name,f.partner2?.name].filter(Boolean).join(' × ')||'?'})})),
+                get:async sel=>{const d=pick(sel);return {title,html:`<h1>${escapeHtml(title)}</h1>${flat(familySheetHtml(d,true))}`,rows:rowsOf(d)};}};
+            UI.openExportDialog({title,defaultName:title,quality:false,info:i18n('Les unions, leurs enfants et leurs conjoints. Les fiches confidentielles restent sans nom.'),formats:[{id:'pdf',hint:i18n('aperçu d’impression'),ext:'',run:async()=>{const sel=content.current?.();if(!sel||sel.isDefault)return printIt(true);const d=pick(sel);UI.openPrintDialog?.({title,icon:'👪',key:'fiche-familiale',html:`<h1 class="pa-fs-h1">${escapeHtml(title)}</h1>${familySheetHtml(d,true)}`,pdf:true});}}],content});
         });
     }
 

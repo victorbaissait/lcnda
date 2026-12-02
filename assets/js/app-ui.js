@@ -1218,9 +1218,19 @@
      *  📊 Excel, et « Les lignes : ce qu'on voit / toute la liste » quand all() est donné (comme Mes listes).
      *  UI.exportRows({title, name, rows: () => [[titres…], [ligne…], …], all: () => …, info, quote: 'auto'|'always', extra: [formats E3 en plus (PDF, KML…)]}) ;
      *  rows / all peuvent être async. */
-    UI.exportRows = ({title = 'Exporter', name = '', rows, all = null, info = '', sep = ';', quote = 'auto', extra = []} = {}) => {
-        const X = window.LCNDA_EXT || {}, SH = window.LCNDA_SHEET;
-        const matrix = async o => ((o?.fields?.what === 'all' && all ? await all() : await rows()) || []).map(r => (Array.isArray(r) ? r : [r]).map(v => v ?? ''));
+    UI.exportRows = async ({title = 'Exporter', name = '', rows, all = null, info = '', sep = ';', quote = 'auto', extra = []} = {}) => {
+        const X = window.LCNDA_EXT || {}, SH = window.LCNDA_SHEET, XP = window.LCNDA_EXPORT_PLUS;
+        // ⚙ les colonnes choisies, dans l'ordre (la fenêtre commune : app-fiche-exports.js) ; sans choix : toutes, comme avant
+        let content = null;
+        const cols = m => { const sel = content?.current?.(); if (!sel || sel.isDefault) return m; const idx = sel.keys.map(k => Number(k.slice(1))); return m.map(r => idx.map(i => r[i] ?? '')); };
+        const matrix = async o => cols(((o?.fields?.what === 'all' && all ? await all() : await rows()) || []).map(r => (Array.isArray(r) ? r : [r]).map(v => v ?? '')));
+        if (XP?.augment) {
+            let head = []; try { head = ((await rows()) || [])[0] || []; } catch (_) {}
+            const table = m => `<h1>${esc(name || title)}</h1><table><thead><tr>${(m[0] || []).map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${m.slice(1).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+            content = {key: 'liste-' + String(name || title).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 60), rows: true, ownFirst: true, parts: (Array.isArray(head) ? head : []).map((h, i) => ({key: 'c' + i, label: String(h ?? '') || i18n('Colonne {n}', {n: String(i + 1)})})),
+                scope: id => (['png', 'jpg', 'svg'].includes(id) ? null : {parts: true, order: id !== 'json'}),
+                get: async (sel, {fields = {}} = {}) => { const m = await matrix({fields}); return {title: name || title, html: table(m), rows: m}; }};
+        }
         const cell = v => (A().csvCell ? A().csvCell(v, {sep, quote}) : `"${String(v ?? '').replace(/"/g, '""')}"`); // quote : 'always' = des guillemets partout
         const save = (blob, filename) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); };
         const formats = [
@@ -1229,7 +1239,7 @@
             ...(SH?.toXlsx ? [{id: 'xlsx', label: '📊 Excel', hint: '.xlsx', ext: 'xlsx', quality: false, run: async o => { const wb = SH.newWorkbook(); wb.sheets[0].name = SH.cleanSheetName ? SH.cleanSheetName(name || title, []) : 'Liste'; wb.sheets[0].cells = SH.rowsToCells(await matrix(o)); save(await SH.toXlsx(wb), o.filename); }}] : []),
             ...extra.map(f => ({quality: false, ext: '', copy: false, ...f})),
         ];
-        return UI.openExportDialog({title, defaultName: name || title, quality: false, info, formats,
+        return UI.openExportDialog({title, defaultName: name || title, quality: false, info, formats, ...(content ? {content} : {}),
             fields: all ? [{id: 'what', label: i18n('Les lignes'), options: [['view', i18n('Ce qu’on voit')], ['all', i18n('Toute la liste')]]}] : []});
     };
 

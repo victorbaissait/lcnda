@@ -52,7 +52,8 @@
         'genealogie-design-custom-presets', 'genealogie-avatar-shapes', 'genealogie-person-header', 'genealogie-topbar-buttons', // ✎ Mes thèmes, formes des avatars, en-tête des fiches (app-apparence.js)
         'genealogie-portraits', 'genealogie-left-column', // K7 portraits, K15 colonne de gauche (app-portraits.js, app-colonne.js)
         'genealogie-accord', // ✍️ Accord des mots (app-accord.js)
-        'genealogie-designs' // 🎨 Designs au choix A1–A8 (app-designs.js)
+        'genealogie-designs', // 🎨 Designs au choix A1–A8 (app-designs.js)
+        'genealogie-cadres-app' // 🖌 Cadres de l’app : trait, coins et ombre de tous les cadres (heritage-cadres.js)
     ];
     const LAYOUT_PREFIXES = ['genealogie-tile-items-'];
     const PROFILES_KEY = 'genealogie-layout-profiles';

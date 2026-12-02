@@ -764,6 +764,8 @@
             .reduce((b, q) => [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[2]), Math.max(b[3], q[3])], [Infinity, Infinity, -Infinity, -Infinity]);
     }
     const ISLE_NAMES = {'ES-GC': 'Îles Canaries', 'ES-TF': 'Îles Canaries'}; // des zones voisines regroupées : leur nom commun
+    // les comtés des États-Unis (niveau « Comtés ») : le nom de leur État ou territoire éloigné
+    const PARENT_NAMES = {'US-AK': 'Alaska', 'US-HI': 'Hawaï', 'US-PR': 'Porto Rico', 'US-AS': 'Samoa américaines', 'US-GU': 'Guam', 'US-MP': 'Îles Mariannes du Nord', 'US-VI': 'Îles Vierges des États-Unis'};
     /** les îles et territoires éloignés de ce fond : [{k, name, zs, bbox}] (France : l'outre-mer, et la Corse si on la veut en vignette ;
      *  un autre pays : ses zones hors de son cadrage, voisines regroupées) ; dans l'ordre choisi */
     function islandGroups(o, base) {
@@ -775,10 +777,13 @@
             if (I.corse === 'inset') { const zs = base.zones.filter(z => !z.outre && z.label[0] >= CORSE[0] && z.label[0] <= CORSE[2] && z.label[1] >= CORSE[1] && z.label[1] <= CORSE[3]); if (zs.length) out.unshift({k: 'corse', name: 'Corse', zs, bbox: boxOf(zs), corse: true}); }
         } else if (map === 'pays') {
             const v = paysView(o); if (!v) return [];
-            base.zones.filter(z => z.bbox[3] < v[1] || z.bbox[1] > v[3] || z.bbox[2] < v[0] || z.bbox[0] > v[2]).forEach(z => {
-                const b = wrapBox([z]), g = out.find(G => b[0] < G.bbox[2] + 1.5 && b[2] > G.bbox[0] - 1.5 && b[1] < G.bbox[3] + 1.5 && b[3] > G.bbox[1] - 1.5);
-                if (g) { g.zs.push(z); g.bbox = [Math.min(g.bbox[0], b[0]), Math.min(g.bbox[1], b[1]), Math.max(g.bbox[2], b[2]), Math.max(g.bbox[3], b[3])]; g.name = ISLE_NAMES[g.k] || g.zs.map(x => x.name).join(' · '); }
-                else out.push({k: KEY_RX.test(z.id) ? z.id : 'z' + z.i, name: z.name, zs: [z], bbox: b});
+            // les zones hors du cadrage, d'abord par zone mère (les comtés de l'Alaska ensemble), puis voisines regroupées (Canaries)
+            const byP = levelOf(o)[0] === 'cty', buckets = new Map(); base.zones.filter(z => z.bbox[3] < v[1] || z.bbox[1] > v[3] || z.bbox[2] < v[0] || z.bbox[0] > v[2]).forEach(z => { const k = byP && z.parent ? 'p' + z.parent : 'z' + z.i; const q = buckets.get(k); if (q) q.push(z); else buckets.set(k, [z]); });
+            buckets.forEach(zs => {
+                const b = wrapBox(zs), g = out.find(G => b[0] < G.bbox[2] + 1.5 && b[2] > G.bbox[0] - 1.5 && b[1] < G.bbox[3] + 1.5 && b[3] > G.bbox[1] - 1.5);
+                const named = zs.length > 1 ? PARENT_NAMES[zs[0].parent] || zs[0].parent : zs[0].name;
+                if (g) { g.zs.push(...zs); g.bbox = [Math.min(g.bbox[0], b[0]), Math.min(g.bbox[1], b[1]), Math.max(g.bbox[2], b[2]), Math.max(g.bbox[3], b[3])]; g.names.push(named); g.name = ISLE_NAMES[g.k] || g.names.join(' · '); }
+                else { const id = zs.length > 1 ? zs[0].parent : zs[0].id; out.push({k: KEY_RX.test(id) ? id : 'z' + zs[0].i, name: named, names: [named], zs: [...zs], bbox: b}); }
             });
             out.forEach(G => { G.bbox = isleBox(G.zs); });
             if (out.length > 12) return []; // un pays aux mille îles : pas de vignettes

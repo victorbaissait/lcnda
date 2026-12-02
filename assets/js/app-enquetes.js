@@ -207,13 +207,27 @@
         const perso=EP()?.printChoices?(await plusGet('detail',{id}).catch(()=>({extras:{}}))).extras?.perso||{}:null,ch=perso?EP().printChoices(perso,RPT_KEYS):null;
         const html=ch&&ch.length?async c=>(await reportHtml(id,{blocks:ch.filter(x=>c[`b${id}_${x.key}`]!==false).map(x=>x.key)})).html:r.html;
         if(UI().openPrintDialog)UI().openPrintDialog({title:i18n('Rapport : {t}',{t:r.title}),icon:'🕵️',key:'enquete-rapport',html,photos:false,...(ch&&ch.length?{zone:i18n('les blocs'),options:ch.map(x=>({key:`b${id}_${x.key}`,label:x.label,checked:x.checked}))}:{})});else{const w=window.open('','_blank');w?.document.write(r.html);}}catch(error){toast(error.message,'error');}}
+    /** ⤓ le rapport dans tous les formats (la fenêtre d'export commune : app-fiche-exports.js) : ⚙ les blocs choisis, dans l'ordre ; 📤 vers un outil de l'app.
+     *  PDF et Imprimer : sans choix, la fenêtre d'impression du rapport (avec ses cases), comme avant ; avec un choix, les blocs choisis. */
     async function exportReport(id){
         if(!UI().openExportDialog)return printReport(id);
-        let r;try{r=await reportHtml(id);}catch(error){toast(error.message,'error');return;}
+        let r,perso=null;try{r=await reportHtml(id);if(EP()?.printChoices)perso=(await plusGet('detail',{id}).catch(()=>({extras:{}}))).extras?.perso||{};}catch(error){toast(error.message,'error');return;}
+        const RPT_LABEL={question:'Question',known:'Ce que je sais',documents:'Documents disponibles',journal:'Chronologie des pistes',negatives:'Recherches sans résultat',pieces:'Pièces',conclusion:'Conclusion'};
+        const ch=perso?EP().printChoices(perso,RPT_KEYS):RPT_KEYS.map(k=>({key:k,label:i18n(RPT_LABEL[k]),checked:true}));
+        const base=location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'');
+        const bodyOf=h=>((/<body[^>]*>([\s\S]*)<\/body>/i.exec(h)||[,h])[1]).replace(/(src|href)="(media\/[^"]*)"/g,(m,a,u)=>`${a}="${base}${u}"`); // les images du rapport, aussi hors de l'app
+        const cssOf=h=>((/<style>([\s\S]*?)<\/style>/i.exec(h)||[,''])[1]).replace(/body\{[^}]*\}/,'');
+        const rows=async()=>{const d=await api('investigation',{id});return [[i18n('Date'),i18n('Nature'),i18n('Piste'),i18n('État'),i18n('Adresse'),i18n('Notes')],...(d.items||[]).map(it=>[frDate(it.created_at),i18n(ITEM_KIND[it.kind]||it.kind),it.title||'',i18n(ITEM_STATUS[it.status]||it.status||''),it.url||'',it.notes||''])];};
+        const content={key:'enquete-rapport-'+id,rows:true,parts:ch.map(x=>({key:x.key,label:x.label,extra:!x.checked})),
+            scope:f=>(['csv','xlsx'].includes(f)?null:{parts:true,order:f!=='json'}),
+            get:async(sel,{format})=>{const rr=sel.isDefault?r:await reportHtml(id,{blocks:sel.keys});const out={title:rr.title,html:bodyOf(rr.html),css:cssOf(rr.html)};
+                if(['csv','xlsx','json','send:sheet'].includes(format))out.rows=await rows();return out;}};
+        const printSel=async()=>{const sel=content.current?.();if(!sel||sel.isDefault)return printReport(id);const rr=await reportHtml(id,{blocks:sel.keys});
+            if(UI().openPrintDialog)UI().openPrintDialog({title:i18n('Rapport : {t}',{t:rr.title}),icon:'🕵️',key:'enquete-rapport',html:rr.html,photos:false});};
         return UI().openExportDialog({title:i18n('Rapport : {t}',{t:r.title}),defaultName:r.title,quality:false,info:i18n('Question, chronologie des pistes, pièces, conclusion : à envoyer à un cousin ou à une association.'),formats:[
-            {id:'pdf',hint:i18n('« Enregistrer en PDF » dans la fenêtre d’impression'),ext:'',run:async()=>printReport(id)},
-            {id:'print',hint:i18n('tout de suite'),run:async()=>printReport(id)},
-            {id:'file',label:i18n('🌐 Page web'),hint:i18n('un fichier .html à envoyer'),ext:'html',run:async o=>downloadBlob(new Blob([r.html],{type:'text/html;charset=utf-8'}),o.filename||`${fileName(r.title,'enquete')}.html`)}]});
+            {id:'pdf',hint:i18n('« Enregistrer en PDF » dans la fenêtre d’impression'),ext:'',run:async()=>printSel()},
+            {id:'print',hint:i18n('tout de suite'),run:async()=>printSel()},
+            {id:'html',label:i18n('🌐 Page web'),hint:i18n('un fichier .html à envoyer'),ext:'html',quality:false,copy:false,run:async o=>{const sel=content.current?.();const h=!sel||sel.isDefault?r.html:(await reportHtml(id,{blocks:sel.keys})).html;downloadBlob(new Blob([h],{type:'text/html;charset=utf-8'}),o.filename||`${fileName(r.title,'enquete')}.html`);}}],content});
     }
     /* ── 🔍 chercher dans cette page (R13) : filtre les pistes, recherches et pièces d'une longue page ── */
     function pageFind(page,sel){

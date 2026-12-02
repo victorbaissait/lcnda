@@ -229,7 +229,23 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'bat' => $bat, 'media' 
             assert.match(html, /Recherches sans résultat/); assert.match(html, /acte\.png/); assert.match(html, /Pièces/);
             await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await sleep(300);
             await p.click('[data-enq-export]'); await p.waitForSelector('dialog.ui-export[open]', {timeout: 10000});
-            const fm = await p.$$eval('dialog.ui-export[open] .ui-export-fmt', b => b.map(x => x.dataset.fmt)); assert.deepStrictEqual(fm, ['pdf', 'print', 'file']);
+            // la fenêtre d'export commune : tous les formats d'un document, ⚙ les blocs choisis, 📤 vers un outil de l'app
+            const fm = await p.$$eval('dialog.ui-export[open] .ui-export-fmt', b => b.map(x => x.dataset.fmt)); assert.deepStrictEqual(fm, ['pdf', 'print', 'html', 'md', 'docx', 'odt', 'rtf', 'txt', 'tex', 'json', 'epub', 'csv', 'xlsx']);
+            await p.evaluate(() => { window.__blobs = []; const o = URL.createObjectURL; URL.createObjectURL = b => { window.__blobs.push(b); return o.call(URL, b); }; });
+            await p.click('dialog.ui-export[open] .ui-export-fmt[data-fmt="md"]');
+            await p.click('dialog.ui-export[open] details.ui-xp summary');
+            const parts = await p.$$eval('dialog.ui-export[open] [data-xp-key]', l => l.map(x => x.dataset.xpKey)); assert.ok(parts.includes('journal') && parts.includes('negatives'), parts.join());
+            await p.uncheck('dialog.ui-export[open] [data-xp-on="negatives"]');
+            await p.click('dialog.ui-export[open] [data-ui-go]'); await p.waitForFunction(() => window.__blobs.length >= 1, null, {timeout: 10000});
+            const md = await p.evaluate(() => window.__blobs.at(-1).text());
+            assert.match(md, /Où Pierre s’est-il marié/); assert.match(md, /Chronologie des pistes/); assert.ok(!/Recherches sans résultat/.test(md), 'bloc décoché absent');
+            await p.click('[data-enq-export]'); await p.waitForSelector('dialog.ui-export[open]', {timeout: 10000});
+            assert.equal(await p.isChecked('dialog.ui-export[open] [data-xp-on="negatives"]'), false, 'choix retenu');
+            await p.click('dialog.ui-export[open] .ui-export-fmt[data-fmt="csv"]'); await p.click('dialog.ui-export[open] [data-ui-go]'); await p.waitForFunction(() => window.__blobs.length >= 2, null, {timeout: 10000});
+            assert.match(await p.evaluate(() => window.__blobs.at(-1).text()), /Registre de Tulle n° 9/);
+            await p.click('[data-enq-export]'); await p.waitForSelector('dialog.ui-export[open] [data-xp-tool="textdoc"]', {timeout: 10000});
+            await p.click('dialog.ui-export[open] [data-xp-tool="textdoc"]'); await p.waitForSelector('dialog.wp-dlg[open]', {timeout: 20000}); await sleep(300);
+            assert.match(await p.$eval('dialog.wp-dlg[open]', d => d.textContent), /Où Pierre s’est-il marié/);
             await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await sleep(300);
         });
         await t('dossier de pièces supprimé tout de suite, « ↶ Annuler » le remet avec son média ; média retiré + ↶', async () => {

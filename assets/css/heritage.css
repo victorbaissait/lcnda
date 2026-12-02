@@ -1212,15 +1212,33 @@ mark.h-htr-unsure.is-fixed{background:transparent;box-shadow:inset 0 -2px #2e854
 .h-rc-drop { display:flex; flex-direction:column; gap:8px; padding:18px; border:2px dashed rgba(127,127,127,.5); text-align:center; margin-bottom:12px; cursor:pointer; }
 .h-rc-modes { border:1px solid rgba(127,127,127,.35); padding:8px 12px; margin:10px 0; display:flex; flex-direction:column; gap:6px; }
 .h-rc-modes .checkbox-line { align-items:center; flex-wrap:wrap; gap:6px; }
-.h-rc-cmpsel { max-width:520px; }
-.h-rc-cmp { display:flex; flex-direction:column; gap:6px; max-height:70vh; overflow:auto; }
-.h-rc-cmprow { display:grid; grid-template-columns:minmax(120px, 200px) 1fr 1fr; gap:10px; align-items:center; padding:6px 0; border-bottom:1px solid rgba(127,127,127,.2); }
-.h-rc-cmpcell { display:flex; flex-direction:column; align-items:center; gap:4px; padding:4px; border:2px solid transparent; background:transparent; color:inherit; font:inherit; cursor:pointer; }
+.h-rc-cmptools { justify-content:flex-start; align-items:center; margin:8px 0 10px; }
+/* ⇄ Comparer les versions : une colonne par version (2 à 6) ; trop large → défile de côté ; 600 px et moins : une version à la fois (‹ ›) */
+.h-rc-cmpscroll { overflow-x:auto; max-height:75vh; overflow-y:auto; }
+.h-rc-cmp { display:flex; flex-direction:column; gap:6px; min-width:min-content; }
+.h-rc-cmprow { display:grid; grid-template-columns:minmax(120px, 180px) repeat(var(--cmp-n, 2), minmax(190px, 1fr)); gap:10px; align-items:center; padding:6px 0; border-bottom:1px solid rgba(127,127,127,.2); }
+.h-rc-cmprow.is-head { align-items:start; position:sticky; top:0; z-index:1; background:var(--panel, #fff); }
+.h-rc-cmphead { display:flex; flex-direction:column; gap:6px; min-width:0; }
+.h-rc-cmphead select { width:100%; }
+.h-rc-cmphead .button { white-space:normal; text-align:center; }
+.h-rc-cmpnav { display:none; align-items:center; justify-content:space-between; gap:8px; }
+.h-rc-cmppage { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.h-rc-cmpkept { font-size:12px; }
+.h-rc-cmpcell { display:flex; flex-direction:column; align-items:center; gap:6px; padding:4px; border:2px solid transparent; min-width:0; }
 .h-rc-cmpcell img { max-height:200px; max-width:100%; object-fit:contain; background:#f1efe9; }
 .h-rc-cmpcell.is-best { border-color:var(--blue); }
-.h-rc-cmpcell.is-best span { color:var(--blue); font-weight:700; }
 .h-rc-cmpcell.is-shown { border-color:rgba(127,127,127,.45); border-style:dashed; }
-.h-rc-cmpcell.is-empty { color:var(--muted); font-size:13px; cursor:default; }
+.h-rc-cmpcell.is-empty { justify-content:center; min-height:120px; color:var(--muted); font-size:13px; text-align:center; border:2px dashed rgba(127,127,127,.4); background:rgba(127,127,127,.06); }
+.h-rc-cmpnone { font-size:22px; opacity:.6; }
+@media (max-width:600px) {
+    .h-rc-cmpscroll { overflow-x:visible; max-height:none; }
+    .h-rc-cmp { min-width:0; }
+    .h-rc-cmprow { grid-template-columns:minmax(0, 1fr); }
+    .h-rc-cmprow.is-head .h-rc-cmppage { display:none; }
+    .h-rc-cmpnav { display:flex; }
+    .h-rc-cmp[data-at="0"] [data-col]:not([data-col="0"]), .h-rc-cmp[data-at="1"] [data-col]:not([data-col="1"]), .h-rc-cmp[data-at="2"] [data-col]:not([data-col="2"]),
+    .h-rc-cmp[data-at="3"] [data-col]:not([data-col="3"]), .h-rc-cmp[data-at="4"] [data-col]:not([data-col="4"]), .h-rc-cmp[data-at="5"] [data-col]:not([data-col="5"]) { display:none; }
+}
 .h-rc-vstrip { display:flex; flex-wrap:wrap; gap:8px; }
 .h-rc-vstrip .h-rc-thumb { width:78px; }
 .h-rc-results { max-height:220px; overflow:auto; display:flex; flex-direction:column; gap:2px; margin:6px 0 10px; padding:6px; border:1px solid rgba(127,127,127,.3); }
@@ -5613,6 +5631,8 @@ dialog.modal.h-lot > .modal-actions { position:sticky; bottom:0; z-index:5; back
 :root[data-theme="dark"] .h-rc-tray{border:1px solid #4c4c4c}
 :root[data-theme="dark"] .h-rc-figure img{background:#212121}
 :root[data-theme="dark"] .h-rc-cmpcell img{background:#2e2c24}
+:root[data-theme="dark"] .h-rc-cmprow.is-head{background:var(--panel, #1e1e1e)}
+:root[data-theme="dark"] .h-rc-cmpcell.is-empty{border-color:#555;background:rgba(255,255,255,.04)}
 :root[data-theme="dark"] .h-mt-clip{color:#f0f0f0}
 :root[data-theme="dark"] .h-as-pick img{background:#292929}
 :root[data-theme="dark"] .h-atw-big.is-break{color:#afdeb9}

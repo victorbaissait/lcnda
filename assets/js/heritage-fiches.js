@@ -476,9 +476,20 @@
         const container = '<?xml version="1.0" encoding="UTF-8"?>\n<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>';
         return Z([{name: 'mimetype', data: 'application/epub+zip', store: true}, {name: 'META-INF/container.xml', data: container}, {name: 'OEBPS/content.opf', data: opf}, {name: 'OEBPS/nav.xhtml', data: nav}, {name: 'OEBPS/fiche.xhtml', data: page}, ...imgs.map(im => ({name: `OEBPS/${im.file}`, data: im.u8, store: true}))], 'application/epub+zip');
     }
+    /** ⤓ Tous les formats (la fenêtre d'export commune, app-fiche-exports.js) : ⚙ les blocs choisis, dans l'ordre ; 📤 vers un outil de l'app */
+    function exportAll() {
+        const c = cur; if (!c || !UIx().openExportDialog) return;
+        const kOf = (b, i) => String(b.id || 'b' + i), byKey = new Map(c.blocks.map((b, i) => [kOf(b, i), b]));
+        const pick = sel => ({...c, blocks: sel.isDefault ? c.blocks : sel.keys.map(k => byKey.get(k)).filter(Boolean)});
+        const bodyOf = h => (/<body[^>]*>([\s\S]*)<\/body>/i.exec(h) || [, h])[1], cssOf = h => ((/<style>([\s\S]*?)<\/style>/i.exec(h) || [, ''])[1]).replace(/body\{[^}]*\}/, '');
+        const rowsOf = cc => { const r = [[i18n('Bloc'), i18n('Texte')]]; cc.blocks.forEach(b => r.push([titleOf(b), String(sheetMarkdown({...cc, title: '', subtitle: '', icon: '', blocks: [b]})).replace(/^#.*\n+/gm, '').trim()])); return r; };
+        return UIx().openExportDialog({title: c.title, defaultName: c.title, quality: false, info: i18n('Les blocs d’écran de l’app (widgets, diagrammes…) restent à voir dans LCNDA.'), formats: [],
+            content: {key: 'fiche-thematique-' + c.id, rows: true, parts: c.blocks.map((b, i) => ({key: kOf(b, i), label: titleOf(b) || i18n('Bloc {n}', {n: String(i + 1)})})),
+                get: async sel => { const cc = pick(sel), h = sheetHtml(cc); return {title: c.title, html: bodyOf(h), css: cssOf(h), md: sheetMarkdown(cc), rows: rowsOf(cc), json: {format: 'lcnda-fiche', version: 1, exported: new Date().toISOString(), fiche: cc}}; }}});
+    }
     function exportMenu(anchor) {
         const c = cur, base = A().safeExportFilename ? A().safeExportFilename(c.title, 'fiche') : 'fiche';
-        const items = [{icon: '📝', label: i18n('Markdown (.md)'), run: () => { download(sheetMarkdown(c), `${base}.md`, 'text/markdown;charset=utf-8'); toast(i18n('Fiche exportée en Markdown.'), 'success'); }},
+        const items = [{icon: '⤓', label: i18n('Tous les formats… (choisir les blocs, envoyer dans un outil)'), run: () => exportAll()}, '-', {icon: '📝', label: i18n('Markdown (.md)'), run: () => { download(sheetMarkdown(c), `${base}.md`, 'text/markdown;charset=utf-8'); toast(i18n('Fiche exportée en Markdown.'), 'success'); }},
             {icon: '🌐', label: i18n('Page web (.html)'), run: () => { download(sheetHtml(c), `${base}.html`, 'text/html;charset=utf-8'); toast(i18n('Fiche exportée en page web.'), 'success'); }},
             ...(window.LCNDA_TEXT?.fromMarkdown ? (() => { // les formats du traitement de texte (app-texte-formats.js), à partir du Markdown de la fiche
                 const TX = window.LCNDA_TEXT, doc = () => { const r = TX.fromMarkdown(sheetMarkdown(c)); return r?.doc || r; };

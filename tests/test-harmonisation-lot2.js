@@ -90,7 +90,9 @@ const EXPORTS = ['heritage-periodicals', 'app-paniers', 'heritage-records', 'her
             await page.evaluate(() => { window.__exp = window.LCNDA_UI.exportRows({title: 'Essai', name: 'essai MAZAUD', rows: () => [['Nom', 'Note'], ['MAZAUD', '=1+1']], all: () => [['Nom', 'Note'], ['MAZAUD', '=1+1'], ['LACOMBE', 'x'], ['DURAND', 'y']]}); });
             await page.waitForSelector('dialog.ui-export[open]');
             const fm = await page.$$eval('dialog.ui-export .ui-export-fmt', l => l.map(x => x.dataset.fmt));
-            assert.deepEqual(fm, ['csv', 'sheet', 'xlsx']);
+            assert.deepEqual(fm, ['csv', 'sheet', 'xlsx', 'pdf', 'print', 'html', 'md', 'docx', 'odt', 'rtf', 'txt', 'tex', 'json', 'epub'], 'ses formats d’abord, puis ceux d’un document (la fenêtre commune)');
+            assert.deepEqual(await page.$$eval('dialog.ui-export [data-xp-key] > label > span', l => l.map(x => x.textContent.trim())), ['Nom', 'Note'], '⚙ une case par colonne');
+            assert.ok(await page.$('dialog.ui-export [data-xp-tool="sheet"]'), '📤 vers le Tableur');
             assert.match(await page.$eval('dialog.ui-export', d => d.innerText), /Toute la liste/);
             assert.equal(await page.inputValue('dialog.ui-export [data-ui-name]'), 'essai-mazaud');
             await page.selectOption('dialog.ui-export [data-ui-fsel="what"]', 'all');

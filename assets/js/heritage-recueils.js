@@ -4,7 +4,7 @@
  *  - Pages : mosaïque ou tableau, glisser pour réordonner, photos « à ranger » ;
  *  - une page : grande image, toutes ses photos (versions, détails), « garder celle-ci », retouche / rotation (visionneuse),
  *    comparaison côte à côte, transcription enregistrée au fil de la frappe ;
- *  - Versions : chaque campagne de photos coexiste ; « comparer deux versions » pour choisir page par page la meilleure ;
+ *  - Versions : chaque campagne de photos coexiste ; « comparer les versions » (2 à 6 côte à côte) pour choisir page par page la meilleure ;
  *  - Rattachements : tout ou partie du recueil à une fiche, un village, une enquête, un projet de l'Atelier, une battue ;
  *  - Résumé : des blocs à choisir et ranger (comme des widgets).
  * Chargé après app.js et les autres heritage-*.js (window.LCNDA_APP, window.LCNDA_EXT).
@@ -27,7 +27,7 @@
     const isCurrent = token => token === S().workspaceToken && S().module === 'listes' && S().listType === 'recueils';
     const plural = (n, one, many) => (window.LCNDA_I18N && window.LCNDA_I18N.lang !== 'fr' ? window.LCNDA_I18N.plural(n, one, many) : `${Number(n || 0).toLocaleString('fr-FR')} ${n > 1 ? many : one}`);
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
-    const st = () => (S().hRecueil ||= {id: 0, tab: 'summary', page: 0, view: 'grid', q: '', image: 0, compare: 0, cmpA: 0, cmpB: 0});
+    const st = () => (S().hRecueil ||= {id: 0, tab: 'summary', page: 0, view: 'grid', q: '', image: 0, compare: 0, cmpA: 0, cmpB: 0, cmpV: null, cmpAt: 0});
     let bust = Date.now();
     const thumbUrl = i => i ? `media/${encodeURIComponent(i.thumbnail || i.filename)}?v=${bust}` : '';
     const fullUrl = i => i ? `media/${encodeURIComponent(i.filename)}?v=${bust}` : '';
@@ -675,13 +675,8 @@
     /* ─── Versions ─── */
     function paintVersions(body) {
         const s = st();
-        const a = versionById(s.cmpA) || D.versions[0], b = versionById(s.cmpB) || D.versions[1];
         body.innerHTML = `<div class="h-cfg-explain">${i18n('Une <b>version</b> est une série de photos du même document : celles prises il y a dix ans, celles de ta prochaine visite… Elles coexistent. Pour chaque page, tu choisis l’image à garder (⭐) : c’est « la meilleure version », faite du meilleur de chacune. Une photo peut aussi être un <b>détail</b> (zoom) d’une page.')}</div>
-            ${D.versions.length > 1 ? `<section class="maintenance-panel"><h3>⇄ Comparer deux versions <small class="muted">et choisir, page par page, l’image à garder</small></h3>
-                <div class="form-grid h-rc-cmpsel"><label>À gauche<select data-rc-cmp="A">${D.versions.map(v => `<option value="${v.id}" ${v.id === a.id ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select></label><label>À droite<select data-rc-cmp="B">${D.versions.map(v => `<option value="${v.id}" ${v.id === b.id ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select></label></div>
-                <div class="h-rc-cmp">${D.pages.map(p => { const imgs = pageImages(p.id), ia = imgs.find(i => i.version_id === a.id && i.role === 'page'), ib = imgs.find(i => i.version_id === b.id && i.role === 'page');
-                    const cell = i => i ? `<button type="button" class="h-rc-cmpcell ${i.id === p.best_image_id ? 'is-best' : i.id === p.shown_image_id ? 'is-shown' : ''}" data-rc-keep="${p.id}:${i.id}" title="${i.id === p.best_image_id ? 'Image retenue' : 'Garder celle-ci pour la page'}"><img src="${esc(thumbUrl(i))}" alt="" loading="lazy"><span>${i.id === p.best_image_id ? '⭐ retenue' : i.id === p.shown_image_id ? `${i18n('☆ garder')} <small>${i18n('(montrée pour l’instant)')}</small>` : '☆ garder'}</span></button>` : '<span class="h-rc-cmpcell is-empty">pas de photo</span>';
-                    return `<div class="h-rc-cmprow"><button type="button" class="table-link" data-rc-open="${p.id}">${esc(pageName(p))}</button>${cell(ia)}${cell(ib)}</div>`; }).join('')}</div></section>` : ''}
+            ${D.versions.length > 1 ? compareHtml() : ''}
             ${D.versions.map((v, k) => { const imgs = D.images.filter(i => i.version_id === v.id); const covered = new Set(imgs.filter(i => i.page_id && i.role === 'page').map(i => i.page_id)).size;
                 return `<section class="maintenance-panel h-rc-version" data-rc-v="${v.id}"><div class="h-cfg-head"><h3>🗂️ ${esc(v.name)} <small class="muted">${esc(v.date_text || '')} · ${plural(imgs.length, 'photo', 'photos')} · ${plural(covered, 'page', 'pages')} sur ${D.pages.length}</small></h3>
                     <span class="h-cfg-actions"><button type="button" class="icon-button" data-rc-vmove="-1" ${k ? '' : 'disabled'} title="Monter">↑</button><button type="button" class="icon-button" data-rc-vmove="1" ${k < D.versions.length - 1 ? '' : 'disabled'} title="Descendre">↓</button>
@@ -689,8 +684,7 @@
                     ${v.notes ? `<p class="muted">${nl(v.notes)}</p>` : ''}
                     <div class="h-rc-vstrip">${imgs.map(i => { const p = pageById(i.page_id); return `<button type="button" class="h-rc-thumb" ${p ? `data-rc-open="${p.id}" data-rc-image="${i.id}"` : `data-rc-zoomv="${i.id}"`} title="${p ? esc(pageName(p)) : 'À ranger'}"><img src="${esc(thumbUrl(i))}" alt="" loading="lazy"><small>${p ? (i.role === 'detail' ? '🔍 ' : '') + 'p. ' + p.num : '🧺 à ranger'}</small>${p && i.id === p.shown_image_id ? '<b>⭐</b>' : ''}</button>`; }).join('') || '<span class="empty-line"><span class="empty-line-ico" aria-hidden="true">🖼️</span><span class="empty-line-text">Pas encore de photo.</span></span>'}</div></section>`; }).join('')}
             <button type="button" class="button secondary" data-rc-vnew>＋ Nouvelle série de photos</button>`;
-        body.querySelectorAll('[data-rc-cmp]').forEach(sel => sel.addEventListener('change', () => { s['cmp' + sel.dataset.rcCmp] = Number(sel.value); paintVersions(body); }));
-        body.querySelectorAll('[data-rc-keep]').forEach(btn => btn.addEventListener('click', () => { const [pid, iid] = btn.dataset.rcKeep.split(':').map(Number); run('save_recueil_page', {id: pid, best_image_id: iid}); }));
+        bindCompare(body);
         body.querySelectorAll('[data-rc-open]').forEach(btn => btn.addEventListener('click', () => { s.tab = 'pages'; s.page = Number(btn.dataset.rcOpen); s.image = Number(btn.dataset.rcImage || 0); paint(); }));
         body.querySelectorAll('[data-rc-zoomv]').forEach(btn => btn.addEventListener('click', () => { s.tab = 'pages'; s.page = 0; paint(); }));
         body.querySelectorAll('[data-rc-v]').forEach(sec => {
@@ -701,6 +695,62 @@
             sec.querySelector('[data-rc-vdel]')?.addEventListener('click', async () => { if (await A().confirmBox(i18n('Supprimer la version « {nm} » ?', {nm: v.name}) + '\n\n' + i18n('Ses photos quittent le recueil (elles restent dans Médias). Les pages et leurs transcriptions restent.'), {title: 'Supprimer la version', okLabel: 'Supprimer la version'})) run('delete_recueil_version', {id: v.id}, 'Version supprimée.'); });
         });
         body.querySelector('[data-rc-vnew]').addEventListener('click', () => versionDialog(null));
+    }
+    /* ⇄ Comparer les versions : 2 à 6 colonnes (une par version), page par page « ⭐ Garder celle-ci », ou une version pour toutes les pages ; ↶ Annuler */
+    const CMP_MAX = 6;
+    function cmpVersions() {
+        const s = st(), ids = D.versions.map(v => v.id);
+        let l = (Array.isArray(s.cmpV) ? s.cmpV : [s.cmpA, s.cmpB]).map(Number).filter((id, i, a) => ids.includes(id) && a.indexOf(id) === i);
+        for (const id of ids) { if (l.length >= 2) break; if (!l.includes(id)) l.push(id); }
+        s.cmpV = l.slice(0, CMP_MAX); s.cmpAt = Math.min(Math.max(0, Number(s.cmpAt) || 0), s.cmpV.length - 1);
+        return s.cmpV.map(versionById);
+    }
+    const pageImgOf = (p, v) => pageImages(p.id).find(i => i.version_id === v.id && i.role === 'page') || null;
+    function compareHtml() {
+        const s = st(), vs = cmpVersions(), n = vs.length;
+        const head = vs.map((v, k) => `<div class="h-rc-cmphead" data-col="${k}">
+                <div class="h-rc-cmpnav"><button type="button" class="icon-button small" data-rc-cmpat="-1" ${s.cmpAt > 0 ? '' : 'disabled'} title="${esc(i18n('Version précédente'))}" aria-label="${esc(i18n('Version précédente'))}">‹</button><small>${k + 1} / ${n}</small><button type="button" class="icon-button small" data-rc-cmpat="1" ${s.cmpAt < n - 1 ? '' : 'disabled'} title="${esc(i18n('Version suivante'))}" aria-label="${esc(i18n('Version suivante'))}">›</button></div>
+                <select data-rc-cmpv="${k}" aria-label="${esc(i18n('Version de la colonne {n}', {n: k + 1}))}">${D.versions.map(x => `<option value="${x.id}" ${x.id === v.id ? 'selected' : ''} ${x.id !== v.id && s.cmpV.includes(x.id) ? 'disabled' : ''}>${esc(x.name)}</option>`).join('')}</select>
+                <span class="inline-actions"><button type="button" class="icon-button small" data-rc-cmpmove="${k}:-1" ${k ? '' : 'disabled'} title="${esc(i18n('Colonne vers la gauche'))}" aria-label="${esc(i18n('Colonne vers la gauche'))}">◀</button><button type="button" class="icon-button small" data-rc-cmpmove="${k}:1" ${k < n - 1 ? '' : 'disabled'} title="${esc(i18n('Colonne vers la droite'))}" aria-label="${esc(i18n('Colonne vers la droite'))}">▶</button>${n > 2 ? `<button type="button" class="icon-button small" data-rc-cmpdel="${k}" title="${esc(i18n('Retirer cette colonne'))}" aria-label="${esc(i18n('Retirer cette colonne'))}">×</button>` : ''}</span>
+                <button type="button" class="button small secondary" data-rc-keepall="${v.id}">${esc(i18n('⭐ Garder cette version pour toutes les pages où elle existe'))}</button></div>`).join('');
+        const rows = D.pages.map(p => { const best = imgById(p.best_image_id), shown = imgById(p.shown_image_id), kv = versionById((best || shown)?.version_id);
+            const sum = best ? `⭐ ${esc(kv?.name || '')}` : shown ? `<span class="muted">${esc(i18n('auto : {v}', {v: kv?.name || ''}))}</span>` : `<span class="muted">${esc(i18n('pas de photo'))}</span>`;
+            const cell = (v, k) => { const i = pageImgOf(p, v);
+                if (!i) return `<div class="h-rc-cmpcell is-empty" data-col="${k}"><span class="h-rc-cmpnone" aria-hidden="true">🚫</span><span>${esc(i18n('Pas de photo de cette page dans « {v} »', {v: v.name}))}</span></div>`;
+                const isBest = i.id === p.best_image_id;
+                return `<div class="h-rc-cmpcell ${isBest ? 'is-best' : i.id === p.shown_image_id ? 'is-shown' : ''}" data-col="${k}"><img src="${esc(thumbUrl(i))}" alt="${esc(pageName(p) + ' — ' + v.name)}" loading="lazy">
+                    <button type="button" class="button small ${isBest ? '' : 'secondary'}" data-rc-keep="${p.id}:${i.id}" aria-pressed="${isBest}">${isBest ? esc(i18n('⭐ Gardée')) : esc(i18n('⭐ Garder celle-ci'))}</button></div>`; };
+            return `<div class="h-rc-cmprow" data-rc-cmprow="${p.id}"><div class="h-rc-cmppage"><button type="button" class="table-link" data-rc-open="${p.id}">${esc(pageName(p))}</button><small class="h-rc-cmpkept">${sum}</small></div>${vs.map(cell).join('')}</div>`; }).join('');
+        return `<section class="maintenance-panel h-rc-cmpbox"><h3>⇄ ${esc(i18n('Comparer les versions'))} <small class="muted">${esc(i18n('et choisir, page par page, l’image à garder'))}</small></h3>
+            <div class="page-actions h-rc-cmptools">${n < Math.min(CMP_MAX, D.versions.length) ? `<button type="button" class="button small secondary" data-rc-cmpadd>${esc(i18n('＋ Ajouter une version'))}</button>` : ''}<small class="muted">${esc(i18n('{n} versions côte à côte (6 au plus)', {n}))}</small></div>
+            <div class="h-rc-cmpscroll"><div class="h-rc-cmp" data-at="${s.cmpAt}" style="--cmp-n:${n}"><div class="h-rc-cmprow is-head"><div class="h-rc-cmppage"></div>${head}</div>${rows}</div></div></section>`;
+    }
+    function bindCompare(body) {
+        const s = st(), box = body.querySelector('.h-rc-cmpbox'); if (!box) return;
+        const again = () => paintVersions(body);
+        box.querySelector('[data-rc-cmpadd]')?.addEventListener('click', () => { const nx = D.versions.find(v => !s.cmpV.includes(v.id)); if (nx) { s.cmpV.push(nx.id); s.cmpAt = s.cmpV.length - 1; } again(); });
+        box.querySelectorAll('[data-rc-cmpv]').forEach(sel => sel.addEventListener('change', () => { s.cmpV[Number(sel.dataset.rcCmpv)] = Number(sel.value); again(); }));
+        box.querySelectorAll('[data-rc-cmpdel]').forEach(b => b.addEventListener('click', () => { s.cmpV.splice(Number(b.dataset.rcCmpdel), 1); again(); }));
+        box.querySelectorAll('[data-rc-cmpmove]').forEach(b => b.addEventListener('click', () => { const [k, d] = b.dataset.rcCmpmove.split(':').map(Number), j = k + d; if (j < 0 || j >= s.cmpV.length) return;
+            [s.cmpV[k], s.cmpV[j]] = [s.cmpV[j], s.cmpV[k]]; if (s.cmpAt === k) s.cmpAt = j; again(); box.isConnected || body.querySelector(`[data-rc-cmpmove="${j}:${d}"]`)?.focus(); }));
+        box.querySelectorAll('[data-rc-cmpat]').forEach(b => b.addEventListener('click', () => { s.cmpAt += Number(b.dataset.rcCmpat); again(); body.querySelector(`.h-rc-cmphead[data-col="${s.cmpAt}"] [data-rc-cmpat="${b.dataset.rcCmpat}"]:not([disabled])`)?.focus(); }));
+        // 390 px : une version à la fois, on glisse du doigt pour passer à la suivante
+        const grid = box.querySelector('.h-rc-cmp'); let x0 = null;
+        grid.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, {passive: true});
+        grid.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) < 50 || !matchMedia('(max-width: 600px)').matches) return;
+            const at = s.cmpAt + (dx < 0 ? 1 : -1); if (at >= 0 && at < s.cmpV.length) { s.cmpAt = at; again(); } });
+        // ⭐ choisir, puis ↶ Annuler (remet l'image d'avant de chaque page touchée)
+        const keep = async (changes, msg) => {
+            changes = changes.filter(c => c.to !== c.from); if (!changes.length) return toast(i18n('Rien à changer.'));
+            try { for (const c of changes) await post('save_recueil_page', {id: c.id, best_image_id: c.to}); } catch (e) { toast(e.message, 'error'); }
+            await reload();
+            A().undoToast(msg, {undo: async () => { for (const c of changes) await post('save_recueil_page', {id: c.id, best_image_id: c.from || 0}); await reload(); }});
+        };
+        box.querySelectorAll('[data-rc-keep]').forEach(b => b.addEventListener('click', () => { const [pid, iid] = b.dataset.rcKeep.split(':').map(Number), p = pageById(pid);
+            keep([{id: pid, from: p.best_image_id || 0, to: iid}], i18n('Image gardée pour {p}.', {p: pageName(p)})); }));
+        box.querySelectorAll('[data-rc-keepall]').forEach(b => b.addEventListener('click', () => { const v = versionById(b.dataset.rcKeepall);
+            const ch = D.pages.map(p => ({p, i: pageImgOf(p, v)})).filter(x => x.i).map(({p, i}) => ({id: p.id, from: p.best_image_id || 0, to: i.id}));
+            keep(ch, i18n('« {v} » gardée pour {pages}.', {v: v.name, pages: plural(ch.filter(c => c.to !== c.from).length, 'page', 'pages')})); }));
     }
     function versionDialog(v) {
         dialog({eyebrow: 'RECUEIL', title: v ? 'Version' : 'Nouvelle série de photos', submitLabel: 'Enregistrer',
