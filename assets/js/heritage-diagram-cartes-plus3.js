@@ -18,7 +18,7 @@
     'use strict';
     const P2 = window.LCNDA_EXT?.diagramCartesPlus2; if (!P2) return;
     const {T, esc, num, clamp, r1, r2, rows, str, C, pl, tip, opt, optN, siecle, bases, frame, locate, missing, emptyMsg, pane, bindGo, sel, val, startId, personField, pickedId, pickerPut,
-        placesOf, keepUnplaced, get, mapOpts, COMMON, REC, i18n, ext, GC, DR, color, resolve: resolve2, afterDraw} = P2.H;
+        placesOf, keepUnplaced, get, mapOpts, COMMON, REC, i18n, ext, GC, DR, color, fold, A, resolve: resolve2, afterDraw} = P2.H;
     const K = DR.KINDS;
     const NF = new Intl.NumberFormat('fr-FR', {maximumFractionDigits: 0}), NF3 = new Intl.NumberFormat('fr-FR', {maximumSignificantDigits: 3});
     const nInt = n => NF.format(Math.round(Number(n) || 0)), nRate = n => NF3.format(Number(n) || 0);
@@ -367,9 +367,13 @@
         return {h: y, svg, legend: [], geo: F.geo, desc: i18n('Carte à deux chiffres : {a} et {b}, {n}.', {a: wA.toLowerCase(), b: wB.toLowerCase(), n: pl(zones.length, 'zone')})};
     }
 
-    /* ═════════ ▦ Carte en grille ═════════ */
-    // un carré par département de France métropolitaine (96) : [colonne, ligne], à peu près à sa place (calculé une fois d'après le
-    // centre de chaque département, sans deux carrés au même endroit) ; la Corse en bas à droite
+    /* ═════════ 🔲 Carte en grille : grilles toutes faites, carrés ou alvéoles, « Ma propre grille » ═════════
+     * Une grille = des cases [colonne, ligne] par code de zone. Les grilles « calculées » l'ont été une fois (scripts : rien en ligne),
+     * d'après le centre de chaque zone sur son fond de carte : chaque zone prend la case libre la plus proche de sa place (affectation
+     * au plus court, sans deux zones dans la même case). Alvéoles (hexagones pointe en haut) : une rangée sur deux décalée d'une
+     * demi-alvéole ; les grilles sans alvéoles faites exprès reprennent les cases de la grille de carrés (une note le dit).
+     * Une ville, une zone : rattachée par son lieu (polygone du fond de carte, ou numéro du département donné par la base). */
+    // 96 départements de France métropolitaine (calculé, la Corse en bas à droite)
     const GRID_DEP = {'62': [5, 0], '80': [6, 0], '59': [7, 0], '14': [3, 1], '76': [4, 1], '60': [5, 1], '95': [6, 1], '02': [7, 1], '08': [8, 1], '50': [2, 2], '61': [3, 2], '27': [4, 2], '78': [5, 2], '75': [6, 2], '93': [7, 2], '51': [8, 2], '55': [9, 2], '57': [10, 2],
         '29': [0, 3], '22': [1, 3], '35': [2, 3], '53': [3, 3], '28': [4, 3], '92': [5, 3], '94': [6, 3], '77': [7, 3], '10': [8, 3], '54': [9, 3], '88': [10, 3], '67': [11, 3],
         '56': [1, 4], '44': [2, 4], '49': [3, 4], '72': [4, 4], '91': [5, 4], '45': [6, 4], '89': [7, 4], '52': [8, 4], '70': [9, 4], '90': [10, 4], '68': [11, 4],
@@ -379,43 +383,308 @@
         '33': [3, 8], '24': [4, 8], '46': [5, 8], '15': [6, 8], '43': [7, 8], '07': [8, 8], '26': [9, 8], '05': [10, 8],
         '40': [3, 9], '47': [4, 9], '82': [5, 9], '12': [6, 9], '48': [7, 9], '30': [8, 9], '84': [9, 9], '04': [10, 9], '06': [11, 9],
         '64': [3, 10], '32': [4, 10], '31': [5, 10], '81': [6, 10], '34': [7, 10], '13': [8, 10], '83': [9, 10], '65': [4, 11], '09': [5, 11], '11': [6, 11], '66': [7, 11], '2B': [11, 11], '2A': [11, 12]};
-    // un carré par pays d'Europe (codes ISO à deux lettres, ceux du fond monde-50m)
+    // pays d'Europe (codes ISO du fond monde-50m)
     const GRID_EU = {IS: [0, 0], NO: [3, 0], SE: [4, 0], FI: [5, 0], IE: [0, 1], GB: [1, 1], DK: [3, 1], EE: [5, 1], RU: [6, 1], NL: [2, 2], DE: [3, 2], PL: [4, 2], LV: [5, 2],
         BE: [2, 3], CZ: [3, 3], SK: [4, 3], LT: [5, 3], BY: [6, 3], FR: [1, 4], LU: [2, 4], AT: [3, 4], HU: [4, 4], RO: [5, 4], UA: [6, 4], PT: [0, 5], ES: [1, 5], CH: [2, 5], SI: [3, 5], HR: [4, 5], RS: [5, 5], MD: [6, 5],
         IT: [2, 6], BA: [3, 6], ME: [4, 6], XK: [5, 6], BG: [6, 6], TR: [7, 6], MT: [2, 7], AL: [4, 7], MK: [5, 7], GR: [6, 7], CY: [7, 7]};
+    // les 50 États et Washington DC : la grille en carrés bien connue (Alaska en haut à gauche, Hawaï en bas à gauche)
+    const US_SQ = {AK: [0, 0], ME: [11, 0], VT: [10, 1], NH: [11, 1], WA: [1, 2], ID: [2, 2], MT: [3, 2], ND: [4, 2], MN: [5, 2], IL: [6, 2], WI: [7, 2], MI: [8, 2], NY: [9, 2], RI: [10, 2], MA: [11, 2],
+        OR: [1, 3], NV: [2, 3], WY: [3, 3], SD: [4, 3], IA: [5, 3], IN: [6, 3], OH: [7, 3], PA: [8, 3], NJ: [9, 3], CT: [10, 3], CA: [1, 4], UT: [2, 4], CO: [3, 4], NE: [4, 4], MO: [5, 4], KY: [6, 4], WV: [7, 4], VA: [8, 4], MD: [9, 4], DE: [10, 4],
+        AZ: [2, 5], NM: [3, 5], KS: [4, 5], AR: [5, 5], TN: [6, 5], NC: [7, 5], SC: [8, 5], DC: [9, 5], OK: [4, 6], LA: [5, 6], MS: [6, 6], AL: [7, 6], GA: [8, 6], HI: [0, 7], TX: [4, 7], FL: [9, 7]};
+    const CA_SQ = {YT: [0, 0], NT: [1, 0], NU: [2, 0], BC: [0, 1], AB: [1, 1], SK: [2, 1], MB: [3, 1], ON: [4, 1], QC: [5, 1], NL: [6, 1], NB: [5, 2], PE: [6, 2], NS: [7, 2]};
+    const DE_SQ = {SH: [1, 0], HH: [2, 0], MV: [3, 0], HB: [0, 1], NI: [1, 1], ST: [2, 1], BE: [3, 1], BB: [4, 1], NW: [0, 2], HE: [1, 2], TH: [2, 2], SN: [3, 2], RP: [0, 3], BW: [1, 3], BY: [2, 3], SL: [0, 4]};
+    const UK_SQ = {SCT: [1, 0], NIR: [0, 1], ENG: [1, 1], WLS: [0, 2]};
+    // calculées une fois d'après le centre de chaque zone (régions : l'outre-mer sur une rangée à part ; Espagne : Canaries, Ceuta et Melilla en bas) ;
+    // alvéoles du monde, des départements et de l'Europe : calculées de même sur un réseau d'alvéoles
+    const REG_SQ = {IDF: [2, 1], CVL: [1, 2], BFC: [2, 2], NOR: [1, 0], HDF: [2, 0], GES: [3, 1], PDL: [1, 1], BRE: [0, 1], NAQ: [1, 3], OCC: [2, 3], ARA: [3, 2], PAC: [3, 3], COR: [4, 4], GUA: [0, 6], MTQ: [1, 6], GUF: [2, 6], REU: [3, 6], MAY: [4, 6]};
+    const IT_SQ = {VDA: [0, 0], PIE: [0, 1], LOM: [2, 1], TAA: [3, 0], LIG: [0, 2], EMR: [2, 2], MAR: [4, 2], VEN: [3, 1], FVG: [4, 0], ABR: [4, 3], MOL: [5, 4], PUG: [6, 4], BAS: [6, 5], CAL: [6, 6], CAM: [5, 5], LAZ: [4, 4], TOS: [3, 2], SIC: [5, 7], SAR: [1, 5], UMB: [3, 3]};
+    const ES_SQ = {NC: [4, 0], PV: [3, 0], AR: [4, 1], CT: [5, 1], EX: [1, 3], AN: [2, 4], GA: [0, 0], CL: [2, 1], VC: [4, 3], MC: [4, 4], AS: [1, 0], CB: [2, 0], IB: [6, 3], RI: [3, 1], CM: [3, 3], MD: [2, 2], CN: [0, 5], CE: [2, 5], ML: [3, 5]};
+    const CH_SQ = {TI: [6, 4], GR: [8, 3], GL: [7, 3], SG: [7, 2], AI: [8, 1], AR: [7, 1], VS: [4, 5], UR: [6, 3], BE: [3, 3], OW: [4, 3], NW: [5, 3], LU: [4, 2], SZ: [6, 2], ZG: [5, 2], SO: [3, 2], AG: [5, 1], ZH: [6, 1], BL: [4, 1], BS: [3, 1], SH: [5, 0], TG: [6, 0], GE: [0, 5], VD: [1, 4], FR: [2, 3], NE: [2, 2], JU: [2, 1]};
+    const BE_SQ = {LUX: [3, 3], NAM: [3, 2], LIE: [4, 2], BW: [2, 2], BRU: [2, 1], VBR: [3, 1], LIM: [3, 0], OVL: [1, 1], ANT: [2, 0], HAI: [1, 2], WVL: [0, 0]};
+    const WORLD_SQ = {ZW: [13, 14], ZM: [11, 13], YE: [14, 9], VN: [19, 8], VE: [4, 10], VA: [9, 6], VU: [23, 13], UZ: [16, 4], UY: [5, 15], FM: [23, 10], MH: [24, 10], US: [5, 5], GB: [8, 2], AE: [15, 9], UA: [14, 3], UG: [13, 11], TM: [16, 5], TR: [14, 4], TN: [10, 7], TT: [5, 10], TO: [0, 14], TG: [9, 10], TL: [20, 12], TH: [18, 9], TZ: [13, 12], TJ: [17, 5], TW: [20, 7], SY: [14, 5], CH: [8, 4], SE: [11, 0], SZ: [13, 15], SR: [6, 10], SS: [13, 10], SD: [12, 9], LK: [17, 10], ES: [8, 6], KR: [20, 6], ZA: [11, 15], SO: [14, 11], SB: [23, 12], SK: [12, 2], SI: [10, 4], SG: [18, 10], SL: [7, 11], SC: [15, 11], RS: [12, 4], SN: [8, 8], SA: [14, 8], ST: [9, 12], SM: [10, 5], WS: [0, 12], VC: [5, 9], LC: [6, 8], KN: [4, 8], RW: [12, 11], RU: [15, 2], RO: [13, 4], QA: [15, 8], PT: [7, 5], PL: [11, 1], PH: [20, 8], PE: [4, 12], PY: [5, 14], PG: [22, 11], PA: [3, 10], PW: [21, 10], PK: [17, 6], OM: [16, 9], NO: [10, 0], KP: [20, 5], NG: [10, 10], NE: [10, 8], NI: [3, 9], NZ: [24, 16], NL: [9, 1], NP: [17, 7], NR: [23, 11], NA: [11, 14], MZ: [13, 13], MA: [7, 6], EH: [7, 7], ME: [11, 5], MN: [18, 4], MD: [13, 3], MC: [9, 5], MX: [1, 7], MU: [15, 14], MR: [8, 7], MT: [11, 7], ML: [9, 8], MV: [16, 10], MY: [19, 10], MW: [12, 13], MG: [14, 14], MK: [11, 6], LU: [8, 3], LT: [13, 2], LI: [9, 3], LY: [11, 8], LR: [8, 11], LS: [12, 15], LB: [14, 6], LV: [13, 1], LA: [18, 8], KG: [17, 4], KW: [14, 7], XK: [12, 5], KI: [24, 11], KE: [14, 12], KZ: [16, 3], JO: [13, 8], JP: [21, 6], JM: [3, 8], IT: [9, 4], IL: [12, 7], PS: [13, 7], IE: [7, 3], IQ: [15, 6], IR: [16, 7], ID: [19, 11], IN: [16, 8], IS: [8, 1], HU: [12, 3], HN: [2, 9], HT: [3, 7], GY: [5, 11], GW: [7, 10], GN: [8, 9], GT: [1, 8], GD: [4, 9], GR: [12, 6], GH: [9, 11], DE: [10, 2], GE: [15, 3], GM: [7, 9], GA: [10, 12], FR: [7, 4], FI: [12, 0], FJ: [0, 13], ET: [14, 10], EE: [12, 1], ER: [13, 9], GQ: [10, 11], SV: [1, 9], EG: [12, 8], EC: [3, 11], DO: [4, 7], DM: [5, 8], DJ: [15, 10], GL: [6, 0], DK: [10, 1], CZ: [11, 2], CY: [13, 6], CU: [2, 7], HR: [11, 3], CI: [8, 10], CR: [2, 10], CD: [11, 12], CG: [11, 11], KM: [14, 13], CO: [4, 11], CN: [19, 6], CL: [4, 14], TD: [11, 9], CF: [12, 10], CV: [7, 8], CA: [5, 3], CM: [11, 10], KH: [19, 9], MM: [18, 7], BI: [12, 12], BF: [9, 9], BG: [13, 5], BN: [20, 10], BR: [5, 12], BW: [12, 14], BA: [11, 4], BO: [4, 13], BT: [18, 6], BJ: [10, 9], BZ: [2, 8], BE: [9, 2], BY: [14, 2], BB: [6, 9], BD: [17, 8], BH: [15, 7], BS: [3, 6], AZ: [15, 5], AT: [10, 3], AU: [21, 14], AM: [15, 4], AR: [4, 15], AG: [5, 7], AO: [10, 13], AD: [8, 5], DZ: [9, 7], AL: [10, 6], AF: [16, 6]};
+    const WORLD_HEX = {ZW: [17, 14], ZM: [16, 13], YE: [19, 9], VN: [23, 7], VE: [9, 10], VA: [14, 6], VU: [28, 13], UZ: [21, 4], UY: [10, 16], FM: [28, 10], MH: [28, 9], US: [6, 5], GB: [13, 2], AE: [21, 8], UA: [19, 2], UG: [17, 11], TM: [20, 5], TR: [18, 5], TN: [14, 7], TT: [10, 10], TO: [0, 14], TG: [14, 10], TL: [25, 12], TH: [22, 9], TZ: [19, 12], TJ: [21, 5], TW: [24, 7], SY: [19, 5], CH: [14, 4], SE: [16, 0], SZ: [17, 15], SR: [10, 11], SS: [18, 10], SD: [17, 9], LK: [21, 9], ES: [13, 6], KR: [25, 6], ZA: [16, 15], SO: [19, 11], SB: [28, 12], SK: [17, 2], SI: [15, 4], SG: [23, 10], SL: [13, 10], SC: [20, 12], RS: [17, 4], SN: [12, 8], SA: [19, 8], ST: [14, 12], SM: [15, 6], WS: [0, 12], VC: [9, 9], LC: [11, 8], KN: [9, 7], RW: [17, 12], RU: [20, 2], RO: [17, 3], QA: [20, 8], PT: [12, 4], PL: [16, 1], PH: [25, 8], PE: [8, 13], PY: [10, 14], PG: [26, 11], PA: [8, 10], PW: [26, 10], PK: [21, 7], OM: [20, 9], NO: [15, 0], KP: [25, 5], NG: [15, 9], NE: [15, 8], NI: [7, 9], NZ: [28, 17], NL: [13, 1], NP: [22, 6], NR: [28, 11], NA: [15, 14], MZ: [18, 14], MA: [12, 6], EH: [12, 7], ME: [15, 5], MN: [23, 4], MD: [18, 3], MC: [13, 5], MX: [5, 7], MU: [19, 13], MR: [13, 8], MT: [15, 7], ML: [14, 8], MV: [21, 10], MY: [23, 11], MW: [17, 13], MG: [19, 14], MK: [17, 5], LU: [13, 3], LT: [17, 1], LI: [14, 3], LY: [16, 8], LR: [12, 11], LS: [17, 16], LB: [18, 6], LV: [18, 1], LA: [24, 8], KG: [22, 4], KW: [19, 7], XK: [16, 5], KI: [29, 10], KE: [18, 11], KZ: [20, 3], JO: [18, 7], JP: [26, 6], JM: [8, 8], IT: [14, 5], IL: [18, 8], PS: [17, 7], IE: [12, 3], IQ: [19, 6], IR: [20, 6], ID: [24, 11], IN: [22, 8], IS: [12, 1], HU: [16, 3], HN: [7, 8], HT: [8, 7], GY: [9, 11], GW: [12, 10], GN: [13, 9], GT: [6, 8], GD: [8, 9], GR: [17, 6], GH: [14, 11], DE: [15, 1], GE: [19, 3], GM: [12, 9], GA: [15, 12], FR: [13, 4], FI: [17, 0], FJ: [0, 13], ET: [19, 10], EE: [18, 0], ER: [18, 9], GQ: [15, 11], SV: [6, 9], EG: [17, 8], EC: [7, 11], DO: [9, 8], DM: [10, 8], DJ: [20, 10], GL: [11, 0], DK: [14, 1], CZ: [15, 2], CY: [16, 7], CU: [7, 7], HR: [15, 3], CI: [13, 11], CR: [7, 10], CD: [16, 11], CG: [16, 12], KM: [18, 13], CO: [8, 11], CN: [24, 6], CL: [9, 14], TD: [16, 9], CF: [17, 10], CV: [11, 9], CA: [6, 3], CM: [16, 10], KH: [23, 9], MM: [23, 8], BI: [18, 12], BF: [14, 9], BG: [18, 4], BN: [24, 10], BR: [10, 13], BW: [16, 14], BA: [16, 4], BO: [9, 13], BT: [23, 6], BJ: [15, 10], BZ: [6, 7], BE: [14, 2], BY: [18, 2], BB: [10, 9], BD: [22, 7], BH: [20, 7], BS: [8, 6], AZ: [20, 4], AT: [16, 2], AU: [26, 14], AM: [19, 4], AR: [9, 15], AG: [10, 7], AO: [15, 13], AD: [12, 5], DZ: [13, 7], AL: [16, 6], AF: [21, 6]};
+    // les 50 États en alvéoles : la grille en carrés bien connue, une rangée sur deux décalée (faite à la main, sans trou)
+    const US_HEX = {AK: [0, 0], ME: [11, 0], VT: [9, 1], NH: [10, 1], WA: [1, 2], ID: [2, 2], MT: [3, 2], ND: [4, 2], MN: [5, 2], IL: [6, 2], WI: [7, 2], MI: [8, 2], NY: [9, 2], RI: [10, 2], MA: [11, 2],
+        OR: [1, 3], NV: [2, 3], WY: [3, 3], SD: [4, 3], IA: [5, 3], IN: [6, 3], OH: [7, 3], PA: [8, 3], NJ: [9, 3], CT: [10, 3], CA: [1, 4], UT: [2, 4], CO: [3, 4], NE: [4, 4], MO: [5, 4], KY: [6, 4], WV: [7, 4], VA: [8, 4], MD: [9, 4], DE: [10, 4],
+        AZ: [1, 5], NM: [2, 5], KS: [3, 5], AR: [4, 5], TN: [5, 5], NC: [6, 5], SC: [7, 5], DC: [8, 5], OK: [4, 6], LA: [5, 6], MS: [6, 6], AL: [7, 6], GA: [8, 6], HI: [0, 7], TX: [3, 7], FL: [8, 7]};
+    const DEP_HEX = {'10': [7, 3], '11': [5, 11], '12': [5, 9], '13': [8, 11], '14': [3, 2], '15': [6, 8], '16': [3, 7], '17': [2, 7], '18': [6, 6], '19': [5, 8], '21': [7, 5], '22': [0, 3], '23': [5, 7], '24': [4, 8], '25': [9, 5], '26': [8, 9], '27': [4, 2], '28': [5, 4], '29': [0, 4], '30': [7, 10], '31': [4, 11], '32': [4, 10], '33': [3, 8], '34': [6, 11], '35': [2, 4], '36': [5, 6], '37': [3, 5], '38': [9, 8], '39': [9, 6], '40': [3, 10], '41': [4, 5], '42': [7, 7], '43': [7, 8], '44': [1, 5], '45': [5, 5], '46': [4, 9], '47': [3, 9], '48': [6, 9], '49': [2, 5], '50': [2, 2], '51': [8, 2], '52': [8, 4], '53': [3, 4], '54': [9, 3], '55': [8, 3], '56': [1, 4], '57': [9, 2], '58': [6, 5], '59': [7, 0], '60': [5, 1], '61': [3, 3], '62': [5, 0], '63': [6, 7], '64': [2, 11], '65': [3, 11], '66': [6, 12], '67': [10, 3], '68': [11, 4], '69': [8, 8], '70': [9, 4], '71': [8, 6], '72': [4, 4], '73': [10, 8], '74': [9, 7], '75': [5, 2], '76': [4, 1], '77': [7, 2], '78': [4, 3], '79': [3, 6], '80': [6, 0], '81': [6, 10], '82': [5, 10], '83': [9, 11], '84': [8, 10], '85': [2, 6], '86': [4, 6], '87': [4, 7], '88': [10, 4], '89': [7, 4], '90': [10, 5], '91': [6, 4], '92': [5, 3], '93': [6, 2], '94': [6, 3], '95': [6, 1], '01': [8, 7], '02': [7, 1], '03': [7, 6], '04': [9, 10], '05': [9, 9], '06': [10, 10], '2A': [11, 13], '2B': [12, 12], '07': [7, 9], '08': [8, 1], '09': [5, 12]};
+    const EU_HEX = {GB: [2, 2], UA: [6, 3], TR: [7, 6], CH: [2, 5], SE: [4, 0], ES: [2, 6], SK: [5, 3], SI: [3, 5], RS: [5, 5], RO: [6, 4], PT: [1, 6], PL: [5, 2], NO: [3, 0], NL: [3, 2], ME: [4, 6], MD: [7, 4], MT: [3, 7], MK: [6, 6], LU: [3, 4], LT: [4, 1], LV: [6, 1], XK: [5, 6], IT: [3, 6], IE: [1, 3], IS: [0, 0], HU: [5, 4], GR: [5, 7], DE: [4, 2], FR: [2, 4], FI: [5, 0], EE: [5, 1], DK: [3, 1], CZ: [3, 3], CY: [6, 7], HR: [4, 4], BG: [6, 5], BA: [4, 5], BE: [2, 3], BY: [6, 2], AT: [4, 3], AL: [4, 7], RU: [7, 2]};
+    // les codes courts des zones dont le fond n'a pas de code à deux lettres
+    const REG_IDS = {'11': 'IDF', '24': 'CVL', '27': 'BFC', '28': 'NOR', '32': 'HDF', '44': 'GES', '52': 'PDL', '53': 'BRE', '75': 'NAQ', '76': 'OCC', '84': 'ARA', '93': 'PAC', '94': 'COR', '01': 'GUA', '02': 'MTQ', '03': 'GUF', '04': 'REU', '06': 'MAY'};
+    const IT_IDS = {'r-valle-d-aosta': 'VDA', 'r-piemonte': 'PIE', 'r-lombardia': 'LOM', 'r-trentino-alto-adige': 'TAA', 'r-liguria': 'LIG', 'r-emilia-romagna': 'EMR', 'r-marche': 'MAR', 'r-veneto': 'VEN', 'r-friuli-venezia-giulia': 'FVG', 'r-abruzzo': 'ABR',
+        'r-molise': 'MOL', 'r-apulia': 'PUG', 'r-basilicata': 'BAS', 'r-calabria': 'CAL', 'r-campania': 'CAM', 'r-lazio': 'LAZ', 'r-toscana': 'TOS', 'r-sicily': 'SIC', 'r-sardegna': 'SAR', 'r-umbria': 'UMB'};
+    const ES_IDS = {'r-ceuta': 'CE', 'r-melilla': 'ML', 'r-foral-de-navarra': 'NC', 'r-pais-vasco': 'PV', 'r-aragon': 'AR', 'r-cataluna': 'CT', 'r-extremadura': 'EX', 'r-andalucia': 'AN', 'r-galicia': 'GA', 'r-castilla-y-leon': 'CL',
+        'r-valenciana': 'VC', 'r-murcia': 'MC', 'r-asturias': 'AS', 'r-cantabria': 'CB', 'r-canary-is': 'CN', 'r-islas-baleares': 'IB', 'r-la-rioja': 'RI', 'r-castilla-la-mancha': 'CM', 'r-madrid': 'MD'};
+    const CH_IDS = {CH070: 'TI', CH056: 'GR', CH051: 'GL', CH055: 'SG', CH054: 'AI', CH053: 'AR', CH012: 'VS', CH062: 'UR', CH021: 'BE', CH064: 'OW', CH065: 'NW', CH061: 'LU', CH063: 'SZ', CH066: 'ZG', CH023: 'SO', CH033: 'AG', CH040: 'ZH',
+        CH032: 'BL', CH031: 'BS', CH052: 'SH', CH057: 'TG', CH013: 'GE', CH011: 'VD', CH022: 'FR', CH024: 'NE', CH025: 'JU'};
+    const BE_IDS = {BE34: 'LUX', BE35: 'NAM', BE33: 'LIE', BE31: 'BW', BE10: 'BRU', BE24: 'VBR', BE22: 'LIM', BE23: 'OVL', BE21: 'ANT', BE32: 'HAI', BE25: 'WVL'};
+    // Royaume-Uni : les comtés (ISO 3166-2:GB) de l'Écosse, du pays de Galles et de l'Irlande du Nord ; les autres sont en Angleterre
+    const UK_SCT = new Set('ABE ABD ANS AGB CLK DGY DND EAY EDU ELN ERW EDH ELS FAL FIF GLG HLD IVC MLN MRY NAY NLK ORK PKN RFW SCB ZET SAY SLK STG WDU WLN'.split(' '));
+    const UK_WLS = new Set('BGW BGE CAY CRF CMN CGN CWY DEN FLN GWN AGY MTY MON NTL NWP PEM POW RCT SWA TOF VGL WRX'.split(' '));
+    const UK_NIR = new Set('ANT ARD ARM BLA BLY BNB BFS CKF CSR CLR CKT CGV DRY DOW DGN FER LRN LMV LSB MFT MYL NYM NTA NDN OMH STB ABC AND ANN CCG DRS FMO LBC MEA MUL NMD'.split(' '));
+    const strip = id => String(id).replace(/^[A-Z]{2}-/, '');
+    const ukNation = id => { const c = strip(id); return UK_SCT.has(c) ? 'SCT' : UK_WLS.has(c) ? 'WLS' : UK_NIR.has(c) ? 'NIR' : 'ENG'; };
+    const UK_NAMES = {ENG: 'Angleterre', SCT: 'Écosse', WLS: 'Pays de Galles', NIR: 'Irlande du Nord'};
+    const L = (label, base, sq, more = {}) => ({label, base, sq, ...more});
+    /** les grilles toutes faites : la valeur du réglage « Zones » → {nom, fond, carrés, alvéoles faites exprès, code d'une zone du fond} */
+    const LAYOUTS = {
+        '': L('Départements de France (96)', DEP_BASE, GRID_DEP, {hex: DEP_HEX, key: p => depOf(p), max: 56}),
+        reg: L('Régions de France (13, et l’outre-mer à part)', 'fr-regions', REG_SQ, {ids: REG_IDS, max: 72}),
+        pays: L('Pays d’Europe', PAYS_BASE, GRID_EU, {hex: EU_HEX, max: 72}),
+        world: L('Pays du monde', PAYS_BASE, WORLD_SQ, {hex: WORLD_HEX, max: 40}),
+        us: L('États des États-Unis (50 et Washington DC)', 'adm1-US', US_SQ, {hex: US_HEX, id: strip, max: 64}),
+        ca: L('Provinces et territoires du Canada', 'adm1-CA', CA_SQ, {id: strip, max: 72}),
+        de: L('Länder d’Allemagne', 'adm1-DE', DE_SQ, {id: strip, max: 72}),
+        it: L('Régions d’Italie', 'reg-IT', IT_SQ, {ids: IT_IDS, max: 64}),
+        es: L('Communautés autonomes d’Espagne', 'reg-ES', ES_SQ, {ids: ES_IDS, max: 64}),
+        uk: L('Nations du Royaume-Uni', 'adm1-GB', UK_SQ, {id: ukNation, names: UK_NAMES, max: 90}),
+        ch: L('Cantons suisses', 'ch-cantons', CH_SQ, {ids: CH_IDS, max: 60}),
+        be: L('Provinces de Belgique', 'be-provinces', BE_SQ, {ids: BE_IDS, max: 72}),
+    };
+    const codeIn = (lay, id) => (lay.ids ? lay.ids[id] || null : lay.id ? lay.id(id) : id);
+
+    /* ── « Ma propre grille » : gardée dans les réglages (genealogie-diagram-grilles, partagés avec les défauts du site) ── */
+    const GKEY = 'genealogie-diagram-grilles';
+    const SOURCES = [[PAYS_BASE, 'Pays du monde'], [DEP_BASE, 'Départements de France'], ['fr-regions', 'Régions de France'], ['adm1-US', 'États des États-Unis (50 et Washington DC)'], ['adm1-CA', 'Provinces et territoires du Canada'],
+        ['adm1-DE', 'Länder d’Allemagne'], ['reg-IT', 'Régions d’Italie'], ['reg-ES', 'Communautés autonomes d’Espagne'], ['ch-cantons', 'Cantons suisses'], ['be-provinces', 'Provinces de Belgique'], ['place', 'Villes et lieux de ta base']];
+    const BASE_OK = new Set(SOURCES.map(x => x[0]).filter(x => x !== 'place'));
+    const int = (v, lo, hi) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? clamp(n, lo, hi) : lo; };
+    const newId = () => Date.now().toString(36).slice(-6) + Math.random().toString(36).slice(2, 6);
+    /** une grille lue (réglages, fichier importé) : tout est vérifié, borné ; ce qui ne va pas est laissé de côté */
+    function cleanGrid(g) {
+        if (!g || typeof g !== 'object') return null;
+        const seen = new Set(), cells = [];
+        (Array.isArray(g.cells) ? g.cells : []).slice(0, 400).forEach(x => {
+            if (!x || typeof x !== 'object') return; const c = int(x.c, 0, 80), r = int(x.r, 0, 80), k = c + ',' + r; if (seen.has(k)) return;
+            const code = str(x.code, 12) || str(x.label, 12); if (!code) return;
+            let ref = null; const f = x.ref || {};
+            if (f.t === 'zone' && BASE_OK.has(f.base) && str(f.id, 40)) ref = {t: 'zone', base: f.base, id: str(f.id, 40)};
+            else if (f.t === 'place') ref = {t: 'place', id: int(f.id, 0, 1e9), name: str(f.name, 100)};
+            seen.add(k); cells.push({code, label: str(x.label, 60), c, r, ref});
+        });
+        return {id: /^[a-z0-9]{1,16}$/.test(String(g.id || '')) ? String(g.id) : newId(), name: str(g.name, 80) || i18n('Ma grille'), shape: g.shape === 'hex' ? 'hex' : 'square', cells};
+    }
+    function readGrids() { try { const j = JSON.parse(localStorage.getItem(GKEY) || 'null'); return (Array.isArray(j?.grids) ? j.grids : []).map(cleanGrid).filter(Boolean).slice(0, 60); } catch (_) { return []; } }
+    function writeGrids(list) { try { localStorage.setItem(GKEY, JSON.stringify({v: 1, grids: list.map(cleanGrid).filter(Boolean).slice(0, 60)})); return true; } catch (_) { return false; } }
+    const gridOf = spec => { const v = String(spec.o?.grid || ''); if (!v.startsWith('my:')) return null; const id = v.slice(3); return readGrids().find(g => g.id === id) || (spec.grille?.id === id ? cleanGrid(spec.grille) : null); };
+    /** une grille à moi → la même forme qu'une grille toute faite */
+    function customLayout(g) {
+        const byPlace = new Map(), byName = new Map(), byBase = new Map(), sq = {}, names = {};
+        g.cells.forEach((x, i) => { const k = String(i); sq[k] = [x.c, x.r]; names[k] = x.label || x.code;
+            if (x.ref?.t === 'place') { if (x.ref.id) byPlace.set(x.ref.id, k); byName.set(fold(x.ref.name || x.label), k); }
+            else if (x.ref?.t === 'zone') { if (!byBase.has(x.ref.base)) byBase.set(x.ref.base, new Map()); byBase.get(x.ref.base).set(x.ref.id, k); } });
+        const key = p => { const id = Number(p.r.plc) || 0; if (id && byPlace.has(id)) return byPlace.get(id);
+            const f = fold(p.place), f2 = fold(String(p.place).replace(/\s*\([^)]*\)\s*$/, '')); if (byName.has(f)) return byName.get(f); if (byName.has(f2)) return byName.get(f2);
+            for (const [b, m] of byBase) { if (b === DEP_BASE) { const d = depOf(p); if (d && m.has(d)) return m.get(d); continue; } const z = zoneAt(b, p.lon, p.lat); if (z && m.has(z.id)) return m.get(z.id); }
+            return null; };
+        return {label: g.name, custom: true, shape: g.shape, sq, codes: Object.fromEntries(g.cells.map((x, i) => [String(i), x.code])), names, bases: [...byBase.keys()], key, max: 64};
+    }
+    /** la grille à dessiner : toute faite, ou à moi */
+    function layoutOf(spec) { const v = String(spec.o?.grid || ''); if (v.startsWith('my:')) { const g = gridOf(spec); return g ? customLayout(g) : null; } return LAYOUTS[v] || LAYOUTS['']; }
+    const basesOf = lay => (lay.custom ? lay.bases : [lay.base]);
+    /** la clé (code de la grille) d'un événement placé */
+    const keyFn = lay => lay.key || (p => { const z = zoneAt(lay.base, p.lon, p.lat); return z ? codeIn(lay, z.id) : null; });
+    /** une alvéole (hexagone pointe en haut) de rayon R */
+    const hexPath = (cx, cy, R) => 'M' + [0, 1, 2, 3, 4, 5].map(k => { const a = Math.PI / 180 * (60 * k - 90); return `${r2(cx + R * Math.cos(a))},${r2(cy + R * Math.sin(a))}`; }).join('L') + 'Z';
+    /** les centres des cases : carrés côte à côte, ou alvéoles (une rangée sur deux décalée d'une demi-alvéole) */
+    function geometry(sq, shape, W, max) {
+        const P = Object.values(sq), nc = Math.max(0, ...P.map(x => x[0])) + 1, nr = Math.max(0, ...P.map(x => x[1])) + 1, hex = shape === 'hex';
+        const s = Math.max(8, Math.floor(Math.min(W / (nc + (hex ? .5 : 0)), max))), R = s / Math.sqrt(3), ox = (W - s * (nc + (hex ? .5 : 0))) / 2;
+        const at = ([c, r]) => (hex ? [ox + c * s + (r % 2 ? s / 2 : 0) + s / 2, R + r * R * 1.5] : [ox + c * s + s / 2, r * s + s / 2]);
+        return {s, R, hex, at, h: hex ? R * 2 + (nr - 1) * R * 1.5 : nr * s};
+    }
     function tilegrid(spec, W, fs) {
-        const o = spec.o || {}, pays = opt(o, 'grid', '') === 'pays', GRID = pays ? GRID_EU : GRID_DEP;
+        const o = spec.o || {}, lay = layoutOf(spec);
+        if (!lay) return {h: 120, svg: emptyMsg(W, 60, fs, 'Cette grille n’existe plus : choisis-en une autre dans « Zones ».'), legend: []};
         const B0 = bases(spec, W); if (B0.wait) return B0.wait;
-        const w0 = GC.needBases(spec, W, [pays ? PAYS_BASE : DEP_BASE]); if (w0) return w0;
+        const need = [...new Set(basesOf(lay))].filter(Boolean); const w0 = need.length ? GC.needBases(spec, W, need) : null; if (w0) return w0;
         const E = events(spec, B0.list), what = opt(o, 'what', 'births'), a = yearOpt(o, 'from'), b = yearOpt(o, 'to');
         const pts = pick(E.pts, what).filter(p => (a === null || (p.y !== null && p.y >= a)) && (b === null || (p.y !== null && p.y <= b)));
-        const NAMES = new Map((GC.loaded(pays ? PAYS_BASE : DEP_BASE)?.zones || []).map(z => [z.id, z.name])); // les noms des fonds de carte (en français, comme les autres cartes)
-        const counts = countBy(pts, pays ? paysOf : depOf), outside = pts.filter(p => !GRID[(pays ? paysOf : depOf)(p)]).length;
-        const nc = Math.max(...Object.values(GRID).map(x => x[0])) + 1, nr = Math.max(...Object.values(GRID).map(x => x[1])) + 1;
-        const s = Math.floor(Math.min(W / nc, pays ? 72 : 56)), g = Math.max(1, Math.round(s * .06)), ox = (W - nc * s) / 2;
-        const vals = Object.keys(GRID).map(k => counts.get(k) || 0), th = breaks(vals), cols = rampOf(th.length + 1), max = Math.max(0, ...vals);
-        let svg = `<g data-c2-total="${pts.length}"></g><g class="cq3-grid" data-cq3-grid="${pays ? 'pays' : 'dep'}">`;
-        Object.entries(GRID).forEach(([k, [c, r]]) => {
-            const n = counts.get(k) || 0, fill = n ? cols[classOf(n, th)] : color(o.zoneColor, ZERO), x = ox + c * s + g / 2, y = r * s + g / 2, w = s - g, fg = n && classOf(n, th) >= Math.max(2, cols.length - 2) ? '#ffffff' : '#1d1d1f';
-            svg += `<g class="cq3-tile" data-cq3-tile="${esc(k)}" data-n="${n}"><rect x="${r1(x)}" y="${r1(y)}" width="${r1(w)}" height="${r1(w)}" rx="${r1(w * .08)}" fill="${fill}" stroke="#c8c3b8" stroke-width=".6">${tip(`${NAMES.get(k) || k} (${k}) : ${n}`)}</rect>`
-                + T(x + w / 2, y + w * (s >= 30 ? .36 : .5), k, {size: clamp(w * .3, 6, 16), weight: 700, anchor: 'middle', fill: fg})
-                + (s >= 30 && n ? T(x + w / 2, y + w * .72, nInt(n), {size: clamp(w * .26, 6, 14), anchor: 'middle', fill: fg}) : '') + '</g>';
+        // les noms : ceux des fonds de carte (en français, comme les autres cartes), ou ceux de ma grille
+        const NAMES = new Map(); if (lay.names) Object.entries(lay.names).forEach(([k, v]) => NAMES.set(k, lay.custom ? v : i18n(v)));
+        if (!lay.custom) (GC.loaded(lay.base)?.zones || []).forEach(z => { const k = codeIn(lay, z.id); if (k && !NAMES.has(k)) NAMES.set(k, z.name); });
+        const kf = keyFn(lay), counts = new Map(); let outside = 0;
+        pts.forEach(p => { const k = kf(p); if (k && lay.sq[k]) counts.set(k, (counts.get(k) || 0) + 1); else outside++; });
+        const shape = o.shape === 'hex' || (o.shape !== 'square' && lay.custom && lay.shape === 'hex') ? 'hex' : 'square';
+        const sq = shape === 'hex' && lay.hex ? lay.hex : lay.sq, Gm = geometry(sq, shape, W, lay.max || 56), {s, R} = Gm, g = Math.max(1, Math.round(s * .06));
+        const vals = Object.keys(sq).map(k => counts.get(k) || 0), th = breaks(vals), cols = rampOf(th.length + 1), max = Math.max(0, ...vals);
+        let svg = `<g data-c2-total="${pts.length}"></g><g class="cq3-grid" data-cq3-grid="${esc(String(o.grid || 'dep'))}" data-cq3-shape="${shape}" data-cq3-s="${r2(s)}">`;
+        Object.entries(sq).forEach(([k, cr]) => {
+            const n = counts.get(k) || 0, fill = n ? cols[classOf(n, th)] : color(o.zoneColor, ZERO), [cx, cy] = Gm.at(cr), fg = n && classOf(n, th) >= Math.max(2, cols.length - 2) ? '#ffffff' : '#1d1d1f';
+            const code = lay.codes ? lay.codes[k] : k, w = s - g, tt = tip(`${NAMES.get(k) || code} (${code}) : ${n}`);
+            const shapeSvg = shape === 'hex' ? `<path class="cq3-hex" d="${hexPath(cx, cy, R - g / 2)}" fill="${fill}" stroke="#c8c3b8" stroke-width=".6">${tt}</path>`
+                : `<rect x="${r1(cx - w / 2)}" y="${r1(cy - w / 2)}" width="${r1(w)}" height="${r1(w)}" rx="${r1(w * .08)}" fill="${fill}" stroke="#c8c3b8" stroke-width=".6">${tt}</rect>`;
+            const big = s >= 30;
+            svg += `<g class="cq3-tile" data-cq3-tile="${esc(code)}" data-n="${n}" data-c="${cr[0]}" data-r="${cr[1]}" data-x="${r1(cx)}" data-y="${r1(cy)}">${shapeSvg}`
+                + T(cx, cy - (big && n ? w * .14 : 0), code, {size: clamp(w * (String(code).length > 3 ? .22 : .3), 6, 16), weight: 700, anchor: 'middle', fill: fg})
+                + (big && n ? T(cx, cy + w * .22, nInt(n), {size: clamp(w * .26, 6, 14), anchor: 'middle', fill: fg}) : '') + '</g>';
         });
         svg += '</g>';
-        let y = nr * s + fs * .6;
-        if (outside && o.showMissing !== false) { svg += T(0, y + fs * .6, pays ? i18n('{n} hors des pays de la grille.', {n: pl(outside, 'événement')}) : i18n('{n} hors de France métropolitaine.', {n: pl(outside, 'événement')}), {size: fs * .78, fill: '#a5552a'}); y += fs * 1.4; }
-        svg += T(0, y + fs * .6, pays ? i18n('Un carré par pays, à peu près à sa place : la taille ne dit rien de la surface.') : i18n('Un carré par département, à peu près à sa place : la taille ne dit rien de la surface.'), {size: fs * .75, fill: '#555'}); y += fs * 1.4;
+        let y = Gm.h + fs * .6;
+        const where = lay.custom ? i18n('{n} hors des zones de ma grille.', {n: pl(outside, 'événement')}) : String(o.grid || '') === '' ? i18n('{n} hors de France métropolitaine.', {n: pl(outside, 'événement')}) : i18n('{n} hors des zones de la grille.', {n: pl(outside, 'événement')});
+        if (outside && o.showMissing !== false) { svg += T(0, y + fs * .6, where, {size: fs * .78, fill: '#a5552a'}); y += fs * 1.4; }
+        svg += T(0, y + fs * .6, shape === 'hex' ? i18n('Une alvéole par zone, à peu près à sa place : la taille ne dit rien de la surface.') : i18n('Un carré par zone, à peu près à sa place : la taille ne dit rien de la surface.'), {size: fs * .75, fill: '#555'}); y += fs * 1.4;
+        if (shape === 'hex' && !lay.hex && !lay.custom) { svg += T(0, y + fs * .6, i18n('Alvéoles calculées depuis la grille de carrés : une rangée sur deux décalée d’une demi-alvéole.'), {size: fs * .75, fill: '#555'}); y += fs * 1.4; }
         svg += srcLine(spec, y, fs, ownSrc(spec, pts.length)); y += spec.o?.source ? 0 : fs * 1.5;
         if (E.unknown.length && o.showMissing !== false) { svg += missing(E.unknown, y, fs, spec); y += fs * 1.5; }
-        if (!E.pts.length) svg += emptyMsg(W, nr * s / 2, fs, 'Prends les événements de ta généalogie (« Depuis l’app »).');
+        if (!E.pts.length) svg += emptyMsg(W, Gm.h / 2, fs, 'Prends les événements de ta généalogie (« Depuis l’app »).');
         return {h: y, svg, legend: [{label: '0', color: color(o.zoneColor, ZERO)}, ...classLegend(th, cols, true, max)], desc: i18n('Carte en grille : {what}, {n}.', {what: whatWord(what).toLowerCase(), n: pl(counts.size, 'zone')})};
+    }
+
+    /* ── ✏️ l'éditeur de « Ma propre grille » : chercher une zone, la poser (glisser, ou flèches du clavier), code et nom, carrés ou alvéoles ── */
+    const kiosk = () => typeof document !== 'undefined' && !!(document.body?.classList.contains('is-kiosk') || document.documentElement.classList.contains('base-readonly'));
+    const toast = (m, t = '', x = {}) => A()?.toast?.(m, t, x);
+    function css() {
+        if (document.getElementById('cq3g-css')) return;
+        const st = document.createElement('style'); st.id = 'cq3g-css';
+        st.textContent = `.cq3g-dlg{width:min(980px,calc(100vw - 16px));max-width:calc(100vw - 16px);box-sizing:border-box}.cq3g-dlg *{box-sizing:border-box}
+.cq3g-row{display:flex;flex-wrap:wrap;gap:6px;align-items:end;margin:6px 0}.cq3g-row>label{flex:1 1 160px;min-width:0;display:grid;gap:2px}.cq3g-row input,.cq3g-row select{width:100%;min-width:0}
+.cq3g-res{display:flex;flex-wrap:wrap;gap:4px;max-height:120px;overflow:auto;margin:4px 0}.cq3g-res button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cq3g-board{overflow:auto;max-width:100%;border:1px solid var(--line,#ccc);border-radius:8px;padding:6px;background:var(--card-bg,#fff);margin:6px 0}
+.cq3g-r{display:flex;gap:2px;margin-bottom:2px;width:max-content}.cq3g-r.is-odd{margin-left:21px}
+.cq3g-slot,.cq3g-tile{flex:0 0 40px;width:40px;height:40px;border-radius:6px;font:600 11px/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0}
+.cq3g-slot{border:1px dashed var(--line,#ccc)}.cq3g-slot.is-over,.cq3g-tile.is-over{outline:2px solid var(--blue,#2563c9)}
+.cq3g-tile{border:1px solid #c8c3b8;background:#f9c07f;color:#1d1d1f;cursor:grab}.cq3g-tile.is-sel{outline:3px solid var(--blue,#2563c9);outline-offset:1px}
+.cq3g-hex .cq3g-tile,.cq3g-hex .cq3g-slot{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);border-radius:0}
+.cq3g-bar{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.cq3g-dlg .muted{color:var(--muted,#666)}`;
+        document.head.appendChild(st);
+    }
+    function openGridEditor({api = null, id = ''} = {}) {
+        if (typeof document === 'undefined') return null;
+        css();
+        const ro = kiosk(), dlg = document.createElement('dialog'); dlg.className = 'modal cq3g-dlg'; dlg.setAttribute('aria-label', i18n('Ma propre grille'));
+        let list = readGrids(), cur = (id && list.find(g => g.id === id)) || list[0] || {id: newId(), name: i18n('Ma grille'), shape: 'square', cells: []}, sel = -1, results = [], saved = !!list.find(g => g.id === cur.id);
+        cur = JSON.parse(JSON.stringify(cur));
+        const dis = ro ? ' disabled' : '';
+        const srcSel = SOURCES.map(([k, l]) => `<option value="${esc(k)}">${esc(i18n(l))}</option>`).join('');
+        dlg.innerHTML = `<span class="eyebrow">🔲 ${esc(i18n('MA PROPRE GRILLE'))}</span><h2>${esc(i18n('Ma propre grille'))}</h2>
+            <p class="muted">${esc(ro ? i18n('Mode consultation : tu peux voir et utiliser tes grilles, pas les changer.') : i18n('Ajoute des pays, des régions, des départements ou des villes, puis pose-les sur la grille : glisse-les, ou choisis-en un et bouge-le avec les flèches du clavier.'))}</p>
+            <div class="cq3g-row"><label>${esc(i18n('Mes grilles'))}<select data-cq3g-pick></select></label>
+              <span class="cq3g-bar"><button type="button" class="button small secondary" data-cq3g-new${dis}>＋ ${esc(i18n('Nouvelle'))}</button><button type="button" class="button small secondary" data-cq3g-dup${dis}>⧉ ${esc(i18n('Dupliquer'))}</button><button type="button" class="button small secondary" data-cq3g-del${dis}>🗑 ${esc(i18n('Supprimer'))}</button><button type="button" class="button small secondary" data-cq3g-export>⤓ ${esc(i18n('Exporter (JSON)'))}</button><button type="button" class="button small secondary" data-cq3g-import${dis}>⤒ ${esc(i18n('Importer (JSON)'))}</button><input type="file" accept=".json,application/json" data-cq3g-file hidden></span></div>
+            <div class="cq3g-row"><label>${esc(i18n('Nom'))}<input data-cq3g-name maxlength="80"${dis}></label><label>${esc(i18n('Forme'))}<select data-cq3g-shape${dis}><option value="square">${esc(i18n('Carrés'))}</option><option value="hex">${esc(i18n('Hexagones (alvéoles)'))}</option></select></label></div>
+            <div class="cq3g-row"${ro ? ' hidden' : ''}><label>${esc(i18n('Ajouter'))}<select data-cq3g-src>${srcSel}</select></label><label>${esc(i18n('Chercher'))}<input type="search" data-cq3g-q autocomplete="off" placeholder="${esc(i18n('Un nom ou un code…'))}"></label></div>
+            <div class="cq3g-res" data-cq3g-res role="list"></div>
+            <div class="cq3g-board" data-cq3g-board></div>
+            <div class="cq3g-row" data-cq3g-edit hidden><label>${esc(i18n('Code sur la case'))}<input data-cq3g-code maxlength="12"${dis}></label><label>${esc(i18n('Nom'))}<input data-cq3g-label maxlength="60"${dis}></label><button type="button" class="button small secondary" data-cq3g-rm${dis}>✕ ${esc(i18n('Enlever de la grille'))}</button></div>
+            <p class="muted" data-cq3g-msg role="status"></p>
+            <div class="modal-actions"><button type="button" class="button secondary" data-cq3g-close>${esc(i18n('Fermer'))}</button><span class="spacer"></span>${api ? `<button type="button" class="button secondary" data-cq3g-use>${esc(i18n('Utiliser dans ce diagramme'))}</button>` : ''}<button type="button" class="button" data-cq3g-save${dis}>💾 ${esc(i18n('Enregistrer'))}</button></div>`;
+        document.body.appendChild(dlg);
+        const $ = q => dlg.querySelector(q), msg = t => { $('[data-cq3g-msg]').textContent = t; };
+        const paintPick = () => { list = readGrids(); $('[data-cq3g-pick]').innerHTML = [...list, ...(saved ? [] : [cur])].map(g => `<option value="${esc(g.id)}"${g.id === cur.id ? ' selected' : ''}>${esc(g.name)}${list.some(x => x.id === g.id) ? '' : ' ' + esc(i18n('(pas encore enregistrée)'))}</option>`).join(''); };
+        const occupant = (c, r) => cur.cells.findIndex(x => x.c === c && x.r === r);
+        function paintBoard(focus = false) {
+            const mc = Math.max(0, ...cur.cells.map(x => x.c)), mr = Math.max(0, ...cur.cells.map(x => x.r)), nc = Math.max(10, mc + 2), nr = Math.max(7, mr + 2);
+            let h = '';
+            for (let r = 0; r < nr; r++) {
+                h += `<div class="cq3g-r${cur.shape === 'hex' && r % 2 ? ' is-odd' : ''}">`;
+                for (let c = 0; c < nc; c++) { const i = occupant(c, r);
+                    if (i < 0) { h += `<span class="cq3g-slot" data-cq3g-slot="${c},${r}"></span>`; continue; }
+                    const x = cur.cells[i]; h += `<button type="button" class="cq3g-tile${i === sel ? ' is-sel' : ''}" data-cq3g-cell="${i}" draggable="${ro ? 'false' : 'true'}" aria-label="${esc(`${x.label || x.code} (${x.code}) — ${i18n('colonne {c}, ligne {r}', {c: String(c + 1), r: String(r + 1)})}`)}" title="${esc(x.label || x.code)}">${esc(x.code)}</button>`; }
+                h += '</div>';
+            }
+            const b = $('[data-cq3g-board]'); b.className = 'cq3g-board' + (cur.shape === 'hex' ? ' cq3g-hex' : ''); b.innerHTML = h;
+            const ed = $('[data-cq3g-edit]'); ed.hidden = sel < 0 || !cur.cells[sel];
+            if (!ed.hidden) { $('[data-cq3g-code]').value = cur.cells[sel].code; $('[data-cq3g-label]').value = cur.cells[sel].label; }
+            if (focus && sel >= 0) b.querySelector(`[data-cq3g-cell="${sel}"]`)?.focus();
+        }
+        const paintAll = () => { $('[data-cq3g-name]').value = cur.name; $('[data-cq3g-shape]').value = cur.shape; paintPick(); paintBoard(); };
+        const freeCell = () => { for (let r = 0; r < 80; r++) for (let c = 0; c < 10; c++) if (occupant(c, r) < 0) return [c, r]; return [0, 0]; };
+        /** bouger une case (les deux s'échangent si la place est prise) */
+        function moveTo(i, c, r) { if (ro || i < 0 || c < 0 || r < 0 || c > 80 || r > 80) return; const j = occupant(c, r); if (j === i) return; if (j >= 0) { cur.cells[j].c = cur.cells[i].c; cur.cells[j].r = cur.cells[i].r; } cur.cells[i].c = c; cur.cells[i].r = r; sel = i; paintBoard(true); }
+        function addZone(it) {
+            if (ro) return; const used = new Set(cur.cells.map(x => x.ref ? `${x.ref.t}|${x.ref.base || ''}|${x.ref.id}` : '')), k = `${it.ref.t}|${it.ref.base || ''}|${it.ref.id}`;
+            if (it.ref.id && used.has(k)) { msg(i18n('« {n} » est déjà sur la grille.', {n: it.label})); return; }
+            if (cur.cells.length >= 400) { msg(i18n('400 cases au plus.')); return; }
+            const [c, r] = freeCell(); cur.cells.push({code: it.code, label: it.label, c, r, ref: it.ref}); sel = cur.cells.length - 1; paintBoard(true); msg(i18n('« {n} » ajouté : glisse-le à sa place.', {n: it.label}));
+        }
+        let qT = 0;
+        async function search() {
+            const q = $('[data-cq3g-q]').value.trim(), src = $('[data-cq3g-src]').value, box = $('[data-cq3g-res]'), f = fold(q);
+            if (q.length < 2) { box.innerHTML = ''; results = []; return; }
+            try {
+                if (src === 'place') { const r = await A().api('board_place_search', {q, limit: 15}); results = (r.places || []).slice(0, 15).map(p => ({code: fold(p.name).replace(/ /g, '').slice(0, 3).toUpperCase() || '?', label: str(p.name, 60), detail: str(p.detail, 80), ref: {t: 'place', id: Number(p.id) || 0, name: str(p.name, 100)}})); }
+                else { const b = await GC.load(src); results = b.zones.filter(z => !z.old && (fold(z.name).includes(f) || fold(z.id) === f || (z.alt || []).some(a => fold(a) === f))).slice(0, 20)
+                    .map(z => { const lay = Object.values(LAYOUTS).find(l => l.base === src && !l.key); const code = (lay && codeIn(lay, z.id)) || (src === DEP_BASE ? z.id : strip(z.id)).slice(0, 12); return {code: src === 'adm1-GB' ? strip(z.id) : code, label: z.name, detail: '', ref: {t: 'zone', base: src, id: z.id}}; }); }
+            } catch (e) { results = []; msg('⚠️ ' + (e.message || e)); }
+            box.innerHTML = results.length ? results.map((x, i) => `<button type="button" class="button small secondary" role="listitem" data-cq3g-add="${i}">＋ ${esc(x.label)}${x.detail ? ' · ' + esc(x.detail) : ''} (${esc(x.code)})</button>`).join('') : `<span class="muted">${esc(i18n('Rien trouvé.'))}</span>`;
+        }
+        function save(quiet = false) {
+            if (ro) return false; cur = cleanGrid({...cur, name: $('[data-cq3g-name]').value, shape: $('[data-cq3g-shape]').value});
+            const all = readGrids(), i = all.findIndex(g => g.id === cur.id); if (i >= 0) all[i] = cur; else all.push(cur);
+            if (!writeGrids(all)) { toast(i18n('Enregistrement impossible.'), 'error'); return false; }
+            saved = true; paintPick(); if (!quiet) toast(i18n('✓ Grille « {n} » enregistrée.', {n: cur.name})); refresh(); return true;
+        }
+        const refresh = () => { DR.KINDS.tilegrid && api?.set?.({}); };
+        dlg.addEventListener('click', e => {
+            const t = e.target.closest('button'); if (!t) return;
+            if (t.matches('[data-cq3g-close]')) { dlg.close(); return; }
+            if (t.matches('[data-cq3g-cell]')) { sel = Number(t.dataset.cq3gCell); paintBoard(true); return; }
+            if (t.matches('[data-cq3g-add]')) { const it = results[Number(t.dataset.cq3gAdd)]; if (it) addZone(it); return; }
+            if (t.matches('[data-cq3g-export]')) { cur = cleanGrid({...cur, name: $('[data-cq3g-name]').value, shape: $('[data-cq3g-shape]').value}); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({lcnda: 'grille', v: 1, grid: cur}, null, 1)], {type: 'application/json'})); a.download = `grille-${fold(cur.name).replace(/ /g, '-').slice(0, 40) || 'lcnda'}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); return; }
+            if (t.matches('[data-cq3g-use]')) { if (!saved && !ro && !save(true)) return; if (!readGrids().some(g => g.id === cur.id)) { msg(i18n('Enregistre d’abord cette grille.')); return; } api?.set?.({grid: 'my:' + cur.id, shape: cur.shape === 'hex' ? 'hex' : ''}); dlg.close(); return; }
+            if (ro) return;
+            if (t.matches('[data-cq3g-save]')) { save(); return; }
+            if (t.matches('[data-cq3g-new]')) { cur = {id: newId(), name: i18n('Ma grille'), shape: 'square', cells: []}; saved = false; sel = -1; paintAll(); return; }
+            if (t.matches('[data-cq3g-dup]')) { const copy = cleanGrid({...cur, name: $('[data-cq3g-name]').value, shape: $('[data-cq3g-shape]').value}); copy.id = newId(); copy.name = i18n('{n} (copie)', {n: copy.name}).slice(0, 80); const all = readGrids(); all.push(copy); writeGrids(all); cur = copy; saved = true; sel = -1; paintAll(); toast(i18n('✓ Grille copiée.')); return; }
+            if (t.matches('[data-cq3g-del]')) { const all = readGrids(), i = all.findIndex(g => g.id === cur.id), gone = i >= 0 ? all[i] : null;
+                if (gone) { all.splice(i, 1); writeGrids(all); toast(i18n('Grille « {n} » supprimée.', {n: gone.name}), '', {kind: 'undo', action: {label: '↶ ' + i18n('Annuler'), run: () => { const back = readGrids(); back.splice(Math.min(i, back.length), 0, gone); writeGrids(back); if (dlg.open) { cur = JSON.parse(JSON.stringify(gone)); saved = true; sel = -1; paintAll(); } refresh(); }}}); }
+                const rest = readGrids(); cur = rest[0] ? JSON.parse(JSON.stringify(rest[0])) : {id: newId(), name: i18n('Ma grille'), shape: 'square', cells: []}; saved = !!rest[0]; sel = -1; paintAll(); refresh(); return; }
+            if (t.matches('[data-cq3g-import]')) { $('[data-cq3g-file]').click(); return; }
+            if (t.matches('[data-cq3g-rm]')) { if (sel >= 0) { cur.cells.splice(sel, 1); sel = -1; paintBoard(); } }
+        });
+        dlg.addEventListener('change', async e => {
+            const t = e.target;
+            if (t.matches('[data-cq3g-pick]')) { const g = readGrids().find(x => x.id === t.value); if (g) { cur = JSON.parse(JSON.stringify(g)); saved = true; sel = -1; paintAll(); } return; }
+            if (ro) return;
+            if (t.matches('[data-cq3g-shape]')) { cur.shape = t.value === 'hex' ? 'hex' : 'square'; paintBoard(); }
+            if (t.matches('[data-cq3g-src]')) search();
+            if (t.matches('[data-cq3g-file]')) { const f = t.files?.[0]; t.value = ''; if (!f) return;
+                try { if (f.size > 2e6) throw new Error(i18n('Fichier trop gros.')); const j = JSON.parse(await f.text()); const raw = Array.isArray(j?.grids) ? j.grids : [j?.grid || j];
+                    const all = readGrids(), got = raw.map(cleanGrid).filter(g => g && g.cells.length); if (!got.length) throw new Error(i18n('Aucune grille dans ce fichier.'));
+                    got.forEach(g => { if (all.some(x => x.id === g.id)) g.id = newId(); all.push(g); }); writeGrids(all); cur = JSON.parse(JSON.stringify(got[0])); saved = true; sel = -1; paintAll(); refresh(); toast(i18n('✓ {n} importée(s).', {n: pl(got.length, 'grille')})); }
+                catch (err) { toast(i18n('Import impossible : {e}', {e: err.message || String(err)}), 'error'); } }
+        });
+        dlg.addEventListener('input', e => {
+            const t = e.target; if (ro) return;
+            if (t.matches('[data-cq3g-q]')) { clearTimeout(qT); qT = setTimeout(search, 250); }
+            if (t.matches('[data-cq3g-name]')) cur.name = t.value;
+            if (sel >= 0 && cur.cells[sel] && t.matches('[data-cq3g-code]')) { cur.cells[sel].code = t.value.trim().slice(0, 12) || '?'; const b = dlg.querySelector(`[data-cq3g-cell="${sel}"]`); if (b) b.textContent = cur.cells[sel].code; }
+            if (sel >= 0 && cur.cells[sel] && t.matches('[data-cq3g-label]')) cur.cells[sel].label = t.value.slice(0, 60);
+        });
+        dlg.addEventListener('keydown', e => {
+            const t = e.target.closest?.('[data-cq3g-cell]'); if (!t || ro) return; const i = Number(t.dataset.cq3gCell), x = cur.cells[i]; if (!x) return;
+            const d = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key];
+            if (d) { e.preventDefault(); moveTo(i, x.c + d[0], x.r + d[1]); }
+            if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); cur.cells.splice(i, 1); sel = -1; paintBoard(); }
+        });
+        // glisser-déposer : une case sur une place vide (ou sur une autre case : elles s'échangent)
+        dlg.addEventListener('dragstart', e => { const t = e.target.closest?.('[data-cq3g-cell]'); if (!t || ro) return; e.dataTransfer.setData('text/plain', t.dataset.cq3gCell); e.dataTransfer.effectAllowed = 'move'; });
+        dlg.addEventListener('dragover', e => { const t = e.target.closest?.('[data-cq3g-slot],[data-cq3g-cell]'); if (!t || ro) return; e.preventDefault(); dlg.querySelectorAll('.is-over').forEach(x => x.classList.remove('is-over')); t.classList.add('is-over'); });
+        dlg.addEventListener('drop', e => { const t = e.target.closest?.('[data-cq3g-slot],[data-cq3g-cell]'); if (!t || ro) return; e.preventDefault(); const i = Number(e.dataTransfer.getData('text/plain')); if (!Number.isInteger(i) || !cur.cells[i]) return;
+            const [c, r] = t.dataset.cq3gSlot ? t.dataset.cq3gSlot.split(',').map(Number) : [cur.cells[Number(t.dataset.cq3gCell)].c, cur.cells[Number(t.dataset.cq3gCell)].r]; moveTo(i, c, r); });
+        dlg.addEventListener('close', () => dlg.remove());
+        paintAll(); dlg.showModal();
+        return dlg;
+    }
+    /** dans l'aperçu de la carte en grille : « ✏️ Ma propre grille… » */
+    function tileAfterDraw(prev, api) {
+        prev._cq3gApi = api;
+        let bar = prev.parentElement?.querySelector(':scope > .cq3g-pbar');
+        if (!bar && prev.parentElement) {
+            bar = document.createElement('div'); bar.className = 'cq3g-pbar dgm-bar';
+            bar.innerHTML = `<button type="button" class="button small secondary" data-cq3g-open>✏️ ${esc(i18n('Ma propre grille…'))}</button>`;
+            prev.before(bar);
+            bar.addEventListener('click', e => { if (e.target.closest('[data-cq3g-open]')) { const v = String(prev._cq3gApi?.spec?.()?.o?.grid || ''); openGridEditor({api: prev._cq3gApi, id: v.startsWith('my:') ? v.slice(3) : ''}); } });
+            new MutationObserver(() => { bar.hidden = !prev.querySelector('.cq3-grid'); }).observe(prev, {childList: true});
+        }
+        if (bar) bar.hidden = !prev.querySelector('.cq3-grid');
     }
 
     /* ═════════ Depuis l'app (op areas de lib/cartes_plus2.php) ═════════ */
     const TITLES = {beforeafter: 'Avant / après', smallmaps: 'Petites cartes en série', spikemap: 'Carte en pics', ratemap: 'Pour 1 000 habitants', bivarmap: 'Carte à deux chiffres', tilegrid: 'Carte en grille'};
     function fill(s, r) {
         const names = placesOf(s, r.places || {});
-        s.rows = (r.rows || []).filter(e => names.has(e[1])).map(([pid, plc, y, tag, gen]) => ({label: names.get(plc), date: y === null ? '' : String(y), what: TAG[tag] || 'r', tag, name: r.people?.[pid] || '', pid, gen: gen > 0 ? String(gen) : '', zone: (r.places[plc] || [])[1] || ''}));
+        s.rows = (r.rows || []).filter(e => names.has(e[1])).map(([pid, plc, y, tag, gen]) => ({label: names.get(plc), date: y === null ? '' : String(y), what: TAG[tag] || 'r', tag, name: r.people?.[pid] || '', pid, gen: gen > 0 ? String(gen) : '', zone: (r.places[plc] || [])[1] || '', plc}));
         s.group = r.group; keepUnplaced(s, r.unplaced);
         const who = r.root?.shown ? r.root.name : r.root?.family ? i18n('la famille {name}', {name: r.root.family}) : '';
         const base = i18n(TITLES[s.kind] || 'Carte');
@@ -441,7 +710,7 @@
         const need = [];
         if (k === 'ratemap' || (['beforeafter', 'smallmaps'].includes(k) && s.o?.draw === 'deps')) need.push(DEP_BASE);
         if (k === 'bivarmap') need.push(...(s.o?.zones === 'pays' ? [PAYS_BASE, 'monde-110m'] : [DEP_BASE]));
-        if (k === 'tilegrid') need.push(s.o?.grid === 'pays' ? PAYS_BASE : DEP_BASE);
+        if (k === 'tilegrid') { const lay = layoutOf(s); if (lay) need.push(...basesOf(lay)); const g = gridOf(s); if (g) s.grille = g; } // ma grille : gardée avec le dessin (export)
         await Promise.all(need.map(id => GC.load(id).catch(() => {})));
         if (k === 'ratemap') await loadPop().catch(() => {});
         return s;
@@ -497,10 +766,13 @@
         options: [REC, C('a', 'Premier chiffre (↑)', 'select', {choices: WHAT}), C('b', 'Deuxième chiffre (→)', 'select', {choices: [WHAT[4], ...WHAT.slice(0, 4)]}),
             C('zones', 'Zones', 'select', {choices: [['', 'Départements (France)'], ['pays', 'Pays (Europe)']]}), ...zoneMapOpts(), ...NO_FIT],
         sample: sampleOf('bivarmap')});
-    add('tilegrid', {icon: '🔲', label: 'Carte en grille (un carré par département ou par pays)', render: tilegrid, legend: 'bottom',
-        options: [REC, WHAT_OPT, C('grid', 'Les carrés', 'select', {choices: [['', 'Départements (France, 96)'], ['pays', 'Pays (Europe)']]}), C('from', 'De l’année (vide = toutes)', 'text', {ph: '1700'}), C('to', 'À l’année', 'text', {ph: '1900'}),
-            C('zoneColor', 'Couleur des carrés sans événement', 'color', {def: ZERO}), C('showMissing', 'Signaler les lieux sans position', 'check', {def: true})],
-        sample: sampleOf('tilegrid'), afterDraw: undefined}); // une grille, pas une carte : pas de cadrage à la souris
+    const zonesChoices = () => Object.entries(LAYOUTS).map(([k, l]) => [k, l.label]);
+    add('tilegrid', {icon: '🔲', label: 'Carte en grille (un carré ou une alvéole par zone)', render: tilegrid, legend: 'bottom',
+        options: [REC, WHAT_OPT, C('grid', 'Zones', 'select', {choices: zonesChoices(), groups: () => { const mine = readGrids(); return [[i18n('Grilles toutes faites'), zonesChoices().map(([k, l]) => [k, i18n(l)])], ...(mine.length ? [[i18n('Mes grilles'), mine.map(g => ['my:' + g.id, g.name])]] : [])]; }}),
+            C('shape', 'Forme', 'select', {choices: [['', 'Carrés (ou la forme de ma grille)'], ['hex', 'Hexagones (alvéoles)'], ['square', 'Carrés']]}),
+            C('from', 'De l’année (vide = toutes)', 'text', {ph: '1700'}), C('to', 'À l’année', 'text', {ph: '1900'}),
+            C('zoneColor', 'Couleur des cases sans événement', 'color', {def: ZERO}), C('showMissing', 'Signaler les lieux sans position', 'check', {def: true})],
+        sample: sampleOf('tilegrid'), afterDraw: tileAfterDraw}); // une grille, pas une carte : pas de cadrage à la souris, mais « ✏️ Ma propre grille… »
 
     /* ═════════ « Graphique » : des points de départ tout prêts pour « Depuis l'app » (heritage-diagram-graphique.js, chargé après) ═════════ */
     const ALL = ['Toute ma base', {'[data-cq="group"]': 'century'}], ANC = (label, g) => [label, {'[data-cq="group"]': 'gen', '[data-cq="gens"]': g}];
@@ -515,6 +787,6 @@
     function presets() { const G = ext.diagramGraphique; if (G?.PANELS) Object.entries(PRESETS).forEach(([k, v]) => { if (!G.PANELS[k]) G.PANELS[k] = v; }); }
     presets(); if (typeof document !== 'undefined' && document.readyState !== 'complete') document.addEventListener?.('DOMContentLoaded', presets); // déjà chargé, ou à la fin du chargement de la page
 
-    ext.diagramCartesPlus3 = {PRESETS, presets, beforeafter, smallmaps, spikemap, ratemap, bivarmap, tilegrid, events, pick, breaks, classOf, terciles, BIV, GRID_DEP, GRID_EU, parsePop, popFor, rates, loadPop, sample,
+    ext.diagramCartesPlus3 = {PRESETS, presets, beforeafter, smallmaps, spikemap, ratemap, bivarmap, tilegrid, events, pick, breaks, classOf, terciles, BIV, GRID_DEP, GRID_EU, LAYOUTS, layoutOf, keyFn, codeIn, geometry, hexPath, cleanGrid, readGrids, writeGrids, customLayout, openGridEditor, GKEY, parsePop, popFor, rates, loadPop, sample,
         setPopulation: f => { POP = parsePop(f); popErr = ''; return POP; }, KINDS: ['beforeafter', 'smallmaps', 'spikemap', 'ratemap', 'bivarmap', 'tilegrid']};
 })();

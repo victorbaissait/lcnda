@@ -60,7 +60,7 @@ const sandbox = async () => {
             }
             const svg = R.svg({ kind: k, ...s }, 480); assert.match(svg, /^<svg /); // la vignette de la galerie : sans attendre
         }
-        const idx = src('index.php'), i2 = idx.indexOf('heritage-diagram-cartes-plus2.js'), i3 = idx.indexOf('heritage-diagram-cartes-plus3.js?v=1');
+        const idx = src('index.php'), i2 = idx.indexOf('heritage-diagram-cartes-plus2.js'), i3 = idx.indexOf('heritage-diagram-cartes-plus3.js?v=');
         assert.ok(i2 > 0 && i3 > i2 && idx.slice(i2, i3).split('\n').length === 2, 'chargé juste après heritage-diagram-cartes-plus2.js, avec ?v=1');
     });
 
