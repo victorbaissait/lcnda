@@ -473,7 +473,7 @@
     const DRAW_OPT = C('draw', 'Dessin', 'select', {choices: [['', 'Un rond par lieu'], ['deps', 'Départements colorés']]});
     const NAMES_OPT = C('placeLabels', 'Noms des lieux', 'select', {choices: [['', 'Les plus grands'], ['all', 'Tous'], ['none', 'Aucun']]});
     const sampleOf = (k, extra = {}) => () => ({o: {title: i18n(TITLES[k]), map: 'fr', ...extra}, rows: sample()});
-    const add = (k, kind) => P2.add(k, {resolve, afterDraw, logExport: false, grids: GRIDS, fromApp: appPane, describe: spec => i18n('{t} : {n}.', {t: i18n(TITLES[k]), n: pl(rows(spec).length, 'événement')}), ...kind});
+    const add = (k, kind) => P2.add(k, {resolve, afterDraw, logExport: true, grids: GRIDS, fromApp: appPane, describe: spec => i18n('{t} : {n}.', {t: i18n(TITLES[k]), n: pl(rows(spec).length, 'événement')}), ...kind});
 
     add('beforeafter', {icon: '↔️', label: 'Avant / après (deux périodes côte à côte)', render: GC.remember(beforeafter), legend: 'bottom',
         options: [REC, WHAT_OPT, C('from1', 'Avant : de l’année', 'text', {ph: '1700'}), C('to1', 'Avant : à l’année', 'text', {ph: '1799'}), C('from2', 'Après : de l’année', 'text', {ph: '1800'}), C('to2', 'Après : à l’année', 'text', {ph: '1899'}),
