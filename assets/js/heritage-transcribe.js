@@ -633,15 +633,32 @@
             flushCommit();
             ext.txRepartir.open({body: () => area.value, marker: n => PG.markerText(n),
                 pages: () => (t.data.pages || []).map((id, i) => { const k = PAGES.findIndex(p => Number(p.media_id) === Number(id)), p = PAGES[k]; return {pid: Number(id), name: segName(i), src: p ? `media/${encodeURIComponent(p.thumbnail || p.filename)}` : ''}; }),
-                apply: ({body, remap}) => {
-                    const was = {...snapText(), noms: JSON.parse(JSON.stringify(t.data.noms || []))};
-                    versionBefore('Avant « Répartir en pages »');
-                    snap(); reorderText({body, remap}); touch(); drawZones(); paintMirror(); BK?.paint(); runDetect({quiet: true, silent: true});
-                    const now = {...snapText(), noms: JSON.parse(JSON.stringify(t.data.noms || []))};
-                    const put = x => { putText(x); t.data.noms = JSON.parse(JSON.stringify(x.noms)); touch(); BK?.paint(); runDetect({quiet: true, silent: true}); };
-                    status(i18n('Texte réparti dans les pages'));
-                    A().undoToast?.(i18n('Texte réparti dans les pages'), {icon: '📑', undo: () => put(was), redo: () => put(now)});
-                }});
+                apply: ({body, remap}) => applyPages({body, remap}, 'Avant « Répartir en pages »', i18n('Texte réparti dans les pages'))});
+        }
+        /** 📑 le nouveau texte des pages, avec 🕘 une version d'avant et ↶ Annuler */
+        function applyPages({body, remap}, verLabel, msg) {
+            const was = {...snapText(), noms: JSON.parse(JSON.stringify(t.data.noms || []))};
+            versionBefore(verLabel);
+            snap(); reorderText({body, remap}); touch(); drawZones(); paintMirror(); BK?.paint(); runDetect({quiet: true, silent: true});
+            const now = {...snapText(), noms: JSON.parse(JSON.stringify(t.data.noms || []))};
+            const put = x => { putText(x); t.data.noms = JSON.parse(JSON.stringify(x.noms)); touch(); BK?.paint(); runDetect({quiet: true, silent: true}); };
+            status(msg);
+            A().undoToast?.(msg, {icon: '📑', undo: () => put(was), redo: () => put(now)});
+        }
+        /** 📑 clic droit sur des lignes choisies : « Mettre dans la page N » (les lignes entières ; à la fin d'une page d'avant, au début d'une page d'après) */
+        function toPageItems() {
+            const X = ext.txPN; if (!blocksOn() || !X || document.body?.classList.contains('is-kiosk')) return [];
+            const v = area.value, a0 = Math.min(area.selectionStart, area.selectionEnd), b0 = Math.max(area.selectionStart, area.selectionEnd);
+            if (!v.slice(a0, b0).trim()) return [];
+            const segs = X.segments(v), i = segs.findIndex(g => a0 >= g.s && a0 <= g.e); if (i < 0) return [];
+            const g = segs[i], a = Math.max(g.s, v.lastIndexOf('\n', a0 - 1) + 1), nl = v.indexOf('\n', Math.max(a0, b0 - 1)), b = Math.min(g.e, nl < 0 ? v.length : nl);
+            if (!v.slice(a, b).trim()) return [];
+            const n = Math.max(segs.length, (t.data.pages || []).length);
+            return Array.from({length: n}, (_, j) => j).filter(j => j !== i).map(j => ({icon: '📑', label: i18n('Mettre dans la {page}', {page: segName(j)}), run: () => {
+                flushCommit(); const m = X.model(area.value, n); if (!X.moveText(m, i, a - g.s, b - g.s, j)) return;
+                const bd = X.build(m, k => PG.markerText(k)); if (bd.body === area.value) return;
+                applyPages({body: bd.body, remap: bd.remap}, `Avant « Mettre dans la ${segName(j)} »`, i18n('Lignes mises dans la {page}', {page: segName(j)}));
+            }}));
         }
         async function goPage(i, {keepText = false, goto = null} = {}) {
             if (i < 0 || i >= PAGES.length || i === pageIx) return;
@@ -2642,7 +2659,7 @@ ${gb.map(([l, v]) => `        <interp n="${x(l)}">${x(v)}</interp>`).join('\n')}
         const fichierLinks = () => [ext.sendTo ? {icon: '📤', label: i18n('Envoyer vers…'), run: sendMenu} : null, ext.openTextDoc ? {icon: '📝', label: i18n('Dans le traitement de texte'), run: toTextDoc} : null,
             ext.retouchMedia ? {icon: '🎚️', label: i18n('Éclaircir / restaurer l’image'), disabled: !curMedia(), run: retouchImage} : null].filter(Boolean);
         /* 🧩 idées 35 à 40 (heritage-atelier-*.js) : ext.txPlugins (f(plug) à l'ouverture), ext.txMenus (f(menu, plug) → [items], mis avant le dernier groupe) */
-        const plug = {dlg, ctx, get t() { return t; }, area, $, touch, save, status, drawZones, gotoRange, selectText, setTool, onHere, kindNow, curPid, isDirty: () => dirty, findDates, names: NM, repartir: {can: () => blocksOn() && !!ext.txRepartir, open: () => openRepartir()},
+        const plug = {dlg, ctx, get t() { return t; }, area, $, touch, save, status, drawZones, gotoRange, selectText, setTool, onHere, kindNow, curPid, isDirty: () => dirty, findDates, names: NM, repartir: {can: () => blocksOn() && !!ext.txRepartir, open: () => openRepartir()}, toPageItems: () => toPageItems(),
             geo: () => ({zoom, panX, panY, imgW, imgH, rotPt, unrot, stage}), reveal: z => reveal(z), runHtr: (o = {}) => runHtr(o), openCompare: (pick, mode) => openCompare(pick, mode), applyImage: () => applyImage(), versionsSoon: () => VS?.soon(),
             switchTo: async next => { if (dirty) { await save(); if (dirty) return; } switching = true; teardown(); return open({...next, onClose: ctx.onClose, onSaved: ctx.onSaved}); }};
         const txPlugMenus = defs => Object.fromEntries(Object.entries(defs).map(([k, f]) => [k, () => { const base = f(), more = (ext.txMenus || []).flatMap(g => { try { return g(k, plug) || []; } catch (_) { return []; } }).filter(Boolean);

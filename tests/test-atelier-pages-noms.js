@@ -257,6 +257,25 @@ echo json_encode(['ok' => 1, 'clean' => txpn_clean_extra(['noms' => [
             assert.equal(await p.evaluate(() => [...document.querySelectorAll('.ui-actmenu [role="menuitem"]')].some(b => /Répartir en pages/.test(b.textContent))), true);
             await p.keyboard.press('Escape');
         });
+        await t('📑 clic droit sur des lignes choisies → « Mettre dans la Page 1 » : les lignes entières changent de page, la ligne surlignée (zone) et les lignes relues ✓ suivent, ↶ Annuler', async () => {
+            await openAct(2);
+            assert.equal(await body(), '\n' + MK(2) + '\n' + P2 + '\n' + P1);
+            const k1 = await p.evaluate(() => { const RV = window.LCNDA_EXT.txReview; return RV ? RV.lineKey('par-devant nous, maire de la commune,') : null; });
+            if (k1) await p.evaluate(k => { const a = document.querySelector('dialog.h-tx-dlg').txApi; const g = a.get(); g.data.reviewed = [...(g.data.reviewed || []), k]; }, k1);
+            // le passage choisi commence au milieu d'une ligne : la ligne entière part
+            await p.evaluate(s => { const a = document.querySelector('dialog.h-tx-dlg [data-tx-body]'); a.focus(); const i = a.value.indexOf(s); a.setSelectionRange(i + 4, a.value.length); }, P1.slice(0, 12));
+            await p.evaluate(() => { const a = document.querySelector('dialog.h-tx-dlg [data-tx-body]'), r = a.getBoundingClientRect(); a.dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, cancelable: true, clientX: r.x + 60, clientY: r.bottom - 30})); }); await sleep(300);
+            const items = await p.$$eval('.ui-actmenu [role="menuitem"], .ui-actmenu button', x => x.map(b => b.textContent.trim()));
+            assert.ok(items.some(x => /Mettre dans la Page 1/.test(x)), JSON.stringify(items));
+            assert.ok(!items.some(x => /Mettre dans la Page 2/.test(x)), 'pas la page où sont déjà les lignes');
+            await pickMenu('Mettre dans la Page 1'); await sleep(700);
+            const b = await body(); assert.equal(b, P1 + '\n' + MK(2) + '\n' + P2);
+            const g = await get(); const z = g.data.zones.find(q => q.id === 'zm'); assert.equal(b.slice(z.s, z.e), 'par-devant', 'la ligne surlignée suit son texte'); assert.equal(z.p, 3, 'toujours sur son image');
+            if (k1) assert.ok(g.data.reviewed.includes(k1), 'la ligne relue ✓ le reste');
+            assert.ok(await p.evaluate(() => !!document.querySelector('dialog.h-tx-dlg [data-tx-zone="zm"], dialog.h-tx-dlg [data-zone-id="zm"], dialog.h-tx-dlg mark, dialog.h-tx-dlg .h-tx-mirror *')), 'le surlignage est toujours dessiné');
+            await undoLast('mises dans la'); assert.equal(await body(), '\n' + MK(2) + '\n' + P2 + '\n' + P1);
+            const z2 = (await get()).data.zones.find(q => q.id === 'zm'); assert.equal((await body()).slice(z2.s, z2.e), 'par-devant', '↶ : la zone revient aussi');
+        });
         await t('📑 glisser ⠿ le texte d’une page sur l’autre, puis Appliquer ; en consultation : pas de bouton', async () => {
             await p.click(`${D} [data-tx-repartir]`); await p.waitForSelector('dialog.apn-dlg[open] [data-apn-grip="1"]');
             await p.locator('dialog.apn-dlg [data-apn-grip="1"]').dragTo(p.locator('dialog.apn-dlg [data-apn-txt="0"]')); await sleep(300);
