@@ -350,7 +350,7 @@
             const flags = dv.getUint16(p + 6, true), method = dv.getUint16(p + 8, true); let size = dv.getUint32(p + 18, true); const nl = dv.getUint16(p + 26, true), xl = dv.getUint16(p + 28, true);
             const name = new TextDecoder().decode(u8.subarray(p + 30, p + 30 + nl)), at = p + 30 + nl + xl;
             if (flags & 8 && !size) { // taille écrite après les données : on la lit dans le répertoire central
-                const c = [...Array(Math.max(0, u8.length - 46)).keys()].reverse().find(i => dv.getUint32(i, true) === 0x02014b50 && new TextDecoder().decode(u8.subarray(i + 46, i + 46 + dv.getUint16(i + 28, true))) === name); if (c === undefined) break; size = dv.getUint32(c + 20, true); }
+                let c = -1; for (let i = u8.length - 46; i > at; i--) if (dv.getUint32(i, true) === 0x02014b50 && new TextDecoder().decode(u8.subarray(i + 46, i + 46 + dv.getUint16(i + 28, true))) === name) { c = i; break; } if (c < 0) break; size = dv.getUint32(c + 20, true); }
             if (at + size > u8.length) break;
             if (/\.kml$/i.test(name)) {
                 const raw = u8.subarray(at, at + size);
@@ -776,7 +776,7 @@
 
     /* ═══════════════════════════ 🚩 CARTE AUX DRAPEAUX ═══════════════════════════ */
     const FI_DIR = 'assets/vendor/flag-icons/';
-    const fiList = () => load('fi', async () => { const r = await fetch(FI_DIR + 'countries.json', {credentials: 'same-origin'}); if (!r.ok) throw new Error('flag-icons'); const j = await r.json(); return new Map(j.map(([c, en, cont, iso]) => [c, {code: c, en, iso: !!iso}])); });
+    const FI_LOAD = async () => { const r = await fetch(FI_DIR + 'countries.json', {credentials: 'same-origin'}); if (!r.ok) throw new Error('flag-icons'); const j = await r.json(); return new Map(j.map(([c, en, cont, iso]) => [c, {code: c, en, iso: !!iso}])); }, fiList = () => load('fi', FI_LOAD);
     let DN = null; const regionName = cc => { try { DN ||= new Intl.DisplayNames([loc()], {type: 'region'}); const n = DN.of(cc.toUpperCase()); return n && n !== cc.toUpperCase() ? n : ''; } catch (_) { return ''; } };
     /** le nom d'un drapeau : le pays dans la langue de l'app, sinon le nom anglais, sinon celui du pack */
     function flagName(key) {
@@ -784,7 +784,7 @@
         const r = packIdx()?.byQ.get(key.slice(2)); return r ? str(r.place || r.name, 80) : key;
     }
     /** les packs de drapeaux installés (🔎 Enquête photo → 🖼 Galeries → 🚩 Drapeaux), lus une fois */
-    const packRows = () => load('packs', async () => { const G = ext.enquetePhotoGalleries; if (!G?.load) return []; const d = await G.load('flags'); return (d?.rows || []).filter(r => r && !String(r.id || '').startsWith('fi-') && IMG_OK.test(String(r.src || ''))); });
+    const PACK_LOAD = async () => { const G = ext.enquetePhotoGalleries; if (!G?.load) return []; const d = await G.load('flags'); return (d?.rows || []).filter(r => r && !String(r.id || '').startsWith('fi-') && IMG_OK.test(String(r.src || ''))); }, packRows = () => load('packs', PACK_LOAD);
     const STRIP = /^(drapeau|bannière|banniere|flag|bandera|bandiera|flagge|vlag|bandeira|flaga)\s+(?:(?:of|de|du|des|de la|de l|d|del|della|dello|von|van|do|da|dos|das|der)\s+)?(?:the\s+|la\s+|le\s+|l\s+)?/;
     const ADMIN = /^(etat|state|province|provincia|region|regione|departement|department|canton|land|comte|county|territoire|territory)\s+(?:(?:of|de|du|des|de la|de l|d|del)\s+)?/;
     const keysOf = s => { const f = fold(s).replace(/\s*\(.*$/, ''), a = f.replace(STRIP, '').trim(), b = a.replace(ADMIN, '').trim(); return [...new Set([f, a, b].filter(x => x.length > 1))]; };
@@ -821,11 +821,11 @@
         const I = packIdx(), hit = I && keysOf(s).map(k => I.byKey.get(k)?.[0]).find(Boolean); return hit ? 'q:' + hit.q : null;
     }
     /** l'image d'un drapeau, en data: (fichier de l'app ou image du pack), au besoin réduite */
-    const imgOf = key => load('img:' + key, async () => {
+    const IMG_LOAD = key => async () => {
         if (key.startsWith('fi:')) { const c = key.slice(3); if (!/^[a-z]{2}(-[a-z0-9]{2,4})?$|^[a-z]{3,6}$/.test(c)) return null; const r = await fetch(`${FI_DIR}4x3/${c}.svg`, {credentials: 'same-origin'}); if (!r.ok) return null;
             const url = 'data:image/svg+xml;base64,' + b64(new Uint8Array(await r.arrayBuffer())); const out = await shrink(url); return {url: out, ar: 4 / 3}; }
         const row = (await packRows(), packIdx())?.byQ.get(key.slice(2)); if (!row) return null; const url = await shrink(String(row.src), 60000); return IMG_OK.test(url) ? {url, ar: aspectOf(url)} : null;
-    });
+    }, imgOf = key => load('img:' + key, IMG_LOAD(key));
     /** les zones et leur drapeau : Map(zone → {key, name, n, second, tie}), les drapeaux qui manquent, ce qu'on n'a pas su lire */
     function assign(spec, base) {
         const o = spec.o || {}, mode = ['own', 'hand'].includes(o.mode) ? o.mode : '', Z = new Map(), miss = [], unknown = new Set(); let people = 0;
@@ -877,11 +877,11 @@
     function flagmap(spec, W, fs) {
         const o = spec.o || {}, mode = ['own', 'hand'].includes(o.mode) ? o.mode : '', view = GC.viewOf(o), baseId = GC.baseIdOf(o, view), ctxId = GC.ctxIdOf(o, baseId, view);
         const wait = GC.needBases(spec, W, [baseId, ctxId, mode === '' ? 'monde-50m' : '', mode === 'hand' ? 'monde-50m' : ''].filter(Boolean)); if (wait) return wait;
-        want('fi', () => fiList()); if (mode !== '') want('packs', () => packRows());
+        want('fi', FI_LOAD); if (mode !== '') want('packs', PACK_LOAD);
         if (!isReady('fi') || (mode !== '' && !isReady('packs'))) return waitSvg(spec, W, '🚩 ' + i18n('Chargement des drapeaux…'));
         const base = GC.loaded(baseId), ctx = ctxId ? GC.loaded(ctxId) : null, A0 = assign(spec, base);
         const keys = [...new Set([...A0.Z.values()].flatMap(e => [e.key, (o.second !== false || e.tie) && e.second ? e.second.key : null]).filter(Boolean))];
-        keys.forEach(k => want('img:' + k, () => imgOf(k)));
+        keys.forEach(k => want('img:' + k, IMG_LOAD(k)));
         if (keys.some(k => !isReady('img:' + k))) return waitSvg(spec, W, '🚩 ' + i18n('Chargement des drapeaux…'));
         const IMG = new Map(keys.map(k => [k, DATA.get('img:' + k)?.data]).filter(([, v]) => v?.url));
         const uid = 'p9f' + (++seq), land = color(o.zoneColor, GC.LAND), line = color(o.flagLine, '#2b2b2b');

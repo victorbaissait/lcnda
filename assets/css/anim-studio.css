@@ -87,3 +87,5 @@
 .an-prow>b{overflow:hidden;text-overflow:ellipsis}
 .an-pkey{background:var(--accent,#055dff)}
 .an-pkey.is-ease{border-radius:50%;transform:none}
+.an-trk-row{grid-template-columns:120px minmax(0,1fr) 190px}.an-trk-row>button,.an-trk-row>.an-pact{justify-self:end} /* une même largeur pour toutes les pistes : les têtes de lecture tombent l'une sous l'autre */
+@media (max-width:1000px){.an-stage,.an-side{min-height:auto}.an-trk-row{grid-template-columns:80px minmax(0,1fr)}.an-trk-row>button,.an-trk-row>.an-pact{justify-self:start}}

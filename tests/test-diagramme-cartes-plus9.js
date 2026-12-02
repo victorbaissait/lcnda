@@ -413,13 +413,13 @@ const live = async () => {
                         .catch(async () => { throw new Error('pas de tracé : ' + (await p.evaluate(() => (document.querySelector('[data-cq-msg]')?.textContent || '') + ' | ' + (document.querySelector('[data-dg-preview]')?.textContent || '').slice(0, 300)))); });
                     const svg = await p.$eval('[data-dg-preview]', e => e.innerHTML); has(svg, /data-p9-track="0"/); has(svg, /D\+ 130 m/); assert.ok(!/<script>alert/.test(svg));
                     await noSide(); await shot(p, `gpstrack-gpx-${tag}`);
-                    await p.selectOption('[data-cq="src"]', 'life'); await p.click('[data-cq-go]');
+                    await p.click('[data-dg-tab="app"]'); await p.waitForSelector('[data-cq="src"]'); await p.selectOption('[data-cq="src"]', 'life'); await p.click('[data-cq-go]');
                     await p.waitForFunction(() => (document.querySelector('[data-dg-preview]')?.innerHTML || '').includes('Itinéraire de Jean MAZAUD'), null, {timeout: 20000}); await shot(p, `gpstrack-vie-${tag}`);
                     await closeAll(p);
                 });
                 await t(`🚩 exemple, puis « Depuis l’app » : les Italiens de New York ; « Graphique » ≥ 2 départs (${label})`, async () => {
                     await closeAll(p); await p.evaluate(() => { window.LCNDA_EXT.openDiagramEditor(null, {kind: 'flagmap'}); });
-                    await p.waitForSelector('dialog.h-dg-dlg[open] [data-dg-preview] svg [data-p9-flag]', {timeout: 40000}); await noSide(); await shot(p, `flagmap-exemple-${tag}`);
+                    await p.waitForSelector('dialog.h-dg-dlg[open] [data-dg-preview] svg [data-p9-flag]', {timeout: 40000, state: 'attached'}); await noSide(); await shot(p, `flagmap-exemple-${tag}`);
                     await p.click('[data-dg-tab="app"]'); await p.waitForSelector('[data-cq-go]');
                     assert.ok(await p.$$eval('[data-dgg] option', x => x.length) >= 3, '« Graphique » : au moins deux départs');
                     await p.click('[data-cq-go]');
