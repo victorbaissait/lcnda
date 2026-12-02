@@ -3095,6 +3095,8 @@
      *  ext.criteria.html(value, opts) puis ext.criteria.bind(el, opts) : la même chose en deux temps (HTML d'abord, comme le bloc ⚙ Options)
      *  ext.criteria.text(value) : la phrase (« métier « bûcheron », ayant au moins 3 enfants ») ; ext.criteria.params(value) → {dg_rules, dg_match}
      *  ext.criteria.ids(value) → Promise<Set | null> : les personnes (null = tout le monde) ; ext.criteria.norm(value) ; ext.criteria.meta() → Promise
+     *  mount(el, {history: [...]}) : un historique ↶ gardé hors du bloc (une page redessinée à chaque changement) ; focusOf(el) / refocus(el, st) : y remettre le focus
+     *  Un groupe {field: 'group', match, rules} : « (A ou B) et C » (un seul niveau ; posé par l'app, ex. Graphiques en OU avec les années)
      */
     const CRIT_DEF = {gender: 'female', living: 'deceased', of_person: 'ancestors', trade_sector: 'agri', lineage: 'pat', signed: 'yes'};
     let critMetaP = null;
@@ -3160,8 +3162,14 @@
         root._crit = api0;
         return api0;
     }
+    /** pour une page redessinée à chaque changement (Graphiques, Carte…) : où était le focus dans le bloc, et l'y remettre */
+    const critFocusOf = el => { const a = document.activeElement; if (!el || !a || !el.contains(a)) return null; const row = a.closest('[data-lr-i]');
+        return {i: row?.dataset.lrI ?? null, f: a.dataset?.lr || '', add: a.matches('[data-crit-add]'), undo: a.matches('[data-crit-undo]'), s: typeof a.selectionStart === 'number' ? a.selectionStart : null}; };
+    const critRefocus = (el, st) => { if (!el || !st) return; setTimeout(() => { const q = x => el.querySelector(x);
+        const t = st.add ? q('[data-crit-add]') : st.undo ? (q('[data-crit-undo]:not([hidden])') || q('[data-crit-add]')) : st.i !== null ? (q(`[data-lr-i="${st.i}"] [data-lr="${st.f}"]`) || q('[data-crit-add]')) : null;
+        if (t) { t.focus(); try { if (st.s !== null && t.setSelectionRange) t.setSelectionRange(st.s, st.s); } catch (_) {} } }, 60); };
     const critMount = (el, opts = {}) => { if (!el) return null; el.innerHTML = critHtml(opts.value, opts); const c = critBind(el, opts); critMeta().then(() => c && c.set(c.get(), {silent: true})).catch(() => {}); return c; };
-    ext.criteria = {mount: critMount, html: critHtml, bind: critBind, text: critText, params: critParams, ids: critIds, norm: critNorm, useful: critUseful, meta: critMeta, RULES, TEXT_OPS, NUM_OPS, SECTORS: RULE_SECTORS, DEF: CRIT_DEF};
+    ext.criteria = {mount: critMount, html: critHtml, bind: critBind, focusOf: critFocusOf, refocus: critRefocus, text: critText, params: critParams, ids: critIds, norm: critNorm, useful: critUseful, meta: critMeta, RULES, TEXT_OPS, NUM_OPS, SECTORS: RULE_SECTORS, DEF: CRIT_DEF};
 
     function renderListEditor(token) {
         const L = listEditor, d = L.definition = L.definition || {};

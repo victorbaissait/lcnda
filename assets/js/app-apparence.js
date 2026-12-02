@@ -752,6 +752,7 @@
         dlg.classList.add('lc-hh-modal');
         const list = dlg.querySelector('[data-hh-list]');
         bindHhList(list);
+        ['input', 'change'].forEach(ev => dlg.addEventListener(ev, () => { dlg.dataset.dirty = ''; })); // tout s'applique tout de suite : rien à perdre en fermant
         const draw = () => { list.innerHTML = hhListHtml(); UI().scan?.(list); };
         const BTN_FIELDS = ['order', 'hidden', 'inMenu', 'on', 'off', 'names'];
         UI().autoSaveDialog?.(dlg, {keys: [HEADER_KEY], label: i18n('Boutons de l’en-tête'),

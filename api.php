@@ -5185,6 +5185,7 @@ function graph_stats_data(PDO $pdo): never
     // Une statistique qui ne sait pas filtrer par années ou par sexe le fait ainsi elle aussi.
     $gdef = json_decode((string) ($_GET['def'] ?? ''), true);
     $grules = is_array($gdef['rules'] ?? null) ? array_values(array_filter($gdef['rules'], 'is_array')) : [];
+    if ($grules && ($gdef['match'] ?? '') === 'any' && count($grules) > 1) { $grules = [['field' => 'group', 'match' => 'any', 'rules' => $grules]]; } // « au moins une » : un groupe, en ET avec les années et le sexe
     if (!$params && !str_contains($sql, '?') && ($hasYearFilter || $hasGenderFilter)) {
         if ($dateFrom !== '' || $dateTo !== '') { $grules[] = ['field' => 'date_range', 'date_from' => $dateFrom, 'date_to' => $dateTo]; }
         elseif ($hasYearFilter) { $grules[] = ['field' => 'year', 'from' => $yearFrom, 'to' => $yearTo]; }
