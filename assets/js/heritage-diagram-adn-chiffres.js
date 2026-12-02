@@ -618,5 +618,5 @@
         if (one) A()?.openPersonById?.(Number(c.dataset.dacPid));
         else openPeople(String(c.dataset.dacPids || '').split(',').map(Number).filter(n => n > 0).slice(0, 300), c.dataset.dacTitle || '');
     });
-    ext.diagramAdnChiffres = {KINDS: Object.keys(KINDS), guess, density, covered, chrOf, sideOf, mb, openPeople, APP};
+    ext.diagramAdnChiffres = {KINDS: Object.keys(KINDS), guess, SCP, MAIN_REL, density, covered, chrOf, sideOf, mb, openPeople, APP};
 })();

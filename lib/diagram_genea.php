@@ -106,7 +106,7 @@ function dgn_people_info(PDO $pdo, array $ids): array
         }
         foreach ($pdo->query("SELECT DISTINCT entity_id FROM source_links WHERE entity_type='person' AND entity_id IN ($in)
             UNION SELECT DISTINCT e.person_id FROM source_links s JOIN events e ON e.id=s.entity_id WHERE s.entity_type='event' AND e.person_id IN ($in)") as $s) {
-            $p = (int) $s[0]; if (isset($info[$p])) { $info[$p]['sourced'] = true; }
+            $p = (int) ($s['entity_id'] ?? reset($s)); if (isset($info[$p])) { $info[$p]['sourced'] = true; } // lignes en tableau associatif (FETCH_ASSOC) : pas de [0]
         }
     }
     foreach ($info as &$p) {
