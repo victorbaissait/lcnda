@@ -412,10 +412,14 @@ async function browserPart(base) {
                 const msg = await p.textContent('[data-p7-msg]'); assert.match(msg, /^✓ 12 valeurs, 3 catégories \(format large\)/, msg); assert.match(msg, /1 lieux? introuvables?/, msg);
                 await p.waitForFunction(() => document.querySelectorAll('[data-dg-preview] .p7-mini').length >= 3, null, {timeout: 20000});
                 assert.match(await p.$eval('[data-dg-preview]', e => e.innerHTML), /Lieux introuvables \(1\) : Zzzville/);
-                const box = await p.$eval('[data-dg-preview] .p7-mini[data-p7-place="Tulle"] rect', e => { const r = e.getBoundingClientRect(); return {x: r.x + r.width / 2, y: r.y + r.height / 2}; });
-                await p.mouse.move(box.x, box.y); await p.mouse.down(); await p.mouse.move(box.x + 30, box.y + 25, {steps: 5}); await p.mouse.up();
-                await p.waitForFunction(() => document.querySelector('[data-dg-preview] .p7-mini[data-p7-place="Tulle"] .p7-lead'), null, {timeout: 8000});
-                await p.click('[data-p7-reset]'); await p.waitForFunction(() => !document.querySelector('[data-dg-preview] .p7-mini[data-p7-place="Tulle"] .p7-lead'), null, {timeout: 8000});
+                // le graphique sous la souris (deux villages voisins peuvent se toucher : on suit celui qu'on attrape vraiment)
+                const box = await p.$eval('[data-dg-preview] .p7-mini[data-p7-place="Limoges"] rect', e => { const r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, g = document.elementFromPoint(x, y)?.closest('.p7-mini'); return {x, y, key: g?.getAttribute('data-p7-key'), ox: g?.getAttribute('data-p7-ox')}; });
+                assert.ok(box.key, 'un graphique sous la souris');
+                const sel = `[data-dg-preview] .p7-mini[data-p7-key="${box.key.replace(/"/g, '\\"')}"]`;
+                await p.mouse.move(box.x, box.y); await p.mouse.down(); await p.mouse.move(box.x + 40, box.y + 30, {steps: 6}); await p.mouse.up();
+                await p.waitForFunction(([q, ox]) => { const g = document.querySelector(q); return g && g.getAttribute('data-p7-ox') !== ox && g.querySelector('.p7-lead'); }, [sel, box.ox], {timeout: 8000});
+                assert.ok(await p.evaluate(() => !document.querySelector('[data-p7-reset]').hidden), '↺ visible');
+                await p.click('[data-p7-reset]'); await p.waitForFunction(([q, ox]) => document.querySelector(q)?.getAttribute('data-p7-ox') === ox, [sel, box.ox], {timeout: 8000});
                 await noSide(); await shot(p, `mine-${tag}`); await closeAll(p);
             });
             await t(`les 7 cartes : SVG d’export valides qui s’ouvrent comme une image (${label})`, async () => {
