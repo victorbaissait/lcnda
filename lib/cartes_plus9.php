@@ -51,20 +51,20 @@ function cp9_people(PDO $pdo, array $q): array
     return array_values(array_filter($ids, static fn($id) => $id > 0 && !isset($hidden[$id])));
 }
 
-/** 🚩 [personne, lieu de naissance, [lieux où elle a vécu, s'est mariée, est morte]] */
+/** 🚩 [personne, lieu de naissance, [lieux où elle a vécu, s'est mariée, est morte], [première année dans chacun]] */
 function cp9_origins(PDO $pdo, array $q): array
 {
     $ids = cp9_people($pdo, $q);
     $ev = cp2_events($pdo, array_merge(CP9_BIRTH, CP9_LIVED), $ids, 80000);
     $birth = []; $lived = [];
-    foreach ($ev as [$pid, $pl, , $tag]) {
+    foreach ($ev as [$pid, $pl, $y, $tag]) {
         if (in_array($tag, CP9_BIRTH, true)) { if (!isset($birth[$pid]) || $tag === 'BIRT') { $birth[$pid] = $pl; } }
-        else { $lived[$pid][$pl] = true; }
+        else { $old = $lived[$pid][$pl] ?? null; $lived[$pid][$pl] = $old === null ? $y : ($y === null ? $old : min($old, $y)); }
     }
     $rows = []; $pids = [];
     foreach ($lived as $pid => $pls) {
         if (!isset($birth[$pid])) { continue; } // sans lieu de naissance : pas de pays d'origine
-        $rows[] = [$pid, $birth[$pid], array_slice(array_keys($pls), 0, 40)]; $pids[] = $pid;
+        $rows[] = [$pid, $birth[$pid], array_slice(array_keys($pls), 0, 40), array_slice(array_values($pls), 0, 40)]; $pids[] = $pid; // [personne, naissance, lieux de vie, première année dans chacun]
         if (count($rows) >= 20000) { break; }
     }
     $pl = []; foreach ($rows as $r) { $pl[] = $r[1]; foreach ($r[2] as $x) { $pl[] = $x; } }

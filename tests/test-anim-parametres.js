@@ -212,7 +212,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             const r = await p.evaluate(async () => {
                 const X = window.LCNDA_EXT, KS = X.diagramRender.KINDS, R = X.animRender;
                 const list = new Set();
-                ['diagramCartesPlus3', 'diagramCartesPlus5', 'diagramCartesPlus7', 'diagramCartesPlus8'].forEach(k => (X[k]?.KINDS || []).forEach(x => list.add(x)));
+                ['diagramCartesPlus3', 'diagramCartesPlus5', 'diagramCartesPlus7', 'diagramCartesPlus8', 'diagramCartesPlus9'].forEach(k => (X[k]?.KINDS || []).forEach(x => list.add(x)));
                 Object.keys(X.diagramCartesPlus4?.NEW || {}).forEach(x => list.add(x)); ['anamorph', 'olsonmap', 'travelmap'].forEach(x => list.add(x));
                 const carto = [...list].filter(k => KS[k]?.group === 'Cartes');
                 const nouv = ['diagramNouveaux1', 'diagramNouveaux2', 'diagramNouveaux3', 'diagramNouveaux4'].flatMap(k => X[k]?.KINDS || []).filter(k => KS[k]);

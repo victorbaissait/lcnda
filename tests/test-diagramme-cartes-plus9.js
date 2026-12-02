@@ -301,6 +301,26 @@ const sandbox = async () => {
         const ex = await draw('flagmap', K.flagmap.sample()); assert.ok(Object.keys(zoneFlags(ex)).length >= 10, 'l’exemple'); assert.equal(zoneFlags(ex)['US-NY'], 'fi:it');
     });
 
+    await t('🎞 Studio d’animation : « Avancée du parcours » et « Les drapeaux qui arrivent » (apply pur, rendus différents, repère qui avance)', async () => {
+        const PG = K.gpstrack.animParams.find(x => x.key === 'progress'); assert.ok(PG && PG.min === 0 && PG.max === 1 && !PG.auto, 'progress, sans avance seule');
+        const s0 = K.gpstrack.sample(), before = JSON.stringify(s0), a = PG.apply(s0, .3); assert.equal(JSON.stringify(s0), before, 'apply ne touche pas le diagramme'); assert.equal(a.o.__progress, .3); assert.notEqual(a, s0);
+        const plain = await draw('gpstrack', s0), p3 = await draw('gpstrack', PG.apply(s0, .3)), p7 = await draw('gpstrack', PG.apply(s0, .7));
+        assert.ok(!/data-p9-tip/.test(plain), 'sans réglage : le dessin d’avant'); assert.ok(/data-p9-end="0"/.test(plain));
+        assert.notEqual(p3, p7); const tipOf = sv => { const m = sv.match(/data-p9-tip="0" data-x="([\d.-]+)" data-y="([\d.-]+)"/); return m && [+m[1], +m[2]]; };
+        const t3 = tipOf(p3), t7 = tipOf(p7); assert.ok(t3 && t7, 'un repère au bout'); assert.ok(Math.hypot(t3[0] - t7[0], t3[1] - t7[1]) > 20, 'le repère avance');
+        assert.ok(!/data-p9-end="0"/.test(p3), 'pas encore d’arrivée'); assert.ok(/data-p9-pcursor="0"/.test(p3), 'le profil montre l’avancée'); assert.ok(/>\d{2}:\d{2}</.test(p3), 'l’heure au bout');
+        const len = sv => attrs(sv, /data-p9-track="0" d="([^"]*)"/g).join('').length; assert.ok(len(p3) < len(p7) && len(p7) < len(plain) + 50, 'le tracé s’allonge');
+        const r = await parse(GPX), noT = G.addParsed({o: {map: 'fr'}}, [{...r, tracks: r.tracks.map(tr => ({...tr, segs: tr.segs.map(sg => sg.map(q => [q[0], q[1], q[2], null]))}))}]);
+        const half = await draw('gpstrack', PG.apply(noT, .5)), tp = tipOf(half); assert.ok(tp, 'sans heures : à la distance');
+        const FS = K.flagmap.animParams.find(x => x.key === 'flagSize'), RV = K.flagmap.animParams.find(x => x.key === '__reveal'); assert.ok(FS && FS.min === .5 && FS.max === 3 && !FS.apply, 'flagSize (forme courte)');
+        const f0 = K.flagmap.sample(), fb = JSON.stringify(f0); RV.apply(f0, .5); assert.equal(JSON.stringify(f0), fb);
+        const r0 = await draw('flagmap', RV.apply(f0, 0)), r1 = await draw('flagmap', RV.apply(f0, 1)), rh = await draw('flagmap', RV.apply(f0, .5)), full = await draw('flagmap', f0);
+        const nf = sv => Object.keys(zoneFlags(sv)).length; assert.equal(nf(r0), 0, '0 : aucun drapeau'); assert.equal(nf(r1), nf(full), '1 : tous'); assert.ok(nf(rh) > 0 && nf(rh) < nf(r1), 'à moitié');
+        const hand = {o: {...US, mode: 'hand'}, hand: [{zone: 'Texas', flag: 'mx'}, {zone: 'Ohio', flag: 'hu'}, {zone: 'Iowa', flag: 'de'}]};
+        deq(Object.keys(zoneFlags(await draw('flagmap', RV.apply(hand, .34)))), ['US-IA'], 'à la main : par ordre alphabétique');
+        const big = await draw('flagmap', {...f0, o: {...f0.o, flagSize: 2}}); assert.notEqual(big, full, 'la taille des petits drapeaux change le dessin');
+        for (const sv of [plain, p3, full, r1]) assert.ok(!/<image[^>]*?href="(?!data:|media\/|api\.php)/.test(sv), 'images : data: seulement');
+    });
     await t('rien n’est écrit, rien ne part en ligne (lecture seule)', () => {
         const js = src(FILE); assert.doesNotMatch(js, /method:\s*['"]POST|_write'|fetch\(\s*['"`]https?:|XMLHttpRequest|sendBeacon/);
         assert.doesNotMatch(src('lib/cartes_plus9.php'), /INSERT|UPDATE |DELETE |file_get_contents\(\s*['"]https?:|curl_/);

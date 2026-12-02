@@ -21,7 +21,7 @@
     'use strict';
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const P2 = ext.diagramCartesPlus2; if (!P2) return;
-    const {T, esc, num, clamp, r1, r2, fmt, fold, rows, str, C, pl, tip, opt, optN, KM, frame, emptyMsg, pane: pane0, bindGo, sel, val, startId, personField, pickedId,
+    const {T, esc, num, clamp, r1, r2, fmt, fold, rows, str, C, pl, tip, opt, optN, yearOf, KM, frame, emptyMsg, pane: pane0, bindGo, sel, val, startId, personField, pickedId,
         mapOpts, COMMON, REC, i18n, A, DR, GC, color} = P2.H;
     const K = DR.KINDS;
     const pane = (...a) => { presets(); return pane0(...a); };
@@ -587,8 +587,10 @@
         const lo = by === 'speed' ? pct(flat, .02) : Math.min(...flat), hi = by === 'speed' ? pct(flat, .98) : Math.max(...flat), grad = by && flat.length > 1 && hi > lo;
         const colAt = (t, v) => (grad && Number.isFinite(v) ? rampAt((v - lo) / (hi - lo)) : t.color);
         let svg = `<g data-c2-total="${TR.reduce((a, t) => a + t.st.n, 0)}"></g>` + F.open + '<g class="p9-trk" stroke-linecap="round" stroke-linejoin="round" fill="none">';
-        const XY = TR.map(t => t.segs.map(s => s.map(p => pr.p(p[0], p[1]))));
-        TR.forEach((t, k) => {
+        // 🎞 __progress (0 → 1) : chaque parcours dessiné jusque-là (à l'heure si on l'a, sinon à la distance), un repère au bout
+        const prog = progOf(o), CUT = prog === null ? null : TR.map(t => cutTrack(t, prog)), DR0 = CUT ? TR.map((t, k) => ({...t, segs: CUT[k].segs})) : TR;
+        const XY = DR0.map(t => t.segs.map(s => s.map(p => pr.p(p[0], p[1]))));
+        DR0.forEach((t, k) => {
             XY[k].forEach((xy, j) => {
                 const d = xy.filter(q => Number.isFinite(q[0])).map((q, i) => `${i ? 'L' : 'M'}${r1(q[0])},${r1(q[1])}`).join(''); if (!d) return;
                 svg += `<path d="${d}" stroke="#ffffff" stroke-opacity=".85" stroke-width="${r2(lw + 2.4)}"${t.life ? ' stroke-dasharray="0"' : ''}/>`;
@@ -605,11 +607,13 @@
         // bornes kilométriques, départ ●, arrivée ⚑
         let ends = '';
         const kmTot = Math.max(0, ...TR.filter(t => !t.life).map(t => t.st.km)), auto = kmTot ? niceStep(kmTot, 8) : 0, step = o.kmStep === 'none' ? 0 : Number(o.kmStep) > 0 ? Number(o.kmStep) : auto;
-        TR.forEach((t, k) => {
+        DR0.forEach((t, k) => {
+            if (!t.segs.length || !t.segs[0].length) return;
             if (step && !t.life) { let acc = 0, next = step, n = 0; t.segs.forEach(s => { for (let i = 1; i < s.length && n < 200; i++) { const d = hav(s[i - 1], s[i]); while (acc + d >= next && n < 200) { const f = d ? (next - acc) / d : 0, [x, y] = pr.p(s[i - 1][0] + (s[i][0] - s[i - 1][0]) * f, s[i - 1][1] + (s[i][1] - s[i - 1][1]) * f);
                 if (Number.isFinite(x)) svg += `<g data-p9-km="${r2(next)}"><circle cx="${r1(x)}" cy="${r1(y)}" r="${r2(fs * .62)}" fill="#ffffff" stroke="${t.color}" stroke-width="1.2"/>${T(x, y, fmt(next), {anchor: 'middle', size: fs * .55, weight: 700, fill: '#1d1d1f'})}</g>`; next += step; n++; } acc += d; } }); }
             const s0 = t.segs[0][0], sl = t.segs[t.segs.length - 1], e0 = sl[sl.length - 1], [ax, ay] = pr.p(s0[0], s0[1]), [bx, by2] = pr.p(e0[0], e0[1]), r = clamp(fs * .45, 3.5, 8);
             if (Number.isFinite(ax)) ends += `<circle data-p9-start="${k}" cx="${r1(ax)}" cy="${r1(ay)}" r="${r2(r)}" fill="#2f9e44" stroke="#ffffff" stroke-width="1.6">${tip(i18n('Départ : {name}', {name: t.name}))}</circle>`;
+            if (CUT && prog < 1) { const c = CUT[k], [tx, ty] = pr.p(c.tip[0], c.tip[1]); if (Number.isFinite(tx)) ends += `<g data-p9-tip="${k}" data-x="${r1(tx)}" data-y="${r1(ty)}"><circle cx="${r1(tx)}" cy="${r1(ty)}" r="${r2(r * 1.25)}" fill="${t.color}" stroke="#ffffff" stroke-width="2"/>${c.tip[3] !== null ? T(tx + r * 2, ty - r * 1.6, timeWord(c.tip[3], t.st), {size: clamp(fs * .75, 8, 15), weight: 700, fill: '#1d1d1f', halo: 'rgba(255,255,255,.9)'}) : ''}</g>`; return; }
             if (Number.isFinite(bx)) ends += `<g data-p9-end="${k}"><line x1="${r1(bx)}" y1="${r1(by2)}" x2="${r1(bx)}" y2="${r1(by2 - r * 3)}" stroke="#1d1d1f" stroke-width="1.4"/><path d="M${r1(bx)},${r1(by2 - r * 3)}l${r2(r * 2)},${r2(r * .6)}l${r2(-r * 2)},${r2(r * .6)}Z" fill="#c92a2a" stroke="#ffffff" stroke-width=".6"/>${tip(i18n('Arrivée : {name}', {name: t.name}))}</g>`;
         });
         // les repères (et les photos)
@@ -650,6 +654,7 @@
                 let run = '', cur = null; const flush = () => { if (run) svg += `<path data-p9-prof="${t.i}" d="${run}" fill="none" stroke="${cur}" stroke-width="${r2(clamp(lw * .7, 1.2, 3))}" stroke-linejoin="round"/>`; };
                 pts.forEach((x, i) => { const c = colAt(t, x.v), q = `${r1(X(x.d))},${r1(Y(x.e))}`; if (c !== cur) { if (run) { run += 'L' + q; flush(); } cur = c; run = 'M' + q; } else run += (i ? 'L' : 'M') + q; }); flush();
             });
+            if (CUT) prof.forEach(({t}) => { const c = CUT[TR.indexOf(t)]; if (!c) return; const x = X(Math.min(dMax, c.km)); svg += `<line data-p9-pcursor="${t.i}" x1="${r1(x)}" x2="${r1(x)}" y1="${r1(y0)}" y2="${r1(y0 + ph)}" stroke="${t.color}" stroke-width="1.6" stroke-dasharray="3 2"/>`; });
             svg += '</g>'; H = y0 + ph + fs * 1.6;
         }
         // les chiffres de chaque parcours
@@ -677,6 +682,25 @@
         const small = v[2] - v[0] < 1.2 && v[3] - v[1] < 1.2 && ['fr', 'be', 'ch', 'lu'].includes(GC.mapOf(o));
         return {...spec, o: {...o, frame: 'custom', view: v.join(','), ...(small ? {level: 'com', parentLines: o.parentLines ?? true} : {})}};
     }
+    const progOf = o => (o.__progress === undefined || o.__progress === null || o.__progress === '' || !Number.isFinite(Number(o.__progress)) ? null : clamp(Number(o.__progress), 0, 1));
+    /** un parcours coupé à la fraction p (à l'heure si tous les bouts en ont une, sinon à la distance) : {segs, tip [lon, lat, alt, t], km} */
+    function cutTrack(t, p) {
+        const all = t.segs.flat(), timed = all.length > 1 && all.every(q => q[3] !== null) && all[all.length - 1][3] > all[0][3];
+        let total = 0; t.segs.forEach(s => { for (let i = 1; i < s.length; i++) total += hav(s[i - 1], s[i]); });
+        const goal = timed ? all[0][3] + p * (all[all.length - 1][3] - all[0][3]) : p * total, out = []; let km = 0, tip = all[0];
+        for (const s of t.segs) {
+            const part = [s[0]]; if (timed ? s[0][3] > goal : km >= goal && out.length) break;
+            let done = false;
+            for (let i = 1; i < s.length; i++) { const a = s[i - 1], b = s[i], d = hav(a, b), reach = timed ? b[3] >= goal : km + d >= goal;
+                if (reach) { const f = timed ? (b[3] > a[3] ? (goal - a[3]) / (b[3] - a[3]) : 1) : (d ? (goal - km) / d : 1), q = clamp(f, 0, 1);
+                    tip = [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q, a[2] !== null && b[2] !== null ? a[2] + (b[2] - a[2]) * q : a[2], a[3] !== null && b[3] !== null ? a[3] + (b[3] - a[3]) * q : null]; part.push(tip); km += d * q; done = true; break; }
+                part.push(b); km += d; tip = b; }
+            out.push(part); if (done) break;
+        }
+        return {segs: out, tip, km};
+    }
+    /** l'heure (ou la date, pour une vie) au bout du parcours */
+    const timeWord = (ms, st) => { const d = new Date(ms); if (!Number.isFinite(d.getTime())) return ''; return st.dur && st.dur > 3 * 86400000 ? (st.dur > 3 * 365 * 86400000 ? String(d.getUTCFullYear()) : d.toISOString().slice(0, 10)) : d.toISOString().slice(11, 16); };
     /** avant le dessin : le fond qui va avec les points (et le cadrage serré) */
     async function resolveGps(spec) {
         const s = await GC.resolve(spec), pts = [];
@@ -772,7 +796,8 @@
             C('profile', 'Profil d’altitude sous la carte', 'check', {def: true}), C('coords', 'Coordonnées des repères', 'select', {choices: [['', 'Pas écrites'], ['dec', 'En degrés décimaux'], ['dms', 'En degrés, minutes, secondes'], ['none', 'Jamais']]}),
             C('labels', 'Noms des repères', 'select', {choices: [['', 'Les 40 premiers'], ['all', 'Tous'], ['none', 'Aucun']]}), C('photos', 'Vignettes des photos', 'check', {def: true}),
             C('lineW', 'Épaisseur du tracé', 'range', {min: .3, max: 3, step: .1, def: 1}), ...mapOpts, ...COMMON],
-        sample: GPS_SAMPLE, fromApp: gpsApp, describe: spec => i18n('Parcours GPS : {a}, {b}.', {a: pl(rows(spec, 'tracks').length, 'parcours', 'parcours'), b: pl(rows(spec).length, 'repère')})});
+        sample: GPS_SAMPLE, fromApp: gpsApp,
+        animParams: [{key: 'progress', label: 'Avancée du parcours', min: 0, max: 1, step: .005, default: 0, apply: (sp, v) => ({...sp, o: {...(sp.o || {}), __progress: v}})}], describe: spec => i18n('Parcours GPS : {a}, {b}.', {a: pl(rows(spec, 'tracks').length, 'parcours', 'parcours'), b: pl(rows(spec).length, 'repère')})});
 
     /* ═══════════════════════════ 🚩 CARTE AUX DRAPEAUX ═══════════════════════════ */
     const FI_DIR = 'assets/vendor/flag-icons/';
@@ -845,17 +870,18 @@
             if (p) z = GC.zoneOfPlace(base, {lat: p[1], lon: p[0], name: p[2], country: str(r.country, 60), state: str(r.state, 60), county: '', code: ''}) || nameNear(base, p) || nearZone(base, p[0], p[1]);
             if (!z && (r.state || r.label)) z = GC.matchZone(base, str(r.state, 80) || str(r.label, 120)) || null;
             memoZ.set(k, z); return z; };
-        const by = new Map(), seen = new Set();
+        const by = new Map(), seen = new Set(), first = new Map();
         rows(spec, 'rows', 60000).forEach(r => {
             const z = zoneOf(r); if (!z) { if (str(r.label)) unknown.add(str(r.label, 40)); return; }
             const c = ccOf(r); if (!c) return; if (excl && zoneCC(base, z) === c) return;
             const who = `${r.pid || str(r.name, 120)}|${z.i}`; if (seen.has(who)) return; seen.add(who);
             let e = by.get(z); if (!e) by.set(z, e = new Map()); e.set(c, (e.get(c) || 0) + 1); people++;
+            const y = yearOf(r.date); if (y !== null && (!first.has(z) || y < first.get(z))) first.set(z, y);
         });
         const min = Math.round(optN(o, 'minN', 1, 1, 1000));
         by.forEach((m, z) => { const list = [...m].sort((a, b) => b[1] - a[1] || flagName('fi:' + a[0].toLowerCase()).localeCompare(flagName('fi:' + b[0].toLowerCase()), 'fr')); const tot = list.reduce((a, x) => a + x[1], 0); if (list[0][1] < min) return;
             const key = c => (FI?.has(c.toLowerCase()) ? 'fi:' + c.toLowerCase() : null), k0 = key(list[0][0]); if (!k0) { miss.push(list[0][0]); return; }
-            Z.set(z, {key: k0, n: list[0][1], tot, second: list[1] && key(list[1][0]) ? {key: key(list[1][0]), n: list[1][1]} : null, tie: !!list[1] && list[1][1] === list[0][1]}); });
+            Z.set(z, {key: k0, n: list[0][1], tot, second: list[1] && key(list[1][0]) ? {key: key(list[1][0]), n: list[1][1]} : null, tie: !!list[1] && list[1][1] === list[0][1], y: first.get(z) ?? null}); });
         return {mode, Z, miss, unknown: [...unknown], people};
     }
     /** un point tout près d'une côte (contours simplifiés : New York, Venise…) → la zone la plus proche, à moins de 0,4° */
@@ -867,6 +893,9 @@
     }
     /** « New York » tout près de l'État de New York (et pas de son voisin) : le nom l'emporte s'il désigne une zone toute proche */
     const nameNear = (base, p) => { if (base.communes) return null; const z = GC.matchZone(base, p[2]); return z && p[0] >= z.bbox[0] - .4 && p[0] <= z.bbox[2] + .4 && p[1] >= z.bbox[1] - .4 && p[1] <= z.bbox[3] + .4 ? z : null; };
+    const revealOf = o => (o.__reveal === undefined || o.__reveal === null || o.__reveal === '' || !Number.isFinite(Number(o.__reveal)) ? null : clamp(Number(o.__reveal), 0, 1));
+    /** l'ordre d'arrivée des drapeaux : la première année connue, puis le nom de la zone */
+    const revealOrder = Z => [...Z.keys()].sort((a, b) => { const ya = Z.get(a).y ?? Infinity, yb = Z.get(b).y ?? Infinity; return ya - yb || String(a.name).localeCompare(String(b.name), 'fr'); });
     /** les morceaux d'un tracé « M…Z M…Z » : leurs boîtes (une image par grand morceau ; les trous et enclaves restent dans le découpage) */
     function piecesOf(d) {
         const out = []; String(d).split('M').forEach(p => { if (!p) return; const n = p.match(/-?\d+(?:\.\d+)?/g); if (!n || n.length < 6) return; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (let i = 0; i + 1 < n.length; i += 2) { const x = +n[i], y = +n[i + 1]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } out.push([x0, y0, x1, y1]); });
@@ -884,6 +913,9 @@
         keys.forEach(k => want('img:' + k, IMG_LOAD(k)));
         if (keys.some(k => !isReady('img:' + k))) return waitSvg(spec, W, '🚩 ' + i18n('Chargement des drapeaux…'));
         const IMG = new Map(keys.map(k => [k, DATA.get('img:' + k)?.data]).filter(([, v]) => v?.url));
+        // 🎞 __reveal (0 → 1) : les drapeaux arrivent zone par zone (première date d'arrivée des personnes comptées, sinon par ordre alphabétique)
+        const rv = revealOf(o); if (rv !== null) { const order = revealOrder(A0.Z), n = Math.round(rv * order.length); A0.Z = new Map(order.slice(0, n).map(z => [z, A0.Z.get(z)])); }
+        const fz = clamp(num(o.flagSize) || 1, .5, 3);
         const uid = 'p9f' + (++seq), land = color(o.zoneColor, GC.LAND), line = color(o.flagLine, '#2b2b2b');
         const pr = GC.fitProj(GC.projOf(o, view), view, W, clamp(num(o.height) || 2400, 120, 3000), !num(o.height));
         const fillOf = z => { const e = A0.Z.get(z); return e ? {fill: '#efece4', title: `${z.name} : ${flagName(e.key)}${e.tot ? ` (${e.n} / ${e.tot})` : ''}${e.tie ? ' · ' + i18n('à égalité') : ''}`} : {fill: land, title: ''}; };
@@ -903,7 +935,7 @@
         });
         let top = '';
         if (borders) top += `<path d="${borders}" fill="none" stroke="${line}" stroke-opacity=".85" stroke-width="${r2(clamp(num(o.flagLineW) || .8, .2, 4))}" stroke-linejoin="round" pointer-events="none"/>`;
-        corner.forEach(({z, e, b}) => { const fw = clamp(fs * 1.5, 10, 26), fh = fw * .7; if (b[2] - b[0] < fw * 2.2 || b[3] - b[1] < fh * 2.2) return; let [x, y] = pr.p(z.label[0], z.label[1]); if (!Number.isFinite(x)) return; x += fw * .2; y += fh * .2;
+        corner.forEach(({z, e, b}) => { const fw = clamp(fs * 1.5, 10, 26) * fz, fh = fw * .7; if (b[2] - b[0] < fw * 2.2 || b[3] - b[1] < fh * 2.2) return; let [x, y] = pr.p(z.label[0], z.label[1]); if (!Number.isFinite(x)) return; x += fw * .2; y += fh * .2;
             top += `<g data-p9-second="${esc(e.second.key)}"><rect x="${r1(x - .8)}" y="${r1(y - .8)}" width="${r1(fw + 1.6)}" height="${r1(fh + 1.6)}" fill="#ffffff"/><use href="#${sym(e.second.key)}" x="${r1(x)}" y="${r1(y)}" width="${r1(fw)}" height="${r1(fh)}"/>${tip(i18n('En 2e : {name} ({n})', {name: flagName(e.second.key), n: String(e.second.n)}))}</g>`;
             const c = count.get(e.second.key) || {zones: 0, n: 0}; c.small = (c.small || 0) + 1; count.set(e.second.key, c); });
         if (o.names) B.zones.forEach(({z}) => { if (!A0.Z.get(z)) return; const [x, y] = pr.p(z.label[0], z.label[1]); if (Number.isFinite(x)) top += T(x, y, z.name, {anchor: 'middle', size: clamp(fs * .62, 6, 12), weight: 700, fill: '#1d1d1f', halo: 'rgba(255,255,255,.9)'}); });
@@ -912,7 +944,7 @@
         // la légende « Drapeaux présents » : chaque drapeau, son nom, ses zones (et ses personnes)
         const items = [...count].filter(([, c]) => c.zones || c.small).sort((a, b) => b[1].zones - a[1].zones || b[1].n - a[1].n);
         if (items.length) {
-            const fw = fs * 1.6, fh = fs * 1.15, gap = fs, y0 = H + fs * .6, cw = Math.min(W, fw + fs * .8 + Math.max(...items.slice(0, 60).map(([k, c]) => DR.textW(`${flagName(k)} · ${pl(c.zones || 1, 'zone')}, ${pl(c.n || 10, 'personne')}${c.small ? ', ' + i18n('{n} fois en 2e', {n: '10'}) : ''}`, fs * .75)))), cols = Math.max(1, Math.floor(W / cw)), shown = items.slice(0, 60);
+            const fw = fs * 1.6 * fz, fh = fs * 1.15 * fz, gap = fs, y0 = H + fs * .6, cw = Math.min(W, fw + fs * .8 + Math.max(...items.slice(0, 60).map(([k, c]) => DR.textW(`${flagName(k)} · ${pl(c.zones || 1, 'zone')}, ${pl(c.n || 10, 'personne')}${c.small ? ', ' + i18n('{n} fois en 2e', {n: '10'}) : ''}`, fs * .75)))), cols = Math.max(1, Math.floor(W / cw)), shown = items.slice(0, 60);
             after += `<g data-p9-legend="${items.length}">${T(0, y0 + fs * .5, i18n('Drapeaux présents'), {size: fs * .9, weight: 700})}`;
             shown.forEach(([k, c], i) => { const x = (i % cols) * cw, y = y0 + fs * 1.3 + Math.floor(i / cols) * (fh + gap * .6);
                 const what = mode === '' ? [c.zones ? pl(c.zones, 'zone') : '', c.n ? pl(c.n, 'personne') : '', c.small ? i18n('{n} fois en 2e', {n: String(c.small)}) : ''].filter(Boolean).join(', ') : pl(c.zones, 'zone');
@@ -940,7 +972,7 @@
         IL: ['Chicago', 41.8781, -87.6298], PA: ['Pittsburgh', 40.4406, -79.9959], WI: ['Milwaukee', 43.0389, -87.9065], ME: ['Lewiston', 44.1004, -70.2148], RI: ['Providence', 41.824, -71.4128], NJ: ['Newark', 40.7357, -74.1724], MI: ['Détroit', 42.3314, -83.0458], OH: ['Cleveland', 41.4993, -81.6944]};
     function FLAG_SAMPLE() {
         const NAMES = ['MAZAUD', 'LACOMBE', 'DURAND'], FIRST = ['Jean', 'Marie', 'Pierre', 'Anne', 'Antoine', 'Jeanne', 'Louis', 'Rose'], out = []; let k = 0;
-        const add = (st, origin, n) => { const [c, la, lo] = STATES[st]; for (let i = 0; i < n; i++, k++) out.push({name: `${FIRST[k % 8]} ${NAMES[k % 3]}`, origin, label: `${c} ${la}, ${lo}`}); };
+        const add = (st, origin, n) => { const [c, la, lo] = STATES[st]; for (let i = 0; i < n; i++, k++) out.push({name: `${FIRST[k % 8]} ${NAMES[k % 3]}`, origin, label: `${c} ${la}, ${lo}`, date: String(1840 + (k * 7) % 80)}); };
         add('NY', 'Italie', 5); add('NY', 'Irlande', 3); add('MA', 'Irlande', 4); add('MA', 'Italie', 2); add('LA', 'France', 4); add('MN', 'Allemagne', 3); add('MN', 'Norvège', 2); add('TX', 'Mexique', 3); add('TX', 'Allemagne', 1);
         add('CA', 'Mexique', 4); add('CA', 'Chine', 2); add('IL', 'Pologne', 3); add('IL', 'Allemagne', 2); add('PA', 'Allemagne', 3); add('WI', 'Allemagne', 3); add('ME', 'Canada', 3); add('RI', 'Portugal', 2); add('RI', 'Italie', 2);
         add('NJ', 'Italie', 3); add('MI', 'Pologne', 2); add('MI', 'Canada', 1); add('OH', 'Hongrie', 2);
@@ -952,8 +984,8 @@
         const s = clone(spec) || {}, P0 = r.places || {}; s.places = {};
         const nm = id => { const p = P0[id]; if (!p) return ''; if (p[1] !== null && p[2] !== null) s.places[fold(p[0])] = {lat: p[1], lon: p[2], n: p[0]}; return p[0]; };
         s.rows = [];
-        (r.rows || []).forEach(([pid, b, lived]) => { const bp = P0[b]; if (!bp) return; const origin = bp[3] || '', born = bp[1] !== null ? `${bp[0]} ${bp[1]}, ${bp[2]}` : bp[0];
-            (lived || []).forEach(id => { const p = P0[id]; if (!p) return; s.rows.push({name: r.people?.[pid] || '', pid, origin, born, label: p[1] !== null ? `${p[0]} ${p[1]}, ${p[2]}` : nm(id), state: p[4] || p[5] || '', country: p[3] || ''}); }); });
+        (r.rows || []).forEach(([pid, b, lived, years]) => { const bp = P0[b]; if (!bp) return; const origin = bp[3] || '', born = bp[1] !== null ? `${bp[0]} ${bp[1]}, ${bp[2]}` : bp[0];
+            (lived || []).forEach((id, i) => { const p = P0[id]; if (!p) return; s.rows.push({name: r.people?.[pid] || '', pid, origin, born, date: years?.[i] ? String(years[i]) : '', label: p[1] !== null ? `${p[0]} ${p[1]}, ${p[2]}` : nm(id), state: p[4] || p[5] || '', country: p[3] || ''}); }); });
         s.rows = s.rows.slice(0, 60000);
         return s;
     }
@@ -991,13 +1023,14 @@
         },
     };
     P2.add('flagmap', {icon: '🚩', label: 'Carte aux drapeaux (pays d’origine, drapeau de chaque zone)', render: GC.remember(flagmap), noLegend: true, resolve: resolveFlags,
-        grids: [{key: 'rows', label: 'Les personnes (pour « pays d’origine »)', cols: [C('name', 'Personne'), C('origin', 'Pays de naissance (« Italie », « IT »)'), C('label', 'Lieu où elle a vécu (« Chicago 41.88, -87.63 »)'), C('state', 'Région ou État (facultatif)')]},
+        grids: [{key: 'rows', label: 'Les personnes (pour « pays d’origine »)', cols: [C('name', 'Personne'), C('origin', 'Pays de naissance (« Italie », « IT »)'), C('label', 'Lieu où elle a vécu (« Chicago 41.88, -87.63 »)'), C('state', 'Région ou État (facultatif)'), C('date', 'Année d’arrivée (facultatif)', 'text', {ph: '1890'})]},
             {key: 'hand', label: 'À la main : un drapeau par zone', cols: [C('zone', 'Zone (« Texas », « Bretagne », « 19 »)'), C('flag', 'Drapeau (« it », « gb-sct », « Italie », ou un drapeau d’un pack)')]}],
         options: [REC, C('mode', 'Les drapeaux', 'select', {choices: FLAG_MODES}), C('second', 'Le 2e pays en petit drapeau dans un coin', 'check', {def: true, when: s => !s.o?.mode}),
             C('native', 'Compter aussi ceux nés dans le pays même', 'check', {def: false, when: s => !s.o?.mode}), C('minN', 'Un drapeau à partir de', 'number', {min: 1, max: 1000, def: 1, unit: i18n('personnes'), when: s => !s.o?.mode}),
-            C('names', 'Le nom des zones', 'check', {def: false}), C('flagLine', 'Couleur des limites sur les drapeaux', 'color', {def: '#2b2b2b'}), C('flagLineW', 'Épaisseur des limites', 'range', {min: .2, max: 4, step: .1, def: .8}),
+            C('names', 'Le nom des zones', 'check', {def: false}), C('flagSize', 'Taille des petits drapeaux', 'range', {min: .5, max: 3, step: .05, def: 1}), C('flagLine', 'Couleur des limites sur les drapeaux', 'color', {def: '#2b2b2b'}), C('flagLineW', 'Épaisseur des limites', 'range', {min: .2, max: 4, step: .1, def: .8}),
             ...(GC.mapOpts?.() || mapOpts), C('zoneColor', 'Couleur des terres', 'color', {def: GC.LAND}), C('borderColor', 'Couleur des limites', 'color', {def: '#cfcabe'})],
-        sample: FLAG_SAMPLE, fromApp: flagApp, describe: spec => i18n('Carte aux drapeaux : {n}.', {n: pl(rows(spec).length || rows(spec, 'hand').length, 'ligne')})});
+        sample: FLAG_SAMPLE, fromApp: flagApp,
+        animParams: [{key: 'flagSize', label: 'Taille des petits drapeaux', min: .5, max: 3, step: .05, default: 1}, {key: '__reveal', label: 'Les drapeaux qui arrivent', unit: '%', min: 0, max: 1, step: .01, default: 0, apply: (sp, v) => ({...sp, o: {...(sp.o || {}), __reveal: v}})}], describe: spec => i18n('Carte aux drapeaux : {n}.', {n: pl(rows(spec).length || rows(spec, 'hand').length, 'ligne')})});
 
     /* ═════════ Les clics dans l'aperçu : « 📦 Installer » les drapeaux ═════════ */
     if (typeof document !== 'undefined') {
