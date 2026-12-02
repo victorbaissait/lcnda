@@ -341,70 +341,278 @@
         sample: () => ({o: {title: i18n('Âge au décès'), map: 'fr', attr: 'death'}, rows: SURF_SAMPLE()}), fromApp: surfApp,
         describe: spec => i18n('Surface lissée : {n}.', {n: pl(rows(spec).length, 'valeur')})});
 
-    /* ═════════ ▦ Petits graphiques sur la carte ═════════ */
+    /* ═════════ ▦ Petits graphiques sur la carte ═════════
+     * Deux sources : les événements de la généalogie (par décennie, par siècle ou par sorte), ou « Mes propres données »
+     * (un tableau collé ou importé, format long « lieu, catégorie, valeur » ou large « lieu, une colonne par catégorie »).
+     * Beaucoup de lieux : regroupement des lieux proches (grille), « au plus N graphiques », les autres en petits points de la
+     * couleur qui domine ; boîtes posées avec une grille de cases (pas de comparaison de chaque boîte avec toutes les autres).
+     * À la main : glisser un graphique dans l'aperçu (décalage gardé dans spec.o.mcOff, en part de la largeur de la carte). */
     /** les nombres d'un petit graphique : par décennie (courbe), par siècle (barres) ou par sorte (camembert) */
     P7.series = (list, chart, from, to) => {
         if (chart === 'pie') { const c = {}; list.forEach(p => { const k = evOf(p.r || p); c[k] = (c[k] || 0) + 1; }); return ['b', 'm', 'd', 'r', 'o'].filter(k => c[k]).map(k => [k, c[k]]); }
         const step = chart === 'bars' ? 100 : 10, a = Math.floor(from / step) * step, n = Math.max(1, Math.floor(to / step) - Math.floor(from / step) + 1), out = Array.from({length: n}, (_, i) => [a + i * step, 0]);
         list.forEach(p => { const y = p.y ?? yearOfRow(p.r || p); if (y === null || y === undefined) return; const i = Math.floor(y / step) - Math.floor(from / step); if (i >= 0 && i < n) out[i][1]++; });
         return out; };
-    /** les boîtes posées sans se chevaucher : à leur place, sinon décalées autour ; sinon laissées de côté (comptées) */
-    P7.placeBoxes = (items, w, h, pad = 2) => { const placed = [], skipped = [];
-        items.forEach(it => { const {x, y, bw, bh} = it; let ok = null;
+    /** les boîtes posées sans se chevaucher : d'abord celles placées à la main (fixed), puis à leur place, sinon décalées autour,
+     *  sinon laissées de côté. Les boîtes déjà posées sont rangées dans une grille de cases : on ne regarde que les cases voisines. */
+    P7.placeBoxes = (items, w, h, pad = 2) => {
+        const placed = [], skipped = [], cs = Math.max(8, ...items.slice(0, 2000).map(it => Math.max(it.bw, it.bh))) + pad, grid = new Map();
+        const cells = (X, Y, bw, bh, f) => { for (let i = Math.floor((X - pad) / cs); i <= Math.floor((X + bw + pad) / cs); i++) for (let j = Math.floor((Y - pad) / cs); j <= Math.floor((Y + bh + pad) / cs); j++) if (f(i + ':' + j) === false) return false; return true; };
+        const free = (X, Y, bw, bh) => cells(X, Y, bw, bh, k => !(grid.get(k) || []).some(b => X < b.X + b.bw + pad && X + bw + pad > b.X && Y < b.Y + b.bh + pad && Y + bh + pad > b.Y));
+        const put = b => { placed.push(b); cells(b.X, b.Y, b.bw, b.bh, k => { const l = grid.get(k); if (l) l.push(b); else grid.set(k, [b]); }); };
+        items.filter(it => it.fixed).forEach(it => put({...it, moved: true}));
+        items.forEach(it => { if (it.fixed) return; const {x, y, bw, bh} = it; let ok = null;
             for (const [dx, dy] of [[0, 0], [0, -1], [1, 0], [0, 1], [-1, 0], [1, -1], [-1, -1], [1, 1], [-1, 1], [0, -2], [2, 0], [0, 2], [-2, 0]]) {
                 const X = x - bw / 2 + dx * (bw + pad), Y = y - bh / 2 + dy * (bh + pad);
-                if (X < 0 || Y < 0 || X + bw > w || Y + bh > h) continue;
-                if (placed.some(b => X < b.X + b.bw + pad && X + bw + pad > b.X && Y < b.Y + b.bh + pad && Y + bh + pad > b.Y)) continue;
+                if (X < 0 || Y < 0 || X + bw > w || Y + bh > h || !free(X, Y, bw, bh)) continue;
                 ok = {...it, X, Y, moved: dx !== 0 || dy !== 0}; break; }
-            if (ok) placed.push(ok); else skipped.push(it); });
+            if (ok) put(ok); else skipped.push(it); });
         return {placed, skipped}; };
+
+    /* ── « Mes propres données » : un tableau collé (tableur), un CSV ou un TSV ── */
+    const ROLE = {label: /^(lieu|lieux|place|ville|city|commune|nom|name|localite|town|site)$/, cat: /^(categorie|category|cat|type|sorte|classe|class|serie)$/, value: /^(valeur|value|nombre|count|n|nb|total|montant|chiffre|effectif)$/,
+        lat: /^(lat|latitude)$/, lon: /^(lon|lng|long|longitude)$/, group: /^(groupe|group|region|pays|country|etat|state|province)$/, size: /^(taille|size|population|pop|poids|weight|habitants)$/};
+    /** le texte → des lignes de cases (guillemets, séparateur deviné : tabulation, point-virgule ou virgule) */
+    P7.cells = text => { const t = String(text ?? '').replace(/^﻿/, '').replace(/\r\n?/g, '\n').replace(/\n+$/, ''), first = t.split('\n')[0] || '';
+        const sep = first.includes('\t') ? '\t' : first.split(';').length >= first.split(',').length ? ';' : ',', out = []; let row = [], cur = '', q = false;
+        for (let i = 0; i < t.length && out.length < 50000; i++) { const ch = t[i];
+            if (q) { if (ch === '"') { if (t[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; continue; }
+            if (ch === '"' && cur === '') { q = true; continue; } if (ch === sep) { row.push(cur.trim()); cur = ''; continue; }
+            if (ch === '\n') { row.push(cur.trim()); out.push(row); row = []; cur = ''; continue; } cur += ch; }
+        row.push(cur.trim()); out.push(row); return out.filter(r => r.some(c => c !== '')); };
+    const numOf = s => { const t = String(s ?? '').replace(/[\s %]/g, '').replace(',', '.'); return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : NaN; };
+    const fold7 = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’'`]/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+    /** un tableau → {rows: [{label, cat, value, lat, lon, group, size}], cats, format: 'long' | 'wide', skipped} — la 1re ligne donne les titres */
+    P7.parseMine = text => {
+        const C0 = P7.cells(text); if (C0.length < 2) return {rows: [], cats: [], format: '', skipped: 0};
+        const head = C0[0], role = {}; head.forEach((h, j) => { const f = fold7(h); for (const [k, rx] of Object.entries(ROLE)) if (role[k] === undefined && rx.test(f)) { role[k] = j; break; } });
+        if (role.label === undefined) role.label = [...head.keys()].find(j => !Object.values(role).includes(j)) ?? 0;
+        const long = role.cat !== undefined && role.value !== undefined, used = new Set(Object.values(role)), wideCols = long ? [] : head.map((h, j) => [h, j]).filter(([h, j]) => h && !used.has(j));
+        const rows = [], cats = []; const seen = new Set(); let skipped = 0;
+        const addCat = c => { const k = fold7(c); if (!seen.has(k)) { seen.add(k); cats.push(c); } };
+        if (!long) wideCols.forEach(([h]) => addCat(str(h, 80)));
+        for (const r of C0.slice(1)) {
+            const label = str(r[role.label], 120); if (!label) { skipped++; continue; }
+            const base = {label, lat: role.lat !== undefined ? numOf(r[role.lat]) : NaN, lon: role.lon !== undefined ? numOf(r[role.lon]) : NaN, group: role.group !== undefined ? str(r[role.group], 80) : '', size: role.size !== undefined ? numOf(r[role.size]) : NaN};
+            const clean = x => ({...x, lat: Number.isFinite(x.lat) ? x.lat : '', lon: Number.isFinite(x.lon) ? x.lon : '', size: Number.isFinite(x.size) ? x.size : ''});
+            if (long) { const v = numOf(r[role.value]), c = str(r[role.cat], 80); if (!c || !Number.isFinite(v)) { skipped++; continue; } addCat(c); rows.push(clean({...base, cat: c, value: v})); }
+            else { let any = false; wideCols.forEach(([h, j]) => { const v = numOf(r[j]); if (Number.isFinite(v)) { any = true; rows.push(clean({...base, cat: str(h, 80), value: v})); } }); if (!any) skipped++; }
+            if (rows.length >= 200000) break;
+        }
+        return {rows, cats, format: long ? 'long' : 'wide', skipped};
+    };
+    /* ── les catégories : leur ordre et leur couleur (tableau « Catégories », sinon l'ordre d'arrivée et une palette) ── */
+    const CHRONO = ['#5c0a0a', '#a4161a', '#e5383b', '#f4845f', '#f7b267', '#8ab17d', '#2a9d8f', '#3a6ea5', '#5a189a'];
+    const hexOk = c => (/^#[0-9a-f]{6}$/i.test(String(c ?? '')) ? String(c) : '');
+    P7.palette = (kind, n) => Array.from({length: n}, (_, i) => (kind === 'chrono' ? GC.rampAt(CHRONO, n < 2 ? 0 : i / (n - 1)) : kind === 'seq' ? GC.rampAt(GC.RAMPS.bleus, .25 + .75 * (n < 2 ? 1 : i / (n - 1))) : PAL[i % PAL.length]));
+    /** [{key, name, color}] : d'abord l'ordre du tableau « Catégories », puis les autres dans l'ordre d'arrivée */
+    P7.catList = (spec, names, palKind) => {
+        const out = [], seen = new Map();
+        (Array.isArray(spec.cats) ? spec.cats : []).forEach(c => { const n = str(c?.cat, 80), k = fold7(n); if (n && !seen.has(k)) { seen.set(k, out.length); out.push({key: n, name: n, color: hexOk(c.color)}); } });
+        names.forEach(n => { const k = fold7(n); if (n && !seen.has(k)) { seen.set(k, out.length); out.push({key: n, name: n, color: ''}); } });
+        const kind = palKind || (out.length > 1 && out.every(c => /\d{3,4}/.test(c.name)) ? 'chrono' : 'qual'), pal = P7.palette(kind, out.length);
+        out.forEach((c, i) => { if (!c.color) c.color = pal[i]; });
+        return {cats: out, index: k => seen.get(fold7(k))};
+    };
+    /** les lieux avec leurs nombres par catégorie : {cats, groups: [{k, name, lon, lat, vals, n, size, pids}], unknown} */
+    function miniGroups(spec, o, list, zOf) {
+        const mine = o.data === 'mine', palKind = ['chrono', 'qual', 'seq'].includes(o.pal) ? o.pal : '', G = new Map(), unknown = new Set();
+        let cats;
+        if (mine) {
+            const R0 = rows(spec, 'mine', 200000), C = P7.catList(spec, R0.map(r => str(r.cat, 80)), palKind); cats = C.cats;
+            const memo = new Map();
+            R0.forEach(r => { const label = str(r.label, 120), v = num(r.value); if (!label || !Number.isFinite(v) || v < 0) return;
+                let lat = Number(r.lat), lon = Number(r.lon), place = label;
+                if (!(String(r.lat ?? '').trim() !== '' && Number.isFinite(lat) && Math.abs(lat) <= 90 && String(r.lon ?? '').trim() !== '' && Number.isFinite(lon) && Math.abs(lon) <= 180)) {
+                    let p = memo.get(label); if (p === undefined) { p = GC.placeOf(spec, label, list); memo.set(label, p); }
+                    if (!p) { unknown.add(label.slice(0, 60)); return; } [lon, lat] = p; place = p[2] || label; }
+                const i = C.index(str(r.cat, 80)); if (i === undefined) return;
+                const k = `${fold7(place)}|${r2(lon)}|${r2(lat)}`; let e = G.get(k);
+                if (!e) G.set(k, e = {k, name: place, lon, lat, vals: new Array(cats.length).fill(0), n: 0, size: 0, pids: [], r: {zone: ''}});
+                e.vals[i] += v; e.n += v; const sz = num(r.size); if (Number.isFinite(sz) && sz > e.size) e.size = sz; });
+        } else {
+            const all = locate(spec, list), ys = all.pts.map(p => p.y).filter(y => y !== null), from = ys.length ? Math.min(...ys) : 1800, to = ys.length ? Math.max(...ys) : 1900;
+            all.unknown.forEach(u => unknown.add(u));
+            const by = ['decade', 'century', 'type'].includes(o.catBy) ? o.catBy : ['pie', 'donut'].includes(o.chart) ? 'type' : o.chart === 'bars' ? 'century' : 'decade';
+            const P = new Map(); all.pts.forEach(p => { const k = `${r2(p.lon)}|${r2(p.lat)}`; let e = P.get(k); if (!e) P.set(k, e = {k, name: p.place, lon: p.lon, lat: p.lat, list: [], r: p.r}); e.list.push(p); });
+            if (by === 'type') { const present = ['b', 'm', 'd', 'r', 'o'].filter(c => all.pts.some(p => evOf(p.r) === c)); cats = present.map(c => ({key: c, name: i18n(EVC[c][0]), color: EVC[c][1]}));
+                P.forEach(e => { const s = new Map(P7.series(e.list, 'pie')); G.set(e.k, {...e, vals: present.map(c => s.get(c) || 0), n: e.list.length, size: 0, pids: e.list.map(p => p.pid)}); }); }
+            else { const sr0 = P7.series([], by === 'century' ? 'bars' : 'spark', from, to), pal = P7.palette(palKind || 'chrono', sr0.length); cats = sr0.map(([y], i) => ({key: String(y), name: by === 'century' ? String(y) : `${y}s`, color: pal[i]}));
+                P.forEach(e => G.set(e.k, {...e, vals: P7.series(e.list, by === 'century' ? 'bars' : 'spark', from, to).map(x => x[1]), n: e.list.length, size: 0, pids: e.list.map(p => p.pid)})); }
+        }
+        let groups = [...G.values()];
+        if (zOf) { const Z = new Map(); groups.forEach(e => { const z = zOf({lon: e.lon, lat: e.lat, r: e.r || {}}); if (!z) return; let x = Z.get(z.id);
+            if (!x) Z.set(z.id, x = {k: z.id, name: z.name, lon: z.label[0], lat: z.label[1], vals: new Array(cats.length).fill(0), n: 0, size: 0, pids: []}); e.vals.forEach((v, i) => { x.vals[i] += v; }); x.n += e.n; x.size += e.size; x.pids.push(...e.pids); }); groups = [...Z.values()]; }
+        return {cats, groups, unknown: [...unknown]};
+    }
+    /** des repères ronds sous m (5, 10, 25, 50…) pour la petite échelle */
+    P7.ladder = m => { if (!(m > 0)) return [];
+        const out = []; for (let k = Math.floor(Math.log10(m)) - 2; k <= Math.floor(Math.log10(m)); k++) for (const f of [1, 2, 5]) { const v = f * 10 ** k; if (v <= m + 1e-9) out.push(Math.round(v * 1e6) / 1e6); } return out.slice(-4); };
+    /** les lieux proches réunis : une case de la grille (pixels) = un graphique ; ceux placés à la main restent seuls */
+    P7.cluster = (items, cell) => { const M = new Map(), out = [];
+        items.forEach(it => { if (it.off) { out.push(it); return; } const k = Math.floor(it.x / cell) + ':' + Math.floor(it.y / cell); const c = M.get(k); if (!c) { M.set(k, {...it, members: [it]}); return; } c.members.push(it); });
+        M.forEach(c => { if (c.members.length === 1) { out.push(c.members[0]); return; } const m = c.members, n = m.reduce((a, x) => a + (x.e.n || 1), 0), big = [...m].sort((a, b) => b.e.n - a.e.n)[0];
+            out.push({x: m.reduce((a, x) => a + x.x * (x.e.n || 1), 0) / n, y: m.reduce((a, x) => a + x.y * (x.e.n || 1), 0) / n, members: m,
+                e: {k: 'cl:' + big.e.k, name: `${big.e.name} (+${m.length - 1})`, lon: big.e.lon, lat: big.e.lat, vals: big.e.vals.map((_, i) => m.reduce((a, x) => a + x.e.vals[i], 0)), n: m.reduce((a, x) => a + x.e.n, 0), size: m.reduce((a, x) => a + (x.e.size || 0), 0), pids: m.flatMap(x => x.e.pids).slice(0, 500), names: m.map(x => x.e.name), cluster: m.length}}); });
+        return out; };
+    const CHARTS = ['spark', 'bars', 'stack', 'pct', 'pie', 'donut', 'hist'];
+    const MARK = (x, y, kind) => (kind === 'none' ? '' : kind === 'dot' ? `<circle class="p7-mark" cx="${r1(x)}" cy="${r1(y)}" r="2" fill="#1d1d1f"/>` : `<path class="p7-mark" d="M${r1(x)} ${r1(y - 3)}l3 3-3 3-3-3z" fill="#1d1d1f"/>`);
     function minichartmap(spec, W, fs) {
-        const o = spec.o || {}, chart = ['bars', 'pie'].includes(o.chart) ? o.chart : 'spark', byZone = o.groupBy === 'zone', lvl = lvlOf(o), B0 = bases(spec, W); if (B0.wait) return B0.wait;
+        const o = spec.o || {}, mine = o.data === 'mine', chart = CHARTS.includes(o.chart) ? o.chart : o.chart === 'bars' ? 'bars' : 'spark', byZone = o.groupBy === 'zone', lvl = lvlOf(o), B0 = bases(spec, W); if (B0.wait) return B0.wait;
         if (byZone) { const w0 = needZones(spec, W, lvl); if (w0) return w0; }
-        const all = locate(spec, B0.list), zOf = byZone ? zoneFinder(lvl) : null, G = new Map();
-        all.pts.forEach(p => { let k, name, lon, lat; if (byZone) { const z = zOf(p); if (!z) return; k = z.id; name = z.name; lon = z.label[0]; lat = z.label[1]; } else { k = `${r2(p.lon)}|${r2(p.lat)}`; name = p.place; lon = p.lon; lat = p.lat; }
-            let e = G.get(k); if (!e) G.set(k, e = {k, name, lon, lat, list: []}); e.list.push(p); });
-        const ys = all.pts.map(p => p.y).filter(y => y !== null), from = ys.length ? Math.min(...ys) : 1800, to = ys.length ? Math.max(...ys) : 1900, minN = Math.round(optN(o, 'minN', 2, 1, 1000));
-        const groups = [...G.values()].filter(e => e.list.length >= minN).map(e => ({...e, s: P7.series(e.list, chart, from, to)})).sort((a, b) => b.list.length - a.list.length).slice(0, Math.round(optN(o, 'max', 60, 1, 300)));
-        const F = frame(spec, W, fs, all.pts.map(p => [p.lon, p.lat]), null, byZone ? lvl : ''); if (F.wait) return F.wait;
-        const {pr, w, h} = F, S = clamp(w / 13, 30, 78) * clamp(num(o.size) || 1, .4, 2.5), bw = chart === 'pie' ? S * .62 : S, bh = chart === 'pie' ? S * .62 : S * .56;
-        const gmax = Math.max(1, ...groups.flatMap(e => (chart === 'pie' ? [e.list.length] : e.s.map(x => x[1])))), same = o.scale !== 'own';
-        const items = groups.map(e => { const [x, y] = pr.p(e.lon, e.lat); return {e, x, y, bw, bh}; }).filter(it => Number.isFinite(it.x) && it.x >= 0 && it.x <= w && it.y >= 0 && it.y <= h);
-        const {placed, skipped} = P7.placeBoxes(items, w, h);
-        let svg = `<g data-c2-total="${all.pts.length}" data-p7-skipped="${skipped.length}"></g>` + F.open;
-        placed.forEach(({e, x, y, X, Y, moved}) => {
-            const sum = e.s.reduce((a, q) => a + q[1], 0), max = same ? gmax : Math.max(1, ...e.s.map(q => q[1]));
-            svg += `<g class="p7-mini" data-p7-place="${esc(e.name)}" data-p7-n="${e.list.length}" data-p7-sum="${sum}" data-p7-vals="${e.s.map(q => q[1]).join(',')}" data-c2-pids="${pidsAttr(e.list.map(p => p.pid))}">`;
-            svg += tip(`${e.name} : ${pl(e.list.length, 'événement')}` + (chart === 'pie' ? '\n' + e.s.map(([c, n]) => `${i18n(EVC[c][0])} ${n}`).join(' · ') : ''));
-            if (moved) svg += `<line x1="${r1(x)}" y1="${r1(y)}" x2="${r1(X + bw / 2)}" y2="${r1(Y + bh / 2)}" stroke="#555" stroke-width=".7" stroke-opacity=".7"/>`;
-            svg += `<circle cx="${r1(x)}" cy="${r1(y)}" r="1.8" fill="#1d1d1f"/>`;
-            if (chart === 'pie') { const cx = X + bw / 2, cy = Y + bh / 2, R = (bw / 2 - 1) * (same ? Math.max(.35, Math.sqrt(e.list.length / gmax)) : 1); let a0 = -Math.PI / 2;
-                svg += `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r2(R + 1)}" fill="#ffffffd9"/>`;
-                e.s.forEach(([c, n]) => { const a1 = a0 + n / sum * Math.PI * 2; svg += `<path class="p7-part" data-p7-c="${c}" data-p7-v="${n}" d="${slice(cx, cy, R, a0, a1)}" fill="${EVC[c][1]}" stroke="#fff" stroke-width=".5"/>`; a0 = a1; }); }
-            else { svg += `<rect x="${r1(X)}" y="${r1(Y)}" width="${r1(bw)}" height="${r1(bh)}" rx="3" fill="#ffffffe6" stroke="#8a8f98" stroke-width=".6"/>`;
-                const ix = X + 3, iw = bw - 6, iy = Y + 3, ih = bh - 6 - fs * .55, n = e.s.length;
-                if (chart === 'bars') { const bwi = iw / n; e.s.forEach(([, v], i) => { const hh = ih * v / max; if (v) svg += `<rect class="p7-bar" data-p7-v="${v}" x="${r1(ix + i * bwi + .5)}" y="${r1(iy + ih - hh)}" width="${r1(Math.max(.8, bwi - 1))}" height="${r1(hh)}" fill="#1c7ed6"/>`; }); }
-                else { const P = e.s.map(([, v], i) => [ix + (n === 1 ? iw / 2 : iw * i / (n - 1)), iy + ih - ih * v / max]); svg += `<path class="p7-spark" d="M${P.map(([a, b]) => `${r1(a)},${r1(b)}`).join('L')}" fill="none" stroke="#c2255c" stroke-width="1.3" stroke-linejoin="round"/>`; }
-                svg += T(X + bw / 2, Y + bh - fs * .32, e.name, {anchor: 'middle', size: clamp(fs * .5, 6, 10), fill: '#333'}); }
-            if (chart === 'pie' && o.placeLabels !== 'none') svg += T(X + bw / 2, Y + bh + fs * .45, e.name, {anchor: 'middle', size: clamp(fs * .55, 6, 11), fill: '#1d1d1f', halo: 'rgba(255,255,255,.85)'});
+        const {cats, groups: G0, unknown} = miniGroups(spec, o, B0.list, byZone ? zoneFinder(lvl) : null), minN = optN(o, 'minN', mine ? 0 : 2, 0, 1e12);
+        const groups = G0.filter(e => e.n > 0 && e.n >= minN).sort((a, b) => b.n - a.n || String(a.name).localeCompare(String(b.name)));
+        const F = frame(spec, W, fs, groups.slice(0, 5000).map(e => [e.lon, e.lat]), null, byZone ? lvl : ''); if (F.wait) return F.wait;
+        const {pr, w, h} = F, share = o.values === 'share' || chart === 'pct', grow = Number.isFinite(o.__grow) ? clamp(o.__grow, 0, 1) : 1;
+        const lpos = ['above', 'none'].includes(o.labelPos) ? o.labelPos : 'below';
+        const shownOf = e => (share ? e.vals.map(v => (e.n ? v / e.n * 100 : 0)) : e.vals), metric = e => { const s = shownOf(e); return chart === 'stack' ? s.reduce((a, b) => a + b, 0) : chart === 'pct' ? 100 : Math.max(0, ...s); };
+        const offs = o.mcOff && typeof o.mcOff === 'object' ? o.mcOff : {}, offOf = k => { const v = offs[k]; return Array.isArray(v) && v.length === 2 && v.every(Number.isFinite) ? [clamp(v[0], -1, 1), clamp(v[1], -1, 1)] : null; };
+        // les lieux à l'écran ; ceux qu'on a déplacés à la main gardent leur place ; les autres peuvent être regroupés
+        let items = []; for (const e of groups) { const [x, y] = pr.p(e.lon, e.lat); if (Number.isFinite(x) && x >= 0 && x <= w && y >= 0 && y <= h) items.push({e, x, y, off: offOf(e.k)}); }
+        // la taille : plus il y a de lieux, plus les graphiques rapetissent (jusqu'à 18 px), puis seulement on regroupe
+        const round = chart === 'pie' || chart === 'donut', S0 = clamp(w / 13, 30, 78), ext0 = items.reduce((b, it) => [Math.min(b[0], it.x), Math.min(b[1], it.y), Math.max(b[2], it.x), Math.max(b[3], it.y)], [Infinity, Infinity, -Infinity, -Infinity]);
+        const area = items.length ? Math.min(w * h, (ext0[2] - ext0[0] + S0 * 1.5) * (ext0[3] - ext0[1] + S0)) : w * h; // la place qu'occupent vraiment les lieux
+        const S = Math.max(Math.min(S0, 26), Math.min(S0, Math.sqrt(area / (Math.max(1, items.length) * 2.2)))) * clamp(num(o.size) || 1, .3, 3);
+        const bw = round ? S * .62 : S, bh = round ? S * .62 : S * .56, lfs0 = clamp(S * .17, 5.5, clamp(fs * .55, 6, 11)) * clamp(num(o.labelSize) || 1, .4, 3);
+        const outside = groups.length - items.length, lh = lpos === 'none' ? 0 : lfs0 * 1.7, cap = Math.max(4, Math.floor(area / ((bw + 4) * (bh + lh + 4) * 1.6))), mode = ['never', 'always'].includes(o.cluster) ? o.cluster : '';
+        let clustered = 0; if (mode === 'always' || (mode === '' && items.length > cap)) { const before = items.length; if (num(o.clusterPx) > 0) items = P7.cluster(items, clamp(num(o.clusterPx), 4, w / 2));
+            else { let cell = Math.max(bw, bh + lh) * .8, out = P7.cluster(items, cell); for (let k = 0; k < 14 && out.length > cap; k++) { cell *= 1.25; out = P7.cluster(items, cell); } items = out; } // la plus petite case qui fait tenir les graphiques
+            clustered = before - items.length; }
+        items.sort((a, b) => b.e.n - a.e.n);
+        const maxCharts = Math.round(optN(o, 'max', 400, 1, 5000)), chartsIn = items.slice(0, maxCharts), extra = items.slice(maxCharts);
+        const gmax = Math.max(1e-9, ...chartsIn.map(it => metric(it.e))), same = o.scale !== 'own';
+        const maxN2 = Math.max(1, ...chartsIn.map(it => it.e.n)), maxSz2 = Math.max(1, ...chartsIn.map(it => it.e.size || 0));
+        const rank = new Map([...chartsIn].sort((a, b) => (o.labelBy === 'size' ? (b.e.size || 0) - (a.e.size || 0) : b.e.n - a.e.n)).map((it, i) => [it.e, i])), bold = Math.round(optN(o, 'boldTop', 10, 0, 1000));
+        const nameOf = e => (e.name.length > 28 ? e.name.slice(0, 27) + '…' : e.name);
+        const lfsOf = it => lfs0 * (o.labelBy === 'same' ? 1 : o.labelBy === 'size' ? .8 + .7 * Math.sqrt(clamp((it.e.size || 0) / maxSz2, 0, 1)) : .85 + .5 * Math.sqrt(clamp(it.e.n / maxN2, 0, 1)));
+        const boxes = chartsIn.map(it => { const f = lfsOf(it), L = lpos === 'none' ? 0 : f * 1.5, BW = lpos === 'none' ? bw : Math.max(bw, textW(nameOf(it.e), f) * ((rank.get(it.e) ?? 1e9) < bold ? 1.08 : 1) + 2), bhT = bh + L, o2 = it.off;
+            return {...it, bw: BW, bh: bhT, L, f, ...(o2 ? {fixed: true, X: it.x + o2[0] * w - BW / 2, Y: it.y + o2[1] * w - bhT / 2} : {})}; });
+        const {placed, skipped} = P7.placeBoxes(boxes, w, h);
+        const kiosk = typeof document !== 'undefined' && !!document.body?.classList?.contains?.('is-kiosk');
+        let svg = `<g data-c2-total="${groups.length}" data-p7-skipped="${skipped.length}" data-p7-clustered="${clustered}" data-p7-extra="${extra.length}"></g>` + F.open, used = new Set();
+        placed.forEach(({e, x, y, X: XB, Y, L, f, bw: BW, moved}) => {
+            const X = XB + (BW - bw) / 2, vals = shownOf(e), max = same ? gmax : Math.max(1e-9, metric(e)), cx = X + bw / 2, cy = Y + (L + bh) / 2, by0 = lpos === 'above' ? Y + L : Y;
+            svg += `<g class="p7-mini" data-p7-key="${esc(e.k)}" data-p7-place="${esc(e.name)}" data-p7-n="${r2(e.n)}" data-p7-sum="${r2(e.vals.reduce((a, b) => a + b, 0))}" data-p7-vals="${e.vals.map(r2).join(',')}"${share ? ` data-p7-shares="${vals.map(r2).join(',')}"` : ''}${e.cluster ? ` data-p7-cluster="${e.cluster}"` : ''} data-p7-mw="${r1(w)}" data-p7-ox="${r1(cx - x)}" data-p7-oy="${r1(cy - y)}" data-c2-pids="${pidsAttr(e.pids)}"${kiosk ? '' : ' style="cursor:move"'}>`;
+            svg += tip(`${e.name} : ${fmt(r1(e.n))}` + (e.names ? `\n${e.names.slice(0, 12).join(', ')}${e.names.length > 12 ? '…' : ''}` : '') + '\n' + cats.map((c, i) => (e.vals[i] ? `${c.name} ${fmt(r1(share ? vals[i] : e.vals[i]))}${share ? ' %' : ''}` : '')).filter(Boolean).slice(0, 12).join(' · '));
+            if (moved) svg += `<line class="p7-lead" x1="${r1(x)}" y1="${r1(y)}" x2="${r1(cx)}" y2="${r1(by0 + bh / 2)}" stroke="#555" stroke-width=".7" stroke-opacity=".75"/>`;
+            svg += MARK(x, y, o.marker || (moved ? '' : 'dot'));
+            if (round) { const R = (bw / 2 - 1) * (same ? Math.max(.35, Math.sqrt(clamp(e.n / maxN2, 0, 1))) : 1) * grow, ccx = cx, ccy = by0 + bh / 2, tot = e.vals.reduce((a, b) => a + b, 0) || 1; let a0 = -Math.PI / 2;
+                svg += `<circle cx="${r1(ccx)}" cy="${r1(ccy)}" r="${r2(R + 1)}" fill="#ffffffd9"/>`;
+                cats.forEach((c, i) => { const v = e.vals[i]; if (!v) return; used.add(i); const a1 = a0 + v / tot * Math.PI * 2; svg += `<path class="p7-part" data-p7-c="${esc(c.key)}" data-p7-v="${r2(v)}" d="${slice(ccx, ccy, R, a0, a1)}" fill="${c.color}" stroke="#fff" stroke-width=".5"/>`; a0 = a1; });
+                if (chart === 'donut') svg += `<circle cx="${r1(ccx)}" cy="${r1(ccy)}" r="${r2(R * .55)}" fill="#ffffff"/>`; }
+            else { svg += `<rect x="${r1(X)}" y="${r1(by0)}" width="${r1(bw)}" height="${r1(bh)}" rx="3" fill="#ffffffe6" stroke="#8a8f98" stroke-width=".6"/>`;
+                const ix = X + 3, iw = bw - 6, iy = by0 + 3, ih = bh - 6, n = cats.length, hOf = v => ih * clamp(v / max, 0, 1) * grow;
+                if (chart === 'bars' || chart === 'hist') { const bwi = iw / Math.max(1, n), gap = chart === 'hist' ? 0 : Math.min(1, bwi * .15);
+                    vals.forEach((v, i) => { const hh = hOf(v); if (!(hh > 0)) return; used.add(i); svg += `<rect class="p7-bar" data-p7-v="${r2(e.vals[i])}" data-p7-h="${r2(hh)}" x="${r1(ix + i * bwi + gap / 2)}" y="${r1(iy + ih - hh)}" width="${r2(Math.max(.6, bwi - gap))}" height="${r2(hh)}" fill="${cats[i].color}"/>`; }); }
+                else if (chart === 'stack' || chart === 'pct') { const cw = iw * .5, cx0 = ix + (iw - cw) / 2; let yy = iy + ih;
+                    vals.forEach((v, i) => { const hh = hOf(v); if (!(hh > 0)) return; used.add(i); yy -= hh; svg += `<rect class="p7-seg" data-p7-v="${r2(e.vals[i])}" data-p7-h="${r2(hh)}" x="${r1(cx0)}" y="${r2(yy)}" width="${r1(cw)}" height="${r2(hh)}" fill="${cats[i].color}"/>`; }); }
+                else { const P = vals.map((v, i) => [ix + (n === 1 ? iw / 2 : iw * i / (n - 1)), iy + ih - hOf(v)]); svg += `<path class="p7-spark" d="M${P.map(([a, b]) => `${r1(a)},${r1(b)}`).join('L')}" fill="none" stroke="#c2255c" stroke-width="1.3" stroke-linejoin="round"/>`; } }
+            if (lpos !== 'none') { const b = (rank.get(e) ?? 1e9) < bold;
+                svg += T(cx, lpos === 'above' ? Y + L * .55 : by0 + bh + L * .55, nameOf(e), {anchor: 'middle', size: f, weight: b ? 700 : 400, fill: '#1d1d1f', halo: 'rgba(255,255,255,.85)'}); }
             svg += '</g>';
         });
+        // les lieux sans graphique (trop serrés, ou au-delà des N plus grands) : un petit point de la couleur qui domine, un tracé par couleur
+        const dots = [...skipped, ...extra], byCol = new Map();
+        if (o.lod !== false) dots.forEach(it => { let bi = 0; it.e.vals.forEach((v, i) => { if (v > it.e.vals[bi]) bi = i; }); const c = cats[bi]?.color || '#888888'; byCol.set(c, (byCol.get(c) || '') + `M${r1(it.x)} ${r1(it.y)}h0`); });
+        byCol.forEach((d, c) => { svg += `<path class="p7-glyphs" d="${d}" stroke="${c}" stroke-width="${r2(clamp(w / 300, 2.5, 5))}" stroke-linecap="round" fill="none"/>`; });
         svg += F.close;
-        const word = chart === 'pie' ? i18n('un camembert des sortes d’événements') : chart === 'bars' ? i18n('des barres par siècle ({a}–{b})', {a: String(Math.floor(from / 100) * 100), b: String(Math.floor(to / 100) * 100 + 99)}) : i18n('une courbe par décennie ({a}–{b})', {a: String(Math.floor(from / 10) * 10), b: String(Math.floor(to / 10) * 10 + 9)});
-        const ft = foot(F, spec, fs, all, [['sum', groups.length ? i18n('{n} petits graphiques : {what}', {n: String(placed.length), what: word}) + (skipped.length ? ' · ' + i18n('{n} sans place sur la carte (trop serrés)', {n: String(skipped.length)}) : '') : ''],
-            ['note', groups.length && same && chart !== 'pie' ? i18n('Tous les graphiques ont la même échelle : le plus haut point vaut {n}.', {n: pl(gmax, 'événement')}) : '']]);
-        svg += ft.svg; if (!groups.length) svg += emptyMsg(w, h, fs, all.pts.length ? 'Pas assez d’événements par lieu.' : 'Prends les événements de ta généalogie (« Depuis l’app »).');
-        const legend = chart === 'pie' ? ['b', 'm', 'd', 'r', 'o'].filter(c => groups.some(e => e.s.some(q => q[0] === c))).map(c => ({label: i18n(EVC[c][0]), color: EVC[c][1]})) : [];
-        return {h: ft.h, svg, legend, geo: F.geo, desc: i18n('Petits graphiques : {n}.', {n: String(placed.length)})};
+        // dessous : résumé, petite échelle, catégories (noms penchés si demandé), lieux introuvables
+        let H = F.h, tail = '';
+        const wordC = {spark: i18n('une courbe'), bars: i18n('des barres côte à côte'), hist: i18n('un petit histogramme'), stack: i18n('une barre empilée'), pct: i18n('une barre à 100 %'), pie: i18n('un camembert'), donut: i18n('un anneau')}[chart];
+        const sum = groups.length ? i18n('{n} petits graphiques : {what}', {n: String(placed.length), what: wordC}) + (skipped.length ? ' · ' + i18n('{n} sans place sur la carte (trop serrés)', {n: String(skipped.length)}) : '')
+            + (clustered ? ' · ' + i18n('{n} lieux proches regroupés', {n: String(clustered + items.filter(i => i.e.cluster).length)}) : '') + (extra.length ? ' · ' + i18n('{n} autres lieux en petits points (au-delà des {m} plus grands)', {n: String(extra.length), m: String(maxCharts)}) : '') + (outside ? ' · ' + i18n('{n} hors du cadre', {n: String(outside)}) : '') : '';
+        const r0 = sumLine(w, H, fs, sum); if (sum) { tail += r0.svg; H += r0.h; }
+        if (groups.length && same && !round && o.ladder !== false) { // la petite échelle : quelques barres repères, à la hauteur des graphiques
+            const ticks = P7.ladder(chart === 'pct' ? 100 : gmax), ih = bh - 6, unit = share ? ' %' : '', tw = Math.max(26, ...ticks.map(t => textW(fmt(t) + unit, fs * .6) + 6)), x0 = Math.max(0, (w - ticks.length * tw - textW(i18n('Échelle :'), fs * .7) - 8) / 2);
+            tail += `<g class="p7-ladder" data-p7-ticks="${ticks.join(',')}">` + T(x0, H + ih / 2 + 3, i18n('Échelle :'), {size: fs * .7, weight: 600});
+            ticks.forEach((t, i) => { const hh = ih * t / (chart === 'pct' ? 100 : gmax), x = x0 + textW(i18n('Échelle :'), fs * .7) + 8 + i * tw + tw / 2 - 3; tail += `<rect class="p7-tick" data-p7-t="${r2(t)}" data-p7-h="${r2(hh)}" x="${r1(x)}" y="${r1(H + 3 + ih - hh)}" width="6" height="${r2(hh)}" fill="#6c757d"/>` + T(x + 3, H + ih + fs * .75, fmt(t) + unit, {anchor: 'middle', size: fs * .6}); });
+            tail += '</g>'; H += ih + fs * 1.4; }
+        let legend = cats.filter((c, i) => used.has(i)).slice(0, 60).map(c => ({label: c.name, color: c.color}));
+        if (o.legendStyle === 'rot' && legend.length) { const n = legend.length, cw = Math.min(46, (w - 10) / n), x0 = (w - n * cw) / 2, lf = clamp(fs * .7, 7, 12), lw = Math.max(...legend.map(l => textW(l.label, lf))), lhR = lw * .72 + lf;
+            tail += `<g class="p7-rotleg">` + legend.map((l, i) => { const x = x0 + i * cw; return `<rect x="${r1(x + 1)}" y="${r1(H + 4)}" width="${r1(cw - 2)}" height="${r1(lf * .9)}" fill="${l.color}"/>` + `<text x="${r1(x + cw / 2)}" y="${r1(H + 6 + lf * 1.9)}" font-size="${r2(lf)}" text-anchor="end" transform="rotate(-40 ${r1(x + cw / 2)} ${r1(H + 6 + lf * 1.9)})" fill="currentColor">${esc(l.label)}</text>`; }).join('') + '</g>';
+            H += lhR + lf * 2.2; legend = []; }
+        if (unknown.length && o.showMissing !== false) { const p = para(H, i18n('Lieux introuvables ({n}) : {list} — donne-leur une latitude et une longitude, ou choisis-les dans l’onglet Données.', {n: String(unknown.length), list: unknown.slice(0, 40).join(', ') + (unknown.length > 40 ? '…' : '')}), w, fs * .72, {fill: '#a5552a'}); tail += `<g class="p7-unknown" data-p7-unknown="${esc(unknown.slice(0, 200).join('|'))}">${p.svg}</g>`; H += p.h; }
+        svg += tail;
+        if (!groups.length) svg += emptyMsg(w, h, fs, mine ? 'Colle ou importe tes données (« Depuis l’app » → Mes propres données).' : spec.rows?.length ? 'Pas assez d’événements par lieu.' : 'Prends les événements de ta généalogie (« Depuis l’app »).');
+        return {h: H, svg, legend, geo: F.geo, desc: i18n('Petits graphiques : {n}.', {n: String(placed.length)})};
     }
-    P2.add('minichartmap', {icon: '▦', label: 'Petits graphiques sur la carte (un par lieu ou par zone)', render: GC.remember(minichartmap), legend: 'bottom', resolve: resolveWith(['label'], true),
-        grids: EV_GRID, options: [REC, C('chart', 'Graphique', 'select', {choices: [['', 'Une courbe : événements par décennie'], ['bars', 'Des barres : événements par siècle'], ['pie', 'Un camembert : les sortes d’événements']]}),
-            C('groupBy', 'Un graphique par', 'select', {choices: [['', 'Lieu (commune)'], ['zone', 'Zone']]}), {...ZLVL, when: s => s.o?.groupBy === 'zone'}, C('scale', 'Échelle', 'select', {choices: [['', 'La même pour tous (on compare)'], ['own', 'Chacun la sienne (on voit la forme)']]}),
-            C('minN', 'Un graphique à partir de', 'number', {min: 1, max: 1000, def: 2, unit: i18n('événements')}), C('max', 'Au plus', 'number', {min: 1, max: 300, def: 60, unit: i18n('graphiques')}), C('size', 'Taille des graphiques', 'range', {min: .4, max: 2.5, step: .1, def: 1}),
-            C('placeLabels', 'Noms des lieux', 'select', {choices: [['', 'Oui'], ['none', 'Non']], when: s => s.o?.chart === 'pie'}), ...mapOpts, ...COMMON],
-        sample: () => ({o: {title: i18n('Les événements de la famille, lieu par lieu'), map: 'fr', minN: 4}, rows: EV_SAMPLE()}),
-        fromApp: evApp('▦ Les événements de ta généalogie', 'Un petit graphique par lieu (ou par zone). Jamais un vivant ni une fiche confidentielle.', 'Les événements de la famille, lieu par lieu'),
-        describe: spec => i18n('Petits graphiques : {n}.', {n: pl(rows(spec).length, 'événement')})});
+    /** l'aperçu : glisser un graphique le déplace (décalage gardé dans spec.o.mcOff) ; double-clic : le remettre en place */
+    function miniAfterDraw(prev, api) {
+        P2.H.afterDraw(prev, api); prev._p7Api = api;
+        const kiosk = () => !!document.body?.classList.contains('is-kiosk'), offs = () => ({...(prev._p7Api.spec().o?.mcOff || {})});
+        const bar = prev.parentElement?.querySelector(':scope > .dgm-bar');
+        if (bar && !bar.querySelector('[data-p7-reset]')) { bar.insertAdjacentHTML('beforeend', `<button type="button" class="button small secondary" data-p7-reset>${esc(i18n('↺ Remettre les graphiques en place'))}</button>`);
+            bar.querySelector('[data-p7-reset]').addEventListener('click', () => prev._p7Api?.set({mcOff: {}})); }
+        const rb = bar?.querySelector('[data-p7-reset]'); if (rb) rb.hidden = kiosk() || !Object.keys(prev._p7Api.spec().o?.mcOff || {}).length || !prev.querySelector('.p7-mini');
+        if (prev._p7Bound) return; prev._p7Bound = true;
+        let d = null;
+        const stop = e => { e.stopImmediatePropagation(); e.preventDefault(); };
+        prev.addEventListener('pointerdown', e => { const g = e.target.closest?.('.p7-mini[data-p7-key]'); if (!g || e.button !== 0 || kiosk() || g.closest('.h-dg-mini')) return;
+            const svg = g.ownerSVGElement, r = svg.getBoundingClientRect(), vb = svg.viewBox?.baseVal; d = {g, k: vb && r.width ? vb.width / r.width : 1, x0: e.clientX, y0: e.clientY, moved: false};
+            try { prev.setPointerCapture(e.pointerId); } catch (_) {} stop(e); }, true);
+        prev.addEventListener('pointermove', e => { if (!d) return; const dx = (e.clientX - d.x0) * d.k, dy = (e.clientY - d.y0) * d.k; if (Math.abs(dx) + Math.abs(dy) > 2) d.moved = true; d.g.setAttribute('transform', `translate(${r1(dx)} ${r1(dy)})`); stop(e); }, true);
+        prev.addEventListener('pointerup', e => { if (!d) return; const x = d; d = null; stop(e); if (!x.moved) { x.g.removeAttribute('transform'); return; }
+            const mw = Number(x.g.dataset.p7Mw) || 1, o2 = offs(); o2[x.g.dataset.p7Key] = [Math.round((Number(x.g.dataset.p7Ox) + (e.clientX - x.x0) * x.k) / mw * 1e4) / 1e4, Math.round((Number(x.g.dataset.p7Oy) + (e.clientY - x.y0) * x.k) / mw * 1e4) / 1e4];
+            prev._p7Api.set({mcOff: o2}); }, true);
+        prev.addEventListener('pointercancel', () => { if (d) d.g.removeAttribute('transform'); d = null; }, true);
+        prev.addEventListener('dblclick', e => { const g = e.target.closest?.('.p7-mini[data-p7-key]'); if (!g || kiosk()) return; const o2 = offs(); if (!(g.dataset.p7Key in o2)) return; delete o2[g.dataset.p7Key]; stop(e); prev._p7Api.set({mcOff: o2}); }, true);
+    }
+    /* ── « Depuis l'app » : la généalogie, ou mes propres données (collées, ou un fichier CSV / TSV) ── */
+    const miniEv = evApp('▦ Les événements de ta généalogie', 'Un petit graphique par lieu (ou par zone). Jamais un vivant ni une fiche confidentielle.', 'Les événements de la famille, lieu par lieu', () => ({data: ''}));
+    /** les lieux sans latitude ni longitude : cherchés dans ta base, les communes de France et les villes du monde (livrées avec l'app, rien en ligne) */
+    async function findPlaces(s, labels, onStep) {
+        const ids = [GC.baseIdOf(s.o || {}, GC.viewOf(s.o || {})), 'monde-110m']; await Promise.all(ids.map(id => GC.load(id).catch(() => {}))); const bases0 = ids.map(GC.loaded).filter(Boolean);
+        const miss = labels.filter(n => !GC.placeOf(s, n, bases0)), todo = miss.slice(0, 600); let found = 0;
+        for (let i = 0; i < todo.length; i += 8) { await Promise.all(todo.slice(i, i + 8).map(async n => { try { const r = await A().api('picker_search', {kind: 'place', q: n.replace(/\(.*\)$/, '').trim(), limit: 5});
+            const it = (r.groups || []).flatMap(g => g.items || []).find(x => x.lat !== null && x.lat !== undefined && Number.isFinite(Number(x.lat)) && Number.isFinite(Number(x.lon)));
+            if (it) { s.places = {...(s.places || {}), [fold7(n)]: {lat: Number(it.lat), lon: Number(it.lon), n}}; found++; } } catch (_) {} })); onStep?.(Math.min(todo.length, i + 8), todo.length); }
+        return {found, left: miss.length - found};
+    }
+    const miniApp = {
+        html: s => miniEv.html(s) + `<div class="h-dg-app cq-app p7-mine"><h4>${esc(i18n('📋 Mes propres données'))}</h4><p class="muted">${esc(i18n('Colle un tableau (tableur, CSV, TSV) ou choisis un fichier. Format long : lieu, catégorie, valeur. Format large : lieu, puis une colonne par catégorie (par exemple 1950s, 1960s…). Colonnes en plus si tu veux : latitude, longitude, groupe, taille. La première ligne donne les titres.'))}</p>
+            <div class="c2-form"><textarea data-p7-paste rows="5" spellcheck="false" placeholder="lieu;1950s;1960s;1970s&#10;Tulle;12;5;8"></textarea><label>${esc(i18n('ou un fichier'))}<input type="file" data-p7-file accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain"></label>
+            <button type="button" class="button small" data-p7-import>${esc(i18n('Prendre mes données'))}</button><p class="c2-msg" data-p7-msg role="status"></p></div></div>`,
+        bind: (box, io) => {
+            miniEv.bind(box, io);
+            const ta = box.querySelector('[data-p7-paste]'), file = box.querySelector('[data-p7-file]'), btn = box.querySelector('[data-p7-import]'), msg = box.querySelector('[data-p7-msg]');
+            file?.addEventListener('change', async () => { const f = file.files?.[0]; if (!f) return; if (f.size > 30e6) { msg.textContent = '⚠️ ' + i18n('Fichier trop gros (30 Mo au plus).'); return; } ta.value = await f.text(); });
+            btn?.addEventListener('click', async () => { btn.disabled = true; msg.textContent = i18n('Lecture…');
+                try { await new Promise(r => setTimeout(r, 0)); const P = P7.parseMine(ta.value); if (!P.rows.length) throw new Error(i18n('Aucune ligne lue : la première ligne doit donner les titres, et il faut des nombres.'));
+                    const s = io.spec(), old = new Map((Array.isArray(s.cats) ? s.cats : []).map(c => [fold7(c.cat), c.color]));
+                    s.mine = P.rows; s.cats = P.cats.map(c => ({cat: c, color: old.get(fold7(c)) || ''}));
+                    const noPos = [...new Set(P.rows.filter(r => r.lat === '' || r.lon === '').map(r => r.label))];
+                    const far = P.rows.some(r => r.lat !== '' && r.lon !== '' && (r.lat < 41 || r.lat > 51.5 || r.lon < -5.5 || r.lon > 10));
+                    s.o = {...(s.o || {}), data: 'mine', mcOff: {}, chart: CHARTS.includes(s.o?.chart) && s.o.chart !== 'spark' ? s.o.chart : 'bars', ...(far ? {map: 'monde'} : {})};
+                    const R2 = noPos.length ? await findPlaces(s, noPos, (a, b) => { if (msg.isConnected) msg.textContent = i18n('Lieux cherchés : {a} / {b}', {a: String(a), b: String(b)}); }) : {found: 0, left: 0};
+                    (io.set || io.apply)(s); // on reste ici : le message et les lieux introuvables restent lisibles
+                    const done = '✓ ' + i18n('{rows} valeurs, {cats} catégories (format {f})', {rows: String(P.rows.length), cats: String(P.cats.length), f: P.format === 'long' ? i18n('long') : i18n('large')})
+                        + (R2.found ? ' · ' + i18n('{n} lieux retrouvés', {n: String(R2.found)}) : '') + (R2.left ? ' · ⚠ ' + i18n('{n} lieux introuvables (listés sous la carte)', {n: String(R2.left)}) : '') + (P.skipped ? ' · ' + i18n('{n} lignes ignorées', {n: String(P.skipped)}) : '');
+                    const m2 = msg.isConnected ? msg : document.querySelector('[data-p7-msg]'); if (m2) m2.textContent = done; A().toast?.(done); // l'onglet a pu être redessiné
+                } catch (e) { (msg.isConnected ? msg : document.querySelector('[data-p7-msg]') || msg).textContent = '⚠️ ' + (e.message || e); } finally { btn.disabled = false; } });
+        },
+    };
+    P2.add('minichartmap', {icon: '▦', label: 'Petits graphiques sur la carte (un par lieu ou par zone)', render: GC.remember(minichartmap), afterDraw: miniAfterDraw, legend: 'bottom', resolve: resolveWith(['label'], true),
+        grids: [...EV_GRID, {key: 'mine', label: 'Mes propres données (une valeur par ligne)', cols: [C('label', 'Lieu (« Tulle », « Tulle 45.27, 1.77 »)'), C('cat', 'Catégorie'), C('value', 'Valeur', 'number'), C('lat', 'Latitude', 'number'), C('lon', 'Longitude', 'number'), C('group', 'Groupe'), C('size', 'Taille', 'number')]},
+            {key: 'cats', label: 'Catégories : leur ordre et leur couleur', cols: [C('cat', 'Catégorie'), C('color', 'Couleur', 'color')]}],
+        options: [REC, C('mcHint', '', 'link', {href: () => '', hint: 'Glisse un graphique dans l’aperçu pour le déplacer ; double-clic : le remettre en place.'}),
+            C('data', 'Données', 'select', {choices: [['', 'Les événements de ma généalogie'], ['mine', 'Mes propres données (onglet Données)']]}),
+            C('chart', 'Graphique', 'select', {choices: [['', 'Une courbe'], ['bars', 'Des barres côte à côte'], ['stack', 'Une barre empilée'], ['pct', 'Une barre à 100 %'], ['pie', 'Un camembert'], ['donut', 'Un anneau'], ['hist', 'Un petit histogramme']]}),
+            C('catBy', 'Les catégories', 'select', {choices: [['', 'Selon le graphique'], ['decade', 'Par décennie'], ['century', 'Par siècle'], ['type', 'Par sorte d’événement']], when: s => s.o?.data !== 'mine'}),
+            C('values', 'Les valeurs', 'select', {choices: [['', 'Les nombres'], ['share', 'La part du total du lieu (%)']]}),
+            C('scale', 'Échelle', 'select', {choices: [['', 'La même pour tous (on compare)'], ['own', 'Chacun la sienne (on voit la forme)']]}), C('ladder', 'Petite échelle sous la carte', 'check', {def: true}),
+            C('pal', 'Couleurs des catégories', 'select', {choices: [['', 'Automatique'], ['chrono', 'Dégradé chronologique (rouge foncé → violet)'], ['qual', 'Couleurs bien distinctes'], ['seq', 'Dégradé de bleus']]}),
+            C('legendStyle', 'Légende', 'select', {choices: [['', 'Légende simple'], ['rot', 'Noms penchés, en rangée']]}),
+            C('groupBy', 'Un graphique par', 'select', {choices: [['', 'Lieu (commune)'], ['zone', 'Zone']]}), {...ZLVL, when: s => s.o?.groupBy === 'zone'},
+            C('cluster', 'Regrouper les lieux proches', 'select', {choices: [['', 'Tout seul (quand ils ne tiennent pas)'], ['never', 'Jamais'], ['always', 'Toujours']]}),
+            C('clusterPx', 'Taille des regroupements (0 = tout seul)', 'range', {min: 0, max: 200, step: 5, def: 0, when: s => s.o?.cluster !== 'never'}),
+            C('minN', 'Un graphique à partir de', 'number', {min: 0, max: 1e12, def: 2}), C('max', 'Au plus (les autres : un petit point)', 'number', {min: 1, max: 5000, def: 400, unit: i18n('graphiques')}),
+            C('lod', 'Les lieux sans place : un petit point de la couleur qui domine', 'check', {def: true}), C('size', 'Taille des graphiques', 'range', {min: .3, max: 3, step: .1, def: 1}),
+            C('labelPos', 'Noms des lieux', 'select', {choices: [['', 'Sous le graphique'], ['above', 'Au-dessus'], ['none', 'Aucun']]}), C('labelBy', 'Taille des noms', 'select', {choices: [['', 'Selon le total'], ['size', 'Selon la colonne « taille »'], ['same', 'Tous pareils']]}),
+            C('labelSize', 'Taille du texte des noms', 'range', {min: .4, max: 3, step: .1, def: 1}), C('boldTop', 'En gras : les plus grands', 'number', {min: 0, max: 1000, def: 10}),
+            C('marker', 'Marque du vrai lieu', 'select', {choices: [['', '◆ Losange (● si le graphique est à sa place)'], ['dot', '● Rond'], ['none', 'Aucune']]}), ...mapOpts, ...COMMON],
+        animParams: [{key: 'grow', label: 'Pousse des graphiques', min: 0, max: 1, step: .02, default: 1, get: s => (Number.isFinite(s.o?.__grow) ? s.o.__grow : 1), apply: (s, v) => ({...s, o: {...(s.o || {}), __grow: v}})}],
+        sample: () => ({o: {title: i18n('Les événements de la famille, lieu par lieu'), map: 'fr', minN: 4}, rows: EV_SAMPLE()}), fromApp: miniApp,
+        describe: spec => i18n('Petits graphiques : {n}.', {n: pl(rows(spec, spec.o?.data === 'mine' ? 'mine' : 'rows').length, spec.o?.data === 'mine' ? 'valeur' : 'événement')})});
 
     /* ═════════ △ Carte à trois chiffres ═════════ */
     const TRI = {ev: [['b', 'Naissances', '#d9480f'], ['m', 'Mariages', '#1864ab'], ['d', 'Décès', '#2b8a3e']], side: [['p', 'Côté père', '#1864ab'], ['m', 'Côté mère', '#d9480f'], ['b', 'Les deux', '#2b8a3e']]};

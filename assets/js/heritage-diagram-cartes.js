@@ -14,6 +14,10 @@
  * Branchements (heritage-diagrams.js) : kind.resolve(spec) → Promise<spec> (fond chargé, chiffres de l'app relus),
  * kind.afterDraw(aperçu, api) (cadrage à la souris dans l'éditeur), kind.appPane(boîte, api) (onglet « Depuis l'app »).
  * Données de l'app : api.php?action=diagram_geo (lib/diagram_cartes.php).
+ * 🗂 Carte en couches (heritage-diagram-couches.js) : o.__frame = {view, proj, w, h, bare} impose à une carte la vue, la projection et la
+ * taille communes (viewOf, projOf, fitProj) ; bare : sans son propre fond (drawBase). Aussi : 📐 seuils naturels de Jenks (jenks),
+ * ↔ couleurs divergentes (colorMode 'diverge'), ▦ motifs au lieu des couleurs (o.patterns : patternsFor, patternize), 〰 faisceaux
+ * des flux (o.bundle : bundleFlows). Test : tests/test-diagramme-couches.js.
  * Onglet Données (kind.dataPane) : la case « Zone » propose, au fil de la frappe, les zones de chaque niveau de la carte et
  * les communes ; une ville choisie est retenue avec sa position (spec.places) et compte dans son département, sa région…
  */
@@ -1057,7 +1061,8 @@
                 const gid = uid + 'g', bw = legPos === 'right' ? fs * 1.3 : Math.min(W * .6, 360), bh = legPos === 'right' ? Math.min(h * .6, 260) : fs * 1.1;
                 const stops = sc.stops.map((c, i) => `<stop offset="${r2(i / (sc.stops.length - 1) * 100)}%" stop-color="${c}"/>`).join('');
                 const ticks = DR.ticks ? DR.ticks(sc.lo, sc.hi, 4).ticks.filter(t => t >= sc.lo - 1e-9 && t <= sc.hi + 1e-9) : [sc.lo, sc.hi];
-                const tv = [...new Set([sc.lo, ...ticks, sc.hi])].slice(0, 7), pos = v => sc.pos ? sc.pos(v) : sc.hi > sc.lo ? (sc.log ? (Math.log(v) - Math.log(sc.lo)) / (Math.log(sc.hi) - Math.log(sc.lo)) : (v - sc.lo) / (sc.hi - sc.lo)) : 1;
+                const half = (a, b) => { const v = (a + b) / 2, m = Math.pow(10, Math.floor(Math.log10(Math.abs(b - a) || 1)) - 1); return Math.round(v / m) * m; }; // ↔ divergentes : les deux bouts, le centre, le milieu de chaque côté
+                const tv = sc.diverge ? [...new Set([sc.lo, ...(bw > 260 ? [half(sc.lo, sc.centre)] : []), sc.centre, ...(bw > 260 ? [half(sc.centre, sc.hi)] : []), sc.hi])] : [...new Set([sc.lo, ...ticks, sc.hi])].slice(0, 7), pos = v => sc.pos ? sc.pos(v) : sc.hi > sc.lo ? (sc.log ? (Math.log(v) - Math.log(sc.lo)) / (Math.log(sc.hi) - Math.log(sc.lo)) : (v - sc.lo) / (sc.hi - sc.lo)) : 1;
                 if (legPos === 'right') {
                     leg += `<defs><linearGradient id="${gid}" x1="0" y1="1" x2="0" y2="0">${stops}</linearGradient></defs>`; let y0 = 0; if (title) { leg += T(0, fs * .7, title, {size: fs * .9, weight: 600}); y0 = fs * 1.6; }
                     leg += `<rect x="0" y="${r1(y0)}" width="${r1(bw)}" height="${r1(bh)}" fill="url(#${gid})" stroke="#0002"/>`;

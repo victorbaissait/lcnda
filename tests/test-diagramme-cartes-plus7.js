@@ -130,8 +130,75 @@ const sandboxPart = async () => {
         assert.deepEqual([...pieSvg.matchAll(/class="p7-part" data-p7-c="(\w)" data-p7-v="(\d+)"/g)].map(m => [m[1], +m[2]]), [['b', 3], ['d', 2]]);
         const sizes = [...(await draw({kind: 'minichartmap', o: {map: 'fr', minN: 1}, rows})).matchAll(/<rect x="[\d.]+" y="[\d.]+" width="([\d.]+)" height="([\d.]+)" rx="3"/g)].map(m => m[1] + 'x' + m[2]);
         assert.ok(sizes.length >= 3); assert.equal(new Set(sizes).size, 1, 'tous à la même taille');
-        const crowded = await draw({kind: 'minichartmap', o: {map: 'fr', minN: 1, size: 2.5}, rows: Array.from({length: 30}, (_, i) => many(at('P' + i, 45.27 + (i % 6) * .01, 1.76 + Math.floor(i / 6) * .01), 2)).flat()});
+        const crowded = await draw({kind: 'minichartmap', o: {map: 'fr', minN: 1, size: 2.5, cluster: 'never'}, rows: Array.from({length: 30}, (_, i) => many(at('P' + i, 45.27 + (i % 6) * .01, 1.76 + Math.floor(i / 6) * .01), 2)).flat()});
         const sk = Number(crowded.match(/data-p7-skipped="(\d+)"/)[1]); assert.ok(sk > 0); assert.match(crowded, new RegExp(`${sk} sans place sur la carte \\(trop serrés\\)`));
+    });
+    // « Mes propres données » : la carte « How old is your city's skyline » (une barre par décennie, en part du total de chaque ville)
+    const DEC = ['1950s and before', '1960s', '1970s', '1980s', '1990s', '2000s', '2010s', '2020s'];
+    const NA = (n, seed = 7) => { let s = seed; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+        return ['city;lat;lon;population;' + DEC.join(';'), ...Array.from({length: n}, (_, i) => [`City ${i}`, (30 + rnd() * 20).toFixed(3), (-122 + rnd() * 50).toFixed(3), Math.round(rnd() * 1e6), ...DEC.map(() => Math.round(rnd() * 40))].join(';'))].join('\n'); };
+    const naSpec = (P, o = {}) => ({kind: 'minichartmap', o: {map: 'monde', frame: 'amnord', proj: 'albers', data: 'mine', chart: 'bars', values: 'share', ...o}, mine: P.rows, cats: P.cats.map(c => ({cat: c, color: ''}))});
+    await t('▦ mes propres données : CSV / TSV large et long, lat / lon / taille reconnues, virgule décimale, lignes vides ignorées', () => {
+        const W1 = P7.parseMine('Ville,Latitude,Longitude,Population,"1950s and before",1960s\n"Toronto, ON",43.65,-79.38,2794356,120,40\nMontréal,45.5,-73.57,,"3,5",\n\n,1,2,3,4,5');
+        assert.equal(W1.format, 'wide'); assert.deepEqual(J(W1.cats), ['1950s and before', '1960s']); assert.equal(W1.rows.length, 3); assert.equal(W1.skipped, 1);
+        assert.deepEqual(J(W1.rows[0]), {label: 'Toronto, ON', lat: 43.65, lon: -79.38, group: '', size: 2794356, cat: '1950s and before', value: 120});
+        assert.equal(W1.rows[2].value, 3.5, 'virgule décimale'); assert.equal(W1.rows[2].size, '');
+        const L1 = P7.parseMine('lieu\tcatégorie\tvaleur\tgroupe\nTulle\tNaissances\t12\tCorrèze\nTulle\tDécès\t4\tCorrèze\nNaves\tNaissances\tx\tCorrèze\nNaves\tMariages\t2\t');
+        assert.equal(L1.format, 'long'); assert.deepEqual(J(L1.cats), ['Naissances', 'Décès', 'Mariages']); assert.equal(L1.rows.length, 3); assert.equal(L1.skipped, 1); assert.equal(L1.rows[0].group, 'Corrèze');
+        assert.equal(P7.parseMine(NA(20)).rows.length, 160);
+    });
+    await t('▦ parts : 100 % par lieu ; échelle commune ou propre à chaque lieu ; petite échelle « 5 % … 50 % »', async () => {
+        const svg = await draw(naSpec(P7.parseMine(NA(30)), {cluster: 'never'}), 1200), M = attrs(svg, 'p7-mini'); assert.ok(M.length >= 10);
+        for (const m of M) { const sh = m['data-p7-shares'].split(',').map(Number); assert.ok(Math.abs(sh.reduce((a, b) => a + b, 0) - 100) < .1, m['data-p7-place']); }
+        const two = {kind: 'minichartmap', o: {map: 'fr', data: 'mine', chart: 'bars'}, mine: [{label: TULLE, cat: 'a', value: 10}, {label: TULLE, cat: 'b', value: 0}, {label: LIMOGES, cat: 'a', value: 5}, {label: LIMOGES, cat: 'b', value: 0}]};
+        const hOf = v => Object.fromEntries([...v.matchAll(/data-p7-place="(\w+)"[^]*?class="p7-bar" data-p7-v="[\d.]+" data-p7-h="([\d.]+)"/g)].map(m => [m[1], Number(m[2])]));
+        const c = hOf(await draw(two)), own = hOf(await draw({...two, o: {...two.o, scale: 'own'}}));
+        assert.ok(Math.abs(c.Limoges * 2 - c.Tulle) < .05, `commune : ${JSON.stringify(c)}`); assert.ok(Math.abs(own.Limoges - own.Tulle) < .05, 'propre : même hauteur');
+        assert.deepEqual(J(P7.ladder(50)), [5, 10, 20, 50]); assert.deepEqual(J(P7.ladder(25)), [2, 5, 10, 20]);
+        const lad = await draw(two); assert.match(lad, /class="p7-ladder" data-p7-ticks="1,2,5,10"/); const t10 = lad.match(/class="p7-tick" data-p7-t="10" data-p7-h="([\d.]+)"/)[1]; assert.ok(Math.abs(Number(t10) - c.Tulle) < .05, 'le repère 10 = la barre de 10');
+        assert.doesNotMatch(await draw({...two, o: {...two.o, scale: 'own'}}), /p7-ladder/);
+        const pct = await draw({...two, o: {...two.o, chart: 'pct'}}); assert.ok([...pct.matchAll(/class="p7-seg"/g)].length === 2);
+        const stack = await draw({...two, o: {...two.o, chart: 'stack'}}); assert.match(stack, /class="p7-seg"/); for (const ch of ['pie', 'donut', 'hist', '']) assert.match(await draw({...two, o: {...two.o, chart: ch}}), /class="p7-mini"/, ch);
+    });
+    await t('▦ catégories : l’ordre et les couleurs du tableau « Catégories », dégradé chronologique, noms penchés', async () => {
+        const spec = {kind: 'minichartmap', o: {map: 'fr', data: 'mine', chart: 'bars', scale: 'own'}, mine: [{label: TULLE, cat: 'b', value: 3}, {label: TULLE, cat: 'a', value: 2}, {label: TULLE, cat: 'c', value: 1}], cats: [{cat: 'c', color: '#112233'}, {cat: 'a', color: '#445566'}]};
+        const svg = await draw(spec), fills = [...svg.matchAll(/class="p7-bar" data-p7-v="([\d.]+)"[^>]*fill="(#\w+)"/g)].map(m => [m[1], m[2]]);
+        assert.deepEqual(fills.map(f => f[0]), ['1', '2', '3'], 'c, a, puis b'); assert.equal(fills[0][1], '#112233'); assert.equal(fills[1][1], '#445566');
+        const C = P7.catList({cats: []}, DEC, ''); assert.equal(C.cats[0].color, '#5c0a0a', 'des décennies : dégradé chronologique, rouge foncé d’abord'); assert.equal(C.cats[7].color, '#5a189a', '… violet à la fin');
+        const rot = await draw({...spec, o: {...spec.o, legendStyle: 'rot'}}); assert.match(rot, /class="p7-rotleg"[^]*rotate\(-40/);
+    });
+    await t('▦ déplacé à la main : le décalage gardé (spec.o.mcOff) place le graphique, un trait le relie au ◆ du vrai lieu ; introuvables listés', async () => {
+        const base = {kind: 'minichartmap', o: {map: 'fr', data: 'mine', chart: 'bars'}, mine: [{label: TULLE, cat: 'a', value: 3}, {label: LIMOGES, cat: 'a', value: 2}, {label: 'Nowhereville', cat: 'a', value: 9}, {label: TRAP, cat: TRAP, value: 1}]};
+        const a0 = await draw(base, 900), m0 = attrs(a0, 'p7-mini').find(x => x['data-p7-place'] === 'Tulle'), key = m0['data-p7-key'].replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+        assert.doesNotMatch(a0.slice(a0.indexOf('data-p7-place="Tulle"')).split('</g>')[0], /p7-lead/);
+        const moved = await draw({...base, o: {...base.o, mcOff: {[key]: [.1, -.05]}}}, 900), m1 = attrs(moved, 'p7-mini').find(x => x['data-p7-place'] === 'Tulle'), mw = Number(m1['data-p7-mw']);
+        assert.ok(Math.abs(Number(m1['data-p7-ox']) - .1 * mw) < .2 && Math.abs(Number(m1['data-p7-oy']) + .05 * mw) < .2, 'au décalage gardé');
+        const g = moved.slice(moved.indexOf('data-p7-place="Tulle"')).split('</g>')[0]; assert.match(g, /class="p7-lead"/); assert.match(g, /<path class="p7-mark" d="M[\d.]+ [\d.]+l3 3-3 3-3-3z"/, '◆ au vrai lieu');
+        const ld = g.match(/class="p7-lead" x1="([\d.]+)" y1="([\d.]+)"/), mk = g.match(/class="p7-mark" d="M([\d.]+) ([\d.]+)/); assert.equal(ld[1], mk[1]); assert.ok(Math.abs(Number(ld[2]) - (Number(mk[2]) + 3)) < .2, 'le trait part du vrai lieu');
+        assert.match(a0, /class="p7-unknown" data-p7-unknown="Nowhereville\|&lt;img[^"]*"/); assert.match(a0, /Lieux introuvables \(2\) : Nowhereville, &lt;img/); assert.doesNotMatch(a0, /<img|onerror=alert\(1\)>/);
+        // l'aperçu : glisser stocke le décalage (sans navigateur : les écouteurs de miniAfterDraw sur un faux aperçu)
+        const L = {}, set = []; const g0 = {dataset: {p7Key: key, p7Mw: '868', p7Ox: '0', p7Oy: '0'}, ownerSVGElement: {getBoundingClientRect: () => ({width: 450}), viewBox: {baseVal: {width: 900}}}, setAttribute() {}, removeAttribute() {}, closest: q => (q.includes('h-dg-mini') ? null : g0)};
+        const prev = {addEventListener: (k, f) => { L[k] = f; }, setPointerCapture() {}, querySelector: () => null, querySelectorAll: () => [], parentElement: null, nextElementSibling: null};
+        sandbox.document.body = {classList: {contains: () => false}};
+        R.KINDS.minichartmap.afterDraw(prev, {spec: () => ({o: {}}), set: p => set.push(p)});
+        const ev = (x, y) => ({target: {closest: q => (q.includes('p7-mini') ? g0 : null)}, button: 0, clientX: x, clientY: y, pointerId: 1, stopImmediatePropagation() {}, preventDefault() {}});
+        L.pointerdown(ev(100, 100)); L.pointermove(ev(143.4, 91.32)); L.pointerup(ev(143.4, 91.32));
+        assert.deepEqual(J(set[0].mcOff[key]), [.1, -.02], 'décalage en part de la largeur : 43,4 px × 2 = 86,8 / 868');
+        sandbox.document.body = {classList: {contains: c => c === 'is-kiosk'}}; set.length = 0; L.pointerdown(ev(100, 100)); L.pointermove(ev(150, 100)); L.pointerup(ev(150, 100)); assert.equal(set.length, 0, 'consultation : rien ne bouge');
+        delete sandbox.document.body;
+    });
+    await t('▦ beaucoup de lieux : regroupés, au plus N, les autres en points ; vite (200 < 1 s, 1 000 < 2 s, 5 000 < 6 s)', async () => {
+        const time = async (n, lim) => { const spec = naSpec(P7.parseMine(NA(n))), s = await R.KINDS.minichartmap.resolve(J(spec)); await draw(spec, 1200);
+            let best = Infinity, out = null; for (let i = 0; i < 3; i++) { const t0 = performance.now(); out = R.KINDS.minichartmap.render(J(s), 1168, 14); best = Math.min(best, performance.now() - t0); }
+            const svg = R.svg(s, 1200); console.log(`    ${n} lieux : ${Math.round(best)} ms (meilleur de 3), SVG ${Math.round(svg.length / 1024)} Ko`);
+            assert.ok(best < lim, `${n} lieux : ${Math.round(best)} ms`); assert.doesNotMatch(svg, /NaN|undefined/); return svg; };
+        await time(200, 1000); await time(1000, 2000); const big = await time(5000, 6000);
+        assert.ok(big.length < 3e6, 'export raisonnable'); const st = big.match(/data-p7-skipped="(\d+)" data-p7-clustered="(\d+)" data-p7-extra="(\d+)"/).slice(1).map(Number); assert.ok(st[1] > 1000, 'regroupés'); assert.match(big, /class="p7-glyphs"/);
+        assert.ok(Number((big.match(/data-p7-cluster="(\d+)"/) || [])[1]) > 1); assert.ok(attrs(big, 'p7-mini').length < 400);
+        const P = P7.parseMine(NA(300)), never = await draw(naSpec(P, {cluster: 'never', max: 50}), 1200), stN = never.match(/data-p7-skipped="(\d+)" data-p7-clustered="(\d+)" data-p7-extra="(\d+)"/).slice(1).map(Number);
+        assert.equal(stN[1], 0); assert.equal(stN[2], 250, 'au-delà des 50 plus grands'); assert.equal(attrs(never, 'p7-mini').length + stN[0], 50); assert.match(never, /250 autres lieux en petits points \(au-delà des 50 plus grands\)/);
+        const always = await draw(naSpec(P7.parseMine(NA(40)), {cluster: 'always', clusterPx: 200}), 1200); assert.ok(attrs(always, 'p7-mini').length < 40);
+        const t0 = performance.now(), P20 = P7.parseMine(NA(2500)); assert.equal(P20.rows.length, 20000); assert.ok(performance.now() - t0 < 1500, '20 000 lignes lues vite');
     });
     await t('△ trois chiffres : une zone toute « A » a la couleur de A ; le mélange pèse chaque part ; triangle en légende', async () => {
         const cols = ['#d9480f', '#1864ab', '#2b8a3e'];
@@ -336,6 +403,21 @@ async function browserPart(base) {
                     await closeAll(p);
                 });
             }
+            await t(`▦ mes propres données : coller un tableau, lieux retrouvés dans l’app, introuvables listés ; glisser un graphique (${label})`, async () => {
+                await closeAll(p); await p.evaluate(() => { window.LCNDA_EXT.openDiagramEditor(null, {kind: 'minichartmap'}); });
+                await p.waitForSelector('dialog.h-dg-dlg[open] [data-dg-preview] svg [data-geo-map]', {timeout: 20000});
+                await p.click('[data-dg-tab="app"]'); await p.waitForSelector('[data-p7-paste]');
+                await p.fill('[data-p7-paste]', 'lieu;1950s;1960s;1970s\nTulle;12;5;8\nLimoges;3;9;1\nZzzville;1;1;1\nNaves 45.31, 1.75;2;2;6');
+                await p.click('[data-p7-import]'); await p.waitForFunction(() => /^✓|⚠️/.test(document.querySelector('[data-p7-msg]')?.textContent || ''), null, {timeout: 20000});
+                const msg = await p.textContent('[data-p7-msg]'); assert.match(msg, /^✓ 12 valeurs, 3 catégories \(format large\)/, msg); assert.match(msg, /1 lieux? introuvables?/, msg);
+                await p.waitForFunction(() => document.querySelectorAll('[data-dg-preview] .p7-mini').length >= 3, null, {timeout: 20000});
+                assert.match(await p.$eval('[data-dg-preview]', e => e.innerHTML), /Lieux introuvables \(1\) : Zzzville/);
+                const box = await p.$eval('[data-dg-preview] .p7-mini[data-p7-place="Tulle"] rect', e => { const r = e.getBoundingClientRect(); return {x: r.x + r.width / 2, y: r.y + r.height / 2}; });
+                await p.mouse.move(box.x, box.y); await p.mouse.down(); await p.mouse.move(box.x + 30, box.y + 25, {steps: 5}); await p.mouse.up();
+                await p.waitForFunction(() => document.querySelector('[data-dg-preview] .p7-mini[data-p7-place="Tulle"] .p7-lead'), null, {timeout: 8000});
+                await p.click('[data-p7-reset]'); await p.waitForFunction(() => !document.querySelector('[data-dg-preview] .p7-mini[data-p7-place="Tulle"] .p7-lead'), null, {timeout: 8000});
+                await noSide(); await shot(p, `mine-${tag}`); await closeAll(p);
+            });
             await t(`les 7 cartes : SVG d’export valides qui s’ouvrent comme une image (${label})`, async () => {
                 const bad = await p.evaluate(async ks => { const R = window.LCNDA_EXT.diagramRender, out = [];
                     for (const k of ks) { const s0 = R.KINDS[k].sample(); let svg = ''; for (let i = 0; i < 30; i++) { svg = R.svg(await R.KINDS[k].resolve({kind: k, ...s0}), 900); if (!/data-geo-wait|data-cq7-popwait/.test(svg)) break; await new Promise(r => setTimeout(r, 150)); }
