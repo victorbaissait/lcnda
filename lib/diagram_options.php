@@ -10,7 +10,9 @@ declare(strict_types=1);
  *                search (une recherche dans les noms), people (les personnes choisies) ;
  *  - dg_root   : la personne de départ (anc, desc, pat, mat) ; dg_gens : jusqu'à combien de générations (0 = toutes) ;
  *  - dg_label, dg_list : le numéro de l'étiquette, de la liste ; dg_q : le texte cherché ; dg_ids : « 12,45 » ;
- *  - dg_from, dg_to : la période (années ; la page lit des dates écrites librement, C4, et n'envoie que les années).
+ *  - dg_from, dg_to : la période (années ; la page lit des dates écrites librement, C4, et n'envoie que les années) ;
+ *  - dg_rules, dg_match : « ＋ Ajouter un critère » (le format commun {match, rules} de lib/my_lists.php : criteria_clean, liste blanche
+ *                stricte) ; les personnes qui y répondent sont croisées avec le groupe, pour TOUS les types qui lisent ces options.
  * Une valeur de mauvaise forme (sorte inconnue, numéro qui n'en est pas un, tableau…) est refusée (422) ; les nombres sont bornés.
  * Utilisé par lib/diagram_appcount.php (« Compter dans ma base ») et par les données des autres types
  * (diagram_genea, diagram_numbers, diagram_adn_numbers, diagram_more, diagram_famille, diagram_geo, diagram_cartes2).
@@ -71,7 +73,14 @@ function dgo_clean(array $q): array
     if (count($ids) > DGO_MAX_IDS) { dgo_bad('Trop de personnes choisies (' . DGO_MAX_IDS . ' au plus).'); }
     $from = dgo_year($q, 'dg_from'); $to = dgo_year($q, 'dg_to');
     if ($from !== null && $to !== null && $from > $to) { [$from, $to] = [$to, $from]; }
-    $o = ['pop' => $pop, 'root' => dgo_id($q, 'dg_root'), 'gens' => $gens === '' ? 0 : max(0, min(40, (int) $gens)),
+    $rulesRaw = $q['dg_rules'] ?? '';
+    if (is_array($rulesRaw) || is_object($rulesRaw)) { dgo_bad('Critères de mauvaise forme.'); }
+    [$rules, $match] = [[], 'all'];
+    if (trim((string) $rulesRaw) !== '') {
+        if (!function_exists('criteria_clean')) { require_once __DIR__ . '/my_lists.php'; }
+        [$rules, $match] = criteria_clean((string) $rulesRaw, dgo_scalar($q, 'dg_match'));
+    }
+    $o = ['rules' => $rules, 'match' => $match, 'pop' => $pop, 'root' => dgo_id($q, 'dg_root'), 'gens' => $gens === '' ? 0 : max(0, min(40, (int) $gens)),
         'label' => dgo_id($q, 'dg_label'), 'list' => dgo_id($q, 'dg_list'), 'search' => $search, 'ids' => $ids, 'from' => $from, 'to' => $to];
     if ($pop === 'label' && !$o['label']) { dgo_bad('Choisis une étiquette.'); }
     if ($pop === 'list' && !$o['list']) { dgo_bad('Choisis une de tes listes.'); }
@@ -83,7 +92,12 @@ function dgo_clean(array $q): array
 /** des options sont-elles demandées ? (sinon les données restent exactement celles d'avant) */
 function dgo_active(array $o): bool
 {
-    return $o['pop'] !== '' || $o['from'] !== null || $o['to'] !== null;
+    return $o['pop'] !== '' || !empty($o['rules']) || $o['from'] !== null || $o['to'] !== null;
+}
+/** un groupe ou des critères sont-ils choisis ? (sinon : toute la base) */
+function dgo_grouped(array $o): bool
+{
+    return $o['pop'] !== '' || !empty($o['rules']);
 }
 
 /** les ancêtres (ou descendants) d'une personne, elle comprise : id → génération (1 = la personne) */
@@ -119,8 +133,20 @@ function dgo_branch(PDO $pdo, int $root, int $gens, bool $paternal): array
 function dgo_people(PDO $pdo, array $o): ?array
 {
     static $memo = [];
-    $key = json_encode([$o['pop'], $o['root'], $o['gens'], $o['label'], $o['list'], $o['search'], $o['ids']]);
+    $key = json_encode([$o['pop'], $o['root'], $o['gens'], $o['label'], $o['list'], $o['search'], $o['ids'], $o['rules'] ?? [], $o['match'] ?? 'all']);
     if (array_key_exists($key, $memo)) { return $memo[$key]; }
+    $set = dgo_people_pop($pdo, $o);
+    if (!empty($o['rules'])) { // « ＋ Ajouter un critère » : seulement les personnes qui y répondent (croisées avec le groupe ; génération gardée)
+        if (!function_exists('criteria_person_ids')) { require_once __DIR__ . '/my_lists.php'; }
+        $ids = criteria_person_ids($pdo, $o['rules'], $o['match'] ?? 'all');
+        $set = $set === null ? $ids : array_intersect_key($set, $ids);
+    }
+    return $memo[$key] = $set;
+}
+
+/** le groupe choisi seul (sans les critères) */
+function dgo_people_pop(PDO $pdo, array $o): ?array
+{
     $pop = $o['pop']; $set = null;
     if (in_array($pop, ['anc', 'desc', 'pat', 'mat'], true)) {
         $root = dgn_root($pdo, $o['root']);
@@ -139,7 +165,7 @@ function dgo_people(PDO $pdo, array $o): ?array
     } elseif ($pop === 'people') {
         $set = array_fill_keys($o['ids'], true);
     }
-    return $memo[$key] = $set;
+    return $set;
 }
 
 /** les personnes d'une de « Mes listes » (liste de personnes, ou les personnes des événements d'une liste d'événements) */
@@ -173,7 +199,7 @@ function dgo_request(?array $get = null): array
 function dgo_restrict(PDO $pdo, ?array $only): ?array
 {
     $o = dgo_request();
-    if ($o['pop'] === '') { return $only; }
+    if (!dgo_grouped($o)) { return $only; }
     $set = dgo_people($pdo, $o) ?? [];
     if ($only === null) { return array_map(static fn() => true, $set); }
     return array_intersect_key($only, $set);
@@ -183,7 +209,7 @@ function dgo_restrict(PDO $pdo, ?array $only): ?array
 function dgo_has(PDO $pdo, int $pid): bool
 {
     $o = dgo_request();
-    if ($o['pop'] === '') { return true; }
+    if (!dgo_grouped($o)) { return true; }
     return isset(dgo_people($pdo, $o)[$pid]);
 }
 

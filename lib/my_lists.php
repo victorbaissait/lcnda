@@ -96,7 +96,7 @@ function my_list_clean_definition(array $d, string $source): array
     $rules = [];
     foreach (is_array($d['rules'] ?? null) ? $d['rules'] : [] as $r) {
         if (!is_array($r) || !in_array($r['field'] ?? '', $fields, true)) { continue; }
-        $counting = in_array($r['field'], ['children_count', 'unions_count', 'event_count', 'source_count', 'age_first_marriage', 'lifespan'], true); // 0 est une vraie valeur (« aucun enfant »)
+        $counting = in_array($r['field'], ['children_count', 'unions_count', 'event_count', 'source_count', 'age_first_marriage'], true); // 0 est une vraie valeur (« aucun enfant »)
         $num = static fn($v) => $counting ? (is_numeric($v) ? max(0, (int) $v) : null) : (safe_int($v ?? 0) ?: null);
         $one = ['field' => $r['field'], 'value' => mb_substr(safe_text(is_scalar($r['value'] ?? '') ? (string) ($r['value'] ?? '') : ''), 0, 200), 'from' => $num($r['from'] ?? null), 'to' => $num($r['to'] ?? null),
             'values' => array_values(array_filter(array_map('intval', is_array($r['values'] ?? null) ? $r['values'] : []))), 'not' => !empty($r['not']),
@@ -282,8 +282,56 @@ function my_list_rows_for(PDO $pdo, array $list, bool $countOnly = false): array
         : "(EXISTS (SELECT 1 FROM persons x WHERE x.id = p.id AND {$sqlOnPerson}))";
     foreach ($def['rules'] as $r) {
         $like = '%' . $r['value'] . '%';
+        // la condition d'un champ texte : « est » (tout le texte, sans tenir compte des capitales), « est renseigné », « est vide » (= pas renseigné)
+        $op = $r['op'] ?? 'contains';
+        if ($op === 'is') { $like = $r['value']; }
+        elseif ($op === 'filled' || $op === 'empty') { $like = '_%'; $r['value'] = '_'; if ($op === 'empty') { $r['not'] = !$r['not']; } }
+        $inIds = static fn(array $ids) => $isEvents ? '(e.person_id IN (' . implode(',', $ids ?: [0]) . ') OR f.partner1_id IN (' . implode(',', $ids ?: [0]) . ') OR f.partner2_id IN (' . implode(',', $ids ?: [0]) . '))' : '(p.id IN (' . implode(',', $ids ?: [0]) . '))';
         $c = null;
         switch ($r['field']) {
+            case 'trade_sector': // un secteur de métier (agriculture et forêt, artisanat…) : fiche, actes « Profession », recensements
+                if ($r['value'] === '') { break; }
+                $c = $inIds(my_list_sector_people($pdo, $r['value']));
+                break;
+            case 'age_first_marriage': // âge au premier mariage (années)
+                if ($r['from'] === null && $r['to'] === null) { break; }
+                $c = $inIds(my_list_first_marriage_people($pdo, $r['from'], $r['to']));
+                break;
+            case 'marriage_place': // lieu d'un mariage (commune, département, région, pays)
+                if ($r['value'] === '') { break; }
+                $c = $personMatch("EXISTS (SELECT 1 FROM families fm JOIN events em ON em.family_id=fm.id JOIN event_types tm ON tm.id=em.event_type_id JOIN places pm ON pm.id=em.place_id WHERE (fm.partner1_id=x.id OR fm.partner2_id=x.id) AND tm.gedcom_tag IN ('MARR','MARB','MARC','MARL') AND (pm.name LIKE ? OR pm.county LIKE ? OR pm.state LIKE ? OR pm.country LIKE ?))");
+                array_push($params, $like, $like, $like, $like);
+                break;
+            case 'religion': // religion ou confession (événement « Religion » de la fiche)
+                if ($r['value'] === '') { break; }
+                $c = $personMatch("EXISTS (SELECT 1 FROM events er JOIN event_types tr ON tr.id=er.event_type_id WHERE er.person_id=x.id AND (tr.gedcom_tag='RELI' OR LOWER(tr.label) LIKE '%religion%') AND (er.title LIKE ? OR er.description LIKE ?))");
+                array_push($params, $like, $like);
+                break;
+            case 'has_source': // a au moins une source (fiche ou événement)
+                $c = $isEvents ? "(EXISTS (SELECT 1 FROM source_links sl WHERE sl.entity_type='event' AND sl.entity_id=e.id))"
+                    : "(EXISTS (SELECT 1 FROM source_links sl WHERE (sl.entity_type='person' AND sl.entity_id=p.id) OR (sl.entity_type='event' AND sl.entity_id IN (SELECT id FROM events WHERE person_id=p.id UNION ALL SELECT fe.id FROM families ff JOIN events fe ON fe.family_id=ff.id WHERE ff.partner1_id=p.id OR ff.partner2_id=p.id))))";
+                break;
+            case 'lineage': // lignée paternelle ou maternelle de la personne de départ (ses ancêtres côté père, côté mère)
+                if (!in_array($r['value'], ['pat', 'mat'], true)) { break; }
+                $ids = [];
+                foreach ($sosaAll ??= my_list_sosas($pdo) as $pid => $nums) {
+                    foreach ((array) $nums as $sn) { $sn = (int) $sn; if ($sn < 2) { continue; } $g = strlen(decbin($sn)) - 1; $pat = $sn - (1 << $g) < (1 << ($g - 1)); if ($pat === ($r['value'] === 'pat')) { $ids[] = (int) $pid; break; } }
+                }
+                $c = $inIds($ids);
+                break;
+            case 'in_list': // dans une de « Mes listes » (liste de personnes, ou personnes des événements d'une liste)
+                if (!$r['values']) { $c = '0'; break; }
+                $c = $inIds(my_list_people_of_lists($pdo, $r['values']));
+                break;
+            case 'migrant': // né ailleurs que là où il est mort (deux lieux connus, communes différentes)
+                $c = $personMatch("EXISTS (SELECT 1 FROM events eb JOIN event_types tb ON tb.id=eb.event_type_id JOIN places pb ON pb.id=eb.place_id, events ed JOIN event_types td ON td.id=ed.event_type_id JOIN places pd ON pd.id=ed.place_id
+                    WHERE eb.person_id=x.id AND ed.person_id=x.id AND tb.gedcom_tag IN ('BIRT','CHR','BAPM') AND td.gedcom_tag IN ('DEAT','BURI') AND pb.id<>pd.id AND LOWER(TRIM(pb.name))<>LOWER(TRIM(pd.name)))");
+                break;
+            case 'signed': // a signé (ou n'a pas signé) un acte : cases « signé » des événements
+                if (!in_array($r['value'], ['yes', 'no'], true) || !my_list_has_signed($pdo)) { $c = $r['value'] === '' ? null : '0'; break; }
+                $v = $r['value'] === 'yes' ? 1 : 0;
+                $c = $personMatch("EXISTS (SELECT 1 FROM events es LEFT JOIN families fs2 ON fs2.id=es.family_id WHERE (es.person_id=x.id AND es.signed1={$v}) OR (fs2.partner1_id=x.id AND es.signed1={$v}) OR (fs2.partner2_id=x.id AND es.signed2={$v}))");
+                break;
             case 'event_type':
                 if (!$r['values']) { $c = '0'; break; } // aucune valeur choisie (ou type absent de cette base) : ne garde rien, au lieu de toute la base
                 $in = implode(',', $r['values']);
@@ -428,9 +476,15 @@ function my_list_rows_for(PDO $pdo, array $list, bool $countOnly = false): array
                     : "(EXISTS (SELECT 1 FROM events ee LEFT JOIN families ff ON ff.id=ee.family_id JOIN places pp ON pp.id=ee.place_id WHERE (ee.person_id=p.id OR ff.partner1_id=p.id OR ff.partner2_id=p.id) AND (pp.name LIKE ? OR pp.county LIKE ? OR pp.state LIKE ? OR pp.country LIKE ?)))";
                 array_push($params, $like, $like, $like, $like);
                 break;
-            case 'last_name': case 'first_name': case 'occupation':
+            case 'last_name': case 'first_name':
                 if ($r['value'] === '') { break; }
                 $c = $personMatch("x.{$r['field']} LIKE ?"); $params[] = $like;
+                break;
+            case 'occupation': // le métier de la fiche, d'un acte « Profession » ou d'un recensement
+                if ($r['value'] === '') { break; }
+                $c = $personMatch("(x.occupation LIKE ? OR EXISTS (SELECT 1 FROM events eo JOIN event_types tto ON tto.id=eo.event_type_id WHERE eo.person_id=x.id AND tto.gedcom_tag='OCCU' AND COALESCE(NULLIF(TRIM(eo.title),''), eo.description) LIKE ?)"
+                    . (my_list_has_table($pdo, 'census_members') ? ' OR EXISTS (SELECT 1 FROM census_members cmo WHERE cmo.person_id=x.id AND cmo.occupation LIKE ?)' : '') . ')');
+                array_push($params, $like, $like); if (my_list_has_table($pdo, 'census_members')) { $params[] = $like; }
                 break;
             case 'gender':
                 if (!in_array($r['value'], ['male', 'female', 'unknown'], true)) { break; }
@@ -567,6 +621,116 @@ function my_list_relatives(PDO $pdo, int $pid, string $what): array
 }
 
 /** « entre from et to » sur un nombre (l'un des deux peut manquer ; « exactement » = from et to égaux) */
+/** une table existe-t-elle ? (bases anciennes) */
+function my_list_has_table(PDO $pdo, string $t): bool
+{
+    static $memo = [];
+    if (!isset($memo[$t])) { $s = $pdo->prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?"); $s->execute([$t]); $memo[$t] = (bool) $s->fetchColumn(); }
+    return $memo[$t];
+}
+/** les cases « signé » des actes existent-elles dans cette base ? */
+function my_list_has_signed(PDO $pdo): bool
+{
+    static $has = null;
+    return $has ??= in_array('signed1', array_column($pdo->query('PRAGMA table_info(events)')->fetchAll(), 'name'), true);
+}
+/** les personnes dont un métier (fiche, acte « Profession », recensement) est de ce secteur (METIERS_SECTORS) */
+function my_list_sector_people(PDO $pdo, string $sector): array
+{
+    require_once __DIR__ . '/metiers_carte.php';
+    if (!in_array($sector, array_column(METIERS_SECTORS, 0), true)) { return []; }
+    $sql = "SELECT id AS pid, occupation AS val FROM persons WHERE TRIM(COALESCE(occupation,''))<>''
+        UNION ALL SELECT e.person_id, COALESCE(NULLIF(TRIM(e.title),''), e.description) FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id IS NOT NULL AND t.gedcom_tag='OCCU' AND TRIM(COALESCE(NULLIF(TRIM(e.title),''), e.description, ''))<>''"
+        . (my_list_has_table($pdo, 'census_members') ? " UNION ALL SELECT person_id, occupation FROM census_members WHERE person_id IS NOT NULL AND TRIM(COALESCE(occupation,''))<>''" : '');
+    $out = [];
+    foreach ($pdo->query($sql) as $r) {
+        $pid = (int) $r['pid']; if (isset($out[$pid])) { continue; }
+        foreach (preg_split('/\s*(?:,|;|\/|\bet\b|\bpuis\b)\s*/u', trim((string) $r['val'])) ?: [] as $part) {
+            if (mb_strlen(trim($part)) >= 3 && metiers_classify($part)[3] === $sector) { $out[$pid] = true; break; }
+        }
+    }
+    return array_keys($out);
+}
+/** les personnes dont l'âge au premier mariage (année du mariage − année de naissance) est dans les bornes */
+function my_list_first_marriage_people(PDO $pdo, ?int $from, ?int $to): array
+{
+    $out = [];
+    $sql = "SELECT x.pid, MIN(x.y) - (SELECT MIN(eb.year) FROM events eb JOIN event_types tb ON tb.id=eb.event_type_id WHERE eb.person_id=x.pid AND tb.gedcom_tag IN ('BIRT','CHR','BAPM') AND eb.year IS NOT NULL) AS age
+        FROM (SELECT f.partner1_id AS pid, e.year AS y FROM families f JOIN events e ON e.family_id=f.id JOIN event_types t ON t.id=e.event_type_id WHERE t.gedcom_tag='MARR' AND e.year IS NOT NULL AND f.partner1_id IS NOT NULL
+              UNION ALL SELECT f.partner2_id, e.year FROM families f JOIN events e ON e.family_id=f.id JOIN event_types t ON t.id=e.event_type_id WHERE t.gedcom_tag='MARR' AND e.year IS NOT NULL AND f.partner2_id IS NOT NULL) x GROUP BY x.pid";
+    foreach ($pdo->query($sql) as $r) {
+        if ($r['age'] === null) { continue; } $a = (int) $r['age'];
+        if (($from === null || $a >= $from) && ($to === null || $a <= $to)) { $out[] = (int) $r['pid']; }
+    }
+    return $out;
+}
+/** les personnes de « Mes listes » choisies (une liste qui se cite elle-même n'est lue qu'une fois) */
+function my_list_people_of_lists(PDO $pdo, array $listIds): array
+{
+    static $depth = 0;
+    if ($depth > 2) { return []; }
+    $depth++;
+    try {
+        $out = [];
+        foreach (array_slice(array_values(array_unique(array_map('intval', $listIds))), 0, 20) as $id) {
+            $s = $pdo->prepare('SELECT * FROM custom_lists WHERE id=?'); $s->execute([$id]); $list = $s->fetch(); if (!$list) { continue; }
+            if ($list['source'] === 'persons') { foreach (my_list_rows_for($pdo, $list + ['ids_only' => 1])['ids'] ?? [] as $pid) { $out[(int) $pid] = true; } continue; }
+            if (!in_array($list['source'], ['events', 'records'], true)) { continue; }
+            foreach ((my_list_rows_for($pdo, $list)['rows'] ?? []) as $row) { foreach ($row['people'] ?? [] as $pp) { if (!empty($pp['id'])) { $out[(int) $pp['id']] = true; } } }
+        }
+        return array_keys($out);
+    } finally { $depth--; }
+}
+
+/**
+ * Les critères communs, vérifiés STRICTEMENT (diagrammes, Graphiques…) : $raw = le JSON des critères (ou un tableau), $match = all|any.
+ * Un champ hors de la liste blanche, une condition inconnue, une valeur de mauvaise forme (tableau dans un texte, nombre qui n'en est pas un,
+ * texte trop long) : LcndaBadInput (422). Rend [rules propres, match].
+ */
+function criteria_clean(mixed $raw, mixed $match = 'all'): array
+{
+    $bad = static function (string $m): never { throw new LcndaBadInput($m); };
+    if ($raw === null || $raw === '' || $raw === '[]') { return [[], 'all']; }
+    if (is_string($raw)) {
+        if (strlen($raw) > 20000) { $bad('Critères trop longs.'); }
+        $raw = json_decode($raw, true);
+        if (!is_array($raw)) { $bad('Critères de mauvaise forme.'); }
+    }
+    if (!is_array($raw) || !array_is_list($raw)) { $bad('Critères de mauvaise forme.'); }
+    if (count($raw) > LIST_RULE_MAX) { $bad('Trop de critères (' . LIST_RULE_MAX . ' au plus).'); }
+    if (!is_scalar($match) || !in_array((string) $match, ['', 'all', 'any'], true)) { $bad('« Toutes / au moins une » de mauvaise forme.'); }
+    $known = ['field', 'op', 'value', 'from', 'to', 'values', 'not', 'km', 'date_from', 'date_to'];
+    foreach ($raw as $r) {
+        if (!is_array($r) || array_is_list($r) && $r) { $bad('Critère de mauvaise forme.'); }
+        if (!is_string($r['field'] ?? null) || !in_array($r['field'], LIST_RULE_FIELDS, true)) { $bad('Critère inconnu.'); }
+        foreach ($r as $k => $v) {
+            if (!in_array((string) $k, $known, true)) { continue; } // une clé en plus (nom affiché…) : laissée de côté
+            if ($k === 'values') { if (!is_array($v) || count($v) > 200) { $bad('Valeurs de mauvaise forme.'); } foreach ($v as $x) { if (!is_int($x) && !(is_string($x) && preg_match('/^\d{1,10}$/', $x))) { $bad('Valeurs de mauvaise forme.'); } } continue; }
+            if ($k === 'not') { if (!is_bool($v) && !in_array($v, [0, 1, '0', '1', '', null], true)) { $bad('« pas » de mauvaise forme.'); } continue; }
+            if ($v !== null && !is_scalar($v)) { $bad('Valeur de mauvaise forme.'); }
+            $v = (string) ($v ?? '');
+            if (in_array($k, ['from', 'to', 'km'], true) && $v !== '' && !preg_match('/^-?\d{1,5}$/', $v)) { $bad('Nombre de mauvaise forme.'); }
+            if ($k === 'op' && $v !== '' && !in_array($v, array_merge(LIST_RULE_TEXT_OPS, LIST_RULE_NUM_OPS), true)) { $bad('Condition inconnue.'); }
+            if (in_array($k, ['date_from', 'date_to'], true) && $v !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $v)) { $bad('Date de mauvaise forme.'); }
+            if ($k === 'value' && (mb_strlen($v) > 200 || preg_match('/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/', $v))) { $bad('Valeur trop longue ou de mauvaise forme.'); }
+        }
+    }
+    $m = (string) $match === 'any' ? 'any' : 'all';
+    return [my_list_clean_definition(['rules' => $raw, 'match' => $m], 'persons')['rules'], $m];
+}
+
+/** les personnes qui répondent aux critères (déjà propres) : id → true, sans limite */
+function criteria_person_ids(PDO $pdo, array $rules, string $match = 'all'): array
+{
+    if (!$rules) { return []; }
+    static $memo = [];
+    $key = md5(json_encode([$rules, $match]));
+    if (isset($memo[$key])) { return $memo[$key]; }
+    $res = my_list_rows_for($pdo, ['id' => 0, 'source' => 'persons', 'ids_only' => 1, 'definition_json' => json_encode(['rules' => $rules, 'match' => $match, 'columns' => ['name']])]);
+    if (count($memo) > 20) { $memo = []; }
+    return $memo[$key] = array_fill_keys(array_map('intval', $res['ids'] ?? []), true);
+}
+
 function my_list_count_range(string $n, array $r): string
 {
     $parts = [];
