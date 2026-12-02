@@ -226,7 +226,9 @@ def q_models(classes, dated=False, maker_after=True, limit=30000, cc='(wdt:P176/
     when = (f'?x {VEH_FROM} ?from . FILTER(YEAR(?from) <= {VEH_YEAR})' if dated
             else f'OPTIONAL {{ ?x {VEH_FROM} ?from }} FILTER(!BOUND(?from) || YEAR(?from) <= {VEH_YEAR})')
     young = f' FILTER NOT EXISTS {{ ?x wdt:P176/wdt:P571 ?mf . FILTER(YEAR(?mf) > {VEH_YEAR}) }}' if maker_after else ''
-    core = f'SELECT ?x ?img ?from ?to WHERE {{ VALUES ?k {{ {vals} }} ?x wdt:P31 ?k ; wdt:P18 ?img . {when}{young} OPTIONAL {{ ?x {VEH_TO} ?to }} }} LIMIT {limit}'
+    # dans l'ordre écrit (hint:optimizer "None") : sans lui, le service partait des dates ou des constructeurs et dépassait 60 s (504)
+    core = (f'SELECT ?x ?img ?from ?to WHERE {{ hint:Query hint:optimizer "None" . VALUES ?k {{ {vals} }} ?x wdt:P31 ?k ; wdt:P18 ?img . {when}{young} '
+            f'OPTIONAL {{ ?x {VEH_TO} ?to }} }} LIMIT {limit}')
     enrich = ('SELECT ?x ?xLabel ?xDescription ?place ?placeLabel ?cc WHERE { VALUES ?x { {values} } OPTIONAL { ?x wdt:P176 ?place } '
               'OPTIONAL { ?x ' + cc + ' ?cc } ' + LABELS + ' }')
     return TwoStep(core, enrich, chunk=chunk)
