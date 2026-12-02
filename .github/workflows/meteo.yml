@@ -59,8 +59,9 @@ jobs:
 
       # ecmwf-datastores-client (installé avec cdsapi) : les demandes ERA5 sont déposées sans attendre et retrouvées par leur
       # numéro d'une fabrication à l'autre (meteo-sortie/telechargements/era5/era5-demandes.json)
-      - name: Bibliothèques (20CR, ERA5)
-        run: pip install netCDF4 'cdsapi>=0.7.4,<0.8' 'ecmwf-datastores-client>=0.4,<0.7'
+      # xarray + cfgrib + eccodes : GloFAS en GRIB2 (quand Copernicus ne permet pas le NetCDF) est converti en NetCDF ici
+      - name: Bibliothèques (20CR, ERA5, GRIB)
+        run: pip install netCDF4 'cdsapi>=0.7.4,<0.8' 'ecmwf-datastores-client>=0.4,<0.7' xarray cfgrib eccodes
 
       # ERA5 (Copernicus, 1940 → aujourd'hui) seulement si la clé est dans les secrets du dépôt (Settings → Secrets → Actions →
       # CDSAPI_KEY) ; sans elle : --sans-era5. La clé n'est jamais écrite dans le journal.

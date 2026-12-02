@@ -235,6 +235,7 @@ const BUCH = {field: 'occupation', op: 'contains', value: 'bûcheron'}, KIDS3 = 
         const ctx = await browser.newContext({viewport: {width: 1360, height: 950}});
         const p = await ctx.newPage(); watch(p); await ready(p);
         const D = '.h-dg-dlg';
+        const gridRows = () => p.$$eval(`${D} [data-grid="0"] tbody tr`, l => l.map(r => [...r.querySelectorAll('input, select, textarea')].map(i => i.value).join(' ').trim()));
         const addRule = async (scope, field, fill) => { await p.selectOption(`${scope} [data-crit-add]`, field); const row = `${scope} [data-crit-list] .h-lr-row:last-child`; await p.waitForSelector(row); if (fill) await fill(row); return row; };
 
         await t('🗺 « Les lieux de ton arbre » : « ＋ Ajouter un critère » sous « Groupe de personnes », le préréglage des bûcherons, la phrase, la carte', async () => {
@@ -249,12 +250,11 @@ const BUCH = {field: 'occupation', op: 'contains', value: 'bûcheron'}, KIDS3 = 
             assert.ok(await p.isVisible(`${D} .h-crit-match`), '« toutes (ET) / au moins une (OU) » dès 2 critères');
             await shot(p, 'carte-criteres');
             await p.click(`${D} [data-dgm-go]`);
-            await p.waitForFunction(d => document.querySelector(`${d} [data-dg-tab="data"]`)?.classList.contains('is-active'), D, {timeout: 15000});
-            const st = await p.evaluate(() => window.LCNDA_EXT.diagramsInternals?.currentSpec?.() || null);
-            const rows = await p.$$eval(`${D} [data-grid="0"] tbody tr`, l => l.map(r => r.textContent));
-            assert.ok(rows.length >= 1 && rows.some(r => /Tulle/.test(r)), rows.join(' | '));
-            assert.ok(!rows.some(r => /Naves|Brive|Lyon|Paris/.test(r)), 'seulement Tulle (Jean, Paul, Rémi y sont nés) : ' + rows.join(' | '));
-            void st;
+            await p.waitForFunction(d => /1 lieu/.test(document.querySelector(`${d} .h-dg-app`)?.textContent || ''), D, {timeout: 15000}); // la carte dit « ✓ 1 lieu rattaché à 1 zone »
+            await p.click(`${D} [data-dg-tab="data"]`);
+            const rows = await gridRows();
+            same(rows, ['Corrèze 3'], 'les naissances de Jean, Paul et Rémi (tous nés à Tulle), rien d’autre');
+            const sum = await p.$eval(`${D} [data-dg-sum]`, e => e.textContent); assert.match(sum, /métier « bûcheron », hommes, ayant au moins 3 enfants/);
         });
         await t('les critères sont gardés avec le diagramme et rechargés ; ↶ défait sans rien demander', async () => {
             await p.click(`${D} [data-dg-tab="app"]`); await p.waitForSelector(`${D} [data-dgo-box] [data-crit-list] .h-lr-row`);
@@ -289,7 +289,7 @@ const BUCH = {field: 'occupation', op: 'contains', value: 'bûcheron'}, KIDS3 = 
                 await p.selectOption(`${D} [data-dgo="by"]`, 'last_name');
                 await p.click(`${D} [data-dg-srcgo]`);
                 await p.waitForFunction(d => document.querySelector(`${d} [data-dg-tab="data"]`)?.classList.contains('is-active'), D, {timeout: 10000});
-                const rows = await p.$$eval(`${D} [data-grid="0"] tbody tr`, l => l.map(r => r.textContent)); assert.ok(rows.some(r => /MAZAUD/.test(r)) && rows.length <= 3, kind + ' : ' + rows.join(' | '));
+                const rows = await gridRows(); assert.ok(rows.some(r => /MAZAUD/.test(r)) && rows.length <= 3, kind + ' : ' + rows.join(' | '));
                 const svg = await p.$eval(`${D} [data-dg-preview] svg`, s => s.outerHTML); assert.doesNotMatch(svg, /NaN|undefined|Dessin impossible/);
                 await shot(p, 'compter-' + kind);
             }
@@ -298,21 +298,23 @@ const BUCH = {field: 'occupation', op: 'contains', value: 'bûcheron'}, KIDS3 = 
             await openKind(p, 'gantt'); await p.click(`${D} [data-dg-tab="app"]`); await p.waitForSelector(`${D} [data-crit-panel] [data-crit-add]`);
             await p.selectOption(`${D} [data-n6="who"]`, 'all');
             await p.click(`${D} [data-n6-go]`); await p.waitForFunction(d => document.querySelector(`${d} [data-dg-tab="data"]`)?.classList.contains('is-active'), D, {timeout: 15000});
-            const before = await p.$$eval(`${D} [data-grid="0"] tbody tr`, l => l.length);
+            const before = (await gridRows()).length;
             await p.click(`${D} [data-dg-tab="app"]`); await p.waitForSelector(`${D} [data-crit-panel] [data-crit-add]`);
             await addRule(`${D} [data-crit-panel]`, 'last_name', async r => { await p.selectOption(`${r} [data-lr="op"]`, 'is'); await p.fill(`${r} [data-lr="value"]`, 'MAZAUD'); await p.$eval(`${r} [data-lr="value"]`, e => e.dispatchEvent(new Event('change', {bubbles: true}))); });
             await p.waitForFunction(d => /MAZAUD/.test(document.querySelector(`${d} [data-dg-sum]`)?.textContent || ''), D);
             await p.click(`${D} [data-n6-go]`); await p.waitForFunction(d => document.querySelector(`${d} [data-dg-tab="data"]`)?.classList.contains('is-active'), D, {timeout: 15000});
-            const tasks = await p.$$eval(`${D} [data-grid="0"] tbody tr`, l => l.map(r => r.querySelector('input, td')?.value || r.textContent));
+            const tasks = await gridRows();
             assert.ok(tasks.length >= 1 && tasks.length < before, `${tasks.length} < ${before}`);
             assert.ok(tasks.every(x => /MAZAUD/.test(x)), tasks.join(' | '));
-            assert.equal(await p.$eval(`${D} [data-crit-note]`, e => e.hidden), true, 'les critères ont servi');
-            const spec = await p.evaluate(() => window.LCNDA_EXT.diagramsInternals?.spec?.() || null); void spec;
+            // gardés avec le diagramme : revenir sur « Depuis l'app » les remontre
+            await p.click(`${D} [data-dg-tab="app"]`); await p.waitForSelector(`${D} [data-crit-panel] [data-crit-list] .h-lr-row`);
+            assert.equal(await p.$eval(`${D} [data-crit-panel] [data-crit-list] [data-lr="value"]`, e => e.value), 'MAZAUD');
+            assert.equal(await p.$eval(`${D} [data-crit-note]`, e => e.hidden), true, 'pas d’avertissement : les critères servent ici');
             // 🧠 la carte mentale : les branches ne gardent que les MAZAUD
             await openKind(p, 'mindmap'); await p.click(`${D} [data-dg-tab="app"]`); await p.waitForSelector(`${D} [data-crit-panel] [data-crit-add]`);
             await addRule(`${D} [data-crit-panel]`, 'gender', async r => { await p.selectOption(`${r} [data-lr="value"]`, 'male'); });
             await p.click(`${D} [data-n6-go]`); await p.waitForFunction(d => document.querySelector(`${d} [data-dg-tab="data"]`)?.classList.contains('is-active') || /⚠️/.test(document.querySelector(`${d} [data-n6-msg]`)?.textContent || ''), D, {timeout: 15000});
-            const leaves = await p.$$eval(`${D} [data-grid="0"] tbody tr`, l => l.map(r => [...r.querySelectorAll('input')].map(i => i.value).join(' ')));
+            const leaves = await gridRows();
             assert.ok(leaves.length >= 1 && !leaves.some(x => /Jeanne|Marie|Lucie/.test(x)), leaves.join(' | '));
             await shot(p, 'carte-mentale');
         });

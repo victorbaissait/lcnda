@@ -695,7 +695,10 @@
     const customFields = kind => { const c = CUSTOM[kind]; return c ? ['pop', 'rules', ...(c.period ? ['period'] : [])] : []; };
 
     /** le bloc ajouté au panneau propre d'un type ; les anciens champs (« Seulement mes ancêtres », années) cachés et tenus à jour */
-    function adopt(pane, kind, {onChange = null} = {}) {
+    /** ce qu'un panneau propre garde dans le diagramme (spec.dgq) : groupe, critères, période — relu à la réouverture */
+    const KEEP_Q = ['pop', 'root', 'gens', 'label', 'list', 'search', 'ids', 'from', 'to', 'rules', 'match'];
+    const keepQ = q => { const out = {}; KEEP_Q.forEach(k => { const v = q?.[k]; if (v !== undefined && v !== DEF[k] && !(Array.isArray(v) && !v.length) && v !== '') out[k] = clone(v); }); return out; };
+    function adopt(pane, kind, {onChange = null, q: q0 = null} = {}) {
         const c = CUSTOM[kind]; if (!c || !pane) return null;
         const go = pane.querySelector(c.go); if (!go) return null;
         const hideEl = sel => { const el = /^[a-z_]+$/.test(sel) ? pane.querySelector(`input[name="${sel}"]`)?.closest('.pk') : pane.querySelector(sel); if (!el) return null;
@@ -704,7 +707,7 @@
             return el; };
         (c.hide || []).forEach(hideEl);
         const fields = customFields(kind), cfg = {fields, kind, period: c.period};
-        const host = document.createElement('div'); host.className = 'h-dgo-host'; host.innerHTML = html({...DEF, limit: 0}, cfg);
+        const host = document.createElement('div'); host.className = 'h-dgo-host'; host.innerHTML = html({...DEF, limit: 0, ...(q0 && typeof q0 === 'object' ? keepQ(q0) : {})}, cfg);
         go.before(host);
         const box = host.querySelector('[data-dgo-box]');
         const liveEl = c.live ? pane.querySelector(c.live)?.closest('label') : null; if (liveEl) box.append(liveEl); // « Tenir à jour » en dernier, comme partout
@@ -934,6 +937,6 @@
 
     ext.diagramAppOpts = {MESURES, MG, OPS, CERT, SKEY, isMeasure, isPicked, mGroups, mLabel, byFor, unitsFor, loadMeta, combine, calcName, savedList, savedAdd, savedRename, savedDelete, savedGet, applyQ,
         items, mapRows, mapFilters, savedParams, groupsHtml, aggBy, aggValue, unitOfOpt, realWhat, wireMap, wireMaps, adoptMap, wirePeople, adoptPeople, personMeasure, countBlock, countSeries, COUNT_FIELDS, PEOPLE_MAPS, PEOPLE_CFG, MAPS, MAP_CFG, NO_FIG, get META() { return META; },
-        DEF, ORDER, PRESETS, FITS, fits, ruleText, rulesText, FROM_APPSTAT, WHAT, BY, POP, HELP, FAQ, norm, html, bind, read, check, refresh, summary, popText, periodText, params, dgParams, post, postOf, count, toSpec, extra, setCurrent, adopt,
+        DEF, ORDER, PRESETS, FITS, fits, ruleText, rulesText, keepQ, FROM_APPSTAT, WHAT, BY, POP, HELP, FAQ, norm, html, bind, read, check, refresh, summary, popText, periodText, params, dgParams, post, postOf, count, toSpec, extra, setCurrent, adopt,
         customFields, treeFields, multiSeries, yearsOf, fromYear, toYear, CUSTOM, TREE, get current() { return current; }};
 })();

@@ -330,7 +330,7 @@ class FakeConstraints:
         rows = [r for r in self.VALID if all(k not in sel or r[k] in [str(x) for x in (sel[k] if isinstance(sel[k], list) else [sel[k]])] for k in r)]
         out = {k: sorted({r[k] for r in rows}) for k in self.VALID[0]}
         if rows:
-            out.update(hyear=self.YEARS, hmonth=self.MONTHS, hday=self.DAYS)
+            out.update(year=self.YEARS, month=self.MONTHS, day=self.DAYS)
         return out
 
 
@@ -343,7 +343,7 @@ class FakeLegacy:
     def retrieve(self, dataset, req, target):
         self.asked.append(dict(req))
         row = {k: req[k][0] if isinstance(req[k], list) else req[k] for k in FakeConstraints.VALID[0]}
-        if row not in FakeConstraints.VALID or not set(req['hmonth']) <= set(FakeConstraints.MONTHS):
+        if row not in FakeConstraints.VALID or not set(req['month']) <= set(FakeConstraints.MONTHS):
             raise Exception('400 Client Error: Bad Request for url: https://ewds.climate.copernicus.eu/api/retrieve/v1/processes/cems-glofas-historical/execution\n'
                             'invalid request\nRequest has not produced a valid combination of values, please check your selection.\n' + repr(req))
         with open(target, 'w') as f:
@@ -357,7 +357,7 @@ class Constraints(unittest.TestCase):
     def cds(self):
         c = P.CDS.__new__(P.CDS)
         cons = FakeConstraints()
-        c.client, c.url, c.key, c.forms, c.fixed = FakeLegacy(cons), P.EWDS_URL, 'x', {'cems-glofas-historical': None}, {}
+        c.client, c.url, c.key, c.forms, c.fixed, c.variant = FakeLegacy(cons), P.EWDS_URL, 'x', {'cems-glofas-historical': None}, {}, {}
         return c, cons
 
     def test_fit_values(self):
@@ -370,7 +370,7 @@ class Constraints(unittest.TestCase):
     def test_glofas_request_repaired(self):
         c, cons = self.cds()
         req = dict(P.SPECS['plus-rivieres']['requests'][0]['req'])
-        req.update(hyear=['1979'], hmonth=[f'{m:02d}' for m in range(1, 13)], hday=[f'{d:02d}' for d in range(1, 32)], area=list(P.SPECS['plus-rivieres']['area']))
+        req.update(year=['1979'], month=[f'{m:02d}' for m in range(1, 13)], day=[f'{d:02d}' for d in range(1, 32)], area=list(P.SPECS['plus-rivieres']['area']))
         said = []
         real = P.say
         P.say = lambda *a: said.append(' '.join(map(str, a)))
@@ -380,15 +380,110 @@ class Constraints(unittest.TestCase):
             P.say = real
         good = c.client.asked[-1]
         self.assertEqual(good['variable'], ['average_river_discharge_in_the_last_24_hours'])
-        self.assertEqual(good['hmonth'][:2], ['january', 'february'])
+        self.assertEqual(good['month'][:2], ['january', 'february'])
         self.assertEqual((good['area'], good['data_format'], good['download_format']), (req['area'], 'netcdf', 'unarchived'), 'forme et zone gardées')
         self.assertIn('valid combination', '\n'.join(said), 'le motif de Copernicus est écrit')
         self.assertNotIn('area', set().union(*cons.calls), 'la zone et le format ne passent pas par les contraintes')
         # la demande suivante part tout de suite avec les champs réparés
         n = len(c.client.asked)
-        c.retrieve('cems-glofas-historical', dict(req, hmonth=['03']), os.devnull, None)
-        self.assertEqual(c.client.asked[-1]['hmonth'], ['march'])
+        c.retrieve('cems-glofas-historical', dict(req, month=['03']), os.devnull, None)
+        self.assertEqual(c.client.asked[-1]['month'], ['march'])
         self.assertEqual(len(c.client.asked), n + 1)
+
+    def glofas_req(self):
+        spec = P.SPECS['plus-rivieres']['requests'][0]
+        req = dict(spec['req'])
+        req.update(year=['1979'], month=[f'{m:02d}' for m in range(1, 13)], day=[f'{d:02d}' for d in range(1, 32)], area=list(P.SPECS['plus-rivieres']['area']))
+        return spec, req
+
+    def capture(self, fn):
+        said, real = [], P.say
+        P.say = lambda *a: said.append(' '.join(map(str, a)))
+        try:
+            fn()
+        finally:
+            P.say = real
+        return '\n'.join(said)
+
+    def test_hdate_gone(self):
+        spec, _ = self.glofas_req()
+        self.assertNotIn('hdate', spec, 'le formulaire EWDS dit year/month/day')
+        self.assertIn(('dates', 'h'), spec['variants'], 'hyear/hmonth/hday reste un essai de secours')
+
+    def test_constraints_allowing_everything_then_variants(self):
+        """le run 46980161969 : l'API des contraintes ne trouve rien à redire, Copernicus refuse quand même → ce qu'elle a
+        répondu est écrit, puis les autres formes sont essayées une à une ; la bonne (ici GRIB2) est gardée"""
+        c, cons = self.cds()
+
+        class OnlyGrib(FakeLegacy):
+            def retrieve(self, dataset, req, target):
+                if req.get('data_format') != 'grib2':
+                    self.asked.append(dict(req))
+                    raise Exception('400 Client Error: Bad Request for url: https://ewds/execution\ninvalid request\n'
+                                    'Request has not produced a valid combination of values, please check your selection.')
+                super().retrieve(dataset, req, target)
+        c.client = OnlyGrib(cons)
+        spec, req = self.glofas_req()
+        log = self.capture(lambda: c.retrieve('cems-glofas-historical', req, os.devnull, spec['hint'], spec['variants']))
+        self.assertIn('permis = version_3_1, version_4_0', log, 'les valeurs permises par l’API des contraintes sont écrites')
+        self.assertIn('« data_format » sans contrainte', log)
+        self.assertIn('essai : « data_format » = grib2', log)
+        self.assertIn('accepté', log)
+        self.assertEqual(c.client.asked[-1]['data_format'], 'grib2')
+        self.assertEqual(c.variant['cems-glofas-historical'], ('data_format', 'grib2'))
+        n = len(c.client.asked)
+        c.retrieve('cems-glofas-historical', dict(req, year=['1980']), os.devnull, spec['hint'], spec['variants'])
+        self.assertEqual(len(c.client.asked), n + 1, 'l’année suivante part directement en GRIB2')
+
+    def test_constraints_restrict_format(self):
+        """l'API des contraintes dit « grib2 » seulement pour version_4_0 : la réparation passe au GRIB2 (le formulaire,
+        lui, liste aussi « netcdf » pour d'autres versions)"""
+        c, cons = self.cds()
+        real = cons.apply_constraints
+        cons.apply_constraints = lambda ds, sel: dict(real(ds, sel), data_format=['grib2'])
+
+        class OnlyGrib(FakeLegacy):
+            def retrieve(self, dataset, req, target):
+                if req.get('data_format') != 'grib2':
+                    self.asked.append(dict(req))
+                    raise Exception('400 Client Error: Bad Request\ninvalid request\nRequest has not produced a valid combination of values')
+                super().retrieve(dataset, req, target)
+        c.client = OnlyGrib(cons)
+        spec, req = self.glofas_req()
+        log = self.capture(lambda: c.retrieve('cems-glofas-historical', req, os.devnull, spec['hint'], spec['variants']))
+        self.assertIn('« data_format » = netcdf → grib2', log)
+        self.assertEqual(c.client.asked[-1]['data_format'], 'grib2')
+        self.assertNotIn('essai :', log, 'réparé sans les essais de secours')
+
+    @unittest.skipUnless(importlib.util.find_spec('cfgrib') and importlib.util.find_spec('eccodes'), 'cfgrib et eccodes manquent')
+    def test_grib_converted(self):
+        """GloFAS reçu en GRIB2 → NetCDF (valid_time, latitude, longitude) lu par la même réduction"""
+        import eccodes
+        tmp = tempfile.mkdtemp(prefix='meteo-grib-')
+        try:
+            path = os.path.join(tmp, 'g.grib')
+            with open(path, 'wb') as f:
+                for d in (1, 2):
+                    h = eccodes.codes_grib_new_from_samples('regular_ll_sfc_grib2')
+                    for k, v in (('Ni', 3), ('Nj', 2), ('latitudeOfFirstGridPointInDegrees', 43.7), ('latitudeOfLastGridPointInDegrees', 43.6),
+                                 ('longitudeOfFirstGridPointInDegrees', 0.5), ('longitudeOfLastGridPointInDegrees', 0.6),
+                                 ('iDirectionIncrementInDegrees', 0.05), ('jDirectionIncrementInDegrees', 0.1), ('dataDate', 19790100 + d), ('dataTime', 0)):
+                        eccodes.codes_set(h, k, v)
+                    eccodes.codes_set_values(h, [float(d)] * 6)
+                    eccodes.codes_write(h, f)
+                    eccodes.codes_release(h)
+            files = P.unpack(path, path + '.d')
+            self.assertTrue(files[0].endswith('.nc'))
+            ds = netCDF4.Dataset(files[0])
+            try:
+                times = P.nc_times(ds, netCDF4)
+                self.assertEqual([t.day for t in times], [1, 2])
+                v = P.nc_find(ds, ('dis24', 'avg_dis24'))
+                self.assertEqual(float(v[1].max()), 2.0)
+            finally:
+                ds.close()
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
 
     def test_error_text(self):
         e = Exception('400 Client Error: Bad Request for url: https://x/execution\ninvalid request\nRequest has not produced a valid combination of values')

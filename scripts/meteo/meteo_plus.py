@@ -106,9 +106,46 @@ def fit_values(key, vals, allowed, hint=None):
         return ok or None
     if key in DATE_KEYS:
         return None
+    if key in ('data_format', 'format'):  # NetCDF si possible, sinon GRIB (converti ici en NetCDF)
+        pref = [a for a in allowed if 'netcdf' in a.lower()] + [a for a in allowed if 'grib' in a.lower()]
+        return pref[:1] or None
+    if key == 'download_format':
+        return ([a for a in allowed if a == 'unarchived'] + allowed)[:1] or None
     want = (hint or {}).get(key)
     pick = [a for a in allowed if want and want in a] or [a for a in allowed if any(b.split('_')[0] in a for b in vals)]
     return [sorted(pick)[-1]] if pick else None
+
+
+def short_list(vals, n=8):
+    vals = [str(v) for v in vals]
+    return (', '.join(vals[:n]) + (f' … ({len(vals)} en tout)' if len(vals) > n else '')) or 'aucune'
+
+
+def apply_variant(req, v):
+    """une autre forme de la demande : (champ, valeur) — None retire le champ —, ('dates', 'h') : year/month/day → hyear/hmonth/hday ;
+    ou une paire de ces changements"""
+    if v and isinstance(v[0], tuple):
+        for one in v:
+            req = apply_variant(req, one)
+        return req
+    out = dict(req)
+    k, val = v
+    if k == 'dates':
+        for a in ('year', 'month', 'day'):
+            if a in out:
+                out[val + a] = out.pop(a)
+    elif val is None:
+        out.pop(k, None)
+    elif k in out:
+        out[k] = val
+    return out
+
+
+def variant_name(v):
+    if v and isinstance(v[0], tuple):
+        return ' + '.join(variant_name(x) for x in v)
+    k, val = v
+    return 'dates en hyear/hmonth/hday' if k == 'dates' else f'sans « {k} »' if val is None else f'« {k} » = {val}'
 
 
 class TooLarge(Exception):
@@ -158,11 +195,15 @@ SPECS = {
         order=['UX', 'UN']),
     'plus-rivieres': dict(
         title='Débit des rivières (GloFAS)', source='glofas', first=1979, server='ewds', area=BOX_4, next_day=True, rivers=True, chunk='year',
-        requests=[dict(name='debit', dataset='cems-glofas-historical', hdate=True,  # GloFAS : les dates s'appellent hyear / hmonth / hday
+        requests=[dict(name='debit', dataset='cems-glofas-historical',  # le formulaire EWDS nomme les dates year / month / day
                        req={'system_version': ['version_4_0'], 'hydrological_model': ['lisflood'], 'product_type': ['consolidated'],
                             'variable': ['river_discharge_in_the_last_24_hours'], 'data_format': 'netcdf', 'download_format': 'unarchived'},
+                       # si Copernicus refuse la combinaison et que l'API des contraintes ne dit pas pourquoi : ces essais, un par un
+                       variants=[('variable', ['river_discharge_in_the_last_24_hours']), ('variable', ['average_river_discharge_in_the_last_24_hours']),
+                                 ('data_format', 'grib2'), ('data_format', 'netcdf4'), ('download_format', None), ('download_format', 'zip'),
+                                 ('dates', 'h')],
                        hint={'variable': 'discharge', 'system_version': 'version_4', 'product_type': 'consolidated', 'hydrological_model': 'lisflood'},
-                       cols=[(('dis24', 'avg_dis', 'dis', 'river_discharge_in_the_last_24_hours'), 'QL', 'mean', 1, 'logq')])],
+                       cols=[(('dis24', 'avg_dis24', 'avg_dis', 'dis', 'river_discharge_in_the_last_24_hours'), 'QL', 'mean', 1, 'logq')])],
         order=['QL']),
     'plus-cerra': dict(
         title='Températures très fines (CERRA)', source='cerra', first=1985, server='cds', area=None, chunk='month',  # grille de Lambert : pas de découpe par zone
@@ -258,7 +299,7 @@ class CDS:
         self.url = EWDS_URL if server == 'ewds' else url
         self.key = key
         self.client = cdsapi.Client(url=self.url, key=key, quiet=True, progress=False)
-        self.forms, self.fixed = {}, {}
+        self.forms, self.fixed, self.variant = {}, {}, {}
 
     def form(self, dataset):
         if dataset not in self.forms:
@@ -279,19 +320,29 @@ class CDS:
             c = Client(url=self.url, key=self.key, progress=False)
         return c
 
-    def repair(self, dataset, req, hint=None, log=say):
+    def repair(self, dataset, req, hint=None, log=None):
         """« Request has not produced a valid combination of values » : l'API officielle des contraintes
         (POST …/retrieve/v1/processes/<jeu>/constraints) dit, champ après champ, les valeurs encore possibles avec celles déjà
         choisies : on garde les nôtres quand elles y sont, sinon la plus proche ; chaque changement est écrit. Les champs de
         choix réparés sont retenus pour les demandes suivantes du même jeu."""
+        log = log or say
         c = self.datastores()
         out, sel = dict(req), {}
-        keys = [k for k in req if k not in FREE_KEYS and k not in DATE_KEYS] + [k for k in req if k in DATE_KEYS]
+        keys = [k for k in req if k != 'area' and k not in DATE_KEYS] + [k for k in req if k in DATE_KEYS]
+        first = True
         for k in keys:
-            allowed = c.apply_constraints(dataset, sel).get(k)
+            ans = c.apply_constraints(dataset, sel) or {}
+            if first:
+                log(f'     (contraintes Copernicus : champs connus = {", ".join(sorted(ans)) or "aucun"})')
+                first = False
+            allowed = ans.get(k)
             if allowed is None:  # champ sans contrainte
-                sel[k] = req[k]
+                log(f'     (contraintes Copernicus : « {k} » sans contrainte)')
+                if k not in FREE_KEYS:
+                    sel[k] = req[k]
                 continue
+            allowed = list(allowed) if isinstance(allowed, (list, tuple, set)) else [allowed]
+            log(f'     (contraintes Copernicus : « {k} » permis = {short_list(allowed)})')
             got = fit_values(k, req[k], allowed, hint)
             if got is None:
                 shown = ', '.join(str(a) for a in list(allowed)[:15]) or 'aucune'
@@ -304,14 +355,15 @@ class CDS:
             if [str(v) for v in was] != got:
                 log(f'     (contraintes Copernicus : « {k} » = {", ".join(map(str, was))[:80]} → {", ".join(got)[:80]})')
             out[k] = got if isinstance(req[k], list) else got[0]
-            sel[k] = got
+            if k not in FREE_KEYS:
+                sel[k] = got
             if k not in DATE_KEYS:
                 self.fixed.setdefault(dataset, {})[k] = out[k]
             elif k in ('month', 'hmonth') and got and got[0] in MONTH_NAMES:
                 self.fixed.setdefault(dataset, {})['__mois_en_lettres__'] = True
         return out
 
-    def retrieve(self, dataset, req, target, hint=None):
+    def retrieve(self, dataset, req, target, hint=None, variants=None):
         req = adapt(self.form(dataset), req, hint)
         fx = self.fixed.get(dataset, {})
         req.update({k: v for k, v in fx.items() if k in req})
@@ -319,6 +371,8 @@ class CDS:
             for k in ('month', 'hmonth'):
                 if k in req:
                     req[k] = [MONTH_NAMES[int(m) - 1] if str(m).isdigit() else m for m in req[k]]
+        if dataset in self.variant:  # la forme acceptée la dernière fois (essais de secours)
+            req = apply_variant(req, self.variant[dataset])
         for attempt in (1, 2):
             try:
                 self.client.retrieve(dataset, req, target)
@@ -338,7 +392,34 @@ class CDS:
                     if fixed != req:
                         req = fixed
                         continue
+                if INVALID_COMBO.search(msg) and variants and dataset not in self.variant:
+                    got = self.try_variants(dataset, req, target, variants)
+                    if got:
+                        return
                 raise Stop(f'Copernicus refuse la demande {dataset} : {error_text(e)}')
+
+    def try_variants(self, dataset, req, target, variants, log=None):
+        """les autres formes possibles, une à une (puis la variable avec chaque autre changement) : le refus de chacune est écrit ;
+        la première acceptée est retenue pour les demandes suivantes du même jeu"""
+        log = log or say
+        singles = [v for v in variants if apply_variant(req, v) != req]
+        var = [v for v in singles if v[0] == 'variable']
+        tries = singles + [(a, b) for a in var for b in singles if b[0] != 'variable']
+        for v in tries:
+            alt = apply_variant(req, v)
+            name = variant_name(v)
+            log(f'     essai : {name}')
+            try:
+                self.client.retrieve(dataset, alt, target)
+            except Exception as e:  # noqa: BLE001
+                log(f'       ↳ refusé : {error_text(e)[:200]}')
+                if TOO_LARGE.search(f'{e} {error_text(e)}'):
+                    raise TooLarge(error_text(e))
+                continue
+            log(f'       ↳ accepté : {name} (gardé pour la suite)')
+            self.variant[dataset] = v
+            return True
+        return False
 
 
 class Offline:
@@ -349,7 +430,7 @@ class Offline:
         self.folder = folder
         self.asked = []
 
-    def retrieve(self, dataset, req, target, hint=None):
+    def retrieve(self, dataset, req, target, hint=None, variants=None):
         name = os.path.basename(target).replace('.part', '')
         self.asked.append((dataset, req, name))
         if os.path.exists(os.path.join(self.folder, name + '.trop-gros')):
@@ -362,7 +443,35 @@ class Offline:
 
 # ═══════════════════════ Lire ce qui est arrivé (NetCDF, zip, tgz) ═══════════════════════
 def unpack(path, into):
-    """→ la liste des fichiers NetCDF/CSV d'un téléchargement (zip et tgz ouverts)"""
+    """→ la liste des fichiers NetCDF/CSV d'un téléchargement (zip et tgz ouverts, GRIB converti en NetCDF)"""
+    return [grib_to_nc(f, into) for f in unpack_raw(path, into)]
+
+
+def grib_to_nc(path, into):
+    """un fichier GRIB (GloFAS en « grib2 » quand le NetCDF n'est pas permis) → un NetCDF lisible par netCDF4 (cfgrib + xarray)"""
+    with open(path, 'rb') as f:
+        if f.read(4) != b'GRIB':
+            return path
+    try:
+        import xarray as xr
+    except ImportError:
+        raise Stop('Copernicus a envoyé du GRIB : il faut « pip3 install xarray cfgrib eccodes » pour le lire.')
+    os.makedirs(into, exist_ok=True)
+    out = os.path.join(into, os.path.basename(path) + '.converti.nc')
+    try:
+        ds = xr.open_dataset(path, engine='cfgrib', backend_kwargs={'indexpath': ''})
+    except Exception as e:  # noqa: BLE001
+        raise Stop(f'Copernicus a envoyé du GRIB illisible ({type(e).__name__} : {e}) — il faut « pip3 install xarray cfgrib eccodes ».')
+    try:
+        if 'valid_time' in ds.coords and ds['valid_time'].ndim == 1 and 'time' in ds.dims and ds['valid_time'].dims == ('time',):
+            ds = ds.swap_dims({'time': 'valid_time'}).drop_vars('time')  # la date de la valeur (fin des 24 h), comme le NetCDF du CDS
+        ds.to_netcdf(out)
+    finally:
+        ds.close()
+    return out
+
+
+def unpack_raw(path, into):
     with open(path, 'rb') as f:
         head = f.read(4)
     if head[:2] == b'PK':
@@ -486,16 +595,13 @@ class GridBuilder:
             return
         req = dict(r['req'])
         req.update({'year': [str(y)], 'month': [f'{m:02d}' for m in months], 'day': days})
-        if r.get('hdate'):  # cems-glofas-historical : « hyear », « hmonth », « hday » (et non year/month/day : sinon « not a valid combination »)
-            for a, h in (('year', 'hyear'), ('month', 'hmonth'), ('day', 'hday')):
-                req[h] = req.pop(a)
         if self.spec.get('area'):
             req['area'] = list(self.spec['area'])
         target = os.path.join(self.dl, f"{self.kind}-{r['name']}-{label}.nc")
         if not os.path.exists(target):
             self.say(f'     {self.kind} {label} : {r["name"]}… (la file d’attente de Copernicus peut prendre du temps)')
             try:
-                self.cds.retrieve(r['dataset'], req, target + '.part', r.get('hint'))
+                self.cds.retrieve(r['dataset'], req, target + '.part', r.get('hint'), r.get('variants'))
             except TooLarge:
                 if len(months) > 1:  # d'abord par mois : 1–6 et 7–12, puis 1–3…
                     h = len(months) // 2

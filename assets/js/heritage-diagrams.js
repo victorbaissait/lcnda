@@ -489,15 +489,17 @@
                 const c = O?.CUSTOM[k], title = pane.querySelector('h4')?.textContent.replace(/^\W+\s*/u, '') || kindOf().label;
                 // « ＋ Ajouter un critère » dans un panneau sans le bloc ⚙ Options : gardés avec le diagramme (spec.crit)
                 const crit = !c ? critPanel(pane, k, spec.crit, t => setSum(t)) : null;
-                const keepCrit = s => { if (!crit) return s; const v = crit.get(); if (v.rules.some(r => ext.criteria.useful(r))) s.crit = v; else delete s.crit; critAfter(pane, crit); return s; };
+                let box = null;
+                const keepCrit = s => {
+                    if (box && O?.keepQ) { const kq = O.keepQ(O.read(box)); if (Object.keys(kq).length) s.dgq = kq; else delete s.dgq; } // le groupe, les critères, la période du bloc ⚙ Options
+                    if (!crit) return s; const v = crit.get(); if (v.rules.some(r => ext.criteria.useful(r))) s.crit = v; else delete s.crit; critAfter(pane, crit); return s; };
                 kindOf().fromApp.bind(pane, {spec: () => clone(spec), apply: s => { spec = keepCrit(s); delete spec.live; appSum = lastSum; tab = 'data'; paint(); later(); }, set: s => { spec = keepCrit(s); appSum = lastSum; later(); } /* set : sans changer d'onglet, spec.live gardé */});
                 // le groupe de personnes et la période communs, ajoutés au panneau propre du type (heritage-diagram-options.js)
                 if (!c) { ext.diagramGraphique?.mount(pane, k); return; } // « Graphique » : des points de départ tout prêts (heritage-diagram-graphique.js)
-                let box = null;
                 // la phrase : le premier choix du type (« Naissances (ou baptêmes) »…), puis le groupe et la période
                 function upd() { if (!box) return; const first = [...pane.querySelectorAll('select')].find(x => !x.closest('[data-dgo-box]') && !x.closest('.h-dgo-legacy') && x.offsetParent !== null);
                     setSum(O.summary(O.read(box), {fields: O.customFields(k), period: c.period, source: first?.selectedOptions[0]?.textContent.trim() || title})); }
-                box = O.adopt(pane, k, {onChange: () => upd()}); upd();
+                box = O.adopt(pane, k, {onChange: () => upd(), q: spec.dgq || null}); upd();
                 ext.diagramGraphique?.mount(pane, k, {onApply: () => upd()});
                 pane.addEventListener('change', e => { if (!e.target.closest('[data-dgo-box]')) upd(); });
                 return;
