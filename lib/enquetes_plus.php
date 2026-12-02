@@ -18,7 +18,8 @@ declare(strict_types=1);
  *   réponse attendue le → un rappel sur la piste), filtres gardés, blocs imprimés : un texte JSON (colonne perso de investigation_extras) ;
  *   cotes d'archives retrouvées dans les sources de la base ; un document devenu source.
  * GET api.php?action=enquetes_plus&op=…, POST action=enquetes_plus {op, …}. Tables créées à la première utilisation.
- * Essais : tests/test-audit-enquetes.js, tests/test-enquete-perso.js
+ * - 🧩 blocs automatiques de la page (op blocks : arbre, frise, homonymes, ADN, contexte, carte, besoins, temps par semaine…) : lib/enquete_blocs.php.
+ * Essais : tests/test-audit-enquetes.js, tests/test-enquete-perso.js, tests/test-enquete-blocs.js
  */
 
 function enqp_ensure(PDO $pdo): void
@@ -227,6 +228,7 @@ function enqp_get(PDO $pdo, array $q): array
     $op = (string) ($q['op'] ?? '');
     if ($op === 'detail') { $id = safe_int($q['id'] ?? 0); return ['extras' => enqp_extras($pdo, $id), 'negatives' => enqp_negatives($pdo, $id), 'places' => (object) enqp_item_places($pdo, $id)]; }
     if ($op === 'check_negative') { return enqp_check_negative($pdo, $q); }
+    if ($op === 'blocks') { require_once __DIR__ . '/enquete_blocs.php'; return enqb_blocks($pdo, $q); } // 🧩 les blocs automatiques de la page (lib/enquete_blocs.php)
     if ($op === 'cotes') { $c = $q['cotes'] ?? ''; return ['found' => (object) enqp_cote_lookup($pdo, is_array($c) ? $c : explode('|', (string) $c))]; }
     if ($op === 'times') { // le temps passé de chaque enquête (la liste)
         $out = [];
@@ -270,7 +272,7 @@ function enqp_post(PDO $pdo, array $d): array
             $needInv();
             $e = enqp_extras($pdo, $id); $what = (string) ($d['what'] ?? '');
             if ($what === 'start' && !$e['running']) { enqp_upsert($pdo, $id, ['chrono_started' => date('Y-m-d H:i:s')]); }
-            elseif ($what === 'stop' && $e['running']) { enqp_upsert($pdo, $id, ['seconds' => $e['elapsed'], 'chrono_started' => '']); }
+            elseif ($what === 'stop' && $e['running']) { enqp_upsert($pdo, $id, ['seconds' => $e['elapsed'], 'chrono_started' => '']); require_once __DIR__ . '/enquete_blocs.php'; enqb_time_log($pdo, $id, (string) $e['chrono_started'], $e['elapsed'] - $e['seconds']); } // ⏱ et une ligne pour « Temps passé » par semaine
             elseif ($what === 'reset') { enqp_upsert($pdo, $id, ['seconds' => 0, 'chrono_started' => '']); }
             elseif ($what === 'set') { enqp_upsert($pdo, $id, ['seconds' => max(0, min(10_000_000, safe_int($d['seconds'] ?? 0))), 'chrono_started' => $e['running'] ? date('Y-m-d H:i:s') : '']); }
             return ['extras' => enqp_extras($pdo, $id), 'before' => ['seconds' => $e['elapsed']]];

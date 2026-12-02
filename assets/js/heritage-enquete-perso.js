@@ -56,8 +56,34 @@
         ['pieces', '🖼', 'Pièces (médias)', 'Les médias évalués et leurs dossiers', '12'],
         ['progress', '📊', 'Avancement', 'Pistes à explorer, explorées, impasses, documents reçus, temps passé', '12'],
     ];
+    // 🧱 les blocs en plus, rangés par rubrique dans la bibliothèque (cachés au départ) : clé, icône, nom, aide, largeur, rubrique
+    const MORE = [
+        ['tree', '🌳', 'Petit arbre', 'Parents et grands-parents : une case vide, c’est ce qu’on cherche', '6', 'person'],
+        ['lifeline', '🕰', 'Frise de sa vie', 'Ses événements datés, et les années sans aucun acte', '12', 'person'],
+        ['known_db', '📋', 'Ce que la base sait déjà', 'Dates, lieux, métiers et sources déjà rangés', '6', 'person'],
+        ['context', '🗓', 'Contexte de l’époque', 'Guerres, épidémies, histoire locale, communes : là où il a vécu', '6', 'person'],
+        ['homonyms', '👥', 'Homonymes possibles', 'Même nom, prénom proche, né à 10 ans près', '6', 'search'],
+        ['dna', '🧬', 'ADN', 'Les correspondances ADN de la personne et de sa branche', '6', 'search'],
+        ['where', '🏛', 'Où chercher', 'Les archives de ses lieux, avec leur site officiel', '6', 'search'],
+        ['searches', '🔎', 'Recherches toutes prêtes', 'Des liens déjà remplis (nom, lieu, années), ouverts dans ton navigateur', '6', 'search'],
+        ['map', '🗺', 'Carte des lieux', 'Les lieux de la personne, des personnes liées et des pistes', '12', 'search'],
+        ['needs', '🧩', 'Ce qui manque', 'Les besoins des pistes et ce qui y répond déjà', '6', 'search'],
+        ['deadlines', '⏰', 'Prochaines échéances', 'Rappels et réponses attendues, par date', '4', 'organize'],
+        ['letters', '📬', 'Courriers', 'Lettres envoyées et reçues : à qui, objet, état', '8', 'organize'],
+        ['family_q', '💬', 'Questions pour la famille', 'À cocher, avec qui pourrait savoir', '6', 'organize'],
+        ['links', '🔗', 'Liens utiles', 'Tes favoris pour cette enquête', '4', 'organize'],
+        ['postit', '📌', 'Post-it', 'Une note courte, en couleur', '3', 'organize'],
+        ['time', '⏱', 'Temps passé', 'Par semaine, d’après le chronomètre', '4', 'organize'],
+        ['gallery', '🖼', 'Galerie', 'Les images de l’enquête, en grand', '12', 'organize'],
+        ['proscons', '⚖️', 'Pour et contre', 'Par hypothèse : indices pour, indices contre, solidité de la preuve', '12', 'conclude'],
+        ['transcripts', '📝', 'Transcriptions liées', 'Les actes de l’Atelier reliés à l’enquête', '6', 'conclude'],
+        ['sources', '📚', 'Sources liées', 'Les sources de la personne et leur qualité', '6', 'conclude'],
+    ];
+    const LIB_SECTIONS = [['person', 'Sur la personne'], ['search', 'Pour chercher'], ['organize', 'Pour s’organiser'], ['conclude', 'Pour conclure']];
+    BUILTIN.push(...MORE.map(m => m.slice(0, 5)));
     const BKEYS = BUILTIN.map(b => b[0]);
-    const OFF0 = ['progress']; // pas montré au départ : « ＋ Ajouter un bloc »
+    const OFF0 = ['progress', ...MORE.map(m => m[0])]; // pas montrés au départ : « ＋ Ajouter un bloc »
+    const isGroup = k => /^g_[a-z0-9]+$/i.test(String(k)); // 🗂 une section : un cadre qui range plusieurs blocs
     const WIDTHS = [['12', '1'], ['6', '1/2'], ['4', '1/3'], ['3', '1/4'], ['8', '2/3'], ['9', '3/4']]; // comme ailleurs (fiche, sections, livrets)
     const KINDS = {text: ['📝', 'Texte'], list: ['☑️', 'Liste à cocher'], budget: ['💶', 'Budget']};
     const PRESETS = [['Hypothèses', '🧪', 'list'], ['À demander aux archives', '📮', 'list'], ['Contacts', '📇', 'list'], ['Cotes à consulter', '🏷', 'list'], ['Budget', '💶', 'budget'], ['Notes', '📝', 'text']];
@@ -79,7 +105,8 @@
     function eff(perso) {
         const p = fixPerso(clone(perso)), d = defaults();
         const custom = (Array.isArray(p.custom) ? p.custom : Array.isArray(d.custom) ? d.custom : []).filter(c => c && /^c_[a-z0-9]+$/i.test(String(c.id)));
-        const keys = [...BKEYS, ...custom.map(c => c.id)];
+        const groups = (Array.isArray(p.groups) ? p.groups : Array.isArray(d.groups) ? d.groups : []).filter(g => g && isGroup(g.id)).map(g => ({id: String(g.id), title: String(g.title || '').slice(0, 80), icon: String(g.icon || '').slice(0, 8), eyebrow: String(g.eyebrow || '').slice(0, 40)}));
+        const keys = [...BKEYS, ...custom.map(c => c.id), ...groups.map(g => g.id)];
         const L0 = obj(p.layout && typeof p.layout === 'object' ? p.layout : d.layout);
         const order0 = Array.isArray(L0.order) ? L0.order.filter(k => keys.includes(k)) : [];
         const order = [...new Set([...order0, ...keys.filter(k => !order0.includes(k))])];
@@ -88,10 +115,11 @@
         keys.filter(k => !order0.includes(k) && OFF0.includes(k) && Array.isArray(L0.order) && !hidden.includes(k)).forEach(k => hidden.push(k));
         const widths = {}; Object.entries(obj(L0.widths)).forEach(([k, w]) => { if (keys.includes(k) && WIDTHS.some(x => x[0] === String(w))) widths[k] = String(w); });
         const folded = Array.isArray(L0.folded) ? L0.folded.filter(k => keys.includes(k)) : [];
+        const parent = {}; Object.entries(obj(L0.parent)).forEach(([k, g]) => { if (keys.includes(k) && !isGroup(k) && groups.some(x => x.id === String(g))) parent[k] = String(g); });
         const st0 = Array.isArray(p.statuses) && p.statuses.length ? p.statuses : Array.isArray(d.statuses) && d.statuses.length ? d.statuses : DEF_STATUSES;
         const statuses = st0.filter(s => s && s.key && BASE_STATUSES[s.base]).map(s => ({key: String(s.key).replace(/[^a-z0-9_]/gi, '').slice(0, 40) || uid('s_'), name: String(s.name || '').slice(0, 60) || T('État'), base: s.base, color: /^#[0-9a-f]{3,8}$/i.test(String(s.color || '')) ? s.color : '', icon: String(s.icon || '').slice(0, 8)}));
         return {
-            layout: {order, hidden, widths, folded}, custom, statuses: statuses.length ? statuses : clone(DEF_STATUSES),
+            layout: {order, hidden, widths, folded, parent}, custom, groups, bx: obj(p.bx), statuses: statuses.length ? statuses : clone(DEF_STATUSES),
             fields: Array.isArray(p.fields) ? p.fields.filter(f => FKEYS.includes(f)) : Array.isArray(d.fields) ? d.fields.filter(f => FKEYS.includes(f)) : FKEYS.slice(),
             buttonsOff: Array.isArray(p.buttonsOff) ? p.buttonsOff : Array.isArray(d.buttonsOff) ? d.buttonsOff : [],
             look: obj(p.look && typeof p.look === 'object' ? p.look : d.look),
@@ -100,7 +128,7 @@
     }
     const widthOf = (e, k) => e.layout.widths[k] || BUILTIN.find(b => b[0] === k)?.[4] || '12';
     const isDefaultStatuses = st => st.length === DEF_STATUSES.length && st.every((s, i) => s.key === DEF_STATUSES[i].key && s.name === DEF_STATUSES[i].name && s.base === DEF_STATUSES[i].base && !s.color && !s.icon);
-    const blockLabel = (e, k) => { const b = BUILTIN.find(x => x[0] === k); if (b) return `${b[1]} ${T(b[2])}`; const c = e.custom.find(x => x.id === k); return c ? `${c.icon || KINDS[c.kind]?.[0] || '📝'} ${c.title || T('Cadre')}` : k; };
+    const blockLabel = (e, k) => { const b = BUILTIN.find(x => x[0] === k); if (b) return `${b[1]} ${T(b[2])}`; const g = e.groups?.find(x => x.id === k); if (g) return `${g.icon || '🗂'} ${g.title || T('Section')}`; const c = e.custom.find(x => x.id === k); return c ? `${c.icon || KINDS[c.kind]?.[0] || '📝'} ${c.title || T('Cadre')}` : k; };
 
     /* ═════════ l'enquête affichée ═════════ */
     let cur = {id: 0, perso: {}, places: {}, data: null, ctx: null};
@@ -108,8 +136,8 @@
     /** PHP rend un objet vide en [] : on remet des objets là où il en faut */
     function fixPerso(p) {
         p = obj(p);
-        ['docs', 'items', 'look'].forEach(k => { if (k in p) p[k] = obj(p[k]); });
-        if (p.layout && typeof p.layout === 'object') { p.layout = obj(p.layout); p.layout.widths = obj(p.layout.widths); }
+        ['docs', 'items', 'look', 'bx'].forEach(k => { if (k in p) p[k] = obj(p[k]); });
+        if (p.layout && typeof p.layout === 'object') { p.layout = obj(p.layout); p.layout.widths = obj(p.layout.widths); if ('parent' in p.layout) p.layout.parent = obj(p.layout.parent); }
         return p;
     }
     function prepare(id, plus) { cur = {id: Number(id), perso: fixPerso(clone(plus?.extras?.perso)), places: obj(plus?.places), data: null, ctx: null, ex: plus?.extras || {}}; }
@@ -319,12 +347,301 @@
         return `<ul class="enq-clist${budget ? ' is-budget' : ''}">${items.map((x, i) => `<li class="${x.done ? 'is-done' : ''}" data-enq-ci="${i}">${budget ? '' : `<input type="checkbox" data-enq-ci-done="${i}"${x.done ? ' checked' : ''}${ro ? ' disabled' : ''} aria-label="${esc(T('Fait'))}">`}<span class="enq-ci-t">${rich(x.t, {}).replace(/^<div class="enq-rt"><p>|<\/p><\/div>$/g, '')}</span>${budget ? `<span class="enq-ci-amt">${esc(money(num(x.amount)))}</span>` : ''}${ro ? '' : `<button type="button" class="icon-button small" data-enq-ci-del="${i}" aria-label="${esc(T('Retirer'))}" title="${esc(T('Retirer'))}">×</button>`}</li>`).join('')}</ul>${budget ? `<p class="enq-budget-total" data-enq-budget-total>${esc(T('Total'))} : <b>${esc(money(total))}</b></p>` : ''}${ro ? '' : `<form class="enq-ci-add" data-enq-ci-add><input name="t" maxlength="300" placeholder="${esc(T(budget ? 'Une dépense…' : 'Ajouter une ligne…'))}" aria-label="${esc(T('Nouvelle ligne'))}">${budget ? `<input name="amount" inputmode="decimal" maxlength="20" placeholder="${esc(T('Montant'))}" aria-label="${esc(T('Montant'))}">` : ''}<button type="submit" class="button small secondary">＋</button></form>`}`;
     }
 
+    /* ═════════ 🧱 les blocs en plus (bibliothèque : Sur la personne, Pour chercher, Pour s'organiser, Pour conclure) ═════════
+     * Automatiques : calculés par le serveur d'un seul appel (lib/enquete_blocs.php, op blocks), seulement s'ils sont montrés et dépliés.
+     * À remplir : rangés dans perso.bx (courriers, questions, liens, post-it, pour et contre), avec ↶ Annuler. */
+    const AUTO = ['tree', 'lifeline', 'known_db', 'homonyms', 'dna', 'context', 'map', 'needs', 'time', 'transcripts', 'sources', 'letters'];
+    const NEEDS_PERSON = ['where', 'searches'];
+    const POSTIT_COLORS = [['yellow', 'Jaune'], ['pink', 'Rose'], ['green', 'Vert'], ['blue', 'Bleu'], ['orange', 'Orange']];
+    const LETTER_STATES = [['waiting', '⏳', 'En attente'], ['answered', '📬', 'Réponse reçue'], ['none', '🚫', 'Sans réponse'], ['done', '✓', 'Classé']];
+    const EVID = [['direct', 'Direct'], ['indirect', 'Indirect'], ['negative', 'Négatif']]; // comme les dossiers de preuve (heritage-preuve.js)
+    const QUAL = [['original', 'Originale'], ['derived', 'Dérivée'], ['authored', 'Écrite par un auteur']];
+    const CERT0 = {tocheck: ['À vérifier', 'yellow', '❓'], proved: ['Prouvé', 'green', '✅'], probable: ['Probable', 'blue', '👍'], possible: ['Possible', 'yellow', '🤔'], refuted: ['Réfuté', 'red', '⛔']};
+    const CERT = () => (ext.preuve?.CERT && typeof ext.preuve.CERT === 'object' ? ext.preuve.CERT : CERT0);
+    const SRC_QUAL = {3: 'Preuve directe', 2: 'Preuve secondaire', 1: 'Douteuse', 0: 'Peu fiable'};
+    const SEARCH_SITES = ['so3_openarchives', 'francearchives', 'socface', 'geneanet', 'familysearch', 'filae', 'memoiredeshommes', 'gallica', 'retronews', 'matchid'];
+    const NEED_WHAT = {birth: 'Acte de naissance', marriage: 'Acte de mariage', death: 'Acte de décès', census: 'Recensement', military: 'Registre matricule', notarial: 'Acte notarié', photo: 'Photo', source: 'Source', other: 'Autre'};
+    const isMore = k => MORE.some(m => m[0] === k);
+    const bxList = (e, k) => (Array.isArray(e.bx[k]) ? e.bx[k] : []);
+    const emptyLine = (ico, text) => `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">${ico}</span><span class="empty-line-text">${esc(text)}</span></p>`;
+    const pbtn = (o, attrs, html, cls = '') => (o.plain ? `<span>${html}</span>` : `<button type="button" class="${cls}" ${attrs}>${html}</button>`);
+    const personBtn = (o, x) => (x ? pbtn(o, `data-enq-pp="${Number(x.id)}" title="${esc(T('Ouvrir la fiche'))}"`, `${esc(x.name)}${x.years ? ` <small class="muted">${esc(x.years)}</small>` : ''}`, 'enq-pp table-link') : '');
+    const delBtn = (o, attrs) => (o.ro ? '' : `<button type="button" class="icon-button small" ${attrs} aria-label="${esc(T('Retirer'))}" title="${esc(T('Retirer'))}">×</button>`);
+
+    /** les données des blocs automatiques : gardées un moment pour l'enquête (une page redessinée ne redemande rien) */
+    const autoCache = new Map();
+    function autoSig(ctx) {
+        const d = ctx.data || {};
+        return [ctx.inv?.person_id, (d.items || []).map(i => `${i.id}:${i.status}:${i.linked_event_id || ''}`).join(','), (d.linked_persons || []).map(x => x.person_id).join(','), ctx.ex?.running ? 'r' : '', Math.floor((ctx.ex?.elapsed || 0) / 60), JSON.stringify(obj(cur.perso.items))].join('|');
+    }
+    function autoBox(id, sig) {
+        let c = autoCache.get(id);
+        if (!c || c.sig !== sig || Date.now() - c.t > 90000) { c = {sig, t: Date.now(), data: {}}; autoCache.set(id, c); }
+        return c;
+    }
+    async function autoFetch(id, keys, box) {
+        const miss = keys.filter(k => !(k in box.data));
+        if (miss.length || !box.data.person) {
+            const r = await get('blocks', {id, keys: miss.join(',')});
+            Object.assign(box.data, r);
+        }
+        return box.data;
+    }
+    /** Où chercher et les recherches toutes prêtes : le moteur de « 🌍 Où chercher ? » et les sites de « Chercher sur internet » */
+    async function oucData(pid) {
+        const O = ext.ouChercher, C = window.LCNDA_OU_CHERCHER;
+        if (!O?.loadPerson || !C?.context) return null;
+        const data = await O.loadPerson(pid);
+        const ctx = C.context(data.raw);
+        let params = null, sites = [];
+        try {
+            const w = A().webSearchContext(data.detail), life = A().webSearchLifeRange ? A().webSearchLifeRange(w) : {from: ctx.by, to: ctx.dy};
+            params = A().webSearchParams(w, {years: true, y1: life.from, y2: life.to, place: w.places?.[0]?.value || '', spouse: ''});
+            const all = A().webSearchAllSites?.() || [];
+            sites = SEARCH_SITES.map(k => all.find(s => s[0] === k)).filter(Boolean).map(s => { let href = ''; try { href = A().safeUrl ? A().safeUrl(s[3](params)) : s[3](params); } catch (_) { href = ''; } return {key: s[0], label: String(s[1]).replace(/^\p{Extended_Pictographic}️?\s*/u, ''), href}; }).filter(s => /^https?:\/\//i.test(s.href));
+        } catch (_) { sites = []; }
+        return {depts: ctx.depts || [], params, sites};
+    }
+
+    /* — les corps des blocs (o.plain : pour le rapport, sans bouton) — */
+    const TREE_SLOTS = [['f', 1, 0, 'father'], ['m', 1, 1, 'mother'], ['ff', 2, 0, 'father'], ['fm', 2, 1, 'mother'], ['mf', 2, 2, 'father'], ['mm', 2, 3, 'mother']];
+    function treeHtml(d, o) {
+        const g = d?.gens || [[null], [null, null], [null, null, null, null]], self = g[0][0];
+        const childOf = (gen, i) => (gen === 1 ? self : g[1][Math.floor(i / 2)]);
+        const cell = (gen, i) => {
+            const x = g[gen][i], slot = TREE_SLOTS.find(s => s[1] === gen && s[2] === i), rel = slot[3] === 'father' ? T('Père') : T('Mère');
+            if (x) return `<div class="enq-tree-c is-full" data-slot="${slot[0]}">${pbtn(o, `data-enq-pp="${x.id}" title="${esc(T('Ouvrir la fiche'))}"`, `<small class="muted">${esc(rel)}</small><b>${esc(x.name)}</b>${x.years ? `<small>${esc(x.years)}</small>` : ''}`, 'enq-tree-b')}</div>`;
+            const child = childOf(gen, i);
+            if (!child) return `<div class="enq-tree-c is-none" data-slot="${slot[0]}"><small class="muted">${esc(rel)}</small><span>—</span></div>`;
+            const title = slot[3] === 'father' ? T('Trouver le père de {n}', {n: child.name}) : T('Trouver la mère de {n}', {n: child.name});
+            return `<div class="enq-tree-c is-empty" data-slot="${slot[0]}">${o.ro ? `<span><small class="muted">${esc(rel)}</small><b>？</b><small>${esc(T('à trouver'))}</small></span>` : `<button type="button" class="enq-tree-b" data-enq-tree-find="${slot[0]}" data-title="${esc(title)}" title="${esc(T('En faire une piste du journal'))}"><small class="muted">${esc(rel)}</small><b>？</b><small>${esc(T('à trouver : en faire une piste'))}</small></button>`}</div>`;
+        };
+        if (!self) return emptyLine('🌳', T('La personne de l’enquête est introuvable.'));
+        return `<div class="enq-tree" role="group" aria-label="${esc(T('Petit arbre'))}"><div class="enq-tree-row is-g2">${[0, 1, 2, 3].map(i => cell(2, i)).join('')}</div><div class="enq-tree-row is-g1">${[0, 1].map(i => cell(1, i)).join('')}</div><div class="enq-tree-row is-g0"><div class="enq-tree-c is-self">${pbtn(o, `data-enq-pp="${self.id}"`, `<b>${esc(self.name)}</b>${self.years ? `<small>${esc(self.years)}</small>` : ''}`, 'enq-tree-b')}</div></div></div>`;
+    }
+    function lifelineHtml(d) {
+        const ev = d?.events || [], gaps = d?.gaps || [];
+        if (!ev.length) return emptyLine('🕰', T('Aucun événement daté pour cette personne : la frise est vide.'));
+        const rows = []; let gi = 0;
+        ev.forEach((x, i) => {
+            rows.push(`<li class="enq-life-i"><time>${esc(x.year)}</time><span><b>${esc(T(x.label))}</b>${x.date && x.date !== String(x.year) ? ` <small class="muted">${esc(x.date)}</small>` : ''}${x.place ? ` · 📍 ${esc(x.place)}` : ''}</span></li>`);
+            const nx = ev[i + 1]; if (nx && gaps[gi] && gaps[gi].from === x.year && gaps[gi].to === nx.year) { rows.push(`<li class="enq-life-gap">⚠ ${esc(T('Aucun acte entre {a} et {b} ({n} ans)', {a: gaps[gi].from, b: gaps[gi].to, n: gaps[gi].to - gaps[gi].from}))}</li>`); gi++; }
+        });
+        const tail = gaps.find(g => g.to === null);
+        if (tail) rows.push(`<li class="enq-life-gap">⚠ ${esc(T('Aucun acte après {a} : son décès n’est pas connu', {a: tail.from}))}</li>`);
+        return `<ol class="enq-life">${rows.join('')}</ol>${d.undated ? `<small class="muted">${esc(T('{n} événement(s) sans date ne sont pas sur la frise.', {n: d.undated}))}</small>` : ''}`;
+    }
+    function knownHtml(d, o) {
+        if (!d) return '';
+        const ev = x => (x ? `${esc(x.date || '?')}${x.place ? ` · 📍 ${esc(x.place)}` : ''}` : `<span class="muted">${esc(T('pas encore dans la base'))}</span>`);
+        return `<dl class="enq-kv"><dt>${esc(T('Naissance'))}</dt><dd>${ev(d.birth)}</dd><dt>${esc(T('Mariage'))}</dt><dd>${ev(d.marriage)}</dd><dt>${esc(T('Décès'))}</dt><dd>${ev(d.death)}</dd>
+            <dt>${esc(T('Métiers'))}</dt><dd>${d.jobs?.length ? d.jobs.map(esc).join(' · ') : `<span class="muted">${esc(T('aucun noté'))}</span>`}</dd>
+            <dt>${esc(T('Lieux'))}</dt><dd>${d.places?.length ? d.places.map(p => `📍 ${esc(p)}`).join(' · ') : `<span class="muted">—</span>`}</dd>
+            <dt>${esc(T('Sources'))}</dt><dd>${d.source_count ? `${esc(T('{n} source(s) déjà rangée(s)', {n: d.source_count}))}<ul>${d.sources.map(s => `<li>📚 ${esc(s.title)}</li>`).join('')}</ul>` : `<span class="muted">${esc(T('aucune'))}</span>`}</dd></dl><small class="muted">${esc(T('{n} événement(s) dans la base', {n: d.events || 0}))}</small>`;
+    }
+    function homonymsHtml(d, o) {
+        const l = d?.list || [];
+        if (d?.reason === 'no_name') return emptyLine('👥', T('La personne n’a pas de nom : pas d’homonyme à chercher.'));
+        if (!l.length) return emptyLine('👥', T('Aucun homonyme dans ta base (même nom, prénom proche, né à 10 ans près).'));
+        return `<ul class="enq-xlist">${l.map(x => `<li>${personBtn(o, {id: x.id, name: x.name})} <small class="muted">${[x.birth ? T('né(e) vers {y}', {y: x.birth}) : T('naissance inconnue'), x.place ? '📍 ' + x.place : '', x.km != null ? T('à {n} km', {n: x.km}) : ''].filter(Boolean).map(esc).join(' · ')}</small></li>`).join('')}</ul>${d.total > l.length ? `<small class="muted">${esc(T('et {n} autre(s)', {n: d.total - l.length}))}</small>` : ''}`;
+    }
+    function dnaHtml(d, o, name) {
+        const l = d?.list || [];
+        const open = o.plain ? '' : `<p><button type="button" class="button small secondary" data-enq-dna-open>🧬 ${esc(T('Ouvrir l’ADN'))}</button></p>`;
+        if (!l.length) return emptyLine('🧬', d?.kits ? T('{n} test(s) ADN, mais aucune correspondance reliée à {p} ni à sa branche (parents, grands-parents).', {n: d.kits, p: name}) : T('Aucun test ADN ni correspondance reliée à {p} ou à sa branche. Range tes tests dans l’onglet ADN, puis relie les correspondances aux fiches.', {p: name})) + open;
+        return `<ul class="enq-xlist">${l.map(x => `<li><b>${x.person_id ? personBtn(o, {id: x.person_id, name: x.name}) : esc(x.name)}</b> <span class="ui-badge is-blue">${esc(x.cm)} cM</span> <small class="muted">${[x.relationship, x.side === 'paternal' ? T('côté paternel') : x.side === 'maternal' ? T('côté maternel') : '', x.kit].filter(Boolean).map(esc).join(' · ')}</small></li>`).join('')}</ul>${open}`;
+    }
+    function contextHtml(d, o) {
+        const l = d?.list || [], cm = d?.communes || [];
+        const src = (url, label) => (url && /^https?:\/\//i.test(url) ? (o.plain ? ` <small>(${esc(label || T('source'))} : ${esc(url)})</small>` : ` ${linkHtml(url, label || T('source'))}`) : label ? ` <small class="muted">(${esc(label)})</small>` : '');
+        if (!l.length && !cm.length) return emptyLine('🗓', d?.reason ? T(d.reason) : T('Rien de noté pour ses lieux et son époque.'));
+        return `<ul class="enq-xlist enq-ctx">${cm.map(c => `<li class="is-commune">🏛 <b>${esc(c.title)}</b> <small>${esc(c.detail)}</small>${src(c.url, c.src)}</li>`).join('')}${l.map(x => `<li${x.local ? ' class="is-local"' : ''}><b>${esc(x.from)}${x.to > x.from ? '–' + esc(x.to) : ''}</b> ${esc(x.title)}${x.local ? ` <span class="ui-badge is-green">${esc(T('près de chez lui·elle'))}</span>` : ''}${x.phrase ? `<br><small>${esc(x.phrase)}</small>` : ''}${x.hint ? `<br><small class="muted">💡 ${esc(x.hint)}</small>` : ''}${src(x.url, x.src)}</li>`).join('')}</ul>`;
+    }
+    function pinsMap(points, width) {
+        const W = Math.max(260, Math.min(1200, Math.round(width || 700))), H = Math.round(Math.min(380, Math.max(220, W * 0.5)));
+        const px = (lat, lon, z) => { const n = 256 * 2 ** z, s = Math.sin(lat * Math.PI / 180); return [(lon + 180) / 360 * n, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n]; };
+        const lats = points.map(x => x.lat), lons = points.map(x => x.lon);
+        let z = 12; for (; z > 1; z--) { const a = px(Math.max(...lats), Math.min(...lons), z), b = px(Math.min(...lats), Math.max(...lons), z); if (b[0] - a[0] < W - 60 && b[1] - a[1] < H - 60) break; }
+        const c = px((Math.max(...lats) + Math.min(...lats)) / 2, (Math.max(...lons) + Math.min(...lons)) / 2, z), left = c[0] - W / 2, top = c[1] - H / 2, world = 2 ** z;
+        const tile = (zz, x, y) => (A().mapTileUrl ? A().mapTileUrl('offline', zz, x, y) : `api.php?action=offline_tile&z=${zz}&x=${((x % 2 ** zz) + 2 ** zz) % 2 ** zz}&y=${y}`);
+        let tiles = '';
+        for (let tx = Math.floor(left / 256); tx <= Math.floor((left + W) / 256); tx++) for (let ty = Math.floor(top / 256); ty <= Math.floor((top + H) / 256); ty++) { if (ty < 0 || ty >= world) continue; tiles += `<img class="enq-map-tile" alt="" loading="lazy" src="${esc(tile(z, tx, ty))}" style="left:${Math.round(tx * 256 - left)}px;top:${Math.round(ty * 256 - top)}px">`; }
+        const ic = {person: '👤', linked: '👥', piste: '🧭'};
+        return `<div class="enq-map" style="height:${H}px;max-width:${W}px" role="img" aria-label="${esc(T('Carte des lieux de l’enquête'))}">${tiles}${points.map(p => { const [x, y] = px(p.lat, p.lon, z); return `<span class="enq-map-pin is-${esc(p.kind)}" style="left:${Math.round(x - left)}px;top:${Math.round(y - top)}px" title="${esc(`${p.name} · ${p.labels.join(' · ')}`)}"><span aria-hidden="true">${ic[p.kind] || '📍'}</span></span>`; }).join('')}</div>`;
+    }
+    function mapBlockHtml(d, o, width) {
+        const pts = d?.points || [];
+        if (!pts.length) return emptyLine('🗺', T('Aucun lieu placé sur la carte : donne des coordonnées aux lieux de la personne ou des pistes.'));
+        const legend = `<ul class="enq-map-legend">${pts.map(p => `<li>${p.kind === 'piste' ? '🧭' : p.kind === 'linked' ? '👥' : '👤'} <b>${esc(p.name)}</b> — ${p.labels.map(l => esc(T(l))).join(' · ')}</li>`).join('')}</ul>`;
+        return o.plain ? legend : `${pinsMap(pts, width)}${legend}<small class="muted">${esc(T('Fond de carte hors ligne : rien ne part sur Internet.'))}</small>`;
+    }
+    function needsHtml(d, o) {
+        const l = d?.list || [], W = ext.cxNeeds?.WHAT || {};
+        if (!l.length) return emptyLine('🧩', T('Aucun besoin : les pistes « à explorer » en donnent un (acte de naissance, de décès…).'));
+        return `<ul class="enq-xlist">${l.map(n => `<li>${pbtn(o, `data-enq-need="${n.item_id}" title="${esc(T('Voir la piste'))}"`, `${esc(W[n.what]?.[0] || '🧩')} <b>${esc(T(W[n.what]?.[1] || NEED_WHAT[n.what] || n.what))}</b>`, 'enq-link-btn')} <small class="muted">${[n.person, n.place, n.from ? (n.to && n.to !== n.from ? `${n.from}–${n.to}` : String(n.from)) : '', n.item ? T('piste « {t} »', {t: n.item}) : ''].filter(Boolean).map(esc).join(' · ')}</small>${n.have ? ` <span class="ui-badge is-green">✓ ${esc(T('{n} réponse(s) déjà dans la base', {n: n.have}))}</span>` : ''}${n.guessed ? ` <span class="ui-badge">${esc(T('deviné'))}</span>` : ''}</li>`).join('')}</ul>`;
+    }
+    function timeHtml(d) {
+        const w = (d?.weeks || []).slice(0, 10);
+        if (!w.length && !d?.before) return emptyLine('⏱', T('Pas encore de temps compté : lance le chronomètre ⏱ en haut de la page.'));
+        const max = Math.max(1, ...w.map(x => x.seconds));
+        return `<ul class="enq-time">${w.map(x => `<li><span class="enq-time-w">${esc(T('semaine du {d}', {d: frDate(x.week)}))}</span><span class="enq-time-bar"><span style="width:${Math.max(3, Math.round(x.seconds * 100 / max))}%"></span></span><b>${esc(hm(x.seconds))}</b></li>`).join('')}</ul>${d.before ? `<small class="muted">${esc(T('Avant le suivi par semaine : {t}', {t: hm(d.before)}))}</small><br>` : ''}<small>${esc(T('Total'))} : <b>${esc(hm(d.total))}</b>${d.running ? ' · ⏱ ' + esc(T('en cours')) : ''}</small>`;
+    }
+    function transcriptsHtml(d, o) {
+        const l = d?.list || [];
+        if (!l.length) return emptyLine('📝', T('Aucun acte de l’Atelier relié aux pistes ou à la personne.'));
+        return `<ul class="enq-xlist">${l.map(x => `<li>${pbtn(o, `data-enq-act="${x.act_id}" title="${esc(T('Ouvrir la transcription'))}"`, `📜 <b>${esc(x.title || T('Acte'))}</b>`, 'enq-link-btn')} <small class="muted">${[x.date, x.place, x.via === 'piste' ? T('piste « {t} »', {t: x.item}) : x.role ? T('relevé(e) : {r}', {r: x.role}) : T('relevé(e) dans l’acte')].filter(Boolean).map(esc).join(' · ')}</small></li>`).join('')}</ul>`;
+    }
+    function sourcesHtml(d, o) {
+        const l = d?.list || [];
+        if (!l.length) return emptyLine('📚', T('Aucune source reliée à la personne ou à ses événements.'));
+        const q = s => (s.quality === '' ? `<span class="ui-badge">${esc(T('qualité non notée'))}</span>` : `<span class="ui-badge is-${Number(s.quality) >= 3 ? 'green' : Number(s.quality) === 2 ? 'blue' : 'yellow'}">${esc(T(SRC_QUAL[s.quality] || s.quality))}</span>`);
+        return `<ul class="enq-xlist">${l.map(s => `<li>📚 <b>${esc(s.title)}</b> ${q(s)}${s.uses > 1 ? ` <small class="muted">${esc(T('citée {n} fois', {n: s.uses}))}</small>` : ''}${s.url && /^https?:\/\//i.test(s.url) ? ' ' + (o.plain ? `<small>${esc(s.url)}</small>` : linkHtml(s.url)) : ''}</li>`).join('')}</ul>`;
+    }
+    function whereHtml(x, o) {
+        if (!x) return emptyLine('🏛', T('« Où chercher ? » n’est pas disponible.'));
+        const deps = x.depts || [];
+        const list = deps.length ? `<ul class="enq-xlist">${deps.map(d => `<li>🏛 <b>${esc(d.service || T('Archives du département'))}</b> <small class="muted">${esc([d.name, d.place].filter(Boolean).join(' · '))}</small>${d.url ? ' ' + (o.plain ? `<small>${esc(d.url)}</small>` : linkHtml(d.url, T('site officiel'))) : ''}</li>`).join('')}</ul>` : emptyLine('🏛', T('Aucun lieu connu pour la personne : ajoute un lieu à sa naissance, son mariage ou son décès.'));
+        return `${list}${o.plain ? '' : `<p><button type="button" class="button small secondary" data-enq-ouc-open>🌍 ${esc(T('Toutes les idées de « Où chercher ? »'))}</button></p>`}`;
+    }
+    function searchesHtml(person, x, o) {
+        if (!person) return '';
+        if (!person.online_ok) return emptyLine('🔒', person.private ? T('Fiche confidentielle : pas de recherche en ligne pour elle.') : T('Personne vivante (ou peut-être vivante) : pas de recherche en ligne pour elle.'));
+        if (kiosk()) return emptyLine('🔒', T('Mode consultation : pas de liens de recherche avec un nom.'));
+        if (!x || !x.sites.length) return emptyLine('🔎', T('Aucun site de recherche disponible.'));
+        const p = x.params || {};
+        return `<p class="muted"><small>${esc([p.name, p.place, p.y1 ? `${p.y1}–${p.y2 || ''}` : ''].filter(Boolean).join(' · '))}</small></p><ul class="enq-xlist enq-search-l" data-enq-searches>${x.sites.map(s => `<li>${o.plain ? `${esc(s.label)} <small>${esc(s.href)}</small>` : linkHtml(s.href, s.label)}</li>`).join('')}</ul><small class="muted">${esc(T('Chaque lien s’ouvre dans ton navigateur, rien n’est envoyé tout seul.'))}</small>`;
+    }
+    /* — les blocs à remplir — */
+    function deadlinesList(e, data) {
+        const out = [], seen = new Set();
+        (data?.items || []).forEach(it => { if (it.reminder_mode && it.reminder_mode !== 'none' && it.reminder_due_at && !Number(it.reminder_done)) { out.push({date: String(it.reminder_due_at).slice(0, 10), t: it.title, kind: T('Rappel'), item: it.id}); seen.add(`${it.id}|${String(it.reminder_due_at).slice(0, 10)}`); } });
+        (data?.items || []).forEach(it => { const f = fieldsOf(e, it.id); if (f.due && !f.answered && !seen.has(`${it.id}|${f.due}`)) out.push({date: f.due, t: it.title, kind: T('Réponse attendue'), item: it.id}); });
+        bxList(e, 'letters').forEach(l => { if (l.due && l.state === 'waiting') out.push({date: l.due, t: `${l.who || ''}${l.subject ? ' — ' + l.subject : ''}`, kind: T('Courrier')}); });
+        return out.sort((a, b) => a.date.localeCompare(b.date));
+    }
+    function deadlinesHtml(e, data, o) {
+        const l = deadlinesList(e, data).slice(0, 15), td = today();
+        if (!l.length) return emptyLine('⏰', T('Aucune échéance : ajoute un rappel ou une date « réponse attendue » à une piste.'));
+        return `<ul class="enq-dl">${l.map(x => `<li class="${x.date < td ? 'is-late' : x.date === td ? 'is-today' : ''}"><time>${esc(frDate(x.date))}</time><span>${x.date < td ? `<b>${esc(T('en retard'))}</b> · ` : ''}<small class="muted">${esc(x.kind)}</small> ${x.item && !o.plain ? pbtn(o, `data-enq-need="${x.item}"`, esc(x.t), 'enq-link-btn') : esc(x.t)}</span></li>`).join('')}</ul>`;
+    }
+    function lettersHtml(e, o) {
+        const l = bxList(e, 'letters').slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+        const st = s => LETTER_STATES.find(x => x[0] === s) || LETTER_STATES[0];
+        const rows = l.length ? `<ul class="enq-letters">${l.map(x => `<li data-id="${esc(x.id)}"><span class="enq-lt-dir" title="${esc(T(x.dir === 'in' ? 'Reçue' : 'Envoyée'))}">${x.dir === 'in' ? '📥' : '📤'}</span><span class="enq-lt-main"><b>${esc(x.who || '—')}</b>${x.subject ? ` — ${esc(x.subject)}` : ''}<br><small class="muted">${esc(frDate(x.date))}${x.due ? ' · ' + esc(T('réponse attendue le {d}', {d: frDate(x.due)})) : ''}</small></span>${o.ro ? `<span class="enq-lt-st">${st(x.state)[1]} ${esc(T(st(x.state)[2]))}</span>` : `<select data-enq-lt-state="${esc(x.id)}" aria-label="${esc(T('État du courrier'))}">${LETTER_STATES.map(([k, ic, n]) => `<option value="${k}"${(x.state || 'waiting') === k ? ' selected' : ''}>${ic} ${esc(T(n))}</option>`).join('')}</select>`}${delBtn(o, `data-enq-bx-del="letters:${esc(x.id)}"`)}</li>`).join('')}</ul>` : emptyLine('📬', T('Aucun courrier noté pour cette enquête.'));
+        const form = o.ro ? '' : `<form class="enq-bx-form" data-enq-bx-add="letters"><select name="dir" aria-label="${esc(T('Sens'))}"><option value="out">📤 ${esc(T('Envoyée'))}</option><option value="in">📥 ${esc(T('Reçue'))}</option></select><input type="date" name="date" value="${today()}" aria-label="${esc(T('Date'))}"><input name="who" maxlength="120" placeholder="${esc(T('À qui / de qui'))}" aria-label="${esc(T('À qui / de qui'))}"><input name="subject" maxlength="200" placeholder="${esc(T('Objet'))}" aria-label="${esc(T('Objet'))}"><label class="enq-bx-due">${esc(T('Réponse attendue le'))} <input type="date" name="due"></label><button type="submit" class="button small secondary">＋ ${esc(T('Ajouter'))}</button></form>`;
+        return `${rows}${form}<div data-enq-letters-reg></div>`;
+    }
+    function lettersRegHtml(d) {
+        const l = d?.list || []; if (!l.length) return '';
+        return `<h4 class="enq-bx-sub">📮 ${esc(T('Dans le Registre de courriers'))}</h4><ul class="enq-xlist">${l.map(x => `<li><b>${esc(x.who || '—')}</b>${x.subject ? ` — ${esc(x.subject)}` : ''} <small class="muted">${esc(frDate(x.date))}${x.done ? ' · ✓' : x.due ? ' · ' + esc(T('relance le {d}', {d: frDate(x.due)})) : ''}</small></li>`).join('')}</ul>`;
+    }
+    function familyQHtml(e, o) {
+        const l = bxList(e, 'family_q');
+        const rows = l.length ? `<ul class="enq-clist">${l.map(x => `<li class="${x.done ? 'is-done' : ''}"><input type="checkbox" data-enq-fq-done="${esc(x.id)}"${x.done ? ' checked' : ''}${o.ro ? ' disabled' : ''} aria-label="${esc(T('Fait'))}"><span class="enq-ci-t">${esc(x.t)}${x.who || x.pid ? ` <small class="muted">→ ${x.pid ? personBtn(o, {id: x.pid, name: x.who || '#' + x.pid}) : esc(x.who)}</small>` : ''}</span>${delBtn(o, `data-enq-bx-del="family_q:${esc(x.id)}"`)}</li>`).join('')}</ul>` : emptyLine('💬', T('Aucune question pour la famille.'));
+        const P = window.LCNDA_PICKER;
+        const form = o.ro ? '' : `<form class="enq-bx-form" data-enq-bx-add="family_q"><input name="t" maxlength="300" placeholder="${esc(T('Une question…'))}" aria-label="${esc(T('Question'))}"><input name="who" maxlength="120" placeholder="${esc(T('Qui pourrait savoir ?'))}" aria-label="${esc(T('Qui pourrait savoir ?'))}">${P?.pickerField ? `<div class="enq-bx-pick">${P.pickerField({name: 'enq_fq_pid', kind: 'person', placeholder: T('ou une personne de la base')})}</div>` : ''}<button type="submit" class="button small secondary">＋ ${esc(T('Ajouter'))}</button></form>`;
+        return rows + form;
+    }
+    function linksHtml(e, o) {
+        const l = bxList(e, 'links');
+        const rows = l.length ? `<ul class="enq-xlist enq-links">${l.map(x => `<li>${o.plain ? `${esc(x.title)} <small>${esc(x.url)}</small>` : linkHtml(x.url, x.title)}${delBtn(o, `data-enq-bx-del="links:${esc(x.id)}"`)}</li>`).join('')}</ul>` : emptyLine('🔗', T('Aucun lien gardé.'));
+        const form = o.ro ? '' : `<form class="enq-bx-form" data-enq-bx-add="links"><input name="title" maxlength="120" placeholder="${esc(T('Titre'))}" aria-label="${esc(T('Titre'))}"><input name="url" maxlength="1000" inputmode="url" placeholder="https://…" aria-label="${esc(T('Adresse'))}"><button type="submit" class="button small secondary">＋ ${esc(T('Ajouter'))}</button></form>`;
+        return rows + form;
+    }
+    function postitHtml(e, o) {
+        const p = obj(e.bx.postit), c = POSTIT_COLORS.some(x => x[0] === p.color) ? p.color : 'yellow';
+        const body = p.text ? `<div class="enq-postit-t">${esc(p.text).replace(/\n/g, '<br>')}</div>` : `<div class="enq-postit-t muted">${esc(T(o.ro ? 'Vide.' : 'Vide : ✎ pour écrire.'))}</div>`;
+        return `<div class="enq-postit" data-c="${c}" data-enq-postit>${body}</div>${o.ro ? '' : `<div class="enq-postit-c" role="group" aria-label="${esc(T('Couleur du post-it'))}">${POSTIT_COLORS.map(([k, n]) => `<button type="button" class="enq-pc" data-c="${k}" data-enq-pcolor="${k}" aria-pressed="${k === c}" title="${esc(T(n))}" aria-label="${esc(T(n))}"></button>`).join('')}</div>`}`;
+    }
+    const pcWeight = x => ({direct: 3, indirect: 2, negative: 1}[x.ev] || 1) * ({original: 1, derived: 0.7, authored: 0.4}[x.q] || 0.6);
+    function prosconsHtml(e, o) {
+        const l = bxList(e, 'proscons'), C = CERT();
+        const card = h => {
+            const items = Array.isArray(h.items) ? h.items : [], pro = items.filter(x => x.side !== 'against'), con = items.filter(x => x.side === 'against');
+            const sp = pro.reduce((s, x) => s + pcWeight(x), 0), sc = con.reduce((s, x) => s + pcWeight(x), 0);
+            const sol = !items.length ? '' : sc >= sp ? ['weak', T('fragile : les indices contre pèsent autant')] : sp - sc >= 4 && sc === 0 ? ['strong', T('solide')] : sp - sc >= 2 ? ['mid', T('assez solide')] : ['weak', T('fragile')];
+            const cert = C[h.cert] ? h.cert : 'tocheck';
+            const col = (list, side) => `<div class="enq-pc-col is-${side}"><h4>${side === 'for' ? '👍 ' + esc(T('Pour')) : '👎 ' + esc(T('Contre'))}</h4><ul>${list.map(x => `<li><span>${esc(x.t)}</span> <small class="muted">${esc(T(EVID.find(v => v[0] === x.ev)?.[1] || ''))}${x.q ? ' · ' + esc(T(QUAL.find(v => v[0] === x.q)?.[1] || '')) : ''}</small>${delBtn(o, `data-enq-pc-del="${esc(h.id)}:${esc(x.id)}"`)}</li>`).join('') || `<li class="muted">—</li>`}</ul></div>`;
+            return `<article class="enq-pc" data-hid="${esc(h.id)}"><div class="enq-pc-head"><b>🧪 ${esc(h.h)}</b>${o.ro ? `<span class="ui-badge is-${C[cert][1]}">${esc(C[cert][2] || '')} ${esc(T(C[cert][0]))}</span>` : `<select data-enq-pc-cert="${esc(h.id)}" aria-label="${esc(T('Où en est cette hypothèse'))}">${Object.entries(C).map(([k, v]) => `<option value="${k}"${k === cert ? ' selected' : ''}>${esc(v[2] || '')} ${esc(T(v[0]))}</option>`).join('')}</select>`}${delBtn(o, `data-enq-bx-del="proscons:${esc(h.id)}"`)}</div>${sol ? `<p class="enq-pc-sol is-${sol[0]}">${esc(T('Solidité de la preuve : {s}', {s: sol[1]}))}</p>` : ''}<div class="enq-pc-cols">${col(pro, 'for')}${col(con, 'against')}</div>${o.ro ? '' : `<form class="enq-bx-form" data-enq-pc-add="${esc(h.id)}"><input name="t" maxlength="300" placeholder="${esc(T('Un indice…'))}" aria-label="${esc(T('Indice'))}"><select name="side" aria-label="${esc(T('Pour ou contre'))}"><option value="for">👍 ${esc(T('Pour'))}</option><option value="against">👎 ${esc(T('Contre'))}</option></select><select name="ev" aria-label="${esc(T('Sorte de preuve'))}">${EVID.map(([k, n]) => `<option value="${k}">${esc(T(n))}</option>`).join('')}</select><select name="q" aria-label="${esc(T('Qualité de la source'))}">${QUAL.map(([k, n]) => `<option value="${k}">${esc(T(n))}</option>`).join('')}</select><button type="submit" class="button small secondary">＋</button></form>`}</article>`;
+        };
+        return `${l.length ? l.map(card).join('') : emptyLine('⚖️', T('Aucune hypothèse : écris-en une, puis ses indices pour et contre.'))}${o.ro ? '' : `<form class="enq-bx-form" data-enq-bx-add="proscons"><input name="h" maxlength="200" placeholder="${esc(T('Une hypothèse… (ex. Pierre est le fils de Jean)'))}" aria-label="${esc(T('Hypothèse'))}"><button type="submit" class="button small secondary">＋ ${esc(T('Hypothèse'))}</button>${ext.preuve?.chooseQuestion ? `<button type="button" class="button small secondary" data-enq-preuve>⚖️ ${esc(T('Dossier de preuve…'))}</button>` : ''}</form>`}`;
+    }
+    const galleryImgs = data => (data?.media || []).filter(m => m.filename && (A().normalizedMediaType ? A().normalizedMediaType(m) : m.media_type) === 'image');
+    function galleryHtml(data, o) {
+        const imgs = galleryImgs(data);
+        if (!imgs.length) return emptyLine('🖼', T('Aucune image dans les pièces de l’enquête.'));
+        return `<div class="enq-gal">${imgs.map((m, i) => `<figure>${pbtn(o, `data-enq-gal="${i}" title="${esc(m.title || m.filename)}"`, `<img src="media/${encodeURIComponent(o.plain ? (m.thumbnail || m.filename) : m.filename)}" alt="${esc(m.title || '')}" loading="lazy">`, 'enq-gal-b')}<figcaption>${esc(m.title || m.filename)}</figcaption></figure>`).join('')}</div>`;
+    }
+    /** le corps d'un bloc en plus (sync : à remplir ; les automatiques reçoivent leurs données) */
+    function moreBody(key, e, ctx, o, auto = null) {
+        const data = ctx.data, person = auto?.person, name = person?.name || ctx.inv?.person_name || '';
+        switch (key) {
+            case 'deadlines': return deadlinesHtml(e, data, o);
+            case 'letters': return lettersHtml(e, o) + (auto && auto.letters ? lettersRegHtml(auto.letters) : '');
+            case 'family_q': return familyQHtml(e, o);
+            case 'links': return linksHtml(e, o);
+            case 'postit': return postitHtml(e, o);
+            case 'proscons': return prosconsHtml(e, o);
+            case 'gallery': return galleryHtml(data, o);
+        }
+        if (!auto) return `<p class="muted enq-xb-wait">⏳ ${esc(T('Chargement…'))}</p>`;
+        const d = auto[key];
+        if (d && d.error) return emptyLine('⚠️', d.error);
+        switch (key) {
+            case 'tree': return treeHtml(d, o);
+            case 'lifeline': return lifelineHtml(d);
+            case 'known_db': return knownHtml(d, o);
+            case 'homonyms': return homonymsHtml(d, o);
+            case 'dna': return dnaHtml(d, o, name);
+            case 'context': return contextHtml(d, o);
+            case 'map': return mapBlockHtml(d, o, o.width);
+            case 'needs': return needsHtml(d, o);
+            case 'time': return timeHtml(d);
+            case 'transcripts': return transcriptsHtml(d, o);
+            case 'sources': return sourcesHtml(d, o);
+            case 'where': return whereHtml(auto.ouc, o);
+            case 'searches': return searchesHtml(person, auto.ouc, o);
+        }
+        return '';
+    }
+    const isShown = (e, k) => { const L = e.layout, g = L.parent[k]; return !L.hidden.includes(k) && !L.folded.includes(k) && (!g || (!L.hidden.includes(g) && !L.folded.includes(g))); };
+    /** remplir les blocs automatiques montrés : un seul appel au serveur */
+    async function loadAuto(page, ctx) {
+        const e = E(), id = cur.id, ro = kiosk();
+        const want = [...AUTO, ...NEEDS_PERSON].filter(k => isShown(e, k) && page.querySelector(`[data-enq-xb="${k}"]`));
+        if (!want.length) return;
+        const box = autoBox(id, autoSig(ctx));
+        let data;
+        try { data = await autoFetch(id, want.filter(k => AUTO.includes(k)), box); } catch (error) { want.forEach(k => { const el = page.querySelector(`[data-enq-xb="${k}"]`); if (el) el.innerHTML = emptyLine('⚠️', error.message); }); return; }
+        if (cur.id !== id) return;
+        if (want.some(k => NEEDS_PERSON.includes(k)) && !('ouc' in data)) { try { data.ouc = data.person ? await oucData(data.person.id) : null; } catch (_) { data.ouc = null; } }
+        want.forEach(k => {
+            const el = page.querySelector(`[data-enq-xb="${k}"]`); if (!el || !el.isConnected) return;
+            if (k === 'letters') { const reg = el.querySelector('[data-enq-letters-reg]'); if (reg) reg.innerHTML = lettersRegHtml(data.letters); return; }
+            el.innerHTML = moreBody(k, e, ctx, {ro, width: el.clientWidth - 4}, data);
+        });
+        page.dispatchEvent(new CustomEvent('enq-auto-done', {bubbles: true}));
+    }
+    /** pour le rapport : les données des blocs choisis */
+    async function reportPrep(id, perso, order) {
+        const keys = (order || []).filter(k => AUTO.includes(k) || NEEDS_PERSON.includes(k));
+        if (!keys.length) return {};
+        const r = await get('blocks', {id, keys: keys.filter(k => AUTO.includes(k)).join(',')});
+        if (keys.some(k => NEEDS_PERSON.includes(k)) && r.person) { try { r.ouc = await oucData(r.person.id); } catch (_) { r.ouc = null; } }
+        return r;
+    }
+    /** une ligne gardée dans perso.bx (↶ Annuler avec le reste) */
+    const saveBx = (key, mut, msg, opts) => save(p => { p.bx = obj(p.bx); const v = mut(clone(p.bx[key] ?? null)); if (v === undefined || v === null) delete p.bx[key]; else p.bx[key] = v; }, msg, opts);
+    const arr = v => (Array.isArray(v) ? v : []);
+
     /* ═════════ dessiner : la page rangée en blocs ═════════ */
     const head = (key, icon, title, eyebrow) => `<div class="section-title enq-gen-head"><div><span class="eyebrow">${esc(eyebrow)}</span><h3>${icon ? `<span aria-hidden="true">${esc(icon)}</span> ` : ''}${esc(title)}</h3></div><div class="page-actions"></div></div>`;
     function toolsHtml(e, key, ro) {
         if (ro) return '';
-        const folded = e.layout.folded.includes(key), w = widthOf(e, key), custom = !BKEYS.includes(key);
-        return `<span class="enq-blk-tools"><span class="enq-edit-only enq-blk-edit"><span class="enq-grip" title="${esc(T('Glisser pour ranger'))}" aria-hidden="true">⠿</span><button type="button" class="icon-button small" data-enq-bup="${key}" title="${esc(T('Plus haut'))}" aria-label="${esc(T('Plus haut'))}">↑</button><button type="button" class="icon-button small" data-enq-bdown="${key}" title="${esc(T('Plus bas'))}" aria-label="${esc(T('Plus bas'))}">↓</button><span class="block-widths enq-widths" role="group" aria-label="${esc(T('Largeur du bloc'))}">${WIDTHS.map(([v, t]) => `<button type="button" data-enq-bw="${key}:${v}" aria-pressed="${w === v}" title="${esc(T('Largeur {w}', {w: t}))}">${t}</button>`).join('')}</span>${custom ? `<button type="button" class="icon-button small" data-enq-cedit="${key}" title="${esc(T('Titre et icône'))}" aria-label="${esc(T('Titre et icône'))}">🏷</button>` : ''}<button type="button" class="icon-button small" data-enq-bhide="${key}" title="${esc(T(custom ? 'Retirer ce cadre' : 'Cacher ce bloc'))}" aria-label="${esc(T(custom ? 'Retirer ce cadre' : 'Cacher ce bloc'))}">×</button></span><button type="button" class="icon-button small enq-fold" data-enq-bfold="${key}" aria-expanded="${!folded}" title="${esc(T(folded ? 'Déplier' : 'Plier'))}" aria-label="${esc(T(folded ? 'Déplier' : 'Plier'))}">${folded ? '▸' : '▾'}</button></span>`;
+        const folded = e.layout.folded.includes(key), w = widthOf(e, key), group = isGroup(key), custom = !BKEYS.includes(key) && !group;
+        const extra = group ? `<button type="button" class="icon-button small" data-enq-gedit="${key}" title="${esc(T('Renommer la section'))}" aria-label="${esc(T('Renommer la section'))}">🏷</button><button type="button" class="icon-button small" data-enq-gdel="${key}" title="${esc(T('Retirer la section (ses blocs restent sur la page)'))}" aria-label="${esc(T('Retirer la section (ses blocs restent sur la page)'))}">🗑</button>`
+            : e.groups.length ? `<button type="button" class="icon-button small" data-enq-bmove="${key}" title="${esc(T('Mettre dans la section…'))}" aria-label="${esc(T('Mettre dans la section…'))}">📥</button>` : '';
+        return `<span class="enq-blk-tools"><span class="enq-edit-only enq-blk-edit"><span class="enq-grip" title="${esc(T('Glisser pour ranger'))}" aria-hidden="true">⠿</span><button type="button" class="icon-button small" data-enq-bup="${key}" title="${esc(T('Plus haut'))}" aria-label="${esc(T('Plus haut'))}">↑</button><button type="button" class="icon-button small" data-enq-bdown="${key}" title="${esc(T('Plus bas'))}" aria-label="${esc(T('Plus bas'))}">↓</button><span class="block-widths enq-widths" role="group" aria-label="${esc(T('Largeur du bloc'))}">${WIDTHS.map(([v, t]) => `<button type="button" data-enq-bw="${key}:${v}" aria-pressed="${w === v}" title="${esc(T('Largeur {w}', {w: t}))}">${t}</button>`).join('')}</span>${custom ? `<button type="button" class="icon-button small" data-enq-cedit="${key}" title="${esc(T('Titre et icône'))}" aria-label="${esc(T('Titre et icône'))}">🏷</button>` : ''}${extra}<button type="button" class="icon-button small" data-enq-bhide="${key}" title="${esc(T(group ? 'Cacher cette section' : custom ? 'Retirer ce cadre' : 'Cacher ce bloc'))}" aria-label="${esc(T(group ? 'Cacher cette section' : custom ? 'Retirer ce cadre' : 'Cacher ce bloc'))}">×</button></span><button type="button" class="icon-button small enq-fold" data-enq-bfold="${key}" aria-expanded="${!folded}" title="${esc(T(folded ? 'Déplier' : 'Plier'))}" aria-label="${esc(T(folded ? 'Déplier' : 'Plier'))}">${folded ? '▸' : '▾'}</button></span>`;
     }
     function markFold(block, headEl) {
         let node = headEl;
@@ -374,23 +691,35 @@
             progress: () => head('progress', '📊', T('Avancement'), T('AVANCEMENT')) + progressHtml(e, data.items || [], inv.documents, ctx.ex?.elapsed || 0),
             persons: () => (parts.persons.length ? head('persons', '👥', T('Personnes liées'), T('PERSONNES')) : ''),
         };
+        MORE.forEach(([k, ic, n, , , sec]) => { gen[k] = () => head(k, ic, T(n), T(LIB_SECTIONS.find(x => x[0] === sec)?.[1] || '').toUpperCase()) + `<div class="enq-xb" data-enq-xb="${k}">${moreBody(k, e, ctx, {ro})}</div>`; });
+        const els = {};
         e.layout.order.forEach(key => {
-            const custom = e.custom.find(c => c.id === key);
-            if (!BKEYS.includes(key) && !custom) return;
+            const custom = e.custom.find(c => c.id === key), group = e.groups.find(g => g.id === key);
+            if (!BKEYS.includes(key) && !custom && !group) return;
             const blk = document.createElement('section');
-            blk.className = `enq-blk enq-w-${widthOf(e, key)}${e.layout.folded.includes(key) && !ro ? ' is-folded' : ''}${custom ? ' enq-custom' : ''}`;
+            blk.className = `enq-blk enq-w-${widthOf(e, key)}${e.layout.folded.includes(key) && !ro ? ' is-folded' : ''}${custom ? ' enq-custom' : ''}${group ? ' enq-group' : ''}${isMore(key) ? ' enq-more' : ''}`;
             blk.dataset.enqBlk = key;
             if (e.layout.hidden.includes(key)) blk.hidden = true;
-            if (custom) blk.innerHTML = head(key, custom.icon || KINDS[custom.kind]?.[0], custom.title || T('Cadre'), T(KINDS[custom.kind]?.[1] || 'Cadre').toUpperCase()) + `<div class="enq-cbody" data-enq-cbody="${esc(key)}">${customBody(custom, ro)}</div>`;
+            if (group) blk.innerHTML = head(key, group.icon || '🗂', group.title || T('Section'), group.eyebrow || '') + `<div class="enq-gbody" data-enq-gbody="${esc(key)}"><p class="empty-line enq-edit-only enq-gempty"><span class="empty-line-ico" aria-hidden="true">🗂</span><span class="empty-line-text">${esc(T('Glisse des blocs ici, ou « ＋ » pour en ajouter.'))}</span></p></div>`;
+            else if (custom) blk.innerHTML = head(key, custom.icon || KINDS[custom.kind]?.[0], custom.title || T('Cadre'), T(KINDS[custom.kind]?.[1] || 'Cadre').toUpperCase()) + `<div class="enq-cbody" data-enq-cbody="${esc(key)}">${customBody(custom, ro)}</div>`;
             else if (gen[key]) blk.innerHTML = gen[key]();
             (parts[key] || []).forEach(el => blk.appendChild(el));
             if (!blk.children.length) return;
             const h = blk.querySelector('.section-title');
-            if (h) { h.classList.add('enq-blk-head'); if (custom && custom.kind === 'text' && !ro) h.querySelector('.page-actions')?.insertAdjacentHTML('beforeend', `<button type="button" class="icon-action icon-edit" data-enq-ctext="${esc(key)}" title="${esc(T('Écrire ici'))}" aria-label="${esc(T('Écrire ici'))}">${PEN}</button>`); h.insertAdjacentHTML('beforeend', toolsHtml(e, key, ro)); markFold(blk, h); }
-            grid.appendChild(blk);
+            if (h) {
+                h.classList.add('enq-blk-head');
+                const acts = h.querySelector('.page-actions');
+                if (custom && custom.kind === 'text' && !ro) acts?.insertAdjacentHTML('beforeend', `<button type="button" class="icon-action icon-edit" data-enq-ctext="${esc(key)}" title="${esc(T('Écrire ici'))}" aria-label="${esc(T('Écrire ici'))}">${PEN}</button>`);
+                if (key === 'postit' && !ro) acts?.insertAdjacentHTML('beforeend', `<button type="button" class="icon-action icon-edit" data-enq-postit-edit title="${esc(T('Écrire ici'))}" aria-label="${esc(T('Écrire ici'))}">${PEN}</button>`);
+                if (group && !ro) acts?.insertAdjacentHTML('beforeend', `<button type="button" class="icon-button small enq-gadd" data-enq-gadd="${esc(key)}" title="${esc(T('Ajouter un bloc dans cette section'))}" aria-label="${esc(T('Ajouter un bloc dans cette section'))}">＋</button>`);
+                h.insertAdjacentHTML('beforeend', toolsHtml(e, key, ro)); markFold(blk, h);
+            }
+            els[key] = blk;
         });
+        // les blocs d'une section vont dans son cadre, dans l'ordre de la page
+        e.layout.order.forEach(key => { const blk = els[key]; if (!blk) return; const g = !isGroup(key) && e.layout.parent[key]; const body = g && els[g]?.querySelector(':scope > .enq-gbody'); (body || grid).appendChild(blk); });
         summary?.remove();
-        if (!ro) grid.insertAdjacentHTML('afterbegin', `<div class="enq-orgbar enq-edit-only" role="toolbar" aria-label="${esc(T('Organiser la page'))}"><button type="button" class="button small" data-enq-add>＋ ${esc(T('Ajouter un bloc'))}</button><button type="button" class="button small secondary" data-enq-buttons>🔘 ${esc(T('Boutons du haut'))}</button><button type="button" class="button small secondary" data-enq-look>🎨 ${esc(T('Apparence'))}</button><button type="button" class="button small secondary" data-enq-statuses>🏷 ${esc(T('États des pistes'))}</button><button type="button" class="button small secondary" data-enq-fieldsel>📋 ${esc(T('Champs des pistes'))}</button><button type="button" class="button small secondary" data-enq-print-blocks>🖨 ${esc(T('Blocs du rapport'))}</button><button type="button" class="button small secondary" data-enq-asdefault title="${esc(T('Les nouvelles enquêtes auront ces blocs, ces cadres, ces états et ces boutons'))}">⭐ ${esc(T('Par défaut pour les nouvelles'))}</button><button type="button" class="button small secondary" data-enq-savemodel>🗂 ${esc(T('Enregistrer comme modèle'))}</button><button type="button" class="button small secondary" data-enq-reset>↺ ${esc(T('Comme au départ'))}</button></div>`);
+        if (!ro) grid.insertAdjacentHTML('afterbegin', `<div class="enq-orgbar enq-edit-only" role="toolbar" aria-label="${esc(T('Organiser la page'))}"><button type="button" class="button small" data-enq-add>＋ ${esc(T('Ajouter un bloc'))}</button><button type="button" class="button small secondary" data-enq-gnew>🗂 ${esc(T('Ajouter une section'))}</button><button type="button" class="button small secondary" data-enq-buttons>🔘 ${esc(T('Boutons du haut'))}</button><button type="button" class="button small secondary" data-enq-look>🎨 ${esc(T('Apparence'))}</button><button type="button" class="button small secondary" data-enq-statuses>🏷 ${esc(T('États des pistes'))}</button><button type="button" class="button small secondary" data-enq-fieldsel>📋 ${esc(T('Champs des pistes'))}</button><button type="button" class="button small secondary" data-enq-print-blocks>🖨 ${esc(T('Blocs du rapport'))}</button><button type="button" class="button small secondary" data-enq-asdefault title="${esc(T('Les nouvelles enquêtes auront ces blocs, ces cadres, ces états et ces boutons'))}">⭐ ${esc(T('Par défaut pour les nouvelles'))}</button><button type="button" class="button small secondary" data-enq-savemodel>🗂 ${esc(T('Enregistrer comme modèle'))}</button><button type="button" class="button small secondary" data-enq-reset>↺ ${esc(T('Comme au départ'))}</button></div>`);
         /* — le journal : ses vues en plus, son filtre — */
         paintJournal(page, e, data, ro);
         /* — les pistes de la liste : l'état à soi, les champs en plus — */
@@ -404,6 +733,7 @@
         });
         bind(page, ctx);
         resolveCotes(page);
+        loadAuto(page, ctx).then(() => resolveCotes(page)).catch(error => console.error(error));
     }
     function paintJournal(page, e, data, ro) {
         const jb = page.querySelector('[data-enq-blk="journal"]'); if (!jb) return;
@@ -540,25 +870,66 @@
     }
     /** garder aussi une partie comme défaut des nouvelles enquêtes (↶ avec le reste) */
     const alsoDefault = (dlg, key, value) => { if (!dlg.querySelector('[name=as_default]')?.checked) return; const d = defaults(); d[key] = clone(value); lsSet(KEY, d); };
-    function openLibrary() {
-        const e = E();
-        const hiddenB = BUILTIN.filter(b => e.layout.hidden.includes(b[0]));
-        const hiddenC = e.custom.filter(c => e.layout.hidden.includes(c.id));
-        const card = (attrs, icon, name, hint) => `<button type="button" class="enq-lib-card" ${attrs}><span class="enq-lib-ico" aria-hidden="true">${esc(icon)}</span><b>${esc(name)}</b><small class="muted">${esc(hint)}</small></button>`;
-        const dlg = dialog('enq-lib', T('BIBLIOTHÈQUE DES BLOCS'), `＋ ${T('Ajouter un bloc')}`, `${hiddenB.length || hiddenC.length ? `<h3>${esc(T('Blocs cachés'))}</h3><div class="enq-lib-grid">${hiddenB.map(b => card(`data-enq-lib-show="${b[0]}"`, b[1], T(b[2]), T(b[3]))).join('')}${hiddenC.map(c => card(`data-enq-lib-show="${c.id}"`, c.icon || '📝', c.title, T(KINDS[c.kind]?.[1] || ''))).join('')}</div>` : ''}
-            <h3>${esc(T('Tes propres cadres'))}</h3><div class="enq-lib-grid">${PRESETS.map(([n, ic, k], i) => card(`data-enq-lib-preset="${i}"`, ic, T(n), T(KINDS[k][1]))).join('')}${card('data-enq-lib-blank', '✎', T('Un cadre vide…'), T('Ton titre, ton icône : texte, liste ou budget'))}</div>`, {okLabel: ''});
+    /** ＋ la bibliothèque des blocs ; target : la section où mettre le bloc choisi */
+    function openLibrary(target = '') {
+        const e = E(), g = target ? e.groups.find(x => x.id === target) : null;
+        if (target && !g) target = '';
+        const moreKeys = MORE.map(m => m[0]);
+        const hiddenB = BUILTIN.filter(b => !moreKeys.includes(b[0]) && e.layout.hidden.includes(b[0]));
+        const hiddenC = [...e.custom, ...e.groups].filter(c => e.layout.hidden.includes(c.id) && c.id !== target);
+        const card = (attrs, icon, name, hint, extra = '') => `<button type="button" class="enq-lib-card${extra ? ' is-there' : ''}" ${attrs}><span class="enq-lib-ico" aria-hidden="true">${esc(icon)}</span><b>${esc(name)}</b><small class="muted">${esc(hint)}</small>${extra}</button>`;
+        const moreCard = m => { const on = !e.layout.hidden.includes(m[0]), inHere = target && e.layout.parent[m[0]] === target;
+            if (on && (!target || inHere)) return card(`disabled aria-disabled="true" data-enq-lib-there="${m[0]}"`, m[1], T(m[2]), T(m[3]), `<small class="enq-lib-there">✓ ${esc(T('déjà sur la page'))}</small>`);
+            return card(`data-enq-lib-show="${m[0]}"`, m[1], T(m[2]), T(m[3]), on ? `<small class="enq-lib-there">${esc(T('déjà sur la page : le mettre ici'))}</small>` : ''); };
+        const secs = LIB_SECTIONS.map(([k, n]) => `<h3>${esc(T(n))}</h3><div class="enq-lib-grid" data-enq-lib-sec="${k}">${MORE.filter(m => m[5] === k).map(moreCard).join('')}</div>`).join('');
+        const dlg = dialog('enq-lib', g ? T('SECTION « {t} »', {t: g.title}) : T('BIBLIOTHÈQUE DES BLOCS'), `＋ ${T('Ajouter un bloc')}`, `${hiddenB.length || hiddenC.length ? `<h3>${esc(T('Blocs cachés'))}</h3><div class="enq-lib-grid">${hiddenB.map(b => card(`data-enq-lib-show="${b[0]}"`, b[1], T(b[2]), T(b[3]))).join('')}${hiddenC.map(c => card(`data-enq-lib-show="${c.id}"`, c.icon || (isGroup(c.id) ? '🗂' : '📝'), c.title, isGroup(c.id) ? T('Section') : T(KINDS[c.kind]?.[1] || ''))).join('')}</div>` : ''}
+            ${secs}
+            <h3>${esc(T('Tes propres cadres'))}</h3><div class="enq-lib-grid">${PRESETS.map(([n, ic, k], i) => card(`data-enq-lib-preset="${i}"`, ic, T(n), T(KINDS[k][1]))).join('')}${card('data-enq-lib-blank', '✎', T('Un cadre vide…'), T('Ton titre, ton icône : texte, liste ou budget'))}${target ? '' : card('data-enq-lib-group', '🗂', T('Une section…'), T('Un grand titre qui range plusieurs blocs'))}</div>`, {okLabel: ''});
         dlg.addEventListener('click', async ev => {
-            const s = ev.target.closest('[data-enq-lib-show]'), pr = ev.target.closest('[data-enq-lib-preset]'), bl = ev.target.closest('[data-enq-lib-blank]');
-            if (s) { dlg.close(); const k = s.dataset.enqLibShow; await save(p => { const L = own(p, 'layout'); L.hidden = L.hidden.filter(x => x !== k); }, T('Bloc « {b} » ajouté', {b: blockLabel(e, k)})); }
-            else if (pr) { dlg.close(); const [n, ic, k] = PRESETS[Number(pr.dataset.enqLibPreset)]; await addCustom({title: T(n), icon: ic, kind: k}); }
-            else if (bl) { dlg.close(); openCustomDialog(null); }
+            const s = ev.target.closest('[data-enq-lib-show]'), pr = ev.target.closest('[data-enq-lib-preset]'), bl = ev.target.closest('[data-enq-lib-blank]'), gr = ev.target.closest('[data-enq-lib-group]');
+            if (s) { dlg.close(); const k = s.dataset.enqLibShow; await save(p => { const L = own(p, 'layout'); L.hidden = L.hidden.filter(x => x !== k); if (target && !isGroup(k)) { L.parent = obj(L.parent); L.parent[k] = target; L.order = [...L.order.filter(x => x !== k), k]; } }, target ? T('Bloc « {b} » ajouté dans « {s} »', {b: blockLabel(e, k), s: g.title}) : T('Bloc « {b} » ajouté', {b: blockLabel(e, k)})); }
+            else if (pr) { dlg.close(); const [n, ic, k] = PRESETS[Number(pr.dataset.enqLibPreset)]; await addCustom({title: T(n), icon: ic, kind: k, group: target}); }
+            else if (bl) { dlg.close(); openCustomDialog(null, target); }
+            else if (gr) { dlg.close(); openGroupDialog(null); }
         });
     }
-    async function addCustom({title, icon, kind}) {
+    async function addCustom({title, icon, kind, group = ''}) {
         const c = {id: uid('c_'), title: String(title).slice(0, 80), icon: String(icon || '').slice(0, 8), kind: KINDS[kind] ? kind : 'text', text: '', items: []};
-        await save(p => { own(p, 'custom').push(c); const L = own(p, 'layout'); L.order = [...L.order.filter(k => k !== c.id), c.id]; L.hidden = L.hidden.filter(k => k !== c.id); }, T('Cadre « {t} » ajouté', {t: c.title}));
+        await save(p => { own(p, 'custom').push(c); const L = own(p, 'layout'); L.order = [...L.order.filter(k => k !== c.id), c.id]; L.hidden = L.hidden.filter(k => k !== c.id); if (group) { L.parent = obj(L.parent); L.parent[c.id] = group; } }, T('Cadre « {t} » ajouté', {t: c.title}));
     }
-    function openCustomDialog(key) {
+    /* 🗂 les sections : un grand titre (sur-titre, icône) qui range plusieurs blocs */
+    function openGroupDialog(key) {
+        const g = key ? E().groups.find(x => x.id === key) : null;
+        const dlg = dialog('enq-grp-dlg', T('SECTION'), g ? T('Renommer la section') : `🗂 ${T('Ajouter une section')}`, `<div class="form-grid"><label class="span-2">${esc(T('Titre'))}<input name="title" maxlength="80" required value="${esc(g?.title || '')}" placeholder="${esc(T('Ex. Les recherches aux archives'))}"></label><label>${esc(T('Icône'))}<input name="icon" maxlength="8" value="${esc(g?.icon || '🗂')}"></label><label>${esc(T('Sur-titre (facultatif)'))}<input name="eyebrow" maxlength="40" value="${esc(g?.eyebrow || '')}" placeholder="${esc(T('Ex. ARCHIVES'))}"></label></div>`);
+        dlg.querySelector('form').addEventListener('submit', async ev => {
+            ev.preventDefault(); const f = ev.target, title = f.title.value.trim();
+            if (!title) { UI().fail ? UI().fail(f.title, T('Donne un titre à la section.')) : toast(T('Donne un titre à la section.'), 'error'); return; }
+            dlg.close();
+            const val = {title: title.slice(0, 80), icon: f.icon.value.trim().slice(0, 8), eyebrow: f.eyebrow.value.trim().slice(0, 40)};
+            if (g) await save(p => { const x = own(p, 'groups').find(y => y.id === key); if (x) Object.assign(x, val); }, T('Section « {t} » renommée', {t: val.title}));
+            else { const id = uid('g_'); await save(p => { own(p, 'groups').push({id, ...val}); const L = own(p, 'layout'); L.order = [...L.order.filter(k => k !== id), id]; L.hidden = L.hidden.filter(k => k !== id); }, T('Section « {t} » ajoutée', {t: val.title})); }
+        });
+    }
+    /** 🗑 retirer une section : ses blocs reviennent sur la page, à sa place (↶ Annuler) */
+    function deleteGroup(key) {
+        const g = E().groups.find(x => x.id === key); if (!g) return;
+        return save(p => {
+            const L = own(p, 'layout'); L.parent = obj(L.parent);
+            const kids = L.order.filter(x => L.parent[x] === key);
+            const order = []; L.order.forEach(x => { if (x === key) order.push(...kids); else if (!kids.includes(x)) order.push(x); });
+            kids.forEach(x => { delete L.parent[x]; });
+            L.order = order; L.hidden = L.hidden.filter(x => x !== key); L.folded = L.folded.filter(x => x !== key); delete L.widths[key];
+            p.groups = own(p, 'groups').filter(x => x.id !== key);
+        }, T('Section « {t} » retirée : ses blocs restent sur la page', {t: g.title}));
+    }
+    /** 📥 mettre un bloc dans une section (ou l'en sortir) */
+    function moveMenu(btn, key) {
+        const e = E(), inG = e.layout.parent[key];
+        const items = e.groups.filter(g => g.id !== inG).map(g => ({icon: g.icon || '🗂', label: g.title, run: () => save(p => { const L = own(p, 'layout'); L.parent = obj(L.parent); L.parent[key] = g.id; L.order = [...L.order.filter(x => x !== key), key]; L.hidden = L.hidden.filter(x => x !== g.id); }, T('Bloc « {b} » mis dans « {s} »', {b: blockLabel(e, key), s: g.title}))}));
+        if (inG) items.push('-', {icon: '⤴', label: T('Hors de la section'), run: () => save(p => { const L = own(p, 'layout'); L.parent = obj(L.parent); delete L.parent[key]; const o = L.order.filter(x => x !== key), i = o.indexOf(inG); o.splice(i < 0 ? o.length : i + 1, 0, key); L.order = o; }, T('Bloc « {b} » sorti de la section', {b: blockLabel(e, key)}))});
+        UI().menuAt?.(btn, items, {title: T('Mettre dans la section…')});
+    }
+    function openCustomDialog(key, group = '') {
         const c = key ? E().custom.find(x => x.id === key) : null;
         const dlg = dialog('enq-cust-dlg', T('CADRE À TOI'), c ? T('Titre et icône du cadre') : T('Un cadre à toi'), `<div class="form-grid"><label class="span-2">${esc(T('Titre'))}<input name="title" maxlength="80" required value="${esc(c?.title || '')}" placeholder="${esc(T('Ex. Hypothèses'))}"></label><label>${esc(T('Icône'))}<input name="icon" maxlength="8" value="${esc(c?.icon || '📝')}"></label>${c ? '' : `<label>${esc(T('Sorte'))}<select name="kind">${Object.entries(KINDS).map(([k, [ic, l]]) => `<option value="${k}">${ic} ${esc(T(l))}</option>`).join('')}</select></label>`}</div>`);
         dlg.querySelector('form').addEventListener('submit', async ev => {
@@ -566,7 +937,7 @@
             if (!title) { UI().fail ? UI().fail(f.title, T('Donne un titre au cadre.')) : toast(T('Donne un titre au cadre.'), 'error'); return; }
             dlg.close();
             if (c) await save(p => { const x = custOf(p, key); if (x) { x.title = title.slice(0, 80); x.icon = f.icon.value.trim().slice(0, 8); } }, T('Cadre « {t} » renommé', {t: title}));
-            else await addCustom({title, icon: f.icon.value.trim(), kind: f.kind.value});
+            else await addCustom({title, icon: f.icon.value.trim(), kind: f.kind.value, group});
         });
     }
     function openButtonsDialog() {
@@ -624,12 +995,25 @@
     }
     /* 🖨 les blocs du rapport : lesquels, dans quel ordre */
     const RPT_EXTRA = ['progress'];
+    /** l'ordre de la page « à plat » : chaque section, puis ses blocs */
+    function flatOrder(e) {
+        const L = e.layout, out = [];
+        L.order.filter(k => !L.parent[k]).forEach(k => { out.push(k); if (isGroup(k)) L.order.filter(x => L.parent[x] === k).forEach(x => out.push(x)); });
+        return out;
+    }
     function printChoices(perso, keys) {
-        const e = eff(perso), all = [...keys, ...RPT_EXTRA, ...e.custom.map(c => c.id)];
-        const pageOrder = e.layout.order.filter(k => all.includes(k)).concat(all.filter(k => !e.layout.order.includes(k)));
-        const pr = e.print, order0 = pr && Array.isArray(pr.order) ? pr.order.filter(k => all.includes(k)) : pageOrder;
-        const order = [...order0, ...pageOrder.filter(k => !order0.includes(k))];
-        const off = pr && Array.isArray(pr.off) ? pr.off : order.filter(k => e.layout.hidden.includes(k) || k === 'persons');
+        const e = eff(perso), pr = e.print, L = e.layout;
+        const offPage = k => L.hidden.includes(k) || (L.parent[k] && L.hidden.includes(L.parent[k]));
+        // les blocs en plus : seulement ceux montrés sur la page (ou déjà choisis pour le rapport)
+        const more = MORE.map(m => m[0]).filter(k => !offPage(k) || (pr && Array.isArray(pr.order) && pr.order.includes(k)));
+        const all = [...keys, ...RPT_EXTRA, ...more, ...e.custom.map(c => c.id), ...e.groups.map(g => g.id)];
+        const flat = flatOrder(e);
+        const pageOrder = flat.filter(k => all.includes(k)).concat(all.filter(k => !flat.includes(k)));
+        const order0 = pr && Array.isArray(pr.order) ? pr.order.filter(k => all.includes(k)) : pageOrder;
+        // un bloc que le rapport ne connaissait pas encore : à sa place de la page (après celui qui le précède)
+        const order = order0.slice();
+        pageOrder.forEach((k, i) => { if (order.includes(k)) return; const prev = pageOrder.slice(0, i).reverse().find(x => order.includes(x)); order.splice(prev ? order.indexOf(prev) + 1 : 0, 0, k); });
+        const off = pr && Array.isArray(pr.off) ? pr.off : order.filter(k => offPage(k) || k === 'persons');
         return order.filter(k => k !== 'persons').map(k => ({key: k, label: blockLabel(e, k), checked: !off.includes(k)}));
     }
     const printBlocks = (perso, keys) => printChoices(perso, keys).filter(x => x.checked).map(x => x.key);
@@ -648,25 +1032,25 @@
     }
     /** ⭐ ce rangement pour les nouvelles enquêtes (les cadres sans leur contenu) ; ↶ Annuler */
     function asDefault() {
-        const e = E(), d = {layout: e.layout, custom: e.custom.map(c => ({id: c.id, title: c.title, icon: c.icon, kind: c.kind, text: '', items: []})), statuses: e.statuses, fields: e.fields, buttonsOff: e.buttonsOff, look: {...e.look, cover: 0}};
+        const e = E(), d = {layout: e.layout, groups: e.groups, custom: e.custom.map(c => ({id: c.id, title: c.title, icon: c.icon, kind: c.kind, text: '', items: []})), statuses: e.statuses, fields: e.fields, buttonsOff: e.buttonsOff, look: {...e.look, cover: 0}};
         const act = () => lsSet(KEY, clone(d));
         if (A().undoLocalChange) A().undoLocalChange(T('Les nouvelles enquêtes auront cette page'), [KEY], act, () => cur.ctx?.reload?.());
         else { act(); toast(T('Les nouvelles enquêtes auront cette page')); }
     }
     async function resetLayout() {
-        await save(p => { ['layout', 'custom', 'statuses', 'fields', 'buttonsOff', 'look', 'print'].forEach(k => { delete p[k]; }); p.layout = {order: [...BKEYS], hidden: OFF0.slice(), widths: {}, folded: []}; }, T('Page remise comme au départ'));
+        await save(p => { ['layout', 'custom', 'groups', 'statuses', 'fields', 'buttonsOff', 'look', 'print'].forEach(k => { delete p[k]; }); p.layout = {order: [...BKEYS], hidden: OFF0.slice(), widths: {}, folded: [], parent: {}}; }, T('Page remise comme au départ'));
     }
     /* 🗂 mes modèles */
     const models = () => (Array.isArray(lsGet(MKEY, [])) ? lsGet(MKEY, []) : []).filter(m => m && m.id && m.name);
     function openSaveModelDialog() {
         const e = E(), inv = cur.ctx?.inv || {}, items = cur.data?.items || [];
-        const dlg = dialog('enq-model-dlg', T('MODÈLES D’ENQUÊTE'), `🗂 ${T('Enregistrer comme modèle')}`, `<div class="form-grid"><label class="span-2">${esc(T('Nom du modèle'))}<input name="name" maxlength="80" required value="${esc(inv.title || '')}"></label><label>${esc(T('Icône'))}<input name="icon" maxlength="8" value="${esc(e.look.icon || '🧩')}"></label></div><div class="enq-check-list"><label class="checkbox-line"><input type="checkbox" checked disabled> ${esc(T('Les blocs, les cadres à toi, les états et les champs des pistes, les boutons, l’apparence'))}</label><label class="checkbox-line"><input type="checkbox" name="question"${inv.question ? ' checked' : ''}> ${esc(T('La question'))}</label><label class="checkbox-line"><input type="checkbox" name="items"${items.length ? ' checked' : ''}> ${esc(T('Les pistes ({n}), sans leurs notes', {n: items.length}))}</label><label class="checkbox-line"><input type="checkbox" name="content"> ${esc(T('Le contenu des cadres à toi'))}</label></div>`);
+        const dlg = dialog('enq-model-dlg', T('MODÈLES D’ENQUÊTE'), `🗂 ${T('Enregistrer comme modèle')}`, `<div class="form-grid"><label class="span-2">${esc(T('Nom du modèle'))}<input name="name" maxlength="80" required value="${esc(inv.title || '')}"></label><label>${esc(T('Icône'))}<input name="icon" maxlength="8" value="${esc(e.look.icon || '🧩')}"></label></div><div class="enq-check-list"><label class="checkbox-line"><input type="checkbox" checked disabled> ${esc(T('Les blocs, les cadres à toi, les états et les champs des pistes, les boutons, l’apparence'))}</label><label class="checkbox-line"><input type="checkbox" name="question"${inv.question ? ' checked' : ''}> ${esc(T('La question'))}</label><label class="checkbox-line"><input type="checkbox" name="items"${items.length ? ' checked' : ''}> ${esc(T('Les pistes ({n}), sans leurs notes', {n: items.length}))}</label><label class="checkbox-line"><input type="checkbox" name="content"> ${esc(T('Le contenu des cadres à toi et des blocs à remplir (courriers, questions, liens, post-it, pour et contre)'))}</label></div>`);
         dlg.querySelector('form').addEventListener('submit', ev => {
             ev.preventDefault(); const f = ev.target, name = f.name.value.trim();
             if (!name) { toast(T('Donne un nom au modèle.'), 'error'); return; }
             const m = {id: uid('m_'), name: name.slice(0, 80), icon: f.icon.value.trim().slice(0, 8) || '🧩', question: f.question.checked ? String(inv.question || '') : '',
                 items: f.items.checked ? items.map(it => [it.kind, it.title, ['to_explore_priority', 'to_explore'].includes(it.status) ? it.status : 'to_explore', it.url || '']) : [],
-                perso: {layout: e.layout, custom: e.custom.map(c => (f.content.checked ? clone(c) : {id: c.id, title: c.title, icon: c.icon, kind: c.kind, text: '', items: []})), statuses: e.statuses, fields: e.fields, buttonsOff: e.buttonsOff, look: {...e.look, cover: 0}}};
+                perso: {layout: e.layout, groups: e.groups, ...(f.content.checked && Object.keys(e.bx).length ? {bx: clone(e.bx)} : {}), custom: e.custom.map(c => (f.content.checked ? clone(c) : {id: c.id, title: c.title, icon: c.icon, kind: c.kind, text: '', items: []})), statuses: e.statuses, fields: e.fields, buttonsOff: e.buttonsOff, look: {...e.look, cover: 0}}};
             dlg.close();
             const act = () => lsSet(MKEY, [...models(), m]);
             if (A().undoLocalChange) A().undoLocalChange(T('Modèle « {n} » enregistré : « 🗂 Depuis un modèle… »', {n: m.name}), [MKEY], act); else { act(); toast(T('Modèle « {n} » enregistré', {n: m.name})); }
@@ -774,17 +1158,25 @@
         return `<ul>${docLines(text).map(l => { const s = DOC_STATES.find(x => x[0] === (docState(e, l).s || 'todo')); return `<li>${rich(l, {plain: true}).replace(/^<div class="enq-rt"><p>|<\/p><\/div>$/g, '')} <small>(${esc(T(s[2]))})</small></li>`; }).join('')}</ul>`;
     }
     const statusWord = (perso, it) => { const e = eff(perso); if (isDefaultStatuses(e.statuses)) return ''; const s = statusOf(e, it); return s ? T(s.name) : ''; };
-    function reportBlock(perso, key, {d, ex}) {
+    function reportBlock(perso, key, {d, ex, auto} = {}) {
         const e = eff(perso);
         if (key === 'progress') return `<h2>${esc(T('Avancement'))}</h2>${progressHtml(e, d.items || [], d.investigation?.documents, ex?.elapsed || 0, true)}`;
+        const g = e.groups.find(x => x.id === key);
+        if (g) return `<div class="enq-rpt-sect">${g.eyebrow ? `<small>${esc(g.eyebrow)}</small>` : ''}<h1>${esc(g.icon || '')} ${esc(g.title)}</h1></div>`;
+        const m = MORE.find(x => x[0] === key);
+        if (m) { const body = moreBody(key, e, {data: d, inv: d.investigation}, {plain: true, ro: true}, auto || {}); return `<h2>${esc(m[1])} ${esc(T(m[2]))}</h2>${body.replace(/<form[\s\S]*?<\/form>/g, '')}`; }
         const c = e.custom.find(x => x.id === key); if (!c) return '';
         if (c.kind === 'text') return c.text ? `<h2>${esc(c.icon || '')} ${esc(c.title)}</h2>${reportText(c.text)}` : '';
         const items = Array.isArray(c.items) ? c.items : []; if (!items.length) return '';
         const total = items.reduce((s, x) => s + num(x.amount), 0);
         return `<h2>${esc(c.icon || '')} ${esc(c.title)}</h2><ul>${items.map(x => `<li>${c.kind === 'budget' ? '' : x.done ? '☑ ' : '☐ '}${esc(x.t)}${c.kind === 'budget' ? ` — ${esc(money(num(x.amount)))}` : ''}</li>`).join('')}</ul>${c.kind === 'budget' ? `<p><b>${esc(T('Total'))} : ${esc(money(total))}</b></p>` : ''}`;
     }
-    const reportCss = '.enq-rt p{margin:3pt 0}.enq-rt ul,.enq-rt ol{margin:3pt 0 3pt 16pt;padding:0}.enq-prog-nums{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6pt 14pt}';
+    const reportCss = '.enq-rt p{margin:3pt 0}.enq-rt ul,.enq-rt ol{margin:3pt 0 3pt 16pt;padding:0}.enq-prog-nums{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6pt 14pt}'
+        + '.enq-rpt-sect{margin:18pt 0 2pt;border-bottom:2px solid #333}.enq-rpt-sect h1{font-size:16pt;margin:0}.enq-rpt-sect small{letter-spacing:.08em;color:#666}'
+        + '.enq-tree-row{display:flex;gap:6pt;margin:3pt 0}.enq-tree-c{flex:1;border:1px solid #bbb;padding:3pt;font-size:9pt;display:grid}.enq-tree-c span{display:grid}.enq-kv dt{font-weight:bold;float:left;clear:left;width:28mm}.enq-kv dd{margin:0 0 3pt 30mm}'
+        + '.enq-life,.enq-xlist,.enq-dl,.enq-letters,.enq-clist,.enq-time{margin:3pt 0 3pt 14pt;padding:0}.enq-life-gap{color:#a00}.enq-dl .is-late{color:#a00}.enq-postit{border:1px solid #bbb;background:#fff7b0;padding:6pt}'
+        + '.enq-pc{border:1px solid #bbb;padding:4pt 6pt;margin:4pt 0}.enq-pc-cols{display:flex;gap:10pt}.enq-pc-col{flex:1}.enq-pc-col h4{margin:2pt 0}.enq-gal{display:flex;flex-wrap:wrap;gap:6pt}.enq-gal figure{margin:0;width:40mm;font-size:8pt}.enq-gal img{width:40mm;height:30mm;object-fit:cover}.enq-time-bar{display:none}.enq-map-legend{margin:0 0 0 14pt;padding:0}';
 
-    ext.enqPerso = {prepare, paint, kanbanCols, colOfItem: it => colOfItem(it), setItemCol, itemMenu, rich, cleanUrl, cotesIn, printChoices, printBlocks, reportText, reportDocs, reportBlock, reportCss, statusWord,
+    ext.enqPerso = {prepare, paint, kanbanCols, colOfItem: it => colOfItem(it), setItemCol, itemMenu, rich, cleanUrl, cotesIn, printChoices, printBlocks, reportText, reportDocs, reportBlock, reportPrep, reportCss, statusWord, MORE, flatOrder,
         modelTemplates, renameModel, deleteModel, models, eff, defaults, KEY, MKEY};
 })();
