@@ -478,16 +478,28 @@
     const TWIN = {print: 'print', toutsur: 'search'}; // clé dans le menu → clé du bouton
     const MK = k => 'm_' + k, isMenuKey = k => /^m_/.test(String(k || ''));
     const okMenuKey = k => typeof k === 'string' && /^m_[a-z0-9-]{1,48}$/.test(k);
+    /* Chaque bouton (HEAD_BUTTONS) et chaque action du menu ⋯ a l'un de trois états : « Bouton » (carré dans l'en-tête),
+     * « Dans ⋯ » (dans le menu ⋯, à sa place dans la liste) ou « Caché » (nulle part). Rangement (v: 2) :
+     *   boutons de base : hidden = Caché, inMenu = Dans ⋯, sinon Bouton · actions du menu : on = Bouton, off = Caché, sinon Dans ⋯.
+     * Ancien réglage (sans v) : 🖨 et 🔎 décochés revenaient dans le menu ⋯ → relus « Dans ⋯ ». */
     function headerCfg() {
         const v = lsGet(HEADER_KEY, {}) || {};
         const order = Array.isArray(v.order) ? v.order.filter((k, i, l) => (HEAD_KEYS.includes(k) || okMenuKey(k)) && l.indexOf(k) === i) : [];
         HEAD_KEYS.forEach((k, i) => { if (!order.includes(k)) order.splice(Math.min(i, order.length), 0, k); });
         const on = Array.isArray(v.on) ? v.on.filter((k, i, l) => okMenuKey(k) && l.indexOf(k) === i) : [];
+        const off = Array.isArray(v.off) ? v.off.filter((k, i, l) => okMenuKey(k) && l.indexOf(k) === i && !on.includes(k)) : [];
         const names = {}; const nv = v.names && typeof v.names === 'object' && !Array.isArray(v.names) ? v.names : {};
-        on.forEach(k => { const n = nv[k]; if (Array.isArray(n)) names[k] = [String(n[0] || '•').slice(0, 8), String(n[1] || k.slice(2)).slice(0, 80)]; });
-        return {frame: v.frame === 'hide' ? 'hide' : 'show', order, hidden: Array.isArray(v.hidden) ? v.hidden.filter(k => HEAD_KEYS.includes(k) && k !== 'more') : ['profils'], // 🧩 en option : caché tant qu'on ne l'a pas coché
-            lay: ['c1', 'c2', 'r2'].includes(v.lay) ? v.lay : Number(v.cols) === 2 ? 'c2' : 'r2', pf: v.pf === 'badges' ? 'badges' : 'button', on, names}; // r2 : sur 2 lignes (défaut) · c1 : 1 colonne · c2 : 2 colonnes
+        [...on, ...off].forEach(k => { const n = nv[k]; if (Array.isArray(n)) names[k] = [String(n[0] || '•').slice(0, 8), String(n[1] || k.slice(2)).slice(0, 80)]; });
+        let hidden = Array.isArray(v.hidden) ? v.hidden.filter((k, i, l) => HEAD_KEYS.includes(k) && k !== 'more' && l.indexOf(k) === i) : ['profils']; // 🧩 en option : caché tant qu'on ne l'a pas montré
+        const inMenu = Array.isArray(v.inMenu) ? v.inMenu.filter((k, i, l) => HEAD_KEYS.includes(k) && k !== 'more' && l.indexOf(k) === i && !hidden.includes(k)) : [];
+        if (v.v !== 2) Object.values(TWIN).forEach(k => { if (hidden.includes(k)) { hidden = hidden.filter(x => x !== k); if (!inMenu.includes(k)) inMenu.push(k); } });
+        return {v: 2, frame: v.frame === 'hide' ? 'hide' : 'show', order, hidden, inMenu,
+            lay: ['c1', 'c2', 'r2'].includes(v.lay) ? v.lay : Number(v.cols) === 2 ? 'c2' : 'r2', pf: v.pf === 'badges' ? 'badges' : 'button', on, off, names}; // r2 : sur 2 lignes (défaut) · c1 : 1 colonne · c2 : 2 colonnes
     }
+    /** l'état d'un bouton ou d'une action : 'button' | 'menu' | 'hidden' (⋯ : toujours 'button') */
+    const stateOf = (cfg, k) => (k === 'more' ? 'button' : isMenuKey(k) ? (cfg.on.includes(k) ? 'button' : cfg.off.includes(k) ? 'hidden' : 'menu') : cfg.hidden.includes(k) ? 'hidden' : cfg.inMenu.includes(k) ? 'menu' : 'button');
+    /** sur la fiche : sans menu ⋯ (lecture seule, kiosque), « Dans ⋯ » reste un bouton */
+    const liveState = (cfg, k) => { const s = stateOf(cfg, k); return s === 'menu' && isRO() ? 'button' : s; };
     /** les actions du menu ⋯ d'une fiche (sans les traits) */
     const menuOf = detail => { try { return (ext.personMenuItems?.(detail) || []).filter(x => x && x !== '-' && x.key); } catch (e) { console.warn(e); return []; } };
     const SEEN = new Map(); // les actions vues sur une vraie fiche pendant cette visite (celles qui ne viennent que dans certains cas)
@@ -499,7 +511,7 @@
         const add = (k, icon, name) => { if (!k || TWIN[k] || out.has(k)) return; out.set(k, {key: k, icon: String(icon || '•'), name: String(name || k)}); };
         PROBES().forEach(d => menuOf(d).forEach(x => add(x.key, x.icon, x.name || x.label)));
         SEEN.forEach((x, k) => add(k, x.icon, x.name));
-        cfg.on.forEach(mk => { const n = cfg.names[mk]; add(mk.slice(2), n?.[0], n?.[1] || mk.slice(2)); });
+        [...cfg.on, ...cfg.off].forEach(mk => { const n = cfg.names[mk]; add(mk.slice(2), n?.[0], n?.[1] || mk.slice(2)); });
         return [...out.values()];
     }
     /** l'action du menu (clé) est-elle montrée en bouton sur la fiche affichée ? (app-sections.js : elle sort alors du menu ⋯) */
@@ -507,6 +519,32 @@
         const a = document.querySelector('#workspace .person-page .person-hero-actions'); if (!a || a.classList.contains('lc-hide-all')) return false;
         const hk = TWIN[key], sel = hk ? HEAD_BUTTONS.find(b => b[0] === hk)[3] : `[data-lc-mb="${String(key).replace(/["\\]/g, '')}"]`;
         try { return !!a.querySelector(`:scope > ${sel}:not(.lc-hide)`); } catch (_) { return false; }
+    };
+    /** l'ordre complet de la liste : les boutons et actions rangés, puis les actions jamais rangées (dans l'ordre du menu) */
+    const fullOrder = (cfg, cat) => [...cfg.order.filter(k => !isMenuKey(k) || cat.some(x => MK(x.key) === k)), ...cat.map(x => MK(x.key)).filter(k => !cfg.order.includes(k))];
+    /** un bouton caché de l'en-tête, pressé depuis le menu ⋯ (montré le temps du clic : ce qu'il ouvre se place sous lui) */
+    const pressHidden = el => { const was = el.classList.contains('lc-hide'); el.classList.remove('lc-hide'); try { el.click(); } finally { if (was && el.isConnected) el.classList.add('lc-hide'); } };
+    /** le menu ⋯ d'une fiche (app-sections.js, menuLeft) : sans les actions montrées en bouton ni les cachées, avec les boutons
+     *  mis « Dans ⋯ », dans l'ordre de la liste. null : l'en-tête n'est pas là (le menu reste celui de départ). */
+    ext.personHeadMenu = (detail, list) => {
+        const a = document.querySelector('#workspace .person-page .person-hero-actions'); if (!a || a.classList.contains('lc-hide-all')) return null;
+        const cfg = headerCfg(), cat = menuCatalog(cfg), pos = new Map(fullOrder(cfg, cat).map((k, i) => [k, i]));
+        let g = 0; const items = [];
+        list.forEach(x => { if (x === '-') { g++; return; } if (!x || !x.key) return;
+            const tk = TWIN[x.key], st = tk ? stateOf(cfg, tk) : stateOf(cfg, MK(x.key));
+            const keep = st === 'menu' || (st === 'button' && !ext.personHeadHas(x.key)); // montré en bouton… mais pas là sur cette fiche : reste dans le menu
+            if (keep) items.push({it: x, g, at: pos.get(tk || MK(x.key)) ?? 1e6 + items.length}); });
+        HEAD_BUTTONS.forEach(([k, icon, name, sel]) => {
+            if (k === 'more' || stateOf(cfg, k) !== 'menu') return;
+            const tw = Object.keys(TWIN).find(m => TWIN[m] === k); if (tw && list.some(x => x && x.key === tw)) return; // déjà dans le menu (🖨, 🔎)
+            const el = a.querySelector(`:scope > ${sel}`); if (!el) return;
+            const label = String(el.getAttribute('aria-label') || el.title || i18n(name)).trim();
+            items.push({it: {key: 'hb-' + k, icon, label, danger: k === 'delete', run: () => pressHidden(el)}, g: -1, at: pos.get(k) ?? 1e6});
+        });
+        items.sort((x, y) => x.at - y.at);
+        const natural = items.every((x, i) => !i || items[i - 1].g <= x.g); // rangés comme au départ : les traits entre les groupes restent
+        const out = []; items.forEach((x, i) => { if (natural && i && items[i - 1].g !== x.g) out.push('-'); out.push(x.it); });
+        return out;
     };
     /* Éléments de l'en-tête (statut, 👁 Vu la dernière fois, étiquettes, boutons) et place de « ＋ Nouvelle observation » :
      * localStorage['genealogie-sheet-head'] = {order, hidden, seenPlace: name|badges|bottom, green, red, seenDetail, obsPlace, obsKey} */
@@ -568,8 +606,8 @@
         page.classList.toggle('lc-hero-off', cfg.frame === 'hide');
         const actions = hero.querySelector('.person-hero-actions'), status = hero.querySelector('.person-hero-status'), tools = hero.querySelector('.person-hero-tools');
         hero.querySelectorAll('[data-lc-pf]').forEach(el => el.remove());
-        const pfShown = profilsOn() && p.kind !== 'animal' && p.id && !cfg.hidden.includes('profils');
-        if (pfShown && cfg.pf === 'badges' && status) status.insertAdjacentHTML('beforeend', `<button type="button" class="lc-pf-link" data-lc-pf ${pfAttrs(detail)} title="Ouvrir la page « Cette personne était… » (ses profils)">🧩 Cette personne était…</button>`);
+        const pfSt = liveState(cfg, 'profils'), pfShown = profilsOn() && p.kind !== 'animal' && p.id && pfSt !== 'hidden';
+        if (pfShown && pfSt === 'button' && cfg.pf === 'badges' && status) status.insertAdjacentHTML('beforeend', `<button type="button" class="lc-pf-link" data-lc-pf ${pfAttrs(detail)} title="Ouvrir la page « Cette personne était… » (ses profils)">🧩 Cette personne était…</button>`);
         try { applyAnimalHead(page, hero, detail, hc); } catch (e) { console.warn(e); }
         // éléments de l'en-tête : étiquettes (en option), ordre et visibilité dans la colonne de droite
         hero.querySelector('.lc-hero-labels')?.remove();
@@ -582,7 +620,7 @@
             if (actions) actions.classList.toggle('lc-hide-all', hc.hidden.includes('buttons'));
         }
         if (!actions) return;
-        if (pfShown && cfg.pf === 'button') actions.insertAdjacentHTML('beforeend', `<button type="button" class="icon-action lc-pf-btn" data-lc-pf ${pfAttrs(detail)} title="🧩 Cette personne était… : ouvrir sa page de profils" aria-label="Cette personne était… : ses profils">🧩</button>`);
+        if (pfShown && (cfg.pf === 'button' || pfSt === 'menu')) actions.insertAdjacentHTML('beforeend', `<button type="button" class="icon-action lc-pf-btn" data-lc-pf ${pfAttrs(detail)} title="🧩 Cette personne était… : ouvrir sa page de profils" aria-label="Cette personne était… : ses profils">🧩</button>`);
         // les actions du menu ⋯ cochées : un bouton carré chacune (même icône, son nom en bulle, le même clic que dans le menu)
         actions.querySelectorAll(':scope > [data-lc-mb]').forEach(el => el.remove());
         const menu = isRO() ? [] : menuOf(detail);
@@ -596,7 +634,7 @@
                 known.add(b); actions.appendChild(b); return;
             }
             const def = HEAD_BUTTONS.find(b => b[0] === k); const el = def && actions.querySelector(`:scope > ${def[3]}`); if (!el) return;
-            known.add(el); if (k !== 'more') el.classList.toggle('lc-hide', cfg.hidden.includes(k)); actions.appendChild(el);
+            known.add(el); if (k !== 'more') el.classList.toggle('lc-hide', liveState(cfg, k) !== 'button'); actions.appendChild(el);
         });
         [...actions.children].forEach(el => { if (!known.has(el)) actions.appendChild(el); }); // les boutons d'autres outils restent, à la fin
         // ⋯ : là tant qu'il reste une action dans le menu (rien à y montrer : il s'efface)
@@ -618,62 +656,114 @@
 
     function headerPreviewHtml(cfg) {
         const cat = menuCatalog(cfg), icon = k => (isMenuKey(k) ? (cat.find(x => MK(x.key) === k)?.icon || cfg.names[k]?.[0] || '•') : HEAD_BUTTONS.find(b => b[0] === k)[1]);
-        const moreLeft = cat.some(x => !cfg.on.includes(MK(x.key))) || cfg.hidden.includes('print') || cfg.hidden.includes('search');
-        const shown = [...cfg.order, ...cfg.on.filter(k => !cfg.order.includes(k))].filter(k => (isMenuKey(k) ? cfg.on.includes(k) : k === 'more' ? moreLeft : !cfg.hidden.includes(k)) && (k !== 'profils' || cfg.pf === 'button'));
-        const pfBadge = !cfg.hidden.includes('profils') && cfg.pf === 'badges';
+        const moreLeft = cat.some(x => stateOf(cfg, MK(x.key)) === 'menu') || HEAD_KEYS.some(k => stateOf(cfg, k) === 'menu');
+        const shown = [...cfg.order, ...cfg.on.filter(k => !cfg.order.includes(k))].filter(k => (k === 'more' ? moreLeft : stateOf(cfg, k) === 'button') && (k !== 'profils' || cfg.pf === 'button'));
+        const pfBadge = stateOf(cfg, 'profils') === 'button' && cfg.pf === 'badges';
         if (cfg.frame === 'hide') return `<div class="lc-hh-prev is-off"><span>Cadre du haut masqué : la fiche commence par les parents, conjoints et enfants, puis les blocs.</span></div>`;
         return `<div class="lc-hh-prev" aria-hidden="true"><div class="lc-hh-id">${UI().avatarOn?.() && UI().avatar ? UI().avatar({first_name: 'Louise', last_name: 'BORIE', gender: 'female'}, 34, {noSosa: true}) : '<span class="lc-hh-av">LB</span>'}<span><small>FICHE INDIVIDUELLE · #3851</small><b>Louise BORIE</b></span></div>
             <div class="lc-hh-badges"><span class="ui-badge is-sosa">Sosa 64</span><span class="ui-badge is-yellow">À vérifier</span><span class="ui-badge is-grey">Hors généalogie</span><span class="ui-badge artist-badge">🎨 Artiste</span>${pfBadge ? '<span class="lc-pf-link">🧩 Cette personne était…</span>' : ''}</div>
             <div class="lc-hh-btns${cfg.lay === 'c2' ? ' lc-cols-2' : cfg.lay === 'r2' ? ' lc-rows-2' : ''}">${shown.map(k => `<span class="lc-hh-btn${k === 'obs' ? ' is-obs' : ''}">${esc(icon(k))}</span>`).join('')}</div></div>`;
     }
+    const HH_STATES = [['button', 'Bouton'], ['menu', 'Dans ⋯'], ['hidden', 'Caché']];
+    /** une ligne de la liste : ⠿, l'icône et le nom, puis Bouton / Dans ⋯ / Caché (⋯ : toujours un bouton tant qu'il contient quelque chose) */
+    function hhRowHtml(cfg, cat, k, i) {
+        const menu = isMenuKey(k), c = menu ? cat.find(x => MK(x.key) === k) : null, b = menu ? null : HEAD_BUTTONS.find(x => x[0] === k); if (!c && !b) return '';
+        const nm = menu ? i18n(c.name) : i18n(b[2]), icon = menu ? c.icon : b[1], more = k === 'more', st = stateOf(cfg, k);
+        const note = more ? i18n('Toujours là tant qu’il reste une action dedans.') : menu ? i18n('Action du menu ⋯') : k === 'profils' && !profilsOn() ? i18n('Outil des profils pas chargé.') : k === 'obs' ? i18n('Seulement sur les fiches d’animaux.') : '';
+        const seg = `<div class="segmented lc-hh-seg" role="radiogroup" aria-label="${esc(i18n('Où mettre « {nm} »', {nm}))}">${HH_STATES.map(([v, l]) => `<button type="button" role="radio" data-hh-st="${v}" class="${st === v ? 'is-active' : ''}" aria-checked="${st === v}" tabindex="${st === v ? 0 : -1}"${more && v !== 'button' ? ' disabled' : ''}>${esc(i18n(l))}</button>`).join('')}</div>`;
+        return `<div class="order-row has-visibility lc-hh-row${menu ? ' lc-hh-mrow' : ''} is-${st}" data-order-key="${esc(k)}"><span class="order-grip" draggable="true" aria-hidden="true">⠿</span><span class="order-number">${String(i + 1).padStart(2, '0')}</span><span class="lc-hh-ico" aria-hidden="true">${esc(icon)}</span><b>${esc(nm)}${note ? ` <small class="muted">${esc(note)}</small>` : ''}</b>${seg}<span class="page-actions"><button type="button" class="icon-button small" data-hh-move="-1" title="${esc(i18n('Monter'))}" aria-label="${esc(i18n('Monter'))}">↑</button><button type="button" class="icon-button small" data-hh-move="1" title="${esc(i18n('Descendre'))}" aria-label="${esc(i18n('Descendre'))}">↓</button></span></div>`;
+    }
+    const hhListHtml = (cfg = headerCfg(), cat = menuCatalog(cfg)) => fullOrder(cfg, cat).map((k, i) => hhRowHtml(cfg, cat, k, i)).join('');
+    /** la liste lue : l'ordre et les trois états (une action pas montrée ici, module pas chargé, garde son réglage) */
+    function readHhList(list, prev = headerCfg()) {
+        const rows = [...list.querySelectorAll('.order-row[data-order-key]')], keys = rows.map(r => r.dataset.orderKey), cat = menuCatalog(prev);
+        const st = r => r.querySelector('[data-hh-st].is-active')?.dataset.hhSt || 'button';
+        const pick = (menu, s) => rows.filter(r => isMenuKey(r.dataset.orderKey) === menu && r.dataset.orderKey !== 'more' && st(r) === s).map(r => r.dataset.orderKey);
+        const on = [...pick(true, 'button'), ...prev.on.filter(k => !keys.includes(k))], off = [...pick(true, 'hidden'), ...prev.off.filter(k => !keys.includes(k))];
+        const names = Object.fromEntries([...on, ...off].map(k => { const c = cat.find(x => MK(x.key) === k); return [k, c ? [c.icon, c.name] : prev.names[k] || ['•', k.slice(2)]]; }));
+        return {order: [...keys, ...prev.order.filter(k => !keys.includes(k))], hidden: [...pick(false, 'hidden'), ...prev.hidden.filter(k => !keys.includes(k))], inMenu: [...pick(false, 'menu'), ...prev.inMenu.filter(k => !keys.includes(k))], on, off, names};
+    }
+    /** Bouton / Dans ⋯ / Caché : un clic (ou ← → au clavier) change l'état de la ligne, puis « change » part de la ligne (enregistré tout seul) */
+    function bindHhList(list) {
+        if (!list || list.dataset.hhSeg) return; list.dataset.hhSeg = '1';
+        const set = b => { const row = b.closest('.order-row'), seg = b.closest('.lc-hh-seg'); if (!row || b.disabled || b.classList.contains('is-active')) return false;
+            seg.querySelectorAll('[data-hh-st]').forEach(x => { const on = x === b; x.classList.toggle('is-active', on); x.setAttribute('aria-checked', String(on)); x.tabIndex = on ? 0 : -1; });
+            HH_STATES.forEach(([v]) => row.classList.toggle('is-' + v, v === b.dataset.hhSt));
+            row.dispatchEvent(new Event('change', {bubbles: true})); return true; };
+        list.addEventListener('click', e => { const b = e.target.closest('[data-hh-st]'); if (b) { e.preventDefault(); set(b); } });
+        list.addEventListener('keydown', e => {
+            const b = e.target.closest?.('[data-hh-st]'); if (!b || e.altKey || !/^Arrow(Left|Right)$/.test(e.key)) return;
+            const all = [...b.closest('.lc-hh-seg').querySelectorAll('[data-hh-st]:not([disabled])')], i = all.indexOf(b); if (all.length < 2) return;
+            e.preventDefault(); const n = all[(i + (e.key === 'ArrowRight' ? 1 : -1) + all.length) % all.length]; set(n); n.focus();
+        });
+        if (A().setupDragOrder) A().setupDragOrder(list);
+        list.addEventListener('dragend', () => setTimeout(() => list.dispatchEvent(new Event('change', {bubbles: true})), 0));
+        list.addEventListener('click', e => { const b = e.target.closest('[data-hh-move]'); if (!b) return; const row = b.closest('.order-row');
+            if (b.dataset.hhMove === '-1' && row.previousElementSibling) row.after(row.previousElementSibling); else if (b.dataset.hhMove === '1' && row.nextElementSibling) row.before(row.nextElementSibling);
+            renumber(list); b.focus(); list.dispatchEvent(new Event('change', {bubbles: true})); });
+    }
     function headerPanelHtml() {
         const cfg = headerCfg(), cat = menuCatalog(cfg);
-        const keys = [...cfg.order.filter(k => !isMenuKey(k) || cat.some(x => MK(x.key) === k)), ...cat.map(x => MK(x.key)).filter(k => !cfg.order.includes(k))];
-        const menuRow = (k, i) => { const c = cat.find(x => MK(x.key) === k), nm = i18n(c.name); return `<div class="order-row has-visibility lc-hh-mrow" data-order-key="${esc(k)}"><span class="order-grip" draggable="true" aria-hidden="true">⠿</span><span class="order-number">${String(i + 1).padStart(2, '0')}</span><label class="order-visible" title="${esc(i18n('En faire un bouton (sinon : dans le menu ⋯)'))}"><input type="checkbox" data-hh-show aria-label="${i18n('Afficher « {nm} »', {nm: esc(nm)})}" ${cfg.on.includes(k) ? 'checked' : ''}></label><span class="lc-hh-ico" aria-hidden="true">${esc(c.icon)}</span><b>${esc(nm)} <small class="muted">${esc(i18n('menu ⋯'))}</small></b><span class="page-actions"><button type="button" class="icon-button small" data-hh-move="-1" title="Monter" aria-label="Monter">↑</button><button type="button" class="icon-button small" data-hh-move="1" title="Descendre" aria-label="Descendre">↓</button></span></div>`; };
-        const row = (k, i) => { if (isMenuKey(k)) return menuRow(k, i); const b = HEAD_BUTTONS.find(x => x[0] === k), more = k === 'more'; return `<div class="order-row has-visibility" data-order-key="${k}"><span class="order-grip" draggable="true" aria-hidden="true">⠿</span><span class="order-number">${String(i + 1).padStart(2, '0')}</span><label class="order-visible" title="${more ? esc(i18n('Toujours là tant qu’il reste une action dans le menu')) : 'Afficher ce bouton'}"><input type="checkbox" data-hh-show aria-label="${i18n('Afficher « {nm} »', {nm: esc(i18n(b[2]))})}" ${more || !cfg.hidden.includes(k) ? 'checked' : ''}${more ? ' disabled' : ''}></label><span class="lc-hh-ico" aria-hidden="true">${b[1]}</span><b>${esc(b[2])}${k === 'profils' && !profilsOn() ? ' <small class="muted">(outil des profils pas chargé)</small>' : ''}${more ? ` <small class="muted">${esc(i18n('(toujours là tant qu’il reste une action dedans)'))}</small>` : ''}</b><span class="page-actions"><button type="button" class="icon-button small" data-hh-move="-1" title="Monter" aria-label="Monter">↑</button><button type="button" class="icon-button small" data-hh-move="1" title="Descendre" aria-label="Descendre">↓</button></span></div>`; };
+        const keys = fullOrder(cfg, cat);
         const radio = (name, value, cur, label, help = '') => `<label class="lc-hh-radio"><input type="radio" name="${name}" value="${value}" ${String(cur) === String(value) ? 'checked' : ''}><span>${label}${help ? `<small>${help}</small>` : ''}</span></label>`;
-        return `<section class="person-block-config" id="lc-person-header"><header><span class="eyebrow">FICHES PERSONNES ET ANIMAUX</span><h3 data-help="Le grand cadre en haut de chaque fiche : le nom, les badges (Sosa, À vérifier, Hors généalogie, Artiste) et la colonne de boutons carrés. Tu peux le masquer pour une fiche épurée (diaporama), ranger les boutons, les cacher, les mettre sur 2 colonnes." data-help-faq="en-tête de la fiche">En-tête de la fiche</h3><p>Le cadre du haut (nom, badges, boutons carrés) de toutes les fiches de personnes et d’animaux. Glisse les boutons pour changer leur ordre ; décoche un bouton pour le masquer.</p></header>
+        return `<section class="person-block-config" id="lc-person-header"><header><span class="eyebrow">FICHES PERSONNES ET ANIMAUX</span><h3 data-help="Le grand cadre en haut de chaque fiche : le nom, les badges (Sosa, À vérifier, Hors généalogie, Artiste) et la colonne de boutons carrés. Tu peux le masquer pour une fiche épurée (diaporama), ranger les boutons, les cacher, les mettre sur 2 colonnes." data-help-faq="en-tête de la fiche">En-tête de la fiche</h3><p>Le cadre du haut (nom, badges, boutons carrés) de toutes les fiches de personnes et d’animaux. Glisse les boutons pour changer leur ordre ; pour chacun : « Bouton », « Dans ⋯ » ou « Caché ».</p></header>
             <div class="design-order-grid block-grid">
             <section class="maintenance-panel order-editor block-order-editor lc-hh-panel"><div class="item-title-row"><h3>Le cadre du haut</h3></div>
                 <fieldset class="lc-hh-set"><legend>Cadre</legend>${radio('lc-hh-frame', 'show', cfg.frame, 'Afficher le cadre (défaut)')}${radio('lc-hh-frame', 'hide', cfg.frame, 'Masquer tout le cadre', 'Fiche épurée, pour un diaporama : ni nom, ni badges, ni boutons en haut.')}</fieldset>
                 <fieldset class="lc-hh-set"><legend>Boutons carrés</legend>${radio('lc-hh-lay', 'r2', cfg.lay, 'Sur 2 lignes (défaut)', 'Les boutons côte à côte, en deux rangées.')}${radio('lc-hh-lay', 'c1', cfg.lay, 'Sur 1 colonne')}${radio('lc-hh-lay', 'c2', cfg.lay, 'Sur 2 colonnes')}</fieldset>
-                <fieldset class="lc-hh-set"><legend>Lien « 🧩 Cette personne était… »</legend>${radio('lc-hh-pf', 'button', cfg.pf, 'Un bouton carré 🧩, dans la colonne des boutons')}${radio('lc-hh-pf', 'badges', cfg.pf, 'En bas de la colonne des badges', 'Sous À vérifier, Hors généalogie, Artiste.')}<small class="muted">Il est caché au départ : coche « 🧩 » dans la liste des boutons pour le montrer (décoche-le pour le cacher à nouveau). Pas sur les fiches d’animaux.</small></fieldset>
+                <fieldset class="lc-hh-set"><legend>Lien « 🧩 Cette personne était… »</legend>${radio('lc-hh-pf', 'button', cfg.pf, 'Un bouton carré 🧩, dans la colonne des boutons')}${radio('lc-hh-pf', 'badges', cfg.pf, 'En bas de la colonne des badges', 'Sous À vérifier, Hors généalogie, Artiste.')}<small class="muted">Il est caché au départ : choisis « Bouton » pour « 🧩 » dans la liste des boutons pour le montrer. Pas sur les fiches d’animaux.</small></fieldset>
                 <span class="section-label">Aperçu</span><div data-hh-preview>${headerPreviewHtml(cfg)}</div>
                 <div class="page-actions action-zone"><button class="button small secondary" type="button" data-hh-reset>↺ Remettre comme au départ</button></div>
             </section>
-            <section class="maintenance-panel order-editor block-order-editor"><div class="item-title-row"><h3>Ordre et visibilité des boutons</h3></div>
-                <div class="order-list block-order-list" id="lc-hh-order">${keys.map(row).join('')}</div>
-                <p class="muted lc-hh-k2">Gardé tout seul. Alt + ↑ / ↓ au clavier. « 👁＋ » n’apparaît que sur les fiches d’animaux.</p>
-                <p class="muted lc-hh-k2">${esc(i18n('Coche une action « menu ⋯ » pour en faire un bouton carré : elle sort alors du menu ⋯. Certaines ne viennent que sur certaines fiches.'))}</p>
+            <section class="maintenance-panel order-editor block-order-editor" id="lc-hh-buttons"><div class="item-title-row"><h3>Ordre et visibilité des boutons</h3></div>
+                <p class="muted lc-hh-k2">${esc(i18n('Pour chaque bouton et chaque action du menu ⋯ : « Bouton » (un carré dans l’en-tête), « Dans ⋯ » (dans le menu ⋯) ou « Caché » (nulle part). L’ordre de la liste vaut aussi dans le menu ⋯.'))}</p>
+                <div class="order-list block-order-list lc-hh-order" id="lc-hh-order">${hhListHtml(cfg, cat)}</div>
+                <p class="muted lc-hh-k2">${esc(i18n('Gardé tout seul. Glisse ⠿, ou Alt + ↑ / ↓ au clavier. Certaines actions ne viennent que sur certaines fiches.'))}</p>
             </section></div>
             <div data-lcd-a4-host></div></section>`; // la forme de l'en-tête (A4, grands aperçus) après les boutons : sinon on ne les trouve plus
     }
     function readHeaderPanel(box) {
         const val = n => box.querySelector(`input[name="${n}"]:checked`)?.value;
-        const rows = [...box.querySelectorAll('#lc-hh-order .order-row')], keys = rows.map(r => r.dataset.orderKey), prev = headerCfg(), cat = menuCatalog(prev);
-        const chk = r => !!r.querySelector('[data-hh-show]')?.checked;
-        const on = [...rows.filter(r => isMenuKey(r.dataset.orderKey) && chk(r)).map(r => r.dataset.orderKey), ...prev.on.filter(k => !keys.includes(k))]; // une action pas montrée ici (module pas chargé) garde son réglage
-        const names = Object.fromEntries(on.map(k => { const c = cat.find(x => MK(x.key) === k); return [k, c ? [c.icon, c.name] : prev.names[k] || ['•', k.slice(2)]]; }));
-        return {frame: val('lc-hh-frame') === 'hide' ? 'hide' : 'show', order: [...keys, ...prev.order.filter(k => !keys.includes(k))],
-            hidden: rows.filter(r => !isMenuKey(r.dataset.orderKey) && r.dataset.orderKey !== 'more' && !chk(r)).map(r => r.dataset.orderKey),
-            lay: ['c1', 'c2', 'r2'].includes(val('lc-hh-lay')) ? val('lc-hh-lay') : 'r2', pf: val('lc-hh-pf') === 'badges' ? 'badges' : 'button', on, names};
+        const prev = headerCfg(), l = readHhList(box.querySelector('#lc-hh-order'), prev);
+        return {v: 2, frame: val('lc-hh-frame') === 'hide' ? 'hide' : 'show', order: l.order, hidden: l.hidden, inMenu: l.inMenu,
+            lay: ['c1', 'c2', 'r2'].includes(val('lc-hh-lay')) ? val('lc-hh-lay') : 'r2', pf: val('lc-hh-pf') === 'badges' ? 'badges' : 'button', on: l.on, off: l.off, names: l.names};
     }
     const refreshPerson = () => { const det = A().state?.currentPerson; if (det && document.querySelector('#workspace .person-page')) applyHeader(det); };
     function bindHeaderPanel(box) {
         if (!box || box.dataset.hhBound) return; box.dataset.hhBound = '1';
         const list = box.querySelector('#lc-hh-order');
-        if (list && A().setupDragOrder) A().setupDragOrder(list);
+        bindHhList(list);
         // K2 : chaque changement est gardé tout de suite (plus de bouton « Enregistrer l’en-tête »)
         const save = () => { const v = readHeaderPanel(box); box.querySelector('[data-hh-preview]').innerHTML = headerPreviewHtml(v); if (JSON.stringify(v) !== JSON.stringify(headerCfg())) { lsSet(HEADER_KEY, v); refreshPerson(); } };
         box.addEventListener('change', e => { if (e.target.closest('[data-lcd-sec]')) return; save(); });
-        list?.addEventListener('dragend', () => setTimeout(save, 0));
         const redraw = () => { const nb = document.getElementById('lc-person-header'); if (!nb) return; nb.outerHTML = headerPanelHtml(); const fresh = document.getElementById('lc-person-header'); bindHeaderPanel(fresh); ext.designsA4Frame?.(fresh.querySelector('[data-lcd-a4-host]')); UI().scan?.(fresh); };
         box.addEventListener('click', e => {
             const b = e.target.closest('button'); if (!b || b.closest('[data-lcd-sec]')) return;
-            if (b.matches('[data-hh-move]')) { const row = b.closest('.order-row'); if (b.dataset.hhMove === '-1' && row.previousElementSibling) row.after(row.previousElementSibling); else if (b.dataset.hhMove === '1' && row.nextElementSibling) row.before(row.nextElementSibling); renumber(list); save(); b.focus(); return; }
             if (b.matches('[data-hh-reset]')) { try { localStorage.removeItem(HEADER_KEY); } catch (_) {} redraw(); refreshPerson(); }
         });
     }
+    /* ⚙️ Boutons de l'en-tête… (menu ⋯ de la fiche) : la liste dans une fenêtre, sur la fiche ; chaque changement se voit tout de suite
+     * (↶ Annuler, « ↺ Comme au départ » : seulement les boutons, pas le cadre ni la disposition), « Plus de réglages » → Réglages. */
+    function openHeadButtons() {
+        if (!ext.openDialog) { ext.openSheetsPage?.('lc-hh-buttons'); return null; }
+        const dlg = ext.openDialog({eyebrow: i18n('⚙️ EN-TÊTE DE LA FICHE'), title: i18n('Boutons de l’en-tête'), wide: true, submitLabel: 'Fermer', onSubmit: () => true,
+            body: `<div class="lc-hh-dlg order-editor"><p class="muted">${esc(i18n('Pour chaque bouton : « Bouton » (un carré dans l’en-tête), « Dans ⋯ » (dans le menu ⋯) ou « Caché » (nulle part). Glisse ⠿, ou Alt + ↑ / ↓, pour l’ordre : il vaut aussi dans le menu ⋯.'))}</p>
+                <div class="order-list block-order-list lc-hh-order" data-hh-list>${hhListHtml()}</div>
+                <div class="lc-hh-dlg-foot"><button type="button" class="button small secondary" data-ui-reset>${esc(i18n('↺ Comme au départ'))}</button><button type="button" class="link-button" data-hh-settings>${esc(i18n('Plus de réglages de l’en-tête (Réglages)'))} ↗</button></div></div>`});
+        dlg.classList.add('lc-hh-modal');
+        const list = dlg.querySelector('[data-hh-list]');
+        bindHhList(list);
+        const draw = () => { list.innerHTML = hhListHtml(); UI().scan?.(list); };
+        const BTN_FIELDS = ['order', 'hidden', 'inMenu', 'on', 'off', 'names'];
+        UI().autoSaveDialog?.(dlg, {keys: [HEADER_KEY], label: i18n('Boutons de l’en-tête'),
+            save: () => { const prev = headerCfg(), v = {...prev, ...readHhList(list, prev)}; if (JSON.stringify(v) !== JSON.stringify(prev)) { lsSet(HEADER_KEY, v); refreshPerson(); } },
+            reload: () => { draw(); refreshPerson(); },
+            reset: () => { const v = lsGet(HEADER_KEY, null); if (!v || typeof v !== 'object') return; BTN_FIELDS.forEach(k => delete v[k]); v.v = 2; lsSet(HEADER_KEY, v); refreshPerson(); }});
+        dlg.querySelector('[data-hh-settings]').addEventListener('click', () => { dlg.close(); (window.LCNDA_SECTIONS?.openSheetsPage || ext.openSheetsPage)?.('lc-hh-buttons'); });
+        UI().scan?.(dlg);
+        return dlg;
+    }
+    ext.openHeadButtons = openHeadButtons;
     /* ── Ordre et visibilité des éléments de l'en-tête, place de « ＋ Nouvelle observation » (K2) ── */
     const seenBadge = (kind, txt) => (UI().badge ? UI().badge(txt, kind) : `<span class="ui-badge is-${kind}">${esc(txt)}</span>`);
     function headElemsPanelHtml() {

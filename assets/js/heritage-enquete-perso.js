@@ -158,7 +158,7 @@
         if (p.layout && typeof p.layout === 'object') { p.layout = obj(p.layout); p.layout.widths = obj(p.layout.widths); if ('parent' in p.layout) p.layout.parent = obj(p.layout.parent); }
         return p;
     }
-    function prepare(id, plus) { cur = {id: Number(id), perso: fixPerso(clone(plus?.extras?.perso)), places: obj(plus?.places), data: null, ctx: null, ex: plus?.extras || {}}; }
+    function prepare(id, plus) { coteCache.clear(); /* une fiche de cote faite ailleurs (liste « 🏷 Cotes ») se voit tout de suite */ cur = {id: Number(id), perso: fixPerso(clone(plus?.extras?.perso)), places: obj(plus?.places), data: null, ctx: null, ex: plus?.extras || {}}; }
     const E = () => eff(cur.perso);
 
     /** enregistrer le réglage de l'enquête (tout), avec « ↶ Annuler » ; redessine la page */
@@ -983,20 +983,28 @@
 
     /* ═════════ les cotes : retrouvées dans la base ═════════ */
     const coteCache = new Map();
+    /** les 🏷 d'un morceau de page : d'abord les écritures des cotes déjà connues (heritage-cotes.js, quelle que soit l'écriture),
+     *  puis ce que la base sait de chacune (sa fiche, sa source, son recueil) : en vert, avec son nom */
     async function resolveCotes(root) {
+        if (!root) return;
+        try { await ext.cotes?.mark?.(root); } catch (_) {}
         const els = [...root.querySelectorAll('[data-enq-cote]')]; if (!els.length) return;
         const want = [...new Set(els.map(b => b.dataset.enqCote))].filter(c => !coteCache.has(c));
         if (want.length) { try { const r = await get('cotes', {cotes: want.join('|')}); want.forEach(c => coteCache.set(c, obj(r.found)[c] || null)); } catch (_) { return; } }
-        els.forEach(b => { const hit = coteCache.get(b.dataset.enqCote); if (hit) { b.classList.add('is-found'); b.title = T('Dans ta base : la source « {t} »', {t: hit.source.title}) + (hit.service ? ` · ${hit.service.name}` : ''); } });
+        els.forEach(b => {
+            const hit = coteCache.get(b.dataset.enqCote); b.classList.toggle('is-found', !!hit); if (!hit) { delete b.dataset.name; return; }
+            const name = hit.record?.title || hit.source?.title || hit.recueil?.title || '';
+            if (name) b.dataset.name = name.length > 40 ? name.slice(0, 39) + '…' : name;
+            b.title = (hit.record ? T('Fiche de la cote : {t}', {t: name || hit.record.cote}) : hit.source ? T('Dans ta base : la source « {t} »', {t: hit.source.title}) : T('Dans ta base : le recueil « {t} »', {t: hit.recueil?.title || ''})) + (hit.service ? ` · ${hit.service.name}` : '');
+            b.setAttribute('aria-label', `${T('Cote {c}', {c: b.dataset.enqCote})}${name ? ' · ' + name : ''}`);
+        });
     }
     function coteMenu(btn) {
-        const c = btn.dataset.enqCote, hit = coteCache.get(c), items = [];
-        if (hit) items.push({icon: '📚', label: T('Ouvrir la source « {t} »', {t: hit.source.title.slice(0, 60)}), run: () => { const s = A().state; s.listType = 'sources_list'; A().setModule?.('listes'); }});
-        if (hit?.service) items.push({icon: '🏛', label: T('Dépôt : {n}', {n: hit.service.name}), run: () => { const s = A().state; s.listType = 'archives'; A().setModule?.('listes'); }});
-        items.push({icon: '🔎', label: T('Chercher cette cote sur FranceArchives (dans le navigateur)'), run: () => window.open(`https://francearchives.gouv.fr/fr/search?q=${encodeURIComponent(c)}`, '_blank', 'noopener')});
-        items.push({icon: '📋', label: T('Copier la cote'), run: async () => { try { await navigator.clipboard.writeText(c); toast(T('Cote copiée.')); } catch (_) { toast(c); } }});
-        if (!kiosk() && cur.id) items.push({icon: '🧭', label: T('En faire une piste'), run: () => addPiste({kind: 'source', title: T('Consulter la cote {c}', {c}), url: '', cote: c})});
-        UI().menuAt?.(btn, items, {title: T('Cote {c}', {c}) + (hit ? '' : ` · ${T('pas encore dans ta base')}`)});
+        const c = btn.dataset.enqCote, hit = coteCache.get(c);
+        const after = async () => { coteCache.clear(); await cur.ctx?.reload?.(); };
+        const piste = !kiosk() && cur.id ? () => addPiste({kind: 'source', title: T('Consulter la cote {c}', {c}), url: '', cote: c}) : null;
+        if (ext.cotes?.menu) return ext.cotes.menu(btn, c, hit, {piste, after});
+        UI().menuAt?.(btn, [{icon: '📋', label: T('Copier la cote'), run: async () => { try { await navigator.clipboard.writeText(c); toast(T('Cote copiée.')); } catch (_) { toast(c); } }}], {title: T('Cote {c}', {c})});
     }
 
     /* ═════════ les actions ═════════ */

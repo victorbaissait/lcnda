@@ -690,8 +690,8 @@
         const scopeOf = id => { if (c.scope) return c.scope(id); return DOC_IDS.includes(id) ? {parts: true, order: !['json', 'csv', 'xlsx'].includes(id), events: true, media: true} : null; };
 
         /* ⚙ le repli « Choisir ce qu'on prend » */
-        const partsHtml = () => st.order.map(k => (c.parts || []).find(p => p.key === k)).filter(Boolean).map(p => `<li class="ui-xp-part${p.extra ? ' is-extra' : ''}" data-xp-key="${esc(p.key)}" draggable="true">
-            <span class="ui-xp-grip" aria-hidden="true">⠿</span><label class="checkbox-line"><input type="checkbox" data-xp-on="${esc(p.key)}"${isOn(c, st, p.key) ? ' checked' : ''}> <span>${esc(p.label)}</span>${p.extra ? ` <small class="ui-xp-tag">${esc(T('en plus'))}</small>` : ''}</label>
+        const partsHtml = () => st.order.map(k => (c.parts || []).find(p => p.key === k)).filter(Boolean).map(p => `<li class="ui-xp-part${p.extra ? ' is-extra' : ''}" data-xp-key="${esc(p.key)}">
+            <label class="checkbox-line"><input type="checkbox" data-xp-on="${esc(p.key)}"${isOn(c, st, p.key) ? ' checked' : ''}> <span>${esc(p.label)}</span>${p.extra ? ` <small class="ui-xp-tag">${esc(T('en plus'))}</small>` : ''}</label>
             <span class="ui-xp-move" data-xp-move><button type="button" class="icon-button small" data-xp-up aria-label="${esc(T('Monter « {x} »', {x: p.label}))}" title="${esc(T('Monter'))}">↑</button><button type="button" class="icon-button small" data-xp-down aria-label="${esc(T('Descendre « {x} »', {x: p.label}))}" title="${esc(T('Descendre'))}">↓</button></span>
             ${p.sub ? `<div class="ui-xp-sub">${p.sub.map(s => `<label class="checkbox-line"><input type="checkbox" data-xp-on="${esc(p.key)}.${esc(s.key)}"${isOn(c, st, `${p.key}.${s.key}`) ? ' checked' : ''}> ${esc(s.label)}</label>`).join('')}</div>` : ''}</li>`).join('');
         const evHtml = () => (c.events ? `<fieldset class="ui-xp-set" data-xp-ev><legend>${esc(T('Les événements : sortes et période'))}</legend>
@@ -715,14 +715,15 @@
             const partsOk = s.parts !== false && s.parts != null && (c.parts || []).length;
             const any = partsOk || (s.events && c.events) || (s.media && c.media);
             box.hidden = !any;
-            box.querySelectorAll('[data-xp-key]').forEach(li => { li.hidden = !partsOk || (Array.isArray(s.parts) && !s.parts.includes(li.dataset.xpKey)); li.draggable = !!s.order; });
-            box.querySelectorAll('[data-xp-move]').forEach(x => { x.hidden = !s.order; });
+            box.querySelectorAll('[data-xp-key]').forEach(li => { li.hidden = !partsOk || (Array.isArray(s.parts) && !s.parts.includes(li.dataset.xpKey)); });
+            box.querySelectorAll('[data-xp-move] button').forEach(x => { x.disabled = !s.order; }); // ⠿ ↑ ↓ (la poignée et Alt+↑↓ : heritage-dnd.js) : seulement si le format garde un ordre
+            box.querySelector('[data-xp-list]').classList.toggle('is-fixed', !s.order);
             box.querySelector('[data-xp-list]').hidden = !partsOk;
             box.querySelectorAll('[data-xp-quick] [data-xp-all], [data-xp-quick] [data-xp-none], [data-xp-quick] [data-xp-shown]').forEach(b => { b.hidden = !partsOk; });
             const ev = box.querySelector('[data-xp-ev]'); if (ev) ev.hidden = !s.events;
             const md = box.querySelector('[data-xp-media]'); if (md) md.hidden = !s.media;
         }
-        const move = (k, d) => { const i = st.order.indexOf(k), j = i + d; if (i < 0 || j < 0 || j >= st.order.length) return; st.order.splice(i, 1); st.order.splice(j, 0, k); paint(); dlg.querySelector(`[data-xp-key="${CSS.escape(k)}"] [data-xp-${d < 0 ? 'up' : 'down'}]`)?.focus(); };
+        const move = (k, d) => { const i = st.order.indexOf(k), j = i + d; if (i < 0 || j < 0 || j >= st.order.length) return; st.order.splice(i, 1); st.order.splice(j, 0, k); paint(); };
         function mount() {
             const anchor = dlg.querySelector('[data-ui-namerow]'); if (!anchor) return;
             const box = G.document.createElement('details'); box.className = 'ui-xp'; box.dataset.uiXp = '';
@@ -753,12 +754,7 @@
                 else return;
                 paint();
             });
-            // glisser une partie pour la ranger (au clavier : ↑ ↓)
-            let drag = null;
-            box.addEventListener('dragstart', e => { const li = e.target.closest?.('[data-xp-key]'); if (!li || !li.draggable) return; drag = li.dataset.xpKey; li.classList.add('is-drag'); try { e.dataTransfer.setData('text/plain', drag); e.dataTransfer.effectAllowed = 'move'; } catch (_) {} });
-            box.addEventListener('dragover', e => { if (drag && e.target.closest?.('[data-xp-key]')) e.preventDefault(); });
-            box.addEventListener('drop', e => { const li = e.target.closest?.('[data-xp-key]'); if (!drag || !li) return; e.preventDefault(); const to = li.dataset.xpKey; if (to !== drag) { st.order.splice(st.order.indexOf(drag), 1); st.order.splice(st.order.indexOf(to) + (e.offsetY > li.offsetHeight / 2 ? 1 : 0), 0, drag); } drag = null; paint(); });
-            box.addEventListener('dragend', () => { drag = null; box.querySelectorAll('.is-drag').forEach(x => x.classList.remove('is-drag')); });
+            // ⠿ glisser une partie, ou Alt+↑ / Alt+↓ : la poignée commune de l'app (heritage-dnd.js) presse ces flèches ↑ ↓
 
             /* 📤 les cartes des outils */
             const want = (c.tools === false ? [] : Array.isArray(c.tools) ? TOOLS.filter(t => c.tools.includes(t.key)) : TOOLS).filter(t => (t.needs !== 'rows' || c.rows) && (t.needs !== 'image' || c.images));

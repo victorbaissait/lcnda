@@ -747,7 +747,12 @@
                 A().renderDesignTools?.();
             });
         }
-        if (st.fsecFocus) { const id = st.fsecFocus; st.fsecFocus = ''; setTimeout(() => document.getElementById(id)?.scrollIntoView({block: 'start'}), 50); }
+        if (st.fsecFocus) { // le cadre demandé : défilé jusqu'à lui (encore une fois quand les grands aperçus sont dessinés) et mis en évidence
+            const id = st.fsecFocus; st.fsecFocus = '';
+            const go = () => document.getElementById(id)?.scrollIntoView({block: 'start'});
+            setTimeout(() => { go(); const el = document.getElementById(id); if (!el) return; el.classList.add('fsec-spot'); const h = el.querySelector('h3'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({preventScroll: true}); } setTimeout(() => el.classList.remove('fsec-spot'), 2600); }, 50);
+            setTimeout(go, 700);
+        }
     }
     ext.afterDesign = ext.afterDesign || [];
     ext.afterDesign.push(() => arrangeSheetsPage());
@@ -786,7 +791,7 @@
             {key: 'print', icon: '🖨', label: 'Imprimer', run: () => { const b = document.querySelector('#workspace [data-print-person]'); if (b) b.click(); else UI().printPage?.(A().personName?.(p) || ''); }},
             '-',
             {key: 'arrange', icon: '⚙️', label: 'Ranger les sections…', run: () => openArrangeDialog()},
-            {key: 'head-buttons', icon: '⚙️', label: 'Boutons de l’en-tête…', run: () => openSheetsPage('lc-person-header')},
+            {key: 'head-buttons', icon: '⚙️', label: 'Boutons de l’en-tête…', run: () => (ext.openHeadButtons ? ext.openHeadButtons() : openSheetsPage('lc-hh-buttons'))}, // la fenêtre, sur la fiche (app-apparence.js)
             '-',
             ext.readingAid ? {key: 'reading-aid', icon: '📜', label: 'Aide à la lecture des actes…', run: () => ext.readingAid.open()} : null, // heritage-lecture-autrefois.js
             ext.autrefois ? {key: 'autrefois', icon: '🪙', label: 'Convertisseur d’autrefois…', run: () => ext.autrefois.open()} : null,
@@ -801,7 +806,8 @@
     ext.personMenuItems = personMenuItems;
     /** le menu ⋯ sans les actions déjà montrées en bouton (et sans trait de séparation en trop) */
     function menuLeft(detail) {
-        const list = personMenuItems(detail).filter(x => x === '-' || !ext.personHeadHas?.(x.key));
+        const all = personMenuItems(detail), own = ext.personHeadMenu?.(detail, all); // app-apparence.js : Bouton / Dans ⋯ / Caché, dans l'ordre de la liste
+        const list = own || all.filter(x => x === '-' || !ext.personHeadHas?.(x.key));
         return list.filter((x, i) => x !== '-' || (i > 0 && list[i - 1] !== '-' && i < list.length - 1));
     }
     ext.personMenuLeft = menuLeft;

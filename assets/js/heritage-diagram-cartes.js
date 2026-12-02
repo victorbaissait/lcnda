@@ -786,7 +786,7 @@
         if (I.order.length) { const rank = k => { const i = I.order.indexOf(k); return i < 0 ? 999 : i; }; out.sort((a, b) => rank(a.k) - rank(b.k)); }
         return out;
     }
-    const CHROME0 = {panel: '#ffffff', text: '#333333', stroke: '#3a3f45', soft: '#9aa3ad', link: '#3a3f45', muted: '#555555'};
+    const CHROME0 = {panel: '#ffffff', text: '#333333', stroke: '#3a3f45', soft: '#9aa3ad', link: '#3a3f45', halo: '#ffffff', muted: '#555555'};
     /** les couleurs du cadre, du titre et des traits des vignettes, accordées au fond choisi (nuit, papier, couleur…) */
     const chromeOf = o => { try { return ext.diagramFondCarte?.chrome?.(o) || CHROME0; } catch (_) { return CHROME0; } };
     /** où vont les vignettes des îles : 2 colonnes en bas à gauche (comme avant), une colonne à gauche ou à droite, une rangée en bas, ou à la main */
@@ -863,8 +863,10 @@
                     lines.forEach((t, i) => { labs += T(x.lx, x.ly - tht / 2 + ilf * .58 + i * ilf * 1.15, t, {anchor: 'middle', size: i ? ilf * .92 : ilf, weight: i ? 400 : 600, fill: fc, halo}); });
                 });
             const cxp = (tx0 + tx1) / 2, cyp = (ty0 + ty1) / 2, ex = x0 + S / 2 < cxp ? x0 + S : x0, ey = y0 + H / 2 < cyp ? y0 + H : y0, lc = th.link;
-            const mark = (Zm.box ? `<rect data-geo-zoombox="${zi}" x="${r1(tx0)}" y="${r1(ty0)}" width="${r1(Math.max(2, tx1 - tx0))}" height="${r1(Math.max(2, ty1 - ty0))}" fill="none" stroke="${lc}" stroke-width=".9" rx="1.5" pointer-events="none"/>` : '')
-                + (Zm.link && !pick.below ? `<line data-geo-zoomlink="${zi}" x1="${r1(ex)}" y1="${r1(ey)}" x2="${r1(ex === x0 ? tx0 : tx1)}" y2="${r1(ey === y0 ? ty0 : ty1)}" stroke="${lc}" stroke-width=".7" stroke-opacity=".75" pointer-events="none"/>` : '');
+            // le cadre de la zone et le trait : un liseré de l'autre couleur dessous, lisibles sur la terre comme sur la mer (fond clair ou nuit)
+            const rc = `x="${r1(tx0)}" y="${r1(ty0)}" width="${r1(Math.max(2, tx1 - tx0))}" height="${r1(Math.max(2, ty1 - ty0))}" fill="none" rx="1.5" pointer-events="none"`, ln = `x1="${r1(ex)}" y1="${r1(ey)}" x2="${r1(ex === x0 ? tx0 : tx1)}" y2="${r1(ey === y0 ? ty0 : ty1)}" pointer-events="none"`;
+            const mark = (Zm.box ? `<rect ${rc} stroke="${th.halo}" stroke-width="2.6" stroke-opacity=".7"/><rect data-geo-zoombox="${zi}" ${rc} stroke="${lc}" stroke-width=".9"/>` : '')
+                + (Zm.link && !pick.below ? `<line ${ln} stroke="${th.halo}" stroke-width="2.2" stroke-opacity=".55"/><line data-geo-zoomlink="${zi}" ${ln} stroke="${lc}" stroke-width=".8" stroke-opacity=".9"/>` : '');
             const title = zoomTitle(Zm), tf = Math.max(6, Math.min(cap, (S - 8) / Math.max(1, textW(title, 1)))), tag = Zm.k === 'pc' || Zm.k === 'idf' ? 'idf' : 'zoom';
             const ins = `<g data-geo-inset="${tag}" data-geo-zoom="${zi}" data-x="${r1(x0)}" data-y="${r1(y0)}" transform="translate(${r1(x0)} ${r1(y0)})"><rect width="${r1(S)}" height="${r1(H)}" rx="4" fill="${th.panel}"/>`
                 + `<g transform="translate(0 ${r1(cap * 1.7)})">${B.svg}${labs}</g><rect width="${r1(S)}" height="${r1(H)}" rx="4" fill="none" stroke="${th.stroke}" stroke-width="1"/>${T(S / 2, cap * .95, title, {anchor: 'middle', size: tf, weight: 600, fill: th.text})}</g>`;

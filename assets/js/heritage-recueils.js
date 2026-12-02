@@ -719,9 +719,9 @@
     const linkPages = l => l.from_num ? (l.to_num && l.to_num !== l.from_num ? `pages ${l.from_num} à ${l.to_num}` : `page ${l.from_num}`) : 'tout le recueil';
     function paintLinks(body) {
         body.innerHTML = `<p class="muted">Rattache tout le recueil, ou seulement quelques pages, à une fiche, un village, une enquête, un projet de l’Atelier ou une battue. Le recueil y apparaît, avec les pages concernées.</p>
-            ${D.links.length ? `<div class="data-table-wrap"><table class="data-table"><thead><tr><th>Rattaché à</th><th>Sorte</th><th>Pages</th><th>Note</th><th></th></tr></thead><tbody>${D.links.map(l => `<tr><td>${linkLabel(l)}</td><td>${esc(l.type_label)}</td><td>${esc(linkPages(l))}</td><td>${esc(l.note)}</td>
-                <td class="h-rc-actions"><button type="button" class="button small secondary" data-rc-ledit="${l.id}">Modifier</button><button type="button" class="icon-button danger" data-rc-ldel="${l.id}" title="Retirer">🗑</button></td></tr>`).join('')}</tbody></table></div>` : A().empty('Rattaché à rien pour l’instant.')}
-            <button type="button" class="button" data-rc-lnew>🔗 Relier</button>`;
+            ${D.links.length ? `<div class="data-table-wrap"><table class="data-table h-rc-ltable"><thead><tr><th>Rattaché à</th><th>Sorte</th><th>Pages</th><th>Note</th><th></th></tr></thead><tbody>${D.links.map(l => `<tr><td>${linkLabel(l)}</td><td>${esc(l.type_label)}</td><td>${esc(linkPages(l))}</td><td>${esc(l.note)}</td>
+                <td class="h-rc-actions"><span class="inline-actions"><button type="button" class="button small secondary" data-rc-ledit="${l.id}">Modifier</button><button type="button" class="icon-button danger" data-rc-ldel="${l.id}" title="Retirer">🗑</button></span></td></tr>`).join('')}</tbody></table></div>` : A().empty('Rattaché à rien pour l’instant.')}
+            <div class="page-actions h-rc-lnew"><button type="button" class="button" data-rc-lnew>🔗 Relier</button></div>`;
         body.querySelector('[data-rc-lnew]').addEventListener('click', () => linkDialog(null));
         body.querySelectorAll('[data-rc-ledit]').forEach(b => b.addEventListener('click', () => linkDialog(D.links.find(l => l.id === Number(b.dataset.rcLedit)))));
         body.querySelectorAll('[data-rc-ldel]').forEach(b => b.addEventListener('click', async () => { const r = await run('delete_recueil_link', {id: Number(b.dataset.rcLdel)}); // H7 : « ↶ Annuler »

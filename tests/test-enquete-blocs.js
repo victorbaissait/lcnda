@@ -415,6 +415,96 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid, 'sourc
             await p.evaluate(() => { document.documentElement.dataset.theme = 'light'; }); await p.setViewportSize({width: 1440, height: 900});
         });
 
+        /* ═════════ 🏷 cotes : fiche, reconnue partout, 🧺 📎, liste « 🏷 Cotes » ═════════ */
+        await t('🏷 cotes : 🧺 et 📎 dans le menu ; fiche d’une cote inconnue → en vert avec son nom, toutes écritures ; ↶ ; consultation ; 390 px sombre', async () => {
+            await closeDialogs();
+            await post('enquetes_plus', {op: 'set_text', investigation_id: ID.inv, field: 'question', value: 'Qui est sa mère ? Voir GR 2 C 14, aussi noté gr2c14, et 3 E 123.'});
+            const items = (await api('investigation', {id: ID.inv})).items; const iid = items[0].id;
+            await post('enquetes_plus', {op: 'item_fields', investigation_id: ID.inv, item_id: iid, fields: {cote: 'GR2C14'}, keep_st: 1});
+            await openInv(ID.inv);
+            const chip = '[data-enq-sum="question"] .enq-cote[data-enq-cote="GR 2 C 14"]';
+            await p.waitForSelector(chip); assert.ok(!(await p.$eval(chip, b => b.classList.contains('is-found'))), 'pas encore dans la base');
+            const menuTexts = () => p.evaluate(() => { const m = [...document.querySelectorAll('.ui-actmenu')].filter(x => x.getBoundingClientRect().width).pop(); return m ? m.textContent : ''; });
+            const pickMenu = re => p.evaluate(r => { const m = [...document.querySelectorAll('.ui-actmenu')].filter(x => x.getBoundingClientRect().width).pop(); [...m.querySelectorAll('button')].find(b => new RegExp(r).test(b.textContent)).click(); }, re);
+            await p.click(chip); await p.waitForFunction(() => [...document.querySelectorAll('.ui-actmenu')].some(m => m.getBoundingClientRect().width));
+            let txt = await menuTexts();
+            assert.match(txt, /pas encore dans ta base/i); assert.match(txt, /🧺/); assert.match(txt, /Mettre dans un panier/); assert.match(txt, /📎/); assert.match(txt, /Insérer \/ joindre/); assert.match(txt, /Fiche de la cote/); assert.match(txt, /En faire une piste/);
+            await pickMenu('Fiche de la cote'); await p.waitForSelector('dialog.enq-cote-dlg[open]');
+            assert.strictEqual(await p.inputValue('dialog.enq-cote-dlg [name=cote]'), 'GR 2 C 14');
+            await p.fill('dialog.enq-cote-dlg [name=title]', 'Registre matricule MAZAUD');
+            await p.fill('dialog.enq-cote-dlg [name=url]', 'https://example.org/matricules?id=14&utm_source=x');
+            await p.fill('dialog.enq-cote-dlg [name=dates]', '1867–1921'); await p.selectOption('dialog.enq-cote-dlg [name=state]', 'ordered'); await p.selectOption('dialog.enq-cote-dlg [name=doc_type]', 'militaire');
+            await act('dialog.enq-cote-dlg [data-ok]');
+            const rec = (await api('enquetes_plus', {op: 'cote_get', cote: 'gr 2 c 14'})).record;
+            assert.ok(rec && rec.title === 'Registre matricule MAZAUD'); assert.strictEqual(rec.url, 'https://example.org/matricules?id=14'); assert.strictEqual(rec.state, 'ordered');
+            await p.waitForFunction(c => document.querySelector(c)?.classList.contains('is-found'), chip, {timeout: 10000});
+            assert.strictEqual(await p.$eval(chip, b => b.dataset.name), 'Registre matricule MAZAUD', 'son nom à côté');
+            await p.waitForFunction(() => document.querySelector('[data-enq-sum="question"] .enq-cote[data-enq-cote="gr2c14"]')?.classList.contains('is-found'), null, {timeout: 10000});
+            assert.ok(await p.$eval(`.investigation-item[data-enq-piste="${iid}"] .enq-cote[data-enq-cote="GR2C14"]`, b => b.classList.contains('is-found')), 'le champ « cote » de la piste aussi');
+            await p.click(chip); await p.waitForFunction(() => [...document.querySelectorAll('.ui-actmenu')].some(m => m.getBoundingClientRect().width));
+            txt = await menuTexts();
+            assert.match(txt, /Registre matricule MAZAUD/); assert.match(txt, /Ouvrir la fiche de la cote/); assert.match(txt, /Ouvrir son lien/); assert.match(txt, /🧺/); assert.match(txt, /📎/);
+            await p.keyboard.press('Escape'); await sleep(200);
+            await toastUndo('ajoutée à ta base');
+            assert.strictEqual((await api('enquetes_plus', {op: 'cote_get', cote: 'GR 2 C 14'})).record, null, '↶ plus de fiche');
+            await p.waitForFunction(c => !document.querySelector(c)?.classList.contains('is-found'), chip, {timeout: 10000});
+            // de nouveau, pour la suite
+            await post('enquetes_plus', {op: 'cote_save', cote: 'GR 2 C 14', title: 'Registre matricule MAZAUD', url: 'https://example.org/matricules?id=14'});
+            // consultation : la fiche se lit, ni 🧺 ni 📎 ni ✎
+            await p.evaluate(() => document.body.classList.add('is-kiosk')); await openInv(ID.inv);
+            await p.waitForFunction(c => document.querySelector(c)?.classList.contains('is-found'), chip, {timeout: 10000});
+            await p.click(chip); await p.waitForFunction(() => [...document.querySelectorAll('.ui-actmenu')].some(m => m.getBoundingClientRect().width));
+            txt = await menuTexts(); assert.ok(!/🧺|📎|piste/.test(txt), txt);
+            await pickMenu('Ouvrir la fiche'); await p.waitForSelector('dialog.enq-cote-dlg[open]');
+            assert.strictEqual(await p.$('dialog.enq-cote-dlg [data-ok]'), null); assert.ok(await p.$eval('dialog.enq-cote-dlg fieldset', f => f.disabled));
+            await closeDialogs(); await p.evaluate(() => { document.body.classList.remove('is-kiosk'); window.LCNDA_APP.renderSidebar(); });
+            // 390 px, sombre : la fiche tient dans l'écran
+            await p.setViewportSize({width: 390, height: 844}); await p.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+            await openInv(ID.inv); await p.waitForFunction(c => document.querySelector(c)?.classList.contains('is-found'), chip, {timeout: 10000});
+            assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2));
+            await p.click(chip); await p.waitForFunction(() => [...document.querySelectorAll('.ui-actmenu')].some(m => m.getBoundingClientRect().width));
+            await pickMenu('Ouvrir la fiche'); await p.waitForSelector('dialog.enq-cote-dlg[open]'); await sleep(300);
+            const over = await p.evaluate(() => [...document.querySelectorAll('dialog.enq-cote-dlg *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > innerWidth + 1; }).slice(0, 3).map(e => e.className || e.tagName));
+            assert.deepStrictEqual(over, []);
+            const c = await p.$eval('dialog.enq-cote-dlg', d => [getComputedStyle(d).color, getComputedStyle(d).backgroundColor]); assert.notStrictEqual(c[0], c[1]);
+            await closeDialogs(); await p.evaluate(() => { document.documentElement.dataset.theme = 'light'; }); await p.setViewportSize({width: 1440, height: 900});
+        });
+        await t('🏷 liste « Cotes » : fiches, sources, recueils et cotes des textes ; « sans fiche » ; clic → la fiche ; fusionner deux écritures + ↶', async () => {
+            php(`if (function_exists('archive_services_schema')) archive_services_schema($pdo); $pdo->exec("INSERT INTO sources(title,text,archive_cote) VALUES('Recensement de Tulle 1866','','6 M 456')"); try { $pdo->exec("INSERT INTO recueils(title,reference) VALUES('Registre de LACOMBE','4 E 77')"); } catch (Throwable $e) {}`);
+            await post('enquetes_plus', {op: 'set_text', investigation_id: ID.inv, field: 'documents', value: 'Le notaire : 3 E 124 (sans doute la même que 3 E 123)'});
+            await p.evaluate(() => { const A = window.LCNDA_APP; A.state.listType = 'cotes'; A.setModule('listes'); });
+            await p.waitForSelector('[data-ct-page] .ct-table', {timeout: 15000});
+            const rows = () => p.$$eval('[data-ct-row]', l => l.map(r => r.dataset.ctRow));
+            let r = await rows();
+            for (const k of ['gr2c14', '6m456', '4e77', '3e123', '3e124']) assert.ok(r.includes(k), k + ' ' + JSON.stringify(r));
+            assert.match(await p.textContent('[data-ct-row="3e123"]'), /non renseignée/);
+            assert.match(await p.textContent('[data-ct-row="gr2c14"]'), /Registre matricule MAZAUD/);
+            assert.match(await p.textContent('[data-ct-row="gr2c14"]'), /🕵️ 1/, 'utilisée dans une enquête');
+            await p.evaluate(() => document.querySelector('[data-ct-bar] > *').setFilter('nofiche', ['1']));
+            await sleep(300); r = await rows(); assert.ok(!r.includes('gr2c14') && r.includes('3e123'), 'sans fiche ' + JSON.stringify(r));
+            await p.evaluate(() => document.querySelector('[data-ct-bar] > *').setFilter('nofiche', []));
+            await sleep(300);
+            await p.click('[data-ct-row="gr2c14"] td:nth-child(2)'); await p.waitForSelector('dialog.enq-cote-dlg[open]');
+            assert.strictEqual(await p.inputValue('dialog.enq-cote-dlg [name=title]'), 'Registre matricule MAZAUD'); await closeDialogs();
+            // ⇄ 3 E 124 est la même cote que 3 E 123
+            await p.click('[data-ct-more="3e124"]'); await p.waitForFunction(() => [...document.querySelectorAll('.ui-actmenu')].some(m => m.getBoundingClientRect().width));
+            await p.evaluate(() => { const m = [...document.querySelectorAll('.ui-actmenu')].filter(x => x.getBoundingClientRect().width).pop(); [...m.querySelectorAll('button')].find(b => /Fusionner/.test(b.textContent)).click(); });
+            await p.waitForFunction(() => [...document.querySelectorAll('.ui-actmenu button')].some(b => b.getBoundingClientRect().width && /^·?\s*3 E 123/.test(b.textContent.trim().replace(/^\S+\s/, ''))));
+            await p.evaluate(() => { const b = [...document.querySelectorAll('.ui-actmenu button')].filter(x => x.getBoundingClientRect().width).find(x => /3 E 123/.test(x.textContent)); b.click(); });
+            await p.waitForFunction(() => !document.querySelector('[data-ct-row="3e124"]') && document.querySelector('[data-ct-row="3e123"]'), null, {timeout: 10000});
+            const rec = (await api('enquetes_plus', {op: 'cote_get', cote: '3E124'})).record;
+            assert.ok(rec && rec.key === '3e123' && rec.aliases.includes('3e124'), JSON.stringify(rec));
+            await p.waitForFunction(() => [...document.querySelectorAll('.ui-toast')].some(x => /même cote/.test(x.textContent) && x.querySelector('button')));
+            await p.evaluate(() => [...document.querySelectorAll('.ui-toast')].reverse().find(x => /même cote/.test(x.textContent)).querySelector('button').click());
+            await p.waitForFunction(() => document.querySelector('[data-ct-row="3e124"]'), null, {timeout: 10000});
+            assert.strictEqual((await api('enquetes_plus', {op: 'cote_get', cote: '3 E 123'})).record, null, '↶ plus de fiche faite pour la fusion');
+            // 390 px sombre
+            await p.setViewportSize({width: 390, height: 844}); await p.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+            await p.evaluate(() => { const A = window.LCNDA_APP; A.setModule('listes'); }); await p.waitForSelector('[data-ct-page] .ct-table');
+            assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2), 'pas de défilement horizontal');
+            await p.evaluate(() => { document.documentElement.dataset.theme = 'light'; }); await p.setViewportSize({width: 1440, height: 900});
+        });
+
         /* ═════════ 🖌 cadres (heritage-cadres.js) ═════════ */
         await t('🖌 cadres : un bloc et une section (« Cadre autour : oui »), gardés au rechargement, ↶, imprimés ; une valeur piégée refusée', async () => {
             await closeDialogs(); await openInv(ID.inv); await organise();

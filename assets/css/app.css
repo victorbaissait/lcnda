@@ -383,7 +383,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .orphan-annotations { background: rgba(0,102,204,.035); }
 .item-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .item-title-row h4 { min-width: 0; }
-.inline-actions { display: inline-flex; gap: 5px; flex: 0 0 auto; }
+.inline-actions { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; } /* 📐 rien de collé : 6 px entre deux boutons, centrés */
 .item-title-extra { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto; }
 .icon-action { width: 29px; height: 29px; flex: 0 0 29px; display: inline-grid; place-items: center; padding: 0; border: 1.5px solid var(--ink); background: white; color: var(--ink); cursor: pointer; box-shadow: 2px 2px 0 rgba(5,93,255,.2); transition: transform .12s ease,background .12s ease,color .12s ease,box-shadow .12s ease; }
 .icon-action svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }

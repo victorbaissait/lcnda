@@ -197,14 +197,14 @@
     }
 
     /** 🔍 les couleurs du cadre, du titre et des traits des vignettes (zooms, îles : heritage-diagram-cartes.js), accordées au fond :
-     *  {panel, text, stroke, soft, link, muted} — sombres sur un fond clair, claires sur la nuit, brunes sur le vieux papier */
+     *  {panel, text, stroke, soft, link, halo, muted} — sombres sur un fond clair, claires sur la nuit, brunes sur le vieux papier */
     const lum = c => { const h = String(c).slice(1); return (parseInt(h.slice(0, 2), 16) * 299 + parseInt(h.slice(2, 4), 16) * 587 + parseInt(h.slice(4, 6), 16) * 114) / 1000; };
-    const LIGHT = {panel: '#ffffff', text: '#333333', stroke: '#3a3f45', soft: '#9aa3ad', link: '#3a3f45', muted: '#555555'};
-    const DARK = {panel: '#1b2232', text: '#e6ebf3', stroke: '#8796ae', soft: '#56647c', link: '#c9d3e3', muted: '#b4bdcc', dark: true};
+    const LIGHT = {panel: '#ffffff', text: '#333333', stroke: '#3a3f45', soft: '#9aa3ad', link: '#3a3f45', halo: '#ffffff', muted: '#555555'};
+    const DARK = {panel: '#1b2232', text: '#e6ebf3', stroke: '#8796ae', soft: '#56647c', link: '#e3e9f2', halo: '#0d121b', muted: '#b4bdcc', dark: true};
     function chrome(o) {
         const b = read(o || {});
         if (b.mode === 'night') return DARK;
-        if (b.mode === 'paper') return {panel: '#efe2c4', text: '#4a3410', stroke: '#8b6a3e', soft: '#a88b5e', link: '#5a3d12', muted: '#6b5431'};
+        if (b.mode === 'paper') return {panel: '#efe2c4', text: '#4a3410', stroke: '#8b6a3e', soft: '#a88b5e', link: '#5a3d12', halo: '#f6ecd4', muted: '#6b5431'};
         if (b.mode === 'color' || b.mode === 'gradient') return lum(b.color) < 110 ? {...DARK, panel: b.color} : {...LIGHT, panel: b.color};
         if (b.filter === 'invert' || b.filter === 'dark') return DARK;
         return LIGHT;

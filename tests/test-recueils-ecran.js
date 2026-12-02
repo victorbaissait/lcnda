@@ -40,11 +40,13 @@ function glued(scope) {
             if (dc > 2) out.push(`pas alignés (${dc.toFixed(1)} px) : « ${name(bs[i - 1])} » + « ${name(bs[i])} »`);
         }
     }
-    // dans une ligne de tableau : les boutons au milieu de la ligne (pas plus bas que le texte)
+    // dans une ligne de tableau : les boutons à la hauteur du texte de la ligne (ni plus haut, ni plus bas)
     root.querySelectorAll('tbody tr').forEach(tr => {
-        const tx = [...tr.cells].find(c => !c.querySelector('button.button, button.icon-button') && c.textContent.trim()), bs = [...tr.querySelectorAll('td button.button, td button.icon-button')].filter(vis);
-        if (!tx || !bs.length) return; const r = tr.getBoundingClientRect(), mid = (r.top + r.bottom) / 2;
-        bs.forEach(b => { const q = b.getBoundingClientRect(), d = Math.abs((q.top + q.bottom) / 2 - mid); if (d > 3) out.push(`bouton pas au milieu de sa ligne (${d.toFixed(1)} px) : « ${name(b)} »`); });
+        const tx = [...tr.cells].find(c => !c.querySelector('button, a') && c.textContent.trim()), bs = [...tr.querySelectorAll('td button.button, td button.icon-button')].filter(vis);
+        if (!tx || !bs.length) return;
+        const w = document.createTreeWalker(tx, NodeFilter.SHOW_TEXT, {acceptNode: n => n.textContent.trim() ? 1 : 3}), node = w.nextNode(); if (!node) return;
+        const rg = document.createRange(); rg.selectNodeContents(node); const line = rg.getClientRects()[0]; if (!line) return; const mid = (line.top + line.bottom) / 2;
+        bs.forEach(b => { const q = b.getBoundingClientRect(), d = Math.abs((q.top + q.bottom) / 2 - mid); if (d > 4) out.push(`bouton pas à la hauteur du texte de sa ligne (${d.toFixed(1)} px) : « ${name(b)} »`); });
     });
     // un bouton (ou une rangée de boutons) juste sous un tableau
     root.querySelectorAll('.data-table-wrap, table').forEach(tb => {

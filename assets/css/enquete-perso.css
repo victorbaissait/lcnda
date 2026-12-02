@@ -374,3 +374,16 @@ article.enq-pc { border: 1px solid var(--line-color); padding: 8px 10px; margin:
 :root[data-theme="dark"] .enq-pop { background: #23262b; border-color: #8a8f99; color: #eef0f3; }
 :root[data-theme="dark"] .enq-pop > button:hover, :root[data-theme="dark"] .enq-pop > button:focus-visible { background: #14213a; }
 :root[data-theme="dark"] .enq-pop > button.is-danger { color: #ff9aa6; }
+
+/* ── 🏷 cotes : le nom à côté d'une cote reconnue, la fiche d'une cote, la liste « 🏷 Cotes » (assets/js/heritage-cotes.js) ── */
+.enq-cote[data-name] { white-space: normal; text-align: left; }
+.enq-cote[data-name]::after { content: " · " attr(data-name); font-weight: 400; opacity: .9; }
+.enq-cote-f { border: 0; padding: 0; margin: 0; min-width: 0; }
+.enq-cote-dlg .form-grid > * { min-width: 0; }
+.enq-cote-dlg textarea { width: 100%; }
+.ct-table tbody tr[data-ct-row] { cursor: pointer; }
+.ct-table tbody tr[data-ct-row]:hover td, .ct-table tbody tr[data-ct-row]:focus-visible td { background: var(--blue-soft); }
+.ct-table tr.is-nofiche td:first-child b { color: var(--muted); }
+.ct-table td { overflow-wrap: anywhere; }
+.ct-acts { white-space: nowrap; }
+:root[data-theme="dark"] .ct-table tbody tr[data-ct-row]:hover td, :root[data-theme="dark"] .ct-table tbody tr[data-ct-row]:focus-visible td { background: #14213a; }

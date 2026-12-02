@@ -219,7 +219,7 @@ echo json_encode(['me' => $me, 'ch' => $ch, 'gp' => $gp]);`], {cwd: root, encodi
         };
         const download = async (fmt, setup = null) => {
             await p.click(`dialog.ui-export[open] .ui-export-fmt[data-fmt="${fmt}"]`); if (setup) await setup();
-            const [dl] = await Promise.all([p.waitForEvent('download', {timeout: 20000}), p.click('dialog.ui-export[open] [data-ui-go]')]).catch(async e => { console.log('DBG', JSON.stringify(await p.evaluate(() => [document.querySelector('[data-ui-err]')?.textContent, [...document.querySelectorAll('.toast')].map(x => x.textContent).join('|'), [...document.querySelectorAll('dialog[open]')].map(d => d.className).join(',')]))); throw e; });
+            const [dl] = await Promise.all([p.waitForEvent('download', {timeout: 20000}), p.click('dialog.ui-export[open] [data-ui-go]')]);
             const file = path.join(tmp, dl.suggestedFilename()); await dl.saveAs(file); return {name: dl.suggestedFilename(), buf: fs.readFileSync(file)};
         };
         await openPerson(ID.me);
@@ -329,7 +329,7 @@ echo json_encode(['me' => $me, 'ch' => $ch, 'gp' => $gp]);`], {cwd: root, encodi
             await closeAll(); await openDialog();
             await p.selectOption(`${X} [data-ui-fsel="privacy"]`, 'hide');
             await p.click(`${X} [data-xp-tool="${tool}"]`);
-            await p.waitForSelector(sel, {timeout: 20000}).catch(async e => { console.log('DBG2', errs, await p.evaluate(() => [[...document.querySelectorAll('.toast')].map(x => x.textContent).join('|'), [...document.querySelectorAll('dialog[open]')].map(d => d.className).join(',')])); throw e; }); await p.waitForTimeout(400);
+            await p.waitForSelector(sel, {timeout: 20000}); await p.waitForTimeout(400);
             return p.$eval(sel, d => d.textContent + ' ' + [...d.querySelectorAll('input, textarea')].map(i => i.value).join(' '));
         };
         await t('page : 📤 les cartes des outils, et l’envoi vers le Traitement de texte, le Tableur et la Présentation ouvre l’outil avec la fiche', async () => {
@@ -346,11 +346,12 @@ echo json_encode(['me' => $me, 'ch' => $ch, 'gp' => $gp]);`], {cwd: root, encodi
             await p.setViewportSize({width: 390, height: 800}); await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
             await openDialog(); await p.click(`${X} .ui-export-fmt[data-fmt="html"]`); await p.focus(`${X} details.ui-xp summary`); await p.keyboard.press('Enter');
             assert.ok(await p.$eval(`${X} details.ui-xp`, d => d.open), 'ouvert au clavier');
-            await p.focus(`${X} [data-xp-key="bio"] [data-xp-down]`);
-            console.log('DBG3', JSON.stringify(await p.evaluate(() => [document.activeElement?.outerHTML?.slice(0, 160), document.activeElement?.offsetParent ? 'vis' : 'hid'])));
-            await p.keyboard.press('Enter');
-            const ord = await p.$$eval(`${X} [data-xp-key]`, l => l.map(x => x.dataset.xpKey)); assert.ok(ord.indexOf('bio') > ord.indexOf('events'), '↓ au clavier ' + ord.join());
+            await p.waitForSelector(`${X} [data-xp-key="bio"].ord-row .dnd-grip`, {timeout: 5000}); // ⠿ la poignée commune de l'app (heritage-dnd.js)
+            await p.focus(`${X} [data-xp-key="bio"] [data-xp-on="bio"]`); await p.keyboard.press('Alt+ArrowDown'); await p.waitForTimeout(300);
+            const ord = await p.$$eval(`${X} [data-xp-key]`, l => l.map(x => x.dataset.xpKey)); assert.ok(ord.indexOf('bio') > ord.indexOf('events'), 'Alt+↓ au clavier ' + ord.join());
             assert.equal(await p.evaluate(() => document.activeElement?.closest('[data-xp-key]')?.dataset.xpKey), 'bio', 'le focus suit la partie');
+            await p.click(`${X} [data-xp-key="identity"] [data-xp-on="identity"]`); // une case se coche aussi au doigt
+            assert.equal(await p.isChecked(`${X} [data-xp-on="identity"]`), false);
             const r = await p.evaluate(() => { const d = document.querySelector('dialog.ui-export[open]'); const c = d.querySelector('.ui-xp-card'); return {w: d.getBoundingClientRect().width, sw: document.documentElement.scrollWidth, dw: d.scrollWidth, cw: d.clientWidth, bg: getComputedStyle(d.querySelector('.ui-xp')).backgroundColor, card: c ? c.getBoundingClientRect().right : 0}; });
             assert.ok(r.w <= 390 && r.sw <= 392 && r.dw <= r.cw + 1 && r.card <= 390, JSON.stringify(r));
             assert.notEqual(r.bg, 'rgb(255, 255, 255)', 'fond sombre');
