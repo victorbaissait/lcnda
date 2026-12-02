@@ -2922,6 +2922,7 @@
         lineage: {ev: 'Lignée (côté père ou côté mère)', pe: 'Lignée (côté père ou côté mère)', ui: 'lineage', g: 'Lignée'},
         no_source: {ev: 'Sans source', pe: 'Sans source', ui: 'none', g: 'Recherche'},
         has_source: {ev: 'A une source', pe: 'A une source', ui: 'none', g: 'Recherche'},
+        group: {ui: 'group', g: 'Autres'}, // un groupe de critères (« (A ou B) et C ») : pas dans le menu, posé par l'app (ex. Graphiques en OU)
         source_count: {ev: 'Nombre de sources entre', pe: 'Nombre de sources entre', ui: 'count', g: 'Recherche'},
         has_media: {ev: 'A une photo ou un document', pe: 'A une photo ou un document', ui: 'none', g: 'Recherche'},
         note: {ev: 'Note contient', pe: 'Note contient', ui: 'text', g: 'Recherche'},
@@ -3071,8 +3072,9 @@
         if (meta.ui === 'types') input = `<select data-lr="values" multiple size="4">${listMeta.event_types.map(t => `<option value="${t.id}" ${(r.values || []).map(Number).includes(Number(t.id)) ? 'selected' : ''}>${esc(t.label)}</option>`).join('')}</select>${source === 'persons' ? ` entre <input type="number" data-lr="from" value="${esc(r.from || '')}" placeholder="de" class="h-lr-year"> et <input type="number" data-lr="to" value="${esc(r.to || '')}" placeholder="à" class="h-lr-year">` : ''}`;
         if (meta.ui === 'labels') input = `<select data-lr="values" multiple size="3">${listMeta.labels.map(t => `<option value="${t.id}" ${(r.values || []).map(Number).includes(Number(t.id)) ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select>`;
         if (meta.ui === 'types' || meta.ui === 'labels') input += '<small class="muted">⌘-clic pour en choisir plusieurs</small>';
+        if (meta.ui === 'group') input = `<span class="h-lr-group">${esc(ext.criteria?.text({match: r.match, rules: r.rules || []}) || '')}</span>`;
         const opHtml = !op ? '' : TEXT_UI.has(meta.ui) ? opSel(TEXT_OPS, op) : opSel(NUM_OPS, op);
-        return `<div class="h-lr-row" data-lr-i="${i}" data-lr-field="${esc(r.field)}"${op ? ` data-op="${op}"` : ''}><label class="checkbox-line h-lr-not" title="Inverser ce critère (n’est pas)"><input type="checkbox" data-lr="not" ${r.not ? 'checked' : ''}> pas</label><strong>${esc(meta[k] || r.field)}</strong> ${opHtml}${input}<button type="button" class="icon-button danger h-lr-del" data-lr-del title="Retirer ce critère" aria-label="Retirer ce critère">×</button></div>`;
+        return `<div class="h-lr-row" data-lr-i="${i}" data-lr-field="${esc(r.field)}"${op ? ` data-op="${op}"` : ''}><label class="checkbox-line h-lr-not" title="Inverser ce critère (n’est pas)"><input type="checkbox" data-lr="not" ${r.not ? 'checked' : ''}> pas</label><strong>${esc(meta[k] || (meta.ui === 'group' ? (r.match === 'any' ? i18n('Au moins un de :') : i18n('Tous :')) : r.field))}</strong> ${opHtml}${input}<button type="button" class="icon-button danger h-lr-del" data-lr-del title="Retirer ce critère" aria-label="Retirer ce critère">×</button></div>`;
     }
     // la condition change : les cases utiles seulement (le reste est gardé mais caché) ; un lieu choisi dans la case de recherche → sa valeur
     document.addEventListener('change', e => { const sel = e.target; if (!sel?.matches?.('.h-lr-row select[data-lr="op"]')) return; sel.closest('.h-lr-row').dataset.op = sel.value; });
@@ -3126,12 +3128,12 @@
             <div class="h-crit-list" data-crit-list>${listMeta ? n.rules.map((r, i) => ruleRowHtml(r, i, source)).join('') : ''}</div>
             <div class="h-crit-bar"><label class="h-crit-add">${esc(i18n(addLabel))} <select data-crit-add ${addAttrs} aria-label="${esc(i18n(addLabel))}"><option value="">${esc(i18n('choisir… (métier, enfants, lieu, période…)'))}</option>${ext.ruleOptionsHtml(k)}</select></label><button type="button" class="button small secondary" data-crit-undo hidden title="${esc(i18n('Défaire la dernière action'))}">↶ ${esc(i18n('Annuler'))}</button></div></div>`;
     }
-    function critBind(el, {onChange = null, source = null} = {}) {
+    function critBind(el, {onChange = null, source = null, history = null} = {}) {
         const root = el?.matches?.('[data-crit]') ? el : el?.querySelector?.('[data-crit]'); if (!root) return null;
         if (root._crit) { if (onChange) root._crit.onChange(onChange); return root._crit; }
         const src = source || root.dataset.critSource || 'persons';
         let cur = critNorm((() => { try { return JSON.parse(root.dataset.critValue || '{}'); } catch (_) { return {}; } })());
-        const subs = onChange ? [onChange] : [], hist = [], list = root.querySelector('[data-crit-list]'), undoBtn = root.querySelector('[data-crit-undo]');
+        const subs = onChange ? [onChange] : [], hist = Array.isArray(history) ? history : [], list = root.querySelector('[data-crit-list]'), undoBtn = root.querySelector('[data-crit-undo]');
         const emit = () => { root.dataset.critValue = JSON.stringify(cur); subs.forEach(f => { try { f(critNorm(cur)); } catch (e) { console.error(e); } }); };
         const paint = () => { list.innerHTML = listMeta ? cur.rules.map((r, i) => ruleRowHtml(r, i, src)).join('') : '';
             const m = root.querySelector('.h-crit-match'); if (m) { m.hidden = cur.rules.length < 2; m.querySelectorAll('[data-crit-match]').forEach(x => { x.checked = x.value === cur.match; }); }
@@ -3151,6 +3153,7 @@
             if (row && e.target.closest('[data-lr-del]')) { snap(); cur.rules.splice(Number(row.dataset.lrI), 1); paint(); emit(); root.querySelector('[data-crit-add]')?.focus(); return; }
             if (e.target.closest('[data-crit-undo]')) { const back = hist.pop(); if (back) { cur = JSON.parse(back); paint(); emit(); } if (undoBtn) undoBtn.hidden = !hist.length; } });
         root.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && hist.length && !e.target.matches('input:not([type=checkbox]):not([type=radio]), textarea')) { e.preventDefault(); e.stopPropagation(); root.querySelector('[data-crit-undo]')?.click(); } });
+        if (undoBtn) undoBtn.hidden = !hist.length; // un historique gardé d'un affichage à l'autre (Graphiques, Carte…)
         if (cur.rules.length && !listMeta) critMeta().then(paint).catch(() => {}); else if (cur.rules.some(r => RULES[r.field]?.ui === 'trade')) critTrades();
         const api0 = {el: root, get: () => critNorm(cur), set: (v, {silent = false, keepHistory = false} = {}) => { if (keepHistory) snap(); cur = critNorm(v); critMeta().then(paint).catch(paint); if (!silent) emit(); else root.dataset.critValue = JSON.stringify(cur); },
             onChange: f => { if (typeof f === 'function') subs.push(f); }, undo: () => root.querySelector('[data-crit-undo]')?.click(), text: () => critText(cur), params: () => critParams(cur), ids: () => critIds(cur)};

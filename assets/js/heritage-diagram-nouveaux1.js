@@ -712,22 +712,26 @@
 
     const dataOf = {
         n1descfan: (D, q) => { const r = q.root || D.root; const {ids, gen} = descendants(D, r, q.gens || 4, 3000); if (ids.length < 2) throw new Error(i18n('Aucun descendant trouvé pour cette personne.'));
-            const {par} = links(D); return {rows: ids.map(id => { const p = D.byId.get(id) || {}; const pp = par.get(id); const parent = id === r ? '' : String([pp?.fa, pp?.mo].find(x => x && gen.has(x)) || ''); return {id: String(id), parent, name: p.n || '?', sex: sx(p), years: yrs(p), pid: p.pid ? String(p.pid) : ''}; }),
+            const {par} = links(D), up = id => { const pp = par.get(id); return [pp?.fa, pp?.mo].find(x => x && gen.has(x)) || 0; };
+            const kept = q.keep ? new Set(ids.filter(id => id === r || q.keep(id))) : null, shown = kept ? ids.filter(id => kept.has(id)) : ids;
+            const parentOf = id => { let x = up(id); while (kept && x && !kept.has(x)) x = up(x); return x; };
+            return {rows: shown.map(id => { const p = D.byId.get(id) || {}; const parent = id === r ? '' : String(parentOf(id) || ''); return {id: String(id), parent, name: p.n || '?', sex: sx(p), years: yrs(p), pid: p.pid ? String(p.pid) : ''}; }),
                 o: {gens: q.gens || 4}, title: i18n('Descendance de {name}', {name: D.byId.get(r)?.n || ''}), msg: i18n('{n} descendants pris dans ta base.', {n: ids.length - 1})}; },
         n1genogram: (D, q) => { const r = q.root || D.root, {par, kids, spouses} = links(D); if (!D.byId.has(r)) throw new Error(i18n('Choisis d’abord une personne.'));
             const keep = new Set([r]); const up = q.gens === 'g4' ? 2 : 1; let lv = [r];
             for (let g = 0; g < up; g++) { const nx = []; lv.forEach(x => { const p = par.get(x); [p?.fa, p?.mo].forEach(y => { if (y && !keep.has(y)) { keep.add(y); nx.push(y); } }); }); lv = nx; }
             const tops = [...lv]; const st = tops.map(x => [x, 0]), walked = new Set(); while (st.length && keep.size < 150) { const [x, d] = st.pop(); if (d >= up + 1 || walked.has(x)) continue; walked.add(x); (kids.get(x) || []).forEach(c => { keep.add(c); st.push([c, d + 1]); }); }
             [...keep].forEach(x => (spouses.get(x) || []).forEach(s => { if (keep.size < 160) keep.add(s); }));
+            if (q.keep) [...keep].forEach(x => { if (x !== r && !q.keep(x)) keep.delete(x); });
             // les jumeaux : mêmes parents, même jour de naissance
             const twinKey = id => { const p = D.byId.get(id), pp = par.get(id); return p?.bd && pp ? `${pp.f}|${p.bd}` : ''; }; const tc = new Map(); keep.forEach(id => { const k = twinKey(id); if (k) tc.set(k, (tc.get(k) || 0) + 1); });
             const rows0 = [...keep].map(id => { const p = D.byId.get(id) || {}, pp = par.get(id); const tk = twinKey(id); return {id: String(id), name: p.n || '?', sex: sx(p), years: yrs(p), dead: p.liv ? '' : '1', father: pp?.fa && keep.has(pp.fa) ? String(pp.fa) : '', mother: pp?.mo && keep.has(pp.mo) ? String(pp.mo) : '', adopted: pp?.ad ? '1' : '', twin: tk && tc.get(tk) > 1 ? tk : '', health: (p.hl || []).join(', '), focus: id === r ? '1' : '', pid: p.pid ? String(p.pid) : ''}; });
             const unions = (D.families || []).filter(f => f.a && f.b && keep.has(f.a) && keep.has(f.b)).map(f => ({a: String(f.a), b: String(f.b), status: f.st, year: f.my ? String(f.my) : ''}));
             return {rows: rows0, unions, o: {gens: q.gens || 'g3'}, title: i18n('Génogramme de {name}', {name: D.byId.get(r)?.n || ''}), msg: i18n('{n} personnes prises dans ta base.', {n: rows0.length})}; },
-        n1inbreed: (D) => { const {par} = links(D), nodes = new Map(); D.people.forEach(p => { const pp = par.get(p.id); nodes.set(p.id, {p: [pp?.fa, pp?.mo].filter(Boolean)}); });
+        n1inbreed: (D, q = {}) => { const {par} = links(D), nodes = new Map(); D.people.forEach(p => { const pp = par.get(p.id); nodes.set(p.id, {p: [pp?.fa, pp?.mo].filter(Boolean)}); });
             const all = D.people.map(p => { const pp = par.get(p.id); return {id: String(p.id), name: p.n, sex: sx(p), father: pp?.fa ? String(pp.fa) : '', mother: pp?.mo ? String(pp.mo) : '', pid: p.pid ? String(p.pid) : ''}; });
             const tmp = {rows: all, unions: (D.families || []).filter(f => f.a && f.b).map(f => ({a: String(f.a), b: String(f.b)}))};
-            const I = inbreedCouples(tmp, {max: 300}); if (!I.list.length) throw new Error(i18n('Aucun couple dont les deux époux ont un ancêtre commun connu (F = 0).'));
+            const I = inbreedCouples(tmp, {max: 300}); if (q.keep) I.list = I.list.filter(c => q.keep(Number(I.back.get(c.a))) || q.keep(Number(I.back.get(c.b)))); if (!I.list.length) throw new Error(i18n('Aucun couple dont les deux époux ont un ancêtre commun connu (F = 0).'));
             // on ne garde que les couples consanguins et leurs ancêtres (le tableau reste petit)
             const keep = new Set(); const addAnc = id => { const st = [id]; while (st.length && keep.size < 4000) { const x = st.pop(); if (keep.has(x)) continue; keep.add(x); (nodes.get(x)?.p || []).forEach(y => st.push(y)); } };
             I.list.forEach(c => { addAnc(Number(I.back.get(c.a))); addAnc(Number(I.back.get(c.b))); });
@@ -736,7 +740,7 @@
             return {rows: rows0, unions, o: {couple: I.list[0].key}, title: i18n('Consanguinité couple par couple'), msg: i18n('{n} couples dont les époux ont un ancêtre commun.', {n: I.list.length})}; },
         n1famsize: (D, q) => { const {kids: kd} = links(D); const inScope = q.scope === 'desc' && q.root ? new Set(descendants(D, q.root, 12).ids) : null;
             const rows0 = [];
-            (D.families || []).forEach(f => { if (inScope && !inScope.has(f.a) && !inScope.has(f.b)) return; const ks = (f.kids || []).filter(k => !k[1]).map(k => D.byId.get(k[0])).filter(Boolean);
+            (D.families || []).forEach(f => { if (inScope && !inScope.has(f.a) && !inScope.has(f.b)) return; if (q.keep && !q.keep(f.a) && !q.keep(f.b)) return; const ks = (f.kids || []).filter(k => !k[1]).map(k => D.byId.get(k[0])).filter(Boolean);
                 const y = f.my || (ks.length ? Math.min(...ks.map(k => k.by || 9999)) - 1 : null); if (!y || y > 3000 || (!ks.length && !f.my)) return;
                 let adults = 0, unknown = 0; ks.forEach(k => { if (k.by && k.dy) { if (k.dy - k.by >= 15) adults++; } else if ((kd.get(k.id) || []).length || (links(D).spouses.get(k.id) || []).length || (k.liv && k.by && NOW - k.by >= 15)) adults++; else unknown++; });
                 const nm = [D.byId.get(f.a)?.n, D.byId.get(f.b)?.n].filter(Boolean).join(' & ');
@@ -749,14 +753,14 @@
             return {rows: rows0, o: {mode, gens}, title: i18n('Les lignées de {name}', {name: D.byId.get(r)?.n || ''}), msg: i18n('{n} ancêtres pris dans ta base.', {n: rows0.length - 1})}; },
         n1history: async (D, q) => { const r = q.root || D.root; let ids = [];
             if (q.who === 'desc') ids = descendants(D, r, 3, 40).ids; else if (q.who === 'one') ids = [r]; else ids = [...ancestors(D, r, q.who === 'anc3' ? 4 : 3).values()];
-            const P0 = ids.map(id => D.byId.get(id)).filter(p => p && p.by).slice(0, 40); if (!P0.length) throw new Error(i18n('Aucune personne datée pour ce choix.'));
+            const P0 = ids.map(id => D.byId.get(id)).filter(p => p && p.by && (!q.keep || p.id === r || q.keep(p.id))).slice(0, 40); if (!P0.length) throw new Error(i18n('Aucune personne datée pour ce choix.'));
             const lo = Math.min(...P0.map(p => p.by)), hi = Math.max(...P0.map(p => p.dy || (p.liv ? NOW : p.by + 60)));
             const set = new Set(P0.map(p => p.id)), marks = (D.families || []).filter(f => f.my && (set.has(f.a) || set.has(f.b))).slice(0, 20).map(f => ({date: String(f.my), label: i18n('Mariage de {name}', {name: (D.byId.get(set.has(f.a) ? f.a : f.b)?.n || '').split(' ')[0]})}));
             const w = await A().api('world_events', {from: lo, to: Math.min(hi, NOW)});
             const hist = (w.events || []).filter(e => str(e.src) || str(e.url)).filter(e => !(Number(e.level) > 1) || q.all).map(e => ({from: String(e.from), to: String(e.to || e.from), title: str(e.title, 140), cat: str(e.cat, 30), src: str(e.src, 160), url: str(e.url, 400)}));
             return {rows: P0.map(p => ({name: p.n, start: String(p.by), end: p.dy ? String(p.dy) : '', living: p.liv ? '1' : '', pid: p.pid ? String(p.pid) : ''})), marks, hist, title: i18n('Notre famille et l’Histoire'), msg: i18n('{n} vies et {h} événements historiques (avec leur source).', {n: P0.length, h: hist.length})}; },
         n1horizon: (D, q) => { const step = Number(q.step) || 10, top = clamp(Number(q.top) || 8, 2, 30), by = q.by === 'surname' ? 'surname' : 'place', meas = q.meas || 'both';
-            const pts = []; D.people.forEach(p => { const key = by === 'surname' ? (p.l || '').toUpperCase() : null;
+            const pts = []; D.people.forEach(p => { if (q.keep && !q.keep(p.id)) return; const key = by === 'surname' ? (p.l || '').toUpperCase() : null;
                 if ((meas === 'births' || meas === 'both') && p.by) pts.push([key ?? (p.bp ? D.places[p.bp]?.[0] : ''), p.by]); if ((meas === 'deaths' || meas === 'both') && p.dy) pts.push([key ?? (p.dp ? D.places[p.dp]?.[0] : ''), p.dy]); });
             const cnt = new Map(); pts.forEach(([k]) => { if (k) cnt.set(k, (cnt.get(k) || 0) + 1); });
             const keys = [...cnt.entries()].sort((a, b) => b[1] - a[1]).slice(0, top).map(([k]) => k); if (!keys.length) throw new Error(i18n('Aucun événement daté avec un lieu ou un nom dans ta base.'));
@@ -771,6 +775,7 @@
                 ga = D.people.filter(p => f(p.l) === sa).map(p => p.id); gb = D.people.filter(p => f(p.l) === sb).map(p => p.id); na = String(q.sa).toUpperCase(); nb = String(q.sb).toUpperCase(); }
             else { if (!q.a || !q.b) throw new Error(i18n('Choisis les deux personnes dans les menus.')); ga = descendants(D, q.a, 10).ids; gb = descendants(D, q.b, 10).ids; ha = q.a; hb = q.b;
                 na = i18n('Descendants de {name}', {name: D.byId.get(q.a)?.n || ''}); nb = i18n('Descendants de {name}', {name: D.byId.get(q.b)?.n || ''}); }
+            if (q.keep) { ga = ga.filter(q.keep); gb = gb.filter(q.keep); }
             if (!ga.length || !gb.length) throw new Error(i18n('Une des deux familles est vide dans ta base.'));
             const A1 = groupStats(ga, D, ha), B1 = groupStats(gb, D, hb);
             return {rows: compareRows(A1, B1), o: {nameA: na, nameB: nb}, title: i18n('{a} et {b}', {a: na, b: nb}), msg: i18n('{a} et {b} personnes comparées.', {a: A1.people, b: B1.people})}; },
@@ -804,8 +809,11 @@
                 btn.disabled = true; if (msg) msg.innerHTML = window.LCNDA_UI?.spinner ? window.LCNDA_UI.spinner(i18n('Lecture de ta généalogie…'), {inline: true}) : esc(i18n('Lecture de ta généalogie…'));
                 try {
                     const D = await loadBase(v('share')?.checked ? '1' : '');
+                    if (pane._critReady) await pane._critReady; // « ＋ Ajouter un critère » (heritage-diagrams.js) : les personnes qui répondent
+                    const crit = pane._critIds || null; if (crit && k !== 'n1braid') pane._critUsed = true;
                     const q = {root: field('n1_root') || startId() || D.root, gens: v('gens') ? (/^g/.test(v('gens').value) ? v('gens').value : Number(v('gens').value)) : 0, scope: v('scope')?.value || '', step: Number(v('step')?.value) || 0, mode: v('mode')?.value || '', who: v('who')?.value || '', all: !!v('all')?.checked,
-                        by: v('by')?.value || '', meas: v('meas')?.value || '', top: Number(v('top')?.value) || 0, how: v('how')?.value || '', a: field('n1_a'), b: field('n1_b'), sa: v('sa')?.value || '', sb: v('sb')?.value || ''};
+                        by: v('by')?.value || '', meas: v('meas')?.value || '', top: Number(v('top')?.value) || 0, how: v('how')?.value || '', a: field('n1_a'), b: field('n1_b'), sa: v('sa')?.value || '', sb: v('sb')?.value || '',
+                        keep: crit ? id => crit.has(Number(id)) : null};
                     const r = await dataOf[k](D, q), s = io.spec();
                     ['rows', 'unions', 'marks', 'hist', 'series'].forEach(key => { if (r[key]) s[key] = r[key]; });
                     s.o = {...(s.o || {}), ...(r.o || {})}; if (!s.o.title || s.o.title === K[k].sample().o?.title) s.o.title = r.title;

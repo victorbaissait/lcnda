@@ -513,7 +513,8 @@
      */
     ext.whoDialog = whoDialog; // la même fenêtre « qui est compté » pour les diagrammes (heritage-diagram-cartes2.js : un point, une alvéole, une cause…)
     ext.statWhoSupported = type => !!APP_STAT_AS_CHART[type];
-    ext.statWho = async ({statType, statFrom, statTo, statGender, statLineage, rules = [], kind = 'human', generation = ''}, label, n, total, color, title) => {
+    ext.statWho = async ({statType, statFrom, statTo, statGender, statLineage, rules = [], match = 'all', kind = 'human', generation = ''}, label, n, total, color, title) => {
+        if (match === 'any' && rules.length > 1) rules = [{field: 'group', match: 'any', rules}]; // « au moins un » : un groupe, gardé en ET avec le reste
         let res = null;
         try {
             if (!meta) meta = await api('my_lists'); // les types d'événements (mariage…) avant de refaire la statistique

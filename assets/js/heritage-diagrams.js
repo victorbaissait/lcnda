@@ -21,8 +21,10 @@
      *  - les panneaux qui comptent sur l'arbre (heritage-diagram-nouveaux.js : keepOf) lisent pane._critIds (les personnes qui répondent).
      * Un dessin qui ne s'en sert pas le dit (« ces critères ne changent pas ce dessin-ci »). Pas de critère pour ce qui ne parle pas des
      * personnes de la base : un texte à écrire, un fichier GPS, une seule fiche de lieu (CRIT_SKIP). */
-    const CRIT_SKIP = new Set(['flowtext', 'timetable', 'annotated', 'gpxtrack', 'gpx', 'elevation', 'chromo', 'cmruler']);
-    const CRIT_ACTIONS = new Set(['diagram_vie', 'diagram_lot_c', 'diagram_lot_a', 'diagram_famille', 'diagram_plus', 'diagram_adn_numbers', 'prenoms_transmis', 'famille_france', 'diagram_numbers', 'diagram_genea', 'diagram_more', 'diagram_geo', 'diagram_cartes2', 'diagram_lot_b', 'diagram_app_count']);
+    // sans critère : un texte à écrire, un fichier GPS, un test ADN, un seul dossier de succession, une seule personne (affiche d'une vie),
+    // les lignées tressées (chaque fil doit aller jusqu'en haut), les ajouts de chaque mois (des fiches, pas des personnes choisies)
+    const CRIT_SKIP = new Set(['flowtext', 'timetable', 'annotated', 'gpxtrack', 'gpx', 'elevation', 'chromo', 'cmruler', 'n1braid', 'n2vie', 'n2adnres', 'n2cmhist', 'n2succflux', 'n2devol', 'n2progres']);
+    const CRIT_ACTIONS = new Set(['diagram_vie', 'diagram_lot_c', 'diagram_lot_a', 'diagram_famille', 'diagram_plus', 'diagram_adn_numbers', 'prenoms_transmis', 'famille_france', 'diagram_numbers', 'diagram_genea', 'diagram_more', 'diagram_geo', 'diagram_cartes2', 'diagram_lot_b', 'diagram_app_count', 'diagram_nouveaux2']);
     let critPane = null;
     function critWrapApi() {
         const app = A(); if (!app?.api || app.__critWrapped) return;
@@ -31,15 +33,15 @@
             const P = critPane;
             if (P && P.pane.isConnected && (CRIT_ACTIONS.has(action) || /^lot_o_/.test(String(action))) && (q === undefined || (q && typeof q === 'object' && !Array.isArray(q))) && !q?.dg_rules && !q?.meta && q?.out !== 'ids') {
                 const p = ext.criteria?.params(P.ctl.get()) || {};
-                if (p.dg_rules) { q = {...(q || {}), ...p}; if (!(action === 'diagram_genea' && !['dates', 'lives', 'events'].includes(q.what))) P.pane._critUsed = true; }
+                if (p.dg_rules) { q = {...(q || {}), ...p}; if (!(action === 'diagram_genea' && !['dates', 'lives', 'events'].includes(q.what)) && !(action === 'diagram_nouveaux2' && !['impasses', 'srcgen'].includes(q.what))) P.pane._critUsed = true; }
             }
             return api0(action, q, ...rest);
         };
         app.__critWrapped = true;
     }
-    function critPanel(pane, kind, value, onSum) {
+    function critPanel(pane, kind, value, onSum, goSel = '') {
         if (!ext.criteria || CRIT_SKIP.has(kind) || pane.querySelector('[data-crit-panel]')) return null;
-        const go = [...pane.querySelectorAll('button')].find(b => [...b.attributes].some(a => /^data-[a-z0-9]+-go$/.test(a.name)) && !b.closest('details, [data-dgo-box]'));
+        const go = goSel ? pane.querySelector(goSel) : [...pane.querySelectorAll('button')].find(b => [...b.attributes].some(a => /^data-[a-z0-9]+-go$/.test(a.name)) && !b.closest('details, [data-dgo-box]'));
         if (!go) return null; // rien à prendre dans la base : pas de critère
         const host = document.createElement('div'); host.className = 'h-crit-panel'; host.dataset.critPanel = kind;
         host.innerHTML = `<div class="h-crit-head"><span class="h-crit-title">${esc(i18n('Seulement les personnes…'))}</span></div><div data-crit-host></div><p class="muted h-crit-note" data-crit-note aria-live="polite" hidden></p>`;
@@ -508,11 +510,13 @@
             const tbox = pane.querySelector('[data-dgo-tree] [data-dgo-box]'), kSel = pane.querySelector('[data-dg-kapp]'), tcfg = {fields: O?.treeFields(k) || [], kind: k, period: 'birth'};
             const tsum = q => O.summary(q, {...tcfg, source: kSel?.selectedOptions[0]?.textContent || ''});
             if (tbox) O.bind(tbox, {cfg: tcfg, onChange: q => setSum(tsum(q))});
+            const acrit = !tbox && kSel ? critPanel(pane, k, spec.crit, t => setSum(t), '[data-dg-kappgo]') : null; // 🕯 chandeliers, Kagi, frises… : « ＋ Ajouter un critère »
             pane.querySelector('[data-dg-kappgo]')?.addEventListener('click', async e => { const key = kSel.value, b = e.currentTarget;
                 if (tbox && !O.check(tbox)) return;
                 if (tbox) O.setCurrent(tbox);
                 b.disabled = true;
-                try { const tq = tbox ? O.read(tbox) : null; spec = await kindOf().app.fill(clone(spec), key); delete spec.live;
+                try { const tq = tbox ? O.read(tbox) : null; if (acrit && pane._critReady) await pane._critReady; spec = await kindOf().app.fill(clone(spec), key); delete spec.live;
+                    if (acrit) { const cv = acrit.get(); if (cv.rules.some(r => ext.criteria.useful(r))) spec.crit = cv; else delete spec.crit; critAfter(pane, acrit); }
                     if (tq?.live) spec.live = {tree: key, label: kSel.selectedOptions[0]?.textContent || '', dg: O.dgParams(tq), tq: {...tq, live: true}, sum: tsum(tq)};
                     appSum = tq ? tsum(tq) : '';
                     tab = 'data'; paint(); later(); toast('Données prises dans ton arbre.'); } catch (err) { toast(err.message, 'error'); } finally { b.disabled = false; } });

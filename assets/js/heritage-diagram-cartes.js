@@ -688,13 +688,14 @@
         // le trait est porté par le groupe (35 000 communes : des mégaoctets de moins à lire pour le navigateur)
         const titled = zones.filter(x => x.f.title);
         // ▦ motifs au lieu des couleurs (⚙️ Personnaliser, impression en noir et blanc) : une couleur → un motif (la légende suit : patternize)
-        const pat = o.patterns && titled.length ? patternsFor(titled.map(x => x.f), uid) : null; if (pat) svg += pat.defs;
+        // 🔍 une vignette (pr.pat) reprend les motifs de la grande carte ; la grande carte les fait pour toutes ses zones, vignettes comprises (pr.patAll)
+        const pat = pr.pat !== undefined ? pr.pat : o.patterns && (titled.length || pr.patAll?.length) ? patternsFor(pr.patAll?.length ? pr.patAll : titled.map(x => x.f), uid) : null; if (pat && pr.pat === undefined) svg += pat.defs;
         const fillZ = f => { const id = pat && pat.map.get(String(f.fill).toLowerCase()); return id ? `url(#${id})` : f.fill; };
         if (titled.length) svg += `<g stroke="${pat ? '#222' : line}" stroke-width="${lw}" stroke-linejoin="round">${titled.map(x => `<path class="dgm-z" d="${x.d}" fill="${fillZ(x.f)}"><title>${esc(x.f.title)}</title></path>`).join('')}</g>`;
         if (rim && !bare) svg += `<path d="${rim}" fill="none" stroke="#8a96a3" stroke-width=".8" data-map-rim="1"/>`;
         if (base.communes && o.parentLines !== false) { const ab = pr.awayBoxes || [], d = linesPath(base, pr, w, h, key, !!pr.allOutre, ab.length ? ln => !ab.some(q => ln.bbox[0] >= q[0] - .01 && ln.bbox[2] <= q[2] + .01 && ln.bbox[1] >= q[1] - .01 && ln.bbox[3] <= q[3] + .01) : null); if (d) svg += `<path d="${d}" fill="none" stroke="${PARENT_LINE}" stroke-opacity=".7" stroke-width="${r2(clamp(lw * 4 * Math.sqrt(Math.min(1, w / 900)), .4, 3))}" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>`; }
         svg += '</g>';
-        return {svg, zones};
+        return {svg, zones, pat};
     }
     /** les limites des départements (provinces, cantons), par-dessus les communes */
     function linesPath(base, pr, w, h, key, outre, filter = null) {
@@ -807,12 +808,12 @@
         });
     }
     /** les vignettes des îles : chacune avec le fond de la carte (drawBase), un titre et un cadre accordés au fond */
-    function isleInsets(spec, base, ctx, groups, w, h, fillOf, byZone, uid) {
+    function isleInsets(spec, base, ctx, groups, w, h, fillOf, byZone, uid, pat = null) {
         const o = spec.o || {}, I = islesCfg(o), th = chromeOf(o), out = {svg: '', boxes: [], geo: []};
         const list = groups.filter(G => !I.hide.has(G.k) && (!I.only || G.zs.some(z => byZone.get(z)?.has)));
         placeIsles(list, I, w, h, mapOf(o) === 'pays').forEach(({G, x, y, s, fsz}, i) => {
             const cap = fsz * 1.45, mh = Math.max(10, s - cap), b = G.bbox, mx = Math.max(.05, (b[2] - b[0]) * .06), my = Math.max(.05, (b[3] - b[1]) * .06);
-            const ipr = fitProj('laea', [b[0] - mx, b[1] - my, b[2] + mx, b[3] + my], s, mh, false); ipr.allOutre = true;
+            const ipr = fitProj('laea', [b[0] - mx, b[1] - my, b[2] + mx, b[3] + my], s, mh, false); ipr.allOutre = true; ipr.pat = pat;
             const B = drawBase(spec, base, ctx, ipr, s, mh, fillOf, `${uid}k${i}`);
             const nf = Math.max(5, Math.min(fsz, (s - 6) / Math.max(1, textW(G.name, 1)))); // le nom tient dans son cadre (rien de collé au voisin)
             out.svg += `<g data-geo-isle="${esc(G.k)}" data-x="${r1(x)}" data-y="${r1(y)}" transform="translate(${r1(x)} ${r1(y)})"><rect width="${r1(s)}" height="${r1(s)}" rx="3" fill="${th.panel}"/><g transform="translate(0 ${r1(cap)})">${B.svg}</g>`
@@ -853,7 +854,7 @@
             // aucun coin libre (téléphone, carte serrée) : la vignette se met sous la carte, en entier
             if (!pick) { const z = sized(clamp(w * .62, 150, 260)); if (z.S > w - 8) return; pick = {...z, x: (w - z.S) / 2, y: h + 8 + belowY, below: true}; belowY += z.H + 8; }
             const {x: x0, y: y0, S, cap, ipr, ih, H} = pick; rects.push([x0 - 3, y0 - 3, x0 + S + 3, y0 + H + 3]);
-            ipr.allOutre = false;
+            ipr.allOutre = false; ipr.pat = pr.pat ?? null;
             const B = drawBase(spec, base, ctx, ipr, S, ih, fillOf, `${uid}z${zi}`);
             // étiquettes de la vignette : le nom s'il tient, sinon le numéro (75, 92…), avec le chiffre
             let labs = ''; const placed = [], ilf = clamp(lf * .9, 7, 13), lab = o.labels || 'auto';
@@ -1137,10 +1138,11 @@
         // 🔍 les îles et territoires éloignés en vignettes (France entière, pays entier) ; la Corse aussi si on le veut : plus sur la grande carte
         const isOn = islesOn(o), groups = isOn ? islandGroups(o, base) : [];
         pr.allOutre = !isOn; if (groups.length) { pr.away = new Set(groups.flatMap(G => G.zs)); pr.awayBoxes = groups.filter(G => G.corse).map(G => G.bbox); }
-        const B = drawBase(spec, base, ctx, pr, w, h, fillOf, uid), th = chromeOf(o);
+        if (o.patterns && groups.length + zoomsOf(o).length) pr.patAll = base.zones.map(z => fillOf(z)).filter(f => f.title); // comme les zones « titrées » de drawBase
+        const B = drawBase(spec, base, ctx, pr, w, h, fillOf, uid), th = chromeOf(o); pr.pat = B.pat;
         let svg = `<g data-geo-map="${uid}">${B.svg}`, boxes = [];
         const lab = o.labels || 'auto', lf = clamp(fs * .78 * (num(o.labelSize) || 1), 6, 40), insetGeo = []; let belowSvg = '', below = 0;
-        if (groups.length) { const I = isleInsets(spec, base, ctx, groups, w, h, fillOf, byZone, uid); svg += I.svg; boxes = I.boxes; insetGeo.push(...I.geo); }
+        if (groups.length) { const I = isleInsets(spec, base, ctx, groups, w, h, fillOf, byZone, uid, B.pat); svg += I.svg; boxes = I.boxes; insetGeo.push(...I.geo); }
         // les zooms (Paris et petite couronne par défaut) ; 🗂 une couche : pas de vignette (elle ne serait pas à sa place sur la carte commune)
         (okFrame(o.__frame) ? [] : zoomInsets(spec, base, ctx, pr, w, h, fillOf, boxes, lf, byZone, uid)).forEach(Z => {
             if (Z.below) { belowSvg += Z.svg; svg += Z.mark; below = Math.max(below, Z.belowH); } else { svg += Z.svg; boxes = [...boxes, Z.box]; } insetGeo.push(Z.geo); });

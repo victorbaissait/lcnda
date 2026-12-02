@@ -101,10 +101,12 @@ function dn2_impasses(PDO $pdo, int $root, int $gens, bool $share, string $side 
     if (!$root) { return ['rows' => [], 'gens' => [], 'root_name' => '']; }
     $L = dgn_links($pdo); $sosa = dn2_side(dgn_sosa($pdo, $root, $gens, 40000), $side); $lives = dmo_lives($pdo);
     $why = dn2_wall_reasons($pdo); $priv = dn2_privacy($pdo, $share);
+    $keep = function_exists('dgo_restrict') ? dgo_restrict($pdo, null) : null; // le groupe et les critères communs (dg_*)
     $cells = []; $found = [];
     foreach ($sosa as $s => $id) {
         $g = strlen(decbin((int) $s)); $found[$g] = ($found[$g] ?? 0) + 1;
         if ($g >= $gens) { continue; }
+        if ($keep !== null && !isset($keep[(int) $id])) { continue; } // « ＋ Ajouter un critère » : seulement les impasses des ancêtres qui répondent
         foreach ([0, 1] as $k) {
             if ($g === 1 && $side !== '' && $k !== ($side === 'p' ? 0 : 1)) { continue; } // l'autre moitié n'est pas demandée
             if (!empty($L['parents'][$id][$k])) { continue; }
@@ -182,7 +184,9 @@ function dn2_srcgen(PDO $pdo, int $root, int $gens, bool $share, string $side = 
     if (!$root) { return ['rows' => [], 'root_name' => '']; }
     $by = dn2_person_sources($pdo); $priv = dn2_privacy($pdo, $share); $lives = dmo_lives($pdo);
     $rows = [];
+    $keep = function_exists('dgo_restrict') ? dgo_restrict($pdo, null) : null; // le groupe et les critères communs (dg_*)
     foreach (dn2_side(dgn_sosa($pdo, $root, $gens, 20000), $side) as $s => $id) {
+        if ($keep !== null && !isset($keep[(int) $id])) { continue; }
         $g = strlen(decbin((int) $s));
         $rows[$g] ??= ['gen' => $g, 'found' => 0] + array_fill_keys(DN2_SRC_TYPES, 0) + ['ids' => array_fill_keys(DN2_SRC_TYPES, [])];
         $rows[$g]['found']++;
@@ -332,6 +336,7 @@ function diagram_nouveaux2_data(PDO $pdo, array $q): array
     if (!in_array($what, DN2_WHAT, true)) { throw new LcndaBadInput('Donnée inconnue.'); }
     foreach (['root', 'gens', 'kit', 'months', 'id'] as $k) { if (($q[$k] ?? '') !== '' && !preg_match('/^\d{1,9}$/', $q[$k])) { throw new LcndaBadInput('Valeur incorrecte : ' . $k . '.'); } }
     $share = ($q['share'] ?? '') === '1';
+    if ($what === 'impasses' || $what === 'srcgen') { require_once __DIR__ . '/diagram_options.php'; dgo_request($q); } // groupe et critères communs (dg_pop, dg_rules…) : refusés s'ils sont de mauvaise forme
     $side = (string) ($q['side'] ?? '');
     if (!in_array($side, ['', 'p', 'm'], true)) { throw new LcndaBadInput('Valeur incorrecte : side.'); }
     return match ($what) {

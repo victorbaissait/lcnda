@@ -354,6 +354,7 @@
         if (['filled', 'empty'].includes(r.op)) { const L = String(ext.listRules?.()?.[r.field]?.pe || r.field).replace(/\s*\(.*\)\s*$/, '').replace(/ contient$/, '').toLowerCase();
             t = r.op === 'filled' ? i18n('{champ} renseigné', {champ: L}) : i18n('{champ} vide', {champ: L}); return r.not ? i18n('sauf {x}', {x: t, ctx: 'critere'}) : t; }
         switch (r.field) {
+            case 'group': { const sub = (r.rules || []).map(ruleText).filter(Boolean); t = sub.length ? `(${sub.join(r.match === 'any' ? OR : ', ')})` : ''; break; }
             case 'trade_sector': t = r.value && i18n('métier du secteur « {v} »', {v: i18n(SECT[r.value] || r.value)}); break;
             case 'age_first_marriage': t = range(' ans') && i18n('mariés la première fois {r}', {r: range(' ans')}); break;
             case 'marriage_place': t = v && i18n('mariés à « {v} »', {v}); break;

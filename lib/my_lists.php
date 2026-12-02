@@ -25,7 +25,7 @@ const LIST_CUSTOM_TYPES = ['text', 'select', 'checkbox', 'date', 'number', 'url'
  */
 const LIST_RULE_FIELDS = ['event_type', 'year', 'death_year', 'date_range', 'place', 'any_place', 'near_place', 'last_name', 'first_name', 'occupation', 'gender', 'age_at', 'lifespan', 'children_count', 'unions_count', 'event_count', 'label', 'sosa', 'no_parents', 'no_source', 'text',
     'death_place', 'county', 'spouse_name', 'parent_name', 'has_media', 'living', 'bookmarked', 'sosa_generation', 'birth_month', 'death_cause', 'source_count', 'note', 'of_person',
-    'trade_sector', 'age_first_marriage', 'marriage_place', 'religion', 'has_source', 'lineage', 'in_list', 'migrant', 'signed'];
+    'trade_sector', 'age_first_marriage', 'marriage_place', 'religion', 'has_source', 'lineage', 'in_list', 'migrant', 'signed', 'group'];
 const LIST_RULE_TEXT_FIELDS = ['last_name', 'first_name', 'occupation', 'place', 'death_place', 'any_place', 'county', 'marriage_place', 'religion', 'death_cause', 'spouse_name', 'parent_name', 'note', 'text'];
 const LIST_RULE_TEXT_OPS = ['contains', 'is', 'filled', 'empty'];
 const LIST_RULE_NUM_OPS = ['between', 'min', 'max', 'eq'];
@@ -107,6 +107,12 @@ function my_list_clean_definition(array $d, string $source): array
         if (in_array($op, LIST_RULE_NUM_OPS, true)) {
             $one['op'] = $op;
             if ($op === 'min') { $one['to'] = null; } elseif ($op === 'max') { $one['from'] = null; } elseif ($op === 'eq') { $one['to'] = $one['from']; }
+        }
+        if ($r['field'] === 'group') { // un groupe de critères (un seul niveau) : « (A ou B) et C »
+            $sub = is_array($r['rules'] ?? null) ? array_values(array_filter($r['rules'], static fn($x) => is_array($x) && ($x['field'] ?? '') !== 'group')) : [];
+            $one['rules'] = my_list_clean_definition(['rules' => array_slice($sub, 0, LIST_RULE_MAX)], 'persons')['rules'];
+            $one['match'] = ($r['match'] ?? '') === 'any' ? 'any' : 'all';
+            if (!$one['rules']) { continue; }
         }
         $rules[] = $one;
     }
@@ -289,6 +295,9 @@ function my_list_rows_for(PDO $pdo, array $list, bool $countOnly = false): array
         $inIds = static fn(array $ids) => $isEvents ? '(e.person_id IN (' . implode(',', $ids ?: [0]) . ') OR f.partner1_id IN (' . implode(',', $ids ?: [0]) . ') OR f.partner2_id IN (' . implode(',', $ids ?: [0]) . '))' : '(p.id IN (' . implode(',', $ids ?: [0]) . '))';
         $c = null;
         switch ($r['field']) {
+            case 'group': // un groupe de critères, avec son propre « toutes / au moins une »
+                $c = $inIds(array_keys(criteria_person_ids($pdo, $r['rules'] ?? [], $r['match'] ?? 'all')));
+                break;
             case 'trade_sector': // un secteur de métier (agriculture et forêt, artisanat…) : fiche, actes « Profession », recensements
                 if ($r['value'] === '') { break; }
                 $c = $inIds(my_list_sector_people($pdo, $r['value']));
@@ -700,7 +709,18 @@ function criteria_clean(mixed $raw, mixed $match = 'all'): array
     if (count($raw) > LIST_RULE_MAX) { $bad('Trop de critères (' . LIST_RULE_MAX . ' au plus).'); }
     if (!is_scalar($match) || !in_array((string) $match, ['', 'all', 'any'], true)) { $bad('« Toutes / au moins une » de mauvaise forme.'); }
     $known = ['field', 'op', 'value', 'from', 'to', 'values', 'not', 'km', 'date_from', 'date_to'];
+    $flat = [];
     foreach ($raw as $r) {
+        if (is_array($r) && ($r['field'] ?? '') === 'group') {
+            if (!is_array($r['rules'] ?? null) || !array_is_list($r['rules']) || count($r['rules']) > LIST_RULE_MAX) { $bad('Groupe de critères de mauvaise forme.'); }
+            if (isset($r['match']) && !in_array($r['match'], ['all', 'any'], true)) { $bad('« Toutes / au moins une » de mauvaise forme.'); }
+            foreach ($r['rules'] as $x) { if (is_array($x) && ($x['field'] ?? '') === 'group') { $bad('Un groupe dans un groupe : un seul niveau.'); } $flat[] = $x; }
+            continue;
+        }
+        $flat[] = $r;
+    }
+    if (count($flat) > LIST_RULE_MAX * 2) { $bad('Trop de critères (' . LIST_RULE_MAX . ' au plus).'); }
+    foreach ($flat as $r) {
         if (!is_array($r) || array_is_list($r) && $r) { $bad('Critère de mauvaise forme.'); }
         if (!is_string($r['field'] ?? null) || !in_array($r['field'], LIST_RULE_FIELDS, true)) { $bad('Critère inconnu.'); }
         foreach ($r as $k => $v) {
