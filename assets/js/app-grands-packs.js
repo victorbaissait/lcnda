@@ -31,7 +31,9 @@
         // 🚩 lot V : tv-flags mesuré (novembre 2026) ; les packs par partie du monde estimés (fichiers Commons distincts des éléments avec un drapeau
         //    sur Wikidata, novembre 2026, × ≈ 5,6 Ko par image dans tv-flags)
         'tv-flags': 49471713, 'tv-flags_europe_west': 47e6, 'tv-flags_europe_north': 32e6, 'tv-flags_europe_central': 67e6, 'tv-flags_europe_south': 16e6,
-        'tv-flags_europe_east': 50e6, 'tv-flags_americas': 54e6, 'tv-flags_asia': 31e6, 'tv-flags_africa': 3.5e6, 'tv-flags_oceania': 1.2e6};
+        'tv-flags_europe_east': 50e6, 'tv-flags_americas': 54e6, 'tv-flags_asia': 31e6, 'tv-flags_africa': 3.5e6, 'tv-flags_oceania': 1.2e6,
+        // 🚲 estimés (éléments avec une image sur Wikidata en décembre 2026, ≈ 90 % de licence libre, ≈ 6 Ko par vignette de 120 px)
+        'tv-vehicles': 38e6, 'tv-vehicles_cars': 47e6, 'tv-vehicles_other': 44e6};
     const OTHER = {'tl-cimetieres': '✝️ Cimetières du monde (Wikidata)', 'tl-mines': '⛏ Mines du monde (USGS MRDS)',
         // 🖼 lot V : une galerie d'images par famille (Wikidata CC0 + Wikimedia Commons, licence de chaque image dans le pack)
         'tv-flags': '🚩 Galerie : drapeaux', 'tv-decorations': '🎖 Galerie : décorations', 'tv-processes': '🖼 Galerie : procédés photo', 'tv-vehicles': '🚲 Galerie : véhicules',
@@ -41,7 +43,9 @@
         'tv-flags_europe_west': '🚩 Galerie : drapeaux d’Europe de l’Ouest', 'tv-flags_europe_north': '🚩 Galerie : drapeaux d’Europe du Nord',
         'tv-flags_europe_central': '🚩 Galerie : drapeaux d’Europe centrale', 'tv-flags_europe_south': '🚩 Galerie : drapeaux d’Europe du Sud et des Balkans',
         'tv-flags_europe_east': '🚩 Galerie : drapeaux d’Europe de l’Est', 'tv-flags_americas': '🚩 Galerie : drapeaux des Amériques', 'tv-flags_asia': '🚩 Galerie : drapeaux d’Asie',
-        'tv-flags_africa': '🚩 Galerie : drapeaux d’Afrique', 'tv-flags_oceania': '🚩 Galerie : drapeaux d’Océanie'};
+        'tv-flags_africa': '🚩 Galerie : drapeaux d’Afrique', 'tv-flags_oceania': '🚩 Galerie : drapeaux d’Océanie',
+        // 🚲 les véhicules en plus (réunis dans la galerie des véhicules)
+        'tv-vehicles_cars': '🚗 Galerie : automobiles (jusqu’en 1990)', 'tv-vehicles_other': '🚂 Galerie : locomotives, avions et bateaux'};
     const nameOf = id => { const m = String(id).match(/^tk-patrimoine_([a-z]{2})$/); return m ? `🏛 ${T('Biens protégés')} · ${T(PAYS[m[1]] || m[1].toUpperCase())}` : T(OTHER[id] || id); };
     const approx = id => { const m = String(id).match(/^tk-patrimoine_([a-z]{2})$/); return (m ? SIZE[m[1]] : SIZE[id]) || 0; };
     const KNOWN = [...Object.keys(PAYS).map(c => `tk-patrimoine_${c}`), ...Object.keys(OTHER)];

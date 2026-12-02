@@ -12,6 +12,8 @@
  *    + un pack par partie du monde (tv-flags_europe_west, …_north, …_central, …_south, …_east, tv-flags_americas, _asia, _africa,
  *    _oceania : FLAG_PACKS), chacun installé à part ; la galerie et la liste 🚩 réunissent tous ceux qui sont installés (une ligne par
  *    élément Wikidata et fichier Commons : pas de doublon), et la frise 🕘 trouve ses images dans n'importe lequel ;
+ *  - 🚲 les véhicules : tv-vehicles (motos, camions, autobus, tracteurs, tramways, vélos, attelages) + tv-vehicles_cars (tous les modèles
+ *    d'automobile jusqu'en 1990) + tv-vehicles_other (locomotives, avions, bateaux) : VEHICLE_PACKS, réunis comme ceux des drapeaux ;
  *  - tout le reste : un pack par famille, tv-<famille>.json.gz, installé à la demande (📦 grands packs, lot V : lib/grands_packs.php,
  *    fabriqué par scripts/telech-v/build_galeries.py et .github/workflows/telech-v.yml : Wikidata CC0 + Wikimedia Commons, seulement
  *    domaine public, CC0, CC BY, CC BY-SA — la licence et l'auteur de chaque image sont dans le pack).
@@ -27,7 +29,7 @@
  *   seulement quand Wikidata le dit (légende de la déclaration).
  *
  * window.LCNDA_EXT.enquetePhotoGalleries = {open(famille, {filter, step, api}) | open(famille, api, {filter}), openHub(api), families (les clés), FAMILIES, ALIASES, tone, renderCanvas, load, packOf,
- *   packsOf (tous les packs d'une galerie), FLAG_PACKS, morePacksHtml (les offres des packs des parties du monde),
+ *   packsOf (tous les packs d'une galerie), FLAG_PACKS, VEHICLE_PACKS, morePacks() (tous les packs en plus), morePacksHtml (les offres des packs en plus),
  *   MODE_LABEL, ensureFilters, imgStyle, period, countryName, openVersions(clé | ligne, {api, mode, close}), commonsPage} — les mêmes images en 📋 Listes / 📊 Données : app-listes-galeries.js
  *   familles : flags, decorations, processes, vehicles, coiffes, uniforms, churches, buildings, tools, household, signs, stamps, arms ;
  *   filter : la clé d'un groupe d'étape (« voitures ») ou {cat: 'historique', q: 'France', country: 'fr'} ; open('drapeaux', …) marche aussi (ALIASES).
@@ -54,20 +56,25 @@
     const FLAG_PACKS = [['flags_europe_west', 'd’Europe de l’Ouest', 'Europe'], ['flags_europe_north', 'd’Europe du Nord', 'Europe'], ['flags_europe_central', 'd’Europe centrale', 'Europe'],
         ['flags_europe_south', 'd’Europe du Sud et des Balkans', 'Europe'], ['flags_europe_east', 'd’Europe de l’Est', 'Europe'], ['flags_americas', 'des Amériques', ''],
         ['flags_asia', 'd’Asie', 'Asia'], ['flags_africa', 'd’Afrique', 'Africa'], ['flags_oceania', 'd’Océanie', 'Oceania']].map(([key, of, cont]) => ({key, of, cont, id: `tv-${key}`}));
+    /* 🚲 les véhicules : trois packs (scripts/telech-v/build_galeries.py) — tv-vehicles (la route), tv-vehicles_cars (tous les modèles
+     *  d'automobile jusqu'en 1990, ≈ 8 700 avec une image), tv-vehicles_other (locomotives, avions, bateaux) ; réunis dans la même galerie */
+    const VEHICLE_PACKS = [['vehicles_cars', 'Automobiles (modèles jusqu’en 1990)'], ['vehicles_other', 'Locomotives, avions et bateaux']].map(([key, label]) => ({key, label, cont: '', id: `tv-${key}`}));
     const F = (icon, title, cats, o = {}) => ({icon, title, cats, kind: 'objet', clue: 'Ressemble à : {n}', useTo: false, ...o});
     const FAMILIES = {
         flags: F('🚩', 'Drapeaux', {pays: 'Pays', region: 'Régions', ville: 'Villes', historique: 'Historiques', autre: 'Autres drapeaux'},
             {clue: 'Drapeau ressemblant : {n}', useTo: true, shipped: true, guide: 'drapeaux', more: FLAG_PACKS}),
         decorations: F('🎖', 'Décorations et médailles', {ordre: 'Ordres', militaire: 'Décorations militaires', medaille: 'Médailles', ruban: 'Rubans'}, {kind: 'gens', clue: 'Décoration ressemblante : {n}', guide: 'insignes'}),
         processes: F('🖼', 'Procédés et formats photo', {procede: 'Procédés', format: 'Formats'}, {kind: 'support', clue: 'Procédé ressemblant : {n}', guide: 'tirages'}),
-        vehicles: F('🚲', 'Véhicules', {auto: 'Automobiles', moto: 'Motos', avion: 'Avions', train: 'Locomotives', tram: 'Tramways', velo: 'Vélos', attelage: 'Attelages'}, {clue: 'Véhicule ressemblant : {n}', guide: 'vehicules',
-            groups: {voitures: 'auto'}}),
+        vehicles: F('🚲', 'Véhicules', {auto: 'Automobiles', moto: 'Motos', camion: 'Camions', bus: 'Autobus et autocars', tracteur: 'Tracteurs', tram: 'Tramways', velo: 'Vélos',
+            attelage: 'Attelages', train: 'Locomotives', avion: 'Avions', bateau: 'Bateaux et navires'}, {clue: 'Véhicule ressemblant : {n}', guide: 'vehicules',
+            groups: {voitures: 'auto'}, more: VEHICLE_PACKS, moreHint: 'Plus de véhicules, en packs à part (une fois ; ensuite sans Internet) :'}),
         coiffes: F('👒', 'Coiffes et costumes', {coiffe: 'Coiffes et chapeaux', costume: 'Costumes'}, {kind: 'gens'}),
         uniforms: F('🎩', 'Uniformes et grades', {uniforme: 'Uniformes', grade: 'Grades', casque: 'Casques et shakos'}, {kind: 'gens', guide: 'uniformes'}),
         churches: F('⛪', 'Églises, clochers et calvaires', {type: 'Les types', eglise: 'Églises', clocher: 'Clochers', calvaire: 'Calvaires'}, {kind: 'lieu'}),
         buildings: F('🏛', 'Bâtiments de nos villages', {type: 'Les types', lavoir: 'Lavoirs', halle: 'Halles', kiosque: 'Kiosques', phare: 'Phares', moulin: 'Moulins', gare: 'Gares'}, {kind: 'lieu'}),
         tools: F('🔨', 'Outils et machines agricoles', {outil: 'Outils', agricole: 'Machines agricoles'}),
-        household: F('🛋', 'Objets de la maison', {lampe: 'Lampes', poele: 'Poêles', telephone: 'Téléphones', radio: 'Radios', couture: 'Machines à coudre', appareil: 'Appareils photo', cuisine: 'Cuisine'}),
+        household: F('🛋', 'Objets de la maison', {lampe: 'Lampes', poele: 'Poêles', telephone: 'Téléphones', radio: 'Radios', couture: 'Machines à coudre', appareil: 'Appareils photo', cuisine: 'Cuisine',
+            ecrire: 'Machines à écrire', horloge: 'Horloges et pendules'}),
         signs: F('🪧', 'Plaques émaillées', {plaque: 'Plaques émaillées'}, {kind: 'texte', guide: 'plaques'}),
         stamps: F('📮', 'Timbres-poste', {timbre: 'Timbres'}, {kind: 'date', clue: 'Timbre ressemblant : {n}'}),
         arms: F('🛡', 'Blasons', {region: 'Provinces et départements', commune: 'Communes'}, {kind: 'lieu', clue: 'Blason ressemblant : {n}'}),
@@ -77,7 +84,8 @@
     const ALIASES = {drapeaux: 'flags', drapeau: 'flags', decoration: 'decorations', insignes: 'decorations', medailles: 'decorations', vehicules: 'vehicles', vehicule: 'vehicles', transport: 'vehicles', voitures: 'vehicles',
         procedes: 'processes', tirages: 'processes', formats: 'processes', coiffe: 'coiffes', costumes: 'coiffes', uniformes: 'uniforms', militaire: 'uniforms', civils: 'uniforms', grades: 'uniforms',
         objets: 'household', interieur: 'household', maison: 'household', outils: 'tools', agricole: 'tools', batiments: 'buildings', eglises: 'churches', clochers: 'churches', religieux: 'churches',
-        plaques: 'signs', enseignes: 'signs', pub: 'signs', timbres: 'stamps', poste: 'stamps', blasons: 'arms', armoiries: 'arms', insignia: 'uniforms'};
+        plaques: 'signs', enseignes: 'signs', pub: 'signs', timbres: 'stamps', poste: 'stamps', blasons: 'arms', armoiries: 'arms', insignia: 'uniforms',
+        automobiles: 'vehicles', camions: 'vehicles', autobus: 'vehicles', tracteurs: 'vehicles', trains: 'vehicles', locomotives: 'vehicles', avions: 'vehicles', bateaux: 'vehicles'};
     const keyOf = k => (FAMILIES[k] ? k : ALIASES[k] || '');
     const packOf = k => `tv-${keyOf(k)}`;
     /** tous les packs d'une galerie : le sien, et pour 🚩 ceux des parties du monde */
@@ -222,15 +230,19 @@
     function morePacksHtml(key, packs = {}, {attr = 'data-epg-more-packs'} = {}) {
         const fam = FAMILIES[keyOf(key)], gp = ext.grandsPacks; if (!fam?.more?.length) return '';
         const ro = kiosk();
+        // 🚩 « Drapeaux d'Europe de l'Ouest » (m.of) ; 🚲 et les autres : le nom du pack (m.label)
+        const name = m => (m.label ? T(m.label) : T('Drapeaux {of}', {of: T(m.of)}));
+        const offer = (m, s) => (m.label ? (s ? T('Installer : {what} (≈ {s})', {what: T(m.label), s}) : T('Installer : {what}', {what: T(m.label)}))
+            : (s ? T('Installer les drapeaux {of} (≈ {s})', {of: T(m.of), s}) : T('Installer les drapeaux {of}', {of: T(m.of)})));
         const items = fam.more.map(m => {
             const p = packs[m.id];
-            if (p?.installed) return `<span class="epg-pk is-on" data-epg-pk="${esc(m.id)}">📦 ${esc(T('Drapeaux {of}', {of: T(m.of)}))} · ${esc(T('{n} images', {n: Number(p.n || 0).toLocaleString('fr-FR')}))}${p.built ? ` · ${esc(p.built)}` : ''}${!ro && gp?.removeHtml ? ' ' + gp.removeHtml(m.id) : ''}</span>`;
+            if (p?.installed) return `<span class="epg-pk is-on" data-epg-pk="${esc(m.id)}">📦 ${esc(name(m))} · ${esc(T('{n} images', {n: Number(p.n || 0).toLocaleString('fr-FR')}))}${p.built ? ` · ${esc(p.built)}` : ''}${!ro && gp?.removeHtml ? ' ' + gp.removeHtml(m.id) : ''}</span>`;
             if (ro || !gp?.offerHtml) return '';
             const sz = gp.approx?.(m.id) || 0;
-            return `<span class="epg-pk" data-epg-pk="${esc(m.id)}">${gp.offerHtml(m.id, {label: sz && gp.fmtSize ? T('Installer les drapeaux {of} (≈ {s})', {of: T(m.of), s: gp.fmtSize(sz)}) : T('Installer les drapeaux {of}', {of: T(m.of)})})}</span>`;
+            return `<span class="epg-pk" data-epg-pk="${esc(m.id)}">${gp.offerHtml(m.id, {label: offer(m, sz && gp.fmtSize ? gp.fmtSize(sz) : '')})}</span>`;
         }).filter(Boolean);
         if (!items.length) return '';
-        return `<div class="ui-notice epg-more" ${attr}><small class="muted">${esc(T('Tous les drapeaux connus de Wikidata (provinces, comtés, villes, villages), une partie du monde à la fois (une fois ; ensuite sans Internet) :'))}</small><div class="epg-pks">${items.join(' ')}</div></div>`;
+        return `<div class="ui-notice epg-more" ${attr}><small class="muted">${esc(fam.moreHint ? T(fam.moreHint) : T('Tous les drapeaux connus de Wikidata (provinces, comtés, villes, villages), une partie du monde à la fois (une fois ; ensuite sans Internet) :'))}</small><div class="epg-pks">${items.join(' ')}</div></div>`;
     }
     const imgOk = im => (im && /^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,/.test(String(im[0])) ? im : null);
     const commonsPage = f => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(String(f || '').replace(/ /g, '_'))}`;
@@ -473,5 +485,5 @@
         return dg;
     }
 
-    ext.enquetePhotoGalleries = {open, openHub, FAMILIES, KEYS, families: KEYS, ALIASES, keyOf, packOf, packsOf, FLAG_PACKS, morePacksHtml, tone, renderCanvas, load, MODES, MODE_LABEL, ensureFilters, imgStyle, period, countryName, openVersions, commonsPage, yieldNow, _cache: cache}; // MODE_LABEL, ensureFilters, imgStyle, period, countryName : aussi pour les listes de données (app-listes-galeries.js)
+    ext.enquetePhotoGalleries = {open, openHub, FAMILIES, KEYS, families: KEYS, ALIASES, keyOf, packOf, packsOf, FLAG_PACKS, VEHICLE_PACKS, morePacks: () => KEYS.flatMap(k => FAMILIES[k].more || []), morePacksHtml, tone, renderCanvas, load, MODES, MODE_LABEL, ensureFilters, imgStyle, period, countryName, openVersions, commonsPage, yieldNow, _cache: cache}; // MODE_LABEL, ensureFilters, imgStyle, period, countryName : aussi pour les listes de données (app-listes-galeries.js)
 })();

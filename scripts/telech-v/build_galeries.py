@@ -65,6 +65,8 @@ LIC_OK = re.compile(r'^(public domain|pd(\b|-)|cc0|cc[ -]by([ -]sa)?[ -]\d(\.\d)
 LIC_NO = re.compile(r'\b(nc|nd|non-?commercial|no ?derivs?|fair ?use|non-free)\b', re.I)
 
 LABELS = 'SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en,de,es,it". }'
+# les modèles de véhicules : beaucoup ne sont nommés que dans la langue de leur pays (tracteurs Zetor, autobus Ikarus…) ou en « mul »
+LABELS_WIDE = 'SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en,de,es,it,nl,pt,pl,cs,sk,hu,sv,da,fi,ru,ja,mul". }'
 
 
 def q_simple(where, limit=3000, date_from='wdt:P571|wdt:P5204|wdt:P606|wdt:P729', date_to='wdt:P576|wdt:P2669|wdt:P730', place='wdt:P17', cc='wdt:P17/wdt:P297'):
@@ -91,7 +93,7 @@ class TwoStep:
     ENRICH_CHUNK éléments (VALUES), les noms, descriptions et codes pays (le service des noms sur des milliers d'éléments et les
     chemins vers le pays faisaient passer la requête entière près des 60 s du service)"""
     def __init__(self, core, enrich, ccmap=None, drop_iso=False, chunk=0, keep=None, pre=None):
-        self.core, self.enrich = core, enrich   # enrich : avec « {values} » (les wd:Q… du paquet)
+        self.core, self.enrich = core, enrich   # enrich : avec « {values} » (les wd:Q… du paquet) ; ou une liste : les noms, puis des compléments
         self.keep = keep          # keep(réponse) → garder ? (le tri fait ici plutôt que dans le cœur : FILTER sur des dates = 504)
         self.pre = pre            # pre(réponse du cœur) → garder ? (avant les noms : moins de paquets à demander)
         self.chunk = chunk or ENRICH_CHUNK      # éléments par paquet
@@ -105,6 +107,17 @@ ENRICH_CHUNK = 400
 def q_enrich(cc='wdt:P17/wdt:P297', iso=True):
     return ('SELECT ?x ?xLabel ?xDescription ?cc' + (' ?iso' if iso else '') + ' WHERE { VALUES ?x { {values} } OPTIONAL { ?x ' + cc + ' ?cc } '
             + ('OPTIONAL { ?x wdt:P297 ?iso } ' if iso else '') + LABELS + ' }')
+
+
+def q_inst_tree(classes, limit=2000, place='wdt:P17|wdt:P495', cc='wdt:P17/wdt:P297', date_from='wdt:P571|wdt:P580', date_to='wdt:P576|wdt:P582'):
+    """les choses elles-mêmes (instances d'une sorte ou d'une sous-sorte : « coiffe de Plougastel », un shako de musée, une batteuse),
+    en deux temps (TwoStep) : l'arbre des sortes puis les instances avec une image (quelques secondes), puis les noms, le lieu, le pays et
+    les dates par paquets — en une seule requête (chemin « P31/P279* » avec les noms et les dates), le service dépassait 60 s (504)"""
+    vals = ' '.join('wd:' + c for c in classes)
+    core = f'SELECT ?x ?img WHERE {{ hint:Query hint:optimizer "None" . VALUES ?root {{ {vals} }} ?k wdt:P279* ?root . ?x wdt:P31 ?k ; wdt:P18 ?img . }} LIMIT {limit}'
+    enrich = ('SELECT ?x ?xLabel ?xDescription ?place ?placeLabel ?cc ?from ?to WHERE { VALUES ?x { {values} } OPTIONAL { ?x ' + place + ' ?place } '
+              'OPTIONAL { ?x ' + cc + ' ?cc } OPTIONAL { ?x ' + date_from + ' ?from } OPTIONAL { ?x ' + date_to + ' ?to } ' + LABELS + ' }')
+    return TwoStep(core, enrich, chunk=200)
 
 
 def q_instances(classes, extra='', img='wdt:P18', limit=3000, **kw):
@@ -209,8 +222,8 @@ def flag_part_queries(part):
 #   Gardés : ceux dont la première date va jusqu'à 1990, et ceux sans date (sauf quand leur constructeur, P176, est né après 1990 : un
 #   modèle ne peut pas être plus vieux que sa marque) ; « pas avant » = la plus ancienne de ces dates (rien quand il n'y en a pas : rien
 #   d'inventé), « pas après » = fin (P576, P2669 arrêt, P730 retrait, P582). Le lieu montré : le constructeur ; le pays : le sien.
-#   En deux temps (TwoStep) : le cœur (élément, image, première date : ≈ 20 s pour les automobiles) puis les noms, constructeurs, pays et
-#   fin par paquets de 400.
+#   En deux temps (TwoStep) : le cœur (élément, image, première date : 10 à 20 s pour les automobiles) puis, par paquets de 200, les noms,
+#   et en petites requêtes à part le constructeur, le pays, la fin et la naissance du constructeur (ensemble : parfois plus de 60 s).
 #   Mesuré (décembre 2026, éléments avec image ; avant le tri des licences) : automobiles 8 705 (8 856 fichiers), motos 1 910,
 #   camions 686 (+ 554 sortes), autobus 912 (+ 1 090 sortes), tracteurs 609 (+ 159 sortes), tramways 598 (+ 570 sortes), vélos 12 (+ 99
 #   sortes), locomotives datées jusqu'à 1990 2 693, avions 1 769, classes de navires 1 454 (+ 2 072 sortes de bateaux et navires).
@@ -236,16 +249,21 @@ def veh_keep(dated, maker_after):
     return keep
 
 
-def q_models(cls, dated=False, maker_after=True, limit=40000, cc='(wdt:P176/wdt:P17|wdt:P17)/wdt:P297', chunk=400):
+def q_models(cls, dated=False, maker_after=True, limit=40000, cc='wdt:P176/wdt:P17/wdt:P297', chunk=200):
     """les modèles (instances de cls, « modèle d'automobile »…) avec une image, jusqu'en VEH_YEAR, en deux temps (TwoStep, voir plus haut) ;
     dated : seulement ceux qui ont une date (locomotives, avions, navires : sans date, trop de modèles récents).
     Le cœur ne filtre rien (élément, image, dates : quelques secondes) — avec les FILTER sur les dates et le constructeur, le service
     dépassait souvent 60 s (504) ; le tri est fait ensuite (veh_keep), la fin et la date de naissance du constructeur lues avec les noms."""
     # une classe par requête (« VALUES ?k { deux classes } » : plus de 60 s, contre 10 à 20 s pour une seule)
     core = f'SELECT ?x ?img ?from WHERE {{ ?x wdt:P31 wd:{cls} ; wdt:P18 ?img . OPTIONAL {{ ?x {VEH_FROM} ?from }} }} LIMIT {limit}'
-    enrich = ('SELECT ?x ?xLabel ?xDescription ?place ?placeLabel ?cc ?to ?mf WHERE { VALUES ?x { {values} } OPTIONAL { ?x wdt:P176 ?place } '
-              'OPTIONAL { ?x ' + cc + ' ?cc } OPTIONAL { ?x ' + VEH_TO + ' ?to } '
-              + ('OPTIONAL { ?x wdt:P176/wdt:P571 ?mf } ' if maker_after else '') + LABELS + ' }')
+    # en petites requêtes (TwoStep : la première, les noms, est indispensable ; les autres sont des compléments) — ensemble, elles
+    #   dépassaient parfois 60 s sur un paquet (modèles de tramway : le chemin vers le pays, les quatre dates de fin)
+    enrich = ['SELECT ?x ?xLabel ?xDescription WHERE { VALUES ?x { {values} } ' + LABELS_WIDE + ' }',
+              'SELECT ?x ?place ?placeLabel WHERE { VALUES ?x { {values} } ?x wdt:P176 ?place . ' + LABELS_WIDE + ' }',
+              'SELECT ?x ?cc WHERE { VALUES ?x { {values} } ?x ' + cc + ' ?cc . }',
+              'SELECT ?x ?to WHERE { VALUES ?x { {values} } ?x ' + VEH_TO + ' ?to . }']
+    if maker_after:
+        enrich.append('SELECT ?x ?mf WHERE { VALUES ?x { {values} } ?x wdt:P176/wdt:P571 ?mf . }')
     pre = (lambda b: (lambda y: y is not None and y <= VEH_YEAR if dated else y is None or y <= VEH_YEAR)(wm.year(val(b, 'from'))))
     return TwoStep(core, enrich, chunk=chunk, keep=veh_keep(dated, maker_after), pre=pre)
 
@@ -280,23 +298,23 @@ FAMILIES = {
     'vehicles_other': {'title': 'Véhicules d’autrefois : locomotives, avions et bateaux', 'parts': [
         ('train', q_models('Q19832486', dated=True, maker_after=False)),
         ('avion', q_models('Q15056995', dated=True, maker_after=False)),
-        ('bateau', q_models('Q559026', dated=True, maker_after=False, cc='(wdt:P17|wdt:P176/wdt:P17)/wdt:P297')),
+        ('bateau', q_models('Q559026', dated=True, maker_after=False, cc='wdt:P17/wdt:P297')),
         ('bateau', q_simple(f'hint:Query hint:optimizer "None" . VALUES ?root {{ wd:Q35872 wd:Q11446 }} ?x wdt:P279* ?root . ?x wdt:P18 ?img . '
                             f'FILTER NOT EXISTS {{ ?x wdt:P31 wd:Q559026 }} OPTIONAL {{ ?x {VEH_FROM} ?d0 }} FILTER(!BOUND(?d0) || YEAR(?d0) <= {VEH_YEAR})', 3000))]},
     # 👒 + les coiffes et chapeaux eux-mêmes (instances : « coiffe de Plougastel », un bicorne de musée : 715 avec image en décembre 2026)
     #   et les sortes de costumes traditionnels (207)
     'coiffes': {'title': 'Coiffes, chapeaux et costumes', 'parts': [
         ('coiffe', q_classes(['Q14952'], limit=2000)),
-        ('coiffe', q_classes(['Q14952'], depth='wdt:P31/wdt:P279*', limit=2000, place='wdt:P276|wdt:P17|wdt:P495', cc='(wdt:P17|wdt:P495)/wdt:P297')),
+        ('coiffe', q_inst_tree(['Q14952'], limit=2000, place='wdt:P276|wdt:P17|wdt:P495')),
         ('costume', q_instances(['Q3172759'], limit=1000, place='wdt:P276|wdt:P17')),
-        ('costume', q_classes(['Q3172759'], limit=600, place='wdt:P276|wdt:P17|wdt:P495', cc='(wdt:P17|wdt:P495)/wdt:P297'))]},
+        ('costume', q_classes(['Q3172759'], limit=600, place='wdt:P276|wdt:P17|wdt:P495'))]},
     # 🎩 + les casques et shakos eux-mêmes (instances : 278) et les uniformes décrits un à un (39)
     'uniforms': {'title': 'Uniformes et grades', 'parts': [
         ('uniforme', q_classes(['Q1196123'], depth='union', limit=800)),
-        ('uniforme', q_classes(['Q1196123'], depth='wdt:P31/wdt:P279*', limit=400, place='wdt:P17|wdt:P495')),
+        ('uniforme', q_inst_tree(['Q1196123'], limit=400)),
         ('grade', q_instances(['Q56019'], img='wdt:P8766|wdt:P18', limit=3000, place='wdt:P17', date_from='wdt:P571|wdt:P580', date_to='wdt:P576|wdt:P582')),
         ('casque', q_classes(['Q153389', 'Q173603'], limit=400)),
-        ('casque', q_classes(['Q153389', 'Q173603'], depth='wdt:P31/wdt:P279*', limit=800, place='wdt:P17|wdt:P495', cc='(wdt:P17|wdt:P495)/wdt:P297'))]},
+        ('casque', q_inst_tree(['Q153389', 'Q173603'], limit=800))]},
     'churches': {'title': 'Églises, clochers et calvaires', 'parts': [
         ('type', q_simple('VALUES ?x { wd:Q371752 wd:Q2309609 wd:Q200334 wd:Q16970 wd:Q3664270 } ?x wdt:P18 ?img .', 20)),
         ('eglise', q_instances(['Q16970'], '?x wdt:P17 wd:Q142 ; wikibase:sitelinks ?sl . FILTER(?sl >= 3)', limit=3000)),
@@ -311,10 +329,11 @@ FAMILIES = {
         ('moulin', q_instances(['Q38720', 'Q185187'], '?x wdt:P17 wd:Q142 .', limit=1500)),
         ('gare', q_instances(['Q55488'], '?x wdt:P17 wd:Q142 ; wdt:P571 ?d0 . FILTER(YEAR(?d0) < 1950)', limit=1500))]},
     'tools': {'title': 'Outils et machines agricoles', 'parts': [
-        ('outil', q_classes(['Q39546'], depth='wdt:P279/wdt:P279?', limit=2000, in_order=False)),
+        # tous les outils à deux niveaux (2 459 avec une image en décembre 2026 : la limite de 2 000 lignes en coupait)
+        ('outil', q_classes(['Q39546'], depth='wdt:P279/wdt:P279?', limit=4000, in_order=False)),
         ('agricole', q_classes(['Q16000047', 'Q3629395'], limit=1000)),
         # + les machines et outils agricoles décrits un à un (instances : batteuses, faucheuses de musée… 445 en décembre 2026)
-        ('agricole', q_classes(['Q16000047', 'Q3629395'], depth='wdt:P31/wdt:P279*', limit=1200, place='wdt:P176|wdt:P17', cc='(wdt:P17|wdt:P176/wdt:P17)/wdt:P297'))]},
+        ('agricole', q_inst_tree(['Q16000047', 'Q3629395'], limit=1200, place='wdt:P176|wdt:P17', cc='wdt:P17/wdt:P297'))]},
     'household': {'title': 'Objets de la maison', 'parts': [
         ('lampe', q_classes(['Q1138737', 'Q215628'], limit=600)),
         ('poele', q_classes(['Q203789'], limit=300)),
@@ -327,10 +346,10 @@ FAMILIES = {
         ('cuisine', q_classes(['Q154038'], limit=600)),
         # + machines à écrire (sortes et modèles : 58 + 136), horloges et pendules (sortes : 168), radios et machines à coudre décrites une à une
         ('ecrire', q_classes(['Q46335'], limit=300)),
-        ('ecrire', q_classes(['Q46335'], depth='wdt:P31/wdt:P279*', limit=600, place='wdt:P176', cc='wdt:P176/wdt:P17/wdt:P297')),
+        ('ecrire', q_inst_tree(['Q46335'], limit=600, place='wdt:P176', cc='wdt:P176/wdt:P17/wdt:P297', date_from='wdt:P571|wdt:P5204|wdt:P577', date_to='wdt:P576|wdt:P2669')),
         ('horloge', q_classes(['Q376'], limit=600)),
-        ('radio', q_classes(['Q159391'], depth='wdt:P31/wdt:P279*', limit=300, place='wdt:P176', cc='wdt:P176/wdt:P17/wdt:P297')),
-        ('couture', q_classes(['Q49013'], depth='wdt:P31/wdt:P279*', limit=200, place='wdt:P176', cc='wdt:P176/wdt:P17/wdt:P297'))]},
+        ('radio', q_inst_tree(['Q159391'], limit=300, place='wdt:P176', cc='wdt:P176/wdt:P17/wdt:P297', date_from='wdt:P571|wdt:P5204|wdt:P577', date_to='wdt:P576|wdt:P2669')),
+        ('couture', q_inst_tree(['Q49013'], limit=200, place='wdt:P176', cc='wdt:P176/wdt:P17/wdt:P297', date_from='wdt:P571|wdt:P5204|wdt:P577', date_to='wdt:P576|wdt:P2669'))]},
     'signs': {'title': 'Plaques émaillées et enseignes', 'parts': [
         ('plaque', q_simple('{ ?x wdt:P31/wdt:P279* wd:Q3391697 } UNION { ?x wdt:P279+ wd:Q3391697 } ?x wdt:P18 ?img .', 800))]},
     'stamps': {'title': 'Timbres-poste', 'parts': [
@@ -566,13 +585,21 @@ def run_part(key, cat, q):
             LOST['budget'] += len(xs) - i
             log(f'  {key}/{cat} : temps écoulé — {len(xs) - i} éléments sans nom (laissés de côté)')
             break
+        vals = ' '.join('wd:' + x for x in xs[i:i + n])
+        enrich = q.enrich if isinstance(q.enrich, (list, tuple)) else [q.enrich]
         try:
-            part = wm.sparql(q.enrich.replace('{values}', ' '.join('wd:' + x for x in xs[i:i + n])))
+            part = wm.sparql(enrich[0].replace('{values}', vals))
         except Exception as e:  # noqa — un paquet raté : ses éléments seulement sont laissés de côté (le pack est « partiel »)
             lost.update(xs[i:i + n])
             LOST['requete'] += 1
             log(f'  {key}/{cat} : noms {i // n + 1} ratés en {time.time() - t0:.0f} s ({str(e)[-160:]}) — {len(xs[i:i + n])} éléments laissés de côté')
             continue
+        # les compléments (constructeur, pays, fin…) : chacun sa petite requête ; un raté ne coûte que ce complément (rien d'inventé à la place)
+        for extra in enrich[1:]:
+            try:
+                part += wm.sparql(extra.replace('{values}', vals))
+            except Exception as e:  # noqa
+                log(f'  {key}/{cat} : complément du paquet {i // n + 1} raté ({str(e)[-120:]}) — gardé sans lui')
         for b in part:
             m = more.setdefault(b['x']['value'], {})
             for k, v in b.items():

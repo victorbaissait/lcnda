@@ -7,6 +7,8 @@
 # Requêtes polies (scripts/telech-l/wm.py) : une à la fois, une pause entre deux appels au même site, Retry-After respecté,
 # un nom d'outil descriptif ; seulement les API officielles (service de requêtes de Wikidata, API de Commons, vignettes standard).
 # Familles : flags decorations processes vehicles coiffes uniforms churches buildings tools household signs stamps arms
+#   + 🚲 deux packs de véhicules en plus, réunis dans la galerie des véhicules : vehicles_cars (tous les modèles d'automobile jusqu'en
+#   1990, ≈ 8 700 avec une image sur Wikidata en décembre 2026) et vehicles_other (locomotives, avions, bateaux) ;
 #   + tous les drapeaux connus de Wikidata, un pack par partie du monde (installés à part ; l'app les réunit dans 🚩 Drapeaux) :
 #   flags_europe_west flags_europe_north flags_europe_central flags_europe_south flags_europe_east flags_americas flags_asia flags_africa flags_oceania
 # (les drapeaux des pays d'aujourd'hui sont livrés avec l'app : assets/vendor/flag-icons, licence MIT).
@@ -24,7 +26,7 @@ on:
   workflow_dispatch:
     inputs:
       familles:
-        description: 'tout, ou une liste : flags decorations processes vehicles coiffes uniforms churches buildings tools household signs stamps arms flags_europe_west flags_europe_north flags_europe_central flags_europe_south flags_europe_east flags_americas flags_asia flags_africa flags_oceania'
+        description: 'tout, ou une liste : flags decorations processes vehicles vehicles_cars vehicles_other coiffes uniforms churches buildings tools household signs stamps arms flags_europe_west flags_europe_north flags_europe_central flags_europe_south flags_europe_east flags_americas flags_asia flags_africa flags_oceania'
         required: false
         default: 'tout'
 
@@ -46,7 +48,7 @@ jobs:
         env:
           FAMILLES: ${{ github.event.inputs.familles || 'tout' }}
         run: |
-          ALL="flags decorations processes vehicles coiffes uniforms churches buildings tools household signs stamps arms flags_europe_west flags_europe_north flags_europe_central flags_europe_south flags_europe_east flags_americas flags_asia flags_africa flags_oceania"
+          ALL="flags decorations processes vehicles vehicles_cars vehicles_other coiffes uniforms churches buildings tools household signs stamps arms flags_europe_west flags_europe_north flags_europe_central flags_europe_south flags_europe_east flags_americas flags_asia flags_africa flags_oceania"
           case "$FAMILLES" in *[!a-z_\ ]*) echo "familles refusées : $FAMILLES"; exit 1;; esac
           [ -z "${FAMILLES// /}" ] || [ "$FAMILLES" = tout ] && FAMILLES="$ALL"
           L=""
@@ -66,7 +68,7 @@ jobs:
       max-parallel: 2
       matrix:
         # liste fixe (une liste calculée au démarrage a fait refuser le fichier) : les familles non demandées s'arrêtent tout de suite
-        famille: [flags, decorations, processes, vehicles, coiffes, uniforms, churches, buildings, tools, household, signs, stamps, arms,
+        famille: [flags, decorations, processes, vehicles, vehicles_cars, vehicles_other, coiffes, uniforms, churches, buildings, tools, household, signs, stamps, arms,
                   flags_europe_west, flags_europe_north, flags_europe_central, flags_europe_south, flags_europe_east, flags_americas, flags_asia, flags_africa, flags_oceania]
     env:
       PYTHONUNBUFFERED: '1'

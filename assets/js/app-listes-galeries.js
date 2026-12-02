@@ -117,11 +117,11 @@
         }
         const ps = packState[k] || {}, gp = GP(), id = G()?.packOf?.(k) || '';
         const packBox = box.querySelector('[data-ldg-pack]');
-        const more = isFlags(k) && G()?.morePacksHtml ? G().morePacksHtml(k, ps.packs || {}, {attr: 'data-ldg-more'}) : '';
+        const more = G()?.morePacksHtml ? G().morePacksHtml(k, ps.packs || {}, {attr: 'data-ldg-more'}) : ''; // 🚩 les parties du monde, 🚲 automobiles et trains, avions, bateaux
         if (isFlags(k)) packBox.innerHTML = (ps.installed
             ? `<p class="ldg-pack muted" data-ldg-installed>📦 ${esc(T('Pack installé'))} · ${esc(T('{n} images', {n: Number(ps.n || 0).toLocaleString('fr-FR')}))}${ps.built ? ` · ${esc(ps.built)}` : ''}${!kiosk() && gp?.removeHtml ? ' ' + gp.removeHtml(id) : ''}</p>`
             : `<div class="ui-notice ldg-pack" data-ldg-offer>${esc(T('Les drapeaux des pays d’aujourd’hui sont déjà là. Pour les régions, les villes et les drapeaux d’autrefois, installe le pack (une fois ; ensuite sans Internet).'))} ${kiosk() ? `<span class="muted">${esc(T('Mode consultation : rien ne s’installe.'))}</span>` : (gp?.offerHtml?.(id, {label: T('Installer les drapeaux des régions, villes et d’autrefois')}) || '')}</div>`) + more;
-        else packBox.innerHTML = ps.installed ? `<p class="ldg-pack muted" data-ldg-installed>📦 ${esc(T('Pack installé'))} · ${esc(T('{n} images', {n: Number(ps.n || 0).toLocaleString('fr-FR')}))}${ps.built ? ` · ${esc(ps.built)}` : ''}${!kiosk() && gp?.removeHtml ? ' ' + gp.removeHtml(id) : ''}</p>` : '';
+        else packBox.innerHTML = ps.installed ? `<p class="ldg-pack muted" data-ldg-installed>📦 ${esc(T('Pack installé'))} · ${esc(T('{n} images', {n: Number(ps.n || 0).toLocaleString('fr-FR')}))}${ps.built ? ` · ${esc(ps.built)}` : ''}${!kiosk() && gp?.removeHtml ? ' ' + gp.removeHtml(id) : ''}</p>${more}` : more;
         box.querySelector('[data-ldg-cred]').innerHTML = `${esc(isFlags(k) ? T('Drapeaux des pays : flag-icons (licence MIT).') : '')} ${esc(T('Données Wikidata (CC0), images Wikimedia Commons : licence et auteur sous chaque image.'))} ${isFlags(k) ? link('https://github.com/lipis/flag-icons/blob/main/LICENSE', 'flag-icons (MIT)') : ''} ${link('https://www.wikidata.org/wiki/Wikidata:Copyright', 'Wikidata (CC0)')}`;
         // 🔎 au bout de chaque ligne, à côté de 📎 et 🧺
         const rowsNow = E().page?.()?.rows?.() || [];

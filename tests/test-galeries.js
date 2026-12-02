@@ -93,7 +93,15 @@ async function browserPart(out) {
     fs.writeFileSync(path.join(gpDir, 'tv-flags.json.gz'), pack);
     const am = zlib.gzipSync(Buffer.from(JSON.stringify(americasPack())));
     fs.writeFileSync(path.join(gpDir, 'tv-flags_americas.json.gz'), am);
-    fs.writeFileSync(path.join(gpDir, 'telech-v-manifest.json'), JSON.stringify({ version: '2026-11-28', packs: { 'tv-flags': { name: 'tv-flags.json.gz', size: pack.length,
+    // 🚲 tv-vehicles_cars (inventé) : deux modèles d'automobile, l'un daté, l'autre non (rien d'inventé : pas de « pas avant »)
+    const cars = zlib.gzipSync(Buffer.from(JSON.stringify({ source: 'essai', licence: 'CC0 + Commons', url: 'https://www.wikidata.org/wiki/Wikidata:Copyright', built: '2026-12-02', family: 'vehicles_cars',
+        cols: ['q', 'nom', 'cat', 'de', 'a', 'lieu', 'pays', 'fichier', 'desc', 'iso', 'periodes'],
+        rows: [['Q900301', 'Valombre Torpédo 12 CV', 'auto', 1925, 1931, 'Automobiles Valombre', 'fr', 'Valombre Torpedo.svg', 'modèle d’automobile inventé', '', []],
+            ['Q900302', 'Brumecourt Cabriolet', 'auto', null, null, 'Brumecourt Motors', 'be', 'Brumecourt Cabriolet.svg', '', '', []]],
+        imgs: { 'Valombre Torpedo.svg': [svg('#222222', '#cc0000'), 'CC0', 'Photographe fictif', ''], 'Brumecourt Cabriolet.svg': [svg('#336699', '#eeeeee'), 'Public domain', 'Photographe fictif', ''] }, cats: { auto: 2 }, skipped: {} })));
+    fs.writeFileSync(path.join(gpDir, 'tv-vehicles_cars.json.gz'), cars);
+    fs.writeFileSync(path.join(gpDir, 'telech-v-manifest.json'), JSON.stringify({ version: '2026-11-28', packs: { 'tv-vehicles_cars': { name: 'tv-vehicles_cars.json.gz', size: cars.length,
+        sha256: crypto.createHash('sha256').update(cars).digest('hex'), built: '2026-12-02', rows: 2, licence: 'CC0 + Commons', source: 'essai' }, 'tv-flags': { name: 'tv-flags.json.gz', size: pack.length,
         sha256: crypto.createHash('sha256').update(pack).digest('hex'), built: '2026-11-28', rows: 4, licence: 'CC0 + Commons', source: 'essai' },
         'tv-flags_americas': { name: 'tv-flags_americas.json.gz', size: am.length, sha256: crypto.createHash('sha256').update(am).digest('hex'), built: '2026-11-29', rows: 3, licence: 'CC0 + Commons', source: 'essai' } } }));
     const env = { ...process.env, GENEALOGY_DATA_DIR: dir, GENEALOGY_MEDIA_DIR: path.join(dir, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4', GENEALOGY_TEST: '1', LCNDA_TEST_GP_DIR: gpDir };
@@ -229,6 +237,18 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
         const got2 = await p.evaluate(id => window.LCNDA_APP.api('ep', { op: 'get', id }), q.id);
         out.vClue = got2.inquiry.clues.map(c => [c.text, c.certainty, c.date_from, c.date_to]).find(c => /Brumecourt/.test(c[0])) || null;
 
+        /* 🚲 les véhicules : deux packs en plus (automobiles ; locomotives, avions, bateaux), une offre chacun ; installer les automobiles → la galerie les montre */
+        await p.evaluate(() => window.LCNDA_EXT.enquetePhotoGalleries.open('vehicles', { api: window.LCNDA_EXT.enquetePhoto.current.api() }));
+        await p.waitForSelector(`${G} [data-epg-more-packs]`); await sleep(200);
+        out.veBefore = await p.evaluate(g => { const box = document.querySelector(`${g} [data-epg-more-packs]`);
+            return { ids: [...box.querySelectorAll('[data-gp-install]')].map(b => b.dataset.gpInstall), labels: [...box.querySelectorAll('[data-gp-install]')].map(b => b.textContent.trim()), hint: box.querySelector('small')?.textContent || '' }; }, G);
+        await p.click(`${G} [data-gp-install="tv-vehicles_cars"]`);
+        await p.waitForSelector(`${G} [data-epg-pk="tv-vehicles_cars"].is-on`, { timeout: 30000 });
+        await p.waitForSelector(`${G} [data-epg-it]`); await sleep(200);
+        out.veAfter = await p.evaluate(g => { const d = document.querySelector(g); return { on: d.querySelector('[data-epg-pk="tv-vehicles_cars"]').textContent, names: [...d.querySelectorAll('.epg-name')].map(b => b.textContent),
+            whens: [...d.querySelectorAll('[data-epg-it]')].map(c => c.querySelector('.epg-when')?.textContent || ''), cats: [...d.querySelectorAll('[data-epg-cat]')].map(b => b.textContent.trim()) }; }, G);
+        await p.evaluate(() => document.querySelectorAll('dialog[data-epg]').forEach(d => d.close()));
+
         /* 🚩 les packs des parties du monde : une offre chacun ; installer tv-flags_americas → ses lignes, sans doublon ; continent et pays */
         await p.evaluate(() => window.LCNDA_EXT.enquetePhotoGalleries.open('flags', { api: window.LCNDA_EXT.enquetePhoto.current.api() }));
         await p.waitForSelector(`${G} [data-epg-it]`); await sleep(200);
@@ -325,8 +345,11 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
         const py = spawnSync('python3', ['-I', '-c', 'import sys,json; sys.path.insert(0, "scripts/telech-v"); import build_galeries as b; print(json.dumps({"keys": list(b.FAMILIES), "ok": [b.lic_ok(x) for x in ["Public domain", "CC0", "CC BY 4.0", "CC BY-SA 3.0", "CC BY-SA 3.0 de", "PD-old", "CC BY-NC 2.0", "CC BY-NC-SA 4.0", "CC BY-ND 4.0", "GFDL", "Fair use", "All rights reserved", ""]]}))'], { cwd: appRoot, encoding: 'utf8' });
         assert.equal(py.status, 0, py.stderr);
         const j = JSON.parse(py.stdout);
-        // le fabricant : les familles de la galerie + un pack par partie du monde pour 🚩 (FLAG_PACKS) ; le workflow : les mêmes (matrice et liste admise)
-        assert.deepEqual([...j.keys].sort(), [...G.KEYS, ...G.FLAG_PACKS.map(m => m.key)].sort());
+        // le fabricant : les familles de la galerie + les packs en plus (🚩 un par partie du monde : FLAG_PACKS ; 🚲 automobiles, trains-avions-bateaux :
+        //   VEHICLE_PACKS) ; le workflow : les mêmes (matrice et liste admise)
+        const morePacks = G.KEYS.flatMap(k => G.FAMILIES[k].more || []);
+        assert.deepEqual(morePacks.map(m => m.key).sort(), [...G.FLAG_PACKS, ...G.VEHICLE_PACKS].map(m => m.key).sort(), 'seuls les drapeaux et les véhicules ont des packs en plus');
+        assert.deepEqual([...j.keys].sort(), [...G.KEYS, ...morePacks.map(m => m.key)].sort());
         assert.ok(G.FLAG_PACKS.length >= 5 && G.FLAG_PACKS.every(m => /^flags_[a-z]+(_[a-z]+)?$/.test(m.key) && m.id === 'tv-' + m.key), JSON.stringify(G.FLAG_PACKS));
         assert.deepEqual(G.packsOf('drapeaux'), ['tv-flags', ...G.FLAG_PACKS.map(m => m.id)]); assert.deepEqual(G.packsOf('arms'), ['tv-arms']);
         const wf = spawnSync('python3', ['-I', '-c', 'import yaml,json; d=yaml.safe_load(open(".github/workflows/telech-v.yml")); print(json.dumps({"m": d["jobs"]["galerie"]["strategy"]["matrix"]["famille"], "p": d["jobs"]["galerie"]["strategy"]["max-parallel"], "run": d["jobs"]["plan"]["steps"][0]["run"]}))'], { cwd: appRoot, encoding: 'utf8' });
@@ -336,6 +359,32 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
         assert.match(w.run, /\[!a-z_\\ \]/, 'le tiret bas est admis dans la liste des familles');
         assert.deepEqual(j.ok, [true, true, true, true, true, true, false, false, false, false, false, false, false]);
         assert.equal(G.packOf('drapeaux'), 'tv-flags'); assert.equal(G.packOf('insignes'), 'tv-decorations'); assert.equal(G.keyOf('inconnu'), '');
+    });
+    t('🚲 les véhicules : trois packs (route, automobiles, trains-avions-bateaux), chaque sorte du fabricant a son nom dans la galerie, noms et tailles des packs connus', () => {
+        assert.deepEqual(G.packsOf('vehicules'), ['tv-vehicles', 'tv-vehicles_cars', 'tv-vehicles_other']); assert.deepEqual(G.packsOf('automobiles'), G.packsOf('vehicles'));
+        assert.ok(G.VEHICLE_PACKS.every(m => /^vehicles_[a-z]{2,8}$/.test(m.key) && m.id === 'tv-' + m.key && m.label && /^tv-[a-z]+(_[a-z]{2,8}){0,2}$/.test(m.id)), JSON.stringify(G.VEHICLE_PACKS));
+        const py = spawnSync('python3', ['-I', '-c', 'import sys,json; sys.path.insert(0, "scripts/telech-v"); import build_galeries as b; print(json.dumps({k: sorted({c for c, _ in v["parts"]}) for k, v in b.FAMILIES.items() if not k.startswith("flags")}))'], { cwd: appRoot, encoding: 'utf8' });
+        assert.equal(py.status, 0, py.stderr);
+        const cats = JSON.parse(py.stdout);
+        // chaque sorte fabriquée a un nom dans sa galerie (un pack en plus : dans la galerie qui le réunit)
+        const famOf = k => G.KEYS.find(f => f === k || (G.FAMILIES[f].more || []).some(m => m.key === k));
+        for (const [k, list] of Object.entries(cats)) { const f = famOf(k); assert.ok(f, k); for (const c of list) assert.ok(G.FAMILIES[f].cats[c], `${k} : sorte « ${c} » sans nom dans la galerie ${f}`); }
+        assert.deepEqual(cats.vehicles_cars, ['auto']); assert.deepEqual(cats.vehicles_other, ['avion', 'bateau', 'train']);
+        for (const c of ['moto', 'camion', 'bus', 'tracteur', 'tram', 'velo', 'attelage']) assert.ok(cats.vehicles.includes(c), c);
+        assert.ok(!cats.vehicles.includes('auto'), 'les automobiles sont dans leur pack');
+        for (const c of ['ecrire', 'horloge', 'appareil']) assert.ok(cats.household.includes(c), c);
+        // le fabricant : les modèles jusqu'en 1990, triés après coup (rien d'inventé : sans date, pas de « pas avant »)
+        const k2 = spawnSync('python3', ['-I', '-c', 'import sys,json; sys.path.insert(0, "scripts/telech-v"); import build_galeries as b; q = b.FAMILIES["vehicles_cars"]["parts"][0][1]; o = b.FAMILIES["vehicles_other"]["parts"][0][1]; ' +
+            'B = lambda **kw: {k: {"value": v} for k, v in kw.items()}; ' +
+            'print(json.dumps([q.keep(B(**{"from": "1955-01-01T00:00:00Z"})), q.keep(B(**{"from": "1995-01-01T00:00:00Z"})), q.keep(B()), q.keep(B(mf="2003-01-01T00:00:00Z")), q.keep(B(mf="1810-01-01T00:00:00Z")), o.keep(B()), o.keep(B(**{"from": "1930-01-01T00:00:00Z"})), q.pre(B(**{"from": "1999-01-01T00:00:00Z"})), "LIMIT" in q.core and "FILTER" not in q.core]))'], { cwd: appRoot, encoding: 'utf8' });
+        assert.equal(k2.status, 0, k2.stderr);
+        assert.deepEqual(JSON.parse(k2.stdout), [true, false, true, false, true, false, true, false, true]);
+        // les noms et les tailles des packs (📦 grands packs)
+        const gp = fs.readFileSync(path.join(appRoot, 'assets/js/app-grands-packs.js'), 'utf8');
+        for (const m of G.VEHICLE_PACKS) { assert.ok(gp.includes(`'${m.id}': '`), `nom de ${m.id}`); assert.match(gp, new RegExp(`'${m.id}': \\d`), `taille de ${m.id}`); }
+        const GP = require('../scripts/grands-packs.js');
+        for (const m of G.VEHICLE_PACKS) assert.equal(GP.isBig('v', `${m.id}.json.gz`, 10), true, m.id);
+        assert.match(fs.readFileSync(path.join(appRoot, 'lib/grands_packs_route.php'), 'utf8'), /GP_ID_RE = '\/\^t\[klv\]-\[a-z\]\+\(_\[a-z\]\{2,8\}\)\{0,2\}\$\/'/, 'le même motif côté serveur');
     });
     t('les packs du lot V ne sont jamais livrés : scripts/grands-packs.js les range tous dans la version ; les drapeaux des pays sont livrés (MIT, LICENSE lue)', () => {
         const GP = require('../scripts/grands-packs.js');
@@ -435,6 +484,15 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
         b('🕘 390 px, sombre : la frise ne déborde pas (France, Brumecourt) ; mode consultation : la frise se lit, sans ＋ Indice', () => {
             for (const n of out.narrowTl) { assert.equal(n.page, true); assert.equal(n.dlg, true, JSON.stringify(n)); assert.deepEqual(n.bad, []); }
             assert.equal(out.narrowTl.length, 2); assert.equal(out.kioskTl.n, 3); assert.equal(out.kioskTl.clue, false);
+        });
+        b('🚲 véhicules : une offre par pack en plus (automobiles, locomotives-avions-bateaux) ; les automobiles installées rejoignent la galerie, datées seulement quand Wikidata le dit', () => {
+            assert.deepEqual(out.veBefore.ids, ['tv-vehicles_cars', 'tv-vehicles_other']);
+            assert.ok(out.veBefore.labels.includes('📦 Installer : Automobiles (modèles jusqu’en 1990) (≈ 47 Mo)'), out.veBefore.labels.join(' | '));
+            assert.ok(out.veBefore.labels.some(l => /^📦 Installer : Locomotives, avions et bateaux \(≈ \d+ Mo\)$/.test(l)), out.veBefore.labels.join(' | '));
+            assert.match(out.veBefore.hint, /Plus de véhicules/);
+            assert.match(out.veAfter.on, /Automobiles \(modèles jusqu’en 1990\) · 2 images/);
+            assert.deepEqual([...out.veAfter.names].sort(), ['Brumecourt Cabriolet', 'Valombre Torpédo 12 CV']);
+            assert.ok(out.veAfter.whens.includes('1925–1931') && out.veAfter.whens.includes(''), out.veAfter.whens.join(','));
         });
         b('🚩 packs des parties du monde : une offre chacun (« 📦 Installer les drapeaux des Amériques (≈ 54 Mo) »…) ; tv-flags_americas installé → ses lignes, sans doublon, continent et pays ; la frise trouve l’image d’une ancienne version de la France dans ce pack', () => {
             const ids = loadModule().FLAG_PACKS.map(m => m.id);
