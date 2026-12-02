@@ -1181,6 +1181,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-carte-couleurs', 'genealogie-recherche-icones', 'genealogie-recherche-boutons', // 🎨 couleurs des cartes ; 🔎 icônes et boutons de la Recherche
         'genealogie-arbre-dit', // 🌳 Ce que dit l’arbre (app-lot-o-arbre.js)
         'genealogie-diagram-grilles', // 🔲 Carte en grille : « Ma propre grille » (heritage-diagram-cartes-plus3.js)
+        'genealogie-diagram-ensembles', // ⭐ Favoris et ensembles de la galerie des diagrammes, ordre et onglets (heritage-diagram-ensembles.js)
         'genealogie-diagram-mesures', // 💾 « Ce qu’on compte » : mes données enregistrées (mesure, critères, séries, calculs ; heritage-diagram-options.js)
         'genealogie-dashboard-blocks',
         'genealogie-animal-blocks', // 🗂 blocs et sections des fiches des animaux

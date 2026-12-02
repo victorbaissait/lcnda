@@ -161,6 +161,7 @@
             try { onChange?.({...cur}); } catch (e) { console.error(e); }
         };
         const syncFoot = () => { const u = pop.querySelector('[data-cadre-undo]'); if (u) u.disabled = !hist.length; const r = pop.querySelector('[data-cadre-reset]'); if (r) r.disabled = isEmpty(cur); };
+        let viaAll = false; // « Pour tous les blocs » : l'écran fait son propre « ↶ Annuler » (onClose dit « rien de changé »)
         let dragFrom = null; // le style d'avant un glissé de curseur (une seule entrée d'↶ par glissé)
         pop.addEventListener('input', e => {
             const r = e.target.closest('[data-cadre-range], [data-cadre-num]'); if (!r) return;
@@ -186,7 +187,7 @@
             if (b.matches('[data-cadre-set]')) { const k = b.dataset.cadreSet, v = b.dataset.v; if (v === '') { const {[k]: _, ...rest} = cur; commit(rest); } else commit({...cur, [k]: k === 'bw' || k === 'br' ? Number(v) : v}); return; }
             if (b.matches('[data-cadre-undo]')) { if (!hist.length) return; cur = hist.pop(); draw(); try { onChange?.({...cur}); } catch (err) { console.error(err); } return; }
             if (b.matches('[data-cadre-reset]')) { commit({}); return; }
-            if (b.matches('[data-cadre-all]')) { const s = {...cur}; close(); try { all(s); } catch (err) { console.error(err); } return; }
+            if (b.matches('[data-cadre-all]')) { const s = {...cur}; viaAll = true; close(); try { all(s); } catch (err) { console.error(err); } return; }
             if (b.matches('[data-cadre-other]')) {
                 const UI = window.LCNDA_UI || {};
                 const now = cur.bc && cur.bc.startsWith('#') ? cur.bc : '#055dff';
@@ -214,7 +215,7 @@
             if (!pop.isConnected) return;
             pop.remove(); document.removeEventListener('pointerdown', outside, true); window.removeEventListener('resize', place);
             if (open?.el === pop) open = null;
-            try { onClose?.({...cur}, JSON.stringify(cur) !== JSON.stringify(start)); } catch (e) { console.error(e); }
+            try { onClose?.({...cur}, !viaAll && JSON.stringify(cur) !== JSON.stringify(start)); } catch (e) { console.error(e); }
             try { anchor?.focus?.({preventScroll: true}); } catch (_) {}
         }
         draw();

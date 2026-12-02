@@ -76,7 +76,7 @@
     function cleanSections(v) {
         if (!Array.isArray(v)) return null;
         const seen = new Set(), out = [];
-        v.forEach(s => { if (!isObj(s)) return; const id = String(s.id || ''); if (!/^s_[a-z0-9_]{1,40}$/.test(id) || seen.has(id)) return; seen.add(id); out.push({id, name: cleanText(s.name, 60) || 'Section', icon: cleanText(s.icon, 8), hidden: !!s.hidden, folded: !!s.folded}); });
+        v.forEach(s => { if (!isObj(s)) return; const id = String(s.id || ''); if (!/^s_[a-z0-9_]{1,40}$/.test(id) || seen.has(id)) return; seen.add(id); out.push({id, name: cleanText(s.name, 60) || 'Section', icon: cleanText(s.icon, 8), hidden: !!s.hidden, folded: !!s.folded, ...(s.frame ? {frame: true} : {})}); }); // frame : 🖌 « Cadre autour de la section »
         return out.slice(0, 40);
     }
     function cleanAssign(v, ids) { const out = {}; if (isObj(v)) Object.entries(v).forEach(([k, s]) => { if (/^[a-z0-9_]{1,60}$/i.test(k) && ids.has(String(s))) out[k] = String(s); }); return out; }
@@ -92,6 +92,8 @@
         return {sections: [...opened.map(id => byId[id]), ...sections.filter(s => !opened.includes(s.id))], assign};
     }
     const ANIMALS = () => A().ANIMAL_BLOCKS || [];
+    /** 🖌 les cadres (heritage-cadres.js) : {bloc: style, __all: tous les blocs, 'sec:<id>': le cadre autour d'une section} */
+    function cleanCadres(v) { const out = {}, C = ext.cadres; if (!isObj(v) || !C) return out; Object.entries(v).forEach(([k, st]) => { if (!/^(__all|sec:s_[a-z0-9_]{1,40}|[a-z0-9_]{1,60})$/i.test(k)) return; const c = C.clean(st); if (Object.keys(c).length) out[k] = c; }); return out; }
     const exceptionKey = pid => `genealogie-person-blocks-${Number(pid)}`;
     const hasException = pid => { try { return !!Number(pid) && localStorage.getItem(exceptionKey(pid)) !== null; } catch (_) { return false; } };
     const ownSections = pid => { const v = lsGet(exceptionKey(pid), null); return isObj(v) && Array.isArray(v.sections); };
@@ -107,7 +109,7 @@
         if (sections) assign = cleanAssign(src.assign, new Set(sections.map(x => x.id)));
         else { const d = derive(secKind, secKind === kind ? order : src.order.filter(k => !ANIMALS().includes(k))); sections = d.sections; assign = d.assign; derived = true; }
         if (secKind !== kind) { const first = sections[0]?.id; order.forEach(k => { if (!assign[k] && first) assign[k] = first; }); } // les blocs propres aux animaux : dans la première section des personnes
-        return {kind, personId: Number(personId) || 0, secKind, order, hidden: [...(s.hidden || [])], widths: {...(s.widths || {})}, hideEmptyIdentity: !!s.hideEmptyIdentity, sections, assign, derived};
+        return {kind, personId: Number(personId) || 0, secKind, order, hidden: [...(s.hidden || [])], widths: {...(s.widths || {})}, hideEmptyIdentity: !!s.hideEmptyIdentity, sections, assign, derived, cadres: cleanCadres(s.cadres)};
     }
     function groups(m) {
         const ids = new Set(m.sections.map(x => x.id));
@@ -119,12 +121,12 @@
         const fullOrder = (kind, order) => { if (kind !== 'human') return order; const prev = (A().personBlockSettings?.(m.personId, 'human')?.order || []); const animals = prev.filter(k => ANIMALS().includes(k)); return [...order, ...animals.filter(k => !order.includes(k))]; };
         if (m.personId) {
             const cur = lsGet(exceptionKey(m.personId), {}) || {};
-            lsSet(exceptionKey(m.personId), {...(isObj(cur) ? cur : {}), order: fullOrder(m.kind, m.order), hidden, widths, hideEmptyIdentity: !!m.hideEmptyIdentity, sections, assign});
+            lsSet(exceptionKey(m.personId), {...(isObj(cur) ? cur : {}), order: fullOrder(m.kind, m.order), hidden, widths, hideEmptyIdentity: !!m.hideEmptyIdentity, sections, assign, ...(ext.cadres && m.cadres ? {cadres: cleanCadres(m.cadres)} : {})});
             return;
         }
         const key = A().blockBaseKey ? A().blockBaseKey(m.kind) : (m.kind === 'animal' ? 'genealogie-animal-blocks' : 'genealogie-person-blocks');
         const cur = lsGet(key, {}) || {};
-        const next = {...(isObj(cur) ? cur : {}), order: fullOrder(m.kind, m.order), hidden, widths, hideEmptyIdentity: !!m.hideEmptyIdentity};
+        const next = {...(isObj(cur) ? cur : {}), order: fullOrder(m.kind, m.order), hidden, widths, hideEmptyIdentity: !!m.hideEmptyIdentity, ...(ext.cadres && m.cadres ? {cadres: cleanCadres(m.cadres)} : {})};
         if (m.secKind === m.kind) { next.sections = sections; next.assign = assign; }
         lsSet(key, next);
         if (m.secKind !== m.kind) { // les animaux prennent les sections des personnes : on les range là
@@ -184,7 +186,8 @@
         const one = (key, index) => {
             try {
                 const block = renderers[key](index);
-                return block ? A().applyBlockWidth(String(block).replace(/<section( hidden)? class="card/, (x, h) => `<section data-pblock="${esc(key)}"${h || ''} class="card`), m.widths?.[key]) : ''; // (aussi un bloc caché tant qu'il est vide)
+                const cd = ext.cadres ? ext.cadres.attrs(ext.cadres.merge(m.cadres.__all, m.cadres[key])) : {cls: '', css: ''}; // 🖌 tous les blocs, puis celui-ci
+                return block ? A().applyBlockWidth(String(block).replace(/<section( hidden)? class="card/, (x, h) => `<section data-pblock="${esc(key)}"${h || ''}${cd.css ? ` style="${cd.css}"` : ''} class="${cd.cls ? `${cd.cls} ` : ''}card`), m.widths?.[key]) : ''; // (aussi un bloc caché tant qu'il est vide)
             } catch (error) {
                 console.error(`Erreur dans le bloc personne "${key}"`, error);
                 const label = defaults.find(row => row[0] === key)?.[1] || key;
@@ -210,8 +213,9 @@
         const secHtml = (x, i) => {
             const folded = !tabs && isFolded(kind, x.sec, i, o), empty = !x.items.length, hide = tabs && active !== '__all' && active !== x.sec.id;
             const num = o.nums ? `<span class="fsec-num">${esc(numText(x.no, o.numW))}</span>` : '';
-            return `<section class="fsec${empty ? ' is-empty' : ''}${folded ? ' is-folded' : ''}" data-fsec="${esc(x.sec.id)}"${hide ? ' hidden' : ''}>
-                <header class="fsec-head"><button type="button" class="fsec-toggle" data-fsec-fold aria-expanded="${!folded}"${o.fold && !tabs ? '' : ' disabled'}>${num}${x.sec.icon ? `<span class="fsec-ic" aria-hidden="true">${esc(x.sec.icon)}</span>` : ''}<span class="fsec-name">${esc(x.sec.name)}</span><span class="fsec-meta">· ${empty ? 'vide' : esc(plural(x.items.length, 'bloc'))}</span></button>
+            const fr = x.sec.frame && ext.cadres ? ext.cadres.attrs(m.cadres[`sec:${x.sec.id}`]) : null; // 🖌 « Cadre autour de la section : oui »
+            return `<section class="fsec${empty ? ' is-empty' : ''}${folded ? ' is-folded' : ''}${fr ? ` cadre-box is-framed ${fr.cls}` : ''}" data-fsec="${esc(x.sec.id)}"${hide ? ' hidden' : ''}${fr && fr.css ? ` style="${fr.css}"` : ''}>
+                <header class="fsec-head${fr ? ' cadre-head' : ''}"><button type="button" class="fsec-toggle" data-fsec-fold aria-expanded="${!folded}"${o.fold && !tabs ? '' : ' disabled'}>${num}${x.sec.icon ? `<span class="fsec-ic" aria-hidden="true">${esc(x.sec.icon)}</span>` : ''}<span class="fsec-name">${esc(x.sec.name)}</span><span class="fsec-meta">· ${empty ? 'vide' : esc(plural(x.items.length, 'bloc'))}</span></button>
                 <span class="fsec-tools">${ro ? '' : `<button type="button" class="icon-button small fsec-more" data-fsec-more title="Plus d’actions sur la section" aria-label="${i18n('Plus d’actions sur la section « {name} »', {name: esc(tn(x.sec.name))})}">⋯</button>`}${o.fold && !tabs ? `<span class="fsec-chev" aria-hidden="true">▾</span>` : ''}</span></header>
                 <div class="card-grid fsec-body"${folded ? ' hidden' : ''}>${x.items.join('') || (A().empty ? A().empty('Rien dans cette section pour l’instant.', {icon: x.sec.icon || '📭'}) : '')}</div></section>`;
         };
