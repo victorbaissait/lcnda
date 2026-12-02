@@ -499,6 +499,8 @@
         FAMS.slice(1).forEach(([f]) => {
             const own = S[f] || {}, eff = {...own};
             if (!('br' in own) && !own.rc) { if (all.rc) eff.rc = all.rc; else if ('br' in all) eff.br = all.br; }
+            if (!('bw' in own) && 'bw' in all) eff.bw = all.bw; // l'épaisseur et le style de « Tous les cadres » aussi sur les cadres qui ne prennent pas l'encre (champs…)
+            if (!own.bs && all.bs) eff.bs = all.bs;
             const put = (p, v) => { root.classList.add(`lc-cf-${f}-${p}`); root.style.setProperty(`--lc-cf-${f}-${p}`, v); appSet.add(`--lc-cf-${f}-${p}`); };
             if ('bw' in eff) put('bw', `${eff.bw}px`);
             if (eff.bs) put('bs', eff.bs);

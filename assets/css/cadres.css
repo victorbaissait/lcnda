@@ -128,11 +128,11 @@ body.is-kiosk [data-cadre-block] { display: none !important; }
 
 /* ── 🖌 Cadres de l'app (Réglages → Apparence) : chaque famille, posée sur <html> (lc-cf-<famille>-<réglage>), sans poids :
  *    le 🖌 d'un bloc (has-cadre-*) passe toujours devant ── */
-:where(:root.lc-cf-card-bw) :where(.card, .cadre-box, .maintenance-panel) { border-width: var(--lc-cf-card-bw) !important; }
-:where(:root.lc-cf-card-bs) :where(.card, .cadre-box, .maintenance-panel) { border-style: var(--lc-cf-card-bs) !important; }
-:where(:root.lc-cf-card-bc) :where(.card, .cadre-box, .maintenance-panel) { border-color: var(--lc-cf-card-bc) !important; }
-:where(:root.lc-cf-card-r) :where(.card, .cadre-box, .maintenance-panel) { border-radius: var(--lc-cf-card-r) !important; }
-:where(:root.lc-cf-card-sh) :where(.card, .cadre-box, .maintenance-panel) { box-shadow: var(--lc-cf-card-sh) !important; }
+:where(:root.lc-cf-card-bw) :where(.card, .cadre-box, .maintenance-panel, .investigation-card) { border-width: var(--lc-cf-card-bw) !important; }
+:where(:root.lc-cf-card-bs) :where(.card, .cadre-box, .maintenance-panel, .investigation-card) { border-style: var(--lc-cf-card-bs) !important; }
+:where(:root.lc-cf-card-bc) :where(.card, .cadre-box, .maintenance-panel, .investigation-card) { border-color: var(--lc-cf-card-bc) !important; }
+:where(:root.lc-cf-card-r) :where(.card, .cadre-box, .maintenance-panel, .investigation-card) { border-radius: var(--lc-cf-card-r) !important; }
+:where(:root.lc-cf-card-sh) :where(.card, .cadre-box, .maintenance-panel, .investigation-card) { box-shadow: var(--lc-cf-card-sh) !important; }
 :where(:root.lc-cf-button-bw) :where(.button, .icon-button) { border-width: var(--lc-cf-button-bw) !important; }
 :where(:root.lc-cf-button-bs) :where(.button, .icon-button) { border-style: var(--lc-cf-button-bs) !important; }
 :where(:root.lc-cf-button-bc) :where(.button, .icon-button) { border-color: var(--lc-cf-button-bc) !important; }

@@ -14,7 +14,10 @@
  *       🎨 page d'artiste et 🧩 page de profils (réglages enregistrés, serveur) ; 🧱 Éditeur de widgets (le widget, ses parties, le tableau de bord) ;
  *       🌐 Mon site web (data-cadre d'un bloc, tous les blocs ; aperçu, export / publication) ; 📊 Mes rapports (en-tête, groupes, total ; impression) ;
  *     mode consultation : le style se voit, pas les outils ; 390 px en sombre : le panneau tient dans l'écran, rien ne déborde ;
- *     aucune erreur JavaScript.
+ *     l'ombre sur mesure (X, Y, flou, étendue, couleur, opacité, intérieure ; deux ombres ; préréglages ; ↶ ; rechargé ; impression),
+ *     tous les styles du trait, chaque côté et chaque coin à part, valeurs piégées, anciens styles ; Mon site web publié (cadre_inline) ;
+ *     🖌 Cadres de l'app (Réglages → Apparence : tous les cadres, une famille, le 🖌 d'un bloc passe devant, ↶, « Comme avant »,
+ *     chaque thème, sombre, 390 px) ; aucune erreur JavaScript.
  */
 'use strict';
 const assert = require('assert');
@@ -700,6 +703,188 @@ echo json_encode(['html' => $site['pages'][0]['html'], 'theme' => $site['theme']
             await p.click('#workspace [data-vsec="church"] > [data-cadre-block]'); await p.waitForSelector('.cadre-pop'); await sleep(200);
             const g2 = await p.evaluate(() => { const r = document.querySelector('.cadre-pop').getBoundingClientRect(); return {l: r.left, r: r.right, b: r.bottom, vw: innerWidth, vh: innerHeight}; });
             assert.ok(g2.l >= 0 && g2.r <= g2.vw && g2.b <= g2.vh, JSON.stringify(g2)); await closePop();
+            await p.evaluate(() => { const cur = JSON.parse(localStorage.getItem('genealogie-design') || '{}'); delete cur.preset; localStorage.setItem('genealogie-design', JSON.stringify(cur)); window.LCNDA_APP.applyDesign?.(); }); await p.setViewportSize({width: 1440, height: 900});
+        });
+
+        /* ── l'ombre sur mesure, chaque côté, chaque coin (📒 Fiches) ── */
+        const setNum = async (k, v) => { await p.fill(`.cadre-pop [data-cadre-num="${k}"]`, String(v)); await p.$eval(`.cadre-pop [data-cadre-num="${k}"]`, el => el.dispatchEvent(new Event('change', {bubbles: true}))); };
+        const shadowOf = sel => p.evaluate(s => getComputedStyle(document.querySelector(s)).boxShadow, sel);
+        const TWO = 'rgba(208, 24, 47, 0.4) -6px 7px 9px 3px inset, rgb(47, 107, 58) 10px 7px 9px 3px';
+        const SAVED2 = [{x: -6, y: 7, b: 9, s: 3, c: 'rouge', o: 40, i: true}, {x: 10, y: 7, b: 9, s: 3, c: 'sapin', o: 100}];
+        await t('📒 Fiches : ombre sur mesure (X, Y, flou, étendue, couleur, opacité, intérieure) puis deux ombres → box-shadow calculé ; aperçu en direct', async () => {
+            await openSheet(sid, true);
+            const before = await shadowOf(POL);
+            await p.click('#workspace [data-fi-block="2"] [data-fi-cadre]'); await p.waitForSelector('.cadre-pop');
+            assert.strictEqual(await p.$$eval('.cadre-pop .ui-range-pair, .cadre-pop .ui-num', x => x.length), 0, 'pas de seconde case ajoutée aux curseurs');
+            assert.ok(!(await p.$('.cadre-pop .cadre-shbox')), '« Par défaut » : pas de réglages d’ombre');
+            await p.click('.cadre-pop [data-cadre-shmode="custom"]');
+            assert.strictEqual(await p.$$eval('.cadre-pop [data-cadre-preset]', x => x.length), 7, '7 préréglages');
+            for (const [k, v] of [['x', -6], ['y', 7], ['b', 9], ['s', 3], ['o', 40]]) await setNum(`sh.0.${k}`, v);
+            await p.click('.cadre-pop [data-cadre-set="sh.0.c"][data-v="rouge"]');
+            await p.click('.cadre-pop [data-cadre-set="sh.0.i"][data-v="1"]');
+            assert.strictEqual(await shadowOf(POL), 'rgba(208, 24, 47, 0.4) -6px 7px 9px 3px inset', 'une ombre, intérieure');
+            assert.strictEqual(await shadowOf('.cadre-pop [data-cadre-pv]'), 'rgba(208, 24, 47, 0.4) -6px 7px 9px 3px inset', 'aperçu du panneau');
+            await p.click('.cadre-pop [data-cadre-shadd]');
+            await setNum('sh.1.x', 10); await setNum('sh.1.o', 100); await p.click('.cadre-pop [data-cadre-set="sh.1.c"][data-v="sapin"]');
+            assert.strictEqual(await shadowOf(POL), TWO, 'deux ombres');
+            const g = await p.evaluate(() => [...document.querySelectorAll('.cadre-pop .cadre-row:not(.is-col)')].map(r => { const a = r.querySelector('input[type=range]').getBoundingClientRect(), b = r.querySelector('input[type=number]').getBoundingClientRect(); return {ok: Math.abs((a.top + a.height / 2) - (b.top + b.height / 2)) < 4 && b.width >= 40 && a.width >= 40 && b.left >= a.right - 1}; }));
+            assert.ok(g.length >= 12 && g.every(x => x.ok), 'chaque curseur a sa case nombre à côté, alignée et lisible : ' + JSON.stringify(g));
+            await p.click('.cadre-pop [data-cadre-preset="nette"]');
+            assert.match(await shadowOf(POL), /6px 6px 0px 0px$/, 'préréglage « nette »');
+            await p.click('.cadre-pop [data-cadre-undo]');
+            assert.strictEqual(await shadowOf(POL), TWO, '↶ du panneau');
+            await closePop();
+            assert.deepStrictEqual((await sheet()).blocks[2].cadre, {sh: SAVED2}, 'enregistré, validé par le serveur');
+            assert.notStrictEqual(before, TWO);
+        });
+        await t('📒 Fiches : l’ombre est gardée après rechargement ; impression (inline) ; « Aucune » ; ↶ Annuler', async () => {
+            await reload(); await openSheet(sid, false);
+            assert.strictEqual(await shadowOf(POL), TWO, 'après rechargement');
+            const css = await p.evaluate(sh => window.LCNDA_EXT.cadres.inline({sh}), SAVED2);
+            assert.strictEqual(css, 'box-shadow:inset -6px 7px 9px 3px rgba(208,24,47,0.4), 10px 7px 9px 3px rgba(47,107,58,1)', 'impression : CSS simple');
+            const printed = await p.evaluate(sh => { const d = document.createElement('div'); d.setAttribute('style', window.LCNDA_EXT.cadres.inline({sh})); document.body.appendChild(d); const v = getComputedStyle(d).boxShadow; d.remove(); return v; }, SAVED2);
+            assert.strictEqual(printed, TWO, 'le CSS d’impression donne la même ombre');
+            await openSheet(sid, true);
+            await p.click('#workspace [data-fi-block="2"] [data-fi-cadre]'); await p.waitForSelector('.cadre-pop');
+            assert.strictEqual(await p.$$eval('.cadre-pop .cadre-shbox', x => x.length), 2, 'le panneau relit les deux ombres');
+            await p.click('.cadre-pop [data-cadre-shmode="off"]'); assert.strictEqual(await shadowOf(POL), 'none', '« Aucune »');
+            await closePop();
+            assert.deepStrictEqual((await sheet()).blocks[2].cadre, {shadow: 'off'});
+            await clickUndo();
+            assert.strictEqual(await shadowOf(POL), TWO, '↶ Annuler : les deux ombres reviennent');
+            assert.deepStrictEqual((await sheet()).blocks[2].cadre, {sh: SAVED2});
+        });
+        await t('📒 Fiches : tous les styles du trait (avec leur dessin), chaque côté à part, chaque coin à part ; « Les 4 côtés pareils »', async () => {
+            await openSheet(sid, true);
+            await p.click('#workspace [data-fi-block="2"] [data-fi-cadre]'); await p.waitForSelector('.cadre-pop');
+            const kinds = await p.$$eval('.cadre-pop .cadre-bsx [data-cadre-set="bs"]', x => x.map(b => [b.dataset.v, getComputedStyle(b.querySelector('i')).borderTopStyle]));
+            assert.deepStrictEqual(kinds.slice(1), ['solid', 'dashed', 'dotted', 'double', 'groove', 'ridge', 'inset', 'outset', 'none', 'hidden'].map(v => [v, v]), 'un dessin par style');
+            await p.click('.cadre-pop [data-cadre-set="bs"][data-v="double"]'); await setNum('bw', 4);
+            assert.strictEqual((await style(POL)).s, 'double');
+            await p.click('.cadre-pop [data-cadre-sides="on"]');
+            await setNum('sides.t.w', 6); await p.click('.cadre-pop [data-cadre-set="sides.t.s"][data-v="dashed"]');
+            await p.click('.cadre-pop [data-cadre-set="__side"][data-v="l"]'); await p.click('.cadre-pop [data-cadre-set="sides.l.c"][data-v="rouge"]');
+            await p.click('.cadre-pop [data-cadre-corners="on"]');
+            for (const [i, v] of [[0, 2], [1, 10], [2, 16], [3, 24]]) await setNum(`rc.${i}`, v);
+            const b = await p.evaluate(s => { const c = getComputedStyle(document.querySelector(s)); return [c.borderTopWidth, c.borderTopStyle, c.borderLeftColor, c.borderLeftStyle, c.borderRightWidth, c.borderRightStyle, c.borderTopLeftRadius, c.borderTopRightRadius, c.borderBottomRightRadius, c.borderBottomLeftRadius]; }, POL);
+            assert.deepStrictEqual(b, ['6px', 'dashed', RED, 'double', '4px', 'double', '2px', '10px', '16px', '24px'], 'chaque côté, chaque coin');
+            await closePop();
+            const saved = (await sheet()).blocks[2].cadre;
+            assert.deepStrictEqual([saved.bs, saved.bw, saved.sides, saved.rc], ['double', 4, {t: {w: 6, s: 'dashed'}, l: {c: 'rouge'}}, [2, 10, 16, 24]]);
+            await reload(); await openSheet(sid, true);
+            assert.strictEqual((await style(POL)).w, '6px', 'gardé après rechargement');
+            await p.click('#workspace [data-fi-block="2"] [data-fi-cadre]'); await p.waitForSelector('.cadre-pop');
+            await p.click('.cadre-pop [data-cadre-sides="off"]'); await p.click('.cadre-pop [data-cadre-corners="off"]');
+            assert.deepStrictEqual(await p.evaluate(s => { const c = getComputedStyle(document.querySelector(s)); return [c.borderTopWidth, c.borderTopStyle, c.borderTopLeftRadius, c.borderBottomLeftRadius]; }, POL), ['4px', 'double', '2px', '2px'], '« Les 4 côtés pareils », « Tous les coins pareils »');
+            await p.click('.cadre-pop [data-cadre-reset]'); await closePop();
+            assert.strictEqual((await sheet()).blocks[2].cadre, undefined);
+        });
+        await t('📒 Fiches : valeurs piégées refusées (serveur et navigateur) ; anciens styles compris', async () => {
+            const s = await sheet();
+            s.blocks[2].cadre = {sh: '0 0 0 red; background:url(x)', bs: 'solid; background:url(x)', rc: [1, 2, 3, 999]};
+            s.blocks[3].cadre = {sh: [{x: 99999, c: 'expression(alert(1))'}, {x: 1, y: 2, b: 3, s: 4, c: 'url(x)', o: 50}], bw: 1};
+            s.blocks[0].cadre = {shadow: 'on', bw: 2};
+            await post('save_topic_sheet', {id: sid, title: s.title, icon: s.icon, blocks: s.blocks});
+            const s2 = await sheet();
+            assert.strictEqual(s2.blocks[2].cadre, undefined, 'rien de valable : rien gardé'); assert.deepStrictEqual(s2.blocks[3].cadre, {bw: 1}); assert.deepStrictEqual(s2.blocks[0].cadre, {shadow: 'on', bw: 2});
+            await openSheet(sid, false);
+            const st = await p.evaluate(() => [...document.querySelectorAll('#workspace section[data-fi-block]')].map(e => e.getAttribute('style') || '').join(' '));
+            assert.ok(!/url\(|expression|background/.test(st), st);
+            assert.strictEqual(await shadowOf('#workspace section[data-fi-block="0"]'), 'rgba(5, 93, 255, 0.28) 4px 4px 0px 0px', 'ancien « avec ombre » : l’ombre de l’app');
+            assert.deepStrictEqual(await p.evaluate(() => window.LCNDA_EXT.cadres.clean({sh: [{x: 1e9}], bs: 'solid; background:url(x)'})), {});
+            s2.blocks[0].cadre = {}; await post('save_topic_sheet', {id: sid, title: s2.title, icon: s2.icon, blocks: s2.blocks});
+        });
+
+        /* ── 🖌 Cadres de l'app (Réglages → Apparence) ── */
+        const appStore = () => p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-cadres-app') || 'null'));
+        const toLook = async () => { await closeAll(); await p.evaluate(() => { location.hash = '#maintenance/look_theme'; }); await p.waitForSelector('#workspace [data-cadres-app]', {timeout: 20000}); await sleep(400); };
+        const cardSel = '#workspace .cadres-app-pv .card';
+        await t('🖌 Cadres de l’app : tous les cadres (tirets, coins 8 px, ombre douce), aperçu sur de vrais morceaux de l’app ; gardé ; ↶', async () => {
+            await toLook();
+            assert.strictEqual(await p.$$eval('#workspace [data-cadres-app] [data-cf-s]', x => x.map(e => e.dataset.cfS).sort().join(',')), 'button,card,dialog,field,list,menu,tab');
+            const c0 = await style(cardSel);
+            await p.click('#workspace [data-cadres-app-edit="all"]'); await p.waitForSelector('.cadre-pop');
+            assert.ok(!(await p.$('.cadre-pop [data-cadre-sides]')), 'pas de « chaque côté » pour toute l’app');
+            await p.click('.cadre-pop [data-cadre-set="bs"][data-v="dashed"]'); await setNum('br', 8);
+            await p.click('.cadre-pop [data-cadre-shmode="custom"]'); await p.click('.cadre-pop [data-cadre-preset="douce"]');
+            await closePop();
+            assert.deepStrictEqual(await appStore(), {all: {br: 8, bs: 'dashed', sh: [{x: 0, y: 4, b: 14, s: 0, c: 'encre', o: 18}]}});
+            for (const sel of [cardSel, '#workspace .cadres-app-pv .button', '#workspace .cadres-app-pv input', '#workspace .cadres-app-pv .lc-cf-s-dialog', '#workspace .person-list-item, #sidebar .person-list-item, #workspace .cadres-app-pv .person-list-item']) {
+                const s = await style(sel); assert.ok(s, sel); assert.strictEqual(s.r, '8px', sel + ' : coins'); assert.strictEqual(s.s, 'dashed', sel + ' : tirets');
+            }
+            assert.match((await style(cardSel)).sh, /0px 4px 14px 0px/, 'ombre douce sur les cartes');
+            assert.strictEqual(await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--line').includes('dashed')), true, '--line suit');
+            await clickUndo();
+            assert.strictEqual(await appStore(), null, '↶ Annuler');
+            assert.deepStrictEqual([(await style(cardSel)).r, (await style(cardSel)).s, (await style(cardSel)).sh], [c0.r, c0.s, c0.sh], 'comme avant');
+            await p.locator('.toast.undo .ui-toast-btn').last().click().catch(() => {}); await sleep(600); // ↷ Rétablir (si proposé)
+            if (!(await appStore())) await p.evaluate(() => { window.LCNDA_EXT.cadres.app.write({all: {br: 8, bs: 'dashed', sh: [{x: 0, y: 4, b: 14, s: 0, c: 'encre', o: 18}]}}); window.LCNDA_APP.applyDesign(); });
+            await reload(); await toLook();
+            assert.strictEqual((await style(cardSel)).r, '8px', 'gardé après rechargement');
+            assert.match(await p.textContent('#workspace [data-cadres-app-sum="all"]'), /tirets · coins 8 px · ombre sur mesure/);
+        });
+        await t('🖌 Cadres de l’app : une famille (boutons : carrés, sans ombre) ; « comme les cadres » ; le 🖌 d’un bloc passe devant ; « ↺ Comme avant »', async () => {
+            await p.click('#workspace [data-cadres-app-edit="button"]'); await p.waitForSelector('.cadre-pop');
+            await setNum('br', 0); await p.click('.cadre-pop [data-cadre-shmode="off"]'); await closePop();
+            const btn = await style('#workspace .cadres-app-pv .button');
+            assert.deepStrictEqual([btn.r, btn.sh], ['0px', 'none'], 'les boutons');
+            assert.strictEqual((await style(cardSel)).r, '8px', 'les cartes suivent toujours « Tous les cadres »');
+            assert.match(await p.textContent('#workspace [data-cadres-app-sum="card"]'), /Comme les cadres/);
+            await openSheet(sid, true);
+            assert.strictEqual((await style(POL)).r, '8px', 'un bloc de fiche suit');
+            await p.click('#workspace [data-fi-block="2"] [data-fi-cadre]'); await setRed(); await closePop();
+            isRed(await style(POL), 'le 🖌 du bloc passe devant');
+            assert.strictEqual((await style('#workspace section[data-fi-block="3"]')).r, '8px');
+            await p.click('#workspace [data-fi-block="2"] [data-fi-cadre]'); await p.waitForSelector('.cadre-pop'); await p.click('.cadre-pop [data-cadre-reset]'); await closePop();
+            await toLook();
+            await p.click('#workspace [data-cadres-app-reset]'); await sleep(500);
+            assert.strictEqual(await appStore(), null);
+            assert.strictEqual(await p.evaluate(() => [...document.documentElement.classList].some(c => c.startsWith('lc-cf-')) || document.documentElement.classList.contains('lc-frame') || !!document.documentElement.style.getPropertyValue('--shadow-small')), false, 'plus rien posé sur <html>');
+            assert.strictEqual((await style(cardSel)).r, '0px');
+            await clickUndo();
+            assert.strictEqual((await appStore()).button.br, 0, '↶ : remis');
+        });
+        await t('🖌 Cadres de l’app : chaque thème de l’app, en sombre, à 390 px, sans débordement ; valeurs piégées refusées', async () => {
+            await p.evaluate(() => { window.LCNDA_EXT.cadres.app.write({all: {br: 8, bs: 'dashed', sh: [{x: 0, y: 4, b: 14, c: 'encre', o: 18}]}, card: {bc: '#ABC', sh: '0 0 0 red; background:url(x)'}, evil: {bw: 3}, button: {bs: 'solid; background:url(x)'}}); window.LCNDA_APP.applyDesign(); });
+            assert.deepStrictEqual(await appStore(), {all: {br: 8, bs: 'dashed', sh: [{x: 0, y: 4, b: 14, s: 0, c: 'encre', o: 18}]}, card: {bc: '#aabbcc'}}, 'validé à l’écriture');
+            await p.evaluate(() => localStorage.setItem('genealogie-cadres-app', JSON.stringify({all: {bs: 'dashed; background:url(x)', br: 8}, tab: {sh: [{x: 'calc(1px)'}]}})));
+            await reload(); await toLook();
+            assert.strictEqual(await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--lc-frame-style')), '', 'style piégé ignoré à la lecture');
+            assert.ok(!(await p.evaluate(() => document.documentElement.getAttribute('style') || '')).match(/url\(|calc\(1px\)/), 'rien de piégé posé');
+            await p.evaluate(() => { window.LCNDA_EXT.cadres.app.write({all: {br: 8, bs: 'dashed', sh: [{x: 0, y: 4, b: 14, c: 'encre', o: 18}]}}); window.LCNDA_APP.applyDesign(); });
+            const presets = await p.$$eval('#design-form [name="preset"] option', o => o.map(x => x.value).filter(Boolean));
+            assert.ok(presets.length >= 6, 'des thèmes : ' + presets.join(','));
+            for (const pr of presets.slice(0, 8)) {
+                await p.evaluate(v => { const cur = JSON.parse(localStorage.getItem('genealogie-design') || '{}'); localStorage.setItem('genealogie-design', JSON.stringify({...cur, preset: v})); window.LCNDA_APP.applyDesign(); }, pr); await sleep(150);
+                const s = await style(cardSel); assert.deepStrictEqual([s.r, s.s], ['8px', 'dashed'], 'thème ' + pr);
+            }
+            await p.setViewportSize({width: 390, height: 820});
+            await p.evaluate(() => { const cur = JSON.parse(localStorage.getItem('genealogie-design') || '{}'); localStorage.setItem('genealogie-design', JSON.stringify({...cur, preset: 'dark'})); window.LCNDA_APP.applyDesign(); });
+            await toLook(); await p.locator('#workspace [data-cadres-app]').scrollIntoViewIfNeeded();
+            const o = await p.evaluate(() => { const box = document.querySelector('#workspace [data-cadres-app]'); const over = [...box.querySelectorAll('*')].filter(x => { const b = x.getBoundingClientRect(); return b.width && b.right > innerWidth + 0.5; }).map(x => x.className || x.tagName); return {over, sw: document.documentElement.scrollWidth, vw: innerWidth, dark: document.documentElement.dataset.theme}; });
+            assert.deepStrictEqual(o.over, [], 'rien ne dépasse : ' + JSON.stringify(o)); assert.ok(o.sw <= o.vw, JSON.stringify(o)); assert.strictEqual(o.dark, 'dark');
+            assert.strictEqual((await style(cardSel)).s, 'dashed', 'en sombre');
+            for (const h of ['#dashboard', '#personnes/1', '#enquetes']) {
+                await closeAll(); await p.evaluate(x => { location.hash = x; }, h); await sleep(2200);
+                const w = await p.evaluate(() => ({sw: document.documentElement.scrollWidth, vw: innerWidth, card: (() => { const c = document.querySelector('#workspace .card'); return c ? getComputedStyle(c).borderTopLeftRadius : '8px'; })()}));
+                assert.ok(w.sw <= w.vw, h + ' : ' + JSON.stringify(w)); assert.strictEqual(w.card, '8px', h + ' : les cartes ont les coins de l’app');
+            }
+            await p.evaluate(() => { window.LCNDA_EXT.cadres.app.write({}); const cur = JSON.parse(localStorage.getItem('genealogie-design') || '{}'); delete cur.preset; localStorage.setItem('genealogie-design', JSON.stringify(cur)); window.LCNDA_APP.applyDesign(); });
+            await p.setViewportSize({width: 1440, height: 900});
+        });
+        await t('390 px en sombre : le réglage de l’ombre s’affiche en bas de l’écran et défile, rien ne déborde', async () => {
+            await p.setViewportSize({width: 390, height: 820});
+            await p.evaluate(() => { const cur = JSON.parse(localStorage.getItem('genealogie-design') || '{}'); localStorage.setItem('genealogie-design', JSON.stringify({...cur, preset: 'dark'})); window.LCNDA_APP.applyDesign?.(); });
+            await openSheet(sid, true);
+            await p.click('#workspace [data-fi-block="2"] [data-fi-cadre]'); await p.waitForSelector('.cadre-pop');
+            await p.click('.cadre-pop [data-cadre-shmode="custom"]'); await p.click('.cadre-pop [data-cadre-shadd]'); await p.click('.cadre-pop [data-cadre-sides="on"]'); await p.click('.cadre-pop [data-cadre-corners="on"]'); await sleep(200);
+            const g = await p.evaluate(() => { const pop = document.querySelector('.cadre-pop'), r = pop.getBoundingClientRect(); const over = [...pop.querySelectorAll('*')].filter(x => { const b = x.getBoundingClientRect(); return b.width && (b.right > r.right + 0.5 || b.left < r.left - 0.5); }).map(x => x.className || x.tagName);
+                return {l: r.left, r: r.right, b: r.bottom, vw: innerWidth, vh: innerHeight, sheet: pop.classList.contains('is-sheet'), scroll: pop.scrollHeight > pop.clientHeight, ov: getComputedStyle(pop).overflowY, over, sw: document.documentElement.scrollWidth, foot: (() => { const f = pop.querySelector('.cadre-foot').getBoundingClientRect(); return f.bottom <= r.bottom + 1 && f.top >= r.top; })()}; });
+            assert.ok(g.sheet && g.l >= 0 && g.r <= g.vw && g.b <= g.vh && g.vh - g.b < 20, 'en bas de l’écran : ' + JSON.stringify(g));
+            assert.ok(g.scroll && g.ov === 'auto', 'il défile : ' + JSON.stringify(g)); assert.ok(g.foot, 'les boutons du bas restent visibles');
+            assert.deepStrictEqual(g.over, [], 'rien ne dépasse'); assert.ok(g.sw <= g.vw);
+            await setNum('sh.1.x', -12); assert.match(await shadowOf(POL), /-12px/, 'réglable à 390 px');
+            await p.click('.cadre-pop [data-cadre-reset]'); await closePop();
             await p.evaluate(() => { const cur = JSON.parse(localStorage.getItem('genealogie-design') || '{}'); delete cur.preset; localStorage.setItem('genealogie-design', JSON.stringify(cur)); window.LCNDA_APP.applyDesign?.(); }); await p.setViewportSize({width: 1440, height: 900});
         });
 
