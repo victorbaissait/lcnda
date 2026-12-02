@@ -2185,6 +2185,7 @@
   "other": "{n} ejercicios · lee el texto como en el registro, escribe tu lectura (abreviaturas desarrolladas) y luego «✓ Corregir»",
   "many": "{n} ejercicios · lee el texto como en el registro, escribe tu lectura (abreviaturas desarrolladas) y luego «✓ Corregir»"
  },
+ "{n} existent : retire la recherche ou le filtre de la colonne de gauche pour les voir.": "Existen {n}: quita la búsqueda o el filtro de la columna izquierda para verlas.",
  "{n} exportées.": "{n} exportadas.",
  "{n} Expositions ont eu lieu ici ou tout près, de {a} à {b} : {e}…": "{n} Exposiciones tuvieron lugar aquí o muy cerca, de {a} a {b}: {e}…",
  "{n} Expositions ont eu lieu ici, de {a} à {z}.": "{n} Exposiciones tuvieron lugar aquí, de {a} a {z}.",
@@ -14475,6 +14476,7 @@
  "Aucun record noté.": "Ningún récord anotado.",
  "Aucun recueil": "Ninguna recopilación",
  "Aucun recueil (registre, liste, cahier photographié) ne parle de cette personne.": "Ninguna recopilación (registro, lista, cuaderno fotografiado) habla de esta persona.",
+ "Aucun recueil ne contient les documents trouvés": "Ninguna colección contiene los documentos encontrados",
  "Aucun recueil ne correspond": "Ninguna recopilación coincide",
  "Aucun recueil ne correspond.": "Ninguna recopilación coincide.",
  "Aucun recueil pour l’instant": "Todavía no hay recopilaciones",

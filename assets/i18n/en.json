@@ -2169,6 +2169,7 @@
   "one": "{n} exercise · read the text as in the register, write your reading (abbreviations expanded), then “✓ Check”",
   "other": "{n} exercises · read the text as in the register, write your reading (abbreviations expanded), then “✓ Check”"
  },
+ "{n} existent : retire la recherche ou le filtre de la colonne de gauche pour les voir.": "{n} exist: remove the search or filter in the left column to see them.",
  "{n} exportées.": "{n} exported.",
  "{n} Expositions ont eu lieu ici ou tout près, de {a} à {b} : {e}…": "{n} Exhibitions were held here or nearby, from {a} to {b}: {e}…",
  "{n} Expositions ont eu lieu ici, de {a} à {z}.": "{n} Expositions took place here, from {a} to {z}.",
@@ -14387,6 +14388,7 @@
  "Aucun record noté.": "No record noted.",
  "Aucun recueil": "No collection",
  "Aucun recueil (registre, liste, cahier photographié) ne parle de cette personne.": "No collection (register, list, photographed notebook) mentions this person.",
+ "Aucun recueil ne contient les documents trouvés": "No collection contains the documents found",
  "Aucun recueil ne correspond": "No matching collection",
  "Aucun recueil ne correspond.": "No matching collection.",
  "Aucun recueil pour l’instant": "No collection yet",

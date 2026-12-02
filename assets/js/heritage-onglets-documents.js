@@ -615,6 +615,8 @@
         if (none && !foldedRecs().includes(0)) items.push({thumb: '<span class="ui-card-ico">🗂️</span>', name: T('Dans aucun recueil'), open: `data-ong-wsrec="none"`, openLabel: T('Voir ces documents'), attrs: 'data-ong-reccard="none"', lines: [plural(none, 'document', 'documents'), T('Ni rangés ni classés dans un recueil')]});
         // ＋ Nouveau recueil : un recueil vide (nom, description), ouvert aussitôt à droite pour y mettre des documents
         const head = kiosk() ? '' : `<div class="ong-recbar ong-recnewbar"><strong>📚 ${esc(T('Recueils'))}</strong><span class="spacer"></span><button type="button" class="button small" data-ong-recnew>${esc(T('＋ Nouveau recueil'))}</button></div>`;
+        // une recherche ou un filtre en cours : les recueils existent, aucun ne contient les documents trouvés (pas « aucun recueil »)
+        if (!items.length && recFull.length && narrowed) return head + A().emptyState({icon: '🔎', text: T('Aucun recueil ne contient les documents trouvés'), hint: T('{n} existent : retire la recherche ou le filtre de la colonne de gauche pour les voir.', {n: plural(recFull.length, 'recueil', 'recueils')})});
         if (!items.length) return head + A().emptyState({icon: '📚', text: T('Aucun recueil pour l’instant'), hint: T('« ☑ Choisir plusieurs », puis « 📚 Faire un recueil » : les documents choisis deviennent ses pages, dans l’ordre des clics.'), action: kiosk() ? null : {label: T('＋ Nouveau recueil'), attrs: 'data-empty-click="[data-ong-recnew]"'}});
         return head + UI().cardsHtml(items);
     }

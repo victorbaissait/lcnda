@@ -2185,6 +2185,7 @@
   "other": "{n} esercizi · leggi il testo come sul registro, scrivi la tua lettura (abbreviazioni sciolte), poi «✓ Correggi»",
   "many": "{n} esercizi · leggi il testo come sul registro, scrivi la tua lettura (abbreviazioni sciolte), poi «✓ Correggi»"
  },
+ "{n} existent : retire la recherche ou le filtre de la colonne de gauche pour les voir.": "Ne esistono {n}: togli la ricerca o il filtro nella colonna di sinistra per vederle.",
  "{n} exportées.": "{n} esportate.",
  "{n} Expositions ont eu lieu ici ou tout près, de {a} à {b} : {e}…": "{n} Esposizioni si sono tenute qui o vicino, dal {a} al {b}: {e}…",
  "{n} Expositions ont eu lieu ici, de {a} à {z}.": "{n} Esposizioni si sono tenute qui, dal {a} al {z}.",
@@ -14475,6 +14476,7 @@
  "Aucun record noté.": "Nessun record annotato.",
  "Aucun recueil": "Nessuna raccolta",
  "Aucun recueil (registre, liste, cahier photographié) ne parle de cette personne.": "Nessuna raccolta (registro, elenco, quaderno fotografato) parla di questa persona.",
+ "Aucun recueil ne contient les documents trouvés": "Nessuna raccolta contiene i documenti trovati",
  "Aucun recueil ne correspond": "Nessuna raccolta corrisponde",
  "Aucun recueil ne correspond.": "Nessuna raccolta corrisponde.",
  "Aucun recueil pour l’instant": "Ancora nessuna raccolta",

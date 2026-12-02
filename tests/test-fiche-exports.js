@@ -116,6 +116,50 @@ const DETAIL = {
         assert.equal(F.zipName('Acte / de « naissance »', '.png', new Set(['acte-de-naissance.png'])), 'acte-de-naissance-2.png');
     });
 
+    /* ═════════ ⚙ « Choisir ce qu'on prend » (dans Node) ═════════ */
+    const ALL = F.PARTS.map(x => x[0]);
+    const pickOf = (on = {}, more = {}) => ({on, order: ALL, ev: {tags: null, from: null, to: null}, media: {images: 'auto', size: 'm'}, ...more});
+    await t('⚙ sans rien choisir (ou un choix « comme d’habitude ») : la sortie est exactement celle d’avant', async () => {
+        for (const privacy of ['hide', 'show']) {
+            const a = F.buildModel(DETAIL, {privacy}), b = F.buildModel(DETAIL, {privacy, pick: pickOf({identity: true, 'family.parents': true, photo: false})}); b.exported = a.exported;
+            assert.ok(F.pickIsDefault(pickOf({identity: true})), 'choix par défaut reconnu');
+            assert.equal(F.toMarkdown(b), F.toMarkdown(a)); assert.equal(F.toHtml(b), F.toHtml(a)); assert.equal(F.toLatex(b), F.toLatex(a)); assert.equal(F.toJson(b, DETAIL), F.toJson(a, DETAIL));
+        }
+    });
+    await t('⚙ « Sources » et « Médias » décochés : absents du HTML, du Markdown et du JSON ; le reste est là', async () => {
+        const mm = F.buildModel(DETAIL, {privacy: 'hide', pick: pickOf({sources: false, media: false})});
+        const md = F.toMarkdown(mm), html = F.toHtml(mm), j = JSON.parse(F.toJson(mm, DETAIL));
+        for (const x of [md, html, JSON.stringify(j)]) { assert.ok(!x.includes('Registre de Montbrisac') && !x.includes('Recensement 1886'), 'sans les sources'); assert.ok(!x.includes('Portrait'), 'sans les médias'); }
+        assert.ok(!/## Sources|## Médias/.test(md)); assert.ok(!/<h2>Sources|<h2>Médias/.test(html)); assert.ok(!('sources' in j.fiche) && !('media' in j.fiche), 'pas même vides dans le JSON');
+        assert.match(md, /## Événements/); assert.match(html, /<h2>Notes<\/h2>/); assert.ok(j.fiche.events.length);
+    });
+    await t('⚙ période et sortes d’événements : le CSV ne garde que les naissances et mariages de 1850 à 1880', async () => {
+        const mm = F.buildModel(DETAIL, {privacy: 'hide', pick: pickOf({}, {ev: {tags: ['BIRT', 'MARR', 'DEAT'], from: 1850, to: 1880}})});
+        const rows = F.eventRows(mm); assert.deepEqual(rows.slice(1).map(r => r[0]), ['Naissance', 'Mariage']);
+        assert.equal(F.toCsv(rows).split('\r\n').length, 3);
+    });
+    await t('⚙ l’ordre choisi et les parties « en plus » (chronologie, métiers, lieux, arbre) ; HTML, Markdown, LaTeX', async () => {
+        const order = ['events', 'identity', ...ALL.filter(k => !['events', 'identity'].includes(k))];
+        const mm = F.buildModel(DETAIL, {privacy: 'show', pick: pickOf({chronology: true, occupations: true, places: true, tree: true}, {order})});
+        const md = F.toMarkdown(mm); assert.ok(md.indexOf('## Événements') < md.indexOf('## Identité'), 'événements avant identité');
+        assert.match(md, /## Chronologie[\s\S]*\*\*1851\*\* — Naissance — Montbrisac, Cher \(0 ans\)/); assert.match(md, /## Métiers\n\n- Tonnelier & fils\\_\{1\} \(1880\)/); assert.match(md, /## Lieux/); assert.match(md, /## Arbre/);
+        assert.match(F.toHtml(mm), /<h2>Chronologie<\/h2>/); assert.match(F.toLatex(mm), /\\section\*\{Métiers\}/);
+    });
+    await t('🔒 vie privée d’abord : avec toutes les parties (arbre, enquêtes…), l’enfant vivant et la fiche confidentielle restent masqués', async () => {
+        const on = Object.fromEntries(ALL.map(k => [k, true]));
+        const D2 = {...DETAIL, investigations: [{title: 'Où vit Octave VERDALIN ?', status: 'open'}], census: [{year: 1886, occupation: 'Tonnelier', place_name: 'Montbrisac'}]};
+        const mm = F.buildModel(D2, {privacy: 'hide', pick: pickOf(on, {order: [...ALL].reverse()})});
+        for (const x of [F.toMarkdown(mm), F.toHtml(mm), F.toLatex(mm), F.toJson(mm, D2)]) { assert.ok(!x.includes('Octave'), 'enfant vivant masqué'); assert.ok(!x.includes('Rosine'), 'fiche confidentielle masquée'); assert.ok(!x.includes('SECRÈTE')); }
+        assert.match(F.toMarkdown(mm), /Où vit Personne vivante \?/);
+    });
+    await t('📤 la fenêtre commune : HTML → Markdown (titres, listes, tableaux, liens http seulement) et LaTeX, XHTML sans rien d’actif', async () => {
+        const md = F.htmlToMd('<h1>Rapport DURAND</h1><p>Un <b>gras</b> et 2*3</p><ul><li>un</li><li>deux</li></ul><table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>x|y</td></tr></table><a href="javascript:alert(1)">mal</a><a href="https://exemple.org">bon</a><script>alert(1)</script>');
+        assert.match(md, /^# Rapport DURAND/); assert.match(md, /\*\*gras\*\* et 2\\\*3/); assert.match(md, /- un\n- deux/); assert.match(md, /\| A \| B \|\n\| --- \| --- \|\n\| 1 \| x\\\|y \|/);
+        assert.ok(!md.includes('javascript') && !md.includes('alert')); assert.match(md, /\[bon\]\(https:\/\/exemple\.org\)/);
+        const tex = F.mdToLatex(md, 'Rapport'); assert.match(tex, /\\textbf\{gras\} et 2\*3/); assert.match(tex, /\\begin\{itemize\}/); assert.ok(!/[^\\]&/.test(tex.replace(/\\&/g, '')));
+        const x = F.toXhtml('<p>a&nbsp;b<br><img src="a.png" onerror="alert(1)"></p><script>alert(2)</script>'); assert.equal(x, '<p>a&#160;b<br/><img src="a.png"/></p>');
+    });
+
     /* ═════════ 2 et 3. le serveur et la page ═════════ */
     const phpPath = findPhp([devBundledPhp()]) || 'php';
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-fexp-'));
@@ -167,6 +211,7 @@ echo json_encode(['me' => $me, 'ch' => $ch, 'gp' => $gp]);`], {cwd: root, encodi
         await p.goto(base + '#personnes'); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_FICHE_EXPORTS && window.LCNDA_UI?.openExportDialog, null, {timeout: 30000}).catch(async e => { console.log(await p.evaluate(() => ({csrf: !!window.LCNDA_APP?.state?.csrf, fe: !!window.LCNDA_FICHE_EXPORTS, ui: !!window.LCNDA_UI?.openExportDialog}))); console.log(errs); throw e; });
         const openPerson = async id => { await p.evaluate(i => { window.LCNDA_SHEET_LAZY_OFF = true; return window.LCNDA_APP.openPersonById(i); }, id); await p.waitForFunction(i => window.LCNDA_APP.state.currentPerson?.person?.id === i && document.querySelector('.person-hero [data-pa-export-menu]'), id, {timeout: 20000}); };
         const openDialog = async () => {
+            await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
             await p.click('.person-hero [data-pa-export-menu]'); await p.waitForSelector('.ui-actmenu');
             const items = await p.$$eval('.ui-actmenu button', x => x.map(y => y.textContent.replace(/\s+/g, ' ').trim()));
             await p.locator('.ui-actmenu button', {hasText: 'Tous les formats'}).click(); await p.waitForSelector('dialog.ui-export[open]');
@@ -223,6 +268,92 @@ echo json_encode(['me' => $me, 'ch' => $ch, 'gp' => $gp]);`], {cwd: root, encodi
             const r = await p.evaluate(() => { const d = document.querySelector('dialog.ui-export[open]'); return {w: d.getBoundingClientRect().width, sw: document.documentElement.scrollWidth}; });
             assert.ok(r.w <= 375 && r.sw <= 380, JSON.stringify(r));
             await p.keyboard.press('Escape'); await p.setViewportSize({width: 1280, height: 900});
+        });
+        /* ═════════ ⚙ et 📤 dans la page ═════════ */
+        const X = 'dialog.ui-export[open]';
+        const closeAll = () => p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+        await t('page : « ⚙ Choisir ce qu’on prend » fermé au départ ; sans rien choisir, le Markdown est celui d’avant', async () => {
+            await p.evaluate(() => { localStorage.removeItem('lcnda-export-choix-fiche-personne'); }); await closeAll();
+            await openDialog();
+            assert.equal(await p.$eval(`${X} details.ui-xp`, d => d.open), false, 'fermé');
+            assert.match(await p.$eval(`${X} details.ui-xp summary`, s => s.textContent), /Choisir ce qu’on prend.*facultatif/);
+            const r = await download('md', () => p.selectOption(`${X} [data-ui-fsel="privacy"]`, 'show'));
+            const ref = await p.evaluate(() => { const F = window.LCNDA_FICHE_EXPORTS, d = window.LCNDA_APP.state.currentPerson; return F.toMarkdown(F.buildModel(d, {privacy: 'show'})); });
+            assert.equal(r.buf.toString('utf8').replace(/le \d\d\/\d\d\/\d{4}/g, ''), ref.replace(/le \d\d\/\d\d\/\d{4}/g, ''));
+        });
+        await t('page : « Sources » et « Médias » décochés → absents du HTML, du Markdown et du JSON ; le choix est retenu', async () => {
+            await openDialog();
+            await p.click(`${X} details.ui-xp summary`);
+            await p.uncheck(`${X} [data-xp-on="sources"]`); await p.uncheck(`${X} [data-xp-on="media"]`);
+            assert.match(await p.textContent(`${X} [data-xp-sum]`), /sur/);
+            const html = (await download('html')).buf.toString('utf8');
+            assert.ok(!/<h2>Médias/.test(html) && !html.includes('Portrait d’Anselme'), 'html sans médias'); assert.ok(!/<h2>Sources/.test(html)); assert.match(html, /<h2>Événements/);
+            await openDialog();
+            assert.equal(await p.isChecked(`${X} [data-xp-on="sources"]`), false, 'retenu'); assert.equal(await p.isChecked(`${X} [data-xp-on="media"]`), false);
+            const md = (await download('md')).buf.toString('utf8'); assert.ok(!/## Médias|## Sources/.test(md)); assert.match(md, /## Événements/);
+            await openDialog(); const j = JSON.parse((await download('json')).buf.toString('utf8'));
+            assert.ok(!('media' in j.fiche) && !('sources' in j.fiche));
+            const saved = await p.evaluate(() => JSON.parse(localStorage.getItem('lcnda-export-choix-fiche-personne')));
+            assert.equal(saved.on.sources, false);
+        });
+        await t('page : la période et les sortes d’événements filtrent le CSV ; pour le CSV, seules ces cases sont montrées', async () => {
+            await openDialog(); await p.click(`${X} .ui-export-fmt[data-fmt="csv"]`);
+            await p.click(`${X} details.ui-xp summary`);
+            assert.ok(await p.$eval(`${X} [data-xp-list]`, l => l.hidden), 'pas de parties pour un CSV'); assert.ok(!(await p.$eval(`${X} [data-xp-ev]`, l => l.hidden)));
+            await p.evaluate(() => document.querySelectorAll('dialog.ui-export[open] [data-xp-tag]').forEach(i => { i.checked = i.dataset.xpTag === 'DEAT' || i.dataset.xpTag === 'BIRT'; i.dispatchEvent(new Event('change', {bubbles: true})); }));
+            await p.fill(`${X} [data-xp-from]`, '1900');
+            const csv = (await download('csv')).buf.toString('utf8').replace(/^﻿/, '').split('\r\n');
+            assert.equal(csv.length, 2, csv.join(' / ')); assert.match(csv[1], /^Décès;1921/);
+        });
+        await t('page : « Comme la fiche affichée » prend les blocs visibles, dans l’ordre de la fiche ; ↺ Tout revient au départ', async () => {
+            await p.evaluate(id => { const A = window.LCNDA_APP; const s = A.personBlockSettings(id); A.savePersonBlockSettings({...s, hidden: [...s.hidden, 'notes'], order: ['sources', ...s.order.filter(k => k !== 'sources')]}, id); }, ID.me);
+            await openDialog(); await p.click(`${X} .ui-export-fmt[data-fmt="md"]`); await p.click(`${X} details.ui-xp summary`);
+            await p.click(`${X} [data-xp-shown]`);
+            assert.equal(await p.isChecked(`${X} [data-xp-on="notes"]`), false, 'notes cachées sur la fiche');
+            assert.equal(await p.isChecked(`${X} [data-xp-on="sources"]`), true);
+            const order = await p.$$eval(`${X} [data-xp-key]`, l => l.map(x => x.dataset.xpKey)); assert.equal(order[0], 'sources', order.join());
+            const md = (await download('md')).buf.toString('utf8'); assert.ok(!/## Notes/.test(md)); assert.ok(md.indexOf('## Sources') < md.indexOf('## Identité') || !md.includes('## Identité'), 'sources en tête');
+            await openDialog(); await p.click(`${X} details.ui-xp summary`); await p.click(`${X} [data-xp-reset]`);
+            assert.equal(await p.isChecked(`${X} [data-xp-on="media"]`), true); assert.match(await p.textContent(`${X} [data-xp-sum]`), /tout/);
+            assert.equal(await p.evaluate(() => localStorage.getItem('lcnda-export-choix-fiche-personne')), null, 'choix oublié');
+            await p.evaluate(id => { localStorage.removeItem(`genealogie-person-blocks-${id}`); }, ID.me); await closeAll();
+        });
+        await t('page : 🔒 un proche vivant caché le reste quel que soit le choix (toutes les parties, arbre compris)', async () => {
+            await openDialog(); await p.click(`${X} .ui-export-fmt[data-fmt="md"]`); await p.click(`${X} details.ui-xp summary`); await p.click(`${X} [data-xp-all]`);
+            const md = (await download('md', () => p.selectOption(`${X} [data-ui-fsel="privacy"]`, 'hide'))).buf.toString('utf8');
+            assert.match(md, /## Arbre/); assert.ok(!md.includes('Octave'), 'enfant vivant caché'); assert.match(md, /Personne vivante/);
+            await p.evaluate(() => localStorage.removeItem('lcnda-export-choix-fiche-personne'));
+        });
+        await p.waitForFunction(() => { const L = window.LCNDA_EXT?.sendTargets || []; return ['textdoc', 'keynote', 'sheet'].every(k => L.find(t => t.key === k)?.ready()); }, null, {timeout: 30000});
+        const sendTo = async (tool, sel) => {
+            await closeAll(); await openDialog();
+            await p.selectOption(`${X} [data-ui-fsel="privacy"]`, 'hide');
+            await p.click(`${X} [data-xp-tool="${tool}"]`);
+            await p.waitForSelector(sel, {timeout: 20000}); await p.waitForTimeout(400);
+            return p.$eval(sel, d => d.textContent + ' ' + [...d.querySelectorAll('input, textarea')].map(i => i.value).join(' '));
+        };
+        await t('page : 📤 les cartes des outils, et l’envoi vers le Traitement de texte, le Tableur et la Présentation ouvre l’outil avec la fiche', async () => {
+            await openDialog();
+            const cards = await p.$$eval(`${X} [data-xp-tool]`, l => l.map(b => b.dataset.xpTool));
+            for (const k of ['textdoc', 'keynote', 'sheet', 'other']) assert.ok(cards.includes(k), `${k} dans ${cards}`);
+            assert.match(await p.textContent(`${X} .ui-xp-send`), /Ou l’envoyer dans un outil de l’app/);
+            const wp = await sendTo('textdoc', 'dialog.wp-dlg[open]'); assert.match(wp, /Anselme VERDALIN/); assert.ok(!wp.includes('Octave'), 'privacy');
+            const xl = await sendTo('sheet', '.xl-dlg[open]'); assert.match(xl, /Événement|Naissance/);
+            const kn = await sendTo('keynote', '.kn-dlg[open]'); assert.match(kn, /Anselme VERDALIN/);
+            await closeAll();
+        });
+        await t('390 px en mode sombre : la fenêtre, le repli ouvert et les cartes tiennent, au clavier aussi', async () => {
+            await p.setViewportSize({width: 390, height: 800}); await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+            await openDialog(); await p.click(`${X} .ui-export-fmt[data-fmt="html"]`); await p.focus(`${X} details.ui-xp summary`); await p.keyboard.press('Enter');
+            assert.ok(await p.$eval(`${X} details.ui-xp`, d => d.open), 'ouvert au clavier');
+            await p.focus(`${X} [data-xp-key="bio"] [data-xp-down]`); await p.keyboard.press('Enter');
+            const ord = await p.$$eval(`${X} [data-xp-key]`, l => l.map(x => x.dataset.xpKey)); assert.ok(ord.indexOf('bio') > ord.indexOf('events'), '↓ au clavier ' + ord.join());
+            assert.equal(await p.evaluate(() => document.activeElement?.closest('[data-xp-key]')?.dataset.xpKey), 'bio', 'le focus suit la partie');
+            const r = await p.evaluate(() => { const d = document.querySelector('dialog.ui-export[open]'); const c = d.querySelector('.ui-xp-card'); return {w: d.getBoundingClientRect().width, sw: document.documentElement.scrollWidth, dw: d.scrollWidth, cw: d.clientWidth, bg: getComputedStyle(d.querySelector('.ui-xp')).backgroundColor, card: c ? c.getBoundingClientRect().right : 0}; });
+            assert.ok(r.w <= 390 && r.sw <= 392 && r.dw <= r.cw + 1 && r.card <= 390, JSON.stringify(r));
+            assert.notEqual(r.bg, 'rgb(255, 255, 255)', 'fond sombre');
+            if (process.env.SHOT) await p.screenshot({path: process.env.SHOT + '-390-sombre.png', fullPage: false});
+            await p.keyboard.press('Escape'); await p.evaluate(() => { document.documentElement.removeAttribute('data-theme'); localStorage.removeItem('lcnda-export-choix-fiche-personne'); }); await p.setViewportSize({width: 1280, height: 900});
         });
         await t('aucune erreur JavaScript', async () => { assert.deepStrictEqual(errs, []); });
     } finally {

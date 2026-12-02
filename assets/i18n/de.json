@@ -2169,6 +2169,7 @@
   "one": "{n} Übung · lies den Text wie im Register, schreib deine Lesung (Abkürzungen aufgelöst), dann „✓ Korrigieren“",
   "other": "{n} Übungen · lies den Text wie im Register, schreib deine Lesung (Abkürzungen aufgelöst), dann „✓ Korrigieren“"
  },
+ "{n} existent : retire la recherche ou le filtre de la colonne de gauche pour les voir.": "Es gibt {n}: Entferne die Suche oder den Filter in der linken Spalte, um sie zu sehen.",
  "{n} exportées.": "{n} exportiert.",
  "{n} Expositions ont eu lieu ici ou tout près, de {a} à {b} : {e}…": "{n} Ausstellungen fanden hier oder ganz in der Nähe statt, von {a} bis {b}: {e}…",
  "{n} Expositions ont eu lieu ici, de {a} à {z}.": "{n} Ausstellungen fanden hier statt, von {a} bis {z}.",
@@ -14387,6 +14388,7 @@
  "Aucun record noté.": "Kein Rekord notiert.",
  "Aucun recueil": "Keine Sammlung",
  "Aucun recueil (registre, liste, cahier photographié) ne parle de cette personne.": "Keine Sammlung (Register, Liste, fotografiertes Heft) erwähnt diese Person.",
+ "Aucun recueil ne contient les documents trouvés": "Keine Sammlung enthält die gefundenen Dokumente",
  "Aucun recueil ne correspond": "Keine passende Sammlung",
  "Aucun recueil ne correspond.": "Keine passende Sammlung.",
  "Aucun recueil pour l’instant": "Noch keine Sammlung",

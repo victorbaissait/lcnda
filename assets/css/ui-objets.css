@@ -89,3 +89,7 @@ input.ui-ob-lname:focus{border:2px solid var(--blue,#0066cc);background:var(--wh
 :root[data-theme="dark"] .h-board .h-bd-search .h-bd-results button.is-on{background:#1a2a3d}
 /* petit écran : ces menus aussi deviennent une feuille en bas de l'écran */
 @media (max-width:640px){.h-board .h-bd-pop{position:fixed;left:0;right:0;top:auto;bottom:0;max-width:none;min-width:0;max-height:72vh;overflow:auto;z-index:9000;border-width:2px 0 0;box-shadow:0 -5px 0 #c9d6ff}}
+/* mode sombre : le nom d'un calque reste un simple texte tant qu'on ne l'écrit pas */
+:root[data-theme="dark"] .ui-ob input.ui-ob-lname{background:transparent;border-color:transparent;color:inherit;box-shadow:none}
+:root[data-theme="dark"] .ui-ob input.ui-ob-lname:hover{border-color:#555}
+:root[data-theme="dark"] .ui-ob input.ui-ob-lname:focus{background:#1e1e1e;border-color:var(--blue,#4d9fff)}

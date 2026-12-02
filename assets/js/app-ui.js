@@ -1157,7 +1157,10 @@
     const FORMATS = {pdf: ['📄 PDF', 'imprimer, envoyer', 'pdf'], png: ['🖼 PNG', 'transparent', 'png'], jpg: ['📷 JPG', 'léger', 'jpg'], svg: ['✒ SVG', 'dessin', 'svg'], print: ['🖨 Imprimer', 'tout de suite', ''], file: ['💾 Fichier', 'de l’outil', 'json']};
     /** E3 — openExportDialog({title, formats:[{id, label, hint, ext, run}], defaultName, preview, info, bleed, quality, saveCopy, copyChecked}) → Promise<{format,…}|null>
      *  saveCopy : montre la case « Ranger aussi une copie dans les médias » ; décochée sauf copyChecked (l'export est lié à une fiche ou un média) */
-    UI.openExportDialog = ({title = 'Exporter', formats = [], defaultName = '', preview = null, info = '', bleed = false, quality = true, saveCopy = false, copyChecked = false, value = '', fields = [], checks = [], onPick = null} = {}) => new Promise(resolve => {
+    /*  content : le contenu exporté ({key, parts, get…}) → les formats d'un document, « ⚙ Choisir ce qu'on prend » et « 📤 Ou l'envoyer dans un outil de l'app »
+     *  (app-fiche-exports.js, window.LCNDA_EXPORT_PLUS.augment) */
+    UI.openExportDialog = (o = {}) => exportDialog(o?.content && window.LCNDA_EXPORT_PLUS?.augment ? window.LCNDA_EXPORT_PLUS.augment(o) : o);
+    const exportDialog = ({title = 'Exporter', formats = [], defaultName = '', preview = null, info = '', bleed = false, quality = true, saveCopy = false, copyChecked = false, value = '', fields = [], checks = [], onPick = null} = {}) => new Promise(resolve => {
         const fm = formats.map(f => { const d = FORMATS[f.id] || [f.label || f.id, '', f.ext || '']; return {...f, label: f.label || d[0], hint: f.hint ?? d[1], ext: f.ext ?? d[2]}; });
         if (!fm.length) { resolve(null); return; }
         const safe = n => (A().safeExportFilename ? A().safeExportFilename(n, 'export') : String(n || 'export').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'export');

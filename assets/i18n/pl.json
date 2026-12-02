@@ -2201,6 +2201,7 @@
   "many": "{n} ćwiczeń · przeczytaj tekst jak w księdze, wpisz odczyt (skróty rozwinięte), potem „✓ Popraw”",
   "other": "{n} ćwiczenia · przeczytaj tekst jak w księdze, wpisz odczyt (skróty rozwinięte), potem „✓ Popraw”"
  },
+ "{n} existent : retire la recherche ou le filtre de la colonne de gauche pour les voir.": "Istnieją {n}: usuń wyszukiwanie lub filtr w lewej kolumnie, aby je zobaczyć.",
  "{n} exportées.": "Wyeksportowano: {n}.",
  "{n} Expositions ont eu lieu ici ou tout près, de {a} à {b} : {e}…": "{n} wystaw odbyło się tu lub tuż obok, od {a} do {b}: {e}…",
  "{n} Expositions ont eu lieu ici, de {a} à {z}.": "{n} wystaw odbyło się tutaj, od {a} do {z}.",
@@ -14563,6 +14564,7 @@
  "Aucun record noté.": "Brak zapisanych rekordów.",
  "Aucun recueil": "Brak zbiorów",
  "Aucun recueil (registre, liste, cahier photographié) ne parle de cette personne.": "Żaden zbiór (rejestr, lista, sfotografowany zeszyt) nie wspomina tej osoby.",
+ "Aucun recueil ne contient les documents trouvés": "Żaden zbiór nie zawiera znalezionych dokumentów",
  "Aucun recueil ne correspond": "Żaden zbiór nie pasuje",
  "Aucun recueil ne correspond.": "Brak pasujących zbiorów.",
  "Aucun recueil pour l’instant": "Na razie brak zbiorów",

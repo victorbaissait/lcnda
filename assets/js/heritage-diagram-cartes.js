@@ -615,7 +615,7 @@
         if (m) { pathMem.delete(k); pathMem.set(k, m); return m; }
         const v = pr.view, mx = (v[2] - v[0]) * .25 + 1, my = (v[3] - v[1]) * .25 + 1, all = v[2] - v[0] > 300;
         m = base.zones.map(z => (!all && (z.bbox[2] < v[0] - mx || z.bbox[0] > v[2] + mx || z.bbox[3] < v[1] - my || z.bbox[1] > v[3] + my)) ? '' : zonePath(z, pr, w, h));
-        pathMem.set(k, m); if (pathMem.size > 16) pathMem.delete(pathMem.keys().next().value);
+        pathMem.set(k, m); if (pathMem.size > 32) pathMem.delete(pathMem.keys().next().value); // 🔍 la carte, plus ses vignettes (zooms, îles)
         return m;
     }
 
@@ -677,7 +677,8 @@
         let bgx = null; if (!bare) { try { bgx = ext.diagramFondCarte?.under(o, ctx ? () => pathsOf(ctx, pr, w, h, key) : null, pr, w, h, uid, oldBg) || null; } catch (e) { console.error(e); } }
         if (bgx) { svg += bgx.svg; line = bgx.line(line); } else if (!bare) svg += oldBg();
         const paths = pathsOf(base, pr, w, h, key), zones = [];
-        base.zones.forEach((z, i) => { if (!paths[i] || (z.outre && !pr.allOutre)) return; const f = fillOf(z); zones.push({z, d: paths[i], f}); });
+        const away = pr.away && pr.away.size ? pr.away : null; // 🔍 les zones mises en vignette (Corse, îles, territoires éloignés) : pas sur la grande carte
+        base.zones.forEach((z, i) => { if (!paths[i] || (z.outre && !pr.allOutre) || (away && away.has(z))) return; const f = fillOf(z); zones.push({z, d: paths[i], f}); });
         // les zones sans chiffre d'abord, en un seul tracé ; puis chaque zone avec sa couleur et sa bulle
         const plain = bare ? '' : zones.filter(x => !x.f.title).map(x => x.d).join('');
         if (plain) svg += `<path d="${plain}" fill="${bgx && bgx.plainFill !== undefined ? bgx.plainFill : zones.find(x => !x.f.title)?.f.fill || '#e8e8e8'}" stroke="${line}" stroke-width="${lw}" stroke-linejoin="round"/>`;
@@ -688,7 +689,7 @@
         const fillZ = f => { const id = pat && pat.map.get(String(f.fill).toLowerCase()); return id ? `url(#${id})` : f.fill; };
         if (titled.length) svg += `<g stroke="${pat ? '#222' : line}" stroke-width="${lw}" stroke-linejoin="round">${titled.map(x => `<path class="dgm-z" d="${x.d}" fill="${fillZ(x.f)}"><title>${esc(x.f.title)}</title></path>`).join('')}</g>`;
         if (rim && !bare) svg += `<path d="${rim}" fill="none" stroke="#8a96a3" stroke-width=".8" data-map-rim="1"/>`;
-        if (base.communes && o.parentLines !== false) { const d = linesPath(base, pr, w, h, key, !!pr.allOutre); if (d) svg += `<path d="${d}" fill="none" stroke="${PARENT_LINE}" stroke-opacity=".7" stroke-width="${r2(clamp(lw * 4 * Math.sqrt(Math.min(1, w / 900)), .4, 3))}" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>`; }
+        if (base.communes && o.parentLines !== false) { const ab = pr.awayBoxes || [], d = linesPath(base, pr, w, h, key, !!pr.allOutre, ab.length ? ln => !ab.some(q => ln.bbox[0] >= q[0] - .01 && ln.bbox[2] <= q[2] + .01 && ln.bbox[1] >= q[1] - .01 && ln.bbox[3] <= q[3] + .01) : null); if (d) svg += `<path d="${d}" fill="none" stroke="${PARENT_LINE}" stroke-opacity=".7" stroke-width="${r2(clamp(lw * 4 * Math.sqrt(Math.min(1, w / 900)), .4, 3))}" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>`; }
         svg += '</g>';
         return {svg, zones};
     }

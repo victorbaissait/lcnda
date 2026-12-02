@@ -2169,6 +2169,7 @@
   "one": "{n} oefening · lees de tekst zoals in het register, schrijf je lezing (afkortingen uitgeschreven), dan ‘✓ Verbeteren’",
   "other": "{n} oefeningen · lees de tekst zoals in het register, schrijf je lezing (afkortingen uitgeschreven), dan ‘✓ Verbeteren’"
  },
+ "{n} existent : retire la recherche ou le filtre de la colonne de gauche pour les voir.": "Er zijn er {n}: haal de zoekopdracht of de filter in de linkerkolom weg om ze te zien.",
  "{n} exportées.": "{n} geëxporteerd.",
  "{n} Expositions ont eu lieu ici ou tout près, de {a} à {b} : {e}…": "{n} tentoonstellingen vonden hier of vlakbij plaats, van {a} tot {b}: {e}…",
  "{n} Expositions ont eu lieu ici, de {a} à {z}.": "{n} tentoonstellingen vonden hier plaats, van {a} tot {z}.",
@@ -14387,6 +14388,7 @@
  "Aucun record noté.": "Geen record genoteerd.",
  "Aucun recueil": "Geen bundel",
  "Aucun recueil (registre, liste, cahier photographié) ne parle de cette personne.": "Geen bundel (register, lijst, gefotografeerd schrift) noemt deze persoon.",
+ "Aucun recueil ne contient les documents trouvés": "Geen bundel bevat de gevonden documenten",
  "Aucun recueil ne correspond": "Geen bundel gevonden",
  "Aucun recueil ne correspond.": "Geen bundel gevonden.",
  "Aucun recueil pour l’instant": "Nog geen bundel",
