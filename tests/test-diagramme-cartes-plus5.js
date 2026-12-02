@@ -218,6 +218,11 @@ const sandboxPart = async () => {
             const html = R.KINDS[k].fromApp.html({o: {}}); for (const [, set] of list) for (const sel of Object.keys(set)) assert.ok(html.includes(sel.replace(/^\[|\]$/g, '')), `${k} : ${sel} absent du panneau`); }
         delete ext.diagramGraphique;
     });
+    await t('exports journalisés : chaque sorte autorisée par lib/verrou.php et nommée dans assets/js/app-verrou.js', () => {
+        const v = src('lib/verrou.php'), j = src('assets/js/app-verrou.js'), line = v.split('\n').find(l => l.includes("'travelmap'") && l.includes('Demande inconnue'));
+        assert.ok(line, 'la liste des cartes de lib/verrou.php');
+        for (const k of KINDS) { assert.ok(line.includes(`'${k}'`), 'verrou.php : ' + k); assert.match(j, new RegExp(`\\bmap_${k}: '[^']+'`), 'app-verrou.js : map_' + k); }
+    });
     await t('chargé par l’app (index.php après la vague 4, ?v=) ; api.php ; lecture seule, aucun appel en ligne', () => {
         const idx = src('index.php'), a = idx.indexOf('heritage-diagram-cartes-plus5.js?v='), b = idx.indexOf('heritage-diagram-cartes-plus4.js'), c = idx.indexOf('heritage-diagram-cartes-plus2.js');
         assert.ok(a > 0 && a > c && (b < 0 || a > b), 'après plus4 (sinon plus3, plus2)'); assert.match(idx, /heritage-diagram-cartes-plus5\.js\?v=\d+" defer/);
