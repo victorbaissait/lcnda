@@ -54,6 +54,21 @@ const sandbox = async () => {
         assert.match(sep.svg, /\.393 \.769 \.189/); assert.match(sep.svg, /href="tile\/offline\/\d+\/\d+\/\d+\.png"/); assert.equal(sep.plainFill, 'none');
         assert.equal(F.under({mapBg: 'tile:nexistepas'}, ctx, pr, w, h, 'u', old).svg.includes('<image'), false, 'un fond absent de l’app : rien');
     });
+    await t('plus de fonds : dégradé, vieux papier, nuit, méridiens seuls ; 8 effets ; quadrillage par-dessus ; valeurs piégées refusées', () => {
+        const old = () => '<rect id="avant"/>', ctx = () => ['M0 0L10 10'];
+        const gr = F.under({mapBg: 'gradient', mapBgColor: '#112233', mapBgColor2: '#445566'}, ctx, pr, w, h, 'u', old);
+        assert.match(gr.svg, /<linearGradient id="ubgg"[^>]*><stop offset="0" stop-color="#112233"\/><stop offset="1" stop-color="#445566"\/>/); assert.match(gr.svg, /fill="url\(#ubgg\)"/);
+        const pa = F.under({mapBg: 'paper'}, ctx, pr, w, h, 'u', old); assert.match(pa.svg, /feTurbulence/); assert.match(pa.svg, /<path d="M0 0L10 10"/); assert.equal(pa.line('#ffffff'), '#8b6a3e');
+        const ni = F.under({mapBg: 'night'}, ctx, pr, w, h, 'u', old); assert.match(ni.svg, /fill="#141a26"/); assert.equal(ni.plainFill, '#262f41');
+        const gt = F.under({mapBg: 'graticule'}, ctx, pr, w, h, 'u', old); assert.match(gt.svg, /data-map-grid="10"/); assert.equal(gt.plainFill, 'none');
+        const g5 = F.under({mapBg: 'graticule', mapBgGrid: '5'}, ctx, pr, w, h, 'u', old); assert.match(g5.svg, /data-map-grid="5"/);
+        assert.ok((g5.svg.match(/M/g) || []).length > (gt.svg.match(/M/g) || []).length, 'tous les 5° : plus de lignes que tous les 10°');
+        const ov = F.under({mapBgGrid: '10'}, ctx, pr, w, h, 'u', old); assert.match(ov.svg, /<rect id="avant"\/><path d="M[^"]+" fill="none"[^>]*data-map-grid="10"/, 'quadrillage par-dessus le fond d’avant');
+        assert.equal(F.active({mapBgGrid: '10'}), true);
+        for (const k of ['faded', 'contrast', 'dark', 'blue', 'invert']) { const x = F.under({mapBg: 'color', mapBgFilter: k}, ctx, pr, w, h, 'u', old); assert.match(x.svg, /<filter id="ubgf"/, k); assert.match(x.svg, /filter="url\(#ubgf\)"/, k); }
+        assert.equal(F.read({mapBgGrid: '7'}).grid, 0, 'pas un quadrillage connu'); assert.equal(F.read({mapBgColor2: 'url(x)'}).color2, '#cfe3f2');
+        assert.equal(F.read({mapBg: 'gradientx'}).mode, ''); assert.equal(F.read({mapBgFilter: 'url(#x)'}).filter, '');
+    });
     await t('les tuiles tombent là où la carte met leurs coins (Lambert azimutale et Mercator), au plus 96', () => {
         for (const [kind, view, W] of [['laea', [-5.2, 41.3, 9.6, 51.15], 900], ['mercator', [-5.2, 41.3, 9.6, 51.15], 900], ['equalearth', [-180, -57, 180, 83.7], 1200], ['laea', [1.5, 47.5, 2.5, 48.2], 600]]) {
             const P = GC.fitProj(kind, view, W, W, true), list = F.tilesFor(P, W, P.h);
@@ -163,6 +178,25 @@ const browserPart = async () => {
             await until(p, () => document.querySelector('.h-dg-dlg [data-dg-preview] svg [data-map-bg="color"] rect[fill="#335577"]'), null, 'couleur unie');
             await p.selectOption('[data-fdc-mode]', 'borders');
             await until(p, () => document.querySelector('.h-dg-dlg [data-dg-preview] svg [data-map-bg="borders"] path[fill="none"]'), null, 'frontières');
+            await p.click('[data-fdc-reset]');
+            await until(p, () => !document.querySelector('.h-dg-dlg [data-dg-preview] svg [data-map-bg]'), null, 'comme au départ');
+        });
+        await t('navigateur : tous les fonds de l’onglet Carte proposés, dégradé (deux couleurs), vieux papier, quadrillage, effet « Pâli »', async () => {
+            const opts = await p.$$eval('[data-fdc-mode] option', os => os.map(o => o.value)), groups = await p.$$eval('[data-fdc-mode] optgroup', g => g.map(x => x.label));
+            for (const v of ['gradient', 'paper', 'night', 'graticule', 'tile:satellite', 'tile:ohm', 'tile:osmfr', 'tile:esri_topo']) assert.ok(opts.includes(v), 'choix ' + v);
+            assert.ok(!opts.includes('tile:color') && !opts.includes('tile:grid'), 'pas les fonds dessinés de l’onglet Carte');
+            assert.equal(new Set(opts).size, opts.length, 'chaque fond une seule fois'); assert.ok(opts.length >= 30, opts.length + ' fonds'); assert.ok(groups.length >= 5, groups.join(' | '));
+            await p.selectOption('[data-fdc-mode]', 'gradient');
+            await until(p, () => document.querySelector('[data-fdc-color2]'), null, 'deux couleurs');
+            await p.$eval('[data-fdc-color2]', e => { e.value = '#aa2200'; e.dispatchEvent(new Event('change', {bubbles: true})); });
+            await until(p, () => document.querySelector('.h-dg-dlg [data-dg-preview] svg [data-map-bg="gradient"] stop[stop-color="#aa2200"]'), null, 'dégradé');
+            await p.selectOption('[data-fdc-mode]', 'paper');
+            await until(p, () => document.querySelector('.h-dg-dlg [data-dg-preview] svg [data-map-bg="paper"] rect[fill="#efe2c4"]'), null, 'vieux papier');
+            await p.selectOption('[data-fdc-grid]', '10');
+            await until(p, () => document.querySelector('.h-dg-dlg [data-dg-preview] svg [data-map-bg="paper"] [data-map-grid="10"]'), null, 'quadrillage');
+            await p.click('[data-fdc-filter="faded"]');
+            await until(p, () => document.querySelector('.h-dg-dlg [data-dg-preview] svg [data-map-bg="paper"][filter]') && document.querySelector('[data-fdc-filter="faded"][aria-pressed="true"]'), null, 'pâli');
+            const sw = await p.$eval('[data-fdc]', e => e.scrollWidth - e.clientWidth); assert.ok(sw <= 1, 'les effets passent à la ligne');
             await p.click('[data-fdc-reset]');
             await until(p, () => !document.querySelector('.h-dg-dlg [data-dg-preview] svg [data-map-bg]'), null, 'comme au départ');
         });
