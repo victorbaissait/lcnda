@@ -312,20 +312,32 @@
         st.rasters = new Map();
     }
     function svgSize(svg) { const m = String(svg).match(/viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"/); return m ? [Number(m[3]), Number(m[4])] : [900, 600]; }
+    /** le SVG du diagramme (année yk de timeInfo, ou 'all') avec les réglages vals, à la taille du raster, images mises dedans → {svg, w, h} */
+    async function diagramSvg(scene, st, yk, vals = null) {
+        const R = ext.diagramRender;
+        let spec = st.time && yk !== 'all' ? st.time.at(yk) : (st.spec || scene.spec);
+        for (const P of st.params || []) { if (!vals || !Number.isFinite(vals[P.key])) continue; try { const s2 = P.apply(spec, vals[P.key]); if (s2 && typeof s2 === 'object') spec = s2; } catch (e) { console.error(e); } }
+        let svg = R.svg(spec);
+        if (!/xmlns=/.test(svg)) svg = svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+        const [w, h] = svgSize(svg), k = Math.max(.25, Math.min(4, (st.W * 2) / w, 4096 / Math.max(w, h)));
+        svg = svg.replace(/<svg([^>]*?)\swidth="[^"]*"/, '<svg$1').replace(/<svg([^>]*?)\sheight="[^"]*"/, '<svg$1').replace('<svg', `<svg width="${Math.round(w * k)}" height="${Math.round(h * k)}"`);
+        return {svg: await inlineSvg(svg), w: Math.round(w * k), h: Math.round(h * k)};
+    }
+    /** pour les essais et l'export d'une image : le SVG d'une scène « diagramme » à l'avancement p (année, réglages qui bougent) */
+    async function diagramSvgAt(scene, W, H, p = 0, local = 0) {
+        const st = await prepare(scene, W, H); if (!st.ok) return null;
+        const year = yearAt(range(scene), p, st.warp), yk = st.time ? st.time.years.reduce((b, y) => (y <= year + 1e-9 ? y : b), st.time.years[0]) : 'all';
+        return {...(await diagramSvg(scene, st, yk, st.params?.length ? paramValues(scene, p, local, st.params) : null)), year: yk};
+    }
     /** le diagramme à l'année year avec les réglages vals ({key: valeur}) → {img, w, h} ; gardé par (année, valeurs) */
     async function diagramRaster(scene, st, year, vals = null) {
         const R = ext.diagramRender, yk = st.time ? st.time.years.reduce((b, y) => (y <= year + 1e-9 ? y : b), st.time.years[0]) : 'all';
         const used = (st.params || []).filter(P => vals && Number.isFinite(vals[P.key])), key = used.length ? `${yk}|${used.map(P => `${P.key}=${vals[P.key]}`).join('|')}` : String(yk);
         if (st.rasters.has(key)) { const hit = st.rasters.get(key); st.rasters.delete(key); st.rasters.set(key, hit); return hit; } // le plus récent à la fin
         const pr = (async () => {
-            let spec = st.time ? st.time.at(yk) : (st.spec || scene.spec);
-            for (const P of used) { try { const s2 = P.apply(spec, vals[P.key]); if (s2 && typeof s2 === 'object') spec = s2; } catch (e) { console.error(e); } }
-            let svg = R.svg(spec);
-            if (!/xmlns=/.test(svg)) svg = svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
-            const [w, h] = svgSize(svg), k = Math.max(.25, Math.min(4, (st.W * 2) / w, 4096 / Math.max(w, h)));
-            svg = svg.replace(/<svg([^>]*?)\swidth="[^"]*"/, '<svg$1').replace(/<svg([^>]*?)\sheight="[^"]*"/, '<svg$1').replace('<svg', `<svg width="${Math.round(w * k)}" height="${Math.round(h * k)}"`);
-            const img = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(await inlineSvg(svg)));
-            return img ? {img, w: Math.round(w * k), h: Math.round(h * k)} : null;
+            const {svg, w, h} = await diagramSvg(scene, st, yk, used.length ? vals : null);
+            const img = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+            return img ? {img, w, h} : null;
         })();
         st.rasters.set(key, pr); while (st.rasters.size > 64) st.rasters.delete(st.rasters.keys().next().value);
         return pr;
@@ -753,6 +765,6 @@
         });
     }
 
-    ext.animRender = {animParamsOf, paramAt, paramValue, paramValues, mapYears, houseAt, epochLabel, epochYear, FORMATS, sizeOf, scenesAt, totalDur, durOf, yearAt, makeWarp, camAt, camRect, prepare, drawFrame, autoCaptions, raceData, pyramidData, lineData, fanData, easing, loadPeople, indexPeople, PALETTE, FONT, range, clearCache: (all = true) => { cache.clear(); if (all) { people = null; bgCache.clear(); tileCache.clear(); } }};
+    ext.animRender = {animParamsOf, paramAt, paramValue, paramValues, diagramSvgAt, mapYears, houseAt, epochLabel, epochYear, FORMATS, sizeOf, scenesAt, totalDur, durOf, yearAt, makeWarp, camAt, camRect, prepare, drawFrame, autoCaptions, raceData, pyramidData, lineData, fanData, easing, loadPeople, indexPeople, PALETTE, FONT, range, clearCache: (all = true) => { cache.clear(); if (all) { people = null; bgCache.clear(); tileCache.clear(); } }};
     if (typeof module === 'object' && module.exports) module.exports = ext.animRender;
 })();
