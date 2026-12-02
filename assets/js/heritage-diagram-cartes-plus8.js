@@ -124,15 +124,16 @@
         const pts = rows(spec).map((r, i) => ({r, i, lv: lvOf(r.level), n: Math.max(1, num(r.n) || 1), p: lvOf(r.level) === 'none' ? null : P8.precisionPos(r, L.at, B0.list)})).filter(x => x.p);
         const F = frame(spec, W, fs, pts.map(x => [x.p[0], x.p[1]])); if (F.wait) return F.wait;
         const {pr, w, h} = F, maxN = Math.max(1, ...pts.map(x => x.n)), rMax = clamp(w / 40, 5, 18) * clamp(num(o.dotSize) || 1, .3, 3), uid = 'p8p' + (++seq);
-        let svg = `<g data-c2-total="${rows(spec).length}"></g>` + F.open + `<g class="p8-prec" data-cq-d="${uid}">`;
+        // les symboles cliquables : au-dessus de la carte, hors de son groupe (le glisser de la carte capte le pointeur)
+        let svg = `<g data-c2-total="${rows(spec).length}"></g>` + F.open, over = `<g class="p8-prec" data-cq-d="${uid}" clip-path="url(#${F.uid}c)">`;
         [...pts].sort((a, b) => b.n - a.n).forEach(x => {
             const [cx, cy] = pr.p(x.p[0], x.p[1]); if (!Number.isFinite(cx)) return;
             const faded = only === 'fuzzy' && x.lv === 'exact', rr = Math.max(3, rMax * Math.sqrt(x.n / maxN)), lab = `${x.p[2]} : ${lvWord(x.lv)} · ${pl(x.n, 'événement')}`;
-            svg += `<g class="p8-pl" data-p8-level="${x.lv}" data-n="${x.n}"${x.r.id ? ` data-cq-i="${x.i}" role="button" tabindex="0" style="cursor:pointer"` : ''}${faded ? ' opacity=".25"' : ''}>${tip(lab)}${shapeSvg(LVC[x.lv][3], cx, cy, rr, LVC[x.lv][2])}</g>`;
+            over += `<g class="p8-pl" data-p8-level="${x.lv}" data-n="${x.n}"${x.r.id ? ` data-cq-i="${x.i}" role="button" tabindex="0" style="cursor:pointer"` : ''}${faded ? ' opacity=".25"' : ''}>${tip(lab)}${shapeSvg(LVC[x.lv][3], cx, cy, rr, LVC[x.lv][2])}</g>`;
         });
-        svg += '</g>';
+        over += '</g>';
         if (o.placeLabels !== 'none') [...pts].sort((a, b) => b.n - a.n).slice(0, o.placeLabels === 'all' ? 80 : 8).forEach(x => { const [cx, cy] = pr.p(x.p[0], x.p[1]); if (Number.isFinite(cx)) svg += labelOf(cx + 8, cy - 6, x.p[2], fs); });
-        svg += F.close;
+        svg += F.close + over;
         let H = h; const lines = [], maxList = o.list === 'none' ? 0 : optN(o, 'list', 8, 1, 40);
         if (rows(spec).length) {
             const tot = Object.values(S.places).reduce((a, b) => a + b, 0);
@@ -352,7 +353,8 @@
         const {pr, w, h} = F, S = clamp(num(o.thumb) || clamp(w / 22, 22, 44), 16, 72), uid = 'p8m' + (++seq), g = new Map();
         all.forEach(x => { const k = `${r2(x.p[0])}|${r2(x.p[1])}`; let e = g.get(k); if (!e) { const [cx, cy] = pr.p(x.p[0], x.p[1]); g.set(k, e = {x: cx, y: cy, place: x.p[2], items: []}); } e.items.push(x); });
         const CL = P8.clusters([...g.values()].filter(e => Number.isFinite(e.x)), S * 1.25);
-        let svg = `<g data-c2-total="${all.length}"></g>` + F.open + `<g class="p8-media" data-cq-d="${uid}">`;
+        // les vignettes cliquables : au-dessus de la carte, hors de son groupe (le glisser de la carte capte le pointeur)
+        let svg = `<g data-c2-total="${all.length}"></g>` + F.open + F.close + `<g class="p8-media" data-cq-d="${uid}" clip-path="url(#${F.uid}c)">`;
         CL.forEach((c, ci) => {
             const first = c.items.find(x => safeImg(x.r.thumb)) || c.items[0], img = safeImg(first.r.thumb), x0 = c.x - S / 2, y0 = c.y - S / 2, more = c.items.length - 1;
             const lab = `${c.places.join(', ')} : ${c.items.slice(0, 6).map(x => str(x.r.title, 60) || i18n(MKC[x.k][1])).join(' · ')}${c.items.length > 6 ? ' …' : ''}`;
@@ -362,7 +364,7 @@
                 + (more > 0 ? `<g class="p8-more"><rect x="${r1(x0 + S - 6)}" y="${r1(y0 - 8)}" width="${r1(Math.max(18, fs * .7 * (String(more).length + 1.4)))}" height="${r1(fs * 1.1)}" rx="${r1(fs * .55)}" fill="#c2255c" stroke="#fff" stroke-width="1"/>${T(x0 + S - 6 + Math.max(18, fs * .7 * (String(more).length + 1.4)) / 2, y0 - 8 + fs * .55, '+' + more, {anchor: 'middle', size: fs * .72, weight: 800, fill: '#ffffff'})}</g>` : '')
                 + '</g>';
         });
-        svg += '</g>' + F.close;
+        svg += '</g>';
         let H = h; const lines = [];
         if (all.length) { const by = MK.map(m => [m, all.filter(x => x.k === m[0]).length]).filter(x => x[1]);
             lines.push([i18n('{n} sur la carte : {list}.', {n: pl(all.length, 'média'), list: by.map(([m, n]) => `${m[2]} ${i18n(m[1])} ${n}`).join(', ')}), {size: .76}]);

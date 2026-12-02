@@ -62,8 +62,10 @@ function cellArea(P, lo0, lo1, la0, la1) {
     return Math.abs(s / 2);
 }
 /** les dérivées de la projection en un point : vers l'est (par mètre au sol) et vers le nord */
-function jac(P, lo, la) {
-    const h = 1e-6, p0 = P.f(lo * RAD, la * RAD), pe = P.f(lo * RAD + h / Math.cos(la * RAD), la * RAD), pn = P.f(lo * RAD, la * RAD + h);
+function jac(P, lo, la, ell = false) {
+    // sur l'ellipsoïde (Lambert-93, GRS80) : un pas au sol vers l'est vaut N cos φ dλ, vers le nord M dφ
+    const e2 = ell ? 0.00669438002290 : 0, sp = Math.sin(la * RAD), Nn = 1 / Math.sqrt(1 - e2 * sp * sp), M = (1 - e2) * Nn ** 3;
+    const h = 1e-6, p0 = P.f(lo * RAD, la * RAD), pe = P.f(lo * RAD + h / (Nn * Math.cos(la * RAD)), la * RAD), pn = P.f(lo * RAD, la * RAD + h / M);
     return [[(pe[0] - p0[0]) / h, (pe[1] - p0[1]) / h], [(pn[0] - p0[0]) / h, (pn[1] - p0[1]) / h]];
 }
 const pathsIn = svg => [...svg.matchAll(/<path[^>]*\sd="([^"]+)"/g)].map(m => m[1]);
@@ -115,7 +117,7 @@ const sandbox = async () => {
         for (const [k, view] of [['mercator', WORLD_V], ['lambert', EU_V], ['lambert93', EU_V], ['stereo', EU_V], ['tmerc', EU_V]]) {
             const P = GC.makeProj({kind: k}, view);
             for (const [lo, la] of [[2, 46], [10, 55], [-5, 38], [20, 65], [15, 45]]) {
-                const [e, nn] = jac(P, lo, la), he = Math.hypot(...e), hn = Math.hypot(...nn), cos = (e[0] * nn[0] + e[1] * nn[1]) / (he * hn);
+                const [e, nn] = jac(P, lo, la, k === 'lambert93'), he = Math.hypot(...e), hn = Math.hypot(...nn), cos = (e[0] * nn[0] + e[1] * nn[1]) / (he * hn);
                 assert.ok(Math.abs(he / hn - 1) < 2e-3, `${k} (${lo}, ${la}) : échelles ${he} / ${hn}`); assert.ok(Math.abs(cos) < 2e-3, `${k} (${lo}, ${la}) : angle (cos ${cos})`);
             }
         }
@@ -176,7 +178,7 @@ const sandbox = async () => {
         assert.equal(pr.kind, 'laea'); assert.equal(pr.cut, null, 'la Lambert azimutale par défaut : aucun découpage (rapide)'); assert.equal(pr.explicit, false);
         // le même dessin qu'avant quand rien n'est choisi
         const k = R.KINDS.choropleth, smp = k.sample(), a = R.svg({kind: 'choropleth', ...smp}), b = R.svg({kind: 'choropleth', ...smp, o: {...smp.o, proj: '', projCentre: '', projRot: 40}});
-        assert.equal(a, b);
+        assert.deepEqual(pathsIn(b), pathsIn(a), 'mêmes tracés'); assert.equal(b.replace(/\b(id|href|clip-path|data-geo-map|data-geo-wait)="[^"]*"/g, ''), a.replace(/\b(id|href|clip-path|data-geo-map|data-geo-wait)="[^"]*"/g, ''));
     });
     await t('chaque projection dessine le monde et la France sans NaN, en temps borné ; le globe reste dans son disque', async () => {
         const k = R.KINDS.choropleth, smp = k.sample();

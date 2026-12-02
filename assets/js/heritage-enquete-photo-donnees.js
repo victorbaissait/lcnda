@@ -82,7 +82,7 @@
     /** une ligne : installé → ouvrir la galerie (sur ce pack) ; pas installé → 📦 Installer (le flux des grands packs) ; consultation : « pas installé » */
     function packRow(p, multi) {
         const fam = famOf(p.fam), name = multi ? packName(p.id) : `${fam.icon} ${T(fam.title)}`;
-        if (p.on) return `<li class="epd-it is-on" data-epd-src="${esc(p.id)}"><button type="button" class="button small secondary epd-open" data-epd-open="${esc(p.fam)}" ${multi ? `data-epd-pack="${esc(p.id)}"` : ''}>🖼 ${esc(name)}</button> <small class="muted" data-epd-count>${p.n ? esc(T('{n} images', {n: nf(p.n)})) : esc(T('installé'))}</small></li>`;
+        if (p.on) return `<li class="epd-it is-on" data-epd-src="${esc(p.id)}"><button type="button" class="button small secondary epd-open" data-epd-open="${esc(p.fam)}" ${multi ? `data-epd-pack="${esc(p.id)}"` : ''}>${esc(name)}</button> <small class="muted" data-epd-count>${p.n ? esc(T('{n} images', {n: nf(p.n)})) : esc(T('installé'))}</small></li>`;
         const ro = kiosk(), offer = ro ? '' : (GP()?.offerHtml?.(p.id, {label: installLabel(p)}) || '');
         return `<li class="epd-it" data-epd-src="${esc(p.id)}"><span class="epd-nm">${esc(name)}</span> <small class="muted">${esc(T('pas installé'))}</small> ${offer}</li>`;
     }
@@ -92,7 +92,7 @@
         for (const k of fams) {
             const fam = famOf(k); if (!fam) continue;
             const ps = packsState(k, st), multi = ps.length > 1;
-            if (fam.shipped) rows.push(`<li class="epd-it is-on" data-epd-src="shipped-${esc(k)}"><button type="button" class="button small secondary epd-open" data-epd-open="${esc(k)}" data-epd-pack="">🖼 ${esc(fam.icon)} ${esc(T(fam.title))}</button> <small class="muted">${esc(T('les pays d’aujourd’hui sont livrés avec l’app'))}</small></li>`);
+            if (fam.shipped) rows.push(`<li class="epd-it is-on" data-epd-src="shipped-${esc(k)}"><button type="button" class="button small secondary epd-open" data-epd-open="${esc(k)}" data-epd-pack="">${esc(fam.icon)} ${esc(T(fam.title))}</button> <small class="muted">${esc(T('les pays d’aujourd’hui sont livrés avec l’app'))}</small></li>`);
             ps.forEach(p => (p.on || !multi || p.main ? rows : later).push(packRow(p, multi)));
         }
         const more = later.length > 2 ? `<li class="epd-it"><details class="epd-more"><summary>${esc(T('📦 Encore {n} packs à installer', {n: later.length}))}</summary><ul class="epd-list">${later.join('')}</ul></details></li>` : later.join('');

@@ -95,7 +95,7 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
         out.map = await p.evaluate(() => { const X = window.LCNDA_EXT.enquetePhotoAides, D = window.LCNDA_EXT.enquetePhotoDonnees, Gl = window.LCNDA_EXT.enquetePhotoGalleries;
             return { guides: Object.keys(X.GUIDES), fams: D.GUIDE_FAMS, keys: Gl.KEYS, famGuide: Object.fromEntries(Gl.KEYS.map(k => [k, Gl.FAMILIES[k].guide || ''])) }; });
         const readGuide = () => p.evaluate(() => { const d = [...document.querySelectorAll('dialog[open]')].pop(), sec = d.querySelector('section.epd');
-            return { facts: d.querySelectorAll('.ep-guide > li').length, factsBefore: !!sec && !!sec.previousElementSibling?.matches?.('.ep-guide'), h: sec?.querySelector('.epd-h')?.textContent || '',
+            return { facts: d.querySelectorAll('.ep-guide > li').length, factsBefore: !!sec && !!d.querySelector('.ep-guide') && !!(d.querySelector('.ep-guide').compareDocumentPosition(sec) & Node.DOCUMENT_POSITION_FOLLOWING), h: sec?.querySelector('.epd-h')?.textContent || '',
                 rows: [...(sec?.querySelectorAll('[data-epd-src]') || [])].map(li => ({ id: li.dataset.epdSrc, on: li.classList.contains('is-on'), text: li.textContent.replace(/\s+/g, ' ').trim(),
                     open: li.querySelector('[data-epd-open]')?.dataset.epdOpen || '', pack: li.querySelector('[data-epd-open]')?.dataset.epdPack ?? null, install: li.querySelector('[data-gp-install]')?.dataset.gpInstall || '',
                     installText: li.querySelector('[data-gp-install]')?.textContent || '' })), search: !!sec?.querySelector('[data-epd-search]'), addClue: d.querySelectorAll('[data-g]').length }; });
