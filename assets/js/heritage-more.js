@@ -1222,8 +1222,20 @@
     }
     function villageStore(l) {
         if (l.screen) return;
-        try { localStorage.setItem(VKEY, JSON.stringify({order: l.order, hidden: l.hidden, width: l.width, seen: l.seen || [], auto: l.auto})); } catch (_) {}
+        const cad = villageSaved(true).cadres; // 🖌 les cadres des parties restent (gardés dans la même clé)
+        try { localStorage.setItem(VKEY, JSON.stringify({order: l.order, hidden: l.hidden, width: l.width, seen: l.seen || [], auto: l.auto, ...(cad && typeof cad === 'object' ? {cadres: cad} : {})})); } catch (_) {}
     }
+    /** 🖌 le cadre de chaque partie de la fiche, et de toutes (heritage-cadres.js) : cadres {partie: style, __all: style} dans genealogie-village-layout ;
+     *  dans un widget ou un onglet (organisation à part), le cadre se voit mais les outils restent cachés */
+    function villageCadres(page) {
+        const C = ext.cadres, flow = page?.querySelector(':scope > .h-village-flow'); if (!C || !flow) return null;
+        const label = k => villageDefs(villageSaved(true).auto).find(d => d.id === k)?.label || '';
+        return C.blocks({root: flow, sel: ':scope > [data-vsec]', key: el => el.dataset.vsec, name: el => label(el.dataset.vsec) || vTitle(el),
+            ro: () => kiosk() || !!page.closest('.dashboard-widget, .card-body') || !page.closest('#workspace'),
+            get: () => villageSaved(true).cadres, set: m => { const s0 = villageSaved(true); if (Object.keys(m).length) s0.cadres = m; else delete s0.cadres; try { localStorage.setItem(VKEY, JSON.stringify(s0)); } catch (_) {} },
+            allTitle: i18n('toutes les parties de la fiche')});
+    }
+    const villagePaintCadres = page => { try { villageCadres(page)?.paint(); } catch (e) { console.error(e); } };
     const villageWidth = (l, k) => { const w = l.width[k] || l.defs.find(x => x.id === k)?.width || 'full'; return VILLAGE_WIDTHS.some(x => x[0] === w) ? w : 'full'; };
     const vSpan = (l, k) => VILLAGE_WIDTHS.find(x => x[0] === villageWidth(l, k))[2];
     /** une partie posée sans déclaration : son nom vient de son attribut data-…-host ou de sa classe …-place */
@@ -1289,8 +1301,9 @@
         // « Nouveau » : la première fois, ce qui est là compte comme déjà vu (une fiche réglée avant : seulement ses parties d'alors)
         if (l.seen === null && !l.screen) { const s = villageSaved(true); s.seen = Array.isArray(s.order) && s.order.length ? s.order.filter(k => typeof k === 'string') : l.order.slice(); try { localStorage.setItem(VKEY, JSON.stringify(s)); } catch (_) {} }
         villageAdopt(page);
+        villagePaintCadres(page);
         if (typeof MutationObserver !== 'undefined') {
-            const mo = new MutationObserver(() => { if (!page.isConnected) { mo.disconnect(); return; } villageAdopt(page); mo.takeRecords(); });
+            const mo = new MutationObserver(() => { if (!page.isConnected) { mo.disconnect(); return; } if (villageAdopt(page)) villagePaintCadres(page); mo.takeRecords(); });
             mo.observe(page, {childList: true}); mo.observe(flow, {childList: true});
         }
     }
@@ -1300,9 +1313,10 @@
         const l = villageLayout();
         const at = k => { const i = l.order.indexOf(k); return i < 0 ? Infinity : i; };
         [...flow.children].filter(el => el.dataset.vplaced).sort((a, b) => at(a.dataset.vsec) - at(b.dataset.vsec)).forEach(el => { vPlace(flow, el, el.dataset.vsec, l); flow.appendChild(el); });
+        villagePaintCadres(page);
         requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
     }
-    ext.villageLayoutApi = {defs: () => villageDefs(villageSaved(true).auto).filter(d => !d.wrapper), layout: villageLayout, adopt: villageAdopt, relayout: villageRelayout, widths: VILLAGE_WIDTHS}; // pour les essais
+    ext.villageLayoutApi = {defs: () => villageDefs(villageSaved(true).auto).filter(d => !d.wrapper), layout: villageLayout, adopt: villageAdopt, relayout: villageRelayout, widths: VILLAGE_WIDTHS, cadres: villageCadres}; // pour les essais
     function villageLayoutDialog(after) {
         let l = villageLayout(true), q = '', grp = '', changed = false;
         const undo = [];
@@ -1392,7 +1406,7 @@
         const geoportail = v.lat !== null ? `https://www.geoportail.gouv.fr/carte?c=${v.lon},${v.lat}&z=14&l0=BNF-IGNF_GEOGRAPHICALGRIDSYSTEMS.CASSINI::GEOPORTAIL:OGC:WMTS(1)&permalink=yes` : '';
         const topJob = Math.max(1, ...v.jobs.map(j => j.count));
         A().$('#workspace').innerHTML = `<section class="page collection-page h-village">${header('FICHE D’UN VILLAGE', v.name, esc([v.county, v.state !== v.county ? v.state : '', v.country].filter(Boolean).join(' · ')) + (v.insee ? ` · code INSEE ${esc(v.insee)}` : '') + (v.places.length > 1 ? `<br><small>Lieux de la base rattachés : ${esc(v.places.join(', '))}</small>` : ''),
-                `<button type="button" class="button secondary" data-h-village-back>← Toutes les communes</button><button type="button" class="button secondary" data-h-village-layout title="Ranger les parties de la fiche, en masquer, choisir leur largeur">⚙️ Organiser la fiche</button><button type="button" class="button secondary" data-h-village-mono>Monographie complète</button>${tools('data-h-village-edit', 'data-h-village-clear', 'la fiche du village')}`)}
+                `<button type="button" class="button secondary" data-h-village-back>← Toutes les communes</button><button type="button" class="button secondary" data-h-village-layout title="Ranger les parties de la fiche, en masquer, choisir leur largeur">⚙️ Organiser la fiche</button>${ext.cadres && !kiosk() ? `<button type="button" class="button secondary" data-h-village-cadreall title="${esc(i18n('Cadre : trait, couleur, coins'))}">${esc(i18n('🖌 Cadre de tous les blocs…'))}</button>` : ''}<button type="button" class="button secondary" data-h-village-mono>Monographie complète</button>${tools('data-h-village-edit', 'data-h-village-clear', 'la fiche du village')}`)}
             ${ext.labelChips(v.labels)}
             <div class="h-village-stats" data-vsec="stats"><span><strong>${fmt(v.people_count)}</strong> personnes de la famille</span><span>${plural(v.families.length, 'famille', 'familles').replace(/^(\S+)/, '<strong>$1</strong>')}</span><span><strong>${fmt(v.acts.baptemes)}</strong> naissances / baptêmes</span><span><strong>${fmt(v.acts.mariages)}</strong> mariages</span><span><strong>${fmt(v.acts.deces)}</strong> décès / sépultures</span>${v.current_population ? `<span><strong>${fmt(v.current_population)}</strong> habitants aujourd’hui</span>` : ''}</div>
             <div class="h-village-grid">
@@ -1431,6 +1445,7 @@
         const again = () => renderVillage(++st.workspaceToken, key);
         arrangeVillage(ws);
         ws.querySelector('[data-h-village-layout]').addEventListener('click', () => villageLayoutDialog(again));
+        ws.querySelector('[data-h-village-cadreall]')?.addEventListener('click', e => villageCadres(ws.querySelector('.h-village'))?.editAll(e.currentTarget));
         const memo = ws.querySelector('[data-h-village-memo]'); let memoT = 0;
         memo?.addEventListener('input', () => { ws.querySelector('[data-h-village-memosaved]').textContent = '…'; clearTimeout(memoT); memoT = setTimeout(async () => {
             try { await api('save_village_memo', {}, {method: 'POST', body: {key, name: v.name, memo: memo.value}}); ws.querySelector('[data-h-village-memosaved]').textContent = '✓ enregistré'; } catch (e) { ws.querySelector('[data-h-village-memosaved]').textContent = '⚠ ' + e.message; }

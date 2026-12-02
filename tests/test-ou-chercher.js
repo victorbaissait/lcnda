@@ -358,7 +358,8 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env: envFor(dir), maxBuffer: 1 <
                 await p.waitForSelector('[data-ouc-block="1"] [data-ouc-blockplan] li', { timeout: 30000 });
                 const n = await p.$$eval('[data-ouc-block="1"] [data-ouc-blockplan] li', a => a.length); assert.ok(n >= 1 && n <= 3, String(n));
                 assert.match(await p.textContent('[data-ouc-block="1"] [data-ouc-blockplan]'), /Ton plan de recherche[\s\S]*Open Archives/);
-                // la page : 🗓 Dans ma semaine, puis ↶
+                // la page : 🗓 Dans ma semaine, puis ↶ (page rechargée : la fiche entière vient d'être montrée)
+                await p.goto(base); await p.waitForFunction(() => window.LCNDA_APP?.state && window.LCNDA_EXT?.ouChercher?.plus && window.LCNDA_OUC_MONDE, null, { timeout: 20000 });
                 await p.evaluate(() => window.LCNDA_EXT.ouChercher.openPerson(1));
                 await p.waitForSelector('.ouc-page .ouc-plan [data-ouc-week="openarch"]', { timeout: 20000 });
                 await p.click('.ouc-page .ouc-plan [data-ouc-week="openarch"]');

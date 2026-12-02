@@ -1071,6 +1071,6 @@
     }
 
     window.LCNDA_PARTS = window.LCNDA_PARTS || {};
-    Object.assign(window.LCNDA_PARTS, {renderDashboard, renderDashboardSidebar});
+    Object.assign(window.LCNDA_PARTS, {renderDashboard, renderDashboardSidebar, dashCadreWidget: cadreWidget, dashCadrePage: cadrePageEdit}); // 🖌 aussi pour le ⋯ du Suivi des animaux (heritage-suivi.js)
     if (state.module === 'dashboard' && state.bootstrap) renderSidebar(); // la colonne de gauche attendait ce fichier (sinon le démarrage s'en charge)
 })();

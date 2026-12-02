@@ -633,6 +633,22 @@ function art_delete_type(PDO $pdo, array $d): array
     return ['ok' => true];
 }
 
+/** 🖌 les cadres des sections d'une page (page de l'artiste : page ; « Tout mélangé » : ppage ; un profil : pfpages[profil]) :
+ *  {section: style, __all: style}, chaque style validé par cadre_clean (lib/cadres.php), le reste jeté. */
+function art_settings_cadres(mixed $d): mixed
+{
+    if (!is_array($d)) { return $d; }
+    $fix = static function (array $p): array {
+        if (!array_key_exists('cadres', $p)) { return $p; }
+        $c = cadre_clean_any($p['cadres']);
+        if ($c) { $p['cadres'] = $c; } else { unset($p['cadres']); }
+        return $p;
+    };
+    foreach (['page', 'ppage'] as $k) { if (is_array($d[$k] ?? null)) { $d[$k] = $fix($d[$k]); } }
+    if (is_array($d['pfpages'] ?? null)) { foreach ($d['pfpages'] as $pk => $p) { if (is_array($p)) { $d['pfpages'][$pk] = $fix($p); } } }
+    return $d;
+}
+
 /** réglages : « global », « person:12 » (propre à une personne), « presets » (Réglages enregistrés sous un nom) */
 function art_save_settings(PDO $pdo, array $d): array
 {
@@ -640,7 +656,7 @@ function art_save_settings(PDO $pdo, array $d): array
     $key = scalar_text($d['key'] ?? '', 'key');
     if (!preg_match('/^(global|presets|person:\d{1,10})$/', $key)) { throw new RuntimeException('Réglage inconnu.'); }
     if (($d['data'] ?? null) === null) { $pdo->prepare('DELETE FROM layout_prefs WHERE key=?')->execute([$key]); return ['ok' => true, 'deleted' => true]; }
-    $data = artist_clean(is_array($d['data']) ? $d['data'] : []);
+    $data = art_settings_cadres(artist_clean(is_array($d['data']) ? $d['data'] : []));
     $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     if (strlen((string) $json) > 1_500_000) { throw new RuntimeException('Réglages trop volumineux.'); }
     $pdo->prepare('INSERT INTO layout_prefs(key, data) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET data=excluded.data, updated_at=CURRENT_TIMESTAMP')->execute([$key, $json]);

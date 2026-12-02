@@ -110,6 +110,24 @@
     const secOf0 = (cfg, k) => P[k] || (cfg.custom.find(c => c.key === k) ? {icon: '✎', label: cfg.custom.find(c => c.key === k).label, w: '⅓', custom: true, render: C => { const p = prof(C), v = p?.data?.[k]; return {body: v ? `<div class="ar-long">${esc(v).replace(/\n/g, '<br>')}</div>` : '<p class="muted">Vide : « … » pour l’écrire.</p>', actions: editBtn}; }} : null);
     const secOf = (cfg, k, st = null) => { const S0 = secOf0(cfg, k); if (S0 && st && !(S0.profiles || [S0.profile || 'artist']).some(x => profilesOf(st).includes(x))) return null; return S0; };
     const secState = {};
+    /** 🖌 le cadre de chaque section de la page, et de toutes (heritage-cadres.js) : gardé avec la page dans les réglages (path : ['page'] pour
+     *  l'artiste, ['ppage'] pour « Tout mélangé », ['pfpages', profil] pour un profil) ; serveur : art_settings_cadres (cadre_clean).
+     *  Fiche verrouillée ou consultation : le cadre se voit, les 🖌 non. */
+    ART.pageCadres = (C, root, path) => {
+        const CD = window.LCNDA_EXT?.cadres, st = C.store; if (!CD || !root) return null;
+        const cfgOf = () => (st.personSet?.own ? st.personSet : st.global) || {};
+        const tgtOf = () => { if (st.personSet?.own) return st.personSet; st.global = st.global || {}; return st.global; };
+        const holder = (obj, make) => { let o = obj; for (const k of path) { if (!o[k] || typeof o[k] !== 'object') { if (!make) return null; o[k] = {}; } o = o[k]; } return o; };
+        const ctl = CD.blocks({root, sel: ':scope > .ar-blk[data-sec]', key: el => el.dataset.sec, name: el => (el.querySelector(':scope > .ar-bh b')?.textContent || '').trim(),
+            host: el => el.querySelector(':scope > .ar-bh'), ro: () => !!st.readonly || document.body.classList.contains('is-kiosk'),
+            get: () => holder(cfgOf(), false)?.cadres,
+            set: async m => { const h = holder(tgtOf(), true); if (Object.keys(m).length) h.cadres = m; else delete h.cadres; st.settings = st.personSet?.own ? st.personSet : st.global; try { await ART.persistSettings(st); } catch (e) { A().toast(e.message, 'error'); } },
+            after: () => C.paint(false), allTitle: i18n('toutes les sections de la page')});
+        ctl.paint(); C._cadres = ctl;
+        return ctl;
+    };
+    /** le bouton « 🖌 Cadre de toutes les sections… » d'un panneau « ⚙️ Organiser la page » */
+    ART.cadreAllBtn = st => (window.LCNDA_EXT?.cadres && !st?.readonly ? `<button type="button" class="button small secondary" data-o-cadreall>${esc(i18n('🖌 Cadre de toutes les sections…'))}</button>` : '');
 
     ART.paintPage = (C, body) => {
         const st = C.store, p = st.person, cfg = pageCfg(st), pr = prof(C), d = pr?.data || {};
@@ -124,6 +142,7 @@
             const col = ART.secColor(cfg.colors, k);
             return `<section class="ar-blk ${WIDTH[w] || 'w-12'}${col ? ' has-lis' : ''}" data-sec="${esc(k)}"${col ? ` style="--pf:${esc(col)}"` : ''}><div class="ar-bh"><span class="ar-grip" title="Ranger : ⚙️ Organiser la page">⠿</span><b>${esc(S0.icon)} ${esc(S0.label)}</b>${r.count ? ` <small class="ar-g">${r.count}</small>` : ''}${r.head || ''}<span class="spacer"></span>${r.actions || ''}</div><div class="ar-bb">${r.body}</div></section>`; }).join('');
         body.innerHTML = `<div class="ar-page">${hero}<div class="ar-blocks">${secs}</div></div>`;
+        ART.pageCadres(C, body.querySelector('.ar-blocks'), ['page']);
         body.onclick = e => { const b = e.target.closest('[data-ar-dtab]'); if (b) { secState.discography = b.dataset.arDtab === secState.discography ? 'all' : b.dataset.arDtab; ART.paintPage(C, body); return; }
             if (e.target.closest('[data-ar-editprofile]')) { const it = prof(C); if (it) C.open(it.id, {edit: true}); else C.newItem('profile', {title: st.name}); } };
     };
@@ -142,12 +161,13 @@
                 <p class="ar-phelp">Glisse ⠿ (ou ↑ ↓) pour ranger, 👁 pour cacher. La largeur : toute la ligne, ½, ⅓, ¼, ⅔ ou ¾ ; la pastille : la couleur du liseré.</p><div class="ar-plist">${list.map((k, i) => { const S0 = secOf(cfg, k, C.store); if (!S0) return ''; const on = !cfg.hidden.has(k), w = cfg.widths[k] || S0.w;
                     return `<div class="ar-fr ${on ? '' : 'off'} ${S0.custom ? 'cust' : ''}" data-okey="${esc(k)}" draggable="true"><span class="ar-grip">⠿</span><button type="button" class="ar-eye" data-o-eye title="${on ? 'Cacher' : 'Montrer'}">${on ? '👁' : '🚫'}</button><span class="lbl">${esc(S0.icon)} ${esc(S0.label)}</span>
                         ${k === 'links' ? '<span class="ty">en-tête</span>' : `<select class="ty ar-wsel" data-o-w title="Largeur">${ART.widthOptions(w)}</select><span class="ar-ocol" data-o-col="${esc(k)}"></span>`}<span class="tools"><button type="button" data-o-mv="-1" ${i ? '' : 'disabled'} title="Monter">↑</button><button type="button" data-o-mv="1" ${i < list.length - 1 ? '' : 'disabled'} title="Descendre">↓</button>${S0.custom ? '<button type="button" data-o-del title="Retirer">🗑</button>' : ''}</span></div>`; }).join('')}</div>
-                <div class="ar-pbtns"><button type="button" class="button small secondary" data-o-add>＋ Ajouter une section</button><select class="ar-in" data-o-model title="Modèle de départ selon la discipline">${Object.entries(M).map(([k, m]) => `<option value="${k}" ${k === cfg.modelKey ? 'selected' : ''}>Modèle : ${esc(m.label)}</option>`).join('')}</select></div>
+                <div class="ar-pbtns"><button type="button" class="button small secondary" data-o-add>＋ Ajouter une section</button>${ART.cadreAllBtn(C.store)}<select class="ar-in" data-o-model title="Modèle de départ selon la discipline">${Object.entries(M).map(([k, m]) => `<option value="${k}" ${k === cfg.modelKey ? 'selected' : ''}>Modèle : ${esc(m.label)}</option>`).join('')}</select></div>
                 <p class="ar-phelp">Modèles de départ selon la discipline (Musicien, Peintre, Écrivain, Cinéaste, Photographe, Sculpteur, Architecte…) ; tout se change ensuite. Gardé dans « 💾 Réglages enregistrés » (outil « artistes ») : « ⚙️ Champs affichés » d’une fiche.</p></div>`;
             ART.mountSecColors(aside, cfg.colors, () => '', (k, v) => { const p0 = page(); p0.colors = {...(p0.colors || {})}; if (v == null) delete p0.colors[k]; else p0.colors[k] = v; save(); });
         }
         aside.onclick = async e => { const b = e.target.closest('button'); if (!b) return; const row = b.closest('[data-okey]'), k = row?.dataset.okey, pg = () => page();
             if (b.dataset.oClose !== undefined) return close();
+            if (b.dataset.oCadreall !== undefined) return C._cadres?.editAll(b);
             if (b.dataset.oEye !== undefined) { const p0 = pg(); p0.hidden = p0.hidden.includes(k) ? p0.hidden.filter(x => x !== k) : [...p0.hidden, k]; return save(); }
             if (b.dataset.oMv) { const p0 = pg(), i = p0.order.indexOf(k), j = i + Number(b.dataset.oMv); if (i < 0 || j < 0 || j >= p0.order.length) return; [p0.order[i], p0.order[j]] = [p0.order[j], p0.order[i]]; return save(); }
             if (b.dataset.oDel !== undefined) { const p0 = pg(); p0.custom = p0.custom.filter(c => c.key !== k); p0.order = p0.order.filter(x => x !== k); return save(); }

@@ -24,6 +24,8 @@
  *        → le petit panneau (aperçu en direct, ↶ Annuler, ↺ Comme avant, « Pour tous les blocs de cette page ») ; renvoie
  *          {el, close(), get()} ; onChange(style) à chaque changement gardé ; preview = élément(s) qui suivent en direct ;
  *          base = le style commun de la page (pour l'aperçu d'un bloc) ; all(style) = « Pour tous les blocs de cette page ».
+ *   toAttr(style) / fromAttr(texte) → « bw:5;bc:rouge;br:12 » (un attribut data-cadre, Mon site web) ; cleanMap(table) → {clé: style} validée
+ *   blocks({root, sel, key, get, set, …}) → 🖌 sur chaque bloc d'un écran, « Cadre de tous les blocs… », ↶ Annuler (voir plus bas)
  *   PALETTE, KEYS
  * Serveur : lib/cadres.php (cadre_clean), mêmes règles. Essai : tests/test-cadres.js.
  */
@@ -231,6 +233,72 @@
         return open;
     }
 
+    /* ═════════════ Un style écrit dans un attribut (« bw:5;bc:rouge;br:12 ») : Mon site web (data-cadre d'un bloc) ═════════════ */
+    const toAttr = style => { const s = clean(style); return KEYS.filter(k => k in s).map(k => `${k}:${s[k]}`).join(';'); };
+    const fromAttr = str => { const o = {}; String(str || '').slice(0, 200).split(';').forEach(d => { const i = d.indexOf(':'); if (i > 0) o[d.slice(0, i).trim()] = d.slice(i + 1).trim(); }); return clean(o); };
+    /** une table {clé: style} validée (clés simples ; styles vides retirés) */
+    const cleanMap = m => { const out = {}; if (!isObj(m)) return out; Object.entries(m).slice(0, 400).forEach(([k, st]) => { if (!/^[A-Za-z0-9_:.-]{1,80}$/.test(k)) return; const c = clean(st); if (Object.keys(c).length) out[k] = c; }); return out; };
+
+    /* ═════════════ Un écran de blocs : 🖌 sur chaque bloc, « Cadre de tous les blocs… », ↶ Annuler ═════════════
+     * blocks({root, sel, key, name, get, set, ro, host, after, allTitle, head}) → {paint(), edit(clé, ancre), editAll(ancre)}
+     *   root : l'élément qui contient les blocs (ou () => élément) ; sel : le sélecteur des blocs dedans ; key(el) → la clé du bloc ;
+     *   get() → la table gardée par l'écran {clé: style, __all: style} ; set(table) → l'enregistre (peut être une promesse ;
+     *   appelé un peu après chaque changement, et tout de suite à la fermeture du panneau) ;
+     *   name(el) → le nom du bloc ; ro() → vrai en consultation (le style se voit, les outils non ; par défaut : body.is-kiosk) ;
+     *   host(el) → où mettre le 🖌 (par défaut : en coin, sur le bloc) ; after() → redessiner l'écran après ↶ ou « Pour tous » ;
+     *   allTitle : « tous les blocs de la page » ; head : false si les blocs n'ont pas d'en-tête. */
+    function blocks(o) {
+        const rootEl = () => (typeof o.root === 'function' ? o.root() : o.root);
+        const ro = () => (o.ro ? !!o.ro() : document.body.classList.contains('is-kiosk'));
+        const map = () => cleanMap(o.get?.());
+        const els = () => { const r = rootEl(); return r ? [...r.querySelectorAll(o.sel)] : []; };
+        const keyOf = el => String((o.key ? o.key(el) : el?.dataset?.cadreKey) || '');
+        const nameOf = el => (el && o.name ? o.name(el) : '') || (el?.querySelector?.('h2, h3, h4, b')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60) || T('Bloc');
+        const find = k => els().find(el => keyOf(el) === k);
+        let timer = 0, pending = null, last = null;
+        const flush = () => { clearTimeout(timer); if (!pending) return Promise.resolve(); const m = pending; pending = null; last = m; try { return Promise.resolve(o.set(m)).catch(e => console.error(e)); } catch (e) { console.error(e); return Promise.resolve(); } };
+        const later = m => { pending = m; clearTimeout(timer); timer = setTimeout(flush, o.delay ?? 300); };
+        const redraw = () => { try { if (o.after) o.after(); else paint(); } catch (e) { console.error(e); } };
+        const toast = (msg, before) => {
+            const after = last || map();
+            const put = async m => { pending = null; clearTimeout(timer); last = m; await o.set(m); redraw(); };
+            const A = window.LCNDA_APP;
+            if (A?.undoToast) A.undoToast(msg, {undo: () => put(before), redo: () => put(after)});
+        };
+        function paint() {
+            const m = map(), noTools = ro();
+            els().forEach(el => {
+                const k = keyOf(el); if (!k) return;
+                apply(el, merge(m.__all, m[k]));
+                const h = o.host ? o.host(el) : el;
+                const b = h ? [...h.children].find(x => x.matches?.('[data-cadre-block]')) : null;
+                if (noTools) { b?.remove(); return; }
+                if (b || !h) return;
+                h.insertAdjacentHTML('beforeend', buttonHtml(`data-cadre-block="${esc(k)}"`, {title: T('Cadre…'), cls: `icon-button small${o.host ? '' : ' cadre-float'}`}));
+                if (!o.host && getComputedStyle(el).position === 'static') el.classList.add('has-cadre-float');
+            });
+            const r = rootEl();
+            if (r) { r.__cadreCtl = ctl; if (!r.__cadreBound) { r.__cadreBound = true; r.addEventListener('click', e => { const b = e.target.closest?.('[data-cadre-block]'); if (!b || !r.contains(b) || !r.__cadreCtl) return; e.preventDefault(); e.stopPropagation(); r.__cadreCtl.edit(b.dataset.cadreBlock, b); }, true); } }
+        }
+        function edit(k, anchor) {
+            if (ro()) return null;
+            const before = map(), name = nameOf(find(k));
+            return editor(anchor || find(k), before[k] || {}, st => { const m = map(); if (isEmpty(st)) delete m[k]; else m[k] = clean(st); later(m); }, {
+                title: name, base: before.__all || null, head: o.head !== false, preview: () => find(k),
+                all: st => { const m = {}; Object.entries(map()).forEach(([x, v]) => { if (o.keep?.(x)) m[x] = v; }); if (!isEmpty(st)) m.__all = clean(st); pending = m; flush(); redraw(); toast(T('Tous les blocs de la page ont ce cadre'), before); },
+                onClose: (st, changed) => { flush(); if (!changed) return; redraw(); toast(T('Cadre de « {nm} » changé', {nm: name}), before); }});
+        }
+        function editAll(anchor) {
+            if (ro()) return null;
+            const before = map();
+            return editor(anchor, before.__all || {}, st => { const m = map(); if (isEmpty(st)) delete m.__all; else m.__all = clean(st); later(m); }, {
+                title: o.allTitle || T('tous les blocs de la page'), head: o.head !== false, preview: () => els().filter(el => !before[keyOf(el)]),
+                onClose: (st, changed) => { flush(); if (!changed) return; redraw(); toast(T('Cadre de tous les blocs changé'), before); }});
+        }
+        const ctl = {paint, edit, editAll, flush};
+        return ctl;
+    }
+
     // (ext.cadres.on / set : « Un cadre par personne » des listes de recherche, heritage-research-gaps.js ; gardés)
-    ext.cadres = Object.assign(ext.cadres || {}, {clean, isEmpty, merge, apply, attrs, inline, label, buttonHtml, editor, colorCss, PALETTE, KEYS, close: () => open?.close()});
+    ext.cadres = Object.assign(ext.cadres || {}, {clean, isEmpty, merge, apply, attrs, inline, label, buttonHtml, editor, colorCss, toAttr, fromAttr, cleanMap, blocks, PALETTE, KEYS, close: () => open?.close()});
 })();

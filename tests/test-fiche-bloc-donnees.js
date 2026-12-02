@@ -138,9 +138,9 @@ echo json_encode(['o' => array_diff_key($o, ['snap' => 1]), 'n' => count($o['sna
             assert.ok((await pickerCards()).includes('test_batailles'));
             await p.click('[data-fi-dbox] [data-ld-pick="test_batailles"]');
             await p.waitForSelector('[data-fi-dbox] [data-fi-dchosen-line="test_batailles"]');
-            const line = await p.evaluate(() => { const l = document.querySelector('[data-fi-dchosen-line]'); return {name: l.querySelector('.h-fi-dchosen-name').textContent.replace(/\s+/g, ' ').trim(), src: l.querySelector('.h-fi-dchosen-src')?.textContent, picker: document.querySelector('[data-fi-dpicker]').hidden, cards: document.querySelectorAll('[data-fi-dpicker] [data-ld-pick]').length, list: document.querySelector('[data-fi-dbox] input[name="list"]').value, warn: !!l.querySelector('.h-fi-dwarn')}; });
+            const line = await p.evaluate(() => { const l = document.querySelector('[data-fi-dchosen-line]'); return {name: l.querySelector('.h-fi-dchosen-name').textContent.replace(/\s+/g, ' ').trim(), src: l.querySelector('.h-fi-dchosen-src')?.textContent, srcA: [...l.querySelectorAll('.h-fi-dchosen-src a')].map(a => [a.textContent, a.getAttribute('href'), a.target, a.rel]), picker: document.querySelector('[data-fi-dpicker]').hidden, cards: document.querySelectorAll('[data-fi-dpicker] [data-ld-pick]').length, list: document.querySelector('[data-fi-dbox] input[name="list"]').value, warn: !!l.querySelector('.h-fi-dwarn')}; });
             assert.match(line.name, /^📋 ⚔️ Batailles inventées · ⚔️ Guerres et soldats — Changer$/, line.name);
-            assert.match(line.src, /Source : Jeu d’essai \(CC0\) · Licence : CC0/); assert.deepStrictEqual([line.picker, line.cards, line.list, line.warn], [true, 0, 'test_batailles', false], 'replié, la liste gardée, installée');
+            assert.match(line.src, /^Source : ↗ Jeu d’essai \(CC0\) · Licence : CC0$/, 'la source avec son ↗ (UI.extLink)'); assert.deepStrictEqual(line.srcA, [['↗ Jeu d’essai (CC0)', 'https://example.org/', '_blank', 'noopener noreferrer']], 'le lien de la source'); assert.deepStrictEqual([line.picker, line.cards, line.list, line.warn], [true, 0, 'test_batailles', false], 'replié, la liste gardée, installée');
             assert.match(await sumOf('data'), /Batailles inventées · Guerres et soldats/);
             await openSec('show');
             await p.waitForSelector('[data-fi-dcols] input[value="morts"]');
@@ -158,13 +158,13 @@ echo json_encode(['o' => array_diff_key($o, ['snap' => 1]), 'n' => count($o['sna
             assert.match(await sumOf('show'), /Tableau · 3 colonnes · 3 lignes au plus · tri : Année ↑ · 👪 · 🔄 À jour/);
             await p.click('[data-fi-new] form button[type="submit"]');
             await p.waitForSelector('.h-fi-dtable tbody tr', {timeout: 15000});
-            const r = await p.evaluate(() => { const blk = document.querySelector('.h-fi-data'); return {heads: [...blk.querySelectorAll('thead th')].map(x => x.textContent), rows: [...blk.querySelectorAll('tbody tr')].map(tr => [...tr.cells].map(c => c.textContent.trim())), links: [...blk.querySelectorAll('tbody a.h-fi-dsrc')].map(a => [a.href, a.target, a.rel]), foot: blk.querySelector('.h-fi-dfoot').textContent, crit: blk.querySelector('.h-fi-dcrit').textContent}; });
+            const r = await p.evaluate(() => { const blk = document.querySelector('.h-fi-data'); return {heads: [...blk.querySelectorAll('thead th')].map(x => x.textContent), rows: [...blk.querySelectorAll('tbody tr')].map(tr => [...tr.cells].map(c => c.textContent.trim())), links: [...blk.querySelectorAll('tbody a.h-fi-dsrc')].map(a => [a.href, a.target, a.rel]), foot: blk.querySelector('.h-fi-dfoot').textContent, footA: [...blk.querySelectorAll('.h-fi-dfoot a')].map(a => [a.textContent, a.getAttribute('href'), a.target, a.rel]), crit: blk.querySelector('.h-fi-dcrit').textContent}; });
             assert.deepStrictEqual(r.heads, ['Bataille', 'Année', 'Lieu', 'Distance (km)', '👪 Dans la famille', 'Source']);
             assert.deepStrictEqual(r.rows.map(x => x[0]), ['Escarmouche de Treignac', 'Bataille du Pont de Tulle', 'Combat de Naves'], 'période 1700–1900, à 40 km de Tulle, triées par année, 3 au plus');
             assert.ok(r.rows.every(x => /↗/.test(x.at(-1))), 'chaque ligne : ↗ source');
             assert.deepStrictEqual(r.links[0], ['https://example.org/bataille/3', '_blank', 'noopener noreferrer']);
             assert.ok(r.rows.some(x => x[4]), '👪 Dans la famille calculé : ' + JSON.stringify(r.rows.map(x => x[4])));
-            assert.match(r.foot, /Source : Jeu d’essai \(CC0\)/); assert.match(r.foot, /Licence : CC0/); assert.match(r.foot, /🔄 À jour, lu le/); assert.match(r.foot, /3 lignes sur 4/);
+            assert.match(r.foot, /Source : ↗ Jeu d’essai \(CC0\) · Licence : CC0/); assert.deepStrictEqual(r.footA, [['↗ Jeu d’essai (CC0)', 'https://example.org/', '_blank', 'noopener noreferrer']], 'le lien de la source, en pied'); assert.match(r.foot, /Licence : CC0/); assert.match(r.foot, /🔄 À jour, lu le/); assert.match(r.foot, /3 lignes sur 4/);
             assert.match(r.crit, /40 km autour de Tulle/);
             const s = await sheet(id), b = s.blocks.find(x => x.type === 'data');
             assert.deepStrictEqual([b.mode, b.list, b.near, b.km, b.limit, b.from, b.to, b.cols, b.famcol, b.snap], ['live', 'test_batailles', 'subject', 40, 3, 1700, 1900, ['nom', 'annee', 'lieu'], true, undefined]);

@@ -15,7 +15,10 @@
  * 12. 📊 Avancement ; 13. mes modèles d'enquête ; 14. le rapport : les blocs imprimés, dans l'ordre choisi.
  * Rangé dans la base avec l'enquête (lib/enquetes_plus.php, colonne perso) ; défaut et modèles : genealogie-enquete-perso,
  * genealogie-enquete-modeles (gardés avec les réglages du site). Rien ne part en ligne : les liens s'ouvrent dans le navigateur.
- * Mode consultation : rien à modifier, la page telle qu'elle a été rangée. Essai : tests/test-enquete-perso.js
+ * 15. 🧱 20 blocs en plus (bibliothèque : Sur la personne, Pour chercher, Pour s'organiser, Pour conclure) : automatiques (lib/enquete_blocs.php,
+ *     un seul appel, seulement montrés et dépliés) ou à remplir (perso.bx) ; 16. 🗂 sections (perso.groups, layout.parent) ;
+ *     17. 📒 « Comme dans les fiches » (heritage-fiches.js, LCNDA_EXT.fichesBlocks) et 📷 enquête photo reliée (perso.fb).
+ * Mode consultation : rien à modifier, la page telle qu'elle a été rangée. Essais : tests/test-enquete-perso.js, tests/test-enquete-blocs.js
  */
 (() => {
     'use strict';

@@ -580,6 +580,7 @@
                 const S1 = k === 'pf_frise' && view !== 'all' ? {...S0, label: 'Frise de carrière'} : S0; return blockHtml(C, k, S1, cfg.widths[k] || S0.w, owner[k], r, lisOf(C, cfg, k, owner[k])); }).join('');
             const single = PF.keysOf(st).length === 1;
             body.innerHTML = `<div class="ar-page pf-page">${view === 'all' ? heroAll(C, view) : single ? heroOne(C, view, st.readonly ? '' : '<button type="button" class="pf-b is-add pf-addone" data-pf-choose title="Cocher un autre profil (artiste, sportif, élu…)">＋ profil</button>') : bar() + heroOne(C, view)}<div class="ar-blocks">${secs || `<p class="muted">Toutes les sections sont cachées : « ⚙️ Organiser la page ».</p>`}</div>${view === 'all' ? '<p class="pf-note">« Tout mélangé » : les sections de tous ses profils, dans l’ordre que tu choisis (⚙️ Organiser la page). Le liseré de couleur dit de quel profil vient la section ; les blocs communs restent toujours visibles.</p>' : ''}</div>`;
+            ART.pageCadres?.(C, body.querySelector('.ar-blocks'), view === 'all' ? ['ppage'] : ['pfpages', view]); // 🖌 (heritage-artist-page.js)
         }
         body.onclick = async e => {
             const t = e.target.closest('button'); if (!t) return;
@@ -632,7 +633,7 @@
             aside.innerHTML = `<div class="ar-ph"><b>⚙️ ${one ? i18n('Organiser le profil {nm}', {nm: esc(String(i18n(P.label)).toLocaleLowerCase('fr-FR'))}) : i18n('Organiser la page de {nm}', {nm: esc(first)})}</b><span class="spacer"></span><button type="button" class="icon-button small" data-o-close aria-label="Fermer">×</button></div><div class="ar-pbody">
                 <p class="ar-phelp">${one ? 'Comme pour l’artiste : ⠿ ou ↑ ↓ pour ranger, 👁 pour cacher, la largeur (toute la ligne, ½, ⅓, ¼, ⅔, ¾) et la couleur du liseré.' : 'Range les profils et les sections (⠿ ou ↑ ↓), cache-les (👁), choisis leur largeur et la couleur de leur liseré (la pastille d’un profil : sa couleur).'}</p>${profCards}
                 <b class="pf-sub">Sections, dans l’ordre de la page</b><div class="ar-plist">${rows}</div>
-                <div class="ar-pbtns">${one ? '' : '<button type="button" class="button small secondary" data-o-addprof>＋ Ajouter un profil</button>'}<button type="button" class="button small secondary" data-o-add>＋ Ajouter une section</button>${models.length > 1 ? `<select class="ar-in" data-o-model title="Modèle de départ">${models.map(([k, m]) => `<option value="${esc(k)}" ${k === cfg.model ? 'selected' : ''}>Modèle : ${esc(m.label)}</option>`).join('')}</select>` : ''}</div>
+                <div class="ar-pbtns">${one ? '' : '<button type="button" class="button small secondary" data-o-addprof>＋ Ajouter un profil</button>'}<button type="button" class="button small secondary" data-o-add>＋ Ajouter une section</button>${ART.cadreAllBtn ? ART.cadreAllBtn(s) : ''}${models.length > 1 ? `<select class="ar-in" data-o-model title="Modèle de départ">${models.map(([k, m]) => `<option value="${esc(k)}" ${k === cfg.model ? 'selected' : ''}>Modèle : ${esc(m.label)}</option>`).join('')}</select>` : ''}</div>
                 ${one && P.organizerNote ? `<p class="ar-phelp">${P.organizerNote}</p>` : ''}
                 <div class="pf-togs"><label class="ui-toggle"><input type="checkbox" data-o-own ${s.personSet?.own ? 'checked' : ''}><i></i>Réglage propre à ${esc(first)}</label>${one ? '' : `<label class="ui-toggle"><input type="checkbox" data-o-empty ${PF.allCfg(s).hideEmpty ? 'checked' : ''}><i></i>Masquer les sections vides</label>`}</div>
                 <p class="ar-phelp">Tout se range dans « 💾 Réglages enregistrés » (⚙️ Champs affichés d’une fiche). Une section cachée garde ses données.</p></div>`;
@@ -646,6 +647,7 @@
             const b = e.target.closest('button'); if (!b) return;
             const row = b.closest('[data-okey]'), k = row?.dataset.okey, pc = b.closest('[data-pfkey]')?.dataset.pfkey;
             if (b.hasAttribute('data-o-close')) return close();
+            if (b.hasAttribute('data-o-cadreall')) return C._cadres?.editAll(b); // 🖌 toutes les sections de la page
             if (b.hasAttribute('data-o-eye')) { const p = page(); p.hidden = p.hidden.includes(k) ? p.hidden.filter(x => x !== k) : [...p.hidden, k]; return save(); }
             if (b.dataset.oMv) { const p = page(), i = p.order.indexOf(k), j0 = Number(b.dataset.oMv); let j = i + j0; const vis = x => PF.section(st(), x); while (j >= 0 && j < p.order.length && !vis(p.order[j])) j += j0; if (i < 0 || j < 0 || j >= p.order.length) return; [p.order[i], p.order[j]] = [p.order[j], p.order[i]]; return save(); }
             if (b.dataset.pMv) { const p = page(), i = p.profOrder.indexOf(pc), j = i + Number(b.dataset.pMv); if (i < 0 || j < 0 || j >= p.profOrder.length) return; [p.profOrder[i], p.profOrder[j]] = [p.profOrder[j], p.profOrder[i]]; return save(); }

@@ -30,6 +30,12 @@
 
 /* ── le bouton 🖌 ── */
 .cadre-btn { font-size: 14px; line-height: 1; }
+/* en coin d'un bloc (ext.cadres.blocks sans « host ») : se montre au survol, au clavier, et toujours sur un écran tactile */
+.has-cadre-float { position: relative; }
+.cadre-btn.cadre-float { position: absolute; top: 4px; right: 4px; z-index: 4; opacity: 0; transition: opacity .15s; background: var(--card-bg); color: var(--ink); }
+:hover > .cadre-btn.cadre-float, :focus-within > .cadre-btn.cadre-float, .cadre-btn.cadre-float:focus-visible { opacity: 1; }
+@media (hover: none) { .cadre-btn.cadre-float { opacity: .9; } }
+body.is-kiosk [data-cadre-block] { display: none !important; }
 
 /* ── le petit panneau ── */
 .cadre-pop { position: fixed; z-index: 100002; width: 340px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow: auto; margin: 0; inset: auto;
