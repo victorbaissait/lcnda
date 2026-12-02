@@ -507,7 +507,7 @@
         bind: (box, io) => bindGo(box, async () => {
             const r = await get({what: 'flows', to: val(box, 'to'), pop: val(box, 'pop'), root: startId()}); if (r.error) throw new Error(r.error);
             const s = io.spec(), names = placesOf(s, r.places || {});
-            s.rows = (r.rows || []).filter(e => names.has(e[1]) && names.has(e[2])).map(([pid, a, b, y0, y1]) => ({from: names.get(a), to: names.get(b), n: '1', date: y1 === null ? (y0 === null ? '' : String(y0)) : String(y1), name: r.people?.[pid] || ''}));
+            s.rows = (r.rows || []).filter(e => names.has(e[1]) && names.has(e[2])).map(([pid, a, b, y0, y1]) => ({from: names.get(a), to: names.get(b), n: '1', date: y1 === null ? (y0 === null ? '' : String(y0)) : String(y1), name: r.people?.[pid] || '', pid: Number(pid) || 0})); // pid : « Qui est compté » (heritage-diagram-options.js, wirePeople)
             keepUnplaced(s, r.unplaced); s.o = {...(s.o || {}), level: val(box, 'level'), title: i18n('D’où à où : les flux de la famille'), source: SRC()};
             if (!s.rows.length) throw new Error(i18n('Aucun déplacement avec les deux lieux connus.'));
             io.apply(s); return pl(s.rows.length, 'personne');

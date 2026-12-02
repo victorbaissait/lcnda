@@ -1591,13 +1591,20 @@
         const pt = (g, e) => { const r = g.hit.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * g.w, (e.clientY - r.top) / r.height * g.h, r]; };
         // un point de l'encart de l'Île-de-France → le même lieu sur la grande carte (la molette zoome là où l'on montre)
         const toMain = (g, [x, y]) => { const i = (g.insets || []).find(q => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h); if (!i) return [x, y]; const [lo, la] = i.pr.inv(x - i.x, y - i.y); return g.pr.p(lo, la); };
+        // 👆 un clic sur un élément posé sur la carte (point, lieu à placer, fiche, métier…) doit lui arriver : le pointeur n'est capturé
+        // qu'après un vrai déplacement (plus de 3 px), et le clic qui suit un glisser est avalé
+        const TAP = 'a,button,input,select,textarea,[role="button"],[tabindex],.cpr-c,.cq-miss,[data-cpr-person],[data-cq-person],[data-cq-trade],[data-cq-i],[data-cq-crisis-open],[data-p9-install],[data-c2-pids],[data-c2-pid],[data-c2-step]';
+        let noClickUntil = 0;
+        prev.addEventListener('click', e => { if (Date.now() < noClickUntil) { noClickUntil = 0; e.stopPropagation(); e.preventDefault(); } }, true);
+        prev.addEventListener('dragstart', e => { if (drag) e.preventDefault(); });
         prev.addEventListener('pointerdown', e => {
-            const g = geoOf(prev); if (!g || e.button !== 0 || !e.target.closest?.('[data-geo-map]')) return;
-            const [x, y] = pt(g, e); drag = {g, x, y, x0: e.clientX, y0: e.clientY, box: e.shiftKey || !!prev._dgmBox, moved: false};
-            try { prev.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault();
+            const g = geoOf(prev); noClickUntil = 0; if (!g || e.button !== 0 || !e.target.closest?.('[data-geo-map]')) return;
+            const [x, y] = pt(g, e); drag = {g, x, y, x0: e.clientX, y0: e.clientY, box: e.shiftKey || !!prev._dgmBox, moved: false, id: e.pointerId};
+            if (!e.target.closest(TAP)) e.preventDefault(); // pas de texte sélectionné en glissant ; un élément cliquable garde son clic et son focus
         });
         prev.addEventListener('pointermove', e => {
-            if (!drag) return; const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+            if (!drag) return; const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+            if (!drag.moved) { if (!(e.buttons & 1)) { drag = null; return; } if (Math.abs(dx) + Math.abs(dy) <= 3) return; drag.moved = true; try { prev.setPointerCapture(drag.id); } catch (_) {} try { window.getSelection?.()?.removeAllRanges(); } catch (_) {} }
             if (drag.box) { let r = prev.querySelector('.dgm-rubber'); if (!r) { r = document.createElement('div'); r.className = 'dgm-rubber'; prev.appendChild(r); } const pr0 = prev.getBoundingClientRect();
                 Object.assign(r.style, {left: Math.min(e.clientX, drag.x0) - pr0.left + prev.scrollLeft + 'px', top: Math.min(e.clientY, drag.y0) - pr0.top + prev.scrollTop + 'px', width: Math.abs(dx) + 'px', height: Math.abs(dy) + 'px'}); }
             else drag.g.el.style.transform = `translate(${dx}px, ${dy}px)`;
@@ -1605,6 +1612,7 @@
         const end = e => {
             if (!drag) return; const d = drag; drag = null; prev.querySelector('.dgm-rubber')?.remove();
             if (!d.moved) { d.g.el.style.transform = ''; return; }
+            noClickUntil = Date.now() + 400; // le clic qui suit un glisser n'ouvre rien
             const [x, y] = pt(d.g, e), api2 = prev._dgmApi; if (!api2) return;
             if (d.box) { const a = d.g.pr.inv(Math.min(x, d.x), Math.max(y, d.y)), b = d.g.pr.inv(Math.max(x, d.x), Math.min(y, d.y)); if (Math.abs(x - d.x) < 8 || Math.abs(y - d.y) < 8 || ![...a, ...b].every(Number.isFinite)) return; setView(api2, [a[0], a[1], b[0], b[1]]);
                 prev._dgmBox = false; prev.parentElement?.querySelector('[data-dgm="box"]')?.classList.remove('is-active'); return; }

@@ -247,7 +247,7 @@ function enqb_needs(PDO $pdo, int $invId): array
         require_once __DIR__ . '/connexions.php';
         if (!function_exists('cxn_investigation')) { return ['list' => []]; }
         // la première fois, cxn_investigation crée ses tables : une base occupée un instant (une autre demande écrit) → on réessaie
-        for ($try = 0; ; $try++) { try { $r = cxn_investigation($pdo, ['investigation_id' => $invId]); break; } catch (PDOException $e) { if ($try >= 4 || !str_contains($e->getMessage(), 'locked')) { throw $e; } usleep(250000); } }
+        for ($try = 0; ; $try++) { try { $r = cxn_investigation($pdo, ['investigation_id' => $invId]); break; } catch (PDOException $e) { if ($try >= 12 || !str_contains($e->getMessage(), 'locked')) { throw $e; } usleep(250000); } }
         return ['list' => array_map(static fn($n) => ['item_id' => $n['item_id'], 'item' => (string) ($n['item_title'] ?? ''), 'what' => $n['what'], 'person' => $n['person'], 'place' => $n['place'],
             'from' => $n['year_from'], 'to' => $n['year_to'], 'state' => $n['state'], 'guessed' => $n['guessed'], 'have' => count(array_filter($n['answers'] ?? [], static fn($a) => ($a['have'] ?? '') === 'yes')),
             'answers' => array_slice(array_map(static fn($a) => ['title' => (string) ($a['title'] ?? ''), 'have' => (string) ($a['have'] ?? '')], $n['answers'] ?? []), 0, 3)], $r['needs'] ?? [])];
@@ -375,6 +375,7 @@ function enqb_blocks(PDO $pdo, array $q): array
 {
     $id = safe_int($q['id'] ?? 0);
     $s = $pdo->prepare('SELECT id, person_id FROM investigations WHERE id=?'); $s->execute([$id]); $inv = $s->fetch(PDO::FETCH_ASSOC);
+    $s->closeCursor(); $s = null; // pas de lecture laissée ouverte : une table créée plus loin (besoins) n'attendrait pas (WAL)
     if (!$inv) { throw new RuntimeException('Enquête introuvable.'); }
     $keys = array_values(array_intersect(ENQB_KEYS, array_map('trim', explode(',', (string) ($q['keys'] ?? '')))));
     $pid = (int) $inv['person_id'];

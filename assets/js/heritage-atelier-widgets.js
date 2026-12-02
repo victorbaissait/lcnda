@@ -141,13 +141,13 @@
         const putRaw = v => { try { if (v == null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, v); } catch (_) {} list = listFor(pid) || list; draw(); };
         const cadreToast = (msg, before) => { const later = raw(); A().undoToast?.(msg, {undo: () => putRaw(before), redo: () => putRaw(later)}); };
         const cadreWidget = (w, anchor) => {
-            if (!CD() || ro()) return; const before = raw(), el = () => box.querySelector(`[data-atw="${w.id}"]`);
+            if (!CD() || ro()) return; save(); const before = raw(), el = () => box.querySelector(`[data-atw="${w.id}"]`);
             CD().editor(anchor, w.cadre || {}, st => { if (CD().isEmpty(st)) delete w.cadre; else w.cadre = CD().clean(st); save(); }, {title: w.title || TYPES[w.type]?.[1] || '', base: pageCadre(), preview: el,
                 all: st => { list.forEach(x => { delete x.cadre; }); save(); savePageCadre(st); draw(); cadreToast(T('Tous les widgets du projet ont ce cadre'), before); },
                 onClose: (st, changed) => { if (!changed) return; draw(); cadreToast(T('Cadre du widget changé'), before); }});
         };
         const cadrePage = anchor => {
-            if (!CD() || ro()) return; const before = raw();
+            if (!CD() || ro()) return; save(); const before = raw();
             CD().editor(anchor, pageCadre(), st => savePageCadre(st), {title: T('tous les widgets du projet'), preview: () => list.filter(w => CD().isEmpty(w.cadre)).map(w => box.querySelector(`[data-atw="${w.id}"]`)),
                 onClose: (st, changed) => { if (!changed) return; draw(); cadreToast(T('Cadre de tous les widgets changé'), before); }});
         };

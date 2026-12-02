@@ -9,6 +9,7 @@
  * En mode consultation, ce qui modifie la base n'est pas proposé. Tout se passe sur l'ordinateur, sans Internet.
  * La page Réglages → FAQ / tuto montre aussi « ▶ Faire » au-dessus des réponses quand on y cherche.
  * Les entrées de « Je veux… » (⌘K, Recherche, widget, bouton 🧭) et la page FAQ restent comme avant.
+ * En bas : « 📜 Crédits et licences » (app-donnees-plus-outils.js), aussi dans Réglages → ❓ Aide et le menu Aide de l'app de bureau.
  * Textes : assets/i18n/src/aide-haut.tsv. Essais : tests/test-aide-haut.js.
  * API : LCNDA_EXT.aideHaut = {open(q), close(), actionsFor(q)}. */
 (function () {
@@ -122,7 +123,7 @@
             ${kiosk() ? `<p class="ah-kiosk" role="status">🔒 ${esc(T('Mode consultation : seules les actions qui ne changent rien sont proposées.'))}</p>` : ''}
             <ul class="ah-list" id="ah-list" role="listbox" aria-label="${esc(T('Que veux-tu faire ou savoir ?'))}"></ul>
             <p class="sr-only" aria-live="polite" data-ah-live></p>
-            <div class="ah-foot"><button type="button" class="button small secondary" data-ah-faq>📖 ${esc(T('Toute la FAQ'))}</button>${jvOn() ? `<button type="button" class="button small secondary" data-ah-jv>🧭 ${esc(T('Plus de choix : Je veux…'))}</button>` : ''}<small class="muted">${esc(T('↑ ↓ pour choisir · Entrée : faire ou lire · Échap pour fermer'))}</small></div>
+            <div class="ah-foot"><button type="button" class="button small secondary" data-ah-faq>📖 ${esc(T('Toute la FAQ'))}</button>${jvOn() ? `<button type="button" class="button small secondary" data-ah-jv>🧭 ${esc(T('Plus de choix : Je veux…'))}</button>` : ''}${ext.donneesPlusOutils?.credits ? `<button type="button" class="button small secondary" data-ah-credits>📜 ${esc(T('Crédits et licences'))}</button>` : ''}<small class="muted">${esc(T('↑ ↓ pour choisir · Entrée : faire ou lire · Échap pour fermer'))}</small></div>
         </div>`;
         document.body.append(el);
         P.el = el; P.input = el.querySelector('input'); P.list = el.querySelector('.ah-list');
@@ -134,6 +135,7 @@
         el.addEventListener('click', e => {
             if (e.target === el || e.target.closest('[data-ah-close]')) { close(); return; }
             if (e.target.closest('[data-ah-faq]')) { const q2 = P.input.value.trim(); close({restore: false}); window.LCNDA_UI?.openFaq?.(q2); return; }
+            if (e.target.closest('[data-ah-credits]')) { close({restore: false}); ext.donneesPlusOutils?.credits?.(); return; } // 📜 les sources et licences des données installées
             if (e.target.closest('[data-ah-jv]')) { const q2 = P.input.value.trim(); close({restore: false}); JV()?.open(q2); return; }
             const li = e.target.closest('[role="option"][data-ah-i]');
             if (li) { if (e.target.closest('.ah-answer')) return; choose(Number(li.dataset.ahI)); P.input.focus({preventScroll: true}); }

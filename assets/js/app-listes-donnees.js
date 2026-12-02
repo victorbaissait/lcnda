@@ -697,16 +697,19 @@
         while (out.length < Math.min(total, EXPORT_MAX)) { const p = await fetchPage(d, st, out.length, 2000); total = p.total; if (!p.rows.length) break; out.push(...p.rows); }
         return out.slice(0, EXPORT_MAX);
     }
-    const table2d = rows => {
+    const table2d = (rows, o = {}) => { // o.notes : 📝 « Ma note » en dernière colonne si l'option « dans les exports » est allumée (app-donnees-plus.js)
         const d = cur.d, cs = [...cols(d, cur.st), ...urlFields(d)].flatMap(f => (f.gps ? [{key: '_lat', label: 'latitude', gi: 0}, {key: '_lon', label: 'longitude', gi: 1}] : [f])); // 📍 GPS → deux colonnes, en degrés décimaux (point)
         const val = (f, v) => (v == null ? '' : Array.isArray(v) ? v.join(' · ') : f.type === 'bool' ? (v && v !== 'non' && v !== '0' ? T('oui') : T('non')) : v);
-        return [cs.map(f => (f.gi != null ? f.label : flab(f))), ...rows.map(r => cs.map(f => { if (f.gi == null) return val(f, r[f.key]); const g = geoOf(d, r); return g ? Number(g[f.gi].toFixed(6)) : ''; }))];
+        const t = [cs.map(f => (f.gi != null ? f.label : flab(f))), ...rows.map(r => cs.map(f => { if (f.gi == null) return val(f, r[f.key]); const g = geoOf(d, r); return g ? Number(g[f.gi].toFixed(6)) : ''; }))];
+        let nx = null; if (o.notes) { try { nx = ext.donneesPlus?.exportNotes?.(d, cur.base || d, rows) || null; } catch (_) {} }
+        if (nx) { t[0].push(nx.label); rows.forEach((_, i) => t[i + 1].push(nx.values[i] || '')); }
+        return t;
     };
     const critSummary = () => { const d = cur.d, st = cur.st; return [st.q ? `« ${st.q} »` : '', ...st.crit.map(c => critText(d, c)), st.period ? periodText(st.period) : '', st.near ? nearText(st.near) : ''].filter(Boolean).join(' · '); };
     async function exportCsv() {
-        let rows; try { rows = await allRows(); } catch (e) { return toast(e.message, 'error'); }
+        let rows; try { rows = await allRows(); await ext.donneesPlus?.prepExport?.(cur.base || cur.d); } catch (e) { return toast(e.message, 'error'); }
         const cell = A().csvCell || (v => (/[";\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v)));
-        const csv = '﻿' + table2d(rows).map(r => r.map(v => cell(v, {sep: ';'})).join(';')).join('\r\n');
+        const csv = '﻿' + table2d(rows, {notes: true}).map(r => r.map(v => cell(v, {sep: ';'})).join(';')).join('\r\n');
         const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'}));
         a.download = `${(A().safeExportFilename ? A().safeExportFilename(T(cur.d.label), 'liste') : 'liste')}.csv`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
         toast(rows.length >= EXPORT_MAX ? T('Les {n} premières lignes sont exportées.', {n: nf(EXPORT_MAX)}) : T('{n} lignes exportées.', {n: nf(rows.length)}));
@@ -718,8 +721,8 @@
         return ext.sendTo('rows', {rows: table2d(rows), name}, {anchor: btn, title: T(cur.d.label)});
     }
     async function print() {
-        let rows; try { rows = (await allRows()).slice(0, 3000); } catch (e) { return toast(e.message, 'error'); }
-        const t = table2d(rows), title = T(cur.d.label), sum = critSummary();
+        let rows; try { rows = (await allRows()).slice(0, 3000); await ext.donneesPlus?.prepExport?.(cur.base || cur.d); } catch (e) { return toast(e.message, 'error'); }
+        const t = table2d(rows, {notes: true}), title = T(cur.d.label), sum = critSummary();
         const doc = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:Arial,sans-serif;color:#111;margin:24px}h1{font-size:20px;margin:0 0 4px}p{margin:0 0 12px;color:#444;font-size:12px}table{border-collapse:collapse;width:100%;font-size:11px}th,td{border:1px solid #bbb;padding:3px 5px;text-align:left;vertical-align:top}th{background:#eee}</style></head><body>
             <h1>${esc((cur.d.icon || '') + ' ' + title)}</h1><p>${esc([sum, countText()].filter(Boolean).join(' · '))}${cur.d.source ? `<br>${esc(T('Source :'))} ${esc(cur.d.source)}` : ''}</p>
             <table><thead><tr>${t[0].map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.slice(1).map(r => `<tr>${r.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></body></html>`;

@@ -116,7 +116,7 @@ const secret = /SECRET|Lucie|Zoé|Secrète/;
         assert.match((await run('mindmap', { by: 'ancgen', gens: 2, leaf: 'dates' })).rows[0].leaf, /\(18\d\d–18\d\d\)/); assert.match((await run('mindmap', { by: 'ancgen', gens: 2, leaf: 'occ' })).rows[0].leaf, / — forgeron/);
         assert.match((await run('mindmap', { by: 'ancgen', gens: 2, leaf: 'place' })).rows[0].leaf, / — Naves/);
         same((await run('mindmap', { by: 'last', among: 'anc', gens: 4, sort: 'az', leaf: 'count' })).rows.map(r => r.branch), ['DURAND', 'LACOMBE', 'MAZAUD']);
-        same((await run('mindmap', { by: 'last', among: 'anc', gens: 4, sort: 'n', leaf: 'count' })).rows.map(r => r.branch), ['MAZAUD', 'DURAND', 'LACOMBE']);
+        same((await run('mindmap', { by: 'last', among: 'anc', gens: 4, sort: 'n', leaf: 'count' })).rows.map(r => r.branch), ['LACOMBE', 'MAZAUD', 'DURAND']);
         same((await run('mindmap', { by: 'occ', among: 'anc', gens: 4, sort: 'date', leaf: 'count' })).rows.map(r => r.branch)[0], 'laboureur');
         const oth = await run('mindmap', { by: 'occ', among: 'anc', gens: 4, min: 2, sort: 'n' }); same([...new Set(oth.rows.map(r => r.branch))], ['laboureur', 'Autres']); assert.ok(oth.rows.some(r => r.leaf === 'forgeron : Pierre MAZAUD'));
         const max = await run('mindmap', { by: 'first', among: 'all', max: 6 }); assert.equal(new Set(max.rows.map(r => r.branch)).size, 6); assert.ok(max.rows.some(r => r.branch === 'Autres'));

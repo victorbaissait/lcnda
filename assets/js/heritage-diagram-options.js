@@ -732,7 +732,7 @@
     function items(key, f = {}) {
         const sv = String(key || '').startsWith('saved:') ? savedGet(String(key).slice(6)) : null;
         const q = norm({...(sv ? sv.q : {}), ...f, what: sv ? sv.q.what : key, ...(sv ? {mval: f.mval || sv.q.mval || ''} : {})});
-        const p = {what: q.what, out: 'items', ...dgParams(q), ...(q.rules.length ? {rules: JSON.stringify(q.rules), match: q.match} : {}), ...(q.mval ? {mval: q.mval} : {}), ...(q.cert ? {cert: q.cert} : {}), ...(['male', 'female'].includes(f.msex) ? {msex: f.msex} : {})};
+        const p = {what: q.what, out: 'items', ...dgParams(q), ...(q.rules.length ? {rules: JSON.stringify(q.rules), match: q.match} : {}), ...(q.mval ? {mval: q.mval} : {}), ...(q.cert ? {cert: q.cert} : {}), ...(['male', 'female'].includes(f.msex) ? {msex: f.msex} : {}), ...(f.months ? {months: 1} : {})};
         const k = JSON.stringify(p), hit = itemsMem.get(k); if (hit) return hit;
         const pr = Promise.resolve(A().api('diagram_app_count', p)).then(r => { if (r?.error) throw new Error(r.error); return r; }).catch(e => { itemsMem.delete(k); throw e; });
         itemsMem.set(k, pr); if (itemsMem.size > 60) itemsMem.delete(itemsMem.keys().next().value);
@@ -749,7 +749,7 @@
         const list = (r?.items || []).filter(x => names.has(Number(x[1])));
         if (agg) { const u = unitOfOpt(key), g = new Map(); list.forEach(([, pl, , v, w]) => { const e = g.get(pl) || {n: 0, v: []}; e.n += Number(w ?? 1); if (v !== null && v !== undefined) e.v.push(Number(v)); g.set(pl, e); });
             return {rows: [...g].map(([pl, e]) => ({label: names.get(Number(pl)), zone: (P[pl] || [])[1] || '', n: String(aggValue(e, u))})), places}; }
-        const rows = list.map(([pid, pl, y, v, w]) => { const name = r.people?.[pid] || '', sn = (String(name).match(/(\p{Lu}[\p{Lu}'’ -]+)$/u) || ['', ''])[1].trim();
+        const rows = list.map(([pid, pl, y0, v, w, mo]) => { const y = y0 !== null && y0 !== undefined && mo > 0 && mo <= 12 ? `${y0}-${String(mo).padStart(2, '0')}` : y0, name = r.people?.[pid] || '', sn = (String(name).match(/(\p{Lu}[\p{Lu}'’ -]+)$/u) || ['', ''])[1].trim();
             return {label: names.get(Number(pl)), date: y === null || y === undefined ? '' : String(y), what: word, tag, name, surname: sn, pid: Number(pid) || 0, gen: '', zone: (P[pl] || [])[1] || '', plc: Number(pl), ms: key, ...(v !== null && v !== undefined ? {v: Number(v)} : {}), ...(Number(w ?? 1) !== 1 ? {w: Number(w)} : {})}; });
         return {rows, places};
     }
@@ -768,13 +768,14 @@
     const MAPS = [['beforeafter', ['what'], null, ['count']], ['smallmaps', ['what'], null, ['count']], ['spikemap', ['what'], null, ['count', 'avg', 'median', 'share']], ['ratemap', ['what'], null, ['count']],
         ['bivarmap', ['a', 'b'], null, ['count', 'avg', 'median', 'share']], ['tilegrid', ['what'], null, MAP_UNITS],
         ['contourmap', ['ev'], '', ['count']], ['hotspotmap', ['what'], 'all', ['count']], ['dotdensity', ['mesure'], '', ['count']], ['voronoimap', ['mesure'], '', ['count']],
-        ['minichartmap', ['mesure'], '', ['count']], ['animmap', ['mesure'], '', ['count']], ['map3d', ['mesure'], '', MAP_UNITS, 'agg']];
+        ['minichartmap', ['mesure'], '', ['count']], ['animmap', ['mesure'], '', ['count']], ['map3d', ['mesure'], '', MAP_UNITS, 'agg'],
+        ['seasonsmap', ['ev'], null, ['count'], 'rows', {months: true}]]; // 🌸 saisons : la date avec le mois (les choses comptées sans mois connu sont laissées de côté par la carte)
     const MAP_CFG = {};
     const isPicked = v => isMeasure(realWhat(v)) && (isMeasure(v) || String(v).startsWith('saved:'));
     /** brancher une carte : le menu rangé par groupe (ses choix d'avant en tête), les filtres communs, la lecture avant le dessin */
-    function wireMap(kind, keys, all, units, shape = 'rows') {
+    function wireMap(kind, keys, all, units, shape = 'rows', more = {}) {
         const K = R()?.KINDS?.[kind]; if (!K || K._mesures) return false; K._mesures = true;
-        MAP_CFG[kind] = {keys, all, units, shape};
+        MAP_CFG[kind] = {keys, all, units, shape, months: !!more.months};
         const only = m => !OLD_WHAT.has(m[0]); // les anciens choix de la carte restent les siens (en tête)
         const when = s => keys.some(k => isPicked(s.o?.[k]));
         const opts = Array.isArray(K.options) ? [...K.options] : [];
@@ -797,7 +798,7 @@
         K.resolve = async spec => {
             const o = spec?.o || {}, used = [...new Set(keys.map(k => o[k]).filter(isPicked))];
             if (!used.length) return r0 ? r0(spec) : spec;
-            const s = {...spec, o: {...o}, places: {...(spec.places || {})}}, f = mapFilters(spec);
+            const s = {...spec, o: {...o}, places: {...(spec.places || {})}}, f = {...mapFilters(spec), ...(MAP_CFG[kind]?.months ? {months: 1} : {})}; // months : la date avec le mois (🌸 saisons)
             const keepOld = keys.length > 1 && keys.some(k => !isPicked(o[k])); // carte à deux chiffres : un chiffre de la base, l'autre des lignes prises
             s.rows = keepOld ? (Array.isArray(spec.rows) ? [...spec.rows] : []) : []; if (!keepOld) { s.unplaced = []; s.o.__unplaced = 0; }
             try { const got = await Promise.all(used.map(k => items(k, f).then(r => [k, r])));
@@ -843,14 +844,66 @@
         }, true);
         return box;
     }
+    /* ─── Les cartes qui suivent des personnes (➰ flux regroupés, 🚩 drapeaux) : « Qui est compté » = une mesure du catalogue qui compte des
+     * personnes (hommes, femmes, mes ancêtres, un nom, un métier, les départs…), avec ses critères, son groupe et sa période. La carte garde
+     * ses lignes (une par personne, avec pid) ; avant le dessin, seules les personnes comptées par la mesure restent. ─── */
+    const PEOPLE_MAPS = ['flowsmap', 'flagmap'];
+    const PEOPLE_CFG = {};
+    const personMeasure = m => isMeasure(m[0]) && m[5] === 'person' && m[2] !== 'research' && !['mv_net'].includes(m[0]);
+    function wirePeople(kind) {
+        const K = R()?.KINDS?.[kind]; if (!K || K._who) return false; K._who = true; PEOPLE_CFG[kind] = true;
+        const when = s => isPicked(s.o?.mWho);
+        const first = [['', 'Tout le monde (ce que la carte prend d’habitude)']];
+        K.options = [...(Array.isArray(K.options) ? K.options : [])];
+        const at = Math.max(0, K.options.findIndex(o => o.k === 'mode' || o.k === 'rec') + 1);
+        K.options.splice(at, 0, {k: 'mWho', label: 'Qui est compté (données de ma base)', type: 'select', choices: [...first, ...MESURES.filter(personMeasure).map(m => [m[0], m[1]])], groups: () => mGroups({first, units: ['count'], only: personMeasure})},
+            {k: 'mPop', label: 'Qui (pour les données de ma base)', type: 'select', choices: POPM, when}, {k: 'mFrom', label: 'De l’année (données de ma base)', type: 'text', def: '', when}, {k: 'mTo', label: 'À l’année (données de ma base)', type: 'text', def: '', when},
+            {k: 'mVal', label: 'Quelle valeur (nom, prénom, métier, génération, secteur)', type: 'text', when: s => ['surname', 'firstname', 'trade', 'gen', 'sector'].includes(NEED_OF(realWhat(s.o?.mWho)))});
+        const r0 = K.resolve;
+        K.resolve = async spec => {
+            const o = spec?.o || {}; if (!isPicked(o.mWho)) return r0 ? r0(spec) : spec;
+            const s = {...spec, o: {...o}};
+            try { const r = await items(o.mWho, mapFilters(spec)), keep = new Set((r.items || []).map(x => Number(x[0])));
+                s.rows = (Array.isArray(spec.rows) ? spec.rows : []).filter(x => keep.has(Number(x?.pid)));
+                s.o.__who = {key: o.mWho, label: mLabel(o.mWho), n: keep.size}; }
+            catch (e) { s.o.__merr = String(e?.message || e).slice(0, 160); }
+            return r0 ? r0(s) : s;
+        };
+        const fa = K.fromApp;
+        if (fa?.bind && !fa._who) { const b0 = fa.bind; fa._who = true; fa.bind = (box, io) => { b0(box, io); try { adoptPeople(box, kind, io); } catch (_) {} }; }
+        return true;
+    }
+    /** le bloc commun dans « Depuis l'app » : la mesure (et ses critères, groupe, période) est gardée dans la carte avant que son bouton prenne les lignes */
+    function adoptPeople(pane, kind, io) {
+        const go = pane.querySelector('[data-cq-go]'); if (!go || pane.querySelector('.h-dgo-host')) return null;
+        const first = [['', 'Tout le monde (ce que la carte prend d’habitude)']];
+        const cfg = {fields: ['what', 'rules', 'pop', 'period'], kind, period: 'event', first, units: ['count'], noSaved: true, only: personMeasure};
+        const host = document.createElement('div'); host.className = 'h-dgo-host';
+        const cur = io?.spec?.()?.o?.mWho; host.innerHTML = html({...DEF, what: isPicked(cur) ? cur : '', ...(io?.spec?.()?.mq || {})}, cfg);
+        go.before(host);
+        const box = host.querySelector('[data-dgo-box]'), w = box.querySelector('[data-dgo="what"]');
+        if (w) { w.innerHTML = groupsHtml(mGroups({first, units: ['count'], saved: false, only: personMeasure}), isPicked(cur) ? cur : ''); }
+        const showRows = () => { const on = isPicked(w?.value); ['rules', 'pop', 'period'].forEach(k => box.querySelectorAll(`[data-dgo-row="${k}"]`).forEach(r => { if (!on) r.hidden = true; })); };
+        bind(box, {cfg, onChange: () => showRows()}); showRows();
+        go.addEventListener('click', e => {
+            const v = w?.value || '', s = io.spec(); s.o = {...(s.o || {})};
+            if (!isPicked(v)) { if (s.o.mWho) { delete s.o.mWho; (io.set || io.apply)(s); } return; }
+            if (!check(box)) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+            const q = read(box);
+            s.o.mWho = v; s.mq = {pop: q.pop, root: q.root, gens: q.gens, label: q.label, list: q.list, search: q.search, ids: q.ids, from: q.from, to: q.to, rules: q.rules, match: q.match, mval: q.mval};
+            ['mPop', 'mFrom', 'mTo', 'mVal'].forEach(k => delete s.o[k]); if (q.mval) s.o.mVal = q.mval;
+            (io.set || io.apply)(s); // la carte prend ensuite ses lignes (son bouton), puis seules les personnes comptées restent (kind.resolve)
+        }, true);
+        return box;
+    }
     /** un réglage gardé → les paramètres d'api (sa mesure, ses critères, son groupe, sa période) */
     function savedParams(key) { const sv = savedGet(String(key || '').replace(/^saved:/, '')); if (!sv) return {}; const q = norm(sv.q);
         return {what: q.what, ...dgParams(q), ...(q.rules.length ? {rules: JSON.stringify(q.rules), match: q.match} : {}), ...(q.mval ? {mval: q.mval} : {}), ...(q.cert ? {cert: q.cert} : {})}; }
-    function wireMaps() { MAPS.forEach(([k, keys, all, units, shape]) => { try { wireMap(k, keys, all, units, shape); } catch (_) {} }); return Object.keys(MAP_CFG); }
+    function wireMaps() { MAPS.forEach(([k, keys, all, units, shape, more]) => { try { wireMap(k, keys, all, units, shape, more); } catch (_) {} }); PEOPLE_MAPS.forEach(k => { try { wirePeople(k); } catch (_) {} }); return Object.keys(MAP_CFG); }
     if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('DOMContentLoaded', wireMaps);
 
     ext.diagramAppOpts = {MESURES, MG, OPS, CERT, SKEY, isMeasure, isPicked, mGroups, mLabel, byFor, unitsFor, loadMeta, combine, calcName, savedList, savedAdd, savedRename, savedDelete, savedGet, applyQ,
-        items, mapRows, mapFilters, savedParams, groupsHtml, aggBy, aggValue, unitOfOpt, realWhat, wireMap, wireMaps, adoptMap, MAPS, MAP_CFG, NO_FIG, get META() { return META; },
+        items, mapRows, mapFilters, savedParams, groupsHtml, aggBy, aggValue, unitOfOpt, realWhat, wireMap, wireMaps, adoptMap, wirePeople, adoptPeople, personMeasure, PEOPLE_MAPS, PEOPLE_CFG, MAPS, MAP_CFG, NO_FIG, get META() { return META; },
         DEF, ORDER, PRESETS, FITS, fits, ruleText, rulesText, FROM_APPSTAT, WHAT, BY, POP, HELP, FAQ, norm, html, bind, read, check, refresh, summary, popText, periodText, params, dgParams, post, postOf, count, toSpec, extra, setCurrent, adopt,
         customFields, treeFields, multiSeries, yearsOf, fromYear, toYear, CUSTOM, TREE, get current() { return current; }};
 })();

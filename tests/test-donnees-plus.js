@@ -9,6 +9,8 @@
  *  4. 💾 question gardée et « nouvelle réponse » ; 🆕 nouveau thème ; 🕳 lieu sans coordonnées → 📍 Placer (↶) ;
  *  5. 📊 la pastille d'une fiche → le récap filtré ; ⚖️ comparer ; 🗺 tout autour ; 📄 livret (impression) ; 🎞 diaporama → 🎤 Présentation ;
  *  6. 🔗 partager (jamais les vivants, même par le serveur) → famille.php ; 💽 et 🕰 dans Réglages → 🗂 Données ;
+ *  4 bis. les 5 restes : ⭐ « aussi en tête de Listes », 📶 filtre de l'écran des thèmes, 📝 « dans les exports » (CSV, impression),
+ *     🕳 ✎ Préciser un lieu vague (↶), 📜 Crédits dans le menu Aide et Réglages → ❓ Aide (avec les LICENCES.txt livrés) ;
  *  7. consultation : lecture seule ; 390 px en sombre ; aucune erreur.
  * Base : tests/prendre-depuis-seed.js (noms inventés MAZAUD, LACOMBE, DURAND).   node tests/test-donnees-plus.js */
 'use strict';
@@ -203,6 +205,88 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
             assert.strictEqual((await B.api('dplus_missing')).places.length, 0);
             await clickUndo(); await sleep(400); assert.strictEqual((await B.api('dplus_missing')).places.length, 1, '↶');
             await closeDlg();
+        });
+
+        /* ═════════ 4 bis. les 5 restes de la maquette : ⭐ en tête de Listes, 📝 dans les exports, ✎ Préciser, 📶 filtre, 📜 menu Aide ═════════ */
+        await t('options de la maquette : ⭐ « aussi en tête de Listes » et 📝 « dans les exports » (éteintes au départ)', async () => {
+            await settings();
+            assert.ok(await p.$('[data-dp-f="1"] [data-dp-opt="favTop"]'), '⭐ : son option'); assert.strictEqual(await p.$eval('[data-dp-f="1"] [data-dp-opt="favTop"]', x => x.checked), false);
+            assert.match(await p.textContent('[data-dp-f="1"] .dp-opts'), /aussi en tête de Listes/);
+            assert.ok(await p.$('[data-dp-f="10"] [data-dp-opt="notesExport"]'), '📝 allumé : son option'); assert.strictEqual(await p.$eval('[data-dp-f="10"] [data-dp-opt="notesExport"]', x => x.checked), false);
+            assert.match(await p.textContent('[data-dp-f="10"] .dp-opts'), /dans les exports/);
+            await p.click('[data-dp-f="1"] label:has([data-dp-opt="favTop"]) i'); await sleep(300);
+            assert.strictEqual(await p.evaluate(() => window.LCNDA_EXT.donneesPlus.opt('favTop')), true);
+            await clickUndo(); assert.strictEqual(await p.evaluate(() => window.LCNDA_EXT.donneesPlus.opt('favTop')), false, '↶');
+        });
+        await t('⭐ « aussi en tête de Listes » : les favoris en haut de 🧰 Toutes les données, avec leurs filtres ; éteint : rien', async () => {
+            await p.evaluate(() => { window.LCNDA_EXT.dataHome._st.view = 'themes'; }); await openKey('donnees'); await p.waitForSelector('.ldt-overview .ldt-theme', {timeout: 30000});
+            assert.strictEqual(await p.$('[data-dp-favtop]'), null, 'éteint au départ');
+            await p.evaluate(() => window.LCNDA_EXT.donneesPlus.setOpt('favTop', true)); await openKey('donnees'); await p.waitForSelector('[data-dp-favtop] [data-dp-favgo="test_combats"]', {timeout: 30000});
+            const top = await p.evaluate(() => { const f = document.querySelector('[data-dp-favtop]').getBoundingClientRect().top, q = document.querySelector('[data-ld-ov-q]').getBoundingClientRect().top; return f < q; }); assert.ok(top, 'au-dessus de la recherche');
+            await p.click('[data-dp-favtop] [data-dp-favgo="test_combats"]'); await p.waitForSelector('[data-ld-page="test_combats"]', {timeout: 20000});
+            await p.evaluate(() => window.LCNDA_EXT.donneesPlus.setOpt('favTop', false));
+        });
+        await t('📶 « seulement ce qui marche sans Internet » sur l’écran des thèmes : les listes installées, jamais une liste en ligne ni un lien', async () => {
+            await p.evaluate(() => { window.LCNDA_EXT.dataLists.push({id: 'test_en_ligne', icon: '🌐', label: 'Recherche en ligne d’essai', theme: 'livres', online: true, source: 'Essai', load: async () => [], fields: [{key: 'a', label: 'A', type: 'text'}]}); window.LCNDA_EXT.dataListsEngine.sync?.(); window.LCNDA_EXT.dataHome._st.view = 'themes'; });
+            await openKey('donnees'); await p.waitForSelector('[data-ldt-chip="offline"]', {timeout: 30000});
+            assert.match(await p.textContent('[data-ldt-chip="offline"]'), /📶 seulement ce qui marche sans Internet/);
+            await p.waitForFunction(() => /\d/.test(document.querySelector('[data-ldt-n="offline"]')?.textContent || ''), null, {timeout: 30000});
+            await p.click('[data-ldt-chip="offline"]'); await p.waitForSelector('.ldt-results .ld-card', {timeout: 20000});
+            const r = await p.evaluate(() => { const E = window.LCNDA_EXT.dataListsEngine, shown = [...document.querySelectorAll('.ldt-results [data-ld-go]')].map(b => b.dataset.ldGo);
+                return {n: shown.length, combats: shown.includes(E.keyOf(E.list().find(d => d.id === 'test_combats'))), online: shown.includes(E.keyOf(E.list().find(d => d.id === 'test_en_ligne'))), links: shown.filter(k => k.startsWith('link:')).length, all: E.list().length}; });
+            assert.ok(r.combats, 'la liste installée est là'); assert.ok(!r.online, 'pas la liste en ligne'); assert.strictEqual(r.links, 0, 'pas de lien'); assert.ok(r.n < r.all, `${r.n} < ${r.all}`);
+            assert.strictEqual(await p.getAttribute('[data-ldt-chip="offline"]', 'aria-pressed'), 'true');
+            await p.evaluate(() => window.LCNDA_EXT.donneesPlus.setFeat(20, false)); await openKey('donnees'); await p.waitForSelector('.ldt-overview [data-ldt-chip="all"]', {timeout: 30000});
+            assert.strictEqual(await p.$('[data-ldt-chip="offline"]'), null, '20 éteint : pas de filtre');
+            await p.evaluate(() => { window.LCNDA_EXT.donneesPlus.setFeat(20, true); const L = window.LCNDA_EXT.dataLists, i = L.findIndex(d => d.id === 'test_en_ligne'); if (i >= 0) L.splice(i, 1); window.LCNDA_EXT.dataListsEngine.sync?.(); window.LCNDA_EXT.dataHome._st.view = 'recap'; });
+        });
+        await t('📝 « dans les exports » : la colonne « Ma note » dans ⤓ Exporter (CSV) et l’impression ; éteinte : pas de colonne', async () => {
+            const grab = async () => { await p.evaluate(() => { window.__csv = null; if (!URL.__dpo) { URL.__dpo = URL.createObjectURL; URL.createObjectURL = b => { if (b && /csv/.test(b.type)) b.text().then(t => { window.__csv = t; }); return URL.__dpo(b); }; } });
+                await p.click('[data-ld-export]'); await p.waitForFunction(() => window.__csv != null, null, {timeout: 20000}); return p.evaluate(() => window.__csv); };
+            await openKey('data_test_combats'); await p.waitForSelector('[data-ld-results] tbody tr[data-ld-row]', {timeout: 20000});
+            let csv = await grab(); assert.ok(!/Ma note/.test(csv), 'éteinte : pas de colonne'); assert.ok(!/Lettre de Pierre/.test(csv));
+            await p.evaluate(() => window.LCNDA_EXT.donneesPlus.setOpt('notesExport', true));
+            csv = await grab(); const lines = csv.replace(/^﻿/, '').split(/\r\n/);
+            assert.match(lines[0], /;Ma note$/, lines[0]); assert.ok(lines.some(l => /^Combat du Pont-Vieux;.*;Lettre de Pierre, carton 3\.$/.test(l)), csv);
+            assert.ok(lines.some(l => /^Bataille du plateau;.*;$/.test(l)), 'une ligne sans note : case vide');
+            await p.evaluate(() => { window.__printed = null; const U = window.LCNDA_UI; U.__opd = U.openPrintDialog; U.openPrintDialog = o => { window.__printed = o.html; }; });
+            assert.ok(await p.$('[data-ld-print]'), '🖨 Imprimer'); await p.evaluate(() => document.querySelector('[data-ld-print]').click());
+            await p.waitForFunction(() => window.__printed, null, {timeout: 20000}); assert.match(await p.evaluate(() => window.__printed), /<th>Ma note<\/th>[\s\S]*Lettre de Pierre/);
+            await p.evaluate(() => { const U = window.LCNDA_UI; if (U.__opd) U.openPrintDialog = U.__opd; window.LCNDA_EXT.donneesPlus.setOpt('notesExport', false); URL.createObjectURL = URL.__dpo; delete URL.__dpo; });
+        });
+        await t('🕳 ✎ Préciser « St Pierre » (sans département) : pas de 📍 avant ; nom exact + département, l’ancienne écriture gardée ; puis 📍 Placer ; ↶ Annuler', async () => {
+            const sq2 = spawnSync(php, [...phpRuntimeArgs(php), '-r', `$p = new PDO('sqlite:' . getenv('DBF')); $b = (int) $p->query("SELECT id FROM event_types WHERE gedcom_tag='BIRT'")->fetchColumn();
+                $p->exec("INSERT INTO places(id,name,county,country) VALUES(98,'St Pierre','','')"); foreach ([6, 7] as $i) { $p->exec("INSERT INTO events(scope,person_id,event_type_id,date_text,year,place_id) VALUES('person',$i,$b,'1802',1802,98)"); } echo 'ok';`], {encoding: 'utf8', env: {...process.env, DBF: path.join(B.tmp, 'genealogy.sqlite')}});
+            assert.strictEqual(sq2.stdout.trim(), 'ok', sq2.stderr);
+            await p.evaluate(() => window.LCNDA_EXT.donneesPlusOutils.missing()); await p.waitForSelector('dialog[open] [data-dp-pl="98"][data-dp-vague]', {timeout: 20000});
+            assert.match(await p.textContent('dialog[open] [data-dp-pl="98"]'), /écrit ainsi dans 2 actes, sans département[\s\S]*lieu à préciser d’abord/);
+            assert.strictEqual(await p.$('dialog[open] [data-dp-pl="98"] [data-dp-place-go]'), null, 'pas de 📍 avant de préciser');
+            assert.ok(await p.$('dialog[open] [data-dp-pl="99"] [data-dp-place-go]'), 'Le Puy-Bas (France) : 📍 Placer');
+            await p.click('dialog[open] [data-dp-pl="98"] [data-dp-precise-go]'); await p.waitForSelector('dialog[open] [data-dp-pl="98"] [data-dp-pr] input[name="county"]');
+            await p.fill('dialog[open] [data-dp-pl="98"] input[name="name"]', 'Saint-Pierre'); await p.fill('dialog[open] [data-dp-pl="98"] input[name="county"]', 'Corrèze'); await p.fill('dialog[open] [data-dp-pl="98"] input[name="country"]', 'France');
+            await p.click('dialog[open] [data-dp-pl="98"] [data-dp-pr-ok]'); await p.waitForSelector('dialog[open] [data-dp-pl="98"]:not([data-dp-vague]) [data-dp-place-go]', {timeout: 10000});
+            let m = (await B.api('dplus_missing')).places.find(x => x.id === 98); assert.strictEqual(m.name, 'Saint-Pierre'); assert.strictEqual(m.vague, false); assert.match(m.where, /Corrèze/);
+            const alt = spawnSync(php, [...phpRuntimeArgs(php), '-r', `$p = new PDO('sqlite:' . getenv('DBF')); echo $p->query("SELECT alternate_names FROM places WHERE id=98")->fetchColumn();`], {encoding: 'utf8', env: {...process.env, DBF: path.join(B.tmp, 'genealogy.sqlite')}});
+            assert.strictEqual(alt.stdout.trim(), 'St Pierre', 'l’ancienne écriture gardée');
+            await clickUndo(); await sleep(300);
+            m = (await B.api('dplus_missing')).places.find(x => x.id === 98); assert.strictEqual(m.name, 'St Pierre'); assert.strictEqual(m.vague, true, '↶');
+            await p.waitForSelector('dialog[open] [data-dp-pl="98"][data-dp-vague] [data-dp-precise-go]');
+            await closeDlg();
+            spawnSync(php, [...phpRuntimeArgs(php), '-r', `$p = new PDO('sqlite:' . getenv('DBF')); $p->exec("DELETE FROM events WHERE place_id=98"); $p->exec("DELETE FROM places WHERE id=98");`], {encoding: 'utf8', env: {...process.env, DBF: path.join(B.tmp, 'genealogy.sqlite')}});
+        });
+        await t('📜 Crédits et licences dans le menu Aide (bouton « ? ») et Réglages → ❓ Aide : les sources, et les LICENCES.txt livrés', async () => {
+            await p.evaluate(() => window.LCNDA_EXT.aideHaut.open('')); await p.waitForSelector('#aide-haut [data-ah-credits]');
+            await p.click('#aide-haut [data-ah-credits]'); await p.waitForSelector('dialog[open] [data-dp-credt]', {timeout: 20000});
+            assert.strictEqual(await p.$('#aide-haut'), null, 'l’aide se ferme');
+            assert.match(await p.textContent('dialog[open] [data-dp-credt]'), /Natural Earth/);
+            assert.match(await p.textContent('dialog[open] [data-dp-licfiles] > summary'), /fichiers de licence livrés avec l’app/);
+            const lic = await p.$$eval('dialog[open] .dp-licf summary small', a => a.map(x => x.textContent)); assert.ok(lic.includes('assets/data/geo/LICENCES.txt'), lic.join(','));
+            assert.match(await p.textContent('dialog[open] .dp-licfiles'), /Licence Ouverte/);
+            await closeDlg();
+            const files = await B.api('dplus_licences'); assert.ok(files.files.every(f => /^(assets\/data|data\/reference)\//.test(f.file) && /LICEN[CS]E/.test(f.file)), 'liste fermée');
+            await p.evaluate(() => { const A = window.LCNDA_APP; A.state.maintenanceTab = 'credits'; A.setModule('maintenance'); });
+            await p.waitForSelector('[data-dp-credpage] [data-dp-credt]', {timeout: 20000}); assert.ok(await p.$('[data-dp-credpage] [data-dp-licfiles]'));
+            assert.ok(await p.evaluate(() => window.LCNDA_APP.defaultMaintenanceTabs.some(t => t[0] === 'credits')));
         });
 
         /* ═════════ 5. la pastille, comparer, carte, livret, diaporama ═════════ */

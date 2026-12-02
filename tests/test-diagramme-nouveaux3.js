@@ -229,6 +229,8 @@ const plane = s => { const m = s.match(/<rect data-dn3-plane="1" x="0" y="0" wid
             same(pl.rows.map(r => [r.l1, r.l2, r.l3, r.l4, r.value]), [['France', 'Nouvelle-Aquitaine', 'Corrèze', 'Naves', 5], ['France', 'Auvergne-Rhône-Alpes', 'Cantal', 'Aurillac', 2], ['France', 'Nouvelle-Aquitaine', 'Corrèze', 'Tulle', 1]], 'Julie (vivante) et Henri (Buenos Aires, confidentiel) pas comptés');
             const ev = await get({ what: 'tree', h: 'places', count: 'events' }); assert.ok(ev.rows.find(r => r.l4 === 'Naves').value > 5, 'les événements');
             const tr = await get({ what: 'tree', h: 'trades' }); assert.equal(tr.rows.find(r => r.l2 === 'Cultivateur')?.value, 2, 'Jean et Antoine, une fois chacun'); assert.doesNotMatch(JSON.stringify(tr), /nformati|isserand/);
+            assert.equal(tr.rows.find(r => r.l2 === 'Menuisier')?.l1, 'Artisanat', 'le menuisier (Pierre) à l’artisanat, pas à « Agriculture et forêt »');
+            assert.equal(tr.rows.find(r => r.l2 === 'Cultivateur')?.l1, 'Agriculture et forêt');
             const so = await get({ what: 'tree', h: 'sources' }); same(so.rows.map(r => [r.l1, r.l2, r.l3]).sort(), [['Archive sans média', 'AD Corrèze', '3 E 123'], ['Source Internet', 'Geneanet', 'Arbre en ligne']]);
             same((await get({ what: 'tree', h: 'sources', count: 'links' })).rows.map(r => r.value), [1, 1]);
             const nm = await get({ what: 'tree', h: 'names' }); same(nm.rows.map(r => [r.l1, r.l2, r.value]), [['M', 'MAZAUD', 3], ['D', 'DURAND', 2], ['L', 'LACOMBE', 2]]);

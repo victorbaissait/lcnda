@@ -189,7 +189,7 @@
     const safe = v => (typeof v === 'string' && /^[=+\-@\t\r]/.test(v) && !/^-?\d+([.,]\d+)?$/.test(v) ? "'" + v : v);
     function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
     function exportRows(d, api, rows, anchor) {
-        const t2 = api.table2d(rows), base = A().safeExportFilename ? A().safeExportFilename(T(d.label), 'liste') : 'liste', SH = window.LCNDA_SHEET;
+        const t2 = api.table2d(rows, {notes: true}), base = A().safeExportFilename ? A().safeExportFilename(T(d.label), 'liste') : 'liste', SH = window.LCNDA_SHEET;
         const csv = () => { const cell = A().csvCell ? (v => A().csvCell(v, {sep: ';'})) : (v => { const s = String(safe(v) ?? ''); return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; });
             download(new Blob(['﻿' + t2.map(r => r.map(cell).join(';')).join('\r\n')], {type: 'text/csv;charset=utf-8'}), `${base}.csv`); toast(T('{n} lignes exportées.', {n: nf(rows.length)})); };
         const xlsx = async () => { const wb = SH.newWorkbook(); wb.sheets[0].name = SH.cleanSheetName ? SH.cleanSheetName(T(d.label), []) : 'Liste'; wb.sheets[0].cells = SH.rowsToCells(t2.map(r => r.map(safe))); download(await SH.toXlsx(wb), `${base}.xlsx`); toast(T('{n} lignes exportées.', {n: nf(rows.length)})); };

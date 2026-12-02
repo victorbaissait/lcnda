@@ -10,7 +10,9 @@ declare(strict_types=1);
  *    (même après une mise à jour du pack) ; GET dplus_notes {list} · POST dplus_note {list, key, title, note} (vide = retirée ; renvoie
  *    l'ancienne pour ↶ Annuler) ;
  *  - 🕳 lieux de l'arbre sans coordonnées : GET dplus_missing (jamais un événement confidentiel) ; 📍 Placer : POST dplus_place {id, lat, lon}
- *    (renvoie les anciennes coordonnées pour ↶ ; lat = lon = null remet « sans coordonnées ») ;
+ *    (renvoie les anciennes coordonnées pour ↶ ; lat = lon = null remet « sans coordonnées ») ; ✎ Préciser un lieu vague (sans département,
+ *    sans pays ou « St Pierre ») : POST dplus_precise {id, name, county, state, country} (l'ancienne écriture va dans ses autres noms ; ↶) ;
+ *  - 📜 les LICENCES.txt livrés : GET dplus_licences (liste fermée de fichiers, lus tels quels) ;
  *  - 🕰 versions d'un pack livré : GET dplus_versions {pack} (celle en place, celle gardée par lib/donnees_maj.php pour ↶, celle livrée) ;
  *  - 🔗 une liste filtrée partagée sur le site familial : POST dplus_share {name, audience, cols, rows, sources} → table dplus_shares ;
  *    le serveur retire encore toute ligne qui nomme une personne vivante ou une fiche confidentielle (fc_hidden, la règle du site
@@ -91,11 +93,61 @@ function dplus_missing(PDO $pdo): array
         $name = trim((string) $r['name']);
         if ($name === '') { continue; }
         $out[] = ['id' => (int) $r['id'], 'name' => $name, 'where' => implode(', ', array_values(array_filter([(string) $r['county'], (string) $r['state'], (string) $r['country']], 'strlen'))),
-            'acts' => (int) $r['acts'], 'people' => (int) $r['people'], 'vague' => !preg_match('/[,(]/', $name) && trim((string) $r['county'] . (string) $r['state']) === ''];
+            'acts' => (int) $r['acts'], 'people' => (int) $r['people'], 'vague' => dplus_vague($name, (string) $r['county'], (string) $r['state'], (string) $r['country'])];
     }
     $births = (int) $pdo->query("SELECT COUNT(*) FROM persons p WHERE COALESCE(p.is_private,0)=0 AND p.living_status<>'living' AND NOT EXISTS (SELECT 1 FROM events e JOIN event_types t ON t.id=e.event_type_id
         WHERE e.person_id=p.id AND t.gedcom_tag IN ('BIRT','CHR','BAPM') AND e.year IS NOT NULL)")->fetchColumn();
     return ['places' => $out, 'no_birth' => $births];
+}
+
+/** un lieu « vague » (✎ Préciser avant 📍 Placer) : ni département ni région, et sans pays ou d'un nom que portent des centaines
+ *  de communes (« St Pierre », « Notre-Dame ») — le placer au hasard d'une homonyme serait pire que ne rien faire */
+function dplus_vague(string $name, string $county, string $state, string $country): bool
+{
+    if (preg_match('/[,(]/', $name) || trim($county . $state) !== '') { return false; }
+    return trim($country) === '' || (bool) preg_match('/^(st|ste|saint|sainte|san|santa|notre[ -]dame|la ville|le bourg)\b/iu', trim($name));
+}
+
+/** ✎ Préciser un lieu vague : son nom exact, son département, sa région, son pays ; l'ancienne écriture est gardée dans ses autres noms.
+ *  Renvoie l'état d'avant pour ↶ Annuler (alt présent = on remet tout tel quel, autres noms compris). */
+function dplus_precise(PDO $pdo, array $d): array
+{
+    $id = safe_int($d['id'] ?? 0);
+    $s = $pdo->prepare('SELECT name, county, state, country, alternate_names FROM places WHERE id=?'); $s->execute([$id]);
+    $row = $s->fetch(PDO::FETCH_ASSOC);
+    if (!$row) { throw new LcndaBadInput('Lieu introuvable.'); }
+    $name = dplus_str($d['name'] ?? '', 200);
+    if ($name === '') { throw new LcndaBadInput('Écris le nom du lieu.'); }
+    $county = dplus_str($d['county'] ?? '', 120); $state = dplus_str($d['state'] ?? '', 120); $country = dplus_str($d['country'] ?? '', 120);
+    $before = ['name' => (string) $row['name'], 'county' => (string) $row['county'], 'state' => (string) $row['state'], 'country' => (string) $row['country'], 'alt' => (string) $row['alternate_names']];
+    if (array_key_exists('alt', $d)) { $alt = dplus_str($d['alt'], 4000); }
+    else {
+        $alt = (string) $row['alternate_names'];
+        $old = trim((string) $row['name']);
+        $have = array_map(static fn($x) => mb_strtolower(trim($x)), preg_split('/[;|]/', $alt) ?: []);
+        if ($old !== '' && mb_strtolower($old) !== mb_strtolower($name) && !in_array(mb_strtolower($old), $have, true)) { $alt = trim($alt) === '' ? $old : $alt . '; ' . $old; }
+    }
+    $pdo->prepare('UPDATE places SET name=?, county=?, state=?, country=?, alternate_names=? WHERE id=?')->execute([$name, $county, $state, $country, $alt, $id]);
+    return ['ok' => true, 'id' => $id, 'name' => $name, 'vague' => dplus_vague($name, $county, $state, $country), 'before' => $before];
+}
+
+/* ═════════════ 📜 les fichiers de licence livrés (Crédits et licences) ═════════════ */
+/** les LICENCES.txt livrés avec l'app (fonds de carte, territoires, vie de tous les jours, frontières…) : nom, première ligne, texte.
+ *  Liste fermée (motifs ci-dessous), lus tels quels ; .txt n'est pas servi par router.php, d'où cette lecture. */
+function dplus_licences(): array
+{
+    $root = dirname(__DIR__);
+    $files = array_merge(glob($root . '/assets/data/*LICEN[CS]E*.txt') ?: [], glob($root . '/assets/data/*/LICEN[CS]E*.txt') ?: [], glob($root . '/data/reference/*/LICEN[CS]E*.txt') ?: []);
+    $out = [];
+    foreach (array_unique($files) as $f) {
+        if (!is_file($f) || filesize($f) > 400000) { continue; }
+        $txt = (string) file_get_contents($f);
+        if (!mb_check_encoding($txt, 'UTF-8')) { continue; }
+        $first = trim((string) strtok($txt, "\n"));
+        $out[] = ['file' => substr($f, strlen($root) + 1), 'title' => mb_substr($first, 0, 200), 'text' => $txt];
+    }
+    usort($out, static fn($a, $b) => strcmp($a['file'], $b['file']));
+    return ['files' => $out];
 }
 
 function dplus_place(PDO $pdo, array $d): array
@@ -298,8 +350,10 @@ function donnees_plus_api(PDO $pdo, string $action, bool $isWrite, array $payloa
             !$isWrite && $action === 'dplus_missing' => dplus_missing($pdo),
             !$isWrite && $action === 'dplus_versions' => dplus_versions($_GET),
             !$isWrite && $action === 'dplus_shares' => dplus_shares($pdo),
+            !$isWrite && $action === 'dplus_licences' => dplus_licences(),
             $isWrite && $action === 'dplus_note' => dplus_note($pdo, $payload),
             $isWrite && $action === 'dplus_place' => dplus_place($pdo, $payload),
+            $isWrite && $action === 'dplus_precise' => dplus_precise($pdo, $payload),
             $isWrite && $action === 'dplus_share' => dplus_share($pdo, $payload),
             $isWrite && $action === 'dplus_share_remove' => dplus_share_remove($pdo, $payload),
             $isWrite && $action === 'dplus_share_restore' => dplus_share_restore($pdo, $payload),

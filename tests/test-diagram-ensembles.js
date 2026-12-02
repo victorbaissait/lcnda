@@ -228,8 +228,8 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
                         assert.deepStrictEqual(bad.map(b => `${b.item} dans ${b.box} : ${b.bad.map(x => x.kind + x.side).join(',')}`), [], `${label} ${r}`); }
                 }
                 assert.ok(await p.$eval(`${G} .dgs-tabs`, e => e.scrollWidth > e.clientWidth && /auto|scroll/.test(getComputedStyle(e).overflowX)), 'les onglets défilent');
-                const bg = await p.$eval(`${G} .dgs-star`, e => getComputedStyle(e).backgroundColor);
-                assert.ok(!/rgb\(255, 255, 255\)/.test(bg), 'l’étoile suit le mode sombre : ' + bg);
+                const bg = await p.$eval(`${G} .dgs-tab:not(.is-active)`, e => getComputedStyle(e).backgroundColor);
+                assert.ok(!/rgb\(255, 255, 255\)/.test(bg), 'les onglets suivent le mode sombre : ' + bg);
             } finally { await p.setViewportSize({width: 1440, height: 900}); await E(() => { delete document.documentElement.dataset.theme; }); await closeAll(); }
         });
 

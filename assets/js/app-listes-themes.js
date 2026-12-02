@@ -166,8 +166,12 @@
     const hay = d => { const k = `${d.id}|${d.label}`; if (!textOf.has(k)) { const t = themeById(themeOf(d)); textOf.set(k, fold([T(d.label), d.label, d.id, d.source, d.description ? T(d.description) : '', t ? T(t.label) : '', ...(d.fields || []).map(f => T(f.label)), ...(d.keywords || [])].join(' '))); } return textOf.get(k); };
     /* 🔎 quelques mots de tous les jours → le mot des listes (seulement dans le choix d'une source : compact) */
     const SYN = {tremblement: 'seisme', terre: 'seisme', inondation: 'crue', debordement: 'crue', soldat: 'guerre', poilu: 'guerre', mort: 'deces', velo: 'tour de france', cyclisme: 'tour de france', chateau: 'chateau', train: 'gare', chemin: 'gare', meteo: 'meteo', temps: 'meteo', pluie: 'meteo', eglise: 'eglise', prenom: 'prenom', volcan: 'eruption', naufrage: 'epave', bateau: 'navire', usine: 'industri', prix: 'prix', argent: 'prix', maladie: 'epidemie', peste: 'epidemie'};
-    const CHIPS = [['all', '', 'Toutes'], ['geo', '📍', 'Avec une carte'], ['dates', '📅', 'Avec des dates'], ['install', '⤓', 'À installer']];
-    const chipOk = (c, d) => (c === 'geo' ? !!d.geo : c === 'dates' ? !!d.period : c === 'install' ? notInstalled.has(d.id) : true);
+    // 📶 « seulement ce qui marche sans Internet » (ajout 20 de docs/design/donnees-plus.html, app-donnees-plus.js) : installée, pas une
+    // liste qui cherche en ligne (d.online, d.needsInternet), pas un lien ; « 📶 sauf photos » compte (les lignes marchent sans Internet)
+    const offOn = () => ext.donneesPlus?.on?.(20) !== false;
+    const CHIPS0 = [['all', '', 'Toutes'], ['geo', '📍', 'Avec une carte'], ['dates', '📅', 'Avec des dates'], ['install', '⤓', 'À installer'], ['offline', '📶', 'seulement ce qui marche sans Internet']];
+    const chipsOf = () => CHIPS0.filter(c => c[0] !== 'offline' || offOn());
+    const chipOk = (c, d) => (c === 'geo' ? !!d.geo : c === 'dates' ? !!d.period : c === 'install' ? notInstalled.has(d.id) : c === 'offline' ? !d.link && !d.online && !d.needsInternet && !notInstalled.has(d.id) && !checkErr.has(d.id) && (installChecked || !d.installed) : true);
     const cardOf = d => `<button type="button" class="ld-card${d.merged ? ' is-merged' : ''}" data-ld-go="${esc(listKey(d))}"><span class="ld-card-ico" aria-hidden="true">${esc(d.merged ? '🔀' : d.icon || '📋')}</span><span class="ld-card-txt"><b>${esc(T(d.label))}</b>${d.merged ? `<small class="muted">${esc(d.mergeLine?.() || T('liste réunie'))}</small>` : d.source ? `<small class="muted">${esc(d.source)}</small>` : ''}</span><span class="ld-card-state" data-ld-state="${esc(d.id)}">${d.link ? `<span class="ldt-tag">${esc(T('lien'))}</span>` : d.merged ? `<span class="ldt-tag is-merged">${esc(T('liste réunie'))}</span>` : notInstalled.has(d.id) ? `<span class="ldt-tag">${esc(T('à installer'))}</span>` : ''}</span></button>`;
     /* compact (choisir une source ailleurs) : la même carte, une ligne pour dire ce que c'est, « installé » ou « à télécharger » */
     const descOf = d => { try { return d.merged ? (d.mergeLine?.() || T('liste réunie')) : d.description ? T(d.description) : d.source || ''; } catch (_) { return d.source || ''; } };
@@ -192,13 +196,13 @@
         if (compact && th !== 'all' && !tlist().some(t => t.id === th)) th = 'all';
         box.innerHTML = `${o.head || ''}<input type="search" class="ld-q ldt-q" data-ld-ov-q placeholder="${esc(T('Chercher dans les {n} listes (ex. séisme, moulin, Nice, 1887)…', {n: nf(all.length)}))}" aria-label="${esc(T('Chercher dans toutes les listes'))}">
             ${compact ? `<div class="ldt-chips ldt-pick-themes" role="group" aria-label="${esc(T('Thèmes'))}" data-ldt-pthemes></div>`
-                : `<div class="ldt-chips" role="group" aria-label="${esc(T('Montrer'))}"><span class="ldt-chips-lab">${esc(T('Montrer'))}</span>${CHIPS.map(([c, ic, l]) => `<button type="button" class="ldt-chip" data-ldt-chip="${c}" aria-pressed="${c === 'all'}">${ic ? `${ic} ` : ''}${esc(T(l))} <i data-ldt-n="${c}"></i></button>`).join('')}</div>`}
+                : `<div class="ldt-chips" role="group" aria-label="${esc(T('Montrer'))}"><span class="ldt-chips-lab">${esc(T('Montrer'))}</span>${chipsOf().map(([c, ic, l]) => `<button type="button" class="ldt-chip" data-ldt-chip="${c}" aria-pressed="${c === 'all'}"${c === 'offline' ? ` title="${esc(T('En borne, sur le réseau local ou dans un train : ce qui est installé ici et ne va pas chercher en ligne'))}"` : ''}>${ic ? `${ic} ` : ''}${esc(T(l))} <i data-ldt-n="${c}"></i></button>`).join('')}</div>`}
             <p class="ldt-found muted" data-ldt-found aria-live="polite"></p>
             <div class="ldt-results${compact ? ' ldt-pick-res' : ''}" data-ldt-results></div>
             ${compact ? '' : '<div class="ldt-themes" data-ldt-themes></div>'}`;
         if (compact) box.classList.add('ldt-picker');
         const page = box, res = page.querySelector('[data-ldt-results]'), grid = page.querySelector('[data-ldt-themes]'), found = page.querySelector('[data-ldt-found]'), input = page.querySelector('[data-ld-ov-q]');
-        const counts = () => CHIPS.forEach(([c]) => { const el = page.querySelector(`[data-ldt-n="${c}"]`); if (el) el.textContent = c === 'install' && !installChecked ? '…' : nf(all.filter(d => !d.link || c === 'all').filter(d => chipOk(c, d)).length); });
+        const counts = () => chipsOf().forEach(([c]) => { const el = page.querySelector(`[data-ldt-n="${c}"]`); if (el) el.textContent = (c === 'install' || c === 'offline') && !installChecked ? '…' : nf(all.filter(d => !d.link || c === 'all').filter(d => chipOk(c, d)).length); });
         const wordsOf = () => fold(q).split(/[^a-z0-9'-]+/).filter(Boolean);
         const wHit = (d, w) => hay(d).includes(w) || (compact && !!SYN[w] && hay(d).includes(SYN[w]));
         const paint = () => {
@@ -241,7 +245,7 @@
             if (t.closest('[data-ldt-settings]')) return goSettings();
             if ((b = t.closest('[data-ld-go]'))) return go(b.dataset.ldGo);
         });
-        const after = () => { if (!page.isConnected) return; checked = true; counts(); if (chip === 'install' || compact) paint(); page.querySelectorAll('[data-ld-state]').forEach(el => { if (checkErr.has(el.dataset.ldState)) el.innerHTML = errTag(el.dataset.ldState); else if (notInstalled.has(el.dataset.ldState) && !el.textContent) el.innerHTML = `<span class="ldt-tag">${esc(T('à installer'))}</span>`; }); o.onChecked?.(src().filter(d => !notInstalled.has(d.id))); };
+        const after = () => { if (!page.isConnected) return; checked = true; counts(); if (chip === 'install' || chip === 'offline' || compact) paint(); page.querySelectorAll('[data-ld-state]').forEach(el => { if (checkErr.has(el.dataset.ldState)) el.innerHTML = errTag(el.dataset.ldState); else if (notInstalled.has(el.dataset.ldState) && !el.textContent) el.innerHTML = `<span class="ldt-tag">${esc(T('à installer'))}</span>`; }); o.onChecked?.(src().filter(d => !notInstalled.has(d.id))); };
         if (custom || o.filter || o.onlyInstalled) checkInstalls(after, src()); else checkInstalls(after);
         return {paint, focus: () => input.focus(), setQuery: v => { input.value = v; q = v; paint(); }, list: src, installed: d => !notInstalled.has(d.id)};
     }
@@ -250,6 +254,7 @@
         host.innerHTML = '<section class="page collection-page ld-page ld-overview ldt-overview"></section>';
         picker(host.querySelector('.ldt-overview'), {onPaint: () => { try { ext.donneesOnglet?.arrangeCards?.(host.querySelector('.ldt-overview')); } catch (e) { console.error(e); } }, head: UI().pageHeader ? UI().pageHeader({where: `${T('Listes')} · 🧰 ${T('Données')}`, icon: '🧰', title: T('Toutes les données'), help: esc(T('Des listes toutes prêtes pour comprendre la vie de ta famille, rangées par thème. Lecture seule.')),
             actions: [`<button type="button" class="button small secondary" data-ldt-settings title="${esc(T('Par thème ou par groupe, ce qu’ouvre un thème, le rayon « Dans la famille »'))}">⚙️ ${esc(T('Réglages des listes'))}</button>`]}) : ''});
+        try { ext.donneesPlus?.favTop?.(host.querySelector('.ldt-overview')); } catch (e) { console.error(e); } // ⭐ « aussi en tête de Listes » (app-donnees-plus.js)
         void token; void app; void all;
     }
     ext.dataListPicker = (box, o) => picker(box, o);

@@ -264,6 +264,7 @@ function buildMenu(p) {
         sk('help', 'Raccourcis clavier'),
         { label: 'Personnaliser les raccourcis…', click: () => sendShortcut('customize_shortcuts') },
         { type: 'separator' },
+        { label: '📜 Crédits et licences', click: () => sendToPage('credits') },
         { label: '🐞 Signaler un problème…', click: () => sendToPage('report-problem') },
         ...(isMac ? [] : [{ label: 'Rechercher une mise à jour…', click: () => sendToPage('check-updates') }]),
       ],

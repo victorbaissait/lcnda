@@ -64,7 +64,7 @@
     const tog = (k, lab) => ({k, type: 'tog', lab}), chk = (k, lab) => ({k, type: 'chk', lab});
     const num = (k, lab, unit, min, max) => ({k, type: 'num', lab, unit, min, max});
     const FEATS = [
-        {n: 1, g: 0, ic: '⭐', name: 'Favoris épinglés', why: 'Le ⭐ d’une liste la met en haut du récap, avec ses filtres.'},
+        {n: 1, g: 0, ic: '⭐', name: 'Favoris épinglés', why: 'Le ⭐ d’une liste la met en haut du récap, avec ses filtres.', opts: [tog('favTop', 'aussi en tête de Listes')]},
         {n: 2, g: 0, ic: '🕘', name: 'Listes récentes', why: 'Les dernières listes ouvertes, rouvertes comme tu les as laissées.', opts: [seg('recentN', 'Combien', ['5', '10', '20'])]},
         {n: 3, g: 0, ic: '🆕', name: 'Nouveau depuis ta visite', why: 'Après une mise à jour, ce qui touche tes lieux et tes années.', opts: [tog('famOnly', 'seulement ce qui touche la famille')]},
         {n: 4, g: 0, ic: '💾', name: 'Questions gardées', why: 'Une question gardée se repose toute seule ; « nouvelle réponse » quand ça change.', opts: [seg('reask', 'Reposer', ['maj', 'semaine', 'mois', 'jamais'], ['à chaque mise à jour', 'chaque semaine', 'chaque mois', 'jamais'])]},
@@ -73,7 +73,7 @@
         {n: 7, g: 1, ic: '⚖️', name: 'Comparer', why: 'Deux personnes ou deux lieux côte à côte, thème par thème.'},
         {n: 8, g: 1, ic: '🗺', name: 'Carte de tout, autour d’un lieu', why: 'Une couche par thème, à allumer ou éteindre.', opts: [num('radius', 'Rayon de départ', 'km', 1, 500)]},
         {n: 9, g: 1, ic: '🕳', name: 'Ce qui manque', why: 'Les lieux sans coordonnées et ce qu’ils feraient apparaître.', opts: [tog('births', 'aussi les années de naissance manquantes')]},
-        {n: 10, g: 2, ic: '📝', name: 'Notes sur une ligne', why: 'Une note pour toi, qui suit la ligne même après une mise à jour.'},
+        {n: 10, g: 2, ic: '📝', name: 'Notes sur une ligne', why: 'Une note pour toi, qui suit la ligne même après une mise à jour.', opts: [tog('notesExport', 'dans les exports')]},
         {n: 11, g: 2, ic: '➕', name: 'Ajouter une ligne', why: 'Une ligne qui manque, marquée « ajoutée par moi », avec ta source.', opts: [tog('propose', 'proposer Wikidata / OpenStreetMap')]},
         {n: 12, g: 2, ic: '⚠️', name: 'Marquer douteuse', why: 'Pour toi seul, avec un lien pour corriger à la source.', opts: [seg('doubtMode', 'Une ligne douteuse est', ['barree', 'cachee'], ['barrée', 'cachée'])]},
         {n: 13, g: 2, ic: '🔎', name: 'Marques de confiance', why: 'Petites marques sur les lignes dont il faut se méfier un peu.', opts: [chk('mLieu', '◌ placé par son lieu'), chk('mDate', '≈ date approximative'), chk('mOcr', '🤖 lu par une machine'), chk('mDiff', '⚖ sources en désaccord'), chk('mMine', '✋ ajoutée par moi')]},
@@ -86,7 +86,7 @@
         {n: 20, g: 4, ic: '📶', name: 'Badge « sans Internet »', why: 'Sur chaque liste : marche sans Internet, sauf les photos, ou pas.'},
         {n: 21, g: 4, ic: '🕰', name: 'Versions des packs', why: 'Revenir à la version gardée d’un pack, voir ce qui a changé.'}];
     const DEF_ON = new Set([1, 2, 3, 4, 5, 6, 8, 9, 13, 14, 15, 19, 20]); // 🗺 8 allumé au départ (2026-11-28 : on ne le trouvait pas) ; un choix « éteint » déjà fait reste
-    const ODEF = {recentN: '5', famOnly: true, reask: 'maj', pPerson: true, pPlace: true, pMin: 5, childTo: 12, youngTo: 25, radius: 30, births: true, propose: true, doubtMode: 'barree',
+    const ODEF = {favTop: false, notesExport: false, recentN: '5', famOnly: true, reask: 'maj', pPerson: true, pPlace: true, pMin: 5, childTo: 12, youngTo: 25, radius: 30, births: true, propose: true, doubtMode: 'barree',
         mLieu: true, mDate: true, mOcr: true, mDiff: true, mMine: true, citeStyle: 's', bookFormat: 'A4', speed: '3500', shareAud: 'membres', shareNotes: false, warnGo: 2};
     const cfg = () => { const v = readJ(K_FEAT, {}); return {on: v && typeof v.on === 'object' ? v.on : {}, opt: v && typeof v.opt === 'object' ? v.opt : {}}; };
     const on = n => n === 15 || (cfg().on[n] != null ? !!cfg().on[n] : DEF_ON.has(n));
@@ -125,6 +125,28 @@
         const r = recents().filter(x => x.id !== d.id); r.unshift({id: d.id, at: Date.now()}); writeJ(K_REC, r.slice(0, 20));
     }
     function openList(id, st) { const d = listById(id); if (!d) return toast(T('Cette liste n’existe plus.'), 'error'); if (st) E().open?.(id, st); else E().openKey?.(E().keyOf(d)); }
+
+    /* ⭐ « aussi en tête de Listes » (option de l'ajout 1) : tes favoris en haut de Listes → 🧰 Toutes les données (app-listes-themes.js) */
+    function favTop(page) {
+        if (!page || !on(1) || !opt('favTop')) return;
+        page.querySelector('[data-dp-favtop]')?.remove();
+        const f = favs().filter(x => listById(x.id)); if (!f.length) return;
+        const box = document.createElement('section'); box.className = 'ld-group ldt-group dp-favtop'; box.dataset.dpFavtop = '';
+        box.innerHTML = `<h3>⭐ ${esc(T('Mes favoris'))}</h3><div class="ld-cards">${f.map(x => { const d = listById(x.id), cl = critLabel(d, x.st);
+            return `<button type="button" class="ld-card" data-dp-favgo="${esc(x.id)}"><span class="ld-card-ico" aria-hidden="true">${esc(d.icon || '📋')}</span><span class="ld-card-txt"><b>${esc(T(d.label))}</b>${cl ? `<small class="muted">${esc(cl)}</small>` : ''}</span></button>`; }).join('')}</div>`;
+        const h = page.querySelector('.page-header'); if (h) h.after(box); else page.prepend(box);
+        box.addEventListener('click', e => { const b = e.target.closest('[data-dp-favgo]'); if (!b) return; const x = favs().find(z => z.id === b.dataset.dpFavgo); openList(b.dataset.dpFavgo, x?.st || null); });
+    }
+    /* 📝 « dans les exports » (option de l'ajout 10) : une colonne « Ma note » au bout de l'export et de l'impression d'une liste
+     *  (app-listes-donnees.js : table2d(rows, {notes: true})) ; jamais en consultation, jamais dans un partage (🔗 a sa propre case) */
+    const notesInExport = () => on(10) && !!opt('notesExport') && !ro();
+    async function prepExport(base) { if (notesInExport() && base && !NOTES.has(base.id)) await loadNotes(base.id); }
+    function exportNotes(d, base, rows) {
+        if (!notesInExport() || !d) return null;
+        const n = NOTES.get((base || d).id) || {};
+        const values = (rows || []).map(r => n[rkey(d, r)]?.note || '');
+        return values.some(Boolean) ? {label: T('Ma note'), values} : null;
+    }
 
     /* ═════════════ 📶 marche sans Internet ? ═════════════ */
     const PHOTO = /(img|image|photo|thumb|vignette|picture|visuel)/i;
@@ -809,6 +831,6 @@
     ext.maintenance[SETTINGS_TAB] = settingsPage;
 
     ext.donneesPlus = {on, opt, setFeat, setOpt, FEATS, GROUPS, DEF_ON, listBar, rowsPainted, collect, candLists, personInfo, lifeRange, momentText, focus, openOrganiser, offline, badgeHtml, marks, layout, LDEF,
-        favs, recents, savedQs, mine, doubts, loadNotes, notes: id => NOTES.get(id) || {}, rkey, qidOf, srcUrlOf, kmOf, themeById, listById, computeNew, markSeen, settingsTab: SETTINGS_TAB, ro, kiosk, _focus: FOCUS, critLabel, resetCache: () => { candP = null; writeLS(K_PAST, null); }};
+        favs, recents, savedQs, mine, doubts, loadNotes, favTop, prepExport, exportNotes, notes: id => NOTES.get(id) || {}, rkey, qidOf, srcUrlOf, kmOf, themeById, listById, computeNew, markSeen, settingsTab: SETTINGS_TAB, ro, kiosk, _focus: FOCUS, critLabel, resetCache: () => { candP = null; writeLS(K_PAST, null); }};
     ext.dataPlus = {recap, answer};
 })();

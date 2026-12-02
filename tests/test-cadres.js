@@ -359,7 +359,7 @@ echo json_encode([
         /* ── 390 px, sombre ── */
         await t('390 px en sombre : le panneau tient dans l’écran, rien ne déborde', async () => {
             await p.setViewportSize({width: 390, height: 820});
-            await p.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+            await p.evaluate(() => { const cur = JSON.parse(localStorage.getItem('genealogie-design') || '{}'); localStorage.setItem('genealogie-design', JSON.stringify({...cur, preset: 'dark'})); window.LCNDA_APP.applyDesign?.(); });
             await openSheet(sid, true);
             await p.click('#workspace [data-fi-block="2"] [data-fi-cadre]'); await p.waitForSelector('.cadre-pop'); await sleep(200);
             const g = await p.evaluate(() => { const r = document.querySelector('.cadre-pop').getBoundingClientRect(); const over = [...document.querySelectorAll('.cadre-pop *')].filter(x => { const b = x.getBoundingClientRect(); return b.width && (b.right > innerWidth + 0.5 || b.left < -0.5); }).map(x => x.className || x.tagName);
@@ -370,7 +370,7 @@ echo json_encode([
             assert.notStrictEqual(g.bg, 'rgb(255, 255, 255)', 'le panneau est sombre');
             await setRed(); isRed(await style(POL), 'réglable à 390 px');
             await p.click('.cadre-pop [data-cadre-reset]'); await closePop();
-            await p.evaluate(() => { delete document.documentElement.dataset.theme; }); await p.setViewportSize({width: 1440, height: 900});
+            await p.evaluate(() => { const cur = JSON.parse(localStorage.getItem('genealogie-design') || '{}'); delete cur.preset; localStorage.setItem('genealogie-design', JSON.stringify(cur)); window.LCNDA_APP.applyDesign?.(); }); await p.setViewportSize({width: 1440, height: 900});
         });
 
         await t('aucune erreur JavaScript', async () => { assert.deepStrictEqual(B.errs, []); });

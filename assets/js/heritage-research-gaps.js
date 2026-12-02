@@ -185,7 +185,7 @@
     }
     ext.researchGaps = render;
     ext.researchGapsFor = openFor;
-    ext.cadres = cadres;
+    ext.cadres = Object.assign(ext.cadres || {}, {on: cadres.on, set: cadres.set}); // (les cadres des blocs, heritage-cadres.js, partagent ce nom : on ajoute, on ne remplace pas)
     // Réglages → 🔎 Recherche : la case « Un cadre par personne » (même clé que la case de la barre)
     const wrapSettings = () => {
         const base = ext.maintenance?.recherche_fr; if (!base || base.cadresWrapped) return;

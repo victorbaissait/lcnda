@@ -1621,6 +1621,47 @@ ERA5_VARS = {'t2m': ('2m_temperature', ('t2m',)), 'fg': ('10m_wind_gust_since_pr
 ERA5_DAILY = (('TN', 't2m', 'min'), ('TX', 't2m', 'max'), ('FX', 'fg', 'max'), ('RR', 'tp', 'mean'), ('SN', 'sf', 'mean'), ('NN', 'tcc', 'mean'))
 ERA5_HOURLY = (('T', 't2m'), ('RR', 'tp'), ('FX', 'fg'), ('NN', 'tcc'))
 ERA5_STATE = 'era5-demandes.json'
+# Si Copernicus refuse deux fois la demande des 5 variables ensemble, elles sont demandées par « type de pas » de la GRIB
+# d'origine (instantané, cumul, maximum) : chez Copernicus, la conversion en NetCDF traite chaque type à part, et c'est
+# l'étape qui échoue le plus souvent sur une demande mélangée. Chaque groupe a sa demande ; un morceau (des mois d'une
+# année) est réduit quand ses 3 groupes sont arrivés.
+ERA5_GROUPS = {'instant': ('t2m', 'tcc'), 'cumul': ('tp', 'sf'), 'rafales': ('fg',)}
+ERA5_SPLIT_AFTER = 2  # échecs de la même demande groupée avant de passer aux demandes séparées
+
+
+def era5_request(y, ms, area, group=None, days=None, hours=None):
+    """la demande ERA5 d'un morceau (des mois d'une année), au format actuel de l'API du CDS
+    (https://cds.climate.copernicus.eu/how-to-api) : listes de chaînes, data_format + download_format"""
+    keys = ERA5_GROUPS[group] if group else list(ERA5_VARS)
+    return {'product_type': ['reanalysis'], 'variable': [ERA5_VARS[k][0] for k in keys], 'year': [str(y)],
+            'month': [f'{m:02d}' for m in ms], 'day': days or [f'{d:02d}' for d in range(1, 32)],
+            'time': hours or [f'{h:02d}:00' for h in range(24)], 'area': [float(x) for x in area],
+            'data_format': 'netcdf', 'download_format': 'unarchived'}
+
+
+def cds_error_text(e):
+    """le vrai motif d'un refus de Copernicus. Le client met « 400 Client Error: Bad Request for url: … » sur la 1re ligne,
+    puis le titre, la trace et le détail envoyés par le serveur : c'est la suite qui dit pourquoi (on ne gardait que la 1re)"""
+    parts = []
+    resp = getattr(e, 'response', None)
+    try:
+        j = resp.json() if resp is not None else None
+    except Exception:  # noqa: BLE001
+        j = None
+    if isinstance(j, dict):
+        parts = [str(j[k]).strip() for k in ('title', 'detail') if j.get(k)]
+        parts += [ln.strip() for ln in str(j.get('traceback') or '').splitlines() if ln.strip()][-3:]
+    if not parts:
+        lines = [ln.strip() for ln in str(e).splitlines() if ln.strip()]
+        rest = [ln for ln in lines if not re.match(r'^\d{3} (Client|Server) Error\b', ln)]
+        parts = (rest[:2] + [ln for ln in rest[2:][-3:] if ln not in rest[:2]]) if rest else lines[:1]
+    out, seen = [], set()
+    for p in parts:
+        p = re.sub(r'\s+', ' ', p)
+        if p and p not in seen:
+            seen.add(p)
+            out.append(p)
+    return (' — '.join(out) or type(e).__name__)[:700]
 
 
 class Era5Queue:
@@ -1646,14 +1687,15 @@ class Era5Queue:
             except (OSError, ValueError):
                 st = {}
         self.months_per = int(st.get('mois') or months_per)
-        self.jobs = st.get('demandes') or {}   # étiquette → {id, depuis, jeu, annee, mois}
+        self.split = bool(st.get('separees'))  # les variables demandées par groupe (ERA5_GROUPS) depuis un refus
+        self.jobs = st.get('demandes') or {}   # étiquette → {id, depuis, jeu, annee, mois[, groupe]}
         self.tries = st.get('essais') or {}    # étiquette → combien de fois déposée (oublié une fois le fichier reçu)
         self.remotes, self.status, self.last_log = {}, {}, 0.0
 
     def save(self):
         tmp = self.path + '.part'
         with open(tmp, 'w', encoding='utf-8') as f:
-            json.dump({'mois': self.months_per, 'demandes': self.jobs, 'essais': self.tries}, f, indent=1)
+            json.dump({'mois': self.months_per, 'separees': self.split, 'demandes': self.jobs, 'essais': self.tries}, f, indent=1)
         os.replace(tmp, self.path)
 
     def submit(self, label, dataset, req, extra=None):
@@ -1704,7 +1746,7 @@ class Era5Queue:
                 r.results_ready
                 msg = s
             except Exception as e:  # noqa: BLE001
-                msg = str(e)
+                msg = cds_error_text(e)
             return ('failed', msg)
         if s in ('dismissed', 'deleted'):
             return 'gone'
@@ -1764,9 +1806,10 @@ def era5_label(y, ms):
     return f'{y}-{ms[0]:02d}-{ms[-1]:02d}'
 
 
-def era5_reduce(nc, raw, y, ms, pts, nlat, nlon, hours_step, out):
-    """un fichier reçu (des mois d'une année, toutes les heures) → pour les carreaux gardés : les 6 valeurs de chaque jour et les
-    4 valeurs toutes les hours_step heures, dans <out> (.npz, quelques Mo) ; le gros fichier est ensuite effacé"""
+def era5_reduce(nc, raws, y, ms, pts, nlat, nlon, hours_step, out):
+    """le ou les fichiers reçus (des mois d'une année, toutes les heures ; un par groupe de variables si elles ont été demandées
+    à part) → pour les carreaux gardés : les 6 valeurs de chaque jour et les 4 valeurs toutes les hours_step heures, dans <out>
+    (.npz, quelques Mo) ; les gros fichiers sont ensuite effacés"""
     import numpy as np
     import warnings
     import meteo_plus as P
@@ -1776,7 +1819,8 @@ def era5_reduce(nc, raw, y, ms, pts, nlat, nlon, hours_step, out):
     A, Bx = np.array([p[0] for p in pts], dtype=int), np.array([p[1] for p in pts], dtype=int)
     got = {k: np.full((nh, len(pts)), np.nan, dtype='f4') for k in ERA5_VARS}
     seen = set()
-    files = [f for f in P.unpack(raw, raw + '.d') if f.lower().endswith('.nc') or not os.path.splitext(f)[1]]
+    raws = [raws] if isinstance(raws, str) else list(raws)
+    files = [f for raw in raws for f in P.unpack(raw, raw + '.d') if f.lower().endswith('.nc') or not os.path.splitext(f)[1]]
     for fp in files:
         ds = nc.Dataset(fp)
         try:
@@ -1815,8 +1859,9 @@ def era5_reduce(nc, raw, y, ms, pts, nlat, nlon, hours_step, out):
     with open(out + '.part', 'wb') as fh:
         np.savez_compressed(fh, daily=daily, hourly=hourly, months=np.array(ms))
     os.replace(out + '.part', out)
-    shutil.rmtree(raw + '.d', ignore_errors=True)
-    os.remove(raw)
+    for raw in raws:
+        shutil.rmtree(raw + '.d', ignore_errors=True)
+        os.remove(raw)
 
 
 def era5_write_year(db, y, ids, parts, hours_step, test):
@@ -1877,8 +1922,7 @@ def do_era5(db, years, box, boxes, cache, hours_step=6, test=False, client=None,
         todo = todo[:1]
     say(f'   ERA5 : {plural(len(todo), "année")} à faire ({first}–{last}), {q.months_per} mois par demande, {q.in_flight} demandes à la fois')
     all_months = [1] if test else list(range(1, 13))
-    days = [f'{d:02d}' for d in range(1, 32)]
-    hours = [f'{h:02d}:00' for h in range(24)]
+    part_re = re.compile(r'^era5-(\d{4})-(\d\d)-(\d\d)-(' + '|'.join(ERA5_GROUPS) + r')\.nc$')
 
     def reduced(y):
         """les morceaux déjà réduits d'une année : {premier mois: (mois, fichier)}"""
@@ -1888,14 +1932,35 @@ def do_era5(db, years, box, boxes, cache, hours_step=6, test=False, client=None,
             out[m0] = (list(range(m0, m1 + 1)), p)
         return out
 
+    def group_files():
+        """les fichiers déjà reçus d'un groupe de variables : {(année, (mois…)): {groupe: fichier}}"""
+        out = {}
+        for p in _glob.glob(os.path.join(cache, 'era5-*.nc')):
+            m = part_re.match(os.path.basename(p))
+            if m:
+                y, m0, m1 = int(m.group(1)), int(m.group(2)), int(m.group(3))
+                out.setdefault((y, tuple(range(m0, m1 + 1))), {})[m.group(4)] = p
+        return out
+
     def plan():
-        """les morceaux qui restent à demander, dans l'ordre des années"""
-        asked = {(j['annee'], m) for j in q.jobs.values() if 'annee' in j for m in j['mois']}
+        """les demandes qui restent à déposer, dans l'ordre des années : (année, mois, groupe ou None pour les 5 variables)"""
+        pending = {}  # (année, (mois…)) → les groupes demandés ou reçus (None : les 5 variables ensemble)
+        for j in q.jobs.values():
+            if 'annee' in j:
+                pending.setdefault((j['annee'], tuple(j['mois'])), set()).add(j.get('groupe'))
+        for k, gs in group_files().items():
+            pending.setdefault(k, set()).update(gs)
+        asked = {(y, m) for (y, ms) in pending for m in ms}
         out = []
         for y in todo:
             have = {m for ms, _ in reduced(y).values() for m in ms}
+            if q.split:  # les morceaux à moitié faits d'abord : leurs groupes qui manquent
+                for (yy, ms), gs in sorted(pending.items()):
+                    if yy == y and None not in gs and ms[0] not in have:
+                        out += [(y, list(ms), g) for g in ERA5_GROUPS if g not in gs]
             left = [m for m in all_months if m not in have and (y, m) not in asked]
-            out += [(y, ms) for ms in era5_month_groups(left, q.months_per)]
+            for ms in era5_month_groups(left, q.months_per):
+                out += [(y, ms, g) for g in (ERA5_GROUPS if q.split else [None])]
         return out
 
     def finish_years():
@@ -1913,27 +1978,35 @@ def do_era5(db, years, box, boxes, cache, hours_step=6, test=False, client=None,
             todo.remove(y)
             say(f'   • ERA5 {y} ({plural(len(todo), "année")} encore)')
 
+    def reduce_groups():
+        """un morceau dont les 3 groupes sont arrivés → réduit comme un fichier des 5 variables"""
+        for (y, ms), files in sorted(group_files().items()):
+            if set(files) == set(ERA5_GROUPS):
+                era5_reduce(nc, [files[g] for g in ERA5_GROUPS], y, list(ms), keep, len(lats), len(lons), hours_step,
+                            os.path.join(cache, f'era5-{era5_label(y, ms)}.npz'))
+
+    reduce_groups()
     finish_years()
     while todo:
         busy = False
-        for y, ms in plan():
+        for y, ms, grp in plan():
             if not q.has_room():
                 break
-            req = {'product_type': ['reanalysis'], 'variable': [v for v, _ in ERA5_VARS.values()], 'year': [str(y)], 'month': [f'{m:02d}' for m in ms],
-                   'day': days, 'time': hours, 'area': area, 'data_format': 'netcdf', 'download_format': 'unarchived'}
+            label = era5_label(y, ms) + (f'-{grp}' if grp else '')
+            extra = dict({'annee': y, 'mois': ms}, **({'groupe': grp} if grp else {}))
             try:
-                q.submit(era5_label(y, ms), ERA5_HOURLY_DATASET, req, {'annee': y, 'mois': ms})
+                q.submit(label, ERA5_HOURLY_DATASET, era5_request(y, ms, area, grp), extra)
             except Exception as e:  # noqa: BLE001 — Copernicus peut refuser dès le dépôt (« cost limits exceeded »)
                 msg = f'{e} {getattr(getattr(e, "response", None), "text", "") or ""}'
                 if P.TOO_LARGE.search(msg) and q.months_per > 1:
                     q.months_per = max(1, q.months_per // 2)
                     q.save()
-                    say(f'     ERA5 {era5_label(y, ms)} : « trop gros » pour Copernicus → {q.months_per} mois par demande désormais')
+                    say(f'     ERA5 {label} : « trop gros » pour Copernicus → {q.months_per} mois par demande désormais')
                     busy = True
                 elif P.TOO_LARGE.search(msg):
-                    raise Stop(f'ERA5 : Copernicus refuse même un mois de demande ({era5_label(y, ms)}) : {msg.strip()[:300]}')
+                    raise Stop(f'ERA5 : Copernicus refuse même un mois de demande ({label}) : {cds_error_text(e)}')
                 else:
-                    say(f'     ERA5 {era5_label(y, ms)} : dépôt impossible pour l’instant ({type(e).__name__}) — on réessaiera')
+                    say(f'     ERA5 {label} : dépôt impossible pour l’instant ({type(e).__name__} : {cds_error_text(e)}) — on réessaiera')
                 break
             busy = True
         for label in sorted(q.jobs):
@@ -1942,6 +2015,7 @@ def do_era5(db, years, box, boxes, cache, hours_step=6, test=False, client=None,
                 continue
             s = q.poll(label)
             if s == 'successful':
+                grp = j.get('groupe')
                 raw = os.path.join(cache, f'era5-{label}.nc')
                 say(f'     ERA5 {label} : prête, téléchargement…')
                 try:
@@ -1950,8 +2024,12 @@ def do_era5(db, years, box, boxes, cache, hours_step=6, test=False, client=None,
                     say(f'     ERA5 {label} : téléchargement interrompu ({type(e).__name__}) — on réessaiera')
                     q.remotes.pop(label, None)
                     continue
-                era5_reduce(nc, raw, j['annee'], j['mois'], keep, len(lats), len(lons), hours_step, os.path.join(cache, f'era5-{label}.npz'))
-                q.forget(label, done=True)
+                if grp:
+                    q.forget(label, done=True)
+                    reduce_groups()
+                else:
+                    era5_reduce(nc, raw, j['annee'], j['mois'], keep, len(lats), len(lons), hours_step, os.path.join(cache, f'era5-{label}.npz'))
+                    q.forget(label, done=True)
                 finish_years()
                 busy = True
             elif s == 'gone':
@@ -1959,10 +2037,14 @@ def do_era5(db, years, box, boxes, cache, hours_step=6, test=False, client=None,
                 q.forget(label)
                 busy = True
             elif isinstance(s, tuple):
-                msg = s[1].strip().splitlines()[0][:300] if s[1].strip() else 'échec'
+                msg = s[1].strip() or 'échec'
                 if P.TOO_LARGE.search(s[1]) and q.months_per > 1:
                     q.months_per = max(1, q.months_per // 2)
                     say(f'     ERA5 {label} : « trop gros » pour Copernicus → {q.months_per} mois par demande désormais')
+                elif not j.get('groupe') and not q.split and q.tries.get(label, 1) >= ERA5_SPLIT_AFTER:
+                    q.split = True
+                    say(f'     ERA5 {label} : refusée {q.tries.get(label, 1)} fois ({msg})')
+                    say('     ERA5 : les variables seront demandées par groupe (instantanées / cumuls / rafales) désormais')
                 elif q.tries.get(label, 1) >= 3:
                     q.save()
                     raise Stop(f'ERA5 : Copernicus refuse la demande {label} trois fois : {msg}')

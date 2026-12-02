@@ -120,9 +120,12 @@
                 const box = dl.querySelector('[data-dp-miss]'); let r;
                 try { r = await api('dplus_missing'); } catch (e) { box.innerHTML = `<p class="dp-err">${esc(e.message)}</p>`; return; }
                 const pl = r.places || [];
-                box.innerHTML = pl.length ? `<p class="muted small">${esc(T('Rangés par ce qu’ils débloquent : le lieu qui a le plus d’actes d’abord. « 📍 Placer » : choisis un lieu connu, ou écris « latitude, longitude ».'))}</p><div class="data-table-wrap"><table class="data-table dp-stack"><thead><tr><th>${esc(T('Lieu de l’arbre sans coordonnées'))}</th><th>${esc(T('Dans l’arbre'))}</th><th></th></tr></thead><tbody>${pl.map(p => `<tr data-dp-pl="${p.id}"><td><b>${esc(p.name)}</b>${p.where ? `<small class="muted"> ${esc(p.where)}</small>` : ''}<div class="dp-placer" data-dp-placer hidden></div></td><td>${esc(T('{a} actes · {p} personnes', {a: nf(p.acts), p: nf(p.people)}))}</td><td>${ro() ? '' : `<button type="button" class="button small" data-dp-place-go>📍 ${esc(T('Placer'))}</button>`}</td></tr>`).join('')}</tbody></table></div>`
+                const placeBtn = `<button type="button" class="button small" data-dp-place-go>📍 ${esc(T('Placer'))}</button>`, preciseBtn = `<button type="button" class="button small secondary" data-dp-precise-go>✎ ${esc(T('Préciser'))}</button>`;
+                const nameCell = p => `<b data-dp-pname>${esc(p.name)}</b>${p.vague ? `<small class="muted" data-dp-pwhere> ${esc(T(p.acts > 1 ? 'écrit ainsi dans {n} actes, sans département' : 'écrit ainsi dans {n} acte, sans département', {n: nf(p.acts)}))} — ${esc(T('lieu à préciser d’abord'))}</small>` : p.where ? `<small class="muted" data-dp-pwhere> ${esc(p.where)}</small>` : ''}`;
+                box.innerHTML = pl.length ? `<p class="muted small">${esc(T('Rangés par ce qu’ils débloquent : le lieu qui a le plus d’actes d’abord. « 📍 Placer » : choisis un lieu connu, ou écris « latitude, longitude ». « ✎ Préciser » : un nom trop vague (« St Pierre », sans département) se précise d’abord.'))}</p><div class="data-table-wrap"><table class="data-table dp-stack"><thead><tr><th>${esc(T('Lieu de l’arbre sans coordonnées'))}</th><th>${esc(T('Dans l’arbre'))}</th><th></th></tr></thead><tbody>${pl.map(p => `<tr data-dp-pl="${p.id}"${p.vague ? ' data-dp-vague' : ''}><td>${nameCell(p)}<div class="dp-placer" data-dp-placer hidden></div></td><td>${esc(T('{a} actes · {p} personnes', {a: nf(p.acts), p: nf(p.people)}))}</td><td>${ro() ? '' : p.vague ? preciseBtn : placeBtn}</td></tr>`).join('')}</tbody></table></div>`
                     : `<p>✓ ${esc(T('Tous les lieux de l’arbre ont des coordonnées.'))}</p>`;
                 box.addEventListener('click', e => {
+                    const pb = e.target.closest('[data-dp-precise-go]'); if (pb) return precise(pb);
                     const b = e.target.closest('[data-dp-place-go]'); if (!b) return;
                     const tr = b.closest('tr'), id = Number(tr.dataset.dpPl), p = pl.find(x => x.id === id), host = tr.querySelector('[data-dp-placer]');
                     if (!host.hidden) { host.hidden = true; return; }
@@ -142,6 +145,34 @@
                         } catch (x) { toast(x.message, 'error'); }
                     });
                 });
+                /* ✎ Préciser un lieu vague : son nom exact, son département, son pays (ou un lieu connu) ; l'ancienne écriture reste dans
+                 * ses autres noms ; ↶ Annuler remet tout ; précisé, il se place comme les autres (📍 Placer) */
+                function precise(btn) {
+                    const tr = btn.closest('tr'), id = Number(tr.dataset.dpPl), p = pl.find(x => x.id === id), host = tr.querySelector('[data-dp-placer]');
+                    if (!host.hidden && host.querySelector('[data-dp-pr]')) { host.hidden = true; return; }
+                    host.hidden = false;
+                    host.innerHTML = `<div data-dp-pr><p class="small muted">${esc(T('Choisis le bon lieu connu, ou écris son nom exact et son département.'))}</p><div class="dp-pbox" data-dp-prk></div>
+                        <div class="dp-two"><label class="dp-fld"><span>${esc(T('Nom exact'))}</span><input name="name" maxlength="200" value="${esc(p.name)}"></label><label class="dp-fld"><span>${esc(T('Département ou province'))}</span><input name="county" maxlength="120" placeholder="Corrèze"></label></div>
+                        <div class="dp-two"><label class="dp-fld"><span>${esc(T('Région'))}</span><input name="state" maxlength="120"></label><label class="dp-fld"><span>${esc(T('Pays'))}</span><input name="country" maxlength="120" value="${esc(String(p.where || '').split(',').pop().trim())}" placeholder="France"></label></div>
+                        <div class="dp-row"><button type="button" class="button small" data-dp-pr-ok>✓ ${esc(T('Enregistrer'))}</button></div></div>`;
+                    const f = n => host.querySelector(`[name="${n}"]`);
+                    picker(host.querySelector('[data-dp-prk]'), 'place', x => { const parts = String(x.full || x.name).replace(/\s*\(.*$/, '').split(',').map(z => z.trim()).filter(Boolean); f('name').value = parts[0] || x.name; if (parts.length > 2) { f('county').value = parts[1]; f('country').value = parts[parts.length - 1]; } else if (parts.length === 2) f('county').value = parts[1]; }, '');
+                    f('county').focus();
+                    host.querySelector('[data-dp-pr-ok]').addEventListener('click', async () => {
+                        const v = {id, name: f('name').value.trim(), county: f('county').value.trim(), state: f('state').value.trim(), country: f('country').value.trim()};
+                        if (!v.name) { toast(T('Écris le nom du lieu.'), 'error'); return; }
+                        try {
+                            const res = await post('dplus_precise', v);
+                            const paint = (name, where, vague) => { if (!tr.isConnected) return; p.name = name; p.where = where; p.vague = vague; if (vague) tr.setAttribute('data-dp-vague', ''); else tr.removeAttribute('data-dp-vague');
+                                tr.querySelector('td').innerHTML = `${nameCell(p)}<div class="dp-placer" data-dp-placer hidden></div>`; tr.querySelector('td:last-child').innerHTML = vague ? preciseBtn : placeBtn; };
+                            paint(res.name, [v.county, v.state, v.country].filter(Boolean).join(', '), !!res.vague);
+                            ext.listesFamille?.reset?.();
+                            const b0 = res.before, back = async () => { await post('dplus_precise', {id, name: b0.name, county: b0.county, state: b0.state, country: b0.country, alt: b0.alt}); ext.listesFamille?.reset?.(); paint(b0.name, [b0.county, b0.state, b0.country].filter(Boolean).join(', '), true); };
+                            const msg = T('« {a} » précisé : {b}', {a: b0.name, b: [res.name, v.county, v.country].filter(Boolean).join(', ')});
+                            A().undoToast ? A().undoToast(msg, {undo: back, redo: () => post('dplus_precise', v)}) : toast(msg);
+                        } catch (x) { toast(x.message, 'error'); }
+                    });
+                }
             }, onSubmit: () => true});
     }
 
@@ -196,25 +227,42 @@
         return {byTheme, fam, packs};
     }
     const fold = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    /** 📜 le contenu (fenêtre « Aide → Crédits et licences », bas de chaque liste, Réglages → ❓ Aide → 📜) : les sources des listes par thème,
+     *  les packs à télécharger, le fond des cartes, les packs installés et leur version, et les LICENCES.txt livrés (GET dplus_licences) */
+    async function creditsInto(box) {
+        const [c, lic] = await Promise.all([creditsData(), api('dplus_licences').catch(() => ({files: []}))]);
+        if (!box.isConnected) return;
+        const row = x => `<tr><td><b>${esc(x.source)}</b>${x.url && /^https?:/.test(x.url) ? ` <a class="srca" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(T('La source'))}">↗</a>` : ''}${x.lists ? `<small class="muted"> ${esc(x.lists.slice(0, 3).join(' · '))}${x.lists.length > 3 ? ` +${x.lists.length - 3}` : ''}</small>` : ''}</td><td>${esc(x.licence || T('voir la source'))}</td><td class="dp-hs">${esc(x.date ? fmtDate(x.date) : x.shipped ? T('livré avec l’app') : '')}</td></tr>`;
+        const tl = (TH()?.themeList?.() || []).filter(t => c.byTheme.has(t.id)), files = lic?.files || [];
+        box.innerHTML = `<p class="muted small">${esc(T('Toutes les sources des listes, rangées par thème, avec leur licence et la date des données installées. Il ne s’éteint pas : les licences le demandent.'))}</p>
+            <div class="data-table-wrap"><table class="data-table dp-cred" data-dp-credt><thead><tr><th>${esc(T('Source'))}</th><th>${esc(T('Licence'))}</th><th class="dp-hs">${esc(T('Données du'))}</th></tr></thead><tbody>
+            ${tl.map(t => `<tr class="dp-thm"><td colspan="3">${esc(t.icon)} ${esc(T(t.label))}</td></tr>${[...c.byTheme.get(t.id).values()].map(row).join('')}`).join('')}
+            ${c.fam.length ? `<tr class="dp-thm"><td colspan="3">⤓ ${esc(T('Packs à télécharger'))}</td></tr>${[...new Map(c.fam.map(x => [x.source, x])).values()].map(row).join('')}` : ''}
+            <tr class="dp-thm"><td colspan="3">🗺 ${esc(T('Fond des cartes'))}</td></tr>${BASEMAPS.map(([s, l, u]) => row({source: s, licence: T(l), url: u, shipped: true})).join('')}</tbody></table></div>
+            <details class="dp-packs"><summary>${esc(T('Les {n} packs livrés et installés, avec leur version', {n: nf(c.packs.length)}))}</summary><ul>${c.packs.map(p => `<li><b>${esc(p.id)}</b> · ${esc(fmtDate(p.version))}${p.state === 'updated' ? ` (${esc(T('mis à jour'))})` : ''}${p.licence ? ` · ${esc(p.licence)}` : ''}${p.source ? ` · <small class="muted">${esc(String(p.source).slice(0, 160))}</small>` : ''}</li>`).join('')}</ul></details>
+            ${files.length ? `<details class="dp-licfiles" data-dp-licfiles><summary>📄 ${esc(T('Les {n} fichiers de licence livrés avec l’app', {n: nf(files.length)}))}</summary>${files.map(f => `<details class="dp-licf"><summary><b>${esc(f.title || f.file)}</b> <small class="muted">${esc(f.file)}</small></summary><pre class="dp-lictxt" data-i18n-off lang="fr">${esc(f.text)}</pre></details>`).join('')}</details>` : ''}
+            <div class="dp-row"><button type="button" class="button small secondary" data-dp-credx>⤓ ${esc(T('Exporter les crédits'))}</button></div>`;
+        box.querySelector('[data-dp-credx]').addEventListener('click', () => {
+            const html = `<!doctype html><html lang="${esc(lang())}"><head><meta charset="utf-8"><title>${esc(T('Crédits et licences'))}</title><style>body{font:14px/1.45 system-ui,sans-serif;max-width:900px;margin:24px auto;padding:0 16px}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:5px 8px;text-align:left;vertical-align:top}.dp-thm td{background:#f4f4f4;font-weight:700}a{color:#0066cc}pre{white-space:pre-wrap;font-size:12px;background:#f7f7f7;padding:8px}</style></head><body><h1>📜 ${esc(T('Crédits et licences'))}</h1>${box.querySelector('[data-dp-credt]').outerHTML}<h2>${esc(T('Packs installés'))}</h2>${box.querySelector('.dp-packs ul').outerHTML}${files.length ? `<h2>${esc(T('Fichiers de licence livrés'))}</h2>${files.map(f => `<h3>${esc(f.file)}</h3><pre>${esc(f.text)}</pre>`).join('')}` : ''}<p><small>${esc(T('Fait le {d}', {d: today()}))}</small></p></body></html>`;
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], {type: 'text/html'})); a.download = 'credits-licences.html'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+        });
+    }
     async function credits() {
         dialog({eyebrow: T('Aide'), title: `📜 ${T('Crédits et licences')}`, wide: true, submitLabel: 'Fermer', body: `<div data-dp-cred>${UI().spinner ? UI().spinner(T('Chargement…')) : '…'}</div>`,
-            onOpen: async dl => {
-                const c = await creditsData(), box = dl.querySelector('[data-dp-cred]');
-                const row = x => `<tr><td><b>${esc(x.source)}</b>${x.url && /^https?:/.test(x.url) ? ` <a class="srca" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(T('La source'))}">↗</a>` : ''}${x.lists ? `<small class="muted"> ${esc(x.lists.slice(0, 3).join(' · '))}${x.lists.length > 3 ? ` +${x.lists.length - 3}` : ''}</small>` : ''}</td><td>${esc(x.licence || T('voir la source'))}</td><td class="dp-hs">${esc(x.date ? fmtDate(x.date) : x.shipped ? T('livré avec l’app') : '')}</td></tr>`;
-                const tl = (TH()?.themeList?.() || []).filter(t => c.byTheme.has(t.id));
-                box.innerHTML = `<p class="muted small">${esc(T('Toutes les sources des listes, rangées par thème, avec leur licence et la date des données installées. Il ne s’éteint pas : les licences le demandent.'))}</p>
-                    <div class="data-table-wrap"><table class="data-table dp-cred" data-dp-credt><thead><tr><th>${esc(T('Source'))}</th><th>${esc(T('Licence'))}</th><th class="dp-hs">${esc(T('Données du'))}</th></tr></thead><tbody>
-                    ${tl.map(t => `<tr class="dp-thm"><td colspan="3">${esc(t.icon)} ${esc(T(t.label))}</td></tr>${[...c.byTheme.get(t.id).values()].map(row).join('')}`).join('')}
-                    ${c.fam.length ? `<tr class="dp-thm"><td colspan="3">⤓ ${esc(T('Packs à télécharger'))}</td></tr>${[...new Map(c.fam.map(x => [x.source, x])).values()].map(row).join('')}` : ''}
-                    <tr class="dp-thm"><td colspan="3">🗺 ${esc(T('Fond des cartes'))}</td></tr>${BASEMAPS.map(([s, l, u]) => row({source: s, licence: T(l), url: u, shipped: true})).join('')}</tbody></table></div>
-                    <details class="dp-packs"><summary>${esc(T('Les {n} packs livrés et installés, avec leur version', {n: nf(c.packs.length)}))}</summary><ul>${c.packs.map(p => `<li><b>${esc(p.id)}</b> · ${esc(fmtDate(p.version))}${p.state === 'updated' ? ` (${esc(T('mis à jour'))})` : ''}${p.licence ? ` · ${esc(p.licence)}` : ''}${p.source ? ` · <small class="muted">${esc(String(p.source).slice(0, 160))}</small>` : ''}</li>`).join('')}</ul></details>
-                    <div class="dp-row"><button type="button" class="button small secondary" data-dp-credx>⤓ ${esc(T('Exporter les crédits'))}</button></div>`;
-                box.querySelector('[data-dp-credx]').addEventListener('click', () => {
-                    const html = `<!doctype html><html lang="${esc(lang())}"><head><meta charset="utf-8"><title>${esc(T('Crédits et licences'))}</title><style>body{font:14px/1.45 system-ui,sans-serif;max-width:900px;margin:24px auto;padding:0 16px}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:5px 8px;text-align:left;vertical-align:top}.dp-thm td{background:#f4f4f4;font-weight:700}a{color:#0066cc}</style></head><body><h1>📜 ${esc(T('Crédits et licences'))}</h1>${box.querySelector('[data-dp-credt]').outerHTML}<h2>${esc(T('Packs installés'))}</h2>${box.querySelector('.dp-packs ul').outerHTML}<p><small>${esc(T('Fait le {d}', {d: today()}))}</small></p></body></html>`;
-                    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], {type: 'text/html'})); a.download = 'credits-licences.html'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-                });
-            }, onSubmit: () => true});
+            onOpen: dl => creditsInto(dl.querySelector('[data-dp-cred]')), onSubmit: () => true});
     }
+    /* Réglages → ❓ Aide → 📜 Crédits et licences (la même chose, en page) ; menu Aide de l'app de bureau (electron/main.js : « credits ») */
+    const CRED_TAB = ['credits', '13c', '📜 Crédits et licences'];
+    function registerCredits() { const app = A(); if (!Array.isArray(app?.defaultMaintenanceTabs)) return false; if (!app.defaultMaintenanceTabs.some(x => x[0] === CRED_TAB[0])) app.defaultMaintenanceTabs.push(CRED_TAB); return true; }
+    if (!registerCredits()) document.addEventListener('DOMContentLoaded', () => { if (!registerCredits()) setTimeout(registerCredits, 500); });
+    ext.maintenance = ext.maintenance || {};
+    ext.maintenance[CRED_TAB[0]] = () => {
+        const host = document.getElementById('workspace'); if (!host) return;
+        const head = UI().pageHeader ? UI().pageHeader({where: T('Réglages · Aide'), icon: '📜', title: T('Crédits et licences'), help: esc(T('Les sources et les licences des données installées. Il ne s’éteint pas : les licences le demandent.'))}) : `<h2>📜 ${esc(T('Crédits et licences'))}</h2>`;
+        host.innerHTML = `<section class="page dp-credpage" data-dp-credpage>${head}<section class="maintenance-panel"><div data-dp-cred>${UI().spinner ? UI().spinner(T('Chargement…')) : '…'}</div></section></section>`;
+        creditsInto(host.querySelector('[data-dp-cred]'));
+    };
+    try { window.lcnda?.onCommand?.(cmd => { if (cmd === 'credits') credits(); }); } catch (_) {}
 
     /* ═════════════ 📄 livret « Le monde de mes ancêtres » (16) ═════════════ */
     const CHAPTERS = [['ville', '🏙', 'Sa ville, son pays', ['lieux', 'pouvoirs', 'monuments', 'village'], true], ['guerres', '⚔️', 'Les guerres de sa vie', ['guerres'], true], ['terre', '🌋', 'La terre et les eaux', ['seismes', 'eaux'], true],
@@ -459,5 +507,5 @@
     }
     if (!wrapMaint()) document.addEventListener('DOMContentLoaded', () => { if (!wrapMaint()) setTimeout(wrapMaint, 500); });
 
-    ext.donneesPlusOutils = {compare, around, missing, cite, citeData, citeText, credits, creditsData, booklet, bookHtml, slideshow, share, disk, diskSummary, diskData, versionsHtml, CHAPTERS};
+    ext.donneesPlusOutils = {compare, around, missing, cite, citeData, citeText, credits, creditsData, creditsInto, booklet, bookHtml, slideshow, share, disk, diskSummary, diskData, versionsHtml, CHAPTERS};
 })();

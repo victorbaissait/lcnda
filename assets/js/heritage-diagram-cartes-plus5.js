@@ -615,8 +615,10 @@
     }
     function seasonsmap(spec, W, fs) {
         const o = spec.o || {}, B0 = bases(spec, W); if (B0.wait) return B0.wait;
-        const [g0, word] = SEV[o.ev] || SEV[''], all = locate(spec, B0.list), by = o.zoneBy === 'dep' ? 'dep' : '', min = Math.round(optN(o, 'minN', 12, 1, 500));
-        const pts = all.pts.filter(p => (EVG[str(p.r.tag, 6)] || '') === g0 && monthOf(p.r.date));
+        // « Ce qui est compté » une mesure du catalogue commun (heritage-diagram-options.js, MAPS) : toutes ses lignes, sa date avec le mois
+        const ms = o.__mesure?.ev, [g0, word] = ms ? ['*', ms.label || ''] : SEV[o.ev] || SEV[''], all = locate(spec, B0.list), by = o.zoneBy === 'dep' ? 'dep' : '', min = Math.round(optN(o, 'minN', 12, 1, 500));
+        const ofKind = p => g0 === '*' || (EVG[str(p.r.tag, 6)] || '') === g0;
+        const pts = all.pts.filter(p => ofKind(p) && monthOf(p.r.date));
         const zs = [...zonesOf(B0, pts, by).values()].map(z => ({...z, m: P5.monthsOf(z.list)})).filter(z => z.list.length >= min).sort((a, b) => b.list.length - a.list.length).slice(0, Math.round(optN(o, 'maxZones', 25, 1, 80)));
         const F = frame(spec, W, fs, all.pts.map(p => [p.lon, p.lat])); if (F.wait) return F.wait;
         const {pr, w, h} = F, maxT = Math.max(1, ...zs.map(z => z.list.length)), Rmax = clamp(w / 16, 12, 48) * clamp(num(o.dotSize) || 1, .3, 3), church = g0 === 'm';
@@ -628,14 +630,14 @@
             if (o.placeLabels !== 'none') svg += labelOf(cx, cy + R + fs * .7, z.name, fs * .85, {anchor: 'middle'}); });
         if (zs.length && o.key !== false) { const R = clamp(w / 22, 14, 30), kx = R + 14, ky = h - R - 14; svg += `<g class="p5-key"><rect x="${r1(kx - R - 12)}" y="${r1(ky - R - 12)}" width="${r1(2 * R + 24)}" height="${r1(2 * R + 24)}" rx="6" fill="#ffffffd9" stroke="#c8cdd3" stroke-width=".6"/>${rose(kx, ky, R, P5.monthsOf(pts), {church, letters: true})}</g>`; }
         svg += F.close;
-        let H = h; const skipped = all.pts.filter(p => (EVG[str(p.r.tag, 6)] || '') === g0 && !monthOf(p.r.date)).length;
-        if (all.pts.length) { svg += sumLine(w, H, fs, i18n('{a} · {b} roses (au moins {min} événements) · {c} sans mois connu', {a: `${i18n(word)} : ${pts.length}`, b: String(zs.length), min: String(min), c: String(skipped)})); H += fs * 1.8; }
+        let H = h; const skipped = all.pts.filter(p => ofKind(p) && !monthOf(p.r.date)).length;
+        if (all.pts.length) { svg += sumLine(w, H, fs, i18n('{a} · {b} roses (au moins {min} événements) · {c} sans mois connu', {a: `${ms ? word : i18n(word)} : ${pts.length}`, b: String(zs.length), min: String(min), c: String(skipped)})); H += fs * 1.8; }
         if (all.unknown.length && o.showMissing !== false) { svg += missing(all.unknown, H, fs, spec); H += fs * 1.5; }
         if (!all.pts.length) svg += emptyMsg(w, h, fs, 'Prends les événements de ton arbre (« Depuis l’app »).');
         else if (!zs.length) svg += emptyMsg(w, h, fs, i18n('Pas assez d’événements par zone (au moins {n}).', {n: String(min)}));
         const legend = [['Hiver', '#4a7fb5'], ['Printemps', '#5fa55a'], ['Été', '#e0a526'], ['Automne', '#c2611a']].map(([l, c]) => ({label: i18n(l), color: c}));
         if (church) legend.push({label: i18n('Trait foncé : Carême (≈ mars) et Avent (décembre)'), color: '#5b3a1e', type: 'line', width: 2.4});
-        return {h: H, svg, legend, geo: F.geo, desc: i18n('Saisons des {what} : {n}, {z}.', {what: i18n(word).toLowerCase(), n: pl(pts.length, 'événement'), z: pl(zs.length, 'zone')})};
+        return {h: H, svg, legend, geo: F.geo, desc: i18n('Saisons des {what} : {n}, {z}.', {what: (ms ? word : i18n(word)).toLowerCase(), n: pl(pts.length, 'événement'), z: pl(zs.length, 'zone')})};
     }
     P2.add('seasonsmap', {icon: '🌸', label: 'Saisons (une rose des 12 mois par zone)', render: GC.remember(seasonsmap), legend: 'bottom', resolve: resolveWith(['label']),
         grids: [{key: 'rows', label: 'Les événements (un par ligne)', cols: [C('label', 'Lieu (« Tulle », « Tulle 45.27, 1.77 »)'), C('date', 'Date (avec le mois)', 'text', {ph: '1850-03-12'}), C('tag', 'Sorte', 'select', {choices: [['b', 'Naissance'], ['m', 'Mariage'], ['d', 'Décès']]})]}],

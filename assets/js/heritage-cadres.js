@@ -231,5 +231,6 @@
         return open;
     }
 
-    ext.cadres = {clean, isEmpty, merge, apply, attrs, inline, label, buttonHtml, editor, colorCss, PALETTE, KEYS, close: () => open?.close()};
+    // (ext.cadres.on / set : « Un cadre par personne » des listes de recherche, heritage-research-gaps.js ; gardés)
+    ext.cadres = Object.assign(ext.cadres || {}, {clean, isEmpty, merge, apply, attrs, inline, label, buttonHtml, editor, colorCss, PALETTE, KEYS, close: () => open?.close()});
 })();

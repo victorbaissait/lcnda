@@ -426,10 +426,10 @@
         const rows = []; let gi = 0;
         ev.forEach((x, i) => {
             rows.push(`<li class="enq-life-i"><time>${esc(x.year)}</time><span><b>${esc(T(x.label))}</b>${x.date && x.date !== String(x.year) ? ` <small class="muted">${esc(x.date)}</small>` : ''}${x.place ? ` · 📍 ${esc(x.place)}` : ''}</span></li>`);
-            const nx = ev[i + 1]; if (nx && gaps[gi] && gaps[gi].from === x.year && gaps[gi].to === nx.year) { rows.push(`<li class="enq-life-gap">⚠ ${esc(T('Aucun acte entre {a} et {b} ({n} ans)', {a: gaps[gi].from, b: gaps[gi].to, n: gaps[gi].to - gaps[gi].from}))}</li>`); gi++; }
+            const nx = ev[i + 1]; if (nx && gaps[gi] && gaps[gi].from === x.year && gaps[gi].to === nx.year) { rows.push(`<li class="enq-life-gap">⚠ ${esc(T('Aucun acte entre {a} et {b} ({n} ans)', {a: String(gaps[gi].from), b: String(gaps[gi].to), n: gaps[gi].to - gaps[gi].from}))}</li>`); gi++; }
         });
         const tail = gaps.find(g => g.to === null);
-        if (tail) rows.push(`<li class="enq-life-gap">⚠ ${esc(T('Aucun acte après {a} : son décès n’est pas connu', {a: tail.from}))}</li>`);
+        if (tail) rows.push(`<li class="enq-life-gap">⚠ ${esc(T('Aucun acte après {a} : son décès n’est pas connu', {a: String(tail.from)}))}</li>`);
         return `<ol class="enq-life">${rows.join('')}</ol>${d.undated ? `<small class="muted">${esc(T('{n} événement(s) sans date ne sont pas sur la frise.', {n: d.undated}))}</small>` : ''}`;
     }
     function knownHtml(d, o) {
@@ -444,7 +444,7 @@
         const l = d?.list || [];
         if (d?.reason === 'no_name') return emptyLine('👥', T('La personne n’a pas de nom : pas d’homonyme à chercher.'));
         if (!l.length) return emptyLine('👥', T('Aucun homonyme dans ta base (même nom, prénom proche, né à 10 ans près).'));
-        return `<ul class="enq-xlist">${l.map(x => `<li>${personBtn(o, {id: x.id, name: x.name})} <small class="muted">${[x.birth ? T('né(e) vers {y}', {y: x.birth}) : T('naissance inconnue'), x.place ? '📍 ' + x.place : '', x.km != null ? T('à {n} km', {n: x.km}) : ''].filter(Boolean).map(esc).join(' · ')}</small></li>`).join('')}</ul>${d.total > l.length ? `<small class="muted">${esc(T('et {n} autre(s)', {n: d.total - l.length}))}</small>` : ''}`;
+        return `<ul class="enq-xlist">${l.map(x => `<li>${personBtn(o, {id: x.id, name: x.name})} <small class="muted">${[x.birth ? T('né(e) vers {y}', {y: String(x.birth)}) : T('naissance inconnue'), x.place ? '📍 ' + x.place : '', x.km != null ? T('à {n} km', {n: x.km}) : ''].filter(Boolean).map(esc).join(' · ')}</small></li>`).join('')}</ul>${d.total > l.length ? `<small class="muted">${esc(T('et {n} autre(s)', {n: d.total - l.length}))}</small>` : ''}`;
     }
     function dnaHtml(d, o, name) {
         const l = d?.list || [];
@@ -682,7 +682,7 @@
             const mine = blocks.map(x => (x && FB_TYPES.includes(x.type) ? {...x, id: isFb(x.id) ? x.id : uid('f_')} : null)).filter(Boolean).map(x => { if (x.type === 'auto') delete x.ids; return x; });
             const data = mine.find(x => x.id === b.id)?.type === 'data';
             await save(p => { p.fb = mine; const L = own(p, 'layout'); mine.forEach(x => { if (!L.order.includes(x.id)) { L.order.push(x.id); if (fresh && x.id === b.id && group) { L.parent = obj(L.parent); L.parent[x.id] = group; } if (fresh && x.id === b.id && x.width) L.widths[x.id] = String(x.width); } }); },
-                fresh ? T('Bloc « {b} » ajouté', {b: fbTitle(b)}) : T('Bloc « {b} » enregistré', {b: fbTitle(b)}), {quiet: data, redraw: false}); // « Données » : la fiche donne déjà son ↶
+                fresh ? T('Bloc « {b} » ajouté', {b: fbTitle(b)}) : T('Bloc « {b} » enregistré', {b: fbTitle(b)}), {quiet: data, redraw: !fiHost?.hold}); // pendant la fenêtre ✎ : la fiche redessine elle-même (refresh capté) // « Données » : la fiche donne déjà son ↶
             if (cur.id === id) autoCache.delete(id);
         }};
         const host = {...fbHost(E()), blocks: clone(E().fb)};

@@ -226,7 +226,9 @@ function diagram_app_count(PDO $pdo, array $q): array
         $sx = dgo_scalar($q, 'msex'); // le sexe (ET) : hommes, femmes
         if (in_array($sx, ['male', 'female'], true)) { $items = array_values(array_filter($items, static fn($it) => ($P[$it['ref']]['g'] ?? '') === $sx)); }
         if ($c['out'] === 'items') { // pour les cartes : chaque chose comptée, avec son lieu
-            $rows = []; foreach ($items as $it) { if ($it['pl'] > 0) { $rows[] = [$it['ref'], $it['pl'], $it['d'][0] ?? null, $it['x']['v'] ?? null, $it['x']['w'] ?? 1]; } }
+            // [personne, lieu, année, valeur, poids] (+ mois avec months=1, 0 = inconnu : la carte des saisons ne garde que les dates avec le mois)
+            $rows = []; foreach ($items as $it) { if ($it['pl'] > 0) { $rows[] = [$it['ref'], $it['pl'], $it['d'][0] ?? null, $it['x']['v'] ?? null, $it['x']['w'] ?? 1, (int) ($it['d'][1] ?? 0)]; } }
+            if (dgo_scalar($q, 'months') !== '1') { $rows = array_map(static fn($r) => array_slice($r, 0, 5), $rows); } // le mois : seulement si on le demande (months=1)
             $rows = array_slice($rows, 0, 60000);
             $places = cp_places($pdo, array_column($rows, 1));
             return ['items' => $rows, 'places' => $places, 'people' => cp_people($pdo, array_slice(array_column($rows, 0), 0, 20000)), 'unit' => $c['unit'], 'what' => $what, 'counted' => count($items), 'ms' => (int) round((microtime(true) - $t0) * 1000)];
@@ -432,7 +434,7 @@ function dac_stat(array $v, string $unit): float
  * Une passe de lecture par mesure ; jamais un vivant ni une fiche confidentielle (cp_hidden, comme lib/cartes_plus*.php).
  * Filtres communs (ET) : le groupe et la période (dg_*), « ＋ Critère » (rules, « pas » = sauf), le sexe (msex),
  * la certitude minimale (cert : probable, proved — lib/cartes_plus4.php, cp4_level).
- * out=items : chaque chose comptée avec son lieu [personne, lieu, année, valeur, poids] et la position des lieux (pour les cartes).
+ * out=items : chaque chose comptée avec son lieu [personne, lieu, année, valeur, poids (, mois avec months=1)] et la position des lieux (pour les cartes).
  * meta=1 : les sortes d'événements de la base (les nouvelles apparaissent seules), noms, prénoms, métiers, secteurs. */
 const DAC_MEASURES = [
     // clé => [groupe, unité, placé au lieu de…, il faut… (''|person|surname|firstname|trade|sector|gen), regroupements]

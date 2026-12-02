@@ -317,6 +317,8 @@ class FakeRemote:
     @property
     def status(self):
         self.cds.polls += 1
+        if self.wait == 'failed':
+            return 'failed'
         if self.wait is None:
             return 'accepted'  # coincée dans la file
         if self.wait > 0:
@@ -326,6 +328,8 @@ class FakeRemote:
 
     @property
     def results_ready(self):
+        if self.status == 'failed':  # comme ecmwf.datastores : /results répond 400, le motif est dans le JSON
+            raise FakeHTTPError(self.cds.fail_json)
         return self.status == 'successful'
 
     def download(self, target):
@@ -337,14 +341,41 @@ class FakeRemote:
         self.cds.deleted.append(self.request_id)
 
 
+class FakeResponse:
+    def __init__(self, j):
+        self._j = j
+
+    def json(self):
+        if self._j is None:
+            raise ValueError('pas de JSON')
+        return self._j
+
+
+class FakeHTTPError(Exception):
+    """requests.HTTPError tel que l'écrit ecmwf.datastores (cads_raise_for_status) : la 1re ligne ne dit rien, la suite dit pourquoi"""
+
+    def __init__(self, j):
+        lines = ['400 Client Error: Bad Request for url: https://cds.climate.copernicus.eu/api/retrieve/v1/jobs/x/results']
+        lines += [str(j[k]) for k in ('title', 'traceback', 'detail') if j and k in j]
+        super().__init__('\n'.join(lines))
+        self.response = FakeResponse(j)
+
+
+SHORT = {'2m_temperature': 't2m', '10m_wind_gust_since_previous_post_processing': 'fg10', 'total_cloud_cover': 'tcc',
+         'total_precipitation': 'tp', 'snowfall': 'sf'}
+
+
 class FakeCDS:
     """un faux client ecmwf.datastores : fabrique des NetCDF au format du nouveau CDS (valid_time, latitude, longitude) ;
     les variables instantanées et cumulées arrivent dans deux fichiers d'un zip, comme chez Copernicus"""
     LAT, LON = [51.0, 50.75, 50.5], [2.0, 2.25, 2.5]
 
-    def __init__(self, stuck=(), too_large_over=None, wait=2):
+    def __init__(self, stuck=(), too_large_over=None, wait=2, fail_mixed=False):
         self.remotes, self.submitted, self.downloads, self.deleted, self.polls = {}, [], [], [], 0
         self.stuck, self.too_large_over, self.wait = set(stuck), too_large_over, wait
+        self.fail_mixed = fail_mixed  # refuse (statut « failed ») une demande qui mêle instantanés, cumuls et rafales
+        self.fail_json = {'title': 'The job has failed', 'traceback': 'Traceback (most recent call last):\n  ...\nValueError: conversion to netCDF failed',
+                          'detail': 'netCDF conversion: mixed stepType'}
 
     def submit(self, dataset, req):
         if self.too_large_over and len(req['month']) > self.too_large_over:
@@ -352,7 +383,9 @@ class FakeCDS:
         rid = f'id-{len(self.submitted)}'
         key = (req['year'][0], req['month'][0])
         self.submitted.append((dataset, tuple(req['variable']), req['year'][0], tuple(req['month'])))
-        self.remotes[rid] = FakeRemote(self, rid, dataset, req, None if key in self.stuck else 0 if 'land_sea_mask' in req['variable'] else self.wait)
+        mixed = self.fail_mixed and len({next(g for g, ks in B.ERA5_GROUPS.items() if SHORT[v].replace('fg10', 'fg') in ks)
+                                         for v in req['variable'] if v in SHORT}) > 1
+        self.remotes[rid] = FakeRemote(self, rid, dataset, req, 'failed' if mixed else None if key in self.stuck else 0 if 'land_sea_mask' in req['variable'] else self.wait)
         return self.remotes[rid]
 
     def get_remote(self, rid):
@@ -394,8 +427,10 @@ class FakeCDS:
             return
         d = target + '.tmp'
         os.makedirs(d, exist_ok=True)
-        one(os.path.join(d, 'data_stream-oper_stepType-instant.nc'), ['t2m', 'fg10', 'tcc'])
-        one(os.path.join(d, 'data_stream-oper_stepType-accum.nc'), ['tp', 'sf'])
+        want = {SHORT[v] for v in req['variable']}
+        for name, names in (('instant', ['t2m', 'tcc']), ('accum', ['tp', 'sf']), ('max', ['fg10'])):
+            if want & set(names):
+                one(os.path.join(d, f'data_stream-oper_stepType-{name}.nc'), [n for n in names if n in want])
         with zipfile.ZipFile(target, 'w') as z:
             for n in os.listdir(d):
                 z.write(os.path.join(d, n), n)
@@ -491,6 +526,78 @@ class Era5(unittest.TestCase):
             self.assertEqual(read_json(os.path.join(tmp, 'era5', 'era5-demandes.json'))['mois'], 1)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_failed_mixed_request_switches_to_groups(self):
+        """Copernicus refuse (statut « failed », 400 sur /results) la demande des 5 variables ensemble : le vrai motif est
+        écrit, puis les variables sont demandées par groupe (instantanées / cumuls / rafales) et l'année se fait quand même"""
+        tmp = tempfile.mkdtemp(prefix='meteo-era5-')
+        try:
+            cds = FakeCDS(wait=0, fail_mixed=True)
+            said = []
+            real_say = B.say
+            B.say = lambda m: (said.append(m), real_say(m))
+            try:
+                self.run_era5(tmp, cds, Clock())
+            finally:
+                B.say = real_say
+            log = '\n'.join(said)
+            self.assertIn('conversion to netCDF failed', log, 'le motif de Copernicus est écrit, pas seulement « 400 Client Error »')
+            self.assertIn('par groupe', log)
+            st = read_json(os.path.join(tmp, 'era5', 'era5-demandes.json'))
+            self.assertTrue(st['separees'])
+            groups = {vs for _, vs, *_ in cds.submitted[1:] if len(vs) < 5}
+            self.assertEqual(groups, {('2m_temperature', 'total_cloud_cover'), ('total_precipitation', 'snowfall'),
+                                      ('10m_wind_gust_since_previous_post_processing',)})
+            db = sqlite3.connect(os.path.join(tmp, 'rea.sqlite'))
+            self.assertEqual(db.execute("SELECT value FROM meta WHERE key='era5-2001'").fetchone()[0], 'ok')
+            step, cols = F.decode(db.execute('SELECT blob FROM grid_daily LIMIT 1').fetchone()[0])
+            self.assertEqual((cols['TN'][40], cols['TX'][40], cols['RR'][40], cols['SN'][40], cols['FX'][40], cols['NN'][40]), (0, 230, 240, 0, 100, 50))
+            db.close()
+            self.assertEqual(sorted(os.listdir(os.path.join(tmp, 'era5'))), ['era5-demandes.json', 'era5-lsm.nc'])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+class Era5Request(unittest.TestCase):
+    """la forme des demandes ERA5, sans appeler Copernicus : celle de la documentation actuelle de l'API du CDS
+    (https://cds.climate.copernicus.eu/how-to-api, « Show API request » de reanalysis-era5-single-levels)"""
+
+    def test_request_shape(self):
+        r = B.era5_request(1940, [1, 2, 3], B.BOX_4)
+        self.assertEqual(B.ERA5_HOURLY_DATASET, 'reanalysis-era5-single-levels')
+        self.assertEqual(sorted(r), ['area', 'data_format', 'day', 'download_format', 'month', 'product_type', 'time', 'variable', 'year'])
+        self.assertNotIn('format', r, 'l’ancien « format » est remplacé par data_format + download_format')
+        self.assertEqual(r['product_type'], ['reanalysis'])
+        self.assertEqual(r['year'], ['1940'])
+        self.assertEqual(r['month'], ['01', '02', '03'])
+        self.assertEqual(r['day'], [f'{d:02d}' for d in range(1, 32)])
+        self.assertEqual(r['time'], [f'{h:02d}:00' for h in range(24)])
+        self.assertEqual((r['data_format'], r['download_format']), ('netcdf', 'unarchived'))
+        n, w, s, e = r['area']
+        self.assertTrue(-90 <= s < n <= 90 and -180 <= w < e <= 180, 'zone [nord, ouest, sud, est]')
+        self.assertEqual(r['variable'], ['2m_temperature', '10m_wind_gust_since_previous_post_processing', 'total_precipitation',
+                                         'total_cloud_cover', 'snowfall'])
+        for k, v in r.items():
+            items = v if isinstance(v, list) else [v]
+            self.assertTrue(all(isinstance(x, float) for x in items) if k == 'area' else all(isinstance(x, str) for x in items), k)
+        json.dumps(r)
+        # par groupe : les mêmes champs, les variables du groupe seulement ; les 3 groupes couvrent les 5 variables une fois
+        allv = []
+        for g in B.ERA5_GROUPS:
+            rg = B.era5_request(1940, [1, 2, 3], B.BOX_4, g)
+            self.assertEqual({k: v for k, v in rg.items() if k != 'variable'}, {k: v for k, v in r.items() if k != 'variable'})
+            allv += rg['variable']
+        self.assertEqual(sorted(allv), sorted(r['variable']))
+
+    def test_error_text(self):
+        e = FakeHTTPError({'title': 'The job has failed', 'traceback': 'Traceback…\n  File x\nValueError: bad day', 'detail': 'request invalid'})
+        t = B.cds_error_text(e)
+        self.assertNotIn('for url', t)
+        for part in ('The job has failed', 'request invalid', 'ValueError: bad day'):
+            self.assertIn(part, t)
+        e2 = Exception('400 Client Error: Bad Request for url: https://x/results\nThe job has failed\nMARS returned no data')
+        self.assertEqual(B.cds_error_text(e2), 'The job has failed — MARS returned no data')
+        self.assertIn('400 Client Error', B.cds_error_text(Exception('400 Client Error: Bad Request for url: https://x')))
 
 
 if __name__ == '__main__':

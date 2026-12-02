@@ -119,6 +119,12 @@ tr.dp-mine > td { background: color-mix(in srgb, var(--dp-green) 7%, transparent
 .dp-cred .dp-thm td { background: var(--card-head-bg, #fafafa); font: 800 11px system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #6d6d6d); }
 .dp-packs { margin: 12px 0; font-size: 12.5px; }
 .dp-packs ul { max-height: 260px; overflow-y: auto; padding-left: 18px; }
+.dp-licfiles { margin: 12px 0; font-size: 12.5px; }
+.dp-licf { margin: 6px 0 6px 12px; }
+.dp-licf summary { cursor: pointer; overflow-wrap: anywhere; }
+.dp-lictxt { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow-y: auto; font-size: 12px; line-height: 1.45; padding: 8px 10px; border-radius: 8px; background: var(--surface-2, color-mix(in srgb, currentColor 5%, transparent)); }
+.dp-favtop { margin: 4px 0 14px; }
+.dp-favtop h3 { margin: 0 0 8px; }
 /* 📄 livret */
 .dp-chaps { display: flex; flex-direction: column; gap: 3px; margin: 0 0 10px; }
 /* 🎞 diaporama */
