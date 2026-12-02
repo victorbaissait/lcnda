@@ -50,7 +50,7 @@
         const view = GC.viewOf(o, auto || M.view), baseId = GC.baseIdOf(o, view), ctxId = GC.ctxIdOf(o, baseId, view);
         const wait = GC.needBases(spec, W, [baseId, ctxId]); if (wait) return {wait};
         const base = GC.loaded(baseId), ctx = ctxId ? GC.loaded(ctxId) : null, uid = 'cq5' + (++seq);
-        const pr = GC.fitProj(o.proj && o.proj !== 'auto' ? o.proj : GC.autoProj(view), view, W, clamp(num(o.height) || 2400, 120, 3000), !num(o.height)); pr.allOutre = true;
+        const pr = GC.fitProj(GC.projOf(o, view), view, W, clamp(num(o.height) || 2400, 120, 3000), !num(o.height)); pr.allOutre = true;
         const plain = bare && !ext.diagramFondCarte?.active?.(o);
         const land = color(o.zoneColor, GC.LAND);
         const B = plain ? {svg: `<defs><clipPath id="${uid}c"><rect width="${r1(W)}" height="${r1(pr.h)}"/></clipPath></defs>`} : GC.drawBase({...spec, o: {...o, borderColor: o.borderColor || '#cfcabe'}}, base, ctx, pr, W, pr.h, fillOf || (() => ({fill: land, title: ''})), uid);

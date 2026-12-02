@@ -540,10 +540,10 @@
         st.textContent = `.cq3g-dlg{width:min(980px,calc(100vw - 16px));max-width:calc(100vw - 16px);box-sizing:border-box}.cq3g-dlg *{box-sizing:border-box}
 .cq3g-row{display:flex;flex-wrap:wrap;gap:6px;align-items:end;margin:6px 0}.cq3g-row>label{flex:1 1 160px;min-width:0;display:grid;gap:2px}.cq3g-row input,.cq3g-row select{width:100%;min-width:0}
 .cq3g-res{display:flex;flex-wrap:wrap;gap:4px;max-height:120px;overflow:auto;margin:4px 0}.cq3g-res button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cq3g-board{overflow:auto;max-width:100%;border:1px solid var(--line,#ccc);border-radius:8px;padding:6px;background:var(--card-bg,#fff);margin:6px 0}
+.cq3g-board{overflow:auto;max-width:100%;border:1px solid rgba(127,127,127,.45);border-radius:8px;padding:6px;background:transparent;margin:6px 0}
 .cq3g-r{display:flex;gap:2px;margin-bottom:2px;width:max-content}.cq3g-r.is-odd{margin-left:21px}
 .cq3g-slot,.cq3g-tile{flex:0 0 40px;width:40px;height:40px;border-radius:6px;font:600 11px/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0}
-.cq3g-slot{border:1px dashed var(--line,#ccc)}.cq3g-slot.is-over,.cq3g-tile.is-over{outline:2px solid var(--blue,#2563c9)}
+.cq3g-slot{border:1px dashed rgba(127,127,127,.55)}.cq3g-slot.is-over,.cq3g-tile.is-over{outline:2px solid var(--blue,#2563c9)}
 .cq3g-tile{border:1px solid #c8c3b8;background:#f9c07f;color:#1d1d1f;cursor:grab}.cq3g-tile.is-sel{outline:3px solid var(--blue,#2563c9);outline-offset:1px}
 .cq3g-hex .cq3g-tile,.cq3g-hex .cq3g-slot{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);border-radius:0}
 .cq3g-bar{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.cq3g-dlg .muted{color:var(--muted,#666)}`;
@@ -617,7 +617,7 @@
         const refresh = () => { DR.KINDS.tilegrid && api?.set?.({}); };
         dlg.addEventListener('click', e => {
             const t = e.target.closest('button'); if (!t) return;
-            if (t.matches('[data-cq3g-close]')) { dlg.close(); return; }
+            if (t.matches('[data-cq3g-close]')) { dlg.close(); dlg.remove(); return; }
             if (t.matches('[data-cq3g-cell]')) { sel = Number(t.dataset.cq3gCell); paintBoard(true); return; }
             if (t.matches('[data-cq3g-add]')) { const it = results[Number(t.dataset.cq3gAdd)]; if (it) addZone(it); return; }
             if (t.matches('[data-cq3g-export]')) { cur = cleanGrid({...cur, name: $('[data-cq3g-name]').value, shape: $('[data-cq3g-shape]').value}); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({lcnda: 'grille', v: 1, grid: cur}, null, 1)], {type: 'application/json'})); a.download = `grille-${fold(cur.name).replace(/ /g, '-').slice(0, 40) || 'lcnda'}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); return; }

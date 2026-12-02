@@ -447,7 +447,7 @@ async function browserPart(base) {
                 assert.equal(J.lcnda, 'grille'); assert.equal(J.grid.cells.length, 3);
                 await p.setInputFiles('[data-cq3g-file]', file); await p.waitForFunction(() => JSON.parse(localStorage.getItem('genealogie-diagram-grilles')).grids.length === 3, null, { timeout: 5000 });
                 G = await grids(); assert.equal(new Set(G.map(g => g.id)).size, 3, 'importée sous un nouveau numéro');
-                await p.click('[data-cq3g-close]');
+                await p.click('[data-cq3g-close]'); await p.waitForSelector('dialog.cq3g-dlg', { state: 'detached' }); await closeAll(p);
                 // consultation : on voit et on utilise, on ne change rien
                 await p.evaluate(() => document.body.classList.add('is-kiosk'));
                 await p.evaluate(() => window.LCNDA_EXT.diagramCartesPlus3.openGridEditor({ api: { set: o => { window.__used = o; } } })); await p.waitForSelector('dialog.cq3g-dlg[open]');

@@ -188,7 +188,7 @@
         const view = GC.viewOf(o), baseId = GC.baseIdOf(o, view), ctxId = GC.ctxIdOf(o, baseId, view);
         const wait = GC.needBases(s2, W, [baseId, ctxId]); if (wait) return {wait};
         const base = GC.loaded(baseId), ctx = ctxId ? GC.loaded(ctxId) : null;
-        const pr = GC.fitProj(o.proj && o.proj !== 'auto' ? o.proj : GC.autoProj(view), view, W, clamp(num(o.height) || 2400, 120, 3000), !num(o.height)); pr.allOutre = true;
+        const pr = GC.fitProj(GC.projOf(o, view), view, W, clamp(num(o.height) || 2400, 120, 3000), !num(o.height)); pr.allOutre = true;
         const {byZone, missing: miss} = GC.joinRows(s2, base);
         const zones = base.zones.filter(z => (!z.outre || o.frame) && !(z.bbox[2] < view[0] || z.bbox[0] > view[2] || z.bbox[3] < view[1] || z.bbox[1] > view[3]));
         return {o, s2, base, ctx, pr, w: W, h: pr.h, byZone, miss, zones, view};

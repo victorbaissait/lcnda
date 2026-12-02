@@ -180,33 +180,320 @@
         }, 30);
     }
 
-    /* ═════════ Les projections : (λ, φ en radians) → (x, y) ; y vers le haut ═════════ */
-    const RAD = Math.PI / 180;
+    /* ═════════ Les projections : (λ, φ en radians) → (x, y) ; y vers le haut ═════════
+     * Chaque projection : f(λ, φ) → [x, y] (NaN = point caché : face cachée du globe, trop loin du centre), inv(x, y) → [λ, φ]
+     * (formule exacte quand elle existe, sinon Newton à deux dimensions), fq (sans tableau, pour les 35 000 communes),
+     * cut(anneau) → les morceaux d'un contour coupés proprement (à la ligne opposée au centre, au bord du globe) ou null s'il
+     * n'y a rien à couper, outline() → le bord de la Terre projetée (ellipse, cercle…).
+     * Trois familles : « coupées » (monde, cylindres, coniques : λ' = λ − λ0 entre −π et π, coupure à λ0 ± 180°) ; « en 3D »
+     * (azimutales, Transverse Mercator, Cassini : le point tourné vers le centre, puis gardé dans des demi-espaces) ;
+     * la Lambert azimutale équivalente (par défaut, la plus rapide, inchangée). */
+    const RAD = Math.PI / 180, HALF = Math.PI / 2, SQ2 = Math.SQRT2;
     const wrap = l => { while (l > Math.PI) l -= 2 * Math.PI; while (l < -Math.PI) l += 2 * Math.PI; return l; };
     const EE = {A1: 1.340264, A2: -0.081106, A3: 0.000893, A4: 0.003796, M: Math.sqrt(3) / 2};
     const ROB_X = [1, .9986, .9954, .99, .9822, .973, .96, .9427, .9216, .8962, .8679, .835, .7986, .7597, .7186, .6732, .6213, .5722, .5322];
     const ROB_Y = [0, .062, .124, .186, .248, .31, .372, .434, .4958, .5571, .6176, .6769, .7346, .7903, .8435, .8936, .9394, .9761, 1];
     const robI = (tab, d) => { const a = clamp(Math.abs(d) / 5, 0, 18), i = Math.min(17, Math.floor(a)), f = a - i; return tab[i] + (tab[i + 1] - tab[i]) * f; };
-    function makeProj(kind, view) {
-        const [w, s, e, n] = view, lam0 = ((w + e) / 2) * RAD, phi0 = clamp((s + n) / 2, -89, 89) * RAD;
-        if (kind === 'equalearth') return {
-            f: (l, p) => { l = l - lam0; const t = Math.asin(EE.M * Math.sin(p)), t2 = t * t, t6 = t2 * t2 * t2; return [l * Math.cos(t) / (EE.M * (EE.A1 + 3 * EE.A2 * t2 + t6 * (7 * EE.A3 + 9 * EE.A4 * t2))), t * (EE.A1 + EE.A2 * t2 + t6 * (EE.A3 + EE.A4 * t2))]; },
-            inv: (x, y) => { let t = y, t2, t6, fy, fpy; for (let i = 0; i < 12; i++) { t2 = t * t; t6 = t2 * t2 * t2; fy = t * (EE.A1 + EE.A2 * t2 + t6 * (EE.A3 + EE.A4 * t2)) - y; fpy = EE.A1 + 3 * EE.A2 * t2 + t6 * (7 * EE.A3 + 9 * EE.A4 * t2); t -= fy / fpy; if (Math.abs(fy) < 1e-9) break; } t2 = t * t; t6 = t2 * t2 * t2; return [lam0 + EE.M * x * (EE.A1 + 3 * EE.A2 * t2 + t6 * (7 * EE.A3 + 9 * EE.A4 * t2)) / Math.cos(t), Math.asin(clamp(Math.sin(t) / EE.M, -1, 1))]; }};
-        if (kind === 'robinson') return {
-            f: (l, p) => { l = l - lam0; const d = p / RAD; return [.8487 * robI(ROB_X, d) * l, 1.3523 * robI(ROB_Y, d) * Math.sign(d)]; },
-            inv: (x, y) => { const yy = clamp(Math.abs(y) / 1.3523, 0, 1); let i = 0; while (i < 17 && ROB_Y[i + 1] < yy) i++; const d = (i + (yy - ROB_Y[i]) / ((ROB_Y[i + 1] - ROB_Y[i]) || 1)) * 5; return [lam0 + x / (.8487 * robI(ROB_X, d)), Math.sign(y) * d * RAD]; }};
-        if (kind === 'mercator') return {
-            f: (l, p) => [l - lam0, Math.log(Math.tan(Math.PI / 4 + clamp(p, -1.48, 1.48) / 2))],
-            inv: (x, y) => [lam0 + x, 2 * Math.atan(Math.exp(y)) - Math.PI / 2]};
-        if (kind === 'lambert') {
-            const p1 = (s + (n - s) / 6) * RAD, p2 = (n - (n - s) / 6) * RAD;
-            if (Math.abs(p1 + p2) > 4 * RAD && Math.abs(p1) < 1.5 && Math.abs(p2) < 1.5) {
+    const NAN2 = () => [NaN, NaN];
+    const asinC = v => Math.asin(v > 1 ? 1 : v < -1 ? -1 : v);
+    const sinc = a => (Math.abs(a) < 1e-12 ? 1 : Math.sin(a) / a);
+    /** la liste montrée dans les menus : [clé, nom, groupe, ce qu'elle garde et quand la prendre] */
+    const PROJ_GROUPS = ['Monde', 'Pays et régions', 'Globe et vues', 'Historiques'];
+    const PROJS = [
+        ['equalearth', 'Equal Earth', 0, 'Surfaces justes, formes douces : la carte du monde conseillée aujourd’hui.'],
+        ['robinson', 'Robinson', 0, 'Ni surfaces ni angles exacts, mais un monde agréable à l’œil (atlas d’école).'],
+        ['naturalearth', 'Natural Earth I', 0, 'Un compromis doux, proche de Robinson, aux coins arrondis.'],
+        ['winkel3', 'Winkel tripel', 0, 'Le meilleur compromis pour le monde (National Geographic) : peu de déformation partout.'],
+        ['mollweide', 'Mollweide', 0, 'Surfaces justes, le monde dans une ellipse ; les bords sont étirés.'],
+        ['hammer', 'Hammer', 0, 'Surfaces justes, le monde dans une ellipse aux bords moins pincés.'],
+        ['aitoff', 'Aitoff', 0, 'Le monde dans une ellipse, avec peu de déformation au centre.'],
+        ['eckert4', 'Eckert IV', 0, 'Surfaces justes, pôles en ligne, bords arrondis.'],
+        ['eckert6', 'Eckert VI', 0, 'Surfaces justes, pôles en ligne, bords en courbe douce.'],
+        ['kavrayskiy7', 'Kavraïski VII', 0, 'Un compromis simple : les distances sont peu faussées.'],
+        ['wagner6', 'Wagner VI', 0, 'Un compromis simple : ni trop étiré aux pôles, ni trop écrasé.'],
+        ['sinusoidal', 'Sinusoïdale', 0, 'Surfaces justes et distances justes le long des parallèles ; bords très penchés.'],
+        ['equirect', 'Équirectangulaire (plate carrée)', 0, 'Longitude et latitude en simple quadrillage : la plus simple ; étire les pays du Nord.'],
+        ['miller', 'Miller', 0, 'Comme Mercator, mais moins étirée vers les pôles, qui se voient.'],
+        ['gallpeters', 'Gall-Peters (surfaces justes)', 0, 'Surfaces justes dans un rectangle : la vraie taille de l’Afrique, des formes écrasées.'],
+        ['vandergrinten', 'Van der Grinten', 0, 'Le monde dans un cercle, comme les anciennes cartes du National Geographic.'],
+        ['patterson', 'Patterson', 0, 'Un rectangle de compromis, plus doux que Mercator ou Miller.'],
+        ['laea', 'Lambert azimutale équivalente', 1, 'Surfaces justes autour du centre : la projection officielle des cartes de l’Europe.'],
+        ['lambert', 'Lambert conique conforme', 1, 'Angles et formes justes : bien pour un pays plus large que haut.'],
+        ['lambert93', 'Lambert-93 (France officielle)', 1, 'La projection officielle de la France (IGN) : parallèles 44° et 49°, centre 3° Est. Fixe : son centre ne se change pas.'],
+        ['albers', 'Albers conique équivalente', 1, 'Surfaces justes pour un grand pays large (États-Unis, Russie, Europe).'],
+        ['conic', 'Conique équidistante', 1, 'Distances justes le long des méridiens : bien pour une région moyenne.'],
+        ['tmerc', 'Transverse Mercator (UTM)', 1, 'Angles justes près du méridien du centre : pour un pays plus haut que large (Chili, Italie, Norvège).'],
+        ['mercator', 'Mercator', 1, 'Angles justes (le cap des marins), comme les cartes en ligne ; grossit beaucoup le Nord.'],
+        ['polyconic', 'Polyconique', 1, 'L’ancienne carte des États-Unis : juste le long du méridien du centre.'],
+        ['ortho', 'Orthographique (globe vu de l’espace)', 2, 'La Terre vue de très loin, comme une photo : la face cachée ne se voit pas. Règle le centre et la rotation.'],
+        ['perspective', 'Perspective verticale (vue de satellite)', 2, 'La Terre vue d’un satellite proche (à une fois son rayon) : on en voit moins qu’avec le globe.'],
+        ['stereo', 'Stéréographique', 2, 'Angles justes, les cercles restent des cercles : belle pour les régions polaires.'],
+        ['azeq', 'Azimutale équidistante', 2, 'Distances justes depuis le centre : centre-la sur le village de la famille pour voir jusqu’où elle est partie.'],
+        ['gnomonic', 'Gnomonique', 2, 'Le plus court chemin (grand cercle) est une ligne droite ; très déformée loin du centre.'],
+        ['cassini', 'Cassini (carte de Cassini, XVIIIe siècle)', 3, 'Distances justes le long du méridien du centre : la projection de la carte de Cassini.'],
+        ['bonne', 'Bonne (carte d’État-major, 1820-1866)', 3, 'Surfaces justes : la projection de la carte d’État-major française.'],
+    ];
+    const PROJ_KEYS = new Set(PROJS.map(p => p[0]));
+    const GLOBE = new Set(['ortho', 'perspective', 'stereo', 'azeq', 'gnomonic']);
+    const WORLD = new Set(PROJS.filter(p => p[2] === 0).map(p => p[0]));
+
+    /** inverse sans formule : Newton à deux dimensions, parti du point le plus proche d'une grille grossière (ou d'un départ donné) */
+    function newtonInv(raw, seed = null) {
+        let grid = null;
+        return (x, y) => {
+            let l = 0, p = 0;
+            const s0 = seed ? seed(x, y) : null;
+            if (s0 && Number.isFinite(s0[0]) && Number.isFinite(s0[1])) { l = clamp(s0[0], -Math.PI, Math.PI); p = clamp(s0[1], -HALF, HALF); } else {
+                if (!grid) { grid = []; for (let i = 0; i <= 36; i++) for (let j = 0; j <= 18; j++) { const gl = (-Math.PI + i * Math.PI / 18) * .999, gp = (-HALF + j * Math.PI / 18) * .999, q = raw(gl, gp); if (Number.isFinite(q[0]) && Number.isFinite(q[1])) grid.push([q[0], q[1], gl, gp]); } }
+                let best = Infinity; for (const g of grid) { const dd = (g[0] - x) ** 2 + (g[1] - y) ** 2; if (dd < best) { best = dd; l = g[2]; p = g[3]; } }
+            }
+            for (let it = 0; it < 60; it++) {
+                const f = raw(l, p), ex = f[0] - x, ey = f[1] - y;
+                if (!(Math.abs(ex) + Math.abs(ey) > 1e-14)) break;
+                const h = 1e-8, hl = l > 0 ? -h : h, hp = p > 0 ? -h : h, fl = raw(l + hl, p), fp = raw(l, p + hp);
+                const a = (fl[0] - f[0]) / hl, c = (fl[1] - f[1]) / hl, b = (fp[0] - f[0]) / hp, d = (fp[1] - f[1]) / hp, det = a * d - b * c;
+                if (!det || !Number.isFinite(det)) break;
+                let dl = (d * ex - b * ey) / det, dp = (a * ey - c * ex) / det; const m = Math.max(Math.abs(dl), Math.abs(dp));
+                if (m > .25) { dl *= .25 / m; dp *= .25 / m; }
+                l = Math.max(-Math.PI, Math.min(Math.PI, l - dl)); p = Math.max(-HALF, Math.min(HALF, p - dp));
+            }
+            const f = raw(l, p); return Math.abs(f[0] - x) + Math.abs(f[1] - y) < 1e-8 ? [l, p] : [NaN, NaN];
+        };
+    }
+    /** une équation θ ↦ g(θ) = k résolue par Newton (Mollweide, Eckert) */
+    const solve = (g, dg, k, t0) => { let t = t0; for (let i = 0; i < 60; i++) { const d = dg(t); if (Math.abs(d) < 1e-15) break; const s = (g(t) - k) / d; t -= s; if (Math.abs(s) < 1e-15) break; } return t; };
+
+    /* ── les projections « coupées » : f(λ', φ) avec λ' = λ − λ0 déjà entre −π et π ── */
+    const MW_K = 2 * SQ2 / Math.PI, E4_X = 2 / Math.sqrt(Math.PI * (4 + Math.PI)), E4_Y = 2 * Math.sqrt(Math.PI / (4 + Math.PI)), E4_K = 2 + HALF, E6_S = Math.sqrt(2 + Math.PI), E6_K = 1 + HALF;
+    const WT_C = 2 / Math.PI, KV_C = Math.PI * Math.PI / 3, PT = [1.0148, 0.23185, -0.14499, 0.02406];
+    const L93 = {n: 0.7256077650532670, C: 11754255.426096, Xs: 700000, Ys: 12655612.049876, e: 0.0818191910428158, l0: 3 * RAD, A: 6378137};
+    const isoLat = p => { const es = L93.e * Math.sin(p); return Math.log(Math.tan(Math.PI / 4 + p / 2)) - L93.e / 2 * Math.log((1 + es) / (1 - es)); };
+    /** Lambert-93 (ellipsoïde GRS80, constantes de l'IGN) : longitude, latitude en degrés → X, Y en mètres */
+    function lambert93(lo, la) { const g = L93.n * (lo * RAD - L93.l0), R = L93.C * Math.exp(-L93.n * isoLat(clamp(la, -89.9, 89.9) * RAD)); return [L93.Xs + R * Math.sin(g), L93.Ys - R * Math.cos(g)]; }
+    function lambert93inv(X, Y) {
+        const dx = X - L93.Xs, dy = L93.Ys - Y, R = Math.hypot(dx, dy), g = Math.atan2(dx, dy), L = -Math.log(R / L93.C) / L93.n;
+        let p = 2 * Math.atan(Math.exp(L)) - HALF;
+        for (let i = 0; i < 30; i++) { const es = L93.e * Math.sin(p), q = 2 * Math.atan(Math.pow((1 + es) / (1 - es), L93.e / 2) * Math.exp(L)) - HALF; if (Math.abs(q - p) < 1e-14) { p = q; break; } p = q; }
+        return [(L93.l0 + g / L93.n) / RAD, p / RAD];
+    }
+    function cutRaw(kind, view, phi0) {
+        const [, s, , n] = view;
+        const p1 = (s + (n - s) / 6) * RAD, p2 = (n - (n - s) / 6) * RAD; // les deux parallèles des coniques (comme Lambert)
+        const R = (f, inv, world = false, maxLat = 90) => ({f, inv, world, maxLat});
+        switch (kind) {
+            case 'equalearth': return R((l, p) => { const t = Math.asin(EE.M * Math.sin(p)), t2 = t * t, t6 = t2 * t2 * t2; return [l * Math.cos(t) / (EE.M * (EE.A1 + 3 * EE.A2 * t2 + t6 * (7 * EE.A3 + 9 * EE.A4 * t2))), t * (EE.A1 + EE.A2 * t2 + t6 * (EE.A3 + EE.A4 * t2))]; },
+                (x, y) => { let t = y, t2, t6, fy, fpy; for (let i = 0; i < 12; i++) { t2 = t * t; t6 = t2 * t2 * t2; fy = t * (EE.A1 + EE.A2 * t2 + t6 * (EE.A3 + EE.A4 * t2)) - y; fpy = EE.A1 + 3 * EE.A2 * t2 + t6 * (7 * EE.A3 + 9 * EE.A4 * t2); t -= fy / fpy; if (Math.abs(fy) < 1e-12) break; } t2 = t * t; t6 = t2 * t2 * t2; const sp = Math.sin(t) / EE.M; if (Math.abs(sp) > 1 + 1e-9) return NAN2(); return [EE.M * x * (EE.A1 + 3 * EE.A2 * t2 + t6 * (7 * EE.A3 + 9 * EE.A4 * t2)) / Math.cos(t), asinC(sp)]; }, true);
+            case 'robinson': return R((l, p) => { const d = p / RAD; return [.8487 * robI(ROB_X, d) * l, 1.3523 * robI(ROB_Y, d) * Math.sign(d)]; },
+                (x, y) => { const yy = clamp(Math.abs(y) / 1.3523, 0, 1); let i = 0; while (i < 17 && ROB_Y[i + 1] < yy) i++; const d = (i + (yy - ROB_Y[i]) / ((ROB_Y[i + 1] - ROB_Y[i]) || 1)) * 5; return [x / (.8487 * robI(ROB_X, d)), Math.sign(y) * d * RAD]; }, true);
+            case 'naturalearth': { const f = (l, p) => { const p2 = p * p, p4 = p2 * p2; return [l * (.8707 - .131979 * p2 + p4 * (-.013791 + p4 * (.003971 * p2 - .001529 * p4))), p * (1.007226 + p2 * (.015085 + p4 * (-.044475 + .028874 * p2 - .005916 * p4)))]; };
+                return R(f, (x, y) => { let p = y; for (let i = 0; i < 40; i++) { const p2 = p * p, p4 = p2 * p2, d = (p * (1.007226 + p2 * (.015085 + p4 * (-.044475 + .028874 * p2 - .005916 * p4))) - y) / (1.007226 + p2 * (.015085 * 3 + p4 * (-.044475 * 7 + .028874 * 9 * p2 - .005916 * 11 * p4))); p -= d; if (Math.abs(d) < 1e-15) break; }
+                    if (Math.abs(p) > HALF + 1e-9) return NAN2(); const p2 = p * p, p4 = p2 * p2; return [x / (.8707 + p2 * (-.131979 + p2 * (-.013791 + p4 * p2 * (.003971 - .001529 * p2)))), p]; }, true); }
+            case 'winkel3': { const f = (l, p) => { const cp = Math.cos(p), a = Math.acos(clamp(cp * Math.cos(l / 2), -1, 1)), sa = sinc(a); return [(2 * cp * Math.sin(l / 2) / sa + l * WT_C) / 2, (Math.sin(p) / sa + p) / 2]; };
+                return R(f, newtonInv(f, (x, y) => [x / ((1 + WT_C) / 2), y]), true); }
+            case 'aitoff': { const f = (l, p) => { const cp = Math.cos(p), a = Math.acos(clamp(cp * Math.cos(l / 2), -1, 1)), sa = sinc(a); return [2 * cp * Math.sin(l / 2) / sa, Math.sin(p) / sa]; };
+                return R(f, newtonInv(f), true); }
+            case 'hammer': return R((l, p) => { const cp = Math.cos(p), z = Math.sqrt(1 + cp * Math.cos(l / 2)); return [2 * SQ2 * cp * Math.sin(l / 2) / z, SQ2 * Math.sin(p) / z]; },
+                (x, y) => { if (x * x / 8 + y * y / 2 > 1 + 1e-9) return NAN2(); const z = Math.sqrt(Math.max(0, 1 - x * x / 16 - y * y / 4)); return [2 * Math.atan2(z * x, 2 * (2 * z * z - 1)), asinC(z * y)]; }, true);
+            case 'mollweide': return R((l, p) => { const k = Math.PI * Math.sin(p), t = Math.abs(p) > HALF - 1e-12 ? Math.sign(p) * Math.PI : solve(u => u + Math.sin(u), u => 1 + Math.cos(u), k, p) ; return [MW_K * l * Math.cos(t / 2), SQ2 * Math.sin(t / 2)]; },
+                (x, y) => { if (Math.abs(y) > SQ2 + 1e-9) return NAN2(); const t = asinC(y / SQ2), c = Math.cos(t); return [c < 1e-12 ? 0 : x / (MW_K * c), asinC((2 * t + Math.sin(2 * t)) / Math.PI)]; }, true);
+            case 'eckert4': return R((l, p) => { const t = Math.abs(p) > HALF - 1e-12 ? Math.sign(p) * HALF : solve(u => u + Math.sin(u) * Math.cos(u) + 2 * Math.sin(u), u => 2 * Math.cos(u) * (1 + Math.cos(u)), E4_K * Math.sin(p), p / 2); return [E4_X * l * (1 + Math.cos(t)), E4_Y * Math.sin(t)]; },
+                (x, y) => { if (Math.abs(y) > E4_Y + 1e-9) return NAN2(); const t = asinC(y / E4_Y); return [x / (E4_X * (1 + Math.cos(t))), asinC((t + Math.sin(t) * Math.cos(t) + 2 * Math.sin(t)) / E4_K)]; }, true);
+            case 'eckert6': return R((l, p) => { const t = Math.abs(p) > HALF - 1e-12 ? Math.sign(p) * HALF : solve(u => u + Math.sin(u), u => 1 + Math.cos(u), E6_K * Math.sin(p), p); return [l * (1 + Math.cos(t)) / E6_S, 2 * t / E6_S]; },
+                (x, y) => { const t = y * E6_S / 2; if (Math.abs(t) > HALF + 1e-9) return NAN2(); return [x * E6_S / (1 + Math.cos(t)), asinC((t + Math.sin(t)) / E6_K)]; }, true);
+            case 'kavrayskiy7': return R((l, p) => [3 * l / (2 * Math.PI) * Math.sqrt(KV_C - p * p), p], (x, y) => (Math.abs(y) > HALF + 1e-9 ? NAN2() : [x * 2 * Math.PI / (3 * Math.sqrt(KV_C - y * y)), y]), true);
+            case 'wagner6': return R((l, p) => [l * Math.sqrt(1 - 3 * (p / Math.PI) ** 2), p], (x, y) => (Math.abs(y) > HALF + 1e-9 ? NAN2() : [x / Math.sqrt(1 - 3 * (y / Math.PI) ** 2), y]), true);
+            case 'sinusoidal': return R((l, p) => [l * Math.cos(p), p], (x, y) => (Math.abs(y) > HALF + 1e-9 ? NAN2() : [Math.cos(y) < 1e-12 ? 0 : x / Math.cos(y), y]), true);
+            case 'equirect': return R((l, p) => [l, p], (x, y) => [x, y], true);
+            case 'miller': return R((l, p) => [l, 1.25 * Math.log(Math.tan(Math.PI / 4 + .4 * p))], (x, y) => [x, 2.5 * Math.atan(Math.exp(.8 * y)) - .625 * Math.PI], true);
+            case 'gallpeters': return R((l, p) => [l / SQ2, SQ2 * Math.sin(p)], (x, y) => (Math.abs(y) > SQ2 + 1e-9 ? NAN2() : [x * SQ2, asinC(y / SQ2)]), true);
+            case 'patterson': { const fy = p => { const p2 = p * p; return p * (PT[0] + p2 * p2 * (PT[1] + p2 * (PT[2] + PT[3] * p2))); };
+                return R((l, p) => [l, fy(p)], (x, y) => { let p = y; for (let i = 0; i < 40; i++) { const p2 = p * p, d = (fy(p) - y) / (PT[0] + p2 * p2 * (5 * PT[1] + p2 * (7 * PT[2] + 9 * PT[3] * p2))); p -= d; if (Math.abs(d) < 1e-15) break; } return Math.abs(p) > HALF + 1e-9 ? NAN2() : [x, p]; }, true); }
+            case 'vandergrinten': {
+                const f = (l, p) => {
+                    if (Math.abs(p) < 1e-12) return [l, 0];
+                    const sT = Math.min(1, Math.abs(p / HALF)), th = Math.asin(sT);
+                    if (Math.abs(l) < 1e-12 || Math.abs(Math.abs(p) - HALF) < 1e-12) return [0, Math.sign(p) * Math.PI * Math.tan(th / 2)];
+                    const cT = Math.cos(th), A = Math.abs(Math.PI / l - l / Math.PI) / 2, A2 = A * A, G = cT / (sT + cT - 1), P = G * (2 / sT - 1), P2 = P * P, PA = P2 + A2, GP = G - P2, Q = A2 + G;
+                    return [Math.sign(l) * Math.PI * (A * GP + Math.sqrt(Math.max(0, A2 * GP * GP - PA * (G * G - P2)))) / PA, Math.sign(p) * Math.PI * (P * Q - A * Math.sqrt(Math.max(0, (A2 + 1) * PA - Q * Q))) / PA];
+                };
+                // départ : la formule inverse de Snyder (exacte sur le papier, un peu bruitée en machine), puis Newton
+                const seed = (x, y) => {
+                    const X = x / Math.PI, Y = y / Math.PI, XY = X * X + Y * Y, c1 = -Math.abs(Y) * (1 + XY), c2 = c1 - 2 * Y * Y + X * X, c3 = -2 * c1 + 1 + 2 * Y * Y + XY * XY;
+                    const dd = Y * Y / c3 + (2 * c2 ** 3 / c3 ** 3 - 9 * c1 * c2 / c3 ** 2) / 27, a1 = (c1 - c2 * c2 / (3 * c3)) / c3, m1 = 2 * Math.sqrt(Math.max(0, -a1 / 3)), t1 = Math.acos(clamp(3 * dd / (a1 * m1), -1, 1)) / 3;
+                    const p = Math.sign(y) * Math.PI * (-m1 * Math.cos(t1 + Math.PI / 3) - c2 / (3 * c3)), l = Math.abs(X) < 1e-12 ? 0 : Math.PI * (XY - 1 + Math.sqrt(1 + 2 * (X * X - Y * Y) + XY * XY)) / (2 * X);
+                    return [l, p];
+                };
+                return R(f, newtonInv(f, seed), true, 89);
+            }
+            case 'mercator': return R((l, p) => [l, Math.log(Math.tan(Math.PI / 4 + clamp(p, -1.48, 1.48) / 2))], (x, y) => [x, 2 * Math.atan(Math.exp(y)) - HALF], false, 84.8);
+            case 'lambert': {
+                if (!(Math.abs(p1 + p2) > 4 * RAD && Math.abs(p1) < 1.5 && Math.abs(p2) < 1.5)) return null; // presque symétrique autour de l'équateur : la Lambert azimutale
                 const tn = p => Math.tan(Math.PI / 4 + p / 2), nn = Math.abs(p1 - p2) < 1e-6 ? Math.sin(p1) : Math.log(Math.cos(p1) / Math.cos(p2)) / Math.log(tn(p2) / tn(p1));
                 const F = Math.cos(p1) * Math.pow(tn(p1), nn) / nn, rho = p => F / Math.pow(tn(clamp(p, -1.5, 1.5)), nn), rho0 = rho(phi0);
-                return {f: (l, p) => { const r = rho(p), t = nn * wrap(l - lam0); return [r * Math.sin(t), rho0 - r * Math.cos(t)]; },
-                    inv: (x, y) => { const dy = rho0 - y, r = Math.sign(nn) * Math.sqrt(x * x + dy * dy), t = Math.atan2(nn < 0 ? -x : x, nn < 0 ? -dy : dy); return [lam0 + t / nn, 2 * Math.atan(Math.pow(F / r, 1 / nn)) - Math.PI / 2]; }};
+                return R((l, p) => { const r = rho(p), t = nn * l; return [r * Math.sin(t), rho0 - r * Math.cos(t)]; },
+                    (x, y) => { const dy = rho0 - y, r = Math.sign(nn) * Math.sqrt(x * x + dy * dy), t = Math.atan2(nn < 0 ? -x : x, nn < 0 ? -dy : dy); return [t / nn, 2 * Math.atan(Math.pow(F / r, 1 / nn)) - HALF]; }, false, 85);
+            }
+            case 'lambert93': return R((l, p) => { const g = L93.n * l, Rr = L93.C * Math.exp(-L93.n * isoLat(clamp(p, -1.55, 1.55))); return [Rr * Math.sin(g) / L93.A, (L93.Ys - Rr * Math.cos(g)) / L93.A]; },
+                (x, y) => { const q = lambert93inv(x * L93.A + L93.Xs, y * L93.A); return [q[0] * RAD - L93.l0, q[1] * RAD]; }, false, 85);
+            case 'albers': {
+                const nn = (Math.sin(p1) + Math.sin(p2)) / 2;
+                if (Math.abs(nn) < 1e-3) return R((l, p) => [l, Math.sin(p)], (x, y) => (Math.abs(y) > 1 + 1e-9 ? NAN2() : [x, asinC(y)]));
+                const C = Math.cos(p1) ** 2 + 2 * nn * Math.sin(p1), rho = p => Math.sqrt(Math.max(0, C - 2 * nn * Math.sin(p))) / nn, r0 = rho(phi0);
+                return R((l, p) => { const r = rho(p), t = nn * l; return [r * Math.sin(t), r0 - r * Math.cos(t)]; },
+                    (x, y) => { const dy = r0 - y, r = Math.sign(nn) * Math.hypot(x, dy), t = Math.atan2(nn < 0 ? -x : x, nn < 0 ? -dy : dy), sp = (C - r * r * nn * nn) / (2 * nn); return Math.abs(sp) > 1 + 1e-9 ? NAN2() : [t / nn, asinC(sp)]; });
+            }
+            case 'conic': {
+                const nn = Math.abs(p1 - p2) < 1e-6 ? Math.sin(p1) : (Math.cos(p1) - Math.cos(p2)) / (p2 - p1);
+                if (Math.abs(nn) < 1e-3) return R((l, p) => [l, p], (x, y) => [x, y]);
+                const G = Math.cos(p1) / nn + p1, r0 = G - phi0;
+                return R((l, p) => { const r = G - p, t = nn * l; return [r * Math.sin(t), r0 - r * Math.cos(t)]; },
+                    (x, y) => { const dy = r0 - y, r = Math.sign(nn) * Math.hypot(x, dy), t = Math.atan2(nn < 0 ? -x : x, nn < 0 ? -dy : dy), p = G - r; return Math.abs(p) > HALF + 1e-9 ? NAN2() : [t / nn, p]; });
+            }
+            case 'polyconic': { const f = (l, p) => { if (Math.abs(p) < 1e-10) return [l, -phi0]; const E = l * Math.sin(p), ct = 1 / Math.tan(p); return [ct * Math.sin(E), p - phi0 + ct * (1 - Math.cos(E))]; };
+                return R(f, newtonInv(f, (x, y) => [x / Math.max(.2, Math.cos(clamp(y + phi0, -1.4, 1.4))), y + phi0]), false, 89); }
+            case 'bonne': {
+                const b1 = Math.abs(phi0) < 1e-3 ? 0 : phi0;
+                if (!b1) return R((l, p) => [l * Math.cos(p), p], (x, y) => (Math.abs(y) > HALF + 1e-9 ? NAN2() : [Math.cos(y) < 1e-12 ? 0 : x / Math.cos(y), y]));
+                const c1 = Math.cos(b1) / Math.sin(b1), sg = Math.sign(b1);
+                return R((l, p) => { const r = c1 + b1 - p, E = Math.abs(r) < 1e-12 ? 0 : l * Math.cos(p) / r; return [r * Math.sin(E), c1 - r * Math.cos(E)]; },
+                    (x, y) => { const r = sg * Math.hypot(x, c1 - y), p = c1 + b1 - r; if (Math.abs(p) > HALF + 1e-9) return NAN2(); const cp = Math.cos(p); return [cp < 1e-12 ? 0 : r * Math.atan2(sg * x, sg * (c1 - y)) / cp, p]; });
             }
         }
+        return null;
+    }
+    /** un contour coupé à la ligne opposée au centre (λ' = ±180°) : chaque morceau refermé le long de cette ligne (ou par le pôle) */
+    function seamCut(r, L0, rf, maxLat) {
+        const n = r.length >> 1; if (n < 3) return null;
+        const L = new Float64Array(n + 1), P = new Float64Array(n + 1);
+        let v = ((r[0] - L0 + 180) % 360 + 360) % 360 - 180, lo = v, hi = v; L[0] = v; P[0] = r[1];
+        for (let i = 1; i < n; i++) { let d = r[2 * i] - r[2 * i - 2]; if (d > 180) d -= 360; else if (d < -180) d += 360; v += d; L[i] = v; P[i] = r[2 * i + 1]; if (v < lo) lo = v; if (v > hi) hi = v; }
+        if (lo >= -180 && hi <= 180) return null; // rien à couper : le tracé rapide
+        let d = r[0] - r[2 * n - 2]; if (d > 180) d -= 360; else if (d < -180) d += 360;
+        L[n] = L[n - 1] + d; P[n] = r[1]; const W = Math.round((L[n] - L[0]) / 360);
+        const cp = i => Math.floor((L[i] + 180) / 360);
+        // une arête i → i+1 (le point n = le point 0 décalé de W tours)
+        let j0 = -1; for (let i = 0; i < n; i++) if (cp(i) !== cp(i + 1)) { j0 = i; break; }
+        if (j0 < 0) return null;
+        const runs = []; let cur = null;
+        const cross = (i, side) => { // la coupure franchie sur l'arête i → i+1 : fin d'un morceau, début d'un autre
+            const kA = cp(i), kB = cp(i + 1), B = side > 0 ? 180 + 360 * kA : -180 + 360 * kA, t = (B - L[i]) / ((L[i + 1] - L[i]) || 1), ph = P[i] + clamp(t, 0, 1) * (P[i + 1] - P[i]);
+            if (cur) { cur.pts.push(side * 180, ph); cur.end = side; cur.endP = ph; runs.push(cur); }
+            cur = {k: kB, start: -side, startP: ph, pts: [-side * 180, ph]};
+        };
+        for (let s = 0; s <= n; s++) { // de la première coupure jusqu'à elle, une fois le tour fait (le dernier début de morceau est laissé)
+            const i = (j0 + s) % n;
+            if (s > 0) cur.pts.push(L[i] - 360 * cp(i), P[i]);
+            if (cp(i) !== cp(i + 1)) cross(i, cp(i + 1) > cp(i) ? 1 : -1);
+        }
+        // les morceaux d'une même copie, refermés le long de la coupure
+        const groups = new Map(); runs.forEach(u => { const g = W ? 0 : u.k; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(u); });
+        const mean = P.reduce((a, b) => a + b, 0) / (n + 1), pole = (mean < 0 ? -1 : 1) * Math.min(90, maxLat);
+        const along = (out, side, a, b) => { const st = Math.max(1, Math.ceil(Math.abs(b - a) / 2)); for (let i = 1; i < st; i++) out.push(side * 180, a + (b - a) * i / st); };
+        const join = (out, A, B) => {
+            if (A.end === B.start) { along(out, A.end, A.endP, B.startP); return; }
+            along(out, A.end, A.endP, pole); out.push(A.end * 180, pole); const st = 72; for (let i = 1; i < st; i++) out.push(A.end * 180 + (B.start - A.end) * 180 * i / st, pole); out.push(B.start * 180, pole); along(out, B.start, pole, B.startP);
+        };
+        const pieces = [];
+        groups.forEach(list => {
+            const out = [];
+            list.forEach((u, i) => { for (let j = 0; j < u.pts.length; j++) out.push(u.pts[j]); join(out, u, list[(i + 1) % list.length]); });
+            const xy = new Float64Array(out.length);
+            for (let j = 0; j < out.length; j += 2) { const q = rf(clamp(out[j], -180, 180) * RAD, clamp(out[j + 1], -maxLat, maxLat) * RAD); xy[j] = q[0]; xy[j + 1] = q[1]; }
+            pieces.push(xy);
+        });
+        return pieces;
+    }
+    function seamProj(R, lam0) {
+        const L0 = lam0 / RAD;
+        return {
+            f: (l, p) => R.f(wrap(l - lam0), p),
+            inv: (x, y) => { const q = R.inv(x, y); if (!q || !(Math.abs(q[0]) <= Math.PI + 1e-7) || !(Math.abs(q[1]) <= HALF + 1e-9)) return NAN2(); return [q[0] + lam0, q[1]]; },
+            cut: r => seamCut(r, L0, R.f, R.maxLat),
+            crosses: (a, b) => { const sm = L0 + 180; for (let m = -2; m <= 2; m++) { const x = sm + 360 * m; if (x > Math.min(a, b) + 1e-9 && x < Math.max(a, b) - 1e-9) return true; } return false; },
+            outline: R.world ? () => { const o = []; for (let p = -90; p <= 90; p += 2) o.push(R.f(Math.PI, clamp(p, -R.maxLat, R.maxLat) * RAD)); for (let p = 90; p >= -90; p -= 2) o.push(R.f(-Math.PI, clamp(p, -R.maxLat, R.maxLat) * RAD)); return o; } : null,
+        };
+    }
+
+    /* ── les projections « en 3D » : le point tourné (X vers le centre, Y vers l'est, Z vers le nord), puis f3(X, Y, Z) ── */
+    function solidRaw(kind) {
+        const cap = deg => [[1, 0, 0, Math.cos(deg * RAD)]];
+        const band = [[0, -1, 0, -Math.sin(80 * RAD)], [0, 1, 0, -Math.sin(80 * RAD)], [1, 0, 0, 0]];
+        const az = (cF, planes) => ({planes, globe: true, f3: (X, Y, Z) => { const s = Math.hypot(Y, Z); if (s < 1e-15) return [0, 0]; const k = cF.k(X, s); return [k * Y, k * Z]; },
+            inv3: (x, y) => { const r = Math.hypot(x, y); if (r < 1e-15) return [1, 0, 0]; const c = cF.c(r); if (!Number.isFinite(c)) return null; const sc = Math.sin(c); return [Math.cos(c), sc * x / r, sc * y / r]; }});
+        switch (kind) {
+            case 'ortho': return az({k: () => 1, c: r => (r > 1 + 1e-12 ? NaN : Math.asin(Math.min(1, r)))}, cap(90));
+            case 'stereo': return az({k: X => 2 / (1 + X), c: r => 2 * Math.atan(r / 2)}, cap(120));
+            case 'azeq': return az({k: (X, s) => Math.atan2(s, X) / s, c: r => (r > Math.PI ? NaN : r)}, cap(175));
+            case 'gnomonic': return az({k: X => 1 / X, c: r => Math.atan(r)}, cap(65));
+            case 'perspective': { const PP = 2; return az({k: X => (PP - 1) / (PP - X), c: r => { const q = 1 - r * r * (PP + 1) / (PP - 1); if (q < -1e-12) return NaN; return Math.asin(Math.min(1, (PP - Math.sqrt(Math.max(0, q))) / ((PP - 1) / r + r / (PP - 1)))); }}, [[1, 0, 0, 1 / PP]]); }
+            case 'tmerc': return {planes: band, frame0: true, f3: (X, Y, Z) => [Math.atanh(clamp(Y, -1 + 1e-15, 1 - 1e-15)), Math.atan2(Z, X)],
+                inv3: (x, y) => { const Y = Math.tanh(x), c = Math.sqrt(Math.max(0, 1 - Y * Y)); return [c * Math.cos(y), Y, c * Math.sin(y)]; }};
+            case 'cassini': return {planes: band, frame0: true, f3: (X, Y, Z) => [asinC(Y), Math.atan2(Z, X)],
+                inv3: (x, y) => { if (Math.abs(x) > HALF) return null; const c = Math.cos(x); return [c * Math.cos(y), Math.sin(x), c * Math.sin(y)]; }};
+        }
+        return null;
+    }
+    /** un contour gardé dans un demi-espace a·v ≥ d (Sutherland-Hodgman sur la sphère) ; les sorties sont refermées par un arc
+     *  du bord, parcouru dans le sens où le contour a tourné dehors (un grand pays à cheval sur le bord reste juste) */
+    function clipHalf(poly, q) {
+        const [a0, a1, a2, d] = q, sv = v => a0 * v[0] + a1 * v[1] + a2 * v[2] - d, m = poly.length;
+        let st = -1; for (let i = 0; i < m; i++) if (sv(poly[i]) >= 0) { st = i; break; }
+        if (st < 0) return [];
+        // deux axes du plan du bord (pour l'angle autour de l'axe a)
+        const tmp = Math.abs(a0) < .9 ? [1, 0, 0] : [0, 1, 0];
+        let u = [tmp[1] * a2 - tmp[2] * a1, tmp[2] * a0 - tmp[0] * a2, tmp[0] * a1 - tmp[1] * a0]; const un = Math.hypot(...u); u = u.map(c => c / un);
+        const w = [a1 * u[2] - a2 * u[1], a2 * u[0] - a0 * u[2], a0 * u[1] - a1 * u[0]];
+        const ang = v => Math.atan2(v[0] * w[0] + v[1] * w[1] + v[2] * w[2], v[0] * u[0] + v[1] * u[1] + v[2] * u[2]);
+        const nrm = x => { while (x > Math.PI) x -= 2 * Math.PI; while (x <= -Math.PI) x += 2 * Math.PI; return x; };
+        const hit = (P, Q) => { let lo = 0, hi = 1; const sP = sv(P); for (let i = 0; i < 40; i++) { const t = (lo + hi) / 2, V = [P[0] + t * (Q[0] - P[0]), P[1] + t * (Q[1] - P[1]), P[2] + t * (Q[2] - P[2])], l = Math.hypot(...V), s = (a0 * V[0] + a1 * V[1] + a2 * V[2]) / l - d; if ((s >= 0) === (sP >= 0)) lo = t; else hi = t; }
+            const t = (lo + hi) / 2, V = [P[0] + t * (Q[0] - P[0]), P[1] + t * (Q[1] - P[1]), P[2] + t * (Q[2] - P[2])], l = Math.hypot(...V); return [V[0] / l, V[1] / l, V[2] / l]; };
+        const rho = Math.sqrt(Math.max(0, 1 - d * d)), c0 = [d * a0, d * a1, d * a2];
+        const out = [poly[st]]; let exitV = null, acc = 0, last = 0;
+        for (let j = 1; j <= m; j++) {
+            const P = poly[(st + j - 1) % m], Q = poly[(st + j) % m], sp = sv(P), sq = sv(Q), endQ = j === m;
+            if (sp >= 0 && sq >= 0) { if (!endQ) out.push(Q); }
+            else if (sp >= 0) { const I = hit(P, Q); out.push(I); exitV = I; acc = 0; last = ang(I); const aq = ang(Q); acc += nrm(aq - last); last = aq; }
+            else if (sq < 0) { const aq = ang(Q); acc += nrm(aq - last); last = aq; }
+            else {
+                const I = hit(P, Q), ai = ang(I); acc += nrm(ai - last);
+                const th0 = ang(exitV), N = Math.ceil(Math.abs(acc) / (3 * RAD));
+                for (let i = 1; i < N; i++) { const th = th0 + acc * i / N, c = Math.cos(th), s = Math.sin(th); out.push([c0[0] + rho * (c * u[0] + s * w[0]), c0[1] + rho * (c * u[1] + s * w[1]), c0[2] + rho * (c * u[2] + s * w[2])]); }
+                out.push(I); if (!endQ) out.push(Q);
+            }
+        }
+        return out;
+    }
+    function solidProj(R, lam0, phiF, rot) {
+        const sF = Math.sin(phiF), cF = Math.cos(phiF), cr = Math.cos(rot), sr = Math.sin(rot), PL = R.planes;
+        const vis = (X, Y, Z) => { for (let i = 0; i < PL.length; i++) { const q = PL[i]; if (q[0] * X + q[1] * Y + q[2] * Z < q[3] - 1e-12) return false; } return true; };
+        const turn = xy => (rot ? [xy[0] * cr - xy[1] * sr, xy[0] * sr + xy[1] * cr] : xy);
+        const vec = (l, p) => { const dl = l - lam0, cp = Math.cos(p), sp = Math.sin(p), cl = Math.cos(dl); return [sF * sp + cF * cp * cl, cp * Math.sin(dl), cF * sp - sF * cp * cl]; };
+        const f = (l, p) => { const v = vec(l, p); return vis(v[0], v[1], v[2]) ? turn(R.f3(v[0], v[1], v[2])) : NAN2(); };
+        return {f, globe: !!R.globe,
+            inv: (x, y) => { if (rot) { const a = x * cr + y * sr, b = -x * sr + y * cr; x = a; y = b; } const v = R.inv3(x, y); if (!v || !vis(v[0], v[1], v[2])) return NAN2(); return [lam0 + Math.atan2(v[1], v[0] * cF - v[2] * sF), asinC(v[0] * sF + v[2] * cF)]; },
+            cut: r => {
+                const n = r.length >> 1; if (n < 3) return null; const poly = new Array(n); let inside = 0;
+                for (let i = 0; i < n; i++) { const v = vec(r[2 * i] * RAD, r[2 * i + 1] * RAD); poly[i] = v; if (vis(v[0], v[1], v[2])) inside++; }
+                if (inside === n) return null; if (!inside) return [];
+                let pp = poly; for (const q of PL) { pp = clipHalf(pp, q); if (pp.length < 3) return []; }
+                const xy = new Float64Array(pp.length * 2); pp.forEach((v, i) => { const q = turn(R.f3(v[0], v[1], v[2])); xy[2 * i] = q[0]; xy[2 * i + 1] = q[1]; });
+                return [xy];
+            },
+            outline: R.globe ? () => { const q = PL[0], d = q[3], rr = Math.sqrt(Math.max(0, 1 - d * d)), o = []; for (let i = 0; i <= 120; i++) { const t = i / 120 * 2 * Math.PI; o.push(turn(R.f3(d, rr * Math.cos(t), rr * Math.sin(t)))); } return o; } : null,
+        };
+    }
+    /** la projection d'un réglage : « kind » (texte) ou {kind, lon, lat, rot} (centre en degrés, rotation du globe en degrés) */
+    function makeProj(spec, view) {
+        const P = spec && typeof spec === 'object' ? spec : {kind: spec}, kind = String(P.kind || 'laea');
+        const [w, s, e, n] = view;
+        let lam0 = ((w + e) / 2) * RAD, phi0 = clamp((s + n) / 2, -89, 89) * RAD;
+        if (Number.isFinite(P.lon)) lam0 = wrap(clamp(P.lon, -180, 180) * RAD);
+        if (Number.isFinite(P.lat)) phi0 = clamp(P.lat, -89.9, 89.9) * RAD;
+        if (kind === 'lambert93') lam0 = L93.l0;
+        const rc = cutRaw(kind, view, phi0);
+        if (rc) return seamProj(rc, lam0);
+        const r3 = solidRaw(kind);
+        if (r3) return solidProj(r3, lam0, r3.frame0 ? 0 : phi0, GLOBE.has(kind) && Number.isFinite(P.rot) ? clamp(P.rot, -180, 180) * RAD : 0);
         // Lambert azimutale équivalente, centrée sur le cadrage (comme la projection officielle européenne ETRS89-LAEA)
         const sp0 = Math.sin(phi0), cp0 = Math.cos(phi0);
         return {
@@ -217,27 +504,54 @@
     }
     // un pays très large loin de l'équateur (Russie) : Lambert conique ; le monde : Equal Earth ; sinon Lambert azimutale
     const autoProj = view => view[2] - view[0] > 100 && view[3] - view[1] < 50 && Math.min(Math.abs(view[1]), Math.abs(view[3])) > 30 ? 'lambert' : (view[2] - view[0] > 100 || view[3] - view[1] > 80) ? 'equalearth' : 'laea';
+    const optNum = v => { if (v === '' || v == null) return NaN; const x = Number(String(v).replace(',', '.').trim()); return Number.isFinite(x) ? x : NaN; };
+    /** 🧭 la projection d'une carte (spec.o) : proj (une clé connue, sinon automatique), centre (projCentre = place | values :
+     *  projLon, projLat), rotation du globe (projRot). Sans réglage : la même chose qu'avant (un texte, autoProj). */
+    function projOf(o, view) {
+        o = o || {};
+        const chosen = PROJ_KEYS.has(o.proj), kind = chosen ? o.proj : autoProj(view);
+        const ctr = o.projCentre === 'place' || o.projCentre === 'values';
+        const lon = ctr ? optNum(o.projLon) : NaN, lat = ctr ? optNum(o.projLat) : NaN, rot = GLOBE.has(kind) ? optNum(o.projRot) : NaN;
+        const okLon = Number.isFinite(lon) && Math.abs(lon) <= 180, okLat = Number.isFinite(lat) && Math.abs(lat) <= 90, okRot = Number.isFinite(rot) && rot !== 0;
+        if (!chosen && !okLon && !okLat && !okRot) return kind;
+        return {kind, lon: okLon ? lon : NaN, lat: okLat ? lat : NaN, rot: okRot ? clamp(rot, -180, 180) : NaN, explicit: chosen};
+    }
+    /** le menu des projections, rangé en groupes (textes traduits ici : le menu en groupes n'est pas traduit par la page) */
+    const projChoices = () => [[i18n('Automatique'), [['', i18n('Automatique (selon la carte)')]]], ...PROJ_GROUPS.map((g, i) => [i18n(g), PROJS.filter(p => p[2] === i).map(p => [p[0], i18n(p[1])])])];
     /** projection ajustée à une boîte de w × h pixels (le cadrage tient en entier, centré) */
-    function fitProj(kind, view, w, hMax, hAuto) {
-        const P = makeProj(kind, view), pts = [];
+    function fitProj(spec, view, w, hMax, hAuto) {
+        const S = spec && typeof spec === 'object' ? spec : {kind: spec}, P = makeProj(S, view), pts = [], kind = String(S.kind || 'laea');
+        const params = [S.lon, S.lat, S.rot].some(Number.isFinite) ? `@${[S.lon, S.lat, S.rot].map(v => (Number.isFinite(v) ? Math.round(v * 1e4) / 1e4 : '')).join(',')}` : '';
         for (let i = 0; i <= 24; i++) { const lo = view[0] + (view[2] - view[0]) * i / 24, la = view[1] + (view[3] - view[1]) * i / 24; pts.push([lo, view[1]], [lo, view[3]], [view[0], la], [view[2], la], [lo, (view[1] + view[3]) / 2]); }
-        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-        pts.forEach(([lo, la]) => { const [x, y] = P.f(lo * RAD, la * RAD); if (!Number.isFinite(x) || !Number.isFinite(y)) return; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, hidden = 0;
+        const add = (x, y) => { if (!Number.isFinite(x) || !Number.isFinite(y)) { hidden++; return; } x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); };
+        pts.forEach(([lo, la]) => { const [x, y] = P.f(lo * RAD, la * RAD); add(x, y); });
+        // un globe dont une part du cadrage est cachée : le disque entier (sinon on ne verrait qu'un morceau)
+        if (hidden && P.outline) P.outline().forEach(q => add(q[0], q[1]));
+        if (!Number.isFinite(x0)) { x0 = -1; x1 = 1; y0 = -1; y1 = 1; }
         const bw = Math.max(1e-9, x1 - x0), bh = Math.max(1e-9, y1 - y0);
         const h = hAuto ? clamp(w * bh / bw, w * .3, Math.min(hMax, w * 1.6)) : hMax;
         const k = Math.min(w / bw, h / bh), ox = (w - bw * k) / 2, oy = (h - bh * k) / 2;
         const fq = P.fq || ((l, p, o) => { const r = P.f(l, p); o[0] = r[0]; o[1] = r[1]; });
-        return {h, k, kind, view,
+        const scr = a => { const o = new Float64Array(a.length); for (let i = 0; i < a.length; i += 2) { o[i] = ox + (a[i] - x0) * k; o[i + 1] = oy + (y1 - a[i + 1]) * k; } return o; };
+        const pathOf = list => list.length ? 'M' + list.map(q => `${r1(ox + (q[0] - x0) * k)} ${r1(oy + (y1 - q[1]) * k)}`).join('L') + 'Z' : '';
+        return {h, k, kind: kind + params, proj: kind, view, explicit: !!S.explicit, globe: !!P.globe,
             p: (lo, la) => { const [x, y] = P.f(lo * RAD, la * RAD); return [ox + (x - x0) * k, oy + (y1 - y) * k]; },
             q: (lo, la) => { fq(lo * RAD, la * RAD, PQ); PQ[0] = ox + (PQ[0] - x0) * k; PQ[1] = oy + (y1 - PQ[1]) * k; }, // résultat dans PQ
-            inv: (px, py) => { const [l, p] = P.inv((px - ox) / k + x0, y1 - (py - oy) / k); return [clamp(l / RAD, -540, 540), clamp(p / RAD, -90, 90)]; }};
+            inv: (px, py) => { const [l, p] = P.inv((px - ox) / k + x0, y1 - (py - oy) / k); if (!Number.isFinite(l) || !Number.isFinite(p)) return [NaN, NaN]; return [clamp(l / RAD, -540, 540), clamp(p / RAD, -90, 90)]; },
+            // un contour à couper (ligne opposée au centre, bord du globe) : ses morceaux, en pixels ; null = rien à couper
+            cut: P.cut ? r => { const pcs = P.cut(r); return pcs === null ? null : pcs.map(scr); } : null,
+            crosses: P.crosses || null,
+            outline: P.outline ? () => pathOf(P.outline()) : null};
     }
 
     /* ── les tracés en SVG (mémoire des derniers dessins : les mêmes zones ne sont pas recalculées) ── */
     const pathMem = new Map(), PQ = new Float64Array(2);
     function zonePath(z, pr, w, h, cull = true) {
-        let d = ''; const jump = Math.max(w, h) * .55;
+        let d = ''; const jump = Math.max(w, h) * .55, cut = pr.cut;
         for (const poly of z.polys) for (const r of poly) {
+            // 🧭 une projection qui coupe (ligne opposée au centre, face cachée du globe) : les morceaux déjà coupés, en pixels
+            if (cut) { const pcs = cut(r); if (pcs) { for (const a of pcs) d += piecePath(a, w, h, cull); continue; } }
             let s = '', n = 0, lx = NaN, ly = NaN, bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity, off = 0, plo = NaN;
             for (let i = 0; i < r.length; i += 2) {
                 // un contour qui passe la ligne des 180° (Russie, Fidji…) : longitudes suivies d'un seul tenant (190° au lieu de -170°)
@@ -253,6 +567,19 @@
             d += s + 'Z';
         }
         return d;
+    }
+    /** un morceau de contour déjà en pixels [x, y, x, y…] → « M…L…Z » (mêmes arrondis que zonePath) */
+    function piecePath(a, w, h, cull) {
+        let s = '', n = 0, lx = NaN, ly = NaN, bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
+        for (let i = 0; i < a.length; i += 2) {
+            const x = a[i], y = a[i + 1]; if (!isF(x) || !isF(y)) continue;
+            if (n && mabs(x - lx) < .5 && mabs(y - ly) < .5 && i < a.length - 2) continue;
+            s += (n ? 'L' : 'M') + mround(x * 10) / 10 + ' ' + mround(y * 10) / 10; n++; lx = x; ly = y;
+            if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y;
+        }
+        if (n < 3 || (bx1 - bx0 < .4 && by1 - by0 < .4)) return '';
+        if (cull && (bx1 < -20 || by1 < -20 || bx0 > w + 20 || by0 > h + 20)) return '';
+        return s + 'Z';
     }
     function pathsOf(base, pr, w, h, key) {
         const k = `${base.id}|${key}`; let m = pathMem.get(k);
@@ -304,7 +631,8 @@
         const o = spec.o || {}, key = `${pr.kind}|${pr.view.join(',')}|${Math.round(w)}x${Math.round(h)}`;
         let line = color(o.borderColor, '#ffffff'); const lw = clamp(num(o.borderWidth) || (base.communes ? .2 : .8), .1, 6); // communes : traits fins
         let svg = `<defs><clipPath id="${uid}c"><rect width="${r1(w)}" height="${r1(h)}"/></clipPath></defs><g clip-path="url(#${uid}c)">`;
-        const oldBg = () => (o.sea !== false ? `<rect width="${r1(w)}" height="${r1(h)}" fill="${color(o.seaColor, SEA)}"/>` : '') + (ctx ? `<path d="${pathsOf(ctx, pr, w, h, key).join('')}" fill="${color(o.landColor, LAND)}" stroke="${LAND_LINE}" stroke-width=".6" stroke-linejoin="round"/>` : '');
+        const rim = pr.explicit && pr.outline ? pr.outline() : ''; // 🧭 une projection choisie : la mer dans le bord de la Terre (ellipse, cercle du globe)
+        const oldBg = () => (o.sea !== false ? (rim ? `<path d="${rim}" fill="${color(o.seaColor, SEA)}"/>` : `<rect width="${r1(w)}" height="${r1(h)}" fill="${color(o.seaColor, SEA)}"/>`) : '') + (ctx ? `<path d="${pathsOf(ctx, pr, w, h, key).join('')}" fill="${color(o.landColor, LAND)}" stroke="${LAND_LINE}" stroke-width=".6" stroke-linejoin="round"/>` : '');
         // 🗺 le fond choisi dans ⚙️ Personnaliser (aucun, couleur, frontières seules, tuiles de l'app, opacité, filtre) : heritage-diagram-fond-carte.js
         let bgx = null; try { bgx = ext.diagramFondCarte?.under(o, ctx ? () => pathsOf(ctx, pr, w, h, key) : null, pr, w, h, uid, oldBg) || null; } catch (e) { console.error(e); }
         if (bgx) { svg += bgx.svg; line = bgx.line(line); } else svg += oldBg();
@@ -316,6 +644,7 @@
         // le trait est porté par le groupe (35 000 communes : des mégaoctets de moins à lire pour le navigateur)
         const titled = zones.filter(x => x.f.title);
         if (titled.length) svg += `<g stroke="${line}" stroke-width="${lw}" stroke-linejoin="round">${titled.map(x => `<path class="dgm-z" d="${x.d}" fill="${x.f.fill}"><title>${esc(x.f.title)}</title></path>`).join('')}</g>`;
+        if (rim) svg += `<path d="${rim}" fill="none" stroke="#8a96a3" stroke-width=".8" data-map-rim="1"/>`;
         if (base.communes && o.parentLines !== false) { const d = linesPath(base, pr, w, h, key, !!pr.allOutre); if (d) svg += `<path d="${d}" fill="none" stroke="${PARENT_LINE}" stroke-opacity=".7" stroke-width="${r2(clamp(lw * 4 * Math.sqrt(Math.min(1, w / 900)), .4, 3))}" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>`; }
         svg += '</g>';
         return {svg, zones};
@@ -323,11 +652,13 @@
     /** les limites des départements (provinces, cantons), par-dessus les communes */
     function linesPath(base, pr, w, h, key, outre, filter = null) {
         const k = `${base.id}|L|${key}|${outre ? 1 : 0}`; let d = filter ? null : pathMem.get(k); if (d !== undefined && d !== null) return d;
-        const v = pr.view, mx = (v[2] - v[0]) * .05, my = (v[3] - v[1]) * .05; d = '';
+        const v = pr.view, mx = (v[2] - v[0]) * .05, my = (v[3] - v[1]) * .05, brk = !!pr.cut, jump = Math.max(w, h) * .55; d = '';
         for (const ln of base.lines) {
             if ((ln.outre && !outre) || ln.bbox[2] < v[0] - mx || ln.bbox[0] > v[2] + mx || ln.bbox[3] < v[1] - my || ln.bbox[1] > v[3] + my || (filter && !filter(ln))) continue;
             const a = ln.a; let s = '', n = 0, lx = NaN, ly = NaN;
-            for (let i = 0; i < a.length; i += 2) { pr.q(a[i], a[i + 1]); const x = PQ[0], y = PQ[1]; if (!isF(x) || !isF(y)) continue; if (n && mabs(x - lx) < .5 && mabs(y - ly) < .5 && i < a.length - 2) continue; s += (n ? 'L' : 'M') + mround(x * 10) / 10 + ' ' + mround(y * 10) / 10; n++; lx = x; ly = y; }
+            for (let i = 0; i < a.length; i += 2) { pr.q(a[i], a[i + 1]); const x = PQ[0], y = PQ[1];
+                if (brk && (!isF(x) || !isF(y) || (n && mabs(x - lx) > jump))) { if (n > 1) d += s; s = ''; n = 0; if (!isF(x) || !isF(y)) continue; } // 🧭 face cachée, ligne opposée au centre : le trait reprend plus loin
+                if (!isF(x) || !isF(y)) continue; if (n && mabs(x - lx) < .5 && mabs(y - ly) < .5 && i < a.length - 2) continue; s += (n ? 'L' : 'M') + mround(x * 10) / 10 + ' ' + mround(y * 10) / 10; n++; lx = x; ly = y; }
             if (n > 1) d += s;
         }
         if (!filter) { pathMem.set(k, d); if (pathMem.size > 16) pathMem.delete(pathMem.keys().next().value); }
@@ -526,7 +857,7 @@
         const base = loaded(baseId), ctx = ctxId ? loaded(ctxId) : null, uid = 'dgm' + (++uidSeq);
         const legPos = o.legend === 'none' ? 'none' : o.legend === 'right' ? 'right' : 'bottom';
         const legW = legPos === 'right' ? clamp(W * .24, 110, 220) : 0, w = W - legW - (legW ? fs : 0);
-        const pr = fitProj(o.proj && o.proj !== 'auto' ? o.proj : autoProj(view), view, w, clamp(num(o.height) || 2400, 120, 3000), !num(o.height));
+        const pr = fitProj(projOf(o, view), view, w, clamp(num(o.height) || 2400, 120, 3000), !num(o.height));
         const h = pr.h, unit = o.unit ? ' ' + String(o.unit).slice(0, 30) : '', series = String(spec.series?.[0]?.name || '').slice(0, 60);
         const {byZone, missing} = joinRows(spec, base);
         const vals = [...byZone.values()].filter(e => e.has).map(e => e.v), sc = vals.length ? scaleOf(vals, o) : null, noData = color(o.noData, '#e4e4e7');
@@ -637,7 +968,7 @@
         if (!o.frame && o.fit !== false && list.length) { const lo = list.map(p => p.lon), la = list.map(p => p.lat), x0 = Math.min(...lo), x1 = Math.max(...lo), y0 = Math.min(...la), y1 = Math.max(...la), mx = Math.max(.04, (x1 - x0) * .12), my = Math.max(.03, (y1 - y0) * .12); auto = [x0 - mx, y0 - my, x1 + mx, y1 + my]; }
         const view = viewOf(o, auto || MAPS.fr.view);
         const legPos = o.legend === 'none' ? 'none' : 'bottom', w = W;
-        const pr = fitProj(o.proj && o.proj !== 'auto' ? o.proj : autoProj(view), view, w, clamp(num(o.height) || 2400, 120, 3000), !num(o.height)), h = pr.h; pr.allOutre = true;
+        const pr = fitProj(projOf(o, view), view, w, clamp(num(o.height) || 2400, 120, 3000), !num(o.height)), h = pr.h; pr.allOutre = true;
         const ctx = loaded('monde-50m'), B = drawBase({...spec, o: {...o, borderColor: o.borderColor || '#ffffff'}}, deps, ctx, pr, w, h, () => ({fill: color(o.noData, '#e4e4e7'), title: ''}), uid);
         const pts = list.map(p => { const [x, y] = pr.p(p.lon, p.lat); return {...p, x, y}; }).filter(p => isF(p.x) && isF(p.y) && p.x > -w && p.x < 2 * w && p.y > -h && p.y < 2 * h);
         const cells = voronoi(pts, w, h), vals = pts.filter(p => p.has).map(p => p.v), sc = vals.length ? scaleOf(vals, o) : null, noData = color(o.noData, '#e4e4e7');
@@ -726,7 +1057,7 @@
         const baseId = baseIdOf(o, view), ctxId = ctxIdOf(o, baseId, view);
         const wait = needBases(spec, W, [baseId, ctxId]); if (wait) return wait;
         const base = loaded(baseId), ctx = ctxId ? loaded(ctxId) : null, uid = 'dgm' + (++uidSeq);
-        const w = W, pr = fitProj(o.proj && o.proj !== 'auto' ? o.proj : autoProj(view), view, w, clamp(num(o.height) || 2400, 120, 3000), !num(o.height)), h = pr.h;
+        const w = W, pr = fitProj(projOf(o, view), view, w, clamp(num(o.height) || 2400, 120, 3000), !num(o.height)), h = pr.h;
         pr.allOutre = true;
         const zoneFill = color(o.zoneColor, LAND), B = drawBase({...spec, o: {...o, borderColor: o.borderColor || '#cfcabe'}}, base, ctx, pr, w, h, () => ({fill: zoneFill, title: ''}), uid);
         let svg = `<g data-geo-map="${uid}">${B.svg}<g clip-path="url(#${uid}c)">`;
@@ -796,7 +1127,7 @@
         const wait = needBases(spec, W, [baseId, ctxId]); if (wait) return wait;
         const base = loaded(baseId), ctx = ctxId ? loaded(ctxId) : null, uid = 'dgm' + (++uidSeq);
         const F = baseId === baseId0 ? B0 : bubblesOf(spec, bases, base);
-        const w = W, pr = fitProj(o.proj && o.proj !== 'auto' ? o.proj : autoProj(view), view, w, clamp(num(o.height) || 2400, 120, 3000), !num(o.height)), h = pr.h; pr.allOutre = true;
+        const w = W, pr = fitProj(projOf(o, view), view, w, clamp(num(o.height) || 2400, 120, 3000), !num(o.height)), h = pr.h; pr.allOutre = true;
         const zoneFill = color(o.zoneColor, LAND), Bd = drawBase({...spec, o: {...o, borderColor: o.borderColor || '#cfcabe'}}, base, ctx, pr, w, h, () => ({fill: zoneFill, title: ''}), uid);
         const max = Math.max(1, ...F.pts.map(p => p.v)), maxR = clamp(num(o.maxRadius) || Math.min(w, h) * .07, 3, 200), unit = String(o.unit || '').slice(0, 30), c0 = color(o.bubbleColor, '#e15759'), opa = clamp(num(o.opacity) || 60, 10, 100) / 100;
         const rad = v => Math.max(1.5, maxR * Math.sqrt(v / max));
@@ -853,7 +1184,7 @@
             ...(MAPS[k].zoneWord ? [['zone', `📍 Zoomer sur ${MAPS[k].zoneWord[0]}…`]] : []), ['custom', '✋ Mon cadrage (souris ou cadre tracé)']], when: s => mapOf(s.o || {}) === k})),
         ...Object.entries(MAPS).filter(([, m]) => m.zoneWord).map(([k, m]) => C('frameZone', `${m.zoneWord[1]} (nom ou numéro : ${m.zoneWord[3]})`, 'text', {when: s => mapOf(s.o || {}) === k && s.o?.frame === 'zone'})),
         C('view', 'Mon cadrage : ouest, sud, est, nord (degrés)', 'text', {when: s => s.o?.frame === 'custom'}),
-        C('proj', 'Projection', 'select', {choices: [['', 'Automatique'], ['equalearth', 'Equal Earth (monde, surfaces justes)'], ['robinson', 'Robinson (monde)'], ['laea', 'Lambert azimutale équivalente (Europe, pays)'], ['lambert', 'Lambert conique conforme'], ['mercator', 'Mercator']]}),
+        C('proj', 'Projection', 'select', {choices: [['', 'Automatique'], ...PROJS.map(p => [p[0], p[1]])], groups: projChoices}), // 🧭 rangées en groupes ; aussi dans ⚙️ Personnaliser → 🧭 Projection (heritage-diagram-projections.js)
         C('insets', 'Outre-mer en encarts', 'check', {def: true, when: s => mapOf(s.o || {}) === 'fr' && !s.o?.frame}),
         ...[['pc', l => l !== 'reg' && l !== 'par'], ['none', l => l === 'reg']].map(([def, ok]) => C('idf', 'Encart zoomé sur l’Île-de-France', 'select', {choices: [['none', 'Aucun'], ['pc', 'Paris et petite couronne'], ['idf', 'Toute l’Île-de-France']], def, when: s => mapOf(s.o || {}) === 'fr' && ok(levelOf(s.o || {})[0])})),
         ...Object.entries(MAPS).filter(([, m]) => m.zoneWord).map(([k, m]) => C('parentLines', `Limites ${m.zoneWord[2]} par-dessus les communes`, 'check', {def: true, when: s => mapOf(s.o || {}) === k && levelOf(s.o || {})[0] === 'com'})),
@@ -1085,9 +1416,10 @@
             if (!drag) return; const d = drag; drag = null; prev.querySelector('.dgm-rubber')?.remove();
             if (!d.moved) { d.g.el.style.transform = ''; return; }
             const [x, y] = pt(d.g, e), api2 = prev._dgmApi; if (!api2) return;
-            if (d.box) { const a = d.g.pr.inv(Math.min(x, d.x), Math.max(y, d.y)), b = d.g.pr.inv(Math.max(x, d.x), Math.min(y, d.y)); if (Math.abs(x - d.x) < 8 || Math.abs(y - d.y) < 8) return; setView(api2, [a[0], a[1], b[0], b[1]]);
+            if (d.box) { const a = d.g.pr.inv(Math.min(x, d.x), Math.max(y, d.y)), b = d.g.pr.inv(Math.max(x, d.x), Math.min(y, d.y)); if (Math.abs(x - d.x) < 8 || Math.abs(y - d.y) < 8 || ![...a, ...b].every(Number.isFinite)) return; setView(api2, [a[0], a[1], b[0], b[1]]);
                 prev._dgmBox = false; prev.parentElement?.querySelector('[data-dgm="box"]')?.classList.remove('is-active'); return; }
             const v = d.g.pr.view, c0 = d.g.pr.inv(d.g.w / 2, d.g.h / 2), c1 = d.g.pr.inv(d.g.w / 2 - (x - d.x), d.g.h / 2 - (y - d.y));
+            if (![...c0, ...c1].every(Number.isFinite)) { d.g.el.style.transform = ''; return; } // 🧭 hors de la Terre (bord du globe)
             setView(api2, [v[0] + c1[0] - c0[0], v[1] + c1[1] - c0[1], v[2] + c1[0] - c0[0], v[3] + c1[1] - c0[1]]);
         };
         prev.addEventListener('pointerup', end); prev.addEventListener('pointercancel', () => { if (drag) drag.g.el.style.transform = ''; drag = null; prev.querySelector('.dgm-rubber')?.remove(); });
@@ -1114,7 +1446,7 @@
     function geoOf(prev) { const el = prev.querySelector('[data-geo-map]'); const g = el && geoReg.get(el.getAttribute('data-geo-map')); const hit = el?.querySelector('[data-geo-hit]'); return g && hit ? {...g, el, hit} : null; }
     function zoomAt(prev, g, x, y, k) {
         const api = prev._dgmApi; if (!api) return;
-        const [lo, la] = g.pr.inv(x, y), v = g.pr.view;
+        const [lo, la] = g.pr.inv(x, y), v = g.pr.view; if (!Number.isFinite(lo) || !Number.isFinite(la)) { g.el.style.transform = ''; return; }
         setView(api, [lo - (lo - v[0]) / k, la - (la - v[1]) / k, lo + (v[2] - lo) / k, la + (v[3] - la) / k]);
     }
     function setView(api, v) {
@@ -1422,5 +1754,5 @@
     for (const [k, kind] of Object.entries(KINDS)) { if (!DR.KINDS[k]) DR.KINDS[k] = kind; }
     ext.diagramCartes = {MAPS, paysIndex, paysLevels, paysName, paysOf, fileOf, mapForPoints, paysList: () => (paysIdx ? paysIdx.map(x => [x.c, x.n, x.a || []]) : PAYS_SHORT.map(c => [c, PAYS_FR[c], []])), FRAMES_WORLD, FRAMES_FR, load, loaded, decode, makeProj, fitProj, matchZone, matchCommune, joinRows, zoneOfRow, zoneSuggest, rowStatus, rememberPick, zoneOfPlace, placeOf, flowsOf, breaksOf, scaleOf, resolve, parseLive, liveKey, inZone, idfOf, SRC_GROUPS, bubblesOf,
         // pour les cartes de heritage-diagram-cartes2.js (points, hexagones, cartogramme, carte qui raconte) : mêmes fonds, mêmes projections
-        mapOf, levelOf, viewOf, baseIdOf, ctxIdOf, needBases, drawBase, attrOf, autoProj, fitView, mapOpts, remember, afterDraw, fillZones, communeOfPlace, zoneAt, RAMPS, rampAt, SEA, LAND, FROM_APP};
+        mapOf, levelOf, viewOf, baseIdOf, ctxIdOf, needBases, drawBase, attrOf, autoProj, projOf, PROJS, PROJ_GROUPS, GLOBE, lambert93, lambert93inv, projChoices, fitView, mapOpts, remember, afterDraw, fillZones, communeOfPlace, zoneAt, RAMPS, rampAt, SEA, LAND, FROM_APP};
 })();
