@@ -94,7 +94,8 @@
         const waitTimer=setTimeout(()=>{if(token!==state.workspaceToken||state.module!=='carte')return;const st=$('#map-stage');if(st)st.classList.add('is-loading');else $('#workspace').innerHTML=UI().spinner?.(i18n('Chargement de la carte…'))||'';},250); // R10 : l'attente commune (C7)
         if(state.mapTag!=='all'&&!(state.bootstrap?.mapEventTags||[]).some(t=>t.gedcom_tag===state.mapTag))state.mapTag='all';const data=state.mapMode==='mine'?{points:[],total:0}:await api(isCemetery?'cemetery_map':'map',isCemetery?{}:{tag:state.mapTag,limit:20000,year_from:state.mapYearFrom||undefined,year_to:state.mapYearTo||undefined,gender:state.mapGender||undefined,surname:state.mapSurname||undefined,surname_mode:state.mapSurnameMode||'last_name',age_from:state.mapAgeFrom||undefined,age_to:state.mapAgeTo||undefined,location_mode:state.mapLocationMode==='precise'?'precise':'city'});state.mapPoints=(data.points||[]).filter(point=>!(Number(point.is_private)&&document.body.classList.contains('is-kiosk'))); /* 🔒 un événement confidentiel n'est pas montré en consultation */state.mapPointsTotal=Number.isFinite(data.total)?data.total:state.mapPoints.length;
         const lin=lineage();state.mapLineageNote='';
-        if(!isCemetery&&state.mapMode!=='mine'&&lineageActive(lin)){try{const keep=await lineageScope(lin);if(keep){state.mapPoints=state.mapPoints.filter(point=>keep.has(Number(point.person_id)));state.mapPointsTotal=state.mapPoints.length;}}catch(error){state.mapLineageNote=error.message||'';}}
+        if(!isCemetery&&state.mapMode!=='mine'&&lineageActive(lin)){try{const keep=await lineageScope(lin);if(keep){state.mapPoints=state.mapPoints.filter(point=>keep.has(Number(point.person_id)));state.mapPointsTotal=state.mapPoints.length;}
+            if(critOn(lin)){const ids=await window.LCNDA_EXT.criteria.ids(lin.crit);if(ids){state.mapPoints=state.mapPoints.filter(point=>ids.has(Number(point.person_id)));state.mapPointsTotal=state.mapPoints.length;}}}catch(error){state.mapLineageNote=error.message||'';}}
         const choices=isCemetery||state.mapMode==='mine'?null:await mapChoices();
         if(mapOpts().gravity)await loadGravity();
         if(!isCemetery)await loadMapRoutePoints();else state.mapRoutePoints=[];
@@ -272,7 +273,8 @@ return `<button type="button" data-open-person="${item.person_id||''}"><span>${e
     const LIN_DEF={person:null,rel:'asc',gens:6,sosa:false,sosaGens:0,side:'',branch:0,label:0};
     function lineage(){const v=store.get(LIN_KEY,null);return {...LIN_DEF,...(v&&typeof v==='object'?v:{})};}
     function setLineage(v){store.set(LIN_KEY,{...LIN_DEF,...(v||{})});}
-    const lineageActive=l=>!!(l.person?.id||l.sosa||l.side||Number(l.branch)||Number(l.label));
+    const critOn=l=>!!window.LCNDA_EXT?.criteria&&(l.crit?.rules||[]).some(r=>window.LCNDA_EXT.criteria.useful(r)); // « ＋ Ajouter un critère » (le composant commun, gardé avec la lignée et les vues)
+    const lineageActive=l=>!!(l.person?.id||l.sosa||l.side||Number(l.branch)||Number(l.label)||critOn(l));
     function mapOpts(){const v=store.get(OPT_KEY,{});return {cluster:true,legend:true,gravity:false,zone:false,...(v&&typeof v==='object'?v:{})};}
     function setMapOpt(k,v){store.set(OPT_KEY,{...mapOpts(),[k]:!!v});}
     const fresh=(c,ms=60000)=>c&&Date.now()-c.t<ms;
@@ -309,6 +311,7 @@ return `<button type="button" data-open-person="${item.person_id||''}"><span>${e
         if(L.sosa)a.push({t:Number(L.sosaGens)?i18n('Ancêtres (Sosa) sur {n} générations',{n:L.sosaGens}):i18n('Ancêtres (Sosa)'),rm:()=>setLineage({...lineage(),sosa:false})});
         if(L.side)a.push({t:i18n(L.side==='father'?'Côté du père':'Côté de la mère'),rm:()=>setLineage({...lineage(),side:''})});
         if(Number(L.branch))a.push({t:i18n('Branche : {x}',{x:ch?.branches.find(b=>b.id===Number(L.branch))?.name||`#${L.branch}`}),rm:()=>setLineage({...lineage(),branch:0})});
+        if(critOn(L))a.push({t:i18n('Critères : {x}',{x:window.LCNDA_EXT.criteria.text(L.crit)}),rm:()=>setLineage({...lineage(),crit:null})});
         if(Number(L.label))a.push({t:i18n('Étiquette : {x}',{x:ch?.labels.find(b=>b.id===Number(L.label))?.name||`#${L.label}`}),rm:()=>setLineage({...lineage(),label:0})});
         return a;
     }
@@ -332,6 +335,7 @@ return `<button type="button" data-open-person="${item.person_id||''}"><span>${e
                 <label>${escapeHtml(i18n('Branche'))} <select id="map-lin-branch">${opt(0,Number(L.branch),i18n('Toutes'))}${(ch?.branches||[]).map(b=>opt(b.id,Number(L.branch),b.name)).join('')}</select></label>
                 <label>${escapeHtml(i18n('Étiquette'))} <select id="map-lin-label">${opt(0,Number(L.label),i18n('Toutes'))}${(ch?.labels||[]).map(b=>opt(b.id,Number(L.label),b.name)).join('')}</select></label>
                 <small class="ui-hint">${escapeHtml(i18n('Sosa et côtés : depuis la personne de départ.'))}</small></div>
+            ${window.LCNDA_EXT?.criteria?`<div class="map-filter-group map-filter-crit"><b>${escapeHtml(i18n('Seulement les personnes…'))}</b><div id="map-crit"></div></div>`:''}
             <div class="map-filter-group"><b>${escapeHtml(i18n('Où'))}</b><label>Position <select id="map-location-mode">${opt('city',state.mapLocationMode==='combined'||state.mapLocationMode==='precise'?state.mapLocationMode:'city','Ville')}${opt('combined',state.mapLocationMode,'Combiné')}${opt('precise',state.mapLocationMode,'Lieu précis')}</select></label></div>
             <div class="map-filter-foot"><button class="button small secondary" type="button" id="map-reset">↺ Remettre comme au départ</button><button class="button small" type="button" id="map-filter-close">${escapeHtml(i18n('Fermer'))}</button></div></div>`;
     }
@@ -356,6 +360,10 @@ return `<button type="button" data-open-person="${item.person_id||''}"><span>${e
         $('#map-lin-side')?.addEventListener('change',e=>linSet({side:e.target.value}));
         $('#map-lin-branch')?.addEventListener('change',e=>linSet({branch:Number(e.target.value)||0}));
         $('#map-lin-label')?.addEventListener('change',e=>linSet({label:Number(e.target.value)||0}));
+        const critHost=$('#map-crit');
+        if(critHost&&window.LCNDA_EXT?.criteria){const C=window.LCNDA_EXT.criteria,st=state._mapCritFocus;state._mapCritFocus=null;state._mapCritHist=state._mapCritHist||[];
+            C.mount(critHost,{value:lineage().crit||{match:'all',rules:[]},history:state._mapCritHist,onChange:v=>{setLineage({...lineage(),crit:v});clearTimeout(state._mapCritT);state._mapCritT=setTimeout(()=>{state._mapCritFocus=C.focusOf(critHost);reload();},450);}});
+            C.refocus(critHost,st);}
         $('#map-goto')?.addEventListener('picker-change',e=>{const it=e.detail?.item;if(it&&!it.free&&Number(it.id))goToPlace(Number(it.id),it.title||'');});
         $('#map-export')?.addEventListener('click',()=>openMapExport());
         $('#map-print')?.addEventListener('click',()=>mapPrint());
