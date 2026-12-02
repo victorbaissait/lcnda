@@ -263,9 +263,13 @@ const plane = s => { const m = s.match(/<rect data-dn3-plane="1" x="0" y="0" wid
                     assert.equal(minis.length, 3); assert.ok(minis.every(x => x > 1500), 'chaque tuile a son aperçu : ' + minis);
                     await shot('galerie'); await close();
                 });
-                await t(`navigateur : chaque sorte se dessine, sans défilement de côté (${label})`, async () => {
+                await t(`navigateur : chaque sorte se dessine, « Graphique » a ses points de départ, sans défilement de côté (${label})`, async () => {
                     for (const k of MINE) { await open(k); const s = await preview(); assert.doesNotMatch(s, BAD, k); assert.ok(s.length > 1500, k);
-                        assert.ok(await overflow() <= 1, `${k} : débordement ${await overflow()}`); await shot(k); }
+                        assert.ok(await overflow() <= 1, `${k} : débordement ${await overflow()}`); await shot(k);
+                        // « Partir des données » : « Graphique » en tête, avec ses points de départ (comme chaque type : tests/test-verif-demandes.js)
+                        await p.click('.h-dg-dlg [data-dg-tab="app"]'); await p.waitForSelector('.h-dg-dlg [data-dgg]');
+                        const nG = await p.$eval('.h-dg-dlg [data-dgg]', e => [...e.options].filter(o => o.value && !o.disabled).length); assert.ok(nG >= 2, `${k} : ${nG} choix dans « Graphique »`);
+                        assert.ok(await overflow() <= 1, `${k} (Partir des données) : débordement ${await overflow()}`); }
                 });
                 await t(`navigateur : 🗺 un clic sur le plan pose un repère (en %), le vivant lié est masqué, l’image est dans le dessin (${label})`, async () => {
                     await open({ kind: 'dataplan', o: { title: 'Plan', img: 'plan.png', ratio: .75, colorBy: 'gen' }, rows: [{ x: 20, y: 20, label: 'Julie MAZAUD', ref: S.julie, link: 'person' }, { x: 60, y: 60, label: '', ref: S.jean }] });

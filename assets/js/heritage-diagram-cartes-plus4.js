@@ -649,7 +649,7 @@
         animmap: [['Naissances, mariages et décès', {'[data-cq="ev"]': 'all'}], ['Les naissances', {'[data-cq="ev"]': 'births'}], ['Mes ancêtres', {'[data-cq="ev"]': 'all', '[data-cq="pop"]': 'anc'}]],
     };
     function presets() { const G = ext.diagramGraphique; if (G?.PANELS) Object.entries(PRESETS).forEach(([k, v]) => { if (!G.PANELS[k]) G.PANELS[k] = v; }); }
-    if (typeof document !== 'undefined') { if (document.readyState === 'complete') presets(); else document.addEventListener('DOMContentLoaded', presets); }
+    presets(); if (typeof document !== 'undefined' && document.readyState !== 'complete') document.addEventListener?.('DOMContentLoaded', presets); // déjà chargé, ou à la fin du chargement de la page
 
     ext.diagramCartesPlus4 = {NEW, PRESETS, presets, ringsOf, MODES, posteFor, marriageStats, couplesOf, certaintyStats, levelOf, flowsAgg, zoneFn, bordersAt, territoryOf, loadBorders, loadPoste,
         animYears, animFrames, animGif, animVideo, locOf, renders: {marriagemap, traveltime, bordermap, certaintymap, flowsmap, animmap}};

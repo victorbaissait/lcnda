@@ -860,5 +860,19 @@
             sample: () => ({o: {title: i18n('Comparer deux familles'), ...sampleCompare().o}, rows: sampleCompare().rows}), fromApp: appOf('n1compare')},
     };
     Object.assign(K, KINDS);
+    // « Graphique » en tête de « Partir des données » : des points de départ tout prêts (heritage-diagram-graphique.js)
+    const S1 = k => `[data-n1="${k}"]`, SHARED = {[S1('share')]: true};
+    const PRESETS = {
+        n1descfan: [['Enfants et petits-enfants', {[S1('gens')]: '2'}], ['Sur 4 générations', {[S1('gens')]: '4'}], ['Le plus loin possible (8 générations)', {[S1('gens')]: '8'}], ['Pour partager (sans les vivants)', {[S1('gens')]: '4', ...SHARED}]],
+        n1genogram: [['Parents → enfants (3)', {[S1('gens')]: 'g3'}], ['Grands-parents → enfants (4)', {[S1('gens')]: 'g4'}], ['Pour partager (sans les vivants)', {[S1('gens')]: 'g3', ...SHARED}]],
+        n1inbreed: [['Toute ma base', {[S1('share')]: false}], ['Pour partager (sans les vivants)', SHARED]],
+        n1famsize: [['Toute ma base, par quart de siècle', {[S1('scope')]: '', [S1('step')]: '25'}], ['Toute ma base, par siècle', {[S1('scope')]: '', [S1('step')]: '100'}], ['Mes descendants, par quart de siècle', {[S1('scope')]: 'desc', [S1('step')]: '25'}]],
+        n1braid: [['4 quartiers (grands-parents)', {[S1('mode')]: 'q4'}], ['8 quartiers', {[S1('mode')]: 'q8'}], ['16 quartiers', {[S1('mode')]: 'q16'}], ['Lignées par nom sur 6 générations', {[S1('mode')]: 'patri', [S1('gens')]: '6'}]],
+        n1history: [['La personne, ses parents et grands-parents', {[S1('who')]: 'anc2'}], ['Et ses arrière-grands-parents', {[S1('who')]: 'anc3'}], ['Ses descendants', {[S1('who')]: 'desc'}]],
+        n1horizon: [['Naissances et décès par village', {[S1('by')]: 'place', [S1('meas')]: 'both'}], ['Naissances par nom de famille', {[S1('by')]: 'surname', [S1('meas')]: 'births'}], ['Décès par village, par 25 ans', {[S1('by')]: 'place', [S1('meas')]: 'deaths', [S1('step')]: '25'}]],
+        n1compare: [['Les descendants de deux personnes', {[S1('how')]: 'desc'}], ['Deux noms de famille', {[S1('how')]: 'surname'}]],
+    };
+    const panels = () => { const P0 = ext.diagramGraphique?.PANELS; if (!P0) return false; Object.entries(PRESETS).forEach(([k, v]) => { if (!P0[k]) P0[k] = v.map(([l, set]) => [i18n(l), set]); }); return true; };
+    if (!panels() && typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', panels, {once: true});
     ext.diagramNouveaux1 = {KINDS: Object.keys(KINDS), descLayout, genoLayout, inbreedCouples, famStats, braidThreads, historyEvents, horizonFold, horizonData, groupStats, compareRows, dataOf, links, descendants, ancestors, loadBase, reset: () => { base = null; }};
 })();

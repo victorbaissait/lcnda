@@ -178,6 +178,8 @@ t('textes de l’interface traduits dans les 7 langues (assets/i18n/src/diagramm
     ALL.forEach(k => { const K = R.KINDS[k]; [K.label, K.help].forEach(s => set.add(s)); K.grids.forEach(g => { set.add(g.label); g.cols.forEach(c => set.add(c.label)); }); K.options.forEach(o => { set.add(o.label); (o.choices || []).forEach(c => set.add(c[1])); }); });
     const src = fs.readFileSync(file, 'utf8'), forms = src.slice(src.indexOf('const FORMS = {'), src.indexOf('const appOf'));
     for (const m of forms.matchAll(/\[\s*'([^']+)',\s*'([^']+)'/g)) { set.add(m[1]); set.add(m[2]); }
+    const presets = src.slice(src.indexOf('const PRESETS = {'), src.indexOf('const panels'));
+    for (const m of presets.matchAll(/\[\['([^']+)'|\], \['([^']+)'/g)) set.add(m[1] || m[2]);
     const list = [...set].filter(s => s && !/^[a-z_0-9.]+$/.test(s) && !/^\d+$/.test(s));
     assert.ok(list.length > 200, `${list.length} textes`);
     for (const l of ['en', 'es', 'de', 'it', 'pt', 'pl', 'nl']) { const d = X.loadDict(l), miss = list.filter(s => !exact(d, s)); deq(miss, [], l); }
@@ -286,6 +288,14 @@ const serve = async (dir, port) => {
                 APP[k][1](s); await shot(p, 'base-' + k);
             });
         }
+        await tt('« Partir des données » : aussi « Graphique » (au moins deux choix), comme pour chaque type (test-verif-demandes)', async () => {
+            for (const k of ALL) {
+                await openKind(p, k); await p.click('.h-dg-dlg [data-dg-tab="app"]');
+                await p.waitForFunction(() => [...document.querySelectorAll('.h-dg-dlg .h-dg-side label')].some(l => /^Graphique/.test(l.textContent.trim()) && [...(l.querySelector('select')?.options || [])].filter(o => o.value && !o.disabled).length >= 2), null, {timeout: 8000}).catch(() => {});
+                const nG = await p.evaluate(() => { const lab = [...document.querySelectorAll('.h-dg-dlg .h-dg-side label')].find(l => /^Graphique/.test(l.textContent.trim())); const s = lab?.querySelector('select'); return s ? [...s.options].filter(o => o.value && !o.disabled).length : 0; });
+                assert.ok(nG >= 2, `${k} : ${nG} choix dans « Graphique »`); assert.ok(await p.$('.h-dg-dlg [data-n1-go]'), k + ' : le panneau propre');
+            }
+        });
         await tt('génogramme « pour partager » : le vivant devient « Personne vivante »', async () => {
             const s = await fromApp(p, 'n1genogram', async () => { await p.check('.h-dg-dlg [data-n1="share"]'); });
             assert.match(s, /Personne vivante/); assert.doesNotMatch(s, /Georges/);
