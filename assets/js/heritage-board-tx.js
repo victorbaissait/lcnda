@@ -255,12 +255,15 @@
         curPlug = plug;
         // clic droit sur des lignes choisies dans le texte : ⧉ Copier, ✂ Couper, puis 🧩 (Maj + clic droit : le menu du navigateur)
         plug.area?.addEventListener('contextmenu', e => {
-            if (e.shiftKey || kioskOn() || !ext.openBoardById) return;
+            if (e.shiftKey || kioskOn()) return;
             const a = plug.area, txt = a.value.slice(a.selectionStart, a.selectionEnd); if (!txt.trim()) return;
+            const pg = plug.toPageItems?.() || []; // 📑 « Mettre dans la page N » (un seul texte sur plusieurs pages)
+            if (!ext.openBoardById && !pg.length) return;
             e.preventDefault(); const n = txt.split('\n').filter(s => s.trim()).length;
             UI().menuAt?.({x: e.clientX, y: e.clientY}, [{icon: '⧉', label: i18n('Copier'), run: () => { try { navigator.clipboard.writeText(txt); } catch (_) { document.execCommand('copy'); } }},
-                {icon: '✂', label: i18n('Couper'), run: () => { a.focus(); document.execCommand('cut'); }}, '-',
-                {icon: '🧩', label: n > 1 ? i18n('Mettre ces {n} lignes dans… un tableau', {n}) : i18n('Mettre cette ligne dans… un tableau'), run: () => fromAtelier(plug)}], {title: i18n('Le texte choisi')});
+                {icon: '✂', label: i18n('Couper'), run: () => { a.focus(); document.execCommand('cut'); }},
+                ...(pg.length ? ['-', ...pg] : []),
+                ...(ext.openBoardById ? ['-', {icon: '🧩', label: n > 1 ? i18n('Mettre ces {n} lignes dans… un tableau', {n}) : i18n('Mettre cette ligne dans… un tableau'), run: () => fromAtelier(plug)}] : [])], {title: i18n('Le texte choisi')});
         });
     });
     // clic droit sur une zone de l'image de l'Atelier (le menu commun, app-actions.js : UI.ctxExtras)
