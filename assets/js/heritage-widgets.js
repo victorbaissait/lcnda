@@ -637,7 +637,8 @@
     const captionHtml = d => d.caption ? `<p class="h-cw-caption">${nl(d.caption)}</p>` : '';
     function partsHtml(d, datas) {
         if (d.kind === 'app') return '';
-        return (d.parts || []).map((p, i) => `<section class="h-cw-part">${p.title ? `<h4>${esc(p.title)}</h4>` : ''}${bodyHtml(p, datas?.parts?.[i] || [])}${captionHtml(p)}</section>`).join('');
+        const CD = ext.cadres; // 🖌 le cadre de chaque partie (p.cadre), après celui de tous les blocs du widget (d.cadreAll)
+        return (d.parts || []).map((p, i) => { const cd = CD ? CD.attrs(CD.merge(d.cadreAll, p.cadre)) : {cls: '', css: ''}; return `<section class="h-cw-part${cd.cls ? ` ${cd.cls}` : ''}" data-cw-pi="${i}"${cd.css ? ` style="${esc(cd.css)}"` : ''}>${p.title ? `<h4>${esc(p.title)}</h4>` : ''}${bodyHtml(p, datas?.parts?.[i] || [])}${captionHtml(p)}</section>`; }).join('');
     }
     const countOf = (d, datas) => d.kind === 'list' ? (datas[0]?.shown?.length ?? '') : (d.kind === 'chart' && datas[0]?.shown) || (d.kind === 'appstat' && datas[0]?.appstat) ? fmt(Math.round(groupRows(datas[0], d).counted)) : '';
     function widgetCard(d, index, span, datas) {
@@ -656,6 +657,8 @@
         const h = c.querySelector('.card-title h3');
         if (h && d.name) { const small = h.querySelector('small'); h.textContent = `${d.icon ? d.icon + ' ' : ''}${d.name}`; if (small) h.append(' ', small); }
         if (d.note) c.querySelector('.card-body')?.insertAdjacentHTML('afterbegin', `<p class="h-cw-note">${nl(d.note)}</p>`);
+        const CD = ext.cadres, cad = CD ? CD.merge(d.cadreAll, d.cadre) : {}; // 🖌 le cadre du widget : le tableau de bord le reprend (data-cw-cadre), sous le sien
+        if (CD && !CD.isEmpty(cad)) { CD.apply(c, cad); c.dataset.cwCadre = CD.toAttr(cad); }
         return box.innerHTML;
     };
     function registerAll() {
@@ -1138,6 +1141,7 @@
                 <label>Titre<input data-cw="name" value="${esc(root.name || '')}" placeholder="Mes ancêtres bretons"></label><label>Icône<input data-cw="icon" value="${esc(root.icon || '')}" maxlength="16" class="h-be-icon" placeholder="🧱"></label>
                 <label>Sorte <select data-cw-kindsel>${Object.entries(KINDS).map(([k, [i, l]]) => `<option value="${k}" ${root.kind === k ? 'selected' : ''}>${i} ${esc(l)}</option>`).join('')}</select></label>
                 <label>Largeur <select data-cw="width">${WIDTHS.map(([v, l]) => `<option value="${v}" ${String(root.width) === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+                ${ext.cadres ? `<p class="span-2 h-cw-cadres"><button type="button" class="button small secondary" data-cw-cadre>${esc(i18n('🖌 Cadre du widget…'))}</button> <button type="button" class="button small secondary" data-cw-cadreall>${esc(i18n('🖌 Cadre de tous les blocs…'))}</button> <small class="muted">${esc(i18n('Ou le 🖌 de chaque partie, dans l’aperçu.'))}</small></p>` : ''}
                 <div class="span-2"><span class="section-label">Couleur</span><div class="h-cw-colors"><button type="button" class="h-cw-swatch ${!color(root.color) ? 'is-on' : ''}" data-cw-color="" title="Aucune">∅</button>${COLORS.map(c => `<button type="button" class="h-cw-swatch ${root.color === c ? 'is-on' : ''}" data-cw-color="${c}" style="background:${c}" title="${c}"></button>`).join('')}<input type="color" data-cw-colorpick value="${esc(color(root.color) || '#0066cc')}" title="Autre couleur"></div></div>
                 <label class="span-2">Texte en haut du widget <small>(facultatif)</small><textarea rows="2" data-cw="note" placeholder="Une phrase pour expliquer ce widget">${esc(root.note || '')}</textarea></label>
                 <fieldset class="span-2 h-be-display"><legend>Où l’afficher</legend>
@@ -1157,8 +1161,15 @@
             box.innerHTML = window.LCNDA_UI.spinner('Calcul…');
             const seq = ++previewSeq;
             const datas = await loadData(root);
-            if (seq === previewSeq && document.body.contains(box)) { box.innerHTML = widgetCard(root, '01', 'span-12', datas); A().bindTableLinks?.(); fillValueColors(partIndex >= 0 ? datas.parts?.[partIndex] : datas); }
+            if (seq === previewSeq && document.body.contains(box)) { box.innerHTML = widgetCard(root, '01', 'span-12', datas); A().bindTableLinks?.(); fillValueColors(partIndex >= 0 ? datas.parts?.[partIndex] : datas); cadreCtl()?.paint(); }
         }, 350); };
+        /* 🖌 le cadre du widget et de chacune de ses parties, dans l'aperçu (heritage-cadres.js) ; gardés avec le widget à « Enregistrer » */
+        const cadreCtl = () => ext.cadres ? ext.cadres.blocks({root: ws.querySelector('[data-cw-preview]'), sel: '.card, .card-body > .h-cw-part[data-cw-pi]',
+            key: el => (el.matches('.card') ? 'w' : `p${el.dataset.cwPi}`), host: el => (el.matches('.card') ? el.querySelector(':scope > .card-head') : null),
+            name: el => (el.matches('.card') ? (root.name || i18n('Mon widget')) : (root.parts?.[Number(el.dataset.cwPi)]?.title || i18n('Partie {n}', {n: Number(el.dataset.cwPi) + 2}))),
+            get: () => ({...(root.cadreAll ? {__all: root.cadreAll} : {}), ...(root.cadre ? {w: root.cadre} : {}), ...Object.fromEntries((root.parts || []).map((p, i) => [`p${i}`, p.cadre]).filter(x => x[1]))}),
+            set: m => { const pick = k => (m[k] && Object.keys(m[k]).length ? m[k] : undefined); root.cadreAll = pick('__all'); root.cadre = pick('w'); (root.parts || []).forEach((p, i) => { p.cadre = pick(`p${i}`); }); },
+            after: () => preview(), allTitle: i18n('le widget et toutes ses parties')}) : null;
         // couleurs par valeur : une pastille par valeur du graphique en cours
         function fillValueColors(tdatas) {
             const holder = ws.querySelector('[data-cw-valcolors]'); if (!holder || !['chart', 'appstat'].includes(d.kind)) return;
@@ -1175,6 +1186,8 @@
         bindPose(ws, root, again);
         ws.querySelector('[data-cw-ondash]')?.addEventListener('change', e => { root._onDash = e.target.checked; });
         ws.querySelector('[data-cw-refresh]').addEventListener('click', preview);
+        ws.querySelector('[data-cw-cadre]')?.addEventListener('click', e => cadreCtl()?.edit('w', e.currentTarget));
+        ws.querySelector('[data-cw-cadreall]')?.addEventListener('click', e => cadreCtl()?.editAll(e.currentTarget));
         ws.querySelectorAll('[data-cw]').forEach(el => el.addEventListener('input', () => { root[el.dataset.cw] = el.value; preview(); }));
         ws.querySelector('[data-cw-kindsel]').addEventListener('change', e => { const k = e.target.value; root.kind = k; if (k === 'app' && !root.base) root.base = appCatalog()[0]?.[0]; if (k === 'numbers' && !root.counters?.length) root.counters = [{label: 'Personnes', src: P()}]; if (k === 'links' && !root.links?.length) root.lLayout = 'grid'; partIndex = -1; again(); });
         ws.querySelectorAll('[data-cw-color]').forEach(b => b.addEventListener('click', () => { root.color = b.dataset.cwColor; again(); }));
@@ -1347,6 +1360,11 @@
         Object.assign(out, kindFields(d, kind));
         out.parts = kind === 'app' ? [] : (Array.isArray(d.parts) ? d.parts : []).slice(0, 8).filter(p => p && PART_KINDS.includes(p.kind)).map(p => ({kind: p.kind, title: str(p.title, 80).trim(), ...kindFields(p, p.kind)}));
         if (kind === 'app') out.base = appCatalog().some(([k]) => k === d.base) ? d.base : 'stats'; // un widget de l'app qui n'existe pas ici
+        // 🖌 le cadre du widget (cadre), de tous ses blocs (cadreAll) et de chaque partie (parts[i].cadre) : validés (heritage-cadres.js)
+        const CD = ext.cadres, cad = v => (CD ? CD.clean(v) : {});
+        if (Object.keys(cad(d.cadre)).length) out.cadre = cad(d.cadre);
+        if (Object.keys(cad(d.cadreAll)).length) out.cadreAll = cad(d.cadreAll);
+        (Array.isArray(d.parts) ? d.parts : []).slice(0, 8).filter(p => p && PART_KINDS.includes(p.kind)).forEach((p, i) => { if (out.parts[i] && Object.keys(cad(p.cadre)).length) out.parts[i].cadre = cad(p.cadre); });
         return out;
     }
     function kindFields(d, kind) {

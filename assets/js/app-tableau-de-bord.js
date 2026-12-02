@@ -246,7 +246,7 @@
         const section=wrapper.querySelector('.card');
         if(!section)return html;
         section.classList.add('dashboard-widget');
-        if(cadres())cadres().apply(section,cadres().merge(pageCadre(),widget.config?.cadre)); // 🖌 tous les widgets de la page, puis celui-ci
+        if(cadres())cadres().apply(section,cadres().merge(cadres().merge(pageCadre(),cadres().fromAttr(section.dataset.cwCadre||'')),widget.config?.cadre)); // 🖌 tous les widgets de la page, celui du widget à soi (Éditeur de widgets), puis celui-ci
         section.classList.toggle('is-editing',editing);
         section.dataset.dashboardWidget=widget.id;
         section.dataset.widgetType=widget.type;
