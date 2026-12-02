@@ -346,7 +346,9 @@ echo json_encode(['me' => $me, 'ch' => $ch, 'gp' => $gp]);`], {cwd: root, encodi
             await p.setViewportSize({width: 390, height: 800}); await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
             await openDialog(); await p.click(`${X} .ui-export-fmt[data-fmt="html"]`); await p.focus(`${X} details.ui-xp summary`); await p.keyboard.press('Enter');
             assert.ok(await p.$eval(`${X} details.ui-xp`, d => d.open), 'ouvert au clavier');
-            await p.focus(`${X} [data-xp-key="bio"] [data-xp-down]`); await p.keyboard.press('Enter');
+            await p.focus(`${X} [data-xp-key="bio"] [data-xp-down]`);
+            console.log('DBG3', JSON.stringify(await p.evaluate(() => [document.activeElement?.outerHTML?.slice(0, 160), document.activeElement?.offsetParent ? 'vis' : 'hid'])));
+            await p.keyboard.press('Enter');
             const ord = await p.$$eval(`${X} [data-xp-key]`, l => l.map(x => x.dataset.xpKey)); assert.ok(ord.indexOf('bio') > ord.indexOf('events'), '↓ au clavier ' + ord.join());
             assert.equal(await p.evaluate(() => document.activeElement?.closest('[data-xp-key]')?.dataset.xpKey), 'bio', 'le focus suit la partie');
             const r = await p.evaluate(() => { const d = document.querySelector('dialog.ui-export[open]'); const c = d.querySelector('.ui-xp-card'); return {w: d.getBoundingClientRect().width, sw: document.documentElement.scrollWidth, dw: d.scrollWidth, cw: d.clientWidth, bg: getComputedStyle(d.querySelector('.ui-xp')).backgroundColor, card: c ? c.getBoundingClientRect().right : 0}; });

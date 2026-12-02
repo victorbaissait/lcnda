@@ -42,10 +42,26 @@ svg .dgm-f:hover path{stroke-opacity:1}
 .h-dg-optsearch select{width:100%;min-width:0}
 .dgm-src{margin:6px 2px 0;font-size:12px;line-height:1.4;color:#5b6470;overflow-wrap:anywhere}
 .dgm-src a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+/* 🔍 ⚙️ Personnaliser → Zooms et îles (heritage-diagram-cartes.js) : un zoom par carte, ses réglages dessous ; les îles, une ligne chacune */
+.h-dzi-h{margin:10px 0 6px;font-size:13px}
+.h-dzi-list,.h-dzi-isles{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px;min-width:0}
+.h-dzi-z{display:grid;gap:6px;padding:8px;border:1px solid #d9dde3;border-radius:10px;background:#fafbfc;min-width:0}
+.h-dzi-zhead{display:flex;align-items:center;gap:6px;min-width:0}.h-dzi-zhead input{flex:1 1 auto;min-width:0;font-weight:600}
+.h-dzi-xy{display:flex;flex-wrap:wrap;gap:8px;min-width:0}.h-dzi-xy label{display:flex;align-items:center;gap:4px;font-size:12px}.h-dzi-xy input{width:5em}
+.h-dzi-add{display:grid;gap:6px;padding:8px;border:1px dashed #c9ced6;border-radius:10px;min-width:0}
+.h-dzi-add input[type=text]{width:100%;min-width:0;box-sizing:border-box}
+.h-dzi-sub{margin:0;font-weight:600;font-size:13px}.h-dzi-acts{margin:0}
+.h-dzi-isle{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;padding:2px 0;border-bottom:1px solid #eceef1}
+.h-dzi-isle .checkbox-line,.h-dzi-iname{min-width:0;overflow-wrap:anywhere}.h-dzi-ord{display:flex;gap:2px;flex:0 0 auto}
+[data-dzi-trace].is-active{outline:2px solid #055dff;outline-offset:1px}
+[data-geo-zoom],[data-geo-isle]{cursor:move}
 /* ═════ Mode sombre automatique (scripts/build-dark-css.py, ne pas modifier à la main) ═════ */
 :root[data-theme="dark"] .dgm-bar{background:rgba(33,33,33,0.93);border-bottom:1px solid #4c4c4c}
 :root[data-theme="dark"] .dgm-places li{border:1px solid #4c4c4c;background:#232323}
 :root[data-theme="dark"] .dgm-zdot{border:2px solid #4c4c4c}
 :root[data-theme="dark"] .dgm-zhint{background:#3c2e12;border:1px solid #6b542e}
 :root[data-theme="dark"] .dgm-src{color:#c2c6cc}
+:root[data-theme="dark"] .h-dzi-z{border:1px solid #474b52;background:#1e2328}
+:root[data-theme="dark"] .h-dzi-add{border:1px dashed #474b52}
+:root[data-theme="dark"] .h-dzi-isle{border-bottom:1px solid #474b52}
 /* ═════ fin du mode sombre automatique ═════ */

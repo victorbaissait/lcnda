@@ -18,6 +18,9 @@
  * taille communes (viewOf, projOf, fitProj) ; bare : sans son propre fond (drawBase). Aussi : 📐 seuils naturels de Jenks (jenks),
  * ↔ couleurs divergentes (colorMode 'diverge'), ▦ motifs au lieu des couleurs (o.patterns : patternsFor, patternize), 〰 faisceaux
  * des flux (o.bundle : bundleFlows). Test : tests/test-diagramme-couches.js.
+ * 🔍 Zooms et îles (carte colorée) : o.zooms (vignettes zoomées : Paris par défaut, Marseille, un département, un cadre tracé…), o.isles
+ * (outre-mer, Corse, territoires éloignés d'un autre pays : lesquels, où, taille, ordre), réglés dans ⚙️ Personnaliser et en glissant
+ * les vignettes sur l'aperçu ; chaque vignette a le fond de la carte (drawBase). Test : tests/test-carte-zooms.js.
  * Onglet Données (kind.dataPane) : la case « Zone » propose, au fil de la frappe, les zones de chaque niveau de la carte et
  * les communes ; une ville choisie est retenue avec sa position (spec.places) et compte dans son département, sa région…
  */
@@ -751,6 +754,16 @@
         let x0 = Infinity, x1 = -Infinity; zs.forEach(z => z.polys.forEach(p => p.forEach(r => { for (let i = 0; i < r.length; i += 2) { const x = r[i] > 0 ? r[i] - 360 : r[i]; if (x < x0) x0 = x; if (x > x1) x1 = x; } })));
         return isF(x0) && x1 - x0 < 300 ? [x0, b[1], x1, b[3]] : b;
     }
+    /** la boîte d'une vignette d'îles : les morceaux qui comptent (pas les îlots perdus loin : îles du nord-ouest d'Hawaï, bout des Aléoutiennes) */
+    function isleBox(zs) {
+        const P = []; zs.forEach(z => z.polys.forEach(p => { const r = p[0]; if (!r || r.length < 6) return; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+            for (let i = 0; i < r.length; i += 2) { const x = r[i], y = r[i + 1]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } if (x1 - x0 < 180) P.push([x0, y0, x1, y1]); }));
+        if (!P.length) return wrapBox(zs);
+        const area = q => Math.max(1e-6, (q[2] - q[0]) * (q[3] - q[1])), big = P.reduce((a, q) => (area(q) > area(a) ? q : a)), A = area(big), cx = (big[0] + big[2]) / 2;
+        return P.filter(q => area(q) >= A * .004).map(q => { const d = (q[0] + q[2]) / 2 - cx > 180 ? -360 : cx - (q[0] + q[2]) / 2 > 180 ? 360 : 0; return [q[0] + d, q[1], q[2] + d, q[3]]; })
+            .reduce((b, q) => [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[2]), Math.max(b[3], q[3])], [Infinity, Infinity, -Infinity, -Infinity]);
+    }
+    const ISLE_NAMES = {'ES-GC': 'Îles Canaries', 'ES-TF': 'Îles Canaries'}; // des zones voisines regroupées : leur nom commun
     /** les îles et territoires éloignés de ce fond : [{k, name, zs, bbox}] (France : l'outre-mer, et la Corse si on la veut en vignette ;
      *  un autre pays : ses zones hors de son cadrage, voisines regroupées) ; dans l'ordre choisi */
     function islandGroups(o, base) {
@@ -758,15 +771,16 @@
         if (map === 'fr') {
             const groups = new Map(), byName = new Map(Object.entries(DOM).map(([c, n]) => [fold(n), c]));
             base.zones.forEach(z => { if (!z.outre) return; let k = String(base.communes || base.byParent ? z.parent : z.id); if (!DOM[k]) k = byName.get(fold(z.name)) || k; const g = groups.get(k); if (g) g.push(z); else groups.set(k, [z]); });
-            out = [...groups].sort((a, b) => a[0].localeCompare(b[0], 'fr', {numeric: true})).map(([k, zs]) => ({k: KEY_RX.test(k) ? k : 'z' + zs[0].i, name: DOM[k] || zs[0].name, zs, bbox: boxOf(zs)}));
+            out = [...groups].sort((a, b) => a[0].localeCompare(b[0], 'fr', {numeric: true})).map(([k, zs]) => ({k: KEY_RX.test(k) ? k : 'z' + zs[0].i, name: DOM[k] || zs[0].name, zs, bbox: isleBox(zs)}));
             if (I.corse === 'inset') { const zs = base.zones.filter(z => !z.outre && z.label[0] >= CORSE[0] && z.label[0] <= CORSE[2] && z.label[1] >= CORSE[1] && z.label[1] <= CORSE[3]); if (zs.length) out.unshift({k: 'corse', name: 'Corse', zs, bbox: boxOf(zs), corse: true}); }
         } else if (map === 'pays') {
             const v = paysView(o); if (!v) return [];
             base.zones.filter(z => z.bbox[3] < v[1] || z.bbox[1] > v[3] || z.bbox[2] < v[0] || z.bbox[0] > v[2]).forEach(z => {
                 const b = wrapBox([z]), g = out.find(G => b[0] < G.bbox[2] + 1.5 && b[2] > G.bbox[0] - 1.5 && b[1] < G.bbox[3] + 1.5 && b[3] > G.bbox[1] - 1.5);
-                if (g) { g.zs.push(z); g.bbox = [Math.min(g.bbox[0], b[0]), Math.min(g.bbox[1], b[1]), Math.max(g.bbox[2], b[2]), Math.max(g.bbox[3], b[3])]; g.name = g.zs.map(x => x.name).join(' · '); }
+                if (g) { g.zs.push(z); g.bbox = [Math.min(g.bbox[0], b[0]), Math.min(g.bbox[1], b[1]), Math.max(g.bbox[2], b[2]), Math.max(g.bbox[3], b[3])]; g.name = ISLE_NAMES[g.k] || g.zs.map(x => x.name).join(' · '); }
                 else out.push({k: KEY_RX.test(z.id) ? z.id : 'z' + z.i, name: z.name, zs: [z], bbox: b});
             });
+            out.forEach(G => { G.bbox = isleBox(G.zs); });
             if (out.length > 12) return []; // un pays aux mille îles : pas de vignettes
         }
         if (I.order.length) { const rank = k => { const i = I.order.indexOf(k); return i < 0 ? 999 : i; }; out.sort((a, b) => rank(a.k) - rank(b.k)); }
@@ -776,8 +790,8 @@
     /** les couleurs du cadre, du titre et des traits des vignettes, accordées au fond choisi (nuit, papier, couleur…) */
     const chromeOf = o => { try { return ext.diagramFondCarte?.chrome?.(o) || CHROME0; } catch (_) { return CHROME0; } };
     /** où vont les vignettes des îles : 2 colonnes en bas à gauche (comme avant), une colonne à gauche ou à droite, une rangée en bas, ou à la main */
-    function placeIsles(list, I, w, h) {
-        const s = Math.max(24, Math.min(Math.min(w * .1, h * .12, 120) * I.size, w * .42, h * .45, 260)), gap = Math.max(3, s * .08), fsz = clamp(s / 8, 7, 12), cell = s + gap, n = list.length;
+    function placeIsles(list, I, w, h, wide) {
+        const s = Math.max(24, Math.min((wide ? Math.min(w * .15, h * .22, 160) : Math.min(w * .1, h * .12, 120)) * I.size, w * .42, h * .45, 260)), gap = Math.max(3, s * .08), fsz = clamp(s / 8, 7, 12), cell = s + gap, n = list.length;
         return list.map((G, i) => {
             let x, y;
             if (I.pos === 'left' || I.pos === 'right') { const per = Math.max(1, Math.floor((h + gap) / cell)), col = Math.floor(i / per), row = i % per, nr = Math.min(per, n - col * per); y = h - (nr - row) * cell + gap; x = I.pos === 'left' ? col * cell : w - s - col * cell; }
@@ -791,7 +805,7 @@
     function isleInsets(spec, base, ctx, groups, w, h, fillOf, byZone, uid) {
         const o = spec.o || {}, I = islesCfg(o), th = chromeOf(o), out = {svg: '', boxes: [], geo: []};
         const list = groups.filter(G => !I.hide.has(G.k) && (!I.only || G.zs.some(z => byZone.get(z)?.has)));
-        placeIsles(list, I, w, h).forEach(({G, x, y, s, fsz}, i) => {
+        placeIsles(list, I, w, h, mapOf(o) === 'pays').forEach(({G, x, y, s, fsz}, i) => {
             const cap = fsz * 1.45, mh = Math.max(10, s - cap), b = G.bbox, mx = Math.max(.05, (b[2] - b[0]) * .06), my = Math.max(.05, (b[3] - b[1]) * .06);
             const ipr = fitProj('laea', [b[0] - mx, b[1] - my, b[2] + mx, b[3] + my], s, mh, false); ipr.allOutre = true;
             const B = drawBase(spec, base, ctx, ipr, s, mh, fillOf, `${uid}k${i}`);
@@ -1679,7 +1693,8 @@
         prev.addEventListener('dragstart', e => { if (drag) e.preventDefault(); });
         prev.addEventListener('pointerdown', e => {
             const g = geoOf(prev); noClickUntil = 0; if (!g || e.button !== 0 || !e.target.closest?.('[data-geo-map]')) return;
-            const [x, y] = pt(g, e); drag = {g, x, y, x0: e.clientX, y0: e.clientY, box: e.shiftKey || !!prev._dgmBox, moved: false, id: e.pointerId};
+            const box = e.shiftKey || !!prev._dgmBox || !!prev._dgmZoomBox, ins = !box && !kioskOn() && prev._dgmApi ? e.target.closest('[data-geo-zoom],[data-geo-isle]') : null; // 🔍 une vignette : on la glisse
+            const [x, y] = pt(g, e); drag = {g, x, y, x0: e.clientX, y0: e.clientY, box, zbox: !!prev._dgmZoomBox, ins: ins ? {el: ins, x: Number(ins.dataset.x) || 0, y: Number(ins.dataset.y) || 0} : null, moved: false, id: e.pointerId};
             if (!e.target.closest(TAP)) e.preventDefault(); // pas de texte sélectionné en glissant ; un élément cliquable garde son clic et son focus
         });
         prev.addEventListener('pointermove', e => {
@@ -1687,6 +1702,7 @@
             if (!drag.moved) { if (!(e.buttons & 1)) { drag = null; return; } if (Math.abs(dx) + Math.abs(dy) <= 3) return; drag.moved = true; try { prev.setPointerCapture(drag.id); } catch (_) {} try { window.getSelection?.()?.removeAllRanges(); } catch (_) {} }
             if (drag.box) { let r = prev.querySelector('.dgm-rubber'); if (!r) { r = document.createElement('div'); r.className = 'dgm-rubber'; prev.appendChild(r); } const pr0 = prev.getBoundingClientRect();
                 Object.assign(r.style, {left: Math.min(e.clientX, drag.x0) - pr0.left + prev.scrollLeft + 'px', top: Math.min(e.clientY, drag.y0) - pr0.top + prev.scrollTop + 'px', width: Math.abs(dx) + 'px', height: Math.abs(dy) + 'px'}); }
+            else if (drag.ins) { const k = drag.g.w / (drag.g.hit.getBoundingClientRect().width || drag.g.w); drag.ins.el.setAttribute('transform', `translate(${r1(drag.ins.x + dx * k)} ${r1(drag.ins.y + dy * k)})`); }
             else drag.g.el.style.transform = `translate(${dx}px, ${dy}px)`;
         });
         const end = e => {
@@ -1694,13 +1710,22 @@
             if (!d.moved) { d.g.el.style.transform = ''; return; }
             noClickUntil = Date.now() + 400; // le clic qui suit un glisser n'ouvre rien
             const [x, y] = pt(d.g, e), api2 = prev._dgmApi; if (!api2) return;
-            if (d.box) { const a = d.g.pr.inv(Math.min(x, d.x), Math.max(y, d.y)), b = d.g.pr.inv(Math.max(x, d.x), Math.min(y, d.y)); if (Math.abs(x - d.x) < 8 || Math.abs(y - d.y) < 8 || ![...a, ...b].every(Number.isFinite)) return; setView(api2, [a[0], a[1], b[0], b[1]]);
+            if (d.ins) { // 🔍 une vignette posée à la main : sa place en fraction de la carte
+                const k = d.g.w / (d.g.hit.getBoundingClientRect().width || d.g.w), at = fracOk([(d.ins.x + (e.clientX - d.x0) * k) / d.g.w, (d.ins.y + (e.clientY - d.y0) * k) / d.g.h]), zi = d.ins.el.dataset.geoZoom, key = d.ins.el.dataset.geoIsle; if (!at) return;
+                if (zi !== undefined) return editZI(api2, o => { const z = o.zooms[Number(zi)]; if (z) { z.pos = 'free'; z.at = at; } }, i18n('Zoom déplacé'));
+                const all = {}; prev.querySelectorAll('[data-geo-map] [data-geo-isle]').forEach(g2 => { const f = drawnAt(prev, `[data-geo-isle="${CSS.escape(g2.dataset.geoIsle)}"]`); if (f) all[g2.dataset.geoIsle] = f; });
+                return editZI(api2, o => { o.isles.pos = 'free'; o.isles.at = {...(o.isles.at || {}), ...all, [key]: at}; }, i18n('Îles déplacées'));
+            }
+            if (d.box) { const a = d.g.pr.inv(Math.min(x, d.x), Math.max(y, d.y)), b = d.g.pr.inv(Math.max(x, d.x), Math.min(y, d.y)); if (Math.abs(x - d.x) < 8 || Math.abs(y - d.y) < 8 || ![...a, ...b].every(Number.isFinite)) return;
+                if (d.zbox) { prev._dgmZoomBox = false; prev.closest('.h-dg-dlg')?.querySelectorAll('[data-dzi-trace]').forEach(t => { t.setAttribute('aria-pressed', 'false'); t.classList.remove('is-active'); }); // 🔍 le cadre d'un nouveau zoom
+                    const bb = boxOk([a[0], a[1], b[0], b[1]].map(r4)); if (bb) addZoom(api2, bb, i18n('Zoom {n}', {n: zoomsOf(api2.spec().o || {}).length + 1})); return; }
+                setView(api2, [a[0], a[1], b[0], b[1]]);
                 prev._dgmBox = false; prev.parentElement?.querySelector('[data-dgm="box"]')?.classList.remove('is-active'); return; }
             const v = d.g.pr.view, c0 = d.g.pr.inv(d.g.w / 2, d.g.h / 2), c1 = d.g.pr.inv(d.g.w / 2 - (x - d.x), d.g.h / 2 - (y - d.y));
             if (![...c0, ...c1].every(Number.isFinite)) { d.g.el.style.transform = ''; return; } // 🧭 hors de la Terre (bord du globe)
             setView(api2, [v[0] + c1[0] - c0[0], v[1] + c1[1] - c0[1], v[2] + c1[0] - c0[0], v[3] + c1[1] - c0[1]]);
         };
-        prev.addEventListener('pointerup', end); prev.addEventListener('pointercancel', () => { if (drag) drag.g.el.style.transform = ''; drag = null; prev.querySelector('.dgm-rubber')?.remove(); });
+        prev.addEventListener('pointerup', end); prev.addEventListener('pointercancel', () => { if (drag?.ins) drag.ins.el.setAttribute('transform', `translate(${drag.ins.x} ${drag.ins.y})`); if (drag) drag.g.el.style.transform = ''; drag = null; prev.querySelector('.dgm-rubber')?.remove(); });
         prev.addEventListener('wheel', e => {
             const g = geoOf(prev); if (!g || !e.target.closest?.('[data-geo-map]')) return; e.preventDefault();
             const [x, y] = toMain(g, pt(g, e)); wheelAt = wheelAt || [x, y, g]; wheelK *= e.deltaY < 0 ? 1.15 : 1 / 1.15; wheelK = clamp(wheelK, 1 / 12, 40);
@@ -1736,6 +1761,122 @@
         s = clamp(s, -85, 85); n = clamp(n, -85, 85); if (n - s < .05) n = Math.min(85, s + .05);
         api.set({frame: 'custom', view: [w, s, e, n].map(x => Math.round(x * 1000) / 1000).join(', ')});
     }
+
+    /* ═════════ 🔍 ⚙️ Personnaliser → Zooms et îles (carte colorée par zones) ═════════
+     * La liste des zooms (titre, taille, position, trait, cadre ; retirer), en ajouter un (nom d'un lieu dans la case de recherche des zones,
+     * zone toute prête, cadre tracé sur l'aperçu) ; les îles (une case chacune, Corse, seulement celles qui ont des chiffres, position, taille,
+     * ordre). Les vignettes se glissent aussi à la souris sur l'aperçu (afterDraw). Chaque changement : ↶ Annuler (et ↶ de l'éditeur). */
+    const kioskOn = () => typeof document !== 'undefined' && !!document.body?.classList.contains('is-kiosk');
+    const ZSIZE_L = [['', 'Automatique'], ['s', 'Petite'], ['m', 'Moyenne'], ['l', 'Grande'], ['xl', 'Très grande']];
+    const ZPOS_L = [['', 'Automatique (un coin libre)'], ['tl', 'En haut à gauche'], ['tr', 'En haut à droite'], ['bl', 'En bas à gauche'], ['br', 'En bas à droite'], ['free', 'À la main (glisse la vignette sur l’aperçu)']];
+    const IPOS_L = [['', 'En bas à gauche (deux colonnes)'], ['left', 'Une colonne à gauche'], ['right', 'Une colonne à droite'], ['bottom', 'Une rangée en bas'], ['free', 'À la main (glisse les vignettes sur l’aperçu)']];
+    const ZI_KEYS = ['zooms', 'isles', 'insets'];
+    /** changer les zooms ou les îles (panneau, glisser sur l'aperçu) : les zooms d'avant deviennent une liste, ↶ Annuler dans le message */
+    function editZI(api, fn, msg) {
+        if (kioskOn() || !api?.spec) return;
+        const s = api.spec(); s.o = s.o || {}; const before = JSON.stringify(Object.fromEntries(ZI_KEYS.map(k => [k, s.o[k] === undefined ? null : s.o[k]])));
+        s.o.zooms = zoomsOf(s.o).map(zoomStore); // les zooms d'avant (Paris et petite couronne) deviennent une liste ; rien d'invalide ne reste
+        s.o.isles = {...(s.o.isles && typeof s.o.isles === 'object' && !Array.isArray(s.o.isles) ? s.o.isles : {})};
+        fn(s.o);
+        const I = s.o.isles; Object.keys(I).forEach(k => { const v = I[k]; if (v === undefined || v === '' || v === false || (Array.isArray(v) && !v.length) || (v && typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length)) delete I[k]; });
+        if (I.size === 1) delete I.size; if (!Object.keys(I).length) delete s.o.isles;
+        api.changed(); api.repaintPerso?.();
+        if (msg) A()?.undoToast?.(msg, {undo: () => { const o2 = api.spec().o = api.spec().o || {}, b = JSON.parse(before); ZI_KEYS.forEach(k => { if (b[k] === null) delete o2[k]; else o2[k] = b[k]; }); api.changed(); api.repaintPerso?.(); }});
+    }
+    /** une zone (ville, département, région…) → la boîte d'un zoom, avec une marge */
+    function zoneBox(z) {
+        const b = z.bbox, mx = Math.max(.03, (b[2] - b[0]) * .15), my = Math.max(.02, (b[3] - b[1]) * .15), q = [b[0] - mx, b[1] - my, b[2] + mx, b[3] + my];
+        const cx = (q[0] + q[2]) / 2, cy = (q[1] + q[3]) / 2, hw = Math.max(.12, (q[2] - q[0]) / 2), hh = Math.max(.08, (q[3] - q[1]) / 2); // une petite ville : au moins une douzaine de kilomètres
+        return [cx - hw, cy - hh, cx + hw, cy + hh].map(r4);
+    }
+    const addZoom = (api, b, t, k = '') => editZI(api, o => { if (o.zooms.length >= 8) return; o.zooms.push({t: String(t).slice(0, 60), b, ...(k ? {k} : {})}); }, i18n('Zoom ajouté : {name}', {name: String(t).slice(0, 60)}));
+    /** la place d'une vignette dessinée sur l'aperçu, en fraction de la carte */
+    function drawnAt(prev, sel) {
+        const g = prev?.querySelector(sel), hit = prev?.querySelector('[data-geo-map] [data-geo-hit]'); if (!g || !hit) return null;
+        const w = Number(hit.getAttribute('width')), h = Number(hit.getAttribute('height')); if (!(w > 0 && h > 0)) return null;
+        return fracOk([Number(g.dataset.x) / w, Number(g.dataset.y) / h]);
+    }
+    const previewOf = el => el.closest?.('.h-dg-dlg')?.querySelector('[data-dg-preview]') || document.querySelector('.h-dg-dlg [data-dg-preview]');
+    function ziHtml(s) {
+        const o = s.o || {}, ro = kioskOn() ? ' disabled' : '', Z = zoomsOf(o), map = mapOf(o), t = x => esc(i18n(x));
+        const opt = (v, l, cur) => `<option value="${esc(v)}"${String(cur ?? '') === v ? ' selected' : ''}>${t(l)}</option>`;
+        const zrow = (z, i) => `<li class="h-dzi-z" data-zi="${i}">
+            <div class="h-dzi-zhead"><span aria-hidden="true">🔍</span><input type="text" data-dzi-z="t" value="${esc(zoomTitle(z))}" maxlength="60" aria-label="${t('Titre du zoom')}"${ro}><button type="button" class="icon-button small" data-dzi-del="${i}" aria-label="${t('Retirer ce zoom')}" title="${t('Retirer ce zoom')}"${ro}>×</button></div>
+            <label class="h-dgp-row"><span>${t('Taille')}</span><select data-dzi-z="size"${ro}>${ZSIZE_L.map(([v, l]) => opt(v, l, z.size)).join('')}</select></label>
+            <label class="h-dgp-row"><span>${t('Position')}</span><select data-dzi-z="pos"${ro}>${ZPOS_L.map(([v, l]) => opt(v, l, z.pos)).join('')}</select></label>
+            ${z.pos === 'free' ? `<span class="h-dgp-row"><span>${t('Place (en % de la carte)')}</span><span class="h-dzi-xy"><label>${t('depuis la gauche')} <input type="number" min="0" max="100" step="1" inputmode="numeric" data-dzi-z="ax" value="${Math.round((z.at?.[0] ?? 0) * 100)}"${ro}></label><label>${t('depuis le haut')} <input type="number" min="0" max="100" step="1" inputmode="numeric" data-dzi-z="ay" value="${Math.round((z.at?.[1] ?? 0) * 100)}"${ro}></label></span></span>` : ''}
+            <label class="ui-toggle"><input type="checkbox" data-dzi-z="link"${z.link ? ' checked' : ''}${ro}><i></i>${t('Un trait relie la vignette à l’endroit zoomé')}</label>
+            <label class="ui-toggle"><input type="checkbox" data-dzi-z="box"${z.box ? ' checked' : ''}${ro}><i></i>${t('Un cadre montre la zone sur la carte')}</label></li>`;
+        const full = Z.length >= 8;
+        let html = `<div class="h-dzi" data-dzi><h5 class="h-dzi-h">${t('Les zooms')}</h5>
+            ${Z.length ? `<ul class="h-dzi-list">${Z.map(zrow).join('')}</ul>` : `<div class="empty-line"><span class="empty-line-ico">🔍</span><span class="empty-line-text">${t('Aucun zoom : ajoute-en un ci-dessous.')}</span></div>`}
+            <div class="h-dzi-add"><p class="h-dzi-sub">${t('＋ Ajouter un zoom')}${full ? ` <small class="muted">${t('(8 au plus)')}</small>` : ''}</p>
+            <label class="h-dgp-row"><span>${t('Par un nom de lieu')}</span><input type="text" data-dzi-search placeholder="${t('Marseille, Rhône, 13…')}" aria-label="${t('Chercher un lieu à zoomer')}"${ro || (full ? ' disabled' : '')}></label>
+            ${map === 'fr' ? `<label class="h-dgp-row"><span>${t('Une zone toute prête')}</span><select data-dzi-preset${ro || (full ? ' disabled' : '')}><option value="">${t('Choisir…')}</option>${ZOOM_PRESETS.map(([k, l]) => `<option value="${k}">${t(l)}</option>`).join('')}</select></label>` : ''}
+            <p class="h-dzi-acts"><button type="button" class="button small secondary" data-dzi-trace aria-pressed="false"${ro || (full ? ' disabled' : '')}>▭ ${t('Tracer un cadre sur l’aperçu')}</button></p></div>`;
+        if (MAPS[map].insets) {
+            html += `<h5 class="h-dzi-h">${t(map === 'fr' ? 'Les îles et l’outre-mer' : 'Les territoires éloignés')}</h5>`;
+            const base = loaded(baseIdOf(o, viewOf(o)));
+            if (!base) { html += `<p class="muted">${t('Chargement du fond de carte…')}</p>`; load(baseIdOf(o, viewOf(o))).then(() => document.querySelector('.h-dg-dlg [data-dg-preview]')?._dgmApi?.repaintPerso?.()).catch(() => {}); }
+            else if (o.frame) html += `<p class="ui-hint">${t('Les îles sont en vignettes seulement sur la carte entière (Réglages → Partie de la carte).')}</p>`;
+            else {
+                const I = islesCfg(o), G = islandGroups(o, base), on = o.insets !== false;
+                html += `<label class="ui-toggle"><input type="checkbox" data-dzi-i="on"${on ? ' checked' : ''}${ro}><i></i>${t('Montrer les îles en vignettes (sinon, à leur vraie place)')}</label>`;
+                if (on) {
+                    const rows = G.map((g, i) => `<li class="h-dzi-isle" data-dzi-key="${esc(g.k)}">${g.corse ? `<span class="h-dzi-iname">🏝 ${esc(g.name)}</span>` : `<label class="checkbox-line"><input type="checkbox" data-dzi-show="${esc(g.k)}"${I.hide.has(g.k) ? '' : ' checked'}${ro}> ${esc(g.name)}</label>`}
+                        <span class="h-dzi-ord"><button type="button" class="icon-button small" data-dzi-up="${esc(g.k)}" aria-label="${esc(i18n('Monter {name}', {name: g.name}))}" title="${t('Monter')}"${i === 0 ? ' disabled' : ro}>↑</button><button type="button" class="icon-button small" data-dzi-down="${esc(g.k)}" aria-label="${esc(i18n('Descendre {name}', {name: g.name}))}" title="${t('Descendre')}"${i === G.length - 1 ? ' disabled' : ro}>↓</button></span></li>`).join('');
+                    html += G.length ? `<ul class="h-dzi-isles">${rows}</ul>` : `<p class="muted">${t('Ce fond de carte n’a pas d’île ni de territoire éloigné.')}</p>`;
+                    if (map === 'fr') html += `<label class="h-dgp-row"><span>${t('La Corse')}</span><select data-dzi-i="corse"${ro}>${opt('', 'À sa place', I.corse)}${opt('inset', 'En vignette', I.corse)}</select></label>`;
+                    html += `<label class="ui-toggle"><input type="checkbox" data-dzi-i="only"${I.only ? ' checked' : ''}${ro}><i></i>${t('Montrer seulement les îles qui ont des chiffres')}</label>
+                        <label class="h-dgp-row"><span>${t('Où les mettre')}</span><select data-dzi-i="pos"${ro}>${IPOS_L.map(([v, l]) => opt(v, l, I.pos)).join('')}</select></label>
+                        <label class="h-dgp-row"><span>${t('Taille des vignettes')}</span><span class="h-fdc-op"><input type="range" min="0.5" max="2.5" step="0.1" data-dzi-i="size" value="${I.size}"${ro}><output>${Math.round(I.size * 100)} %</output></span></label>`;
+                    if (map === 'fr') html += `<p class="ui-hint">${t('Saint-Pierre-et-Miquelon, Saint-Barthélemy, Saint-Martin, Wallis-et-Futuna, la Polynésie française et la Nouvelle-Calédonie ne sont pas dans les fonds des départements, régions et communes : ils n’ont pas de vignette.')}</p>`;
+                }
+            }
+        }
+        return html + '</div>';
+    }
+    function ziBind(el, api, sig) {
+        const zi = t => Number(t.closest('[data-zi]')?.dataset.zi), zMsg = i18n('Zoom changé'), iMsg = i18n('Îles changées');
+        el.addEventListener('change', e => {
+            const t = e.target; if (!t.closest?.('[data-dzi]') || t.matches('[data-dzi-search]')) return;
+            if (t.matches('[data-dzi-z]')) { const i = zi(t), k = t.dataset.dziZ; return editZI(api, o => { const z = o.zooms[i]; if (!z) return;
+                if (k === 't') z.t = t.value.trim().slice(0, 60);
+                else if (k === 'size') { if (ZOOM_SIZES[t.value]) z.size = t.value; else delete z.size; }
+                else if (k === 'pos') { if (ZPOS.includes(t.value) && t.value) z.pos = t.value; else delete z.pos; if (t.value === 'free' && !z.at) z.at = drawnAt(previewOf(el), `[data-geo-zoom="${i}"]`) || [.02, .02]; }
+                else if (k === 'ax' || k === 'ay') { const a = fracOk(z.at) || [0, 0]; a[k === 'ax' ? 0 : 1] = r4(clamp(num(t.value) / 100, 0, 1)); z.at = a; }
+                else if (k === 'link' || k === 'box') { if (t.checked) delete z[k]; else z[k] = false; } }, k === 't' ? '' : zMsg); }
+            if (t.matches('[data-dzi-preset]')) { const P = ZOOM_PRESETS.find(p => p[0] === t.value); if (P) addZoom(api, P[2].slice(), i18n(P[1]), P[0]); return; }
+            if (t.matches('[data-dzi-show]')) { const k = t.dataset.dziShow; return editZI(api, o => { const h = new Set(Array.isArray(o.isles.hide) ? o.isles.hide : []); if (t.checked) h.delete(k); else h.add(k); o.isles.hide = [...h]; }, iMsg); }
+            if (t.matches('[data-dzi-i]')) { const k = t.dataset.dziI; return editZI(api, o => {
+                if (k === 'on') { if (t.checked) delete o.insets; else o.insets = false; }
+                else if (k === 'only') o.isles.only = t.checked;
+                else if (k === 'corse') o.isles.corse = t.value === 'inset' ? 'inset' : '';
+                else if (k === 'size') o.isles.size = r4(clamp(num(t.value), .5, 2.5));
+                else if (k === 'pos') { o.isles.pos = IPOS.includes(t.value) ? t.value : ''; if (t.value === 'free') { const at = {}, prev = previewOf(el); prev?.querySelectorAll('[data-geo-isle]').forEach(g => { const f = drawnAt(prev, `[data-geo-isle="${CSS.escape(g.dataset.geoIsle)}"]`); if (f) at[g.dataset.geoIsle] = f; }); o.isles.at = {...at, ...(o.isles.at || {})}; } }
+            }, iMsg); }
+        }, sig);
+        el.addEventListener('input', e => { const t = e.target; if (t.matches?.('[data-dzi-i="size"]')) { const out = t.parentElement?.querySelector('output'); if (out) out.textContent = `${Math.round(num(t.value) * 100)} %`; } }, sig);
+        el.addEventListener('click', e => {
+            const d = e.target.closest?.('[data-dzi-del]'); if (d && el.contains(d)) return editZI(api, o => { o.zooms.splice(Number(d.dataset.dziDel), 1); }, i18n('Zoom retiré'));
+            const mv = e.target.closest?.('[data-dzi-up],[data-dzi-down]');
+            if (mv && el.contains(mv)) { const keys = [...el.querySelectorAll('[data-dzi-key]')].map(x => x.dataset.dziKey), k = mv.dataset.dziUp ?? mv.dataset.dziDown, i = keys.indexOf(k), j = i + (mv.dataset.dziUp !== undefined ? -1 : 1);
+                if (i < 0 || j < 0 || j >= keys.length) return; [keys[i], keys[j]] = [keys[j], keys[i]];
+                editZI(api, o => { o.isles.order = keys; }, iMsg);
+                setTimeout(() => el.querySelector(`[data-dzi-key="${CSS.escape(k)}"] [data-dzi-${mv.dataset.dziUp !== undefined ? 'up' : 'down'}]:not([disabled])`)?.focus(), 0); return; }
+            const tr = e.target.closest?.('[data-dzi-trace]');
+            if (tr && el.contains(tr)) { const prev = previewOf(el); if (!prev) return; prev._dgmZoomBox = !prev._dgmZoomBox; prev._dgmBox = false; tr.setAttribute('aria-pressed', String(prev._dgmZoomBox)); tr.classList.toggle('is-active', prev._dgmZoomBox);
+                if (prev._dgmZoomBox) A()?.toast?.(i18n('Trace le cadre du zoom sur l’aperçu : appuie, glisse, lâche.')); }
+        }, sig);
+        // la case de recherche des zones (la même liste que l'onglet Données : villes, départements, régions…)
+        el.addEventListener('focusin', e => { const inp = e.target; if (!inp.matches?.('[data-dzi-search]')) return;
+            zoneField(inp, {spec: () => api.spec(), pick: it => { if (it?.z?.bbox) addZoom(api, zoneBox(it.z), it.z.name); }}); }, sig);
+    }
+    (ext.diagramPersoExtra = ext.diagramPersoExtra || []).push({
+        id: 'zooms-iles', title: `🔍 ${i18n('Zooms et îles')}`, when: s => s?.kind === 'choropleth' && levelOf(s.o || {})[0] !== 'par' && !okFrame(s.o?.__frame),
+        hint: i18n('Des vignettes agrandies (Paris, Marseille, un département…) et les îles à part. Glisse-les sur l’aperçu pour les placer à la main. Elles ont le même fond que la carte.'),
+        html: ziHtml, bind: ziBind,
+    });
 
     /* ═════════ L'onglet « Depuis l'app » ═════════ */
     const typeOptions = sel => eventTypes().map(t => `<option value="${t.id}" ${Number(sel) === t.id ? 'selected' : ''}>${esc(t.ic)} ${esc(t.label)}${t.scope === 'family' ? ' ' + i18n('(famille)') : ''}${t.n ? ` — ${t.n}` : ' — ' + i18n('pas encore utilisée')}</option>`).join('') || `<option value="">${i18n('Chargement des sortes d’événements…')}</option>`;
@@ -2064,5 +2205,6 @@
         // pour les cartes de heritage-diagram-cartes2.js (points, hexagones, cartogramme, carte qui raconte) : mêmes fonds, mêmes projections
         // 🗂 carte en couches, ▦ motifs, 📐 Jenks, 〰 faisceaux (heritage-diagram-couches.js, cartes-plus4.js) ; pending() : les fonds en cours de chargement
         okFrame, jenks, centreOf, DIVERGE, patternsFor, patternize, bundleFlows, polyPath, cutEnd, pending: () => Promise.allSettled([...store.values()].filter(x => x.promise).map(x => x.promise)),
+        zoomsOf, islesCfg, islandGroups, ZOOM_PRESETS, // 🔍 zooms et îles
         mapOf, levelOf, viewOf, baseIdOf, ctxIdOf, needBases, drawBase, attrOf, autoProj, projOf, PROJS, PROJ_GROUPS, GLOBE, lambert93, lambert93inv, projChoices, fitView, mapOpts, remember, afterDraw, fillZones, communeOfPlace, zoneAt, RAMPS, rampAt, SEA, LAND, FROM_APP};
 })();

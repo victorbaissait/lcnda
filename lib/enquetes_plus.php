@@ -142,6 +142,15 @@ function enqp_cote_lookup(PDO $pdo, array $cotes): array
     $out = [];
     foreach ($cotes as $c) {
         $k = enqp_cote_key($c); if (strlen($k) < 2) { continue; }
+        // 🏷 sa fiche d'abord (lib/cotes.php) : son nom, son dépôt, sa source, son recueil, sa clé (« GR 2 C 14 » = « gr2c14 »)
+        require_once __DIR__ . '/cotes.php';
+        $rec = cote_find($pdo, $k);
+        if ($rec) {
+            $o = cote_out($pdo, $rec);
+            $out[$c] = ['record' => ['id' => $o['id'], 'cote' => $o['cote'], 'title' => $o['title'], 'url' => $o['url'], 'state' => $o['state'], 'recueil_id' => $o['recueil_id'], 'recueil' => $o['recueil']],
+                'source' => $o['source_id'] ? ['id' => $o['source_id'], 'title' => $o['source']] : null, 'service' => $o['archive_service_id'] ? ['id' => $o['archive_service_id'], 'name' => $o['service']] : null];
+            continue;
+        }
         $hit = null;
         foreach ($rows as $r) {
             $own = $hasCote ? enqp_cote_key((string) $r['archive_cote']) : '';
@@ -152,7 +161,7 @@ function enqp_cote_lookup(PDO $pdo, array $cotes): array
             $re = '/(^|[^a-z0-9])' . implode('\s*', array_map(static fn($ch) => preg_quote($ch, '/'), $chars)) . '($|[^a-z0-9])/u';
             foreach ($rows as $r) { if (@preg_match($re, mb_strtolower($r['title'] . ' ' . $r['publication'] . ' ' . $r['text']))) { $hit = $r; break; } }
         }
-        if (!$hit) { continue; }
+        if (!$hit) { $car = cote_carriers($pdo, [$k]); if ($car['recueil']) { $out[$c] = ['source' => null, 'service' => null, 'recueil' => $car['recueil']]; } continue; } // 📚 un recueil qui a cette cote pour référence
         $svc = null;
         if ($hasSvc && $hasSvcT && !empty($hit['archive_service_id'])) { $s = $pdo->prepare('SELECT id, name, short_name FROM archive_services WHERE id=?'); $s->execute([(int) $hit['archive_service_id']]); $svc = $s->fetch(PDO::FETCH_ASSOC) ?: null; }
         $out[$c] = ['source' => ['id' => (int) $hit['id'], 'title' => (string) $hit['title']], 'service' => $svc ? ['id' => (int) $svc['id'], 'name' => (string) ($svc['short_name'] ?: $svc['name'])] : null];
@@ -229,6 +238,7 @@ function enqp_get(PDO $pdo, array $q): array
     if ($op === 'detail') { $id = safe_int($q['id'] ?? 0); return ['extras' => enqp_extras($pdo, $id), 'negatives' => enqp_negatives($pdo, $id), 'places' => (object) enqp_item_places($pdo, $id)]; }
     if ($op === 'check_negative') { return enqp_check_negative($pdo, $q); }
     if ($op === 'blocks') { require_once __DIR__ . '/enquete_blocs.php'; return enqb_blocks($pdo, $q); } // 🧩 les blocs automatiques de la page (lib/enquete_blocs.php)
+    if (in_array($op, ['cote_get', 'cotes_list', 'cotes_known'], true)) { require_once __DIR__ . '/cotes.php'; return match ($op) { 'cote_get' => cote_get($pdo, $q), 'cotes_list' => cotes_list($pdo), 'cotes_known' => ['known' => (object) cotes_known($pdo)] }; } // 🏷 lib/cotes.php
     if ($op === 'cotes') { $c = $q['cotes'] ?? ''; return ['found' => (object) enqp_cote_lookup($pdo, is_array($c) ? $c : explode('|', (string) $c))]; }
     if ($op === 'times') { // le temps passé de chaque enquête (la liste)
         $out = [];
@@ -397,6 +407,10 @@ function enqp_post(PDO $pdo, array $d): array
             $mode = in_array($r['reminder_mode'] ?? 'none', ['none', 'on', 'before', 'after'], true) ? $r['reminder_mode'] : 'none';
             $pdo->prepare('UPDATE investigation_items SET reminder_mode=?, reminder_due_at=?, reminder_done=? WHERE id=?')->execute([$mode, enqp_ymd($r['reminder_due_at'] ?? ''), (int) ($r['reminder_done'] ?? 0) ? 1 : 0, $iid]);
             return ['ok' => true];
+        }
+        case 'cote_save': case 'cote_restore': case 'cote_merge': case 'cote_merge_undo': { // 🏷 la fiche d'une cote (lib/cotes.php)
+            require_once __DIR__ . '/cotes.php';
+            return match ($op) { 'cote_save' => cote_save($pdo, $d), 'cote_restore' => cote_restore($pdo, $d), 'cote_merge' => cote_merge($pdo, $d), 'cote_merge_undo' => cote_merge_undo($pdo, $d) };
         }
         case 'doc_to_source': { // 📚 « → en faire une source » : une source de la base, reliée à la personne de l'enquête
             $needInv();

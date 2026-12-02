@@ -1229,6 +1229,7 @@ mark.h-htr-unsure.is-fixed{background:transparent;box-shadow:inset 0 -2px #2e854
 /* Résumé du recueil : 12 colonnes, largeur de chaque bloc 1 · 1/2 · 1/3 · 1/4 · 2/3 · 3/4 (comme la fiche) ; écran moyen : le reste à la moitié ; téléphone : toute la largeur */
 .h-rc-summary { display:grid; grid-template-columns:repeat(12, minmax(0, 1fr)); gap:16px; align-items:start; }
 .h-rc-block { margin:0; min-width:0; grid-column:span 4; }
+.h-rc-summary > .maintenance-panel.h-rc-block { max-width:none; margin:0; } /* un cadre de la grille prend sa largeur (pas les 750 px d'un cadre seul), sans marge du cadre précédent */
 .h-rc-block h3 { margin-top:0; }
 .h-rc-block.h-rc-w12, .h-rc-block.is-wide { grid-column:1 / -1; }
 .h-rc-block.h-rc-w6 { grid-column:span 6; }

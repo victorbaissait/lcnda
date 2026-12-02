@@ -136,10 +136,11 @@
         if (!on('sources')) m.sources = [];
         if (!on('media')) m.media = [];
         const born = num(p.birth_year) || first(['BIRT'])?.year || null;
+        const arr = v => (Array.isArray(v) ? v : Array.isArray(v?.records) ? v.records : []), census = arr(detail?.census); // api.php : census = {official_years, records}
         if (on('photo')) { const ph = media.find(x => x.type === 'image' && x.filename); if (ph) m.photo = {id: ph.id, title: ph.title, filename: ph.filename, type: 'image'}; }
         if (on('chronology')) m.chronology = evsF.filter(e => e.year != null).sort((a, b) => a.year - b.year).map(e => ({year: e.year, date: e.date, type: e.type, place: e.place, age: born && e.year >= born ? e.year - born : null}));
         if (on('occupations')) {
-            const occ = [...evsF.filter(e => e.tag === 'OCCU').map(e => [e.description || e.type, e.year]), ...(detail?.census || []).filter(c => c.occupation).map(c => [String(c.occupation), num(c.year) || null])];
+            const occ = [...evsF.filter(e => e.tag === 'OCCU').map(e => [e.description || e.type, e.year]), ...census.filter(c => c.occupation).map(c => [String(c.occupation), num(c.year) || null])];
             const seen = new Map(); occ.forEach(([w, y]) => { const k = String(w).trim(); if (!k) return; const o = seen.get(k) || {name: k, years: []}; if (y) o.years.push(y); seen.set(k, o); });
             m.occupations = [...seen.values()].map(o => ({name: o.name, from: o.years.length ? Math.min(...o.years) : null, to: o.years.length ? Math.max(...o.years) : null}));
         }
@@ -148,8 +149,8 @@
             m.places = [...seen.values()].map(o => ({name: o.name, what: o.what.join(', '), from: o.years.length ? Math.min(...o.years) : null, to: o.years.length ? Math.max(...o.years) : null}));
         }
         if (on('tree')) m.tree = {parents: full.parents, self: {name: m.name, life: m.life}, partners: full.partners, children: full.children};
-        if (on('census')) m.census = (detail?.census || []).map(c => ({year: c.year ? num(c.year) : null, place: placeOf(c), age: String(c.age_text || ''), occupation: String(c.occupation || ''), position: String(c.household_position || '')}));
-        if (on('investigations')) m.investigations = (detail?.investigations || []).filter(i => !num(i.is_private)).map(i => ({title: scrub(String(i.title || T('Enquête'))), status: String(i.status || ''), question: scrub(plain(i.question))}));
+        if (on('census')) m.census = census.map(c => ({year: c.year ? num(c.year) : null, place: placeOf(c), age: String(c.age_text || ''), occupation: String(c.occupation || ''), position: String(c.household_position || '')}));
+        if (on('investigations')) m.investigations = arr(detail?.investigations).filter(i => !num(i.is_private)).map(i => ({title: scrub(String(i.title || T('Enquête'))), status: String(i.status || ''), question: scrub(plain(i.question))}));
         const order = [...(pick.order || []).filter(k => PART_KEYS.includes(k)), ...PART_KEYS.filter(k => !(pick.order || []).includes(k))];
         Object.defineProperty(m, 'order', {value: order, enumerable: false});
         Object.defineProperty(m, 'pick', {value: pick, enumerable: false});
