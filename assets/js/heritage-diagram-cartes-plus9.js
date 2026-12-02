@@ -110,7 +110,7 @@
     const kids = (n, name) => (n?.c || []).filter(x => x.n === name);
     const kid = (n, name) => (n?.c || []).find(x => x.n === name) || null;
     const txt = n => (n?.t || '').trim();
-    function desc(n, name) { const out = [], stack = [n]; while (stack.length) { const x = stack.pop(); for (let i = x.c.length - 1; i >= 0; i--) { const y = x.c[i]; if (y.n === name) out.push(y); else stack.push(y); } } return out; }
+    function desc(n, name) { const out = [], walk = x => { for (const y of x.c) { if (y.n === name) out.push(y); else walk(y); } }; walk(n); return out; }
     const P = (lon, lat, ele = null, t = null) => [Number(lon), Number(lat), ele === null || ele === undefined || !Number.isFinite(Number(ele)) ? null : Number(ele), t];
 
     function fromGpx(root) {
@@ -842,7 +842,7 @@
             if (!c && r.born && world) { const p = GC.placeOf(spec, str(r.born, 120), []); if (p) { const z = GC.zoneOfPlace(world, {lat: p[1], lon: p[0], name: '', country: ''}); if (z) c = z.id; } }
             memoC.set(k, c); return c; };
         const zoneOf = r => { const k = `${str(r.label, 120)}|${str(r.state, 80)}`; if (memoZ.has(k)) return memoZ.get(k); let z = null; const p = GC.placeOf(spec, str(r.label, 120), []);
-            if (p) z = GC.zoneOfPlace(base, {lat: p[1], lon: p[0], name: p[2], country: str(r.country, 60), state: str(r.state, 60), county: '', code: ''}) || nearZone(base, p[0], p[1]);
+            if (p) z = GC.zoneOfPlace(base, {lat: p[1], lon: p[0], name: p[2], country: str(r.country, 60), state: str(r.state, 60), county: '', code: ''}) || nameNear(base, p) || nearZone(base, p[0], p[1]);
             if (!z && (r.state || r.label)) z = GC.matchZone(base, str(r.state, 80) || str(r.label, 120)) || null;
             memoZ.set(k, z); return z; };
         const by = new Map(), seen = new Set();
@@ -865,6 +865,8 @@
             for (const poly of z.polys) { const r = poly[0]; for (let i = 0; i < r.length; i += 2) { const d = (r[i] - lon) ** 2 + (r[i + 1] - lat) ** 2; if (d < bd) { bd = d; best = z; } } } }
         return bd <= .16 ? best : null;
     }
+    /** « New York » tout près de l'État de New York (et pas de son voisin) : le nom l'emporte s'il désigne une zone toute proche */
+    const nameNear = (base, p) => { if (base.communes) return null; const z = GC.matchZone(base, p[2]); return z && p[0] >= z.bbox[0] - .4 && p[0] <= z.bbox[2] + .4 && p[1] >= z.bbox[1] - .4 && p[1] <= z.bbox[3] + .4 ? z : null; };
     /** les morceaux d'un tracé « M…Z M…Z » : leurs boîtes (une image par grand morceau ; les trous et enclaves restent dans le découpage) */
     function piecesOf(d) {
         const out = []; String(d).split('M').forEach(p => { if (!p) return; const n = p.match(/-?\d+(?:\.\d+)?/g); if (!n || n.length < 6) return; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (let i = 0; i + 1 < n.length; i += 2) { const x = +n[i], y = +n[i + 1]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } out.push([x0, y0, x1, y1]); });
