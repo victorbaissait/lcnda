@@ -9,9 +9,11 @@
  *                             // le haut de la liste = le devant : premier calque = celui du dessus, premier élément = celui du dessus
  *       select(id, add), toggle(kind 'layer'|'item', id, 'hidden'|'locked'), rename(layerId, name), removeLayer(id), newLayer(),
  *       activate(layerId), selectLayer(id), moveItem(id, layerId, index), moveLayer(id, index), order(id|null, 'front'|'up'|'down'|'back'),
- *       moveSelToActive(), hasSel(), onClose()
+ *       moveSelToActive(), hasSel(), onClose(),
+ *       inline                // vrai : posé dans le panneau de l'éditeur (pas de fenêtre flottante, pas de ×) ; p.mount(hôte) l'y remet
  *   });
- *   p.refresh()   relit data() (léger si rien n'a changé que la sélection) ; p.close() ; p.el
+ *   p.refresh()   relit data() (léger si rien n'a changé que la sélection) ; p.close() ; p.mount(hôte) ; p.el
+ *   Un calque peut avoir sa couleur (color : une pastille devant son nom, comme dans la Mise en page).
  *
  * ⠿ se glisse (souris, doigt) ou se pousse avec ↑ ↓ ; ↑ ↓ sur les noms passent d'une ligne à l'autre ; Échap ferme. */
 (() => {
@@ -27,7 +29,8 @@
         const n0 = ++seq, folded = new Set();
         let data = {layers: []}, sig = '', q = '', drag = null, closed = false;
         const el = document.createElement('section');
-        el.className = 'ui-ob'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', i18n('Calques et éléments'));
+        const inline = !!o.inline;
+        el.className = 'ui-ob' + (inline ? ' is-inline' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', i18n('Calques et éléments'));
         el.innerHTML = `<header class="ui-ob-head"><span class="ui-ob-handle" aria-hidden="true"></span><div><span class="ui-ob-eyebrow">${esc(i18n('Ordre et affichage'))}</span><h3>${esc(o.title || i18n('🗂 Calques et éléments'))}</h3></div><button type="button" class="icon-button ui-ob-close" data-ob-close title="${esc(i18n('Fermer (Échap)'))}" aria-label="${esc(i18n('Fermer'))}">×</button></header>
             <div class="ui-ob-tools"><input type="search" class="ui-ob-q" data-ob-q placeholder="${esc(i18n('Chercher un élément…'))}" aria-label="${esc(i18n('Chercher un élément'))}"></div>
             <div class="ui-ob-list" data-ob-list data-dnd-off data-ord-off></div>
@@ -55,7 +58,7 @@
                     ${L.main ? '<span class="ui-ob-grip is-none" aria-hidden="true"></span>' : `<button type="button" class="ui-ob-grip" data-ob-lgrip title="${esc(i18n('Glisser pour changer l’ordre des calques (↑ ↓ au clavier)'))}" aria-label="${esc(i18n('Changer la place du calque « {name} » (↑ ↓)', {name: L.name}))}">⠿</button>`}
                     <button type="button" class="ui-ob-fold" data-ob-fold aria-expanded="${open}" title="${esc(i18n(open ? 'Replier' : 'Déplier'))}" aria-label="${esc(i18n(open ? 'Replier' : 'Déplier'))}">${open ? '▾' : '▸'}</button>
                     <label class="ui-ob-act" title="${esc(i18n('Les nouveaux éléments vont sur ce calque'))}"><input type="radio" name="ob-act-${n0}" data-ob-active ${L.active ? 'checked' : ''} aria-label="${esc(i18n('Calque où vont les nouveaux éléments : {name}', {name: L.name}))}"></label>
-                    ${L.main ? `<span class="ui-ob-lname">${esc(L.name)}</span>` : `<input class="ui-ob-lname" data-ob-lname value="${esc(L.name)}" maxlength="60" aria-label="${esc(i18n('Nom du calque'))}" data-i18n-off>`}
+                    ${L.color ? `<i class="ui-ob-lcolor" style="background:${esc(L.color)}" aria-hidden="true"></i>` : ''}${L.main ? `<span class="ui-ob-lname">${esc(L.name)}</span>` : `<input class="ui-ob-lname" data-ob-lname value="${esc(L.name)}" maxlength="60" aria-label="${esc(i18n('Nom du calque'))}" data-i18n-off>`}
                     <span class="ui-ob-count" title="${esc(i18n('{n} sur ce calque', {n: String(n)}))}">${n}</span>
                     ${L.main ? '' : tg('layer', 'hidden', !L.hidden, i18n(L.hidden ? 'Afficher le calque' : 'Masquer le calque')) + tg('layer', 'locked', !!L.locked, i18n(L.locked ? 'Déverrouiller le calque' : 'Verrouiller le calque'))}
                     <button type="button" class="ui-ob-tg" data-ob-lmore title="${esc(i18n('Plus : renommer, choisir ce qu’il contient, supprimer…'))}" aria-label="${esc(i18n('Plus'))}">⋯</button>
@@ -91,7 +94,7 @@
         // ── où le poser : sous le bouton ; feuille en bas sur un petit écran ──
         const mq = window.matchMedia ? window.matchMedia(NARROW) : null;
         function place() {
-            if (closed) return;
+            if (closed || inline) return;
             const narrow = !!mq?.matches; el.classList.toggle('is-sheet', narrow);
             if (narrow || !o.anchor) { el.style.left = el.style.top = ''; return; }
             const r = o.anchor.getBoundingClientRect(), w = el.offsetWidth, vw = innerWidth, vh = innerHeight;
@@ -200,7 +203,7 @@
         });
         // ── clavier ──
         el.addEventListener('keydown', e => {
-            if (e.key === 'Escape') { if (e.target.matches('[data-ob-q]') && e.target.value) return; e.preventDefault(); e.stopPropagation(); close(); o.anchor?.focus?.(); return; }
+            if (e.key === 'Escape') { if (inline || e.target.matches('[data-ob-q]') && e.target.value) return; e.preventDefault(); e.stopPropagation(); close(); o.anchor?.focus?.(); return; }
             const up = e.key === 'ArrowUp', down = e.key === 'ArrowDown'; if (!up && !down) return;
             const g = e.target.closest('[data-ob-grip], [data-ob-lgrip]');
             if (g && !e.target.matches('input')) {
@@ -220,8 +223,11 @@
         o.anchor?.setAttribute('aria-expanded', 'true'); o.anchor?.classList.add('is-on');
         refresh(); place();
         addEventListener('resize', place); mq?.addEventListener?.('change', place);
-        requestAnimationFrame(() => { place(); (list.querySelector('.ui-ob-item.is-sel [data-ob-pick]') || el.querySelector('[data-ob-q]')).focus({preventScroll: true}); });
-        return {el, refresh, close, place, get isOpen() { return !closed; }};
+        if (inline) el.querySelector('[data-ob-close]').hidden = true;
+        else requestAnimationFrame(() => { place(); (list.querySelector('.ui-ob-item.is-sel [data-ob-pick]') || el.querySelector('[data-ob-q]')).focus({preventScroll: true}); });
+        /** posé ailleurs (le panneau de l'éditeur a été redessiné) : le même panneau, son filtre et ses calques repliés gardés */
+        const mount = host => { if (closed || !host) return; if (el.parentNode !== host) host.appendChild(el); sig = ''; refresh(); };
+        return {el, refresh, close, place, mount, get isOpen() { return !closed; }};
     }
     const install = () => { const UI = window.LCNDA_UI = window.LCNDA_UI || {}; UI.objectsPanel = objectsPanel; };
     install();

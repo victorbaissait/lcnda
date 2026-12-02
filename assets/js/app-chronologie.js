@@ -241,6 +241,7 @@
                 <label class="ui-toggle"><input id="timeline-history" type="checkbox" ${tl.history ? 'checked' : ''}><i></i>${escapeHtml(T('Frise historique'))}</label>
                 <label class="ui-toggle"><input id="timeline-meteo" type="checkbox" ${tl.meteo ? 'checked' : ''}><i></i>🌦 ${escapeHtml(T('Météo'))}</label>
             </div>
+            ${window.LCNDA_EXT?.criteria ? `<div class="section-label">${escapeHtml(T('Seulement les personnes…'))}</div><div class="chrono-crit" id="timeline-crit"></div>` : ''}
             ${isPlace ? '' : `<div class="section-label">${escapeHtml(T('Comparer'))}</div><div class="timeline-compare-control"></div>`}
             <div class="section-label">💾 ${escapeHtml(T('Vues enregistrées'))}</div>
             <div class="chrono-saved" id="timeline-saved">${views.length ? views.map(v => `<div class="saved-item chrono-saved-item" data-chrono-view-id="${Number(v.id)}" data-ctx-menu><button type="button" class="chrono-saved-open" data-chrono-open-view="${Number(v.id)}">${escapeHtml(v.name)}</button><button type="button" class="icon-button" data-chrono-view-more="${Number(v.id)}" title="${escapeHtml(T('Plus d’actions'))}" aria-label="${escapeHtml(T('Plus d’actions'))}">⋯</button></div>`).join('') : window.LCNDA_APP.empty(T('Aucune vue pour l’instant : règle la frise, puis « 💾 Enregistrer la vue ».'), {icon: '💾'})}</div>`;
@@ -252,6 +253,9 @@
             bar = UI().listBar({key: BAR_KEY, remember: false, search: {placeholder: T('Chercher dans la frise… (nom, lieu, année)'), value: tl.q || ''}, filters: [{id: 'kinds', type: 'check', label: T('Sortes d’événements'), value: Array.isArray(tl.kinds) ? tl.kinds : [], options: KINDS.map(k => [k[0], T(k[1])])}], onChange: st => { tl.kinds = st.filters.kinds || []; tl.q = st.q || ''; persistUiState(); draw(); }});
             slot.appendChild(bar);
         } else bar = null;
+        const critHost = $('#timeline-crit', content);
+        if (critHost) { state._chronoCritHist = state._chronoCritHist || []; let t = 0;
+            window.LCNDA_EXT.criteria.mount(critHost, {value: tl.crit || {match: 'all', rules: []}, history: state._chronoCritHist, onChange: v => { state.timeline.crit = v.rules.length ? v : undefined; persistUiState(); clearTimeout(t); t = setTimeout(() => renderTimeline(), 400); }}); }
         const parallelMode = tl.parallelMode || (tl.compare ? 'person' : 'single');
         const compareControl = $('.timeline-compare-control', content);
         if (compareControl) compareControl.innerHTML = `<label>${escapeHtml(T('Mode de chronologie parallèle'))}<select id="timeline-parallel-mode"><option value="single" ${parallelMode === 'single' ? 'selected' : ''}>${escapeHtml(T('Une personne'))}</option><option value="person" ${parallelMode === 'person' ? 'selected' : ''}>${escapeHtml(T('Une autre personne'))}</option><option value="couple" ${parallelMode === 'couple' ? 'selected' : ''}>${escapeHtml(T('Le couple'))}</option><option value="siblings" ${parallelMode === 'siblings' ? 'selected' : ''}>${escapeHtml(T('La fratrie'))}</option><option value="multiple" ${parallelMode === 'multiple' ? 'selected' : ''}>${escapeHtml(T('Plusieurs personnes choisies'))}</option></select></label><input id="timeline-compare" type="checkbox" hidden ${parallelMode !== 'single' ? 'checked' : ''}><div id="timeline-compare-picker" class="timeline-compare-picker" ${['person', 'multiple'].includes(parallelMode) ? '' : 'hidden'}><span class="pk-lab">${escapeHtml(parallelMode === 'multiple' ? T('Personnes à comparer') : T('Personne à comparer'))}</span><div class="timeline-compare-input-wrap" id="timeline-compare-pk">${(P?.pickerField(parallelMode === 'multiple' ? {name: 'timeline_parallel', kind: 'person', multiple: true, allowCreate: false, value: (tl.parallelPeople || []).filter(person => Number(person.id)).map(person => ({id: Number(person.id), title: person.name || '', kind: 'person'}))} : {name: 'timeline_compare', kind: 'person', allowCreate: false, value: Number(tl.comparePersonId) ? {id: Number(tl.comparePersonId), title: tl.comparePersonName || '', kind: 'person'} : null}) || '').replace(/ name="timeline_(parallel|compare)"/, '')}<input id="timeline-compare-search" type="hidden" value="${escapeHtml(parallelMode === 'person' ? (tl.comparePersonName || '') : '')}"><input id="timeline-compare-id" type="hidden" value="${escapeHtml(String(tl.comparePersonId || 0))}"></div>${parallelMode === 'multiple' && !(tl.parallelPeople || []).length ? `<small>${escapeHtml(T('Ajoute au moins une personne.'))}</small>` : ''}</div>`;
@@ -293,7 +297,7 @@
     }
 
     /* ═════ 💾 Vues enregistrées (module « timeline » des vues de l'app) ═════ */
-    const VIEW_KEYS = ['kinds', 'source', 'placeId', 'placeName', 'up', 'down', 'partners', 'history', 'meteo', 'ages', 'anomalies', 'view', 'zoom', 'parallelMode', 'compare', 'comparePersonId', 'comparePersonName', 'parallelPeople'];
+    const VIEW_KEYS = ['kinds', 'source', 'placeId', 'placeName', 'up', 'down', 'partners', 'history', 'meteo', 'ages', 'anomalies', 'view', 'zoom', 'parallelMode', 'compare', 'comparePersonId', 'comparePersonName', 'parallelPeople', 'crit'];
     function viewConfig() { const c = {personId: Number(state.currentPersonId) || 0, personName: rootName()}; VIEW_KEYS.forEach(k => { if (state.timeline[k] !== undefined) c[k] = state.timeline[k]; }); return c; }
     function saveView() {
         if (kiosk()) return;
@@ -370,15 +374,19 @@
             }
         } catch (error) { if (token === state.workspaceToken) $('#workspace').innerHTML = emptyState({text: error.message || T('La frise n’a pas pu se charger.'), icon: '⚠️'}); return; }
         const anom = tl.anomalies !== false ? await anomalies() : new Map();
+        // « ＋ Ajouter un critère » : seulement les événements des personnes qui répondent (le composant commun, ext.criteria)
+        try { critIds = window.LCNDA_EXT?.criteria && tl.crit ? await window.LCNDA_EXT.criteria.ids(tl.crit) : null; } catch (error) { critIds = null; A().toast?.(error.message || String(error), 'error'); }
         if (token !== state.workspaceToken || state.module !== 'chronologie') return;
         const all = results.flatMap(r => r.events || []), births = birthsOf(all);
         all.forEach(e => { e._age = ageText(e, births); e._anomaly = anom.get(Number(e.id)) || null; });
         cache = {results, parallel};
         draw();
     }
+    let critIds = null;
+    const critKeep = e => !critIds || [e.person_id, e.partner1_id, e.partner2_id].some(id => id && critIds.has(Number(id)));
     function filtered(events) {
         const st = bar?.state || {q: state.timeline.q || '', filters: {kinds: state.timeline.kinds || []}}, kinds = st.filters?.kinds || [], q = fold(st.q || '').trim();
-        return (events || []).filter(e => !(kiosk() && Number(e.is_private)) && (!kinds.length || kinds.includes(kindOf(e))) // 🔒 un événement confidentiel n'est pas montré en consultation
+        return (events || []).filter(e => !(kiosk() && Number(e.is_private)) && critKeep(e) && (!kinds.length || kinds.includes(kindOf(e))) // 🔒 un événement confidentiel n'est pas montré en consultation
              && (!q || fold([e.type, eventName(e), e.date_text, e.place, e.year, e._age].join(' ')).includes(q)));
     }
     function draw() {
