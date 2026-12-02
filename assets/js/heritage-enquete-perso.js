@@ -795,52 +795,39 @@
         const folded = e.layout.folded.includes(key), w = widthOf(e, key), C = CAD(), wl = WIDTHS.find(x => x[0] === w)?.[1] || w;
         return `<span class="enq-blk-tools"><span class="enq-edit-only enq-blk-edit"><span class="enq-grip" title="${esc(T('Glisser pour ranger'))}" aria-hidden="true">⠿</span><button type="button" class="button small secondary enq-wbtn" data-enq-wmenu="${key}" aria-haspopup="menu" aria-expanded="false" title="${esc(T('Largeur du bloc'))}" aria-label="${esc(T('Largeur du bloc : {w}', {w: wl}))}">${esc(wl)} ▾</button>${C ? C.buttonHtml(`data-enq-cadre="${key}"`, {title: T('Cadre : trait, couleur, coins')}) : ''}<button type="button" class="icon-button small enq-mbtn" data-enq-bmenu="${key}" aria-haspopup="menu" aria-expanded="false" title="${esc(T('Plus d’actions (⋯)'))}" aria-label="${esc(T('Plus d’actions (⋯)'))}">⋯</button></span><button type="button" class="icon-button small enq-fold" data-enq-bfold="${key}" aria-expanded="${!folded}" title="${esc(T(folded ? 'Déplier' : 'Plier'))}" aria-label="${esc(T(folded ? 'Déplier' : 'Plier'))}">${folded ? '▸' : '▾'}</button></span>`;
     }
-    /** les choix du menu ⋯ d'un bloc ou d'une section (des boutons ordinaires : le clic passe par bind, comme avant) */
-    function blockMenuHtml(e, key) {
+    /** un choix d'un menu de l'app (UI.menuAt, K14) : le même geste qu'avant (un bouton data-enq-… passé à bind), sans rien recopier */
+    function fire(page, data) {
+        const b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.dataset.enqFired = '1';
+        Object.entries(data).forEach(([k, v]) => { b.dataset[k] = v; });
+        (page.querySelector('[data-enq-grid]') || page).appendChild(b); b.click(); b.remove();
+    }
+    /** ⋯ d'un bloc ou d'une section : le menu de l'app (↑ ↓, section, plier, titre, cadre autour, cacher, retirer) */
+    function blockMenu(btn, page, e, key) {
         const group = isGroup(key), fbk = isFb(key), custom = !BKEYS.includes(key) && !group && !fbk, folded = e.layout.folded.includes(key), C = CAD();
-        const g = group ? e.groups.find(x => x.id === key) : null, it = (attrs, ic, label, cls = '') => `<button type="button" role="menuitem" class="${cls}" ${attrs}><span aria-hidden="true">${ic}</span> ${esc(label)}</button>`;
+        const g = group ? e.groups.find(x => x.id === key) : null, it = (icon, label, data, danger = false) => ({icon, label, danger, run: () => fire(page, data)});
         const canMove = !group ? e.groups.length > 0 : e.groups.some(x => x.id !== key && !e.layout.parent[x.id]) && !Object.entries(e.layout.parent).some(([k, v]) => v === key && isGroup(k));
-        return [it(`data-enq-bup="${key}"`, '↑', T('Plus haut')), it(`data-enq-bdown="${key}"`, '↓', T('Plus bas')),
-            canMove || e.layout.parent[key] ? it(`data-enq-bmove="${key}"`, '📥', T('Mettre dans la section…')) : '',
-            it(`data-enq-bfold="${key}"`, folded ? '▸' : '▾', T(folded ? 'Déplier' : 'Plier')),
-            custom ? it(`data-enq-cedit="${key}"`, '🏷', T('Titre et icône')) : '',
-            group ? it(`data-enq-gedit="${key}"`, '🏷', T('Titre et icône')) : '',
-            group ? it(`data-enq-gadd="${key}"`, '＋', T('Ajouter un bloc dans cette section')) : '',
-            group && C ? it(`data-enq-gframe="${key}" aria-pressed="${!!g?.frame}"`, '▣', g?.frame ? T('Cadre autour : oui (toucher pour non)') : T('Cadre autour : non (toucher pour oui)')) : '',
-            group && C ? it(`data-enq-gcadre="${key}"`, '🖌', T('Cadre de tous les blocs de cette section…')) : '',
-            '<hr>',
-            it(`data-enq-bhide="${key}"`, '×', T(group ? 'Cacher cette section' : custom ? 'Retirer ce cadre' : 'Cacher ce bloc')),
-            group ? it(`data-enq-gdel="${key}"`, '🗑', T('Retirer la section (ses blocs restent sur la page)'), 'is-danger') : ''].filter(Boolean).join('');
+        const items = [it('↑', T('Plus haut'), {enqBup: key}), it('↓', T('Plus bas'), {enqBdown: key}),
+            canMove || e.layout.parent[key] ? it('📥', T('Mettre dans la section…'), {enqBmove: key}) : null,
+            it(folded ? '▸' : '▾', T(folded ? 'Déplier' : 'Plier'), {enqBfold: key}),
+            custom ? it('🏷', T('Titre et icône'), {enqCedit: key}) : null, group ? it('🏷', T('Titre et icône'), {enqGedit: key}) : null,
+            group ? it('＋', T('Ajouter un bloc dans cette section'), {enqGadd: key}) : null,
+            group && C ? it('▣', g?.frame ? T('Cadre autour : oui (toucher pour non)') : T('Cadre autour : non (toucher pour oui)'), {enqGframe: key}) : null,
+            group && C ? it('🖌', T('Cadre de tous les blocs de cette section…'), {enqGcadre: key}) : null,
+            '-', it('×', T(group ? 'Cacher cette section' : custom ? 'Retirer ce cadre' : 'Cacher ce bloc'), {enqBhide: key}),
+            group ? it('🗑', T('Retirer la section (ses blocs restent sur la page)'), {enqGdel: key}, true) : null].filter(x => x !== null);
+        UI().menuAt?.(btn, items, {title: blockLabel(e, key)});
     }
-    const widthMenuHtml = (e, key) => { const w = widthOf(e, key); return WIDTHS.map(([v, t]) => `<button type="button" role="menuitemradio" aria-checked="${w === v}" data-enq-bw="${key}:${v}" title="${esc(T('Largeur {w}', {w: t}))}">${w === v ? '✓ ' : ''}${t}</button>`).join(''); };
-    /** « ⋯ Plus » de la barre « Organiser » : les réglages moins fréquents */
-    const orgMoreHtml = () => [['data-enq-buttons', '🔘', 'Boutons du haut'], ['data-enq-look', '🎨', 'Apparence'], ['data-enq-statuses', '🏷', 'États des pistes'], ['data-enq-fieldsel', '📋', 'Champs des pistes'], ['data-enq-print-blocks', '🖨', 'Blocs du rapport'], '-',
-        ['data-enq-asdefault', '⭐', 'Par défaut pour les nouvelles', 'Les nouvelles enquêtes auront ces blocs, ces cadres, ces états et ces boutons'], ['data-enq-savemodel', '🗂', 'Enregistrer comme modèle'], '-', ['data-enq-reset', '↺', 'Comme au départ']]
-        .map(x => (x === '-' ? '<hr>' : `<button type="button" role="menuitem" ${x[0]}${x[3] ? ` title="${esc(T(x[3]))}"` : ''}><span aria-hidden="true">${x[1]}</span> ${esc(T(x[2]))}</button>`)).join('');
-    /** un petit menu sous un bouton (la largeur, ⋯) : flèches ↑ ↓, Échap, Tab ; il se ferme au clic ailleurs */
-    let pop = null;
-    function closePop(focus = false) { if (!pop) return; const {el, btn} = pop; pop = null; el.remove(); btn.setAttribute('aria-expanded', 'false'); if (focus && btn.isConnected) btn.focus(); }
-    function openPop(btn, html, label) {
-        if (pop && pop.btn === btn) return closePop(true);
-        closePop();
-        const el = document.createElement('div'); el.className = 'enq-pop'; el.setAttribute('role', 'menu'); el.setAttribute('aria-label', label); el.innerHTML = html;
-        btn.insertAdjacentElement('afterend', el); btn.setAttribute('aria-expanded', 'true');
-        pop = {el, btn};
-        // dans l'écran (390 px) : calé à droite du bouton, ou à gauche s'il déborde
-        const r = el.getBoundingClientRect(); if (r.left < 8 || r.right > window.innerWidth - 8) { const o = el.offsetParent?.getBoundingClientRect() || {left: 0}; el.style.right = 'auto'; el.style.left = `${Math.round(Math.max(8, Math.min(window.innerWidth - 8 - r.width, r.left)) - o.left)}px`; }
-        const items = () => [...el.querySelectorAll('[role^=menuitem]')];
-        items()[0]?.focus();
-        el.addEventListener('keydown', ev => {
-            const l = items(), i = l.indexOf(document.activeElement);
-            if (ev.key === 'ArrowDown') { ev.preventDefault(); l[(i + 1) % l.length]?.focus(); }
-            else if (ev.key === 'ArrowUp') { ev.preventDefault(); l[(i - 1 + l.length) % l.length]?.focus(); }
-            else if (ev.key === 'Home') { ev.preventDefault(); l[0]?.focus(); }
-            else if (ev.key === 'End') { ev.preventDefault(); l[l.length - 1]?.focus(); }
-            else if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); closePop(true); }
-            else if (ev.key === 'Tab') closePop();
-        });
+    /** la largeur d'un bloc : le menu de l'app, la largeur choisie cochée */
+    function widthMenu(btn, page, e, key) {
+        const w = widthOf(e, key);
+        UI().menuAt?.(btn, WIDTHS.map(([v, t]) => ({icon: w === v ? '✓' : '', label: t, help: T('Largeur {w}', {w: t}), run: () => fire(page, {enqBw: `${key}:${v}`})})), {title: T('Largeur du bloc')});
     }
-    document.addEventListener('click', ev => { if (pop && !pop.el.contains(ev.target) && !pop.btn.contains(ev.target)) closePop(); }, true);
+    /** ⋯ de la barre « Organiser » : les réglages moins fréquents (le menu de l'app) */
+    function orgMore(btn, page) {
+        const it = (icon, label, data, help = '') => ({icon, label: T(label), help: help ? T(help) : '', run: () => fire(page, data)});
+        UI().menuAt?.(btn, [it('🔘', 'Boutons du haut', {enqButtons: ''}), it('🎨', 'Apparence', {enqLook: ''}), it('🏷', 'États des pistes', {enqStatuses: ''}), it('📋', 'Champs des pistes', {enqFieldsel: ''}), it('🖨', 'Blocs du rapport', {enqPrintBlocks: ''}), '-',
+            it('⭐', 'Par défaut pour les nouvelles', {enqAsdefault: ''}, 'Les nouvelles enquêtes auront ces blocs, ces cadres, ces états et ces boutons'), it('🗂', 'Enregistrer comme modèle', {enqSavemodel: ''}), '-', it('↺', 'Comme au départ', {enqReset: ''})], {title: T('Organiser la page')});
+    }
     function markFold(block, headEl) {
         let node = headEl;
         while (node && node !== block && node.parentElement) { [...node.parentElement.children].forEach(sib => { if (sib !== node && !sib.classList.contains('enq-blk-tools')) sib.classList.add('enq-fold-x'); }); node = node.parentElement; }
@@ -934,7 +921,7 @@
         // les blocs d'une section vont dans son cadre, dans l'ordre de la page
         e.layout.order.forEach(key => { const blk = els[key]; if (!blk) return; const g = e.layout.parent[key]; const body = g && els[g]?.querySelector(':scope > .enq-gbody'); (body || grid).appendChild(blk); });
         summary?.remove();
-        if (!ro) grid.insertAdjacentHTML('afterbegin', `<div class="enq-orgbar enq-edit-only" role="toolbar" aria-label="${esc(T('Organiser la page'))}"><button type="button" class="button small" data-enq-add>＋ ${esc(T('Ajouter un bloc'))}</button><button type="button" class="button small secondary" data-enq-gnew>🗂 ${esc(T('Ajouter une section'))}</button>${CAD() ? `<button type="button" class="button small secondary" data-enq-cadreall>🖌 ${esc(T('Cadre de tous les blocs…'))}</button>` : ''}<span class="enq-orgmore"><button type="button" class="button small secondary" data-enq-orgmore aria-haspopup="menu" aria-expanded="false">⋯ ${esc(T('Plus'))}</button></span></div>`);
+        if (!ro) grid.insertAdjacentHTML('afterbegin', `<div class="enq-orgbar enq-edit-only" role="toolbar" aria-label="${esc(T('Organiser la page'))}"><button type="button" class="button small" data-enq-add>＋ ${esc(T('Ajouter un bloc'))}</button><button type="button" class="button small secondary" data-enq-gnew>🗂 ${esc(T('Ajouter une section'))}</button>${CAD() ? `<button type="button" class="button small secondary" data-enq-cadreall>🖌 ${esc(T('Cadre de tous les blocs…'))}</button>` : ''}<button type="button" class="button small secondary enq-orgmore" data-enq-orgmore aria-haspopup="menu" aria-expanded="false" title="${esc(T('Plus d’actions (⋯)'))}" aria-label="${esc(T('Plus d’actions (⋯)'))}">⋯</button></div>`);
         /* — le journal : ses vues en plus, son filtre — */
         paintJournal(page, e, data, ro);
         /* — les pistes de la liste : l'état à soi, les champs en plus — */
@@ -1357,11 +1344,11 @@
             if (d.enqEpOpen) return ext.enquetePhoto?.open ? ext.enquetePhoto.open(Number(d.enqEpOpen)) : toast(T('L’enquête photo n’est pas chargée.'), 'error');
             if (d.enqOucOpen !== undefined) { const pid = Number(ctx.inv.person_id); return ext.ouChercher?.openPerson ? ext.ouChercher.openPerson(pid) : null; }
             if (ro) return;
-            if (t.closest('.enq-pop')) setTimeout(() => closePop(), 0); // un choix du menu : il se ferme (la page se redessine souvent)
-            if (d.enqWmenu) return openPop(t, widthMenuHtml(e(), d.enqWmenu), T('Largeur du bloc'));
-            if (d.enqBmenu) return openPop(t, blockMenuHtml(e(), d.enqBmenu), T('Plus d’actions (⋯)'));
-            if (d.enqOrgmore !== undefined) return openPop(t, orgMoreHtml(), T('Organiser la page'));
-            if (d.enqGcadre) return cadreSection(d.enqGcadre, t.closest('.enq-blk')?.querySelector('[data-enq-bmenu]') || t);
+            const menuBtn = k => page.querySelector(`[data-enq-bmenu="${CSS.escape(k)}"]`) || t; // un choix d'un menu ⋯ : la suite s'accroche à son ⋯
+            if (d.enqWmenu) return widthMenu(t, page, e(), d.enqWmenu);
+            if (d.enqBmenu) return blockMenu(t, page, e(), d.enqBmenu);
+            if (d.enqOrgmore !== undefined) return orgMore(t, page);
+            if (d.enqGcadre) return cadreSection(d.enqGcadre, menuBtn(d.enqGcadre));
             if (d.enqFbedit) { const b = E().fb.find(x => x.id === d.enqFbedit); return b ? fbEdit(b) : null; }
             if (d.enqEpAttach) return epAttachDialog(d.enqEpAttach);
             if (d.enqEpNew) return epNewDialog(d.enqEpNew);
@@ -1374,7 +1361,7 @@
             if (d.enqGedit) return openGroupDialog(d.enqGedit);
             if (d.enqGdel) return deleteGroup(d.enqGdel);
             if (d.enqGadd) return openLibrary(d.enqGadd);
-            if (d.enqBmove) return moveMenu(t.closest('.enq-pop') ? t.closest('.enq-blk-edit')?.querySelector('[data-enq-bmenu]') || t : t, d.enqBmove);
+            if (d.enqBmove) return moveMenu(d.enqFired ? menuBtn(d.enqBmove) : t, d.enqBmove);
             if (d.enqTreeFind) { const title = d.title || T('Trouver un ancêtre'); return addPiste({kind: 'lead', title, url: ''}); }
             if (d.enqPreuve !== undefined) return ext.preuve?.chooseQuestion?.(Number(ctx.inv.person_id));
             if (d.enqPcolor) { const c = d.enqPcolor; return saveBx('postit', v => ({...obj(v), color: c}), T('Couleur du post-it changée')); }

@@ -692,7 +692,13 @@
         R.querySelector('[data-pn-main]').innerHTML = `<div class="pn-ssh"><h3>🔍 ${esc(tb ? T('↻ Refaire la recherche de « {n} »', {n: tb.name}) : T('Créer un panier par une recherche'))}</h3><p>${esc(T('Écris ce que tu cherches, comme tu le dirais. Je montre ce que j’ai compris ; tu gardes ✓ ou écartes ✗ chaque résultat. Rien n’entre dans un panier sans ton clic.'))}</p></div>
             <form class="pn-ssin" data-pn-sform><input type="text" data-pn-q value="${esc(s.q)}" placeholder="${esc(T('ex. les batailles à 10 km de Tulle'))}" aria-label="${esc(T('Ce que tu cherches'))}"><button type="submit" class="button pn-b is-pri">${esc(s.running ? T('Je cherche…') : T('Chercher'))}</button><button type="button" class="pn-b is-ter" data-pn-a="search-close">${esc(T('Fermer'))}</button></form>
             <div class="pn-ex"><span>${esc(T('Essaie :'))}</span>${EXAMPLES.map(e => `<button type="button" class="pn-chip" data-pn-exq="${esc(e)}">${esc(T(e))}</button>`).join('')}</div>
+            ${ext.criteria ? `<div class="pn-box pn-crit"><h4>${esc(T('Seulement les personnes…'))} <small>${esc(T('les personnes de ton arbre qui répondent vont dans le panier'))}</small></h4><div data-pn-crit></div></div>` : ''}
             ${und}${nope}${miss}${res}`;
+        // « ＋ Ajouter un critère » (le composant commun) : ↶ gardé pour toute la recherche
+        const ch = R.querySelector('[data-pn-crit]');
+        if (ch && ext.criteria) { const st0 = s.critFocus; s.critFocus = null; s.critHist ||= [];
+            ext.criteria.mount(ch, {value: s.crit || {match: 'all', rules: []}, history: s.critHist, onChange: v => { s.crit = v; clearTimeout(s.critT); s.critT = setTimeout(() => { s.critFocus = ext.criteria.focusOf(ch); critGroup(); }, 450); }});
+            ext.criteria.refocus(ch, st0); }
         const F = R.querySelector('[data-pn-foot]');
         if (!s.groups.length) { F.innerHTML = ''; F.hidden = true; return; }
         F.hidden = false;
@@ -705,6 +711,20 @@
     async function installed(d) { if (!d.installed) return true; try { return !!(await d.installed()); } catch (_) { return false; } }
     /** les listes d'une sorte : celles de la sorte + celles ajoutées par d'autres fichiers (LCNDA_EXT.paniersSources : [{cat, list}]) */
     const listsFor = c => [...(ext.paniersSources || []).filter(x => x.cat === c.k).map(x => x.list), ...c.lists, ...(c.merged ? [c.merged] : [])]; // en dernier : la liste réunie du thème (🔀)
+    /** le groupe « 👤 personnes qui répondent aux critères » (les 300 premières), refait à chaque changement des critères */
+    async function critGroup() {
+        const s = st.s; if (!s) return;
+        let ids = null; try { ids = await ext.criteria.ids(s.crit || {}); } catch (e) { toast(e.message, 'error'); }
+        if (st.s !== s) return;
+        s.groups = s.groups.filter(g => g.key !== 'crit');
+        if (ids) {
+            const list = [...ids].slice(0, 300), pp = list.length ? await api('diagram_people', {ids: list.join(',')}).catch(() => ({people: []})) : {people: []};
+            const inTarget = new Set(s.target ? itemsOf(s.target).map(x => C().sameKey(x)) : []);
+            const rows = (pp.people || []).map(p => pickToItem('person', {id: p.id, title: p.name, meta: [p.birth, p.death].filter(Boolean).map(x => String(x).slice(0, 4)).join('–')})).filter(Boolean).map(it => ({it, on: true, dup: inTarget.has(C().sameKey(it))}));
+            s.groups.unshift({key: 'crit', label: `👤 ${T('Les personnes qui répondent aux critères')}`, src: ext.criteria.text(s.crit), rows, empty: T('Personne ne répond à ces critères.')});
+        }
+        paintSearch();
+    }
     /** comprendre, chercher, montrer (aussi « ↻ Refaire » : seulement ce qui n'est pas déjà dans le panier visé) */
     async function runSearch(q, und = null) {
         const s = st.s; if (!s) return;
@@ -797,7 +817,7 @@
                 delete it._v; return row(it); }).filter(Boolean);
             groups.push({key: k, label, src: d.id, rows: out, empty: local ? T('Rien à moins de {n} km.', {n: state.near.km}) : T('Rien ces années-là.')});
         }
-        s.groups = groups; s.miss = miss; s.sources = [...srcs].join(' · ');
+        s.groups = [...s.groups.filter(g => g.key === 'crit'), ...groups]; s.miss = miss; s.sources = [...srcs].join(' · '); // le groupe des critères reste
         return groups;
     }
     const keptItems = () => st.s.groups.flatMap(g => g.rows.filter(r => r.on && !r.dup).map(r => cleanIt(r.it)));

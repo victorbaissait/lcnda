@@ -418,7 +418,12 @@
         window.print(); // secours (sans LCNDA_UI)
     }
     function csvText() {
-        const items = lastData?.items || [], cell = v => (A().csvCell ? A().csvCell(v) : `"${String(v ?? '').replace(/"/g, '""')}"`);
+        const cell = v => (A().csvCell ? A().csvCell(v) : `"${String(v ?? '').replace(/"/g, '""')}"`);
+        return '\ufeff' + rowsOf().map(r => r.map(cell).join(';')).join('\r\n');
+    }
+    /** les lignes de la comparaison (CSV, Excel, document, 📤 Tableur) */
+    function rowsOf() {
+        const items = lastData?.items || [];
         const live = items.map((it, i) => [it, i]).filter(([it]) => it);
         const head = [T('Ligne'), ...live.map(([it, i]) => `${LETTERS[i]} · ${personName(it.person)}`)];
         const ev = e => (e ? [e.date_text || e.year || '?', placeDisplay(e)].filter(Boolean).join(' · ') : '');
@@ -428,7 +433,7 @@
             ...alignedRows(items).map(r => [r.label, ...live.map(([, i]) => ev(r.cells[i]))]),
         ];
         const s = similarity(items[0], items[1]); if (s) rows.push([T('Ressemblance A–B'), `${s.pct} %`]);
-        return '﻿' + [head, ...rows].map(r => r.map(cell).join(';')).join('\r\n');
+        return [head, ...rows];
     }
     function openExport() {
         const fileName = ext => `${A().safeExportFilename ? A().safeExportFilename(exportTitle(), 'comparaison') : 'comparaison'}.${ext}`;
@@ -438,7 +443,14 @@
             {id: 'pdf', hint: T('par l’impression : « Enregistrer en PDF »'), ext: '', run: async () => printComparison()},
             ...(state.comparisonMode === 'personnes' || !state.comparisonMode ? [csv] : []),
             {id: 'print', run: async () => printComparison()},
-        ]});
+        ],
+        // 📄 aussi les formats d'un document et 📤 vers un outil de l'app : la fenêtre d'export commune (app-fiche-exports.js)
+        content: {key: 'comparaison', rows: state.comparisonMode === 'personnes' || !state.comparisonMode, get: async () => {
+            const page = $('#workspace .cmp-page'); const clone = page ? page.cloneNode(true) : document.createElement('div');
+            clone.querySelectorAll('.page-actions, .ui-ph-actions, #cmp-merge-slot, .no-export, button, script').forEach(n => n.remove());
+            const rows = state.comparisonMode === 'personnes' || !state.comparisonMode ? rowsOf() : null;
+            return {title: exportTitle(), html: clone.innerHTML, css: A().graphExportCss ? A().graphExportCss() : '', rows};
+        }}});
     }
     // ⌘P imprime, ⌘E exporte, ⌘S enregistre la vue, ⌘⇧X inverse A et B (R5) — seulement dans la Comparaison, sans fenêtre ouverte
     window.addEventListener('keydown', e => {

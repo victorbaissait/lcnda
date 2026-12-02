@@ -47,7 +47,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/museum.css?v=1">
     <link rel="stylesheet" href="assets/css/tresors.css?v=15">
     <link rel="stylesheet" href="assets/css/diagrams.css?v=30">
-    <link rel="stylesheet" href="assets/css/ui.css?v=32">
+    <link rel="stylesheet" href="assets/css/ui.css?v=33">
     <link rel="stylesheet" href="assets/css/saisies.css?v=4">
     <link rel="stylesheet" href="assets/css/board-shapelib.css?v=1">
     <link rel="stylesheet" href="assets/css/ui-objets.css?v=1"><!-- 🗂 Calques et éléments (panneau commun des éditeurs) -->
@@ -1280,7 +1280,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=11" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=649" defer></script>
+<script src="assets/js/app.js?v=650" defer></script>
 <script src="assets/js/app-media-limits.js?v=2" defer></script>
 <script src="assets/js/app-verrou.js?v=9" defer></script>
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
@@ -1291,8 +1291,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-piece-archives.js?v=10" defer></script>
 <script src="assets/js/app-a-la-demande.js?v=1" defer></script><!-- ⏳ les jeux (puzzle, labyrinthe, cartes, plateau… ≈ 0,8 Mo) : chargés la première fois qu’on ouvre le Jeu (la liste et les ?v= sont dans ce fichier) -->
 <script src="assets/js/app-jeu.js?v=20" defer></script>
-<script src="assets/js/app-chronologie.js?v=16" defer></script>
-<script src="assets/js/app-comparaison.js?v=12" defer></script>
+<script src="assets/js/app-chronologie.js?v=17" defer></script>
+<script src="assets/js/app-comparaison.js?v=13" defer></script>
 <script src="assets/js/app-carte-couleurs.js?v=3" defer></script><!-- 🎨 couleurs et formes des sortes sur toutes les cartes (Réglages → Cartes et fonds de carte) -->
 <script src="assets/js/app-carte.js?v=21" defer></script>
 <script src="assets/js/app-tableau-de-bord.js?v=31" defer></script>
@@ -1302,7 +1302,7 @@ header('X-Content-Type-Options: nosniff');
 
 <script src="assets/js/app-chrono-recherche.js?v=1" defer></script>
 <script src="assets/js/app-harmony.js?v=10" defer></script>
-<script src="assets/js/app-ui.js?v=49" defer></script>
+<script src="assets/js/app-ui.js?v=50" defer></script>
 <script src="assets/js/heritage-cadres.js?v=3" defer></script><!-- 🖌 cadres : trait, couleur, coins des blocs, widgets et sections -->
 <script src="assets/js/app-tableur-engine.js?v=11" defer></script>
 <script src="assets/js/app-aide-lecture.js?v=5" defer></script>
@@ -1342,7 +1342,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-calculette-engine.js?v=2" defer></script>
 <script src="assets/js/app-texte-engine.js?v=2" defer></script>
 <script src="assets/js/app-texte-formats.js?v=5" defer></script>
-<script src="assets/js/app-fiche-exports.js?v=2" defer></script><!-- ⤓ la fiche d’une personne dans tous les formats -->
+<script src="assets/js/app-fiche-exports.js?v=3" defer></script><!-- ⤓ la fiche d’une personne dans tous les formats -->
 <script src="assets/js/app-import-dossier.js?v=1" defer></script><!-- 📁 Documents : importer un dossier avec ses sous-dossiers -->
 <script src="assets/js/app-lot-engine.js?v=4" defer></script>
 <script src="assets/js/app-photos-meta.js?v=1" defer></script>

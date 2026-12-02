@@ -467,8 +467,8 @@
         out.stats={...(data.stats||{}),...(f.stats||{})};
         return out;
     }
-    const filterKinds=()=>({branch:i18n('Branche'),person:i18n('De cujus (ses ancêtres et descendants)'),label:i18n('Étiquette'),folder:i18n('Dossier (enquête)')});
-    const filterText=f=>f?.kind?`${filterKinds()[f.kind]?.replace(/ \(.*$/,'')||''} : ${f.label||f.value}`:'';
+    const filterKinds=()=>({branch:i18n('Branche'),person:i18n('De cujus (ses ancêtres et descendants)'),label:i18n('Étiquette'),folder:i18n('Dossier (enquête)'),criteria:i18n('Les personnes qui répondent à des critères')});
+    const filterText=f=>f?.kind==='criteria'?i18n('Critères : {x}',{x:f.label||''}):f?.kind?`${filterKinds()[f.kind]?.replace(/ \(.*$/,'')||''} : ${f.label||f.value}`:'';
     ext.dashboardFilter=()=>currentFilter; // pour les widgets ajoutés par les autres fichiers : {kind, value, label, ids}
     function savePageFilter(filter){
         const meta=dashboardPages(),cur=currentDashboardPage();
@@ -492,18 +492,23 @@
             <select name="label" aria-label="${escapeHtml(K.label)}"><option value=""></option>${(opts.labels||[]).map(l=>`<option value="${l.id}" ${cur.kind==='label'&&String(cur.value)===String(l.id)?'selected':''}>${escapeHtml(l.name)}</option>`).join('')}</select>
             <label class="checkbox-line"><input type="radio" name="kind" value="folder" ${cur.kind==='folder'?'checked':''}> ${escapeHtml(K.folder)}</label>
             <select name="folder" aria-label="${escapeHtml(K.folder)}"><option value=""></option>${(opts.folders||[]).map(l=>`<option value="${l.id}" ${cur.kind==='folder'&&String(cur.value)===String(l.id)?'selected':''}>${escapeHtml(l.title)}</option>`).join('')}</select>
+            ${ext.criteria?`<label class="checkbox-line"><input type="radio" name="kind" value="criteria" ${cur.kind==='criteria'?'checked':''}> ${escapeHtml(K.criteria)}</label><div data-dash-filter-crit></div>`:''}
             </div><div class="modal-actions"><span class="spacer"></span><button class="button secondary" type="button" data-close>${escapeHtml(i18n('Annuler'))}</button><button class="button" type="submit" data-dash-filter-ok>${escapeHtml(i18n('Appliquer'))}</button></div></form>`;
         document.body.append(dlg);
         const form=dlg.querySelector('form');
         // choisir une valeur coche sa sorte
         ['branch','label','folder'].forEach(k=>form.elements[k].addEventListener('change',()=>{form.querySelector(`input[name=kind][value=${k}]`).checked=true;}));
         let pickedName=cur.kind==='person'?(cur.label||''):'';
+        // « ＋ Ajouter un critère » (le composant commun) : choisir un critère coche « critères »
+        const critHost=dlg.querySelector('[data-dash-filter-crit]');let critVal=null;try{critVal=cur.kind==='criteria'?JSON.parse(cur.value):null;}catch(_){critVal=null;}
+        const critCtl=critHost?ext.criteria.mount(critHost,{value:critVal||{match:'all',rules:[]},onChange:()=>{form.querySelector('input[name=kind][value=criteria]').checked=true;}}):null;
         dlg.querySelector('[data-dash-filter-pk]').addEventListener('picker-change',ev=>{pickedName=ev.detail?.item?.title||'';form.querySelector('input[name=kind][value=person]').checked=true;});
         dlg.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>dlg.close()));
         dlg.addEventListener('close',()=>dlg.remove());
         form.addEventListener('submit',async e=>{
             e.preventDefault();const kind=form.querySelector('input[name=kind]:checked')?.value||'';let value='',label='';
             if(kind==='person'){value=form.elements.dash_filter_person?.value||'';label=pickedName;}
+            else if(kind==='criteria'){const v=critCtl?.get();if(v&&v.rules.some(r=>ext.criteria.useful(r))){value=JSON.stringify(v);label=ext.criteria.text(v);}if(!value){UI().fail?.(critHost.querySelector('[data-crit-add]'),i18n('Ajoute au moins un critère.'));return;}}
             else if(kind){const sel=form.elements[kind];value=sel.value;label=sel.selectedOptions[0]?.textContent.replace(/\s*\(\d[\d\s ]*\)$/,'')||'';}
             if(kind&&!value){UI().fail?UI().fail(kind==='person'?form.elements.dash_filter_person:form.elements[kind],i18n('Choisis d’abord quoi montrer.')):toast(i18n('Choisis d’abord quoi montrer.'),'error');return;}
             const before=currentDashboardPage().filter||null;

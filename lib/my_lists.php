@@ -739,6 +739,29 @@ function criteria_clean(mixed $raw, mixed $match = 'all'): array
     return [my_list_clean_definition(['rules' => $raw, 'match' => $m], 'persons')['rules'], $m];
 }
 
+/**
+ * Un paramètre « crit » d'une page (exports, listes, carte, frise, paniers…) : '{"match":"all|any","rules":[…]}' (ou la seule liste des règles).
+ * null = pas de critère ; sinon les personnes qui répondent (id → true). Vérifié strictement (criteria_clean : 422).
+ * En consultation, jamais une fiche cachée (vivants, confidentielles) : retirée ici aussi.
+ */
+function criteria_ids_from_param(PDO $pdo, mixed $raw): ?array
+{
+    if (is_array($raw) || is_object($raw)) { throw new LcndaBadInput('Critères de mauvaise forme.'); }
+    $raw = trim((string) ($raw ?? ''));
+    if ($raw === '') { return null; }
+    if (strlen($raw) > 20000) { throw new LcndaBadInput('Critères trop longs.'); }
+    $d = json_decode($raw, true);
+    if (!is_array($d)) { throw new LcndaBadInput('Critères de mauvaise forme.'); }
+    [$rules, $match] = criteria_clean(array_is_list($d) ? $d : ($d['rules'] ?? []), array_is_list($d) ? 'all' : ($d['match'] ?? 'all'));
+    if (!$rules) { return null; }
+    $ids = criteria_person_ids($pdo, $rules, $match);
+    if (function_exists('kiosk_state') && !empty(kiosk_state()['on'])) {
+        require_once __DIR__ . '/cartes_plus.php'; if (!function_exists('gedcom_share_hidden')) { require_once __DIR__ . '/gedcom.php'; }
+        $ids = array_diff_key($ids, cp_hidden($pdo));
+    }
+    return $ids;
+}
+
 /** les personnes qui répondent aux critères (déjà propres) : id → true, sans limite */
 function criteria_person_ids(PDO $pdo, array $rules, string $match = 'all'): array
 {

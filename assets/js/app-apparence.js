@@ -747,8 +747,8 @@
         if (!ext.openDialog) { window.LCNDA_SECTIONS?.openSheetsPage?.('lc-hh-buttons'); return null; }
         const dlg = ext.openDialog({eyebrow: i18n('⚙️ EN-TÊTE DE LA FICHE'), title: i18n('Boutons de l’en-tête'), wide: true, submitLabel: 'Fermer', onSubmit: () => true,
             body: `<div class="lc-hh-dlg order-editor"><p class="muted">${esc(i18n('Pour chaque bouton : « Bouton » (un carré dans l’en-tête), « Dans ⋯ » (dans le menu ⋯) ou « Caché » (nulle part). Glisse ⠿, ou Alt + ↑ / ↓, pour l’ordre : il vaut aussi dans le menu ⋯.'))}</p>
-                <div class="order-list block-order-list lc-hh-order" data-hh-list>${hhListHtml()}</div>
-                <div class="lc-hh-dlg-foot"><button type="button" class="button small secondary" data-ui-reset>${esc(i18n('↺ Comme au départ'))}</button><button type="button" class="link-button" data-hh-settings>${esc(i18n('Plus de réglages de l’en-tête (Réglages)'))} ↗</button></div></div>`});
+                <div class="lc-hh-dlg-foot"><button type="button" class="button small secondary" data-ui-reset>${esc(i18n('↺ Comme au départ'))}</button><button type="button" class="link-button" data-hh-settings>${esc(i18n('Plus de réglages de l’en-tête (Réglages)'))} ↗</button></div>
+                <div class="order-list block-order-list lc-hh-order" data-hh-list>${hhListHtml()}</div></div>`}); // ↺ et le lien en haut : la liste est longue
         dlg.classList.add('lc-hh-modal');
         const list = dlg.querySelector('[data-hh-list]');
         bindHhList(list);

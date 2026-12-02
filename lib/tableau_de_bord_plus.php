@@ -144,6 +144,9 @@ function dashplus_filter(PDO $pdo, string $kind, string $value): array
                 $ids = array_merge($ids, array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN)));
             }
         }
+    } elseif ($kind === 'criteria') { // « ＋ Ajouter un critère » : {match, rules} (lib/my_lists.php, vérifiés strictement ; en consultation, sans fiche cachée)
+        if (!function_exists('criteria_ids_from_param')) { require_once __DIR__ . '/my_lists.php'; }
+        $c = criteria_ids_from_param($pdo, $value); $ids = $c ? array_keys($c) : []; $label = '';
     } else {
         throw new LcndaBadInput('Filtre inconnu.');
     }
@@ -205,7 +208,7 @@ function dashplus_dispatch(PDO $pdo, string $op): never
             'period' => json_response(dashplus_period($pdo, $int('days', 30))),
             'goals' => json_response(['values' => dashplus_goal_values($pdo)]),
             'filter_options' => json_response(dashplus_filter_options($pdo)),
-            'filter' => json_response(dashplus_filter($pdo, (string) ($_GET['kind'] ?? ''), mb_substr(trim((string) ($_GET['value'] ?? '')), 0, 200))),
+            'filter' => json_response(dashplus_filter($pdo, (string) ($_GET['kind'] ?? ''), mb_substr(trim((string) ($_GET['value'] ?? '')), 0, ($_GET['kind'] ?? '') === 'criteria' ? 20000 : 200))),
             'next' => json_response(dashplus_next($pdo, array_slice(array_values(array_filter(explode(',', (string) ($_GET['skip'] ?? '')), static fn($s) => (bool) preg_match('/^[fp]\d+$/', $s))), 0, 500))),
             default => throw new LcndaBadInput('Demande inconnue du tableau de bord.'),
         };

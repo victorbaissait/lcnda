@@ -430,10 +430,14 @@
     const exportTitle = () => (state.timeline.source === 'place' ? T('Chronologie de {x}', {x: state.timeline.placeName || T('ce lieu')}) : T('Chronologie de {x}', {x: rootName()}));
     function csvText() {
         const cell = v => (A().csvCell ? A().csvCell(v) : `"${String(v ?? '').replace(/"/g, '""')}"`);
+        return '\ufeff' + rowsOf().map(r => r.map(cell).join(';')).join('\r\n');
+    }
+    /** les lignes de la frise (CSV, Excel, document, 📤 Tableur) */
+    function rowsOf() {
         const head = [T('Année'), T('Date'), T('Événement'), T('Sorte'), T('Personne'), T('Lieu'), T('Âge'), T('À vérifier'), T('Frise')];
         const rows = [];
         (cache?.results || []).forEach((r, i) => filtered(r.events).forEach(e => rows.push([e.year, e.date_text || '', e.type, kindLabel(kindOf(e)).replace(/^\S+\s/, ''), eventName(e), e.place || '', e._age || '', (e._anomaly || []).join(' · '), i ? cache.parallel[i - 1]?.name || '' : (state.timeline.source === 'place' ? state.timeline.placeName : rootName())])));
-        return '﻿' + [head, ...rows].map(r => r.map(cell).join(';')).join('\r\n');
+        return [head, ...rows];
     }
     function download(name, blob) { const a = document.createElement('a'); a.download = name; a.href = URL.createObjectURL(blob); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
     const fileName = ext => `${A().safeExportFilename ? A().safeExportFilename(exportTitle(), 'chronologie') : 'chronologie'}.${ext}`;
@@ -473,7 +477,10 @@
             {id: 'jpg', run: async o => download(o?.filename || fileName('jpg'), await pngBlob(Math.max(0.5, Math.min(4, (Number(o?.quality) || 96) / 96)), 'image/jpeg'))},
             csv,
             {id: 'print', quality: false, run: async () => printTimeline()},
-        ]});
+        ],
+        // 📄 aussi les formats d'un document (la frise en tableau) et 📤 vers un outil de l'app : la fenêtre d'export commune (app-fiche-exports.js)
+        content: {key: 'chronologie', rows: true, scope: id => null, get: async () => { const r = rowsOf();
+            return {title: exportTitle(), rows: r, html: `<h1>${escapeHtml(exportTitle())}</h1><table><thead><tr>${r[0].map(c => `<th>${escapeHtml(c)}</th>`).join('')}</tr></thead><tbody>${r.slice(1).map(x => `<tr>${x.map(c => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}; }}});
     }
     // ⌘P imprime la frise, ⌘E l'exporte, ⌘S enregistre la vue (R5) — seulement dans la Chronologie, sans fenêtre ouverte
     window.addEventListener('keydown', e => {

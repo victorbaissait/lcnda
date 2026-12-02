@@ -66,6 +66,7 @@ echo json_encode(['me' => $me]);`], {cwd: root, encoding: 'utf8', env});
             await p.click(`${X} [data-ui-go]`); await p.waitForFunction(k => window.__blobs.length > k, n, {timeout: 15000});
             return p.evaluate(async () => { const b = window.__blobs.at(-1); return {type: b.type, size: b.size, text: /^(text|application\/(json|x-tex))/.test(b.type) ? await b.text() : ''}; });
         };
+        // (le bouton ⤓ de la fiche thématique peut être rangé dans le menu ⋯ de l’en-tête : il est pressé par le code)
         const fmts = () => p.$$eval(`${X} .ui-export-fmt`, l => l.map(b => b.dataset.fmt));
 
         await t('fiche thématique : « Tous les formats… » → les formats d’un document et ses lignes ; une case par bloc ; le bloc décoché n’est pas dans le Markdown', async () => {
@@ -73,20 +74,20 @@ echo json_encode(['me' => $me]);`], {cwd: root, encoding: 'utf8', env});
                 {id: 'bA', type: 'text', title: 'Origines', width: '12', text: 'Les MAZAUD viennent de Tulle.'}, {id: 'bB', type: 'text', title: 'Secret LACOMBE', width: '12', text: 'Texte à ne pas exporter.'}]}});
                 const n = Number(r.result?.id || r.id); window.LCNDA_APP.state.ficheId = n; window.LCNDA_APP.setModule('fiches'); return n; });
             assert.ok(id > 0);
-            await p.waitForSelector('#workspace [data-fi-export]', {timeout: 15000});
-            await p.click('#workspace [data-fi-export]'); await p.locator('.ui-actmenu button', {hasText: 'Tous les formats'}).click(); await p.waitForSelector(X);
+            await p.waitForSelector('#workspace [data-fi-export]', {timeout: 15000, state: 'attached'});
+            await p.evaluate(() => document.querySelector('#workspace [data-fi-export]').click()); await p.locator('.ui-actmenu button', {hasText: 'Tous les formats'}).click(); await p.waitForSelector(X);
             assert.deepEqual(await fmts(), [...DOC, 'csv', 'xlsx']);
             await p.click(`${X} details.ui-xp summary`);
             assert.deepEqual(await p.$$eval(`${X} [data-xp-key] > label > span`, l => l.map(x => x.textContent.trim())), ['Origines', 'Secret LACOMBE']);
-            await p.uncheck(`${X} [data-xp-on="bB"]`);
+            await p.locator(`${X} [data-xp-key]`, {hasText: 'Secret LACOMBE'}).locator('input[data-xp-on]').first().uncheck();
             const md = await lastFile('md'); assert.match(md.text, /Les MAZAUD viennent de Tulle/); assert.ok(!md.text.includes('ne pas exporter'), 'bloc décoché absent');
-            await p.click('#workspace [data-fi-export]'); await p.locator('.ui-actmenu button', {hasText: 'Tous les formats'}).click(); await p.waitForSelector(X);
-            assert.equal(await p.isChecked(`${X} [data-xp-on="bB"]`), false, 'le choix est retenu');
+            await p.evaluate(() => document.querySelector('#workspace [data-fi-export]').click()); await p.locator('.ui-actmenu button', {hasText: 'Tous les formats'}).click(); await p.waitForSelector(X);
+            assert.equal(await p.locator(`${X} [data-xp-key]`, {hasText: 'Secret LACOMBE'}).locator('input[data-xp-on]').first().isChecked(), false, 'le choix est retenu');
             const docx = await lastFile('docx'); assert.ok(docx.size > 1000, 'un .docx');
         });
         await t('fiche thématique : 📤 vers le Traitement de texte ouvre un document avec les blocs choisis', async () => {
             await closeAll();
-            await p.click('#workspace [data-fi-export]'); await p.locator('.ui-actmenu button', {hasText: 'Tous les formats'}).click(); await p.waitForSelector(`${X} [data-xp-tool="textdoc"]`);
+            await p.evaluate(() => document.querySelector('#workspace [data-fi-export]').click()); await p.locator('.ui-actmenu button', {hasText: 'Tous les formats'}).click(); await p.waitForSelector(`${X} [data-xp-tool="textdoc"]`);
             const cards = await p.$$eval(`${X} [data-xp-tool]`, l => l.map(b => b.dataset.xpTool));
             for (const k of ['textdoc', 'keynote', 'sheet', 'other']) assert.ok(cards.includes(k), `${k} dans ${cards}`);
             await p.click(`${X} [data-xp-tool="textdoc"]`); await p.waitForSelector('dialog.wp-dlg[open]', {timeout: 20000}); await sleep(400);

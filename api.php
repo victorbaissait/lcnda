@@ -3364,6 +3364,10 @@ function list_data(PDO $pdo): never
         $genderCond .= " AND EXISTS(SELECT 1 FROM label_links ll WHERE ll.entity_type='person' AND ll.entity_id=p.id AND ll.label_id=?)";
         $genderParams[] = $labelId;
     }
+    // « ＋ Ajouter un critère » (liste « persons ») : crit={match, rules}, le moteur commun (lib/my_lists.php : criteria_clean, criteria_person_ids)
+    if ($type === 'persons' && ($critIds = criteria_ids_from_param($pdo, $_GET['crit'] ?? '')) !== null) {
+        $genderCond .= $critIds ? ' AND p.id IN (' . implode(',', array_map('intval', array_keys($critIds))) . ')' : ' AND 0';
+    }
     $reminderMode = safe_text($_GET['reminder_mode'] ?? '');
     if (!in_array($reminderMode, ['on', 'before', 'after'], true)) $reminderMode = '';
     $reminderCategory = safe_text($_GET['reminder_category'] ?? '');

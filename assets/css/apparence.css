@@ -34,7 +34,7 @@
 .lc-hh-row.is-hidden > b, .lc-hh-row.is-hidden > .lc-hh-ico { opacity: .55; }
 .lc-hh-row.is-hidden > b { text-decoration: line-through; text-decoration-thickness: 1px; }
 .lc-hh-dlg > p { margin: 0 0 10px; }
-.lc-hh-dlg-foot { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 12px; }
+.lc-hh-dlg-foot { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 0 0 12px; }
 /* « Plus de réglages de l'en-tête » : le cadre demandé, mis en évidence un moment */
 .fsec-spot { outline: 3px solid var(--blue); outline-offset: 4px; transition: outline-color .6s; }
 .lc-hh-ico { font-size: 17px; text-align: center; }

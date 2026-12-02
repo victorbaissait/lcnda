@@ -724,6 +724,7 @@
     /** l'ordre des cadres de la page (maquette reglages-fiches.html, P1) et le sommaire « Sur cette page » */
     const PAGE_ORDER = [['fsec-pres', 'Présentation de l’éditeur'], ['lc-person-header', 'En-tête de la fiche'], ['lc-head-elems', 'Éléments de l’en-tête'], ['lc-obs-place', '＋ Nouvelle observation'], ['fsec-cfg', 'Sections des fiches'], ['fsec-blocks', 'Ordre et visibilité des blocs'],
         ['h-flag-config', 'Blocs à afficher sur demande'], ['@Cette personne était', 'Cette personne était…'], ['@Filtres du bloc Événements', 'Filtres du bloc Événements'], ['lineage-config', 'Ascendants et descendants'], ['web-search-config', 'Chercher sur internet'], ['@Fiches avec un réglage particulier', 'Fiches avec un réglage particulier']];
+    const SPOT = {id: '', until: 0};
     function arrangeSheetsPage() {
         const st = A().state; if (st?.module !== 'maintenance' || st.maintenanceTab !== 'design_sheets') return;
         const page = document.querySelector('#workspace > .page'); if (!page) return;
@@ -750,9 +751,13 @@
         if (st.fsecFocus) { // le cadre demandé : défilé jusqu'à lui (encore une fois quand les grands aperçus sont dessinés) et mis en évidence
             const id = st.fsecFocus; st.fsecFocus = '';
             const go = () => document.getElementById(id)?.scrollIntoView({block: 'start'});
-            setTimeout(() => { go(); const el = document.getElementById(id); if (!el) return; el.classList.add('fsec-spot'); const h = el.querySelector('h3'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({preventScroll: true}); } setTimeout(() => el.classList.remove('fsec-spot'), 2600); }, 50);
+            SPOT.id = id; SPOT.until = Date.now() + 3000;
+            setTimeout(() => { go(); const h = document.getElementById(id)?.querySelector('h3'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({preventScroll: true}); } }, 50);
             setTimeout(go, 700);
         }
+        // mis en évidence un moment (même si la page se redessine entre-temps)
+        const spot = () => { const el = SPOT.id && document.getElementById(SPOT.id); if (!el) return; const on = Date.now() < SPOT.until; el.classList.toggle('fsec-spot', on); if (on) setTimeout(spot, Math.max(50, SPOT.until - Date.now() + 20)); };
+        spot(); setTimeout(spot, 60);
     }
     ext.afterDesign = ext.afterDesign || [];
     ext.afterDesign.push(() => arrangeSheetsPage());

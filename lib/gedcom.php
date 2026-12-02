@@ -2006,6 +2006,25 @@ function gedcom_share_hidden(PDO $pdo, array $persons, array $families): array
  */
 function gedcom_branch_ids(PDO $pdo): ?array
 {
+    $base = gedcom_branch_ids_base($pdo);
+    $crit = gedcom_criteria_ids($pdo);
+    if ($crit === null) { return $base; }
+    return $base === null ? $crit : array_intersect_key($base, $crit);
+}
+
+/**
+ * « ＋ Ajouter un critère » dans les exports : crit = {"match":"all|any","rules":[…]} (le format commun, lib/my_lists.php) ;
+ * null = pas de critère. Vérifié strictement (422). « Pour partager » s'applique ensuite comme d'habitude (vivants, confidentiels).
+ */
+function gedcom_criteria_ids(PDO $pdo): ?array
+{
+    if (!function_exists('criteria_ids_from_param')) { require_once __DIR__ . '/my_lists.php'; }
+    return criteria_ids_from_param($pdo, $_GET['crit'] ?? '');
+}
+
+/** la branche seule (branch_mode, branch_person…) */
+function gedcom_branch_ids_base(PDO $pdo): ?array
+{
     $mode = (string) ($_GET['branch_mode'] ?? '');
     $person = (int) ($_GET['branch_person'] ?? 0);
     if (!in_array($mode, ['ascendants', 'descendants', 'person', 'famille'], true) || $person <= 0) { return null; }

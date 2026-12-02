@@ -37,6 +37,7 @@ function ech_net_scope(PDO $pdo): array
     } else {
         unset($_GET['branch_mode'], $_GET['branch_person']);
     }
+    if ($scope !== 'criteria') { unset($_GET['crit']); } // « personnes qui répondent à des critères » : crit lu par gedcom_branch_ids
     $sosa = [];
     if ($root && function_exists('sosa_positions')) {
         foreach ((sosa_positions($pdo, $root, 60000)['personSosas'] ?? []) as $pid => $list) { $sosa[(int) $pid] = array_map('intval', $list); }

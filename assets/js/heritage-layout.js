@@ -807,6 +807,7 @@
         const setDirty = (v = true) => { dirty = v; dl.dataset.dirty = dirty ? '1' : ''; status(dirty || !docId ? 'dirty' : 'saved'); $('[data-ly-kind]').textContent = design ? '🎨 design' : ''; };
         /* Historique : chaque modification est une étape nommée ; ↶ ↷ (⌘Z, ⇧⌘Z) ou un clic sur une étape y revient */
         const snapshot = () => JSON.stringify({D, cur});
+        ext.layoutInternals = {get doc() { return D; }, get sel() { return sel.slice(); }, get cur() { return cur; }}; // l'éditeur ouvert (pour les essais)
         let timeline = [{snap: snapshot(), label: 'Ouverture du document', at: new Date()}], pos = 0;
         const commit = (label = '') => {
             const snap = snapshot(); if (snap === timeline[pos].snap) { act = ''; return; }
@@ -848,7 +849,10 @@
         }
         /** Un texte qui ne tient pas dans son cadre : petit ⊞ rouge, comme dans InDesign */
         function markOverflow() { board.querySelectorAll('.ly-text').forEach(el => { const t = el.querySelector('.ly-txt'), bx = el.querySelector('.ly-txtbox'); if (!t || !bx) return; const over = t.scrollHeight > bx.clientHeight + 2 || t.scrollWidth > bx.clientWidth + 2; el.classList.toggle('is-over', over); }); scheduleLight(); }
+        let lyOb = null; // 🗂 le panneau Calques et objets (onglet Calques)
+        function lyObSync() { if (lyOb?.isOpen && lyOb.el.isConnected) lyOb.refresh(); }
         function drawSel() {
+            lyObSync(); // 🗂 la ligne de l'objet choisi surlignée
             board.querySelectorAll('.ly-selbox,.ly-snapline').forEach(x => x.remove());
             const pe = pageEl(); if (!pe) return;
             selected().forEach(it => {
@@ -1943,8 +1947,10 @@
         function renderPanel() {
             if (!pbody.isConnected) return;
             dl.querySelectorAll('[data-ly-panel]').forEach(b => b.classList.toggle('is-on', b.dataset.lyPanel === panel)); // l'onglet suit toujours le panneau montré
+            if (panel === 'layers' && lyOb?.isOpen && pbody.querySelector('[data-ly-obhost]')?.contains(lyOb.el)) { lyOb.refresh(); return; } // 🗂 déjà là : relu, sans perdre le focus
             const keepScroll = pbody.scrollTop;
             pbody.innerHTML = ({pages: panelPages, layers: panelLayers, obj: panelObj, text: panelText, color: panelColor, links: panelLinks, review: panelReview, history: panelHistory, doc: panelDoc}[panel] || panelPages)();
+            if (panel === 'layers') lyObMount();
             if (panel === 'history') pbody.querySelector('.is-current')?.scrollIntoView({block: 'nearest'});
             pbody.scrollTop = keepScroll;
             // vignette : réduite, avec un contour à son échelle (sinon une page blanche disparaît sur le panneau blanc)
@@ -1974,11 +1980,61 @@
                 <div class="ly-row"><button type="button" class="button small secondary" data-ly-pmove="-1" title="Avancer la page">↑ Avancer</button><button type="button" class="button small secondary" data-ly-pmove="1" title="Reculer la page">↓ Reculer</button><label class="ly-f ly-inline"><span>Aller à</span><input type="number" min="1" max="${D.pages.length}" data-ly-goto2 value="${cur + 1}"></label></div>
                 <div class="ly-thumbs${many ? ' is-many' : ''}${D.page.facing ? ' is-facing' : ''}">${spreads(D).map(sp => `<div class="ly-tspread">${sp.map(i => `<button type="button" class="ly-thumb${i === cur ? ' is-cur' : ''}" data-ly-page="${i}" ${many ? 'data-ly-lazy' : ''} title="${i18n('Page {n}', {n: String(i + (D.page.start || 1))})}">${many ? '<i class="ly-tph"></i>' : pageHtml(resolveDoc(D), i, {preview: true, keyPrefix: 't' + i})}<span>${i + (D.page.start || 1)}${D.pages[i].master ? ' · ' + esc(D.pages[i].master) : ''}</span></button>`).join('')}</div>`).join('')}</div>`);
         }
+        /* 🗂 Calques et objets de la page (le panneau commun LCNDA_UI.objectsPanel, assets/js/ui-objets.js, posé dans l'onglet Calques) :
+         * chaque calque (le haut = devant) et ses objets (le haut = devant) ; 👁 masquer (ni à l'écran, ni à l'export), 🔒 verrouiller,
+         * ⠿ glisser pour l'ordre ou le calque (↑ ↓ au clavier), une ligne choisit l'objet et l'objet choisi surligne sa ligne ; ↶ défait. */
+        const LY_KINDS = {text: ['T', 'Texte'], frame: ['🖼', 'Cadre d’image'], image: ['🖼', 'Image'], rect: ['▭', 'Rectangle'], ellipse: ['◯', 'Ellipse'], polygon: ['⬡', 'Polygone'], star: ['☆', 'Étoile'], line: ['╱', 'Ligne'], path: ['✒', 'Tracé'], compound: ['⧉', 'Forme composée']};
+        const lyLayerKey = it => layerOf(D, it)?.id || '';
+        /** les objets de la page, calque par calque, du fond vers le devant */
+        const lyStacks = list => { const by = new Map(D.layers.map(l => [l.id, []])); list.forEach(it => by.get(lyLayerKey(it))?.push(it)); return by; };
+        const lyApply = (list, by) => { const out = D.layers.slice().reverse().flatMap(l => by.get(l.id) || []), rest = list.filter(it => !out.includes(it)); list.splice(0, list.length, ...rest, ...out); };
+        function lyOrder(ids, how) {
+            const list = curList(), set = new Set(ids), before = list.map(i => i.id).join(), by = lyStacks(list);
+            for (const [k, arr] of by) {
+                if (!arr.some(i => set.has(i.id))) continue;
+                if (how === 'front') by.set(k, [...arr.filter(i => !set.has(i.id)), ...arr.filter(i => set.has(i.id))]);
+                else if (how === 'back') by.set(k, [...arr.filter(i => set.has(i.id)), ...arr.filter(i => !set.has(i.id))]);
+                else if (how === 'up') { for (let n = arr.length - 2; n >= 0; n--) if (set.has(arr[n].id) && !set.has(arr[n + 1].id)) [arr[n], arr[n + 1]] = [arr[n + 1], arr[n]]; }
+                else if (how === 'down') { for (let n = 1; n < arr.length; n++) if (set.has(arr[n].id) && !set.has(arr[n - 1].id)) [arr[n], arr[n - 1]] = [arr[n - 1], arr[n]]; }
+            }
+            lyApply(list, by);
+            if (list.map(i => i.id).join() !== before) { commit(i18n('Ordre des objets')); render(); }
+        }
+        function lyPlace(id, layerId, index) {
+            const list = curList(), it = list.find(x => x.id === id), L = D.layers.find(l => l.id === layerId); if (!it || !L) return;
+            const by = lyStacks(list); for (const arr of by.values()) { const n = arr.indexOf(it); if (n >= 0) arr.splice(n, 1); }
+            const arr = by.get(L.id); arr.splice(Math.max(0, Math.min(arr.length, arr.length - index)), 0, it); it.layer = L.id;
+            lyApply(list, by); commit(i18n('Ordre des objets')); render();
+        }
+        const lyObName = it => { const s = (it.type === 'text' ? plainOf(it.html) : '').replace(/\s+/g, ' ').trim(); const nm = it.name && !/^\{.*\}$/.test(it.name) ? it.name : ''; const v = nm || s || it.srcName || ''; return v.length > 48 ? v.slice(0, 46) + '…' : v; };
+        const lyObData = () => {
+            const by = lyStacks(curList()), act = dl.dataset.layer || D.layers[0]?.id;
+            return {layers: D.layers.map(l => ({id: l.id, name: l.name, color: l.color, active: act === l.id, hidden: !l.visible, locked: !!l.locked,
+                items: (by.get(l.id) || []).slice().reverse().map(it => { const [icon, kind] = LY_KINDS[it.type] || ['•', 'Objet']; return {id: it.id, icon, kind: i18n(kind), name: lyObName(it), hidden: !!it.hidden, locked: !!it.locked, sel: sel.includes(it.id)}; })}))};
+        };
+        function lyObMount() {
+            const host = pbody.querySelector('[data-ly-obhost]'); if (!host || !window.LCNDA_UI?.objectsPanel) return;
+            if (lyOb?.isOpen) { lyOb.mount(host); return; }
+            const L = id => D.layers.find(l => l.id === id);
+            lyOb = window.LCNDA_UI.objectsPanel({host, inline: true, title: i18n('🗂 Calques et objets de la page'), data: lyObData,
+                hasSel: () => sel.length > 0,
+                select: (id, add) => { if (add) sel = sel.includes(id) ? sel.filter(x => x !== id) : [...sel, id]; else sel = [id]; drawSel(); syncChrome(); },
+                toggle: (kind, id, what) => { if (kind === 'layer') { const l = L(id); if (!l) return; if (what === 'hidden') l.visible = !l.visible; else l.locked = !l.locked; }
+                    else { const it = curList().find(x => x.id === id); if (!it) return; if (it[what]) delete it[what]; else it[what] = true; if (what === 'hidden' && it.hidden) sel = sel.filter(x => x !== id); }
+                    commit(); render(); },
+                rename: (id, name) => { const l = L(id); if (!l || l.name === name) return; l.name = name.slice(0, 60); commit(); },
+                newLayer: () => { const colors = ['#4a7dff', '#ff4a6e', '#2bb673', '#f5a623', '#9b59b6', '#00b3c7']; const l = {id: nid('L'), name: i18n('Calque {n}', {n: String(D.layers.length + 1)}), visible: true, locked: false, color: colors[D.layers.length % colors.length]}; D.layers.unshift(l); dl.dataset.layer = l.id; commit(); render(); },
+                activate: id => { if (L(id)) dl.dataset.layer = id; },
+                moveSelToActive: () => { const to = dl.dataset.layer || D.layers[0].id; selected().filter(x => !locked(x)).forEach(x => { x.layer = to; }); commit(); render(); },
+                selectLayer: id => { sel = curList().filter(it => lyLayerKey(it) === id && !it.hidden && !locked(it)).map(it => it.id); drawSel(); },
+                removeLayer: id => { const l = L(id); if (!l) return; if (D.layers.length < 2) return msg('Il faut au moins un calque.'); D.layers.splice(D.layers.indexOf(l), 1); [...D.pages.map(p => p.items), ...D.masters.map(m => m.items)].forEach(list => { for (let k = list.length - 1; k >= 0; k--) if (list[k].layer === l.id) list.splice(k, 1); });
+                    if (dl.dataset.layer === l.id) dl.dataset.layer = D.layers[0].id; commit(i18n('Calque « {name} » supprimé', {name: l.name})); render(); undoable(i18n('Calque « {name} » supprimé', {name: l.name})); },
+                moveItem: (id, layerId, index) => lyPlace(id, layerId, index),
+                moveLayer: (id, index) => { const l = L(id); if (!l) return; const rest = D.layers.filter(x => x !== l); rest.splice(Math.max(0, Math.min(rest.length, index)), 0, l); D.layers.splice(0, D.layers.length, ...rest); commit(); render(); },
+                order: (id, how) => lyOrder(id && !sel.includes(id) ? [id] : sel, how)});
+        }
         function panelLayers() {
-            const counts = Object.fromEntries(D.layers.map(l => [l.id, curList().filter(i => i.layer === l.id).length]));
-            return sec('Calques', `<p class="ly-help">Le calque du haut est devant. Nouveaux objets : calque choisi (●).</p><div class="ly-layers">${D.layers.map((l, i) => `<div class="ly-lrow${(dl.dataset.layer || D.layers[0].id) === l.id ? ' is-cur' : ''}" data-ly-layer="${esc(l.id)}"><i style="background:${l.color}"></i><button type="button" class="icon-button small" data-ly-lvis title="${l.visible ? 'Cacher' : 'Montrer'}">${l.visible ? '👁' : '🙈'}</button><button type="button" class="icon-button small" data-ly-llock title="${l.locked ? 'Déverrouiller' : 'Verrouiller'}">${l.locked ? '🔒' : '🔓'}</button><b data-ly-lpick title="Double-clic : renommer">${esc(l.name)}</b><small>${counts[l.id]}</small><button type="button" class="icon-button small" data-ly-lup ${i ? '' : 'disabled'}>↑</button><button type="button" class="icon-button small" data-ly-ldown ${i < D.layers.length - 1 ? '' : 'disabled'}>↓</button><button type="button" class="icon-button small" data-ly-ldel title="Supprimer">🗑</button></div>`).join('')}</div>
-                <div class="ly-row"><button type="button" class="button small" data-ly-lnew>＋ Nouveau calque</button>${sel.length ? `<label class="ly-f ly-inline"><span>Sélection vers</span><select data-ly-lmove>${D.layers.map(l => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('')}</select></label>` : ''}</div>`)
-                + sec('Objets de la page', `<div class="ly-objlist">${curList().slice().reverse().map(it => `<button type="button" class="ly-orow${sel.includes(it.id) ? ' is-sel' : ''}" data-ly-pickobj="${esc(it.id)}"><i style="background:${layerOf(D, it)?.color}"></i>${it.hidden ? '🙈 ' : ''}${it.locked ? '🔒 ' : ''}${esc(it.name || ({text: 'Texte', frame: 'Cadre d’image', rect: 'Rectangle', ellipse: 'Ellipse', polygon: 'Polygone', star: 'Étoile', line: 'Ligne', path: 'Tracé', compound: 'Forme composée'}[it.type] || it.type))}</button>`).join('') || '<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">🗂️</span><span class="empty-line-text">Aucun objet sur cette page.</span></p>'}</div>`);
+            return `<div class="ly-obhost" data-ly-obhost></div>`;
         }
         function panelObj() {
             const its = selected(), it = one();

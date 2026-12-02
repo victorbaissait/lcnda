@@ -93,3 +93,17 @@ input.ui-ob-lname:focus{border:2px solid var(--blue,#0066cc);background:var(--wh
 :root[data-theme="dark"] .ui-ob input.ui-ob-lname{background:transparent;border-color:transparent;color:inherit;box-shadow:none}
 :root[data-theme="dark"] .ui-ob input.ui-ob-lname:hover{border-color:#555}
 :root[data-theme="dark"] .ui-ob input.ui-ob-lname:focus{background:#1e1e1e;border-color:var(--blue,#4d9fff)}
+/* posé dans le panneau d'un éditeur (Mise en page…) : pas de fenêtre flottante */
+.ui-ob.is-inline{position:static;width:auto;max-width:none;max-height:none;box-shadow:none;z-index:auto}
+.ui-ob.is-inline .ui-ob-list{max-height:min(60vh,560px)}
+.ui-ob.is-inline .ui-ob-head{padding:8px 10px}
+.ui-ob.is-inline .ui-ob-head h3{font-size:13px}
+.ui-ob-lcolor{flex:0 0 auto;width:4px;align-self:stretch;margin:2px 2px}
+@media (max-width:640px){.ui-ob.is-inline{position:static;left:auto!important;right:auto;top:auto!important;bottom:auto;max-height:none!important;border-width:2px}}
+.ui-ob.is-inline .ui-ob-list{padding:6px 8px}
+.ui-ob.is-inline .ui-ob-lrow{gap:2px;padding:4px}
+.ui-ob.is-inline .ui-ob-tg{width:24px;height:26px;font-size:13px}
+.ui-ob.is-inline .ui-ob-item{grid-template-columns:18px 18px minmax(0,1fr) 24px 24px;gap:2px;padding:2px 4px}
+.ui-ob.is-inline .ui-ob-grip{width:18px}
+.ui-ob.is-inline .ui-ob-fold{width:16px}
+.ui-ob.is-inline .ui-ob-lname{min-width:60px}

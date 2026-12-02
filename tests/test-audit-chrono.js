@@ -154,6 +154,19 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
             assert.match(csv, /Année;Date;Événement;Sorte/); assert.match(csv, /60 ans/); assert.match(csv, /Paul MAZAUD/);
             assert.match(dl.suggestedFilename(), /\.csv$/);
         });
+        await t('Chronologie : la fenêtre d’export commune → aussi les formats d’un document (Markdown téléchargé), et 📤 vers le Tableur', async () => {
+            await p.click('[data-chrono-export]'); await p.waitForSelector('dialog.ui-export[open] [data-fmt="md"]', {timeout: 5000});
+            const fm = await p.$$eval('dialog.ui-export[open] .ui-export-fmt', b => b.map(x => x.dataset.fmt));
+            assert.deepStrictEqual(fm, ['pdf', 'print', 'html', 'md', 'docx', 'odt', 'rtf', 'txt', 'tex', 'json', 'epub', 'csv', 'xlsx', 'png', 'jpg']);
+            await p.click('dialog.ui-export[open] [data-fmt="md"]');
+            const [dl] = await Promise.all([p.waitForEvent('download', {timeout: 8000}), p.click('dialog.ui-export[open] [data-ui-go]')]);
+            const file = path.join(tmp, 'chrono.md'); await dl.saveAs(file); const md = fs.readFileSync(file, 'utf8');
+            assert.match(md, /^# Chronologie de/); assert.match(md, /\| Année \| Date \| Événement/); assert.match(md, /Paul MAZAUD/);
+            await p.click('[data-chrono-export]'); await p.waitForSelector('dialog.ui-export[open] [data-xp-tool="sheet"]', {timeout: 5000});
+            await p.click('dialog.ui-export[open] [data-xp-tool="sheet"]'); await p.waitForSelector('.xl-dlg[open]', {timeout: 20000}); await sleep(400);
+            assert.match(await p.$eval('.xl-dlg[open]', d => d.textContent + [...d.querySelectorAll('input, textarea')].map(i => i.value).join(' ')), /Paul MAZAUD/);
+            await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await sleep(200);
+        });
         await t('Chronologie : 🖨 Imprimer ouvre la fenêtre d’impression commune', async () => {
             await p.click('[data-chrono-print]'); await p.waitForSelector('dialog.k-print[open]', {timeout: 8000});
             await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('dialog.k-print[open]'), null, {timeout: 5000}).catch(async () => { await p.evaluate(() => document.querySelector('dialog.k-print')?.close()); });
@@ -233,6 +246,19 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
         await t('Comparaison : ⤓ CSV (lignes alignées et ressemblance)', async () => {
             const csv = await p.evaluate(() => window.LCNDA_EXT.comparaison.csvText());
             assert.match(csv, /Ressemblance A–B;\d+ %/); assert.match(csv, /Naissance;12\/03\/1850/);
+        });
+        await t('Comparaison : la fenêtre d’export commune → aussi les formats d’un document (page web téléchargée), et 📤 vers le Traitement de texte', async () => {
+            await p.click('.cmp-page [data-cmp-export]'); await p.waitForSelector('dialog.ui-export[open] [data-fmt="html"]', {timeout: 5000});
+            const fm = await p.$$eval('dialog.ui-export[open] .ui-export-fmt', b => b.map(x => x.dataset.fmt));
+            assert.deepStrictEqual(fm, ['pdf', 'print', 'html', 'md', 'docx', 'odt', 'rtf', 'txt', 'tex', 'json', 'epub', 'csv', 'xlsx']);
+            await p.click('dialog.ui-export[open] [data-fmt="html"]');
+            const [dl] = await Promise.all([p.waitForEvent('download', {timeout: 8000}), p.click('dialog.ui-export[open] [data-ui-go]')]);
+            const file = path.join(tmp, 'cmp.html'); await dl.saveAs(file); const html = fs.readFileSync(file, 'utf8');
+            assert.match(html, /Jean MAZAUD/); assert.match(html, /Ressemblance/); assert.ok(!/<button|<script/.test(html), 'ni bouton ni script');
+            await p.click('.cmp-page [data-cmp-export]'); await p.waitForSelector('dialog.ui-export[open] [data-xp-tool="textdoc"]', {timeout: 5000});
+            await p.click('dialog.ui-export[open] [data-xp-tool="textdoc"]'); await p.waitForSelector('dialog.wp-dlg[open]', {timeout: 20000}); await sleep(400);
+            assert.match(await p.$eval('dialog.wp-dlg[open]', d => d.textContent), /Jean MAZAUD/);
+            await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await sleep(200);
         });
         await t('Comparaison : 💾 vue enregistrée, affichée depuis la colonne', async () => {
             await post('save_view', {module: 'comparison', name: 'Les deux Jean', config: {mode: 'personnes', left: ID.jean, right: ID.jean2, leftName: 'Jean MAZAUD', rightName: 'Jean MAZAUD', extra: []}});

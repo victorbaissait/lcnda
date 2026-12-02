@@ -39,7 +39,7 @@ declare(strict_types=1);
  */
 
 const FC_ROLES = ['lire' => 1, 'proposer' => 2, 'branche' => 3, 'gerer' => 4];
-const FC_SCOPES = ['tout', 'ascendants', 'descendants'];
+const FC_SCOPES = ['tout', 'ascendants', 'descendants', 'criteres']; // « criteres » : les personnes qui répondent à des critères (scope_crit, lib/my_lists.php)
 const FC_LIVING = ['caches', 'prenom', 'visibles'];
 /** Les seules actions de la page de la famille (famille.php), avec leur méthode. Liste blanche : tout le reste est refusé. */
 const FC_GUEST_ACTIONS = ['state' => 'GET', 'join' => 'POST', 'login' => 'POST', 'logout' => 'POST', 'search' => 'GET', 'person' => 'GET', 'media' => 'GET',
@@ -80,6 +80,8 @@ function fc_schema(PDO $pdo): void
         login TEXT NOT NULL DEFAULT '', pw_hash TEXT NOT NULL DEFAULT '', role TEXT NOT NULL DEFAULT 'proposer', scope_kind TEXT NOT NULL DEFAULT 'tout',
         scope_person INTEGER NOT NULL DEFAULT 0, living TEXT NOT NULL DEFAULT 'caches', can_attach INTEGER NOT NULL DEFAULT 1, can_notes INTEGER NOT NULL DEFAULT 0,
         created_ts INTEGER NOT NULL DEFAULT 0, last_seen_ts INTEGER NOT NULL DEFAULT 0, removed_ts INTEGER NOT NULL DEFAULT 0, gen INTEGER NOT NULL DEFAULT 1)");
+    // « ＋ Ajouter un critère » : la partie de l'arbre d'un compte peut être « les personnes qui répondent à des critères » ({match, rules})
+    if (!in_array('scope_crit', array_column($pdo->query('PRAGMA table_info(fc_accounts)')->fetchAll(PDO::FETCH_ASSOC), 'name'), true)) { $pdo->exec("ALTER TABLE fc_accounts ADD COLUMN scope_crit TEXT NOT NULL DEFAULT ''"); }
     $pdo->exec("CREATE TABLE IF NOT EXISTS fc_invites (id INTEGER PRIMARY KEY AUTOINCREMENT, account_id INTEGER NOT NULL, code_hash TEXT NOT NULL, token_hash TEXT NOT NULL,
         created_ts INTEGER NOT NULL DEFAULT 0, expires_ts INTEGER NOT NULL DEFAULT 0, used_ts INTEGER NOT NULL DEFAULT 0)");
     $pdo->exec("CREATE TABLE IF NOT EXISTS fc_devices (device_id TEXT PRIMARY KEY, account_id INTEGER NOT NULL DEFAULT 0, device_name TEXT NOT NULL DEFAULT '',
@@ -194,8 +196,18 @@ function fc_account_norm(PDO $pdo, array $d, ?array $before = null): array
     $name = array_key_exists('name', $d) ? fc_line($d['name'], 80) : (string) ($before['name'] ?? '');
     if ($name === '') { throw new LcndaBadInput('Donne un nom à ce compte (pour toi).'); }
     if ($role === 'gerer') { $scope = 'tout'; $living = 'visibles'; }
-    if ($role === 'branche' && $scope === 'tout') { throw new LcndaBadInput('🌿 Modifier une branche : choisis la branche (ancêtres ou descendants de quelqu’un).'); }
-    if ($scope !== 'tout') {
+    if ($role === 'branche' && in_array($scope, ['tout', 'criteres'], true)) { throw new LcndaBadInput('🌿 Modifier une branche : choisis la branche (ancêtres ou descendants de quelqu’un).'); }
+    $crit = '';
+    if ($scope === 'criteres') { // vérifiés strictement (liste blanche) ; gardés en JSON
+        if (!function_exists('criteria_clean')) { require_once __DIR__ . '/my_lists.php'; }
+        $raw = array_key_exists('scope_crit', $d) ? $d['scope_crit'] : json_decode((string) ($before['scope_crit'] ?? ''), true);
+        if (is_string($raw)) { $raw = json_decode($raw, true); }
+        if (!is_array($raw)) { throw new LcndaBadInput('Ajoute au moins un critère.'); }
+        [$rules, $match] = criteria_clean(array_is_list($raw) ? $raw : ($raw['rules'] ?? []), array_is_list($raw) ? 'all' : ($raw['match'] ?? 'all'));
+        if (!$rules) { throw new LcndaBadInput('Ajoute au moins un critère.'); }
+        $crit = (string) json_encode(['match' => $match, 'rules' => $rules], JSON_UNESCAPED_UNICODE);
+        $person = 0;
+    } elseif ($scope !== 'tout') {
         $s = $pdo->prepare('SELECT 1 FROM persons WHERE id=?'); $s->execute([$person]);
         if ($person <= 0 || !$s->fetchColumn()) { throw new LcndaBadInput('Choisis la personne de départ de cette partie de l’arbre.'); }
     } else { $person = 0; }
@@ -210,7 +222,7 @@ function fc_account_norm(PDO $pdo, array $d, ?array $before = null): array
     }
     $flag = static fn(string $k, int $def) => array_key_exists($k, $d) ? (!empty($d[$k]) && $d[$k] !== '0' ? 1 : 0) : (int) ($before[$k] ?? $def);
     return ['name' => $name, 'relation' => array_key_exists('relation', $d) ? fc_line($d['relation'], 80) : (string) ($before['relation'] ?? ''), 'login' => $login,
-        'role' => $role, 'scope_kind' => $scope, 'scope_person' => $person, 'living' => $living,
+        'role' => $role, 'scope_kind' => $scope, 'scope_person' => $person, 'scope_crit' => $crit, 'living' => $living,
         'can_attach' => $role === 'lire' ? 0 : $flag('can_attach', 1), 'can_notes' => $role === 'gerer' ? 1 : $flag('can_notes', 0)];
 }
 
@@ -241,7 +253,7 @@ function fc_account_out(PDO $pdo, array $a): array
     $devs = $pdo->prepare('SELECT device_name, last_ts FROM fc_devices WHERE account_id=? ORDER BY last_ts DESC'); $devs->execute([(int) $a['id']]);
     $pend = $pdo->prepare("SELECT count(*) FROM fc_proposals WHERE account_id=? AND status='attente'"); $pend->execute([(int) $a['id']]);
     return ['id' => (int) $a['id'], 'name' => (string) $a['name'], 'relation' => (string) $a['relation'], 'login' => (string) $a['login'], 'role' => (string) $a['role'],
-        'scope_kind' => (string) $a['scope_kind'], 'scope_person' => (int) $a['scope_person'], 'scope_name' => $scopeName, 'living' => (string) $a['living'],
+        'scope_kind' => (string) $a['scope_kind'], 'scope_person' => (int) $a['scope_person'], 'scope_name' => $scopeName, 'scope_crit' => json_decode((string) ($a['scope_crit'] ?? ''), true) ?: null, 'living' => (string) $a['living'],
         'can_attach' => (int) $a['can_attach'], 'can_notes' => (int) $a['can_notes'], 'has_password' => (string) $a['pw_hash'] !== '', 'last_seen' => (int) $a['last_seen_ts'],
         'invite_expires' => (int) ($inv->fetchColumn() ?: 0), 'devices' => $devs->fetchAll(PDO::FETCH_ASSOC), 'pending' => (int) $pend->fetchColumn(), 'removed' => (int) $a['removed_ts']];
 }
@@ -317,6 +329,13 @@ function fc_hidden(PDO $pdo): array
 function fc_scope_ids(PDO $pdo, array $a): ?array
 {
     if (($a['role'] ?? '') === 'gerer' || ($a['scope_kind'] ?? 'tout') === 'tout') { return null; }
+    if ($a['scope_kind'] === 'criteres') {
+        if (!function_exists('criteria_person_ids')) { require_once __DIR__ . '/my_lists.php'; }
+        $c = json_decode((string) ($a['scope_crit'] ?? ''), true);
+        if (!is_array($c) || empty($c['rules'])) { return []; } // des critères illisibles : personne, jamais tout l'arbre
+        try { [$rules, $match] = criteria_clean($c['rules'], $c['match'] ?? 'all'); } catch (Throwable) { return []; }
+        return $rules ? criteria_person_ids($pdo, $rules, $match) : [];
+    }
     $pid = (int) $a['scope_person'];
     if ($pid <= 0) { return []; }
     return $a['scope_kind'] === 'ascendants' ? array_fill_keys(array_keys(h_ancestors($pdo, $pid, 60)), true) : h_descendants($pdo, [$pid], 60, true);
@@ -1309,8 +1328,8 @@ function fc_owner_state(PDO $pdo): array
 function fc_owner_account_new(PDO $pdo, array $d): array
 {
     $n = fc_account_norm($pdo, $d);
-    $pdo->prepare('INSERT INTO fc_accounts(name, relation, login, role, scope_kind, scope_person, living, can_attach, can_notes, created_ts) VALUES(?,?,?,?,?,?,?,?,?,?)')
-        ->execute([$n['name'], $n['relation'], $n['login'], $n['role'], $n['scope_kind'], $n['scope_person'], $n['living'], $n['can_attach'], $n['can_notes'], fc_now()]);
+    $pdo->prepare('INSERT INTO fc_accounts(name, relation, login, role, scope_kind, scope_person, scope_crit, living, can_attach, can_notes, created_ts) VALUES(?,?,?,?,?,?,?,?,?,?,?)')
+        ->execute([$n['name'], $n['relation'], $n['login'], $n['role'], $n['scope_kind'], $n['scope_person'], $n['scope_crit'], $n['living'], $n['can_attach'], $n['can_notes'], fc_now()]);
     $id = (int) $pdo->lastInsertId();
     fc_journal_add($pdo, null, 'compte', 0, $n['name'], 'invité', 0, '');
     return ['account' => fc_account_out($pdo, fc_account($pdo, $id)), 'invite' => fc_invite_new($pdo, $id)];
@@ -1321,10 +1340,10 @@ function fc_owner_account_save(PDO $pdo, array $d): array
     $a = fc_account($pdo, (int) ($d['id'] ?? 0));
     if (!$a) { throw new LcndaBadInput('Introuvable.'); }
     $n = fc_account_norm($pdo, $d, $a);
-    $pdo->prepare('UPDATE fc_accounts SET name=?, relation=?, login=?, role=?, scope_kind=?, scope_person=?, living=?, can_attach=?, can_notes=?, gen=gen+1 WHERE id=?')
-        ->execute([$n['name'], $n['relation'], $n['login'], $n['role'], $n['scope_kind'], $n['scope_person'], $n['living'], $n['can_attach'], $n['can_notes'], (int) $a['id']]);
+    $pdo->prepare('UPDATE fc_accounts SET name=?, relation=?, login=?, role=?, scope_kind=?, scope_person=?, scope_crit=?, living=?, can_attach=?, can_notes=?, gen=gen+1 WHERE id=?')
+        ->execute([$n['name'], $n['relation'], $n['login'], $n['role'], $n['scope_kind'], $n['scope_person'], $n['scope_crit'], $n['living'], $n['can_attach'], $n['can_notes'], (int) $a['id']]);
     fc_journal_add($pdo, null, 'compte', 0, $n['name'], 'droits changés', 0, '');
-    $prev = array_intersect_key($a, array_flip(['id', 'name', 'relation', 'login', 'role', 'scope_kind', 'scope_person', 'living', 'can_attach', 'can_notes']));
+    $prev = array_intersect_key($a, array_flip(['id', 'name', 'relation', 'login', 'role', 'scope_kind', 'scope_person', 'scope_crit', 'living', 'can_attach', 'can_notes']));
     return ['account' => fc_account_out($pdo, fc_account($pdo, (int) $a['id'])), 'prev' => $prev];
 }
 function fc_owner_account_remove(PDO $pdo, int $id, bool $undo): array

@@ -58,7 +58,7 @@
     const valueText = v => (v && typeof v === 'object' ? [v.date, v.place].filter(Boolean).join(', ') : String(v ?? ''));
     const code8 = c => `${String(c).slice(0, 4)} ${String(c).slice(4)}`;
     const qr = url => { try { return ext.qr?.svg ? ext.qr.svg(url, {quiet: 2}).svg.replace(/width="\d+" height="\d+"/, 'width="150" height="150"') : ''; } catch (_) { return ''; } };
-    const scopeTxt = a => a.scope_kind === 'tout' ? i18n('tout l’arbre') : `🌿 ${a.scope_kind === 'ascendants' ? i18n('ancêtres de {n}', {n: a.scope_name}) : i18n('descendants de {n}', {n: a.scope_name})}`;
+    const scopeTxt = a => a.scope_kind === 'tout' ? i18n('tout l’arbre') : a.scope_kind === 'criteres' ? `🔎 ${i18n('Critères : {x}', {x: ext.criteria?.text(a.scope_crit || {}) || ''})}` : `🌿 ${a.scope_kind === 'ascendants' ? i18n('ancêtres de {n}', {n: a.scope_name}) : i18n('descendants de {n}', {n: a.scope_name})}`;
 
     /* ═════ la page ═════ */
     ext.maintenance[TAB] = async token => {
@@ -107,7 +107,7 @@
     function accountForm(a = null) {
         return new Promise(resolve => {
             const v = a || {name: '', relation: '', role: 'proposer', scope_kind: 'tout', scope_person: 0, scope_name: '', living: 'caches', can_attach: 1, can_notes: 0, login: ''};
-            let person = {id: v.scope_person, name: v.scope_name}, done = null;
+            let person = {id: v.scope_person, name: v.scope_name}, done = null, crit = null;
             // la fenêtre commune (titre, ×, « Annuler » puis le bouton bleu)
             const d = ext.openDialog({eyebrow: i18n('COMPTES DE LA FAMILLE'), title: a ? i18n('Modifier le compte de {n}', {n: a.name}) : i18n('Inviter quelqu’un'),
                 submitLabel: a ? i18n('Enregistrer') : i18n('Créer l’invitation'),
@@ -116,8 +116,8 @@
                 ${a ? `<label>${esc(i18n('Identifiant'))}<input name="login" maxlength="60" value="${esc(v.login)}" data-i18n-off></label>` : ''}
                 <fieldset><legend>${esc(i18n('Ce qu’il ou elle peut faire'))}</legend>${ROLES.map(([k, l, h]) => `<label class="checkbox-line"><input type="radio" name="role" value="${k}"${v.role === k ? ' checked' : ''}> <b>${esc(i18n(l))}</b> <small class="muted">${esc(i18n(h))}</small></label>`).join('')}</fieldset>
                 <fieldset data-cf-scope><legend>${esc(i18n('Sur quelle partie de l’arbre'))}</legend>
-                    ${[['tout', 'tout l’arbre'], ['ascendants', 'ancêtres de…'], ['descendants', 'descendants de…']].map(([k, l]) => `<label class="checkbox-line"><input type="radio" name="scope_kind" value="${k}"${v.scope_kind === k ? ' checked' : ''}> ${esc(i18n(l))}</label>`).join('')}
-                    <div class="page-actions"><button type="button" class="button small secondary" data-cf-pick>${esc(i18n('Choisir la personne…'))}</button> <span data-cf-pname>${esc(person.name || '')}</span></div></fieldset>
+                    ${[['tout', 'tout l’arbre'], ['ascendants', 'ancêtres de…'], ['descendants', 'descendants de…'], ...(ext.criteria ? [['criteres', 'les personnes qui répondent à des critères']] : [])].map(([k, l]) => `<label class="checkbox-line"><input type="radio" name="scope_kind" value="${k}"${v.scope_kind === k ? ' checked' : ''}> ${esc(i18n(l))}</label>`).join('')}
+                    <div class="page-actions" data-cf-pickrow><button type="button" class="button small secondary" data-cf-pick>${esc(i18n('Choisir la personne…'))}</button> <span data-cf-pname>${esc(person.name || '')}</span></div><div data-cf-crit hidden></div></fieldset>
                 <fieldset><legend>${esc(i18n('Les vivants'))}</legend>${Object.entries(LIVING).map(([k, l]) => `<label class="checkbox-line"><input type="radio" name="living" value="${k}"${v.living === k ? ' checked' : ''}> ${esc(i18n(l))}</label>`).join('')}
                     <p class="ui-hint">${esc(i18n('« visibles » seulement pour 🌿 (dans sa branche) et ⚙ ; sinon « prénom seulement ».'))}</p></fieldset>
                 <label class="checkbox-line"><input type="checkbox" name="can_attach"${Number(v.can_attach) ? ' checked' : ''}> ${esc(i18n('Peut joindre des photos (vérifiées comme les envois du téléphone)'))}</label>
@@ -125,6 +125,10 @@
                 <p class="cf-err" data-cf-err role="alert"></p></div>`,
                 onOpen: dd => {
                     dd.classList.add('cf-dialog');
+                    // « ＋ Ajouter un critère » (le composant commun) : pour la partie « critères »
+                    const ch = dd.querySelector('[data-cf-crit]'), pr = dd.querySelector('[data-cf-pickrow]');
+                    const syncScope = () => { const k = dd.querySelector('[name=scope_kind]:checked')?.value || 'tout'; if (ch) { ch.hidden = k !== 'criteres'; if (k === 'criteres' && !crit && ext.criteria) crit = ext.criteria.mount(ch, {value: v.scope_crit || {match: 'all', rules: []}}); } if (pr) pr.hidden = k === 'criteres'; };
+                    dd.querySelectorAll('[name=scope_kind]').forEach(r => r.addEventListener('change', syncScope)); syncScope();
                     dd.querySelector('[data-cf-pick]').addEventListener('click', async () => {
                         const P = window.LCNDA_PICKER; if (!P?.openPicker) return;
                         const it = await P.openPicker({kind: 'person', title: i18n('Quelle personne ?')});
@@ -135,6 +139,7 @@
                     const fd = new FormData(f);
                     const body = {name: fd.get('name'), relation: fd.get('relation'), role: fd.get('role'), scope_kind: fd.get('scope_kind'), scope_person: person.id || 0, living: fd.get('living'),
                         can_attach: f.elements.can_attach.checked ? 1 : 0, can_notes: f.elements.can_notes.checked ? 1 : 0};
+                    if (body.scope_kind === 'criteres') body.scope_crit = crit ? crit.get() : v.scope_crit || null;
                     if (a) { body.id = a.id; body.login = fd.get('login'); }
                     try { done = await write(a ? 'account_save' : 'account_new', body); }
                     catch (err) { f.querySelector('[data-cf-err]').textContent = err.message; return false; }

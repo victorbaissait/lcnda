@@ -358,22 +358,12 @@ article.enq-pc { border: 1px solid var(--line-color); padding: 8px 10px; margin:
 .enq-blk-edit { position: relative; flex-wrap: nowrap; }
 .enq-wbtn { min-height: 28px; padding: 2px 8px; font-size: 12px; white-space: nowrap; }
 .enq-editing .enq-fold { display: none; } /* « Plier » est dans ⋯ */
-.enq-pop { position: absolute; top: calc(100% + 4px); right: 0; z-index: 70; display: grid; min-width: 220px; max-width: min(320px, calc(100vw - 24px)); padding: 6px; background: var(--card-bg, #fff); color: var(--ink); border: 2px solid var(--ink); box-shadow: var(--shadow-small); }
-.enq-pop > button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 34px; padding: 6px 10px; border: 0; background: transparent; color: inherit; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
-.enq-pop > button:hover, .enq-pop > button:focus-visible { background: var(--blue-soft); outline: none; }
-.enq-pop > button[aria-checked="true"] { font-weight: 700; }
-.enq-pop > button.is-danger { color: #c0182f; }
-.enq-pop > hr { width: 100%; margin: 4px 0; border: 0; border-top: 1px solid var(--line-color); }
-.enq-orgmore { position: relative; display: inline-flex; }
 /* 📊 Diagrammes et 🧩 Tableaux, sortis de « Pièces » : leur propre titre suffit (on garde leurs boutons ＋) */
 .enq-blk[data-enq-blk="diagrams"] .h-dg-host > .section-title > div:first-child,
 .enq-blk[data-enq-blk="boards"] .h-bd-host > .h-panel-head > h3 { display: none; }
 .enq-blk[data-enq-blk="diagrams"] .h-dg-host > .section-title { margin-top: 0; justify-content: flex-end; }
 .enq-blk[data-enq-blk="boards"] .h-bd-host > .h-panel-head { justify-content: flex-end; }
 [data-enq-holder] { display: none !important; }
-:root[data-theme="dark"] .enq-pop { background: #23262b; border-color: #8a8f99; color: #eef0f3; }
-:root[data-theme="dark"] .enq-pop > button:hover, :root[data-theme="dark"] .enq-pop > button:focus-visible { background: #14213a; }
-:root[data-theme="dark"] .enq-pop > button.is-danger { color: #ff9aa6; }
 
 /* ── 🏷 cotes : le nom à côté d'une cote reconnue, la fiche d'une cote, la liste « 🏷 Cotes » (assets/js/heritage-cotes.js) ── */
 .enq-cote[data-name] { white-space: normal; text-align: left; }

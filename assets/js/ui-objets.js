@@ -47,7 +47,7 @@
             return `<li class="ui-ob-item${it.sel ? ' is-sel' : ''}${it.hidden ? ' is-hidden' : ''}${it.locked ? ' is-locked' : ''}" data-ob-item="${esc(it.id)}">
                 <button type="button" class="ui-ob-grip" data-ob-grip title="${esc(i18n('Glisser pour changer l’ordre ou le calque (↑ ↓ au clavier)'))}" aria-label="${esc(i18n('Changer la place de « {name} » (↑ ↓)', {name: nm}))}">⠿</button>
                 <span class="ui-ob-ico" aria-hidden="true">${esc(it.icon || '•')}</span>
-                <button type="button" class="ui-ob-name" data-ob-pick aria-pressed="${!!it.sel}" title="${esc(i18n('Choisir sur le tableau (Maj : en ajouter)'))}"><b data-i18n-off>${esc(nm)}</b><small>${esc(it.kind || '')}</small></button>
+                <button type="button" class="ui-ob-name" data-ob-pick aria-pressed="${!!it.sel}" title="${esc(i18n('Choisir sur le tableau (Maj : en ajouter)'))}"><b data-i18n-off>${esc(nm)}</b>${it.name ? `<small>${esc(it.kind || '')}</small>` : ''}</button>
                 ${tg('item', 'hidden', !it.hidden, i18n(it.hidden ? 'Afficher' : 'Masquer'))}${tg('item', 'locked', !!it.locked, i18n(it.locked ? 'Déverrouiller' : 'Verrouiller'))}</li>`;
         };
         const layerRow = L => {
@@ -219,6 +219,7 @@
             }
         });
         el.addEventListener('pointerdown', e => e.stopPropagation()); // pas jusqu'au fond de l'éditeur
+        el.addEventListener('keydown', e => { if (!e.metaKey && !e.ctrlKey && e.key !== 'Escape' && e.key !== 'Tab') e.stopPropagation(); }); // ↑ ↓, Suppr… : pour le panneau, pas pour l'éditeur derrière
         (o.host || document.body).appendChild(el);
         o.anchor?.setAttribute('aria-expanded', 'true'); o.anchor?.classList.add('is-on');
         refresh(); place();

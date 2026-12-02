@@ -231,6 +231,10 @@
             if (scene.type === 'vectormap') await prepVectorMap(scene, st, onStep);
             if (scene.type === 'house') await prepHouse(scene, st, onStep);
             if (['migrations', 'race', 'pyramid', 'line', 'tree'].includes(scene.type)) { onStep?.(T('Lecture de la base…')); st.D = await loadPeople(); }
+            // « ＋ Ajouter un critère » (le composant commun, scene.crit = {match, rules}) : seulement les personnes qui répondent (pas l'arbre : ses branches restent entières)
+            if (['migrations', 'race', 'pyramid', 'line'].includes(scene.type) && scene.crit?.rules?.length && ext.criteria) {
+                const ids = await ext.criteria.ids(scene.crit); if (ids) st.D = {...st.D, people: (st.D.people || []).filter(p => ids.has(Number(p.id)))};
+            }
             if (scene.type === 'migrations') await prepMigrations(scene, st, W, H, onStep);
             if (scene.type === 'race') { st.R = raceData(st.D, scene); fillRange(scene, st.R); }
             if (scene.type === 'pyramid') { st.P = pyramidData(st.D, scene); fillRange(scene, st.P); }

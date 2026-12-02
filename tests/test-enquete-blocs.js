@@ -78,8 +78,14 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid, 'sourc
         const organise = async () => { if (!(await p.$('.investigation-detail.enq-editing'))) { await p.click('.enq-meta-bar [data-enq-org]'); await p.waitForSelector('.investigation-detail.enq-editing'); } };
         const done = async () => { if (await p.$('.investigation-detail.enq-editing')) { await p.click('.enq-meta-bar [data-enq-org]'); await p.waitForSelector('.investigation-detail:not(.enq-editing) [data-enq-grid]'); } };
         const act = async sel => { await p.evaluate(() => { const g = document.querySelector('[data-enq-grid]'); if (g) g.dataset.stale = '1'; }); if (typeof sel === 'function') await sel(); else await p.click(sel); await p.waitForSelector('.investigation-detail [data-enq-grid]:not([data-stale])', {timeout: 15000}); await sleep(200); };
-        const tool = async (key, sel, save = true) => { const m = /data-enq-bw=/.test(sel) ? 'wmenu' : 'bmenu'; await p.click(`[data-enq-${m}="${key}"]`); await p.waitForSelector(`.enq-pop ${sel}`); if (save) await act(`.enq-pop ${sel}`); else await p.click(`.enq-pop ${sel}`); };
-        const orgMore = async sel => { await p.click('.enq-orgbar [data-enq-orgmore]'); await p.waitForSelector(`.enq-pop ${sel}`); await p.click(`.enq-pop ${sel}`); };
+        const LBL = {bup: /^Plus haut$/, bdown: /^Plus bas$/, bmove: /Mettre dans la section/, bfold: /^(Plier|Déplier)$/, bhide: /^(Cacher ce bloc|Cacher cette section|Retirer ce cadre)$/, cedit: /^Titre et icône$/, gedit: /^Titre et icône$/, gadd: /Ajouter un bloc dans/, gframe: /^Cadre autour/, gcadre: /Cadre de tous les blocs de cette section/, gdel: /^Retirer la section/,
+            buttons: /^Boutons du haut$/, look: /^Apparence$/, statuses: /^États des pistes$/, fieldsel: /^Champs des pistes$/, 'print-blocks': /^Blocs du rapport$/, asdefault: /^Par défaut/, savemodel: /^Enregistrer comme modèle$/, reset: /^Comme au départ$/};
+        /** en rangeant, l'en-tête n'a plus que ⠿, la largeur, 🖌 et ⋯ : ces boutons ouvrent le menu de l'app (K14) ; on y choisit par le libellé */
+        const appMenu = () => p.waitForFunction(() => [...document.querySelectorAll('.ui-actmenu')].some(m => m.getBoundingClientRect().width));
+        const pickApp = re => p.evaluate(r => { const m = [...document.querySelectorAll('.ui-actmenu')].filter(x => x.getBoundingClientRect().width).pop(); const b = [...m.querySelectorAll('.ui-actmenu-i')].find(x => new RegExp(r).test((x.querySelector('b')?.textContent || '').trim())); if (!b) throw new Error('menu : ' + r + ' / ' + m.textContent); b.click(); }, re.source);
+        const labelOf = sel => { const m = sel.match(/data-enq-([a-z-]+)(?:="?([^"\]]*))?/); if (m[1] === 'bw') return new RegExp('^' + {12: '1', 6: '1/2', 4: '1/3', 3: '1/4', 8: '2/3', 9: '3/4'}[m[2].split(':')[1]].replace('/', '\\/') + '$'); return LBL[m[1]]; };
+        const tool = async (key, sel, save = true) => { const m = /data-enq-bw=/.test(sel) ? 'wmenu' : 'bmenu'; await p.click(`[data-enq-${m}="${key}"]`); await appMenu(); const re = labelOf(sel); if (save) await act(() => pickApp(re)); else await pickApp(re); };
+        const orgMore = async sel => { await p.click('.enq-orgbar [data-enq-orgmore]'); await appMenu(); await pickApp(labelOf(sel)); };
         const toastUndo = async re => { await p.waitForFunction(r => [...document.querySelectorAll('.ui-toast')].some(x => new RegExp(r).test(x.textContent) && x.querySelector('button')), re, {timeout: 10000});
             await act(() => p.evaluate(r => [...document.querySelectorAll('.ui-toast')].reverse().find(x => new RegExp(r).test(x.textContent) && x.querySelector('button')).querySelector('button').click(), re)); await sleep(500); };
         const closeDialogs = () => p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())).then(() => sleep(200));
@@ -322,11 +328,13 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid, 'sourc
             assert.deepStrictEqual(hd, ['g', 'w', 'c', 'm']);
             assert.match(await p.textContent('[data-enq-wmenu="diagrams"]'), /^1 ▾$/);
             // le menu de largeur au clavier : Entrée l'ouvre, ↓ descend, Échap le ferme et rend la main au bouton
-            await p.focus('[data-enq-wmenu="diagrams"]'); await p.keyboard.press('Enter'); await p.waitForSelector('.enq-pop [data-enq-bw="diagrams:6"]');
-            assert.strictEqual(await p.evaluate(() => document.activeElement.dataset.enqBw), 'diagrams:12');
-            await p.keyboard.press('ArrowDown'); assert.strictEqual(await p.evaluate(() => document.activeElement.dataset.enqBw), 'diagrams:6');
-            await p.keyboard.press('Escape'); assert.strictEqual(await p.$('.enq-pop'), null); assert.strictEqual(await p.evaluate(() => document.activeElement.dataset.enqWmenu), 'diagrams');
-            await act(async () => { await p.keyboard.press('Enter'); await p.waitForSelector('.enq-pop'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); });
+            const focusedLabel = () => p.evaluate(() => (document.activeElement?.closest('.ui-actmenu') ? document.activeElement.querySelector('b')?.textContent : null));
+            await p.focus('[data-enq-wmenu="diagrams"]'); await p.keyboard.press('Enter'); await appMenu();
+            assert.strictEqual(await focusedLabel(), '1', 'le menu de l’app, la première largeur sous le doigt');
+            await p.keyboard.press('ArrowDown'); assert.strictEqual(await focusedLabel(), '1/2');
+            await p.keyboard.press('Escape'); await sleep(200); assert.ok(!(await p.evaluate(() => [...document.querySelectorAll('.ui-actmenu')].some(m => m.getBoundingClientRect().width))), 'Échap ferme le menu');
+            await p.focus('[data-enq-wmenu="diagrams"]');
+            await act(async () => { await p.keyboard.press('Enter'); await appMenu(); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); });
             assert.strictEqual((await perso(ID.inv)).layout.widths.diagrams, '6', 'largeur choisie au clavier');
             // ⋯ : plus haut (avant « Pièces »)
             const ord = async () => (await perso(ID.inv)).layout.order;
@@ -349,7 +357,7 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid, 'sourc
             await pickIn(g2, 'Résultats MAZAUD');
             assert.ok(await p.$(`[data-enq-blk="${g1}"] > .enq-gbody > [data-enq-blk="${g2}"] > .enq-gbody > [data-enq-blk="boards"]`), 'une section dans une section, avec son bloc');
             // une section qui en contient une ne peut pas aller dans une autre (un seul niveau)
-            await p.click(`[data-enq-bmenu="${g1}"]`); await p.waitForSelector('.enq-pop'); assert.strictEqual(await p.$(`.enq-pop [data-enq-bmove="${g1}"]`), null); await p.keyboard.press('Escape');
+            await p.click(`[data-enq-bmenu="${g1}"]`); await appMenu(); assert.ok(!/Mettre dans la section/.test(await p.evaluate(() => [...document.querySelectorAll('.ui-actmenu')].filter(m => m.getBoundingClientRect().width).pop().textContent))); await p.keyboard.press('Escape'); await sleep(200);
             // 🖌 le cadre de tous les blocs de la section : sous le cadre propre de chaque bloc
             await tool(g1, `[data-enq-gcadre="${g1}"]`, false); await p.waitForSelector('.cadre-pop'); await num('bw', 6); await closeCad();
             assert.strictEqual((await perso(ID.inv)).cadres['in:' + g1].bw, 6);
@@ -368,7 +376,7 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid, 'sourc
                     await p.setViewportSize({width: w, height: 900}); await p.evaluate(d => { document.documentElement.dataset.theme = d ? 'dark' : 'light'; }, dark);
                     await openInv(ID.inv); await organise(); await sleep(1500); await p.evaluate(() => window.scrollTo(0, 0));
                     await p.screenshot({path: `${process.env.ENQ_SHOTS}/apres-${w}${dark ? '-sombre' : ''}.png`, fullPage: true});
-                    await p.click('[data-enq-bmenu="journal"]'); await p.waitForSelector('.enq-pop'); await p.$eval('.enq-pop', el => el.scrollIntoView({block: 'center'})); await sleep(200);
+                    await p.click('[data-enq-bmenu="journal"]'); await appMenu(); await sleep(200);
                     await p.screenshot({path: `${process.env.ENQ_SHOTS}/apres-${w}${dark ? '-sombre' : ''}-menu.png`}); await p.keyboard.press('Escape'); await done();
                 }
                 await p.evaluate(() => { document.documentElement.dataset.theme = 'light'; }); await p.setViewportSize({width: 1440, height: 900});
@@ -388,28 +396,28 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid, 'sourc
             await openInv(ID.inv2);
             assert.ok(await p.$eval('[data-enq-blk="diagrams"]', x => x.hidden), 'caché comme son ancien bloc');
         });
-        await t('⋯ menu : cacher (↶), plier, mettre dans une section ; « ⋯ Plus » de la barre ; à 390 px le menu tient dans l’écran', async () => {
+        await t('⋯ menu : cacher (↶), plier, mettre dans une section ; le ⋯ de la barre « Organiser » ; à 390 px le menu tient dans l’écran', async () => {
             await openInv(ID.inv); await organise();
             await tool('documents', '[data-enq-bhide="documents"]');
             assert.ok((await perso(ID.inv)).layout.hidden.includes('documents'));
             await toastUndo('caché'); assert.ok(!(await perso(ID.inv)).layout.hidden.includes('documents'));
             await tool('known', '[data-enq-bfold="known"]'); assert.ok((await perso(ID.inv)).layout.folded.includes('known'));
             await tool('known', '[data-enq-bfold="known"]'); assert.ok(!(await perso(ID.inv)).layout.folded.includes('known'));
-            await p.click('.enq-orgbar [data-enq-orgmore]'); await p.waitForSelector('.enq-pop');
-            const more = await p.$$eval('.enq-pop [role=menuitem]', l => l.map(b => Object.keys(b.dataset)[0]));
-            assert.deepStrictEqual(more, ['enqButtons', 'enqLook', 'enqStatuses', 'enqFieldsel', 'enqPrintBlocks', 'enqAsdefault', 'enqSavemodel', 'enqReset']);
+            await p.click('.enq-orgbar [data-enq-orgmore]'); await appMenu();
+            const more = await p.evaluate(() => [...[...document.querySelectorAll('.ui-actmenu')].filter(m => m.getBoundingClientRect().width).pop().querySelectorAll('.ui-actmenu-i b')].map(b => b.textContent));
+            assert.deepStrictEqual(more, ['Boutons du haut', 'Apparence', 'États des pistes', 'Champs des pistes', 'Blocs du rapport', 'Par défaut pour les nouvelles', 'Enregistrer comme modèle', 'Comme au départ']);
             await p.keyboard.press('Escape');
             for (const dark of [false, true]) {
                 await p.setViewportSize({width: 390, height: 860}); await p.evaluate(d => { document.documentElement.dataset.theme = d ? 'dark' : 'light'; }, dark);
                 await openInv(ID.inv); await organise();
                 for (const k of ['question', 'documents', 'journal']) {
-                    await p.click(`[data-enq-bmenu="${k}"]`); await p.waitForSelector('.enq-pop');
-                    const r = await p.$eval('.enq-pop', el => { const b = el.getBoundingClientRect(); return [b.left, b.right, innerWidth]; });
+                    await p.click(`[data-enq-bmenu="${k}"]`); await appMenu(); await sleep(150);
+                    const r = await p.evaluate(() => { const b = [...document.querySelectorAll('.ui-actmenu')].filter(m => m.getBoundingClientRect().width).pop().getBoundingClientRect(); return [b.left, b.right, innerWidth]; });
                     assert.ok(r[0] >= 0 && r[1] <= r[2] + 1, `${k} ${JSON.stringify(r)}`);
                     await p.keyboard.press('Escape');
                 }
-                await p.click('.enq-orgbar [data-enq-orgmore]'); await p.waitForSelector('.enq-pop');
-                const r = await p.$eval('.enq-pop', el => { const b = el.getBoundingClientRect(); return [b.left, b.right, innerWidth]; }); assert.ok(r[0] >= 0 && r[1] <= r[2] + 1, 'Plus ' + JSON.stringify(r));
+                await p.click('.enq-orgbar [data-enq-orgmore]'); await appMenu(); await sleep(150);
+                const r = await p.evaluate(() => { const b = [...document.querySelectorAll('.ui-actmenu')].filter(m => m.getBoundingClientRect().width).pop().getBoundingClientRect(); return [b.left, b.right, innerWidth]; }); assert.ok(r[0] >= 0 && r[1] <= r[2] + 1, 'Plus ' + JSON.stringify(r));
                 await p.keyboard.press('Escape'); await done();
             }
             await p.evaluate(() => { document.documentElement.dataset.theme = 'light'; }); await p.setViewportSize({width: 1440, height: 900});

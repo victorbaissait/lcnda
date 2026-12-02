@@ -59,12 +59,21 @@
         <label class="checkbox-line"><input type="radio" name="scope" value="branch"> Une branche</label>
         <div data-scope-branch hidden>${PK ? PK.pickerField({name: 'scope_root', kind: 'person', allowCreate: false}) : '<input name="scope_root">'}
             <label class="checkbox-line"><input type="radio" name="branch_mode" value="descendants" checked> Cette personne et ses descendants</label>
-            <label class="checkbox-line"><input type="radio" name="branch_mode" value="ascendants"> Cette personne et ses ancêtres</label></div></fieldset>`; };
+            <label class="checkbox-line"><input type="radio" name="branch_mode" value="ascendants"> Cette personne et ses ancêtres</label></div>${critScopeHtml()}</fieldset>`; };
+    /* « ＋ Ajouter un critère » (le composant commun ext.criteria) : une étendue de plus, envoyée en crit={match, rules} (lib/gedcom.php : gedcom_criteria_ids) */
+    const T = t => (window.LCNDA_I18N ? window.LCNDA_I18N.t(t) : t);
+    const critScopeHtml = () => ext.criteria ? `<label class="checkbox-line"><input type="radio" name="scope" value="criteria"> ${esc(T('Les personnes qui répondent à des critères'))}</label><div data-scope-crit hidden></div>` : '';
+    const critScopeBind = dl => { const h = dl.querySelector('[data-scope-crit]'); if (!h || h._crit) return; h._crit = ext.criteria.mount(h, {value: {match: 'all', rules: []}}); };
+    const critScopeParams = form => { const h = form.querySelector('[data-scope-crit]'), v = h?._crit?.get(), p = v ? ext.criteria.params(v, 'crit_') : {};
+        if (!p.crit_rules) { UI().fail?.(h?.querySelector('[data-crit-add]'), T('Ajoute au moins un critère.')); return null; }
+        return {scope: 'criteria', crit: JSON.stringify({match: v.match, rules: JSON.parse(p.crit_rules)})}; };
     const familiesBlock = () => `<label class="checkbox-line"><input type="checkbox" name="families"> Ajouter un point par famille (couple) entre les parents et les enfants</label>`;
-    const bindScope = dl => { const sync = () => { const box = dl.querySelector('[data-scope-branch]'); if (box) box.hidden = dl.querySelector('[name=scope]:checked')?.value !== 'branch'; }; dl.querySelectorAll('[name=scope]').forEach(r => r.addEventListener('change', sync)); sync(); };
+    const bindScope = dl => { const sync = () => { const box = dl.querySelector('[data-scope-branch]'); if (box) box.hidden = dl.querySelector('[name=scope]:checked')?.value !== 'branch';
+        const cb = dl.querySelector('[data-scope-crit]'); if (cb) { cb.hidden = dl.querySelector('[name=scope]:checked')?.value !== 'criteria'; if (!cb.hidden) critScopeBind(dl); } }; dl.querySelectorAll('[name=scope]').forEach(r => r.addEventListener('change', sync)); sync(); };
     const scopeParams = form => {
         const scope = form.querySelector('[name=scope]:checked')?.value || 'all', PK = window.LCNDA_PICKER;
         if (scope === 'sosa') return {scope, root_id: Number(localStorage.getItem('genealogie-sosa-root')) || ''};
+        if (scope === 'criteria') return critScopeParams(form);
         if (scope !== 'branch') return {scope};
         const field = form.querySelector('[data-scope-branch] .pk') || form.querySelector('[name=scope_root]');
         const id = Number(PK?.pickerValue?.(field) || form.querySelector('[name=scope_root]')?.value || 0);

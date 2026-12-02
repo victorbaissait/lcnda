@@ -338,10 +338,14 @@
             const colorRows = (s.type === 'migrations' && (s.colorBy || 'surname') !== 'one') || s.type === 'race' ? `<h4>🎨 ${esc(T('Couleurs'))}</h4><div class="an-colors" data-an-colors></div>` : '';
             const prm = paramsOf(s), prmRows = prm.length ? `<h4>🎚 ${esc(T('Réglages qui bougent'))}</h4><p class="muted">${esc(T('Mets le curseur du temps où tu veux, puis règle la valeur : un point ◆ se pose à ce moment. Entre deux points, la valeur glisse.'))}</p>
                 ${prm.map(P => { const v = pvNow(s, P), id = 'an-pv-' + P.key.replace(/\W/g, '-'); return `<label class="an-f an-pf" for="${id}"><span>${esc(T(P.label))}</span><span class="an-pv"><input id="${id}" type="range" data-an-pv="${esc(P.key)}" min="${P.min}" max="${P.max}" step="${P.step}" value="${v}" ${ro ? 'disabled' : ''}><output data-an-pvo="${esc(P.key)}">${esc(fmtPv(P, v))}</output></span></label>`; }).join('')}` : '';
-            pane.innerHTML = `<h4>${TYPES[s.type]?.icon || ''} ${esc(T(TYPES[s.type]?.label || ''))}</h4>${mediaRow}${diaRow}${mapRow}${houseRow}${fieldsFor(s).map(x => fieldHtml(s, x)).join('')}${colorRows}${prmRows}
+            pane.innerHTML = `<h4>${TYPES[s.type]?.icon || ''} ${esc(T(TYPES[s.type]?.label || ''))}</h4>${mediaRow}${diaRow}${mapRow}${houseRow}${fieldsFor(s).map(x => fieldHtml(s, x)).join('')}${['migrations', 'race', 'pyramid', 'line'].includes(s.type) && ext.criteria ? `<h4>${esc(T('Seulement les personnes…'))}</h4><div data-an-crit></div>` : ''}${colorRows}${prmRows}
                 ${['migrations', 'diagram', 'image', 'vectormap'].includes(s.type) ? `<h4>📷 ${esc(T('Caméra'))}</h4><p class="muted">${esc(T('« Points de caméra ◆ » : sur l’aperçu, glisse pour déplacer, molette pour zoomer, puis « 📷 Garder ce cadrage ici ». Entre deux points, la caméra glisse.'))}</p>` : ''}`;
             if (colorRows) paintColors();
+            // « ＋ Ajouter un critère » : les personnes de la scène (course, pyramide, courbe, migrations) ; ↶ : l'historique du film
+            const ch = $('[data-an-crit]');
+            if (ch && ext.criteria) ext.criteria.mount(ch, {value: s.crit || {match: 'all', rules: []}, onChange: v => { if (ro) return; s.crit = v.rules.some(r => ext.criteria.useful(r)) ? v : undefined; clearTimeout(critT); critT = setTimeout(() => changed({list: false, tl: false}), 400); }});
         }
+        let critT = 0;
         async function paintColors() {
             const s = S(), box = $('[data-an-colors]'); if (!box) return;
             const [W, H] = RN().sizeOf(D().format, 540), st = await RN().prepare(s, W, H);

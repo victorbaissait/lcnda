@@ -175,7 +175,7 @@
     function listParams(type,bar,{effectiveListSosaRootId=0,offset=0}={}){
         const st=bar?bar.state:{q:'',filters:{},sort:''},f=st.filters||{},P={type,limit:80};
         if(st.q)P.q=st.q;if(offset)P.offset=offset;
-        if(type==='persons'){const g=f.gender||[];if(g.length)P.gender=g.join(',');const bp=f.birth_place;if(bp&&typeof bp==='object'&&bp.id)P.birth_place_id=bp.id;else if(bp)P.birth_place=lbPlaceTitle(bp);if(f.label&&f.label.id)P.label_id=f.label.id;if(f.reliability==='review')P.reliability='review';}
+        if(type==='persons'){const g=f.gender||[];if(g.length)P.gender=g.join(',');const bp=f.birth_place;if(bp&&typeof bp==='object'&&bp.id)P.birth_place_id=bp.id;else if(bp)P.birth_place=lbPlaceTitle(bp);if(f.label&&f.label.id)P.label_id=f.label.id;if(f.reliability==='review')P.reliability='review';const C=window.LCNDA_EXT?.criteria,cv=state.listPersonsCrit;if(C&&cv){const cp=C.params(cv,'c_');if(cp.c_rules)P.crit=JSON.stringify({match:cp.c_match,rules:JSON.parse(cp.c_rules)});}}
         if(type==='reminders'){if(f.reminder_mode)P.reminder_mode=f.reminder_mode;if(f.reminder_category)P.reminder_category=f.reminder_category;}
         if(type==='media'){const c=lbPlaceTitle(f.media_city);if(c)P.city=c;if(f.date_from)P.date_from=f.date_from;if(f.date_to)P.date_to=f.date_to;}
         if(type==='courriers'&&f.courrier)P.courrier_filter=f.courrier;
@@ -236,6 +236,10 @@
         const bar=makeListBar(type,{effectiveListSosaRootId,onChange:(st,{what})=>{syncListState(type,st);if(what==='view')return paintNow();reloadNow();}});
         if(bar)$('#list-bar-slot')?.replaceWith(bar);else $('#list-bar-slot')?.remove();
         if(bar)syncListState(type,bar.state);
+        // « ＋ Ajouter un critère » (liste Personnes) : le composant commun, à côté des filtres de la barre ; gardé dans les réglages de l'écran
+        if(type==='persons'&&bar&&window.LCNDA_EXT?.criteria){const host=document.createElement('details');host.className='list-crit';const cv=state.listPersonsCrit,n=(cv?.rules||[]).length;host.open=n>0;
+            host.innerHTML=`<summary>${escapeHtml(i18n('＋ Ajouter un critère'))}${n?` <b class="ui-listbar-n">${n}</b>`:''}</summary><div data-list-crit></div>`;bar.after(host);let t=0;state._listCritHist=state._listCritHist||[];
+            window.LCNDA_EXT.criteria.mount(host.querySelector('[data-list-crit]'),{value:cv||{match:'all',rules:[]},history:state._listCritHist,onChange:v=>{state.listPersonsCrit=v.rules.length?v:null;try{persistUiState();}catch(_){}clearTimeout(t);t=setTimeout(()=>reloadNow(),450);}});}
         const setListCount=t=>{if(bar?.setCount)bar.setCount(t);}; // K5 : le nombre dans la barre H10, pas dans le titre
         const params=(extra={})=>listParams(type,bar,{effectiveListSosaRootId,...extra});
         try{data=await api('list',params(),{signal:listControllerSignal()});}catch(error){if(error.name==='AbortError')return;throw error;}
