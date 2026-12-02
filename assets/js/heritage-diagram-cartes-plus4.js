@@ -344,7 +344,7 @@
             const r = await get({what: 'events', ev: val(box, 'ev'), pop: val(box, 'pop'), root: startId()}); if (r.error) throw new Error(r.error);
             const s = io.spec(), names = placesOf(s, r.places || {});
             s.rows = (r.rows || []).filter(e => names.has(e[1])).map(([pid, plc, y, tag]) => ({label: names.get(plc), date: y === null ? '' : String(y), what: tagWord(tag), name: r.people?.[pid] || ''}));
-            keepUnplaced(s, r.unplaced); s.o = {...(s.o || {}), source: SRC(), time: {...(s.o?.time || {}), show: true}};
+            keepUnplaced(s, r.unplaced); s.o = {...(s.o || {}), year: '', source: SRC(), time: {...(s.o?.time || {}), show: true}}; // l'année des frontières : le milieu des nouvelles dates
             if (!s.rows.length) throw new Error(i18n('Aucun événement avec un lieu pour ce choix.'));
             io.apply(s); return pl(s.rows.length, 'événement');
         }),

@@ -76,7 +76,7 @@ function cp4_marriages(PDO $pdo, array $q): array
 function cp4_places(PDO $pdo, array $q): array
 {
     $only = cp4_only($pdo, $q);
-    $ev = cp_events($pdo, 'all', $only !== null ? array_keys($only) : null, 40000);
+    $ev = cp4_ev($pdo, 'all', $only);
     $by = [];
     foreach ($ev as [$pid, $pl, $y]) {
         $x = &$by[$pl]; $x ??= [$pl, 0, [], null, null];
@@ -92,12 +92,31 @@ function cp4_places(PDO $pdo, array $q): array
     return ['rows' => array_slice($rows, 0, 3000), 'origin' => $origin, 'places' => $places, 'unplaced' => cp2_unplaced($pdo, $ids, $places)];
 }
 
+/** les événements situés des fiches montrables : [[personne, lieu, année, balise]] — un événement de couple seulement si les deux
+ *  partenaires se montrent (le mariage d'un vivant n'apparaît pas, même sous le nom de l'autre) */
+function cp4_ev(PDO $pdo, string $ev, ?array $only, int $max = 40000): array
+{
+    $tags = CP_EV_GROUPS[$ev] ?? array_merge(...array_values(CP_EV_GROUPS));
+    $in = implode(',', array_map(static fn($t) => $pdo->quote($t), $tags));
+    $hidden = cp_hidden($pdo); $out = [];
+    $sql = "SELECT e.person_id AS pid, NULL AS p2, e.place_id, e.year, t.gedcom_tag AS tag FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id IS NOT NULL AND t.gedcom_tag IN ($in) AND e.place_id IS NOT NULL
+        UNION ALL SELECT f.partner1_id, f.partner2_id, e.place_id, e.year, t.gedcom_tag FROM events e JOIN event_types t ON t.id=e.event_type_id JOIN families f ON f.id=e.family_id WHERE e.person_id IS NULL AND t.gedcom_tag IN ($in) AND e.place_id IS NOT NULL";
+    foreach ($pdo->query($sql) as $r) {
+        $who = array_values(array_filter([(int) $r['pid'], (int) $r['p2']]));
+        if (!$who || array_filter($who, static fn($p) => isset($hidden[$p]))) { continue; }
+        $y = $r['year'] !== null && (int) $r['year'] > 0 ? (int) $r['year'] : null;
+        foreach ($who as $p) { if ($only === null || isset($only[$p])) { $out[] = [$p, (int) $r['place_id'], $y, (string) $r['tag']]; } }
+        if (count($out) >= $max) { break; }
+    }
+    return $out;
+}
+
 /** 🎞 🏛 les événements situés : [personne, lieu, année, balise] */
 function cp4_events(PDO $pdo, array $q): array
 {
     $only = cp4_only($pdo, $q);
     $ev = cp2_pick($q, 'ev', ['all', 'births', 'deaths', 'marriages', 'residences'], 'all');
-    $rows = cp_events($pdo, $ev, $only !== null ? array_keys($only) : null, 40000);
+    $rows = cp4_ev($pdo, $ev, $only);
     $places = cp_places($pdo, array_column($rows, 1));
     return ['rows' => $rows, 'places' => $places, 'people' => cp_people($pdo, array_column($rows, 0)), 'unplaced' => cp2_unplaced($pdo, array_column($rows, 1), $places)];
 }

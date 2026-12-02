@@ -280,6 +280,7 @@ const live = async () => {
             assert.equal(r.unplaced.count, 1, 'Le Puy perdu, sans position');
             const e = await get({what: 'events'}); assert.ok(e.rows.length >= 10); assert.ok(!e.rows.some(x => [20, 21, 22].includes(x[0])), 'ni vivante ni fiche confidentielle'); assert.doesNotMatch(JSON.stringify(e), SECRET);
             const b = await get({what: 'events', ev: 'births'}); assert.ok(b.rows.every(x => ['BIRT', 'CHR', 'BAPM'].includes(x[3])));
+            assert.ok(!e.rows.some(x => x[2] === 2015 || x[2] === 1875), 'un mariage avec un vivant ou une fiche confidentielle : jamais, même sous le nom de l’autre');
             const anc = await get({what: 'events', pop: 'anc', root: 1}); assert.ok(anc.rows.every(x => [1, 2, 3].includes(x[0])), 'mes ancêtres');
         });
         await t('serveur 🛡 solidité : dossier de preuve, qualité des citations, fiabilité notée, « doute »', async () => {
