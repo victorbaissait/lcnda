@@ -308,6 +308,113 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid, 'sourc
             await p.evaluate(() => { document.body.classList.remove('is-kiosk'); window.LCNDA_APP.renderSidebar(); });
         });
 
+        /* ═════════ 🧩 page rangée : Diagrammes / Tableaux à part, en-tête rangé, sections dans les sections ═════════ */
+        await t('📊 Diagrammes et 🧩 Tableaux : des blocs à part de « Pièces » (ranger, cadre, section) ; une section dans une section ; le cadre des blocs d’une section', async () => {
+            await closeDialogs(); await openInv(ID.inv);
+            await p.waitForSelector('[data-enq-blk="diagrams"] [data-dg-host][data-dg-filled] [data-dg-hostadd]', {timeout: 15000});
+            await p.waitForSelector('[data-enq-blk="boards"] [data-board-host][data-bd-filled] .h-bd-host', {timeout: 15000});
+            assert.strictEqual(await p.$('[data-enq-blk="pieces"] .h-dg-host, [data-enq-blk="pieces"] .h-bd-host'), null, 'plus rien dans « Pièces »');
+            assert.strictEqual(await p.$$eval('.investigation-detail .h-dg-host', l => l.length), 1, 'un seul bloc de diagrammes');
+            assert.strictEqual(await p.$$eval('.investigation-detail .h-bd-host', l => l.length), 1, 'un seul bloc de tableaux');
+            await organise();
+            // l'en-tête rangé : ⠿, la largeur, 🖌, ⋯ (rien d'autre)
+            const hd = await p.$eval('[data-enq-blk="diagrams"] .enq-blk-edit', el => [...el.children].map(c => c.dataset.enqWmenu ? 'w' : c.dataset.enqCadre ? 'c' : c.dataset.enqBmenu ? 'm' : c.classList.contains('enq-grip') ? 'g' : '?'));
+            assert.deepStrictEqual(hd, ['g', 'w', 'c', 'm']);
+            assert.match(await p.textContent('[data-enq-wmenu="diagrams"]'), /^1 ▾$/);
+            // le menu de largeur au clavier : Entrée l'ouvre, ↓ descend, Échap le ferme et rend la main au bouton
+            await p.focus('[data-enq-wmenu="diagrams"]'); await p.keyboard.press('Enter'); await p.waitForSelector('.enq-pop [data-enq-bw="diagrams:6"]');
+            assert.strictEqual(await p.evaluate(() => document.activeElement.dataset.enqBw), 'diagrams:12');
+            await p.keyboard.press('ArrowDown'); assert.strictEqual(await p.evaluate(() => document.activeElement.dataset.enqBw), 'diagrams:6');
+            await p.keyboard.press('Escape'); assert.strictEqual(await p.$('.enq-pop'), null); assert.strictEqual(await p.evaluate(() => document.activeElement.dataset.enqWmenu), 'diagrams');
+            await act(async () => { await p.keyboard.press('Enter'); await p.waitForSelector('.enq-pop'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); });
+            assert.strictEqual((await perso(ID.inv)).layout.widths.diagrams, '6', 'largeur choisie au clavier');
+            // ⋯ : plus haut (avant « Pièces »)
+            const ord = async () => (await perso(ID.inv)).layout.order;
+            await tool('diagrams', '[data-enq-bup="diagrams"]');
+            let o = await ord(); assert.ok(o.indexOf('diagrams') < o.indexOf('pieces'), 'Diagrammes au-dessus de Pièces');
+            await tool('diagrams', '[data-enq-bdown="diagrams"]');
+            o = await ord(); assert.ok(o.indexOf('diagrams') > o.indexOf('pieces'));
+            // 🖌 son propre cadre
+            const num = async (k, v) => { await p.fill(`.cadre-pop [data-cadre-num="${k}"]`, String(v)); await p.$eval(`.cadre-pop [data-cadre-num="${k}"]`, el => el.dispatchEvent(new Event('change', {bubbles: true}))); };
+            const closeCad = () => act(async () => { await p.click('.cadre-pop .cadre-foot [data-cadre-close]'); await p.waitForSelector('.cadre-pop', {state: 'detached'}); });
+            await p.click('[data-enq-cadre="diagrams"]'); await p.waitForSelector('.cadre-pop'); await num('bw', 3); await closeCad();
+            assert.strictEqual((await perso(ID.inv)).cadres.diagrams.bw, 3);
+            // deux sections ; la seconde dans la première (un niveau)
+            const newSec = async title => { await p.click('.enq-orgbar [data-enq-gnew]'); await p.waitForSelector('dialog.enq-grp-dlg[open]'); await p.fill('dialog.enq-grp-dlg [name=title]', title); await act('dialog.enq-grp-dlg [data-ok]'); return (await perso(ID.inv)).groups.find(g => g.title === title).id; };
+            const g1 = await newSec('Résultats MAZAUD'), g2 = await newSec('Images LACOMBE');
+            const pickIn = async (key, title) => { await tool(key, `[data-enq-bmove="${key}"]`, false); const f = t => [...document.querySelectorAll('.ui-actmenu button, [role=menu] button')].find(b => b.offsetParent && b.textContent.includes(t) && !b.closest('.enq-pop')); await p.waitForFunction(f, title); await act(() => p.evaluate(([fs, t]) => eval(fs)(t).click(), [`(${f})`, title])); };
+            await pickIn('diagrams', 'Résultats MAZAUD');
+            assert.ok(await p.$(`[data-enq-blk="${g1}"] > .enq-gbody > [data-enq-blk="diagrams"]`), 'Diagrammes dans la section');
+            await pickIn('boards', 'Images LACOMBE');
+            await pickIn(g2, 'Résultats MAZAUD');
+            assert.ok(await p.$(`[data-enq-blk="${g1}"] > .enq-gbody > [data-enq-blk="${g2}"] > .enq-gbody > [data-enq-blk="boards"]`), 'une section dans une section, avec son bloc');
+            // une section qui en contient une ne peut pas aller dans une autre (un seul niveau)
+            await p.click(`[data-enq-bmenu="${g1}"]`); await p.waitForSelector('.enq-pop'); assert.strictEqual(await p.$(`.enq-pop [data-enq-bmove="${g1}"]`), null); await p.keyboard.press('Escape');
+            // 🖌 le cadre de tous les blocs de la section : sous le cadre propre de chaque bloc
+            await tool(g1, `[data-enq-gcadre="${g1}"]`, false); await p.waitForSelector('.cadre-pop'); await num('bw', 6); await closeCad();
+            assert.strictEqual((await perso(ID.inv)).cadres['in:' + g1].bw, 6);
+            const bw = k => p.$eval(`[data-enq-blk="${k}"]`, el => getComputedStyle(el).borderTopWidth);
+            assert.strictEqual(await bw('diagrams'), '3px', 'le sien gagne'); assert.strictEqual(await bw('boards'), '6px', 'celui de la section (dans la sous-section)');
+            await toastUndo('Cadre des blocs'); assert.ok(!(await perso(ID.inv)).cadres['in:' + g1], '↶');
+            // rechargement : tout est gardé
+            await done(); await boot(); await openInv(ID.inv);
+            assert.ok(await p.$(`[data-enq-blk="${g1}"] > .enq-gbody > [data-enq-blk="${g2}"] > .enq-gbody > [data-enq-blk="boards"] [data-board-host]`));
+            assert.strictEqual(await bw('diagrams'), '3px');
+            // l'impression : la section, sa sous-section, puis leurs blocs
+            const html = await p.evaluate(async i => (await window.LCNDA_PARTS.enqReportHtml(i)).html, ID.inv);
+            assert.ok(html.indexOf('Résultats MAZAUD') < html.indexOf('Images LACOMBE'));
+            if (process.env.ENQ_SHOTS) {
+                for (const [w, dark] of [[1440, false], [390, false], [390, true]]) {
+                    await p.setViewportSize({width: w, height: 900}); await p.evaluate(d => { document.documentElement.dataset.theme = d ? 'dark' : 'light'; }, dark);
+                    await openInv(ID.inv); await organise(); await sleep(1500); await p.evaluate(() => window.scrollTo(0, 0));
+                    await p.screenshot({path: `${process.env.ENQ_SHOTS}/apres-${w}${dark ? '-sombre' : ''}.png`, fullPage: true});
+                    await p.click('[data-enq-bmenu="journal"]'); await p.waitForSelector('.enq-pop'); await p.$eval('.enq-pop', el => el.scrollIntoView({block: 'center'})); await sleep(200);
+                    await p.screenshot({path: `${process.env.ENQ_SHOTS}/apres-${w}${dark ? '-sombre' : ''}-menu.png`}); await p.keyboard.press('Escape'); await done();
+                }
+                await p.evaluate(() => { document.documentElement.dataset.theme = 'light'; }); await p.setViewportSize({width: 1440, height: 900});
+            }
+            // remettre comme avant pour la suite (les blocs hors des sections)
+            await organise(); await tool(g1, `[data-enq-gdel="${g1}"]`); await tool(g2, `[data-enq-gdel="${g2}"]`); await done();
+            assert.ok(await p.$('[data-enq-grid] > [data-enq-blk="diagrams"]'));
+        });
+        await t('🧳 une page enregistrée avant : Diagrammes et Tableaux apparaissent juste après « Pièces », même largeur', async () => {
+            await post('enquetes_plus', {op: 'perso_save', investigation_id: ID.inv2, perso: {layout: {order: ['question', 'pieces', 'known', 'journal'], hidden: [], widths: {pieces: '6'}, folded: []}}});
+            await openInv(ID.inv2);
+            const b = await p.$$eval('.investigation-detail [data-enq-grid] > .enq-blk', l => l.filter(x => !x.hidden).map(x => x.dataset.enqBlk));
+            assert.deepStrictEqual(b.slice(0, 5), ['question', 'pieces', 'diagrams', 'boards', 'known'], JSON.stringify(b));
+            assert.ok(await p.$eval('[data-enq-blk="diagrams"]', x => x.classList.contains('enq-w-6')));
+            assert.ok(await p.$eval('[data-enq-blk="boards"]', x => x.classList.contains('enq-w-6')));
+            await post('enquetes_plus', {op: 'perso_save', investigation_id: ID.inv2, perso: {layout: {order: ['pieces'], hidden: ['pieces'], widths: {}, folded: []}}});
+            await openInv(ID.inv2);
+            assert.ok(await p.$eval('[data-enq-blk="diagrams"]', x => x.hidden), 'caché comme son ancien bloc');
+        });
+        await t('⋯ menu : cacher (↶), plier, mettre dans une section ; « ⋯ Plus » de la barre ; à 390 px le menu tient dans l’écran', async () => {
+            await openInv(ID.inv); await organise();
+            await tool('documents', '[data-enq-bhide="documents"]');
+            assert.ok((await perso(ID.inv)).layout.hidden.includes('documents'));
+            await toastUndo('caché'); assert.ok(!(await perso(ID.inv)).layout.hidden.includes('documents'));
+            await tool('known', '[data-enq-bfold="known"]'); assert.ok((await perso(ID.inv)).layout.folded.includes('known'));
+            await tool('known', '[data-enq-bfold="known"]'); assert.ok(!(await perso(ID.inv)).layout.folded.includes('known'));
+            await p.click('.enq-orgbar [data-enq-orgmore]'); await p.waitForSelector('.enq-pop');
+            const more = await p.$$eval('.enq-pop [role=menuitem]', l => l.map(b => Object.keys(b.dataset)[0]));
+            assert.deepStrictEqual(more, ['enqButtons', 'enqLook', 'enqStatuses', 'enqFieldsel', 'enqPrintBlocks', 'enqAsdefault', 'enqSavemodel', 'enqReset']);
+            await p.keyboard.press('Escape');
+            for (const dark of [false, true]) {
+                await p.setViewportSize({width: 390, height: 860}); await p.evaluate(d => { document.documentElement.dataset.theme = d ? 'dark' : 'light'; }, dark);
+                await openInv(ID.inv); await organise();
+                for (const k of ['question', 'documents', 'journal']) {
+                    await p.click(`[data-enq-bmenu="${k}"]`); await p.waitForSelector('.enq-pop');
+                    const r = await p.$eval('.enq-pop', el => { const b = el.getBoundingClientRect(); return [b.left, b.right, innerWidth]; });
+                    assert.ok(r[0] >= 0 && r[1] <= r[2] + 1, `${k} ${JSON.stringify(r)}`);
+                    await p.keyboard.press('Escape');
+                }
+                await p.click('.enq-orgbar [data-enq-orgmore]'); await p.waitForSelector('.enq-pop');
+                const r = await p.$eval('.enq-pop', el => { const b = el.getBoundingClientRect(); return [b.left, b.right, innerWidth]; }); assert.ok(r[0] >= 0 && r[1] <= r[2] + 1, 'Plus ' + JSON.stringify(r));
+                await p.keyboard.press('Escape'); await done();
+            }
+            await p.evaluate(() => { document.documentElement.dataset.theme = 'light'; }); await p.setViewportSize({width: 1440, height: 900});
+        });
+
         /* ═════════ 🖌 cadres (heritage-cadres.js) ═════════ */
         await t('🖌 cadres : un bloc et une section (« Cadre autour : oui »), gardés au rechargement, ↶, imprimés ; une valeur piégée refusée', async () => {
             await closeDialogs(); await openInv(ID.inv); await organise();
