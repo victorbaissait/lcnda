@@ -6,7 +6,8 @@
  *    OpenStreetMap hors ligne (packs régionaux installés, heritage-telech-a.js), le relief (OpenTopoMap) et le relief ombré (IGN),
  *    la carte de Cassini et la carte d'État-major (Géoplateforme) — les mêmes adresses de tuiles que l'onglet Carte (A().mapTileUrl,
  *    avec son repli : une tuile qui ne vient pas devient la tuile hors ligne) ;
- *  · opacité du fond, filtre noir et blanc ou sépia (le fond seul, pas les zones ni les ronds) ;
+ *  · aussi : dégradé, vieux papier, nuit, méridiens et parallèles seuls ; et tous les fonds de l'onglet Carte (A().orderedTileCategories) ;
+ *  · opacité du fond, effets (noir et blanc, sépia, pâli, contrasté, assombri, bleuté, inversé), quadrillage par-dessus (le fond seul) ;
  *  · gardé DANS le diagramme (spec.o.mapBg, mapBgColor, mapBgOpacity, mapBgFilter) : chaque diagramme a le sien.
  * Les tuiles (en Web Mercator) sont posées dans la projection de la carte (Lambert, Equal Earth…) morceau par morceau : chaque tuile
  * est coupée en petits carrés, chacun redressé (transformation affine de ses trois coins) et découpé à sa forme projetée.
@@ -40,21 +41,42 @@
         ['etatmajor', 'Carte d’État-major (1820-1866)'],
     ];
     const BUILTIN = new Set(['offline', 'relief', 'cassini', 'cassini_royal', 'etatmajor']);
-    const tileAvailable = k => BUILTIN.has(k) || !!(ext.mapBackgrounds && Object.prototype.hasOwnProperty.call(ext.mapBackgrounds, k));
-    const SIMPLE = [['', 'Mer et terres (comme avant)'], ['none', 'Aucun fond (transparent)'], ['color', 'Une couleur unie'], ['borders', 'Frontières seules (pays et régions)']];
-    const FILTERS = [['', 'Couleurs'], ['bw', 'Noir et blanc'], ['sepia', 'Sépia']];
-    const DEF_COLOR = '#f4f1ea';
+    const NOT_TILES = new Set(['color', 'grid']); // dans l'onglet Carte : un fond dessiné, pas des tuiles
+    /** tous les fonds de l'onglet Carte (ses catégories, ceux des extensions, « Mes fonds de carte ») : [{label, items: [[clé, nom]]}] */
+    function appTileCats() {
+        let cats = []; try { cats = A()?.orderedTileCategories?.(true) || []; } catch (_) { cats = []; }
+        const seen = new Set(TILE_KEYS.map(([k]) => k));
+        return cats.map(c => ({label: String(c.label || ''), items: (c.items || []).filter(([k]) => typeof k === 'string' && /^[a-z0-9_]{1,40}$/.test(k) && !NOT_TILES.has(k) && !seen.has(k) && (seen.add(k), true) && hasUrl(k))})).filter(c => c.items.length);
+    }
+    const hasUrl = k => { try { const fn = A()?.mapTileUrlOnline; return fn ? !!fn(k, 3, 4, 2) : false; } catch (_) { return false; } };
+    const tileAvailable = k => BUILTIN.has(k) || !!(ext.mapBackgrounds && Object.prototype.hasOwnProperty.call(ext.mapBackgrounds, k)) || (!NOT_TILES.has(k) && hasUrl(k));
+    const SIMPLE = [['', 'Mer et terres (comme avant)'], ['none', 'Aucun fond (transparent)'], ['color', 'Une couleur unie'], ['gradient', 'Dégradé de deux couleurs'], ['paper', 'Vieux papier (parchemin)'], ['night', 'Nuit (fond sombre)'], ['borders', 'Frontières seules (pays et régions)'], ['graticule', 'Méridiens et parallèles seuls']];
+    const SIMPLE_KEYS = SIMPLE.map(([k]) => k).filter(Boolean);
+    const FILTERS = [['', 'Couleurs'], ['bw', 'Noir et blanc'], ['sepia', 'Sépia'], ['faded', 'Pâli'], ['contrast', 'Contrasté'], ['dark', 'Assombri'], ['blue', 'Bleuté'], ['invert', 'Inversé']];
+    const GRIDS = [['', 'Sans'], ['30', 'Tous les 30°'], ['10', 'Tous les 10°'], ['5', 'Tous les 5°'], ['1', 'Tous les 1°']];
+    const DEF_COLOR = '#f4f1ea', DEF_COLOR2 = '#cfe3f2';
 
     /** le réglage lu dans spec.o (valeurs bornées : un diagramme importé ne peut rien glisser d'autre) */
     function read(o = {}) {
         const m = String(o.mapBg || '');
-        const mode = ['none', 'color', 'borders'].includes(m) ? m : (/^tile:[a-z0-9_]{1,40}$/.test(m) ? m : '');
+        const mode = SIMPLE_KEYS.includes(m) ? m : (/^tile:[a-z0-9_]{1,40}$/.test(m) ? m : '');
         const op = Number(o.mapBgOpacity);
-        return {mode, tile: mode.startsWith('tile:') ? mode.slice(5) : '', color: hexOk(o.mapBgColor) ? o.mapBgColor : DEF_COLOR,
-            opacity: Number.isFinite(op) && o.mapBgOpacity !== '' && o.mapBgOpacity != null ? clamp(op, 5, 100) / 100 : 1, filter: ['bw', 'sepia'].includes(o.mapBgFilter) ? o.mapBgFilter : ''};
+        return {mode, tile: mode.startsWith('tile:') ? mode.slice(5) : '', color: hexOk(o.mapBgColor) ? o.mapBgColor : DEF_COLOR, color2: hexOk(o.mapBgColor2) ? o.mapBgColor2 : DEF_COLOR2,
+            opacity: Number.isFinite(op) && o.mapBgOpacity !== '' && o.mapBgOpacity != null ? clamp(op, 5, 100) / 100 : 1, filter: FILTERS.some(([k]) => k && k === o.mapBgFilter) ? o.mapBgFilter : '',
+            grid: GRIDS.some(([k]) => k && k === String(o.mapBgGrid ?? '')) ? Number(o.mapBgGrid) : 0};
     }
-    /** un fond autre que « comme avant », ou un filtre / une opacité sur le fond d'avant */
-    const active = o => { const b = read(o || {}); return !!(b.mode || b.filter || b.opacity < 1); };
+    /** un fond autre que « comme avant », ou un filtre / une opacité / un quadrillage sur le fond d'avant */
+    const active = o => { const b = read(o || {}); return !!(b.mode || b.filter || b.opacity < 1 || b.grid); };
+    /** ⌗ méridiens et parallèles tous les « step » degrés, dans la projection de la carte */
+    function graticule(pr, w, h, step, color = '#7d8796') {
+        const [W, S, E, N] = boundsOf(pr, w, h), out = [];
+        const line = pts => { let d = '', on = false; pts.forEach(([lo, la]) => { let p; try { p = pr.p(lo, la); } catch (_) { p = null; } if (!p || !Number.isFinite(p[0]) || !Number.isFinite(p[1])) { on = false; return; } d += `${on ? 'L' : 'M'}${r1(p[0])},${r1(p[1])}`; on = true; }); return d; };
+        const n = 60, a0 = Math.floor(W / step) * step, b0 = Math.floor(S / step) * step;
+        if ((E - W) / step > 400 || (N - S) / step > 400) return '';
+        for (let lo = a0; lo <= E + 1e-9; lo += step) out.push(line(Array.from({length: n + 1}, (_, i) => [lo, S + (N - S) * i / n])));
+        for (let la = b0; la <= N + 1e-9; la += step) out.push(line(Array.from({length: n + 1}, (_, i) => [W + (E - W) * i / n, la])));
+        return `<path d="${out.join('')}" fill="none" stroke="${color}" stroke-width=".5" stroke-dasharray="2 2" opacity=".75" data-map-grid="${step}"/>`;
+    }
 
     /* ── les tuiles : adresse, mémoire (data:) pour l'export ── */
     const cache = new Map(); // adresse → data:… (ou '' = en cours / raté)
@@ -119,7 +141,14 @@
         });
         return `<defs>${defs}</defs>${body}`;
     }
-    const FILTER_M = {bw: '<feColorMatrix type="saturate" values="0"/>', sepia: '<feColorMatrix type="matrix" values=".393 .769 .189 0 0 .349 .686 .168 0 0 .272 .534 .131 0 0 0 0 0 1 0"/>'};
+    const FILTER_M = {bw: '<feColorMatrix type="saturate" values="0"/>', sepia: '<feColorMatrix type="matrix" values=".393 .769 .189 0 0 .349 .686 .168 0 0 .272 .534 .131 0 0 0 0 0 1 0"/>',
+        faded: '<feComponentTransfer><feFuncR type="linear" slope=".55" intercept=".45"/><feFuncG type="linear" slope=".55" intercept=".45"/><feFuncB type="linear" slope=".55" intercept=".45"/></feComponentTransfer>',
+        contrast: '<feComponentTransfer><feFuncR type="linear" slope="1.5" intercept="-.25"/><feFuncG type="linear" slope="1.5" intercept="-.25"/><feFuncB type="linear" slope="1.5" intercept="-.25"/></feComponentTransfer>',
+        dark: '<feComponentTransfer><feFuncR type="linear" slope=".6"/><feFuncG type="linear" slope=".6"/><feFuncB type="linear" slope=".6"/></feComponentTransfer>',
+        blue: '<feColorMatrix type="matrix" values=".2 .3 .1 0 0 .25 .4 .15 0 .05 .3 .45 .25 0 .25 0 0 0 1 0"/>',
+        invert: '<feComponentTransfer><feFuncR type="table" tableValues="1 0"/><feFuncG type="table" tableValues="1 0"/><feFuncB type="table" tableValues="1 0"/></feComponentTransfer>'};
+    const PAPER = id => `<filter id="${id}p" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .2 0 0 0 -1.1 .62"/><feComposite in2="SourceGraphic" operator="in"/></filter>`
+        + `<radialGradient id="${id}pv" cx="50%" cy="50%" r="75%"><stop offset="60%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#5a3d12" stop-opacity=".28"/></radialGradient>`;
     /**
      * Le fond, sous les zones : {svg, plainFill?, line(l)} ; null quand rien n'est choisi (drawBase dessine alors le fond d'avant).
      * old() : le fond d'avant (mer et terres), pour l'opacité et le filtre seuls.
@@ -128,9 +157,21 @@
         if (!active(o)) return null;
         const b = read(o), id = String(uid || 'm') + 'bg';
         let inner = '', plainFill, line = l => l;
+        const W = r1(w), H = r1(h);
         if (b.mode === 'none') inner = '';
-        else if (b.mode === 'color') inner = `<rect width="${r1(w)}" height="${r1(h)}" fill="${b.color}"/>`;
-        else if (b.mode === 'borders') {
+        else if (b.mode === 'color') inner = `<rect width="${W}" height="${H}" fill="${b.color}"/>`;
+        else if (b.mode === 'gradient') inner = `<defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b.color}"/><stop offset="1" stop-color="${b.color2}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${id}g)"/>`;
+        else if (b.mode === 'paper') {
+            const d = ctxPaths ? ctxPaths().join('') : '';
+            inner = `<defs>${PAPER(id)}</defs><rect width="${W}" height="${H}" fill="#efe2c4"/><rect width="${W}" height="${H}" fill="#efe2c4" filter="url(#${id}p)"/><rect width="${W}" height="${H}" fill="url(#${id}pv)"/>${d ? `<path d="${d}" fill="#f6ecd4" fill-opacity=".55" stroke="#8b6a3e" stroke-width=".6" stroke-linejoin="round"/>` : ''}`;
+            plainFill = '#f3e7cb'; line = l => (/^#f{3,6}$/i.test(l) ? '#8b6a3e' : l);
+        } else if (b.mode === 'night') {
+            const d = ctxPaths ? ctxPaths().join('') : '';
+            inner = `<rect width="${W}" height="${H}" fill="#141a26"/>${d ? `<path d="${d}" fill="#232c3d" stroke="#56647c" stroke-width=".6" stroke-linejoin="round"/>` : ''}`;
+            plainFill = '#262f41'; line = l => (/^#f{3,6}$/i.test(l) ? '#56647c' : l);
+        } else if (b.mode === 'graticule') {
+            inner = graticule(pr, w, h, b.grid || 10); plainFill = 'none'; line = l => (/^#f{3,6}$/i.test(l) ? '#7a7f88' : l);
+        } else if (b.mode === 'borders') {
             const d = ctxPaths ? ctxPaths().join('') : '';
             inner = d ? `<path d="${d}" fill="none" stroke="#8a8f98" stroke-width=".7" stroke-linejoin="round"/>` : '';
             plainFill = 'none'; line = l => (/^#f{3,6}$/i.test(l) ? '#7a7f88' : l);
@@ -138,6 +179,7 @@
             inner = tileAvailable(b.tile) ? tileLayer(b.tile, pr, w, h, id) : '';
             plainFill = 'none'; line = l => (/^#f{3,6}$/i.test(l) ? '#6b7280' : l);
         } else inner = old ? old() : '';
+        if (b.grid && b.mode !== 'graticule') inner += graticule(pr, w, h, b.grid, b.mode === 'night' ? '#6f7f99' : '#7d8796');
         const filt = b.filter && inner ? `<filter id="${id}f" color-interpolation-filters="sRGB">${FILTER_M[b.filter]}</filter>` : '';
         const svg = inner ? `${filt ? `<defs>${filt}</defs>` : ''}<g data-map-bg="${esc(b.mode || 'sealand')}"${b.opacity < 1 ? ` opacity="${b.opacity}"` : ''}${filt ? ` filter="url(#${id}f)"` : ''}>${inner}</g>` : `<g data-map-bg="${esc(b.mode)}"></g>`;
         return {svg, plainFill, line};
@@ -174,22 +216,33 @@
     function tileChoices() {
         return TILE_KEYS.filter(([k]) => tileAvailable(k)).map(([k, l]) => [`tile:${k}`, i18n(l) + (k === 'ta_osm_offline' && osmInstalled === false ? ' ' + i18n('(aucun pack installé : fond hors ligne)') : '')]);
     }
+    /** les autres fonds de l'onglet Carte, rangés comme lui (le fond choisi reste dans le menu même s'il n'y est plus) */
+    function moreGroups(b) {
+        const cats = appTileCats(), opt = (v, l) => `<option value="${esc(v)}"${b.mode === v ? ' selected' : ''}>${esc(l)}</option>`;
+        let html = cats.map(c => `<optgroup label="${esc(i18n(c.label))}">${c.items.map(([k, l]) => opt(`tile:${k}`, i18n(l))).join('')}</optgroup>`).join('');
+        const all = new Set([...TILE_KEYS.map(([k]) => `tile:${k}`), ...cats.flatMap(c => c.items.map(([k]) => `tile:${k}`))]);
+        if (b.tile && !all.has(b.mode)) html += `<optgroup label="${esc(i18n('Choisi avant'))}">${opt(b.mode, b.tile)}</optgroup>`;
+        return html;
+    }
     function html(s) {
         osmState();
         const b = read(s.o || {}), ro = kiosk() ? ' disabled' : '';
         const opt = ([v, l]) => `<option value="${esc(v)}"${b.mode === v ? ' selected' : ''}>${esc(l)}</option>`;
-        const filt = FILTERS.map(([k, l]) => ({on: b.filter === k, attrs: `data-fdc-filter="${k}"${ro}`, html: esc(i18n(l))}));
-        const seg = root.LCNDA_UI?.segmented ? root.LCNDA_UI.segmented({cls: 'sm', label: i18n('Filtre du fond'), items: filt}) : FILTERS.map(([k, l]) => `<button type="button" class="button small${b.filter === k ? '' : ' secondary'}" data-fdc-filter="${k}"${ro}>${esc(i18n(l))}</button>`).join('');
+        // les effets : des pastilles qui passent à la ligne (8 effets : trop pour une seule barre sur un téléphone)
+        const seg = `<span class="h-fdc-chips" role="group" aria-label="${esc(i18n('Filtre du fond'))}">${FILTERS.map(([k, l]) => `<button type="button" class="button small${b.filter === k ? '' : ' secondary'}" data-fdc-filter="${k}" aria-pressed="${b.filter === k}"${ro}>${esc(i18n(l))}</button>`).join('')}</span>`;
+        const two = b.mode === 'gradient';
         return `<div class="h-fdc" data-fdc>
-            <label class="h-dgp-row"><span>${esc(i18n('Fond'))}</span><select data-fdc-mode${ro}><optgroup label="${esc(i18n('Simple'))}">${SIMPLE.map(([v, l]) => opt([v, i18n(l)])).join('')}</optgroup><optgroup label="${esc(i18n('Fonds de carte de l’app'))}">${tileChoices().map(opt).join('')}</optgroup></select></label>
-            ${b.mode === 'color' ? `<label class="h-dgp-row"><span>${esc(i18n('Couleur du fond'))}</span><input type="color" data-fdc-color value="${esc(b.color)}"${ro}></label>` : ''}
+            <label class="h-dgp-row"><span>${esc(i18n('Fond'))}</span><select data-fdc-mode${ro}><optgroup label="${esc(i18n('Simple'))}">${SIMPLE.map(([v, l]) => opt([v, i18n(l)])).join('')}</optgroup><optgroup label="${esc(i18n('Fonds de carte de l’app'))}">${tileChoices().map(opt).join('')}</optgroup>${moreGroups(b)}</select></label>
+            ${b.mode === 'color' || two ? `<label class="h-dgp-row"><span>${esc(i18n(two ? 'Couleur du haut' : 'Couleur du fond'))}</span><input type="color" data-fdc-color value="${esc(b.color)}"${ro}></label>` : ''}
+            ${two ? `<label class="h-dgp-row"><span>${esc(i18n('Couleur du bas'))}</span><input type="color" data-fdc-color2 value="${esc(b.color2)}"${ro}></label>` : ''}
+            <label class="h-dgp-row"><span>${esc(i18n(b.mode === 'graticule' ? 'Méridiens et parallèles' : 'Quadrillage par-dessus'))}</span><select data-fdc-grid${ro}>${GRIDS.filter(([k]) => b.mode !== 'graticule' || k).map(([k, l]) => `<option value="${k}"${String(b.grid || (b.mode === 'graticule' ? 10 : '')) === k ? ' selected' : ''}>${esc(i18n(l))}</option>`).join('')}</select></label>
             <label class="h-dgp-row"><span>${esc(i18n('Opacité du fond'))}</span><span class="h-fdc-op"><input type="range" min="5" max="100" step="5" data-fdc-opacity value="${Math.round(b.opacity * 100)}"${ro}><output>${Math.round(b.opacity * 100)} %</output></span></label>
             <span class="h-dgp-row"><span>${esc(i18n('Filtre du fond'))}</span>${seg}</span>
             ${b.tile ? `<p class="ui-hint">${esc(i18n('Les tuiles sont celles de l’onglet Carte ; sans Internet, le fond hors ligne de l’app les remplace. À l’export (PNG, SVG, PDF), elles sont mises dans l’image.'))}</p>` : ''}
             ${active(s.o || {}) && !ro ? `<p><button type="button" class="link-button" data-fdc-reset>${esc(i18n('↺ Fond comme au départ'))}</button></p>` : ''}
         </div>`;
     }
-    const KEYS = ['mapBg', 'mapBgColor', 'mapBgOpacity', 'mapBgFilter'];
+    const KEYS = ['mapBg', 'mapBgColor', 'mapBgColor2', 'mapBgOpacity', 'mapBgFilter', 'mapBgGrid'];
     function bind(el, api, sig) {
         const edit = (fn, msg) => {
             if (kiosk()) return;
@@ -202,6 +255,8 @@
             const t = e.target; if (!t.closest?.('[data-fdc]')) return;
             if (t.matches('[data-fdc-mode]')) return edit(o => { o.mapBg = t.value; }, i18n('Fond de carte changé'));
             if (t.matches('[data-fdc-color]')) return edit(o => { if (hexOk(t.value)) o.mapBgColor = t.value; });
+            if (t.matches('[data-fdc-color2]')) return edit(o => { if (hexOk(t.value)) o.mapBgColor2 = t.value; });
+            if (t.matches('[data-fdc-grid]')) return edit(o => { o.mapBgGrid = t.value; });
             if (t.matches('[data-fdc-opacity]')) return edit(o => { o.mapBgOpacity = Number(t.value) >= 100 ? '' : Number(t.value); });
         }, sig);
         el.addEventListener('input', e => { const t = e.target; if (t.matches?.('[data-fdc-opacity]')) { const out = t.parentElement?.querySelector('output'); if (out) out.textContent = `${t.value} %`; } }, sig);
@@ -212,7 +267,7 @@
     }
     (ext.diagramPersoExtra = ext.diagramPersoExtra || []).push({
         id: 'fond-carte', title: `🗺 ${i18n('Fond de carte')}`, when: isMap,
-        hint: i18n('Le fond sous la carte : aucun, une couleur, mer et terres, frontières seules, ou un fond de carte de l’app (relief, OpenStreetMap hors ligne, Cassini, État-major). Gardé avec ce diagramme, et dans ses exports.'),
+        hint: i18n('Le fond sous la carte : aucun, une couleur, un dégradé, vieux papier, nuit, mer et terres, frontières ou méridiens seuls, ou n’importe quel fond de carte de l’onglet Carte (relief, satellite, cartes anciennes, OpenStreetMap…) ; un effet (noir et blanc, sépia, pâli…) et un quadrillage. Gardé avec ce diagramme, et dans ses exports.'),
         html, bind,
     });
     ext.diagramFondCarte = {read, active, under, prefetch, tilesFor, isMap, TILE_KEYS, cache, _boundsOf: boundsOf};
