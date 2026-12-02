@@ -459,6 +459,22 @@
 .h-tx-foundhead+.h-tx-found{border-top:0}
 .h-tx-dlg .h-tx-found.is-folded{display:none}
 .h-tx-dlg .h-tx-found.is-small{flex:0 1 24%;min-height:90px;max-height:220px}
+/* ⤢ la hauteur de « Ce que l'app a trouvé » : la barre à glisser au-dessus, « ⤢ Agrandir » ; le texte cède la place (jamais sous 110 px) */
+.h-tx-foundgrip{flex:none;position:relative;display:flex;align-items:center;justify-content:flex-end;height:22px;padding:0 8px;border-top:1px solid #e3e3e8;background:#fafafc;cursor:ns-resize;touch-action:none;user-select:none}
+.h-tx-foundgrip-h{position:absolute;left:50%;top:50%;width:44px;height:4px;margin:-2px 0 0 -22px;border-radius:2px;background:#c7c7cc}
+.h-tx-foundgrip:hover .h-tx-foundgrip-h,.h-tx-foundgrip.is-drag .h-tx-foundgrip-h,.h-tx-foundgrip:focus-visible .h-tx-foundgrip-h{background:#1473e6}
+.h-tx-foundgrip:focus-visible{outline:2px solid #1473e6;outline-offset:-2px}
+.h-tx-foundbig{position:relative;border:0;background:none;padding:2px 6px;font:600 11.5px system-ui,sans-serif;color:#1473e6;cursor:pointer;border-radius:4px;white-space:nowrap}
+.h-tx-foundbig:hover{background:#eaf2ff}
+.h-tx-foundbig:focus-visible{outline:2px solid #1473e6;outline-offset:1px}
+.h-tx-foundgrip+.h-tx-foundhead{border-top:0}
+.h-tx-dlg[data-tx-found=folded] .h-tx-foundgrip{display:none}
+.h-tx-dlg[data-tx-found-size] .h-tx-found:not(.is-folded){flex:0 0 var(--tx-found-h);height:var(--tx-found-h);max-height:none;min-height:0}
+.h-tx-dlg[data-tx-found-size] .h-tx-editor{flex:1 1 0;min-height:110px}
+:root[data-theme="dark"] .h-tx-foundgrip{background:#202328;border-color:#3a3f46}
+:root[data-theme="dark"] .h-tx-foundgrip-h{background:#4a4f57}
+:root[data-theme="dark"] .h-tx-foundbig{color:#7db6ff}
+:root[data-theme="dark"] .h-tx-foundbig:hover{background:#1d2a3f}
 /* 👁 Corriger : un rond ○ devant chaque ligne (✓ relue) ; un clic dans la marge la coche */
 .h-tx-dlg .h-tx-editor.has-rv textarea,.h-tx-dlg .h-tx-editor.has-rv .h-tx-mirror{padding-left:36px}
 .h-tx-dlg .h-tx-editor.has-ln.has-rv textarea,.h-tx-dlg .h-tx-editor.has-ln.has-rv .h-tx-mirror{padding-left:68px}
@@ -518,7 +534,7 @@
     .h-tx-cpanel{position:fixed;left:0;right:0;top:auto;bottom:0;max-height:58vh;border-radius:14px 14px 0 0;padding-bottom:max(12px,env(safe-area-inset-bottom))}
     .h-tx-dlg .h-tx-cpanel .h-tx-ch{min-width:40px;min-height:40px}
     .h-tx-dlg .h-tx[data-ptab=people] .h-tx-found.is-folded{display:block}
-    .h-tx-dlg .h-tx-foundhead{display:none}
+    .h-tx-dlg .h-tx-foundhead,.h-tx-dlg .h-tx-foundgrip{display:none}
     .h-tx-dlg .h-tx[data-ptab=text] .ed-status:has(.h-tx-say:not(:empty)){display:flex!important}
     .h-tx-dlg .h-tx[data-ptab=text] .ed-status :is(.ed-status-where,.ed-status-right,.ed-status-help){display:none}
     .h-tx-prog .h-tx-stepnextl{display:none}
