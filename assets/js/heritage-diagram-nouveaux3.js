@@ -208,25 +208,38 @@
 
     /* ─── la pose au clic et le glisser, dans l'aperçu (plan avec données et image annotée) ─── */
     let selected = {kind: '', i: -1};
+    /* sur un téléphone, l'éditeur garde le panneau en haut (55 % de la hauteur) et un aperçu de quelques lignes qui défile à part :
+       le plan n'y tenait pas en entier. Tant qu'un plan à repères est ouvert : l'éditeur défile d'un seul bloc (panneau plus court,
+       puis le plan entier), et un repère se glisse au doigt sans faire défiler la page. */
+    const placeCss = () => { if (typeof document === 'undefined' || document.getElementById('dn3-place-css')) return; const st = document.createElement('style'); st.id = 'dn3-place-css';
+        st.textContent = '@media (max-width:820px){.h-dg-dlg:has([data-dn3-plane]) .h-dg-body{overflow-y:auto;overflow-x:hidden;grid-template-rows:auto auto;align-content:start}'
+            + '.h-dg-dlg:has([data-dn3-plane]) .h-dg-side{max-height:45vh}.h-dg-dlg:has([data-dn3-plane]) .h-dg-preview{overflow:visible;min-height:0}}'
+            + '.h-dg-preview .dn3-mk{touch-action:none}';
+        document.head.appendChild(st); };
     function placer(prev, api) {
+        placeCss();
         const sv = prev?.querySelector('svg'), plane = sv?.querySelector('[data-dn3-plane]'); if (!sv || !plane || isKiosk()) return;
         const kind = api.spec()?.kind || '', dlg = prev.closest('.h-dg-dlg');
         if (selected.kind !== kind) selected = {kind, i: -1};
         prev.querySelector('.dn3-hint')?.remove();
         prev.insertAdjacentHTML('afterbegin', `<p class="muted dn3-hint" style="margin:0 0 .3rem;font-size:.85em">${esc(i18n('Clique sur le plan pour poser un repère ; glisse un repère pour le déplacer (un clic le choisit, le clic suivant sur le plan le pose là).'))}</p>`);
         plane.style.cursor = 'crosshair';
-        const pct = e => { const b = plane.getBoundingClientRect(); return [r1(clamp((e.clientX - b.left) / (b.width || 1) * 100, 0, 100)), r1(clamp((e.clientY - b.top) / (b.height || 1) * 100, 0, 100))]; };
+        // la place se lit sur le plan tel qu'il est au moment du clic (l'aperçu a pu défiler ou être redessiné entre-temps)
+        const pct = e => { const pl = prev.querySelector('[data-dn3-plane]') || plane, b = pl.getBoundingClientRect(); return [r1(clamp((e.clientX - b.left) / (b.width || 1) * 100, 0, 100)), r1(clamp((e.clientY - b.top) / (b.height || 1) * 100, 0, 100))]; };
         const sync = (i, r) => { ['x', 'y'].forEach(k => { const el = dlg?.querySelector(`[data-g="0"][data-r="${i}"][data-k="${k}"]`); if (el) el.value = r[k]; }); };
         const setRow = (i, [x, y]) => { const s = api.spec(), r = s?.rows?.[i]; if (!r || typeof r !== 'object') return; r.x = x; r.y = y; sync(i, r); api.changed(); };
         const vb = () => { const w = Number(sv.getAttribute('viewBox')?.split(/\s+/)[2]) || 1; return w / (sv.getBoundingClientRect().width || w); };
         let drag = null;
+        const k0 = vb();
         sv.querySelectorAll('[data-dn3-i]').forEach(g => {
             g.style.cursor = 'grab';
-            if (Number(g.dataset.dn3I) === selected.i) g.querySelector('circle')?.setAttribute('stroke', '#ffcc00');
+            // au doigt : une prise d'au moins 22 px à l'écran, invisible (l'aperçu seulement, pas l'export)
+            const c0 = g.querySelector('circle'); if (c0) { const r = Math.max(Number(c0.getAttribute('r')) || 0, 22 * k0); c0.insertAdjacentHTML('beforebegin', `<circle cx="${c0.getAttribute('cx')}" cy="${c0.getAttribute('cy')}" r="${r2(r)}" fill="#ffffff" fill-opacity="0" data-dn3-grip="1"/>`); }
+            if (Number(g.dataset.dn3I) === selected.i) g.querySelector('circle:not([data-dn3-grip])')?.setAttribute('stroke', '#ffcc00');
             g.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); drag = {g, i: Number(g.dataset.dn3I), x0: e.clientX, y0: e.clientY, moved: false}; try { g.setPointerCapture(e.pointerId); } catch (_) {} });
             g.addEventListener('pointermove', e => { if (!drag || drag.g !== g) return; const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true; const k = vb(); g.setAttribute('transform', `translate(${r2(dx * k)} ${r2(dy * k)})`); });
             g.addEventListener('pointerup', e => { if (!drag || drag.g !== g) return; const d = drag; drag = null; e.stopPropagation();
-                if (d.moved) { selected.i = -1; setRow(d.i, pct(e)); } else { selected.i = selected.i === d.i ? -1 : d.i; sv.querySelectorAll('[data-dn3-i] circle').forEach(c => c.setAttribute('stroke', '#ffffff')); if (selected.i >= 0) g.querySelector('circle')?.setAttribute('stroke', '#ffcc00'); } });
+                if (d.moved) { selected.i = -1; setRow(d.i, pct(e)); } else { selected.i = selected.i === d.i ? -1 : d.i; sv.querySelectorAll('[data-dn3-i] circle:not([data-dn3-grip])').forEach(c => c.setAttribute('stroke', '#ffffff')); if (selected.i >= 0) g.querySelector('circle:not([data-dn3-grip])')?.setAttribute('stroke', '#ffcc00'); } });
             g.addEventListener('click', e => e.stopPropagation());
         });
         plane.addEventListener('click', e => {

@@ -276,22 +276,27 @@ const plane = s => { const m = s.match(/<rect data-dn3-plane="1" x="0" y="0" wid
                     await p.waitForFunction(() => /data:image\/jpeg;base64,/.test(document.querySelector('.h-dg-dlg [data-dg-preview] svg')?.outerHTML || ''), null, { timeout: 10000 });
                     let s = await preview(); assert.match(s, />1 · Personne vivante</); assert.match(s, />2 · Jean MAZAUD, 1802–1871</); assert.doesNotMatch(s, /Julie/);
                     assert.ok(await p.$('.h-dg-dlg .dn3-hint'), 'le mode d’emploi au-dessus du plan');
-                    // un point du plan vraiment visible (à 390 px, le panneau de l'éditeur peut en couvrir le haut)
-                    const hit = await p.$eval('.h-dg-dlg [data-dn3-plane]', e => { e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(), ok = (x, y) => document.elementFromPoint(x, y) === e;
-                        for (const fy of [.25, .5, .7, .85, .95]) for (const fx of [.8, .65, .9]) { const x = b.left + b.width * fx, y = b.top + b.height * fy; if (ok(x, y)) return { x, y, fx, fy, b: { x: b.left, y: b.top, w: b.width, h: b.height } }; } return null; });
-                    assert.ok(hit, 'une partie du plan est visible et cliquable');
-                    await p.mouse.click(hit.x, hit.y); await p.waitForTimeout(500);
+                    // le plan entier doit pouvoir être amené à l'écran, sans rien par-dessus (au téléphone aussi) : coins et milieu cliquables
+                    const view = () => p.$eval('.h-dg-dlg [data-dn3-plane]', e => { e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const b = e.getBoundingClientRect();
+                        const free = [[.02, .02], [.98, .02], [.02, .98], [.98, .98], [.5, .5], [.8, .25], [.5, .9]].map(([fx, fy]) => document.elementFromPoint(b.left + b.width * fx, b.top + b.height * fy) === e);
+                        return { x: b.left, y: b.top, w: b.width, h: b.height, free, inView: b.top >= 0 && b.bottom <= window.innerHeight && b.left >= 0 && b.right <= window.innerWidth }; });
+                    let box = await view();
+                    assert.ok(box.inView, `le plan entier tient à l'écran : ${JSON.stringify(box)}`); same(box.free, [true, true, true, true, true, true, true], 'rien ne couvre le plan');
+                    await p.mouse.click(box.x + box.w * .8, box.y + box.h * .25); await p.waitForTimeout(500);
                     s = await preview(); assert.match(s, />3 · Repère 3</, 'un repère posé');
-                    const c = (await p.$$eval('.h-dg-dlg [data-dn3-i="2"] circle', l => l.map(e => [+e.getAttribute('cx'), +e.getAttribute('cy')])))[0], pl = await p.$eval('.h-dg-dlg [data-dn3-plane]', e => [+e.getAttribute('width'), +e.getAttribute('height')]);
-                    assert.ok(Math.abs(c[0] / pl[0] - hit.fx) < .02 && Math.abs(c[1] / pl[1] - hit.fy) < .02, `posé où on a cliqué : ${c} / ${pl}`);
-                    // glisser le repère 3 (celui qu'on vient de poser, donc visible) vers un autre point visible
-                    const box = hit.b, g1 = await p.$eval('.h-dg-dlg [data-dn3-i="2"] circle', e => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
-                    const to = [box.x + box.w * .3, hit.y];
-                    await p.mouse.move(g1[0], g1[1]); await p.mouse.down(); await p.mouse.move(g1[0] - 10, g1[1], { steps: 4 }); await p.mouse.move(to[0], to[1], { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(500);
-                    const c1 = (await p.$$eval('.h-dg-dlg [data-dn3-i="2"] circle', l => l.map(e => [+e.getAttribute('cx'), +e.getAttribute('cy')])))[0];
-                    assert.ok(Math.abs(c1[0] / pl[0] - .3) < .03 && Math.abs(c1[1] / pl[1] - hit.fy) < .03, `glissé : ${c1}`);
+                    const pos = i => p.$eval(`.h-dg-dlg [data-dn3-i="${i}"] circle:not([data-dn3-grip])`, e => [+e.getAttribute('cx'), +e.getAttribute('cy')]);
+                    const c = await pos(2), pl = await p.$eval('.h-dg-dlg [data-dn3-plane]', e => [+e.getAttribute('width'), +e.getAttribute('height')]);
+                    assert.ok(Math.abs(c[0] / pl[0] - .8) < .02 && Math.abs(c[1] / pl[1] - .25) < .02, `posé où on a cliqué : ${c} / ${pl}`);
+                    // glisser le repère 1 (20 %, 20 %) vers le bas du plan : positions relues juste avant (l'aperçu a été redessiné)
+                    box = await view(); same(box.free.filter((_, k) => k !== 5), [true, true, true, true, true, true], 'rien ne couvre le plan (après le clic ; le point 80 %, 25 % porte maintenant le repère 3)');
+                    const g1 = await p.$eval('.h-dg-dlg [data-dn3-i="0"] circle:not([data-dn3-grip])', e => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
+                    assert.equal(await p.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('[data-dn3-i="0"]'), g1), true, 'le repère 1 se prend au doigt');
+                    await p.mouse.move(g1[0], g1[1]); await p.mouse.down(); await p.mouse.move(g1[0] + 10, g1[1] + 20, { steps: 4 }); await p.mouse.move(box.x + box.w * .5, box.y + box.h * .9, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(500);
+                    const c1 = await pos(0);
+                    assert.ok(Math.abs(c1[0] / pl[0] - .5) < .02 && Math.abs(c1[1] / pl[1] - .9) < .02, `glissé : ${c1}`);
                     const rows = await p.$$eval('.h-dg-dlg [data-grid="0"] tbody tr', l => l.length); assert.ok(rows >= 3, 'le tableau suit : ' + rows);
-                    const xs = await p.$$eval('.h-dg-dlg [data-g="0"][data-k="x"]', l => l.map(e => Number(e.value))); assert.ok(xs.every(x => x >= 0 && x <= 100) && Math.abs(xs[2] - 30) < 2, 'gardé en % : ' + xs);
+                    const xs = await p.$$eval('.h-dg-dlg [data-g="0"][data-k="x"]', l => l.map(e => Number(e.value))), ys = await p.$$eval('.h-dg-dlg [data-g="0"][data-k="y"]', l => l.map(e => Number(e.value)));
+                    assert.ok(xs.every(x => x >= 0 && x <= 100) && Math.abs(xs[2] - 80) < 2 && Math.abs(xs[0] - 50) < 2 && Math.abs(ys[0] - 90) < 2, 'gardé en % : ' + xs + ' / ' + ys);
                     assert.ok(await overflow() <= 1); await shot('plan-pose');
                 });
                 await t(`navigateur : 🌞 « Partir des données » (patronymes), puis un clic sur une part zoome et le fil remonte (${label})`, async () => {
