@@ -584,8 +584,11 @@ if (require.main === module) (async () => {
                 const wr = ws.getBoundingClientRect(); const out = [];
                 // une rangée d'une liste (plusieurs sœurs de la même sorte) : une carte, pas un panneau (test-rien-de-colle-2.js la mesure)
                 const repeated = el => { const c = typeof el.className === 'string' ? el.className.trim().split(/\s+/)[0] : ''; if (!c || !el.parentElement) return false; return [...el.parentElement.children].filter(x => x !== el && x.classList && x.classList.contains(c)).length >= 1 && !el.matches('.maintenance-panel, details, fieldset'); };
+                // une enveloppe : son premier enfant (une carte, un tableau encadré) la remplit d'un bord à l'autre ; c'est l'enfant qui est le panneau
+                // (un tableau a ses propres règles ; un onglet, une miniature de l'appli non plus ne sont pas des panneaux)
+                const wrapper = el => { const r = el.getBoundingClientRect(), k = [...el.children].find(x => x.getBoundingClientRect().height > 0); if (!k) return false; const q = k.getBoundingClientRect(); return Math.abs(q.left - r.left) < 3 && Math.abs(q.right - r.right) < 3 && Math.abs(q.top - r.top) < 3 && boxed(k); };
                 const boxed = el => { const s = getComputedStyle(el); let n = 0; for (const K of ['Left', 'Right', 'Top', 'Bottom']) if (parseFloat(s[`border${K}Width`]) >= 1 && /solid|dashed|double/.test(s[`border${K}Style`])) n++; return n === 4; };
-                const panels = [...ws.querySelectorAll('section, details, article, div, form, fieldset')].filter(el => { const r = el.getBoundingClientRect(); return r.width >= wr.width * 0.6 && r.height >= 60 && boxed(el) && !repeated(el) && (!el.checkVisibility || el.checkVisibility({checkVisibilityCSS: true})) && !el.closest('dialog, .leaflet-container, .maplibregl-map, table, [contenteditable]'); });
+                const panels = [...ws.querySelectorAll('section, details, article, div, form, fieldset')].filter(el => { const r = el.getBoundingClientRect(); return r.width >= wr.width * 0.6 && r.height >= 60 && boxed(el) && !repeated(el) && (!el.checkVisibility || el.checkVisibility({checkVisibilityCSS: true})) && !el.closest('dialog, .leaflet-container, .maplibregl-map, table, [contenteditable], [aria-hidden="true"], .lcf-mini') && !el.matches('.data-table-wrap, [role=tablist], .ui-tabs') && !wrapper(el); });
                 let i = 0;
                 for (const el of panels) {
                     el.dataset.g3Panel = String(++i);

@@ -1495,7 +1495,7 @@ dialog.cq3g-dlg > .cq3g-board { margin-left: 20px; margin-right: 20px; }
 dialog.modal > form > .ui-search, dialog.modal > .ui-search { box-sizing: border-box; width: calc(100% - 40px); margin-left: 20px; margin-right: 20px; }
 dialog.modal > form > .ui-presets, dialog.modal > .ui-presets { margin-left: 20px; margin-right: 20px; padding-left: 0; padding-right: 0; }
 :where(dialog.modal) label > select { min-width: 0; max-width: 100%; }
-dialog .af-examples .link-button, dialog .h-dga-ex .link-button { margin-block: 2px; }
+.af-examples .link-button, .h-dga-ex .link-button { margin-block: 2px; }
 dialog .tp-cat .tp-own { display: flex; flex-wrap: wrap; gap: 6px; }
 dialog .h-cmp-left label > input[type=range] { margin-inline: 6px; }
 dialog :is(.sv-form, .sv-obs) label:not(.sv-tag, .checkbox-line):has(> :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea), > span > input:not([type=checkbox], [type=radio], [type=hidden])) { display: flex; flex-direction: column; gap: 4px; }

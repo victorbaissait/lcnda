@@ -260,7 +260,7 @@ dialog.modal.cadre-tr-dlg { padding: 0; }
 .lc-cf-s-menu span { padding: 6px 8px; font-size: 13px; }
 .lc-cf-s-menu span:first-child { background: var(--blue); color: var(--on-blue, #fff); }
 .cadres-app-list { display: grid; gap: 0; border: var(--line); }
-.cadres-app-row { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; padding: 8px 10px; border-top: 1px solid var(--line-color, var(--muted)); }
+.cadres-app-row { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; padding: 8px 12px; border-top: 1px solid var(--line-color, var(--muted)); }
 .cadres-app-row:first-child { border-top: 0; }
 .cadres-app-row.is-all { background: var(--card-head-bg, var(--paper)); }
 .cadres-app-row .muted { font-size: 12.5px; overflow-wrap: anywhere; }

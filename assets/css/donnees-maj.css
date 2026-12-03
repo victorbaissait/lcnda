@@ -21,7 +21,7 @@
 .dmaj-group h3 { font-size: 1rem; margin: .3rem 0; display: inline-block; }
 .dmaj-group > summary { cursor: pointer; }
 .dmaj-rows { border: var(--line); overflow: hidden; }
-.dmaj-row { display: grid; grid-template-columns: 1.8rem minmax(0, 1fr) auto auto; gap: .6rem; align-items: center; padding: .45rem .7rem; border-top: 1px solid var(--border, rgba(127,127,127,.18)); }
+.dmaj-row { display: grid; grid-template-columns: 1.8rem minmax(0, 1fr) auto auto; gap: .6rem; align-items: center; padding: .45rem 12px; border-top: 1px solid var(--border, rgba(127,127,127,.18)); }
 .dmaj-row:first-child { border-top: 0; }
 .dmaj-ico { font-size: 1.15rem; text-align: center; }
 .dmaj-name { line-height: 1.3; }
