@@ -13,6 +13,9 @@
  * version, s'il est dans le dossier) gardent leur ligne ; ceux d'ici la remplacent.
  *   {"version": "2026-11-27", "packs": {"tk-patrimoine_gb": {"name": "tk-patrimoine_gb.json.gz", "size": N, "sha256": "…", "built": "…",
  *    "rows": N, "licence": "…", "source": "…"}}}
+ * 🖼 Lot V, les grandes images (scripts/telech-v/build_galeries.py TV_TAILLE=grand → tv-<famille>-grand.json.gz) : le fichier part aussi
+ *   dans la version, et va dans la ligne de son pack : "variants": {"grand": {"name": "tv-<famille>-grand.json.gz", size, sha256, built, rows…}}.
+ *   Une ligne refaite (petites images) garde ses « variants », et inversement : les deux tailles se fabriquent à part.
  */
 'use strict';
 const fs = require('fs');
@@ -22,7 +25,7 @@ const crypto = require('crypto');
 
 const MAX_SHIPPED = 3e6; // tests/test-telech-k.js, test-telech-l.js : chaque fichier livré pèse moins de 3 Mo
 const ROOT = path.join(__dirname, '..');
-const DATA = path.join(ROOT, 'assets', 'data');
+const DATA = process.env.LCNDA_GP_SRC || path.join(ROOT, 'assets', 'data'); // LCNDA_GP_SRC : un autre dossier (les essais)
 
 /** ce qui part dans la version : la règle, partagée avec les tests */
 function isBig(lot, file, size) {
@@ -30,6 +33,12 @@ function isBig(lot, file, size) {
     if (lot === 'v') return true; // 🖼 les galeries d'images (lot V) : jamais livrées, toujours dans la version
     if (lot === 'k' && /^tk-patrimoine_[a-z]{2}\.json\.gz$/.test(file)) return true;
     return size >= MAX_SHIPPED;
+}
+
+/** 🖼 tv-<famille>-grand.json.gz → {id: 'tv-<famille>', taille: 'grand'} (sinon null) */
+function variantOf(lot, file) {
+    const m = lot === 'v' && /^(tv-[a-z]+(?:_[a-z]{2,8}){0,2})-grand\.json\.gz$/.exec(file);
+    return m ? {id: m[1], taille: 'grand'} : null;
 }
 
 function entryOf(abs, name) {
@@ -52,9 +61,19 @@ function main() {
     let moved = 0;
     for (const f of fs.readdirSync(DATA).sort()) {
         const abs = path.join(DATA, f); if (!fs.statSync(abs).isFile()) continue;
+        const v = variantOf(lot, f);
+        if (v) {
+            const e = entryOf(abs, f), line = m.packs[v.id] && typeof m.packs[v.id] === 'object' ? m.packs[v.id] : {};
+            m.packs[v.id] = {...line, variants: {...(line.variants || {}), [v.taille]: e}};
+            fs.renameSync(abs, path.join(out, f));
+            moved++;
+            console.log(`${v.id} (${v.taille}) : ${(e.size / 1e6).toFixed(1)} Mo, ${e.rows} lignes → version telech-${lot}-donnees`);
+            continue;
+        }
         if (!isBig(lot, f, fs.statSync(abs).size)) continue;
         const id = f.replace(/\.json\.gz$/, '');
-        m.packs[id] = entryOf(abs, f);
+        const old = m.packs[id];
+        m.packs[id] = {...entryOf(abs, f), ...(old && old.variants ? {variants: old.variants} : {})};
         fs.renameSync(abs, path.join(out, f));
         moved++;
         console.log(`${id} : ${(m.packs[id].size / 1e6).toFixed(1)} Mo, ${m.packs[id].rows} lignes → version telech-${lot}-donnees`);
@@ -66,4 +85,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = {isBig, entryOf, MAX_SHIPPED};
+module.exports = {isBig, variantOf, entryOf, MAX_SHIPPED};

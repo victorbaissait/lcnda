@@ -148,7 +148,7 @@
         return {id: idOf(k), icon: fam.icon, label: fam.title, group: 'Le monde', theme: THEME[k] || 'images',
             get source() { return T(sources(k)); }, sourceUrl: flags ? 'https://github.com/lipis/flag-icons' : 'https://commons.wikimedia.org/', licence: flags ? 'MIT ; CC0 ; Commons' : 'CC0 ; Commons',
             pack: G().packOf(k), keywords: ['image', 'galerie', 'photo', 'Commons'],
-            ...(flags ? {} : {installed: () => packInstalled(k), install: () => GP()?.install?.(G().packOf(k))}),
+            ...(flags ? {} : {installed: () => packInstalled(k), install: () => (GP()?.choose ? GP().choose(G().packOf(k)) : GP()?.install?.(G().packOf(k)))}),
             load: () => loadFam(k),
             fields: [F('name', 'Nom', 'text', {html: thumb}), F('cat', 'Sorte', 'enum'), F('country', 'Pays', 'enum'), ...(flags ? [F('cont', 'Continent', 'enum')] : []), F('place', 'Lieu', 'place'),
                 F('from', useTo ? 'En usage depuis' : 'Pas avant', 'year'), F('to', useTo ? 'En usage jusqu’en' : 'Jusqu’en', 'year'), ...(flags ? [F('nv', 'Versions', 'number')] : []), ...tail],

@@ -5,7 +5,11 @@
  * « 📦 Installer (≈ N Mo) » de Réglages → 🌍 Le monde à côté et → 🌐 Les équivalents d'ailleurs), puis ils sont lus sans Internet,
  * à l'adresse habituelle assets/data/<pack>.json.gz (le routeur les sert). Rien en mode consultation.
  * Rien n'est demandé à Internet avant un clic : la taille « ≈ » est celle connue de l'app ; le sommaire en ligne est lu au clic.
- * window.LCNDA_EXT.grandsPacks = {status, info, installed, install, remove, offerHtml, nameOf, approx, approxRows, FAMILY}
+ * 🖼 Les galeries (tv-*) en deux tailles : « Petites images » (120 px, léger) ou « Grandes images » (330 px, ≈ 4 à 5 fois plus lourd), quand
+ *   le sommaire en ligne a les grandes (« variants »: {"grand": …}, lib/grands_packs.php). Au clic sur « 📦 Installer », une petite fenêtre
+ *   donne les deux choix avec leur poids (lu dans le sommaire, au clic) ; sans grandes en ligne : installé tout de suite, comme avant.
+ *   Installé : un badge « Petites images » / « Grandes images » et « ↔ Changer la taille » (réinstaller dans l'autre taille ; ↶ possible).
+ * window.LCNDA_EXT.grandsPacks = {status, info, installed, install, choose, remove, offerHtml, removeHtml, sizeHtml, nameOf, approx, approxRows, FAMILY}
  */
 (function (root) {
     'use strict';
@@ -68,7 +72,8 @@
     /* ─────────── 📦 installer (un pack à la fois ; ↶ Annuler) ─────────── */
     let running = null;
     const progress = (id, txt) => root.document?.querySelectorAll(`[data-gp-progress="${id}"]`).forEach(el => { el.textContent = txt; });
-    async function install(ids, {quiet = false} = {}) {
+    async function install(ids, {quiet = false, taille = 'petit'} = {}) {
+        const grand = taille === 'grand';
         if (kiosk()) { toast(T('Mode consultation : rien ne se télécharge.'), 'error'); return false; }
         if (running) { toast(T('Un téléchargement est déjà en cours.')); return false; }
         const list = [].concat(ids).filter(id => ID_RE.test(id));
@@ -78,8 +83,9 @@
             const on = await info(true);
             for (const id of list) {
                 if (!on?.packs?.[id]) throw new Error(on?.offline ? (on.error || T('Pas de connexion aux données en ligne.')) : T('« {name} » n’est pas encore en ligne.', {name: nameOf(id)}));
+                if (grand && !on.packs[id].variants?.grand) throw new Error(T('Les grandes images de ce pack ne sont pas encore en ligne : réessaie plus tard.'));
                 progress(id, '0 %');
-                const s = await post('gp_dl_start', {id}); if (s?.error) throw new Error(s.error);
+                const s = await post('gp_dl_start', grand ? {id, taille} : {id}); if (s?.error) throw new Error(s.error);
                 for (let fails = 0; ;) {
                     try { const r = await post('gp_dl_step', {id: s.id}); fails = 0; progress(id, `${Math.round(100 * r.received / Math.max(1, r.size))} %`); if (r.done) break; }
                     catch (e) { if (++fails >= 4) { await post('gp_dl_cancel', {id: s.id}).catch(() => {}); throw e; } await new Promise(res => setTimeout(res, 1500 * fails)); }
@@ -104,6 +110,51 @@
         const msg = T('🗑 {name} retiré.', {name: nameOf(id)});
         A().undoToast ? A().undoToast(msg, {undo, redo: () => remove(id), icon: '🗑'}) : toast(msg);
     }
+    /* ─────────── 🖼 les galeries : petites ou grandes images (le choix, au clic ; le sommaire en ligne n'est lu qu'à ce moment) ─────────── */
+    const isGallery = id => /^tv-/.test(String(id));
+    const UI = () => root.LCNDA_UI || {};
+    const seg = items => (UI().segmented ? UI().segmented({items, label: T('Taille des images')}) : `<span class="segmented" role="group" aria-label="${esc(T('Taille des images'))}">${items.map(i => `<button type="button"${i.on ? ' class="is-active"' : ''} ${i.attrs} aria-pressed="${i.on}"${i.disabled ? ' disabled' : ''}>${i.html}</button>`).join('')}</span>`);
+    const segPick = b => (UI().segPick ? UI().segPick(b) : b.closest('.segmented')?.querySelectorAll('button').forEach(x => { x.classList.toggle('is-active', x === b); x.setAttribute('aria-pressed', String(x === b)); }));
+    const TAILLE_LABEL = {petit: 'Petites images', grand: 'Grandes images'};
+    /** 📦 installer une galerie : la fenêtre des deux tailles (ou tout de suite s'il n'y a que les petites) → true si installé */
+    async function choose(id) {
+        if (kiosk()) { toast(T('Mode consultation : rien ne se télécharge.'), 'error'); return false; }
+        if (!isGallery(id)) return install(id);
+        const [on, st] = await Promise.all([info(true), status(true).catch(() => null)]);
+        const p = on?.packs?.[id], g = p?.variants?.grand, cur = st?.packs?.[id] ? (st.packs[id].taille || 'petit') : '';
+        if (!p || !g || !ext.openDialog) {
+            if (cur === 'petit' && p) { toast(T('Les grandes images de ce pack ne sont pas encore en ligne : réessaie plus tard.')); return false; }
+            return install(id);
+        }
+        let pick = cur === 'petit' ? 'grand' : 'petit';
+        const item = (t, size, rows) => ({on: pick === t, attrs: `data-gp-taille-pick="${t}"`,
+            html: `${esc(T(TAILLE_LABEL[t]))} · ${esc(fmtSize(size))}${cur === t ? ` · ${esc(T('installé'))}` : ''}`, title: rows ? T('{n} images', {n: Number(rows).toLocaleString('fr-FR')}) : ''});
+        return new Promise(resolve => {
+            let started = false;
+            const dg = ext.openDialog({eyebrow: T('📦 INSTALLER'), title: nameOf(id), submitLabel: T('Installer'),
+                body: `<p class="ui-hint">${esc(T('Choisis la taille des images (tu pourras changer plus tard : il suffit de réinstaller dans l’autre taille).'))}</p>
+                    <div data-gp-choice="${esc(id)}">${seg([item('petit', p.size, p.rows), item('grand', g.size, g.rows)])}</div>
+                    <p class="muted"><small>${esc(T('Petites images : léger, pour reconnaître d’un coup d’œil. Grandes images : environ 4 à 5 fois plus lourd, pour voir les détails.'))}</small></p>`,
+                onSubmit: () => { started = true; install(id, {taille: pick}).then(resolve, () => resolve(false)); return true; },
+                onOpen: d => {
+                    d.dataset.gpChoice = id;
+                    d.addEventListener('click', e => { const b = e.target.closest('[data-gp-taille-pick]'); if (!b) return; e.preventDefault(); pick = b.dataset.gpTaillePick; segPick(b); });
+                    d.addEventListener('close', () => { if (!started) resolve(false); });
+                }});
+            if (!dg) resolve(install(id));
+        });
+    }
+    /** l'état d'une galerie installée : le badge de sa taille et « ↔ Changer la taille » (rempli dès que l'état local est lu) */
+    const fillSizes = () => status().then(st => root.document?.querySelectorAll('[data-gp-taille]').forEach(el => {
+        const t = st?.packs?.[el.dataset.gpTaille]?.taille; if (!t) return;
+        el.textContent = T(TAILLE_LABEL[t] || TAILLE_LABEL.petit); el.hidden = false;
+    })).catch(() => {});
+    function sizeHtml(id) {
+        if (!isGallery(id)) return '';
+        setTimeout(fillSizes, 0);
+        return `<span class="ui-badge" data-gp-taille="${esc(id)}" hidden></span>${kiosk() ? '' : ` <button type="button" class="button small secondary" data-gp-switch="${esc(id)}" title="${esc(T('Réinstaller ce pack en petites ou en grandes images'))}">↔ ${esc(T('Changer la taille'))}</button> <span class="muted" data-gp-progress="${esc(id)}"></span>`}`;
+    }
+
     /** le bouton « 📦 Installer (≈ N Mo) » d'un ou de plusieurs packs ; rien en mode consultation */
     function offerHtml(ids, {label = ''} = {}) {
         const list = [].concat(ids).filter(id => ID_RE.test(id)); if (!list.length || kiosk()) return '';
@@ -111,9 +162,12 @@
         const txt = label || (size ? T('Installer (≈ {s})', {s: fmtSize(size)}) : T('Installer'));
         return `<button type="button" class="button small secondary" data-gp-install="${esc(list.join(','))}">📦 ${esc(txt)}</button> <span class="muted" data-gp-progress="${esc(list[0])}"></span>`;
     }
-    const removeHtml = id => (kiosk() ? '' : `<button type="button" class="btn-link" data-gp-remove="${esc(id)}" title="${esc(T('Retirer ce pack'))}">🗑</button>`);
+    // 🖼 une galerie installée : sa taille d'images et « ↔ Changer la taille » avant le 🗑 (sizeHtml)
+    const removeHtml = id => (kiosk() ? '' : `${isGallery(id) ? sizeHtml(id) + ' ' : ''}<button type="button" class="btn-link" data-gp-remove="${esc(id)}" title="${esc(T('Retirer ce pack'))}">🗑</button>`);
     if (root.document) root.document.addEventListener('click', e => {
-        const b = e.target.closest?.('[data-gp-install]'); if (b) { e.preventDefault(); b.disabled = true; install(b.dataset.gpInstall.split(',')).finally(() => { if (b.isConnected) b.disabled = false; }); return; }
+        const b = e.target.closest?.('[data-gp-install]'); if (b) { e.preventDefault(); b.disabled = true; const ids = b.dataset.gpInstall.split(',');
+            (ids.length === 1 && isGallery(ids[0]) ? choose(ids[0]) : install(ids)).finally(() => { if (b.isConnected) b.disabled = false; }); return; }
+        const w = e.target.closest?.('[data-gp-switch]'); if (w) { e.preventDefault(); w.disabled = true; choose(w.dataset.gpSwitch).finally(() => { if (w.isConnected) w.disabled = false; }); return; }
         const r = e.target.closest?.('[data-gp-remove]'); if (r) { e.preventDefault(); remove(r.dataset.gpRemove); }
     });
 
@@ -122,9 +176,9 @@
         source: 'Wikidata ; USGS (voir chaque pack)', licence: 'CC0 1.0, domaine public', url: 'https://github.com/victorbaissait/lcnda/releases',
         installed: (s, k) => !!s?.packs?.[k], built: (s, k) => s?.packs?.[k]?.built || '', size: (s, k) => s?.packs?.[k]?.size || 0, online: (i, k) => i?.packs?.[k],
         itemsOf: (s, i) => [...new Set([...KNOWN, ...Object.keys(s?.packs || {}), ...Object.keys(i?.packs || {})])].filter(id => ID_RE.test(id))
-            .map(k => ({k, name: nameOf(k), what: i?.packs?.[k]?.rows ? T('{n} lignes', {n: Number(i.packs[k].rows).toLocaleString('fr-FR')}) : '', approx: approx(k), licence: s?.packs?.[k]?.licence || i?.packs?.[k]?.licence || ''}))};
+            .map(k => ({k, name: nameOf(k), what: [i?.packs?.[k]?.rows ? T('{n} lignes', {n: Number(i.packs[k].rows).toLocaleString('fr-FR')}) : '', s?.packs?.[k]?.taille ? T(TAILLE_LABEL[s.packs[k].taille] || TAILLE_LABEL.petit) : ''].filter(Boolean).join(' · '), approx: approx(k), licence: s?.packs?.[k]?.licence || i?.packs?.[k]?.licence || ''}))};
     function addFamily() { const M = ext.listesMaj; if (!M?.families || M.families.some(f => f.id === FAMILY.id)) return !!M?.families; M.families.push(FAMILY); return true; }
     if (root.document && !addFamily()) root.document.addEventListener('DOMContentLoaded', () => { if (!addFamily()) setTimeout(addFamily, 500); }, {once: true});
 
-    ext.grandsPacks = {status, info, installed, install, remove, offerHtml, removeHtml, nameOf, approx, approxRows, fmtSize, FAMILY, KNOWN, ID_RE};
+    ext.grandsPacks = {status, info, installed, install, choose, remove, offerHtml, removeHtml, sizeHtml, nameOf, approx, approxRows, fmtSize, FAMILY, KNOWN, ID_RE};
 })(typeof window !== 'undefined' ? window : globalThis);

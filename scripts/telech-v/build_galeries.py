@@ -1,6 +1,6 @@
 # LCNDA — 🖼 Les galeries d'images de l'Enquête photo (lot V) : un pack par famille, installé à la demande (📦 grands packs).
 #
-#   python3 -I scripts/telech-v/build_galeries.py <dossier de sortie> [famille …]      (sans famille : toutes)
+#   python3 -I scripts/telech-v/build_galeries.py [--grand] <dossier de sortie> [famille …]      (sans famille : toutes ; --grand : TV_TAILLE)
 #
 # Chaque famille est une petite configuration (FAMILIES, plus bas) : une ou plusieurs requêtes Wikidata (SPARQL) qui rendent
 #   ?x (l'élément), ?img (le fichier Commons), et quand on les connaît ?from ?to (années : pas avant / pas après), ?place, ?cc (code pays).
@@ -22,6 +22,9 @@
 # Le temps (variables d'environnement) :
 #   TV_BUDGET_MIN  minutes en tout depuis le lancement (0 = sans limite) ; passé ce temps, plus aucun appel réseau : le pack est écrit
 #                  avec ce qui est déjà là (« partial »: true) — le cache (TL_RAW) garde tout, la fois suivante reprend où on s'est arrêté ;
+#   TV_TAILLE      « » ou « petit » (les vignettes de 120 px, comme toujours) ; « grand » (ou l'option --grand) : les grandes images
+#                  (vignettes de 330 px, une taille standard de Commons ; ≈ 4 à 5 fois plus lourd) → <dossier>/tv-<famille>-grand.json.gz,
+#                  même contenu et mêmes licences ; scripts/grands-packs.js v le range dans la ligne du pack (« variants »: {"grand": …}) ;
 #   TV_IMAGES      « » (télécharger), « skip » (ne rien télécharger : seulement les images déjà dans le cache), « mock » (essai local :
 #                  une image grise à la place de chaque vignette — un pack « mock » ne doit jamais être publié).
 # Chaque famille est écrite dès qu'elle est finie (tv-<famille>.json.gz) ; le workflow lance une famille par tâche.
@@ -44,9 +47,15 @@ wm.GAP['query.wikidata.org'] = float(os.environ.get('TL_WDQS_GAP') or 20)
 
 LIC_WD = 'https://www.wikidata.org/wiki/Wikidata:Copyright'
 COMMONS_API = 'https://commons.wikimedia.org/w/api.php'
-SVG_MAX = 12 * 1024
-RASTER_MAX = 24 * 1024   # un petit PNG/JPEG d'origine est pris tel quel (déjà en cache chez Commons : pas de vignette à fabriquer)
-THUMB = 120
+TAILLE = 'grand' if (os.environ.get('TV_TAILLE') or '').strip().lower() in ('grand', 'grandes', 'large') or '--grand' in sys.argv else 'petit'
+GRAND = TAILLE == 'grand'
+# petites images : un SVG d'origine ≤ 12 Ko, un PNG/JPEG d'origine ≤ 24 Ko pris tels quels, sinon la vignette de 120 px (≤ 80 Ko) ;
+# grandes images : les mêmes règles à l'échelle (≤ 48 Ko, ≤ 96 Ko, vignette de 330 px ≤ 240 Ko ; une vignette plus lourde : celle de 120 px)
+SVG_MAX = (48 if GRAND else 12) * 1024
+RASTER_MAX = (96 if GRAND else 24) * 1024   # un petit PNG/JPEG d'origine est pris tel quel (déjà en cache chez Commons : pas de vignette à fabriquer)
+THUMB = 330 if GRAND else 120   # deux tailles standard des vignettes de Commons (déjà fabriquées chez Commons, rien de calculé pour nous)
+THUMB_MAX = (240 if GRAND else 80) * 1024
+SUFFIX = '-grand' if GRAND else ''
 T0 = time.time()
 BUDGET = float(os.environ.get('TV_BUDGET_MIN') or 0) * 60
 IMAGES = (os.environ.get('TV_IMAGES') or '').strip().lower()
@@ -453,7 +462,7 @@ def _img(u, accept):
 
 
 def image_data(info):
-    """le petit SVG (ou PNG/JPEG) d'origine, sinon la vignette PNG/JPEG de 120 px : en data: (rien n'est redemandé ensuite).
+    """le petit SVG (ou PNG/JPEG) d'origine, sinon la vignette PNG/JPEG de THUMB px (120, ou 330 en grand) : en data: (rien n'est redemandé ensuite).
     None si l'image n'a pas pu être lue ; wm.Budget passe à l'appelant (temps écoulé)."""
     if IMAGES == 'mock':
         return MOCK
@@ -477,9 +486,12 @@ def image_data(info):
                 if alt == u:
                     raise
                 b = _img(alt, 'image/*')
+        if b and GRAND and len(b) >= THUMB_MAX and info['thumb']:   # trop lourde en grand : la vignette standard de 120 px (comme en petit)
+            small = re.sub(r'/%dpx-' % THUMB, '/120px-', clean_url(info['thumb']), count=1)
+            b = _img(small, 'image/*') if small != clean_url(info['thumb']) else None
         if b:
             mime = 'image/png' if b[:4] == b'\x89PNG' else 'image/jpeg' if b[:2] == b'\xff\xd8' else 'image/webp' if b[8:12] == b'WEBP' else 'image/gif' if b[:3] == b'GIF' else ''
-            if mime and len(b) < 80 * 1024:
+            if mime and len(b) < THUMB_MAX:
                 _speed_up()
                 return f'data:{mime};base64,' + base64.b64encode(b).decode()
     except wm.Budget:
@@ -722,16 +734,17 @@ def build(key, out_dir):
         meta['partial'] = True   # pas tout : le temps manquait ou une requête a raté — la prochaine fabrication complète (cache)
     if IMAGES == 'mock':
         meta['mock'] = True
-    size = wm.write_gz(out_dir, f'tv-{key}.json.gz', meta)
-    log(f'tv-{key} : {len(keep)} images gardées ({len(imgs)} fichiers' + (f', dont {len([f for f in ok_extra if f in imgs])} des versions' if extra else '')
+    meta['taille'], meta['thumb'] = TAILLE, THUMB   # petit (120 px) | grand (330 px) : l'app le lit dans le sommaire de la version
+    size = wm.write_gz(out_dir, f'tv-{key}{SUFFIX}.json.gz', meta)
+    log(f'tv-{key}{SUFFIX} : {len(keep)} images gardées ({len(imgs)} fichiers' + (f', dont {len([f for f in ok_extra if f in imgs])} des versions' if extra else '')
         + f'), {size / 1e6:.1f} Mo, en {(time.time() - t_fam) / 60:.1f} min ; laissées de côté : {skipped}' + (' — PARTIEL' if meta.get('partial') else ''))
     return {'rows': len(keep), 'files': len(imgs), 'mo': round(size / 1e6, 2), 'min': round((time.time() - t_fam) / 60, 1), 'partial': bool(meta.get('partial'))}
 
 
 def main():
-    args = sys.argv[1:]
+    args = [a for a in sys.argv[1:] if a != '--grand']
     if not args:
-        sys.exit('usage : build_galeries.py <dossier de sortie> [famille …]  — familles : ' + ', '.join(FAMILIES))
+        sys.exit('usage : build_galeries.py [--grand] <dossier de sortie> [famille …]  — familles : ' + ', '.join(FAMILIES))
     out, wanted = args[0], [a for a in args[1:] if a != 'tout'] or list(FAMILIES)
     bad = [w for w in wanted if w not in FAMILIES]
     if bad:
@@ -740,7 +753,7 @@ def main():
         wm.DEADLINE = T0 + BUDGET
     log(f'familles : {" ".join(wanted)} ; temps donné : {f"{BUDGET / 60:.0f} min" if BUDGET else "sans limite"} ; cache : {wm.CACHE} ; '
         f'pause Wikidata {wm.GAP["query.wikidata.org"]:.0f} s, Commons {wm.GAP["commons.wikimedia.org"]:.1f} s, images {wm.GAP["upload.wikimedia.org"]:.1f} s'
-        + (f' ; images : {IMAGES}' if IMAGES else ''))
+        + (f' ; images : {IMAGES}' if IMAGES else '') + f' ; taille : {TAILLE} ({THUMB} px)')
     # la licence de Wikidata, relue au moment de fabriquer
     wm.licence_check('https://www.wikidata.org/w/index.php?title=Wikidata:Copyright&action=raw', 'Creative Commons CC0 License', '*/*')
     counts = {}
