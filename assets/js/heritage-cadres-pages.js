@@ -332,7 +332,7 @@
     }
     const MORE_RX = /^(⋯|…|•••|⋮|︙|\.\.\.)$/;
     const isMore = b => b instanceof Element && (MORE_RX.test((b.textContent || '').trim()) || /(^|[\s_-])more(\s|$)|-more\b/.test(typeof b.className === 'string' ? b.className : '') || /plus d.actions/i.test(b.getAttribute('aria-label') || b.getAttribute('title') || ''));
-    const isCadreLabel = v => /🖌|🖼/.test(v) || /(^|[^a-zà-ÿ])cadres?([^a-zà-ÿ]|$)/i.test(v);
+    const isCadreLabel = v => /🖌/.test(v) || /(^|[^a-zà-ÿ])(cadres?|frames?)([^a-zà-ÿ]|$)/i.test(v); // (🖼 seul ne suffit pas : « 🖼 Couverture… », « 🖼 Photo »)
     const hasCadre = items => items.some(it => it && typeof it === 'object' && isCadreLabel(`${it.icon || ''} ${it.label || ''}`));
     const oldCard = from => { if (!(from instanceof Element)) return false; const pg = current(); if (!pg) return false; const sel = pg.kinds.map(x => x[2]).join(', '); const el = sel ? from.closest(sel) : null; return !!(el && itemKey(el)); }; // (comme avant : n'importe quel menu d'une carte connue)
     /** la cible d'un menu ouvert depuis `from` (ctx : un clic droit à cet endroit) ; null = pas de 🖼 */

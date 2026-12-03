@@ -97,14 +97,14 @@
             case 'photo': { const url = small ? (photo() || DEMO) : (blurred.url || ''); if (!url) return {img: 'none', size: 'auto'};
                 const veil = `color-mix(in srgb, var(--paper, #fff) ${Math.round(96 - F.int * 6)}%, transparent)`; return {img: `linear-gradient(${veil}, ${veil}), url("${url}")`, size: 'cover', photo: true}; }
             // ── les papiers en plus ──
-            case 'kraft': { const w = hue(F, ctx, '150,105,55', '255,226,190'), t = `rgba(${w},${Math.min(1, a * 2.6).toFixed(3)})`;
-                return {img: `${noiseUrl(180, '.85', 2, w, a * 7)}, ${noiseUrl(240, '.012 .35', 2, w, a * 5, 7)}, linear-gradient(${t}, ${t})`, size: '180px 180px, 240px 240px, auto'}; }
-            case 'parchemin': { const w = hue(F, ctx, '170,128,64', '255,236,200'), t = `rgba(${w},${Math.min(1, a * 1.4).toFixed(3)})`;
-                return {img: `radial-gradient(ellipse at center, transparent 55%, rgba(${w},${Math.min(1, a * 4).toFixed(3)}) 100%), ${noiseUrl(420, '.009', 3, w, a * 6, 3)}, linear-gradient(${t}, ${t})`, size: '100% 100%, 420px 420px, auto'}; }
+            case 'kraft': { const q = ctx.dark ? a * .5 : a, w = hue(F, ctx, '150,105,55', '255,226,190'), t = `rgba(${w},${Math.min(1, q * 2.6).toFixed(3)})`;
+                return {img: `${noiseUrl(180, '.85', 2, w, q * 7)}, ${noiseUrl(240, '.012 .35', 2, w, q * 5, 7)}, linear-gradient(${t}, ${t})`, size: '180px 180px, 240px 240px, auto'}; }
+            case 'parchemin': { const q = ctx.dark ? a * .5 : a, w = hue(F, ctx, '170,128,64', '255,236,200'), t = `rgba(${w},${Math.min(1, q * 1.4).toFixed(3)})`;
+                return {img: `radial-gradient(ellipse at center, transparent 55%, rgba(${w},${Math.min(1, q * 4).toFixed(3)}) 100%), ${noiseUrl(420, '.009', 3, w, q * 6, 3)}, linear-gradient(${t}, ${t})`, size: '100% 100%, 420px 420px, auto'}; }
             case 'japon': { const T0 = 240, rnd = prng(11), fib = Array.from({length: 14}, () => { const x = rnd() * T0, y = rnd() * T0, l = 30 + rnd() * 70, d = (rnd() - .5) * 18;
                     return `M${r1(x)} ${r1(y)}q${r1(l / 2)} ${r1(d)} ${r1(l)} ${r1(d / 3)}`; }).join('');
-                return {img: `${svgUrl(T0, T0, `<path d='${fib}' fill='none' stroke='${ink(3)}' stroke-width='.6' stroke-linecap='round'/>`)}, ${noiseUrl(T0, '.006 .09', 3, c, a * 6, 5)}`, size: `${T0}px ${T0}px, ${T0}px ${T0}px`}; }
-            case 'lin': return {img: `repeating-linear-gradient(0deg, ${rgba(1.3)} 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, ${rgba(1.1)} 0 1px, transparent 1px 4px), ${noiseUrl(200, '.008 .45', 2, c, a * 5, 9)}`, size: 'auto, auto, 200px 200px'};
+                return {img: `${svgUrl(T0, T0, `<path d='${fib}' fill='none' stroke='${ink(2.6)}' stroke-width='.6' stroke-linecap='round'/>`)}, ${noiseUrl(T0, '.006 .09', 3, hue(F, ctx, '120,110,95', '255,255,255'), a * 3.5, 5)}`, size: `${T0}px ${T0}px, ${T0}px ${T0}px`}; }
+            case 'lin': return {img: `repeating-linear-gradient(0deg, ${rgba(.9)} 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, ${rgba(.8)} 0 1px, transparent 1px 4px), ${noiseUrl(200, '.008 .45', 2, c, a * 3, 9)}`, size: 'auto, auto, 200px 200px'};
             case 'marbre': { const T0 = 360, k = Math.min(1, a * 5), m = ctx.dark ? [1, 1, 1] : c.split(',').map(v => (v / 255).toFixed(3));
                 const f = `<filter id='m' x='0' y='0' width='100%' height='100%'><feTurbulence type='turbulence' baseFrequency='.006 .012' numOctaves='4' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 ${m[0]} 0 0 0 0 ${m[1]} 0 0 0 0 ${m[2]} ${(-k * 4).toFixed(3)} 0 0 0 ${k.toFixed(3)}'/></filter>`;
                 return {img: svgUrl(T0, T0, `${f}<rect width='${T0}' height='${T0}' filter='url(#m)'/>`), size: `${T0}px ${T0}px`}; }
@@ -375,7 +375,7 @@
             $('[data-lcf-choices]').innerHTML = groups.map(([g, l, items]) => { const has = items.some(x => x[0] === F.kind), open = g in openG ? openG[g] : has, chosen = has ? items.find(x => x[0] === F.kind)[1] : '';
                 return `<div class="lcf-group${open ? ' is-open' : ''}" data-lcf-g="${g}"><button type="button" class="lcf-gh" data-lcf-group="${g}" aria-expanded="${open}"><span class="lcf-arr" aria-hidden="true">${open ? '▾' : '▸'}</span> <b>${esc(l)}</b> <span class="lcf-gn">(${items.length})</span>${chosen ? ` <span class="lcf-gcur">✓ ${esc(chosen)}</span>` : ''}</button>${open ? `<div class="lcf-choices">${items.map(([k, t, s]) => card(k, t, s)).join('')}</div>` : ''}</div>`; }).join('');
             $('[data-lcf-minebar]').hidden = ro();
-            box.querySelectorAll('[data-th]').forEach(el => { const b = bgOf(F, {...ctx, dark: false}, el.dataset.th, true); el.style.backgroundImage = b.img; el.style.backgroundSize = b.size; el.style.backgroundPosition = b.photo ? 'center' : '0 0'; if (b.photo) el.style.filter = 'blur(3px)'; });
+            box.querySelectorAll('[data-th]').forEach(el => { const b = bgOf({...F, int: Math.max(F.int, 7)}, {...ctx, dark: false}, el.dataset.th, true); /* les vignettes un peu plus marquées, pour qu'on voie le motif */ el.style.backgroundImage = b.img; el.style.backgroundSize = b.size; el.style.backgroundPosition = b.photo ? 'center' : '0 0'; if (b.photo) el.style.filter = 'blur(3px)'; });
             box.querySelectorAll('[data-lcf-seg="size"] button').forEach(b => b.classList.toggle('is-active', b.dataset.v === F.size));
             box.querySelectorAll('[data-lcf-seg="pvmode"] button').forEach(b => b.classList.toggle('is-active', (b.dataset.v === 'sombre') === pv.dark));
             box.querySelectorAll('[data-lcf-seg="pvpage"] button').forEach(b => b.classList.toggle('is-active', b.dataset.v === pv.page));

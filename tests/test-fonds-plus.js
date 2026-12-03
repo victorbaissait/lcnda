@@ -120,7 +120,7 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
     for (let i = 0; i < 100; i++) { try { await fetch(base + 'api.php?action=kiosk_state'); break; } catch (_) { await new Promise(res => setTimeout(res, 100)); } }
     const browser = await chromium.launch();
     const errs = [], shots = process.env.FONDS_SHOTS || '';
-    const shot = async (loc, name) => { if (!shots) return; if (loc.scrollIntoViewIfNeeded) await loc.scrollIntoViewIfNeeded(); await loc.screenshot({path: path.join(shots, name)}); };
+    const shot = async (loc, name) => { if (!shots) return; const pg = loc.page ? loc.page() : loc; if (loc.page) await loc.evaluate(el => el.scrollIntoView({block: 'start'})); await pg.screenshot({path: path.join(shots, name)}); };
     const context = await browser.newContext({viewport: {width: 1440, height: 1000}});
     const open = async (ctx = context) => {
         const page = await ctx.newPage();

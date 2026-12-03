@@ -454,7 +454,7 @@ echo json_encode(['v' => (int) $pdo->query('PRAGMA user_version')->fetchColumn()
                         assert.equal(await p.isVisible('[data-widget-type="sv_missing"] [data-save-dashboard-widget]'), false, 'pas de bouton « Enregistrer »');
                         await p.fill('[data-widget-type="sv_missing"] [data-sv-cfg="days"]', '200'); await p.dispatchEvent('[data-widget-type="sv_missing"] [data-sv-cfg="days"]', 'change');
                         await p.click('[data-widget-type="sv_missing"] [data-block-width="12"]');
-                        await p.waitForTimeout(200);
+                        await p.waitForFunction(() => { try { const x = JSON.parse(localStorage.getItem('genealogie-suivi-blocks')).pages[0].widgets.find(y => y.type === 'sv_missing'); return x?.width === '12' && Number(x?.config?.days) === 200; } catch (_) { return false; } }, null, {timeout: 5000}).catch(() => {}); // (gardé tout de suite : l'attente s'arrête dès que c'est écrit ; les vérifications suivent)
                         const w = await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-suivi-blocks')).pages[0].widgets.find(x => x.type === 'sv_missing'));
                         assert.equal(w.config.days, 200); assert.equal(w.width, '12');
                         assert.ok(await p.isVisible('[data-widget-type="sv_missing"] .sv-saved'), '« ✓ Enregistré »');
