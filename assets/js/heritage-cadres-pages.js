@@ -193,8 +193,11 @@
         const pg = current(); if (!pg) return;
         const row = document.createElement('div'); row.className = 'cadres-tab-row';
         row.innerHTML = `<div><b>🖼 ${esc(T('Cadres de l’onglet'))}</b><small class="muted">${esc(T('Le trait, la couleur, les coins et l’ombre des cadres de cet onglet (aussi dans le ⋯ de la page).'))}</small></div><button type="button" class="button small secondary" data-cadres-tab="${esc(pg.id)}">🖌 ${esc(T('Régler…'))}</button>`;
+        const mb = dlg.querySelector('.modal-body, .h-dialog-body'); // dans le corps : il a déjà l'espace des côtés
+        if (mb) { mb.appendChild(row); return; }
         const foot = dlg.querySelector('.modal-actions, .modal-foot, footer, menu');
         const body = foot?.parentElement || dlg.querySelector('form') || dlg;
+        row.classList.add('is-loose'); // hors du corps : son propre espace des côtés
         if (foot) body.insertBefore(row, foot); else body.appendChild(row);
     }
     const scanDialogs = () => document.querySelectorAll('dialog[open]').forEach(tabRow);
@@ -286,7 +289,7 @@
         const sw = st => { const a = K.attrs(st); return `<span class="cadres-all-sw ${esc(a.cls)}" style="${esc(a.css)}" aria-hidden="true"></span>`; };
         const row = e => `<div class="cadres-app-row" data-ca-row="${esc(e.id)}"><b>${sw(e.style)}${esc(e.name)}</b><span class="muted">${esc(K.isEmpty(e.style) ? (e.lvl === 'app' ? T('Comme avant') : T('Comme la règle générale')) : K.label(e.style))}</span><span class="cadres-all-acts">${noEdit ? '' : `<button type="button" class="button small secondary" data-ca-edit>✏️ ${esc(T('Modifier'))}</button>${K.isEmpty(e.style) ? '' : `<button type="button" class="button small secondary" data-ca-drop>↺ ${esc(T('Enlever'))}</button>`}`}${e.go ? `<button type="button" class="button small secondary" data-ca-go>↗ ${esc(T('Aller'))}</button>` : ''}</span></div>`;
         const section = (lvl, title, empty) => { const list = show.filter(e => e.lvl === lvl); const grps = [...new Set(list.map(e => e.grp))];
-            return `<h5 class="cadres-all-h">${esc(T(title))}</h5>${list.length ? grps.map(g => `${lvl === 'app' ? '' : `<p class="cadres-all-grp">${esc(g)}</p>`}<div class="cadres-app-list">${list.filter(e => e.grp === g).map(row).join('')}</div>`).join('') : `<p class="muted">${esc(T(empty))}</p>`}`; };
+            return `<h5 class="cadres-all-h">${esc(T(title))}</h5>${list.length ? grps.map(g => `${lvl === 'app' ? '' : `<p class="cadres-all-grp">${esc(g)}</p>`}<div class="cadres-app-list">${list.filter(e => e.grp === g).map(row).join('')}</div>`).join('') : `<p class="muted cadres-all-empty">${esc(T(empty))}</p>`}`; };
         const had = box.querySelector('[data-ca-q]'), focus = had && document.activeElement === had.querySelector('input');
         box.innerHTML = `<div class="cadres-app-head"><h4>🖼 ${esc(T('Tous les cadres'))}</h4>${noEdit ? '' : `<button type="button" class="button small secondary" data-ca-resetall ${all.some(e => !K.isEmpty(e.style)) ? '' : 'disabled'}>${esc(T('Tout remettre comme au départ'))}</button>`}</div>
             <p class="muted" data-ca-count>${esc(T('Règle générale : {a} · règles de page : {p} · exceptions : {i}', {a: n('app'), p: n('page'), i: n('item')}))}</p>

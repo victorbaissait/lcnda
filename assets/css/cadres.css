@@ -199,7 +199,7 @@ body.is-kiosk [data-cadre-block] { display: none !important; }
 :where(:root.lc-cf-tab-pd) :where(.segmented > button, .nav-item) { padding: var(--lc-cf-tab-pd) !important; }
 :where(:root.lc-cf-tab-mg) :where(.segmented > button, .nav-item) { margin: var(--lc-cf-tab-mg) !important; }
 /* la section « Cadres de l'app » et ses exemples (de vrais morceaux de l'app) */
-.cadres-app { display: grid; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: var(--line); min-width: 0; }
+.cadres-app { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 16px; padding-top: 14px; border-top: var(--line); min-width: 0; } /* une seule colonne qui tient dans le cadre (sinon la plus longue ligne l'élargit : débord sur téléphone) */
 .cadres-app-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .cadres-app-head h4 { margin: 0; font-size: 16px; }
 .cadres-app > p { margin: 0; }
@@ -233,6 +233,8 @@ body.is-kiosk [data-cadre-block] { display: none !important; }
 .cadres-tab-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; margin-top: 12px; padding-top: 12px; border-top: var(--line); min-width: 0; }
 .cadres-tab-row > div { display: grid; gap: 2px; min-width: 0; }
 .cadres-tab-row small { overflow-wrap: anywhere; }
+.cadres-tab-row.is-loose { margin-inline: 20px; }
+.cadres-all-empty, .cadres-app-wrap p { overflow-wrap: anywhere; min-width: 0; }
 
 /* ── 🖼 « Tous les cadres » (Réglages → Apparence, sous « Cadres de l'app ») ── */
 .cadres-all-h { margin: 8px 0 0; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; }
