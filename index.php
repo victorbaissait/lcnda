@@ -1285,7 +1285,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=11" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=659" defer></script>
+<script src="assets/js/app.js?v=661" defer></script>
 <script src="assets/js/app-media-limits.js?v=2" defer></script>
 <script src="assets/js/app-verrou.js?v=9" defer></script>
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
@@ -1311,7 +1311,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-ui.js?v=52" defer></script>
 <script src="assets/js/heritage-cadres.js?v=11" defer></script><!-- 🖌 cadres : trait, couleur, coins des blocs, widgets et sections -->
 <script src="assets/js/heritage-cadres-traits.js?v=2" defer></script><!-- ✏️ Mes traits : dessiner un trait de cadre à soi -->
-<script src="assets/js/heritage-cadres-pages.js?v=10" defer></script><!-- 🖼 Cadres… de chaque page, onglet et carte -->
+<script src="assets/js/heritage-cadres-pages.js?v=12" defer></script><!-- 🖼 Cadres… de chaque page, onglet et carte -->
 <script src="assets/js/app-tableur-engine.js?v=11" defer></script>
 <script src="assets/js/app-aide-lecture.js?v=5" defer></script>
 <!-- aide-langues : une langue = un fichier (assets/js/aide-langues/README-format.md) -->
