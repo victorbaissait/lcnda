@@ -1238,6 +1238,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-accessibilite', // ♿ Accessibilité (app-access.js)
         'genealogie-design-custom-presets', // ✎ Mes thèmes (un design peut en choisir un)
         'genealogie-cadres-app', // 🖌 Cadres de l’app : trait, coins et ombre de tous les cadres (heritage-cadres.js)
+        'genealogie-tresors-design', // 🎨 Design de chaque trésor et le design commun à tous (heritage-tresors-design.js)
         'genealogie-cadres-pages','genealogie-cadres-pages-noms', // 🖼 Cadres… de chaque page, de chaque onglet et de chaque carte et leurs noms pour « Tous les cadres » (heritage-cadres-pages.js)
         'genealogie-fonds-perso', // 🧩 ✏️ Mes fonds : les fonds des pages dessinés à soi (app-fond.js ; SVG assaini par fonds_perso_clean_value)
         'genealogie-cadres-traits', // ✏️ Mes traits : les traits de cadre dessinés à soi (heritage-cadres-traits.js ; SVG assaini par cadre_traits_clean)

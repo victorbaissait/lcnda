@@ -145,9 +145,44 @@ dialog.modal.cadre-tr-dlg { padding: 0; }
 .cadre-tr-tools button[aria-pressed="true"] { background: var(--blue); color: var(--on-blue, #fff); }
 .cadre-tr-pvwrap { padding: 8px; background: var(--paper); }
 .cadre-tr-pv { min-height: 72px; display: grid; place-items: center; background: var(--card-bg, #fff); color: var(--muted); font-size: 12px; }
+/* ✏️ l'éditeur de trait : les groupes d'options, les couleurs, la jauge du poids, l'aperçu clair / sombre à trois épaisseurs */
+.cadre-tr-ed { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); }
+.cadre-tr-canvas { align-content: start; }
+.cadre-tr-canvas svg.is-dark { background: #1b1d22; }
+.cadre-tr-canvas svg.is-dark .cadre-tr-grid line { stroke: rgba(255, 255, 255, .14); }
+.cadre-tr-canvas svg.is-eraser { cursor: cell; }
+.cadre-tr-canvas svg.is-bucket { cursor: copy; }
+.cadre-tr-help { font-size: 12px; font-weight: 700; color: var(--ink); }
+.cadre-tr-lab { font-size: 12px; font-weight: 700; }
+.cadre-tr-tf { align-items: center; gap: 6px; }
+.cadre-tr-grp { margin: 0; padding: 8px 10px 10px; border: 2px solid var(--ink); background: var(--white); box-shadow: 3px 3px 0 rgba(5, 93, 255, .22); display: grid; gap: 8px; min-width: 0; }
+.cadre-tr-grp legend { padding: 0 4px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; }
+.cadre-tr-grp .cadre-tr-tools { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
+.cadre-tr-tools button { justify-content: flex-start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.cadre-tr-colrow { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.cadre-tr-colrow select { flex: 1 1 auto; }
+.cadre-tr-col input[type=color], .cadre-tr-grp input[type=color] { width: 44px; min-width: 44px; height: 34px; padding: 2px; border: 2px solid var(--ink); background: var(--white); }
+.cadre-tr-col input[type=color][hidden] { display: none; }
+.cadre-tr-grp input[type=range] { width: 100%; min-width: 0; margin-inline: 0; }
+.cadre-tr-chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.cadre-tr-seg { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.cadre-tr-seg button[aria-pressed="true"] { background: var(--blue); color: var(--on-blue, #fff); }
+.cadre-tr-pvwrap.is-dark { background: #1b1d22; }
+.cadre-tr-pvwrap.is-dark .cadre-tr-pv { background: #2a2d34; color: #c9ced8; }
+.cadre-tr-pvs { display: flex; gap: 10px; margin-top: 8px; }
+.cadre-tr-pv.is-mini { min-height: 44px; flex: 1 1 0; }
+.cadre-tr-kb { display: grid; gap: 4px; }
+.cadre-tr-kbbar { display: block; height: 8px; border: 2px solid var(--ink); background: var(--white); }
+.cadre-tr-kbbar i { display: block; height: 100%; background: var(--blue); }
+.cadre-tr-kbbar.is-warn i { background: #e8590c; }
+.cadre-tr-kbbar.is-over i { background: #d0182f; }
+:root[data-theme="dark"] .cadre-tr-help { color: #eee; }
+:root[data-theme="dark"] .cadre-tr-grp { border-color: #888; background: #23252b; }
+:root[data-theme="dark"] .cadre-tr-kbbar { border-color: #888; background: #23252b; }
 @media (max-width: 560px) {
     .cadre-tr-ed { grid-template-columns: minmax(0, 1fr); }
     .cadre-tr-canvas svg { max-width: 100%; }
+    .cadre-tr-grp .cadre-tr-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .cadre-tr-list li { grid-template-columns: 54px minmax(0, 1fr); }
     .cadre-tr-acts { grid-column: 1 / -1; justify-content: flex-start; }
 }
@@ -317,3 +352,5 @@ dialog.modal.cadre-tr-dlg { padding: 0; }
     :root[data-theme="dark"] .tool-strip > details.ui-ph-more.cadres-tb-more { box-shadow: 24px 0 0 #1e1e1e; }
 }
 body.is-kiosk .tool-strip > details.cadres-tb-more { display: none !important; }
+:root[data-theme="dark"] .cadre-tr-grid line { stroke: rgba(255, 255, 255, .13); }
+.cadre-tr-dlg .cadre-tr-seg button.button[aria-pressed="true"], .cadre-tr-dlg .cadre-tr-tools button.button[aria-pressed="true"] { background: var(--blue, #055dff); color: var(--on-blue, #fff); }

@@ -3,6 +3,7 @@
  *  le menu de forme garde les 9 formes et propose « 📚 Choisir dans la bibliothèque… » (sélecteur commun + « Mes formes ») ;
  *  la forme choisie se voit sur la Carte, dans la légende, sur la carte d'une fiche et dans l'export ; elle reste après rechargement ;
  *  une forme à soi supprimée → losange ; un SVG à soi avec <script> ou onload est neutralisé ; le réglage part avec « 💾 toute l'app ».
+ *  🔤 Taille du texte : suivre la forme ou taille fixe, par sorte, regroupements ; Carte, regroupements, carte d'une fiche, export.
  *   node tests/test-carte-formes.js            (captures : LCNDA_SHOTS=<dossier>) */
 'use strict';
 const assert = require('assert');
@@ -34,6 +35,25 @@ const rgb = h => `rgb(${[1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join
         // la clé est déjà gardée par « 💾 toute l'app », les réglages du site et la sauvegarde
         for (const f of ['api.php', 'assets/js/app.js']) assert.ok(fs.readFileSync(path.join(root, f), 'utf8').includes("'genealogie-carte-couleurs'"), 'SITE_DEFAULT_KEYS de ' + f);
         assert.ok(fs.readFileSync(path.join(root, 'docs/reglages-inventaire.md'), 'utf8').includes('`genealogie-carte-couleurs`'), 'inventaire des réglages');
+    });
+
+    await t('🔤 calculs : taille du texte gardée dans la même clé ; « suivre la forme » ou « taille fixe », jamais sous 9 px', async () => {
+        const c = KC.clean({tsize: 180, tsizes: {births: 60, bad: 120, deaths: 'x'}, tcsize: 999, tmode: 'fixed', tunit: 'px'});
+        assert.deepStrictEqual([c.tsize, c.tsizes, c.tcsize, c.tmode, c.tunit], [180, {births: 60}, KC.SIZE_MAX, 'fixed', 'px']);
+        const d = KC.clean({tsize: 100, tmode: 'grand', tunit: 'em'});
+        assert.ok(!('tsize' in d) && !('tmode' in d) && !('tunit' in d), 'valeurs de départ ou inconnues : rien de gardé');
+        assert.ok(KC.isDefault(KC.clean({})) && !KC.isDefault(KC.clean({tsize: 120})) && !KC.isDefault(KC.clean({tmode: 'fixed'})));
+        const W = v => KC.write(v, {silent: true});
+        W({}); assert.strictEqual(KC.textPx('births', 11), 11); assert.strictEqual(KC.textFs('births', 11), 0, 'au départ : rien ne change');
+        W({size: 200}); assert.strictEqual(KC.textPx('births', 11), 22, 'suit la forme : 200 % → 22 px'); assert.strictEqual(KC.textFs('births', 11), 0, 'grandit déjà avec la forme');
+        W({size: 200, tsize: 150}); assert.strictEqual(KC.textPx('births', 11), 33); assert.strictEqual(KC.textFs('births', 11), 16.5);
+        W({size: 200, tmode: 'fixed'}); assert.strictEqual(KC.textPx('births', 11), 11, 'taille fixe : la forme ne compte pas'); assert.strictEqual(KC.textFs('births', 11), 5.5);
+        W({size: 50}); assert.strictEqual(KC.textPx('births', 11), 9, 'jamais sous 9 px');
+        W({size: 50, tsize: 50, tmode: 'fixed'}); assert.strictEqual(KC.textPx('deaths', 11), KC.TXT_MIN);
+        W({tsize: 120, tsizes: {deaths: 200}, tcsize: 80, csize: 150}); assert.strictEqual(KC.textPx('deaths', 11), 22, 'une sorte à part'); assert.strictEqual(KC.textPx('births', 10), 12);
+        assert.strictEqual(KC.textPx('births', 12, {cluster: true}), 14.4, 'regroupements : leur réglage × leur forme (150 %)');
+        assert.strictEqual(KC.pmText('births'), 16.8, 'carte d’une fiche : 14 px × 120 %');
+        W({});
     });
 
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-carte-formes-'));
@@ -263,6 +283,73 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
             await check('rechargé');
             // les regroupements suivent, sans descendre sous 80 %
             assert.strictEqual(await p.evaluate(() => { const K = window.LCNDA_CARTE_COULEURS; K.setSize('', 50); const a = K.clusterK(); K.setSize('', 200); return a; }), 0.8);
+        });
+        /** la taille VUE du nombre des points avec un nombre : [taille du texte × échelle du point, a la classe kc-txt] */
+        const seen = q => q.$$eval('#map-overlay .map-marker.has-count[data-kc], #map-overlay .map-cluster', els => els.map(e => { const s = e.querySelector('span'); return [Math.round(parseFloat(getComputedStyle(s).fontSize) * (parseFloat(e.style.getPropertyValue('--kc-k')) || 1) * 10) / 10, e.classList.contains('kc-txt'), e.classList.contains('map-cluster')]; }));
+        await t('🔤 taille du texte : le réglage (suivre la forme / taille fixe, par sorte, regroupements) ; la Carte, les regroupements, la carte d’une fiche, l’export ; ↶ Annuler ; rechargé', async () => {
+            const prev = await p.evaluate(() => { const K = window.LCNDA_CARTE_COULEURS, c = K.read(); K.write({...c, shapes: true, size: 200, sizes: {}}); return c; });
+            await toSettings(p);
+            assert.ok(await p.$('[data-kc-panel] .kc-text'), 'bloc « Taille du texte »');
+            assert.match(await p.textContent('[data-kc-panel] .kc-text'), /Taille du texte[\s\S]*Suivre la taille de la forme[\s\S]*Taille fixe[\s\S]*Toutes les sortes[\s\S]*Régler chaque sorte à part[\s\S]*Ronds avec un nombre/);
+            assert.strictEqual(await p.$eval('[data-kc-tmode][value=""]', i => i.checked), true, 'au départ : suit la forme');
+            // suit la forme : 200 % → le nombre double (11 → 22 px)
+            await toMap(p); await p.mouse.move(1, 1);
+            let s = await seen(p); assert.ok(s.length, 'des points avec un nombre');
+            s.forEach(x => assert.strictEqual(x[0], 22, 'suit la forme ' + JSON.stringify(s)));
+            // 150 % du texte, par le champ du réglage
+            await toSettings(p);
+            await p.fill('[data-kc-tsize-num=""]', '150'); await p.dispatchEvent('[data-kc-tsize-num=""]', 'change'); await sleep(200);
+            assert.strictEqual(await p.evaluate(() => window.LCNDA_CARTE_COULEURS.read().tsize), 150);
+            assert.match(await p.$eval('[data-kc-tpv]', e => e.innerHTML), /font-size:33px/, 'l’aperçu du réglage suit');
+            await toMap(p); await p.mouse.move(1, 1);
+            s = await seen(p); s.forEach(x => { assert.strictEqual(x[0], 33, '150 % × 200 % ' + JSON.stringify(s)); assert.ok(x[1], 'kc-txt'); });
+            // taille fixe : la forme double, pas le nombre (150 % de 11 px)
+            await toSettings(p); await p.check('[data-kc-tmode][value="fixed"]'); await sleep(200);
+            assert.strictEqual(await p.evaluate(() => window.LCNDA_CARTE_COULEURS.read().tmode), 'fixed');
+            await p.selectOption('[data-kc-tsize-unit]', 'px'); await sleep(150);
+            assert.strictEqual(await p.$eval('[data-kc-tsize-num=""]', i => i.value), '18', '150 % = 18 px (100 % = 12 px)');
+            await shot(p, 'taille-texte.png', '[data-kc-panel] .kc-text');
+            await p.selectOption('[data-kc-tsize-unit]', ''); await sleep(150);
+            await toMap(p); await p.mouse.move(1, 1);
+            s = await seen(p); s.forEach(x => assert.strictEqual(x[0], 16.5, 'taille fixe ' + JSON.stringify(s)));
+            // ↶ Annuler (le toast) : revient à « suit la forme »
+            await p.evaluate(() => { const K = window.LCNDA_CARTE_COULEURS; K.setTextMode(''); });
+            assert.strictEqual(await p.evaluate(() => window.LCNDA_CARTE_COULEURS.read().tmode), undefined);
+            await p.locator('button', {hasText: '↶ Annuler'}).last().click(); await sleep(200);
+            assert.strictEqual(await p.evaluate(() => window.LCNDA_CARTE_COULEURS.read().tmode), 'fixed', '↶ Annuler');
+            // une sorte à part, et les regroupements
+            await toSettings(p); await p.click('[data-kc-tsize-split="on"]'); await sleep(150);
+            await p.fill('[data-kc-tsize-num="births"]', '100'); await p.dispatchEvent('[data-kc-tsize-num="births"]', 'change'); await sleep(150);
+            await p.fill('[data-kc-tsize-num="cluster"]', '250'); await p.dispatchEvent('[data-kc-tsize-num="cluster"]', 'change'); await sleep(150);
+            assert.deepStrictEqual(await p.evaluate(() => { const c = window.LCNDA_CARTE_COULEURS.read(); return [c.tsizes, c.tcsize]; }), [{births: 100}, 250]);
+            await toMap(p, 5); await p.evaluate(() => { localStorage.setItem('genealogie-map-options', JSON.stringify({cluster: true})); window.LCNDA_PARTS.drawMap(); });
+            await p.waitForSelector('#map-overlay .map-cluster', {timeout: 15000}); await p.mouse.move(1, 1);
+            const cl = (await seen(p)).filter(x => x[2]); assert.ok(cl.length, 'un regroupement');
+            cl.forEach(x => { assert.strictEqual(x[0], 30, 'regroupement : 250 % de 12 px, fixe ' + JSON.stringify(cl)); assert.ok(x[1]); });
+            const cw = await p.$eval('#map-overlay .map-cluster', e => { const r = e.getBoundingClientRect(); return [r.width, r.height]; }); assert.ok(cw[0] >= 64 && cw[1] >= 64, 'le rond s’agrandit pour son nombre ' + cw);
+            // l'export dessine le nombre à la taille vue (pas l'ancien 11 px) : du texte blanc au-delà de 6 px du centre
+            const ex = await p.evaluate(async () => {
+                const c = await window.LCNDA_PARTS.mapCanvas(1), st = document.querySelector('#map-stage').getBoundingClientRect(), el = document.querySelector('#map-overlay .map-cluster'), r = el.getBoundingClientRect();
+                const cx = Math.round(r.left - st.left + r.width / 2), cy = Math.round(r.top - st.top + r.height / 2), d = c.getContext('2d').getImageData(cx - 12, cy - 12, 25, 25).data, col = getComputedStyle(el.querySelector('span')).color;
+                const want = col.match(/\d+/g).map(Number); let far = 0;
+                for (let i = 0; i < d.length; i += 4) { const x = (i / 4) % 25 - 12, y = Math.floor(i / 4 / 25) - 12; if (Math.abs(d[i] - want[0]) + Math.abs(d[i + 1] - want[1]) + Math.abs(d[i + 2] - want[2]) < 40 && Math.max(Math.abs(x), Math.abs(y)) > 6) far++; }
+                return far;
+            });
+            assert.ok(ex > 3, 'export : le nombre est dessiné grand (' + ex + ' points du texte loin du centre)');
+            await p.evaluate(() => localStorage.setItem('genealogie-map-options', JSON.stringify({cluster: false})));
+            // la carte d'une fiche : le symbole à la taille réglée (fixe, 150 % de 14 px ; naissances à 100 %)
+            await p.evaluate(async id => { const A = window.LCNDA_APP; A.state.currentPersonId = id; await A.setModule('personnes'); await A.selectPerson(id); }, ID.jean);
+            await p.waitForSelector('.person-map-point[data-kc="deaths"]', {timeout: 15000});
+            assert.strictEqual(await p.$eval('.person-map-point[data-kc="deaths"] > text', e => getComputedStyle(e).fontSize), '21px');
+            assert.strictEqual(await p.$eval('.person-map-point[data-kc="births"] > text', e => [getComputedStyle(e).fontSize, e.getAttribute('style')].join('|')), '14px|', 'naissances : 100 % = 14 px de départ');
+            // sur place, sans recharger : « suit la forme » → 14 × 1,5 × 2
+            await p.evaluate(() => window.LCNDA_CARTE_COULEURS.setTextMode('')); await sleep(150);
+            assert.strictEqual(await p.$eval('.person-map-point[data-kc="deaths"] > text', e => getComputedStyle(e).fontSize), '42px', 'carte d’une fiche redessinée sur place');
+            // rechargé : gardé dans « genealogie-carte-couleurs »
+            await p.reload(); await ready(p);
+            const c = await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-carte-couleurs')));
+            assert.deepStrictEqual([c.tsize, c.tsizes, c.tcsize, c.tmode], [150, {births: 100}, 250, undefined]);
+            await p.evaluate(c => window.LCNDA_CARTE_COULEURS.write(c), prev);
         });
         await t('« Noir et blanc + formes », la case « Formes différentes par sorte » et « ↺ Remettre comme au départ »', async () => {
             await toSettings(p);

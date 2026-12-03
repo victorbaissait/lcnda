@@ -47,7 +47,8 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/page-blocs.css?v=3"><!-- ⚙︎ Disposition des blocs d’une page (ui-page-blocs.js) -->
     <link rel="stylesheet" href="assets/css/layout.css?v=17">
     <link rel="stylesheet" href="assets/css/museum.css?v=1">
-    <link rel="stylesheet" href="assets/css/tresors.css?v=17">
+    <link rel="stylesheet" href="assets/css/tresors.css?v=18">
+    <link rel="stylesheet" href="assets/css/tresors-design.css?v=1"><!-- 🎨 Design de chaque trésor -->
     <link rel="stylesheet" href="assets/css/diagrams.css?v=30">
     <link rel="stylesheet" href="assets/css/ui.css?v=36">
     <link rel="stylesheet" href="assets/css/saisies.css?v=4">
@@ -75,7 +76,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/sciences.css?v=2">
     <link rel="stylesheet" href="assets/css/faces.css?v=1">
     <link rel="stylesheet" href="assets/css/blocs.css?v=1">
-    <link rel="stylesheet" href="assets/css/cadres.css?v=18"><!-- 🖌 cadres des blocs, widgets et sections -->
+    <link rel="stylesheet" href="assets/css/cadres.css?v=19"><!-- 🖌 cadres des blocs, widgets et sections -->
     <link rel="stylesheet" href="assets/css/creations.css?v=1">
     <link rel="stylesheet" href="assets/css/puzzle.css?v=3">
     <link rel="stylesheet" href="assets/css/labyrinthe.css?v=1">
@@ -1285,7 +1286,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=11" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=667" defer></script>
+<script src="assets/js/app.js?v=668" defer></script>
 <script src="assets/js/app-media-limits.js?v=2" defer></script>
 <script src="assets/js/app-verrou.js?v=10" defer></script>
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
@@ -1310,7 +1311,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-harmony.js?v=10" defer></script>
 <script src="assets/js/app-ui.js?v=52" defer></script>
 <script src="assets/js/heritage-cadres.js?v=13" defer></script><!-- 🖌 cadres : trait, couleur, coins des blocs, widgets et sections -->
-<script src="assets/js/heritage-cadres-traits.js?v=2" defer></script><!-- ✏️ Mes traits : dessiner un trait de cadre à soi -->
+<script src="assets/js/heritage-cadres-traits.js?v=3" defer></script><!-- ✏️ Mes traits : dessiner un trait de cadre à soi -->
 <script src="assets/js/heritage-cadres-pages.js?v=15" defer></script><!-- 🖼 Cadres… de chaque page, onglet et carte -->
 <script src="assets/js/app-tableur-engine.js?v=11" defer></script>
 <script src="assets/js/app-aide-lecture.js?v=5" defer></script>
@@ -1477,11 +1478,12 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-retouch-gomme.js?v=3" defer></script>
 <script src="assets/js/heritage-retouch-bord.js?v=2" defer></script>
 <script src="assets/js/heritage-psd.js?v=2" defer></script>
-<script src="assets/js/heritage-tresors.js?v=16" defer></script>
+<script src="assets/js/heritage-tresors.js?v=17" defer></script>
+<script src="assets/js/heritage-tresors-design.js?v=1" defer></script>
 <script src="assets/js/heritage-bunker-moteur.js?v=18" defer></script>
 <script src="assets/js/heritage-bunker.js?v=28" defer></script>
 <script src="assets/js/heritage-tresors-memoire.js?v=14" defer></script>
-<script src="assets/js/heritage-tresors-decouvrir.js?v=7" defer></script>
+<script src="assets/js/heritage-tresors-decouvrir.js?v=8" defer></script>
 <script src="assets/js/heritage-tresors-jeux.js?v=11" defer></script>
 <script src="assets/js/heritage-tresors-creer.js?v=5" defer></script>
 <script src="assets/js/heritage-tresors-creer2.js?v=2" defer></script>
@@ -1495,8 +1497,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-tresors-voyages.js?v=3" defer></script>
 <script src="assets/js/heritage-tresors-widgets.js?v=5" defer></script>
 <script src="assets/js/heritage-tresors-listes.js?v=7" defer></script>
-<script src="assets/js/heritage-tresors-epoque.js?v=2" defer></script>
-<script src="assets/js/heritage-tresors-jeux2.js?v=2" defer></script>
+<script src="assets/js/heritage-tresors-epoque.js?v=3" defer></script>
+<script src="assets/js/heritage-tresors-jeux2.js?v=3" defer></script>
 <script src="assets/js/heritage-retouch-simple.js?v=16" defer></script>
 <script src="assets/js/heritage-fiches.js?v=41" defer></script>
 

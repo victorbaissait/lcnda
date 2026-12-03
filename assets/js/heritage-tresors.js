@@ -150,6 +150,8 @@
         /** 🖨 imprimer ce qui est à l'écran dans un élément (sans les boutons) : la fenêtre « Imprimer » de l'app (K13) */
         printNode(title, el, css = '') {
             const c = el.cloneNode(true); c.querySelectorAll('.h-tr-noprint, script, style:not([data-keep])').forEach(x => x.remove());
+            c.querySelectorAll('details.trd-grp').forEach(d => { d.open = true; }); // 🎨 les groupes repliés : tout s'imprime
+            const dz = ext.tresorDesign?.printParts ? ext.tresorDesign.printParts(el) : {css: ''}; css += dz.css || ''; // 🎨 le design du trésor
             c.querySelectorAll('button').forEach(b => b.replaceWith(document.createTextNode(b.textContent)));
             return ext.tresorPrint(title, `.pg{max-width:190mm;margin:10mm auto;padding:8mm;background:#fff;color:#111;font-family:Georgia,serif;line-height:1.45}.pg ul{list-style:none;padding:0}.pg li{margin:0 0 3mm;break-inside:avoid}.pg small,.h-tr-muted{color:#555}.h-tr-big{font-size:18pt;font-weight:800}.h-tr-ic{margin-right:2mm}.h-tr-pill{display:inline-block;padding:0 2mm;border:1px solid #ccc;border-radius:3mm;font-size:9pt}${css}`, `<main class="pg"><h1>${esc(title)}</h1>${c.innerHTML}</main>`);
         },
@@ -296,6 +298,7 @@
         const UI = window.LCNDA_UI || {}, f = fOf(key); if (!f) return;
         const on = favs().includes(key);
         const items = [{icon: '↗', label: i18n('Ouvrir'), run: () => openFeature(key)}, {icon: on ? '☆' : '⭐', label: on ? i18n('Retirer des favoris') : i18n('Mettre en favori'), run: () => toggleFav(key)},
+            ...(isRO() || !ext.tresorDesign ? [] : [{icon: '🎨', label: i18n('Design de ce trésor…'), help: i18n('Police, tailles, couleurs, mise en page, forme des blocs'), run: async () => { await openFeature(key); ext.tresorDesign.open(key); }}]),
             ...(isRO() ? [] : ['-', {icon: '🙈', label: i18n('Cacher ce trésor'), danger: true, run: () => hideFeature(key)}])];
         return ev ? UI.contextMenu?.(ev, items, {title: `${f.icon} ${i18n(f.title)}`}) : UI.menuAt?.(anchor, items, {title: `${f.icon} ${i18n(f.title)}`});
     }
@@ -348,9 +351,12 @@
         // sur-titre « Trésors · la famille du trésor », l'icône à part du nom, une phrase d'aide ; les boutons à droite (T.actions)
         const fam = i18n(GROUPS.find(g => g[0] === f.group)?.[1].replace(/^\S+\s/, '') || '');
         const back = `<nav class="h-tr-back" aria-label="Trésors"><button type="button" class="link-button" data-tr-home>${i18n('← Tous les trésors')}</button>${(ext.tresorRelated?.[key] || []).map(([l], i) => `<button type="button" class="link-button" data-tr-rel="${esc(key)}:${i}">${esc(l)}</button>`).join('')}</nav>`;
-        const head = window.LCNDA_UI.pageHeader({where: fam ? i18n('Trésors · {fam}', {fam}) : i18n('Trésors'), icon: f.icon, title: i18n(f.title), help: esc(i18n(f.desc)), back, cls: 'h-tr-head', attrs: `data-tr-head="${esc(key)}"`});
+        const head = window.LCNDA_UI.pageHeader({where: fam ? i18n('Trésors · {fam}', {fam}) : i18n('Trésors'), icon: f.icon, title: i18n(f.title), help: esc(i18n(f.desc)), back, cls: 'h-tr-head', attrs: `data-tr-head="${esc(key)}"`,
+            // 🎨 toujours dans le ⋯ (data-ph-more), sauf en consultation
+            more: isRO() || !ext.tresorDesign ? [] : [`<button type="button" class="button secondary" data-ph-more data-trd-open="${esc(key)}" title="${esc(i18n('Police, tailles, couleurs, mise en page, forme des blocs'))}">${esc(i18n('🎨 Design de ce trésor…'))}</button>`]});
         ws.innerHTML = `<section class="page h-tr h-tr-page" data-tr-page="${esc(key)}">${head}<div class="h-tr-body" data-tr-body></div></section>`;
         const host = ws.querySelector('[data-tr-body]');
+        ext.tresorDesign?.apply(ws.querySelector('[data-tr-page]')); // 🎨 le design de ce trésor (puis suivi à chaque changement de la page)
         // l'arbre relu à chaque ouverture : les fiches changées ailleurs y sont
         try { await T.tree(true); await f.render(host, T); } catch (err) { host.innerHTML = A().empty(i18n('Impossible d’ouvrir : {err}', {err: err.message || err}), {icon: '⛔'}); console.error(err); }
     }
@@ -360,6 +366,7 @@
         const fv = e.target.closest('[data-tr-fav]'); if (fv && fv.closest('.h-tr')) { e.preventDefault(); toggleFav(fv.dataset.trFav); return; }
         const mo = e.target.closest('[data-tr-more]'); if (mo && mo.closest('.h-tr')) { e.preventDefault(); cardMenu(mo.dataset.trMore, mo); return; }
         const rel = e.target.closest('[data-tr-rel]'); if (rel) { e.preventDefault(); const [k, i] = rel.dataset.trRel.split(':'); ext.tresorRelated?.[k]?.[Number(i)]?.[1](); return; }
+        const dz = e.target.closest('[data-trd-open]'); if (dz && dz.closest('.h-tr-page')) { e.preventDefault(); ext.tresorDesign?.open(dz.dataset.trdOpen); return; }
         const h = e.target.closest('[data-tr-home]'); if (h) { e.preventDefault(); history.pushState(null, '', '#tresors'); A().$('#workspace').innerHTML = hub(); applySearch(); }
     });
     /* ═════════ Le bloc de la fiche : ✨ Trésors de cette personne ═════════ */

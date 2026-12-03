@@ -96,7 +96,7 @@
 
     /* ═════════ Poser le design sur la page ═════════ */
     const LIST_SEL = '[data-trd-list], .h-tr-list, .tr-ep-list, .tr-ep-gens, .tr-ep-goods, .h-tr-cards, .h-tr-uv-list, .h-tr-qp-list, .h-tr-cj-list, .h-tr-world, .h-tr2-rec, .h-tr-candles, .h-tr-stamps, ul, ol';
-    const NOT_BLOCK = 'svg, canvas, button, input, select, textarea, label, summary, table *, .h-tr-noprint *';
+    const NOT_BLOCK = 'svg, canvas, button, input, select, textarea, label, summary, table *, .h-tr-noprint *, .pk-box, .pk-box *, [class*="picker"]'; // (le choix d'une personne : un champ, pas un bloc)
     function mark(page) {
         const body = page.querySelector('[data-tr-body]'); if (!body) return;
         let n = 0;
@@ -159,9 +159,9 @@
         // les groupes repliables : tous fermés en « Groupes repliés » (ceux qui arrivent aussi) ; en quittant ce mode, comme le trésor les avait mis
         const was = page.dataset.trdLay || '', now = d.layout || '';
         page.querySelectorAll('details.trd-grp').forEach(g => {
-            if (!g.dataset.trdOpen) g.dataset.trdOpen = g.open ? '1' : '0';
+            if (!g.dataset.trdWasOpen) g.dataset.trdWasOpen = g.open ? '1' : '0';
             if (now === 'groups') { if (was !== 'groups' || !g.dataset.trdG) { g.open = false; g.dataset.trdG = '1'; } }
-            else if (g.dataset.trdG) { g.open = g.dataset.trdOpen === '1'; delete g.dataset.trdG; }
+            else if (g.dataset.trdG) { g.open = g.dataset.trdWasOpen === '1'; delete g.dataset.trdG; }
         });
         page.dataset.trdLay = now;
         watch(page);

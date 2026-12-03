@@ -16,7 +16,8 @@
 .h-tr-item .h-tr-grow { flex: 1; min-width: 0; }
 .h-tr-item small, .h-tr-muted { color: var(--muted, #667); }
 .h-tr-pill { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--blue-soft, #e8f0fd); font-size: 12px; }
-.h-tr-link { background: none; border: 0; padding: 0; color: var(--blue, #2a7de1); cursor: pointer; font: inherit; text-decoration: underline; }
+.h-tr-link { background: none; border: 0; padding: 0; color: var(--blue, #2a7de1); cursor: pointer; font: inherit; font-weight: 600; text-decoration: none; text-align: left; }
+.h-tr-link:hover, .h-tr-link:focus-visible { text-decoration: underline; text-underline-offset: 2px; }
 .h-tr-canvas { max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line, #d9dce2); background: #fff; }
 .h-tr-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
 .h-tr-sealed { display: grid; place-items: center; gap: 6px; padding: 18px; border: 2px dashed #b9852f; border-radius: 12px; background: #fff8ea; color: #6a4a00; text-align: center; }
@@ -173,3 +174,32 @@ mark.h-tr-word { background: #ffe8a3; color: inherit; border-bottom: 2px dotted 
 .h-tr-split > .h-tr-view { position: sticky; top: 12px; }
 .h-tr-split > .h-tr-view > .h-tr-canvas, .h-tr-split > .h-tr-view > canvas { display: block; max-width: 100%; }
 @media (max-width: 800px) { .h-tr-split > .h-tr-view { position: static; } }
+/* 👶 Les prénoms qui sautent une génération : une carte repliable par prénom (le nombre de fois, les années), des lignes aérées */
+.h-tr-nm-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.h-tr-nm-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 16px; align-items: start; }
+.h-tr-nm-g { min-width: 0; border: var(--line, 2px solid var(--ink)); background: var(--card-bg, #fff); box-shadow: var(--shadow-small); }
+.h-tr-nm-g > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 12px 16px; cursor: pointer; list-style: none; }
+.h-tr-nm-g > summary::-webkit-details-marker { display: none; }
+.h-tr-nm-g > summary::after { content: '▸'; margin-left: auto; color: var(--muted, #667); }
+.h-tr-nm-g[open] > summary::after { content: '▾'; }
+.h-tr-nm-g[open] > summary { border-bottom: 1px solid var(--line-color, #d9dce2); }
+.h-tr-nm-g > summary .h-tr-ic { font-size: 20px; align-self: center; }
+.h-tr-nm-g > summary b { font-size: 18px; }
+.h-tr-nm-n { padding: 1px 8px; border: 2px solid var(--ink, #111); background: var(--blue-soft, #e8f0fd); font-size: 12px; font-weight: 700; }
+.h-tr-nm-span { color: var(--muted, #667); }
+.h-tr-nm-lines { list-style: none; margin: 0; padding: 4px 16px 10px; }
+.h-tr-nm-lines li { padding: 7px 0; line-height: 1.45; border-top: 1px dashed var(--line-color, #d9dce2); overflow-wrap: anywhere; }
+.h-tr-nm-lines li:first-child { border-top: 0; }
+.h-tr-nm-lines small { color: var(--muted, #667); }
+.h-tr-nm-kin { color: var(--muted, #667); }
+.h-tr-nm-top h3 { margin: 0 0 10px; }
+.h-tr-nm-pills { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0; }
+.h-tr-nm-pills .h-tr-pill { padding: 3px 10px; font-size: 13px; }
+/* rien de collé dans les pages des Trésors : un champ n'est jamais collé à son libellé, un champ ne dépasse jamais de son bloc */
+.h-tr-page [data-tr-body] label { min-width: 0; }
+.h-tr-page [data-tr-body] label[style*="display:grid"], .h-tr-qp-new > label, .h-tr-qp-qs > label:not(.checkbox-line) { display: grid; gap: 4px; }
+.h-tr-page [data-tr-body] :is(select, textarea, input:not([type=checkbox]):not([type=radio]):not([type=color])) { max-width: 100%; }
+.h-tr-split label, .h-tr-split > .h-tr-panel { grid-template-columns: minmax(0, 1fr); }
+.h-tr-page [data-tr-body] label > select { min-width: 0; }
+.h-tr-split label { gap: 6px; }
+.h-tr-page [data-tr-body] label:not(.h-tr-split label) > select + select { margin-inline-start: 6px; }

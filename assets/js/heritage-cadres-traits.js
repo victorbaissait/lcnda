@@ -141,44 +141,74 @@
         function startEdit(t, from) {
             const S0 = t ? TR().size(t.svg)[0] : 36;
             ed = {id: t?.id || null, nom: t?.nom || (from ? T('{nm} (à moi)', {nm: from}) : T('Mon trait')), S: S0 || 36, tranche: t?.tranche || 12, fond: t ? inner(t.svg) : '', shapes: [],
-                tool: 'rect', fill: true, sw: 2, sym: '', hist: [], draft: ''};
+                tool: 'rect', fill: true, sw: 2, sym: '', hist: [], redo: [], draft: '',
+                stroke: '', fillCol: '', op: 100, cap: 'round', dash: '', smooth: true, grid: 1, snap: true, sides: 5, star: false, bg: 'light', pvc: hexOk(color) || '#080808'};
             view = 'edit'; msg = ''; draw();
         }
+        /** le dessin de départ (« À partir de… », un trait repris) devient des formes à part (gomme, pot, ↶) */
+        const norm = () => { if (ed && ed.fond) { ed.shapes = [...splitTop(ed.fond), ...ed.shapes]; ed.fond = ''; } };
         const edSvg = () => wrap(ed.S, ed.fond + ed.shapes.join(''));
         const edTrait = () => TR().clean({id: ed.id || 'x', nom: ed.nom, svg: edSvg(), tranche: ed.tranche});
+        const pvE = (t, w) => `border:${w}px solid;border-image:${C().traits.css(t, ed.pvc)}`;
+        const kbText = n => T('{n} Ko sur 8', {n: String(Math.round(n / 102.4) / 10).replace('.', ',')});
+        const kbBar = n => { const p = Math.round(n / TR().MAX * 100); return `<span class="cadre-tr-kbbar${p > 100 ? ' is-over' : p > 85 ? ' is-warn' : ''}" aria-hidden="true"><i style="width:${Math.min(100, p)}%"></i></span>`; };
         function grid() {
-            const S = ed.S, step = S > 48 ? 2 : 1, out = [];
-            for (let i = step; i < S; i += step) out.push(`<line x1="${i}" y1="0" x2="${i}" y2="${S}"/><line x1="0" y1="${i}" x2="${S}" y2="${i}"/>`);
+            const S = ed.S, g = ed.grid, step = g * Math.max(1, Math.ceil(S / g / 72)), out = [];
+            for (let i = step; i < S - 1e-9; i += step) { const v = num(i); out.push(`<line x1="${v}" y1="0" x2="${v}" y2="${S}"/><line x1="0" y1="${v}" x2="${S}" y2="${v}"/>`); }
             const a = ed.tranche, b = S - ed.tranche;
             return `<g class="cadre-tr-grid">${out.join('')}</g><g class="cadre-tr-guide"><line x1="${a}" y1="0" x2="${a}" y2="${S}"/><line x1="${b}" y1="0" x2="${b}" y2="${S}"/><line x1="0" y1="${a}" x2="${S}" y2="${a}"/><line x1="0" y1="${b}" x2="${S}" y2="${b}"/></g>`;
         }
         function edit() {
-            const t = edTrait(), size = new Blob([edSvg()]).size, S = ed.S;
+            norm();
+            const t = edTrait(), size = new Blob([edSvg()]).size, S = ed.S, tl = ed.tool;
+            const opt = (list, cur) => list.map(([k, l]) => `<option value="${k}"${String(cur) === String(k) ? ' selected' : ''}>${esc(T(l))}</option>`).join('');
+            const colSel = (k, cur, lab) => `<div class="cadre-tr-f cadre-tr-col"><span>${esc(T(lab))}</span><span class="cadre-tr-colrow"><select data-tr-colmode="${k}" aria-label="${esc(T(lab))}"><option value=""${cur ? '' : ' selected'}>${esc(T('Couleur du cadre'))}</option><option value="pick"${cur ? ' selected' : ''}>${esc(T('Une couleur à moi'))}</option></select><input type="color" value="${esc(cur || ed.pvc)}" data-tr-col="${k}" aria-label="${esc(T(lab))}"${cur ? '' : ' hidden'}></span></div>`;
+            const grp = (lab, body) => `<fieldset class="cadre-tr-grp"><legend>${esc(T(lab))}</legend>${body}</fieldset>`;
             return `<div class="modal-head"><div><span class="eyebrow">${esc(T('Mes traits'))}</span><h2 id="cadre-tr-title">✏️ ${esc(ed.id ? T('Modifier « {nm} »', {nm: ed.nom}) : T('Nouveau trait'))}</h2></div><button type="button" class="icon-button" data-tr-x aria-label="${esc(T('Fermer'))}">×</button></div>
                 <div class="modal-body cadre-tr-ed">
                     <div class="cadre-tr-canvas">
-                        <svg viewBox="0 0 ${S} ${S}" data-tr-canvas role="img" aria-label="${esc(T('La tuile du trait : dessine dedans'))}" style="color:${esc(color)}">${grid()}<g data-tr-art>${ed.fond}${ed.shapes.join('')}</g><g data-tr-draft>${ed.draft}</g></svg>
+                        <svg viewBox="0 0 ${S} ${S}" data-tr-canvas class="is-${tl}${ed.bg === 'dark' ? ' is-dark' : ''}" role="img" aria-label="${esc(T('La tuile du trait : dessine dedans'))}" style="color:${esc(ed.pvc)}">${grid()}<g data-tr-art>${ed.shapes.join('')}</g><g data-tr-draft>${ed.draft}</g></svg>
+                        <small class="cadre-tr-help" data-tr-help>${esc(T(TOOL_HELP[tl] || ''))}</small>
                         <small class="muted">${esc(T('Les lignes bleues : les coins (gardés tels quels) et les côtés (répétés).'))}</small>
+                        <div class="cadre-tr-row cadre-tr-hist"><button type="button" class="button small secondary" data-tr-eundo ${ed.hist.length ? '' : 'disabled'}>${esc(T('↶ Annuler'))}</button><button type="button" class="button small secondary" data-tr-eredo ${ed.redo.length ? '' : 'disabled'}>${esc(T('↷ Rétablir'))}</button><button type="button" class="button small secondary" data-tr-clear ${ed.shapes.length ? '' : 'disabled'}>${esc(T('🗑 Tout effacer'))}</button></div>
+                        <div class="cadre-tr-row cadre-tr-tf" role="group" aria-label="${esc(T('Tout le dessin'))}"><span class="cadre-tr-lab">${esc(T('Tout le dessin'))}</span>${[['h', '⇆', 'Retourner gauche-droite'], ['v', '⇅', 'Retourner haut-bas'], ['r', '⟳', 'Tourner d’un quart de tour']].map(([k, ic, l]) => `<button type="button" class="icon-button small" data-tr-flip="${k}" title="${esc(T(l))}" aria-label="${esc(T(l))}" ${ed.shapes.length ? '' : 'disabled'}>${ic}</button>`).join('')}</div>
                     </div>
                     <div class="cadre-tr-side">
                         <label class="cadre-tr-f"><span>${esc(T('Nom du trait'))}</span><input type="text" maxlength="60" value="${esc(ed.nom)}" data-tr-nom></label>
-                        <div class="cadre-tr-tools" role="group" aria-label="${esc(T('Outil'))}">${TOOLS.map(([k, ic, l]) => `<button type="button" class="button small secondary" data-tr-tool="${k}" aria-pressed="${ed.tool === k}" title="${esc(T(l))}"><span aria-hidden="true">${ic}</span> ${esc(T(l))}</button>`).join('')}</div>
-                        <div class="cadre-tr-row">
-                            <label><input type="checkbox" data-tr-fill ${ed.fill ? 'checked' : ''} ${ed.tool === 'line' || ed.tool === 'path' ? 'disabled' : ''}> ${esc(T('Rempli'))}</label>
-                            <label class="cadre-tr-f is-num"><span>${esc(T('Épaisseur'))}</span><input type="number" min="0.5" max="8" step="0.5" value="${ed.sw}" data-tr-sw></label>
-                        </div>
-                        <label class="cadre-tr-f"><span>${esc(T('Symétrie'))}</span><select data-tr-sym>${SYM.map(([k, l]) => `<option value="${k}"${ed.sym === k ? ' selected' : ''}>${esc(T(l))}</option>`).join('')}</select></label>
-                        <div class="cadre-tr-row">
-                            <label class="cadre-tr-f is-num"><span>${esc(T('Taille de la tuile'))}</span><select data-tr-size>${[...new Set([...SIZES, S])].sort((a, b) => a - b).map(v => `<option value="${v}"${v === S ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
-                            <label class="cadre-tr-f is-num"><span>${esc(T('Coins (tranche)'))}</span><input type="number" min="1" max="${Math.floor(S / 2)}" step="1" value="${ed.tranche}" data-tr-tranche></label>
-                        </div>
-                        <div class="cadre-tr-row"><button type="button" class="button small secondary" data-tr-eundo ${ed.hist.length ? '' : 'disabled'}>${esc(T('↶ Annuler'))}</button><button type="button" class="button small secondary" data-tr-clear ${ed.fond || ed.shapes.length ? '' : 'disabled'}>${esc(T('🗑 Tout effacer'))}</button></div>
-                        <div class="cadre-tr-pvwrap"><div class="cadre-tr-pv" data-tr-pv style="${t ? esc(pv(t, 10)) : ''}">${esc(T('Aperçu'))}</div></div>
-                        <small class="muted" data-tr-kb>${esc(T('{n} Ko sur 8', {n: String(Math.round(size / 102.4) / 10).replace('.', ',')}))}</small>
+                        ${grp('Outil', `<div class="cadre-tr-tools" role="group" aria-label="${esc(T('Outil'))}">${TOOLS.map(([k, ic, l]) => `<button type="button" class="button small secondary" data-tr-tool="${k}" aria-pressed="${tl === k}" title="${esc(T(l))}"><span aria-hidden="true">${ic}</span> ${esc(T(l))}</button>`).join('')}</div>
+                            ${tl === 'polygon' ? `<div class="cadre-tr-row"><label class="cadre-tr-f is-num"><span>${esc(T('Côtés'))}</span><input type="number" min="3" max="12" step="1" value="${ed.sides}" data-tr-sides></label><label><input type="checkbox" data-tr-star ${ed.star ? 'checked' : ''}> ${esc(T('Étoile'))}</label></div>` : ''}`)}
+                        ${grp('Couleur et style', `<div class="cadre-tr-row">
+                                <label><input type="checkbox" data-tr-fill ${ed.fill ? 'checked' : ''} ${FILLABLE.includes(tl) ? '' : 'disabled'}> ${esc(T('Rempli'))}</label>
+                                <label class="cadre-tr-f is-num"><span>${esc(T('Épaisseur'))}</span><input type="number" min="0.5" max="8" step="0.5" value="${ed.sw}" data-tr-sw></label>
+                            </div>
+                            ${colSel('stroke', ed.stroke, 'Couleur du trait')}${colSel('fill', ed.fillCol, 'Couleur du remplissage')}
+                            <label class="cadre-tr-f"><span>${esc(T('Opacité'))} <output data-tr-opo>${ed.op} %</output></span><input type="range" min="10" max="100" step="5" value="${ed.op}" data-tr-op></label>
+                            <div class="cadre-tr-row">
+                                <label class="cadre-tr-f is-num"><span>${esc(T('Bout des lignes'))}</span><select data-tr-cap>${opt(CAPS, ed.cap)}</select></label>
+                                <label class="cadre-tr-f is-num"><span>${esc(T('Pointillés'))}</span><select data-tr-dash>${opt(DASHES, ed.dash)}</select></label>
+                            </div>
+                            <label class="cadre-tr-chk"><input type="checkbox" data-tr-smooth ${ed.smooth ? 'checked' : ''}> ${esc(T('Tracé lissé'))}</label>`)}
+                        ${grp('Grille et symétrie', `<div class="cadre-tr-row">
+                                <label class="cadre-tr-f is-num"><span>${esc(T('Pas de la grille'))}</span><select data-tr-grid>${GRIDS.map(v => `<option value="${v}"${v === ed.grid ? ' selected' : ''}>${String(v).replace('.', ',')}</option>`).join('')}</select></label>
+                                <label><input type="checkbox" data-tr-snap ${ed.snap ? 'checked' : ''}> ${esc(T('Aimanter à la grille'))}</label>
+                            </div>
+                            <label class="cadre-tr-f"><span>${esc(T('Symétrie'))}</span><select data-tr-sym>${opt(SYM, ed.sym)}</select></label>`)}
+                        ${grp('Tuile', `<div class="cadre-tr-row">
+                                <label class="cadre-tr-f is-num"><span>${esc(T('Taille de la tuile'))}</span><select data-tr-size>${[...new Set([...SIZES, S])].sort((a, b) => a - b).map(v => `<option value="${v}"${v === S ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
+                                <label class="cadre-tr-f is-num"><span>${esc(T('Coins (tranche)'))}</span><input type="number" min="1" max="${Math.floor(S / 2)}" step="1" value="${ed.tranche}" data-tr-tranche></label>
+                            </div>
+                            <div class="cadre-tr-row"><button type="button" class="button small secondary" data-tr-svgimport>${esc(T('⤒ Importer une image SVG…'))}</button><button type="button" class="button small secondary" data-tr-eexport ${t ? '' : 'disabled'}>${esc(T('⤓ Exporter en fichier'))}</button><input type="file" accept=".svg,image/svg+xml" data-tr-svgfile hidden></div>`)}
+                        ${grp('Aperçu', `<div class="cadre-tr-row">
+                                <div class="cadre-tr-seg" role="group" aria-label="${esc(T('Fond de l’aperçu'))}">${[['light', 'Fond clair'], ['dark', 'Fond sombre']].map(([k, l]) => `<button type="button" class="button small secondary" data-tr-bg="${k}" aria-pressed="${ed.bg === k}">${esc(T(l))}</button>`).join('')}</div>
+                                <label class="cadre-tr-f"><span>${esc(T('Couleur d’essai'))}</span><input type="color" value="${esc(ed.pvc)}" data-tr-pvc></label>
+                            </div>
+                            <div class="cadre-tr-pvwrap${ed.bg === 'dark' ? ' is-dark' : ''}"><div class="cadre-tr-pv" data-tr-pv style="${t ? esc(pvE(t, 10)) : ''}">${esc(T('Aperçu'))}</div>
+                                <div class="cadre-tr-pvs" data-tr-pvs>${[4, 20].map(w => `<i class="cadre-tr-pv is-mini" data-w="${w}" style="${t ? esc(pvE(t, w)) : ''}" title="${esc(T('{n} px', {n: w}))}"></i>`).join('')}</div></div>
+                            <small class="muted cadre-tr-kb"><span data-tr-kb>${esc(kbText(size))}</span>${kbBar(size)}</small>`)}
                     </div>
                 </div>
                 ${msg ? `<p class="cadre-tr-msg is-err" role="alert">${esc(msg)}</p>` : ''}
-                <div class="modal-actions"><button type="button" class="button small secondary" data-tr-back>${esc(T('← Mes traits'))}</button><span class="spacer"></span><button type="button" class="button small secondary" data-tr-save>${esc(T('💾 Enregistrer'))}</button>${o.onUse ? `<button type="button" class="button small" data-tr-saveuse>${esc(T('Enregistrer et utiliser'))}</button>` : ''}</div>`;
+                <div class="modal-actions"><button type="button" class="button small secondary" data-tr-back>${esc(T('← Mes traits'))}</button><span class="spacer"></span>${ed.id ? `<button type="button" class="button small secondary" data-tr-savecopy>${esc(T('⧉ Enregistrer une copie'))}</button>` : ''}<button type="button" class="button small secondary" data-tr-save>${esc(T('💾 Enregistrer'))}</button>${o.onUse ? `<button type="button" class="button small" data-tr-saveuse>${esc(T('Enregistrer et utiliser'))}</button>` : ''}</div>`;
         }
         /* ── 📚 depuis la bibliothèque de formes : le motif des côtés et celui des coins ── */
         let lb = null;
@@ -264,20 +294,33 @@
         function refresh() {
             const art = el.querySelector('[data-tr-art]'); if (art) art.innerHTML = ed.fond + ed.shapes.join('');
             const dr = el.querySelector('[data-tr-draft]'); if (dr) dr.innerHTML = ed.draft;
-            const t = edTrait(), p = el.querySelector('[data-tr-pv]'); if (p) p.setAttribute('style', t ? pv(t, 10) : '');
-            const kb = el.querySelector('[data-tr-kb]'); if (kb) kb.textContent = T('{n} Ko sur 8', {n: String(Math.round(new Blob([edSvg()]).size / 102.4) / 10).replace('.', ',')});
+            const t = edTrait(), p = el.querySelector('[data-tr-pv]'); if (p) p.setAttribute('style', t ? pvE(t, 10) : '');
+            el.querySelectorAll('[data-tr-pvs] [data-w]').forEach(x => x.setAttribute('style', t ? pvE(t, Number(x.dataset.w)) : ''));
+            const n = new Blob([edSvg()]).size, kb = el.querySelector('[data-tr-kb]'); if (kb) { kb.textContent = kbText(n); kb.nextElementSibling?.remove(); kb.insertAdjacentHTML('afterend', kbBar(n)); }
         }
-        const push = () => ed.hist.push({fond: ed.fond, shapes: [...ed.shapes]});
-        function save(use) {
-            const id = ed.id || uid();
-            const t = TR().clean({id, nom: ed.nom, svg: edSvg(), tranche: ed.tranche});
+        const push = () => { ed.hist.push({fond: ed.fond, shapes: [...ed.shapes]}); ed.redo = []; if (ed.hist.length > 200) ed.hist.shift(); };
+        function save(use, copy = false) {
+            const id = copy || !ed.id ? uid() : ed.id, nom = copy ? T('{nm} (copie)', {nm: ed.nom}) : ed.nom;
+            const t = TR().clean({id, nom, svg: edSvg(), tranche: ed.tranche});
             if (!t) { msg = new Blob([edSvg()]).size > TR().MAX ? T('Le dessin est trop grand (8 Ko au plus) : retire quelques formes.') : T('Ce dessin ne peut pas être gardé.'); draw(); return; }
             const list = TR().read(), i = list.findIndex(x => x.id === id);
-            hist.push(list);
-            if (i >= 0) list[i] = t; else list.push(t);
+            if (i < 0 && list.length >= 40) { msg = T('40 traits au plus : supprime-en un d’abord.'); draw(); return; }
+            hist.push(list.map(x => ({...x})));
+            if (i >= 0) list[i] = t; else if (copy) list.splice(list.findIndex(x => x.id === ed.id) + 1 || list.length, 0, t); else list.push(t);
             TR().write(list);
             if (use && o.onUse) { try { o.onUse(id); } catch (e) { console.error(e); } el.close(); return; }
-            view = 'home'; ed = null; msg = T('Trait « {nm} » enregistré.', {nm: t.nom}); draw();
+            view = 'home'; ed = null; msg = copy ? T('Copie « {nm} » enregistrée.', {nm: t.nom}) : T('Trait « {nm} » enregistré.', {nm: t.nom}); draw();
+        }
+        /** ⤒ une image SVG simple posée dans la tuile (même liste blanche que les traits : ni script, ni lien, ni style) : '' ou le message d'erreur */
+        function importSvg(text) {
+            const clean = TR().cleanSvg(String(text || ''));
+            if (!clean) return T('Cette image SVG n’a pas pu être lue (ou son dessin a été refusé).');
+            const head = /^<svg ([^>]*?)\/?>/.exec(clean)?.[1] || '', vb = (/viewBox="([^"]+)"/.exec(head)?.[1] || '').split(/[\s,]+/).map(Number), body = inner(clean);
+            if (vb.length !== 4 || !vb.every(Number.isFinite) || !(vb[2] > 0 && vb[3] > 0) || !body.trim() || body.startsWith('<svg')) return T('Cette image SVG est vide.');
+            const rest = head.replace(/\s*(?:xmlns|width|height|viewBox)="[^"]*"/g, '').trim(), k = ed.S / Math.max(vb[2], vb[3]), r4 = x => String(Math.round(x * 10000) / 10000);
+            const m = [k, 0, 0, k, (ed.S - vb[2] * k) / 2 - vb[0] * k, (ed.S - vb[3] * k) / 2 - vb[1] * k];
+            push(); ed.shapes.push(`<g transform="matrix(${m.map(r4).join(' ')})"${rest ? ' ' + rest : ''}>${body}</g>`);
+            return '';
         }
         /* ── le dessin à la souris (ou au doigt) ── */
         let drag = null;
@@ -286,28 +329,81 @@
             const x = (e.clientX - r.left) / r.width * S, y = (e.clientY - r.top) / r.height * S, q = v => Math.max(0, Math.min(S, Math.round(v / step) * step));
             return [q(x), q(y)];
         };
-        const paint = () => (ed.fill && (ed.tool === 'rect' || ed.tool === 'circle') ? 'fill="currentColor"' : `fill="none" stroke="currentColor" stroke-width="${num(ed.sw)}"`);
+        const colOf = v => v || 'currentColor';
+        const extra = () => (ed.op < 100 ? ` opacity="${num(ed.op / 100)}"` : '');
+        const dashA = () => (ed.dash === 'dash' ? ` stroke-dasharray="${num(ed.sw * 3)} ${num(ed.sw * 2)}"` : ed.dash === 'dot' ? ` stroke-dasharray="0 ${num(ed.sw * 2)}"` : '');
+        const lineA = () => ` stroke="${colOf(ed.stroke)}" stroke-width="${num(ed.sw)}"`;
+        const capA = () => ` stroke-linecap="${ed.dash === 'dot' ? 'round' : ed.cap}"`;
+        const paint = () => (ed.fill && FILLABLE.includes(ed.tool) ? `fill="${colOf(ed.fillCol)}"` : `fill="none"${lineA()}${dashA()}${ed.dash === 'dot' ? ' stroke-linecap="round"' : ''}`) + extra();
+        /** un tracé à main levée lissé : les points trop proches retirés, des courbes par les milieux */
+        function smoothD(pts) {
+            const p = [pts[0]]; pts.slice(1).forEach((q, i, a) => { const l = p[p.length - 1]; if (Math.hypot(q[0] - l[0], q[1] - l[1]) >= 1 || i === a.length - 1) p.push(q); });
+            const P = q => `${num(q[0])} ${num(q[1])}`;
+            if (p.length < 3) return `M${P(p[0])}L${P(p[p.length - 1])}`;
+            let d = `M${P(p[0])}`;
+            for (let i = 1; i < p.length - 1; i++) d += `Q${P(p[i])} ${P([(p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2])}`;
+            return d + `L${P(p[p.length - 1])}`;
+        }
         function shapeOf(a, b, pts) {
-            if (ed.tool === 'rect') { const x = Math.min(a[0], b[0]), y = Math.min(a[1], b[1]), w = Math.abs(a[0] - b[0]), h = Math.abs(a[1] - b[1]); return w && h ? `<rect x="${num(x)}" y="${num(y)}" width="${num(w)}" height="${num(h)}" ${paint()}/>` : ''; }
-            if (ed.tool === 'circle') { const r = Math.hypot(a[0] - b[0], a[1] - b[1]); return r ? `<circle cx="${num(a[0])}" cy="${num(a[1])}" r="${num(r)}" ${paint()}/>` : ''; }
-            if (ed.tool === 'line') return a[0] === b[0] && a[1] === b[1] ? '' : `<line x1="${num(a[0])}" y1="${num(a[1])}" x2="${num(b[0])}" y2="${num(b[1])}" stroke="currentColor" stroke-width="${num(ed.sw)}" stroke-linecap="round"/>`;
-            return pts.length > 1 ? `<polyline points="${pts.map(p => p.map(num).join(',')).join(' ')}" fill="none" stroke="currentColor" stroke-width="${num(ed.sw)}" stroke-linecap="round" stroke-linejoin="round"/>` : '';
+            const tl = ed.tool;
+            if (tl === 'rect') { const x = Math.min(a[0], b[0]), y = Math.min(a[1], b[1]), w = Math.abs(a[0] - b[0]), h = Math.abs(a[1] - b[1]); return w && h ? `<rect x="${num(x)}" y="${num(y)}" width="${num(w)}" height="${num(h)}" ${paint()}/>` : ''; }
+            if (tl === 'circle') { const r = Math.hypot(a[0] - b[0], a[1] - b[1]); return r ? `<circle cx="${num(a[0])}" cy="${num(a[1])}" r="${num(r)}" ${paint()}/>` : ''; }
+            if (tl === 'ellipse') { const rx = Math.abs(a[0] - b[0]) / 2, ry = Math.abs(a[1] - b[1]) / 2; return rx && ry ? `<ellipse cx="${num((a[0] + b[0]) / 2)}" cy="${num((a[1] + b[1]) / 2)}" rx="${num(rx)}" ry="${num(ry)}" ${paint()}/>` : ''; }
+            if (tl === 'line') return a[0] === b[0] && a[1] === b[1] ? '' : `<line x1="${num(a[0])}" y1="${num(a[1])}" x2="${num(b[0])}" y2="${num(b[1])}"${lineA()}${capA()}${dashA()}${extra()}/>`;
+            if (tl === 'curve') {
+                if (a[0] === b[0] && a[1] === b[1]) return '';
+                const c = [(a[0] + b[0]) / 2 + (b[1] - a[1]) / 2, (a[1] + b[1]) / 2 - (b[0] - a[0]) / 2];
+                return `<path d="M${num(a[0])} ${num(a[1])}Q${num(c[0])} ${num(c[1])} ${num(b[0])} ${num(b[1])}" fill="none"${lineA()}${capA()}${dashA()}${extra()}/>`;
+            }
+            if (tl === 'polygon') {
+                const R = Math.hypot(a[0] - b[0], a[1] - b[1]); if (!R) return '';
+                const n = ed.star ? ed.sides * 2 : ed.sides, a0 = Math.atan2(b[1] - a[1], b[0] - a[0]);
+                const ps = Array.from({length: n}, (_, i) => { const an = a0 + i * 2 * Math.PI / n, rr = ed.star && i % 2 ? R * 0.45 : R; return `${num(a[0] + rr * Math.cos(an))},${num(a[1] + rr * Math.sin(an))}`; });
+                return `<polygon points="${ps.join(' ')}" ${paint()}${ed.fill ? '' : ' stroke-linejoin="round"'}/>`;
+            }
+            if (tl === 'dot') {
+                const r = num(Math.max(0.25, ed.sw / 2)), c = q => `cx="${num(q[0])}" cy="${num(q[1])}" r="${r}"`;
+                return pts.length === 1 ? `<circle ${c(pts[0])} fill="${colOf(ed.stroke)}"${extra()}/>` : `<g fill="${colOf(ed.stroke)}"${extra()}>${pts.map(q => `<circle ${c(q)}/>`).join('')}</g>`;
+            }
+            if (pts.length < 2) return '';
+            if (ed.smooth && pts.length > 2) return `<path d="${smoothD(pts)}" fill="none"${lineA()}${capA()} stroke-linejoin="round"${dashA()}${extra()}/>`;
+            return `<polyline points="${pts.map(p => p.map(num).join(',')).join(' ')}" fill="none"${lineA()}${capA()} stroke-linejoin="round"${dashA()}${extra()}/>`;
+        }
+        /** la forme sous le pointeur (son rang dans le dessin), -1 sinon */
+        function shapeAt(e) {
+            const art = el.querySelector('[data-tr-art]'); let n = document.elementFromPoint(e.clientX, e.clientY);
+            while (n && n.parentNode !== art) { if (n === el) return -1; n = n.parentNode; }
+            return n ? [...art.children].indexOf(n) : -1;
+        }
+        /** 🪣 une forme remplie de la couleur de remplissage */
+        const recolor = sh => { const f = `fill="${colOf(ed.fillCol)}"`; return /\sfill="/.test(sh) ? sh.replace(/(\s)fill="[^"]*"/g, `$1${f}`) : sh.replace(/^<([A-Za-z]+)/, `<$1 ${f}`); };
+        function eraseAt(e) {
+            const i = shapeAt(e); if (i < 0) return;
+            if (!drag.pushed) { push(); drag.pushed = true; }
+            ed.shapes.splice(i, 1); refresh();
         }
         el.addEventListener('pointerdown', e => {
             if (view !== 'edit' || !e.target.closest?.('[data-tr-canvas]') || e.button > 0) return;
-            e.preventDefault();
-            const step = ed.tool === 'path' ? 0.5 : 1, a = pt(e, step);
+            e.preventDefault(); norm();
+            if (ed.tool === 'bucket') { const i = shapeAt(e); if (i >= 0) { const nx = recolor(ed.shapes[i]); if (nx !== ed.shapes[i]) { push(); ed.shapes[i] = nx; draw(); } } return; }
+            if (ed.tool === 'eraser') { drag = {erase: true, id: e.pointerId, pushed: false}; eraseAt(e); return; }
+            const fine = ed.tool === 'path' || ed.tool === 'dot', step = ed.snap ? (fine ? ed.grid / 2 : ed.grid) : 0.1, a = pt(e, step);
             drag = {a, b: a, pts: [a], step, id: e.pointerId};
+            if (ed.tool === 'dot') { ed.draft = withSym(shapeOf(a, a, drag.pts), ed.sym, ed.S); refresh(); }
             try { e.target.closest('[data-tr-canvas]').setPointerCapture(e.pointerId); } catch (_) {}
         });
         el.addEventListener('pointermove', e => {
             if (!drag || e.pointerId !== drag.id) return;
+            if (drag.erase) { eraseAt(e); return; }
             const b = pt(e, drag.step); drag.b = b;
-            const last = drag.pts[drag.pts.length - 1]; if (ed.tool === 'path' && (last[0] !== b[0] || last[1] !== b[1]) && drag.pts.length < 200) drag.pts.push(b);
+            const last = drag.pts[drag.pts.length - 1], dist = Math.hypot(last[0] - b[0], last[1] - b[1]);
+            if (ed.tool === 'path' && dist > 0 && drag.pts.length < 200) drag.pts.push(b);
+            if (ed.tool === 'dot' && dist >= Math.max(0.5, ed.sw * 0.8) && drag.pts.length < 150) drag.pts.push(b);
             ed.draft = withSym(shapeOf(drag.a, b, drag.pts), ed.sym, ed.S); refresh();
         });
         const end = e => {
             if (!drag || e.pointerId !== drag.id) return;
+            if (drag.erase) { drag = null; draw(); return; }
             const sh = shapeOf(drag.a, drag.b, drag.pts); drag = null; ed.draft = '';
             if (sh) { push(); ed.shapes.push(withSym(sh, ed.sym, ed.S)); draw(); } else refresh();
         };
@@ -337,9 +433,19 @@
             if (d.trDup) { const list = TR().read(), t = list.find(x => x.id === d.trDup); if (!t) return; const c = {...t, id: uid(), nom: T('{nm} (copie)', {nm: t.nom})}; list.splice(list.indexOf(t) + 1, 0, c); listChange(list, T('Trait « {nm} » dupliqué.', {nm: t.nom})); return; }
             if (d.trDel) { const list = TR().read(), t = list.find(x => x.id === d.trDel); if (!t) return; listChange(list.filter(x => x !== t), T('Trait « {nm} » supprimé. « ↶ Annuler » le remet.', {nm: t.nom})); return; }
             if (d.trExport) { const t = TR().get(d.trExport); if (t) download(fileName(t.nom), JSON.stringify({format: 'lcnda-cadre-trait', v: 1, nom: t.nom, svg: t.svg, tranche: t.tranche}, null, 1)); return; }
-            if (d.trTool) { ed.tool = d.trTool; draw(); return; }
-            if ('trEundo' in d) { const h = ed.hist.pop(); if (h) { ed.fond = h.fond; ed.shapes = h.shapes; } draw(); return; }
-            if ('trClear' in d) { push(); ed.fond = ''; ed.shapes = []; draw(); return; }
+            if (d.trTool) { if (TOOLS.some(x => x[0] === d.trTool)) ed.tool = d.trTool; draw(); return; }
+            if ('trEundo' in d) { const h = ed.hist.pop(); if (h) { ed.redo.push({fond: ed.fond, shapes: [...ed.shapes]}); ed.fond = h.fond; ed.shapes = h.shapes; } draw(); return; }
+            if ('trEredo' in d) { const h = ed.redo.pop(); if (h) { ed.hist.push({fond: ed.fond, shapes: [...ed.shapes]}); ed.fond = h.fond; ed.shapes = h.shapes; } draw(); return; }
+            if ('trClear' in d) { norm(); push(); ed.fond = ''; ed.shapes = []; draw(); return; }
+            if (d.trFlip && ed) {
+                norm(); if (!ed.shapes.length) return;
+                const S = ed.S, m = d.trFlip === 'h' ? [-1, 0, 0, 1, S, 0] : d.trFlip === 'v' ? [1, 0, 0, -1, 0, S] : [0, 1, -1, 0, S, 0];
+                push(); ed.shapes = ed.shapes.map(x => transformed(x, m)); draw(); return;
+            }
+            if (d.trBg && ed) { ed.bg = d.trBg === 'dark' ? 'dark' : 'light'; draw(); return; }
+            if ('trSvgimport' in d) { el.querySelector('[data-tr-svgfile]')?.click(); return; }
+            if ('trEexport' in d && ed) { const t = edTrait(); if (t) download(fileName(t.nom), JSON.stringify({format: 'lcnda-cadre-trait', v: 1, nom: t.nom, svg: t.svg, tranche: t.tranche}, null, 1)); return; }
+            if ('trSavecopy' in d) { save(false, true); return; }
             if ('trBack' in d) { libClose(); view = 'home'; ed = null; msg = ''; draw(); return; }
             if ('trSave' in d) { save(false); return; }
             if ('trSaveuse' in d) { save(true); }
@@ -368,19 +474,45 @@
                 listChange([...list, t], T('Trait « {nm} » importé.', {nm: t.nom})); return;
             }
             if (!ed) return;
+            if ('trSvgfile' in d) {
+                const f = x.files?.[0]; x.value = ''; if (!f) return;
+                msg = f.size > TR().MAX * 4 ? T('Ce fichier est trop gros pour un trait.') : importSvg(await f.text()); draw(); return;
+            }
             if ('trFill' in d) { ed.fill = x.checked; return; }
+            if (d.trColmode) { const k = d.trColmode === 'fill' ? 'fillCol' : 'stroke'; ed[k] = x.value === 'pick' ? hexOk(el.querySelector(`[data-tr-col="${d.trColmode}"]`)?.value) || ed.pvc : ''; draw(); return; }
+            if (d.trCol) { const v = hexOk(x.value); if (v) ed[d.trCol === 'fill' ? 'fillCol' : 'stroke'] = v; return; }
+            if ('trOp' in d) { const v = Math.round(Number(x.value) / 5) * 5; ed.op = Number.isFinite(v) ? Math.max(10, Math.min(100, v)) : 100; return; }
+            if ('trCap' in d) { ed.cap = CAPS.some(c => c[0] === x.value) ? x.value : 'round'; return; }
+            if ('trDash' in d) { ed.dash = DASHES.some(c => c[0] === x.value) ? x.value : ''; return; }
+            if ('trSmooth' in d) { ed.smooth = x.checked; return; }
+            if ('trGrid' in d) { const v = Number(x.value); if (GRIDS.includes(v)) ed.grid = v; draw(); return; }
+            if ('trSnap' in d) { ed.snap = x.checked; return; }
+            if ('trSides' in d) { const v = Math.round(Number(x.value)); ed.sides = Number.isFinite(v) ? Math.max(3, Math.min(12, v)) : 5; x.value = ed.sides; return; }
+            if ('trStar' in d) { ed.star = x.checked; return; }
+            if ('trPvc' in d) { const v = hexOk(x.value); if (v) { ed.pvc = v; const cv = el.querySelector('[data-tr-canvas]'); if (cv) cv.style.color = v; refresh(); } return; }
             if ('trSw' in d) { const v = Math.round(Number(x.value) * 2) / 2; ed.sw = Number.isFinite(v) ? Math.max(0.5, Math.min(8, v)) : 2; x.value = ed.sw; return; }
             if ('trSym' in d) { ed.sym = x.value; return; }
             if ('trSize' in d) { const v = Number(x.value); if (SIZES.includes(v) || v === ed.S) { ed.S = v; ed.tranche = Math.min(ed.tranche, Math.floor(v / 2)); draw(); } return; }
             if ('trTranche' in d) { const v = Math.round(Number(x.value)); ed.tranche = Number.isFinite(v) ? Math.max(1, Math.min(Math.floor(ed.S / 2), v)) : 12; draw(); }
         });
-        el.addEventListener('input', e => { if (view === 'lib' && lb && e.target.matches('input[type=range]')) { libInput(e.target); return; } if (ed && e.target.matches('[data-tr-nom]')) { ed.nom = e.target.value; refresh(); } });
-        el.addEventListener('keydown', e => {
-            if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !e.target.matches('input[type=text], input[type=number]')) {
-                e.preventDefault(); el.querySelector(view === 'edit' ? '[data-tr-eundo]' : '[data-tr-undo]')?.click();
-            }
+        el.addEventListener('input', e => {
+            if (view === 'lib' && lb && e.target.matches('input[type=range]')) { libInput(e.target); return; }
+            if (ed && e.target.matches('[data-tr-nom]')) { ed.nom = e.target.value; refresh(); }
+            if (ed && e.target.matches('[data-tr-op]')) { const out = el.querySelector('[data-tr-opo]'); if (out) out.textContent = `${e.target.value} %`; }
         });
-        el.addEventListener('close', () => { libClose(); el.remove(); if (dlg === el) dlg = null; try { o.onClose?.(); } catch (e) { console.error(e); } });
+        // ↶ / ↷ au clavier, même quand le bouton cliqué (désactivé ensuite) a perdu le focus : écouté sur le document tant que la fenêtre est ouverte
+        const onKey = e => {
+            if (!el.open || !(e.metaKey || e.ctrlKey) || e.altKey) return;
+            const tg = e.target; if (tg !== document.body && tg !== document.documentElement && !el.contains(tg)) return;
+            if (tg.matches?.('input[type=text], input[type=number], textarea')) return;
+            const k = e.key.toLowerCase(); let btn = null;
+            if (!e.shiftKey && k === 'z') btn = el.querySelector(view === 'edit' ? '[data-tr-eundo]' : '[data-tr-undo]');
+            else if (view === 'edit' && ((e.shiftKey && k === 'z') || k === 'y')) btn = el.querySelector('[data-tr-eredo]');
+            else return;
+            e.preventDefault(); e.stopPropagation(); if (btn && !btn.disabled) btn.click();
+        };
+        document.addEventListener('keydown', onKey, true);
+        el.addEventListener('close', () => { document.removeEventListener('keydown', onKey, true); libClose(); el.remove(); if (dlg === el) dlg = null; try { o.onClose?.(); } catch (e) { console.error(e); } });
         dlg = el;
         draw();
         el.showModal();

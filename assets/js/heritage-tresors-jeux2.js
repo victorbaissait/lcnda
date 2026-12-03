@@ -31,7 +31,7 @@
 
     /* Le style (bords noirs 2px, coins carrés, ombre bleue décalée), posé une fois */
     const CSS = `.h-tr2-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
-.h-tr2-face{display:grid;justify-items:center;gap:4px;padding:8px 4px;border:2px solid var(--ink,#111);background:var(--card-bg,#fff);text-align:center;font-size:12px;min-width:0}
+.h-tr2-face{display:grid;justify-items:center;gap:4px;padding:10px 12px;border:2px solid var(--ink,#111);background:var(--card-bg,#fff);text-align:center;font-size:12px;min-width:0}
 .h-tr2-face b{overflow-wrap:anywhere}
 .h-tr2-box{padding:16px 20px;border:2px solid var(--ink,#111);background:var(--card-bg,#fff);box-shadow:var(--shadow-small);min-width:0}
 .h-tr2-box h3{margin:0 0 8px}

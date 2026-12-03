@@ -139,7 +139,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `genealogie-calculette` | local | app-apparence.js (+1) | oui |  |
 | `genealogie-calculette-presets` | local | heritage-calculette.js | oui |  |
 | `genealogie-calendar-choices` | local | heritage-lightbox-layout.js | oui |  |
-| `genealogie-carte-couleurs` | local | app-carte-couleurs.js | oui | couleurs et formes des sortes sur les cartes ; une forme de la bibliothèque est gardée avec son tracé (`lib:<clé>`), une forme à soi par son identifiant (`perso:<id>`, relue dans `genealogie-avatar-shapes` ou `genealogie-board-prefs`) |
+| `genealogie-carte-couleurs` | local | app-carte-couleurs.js | oui | couleurs et formes des sortes sur les cartes ; une forme de la bibliothèque est gardée avec son tracé (`lib:<clé>`), une forme à soi par son identifiant (`perso:<id>`, relue dans `genealogie-avatar-shapes` ou `genealogie-board-prefs`) ; taille des formes (`size`, `sizes`, `csize`, `unit`) et du texte dans les formes (`tsize`, `tsizes`, `tcsize`, `tmode` : `fixed` ou suivre la forme, `tunit`) |
 | `genealogie-carte-territoires` | local | heritage-territoires.js | oui |  |
 | `genealogie-carte-vie` | local | heritage-carte-vie.js | oui |  |
 | `genealogie-catalogue-tab` | local | heritage-onglets-catalogue.js | oui |  |
@@ -477,6 +477,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `genealogie-tree-pets` | local | app-graphiques.js | oui |  |
 | `genealogie-tree-solidite` | local | heritage-preuve.js | oui |  |
 | `genealogie-tresors-favs` | local | heritage-tresors.js | oui |  |
+| `genealogie-tresors-design` | local | heritage-tresors-design.js | oui | 🎨 « Design de ce trésor… » : `{_tous: design commun, clé du trésor: design}` (police, tailles, couleurs, mise en page des listes, cadre des blocs, espace, largeur) ; aussi dans le défaut du site (`SITE_DEFAULT_KEYS`) |
 | `genealogie-tresors-recent` | local | heritage-tresors.js | oui |  |
 | `genealogie-trouve-prefs` | local | heritage-transcribe-trouve.js | oui |  |
 | `genealogie-tx-abrev` | local | heritage-transcribe-view.js | oui |  |

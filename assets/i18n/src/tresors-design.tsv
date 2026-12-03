@@ -1,0 +1,43 @@
+fr ¦ en ¦ es ¦ de ¦ it ¦ pt ¦ pl ¦ nl
+# ═════ 🎨 Design de chaque trésor (heritage-tresors-design.js) ═════
+Comme prévu ¦ As planned ¦ Como estaba previsto ¦ Wie vorgesehen ¦ Come previsto ¦ Como previsto ¦ Jak zaplanowano ¦ Zoals bedoeld
+2 colonnes ¦ 2 columns ¦ 2 columnas ¦ 2 Spalten ¦ 2 colonne ¦ 2 colunas ¦ 2 kolumny ¦ 2 kolommen
+3 colonnes ¦ 3 columns ¦ 3 columnas ¦ 3 Spalten ¦ 3 colonne ¦ 3 colunas ¦ 3 kolumny ¦ 3 kolommen
+Tableau compact ¦ Compact table ¦ Tabla compacta ¦ Kompakte Tabelle ¦ Tabella compatta ¦ Tabela compacta ¦ Zwarta tabela ¦ Compacte tabel
+Groupes repliés ¦ Collapsed groups ¦ Grupos plegados ¦ Eingeklappte Gruppen ¦ Gruppi chiusi ¦ Grupos recolhidos ¦ Zwinięte grupy ¦ Ingeklapte groepen
+Étroite (lecture) ¦ Narrow (reading) ¦ Estrecha (lectura) ¦ Schmal (Lesen) ¦ Stretta (lettura) ¦ Estreita (leitura) ¦ Wąska (czytanie) ¦ Smal (lezen)
+🎨 Design de ce trésor ¦ 🎨 Design of this treasure ¦ 🎨 Diseño de este tesoro ¦ 🎨 Design dieses Schatzes ¦ 🎨 Design di questo tesoro ¦ 🎨 Design deste tesouro ¦ 🎨 Wygląd tego skarbu ¦ 🎨 Vormgeving van deze schat
+🎨 Design de ce trésor… ¦ 🎨 Design of this treasure… ¦ 🎨 Diseño de este tesoro… ¦ 🎨 Design dieses Schatzes… ¦ 🎨 Design di questo tesoro… ¦ 🎨 Design deste tesouro… ¦ 🎨 Wygląd tego skarbu… ¦ 🎨 Vormgeving van deze schat…
+Design de ce trésor… ¦ Design of this treasure… ¦ Diseño de este tesoro… ¦ Design dieses Schatzes… ¦ Design di questo tesoro… ¦ Design deste tesouro… ¦ Wygląd tego skarbu… ¦ Vormgeving van deze schat…
+Police, tailles, couleurs, mise en page, forme des blocs ¦ Font, sizes, colours, layout, shape of the blocks ¦ Fuente, tamaños, colores, diseño, forma de los bloques ¦ Schrift, Größen, Farben, Layout, Form der Blöcke ¦ Carattere, dimensioni, colori, impaginazione, forma dei blocchi ¦ Letra, tamanhos, cores, paginação, forma dos blocos ¦ Czcionka, rozmiary, kolory, układ, kształt bloków ¦ Lettertype, grootte, kleuren, opmaak, vorm van de blokken
+Un design commun à tous les trésors s’applique aussi. ¦ A design shared by all treasures also applies. ¦ También se aplica un diseño común a todos los tesoros. ¦ Ein gemeinsames Design für alle Schätze gilt ebenfalls. ¦ Si applica anche un design comune a tutti i tesori. ¦ Aplica-se também um design comum a todos os tesouros. ¦ Obowiązuje też wspólny wygląd wszystkich skarbów. ¦ Een gemeenschappelijke vormgeving voor alle schatten geldt ook.
+L’enlever ¦ Remove it ¦ Quitarlo ¦ Entfernen ¦ Toglierlo ¦ Retirá-lo ¦ Usuń go ¦ Verwijderen
+Autre police… ¦ Other font… ¦ Otra fuente… ¦ Andere Schrift… ¦ Altro carattere… ¦ Outra letra… ¦ Inna czcionka… ¦ Ander lettertype…
+Petits textes ¦ Small text ¦ Textos pequeños ¦ Kleine Texte ¦ Testi piccoli ¦ Textos pequenos ¦ Małe teksty ¦ Kleine teksten
+Couleur d’accent (titres, boutons) ¦ Accent colour (titles, buttons) ¦ Color de acento (títulos, botones) ¦ Akzentfarbe (Titel, Schaltflächen) ¦ Colore d’accento (titoli, pulsanti) ¦ Cor de destaque (títulos, botões) ¦ Kolor akcentu (tytuły, przyciski) ¦ Accentkleur (titels, knoppen)
+Liens soulignés ¦ Underlined links ¦ Enlaces subrayados ¦ Unterstrichene Links ¦ Link sottolineati ¦ Ligações sublinhadas ¦ Podkreślone linki ¦ Onderstreepte links
+Soulignés ¦ Underlined ¦ Subrayados ¦ Unterstrichen ¦ Sottolineati ¦ Sublinhadas ¦ Podkreślone ¦ Onderstreept
+Sans trait ¦ No underline ¦ Sin subrayar ¦ Ohne Strich ¦ Senza sottolineatura ¦ Sem sublinhado ¦ Bez podkreślenia ¦ Zonder streep
+La mise en page ¦ The layout ¦ El diseño de página ¦ Das Layout ¦ L’impaginazione ¦ A paginação ¦ Układ ¦ De opmaak
+Les listes ¦ Lists ¦ Las listas ¦ Die Listen ¦ Gli elenchi ¦ As listas ¦ Listy ¦ De lijsten
+Les icônes ¦ Icons ¦ Los iconos ¦ Die Symbole ¦ Le icone ¦ Os ícones ¦ Ikony ¦ De pictogrammen
+La description sous le titre ¦ The description under the title ¦ La descripción bajo el título ¦ Die Beschreibung unter dem Titel ¦ La descrizione sotto il titolo ¦ A descrição sob o título ¦ Opis pod tytułem ¦ De beschrijving onder de titel
+La forme des blocs ¦ The shape of the blocks ¦ La forma de los bloques ¦ Die Form der Blöcke ¦ La forma dei blocchi ¦ A forma dos blocos ¦ Kształt bloków ¦ De vorm van de blokken
+Très ronds ¦ Very round ¦ Muy redondos ¦ Sehr rund ¦ Molto arrotondati ¦ Muito redondos ¦ Bardzo zaokrąglone ¦ Heel rond
+De la couleur d’accent ¦ In the accent colour ¦ Del color de acento ¦ In der Akzentfarbe ¦ Del colore d’accento ¦ Da cor de destaque ¦ W kolorze akcentu ¦ In de accentkleur
+🖌 Plus de traits et d’ombres… ¦ 🖌 More lines and shadows… ¦ 🖌 Más trazos y sombras… ¦ 🖌 Mehr Linien und Schatten… ¦ 🖌 Altri tratti e ombre… ¦ 🖌 Mais traços e sombras… ¦ 🖌 Więcej linii i cieni… ¦ 🖌 Meer lijnen en schaduwen…
+Serré ¦ Tight ¦ Apretado ¦ Eng ¦ Stretto ¦ Apertado ¦ Ciasno ¦ Krap
+Très aéré ¦ Very airy ¦ Muy espaciado ¦ Sehr luftig ¦ Molto arioso ¦ Muito arejado ¦ Bardzo przestronnie ¦ Heel ruim
+Entre les blocs ¦ Between blocks ¦ Entre los bloques ¦ Zwischen den Blöcken ¦ Tra i blocchi ¦ Entre os blocos ¦ Między blokami ¦ Tussen de blokken
+Dans les blocs ¦ Inside blocks ¦ Dentro de los bloques ¦ In den Blöcken ¦ Dentro i blocchi ¦ Dentro dos blocos ¦ Wewnątrz bloków ¦ In de blokken
+Partager ce design ¦ Share this design ¦ Compartir este diseño ¦ Dieses Design teilen ¦ Condividere questo design ¦ Partilhar este design ¦ Udostępnij ten wygląd ¦ Deze vormgeving delen
+Appliquer à tous les trésors ¦ Apply to all treasures ¦ Aplicar a todos los tesoros ¦ Auf alle Schätze anwenden ¦ Applica a tutti i tesori ¦ Aplicar a todos os tesouros ¦ Zastosuj do wszystkich skarbów ¦ Op alle schatten toepassen
+Copier le design de… ¦ Copy the design of… ¦ Copiar el diseño de… ¦ Design kopieren von… ¦ Copia il design di… ¦ Copiar o design de… ¦ Skopiuj wygląd z… ¦ Vormgeving kopiëren van…
+Choisir un trésor… ¦ Choose a treasure… ¦ Elegir un tesoro… ¦ Einen Schatz wählen… ¦ Scegli un tesoro… ¦ Escolher um tesouro… ¦ Wybierz skarb… ¦ Kies een schat…
+Le design commun à tous ¦ The design shared by all ¦ El diseño común a todos ¦ Das gemeinsame Design ¦ Il design comune a tutti ¦ O design comum a todos ¦ Wspólny wygląd ¦ De gemeenschappelijke vormgeving
+Aucun autre trésor n’a encore son design. ¦ No other treasure has its own design yet. ¦ Ningún otro tesoro tiene aún su diseño. ¦ Noch kein anderer Schatz hat ein eigenes Design. ¦ Nessun altro tesoro ha ancora il suo design. ¦ Nenhum outro tesouro tem ainda o seu design. ¦ Żaden inny skarb nie ma jeszcze własnego wyglądu. ¦ Nog geen andere schat heeft een eigen vormgeving.
+Ce design s’applique maintenant à tous les trésors. ¦ This design now applies to all treasures. ¦ Este diseño se aplica ahora a todos los tesoros. ¦ Dieses Design gilt jetzt für alle Schätze. ¦ Questo design ora si applica a tutti i tesori. ¦ Este design aplica-se agora a todos os tesouros. ¦ Ten wygląd obowiązuje teraz dla wszystkich skarbów. ¦ Deze vormgeving geldt nu voor alle schatten.
+Les trésors de la famille ¦ The family treasures ¦ Los tesoros de la familia ¦ Die Schätze der Familie ¦ I tesori di famiglia ¦ Os tesouros da família ¦ Skarby rodziny ¦ De schatten van de familie
+La police de ce trésor ¦ The font of this treasure ¦ La fuente de este tesoro ¦ Die Schrift dieses Schatzes ¦ Il carattere di questo tesoro ¦ A letra deste tesouro ¦ Czcionka tego skarbu ¦ Het lettertype van deze schat
+Les blocs de ce trésor ¦ The blocks of this treasure ¦ Los bloques de este tesoro ¦ Die Blöcke dieses Schatzes ¦ I blocchi di questo tesoro ¦ Os blocos deste tesouro ¦ Bloki tego skarbu ¦ De blokken van deze schat
+Police système ¦ System font ¦ Fuente del sistema ¦ Systemschrift ¦ Carattere di sistema ¦ Letra do sistema ¦ Czcionka systemowa ¦ Systeemlettertype
