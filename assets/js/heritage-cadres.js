@@ -485,7 +485,7 @@
         const draw = () => {
             const sd = side ? (cur.sides?.[side] || {}) : null, list = shList();
             const curBw = side ? sd.w : cur.bw, curBs = side ? sd.s : cur.bs, curBc = side ? sd.c : cur.bc;
-            pop.innerHTML = `<div class="cadre-pop-head"><b>🖌 ${esc(title ? T('Cadre — {t}', {t: title}) : T('Cadre'))}</b><button type="button" class="icon-button small" data-cadre-close title="${esc(T('Fermer'))}" aria-label="${esc(T('Fermer'))}">×</button></div>
+            pop.innerHTML = `<div class="cadre-pop-head"><b>🖌 ${esc(title ? T('Cadre — {t}', {t: title}) : T('Cadre'))}</b><button type="button" class="icon-button small" data-cadre-close title="${esc(T('Fermer'))}" aria-label="${esc(T('Fermer'))}">×</button></div>${typeof opts.top === 'function' ? opts.top({...cur}) || '' : ''}
                 <div class="cadre-pv-wrap"><div class="cadre-pv card" data-cadre-pv><div class="card-head cadre-head"><h3>${esc(T('Aperçu'))}</h3></div><p>${esc(T('Le bloc ressemblera à ceci.'))}</p></div></div>
                 <div class="cadre-grp"><h4>${esc(T('Le trait'))}</h4>
                 ${withSides ? (side ? `<div class="cadre-sides">${seg('__side', SIDES, '', side)}<button type="button" class="link-button" data-cadre-sides="off">${esc(T('Les 4 côtés pareils'))}</button></div>` : `<button type="button" class="link-button cadre-link" data-cadre-sides="on">${esc(T('Régler chaque côté à part…'))}</button>`) : ''}

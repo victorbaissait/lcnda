@@ -74,28 +74,50 @@
     const kindOf = (pg, el) => pg?.kinds.find(([, , sel]) => el.matches(sel)) || null;
     const ikey = (k, key) => `i:${k}:${key}`.slice(0, 80);
 
+    /* Les quatre niveaux d'un cadre, du plus fort au plus faible :
+     *  1. « Seulement ici » : ce cadre-là (sur cette fiche, cette enquête…) — t[page]['i:sorte:clé'] ;
+     *  2. « Ce bloc partout » : ce genre de bloc ou de carte, partout où il paraît — t['_blocs'][genre] ;
+     *  3. « Toute la page » : une sorte de cadres de la page (ou de toutes les fiches de ce genre) — t[page][sorte] ;
+     *  4. « Tous les cadres de l'app » : la règle générale (Cadres de l'app, heritage-cadres.js ; « même ceux-là » retire les réglages
+     *     changés des trois autres niveaux).
+     * Tout est dans « genealogie-cadres-pages » (aussi dans 💾 toute l'app et le défaut du site). Ce qu'un écran pose lui-même
+     * (le rangement des fiches des personnes) reste dessous (base) et revient quand nos règles s'en vont. */
+    const BL = '_blocs';
+    /** la fiche ou l'enregistrement ouvert (« seulement ici » sur cette fiche-là) : 'p12' (personne), 'e3' (enquête), 'f5' (fiche) ; '' sinon */
+    const ctxId = () => { const st = A().state || {}, m = st.module; const n = v => Math.max(0, Number(v) || 0);
+        if (m === 'personnes' && n(st.currentPersonId)) return `p${n(st.currentPersonId)}`;
+        if (m === 'enquetes' && n(st.currentInvestigationId)) return `e${n(st.currentInvestigationId)}`;
+        if (m === 'fiches' && n(st.ficheId)) return `f${n(st.ficheId)}`;
+        return ''; };
+    const baseOf = el => { try { return el.matches('[data-pblock]') ? window.LCNDA_SECTIONS?.cadreBlock?.style?.(el) || null : null; } catch (_) { return null; } };
+    let counted = {}; // combien de cadres chaque règle touche (vu au dernier dessin) : {'page|clé': n} → « 🖼 Tous les cadres »
     /** pose les styles gardés sur les cadres de la page (et retire ceux qu'on a posés avant et qui ne sont plus réglés) */
     function paint() {
         const K = C(); if (!K) return;
         const pg = current(), w = ws(); if (!w) return;
-        const pid = pg ? pg.id : pageId();
-        const t = pid ? K.cleanMap(read()[pid] || {}) : {};
-        const seen = new Set();
-        if (pg) pg.kinds.forEach(([k, , sel]) => {
-            els(pg.root, sel).forEach(el => {
-                if (seen.has(el)) return; seen.add(el);
-                const key = itemKey(el), own = key ? t[ikey(k, key)] : null;
-                const st = own ? K.merge(t[k], own) : t[k];
-                if (st && !K.isEmpty(st)) { const sig = JSON.stringify(st); if (el.dataset.cadrePg !== sig) { K.apply(el, st); el.dataset.cadrePg = sig; } }
-                else if (el.dataset.cadrePg) { K.apply(el, {}); delete el.dataset.cadrePg; }
-            });
+        const pid = pg ? pg.id : pageId(), all = read(), cx = ctxId();
+        const t = pid ? K.cleanMap(all[pid] || {}) : {}, blocs = K.cleanMap(all[BL] || {});
+        const lay = new Map(), get = el => { let o = lay.get(el); if (!o) { o = {}; lay.set(el, o); } return o; };
+        const cnt = {}, inc = k => { cnt[k] = (cnt[k] || 0) + 1; };
+        // 3. les sortes de cadres de la page (sur un écran qui a son 🖌 : seulement celles qui ont une règle)
+        const kinds = pg ? pg.kinds : pid ? KINDS.filter(([k]) => t[k]) : [];
+        const root = pg ? pg.root : w;
+        kinds.forEach(([k, , sel]) => els(root, sel).forEach(el => {
+            const o = get(el); if (o.kind) return; o.kind = k; o.page = t[k]; if (t[k]) inc(`${pid}|${k}`);
+            const key = pg ? itemKey(el) : ''; if (key && t[ikey(k, key)]) { o.here = t[ikey(k, key)]; inc(`${pid}|${ikey(k, key)}`); }
+        }));
+        // 2. ce bloc partout
+        Object.keys(blocs).forEach(ty => locateType(w, ty).forEach(el => { get(el).type = blocs[ty]; inc(`${BL}|${ty}`); }));
+        // 1. seulement ici (« i:x:[fiche:]clé » : n'importe quel cadre de la page, retrouvé par sa clé)
+        Object.keys(t).forEach(k => { if (!k.startsWith('i:x:')) return; const [c, fk] = splitHere(k.slice(4)); if (c && c !== cx) return;
+            locate(w, fk).forEach(el => { get(el).here = t[k]; inc(`${pid}|${k}`); }); });
+        lay.forEach((o, el) => {
+            let st = null; [o.page, o.type, o.here].forEach(x => { if (x && !K.isEmpty(x)) st = st ? K.merge(st, x) : x; });
+            if (st) { const b = baseOf(el), eff = b && !K.isEmpty(b) ? K.merge(b, st) : st, sig = JSON.stringify(eff); if (el.dataset.cadrePg !== sig) { K.apply(el, eff); el.dataset.cadrePg = sig; } }
+            else if (el.dataset.cadrePg) { K.apply(el, baseOf(el) || {}); delete el.dataset.cadrePg; }
         });
-        // 🖼 les cadres réglés un par un depuis leur ⋯ (« i:x:clé » : n'importe quel cadre de la page, retrouvé par sa clé)
-        Object.keys(t).forEach(k => { if (!k.startsWith('i:x:')) return; locate(w, k.slice(4)).forEach(el => {
-            if (seen.has(el)) return; seen.add(el);
-            const sig = JSON.stringify(t[k]); if (el.dataset.cadrePg !== sig) { K.apply(el, t[k]); el.dataset.cadrePg = sig; }
-        }); });
-        w.querySelectorAll('[data-cadre-pg]').forEach(el => { if (!seen.has(el)) { K.apply(el, {}); delete el.dataset.cadrePg; } });
+        w.querySelectorAll('[data-cadre-pg]').forEach(el => { if (!lay.has(el)) { K.apply(el, baseOf(el) || {}); delete el.dataset.cadrePg; } });
+        if (JSON.stringify(cnt) !== JSON.stringify(counted)) { Object.assign(counted, cnt); saveCounts(cnt, pid); }
         // l'entrée « 🖼 Cadres… » dans le ⋯ de l'en-tête
         const has = w.querySelector('[data-cadres-page]');
         if (!pg || !pg.kinds.length || ro()) { has?.remove(); return; }
@@ -106,6 +128,11 @@
         const menu = acts.querySelector(':scope > details.ui-ph-more .ui-ph-menu');
         (menu || acts).insertAdjacentHTML('beforeend', `<button type="button" class="button secondary" data-cadres-page="${esc(pg.id)}" data-ph-more title="${esc(T('Le trait, la couleur, les coins et l’ombre des cadres de cette page'))}">🖼 ${esc(T('Cadres…'))}</button>`);
     }
+    /** « fiche:clé » → [fiche, clé] (la fiche : p12, e3, f5) */
+    const splitHere = k => { const m = /^([pef]\d+):(.+)$/.exec(k); return m ? [m[1], m[2]] : ['', k]; };
+    /** le compte des cadres touchés, gardé avec les noms (seulement pour cette page : les autres gardent le leur) */
+    const saveCounts = (cnt, pid) => { const n = names(), c = {...(n['#n'] || {})}; Object.keys(c).forEach(k => { if (k.startsWith(`${pid}|`)) delete c[k]; }); Object.entries(cnt).forEach(([k, v]) => { c[k] = v; });
+        n['#n'] = Object.fromEntries(Object.entries(c).slice(-300)); try { localStorage.setItem(NAMES, JSON.stringify(n)); } catch (_) {} };
     let queued = false;
     const schedule = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; try { paint(); } catch (e) { console.error(e); } }); };
 
@@ -127,36 +154,89 @@
             onClose: (st, changed) => { if (changed) undo(T('Cadres de la page changés'), before); }});
     }
     const nameOf = el => (el.querySelector('.ui-card-name, .dgo-name, .ui-person-card-name, .h-gap-card-name, h3, h4, h2, h5, legend, .eyebrow, strong, b')?.textContent || el.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 50);
-    /** ce que règle le 🖼 d'un cadre : {el, id (page), k (clé gardée), kind, sec (bloc d'une fiche : son propre réglage)} */
+    /** le genre d'un cadre (« Ce bloc partout ») : « b.<attribut>.<nom> » pour un bloc nommé (data-pblock="journal", data-enq-blk…),
+     *  sinon « c.<classe> » pour un genre de carte ou de panneau (h-tr-card : toutes les cartes des trésors) ; '' = pas de genre */
+    const BLOCK_ATTR = /(^|-)(pblock|blk|block|bloc|bks|widget|part|sec)$/;
+    function typeOf(el) {
+        for (const a of el.attributes) { if (!a.name.startsWith('data-') || NOISE.test(a.name)) continue; const n = a.name.slice(5); if (BLOCK_ATTR.test(n) && /^[A-Za-z][A-Za-z_-]{0,30}$/.test(a.value)) return safeK(`b.${n}.${a.value}`); }
+        const cls = [...el.classList].find(c => /^[A-Za-z0-9_-]+$/.test(c) && (/[-_](card|panel|box|block|bloc|widget|tile)$/.test(c) || KSEL.split(', ').includes(`.${c}`)));
+        return cls ? safeK(`c.${cls}`) : '';
+    }
+    function locateType(w, ty) {
+        const m = /^b\.([a-z0-9_-]+)\.(.+)$/.exec(ty); let sel = '';
+        if (m) sel = `[data-${m[1]}="${CSS.escape(m[2])}"]`; else if (/^c\.[A-Za-z0-9_-]+$/.test(ty)) sel = `.${CSS.escape(ty.slice(2))}`;
+        if (!sel) return [];
+        try { return [...w.querySelectorAll(sel)].filter(el => canFrame(el) && typeOf(el) === ty); } catch (_) { return []; }
+    }
+    /** ce que règle le 🖼 d'un cadre : {el, id (page), k (« seulement ici »), kind, pk (sorte de la page), ty (genre), cx (fiche ouverte)} */
     function targetOf(el) {
         if (!(el instanceof Element) || !ws()?.contains(el)) return null;
-        const S = window.LCNDA_SECTIONS?.cadreBlock;
-        if (S && el.matches('[data-pblock]') && el.closest('.fsec-wrap')) return {el, sec: S, kind: 'blocks'}; // 👤 un bloc de la fiche : « Cadre d'un bloc » (gardé avec le rangement des fiches)
-        const pg = current(), kind = pg && kindOf(pg, el), key = kind && itemKey(el);
-        if (kind && key) return {el, id: pg.id, k: ikey(kind[0], key), kind: kind[0], base: kind[0]};
-        const id = pageId(), fk = frameKey(el); if (!id || !fk) return null;
-        return {el, id, k: ikey('x', fk), kind: 'x'};
+        const pg = current(), cx = ctxId(), id = pg ? pg.id : pageId(); if (!id) return null;
+        const kind = pg && kindOf(pg, el), key = kind && !el.matches('[data-pblock]') ? itemKey(el) : '';
+        const pk = kind || KINDS.find(([, , sel]) => el.matches(sel)) || null;
+        let k = '';
+        if (kind && key) k = ikey(kind[0], key);
+        else { const fk = frameKey(el); if (fk) k = ikey('x', cx ? `${cx}:${fk}` : fk); }
+        if (!k) return null;
+        return {el, id, k, cx, kind: kind && key ? kind[0] : 'x', pk: pk ? pk[0] : '', pkName: pk ? pk[1] : '', pkSel: pk ? pk[2] : '', ty: typeOf(el)};
     }
-    const isCardT = t => !t.sec && (t.kind === 'cards' || t.kind === 'person' || /(^|\s)([\w-]+-card|ui-card)(\s|$)/.test(typeof t.el.className === 'string' ? t.el.className : ''));
-    const hasT = t => (t.sec ? t.sec.has(t.el) : !!read()[t.id]?.[t.k]);
-    /** 🖼 le cadre d'une seule carte, d'un seul panneau ou bloc (par-dessus celui de la page) */
-    function editT(t, anchor) {
+    const isCardT = t => t.kind === 'cards' || t.kind === 'person' || /(^|\s)([\w-]+-card|ui-card)(\s|$)/.test(typeof t.el.className === 'string' ? t.el.className : '');
+    const LV = ['here', 'type', 'page', 'app'];
+    const lvlOk = (t, lv) => lv === 'here' || lv === 'app' || (lv === 'type' ? !!t.ty : !!t.pk);
+    const slotOf = (t, lv) => (lv === 'here' ? [t.id, t.k] : lv === 'type' ? [BL, t.ty] : [t.id, t.pk]);
+    const lvlGet = (t, lv, all = read()) => { if (!lvlOk(t, lv) || lv === 'app') return null; const [a, b] = slotOf(t, lv); const st = all[a]?.[b]; return st && !C().isEmpty(st) ? st : null; };
+    const hasT = t => !!lvlGet(t, 'here');
+    const typeName = t => (t.ty.startsWith('b.') ? nameOf(t.el) || t.ty.split('.').pop() : '');
+    const srcLabel = (t, lv) => (lv === 'here' ? T('son propre réglage (seulement ici)') : lv === 'type' ? (t.ty.startsWith('b.') ? T('la règle du bloc « {nm} »', {nm: typeName(t)}) : T('la règle de ce genre de cartes')) : lv === 'page' ? T('la règle de la page « {nm} »', {nm: pageLabel()}) : T('la règle générale (Cadres de l’app)'));
+    /** la règle que suit le cadre, à partir du niveau `from` (0 = ici) */
+    const srcOf = (t, from = 0) => { for (let i = from; i < 3; i++) if (lvlGet(t, LV[i])) return srcLabel(t, LV[i]); return srcLabel(t, 'app'); };
+    const lvlText = (t, lv) => ({
+        here: [T('Seulement ici'), t.cx ? T('ce cadre, sur cette fiche seulement') : isCardT(t) ? T('cette carte seulement') : T('ce cadre seulement')],
+        type: [T('Ce bloc partout'), t.ty.startsWith('b.') ? T('« {nm} » partout où il paraît', {nm: typeName(t)}) : T('toutes les cartes de ce genre, partout')],
+        page: [T('Toute la page'), t.cx ? T('« {k} » de toutes les fiches de ce genre', {k: T(t.pkName)}) : T('« {k} » de cette page', {k: T(t.pkName)})],
+        app: [T('Tous les cadres de l’app'), T('la règle générale')],
+    })[lv];
+    let ladderN = 0;
+    /** « Où ? » en haut du panneau : les quatre niveaux, ↺ Réinitialiser à côté de ceux qui ont une règle, et d'où vient le cadre */
+    const ladderHtml = (t, lv) => { const nm = `cadres-lvl-${++ladderN}`;
+        return `<div class="cadres-lvl" data-cadres-lvl-box><b class="cadres-lvl-t">${esc(T('Où ?'))}</b>${LV.filter(x => lvlOk(t, x)).map(x => { const [l, d] = lvlText(t, x);
+            return `<div class="cadres-lvl-row${x === lv ? ' is-on' : ''}"><label><input type="radio" name="${nm}" value="${x}" data-cadres-lvl="${x}"${x === lv ? ' checked' : ''}><span><b>${esc(l)}</b><small>${esc(d)}</small></span></label>${x !== 'app' && lvlGet(t, x) ? `<button type="button" class="link-button" data-cadres-lvl-reset="${x}" title="${esc(T('Enlever la règle de ce niveau : le cadre suit {src}', {src: srcOf(t, LV.indexOf(x) + 1)}))}">↺ ${esc(T('Réinitialiser'))}</button>` : ''}</div>`; }).join('')}
+            <p class="cadres-lvl-src" data-cadres-lvl-src>${esc(T('Ce cadre suit : {src}', {src: srcOf(t)}))}</p></div>`; };
+    const lvlMsg = (t, lv) => ({here: T('Cadre de « {nm} » changé', {nm: nameOf(t.el) || T('Ce cadre')}), type: T('Règle du bloc changée'), page: T('Cadres de la page changés')})[lv];
+    /** 🖼 le panneau d'un cadre, au niveau choisi (« Seulement ici » au départ) */
+    function editT(t, anchor, lv = 'here') {
         const K = C(); if (!t || !K || ro()) return null;
-        if (t.sec) return t.sec.edit(t.el, anchor);
-        const el = t.el, before = read(), base = t.base ? (before[t.id] || {})[t.base] || null : null;
+        anchor = anchor instanceof Element && anchor.isConnected ? anchor : t.el;
+        if (lv === 'app') { K.close?.(); return K.app?.edit ? K.app.edit('all', anchor) : null; }
+        if (!lvlOk(t, lv)) lv = 'here';
+        const el = t.el, before = read(), i = LV.indexOf(lv), [sa, sb] = slotOf(t, lv);
+        let base = window.LCNDA_SECTIONS && el.matches('[data-pblock]') ? baseOf(el) : null; // dessous : ce que l'écran pose lui-même, puis les niveaux plus faibles
+        for (let j = 2; j > i; j--) { const st = lvlGet(t, LV[j], before); if (st) base = base ? K.merge(base, st) : st; }
         const name = nameOf(el), dflt = isCardT(t) ? T('Cette carte') : T('Ce cadre');
-        const head = t.kind === 'person' || t.kind === 'blocks' || (t.kind === 'x' && !!el.querySelector(':scope > header, :scope > .card-head, :scope > .ui-card-head, :scope > .panel-head'));
-        return K.editor(anchor || el, (before[t.id] || {})[t.k] || {}, saver({id: t.id, label: pageLabel()}, t.k, name || dflt), {
-            title: name || dflt, base, head, preview: () => [el],
-            onClose: (st, changed) => { if (changed) undo(T('Cadre de « {nm} » changé', {nm: name || dflt}), before); }});
+        const title = lv === 'here' ? name || dflt : lv === 'type' ? lvlText(t, 'type')[1] : lvlText(t, 'page')[1];
+        const head = t.pk === 'person' || t.pk === 'blocks' || !!el.querySelector(':scope > header, :scope > .card-head, :scope > .ui-card-head, :scope > .panel-head');
+        const preview = () => (lv === 'here' ? [el] : lv === 'type' ? locateType(ws(), t.ty).filter(x => x === el || !targetOf(x) || !lvlGet(targetOf(x), 'here')) : els(ws(), t.pkSel));
+        const pgInfo = lv === 'type' ? {id: BL, label: T('Les blocs')} : {id: t.id, label: pageLabel()};
+        const save = saver(pgInfo, sb, lv === 'here' ? name || dflt : lv === 'type' ? (typeName(t) || lvlText(t, 'type')[1]) : '');
+        const ed = K.editor(anchor, (before[sa] || {})[sb] || {}, st => { save(st); if (lv === 'here' && t.cx) nameSet(`ctx|${t.cx}`, pageLabel()); }, {
+            title, base, head, preview, top: () => ladderHtml(t, lv),
+            onLive: pop => {
+                const src = pop.querySelector('[data-cadres-lvl-src]'); if (src) src.textContent = T('Ce cadre suit : {src}', {src: srcOf(t)});
+                if (pop.__lvl) return; pop.__lvl = true;
+                pop.addEventListener('change', e => { const r = e.target.closest?.('[data-cadres-lvl]'); if (r && r.checked && r.value !== lv) setTimeout(() => editT(t, anchor, r.value), 0); });
+                pop.addEventListener('click', e => { const b = e.target.closest?.('[data-cadres-lvl-reset]'); if (!b) return; e.preventDefault(); e.stopPropagation(); const x = b.dataset.cadresLvlReset; K.close?.(); resetLvl(t, x); setTimeout(() => editT(t, anchor, lv), 0); });
+            },
+            onClose: (st, changed) => { if (changed) undo(lvlMsg(t, lv), before); }});
+        return ed;
     }
-    function dropT(t) {
-        if (!t || ro()) return;
-        if (t.sec) { t.sec.drop(t.el); return; }
-        const before = read(), x = read(); if (!x[t.id]?.[t.k]) return;
-        delete x[t.id][t.k]; write(x); paint(); undo(T('Cadre de la carte remis comme les autres'), before);
+    /** ↺ Réinitialiser un niveau : sa règle s'en va, le cadre suit le niveau du dessus (↶ Annuler) */
+    function resetLvl(t, lv) {
+        if (!t || ro() || lv === 'app' || !lvlGet(t, lv)) return;
+        const before = read(), x = read(), [a, b] = slotOf(t, lv); delete x[a][b]; write(x); paint();
+        undo(lv === 'here' ? T('Cadre de la carte remis comme les autres') : T('Règle enlevée : le cadre suit {src}', {src: srcOf(t, LV.indexOf(lv) + 1)}), before);
     }
-    const editItem = (el, anchor) => editT(targetOf(el), anchor);
+    const dropT = t => resetLvl(t, 'here');
+    const editItem = (el, anchor, lv) => editT(targetOf(el), anchor, lv);
     const dropItem = el => dropT(targetOf(el));
     const hasOwn = el => { const t = targetOf(el); return !!(t && hasT(t)); };
     /** « ↺ Comme au départ » : tous les cadres de la page reviennent comme avant */
@@ -369,42 +449,60 @@
             await post('enquetes_plus', {op: 'perso_save', id: g.id, perso});
         }
     }
-    /** toutes les lignes : {lvl, grp, name, style, edit(), drop(), go()} */
+    const ctxName = c => names()[`ctx|${c}`] || (c[0] === 'p' ? T('Fiche de la personne n° {n}', {n: c.slice(1)}) : c[0] === 'e' ? T('Enquête n° {n}', {n: c.slice(1)}) : T('Fiche n° {n}', {n: c.slice(1)}));
+    const goCtx = (pg, c) => () => { const st = A().state || {}, id = Number(c.slice(1));
+        if (c[0] === 'p') { if (A().openPersonById) A().openPersonById(id); else { st.currentPersonId = id; A().setModule?.('personnes'); } }
+        else if (c[0] === 'e') { Object.assign(st, {enquetesTab: 'enquetes', currentInvestigationId: id, investigationFolderId: 0}); A().setModule?.('enquetes'); }
+        else { st.ficheId = id; A().setModule?.('fiches'); } };
+    const typeHuman = ty => (ty.startsWith('b.') ? ty.split('.').slice(2).join('.') : T('Cartes « {c} »', {c: ty.slice(2)}));
+    /** toutes les lignes : {lvl: item | bloc | page | app, grp (où), name, style, n (cadres touchés), set(style), go()} — dans l'ordre de priorité */
     function entries() {
         const K = C(), out = []; if (!K) return out;
-        const app = K.app.read();
+        const app = K.app.read(), cnt = names()['#n'] || {};
         (K.app.FAMS || []).forEach(([f]) => { if (f !== 'all' && !app[f]) return; out.push({lvl: 'app', grp: T('Cadres de l’app'), name: famName(f), style: app[f] || {}, id: 'app:' + f,
             set: st => { const t = K.app.read(); if (!st || K.isEmpty(st)) delete t[f]; else t[f] = st; K.app.write(t); if (A().applyDesign) A().applyDesign(); else K.app.apply(); }, noSides: true}); });
         const t = read();
         Object.entries(t).forEach(([pg, m]) => Object.entries(m).forEach(([k, st]) => {
             const set = s2 => { const x = read(); x[pg] = x[pg] || {}; if (!s2 || K.isEmpty(s2)) delete x[pg][k]; else x[pg][k] = K.clean(s2); write(x); paint(); };
-            if (k.startsWith('i:')) { const [, kind, key] = k.split(':'); out.push({lvl: 'item', grp: pageName(pg), name: names()[`${pg}|${k}`] || `${kindName(kind)} · ${key}`, style: st, id: `${pg}|${k}`, set, go: () => goPage(pg)}); }
-            else out.push({lvl: 'page', grp: pageName(pg), name: kindName(k), style: st, id: `${pg}|${k}`, set, go: () => goPage(pg)});
+            const id = `${pg}|${k}`, n = cnt[id];
+            if (pg === BL) { out.push({lvl: 'bloc', grp: T('Ce bloc partout'), name: names()[id] || typeHuman(k), style: st, id, set, n}); return; }
+            if (k.startsWith('i:')) { const [, kind, ...rest] = k.split(':'), [c, key] = splitHere(rest.join(':'));
+                out.push({lvl: 'item', grp: c ? `${pageName(pg)} · ${ctxName(c)}` : pageName(pg), name: names()[id] || `${kindName(kind)} · ${key}`, style: st, id, set, n: 1, go: c ? goCtx(pg, c) : () => goPage(pg)}); }
+            else out.push({lvl: 'page', grp: pageName(pg), name: kindName(k), style: st, id, set, n, go: () => goPage(pg)});
         }));
-        localOthers().forEach(o => out.push({lvl: 'item', grp: lsLabel(o.ls), name: o.path.filter(x => x !== 'cadres' && x !== 'cadre').join(' › ') || T('Cadre'), style: o.style, id: `ls:${o.ls}:${o.path.join('.')}`, go: lsGo(o.ls),
-            set: s2 => { lsEdit(o.ls, o.path, (obj, k) => { if (!s2 || K.isEmpty(s2)) delete obj[k]; else obj[k] = K.clean(s2); }); A().refreshScreen?.(); }}));
-        (server || []).forEach(g => g.items.forEach(it => out.push({lvl: 'item', grp: `${g.kind === 'fiche' ? '📒' : '🕵️'} ${g.title}`, name: it.name, style: it.style, id: `sv:${g.kind}:${g.id}:${it.key}`,
+        // gardés ailleurs ici : « tous les blocs » = la page ; une fiche à part (…-12) = seulement ici ; sinon le bloc partout
+        localOthers().forEach(o => { const last = o.path[o.path.length - 1], lvl = last === '__all' ? 'page' : /-\d+$/.test(o.ls) ? 'item' : 'bloc';
+            out.push({lvl, grp: lsLabel(o.ls), name: last === '__all' ? T('Tous les blocs') : o.path.filter(x => x !== 'cadres' && x !== 'cadre').join(' › ') || T('Cadre'), style: o.style, id: `ls:${o.ls}:${o.path.join('.')}`, go: lsGo(o.ls), n: lvl === 'item' ? 1 : undefined,
+                set: s2 => { lsEdit(o.ls, o.path, (obj, k) => { if (!s2 || K.isEmpty(s2)) delete obj[k]; else obj[k] = K.clean(s2); }); A().refreshScreen?.(); }}); });
+        // gardés avec les fiches et les enquêtes (api cadres_overview) : « tous les blocs » de cette fiche = sa page ; un bloc = seulement ici
+        (server || []).forEach(g => g.items.forEach(it => out.push({lvl: it.key === '__all' ? 'page' : 'item', grp: `${g.kind === 'fiche' ? '📒' : '🕵️'} ${g.title}`, name: it.name, style: it.style, id: `sv:${g.kind}:${g.id}:${it.key}`, n: it.key === '__all' ? undefined : 1,
             go: () => { const st = A().state || {}; if (g.kind === 'fiche') { st.ficheId = g.id; A().setModule?.('fiches'); } else { Object.assign(st, {enquetesTab: 'enquetes', currentInvestigationId: g.id, investigationFolderId: 0}); A().setModule?.('enquetes'); } },
             set: async s2 => { await serverPut(g, it.key, s2); it.style = s2 && !K.isEmpty(s2) ? K.clean(s2) : null; if (!it.style) g.items = g.items.filter(x => x !== it); }})));
         return out;
     }
+    const LVLS = [['item', 'Seulement ici', 'Aucun cadre n’a de règle à lui seul.', 'Enlever toutes les règles « seulement ici »'],
+        ['bloc', 'Ce bloc partout', 'Aucune règle de bloc.', 'Enlever toutes les règles de blocs'],
+        ['page', 'Toute la page', 'Aucune page n’a ses propres cadres : elles suivent la règle générale.', 'Enlever toutes les règles de pages'],
+        ['app', 'La règle générale', '', 'Remettre la règle générale par défaut']];
     let ovQ = '';
     function drawOverview(box) {
         const K = C(); if (!K || !box) return;
         const all = entries(), q = ovQ.trim().toLocaleLowerCase('fr'), noEdit = ro();
         const show = all.filter(e => !q || `${e.grp} ${e.name} ${K.label(e.style)}`.toLocaleLowerCase('fr').includes(q));
-        const n = lvl => all.filter(e => e.lvl === lvl && (lvl !== 'app' || !K.isEmpty(e.style))).length;
+        const n = lvl => all.filter(e => e.lvl === lvl && !K.isEmpty(e.style)).length;
         const sw = st => { const a = K.attrs(st); return `<span class="cadres-all-sw ${esc(a.cls)}" style="${esc(a.css)}" aria-hidden="true"></span>`; };
-        const row = e => `<div class="cadres-app-row" data-ca-row="${esc(e.id)}"><b>${sw(e.style)}${esc(e.name)}</b><span class="muted">${esc(K.isEmpty(e.style) ? (e.lvl === 'app' ? T('Comme avant') : T('Comme la règle générale')) : K.label(e.style))}</span><span class="cadres-all-acts">${noEdit ? '' : `<button type="button" class="button small secondary" data-ca-edit>✏️ ${esc(T('Modifier'))}</button>${K.isEmpty(e.style) ? '' : `<button type="button" class="button small secondary" data-ca-drop>↺ ${esc(T('Enlever'))}</button>`}`}${e.go ? `<button type="button" class="button small secondary" data-ca-go>↗ ${esc(T('Aller'))}</button>` : ''}</span></div>`;
+        const many = e => (e.n == null ? '' : `<small class="cadres-all-n">${esc(e.n > 1 ? T('{n} cadres', {n: e.n}) : T('{n} cadre', {n: e.n}))}</small>`);
+        const row = e => `<div class="cadres-app-row" data-ca-row="${esc(e.id)}"><b>${sw(e.style)}${esc(e.name)}</b><span class="muted">${esc(K.isEmpty(e.style) ? (e.lvl === 'app' ? T('Comme avant') : T('Comme la règle générale')) : K.label(e.style))}${many(e)}</span><span class="cadres-all-acts">${noEdit ? '' : `<button type="button" class="button small secondary" data-ca-edit>✏️ ${esc(T('Modifier'))}</button>${K.isEmpty(e.style) ? '' : `<button type="button" class="button small secondary" data-ca-drop title="${esc(T('Enlever cette règle : les cadres suivent le niveau du dessus'))}">↺ ${esc(T('Enlever'))}</button>`}`}${e.go ? `<button type="button" class="button small secondary" data-ca-go>↗ ${esc(T('Aller'))}</button>` : ''}</span></div>`;
         const grpBtn = (lvl, g) => (lvl === 'item' && !noEdit && all.some(e => e.lvl === 'item' && e.grp === g) ? ` <button type="button" class="link-button cadres-all-grpdrop" data-ca-dropgrp="${esc(g)}">${esc(T('Enlever les exceptions de cette page'))}</button>` : '');
-        const dropAll = (lvl, label) => (noEdit || !n(lvl) ? '' : `<button type="button" class="button small secondary cadres-all-drop" data-ca-droplvl="${lvl}">${esc(T(label))}</button>`);
-        const section = (lvl, title, empty) => { const list = show.filter(e => e.lvl === lvl); const grps = [...new Set(list.map(e => e.grp))];
-            return `<h5 class="cadres-all-h">${esc(T(title))}${lvl === 'page' ? dropAll('page', 'Enlever toutes les règles de page') : lvl === 'item' ? dropAll('item', 'Enlever toutes les exceptions') : ''}</h5>${list.length ? grps.map(g => `${lvl === 'app' ? '' : `<p class="cadres-all-grp">${esc(g)}${grpBtn(lvl, g)}</p>`}<div class="cadres-app-list">${list.filter(e => e.grp === g).map(row).join('')}</div>`).join('') : `<p class="muted cadres-all-empty">${esc(T(empty))}</p>`}`; };
+        const dropAll = (lvl, label) => (noEdit || !n(lvl) ? '' : `<button type="button" class="button small secondary cadres-all-drop" data-ca-droplvl="${lvl}">${esc(T(label))} (${n(lvl)})</button>`);
+        const section = ([lvl, title, empty, drop], i) => { const list = show.filter(e => e.lvl === lvl); const grps = [...new Set(list.map(e => e.grp))];
+            return `<section class="cadres-all-sec" data-ca-sec="${lvl}"><h5 class="cadres-all-h"><span class="cadres-all-rank">${i + 1}</span>${esc(T(title))}${dropAll(lvl, drop)}</h5>${list.length ? grps.map(g => `${lvl === 'app' ? '' : `<p class="cadres-all-grp">${esc(g)}${grpBtn(lvl, g)}</p>`}<div class="cadres-app-list">${list.filter(e => e.grp === g).map(row).join('')}</div>`).join('') : `<p class="muted cadres-all-empty">${esc(T(empty))}</p>`}</section>`; };
         const had = box.querySelector('[data-ca-q]'), focus = had && document.activeElement === had.querySelector('input');
         box.innerHTML = `<div class="cadres-app-head"><h4>🖼 ${esc(T('Tous les cadres'))}</h4>${noEdit ? '' : `<button type="button" class="button small secondary" data-ca-resetall ${all.some(e => !K.isEmpty(e.style)) ? '' : 'disabled'}>${esc(T('Tout remettre comme au départ'))}</button>`}</div>
-            <p class="muted" data-ca-count>${esc(T('Règle générale : {a} · règles de page : {p} · exceptions : {i}', {a: n('app'), p: n('page'), i: n('item')}))}</p>
+            <p class="muted" data-ca-count>${esc(T('Seulement ici : {i} · ce bloc partout : {b} · pages : {p} · règle générale : {a}', {i: n('item'), b: n('bloc'), p: n('page'), a: n('app')}))}</p>
+            <p class="muted cadres-all-order">${esc(T('Ordre : seulement ici › ce bloc partout › la page › la règle générale (sauf si elle est réglée « même ceux-là »).'))}</p>
             <div data-ca-q></div>
-            ${section('app', 'La règle générale', '')}${section('page', 'Les règles des pages', 'Aucune page n’a ses propres cadres : elles suivent la règle générale.')}${section('item', 'Les exceptions', 'Aucune exception.')}`;
+            ${LVLS.map(section).join('')}`;
         const sf = window.LCNDA_UI?.searchField ? window.LCNDA_UI.searchField({placeholder: T('Filtrer les cadres…'), value: ovQ, onInput: v => { ovQ = v; drawOverview(box); }}) : null;
         if (sf) { box.querySelector('[data-ca-q]').appendChild(sf); if (focus) { sf.input.focus(); try { sf.input.setSelectionRange(ovQ.length, ovQ.length); } catch (_) {} } }
         box.__entries = all;
@@ -418,7 +516,7 @@
         const r = b.closest('[data-ca-row]'), ent = r && (box.__entries || []).find(x => x.id === r.dataset.caRow);
         if (b.matches('[data-ca-go]') && ent?.go) { ent.go(); return; }
         if (b.matches('[data-ca-edit]') && ent && ent.lvl === 'app' && C().app?.edit) { C().app.edit(ent.id.slice(4), b, {after: () => refreshAll()}); return; } // la règle générale : le même panneau que « Cadres de l'app » (avec « À qui ? »)
-        if (b.matches('[data-ca-droplvl]')) { const lvl = b.dataset.caDroplvl; await dropMany((box.__entries || []).filter(x => x.lvl === lvl && !C().isEmpty(x.style)), lvl === 'page' ? T('Toutes les règles de page enlevées') : T('Toutes les exceptions enlevées')); return; }
+        if (b.matches('[data-ca-droplvl]')) { const lvl = b.dataset.caDroplvl; await dropMany((box.__entries || []).filter(x => x.lvl === lvl && !C().isEmpty(x.style)), ({page: T('Toutes les règles de page enlevées'), item: T('Toutes les exceptions enlevées'), bloc: T('Toutes les règles de blocs enlevées'), app: T('Règle générale remise par défaut')})[lvl]); return; }
         if (b.matches('[data-ca-dropgrp]')) { const g = b.dataset.caDropgrp; await dropMany((box.__entries || []).filter(x => x.lvl === 'item' && x.grp === g && !C().isEmpty(x.style)), T('Exceptions de « {nm} » enlevées', {nm: g})); return; }
         if (b.matches('[data-ca-edit]') && ent) {
             const before = ent.style;
@@ -459,7 +557,11 @@
     }
     const strip = (st, props) => { const o = {...(st || {})}; props.forEach(k => delete o[k]); return C().clean(o); };
     /** les règles de page et exceptions qui ont un de ces réglages */
-    const touched = props => entries().filter(e => e.lvl !== 'app' && e.set && props.some(k => e.style && k in e.style));
+    const touched = props => entries().filter(e => e.lvl !== 'app' && e.set && props.some(k => e.style && k in e.style)); // (ici, blocs et pages)
+    /** « 1 règle de page, 2 règles de blocs et 3 exceptions » */
+    const partsOf = list => { const c = lvl => list.filter(e => e.lvl === lvl).length, np = c('page'), nb = c('bloc'), ni = c('item');
+        const parts = [np && T(np > 1 ? '{n} règles de page' : '{n} règle de page', {n: np}), nb && T(nb > 1 ? '{n} règles de blocs' : '{n} règle de bloc', {n: nb}), ni && T(ni > 1 ? '{n} exceptions' : '{n} exception', {n: ni})].filter(Boolean);
+        return parts.length > 1 ? T('{a} et {b}', {a: parts.slice(0, -1).join(', '), b: parts[parts.length - 1]}) : parts[0] || ''; };
     const SCOPE_FAMS = ['all', 'card'];
     if (C()?.app) C().app.editHook = ({fam, before, opts}) => {
         if (!SCOPE_FAMS.includes(fam) || ro()) return opts;
@@ -467,8 +569,8 @@
         const props = () => changedProps(before[fam], C().app.read()[fam]);
         const count = pop => {
             const el = pop.querySelector('[data-cadres-scope-n]'); if (!el) return;
-            const list = touched(props()), np = list.filter(e => e.lvl === 'page').length, ni = list.length - np;
-            el.textContent = scope === 'all' ? (list.length ? T('{p} et {i} seront changées', {p: T(np > 1 ? '{n} règles de page' : '{n} règle de page', {n: np}), i: T(ni > 1 ? '{n} exceptions' : '{n} exception', {n: ni})}) : T('Aucune règle de page ni exception n’a ce réglage.'))
+            const list = touched(props());
+            el.textContent = scope === 'all' ? (list.length ? T('{list} seront changées', {list: partsOf(list)}) : T('Aucune règle de page ni exception n’a ce réglage.'))
                 : T('Les règles de page et les exceptions gardent leur propre réglage.');
         };
         opts.extra = () => `<div class="cadre-grp cadres-scope"><h4>${esc(T('À qui ?'))}</h4>${window.LCNDA_UI.segmented({tag: 'div', cls: 'cadre-seg', attrs: 'data-cadres-scope-seg', items: [['free', 'Seulement les cadres sans règle à eux'], ['all', 'Tous les cadres, même ceux qui ont leur règle']].map(([v, l]) => ({on: scope === v, attrs: `data-cadres-scope="${v}"`, html: esc(T(l))}))})}<p class="muted cadres-scope-n" data-cadres-scope-n aria-live="polite"></p></div>`;
@@ -485,8 +587,7 @@
             const after = C().app.read(), snap = snapLocal(), sv = list.filter(x => x.id.startsWith('sv:')).map(x => [x, x.style]);
             for (const x of list) await x.set(strip(x.style, ps));
             refreshAll(); C().app.draw?.();
-            const np = list.filter(e => e.lvl === 'page').length;
-            A().undoToast?.(T('Cadres de l’app changés pour tous les cadres ({p} et {i})', {p: T(np > 1 ? '{n} règles de page' : '{n} règle de page', {n: np}), i: T(list.length - np > 1 ? '{n} exceptions' : '{n} exception', {n: list.length - np})}),
+            A().undoToast?.(T('Cadres de l’app changés pour tous les cadres ({list})', {list: partsOf(list)}),
                 {undo: async () => { putLocal(snap); C().app.write(before); for (const [x, st0] of sv) await x.set(st0); await loadServer(); refreshAll(); C().app.draw?.(); },
                     redo: async () => { C().app.write(after); for (const x of list) await x.set(strip(x.style, ps)); await loadServer(); refreshAll(); C().app.draw?.(); }});
         };

@@ -1843,7 +1843,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-photos-import.js?v=2" defer></script>
 <script src="assets/js/app-apparence.js?v=35" defer></script>
 <script src="assets/js/app-designs.js?v=29" defer></script>
-<script src="assets/js/app-sections.js?v=19" defer></script>
+<script src="assets/js/app-sections.js?v=20" defer></script>
 
 <script src="assets/js/app-premier.js?v=7" defer></script>
 <script src="assets/js/app-visite.js?v=3" defer></script>

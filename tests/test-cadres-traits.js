@@ -122,7 +122,7 @@ const REFUSED = ['<!DOCTYPE svg [<!ENTITY x "y">]><svg viewBox="0 0 36 36"><rect
         await p.evaluate(st => {
             const C = window.LCNDA_EXT.cadres; C.close();
             let box = document.getElementById('tr-box');
-            if (!box) { box = document.createElement('div'); box.id = 'tr-box'; box.style.cssText = 'width:220px;height:90px;margin:20px'; box.textContent = 'Essai'; document.getElementById('workspace').prepend(box); }
+            if (!box) { box = document.createElement('div'); box.id = 'tr-box'; box.style.cssText = 'position:fixed;left:20px;top:90px;width:220px;height:90px;z-index:5;background:var(--card-bg, #fff)'; box.textContent = 'Essai'; document.body.appendChild(box); }
             C.apply(box, st); window.__cur = st;
             C.editor(box, st, s => { window.__cur = s; }, {preview: box, title: 'Essai'});
         }, style);
@@ -233,7 +233,8 @@ const REFUSED = ['<!DOCTYPE svg [<!ENTITY x "y">]><svg viewBox="0 0 36 36"><rect
             assert.deepStrictEqual((await traits()).map(x => x.id), [blankId]);
             await p.click('.cadre-tr-dlg [data-tr-undo]');
             assert.deepStrictEqual((await traits()).map(x => x.id), [blankId, waveId], '↶ remet le trait supprimé');
-            await p.click('.cadre-tr-dlg [data-tr-undo]'); await p.click('.cadre-tr-dlg [data-tr-undo]');
+            for (let i = 0; i < 3; i++) await p.click('.cadre-tr-dlg [data-tr-undo]'); // ↶ la 1re suppression, ↶ la copie, ↶ le nom
+            assert.ok(await p.isDisabled('.cadre-tr-dlg [data-tr-undo]'), 'plus rien à annuler');
             l = await traits(); assert.deepStrictEqual(l.map(x => x.nom), names0, '↶ ↶ : copie retirée, ancien nom'); assert.strictEqual(l.length, 2);
             await shot('traits-liste');
         });

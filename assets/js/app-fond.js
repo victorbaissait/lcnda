@@ -1,11 +1,20 @@
 /* LCNDA — 🧩 Fond des pages (Réglages → Thème et couleurs ; maquette validée docs/design/fond-des-pages.html).
  *
- * Ce qu'on voit derrière les blocs : 15 fonds (petits carreaux = le départ, uni, pointillés, cahier ligné, papier millimétré,
- * grain de papier, toile, dégradé, registre, papier vergé, arbre en filigrane, cartes anciennes, tomettes, halo, ma photo), la taille du motif, son intensité, sa couleur, et les pages concernées.
+ * Ce qu'on voit derrière les blocs : 41 fonds rangés en groupes repliables (▸/▾ ; fermés au départ, sauf celui du fond choisi) :
+ *   Papiers (uni, grain, vergé, kraft, parchemin, papier japonais, lin, toile, marbré, aquarelle, dégradé, halo),
+ *   Lignes et grilles (petits carreaux = le départ, pointillés, carnet à points, cahier ligné, registre, papier à musique,
+ *   millimétré, graphe isométrique, plan d'architecte, rayures tennis), Motifs (tomettes, damier, pois, chevrons, arlequin,
+ *   écailles, vagues japonaises, étoiles, toile de Jouy, rinceaux façon William Morris, dentelle, carreaux de ciment, parquet),
+ *   Images et filigranes (arbre, herbier, cartes anciennes, rose des vents, constellation, ma photo), et « Mes fonds ».
+ * Tous très pâles, de la couleur du motif choisie (en sombre : le motif s'éclaircit tout seul) ; la taille du motif, son intensité, sa couleur, et les pages concernées.
  * Gardé dans 'genealogie-design' avec le reste de Thème et couleurs (champs cachés du formulaire #design-form :
  * bgKind, bgSize, bgInt, bgColor, bgWhere, bgBlur ; « grid » = 'off' pour Uni, comme avant) : il voyage avec les
  * réglages enregistrés et le défaut du site. La photo n'y est pas (trop lourde) : 'genealogie-bg-photo', sur cet
  * ordinateur ; sans elle (autre ordinateur, défaut du site), le fond est uni.
+ * ✏️ Créer mon fond : « Vierge » ou « À partir de… » un fond ; une tuile SVG répétée (taille, couleurs ou currentColor,
+ * opacité plafonnée à 25 %, échelle, rotation, quinconce), dessinée dans un petit éditeur (formes simples, grille, aperçu).
+ * Gardés dans 'genealogie-fonds-perso' (JSON [{id, nom, svg, r: {sc, rot, dec, op}}]) : bgKind = 'perso:<id>'.
+ * Le SVG est assaini par liste blanche (cleanSvg ; même règle côté serveur : lib/fonds_perso.php), 16 Ko au plus.
  * Pose sur <html> : data-lc-bg + --lc-bg-img / --lc-bg-size (designs.css), data-lc-bgoff (pages décochées) ;
  * app.js pose data-page-ouverte (la page ouverte).
  * Priorités (validées) : Accessibilité → Contraste élevé et « Une chose à la fois » mettent un fond uni ; sur une fiche,
@@ -22,7 +31,25 @@
         ['toile', 'Toile', 'tissage léger, album de famille'], ['degrade', 'Dégradé', 'du papier vers la couleur'],
         ['registre', 'Registre', 'lignes et double marge, comme l’état civil'], ['verge', 'Papier vergé', 'fines rayures des vieux papiers'], ['arbre', 'Arbre en filigrane', 'de petites branches, très pâles'],
         ['cartes', 'Cartes anciennes', 'courbes de niveau, esprit voyages'], ['tomettes', 'Tomettes', 'hexagones de la maison de famille'], ['halo', 'Halo', 'bords à peine teintés, vieille photo'],
-        ['photo', 'Ma photo', 'pâle et floutée derrière']];
+        ['photo', 'Ma photo', 'pâle et floutée derrière'],
+        // les fonds en plus (tous très pâles)
+        ['kraft', 'Papier kraft', 'brun chaud, fibres fines'], ['parchemin', 'Parchemin', 'nuages doux, bords un peu dorés'], ['japon', 'Papier japonais', 'longues fibres claires'],
+        ['lin', 'Lin', 'fils croisés, un peu irréguliers'], ['marbre', 'Papier marbré', 'veines légères'], ['aquarelle', 'Aquarelle', 'quelques taches douces'],
+        ['bullet', 'Carnet à points', 'un point tous les 5 mm'], ['musique', 'Papier à musique', 'des portées de cinq lignes'], ['iso', 'Graphe isométrique', 'des triangles, pour dessiner en 3D'],
+        ['plan', 'Plan d’architecte', 'quadrillage bleuté, croix aux coins'], ['tennis', 'Rayures tennis', 'fines rayures espacées'],
+        ['damier', 'Damier', 'cases à peine teintées'], ['pois', 'Pois', 'petits ronds en quinconce'], ['chevrons', 'Chevrons', 'zigzags, point de Hongrie'],
+        ['arlequin', 'Arlequin', 'losanges alternés'], ['ecailles', 'Écailles', 'demi-cercles en rangées'], ['seigaiha', 'Vagues japonaises', 'éventails de vagues (seigaiha)'],
+        ['etoiles', 'Étoiles', 'quelques étincelles discrètes'], ['jouy', 'Toile de Jouy', 'brins fleuris, très pâles'], ['morris', 'Rinceaux', 'feuillages, façon William Morris'],
+        ['dentelle', 'Dentelle', 'rosaces ajourées'], ['ciment', 'Carreaux de ciment', 'fleurs et cercles des vieilles cuisines'], ['parquet', 'Parquet', 'lames décalées'],
+        ['herbier', 'Herbier', 'feuilles séchées en filigrane'], ['boussole', 'Rose des vents', 'une boussole en filigrane'], ['constellation', 'Constellation', 'étoiles reliées par des traits fins']];
+    /** les groupes de la grille (▸/▾) : fermés au départ, sauf celui du fond choisi */
+    const GROUPS = [
+        ['papiers', 'Papiers', ['uni', 'grain', 'verge', 'kraft', 'parchemin', 'japon', 'lin', 'toile', 'marbre', 'aquarelle', 'degrade', 'halo']],
+        ['lignes', 'Lignes et grilles', ['carreaux', 'points', 'bullet', 'ligne', 'registre', 'musique', 'milli', 'iso', 'plan', 'tennis']],
+        ['motifs', 'Motifs', ['tomettes', 'damier', 'pois', 'chevrons', 'arlequin', 'ecailles', 'seigaiha', 'etoiles', 'jouy', 'morris', 'dentelle', 'ciment', 'parquet']],
+        ['images', 'Images et filigranes', ['arbre', 'herbier', 'cartes', 'boussole', 'constellation', 'photo']]];
+    // 🌐 les textes avec des {variables} (le reste de l'écran est traduit tout seul)
+    const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const SIZES = {s: 18, m: 28, l: 44};
     const COLORS = [['avant', '#0066cc', 'Bleu pâle (comme avant)'], ['gris', '#3c3c3c', 'Gris neutre'], ['principale', '', 'Couleur principale (suit l’Apparence)'], ['sepia', '#8b5a2b', 'Sépia'], ['theme', '', 'Les traits de mon thème (✎ Mes thèmes)']];
     const AREAS = [['dash', 'Tableau de bord', ['dashboard']], ['fiche', 'Personnes et fiches', ['personnes']], ['graph', 'Graphiques et arbres', ['graphiques']],
@@ -32,7 +59,7 @@
 
     /** les réglages, nettoyés (valeurs connues seulement : elles vont dans des styles) */
     function read(d = readDesign()) {
-        const kind = d.grid === 'off' ? 'uni' : KINDS.some(k => k[0] === d.bgKind) ? d.bgKind : 'carreaux'; // « grid: off » (Uni, et les anciens réglages) passe devant ; le cadre écrit toujours les deux d'accord
+        const kind = d.grid === 'off' ? 'uni' : KINDS.some(k => k[0] === d.bgKind) || (/^perso:[a-z0-9]{4,24}$/.test(d.bgKind || '') && persoGet(d.bgKind)) ? d.bgKind : 'carreaux'; // « grid: off » (Uni, et les anciens réglages) passe devant ; le cadre écrit toujours les deux d'accord
         const int = Math.round(Number(d.bgInt)); const blur = Math.round(Number(d.bgBlur));
         const where = String(d.bgWhere || '').split(/\s+/).filter(w => AREAS.some(a => a[0] === w));
         return {kind, size: SIZES[d.bgSize] ? d.bgSize : 'm', int: int >= 1 && int <= 10 ? int : 4,
@@ -54,6 +81,7 @@
     function bgOf(F, ctx, kind = F.kind, small = false) {
         const c = rgbOf(F, ctx), z = small ? Math.round(SIZES[F.size] * .7) : SIZES[F.size], a = .035 * F.int / 4; // 4 = comme avant (.035)
         const rgba = (k = 1) => `rgba(${c},${Math.min(1, a * k).toFixed(3)})`;
+        const ink = rgba; // les tuiles SVG (TILES) : la même encre
         switch (kind) {
             case 'carreaux': return {img: `linear-gradient(${rgba()} 1px, transparent 1px), linear-gradient(90deg, ${rgba()} 1px, transparent 1px)`, size: `${z}px ${z}px`};
             case 'points': return {img: `radial-gradient(${rgba(4)} 1.1px, transparent 1.6px)`, size: `${Math.round(z * .6)}px ${Math.round(z * .6)}px`};
@@ -65,16 +93,33 @@
             case 'degrade': return {img: `linear-gradient(180deg, transparent 0%, ${rgba(4)} 100%)`, size: '100% 100%'};
             case 'registre': { const m = small ? 14 : 38, ink = rgba(4); return {img: `linear-gradient(90deg, transparent ${m}px, ${ink} ${m}px, ${ink} ${m + 1}px, transparent ${m + 1}px, transparent ${m + 4}px, ${ink} ${m + 4}px, ${ink} ${m + 5}px, transparent ${m + 5}px), linear-gradient(transparent ${z - 1}px, ${rgba(2.5)} ${z - 1}px)`, size: `100% 100%, 100% ${z}px`}; }
             case 'verge': { const v = Math.max(3, Math.round(z / 9)); return {img: `linear-gradient(90deg, transparent ${z * 3 - 1}px, ${rgba(2.6)} ${z * 3 - 1}px), repeating-linear-gradient(0deg, ${rgba(1.1)} 0 1px, transparent 1px ${v}px)`, size: `${z * 3}px 100%, auto`}; }
-            case 'arbre': { const t = z * 4, st = rgba(4.5);
-                return {img: svgUrl(t, t, `<g fill='none' stroke='${st}' stroke-width='1.2' stroke-linecap='round'><path d='M${t * .25} ${t * .62}V${t * .4}M${t * .25} ${t * .5}L${t * .15} ${t * .42}M${t * .25} ${t * .46}L${t * .34} ${t * .36}M${t * .15} ${t * .42}L${t * .1} ${t * .37}M${t * .34} ${t * .36}L${t * .38} ${t * .3}'/><path d='M${t * .75} ${t * .12}V${t * -.1}M${t * .75} ${t * .02}L${t * .66} ${t * -.05}M${t * .75} ${t * -.02}L${t * .84} ${t * -.1}' transform='translate(0 ${t * .5})'/></g><g fill='${st}'><circle cx='${t * .1}' cy='${t * .36}' r='1.6'/><circle cx='${t * .38}' cy='${t * .29}' r='1.6'/><circle cx='${t * .25}' cy='${t * .39}' r='1.6'/><circle cx='${t * .66}' cy='${t * .44}' r='1.6'/><circle cx='${t * .84}' cy='${t * .4}' r='1.6'/></g>`), size: `${t}px ${t}px`}; }
-            case 'cartes': { const t = z * 6, st = rgba(3.5), d = k => `M0 ${t * k} C${t * .25} ${t * (k - .08)} ${t * .5} ${t * (k + .1)} ${t * .75} ${t * (k - .03)} S${t} ${t * k} ${t} ${t * k}`;
-                return {img: svgUrl(t, t, `<g fill='none' stroke='${st}' stroke-width='1'>${[.12, .3, .48, .66, .84].map(k => `<path d='${d(k)}'/>`).join('')}<ellipse cx='${t * .7}' cy='${t * .38}' rx='${t * .09}' ry='${t * .05}'/><ellipse cx='${t * .7}' cy='${t * .38}' rx='${t * .04}' ry='${t * .022}'/></g>`), size: `${t}px ${t}px`}; }
-            case 'tomettes': { const r = z * .6, w = r * Math.sqrt(3), h = r * 3, st = rgba(3), hx = (cx, cy) => `M${[0, 1, 2, 3, 4, 5].map(i => { const an = Math.PI / 3 * i + Math.PI / 6; return `${(cx + r * Math.cos(an)).toFixed(1)} ${(cy + r * Math.sin(an)).toFixed(1)}`; }).join('L')}Z`;
-                return {img: svgUrl(w, h, `<g fill='none' stroke='${st}' stroke-width='1'><path d='${hx(w / 2, r)}'/><path d='${hx(0, r * 2.5)}'/><path d='${hx(w, r * 2.5)}'/></g>`), size: `${w.toFixed(1)}px ${h}px`}; }
             case 'halo': return {img: `radial-gradient(ellipse at center, transparent 45%, ${rgba(5)} 100%)`, size: '100% 100%'};
             case 'photo': { const url = small ? (photo() || DEMO) : (blurred.url || ''); if (!url) return {img: 'none', size: 'auto'};
                 const veil = `color-mix(in srgb, var(--paper, #fff) ${Math.round(96 - F.int * 6)}%, transparent)`; return {img: `linear-gradient(${veil}, ${veil}), url("${url}")`, size: 'cover', photo: true}; }
-            default: return {img: 'none', size: 'auto'};
+            // ── les papiers en plus ──
+            case 'kraft': { const w = hue(F, ctx, '150,105,55', '255,226,190'), t = `rgba(${w},${Math.min(1, a * 2.6).toFixed(3)})`;
+                return {img: `${noiseUrl(180, '.85', 2, w, a * 7)}, ${noiseUrl(240, '.012 .35', 2, w, a * 5, 7)}, linear-gradient(${t}, ${t})`, size: '180px 180px, 240px 240px, auto'}; }
+            case 'parchemin': { const w = hue(F, ctx, '170,128,64', '255,236,200'), t = `rgba(${w},${Math.min(1, a * 1.4).toFixed(3)})`;
+                return {img: `radial-gradient(ellipse at center, transparent 55%, rgba(${w},${Math.min(1, a * 4).toFixed(3)}) 100%), ${noiseUrl(420, '.009', 3, w, a * 6, 3)}, linear-gradient(${t}, ${t})`, size: '100% 100%, 420px 420px, auto'}; }
+            case 'japon': { const T0 = 240, rnd = prng(11), fib = Array.from({length: 14}, () => { const x = rnd() * T0, y = rnd() * T0, l = 30 + rnd() * 70, d = (rnd() - .5) * 18;
+                    return `M${r1(x)} ${r1(y)}q${r1(l / 2)} ${r1(d)} ${r1(l)} ${r1(d / 3)}`; }).join('');
+                return {img: `${svgUrl(T0, T0, `<path d='${fib}' fill='none' stroke='${ink(3)}' stroke-width='.6' stroke-linecap='round'/>`)}, ${noiseUrl(T0, '.006 .09', 3, c, a * 6, 5)}`, size: `${T0}px ${T0}px, ${T0}px ${T0}px`}; }
+            case 'lin': return {img: `repeating-linear-gradient(0deg, ${rgba(1.3)} 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, ${rgba(1.1)} 0 1px, transparent 1px 4px), ${noiseUrl(200, '.008 .45', 2, c, a * 5, 9)}`, size: 'auto, auto, 200px 200px'};
+            case 'marbre': { const T0 = 360, k = Math.min(1, a * 9), m = ctx.dark ? [1, 1, 1] : c.split(',').map(v => (v / 255).toFixed(3));
+                const f = `<filter id='m' x='0' y='0' width='100%' height='100%'><feTurbulence type='turbulence' baseFrequency='.006 .012' numOctaves='4' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 ${m[0]} 0 0 0 0 ${m[1]} 0 0 0 0 ${m[2]} ${(-k * 4).toFixed(3)} 0 0 0 ${k.toFixed(3)}'/></filter>`;
+                return {img: svgUrl(T0, T0, `${f}<rect width='${T0}' height='${T0}' filter='url(#m)'/>`), size: `${T0}px ${T0}px`}; }
+            case 'aquarelle': { const w = hue(F, ctx, '200,120,130', '255,220,230'), sp = (x, y, r, col, k) => `radial-gradient(circle at ${x}% ${y}%, rgba(${col},${Math.min(1, a * k).toFixed(3)}) 0, rgba(${col},${Math.min(1, a * k * .4).toFixed(3)}) ${r * .6}%, transparent ${r}%)`;
+                return {img: [sp(12, 18, 26, c, 3.2), sp(82, 26, 22, w, 2.6), sp(68, 82, 30, c, 2.4), sp(22, 78, 18, w, 2.2), sp(48, 48, 14, c, 1.4)].join(', '), size: '100% 100%'}; }
+            // ── lignes et grilles en plus ──
+            case 'plan': { const f = Math.max(4, Math.round(z / 2.8)), b = hue(F, ctx, '30,95,200', '170,205,255'), L = k => `rgba(${b},${Math.min(1, a * k).toFixed(3)})`, M = f * 5;
+                return {img: `${svgUrl(M, M, `<path d='M${M / 2 - 3} 0.5h6M0.5 ${M / 2 - 3}v6' stroke='${L(4)}' fill='none'/>`)}, linear-gradient(${L(2.4)} 1px, transparent 1px), linear-gradient(90deg, ${L(2.4)} 1px, transparent 1px), linear-gradient(${L(.9)} 1px, transparent 1px), linear-gradient(90deg, ${L(.9)} 1px, transparent 1px), linear-gradient(${L(1.2)}, ${L(1.2)})`,
+                    size: `${M}px ${M}px, ${M}px ${M}px, ${M}px ${M}px, ${f}px ${f}px, ${f}px ${f}px, auto`}; }
+            case 'tennis': { const s = Math.round(z * 1.1); return {img: `repeating-linear-gradient(90deg, ${rgba(3)} 0 1px, transparent 1px 4px, ${rgba(3)} 4px 5px, transparent 5px ${s}px)`, size: 'auto'}; }
+            default: {
+                if (String(kind).startsWith('perso:')) { const p = persoGet(kind); return p ? persoBg(p, F, ctx, small) : {img: 'none', size: 'auto'}; }
+                const T1 = TILES[kind]; if (!T1) return {img: 'none', size: 'auto'};
+                const t = T1(z, ink); return {img: svgUrl(t.w, t.h, t.b), size: `${r1(t.w)}px ${r1(t.h)}px`};
+            }
         }
     }
     /** un petit dessin SVG répété (arbre, cartes, tomettes) */

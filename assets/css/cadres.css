@@ -117,7 +117,7 @@ body.is-kiosk [data-cadre-block] { display: none !important; }
 .cadre-bsgi:not([hidden]) { display: contents; }
 .cadre-bsgi[hidden] { display: none; }
 .cadre-bsx button.cadre-trait-new i { width: auto; height: 18px; border: 0; font-style: normal; font-size: 15px; line-height: 18px; }
-.cadre-bsx button.cadre-trait-new { background: var(--paper); }
+.cadre-bsx button.cadre-trait-new { border-style: dashed; color: var(--ink); font-weight: 700; }
 /* ✏️ Mes traits : la fenêtre (heritage-cadres-traits.js) */
 dialog.modal.cadre-tr-dlg { width: min(760px, calc(100vw - 16px)); max-width: calc(100vw - 16px); padding: 0; }
 .cadre-tr-dlg .modal-head h2 { font-size: 21px; }

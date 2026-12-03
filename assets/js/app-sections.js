@@ -827,14 +827,10 @@
         });
     });
 
-    /** 🖼 le cadre d'un bloc de la fiche ouverte, depuis n'importe quel ⋯ de ce bloc (heritage-cadres-pages.js) : même réglage que « Cadre d'un bloc ▸ » */
-    const blockAt = el => { const wrap = wrapOf(el), key = el?.closest?.('[data-pblock]')?.dataset.pblock; return wrap && key ? {m: targetModel(wrap), key} : null; };
+    /** 🖼 le cadre qu'un bloc de la fiche ouverte a déjà par le rangement des fiches (« Cadre de tous les blocs », « Cadre d'un bloc ») :
+     *  heritage-cadres-pages.js pose ses règles (ici, ce bloc partout, la page) par-dessus, et le remet quand elles s'en vont */
     const cadreBlock = {
-        has: el => { const b = blockAt(el); return !!(b && b.m.cadres?.[b.key]); },
-        edit: (el, anchor) => { const b = blockAt(el); if (!b || !ext.cadres || RO()) return false; cadreEdit(anchor || el, b.m, b.key, blockLabel(b.key, b.m.kind), {all: true}); return true; },
-        drop: el => { const b = blockAt(el); if (!b || RO() || !b.m.cadres?.[b.key]) return; const lab = blockLabel(b.key, b.m.kind), keys = keysOf(b.m);
-            const fn = () => { const mm = model(b.m.kind, b.m.personId); delete mm.cadres[b.key]; save(mm); };
-            if (A().undoLocalChange) A().undoLocalChange(i18n('Cadre de « {nm} » enlevé', {nm: lab}), keys, fn, afterCadre); else fn(); afterCadre(); },
+        style: el => { const wrap = wrapOf(el), key = el?.closest?.('[data-pblock]')?.dataset.pblock; if (!wrap || !key || !ext.cadres?.merge) return null; const m = targetModel(wrap); return ext.cadres.merge(m.cadres.__all, m.cadres[key]); },
     };
     window.LCNDA_SECTIONS = {cadreBlock, OPT_KEY, FOLD_KEY, TAB_KEY, OPT0, SEC0, STYLES, PLACES, opts, saveOpts, cleanOpts, cleanSections, derive, model, groups, save, renderSheet, revealBlock, showTab, editorHtml, mountEditor, presPanelHtml, sectionsPanelHtml, blocksPanelHtml, previewHtml, refreshLive, slugOf, secFromSlug, applyRoute, arrangeSheetsPage, openArrangeDialog, openSheetsPage, personMenuItems, migratePetLayout, numText, hasException,
         _resetPetLayout: () => { petLayoutDone = false; }, _liveReset: () => { LIVE.pick = {}; LIVE.cache.clear(); }};
