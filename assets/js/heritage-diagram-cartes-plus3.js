@@ -571,7 +571,7 @@
         const order = [...byBase.keys()].sort((a, b) => (a === PAYS_BASE) - (b === PAYS_BASE));
         const key = p => { const id = Number(p.r.plc) || 0; if (id && byPlace.has(id)) return byPlace.get(id);
             const f = fold(p.place), f2 = fold(String(p.place).replace(/\s*\([^)]*\)\s*$/, '')); if (byName.has(f)) return byName.get(f); if (byName.has(f2)) return byName.get(f2);
-            const dm = byBase.get(DEP_BASE); if (dm && p.zone) return dm.get(p.zone) ?? (order.length > 1 ? keyAt(p, true) : null); // le département donné par la base (971 Guadeloupe…)
+            const dm = byBase.get(DEP_BASE); if (dm && p.zone && dm.has(p.zone)) return dm.get(p.zone); // le département donné par la base (971 Guadeloupe…)
             return keyAt(p, true) ?? keyAt(p, false); };
         const keyAt = (p, strict) => { for (const b of order) { const m = byBase.get(b), z = zoneAt(b, p.lon, p.lat); if (z && (!strict || z.strict) && m.has(z.id)) return m.get(z.id); } return null; };
         const groups = (g.groups || []).filter(x => Object.values(grp).includes(x.id));
@@ -714,7 +714,7 @@
     function openGridEditor({api = null, id = ''} = {}) {
         if (typeof document === 'undefined') return null;
         css();
-        const ro = kiosk(), dlg = document.createElement('dialog'); dlg.className = 'modal cq3g-dlg'; dlg.setAttribute('aria-label', i18n('Ma propre grille'));
+        const ro = kiosk(), dlg = document.createElement('dialog'); dlg.className = 'modal cq3g-dlg'; dlg.tabIndex = -1; dlg.setAttribute('aria-label', i18n('Ma propre grille'));
         const blank = () => cleanGrid({id: newId(), name: i18n('Ma grille'), shape: 'square', cells: []});
         let list = readGrids(), cur = (id && list.find(g => g.id === id)) || list[0] || blank(), sel = -1, results = [], linkRes = [], saved = !!list.find(g => g.id === cur.id);
         let multi = new Set(), slot = null, selMode = false, linkOpen = false, undo = [], pendingShove = null;
@@ -753,10 +753,11 @@
         const paintPick = () => { list = readGrids(); $('[data-cq3g-pick]').innerHTML = [...list, ...(saved ? [] : [cur])].map(g => `<option value="${esc(g.id)}"${g.id === cur.id ? ' selected' : ''}>${esc(g.name)}${list.some(x => x.id === g.id) ? '' : ' ' + esc(i18n('(pas encore enregistrée)'))}</option>`).join(''); };
         const occupant = (c, r) => cur.cells.findIndex(x => x.c === c && x.r === r);
         /** ↶ Annuler : l'état d'avant chaque changement (cases, liens, groupes, séparation, place autour) */
-        const snap = () => { undo.push(JSON.stringify({cur, sel, saved})); if (undo.length > 100) undo.shift(); const u = $('[data-cq3g-undo]'); if (u) u.disabled = false; };
+        const snap = () => { undo.push(JSON.stringify({cur, sel, saved, multi: [...multi]})); if (undo.length > 100) undo.shift(); const u = $('[data-cq3g-undo]'); if (u) u.disabled = false; };
         let typing = null; // une saisie (code, nom, couleur) : un seul pas d'annulation
         const snapOnce = el => { if (typing !== el) { snap(); typing = el; } };
-        function doUndo() { if (ro || !undo.length) return; const st = JSON.parse(undo.pop()); cur = st.cur; sel = st.sel < cur.cells.length ? st.sel : -1; saved = st.saved; multi = new Set(sel >= 0 ? [sel] : []); slot = null; typing = null; pendingShove = null; paintAll(); msg(i18n('↶ Annulé.')); }
+        function doUndo() { if (ro || !undo.length) return; const st = JSON.parse(undo.pop()); cur = st.cur; sel = st.sel < cur.cells.length ? st.sel : -1; saved = st.saved; multi = new Set((st.multi || []).filter(i => i < cur.cells.length)); if (!multi.size && sel >= 0) multi.add(sel); slot = null; typing = null; pendingShove = null; paintAll();
+            const f = sel >= 0 ? dlg.querySelector(`[data-cq3g-cell="${sel}"]`) : null; if (f) f.focus(); else if (!dlg.contains(document.activeElement)) dlg.focus(); msg(i18n('↶ Annulé.')); }
         const dims = () => { const mc = Math.max(-1, ...cur.cells.map(x => x.c)), mr = Math.max(-1, ...cur.cells.map(x => x.r)); return [Math.max(cur.cols || Math.max(10, mc + 2), mc + 1, 1), Math.max(cur.rows || Math.max(7, mr + 2), mr + 1, 1)]; };
         const grpOf = id => (cur.groups || []).find(g => g.id === id);
         function paintBoard(focus = false) {
@@ -967,12 +968,16 @@
             if (t.matches('[data-cq3g-sepc]')) { snapOnce(t); cur.sep = {...(cur.sep || {mode: 'line', w: 3}), color: hexColor(t.value) || '#1d1d1f'}; }
         });
         dlg.addEventListener('focusout', () => { typing = null; });
+        // ⌘Z / Ctrl+Z même quand la case touchée a été redessinée (le focus retombe hors de la fenêtre)
+        const onDocKey = e => { if (!dlg.isConnected) { document.removeEventListener('keydown', onDocKey); return; } if (e.defaultPrevented || dlg.contains(e.target)) return;
+            if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && String(e.key).toLowerCase() === 'z' && dlg.open) { e.preventDefault(); doUndo(); } };
+        document.addEventListener('keydown', onDocKey);
         dlg.addEventListener('keydown', e => {
             const inText = e.target.matches?.('input:not([type=color]):not([type=file]),textarea');
             if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && String(e.key).toLowerCase() === 'z' && !inText) { e.preventDefault(); doUndo(); return; }
             const t = e.target.closest?.('[data-cq3g-cell]'); if (!t || ro) return; const i = Number(t.dataset.cq3gCell), x = cur.cells[i]; if (!x) return;
             const d = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key];
-            if (d) { e.preventDefault(); if (multi.has(i) && multi.size > 1) moveSet([...multi], d[0], d[1]); else moveTo(i, x.c + d[0], x.r + d[1]); }
+            if (d) { e.preventDefault(); if (multi.has(i) && multi.size > 1) { sel = i; moveSet([...multi], d[0], d[1]); } else moveTo(i, x.c + d[0], x.r + d[1]); }
             if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeCells(multi.has(i) && multi.size > 1 ? [...multi] : [i]); }
             if (e.key === 'Escape' && multi.size > 1) { e.preventDefault(); pickOne(i); paintBoard(true); }
         });
@@ -981,7 +986,7 @@
         dlg.addEventListener('dragover', e => { const t = e.target.closest?.('[data-cq3g-slot],[data-cq3g-cell]'); if (!t || ro) return; e.preventDefault(); dlg.querySelectorAll('.is-over').forEach(x => x.classList.remove('is-over')); t.classList.add('is-over'); });
         dlg.addEventListener('drop', e => { const t = e.target.closest?.('[data-cq3g-slot],[data-cq3g-cell]'); if (!t || ro) return; e.preventDefault(); const i = Number(e.dataTransfer.getData('text/plain')); if (!Number.isInteger(i) || !cur.cells[i]) return;
             const [c, r] = t.dataset.cq3gSlot ? t.dataset.cq3gSlot.split(',').map(Number) : [cur.cells[Number(t.dataset.cq3gCell)].c, cur.cells[Number(t.dataset.cq3gCell)].r];
-            if (multi.has(i) && multi.size > 1) moveSet([...multi], c - cur.cells[i].c, r - cur.cells[i].r); else moveTo(i, c, r); });
+            if (multi.has(i) && multi.size > 1) { sel = i; moveSet([...multi], c - cur.cells[i].c, r - cur.cells[i].r); } else moveTo(i, c, r); });
         // le rectangle de sélection : à la souris depuis une place vide (ou le fond de la planche) ; au doigt, en « Mode sélection »
         let rect = null;
         dlg.addEventListener('pointerdown', e => {
