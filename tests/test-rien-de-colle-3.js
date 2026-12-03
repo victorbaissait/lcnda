@@ -106,16 +106,18 @@ function detect3(opts) {
     };
     // le rectangle visible : rogné par chaque ancêtre qui coupe ce qui dépasse (entre l'élément et la fenêtre)
     const clipRect = (el, r0) => {
-        const r = {left: r0.left, right: r0.right, top: r0.top, bottom: r0.bottom}; let vClip = false, hClip = false;
+        const r = {left: r0.left, right: r0.right, top: r0.top, bottom: r0.bottom}; let vClip = false, hClip = false, scrollL = false, scrollR = false;
         for (let e = el.parentElement; e && e !== W; e = e.parentElement) {
             const s = cs(e); if (/^(visible)$/.test(s.overflowX) && /^(visible)$/.test(s.overflowY)) continue;
             const er = e.getBoundingClientRect(); const L = er.left + e.clientLeft, T = er.top + e.clientTop, R = L + e.clientWidth, B = T + e.clientHeight;
             if (s.overflowX !== 'visible') { if (r.left < L - 0.5 || r.right > R + 0.5) hClip = true; r.left = Math.max(r.left, L); r.right = Math.min(r.right, R); }
+            // une barre qui défile de côté (la barre de menus d'un éditeur sur un téléphone) : ce qui est près du bord d'où la suite arrive n'est pas collé, il défile
+            if (/(auto|scroll)/.test(s.overflowX) && e.scrollWidth > e.clientWidth + 1) { if (e.scrollLeft > 0.5) scrollL = true; if (e.scrollLeft + e.clientWidth < e.scrollWidth - 1) scrollR = true; }
             if (s.overflowY !== 'visible') { if (r.top < T - 0.5 || r.bottom > B + 0.5) vClip = true; r.top = Math.max(r.top, T); r.bottom = Math.min(r.bottom, B); }
         }
         // la fenêtre elle-même défile de côté (un tableau large) : ce qui passe sous son bord en défilant n'est pas collé
         if (/(auto|scroll)/.test(ws.overflowX) && W.scrollWidth > W.clientWidth + 1 && (r.left < inner.left - 0.5 || r.right > inner.right + 0.5)) { hClip = true; r.left = Math.max(r.left, inner.left); r.right = Math.min(r.right, inner.right); }
-        return {r, vClip, hClip};
+        return {r, vClip, hClip, scrollL, scrollR};
     };
     const out = [], seen = new Set(), gluedEls = new Map();
     const add = (key, o) => { if (seen.has(key)) return; seen.add(key); out.push(o); };
@@ -158,12 +160,14 @@ function detect3(opts) {
     for (const it of items) {
         if (!visible(it.el) || it.el.closest(SKIP) || posOut(it.el) || it.el.tagName === 'LEGEND' || it.el.closest('.modal-head + .h-sticky, [data-glue-ok]')) continue;
         if (it.kind === 'case' && it.el.closest('label')) continue; // la case et son texte : mesurés par le texte
-        const {r, vClip, hClip} = clipRect(it.el, it.r);
+        const {r, vClip, hClip, scrollL, scrollR} = clipRect(it.el, it.r);
         if (r.right - r.left < 1 || r.bottom - r.top < 1) continue;
         if (it.kind !== 'texte' && isBand(it.el)) continue; // le bandeau lui-même
         if (sideOf(it.el) || (it.kind === 'bloc' || it.kind === 'image') && isColumn(it.el)) continue;
         // une image qui remplit sa colonne (la visionneuse : la photo à gauche, les détails à droite) : voulu
         if (it.kind === 'image') { let col = false; for (let e = it.el.parentElement; e && e !== W; e = e.parentElement) if (isColumn(e)) { col = true; break; } if (col) continue; }
+        // la barre d'outils d'une colonne (sur toute sa largeur, sans bord à gauche ni à droite) : un bandeau de la colonne ; son texte reste mesuré
+        if (it.kind === 'bloc' && it.el.parentElement && isColumn(it.el.parentElement) && it.r.width >= it.el.parentElement.getBoundingClientRect().width - 3 && !sideBorder(it.el)) continue;
         const hb = inHeadBar(it.el), band = hb ? null : bandOf(it.el);
         if (hb && !/texte|bouton|champ|onglet/.test(it.kind)) continue;
         // dans un bandeau qui se voit (barre d'onglets, fond de couleur, trait) : seul le texte compte, à 12 px du bord
@@ -172,6 +176,7 @@ function detect3(opts) {
         const bad = [];
         if (opts.pass !== 'bottom') {
             for (const k of 'lr') {
+                if (k === 'l' ? scrollL : scrollR) continue;
                 if (g[k] < -1.5 && !hClip) bad.push(`${k} déborde ${Math.round(g[k])}px`);
                 else if (g[k] < SIDE - 0.5 && !(hClip && g[k] < 0.5)) bad.push(`${k} ${Math.round(g[k] * 10) / 10}px`);
             }

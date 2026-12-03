@@ -54,7 +54,14 @@ function detectNet(opts) {
         for (let i = cand.length - 1; i >= 0; i--) { let m = false; try { m = el.matches(cand[i][0].selectorText); } catch (_) {} if (m) { res = cand[i][1] + ' :: ' + cand[i][0].selectorText.slice(0, 140); break; } }
         window.__netCache.set(key, res); return res;
     };
-    const grey = c => { const m = (String(c).match(/[\d.]+/g) || []).map(Number); if (m.length < 3 || (m.length > 3 && m[3] < .3)) return false; const [r, g, b] = m; return Math.min(r, g, b) >= 150 && Math.max(r, g, b) - Math.min(r, g, b) <= 40 && Math.max(r, g, b) < 250; };
+    // gris : une couleur neutre, ni l'encre de l'app (var(--ink)) ni du blanc ; claire sur fond clair, sombre sur fond sombre
+    const rgbOf = c => (String(c).match(/[\d.]+/g) || []).map(Number);
+    const probe = document.createElement('i'); probe.style.color = 'var(--ink)'; document.body.append(probe); const ink = rgbOf(getComputedStyle(probe).color); probe.remove();
+    const darkTheme = (ink[0] + ink[1] + ink[2]) / 3 > 128;
+    const grey = c => { const m = rgbOf(c); if (m.length < 3 || (m.length > 3 && m[3] < .3)) return false; const [r, g, b] = m;
+        if (Math.max(...[r, g, b].map((v, i) => Math.abs(v - ink[i]))) <= 40) return false; // le trait de l'app
+        if (Math.max(r, g, b) - Math.min(r, g, b) > 40) return false; // une couleur (bleu, orange…) : voulue
+        return darkTheme ? Math.max(r, g, b) >= 40 && Math.max(r, g, b) <= 130 : Math.min(r, g, b) >= 150 && Math.max(r, g, b) < 250; };
     const out = [], seen = new Set();
     for (const root of roots) for (const el of [root, ...root.querySelectorAll('*')]) {
         if (/^(IMG|VIDEO|CANVAS|IFRAME|PROGRESS|METER|OPTION|svg|path|g|circle|rect|line|text|polygon|polyline|ellipse|use|image|foreignObject)$/i.test(el.tagName)) continue;
@@ -123,6 +130,7 @@ if (require.main === module) (async () => {
                 ['succ-liste', '⚖️ les dossiers de succession', () => window.LCNDA_EXT.successoral.openCase(0), '#workspace'],
                 ['succ-dossier', '⚖️ un dossier de succession (Le défunt, Le mandat, Étude de notaire, Échéances)', async I => {
                     const A = window.LCNDA_APP;
+                    if (!window.__netSucc) { const had = await A.api('successoral', {op: 'by_person', person_id: I.louis}).catch(() => null); window.__netSucc = had?.id || had?.result?.id || 0; }
                     if (!window.__netSucc) { const r = await A.api('successoral_write', {}, {method: 'POST', body: {op: 'save', id: 0, deceased_id: I.louis, number: 'D-1', notary_text: 'Me Dupont'}}); window.__netSucc = (r.result || r).id; }
                     window.LCNDA_EXT.successoral.openCase(window.__netSucc);
                 }, '#workspace'],

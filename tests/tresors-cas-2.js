@@ -117,6 +117,7 @@ module.exports = async (t, {page, open, body, pick: exportPick}, assert) => {
         await open('theme-epoque'); await page.check('[data-era-on]');
         await page.evaluate(() => { const {T} = window.LCNDA_EXT.tresors; return T.tree().then(tr => T.openPerson(tr.people.find(p => T.name(p) === 'Marie DURAND').id)); });
         await page.waitForSelector('#workspace .person-page[data-tr-era]', {timeout: 15000}); assert.equal(await page.$eval('#workspace .person-page', e => e.dataset.trEra), 'sepia');
+        await page.waitForFunction(() => { const b = document.querySelector('#workspace [data-pblock="tresors"]'); if (b) { b.scrollIntoView({block: 'center'}); window.LCNDA_SHEET_LAZY?.show?.(b); } return !!document.querySelector('[data-tr-block] .h-tr-bk'); }, null, {timeout: 30000}); // le bloc lu (la fiche se charge à mesure qu’on la lit : app-fiche-lazy.js)
         await page.waitForSelector('[data-tr-block] .h-tr-bk'); assert.match(await page.textContent('[data-tr-block]'), /Souvenirs des sens[\s\S]*L’odeur de la cire/);
         await page.evaluate(() => localStorage.setItem('lcnda-tr-era', '0'));
     });

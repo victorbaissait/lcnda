@@ -1480,11 +1480,11 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-tresors.js?v=16" defer></script>
 <script src="assets/js/heritage-bunker-moteur.js?v=18" defer></script>
 <script src="assets/js/heritage-bunker.js?v=28" defer></script>
-<script src="assets/js/heritage-tresors-memoire.js?v=13" defer></script>
+<script src="assets/js/heritage-tresors-memoire.js?v=14" defer></script>
 <script src="assets/js/heritage-tresors-decouvrir.js?v=7" defer></script>
 <script src="assets/js/heritage-tresors-jeux.js?v=11" defer></script>
 <script src="assets/js/heritage-tresors-creer.js?v=5" defer></script>
-<script src="assets/js/heritage-tresors-creer2.js?v=1" defer></script>
+<script src="assets/js/heritage-tresors-creer2.js?v=2" defer></script>
 <script src="assets/js/heritage-tresors-lieux.js?v=8" defer></script>
 <script src="assets/js/heritage-tresors-outils.js?v=4" defer></script>
 <script src="assets/js/heritage-tresors-ciel.js?v=8" defer></script>

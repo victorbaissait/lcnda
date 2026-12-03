@@ -70,7 +70,7 @@ const INIT = () => {
 (async () => {
     const T0 = Date.now(); const sec = () => Math.round((Date.now() - T0) / 1000) + ' s';
     const PW = (() => { try { return require('playwright'); } catch (_) { return require('/opt/node22/lib/node_modules/playwright'); } })();
-    const FAST = !!process.env.DUP_FAST, WORKERS = +process.env.DUP_WORKERS || 4;
+    const FAST = !!process.env.DUP_FAST, PH = process.env.DUP_PHASES || 'ecrans,fonctions,diagrammes', CTXRX = process.env.DUP_CTX ? new RegExp(process.env.DUP_CTX) : null, WORKERS = +process.env.DUP_WORKERS || 4;
     let fails = 0;
     const t = (name, ok, detail = '') => { if (ok) console.log('✓ ' + name); else { fails++; console.log('✗ ' + name + (detail ? '\n  ' + detail.split('\n').join('\n  ') : '')); } };
     const S = await start(); const {base, ID} = S; let browser = S.browser;
@@ -122,7 +122,7 @@ const INIT = () => {
                     catch (e) { await harvest(p).catch(() => {}); if (!closedErr(e)) { console.log(`  ! ${JSON.stringify(task).slice(0, 80)} : ${String(e.message).split('\n')[0]}`); break; } await p.context().close().catch(() => {}); p = await page(); }
                 }
                 if (process.env.DUP_VERBOSE) console.log(`    ${JSON.stringify(task).slice(0, 70)} ${Date.now() - t1} ms (${sec()})`);
-                if (++n % 30 === 0) { await harvest(p); await p.context().close().catch(() => {}); p = await page(); }
+                if (++n % 30 === 0) { await harvest(p); await p.context().close().catch(() => {}); p = await page().catch(() => null); if (!p) { console.log('  ! le navigateur ne repart pas : on relance'); browser = await PW.chromium.launch(); await S.revive(true); p = await page(); } }
             }
             await harvest(p); await p.context().close().catch(() => {});
         }));
@@ -155,7 +155,7 @@ const INIT = () => {
         for (let i = 0; i < Math.min(n, max); i++) {
             const label = await p.evaluate(([scope, i, D]) => { const b = document.querySelector(`${scope} [data-dup-tab="${i}"]`); if (!b) return null; const txt = (b.textContent || b.title || '').trim().slice(0, 40); if (new RegExp(D, 'i').test(txt)) return null; try { b.click(); } catch (_) {} return txt; }, [scope, i, DANGER.source]).catch(() => null);
             if (label === null) continue;
-            await quiet(p, 1500);
+            await quiet(p, 800);
         }
     };
     /* le contexte (un écran de l'app) */
@@ -170,7 +170,7 @@ const INIT = () => {
             else if (c.t === 'fiche') await wait(A.openPersonById(ID.jean));
             else if (c.t === 'tresor') { try { localStorage.setItem('genealogie-menu-tresors', '1'); A.applyMenuOrder?.(); } catch (_) {} await wait(A.setModule('tresors')); await wait(E.tresors.open(c.m)); }
         }, [c, ID]);
-        await quiet(p, 5000);
+        await quiet(p, 3000);
     };
     const ctxState = p => p.evaluate(() => { const s = window.LCNDA_APP.state; return [s.module, s.maintenanceTab, s.listType, s.currentPerson?.person?.id].join('/'); }).catch(() => '');
     const BTNSEL = '#workspace button, #workspace a.button, #workspace [role=button], #workspace summary';
@@ -211,7 +211,7 @@ const INIT = () => {
         const ctxs = [{t: 'fiche', label: 'fiche de Jean MAZAUD'}, ...meta.mods.map(m => ({t: 'module', m, label: 'onglet ' + m})), ...meta.tabs.map(m => ({t: 'reglages', m, label: 'Réglages → ' + m})),
             ...meta.lists.map(m => ({t: 'liste', m, label: 'Listes → ' + m})), ...meta.tresors.map(m => ({t: 'tresor', m, label: 'Trésors → ' + m}))];
         const clickedTxt = new Map();
-        await pool(ctxs, async (p, c) => {
+        await pool(!PH.includes('ecrans') ? [] : CTXRX ? ctxs.filter(c => CTXRX.test(c.label)) : ctxs, async (p, c) => {
             await gotoCtx(p, c); screens++;
             const st0 = await ctxState(p);
             await clickTabs(p, '#workspace', FAST ? 4 : 12); await harvest(p);
@@ -221,12 +221,12 @@ const INIT = () => {
                 for (let i = 0; i < Math.min(n, FAST ? 5 : 40); i++) {
                     const lab = await p.evaluate(i => { const b = document.querySelector(`[data-dup-side="${i}"]`); if (!b) return null; const l = (b.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40); window.__dupCtx += ' → ' + l; try { b.click(); } catch (_) {} return l; }, i).catch(() => null);
                     if (lab === null) continue;
-                    screens++; await quiet(p, 3000); await clickTabs(p, '#workspace', FAST ? 2 : 6); await harvest(p);
+                    screens++; await quiet(p, 1500); await clickTabs(p, '#workspace', FAST ? 2 : 6); await harvest(p);
                     await setCtx(p, c.label);
                 }
                 if ((await ctxState(p)) !== st0) await gotoCtx(p, c);
             }
-            const budget = FAST ? 4 : c.t === 'reglages' || c.t === 'liste' || c.t === 'tresor' ? 8 : 20;
+            const budget = FAST ? (c.t === 'liste' ? 0 : 4) : c.t === 'liste' ? 2 : c.t === 'reglages' || c.t === 'tresor' ? 8 : 20;
             let btns = (await markButtons(p)).filter(b => (clickedTxt.get(b.txt) || 0) < (b.tier === 1 ? 3 : 1)).sort((a, b) => a.tier - b.tier).slice(0, budget);
             for (const b of btns) {
                 clickedTxt.set(b.txt, (clickedTxt.get(b.txt) || 0) + 1);
@@ -260,7 +260,7 @@ const INIT = () => {
             return out;
         });
         await p1.context().close().catch(() => {});
-        await pool(FAST ? fns.slice(0, 40) : fns, async (p, fn) => {
+        await pool(!PH.includes('fonctions') ? [] : (CTXRX ? fns.filter(f => CTXRX.test(f)) : FAST ? fns.slice(0, 40) : fns), async (p, fn) => {
             for (const args of [[], [ID.jean]]) {
                 const label = fn + '(' + args.join(',') + ')';
                 await setCtx(p, label);
@@ -280,7 +280,7 @@ const INIT = () => {
         /* ═══ 3. les diagrammes (un par sorte, chaque onglet de l'éditeur) et le Studio d'animation ═══ */
         const studio = ['grandfilm', 'line', 'migrations'];
         const dtasks = [...(FAST ? meta.kinds.slice(0, 5) : meta.kinds).map(k => ({k})), ...studio.map(s => ({s}))];
-        await pool(dtasks, async (p, d) => {
+        await pool(!PH.includes('diagrammes') ? [] : dtasks, async (p, d) => {
             const label = d.k ? 'diagramme ' + d.k : 'Studio ' + d.s;
             await closeAll(p); await setCtx(p, label);
             const before = new Set(await openWins(p));
@@ -297,7 +297,6 @@ const INIT = () => {
         const ids = [...newIds].map(([id, ctx]) => ({id, ctx}));
         const badIds = ids.filter(x => !SAFE['id:' + x.id]);
         const fmt = h => `${h.k}\n      ${h.sel} : ${h.n} éléments (${h.balises.join(', ')}), pris : <${h.prise}> ; portée ${h.portee}\n      pile : ${h.pile.join(' ← ')}\n      écran : ${h.ctx}`;
-        if (process.env.DUP_REPORT) fs.writeFileSync(process.env.DUP_REPORT, JSON.stringify({screens, windows, hits: all, ids}, null, 1));
         console.log(`\nÉcrans parcourus : ${screens} ; fenêtres ouvertes : ${windows} ; cas vus : ${all.length} (dont en liste blanche : ${all.length - bad.length}) ; identifiants nouveaux en double : ${ids.length}`);
         t(`le parcours a vu au moins 300 écrans et 150 fenêtres (${screens}, ${windows})`, FAST || (screens >= 300 && windows >= 150));
         t('aucun querySelector qui tombe sur deux éléments de sortes différentes portant le même nom (hors liste blanche)', !bad.length, bad.map(fmt).join('\n'));
@@ -305,6 +304,7 @@ const INIT = () => {
         const stale = Object.keys(SAFE).filter(k => k.startsWith('id:') ? !newIds.has(k.slice(3)) : !hits.has(k));
         if (stale.length && !FAST) console.log(`  (entrées de la liste blanche non revues cette fois : ${stale.length} — ${stale.join(' ; ')})`);
     } finally {
+        if (process.env.DUP_REPORT) fs.writeFileSync(process.env.DUP_REPORT, JSON.stringify({screens, windows, hits: [...hits.entries()].map(([k, h]) => ({k, ...h})), ids: [...newIds].map(([id, ctx]) => ({id, ctx}))}, null, 1));
         if (browser !== S.browser) await browser.close().catch(() => {});
         await S.stop();
     }

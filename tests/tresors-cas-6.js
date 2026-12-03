@@ -16,6 +16,7 @@ module.exports = async (t, {page, open, body, tmp}, assert) => {
         assert.ok(await page.$('dialog[open] [data-pp-robot] svg')); await page.click('dialog[open] button[type="submit"]'); await page.waitForSelector('.h-tr-pp');
         const b = await body(); assert.match(b, /Paul MARTIN[\s\S]*Délivré à Tulle le 3 mai 1899[\s\S]*pour Paris — travail/); assert.match(b, /168 cm/);
         await page.evaluate(() => { const {T} = window.LCNDA_EXT.tresors; return T.tree().then(tr => T.openPerson(tr.people.find(p => T.name(p) === 'Paul MARTIN').id)); });
+        await page.waitForFunction(() => { const b = document.querySelector('#workspace [data-pblock="passports"]'); if (b) { b.scrollIntoView({block: 'center'}); window.LCNDA_SHEET_LAZY?.show?.(b); } return !!document.querySelector('[data-pp-block] .h-tr-pp'); }, null, {timeout: 30000}); // le bloc lu (la fiche se charge à mesure qu’on la lit : app-fiche-lazy.js)
         await page.waitForSelector('[data-pp-block] .h-tr-pp', {timeout: 15000}); assert.match(await page.textContent('[data-pp-block]'), /aquilin/);
     });
     await t('🛂 import d’un relevé : XML à enregistrements répétés et tableur XML ; Paul MARTIN rapproché (nom et âge)', async () => {

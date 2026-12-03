@@ -1487,10 +1487,23 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .sd-wiz .sd-wroot > form > :not(.modal-head, .modal-actions) { padding-left: 20px; padding-right: 20px; }
 .sd-srcdlg .sd-t { margin-left: 20px; margin-right: 20px; width: calc(100% - 40px); }
 .my-preset-editor .my-preset-grid > :not(.form-grid) { padding-left: 20px; padding-right: 20px; }
-.msr-big > .msr-tabs { margin-left: 20px; margin-right: 20px; }
+.msr-big > .msr-tabs { margin: 12px 20px 8px; }
 .dashboard-reorder-row .order-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
 dialog.cq3g-dlg { padding-top: 12px; padding-bottom: 12px; }
 dialog .cq3g-row > label { gap: 4px; }
+dialog.cq3g-dlg > .cq3g-board { margin-left: 20px; margin-right: 20px; }
+dialog.modal > form > .ui-search, dialog.modal > .ui-search { box-sizing: border-box; width: calc(100% - 40px); margin-left: 20px; margin-right: 20px; }
+dialog.modal > form > .ui-presets, dialog.modal > .ui-presets { margin-left: 20px; margin-right: 20px; padding-left: 0; padding-right: 0; }
+:where(dialog.modal) label > select { min-width: 0; max-width: 100%; }
+dialog .af-examples .link-button, dialog .h-dga-ex .link-button { margin-block: 2px; }
+dialog .tp-cat .tp-own { display: flex; flex-wrap: wrap; gap: 6px; }
+dialog .h-cmp-left label > input[type=range] { margin-inline: 6px; }
+dialog :is(.sv-form, .sv-obs) label:not(.sv-tag, .checkbox-line):has(> :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea), > span > input:not([type=checkbox], [type=radio], [type=hidden])) { display: flex; flex-direction: column; gap: 4px; }
+dialog .sv-form fieldset { min-width: 0; }
+.fe-dlg .modal-body > p { margin: 0; padding: 12px 20px; }
+@media (max-width: 640px) {
+    dialog .online-sheet-check-row { grid-template-columns: minmax(0, 1fr); }
+}
 .modal-body > .person-history-list { padding: 0; }
 .person-history-modal { width: var(--modal-l); }
 .person-history-list { display: grid; gap: 10px; padding: 18px 20px; max-height: 62vh; overflow: auto; }

@@ -63,6 +63,7 @@ module.exports = async (t, {page, open, body, pick: exportPick}, assert) => {
     });
     await t('🌌 le bloc « ciel de sa naissance » sur la fiche', async () => {
         await page.evaluate(() => { const {T} = window.LCNDA_EXT.tresors; return T.tree().then(tr => T.openPerson(tr.people.find(p => T.name(p) === 'Jean MARTIN').id)); });
+        await page.waitForFunction(() => { const b = document.querySelector('#workspace [data-pblock="birth_sky"]'); if (b) { b.scrollIntoView({block: 'center'}); window.LCNDA_SHEET_LAZY?.show?.(b); } return !!document.querySelector('[data-sky-block]'); }, null, {timeout: 30000}); // le bloc lu (la fiche se charge à mesure qu’on la lit : app-fiche-lazy.js)
         await page.waitForSelector('[data-sky-block] [data-sky-txt]:not(:empty)', {timeout: 15000}); assert.match(await page.textContent('[data-sky-block]'), /lune|croissant|quartier/);
     });
 };

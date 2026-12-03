@@ -18,6 +18,7 @@ html.ms-open .cm-win { display: none !important; }
 .cm-head-sp { flex: 1 1 auto; }
 .cm-tabs.segmented { display: inline-flex; grid-template-columns: none; margin: 0; padding: 0; min-width: 0; }
 .cm-tabs.segmented button { min-height: 28px; padding: 0 8px; font-size: 12px; white-space: nowrap; margin: 0 0 0 -1px; border: 1.5px solid var(--cm-line); background: var(--cm-bg); color: var(--cm-ink); cursor: pointer; font-weight: 700; }
+.cm-tabs.segmented button:first-child { margin-left: 0; }
 .cm-tabs.segmented button.is-active, .cm-angle.segmented button.is-active { background: var(--cm-blue); border-color: var(--cm-blue); color: #fff; z-index: 1; }
 .cm-ib { width: 28px; height: 28px; min-width: 28px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1.5px solid transparent; background: transparent; color: var(--cm-ink); cursor: pointer; font-size: 14px; line-height: 1; }
 .cm-ib:hover { background: var(--cm-key-h); border-color: var(--cm-soft); }

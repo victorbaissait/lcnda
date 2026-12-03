@@ -23,7 +23,7 @@ const env = { ...process.env, GENEALOGY_DATA_DIR: tmp, GENEALOGY_MEDIA_DIR: path
 const SHOTS = process.env.TRESORS_SHOTS || '';
 let failed = 0, count = 0;
 const only = process.env.TRESORS_ONLY || '';
-const t = async (name, fn) => { if (only && !name.includes(only) && !/aucune erreur/.test(name)) return; try { await fn(); count++; console.log('✓', name); } catch (e) { failed++; console.error('✗', name, '\n ', e && e.stack || e); } };
+const t = async (name, fn) => { if (only && !new RegExp(only).test(name) && !/aucune erreur/.test(name)) return; try { await fn(); count++; console.log('✓', name); } catch (e) { failed++; console.error('✗', name, '\n ', e && e.stack || e); } };
 
 const SEED = String.raw`
 require 'lib/paths.php';
@@ -86,9 +86,9 @@ echo 'ok';`;
         const open = async key => { await page.evaluate(k => window.LCNDA_EXT.tresors.open(k), key); await page.waitForSelector(`[data-tr-page="${key}"] [data-tr-body] > *`, { timeout: 15000 }); await page.waitForTimeout(500); };
         const body = () => page.$eval('[data-tr-body]', b => b.innerText);
         const shot = async name => { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.png'), fullPage: true }); };
-        const pick = async label => { await page.click('[data-tr-page] .page-header [data-tr-export]'); await page.click(`.ui-actmenu .ui-actmenu-i:has-text("${label}")`); };
+        const pick = async label => { await page.click('[data-tr-page] .page-header [data-tr-export]'); await page.locator('.ui-actmenu .ui-actmenu-i:visible', { hasText: label }).last().click(); };
         /** ⤓ Exporter ▾ → la ligne → le fichier téléchargé (nom, taille, début) */
-        const download = async label => { const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 20000 }).catch(async e => { throw new Error(e.message + ' — ' + await page.evaluate(() => [...document.querySelectorAll('.ui-toast, .toast')].map(x => x.textContent).join(' | '))); }), pick(label)]); const f = await dl.path(); const buf = fs.readFileSync(f); return { name: dl.suggestedFilename(), size: buf.length, png: buf.slice(1, 4).toString() === 'PNG' }; };
+        const download = async label => { const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 20000 }).catch(async e => { throw new Error(e.message + ' — ' + await page.evaluate(() => [...document.querySelectorAll('[class*=toast]')].map(x => x.className + ':' + x.textContent).join(' | ') + ' menus=' + [...document.querySelectorAll('.ui-actmenu')].map(m => m.isConnected + '/' + getComputedStyle(m).display + '/' + m.textContent.slice(0, 80)).join(' ; '))); }), pick(label)]); const f = await dl.path(); const buf = fs.readFileSync(f); return { name: dl.suggestedFilename(), size: buf.length, png: buf.slice(1, 4).toString() === 'PNG' }; };
         const whoSet = async id => { await page.evaluate(v => { const el = document.querySelector('[data-tr-body] form [name="who"]'); window.LCNDA_PICKER.pickerSet(el, v); el.value = String(v); el.dispatchEvent(new Event('change', { bubbles: true })); }, id); await page.waitForTimeout(900); };
         const ids = await page.evaluate(() => window.LCNDA_EXT.tresors.T.tree(true).then(tr => Object.fromEntries(tr.people.map(p => [p.first + ' ' + p.last, p.id]))));
         /** rien ne dépasse à droite à 390 px */
@@ -192,7 +192,7 @@ echo 'ok';`;
             await page.selectOption('[data-cr-form] [name="mode"]', 'mat'); await page.waitForTimeout(400); assert.match(await body(), /Marie LACOMBE/);
             const f = await download('PNG'); assert.ok(f.png && f.size > 5000, JSON.stringify(f));
             await shot('carnet-route'); await narrow('carnet-route');
-            await page.click('[data-tr-page] [data-cr-map]'); await page.waitForFunction(() => window.LCNDA_APP.state.module === 'carte', null, { timeout: 10000 });
+            await page.evaluate(() => { const d = document.querySelector('[data-tr-page] [data-cr-map]').closest('details'); if (d) d.open = true; }); await page.click('[data-tr-page] [data-cr-map]'); await page.waitForFunction(() => window.LCNDA_APP.state.module === 'carte', null, { timeout: 10000 });
         });
 
         await t('consultation : les trésors se regardent, rien ne s’écrit ni ne part, pas de vivants', async () => {

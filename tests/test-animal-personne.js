@@ -67,13 +67,14 @@ $pdo->exec('UPDATE persons SET is_start=1 WHERE id=' . $I['jean']);
 echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
     if (seed.status !== 0 || !/jean/.test(seed.stdout)) { console.error(seed.stderr || seed.stdout); process.exit(1); }
     const ID = JSON.parse(seed.stdout.trim().split('\n').pop());
-    const port = await new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
-    const base = `http://127.0.0.1:${port}/`;
+    const freePort = () => new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
+    let port = 0, base = '';
     let proc = null;
     const startServer = async () => {
         // un nom de programme à part et « -t » d'abord : un « pkill php » ou « pkill -f 'php -S' » lancé par un autre essai ne coupe pas celui-ci
         let bin = phpPath; try { bin = path.join(tmp, 'lcnda-essai-srv'); if (!fs.existsSync(bin)) fs.symlinkSync(phpPath, bin); } catch (_) { bin = phpPath; }
-        proc = spawn(bin, [...phpRuntimeArgs(phpPath), '-t', root, '-S', `127.0.0.1:${port}`, path.join(root, 'router.php')], { cwd: root, env, stdio: 'ignore' });
+        port = await freePort(); base = `http://127.0.0.1:${port}/`; // un port neuf à chaque (re)lancement : l'ancien peut rester tenu
+        proc = spawn(bin, [...phpRuntimeArgs(phpPath), '-t', root, '-S', `127.0.0.1:${port}`, path.join(root, 'router.php')], { cwd: root, env, stdio: 'ignore', detached: true });
         proc.on('exit', (c, sig) => { if (!done) console.error(`  (le serveur PHP s’est arrêté : ${c ?? sig})`); });
         for (let i = 0; i < 200; i++) { try { await fetch(base + 'api.php?action=kiosk_state'); break; } catch (_) { await sleep(100); } }
     };
@@ -88,9 +89,9 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
     revive = async () => {
         for (let k = 0; ; k++) {
             try {
-                if (proc.exitCode === null && !proc.signalCode) { proc.kill('SIGKILL'); await new Promise(r => proc.once('exit', r)); } // un serveur dont le navigateur a été tué garde des requêtes pendantes : on le relance aussi
+                if (proc.exitCode === null && !proc.signalCode) { try { process.kill(-proc.pid, 'SIGKILL'); } catch (_) { proc.kill('SIGKILL'); } } // un serveur dont le navigateur a été tué garde des requêtes pendantes : on le relance aussi
                 await startServer();
-                if (!browser.isConnected()) { await browser.close().catch(() => {}); browser = await chromium.launch(); p = null; }
+                await browser.close().catch(() => {}); browser = await chromium.launch(); p = null; // un navigateur à moitié tué (ses pages ne répondent plus) : un neuf
                 await boot(lastHash);
                 return;
             } catch (e) { if (k > 8 || !infra(e)) throw e; await sleep(1500); } // tué encore pendant la relance : on recommence
@@ -108,7 +109,7 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
         p.on('dialog', d => d.dismiss().catch(() => {}));
         p.on('crash', () => console.error('  (la page a planté)'));
         await p.goto(base + hash, { timeout: 120000 });
-        await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_PICKER, null, { timeout: 120000 });
+        await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_PICKER, null, { timeout: 120000 }).catch(e => { throw new Error('browser has disconnected (l’app ne démarre pas : ' + e.message.split('\n')[0] + ')'); });
         await p.evaluate(() => { window.LCNDA_SHEET_LAZY_OFF = true; });
     };
     const openPerson = async id => {
@@ -316,7 +317,7 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
     } finally {
         done = true;
         await browser.close().catch(() => {});
-        proc?.kill();
+        try { process.kill(-proc.pid, 'SIGTERM'); } catch (_) { proc?.kill(); }
         fs.rmSync(tmp, { recursive: true, force: true });
     }
     console.log(failed ? `\n${failed} essai(s) en échec` : '\nTout est bon.');

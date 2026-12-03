@@ -28,7 +28,7 @@
 .ct-style summary{cursor:pointer;font-weight:600}
 .ct-style{display:flex;flex-direction:column;gap:6px}
 .ct-mapbox{position:relative;display:flex;flex-direction:column;min-width:0;min-height:420px}
-.ct-mapbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line-color,#d6d6d6)}
+.ct-mapbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 12px;border-bottom:1px solid var(--line-color,#d6d6d6)}
 .ct-mapbar small{flex:1 1 220px}
 .ct-map{flex:1;width:100%;min-height:380px;background:#e3edf6;cursor:grab;touch-action:none;user-select:none}
 .ct-map:active{cursor:grabbing}
