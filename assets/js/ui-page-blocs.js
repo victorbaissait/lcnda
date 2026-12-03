@@ -168,6 +168,8 @@
             const s = stateOf(root), arr = !!root.__pbArr && !lock;
             root.classList.add('pb-flow');
             root.classList.toggle('is-pb-arranging', arr);
+            // ✥ en rangeant, nos ↑ ↓ ne sont pas une liste pour le ⠿ commun (heritage-dnd.js) : il ne touche pas aux blocs
+            if (arr) { root.setAttribute('data-ord-off', ''); root.setAttribute('data-dnd-off', ''); } else if (root.hasAttribute('data-ord-off') && !cfg.ordOff) { root.removeAttribute('data-ord-off'); root.removeAttribute('data-dnd-off'); }
             root.classList.toggle('is-pb-ro', !!lock);
             s.blocks.forEach(b => {
                 const el = b.el, i = s.order.indexOf(b.key), w = s.widthOf(b.key), off = s.isOff(b.key);

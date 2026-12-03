@@ -281,7 +281,12 @@ if (require.main === module) (async () => {
                 ctx.on('page', pp => { if (pp !== p) pp.close().catch(() => {}); });
                 await p.goto(base + '#dashboard'); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP.defaultMaintenanceTabs, null, {timeout: 60000});
                 await settle(p, 6000); p.width = width; return p;
-            } catch (e) { if (k >= 5) throw e; await new Promise(r => setTimeout(r, 1500)); if (!browser.isConnected()) browser = await PW.chromium.launch(); await S.revive(true); }
+            } catch (e) {
+                if (k >= 10) throw e; await new Promise(r => setTimeout(r, 1000 + 500 * k));
+                // le navigateur fermé par un autre essai (ou qui ne répond plus) : on en relance un
+                if (!browser.isConnected() || k === 3) browser = await PW.chromium.launch();
+                await S.revive(true);
+            }
         }
     };
     const quiet = p => settle(p, 3000).catch(() => {});
@@ -439,11 +444,11 @@ if (require.main === module) (async () => {
             t('le détecteur ne voit rien dans une fenêtre bien faite (témoin)', !ok.length, JSON.stringify(ok, null, 1));
             const dbl = await p.evaluate(src => {
                 const d = document.createElement('dialog'); d.className = 'modal'; d.id = 'g3-temoin3';
-                d.innerHTML = '<form method="dialog"><div class="modal-head"><h2>Témoin</h2></div><div class="modal-body"><div class="modal-body"><div class="modal-body"><p>Un texte assez long pour remplir la ligne, assez long pour remplir la ligne, assez long pour remplir la ligne.</p><input style="width:100%"></div></div></div></form>';
+                d.innerHTML = '<form method="dialog"><div class="modal-head"><h2>Témoin</h2></div><div class="modal-body"><div style="padding:16px 30px"><div><p>Un texte assez long pour remplir la ligne, assez long pour remplir la ligne, assez long pour remplir la ligne.</p><input style="width:100%"></div></div></div></form>';
                 document.body.append(d); d.showModal();
                 const a = (0, eval)('(' + src + ')')({win: '#g3-temoin3', pass: 'top'}); d.close(); d.remove(); return a;
             }, detect3.toString());
-            t('le détecteur voit un double padding (témoin : trois .modal-body l’un dans l’autre)', dbl.some(f => f.type === 'double'), JSON.stringify(dbl, null, 1));
+            t('le détecteur voit un double padding (témoin : un corps dans un corps, 50 px de chaque côté)', dbl.some(f => f.type === 'double'), JSON.stringify(dbl, null, 1));
             await p.context().close().catch(() => {});
         }
 
