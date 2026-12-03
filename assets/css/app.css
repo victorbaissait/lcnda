@@ -1472,6 +1472,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 /* le corps d’une fenêtre : la même marge que son en-tête et ses boutons (20 px sur les côtés), jamais collé aux bords ;
    une fenêtre qui veut un corps plein bord le dit elle-même (.fe-dlg .modal-body { padding: 0 }) */
 :where(.modal) > .modal-body, :where(.modal) > form > .modal-body { padding: 16px 20px; }
+/* ce qui est posé directement dans la fenêtre (ou dans son formulaire) sans .modal-body — une phrase d’aide, une rangée de
+   boutons, une grille de choix, des onglets : la même marge de 20 px sur les côtés (test-rien-de-colle-3.js).
+   Sans effet sur ce qui a déjà sa marge (corps, grille de champs, libellé : leur règle l’emporte, celle-ci ne pèse rien),
+   sur l’en-tête et la barre du bas, ni sur un bloc qui contient lui-même un corps (pas de double marge). */
+:where(dialog.modal, dialog.modal > form) > :where(:not(.modal-head, .modal-actions, .modal-body, .h-dialog-body, .form-grid, label, form, input, dialog, script, style, template, img, canvas, video, iframe, svg, hr, .leaflet-container, .maplibregl-map, .ui-form-errors, :has(.modal-head, .modal-actions, .modal-body, .h-dialog-body, > .form-grid)))) { padding-left: 20px; padding-right: 20px; }
+:where(dialog.modal, dialog.modal > form) > :where(.modal-head) + :where(:not(.modal-body, .h-dialog-body, .form-grid, label, input, .leaflet-container, .maplibregl-map, :has(.modal-body, .h-dialog-body, > .form-grid))) { padding-top: 12px; }
 .modal-body > .person-history-list { padding: 0; }
 .person-history-modal { width: var(--modal-l); }
 .person-history-list { display: grid; gap: 10px; padding: 18px 20px; max-height: 62vh; overflow: auto; }

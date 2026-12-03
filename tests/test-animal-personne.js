@@ -34,7 +34,7 @@ if (!phpPath) { console.log('— PHP absent : test sauté'); process.exit(0); }
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (_) { try { ({ chromium } = require('/opt/node22/lib/node_modules/playwright')); } catch (__) { chromium = null; } }
 if (!chromium) { console.log('— Playwright absent : test sauté'); process.exit(0); }
-let failed = 0;
+let failed = 0, done = false;
 const t = async (name, fn) => { try { await fn(); console.log('✓', name); } catch (e) { failed++; console.error('✗', name, '\n ', String(e && e.stack || e).split('\n').slice(0, 8).join('\n  ')); } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -60,6 +60,7 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
     const port = await new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
     const proc = spawn(phpPath, [...phpRuntimeArgs(phpPath), '-S', `127.0.0.1:${port}`, '-t', root, path.join(root, 'router.php')], { cwd: root, env, stdio: 'ignore' });
     const base = `http://127.0.0.1:${port}/`;
+    proc.on('exit', (c, sig) => { if (!done) console.error(`  (le serveur PHP s’est arrêté : ${c ?? sig})`); });
     for (let i = 0; i < 200; i++) { try { await fetch(base + 'api.php?action=kiosk_state'); break; } catch (_) { await sleep(100); } }
     const sql = q => { const r = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', `require 'lib/bootstrap.php'; echo json_encode(db()->query(${JSON.stringify(q)})->fetchAll(PDO::FETCH_ASSOC));`], { cwd: root, encoding: 'utf8', env }); return JSON.parse(r.stdout || '[]'); };
     const kindOf = id => (sql(`SELECT kind FROM persons WHERE id=${Number(id)}`)[0] || {}).kind;
@@ -77,6 +78,7 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
         p = await ctx.newPage();
         p.on('pageerror', e => errs.push(e.message));
         p.on('dialog', d => d.dismiss().catch(() => {}));
+        p.on('crash', () => console.error('  (la page a planté)'));
         await p.goto(base + hash);
         await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_PICKER, null, { timeout: 30000 });
         await p.evaluate(() => { window.LCNDA_SHEET_LAZY_OFF = true; });
@@ -284,6 +286,7 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
             assert.deepEqual(errs, []);
         });
     } finally {
+        done = true;
         await browser.close().catch(() => {});
         proc.kill();
         fs.rmSync(tmp, { recursive: true, force: true });

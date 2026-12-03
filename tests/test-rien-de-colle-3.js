@@ -146,7 +146,11 @@ function detect3(opts) {
     // un fond pleine largeur (bandeau, onglets d'un bord à l'autre, séparateur) : voulu ; ce qu'il y a dedans est mesuré
     const bandOf = el => { for (let e = el; e && e !== W; e = e.parentElement) { const r = e.getBoundingClientRect(); if (r.width >= iw - 3 && fullW(r) && e !== el) return e; } return null; };
     // un panneau latéral sur toute la hauteur (rail d'outils, panneau de droite d'un éditeur) : voulu, comme un bandeau
-    const sideOf = el => { for (let e = el; e && e !== W; e = e.parentElement) { const r = e.getBoundingClientRect(); if (r.height >= (zoneBottom - zoneTop) - 3 && r.top - zoneTop < 1.5 && zoneBottom - r.bottom < 1.5 && (r.left - inner.left < 1.5 || inner.right - r.right < 1.5) && r.width < iw * 0.45 && isFrame(e)) return e; } return null; };
+    const oneSide = r => (r.left - inner.left < 1.5) !== (inner.right - r.right < 1.5);
+    const sideOf = el => { for (let e = el; e && e !== W; e = e.parentElement) { const r = e.getBoundingClientRect(); if (r.height >= (zoneBottom - zoneTop) - 3 && r.top - zoneTop < 1.5 && zoneBottom - r.bottom < 1.5 && oneSide(r) && r.width < iw * 0.45 && isFrame(e)) return e; } return null; };
+    // une colonne d'une mise en page à colonnes (la grille d'images à gauche, l'aperçu à droite) : elle touche le bord, voulu ;
+    // ce qu'il y a dedans est mesuré
+    const isColumn = el => { const pe = el.parentElement; if (!pe || pe === W) return false; const r = el.getBoundingClientRect(), q = pe.getBoundingClientRect(); return oneSide(r) && fullW(q) && Math.abs(r.height - q.height) < 3 && [...pe.children].filter(x => x !== el && x.getBoundingClientRect().width > 0 && Math.min(r.bottom, x.getBoundingClientRect().bottom) - Math.max(r.top, x.getBoundingClientRect().top) > 4).length > 0; };
     const measured = [];
     for (const it of items) {
         if (!visible(it.el) || it.el.closest(SKIP) || posOut(it.el) || it.el.tagName === 'LEGEND' || it.el.closest('.modal-head + .h-sticky, [data-glue-ok]')) continue;
@@ -154,7 +158,7 @@ function detect3(opts) {
         const {r, vClip, hClip} = clipRect(it.el, it.r);
         if (r.right - r.left < 1 || r.bottom - r.top < 1) continue;
         if (it.kind !== 'texte' && fullW(r) && r.right - r.left >= iw - 3) continue; // le bandeau lui-même
-        if (sideOf(it.el)) continue;
+        if (sideOf(it.el) || (it.kind === 'bloc' || it.kind === 'image') && isColumn(it.el)) continue;
         const hb = inHeadBar(it.el), band = hb ? null : bandOf(it.el);
         if (hb && !/texte|bouton|champ|onglet/.test(it.kind)) continue;
         const g = {l: r.left - inner.left, r: inner.right - r.right, t: r.top - zoneTop, b: zoneBottom - r.bottom};
@@ -458,63 +462,70 @@ if (require.main === module) (async () => {
         }
 
         if (ONLY !== 'panneaux') {
-            /* ═══ 1440 px : la découverte ═══ */
-            let p0 = await page(1440);
-            const fns = (await fnList(p0)).slice(0, +process.env.GLUE3_MAXFN || Infinity);
-            const meta = await p0.evaluate(() => ({mods: [...new Set([...document.querySelectorAll('[data-module]')].map(b => b.dataset.module))], tabs: window.LCNDA_APP.defaultMaintenanceTabs.map(t => t[0]), lists: (window.LCNDA_APP.defaultListTypes || []).map(t => t[0])}));
-            await p0.context().close().catch(() => {});
-            await pool(1440, fns, async (p, fn) => {
-                for (const args of [[], [ID.jean]]) {
-                    const before = await winKeys(p);
-                    const err = await callFn(p, fn, args);
-                    const nw = await waitWin(p, before, args.length ? 500 : 800);
-                    for (const w of nw) await record(p, w, {type: 'fn', fn, args});
-                    tried.push({fn, args: args.length, err, opened: nw.length});
-                    await closeAll(p);
-                    if (nw.length || /pas une fonction/.test(err)) break;
-                }
-            });
-            console.log(`  (fonctions essayées : ${fns.length}, fenêtres différentes : ${found.size}, ${sec()})`);
-            let ctxs = [{t: 'fiche'}, ...meta.mods.map(m => ({t: 'module', m})), ...meta.tabs.map(m => ({t: 'reglages', m})), ...meta.lists.map(m => ({t: 'liste', m}))];
-            if (process.env.GLUE3_MAXCTX) ctxs = ctxs.slice(0, +process.env.GLUE3_MAXCTX);
-            const clickedTxt = new Map();
-            await pool(1440, ctxs, async (p, c) => {
-                const budget = FAST ? 6 : c.t === 'reglages' || c.t === 'liste' ? 12 : 30;
-                await gotoCtx(p, c);
-                const st0 = await ctxState(p);
-                let btns = await markButtons(p);
-                btns = btns.filter(b => (clickedTxt.get(b.txt) || 0) < (b.tier === 1 ? 3 : 1)).sort((a, b) => a.tier - b.tier).slice(0, budget);
-                for (const b of btns) {
-                    clickedTxt.set(b.txt, (clickedTxt.get(b.txt) || 0) + 1);
-                    const before = await winKeys(p);
-                    if (!(await clickBtn(p, b))) continue;
-                    const nw = await waitWin(p, before, 700);
-                    for (const w of nw) await record(p, w, {type: 'clic', ctx: c, txt: b.txt, i: b.i});
-                    await closeAll(p);
-                    if ((await ctxState(p)) !== st0) await gotoCtx(p, c);
-                }
-            });
-            console.log(`  (écrans parcourus : ${ctxs.length}, fenêtres différentes : ${found.size}, ${sec()})`);
-            // les fenêtres écrites dans index.php, jamais vues : ouvertes telles quelles
-            const ids = sites.filter(s => s.file === 'index.php' && s.id && !covered.has(siteKey(s))).map(s => s.id);
-            await pool(1440, ids.length ? [ids] : [], async (p, list) => {
-                for (const id of list) {
-                    const before = await winKeys(p);
-                    await runRecipe(p, {type: 'brut', id});
-                    const nw = await waitWin(p, before, 300);
-                    for (const w of nw) await record(p, w, {type: 'brut', id});
-                    await closeAll(p);
-                }
-            });
+            /* ═══ 1440 px : la découverte (ou, avec GLUE3_REPLAY=<rapport>, les fenêtres d'un rapport précédent rejouées) ═══ */
+            const REPLAY = process.env.GLUE3_REPLAY ? JSON.parse(fs.readFileSync(process.env.GLUE3_REPLAY, 'utf8')) : null;
+            let ctxs = [];
+            if (REPLAY) {
+                const want = process.env.GLUE3_SIGS ? new RegExp(process.env.GLUE3_SIGS) : null;
+                for (const f of REPLAY.fenetres) if (want ? want.test(f.sig) : ((f['1440'] || []).length || (f['390'] || []).length)) found.set(f.sig, {sig: f.sig, recipe: f.recette, res: {}, sites: f.sites || []});
+            } else {
+                const p0 = await page(1440);
+                const fns = (await fnList(p0)).slice(0, +process.env.GLUE3_MAXFN || Infinity);
+                const meta = await p0.evaluate(() => ({mods: [...new Set([...document.querySelectorAll('[data-module]')].map(b => b.dataset.module))], tabs: window.LCNDA_APP.defaultMaintenanceTabs.map(t => t[0]), lists: (window.LCNDA_APP.defaultListTypes || []).map(t => t[0])}));
+                await p0.context().close().catch(() => {});
+                await pool(1440, fns, async (p, fn) => {
+                    for (const args of [[], [ID.jean]]) {
+                        const before = await winKeys(p);
+                        const err = await callFn(p, fn, args);
+                        const nw = await waitWin(p, before, args.length ? 500 : 800);
+                        for (const w of nw) await record(p, w, {type: 'fn', fn, args});
+                        tried.push({fn, args: args.length, err, opened: nw.length});
+                        await closeAll(p);
+                        if (nw.length || /pas une fonction/.test(err)) break;
+                    }
+                });
+                console.log(`  (fonctions essayées : ${fns.length}, fenêtres différentes : ${found.size}, ${sec()})`);
+                ctxs = [{t: 'fiche'}, ...meta.mods.map(m => ({t: 'module', m})), ...meta.tabs.map(m => ({t: 'reglages', m})), ...meta.lists.map(m => ({t: 'liste', m}))];
+                if (process.env.GLUE3_MAXCTX) ctxs = ctxs.slice(0, +process.env.GLUE3_MAXCTX);
+                const clickedTxt = new Map();
+                await pool(1440, ctxs, async (p, c) => {
+                    const budget = FAST ? 6 : c.t === 'reglages' || c.t === 'liste' ? 12 : 30;
+                    await gotoCtx(p, c);
+                    const st0 = await ctxState(p);
+                    let btns = await markButtons(p);
+                    btns = btns.filter(b => (clickedTxt.get(b.txt) || 0) < (b.tier === 1 ? 3 : 1)).sort((a, b) => a.tier - b.tier).slice(0, budget);
+                    for (const b of btns) {
+                        clickedTxt.set(b.txt, (clickedTxt.get(b.txt) || 0) + 1);
+                        const before = await winKeys(p);
+                        if (!(await clickBtn(p, b))) continue;
+                        const nw = await waitWin(p, before, 700);
+                        for (const w of nw) await record(p, w, {type: 'clic', ctx: c, txt: b.txt, i: b.i});
+                        await closeAll(p);
+                        if ((await ctxState(p)) !== st0) await gotoCtx(p, c);
+                    }
+                });
+                console.log(`  (écrans parcourus : ${ctxs.length}, fenêtres différentes : ${found.size}, ${sec()})`);
+                // les fenêtres écrites dans index.php, jamais vues : ouvertes telles quelles
+                const ids = sites.filter(s => s.file === 'index.php' && s.id && !covered.has(siteKey(s))).map(s => s.id);
+                await pool(1440, ids.length ? [ids] : [], async (p, list) => {
+                    for (const id of list) {
+                        const before = await winKeys(p);
+                        await runRecipe(p, {type: 'brut', id});
+                        const nw = await waitWin(p, before, 300);
+                        for (const w of nw) await record(p, w, {type: 'brut', id});
+                        await closeAll(p);
+                    }
+                });
 
+            }
             /* ═══ 390 px : les mêmes fenêtres, rouvertes par leur recette ═══ */
-            await pool(390, [...found.values()].filter(f => !f.res[390]), async (p, f) => {
+            for (const width of REPLAY ? [1440, 390] : [390]) await pool(width, [...found.values()].filter(f => !f.res[width]), async (p, f) => {
                 await closeAll(p);
                 const before = f.recipe.type === 'clic' ? null : await winKeys(p);
                 const k = await runRecipe(p, f.recipe);
                 const nw = await waitWin(p, before || k || new Set(), 1500);
                 const w = nw.find(x => x.sig === f.sig) || nw[0];
-                if (w) await record(p, {...w, sig: f.sig}, f.recipe); else f.res[390] = null;
+                if (w) await record(p, {...w, sig: f.sig}, f.recipe); else f.res[width] = null;
                 await closeAll(p);
             });
             console.log(`  (rouvertes à 390 px : ${[...found.values()].filter(f => f.res[390]).length}, ${sec()})`);
@@ -543,7 +554,7 @@ if (require.main === module) (async () => {
             console.log(`Fenêtres différentes ouvertes : ${nWin} (rouvertes à 390 px : ${[...found.values()].filter(f => f.res[390]).length} ; en plein écran, non mesurées : ${full.size}) ; collées : ${bad.length}`);
             console.log(`Non ouvertes : ${report.nonOuvertes.length} (le détail complet : GLUE3_REPORT=<fichier>)${process.env.GLUE3_LIST ? '' : ' ; les 30 premières (GLUE3_LIST=1 pour toutes)'} :`);
             for (const n of report.nonOuvertes.slice(0, process.env.GLUE3_LIST ? Infinity : 30)) console.log(`  · ${n.site}${n.classe ? ' (' + n.classe + ')' : ''}${n.titre ? ' « ' + n.titre + ' »' : ''} — ${n.raison}`);
-            t(`au moins 150 fenêtres différentes ouvertes (${nWin})`, nWin >= 150 || !!process.env.GLUE3_MAXFN);
+            t(`au moins 150 fenêtres différentes ouvertes (${nWin})`, nWin >= 150 || !!process.env.GLUE3_MAXFN || !!process.env.GLUE3_REPLAY);
             const lines = []; for (const f of bad) for (const w of [1440, 390]) for (const l of (f.res[w] || [])) lines.push(`[${f.sig} — ${w} px] ${l}`);
             t(`rien de collé dans les ${nWin} fenêtres, à 1440 et 390 px`, !lines.length, lines.join('\n'));
             if (SHOTS && !avant) fs.writeFileSync(avantFile, JSON.stringify(bad.map(f => f.sig)));
