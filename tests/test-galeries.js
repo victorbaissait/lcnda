@@ -100,10 +100,20 @@ async function browserPart(out) {
             ['Q900302', 'Brumecourt Cabriolet', 'auto', null, null, 'Brumecourt Motors', 'be', 'Brumecourt Cabriolet.svg', '', '', []]],
         imgs: { 'Valombre Torpedo.svg': [svg('#222222', '#cc0000'), 'CC0', 'Photographe fictif', ''], 'Brumecourt Cabriolet.svg': [svg('#336699', '#eeeeee'), 'Public domain', 'Photographe fictif', ''] }, cats: { auto: 2 }, skipped: {} })));
     fs.writeFileSync(path.join(gpDir, 'tv-vehicles_cars.json.gz'), cars);
+    // 🖼 tv-vehicles_other en deux tailles (inventées) : petites (comme avant) et grandes (tv-vehicles_other-grand.json.gz, dans « variants » du sommaire)
+    const otherPack = (taille, color) => zlib.gzipSync(Buffer.from(JSON.stringify({ source: 'essai', licence: 'CC0 + Commons', url: 'https://www.wikidata.org/wiki/Wikidata:Copyright', built: '2026-12-03', family: 'vehicles_other', taille,
+        cols: ['q', 'nom', 'cat', 'de', 'a', 'lieu', 'pays', 'fichier', 'desc', 'iso', 'periodes'],
+        rows: [['Q900401', 'Locomotive Valombre 230', 'train', 1908, 1950, 'Chemins de fer de Valombre', 'fr', 'Valombre 230.svg', 'locomotive inventée', '', []]],
+        imgs: { 'Valombre 230.svg': [svg(color, '#000000'), 'CC0', 'Photographe fictif', ''] }, cats: { train: 1 }, skipped: {}, pad: taille === 'grand' ? 'x'.repeat(4000) : '' })));
+    const other = otherPack('petit', '#aaaaaa'), otherBig = otherPack('grand', '#bbbbbb');
+    fs.writeFileSync(path.join(gpDir, 'tv-vehicles_other.json.gz'), other); fs.writeFileSync(path.join(gpDir, 'tv-vehicles_other-grand.json.gz'), otherBig);
+    out.otherSizes = { petit: other.length, grand: otherBig.length, grandSha: crypto.createHash('sha256').update(otherBig).digest('hex') };
     fs.writeFileSync(path.join(gpDir, 'telech-v-manifest.json'), JSON.stringify({ version: '2026-11-28', packs: { 'tv-vehicles_cars': { name: 'tv-vehicles_cars.json.gz', size: cars.length,
         sha256: crypto.createHash('sha256').update(cars).digest('hex'), built: '2026-12-02', rows: 2, licence: 'CC0 + Commons', source: 'essai' }, 'tv-flags': { name: 'tv-flags.json.gz', size: pack.length,
         sha256: crypto.createHash('sha256').update(pack).digest('hex'), built: '2026-11-28', rows: 4, licence: 'CC0 + Commons', source: 'essai' },
-        'tv-flags_americas': { name: 'tv-flags_americas.json.gz', size: am.length, sha256: crypto.createHash('sha256').update(am).digest('hex'), built: '2026-11-29', rows: 3, licence: 'CC0 + Commons', source: 'essai' } } }));
+        'tv-flags_americas': { name: 'tv-flags_americas.json.gz', size: am.length, sha256: crypto.createHash('sha256').update(am).digest('hex'), built: '2026-11-29', rows: 3, licence: 'CC0 + Commons', source: 'essai' },
+        'tv-vehicles_other': { name: 'tv-vehicles_other.json.gz', size: other.length, sha256: crypto.createHash('sha256').update(other).digest('hex'), built: '2026-12-03', rows: 1, licence: 'CC0 + Commons', source: 'essai',
+            variants: { grand: { name: 'tv-vehicles_other-grand.json.gz', size: otherBig.length, sha256: out.otherSizes.grandSha, built: '2026-12-03', rows: 1, licence: 'CC0 + Commons', source: 'essai' } } } } }));
     const env = { ...process.env, GENEALOGY_DATA_DIR: dir, GENEALOGY_MEDIA_DIR: path.join(dir, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4', GENEALOGY_TEST: '1', LCNDA_TEST_GP_DIR: gpDir };
     const php = code => { const r = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', code], { cwd: appRoot, encoding: 'utf8', env }); if (r.status !== 0) throw new Error(r.stderr || r.stdout); return r.stdout; };
     // une photo : la moitié gauche rouge pur, la droite bleu pur
@@ -248,6 +258,33 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
         await p.waitForSelector(`${G} [data-epg-it]`); await sleep(200);
         out.veAfter = await p.evaluate(g => { const d = document.querySelector(g); return { on: d.querySelector('[data-epg-pk="tv-vehicles_cars"]').textContent, names: [...d.querySelectorAll('.epg-name')].map(b => b.textContent),
             whens: [...d.querySelectorAll('[data-epg-it]')].map(c => c.querySelector('.epg-when')?.textContent || ''), cats: [...d.querySelectorAll('[data-epg-cat]')].map(b => b.textContent.trim()) }; }, G);
+
+        /* 🖼 deux tailles : tv-vehicles_other a des grandes images en ligne → la fenêtre du choix (les deux poids) ; grandes → installé en grand ;
+         *  « ↔ Changer la taille » → petites ; tv-vehicles_cars (sans grandes en ligne) : installé tout de suite, badge « Petites images » */
+        const CH = 'dialog[data-gp-choice="tv-vehicles_other"][open]';
+        const readChoice = () => p.evaluate(s => { const d = document.querySelector(s); return { opts: [...d.querySelectorAll('[data-gp-taille-pick]')].map(b => ({ t: b.dataset.gpTaillePick, on: b.classList.contains('is-active'), txt: b.textContent.trim() })),
+            seg: !!d.querySelector('.segmented'), hint: d.textContent }; }, CH);
+        out.carsBadge = await p.evaluate(async g => { for (let i = 0; i < 40 && document.querySelector(`${g} [data-gp-taille="tv-vehicles_cars"]`)?.hidden !== false; i++) await new Promise(r => setTimeout(r, 50));
+            const el = document.querySelector(`${g} [data-gp-taille="tv-vehicles_cars"]`); return { txt: el?.textContent || '', badge: !!el?.classList.contains('ui-badge'), sw: !!document.querySelector(`${g} [data-gp-switch="tv-vehicles_cars"]`) }; }, G);
+        await p.click(`${G} [data-gp-install="tv-vehicles_other"]`);
+        await p.waitForSelector(CH, { timeout: 15000 });
+        out.ch1 = await readChoice();
+        await p.click(`${CH} [data-gp-taille-pick="grand"]`); await p.click(`${CH} button[type=submit]`);
+        await p.waitForSelector(`${G} [data-epg-pk="tv-vehicles_other"].is-on`, { timeout: 30000 })
+            .catch(async e => { throw new Error(e.message + ' — ' + await p.evaluate(async () => [...document.querySelectorAll('.toast, [class*="toast"]')].map(t => t.textContent).join(' | ') + JSON.stringify(await window.LCNDA_APP.api('gp_dl_info')))); });
+        out.big = await p.evaluate(async g => { for (let i = 0; i < 40 && document.querySelector(`${g} [data-gp-taille="tv-vehicles_other"]`)?.hidden !== false; i++) await new Promise(r => setTimeout(r, 50));
+            const st = await window.LCNDA_APP.api('gp_status'); return { taille: st.packs['tv-vehicles_other']?.taille, carsTaille: st.packs['tv-vehicles_cars']?.taille, size: st.packs['tv-vehicles_other']?.size,
+                badge: document.querySelector(`${g} [data-gp-taille="tv-vehicles_other"]`)?.textContent || '', names: [...document.querySelectorAll(`${g} .epg-name`)].map(b => b.textContent) }; }, G);
+        out.bigFile = crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, 'grands-packs/tv-vehicles_other.json.gz'))).digest('hex');
+        await p.click(`${G} [data-gp-switch="tv-vehicles_other"]`);
+        await p.waitForSelector(CH, { timeout: 15000 });
+        out.ch2 = await readChoice();
+        await p.click(`${CH} button[type=submit]`);
+        await p.waitForFunction(() => window.LCNDA_APP.api('gp_status').then(s => s.packs['tv-vehicles_other']?.taille === 'petit'), null, { timeout: 30000, polling: 300 }).catch(() => {});
+        out.small = await p.evaluate(async () => ({...(await window.LCNDA_APP.api("gp_status")).packs["tv-vehicles_other"], toasts: [...document.querySelectorAll(".toast, [class*=toast]")].map(t => t.textContent).join(" | ")}));
+        out.smallFile = fs.readFileSync(path.join(dir, 'grands-packs/tv-vehicles_other.json.gz')).length;
+        out.badSize = await p.evaluate(() => window.LCNDA_APP.api('gp_dl_start', {}, { method: 'POST', body: { id: 'tv-vehicles_other', taille: 'enorme' } }).then(r => JSON.stringify(r), e => 'refusé : ' + e.message));
+        out.noBig = await p.evaluate(() => window.LCNDA_APP.api('gp_dl_start', {}, { method: 'POST', body: { id: 'tv-vehicles_cars', taille: 'grand' } }).then(r => JSON.stringify(r), e => 'refusé : ' + e.message));
         await p.evaluate(() => document.querySelectorAll('dialog[data-epg]').forEach(d => d.close()));
 
         /* 🚩 les packs des parties du monde : une offre chacun ; installer tv-flags_americas → ses lignes, sans doublon ; continent et pays */
@@ -400,6 +437,43 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
         assert.ok(!fs.readdirSync(path.join(appRoot, 'assets/data')).some(f => /^tv-/.test(f)), 'aucun tv-* livré');
     });
 
+    t('🖼 deux tailles : le fabricant (TV_TAILLE=grand ou --grand → vignettes de 330 px, tv-<famille>-grand.json.gz ; une vignette trop lourde → celle de 120 px) ; scripts/grands-packs.js range les grandes dans « variants » sans rien perdre ; le workflow sait fabriquer les deux', () => {
+        const code = 'import sys,json; sys.path.insert(0, "scripts/telech-v"); import build_galeries as b; ' +
+            'calls = []; b._img = lambda u, a: (calls.append(u), b"\\xff\\xd8" + b"0" * (300 * 1024 if "/330px-" in u else 2000))[1]; b._speed_up = lambda: None; ' +
+            'info = {"mime": "image/jpeg", "size": 5000000, "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/X.jpg", "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/X.jpg/%dpx-X.jpg" % b.THUMB}; ' +
+            'd = b.image_data(info); print(json.dumps({"t": b.TAILLE, "thumb": b.THUMB, "sfx": b.SUFFIX, "svg": b.SVG_MAX, "raster": b.RASTER_MAX, "calls": calls, "len": len(d or "")}))';
+        const run = (env, args = []) => { const r = spawnSync('python3', ['-I', '-c', code, ...args], { cwd: appRoot, encoding: 'utf8', env: { ...process.env, TV_IMAGES: '', TV_TAILLE: '', ...env } }); assert.equal(r.status, 0, r.stderr); return JSON.parse(r.stdout); };
+        const small = run({}), big = run({ TV_TAILLE: 'grand' }), big2 = run({}, ['--grand']);
+        assert.deepEqual([small.t, small.thumb, small.sfx, small.svg, small.raster], ['petit', 120, '', 12 * 1024, 24 * 1024]);
+        assert.deepEqual(small.calls, ['https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/X.jpg/120px-X.jpg']); assert.ok(small.len > 2000);
+        assert.deepEqual([big.t, big.thumb, big.sfx], ['grand', 330, '-grand']); assert.ok(big.svg > small.svg && big.raster > small.raster);
+        // 330 px trop lourde (300 Ko, inventée) : la vignette standard de 120 px à la place (rien d'autre n'est demandé)
+        assert.deepEqual(big.calls, ['https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/X.jpg/330px-X.jpg', 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/X.jpg/120px-X.jpg']); assert.ok(big.len > 2000);
+        assert.equal(big2.t, 'grand');
+        // scripts/grands-packs.js v : les grandes d'abord, puis les petites refaites → la ligne garde « variants » ; et l'inverse
+        const GP = require('../scripts/grands-packs.js');
+        assert.deepEqual(GP.variantOf('v', 'tv-vehicles_cars-grand.json.gz'), { id: 'tv-vehicles_cars', taille: 'grand' }); assert.equal(GP.variantOf('v', 'tv-flags.json.gz'), null); assert.equal(GP.variantOf('k', 'tv-flags-grand.json.gz'), null);
+        assert.equal(GP.isBig('v', 'tv-flags-grand.json.gz', 10), false, 'jamais pris pour un pack à lui seul');
+        const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-gpv-')), src = path.join(tmp, 'src'), outDir = path.join(tmp, 'out'); fs.mkdirSync(src);
+        const pk = (n, taille) => zlib.gzipSync(Buffer.from(JSON.stringify({ built: '2026-12-03', licence: 'CC0', source: 'essai', rows: Array.from({ length: n }, (_, i) => ['Q' + (900500 + i)]), imgs: {}, taille })));
+        const runGp = () => { const r = spawnSync(process.execPath, [path.join(appRoot, 'scripts/grands-packs.js'), 'v', outDir], { encoding: 'utf8', env: { ...process.env, LCNDA_GP_SRC: src } }); assert.equal(r.status, 0, r.stderr); return JSON.parse(fs.readFileSync(path.join(outDir, 'telech-v-manifest.json'), 'utf8')); };
+        fs.writeFileSync(path.join(src, 'tv-arms.json.gz'), pk(2, 'petit')); fs.writeFileSync(path.join(src, 'tv-arms-grand.json.gz'), pk(2, 'grand'));
+        let m = runGp();
+        assert.equal(m.packs['tv-arms'].name, 'tv-arms.json.gz'); assert.equal(m.packs['tv-arms'].variants.grand.name, 'tv-arms-grand.json.gz'); assert.equal(m.packs['tv-arms'].variants.grand.rows, 2);
+        assert.ok(fs.existsSync(path.join(outDir, 'tv-arms-grand.json.gz')) && !fs.existsSync(path.join(src, 'tv-arms-grand.json.gz')));
+        fs.writeFileSync(path.join(src, 'tv-arms.json.gz'), pk(3, 'petit')); m = runGp(); // les petites refaites seules
+        assert.equal(m.packs['tv-arms'].rows, 3); assert.equal(m.packs['tv-arms'].variants.grand.rows, 2);
+        fs.writeFileSync(path.join(src, 'tv-arms-grand.json.gz'), pk(4, 'grand')); m = runGp(); // les grandes refaites seules
+        assert.equal(m.packs['tv-arms'].rows, 3); assert.equal(m.packs['tv-arms'].name, 'tv-arms.json.gz'); assert.equal(m.packs['tv-arms'].variants.grand.rows, 4);
+        fs.rmSync(tmp, { recursive: true, force: true });
+        // le workflow : une entrée « taille » (petites, grandes, les deux), la matrice par taille, le fichier et l'artefact « -grand »
+        const wf = spawnSync('python3', ['-I', '-c', 'import yaml,json; d=yaml.safe_load(open(".github/workflows/telech-v.yml")); g=d["jobs"]["galerie"]; print(json.dumps({"in": d[True]["workflow_dispatch"]["inputs"]["taille"], "m": g["strategy"]["matrix"]["taille"], "steps": json.dumps(g["steps"], ensure_ascii=False), "ua": g["env"]["TL_UA_CONTACT"]}))'], { cwd: appRoot, encoding: 'utf8' });
+        assert.equal(wf.status, 0, wf.stderr);
+        const w = JSON.parse(wf.stdout);
+        assert.deepEqual(w.in.options, ['petites', 'grandes', 'les deux']); assert.equal(w.in.default, 'petites'); assert.deepEqual(w.m, ['petites', 'grandes']);
+        assert.match(w.steps, /TV_TAILLE=grand/); assert.match(w.steps, /tv-\$\{\{ matrix\.famille \}\}\$\{\{ env\.SFX \}\}\.json\.gz/); assert.match(w.ua, /github\.repository/);
+    });
+
     const out = {};
     if (!chromium) results.push(['–', 'navigateur : playwright absent, partie sautée']);
     else {
@@ -494,6 +568,18 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
             assert.match(out.veAfter.on, /Automobiles \(modèles jusqu’en 1990\) · 2 images/);
             assert.deepEqual([...out.veAfter.names].sort(), ['Brumecourt Cabriolet', 'Valombre Torpédo 12 CV']);
             assert.ok(out.veAfter.whens.includes('1925–1931') && out.veAfter.whens.includes(''), out.veAfter.whens.join(','));
+        });
+        b('🖼 deux tailles d’images : la fenêtre du choix (petites / grandes, avec leur poids du sommaire) ; grandes installées (le fichier des grandes, sous le même nom) ; ↔ Changer la taille → petites ; sans grandes en ligne : tout de suite, en petites', () => {
+            assert.deepEqual(out.carsBadge, { txt: 'Petites images', badge: true, sw: true });
+            assert.equal(out.ch1.seg, true); assert.deepEqual(out.ch1.opts.map(o => [o.t, o.on]), [['petit', true], ['grand', false]]);
+            const ko = n => `${Math.max(1, Math.round(n / 1e3))} Ko`;
+            assert.match(out.ch1.opts[0].txt, new RegExp(`^Petites images · ${ko(out.otherSizes.petit)}$`)); assert.match(out.ch1.opts[1].txt, new RegExp(`^Grandes images · ${ko(out.otherSizes.grand)}$`));
+            assert.match(out.ch1.hint, /4 à 5 fois plus lourd/);
+            assert.equal(out.big.taille, 'grand'); assert.equal(out.big.carsTaille, 'petit'); assert.equal(out.big.size, out.otherSizes.grand); assert.equal(out.bigFile, out.otherSizes.grandSha);
+            assert.equal(out.big.badge, 'Grandes images'); assert.ok(out.big.names.includes('Locomotive Valombre 230'), out.big.names.join(','));
+            assert.deepEqual(out.ch2.opts.map(o => [o.t, o.on]), [['petit', true], ['grand', false]]); assert.match(out.ch2.opts[1].txt, /· installé$/);
+            assert.equal(out.small.taille, 'petit', JSON.stringify(out.small)); assert.equal(out.smallFile, out.otherSizes.petit);
+            assert.match(out.badSize, /refusé|error/i); assert.match(out.noBig, /refusé|error|pas encore en ligne/i);
         });
         b('🚩 packs des parties du monde : une offre chacun (« 📦 Installer les drapeaux des Amériques (≈ 54 Mo) »…) ; tv-flags_americas installé → ses lignes, sans doublon, continent et pays ; la frise trouve l’image d’une ancienne version de la France dans ce pack', () => {
             const ids = loadModule().FLAG_PACKS.map(m => m.id);
