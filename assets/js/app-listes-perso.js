@@ -32,7 +32,7 @@
     const post = b => A().api('ulist_write', {}, {method: 'POST', body: b});
     const ws = () => document.getElementById('workspace');
     const KEY = 'perso_new', GROUP = 'Mes listes', PREFIX = 'perso_';
-    const ensureCss = () => { if (document.querySelector('link[href*="listes-perso.css"]')) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/css/listes-perso.css?v=1'; document.head.appendChild(l); };
+    const ensureCss = () => { if (document.querySelector('link[href*="listes-perso.css"]')) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/css/listes-perso.css?v=2'; document.head.appendChild(l); };
     const TYPE_LABELS = () => [['text', T('Texte')], ['enum', T('Catégorie (choix)')], ['number', T('Nombre')], ['date', T('Date')], ['year', T('Année')], ['place', T('Lieu / commune')],
         ['lat', T('Latitude')], ['lon', T('Longitude')], ['url', T('Lien internet')], ['person', T('Personne (nom)')]];
     const LICENCES = ['Licence Ouverte / Etalab', 'CC0', 'CC BY 4.0', 'CC BY-SA 4.0', 'ODbL', 'Domaine public', 'Usage personnel'];

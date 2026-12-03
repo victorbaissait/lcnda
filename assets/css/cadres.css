@@ -4,28 +4,29 @@
  * Les variables (--cadre-bw, --cadre-bc, --cadre-br, --cadre-bs, --cadre-side-t…, --cadre-rc, --cadre-shadow) sont posées sur l'élément lui-même. */
 
 /* ── le style d'un bloc ── */
-.has-cadre-bw { border-width: var(--cadre-bw) !important; border-style: var(--cadre-bs, var(--lc-frame-style, solid)) !important; }
-.has-cadre-bs { border-style: var(--cadre-bs) !important; }
-.has-cadre-bc { border-color: var(--cadre-bc) !important; }
-.has-cadre-br { border-radius: var(--cadre-br) !important; }
-.cadre-shadow-off { box-shadow: none !important; }
-.cadre-shadow-on { box-shadow: var(--shadow-small) !important; }
-.has-cadre-sh { box-shadow: var(--cadre-shadow) !important; }
+/* (:root .has-cadre… : plus fort que les règles d'une page qui ont !important, ex. « .pb-flow .pb-b { margin-top: 0 !important } » ; essai tests/test-cadres-appliques.js) */
+:root .has-cadre.has-cadre-bw { border-width: var(--cadre-bw) !important; border-style: var(--cadre-bs, var(--lc-frame-style, solid)) !important; }
+:root .has-cadre.has-cadre-bs { border-style: var(--cadre-bs) !important; }
+:root .has-cadre.has-cadre-bc { border-color: var(--cadre-bc) !important; }
+:root .has-cadre.has-cadre-br { border-radius: var(--cadre-br) !important; }
+:root .cadre-shadow-off { box-shadow: none !important; }
+:root .cadre-shadow-on { box-shadow: var(--shadow-small) !important; }
+:root .has-cadre.has-cadre-sh { box-shadow: var(--cadre-shadow) !important; }
 /* chaque côté à part (« 3px dashed rouge », calculé par le module) ; chaque coin à part */
-.has-cadre-st { border-top: var(--cadre-side-t) !important; }
-.has-cadre-sr { border-right: var(--cadre-side-r) !important; }
-.has-cadre-sb { border-bottom: var(--cadre-side-b) !important; }
-.has-cadre-sl { border-left: var(--cadre-side-l) !important; }
-.has-cadre-rc { border-radius: var(--cadre-rc) !important; }
+:root .has-cadre.has-cadre-st { border-top: var(--cadre-side-t) !important; }
+:root .has-cadre.has-cadre-sr { border-right: var(--cadre-side-r) !important; }
+:root .has-cadre.has-cadre-sb { border-bottom: var(--cadre-side-b) !important; }
+:root .has-cadre.has-cadre-sl { border-left: var(--cadre-side-l) !important; }
+:root .has-cadre.has-cadre-rc { border-radius: var(--cadre-rc) !important; }
 /* un trait dessiné (vague, perles, frise…) : une image SVG en border-image, sur les 4 côtés ensemble ; 6 px si l'épaisseur n'est pas réglée */
-.has-cadre-bi { border-style: solid !important; border-image: var(--cadre-bi) !important; }
-.has-cadre-bi:not(.has-cadre-bw) { border-width: 6px !important; }
-.cadre-x-photo:not(.has-cadre-sh):not(.cadre-shadow-off):not(.cadre-shadow-on) { box-shadow: 0 2px 10px rgba(0, 0, 0, .35) !important; }
+:root .has-cadre.has-cadre-bi { border-style: solid !important; border-image: var(--cadre-bi) !important; }
+:root .has-cadre.has-cadre-bi:not(.has-cadre-bw) { border-width: 6px !important; }
+:root .cadre-x-photo:not(.has-cadre-sh):not(.cadre-shadow-off):not(.cadre-shadow-on) { box-shadow: 0 2px 10px rgba(0, 0, 0, .35) !important; }
 /* l'espace dedans (padding) et autour (margin) */
-.has-cadre-pd { padding: var(--cadre-pd) !important; }
-.has-cadre-mg { margin: var(--cadre-mg) !important; }
+:root .has-cadre.has-cadre-pd { padding: var(--cadre-pd) !important; }
+:root .has-cadre.has-cadre-mg { margin: var(--cadre-mg) !important; }
 /* un trait visible autour d'un contenu collé au bord : un peu d'espace dedans, tout seul (heritage-cadres.js, glued()) */
-.cadre-pad-auto:not(.has-cadre-pd) { padding: calc(12px * var(--lc-sp, 1)) !important; }
+:root .cadre-pad-auto:not(.has-cadre-pd) { padding: calc(12px * var(--lc-sp, 1)) !important; }
 /* l'en-tête du bloc (barre grise sous le titre) suit le trait */
 .has-cadre-bw > .card-head, .has-cadre-bw > .cadre-head, .has-cadre-bw > header { border-bottom-width: var(--cadre-bw) !important; border-bottom-style: var(--cadre-bs, solid) !important; }
 .has-cadre-bs > .card-head, .has-cadre-bs > .cadre-head, .has-cadre-bs > header { border-bottom-style: var(--cadre-bs) !important; }

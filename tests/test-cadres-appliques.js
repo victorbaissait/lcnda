@@ -5,6 +5,7 @@
  *  2. la matrice, sur quelques pages (Trésors, Paniers, un dossier de succession, la fiche d'une personne, une liste, une page
  *     des Réglages) : chaque réglage seul (épaisseur, couleur, coins, ombre, tirets, espace dedans, espace autour), les autres
  *     « Par défaut » × chaque portée (« Seulement ici », « Ce bloc partout », « Toute la page », « Tous les cadres de l'app ») ;
+ *  2 bis. Paniers, Documents, Graphiques : le trait séparateur des panneaux côte à côte touche le cadre ; rien ne colle ailleurs ;
  *  3. toutes les pages qui ont « 🖼 Cadres… » : le réglage complet (8 px, rouge, coins 14 px, tirets, ombre) × les 4 portées.
  * Un cadre visible qui ne change pas fait échouer l'essai (la page, la portée, le réglage, le cadre).
  * Base de tests/prendre-depuis-seed.js (noms inventés MAZAUD, LACOMBE, DURAND).
@@ -149,6 +150,54 @@ const SCOPE_FR = {here: 'Seulement ici', type: 'Ce bloc partout', page: 'Toute l
         }
         console.log(`  ${sum.pages} pages, ${sum.frames} cadres, ${sum.checked} mesures`);
         assert.deepStrictEqual(bad.slice(0, 40), [], `${bad.length} cadres ne suivent pas la règle`);
+    });
+    /* ── 2 bis. les blocs à panneaux côte à côte (Paniers, Documents, Graphiques) : avec un trait réglé sur la page, le trait
+     *    séparateur (colonne des dossiers | contenu) touche le bord intérieur du cadre en haut et en bas ; ailleurs, l'espace
+     *    dedans automatique reste là où un texte collerait au trait (rien ne colle) */
+    const panes = () => p.evaluate(async () => {
+        const cp = window.LCNDA_EXT.cadresPages, w = document.getElementById('workspace');
+        const tab = cp.read(); tab[cp.pageId()] = {all: {bw: 5}}; cp.write(tab); cp.markFrames(w, true); cp.paint();
+        for (let i = 0; i < 4; i++) await new Promise(r => requestAnimationFrame(r));
+        await new Promise(r => setTimeout(r, 200));
+        const desc = el => `${el.tagName.toLowerCase()}.${[...el.classList].filter(c => !/^(has-|cadre-)/.test(c)).slice(0, 2).join('.')}`;
+        const out = {split: 0, glue: 0, bad: []};
+        [...w.querySelectorAll('[data-cadre-pg]')].filter(el => el.getClientRects().length && !el.closest('.page-header')).forEach(el => {
+            const cs = getComputedStyle(el), r = el.getBoundingClientRect(), bt = el.clientTop, bb = parseFloat(cs.borderBottomWidth) || 0, ih = r.height - bt - bb;
+            const side = /grid|flex/.test(cs.display) && el.children.length >= 2 ? [...el.children].filter(c => { const q = c.getBoundingClientRect(); return q.width && ih > 0 && q.height >= ih * .9; }) : [];
+            if (side.length >= 2) {
+                out.split++;
+                side.forEach(c => { const q = c.getBoundingClientRect();
+                    if (q.top - (r.top + bt) > 1 || (r.bottom - bb) - q.bottom > 1) out.bad.push(`${desc(el)} › ${desc(c)} : ${Math.round(q.top - (r.top + bt))} px en haut, ${Math.round((r.bottom - bb) - q.bottom)} px en bas`); });
+                return;
+            }
+            // rien ne colle : le premier texte visible est à 4 px au moins du trait de gauche et 2 px du trait du haut
+            const L = r.left + el.clientLeft, T = r.top + bt, rg = document.createRange(), tw = document.createTreeWalker(el, 4); let n, k = 0;
+            while ((n = tw.nextNode()) && k < 25) {
+                if (!n.textContent.trim() || n.parentElement?.closest('.cadre-btn, [data-cadre-block]')) continue;
+                const pe = n.parentElement; if (pe && (pe.closest('[data-cadre-pg]') !== el)) continue; // (le texte d'un cadre dedans : son affaire)
+                k++; rg.selectNodeContents(n); const q = rg.getBoundingClientRect(); if (!q.width) continue;
+                out.glue++;
+                if (q.left - L < 3.5 || q.top - T < 1.5) out.bad.push(`${desc(el)} : le texte « ${n.textContent.trim().slice(0, 20)} » colle au trait (${Math.round(q.left - L)} px, ${Math.round(q.top - T)} px)`);
+                break;
+            }
+        });
+        localStorage.removeItem('genealogie-cadres-pages'); cp.paint();
+        return out;
+    });
+    await t('🧺 📄 📈 panneaux côte à côte : le trait séparateur touche le cadre en haut et en bas ; ailleurs, aucun texte ne colle au trait', async () => {
+        const bad = [], seen = {};
+        for (const tg of ['module:paniers', 'module:documents', 'module:graphiques']) {
+            for (let k = 0; ; k++) {
+                try {
+                    if (!p || p.isClosed()) await prepare();
+                    await closeAll(); await Promise.race([openT(tg), sleep(8000)]); await sleep(1200);
+                    const r = await panes(); seen[tg] = r; r.bad.forEach(x => bad.push(`${tg} · ${x}`)); break;
+                } catch (e) { if (dead(e) && k < 3) { await prepare(); continue; } throw e; }
+            }
+        }
+        console.log('  ' + Object.entries(seen).map(([k, r]) => `${k} : ${r.split} bloc(s) à panneaux, ${r.glue} cadre(s) au texte vérifié`).join(' ; '));
+        assert.ok(seen['module:paniers']?.split >= 1, 'Paniers : le bloc à panneaux (.pn-bd) est un cadre de la page');
+        assert.deepStrictEqual(bad, []);
     });
     /* ── 3. toutes les pages qui ont « 🖼 Cadres… » ── */
     await t('toutes les pages qui ont « 🖼 Cadres… » : 8 px, rouge, coins 14 px, tirets, ombre × 4 portées, mesurés', async () => {

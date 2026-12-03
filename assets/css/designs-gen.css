@@ -588,6 +588,9 @@
 :root[data-lc-density] .modal-actions{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .modal-actions{padding:calc(15px * var(--lc-sp)) calc(20px * var(--lc-sp)) calc(20px * var(--lc-sp))}
 :root[data-lc-density] :where(.modal) > .modal-body,:root[data-lc-density] :where(.modal) > form > .modal-body{padding:calc(16px * var(--lc-sp)) calc(20px * var(--lc-sp))}
+:root[data-lc-density] :where(dialog.modal, dialog.modal > form) > :where(:not(.modal-head,:root[data-lc-density] .modal-actions,:root[data-lc-density] .modal-body,:root[data-lc-density] .h-dialog-body,:root[data-lc-density] .form-grid,:root[data-lc-density] label,:root[data-lc-density] form,:root[data-lc-density] input,:root[data-lc-density] dialog,:root[data-lc-density] script,:root[data-lc-density] style,:root[data-lc-density] template,:root[data-lc-density] img,:root[data-lc-density] video,:root[data-lc-density] iframe,:root[data-lc-density] hr,:root[data-lc-density] .ui-form-errors,:root[data-lc-density] :has(.modal-head, .modal-actions, .modal-body, .h-dialog-body, > .form-grid)))){padding-left:calc(20px * var(--lc-sp))}
+:root[data-lc-density] :where(dialog.modal, dialog.modal > form) > :where(:not(.modal-head,:root[data-lc-density] .modal-actions,:root[data-lc-density] .modal-body,:root[data-lc-density] .h-dialog-body,:root[data-lc-density] .form-grid,:root[data-lc-density] label,:root[data-lc-density] form,:root[data-lc-density] input,:root[data-lc-density] dialog,:root[data-lc-density] script,:root[data-lc-density] style,:root[data-lc-density] template,:root[data-lc-density] img,:root[data-lc-density] video,:root[data-lc-density] iframe,:root[data-lc-density] hr,:root[data-lc-density] .ui-form-errors,:root[data-lc-density] :has(.modal-head, .modal-actions, .modal-body, .h-dialog-body, > .form-grid)))){padding-right:calc(20px * var(--lc-sp))}
+:root[data-lc-density] :where(dialog.modal, dialog.modal > form) > :where(.modal-head) + :where(:not(.modal-body,:root[data-lc-density] .h-dialog-body,:root[data-lc-density] .form-grid,:root[data-lc-density] label,:root[data-lc-density] input,:root[data-lc-density] :has(.modal-body, .h-dialog-body, > .form-grid))){padding-top:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .person-history-list{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .person-history-list{padding:calc(18px * var(--lc-sp)) calc(20px * var(--lc-sp))}
 :root[data-lc-density] .person-history-row{gap:calc(14px * var(--lc-sp))}
@@ -1017,6 +1020,7 @@
 :root[data-lc-density] .event-witnesses{gap:calc(4px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .event-witnesses-names{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] #event-work-fields{padding:calc(12px * var(--lc-sp)) calc(14px * var(--lc-sp))}
+:root #event-work-fields:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .work-fields-list{gap:calc(4px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .witness-events-separator{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .witness-events-separator{padding-top:calc(10px * var(--lc-sp))}
@@ -1185,6 +1189,8 @@
 :root .person-investigation-card:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
 :root .person-investigation-card:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
 :root[data-lc-density] .person-investigation-card .investigation-person-link{padding:calc(12px * var(--lc-sp)) calc(14px * var(--lc-sp))}
+:root .media-upload-buttons .button:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .investigation-item.inv-item-framed:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .person-suggestions{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .person-suggestions{margin-top:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .person-suggestion-chip{padding:calc(4px * var(--lc-sp)) calc(10px * var(--lc-sp))}
@@ -1462,14 +1468,24 @@
 :root[data-lc-density] .web-search-links{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .web-search-custom-list,:root[data-lc-density] .person-exception-list{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .web-search-custom-row,:root[data-lc-density] .person-exception-row{gap:calc(6px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .battue-registers:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .date-estimates:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .implexe-summary div:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .quick-search:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .quick-search input:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .web-search-tool-from .autocomplete-list:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .screen-tool:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .collection-card:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .collection-person-list:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .collection-media-item:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .collection-media-item button:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .fair-card:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .progress-chart{gap:calc(4px * var(--lc-sp))}
+:root .lineage-more:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .merge-row:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .date-hints:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .date-hints button:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .choose-list-item:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .dashboard-reorder-row:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .card-head{row-gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .enquetes-tab-toggle .enquetes-tab-btn{gap:calc(2px * var(--lc-sp))}
@@ -1541,6 +1557,7 @@
 :root[data-lc-density] .h-fp-flabel{padding:calc(2px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-fp-ftools{gap:calc(3px * var(--lc-sp))}
 :root[data-lc-density] .h-fp-ftools button{padding:0 calc(5px * var(--lc-sp))}
+:root .h-fp-ftools button:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-fp-ftools select{padding:0 calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-fp-addrow{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-fp-custom{gap:calc(10px * var(--lc-sp))}
@@ -1572,6 +1589,7 @@
 :root[data-lc-density] .sf-opts{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .sf-opt{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .sf-opt{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .sf-opt:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .k-keys{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .k-cap{padding:calc(2px * var(--lc-sp)) calc(5px * var(--lc-sp))}
 :root[data-lc-density] .shortcut-capture-key .k-cap{padding:calc(4px * var(--lc-sp)) calc(10px * var(--lc-sp))}
@@ -1667,6 +1685,27 @@
 @media (max-width: 900px){
   :root[data-lc-density] .lcf-grid > div + div{margin-top:calc(14px * var(--lc-sp))}
 }
+:root[data-lc-density] .lcf-groups{gap:calc(8px * var(--lc-sp))}
+:root .lcf-group:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .lcf-gh{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .lcf-gh{padding:calc(9px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root[data-lc-density] .lcf-group .lcf-choices{padding:calc(4px * var(--lc-sp)) calc(12px * var(--lc-sp)) calc(14px * var(--lc-sp))}
+:root[data-lc-density] .lcf-mine-bar{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .lcf-mine-bar{margin-top:calc(12px * var(--lc-sp))}
+:root[data-lc-density] .lcf-mk-start{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .lcf-mk-from{gap:calc(3px * var(--lc-sp))}
+:root[data-lc-density] .lcf-mk-msg.is-err{padding:0 calc(20px * var(--lc-sp))}
+:root[data-lc-density] .lcf-mk-list{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .lcf-mk-list li{gap:calc(10px * var(--lc-sp))}
+:root .lcf-mk-list li:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .lcf-mk-list li{padding:calc(8px * var(--lc-sp))}
+:root .lcf-mk-mini:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .lcf-mk-acts{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .lcf-mk-ed{gap:calc(20px * var(--lc-sp))}
+:root[data-lc-density] .lcf-mk-tools,:root[data-lc-density] .lcf-mk-row{gap:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root[data-lc-density] .lcf-mk-tools,:root[data-lc-density] .lcf-mk-row{margin-top:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .lcf-mk-side{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .lcf-mk-f{gap:calc(3px * var(--lc-sp))}
 :root[data-lc-density] .lca-grid{gap:calc(18px * var(--lc-sp))}
 :root[data-lc-density] .lca-grid{margin-top:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .lca-group{gap:calc(6px * var(--lc-sp))}
@@ -1932,6 +1971,7 @@
 :root[data-lc-density] .h-slippy-zoom{gap:calc(2px * var(--lc-sp))}
 :root .h-slippy-zoom button:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .h-cite-image:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-question-homonyms:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-event-langs{padding:0 calc(20px * var(--lc-sp))}
 :root .h-mention-list:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root fieldset.h-citation:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
@@ -1948,15 +1988,18 @@
 :root[data-lc-density] .h-htr-wiz{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-htr-wiz li{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-htr-wiz li{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .h-htr-wiz li:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-htr-wiz a{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-htr-step h3{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-htr-checks{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-htr-checks li{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-htr-more > summary{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .h-htr-more > summary:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-htr-more > div{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-htr-models-list{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-htr-model{gap:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-htr-model{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .h-htr-model:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-htr-model-main{gap:calc(3px * var(--lc-sp))}
 :root[data-lc-density] .h-htr-meta{gap:calc(4px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-htr-model-act{gap:calc(6px * var(--lc-sp))}
@@ -1967,6 +2010,7 @@
 :root[data-lc-density] .h-htr-rev{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-htr-rev > li{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-htr-rev > li{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .h-htr-rev > li:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-htr-rev-body{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-htr-crop.is-none{padding:calc(2px * var(--lc-sp)) 0}
 :root[data-lc-density] .h-htr-line{padding:calc(4px * var(--lc-sp)) calc(6px * var(--lc-sp))}
@@ -2060,9 +2104,14 @@
 :root[data-lc-density] .h-me-plan-side label{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .h-me-n{padding:calc(2px * var(--lc-sp)) calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-rt-curve-tools{gap:calc(6px * var(--lc-sp))}
+:root .h-voter-card:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-voter-row:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .h-voter-many:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .h-cw-src:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .h-cw-applist:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-census-house:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-stop-sec:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-jr-cards li:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-lv-modes{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-lv-modes-tabs button{padding:calc(5px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-lv-mini{gap:calc(4px * var(--lc-sp))}
@@ -2262,6 +2311,7 @@
 :root[data-lc-density] .h-rc-bulk{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-rc-bulk{margin-bottom:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-rc-bulk label{gap:calc(6px * var(--lc-sp))}
+:root .h-rc-tray:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-rc-tray{margin-bottom:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-rc-tray > summary{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-rc-tray > summary{gap:calc(8px * var(--lc-sp))}
@@ -2349,6 +2399,7 @@
 :root[data-lc-density] .h-cal-nav,:root[data-lc-density] .h-cal-jump{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-cal-legend{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-cal-leg{gap:calc(6px * var(--lc-sp))}
+:root .h-cal-leg:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-cal-leg{padding:calc(2px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-cal-person{gap:calc(6px * var(--lc-sp))}
 :root .h-cal-grid:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
@@ -2430,6 +2481,7 @@
 :root[data-lc-density] .h-rc-tablebox{margin-top:calc(16px * var(--lc-sp))}
 :root[data-lc-density] .h-rc-tablebox > summary{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-rt-bar{gap:calc(6px * var(--lc-sp))}
+:root .h-rt-wrap:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-rt thead th input{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-rt .h-rt-corner{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-rt-rowhead{padding:calc(4px * var(--lc-sp)) calc(6px * var(--lc-sp)) !important}
@@ -2468,6 +2520,7 @@
 :root[data-lc-density] .h-am-actions{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-am-main{gap:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-am-zoom{gap:calc(4px * var(--lc-sp))}
+:root .h-am-zoom button:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-am-banner{padding:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-am-pop{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-am-popy{padding-top:calc(6px * var(--lc-sp))}
@@ -2483,14 +2536,17 @@
 :root[data-lc-density] .h-pick{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-pick-search{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-pick-search{padding:0 calc(12px * var(--lc-sp))}
+:root .h-pick-search:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-pick-search input{padding:calc(11px * var(--lc-sp)) 0}
 :root[data-lc-density] .h-pick-list{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .h-pick-list{padding:calc(4px * var(--lc-sp))}
+:root .h-pick-list:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-pick-item{gap:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-pick-item{padding:calc(9px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-pick-empty{padding:calc(14px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-pick-create{gap:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-pick-create{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .h-pick-create:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-ct-widgets{gap:calc(8px * var(--lc-sp))}
 :root .h-ct-widgets li:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-ct-widgets li{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
@@ -2667,6 +2723,7 @@
 :root .h-bd-tpl:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-bd-tpl{padding:calc(10px * var(--lc-sp))}
 :root .h-board-name:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-bt:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-bt{padding:0 calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-bt{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-bt-opts{gap:calc(4px * var(--lc-sp))}
@@ -2675,10 +2732,13 @@
 :root[data-lc-density] .h-bi-text{padding:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .h-bi-text.is-center{padding:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-bi-note{padding:calc(14px * var(--lc-sp))}
+:root .h-bi-card:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-bi-card{padding:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-bi-card{gap:calc(3px * var(--lc-sp))}
 :root[data-lc-density] .h-bi-person{column-gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-bi-tag{padding:0 calc(12px * var(--lc-sp))}
+:root .h-bi-frame:is([data-lc-r], [data-lc-r] *), :root .h-bi-screen iframe:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-bi-screen:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-bi-screen header{padding:calc(4px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-bi-linelabel{padding:1px calc(6px * var(--lc-sp))}
 :root .h-board-marquee:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
@@ -2701,15 +2761,18 @@
 :root .h-bk-preset:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-bd-statusmenu{margin-top:calc(14px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-statusmenu{padding-top:calc(12px * var(--lc-sp))}
+:root .h-bd-del:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-bd-num{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-numbox{padding:calc(3px * var(--lc-sp)) calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-heads{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-heads select{padding:calc(3px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-add .checkbox-line{gap:calc(8px * var(--lc-sp))}
+:root .h-bd-brushmenu:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-bd-brushmenu{padding:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-brushmenu{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-brushwidths{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-brushwidths{padding:calc(2px * var(--lc-sp)) calc(2px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .h-bd-brushwidths button:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-bd-brushwidths button{padding:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-brushrow{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-brushrow{padding:calc(5px * var(--lc-sp)) calc(6px * var(--lc-sp))}
@@ -2717,6 +2780,7 @@
 :root[data-lc-density] .h-bd-widths .h-bt{padding:0 calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-bi-table td{padding:calc(2px * var(--lc-sp)) calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-tbl{gap:calc(6px * var(--lc-sp))}
+:root .h-bgrp:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-bgrp-tag{padding:calc(3px * var(--lc-sp)) calc(7px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-link{padding:1px calc(2px * var(--lc-sp)) 1px calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-unlink{padding:0 calc(5px * var(--lc-sp))}
@@ -2724,10 +2788,12 @@
 :root[data-lc-density] .h-bd-snapnew{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-snaplist{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-snap{gap:calc(12px * var(--lc-sp))}
+:root .h-bd-snap:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-bd-snap{padding:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-snap div{gap:calc(3px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-snapacts{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-bgpick{gap:calc(4px * var(--lc-sp))}
+:root .h-bd-pop:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-bd-pop{padding:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-pop button{padding:calc(7px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-isec{gap:calc(6px * var(--lc-sp))}
@@ -2735,6 +2801,7 @@
 :root[data-lc-density] .h-bd-shrow .h-bt,:root[data-lc-density] .h-bd-shquick .h-bt{padding:0 calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-shquick{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-fontfree{gap:calc(4px * var(--lc-sp))}
+:root .h-bd-shapelib:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-bd-shhead{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-shhead{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp)) calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-shcats{gap:calc(6px * var(--lc-sp))}
@@ -2746,10 +2813,12 @@
 :root[data-lc-density] .h-bd-makertabs{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-makertabs button{padding:calc(5px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-makerbody{gap:calc(16px * var(--lc-sp))}
+:root .h-bd-tracer:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-bd-makerprev{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-bp-tabs{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-bp-tabs button{padding:calc(6px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .h-bp-body{gap:calc(12px * var(--lc-sp))}
+:root .h-bp-sec:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-bp-sec{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-bp-sec{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-bp-palbar,:root[data-lc-density] .h-bp-fontbar,:root[data-lc-density] .h-bp-flhead{gap:calc(8px * var(--lc-sp))}
@@ -2759,15 +2828,19 @@
 :root[data-lc-density] .h-bp-addc{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-bp-order{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-bp-row{gap:calc(8px * var(--lc-sp))}
+:root .h-bp-row:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-bp-row{padding:calc(4px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-bp-mv{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .h-bp-shapes,:root[data-lc-density] .h-bp-quick{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-bp-shape{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .h-bp-shape{padding:calc(6px * var(--lc-sp)) calc(4px * var(--lc-sp))}
+:root .h-bp-shape:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-bp-shtools{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-bp-shtools button{padding:0 calc(2px * var(--lc-sp))}
 :root[data-lc-density] .h-bp-fonts{gap:calc(6px * var(--lc-sp))}
+:root .h-bp-font:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-bp-font{padding:calc(4px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .h-bp-localfonts:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-bp-localfonts{padding:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-bp-fadd{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-bp-grid{gap:calc(10px * var(--lc-sp))}
@@ -2775,6 +2848,7 @@
 :root[data-lc-density] .h-bp-cols{gap:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-bp-brushes{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-bp-brush{gap:calc(8px * var(--lc-sp))}
+:root .h-bp-brush:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-bp-brush{padding:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-bp-color{padding-bottom:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-pet-toolbar{gap:calc(12px * var(--lc-sp))}
@@ -2782,11 +2856,13 @@
 :root[data-lc-density] .h-pet-chips button{padding:calc(4px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-pet-grid{gap:calc(14px * var(--lc-sp))}
 :root[data-lc-density] .h-pet-grid{margin-top:calc(14px * var(--lc-sp))}
+:root .h-pet-card:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-pet-info{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .h-pet-info{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-pet-sex{padding:0 calc(5px * var(--lc-sp))}
 :root[data-lc-density] .h-pet-hero{gap:calc(18px * var(--lc-sp))}
 :root[data-lc-density] .h-pet-body{gap:calc(14px * var(--lc-sp))}
+:root .h-pet-sec:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-pet-sec{padding:calc(12px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .h-pet-sec{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-pet-dl{gap:calc(6px * var(--lc-sp)) calc(14px * var(--lc-sp))}
@@ -2795,6 +2871,7 @@
 :root[data-lc-density] .h-pet-gp{padding-left:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-pet-minis{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-pet-mini{gap:calc(8px * var(--lc-sp))}
+:root .h-pet-mini:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-pet-mini{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp)) calc(6px * var(--lc-sp)) calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-pet-litter{padding-top:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-pet-owners{padding-left:calc(18px * var(--lc-sp))}
@@ -2804,12 +2881,15 @@
 :root[data-lc-density] .h-pet-timeline li{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-pet-timeline li{padding-left:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-pet-row{gap:calc(8px * var(--lc-sp))}
+:root .h-pet-row:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-pet-row{padding:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-pet-row label{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .h-pet-wgrid{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-pet-wcard{gap:calc(2px * var(--lc-sp))}
+:root .h-pet-wcard:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-pet-wcard{padding:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-pet-bday{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .h-ped-wrap:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-ped-wrap{padding:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-ped{gap:calc(3px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-ped-cell{padding:calc(4px * var(--lc-sp)) calc(8px * var(--lc-sp))}
@@ -2818,6 +2898,7 @@
 :root[data-lc-density] .h-bp-sets{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-expopt{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-expchoice{gap:calc(10px * var(--lc-sp))}
+:root .h-bd-expchoice:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-bd-expchoice{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-expchoice span{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-cmp{gap:calc(18px * var(--lc-sp))}
@@ -2830,16 +2911,19 @@
 :root[data-lc-density] .h-cmp-piece{padding:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-cmp-piece label{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .h-cmp-right{gap:calc(8px * var(--lc-sp))}
+:root .h-cmp-prev:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-cmp-prev{padding:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-bp-qmv{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .h-bp-qmv button{padding:0 calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-penhelp ul{padding-left:calc(18px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-lbopts{gap:calc(6px * var(--lc-sp))}
+:root .h-bd-lbopts:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-bd-lbopts{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-lbopts[open]{padding-bottom:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-bi-pinfo{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .h-bi-timeline header{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-bi-tlbody{padding:calc(4px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .h-bi-section:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-bi-section header{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-bi-section header{padding:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-bi-hyp{padding:calc(2px * var(--lc-sp)) calc(8px * var(--lc-sp))}
@@ -2857,6 +2941,7 @@
 :root[data-lc-density] .h-bd-cmts{gap:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-cmtrow{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-cmtrow{padding:calc(8px * var(--lc-sp))}
+:root .h-bd-cmtrow:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-bd-cmtrow>div{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-cmtword{padding:1px calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-cmtnew{gap:calc(6px * var(--lc-sp))}
@@ -2870,14 +2955,17 @@
 :root[data-lc-density] .h-bi-note[class*="is-hyp-"] .h-bi-text{padding-top:calc(22px * var(--lc-sp))}
 :root[data-lc-density] .person-kind-choice{gap:calc(8px * var(--lc-sp)) calc(18px * var(--lc-sp))}
 :root[data-lc-density] .person-kind-choice{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .person-kind-choice:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .person-kind-choice label{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-pet-animalblock{gap:calc(14px * var(--lc-sp))}
 :root[data-lc-density] .h-pet-mode{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-pet-layout{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-pet-lrow{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-pet-lrow{padding:calc(5px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .h-pet-lrow:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-hm{gap:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-hm-opts{gap:calc(8px * var(--lc-sp)) calc(14px * var(--lc-sp))}
+:root .h-hm-prev:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-hm-prev{padding:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-bk-coverpick{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-bk-coverpick{margin-bottom:calc(8px * var(--lc-sp))}
@@ -2938,6 +3026,7 @@
 :root[data-lc-density] .h-rt-pick-grid{margin-top:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-rt-pick-item{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-rt-pick-item{padding:calc(6px * var(--lc-sp))}
+:root .h-rt-pick-item:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-rt-pick > .h-rt-pick-grid{margin-bottom:calc(20px * var(--lc-sp))}
 :root[data-lc-density] .h-mtp-stack{gap:calc(16px * var(--lc-sp))}
 :root[data-lc-density] .h-mtp .h-mtp-grid{gap:calc(18px * var(--lc-sp)) calc(20px * var(--lc-sp))}
@@ -2970,13 +3059,17 @@
 :root[data-lc-density] .h-rt-menubar{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .h-rt-menubar{padding:calc(2px * var(--lc-sp)) 0 calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-rt-menu>summary{padding:calc(4px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .h-rt-menulist:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-rt-menulist{padding:calc(5px * var(--lc-sp))}
 :root[data-lc-density] .h-rt-menulist button{gap:calc(20px * var(--lc-sp))}
 :root[data-lc-density] .h-rt-menulist button{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-rt2 .h-rt-main{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-rt-vtools{gap:calc(3px * var(--lc-sp))}
 :root[data-lc-density] .h-rt-vtools{padding:calc(6px * var(--lc-sp)) 0}
+:root .h-rt-vtools:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-rt-vtools>button:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-rt-fg input{padding:calc(2px * var(--lc-sp))}
+:root .h-rt-fg input:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .h-rt-crop:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .h-rt-crop i:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-rt-selops,:root[data-lc-density] .h-rt-cropops,:root[data-lc-density] .h-rt-maskmode{gap:calc(4px * var(--lc-sp)) calc(6px * var(--lc-sp))}
@@ -3019,6 +3112,7 @@
 :root[data-lc-density] .h-rt-plist{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-rt-plist{padding:calc(4px * var(--lc-sp)) calc(20px * var(--lc-sp)) calc(20px * var(--lc-sp))}
 :root[data-lc-density] .h-rt-prow{gap:calc(6px * var(--lc-sp))}
+:root .h-rt-prow:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-rt-prow{padding:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-rt-popen{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-rt-popen{padding:calc(2px * var(--lc-sp))}
@@ -3029,6 +3123,7 @@
 :root[data-lc-density] .h-mt-num{padding:calc(3px * var(--lc-sp)) calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-rt-grip{padding:0 calc(2px * var(--lc-sp))}
 :root[data-lc-density] .h-rt2 .h-rt-head{gap:calc(6px * var(--lc-sp)) calc(14px * var(--lc-sp))}
+:root .h-rt-sidetog:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-rt2 .h-rt-side>.h-rt-tabs{padding-right:calc(30px * var(--lc-sp))}
 :root[data-lc-density] .h-rt2.rt-side-closed .h-rt-side{padding-left:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-mt-menubar .h-rt-menulist button{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp)) !important}
@@ -3088,6 +3183,12 @@
 :root[data-lc-density] .h-pr-arts ol{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-pr-arts li{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-pr-arts li span{gap:calc(2px * var(--lc-sp))}
+:root .h-pa-ocr:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-pa-opts:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-pr-ancv:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-rt-bpick:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-rt-fxpanel:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-rt-fxl:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-dg-embedtools{gap:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-dg-top{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-dg-top{padding:calc(10px * var(--lc-sp)) calc(14px * var(--lc-sp))}
@@ -3151,6 +3252,7 @@
 :root[data-lc-density] .h-dna-bulk{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-dna-bulk{margin-bottom:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-dna-side{padding:1px calc(7px * var(--lc-sp))}
+:root .h-dna-side:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-dna-gchip{padding:1px calc(7px * var(--lc-sp))}
 :root[data-lc-density] .h-dna-gpick{gap:calc(8px * var(--lc-sp))}
 :root .h-dna-guess:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
@@ -3171,6 +3273,7 @@
 :root[data-lc-density] .h-dna-orow{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-dna-orow{padding:calc(4px * var(--lc-sp)) 0}
 :root[data-lc-density] .h-dna-orow button{padding:0 calc(4px * var(--lc-sp))}
+:root .vx-crumbs:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-mtp-blkmove{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .h-mtp-blkmove .h-bt{padding:1px calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-mtp-keys{margin-top:calc(14px * var(--lc-sp))}
@@ -3188,11 +3291,17 @@
 :root[data-lc-density] .h-mt-rpick{padding:calc(14px * var(--lc-sp)) calc(16px * var(--lc-sp))}
 :root[data-lc-density] .h-mt-rpicklist{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .h-mt-rpicklist button{padding:calc(5px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .vx-mon:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .vx-refbox:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .vx-mlinks li:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .vx-mplaces:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-tx-top{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-top{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-top input,:root[data-lc-density] .h-tx-top select{padding:calc(4px * var(--lc-sp)) calc(7px * var(--lc-sp))}
+:root .h-tx-top input:is([data-lc-r], [data-lc-r] *), :root .h-tx-top select:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-tx-tools{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-tools{padding:calc(5px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .h-tx-tools button:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-tx-tools button{padding:calc(3px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-tools label{gap:calc(3px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-empty{padding:calc(30px * var(--lc-sp))}
@@ -3209,9 +3318,12 @@
 :root[data-lc-density] .h-tx-people{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-people li{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-people select{padding:1px calc(4px * var(--lc-sp))}
+:root .h-tx-linked:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-tx-linked{padding:1px calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-extra{gap:calc(4px * var(--lc-sp))}
+:root .h-tx-more summary:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-tx-more summary{padding:calc(3px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .h-tx-more>div:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-tx-more>div{padding:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-more>div button{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-rt-restore{gap:calc(6px * var(--lc-sp))}
@@ -3225,13 +3337,16 @@
 :root[data-lc-density] .h-ss-top label{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-ss-top select{padding:calc(3px * var(--lc-sp)) calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-ss-name{padding:calc(4px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .h-ss-name:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-ss-music{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-ss-add{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-ss-add{padding:calc(8px * var(--lc-sp))}
+:root .h-ss-add button:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-ss-add button{padding:calc(5px * var(--lc-sp))}
 :root[data-lc-density] .h-ss-list ol{padding:calc(4px * var(--lc-sp)) calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-ss-list ol{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-ss-item{gap:calc(6px * var(--lc-sp))}
+:root .h-ss-item:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-ss-item{padding:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-ss-empty{padding:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-ss-stage{padding:calc(12px * var(--lc-sp))}
@@ -3249,9 +3364,15 @@
 :root[data-lc-density] .h-ss-res{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .h-ss-picka{gap:calc(2px * var(--lc-sp))}
 :root .h-ss-route .icon-button:is([data-lc-r], [data-lc-r] *), :root .h-ss-item .icon-button:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-hs-name:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-hs-menu>div:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-hs-cats button:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-hs-lib button:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-hs-card:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-fp-form{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-fp-kinds{gap:calc(5px * var(--lc-sp))}
 :root[data-lc-density] .h-fp-kind{gap:calc(6px * var(--lc-sp))}
+:root .h-fp-kind:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-fp-kind{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-fp-who{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-sl-tabs{gap:calc(6px * var(--lc-sp))}
@@ -3265,6 +3386,7 @@
 :root[data-lc-density] .h-sl-side{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-sl-side label{gap:calc(3px * var(--lc-sp))}
 :root[data-lc-density] .h-sl-side .form-grid{gap:calc(8px * var(--lc-sp))}
+:root .h-sl-prev:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-sl-prev{padding:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-gaps-bar{gap:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-gaps-bar label{gap:calc(3px * var(--lc-sp))}
@@ -3275,6 +3397,7 @@
 :root[data-lc-density] .h-gaps-chip{padding:calc(3px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-gaps-sub{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-gaps-sub>span:not(.h-gap-links){padding:1px calc(7px * var(--lc-sp))}
+:root .h-gap:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-gap{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-gap-head{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-gap-td{gap:calc(4px * var(--lc-sp))}
@@ -3287,6 +3410,7 @@
 :root[data-lc-density] .h-gaps-bar .h-gaps-frames{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-gaps-bar .h-gaps-frames{padding-bottom:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-gaps-more{gap:calc(10px * var(--lc-sp))}
+:root .h-gap-card:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-gap-card{padding:calc(14px * var(--lc-sp)) calc(18px * var(--lc-sp)) calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-gap-card-head{gap:calc(6px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .h-gap-card-head{padding-bottom:calc(10px * var(--lc-sp))}
@@ -3298,6 +3422,7 @@
   :root[data-lc-density] .h-gap-card{padding:calc(12px * var(--lc-sp)) calc(14px * var(--lc-sp)) calc(4px * var(--lc-sp))}
 }
 :root[data-lc-density] .h-dna-auto{gap:calc(16px * var(--lc-sp))}
+:root .h-dna-matrix:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-dna-matrix{padding:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-dna-cl-list{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-dna-cl{padding:calc(12px * var(--lc-sp)) calc(14px * var(--lc-sp))}
@@ -3305,6 +3430,7 @@
 :root[data-lc-density] .h-dna-chips span{padding:0 calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-dna-plcard{padding:calc(12px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .h-dna-rels{gap:calc(6px * var(--lc-sp))}
+:root .h-dna-relp:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-dna-relp{padding:calc(3px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-dna-warn{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-dna-ok{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
@@ -3332,8 +3458,10 @@
 :root[data-lc-density] .lb-row .lb-move{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .lb-row{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .lb-row{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .lb-row:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-tbcfg-ws{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-tbcfg-ws{padding:calc(8px * var(--lc-sp)) calc(20px * var(--lc-sp))}
+:root .h-dk-group:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-dk-group{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-dk-group li{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-dk-group li{padding:calc(3px * var(--lc-sp)) 0}
@@ -3344,6 +3472,7 @@
 :root[data-lc-density] .h-dgi-tabs button{padding:calc(5px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-dgi-list{padding-left:calc(18px * var(--lc-sp))}
 :root[data-lc-density] .h-dgi-imgs{gap:calc(6px * var(--lc-sp))}
+:root .h-dgi-imgs button:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-dgi-imgs button{padding:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .h-dgi-howto{margin-top:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-dgz-body{gap:calc(14px * var(--lc-sp))}
@@ -3353,11 +3482,13 @@
 :root[data-lc-density] .h-dk-form label:not(.checkbox-line){gap:calc(3px * var(--lc-sp))}
 :root[data-lc-density] .h-dt-form{gap:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-dt-person{gap:calc(4px * var(--lc-sp))}
+:root .h-dt-shapes-box:is([data-lc-r], [data-lc-r] *), :root .h-dt-checks:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-dt-shapes-box,:root[data-lc-density] .h-dt-checks{padding:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-dt-shapes-box legend,:root[data-lc-density] .h-dt-checks legend{padding:0 calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-dt-shapes{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-dt-shape{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-dt-shape{padding:calc(8px * var(--lc-sp)) calc(6px * var(--lc-sp))}
+:root .h-dt-shape:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-dt-checks{gap:calc(2px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .h-dt-withbtn{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-dt-tools{gap:calc(6px * var(--lc-sp))}
@@ -3371,6 +3502,7 @@
 :root[data-lc-density] .h-dt-pv{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-dt-pvrow{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-dt-pvrow span{padding:calc(8px * var(--lc-sp)) calc(6px * var(--lc-sp))}
+:root .lb-acts:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .lb-acts{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .lb-acts{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .lb-acts-head{gap:calc(8px * var(--lc-sp))}
@@ -3384,7 +3516,28 @@
 :root[data-lc-density] .lb-read-pre{padding:calc(10px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .lb-read-act{padding-top:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .lb-read-act{margin-top:calc(8px * var(--lc-sp))}
+:root .vx-mpe-g:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-hs-where:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-hs-mkprev:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-hs-oncard:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-hs-onerr:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-hs-packlist:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .kn-name:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .kn-ddl:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .kn-nb:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .kn-marquee:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .kn-sb:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .kn-ib:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .kn-sub:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .kn-brow:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .kn-newprev:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .kn-choice-card:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-hs-vers select:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-hs-vlist li:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-hs-crow:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-hs-pcard:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-hs-cbrow:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-hs-more:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .kn-fontitem:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-bp-sets{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root .h-bp-sets:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
@@ -3446,16 +3599,21 @@
 :root[data-lc-density] .h-cm-table{margin-top:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-cm-table .data-table td{padding:calc(5px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-cm-details{margin-top:calc(12px * var(--lc-sp))}
+:root .h-rt-cutbg:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .h-rt-fgbg label:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-rt-fgbg .h-rt-ccswap{padding:calc(2px * var(--lc-sp))}
 :root .h-rt-fgbg .h-rt-ccdef i:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-rt-lmore .h-rt-lopac{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-rt-lfx{gap:calc(6px * var(--lc-sp))}
+:root .h-rt-lfxb:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-rt-lfxb{padding:calc(3px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .h-rt-lfxbtn:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-rt-lfxbtn{padding:calc(2px * var(--lc-sp)) calc(7px * var(--lc-sp))}
+:root .h-rt-lsec:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-rt-lsec{padding:calc(4px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-rt-lscol{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-rt-char{gap:calc(8px * var(--lc-sp))}
+:root .h-rt-chfam:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-rt-chfam{padding:calc(7px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-rt-chfam{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-rt-chline{gap:calc(8px * var(--lc-sp))}
@@ -3539,9 +3697,14 @@
 :root[data-lc-density] .archive-visit-result-pick select{padding:calc(2px * var(--lc-sp)) calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-rj-person .ui-row-act{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .qp-grid{gap:calc(18px * var(--lc-sp))}
+:root .qp-qrow:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .qp-qrow.is-over:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
 :root .qp-qrow.is-over:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
 :root[data-lc-density] .qp-side{gap:calc(14px * var(--lc-sp))}
+:root .qp-prev:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .qp-model:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .qp-mown:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .qp-ans:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-pc-left{padding:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-pc-left{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-pc-bar{gap:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
@@ -3551,6 +3714,7 @@
 :root[data-lc-density] .h-pc-pick{margin-bottom:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-pc-row{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-pc-score .h-pc-verdict{gap:calc(6px * var(--lc-sp))}
+:root .h-pc-inline:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-pc-pair{gap:calc(3px * var(--lc-sp))}
 :root[data-lc-density] .h-td-steps{gap:calc(6px * var(--lc-sp)) calc(18px * var(--lc-sp))}
 :root[data-lc-density] .h-td-steps{padding:calc(12px * var(--lc-sp)) calc(20px * var(--lc-sp)) calc(10px * var(--lc-sp))}
@@ -3582,6 +3746,7 @@
 :root[data-lc-density] .h-cpo-back{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-cpo-backhead{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-cpo-view{gap:calc(8px * var(--lc-sp))}
+:root .h-cpo-view:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-cpo-view{padding:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-cpo-view legend{padding:0 calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-cpo-dirs{gap:calc(4px * var(--lc-sp))}
@@ -3596,21 +3761,25 @@
 :root[data-lc-density] .h-df-list{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-df-row{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-df-row{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .h-df-row:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-df-end{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-df-cfg{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-df-kinds{gap:calc(4px * var(--lc-sp)) calc(14px * var(--lc-sp))}
+:root .h-fs-fs:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-fs-fs{padding:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-fs-fs{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-fs-fs legend{padding:0 calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-fs-cols{gap:0 calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-fs-branch{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-fs-branch{padding:calc(6px * var(--lc-sp)) 0}
+:root .h-fs-summary:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-fs-summary{padding:calc(8px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .h-fs-sum{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-hc-block .ui-row-act{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-hc-head{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-hc-head{margin-bottom:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-hc-cols{gap:calc(12px * var(--lc-sp))}
+:root .h-hc-col:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-hc-col{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-hc-col{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-hc-col > header{gap:calc(4px * var(--lc-sp))}
@@ -3618,11 +3787,13 @@
 :root[data-lc-density] .h-hc-side{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-hc-side{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-hc-proof{gap:calc(4px * var(--lc-sp)) calc(6px * var(--lc-sp))}
+:root .h-hc-proof:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-hc-proof{padding:calc(4px * var(--lc-sp)) calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-hc-proof select{padding:calc(2px * var(--lc-sp)) calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-hc-new label{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-hc-related{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-cite-styles{gap:calc(10px * var(--lc-sp))}
+:root .h-cite-style:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-cite-style{padding:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-cite-style{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-cite-style > header{gap:calc(8px * var(--lc-sp))}
@@ -3639,6 +3810,7 @@
 :root[data-lc-density] .h-asv-card .ui-row-act{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-asv-from{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-asv-from{margin-bottom:calc(10px * var(--lc-sp))}
+:root .h-asv-source:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-asv-source{padding:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-asv-source legend{padding:0 calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-asv-source-grid{gap:calc(8px * var(--lc-sp))}
@@ -3858,7 +4030,9 @@
 :root[data-lc-density] .h-lot-flist,:root[data-lc-density] .h-lot-plan{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-lot-file,:root[data-lc-density] .h-lot-prow{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-lot-file,:root[data-lc-density] .h-lot-prow{padding:calc(5px * var(--lc-sp)) calc(6px * var(--lc-sp))}
+:root .h-lot-file:is([data-lc-r], [data-lc-r] *), :root .h-lot-prow:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-lot-cards{gap:calc(8px * var(--lc-sp))}
+:root .h-lot-card:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .h-lot-card.is-drop-before:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
 :root .h-lot-card.is-drop-before:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
 :root .h-lot-card.is-drop-after:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
@@ -3871,6 +4045,7 @@
 :root[data-lc-density] .h-lot-cbody{padding:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-lot-cbody > label,:root[data-lc-density] .h-lot-cbody > span > label{gap:calc(3px * var(--lc-sp))}
 :root[data-lc-density] .h-lot-tokens{gap:calc(4px * var(--lc-sp))}
+:root .h-lot-out:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-lot-out{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-lot-out{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .h-lot-out legend{padding:0 calc(4px * var(--lc-sp))}
@@ -3924,7 +4099,9 @@
 :root[data-lc-density] .ip-cols summary,:root[data-lc-density] .ip-issues summary{padding:calc(4px * var(--lc-sp)) 0}
 :root[data-lc-density] .ip-links th,:root[data-lc-density] .ip-prev th{padding:calc(4px * var(--lc-sp)) calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ip-links td,:root[data-lc-density] .ip-prev td{padding:calc(4px * var(--lc-sp)) calc(6px * var(--lc-sp))}
+:root .ip-prev:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ip-bar{gap:calc(6px * var(--lc-sp))}
+:root .ip-links-wrap:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ip-inline{gap:calc(8px * var(--lc-sp))}
 @media (max-width: 640px){
   :root[data-lc-density] .ip-links td,:root[data-lc-density] .ip-links th{padding:calc(4px * var(--lc-sp))}
@@ -3935,6 +4112,8 @@
 :root[data-lc-density] .cp-cmp-bar label{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .cp-fr-menu{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .cp-fr-menu{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .cp-fr-menu:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .cp-pop:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .cp-pop{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .cp-pop{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .cp-pop > b{padding-right:calc(28px * var(--lc-sp))}
@@ -3956,6 +4135,7 @@
 :root[data-lc-density] .occ-view{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp)) calc(20px * var(--lc-sp))}
 :root[data-lc-density] .occ-jobs{gap:calc(3px * var(--lc-sp))}
 :root[data-lc-density] .occ-job{padding:1px calc(6px * var(--lc-sp))}
+:root .occ-job:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .occ-mark{padding:0 calc(6px * var(--lc-sp))}
 :root .occ-mark.is-change:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .occ-legend{gap:calc(6px * var(--lc-sp))}
@@ -3982,12 +4162,14 @@
 :root[data-lc-density] .sa-row{gap:calc(8px * var(--lc-sp)) calc(16px * var(--lc-sp))}
 :root[data-lc-density] .sa-field{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .sa-msg{padding:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .sa-msg:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .sa-more{margin-top:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .sd-panel h3{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .sd-line{gap:calc(4px * var(--lc-sp)) calc(18px * var(--lc-sp))}
 :root[data-lc-density] .sd-setup{gap:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .sd-conflicts{gap:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .sd-conflicts{margin-top:calc(8px * var(--lc-sp))}
+:root .sd-conflict:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .sd-conflict{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .sd-conflict header{gap:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .sd-held{padding-left:calc(18px * var(--lc-sp))}
@@ -4000,6 +4182,7 @@
 :root[data-lc-density] .mv-bar{gap:calc(8px * var(--lc-sp)) calc(16px * var(--lc-sp))}
 :root[data-lc-density] .mv-list{gap:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .mv-list{margin-bottom:calc(16px * var(--lc-sp))}
+:root .mv-card:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .mv-card{padding:calc(12px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .mv-card{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .mv-card header{gap:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
@@ -4012,10 +4195,12 @@
 :root[data-lc-density] .h-crisis-season{gap:calc(3px * var(--lc-sp))}
 :root[data-lc-density] .h-crisis-acts{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .h-bi-stamp{padding:calc(2px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .h-bi-gaps:is([data-lc-r], [data-lc-r] *), :root .h-bi-agecalc:is([data-lc-r], [data-lc-r] *), :root .h-bi-check:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-bi-gaps header,:root[data-lc-density] .h-bi-agecalc header,:root[data-lc-density] .h-bi-check header{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-bi-gaps header,:root[data-lc-density] .h-bi-agecalc header,:root[data-lc-density] .h-bi-check header{padding:calc(7px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-bi-gapsbody{padding:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-bi-gapline{padding:calc(5px * var(--lc-sp)) calc(6px * var(--lc-sp))}
+:root .h-bi-agecalc header button:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-bi-agerow{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-bi-agerow{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-bi-agerow label{gap:calc(2px * var(--lc-sp))}
@@ -4025,11 +4210,15 @@
 :root[data-lc-density] .h-bi-check li{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-bi-cols{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-bi-cols{padding:calc(6px * var(--lc-sp))}
+:root .h-bi-cols:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-bi-cols section:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-bi-cols header{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-bi-cols header{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-bi-colcount{padding:1px calc(6px * var(--lc-sp))}
+:root .h-bi-cmp:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-bi-cmp header{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-bi-cmp header{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .h-bi-cmp header button:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-bi-cmpbody{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-bi-cmpbody{padding:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-bd-tmrow{padding:calc(4px * var(--lc-sp)) calc(6px * var(--lc-sp))}
@@ -4118,19 +4307,25 @@
 /* transcription-actes.css */
 :root[data-lc-density] .h-txa-row{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-txa-row{margin-top:calc(8px * var(--lc-sp))}
+:root .h-txa-cropprev:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-txa-cta{gap:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-txa-cta{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .h-txa-cta:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-txa-grid{gap:calc(6px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-txa-models{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-txa-models label{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-txa-live{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .h-txa-live:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-txa-cmp2{gap:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-txa-cmp2 > div{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-txa-cmp2 textarea{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .h-txa-cmp2 textarea:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-txa-box:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-txa-head{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-txa-head{padding:calc(9px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-txa-kind{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-txa-sec{padding:calc(4px * var(--lc-sp)) calc(12px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .h-txa-in:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-txa-in{padding:calc(5px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-txa-pers{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-txa-pers{padding:calc(9px * var(--lc-sp)) 0}
@@ -4140,6 +4335,7 @@
 :root[data-lc-density] .h-txa-chip{padding:calc(2px * var(--lc-sp)) calc(8px * var(--lc-sp)) calc(2px * var(--lc-sp)) calc(3px * var(--lc-sp))}
 :root[data-lc-density] .h-txa-seg button{padding:calc(5px * var(--lc-sp)) calc(9px * var(--lc-sp))}
 :root[data-lc-density] .h-txa-opts{gap:calc(4px * var(--lc-sp))}
+:root .h-txa-src:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-txa-src{padding:calc(4px * var(--lc-sp)) calc(12px * var(--lc-sp)) calc(2px * var(--lc-sp))}
 :root[data-lc-density] .h-txa-recap{padding-left:calc(18px * var(--lc-sp))}
 :root[data-lc-density] .h-txa-cmp th{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
@@ -4147,6 +4343,7 @@
 :root[data-lc-density] .h-txa-add{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-tf-top{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-tf-h{gap:calc(6px * var(--lc-sp))}
+:root .h-tf-card:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-tf-card{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-tf-card-h{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-tf-fields{gap:calc(2px * var(--lc-sp))}
@@ -4156,13 +4353,16 @@
 :root[data-lc-density] .h-tf-acts{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-tf-list{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-tf-item{gap:calc(4px * var(--lc-sp)) calc(6px * var(--lc-sp))}
+:root .h-tf-item:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-tf-item{padding:calc(3px * var(--lc-sp)) calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-tf-rej ul{padding-left:calc(18px * var(--lc-sp))}
 :root[data-lc-density] .h-tf-ai{gap:calc(6px * var(--lc-sp))}
+:root .h-tf-as:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-tf-as{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-tf-as{gap:calc(6px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .h-tf-as legend{padding:0 calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-tf-sugg{gap:calc(4px * var(--lc-sp))}
+:root .h-tf-prev:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-tf-prev{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-zop{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-zop{padding:calc(2px * var(--lc-sp)) calc(10px * var(--lc-sp))}
@@ -4175,6 +4375,7 @@
 :root[data-lc-density] .h-txa-grid>.k.h-txa-sep{padding-top:calc(14px * var(--lc-sp))}
 :root[data-lc-density] .h-txa-imgmode{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-txa-imgmode{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp)) calc(8px * var(--lc-sp)) !important}
+:root .h-txa-imgmode:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-txa-grid>.h-txa-imgmode.h-txa-sep{margin-top:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-txa-grid>.k.h-txa-k-img{margin-top:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-txa-imgopt{gap:calc(4px * var(--lc-sp))}
@@ -4220,8 +4421,10 @@
   :root[data-lc-density] .h-tx-top .h-tx-iabtn{padding-left:calc(6px * var(--lc-sp))}
   :root[data-lc-density] .h-tx-top .h-tx-iabtn{padding-right:calc(6px * var(--lc-sp))}
 }
+:root .h-txa-settings:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-txa-settings{padding:calc(4px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-txa-settings>summary{padding:calc(4px * var(--lc-sp)) 0}
+:root .h-txa-wdiff:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-txa-wdiff{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-txa-wd{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .h-txa-wd button{padding:0 calc(4px * var(--lc-sp))}
@@ -4396,17 +4599,42 @@
 :root[data-lc-density] .dgs-tab{padding:calc(5px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .dgs-tools{gap:calc(4px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .dgs-empty{padding:calc(12px * var(--lc-sp)) calc(14px * var(--lc-sp))}
+:root .dgs-empty:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .dgs-acts{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .dgs-star,:root[data-lc-density] .dgs-more{padding:0 calc(4px * var(--lc-sp))}
+:root .dgs-star:is([data-lc-r], [data-lc-r] *), :root .dgs-more:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .dgs-panel{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .dgs-panel{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .dgs-panel:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .dgs-plist,:root[data-lc-density] .dgs-order{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .dgs-prow,:root[data-lc-density] .dgs-order li{gap:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .dgs-prow,:root[data-lc-density] .dgs-order li{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .dgs-prow:is([data-lc-r], [data-lc-r] *), :root .dgs-order li:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .dgs-pacts{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .dgs-pfoot{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .dgs-order{margin-bottom:calc(14px * var(--lc-sp))}
 :root[data-lc-density] .dgs-ask .form-grid{padding:0 calc(2px * var(--lc-sp))}
+/* onglets-organiser.css */
+:root[data-lc-density] .so-dialog .dgs-panel{padding:calc(14px * var(--lc-sp)) calc(16px * var(--lc-sp))}
+:root[data-lc-density] .so-dialog .dgs-panel{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .so-dialog .dgs-plist{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .so-dialog .dgs-prow{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+/* page-blocs.css */
+:root[data-lc-density] .pb-flow{gap:calc(14px * var(--lc-sp))}
+:root[data-lc-density] .pb-flow{padding-top:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .pb-note{gap:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root[data-lc-density] .pb-note{padding:calc(10px * var(--lc-sp)) calc(14px * var(--lc-sp))}
+:root[data-lc-density] .is-pb-arranging .pb-b{padding-top:calc(44px * var(--lc-sp)) !important}
+:root[data-lc-density] .pb-bar{gap:calc(4px * var(--lc-sp)) calc(6px * var(--lc-sp))}
+:root[data-lc-density] .pb-bar{padding:calc(3px * var(--lc-sp)) calc(6px * var(--lc-sp))}
+:root[data-lc-density] .pb-grip{padding:0 calc(4px * var(--lc-sp))}
+:root[data-lc-density] .pb-bb{padding:1px calc(7px * var(--lc-sp))}
+:root[data-lc-density] .pb-bsel{padding:1px calc(4px * var(--lc-sp))}
+:root[data-lc-density] .pb-bshow{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .pb-dialog{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .pb-dialog .dgs-pacts{gap:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .pb-widths:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .pb-widths > button{padding:calc(2px * var(--lc-sp)) calc(6px * var(--lc-sp))}
 /* layout.css */
 :root[data-lc-density] .h-book-studio{gap:calc(14px * var(--lc-sp))}
 :root[data-lc-density] .h-book-studio{padding:calc(14px * var(--lc-sp)) calc(16px * var(--lc-sp))}
@@ -4777,6 +5005,7 @@
 :root[data-lc-density] .design-order-grid.reg-a-solo .order-row{gap:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .design-order-grid.reg-a-solo .order-row{padding:calc(12px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .ui-person-cards{gap:calc(16px * var(--lc-sp))}
+:root .ui-person-card:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ui-person-card{padding:calc(14px * var(--lc-sp)) calc(18px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .ui-person-card-head{gap:calc(6px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .ui-person-card-head{padding-bottom:calc(10px * var(--lc-sp))}
@@ -4806,6 +5035,7 @@
 :root[data-lc-density] .ui-person-card .ui-person-card-body > .issue{padding:calc(12px * var(--lc-sp)) calc(2px * var(--lc-sp))}
 :root[data-lc-density] .ui-frames-opt{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .inv-countbar:has(.ui-frames-opt){gap:calc(6px * var(--lc-sp)) calc(14px * var(--lc-sp))}
+:root .ui-item-card:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ui-item-card{padding:calc(12px * var(--lc-sp)) calc(16px * var(--lc-sp))}
 :root[data-lc-density] .ouc-list.is-cards{gap:calc(12px * var(--lc-sp))}
 :root .ouc-list.is-cards > .ouc-row.ui-item-card:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
@@ -4826,6 +5056,17 @@
 :root[data-lc-density] .sl-msg{padding:calc(10px * var(--lc-sp)) calc(2px * var(--lc-sp))}
 :root[data-lc-density] .sl-msg{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .sl-foot{padding:calc(7px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+/* shape-picker.css */
+:root[data-lc-density] .sp-box{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .sp-bar{gap:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root[data-lc-density] .sp-grid{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .sp-grid{padding:calc(2px * var(--lc-sp))}
+:root[data-lc-density] .sp-more{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .sp-make{gap:calc(16px * var(--lc-sp))}
+:root[data-lc-density] .sp-make-side{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .sp-make-side label{gap:calc(3px * var(--lc-sp))}
+:root[data-lc-density] .sp-make-side label.sp-inline{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .sp-seg{gap:calc(4px * var(--lc-sp))}
 /* ui-objets.css */
 :root .ui-ob:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
 :root .ui-ob:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
@@ -5061,6 +5302,7 @@
 :root[data-lc-density] .ong-car{padding:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .ong-gtitle{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .ong-gtitle{padding:calc(5px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .ong-gtitle:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ong-gbody{padding-left:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .ong-track,:root[data-lc-density] .ong-app{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ong-track,:root[data-lc-density] .ong-app{padding:calc(5px * var(--lc-sp)) calc(8px * var(--lc-sp))}
@@ -5083,6 +5325,7 @@
 :root[data-lc-density] .ong-people{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .ong-person,:root[data-lc-density] .ong-app2{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .ong-person,:root[data-lc-density] .ong-app2{padding:calc(5px * var(--lc-sp)) calc(10px * var(--lc-sp)) calc(5px * var(--lc-sp)) calc(5px * var(--lc-sp))}
+:root .ong-person:is([data-lc-r], [data-lc-r] *), :root .ong-app2:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ong-links{padding-left:calc(18px * var(--lc-sp))}
 :root[data-lc-density] .ong-links{gap:calc(3px * var(--lc-sp))}
 :root[data-lc-density] .ong-apps-list{gap:calc(8px * var(--lc-sp))}
@@ -5131,15 +5374,18 @@
 :root[data-lc-density] .ong-submode button{padding:calc(2px * var(--lc-sp)) calc(4px * var(--lc-sp))}
 :root[data-lc-density] .ong-gap{padding:calc(3px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .ong-exstats{gap:calc(8px * var(--lc-sp))}
+:root .ong-exstats > div:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ong-exstats > div{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .ong-fil{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ong-piece-main{gap:calc(10px * var(--lc-sp))}
+:root .ong-piece-main:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ong-piece-main{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .ong-modebar .segmented.ong-mode.is-grid.is-3 button{padding-left:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .ong-modebar .segmented.ong-mode.is-grid.is-3 button{padding-right:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .ong-pcmiss{padding:calc(3px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .ong-pcgrid{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .ong-pc{gap:calc(3px * var(--lc-sp))}
+:root .ong-pc:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ong-pc{padding:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ong-modebar .segmented.ong-mode.is-grid{padding:calc(2px * var(--lc-sp)) 0 0 calc(2px * var(--lc-sp))}
 /* audit-chrono.css */
@@ -5175,8 +5421,10 @@
 }
 /* audit-recherche.css */
 :root[data-lc-density] #research-form .rk-menu{gap:calc(9px * var(--lc-sp))}
+:root .rp-history:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .rp-history-list{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .mc-list{gap:calc(2px * var(--lc-sp))}
+:root .dbh-card:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .lr-list{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] #research-form .rk-menu{padding-bottom:calc(18px * var(--lc-sp))}
 :root[data-lc-density] #research-form .rk-menu{margin-bottom:calc(18px * var(--lc-sp))}
@@ -5199,12 +5447,16 @@
 :root[data-lc-density] .date-result.rk-row{padding-right:calc(56px * var(--lc-sp))}
 /* audit-enquetes.css */
 :root[data-lc-density] .enq-row-act{gap:calc(6px * var(--lc-sp))}
+:root .enq-conclusion:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .enq-conclusion{padding:calc(10px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .enq-conclusion-propose{margin-top:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .enq-conclusion-propose{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .enq-conclusion-propose:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .enq-kept-pick:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .enq-kept-pick{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .enq-kept-pick legend{padding:0 calc(4px * var(--lc-sp))}
 :root[data-lc-density] .enq-neg-warn{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .enq-neg-warn:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .enq-neg-att{padding-top:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .enq-neg-att-line{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .enq-neg-att-acts{gap:calc(6px * var(--lc-sp))}
@@ -5212,11 +5464,13 @@
 :root[data-lc-density] .enq-neg-dirchip{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .enq-tpl-list{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .enq-tpl{gap:calc(10px * var(--lc-sp))}
+:root .enq-tpl:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .enq-tpl{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .enq-pistes-view button{padding:calc(3px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .enq-kanban{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .enq-kcol{padding:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .enq-kcards{gap:calc(6px * var(--lc-sp))}
+:root .enq-kcard:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .enq-kcard{padding:calc(6px * var(--lc-sp)) calc(30px * var(--lc-sp)) calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .enq-kcard{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .enq-kempty{padding:calc(10px * var(--lc-sp)) calc(4px * var(--lc-sp))}
@@ -5411,6 +5665,7 @@
 :root[data-lc-density] .pa-people-toggles{gap:calc(4px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .person-list-item .pa-row-more{padding:0 calc(6px * var(--lc-sp))}
 :root[data-lc-density] .pa-kin-path{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .pa-kin-path:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .pa-kin-chain{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .pa-kin-chain li{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .pa-kin-node{padding:calc(4px * var(--lc-sp)) calc(8px * var(--lc-sp))}
@@ -5421,6 +5676,7 @@
 :root[data-lc-density] .pa-fs-family{margin-bottom:calc(18px * var(--lc-sp))}
 :root[data-lc-density] .pa-fs-couple{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .pa-fs-person{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .pa-fs-person:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .pa-fs-person dl{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .pa-fs-person dl div{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .pa-fs-union ul{padding-left:calc(18px * var(--lc-sp))}
@@ -5429,6 +5685,7 @@
 :root[data-lc-density] .pa-qf-children{padding:0 calc(20px * var(--lc-sp))}
 :root[data-lc-density] .pa-qf-child,:root[data-lc-density] .pa-qf-child.form-grid{gap:calc(10px * var(--lc-sp)) calc(15px * var(--lc-sp))}
 :root[data-lc-density] .pa-qf-child,:root[data-lc-density] .pa-qf-child.form-grid{padding:calc(12px * var(--lc-sp))}
+:root .pa-qf-child:is([data-lc-r], [data-lc-r] *), :root .pa-qf-child.form-grid:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .pa-qf-child > label,:root[data-lc-density] .pa-qf-child > .pk-host{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .pa-quick-family form > p:has([data-pa-qf-more]){padding:0 calc(20px * var(--lc-sp))}
 :root[data-lc-density] .pa-quick-family form > p:has([data-pa-qf-more]){gap:calc(10px * var(--lc-sp))}
@@ -5463,8 +5720,10 @@
 :root[data-lc-density] .ong-selrow > .sel-box{padding:0 calc(2px * var(--lc-sp))}
 :root[data-lc-density] .ong-dup{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ong-dup{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .ong-dup:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ong-sbs-grid{gap:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .ong-sbs-text{padding:calc(4px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .ong-sbs-text:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ong-zoombar{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ong-fields.is-editing .form-grid{margin-bottom:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .ong-missing .ong-piece-main.is-missing{gap:calc(10px * var(--lc-sp))}
@@ -5498,12 +5757,15 @@
 :root[data-lc-density] .h-fi-dpillrow{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-fi-dpill{padding:calc(4px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-fi-dset{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .h-fi-dset:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-fi-dset legend{padding:0 calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-fi-dcols{gap:calc(4px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .h-fi-dchoices{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-fi-dchoice{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-fi-dchoice{padding:calc(5px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .h-fi-dchoice:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-fi-dbox{gap:calc(8px * var(--lc-sp))}
+:root .h-fi-dsec:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-fi-dsec{padding:0 calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-fi-dsec > summary{gap:calc(2px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-fi-dsec > summary{padding:calc(10px * var(--lc-sp)) 0}
@@ -5514,6 +5776,7 @@
 :root[data-lc-density] .h-fi-dgrid > .checkbox-line{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-fi-dchosen{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-fi-dchosen{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .h-fi-dchosen:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-fi-dinstrow{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-fi-dask{padding-top:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-fi-dask > summary{padding:calc(4px * var(--lc-sp)) 0}
@@ -5526,12 +5789,14 @@
 :root[data-lc-density] .succ-au-box{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .succ-au-box{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .succ-au-box{margin-bottom:calc(10px * var(--lc-sp))}
+:root .succ-au-box:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .succ-au-conflict{margin-bottom:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .succ-au-clist{padding-left:calc(18px * var(--lc-sp))}
 :root[data-lc-density] .succ-au-prop{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .succ-au-chip{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .succ-au-chip{padding:calc(2px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-ct-web{gap:calc(12px * var(--lc-sp))}
+:root .h-ct-webframe iframe:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-ct-webnotes{gap:calc(4px * var(--lc-sp))}
 @media (max-width: 700px){
   :root[data-lc-density] .sv-sess-row{padding:calc(6px * var(--lc-sp)) 0}
@@ -5588,6 +5853,7 @@
 :root[data-lc-density] .nav-add-tab{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .tp-cards{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .tp-card{gap:calc(8px * var(--lc-sp))}
+:root .tp-card:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .tp-card{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .tp-txt{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .tp-tags{gap:calc(4px * var(--lc-sp))}
@@ -5906,6 +6172,23 @@
 :root .cadre-bsx button:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .cadre-bsx button i:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .cadre-bsx button i.is-def:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .cadre-bsx button.cadre-fold{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .cadre-bsx button.cadre-fold{padding:calc(6px * var(--lc-sp)) calc(4px * var(--lc-sp))}
+:root[data-lc-density] .cadre-tr-start{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .cadre-tr-from{gap:calc(3px * var(--lc-sp))}
+:root[data-lc-density] .cadre-tr-from select,:root[data-lc-density] .cadre-tr-f select,:root[data-lc-density] .cadre-tr-f input,:root[data-lc-density] .cadre-tr-list input{padding:calc(4px * var(--lc-sp)) calc(6px * var(--lc-sp))}
+:root[data-lc-density] .cadre-tr-list{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .cadre-tr-list li{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .cadre-tr-list li{padding:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .cadre-tr-acts{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .cadre-tr-msg{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root[data-lc-density] .cadre-tr-ed{gap:calc(16px * var(--lc-sp))}
+:root[data-lc-density] .cadre-tr-side{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .cadre-tr-f{gap:calc(3px * var(--lc-sp))}
+:root[data-lc-density] .cadre-tr-row{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .cadre-tr-row > label:not(.cadre-tr-f){gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .cadre-tr-tools{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .cadre-tr-pvwrap{padding:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .cadre-sws{gap:calc(5px * var(--lc-sp))}
 :root[data-lc-density] .cadre-sw{padding:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .cadre-sw.is-def{padding:0 calc(6px * var(--lc-sp))}
@@ -5940,6 +6223,14 @@
 :root[data-lc-density] .cadres-tab-row > div{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .cadres-all .cadres-app-row > b{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .cadres-all-acts{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .cadres-lvl{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .cadres-lvl-row{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .cadres-lvl-row{padding:calc(4px * var(--lc-sp)) calc(6px * var(--lc-sp))}
+:root .cadres-lvl-row:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .cadres-lvl-row label{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .cadres-all-sec{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .cadres-all-h{gap:calc(8px * var(--lc-sp))}
+:root .cadres-all-rank:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 /* creations.css */
 :root[data-lc-density] .cr-fams,:root[data-lc-density] .cr-choose{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .cr-fam{gap:calc(6px * var(--lc-sp))}
@@ -6431,6 +6722,7 @@
 :root[data-lc-density] .ah-sec{padding:0 calc(4px * var(--lc-sp))}
 :root[data-lc-density] .ah-opt{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .ah-opt{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .ah-opt:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ah-opt.is-do .ah-mark{padding-left:calc(2px * var(--lc-sp))}
 :root .ah-opt:is(.is-faq, .is-cat, .is-back) .ah-mark:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ah-txt{gap:calc(2px * var(--lc-sp))}
@@ -6450,6 +6742,7 @@
 :root[data-lc-density] .ah-pdo-list{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ah-pdo-go{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .ah-pdo-go{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .ah-pdo-go:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ah-pdo-go .ah-mark{padding-left:calc(2px * var(--lc-sp))}
 /* sections.css */
 :root[data-lc-density] .fsec-wrap{gap:calc(40px * var(--lc-sp))}
@@ -6554,6 +6847,7 @@
 :root[data-lc-density] .h-tx-tools .h-tx-seg button{padding:0 calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-tools .h-tx-cfgbtn{padding:calc(3px * var(--lc-sp)) calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-tools .h-tx-betterbtn{gap:calc(5px * var(--lc-sp))}
+:root .h-tx-better:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-tx-better{padding:calc(10px * var(--lc-sp)) calc(14px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-better .h-tx-rub+.h-tx-rub{margin-top:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-better .h-tx-rub+.h-tx-rub{padding-top:calc(2px * var(--lc-sp))}
@@ -6561,6 +6855,7 @@
 :root[data-lc-density] .h-tx-better .h-tx-pair{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-better .h-tx-chanw{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-better .h-tx-rub-act{gap:calc(8px * var(--lc-sp))}
+:root .h-tx-readpanel:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-tx-readpanel{padding:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-readpanel{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-tools .h-tx-readpanel .h-tx-readopt{gap:calc(2px * var(--lc-sp))}
@@ -6577,6 +6872,7 @@
 :root[data-lc-density] .h-tx-better .h-tx-recipe{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-better .h-tx-allt{padding-top:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-better .h-tx-rub-act button{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .h-tx-better button:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-tx-better button{padding:calc(3px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-useenh{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-txb-layout{gap:calc(10px * var(--lc-sp))}
@@ -6624,6 +6920,8 @@
 :root[data-lc-density] .h-tx-find{gap:calc(4px * var(--lc-sp)) calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-find{padding:calc(5px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-find input{padding:calc(4px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .h-tx-find input:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .h-tx-find button:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-tx-find button{padding:calc(3px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-frep{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-keys td{padding:calc(5px * var(--lc-sp)) calc(8px * var(--lc-sp))}
@@ -6635,6 +6933,7 @@
 @media (max-width:700px){
   :root[data-lc-density] .h-tx-dlg .h-tx-prog{padding:calc(3px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 }
+:root .h-tx-abtip:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root .h-tx-abtip:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
 :root .h-tx-abtip:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
 :root[data-lc-density] .h-tx-abtip{padding:calc(7px * var(--lc-sp)) calc(10px * var(--lc-sp))}
@@ -6643,11 +6942,14 @@
 :root[data-lc-density] .dpg-list{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .dpg-row{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .dpg-row{padding:calc(4px * var(--lc-sp)) calc(6px * var(--lc-sp))}
+:root .dpg-row:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .dpg-grip{padding:0 calc(2px * var(--lc-sp))}
+:root .lb-pages:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .lb-pages{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-pages{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-pages{padding:calc(4px * var(--lc-sp)) calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-page{gap:calc(5px * var(--lc-sp))}
+:root .h-tx-page:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-tx-page{padding:calc(3px * var(--lc-sp)) calc(9px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-pagesinfo{padding-left:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-readscope{gap:calc(4px * var(--lc-sp)) calc(12px * var(--lc-sp))}
@@ -6675,11 +6977,13 @@
 :root[data-lc-density] .h-tx-meta{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-meta{padding:calc(3px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-meta input,:root[data-lc-density] .h-tx-meta select{padding:calc(3px * var(--lc-sp)) calc(7px * var(--lc-sp))}
+:root .h-tx-meta input:is([data-lc-r], [data-lc-r] *), :root .h-tx-meta select:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-tx-opening{padding:calc(8px * var(--lc-sp)) calc(16px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-draft{gap:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-draft{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-empty>span{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-empty .h-tx-emptybtn{padding:calc(10px * var(--lc-sp)) calc(18px * var(--lc-sp))}
+:root .h-tx-states:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-tx-prog .h-tx-states button{padding:calc(2px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-prog .h-tx-stepnext{padding:calc(2px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-stepbody .h-tx-pinfo{gap:calc(4px * var(--lc-sp)) calc(6px * var(--lc-sp))}
@@ -6689,6 +6993,7 @@
 :root[data-lc-density] .h-tx-favs{gap:calc(3px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-dlg .h-tx-chars .h-tx-ch{padding:1px calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-dlg .h-tx-chars .h-tx-ch.is-wide{padding:calc(2px * var(--lc-sp)) calc(6px * var(--lc-sp))}
+:root .h-tx-cpanel:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-tx-cpanel{padding:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-cptop{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-cptop .button.small{padding:calc(2px * var(--lc-sp)) calc(10px * var(--lc-sp))}
@@ -6699,11 +7004,15 @@
 :root[data-lc-density] .h-tx-foundbig{padding:calc(2px * var(--lc-sp)) calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-zcw{gap:calc(5px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-zcbtn{gap:calc(6px * var(--lc-sp))}
+:root .h-tx-zcbtn:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-tx-zcbtn{padding:calc(2px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-zcpop{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .h-tx-zcpop{padding:calc(6px * var(--lc-sp))}
+:root .h-tx-zcpop:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-tx-zcpop button{gap:calc(8px * var(--lc-sp))}
+:root .h-tx-zcpop button:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-tx-zcpop button{padding:calc(5px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .h-tx-barwrap .h-tx-follow:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-tx-barwrap .h-tx-follow{padding:calc(3px * var(--lc-sp)) calc(9px * var(--lc-sp))}
 :root[data-lc-density] .h-txb-pick{gap:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-txb-pick select{padding:calc(3px * var(--lc-sp)) calc(6px * var(--lc-sp))}
@@ -6729,21 +7038,25 @@
 :root[data-lc-density] .ais-strip{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ais-strip{padding:calc(4px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .ais-reg{padding:calc(3px * var(--lc-sp)) calc(6px * var(--lc-sp))}
+:root .ais-btn:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ais-btn{padding:calc(3px * var(--lc-sp)) calc(9px * var(--lc-sp))}
 :root[data-lc-density] .ais-form{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .ais-f{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .ais-view{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .aii-row{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .aii-found{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .aii-found:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .aii-pick{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .aii-thumbs{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .aii-thumbs{padding:calc(2px * var(--lc-sp)) 0 calc(6px * var(--lc-sp))}
 :root[data-lc-density] .aii-th{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .aii-th{padding:calc(3px * var(--lc-sp))}
+:root .air-panel:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .air-panel{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .air-head{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .air-list{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .air-hit{gap:calc(10px * var(--lc-sp))}
+:root .air-hit:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .air-hit{padding:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .air-var{padding:0 calc(6px * var(--lc-sp))}
 :root[data-lc-density] .aic-switch{gap:calc(2px * var(--lc-sp))}
@@ -6763,13 +7076,16 @@
 :root[data-lc-density] .ait-hands td{padding:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ait-engines{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ait-eng{gap:calc(8px * var(--lc-sp))}
+:root .ait-eng:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ait-eng{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .ait-opt{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ait-go{gap:calc(10px * var(--lc-sp))}
+:root .ait-run:is([data-lc-r], [data-lc-r] *), :root .ait-done:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ait-run,:root[data-lc-density] .ait-done{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .ait-prog{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .ait-reg{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .txh-panel{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .txh-panel:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .txh-head{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .txh-x{padding:calc(2px * var(--lc-sp)) calc(6px * var(--lc-sp))}
 :root[data-lc-density] .txh-sec{padding:calc(4px * var(--lc-sp)) 0}
@@ -6784,13 +7100,16 @@
 :root[data-lc-density] .air-reg{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .txh-hint{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .txh-hint{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .txh-hint:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .txh-chip{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .txh-sug{padding:calc(2px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .txh-pair{gap:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .txh-pair{margin-bottom:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .txh-sig{padding:calc(8px * var(--lc-sp))}
+:root .txh-sig:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .txh-sig{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .txh-signpick{gap:calc(8px * var(--lc-sp))}
+:root .txh-signpick:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .txh-signpick{padding:calc(4px * var(--lc-sp))}
 /* atelier-plus2.css */
 :root[data-lc-density] .ap2-list{gap:calc(4px * var(--lc-sp))}
@@ -6803,9 +7122,11 @@
 :root[data-lc-density] .ap2-lgroup{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ap2-letter{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .ap2-letter{padding:calc(3px * var(--lc-sp))}
+:root .ap2-letter:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ap2-habits{padding-left:calc(18px * var(--lc-sp))}
 :root[data-lc-density] .ap2-hes{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ap2-hes{padding:calc(5px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .ap2-hes:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ap2-row{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .ap2-goal,:root[data-lc-density] .ap2-sum,:root[data-lc-density] .ap2-say{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ap2-goalchip,:root[data-lc-density] .ap2-sumchip{padding:calc(2px * var(--lc-sp)) calc(10px * var(--lc-sp))}
@@ -6823,28 +7144,34 @@
 :root[data-lc-density] .ap3-row{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .ap3-twins,:root[data-lc-density] .ap3-dict{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ap3-dict{padding:calc(4px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .ap3-dict:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ap3-chip{gap:calc(3px * var(--lc-sp))}
 :root[data-lc-density] .ap3-chip{padding:1px calc(8px * var(--lc-sp))}
 :root[data-lc-density] .ap3-plan{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .ap3-plan li{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ap3-plan-go{padding:1px calc(6px * var(--lc-sp))}
+:root .ap3-plan-go:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ap3-ptab th,:root[data-lc-density] .ap3-ptab td{padding:calc(5px * var(--lc-sp)) calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ap3-pbtns{gap:calc(4px * var(--lc-sp))}
 @media (max-width:640px){
   :root[data-lc-density] .ap3-ptab:not(.ap3-rtab) tr{padding:calc(4px * var(--lc-sp))}
   :root[data-lc-density] .ap3-ptab:not(.ap3-rtab) td{padding:calc(2px * var(--lc-sp)) calc(4px * var(--lc-sp))}
 }
+:root .ap3-sk-w:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ap3-sk-w{padding:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ap3-d-list{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .ap3-d-act h4{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ap3-d-row{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ap3-d-row{padding:calc(4px * var(--lc-sp))}
+:root .ap3-d-row:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ap3-r-cell{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .ap3-tws{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .ap3-tw{gap:calc(3px * var(--lc-sp))}
 :root[data-lc-density] .ap3-tw{padding:calc(8px * var(--lc-sp))}
+:root .ap3-tw:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ap3-side{margin-top:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .ap3-side-g{gap:calc(10px * var(--lc-sp))}
+:root .ap3-side-g section:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ap3-side-g section{padding:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ap3-prefs{gap:calc(6px * var(--lc-sp))}
 /* atelier-pages-noms.css */
@@ -6854,12 +7181,15 @@
 :root[data-lc-density] .apn-img{gap:calc(3px * var(--lc-sp))}
 :root[data-lc-density] .apn-txt{gap:calc(5px * var(--lc-sp))}
 :root[data-lc-density] .apn-txt{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .apn-txt:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .apn-txt-h{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .apn-mv{gap:calc(3px * var(--lc-sp))}
 :root[data-lc-density] .apn-ta{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .apn-ta:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .apn-to{gap:calc(5px * var(--lc-sp))}
 :root[data-lc-density] .apn-all{margin-top:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .apn-all pre{padding:calc(8px * var(--lc-sp))}
+:root .apn-all pre:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .apn-form{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .apn-f{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .apn-radios,:root[data-lc-density] .apn-checks{gap:calc(5px * var(--lc-sp))}
@@ -6876,6 +7206,7 @@
 :root[data-lc-density] .ep-tools{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ep-tools{padding:calc(6px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .ep-toolset{gap:calc(3px * var(--lc-sp))}
+:root .ep-tool:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ep-stage{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .ep-stage{padding:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .ep-vlabel{padding:calc(2px * var(--lc-sp)) calc(7px * var(--lc-sp))}
@@ -6889,6 +7220,7 @@
 :root[data-lc-density] .ep-tabs{margin-bottom:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .ep-panel{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .ep-qs{gap:calc(6px * var(--lc-sp))}
+:root .ep-q:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ep-qh{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .ep-qh{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .ep-qs-sum{padding-left:calc(30px * var(--lc-sp))}
@@ -6901,23 +7233,29 @@
 :root[data-lc-density] .ep-clues{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ep-clue{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .ep-clue{padding:calc(7px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .ep-clue:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ep-clues.is-mini .ep-clue{padding:calc(4px * var(--lc-sp)) calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ep-cbody{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .ep-mx th,:root[data-lc-density] .ep-mx td{padding:calc(3px * var(--lc-sp)) calc(5px * var(--lc-sp))}
 :root[data-lc-density] .ep-conc{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .ep-links{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ep-link{gap:calc(2px * var(--lc-sp))}
+:root .ep-link:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ep-link{padding:1px calc(4px * var(--lc-sp)) 1px calc(9px * var(--lc-sp))}
 :root[data-lc-density] .ep-2{gap:calc(8px * var(--lc-sp))}
+:root .ep-fs:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ep-fs{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .ep-hypgrid{gap:calc(8px * var(--lc-sp))}
+:root .ep-hyp:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ep-hyp{padding:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .ep-hyp{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .ep-hyp ul{padding-left:calc(16px * var(--lc-sp))}
 :root[data-lc-density] .ep-sugg{gap:calc(8px * var(--lc-sp))}
+:root .ep-sugg li:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ep-sugg li{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .ep-sugg li{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .ep-agrid{gap:calc(5px * var(--lc-sp))}
+:root .ep-aide:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ep-aide{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .ep-guide{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .ep-guide li{gap:calc(10px * var(--lc-sp))}
@@ -6926,9 +7264,11 @@
 :root[data-lc-density] .ep-sform{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ep-dsl{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .ep-cmp{gap:calc(10px * var(--lc-sp))}
+:root .ep-paste:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ep-paste{padding:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .ep-wall{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .ep-ai{gap:calc(8px * var(--lc-sp))}
+:root .ep-story:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ep-journal{padding-left:calc(16px * var(--lc-sp))}
 :root[data-lc-density] .ep-ds{padding-left:calc(16px * var(--lc-sp))}
 :root[data-lc-density] .ep-fonthead{gap:calc(10px * var(--lc-sp))}
@@ -6937,11 +7277,13 @@
 :root[data-lc-density] .ep-letters{gap:calc(3px * var(--lc-sp))}
 :root[data-lc-density] .ep-fguesses{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ep-fguesses li{gap:calc(6px * var(--lc-sp))}
+:root .ep-fguesses li:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ep-fguesses li{padding:calc(4px * var(--lc-sp)) calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ep-tabs > button{padding-left:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ep-tabs > button{padding-right:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ep-better .h-tx-tools{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .ep-better .h-tx-betterbtn{padding:calc(4px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .ep-better .h-tx-betterbtn:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ep-xrow{gap:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .ep-xrow > label{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .ep-plusrow{padding-top:calc(6px * var(--lc-sp))}
@@ -6951,9 +7293,11 @@
 :root[data-lc-density] .ep-xconf{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .ep-check li{padding:calc(2px * var(--lc-sp)) 0}
 :root[data-lc-density] .ep-level{padding:calc(2px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .ep-level:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ep-hand{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .ep-signs{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ep-signpick{gap:calc(4px * var(--lc-sp))}
+:root .ep-signpick:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ep-signpick{padding:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .ep-chipw .ep-chip{padding-right:calc(20px * var(--lc-sp))}
 :root[data-lc-density] .ep2-pin{padding:0 calc(5px * var(--lc-sp))}
@@ -6965,6 +7309,7 @@
 :root[data-lc-density] .ep2-ll li{gap:calc(4px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .ep2-loupes,:root[data-lc-density] .ep2-ghost{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .ep2-lp,:root[data-lc-density] .ep2-ghost figure{gap:calc(6px * var(--lc-sp))}
+:root .ep2-card:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ep2-card{padding:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .ep2-dl{padding-left:calc(18px * var(--lc-sp))}
 :root[data-lc-density] .ep2-route{gap:calc(8px * var(--lc-sp))}
@@ -7012,8 +7357,10 @@
 :root[data-lc-density] .epg-grid{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .epg-card{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .epg-card{padding:calc(6px * var(--lc-sp))}
+:root .epg-card:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .epg-detail{gap:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .epg-detail{padding:calc(10px * var(--lc-sp))}
+:root .epg-detail:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .epg-big{padding:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .epg-act{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .epg-cmp{margin-top:calc(8px * var(--lc-sp))}
@@ -7046,14 +7393,17 @@
 :root[data-lc-density] .epd-hits{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .epd-hit{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .epd-hit{padding:calc(6px * var(--lc-sp))}
+:root .epd-hit:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .epd-tx{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .epd-acts{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .epd-grp.is-sugg{padding:calc(8px * var(--lc-sp))}
+:root .epd-grp.is-sugg:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .epd-grid{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .epd-gbar{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .epd-per{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .epd-thumbs{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .epd-tn{gap:calc(3px * var(--lc-sp))}
+:root .epd-tnb:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .epd-tnc{padding:calc(2px * var(--lc-sp)) calc(4px * var(--lc-sp))}
 :root[data-lc-density] .epd-tclue{padding:calc(2px * var(--lc-sp)) calc(4px * var(--lc-sp))}
 :root[data-lc-density] .epd-gfoot{gap:calc(4px * var(--lc-sp)) calc(10px * var(--lc-sp))}
@@ -7061,6 +7411,7 @@
 :root .epd-mmore:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 /* enquete-photo-voir.css */
 :root[data-lc-density] .epv{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .epv:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .epv-body{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .epv-sec{gap:calc(5px * var(--lc-sp))}
 :root[data-lc-density] .epv-counts{gap:calc(4px * var(--lc-sp)) calc(12px * var(--lc-sp))}
@@ -7098,6 +7449,7 @@
 /* import-dossier.css */
 :root[data-lc-density] .idos-body{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .idos-opt{gap:calc(8px * var(--lc-sp))}
+:root .idos-groups:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .idos-row{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .idos-row{padding:calc(5px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .idos-prog{gap:calc(6px * var(--lc-sp))}
@@ -7111,6 +7463,7 @@
 :root[data-lc-density] .pm-head h2{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .pm-bar{gap:calc(8px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .pm-filters{gap:calc(6px * var(--lc-sp))}
+:root .pm-filter:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .pm-filter,:root[data-lc-density] .pm-chip{padding:calc(5px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .pm-chip{padding:calc(3px * var(--lc-sp)) calc(9px * var(--lc-sp))}
 :root[data-lc-density] .pm-bg{gap:calc(6px * var(--lc-sp))}
@@ -7172,6 +7525,7 @@
 :root[data-lc-density] .h-sc-rows{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-sc-row{gap:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-sc-row{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .h-sc-row:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-sc-grip{padding:0 calc(2px * var(--lc-sp))}
 :root[data-lc-density] .h-sc-rowmain{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .h-sc-rowopts{gap:calc(6px * var(--lc-sp))}
@@ -7180,6 +7534,7 @@
 :root[data-lc-density] .h-sc-presetbar{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .h-sc-dlg .h-sc-tabs{margin-bottom:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-sc-pane{gap:calc(8px * var(--lc-sp))}
+:root .h-sc-cat:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-sc-catn{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-sc-catg{padding:calc(5px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .h-sc-catrow{gap:calc(8px * var(--lc-sp))}
@@ -7190,6 +7545,7 @@
 :root[data-lc-density] .h-sc-panel{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .h-sc-panelrow{gap:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .h-sc-panelrow{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .h-sc-panelrow:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .h-sc-paneltxt{gap:calc(2px * var(--lc-sp))}
 /* meteo.css */
 :root[data-lc-density] .wx-pill{gap:calc(4px * var(--lc-sp))}
@@ -7274,11 +7630,15 @@
 :root[data-lc-density] .hist-dl{gap:calc(8px * var(--lc-sp))}
 :root .hist-prog:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .hist-about .hist-body{padding:calc(14px * var(--lc-sp)) calc(18px * var(--lc-sp))}
+/* terre-mots.css */
+:root .tm-row:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 /* veille-synchro.css */
+:root .vd-card:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .vd-acts{gap:calc(9px * var(--lc-sp))}
 :root[data-lc-density] .vd-doubt{gap:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .vd-note{gap:calc(9px * var(--lc-sp))}
 /* pistes-branches-celebres.css */
+:root .pst-job:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .pst-float{gap:calc(2px * var(--lc-sp))}
 /* connexions.css */
 :root[data-lc-density] .cx-pill{gap:calc(4px * var(--lc-sp))}
@@ -7725,6 +8085,13 @@
   :root[data-lc-density] .pn-rr{padding-left:calc(6px * var(--lc-sp))}
   :root[data-lc-density] .pn-gempty{padding-left:calc(6px * var(--lc-sp))}
 }
+/* assistant-ia.css */
+:root .aia-prop:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .aia-notice:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .aia-hist-open:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .aia-did:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .aia-lead:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .aia-lines:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 /* comptes-famille.css */
 :root[data-lc-density] .cf-n{padding:0 calc(5px * var(--lc-sp))}
 :root[data-lc-density] .cf-table th,:root[data-lc-density] .cf-table td{padding:calc(8px * var(--lc-sp)) calc(6px * var(--lc-sp))}
@@ -7784,6 +8151,7 @@
 :root[data-lc-density] .l10v-tools{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .l10v-table td,:root[data-lc-density] .l10v-table th{padding:calc(2px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 /* telech-a.css */
+:root .ta-swipe:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ta-lab{padding:calc(2px * var(--lc-sp)) calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ta-tools{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ta-legend{gap:calc(4px * var(--lc-sp)) calc(10px * var(--lc-sp))}
@@ -7847,6 +8215,7 @@
 :root[data-lc-density] .l10-bars{gap:calc(2px * var(--lc-sp))}
 /* commune-reseau.css */
 :root[data-lc-density] .ch-warn{padding:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .ch-warn:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ch-warn-acts{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ch-choices{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ch-person ul{padding-left:calc(18px * var(--lc-sp))}
@@ -8009,16 +8378,22 @@
 :root[data-lc-density] .l8a-figs{gap:calc(8px * var(--lc-sp))}
 /* brevets-annuaires.css */
 :root[data-lc-density] .ba-person{gap:calc(8px * var(--lc-sp))}
+:root .ba-hit:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ba-hit{padding:calc(8px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .ba-rec{padding:calc(6px * var(--lc-sp)) 0}
 :root[data-lc-density] .ba-acts{gap:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .ba-offer{gap:calc(6px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .ba-offer{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .ba-offer:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ba-x{padding:calc(2px * var(--lc-sp)) calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ba-prog{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ba-set .ba-base{gap:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .ba-set .ba-base{padding:calc(10px * var(--lc-sp)) 0}
 :root[data-lc-density] .ba-base-acts{gap:calc(6px * var(--lc-sp))}
+/* commune-culture.css */
+:root .cc-work:is([data-lc-r], [data-lc-r] *), :root .cc-dish:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+/* chateaux-territoires.css */
+:root .cht-pop:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 /* fiche-edifice.css */
 :root[data-lc-density] .fe-hero{gap:calc(14px * var(--lc-sp))}
 :root[data-lc-density] .fe-hero{padding:calc(14px * var(--lc-sp))}
@@ -8035,10 +8410,12 @@
 :root[data-lc-density] .fe-dec li{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .fe-form{margin-top:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .fe-form{padding:calc(10px * var(--lc-sp))}
+:root .fe-form:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .fe-grid{gap:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .fe-field{gap:calc(3px * var(--lc-sp))}
 :root[data-lc-density] .fe-wd{padding:calc(10px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .fe-relink{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .fe-relink:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .fe-place .fe-make{padding:1px calc(8px * var(--lc-sp))}
 /* histoire-autour.css */
 :root[data-lc-density] .ha-body{padding:calc(14px * var(--lc-sp)) calc(18px * var(--lc-sp))}
@@ -8046,6 +8423,7 @@
 :root[data-lc-density] .ld-bar{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .ld-bar-row{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ld-chips{gap:calc(6px * var(--lc-sp))}
+:root .ld-editor:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ld-ed-form{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .ld-ed-row{gap:calc(8px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .ld-ed-list{gap:calc(2px * var(--lc-sp))}
@@ -8057,9 +8435,11 @@
 :root[data-lc-density] .ld-more-host{margin-top:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .ld-install{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .ld-install{padding:calc(14px * var(--lc-sp))}
+:root .ld-install:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ld-cards{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .ld-card{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .ld-card{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .ld-card:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ld-gps{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .ld-gps-act{gap:calc(4px * var(--lc-sp))}
 :root .ld-gps-act button:is([data-lc-r], [data-lc-r] *), :root .ld-gps-act a:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
@@ -8165,6 +8545,8 @@
 :root[data-lc-density] .atd-chip{padding:calc(2px * var(--lc-sp)) calc(4px * var(--lc-sp)) calc(2px * var(--lc-sp)) calc(9px * var(--lc-sp))}
 /* donnees-maj.css */
 :root[data-lc-density] .dmaj-filters .segmented button{padding:0 calc(16px * var(--lc-sp))}
+:root .dmaj-rows:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .dmaj-queue:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 /* donnees-recap.css */
 :root[data-lc-density] .dr-tabs .segmented button{padding-left:calc(14px * var(--lc-sp))}
 :root[data-lc-density] .dr-tabs .segmented button{padding-right:calc(14px * var(--lc-sp))}
@@ -8375,6 +8757,7 @@
 :root[data-lc-density] .al-tool .al-acts{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .al-tool .al-note{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .al-tool .al-time-head{gap:calc(6px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .al-tool .al-dec:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .al-tool .al-dec > summary{gap:calc(4px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .al-tool .al-dec > summary{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .al-tool .al-dec-body{padding:0 calc(10px * var(--lc-sp)) calc(8px * var(--lc-sp))}
@@ -8427,6 +8810,7 @@
 /* listes-personnes.css */
 :root[data-lc-density] .lp-cell{gap:calc(3px * var(--lc-sp))}
 :root[data-lc-density] .lp-chip{padding:1px calc(8px * var(--lc-sp))}
+:root .lp-act:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .lp-act{padding:1px calc(5px * var(--lc-sp))}
 :root[data-lc-density] .lp-create-body{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .lp-create-body label{gap:calc(4px * var(--lc-sp))}
@@ -8435,6 +8819,10 @@
 :root[data-lc-density] .lp-person-links{gap:calc(6px * var(--lc-sp))}
 /* metiers-rivieres.css */
 :root[data-lc-density] .mr-block,:root[data-lc-density] .mr-hist{gap:calc(10px * var(--lc-sp))}
+:root .mr-list li:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+/* commune-plus.css */
+:root .cplus-cem li:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .cplus-news li:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 /* terre-quotidien.css */
 :root[data-lc-density] .tq-life{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .tq-row{gap:calc(10px * var(--lc-sp))}
@@ -8485,6 +8873,7 @@
 :root[data-lc-density] .mp-list{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .mp-list li{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .mp-list li{padding:calc(4px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .mp-list li:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .mp-moves{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .mp-sec .mp-body{padding:calc(12px * var(--lc-sp)) calc(15px * var(--lc-sp))}
 :root[data-lc-density] .mp-src{padding:0 calc(15px * var(--lc-sp)) calc(12px * var(--lc-sp))}
@@ -8498,12 +8887,14 @@
 :root[data-lc-density] .ch-seen-list li{gap:calc(8px * var(--lc-sp))}
 /* bases-officielles.css */
 :root[data-lc-density] .bo-person{gap:calc(10px * var(--lc-sp))}
+:root .bo-hit:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .bo-hit{padding:calc(10px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .bo-rec{padding:calc(8px * var(--lc-sp)) 0}
 :root[data-lc-density] .bo-rec-lines{gap:calc(2px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .bo-rec-acts{gap:calc(6px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .bo-offer{gap:calc(6px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .bo-offer{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .bo-offer:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .bo-x{padding:calc(2px * var(--lc-sp)) calc(6px * var(--lc-sp))}
 :root[data-lc-density] .bo-prog{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .bo-set .bo-base{gap:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
@@ -8708,6 +9099,7 @@
 :root[data-theme="dark"] .sv-map-pop:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
 /* photo-courriers.css */
 :root[data-lc-density] .pa-photos{gap:calc(12px * var(--lc-sp))}
+:root .pa-ph:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .pa-ph{padding:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .pa-ph figcaption{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .pa-fbox span{padding:1px calc(4px * var(--lc-sp))}
@@ -8716,13 +9108,17 @@
 :root[data-lc-density] .pa-list-head{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .pa-answers{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .pa-ans{gap:calc(12px * var(--lc-sp))}
+:root .pa-ans:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .pa-ans{padding:calc(10px * var(--lc-sp))}
+:root .pa-crop:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .pa-act{gap:calc(6px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .pa-act-i{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .cl-dialog .cl-grid{gap:calc(18px * var(--lc-sp))}
 :root[data-lc-density] .cl-read{padding:calc(14px * var(--lc-sp)) calc(16px * var(--lc-sp))}
+:root .cl-read:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .cl-out{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .cl-send{gap:calc(4px * var(--lc-sp)) calc(18px * var(--lc-sp))}
+:root .cl-follow:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .cl-follow{padding:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .cl-follow legend{padding:0 calc(4px * var(--lc-sp))}
 :root[data-lc-density] .cl-set{gap:calc(18px * var(--lc-sp))}
@@ -8768,6 +9164,7 @@
 :root[data-lc-density] .cous-invit{margin-bottom:calc(18px * var(--lc-sp))}
 :root[data-lc-density] .cous-invit-form{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .cous-invit-acts{gap:calc(8px * var(--lc-sp))}
+:root .cous-letter:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .cous-letter{padding:calc(16px * var(--lc-sp)) calc(18px * var(--lc-sp))}
 :root[data-lc-density] .cous-subs{margin-bottom:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .cous-daybar{gap:calc(12px * var(--lc-sp))}
@@ -8776,6 +9173,7 @@
 :root[data-lc-density] .cous-presence{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .cous-pres{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .cous-pres{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .cous-pres:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .cous-tables{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .cous-tablecard{padding:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .cous-tablecard ul{gap:calc(4px * var(--lc-sp))}
@@ -8786,7 +9184,9 @@
 :root[data-lc-density] .succ-form > label,:root[data-lc-density] .succ-2 > label{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .succ-2{gap:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .succ-steps{gap:calc(6px * var(--lc-sp))}
+:root .succ-step:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .succ-step{padding:calc(5px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .succ-box:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .succ-box{padding:calc(14px * var(--lc-sp)) calc(16px * var(--lc-sp))}
 :root[data-lc-density] .succ-box-head{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .succ-box-head{margin-bottom:calc(10px * var(--lc-sp))}
@@ -8797,6 +9197,7 @@
 :root[data-lc-density] .succ-deadlines{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .succ-deadlines li{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .succ-deadlines li{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .succ-deadlines li:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .succ-quick{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .succ-table th,:root[data-lc-density] .succ-table td{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .succ-orders th,:root[data-lc-density] .succ-orders td{padding:calc(5px * var(--lc-sp)) calc(8px * var(--lc-sp))}
@@ -8804,9 +9205,11 @@
 :root[data-lc-density] .succ-hyp{margin-top:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .succ-hyp{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .succ-oldlaw{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .succ-oldlaw:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .succ-search{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .succ-search li{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .succ-search li{padding:calc(8px * var(--lc-sp))}
+:root .succ-search li:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .succ-s-act{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .succ-degrees{gap:calc(8px * var(--lc-sp)) calc(16px * var(--lc-sp))}
 :root[data-lc-density] .succ-tree-wrap{padding:calc(6px * var(--lc-sp))}
@@ -8846,6 +9249,7 @@
 :root[data-lc-density] .succ-store{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .succ-store-opt{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .succ-store-opt{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .succ-store-opt:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .succ-store-name{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .succ-set-grid{gap:calc(12px * var(--lc-sp)) calc(18px * var(--lc-sp))}
 :root[data-lc-density] .succ-set-grid > div{gap:calc(4px * var(--lc-sp))}
@@ -8865,11 +9269,13 @@
 :root[data-lc-density] .succ-bsel{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root .succ-bsel:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .succ-wcount{gap:calc(6px * var(--lc-sp))}
+:root .succ-wcount span:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .succ-wcount span{padding:calc(6px * var(--lc-sp)) calc(2px * var(--lc-sp))}
 :root[data-lc-density] .succ-wlist{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .succ-wbar{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .succ-steps7{gap:calc(3px * var(--lc-sp))}
 :root[data-lc-density] .succ-wcfg{gap:calc(8px * var(--lc-sp))}
+:root .succ-wcfg fieldset:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .succ-wcfg fieldset{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .succ-pv-order{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .succ-pv-h{gap:calc(4px * var(--lc-sp))}
@@ -8881,21 +9287,27 @@
 }
 :root[data-lc-density] .succ-cfilt{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .succ-cstale{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .succ-cstale:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .succ-loi-go{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .succ-loi-site{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .succ-loi-note{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .succ-loi-note:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .succ-loi-jr:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .succ-loi-jr{padding:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .succ-loi-jr{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .succ-loi-jr legend{padding:0 calc(4px * var(--lc-sp))}
 :root[data-lc-density] .succ-loi-jr label{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .succ-chrono-grp{gap:calc(6px * var(--lc-sp))}
+:root .succ-chrono-grp:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .succ-chrono-grp{padding:calc(3px * var(--lc-sp)) calc(4px * var(--lc-sp)) calc(3px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .succ-chrono-float:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .succ-chrono-float{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .succ-chrono-row{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .succ-chrono-msg{padding-top:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .succ-chrono-msg{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .succ-chrono-days{padding-left:calc(18px * var(--lc-sp))}
 :root[data-lc-density] .succ-bell-n{padding:0 calc(4px * var(--lc-sp))}
+:root .succ-bell-panel:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .succ-bell-panel{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .succ-bell-head{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .succ-bell-head{margin-bottom:calc(8px * var(--lc-sp))}
@@ -8903,6 +9315,7 @@
 :root[data-lc-density] .succ-bell-sec ul{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .succ-bell-row{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .succ-bell-row{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .succ-bell-row:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .succ-bell-txt{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .succ-bell-acts{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .succ-bell-foot{margin-top:calc(8px * var(--lc-sp))}
@@ -8913,16 +9326,20 @@
 :root[data-lc-density] .succ-ck-list{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .succ-ck-list li{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .succ-ck-list li{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .succ-ck-list li:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .succ-ck-t{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .succ-npages{gap:calc(4px * var(--lc-sp)) calc(16px * var(--lc-sp))}
+:root .succ-npages:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .succ-npages{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .succ-eur-in{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .succ-eur-in span{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .succ-eur-ask{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .succ-eur-ask:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .succ-chips{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .succ-chip{padding:calc(2px * var(--lc-sp)) calc(7px * var(--lc-sp))}
 :root[data-lc-density] .succ-serial-view{margin-bottom:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .succ-serial-nav{gap:calc(8px * var(--lc-sp))}
+:root .succ-serial-page:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .succ-serial-page{padding:calc(14px * var(--lc-sp)) calc(16px * var(--lc-sp))}
 :root[data-lc-density] .succ-serial-page mark.succ-empty{padding:0 calc(2px * var(--lc-sp))}
 :root[data-lc-density] .succ-rate{gap:calc(4px * var(--lc-sp))}
@@ -8954,6 +9371,7 @@
 /* successoral-plus2.css */
 :root[data-lc-density] .sp2-settings{margin-top:calc(16px * var(--lc-sp))}
 :root[data-lc-density] .sp2-settings{gap:calc(8px * var(--lc-sp))}
+:root .sp2-set-group:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .sp2-set-group{padding:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .sp2-set-group > summary{padding:calc(2px * var(--lc-sp)) 0}
 :root[data-lc-density] .sp2-set-row{padding:calc(8px * var(--lc-sp)) 0}
@@ -8966,6 +9384,7 @@
 :root[data-lc-density] .sp2-proof-band{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .sp2-proof-band{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .sp2-proof-band{margin-bottom:calc(10px * var(--lc-sp))}
+:root .sp2-piste:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .sp2-piste{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .sp2-piste-head{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .sp2-crit{gap:calc(4px * var(--lc-sp)) calc(12px * var(--lc-sp))}
@@ -8973,6 +9392,7 @@
 :root[data-lc-density] .sp2-calls{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .sp2-calls li{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .sp2-calls li{padding:calc(8px * var(--lc-sp))}
+:root .sp2-calls li:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .sp2-call-act{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .sp2-inv-act{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .sp2-act-bar{gap:calc(8px * var(--lc-sp))}
@@ -8981,6 +9401,9 @@
 :root[data-lc-density] .sp2-qbars{padding-top:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .sp2-qbar{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .sp2-qcols{gap:calc(3px * var(--lc-sp))}
+/* complements.css */
+:root .compl-set-f:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root .compl-dtw-n:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 /* verrou.css */
 :root[data-lc-density] .gl-screen{padding:calc(24px * var(--lc-sp)) calc(16px * var(--lc-sp))}
 :root .gl-card:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
@@ -9040,9 +9463,11 @@
 :root[data-lc-density] .lan-form{gap:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .lan-form label{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .lan-form input{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .lan-form input:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .lan-button{padding:calc(12px * var(--lc-sp)) calc(16px * var(--lc-sp))}
 :root[data-lc-density] .rl-phone{margin-top:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .rl-phone{padding:calc(12px * var(--lc-sp))}
+:root .rl-phone:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .rl-tw .rl-num{gap:calc(4px * var(--lc-sp))}
 /* indicateurs.css */
 :root[data-lc-density] .sosa-star,:root[data-lc-density] .daboville-tag,:root[data-lc-density] .investigation-status{gap:calc(4px * var(--lc-sp))}
@@ -9221,6 +9646,7 @@
 :root[data-lc-density] .fmt-x{padding-bottom:calc(9px * var(--lc-sp))}
 :root[data-lc-density] .fmt-dpi{gap:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .fmt-dlg-grid{gap:calc(18px * var(--lc-sp)) calc(22px * var(--lc-sp))}
+:root .fmt-dlg-grid fieldset:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .fmt-dlg-grid fieldset{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .fmt-dlg-grid fieldset{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .fmt-dlg-grid legend{padding:0 calc(4px * var(--lc-sp))}
@@ -9499,6 +9925,7 @@
 :root[data-lc-density] .ouc-leads{margin-top:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .ouc-wall-head{gap:calc(10px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .ouc-wall-grid{gap:calc(14px * var(--lc-sp)) calc(18px * var(--lc-sp))}
+:root .ouc-wall-grid > section:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ouc-wall-grid > section{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .ouc-wall-grid h4{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ouc-mini{gap:calc(6px * var(--lc-sp))}
@@ -9511,6 +9938,7 @@
 :root[data-lc-density] .ouc-cats{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .ouc-cats span,:root[data-lc-density] .ouc-cat{padding:0 calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ouc-empty{padding:calc(22px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .ouc-empty:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ouc-empty .ouc-why-list{padding-left:calc(18px * var(--lc-sp))}
 :root[data-lc-density] .ouc-empty-act{gap:calc(6px * var(--lc-sp))}
 @media (max-width: 760px){
@@ -9526,6 +9954,7 @@
 :root[data-lc-density] .ouc-guides summary,:root[data-lc-density] .ouc-oa summary{padding:calc(6px * var(--lc-sp)) 0}
 :root[data-lc-density] .ouc-guide h4{gap:calc(4px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .ouc-reg th,:root[data-lc-density] .ouc-reg td{padding:calc(4px * var(--lc-sp)) calc(8px * var(--lc-sp)) calc(4px * var(--lc-sp)) 0}
+:root .ouc-oa:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ouc-oa{padding:calc(4px * var(--lc-sp)) calc(12px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .ouc-oa-form{gap:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .ouc-oa-form label{gap:calc(3px * var(--lc-sp))}
@@ -9541,9 +9970,11 @@
 /* archives-dispo.css */
 :root[data-lc-density] .ad-why-acts{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ad-why-acts{margin-top:calc(12px * var(--lc-sp)) !important}
+:root .ad-scope:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ad-scope{padding:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .ad-scope{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .ad-tools{gap:calc(8px * var(--lc-sp))}
+:root .ad-ouc:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .ad-ouc{padding:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .ad-ouc ul{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .ad-w-list{padding-left:calc(18px * var(--lc-sp))}
@@ -9565,6 +9996,7 @@
 :root[data-lc-density] .pv-q,:root[data-lc-density] .pv-concl{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .pv-cert{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .pv-grid{gap:calc(12px * var(--lc-sp))}
+:root .pv-col:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .pv-col{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .pv-col h4{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .pv-col > .button,:root[data-lc-density] .pv-col > .link-button{margin-top:calc(8px * var(--lc-sp))}
@@ -9577,6 +10009,7 @@
 :root[data-lc-density] .pv-item-acts{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .pv-form{gap:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .pv-form label{gap:calc(4px * var(--lc-sp))}
+:root .pv-fs:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .pv-fs{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .pv-fs legend{padding:0 calc(4px * var(--lc-sp))}
 :root[data-lc-density] .pv-radios{gap:calc(4px * var(--lc-sp))}
@@ -9584,6 +10017,7 @@
 :root[data-lc-density] .pv-choose{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .pv-choose-btn{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .pv-choose-btn{padding:calc(9px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .pv-choose-btn:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .pv-link-now{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .pv-link-acts{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .pv-sol{padding:0 calc(2px * var(--lc-sp))}
@@ -9730,6 +10164,7 @@
 :root[data-lc-density] .pf-filters label{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .pf-stage{gap:calc(16px * var(--lc-sp))}
 :root[data-lc-density] .pf-sum{gap:calc(10px * var(--lc-sp))}
+:root .pf-block:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .pf-block{padding:calc(12px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .pf-charts{gap:calc(18px * var(--lc-sp))}
 :root[data-lc-density] .pf-legend{gap:calc(6px * var(--lc-sp)) calc(14px * var(--lc-sp))}
@@ -9821,6 +10256,7 @@
 }
 /* cadastre.css */
 :root[data-lc-density] .cad-ctl{gap:calc(8px * var(--lc-sp))}
+:root .cad-pop:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .cad-pop{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .cad-pop{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .cad-pop b{padding-right:calc(28px * var(--lc-sp))}
@@ -9835,15 +10271,18 @@
 :root[data-lc-density] .cad-mthumb{padding:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .cad-ar{padding-left:calc(20px * var(--lc-sp))}
 :root[data-lc-density] .cad-edit{gap:calc(14px * var(--lc-sp))}
+:root .cad-find:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .cad-find{padding:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .cad-find{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .cad-find-row.form-grid{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .cad-find-btns{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .cad-secs{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .cad-secbtn{padding:calc(3px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .cad-secbtn:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .cad-found{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .cad-hit{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .cad-hit{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .cad-hit:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .cad-addr{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .cad-dates{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .cad-daterow{gap:calc(8px * var(--lc-sp))}
@@ -9870,6 +10309,7 @@
 :root[data-lc-density] .sc-host-btns{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .sc-edit{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .sc-goods{gap:calc(10px * var(--lc-sp))}
+:root .sc-good:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .sc-good{padding:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .sc-good{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .sc-good-top{gap:calc(10px * var(--lc-sp))}
@@ -9890,9 +10330,11 @@
 :root[data-lc-density] .pf-w-row{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .pf-w-row{padding:calc(4px * var(--lc-sp)) calc(2px * var(--lc-sp))}
 :root[data-lc-density] .pf-gate{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .pf-gate:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .pf-gate-acts{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .pf-lt-tools{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .pf-lt-what{gap:calc(4px * var(--lc-sp)) calc(16px * var(--lc-sp))}
+:root .pf-lt-what:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .pf-lt-what{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .pf-lt-pick{gap:calc(16px * var(--lc-sp))}
 :root[data-lc-density] .pf-lt-chip{gap:calc(6px * var(--lc-sp))}
@@ -9900,6 +10342,7 @@
 :root[data-lc-density] .pf-lt-acts{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .pf-rv-pill{padding:0 calc(6px * var(--lc-sp))}
 :root[data-lc-density] .pf-rv-answers{gap:calc(8px * var(--lc-sp))}
+:root .pf-rv-ans:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .pf-rv-ans{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .pf-rv-ok summary{padding:calc(6px * var(--lc-sp)) 0}
 :root[data-lc-density] .pf-rv-list{margin-top:calc(18px * var(--lc-sp))}
@@ -10319,6 +10762,7 @@
 :root[data-lc-density] .vl-tools{gap:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .vl-groups{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .vl-chip{padding:calc(3px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .vl-wrap:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .vl-table th,:root[data-lc-density] .vl-table td{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .vl-foot{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .vl-foot{padding-top:calc(2px * var(--lc-sp))}

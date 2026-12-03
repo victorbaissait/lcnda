@@ -27,12 +27,12 @@ header('X-Content-Type-Options: nosniff');
     <meta name="color-scheme" content="light">
     <title>Carnet numérique des ancêtres</title>
     <script src="assets/js/app-observateurs.js?v=2"></script>
-    <link rel="stylesheet" href="assets/css/app.css?v=301">
+    <link rel="stylesheet" href="assets/css/app.css?v=302">
     <link rel="stylesheet" href="assets/css/picker.css?v=7">
     <link rel="stylesheet" href="assets/css/lieux-doublons.css?v=2">
-    <link rel="stylesheet" href="assets/css/heritage.css?v=292">
+    <link rel="stylesheet" href="assets/css/heritage.css?v=293">
     <link rel="stylesheet" href="assets/css/recueil-etat.css?v=12">
-    <link rel="stylesheet" href="assets/css/transcription-actes.css?v=15">
+    <link rel="stylesheet" href="assets/css/transcription-actes.css?v=16">
     <link rel="stylesheet" href="assets/css/heritage-diagram-genea.css?v=2">
     <link rel="stylesheet" href="assets/css/heritage-diagram-cartes.css?v=5">
     <link rel="stylesheet" href="assets/css/heritage-diagram-more.css?v=1">
@@ -42,40 +42,40 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/heritage-diagram-options.css?v=8">
     <link rel="stylesheet" href="assets/css/heritage-diagram-perso.css?v=5">
     <link rel="stylesheet" href="assets/css/heritage-diagram-donnees.css?v=1">
-    <link rel="stylesheet" href="assets/css/heritage-diagram-ensembles.css?v=1"><!-- ⭐ Favoris et ensembles de la galerie des diagrammes -->
+    <link rel="stylesheet" href="assets/css/heritage-diagram-ensembles.css?v=2"><!-- ⭐ Favoris et ensembles de la galerie des diagrammes -->
     <link rel="stylesheet" href="assets/css/onglets-organiser.css?v=1"><!-- 🗂 Organiser les onglets : au style de l’app -->
     <link rel="stylesheet" href="assets/css/page-blocs.css?v=3"><!-- ⚙︎ Disposition des blocs d’une page (ui-page-blocs.js) -->
     <link rel="stylesheet" href="assets/css/layout.css?v=17">
     <link rel="stylesheet" href="assets/css/museum.css?v=1">
-    <link rel="stylesheet" href="assets/css/tresors.css?v=16">
+    <link rel="stylesheet" href="assets/css/tresors.css?v=17">
     <link rel="stylesheet" href="assets/css/diagrams.css?v=30">
-    <link rel="stylesheet" href="assets/css/ui.css?v=33">
+    <link rel="stylesheet" href="assets/css/ui.css?v=34">
     <link rel="stylesheet" href="assets/css/saisies.css?v=4">
     <link rel="stylesheet" href="assets/css/board-shapelib.css?v=2">
     <link rel="stylesheet" href="assets/css/shape-picker.css?v=1"><!-- 📚 le sélecteur de formes commun (avatar, traits de cadre, fonds) -->
     <link rel="stylesheet" href="assets/css/ui-objets.css?v=2"><!-- 🗂 Calques et éléments (panneau commun des éditeurs) -->
     <link rel="stylesheet" href="assets/css/artist.css?v=5">
-    <link rel="stylesheet" href="assets/css/onglets.css?v=21">
+    <link rel="stylesheet" href="assets/css/onglets.css?v=22">
     <link rel="stylesheet" href="assets/css/audit-chrono.css?v=2">
-    <link rel="stylesheet" href="assets/css/audit-listes.css?v=3">
-    <link rel="stylesheet" href="assets/css/audit-recherche.css?v=6">
+    <link rel="stylesheet" href="assets/css/audit-listes.css?v=4">
+    <link rel="stylesheet" href="assets/css/audit-recherche.css?v=7">
     <link rel="stylesheet" href="assets/css/recherche-carte.css?v=3">
-    <link rel="stylesheet" href="assets/css/audit-enquetes.css?v=6">
+    <link rel="stylesheet" href="assets/css/audit-enquetes.css?v=7">
     <link rel="stylesheet" href="assets/css/enquetes-six.css?v=1"><!-- 🕵️ Enquêtes : grille 3 × 2, 📷 Enquête photo, 📌 Pistes -->
     <link rel="stylesheet" href="assets/css/enquete-perso.css?v=9"><!-- 🧩 page d’une enquête à la carte -->
     <link rel="stylesheet" href="assets/css/audit-cartes.css?v=5">
-    <link rel="stylesheet" href="assets/css/audit-personnes.css?v=6">
-    <link rel="stylesheet" href="assets/css/audit-dashboard.css?v=3">
-    <link rel="stylesheet" href="assets/css/audit-options.css?v=3">
+    <link rel="stylesheet" href="assets/css/audit-personnes.css?v=7">
+    <link rel="stylesheet" href="assets/css/audit-dashboard.css?v=4">
+    <link rel="stylesheet" href="assets/css/audit-options.css?v=4">
     <link rel="stylesheet" href="assets/css/anim-studio.css?v=4">
-    <link rel="stylesheet" href="assets/css/onglets-plus.css?v=4">
+    <link rel="stylesheet" href="assets/css/onglets-plus.css?v=5">
     <link rel="stylesheet" href="assets/css/scene.css?v=1">
     <link rel="stylesheet" href="assets/css/oeuvres.css?v=2">
     <link rel="stylesheet" href="assets/css/profils.css?v=5">
     <link rel="stylesheet" href="assets/css/sciences.css?v=2">
     <link rel="stylesheet" href="assets/css/faces.css?v=1">
     <link rel="stylesheet" href="assets/css/blocs.css?v=1">
-    <link rel="stylesheet" href="assets/css/cadres.css?v=12"><!-- 🖌 cadres des blocs, widgets et sections -->
+    <link rel="stylesheet" href="assets/css/cadres.css?v=13"><!-- 🖌 cadres des blocs, widgets et sections -->
     <link rel="stylesheet" href="assets/css/creations.css?v=1">
     <link rel="stylesheet" href="assets/css/puzzle.css?v=3">
     <link rel="stylesheet" href="assets/css/labyrinthe.css?v=1">
@@ -86,43 +86,43 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/bunker.css?v=19">
     <link rel="stylesheet" href="assets/css/graphs.css?v=1">
     <link rel="stylesheet" href="assets/css/apparence.css?v=11">
-    <link rel="stylesheet" href="assets/css/aide-haut.css?v=3">
+    <link rel="stylesheet" href="assets/css/aide-haut.css?v=4">
     <link rel="stylesheet" href="assets/css/sections.css?v=6">
-    <link rel="stylesheet" href="assets/css/transcribe.css?v=30">
-    <link rel="stylesheet" href="assets/css/atelier-idees.css?v=4">
-    <link rel="stylesheet" href="assets/css/atelier-plus2.css?v=2">
-    <link rel="stylesheet" href="assets/css/atelier-plus3.css?v=1">
-    <link rel="stylesheet" href="assets/css/atelier-pages-noms.css?v=1">
-    <link rel="stylesheet" href="assets/css/enquete-photo.css?v=8">
-    <link rel="stylesheet" href="assets/css/enquete-photo-galeries.css?v=10">
-    <link rel="stylesheet" href="assets/css/enquete-photo-voir.css?v=1">
-    <link rel="stylesheet" href="assets/css/albums.css?v=3">
-    <link rel="stylesheet" href="assets/css/import-dossier.css?v=2">
-    <link rel="stylesheet" href="assets/css/photomaps.css?v=9">
-    <link rel="stylesheet" href="assets/css/shortcuts.css?v=4">
+    <link rel="stylesheet" href="assets/css/transcribe.css?v=31">
+    <link rel="stylesheet" href="assets/css/atelier-idees.css?v=5">
+    <link rel="stylesheet" href="assets/css/atelier-plus2.css?v=3">
+    <link rel="stylesheet" href="assets/css/atelier-plus3.css?v=2">
+    <link rel="stylesheet" href="assets/css/atelier-pages-noms.css?v=2">
+    <link rel="stylesheet" href="assets/css/enquete-photo.css?v=9">
+    <link rel="stylesheet" href="assets/css/enquete-photo-galeries.css?v=11">
+    <link rel="stylesheet" href="assets/css/enquete-photo-voir.css?v=2">
+    <link rel="stylesheet" href="assets/css/albums.css?v=4">
+    <link rel="stylesheet" href="assets/css/import-dossier.css?v=3">
+    <link rel="stylesheet" href="assets/css/photomaps.css?v=10">
+    <link rel="stylesheet" href="assets/css/shortcuts.css?v=5">
     <link rel="stylesheet" href="assets/css/meteo.css?v=5">
     <link rel="stylesheet" href="assets/css/histoire.css?v=1">
-    <link rel="stylesheet" href="assets/css/terroir.css?v=1">
-    <link rel="stylesheet" href="assets/css/terre-mots.css?v=1">
-    <link rel="stylesheet" href="assets/css/veille-synchro.css?v=3">
-    <link rel="stylesheet" href="assets/css/pistes-branches-celebres.css?v=1">
+    <link rel="stylesheet" href="assets/css/terroir.css?v=2">
+    <link rel="stylesheet" href="assets/css/terre-mots.css?v=2">
+    <link rel="stylesheet" href="assets/css/veille-synchro.css?v=4">
+    <link rel="stylesheet" href="assets/css/pistes-branches-celebres.css?v=2">
     <link rel="stylesheet" href="assets/css/connexions.css?v=14">
     <link rel="stylesheet" href="assets/css/paniers.css?v=5"><!-- 🧺 l’onglet Paniers -->
-    <link rel="stylesheet" href="assets/css/assistant-ia.css?v=3">
+    <link rel="stylesheet" href="assets/css/assistant-ia.css?v=4">
     <link rel="stylesheet" href="assets/css/comptes-famille.css?v=1">
     <link rel="stylesheet" href="assets/css/rapports.css?v=1">
     <link rel="stylesheet" href="assets/css/lot8-monde-village.css?v=1">
     <link rel="stylesheet" href="assets/css/lot10-voir-village.css?v=1">
-    <link rel="stylesheet" href="assets/css/telech-a.css?v=1">
+    <link rel="stylesheet" href="assets/css/telech-a.css?v=2">
     <link rel="stylesheet" href="assets/css/lot9-sons-enfance.css?v=1">
     <link rel="stylesheet" href="assets/css/lot8-soldats-noms.css?v=1">
     <link rel="stylesheet" href="assets/css/lot9-monde-coutumes.css?v=1">
     <link rel="stylesheet" href="assets/css/lot10-regles-actes.css?v=1">
     <link rel="stylesheet" href="assets/css/lot-o-arbre.css?v=2">
     <link rel="stylesheet" href="assets/css/lot10-terre-gens.css?v=1">
-    <link rel="stylesheet" href="assets/css/commune-reseau.css?v=1">
-    <link rel="stylesheet" href="assets/css/lot10-objets-traces.css?v=1">
-    <link rel="stylesheet" href="assets/css/telech-d.css?v=2">
+    <link rel="stylesheet" href="assets/css/commune-reseau.css?v=2">
+    <link rel="stylesheet" href="assets/css/lot10-objets-traces.css?v=2">
+    <link rel="stylesheet" href="assets/css/telech-d.css?v=3">
     <link rel="stylesheet" href="assets/css/telech-c.css?v=1">
     <link rel="stylesheet" href="assets/css/telech-b.css?v=1">
     <link rel="stylesheet" href="assets/css/telech-e.css?v=2">
@@ -139,65 +139,65 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/epoque-travail.css?v=1">
     <link rel="stylesheet" href="assets/css/lot8-ciel-metier.css?v=1">
     <link rel="stylesheet" href="assets/css/pays-memoire.css?v=1">
-    <link rel="stylesheet" href="assets/css/brevets-annuaires.css?v=1">
+    <link rel="stylesheet" href="assets/css/brevets-annuaires.css?v=2">
     <link rel="stylesheet" href="assets/css/droit-pouvoir.css?v=1">
     <link rel="stylesheet" href="assets/css/tout-sur.css?v=5">
     <link rel="stylesheet" href="assets/css/boussole-rues.css?v=1">
     <link rel="stylesheet" href="assets/css/gedcom-rapport.css?v=2">
-    <link rel="stylesheet" href="assets/css/commune-culture.css?v=3">
-    <link rel="stylesheet" href="assets/css/chateaux-territoires.css?v=1">
-    <link rel="stylesheet" href="assets/css/fiche-edifice.css?v=2">
+    <link rel="stylesheet" href="assets/css/commune-culture.css?v=4">
+    <link rel="stylesheet" href="assets/css/chateaux-territoires.css?v=2">
+    <link rel="stylesheet" href="assets/css/fiche-edifice.css?v=3">
     <link rel="stylesheet" href="assets/css/histoire-autour.css?v=1">
-    <link rel="stylesheet" href="assets/css/listes-donnees.css?v=4">
+    <link rel="stylesheet" href="assets/css/listes-donnees.css?v=5">
     <link rel="stylesheet" href="assets/css/listes-themes.css?v=9">
-    <link rel="stylesheet" href="assets/css/donnees-maj.css?v=2">
+    <link rel="stylesheet" href="assets/css/donnees-maj.css?v=3">
     <link rel="stylesheet" href="assets/css/donnees-recap.css?v=1"><!-- 📊 Récap des données -->
     <link rel="stylesheet" href="assets/css/donnees-onglet.css?v=1"><!-- 📊 l’onglet Données : sa colonne de gauche -->
     <link rel="stylesheet" href="assets/css/diagrammes-onglet.css?v=4"><!-- 📈 l’onglet Diagrammes : la colonne, les vignettes, l’éditeur dans la page -->
-    <link rel="stylesheet" href="assets/css/donnees-plus.css?v=7"><!-- 📊 Données, en plus -->
+    <link rel="stylesheet" href="assets/css/donnees-plus.css?v=8"><!-- 📊 Données, en plus -->
     <link rel="stylesheet" href="assets/css/guerres-temps.css?v=2"><!-- ▶ Dans le temps -->
-    <link rel="stylesheet" href="assets/css/listes-personnes.css?v=1">
-    <link rel="stylesheet" href="assets/css/metiers-rivieres.css?v=1">
-    <link rel="stylesheet" href="assets/css/lieux-patrimoine.css?v=1">
-    <link rel="stylesheet" href="assets/css/commune-plus.css?v=1">
+    <link rel="stylesheet" href="assets/css/listes-personnes.css?v=2">
+    <link rel="stylesheet" href="assets/css/metiers-rivieres.css?v=2">
+    <link rel="stylesheet" href="assets/css/lieux-patrimoine.css?v=2">
+    <link rel="stylesheet" href="assets/css/commune-plus.css?v=2">
     <link rel="stylesheet" href="assets/css/terre-quotidien.css?v=2">
     <link rel="stylesheet" href="assets/css/carto-territoires.css?v=2">
-    <link rel="stylesheet" href="assets/css/monographie-plus.css?v=1">
+    <link rel="stylesheet" href="assets/css/monographie-plus.css?v=2">
     <link rel="stylesheet" href="assets/css/adn-livres.css?v=1">
     <link rel="stylesheet" href="assets/css/ciel-heure.css?v=1">
-    <link rel="stylesheet" href="assets/css/bases-officielles.css?v=1">
+    <link rel="stylesheet" href="assets/css/bases-officielles.css?v=2">
     <link rel="stylesheet" href="assets/css/prenoms-pays.css?v=1">
     <link rel="stylesheet" href="assets/css/place-photos.css?v=1">
     <link rel="stylesheet" href="assets/css/journee.css?v=1">
-    <link rel="stylesheet" href="assets/css/suivi.css?v=4">
-    <link rel="stylesheet" href="assets/css/photo-courriers.css?v=2">
+    <link rel="stylesheet" href="assets/css/suivi.css?v=5">
+    <link rel="stylesheet" href="assets/css/photo-courriers.css?v=3">
     <link rel="stylesheet" href="assets/css/sante.css?v=1">
-    <link rel="stylesheet" href="assets/css/cousinade.css?v=1">
-    <link rel="stylesheet" href="assets/css/successoral.css?v=8">
-    <link rel="stylesheet" href="assets/css/successoral-plus2.css?v=1">
-    <link rel="stylesheet" href="assets/css/complements.css?v=2">
+    <link rel="stylesheet" href="assets/css/cousinade.css?v=2">
+    <link rel="stylesheet" href="assets/css/successoral.css?v=9">
+    <link rel="stylesheet" href="assets/css/successoral-plus2.css?v=2">
+    <link rel="stylesheet" href="assets/css/complements.css?v=3">
     <link rel="stylesheet" href="assets/css/verrou.css?v=2">
-    <link rel="stylesheet" href="assets/css/reseau-local.css?v=3">
+    <link rel="stylesheet" href="assets/css/reseau-local.css?v=4">
     <link rel="stylesheet" href="assets/css/indicateurs.css?v=2">
     <link rel="stylesheet" href="assets/css/mode-simple.css?v=7">
-    <link rel="stylesheet" href="assets/css/formats.css?v=1">
+    <link rel="stylesheet" href="assets/css/formats.css?v=2">
     <link rel="stylesheet" href="assets/css/tableur.css?v=7">
     <link rel="stylesheet" href="assets/css/socface.css?v=4">
     <link rel="stylesheet" href="assets/css/archives-en-ligne.css?v=1">
     <link rel="stylesheet" href="assets/css/semaine.css?v=5">
-    <link rel="stylesheet" href="assets/css/ou-chercher.css?v=3">
-    <link rel="stylesheet" href="assets/css/ou-chercher-monde.css?v=3">
-    <link rel="stylesheet" href="assets/css/archives-dispo.css?v=3">
-    <link rel="stylesheet" href="assets/css/recherche-fr.css?v=2">
-    <link rel="stylesheet" href="assets/css/preuve.css?v=3">
+    <link rel="stylesheet" href="assets/css/ou-chercher.css?v=4">
+    <link rel="stylesheet" href="assets/css/ou-chercher-monde.css?v=4">
+    <link rel="stylesheet" href="assets/css/archives-dispo.css?v=4">
+    <link rel="stylesheet" href="assets/css/recherche-fr.css?v=3">
+    <link rel="stylesheet" href="assets/css/preuve.css?v=4">
     <link rel="stylesheet" href="assets/css/calculette.css?v=1">
     <link rel="stylesheet" href="assets/css/lecture-autrefois.css?v=2">
-    <link rel="stylesheet" href="assets/css/prenoms-france.css?v=3">
+    <link rel="stylesheet" href="assets/css/prenoms-france.css?v=4">
     <link rel="stylesheet" href="assets/css/visite.css?v=1">
     <link rel="stylesheet" href="assets/css/je-veux.css?v=1"><!-- 🧭 Je veux… -->
-    <link rel="stylesheet" href="assets/css/cadastre.css?v=2">
-    <link rel="stylesheet" href="assets/css/successions.css?v=2">
-    <link rel="stylesheet" href="assets/css/plus-famille.css?v=1">
+    <link rel="stylesheet" href="assets/css/cadastre.css?v=3">
+    <link rel="stylesheet" href="assets/css/successions.css?v=3">
+    <link rel="stylesheet" href="assets/css/plus-famille.css?v=2">
     <link rel="stylesheet" href="assets/css/cartes-outils.css?v=1">
     <link rel="stylesheet" href="assets/css/cartes-perso.css?v=1">
     <link rel="stylesheet" href="assets/css/cartes-nouvelles.css?v=3">
@@ -206,12 +206,12 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/editeurs.css?v=4">
     <link rel="stylesheet" href="assets/css/versions.css?v=2">
     <link rel="stylesheet" href="assets/css/premier.css?v=2">
-    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=49" id="lc-frame-css" media="not all">
-    <link rel="stylesheet" href="assets/css/designs-gen.css?v=95" id="lc-designs-gen" media="not all">
+    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=50" id="lc-frame-css" media="not all">
+    <link rel="stylesheet" href="assets/css/designs-gen.css?v=96" id="lc-designs-gen" media="not all">
     <link rel="stylesheet" href="assets/css/designs.css?v=15">
-    <link rel="stylesheet" href="assets/css/a-trier.css?v=1">
+    <link rel="stylesheet" href="assets/css/a-trier.css?v=2">
     <link rel="stylesheet" href="assets/css/colonne-espacement.css?v=2">
-    <link rel="stylesheet" href="assets/css/fiche-village-organiser.css?v=2">
+    <link rel="stylesheet" href="assets/css/fiche-village-organiser.css?v=3">
     <script>/* 🎨 Designs au choix (app-designs.js) : le style choisi est posé avant le premier dessin, sans clignotement */
     (function(){try{var c=JSON.parse(localStorage.getItem('lcnda-designs-ui-v2')||'null');if(!c||typeof c!=='object'||!c.a)return;var r=document.documentElement,k;
     for(k in c.a)if(/^data-lc-[a-z]+$/.test(k)&&/^[a-z0-9-]{1,20}$/.test(String(c.a[k])))r.setAttribute(k,c.a[k]);
@@ -1387,7 +1387,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-autour-lieu.js?v=2" defer></script><!-- 🗺 Tout autour d’un lieu : données, ma famille ou les deux ; carte | tableau | dans le temps | comparer, 🖨 fiche (📊 Données et 🔍 Recherche) -->
 <script src="assets/js/app-listes-personnes.js?v=3" defer></script>
 <script src="assets/js/app-listes-perso-core.js?v=1" defer></script>
-<script src="assets/js/app-listes-perso.js?v=3" defer></script>
+<script src="assets/js/app-listes-perso.js?v=4" defer></script>
 <script src="assets/js/app-maintenance.js?v=74" defer></script>
 <script src="assets/js/app-recherche.js?v=43" defer></script>
 <script src="assets/js/app-recherche-outils.js?v=8" defer></script>
@@ -1435,7 +1435,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-audio-studio.js?v=8" defer></script>
 <script src="assets/js/heritage-audio-multi.js?v=3" defer></script>
 <script src="assets/js/heritage-calendars.js?v=22" defer></script>
-<script src="assets/js/heritage-horloges.js?v=9" defer></script>
+<script src="assets/js/heritage-horloges.js?v=10" defer></script>
 <script src="assets/js/heritage-assemble.js?v=11" defer></script>
 <script src="assets/js/heritage-columns.js?v=10" defer></script>
 <script src="assets/js/heritage-atelier-widgets.js?v=13" defer></script>
