@@ -1,7 +1,11 @@
 /* LCNDA — 🎨 Couleurs de la carte : une seule règle pour les sortes d'événements sur toutes les cartes
  * (points et regroupements de la Carte, légende, carte d'une fiche, animation, superposition, export et impression).
  * Réglages → Cartes et fonds de carte → « Couleurs de la carte » ; clic sur une pastille de la légende = raccourci.
- * Enregistré dans localStorage « genealogie-carte-couleurs » : {colors: {births: '#…', …}, shapes: bool, shape: {births: 'triangle', …}, preset}.
+ * Enregistré dans localStorage « genealogie-carte-couleurs » : {colors: {births: '#…', …}, shapes: bool, shape: {births: 'triangle', …}, preset, lib}.
+ * Une forme peut aussi venir de la bibliothèque de formes (shape-picker.js) : shape[k] = 'lib:<clé>', son tracé gardé dans lib[<clé>] = {n, d, s, eo}
+ * (la carte se dessine tout de suite, sans attendre le chargement de la bibliothèque) ; ou être une forme à soi : 'perso:<id>'
+ * (« Nouvelle forme d'avatar » : genealogie-avatar-shapes, id shp_… ; « Mes formes » des tableaux et du dessin : genealogie-board-prefs, id my_…),
+ * relue à chaque dessin dans son propre stockage : supprimée, la sorte revient au losange. Tous les tracés passent la liste blanche D_RX.
  * Aussi require() dans Node (tests/test-carte-couleurs.js) pour les calculs (contraste, palettes).
  */
 (function (root, factory) {

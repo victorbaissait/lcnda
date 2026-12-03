@@ -154,6 +154,7 @@ echo 'ok';`;
             txt = await body(); assert.match(txt, /SMIG/); assert.match(txt, /pain/);
             const png = await page.evaluate(async () => { const E = window.LCNDA_EXT.tresorEpoque, T = window.LCNDA_EXT.tresors.T, D = await E.prixData(T, 1950, ''); try { return (await T.svgPng(E.prixSvg(T, D, ''), 600)).size; } catch (e) { return 'erreur : ' + e.message + ' ' + E.prixSvg(T, D, '').slice(0, 3000); } });
             assert.ok(Number(png) > 1000, String(png));
+            if (process.env.TRESORS_PROBE) for (let i = 0; i < 4; i++) console.log('probe', await page.evaluate(async () => { const E = window.LCNDA_EXT.tresorEpoque, T = window.LCNDA_EXT.tresors.T, D = await E.prixData(T, 1950, 'cultivateur'); const t0 = performance.now(); const svg = E.prixSvg(T, D, 'Pierre MAZAUD, cultivateur'); const b = await Promise.race([T.svgPng(svg, 1080), new Promise(r => setTimeout(() => r(null), 8000))]); return [b && b.size, Math.round(performance.now() - t0), svg.length]; }));
             const f = await download('PNG'); assert.ok(f.png && f.size > 3000, JSON.stringify(f));
             await shot('prix-des-choses'); await narrow('prix-des-choses');
         });

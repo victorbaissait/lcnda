@@ -1501,7 +1501,7 @@ dialog .h-cmp-left label > input[type=range] { margin-inline: 6px; }
 dialog :is(.sv-form, .sv-obs) label:not(.sv-tag, .checkbox-line):has(> :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea), > span > input:not([type=checkbox], [type=radio], [type=hidden])) { display: flex; flex-direction: column; gap: 4px; }
 dialog .sv-form fieldset { min-width: 0; }
 .fe-dlg .modal-body > p { margin: 0; padding: 12px 20px; }
-.cx-qi-settings label > select, #database-profile-form label > select, label > #upkeep-filter, .pb-b label:not([class]) > select, .lc-sh-line label > .ui-unit, label.h-mtp-speeds > input { margin: 4px 0 0 6px; max-width: calc(100% - 6px); }
+.cx-qi-settings label > select, #database-profile-form label > select, label > #upkeep-filter, .pb-b label:not([class]) > select, .lc-sh-line label > :is(.ui-unit, input), label.h-mtp-speeds > input { margin: 4px 0 0 6px; max-width: calc(100% - 6px); }
 @media (max-width: 640px) {
     dialog .online-sheet-check-row { grid-template-columns: minmax(0, 1fr); }
 }
