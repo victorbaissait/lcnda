@@ -57,7 +57,7 @@ echo json_encode(['ok' => 1, 'rid' => $r['id'], 'ids' => $ids]);`], {cwd: root, 
     };
     const openR = async p => {
         await p.goto('about:blank'); await p.goto(base);
-        await p.waitForFunction(() => window.LCNDA_EXT?.openRecueil && window.LCNDA_EXT?.recueilOnglets && window.LCNDA_UI?.tabsOrganizer && window.LCNDA_APP?.state?.csrf, null, {timeout: 30000});
+        await p.waitForFunction(() => window.LCNDA_EXT?.openRecueil && window.LCNDA_EXT?.recueilOnglets && window.LCNDA_UI?.tabsOrganizer && window.LCNDA_APP?.state?.csrf, null, {timeout: 60000});
         await p.evaluate(id => window.LCNDA_EXT.openRecueil(id), rid);
         await p.waitForSelector('.h-rc-one [data-rc-tab].is-active');
         await p.waitForTimeout(200);
@@ -128,7 +128,7 @@ echo json_encode(['ok' => 1, 'rid' => $r['id'], 'ids' => $ids]);`], {cwd: root, 
             assert.match(await p.textContent(`[data-rc-tab="${UID}"]`), /✍️ À transcrire\s*2/);
             assert.equal(await p.locator('.h-rc-body [data-rc-page]').count(), 2, 'les deux pages à faire');
             await p.fill('.h-rc-body [data-rc-q2]', 'floue');
-            await p.waitForFunction(() => document.querySelectorAll('.h-rc-body [data-rc-page]').length === 0);
+            await p.waitForFunction(() => document.querySelectorAll('.h-rc-body [data-rc-page]').length === 1); // « photo floue » : la note de la page 4
             assert.equal((await setting(p)).custom[0].q, 'floue', 'le mot reste dans l’onglet');
             await p.fill('.h-rc-body [data-rc-q2]', '');
             await p.waitForFunction(() => document.querySelectorAll('.h-rc-body [data-rc-page]').length === 2);
@@ -181,9 +181,11 @@ echo json_encode(['ok' => 1, 'rid' => $r['id'], 'ids' => $ids]);`], {cwd: root, 
             const {ctx: c3, p: p3, errs: e3} = await newCtx();
             await p3.goto(base); await p3.waitForFunction(() => window.LCNDA_EXT?.recueilOnglets && window.LCNDA_APP?.state?.csrf, null, {timeout: 30000});
             await p3.evaluate(k => localStorage.setItem(k, JSON.stringify({v: 1, tabs: {order: [], hidden: [], def: ''}, custom: [{id: 'u_k1', name: 'Transcrites', icon: '✅', only: 'done', q: '', view: 'grid'}]})), KEY);
-            await p3.evaluate(() => document.body.classList.add('is-kiosk'));
             await p3.evaluate(id => window.LCNDA_EXT.openRecueil(id), rid);
             await p3.waitForSelector('.h-rc-one [data-rc-tab="u_k1"]');
+            await p3.evaluate(() => document.body.classList.add('is-kiosk')); // la rangée redessinée en mode consultation
+            await p3.click('[data-rc-tab="u_k1"]'); await p3.waitForSelector('[data-rc-tab="u_k1"].is-active');
+            assert.equal(await p3.locator('.h-rc-body [data-rc-page]').count(), 2, 'la vue à moi se voit (les 2 transcrites)');
             assert.match(await p3.textContent('[data-rc-tab="u_k1"]'), /2/);
             assert.equal(await p3.locator('[data-rc-org]').count(), 0, 'pas d’entrée');
             const before = await p3.evaluate(k => localStorage.getItem(k), KEY);

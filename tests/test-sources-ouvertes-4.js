@@ -270,6 +270,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env: envFor(dir)});
                 // le rappel du jour « 🛟 Pense à une copie hors de cet ordinateur » (6 s après l’ouverture) : déjà vu aujourd’hui ; à 390 px il couvre les boutons des fenêtres
                 await ctx.addInitScript(() => { try { localStorage.setItem('lcnda-offsite-warned', new Date().toISOString().slice(0, 10)); } catch (_) {} });
                 const p = await ctx.newPage(); p.setDefaultTimeout(20000);
+                await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
                 p.on('pageerror', e => { if (!othersErr(e.message)) errors.push(`${name} : ${e.message}`); });
                 p.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource/.test(m.text())) errors.push(`${name} : ${m.text()}`); });
                 p.on('dialog', d => { errors.push(`${name} : dialogue natif ${d.message()}`); d.dismiss(); });

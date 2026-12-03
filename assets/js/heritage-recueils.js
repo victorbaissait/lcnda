@@ -170,7 +170,7 @@
         const s = st(), r = D.recueil, ws = A().$('#workspace');
         const pct = D.pages.length ? Math.round(D.pages.filter(p => p.transcription.trim()).length / D.pages.length * 100) : 0;
         const tabs0 = [['summary', '📋', 'Résumé', ''], ...(ext.recueilEtat ? [['etat', '🗂', 'État', '']] : []), ...(ext.recueilSommaire ? [['sommaire', '📑', 'Sommaire', '']] : []), ['pages', '📄', 'Pages', D.pages.length], ['versions', '🗂️', 'Versions', D.versions.length], ['links', '🔗', 'Rattachements', D.links.length]];
-        const RO = ext.recueilOnglets, tabs = RO ? RO.tabs(tabs0, D.pages, s.page ? 'pages' : s.tab) : tabs0; // 🗂 l'ordre, les montrés, les onglets à moi (heritage-recueil-onglets.js)
+        const RO = ext.recueilOnglets, tabs = RO ? RO.tabs(tabs0, D.pages, s.page && s.tab === 'pages' ? 'pages' : '') : tabs0; // 🗂 l'ordre, les montrés, les onglets à moi (heritage-recueil-onglets.js)
         if (!tabs.some(t => t[0] === s.tab)) s.tab = tabs[0][0];
         const own = RO?.custom?.(s.tab) || null;
         const more = RO?.moreHtml?.() || '';
@@ -187,7 +187,7 @@
         sec.querySelector('[data-rc-cover]').addEventListener('click', () => coverDialog());
         sec.querySelector('[data-rc-add]').addEventListener('click', () => addPhotosDialog());
         sec.querySelectorAll('[data-rc-tab]').forEach(b => b.addEventListener('click', () => { s.tab = b.dataset.rcTab; s.page = 0; s.compare = 0; paint(); }));
-        sec.querySelector('[data-rc-org]')?.addEventListener('click', () => RO.open(tabs0, () => { if (sec.isConnected) paint(); }, k => { s.tab = k; s.page = 0; s.compare = 0; paint(); })); // 🗂 Organiser les onglets
+        sec.querySelector('[data-rc-org]')?.addEventListener('click', () => RO.open(tabs0, () => { if (document.querySelector('.h-rc-one') && st().id === D.recueil.id) paint(); }, k => { s.tab = k; s.page = 0; s.compare = 0; paint(); })); // 🗂 Organiser les onglets
         sec.querySelector('[data-rc-goloose]')?.addEventListener('click', () => { s.tab = 'pages'; s.page = 0; paint(); sec.querySelector('.h-rc-loose')?.scrollIntoView({block: 'center'}); });
         const body = sec.querySelector('.h-rc-body');
         if (s.page && (s.tab === 'pages' || own)) return paintPage(body);
@@ -210,7 +210,7 @@
         const s0 = st(), s = own ? {...own} : s0, q = (s.q || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         const tableText = p => p.table ? p.table.rows.map(r => Object.values(r.c || {}).join(' ')).join(' ') : '';
         const pages0 = own ? ext.recueilOnglets.filter(D.pages, own) : D.pages;
-        const pages = q ? pages0.filter(p => (window.LCNDA_UI?.listMatch?.text || ((q, ...h) => h.join(' ').toLowerCase().includes(String(q).toLowerCase())))(q, p.label, p.transcription, p.notes, tableText(p))) : D.pages;
+        const pages = q ? pages0.filter(p => (window.LCNDA_UI?.listMatch?.text || ((q, ...h) => h.join(' ').toLowerCase().includes(String(q).toLowerCase())))(q, p.label, p.transcription, p.notes, tableText(p))) : pages0;
         const ls = loose();
         body.innerHTML = `<div class="collection-toolbar h-rc-toolbar"><input type="search" data-rc-q2 value="${esc(s.q || '')}" placeholder="Chercher dans les transcriptions, les noms de page…">
                 <span class="segmented"><button type="button" class="${s.view !== 'table' ? 'is-active' : ''}" data-rc-view="grid">▦ Mosaïque</button><button type="button" class="${s.view === 'table' ? 'is-active' : ''}" data-rc-view="table">☰ Tableau</button></span>
