@@ -63,7 +63,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/audit-enquetes.css?v=7">
     <link rel="stylesheet" href="assets/css/enquetes-six.css?v=1"><!-- 🕵️ Enquêtes : grille 3 × 2, 📷 Enquête photo, 📌 Pistes -->
     <link rel="stylesheet" href="assets/css/enquete-perso.css?v=9"><!-- 🧩 page d’une enquête à la carte -->
-    <link rel="stylesheet" href="assets/css/audit-cartes.css?v=8">
+    <link rel="stylesheet" href="assets/css/audit-cartes.css?v=9">
     <link rel="stylesheet" href="assets/css/audit-personnes.css?v=7">
     <link rel="stylesheet" href="assets/css/audit-dashboard.css?v=4">
     <link rel="stylesheet" href="assets/css/audit-options.css?v=4">

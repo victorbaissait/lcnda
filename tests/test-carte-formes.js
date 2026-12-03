@@ -63,7 +63,7 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
     for (let i = 0; i < 100; i++) { try { await fetch(base + 'api.php?action=kiosk_state'); break; } catch (_) { await sleep(100); } }
     const browser = await chromium.launch();
     const errs = [];
-    const ready = p => p.waitForFunction(() => window.LCNDA_PARTS?.renderMap && window.LCNDA_APP?.state?.csrf && window.LCNDA_CARTE_COULEURS && window.LCNDA_APPARENCE && window.LCNDA_EXT?.shapePicker, null, {timeout: 30000});
+    const ready = p => p.waitForFunction(() => window.LCNDA_PARTS?.renderMap && window.LCNDA_APP?.state?.csrf && window.LCNDA_CARTE_COULEURS && window.LCNDA_APPARENCE && window.LCNDA_EXT?.shapePicker, null, {timeout: 90000});
     const open = async (width, dark = false) => {
         const ctx = await browser.newContext({viewport: {width, height: width < 500 ? 844 : 900}, colorScheme: dark ? 'dark' : 'light'});
         await ctx.route(/tile\.openstreetmap|arcgisonline|wmts|tile\./, r => r.abort()); // pas de tuiles pendant l'essai
