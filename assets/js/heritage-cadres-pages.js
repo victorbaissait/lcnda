@@ -52,7 +52,7 @@
         const mod = st.module || ''; if (!mod || SKIP_MODULES.includes(mod)) return null;
         const root = w.querySelector(':scope > .page, :scope > section, :scope > article, :scope > div') || w;
         if (w.querySelector(OWN)) return null;
-        const sub = mod === 'listes' ? st.listType : mod === 'recherche' ? st.researchKind : '';
+        const sub = mod === 'listes' ? st.listType : mod === 'recherche' ? st.researchKind : mod === 'enquetes' && ['photo', 'pistes'].includes(st.enquetesTab) && !Number(st.currentInvestigationId) ? st.enquetesTab : ''; // 📷 📌 deux parties d'Enquêtes, chacune ses cadres
         const id = safe(sub ? `${mod}.${sub}` : mod);
         const h2 = (w.querySelector('.page-header h2, h2')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 50);
         const kinds = KINDS.filter(([, , sel]) => els(root, sel).length);

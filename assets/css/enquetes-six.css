@@ -1,0 +1,26 @@
+/* 🕵️ Enquêtes : les six parties en grille 3 × 2 dans la colonne (assets/js/app-enquetes.js ENQ_PARTS)
+ *   🔍 Enquêtes · 📷 Enquête photo · 🔦 Battue / 📚 Atelier · 🧩 Tableaux · 📌 Pistes — les mêmes tuiles qu'avant, de même taille ;
+ * et les deux parties ajoutées (assets/js/app-enquetes-six.js) : 📷 la liste des enquêtes photo, 📌 toutes les pistes. */
+.segmented.enquetes-tab-toggle.enq-six,
+#sidebar-content .segmented.enquetes-tab-toggle.enq-six { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; grid-auto-flow: row; grid-auto-rows: 1fr; }
+.enquetes-tab-toggle.enq-six .enquetes-tab-btn { min-width: 0; text-align: center; }
+/* « Enquête photo » : sur deux lignes plutôt que coupé, dans une colonne étroite */
+.enquetes-tab-toggle.enq-six .enquetes-tab-btn > span:not(.enquetes-tab-icon) { white-space: normal; line-height: 1.15; overflow-wrap: anywhere; }
+#sidebar-content .segmented.enquetes-tab-toggle.enq-six.lc-tabs .lc-tab-tx { white-space: normal; line-height: 1.12; text-align: center; text-overflow: clip; overflow-wrap: anywhere; }
+
+/* 📌 Pistes : la carte de piste de l'enquête, avec son enquête et ses personnes */
+.enq-six-pistes { display: grid; gap: 10px; }
+.enq-six-page .inv-countbar { margin-bottom: 8px; }
+.enq-six-state { margin-left: 6px; }
+.enq-six-inv { margin: 6px 0 0; font-size: 13px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; }
+.enq-six-inv b { overflow-wrap: anywhere; }
+.enq-six-people { margin-top: 4px; }
+button.investigation-item-meta-pill { font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+button.investigation-item-meta-pill.is-person:hover, button.investigation-item-meta-pill.is-person:focus-visible { border-color: var(--blue); color: var(--blue); }
+.enq-six-piste.is-done .investigation-item-body h4 { opacity: .8; }
+.enq-six-piste .investigation-item-actions:empty { display: none; }
+@media (max-width: 520px) {
+    .enq-six-piste { flex-wrap: wrap; }
+    .enq-six-piste .investigation-item-body { min-width: 0; flex: 1 1 200px; }
+}
+:root[data-theme="dark"] button.investigation-item-meta-pill.is-person:hover { color: #9cc3ff; border-color: #9cc3ff; }

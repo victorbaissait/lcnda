@@ -240,12 +240,76 @@ function enqp_get(PDO $pdo, array $q): array
     if ($op === 'blocks') { require_once __DIR__ . '/enquete_blocs.php'; return enqb_blocks($pdo, $q); } // 🧩 les blocs automatiques de la page (lib/enquete_blocs.php)
     if (in_array($op, ['cote_get', 'cotes_list', 'cotes_known'], true)) { require_once __DIR__ . '/cotes.php'; return match ($op) { 'cote_get' => cote_get($pdo, $q), 'cotes_list' => cotes_list($pdo), 'cotes_known' => ['known' => (object) cotes_known($pdo)] }; } // 🏷 lib/cotes.php
     if ($op === 'cotes') { $c = $q['cotes'] ?? ''; return ['found' => (object) enqp_cote_lookup($pdo, is_array($c) ? $c : explode('|', (string) $c))]; }
+    if ($op === 'pistes') { return enqp_pistes($pdo, $q); } // 📌 toutes les pistes de toutes les enquêtes (Enquêtes → 📌 Pistes)
     if ($op === 'times') { // le temps passé de chaque enquête (la liste)
         $out = [];
         foreach ($pdo->query('SELECT investigation_id FROM investigation_extras')->fetchAll(PDO::FETCH_COLUMN) as $id) { $e = enqp_extras($pdo, (int) $id); $out[(int) $id] = ['elapsed' => $e['elapsed'], 'running' => $e['running'], 'concluded' => $e['conclusion'] !== '']; }
         return ['times' => (object) $out];
     }
     throw new RuntimeException('Demande inconnue.');
+}
+
+/**
+ * 📌 Enquêtes → Pistes : toutes les pistes (« Pistes, liens et sources ») de toutes les enquêtes, en une liste.
+ * « Fait » = explorée ou fermée (impasse) ; « non fait » = à explorer ou en cours. Par défaut : non faites d'abord, puis les plus récentes.
+ * Filtres : q (titre, note, lien, enquête), state (todo | done), kind, investigation_id, person_id (la personne de l'enquête ou reliée à la piste) ;
+ * sort : '' | date_desc | date_asc | alpha_asc | alpha_desc | enquete. Une seule requête (les personnes reliées en group_concat), 500 lignes au plus.
+ * Mode consultation : rien des enquêtes d'une personne vivante ou confidentielle, ni ces personnes dans les pastilles.
+ */
+function enqp_pistes(PDO $pdo, array $q): array
+{
+    if (function_exists('ensure_investigation_item_persons')) { ensure_investigation_item_persons($pdo); }
+    else { $pdo->exec('CREATE TABLE IF NOT EXISTS investigation_item_persons (id INTEGER PRIMARY KEY AUTOINCREMENT, investigation_item_id INTEGER NOT NULL, person_id INTEGER NOT NULL, position INTEGER NOT NULL DEFAULT 0)'); }
+    $kiosk = function_exists('kiosk_state') && !empty(kiosk_state()['on']);
+    $pcols = array_column($pdo->query('PRAGMA table_info(persons)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    $hidden = static fn(string $a) => "(COALESCE($a.living_status,'')='living'" . (in_array('is_private', $pcols, true) ? " OR COALESCE($a.is_private,0)=1" : '') . ')';
+    $done = "ii.status IN ('explored','closed')";
+    $where = []; $params = [];
+    if ($kiosk) { $where[] = 'NOT ' . $hidden('p'); }
+    $state = (string) ($q['state'] ?? '');
+    if ($state === 'todo') { $where[] = "NOT $done"; } elseif ($state === 'done') { $where[] = $done; }
+    $kind = (string) ($q['kind'] ?? '');
+    if (in_array($kind, ['lead', 'link', 'source', 'document', 'note', 'event'], true)) { $where[] = 'ii.kind=?'; $params[] = $kind; }
+    $inv = safe_int($q['investigation_id'] ?? 0); if ($inv > 0) { $where[] = 'ii.investigation_id=?'; $params[] = $inv; }
+    $pid = safe_int($q['person_id'] ?? 0);
+    if ($pid > 0) { $where[] = '(i.person_id=? OR ii.id IN (SELECT investigation_item_id FROM investigation_item_persons WHERE person_id=?))'; $params[] = $pid; $params[] = $pid; }
+    $text = trim((string) ($q['q'] ?? ''));
+    if ($text !== '') { $where[] = '(ii.title LIKE ? COLLATE NOCASE OR ii.notes LIKE ? COLLATE NOCASE OR ii.url LIKE ? COLLATE NOCASE OR i.title LIKE ? COLLATE NOCASE)'; for ($n = 0; $n < 4; $n++) { $params[] = '%' . $text . '%'; } }
+    $w = $where ? ' WHERE ' . implode(' AND ', $where) : '';
+    $from = ' FROM investigation_items ii JOIN investigations i ON i.id=ii.investigation_id JOIN persons p ON p.id=i.person_id';
+    $order = match ((string) ($q['sort'] ?? '')) {
+        'date_desc' => 'ii.created_at DESC, ii.id DESC', 'date_asc' => 'ii.created_at ASC, ii.id ASC',
+        'alpha_asc' => 'ii.title COLLATE NOCASE ASC, ii.id', 'alpha_desc' => 'ii.title COLLATE NOCASE DESC, ii.id',
+        'enquete' => "i.title COLLATE NOCASE, CASE WHEN $done THEN 1 ELSE 0 END, ii.created_at DESC, ii.id DESC",
+        default => "CASE WHEN $done THEN 1 ELSE 0 END, ii.created_at DESC, ii.id DESC",
+    };
+    $c = $pdo->prepare("SELECT COUNT(*) AS n, COALESCE(SUM(CASE WHEN $done THEN 0 ELSE 1 END),0) AS todo$from$w"); $c->execute($params); $cnt = $c->fetch(PDO::FETCH_ASSOC) ?: ['n' => 0, 'todo' => 0];
+    $limit = max(1, min(2000, safe_int($q['limit'] ?? 500) ?: 500));
+    $hideLinked = $kiosk ? ' AND NOT ' . $hidden('lp') : '';
+    $sql = "SELECT ii.*, i.title AS investigation_title, i.status AS investigation_status, i.person_id AS investigation_person_id,
+        trim(replace(replace(COALESCE(p.first_name,'')||' '||COALESCE(p.middle_name,'')||' '||COALESCE(p.last_name,''),'  ',' '),'  ',' ')) AS person_name,
+        (SELECT group_concat(x.id || ':' || x.nm, '|') FROM (SELECT lp.id, trim(replace(COALESCE(lp.first_name,'')||' '||COALESCE(lp.last_name,''),'  ',' ')) AS nm
+            FROM investigation_item_persons iip JOIN persons lp ON lp.id=iip.person_id WHERE iip.investigation_item_id=ii.id$hideLinked ORDER BY iip.position, iip.id) x) AS linked_people,
+        CASE WHEN $done THEN 1 ELSE 0 END AS is_done$from$w ORDER BY $order LIMIT $limit";
+    $s = $pdo->prepare($sql); $s->execute($params);
+    $rows = [];
+    $evPriv = in_array('is_private', array_column($pdo->query('PRAGMA table_info(events)')->fetchAll(PDO::FETCH_ASSOC), 'name'), true);
+    $evStmt = $kiosk && $evPriv ? $pdo->prepare('SELECT COALESCE(is_private,0) FROM events WHERE id=?') : null;
+    foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        $ids = []; $names = [];
+        foreach (array_filter(explode('|', (string) ($r['linked_people'] ?? ''))) as $part) { [$id, $nm] = array_pad(explode(':', $part, 2), 2, ''); if ((int) $id > 0) { $ids[] = (int) $id; $names[] = $nm; } }
+        unset($r['linked_people']);
+        $r['linked_person_ids'] = implode(',', $ids); $r['linked_person_names'] = implode('|', $names);
+        $r['id'] = (int) $r['id']; $r['investigation_id'] = (int) $r['investigation_id']; $r['is_done'] = (int) $r['is_done'];
+        $ev = (int) ($r['linked_event_id'] ?? 0);
+        if ($ev && $evStmt) { $evStmt->execute([$ev]); if ((int) $evStmt->fetchColumn() === 1) { $r['linked_event_id'] = 0; $r['linked_event_label'] = ''; } }
+        elseif ($ev && function_exists('investigation_event_label')) { $l = investigation_event_label($pdo, $ev); if ($l !== '') { $r['linked_event_label'] = $l; } }
+        $rows[] = $r;
+    }
+    // les enquêtes (pour le filtre « Enquête ») : celles qui ont au moins une piste
+    $invs = $pdo->query('SELECT i.id, i.title, COUNT(ii.id) AS n FROM investigations i JOIN investigation_items ii ON ii.investigation_id=i.id JOIN persons p ON p.id=i.person_id'
+        . ($kiosk ? ' WHERE NOT ' . $hidden('p') : '') . ' GROUP BY i.id ORDER BY i.title COLLATE NOCASE')->fetchAll(PDO::FETCH_ASSOC);
+    return ['pistes' => $rows, 'total' => (int) $cnt['n'], 'todo' => (int) $cnt['todo'], 'investigations' => array_map(static fn($x) => ['id' => (int) $x['id'], 'title' => (string) $x['title'], 'n' => (int) $x['n']], $invs), 'limit' => $limit];
 }
 
 function enqp_post(PDO $pdo, array $d): array

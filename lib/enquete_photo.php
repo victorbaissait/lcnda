@@ -215,7 +215,9 @@ function ep_list(PDO $pdo): array
     $out = [];
     $thumb = $pdo->prepare('SELECT filename, thumbnail FROM media WHERE id=?');
     $packs = null;
+    $kiosk = function_exists('kiosk_state') && !empty(kiosk_state()['on']); // 🔒 mode consultation : pas les enquêtes confidentielles
     foreach ($rows as $r) {
+        if ($kiosk && (int) $r['is_private'] === 1) { continue; }
         $c = ep_dec($r['conclusion_json']); $th = '';
         if ($r['first_media']) { $thumb->execute([(int) $r['first_media']]); $m = $thumb->fetch(PDO::FETCH_ASSOC); $th = $m ? (string) ($m['thumbnail'] ?: $m['filename']) : ''; }
         // ↺ du nouveau pour une enquête terminée : calculé ici, à la demande

@@ -88,6 +88,8 @@
         ['battues', '🔦', 'Battues', enq('battue')],
         ['atelier', '📚', 'Atelier de recherche', enq('atelier')],
         ['tableaux', '🧩', 'Tableaux (Freeform)', enq('tableaux', {currentBoardId: 0})],
+        ['enquetes_photo', '📷', 'Enquêtes photo', enq('photo')],
+        ['pistes', '📌', 'Pistes (de toutes les enquêtes)', enq('pistes')],
         ['projets', '🛠️', 'Outils de modification (tous les projets)', () => listWith('edit_tools')],
     ].map(([key, icon, label, run]) => ({key, icon, label, run}));
     const ACTION_ICONS = {new_person: '＋', backup_now: '💾', quick_search: '🔍', settings: '🎨', help: '⌨️', print: '🖨️', new_window: '🪟', split: '◫'};

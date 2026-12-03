@@ -240,12 +240,12 @@
         graph: {eb: '03 — VISUALISER', h: 'Graphiques', tabs: [['🌳', 'Diagrammes'], ['💾', 'Enregistrés']], oldTabs: 'texte', first: 'Diagrammes', groups: [
             ['', [['01', 'Arbre des ascendants', 1], ['02', 'Arbre des descendants'], ['03', 'Sablier familial'], ['04', 'Éventail des générations'], ['05', 'Liens de parenté']]],
             ['Statistiques', [['S1', 'Naissances par décennie'], ['S2', 'Prénoms les plus donnés'], ['S3', 'Âge au mariage']]]], more: '… jusqu’à S36', moreNew: '… jusqu’à 46', list: false},
-        enq: {eb: '08 — ENQUÊTER', h: 'Enquêtes', tabs: [['🔍', 'Enquêtes'], ['🔦', 'Battue'], ['📚', 'Atelier'], ['🧩', 'Tableaux']], oldTabs: 'dessus', first: 'Où en est l’enquête', groups: [
+        enq: {eb: '08 — ENQUÊTER', h: 'Enquêtes', tabs: [['🔍', 'Enquêtes'], ['📷', 'Enquête photo'], ['🔦', 'Battue'], ['📚', 'Atelier'], ['🧩', 'Tableaux'], ['📌', 'Pistes']], cols: 3, oldTabs: 'dessus', first: 'Où en est l’enquête', groups: [
             ['', [['01', 'Toutes', 1], ['02', 'En cours'], ['03', 'En pause'], ['04', 'Terminées']]]], list: true},
     };
     function sidebarHtml(S, t, scale = 1) {
         const T = TOOLS[t], tabsMode = S.tabs === 'avant' ? T.oldTabs : S.tabs, st = S.style || 'boutons';
-        const tabs = `<div class="lck-c-tabs${tabsMode === 'dessus' ? ' over' : tabsMode === 'ligne' ? ' line' : ''}" style="grid-template-columns:repeat(${T.tabs.length},1fr)">${T.tabs.map(([i, nm], x) => `<span class="${x === 0 ? 'is-active' : ''}" title="${nm}">${tabsMode === 'texte' ? nm : tabsMode === 'dessus' ? `<em>${i}</em>${nm}` : `<em>${i}</em><b>${nm}</b>`}</span>`).join('')}</div>`;
+        const tabs = `<div class="lck-c-tabs${tabsMode === 'dessus' ? ' over' : tabsMode === 'ligne' ? ' line' : ''}" style="grid-template-columns:repeat(${T.cols || T.tabs.length},1fr)">${T.tabs.map(([i, nm], x) => `<span class="${x === 0 ? 'is-active' : ''}" title="${nm}">${tabsMode === 'texte' ? nm : tabsMode === 'dessus' ? `<em>${i}</em>${nm}` : `<em>${i}</em><b>${nm}</b>`}</span>`).join('')}</div>`;
         let n = 0, body = '';
         T.groups.forEach(([g, items]) => {
             const gl = g || (FRAMED.includes(st) ? T.first : ''); if (gl) body += `<div class="lck-c-sec">${esc(gl)}</div>`;

@@ -2125,6 +2125,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             setCountStatus($('#database-status'), personCountLabel(state.bootstrap.stats.personnes));
             const initialRoute = chooseInitialRoute(urlPersonId);
             if(initialRoute.maintenanceTab)state.maintenanceTab=initialRoute.maintenanceTab;
+            applyEnqRoute(initialRoute);
             await setModule((urlPersonId ? 'personnes' : (initialRoute.module || 'dashboard')), false);
             if(!urlPersonId)updateBrowserRoute(moduleHash(state.module),false,state.module);
             setTimeout(()=>{const f=appPart('inseeStartup');if(f)f();else checkInseeRemote();},8000); // décès INSEE : reprendre une installation, nouveaux fichiers (une fois par jour ; app-recherche.js)
@@ -2505,6 +2506,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             if(location.hash==='#mode-simple'){const ms=window.LCNDA_EXT?.modeSimple;if(ms?.open){if(!ms.isOpen?.())ms.open();return;}}
             const route=routeFromHash(location.hash);
             if(route?.maintenanceTab)state.maintenanceTab=route.maintenanceTab;
+            applyEnqRoute(route);
         if(route?.module==='dashboard')state.dashboardBoard=route.board||'';
             // 🗂 « #personnes/12/famille » : la fiche n° 12, sur sa section (sans tout redessiner si c'est la fiche ouverte)
             if(route?.module==='personnes'&&route.personId){
@@ -2603,9 +2605,12 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     function moduleFromHash(){
         const route=routeFromHash(location.hash);
         if(route?.maintenanceTab)state.maintenanceTab=route.maintenanceTab;
+        applyEnqRoute(route);
         return route?.module||'';
     }
 
+    const ENQ_HASH_PARTS=['enquetes','photo','battue','atelier','tableaux','pistes'];
+    const applyEnqRoute=route=>{if(route?.enquetesTab){state.enquetesTab=route.enquetesTab;state.currentInvestigationId=0;state.currentBattueId=0;state.currentBoardId=0;}};
     function routeFromHash(hashValue){
         let raw=String(hashValue||'').trim();
         if(!raw)return null;
@@ -2620,7 +2625,8 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         if(!Object.hasOwn(modules,module)||!modules[module])return null;
         // 🗂 « #personnes/12 » et « #personnes/12/famille » : la fiche et sa section (nom sans accents, ou identifiant stable)
         const sheet=module==='personnes'&&/^\d{1,10}$/.test(parts[1]||'')?{personId:Number(parts[1]),section:String(parts[2]||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,60)}:{personId:0,section:''};
-        return {module,maintenanceTab:module==='maintenance'&&parts[1]?parts[1]:'',board:module==='dashboard'&&CUSTOM_TAB_ID.test(parts[1]||'')?parts[1]:'',...sheet};
+        const enquetesTab=module==='enquetes'&&ENQ_HASH_PARTS.includes(parts[1]||'')?parts[1]:''; // 🕵️ « #enquetes/photo », « #enquetes/pistes »… (les six parties d'Enquêtes)
+        return {module,maintenanceTab:module==='maintenance'&&parts[1]?parts[1]:'',board:module==='dashboard'&&CUSTOM_TAB_ID.test(parts[1]||'')?parts[1]:'',enquetesTab,...sheet};
     }
 
     function markNavActive(){const module=state.module,shown=module==='personnes'&&state.peopleScope==='animals'?'animaux':module;$$('.nav-item').forEach(button => button.classList.toggle('is-active', button.dataset.module === shown && (module !== 'dashboard' || (button.dataset.board || '') === (state.dashboardBoard || ''))));}
@@ -2634,6 +2640,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     }
     function moduleHash(module=state.module){
         if(module==='maintenance')return `#maintenance/${encodeURIComponent(state.maintenanceTab||'issues')}`;
+        if(module==='enquetes'&&!Number(state.currentInvestigationId)&&!Number(state.currentBattueId)&&!Number(state.currentBoardId)&&ENQ_HASH_PARTS.includes(state.enquetesTab)&&state.enquetesTab!=='enquetes')return `#enquetes/${state.enquetesTab}`;
         if(module==='dashboard'&&state.dashboardBoard)return `#dashboard/${encodeURIComponent(state.dashboardBoard)}`;
         if(module==='documents'||module==='catalogue'){const h=window.LCNDA_EXT?.onglets?.[module]?.hash?.();if(h)return h;}
         if(module==='diagrammes'){const h=window.LCNDA_EXT?.diagrammesOnglet?.hash?.()||(/^#diagrammes\/[\w%-]{1,160}$/.test(location.hash)?location.hash:'');if(h)return h;} // 📈 « #diagrammes/12 » (app-diagrammes-onglet.js)
@@ -4542,6 +4549,8 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         rows.push({label:'▶ Visite guidée (relancer)',hint:'Aide',go:()=>window.LCNDA_APP?.startTour?.({force:true})}); // app-visite.js
         rows.push({label:'Battues',hint:'Enquêtes',go:()=>{state.enquetesTab='battue';state.currentBattueId=0;state.currentInvestigationId=0;setModule('enquetes');}});
         rows.push({label:'Atelier de recherche',hint:'Enquêtes',go:()=>{state.enquetesTab='atelier';state.currentBattueId=0;state.currentInvestigationId=0;setModule('enquetes');}});
+        rows.push({label:'Enquêtes photo',hint:'Enquêtes',go:()=>{state.enquetesTab='photo';state.currentBattueId=0;state.currentInvestigationId=0;setModule('enquetes');}});
+        rows.push({label:'Pistes (de toutes les enquêtes)',hint:'Enquêtes',go:()=>{state.enquetesTab='pistes';state.currentBattueId=0;state.currentInvestigationId=0;setModule('enquetes');}});
         rows.push({label:'📜 Aide à la lecture des actes anciens (latin, abréviations, paléographie)',hint:'Outil',go:()=>window.LCNDA_EXT?.readingAid?.open()}); // heritage-lecture-autrefois.js
         rows.push({label:'🪙 Convertisseur d’autrefois (livres, francs, mesures, calendrier républicain)',hint:'Outil',go:()=>window.LCNDA_EXT?.autrefois?.open()});
         return rows;
@@ -7253,7 +7262,7 @@ ${backupSectionHtml()}
                 }
             }catch(error){toast(error.message,'error');}
         });
-        $('#investigation-item-form').addEventListener('submit',async event=>{event.preventDefault();try{const form=event.currentTarget;const values=formObject(form);const editId=form.dataset.editItemId;const personIds=$('#investigation-item-person-ids')?.value||'';if(personIds)values.linked_person_ids=personIds;if(editId){values.id=editId;await api('save_investigation_item',{},{method:'POST',body:values});$('#investigation-item-dialog').close();await renderInvestigationDetail(Number(values.investigation_id));toast('Piste modifiée.');}else{await api('add_investigation_item',{},{method:'POST',body:values});$('#investigation-item-dialog').close();await renderInvestigationDetail(Number(values.investigation_id));toast('Piste ajoutée.');}}catch(error){toast(error.message,'error');}});
+        $('#investigation-item-form').addEventListener('submit',async event=>{event.preventDefault();try{const form=event.currentTarget;const values=formObject(form);const editId=form.dataset.editItemId;const personIds=$('#investigation-item-person-ids')?.value||'';if(personIds)values.linked_person_ids=personIds;if(editId){values.id=editId;await api('save_investigation_item',{},{method:'POST',body:values});$('#investigation-item-dialog').close();if(state.module==='enquetes'&&state.enquetesTab==='pistes'&&!Number(state.currentInvestigationId))await window.LCNDA_EXT?.enqSix?.render?.('pistes');else await renderInvestigationDetail(Number(values.investigation_id));toast('Piste modifiée.');}else{await api('add_investigation_item',{},{method:'POST',body:values});$('#investigation-item-dialog').close();await renderInvestigationDetail(Number(values.investigation_id));toast('Piste ajoutée.');}}catch(error){toast(error.message,'error');}});
         $('#investigation-media-form').addEventListener('submit',async event=>{event.preventDefault();try{const form=event.currentTarget,values=formObject(form),formData=new FormData(form);values.media_ids=formData.getAll('media_ids[]');values.item_ids=formData.getAll('item_ids[]');await api('link_investigation_media',{}, {method:'POST',body:values});$('#investigation-media-dialog').close();await renderInvestigationDetail(Number(values.investigation_id));toast(values.item_ids.length?`${plural(values.media_ids.length,'média associé','médias associés')} : ${i18n('visible(s) sous la piste')}.`:`${plural(values.media_ids.length,'média associé','médias associés')} : ${i18n('dans « Médias de l’enquête » (aucune piste choisie)')}.`);}catch(error){toast(error.message,'error');}});
         $('#investigation-item-event-form').addEventListener('submit',async event=>{event.preventDefault();try{const form=event.currentTarget;const select=$('#investigation-item-event-select');const option=select.options[select.selectedIndex];if(!option||!option.value)return window.LCNDA_UI.fail(select, 'Choisis un événement.');const values=formObject(form);if(!values.item_id){toast('Piste introuvable.','error');return;}const personLabel=$('#investigation-item-event-person-search .pk-chosen b')?.textContent||'';const linkRes=await api('link_event_to_investigation_item',{},{method:'POST',body:{item_id:values.item_id,event_id:option.value,person_label:personLabel}});$('#investigation-item-event-dialog').close();await renderInvestigationDetail(Number(values.investigation_id));/* 🧺 une piste tient plusieurs événements : le 2e s'ajoute ; « ↶ Annuler » */const lr=linkRes?.result||linkRes||{},invId=Number(values.investigation_id),again=()=>renderInvestigationDetail(invId);undoToast(lr.added_link_id?i18n('Événement ajouté à la piste (elle en a maintenant plusieurs).'):i18n('Événement lié à la piste.'),{undo:async()=>{if(lr.added_link_id)await api('cx_write',{}, {method:'POST',body:{op:'item_link_remove',ids:[lr.added_link_id]}});else await api('unlink_event_from_investigation_item',{}, {method:'POST',body:{item_id:values.item_id}});await again();}});}catch(error){toast(error.message,'error');}});
         $('#hypothesis-form').addEventListener('submit',async event=>{event.preventDefault();try{await api('save_hypothesis',{}, {method:'POST',body:formObject(event.currentTarget)});$('#hypothesis-dialog').close();toast('Hypothèse enregistrée.');await selectPerson(state.currentPersonId);}catch(error){toast(error.message,'error');}});

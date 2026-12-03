@@ -837,13 +837,14 @@
     const TB_OWN = ['simple', 'calc', 'glock', 'jeveux']; // ceux-là : leur réglage à eux (🔐 : genealogie-verrou-bouton, caché au départ)
     const glockShown = () => lsGet('genealogie-verrou-bouton', false) === true;
     /* Les raccourcis vers les outils, cachés au départ (cochés un par un) : chaque outil de 🛠️ Outils de modification
-     * (Listes → Outils de modification, sur son onglet) et chaque partie d'Enquêtes (🔍 Enquêtes, 🔦 Battue, 📚 Atelier, 🧩 Tableaux).
+     * (Listes → Outils de modification, sur son onglet) et chaque partie d'Enquêtes (🔍 Enquêtes, 📷 Enquête photo, 🔦 Battue, 📚 Atelier, 🧩 Tableaux, 📌 Pistes).
      * Montrés : localStorage['genealogie-topbar-buttons'].on = [clés] ; ce que fait le clic : .mode = {clé: 'new'} (un nouveau projet ;
      * sinon la liste des projets de l'outil). */
-    const TB_ENQ = [['enquetes', '🔍', 'Enquêtes'], ['battue', '🔦', 'Battue'], ['atelier', '📚', 'Atelier'], ['tableaux', '🧩', 'Tableaux']];
+    const TB_ENQ = [['enquetes', '🔍', 'Enquêtes'], ['photo', '📷', 'Enquête photo'], ['battue', '🔦', 'Battue'], ['atelier', '📚', 'Atelier'], ['tableaux', '🧩', 'Tableaux'], ['pistes', '📌', 'Pistes']];
     const enqGo = k => { const st = A().state; st.enquetesTab = k; st.currentInvestigationId = 0; st.currentBattueId = 0; st.currentBoardId = 0; return A().setModule('enquetes'); };
     const ENQ_NEW = {enquetes: ['＋ Nouvelle enquête', () => A().openInvestigationDialog?.(A().state.currentPersonId)], battue: ['＋ Nouvelle battue', () => A().openBattueDialog?.()],
-        atelier: ['＋ Nouveau projet', () => ext.atelierNewProject?.()], tableaux: ['＋ Nouveau tableau', () => ext.newBoard?.()]};
+        atelier: ['＋ Nouveau projet', () => ext.atelierNewProject?.()], tableaux: ['＋ Nouveau tableau', () => ext.newBoard?.()],
+        photo: ['＋ Nouvelle enquête photo', () => ext.enqSix?.newPhoto?.()], pistes: null}; // 📌 Pistes : rien à créer d'ici (une piste est dans une enquête)
     // les actions rapides (cachées au départ, comme les outils) : [clé, icône, nom, ce que fait le clic]
     const TB_ACTS = [['newperson', '👤', 'Nouvelle personne', () => A().openNewPersonDialog?.()]];
     const tbTools = () => [
@@ -851,7 +852,7 @@
         ...(ext.editToolsList?.() || []).map(t => ({key: 'et_' + t.key, icon: t.icon || '🛠️', label: t.label, group: 'Outil de modification', newLabel: String(t.createLabel || '＋ Nouveau projet'),
             go: () => ext.openEditToolTab?.(t.key),
             create: t.create ? async () => { await ext.openEditToolTab?.(t.key); const st = A().state; t.create(() => { if (st.module === 'listes' && st.listType === 'edit_tools') ext.openEditToolTab?.(t.key); }); } : null})),
-        ...TB_ENQ.map(([k, icon, label]) => ({key: 'enq_' + k, icon, label, group: 'Enquêtes', newLabel: ENQ_NEW[k][0], go: () => enqGo(k), create: async () => { await enqGo(k); ENQ_NEW[k][1](); }})),
+        ...TB_ENQ.map(([k, icon, label]) => ({key: 'enq_' + k, icon, label, group: 'Enquêtes', newLabel: ENQ_NEW[k]?.[0], go: () => enqGo(k), create: ENQ_NEW[k] ? async () => { await enqGo(k); ENQ_NEW[k][1](); } : null})),
     ];
     /** le clic sur un raccourci : la liste des projets, ou un nouveau projet (au choix, dans « Boutons en haut à droite ») */
     const tbRun = key => { const t = tbTools().find(x => x.key === key); if (!t) return; if (topbarCfg().mode[key] === 'new' && t.create) return t.create(); return t.go(); };
