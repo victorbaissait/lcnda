@@ -582,7 +582,9 @@
         const NAMES = new Map(); if (lay.names) Object.entries(lay.names).forEach(([k, v]) => NAMES.set(k, lay.custom || lay.auto ? v : i18n(v)));
         if (!lay.custom) (GC.loaded(lay.base)?.zones || []).forEach(z => { const k = codeIn(lay, z.id); if (k && !NAMES.has(k)) NAMES.set(k, z.name); });
         const kf = keyFn(lay), u = unitOf(what); let counts = new Map(), outside = 0;
-        pts.forEach(p => { const k = kf(p); if (k && lay.sq[k]) counts.set(k, (counts.get(k) || 0) + 1); else outside++; });
+        // 💬 la bulle (heritage-diagram-bulle.js) : les lignes du tableau (événements, personnes) derrière chaque case
+        const rowIdx = new Map((Array.isArray(spec.rows) ? spec.rows : []).map((r, i) => [r, i])), inTile = new Map();
+        pts.forEach(p => { const k = kf(p); if (k && lay.sq[k]) { counts.set(k, (counts.get(k) || 0) + 1); const i = rowIdx.get(p.r); if (i !== undefined) { let l = inTile.get(k); if (!l) inTile.set(k, l = []); if (l.length < 500) l.push(i); } } else outside++; });
         if (u !== 'count') counts = DGO().aggBy(pts, p => { const k = kf(p); return k && lay.sq[k] ? k : null; }, u); // une moyenne, une part, un solde : la valeur de la zone
         const shape = o.shape === 'hex' || (o.shape !== 'square' && lay.custom && lay.shape === 'hex') ? 'hex' : 'square';
         const sq = shape === 'hex' && lay.hex ? lay.hex : lay.sq, Gm = geometry(sq, shape, W, lay.max || 56), {s, R} = Gm, g = Math.max(1, Math.round(s * .06));
@@ -594,7 +596,8 @@
             const shapeSvg = shape === 'hex' ? `<path class="cq3-hex" d="${hexPath(cx, cy, R - g / 2)}" fill="${fill}" stroke="#c8c3b8" stroke-width=".6">${tt}</path>`
                 : `<rect x="${r1(cx - w / 2)}" y="${r1(cy - w / 2)}" width="${r1(w)}" height="${r1(w)}" rx="${r1(w * .08)}" fill="${fill}" stroke="#c8c3b8" stroke-width=".6">${tt}</rect>`;
             const big = s >= 30;
-            svg += `<g class="cq3-tile" data-cq3-tile="${esc(code)}" data-n="${n}" data-c="${cr[0]}" data-r="${cr[1]}" data-x="${r1(cx)}" data-y="${r1(cy)}">${shapeSvg}`
+            const bl = ` data-bl="1" data-bl-t="${esc(`${NAMES.get(k) || code} (${code})`)}" data-bl-v="${r2(n)}" data-bl-vt="${esc(fmtV(n, u))}" data-bl-rows="${(inTile.get(k) || []).join(',')}"`;
+            svg += `<g class="cq3-tile" data-cq3-tile="${esc(code)}" data-n="${n}" data-c="${cr[0]}" data-r="${cr[1]}" data-x="${r1(cx)}" data-y="${r1(cy)}"${bl}>${shapeSvg}`
                 + T(cx, cy - (big && n ? w * .14 : 0), code, {size: clamp(w * (String(code).length > 3 ? .22 : .3), 6, 16), weight: 700, anchor: 'middle', fill: fg})
                 + (big && n ? T(cx, cy + w * .22, fmtV(n, u), {size: clamp(w * .26, 6, 14), anchor: 'middle', fill: fg}) : '') + '</g>';
         });

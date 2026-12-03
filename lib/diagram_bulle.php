@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * 💬 La bulle des diagrammes (assets/js/heritage-diagram-bulle.js) : les personnes derrière une case, une barre, une part, un point…
- *   api.php?action=diagram_bulle&ids=1,2,3 → {people: [{id, name, gender, birth: {date, year, place}, death: {…}, photo, hidden}]}
+ *   api.php?action=diagram_bulle&ids=1,2,3 → {people: [{ask (le numéro demandé), id (0 si masquée), name, gender, birth: {date, year, place}, death: {…}, photo, hidden}]}
  * Confidentialité, comme les cartes et les autres diagrammes : une fiche confidentielle n'est jamais nommée (« Fiche confidentielle »),
  * une personne vivante non plus (« Personne vivante ») ; ni dates, ni lieux, ni photo, ni numéro de fiche pour elles.
  * Lecture seule ; au plus 500 personnes par appel, dans l'ordre demandé.
@@ -51,12 +51,12 @@ function diagram_bulle(PDO $pdo, array $q): array
         if (!isset($people[$id])) { continue; }
         $r = $people[$id]; $h = $hidden[$id] ?? '';
         if ($h === 'private' || $h === 'living') {
-            $out[] = ['id' => 0, 'name' => $h === 'private' ? 'Fiche confidentielle' : 'Personne vivante', 'gender' => '', 'birth' => null, 'death' => null, 'photo' => '', 'hidden' => $h];
+            $out[] = ['ask' => $id, 'id' => 0, 'name' => $h === 'private' ? 'Fiche confidentielle' : 'Personne vivante', 'gender' => '', 'birth' => null, 'death' => null, 'photo' => '', 'hidden' => $h];
             continue;
         }
         $pack = static fn($x) => $x ? ['date' => $x['date'], 'year' => $x['year'], 'place' => $x['place']] : null;
         $photo = (string) ($r['photo'] ?? '');
-        $out[] = ['id' => $id, 'name' => trim($r['first_name'] . ' ' . $r['last_name']) ?: 'Sans nom', 'gender' => (string) $r['gender'],
+        $out[] = ['ask' => $id, 'id' => $id, 'name' => trim($r['first_name'] . ' ' . $r['last_name']) ?: 'Sans nom', 'gender' => (string) $r['gender'],
             'birth' => $pack($ev[$id]['birth'] ?? null), 'death' => $pack($ev[$id]['death'] ?? null),
             'photo' => $photo !== '' && !preg_match('#(^/|\.\.|^[a-z]+:)#i', $photo) ? 'media/' . rawurlencode($photo) : '', 'hidden' => ''];
     }

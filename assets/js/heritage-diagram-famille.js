@@ -808,6 +808,7 @@
             dlg.querySelector('[data-dfa-list]').innerHTML = (r.people || []).map(p => `<button type="button" class="choose-list-item" data-dfa-open="${Number(p.id) || 0}"><b>${esc(p.name || 'Sans nom')}</b> <small>${esc([yr(p.birth) && '° ' + yr(p.birth), yr(p.death) && '† ' + yr(p.death)].filter(Boolean).join(' · '))}</small></button>`).join('') || '<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">👤</span><span class="empty-line-text">Aucune fiche trouvée.</span></p>';
         } catch (e) { dlg.querySelector('[data-dfa-list]').innerHTML = `<p class="muted">⚠️ ${esc(e.message || e)}</p>`; }
     }
+    ext.diagramPeopleDialog = peopleDialog; // 💬 « Voir en liste » de la bulle (heritage-diagram-bulle.js)
     if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', e => {
         const t = e.target.closest?.('[data-dfa-pid], [data-dfa-pids]'); if (!t || t.closest('.h-dg-mini, .h-dg-gallery')) return;
         const inEditor = !!t.closest('.h-dg-dlg, dialog[open]');

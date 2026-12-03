@@ -118,6 +118,19 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env: {...env, TX
             const alto = r.texts.find(x => /<alto /.test(x)), pg = r.texts.find(x => /<PcGts /.test(x));
             assert.ok(alto && pg); assert.doesNotMatch(alto + pg, /Cachet/); assert.match(alto, /TAGREFS="margin"/); assert.match(pg, /type="marginalia"/); assert.match(alto, /WIDTH="600" HEIGHT="300"/);
         });
+        await t('Exporter : la fenêtre commune → aussi les formats d’un document (Markdown avec le texte) ; 📤 le texte vers la Présentation', async () => {
+            await p.evaluate(() => document.querySelector('dialog.h-tx-dlg [data-tx-cmd="export"]').click()); await p.waitForSelector('dialog.ui-export[open]');
+            const ids = await p.$$eval('dialog.ui-export[open] .ui-export-fmt', b => b.map(x => x.dataset.fmt));
+            for (const id of ['pdf', 'print', 'html', 'md', 'docx', 'odt', 'rtf', 'tex', 'json', 'epub', 'file', 'tei', 'alto', 'pagexml']) assert.ok(ids.includes(id), id + ' : ' + ids.join(','));
+            assert.ok(!ids.includes('txt'), 'le texte seul reste « 📝 Texte » (file), pas en double');
+            await p.evaluate(() => { window.__b = []; const o = URL.createObjectURL; URL.createObjectURL = b => { window.__b.push(b); return o.call(URL, b); }; });
+            await p.click('dialog.ui-export[open] [data-fmt="md"]'); await p.click('dialog.ui-export[open] [data-ui-go]');
+            await p.waitForFunction(() => window.__b.length > 0, null, {timeout: 10000});
+            const md = await p.evaluate(() => window.__b.at(-1).text()); assert.match(md, /^# /); assert.ok(md.length > 40, md);
+            await p.evaluate(() => document.querySelector('dialog.h-tx-dlg [data-tx-cmd="export"]').click()); await p.waitForSelector('dialog.ui-export[open] [data-xp-tool="keynote"]');
+            await p.click('dialog.ui-export[open] [data-xp-tool="keynote"]'); await p.waitForSelector('.kn-dlg[open]', {timeout: 20000}); await sleep(300);
+            await p.evaluate(() => document.querySelector('.kn-dlg[open]')?.close()); await sleep(200);
+        });
         await t('enregistrer : la sorte des zones reste ; une sorte inconnue est retirée', async () => {
             await p.evaluate(() => document.querySelector('dialog.h-tx-dlg [data-tx-cmd="save"]').click()); await sleep(900);
             const d = await api('act_transcription', {id: 1}); const s = JSON.stringify(d);
