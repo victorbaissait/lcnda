@@ -30,7 +30,8 @@
     }
     function params(st) {
         const branches = st.branches.filter(b => b.person).map(b => ({mode: b.mode === 'couple' ? 'descendants' : b.mode, person: b.person, partner: b.mode === 'couple' ? (b.partner || 0) : 0, generations: Number(b.generations) || 60, spouses: b.spouses ? 1 : 0}));
-        return {branches: JSON.stringify(branches), living: st.living, photos: st.photos ? 1 : 0, docs: st.docs ? 1 : 0, notes: st.notes ? 1 : 0, title: st.title || ''};
+        const C = window.LCNDA_EXT?.criteria, cp = C && st.crit ? C.params(st.crit, 'c_') : {}; // « ＋ Ajouter un critère » : crit={match, rules} (lib/family_share.php)
+        return {branches: JSON.stringify(branches), living: st.living, photos: st.photos ? 1 : 0, docs: st.docs ? 1 : 0, notes: st.notes ? 1 : 0, title: st.title || '', ...(cp.c_rules ? {crit: JSON.stringify({match: cp.c_match, rules: JSON.parse(cp.c_rules)})} : {})};
     }
     const branchRow = (b, k) => `<div class="h-fs-branch" data-fs-branch="${k}">
         <select data-fs-mode aria-label="Sorte de branche">${MODES.map(([v, l]) => `<option value="${v}" ${b.mode === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
@@ -66,6 +67,7 @@
                 <div class="form-grid"><label class="span-2">Titre de la copie<input name="title" maxlength="120" value="${esc(st.title)}"></label></div>
                 <fieldset class="h-fs-fs"><legend>Les branches</legend><p class="muted" data-fs-all>Aucune branche choisie : toute la base part.</p><div data-fs-branches></div>
                     <button type="button" class="button small secondary" data-fs-add>＋ Ajouter une branche</button></fieldset>
+                ${window.LCNDA_EXT?.criteria ? `<fieldset class="h-fs-fs"><legend>Seulement les personnes qui répondent à des critères</legend><p class="muted">Croisées avec les branches ; les vivants et les fiches confidentielles restent cachés comme d’habitude.</p><div data-fs-crit></div></fieldset>` : ''}
                 <div class="h-fs-cols"><fieldset class="h-fs-fs"><legend>Les personnes vivantes</legend>
                     <label class="checkbox-line"><input type="radio" name="living" value="hide" ${st.living === 'hide' ? 'checked' : ''}> Cachées : elles n’apparaissent pas du tout</label>
                     <label class="checkbox-line"><input type="radio" name="living" value="first" ${st.living === 'first' ? 'checked' : ''}> Prénom seulement (sans nom, date, lieu ni photo)</label>
@@ -87,6 +89,8 @@
                     try { const r = await A().api('family_share_preview', params(st)); if (mine !== seq) return; last = r; out.innerHTML = summaryHtml(r, st); }
                     catch (e) { if (mine !== seq) return; last = null; out.innerHTML = UI().notice?.('error', e.message) || esc(e.message); }
                 }
+                const critHost = d.querySelector('[data-fs-crit]');
+                if (critHost) window.LCNDA_EXT.criteria.mount(critHost, {value: st.crit || {match: 'all', rules: []}, onChange: v => { st.crit = v.rules.length ? v : null; refresh(); }});
                 d.querySelector('[data-fs-add]').addEventListener('click', () => { st.branches.push({mode: 'descendants', person: 0, partner: 0, generations: 60, spouses: true}); drawBranches(); box.querySelector('[data-fs-branch]:last-child .pk input')?.focus(); });
                 box.addEventListener('click', e => { const del = e.target.closest('[data-fs-del]'); if (!del) return; st.branches.splice(Number(del.closest('[data-fs-branch]').dataset.fsBranch), 1); drawBranches(); refresh(0); });
                 box.addEventListener('change', e => {

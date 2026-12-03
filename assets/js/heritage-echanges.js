@@ -62,6 +62,18 @@
             <label class="checkbox-line"><input type="radio" name="branch_mode" value="ascendants"> Cette personne et ses ancêtres</label></div>${critScopeHtml()}</fieldset>`; };
     /* « ＋ Ajouter un critère » (le composant commun ext.criteria) : une étendue de plus, envoyée en crit={match, rules} (lib/gedcom.php : gedcom_criteria_ids) */
     const T = t => (window.LCNDA_I18N ? window.LCNDA_I18N.t(t) : t);
+    /* L'export GEDCOM principal (Réglages → Export, #gedcom-export-form) : « Seulement les personnes qui répondent à des critères » ; crit={match, rules}
+     * part avec le fichier (lib/gedcom.php : gedcom_criteria_ids) ; « Pour partager » s'applique ensuite (vivants, confidentiels) */
+    ext.afterExport.push(() => {
+        const form = document.getElementById('gedcom-export-form'); if (!form || form._critParams || !ext.criteria) return;
+        const fs = document.createElement('fieldset'); fs.className = 'h-rc-modes gedcom-crit'; fs.style.gridColumn = '1/-1';
+        fs.innerHTML = `<legend>${esc(T('Les personnes'))}</legend><label class="checkbox-line"><input type="radio" name="crit_scope" value="" checked> ${esc(T('Toute la base'))}</label><label class="checkbox-line"><input type="radio" name="crit_scope" value="criteria"> ${esc(T('Les personnes qui répondent à des critères'))}</label><div data-scope-crit hidden></div>`;
+        form.querySelector('.page-actions')?.before(fs);
+        const host = fs.querySelector('[data-scope-crit]'); let ctl = null;
+        fs.addEventListener('change', e => { if (!e.target.matches('[name=crit_scope]')) return; host.hidden = e.target.value !== 'criteria'; if (!host.hidden && !ctl) ctl = ext.criteria.mount(host, {value: {match: 'all', rules: []}}); });
+        form._critParams = () => { if (host.hidden || !ctl) return {}; const v = ctl.get(), p = ext.criteria.params(v, 'c_'); return p.c_rules ? {crit: JSON.stringify({match: p.c_match, rules: JSON.parse(p.c_rules)})} : {}; };
+        form.addEventListener('submit', e => { if (!host.hidden && !form._critParams().crit) { e.preventDefault(); e.stopImmediatePropagation(); UI().fail?.(host.querySelector('[data-crit-add]'), T('Ajoute au moins un critère.')); } }, true);
+    });
     const critScopeHtml = () => ext.criteria ? `<label class="checkbox-line"><input type="radio" name="scope" value="criteria"> ${esc(T('Les personnes qui répondent à des critères'))}</label><div data-scope-crit hidden></div>` : '';
     const critScopeBind = dl => { const h = dl.querySelector('[data-scope-crit]'); if (!h || h._crit) return; h._crit = ext.criteria.mount(h, {value: {match: 'all', rules: []}}); };
     const critScopeParams = form => { const h = form.querySelector('[data-scope-crit]'), v = h?._crit?.get(), p = v ? ext.criteria.params(v, 'crit_') : {};

@@ -326,7 +326,9 @@ function dmo_surnames(PDO $pdo, int $root, int $gens): array
     $keyOf = static function (int $pid) use ($lives, $groups): string { $l = trim($lives[$pid]['last'] ?? ''); if ($l === '') { return ''; } return isset($groups[$pid]) ? 'G:' . mb_strtoupper($groups[$pid]) : 'N:' . dmo_name_key($l); };
     $nodes = []; // clé → infos
     ksort($map);
+    $grp = dgo_restrict($pdo, null); // le groupe de personnes et « ＋ Ajouter un critère » : seulement les ancêtres qui répondent
     foreach ($map as $s => $pid) {
+        if ($grp !== null && !isset($grp[(int) $pid])) { continue; }
         $k = $keyOf($pid); if ($k === '') { continue; }
         $g = (int) floor(log((float) $s, 2)) + 1;
         $n = &$nodes[$k];

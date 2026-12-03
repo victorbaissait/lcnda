@@ -361,6 +361,7 @@ function cp2_crises(PDO $pdo, array $q): array
 /** le point d'entrée : api.php?action=cartes_plus2 */
 function cp2_data(PDO $pdo, array $q): array
 {
+    if (function_exists('cp_crit_request')) { cp_crit_request($q); } // « ＋ Ajouter un critère » (dg_rules) : les autres personnes écartées comme des fiches cachées
     $what = (string) ($q['what'] ?? '');
     return match ($what) {
         'trades' => cp2_trades($pdo, $q),

@@ -470,6 +470,9 @@
 
     /* ═════════ Prendre dans ma base (api anim_people) ═════════ */
     let base = null;
+    /** « ＋ Ajouter un critère » (heritage-diagrams.js : pane._critIds) : seulement les personnes qui répondent, et les couples dont un des deux répond */
+    const critView = (D, pane) => { const ids = pane?._critIds; if (!ids) return D; pane._critUsed = true;
+        return {...D, people: (D.people || []).filter(p => ids.has(Number(p.id))), couples: (D.couples || []).filter(([a, b]) => ids.has(Number(a)) || ids.has(Number(b)))}; };
     const loadBase = async () => (base ||= A().api('anim_people').then(d => ({...d, byId: new Map((d.people || []).map(p => [p.id, p]))})).catch(e => { base = null; throw e; }));
     const ROMAN = n => [['M', 1000], ['CM', 900], ['D', 500], ['CD', 400], ['C', 100], ['XC', 90], ['L', 50], ['XL', 40], ['X', 10], ['IX', 9], ['V', 5], ['IV', 4], ['I', 1]].reduce((s, [r, v]) => { while (n >= v) { s += r; n -= v; } return s; }, '');
     const century = y => (Number.isFinite(y) ? i18n('{c}e siècle', {c: ROMAN(Math.floor((y - 1) / 100) + 1)}) : '');
@@ -487,7 +490,7 @@
     const bind = run => (pane, io) => {
         const btn = pane.querySelector('[data-dgm-go]'), msg = pane.querySelector('[data-dgm-msg]'); if (!btn) return;
         btn.addEventListener('click', async () => { btn.disabled = true; if (msg) msg.textContent = i18n('Lecture de ta généalogie…');
-            try { const D = await loadBase(); const s = io.spec(); const t = run(D, pane, s); io.apply(s); A().toast?.(t || i18n('Données prises dans ta base.')); if (msg?.isConnected) msg.textContent = ''; } catch (e) { if (msg) msg.textContent = '⚠️ ' + (e.message || e); } finally { btn.disabled = false; } });
+            try { if (pane._critReady) await pane._critReady; const D = critView(await loadBase(), pane); const s = io.spec(); const t = run(D, pane, s); io.apply(s); A().toast?.(t || i18n('Données prises dans ta base.')); if (msg?.isConnected) msg.textContent = ''; } catch (e) { if (msg) msg.textContent = '⚠️ ' + (e.message || e); } finally { btn.disabled = false; } });
     };
     const topN = (pane, d = 12) => clamp(Math.round(n0(val(pane, 'top')) || d), 2, 60);
     const people = D => (D.people || []);

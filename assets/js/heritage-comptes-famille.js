@@ -236,15 +236,21 @@
     }
 
     /* ─── 🌐 En ligne (fondations) ─── */
+    let pubCrit = null, pubHist = [], pubFocus = null; // « ＋ Ajouter un critère » : seulement les personnes qui répondent partent (les vivants et les confidentiels jamais)
+    const pubParams = () => { const cp = pubCrit && ext.criteria ? ext.criteria.params(pubCrit, 'c_') : {}; return cp.c_rules ? {crit: JSON.stringify({match: cp.c_match, rules: JSON.parse(cp.c_rules)})} : {}; };
     async function paintOnline(body, here) {
-        let pre = null; try { pre = await call('fc_publish_preview', {photos: 1}); } catch (e) { pre = {error: e.message}; }
+        let pre = null; try { pre = await call('fc_publish_preview', {photos: 1, ...pubParams()}); } catch (e) { pre = {error: e.message}; }
         if (!here()) return;
         body.innerHTML = `<div class="maintenance-panel"><h3>${esc(i18n('🌐 Sur ton propre hébergement'))}</h3>
             ${UI().notice ? UI().notice('info', i18n('Pas encore livré : la petite version de l’app à installer sur ton hébergement. Ici, seulement ce qui servira : le paquet « Publier » (sans aucun vivant) et le « Relever » des propositions rapportées.')) : ''}
             ${pre.error ? `<p class="cf-err">${esc(pre.error)}</p>` : `<p>${esc(i18n('Ce qui partirait : {p} personnes, {ph} photos, 0 vivant, 0 fiche confidentielle (laissés chez toi : {lv} vivants, {pr} fiches confidentielles).', {p: pre.counts.people, ph: pre.counts.photos, lv: pre.counts.living_left_home, pr: pre.counts.private_left_home}))}</p>
-                <div class="page-actions"><a class="button" href="api.php?action=fc_publish_export&amp;photos=1${typeof window.LCNDA_GENEALOGY === 'string' ? `&amp;g=${encodeURIComponent(window.LCNDA_GENEALOGY)}` : ''}" download>${esc(i18n('⤓ Fabriquer le paquet « Publier »'))}</a></div>`}
+                ${ext.criteria ? `<fieldset class="h-fs-fs"><legend>${esc(i18n('Seulement les personnes qui répondent à des critères'))}</legend><div data-cf-pubcrit></div></fieldset>` : ''}
+                <div class="page-actions"><a class="button" href="api.php?action=fc_publish_export&amp;photos=1${pubParams().crit ? `&amp;crit=${encodeURIComponent(pubParams().crit)}` : ''}${typeof window.LCNDA_GENEALOGY === 'string' ? `&amp;g=${encodeURIComponent(window.LCNDA_GENEALOGY)}` : ''}" download>${esc(i18n('⤓ Fabriquer le paquet « Publier »'))}</a></div>`}
             <h3>${esc(i18n('📨 Relever'))}</h3><p class="ui-hint">${esc(i18n('Choisis le fichier de propositions rapporté de l’hébergement : chacune arrive dans 📨 Propositions en attente.'))}</p>
             <input type="file" accept="application/json,.json" data-cf-releve></div>`;
+        const ch = body.querySelector('[data-cf-pubcrit]'); let t = 0;
+        if (ch) { ext.criteria.mount(ch, {value: pubCrit || {match: 'all', rules: []}, history: pubHist, onChange: v => { pubCrit = v.rules.length ? v : null; clearTimeout(t); t = setTimeout(() => { if (here()) { pubFocus = ext.criteria.focusOf(ch); paintOnline(body, here); } }, 600); }});
+            ext.criteria.refocus(ch, pubFocus); pubFocus = null; }
     }
 
     /* ═════ les gestes ═════ */

@@ -143,7 +143,9 @@ function dpl_completeness(PDO $pdo, int $root, int $gens): array
     $gens = max(2, min(50, $gens));
     $map = dgn_sosa($pdo, $root, $gens, 300000);
     $found = []; $distinct = []; $ids = [];
+    $grp = function_exists('dgo_grouped') && dgo_grouped(dgo_request()) ? dgo_restrict($pdo, null) : null; // le groupe et « ＋ Ajouter un critère » : seulement les ancêtres qui répondent
     foreach ($map as $s => $pid) {
+        if ($grp !== null && (int) $s > 1 && !isset($grp[(int) $pid])) { continue; }
         $g = (int) floor(log((float) $s, 2)) + 1; if ($g > $gens) { continue; }
         $found[$g] = ($found[$g] ?? 0) + 1; $distinct[$g][$pid] = true;
         if (count($ids[$g] ?? []) < 300) { $ids[$g][] = (int) $pid; }

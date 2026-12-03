@@ -21,6 +21,8 @@ require_once __DIR__ . '/diagram_genea.php'; // dgn_sosa, dgn_root, dgn_people_i
 function dn3_data(PDO $pdo, array $q): array
 {
     $q = array_map(static fn($v) => is_scalar($v) ? (string) $v : '', $q);
+    // « ＋ Ajouter un critère » (dg_rules) : pour les branches et les hiérarchies, les autres personnes écartées (lib/cartes_plus.php : cp_crit_out)
+    if (in_array($q['what'] ?? '', ['branches', 'tree'], true) && trim($q['dg_rules'] ?? '') !== '') { require_once __DIR__ . '/cartes_plus.php'; cp_crit_request($q); }
     return match ($q['what'] ?? '') {
         'info' => dn3_info($pdo, $q),
         'ancestors' => dn3_ancestors($pdo, $q),
@@ -51,9 +53,9 @@ function dn3_int(array $q, string $k, int $def, int $lo, int $hi): int
 function dn3_hidden(PDO $pdo): array
 {
     static $memo = null;
-    if ($memo !== null) { return $memo; }
-    require_once __DIR__ . '/cartes_outils.php';
-    try { return $memo = cartes_outils_hidden($pdo); } catch (Throwable) { return $memo = []; }
+    if ($memo === null) { require_once __DIR__ . '/cartes_outils.php'; try { $memo = cartes_outils_hidden($pdo); } catch (Throwable) { $memo = []; } }
+    $crit = function_exists('cp_crit_out') ? cp_crit_out($pdo) : [];
+    return $crit ? $memo + $crit : $memo;
 }
 
 /** personne → [génération (1 = la personne de départ), côté 'pat' | 'mat' | 'root'] d'après le plus petit numéro Sosa */
@@ -156,6 +158,7 @@ function dn3_branches(PDO $pdo, array $q): array
         $s = (int) $s; if ($s < 2) { continue; }
         $g = (int) floor(log($s, 2) + 1e-9) + 1; $side = ($s >> max(0, $g - 2)) === 2 ? 'pat' : 'mat';
         $p = $info[$pid] ?? null; if (!$p) { continue; }
+        if (function_exists('cp_crit_out') && isset(cp_crit_out($pdo)[(int) $pid])) { continue; } // ne répond pas aux critères
         $sides[$side][1]++; if ($p['sourced']) { $sides[$side][2]++; } if (isset($photo[$pid])) { $sides[$side][3]++; } if ($p['birth'] !== '') { $sides[$side][4]++; }
     }
     $sides['all'] = array_map(static fn($i) => $sides['pat'][$i] + $sides['mat'][$i], [0, 1, 2, 3, 4]);

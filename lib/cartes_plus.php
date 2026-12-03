@@ -425,10 +425,37 @@ function cp_front_api_post(PDO $pdo, string $action): array
 function cp_hidden(PDO $pdo): array
 {
     static $memo = null;
+    if ($memo === null) {
+        $all = function_exists('person_select_rows') ? person_select_rows($pdo) : $pdo->query(person_select())->fetchAll();
+        $fam = $pdo->query('SELECT * FROM families')->fetchAll();
+        $memo = function_exists('gedcom_share_hidden') ? gedcom_share_hidden($pdo, $all, $fam) : [];
+    }
+    $crit = cp_crit_out($pdo);
+    return $crit ? $memo + $crit : $memo;
+}
+
+/**
+ * « ＋ Ajouter un critère » dans les cartes de lib/cartes_plus2/4/5/8.php : cp_crit_request($q) au début de la demande ; ensuite cp_hidden()
+ * écarte aussi les personnes qui ne répondent pas (comme une fiche cachée : jamais montrée, jamais comptée). Seulement pour ces demandes-là.
+ */
+function cp_crit_request(array $q): void
+{
+    $raw = $q['dg_rules'] ?? '';
+    if (!is_scalar($raw) || trim((string) $raw) === '') { return; }
+    require_once __DIR__ . '/diagram_options.php';
+    dgo_request(['dg_rules' => (string) $raw, 'dg_match' => is_scalar($q['dg_match'] ?? '') ? (string) ($q['dg_match'] ?? '') : '']);
+    $GLOBALS['LCNDA_CP_CRIT'] = true;
+}
+function cp_crit_out(PDO $pdo): array
+{
+    static $memo = null;
+    if (empty($GLOBALS['LCNDA_CP_CRIT']) || !function_exists('dgo_request')) { return []; }
     if ($memo !== null) { return $memo; }
-    $all = function_exists('person_select_rows') ? person_select_rows($pdo) : $pdo->query(person_select())->fetchAll();
-    $fam = $pdo->query('SELECT * FROM families')->fetchAll();
-    return $memo = function_exists('gedcom_share_hidden') ? gedcom_share_hidden($pdo, $all, $fam) : [];
+    $o = dgo_request(); if (empty($o['rules'])) { return $memo = []; }
+    $keep = dgo_people($pdo, ['pop' => ''] + $o) ?? [];
+    $out = [];
+    foreach ($pdo->query('SELECT id FROM persons') as $r) { $id = (int) $r['id']; if (!isset($keep[$id])) { $out[$id] = 'criteres'; } }
+    return $memo = $out;
 }
 
 /** les lieux qui servent : id => [nom, n° du département, lat, lon] (sans position : le centre de la commune) */

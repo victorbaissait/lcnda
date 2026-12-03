@@ -51,7 +51,16 @@ function fs_options(array $q): array
             'spouses' => !isset($b['spouses']) || !in_array((string) $b['spouses'], ['0', 'false', ''], true)];
     }
     $title = trim(preg_replace('/\s+/u', ' ', str_replace("\0", '', is_scalar($q['title'] ?? '') ? (string) ($q['title'] ?? '') : '')));
-    return ['branches' => $branches, 'living' => ($q['living'] ?? '') === 'first' ? 'first' : 'hide',
+    // « ＋ Ajouter un critère » : crit = {match, rules} (lib/my_lists.php, vérifiés strictement) ; gardé tel quel, lu par family_share_build
+    $crit = null;
+    if (is_scalar($q['crit'] ?? null) && trim((string) $q['crit']) !== '' || is_array($q['crit'] ?? null)) {
+        if (!function_exists('criteria_clean')) { require_once __DIR__ . '/my_lists.php'; }
+        $d = is_array($q['crit']) ? $q['crit'] : json_decode((string) $q['crit'], true);
+        if (!is_array($d)) { throw new LcndaBadInput('Critères de mauvaise forme.'); }
+        [$rules, $match] = criteria_clean(array_is_list($d) ? $d : ($d['rules'] ?? []), array_is_list($d) ? 'all' : ($d['match'] ?? 'all'));
+        if ($rules) { $crit = ['match' => $match, 'rules' => $rules]; }
+    }
+    return ['branches' => $branches, 'crit' => $crit, 'living' => ($q['living'] ?? '') === 'first' ? 'first' : 'hide',
         'photos' => $flag('photos', true), 'docs' => $flag('docs', true), 'notes' => $flag('notes', true), 'title' => mb_substr($title, 0, 120),
         'review' => preg_match('/^[a-f0-9]{16,40}$/', (string) ($q['review'] ?? '')) ? (string) $q['review'] : '']; // 🖊 relecture demandée (lib/plus_famille.php)
 }
@@ -104,6 +113,10 @@ function family_share_build(PDO $pdo, array $o): array
     $families = $pdo->query('SELECT * FROM families ORDER BY id')->fetchAll();
     $hidden = gedcom_share_hidden($pdo, $all, $families); // id => living | private
     $branch = fs_branch_ids($pdo, $o['branches']);
+    if (!empty($o['crit'])) { // les personnes qui répondent aux critères (croisées avec les branches) ; « Pour partager » s'applique ensuite (vivants, confidentiels)
+        $cids = criteria_person_ids($pdo, $o['crit']['rules'], $o['crit']['match']);
+        $branch = $branch === null ? $cids : array_intersect_key($branch, $cids);
+    }
     $byId = [];
     foreach ($all as $p) { $byId[(int) $p['id']] = $p; }
     $inScope = static fn(int $id) => isset($byId[$id]) && ($branch === null || isset($branch[$id]));

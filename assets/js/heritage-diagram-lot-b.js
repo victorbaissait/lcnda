@@ -152,8 +152,8 @@
     }
     /** les lignes de la Courbe avec marge : une par période de naissance, moyenne + basse + haute */
     function marginRows(tr, ids, what, calc, step = 25) {
-        const by = new Map();
-        tr.people.forEach(p => { if (ids && !ids.has(p.id)) return; const a = ageOf(tr, p, what), b = birth(p); if (a === null) return; const k = Math.floor(b / step) * step; if (!by.has(k)) by.set(k, []); by.get(k).push(a); });
+        const by = new Map(), cids = ext.criteriaPanelIds?.() || null; if (cids) ext.criteriaMarkUsed?.({_crit_applied: true}); // « ＋ Ajouter un critère » du panneau ouvert
+        tr.people.forEach(p => { if (ids && !ids.has(p.id)) return; if (cids && !cids.has(Number(p.id))) return; const a = ageOf(tr, p, what), b = birth(p); if (a === null) return; const k = Math.floor(b / step) * step; if (!by.has(k)) by.set(k, []); by.get(k).push(a); });
         return [...by.entries()].sort((x, y) => x[0] - y[0]).map(([k, v]) => ({k, b: band(v, calc)})).filter(x => x.b && x.b.n >= 3)
             .map(({k, b}) => ({label: String(k), s0: String(Math.round(b.mean * 10) / 10), s1: String(Math.round(b.lo * 10) / 10), s2: String(Math.round(b.hi * 10) / 10), n: String(b.n)}));
     }

@@ -52,7 +52,7 @@ ${lost}
         const p = {gedcom_version: form.elements.gedcom_version.value, include_living: form.elements.include_living.checked ? '1' : '0', include_media: form.elements.include_media.checked ? '1' : '0',
             include_notes: form.elements.include_notes.checked ? '1' : '0', include_transcriptions: form.elements.include_transcriptions?.checked === false ? '0' : '1', include_sources: form.elements.include_sources.checked ? '1' : '0',
             share: form.elements.share.checked ? '1' : '0', rel_skip: form.elements.share.checked && form.dataset.relSkip === '1' ? '1' : '0',
-            health: form.elements.include_health?.checked && !form.querySelector('[data-sante-export]')?.hidden ? '1' : '0'};
+            health: form.elements.include_health?.checked && !form.querySelector('[data-sante-export]')?.hidden ? '1' : '0', ...(form._critParams?.() || {})}; // « ＋ Ajouter un critère » (heritage-echanges.js)
         // 🔒 mode confidentialité (même réglage que le téléchargement, lu sur la page)
         const priv = document.getElementById('export-privacy-form');
         if (priv?.elements.enabled?.checked) { p.privacy = '1'; const y = String(priv.elements.deathCutoffYear?.value || '').trim(); if (y) p.death_cutoff_year = y; }

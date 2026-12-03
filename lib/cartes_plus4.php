@@ -193,6 +193,7 @@ function cp4_flows(PDO $pdo, array $q): array
 /** le point d'entrée : api.php?action=cartes_plus4 */
 function cp4_data(PDO $pdo, array $q): array
 {
+    if (function_exists('cp_crit_request')) { cp_crit_request($q); } // « ＋ Ajouter un critère » (dg_rules) : les autres personnes écartées comme des fiches cachées
     return match ((string) ($q['what'] ?? '')) {
         'marriages' => cp4_marriages($pdo, $q),
         'places' => cp4_places($pdo, $q),

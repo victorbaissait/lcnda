@@ -204,7 +204,13 @@ function diagram_numbers(PDO $pdo, array $q): array
     if ($what === 'counters') {
         $out = [];
         $since = date('Y-m-01', strtotime('-11 months'));
-        foreach ([['persons', 'Personnes', "COALESCE(kind,'')<>'animal'"], ['families', 'Familles', '1'], ['events', 'Événements', '1'], ['media', 'Médias', '1'], ['places', 'Lieux', '1'], ['sources', 'Sources', '1']] as [$t, $label, $where]) {
+        // le groupe de personnes et « ＋ Ajouter un critère » : les personnes, leurs familles et leurs événements seulement (médias, lieux, sources : pas comptés par personne)
+        $grp = dchf_filtered() ? dgo_restrict($pdo, null) : null; $inG = '';
+        if ($grp !== null) { $pdo->exec('CREATE TEMP TABLE IF NOT EXISTS dchf_grp(id INTEGER PRIMARY KEY)'); $pdo->exec('DELETE FROM temp.dchf_grp'); $ins = $pdo->prepare('INSERT OR IGNORE INTO temp.dchf_grp(id) VALUES(?)'); foreach (array_keys($grp) as $gid) { $ins->execute([(int) $gid]); } }
+        $tables = [['persons', 'Personnes', "COALESCE(kind,'')<>'animal'"], ['families', 'Familles', '1'], ['events', 'Événements', '1'], ['media', 'Médias', '1'], ['places', 'Lieux', '1'], ['sources', 'Sources', '1']];
+        if ($grp !== null) { $tables = [['persons', 'Personnes', "COALESCE(kind,'')<>'animal' AND id IN (SELECT id FROM temp.dchf_grp)"], ['families', 'Familles', '(partner1_id IN (SELECT id FROM temp.dchf_grp) OR partner2_id IN (SELECT id FROM temp.dchf_grp))'],
+            ['events', 'Événements', '(person_id IN (SELECT id FROM temp.dchf_grp) OR family_id IN (SELECT id FROM families WHERE partner1_id IN (SELECT id FROM temp.dchf_grp) OR partner2_id IN (SELECT id FROM temp.dchf_grp)))']]; }
+        foreach ($tables as [$t, $label, $where]) {
             try { $n = (int) $pdo->query("SELECT count(*) FROM $t WHERE $where")->fetchColumn(); } catch (Throwable $e) { continue; }
             $spark = [];
             try {
@@ -224,7 +230,8 @@ function diagram_numbers(PDO $pdo, array $q): array
         if (!$root) { return ['rows' => [], 'root' => '']; }
         $data = sosa_positions($pdo, (int) $root['id'], 120000);
         $per = [];
-        foreach (array_keys($data['positions'] ?? []) as $s) { $g = (int) floor(log((float) $s, 2)) + 1; $per[$g] = ($per[$g] ?? 0) + 1; }
+        $grp = dchf_filtered() ? dgo_restrict($pdo, null) : null; // le groupe et les critères : seulement les ancêtres qui répondent
+        foreach (($data['positions'] ?? []) as $s => $pid) { if ($grp !== null && !isset($grp[(int) (is_array($pid) ? ($pid['id'] ?? 0) : $pid)])) { continue; } $g = (int) floor(log((float) $s, 2)) + 1; $per[$g] = ($per[$g] ?? 0) + 1; }
         $rows = [];
         for ($g = 2; $g <= 12; $g++) { $exp = 2 ** ($g - 1); $n = $per[$g] ?? 0; if (!$n && $g > 4) { break; } $rows[] = ['label' => "Génération $g", 'found' => $n, 'expected' => $exp, 'value' => round($n * 100 / $exp, 1)]; }
         return ['rows' => $rows, 'root' => trim($root['first_name'] . ' ' . $root['last_name'])];

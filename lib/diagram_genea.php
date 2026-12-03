@@ -117,6 +117,14 @@ function dgn_people_info(PDO $pdo, array $ids): array
     return $info;
 }
 
+/** les personnes des critères (dg_rules seuls, lus par dgo_request) : id → true ; null = pas de critère */
+function dgn_crit_keep(PDO $pdo): ?array
+{
+    if (!function_exists('dgo_request')) { return null; }
+    $o = dgo_request(); if (empty($o['rules'])) { return null; }
+    return dgo_people($pdo, ['pop' => ''] + $o) ?? null;
+}
+
 function dgn_fan(PDO $pdo, int $root, int $gens): array
 {
     $gens = max(3, min(10, $gens));
@@ -125,7 +133,8 @@ function dgn_fan(PDO $pdo, int $root, int $gens): array
     $map = dgn_sosa($pdo, $root, $gens, 1100);
     $info = dgn_people_info($pdo, array_values($map));
     $rows = [];
-    foreach ($map as $s => $pid) { if (isset($info[$pid])) { $rows[] = ['sosa' => (int) $s] + $info[$pid]; } }
+    $keep = dgn_crit_keep($pdo); // « ＋ Ajouter un critère » : seulement les ancêtres qui répondent (la personne de départ reste au centre)
+    foreach ($map as $s => $pid) { if (isset($info[$pid]) && ($keep === null || (int) $s === 1 || isset($keep[(int) $pid]))) { $rows[] = ['sosa' => (int) $s] + $info[$pid]; } }
     return ['root' => $root, 'root_name' => $info[$root]['name'] ?? '', 'gens' => $gens, 'rows' => $rows];
 }
 
@@ -152,6 +161,12 @@ function dgn_desc(PDO $pdo, int $root, int $gens): array
         foreach ($pdo->query('SELECT id, first_name, last_name, gender, (SELECT e.year FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=persons.id AND t.gedcom_tag IN (\'BIRT\',\'CHR\',\'BAPM\') AND e.year IS NOT NULL ORDER BY e.id LIMIT 1) AS y FROM persons WHERE id IN (' . implode(',', $chunk) . ')') as $r) {
             $names[(int) $r['id']] = ['name' => dgn_name($r), 'gender' => (string) $r['gender'], 'year' => $r['y'] !== null ? (int) $r['y'] : null];
         }
+    }
+    $keep = dgn_crit_keep($pdo);
+    if ($keep !== null) { // seulement les descendants qui répondent : chacun rattaché au plus proche gardé au-dessus de lui
+        $par = []; foreach ($nodes as $n) { $par[$n[0]] = $n[1]; }
+        $nodes = array_values(array_filter($nodes, static fn($n) => $n[0] === $root || isset($keep[$n[0]])));
+        foreach ($nodes as &$n) { $up = $n[1]; while ($up && $up !== $root && !isset($keep[$up])) { $up = $par[$up] ?? 0; } $n[1] = $n[0] === $root ? 0 : $up; } unset($n);
     }
     $out = array_map(static fn($n) => ['id' => $n[0], 'parent' => $n[1], 'gen' => $n[2]] + ($names[$n[0]] ?? ['name' => 'Sans nom', 'gender' => 'unknown', 'year' => null]), $nodes);
     return ['root' => $root, 'nodes' => $out, 'truncated' => $truncated];
@@ -219,7 +234,9 @@ function dgn_marriages(PDO $pdo): array
 {
     $pairs = []; $same = 0;
     $norm = static fn($s) => mb_strtoupper(trim((string) $s));
-    foreach ($pdo->query("SELECT p1.last_name AS a, p2.last_name AS b FROM families f JOIN persons p1 ON p1.id=f.partner1_id JOIN persons p2 ON p2.id=f.partner2_id") as $r) {
+    $keep = dgn_crit_keep($pdo);
+    foreach ($pdo->query("SELECT p1.id AS ia, p2.id AS ib, p1.last_name AS a, p2.last_name AS b FROM families f JOIN persons p1 ON p1.id=f.partner1_id JOIN persons p2 ON p2.id=f.partner2_id") as $r) {
+        if ($keep !== null && !isset($keep[(int) $r['ia']]) && !isset($keep[(int) $r['ib']])) { continue; } // les couples dont un des deux répond
         $a = $norm($r['a']); $b = $norm($r['b']);
         if ($a === '' || $b === '' || preg_match('/^(\?|X+|INCONNU|N\.?N\.?)$/u', $a) || preg_match('/^(\?|X+|INCONNU|N\.?N\.?)$/u', $b)) { continue; }
         if ($a === $b) { $same++; continue; }
@@ -396,6 +413,7 @@ function diagram_genea_data(PDO $pdo, array $q): array
     $scope = ($q['scope'] ?? 'all') === 'ancestors' ? 'ancestors' : 'all';
     $types = array_slice(explode(',', $q['types'] ?? 'birth'), 0, 5);
     if (in_array($what, ['dates', 'lives', 'events'], true)) { require_once __DIR__ . '/diagram_options.php'; dgo_request($q); } // groupe de personnes et période (onglet « Depuis l'app »)
+    elseif (in_array($what, ['fan', 'desc', 'marriages'], true) && trim((string) ($q['dg_rules'] ?? '')) !== '') { require_once __DIR__ . '/diagram_options.php'; dgo_request(['dg_rules' => $q['dg_rules'], 'dg_match' => $q['dg_match'] ?? '']); } // les critères seuls
     return match ($what) {
         'fan' => dgn_fan($pdo, $root, $gens),
         'desc' => dgn_desc($pdo, $root, $gens),

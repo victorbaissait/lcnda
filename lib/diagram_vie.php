@@ -266,7 +266,9 @@ function dvi_cradle(PDO $pdo, int $root, int $gens, string $ref, int $place): ar
     $lives = dmo_lives($pdo); $coords = [];
     foreach ($pdo->query('SELECT id, name, latitude, longitude FROM places WHERE latitude IS NOT NULL AND longitude IS NOT NULL') as $r) { $coords[(int) $r['id']] = [(float) $r['latitude'], (float) $r['longitude'], (string) $r['name']]; }
     $byGen = [];
+    $grp = function_exists('dgo_grouped') && dgo_grouped(dgo_request()) ? dgo_restrict($pdo, null) : null; // le groupe et « ＋ Ajouter un critère » : seulement les ancêtres qui répondent
     foreach (dgn_sosa($pdo, $root, $gens, 20000) as $s => $id) {
+        if ($grp !== null && (int) $s > 1 && !isset($grp[(int) $id])) { continue; }
         $g = strlen(decbin($s)); $bp = $lives[$id]['bp'] ?? 0;
         if ($bp && isset($coords[$bp])) { $byGen[$g][$id] = $coords[$bp]; }
     }
@@ -339,7 +341,9 @@ function dvi_proof(PDO $pdo, int $root, int $gens): array
         foreach (['partner1_id', 'partner2_id'] as $c) { $p = (int) $e[$c]; if ($p) { $ev[$p]['m'] = max($ev[$p]['m'] ?? 0, $v); } }
     }
     $rows = [];
+    $grp = function_exists('dgo_grouped') && dgo_grouped(dgo_request()) ? dgo_restrict($pdo, null) : null; // le groupe et « ＋ Ajouter un critère » : seulement les ancêtres qui répondent
     foreach (dgn_sosa($pdo, $root, $gens, 20000) as $s => $id) {
+        if ($grp !== null && (int) $s > 1 && !isset($grp[(int) $id])) { continue; }
         $g = strlen(decbin($s));
         $rows[$g] ??= ['gen' => $g, 'expected' => 2 ** ($g - 1), 'found' => 0];
         $rows[$g]['found']++;

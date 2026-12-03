@@ -248,6 +248,14 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
             assert.equal(await p.$eval('.h-dg-dlg [data-dgp-to]', e => e.getAttribute('aria-invalid')), 'true');
             assert.equal(await p.$eval('.h-dg-dlg [data-dg-preview]', e => e._blApi.spec().o.time.to), 1760);
         });
+        await t('barres : un clic sur une barre ouvre la bulle (titre, valeur, part, rang, note de la ligne)', async () => {
+            await openSpec(p, { kind: 'columns', o: { title: 'Baptêmes', bulle: { text: '{zone} : {pourcentage}, rang {rang}' } }, rows: [{ label: 'Naves', s0: '30', note: 'Registre abîmé' }, { label: 'Tulle', s0: '10' }], series: [{ name: 'Baptêmes' }] });
+            const sel = '.h-dg-dlg [data-dg-preview] svg [data-bl-k]';
+            await p.waitForSelector(sel); const at = await p.$$eval(sel, l => { const e = l.find(x => /Naves/.test(x.getAttribute('aria-label') || '')); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+            await p.mouse.click(at.x, at.y); await p.waitForSelector('.h-bl[data-bl-pop]');
+            const txt = await bubbleText(p); assert.match(txt, /Naves/); assert.match(txt, /30/); assert.match(txt, /Registre abîmé/); assert.match(txt, /Naves : 75 %, rang 1/);
+            await p.evaluate(() => window.LCNDA_EXT.diagramBulle.close());
+        });
         await t('générations : un diagramme de carte, les clics existants gardent leur action (pas de bulle sur un point qui a la sienne)', async () => {
             await closeAll(p); await p.evaluate(() => window.LCNDA_EXT.openDiagramEditor(null, { kind: 'dotmap' }));
             await p.waitForSelector('dialog.h-dg-dlg[open] [data-dg-preview] svg [data-c2-pids]');

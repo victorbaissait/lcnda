@@ -347,6 +347,7 @@ function cp5_gone(PDO $pdo, array $q): array
 /** le point d'entrée : api.php?action=cartes_plus5 */
 function cp5_data(PDO $pdo, array $q): array
 {
+    if (function_exists('cp_crit_request')) { cp_crit_request($q); } // « ＋ Ajouter un critère » (dg_rules) : les autres personnes écartées comme des fiches cachées
     return match ((string) ($q['what'] ?? '')) {
         'names' => cp5_names($pdo, $q),
         'ages' => cp5_ages($pdo, $q),
