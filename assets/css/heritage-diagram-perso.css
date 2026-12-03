@@ -50,3 +50,54 @@
 /* 🧭 Projection (heritage-diagram-projections.js) : un lieu et son bouton ; longitude et latitude côte à côte */
 .h-prj-place input{min-width:0;width:100%}.h-prj-place .button{margin:0;justify-self:start}
 .h-prj-xy label{display:flex;flex-direction:column;gap:2px;min-width:0}.h-prj-xy label span{color:var(--muted,#6b7280);font-size:12px}.h-prj-xy input{width:100%;min-width:0}
+/* ⏱ La lecture : De / À / pas, dans la barre ▶ et dans « Lecture dans le temps » */
+.h-dgp-range{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.h-dgp-range label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.h-dgp-range input[type=number]{width:5.4em;min-width:0;padding:3px 5px}
+.h-dgp-range input[aria-invalid=true]{border-color:var(--red,#c0392b);outline-color:var(--red,#c0392b)}
+.h-dgp-row.h-dgp-range{display:grid;grid-template-columns:minmax(110px,38%) auto auto;justify-content:start}
+@media (max-width:560px){.h-dgp-play{gap:6px}.h-dgp-play .h-dgp-range{flex:1 1 100%}.h-dgp-row.h-dgp-range{grid-template-columns:auto auto}.h-dgp-row.h-dgp-range>span{grid-column:1/-1}}
+/* 🔢 Générations : un nombre libre, − et ＋, le menu des raccourcis (assets/js/heritage-diagram-gens.js) */
+.h-gens{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0;max-width:100%}
+.h-gens .h-gens-n{width:4.2em;min-width:0;padding:3px 5px;text-align:center;font-variant-numeric:tabular-nums}
+.h-gens .h-gens-n[aria-invalid=true]{border-color:var(--red,#c0392b)}
+.h-gens .h-gens-b{min-width:28px}
+.h-gens select.h-gens-sel{width:auto;min-width:0;max-width:11em}
+/* 💬 La bulle des diagrammes (assets/js/heritage-diagram-bulle.js) : posée par-dessus la page, jamais exportée */
+[data-dg-preview] svg [data-bl-k],.h-dg-svg svg [data-bl-k],.h-bl-host svg [data-bl-k]{cursor:pointer;outline:none}
+.h-bl-host svg [data-bl-k]:focus-visible,.h-bl-host svg .is-bl-on{filter:drop-shadow(0 0 2px var(--blue,#0066cc)) drop-shadow(0 0 1px var(--blue,#0066cc))}
+.h-bl{position:fixed;z-index:2147483000;display:grid;gap:7px;width:300px;max-width:calc(100vw - 16px);max-height:min(70vh,560px);overflow:auto;padding:10px 12px 12px;
+    border:1px solid var(--line,#d9dde3);border-radius:12px;background:var(--bl-bg,var(--white,#fff));color:var(--bl-fg,var(--text,#1d1d1f));box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:13px;line-height:1.35;text-align:left}
+.h-bl--s{width:240px;font-size:12px}.h-bl--l{width:380px;font-size:14px}
+.h-bl.is-right{top:72px;right:12px;left:auto;max-height:calc(100vh - 96px)}
+.h-bl.is-sheet{left:0;right:0;bottom:0;top:auto;width:auto;max-width:none;max-height:62vh;border-radius:14px 14px 0 0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.h-bl.is-inline{position:static;width:auto;max-width:100%;box-shadow:none;max-height:none}
+.h-bl-head{display:flex;align-items:flex-start;gap:8px}
+.h-bl-hd{display:grid;gap:1px;flex:1 1 auto;min-width:0}
+.h-bl-t{font-weight:700;overflow-wrap:anywhere}
+.h-bl-v{font-size:1.6em;font-weight:800;color:var(--bl-ac,var(--blue,#0066cc));line-height:1.1;font-variant-numeric:tabular-nums}
+.h-bl-x{flex:0 0 auto}
+.h-bl-free,.h-bl-note,.h-bl-load,.h-bl-more{margin:0;overflow-wrap:anywhere}
+.h-bl-note{color:var(--muted,#6b7280)}
+.h-bl-list{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.h-bl-it{display:flex;align-items:center;gap:7px;width:100%;padding:4px 6px;border:0;border-radius:7px;background:none;color:inherit;font:inherit;text-align:left;min-width:0}
+button.h-bl-it{cursor:pointer}button.h-bl-it:hover,button.h-bl-it:focus-visible{background:var(--blue-soft,rgba(0,102,204,.1))}
+.h-bl-list li.is-hidden{padding:4px 6px;color:var(--muted,#6b7280);font-style:italic;display:flex;gap:7px}
+.h-bl-fs{display:flex;flex-wrap:wrap;gap:2px 8px;min-width:0;align-items:baseline}
+.h-bl-f{min-width:0;overflow-wrap:anywhere}.h-bl-f-name{font-weight:600}.h-bl-f:not(.h-bl-f-name){color:var(--muted,#6b7280);font-size:.92em}
+.h-bl-ph{flex:0 0 auto;width:28px;height:28px;border-radius:50%;object-fit:cover;background:var(--panel-soft,#eef1f5);display:inline-grid;place-items:center;font-size:14px}
+.h-bl--l .h-bl-ph{width:36px;height:36px}
+.h-bl-split{display:grid;gap:3px}
+.h-bl-sr{display:grid;grid-template-columns:minmax(52px,auto) 1fr auto;align-items:center;gap:6px;font-size:.92em}
+.h-bl-sr i{display:block;height:8px;border-radius:4px;background:var(--bl-ac,var(--blue,#0066cc));opacity:.75;min-width:3px}
+.h-bl-acts{display:flex;flex-wrap:wrap;gap:5px}.h-bl-acts .button{margin:0}
+@media print{.h-bl{display:none!important}}
+/* « 💬 Bulle » dans Personnaliser */
+.h-bl-cfg{display:grid;gap:9px;min-width:0}
+.h-bl-h{margin:2px 0 0;font-weight:600;font-size:13px}
+.h-bl-fls{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.h-bl-fl{display:flex;align-items:center;gap:6px;justify-content:space-between;padding:3px 6px;border:1px solid var(--line,#d9dde3);border-radius:8px;background:var(--white,#fff);min-width:0}
+.h-bl-mv{display:inline-flex;gap:2px;flex:0 0 auto}
+.h-bl-txt{display:grid;gap:4px;font-size:13px}.h-bl-txt textarea{width:100%;min-width:0;resize:vertical}
+.h-bl-prev{padding:8px;border:1px dashed var(--line,#d9dde3);border-radius:10px;min-width:0}
+.h-bl-prev .h-bl{pointer-events:none}
