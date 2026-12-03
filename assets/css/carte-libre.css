@@ -1,0 +1,141 @@
+/* 🖌 Carte à dessiner — l'outil plein écran (assets/js/heritage-carte-libre.js). Maquette : docs/design/cartes-qgis.html, vue D.
+   Calques à gauche, carte au milieu, style à droite ; bords noirs nets, coins carrés, ombre bleue décalée ; thème sombre ; 390 px sans débordement. */
+html.cl-open, html.cl-open body { overflow: hidden; }
+dialog.cl-tool { margin: 0; padding: 0; border: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; }
+dialog.cl-tool:not([open]) { display: none; }
+dialog.cl-tool::backdrop { background: rgba(0, 0, 0, .3); }
+.cl-tool { position: fixed; inset: 0; z-index: 8000; display: flex; flex-direction: column; background: var(--paper, #fbfbfb); color: var(--ink, #080808); font: 14px/1.35 var(--font-family, Arial, Helvetica, sans-serif); min-width: 0; outline: none; }
+.cl-tool *, .cl-tool *::before, .cl-tool *::after { box-sizing: border-box; }
+.cl-tool button { cursor: pointer; }
+.cl-tool button:disabled { cursor: default; opacity: .45; }
+
+/* barre du haut */
+.cl-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 12px; border-bottom: var(--line, 2px solid #080808); background: var(--white, #fff); min-width: 0; }
+.cl-ico { font-size: 18px; }
+.cl-name { flex: 0 1 240px; min-width: 0; width: 240px; font-weight: 800; font-size: 16px; padding: 5px 8px; border: 2px solid transparent; background: transparent; color: inherit; }
+.cl-name:hover, .cl-name:focus { border-color: var(--ink, #080808); background: var(--paper, #fff); }
+.cl-grp { display: inline-flex; gap: 4px; align-items: center; flex-wrap: wrap; min-width: 0; }
+.cl-lab { font-size: 12px; color: var(--muted, #6d6d6d); }
+.cl-sp { flex: 1 1 0; min-width: 0; }
+.cl-tb { border: 2px solid var(--ink, #080808); background: var(--white, #fff); color: var(--ink, #080808); padding: 4px 9px; font-weight: 700; font-size: 13px; min-height: 32px; white-space: nowrap; }
+.cl-tb:hover:not(:disabled) { background: var(--blue-soft, #eaf2ff); }
+.cl-tb:active:not(:disabled) { transform: translate(1px, 1px); }
+.cl-pri { background: var(--blue-bright, #055dff); border-color: var(--blue-bright, #055dff); color: #fff; box-shadow: var(--shadow-small, 4px 4px 0 rgba(5, 93, 255, .28)); }
+.cl-pri:hover:not(:disabled) { background: var(--blue, #0066cc); }
+.cl-x { font-size: 20px; line-height: 1; padding: 2px 10px; }
+.cl-status { font-size: 12px; color: var(--muted, #6d6d6d); min-width: 0; }
+.cl-link { border: 0; background: none; padding: 0; color: var(--blue, #0066cc); text-decoration: underline; font: inherit; }
+
+/* les trois colonnes */
+.cl-body { flex: 1 1 auto; display: grid; grid-template-columns: 250px minmax(0, 1fr) 300px; min-height: 0; min-width: 0; }
+.cl-panel { overflow: auto; background: var(--white, #fff); padding: 10px 12px 18px; min-width: 0; }
+.cl-layers { border-right: var(--line, 2px solid #080808); }
+.cl-style { border-left: var(--line, 2px solid #080808); }
+.cl-panel h4 { margin: 2px 0 10px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+.cl-panel h4 .cl-mini { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.cl-mini { font-size: 11.5px; color: var(--muted, #6d6d6d); margin: 6px 0; }
+.cl-warn { font-size: 12px; color: #b42318; margin: 6px 0; }
+:root[data-theme="dark"] .cl-warn { color: #ff9b8f; }
+.cl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* calques */
+.cl-lay { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.cl-lay li { display: grid; grid-template-columns: 14px 28px 28px minmax(0, 1fr) auto; align-items: center; gap: 3px; padding: 4px; border: 2px solid transparent; background: var(--paper, #fbfbfb); }
+.cl-lay li.is-sel { border-color: var(--ink, #080808); background: var(--blue-soft, #eaf2ff); box-shadow: var(--shadow-small, 4px 4px 0 rgba(5, 93, 255, .28)); }
+.cl-lay li.is-drag { opacity: .45; }
+.cl-grip { cursor: grab; color: var(--muted, #6d6d6d); font-size: 11px; letter-spacing: -2px; user-select: none; }
+.cl-ib { border: 1px solid var(--line-color, #d6d6d6); background: var(--white, #fff); width: 28px; height: 28px; padding: 0; font-size: 13px; line-height: 1; }
+.cl-ib.is-off { opacity: .4; filter: grayscale(1); }
+.cl-nm { border: 0; background: none; text-align: left; padding: 3px 2px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.cl-ud { display: none; gap: 2px; }
+.cl-ud button { border: 1px solid var(--line-color, #d6d6d6); background: var(--white, #fff); width: 26px; height: 26px; padding: 0; font-size: 10px; }
+.cl-op { grid-column: 2 / -1; display: none; align-items: center; gap: 6px; font-size: 11px; color: var(--muted, #6d6d6d); }
+.cl-lay li.is-sel .cl-op { display: flex; }
+.cl-op label { flex: 1 1 auto; display: flex; min-width: 0; }
+.cl-op input { width: 100%; }
+.cl-lay li[data-cl-li="_fond"], .cl-lay li[data-cl-li="_deco"] { background: transparent; }
+
+/* la carte */
+.cl-canvas { overflow: auto; padding: 18px; background: var(--paper, #fbfbfb); min-width: 0; min-height: 0; }
+.cl-stick { max-width: 1100px; margin: 0 auto; }
+.cl-map { position: relative; border: var(--line, 2px solid #080808); box-shadow: var(--shadow, 6px 6px 0 rgba(5, 93, 255, .34)); overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.cl-map:active { cursor: grabbing; }
+.cl-map > svg { display: block; width: 100%; height: auto; }
+.cl-map [data-cl-drag] { cursor: move; }
+.cl-map [data-cl-tgt] { cursor: crosshair; }
+.cl-map [data-cl-layer].is-sel[data-cl-type="text"] text, .cl-map [data-cl-layer].is-sel[data-cl-type="annotation"] text { text-decoration: underline dotted; }
+.cl-zoom { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+.cl-tip { margin-top: 8px; }
+.cl-edit { position: absolute; z-index: 3; min-height: 34px; max-width: calc(100% - 8px); padding: 4px 6px; border: 2px solid var(--blue-bright, #055dff); background: var(--white, #fff); color: var(--ink, #080808); font: 600 15px/1.3 system-ui, sans-serif; box-shadow: var(--shadow-small, 4px 4px 0 rgba(5, 93, 255, .28)); resize: both; }
+
+/* panneau de style */
+.cl-sec { border-top: 1px solid var(--line-color, #d6d6d6); padding: 2px 0 8px; }
+.cl-sec > summary { cursor: pointer; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; font-weight: 800; padding: 8px 0 6px; list-style: none; display: flex; justify-content: space-between; }
+.cl-sec > summary::-webkit-details-marker { display: none; }
+.cl-sec > summary::after { content: "▸"; transition: transform .12s; }
+.cl-sec[open] > summary::after { transform: rotate(90deg); }
+.cl-row { display: flex; align-items: center; gap: 8px; margin: 7px 0; min-width: 0; flex-wrap: wrap; }
+.cl-row.cl-wrap { gap: 4px 10px; }
+.cl-k { font-size: 12px; color: var(--muted, #6d6d6d); flex: 0 0 82px; min-width: 0; }
+.cl-row > select, .cl-row > input[type="text"], .cl-row > textarea { flex: 1 1 120px; min-width: 0; width: 100%; padding: 5px 6px; border: 2px solid var(--ink, #080808); background: var(--white, #fff); color: var(--ink, #080808); }
+.cl-row > textarea { resize: vertical; }
+.cl-row > input[type="range"] { flex: 1 1 90px; min-width: 0; }
+.cl-row > output { font-size: 11px; min-width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
+.cl-row > input[type="color"] { width: 44px; height: 28px; padding: 0; border: 2px solid var(--ink, #080808); background: none; }
+.cl-full { flex: 1 1 100% !important; }
+.cl-year { width: 76px; padding: 5px 6px; border: 2px solid var(--ink, #080808); background: var(--white, #fff); color: var(--ink, #080808); }
+.cl-chk { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; }
+.cl-seg { display: inline-flex; flex-wrap: wrap; border: 2px solid var(--ink, #080808); min-width: 0; }
+.cl-seg button { border: 0; border-right: 1px solid var(--ink, #080808); background: var(--white, #fff); color: var(--ink, #080808); padding: 4px 8px; font-size: 12px; min-height: 28px; }
+.cl-seg button:last-child { border-right: 0; }
+.cl-seg button[aria-pressed="true"] { background: var(--ink, #080808); color: var(--paper, #fff); }
+.cl-presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.cl-presets button { border: 2px solid #080808; padding: 6px 7px 7px; font-size: 11.5px; text-align: left; line-height: 1.2; min-height: 44px; }
+.cl-presets button[aria-pressed="true"] { outline: 3px solid var(--blue-bright, #055dff); outline-offset: 1px; box-shadow: var(--shadow-small, 4px 4px 0 rgba(5, 93, 255, .28)); }
+.cl-pv { display: block; height: 6px; margin-bottom: 5px; }
+.cl-mod { color: var(--blue, #0066cc); font-weight: 700; }
+.cl-sw { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin: 6px 0; }
+.cl-sw > button { aspect-ratio: 1; border: 2px solid #080808; padding: 0; min-width: 0; }
+.cl-sw > button[aria-pressed="true"] { outline: 3px solid var(--blue-bright, #055dff); outline-offset: 1px; }
+.cl-sw.cl-cats { grid-template-columns: 1fr; gap: 3px; }
+.cl-catc { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.cl-catc input { width: 34px; height: 22px; padding: 0; border: 1px solid var(--ink, #080808); }
+.cl-cites { margin: 4px 0; padding-left: 16px; font-size: 12px; }
+.cl-host { padding: 30px 16px; text-align: center; display: grid; gap: 10px; justify-items: center; }
+
+/* « 🖌 Dessiner cette carte » sur les autres cartes */
+.cl-draw-btn { white-space: nowrap; }
+
+/* tablette : le style passe sous la carte */
+@media (max-width: 1100px) {
+    .cl-body { grid-template-columns: 220px minmax(0, 1fr); grid-template-rows: auto; overflow: auto; }
+    .cl-style { grid-column: 1 / -1; border-left: 0; border-top: var(--line, 2px solid #080808); overflow: visible; }
+    .cl-canvas, .cl-layers { overflow: visible; }
+}
+/* téléphone : une seule colonne (carte, calques, style), ▲▼ à la place du glisser */
+@media (max-width: 720px) {
+    .cl-top { gap: 6px; padding: 6px 8px; }
+    .cl-name { flex: 1 1 140px; width: auto; font-size: 15px; }
+    .cl-adds .cl-lab { display: none; }
+    .cl-tb { padding: 3px 7px; font-size: 12.5px; }
+    .cl-body { display: flex; flex-direction: column; overflow: auto; }
+    .cl-canvas { order: 1; padding: 10px; overflow: visible; }
+    .cl-layers { order: 2; border-right: 0; border-top: var(--line, 2px solid #080808); }
+    .cl-style { order: 3; }
+    .cl-ud { display: inline-flex; }
+    .cl-grip { display: none; }
+    .cl-lay li { grid-template-columns: 28px 28px minmax(0, 1fr) auto; }
+    .cl-op { grid-column: 1 / -1; }
+    .cl-map { box-shadow: var(--shadow-small, 4px 4px 0 rgba(5, 93, 255, .28)); }
+    .cl-k { flex-basis: 70px; }
+}
+@media (pointer: coarse) { .cl-ud { display: inline-flex; } }
+
+/* thème sombre : l'interface suit ; la carte garde les couleurs de son style */
+:root[data-theme="dark"] .cl-presets button { border-color: #666; }
+:root[data-theme="dark"] .cl-sw > button { border-color: #666; }
+:root[data-theme="dark"] .cl-tb { border-color: #666; }
+:root[data-theme="dark"] .cl-pri { border-color: var(--blue-bright); color: #08111f; }
+:root[data-theme="dark"] .cl-seg, :root[data-theme="dark"] .cl-seg button { border-color: #666; }
+:root[data-theme="dark"] .cl-seg button[aria-pressed="true"] { background: var(--blue); color: #08111f; }
+@media print { .cl-tool { display: none; } }

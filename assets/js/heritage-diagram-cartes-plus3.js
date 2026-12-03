@@ -522,8 +522,10 @@
 
     /* ── « Ma propre grille » : gardée dans les réglages (genealogie-diagram-grilles, partagés avec les défauts du site) ── */
     const GKEY = 'genealogie-diagram-grilles';
+    const PLM = 'fr-arrondissements-plm'; // 🗺 arrondissements municipaux (scripts/build-geo-arr-plm.js) : une case liée à « Paris 12e »
+    const plmCity = p => /^(paris|lyon|marseille)$/.test(fold(String(p.place ?? '').split(',')[0]).trim()); // « Paris » tout court : dans aucun arrondissement
     const SOURCES = [[PAYS_BASE, 'Pays du monde'], [DEP_BASE, 'Départements de France'], ['fr-regions', 'Régions de France'], ['adm1-US', 'États des États-Unis (50 et Washington DC)'], ['adm1-CA', 'Provinces et territoires du Canada'],
-        ['adm1-DE', 'Länder d’Allemagne'], ['reg-IT', 'Régions d’Italie'], ['reg-ES', 'Communautés autonomes d’Espagne'], ['ch-cantons', 'Cantons suisses'], ['be-provinces', 'Provinces de Belgique'], ['place', 'Villes et lieux de ta base']];
+        ['adm1-DE', 'Länder d’Allemagne'], ['reg-IT', 'Régions d’Italie'], ['reg-ES', 'Communautés autonomes d’Espagne'], ['ch-cantons', 'Cantons suisses'], ['be-provinces', 'Provinces de Belgique'], [PLM, 'Arrondissements de Paris, Lyon et Marseille'], ['place', 'Villes et lieux de ta base']];
     const BASE_SET = new Set(SOURCES.map(x => x[0]).filter(x => x !== 'place')), BASE_OK = {has: b => BASE_SET.has(b) || /^(adm1|reg)-[A-Z]{2}$/.test(String(b))};
     const int = (v, lo, hi) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? clamp(n, lo, hi) : lo; };
     const newId = () => Date.now().toString(36).slice(-6) + Math.random().toString(36).slice(2, 6);
@@ -572,8 +574,9 @@
         const key = p => { const id = Number(p.r.plc) || 0; if (id && byPlace.has(id)) return byPlace.get(id);
             const f = fold(p.place), f2 = fold(String(p.place).replace(/\s*\([^)]*\)\s*$/, '')); if (byName.has(f)) return byName.get(f); if (byName.has(f2)) return byName.get(f2);
             const dm = byBase.get(DEP_BASE); if (dm && p.zone && dm.has(p.zone)) return dm.get(p.zone); // le département donné par la base (971 Guadeloupe…)
+            const am = byBase.get(PLM), ab = am && GC.loaded(PLM), az = ab && GC.matchZone(ab, p.place); if (az && am.has(az.id)) return am.get(az.id); // « Paris 12e », 75012
             return keyAt(p, true) ?? keyAt(p, false); };
-        const keyAt = (p, strict) => { for (const b of order) { const m = byBase.get(b), z = zoneAt(b, p.lon, p.lat); if (z && (!strict || z.strict) && m.has(z.id)) return m.get(z.id); } return null; };
+        const keyAt = (p, strict) => { for (const b of order) { if (b === PLM && plmCity(p)) continue; const m = byBase.get(b), z = zoneAt(b, p.lon, p.lat); if (z && (!strict || z.strict) && m.has(z.id)) return m.get(z.id); } return null; };
         const groups = (g.groups || []).filter(x => Object.values(grp).includes(x.id));
         return {label: g.name, custom: true, shape: g.shape, sq, hex: hx, codes: Object.fromEntries(g.cells.map((x, i) => [String(i), x.code])), names, bases: order, key, max: 64, grp, groups, sep: g.sep || {mode: 'none'}, unlinked};
     }

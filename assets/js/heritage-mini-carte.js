@@ -237,6 +237,7 @@
                 <button type="button" data-mm-zoom="-1" aria-label="${esc(T('Dézoomer'))}" title="${esc(T('Dézoomer (touche −)'))}">−</button>
                 <button type="button" data-mm-fit aria-label="${esc(T('Tout voir'))}" title="${esc(T('Recadrer sur tous les points'))}"><span aria-hidden="true">⤢</span><span class="mm-lab" aria-hidden="true">${esc(T('Tout voir'))}</span></button>
                 <button type="button" data-mm-nb aria-pressed="false" aria-label="${esc(T('Noir et blanc'))}" title="${esc(T('Fond sobre : contours noirs sur blanc, pour bien lire les points et pour imprimer'))}"><span aria-hidden="true">◐</span><span class="mm-lab" aria-hidden="true">${esc(T('Noir et blanc'))}</span></button>
+                ${ext.carteLibre && cfg.draw !== false ? `<button type="button" data-cl-draw="minimap" aria-label="${esc(T('Dessiner cette carte'))}" title="${esc(T('Ouvrir cette carte dans l’outil de dessin : calques, styles, textes, annotations'))}"><span aria-hidden="true">🖌</span><span class="mm-lab" aria-hidden="true">${esc(T('Dessiner'))}</span></button>` : ''}
             </div>` : ''}<div class="mm-credit" data-mm-credit></div><div class="mm-tip" role="status" hidden></div>`);
             this.ctl = el.querySelector(':scope > .mm-ctl'); this.credit = el.querySelector(':scope > .mm-credit'); this.tip = el.querySelector(':scope > .mm-tip');
             if (live) {

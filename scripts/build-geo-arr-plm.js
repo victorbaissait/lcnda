@@ -100,7 +100,7 @@ function labelPoint(g) {
 }
 
 const geometries = feats.map((f, fi) => {
-    const p = f.properties, code = String(p.code_insee), num = Number(p.numero_de_l_arrondissement_municipal), city = CITY[p.code_insee_de_la_commune_de_rattach];
+    const p = f.properties, code = String(p.code_insee), city = CITY[p.code_insee_de_la_commune_de_rattach], num = Number(code) - {Paris: 75100, Lyon: 69380, Marseille: 13200}[city]; // numero_de_l_arrondissement_municipal vaut « 81 » pour Lyon 1er
     const short = num === 1 ? '1er' : `${num}e`, cp = String(p.code_postal || '');
     const postal = city === 'Paris' ? (num === 16 ? ['75016', '75116'] : [`750${String(num).padStart(2, '0')}`]) : city === 'Lyon' ? [`6900${num}`] : [`130${String(num).padStart(2, '0')}`];
     const alt = [...new Set([`${city} ${short}`, `${city} ${num}`, `${city} ${num}e`, `${city} ${short} arrondissement`, `${short} arrondissement de ${city}`, `${city} ${ROMAN(num)}e`, `${city} ${ROMAN(num)}`,

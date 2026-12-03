@@ -55,7 +55,8 @@
         circ12: 'Fond : data.gouv.fr, Ministère de l’Intérieur (Licence Ouverte)', circ88: 'Fond : Ministère de l’Intérieur, législatives 2007 ; IGN Admin Express (Licence Ouverte)', cog14: 'Fond : INSEE COG 2014, IGN Admin Express (Licence Ouverte)', ar89: 'Fond : Atlas d’Ancien Régime (CC BY-SA 4.0), IGN Admin Express'};
     const FILES = {'monde-110m': 'ne', 'monde-50m': 'ne', continents: 'ne', 'fr-departements': 'ign', 'fr-regions': 'ign', 'be-provinces': 'nuts', 'be-regions': 'nuts', 'ch-cantons': 'nuts', 'ch-regions': 'nuts', 'lu-cantons': 'osm', 'eu-nuts1': 'nuts', 'eu-nuts2': 'nuts', 'eu-nuts3': 'nuts', 'us-comtes': 'usc',
         'fr-communes': 'frc', 'be-communes': 'bec', 'ch-communes': 'chc', 'lu-communes': 'luc', 'fr-circo-2012': 'circ12', 'fr-circo-1988': 'circ88', 'fr-cantons-2014': 'cog14', 'fr-arrondissements-2014': 'cog14', 'fr-regions-2015': 'cog14',
-        'fr-1789-generalites': 'ar89', 'fr-1789-provinces': 'ar89', 'fr-1789-dioceses': 'ar89', 'fr-1789-bailliages': 'ar89'};
+        'fr-1789-generalites': 'ar89', 'fr-1789-provinces': 'ar89', 'fr-1789-dioceses': 'ar89', 'fr-1789-bailliages': 'ar89',
+        'fr-arrondissements-plm': 'ign'}; // 🗺 arrondissements municipaux de Paris, Lyon, Marseille (scripts/build-geo-arr-plm.js, aussi dans la Carte libre)
     // les communes : gros fichiers livrés compressés (gzip), chargés seulement quand on choisit ce niveau
     const GZ = new Set(['fr-communes', 'be-communes', 'ch-communes', 'lu-communes', 'eu-nuts3', 'us-comtes', 'fr-circo-2012', 'fr-circo-1988', 'fr-cantons-2014', 'fr-arrondissements-2014', 'fr-regions-2015', 'fr-1789-generalites', 'fr-1789-provinces', 'fr-1789-dioceses', 'fr-1789-bailliages']);
     // 🌍 « Un autre pays… » (scripts/build-geo-pays.js) : la liste des pays (pays/index.json) et un fichier par pays
@@ -101,7 +102,7 @@
         fr: {label: 'France', levels: [['dep', 'fr-departements', 'Départements'], ['reg', 'fr-regions', 'Régions'], ['com', 'fr-communes', 'Communes (villes)'], ['par', 'fr-departements', 'Paroisses (zones autour des églises)'], ['circo', 'fr-circo-2012', 'Circonscriptions législatives (depuis 2012)'],
             ['circoA', '@circo', 'Circonscriptions législatives : automatique selon la date'], ['regA', '@reg', 'Régions : automatique selon la date'],
             ['circo88', 'fr-circo-1988', 'Circonscriptions législatives (1988–2007)'], ['reg15', 'fr-regions-2015', 'Anciennes régions (22, de 1982 à 2015)'], ['can14', 'fr-cantons-2014', 'Cantons d’avant 2015 (en 2014)'], ['arr14', 'fr-arrondissements-2014', 'Arrondissements (en 2014)'],
-            ['g1789', 'fr-1789-generalites', 'Généralités (1789)'], ['p1789', 'fr-1789-provinces', 'Provinces (1789)'], ['d1789', 'fr-1789-dioceses', 'Diocèses (1789)'], ['b1789', 'fr-1789-bailliages', 'Bailliages et sénéchaussées (1789)']], view: [-5.2, 41.3, 9.6, 51.15], ctx: true, insets: true, zoneBase: 'fr-departements', zoneWord: ['un département', 'Département', 'des départements', '35, Gers, Côtes-d’Armor…']},
+            ['g1789', 'fr-1789-generalites', 'Généralités (1789)'], ['p1789', 'fr-1789-provinces', 'Provinces (1789)'], ['d1789', 'fr-1789-dioceses', 'Diocèses (1789)'], ['b1789', 'fr-1789-bailliages', 'Bailliages et sénéchaussées (1789)'], ['plm', 'fr-arrondissements-plm', 'Arrondissements de Paris, Lyon et Marseille']], view: [-5.2, 41.3, 9.6, 51.15], ctx: true, insets: true, zoneBase: 'fr-departements', zoneWord: ['un département', 'Département', 'des départements', '35, Gers, Côtes-d’Armor…']},
         be: {label: 'Belgique', levels: [['prov', 'be-provinces', 'Provinces'], ['reg', 'be-regions', 'Régions'], ['nuts3', 'nuts3-BE', 'Arrondissements (NUTS 3)'], ['com', 'be-communes', 'Communes (villes)']], view: [2.5, 49.47, 6.43, 51.53], ctx: true, zoneBase: 'be-provinces', zoneWord: ['une province', 'Province', 'des provinces', 'Liège, Anvers, Hainaut…']},
         ch: {label: 'Suisse', levels: [['cant', 'ch-cantons', 'Cantons'], ['reg', 'ch-regions', 'Grandes régions'], ['com', 'ch-communes', 'Communes (villes)']], view: [5.92, 45.8, 10.52, 47.84], ctx: true, zoneBase: 'ch-cantons', zoneWord: ['un canton', 'Canton', 'des cantons', 'Vaud, VD, Berne…']},
         lu: {label: 'Luxembourg', levels: [['cant', 'lu-cantons', 'Cantons'], ['com', 'lu-communes', 'Communes (villes)']], view: [5.72, 49.43, 6.55, 50.19], ctx: true, zoneBase: 'lu-cantons', zoneWord: ['un canton', 'Canton', 'des cantons', 'Clervaux, Esch-sur-Alzette…']},
@@ -119,7 +120,8 @@
         ['atlantique', 'Atlantique Nord (vers l’Amérique)', [-100, 15, 20, 62]], ['amnord', 'Amérique du Nord', [-168, 14, -52, 72]], ['quebec', 'Québec et Acadie', [-80, 42, -57, 53]], ['usa', 'États-Unis', [-125, 24, -66, 50]],
         ['antilles', 'Antilles et Caraïbes', [-86, 9.5, -59, 24.5]], ['amcentrale', 'Amérique centrale', [-118, 6, -59, 33]], ['amsud', 'Amérique du Sud', [-82, -56, -34, 13]]];
     const FRAMES_FR = [['nordouest', 'Bretagne, Normandie, Pays de la Loire', [-5.2, 46.2, 1.9, 50.1]], ['nord', 'Nord, Picardie, Île-de-France', [0.8, 48, 4.4, 51.15]], ['est', 'Grand Est, Bourgogne, Franche-Comté', [2.8, 46.1, 8.3, 50.2]],
-        ['centre', 'Centre et Massif central', [-0.5, 44.2, 4.9, 48.6]], ['sudouest', 'Sud-Ouest', [-2, 42.3, 3.3, 47]], ['sudest', 'Sud-Est et Alpes', [2.7, 42.9, 7.8, 46.6]], ['idf', 'Île-de-France', [1.4, 48.1, 3.6, 49.25]], ['corse', 'Corse', [8.4, 41.3, 9.7, 43.1]]];
+        ['centre', 'Centre et Massif central', [-0.5, 44.2, 4.9, 48.6]], ['sudouest', 'Sud-Ouest', [-2, 42.3, 3.3, 47]], ['sudest', 'Sud-Est et Alpes', [2.7, 42.9, 7.8, 46.6]], ['idf', 'Île-de-France', [1.4, 48.1, 3.6, 49.25]], ['corse', 'Corse', [8.4, 41.3, 9.7, 43.1]],
+        ['paris', 'Paris', [2.22, 48.81, 2.47, 48.91]], ['lyon', 'Lyon', [4.76, 45.7, 4.9, 45.81]], ['marseille', 'Marseille', [5.22, 43.16, 5.54, 43.4]]];
     const framesOf = map => map === 'fr' ? FRAMES_FR : map === 'eu' || map === 'monde' ? FRAMES_WORLD : [];
 
     const store = new Map(); // fond → {data} | {promise} | {error}
@@ -1565,6 +1567,10 @@
     }
     function zoneOfPlace(base, pl, why) {
         if (base.communes) return communeOfPlace(base, pl, why);
+        if (base.id === 'fr-arrondissements-plm') { // « Paris 12e », 75112 ou 75012 d'abord ; « Paris » tout court n'est dans aucun arrondissement (son point est au centre)
+            for (const k of [pl.insee, pl.name, pl.code]) { const z = k && matchZone(base, k); if (z) return z; }
+            if (/^(paris|lyon|marseille)$/.test(fold(String(pl.name ?? '').split(',')[0]))) return null;
+        }
         if (pl.lat !== null && pl.lon !== null && Number.isFinite(pl.lat) && Number.isFinite(pl.lon)) { const z = base.zones.find(zz => inZone(zz, pl.lon, pl.lat)); if (z) return z; }
         if (base.country.length && String(pl.country ?? '').trim() && !base.country.includes(fold(pl.country))) return null; // un lieu d'un autre pays : pas cherché par son nom
         for (const k of [pl.county && pl.state ? `${pl.county}, ${pl.state}` : '', pl.code, pl.county, pl.state, pl.country]) { const z = k && matchZone(base, k); if (z) return z; }

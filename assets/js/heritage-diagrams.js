@@ -453,6 +453,8 @@
             const spec = t.spec ? {o: {}, ...clone(t.spec)} : presetSpec(t); // 💬 l'assistant donne un diagramme tout fait
             rec = {id: 0, name: spec.o.title || R().KINDS[t.kind].label, spec, links: link ? [link] : []};
         }
+        const own = R().KINDS[rec.spec?.kind]?.openTool; // 🖌 une sorte qui a son propre outil plein écran (Carte à dessiner : heritage-carte-libre.js)
+        if (own) return own({id: rec.id, name: rec.name, spec: rec.spec, host, onBack, onClose, onCreated, onSave});
         let spec = rec.spec, tab = startData ? 'app' : 'data', dirty = !rec.id, timer = 0;
         const shownRows = {}; // C6 : combien de lignes chaque tableau montre (« Voir les suivantes », « Tout voir »)
         const inline = !!host;
@@ -462,7 +464,7 @@
         dlg.innerHTML = `<div class="h-dg-shell">
             ${inline ? `<div class="h-dg-inhead"><nav class="h-dg-crumb eyebrow" data-dg-crumb aria-label="${esc(i18n('Fil d’Ariane'))}">${crumb}</nav><button type="button" class="button small secondary" data-dg-back>${esc(i18n('← Mes diagrammes'))}</button></div>` : ''}
             <header class="h-dg-top"><span class="ui-topbar-icon" aria-hidden="true">📊</span><input class="h-dg-name" data-dg-name value="${esc(rec.name)}" maxlength="200" aria-label="Nom du diagramme"><button type="button" class="button small secondary" data-dg-type title="Changer de type de diagramme"></button>
-                <span class="h-dg-spacer"></span>${inline ? `<span class="h-dg-undo"><button type="button" class="button small secondary" data-dg-undo title="${esc(i18n('Défaire'))} (⌘Z)" aria-label="${esc(i18n('Défaire'))}" disabled>↶</button><button type="button" class="button small secondary" data-dg-redo title="${esc(i18n('Refaire'))} (⇧⌘Z)" aria-label="${esc(i18n('Refaire'))}" disabled>↷</button></span>` : ''}<span class="ui-status" data-ui-status></span><button type="button" class="button small secondary" data-dg-expdlg title="PNG, JPG, SVG, PDF, impression, CSV, fichier du diagramme">⤓ Exporter ▾</button><button type="button" class="button small" data-dg-save data-shortcut="⌘S" title="Enregistrer"${inline ? ' hidden' : ''}>💾 Enregistrer</button>${inline ? '' : '<button type="button" class="icon-button" data-dg-close title="Fermer" aria-label="Fermer">×</button>'}</header>
+                <span class="h-dg-spacer"></span>${inline ? `<span class="h-dg-undo"><button type="button" class="button small secondary" data-dg-undo title="${esc(i18n('Défaire'))} (⌘Z)" aria-label="${esc(i18n('Défaire'))}" disabled>↶</button><button type="button" class="button small secondary" data-dg-redo title="${esc(i18n('Refaire'))} (⇧⌘Z)" aria-label="${esc(i18n('Refaire'))}" disabled>↷</button></span>` : ''}<span class="ui-status" data-ui-status></span><button type="button" class="button small secondary" data-dg-draw hidden title="${esc(i18n('Ouvrir cette carte dans l’outil de dessin : calques, styles, textes, annotations'))}">${esc(i18n('🖌 Dessiner cette carte'))}</button><button type="button" class="button small secondary" data-dg-expdlg title="PNG, JPG, SVG, PDF, impression, CSV, fichier du diagramme">⤓ Exporter ▾</button><button type="button" class="button small" data-dg-save data-shortcut="⌘S" title="Enregistrer"${inline ? ' hidden' : ''}>💾 Enregistrer</button>${inline ? '' : '<button type="button" class="icon-button" data-dg-close title="Fermer" aria-label="Fermer">×</button>'}</header>
             <div class="h-dg-body"><aside class="h-dg-side"><nav class="segmented h-dg-tabs"><button type="button" data-dg-tab="data">Données</button><button type="button" data-dg-tab="opts">Réglages</button><button type="button" data-dg-tab="perso" title="Style, annotations, lignes de repère, petits multiples, lecture dans le temps">⚙️ Personnaliser</button><button type="button" data-dg-tab="app" title="Mon arbre, une liste de données ou une question">📊 Partir des données</button><button type="button" data-dg-tab="links">Relier</button></nav><div class="h-dg-pane"></div></aside>
                 <main class="h-dg-preview"><p class="h-dg-sum" data-dg-sum aria-live="polite" hidden></p><div class="h-dg-svg" data-dg-preview></div></main></div></div>`;
         if (inline) host.replaceChildren(dlg); else document.body.appendChild(dlg);
@@ -479,7 +481,7 @@
         const travel = d => { snap(); const j = hi + d; if (j < 0 || j >= hist.length) return; hi = j; const v = JSON.parse(hist[hi]); rec.name = v.name; spec = v.spec; rec.links = v.links; dlg.querySelector('[data-dg-name]').value = rec.name; onRename?.(rec.name); dirty = true; paint(); draw(); undoBtns(); ver++; clearTimeout(autoT); autoT = setTimeout(() => saveInline(), 300); };
         // « ✓ Enregistré » / « • modifié » au même endroit, sans toast (E1)
         const showStatus = () => window.LCNDA_UI?.savedStatus?.(dlg.querySelector('[data-ui-status]'), dirty ? 'dirty' : 'saved');
-        const draw = async () => { showStatus(); const s = await resolveLive(spec); prev.innerHTML = R().svg(s); kindOf().afterDraw?.(prev, kindApi); ext.diagramPerso?.afterDraw(prev, s, kindApi); }; // ⚙️ Personnaliser : annotations à glisser, curseur ▶ des années (heritage-diagram-perso.js)
+        const draw = async () => { showStatus(); const dbtn = dlg.querySelector('[data-dg-draw]'); if (dbtn) dbtn.hidden = !(ext.carteLibre && kindOf().group === 'Cartes'); const s = await resolveLive(spec); prev.innerHTML = R().svg(s); kindOf().afterDraw?.(prev, kindApi); ext.diagramPerso?.afterDraw(prev, s, kindApi); }; // ⚙️ Personnaliser : annotations à glisser, curseur ▶ des années (heritage-diagram-perso.js)
         // kind.afterDraw(aperçu, api) : une sorte qui se règle aussi dans l'aperçu (cadrage d'une carte à la souris) ; api.set({réglages}) change spec.o
         // kind.dataPane(onglet, api) : une sorte qui enrichit son tableau (champ « Zone » des cartes) ; api.changed() : spec modifié à la main, redessiner
         const kindApi = {spec: () => spec, redraw: () => draw(), set: patch => { spec.o = {...(spec.o || {}), ...patch}; later(); if (tab === 'opts') { const y = pane.scrollTop; paint(); pane.scrollTop = y; } }, changed: () => later()};
@@ -799,6 +801,7 @@
                 spec = presetSpec(t); Object.entries(keepO).forEach(([k, v]) => { if (v !== undefined && v !== '') spec.o[k] = v; }); }
             dirty = true; touched(); paint(); draw();
         });
+        dlg.querySelector('[data-dg-draw]')?.addEventListener('click', () => { const C = ext.carteLibre; if (C) C.open(C.fromDiagram(clone(spec), rec.name), {from: {kind: 'diagram'}}); }); // 🖌 heritage-carte-libre.js
         dlg.querySelector('[data-dg-expdlg]').addEventListener('click', () => exportDialog(rec.name || spec.o?.title || 'Diagramme', () => spec));
         window.LCNDA_UI?.onPrintKey?.(dlg, () => printSpec(rec.name || spec.o?.title || 'Diagramme', spec)); // L1 : ⌘P
         dlg.querySelector('[data-dg-save]').addEventListener('click', async () => {

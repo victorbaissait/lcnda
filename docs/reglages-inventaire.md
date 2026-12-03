@@ -193,6 +193,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `genealogie-editor-shortcuts-tab` | local | heritage-audio-studio.js (+4) | oui |  |
 | `genealogie-edittools-sort` | local | heritage-edittools.js | oui |  |
 | `genealogie-edittools-tab` | local | heritage-edittools.js | oui |  |
+| `genealogie-carte-libre` | local | heritage-carte-libre.js | oui | 🖌 Carte à dessiner : mes styles (« Garder comme mon style »), sections ouvertes du panneau |
 | `genealogie-edittools-view` | local | heritage-edittools.js | oui |  |
 | `genealogie-elections` | local | heritage-elections.js | oui |  |
 | `genealogie-elections-dl` | local | heritage-elections.js | non | téléchargement en cours : passager |

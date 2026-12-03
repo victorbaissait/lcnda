@@ -240,3 +240,16 @@ Pas livrés (lien seulement) :
   - Gouvernements et parlements de 1789 : déjà dans l'Atlas d'Ancien Régime (même script, une ligne à ajouter si besoin).
   - Circonscriptions des cantons (élections départementales depuis 2015) : les cantons d'aujourd'hui sont dans
     assets/data/communes-decoupage.json.gz (par commune), pas encore en fond de carte.
+
+
+8. fr-arrondissements-plm.json — arrondissements municipaux de Paris (20), Lyon (9) et Marseille (16)
+-----------------------------------------------------------------------------------------------------
+  Niveau « Arrondissements de Paris, Lyon et Marseille » de la carte « France », « Mes grilles » (cases liées à un arrondissement)
+  et les sources « Arrondissements » de la Carte libre (assets/js/heritage-carte-libre-sources.js).
+  Source : IGN, ADMIN EXPRESS COG CARTO (dernière édition), couche « arrondissement_municipal », téléchargée une fois (03/12/2026)
+  sur le service WFS de la Géoplateforme : https://data.geopf.fr/wfs/ows (TYPENAMES=ADMINEXPRESS-COG-CARTO.LATEST:arrondissement_municipal).
+  Licence : Licence Ouverte / Open Licence version 2.0 (Etalab), producteur IGN — lue sur https://www.data.gouv.fr/fr/datasets/admin-express/
+  (texte : https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Fichier fait par scripts/build-geo-arr-plm.js : tracés
+  seulement simplifiés (Douglas-Peucker, ~12 m, limites communes simplifiées une seule fois) et quantifiés ; codes INSEE
+  (75101…75120, 69381…69389, 13201…13216), codes postaux et noms (« Paris 12e », « 12e ») gardés pour relier les lieux.
+  Mention (sur la carte) : « Fond : IGN ADMIN EXPRESS (Licence Ouverte 2.0) ».
