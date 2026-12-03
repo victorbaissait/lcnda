@@ -315,6 +315,7 @@
                 <div class="epg-bar" data-epg-cats></div>
                 <div class="epg-bar">${seg(MODE_LABEL.map(([m, l]) => ({on: m === st.mode, attrs: `data-epg-mode="${m}"`, html: esc(T(l))})), T('Rendu des images'))}</div>
                 <p class="ui-hint epg-why" data-epg-why hidden>${esc(T('Avant les années 1920-1930, les plaques et les films voyaient le bleu mais pas le rouge (« orthochromatiques ») : un rouge sortait presque noir et un bleu presque blanc ; « Noir et blanc » montre un film plus récent (panchromatique), où chaque couleur garde sa clarté.'))}</p>
+                <div data-epg-voir></div>
                 <div data-epg-pack></div>
                 <div class="epg-grid" data-epg-grid></div>
                 <div data-epg-more></div>
@@ -330,9 +331,10 @@
         const $ = s => dg.querySelector(s);
         const filtered = () => {
             const q = norm(st.q).trim(), words = q ? q.split(/\s+/) : [];
-            return data.rows.filter(r => (!st.cat || r.cat === st.cat) && (!st.pack || r.pack === st.pack)
+            const out = data.rows.filter(r => (!st.cat || r.cat === st.cat) && (!st.pack || r.pack === st.pack)
                 && (!st.where || (st.where.startsWith('cc:') ? r.cc === st.where.slice(3) : r.cont === st.where.slice(5)))
                 && (!words.length || words.every(w => norm(`${r.name} ${r.place} ${r.desc} ${period(r)} ${countryName(r.cc)}`).includes(w))));
+            return dg._epgVoir ? dg._epgVoir(out) : out; // 👁 Ce que je vois (heritage-enquete-photo-voir.js) : couleurs, détails, ressemblance
         };
         function drawPack() {
             const gp = ext.grandsPacks, id = packOf(k), box = $('[data-epg-pack]');
@@ -357,7 +359,7 @@
             const list = filtered(), shown = list.slice(0, st.n), style = imgStyle(st.mode);
             $('[data-epg-grid]').innerHTML = shown.length ? shown.map(r => `<button type="button" class="epg-card${st.pick === r ? ' is-on' : ''}" data-epg-it="${esc(r.id)}" title="${esc(r.desc || r.name)}">
                 <span class="epg-img"><img src="${esc(r.src)}" alt="" loading="lazy" decoding="async" style="${style}"></span>
-                <b class="epg-name">${esc(r.name)}</b>${r.place ? `<small class="muted epg-place">${esc(r.place)}</small>` : ''}${period(r) ? `<small class="epg-when"${r.adopted ? ` title="${esc(T('Année de la version actuelle du dessin (Wikidata) : un simple changement de nuance compte aussi. Les drapeaux plus anciens sont dans « Historiques ».'))}"` : ''}>${esc(period(r))}</small>` : ''}${r.nv > 1 ? `<small class="ui-badge epg-nv" data-epg-nv>🕘 ${esc(T('{n} versions', {n: r.nv}))}</small>` : ''}</button>`).join('')
+                <b class="epg-name">${esc(r.name)}</b>${r.place ? `<small class="muted epg-place">${esc(r.place)}</small>` : ''}${period(r) ? `<small class="epg-when"${r.adopted ? ` title="${esc(T('Année de la version actuelle du dessin (Wikidata) : un simple changement de nuance compte aussi. Les drapeaux plus anciens sont dans « Historiques ».'))}"` : ''}>${esc(period(r))}</small>` : ''}${r.nv > 1 ? `<small class="ui-badge epg-nv" data-epg-nv>🕘 ${esc(T('{n} versions', {n: r.nv}))}</small>` : ''}${dg._epgBadge?.(r) || ''}</button>`).join('')
                 : empty(data.rows.length ? T('Rien ne correspond : change la recherche ou la sorte.') : T('Pas encore d’images pour cette galerie.'));
             $('[data-epg-more]').innerHTML = list.length > shown.length ? `<button type="button" class="link-button" data-epg-more-btn>${esc(T('Voir plus… ({n})', {n: list.length - shown.length}))}</button>` : `<small class="muted">${esc(T('{n} images', {n: list.length.toLocaleString('fr-FR')}))}</small>`;
         }
@@ -372,6 +374,7 @@
                     <div class="epg-cmp" data-epg-cmpbox hidden></div></div>`;
         }
         const redrawAll = () => { drawPack(); drawFilters(); drawGrid(); drawDetail(); };
+        ext.enquetePhotoVoir?.attach?.(dg, {fam: k, st, data: () => data, api: () => api, redraw: () => { st.n = FIRST; drawGrid(); }}); // 👁 Ce que je vois
         dg._epgReload = () => load(k).then(d => { data = d; st.pick = st.pickId ? data.rows.find(r => r.id === st.pickId) || null : null; st.pickId = ''; redrawAll(); if (st.pick) $('[data-epg-detail]')?.scrollIntoView?.({block: 'nearest'}); }).catch(e => toast(e.message, 'error'));
         $('[data-epg-grid]').innerHTML = window.LCNDA_UI?.spinner ? window.LCNDA_UI.spinner(T('Chargement…')) : `<p class="muted">${esc(T('Chargement…'))}</p>`;
         dg._epgReload();

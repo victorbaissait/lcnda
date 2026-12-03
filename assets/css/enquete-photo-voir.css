@@ -1,0 +1,33 @@
+/* LCNDA — 🔎 Enquête photo : « 👁 Ce que je vois » dans les galeries d'images (assets/js/heritage-enquete-photo-voir.js).
+ * Le panneau repliable (.ui-section), les pastilles des enquêtes (.ep-tag dans .ep-chipset), les badges (.ui-badge) : composants de l'app.
+ * Couleurs par variables de l'app (--line-color, --paper, --muted, --blue-bright) : le mode sombre suit tout seul. */
+.epv { margin: 0; padding: 6px 10px; border: 1px solid var(--line-color, #d6d6d6); border-radius: 8px; background: var(--card-bg, #fff); min-width: 0; }
+.epv > summary { flex-wrap: wrap; font-size: 14px; }
+.epv-body { gap: 10px; min-width: 0; }
+.epv-intro { margin: 0; }
+.epv-sec { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.epv-sec > .pk-lab { font-weight: 700; font-size: 13px; }
+.epv-sec small { overflow-wrap: anywhere; }
+.epv-row .segmented { flex-wrap: wrap; max-width: 100%; }
+.epv-sw { display: inline-block; width: 12px; height: 12px; margin-right: 5px; vertical-align: -1px; border-radius: 50%; background: var(--c, #888); border: 1px solid rgba(0, 0, 0, .35); }
+.epv-sw.is-clair { background: #f2f2f2; } .epv-sw.is-moyen { background: #8c8c8c; } .epv-sw.is-fonce { background: #1e1e1e; }
+.epv .ep-tag.is-none { opacity: .55; }
+.epv .ep-tag small { font-size: 11px; }
+.epv-counts { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; min-width: 0; }
+.epv-num { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 13px; }
+.epv-num select { max-width: 100%; min-width: 0; }
+.epv-crop { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+.epv-crop .button { white-space: normal; text-align: left; }
+.epv-cthumb { display: inline-grid; place-items: center; width: 64px; height: 48px; background: #f3f3f3; border: 1px solid var(--line-color, #d6d6d6); border-radius: 5px; overflow: hidden; }
+.epv-cthumb img { max-width: 100%; max-height: 46px; object-fit: contain; }
+.epv-foot { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.epv-count { font-weight: 600; overflow-wrap: anywhere; }
+.epv-n { font-size: 11px; white-space: nowrap; }
+/* le % de ressemblance sur une carte de la galerie, sur une vignette d'un guide */
+.epv-sim { align-self: flex-start; font-size: 11px; padding: 0 6px; white-space: nowrap; }
+.epd-tnb .epv-sim { position: absolute; top: 2px; right: 2px; }
+/* la fenêtre « Entoure le détail » : la photo à la largeur de l'écran, le tracé au doigt */
+.epv-stage { display: grid; place-items: center; background: #f3f3f3; border-radius: 6px; padding: 4px; min-width: 0; }
+.epv-cv { max-width: 100%; max-height: 62vh; height: auto; touch-action: none; cursor: crosshair; }
+.epv-sel { margin: 4px 0 0; font-size: 12.5px; }
+.epd-grid .epv { padding: 4px 8px; }
