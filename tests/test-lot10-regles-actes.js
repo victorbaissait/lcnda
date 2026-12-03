@@ -106,6 +106,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             route.fulfill({status: 200, contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: fs.readFileSync(path.join(FX, /wiktionary/.test(u) ? 'wikt-bru.json' : 'ws-bru.json'))}); });
         await ctx.route(/^https:\/\/(upload|thumb)\.wikimedia\.org\//, route => route.fulfill({status: 404, body: ''}));
         const p = await ctx.newPage();
+        await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
         p.on('pageerror', e => errs.push(e.message));
         await p.goto(base); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP?.defaultPersonBlocks, null, {timeout: 30000});
         for (const [js, css, k] of [['heritage-droit-pouvoir.js', 'droit-pouvoir.css', 'droitPouvoir'], ['heritage-monographie-plus.js', 'monographie-plus.css', 'monographiePlus'], ['heritage-lot9-monde-coutumes.js', 'lot9-monde-coutumes.css', 'mondeCoutumes'], ['heritage-lot10-regles-actes.js', 'lot10-regles-actes.css', 'reglesActes']]) {
