@@ -1146,7 +1146,8 @@
                     ...(ext.houseDxf ? [{id: 'dxf', label: '📐 DXF', hint: 'le plan de l’étage pour AutoCAD, LibreCAD… (calques, en cm)', ext: 'dxf', quality: false, run: async o => { if (!F().walls.length && !F().rooms.length) throw new Error('Le plan de cet étage est vide.'); download(new Blob([ext.houseDxf.toDxf(F(), {name, wallPts: ext.housePlus?.wallPts})], {type: 'application/dxf'}), o.filename); }}] : []),
                     {id: 'shot3d', label: '🧊 Vue 3D', hint: 'image de la vue 3D', ext: 'png', quality: false, run: async o => { if (!view3d) { await toggle3d(true); await sleep(600); } const b = await view3d?.shot(); if (!b) throw new Error('Vue 3D indisponible.'); download(b, o.filename); if (o.saveCopy) await toMedia(b, o.filename); }},
                     {id: 'file', label: '💾 Fichier de la maison', hint: 'à réimporter (⤒ Importer)', ext: 'json', run: async o => downloadText(JSON.stringify({lcnda: 'maison', version: 1, name, period, place_text: placeText, house: H}), o.filename)},
-                ]});
+                ],
+                content: {kind: 'image', title: name, image: (mime, o) => planBlob(Number(o?.quality) || 300, mime)}}); // + WebP, 📤 le plan vers un outil de l'app (fenêtre commune)
         }
         /* ─── 📐 un plan DXF (heritage-house-dxf.js) : les traits deviennent des murs, les pièces et les textes suivent ─── */
         async function importDxf(file = null) {

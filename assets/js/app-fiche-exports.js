@@ -645,6 +645,17 @@
         {key: 'other', icon: '📤', label: 'Un autre outil…', hint: 'Envoyer vers…', ready: () => !!EXT().sendTo, run: (r, {anchor}) => EXT().sendTo('text', {html: r.html, name: r.title}, {anchor, title: r.title, exclude: ['textdoc', 'keynote', 'site']})},
     ];
 
+    /** 🖼 les formats d'une image (content.image(mime, choix) → Blob) : PNG, JPG, WebP, et PDF par l'aperçu d'impression */
+    function imageFormats(c, title) {
+        const UI = G.LCNDA_UI;
+        const img = (mime, ext) => async o => { const b = await c.image(mime, o); if (!b) throw new Error(T('Rien à exporter.')); save(b, o.filename); A().toast?.(T('Exporté ({f}).', {f: '.' + ext}), 'success'); };
+        const dataUrl = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
+        return [{id: 'png', label: '🖼 PNG', hint: T('net, transparent'), ext: 'png', run: img('image/png', 'png')}, {id: 'jpg', label: '📷 JPG', hint: T('léger'), ext: 'jpg', run: img('image/jpeg', 'jpg')},
+            {id: 'webp', label: '🌅 WebP', hint: T('léger, moderne'), ext: 'webp', run: img('image/webp', 'webp')},
+            {id: 'pdf', label: '📄 PDF', hint: T('aperçu d’impression'), ext: '', quality: false, copy: false, goLabel: T('📄 Ouvrir l’aperçu (PDF)'), run: async o => {
+                const u = await dataUrl(await c.image('image/png', o)), html = pageOf(title, `<h1>${esc(title)}</h1><p><img src="${u}" alt="${esc(title)}" style="max-width:100%"></p>`);
+                if (UI?.openPrintDialog) return UI.openPrintDialog({title, icon: '🖼', key: 'export-image', html, photos: false, pdf: true}); const w = G.open('', '_blank'); w?.document.write(html); w?.document.close(); return null; }}];
+    }
     /** ⚙ le choix de départ : tout ce qu'on prend d'habitude, dans l'ordre */
     const defaultPick = c => ({on: {}, order: (c.parts || []).map(p => p.key), ev: {tags: null, from: null, to: null}, media: {images: 'auto', size: 'm'}});
     /** une partie cochée ? (les parties « en plus » : seulement si on les coche) */
@@ -661,7 +672,10 @@
     };
 
     function augment(o) {
-        const c = o?.content; if (!c || typeof c.get !== 'function' || !G.document) return o;
+        const c = o?.content; if (!c || !G.document) return o;
+        // 🖼 une image (content.image(mime, choix) → Blob) : sans get, c'est elle qu'on envoie
+        if (typeof c.get !== 'function' && typeof c.image === 'function') c.get = async (sel, {format} = {}) => ({title: c.title || o.title, payload: {blob: await c.image(c.sendMime || 'image/png', {format, quality: null})}});
+        if (typeof c.get !== 'function') return o;
         const ro = kiosk(), title = c.title || o.title || 'Export';
         const memKey = c.key ? 'lcnda-export-choix-' + c.key : '';
         const st = defaultPick(c);
@@ -685,8 +699,8 @@
         // les formats : ceux de la fenêtre gardent la main ; les autres formats d'un document s'ajoutent (dans l'ordre commun)
         const own = (o.formats || []).filter(Boolean);
         let formats = own;
-        if (c.formats !== false) {
-            const std = docFormats(c, getC, title), have = new Map(own.map(f => [f.id, f]));
+        if (c.formats !== false && (!['image', 'images', 'video', 'audio', 'svg'].includes(c.kind) || c.docs)) { // une image, un son… : pas les formats d'un document (sauf content.docs)
+            const std = docFormats(c, getC, title).filter(f => !(c.skip || []).includes(f.id)), have = new Map(own.map(f => [f.id, f])); // skip : un format que la fenêtre a déjà sous un autre nom
             formats = c.ownFirst ? [...own, ...std.filter(f => !have.has(f.id))] // une liste : ses formats d'abord (CSV, tableur, Excel), puis ceux d'un document
                 : [...DOC_IDS.map(id => have.get(id) || std.find(f => f.id === id)).filter(Boolean), ...own.filter(f => !DOC_IDS.includes(f.id))];
             if (c.privacy && !ro && !(o.fields || []).some(f => f.id === 'privacy')) {
@@ -694,6 +708,8 @@
                 o = {...o, fields: [{id: 'privacy', label: T('Proches vivants et fiches confidentielles'), value: pref, options: [['hide', T('Masqués (pour partager)')], ['show', T('Montrés (pour moi)')]], show: id => !['png', 'jpg', 'svg'].includes(id)}, ...(o.fields || [])]};
             }
         }
+        const MEDIA = ['image', 'images', 'video', 'audio', 'svg'].includes(c.kind) ? c.kind : '';
+        if (typeof c.image === 'function') { const have = new Set(formats.map(f => f.id)); formats = [...formats, ...imageFormats(c, title).filter(f => !have.has(f.id))]; } // 🖼 PNG, JPG, WebP, PDF : ceux qui manquent
         formats = formats.map(f => ({...f, run: async opts => { remember(); return f.run(opts); }}));
         const scopeOf = id => { if (c.scope) return c.scope(id); return DOC_IDS.includes(id) ? {parts: true, order: !['json', 'csv', 'xlsx'].includes(id), events: true, media: true} : null; };
 
@@ -769,7 +785,10 @@
             // ⠿ glisser une partie, ou Alt+↑ / Alt+↓ : la poignée commune de l'app (heritage-dnd.js) presse ces flèches ↑ ↓
 
             /* 📤 les cartes des outils */
-            const want = (c.tools === false ? [] : Array.isArray(c.tools) ? TOOLS.filter(t => c.tools.includes(t.key)) : TOOLS).filter(t => (t.needs !== 'rows' || c.rows) && (t.needs !== 'image' || c.images));
+            // une image, un son, une vidéo, un dessin : les destinations du registre « 📤 Envoyer vers… » qui savent les recevoir (sans l'outil d'où l'on vient)
+            const want = c.tools === false ? [] : MEDIA ? (EXT().sendTargetsFor?.(MEDIA, c.exclude || []) || []).map(t => ({key: 'r-' + t.key, icon: t.icon, label: t.label, hint: t.group || '', ready: () => true,
+                run: r => { if (!r.payload) throw new Error(T('Rien à envoyer.')); return EXT().sendTo(MEDIA, r.payload, {to: t.key, title: r.title}); }}))
+                : (Array.isArray(c.tools) ? TOOLS.filter(t => c.tools.includes(t.key)) : TOOLS).filter(t => (t.needs !== 'rows' || c.rows) && (t.needs !== 'image' || c.images));
             if (!ro && want.length) {
                 const send = G.document.createElement('div'); send.className = 'ui-xp-send'; send.dataset.uiXpsend = '';
                 const tools = want.filter(t => { try { return t.ready(); } catch (_) { return false; } });
@@ -777,7 +796,7 @@
                 if (tools.length) (dlg.querySelector('[data-ui-err]') || anchor).before(send);
                 send.addEventListener('click', async e => {
                     const b = e.target.closest('[data-xp-tool]'); if (!b || b.disabled) return;
-                    const t = TOOLS.find(x => x.key === b.dataset.xpTool); b.disabled = true; b.classList.add('is-busy');
+                    const t = want.find(x => x.key === b.dataset.xpTool); if (!t) return; b.disabled = true; b.classList.add('is-busy');
                     try {
                         const r = await getC({fields: fields()}, 'send:' + t.key);
                         if (t.needs === 'rows' && !(r.rows || []).length) throw new Error(T('Rien à mettre dans un tableau.'));

@@ -1701,6 +1701,8 @@
             const formats = [{id: 'pdf', hint: multi ? i18n('{n} pages, une par face', {n: np}) : 'à la taille exacte', run}, {id: 'png', hint: multi ? A().plural(np, 'image') : 'net, fond transparent possible', run}, {id: 'jpg', run}, {id: 'webp', label: '🖼 WEBP', hint: 'léger', ext: 'webp', run}, {id: 'svg', hint: multi ? A().plural(np, 'fichier') : 'dessin agrandissable', run}, {id: 'print', hint: multi ? 'une face par feuille' : 'tout de suite', run},
                 ...(multi ? [{id: 'impose', label: '🗞 Recto-verso sur A4', hint: 'faces placées, traits de coupe et de pli', ext: '', quality: false, run}] : []), {id: 'file', label: '💾 Fichier du dessin', hint: 'à rouvrir ici', ext: 'json', run}];
             await UI().openExportDialog({title: name || 'Dessin', defaultName: name || 'dessin', bleed: true, quality: doc.dpi || 300, saveCopy: true, value: fmt, formats,
+                // 📤 le dessin vers un outil de l'app (Mise en page, Mon site…) : la fenêtre d'export commune (app-fiche-exports.js)
+                content: {kind: 'svg', title: name || 'Dessin', exclude: ['vector'], get: async () => ({title: name || 'Dessin', payload: {svg: await inlineMedia(docSvg(doc, {page: multi ? p0 : null})), name: name || 'Dessin'}})},
                 info: `${multi ? `${np} pages · ` : ''}${cmTxt(p0.w)} × ${cmTxt(p0.h)} cm${multi && doc.fold ? ` · ${FOLDN[doc.fold.mode] || ''}` : ''}`,
                 preview: async () => { const c = await svgCanvas(await inlineMedia(docSvg(doc, {page: multi ? p0 : null})), Math.min(1, 320 / Math.max(p0.w, p0.h)), doc.bg === 'transparent' ? '' : '#ffffff'); return c.toDataURL('image/png'); }});
         }

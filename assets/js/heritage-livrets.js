@@ -102,6 +102,16 @@
         ws.querySelector('[data-bk-design]').addEventListener('click', () => openDesign(id, d.design || {}, ws.querySelector('.h-booklet'), again, b.media || []));
         ws.querySelector('[data-bk-tags]').addEventListener('click', () => { openEditor(b, again); setTimeout(() => { const lb = [...document.querySelectorAll('dialog[open] .h-labels-picker')].pop(); lb?.scrollIntoView({block: 'center'}); lb?.querySelector('[data-lp-add]')?.click(); }, 200); });
         ws.querySelector('[data-bk-print]').addEventListener('click', () => (window.LCNDA_UI?.printPage ? window.LCNDA_UI.printPage('') : window.print())); // K13 : la fenêtre « Imprimer » (aperçu, format)
+        // ⤓ Exporter : la fenêtre d'export commune (app-fiche-exports.js) : PDF, page web, Word…, ⚙ les pages du livret à prendre, 📤 vers un outil de l'app
+        { const pb = ws.querySelector('[data-bk-print]'), xb = document.createElement('button'); xb.type = 'button'; xb.className = 'button secondary'; xb.dataset.bkExport = ''; xb.textContent = i18n('⤓ Exporter');
+            pb.after(xb);
+            xb.addEventListener('click', () => {
+                const UI = window.LCNDA_UI, book = ws.querySelector('.h-bk-book'); if (!UI?.openExportDialog || !book) return;
+                const secs = [...book.querySelectorAll(':scope > [data-bks]')], label = sc => (sc.querySelector('h3')?.textContent || (sc.dataset.bks === 'cover' ? i18n('Couverture') : sc.dataset.bks === 'couple' ? i18n('Les époux') : sc.dataset.bks)).trim();
+                const html = sel => { const keys = sel.isDefault ? secs.map(x => x.dataset.bks) : sel.keys; return `<h1>${esc(b.title)}</h1>${keys.map(k => secs.find(x => x.dataset.bks === k)).filter(Boolean).map(sc => { const c = sc.cloneNode(true); c.querySelectorAll('button, script, input, select').forEach(n => n.remove()); c.querySelectorAll('img[src^="media/"]').forEach(im => im.setAttribute('src', new URL(im.getAttribute('src'), location.href).href)); return `<section>${c.innerHTML}</section>`; }).join('')}`; };
+                UI.openExportDialog({title: b.title, defaultName: b.title, quality: false, formats: [{id: 'print', run: async () => (UI.printPage ? UI.printPage('') : window.print())}],
+                    content: {key: 'livret', parts: secs.map(sc => ({key: sc.dataset.bks, label: label(sc)})), get: async sel => ({title: b.title, html: html(sel)})}});
+            }); }
         ws.querySelector('[data-bk-del]').addEventListener('click', async () => {
             if (!await A().confirmBox(i18n('Supprimer « {nm} » ? Les fiches des personnes et les photos restent.', {nm: b.title}), {title: 'Supprimer le livret', okLabel: 'Supprimer le livret'})) return;
             try { await api('delete_booklet', {}, {method: 'POST', body: {id}}); toast('Livret supprimé.'); st.hBooklet = 0; ext.lists.family_booklets(++st.workspaceToken); } catch (error) { toast(error.message, 'error'); }

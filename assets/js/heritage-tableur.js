@@ -1459,7 +1459,10 @@
                     {id: 'pdf', label: '📄 PDF', hint: i18n('à lire'), ext: '', quality: false, run: async () => this.printDialog()},
                     {id: 'print', run: async () => UI().printDocument ? UI().printDocument(this.printHtml({all: false, grid: true})) : this.printDialog()},
                     {id: 'file', label: i18n('💾 Fichier de l’outil'), hint: '.lcnda-tableur', ext: 'lcnda-tableur', run: async o => text(o.filename, JSON.stringify({format: 'lcnda-tableur', name: this.name, workbook: S.compact(this.wb)}), 'application/json')},
-                ]}).then(r => { if (r && !['pdf', 'print'].includes(r.format)) toast(i18n('Exporté : {name}', {name: r.filename || base})); });
+                ],
+                // 📤 la feuille ouverte vers un outil de l'app (Traitement de texte, Présentation, Mise en page…) : la fenêtre d'export commune (app-fiche-exports.js) ; ses formats restent les siens
+                content: {formats: false, rows: true, tools: ['textdoc', 'keynote', 'layout', 'book', 'fiche', 'site', 'basket', 'board', 'other'], get: async () => { const r = sheetRows().map(x => x.map(v => String(v ?? ''))), e = v => String(v).replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[ch]));
+                    return {title: this.name, rows: r, html: `<h1>${e(this.name)}</h1><table><thead><tr>${(r[0] || []).map(x => `<th>${e(x)}</th>`).join('')}</tr></thead><tbody>${r.slice(1).map(x => `<tr>${x.map(v => `<td>${e(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}; }}}).then(r => { if (r && !['pdf', 'print'].includes(r.format)) toast(i18n('Exporté : {name}', {name: r.filename || base})); });
         },
         printHtml({all = false, grid = true} = {}) {
             const S = X(), sheets = all ? this.wb.sheets.map((s, i) => i) : [this.si];

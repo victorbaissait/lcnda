@@ -112,7 +112,12 @@
             UI().openExportDialog({title: t.title, defaultName: t.title, quality: false, formats: [
                 {id: 'csv', label: i18n('📊 CSV'), hint: i18n('tableur'), ext: 'csv', run: o => csvDownload(o.filename || 'recherche.csv', [t.head, ...t.rows])},
                 {id: 'print', run: () => UI().openPrintDialog({title: t.title, html: tableDoc(t.title, t.head, t.rows), photos: false})},
-                ...(page.__rk?.formats?.() || [])]}); // 🧺 Mettre dans le panier · 📎 Insérer… (app-recherche-kit.js), là où ça a un sens
+                ...(page.__rk?.formats?.() || [])], // 🧺 Mettre dans le panier · 📎 Insérer… (app-recherche-kit.js), là où ça a un sens
+                // 📄 aussi les formats d'un document, Excel, ⚙ les colonnes, 📤 vers un outil de l'app : la fenêtre d'export commune (app-fiche-exports.js)
+                content: {key: 'recherche-' + String(t.title || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 40), rows: true, ownFirst: true,
+                    parts: (t.head || []).map((h, i) => ({key: 'c' + i, label: String(h)})), scope: id => (['pdf', 'html', 'md', 'docx', 'odt', 'rtf', 'txt', 'tex', 'json', 'epub', 'xlsx'].includes(id) ? {parts: true, order: id !== 'json'} : null),
+                    get: async sel => { const all = [t.head, ...t.rows], idx = sel.isDefault ? t.head.map((_, i) => i) : sel.keys.map(k => Number(k.slice(1))), r = all.map(x => idx.map(i => x[i] ?? ''));
+                        return {title: t.title, rows: r, html: `<h1>${esc(t.title)}</h1><table><thead><tr>${r[0].map(x => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${r.slice(1).map(x => `<tr>${x.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}; }}});
         });
         page?.querySelector('[data-rp-print]')?.addEventListener('click', () => { const t = getTable(); UI().openPrintDialog({title: t.title, html: tableDoc(t.title, t.head, t.rows), photos: false}); });
     }

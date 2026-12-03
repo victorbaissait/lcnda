@@ -125,21 +125,27 @@
             const rec = ext.diagramPerso?.recordSvgs; if (!rec) return A().toast('Le moteur vidéo n’est pas chargé.', 'error');
             const mp4 = ['video/mp4;codecs=avc1.42E01E', 'video/mp4'].some(m => MediaRecorder.isTypeSupported?.(m)), fmt = mp4 ? 'MP4' : 'WebM';
             const title = i18n('La vie de {name}', {name: data?.name || i18n('cette personne')});
+            /** la vidéo (les personnes vivantes et les fiches confidentielles n'y sont jamais) → {blob, ext, frames} */
+            const make = async per => {
+                const shared = await load(pid, {family, share: true});
+                if (shared.private) throw new Error('cette personne est vivante ou sa fiche est confidentielle : pas de vidéo à partager.');
+                const W = 1100, {spec} = await buildSpec(shared, W, 560), n = spec.rows.length;
+                if (!n) throw new Error('aucune étape avec un lieu.');
+                const frames = [...Array.from({length: n}, (_, i) => ({svg: DR().svg({...spec, o: {...spec.o, step: i}}, W + 32), ms: per})), {svg: DR().svg({...spec, o: {...spec.o, step: -1}}, W + 32), ms: per * 1.5}];
+                const go = document.querySelector('dialog.ui-export [data-ui-go]');
+                return {...await rec(frames, {per, maxW: 1280, onProgress: k => { if (go) go.textContent = `🔴 ${Math.round(k * 100)} %`; }}), frames: frames.length};
+            };
             await UI().openExportDialog({title: `🎬 ${title}`, defaultName: title, quality: false, saveCopy: !!(A().importMediaFile || window.LCNDA_PICKER?.importMediaFile), copyChecked: true,
+                // 📤 la vidéo vers un outil de l'app (Montage, Présentation, Mon site, Panier…) : la fenêtre d'export commune (app-fiche-exports.js)
+                content: {kind: 'video', title, get: async () => ({title, payload: {blob: lastVideo?.blob || (await make(Math.max(600, Math.min(6000, Number(cfg.videoPer) || 2000)))).blob}})},
                 info: 'Les étapes défilent l’une après l’autre, puis toute la vie. La vidéo se fait en temps réel : laisse la fenêtre ouverte. Les personnes vivantes et les fiches confidentielles n’y sont jamais.',
                 fields: [{id: 'per', label: 'Durée d’une étape', value: String(cfg.videoPer || 2000), options: [['1200', '1,2 s (rapide)'], ['2000', '2 s'], ['3000', '3 s (lent)']]}],
                 formats: [{id: 'video', label: i18n('🎬 Vidéo {file}', {file: fmt}), hint: i18n('les étapes animées'), ext: mp4 ? 'mp4' : 'webm', quality: false, goLabel: i18n('⤓ Exporter la vidéo en {file}', {file: fmt}), run: async o => {
                     const per = Math.max(600, Math.min(6000, Number(o.fields?.per) || 2000)); lsSet({videoPer: per});
-                    const shared = await load(pid, {family, share: true});
-                    if (shared.private) throw new Error('cette personne est vivante ou sa fiche est confidentielle : pas de vidéo à partager.');
-                    const W = 1100, {spec} = await buildSpec(shared, W, 560), n = spec.rows.length;
-                    if (!n) throw new Error('aucune étape avec un lieu.');
-                    const frames = [...Array.from({length: n}, (_, i) => ({svg: DR().svg({...spec, o: {...spec.o, step: i}}, W + 32), ms: per})), {svg: DR().svg({...spec, o: {...spec.o, step: -1}}, W + 32), ms: per * 1.5}];
-                    const go = document.querySelector('dialog.ui-export [data-ui-go]');
-                    const {blob, ext: x} = await rec(frames, {per, maxW: 1280, onProgress: k => { if (go) go.textContent = `🔴 ${Math.round(k * 100)} %`; }});
+                    const {blob, ext: x, frames: nf} = await make(per);
                     const fname = o.filename ? o.filename.replace(/\.(mp4|webm)$/i, '') + '.' + x : `vie.${x}`;
                     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-                    lastVideo = {blob, name: fname, frames: frames.length};
+                    lastVideo = {blob, name: fname, frames: nf};
                     if (o.saveCopy) { const imp = A().importMediaFile || window.LCNDA_PICKER?.importMediaFile; try { await imp(new File([blob], fname, {type: blob.type}), ['video']); A().toast('✓ Vidéo exportée, et une copie rangée dans les médias.'); } catch (err) { A().toast(i18n('Vidéo exportée, mais pas rangée dans les médias : {err}', {err: err.message}), 'error'); } }
                     else A().toast(i18n('✓ Vidéo exportée ({file}).', {file: x.toUpperCase()}));
                 }}]});

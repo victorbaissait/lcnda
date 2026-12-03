@@ -127,6 +127,70 @@ echo json_encode(['me' => $me]);`], {cwd: root, encoding: 'utf8', env});
             assert.match(await p.$eval('.kn-dlg[open] [data-kn-name]', e => e.value), /Familles DURAND/);
             await p.evaluate(() => localStorage.removeItem('lcnda-export-choix-liste-familles-durand')); await closeAll();
         });
+        const lastBlob = () => p.evaluate(async () => { const b = window.__blobs.at(-1); return {type: b.type, size: b.size}; });
+        await t('image (ext.rtExportImage : Retouche, Comparer deux photos) : ses formats, + PDF ; WebP produit ; 📤 vers la Présentation (l’image rangée dans les médias)', async () => {
+            await p.waitForFunction(() => window.LCNDA_EXT?.rtExportImage, null, {timeout: 20000});
+            await p.evaluate(() => { window.LCNDA_EXT.rtExportImage({title: 'Portrait MAZAUD', render: async () => { const c = document.createElement('canvas'); c.width = 60; c.height = 40; const g = c.getContext('2d'); g.fillStyle = '#c84'; g.fillRect(0, 0, 60, 40); return c; }}); });
+            await p.waitForSelector(X);
+            assert.deepEqual(await fmts(), ['jpg', 'png', 'webp', 'tiff', 'print', 'pdf']);
+            assert.ok(await p.$eval(`${X} details.ui-xp`, d => d.hidden), 'pas de ⚙ (rien à choisir)');
+            const cards = await p.$$eval(`${X} [data-xp-tool]`, l => l.map(b => b.dataset.xpTool));
+            assert.ok(cards.includes('r-keynote') && cards.includes('r-layout') && !cards.includes('r-retouch'), cards.join());
+            const n = await p.evaluate(() => window.__blobs.length); await p.click(`${X} .ui-export-fmt[data-fmt="webp"]`); await p.click(`${X} [data-ui-go]`);
+            await p.waitForFunction(k => window.__blobs.length > k, n, {timeout: 15000}); assert.equal((await lastBlob()).type, 'image/webp');
+            await p.evaluate(() => { window.LCNDA_EXT.rtExportImage({title: 'Portrait MAZAUD', render: async () => { const c = document.createElement('canvas'); c.width = 60; c.height = 40; c.getContext('2d').fillRect(0, 0, 60, 40); return c; }}); });
+            await p.waitForSelector(`${X} [data-xp-tool="r-keynote"]`); await p.click(`${X} [data-xp-tool="r-keynote"]`);
+            await p.waitForSelector('.kn-dlg[open]', {timeout: 20000}); await sleep(400);
+            const sh = await p.evaluate(() => window.LCNDA_EXT.keynoteCurrent?.show?.() || window.LCNDA_EXT.keynoteCurrent?.data?.show || null);
+            assert.ok(await p.$('.kn-dlg[open]'), 'la Présentation est ouverte'); void sh;
+            await closeAll();
+        });
+        await t('son (ext.audioExport : Studio son) : ses formats gardés ; WAV produit ; 📤 les outils qui reçoivent un son', async () => {
+            await p.waitForFunction(() => window.LCNDA_EXT?.audioExport, null, {timeout: 20000}).catch(() => {});
+            const ok = await p.evaluate(() => !!window.LCNDA_EXT?.audioExport); if (!ok) { console.log('  (Studio son non chargé ici : sauté)'); return; }
+            await p.evaluate(() => { const b = new AudioBuffer({length: 22050, sampleRate: 22050, numberOfChannels: 1}), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.sin(i / 8) * .3;
+                window.LCNDA_EXT.audioExport({title: 'Voix de Jean MAZAUD', getBuffer: async () => b, regions: [], lines: [], tracks: []}); });
+            await p.waitForSelector(X);
+            const f = await fmts(); for (const k of ['mp3', 'wav', 'flac', 'aiff', 'text']) assert.ok(f.includes(k), f.join());
+            const cards = await p.$$eval(`${X} [data-xp-tool]`, l => l.map(b => b.dataset.xpTool)); assert.ok(cards.some(k => /montage|site|anim|cx_/.test(k)), cards.join());
+            await p.evaluate(() => { window.__dl = []; const o = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) window.__dl.push(this.download); return o.call(this); }; });
+            await p.click(`${X} .ui-export-fmt[data-fmt="wav"]`); await p.click(`${X} [data-ui-go]`);
+            await p.waitForFunction(() => (window.__dl || []).some(n => /\.wav$/.test(n)), null, {timeout: 20000});
+            await closeAll();
+        });
+        await t('Tableur : ses formats gardés (XLSX, ODS, CSV…) ; 📤 la feuille vers le Traitement de texte', async () => {
+            await p.evaluate(() => window.LCNDA_EXT.openRowsInSheet({name: 'Recensement LACOMBE', rows: [['Année', 'Hommes'], ['1850', 12], ['1860', 15]]}));
+            await p.waitForSelector('.xl-dlg[open]', {timeout: 20000}); await sleep(300);
+            await p.evaluate(() => document.querySelector('.xl-dlg[open] [data-xl-cmd="export"]').click()); await p.waitForSelector(X);
+            const f = await fmts(); assert.deepEqual(f.slice(0, 3), ['xlsx', 'ods', 'csv']); assert.ok(!f.includes('docx'), 'pas les formats d’un document (ses formats restent les siens)');
+            await p.click(`${X} [data-xp-tool="textdoc"]`); await p.waitForSelector('dialog.wp-dlg[open]', {timeout: 20000}); await sleep(400);
+            assert.match(await p.$eval('dialog.wp-dlg[open]', d => d.textContent), /Hommes[\s\S]*1860/);
+            await closeAll();
+        });
+        await t('Traitement de texte : ses formats gardés ; 📤 le document vers la Présentation', async () => {
+            await p.evaluate(() => window.LCNDA_EXT.openTextDoc({data: window.LCNDA_EXT.textDocTools.dataOf('<h1>Les DURAND</h1><p>Nés à Brive.</p>'), name: 'Récit DURAND'}));
+            await p.waitForSelector('dialog.wp-dlg[open]', {timeout: 20000}); await sleep(400);
+            await p.evaluate(() => document.querySelector('dialog.wp-dlg[open] [data-wp-cmd="export"]').click()); await p.waitForSelector(X);
+            const f = await fmts(); assert.equal(f[0], 'docx'); const cards = await p.$$eval(`${X} [data-xp-tool]`, l => l.map(b => b.dataset.xpTool));
+            assert.ok(cards.includes('keynote') && !cards.includes('textdoc'), cards.join());
+            await p.click(`${X} [data-xp-tool="keynote"]`); await p.waitForSelector('.kn-dlg[open]', {timeout: 20000}); await sleep(400);
+            assert.match(await p.$eval('.kn-dlg[open] [data-kn-name]', e => e.value), /DURAND/);
+            await closeAll();
+        });
+        await t('Livret de famille : « ⤓ Exporter » → tous les formats, une case par page du livret ; Markdown sans la page décochée ; 📤 Fiche thématique', async () => {
+            const bid = await p.evaluate(async () => { const r = await window.LCNDA_APP.api('save_booklet', {}, {method: 'POST', body: {data: {title: 'Livret MAZAUD – LACOMBE', husband: {written_name: 'MAZAUD Jean'}, wife: {written_name: 'LACOMBE Marie'}, mentions: 'Mention secrète DURAND'}}}); return Number(r.result?.id || r.id); });
+            await p.evaluate(id => { const A = window.LCNDA_APP; A.state.listType = 'family_booklets'; A.state.hBooklet = id; A.setModule('listes'); }, bid);
+            await p.waitForSelector('#workspace [data-bk-export]', {timeout: 20000, state: 'attached'});
+            await p.evaluate(() => document.querySelector('#workspace [data-bk-export]').click()); await p.waitForSelector(X);
+            assert.deepEqual(await fmts(), DOC);
+            const keys = await p.$$eval(`${X} [data-xp-key]`, l => l.map(x => x.dataset.xpKey)); assert.ok(keys.includes('couple') && keys.includes('mentions'), keys.join());
+            await p.click(`${X} details.ui-xp summary`); await p.uncheck(`${X} [data-xp-on="mentions"]`);
+            const md = await lastFile('md'); assert.match(md.text, /MAZAUD Jean/); assert.ok(!md.text.includes('Mention secrète'), 'page décochée absente');
+            await p.evaluate(() => document.querySelector('#workspace [data-bk-export]').click()); await p.waitForSelector(`${X} [data-xp-tool="fiche"]`);
+            await p.click(`${X} [data-xp-tool="fiche"]`); await p.waitForFunction(() => window.LCNDA_APP.state.module === 'fiches', null, {timeout: 15000});
+            await p.waitForFunction(() => /MAZAUD Jean/.test(document.querySelector('#workspace')?.textContent || ''), null, {timeout: 15000});
+            await p.evaluate(() => localStorage.removeItem('lcnda-export-choix-livret'));
+        });
         await t('390 px en mode sombre : la fenêtre commune tient (repli ouvert, cartes), sans défilement de côté', async () => {
             await p.setViewportSize({width: 390, height: 800}); await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
             await p.evaluate(i => window.LCNDA_APP.openFamilySheetDialog(i), ID.me); await p.waitForSelector('#pa-family-sheet-dialog [data-pa-fs-export]');

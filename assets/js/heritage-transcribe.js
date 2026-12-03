@@ -2493,7 +2493,9 @@ ${gb.map(([l, v]) => `        <interp n="${x(l)}">${x(v)}</interp>`).join('\n')}
                         {id: 'pagexml', label: '📄 PAGE', hint: i18n('XML de Transkribus et eScriptorium (régions, lignes, ordre de lecture) ; un fichier par page, en .zip s’il y en a plusieurs'), ext: 'xml', run: async o => { const F = TXX().page(xmlPages()); if (F.length === 1) return dl(new Blob([F[0].xml], {type: 'application/xml;charset=utf-8'}), o.filename);
                             const Z = window.LCNDA_SHEET?.zipStore; if (Z) return dl(Z(F.map(f => ({name: f.name, data: f.xml}))), o.filename.replace(/\.xml$/i, '') + '.zip'); for (const f of F) dl(new Blob([f.xml], {type: 'application/xml;charset=utf-8'}), f.name); }}] : []),
                     ],
-                    checks: [{id: 'ln', label: i18n('Numéros de ligne'), checked: true, show: id => id === 'file'}, {id: 'people', label: i18n('Personnes et rôles'), checked: true, show: id => id === 'file' || id === 'docx'}]});
+                    checks: [{id: 'ln', label: i18n('Numéros de ligne'), checked: true, show: id => id === 'file'}, {id: 'people', label: i18n('Personnes et rôles'), checked: true, show: id => id === 'file' || id === 'docx'}],
+                    // 📄 aussi les autres formats d'un document (page web, Markdown, LibreOffice, RTF, LaTeX, JSON, ePub ; les personnes en CSV et Excel) et 📤 vers un outil de l'app (fenêtre commune, app-fiche-exports.js)
+                    content: {key: 'transcription', rows: true, skip: ['txt'], get: async () => { const rows = peopleRows(); return {title: actTitle(), html: `<h1>${esc(actTitle())}</h1>${textHtml()}`, rows: rows.length > 1 ? rows : [[i18n('Texte')], ...String(area.value || '').split('\n').map(l => [l])]}; }}});
             }
         });
         dlg.addEventListener('input', e => {

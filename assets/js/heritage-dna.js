@@ -507,10 +507,12 @@
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
         toast(i18n('⤓ {file} : {n} pour DNA Painter.', {file: a.download, n: plural(rows.length, 'segment', 'segments')}));
     }
+    /** les lignes du tableau des correspondances (CSV, Excel, document, 📤 Tableur) */
+    const matchRows = list => [['Nom', 'Test', 'cM', 'Segments', 'Plus long segment', 'Relation (société)', 'Relation probable', 'Côté', 'Groupes', 'Fiche liée', 'Ancêtre commun', 'Suivi', 'Noms en commun', 'Lieux', 'Notes'],
+                ...list.map(m => [m.name, kitName(kitById(m.kit_id)), fmt(m.shared_cm, 1), m.segments, fmt(m.longest_cm, 1), m.relationship, guessShort(m.shared_cm), label(SIDES, m.side), m.groups.map(groupById).filter(Boolean).map(g => g.name).join(', '), m.person_name, m.data?.mrca, label(STATUSES, m.status), m.data?.surnames, m.data?.places, m.data?.notes])];
     function exportCsv(list) {
         if (window.LCNDA_UI?.exportRows) return window.LCNDA_UI.exportRows({title: i18n('Correspondances ADN'), name: 'correspondances-adn', info: plural(list.length, 'correspondance', 'correspondances'), // ⤓ la fenêtre d'export commune
-            rows: () => [['Nom', 'Test', 'cM', 'Segments', 'Plus long segment', 'Relation (société)', 'Relation probable', 'Côté', 'Groupes', 'Fiche liée', 'Ancêtre commun', 'Suivi', 'Noms en commun', 'Lieux', 'Notes'],
-                ...list.map(m => [m.name, kitName(kitById(m.kit_id)), fmt(m.shared_cm, 1), m.segments, fmt(m.longest_cm, 1), m.relationship, guessShort(m.shared_cm), label(SIDES, m.side), m.groups.map(groupById).filter(Boolean).map(g => g.name).join(', '), m.person_name, m.data?.mrca, label(STATUSES, m.status), m.data?.surnames, m.data?.places, m.data?.notes])]});
+            rows: () => matchRows(list)});
         const q = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[;"\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
         const lines = [['Nom', 'Test', 'cM', 'Segments', 'Plus long segment', 'Relation (société)', 'Relation probable', 'Côté', 'Groupes', 'Fiche liée', 'Ancêtre commun', 'Suivi', 'Noms en commun', 'Lieux', 'Notes'].join(';'),
             ...list.map(m => [m.name, kitName(kitById(m.kit_id)), fmt(m.shared_cm, 1), m.segments, fmt(m.longest_cm, 1), m.relationship, guessShort(m.shared_cm), label(SIDES, m.side), m.groups.map(groupById).filter(Boolean).map(g => g.name).join(', '), m.person_name, m.data?.mrca, label(STATUSES, m.status), m.data?.surnames, m.data?.places, m.data?.notes].map(q).join(';'))];
@@ -874,7 +876,12 @@
             {id: 'csv', label: i18n('📊 Tableur'), hint: i18n('CSV (Excel, Numbers, LibreOffice)'), ext: 'csv', run: async () => exportCsv(list)},
             {id: 'pdf', hint: i18n('la page affichée (« Enregistrer en PDF »)'), ext: '', run: async () => UI.printPage?.()},
             {id: 'print', hint: i18n('la page affichée'), run: async () => UI.printPage?.()},
-            {id: 'file', label: i18n('💾 Fichier'), hint: i18n('tout l’ADN (JSON)'), ext: 'json', run: async () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({lcnda_dna: 1, exported: new Date().toISOString(), ...data}, null, 1)], {type: 'application/json'})); a.download = 'adn.json'; document.body.appendChild(a); a.click(); a.remove(); }}]});
+            {id: 'file', label: i18n('💾 Fichier'), hint: i18n('tout l’ADN (JSON)'), ext: 'json', run: async () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({lcnda_dna: 1, exported: new Date().toISOString(), ...data}, null, 1)], {type: 'application/json'})); a.download = 'adn.json'; document.body.appendChild(a); a.click(); a.remove(); }}],
+            // 📄 aussi les formats d'un document (le tableau), Excel, ⚙ les colonnes, 📤 vers un outil de l'app : la fenêtre d'export commune (app-fiche-exports.js)
+            content: {key: 'adn-correspondances', rows: true, ownFirst: true, parts: matchRows([])[0].map((h, i) => ({key: 'c' + i, label: i18n(h)})), scope: id => (['csv', 'file', 'pdf', 'print'].includes(id) ? null : {parts: true, order: id !== 'json'}),
+                get: async sel => { const all = matchRows(list), idx = sel.isDefault ? all[0].map((_, i) => i) : sel.keys.map(k => Number(k.slice(1))), r = all.map(x => idx.map(i => x[i] ?? ''));
+                    const e = v => String(v ?? '').replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[ch]));
+                    return {title: i18n('Correspondances ADN'), rows: r, html: `<h1>${e(i18n('Correspondances ADN'))}</h1><table><thead><tr>${r[0].map(x => `<th>${e(x)}</th>`).join('')}</tr></thead><tbody>${r.slice(1).map(x => `<tr>${x.map(v => `<td>${e(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}; }}});
     }
 
     /* ═════════ 🧪 Correspondances partagées : la matrice A × B ═════════

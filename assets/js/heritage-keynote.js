@@ -1187,6 +1187,8 @@
             if (!UI().openExportDialog) return toast(i18n('La fenêtre d’export n’est pas chargée.'), 'error');
             const n = ctl.name, [W, H] = WH();
             await UI().openExportDialog({title: n, defaultName: n, quality: false, saveCopy: true, info: `${A().plural(show.slides.length, 'diapositive')} · ${W} × ${H} points`,
+                // + JPG et WebP de cette diapositive, et 📤 elle vers un outil de l'app (Mise en page, Montage, Mon site…) : la fenêtre d'export commune (app-fiche-exports.js)
+                content: {kind: 'image', title: n, exclude: ['keynote'], image: async mime => { const c = await slideCanvas(show, S(), 1); if (mime === 'image/jpeg') { const w = document.createElement('canvas'); w.width = c.width; w.height = c.height; const g = w.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w.width, w.height); g.drawImage(c, 0, 0); return new Promise(ok => w.toBlob(ok, mime, .92)); } return new Promise(ok => c.toBlob(ok, mime, .92)); }},
                 preview: async () => (await slideCanvas(show, S(), Math.min(1, 480 / W))).toDataURL('image/jpeg', .85),
                 formats: [
                     {id: 'pdf', hint: i18n('une diapositive par page (« Enregistrer en PDF »)'), ext: '', run: async () => { exportPrint(show, n, false, cur); }},

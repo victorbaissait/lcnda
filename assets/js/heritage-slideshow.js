@@ -713,6 +713,9 @@
             const imgRun = type => async o => { const url = await slideImage(cur, type === 'png' ? 'image/png' : 'image/jpeg'), blob = await dataBlob(url); download(blob, o.filename); if (o.saveCopy) await toMedia(blob, o.filename, 'image', `${n} — diapositive ${cur + 1}`); drawAt(here); };
             const pagesRun = async () => { printShow(); };
             await ui.openExportDialog({title: n, defaultName: n, quality: false, saveCopy: true, info: `${plural(show.slides.length, 'diapositive')} · ${fmt(eng.total())} · ${show.aspect}`,
+                // + WebP de cette diapositive, et 📤 le diaporama en vidéo vers un outil de l'app (Montage, Mon site, Panier…) : la fenêtre d'export commune (app-fiche-exports.js)
+                content: {kind: 'video', title: n, exclude: ['slideshow', 'keynote'], image: async mime => dataBlob(await slideImage(cur, mime)),
+                    get: async () => { const {blob, total} = await recordVideo(); const r = await toMedia(blob, `${safeName(n)}.webm`, 'video', n, {duration: total}); return {title: n, payload: {media: {id: Number(r.media_id), filename: r.filename, title: n}}}; }},
                 preview: () => canvas.toDataURL('image/jpeg', .8),
                 formats: [
                     {id: 'video', label: '🎬 Vidéo', hint: 'WebM, avec le son', ext: 'webm', run: async o => { const {blob, total} = await recordVideo(); download(blob, o.filename); const u = o.saveCopy ? await toMedia(blob, o.filename, 'video', n, {duration: total}) : null; drawAt(here); toast(o.saveCopy ? 'Vidéo téléchargée et rangée dans les Médias.' : 'Vidéo téléchargée.', '', sendOpts(u, n)); }},

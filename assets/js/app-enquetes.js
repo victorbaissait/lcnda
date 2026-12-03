@@ -158,13 +158,18 @@
     const menuBtn=(kind,id,title)=>`<button type="button" class="icon-button small enq-more" data-enq-menu="${kind}:${id}" data-enq-title="${escapeHtml(title||'')}" aria-label="${escapeHtml(i18n('Plus d’actions'))}" title="${escapeHtml(i18n('Plus d’actions'))}">⋯</button>`;
     /* ── ⤓ Exporter ▾ / 🖨 Imprimer (R4) ── */
     function exportList(kind,rows,title){
-        const csv=o=>downloadCsv(rows,o.filename||`${fileName(title,kind)}.csv`);
+        let content=null;const cols=()=>{const sel=content?.current?.();if(!sel||sel.isDefault)return rows;const idx=sel.keys.map(k=>Number(k.slice(1)));return rows.map(x=>idx.map(i=>x[i]??''));};
+        const csv=o=>downloadCsv(cols(),o.filename||`${fileName(title,kind)}.csv`);
         const print=()=>UI().printPage?UI().printPage(title):window.print();
         if(!UI().openExportDialog)return csv({});
         return UI().openExportDialog({title,defaultName:title,quality:false,info:i18n('{n} lignes',{n:Math.max(0,rows.length-1)}),formats:[
             {id:'csv',label:i18n('📊 Tableur'),hint:i18n('CSV (Excel, Numbers, LibreOffice)'),ext:'csv',run:async o=>csv(o)},
             {id:'pdf',hint:i18n('la page affichée (« Enregistrer en PDF »)'),ext:'',run:async()=>print()},
-            {id:'print',hint:i18n('la page affichée'),run:async()=>print()}]});
+            {id:'print',hint:i18n('la page affichée'),run:async()=>print()}],
+            // 📄 aussi les formats d'un document (le tableau), Excel, ⚙ les colonnes, 📤 vers un outil de l'app : la fenêtre d'export commune (app-fiche-exports.js)
+            content:content={key:'enquetes-'+kind,rows:true,ownFirst:true,parts:(rows[0]||[]).map((h,i)=>({key:'c'+i,label:String(h)})),scope:id=>(['pdf','print'].includes(id)?null:{parts:true,order:id!=='json'}),
+                get:async sel=>{const idx=sel.isDefault?(rows[0]||[]).map((_,i)=>i):sel.keys.map(k=>Number(k.slice(1))),r=rows.map(x=>idx.map(i=>x[i]??''));
+                    return {title,rows:r,html:`<h1>${escapeHtml(title)}</h1><table><thead><tr>${(r[0]||[]).map(x=>`<th>${escapeHtml(x)}</th>`).join('')}</tr></thead><tbody>${r.slice(1).map(x=>`<tr>${x.map(v=>`<td>${escapeHtml(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`};}}});
     }
     const exportButtons=()=>`<button type="button" class="button secondary" data-enq-export>${escapeHtml(i18n('⤓ Exporter ▾'))}</button><button type="button" class="button secondary" data-enq-print>${escapeHtml(i18n('🖨 Imprimer'))}</button>`;
     function battueCsvRows(d){

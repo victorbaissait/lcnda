@@ -645,7 +645,9 @@
                 {id: 'jpg', run: async x => { const b = await raster(x.quality, 'image/jpeg'); download(b, x.filename); await copy(b, x.filename, x); }},
                 {id: 'svg', hint: 'net à toutes les tailles', run: async x => download(new Blob([cur.svg], {type: 'image/svg+xml'}), x.filename)},
                 {id: 'print', quality: false, run: async () => { setTimeout(() => printMap(cur), 50); }},
-                {id: 'file', ext: 'geojson', label: '🗺 GeoJSON', hint: 'les formes, pour un autre logiciel', quality: false, run: async () => exportGeo('geojson')}]});
+                {id: 'file', ext: 'geojson', label: '🗺 GeoJSON', hint: 'les formes, pour un autre logiciel', quality: false, run: async () => exportGeo('geojson')}],
+            // + WebP, 📤 vers un outil de l'app (la carte en image, déjà sans les vivants si on les cache) : la fenêtre d'export commune (app-fiche-exports.js)
+            content: {kind: 'image', title: m.name, image: (mime, x) => raster(Number(x?.quality) || 200, mime)}});
     }
     async function exportGeo(fmt) {
         const m = M.map; if (!m) return;

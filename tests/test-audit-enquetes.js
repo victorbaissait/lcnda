@@ -131,6 +131,17 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'bat' => $bat, 'media' 
             await p.evaluate(() => document.querySelector('#sidebar-content .ui-listbar').setFilter('person', ''));
             await p.waitForFunction(() => document.querySelectorAll('#workspace tr[data-enq-row]').length === 2);
             assert.ok(await p.$('#workspace [data-enq-export]') && await p.$('#workspace [data-enq-print]'), '⤓ Exporter ▾ et 🖨 Imprimer');
+            // la liste des enquêtes : ses formats d'abord, puis ceux d'un document ; une page web avec les lignes ; 📤 vers le Traitement de texte
+            await p.$eval('#workspace [data-enq-export]', b => b.click()); await p.waitForSelector('dialog.ui-export[open]', {timeout: 10000});
+            assert.deepStrictEqual(await p.$$eval('dialog.ui-export[open] .ui-export-fmt', b => b.map(x => x.dataset.fmt)), ['csv', 'pdf', 'print', 'html', 'md', 'docx', 'odt', 'rtf', 'txt', 'tex', 'json', 'epub', 'xlsx']);
+            await p.evaluate(() => { window.__blobs = window.__blobs || []; if (!URL.createObjectURL._k) { const o = URL.createObjectURL; URL.createObjectURL = b => { window.__blobs.push(b); return o.call(URL, b); }; URL.createObjectURL._k = 1; } });
+            await p.click('dialog.ui-export[open] .ui-export-fmt[data-fmt="html"]'); const n0 = await p.evaluate(() => window.__blobs.length);
+            await p.click('dialog.ui-export[open] [data-ui-go]'); await p.waitForFunction(k => window.__blobs.length > k, n0, {timeout: 10000});
+            assert.match(await p.evaluate(() => window.__blobs.at(-1).text()), /<table>[\s\S]*Pierre MAZAUD/);
+            await p.$eval('#workspace [data-enq-export]', b => b.click()); await p.waitForSelector('dialog.ui-export[open] [data-xp-tool="textdoc"]', {timeout: 10000});
+            await p.click('dialog.ui-export[open] [data-xp-tool="textdoc"]'); await p.waitForSelector('dialog.wp-dlg[open]', {timeout: 20000}); await sleep(300);
+            assert.match(await p.$eval('dialog.wp-dlg[open]', d => d.textContent), /Pierre MAZAUD/);
+            await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await sleep(300);
         });
         await t('« ⋯ » et clic droit : les mêmes entrées, dans le même ordre ; supprimer tout de suite + ↶ Annuler', async () => {
             const want = ['↗ Ouvrir', '✎ Modifier', '⧉ Dupliquer', '⤓ Exporter le rapport…', '🖨 Imprimer le rapport', '🗑 Supprimer'];
@@ -438,7 +449,15 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'bat' => $bat, 'media' 
             });
             await t('ADN : ⤓ Exporter ▾ (tableur, PDF, imprimer, fichier) ; chercher dans cette page', async () => {
                 await go('matches'); await p.click('[data-dna-export]'); await p.waitForSelector('dialog.ui-export[open]');
-                assert.deepStrictEqual(await p.$$eval('dialog.ui-export[open] .ui-export-fmt', b => b.map(x => x.dataset.fmt)), ['csv', 'pdf', 'print', 'file']);
+                // ses formats d'abord, puis ceux d'un document (la fenêtre d'export commune) ; ⚙ une case par colonne ; 📤 vers le Tableur
+                assert.deepStrictEqual(await p.$$eval('dialog.ui-export[open] .ui-export-fmt', b => b.map(x => x.dataset.fmt)), ['csv', 'pdf', 'print', 'file', 'html', 'md', 'docx', 'odt', 'rtf', 'txt', 'tex', 'json', 'epub', 'xlsx']);
+                await p.evaluate(() => { window.__blobs = window.__blobs || []; if (!URL.createObjectURL._k) { const o = URL.createObjectURL; URL.createObjectURL = b => { window.__blobs.push(b); return o.call(URL, b); }; URL.createObjectURL._k = 1; } });
+                await p.click('dialog.ui-export[open] .ui-export-fmt[data-fmt="md"]'); const n0 = await p.evaluate(() => window.__blobs.length);
+                await p.click('dialog.ui-export[open] [data-ui-go]'); await p.waitForFunction(k => window.__blobs.length > k, n0, {timeout: 10000});
+                assert.match(await p.evaluate(() => window.__blobs.at(-1).text()), /\| Nom \| Test \| cM/);
+                await p.click('[data-dna-export]'); await p.waitForSelector('dialog.ui-export[open] [data-xp-tool="sheet"]', {timeout: 10000});
+                await p.click('dialog.ui-export[open] [data-xp-tool="sheet"]'); await p.waitForSelector('.xl-dlg[open]', {timeout: 20000}); await sleep(300);
+                assert.match(await p.$eval('.xl-dlg[open]', d => d.textContent + [...d.querySelectorAll('input, textarea')].map(i => i.value).join(' ')), /cM/);
                 await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await sleep(300);
                 await go('learn'); await p.waitForSelector('.h-dna-find input');
                 await p.fill('.h-dna-find input', 'Leeds'); await sleep(400);

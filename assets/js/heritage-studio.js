@@ -1741,7 +1741,9 @@
             preview: async () => { const c = await full(), k = Math.min(1, 360 / Math.max(c.width, c.height)), t = document.createElement('canvas'); t.width = Math.max(1, Math.round(c.width * k)); t.height = Math.max(1, Math.round(c.height * k)); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height); return t.toDataURL('image/jpeg', 0.85); },
             formats: [{id: png ? 'png' : 'jpg', run: run(png ? 'image/png' : 'image/jpeg')}, {id: png ? 'jpg' : 'png', run: run(png ? 'image/jpeg' : 'image/png')},
                 {id: 'webp', label: i18n('🌐 WebP'), hint: i18n('léger, pour le web'), ext: 'webp', run: run('image/webp')}, {id: 'tiff', label: i18n('🗂 TIFF'), hint: i18n('sans perte, pour archiver'), ext: 'tif', run: run('image/tiff')},
-                {id: 'print', run: run('print')}]});
+                {id: 'print', run: run('print')}],
+            // 📄 aussi le PDF, et 📤 vers un outil de l'app (Mise en page, Présentation, Montage…) : la fenêtre d'export commune (app-fiche-exports.js)
+            content: {kind: 'image', title, exclude: ['retouch'], image: async mime => { let c = await full(); if (mime === 'image/jpeg') { const w = document.createElement('canvas'); w.width = c.width; w.height = c.height; const g = w.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w.width, w.height); g.drawImage(c, 0, 0); c = w; } return canvasBlob(c, mime, 0.93); }}});
     };
     /** ⤓ Exporter l'avant / après : la fenêtre d'export unique, avec la disposition, la position du rideau et la légende dans l'aperçu */
     ext.rtBeforeAfterExport = ({title = 'Photo', getBefore, getAfter, mediaId = 0, pos = 0.5, vertical = true, layout = ''} = {}) => {
@@ -1772,7 +1774,8 @@
             preview: async () => { // les réglages de l'avant / après vont sous les formats ; l'aperçu à droite
                 const main = [...document.querySelectorAll('dialog.ui-export')].pop()?.querySelector('.ui-export-formats'); if (main) main.after(box); else pimg.after(box);
                 redraw(); return pimg; },
-            formats: [{id: 'jpg', run: run('image/jpeg')}, {id: 'png', run: run('image/png')}, {id: 'print', run: run('print')}]});
+            formats: [{id: 'jpg', run: run('image/jpeg')}, {id: 'png', run: run('image/png')}, {id: 'print', run: run('print')}],
+            content: {kind: 'image', title, image: async mime => { const [b, a] = await both(); return canvasBlob(rtCompose(b, a, o), mime, 0.93); }}}); // + WebP, PDF, 📤 vers un outil (fenêtre commune)
     };
     /** Boutons « 👁 Avant / après » (garder appuyé), « ◧ Rideau », sens du rideau et export, à poser sous la photo */
     const rtBaButtons = p => `<span class="h-ba-bar" data-${p}-babar><button type="button" class="button small secondary" data-${p}-before title="Garder appuyé pour voir l’original">👁 Avant / après</button><button type="button" class="button small secondary" data-${p}-curtain title="Comparer avec un rideau qu’on glisse sur la photo">◧ Rideau</button><button type="button" class="button small secondary" data-${p}-curdir hidden title="Rideau vertical ou horizontal">⇅</button><button type="button" class="button small secondary" data-${p}-curexp hidden title="Exporter l’avant / après en image (côte à côte ou rideau, avec légende)">⤓</button></span>`;

@@ -124,7 +124,9 @@
             {id: 'print', hint: 'les notices illustrées', run: async () => print()},
             {id: 'csv', label: '📊 Tableur', hint: 'CSV (Excel, Numbers, LibreOffice)', ext: 'csv', run: async o => csv(o.filename)},
             ...(window.LCNDA_EXT?.sheetExportFormat ? [window.LCNDA_EXT.sheetExportFormat(tableRows, title)] : []), // 🧾 les mêmes colonnes, ouvertes dans le tableur
-            {id: 'file', label: '💾 Fichier', hint: 'pour une autre base : « ⤒ Importer » → « Un fichier exporté d’ici »', ext: 'json', run: async o => file(o.filename)}]});
+            {id: 'file', label: '💾 Fichier', hint: 'pour une autre base : « ⤒ Importer » → « Un fichier exporté d’ici »', ext: 'json', run: async o => file(o.filename)}],
+            // 📄 aussi les formats d'un document (les notices), Excel, 📤 vers un outil de l'app : la fenêtre d'export commune (app-fiche-exports.js)
+            content: {key: 'artistes-' + kind, rows: true, ownFirst: true, get: async () => ({title, rows: tableRows(), html: `<h1>${esc(title)}</h1>${list.map(it => ART.noticeHtmlFor(store, it)).join('')}`})}});
     };
     /* ═════════ Exporter (E3) : une fiche ═════════ */
     ART.exportItem = (C, it) => {
@@ -133,6 +135,7 @@
         if (!UI().openExportDialog) return print();
         return UI().openExportDialog({title, defaultName: title, quality: false, info: 'les champs de l’onglet « L’export » (⚙️ Champs affichés)', formats: [
             {id: 'pdf', hint: 'la notice (« Enregistrer en PDF »)', ext: '', run: async () => print()}, {id: 'print', hint: 'la notice', run: async () => print()},
-            {id: 'file', label: '💾 Fichier', hint: 'réimportable (« ⤒ Importer »)', ext: 'json', run: async o => file(o.filename)}]});
+            {id: 'file', label: '💾 Fichier', hint: 'réimportable (« ⤒ Importer »)', ext: 'json', run: async o => file(o.filename)}],
+            content: {key: 'artiste-notice', ownFirst: true, get: async () => ({title, html: ART.noticeHtmlFor(C.store, it)})}}); // + formats d'un document, 📤 vers un outil (fenêtre commune)
     };
 })();
