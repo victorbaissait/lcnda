@@ -10415,6 +10415,7 @@ function handle_write(PDO $pdo, string $action, array $data): never
             'pet_make_person' => pet_make_person($pdo,$data),
             'pet_trash' => pet_trash($pdo,$data), // 🗑 l'animal et sa fiche, restaurables (lib/pets.php)
             'animal_to_person' => animal_to_person($pdo,$data), // 👤 une fiche enregistrée en « animal » par erreur redevient une personne
+            'undo_animal_to_person' => undo_animal_to_person($pdo,$data), // ↶ Annuler de « 👤 C’est une personne ? » : la fiche redevient l’animal d’avant
             'pet_for_person' => (function() use ($pdo,$data){$pid=safe_int($data['person_id']??0);if(!person_exists($pdo,$pid))throw new RuntimeException('Fiche introuvable.');$pdo->prepare("UPDATE persons SET kind='animal' WHERE id=?")->execute([$pid]);$petId=pet_of_person($pdo,$pid,true);pet_move_to_person($pdo,$petId);return ['id'=>$petId];})(),
             'save_booklet_design' => save_booklet_design($pdo,$data),
             'save_board' => save_board($pdo,$data),
@@ -11787,7 +11788,37 @@ function animal_to_person(PDO $pdo,array $data): array
     $after=$pdo->query('SELECT * FROM persons WHERE id='.$id)->fetch();
     log_change($pdo,'person',$id,'update','Fiche changée d’animal en personne : '.full_name($after),$before,$after+['detached_pets'=>$pets]);
     rebuild_search($pdo,$id);
-    return ['id'=>$id,'kind'=>'human','changed'=>true,'detached_pets'=>$pets];
+    return ['id'=>$id,'kind'=>'human','changed'=>true,'detached_pets'=>$pets,'before_updated_at'=>$before['updated_at']??null];
+}
+
+/**
+ * ↶ Annuler de animal_to_person : la fiche redevient un animal, exactement comme avant (genre « animal », date de modification d'avant,
+ * ses caractéristiques d'animal rattachées de nouveau — seulement celles restées sans fiche entre-temps).
+ * Refusé si, entre-temps, la fiche a été reliée à des personnes (parent, enfant, conjoint) : un animal ne peut pas l'être.
+ */
+function undo_animal_to_person(PDO $pdo,array $data): array
+{
+    $id=safe_int($data['person_id']??0);
+    if(!person_exists($pdo,$id))throw new RuntimeException('Fiche introuvable.');
+    assert_person_unlocked($pdo,$id);
+    if(person_kind_of($pdo,$id)==='animal')return ['id'=>$id,'kind'=>'animal','already'=>true];
+    $rel=$pdo->prepare("SELECT COUNT(*) FROM persons p WHERE COALESCE(p.kind,'human')<>'animal' AND p.id<>:id AND (
+        p.id IN (SELECT partner1_id FROM families WHERE partner2_id=:id UNION SELECT partner2_id FROM families WHERE partner1_id=:id)
+        OR p.id IN (SELECT f.partner1_id FROM families f JOIN family_children c ON c.family_id=f.id WHERE c.child_id=:id UNION SELECT f.partner2_id FROM families f JOIN family_children c ON c.family_id=f.id WHERE c.child_id=:id)
+        OR p.id IN (SELECT c.child_id FROM families f JOIN family_children c ON c.family_id=f.id WHERE f.partner1_id=:id OR f.partner2_id=:id))");
+    $rel->execute([':id'=>$id]);
+    if((int)$rel->fetchColumn())throw new RuntimeException('Impossible d’annuler : cette fiche a été reliée à des personnes entre-temps (parents, enfants ou conjoint).');
+    $before=$pdo->query('SELECT * FROM persons WHERE id='.$id)->fetch();
+    $at=trim((string)($data['updated_at']??''));
+    if($at!==''&&preg_match('/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?/',$at))$pdo->prepare("UPDATE persons SET kind='animal',updated_at=? WHERE id=?")->execute([$at,$id]);
+    else $pdo->prepare("UPDATE persons SET kind='animal',updated_at=CURRENT_TIMESTAMP WHERE id=?")->execute([$id]);
+    $pets=[];
+    foreach((array)($data['pets']??[]) as $pid){$pid=safe_int($pid);if(!$pid)continue;
+        try{$q=$pdo->prepare('UPDATE pets SET person_id=? WHERE id=? AND person_id IS NULL');$q->execute([$id,$pid]);if($q->rowCount())$pets[]=$pid;}catch(Throwable){}}
+    $after=$pdo->query('SELECT * FROM persons WHERE id='.$id)->fetch();
+    log_change($pdo,'person',$id,'update','Annulé : la fiche redevient un animal : '.full_name($after),$before,$after+['reattached_pets'=>$pets]);
+    rebuild_search($pdo,$id);
+    return ['id'=>$id,'kind'=>'animal','changed'=>true,'reattached_pets'=>$pets];
 }
 
 function person_kind_of(PDO $pdo,int $id): string

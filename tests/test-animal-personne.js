@@ -309,19 +309,33 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
             assert.ok(r2); assert.equal(sql("SELECT kind FROM persons WHERE first_name='Léon'")[0].kind, 'human');
         });
 
-        await t('une fiche enregistrée en « animal » par erreur : « 👤 C’est une personne ? » la remet en personne (rien n’est effacé), et l’Identité dit Masculin / Féminin', async () => {
+        await t('une fiche enregistrée en « animal » par erreur : « 👤 C’est une personne ? » la remet en personne tout de suite (rien n’est effacé), « ↶ Annuler » la rend animal à l’identique, et l’Identité dit Masculin / Féminin', async () => {
             await closeAll();
             await boot(`#personnes/${ID.oops}`);
             await openPerson(ID.oops);
-            await p.waitForSelector(`[data-animal-to-person="${ID.oops}"]`, { timeout: 30000 });
-            assert.equal(await p.locator(`[data-animal-to-person="${ID.jean}"]`).count(), 0);
-            await p.click(`[data-animal-to-person="${ID.oops}"]`);
-            await p.waitForSelector('.ui-confirm button, dialog[open] .button', { timeout: 30000 });
-            await p.evaluate(() => { const b = [...document.querySelectorAll('dialog[open] button, .ui-confirm button')].find(x => /En faire une personne/.test(x.textContent)); b.click(); });
-            await p.waitForFunction(() => window.LCNDA_APP.state.currentPerson?.person?.kind && window.LCNDA_APP.state.currentPerson.person.kind !== 'animal', null, { timeout: 30000 });
-            assert.equal(kindOf(ID.oops), 'human');
-            assert.equal(Number(sql(`SELECT count(*) AS n FROM pets WHERE id=${ID.oops_pet}`)[0].n), 1, 'sa fiche d’animal reste (dans la liste des animaux)');
-            assert.equal(sql(`SELECT person_id FROM pets WHERE id=${ID.oops_pet}`)[0].person_id, null, 'mais n’est plus attachée à la fiche');
+            const snap = () => JSON.stringify({ person: sql(`SELECT * FROM persons WHERE id=${ID.oops}`)[0], pets: sql(`SELECT * FROM pets WHERE id=${ID.oops_pet}`)[0] });
+            const avant = snap();
+            assert.equal(kindOf(ID.oops), 'animal');
+            const convertir = async () => {
+                await p.waitForSelector(`[data-animal-to-person="${ID.oops}"]`, { timeout: 60000 });
+                assert.equal(await p.locator(`[data-animal-to-person="${ID.jean}"]`).count(), 0);
+                await p.click(`[data-animal-to-person="${ID.oops}"]`);
+                // la règle de l'app : pas de question avant, « ↶ Annuler » après
+                await p.waitForFunction(() => [...document.querySelectorAll('.ui-toast')].some(x => /maintenant une fiche de personne/.test(x.textContent) && /Annuler/.test(x.textContent)), null, { timeout: 60000 });
+                assert.equal(await p.evaluate(() => [...document.querySelectorAll('dialog[open]')].filter(d => /En faire une personne/.test(d.textContent)).length), 0, 'aucune boîte de confirmation');
+                await p.waitForFunction(() => window.LCNDA_APP.state.currentPerson?.person?.kind && window.LCNDA_APP.state.currentPerson.person.kind !== 'animal', null, { timeout: 60000 });
+                assert.equal(kindOf(ID.oops), 'human');
+                assert.equal(Number(sql(`SELECT count(*) AS n FROM pets WHERE id=${ID.oops_pet}`)[0].n), 1, 'sa fiche d’animal reste (dans la liste des animaux)');
+                assert.equal(sql(`SELECT person_id FROM pets WHERE id=${ID.oops_pet}`)[0].person_id, null, 'mais n’est plus attachée à la fiche');
+            };
+            await convertir();
+            // ↶ Annuler : redevenue l'animal d'avant, à l'identique (genre, sexe, date de modification, fiche d'animal rattachée)
+            await p.evaluate(() => [...document.querySelectorAll('.ui-toast')].reverse().find(x => /maintenant une fiche de personne/.test(x.textContent)).querySelector('button').click());
+            await p.waitForFunction(() => window.LCNDA_APP.state.currentPerson?.person?.kind === 'animal', null, { timeout: 60000 });
+            assert.equal(kindOf(ID.oops), 'animal', '↶ Annuler : redevenue un animal');
+            assert.equal(snap(), avant, '↶ Annuler : la fiche et sa fiche d’animal sont exactement comme avant');
+            // une seconde fois, pour de bon
+            await convertir();
             const id0 = await identity(ID.oops);
             assert.equal(id0.title, 'Modifier la personne'); assert.deepEqual(id0.genders.slice(1, 3), ['Masculin', 'Féminin']);
             await closeAll();
