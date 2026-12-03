@@ -196,6 +196,21 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
             assert.deepStrictEqual(await rows(''), await stack(''));
             assert.ok(await p.$(`${row('far')}.is-hidden`));
         });
+        await t('⤓ Exporter le tableau : la fenêtre commune → ses formats, + WebP ; un WebP produit ; 📤 le tableau en image vers la Présentation', async () => {
+            await openBoard(bid);
+            const go = async () => { await p.click('.h-board [data-bd-export]'); await p.click('.h-bd-pop [data-k="all"]'); await p.waitForSelector('dialog.ui-export[open]', {timeout: 10000}); };
+            await go();
+            const fm = await p.$$eval('dialog.ui-export[open] .ui-export-fmt', b => b.map(x => x.dataset.fmt));
+            assert.deepStrictEqual(fm, ['pdf', 'png', 'jpg', 'print', 'file', 'file2', 'webp']);
+            await p.evaluate(() => { window.__b = []; const o = URL.createObjectURL; URL.createObjectURL = b => { window.__b.push(b); return o.call(URL, b); }; });
+            await p.click('dialog.ui-export[open] [data-fmt="webp"]'); await p.click('dialog.ui-export[open] [data-ui-go]');
+            await p.waitForFunction(() => window.__b.some(b => b.type === 'image/webp'), null, {timeout: 20000});
+            await go(); await p.waitForSelector('dialog.ui-export[open] [data-xp-tool="r-keynote"]', {timeout: 10000});
+            await p.click('dialog.ui-export[open] [data-xp-tool="r-keynote"]'); await p.waitForSelector('.kn-dlg[open]', {timeout: 30000}); await sleep(400);
+            const sh = await p.evaluate(() => JSON.parse(JSON.stringify(window.LCNDA_EXT.keynoteCurrent.show)));
+            assert.ok(sh.slides[0].objs.some(o => o.t === 'image' && o.filename), 'le tableau est dans la présentation');
+            await p.evaluate(() => document.querySelector('.kn-dlg[open]')?.close()); await sleep(300);
+        });
         await t('390 px, mode sombre : une feuille en bas de l’écran, au design de l’app, rien ne déborde, tout se touche', async () => {
             await p.keyboard.press('Escape'); await sleep(150);
             await p.setViewportSize({width: 390, height: 844});

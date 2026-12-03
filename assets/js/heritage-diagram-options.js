@@ -244,7 +244,7 @@
             return {what: WHAT.some(([k]) => k === m.what) || isMeasure(m.what) ? m.what : 'deaths', label, color};
         });
         q.limit = Math.max(0, Math.min(60, Math.round(Number(q.limit)) || 0));
-        q.gens = Math.max(0, Math.min(40, Math.round(Number(q.gens)) || 0));
+        q.gens = Math.max(0, Math.min(50, Math.round(Number(q.gens)) || 0)); // borné comme le serveur (lib/diagram_options.php)
         q.root = Number(q.root) || 0; q.label = Number(q.label) || 0; q.list = Number(q.list) || 0;
         q.ids = String(q.ids || '').split(',').map(Number).filter(x => x > 0).slice(0, 500).join(',');
         q.search = String(q.search || '').slice(0, 80); q.from = String(q.from || '').slice(0, 60); q.to = String(q.to || '').slice(0, 60);
@@ -417,7 +417,7 @@
                 rows.push(`<label class="h-dgo-row" data-dgo-row="pop">${lab('pop', 'Groupe de personnes')}<select data-dgo="pop" ${dis('pop')}>${opt(POP, q.pop)}</select></label>`);
                 const rootish = ['anc', 'desc', 'pat', 'mat'].includes(q.pop);
                 rows.push(`<div class="h-dgo-row h-dgo-sub" data-dgo-row="root" ${rootish ? '' : 'hidden'}>${lab('root', 'Personne de départ')}${P?.pickerField ? P.pickerField({name: 'dgo_root', kind: 'person', value: q.root || startId() || null}) : ''}</div>`);
-                rows.push(`<label class="h-dgo-row h-dgo-sub" data-dgo-row="gens" ${rootish ? '' : 'hidden'}>${lab('gens', 'Jusqu’à (générations, 0 = toutes)')}<input type="range" data-dgo="gens" min="0" max="40" step="1" value="${q.gens}" data-unit="${i18n('gén.')}" ${dis('pop')}></label>`);
+                rows.push(`<label class="h-dgo-row h-dgo-sub" data-dgo-row="gens" ${rootish ? '' : 'hidden'}>${lab('gens', 'Jusqu’à (générations, 0 = toutes)')}<input type="range" data-dgo="gens" min="0" max="50" step="1" value="${q.gens}" data-unit="${i18n('gén.')}" ${dis('pop')}></label>`);
                 rows.push(`<div class="h-dgo-row h-dgo-sub" data-dgo-row="label" ${q.pop === 'label' ? '' : 'hidden'}>${lab('label', 'Étiquette')}${P?.pickerField ? P.pickerField({name: 'dgo_label', kind: 'label', value: q.label || null}) : ''}</div>`);
                 rows.push(`<div class="h-dgo-row h-dgo-sub" data-dgo-row="list" ${q.pop === 'list' ? '' : 'hidden'}>${lab('list', 'Liste')}${P?.pickerField ? P.pickerField({name: 'dgo_list', kind: 'mylist', value: q.list || null}) : ''}</div>`);
                 rows.push(`<label class="h-dgo-row h-dgo-sub" data-dgo-row="search" ${q.pop === 'search' ? '' : 'hidden'}>${lab('search', 'Nom ou prénom qui contient')}<input type="search" data-dgo="search" value="${esc(q.search)}" maxlength="80" placeholder="Chercher… (Martin, Jean)" ${dis('pop')}></label>`);
