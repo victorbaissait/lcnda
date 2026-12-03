@@ -116,11 +116,12 @@ const INIT = () => {
         await Promise.all(Array.from({length: Math.min(WORKERS, tasks.length)}, async () => {
             let p = await page(), n = 0;
             while (next < tasks.length) {
-                const task = tasks[next++];
+                const task = tasks[next++]; const t1 = Date.now();
                 for (let k = 0; k < 3; k++) {
                     try { await fn(p, task); await harvest(p); break; }
                     catch (e) { await harvest(p).catch(() => {}); if (!closedErr(e)) { console.log(`  ! ${JSON.stringify(task).slice(0, 80)} : ${String(e.message).split('\n')[0]}`); break; } await p.context().close().catch(() => {}); p = await page(); }
                 }
+                if (process.env.DUP_VERBOSE) console.log(`    ${JSON.stringify(task).slice(0, 70)} ${Date.now() - t1} ms (${sec()})`);
                 if (++n % 30 === 0) { await harvest(p); await p.context().close().catch(() => {}); p = await page(); }
             }
             await harvest(p); await p.context().close().catch(() => {});

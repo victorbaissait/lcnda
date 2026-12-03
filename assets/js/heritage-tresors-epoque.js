@@ -58,9 +58,9 @@
     /* ── le style (une seule fois) : bords noirs 2 px, coins carrés, ombre bleue décalée ; rien ne dépasse à 390 px ── */
     if (!document.getElementById('tr-ep-css')) {
         const st = document.createElement('style'); st.id = 'tr-ep-css';
-        st.textContent = `.tr-ep{display:grid;gap:14px;min-width:0}.tr-ep *{box-sizing:border-box}.tr-ep .h-tr-row>label,.tr-ep .h-tr-row>div{min-width:0;max-width:100%}
+        st.textContent = `.tr-ep{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}.tr-ep *{box-sizing:border-box}.tr-ep .h-tr-row>label,.tr-ep .h-tr-row>div{min-width:0;max-width:100%}
 .tr-ep-form{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;padding:16px 20px;border:2px solid var(--ink,#111);background:var(--card-bg,#fff);box-shadow:var(--shadow-small,4px 4px 0 #4a7dff)}
-.tr-ep-form>*{min-width:0;max-width:100%}.tr-ep-form .tr-ep-who{flex:1 1 240px}.tr-ep-form select{max-width:100%}
+.tr-ep-form>*{min-width:0;max-width:100%}.tr-ep-form>label{display:grid;gap:3px;font-size:13px}.tr-ep-form .tr-ep-who{flex:1 1 240px}.tr-ep-form select{max-width:100%}
 .tr-ep-note{padding:12px 16px;border:2px solid var(--ink,#111);background:var(--card-bg,#fff);box-shadow:var(--shadow-small,4px 4px 0 #4a7dff)}
 .tr-ep-src{font-size:12px;color:var(--muted,#667)}.tr-ep-src a{word-break:break-word}
 .tr-ep-svg{display:block;width:100%;max-width:640px;height:auto;border:2px solid var(--ink,#111);box-shadow:var(--shadow-small,4px 4px 0 #4a7dff);background:#fff}
@@ -527,5 +527,5 @@ ${svgText(src, W / 2, H - 105, 28, 'text-anchor="middle" font-family="Georgia,se
     F.push({key: 'carnet-route', group: 'lieux', icon: '🧳', title: 'Le carnet de route des migrations', desc: 'Le voyage de la famille de village en village, génération après génération : chaque étape, sa date, les kilomètres, une mini-carte — un carnet à imprimer ou à garder en image.', render: renderCarnet});
     related('carnet-route', [[i18n('🎞️ Le film des migrations'), relOpen('film-migrations')], [i18n('🌍 Le tour du monde des ancêtres'), relOpen('tour-du-monde')]]);
 
-    ext.tresorEpoque = {lifeEvents, uneParts, prixData, monumentData, metiersData, routeSteps, wxCardSvg};
+    ext.tresorEpoque = {lifeEvents, uneParts, prixData, prixSvg, monumentData, steleSvg, metiersData, metiersSvg, routeSteps, carnetSvg, wxCardSvg};
 })();

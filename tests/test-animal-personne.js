@@ -71,7 +71,9 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
     const base = `http://127.0.0.1:${port}/`;
     let proc = null;
     const startServer = async () => {
-        proc = spawn(phpPath, [...phpRuntimeArgs(phpPath), '-S', `127.0.0.1:${port}`, '-t', root, path.join(root, 'router.php')], { cwd: root, env, stdio: 'ignore' });
+        // un nom de programme à part et « -t » d'abord : un « pkill php » ou « pkill -f 'php -S' » lancé par un autre essai ne coupe pas celui-ci
+        let bin = phpPath; try { bin = path.join(tmp, 'lcnda-essai-srv'); if (!fs.existsSync(bin)) fs.symlinkSync(phpPath, bin); } catch (_) { bin = phpPath; }
+        proc = spawn(bin, [...phpRuntimeArgs(phpPath), '-t', root, '-S', `127.0.0.1:${port}`, path.join(root, 'router.php')], { cwd: root, env, stdio: 'ignore' });
         proc.on('exit', (c, sig) => { if (!done) console.error(`  (le serveur PHP s’est arrêté : ${c ?? sig})`); });
         for (let i = 0; i < 200; i++) { try { await fetch(base + 'api.php?action=kiosk_state'); break; } catch (_) { await sleep(100); } }
     };
@@ -86,7 +88,8 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
     revive = async () => {
         for (let k = 0; ; k++) {
             try {
-                if (proc.exitCode !== null || proc.signalCode) await startServer();
+                if (proc.exitCode === null && !proc.signalCode) { proc.kill('SIGKILL'); await new Promise(r => proc.once('exit', r)); } // un serveur dont le navigateur a été tué garde des requêtes pendantes : on le relance aussi
+                await startServer();
                 if (!browser.isConnected()) { await browser.close().catch(() => {}); browser = await chromium.launch(); p = null; }
                 await boot(lastHash);
                 return;

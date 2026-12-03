@@ -15,6 +15,7 @@
     function rowOf(button) {
         let el = button.parentElement;
         while (el && el.parentElement && el !== document.body) {
+            if (el.matches('dialog, [role=dialog]')) return null; // une fenêtre n'est pas une ligne : sinon sa poignée ⠿ se pose collée au bord, avant le titre
             const parent = el.parentElement;
             const siblingsWithArrows = [...parent.children].filter(c => [...c.querySelectorAll('button')].some(b => isArrow(b, UP)));
             if (siblingsWithArrows.length >= 2 && siblingsWithArrows.includes(el)) return el;

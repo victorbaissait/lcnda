@@ -8,7 +8,7 @@
  *  - 🎙️ L'entretien guidé : questions par thème lues à voix haute, enregistrement au micro rangé sur la fiche, un repère par question.
  *  - 🕯️ La veillée : en plein écran, les vies d'une branche racontées à voix haute, musique douce synthétisée.
  *  - 🎞 Une vie : le diaporama d'une seule personne (portrait, étapes datées, photos, carte, musique).
- *    « 🎬 Petit film (Studio) » : le même contenu en projet du Studio d'animation (ext.tresorFilm, heritage-tresors-creer2.js).
+ *    « 🎬 Petit film (Studio) » : le même contenu en projet du Studio d'animation (ext.tresorLifeFilm, heritage-tresors-creer2.js).
  *  - 📮 Questionnaire aux anciens : préparer et télécharger un questionnaire, le suivre, importer les réponses (lib/questions_proches.php).
  */
 (() => {
@@ -383,7 +383,7 @@
         form.addEventListener('submit', e => e.preventDefault());
         await load();
         T.actions(host, {primary: {label: i18n('🎞 Lancer le diaporama'), attrs: 'data-uv-go', run: () => play()},
-            more: document.body.classList.contains('is-kiosk') || window.LCNDA_GUEST || !ext.openAnimStudio ? [] : [{label: i18n('🎬 Petit film (Studio)'), attrs: 'data-uv-film', title: i18n('Le petit film de l’ancêtre : un projet du Studio d’animation fait tout seul, à retoucher'), run: () => ext.tresorFilm?.dialog(T, Number(form.elements.who.value) || 0)}]});
+            more: document.body.classList.contains('is-kiosk') || window.LCNDA_GUEST || !ext.openAnimStudio ? [] : [{label: i18n('🎬 Petit film (Studio)'), attrs: 'data-uv-film', title: i18n('Le petit film de l’ancêtre : un projet du Studio d’animation fait tout seul, à retoucher'), run: () => ext.tresorLifeFilm?.dialog(T, Number(form.elements.who.value) || 0)}]});
         function play() {
             if (slides.length < 2) return T.toast(i18n('Pas assez d’éléments pour un diaporama.'), 'error');
             const sec = Math.max(3, Number(form.elements.sec.value) || 6), voice = form.elements.voice.checked, stopMusic = form.elements.music.checked ? vieMusic() : () => {};

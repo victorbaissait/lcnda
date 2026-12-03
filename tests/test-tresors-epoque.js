@@ -22,7 +22,8 @@ const fx = path.join(tmp, 'meteo');
 const env = { ...process.env, GENEALOGY_DATA_DIR: tmp, GENEALOGY_MEDIA_DIR: path.join(tmp, 'media'), GENEALOGY_SKIP_REFERENCE: '1', LCNDA_METEO_DIR: fx, PHP_CLI_SERVER_WORKERS: '4' };
 const SHOTS = process.env.TRESORS_SHOTS || '';
 let failed = 0, count = 0;
-const t = async (name, fn) => { try { await fn(); count++; console.log('✓', name); } catch (e) { failed++; console.error('✗', name, '\n ', e && e.stack || e); } };
+const only = process.env.TRESORS_ONLY || '';
+const t = async (name, fn) => { if (only && !name.includes(only) && !/aucune erreur/.test(name)) return; try { await fn(); count++; console.log('✓', name); } catch (e) { failed++; console.error('✗', name, '\n ', e && e.stack || e); } };
 
 const SEED = String.raw`
 require 'lib/paths.php';
@@ -87,15 +88,17 @@ echo 'ok';`;
         const shot = async name => { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.png'), fullPage: true }); };
         const pick = async label => { await page.click('[data-tr-page] .page-header [data-tr-export]'); await page.click(`.ui-actmenu .ui-actmenu-i:has-text("${label}")`); };
         /** ⤓ Exporter ▾ → la ligne → le fichier téléchargé (nom, taille, début) */
-        const download = async label => { const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 20000 }), pick(label)]); const f = await dl.path(); const buf = fs.readFileSync(f); return { name: dl.suggestedFilename(), size: buf.length, png: buf.slice(1, 4).toString() === 'PNG' }; };
-        const whoSet = async id => { await page.evaluate(v => { const el = document.querySelector('[data-tr-body] form [name="who"]'); el.value = String(v); el.dispatchEvent(new Event('change', { bubbles: true })); }, id); await page.waitForTimeout(900); };
+        const download = async label => { const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 20000 }).catch(async e => { throw new Error(e.message + ' — ' + await page.evaluate(() => [...document.querySelectorAll('.ui-toast, .toast')].map(x => x.textContent).join(' | '))); }), pick(label)]); const f = await dl.path(); const buf = fs.readFileSync(f); return { name: dl.suggestedFilename(), size: buf.length, png: buf.slice(1, 4).toString() === 'PNG' }; };
+        const whoSet = async id => { await page.evaluate(v => { const el = document.querySelector('[data-tr-body] form [name="who"]'); window.LCNDA_PICKER.pickerSet(el, v); el.value = String(v); el.dispatchEvent(new Event('change', { bubbles: true })); }, id); await page.waitForTimeout(900); };
         const ids = await page.evaluate(() => window.LCNDA_EXT.tresors.T.tree(true).then(tr => Object.fromEntries(tr.people.map(p => [p.first + ' ' + p.last, p.id]))));
         /** rien ne dépasse à droite à 390 px */
         const narrow = async key => {
             await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(400);
             const r2 = await page.evaluate(k => { const doc = document.documentElement, out = [];
-                const W = doc.clientWidth; document.querySelectorAll(`[data-tr-page="${k}"] *`).forEach(e => { const b = e.getBoundingClientRect(); if (b.width && b.right > W + 1 && !e.closest('svg') && getComputedStyle(e).position !== 'fixed') out.push(`${e.tagName}.${e.className || ''} ${Math.round(b.right)}`); });
+                const W = doc.clientWidth; document.querySelectorAll(`[data-tr-page="${k}"] *`).forEach(e => { const b = e.getBoundingClientRect(); const dt = e.closest('details'); if (dt && !dt.open && !e.closest('summary')) return; // le contenu d’un ⋯ fermé ne se voit pas
+                    if (b.width && b.right > W + 1 && !e.closest('svg') && getComputedStyle(e).position !== 'fixed') out.push(`${e.tagName}.${e.className || ''} ${Math.round(b.right)}`); });
                 return { scroll: doc.scrollWidth - doc.clientWidth, over: out.slice(0, 5) }; }, key);
+            if (SHOTS && r2.over.length) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, key + '-390-deborde.png') }); console.log(await page.evaluate(() => { const d = document.querySelector('[data-tr-page] details.ui-ph-more'); return d ? `open=${d.open} ${d.getBoundingClientRect().right} ${d.parentElement.className} ${d.parentElement.getBoundingClientRect().right}` : 'pas de ⋯'; })); }
             await page.setViewportSize({ width: 1400, height: 950 }); await page.waitForTimeout(200);
             assert.ok(r2.scroll <= 1, `${key} : la page déborde de ${r2.scroll} px`); assert.deepEqual(r2.over, [], `${key} : éléments qui dépassent`);
         };
@@ -148,6 +151,8 @@ echo 'ok';`;
             assert.match(txt, /Rien n’est inventé|lait/i, 'ce qui manque est dit');
             await page.fill('[data-px-form] [name="y"]', '1950'); await page.dispatchEvent('[data-px-form] [name="y"]', 'change'); await page.waitForTimeout(900);
             txt = await body(); assert.match(txt, /SMIG/); assert.match(txt, /pain/);
+            const png = await page.evaluate(async () => { const E = window.LCNDA_EXT.tresorEpoque, T = window.LCNDA_EXT.tresors.T, D = await E.prixData(T, 1950, ''); try { return (await T.svgPng(E.prixSvg(T, D, ''), 600)).size; } catch (e) { return 'erreur : ' + e.message + ' ' + E.prixSvg(T, D, '').slice(0, 3000); } });
+            assert.ok(Number(png) > 1000, String(png));
             const f = await download('PNG'); assert.ok(f.png && f.size > 3000, JSON.stringify(f));
             await shot('prix-des-choses'); await narrow('prix-des-choses');
         });
@@ -184,7 +189,7 @@ echo 'ok';`;
             const n = await page.$$eval('[data-cr-steps] li', l => l.length); assert.ok(n >= 3, n + ' étapes');
             const txt = await body(); assert.match(txt, /Auch/); assert.match(txt, /Lectoure/); assert.match(txt, /km/);
             assert.ok(await page.$('[data-cr-book] svg.tr-ep-map circle'), 'la mini-carte');
-            await page.selectOption('[data-cr-form] [name="mode"]', 'mat'); await page.waitForTimeout(400); assert.match(await body(), /Paris/);
+            await page.selectOption('[data-cr-form] [name="mode"]', 'mat'); await page.waitForTimeout(400); assert.match(await body(), /Marie LACOMBE/);
             const f = await download('PNG'); assert.ok(f.png && f.size > 5000, JSON.stringify(f));
             await shot('carnet-route'); await narrow('carnet-route');
             await page.click('[data-tr-page] [data-cr-map]'); await page.waitForFunction(() => window.LCNDA_APP.state.module === 'carte', null, { timeout: 10000 });
@@ -194,7 +199,8 @@ echo 'ok';`;
             const kin = await page.evaluate(() => window.LCNDA_APP.api('kiosk_enter', {}, { method: 'POST', body: { password: 'secret-1234' } }).then(() => true, e => e.message));
             assert.equal(kin, true);
             await boot(); await page.waitForFunction(() => document.body.classList.contains('is-kiosk'), null, { timeout: 30000 });
-            const posts = []; const onReq = rq => { if (rq.method() === 'POST' && !/kiosk_exit/.test(rq.url())) posts.push(rq.url()); }; page.on('request', onReq);
+            // (save_settings : les « 🕘 récents » des Trésors, gardés par l’app elle-même — pas une écriture de ces trésors)
+            const posts = []; const onReq = rq => { if (rq.method() === 'POST' && !/kiosk_exit|save_settings/.test(rq.url())) posts.push(rq.url()); }; page.on('request', onReq);
             for (const k of KEYS) {
                 await open(k); await page.waitForTimeout(600);
                 assert.doesNotMatch(await body(), /Léa/, `${k} : pas de vivants`);

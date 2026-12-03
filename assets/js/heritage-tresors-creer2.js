@@ -9,7 +9,7 @@
  *  - 📣 L'affiche de la réunion de famille : titre, date, lieu, mini-arbre, photos ; PNG, SVG, PDF, Dessin vectoriel, Mise en page.
  *  - 📆 Le calendrier de la famille à imprimer : 12 mois, anniversaires de naissance et de mariage (vivants : le jour et le mois seulement),
  *    une photo par mois quand il y en a une, PDF.
- *  - 🎬 Le petit film de l'ancêtre : un projet du Studio d'animation fait tout seul (ext.tresorFilm), proposé depuis « 🎞 Une vie en
+ *  - 🎬 Le petit film de l'ancêtre : un projet du Studio d'animation fait tout seul (ext.tresorLifeFilm), proposé depuis « 🎞 Une vie en
  *    diaporama » (heritage-tresors-memoire.js) pour ne pas faire un doublon ; personnes décédées seulement, sauf si on coche.
  * Mode consultation (body.is-kiosk, LCNDA_GUEST) : rien ne s'écrit (ni enregistrement, ni copie dans les médias, ni film, ni vectoriel).
  */
@@ -234,7 +234,7 @@
         const stamp = `<g><rect x="${sx}" y="${sy}" width="150" height="180" fill="#f8f1e0"/>${perf}<rect x="${sx + 12}" y="${sy + 12}" width="126" height="156" fill="#a8432c"/><g color="#f8e7c8" fill="#f8e7c8">${motif}</g>
             <text x="${sx + 75}" y="${sy + 34}" font-size="16" font-family="Georgia, serif" text-anchor="middle" fill="#f8e7c8" letter-spacing="2">${esc(i18n('POSTES'))}</text><text x="${sx + 75}" y="${sy + 158}" font-size="22" font-family="Georgia, serif" text-anchor="middle" fill="#f8e7c8" font-weight="700">${esc(o.value || '10 c')}</text></g>`;
         const town = String(o.postmark || '').trim().toUpperCase(), pcx = sx - 10, pcy = sy + 150;
-        const mark = town || o.date ? `<g fill="none" stroke="#2b2b52" stroke-width="3" opacity=".78"><circle cx="${pcx}" cy="${pcy}" r="78"/><circle cx="${pcx}" cy="${pcy}" r="52"/>${[0, 1, 2, 3].map(i => `<path d="M${pcx + 90} ${pcy - 30 + i * 20} q30 -14 60 0 t60 0 t60 0"/>`).join('')}</g>
+        const mark = town || o.date ? `<g fill="none" stroke="#2b2b52" stroke-width="3" opacity=".78"><circle cx="${pcx}" cy="${pcy}" r="78"/><circle cx="${pcx}" cy="${pcy}" r="52"/>${[0, 1, 2, 3].map(i => `<path d="M${pcx + 80} ${pcy - 30 + i * 20} q20 -12 40 0 t40 0 t40 0"/>`).join('')}</g>
             <path id="pcmk" d="M${pcx - 64} ${pcy} a64 64 0 1 1 128 0" fill="none"/><g fill="#2b2b52" opacity=".85" font-family="Georgia, serif" font-weight="700"><text font-size="17" letter-spacing="2" text-anchor="middle"><textPath href="#pcmk" startOffset="50%">${esc(town.slice(0, 22))}</textPath></text><text x="${pcx}" y="${pcy + 8}" font-size="17" text-anchor="middle">${esc(o.date ? o.date.split('-').reverse().map((x, i) => (i === 2 ? x.slice(2) : x)).join('·') : '')}</text></g>` : '';
         return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${PC_W} ${PC_H}" width="${PC_W}" height="${PC_H}"><rect width="${PC_W}" height="${PC_H}" fill="${PAPER}"/>
             <g font-family="Georgia, serif" fill="${INK}"><text x="${PC_W / 2 - 80}" y="84" font-size="54" letter-spacing="10" text-anchor="middle">${esc(i18n('CARTE POSTALE'))}</text><text x="70" y="140" font-size="18" font-style="italic">${esc(i18n('Correspondance'))}</text><text x="${mid + 30}" y="140" font-size="18" font-style="italic">${esc(i18n('Adresse'))}</text>
@@ -258,7 +258,7 @@
             <label>${i18n('Le message')}<textarea name="message" rows="5" maxlength="600"></textarea></label>
             <div><span class="pk-lab">${i18n('De la part de (une fiche, ou un nom)')}</span>${P().pickerField({name: 'from', kind: 'person', allowFree: true})}</div>
             <div><span class="pk-lab">${i18n('Pour')}</span>${P().pickerField({name: 'to', kind: 'person', allowFree: true})}</div>
-            <label>${i18n('L’adresse')}<textarea name="address" rows="3" maxlength="300" placeholder="${esc(i18n('12, rue des Tilleuls\n19000 Tulle'))}"></textarea></label>
+            <label>${i18n('L’adresse')}<textarea name="address" rows="3" maxlength="300" placeholder="${esc(i18n('12, rue des Tilleuls — 19000 Tulle'))}"></textarea></label>
             <div class="h-tr-row"><label>${i18n('Le cachet de la poste (ville)')}<input name="postmark" maxlength="40"></label><label>${i18n('La date')}<input type="date" name="date"></label><label>${i18n('Le timbre')}<input name="value" maxlength="8" style="width:5em" value="10 c"></label></div>
             <p class="h-tr-muted">${i18n('La carte est une création : rien n’est envoyé en ligne. Les rubriques sont celles des fiches de cartes postales de Documents.')}</p>
         </form><div class="h-tr-view h-tr-c2-faces"><figure><div class="h-tr-c2-prev" data-pc-recto></div><figcaption>${i18n('Recto')}</figcaption></figure><figure><div class="h-tr-c2-prev" data-pc-verso></div><figcaption>${i18n('Verso')}</figcaption></figure></div></div>`;
@@ -445,7 +445,7 @@
         const out = [titleScene(T.name(p), T.life(p), 5)], portrait = photos.find(m => m.filename === p.portrait) || (p.portrait ? {id: 0, filename: p.portrait, title: T.name(p)} : null);
         if (portrait) out.push(imageScene(portrait, T.name(p), sec));
         evs.forEach(e => { const a = T.ageAt(p, e.d, e.y), pl = T.place(tr, e.place);
-            out.push(titleScene(e.label || '', [T.on(e.d, e.y), pl ? T.at(pl) : '', a != null && a >= 0 && e.tag !== 'BIRT' ? i18n('à {n} ans', {n: String(a)}) : ''].filter(Boolean).join(' · '), sec, {bg: '#2a2016', color: '#f3e7c9'})); });
+            out.push(titleScene(e.label || '', [e.what && e.tag === 'OCCU' ? e.what : '', T.on(e.d, e.y), pl ? T.at(pl) : '', a != null && a >= 0 && e.tag !== 'BIRT' ? i18n('à {n} ans', {n: String(a)}) : ''].filter(Boolean).join(' · '), sec, {bg: '#2a2016', color: '#f3e7c9'})); });
         photos.filter(m => m !== portrait && m.filename !== p.portrait).slice(0, 10).forEach(m => out.push(imageScene(m, m.title || '', sec)));
         const located = evs.filter(e => { const x = tr.places?.[e.place]; return x && x.lat != null && x.lng != null; });
         if (map && located.length >= 2) out.push(scene('migrations', {name: i18n('Les lieux de sa vie'), dur: 20, title: i18n('Les lieux de sa vie'), who: 'desc', root: p.id, surname: '', from: p.by || null, to: p.dy || null, colorBy: 'surname', colors: {}, maxKeys: 8, otherColor: '#8a8f99', basemap: 'osmfr', dim: 0.18, tone: '', trails: true, trailStay: false, fadeDead: true, life: 25, dot: 6, shape: 'circle', labels: 'places',
@@ -461,9 +461,9 @@
         const title = i18n('La vie de {name}', {name: T.name(p)}), scenes = filmScenes(T, tr, p, photos, opts);
         const r = await T.post('save_anim_project', {id: 0, title, data: {v: 1, scenes}}), id = Number((r?.result || r)?.id);
         if (!id) throw new Error(i18n('Le film n’a pas pu être enregistré.'));
-        const msg = i18n('🎬 « {title} » : {n} scènes, ouvert dans le Studio d’animation.', {title, n: String(scenes.length)});
-        if (A().undoToast) A().undoToast(msg, {undo: async () => { await T.post('delete_anim_project', {id}).catch(() => {}); document.querySelector('dialog.an-dlg, dialog[data-anim-studio]')?.close?.(); }}); else T.toast(msg, 'success');
-        await ext.openAnimStudio({id});
+        // le Studio s'ouvre en plein écran : le « ↶ Annuler » vient quand on le referme (le film est déjà enregistré, rien ne se perd)
+        const msg = i18n('🎬 « {title} » : {n} scènes, rangé dans le Studio d’animation.', {title, n: String(scenes.length)});
+        await ext.openAnimStudio({id, onClose: () => { if (A().undoToast) A().undoToast(msg, {undo: () => T.post('delete_anim_project', {id}).catch(() => {})}); else T.toast(msg, 'success'); }});
         return {id, scenes};
     }
     /** la petite fenêtre : la personne (décédée par défaut), le temps par étape, la carte → le film ouvert dans le Studio */
@@ -480,5 +480,5 @@
                 if (p.living && !form.elements.living.checked) return T.fail(form.elements.film_who, i18n('C’est une personne vivante : le film est prévu pour les ancêtres disparus. Coche la case plus bas si tu veux quand même.'));
                 try { await makeFilm(T, p.id, {sec: Math.max(2, Math.min(20, Number(form.elements.sec.value) || 5)), map: form.elements.map.checked}); } catch (e) { T.toast(e.message, 'error'); return false; } }});
     }
-    ext.tresorFilm = {filmScenes, makeFilm, dialog: filmDialog};
+    ext.tresorLifeFilm = {filmScenes, makeFilm, dialog: filmDialog};
 })();

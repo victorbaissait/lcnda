@@ -144,7 +144,10 @@ function detect3(opts) {
     }
     const inHeadBar = el => (head && head.contains(el)) || (bar && bar.contains(el));
     // un fond pleine largeur (bandeau, onglets d'un bord à l'autre, séparateur) : voulu ; ce qu'il y a dedans est mesuré
-    const bandOf = el => { for (let e = el; e && e !== W; e = e.parentElement) { const r = e.getBoundingClientRect(); if (r.width >= iw - 3 && fullW(r) && e !== el) return e; } return null; };
+    // un bord gauche ou droit visible : c'est une boîte (un champ, une carte), pas un bandeau
+    const sideBorder = e => { const s = cs(e); return ['Left', 'Right'].some(K => parseFloat(s[`border${K}Width`]) >= 1 && !/none|hidden/.test(s[`border${K}Style`]) && alpha(s[`border${K}Color`]) > 0.2); };
+    const isBand = e => { const r = e.getBoundingClientRect(); return r.width >= iw - 3 && fullW(r) && !sideBorder(e); };
+    const bandOf = el => { for (let e = el; e && e !== W; e = e.parentElement) if (e !== el && isBand(e)) return e; return null; };
     // un panneau latéral sur toute la hauteur (rail d'outils, panneau de droite d'un éditeur) : voulu, comme un bandeau
     const oneSide = r => (r.left - inner.left < 1.5) !== (inner.right - r.right < 1.5);
     const sideOf = el => { for (let e = el; e && e !== W; e = e.parentElement) { const r = e.getBoundingClientRect(); if (r.height >= (zoneBottom - zoneTop) - 3 && r.top - zoneTop < 1.5 && zoneBottom - r.bottom < 1.5 && oneSide(r) && r.width < iw * 0.45 && isFrame(e)) return e; } return null; };
@@ -157,10 +160,14 @@ function detect3(opts) {
         if (it.kind === 'case' && it.el.closest('label')) continue; // la case et son texte : mesurés par le texte
         const {r, vClip, hClip} = clipRect(it.el, it.r);
         if (r.right - r.left < 1 || r.bottom - r.top < 1) continue;
-        if (it.kind !== 'texte' && fullW(r) && r.right - r.left >= iw - 3) continue; // le bandeau lui-même
+        if (it.kind !== 'texte' && isBand(it.el)) continue; // le bandeau lui-même
         if (sideOf(it.el) || (it.kind === 'bloc' || it.kind === 'image') && isColumn(it.el)) continue;
+        // une image qui remplit sa colonne (la visionneuse : la photo à gauche, les détails à droite) : voulu
+        if (it.kind === 'image') { let col = false; for (let e = it.el.parentElement; e && e !== W; e = e.parentElement) if (isColumn(e)) { col = true; break; } if (col) continue; }
         const hb = inHeadBar(it.el), band = hb ? null : bandOf(it.el);
         if (hb && !/texte|bouton|champ|onglet/.test(it.kind)) continue;
+        // dans un bandeau qui se voit (barre d'onglets, fond de couleur, trait) : seul le texte compte, à 12 px du bord
+        if (band && it.kind !== 'texte') { let framed = false; for (let e = it.el.parentElement; e && e !== W; e = e.parentElement) { if (isBand(e) && isFrame(e)) { framed = true; break; } } if (framed) continue; }
         const g = {l: r.left - inner.left, r: inner.right - r.right, t: r.top - zoneTop, b: zoneBottom - r.bottom};
         const bad = [];
         if (opts.pass !== 'bottom') {
@@ -188,8 +195,8 @@ function detect3(opts) {
         if (minL > DOUBLE && minR > DOUBLE && !centred) add('double', {type: 'double', kind: 'marges', label: `${Math.round(minL)} px à gauche, ${Math.round(minR)} px à droite`, item: '', box: '', bad: 'double padding'});
     }
     // deux boutons, deux blocs voisins : 4 px au moins (sauf un groupe voulu d'un seul tenant)
-    const GROUP = '.segmented, [role=tablist], [role=group], [role=radiogroup], .btn-group, .button-group, .ui-seg, [class*="seg"], [class*="tabs"], [class*="pills"], [class*="toolbar"], [class*="-tb"], .ui-ph-actions';
-    const boxy = el => !/^(KBD|CODE|MARK|ABBR|SUP|SUB|SPAN|B|I|EM|STRONG|SMALL)$/.test(el.tagName) && (el.matches('button, a.button, [role=button], [role=tab], select, input:not([type=hidden]):not([type=checkbox]):not([type=radio]), textarea') || (!/^(A|LABEL|LI|TR|TD)$/.test(el.tagName) && isFrame(el)));
+    const GROUP = '.segmented, [role=tablist], [role=group], [role=radiogroup], .btn-group, .button-group, .ui-seg, [class*="seg"], [class*="tabs"], [class*="pills"], [class*="toolbar"], [class*="-tb"], .ui-ph-actions, .ed-save, [class*="split"]';
+    const boxy = el => !/^(KBD|CODE|MARK|ABBR|SUP|SUB|SPAN|B|I|EM|STRONG|SMALL)$/.test(el.tagName) && cs(el).display !== 'inline' && (el.matches('button, a.button, [role=button], [role=tab], select, input:not([type=hidden]):not([type=checkbox]):not([type=radio]), textarea') || (!/^(A|LABEL|LI|TR|TD)$/.test(el.tagName) && isFrame(el)));
     for (const el of W.querySelectorAll('*')) {
         const p = el.parentElement; if (!p || !boxy(el) || !visible(el) || el.closest(SKIP) || posOut(el)) continue;
         if (p.matches(GROUP) || p.closest('[role=tablist], .segmented, [role=menu], table, .ui-menu')) continue;

@@ -1476,8 +1476,21 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
    boutons, une grille de choix, des onglets : la même marge de 20 px sur les côtés (test-rien-de-colle-3.js).
    Sans effet sur ce qui a déjà sa marge (corps, grille de champs, libellé : leur règle l’emporte, celle-ci ne pèse rien),
    sur l’en-tête et la barre du bas, ni sur un bloc qui contient lui-même un corps (pas de double marge). */
-:where(dialog.modal, dialog.modal > form) > :where(:not(.modal-head, .modal-actions, .modal-body, .h-dialog-body, .form-grid, label, form, input, dialog, script, style, template, img, canvas, video, iframe, svg, hr, .leaflet-container, .maplibregl-map, .ui-form-errors, :has(.modal-head, .modal-actions, .modal-body, .h-dialog-body, > .form-grid))) { padding-left: 20px; padding-right: 20px; }
-:where(dialog.modal, dialog.modal > form) > :where(.modal-head) + :where(:not(.modal-body, .h-dialog-body, .form-grid, label, input, .leaflet-container, .maplibregl-map, :has(.modal-body, .h-dialog-body, > .form-grid))) { padding-top: 12px; }
+:where(dialog.modal, dialog.modal > form:first-child) > :where(:not(.modal-head, .modal-actions, .modal-body, .h-dialog-body, .form-grid, label, form:first-child, input, dialog, script, style, template, img, canvas, video, iframe, svg, hr, table, .segmented, [role=tablist], .leaflet-container, .maplibregl-map, .ui-form-errors, :has(.modal-head, .modal-actions, .modal-body, .h-dialog-body, > .form-grid))) { padding-left: 20px; padding-right: 20px; }
+:where(dialog.modal, dialog.modal > form:first-child) > :where(.modal-head) + :where(:not(.modal-body, .h-dialog-body, .form-grid, label, input, .leaflet-container, .maplibregl-map, :has(.modal-body, .h-dialog-body, > .form-grid))) { padding-top: 12px; }
+/* un libellé tout simple (le texte, puis son champ) : le texte au-dessus, 4 px, puis le champ — jamais collé à son libellé ;
+   un libellé « à côté » (Style [choix]) : 6 px entre les deux */
+:where(.h-dialog-body > label:not([class]), .h-sc-newname, .sc-good label, .h-cmp-right label, .ct-ac > label, .cx-body > label, .h-block-label):where(:not(:has(> input[type=checkbox], > input[type=radio]))) { display: grid; gap: 4px; }
+:where(.h-dialog-body > label:not([class]), .h-sc-newname, .ct-ac > label, .cx-body > label, .h-block-label) > :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea) { width: 100%; }
+:where(.h-cite-bar, .cl-out, .bk-team-tools) > label > :is(input, select) { margin-left: 6px; }
+/* des fenêtres dont le contenu touchait le bord (trouvées par test-rien-de-colle-3.js) */
+.sd-wiz .sd-wroot > form > :not(.modal-head, .modal-actions) { padding-left: 20px; padding-right: 20px; }
+.sd-srcdlg .sd-t { margin-left: 20px; margin-right: 20px; width: calc(100% - 40px); }
+.my-preset-editor .my-preset-grid > :not(.form-grid) { padding-left: 20px; padding-right: 20px; }
+.msr-big > .msr-tabs { margin-left: 20px; margin-right: 20px; }
+.dashboard-reorder-row .order-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+dialog.cq3g-dlg { padding-top: 12px; padding-bottom: 12px; }
+dialog .cq3g-row > label { gap: 4px; }
 .modal-body > .person-history-list { padding: 0; }
 .person-history-modal { width: var(--modal-l); }
 .person-history-list { display: grid; gap: 10px; padding: 18px 20px; max-height: 62vh; overflow: auto; }
@@ -2200,7 +2213,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .dialog-labels-block { margin: 4px 20px 18px; padding-top: .85rem; border-top: 2px solid var(--ink); }
 .dialog-labels-block > .section-label { display: block; margin: 0 0 .55rem; }
 .event-confidence-grid { display: grid; grid-template-columns: minmax(180px,.7fr) minmax(0,1.3fr); gap: 10px 14px; }
-.event-confidence-grid label { margin: 0; }
+.event-confidence-grid label { margin: 0; display: grid; gap: 4px; }
 .event-confidence-grid .form-help { display: block; margin-top: 5px; font-weight: 400; }
 .event-confidence-origin-wrap { position: relative; }
 .event-confidence-media-field { display: grid; gap: 7px; margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--line-color); }
@@ -4037,7 +4050,7 @@ html.is-screen-embed.is-screen-embed-sidebar .workspace{grid-column:2}
 .h-fp-fhead>b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .h-fp-vis{display:flex;margin:0}.h-fp-vis input{margin:0}
 .h-fp-flabel{flex:1;min-width:60px;font-weight:700;padding:2px 8px;min-height:0;height:28px;font-size:inherit}
-.h-fp-ftools{display:flex;gap:3px;align-items:center;margin-left:auto}
+.h-fp-ftools{display:flex;gap:4px;align-items:center;margin-left:auto}
 .h-fp-ftools button{min-width:26px;height:26px;padding:0 5px;border:var(--line);background:var(--surface,#fff);cursor:pointer;color:inherit}
 .h-fp-ftools button:disabled{opacity:.35;cursor:default}
 .h-fp-ftools .h-fp-tg.on{background:#055dff;color:#fff;border-color:#055dff}

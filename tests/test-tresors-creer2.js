@@ -149,7 +149,6 @@ const t = async (name, fn) => { if (only && !name.includes(only) && !/aucune err
         await t('🎬 le petit film : depuis « Une vie », décédés par défaut, vivant refusé sans la case, projet du Studio ouvert, ↶ Annuler', async () => {
             await open('une-vie');
             await page.click('[data-tr-page] [data-uv-film]'); await page.waitForTimeout(1500);
-            if (process.env.DBG) console.log(await page.evaluate(() => ({dlg: [...document.querySelectorAll('dialog')].map(d => d.open + ':' + d.className + ':' + d.textContent.slice(0, 80)), toast: [...document.querySelectorAll('.ui-toast')].map(x => x.textContent), film: !!window.LCNDA_EXT.tresorFilm, btn: document.querySelector('[data-uv-film]')?.outerHTML})), errors);
             await page.waitForSelector('dialog[open] [name=sec]');
             const def = await page.$eval('dialog[open] [name=film_who]', x => Number(x.value));
             const dead = await page.evaluate(i => window.LCNDA_EXT.tresors.T.tree().then(tr => !tr.byId.get(i).living), def); assert.equal(dead, true, 'une personne décédée par défaut');
@@ -160,11 +159,12 @@ const t = async (name, fn) => { if (only && !name.includes(only) && !/aucune err
             assert.equal((await api('anim_projects')).projects.length, 0, 'pas de film pour une vivante sans la case');
             await page.evaluate(i => { const h = document.querySelector('dialog[open] [name=film_who]'); h.value = String(i); }, def);
             await page.click('dialog[open] button[type=submit], dialog[open] [data-submit]');
-            await page.waitForFunction(() => document.querySelector('.an-dlg[open], dialog[open].an-dlg, [data-an-root]') || [...document.querySelectorAll('dialog[open]')].some(d => /Studio|scène|Scène/.test(d.textContent)), null, { timeout: 15000 });
+            await page.waitForSelector('dialog.an-dlg[open]', { timeout: 20000 });
             const pj = (await api('anim_projects')).projects; assert.equal(pj.length, 1);
             const full = (await api('anim_project', { id: pj[0].id })).project, types = full.data.scenes.map(s => s.type);
             assert.match(full.title, /^La vie de /); assert.equal(types[0], 'title'); assert.ok(types.includes('migrations'), 'la carte de ses lieux'); assert.ok(types.filter(x => x === 'title').length >= 4, 'les étapes');
             await shot('film-ancetre');
+            await page.click('dialog.an-dlg[open] [data-an="close"]'); await page.waitForTimeout(600);
             await undo();
             assert.equal((await api('anim_projects')).projects.length, 0, '↶ : le film retiré');
             await boot();

@@ -3,7 +3,7 @@
 .dac-app [data-dac-msg]:empty{display:none}
 .dac-app select{max-width:100%}
 .dac-people{width:min(var(--modal-s, 540px), calc(100vw - 32px))}
-.dac-people-list{max-height:min(60vh, 520px);overflow:auto;padding:0 2px}
+.dac-people-list{max-height:min(60vh, 520px);overflow:auto;padding:0 20px}
 .dac-people-list ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
 .dac-person{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border:1px solid var(--line, #e3e6ea);border-radius:10px;background:var(--panel, #fff);color:inherit;font:inherit;text-align:left;cursor:pointer}
 .dac-person:hover, .dac-person:focus-visible{border-color:#4e79a7;background:#f3f7fc}

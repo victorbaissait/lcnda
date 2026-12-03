@@ -8,7 +8,7 @@
 .aia-head > div:first-child{flex:1;min-width:0}
 .aia-head b{display:block;font-size:1.05rem}
 .aia-where{display:block;color:var(--muted,#666);font-size:.78rem;overflow-wrap:anywhere}
-.aia-head-acts{display:flex;gap:.15rem}
+.aia-head-acts{display:flex;gap:4px}
 .aia-ibtn{border:0;background:none;color:inherit;font:inherit;font-size:1.05rem;line-height:1;padding:.35rem .45rem;cursor:pointer}
 .aia-ibtn:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
 .aia-thread{flex:1;overflow:auto;padding:.8rem .9rem;display:flex;flex-direction:column;gap:.6rem}
