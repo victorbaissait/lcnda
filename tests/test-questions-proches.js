@@ -146,7 +146,7 @@ const XSS = '<img src=x onerror="window.__qpx=1">';
             assert.equal(out.import.status, 200); assert.deepEqual(out.import.body.counts, { testimony: 1, memory: 2, skip: 0 });
             const mems = out.person.body.family_memories; const t = mems.find(m => m.kind === 'testimony');
             assert.ok(t); assert.equal(t.title, 'Que te rappelles-tu de Marie ?'); assert.ok(t.content.includes(XSS)); // gardé en texte, échappé à l'affichage
-            assert.match(t.origin_text, /^Anne Martin, réponse au questionnaire « Souvenirs .* », le \d{1,2}(er)? \w+ 20\d\d$/u);
+            assert.match(t.origin_text, /^Anne Martin, réponse au questionnaire « Souvenirs .* », le \d{1,2}(er)? \p{L}+ 20\d\d$/u);
             assert.ok(t.people.some(l => l.role === 'about' && Number(l.person.id) === 1)); assert.ok(t.people.some(l => l.role === 'transmitted' && Number(l.person.id) === 2));
             assert.equal(out.after.body.questionnaire.status, 'answered'); assert.equal(out.after.body.questionnaire.memories.length, 3);
             assert.equal(out.undo.body.removed, 3); assert.equal(out.personUndo.body.family_memories.length, 0); assert.equal(out.afterUndo.body.questionnaire.status, 'prepared');
@@ -184,6 +184,7 @@ const XSS = '<img src=x onerror="window.__qpx=1">';
         if (chromium) {
             const ctx = await browser.newContext({ acceptDownloads: true, viewport: { width: 1440, height: 950 } });
             const p = await ctx.newPage(); const errs = [];
+            await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
             p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|tile|ERR_/.test(m.text())) errs.push(m.text()); });
             await p.goto(base, { waitUntil: 'load' });
             await p.waitForFunction(() => window.LCNDA_APP?.state && window.LCNDA_QUESTIONS);
