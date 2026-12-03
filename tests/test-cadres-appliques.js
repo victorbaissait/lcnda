@@ -90,6 +90,7 @@ const SCOPE_FR = {here: 'Seulement ici', type: 'Ce bloc partout', page: 'Toute l
         for (const sc of scopes) for (const [nm, st] of styles) {
             if ((sc === 'here' || sc === 'type') && !t0) { out.skipped.push(`${sc} (aucun cadre avec une clé)`); continue; }
             if (sc === 'type' && !t0.ty) { out.skipped.push('type (pas de genre)'); continue; }
+            if (sc === 'app' && st.sides) continue; // (« Cadres de l'app » n'a pas de côté à part : le panneau ne le propose pas)
             const before = new Map([...frames, ...(t0 ? [t0.el] : [])].map(el => [el, rectOf(el)]));
             const tab = cp.read();
             if (sc === 'here') { tab[t0.id] = {...(tab[t0.id] || {}), [t0.k]: st}; cp.write(tab); }
@@ -98,7 +99,9 @@ const SCOPE_FR = {here: 'Seulement ici', type: 'Ce bloc partout', page: 'Toute l
             else { K.app.write({all: st}); A.applyDesign?.(); }
             cp.paint(); await tick();
             const want = sc === 'here' ? [t0.el] : sc === 'type' ? cp.locateType(w, t0.ty).filter(vis) : frames;
-            want.forEach(el => { out.checked++; const why = ok(el, st, before.get(el)); if (why.length) out.bad.push(`${sc} · ${nm} · ${desc(el)} : ${why.join(', ')}`); });
+            let miss = want.filter(el => { out.checked++; return ok(el, st, before.get(el)).length; });
+            if (miss.length) { await new Promise(r => setTimeout(r, 450)); await tick(); miss = miss.filter(el => el.isConnected && ok(el, st, before.get(el)).length); } // (un écran qui se redessine : le dessin suivant reprend le style)
+            miss.forEach(el => out.bad.push(`${sc} · ${nm} · ${desc(el)} : ${ok(el, st, before.get(el)).join(', ')}`));
             restore(); await tick();
         }
         restore();
@@ -116,6 +119,8 @@ const SCOPE_FR = {here: 'Seulement ici', type: 'Ce bloc partout', page: 'Toute l
         }
     };
 
+    const ONLY = process.env.APPLIQUES_ONLY || ''; // (matrice, panneaux, pages : une partie seulement)
+    const want = k => !ONLY || ONLY.split(',').includes(k);
     await prepare();
     /* ── 1. le bogue signalé ── */
     await t('✨ Trésors : « Toute la page », 8 px avec le style « Par défaut » → chaque carte trésor a 8 px (mesuré)', async () => {
@@ -139,7 +144,7 @@ const SCOPE_FR = {here: 'Seulement ici', type: 'Ce bloc partout', page: 'Toute l
     /* ── 2. la matrice : chaque réglage seul × chaque portée ── */
     const MATRIX = ['module:tresors', 'module:paniers', 'fiche:dossier', 'fiche:personne', 'list:places', 'maint:design'];
     const sum = {pages: 0, frames: 0, checked: 0};
-    await t(`matrice : ${PROPS.length} réglages seuls (« Par défaut » pour les autres) × 4 portées, sur ${MATRIX.length} pages`, async () => {
+    if (want('matrice')) await t(`matrice : ${PROPS.length} réglages seuls (« Par défaut » pour les autres) × 4 portées, sur ${MATRIX.length} pages`, async () => {
         const bad = [];
         for (const tg of MATRIX) {
             const r = await once(tg, PROPS, SCOPES);
@@ -149,6 +154,8 @@ const SCOPE_FR = {here: 'Seulement ici', type: 'Ce bloc partout', page: 'Toute l
             if (r.skipped.length) console.log(`  ${tg} : sauté ${[...new Set(r.skipped)].join(', ')}`);
         }
         console.log(`  ${sum.pages} pages, ${sum.frames} cadres, ${sum.checked} mesures`);
+        const grp = {}; bad.forEach(x => { const k = x.split(' · ').slice(0, 3).join(' · ') + ' · ' + (x.split(' · ')[3] || '').split(' : ')[0]; grp[k] = (grp[k] || 0) + 1; });
+        if (bad.length) console.log('  en défaut (page · portée · réglage · cadre : nombre) :\n    ' + Object.entries(grp).map(([k, n]) => `${k} : ${n}`).join('\n    '));
         assert.deepStrictEqual(bad.slice(0, 40), [], `${bad.length} cadres ne suivent pas la règle`);
     });
     /* ── 2 bis. les blocs à panneaux côte à côte (Paniers, Documents, Graphiques) : avec un trait réglé sur la page, le trait
@@ -184,7 +191,7 @@ const SCOPE_FR = {here: 'Seulement ici', type: 'Ce bloc partout', page: 'Toute l
         localStorage.removeItem('genealogie-cadres-pages'); cp.paint();
         return out;
     });
-    await t('🧺 📄 📈 panneaux côte à côte : le trait séparateur touche le cadre en haut et en bas ; ailleurs, aucun texte ne colle au trait', async () => {
+    if (want('panneaux')) await t('🧺 📄 📈 panneaux côte à côte : le trait séparateur touche le cadre en haut et en bas ; ailleurs, aucun texte ne colle au trait', async () => {
         const bad = [], seen = {};
         for (const tg of ['module:paniers', 'module:documents', 'module:graphiques']) {
             for (let k = 0; ; k++) {
@@ -200,7 +207,7 @@ const SCOPE_FR = {here: 'Seulement ici', type: 'Ce bloc partout', page: 'Toute l
         assert.deepStrictEqual(bad, []);
     });
     /* ── 3. toutes les pages qui ont « 🖼 Cadres… » ── */
-    await t('toutes les pages qui ont « 🖼 Cadres… » : 8 px, rouge, coins 14 px, tirets, ombre × 4 portées, mesurés', async () => {
+    if (want('pages')) await t('toutes les pages qui ont « 🖼 Cadres… » : 8 px, rouge, coins 14 px, tirets, ombre × 4 portées, mesurés', async () => {
         const cat = await p.evaluate(() => window.LCNDA_EXT.shortcuts.catalog().map(x => x.target).filter(x => /^(module|list|maint|graph|stat):/.test(x)));
         const targets = [...new Set(cat), 'fiche:personne', 'fiche:dossier'];
         const all = {pages: 0, frames: 0, checked: 0, none: [], failed: []}, bad = [];

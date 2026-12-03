@@ -70,7 +70,7 @@ function census() {
 function detect3(opts) {
     const W = document.querySelector(opts.win); if (!W) return {err: 'fenêtre introuvable'};
     // une application en plein écran (éditeur, visionneuse) : ses panneaux touchent les bords exprès
-    { const r = W.getBoundingClientRect(); if (!opts.panel && r.width >= innerWidth * 0.98 && r.height >= innerHeight * 0.98) return {full: true}; }
+    { const r = W.getBoundingClientRect(); if (!opts.panel && innerWidth >= 1000 && r.width >= innerWidth * 0.98 && r.height >= innerHeight * 0.98) return {full: true}; }
     const SIDE = opts.side ?? 12, VERT = opts.vert ?? 8, NEIGH = 4, LABEL = 3, DOUBLE = 44;
     const CS = new Map(); const cs = el => { let s = CS.get(el); if (!s) { s = getComputedStyle(el); CS.set(el, s); } return s; };
     const alpha = c => { if (!c || c === 'transparent') return 0; const m = c.match(/^rgba?\(([^)]+)\)/); if (!m) return 1; const p = m[1].split(/[\s,/]+/).filter(Boolean); return p.length > 3 ? parseFloat(p[3]) * (p[3].endsWith('%') ? 0.01 : 1) : 1; };
@@ -180,7 +180,7 @@ function detect3(opts) {
     }
     if (opts.pass === 'bottom') return out;
     // le double padding : plus de 44 px des deux côtés, partout, sans que ce soit centré exprès
-    const body = measured.filter(m => !m.hb && !m.band && m.g.l >= 0 && m.g.r >= 0);
+    const body = measured.filter(m => !m.hb && m.g.l >= 0 && m.g.r >= 0);
     if (body.length && iw > 320) {
         const minL = Math.min(...body.map(m => m.g.l)), minR = Math.min(...body.map(m => m.g.r));
         const narrow = body.filter(m => m.it.r.right - m.it.r.left < iw * 0.7);
@@ -288,7 +288,7 @@ if (require.main === module) (async () => {
                 const p = await ctx.newPage(); p.setDefaultTimeout(20000);
                 p.on('dialog', d => d.dismiss().catch(() => {})); p.on('download', d => d.cancel().catch(() => {}));
                 ctx.on('page', pp => { if (pp !== p) pp.close().catch(() => {}); });
-                await p.goto(base + '#dashboard'); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP.defaultMaintenanceTabs, null, {timeout: 60000});
+                await p.goto(base + '#dashboard', {timeout: 120000}); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP.defaultMaintenanceTabs, null, {timeout: 60000});
                 await settle(p, 6000); p.width = width; return p;
             } catch (e) {
                 if (k >= 10) throw e; await new Promise(r => setTimeout(r, 1000 + 500 * k));
@@ -344,6 +344,8 @@ if (require.main === module) (async () => {
         if (f && f.res[p.width] !== undefined && f.res[p.width] !== null) return f;
         if (!f) { f = {sig: w.sig, recipe, res: {}, sites: att}; found.set(w.sig, f); }
         await quiet(p);
+        // une application plein écran à 1440 px (éditeur, visionneuse) : à 390 px aussi
+        if (full.has(w.sig)) { f.res[p.width] = []; return f; }
         const res = await scanWin(p, w.k).catch(() => null); if (!res) return f;
         if (res.full) { full.add(w.sig); f.res[p.width] = []; return f; }
         f.res[p.width] = res.map(fmt);

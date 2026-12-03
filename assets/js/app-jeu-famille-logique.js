@@ -49,7 +49,7 @@
             const birth = p.birth || p.bapt || null;
             out.push({id: p.id, first: p.first || '', last: p.last || '', name: fullName(p), g: p.g || 'u', photo: p.photo || '', job: p.job || '',
                 by: yearOf(birth), bdate: birth?.date || null, btown: townOf(birth?.place), dy: yearOf(p.death), ddate: p.death?.date || null, dtown: townOf(p.death?.place),
-                sosa: n, gen: n ? sosaGen(n) : -1, side: sosaSide(n)});
+                sosa: n, gen: n ? sosaGen(n) : -1, side: sosaSide(n), homes: (Array.isArray(p.homes) ? p.homes : []).map(townOf).filter(Boolean)});
         });
         return out;
     }
@@ -75,6 +75,9 @@
         [...towns.keys()].sort((a, b) => a.localeCompare(b, 'fr')).forEach(t => add(`bt:${t}`, i18n('Est-elle née à {town} ?', {town: t}), p => (p.btown ? p.btown === t : null), 'Où'));
         const dtowns = new Set(cands.map(p => p.dtown).filter(Boolean));
         [...dtowns].sort((a, b) => a.localeCompare(b, 'fr')).forEach(t => add(`dt:${t}`, i18n('Est-elle morte à {town} ?', {town: t}), p => (p.dtown ? p.dtown === t : null), 'Où'));
+        // « a vécu à » : les communes des résidences (RESI) ; d'après l'arbre, une personne a vécu là où elle est née, morte ou a résidé
+        const lived = p => new Set([p.btown, p.dtown, ...(p.homes || [])].filter(Boolean)), homes = new Set(cands.flatMap(p => p.homes || []));
+        [...homes].sort((a, b) => a.localeCompare(b, 'fr')).forEach(t => add(`lv:${t}`, i18n('D’après l’arbre, a-t-elle vécu à {town} ?', {town: t}), p => { const s = lived(p); return s.has(t) ? true : s.size ? false : null; }, 'Où'));
         const jobs = new Map(); cands.forEach(p => { const k = jobKey(p.job); if (k) jobs.set(k, p.job.trim()); });
         [...jobs.entries()].sort((a, b) => a[0].localeCompare(b[0], 'fr')).forEach(([k, label]) => add(`job:${k}`, i18n('Était-elle {job} ?', {job: label.toLocaleLowerCase('fr-FR')}), p => (p.job ? jobKey(p.job) === k : null), 'Métier'));
         add('side:pere', i18n('Est-ce du côté de ton père ?'), p => (p.side ? p.side === 'pere' : null), 'Famille');
@@ -98,6 +101,7 @@
         village: {label: 'Personne ↔ village de naissance', b: p => p.btown, ok: p => !!p.btown},
         metier: {label: 'Personne ↔ métier', b: p => p.job, ok: p => !!p.job},
         annee: {label: 'Personne ↔ année de naissance', b: p => String(p.by), ok: p => !!p.by},
+        lieu: {label: 'Personne ↔ lieu de vie', b: p => (p.homes || [])[0] || p.dtown, ok: p => !!((p.homes || [])[0] || p.dtown)},
     };
     /** un paquet de 2×n cartes mélangées ; les valeurs en double sont écartées (deux paires ne doivent pas se ressembler) */
     function memoryDeck(people, kind, n, seed) {

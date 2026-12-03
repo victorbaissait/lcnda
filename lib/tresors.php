@@ -16,7 +16,7 @@ declare(strict_types=1);
  *   GET  api.php?action=tresor_photos&person_id=N → {photos: [{id, filename, thumbnail, title, face: {x, y, w, h} | null}]} (7 familles : choisir la photo)
  *   GET  api.php?action=tresor_faces → {faces: [{media_id, filename, person_id, x, y, w, h}]} (les visages identifiés sur les photos)
  *   GET  api.php?action=tresor_tree   → {people: [{id, name, first, last, gender, living, by, bd (AAAA-MM-JJ), bplace, dy, dd,
- *        dplace, occ, portrait, father, mother, start, touched (dernière modification de la fiche), priv (fiche confidentielle)}]
+ *        dplace, occ, portrait, father, mother, start, touched (dernière modification de la fiche), priv (fiche confidentielle), mpf (« Mort pour la France », si noté)}]
  *        — en mode consultation, sans les vivants ni les fiches confidentielles, families: [{id, a, b, my, md, mplace}], places: {id: {name, lat, lng}},
  *        events: [{p, f, tag, label, y, d, place, what, cause (décès : la cause, si notée)}]}  (les fiches d'animaux sont laissées de côté)
  *
@@ -26,7 +26,7 @@ declare(strict_types=1);
 /** mode consultation (la famille regarde) : rien ne s'écrit, et ni les vivants ni les fiches confidentielles ne sortent */
 function tresor_kiosk(): bool { return function_exists('kiosk_state') && !empty(kiosk_state()['on']); }
 
-const TRESOR_KINDS = ['letter', 'candle', 'passport', 'stamp', 'sense', 'hunt', 'gazette', 'share', 'story', 'reminder', 'recipe', 'song', 'interview'];
+const TRESOR_KINDS = ['letter', 'candle', 'passport', 'stamp', 'sense', 'hunt', 'gazette', 'share', 'story', 'reminder', 'recipe', 'song', 'interview', 'object_to']; // object_to : « à qui il ira » d'un objet de famille (🏺 L'inventaire des objets, heritage-tresors-jeux2.js)
 
 function tresors_ensure(PDO $pdo): void
 {
@@ -126,6 +126,10 @@ function tresor_tree(PDO $pdo): array
         $people[$id] = ['id' => $id, 'first' => trim((string) $r['first_name']), 'last' => trim((string) $r['last_name']), 'name' => trim(preg_replace('/\s+/', ' ', $r['first_name'] . ' ' . $r['middle_name'] . ' ' . $r['last_name'])),
             'gender' => $r['gender'], 'living' => $r['living_status'] === 'living', 'start' => (int) $r['is_start'] === 1, 'occ' => trim((string) $r['occupation']), 'portrait' => $r['portrait'] ?: null, 'touched' => substr((string) $r['updated_at'], 0, 10), 'priv' => (int) $r['priv'] === 1, 'mem' => isset($respect[$id]),
             'by' => null, 'bd' => null, 'bplace' => null, 'dy' => null, 'dd' => null, 'dplace' => null, 'father' => null, 'mother' => null];
+    }
+    // 🪦 « Mort pour la France » noté sur la fiche (le monument aux morts de la famille, heritage-tresors-epoque.js)
+    if ((bool) $pdo->query("SELECT 1 FROM pragma_table_info('persons') WHERE name='mort_pour_la_france'")->fetchColumn()) {
+        foreach ($pdo->query("SELECT id FROM persons WHERE mort_pour_la_france IN ('yes','1','oui')") as $r) { if (isset($people[(int) $r['id']])) { $people[(int) $r['id']]['mpf'] = true; } }
     }
     $places = [];
     foreach ($pdo->query('SELECT id, name, county, latitude, longitude FROM places') as $r) { $places[(int) $r['id']] = ['name' => (string) $r['name'], 'county' => (string) ($r['county'] ?? ''), 'lat' => $r['latitude'] !== null ? (float) $r['latitude'] : null, 'lng' => $r['longitude'] !== null ? (float) $r['longitude'] : null]; } // county : la rubrique « Département » de Listes › Passeport des lieux (H10)

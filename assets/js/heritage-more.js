@@ -574,7 +574,7 @@
     ext.afterPersonSave = ext.afterPersonSave || [];
     ext.afterPersonSave.push(async (saved, form) => {
         const box = form.querySelector('.h-cb-flags');
-        if (!box || !Number(box.dataset.cbPerson)) return;
+        if (!box || !Number(box.dataset.cbPerson) || Number(box.dataset.cbPerson) !== Number(saved?.id)) return; // les cases d'une autre fiche (ouverte avant) ne touchent jamais celle-ci ni l'autre
         const ids = [...box.querySelectorAll('[data-cb-flag]:checked')].map(i => Number(i.dataset.cbFlag));
         await api('set_custom_block_flags', {}, {method: 'POST', body: {person_id: box.dataset.cbPerson, block_ids: ids}});
     });

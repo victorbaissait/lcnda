@@ -77,6 +77,15 @@ function mode_simple_data(PDO $pdo): array
         $persons[$id][$slot] = ['date' => ms_date($e['date_text'], $e['year']), 'place' => ms_place($e['place'], $e['country'])];
         if ($slot === 'death' || $slot === 'burial') { $persons[$id]['dead'] = 1; }
     }
+    // les lieux de vie (résidences RESI) : « A-t-elle vécu à … ? » (Qui est-ce ?) et le memory des lieux — au plus 6 communes par personne
+    $res = $pdo->query("SELECT e.person_id, pl.name AS place, pl.country FROM events e JOIN event_types t ON t.id=e.event_type_id JOIN places pl ON pl.id=e.place_id
+        WHERE e.person_id IS NOT NULL AND t.gedcom_tag='RESI' ORDER BY e.person_id, COALESCE(e.year, 9999), e.id");
+    foreach ($res as $e) {
+        $id = (int) $e['person_id']; $pl = ms_place($e['place'], $e['country']);
+        if (!isset($persons[$id]) || $pl === '') { continue; }
+        $persons[$id]['homes'] ??= [];
+        if (!in_array($pl, $persons[$id]['homes'], true) && count($persons[$id]['homes']) < 6) { $persons[$id]['homes'][] = $pl; }
+    }
     foreach ($persons as &$p) {
         $by = $p['birth']['date']['y'] ?? $p['bapt']['date']['y'] ?? null;
         $dead = !empty($p['dead']) || $p['status'] === 'deceased';

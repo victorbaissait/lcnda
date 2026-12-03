@@ -186,7 +186,7 @@ require 'lib/bootstrap.php'; $pdo = db(); echo 'ok';`], { cwd: appRoot, encoding
             });
             await t(`${tag} K14 : clic droit sur une ligne et sur un objet du dessin`, async () => {
                 await go('list', 'persons');
-                const tr = await p.$('#workspace tbody tr'); assert.ok(tr); await tr.scrollIntoViewIfNeeded();
+                const tr = await p.$('#workspace tbody tr'); assert.ok(tr); await tr.evaluate(e => e.scrollIntoView({ block: 'center' })); // au milieu : en bas de l’écran du téléphone, le message de l’étape d’avant (import) couvre la ligne
                 const bb = await tr.boundingBox(); await p.mouse.click(bb.x + Math.min(60, bb.width / 2), bb.y + bb.height / 2, { button: 'right' }); await p.waitForTimeout(300);
                 assert.match(await p.textContent('.ui-actmenu'), /Ouvrir/);
                 await p.keyboard.press('Escape'); await p.waitForTimeout(150);

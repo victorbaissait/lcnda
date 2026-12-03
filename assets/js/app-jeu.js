@@ -221,6 +221,14 @@
     }
 
     window.LCNDA_PARTS = window.LCNDA_PARTS || {};
-    Object.assign(window.LCNDA_PARTS, {renderGooseGame, renderGooseGameSidebar});
+    /** ouvrir la préparation d'un jeu de la famille (quiz, memory…) avec quelques réglages, depuis un autre onglet (les ✨ Trésors) */
+    async function openFamilyGame(key,cfg=null){
+        const LZ=window.LCNDA_LAZY;if(LZ&&!LZ.ready('jeux'))await LZ.load('jeux');
+        if(!FAM_KEYS.includes(key)||!fam()?.KEYS.includes(key))return false;
+        fam().preset?.(key,cfg);gooseSetActive('');gooseSetupVariant=key;
+        if(state.module==='jeu'){renderSidebar();await renderGooseGame();}else await window.LCNDA_APP.setModule('jeu');
+        return true;
+    }
+    Object.assign(window.LCNDA_PARTS, {renderGooseGame, renderGooseGameSidebar, openFamilyGame});
     if (state.module === 'jeu' && state.bootstrap) renderSidebar(); // la colonne de gauche attendait ce fichier (sinon le démarrage s'en charge)
 })();

@@ -349,7 +349,10 @@
     function bindSidebar(content, ctx, signal) { content.querySelectorAll('[data-jf-open]').forEach(b => b.addEventListener('click', () => ctx.open?.(b.dataset.jfOpen), signal ? {signal} : undefined)); }
 
     function register(def) { DEFS.set(def.key, def); }
-    window.LCNDA_JEUX_FAMILLE = {register, owns, renderSetup, render, sidebarHtml, bindSidebar, stop, gameCount, MAX_GAMES, cardBack,
+    /** préparer la prochaine partie d'un jeu avec quelques réglages (ex. memory : {kind: 'village', pairs: 10}) — le trésor
+     *  « 🗺️ Le mémory des lieux » et « 🕵️ Le Qui est-ce ? de la famille » (heritage-tresors-jeux2.js) via LCNDA_PARTS.openFamilyGame */
+    function preset(key, cfg) { const def = DEFS.get(key); if (!def) return false; setupKey = key; setup = {key, cfg: cleanCfg(def, {...(prefs(key) || {}), ...(cfg || {})})}; return true; }
+    window.LCNDA_JEUX_FAMILLE = {register, preset, owns, renderSetup, render, sidebarHtml, bindSidebar, stop, gameCount, MAX_GAMES, cardBack,
         get KEYS() { return [...DEFS.keys()]; }, get VARIANTS() { return [...DEFS.values()].map(d => [d.key, i18n(d.label)]); },
         loadData, peopleFor, cleanCfg: (k, raw) => cleanCfg(DEFS.get(k), raw), _games: games, _write: writeGame,
         debug: () => ({setupKey, games: games().map(g => ({id: g.id, kind: g.kind, finished: !!g.finished}))})};
