@@ -1247,6 +1247,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-audio-fx-presets', // 🎧 réglages du son enregistrés (Son rapide et Studio son)
         'genealogie-succ-onglets', // 🗂 Successions : ordre des onglets, montrés, onglets à moi, Liste | Fiches (heritage-successoral-onglets.js)
         'genealogie-succ-blocs', // ⚙︎ Successions : disposition des blocs de chaque onglet d’un dossier (ordre, largeur, montrés ; ui-page-blocs.js)
+        'genealogie-page-blocs', // ⚙︎ Disposition des blocs de chaque page et sous-onglet qui n’a pas déjà son rangement (ui-page-blocs.js)
         'genealogie-recueil-onglets', // 🗂 un recueil : ordre des onglets, montrés, onglets à moi (heritage-recueil-onglets.js)
     ];
 }

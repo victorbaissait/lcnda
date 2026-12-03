@@ -539,7 +539,7 @@
     if (!document.getElementById('hz-css')) { const s = document.createElement('style'); s.id = 'hz-css'; s.textContent = `
 .hz-views{margin:0 0 14px}.hz-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 .hz-item{border:2px solid var(--ink,#111);background:var(--surface,#fff);padding:10px;display:grid;gap:6px}.hz-item-act{display:flex;gap:4px;justify-content:flex-end}
-.hz-set{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;background:var(--hz-bg,#fff);padding:12px;border-radius:6px}.hz-set.hz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--hz-size,120px) + 30px),1fr))}.hz-set.hz-list{flex-direction:column;align-items:stretch}
+.hz-set{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;background:var(--hz-bg,#fff);padding:12px}.hz-set.hz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--hz-size,120px) + 30px),1fr))}.hz-set.hz-list{flex-direction:column;align-items:stretch}
 .hz-set.hz-list .hz-clock{display:grid;grid-template-columns:auto 1fr auto;align-items:center;text-align:left;gap:4px 12px}.hz-set.hz-list .hz-dial{grid-row:span 2}
 .hz-clock{display:grid;justify-items:center;text-align:center;gap:2px;color:var(--hz-text,#111);min-width:0}
 .hz-dial{width:var(--hz-size,120px);height:var(--hz-size,120px)}.hz-dial svg{width:100%;height:100%;display:block}

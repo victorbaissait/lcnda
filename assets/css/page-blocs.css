@@ -4,6 +4,9 @@
 .pb-flow .pb-unwrap { display: contents !important; }
 .pb-flow .pb-b { grid-column: span var(--pb-span, 12); position: relative; min-width: 0; max-width: 100%; margin-top: 0 !important; margin-bottom: 0 !important; box-sizing: border-box; }
 .pb-flow .pb-b.is-pb-off:not(.is-pb-ghost) { display: none !important; }
+.pb-flow .pb-fixed { grid-column: 1 / -1; min-width: 0; margin-top: 0; margin-bottom: 0; }
+:where(.pb-b) { position: relative; } /* le ⋯ se pose dans le coin (sans changer un bloc déjà placé autrement) */
+.pb-b.is-pb-off:not(.is-pb-ghost) { display: none !important; }
 .pb-flow .pb-tile { display: grid; min-width: 0; }
 .pb-flow .pb-tile > :not(.pb-more):not(.pb-bar) { min-width: 0; width: 100%; height: 100%; }
 @media (max-width: 760px) {

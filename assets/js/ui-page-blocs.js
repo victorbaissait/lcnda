@@ -90,14 +90,15 @@
     function uniq(k, used) { if (!used.has(k)) return k; for (const l of LETTERS) { const v = `${k.slice(0, 37)}_${l}`; if (!used.has(v)) return v; } let n = 0, v; do v = `${k.slice(0, 30)}_x${LETTERS[n % 25]}${LETTERS[Math.floor(n / 25) % 25]}`; while (used.has(v) && ++n < 600); return v; }
     /** les blocs, dans l'ordre de la page : [{el, key, from}] (from : le conteneur défait d'où il vient) */
     function scan(root) {
-        const cfg = root.__pb, out = [], used = new Set();
+        const cfg = root.__pb, out = [], used = new Set(), fixed = [];
         const visit = (parent, depth, from) => {
             for (const c0 of [...parent.children]) {
                 let c = c0;
                 if (SKIPTAG.test(c.tagName) || c.matches(OWN) || (cfg.skip && safeMatch(c, cfg.skip))) continue;
                 if (depth < 3 && (c.classList.contains('pb-unwrap') || (cfg.unwrap && safeMatch(c, cfg.unwrap)))) { c.classList.add('pb-unwrap'); visit(c, depth + 1, c); continue; }
+                if (cfg.isBlock && !c.classList.contains('pb-b') && !cfg.isBlock(c)) { fixed.push({el: c, after: out.length}); continue; } // pas un bloc (en-tête, onglets, une ligne d'aide) : reste à sa place, toute la largeur
                 if (TILE.test(c.tagName)) { if (c.hidden) continue; const w = document.createElement('div'); w.className = 'pb-tile'; c.replaceWith(w); w.appendChild(c); c = w; }
-                if (c.hidden && !c.classList.contains('is-pb-off')) continue; // caché par la page elle-même : pas un bloc (pour l'instant)
+                if (!c.classList.contains('is-pb-off') && (c.hidden || (cfg.lazy && !c.getClientRects().length))) continue; // caché par la page elle-même : pas un bloc (pour l'instant)
                 let key = okKey(c.dataset.blocKey) && !used.has(c.dataset.blocKey) ? c.dataset.blocKey : uniq(deriveKey(c, cfg), used);
                 used.add(key);
                 if (c.dataset.blocKey !== key) c.dataset.blocKey = key;
@@ -105,6 +106,7 @@
             }
         };
         visit(root, 0, null);
+        out.fixed = fixed;
         return out;
     }
     const HEAD = ':scope > h2, :scope > h3, :scope > h4, :scope > summary, :scope > legend, :scope > header h3, :scope > div > h3, :scope > div > h2, .succ-recap-l, h3, h2, h4, summary, legend';
@@ -122,7 +124,13 @@
         nat.forEach((k, i) => { if (out.includes(k)) return; let j = i - 1; while (j >= 0 && !out.includes(nat[j])) j--; out.splice(j < 0 ? 0 : out.indexOf(nat[j]) + 1, 0, k); });
         return out;
     }
-    const defWidth = (b, cfg) => (cfg.widths && okW(cfg.widths[b.key]) ? String(cfg.widths[b.key]) : b.el.classList.contains('pb-tile') ? '3' : b.from && cfg.half && safeMatch(b.from, cfg.half) ? '6' : '12');
+    const defWidth = (b, cfg) => (cfg.widths && okW(cfg.widths[b.key]) ? String(cfg.widths[b.key]) : b.el.classList.contains('pb-tile') ? '3' : b.from && cfg.half && safeMatch(b.from, cfg.half) ? '6' : cfg.natW?.[b.key] || '12');
+    /** la largeur d'un bloc dans la page telle qu'elle est dessinée (avant notre grille) : la plus proche de ¼ ⅓ ½ ⅔ ¾ 1 */
+    function measure(root, blocks) {
+        const W = root.clientWidth || root.getBoundingClientRect().width; if (!W) return;
+        const nat = root.__pb.natW = root.__pb.natW || {};
+        blocks.forEach(b => { if (nat[b.key] || b.el.hidden) return; const r = b.el.getBoundingClientRect().width / W; if (!r) return; let best = '12', d = 9; WIDTHS.forEach(([v]) => { const e = Math.abs(Number(v) / 12 - r); if (e < d - 0.001) { d = e; best = v; } }); nat[b.key] = best; });
+    }
     /** l'état d'une racine : {blocks, order (présents), full, lay, widthOf(k), isOff(k)} */
     function stateOf(root) {
         const cfg = root.__pb, blocks = root.__pbBlocks || scan(root), nat = blocks.map(b => b.key), lay = getLay(cfg.store, cfg.page);
@@ -169,7 +177,12 @@
         try {
             root.__pbBlocks = scan(root);
             const s = stateOf(root), arr = !!root.__pbArr && !lock;
-            root.classList.add('pb-flow');
+            // cfg.lazy : la page reste telle qu'elle est dessinée tant que rien n'est rangé (seulement le ⋯ et masquer) ; la grille vient au premier ordre ou à la première largeur
+            const flow = !cfg.lazy || arr || s.lay.order.length > 0 || Object.keys(s.lay.width).length > 0;
+            if (flow && !root.classList.contains('pb-flow') && cfg.lazy) measure(root, s.blocks);
+            root.classList.toggle('pb-flow', flow);
+            const fixed = s.blocks.fixed || [];
+            fixed.forEach(f => { const nb = s.blocks[f.after], o = !flow ? '' : f.after === 0 ? String(-1000 + fixed.indexOf(f)) : !nb ? String(100000 + fixed.indexOf(f)) : String((s.order.indexOf(nb.key) + 1) * 2 - 1); f.el.classList.toggle('pb-fixed', flow); if (f.el.style.order !== o) f.el.style.order = o; });
             root.classList.toggle('is-pb-arranging', arr);
             // ✥ en rangeant, nos ↑ ↓ ne sont pas une liste pour le ⠿ commun (heritage-dnd.js) : il ne touche pas aux blocs
             if (arr) { root.setAttribute('data-ord-off', ''); root.setAttribute('data-dnd-off', ''); } else if (root.hasAttribute('data-ord-off') && !cfg.ordOff) { root.removeAttribute('data-ord-off'); root.removeAttribute('data-dnd-off'); }
@@ -177,8 +190,8 @@
             s.blocks.forEach(b => {
                 const el = b.el, i = s.order.indexOf(b.key), w = s.widthOf(b.key), off = s.isOff(b.key);
                 el.classList.add('pb-b');
-                if (el.style.order !== String(i + 1)) el.style.order = String(i + 1);
-                if (el.style.getPropertyValue('--pb-span') !== w) el.style.setProperty('--pb-span', w);
+                if (!flow) { if (el.style.order) el.style.order = ''; if (el.style.getPropertyValue('--pb-span')) el.style.removeProperty('--pb-span'); }
+                else { if (el.style.order !== String((i + 1) * 2)) el.style.order = String((i + 1) * 2); if (el.style.getPropertyValue('--pb-span') !== w) el.style.setProperty('--pb-span', w); }
                 el.classList.toggle('is-pb-narrow', Number(w) <= 4);
                 if (off && !arr) { if (!el.hidden) el.hidden = true; el.classList.add('is-pb-off'); el.classList.remove('is-pb-ghost'); }
                 else { if (el.classList.contains('is-pb-off') && el.hidden) el.hidden = false; el.classList.toggle('is-pb-off', off); el.classList.toggle('is-pb-ghost', off && arr); }
@@ -341,5 +354,83 @@
     // le mode consultation qui s'allume ou s'éteint : les ⋯ suivent
     try { new MutationObserver(() => ROOTS.forEach(r => { if (r.isConnected) schedule(r); })).observe(document.body || document.documentElement, {attributes: true, attributeFilter: ['class']}); } catch (_) {}
 
-    ext.pageBlocs = {WIDTHS, mount, apply, open, arrange, rootHere, readAll, getLay, setLay, cleanLay, scan, stateOf, readOnly: ro, move, setWidth, setShown, resetAll, restore, roots: () => [...ROOTS].filter(r => r.isConnected)};
+    /* ═════════ Partout ailleurs : chaque page (et chaque sous-onglet) qui n'a pas déjà son rangement ═════════
+     * Réglage commun : localStorage « genealogie-page-blocs » = {page: {order, hidden, width}} (page = l'onglet, sa liste ou sa
+     * recherche ouverte, et le sous-onglet ouvert : « donnees.stats », « maintenance.apparence »…).
+     * Les blocs : les cadres de la page (sections, panneaux, cartes, encadrés) ; le reste (en-tête, onglets, lignes d'aide, barres)
+     * reste à sa place. Tant que rien n'est rangé, la page reste dessinée comme avant : seulement le ⋯ de chaque bloc
+     * (et « Masquer ») ; la grille ne vient qu'au premier ordre ou à la première largeur choisis.
+     * Pas ici : ce qui a déjà son rangement (fiche d'une personne, tableau de bord, fiche d'un village, 📒 Fiches, une enquête,
+     * livrets, tableaux), l'arbre et la carte (une seule grande surface), un dossier de succession (le sien, plus haut). */
+    const AUTO_STORE = 'genealogie-page-blocs';
+    const AUTO_SKIP = '.dashboard-page, .person-page, .h-village, .h-fi, .graph-layout, .map-layout, [data-succ-case], .investigation-detail, .h-booklet, .h-booklets, .h-rapports, .h-board, .h-boards';
+    const AUTO_SKIP_MODULES = ['graphiques', 'carte', 'personnes', 'dashboard'];
+    const FIXED = 'header, nav, h1, h2, h3, h4, h5, p, small, hr, label, button, a, input, select, textarea, ul, ol, table, img, svg, canvas, [role="tablist"], .page-header, .ui-tabs, .segmented, .tool-strip, .ui-listbar, .ui-toolbar, .toolbar, .so-banner, .ui-hint, .muted, .page-actions, .ui-ph, .eyebrow, .dialog-actions';
+    const FRAMEISH = 'section, article, details, fieldset, aside, .card, .ui-card, .maintenance-panel, .panel, .ui-notice, [class*="-box"], [class*="-panel"], [class*="-card"], [class*="-section"], [class*="-block"], [class*="-bloc"], [class*="-group"]';
+    /** une fiche d'une liste (data-…-id="12" : un enregistrement) n'est pas un bloc de la page */
+    const isRecord = el => [...el.attributes].some(a => /^data-(.+-)?id$/.test(a.name) && /^\d+$/.test(a.value));
+    const isAutoBlock = el => !safeMatch(el, FIXED) && safeMatch(el, FRAMEISH) && !isRecord(el);
+    const visKids = el => [...el.children].filter(c => !SKIPTAG.test(c.tagName) && !c.matches(OWN) && (!c.hidden || c.classList.contains('is-pb-off')));
+    /** le conteneur des blocs : la page, ou ce qu'elle contient seul (un corps d'onglet, une grille), jusqu'à trouver deux blocs */
+    function autoRoot(page) {
+        let root = page;
+        for (let d = 0; d < 6 && root; d++) {
+            const kids = visKids(root), n = kids.filter(isAutoBlock).length;
+            if (n >= 2) { // plus de 40, des fiches, ou six cadres tout pareils (mêmes classes, mêmes attributs) : une liste, pas des blocs
+                const sig = {}; kids.filter(isAutoBlock).forEach(c => { const k = `${c.tagName}|${c.className}|${[...c.attributes].filter(a => a.name.startsWith('data-')).map(a => a.name).join(',')}`; sig[k] = (sig[k] || 0) + 1; });
+                return n <= 40 && !kids.some(isRecord) && Math.max(...Object.values(sig)) < 6 ? root : null;
+            }
+            // sinon : on descend dans ce qui contient le plus de cadres (le corps de l'onglet, une grille)
+            let best = null, bn = 1;
+            kids.filter(c => !safeMatch(c, FIXED)).forEach(c => { let k = 0; try { k = c.querySelectorAll(FRAMEISH).length; } catch (_) {} if (k > bn) { bn = k; best = c; } });
+            root = best;
+        }
+        return null;
+    }
+    const pageSlug = v => String(v || '').toLowerCase().replace(/[^a-z0-9_.]+/g, '_').replace(/^[^a-z]+/, '').replace(/_+$/g, '').slice(0, 60);
+    /** la page : l'onglet de l'app (et sa liste, sa recherche… : cadres-pages) puis le sous-onglet ouvert, lu sur son bouton (jamais sur son texte traduit) */
+    function autoPageId(page, root = null) {
+        const st = A().state || {};
+        let id = ext.cadresPages?.pageId?.() || st.module || '';
+        if (st.module === 'maintenance' && typeof st.maintenanceTab === 'string') id += '.' + st.maintenanceTab;
+        if (st.module === 'enquetes' && typeof st.enquetesTab === 'string' && !Number(st.currentInvestigationId) && !id.endsWith('.' + st.enquetesTab)) id += '.' + st.enquetesTab;
+        const inBlock = t => { if (!root || !root.contains(t)) return false; let x = t; while (x.parentElement && x.parentElement !== root) x = x.parentElement; return x !== t && isAutoBlock(x); }; // les onglets d'un bloc ne sont pas ceux de la page
+        const tabs = [...page.querySelectorAll('[role="tab"][aria-selected="true"], .ui-tabs .is-active, .segmented .is-active, nav .is-active, [role="tablist"] [aria-pressed="true"]')].filter(t => !t.closest('.pb-b, dialog, .ui-actmenu, .pb-bar') && !inBlock(t));
+        const t = tabs[0];
+        if (t) {
+            const a = [...t.attributes].find(x => x.name.startsWith('data-') && !NOISE.test(x.name) && /^[a-z][a-z0-9_-]{0,24}$/i.test(x.value));
+            const v = a ? a.value : t.getAttribute('href')?.replace(/^#/, '').split(/[/?]/).pop() || `t${[...t.parentElement.children].indexOf(t) + 1}`;
+            if (v && !id.endsWith('.' + v)) id += '.' + v;
+        }
+        return pageSlug(id);
+    }
+    function headerEntry(page) {
+        const has = page.querySelector('[data-pb-open][data-pb-auto]');
+        if (ro()) { has?.remove(); return; }
+        if (has || page.querySelector('[data-pb-open]')) return;
+        const acts = page.querySelector('.page-header .page-actions') || page.querySelector('.page-header'); if (!acts) return;
+        const menu = acts.querySelector(':scope > details.ui-ph-more .ui-ph-menu');
+        (menu || acts).insertAdjacentHTML('beforeend', `<button type="button" class="button secondary" data-pb-open="auto" data-pb-auto data-ph-more title="${esc(T('Ranger les blocs de cette page : ordre, largeur, montrer, cadre'))}">⚙︎ ${esc(T('Disposition des blocs…'))}</button>`);
+    }
+    function autoScan() {
+        autoQ = 0;
+        const w = document.getElementById('workspace'); if (!w) return;
+        const page = w.querySelector(':scope > .page, :scope > section, :scope > article, :scope > div'); if (!page) return;
+        if (AUTO_SKIP_MODULES.includes(A().state?.module) || safeMatch(page, AUTO_SKIP) || page.querySelector(AUTO_SKIP) || page.querySelector('[data-pb-root]:not([data-pb-auto])')) return;
+        const root = autoRoot(page); if (!root || root.closest('dialog')) return;
+        const id = autoPageId(page, root); if (!okPage(id)) return;
+        if (!(root.__pb && root.__pb.page === id && root.__pb.store === AUTO_STORE)) {
+            page.querySelectorAll('[data-pb-auto][data-pb-root]').forEach(r => { if (r !== root) { r.__pbObs?.disconnect(); r.__pbObs = null; ROOTS.delete(r); } });
+            root.dataset.pbAuto = '1';
+            const name = (page.querySelector('.page-header h2, h2, h1')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 50);
+            mount(root, {store: AUTO_STORE, page: id, lazy: true, isBlock: isAutoBlock, auto: true, eyebrow: name, scope: 'Pour cette page, chaque fois qu’elle s’ouvre.'});
+        }
+        headerEntry(page);
+    }
+    let autoQ = 0;
+    const autoLater = () => { if (!autoQ) autoQ = setTimeout(autoScan, 350); };
+    const autoWatch = () => { const w = document.getElementById('workspace'); if (!w) { setTimeout(autoWatch, 500); return; } new MutationObserver(autoLater).observe(w, {childList: true, subtree: true}); autoLater(); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', autoWatch); else autoWatch();
+
+    ext.pageBlocs = {WIDTHS, AUTO_STORE, autoScan, autoRoot, autoPageId, mount, apply, open, arrange, rootHere, readAll, getLay, setLay, cleanLay, scan, stateOf, readOnly: ro, move, setWidth, setShown, resetAll, restore, roots: () => [...ROOTS].filter(r => r.isConnected)};
 })();

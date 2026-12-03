@@ -41,7 +41,8 @@ const RED = 'rgb(208, 24, 47)';
     const dead = e => /closed|crashed|Target|ECONNREFUSED|CONNECTION_REFUSED|disconnected/.test(String(e && e.message || e));
     /** une base prête : tous les onglets montrés, une fiche de chaque sorte (dossier, recueil, panier, fiche) */
     let REC = {};
-    const prepare = async () => {
+    const prepare = async () => { for (let k = 0; ; k++) { try { return await prepare1(); } catch (e) { if (!dead(e) || k >= 4) throw e; await sleep(1500); } } };
+    const prepare1 = async () => {
         try { await B?.stop?.(); } catch (_) {}
         B = await boot(); p = B.page; p.setDefaultTimeout(12000);
         p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.dismiss().catch(() => {}));
@@ -82,8 +83,8 @@ const RED = 'rgb(208, 24, 47)';
         const info = await p.evaluate(MS => {
             const rx = new RegExp(MS), w = document.getElementById('workspace');
             document.querySelectorAll('[data-hd-audit]').forEach(x => delete x.dataset.hdAudit);
-            const h = [...w.querySelectorAll('.page-header')].find(x => !x.closest('dialog') && x.getClientRects().length);
-            if (!h) return {none: 'sans en-tête'};
+            const h = [...w.querySelectorAll('.page-header, .person-hero')].find(x => !x.closest('dialog') && x.getClientRects().length); // (la fiche d'une personne : son bandeau du haut)
+            if (!h) return {none: w.querySelector(':scope > * > .tool-strip') ? 'barre d’outils' : 'sans en-tête'};
             const title = (h.querySelector('h1, h2')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60);
             const b = [...h.querySelectorAll('details.ui-ph-more > summary, button, summary')].find(x => rx.test(x.textContent.trim()) && x.getClientRects().length);
             if (!b) return {none: 'en-tête sans ⋯', title};
@@ -99,10 +100,13 @@ const RED = 'rgb(208, 24, 47)';
         });
         return {...info, items};
     };
-    const hasEntry = items => items.some(x => /🖼|🖌/.test(x) && /Cadres/.test(x));
+    const hasEntry = items => items.some(x => /🖼|🖌/.test(x) && /Cadre/i.test(x)); // (« 🖼 Cadres… », « 🖼 Cadres de la page… », ou le 🖌 de l'écran : « Cadre de tous les widgets… »)
 
     /* ── 2. toutes les pages ── */
-    const audit = {pages: 0, menus: 0, ok: 0, missing: [], noHead: [], noMore: [], failed: [], noMenu: []};
+    const audit = {pages: 0, menus: 0, ok: 0, missing: [], noHead: [], noMore: [], failed: [], noMenu: [], windows: [], toolbar: []};
+    /** l'outil s'est ouvert dans une fenêtre ou par-dessus la page (pas une page de l'app) */
+    const inWindow = () => p.evaluate(() => { if ([...document.querySelectorAll('dialog[open]')].some(d => d.getClientRects().length)) return true;
+        const el = document.elementFromPoint(innerWidth * 0.6, innerHeight * 0.55); return !!el && !el.closest('#workspace, #sidebar, .sidebar, nav, .app-header, header, .toast, #toast-region'); });
     await t('chaque ⋯ d’en-tête de chaque page (onglets, listes, Réglages, graphiques, statistiques, outils, fiches) a une entrée de cadre', async () => {
         await prepare();
         const cat = await p.evaluate(() => window.LCNDA_EXT.shortcuts.catalog().map(x => x.target).filter(x => /^(module|list|maint|graph|stat|tool|create):/.test(x)));
@@ -114,10 +118,12 @@ const RED = 'rgb(208, 24, 47)';
                 try {
                     await closeAll();
                     await Promise.race([openT(tg), sleep(8000)]); await sleep(tg.startsWith('fiche:') ? 1400 : 550);
+                    if (/^(tool|create):/.test(tg) && await inWindow()) { audit.windows.push(tg); await closeAll().catch(() => {}); await p.keyboard.press('Escape').catch(() => {}); break; }
                     await closeAll().catch(() => {});
                     const r = await headMenu();
                     audit.pages++;
                     if (r.none === 'sans en-tête') audit.noHead.push(tg);
+                    else if (r.none === 'barre d’outils') audit.toolbar.push(tg);
                     else if (r.none) audit.noMore.push(`${tg} (${r.title})`);
                     else if (!r.items) audit.noMenu.push(`${tg} (${r.title})`);
                     else { audit.menus++; if (hasEntry(r.items)) audit.ok++; else audit.missing.push(`${tg} (${r.title}) : ${r.items.slice(0, 6).join(' | ')}`); }
@@ -129,6 +135,8 @@ const RED = 'rgb(208, 24, 47)';
             }
         }
         console.log(`  pages ouvertes : ${audit.pages} / ${targets.length} ; ⋯ d'en-tête ouverts : ${audit.menus}, avec une entrée de cadre : ${audit.ok}`);
+        console.log(`  outils ouverts dans une fenêtre (pas une page) : ${audit.windows.length}${audit.windows.length ? ' — ' + audit.windows.join(', ') : ''}`);
+        console.log(`  pages à barre d'outils (graphiques, carte, statistiques, lieu : pas d'en-tête ni de ⋯) : ${audit.toolbar.length}${audit.toolbar.length ? ' — ' + audit.toolbar.join(', ') : ''}`);
         console.log(`  sans en-tête de page (une fenêtre, un outil plein écran…) : ${audit.noHead.length}${audit.noHead.length ? ' — ' + audit.noHead.join(', ') : ''}`);
         console.log(`  en-tête sans ⋯ : ${audit.noMore.length}${audit.noMore.length ? ' — ' + audit.noMore.join(', ') : ''}`);
         if (audit.noMenu.length) console.log(`  ⋯ sans menu : ${audit.noMenu.join(', ')}`);
@@ -136,6 +144,7 @@ const RED = 'rgb(208, 24, 47)';
         if (audit.missing.length) console.log('  sans entrée de cadre :\n    ' + audit.missing.join('\n    '));
         assert.deepStrictEqual(audit.missing, [], '⋯ d’en-tête sans « Cadres… » ni « Cadres de la page… »');
         assert.deepStrictEqual(audit.noMenu, [], '⋯ d’en-tête qui n’ouvre rien');
+        assert.deepStrictEqual(audit.noMore, [], 'en-tête de page sans ⋯ (donc sans entrée de cadre)');
         assert.ok(audit.menus >= 200, `${audit.menus} ⋯ d’en-tête seulement`);
     });
 

@@ -5506,7 +5506,7 @@ dialog.modal.h-lot > .modal-actions { position:sticky; bottom:0; z-index:5; back
 .sa-field > span { font-weight: 600; font-size: 13px; }
 .sa-field select, .sa-field input { max-width: 100%; }
 .sa-dir, .sa-dir input { width: 100%; }
-.sa-msg { margin: 8px 0 0; padding: 8px 12px; border-radius: 6px; border: 1.5px solid #9cc0f0; background: #eef5ff; color: #173a66; line-height: 1.45; }
+.sa-msg { margin: 8px 0 0; padding: 8px 12px; border: 2px solid #9cc0f0; background: #eef5ff; color: #173a66; line-height: 1.45; }
 .sa-msg.is-warn { border-color: #e2c25a; background: #fff8dc; color: #5c4400; }
 .sa-msg.is-error { border-color: #e59a9a; background: #fdeeee; color: #7a1414; }
 .sa-msg.is-ok { border-color: #8fcf9f; background: #ecf8ee; color: #16502a; }

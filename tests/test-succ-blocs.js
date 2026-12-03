@@ -292,6 +292,72 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env});
             assert.deepEqual(e3, []); await c3.close();
         });
 
+        /* ── Partout ailleurs : le même rangement sur chaque page qui n'en a pas (genealogie-page-blocs) ── */
+        const AKEY = 'genealogie-page-blocs';
+        const goMod = async (p, m, set = {}) => { await p.evaluate(async ([m, set]) => { Object.assign(window.LCNDA_APP.state, set); await window.LCNDA_APP.setModule(m); }, [m, set]); await p.waitForTimeout(900); };
+        const autoRoot = p => p.evaluate(() => { const r = document.querySelector('#workspace [data-pb-root][data-pb-auto]'); return r ? {page: r.dataset.pbRoot, flow: r.classList.contains('pb-flow'), keys: [...r.querySelectorAll(':scope > .pb-b, :scope .pb-unwrap > .pb-b')].sort((a, b) => Number(a.style.order || 0) - Number(b.style.order || 0)).map(b => b.dataset.blocKey), more: r.querySelectorAll('.pb-more').length} : null; });
+        await t('Réglages → Connexions : rangé comme ailleurs (⋯ sur chaque bloc, « Disposition des blocs… » dans le ⋯ d’en-tête) ; la page reste dessinée comme avant tant que rien n’est rangé', async () => {
+            await goMod(pg, 'maintenance', {maintenanceTab: 'connexions'});
+            await pg.waitForSelector('#workspace [data-pb-root][data-pb-auto]', {state: 'attached', timeout: 15000});
+            const a = await autoRoot(pg);
+            assert.equal(a.page, 'maintenance.connexions'); assert.ok(a.keys.length >= 3, String(a.keys)); assert.equal(a.more, a.keys.length, 'un ⋯ par bloc');
+            assert.equal(a.flow, false, 'rien de rangé : pas de grille, la page comme avant');
+            assert.equal(await pg.locator('#workspace .page-header [data-pb-open]').count(), 1, 'entrée dans le ⋯ d’en-tête');
+        });
+        await t('Réglages → Connexions : ↓, largeur ½, masquer, puis recharger → gardé (genealogie-page-blocs) ; ↺ puis ↶', async () => {
+            const a = await autoRoot(pg), [k0, k1, k2] = a.keys;
+            await pg.locator('#workspace .page-header [data-pb-open]').evaluate(b => b.click());
+            await pg.waitForSelector('dialog[open] [data-pb-body]');
+            await pg.click(`dialog[open] [data-pb-down="${k0}"]`);
+            await pg.click(`dialog[open] [data-pb-wk="${k2}"][data-pb-w="6"]`);
+            await pg.uncheck(`dialog[open] [data-pb-show="${k1}"]`);
+            await shot(pg, 'succ-blocs-10-reglages-fenetre');
+            await closeDlg(pg);
+            let st = await pg.evaluate(k => JSON.parse(localStorage.getItem(k) || '{}'), AKEY);
+            assert.ok(st['maintenance.connexions'], JSON.stringify(st)); assert.deepEqual(st['maintenance.connexions'].hidden, [k1]); assert.equal(st['maintenance.connexions'].width[k2], '6');
+            await pg.reload({timeout: 120000}); await pg.waitForFunction(() => window.LCNDA_EXT?.pageBlocs && window.LCNDA_APP?.setModule, null, {timeout: 60000});
+            await goMod(pg, 'maintenance', {maintenanceTab: 'connexions'});
+            await pg.waitForSelector('#workspace [data-pb-root][data-pb-auto].pb-flow', {state: 'attached', timeout: 15000});
+            const b = await autoRoot(pg), vis = await pg.evaluate(() => [...document.querySelectorAll('#workspace [data-pb-auto] .pb-b')].filter(x => !x.hidden).map(x => x.dataset.blocKey));
+            assert.ok(!vis.includes(k1), 'masqué'); assert.ok(b.keys.indexOf(k1) >= 0, 'toujours listé');
+            assert.ok(b.keys.indexOf(k1) < b.keys.indexOf(k0), 'ordre (↓) : ' + b.keys);
+            assert.equal(await pg.evaluate(k => document.querySelector(`#workspace [data-bloc-key="${k}"]`).style.getPropertyValue('--pb-span'), k2), '6');
+            assert.ok(await noSide(pg));
+            await shot(pg, 'succ-blocs-11-reglages-range');
+            await pg.evaluate(() => window.LCNDA_EXT.pageBlocs.open(document.querySelector('#workspace [data-pb-auto]'))); await pg.waitForSelector('dialog[open] [data-pb-body]');
+            const before = await pg.evaluate(k => localStorage.getItem(k), AKEY);
+            await pg.click('dialog[open] [data-pb-reset]');
+            assert.equal((await pg.evaluate(k => JSON.parse(localStorage.getItem(k) || '{}'), AKEY))['maintenance.connexions'], undefined);
+            assert.equal((await autoRoot(pg)).flow, false, '↺ : la page comme avant');
+            await pg.click('dialog[open] [data-pb-undo]');
+            assert.equal(await pg.evaluate(k => localStorage.getItem(k), AKEY), before, '↶ Annuler');
+            await closeDlg(pg);
+            assert.equal(await pg.evaluate(k => window.LCNDA_EXT.settingsRegistry?.isAllKey(k), AKEY), true);
+            const keys = fs.readFileSync(path.join(root, 'assets/js/app.js'), 'utf8') + fs.readFileSync(path.join(root, 'api.php'), 'utf8');
+            assert.equal((keys.match(/'genealogie-page-blocs'/g) || []).length, 2);
+            assert.ok(fs.readFileSync(path.join(root, 'docs/reglages-inventaire.md'), 'utf8').includes('`genealogie-page-blocs`'));
+            await pg.evaluate(k => localStorage.setItem(k, '{}'), AKEY);
+        });
+        await t('inventaire : chaque onglet de l’app — rangé ici, déjà rangé avant, ou pas de blocs à ranger ; jamais de débordement, jamais d’erreur', async () => {
+            const OWN = {dashboard: 'tableau de bord (widgets)', personnes: 'fiche d’une personne (sections et blocs)', animaux: 'fiche d’un animal (sections et blocs)', fiches: '📒 Fiches (✏️ Organiser)', graphiques: 'arbre : une seule grande surface', carte: 'carte : une seule grande surface', successoral: 'dossier de succession (ici, plus haut)'};
+            const rows = [];
+            for (const m of ['recherche', 'documents', 'donnees', 'tresors', 'paniers', 'diagrammes', 'chronologie', 'comparaison', 'catalogue', 'suivi', 'adn', 'enquetes', 'maintenance', ...Object.keys(OWN)]) {
+                await goMod(pg, m, m === 'enquetes' ? {enquetesTab: 'battue', currentInvestigationId: 0} : m === 'maintenance' ? {maintenanceTab: 'connexions'} : {});
+                const a = await autoRoot(pg), ex = await pg.evaluate(() => !!document.querySelector('#workspace [data-pb-root]:not([data-pb-auto])'));
+                rows.push(`${m} : ${OWN[m] ? 'déjà rangé — ' + OWN[m] : a ? `rangé (${a.page}, ${a.keys.length} blocs)` : ex ? 'rangé (explicite)' : 'pas de blocs à ranger ici (vide, une liste ou une seule surface)'}`);
+                assert.ok(await noSide(pg), 'débordement : ' + m);
+            }
+            console.log('    ' + rows.join('\n    '));
+        });
+        await t('mode consultation (pages de l’app) : ni ⋯ ni entrée', async () => {
+            await goMod(pg, 'maintenance', {maintenanceTab: 'connexions'});
+            await pg.waitForSelector('#workspace [data-pb-root][data-pb-auto]', {state: 'attached', timeout: 15000});
+            await pg.evaluate(() => document.body.classList.add('is-kiosk')); await pg.waitForTimeout(500);
+            assert.equal(await pg.locator('#workspace [data-pb-auto] .pb-more').count(), 0);
+            assert.equal(await pg.evaluate(() => window.LCNDA_EXT.pageBlocs.open(document.querySelector('#workspace [data-pb-auto]'))), null);
+            await pg.evaluate(() => document.body.classList.remove('is-kiosk')); await pg.waitForTimeout(300);
+        });
+
         await t('aucune erreur JavaScript', async () => { assert.deepEqual(errs, []); });
         await ctx.close();
     } finally { await browser.close(); proc.kill(); }

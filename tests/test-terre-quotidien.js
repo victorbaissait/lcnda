@@ -118,6 +118,7 @@ echo json_encode([
     const errs = [];
     try {
         const p = await (await browser.newContext({viewport: {width: 1440, height: 900}})).newPage();
+        await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
         p.on('pageerror', e => errs.push(e.message));
         await p.route(/commons\.wikimedia\.org|upload\.wikimedia\.org/, r => r.abort()); // pas d'Internet pendant l'essai
         await p.goto(base); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.cielHeure, null, {timeout: 30000});

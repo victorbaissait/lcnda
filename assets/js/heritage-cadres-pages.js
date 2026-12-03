@@ -124,15 +124,16 @@
         });
         w.querySelectorAll('[data-cadre-pg]').forEach(el => { if (!lay.has(el)) { K.apply(el, baseOf(el) || {}); delete el.dataset.cadrePg; } });
         if (JSON.stringify(cnt) !== JSON.stringify(counted)) { Object.assign(counted, cnt); saveCounts(cnt, pid); }
-        // l'entrée « 🖼 Cadres… » dans le ⋯ de l'en-tête
-        const has = w.querySelector('[data-cadres-page]');
-        if (!pg || !pg.kinds.length || ro()) { has?.remove(); return; }
-        if (has && has.dataset.cadresPage === pg.id) return;
+        // l'entrée « 🖼 Cadres… » dans le ⋯ de l'en-tête de CHAQUE page (sans sorte connue : « tous les cadres de la page » tout de suite)
+        const has = w.querySelector('[data-cadres-page]'), mark = pg && pg.kinds.length ? pg.id : `all:${pid}`;
+        if (!pid || ro()) { has?.remove(); return; }
+        if (has && has.dataset.cadresPage === mark && has.isConnected) return;
         has?.remove();
-        const acts = w.querySelector('.page-header .page-actions') || w.querySelector('.page-header');
-        if (!acts) return;
+        const head = [...w.querySelectorAll('.page-header')].find(h => !h.closest('dialog, .cadre-pop, .ui-actmenu')); if (!head) return;
+        if ([...head.querySelectorAll('button, a, summary, label')].some(b => isCadreLabel(b.textContent || ''))) return; // (l'écran a déjà son « 🖌 Cadre de tous les… »)
+        const acts = head.querySelector('.page-actions') || head;
         const menu = acts.querySelector(':scope > details.ui-ph-more .ui-ph-menu');
-        (menu || acts).insertAdjacentHTML('beforeend', `<button type="button" class="button secondary" data-cadres-page="${esc(pg.id)}" data-ph-more title="${esc(T('Le trait, la couleur, les coins et l’ombre des cadres de cette page'))}">🖼 ${esc(T('Cadres…'))}</button>`);
+        (menu || acts).insertAdjacentHTML('beforeend', `<button type="button" class="button secondary" data-cadres-page="${esc(mark)}" data-ph-more title="${esc(T('Le trait, la couleur, les coins et l’ombre des cadres de cette page'))}">🖼 ${esc(mark.startsWith('all:') ? T('Cadres de la page…') : T('Cadres…'))}</button>`);
     }
     /** « fiche:clé » → [fiche, clé] (la fiche : p12, e3, f5) */
     const splitHere = k => { const m = /^([pef]\d+):(.+)$/.exec(k); return m ? [m[1], m[2]] : ['', k]; };
@@ -254,11 +255,12 @@
         undo(T('Cadres de la page remis comme au départ'), before);
     }
     function open(btn) {
-        const pg = current(); if (!pg || !pg.kinds.length) { A().toast?.(T('Pas de cadre à régler sur cette page.'), 'info'); return; }
-        const det = btn.closest('details'); const anchor = det?.querySelector('summary') || btn;
+        const pg = current(), det = btn.closest('details'), anchor = det?.querySelector('summary') || btn;
         if (det) det.open = false;
+        if (!pg || !pg.kinds.length) { editPage(anchor?.isConnected ? anchor : null); return; } // (aucune sorte connue : tous les cadres de la page)
         const set = read()[pg.id] || {};
         const items = pg.kinds.map(([k, l]) => ({icon: set[k] ? '🖌' : '▫', label: T(l), help: set[k] ? C().label(set[k]) : '', run: () => edit(k, anchor)}));
+        items.unshift({icon: '🖼', label: T('Tous les cadres de la page'), help: set.all ? C().label(set.all) : '', run: () => editPage(anchor)}, '-');
         items.push('-', {icon: '↺', label: T('Comme au départ'), disabled: !Object.keys(set).length, run: reset});
         if (window.LCNDA_UI?.menuAt) window.LCNDA_UI.menuAt(anchor, items, {title: T('Quels cadres ?')});
         else edit(pg.kinds[0][0], anchor);

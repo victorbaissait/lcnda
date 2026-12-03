@@ -426,6 +426,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `genealogie-succ-me` | local | heritage-successoral-audit.js | non | des fiches, pages ou suggestions précises de cette base |
 | `genealogie-succ-npages` | local | heritage-successoral.js | oui |  |
 | `genealogie-succ-onglets` | local | heritage-successoral-onglets.js | oui |  |
+| `genealogie-page-blocs` | local | ui-page-blocs.js | oui |  |
 | `genealogie-succ-blocs` | local | ui-page-blocs.js, heritage-successoral.js | oui |  |
 | `genealogie-succ-people-view` | local | heritage-successoral-dossiers.js | oui |  |
 | `genealogie-succ-tab` | local | heritage-successoral.js | oui |  |

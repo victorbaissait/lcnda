@@ -35,7 +35,7 @@
 .compl-dt-more { position: relative; }
 details.ui-card-more.compl-dt-more .ui-ph-menu { top: calc(100% + 6px); bottom: auto; right: 0; left: auto; min-width: 16rem; }
 .compl-dtw { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
-.compl-dtw-n { display: grid; gap: .1rem; padding: .55rem .4rem; border-radius: 10px; border: 1px solid var(--line, #d8d4cc); background: var(--surface, #fff); color: inherit; font: inherit; cursor: pointer; text-align: center; }
+.compl-dtw-n { display: grid; gap: .1rem; padding: .55rem .4rem; border: var(--line); box-shadow: var(--shadow-small); background: var(--surface, #fff); color: inherit; font: inherit; cursor: pointer; text-align: center; }
 .compl-dtw-n b { font-size: 1.5rem; line-height: 1.1; }
 .compl-dtw-n.is-red b { color: var(--danger, #c92a2a); }
 .compl-dtw-n.is-orange b { color: #c76a00; }

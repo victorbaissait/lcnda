@@ -7,7 +7,7 @@
 .pm-sub { color: var(--muted); margin: 4px 0 0; }
 .pm-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .pm-filters { display: inline-flex; flex-wrap: wrap; gap: 6px; }
-.pm-filter, .pm-chip { border: 1.5px solid var(--line-color); background: var(--card-bg); color: var(--ink); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.pm-filter, .pm-chip { border: 1.5px solid var(--ink); background: var(--card-bg); color: var(--ink); padding: 5px 12px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .pm-filter b { font-weight: 400; color: var(--muted); }
 .pm-filter.is-active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .pm-filter.is-active b { color: inherit; opacity: .8; }
