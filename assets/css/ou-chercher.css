@@ -30,7 +30,7 @@
 .ouc-wall-head > div:not(.segmented) { min-width: 0; flex: 1 1 220px; }
 .ouc-status { flex-wrap: nowrap; flex: none; }
 .ouc-wall-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
-.ouc-wall-grid > section { min-width: 0; border: 1px solid var(--line, #e3e6ea); border-radius: 10px; padding: 10px 12px; background: var(--card-bg, #fff); }
+.ouc-wall-grid > section { min-width: 0; border: var(--line); padding: 10px 12px; background: var(--card-bg, #fff); }
 .ouc-wall-grid h4 { margin: 0 0 6px; font-size: 14px; display: flex; gap: 6px; align-items: baseline; }
 .ouc-wall-grid h4 small { color: var(--muted); font-weight: 600; }
 .ouc-mini { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; line-height: 1.4; }
@@ -78,7 +78,7 @@
 .ouc-cats span, .ouc-cat { font-size: 11.5px; padding: 0 6px; border-radius: 4px; background: var(--grey-soft, #f1f2f4); color: var(--muted, #555); }
 .ouc-tab-short { display: none; }
 .ouc-outg h4 { margin: 12px 0 4px; font-size: 13.5px; }
-.ouc-empty { text-align: center; padding: 22px 12px; border: 1px dashed var(--line, #d6dae0); border-radius: 10px; margin: 6px 0; }
+.ouc-empty { text-align: center; padding: 22px 12px; border: 2px dashed var(--ink); margin: 6px 0; }
 .ouc-empty-ico { font-size: 28px; }
 .ouc-empty .ouc-why-list { text-align: left; display: block; width: fit-content; max-width: 100%; margin: 6px auto; padding-left: 18px; }
 .ouc-empty-act { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }

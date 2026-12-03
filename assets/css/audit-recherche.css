@@ -5,11 +5,11 @@
 #research-form .rk-menu .side-menu-item { text-align: left; }
 
 /* 🕘 les dernières recherches */
-.rp-history { margin: 0 0 .9rem; border: 1px solid var(--line, #ddd); border-radius: 8px; background: var(--surface, transparent); }
+.rp-history { margin: 0 0 .9rem; border: var(--line); background: var(--surface, transparent); }
 .rp-history > summary { cursor: pointer; padding: .45rem .6rem; font-weight: 600; font-size: .85rem; }
 .rp-history > summary small { color: var(--muted, #777); font-weight: 400; margin-left: .3rem; }
 .rp-history-list { display: grid; gap: 2px; padding: 0 .35rem .45rem; max-height: 320px; overflow: auto; }
-.rp-history-item { display: grid; text-align: left; gap: 1px; padding: .35rem .45rem; border: 0; border-radius: 6px; background: transparent; color: inherit; cursor: pointer; font: inherit; }
+.rp-history-item { display: grid; text-align: left; gap: 1px; padding: .35rem .45rem; border: 0; background: transparent; color: inherit; cursor: pointer; font: inherit; }
 .rp-history-item:hover, .rp-history-item:focus-visible { background: var(--hover, rgba(0, 102, 204, .08)); }
 .rp-history-item b { font-weight: 500; font-size: .85rem; overflow-wrap: anywhere; }
 .rp-history-item small { color: var(--muted, #777); font-size: .75rem; }
@@ -42,7 +42,7 @@
 
 /* 🗄 santé de la base */
 .dbh-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: .7rem; margin: 0 0 1rem; }
-.dbh-card { display: grid; gap: .15rem; padding: .7rem .85rem; border: 1px solid var(--line, #ddd); border-radius: 10px; background: var(--surface, transparent); }
+.dbh-card { display: grid; gap: .15rem; padding: .7rem .85rem; border: var(--line); background: var(--surface, transparent); }
 .dbh-card span { color: var(--muted, #777); font-size: .8rem; }
 .dbh-card b { font-size: 1.25rem; }
 .dbh-card small { color: var(--muted, #777); font-size: .75rem; overflow-wrap: anywhere; }

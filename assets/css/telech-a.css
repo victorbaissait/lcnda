@@ -1,6 +1,6 @@
 /* 🗺 Le village tel qu'il était (lot A) — assets/js/heritage-telech-a.js. Les lignes reprennent le style des blocs voisins (hist-row, l10v-more). */
 .ta-swipe-wrap{margin:6px 0 2px;max-width:100%}
-.ta-swipe{--ta-pos:50%;position:relative;width:520px;max-width:100%;height:300px;overflow:hidden;border:1px solid var(--line,#c9ced8);border-radius:6px;background:#e6ecf0;touch-action:pan-y}
+.ta-swipe{--ta-pos:50%;position:relative;width:520px;max-width:100%;height:300px;overflow:hidden;border:var(--line);background:#e6ecf0;touch-action:pan-y}
 .ta-layer{position:absolute;inset:0;overflow:hidden}
 .ta-layer img{position:absolute;max-width:none;user-select:none;pointer-events:none}
 .ta-before{clip-path:inset(0 calc(100% - var(--ta-pos)) 0 0)}

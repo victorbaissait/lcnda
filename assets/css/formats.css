@@ -14,7 +14,7 @@
 .fmt-forget { justify-self: start; }
 /* fenêtres : deux colonnes (réglages · aperçu ou détails) ; une seule sur téléphone */
 .fmt-dlg-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px 22px; align-items: start; }
-.fmt-dlg-grid fieldset { border: 1px solid var(--ui-line); border-radius: 8px; padding: 10px 12px 12px; margin: 0; min-width: 0; display: grid; gap: 8px; }
+.fmt-dlg-grid fieldset { border: 1px solid var(--ui-line); padding: 10px 12px 12px; margin: 0; min-width: 0; display: grid; gap: 8px; }
 .fmt-dlg-grid legend { font-weight: 700; padding: 0 4px; }
 .fmt-dlg-grid .fmt-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
 .fmt-dlg-grid .fmt-row label > span, .fmt-dlg-grid fieldset > label > span { display: block; font-size: 12px; font-weight: 700; color: var(--ui-muted); margin-bottom: 3px; }

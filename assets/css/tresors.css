@@ -1,7 +1,7 @@
 /* ✨ Trésors de famille (assets/js/heritage-tresors*.js) */
 .h-tr .h-tr-group { margin: 26px 0 10px; font-size: 15px; letter-spacing: .02em; }
 .h-tr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-.h-tr-card { display: grid; gap: 4px; text-align: left; padding: 14px 16px; border: 1px solid var(--line, #d9dce2); border-radius: 12px; background: var(--card-bg, #fff); color: inherit; cursor: pointer; font: inherit; transition: transform .12s, box-shadow .12s, border-color .12s; }
+.h-tr-card { display: grid; gap: 4px; text-align: left; padding: 14px 16px; border: var(--line); background: var(--card-bg, #fff); color: inherit; cursor: pointer; font: inherit; transition: transform .12s, box-shadow .12s, border-color .12s; }
 .h-tr-card:hover, .h-tr-card:focus-visible { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0, 0, 0, .08); border-color: var(--blue, #2a7de1); outline: none; }
 .h-tr-card .h-tr-ic { font-size: 26px; line-height: 1; }
 .h-tr-card small { color: var(--muted, #667); line-height: 1.35; }
@@ -9,9 +9,9 @@
 .h-tr-body { display: grid; gap: 14px; }
 .h-tr-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: end; }
 .h-tr-row > label { display: grid; gap: 3px; font-size: 13px; }
-.h-tr-panel { padding: 14px 16px; border: 1px solid var(--line, #d9dce2); border-radius: 12px; background: var(--card-bg, #fff); }
+.h-tr-panel { padding: 14px 16px; border: var(--line); background: var(--card-bg, #fff); }
 .h-tr-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.h-tr-item { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line, #d9dce2); border-radius: 10px; background: var(--card-bg, #fff); }
+.h-tr-item { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border: var(--line); background: var(--card-bg, #fff); }
 .h-tr-item .h-tr-ic { font-size: 22px; flex: none; }
 .h-tr-item .h-tr-grow { flex: 1; min-width: 0; }
 .h-tr-item small, .h-tr-muted { color: var(--muted, #667); }
@@ -20,7 +20,7 @@
 .h-tr-canvas { max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line, #d9dce2); background: #fff; }
 .h-tr-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
 .h-tr-sealed { display: grid; place-items: center; gap: 6px; padding: 18px; border: 2px dashed #b9852f; border-radius: 12px; background: #fff8ea; color: #6a4a00; text-align: center; }
-.h-tr-letter { white-space: pre-wrap; font-family: Georgia, serif; line-height: 1.6; padding: 16px 20px; border-radius: 10px; background: #fffdf6; color: #2b2116; border: 1px solid #eadfc8; }
+.h-tr-letter { white-space: pre-wrap; font-family: Georgia, serif; line-height: 1.6; padding: 16px 20px; background: #fffdf6; color: #2b2116; border: 1px solid #eadfc8; }
 .h-tr-big { font-size: 22px; font-weight: 800; }
 @media print { .h-tr-top, .h-tr-back, .h-tr .page-header, .h-tr-noprint { display: none !important; } .h-tr-print { break-inside: avoid; } }
 :root[data-theme="dark"] .h-tr-sealed { background: #2c2416; color: #f3dca6; border-color: #8b6a2a; }
@@ -41,7 +41,7 @@
 .h-tr-qz { display: grid; gap: 2.4vh; align-content: center; padding: 4vh 6vw; min-height: 100%; box-sizing: border-box; }
 .h-tr-qz-top { display: flex; justify-content: space-between; font-size: 20px; opacity: .85; } .h-tr-qz-time { font-size: 42px; color: #ffd54a; }
 .h-tr-qz h2 { font-size: clamp(26px, 4.4vw, 56px); margin: 0; text-align: center; }
-.h-tr-qz-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 2vh 2vw; } .h-tr-qz-opt { padding: 2.4vh 2vw; border-radius: 16px; background: rgba(255, 255, 255, .1); font-size: clamp(18px, 2.6vw, 34px); transition: background .4s, opacity .4s; }
+.h-tr-qz-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 2vh 2vw; } .h-tr-qz-opt { padding: 2.4vh 2vw; background: rgba(255, 255, 255, .1); font-size: clamp(18px, 2.6vw, 34px); transition: background .4s, opacity .4s; }
 .h-tr-qz-opt b { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; margin-right: .5em; border-radius: 50%; background: #ffd54a; color: #111; }
 .h-tr-qz-opt.is-good { background: #1f9d55; box-shadow: 0 0 0 4px #b8f5cf; } .h-tr-qz-opt.is-bad { opacity: .35; }
 .h-tr-qz-why { text-align: center; font-size: clamp(16px, 2vw, 24px); opacity: .9; margin: 0; }
@@ -53,8 +53,8 @@ mark.h-tr-word { background: #ffe8a3; color: inherit; border-bottom: 2px dotted 
 .h-tr-split { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; gap: 16px; align-items: start; } .h-tr-split form { display: grid; gap: 10px; } .h-tr-split label { display: grid; gap: 3px; }
 @media (max-width: 800px) { .h-tr-split { grid-template-columns: 1fr; } .h-tr-qz-opts { grid-template-columns: 1fr; } }
 .h-tr-fp-out svg { width: 100%; max-width: 460px; height: auto; display: block; margin: auto; box-shadow: 0 4px 20px rgba(0, 0, 0, .18); }
-.h-tr-sigs { display: flex; flex-wrap: wrap; gap: 12px; } .h-tr-sig { margin: 0; padding: 10px; border: 1px solid var(--line, #d9dce2); border-radius: 10px; background: #fbf6ea; color: #3a2c1a; text-align: center; } .h-tr-sig canvas { display: block; max-width: 280px; height: auto; margin: 0 auto 6px; mix-blend-mode: multiply; }
-.h-tr-curtain { position: relative; height: 480px; overflow: hidden; border-radius: 12px; border: 1px solid var(--line, #d9dce2); cursor: ew-resize; user-select: none; touch-action: none; background: #e8e8e0; }
+.h-tr-sigs { display: flex; flex-wrap: wrap; gap: 12px; } .h-tr-sig { margin: 0; padding: 10px; border: var(--line); background: #fbf6ea; color: #3a2c1a; text-align: center; } .h-tr-sig canvas { display: block; max-width: 280px; height: auto; margin: 0 auto 6px; mix-blend-mode: multiply; }
+.h-tr-curtain { position: relative; height: 480px; overflow: hidden; border: var(--line); cursor: ew-resize; user-select: none; touch-action: none; background: #e8e8e0; }
 .h-tr-cu-layer { position: absolute; inset: 0; } .h-tr-cu-layer img { position: absolute; width: 256px; height: 256px; pointer-events: none; }
 .h-tr-cu-bar { position: absolute; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .3); pointer-events: none; }
 .h-tr-cu-bar span { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 6px 8px; border-radius: 999px; background: #fff; color: #222; font-size: 12px; white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
@@ -77,7 +77,7 @@ mark.h-tr-word { background: #ffe8a3; color: inherit; border-bottom: 2px dotted 
 @media print { .h-tr-veillee { display: none; } }
 /* lot 3 — bougie, ambiance, arbre qui pousse, musique, ciel */
 .h-tr-candles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
-.h-tr-cd { margin: 0; display: grid; justify-items: center; gap: 8px; padding: 18px 12px; border-radius: 14px; background: radial-gradient(circle at 50% 30%, #3a2a14, #120c05); color: #f5e6c8; text-align: center; }
+.h-tr-cd { margin: 0; display: grid; justify-items: center; gap: 8px; padding: 18px 12px; background: radial-gradient(circle at 50% 30%, #3a2a14, #120c05); color: #f5e6c8; text-align: center; }
 .h-tr-cd figcaption { display: grid; gap: 3px; } .h-tr-cd q { font-family: Georgia, serif; font-style: italic; } .h-tr-cd small { opacity: .75; }
 .h-tr-candle { position: relative; display: inline-block; width: 18px; height: 46px; flex: none; } .h-tr-candle.is-big { width: 30px; height: 90px; }
 .h-tr-candle .wax { position: absolute; bottom: 0; left: 0; right: 0; height: 70%; border-radius: 4px 4px 2px 2px; background: linear-gradient(90deg, #e8dcc2, #fffaf0 45%, #d8caa8); }
@@ -86,13 +86,13 @@ mark.h-tr-word { background: #ffe8a3; color: inherit; border-bottom: 2px dotted 
 @keyframes h-tr-flicker { 0% { transform: scale(1, 1) rotate(-2deg); } 40% { transform: scale(.92, 1.08) rotate(2deg); } 70% { transform: scale(1.05, .95) rotate(-1deg); } 100% { transform: scale(.97, 1.04) rotate(1deg); } }
 @media (prefers-reduced-motion: reduce) { .h-tr-candle.is-lit .fl { animation: none; } }
 .h-tr-mixer { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 18px; } .h-tr-mixer label { display: grid; gap: 2px; font-size: 13px; }
-.h-tr-grow-box { overflow-x: auto; border-radius: 12px; border: 1px solid var(--line, #d9dce2); } .h-tr-grow-box svg { display: block; } .h-tr-grow-box g { transition: opacity .3s; }
+.h-tr-grow-box { overflow-x: auto; border: var(--line); } .h-tr-grow-box svg { display: block; } .h-tr-grow-box g { transition: opacity .3s; }
 .h-tr-skyblock canvas { width: 100%; max-width: 320px; height: auto; display: block; margin: auto; border-radius: 8px; }
 /* lot 4 — mystère, héros, Et si */
 .h-tr-clues { font-size: 17px; line-height: 1.5; } .h-tr-clues li { animation: h-tr-fade .6s ease; }
-.h-tr-book { max-width: 46em; padding: 24px 28px; border-radius: 6px; background: #fffaf0; color: #2b2116; font-family: Georgia, serif; font-size: 17px; line-height: 1.6; box-shadow: 0 2px 14px rgba(0, 0, 0, .12); border-left: 8px solid #8a6b3a; }
+.h-tr-book { max-width: 46em; padding: 24px 28px; background: #fffaf0; color: #2b2116; font-family: Georgia, serif; font-size: 17px; line-height: 1.6; box-shadow: var(--shadow-small); border-left: 8px solid #8a6b3a; }
 .h-tr-book h2 { margin: 4px 0 10px; } .h-tr-he-ch { display: grid; gap: 8px; margin: 14px 0; } .h-tr-he-ch .button { text-align: left; justify-content: flex-start; } .h-tr-he-ch .is-real { outline: 3px solid #2e9d5b; }
-.h-tr-he-res { padding: 10px 14px; border-radius: 8px; background: #f1e6d0; } .h-tr-he-res.ok { background: #dff3e5; }
+.h-tr-he-res { padding: 10px 14px; background: #f1e6d0; } .h-tr-he-res.ok { background: #dff3e5; }
 .h-tr-fade .h-tr-pill { display: inline-block; margin: 3px; animation: h-tr-vanish 2.4s ease forwards; }
 @keyframes h-tr-vanish { 0% { opacity: 1; } 100% { opacity: .25; filter: blur(.6px); text-decoration: line-through; } }
 :root[data-theme="dark"] .h-tr-book { background: #26211a; color: #eee3cc; } :root[data-theme="dark"] .h-tr-he-res { background: #3a3126; } :root[data-theme="dark"] .h-tr-he-res.ok { background: #1e3a2a; }
@@ -102,7 +102,7 @@ mark.h-tr-word { background: #ffe8a3; color: inherit; border-bottom: 2px dotted 
 .h-tr-faces canvas, .h-tr-avg canvas { width: 140px; height: auto; border-radius: 10px; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); } .h-tr-avg canvas { width: 200px; } .h-tr-faces small { color: var(--muted, #667); } .h-tr-arrow { font-size: 22px; color: var(--muted, #667); }
 /* lot 6 — passeports, récits, lieux */
 .h-tr-pp { display: grid; grid-template-columns: 150px 1fr; gap: 14px; align-items: start; } .h-tr-pp + .h-tr-pp { margin-top: 12px; }
-.h-tr-pp-robot { display: grid; justify-items: center; gap: 2px; } .h-tr-robot { width: 150px; height: auto; border-radius: 10px; border: 1px solid #d8c9a6; }
+.h-tr-pp-robot { display: grid; justify-items: center; gap: 2px; } .h-tr-robot { width: 150px; height: auto; border: 1px solid #d8c9a6; }
 .h-tr-pp-txt { display: grid; gap: 4px; } .h-tr-pp-txt dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 4px 0; font-size: 14px; } .h-tr-pp-txt dt { color: var(--muted, #667); } .h-tr-pp-txt dd { margin: 0; }
 .h-tr-pp-edit { display: grid; grid-template-columns: 1fr 200px; gap: 16px; align-items: start; } .h-tr-pp-edit [data-pp-robot] { position: sticky; top: 0; } @media (max-width: 700px) { .h-tr-pp-edit, .h-tr-pp { grid-template-columns: 1fr; } }
 .h-tr-pp-table { max-height: 480px; overflow: auto; } .h-tr-pp-table table { width: 100%; border-collapse: collapse; font-size: 13px; } .h-tr-pp-table th, .h-tr-pp-table td { padding: 5px 8px; border-bottom: 1px solid var(--line, #e2e4ea); text-align: left; vertical-align: top; } .h-tr-pp-table th { position: sticky; top: 0; background: var(--card-bg, #fff); }
@@ -110,7 +110,7 @@ mark.h-tr-word { background: #ffe8a3; color: inherit; border-bottom: 2px dotted 
 .h-tr-stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; } .h-tr-stampbtn { display: grid; justify-items: center; gap: 4px; padding: 8px; border: 0; background: none; cursor: pointer; font: inherit; color: inherit; } .h-tr-stampbtn small { color: var(--muted, #667); }
 .h-tr-stamp { width: 110px; height: 110px; transition: transform .2s; } .h-tr-stamp.is-visited { filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .15)); } .h-tr-stampbtn:hover .h-tr-stamp { transform: scale(1.06) !important; }
 .h-tr-bar { flex: 1; min-width: 160px; height: 10px; border-radius: 99px; background: var(--line, #e2e4ea); overflow: hidden; } .h-tr-bar i { display: block; height: 100%; background: var(--blue, #2a7de1); }
-.h-tr-world li { margin: 4px 0; } .h-tr-bars { display: grid; gap: 6px; } .h-tr-bars div { display: grid; grid-template-columns: 60px 1fr auto auto; gap: 8px; align-items: center; } .h-tr-bars i { display: block; height: 14px; border-radius: 7px; background: linear-gradient(90deg, #6cb6ff, #2a7de1); }
+.h-tr-world li { margin: 4px 0; } .h-tr-bars { display: grid; gap: 6px; } .h-tr-bars div { display: grid; grid-template-columns: 60px 1fr auto auto; gap: 8px; align-items: center; } .h-tr-bars i { display: block; height: 14px; background: linear-gradient(90deg, #6cb6ff, #2a7de1); }
 .h-tr-houses { max-width: 100%; color: inherit; }
 /* widgets du tableau de bord (heritage-tresors-widgets.js) */
 .h-trw-gz { background: #f6f1e3; color: #1d1a14; font-family: Georgia, "Times New Roman", serif; padding: 10px 14px; border: 1px solid #c9bfa4; }
@@ -157,10 +157,10 @@ mark.h-tr-word { background: #ffe8a3; color: inherit; border-bottom: 2px dotted 
 .h-tr-7-fam { margin: 18px 0 8px; font-size: 15px; }
 .h-tr-7ph { display: grid; gap: 12px; }
 .h-tr-7ph-list { display: flex; flex-wrap: wrap; gap: 8px; max-height: 180px; overflow: auto; }
-.h-tr-7ph-t { width: 64px; height: 64px; padding: 0; border: 2px solid var(--line, #222); border-radius: 8px; overflow: hidden; background: var(--paper, #fff); cursor: pointer; font-size: 24px; }
+.h-tr-7ph-t { width: 64px; height: 64px; padding: 0; border: var(--line); overflow: hidden; background: var(--paper, #fff); cursor: pointer; font-size: 24px; }
 .h-tr-7ph-t img { width: 100%; height: 100%; object-fit: cover; }
 .h-tr-7ph-t.is-on { outline: 3px solid var(--blue, #2f6bff); outline-offset: 2px; }
-.h-tr-7ph-crop { width: min(100%, 378px); aspect-ratio: 58 / 30; margin: 0 auto; border: 2px solid var(--line, #222); border-radius: 8px; overflow: hidden; display: grid; place-items: center; background: #f3f1ec; cursor: grab; touch-action: none; }
+.h-tr-7ph-crop { width: min(100%, 378px); aspect-ratio: 58 / 30; margin: 0 auto; border: var(--line); overflow: hidden; display: grid; place-items: center; background: #f3f1ec; cursor: grab; touch-action: none; }
 .h-tr-7ph-crop img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; }
 .h-tr-7ph-crop:active { cursor: grabbing; }
 /* Un seul modèle pour les pages des Trésors : « ← Tous les trésors » au-dessus du sur-titre, les boutons à droite de l'en-tête (T.actions),

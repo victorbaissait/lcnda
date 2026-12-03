@@ -17,7 +17,7 @@
 .ep-add { border-style: dashed; padding-left: 8px; }
 .ep-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 12px; border-bottom: 1px solid var(--line-color, #d6d6d6); }
 .ep-toolset { display: flex; flex-wrap: wrap; gap: 3px; }
-.ep-tool { min-width: 32px; height: 32px; border: 1px solid var(--line-color, #d6d6d6); background: var(--card-bg, #fff); color: inherit; border-radius: 6px; font-size: 15px; cursor: pointer; }
+.ep-tool { min-width: 32px; height: 32px; border: var(--line); background: var(--card-bg, #fff); color: inherit; font-size: 15px; cursor: pointer; }
 .ep-tool.is-active { background: var(--blue-soft, #eaf2ff); border-color: var(--blue-bright, #055dff); }
 .ep-tool:disabled { opacity: .45; cursor: not-allowed; }
 .ep-sep { width: 1px; align-self: stretch; background: var(--line-color, #d6d6d6); margin: 0 3px; }
@@ -31,7 +31,7 @@
 .ep-stage.is-panning { cursor: grabbing; }
 .ep-view { position: relative; overflow: hidden; display: grid; place-items: center; min-height: 200px; outline: 2px solid transparent; }
 .ep-view.is-cur { outline-color: var(--blue-bright, #055dff); }
-.ep-vlabel { position: absolute; top: 6px; left: 6px; z-index: 3; background: rgba(0, 0, 0, .7); color: #fff; font: 700 12px system-ui, sans-serif; padding: 2px 7px; border-radius: 10px; }
+.ep-vlabel { position: absolute; top: 6px; left: 6px; z-index: 3; background: rgba(0, 0, 0, .7); color: #fff; font: 700 12px system-ui, sans-serif; padding: 2px 7px; }
 .ep-canvas { position: relative; transform-origin: 50% 50%; max-width: 100%; max-height: 100%; }
 .ep-canvas img.ep-photo { display: block; max-width: 100%; max-height: calc(var(--modal-win-h, 80vh) - 210px); }
 .ep-dlg.is-full .ep-canvas img.ep-photo { max-height: calc(100vh - 210px); }
@@ -59,7 +59,7 @@
 .ep-fontform select, .ep-fontform input:not([type=range]):not([type=checkbox]):not([type=color]) { max-width: 100%; box-sizing: border-box; }
 .ep-fontform .segmented { flex-wrap: wrap; }
 .ep-qs { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.ep-q { border: 1px solid var(--line-color, #d6d6d6); border-radius: 8px; background: var(--card-bg, #fff); }
+.ep-q { border: var(--line); background: var(--card-bg, #fff); }
 .ep-q.is-open { border-color: var(--blue-bright, #055dff); }
 .ep-qh { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: transparent; border: 0; color: inherit; font: inherit; padding: 8px 10px; cursor: pointer; flex-wrap: wrap; }
 .ep-qn { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 50%; background: var(--paper, #fbfbfb); border: 1px solid var(--line-color, #d6d6d6); font-size: 12px; font-weight: 700; }
@@ -75,7 +75,7 @@
 .ep-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .ep-qfoot { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 .ep-clues { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.ep-clue { display: flex; align-items: flex-start; gap: 8px; padding: 7px 8px; border: 1px solid var(--line-color, #d6d6d6); border-radius: 8px; cursor: pointer; }
+.ep-clue { display: flex; align-items: flex-start; gap: 8px; padding: 7px 8px; border: var(--line); cursor: pointer; }
 .ep-clue.is-flash { box-shadow: 0 0 0 3px var(--blue-soft, #eaf2ff); }
 .ep-clues.is-mini .ep-clue { padding: 4px 6px; }
 .ep-cnum { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 50%; background: var(--blue-bright, #055dff); color: #fff; font: 700 12px system-ui, sans-serif; }
@@ -93,21 +93,21 @@
 .ep-conc { display: grid; gap: 10px; }
 .ep-conc input:not([type=hidden]), .ep-cform input, .ep-sform input { width: 100%; box-sizing: border-box; }
 .ep-links { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.ep-link { display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--line-color, #d6d6d6); border-radius: 14px; padding: 1px 4px 1px 9px; font-size: 12.5px; }
+.ep-link { display: inline-flex; align-items: center; gap: 2px; border: var(--line); padding: 1px 4px 1px 9px; font-size: 12.5px; }
 .ep-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.ep-fs { border: 1px solid var(--line-color, #d6d6d6); border-radius: 6px; padding: 6px 10px; }
+.ep-fs { border: var(--line); padding: 6px 10px; }
 .ep-ck { display: block; font-size: 13px; }
 .ep-hypgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-.ep-hyp { border: 1px solid var(--line-color, #d6d6d6); border-radius: 8px; padding: 8px; display: grid; gap: 4px; font-size: 13px; }
+.ep-hyp { border: var(--line); padding: 8px; display: grid; gap: 4px; font-size: 13px; }
 .ep-hyp.is-best { border-color: #1a7f37; box-shadow: inset 0 0 0 1px #1a7f37; }
 .ep-hyp ul { margin: 0; padding-left: 16px; }
 .ep-hyp li.is-contre { color: #d1242f; }
 .ep-hyp li.is-refuted { text-decoration: line-through; }
 .ep-sugg { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.ep-sugg li { border: 1px solid var(--line-color, #d6d6d6); border-radius: 8px; padding: 8px 10px; display: grid; gap: 4px; }
+.ep-sugg li { border: var(--line); padding: 8px 10px; display: grid; gap: 4px; }
 .ep-because { color: #1a7f37; font-style: italic; }
 .ep-agrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 5px; }
-.ep-aide { text-align: left; border: 1px solid var(--line-color, #d6d6d6); background: var(--card-bg, #fff); color: inherit; border-radius: 6px; padding: 6px 8px; font: inherit; font-size: 12.5px; cursor: pointer; }
+.ep-aide { text-align: left; border: var(--line); background: var(--card-bg, #fff); color: inherit; padding: 6px 8px; font: inherit; font-size: 12.5px; cursor: pointer; }
 .ep-aide:hover { border-color: var(--blue-bright, #055dff); }
 .ep-ah { margin: 8px 0 4px; font-size: 13px; }
 .ep-guide { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -131,7 +131,7 @@
 .ep-dsl { list-style: none; padding: 0; display: grid; gap: 4px; }
 .ep-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .ep-cmp figure { margin: 0; }
-.ep-paste { min-height: 160px; border: 2px dashed var(--line-color, #d6d6d6); border-radius: 8px; display: grid; place-items: center; text-align: center; padding: 10px; color: var(--muted, #6d6d6d); }
+.ep-paste { min-height: 160px; border: 2px dashed var(--ink); display: grid; place-items: center; text-align: center; padding: 10px; color: var(--muted, #6d6d6d); }
 .ep-paste img { max-width: 100%; }
 .ep-paste.is-drag-over { border-color: var(--blue-bright, #055dff); }
 .ep-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
@@ -140,7 +140,7 @@
 .ep-wtile small { font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; }
 .ep-ai { list-style: none; padding: 0; display: grid; gap: 8px; }
 .ep-ai li.is-refuted b { text-decoration: line-through; opacity: .6; }
-.ep-story { width: 100%; height: 50vh; border: 1px solid var(--line-color, #d6d6d6); border-radius: 6px; background: #fff; }
+.ep-story { width: 100%; height: 50vh; border: var(--line); background: #fff; }
 .ep-mirror canvas { display: block; margin: 0 auto; }
 .ep-moonlist { font-size: 12.5px; line-height: 1.7; }
 .ep-journal { padding-left: 16px; font-size: 13px; }
@@ -158,7 +158,7 @@
 .ep-letter.is-good { background: #d9f2df; border-color: #1a7f37; } .ep-letter.is-half { background: #fff1c2; border-color: #bf8700; } .ep-letter.is-bad { background: #fde0e2; border-color: #d1242f; }
 .ep-lsp { width: 10px; }
 .ep-fguesses { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
-.ep-fguesses li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; border: 1px solid var(--line-color, #d6d6d6); border-radius: 6px; padding: 4px 6px; font-size: 15px; }
+.ep-fguesses li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; border: var(--line); padding: 4px 6px; font-size: 15px; }
 .ep-fontov { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; display: flex; align-items: center; justify-content: center; overflow: visible; z-index: 2; }
 .ep-fontov.is-draft { outline: 1px dashed rgba(255, 255, 255, .8); }
 .ep-fontline { white-space: nowrap; line-height: 1; display: inline-block; }
@@ -200,7 +200,7 @@
 .ep-better { display: inline-flex; }
 .ep-better .h-tx-tools { display: inline-flex; align-items: center; gap: 4px; border: 0; padding: 0; background: none; }
 .ep-better .h-tx-better { left: auto; right: 0; max-height: calc(var(--modal-win-h, 80vh) - 140px); }
-.ep-better .h-tx-betterbtn { font: inherit; font-size: 13px; padding: 4px 10px; border: 1px solid var(--line-color, #d6d6d6); border-radius: 6px; background: var(--card-bg, #fff); color: inherit; cursor: pointer; }
+.ep-better .h-tx-betterbtn { font: inherit; font-size: 13px; padding: 4px 10px; border: var(--line); background: var(--card-bg, #fff); color: inherit; cursor: pointer; }
 .ep-rake .h-tx-ctl .button { margin-top: 2px; }
 
 /* ─── les 26 aides de plus (heritage-enquete-photo-plus.js) ─── */
@@ -229,7 +229,7 @@
 .ep-check li { padding: 2px 0; }
 .ep-prog { height: 8px; border-radius: 4px; background: var(--line-color, #d6d6d6); overflow: hidden; margin: 4px 0; }
 .ep-prog i { display: block; height: 100%; background: #1a7f37; }
-.ep-level { font: inherit; font-size: 12px; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--line-color, #d6d6d6); background: var(--paper, #fbfbfb); color: inherit; cursor: pointer; white-space: nowrap; }
+.ep-level { font: inherit; font-size: 12px; padding: 2px 8px; border: var(--line); background: var(--paper, #fbfbfb); color: inherit; cursor: pointer; white-space: nowrap; }
 .ep-level.is-resolue { border-color: #1a7f37; }
 .ep-level.is-impossible { border-style: dashed; }
 .ep-grow { width: 100%; table-layout: fixed; }
@@ -238,7 +238,7 @@
 .ep-hand { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .ep-hand img { max-width: 100%; max-height: 260px; display: block; margin: 0 auto; }
 .ep-signs { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
-.ep-signpick { display: grid; gap: 4px; width: 100%; font: inherit; font-size: 12px; text-align: left; background: var(--card-bg, #fff); color: inherit; border: 1px solid var(--line-color, #d6d6d6); border-radius: 6px; padding: 4px; cursor: pointer; }
+.ep-signpick { display: grid; gap: 4px; width: 100%; font: inherit; font-size: 12px; text-align: left; background: var(--card-bg, #fff); color: inherit; border: var(--line); padding: 4px; cursor: pointer; }
 .ep-signpick img { max-width: 100%; max-height: 60px; }
 .ep-map-layer { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; overflow: visible; }
 .ep-map-layer .ep-mapq { pointer-events: auto; cursor: pointer; }
@@ -279,7 +279,7 @@
 .ep2-over { cursor: crosshair; }
 .ep2-lens { border-radius: 50% !important; }
 .ep2-lp figcaption, .ep2-ghost figcaption { font: 700 12px system-ui, sans-serif; color: var(--muted, #6d6d6d); }
-.ep2-card { border: 1px solid var(--line-color, #d6d6d6); border-radius: 8px; padding: 8px 12px; background: var(--paper, #fbfbfb); }
+.ep2-card { border: var(--line); padding: 8px 12px; background: var(--paper, #fbfbfb); }
 .ep2-card h4 { margin: 0 0 6px; }
 .ep2-card p { margin: 4px 0; }
 .ep2-dl { margin: 2px 0 6px; padding-left: 18px; }

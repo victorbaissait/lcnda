@@ -1,5 +1,5 @@
 /* ⚰️ Veille des décès (heritage-veille-deces.js) et 🌐 Mes arbres en ligne (heritage-arbres-en-ligne.js) — reprend .maintenance-panel, .cplus-* */
-.vd-card { border: 1px solid var(--line, #ddd); border-radius: 10px; padding: .6rem .8rem; margin: .5rem 0; background: var(--panel, transparent); }
+.vd-card { border: var(--line); padding: .6rem .8rem; margin: .5rem 0; background: var(--panel, transparent); }
 .vd-card p { margin: .2rem 0; }
 .vd-src { font-weight: normal; font-size: .9em; }
 .vd-why { font-size: .9em; }

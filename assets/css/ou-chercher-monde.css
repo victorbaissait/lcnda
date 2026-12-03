@@ -20,7 +20,7 @@
 .ouc-reg th { font-size: 12px; color: var(--muted, #666); font-weight: 600; }
 .ouc-reg tr.is-life td:first-child { font-weight: 600; }
 .ouc-nowrap { white-space: nowrap; }
-.ouc-oa { border: 1px solid var(--line, #e3e6ea); border-radius: 10px; padding: 4px 12px 10px; min-width: 0; }
+.ouc-oa { border: var(--line); padding: 4px 12px 10px; min-width: 0; }
 .ouc-oa-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px 12px; align-items: end; margin: 6px 0 10px; }
 .ouc-oa-form label { display: grid; gap: 3px; font-size: 12.5px; color: var(--muted, #555); min-width: 0; }
 .ouc-oa-form input, .ouc-oa-form select { font: inherit; font-size: 13.5px; min-width: 0; width: 100%; box-sizing: border-box; }

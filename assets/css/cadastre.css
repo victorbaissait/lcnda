@@ -25,7 +25,7 @@
 .cad-ctl { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .cad-ctl .is-active, .cad-find-btns .is-active { background: var(--blue, #0066cc); color: var(--on-blue, #fff); }
 .map-stage.is-cad-pick { cursor: crosshair; }
-.cad-pop { position: absolute; z-index: 30; width: 280px; max-width: calc(100% - 16px); background: var(--card-bg); color: var(--ink); border: var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 10px 12px; display: grid; gap: 4px; }
+.cad-pop { position: absolute; z-index: 30; width: 280px; max-width: calc(100% - 16px); background: var(--card-bg); color: var(--ink); border: var(--line); box-shadow: var(--shadow); padding: 10px 12px; display: grid; gap: 4px; }
 .cad-pop-x { position: absolute; right: 6px; top: 6px; }
 .cad-pop b { padding-right: 28px; }
 .cad-pop-act { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0; }
@@ -56,16 +56,16 @@
 
 /* la fenêtre « Ajouter / Modifier » */
 .cad-edit { display: grid; gap: 14px; }
-.cad-find { border: var(--line); border-radius: 10px; padding: 12px; background: var(--paper); display: grid; gap: 10px; }
+.cad-find { border: var(--line); padding: 12px; background: var(--paper); display: grid; gap: 10px; }
 .cad-find h4 { margin: 0; }
 .cad-find h4 small { font-weight: 400; }
 .cad-find-row.form-grid { padding: 0; background: transparent; grid-template-columns: minmax(200px, 2fr) 90px 100px auto; gap: 10px; align-items: end; }
 .cad-find-btns { display: flex; gap: 6px; flex-wrap: wrap; }
 .cad-secs { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
-.cad-secbtn { min-width: 34px; padding: 3px 8px; border: var(--line); border-radius: 6px; background: var(--card-bg); color: var(--ink); cursor: pointer; font-weight: 600; }
+.cad-secbtn { min-width: 34px; padding: 3px 8px; border: var(--line); background: var(--card-bg); color: var(--ink); cursor: pointer; font-weight: 600; }
 .cad-secbtn:hover { border-color: var(--blue, #0066cc); }
 .cad-found { display: grid; gap: 6px; max-height: 260px; overflow: auto; }
-.cad-hit { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 8px; border: var(--line); border-radius: 8px; background: var(--card-bg); }
+.cad-hit { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 8px; border: var(--line); background: var(--card-bg); }
 .cad-hit.is-on { border-color: #cc4700; box-shadow: 0 0 0 2px rgba(204,71,0,.25); }
 .cad-hit small { display: block; }
 .cad-edit-map { height: 260px; }
@@ -74,7 +74,7 @@
 .cad-addr input { flex: 1; min-width: 0; }
 .cad-h { margin: 6px 0 0; }
 .cad-dates { display: grid; gap: 6px; }
-.cad-daterow { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: start; padding: 6px 8px; border-radius: 8px; background: var(--paper); }
+.cad-daterow { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: start; padding: 6px 8px; background: var(--paper); }
 .cad-daterow > b, .cad-daterow > small { grid-column: 1; }
 .cad-daterow label { display: grid; gap: 2px; font-size: 13px; }
 .cad-links { align-items: start; }

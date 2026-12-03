@@ -33,7 +33,7 @@
 .cous-invit-form textarea { width: 100%; font-family: Georgia, serif; }
 .cous-invit-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .cous-field { font-family: ui-monospace, monospace; font-size: 12px; cursor: pointer; }
-.cous-letter { border: 1px solid var(--cous-line); border-radius: 8px; padding: 16px 18px; background: var(--cous-soft); font-family: Georgia, serif; line-height: 1.5; min-height: 120px; overflow-wrap: anywhere; }
+.cous-letter { border: 1px solid var(--cous-line); padding: 16px 18px; background: var(--cous-soft); font-family: Georgia, serif; line-height: 1.5; min-height: 120px; overflow-wrap: anywhere; }
 .cous-foyer-ico { display: inline-flex; align-items: center; font-size: 20px; }
 /* badges */
 .cous-badges { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 18px; }
@@ -50,12 +50,12 @@
 .cous-tables-opts > label { display: grid; gap: 4px; }
 .cous-big { margin: 0; font-size: 16px; }
 .cous-presence { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
-.cous-pres { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border: 1.5px solid var(--cous-line); border-radius: 8px; cursor: pointer; min-height: 52px; }
+.cous-pres { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border: 1.5px solid var(--cous-line); cursor: pointer; min-height: 52px; }
 .cous-pres input { width: 22px; height: 22px; flex: none; }
 .cous-pres.is-on { border-color: #2e9d5b; background: rgba(46, 157, 91, .08); }
 .cous-pres span { display: grid; min-width: 0; }
 .cous-tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
-.cous-tablecard { border: 2px solid var(--cous-c, #8a8f98); border-radius: 10px; padding: 8px 12px; }
+.cous-tablecard { border: 2px solid var(--cous-c, #8a8f98); padding: 8px 12px; }
 .cous-tablecard h4 { margin: 0 0 6px; }
 .cous-tablecard h4 small { font-weight: 400; color: var(--cous-text2); }
 .cous-tablecard ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }

@@ -5,7 +5,7 @@
 
 /* réglages */
 .sp2-settings { margin-top: 16px; display: grid; gap: 8px; }
-.sp2-set-group { border: 1px solid var(--sp2-line); border-radius: 10px; padding: 8px 12px; }
+.sp2-set-group { border: 1px solid var(--sp2-line); padding: 8px 12px; }
 .sp2-set-group > summary { cursor: pointer; padding: 2px 0; }
 .sp2-set-row { padding: 8px 0; border-top: 1px dashed var(--sp2-line); }
 .sp2-set-row:first-of-type { border-top: 0; }
@@ -24,7 +24,7 @@
 .sp2-heir-bits { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin-top: 2px; }
 .sp2-mini { font-size: .85rem; }
 .sp2-lastcall { display: block; max-width: 28em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sp2-proof-band { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 8px; background: var(--sp2-soft, #f5f7fb); margin-bottom: 10px; }
+.sp2-proof-band { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 10px; background: var(--sp2-soft, #f5f7fb); margin-bottom: 10px; }
 .sp2-proof-band span { flex: 1 1 260px; }
 .sp2-proof-band.is-warn { background: #fff8e1; }
 .sp2-proof-band.is-bad { background: #fdecea; }
@@ -37,7 +37,7 @@
 .sp2-over td { color: var(--sp2-red); }
 
 /* ⚰️ pistes */
-.sp2-piste { border: 1px solid var(--sp2-line); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+.sp2-piste { border: 1px solid var(--sp2-line); padding: 10px 12px; margin: 8px 0; }
 .sp2-piste.is-strong { border-color: var(--sp2-red); }
 .sp2-piste.is-later { opacity: .55; }
 .sp2-piste-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -46,7 +46,7 @@
 
 /* 📞 échanges */
 .sp2-calls { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.sp2-calls li { display: grid; grid-template-columns: 5.5em 2em 1fr auto; gap: 8px; align-items: start; padding: 8px; border: 1px solid var(--sp2-line, #d8dde6); border-radius: 10px; }
+.sp2-calls li { display: grid; grid-template-columns: 5.5em 2em 1fr auto; gap: 8px; align-items: start; padding: 8px; border: 1px solid var(--sp2-line, #d8dde6); }
 .sp2-calls li.is-mail { opacity: .6; }
 .sp2-calls p { margin: 4px 0 0; overflow-wrap: anywhere; }
 .sp2-call-when { display: grid; }

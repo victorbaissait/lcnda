@@ -174,7 +174,7 @@ button.ong-uname:hover, button.ong-uname:focus-visible { border-style: solid; bo
 [data-ong-card].is-picking, .ong-docrow.is-picking { position: relative; }
 [data-ong-card].is-picked { outline: 3px solid var(--accent, #2457ff); outline-offset: 1px; }
 .ong-docrow.is-picked { background: var(--accent-soft, #e6ecff); }
-.ong-pickn { position: absolute; top: 6px; left: 6px; z-index: 2; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: var(--accent, #2457ff); color: #fff; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; }
+.ong-pickn { position: absolute; top: 6px; left: 6px; z-index: 2; min-width: 24px; height: 24px; padding: 0 6px; background: var(--accent, #2457ff); color: #fff; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; }
 /* 📚 Dans le recueil */
 .rd-place + .rd-place { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line, #ddd); }
 .rd-place p { margin: 0 0 6px; }

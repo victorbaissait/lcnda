@@ -15,7 +15,7 @@
 .alb-ph { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; background: var(--blue-soft, #eef2ff); cursor: pointer; overflow: hidden; }
 .alb-ph img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
 .alb-ph .ui-card-ico { display: flex; align-items: center; justify-content: center; height: 100%; font-size: 2rem; }
-.alb-n { position: absolute; top: 4px; left: 4px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: var(--ink, #111); color: var(--card-bg, #fff); font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+.alb-n { position: absolute; top: 4px; left: 4px; min-width: 22px; height: 22px; padding: 0 5px; background: var(--ink, #111); color: var(--card-bg, #fff); font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
 .alb-cov { position: absolute; top: 4px; right: 4px; color: #f5b400; font-size: 18px; text-shadow: 0 0 2px #000; }
 .alb-capin { width: 100%; min-height: 2.6em; resize: vertical; font: italic 13px/1.3 Georgia, serif; padding: 4px 6px; }
 .alb-cap { margin: 0; font: italic 13px/1.3 Georgia, serif; overflow-wrap: anywhere; }

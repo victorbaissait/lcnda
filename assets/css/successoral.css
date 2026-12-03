@@ -247,7 +247,7 @@ body.is-kiosk .succ-cst, html.ms-open .succ-cst { display: none !important; }
 body.is-kiosk .succ-chrono-float, html.ms-open .succ-chrono-float, body.is-kiosk #succ-bell-open, html.ms-open #succ-bell-open, body.is-kiosk .succ-bell-panel, html.ms-open .succ-bell-panel { display: none !important; }
 /* B2 🔔 échéances du jour */
 .succ-bell-btn { position: relative; }
-.succ-bell-n { position: absolute; top: -4px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #d32f2f; color: #fff; font: 700 11px/18px system-ui, sans-serif; text-align: center; }
+.succ-bell-n { position: absolute; top: -4px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; background: #d32f2f; color: #fff; font: 700 11px/18px system-ui, sans-serif; text-align: center; }
 .succ-bell-panel { position: fixed; z-index: 70; max-height: min(78vh, 640px); overflow: auto; background: var(--card-bg, #fff); color: var(--ink, #111); border: var(--line); box-shadow: var(--shadow); padding: 10px 12px; }
 .succ-bell-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
 .succ-bell-scope { margin-bottom: 8px; }

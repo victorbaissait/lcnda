@@ -8,7 +8,7 @@
 .ld-view button.is-active { font-weight: 700; }
 .ld-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 1.6em; }
 .ld-count { font-weight: 700; margin-right: 4px; }
-.ld-editor { border: 1.5px solid var(--line, rgba(0, 0, 0, .15)); border-radius: 10px; padding: 10px 12px; background: var(--card-bg, #fff); max-width: 640px; }
+.ld-editor { border: var(--line); padding: 10px 12px; background: var(--card-bg, #fff); max-width: 640px; }
 .ld-ed-form { display: grid; gap: 8px; }
 .ld-ed-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
 .ld-ed-row input[type="number"] { width: 7.5em; }
@@ -29,12 +29,12 @@
 .ld-table .ld-links a { text-decoration: none; padding: 0 3px; }
 .ld-sort { border: 0; background: none; font: inherit; font-weight: 700; color: inherit; cursor: pointer; padding: 0; text-align: left; }
 .ld-more-host { margin-top: 10px; }
-.ld-install { display: grid; gap: 10px; justify-items: start; padding: 14px; border: 1.5px dashed var(--line, rgba(0, 0, 0, .2)); border-radius: 10px; max-width: 640px; }
+.ld-install { display: grid; gap: 10px; justify-items: start; padding: 14px; border: 2px dashed var(--ink); max-width: 640px; }
 .ld-overview .ld-q { margin: 0 0 14px; width: 100%; }
 .ld-group { margin: 0 0 18px; }
 .ld-group h3 { margin: 0 0 8px; font-size: 16px; }
 .ld-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
-.ld-card { display: flex; gap: 10px; align-items: center; text-align: left; padding: 10px 12px; border: 1.5px solid var(--line, rgba(0, 0, 0, .15)); border-radius: 10px; background: var(--card-bg, #fff); color: inherit; font: inherit; cursor: pointer; min-width: 0; }
+.ld-card { display: flex; gap: 10px; align-items: center; text-align: left; padding: 10px 12px; border: var(--line); background: var(--card-bg, #fff); color: inherit; font: inherit; cursor: pointer; min-width: 0; }
 .ld-card:hover, .ld-card:focus-visible { border-color: var(--blue-bright, #055dff); }
 .ld-card-ico { font-size: 22px; flex: none; }
 .ld-card-txt { display: grid; min-width: 0; flex: 1; }

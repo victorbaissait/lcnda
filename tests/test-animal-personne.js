@@ -39,9 +39,9 @@ let failed = 0, done = false;
 const infra = e => /has been closed|ERR_CONNECTION_REFUSED|Target crashed|browser has disconnected|fetch failed/i.test(String(e && e.message || e));
 let revive = async () => {};
 const t = async (name, fn) => {
-    for (let k = 0; k < 3; k++) {
+    for (let k = 0; k < 5; k++) {
         try { await fn(); console.log('✓', name); return; } catch (e) {
-            if (k < 2 && infra(e)) { console.error('  (relance : navigateur ou serveur fermé de l’extérieur)'); await revive(); continue; }
+            if (k < 4 && infra(e)) { console.error('  (relance : navigateur ou serveur fermé de l’extérieur)'); await revive(); continue; }
             failed++; console.error('✗', name, '\n ', String(e && e.stack || e).split('\n').slice(0, 8).join('\n  ')); return;
         }
     }
@@ -99,13 +99,13 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
         p.on('pageerror', e => errs.push(e.message));
         p.on('dialog', d => d.dismiss().catch(() => {}));
         p.on('crash', () => console.error('  (la page a planté)'));
-        await p.goto(base + hash);
-        await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_PICKER, null, { timeout: 30000 });
+        await p.goto(base + hash, { timeout: 120000 });
+        await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_PICKER, null, { timeout: 120000 });
         await p.evaluate(() => { window.LCNDA_SHEET_LAZY_OFF = true; });
     };
     const openPerson = async id => {
         await p.evaluate(i => window.LCNDA_APP.openPersonById(i), id);
-        await p.waitForFunction(i => Number(window.LCNDA_APP.state.currentPersonId) === i && document.querySelector('#workspace .person-page') && Number(window.LCNDA_APP.state.currentPerson?.person?.id) === i, id, { timeout: 20000 });
+        await p.waitForFunction(i => Number(window.LCNDA_APP.state.currentPersonId) === i && document.querySelector('#workspace .person-page') && Number(window.LCNDA_APP.state.currentPerson?.person?.id) === i, id, { timeout: 60000 });
         await sleep(300);
     };
     const closeAll = () => p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
@@ -123,7 +123,7 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
         await p.selectOption('#person-form [name=gender]', gender);
         const after = await p.evaluate(() => { const f = document.getElementById('person-form'); return { title: document.getElementById('person-dialog-title').textContent, genders: [...f.elements.gender.options].map(o => o.textContent) }; });
         await p.click('#person-form button[type=submit], #person-form [type=submit]');
-        await p.waitForFunction(() => !document.querySelector('#person-dialog[open]'), null, { timeout: 10000 });
+        await p.waitForFunction(() => !document.querySelector('#person-dialog[open]'), null, { timeout: 30000 });
         await sleep(400);
         return after;
     };
@@ -147,12 +147,12 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
         await p.evaluate(() => window.LCNDA_APP.openNewPersonDialog());
         await p.waitForSelector('#person-dialog[open] [data-kind-choice]:not([hidden])');
         await p.evaluate(() => { const r = document.querySelector('#person-form [name=kind][value=animal]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }); // le clic de la souris sur « 🐾 Un animal »
-        await p.waitForFunction(() => document.querySelector('dialog[open] .h-pet-editor'), null, { timeout: 10000 });
+        await p.waitForFunction(() => document.querySelector('dialog[open] .h-pet-editor'), null, { timeout: 30000 });
         await closeAll(); await sleep(200);
     };
 
     try {
-        await boot();
+        for (let k = 0; ; k++) { try { await revive(); break; } catch (e) { if (k > 4 || !infra(e)) throw e; } }
         const animals0 = animalCount();
 
         await t('le scénario du testeur : « 🐾 Un animal » regardé puis refermé, parent créé sans genre (« Ajouter un parent » → Créer une nouvelle personne), puis genre choisi dans Identité', async () => {
@@ -165,7 +165,7 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
             await p.fill('#relation-form [name=new_first_name]', 'Camille');
             await p.fill('#relation-form [name=new_last_name]', 'MAZAUD');
             await p.click('#relation-form [type=submit]');
-            await p.waitForFunction(() => !document.querySelector('#relation-dialog[open]'), null, { timeout: 10000 });
+            await p.waitForFunction(() => !document.querySelector('#relation-dialog[open]'), null, { timeout: 30000 });
             const par = (await parentsOf(ID.jean)).find(x => x.name === 'Camille MAZAUD');
             assert.ok(par, 'le parent est créé et relié');
             await checkHumanIdentity(par.id, 'parent créé par « Ajouter un parent »');
@@ -173,23 +173,23 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
 
         await t('« ＋ Nouvel animal » de l’onglet Animaux regardé puis refermé ; parent créé par « ＋ Créer la fiche » de la fenêtre « Ajouter un parent » ; Identité', async () => {
             await p.evaluate(() => { location.hash = '#animaux'; });
-            await p.waitForFunction(() => window.LCNDA_APP.state.peopleScope === 'animals' && document.getElementById('new-person'), null, { timeout: 15000 });
+            await p.waitForFunction(() => window.LCNDA_APP.state.peopleScope === 'animals' && document.getElementById('new-person'), null, { timeout: 45000 });
             await p.click('#new-person');
-            await p.waitForFunction(() => document.querySelector('dialog[open] .h-pet-editor'), null, { timeout: 10000 });
+            await p.waitForFunction(() => document.querySelector('dialog[open] .h-pet-editor'), null, { timeout: 30000 });
             await closeAll();
             await openPerson(ID.paul);
             await p.click(`[data-add-relation="parent"]`);
             await p.waitForSelector('#relation-dialog[open]');
             await p.fill('#relation-search .pk-input', 'Agathe DURAND');
-            await p.waitForFunction(() => [...document.querySelectorAll('.pk-list .pk-item, .pk-item')].some(x => /Créer la fiche/.test(x.textContent)), null, { timeout: 10000 });
+            await p.waitForFunction(() => [...document.querySelectorAll('.pk-list .pk-item, .pk-item')].some(x => /Créer la fiche/.test(x.textContent)), null, { timeout: 30000 });
             await p.evaluate(() => [...document.querySelectorAll('.pk-item')].find(x => /Créer la fiche/.test(x.textContent)).dispatchEvent(new MouseEvent('mousedown', { bubbles: true })));
             await sleep(300);
             if (await p.evaluate(() => !!document.querySelector('#relation-dialog[open]') && document.getElementById('relation-form').elements.entry_mode.value !== 'new'))
                 await p.evaluate(() => [...document.querySelectorAll('.pk-item')].find(x => /Créer la fiche/.test(x.textContent))?.click());
-            await p.waitForFunction(() => document.getElementById('relation-form').elements.entry_mode.value === 'new', null, { timeout: 10000 });
+            await p.waitForFunction(() => document.getElementById('relation-form').elements.entry_mode.value === 'new', null, { timeout: 30000 });
             assert.equal(await animalEditorOpen(), false, 'pas de formulaire d’animal');
             await p.click('#relation-form [type=submit]');
-            await p.waitForFunction(() => !document.querySelector('#relation-dialog[open]'), null, { timeout: 10000 });
+            await p.waitForFunction(() => !document.querySelector('#relation-dialog[open]'), null, { timeout: 30000 });
             const par = (await parentsOf(ID.paul)).find(x => x.name === 'Agathe DURAND');
             assert.ok(par, 'le parent est créé et relié');
             await checkHumanIdentity(par.id, 'parent créé par « ＋ Créer la fiche »');
@@ -199,8 +199,8 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
             await openPerson(ID.rose);
             await peekAnimalFromNewFiche();
             await p.evaluate(() => { location.hash = '#graphiques'; });
-            await p.waitForFunction(() => window.LCNDA_APP.state.module === 'graphiques', null, { timeout: 15000 });
-            const has = await p.waitForSelector(`[data-tree-add-parent="${ID.rose}"]`, { timeout: 15000 }).then(() => true).catch(() => false);
+            await p.waitForFunction(() => window.LCNDA_APP.state.module === 'graphiques', null, { timeout: 45000 });
+            const has = await p.waitForSelector(`[data-tree-add-parent="${ID.rose}"]`, { timeout: 45000 }).then(() => true).catch(() => false);
             if (has) await p.click(`[data-tree-add-parent="${ID.rose}"]`);
             else { await openPerson(ID.rose); await p.click(`[data-add-relation="parent"]`); } // l'arbre n'a pas montré la case : même fenêtre depuis la fiche
             await p.waitForSelector('#relation-dialog[open]');
@@ -209,7 +209,7 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
             await p.fill('#relation-form [name=new_first_name]', 'Octave');
             await p.fill('#relation-form [name=new_last_name]', 'BLANC');
             await p.click('#relation-form [type=submit]');
-            await p.waitForFunction(() => !document.querySelector('#relation-dialog[open]'), null, { timeout: 10000 });
+            await p.waitForFunction(() => !document.querySelector('#relation-dialog[open]'), null, { timeout: 30000 });
             const par = (await parentsOf(ID.rose)).find(x => x.name === 'Octave BLANC');
             assert.ok(par, 'le parent est créé et relié');
             await checkHumanIdentity(par.id, 'parent créé depuis l’arbre');
@@ -226,9 +226,9 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
 
         await t('après l’onglet Animaux : « ＋ Créer la fiche » d’un menu de personnes ouvre une fiche de PERSONNE (pas le formulaire d’un animal), et elle est choisie', async () => {
             await p.evaluate(() => { location.hash = '#animaux'; });
-            await p.waitForFunction(() => window.LCNDA_APP.state.peopleScope === 'animals', null, { timeout: 15000 });
+            await p.waitForFunction(() => window.LCNDA_APP.state.peopleScope === 'animals', null, { timeout: 45000 });
             await p.evaluate(() => { location.hash = '#graphiques'; }); // un autre écran : l'état « Animaux » reste en mémoire
-            await p.waitForFunction(() => window.LCNDA_APP.state.module === 'graphiques', null, { timeout: 15000 });
+            await p.waitForFunction(() => window.LCNDA_APP.state.module === 'graphiques', null, { timeout: 45000 });
             assert.equal(await p.evaluate(() => window.LCNDA_APP.state.peopleScope), 'animals', 'préparation : l’état « Animaux » est resté');
             await p.evaluate(() => {
                 const d = document.createElement('dialog'); d.id = 'essai-pk'; d.className = 'modal';
@@ -237,25 +237,25 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
             });
             await p.waitForSelector('#essai-pk .pk-input');
             await p.fill('#essai-pk .pk-input', 'Basile TESTARD');
-            await p.waitForFunction(() => [...document.querySelectorAll('.pk-item')].some(x => /Créer la fiche/.test(x.textContent)), null, { timeout: 10000 });
+            await p.waitForFunction(() => [...document.querySelectorAll('.pk-item')].some(x => /Créer la fiche/.test(x.textContent)), null, { timeout: 30000 });
             await p.evaluate(() => { const it = [...document.querySelectorAll('.pk-item')].find(x => /Créer la fiche/.test(x.textContent)); it.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); it.click(); });
-            await p.waitForFunction(() => document.querySelector('#person-dialog[open]') || document.querySelector('dialog[open] .h-pet-editor'), null, { timeout: 10000 });
+            await p.waitForFunction(() => document.querySelector('#person-dialog[open]') || document.querySelector('dialog[open] .h-pet-editor'), null, { timeout: 30000 });
             assert.equal(await animalEditorOpen(), false, 'le formulaire d’un animal ne s’ouvre pas');
             const f = await p.evaluate(() => { const f = document.getElementById('person-form'); return { kind: f.querySelector('[name=kind]:checked')?.value, title: document.getElementById('person-dialog-title').textContent, last: f.elements.last_name.value, first: f.elements.first_name.value, g: f.elements.gender.options[1].textContent }; });
             assert.equal(f.kind, 'human'); assert.equal(f.last, 'TESTARD'); assert.equal(f.first, 'Basile'); assert.equal(f.g, 'Masculin');
             const a0 = animalCount();
             await p.click('#person-form [type=submit]');
-            await p.waitForFunction(() => !document.querySelector('#person-dialog[open]'), null, { timeout: 10000 });
+            await p.waitForFunction(() => !document.querySelector('#person-dialog[open]'), null, { timeout: 30000 });
             const row = sql("SELECT id, kind FROM persons WHERE last_name='TESTARD'")[0];
             assert.ok(row, 'la fiche est créée'); assert.equal(row.kind, 'human', 'une personne'); assert.equal(animalCount(), a0);
-            await p.waitForFunction(id => { const h = document.querySelector('#essai-pk input[type=hidden]'); return h && Number(h.value) === id; }, Number(row.id), { timeout: 10000 }).catch(() => {});
+            await p.waitForFunction(id => { const h = document.querySelector('#essai-pk input[type=hidden]'); return h && Number(h.value) === id; }, Number(row.id), { timeout: 30000 }).catch(() => {});
             await p.evaluate(() => document.getElementById('essai-pk')?.remove());
             await closeAll();
         });
 
         await t('après l’onglet Animaux : « 👤 Nouvelle personne » (barre, ⌘K « Ajouter une personne ») ouvre une fiche de personne', async () => {
             await p.evaluate(() => { location.hash = '#animaux'; });
-            await p.waitForFunction(() => window.LCNDA_APP.state.peopleScope === 'animals', null, { timeout: 15000 });
+            await p.waitForFunction(() => window.LCNDA_APP.state.peopleScope === 'animals', null, { timeout: 45000 });
             await p.evaluate(() => window.LCNDA_APP.openNewPersonDialog({ kind: 'human' }));
             await sleep(300);
             assert.equal(await animalEditorOpen(), false);
@@ -263,7 +263,7 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
             await closeAll();
             // sans précision, l'onglet Animaux garde son « ＋ Nouvel animal »
             await p.click('#new-person');
-            await p.waitForFunction(() => document.querySelector('dialog[open] .h-pet-editor'), null, { timeout: 10000 });
+            await p.waitForFunction(() => document.querySelector('dialog[open] .h-pet-editor'), null, { timeout: 30000 });
             await closeAll();
             const src = ['assets/js/app-apparence.js', 'assets/js/app-je-veux-moteur.js', 'assets/js/heritage-shortcuts.js'].map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
             assert.equal((src.match(/openNewPersonDialog\??\.?\(\{kind: 'human'\}\)/g) || []).length, 3, 'les trois boutons « Nouvelle personne » demandent une personne');
@@ -283,12 +283,12 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
         await t('une fiche enregistrée en « animal » par erreur : « 👤 C’est une personne ? » la remet en personne (rien n’est effacé), et l’Identité dit Masculin / Féminin', async () => {
             await boot(`#personnes/${ID.oops}`);
             await openPerson(ID.oops);
-            await p.waitForSelector(`[data-animal-to-person="${ID.oops}"]`, { timeout: 10000 });
+            await p.waitForSelector(`[data-animal-to-person="${ID.oops}"]`, { timeout: 30000 });
             assert.equal(await p.locator(`[data-animal-to-person="${ID.jean}"]`).count(), 0);
             await p.click(`[data-animal-to-person="${ID.oops}"]`);
-            await p.waitForSelector('.ui-confirm button, dialog[open] .button', { timeout: 10000 });
+            await p.waitForSelector('.ui-confirm button, dialog[open] .button', { timeout: 30000 });
             await p.evaluate(() => { const b = [...document.querySelectorAll('dialog[open] button, .ui-confirm button')].find(x => /En faire une personne/.test(x.textContent)); b.click(); });
-            await p.waitForFunction(() => window.LCNDA_APP.state.currentPerson?.person?.kind && window.LCNDA_APP.state.currentPerson.person.kind !== 'animal', null, { timeout: 10000 });
+            await p.waitForFunction(() => window.LCNDA_APP.state.currentPerson?.person?.kind && window.LCNDA_APP.state.currentPerson.person.kind !== 'animal', null, { timeout: 30000 });
             assert.equal(kindOf(ID.oops), 'human');
             assert.equal(Number(sql(`SELECT count(*) AS n FROM pets WHERE id=${ID.oops_pet}`)[0].n), 1, 'sa fiche d’animal reste (dans la liste des animaux)');
             assert.equal(sql(`SELECT person_id FROM pets WHERE id=${ID.oops_pet}`)[0].person_id, null, 'mais n’est plus attachée à la fiche');

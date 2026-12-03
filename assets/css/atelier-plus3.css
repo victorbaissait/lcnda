@@ -15,7 +15,7 @@
 .ap3-row:not(:has(> :not([hidden]))){display:none}
 .ap3-twins,.ap3-dict{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;font-size:12.5px}
 .ap3-twins[hidden],.ap3-dict[hidden]{display:none}
-.ap3-dict{padding:4px 8px;border:1px solid var(--ap3-del);border-radius:8px}
+.ap3-dict{padding:4px 8px;border:1px solid var(--ap3-del);}
 .ap3-dict-dot{width:9px;height:9px;border-radius:50%;background:var(--ap3-del);animation:ap3-pulse 1.2s infinite}
 @keyframes ap3-pulse{50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.ap3-dict-dot{animation:none}}
@@ -30,7 +30,7 @@ button.ap3-chip{cursor:pointer}
 .ap3-plan{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:4px;max-height:300px;overflow:auto}
 .ap3-plan li{display:flex;align-items:center;gap:6px;min-width:0}
 .ap3-plan li.is-lost{opacity:.6}
-.ap3-plan-go{flex:none;min-width:44px;padding:1px 6px;border:1px solid var(--line2,#c9ced8);border-radius:6px;background:var(--paper,#fff);color:inherit;font-size:12px;cursor:pointer}
+.ap3-plan-go{flex:none;min-width:44px;padding:1px 6px;border:var(--line);background:var(--paper,#fff);color:inherit;font-size:12px;cursor:pointer}
 .ap3-plan-h{flex:1;min-width:0;font-size:13px}
 .ap3-plan li.is-auto .ap3-plan-h{font-style:italic}
 
@@ -47,13 +47,13 @@ button.ap3-chip{cursor:pointer}
 @media (max-width:640px){
   .ap3-ptab:not(.ap3-rtab) thead{display:none}
   .ap3-ptab:not(.ap3-rtab),.ap3-ptab:not(.ap3-rtab) tbody,.ap3-ptab:not(.ap3-rtab) tr,.ap3-ptab:not(.ap3-rtab) td{display:block;width:100%}
-  .ap3-ptab:not(.ap3-rtab) tr{border:1px solid var(--line,#eceef2);border-radius:8px;margin:0 0 8px;padding:4px}
+  .ap3-ptab:not(.ap3-rtab) tr{border:var(--line);margin:0 0 8px;padding:4px}
   .ap3-ptab:not(.ap3-rtab) td{border:0;padding:2px 4px}
   .ap3-ptab:not(.ap3-rtab) td::before{content:attr(data-label) " : ";color:var(--soft,#666);font-size:12px}
 }
 
 /* ─── 🕸 le croquis ─── */
-.ap3-sk-w{overflow:auto;max-width:100%;max-height:60vh;border:1px solid var(--line,#eceef2);border-radius:10px;padding:6px;background:var(--paper,#fff)}
+.ap3-sk-w{overflow:auto;max-width:100%;max-height:60vh;border:var(--line);padding:6px;background:var(--paper,#fff)}
 .ap3-sk{display:block;max-width:100%;height:auto;margin:auto}
 .ap3-sk-n rect{fill:var(--ap3-node);stroke:var(--ap3-node-line);stroke-width:1.2}
 .ap3-sk-n.is-m rect{fill:var(--ap3-m)}
@@ -75,7 +75,7 @@ button.ap3-chip{cursor:pointer}
 .ap3-d-act h4{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;margin:0 0 4px;font-size:13.5px}
 .ap3-d-act h4 small{color:var(--soft,#666);font-weight:400}
 .ap3-here{font-size:12px;color:var(--ap3-add)}
-.ap3-d-row{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(90px,170px) auto;gap:6px;align-items:center;padding:4px;border:1px solid var(--line,#eceef2);border-radius:8px;margin:0 0 4px}
+.ap3-d-row{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(90px,170px) auto;gap:6px;align-items:center;padding:4px;border:var(--line);margin:0 0 4px}
 .ap3-d-row.is-ok{border-color:var(--ap3-add)}
 .ap3-d-img{display:block;height:40px;max-width:200px;width:auto;border-radius:4px;background:#efe6cc}
 .ap3-d-noimg{display:inline-block;min-width:40px;text-align:center;color:var(--soft,#666)}
@@ -95,13 +95,13 @@ button.ap3-chip{cursor:pointer}
 
 /* ─── 🔗 les actes jumeaux ─── */
 .ap3-tws{display:grid;gap:8px}
-.ap3-tw{display:grid;gap:3px;padding:8px;border:1px solid var(--line2,#c9ced8);border-radius:10px;min-width:0;overflow-wrap:anywhere}
+.ap3-tw{display:grid;gap:3px;padding:8px;border:var(--line);min-width:0;overflow-wrap:anywhere}
 .ap3-tw.is-linked{border-color:var(--ap3-add)}
 .ap3-tw small{color:var(--soft,#666)}
 .ap3-side{margin-top:10px}
 .ap3-side[hidden]{display:none}
 .ap3-side-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ap3-side-g section{min-width:0;border:1px solid var(--line,#eceef2);border-radius:10px;padding:6px}
+.ap3-side-g section{min-width:0;border:var(--line);padding:6px}
 .ap3-side-g h4{margin:0 0 4px;font-size:13px}
 .ap3-side-g img{display:block;max-width:100%;max-height:220px;margin:0 auto 6px;border-radius:6px}
 .ap3-side-g pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.45 Georgia,serif;margin:0;max-height:40vh;overflow:auto}

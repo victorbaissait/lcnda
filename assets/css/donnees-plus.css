@@ -122,7 +122,7 @@ tr.dp-mine > td { background: color-mix(in srgb, var(--dp-green) 7%, transparent
 .dp-licfiles { margin: 12px 0; font-size: 12.5px; }
 .dp-licf { margin: 6px 0 6px 12px; }
 .dp-licf summary { cursor: pointer; overflow-wrap: anywhere; }
-.dp-lictxt { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow-y: auto; font-size: 12px; line-height: 1.45; padding: 8px 10px; border-radius: 8px; background: var(--surface-2, color-mix(in srgb, currentColor 5%, transparent)); }
+.dp-lictxt { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow-y: auto; font-size: 12px; line-height: 1.45; padding: 8px 10px; background: var(--surface-2, color-mix(in srgb, currentColor 5%, transparent)); }
 .dp-favtop { margin: 4px 0 14px; }
 .dp-favtop h3 { margin: 0 0 8px; }
 /* 📄 livret */
@@ -232,7 +232,7 @@ tr.dp-mine > td { background: color-mix(in srgb, var(--dp-green) 7%, transparent
 .al-tool .al-opts { gap: 8px 14px; }
 .al-tool .al-period input { width: 5.2em; }
 .al-tool .al-acts { display: inline-flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
-.al-tool .al-note { margin: 4px 0 8px; font-size: 13px; padding: 6px 10px; border-radius: 6px; background: var(--blue-soft, #eaf2ff); color: var(--ink, #111); }
+.al-tool .al-note { margin: 4px 0 8px; font-size: 13px; padding: 6px 10px; background: var(--blue-soft, #eaf2ff); color: var(--ink, #111); }
 .al-tool .al-note .link-button { margin-left: 6px; }
 .al-tool .al-tbl td:first-child, .al-tool .al-tbl td:nth-child(2) { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .al-tool .al-sub { display: block; }
@@ -244,7 +244,7 @@ tr.dp-mine > td { background: color-mix(in srgb, var(--dp-green) 7%, transparent
 /* ⏳ dans le temps */
 .al-tool .al-time-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 8px; }
 .al-tool .al-time-sum { margin: 0; font-size: 13px; }
-.al-tool .al-dec { border: 1px solid var(--line-color, #e3e5ea); border-radius: 6px; margin: 0 0 6px; background: var(--card-bg, #fff); }
+.al-tool .al-dec { border: var(--line); margin: 0 0 6px; background: var(--card-bg, #fff); }
 .al-tool .al-dec > summary { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; padding: 6px 10px; cursor: pointer; }
 .al-tool .al-dec > summary:focus-visible { outline: 3px solid var(--blue-bright, #055dff); outline-offset: 1px; }
 .al-tool .al-dec-y { min-width: 7.5em; font-variant-numeric: tabular-nums; }

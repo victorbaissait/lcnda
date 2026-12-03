@@ -7,7 +7,7 @@
 .pst-srcbox{margin:0}
 .pst-filters{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0}
 .pst-filters input[type=search]{flex:1 1 14rem;min-width:0}
-.pst-job{margin-top:.6rem;padding:.6rem .8rem;border:1px solid color-mix(in srgb,currentColor 16%,transparent);border-radius:10px}
+.pst-job{margin-top:.6rem;padding:.6rem .8rem;border:1px solid color-mix(in srgb,currentColor 16%,transparent);}
 .pst-job-top{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
 .pst-job-acts{margin-left:auto;display:flex;gap:.3rem}
 .pst-bar{height:8px;margin:.45rem 0 .3rem;border-radius:99px;background:color-mix(in srgb,currentColor 12%,transparent);overflow:hidden}

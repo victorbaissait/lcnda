@@ -52,14 +52,14 @@
 .h-tr-cell { position: relative; display: grid; }
 .h-tr-cell[hidden], .h-tr-sec[hidden] { display: none; }
 .h-tr-cell > .h-tr-card { padding-right: 76px; height: 100%; }
-.h-tr-fav, .h-tr-more { position: absolute; top: 8px; width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: var(--muted-color, #777); font-size: 18px; line-height: 1; cursor: pointer; }
+.h-tr-fav, .h-tr-more { position: absolute; top: 8px; width: 28px; height: 28px; border: 0; background: transparent; color: var(--muted-color, #777); font-size: 18px; line-height: 1; cursor: pointer; }
 .h-tr-fav { right: 8px; }
 .h-tr-more { right: 42px; opacity: 0; }
 .h-tr-cell:hover .h-tr-more, .h-tr-more:focus-visible { opacity: 1; }
 .h-tr-fav.is-on { color: #c79100; }
 .h-tr-fav:hover, .h-tr-more:hover { background: var(--soft-bg, #eef0f4); }
 /* 📅 Ce jour-là */
-.h-tr-cj { border: 1px solid var(--line, #d9dce2); border-radius: 12px; padding: 16px 20px; background: #fbf7ef; color: #3b2a14; max-width: 760px; }
+.h-tr-cj { border: var(--line); padding: 16px 20px; background: #fbf7ef; color: #3b2a14; max-width: 760px; }
 .h-tr-cj-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 /* 🎞 Une vie */
 .h-tr-unevie .h-tr-uv-map { width: min(80vw, 800px); height: auto; border-radius: 16px; }
@@ -68,7 +68,7 @@
 .h-tr-qp-new { display: grid; gap: .6rem; max-width: 760px; }
 .h-tr-qp-qs { display: grid; gap: .3rem; }
 .h-tr-qp-list { list-style: none; padding: 0; display: grid; gap: .5rem; }
-.h-tr-qp-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; align-items: center; border: 1px solid var(--line, #d9dce2); border-radius: 10px; padding: 10px 12px; }
+.h-tr-qp-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; align-items: center; border: var(--line); padding: 10px 12px; }
 .h-tr-qp-acts { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
 
 /* ── R6 : mode consultation — rien qui modifie ── */

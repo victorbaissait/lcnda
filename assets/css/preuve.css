@@ -19,7 +19,7 @@
 .pv-cert { display: grid; gap: 4px; margin: 0 0 12px; }
 .pv-cert-seg { flex-wrap: wrap; }
 .pv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 12px; }
-.pv-col { border: 1px solid var(--line, #dfe3e8); border-radius: 10px; padding: 10px 12px; min-width: 0; background: var(--card-bg, #fff); }
+.pv-col { border: var(--line); padding: 10px 12px; min-width: 0; background: var(--card-bg, #fff); }
 .pv-col.is-for { border-top: 3px solid var(--pv-proved); }
 .pv-col.is-against { border-top: 3px solid var(--pv-refuted); }
 .pv-col.is-research { border-top: 3px solid var(--pv-probable); }
@@ -44,7 +44,7 @@
 .pv-form { display: grid; gap: 12px; }
 .pv-form label { display: grid; gap: 4px; }
 .pv-form textarea { width: 100%; box-sizing: border-box; font: inherit; resize: vertical; }
-.pv-fs { border: 1px solid var(--line, #dfe3e8); border-radius: 10px; padding: 8px 10px; margin: 0; min-width: 0; }
+.pv-fs { border: var(--line); padding: 8px 10px; margin: 0; min-width: 0; }
 .pv-fs legend { font-weight: 600; padding: 0 4px; font-size: 13.5px; }
 .pv-radios { display: grid; gap: 4px; }
 .pv-form .pv-radio, .pv-link .pv-radio { display: flex; flex-direction: row; gap: 8px; align-items: flex-start; cursor: pointer; }
@@ -53,7 +53,7 @@
 .pv-radio small { color: var(--muted); font-size: 12.5px; }
 .pv-side { justify-self: start; }
 .pv-choose { list-style: none; margin: 4px 0 12px; padding: 0; display: grid; gap: 6px; }
-.pv-choose-btn { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; padding: 9px 12px; border: 1px solid var(--line, #dfe3e8); border-radius: 10px; background: var(--card-bg, #fff); color: var(--ink); font: inherit; cursor: pointer; }
+.pv-choose-btn { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; padding: 9px 12px; border: var(--line); background: var(--card-bg, #fff); color: var(--ink); font: inherit; cursor: pointer; }
 .pv-choose-btn > span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .pv-choose-btn:hover, .pv-choose-btn:focus-visible { border-color: var(--blue, #1f6fd1); }
 .pv-link-now { display: flex; gap: 8px; align-items: baseline; line-height: 1.45; margin: 0 0 8px; }

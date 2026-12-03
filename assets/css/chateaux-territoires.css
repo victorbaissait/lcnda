@@ -29,7 +29,7 @@
 .cht-layer .cht-castle.s-d { opacity: .45; }
 .cht-layer .cht-cap { text-anchor: end; font-size: 11px; font-weight: 500; }
 .cht-ctl { display: inline-flex; }
-.cht-pop { position: absolute; z-index: 7; max-width: 250px; padding: .5em .7em; background: var(--paper, #fff); color: var(--ink, #222); border: 1px solid var(--line, rgba(127, 127, 127, .35)); border-radius: 8px; box-shadow: 0 4px 16px rgba(0, 0, 0, .18); font-size: .9em; }
+.cht-pop { position: absolute; z-index: 7; max-width: 250px; padding: .5em .7em; background: var(--paper, #fff); color: var(--ink, #222); border: var(--line); box-shadow: var(--shadow); font-size: .9em; }
 .cht-pop p { margin: .2em 0; }
 .cht-pop [data-cht-popclose] { float: right; }
 [data-theme="dark"] .cht-layer text { fill: #f3e6d0; stroke: #1b1b1b; }

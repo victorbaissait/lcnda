@@ -44,7 +44,7 @@ body.is-kiosk #pa-quick-family, body.is-kiosk [data-pa-quick-family], body.is-ki
 }
 .pa-kin-badge.is-none { background: var(--surface-2, #f1f1f1); color: var(--muted, #667); }
 .pa-hero-btn { font-size: 16px; }
-.pa-kin-path { margin: 10px 0 4px; padding: 10px 12px; border: 1px solid var(--line, #dde); border-radius: 10px; background: var(--surface, #fff); }
+.pa-kin-path { margin: 10px 0 4px; padding: 10px 12px; border: var(--line); background: var(--surface, #fff); }
 .pa-kin-path-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
 .pa-kin-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; list-style: none; margin: 0 0 6px; padding: 0; }
 .pa-kin-chain li { display: flex; align-items: center; gap: 6px; }
@@ -73,7 +73,7 @@ body.is-kiosk #pa-quick-family, body.is-kiosk [data-pa-quick-family], body.is-ki
 .pa-family-sheet { width: min(980px, 96vw); }
 .pa-fs-family { margin-bottom: 18px; }
 .pa-fs-couple { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.pa-fs-person { padding: 8px 10px; border: 1px solid var(--line, #dde); border-radius: 8px; }
+.pa-fs-person { padding: 8px 10px; border: var(--line); }
 .pa-fs-person dl { margin: 4px 0 0; display: grid; gap: 2px; }
 .pa-fs-person dl div { display: flex; gap: 6px; }
 .pa-fs-person dt { color: var(--muted, #667); min-width: 84px; }
@@ -89,7 +89,7 @@ body.is-kiosk #pa-quick-family, body.is-kiosk [data-pa-quick-family], body.is-ki
 .pa-quick-family { width: min(860px, 96vw); }
 .pa-qf-grid { grid-template-columns: 1fr 1fr; }
 .pa-qf-children { display: grid; gap: 12px; margin: 0; padding: 0 20px; } /* même marge que la grille du haut (.form-grid : 20px) */
-.pa-qf-child, .pa-qf-child.form-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px 15px; align-items: end; padding: 12px; border: 1px dashed var(--line, #dde); border-radius: 8px; } /* ligne 1 : nom + sexe ; ligne 2 : naissance + lieu */
+.pa-qf-child, .pa-qf-child.form-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px 15px; align-items: end; padding: 12px; border: 2px dashed var(--ink); } /* ligne 1 : nom + sexe ; ligne 2 : naissance + lieu */
 .pa-qf-child > label, .pa-qf-child > .pk-host { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .pa-qf-child input, .pa-qf-child select { width: 100%; min-width: 0; box-sizing: border-box; }
 .pa-qf-child > label > :not(input):not(select) { max-width: 100%; }

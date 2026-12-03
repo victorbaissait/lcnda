@@ -3117,7 +3117,7 @@ button.occ-person-name:hover { color: var(--blue); text-decoration: underline; }
 .media-upload-section { display: flex; flex-direction: column; gap: .5rem; }
 .section-label-small { font-size: .7em; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--muted, #777); }
 .media-upload-buttons { display: flex; gap: .5rem; }
-.media-upload-buttons .button { display: inline-flex; align-items: center; font-size: .9em; padding: .45rem .9rem; border: 2px solid var(--border, #ccc); background: var(--surface, #fff); color: var(--ink, #222); border-radius: 6px; cursor: pointer; transition: border-color .15s, background .15s; }
+.media-upload-buttons .button { display: inline-flex; align-items: center; font-size: .9em; padding: .45rem .9rem; border: 2px solid var(--border, #ccc); background: var(--surface, #fff); color: var(--ink, #222); cursor: pointer; transition: border-color .15s, background .15s; }
 .media-upload-buttons .button:hover { border-color: var(--blue, #0057ff); background: var(--blue-soft, #e8f0ff); }
 .media-files-preview { margin-top: .25rem; }
 .media-files-chip-list { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: .3rem; max-height: 90px; overflow-y: auto; }
@@ -3810,7 +3810,7 @@ html.is-embedded .screen-tool{display:none}
 .lineage-tree ul>li::before{content:"";position:absolute;left:-.9rem;top:.85rem;width:.7rem;border-top:1px solid var(--line-color)}
 .lineage-role{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 .lineage-person{font-weight:600}
-.lineage-more{display:inline-block;margin-left:.45rem;padding:0 .35rem;border:1px dashed var(--muted);border-radius:10px;font-size:.72rem;color:var(--muted)}
+.lineage-more{display:inline-block;margin-left:.45rem;padding:0 .35rem;border:1px dashed var(--muted);font-size:.72rem;color:var(--muted)}
 .lineage-depth{display:flex;align-items:center;gap:.35rem;font-size:.8rem}
 .lineage-depth select{padding:.15rem .3rem}
 .lineage-widget-title{margin:.6rem 0 .3rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--blue)}
@@ -4038,7 +4038,7 @@ html.is-screen-embed.is-screen-embed-sidebar .workspace{grid-column:2}
 .h-fp-vis{display:flex;margin:0}.h-fp-vis input{margin:0}
 .h-fp-flabel{flex:1;min-width:60px;font-weight:700;padding:2px 8px;min-height:0;height:28px;font-size:inherit}
 .h-fp-ftools{display:flex;gap:3px;align-items:center;margin-left:auto}
-.h-fp-ftools button{min-width:26px;height:26px;padding:0 5px;border:1px solid var(--border,#d6d9df);background:var(--surface,#fff);border-radius:6px;cursor:pointer;color:inherit}
+.h-fp-ftools button{min-width:26px;height:26px;padding:0 5px;border:var(--line);background:var(--surface,#fff);cursor:pointer;color:inherit}
 .h-fp-ftools button:disabled{opacity:.35;cursor:default}
 .h-fp-ftools .h-fp-tg.on{background:#055dff;color:#fff;border-color:#055dff}
 .h-fp-ftools select{height:26px;padding:0 4px;min-height:0;width:auto}
@@ -4186,7 +4186,7 @@ body.is-kiosk .sf-add, body.is-kiosk .sf-tools, body.is-kiosk .sf-range-btn { di
 /* fenêtre « 📁 Ranger « Nom » » */
 .sf-range-body { display: grid; gap: 10px; padding: 16px 20px; max-height: min(60vh, 520px); overflow-y: auto; }
 .sf-opts { display: grid; gap: 8px; }
-.sf-opt { display: flex; align-items: center; gap: 10px; margin-left: calc(var(--sf-depth, 0) * 18px); padding: 8px 10px; border: 1.5px solid var(--line-color); border-radius: 8px; background: var(--white); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; min-width: 0; }
+.sf-opt { display: flex; align-items: center; gap: 10px; margin-left: calc(var(--sf-depth, 0) * 18px); padding: 8px 10px; border: var(--line); background: var(--white); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; min-width: 0; }
 .sf-opt span { min-width: 0; overflow-wrap: anywhere; }
 .sf-opt.is-on { border-color: var(--blue); background: var(--blue-soft); }
 .sf-opt input { flex-shrink: 0; margin: 0; }

@@ -5,7 +5,7 @@ dialog.modal.idos { width: var(--modal-m); }
 .idos-sum { margin: 0; }
 .idos-opt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .idos-lab { font-weight: 600; }
-.idos-groups { display: grid; border: 1px solid var(--line-color, var(--line)); border-radius: 8px; max-height: 40vh; overflow: auto; }
+.idos-groups { display: grid; border: var(--line); max-height: 40vh; overflow: auto; }
 .idos-row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 5.5em); gap: 6px; padding: 5px 10px; border-top: 1px solid var(--line-color, var(--line)); align-items: center; }
 .idos-row:first-child { border-top: 0; }
 .idos-row > span:not(.idos-dir) { text-align: right; font-variant-numeric: tabular-nums; }

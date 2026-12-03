@@ -24,7 +24,7 @@ td[data-cell-edit]:hover { outline: 1px dashed var(--line, #c8ced8); outline-off
 /* listes en plus */
 .lp-page .lp-dupe { margin-left: .3rem; font-size: .75rem; }
 .lp-page .lp-ee { list-style: none; padding: 0; margin: .4rem 0; display: grid; gap: .5rem; }
-.lp-page .lp-ee li { display: grid; grid-template-columns: 13rem 1fr auto; gap: .6rem; align-items: start; padding: .4rem .5rem; border-radius: 8px; background: var(--soft, #f4f6f9); }
+.lp-page .lp-ee li { display: grid; grid-template-columns: 13rem 1fr auto; gap: .6rem; align-items: start; padding: .4rem .5rem; background: var(--soft, #f4f6f9); }
 .lp-page .lp-ee li span { user-select: text; }
 .lp-page .lp-model-pick { display: block; max-width: 24rem; margin-bottom: .5rem; }
 .lp-page .lp-model-fields { margin-top: .4rem; }
@@ -42,7 +42,7 @@ td[data-cell-edit]:hover { outline: 1px dashed var(--line, #c8ced8); outline-off
     .lp-page .data-table-wrap, #workspace [data-col-list="persons"], #workspace [data-col-list="events"] { max-width: 100%; }
     .lp-page .lp-table thead { display: none; }
     .lp-page .lp-table, .lp-page .lp-table tbody, .lp-page .lp-table tr, .lp-page .lp-table td { display: block; width: 100%; box-sizing: border-box; }
-    .lp-page .lp-table tr { border: 1px solid var(--line, #d8dde6); border-radius: 10px; margin-bottom: .5rem; padding: .3rem .5rem; position: relative; }
+    .lp-page .lp-table tr { border: var(--line); margin-bottom: .5rem; padding: .3rem .5rem; position: relative; }
     .lp-page .lp-table td { border: 0; padding: .15rem 0; overflow-wrap: anywhere; }
     .lp-page .lp-table td:empty { display: none; }
     .lp-page .lp-table td.lp-more-col, .lp-page .lp-table td:last-child:has(.lp-more) { position: absolute; top: .2rem; right: .3rem; width: auto; }

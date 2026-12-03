@@ -1,7 +1,7 @@
 /* LCNDA — 🔎 Enquête photo : « 👁 Ce que je vois » dans les galeries d'images (assets/js/heritage-enquete-photo-voir.js).
  * Le panneau repliable (.ui-section), les pastilles des enquêtes (.ep-tag dans .ep-chipset), les badges (.ui-badge) : composants de l'app.
  * Couleurs par variables de l'app (--line-color, --paper, --muted, --blue-bright) : le mode sombre suit tout seul. */
-.epv { margin: 0; padding: 6px 10px; border: 1px solid var(--line-color, #d6d6d6); border-radius: 8px; background: var(--card-bg, #fff); min-width: 0; }
+.epv { margin: 0; padding: 6px 10px; border: var(--line); background: var(--card-bg, #fff); min-width: 0; }
 .epv > summary { flex-wrap: wrap; font-size: 14px; }
 .epv-body { gap: 10px; min-width: 0; }
 .epv-intro { margin: 0; }
@@ -27,7 +27,7 @@
 .epv-sim { align-self: flex-start; font-size: 11px; padding: 0 6px; white-space: nowrap; }
 .epd-tnb .epv-sim { position: absolute; top: 2px; right: 2px; }
 /* la fenêtre « Entoure le détail » : la photo à la largeur de l'écran, le tracé au doigt */
-.epv-stage { display: grid; place-items: center; background: #f3f3f3; border-radius: 6px; padding: 4px; min-width: 0; }
+.epv-stage { display: grid; place-items: center; background: #f3f3f3; padding: 4px; min-width: 0; }
 .epv-cv { max-width: 100%; max-height: 62vh; height: auto; touch-action: none; cursor: crosshair; }
 .epv-sel { margin: 4px 0 0; font-size: 12.5px; }
 .epd-grid .epv { padding: 4px 8px; }

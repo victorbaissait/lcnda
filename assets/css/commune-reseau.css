@@ -3,7 +3,7 @@
 :root[data-theme="dark"] { --rs-line: rgba(255, 255, 255, .12); --ch-orange-bg: #3a2a14; --ch-orange-bd: #b8772a; --ch-yellow-bg: #35301a; --ch-yellow-bd: #a8902f; }
 
 /* 🏛 l'avertissement dans la fenêtre d'un événement */
-.ch-warn { margin: 6px 0 2px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--ch-orange-bd); background: var(--ch-orange-bg); font-size: .92em; }
+.ch-warn { margin: 6px 0 2px; padding: 8px 12px; border: 1px solid var(--ch-orange-bd); background: var(--ch-orange-bg); font-size: .92em; }
 .ch-warn.is-yellow { border-color: var(--ch-yellow-bd); background: var(--ch-yellow-bg); }
 .ch-warn p { margin: 0 0 4px; }
 .ch-warn-acts { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }

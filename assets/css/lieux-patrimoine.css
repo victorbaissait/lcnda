@@ -8,7 +8,7 @@
 .lp-old,.lp-places,.lp-ld,.lp-mh,.lp-guesses{list-style:none;margin:.3rem 0;padding:0;display:grid;gap:.3rem}
 .lp-places,.lp-ld,.lp-mh{max-height:26rem;overflow:auto}
 .lp-old{padding-left:.8rem;border-left:2px solid color-mix(in srgb,currentColor 18%,transparent)}
-.lp-date{font-variant-numeric:tabular-nums;padding:0 .3rem;border-radius:6px;background:color-mix(in srgb,currentColor 8%,transparent)}
+.lp-date{font-variant-numeric:tabular-nums;padding:0 .3rem;background:color-mix(in srgb,currentColor 8%,transparent)}
 .lp-resume{opacity:.85}
 .lp-filter{width:100%;max-width:24rem;margin:.4rem 0}
 .lp-offer{margin:.2rem 0;display:flex;align-items:center;gap:.4rem;font-size:.92em}

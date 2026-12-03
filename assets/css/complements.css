@@ -1,7 +1,7 @@
 /* 🧩 Compléter quatre outils existants (heritage-complements.js, heritage-complements-2.js) : 🏛 études de notaire,
  * ⚠️ homonyme avant de contacter, 📋 tous les doutes, 📱 visite aux archives. Mode sombre : les couleurs de l'app (variables). */
 .compl-set { display: grid; gap: .8rem; }
-.compl-set-f { border: 1px solid var(--line, #d8d4cc); border-radius: 10px; padding: .5rem .8rem .7rem; margin: 0; min-width: 0; }
+.compl-set-f { border: var(--line); padding: .5rem .8rem .7rem; margin: 0; min-width: 0; }
 .compl-set-f legend { font-weight: 700; padding: 0 .3rem; }
 .compl-set-f .checkbox-line { display: flex; gap: .45rem; align-items: baseline; margin: .25rem 0; }
 
