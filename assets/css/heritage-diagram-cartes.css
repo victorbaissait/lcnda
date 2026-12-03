@@ -36,7 +36,8 @@ svg .dgm-f:hover path{stroke-opacity:1}
 :root[data-theme="dark"] .h-dg-grid td.dgm-zcell input[data-dgm-zone]:focus{border-color:#6a6a6a;outline-color:rgba(77,159,255,.45);background:var(--panel,#242424)}
 :root[data-theme="dark"] .dgm-ac .pk-hint .link-button,:root[data-theme="dark"] .dgm-zhint .link-button{color:#5599ff}
 .dgm-ac .pk-hint .link-button,.dgm-zhint .link-button{font-size:inherit;padding:0;color:#055dff;text-decoration:underline;font-weight:600;background:none;border:0;cursor:pointer}
-@media (max-width:600px){.dgm-bar-h{display:none}.dgm-bar{gap:4px}}
+/* petit écran : la barre n’est plus collante (elle recouvrait le haut du dessin, et le clic tombait dessus) */
+@media (max-width:600px){.dgm-bar-h{display:none}.dgm-bar{gap:4px;position:static}}
 /* 🌍 « Un autre pays… » : la case de recherche au-dessus de la liste des pays ; la source du fond sous l'aperçu */
 .h-dg-optsearch input[type=search]{width:100%;min-width:0;box-sizing:border-box}
 .h-dg-optsearch select{width:100%;min-width:0}
