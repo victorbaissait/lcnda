@@ -777,8 +777,11 @@ echo json_encode(['html' => $site['pages'][0]['html'], 'theme' => $site['theme']
         await t('📒 Fiches : tous les styles du trait (avec leur dessin), chaque côté à part, chaque coin à part ; « Les 4 côtés pareils »', async () => {
             await openSheet(sid, true);
             await p.click('#workspace [data-fi-block="2"] [data-fi-cadre]'); await p.waitForSelector('.cadre-pop');
-            const kinds = await p.$$eval('.cadre-pop .cadre-bsx [data-cadre-set="bs"]', x => x.map(b => [b.dataset.v, getComputedStyle(b.querySelector('i')).borderTopStyle]));
+            const DR = await p.evaluate(() => window.LCNDA_EXT.cadres.DRAWN.map(d => d.k));
+            const all = await p.$$eval('.cadre-pop .cadre-bsx [data-cadre-set="bs"]', x => x.map(b => [b.dataset.v, getComputedStyle(b.querySelector('i')).borderTopStyle]));
+            const kinds = all.filter(([v]) => !DR.includes(v));
             assert.deepStrictEqual(kinds.slice(1), ['solid', 'dashed', 'dotted', 'double', 'groove', 'ridge', 'inset', 'outset', 'none', 'hidden'].map(v => [v, v]), 'un dessin par style');
+            assert.deepStrictEqual(all.filter(([v]) => DR.includes(v)).map(([v]) => v).sort(), [...DR].sort(), 'chaque trait dessiné a sa tuile aussi');
             await p.click('.cadre-pop [data-cadre-set="bs"][data-v="double"]'); await setNum('bw', 4);
             assert.strictEqual((await style(POL)).s, 'double');
             await p.click('.cadre-pop [data-cadre-sides="on"]');
