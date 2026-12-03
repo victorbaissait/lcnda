@@ -82,4 +82,5 @@
 .trd-note { margin: 10px 0 0; padding: 8px 12px; border-left: 4px solid var(--blue, #0066cc); background: var(--blue-soft, #e8f0fd); font-size: 13px; }
 .trd-linkbtn { border: 0; background: none; padding: 0; color: var(--blue, #0066cc); cursor: pointer; font: inherit; text-decoration: underline; }
 @media (max-width: 600px) { .trd-pop { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-width: none; height: 64vh; } }
+@media (min-width: 1000px) { body.trd-pop-on #workspace { padding-right: 420px; box-sizing: border-box; } }
 @media print { .trd-pop { display: none !important; } }

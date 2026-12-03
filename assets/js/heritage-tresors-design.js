@@ -206,7 +206,7 @@
 
     /* ═════════ Le panneau ═════════ */
     let pop = null;
-    const close = () => { if (!pop) return; const p = pop; pop = null; p.__trdClose?.(); p.remove(); };
+    const close = () => { if (!pop) return; const p = pop; pop = null; p.__trdClose?.(); p.remove(); document.body.classList.remove('trd-pop-on'); };
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && pop && !document.querySelector('.ui-actmenu, dialog[open]:not(.trd-pop)')) close(); });
     // en quittant la page du trésor, le panneau se ferme
     window.addEventListener('hashchange', () => { if (pop && !document.querySelector(`section[data-tr-page="${pop.dataset.trdKey}"]`)) close(); });
@@ -332,7 +332,7 @@
         });
         el.addEventListener('pointerup', () => { if (drag) { drag = false; draw(); } });
         draw();
-        document.body.appendChild(el);
+        document.body.appendChild(el); document.body.classList.add('trd-pop-on'); // (grand écran : la page se pousse à gauche, l'aperçu reste visible)
         el.__trdClose = () => { try { cadEd?.close?.(); } catch (_) {} };
         el.focus({preventScroll: true});
         return el;
