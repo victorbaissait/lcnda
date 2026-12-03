@@ -159,7 +159,9 @@ if (require.main === module) (async () => {
                     log(...found.map(f => `[${m} ${tag}] ${fmt(f)}`));
                     assert.deepStrictEqual(found.map(fmt), []);
                 });
-                for (const d of doors) {
+                // le tableau de bord : « ↕ Réordonner », « ⚙️ Préparer », « ⚙️ Régler » changent le mode de la page (pas une fenêtre) et,
+                // essayés ici, bloquent les chargements suivants ; on garde la fenêtre « Réordonner les widgets »
+                for (const d of doors.filter(d => !(m === 'dashboard' && /↕|Préparer|Régler/.test(d.label)))) {
                     await t(`onglet ${m} → « ${d.label} » — ${tag} : rien de collé dans la fenêtre`, async () => {
                         await closeAll(p); if (!(await p.$(`[data-glue2-door="${d.i}"]`))) { await openTab(m); await markDoors(); }
                         const b = await p.$(`[data-glue2-door="${d.i}"]`); if (!b) return;

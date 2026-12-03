@@ -242,7 +242,7 @@ echo json_encode($ids + ['fam' => $fam, 'label' => $lab, 'md' => $md]);`], {cwd:
             await p.click('[data-tr-fav="veillee"]'); await p.waitForSelector('.h-tr-quick.is-fav [data-tr-chip="veillee"]');
             assert.deepStrictEqual(JSON.parse(await p.evaluate(() => localStorage.getItem('genealogie-tresors-favs'))), ['veillee']);
             await p.click('[data-tr-cell="une-vie"]', {button: 'right'}); await p.waitForSelector('.ui-actmenu');
-            assert.deepStrictEqual(await p.$$eval('.ui-actmenu .ui-actmenu-i b', l => l.map(x => x.textContent)), ['Ouvrir', 'Mettre en favori', 'Cacher ce trésor']);
+            assert.deepStrictEqual(await p.$$eval('.ui-actmenu .ui-actmenu-i b', l => l.map(x => x.textContent)), ['Ouvrir', 'Mettre en favori', 'Cadre de cette carte…', 'Cacher ce trésor']); // (« 🖼 Cadre de cette carte… » : Cadres partout, 4fb8fd8)
             await p.keyboard.press('Escape');
             await p.click('[data-tr-open="ce-jour-la"].h-tr-card'); await p.waitForSelector('[data-tr-page="ce-jour-la"]');
             await p.click('[data-tr-home]'); await p.waitForSelector('.h-tr-quick.is-recent [data-tr-chip="ce-jour-la"]');

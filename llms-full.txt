@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 956 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 957 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -2751,6 +2751,10 @@ Non. Sa fiche est maintenant une seule, comme une personne, avec tout ce que mon
 ### Comment ranger les blocs d’une fiche en sections (Identité, Famille, Vie, Documents…) ?
 
 Réglages → Apparence → Fiches personnes et animaux → « Sections des fiches » : le style des titres (Trait et titre, Encadrée, Grand titre, Bandeau, Centré, ou Onglets en haut avec la place des onglets et « ▦ Tout voir »), sections repliables (retenu d’une fiche à l’autre), numéros (1, 2, 3 · I, II, III · A, B, C), numéros des blocs à la suite ou par section, nombre entre parenthèses dans les onglets, sections vides en gris ou cachées, sections propres aux animaux. Le dessin (traits, coins, ombres, onglets) suit Designs au choix, la couleur du bandeau celle de l’Apparence. Tout est gardé tout de suite.
+
+### Comment choisir l’épaisseur du trait, la couleur et la rondeur des coins d’un bloc ou d’un widget ?
+
+Partout où il y a des blocs ou des widgets, le pinceau 🖌 « Cadre » ouvre un petit panneau avec l’aperçu en direct : épaisseur du trait (0 à 8 px), style (plein, tirets, pointillé), couleur (celles de l’app ou une autre), rondeur des coins (0 à 24 px), ombre et en-tête (comme maintenant, sans fond ou coloré). « ↶ Annuler » défait le dernier changement, « ↺ Comme avant » remet le bloc tel qu’il était, « Pour tous les blocs de cette page » donne ce cadre à tous. Où le trouver : 📒 Fiches → « ✏️ Organiser » (🖌 sur chaque bloc, et « 🖌 Cadre de tous les blocs… » dans « ⋯ ») ; fiche d’une personne → « ⋯ » d’une section (un bloc, la section, tous les blocs) ; tableau de bord → « ⋯ » d’un widget (aussi les horloges et la météo) et 🖌 sur un ensemble ; Atelier → 🖌 sur chaque widget du projet ; livret de famille → « 🎨 Apparence » → 🖌 à côté de chaque partie. Dans une fiche, une section (un intertitre et ses blocs) peut avoir un cadre autour : « ▢ Cadre autour : non » / « ▣ oui » sur l’intertitre ; ses blocs restent dedans, chacun réglable. Tant que tu ne règles rien, rien ne change. En mode consultation, le cadre se voit mais les outils sont cachés.
 
 ### Comment changer l’ordre des sections et des blocs de la fiche ?
 

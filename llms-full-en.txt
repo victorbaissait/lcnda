@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 956 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 957 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -2751,6 +2751,10 @@ No. Its record is now a single one, like a person’s, with everything the old a
 ### How do I arrange the blocks of a record in sections (Identity, Family, Life, Documents…)?
 
 Settings → Appearance → Person and animal records → “Record sections”: the style of the titles (Line and title, Framed, Large title, Banner, Centred, or Tabs at the top with the place of the tabs and “▦ See all”), foldable sections (remembered from one record to the next), numbers (1, 2, 3 · I, II, III · A, B, C), block numbers running on or by section, number in brackets in the tabs, empty sections in grey or hidden, sections specific to animals. The drawing (lines, corners, shadows, tabs) follows Designs to choose from, the colour of the banner that of Appearance. Everything is kept straight away.
+
+### How do I choose the line thickness, the colour and the corner rounding of a block or a widget?
+
+Wherever there are blocks or widgets, the 🖌 “Frame” brush opens a small panel with a live preview: line thickness (0 to 8 px), style (solid, dashed, dotted), colour (the app’s colours or another one), corner rounding (0 to 24 px), shadow and header (as now, without background or coloured). “↶ Undo” undoes the last change, “↺ As before” puts the block back as it was, “For all blocks on this page” gives this frame to all of them. Where to find it: 📒 Notes → “✏️ Organise” (🖌 on each block, and “🖌 Frame of all blocks…” in “⋯”); a person’s record → “⋯” of a section (one block, the section, all blocks); dashboard → “⋯” of a widget (also the clocks and the weather) and 🖌 on a group; Workshop → 🖌 on each widget of the project; family record book → “🎨 Appearance” → 🖌 next to each part. In a record, a section (a subheading and its blocks) can have a frame around it: “▢ Frame around: no” / “▣ yes” on the subheading; its blocks stay inside, each one adjustable. As long as you set nothing, nothing changes. In viewing mode, the frame shows but the tools are hidden.
 
 ### How do I change the order of the sections and blocks of the record?
 

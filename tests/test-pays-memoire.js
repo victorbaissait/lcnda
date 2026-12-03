@@ -95,6 +95,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         // pas d'Internet dans les essais : les sons, photos et vignettes externes ne sont pas chargés
         await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
         const p = await ctx.newPage();
+        await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
         p.on('pageerror', e => errs.push(e.message));
         await p.goto(base); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP?.defaultPersonBlocks, null, {timeout: 30000});
         // index.php ne charge pas encore heritage-pays-memoire.js : on l'ajoute (comme le feront les balises)
