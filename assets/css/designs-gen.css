@@ -6265,6 +6265,8 @@
 :root[data-lc-density] .tool-strip > details.cadres-tb-more > summary.ui-ph-more-btn{padding:calc(4px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 @media (max-width: 700px){
   :root[data-lc-density] .tool-strip > details.ui-ph-more.cadres-tb-more{padding-left:calc(6px * var(--lc-sp))}
+  :root[data-theme="dark"] .tool-strip > details.ui-ph-more.cadres-tb-more:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-l)}
+  :root[data-theme="dark"] .tool-strip > details.ui-ph-more.cadres-tb-more:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
 }
 /* creations.css */
 :root[data-lc-density] .cr-fams,:root[data-lc-density] .cr-choose{gap:calc(6px * var(--lc-sp))}
@@ -8593,6 +8595,7 @@
 :root[data-lc-density] .dr-ask input{padding:calc(6px * var(--lc-sp)) 0 !important}
 :root[data-lc-density] .dr-ex{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .dr-k{gap:calc(5px * var(--lc-sp))}
+:root .dr-k:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .dr-k{padding:calc(4px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .dr-rc{gap:calc(16px * var(--lc-sp))}
 :root .dr-box:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}

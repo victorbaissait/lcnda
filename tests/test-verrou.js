@@ -661,7 +661,7 @@ echo json_encode(array_keys($acts));`).stdout);
                 assert.doesNotMatch(await p.content(), /MAZAUD|LACOMBE|photo-mazaud/);
                 // stockage du navigateur après reverrouillage : ni nom, ni adresse, ni mot de passe
                 const st = await p.evaluate(() => JSON.stringify({ l: { ...localStorage }, s: { ...sessionStorage } }));
-                assert.doesNotMatch(st, /MAZAUD|LACOMBE|ROUSSILHE|Limoges|rue des Écoles|SECRETCOFFRE/, 'stockage après reverrouillage');
+                assert.doesNotMatch(st, /MAZAUD|LACOMBE|ROUSSILHE|Limoges|rue des Écoles|SECRETCOFFRE/, 'stockage après reverrouillage : ' + Object.entries(JSON.parse(st)).flatMap(([w, m]) => Object.entries(m).filter(([k, v]) => /MAZAUD|LACOMBE|ROUSSILHE|Limoges|rue des Écoles|SECRETCOFFRE/.test(k + v)).map(([k, v]) => `${w}:${k}=${String(v).slice(0, 200)}`)).join(' | ')); // le message dit quelle clé
                 if (!(await p.$('[data-glock-screen]'))) { await p.goto(base); await p.waitForSelector('[data-glock-screen]'); }
                 // bouton du haut (montré par le réglage)
                 await unlockUi(p);
