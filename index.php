@@ -27,7 +27,7 @@ header('X-Content-Type-Options: nosniff');
     <meta name="color-scheme" content="light">
     <title>Carnet numérique des ancêtres</title>
     <script src="assets/js/app-observateurs.js?v=2"></script>
-    <link rel="stylesheet" href="assets/css/app.css?v=304">
+    <link rel="stylesheet" href="assets/css/app.css?v=305">
     <link rel="stylesheet" href="assets/css/picker.css?v=7">
     <link rel="stylesheet" href="assets/css/lieux-doublons.css?v=2">
     <link rel="stylesheet" href="assets/css/heritage.css?v=294">
@@ -40,7 +40,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/heritage-diagram-adn-chiffres.css?v=3">
     <link rel="stylesheet" href="assets/css/heritage-diagram-cartes2.css?v=1">
     <link rel="stylesheet" href="assets/css/heritage-diagram-options.css?v=8">
-    <link rel="stylesheet" href="assets/css/heritage-diagram-perso.css?v=5">
+    <link rel="stylesheet" href="assets/css/heritage-diagram-perso.css?v=6">
     <link rel="stylesheet" href="assets/css/heritage-diagram-donnees.css?v=1">
     <link rel="stylesheet" href="assets/css/heritage-diagram-ensembles.css?v=2"><!-- ⭐ Favoris et ensembles de la galerie des diagrammes -->
     <link rel="stylesheet" href="assets/css/onglets-organiser.css?v=1"><!-- 🗂 Organiser les onglets : au style de l’app -->
@@ -75,7 +75,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/sciences.css?v=2">
     <link rel="stylesheet" href="assets/css/faces.css?v=1">
     <link rel="stylesheet" href="assets/css/blocs.css?v=1">
-    <link rel="stylesheet" href="assets/css/cadres.css?v=15"><!-- 🖌 cadres des blocs, widgets et sections -->
+    <link rel="stylesheet" href="assets/css/cadres.css?v=16"><!-- 🖌 cadres des blocs, widgets et sections -->
     <link rel="stylesheet" href="assets/css/creations.css?v=1">
     <link rel="stylesheet" href="assets/css/puzzle.css?v=3">
     <link rel="stylesheet" href="assets/css/labyrinthe.css?v=1">
@@ -207,7 +207,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/versions.css?v=2">
     <link rel="stylesheet" href="assets/css/premier.css?v=2">
     <link rel="stylesheet" href="assets/css/apparence-traits.css?v=50" id="lc-frame-css" media="not all">
-    <link rel="stylesheet" href="assets/css/designs-gen.css?v=97" id="lc-designs-gen" media="not all">
+    <link rel="stylesheet" href="assets/css/designs-gen.css?v=98" id="lc-designs-gen" media="not all">
     <link rel="stylesheet" href="assets/css/designs.css?v=15">
     <link rel="stylesheet" href="assets/css/a-trier.css?v=2">
     <link rel="stylesheet" href="assets/css/colonne-espacement.css?v=2">
@@ -1591,7 +1591,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-diagram-plus-core.js?v=2" defer></script>
 <script src="assets/js/heritage-diagram-plus.js?v=6" defer></script>
 <script src="assets/js/heritage-diagram-lot-b.js?v=2" defer></script>
-<script src="assets/js/heritage-diagram-perso.js?v=7" defer></script>
+<script src="assets/js/heritage-diagram-perso.js?v=8" defer></script>
 <script src="assets/js/heritage-diagram-donnees.js?v=6" defer></script><!-- 📊 Partir des données : une liste, une question (maquette docs/design/diagrammes-donnees.html) -->
 <script src="assets/js/heritage-diagram-fond-carte.js?v=4" defer></script><!-- 🗺 le fond des cartes des diagrammes (⚙️ Personnaliser) : aucun, couleur, frontières, tuiles de l'app, opacité, filtre -->
 <script src="assets/js/heritage-diagram-projections.js?v=1" defer></script><!-- 🧭 la projection des cartes des diagrammes (⚙️ Personnaliser) : 32 projections, centre, rotation du globe -->

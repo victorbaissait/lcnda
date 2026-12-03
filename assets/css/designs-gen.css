@@ -600,6 +600,9 @@
 :root[data-lc-density] dialog .tp-cat .tp-own{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] dialog :is(.sv-form, .sv-obs) label:not(.sv-tag, .checkbox-line):has(> :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea),:root[data-lc-density] > span > input:not([type=checkbox], [type=radio], [type=hidden])){gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .fe-dlg .modal-body > p{padding:calc(12px * var(--lc-sp)) calc(20px * var(--lc-sp))}
+:root[data-lc-density] dialog.modal > :is(.empty-box, .empty-state),:root[data-lc-density] dialog.modal > form > :is(.empty-box, .empty-state){margin-top:calc(12px * var(--lc-sp))}
+:root[data-lc-density] dialog.modal > :is(.empty-box, .empty-state),:root[data-lc-density] dialog.modal > form > :is(.empty-box, .empty-state){margin-bottom:calc(12px * var(--lc-sp))}
+:root[data-lc-density] dialog .h-dk-group header > span{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .person-history-list{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .person-history-list{padding:calc(18px * var(--lc-sp)) calc(20px * var(--lc-sp))}
 :root[data-lc-density] .person-history-row{gap:calc(14px * var(--lc-sp))}
@@ -5672,6 +5675,22 @@
 :root[data-lc-density] .kc-rows{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .kc-row{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .kc-foot{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .kc-dlg-body{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .kc-dlg-tabs{gap:calc(6px * var(--lc-sp))}
+@media (max-width: 520px){
+  :root[data-lc-density] dialog.modal.kc-dlg .modal-body{padding-left:calc(10px * var(--lc-sp))}
+  :root[data-lc-density] dialog.modal.kc-dlg .modal-body{padding-right:calc(10px * var(--lc-sp))}
+}
+:root[data-lc-density] .kc-size{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .kc-size{padding:calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root .kc-size:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .kc-size-head{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .kc-size-unit{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .kc-size-row{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .kc-size-row.is-kind .kc-size-lab{padding-left:calc(14px * var(--lc-sp))}
+:root[data-lc-density] .kc-size-def{padding:calc(3px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root .kc-size-def.is-on:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .kc-size-def.is-on{padding:calc(2px * var(--lc-sp)) calc(7px * var(--lc-sp))}
 /* audit-personnes.css */
 :root[data-lc-density] .pa-people-bar{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .pa-people-toggles{gap:calc(4px * var(--lc-sp)) calc(14px * var(--lc-sp))}
@@ -6243,6 +6262,10 @@
 :root[data-lc-density] .cadres-all-sec{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .cadres-all-h{gap:calc(8px * var(--lc-sp))}
 :root .cadres-all-rank:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .tool-strip > details.cadres-tb-more > summary.ui-ph-more-btn{padding:calc(7px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+@media (max-width: 700px){
+  :root[data-lc-density] .tool-strip > details.ui-ph-more.cadres-tb-more{padding-left:calc(6px * var(--lc-sp))}
+}
 /* creations.css */
 :root[data-lc-density] .cr-fams,:root[data-lc-density] .cr-choose{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .cr-fam{gap:calc(6px * var(--lc-sp))}

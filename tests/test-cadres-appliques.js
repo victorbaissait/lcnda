@@ -226,13 +226,14 @@ const SCOPE_FR = {here: 'Seulement ici', type: 'Ce bloc partout', page: 'Toute l
         const by = {}; [...new Set(cat)].forEach(x => { const k = x.split(':')[0]; (by[k] = by[k] || []).push(x); });
         const step = {list: 8, graph: 4, stat: 4};
         let targets = [...Object.entries(by).flatMap(([k, v]) => (SLOW ? v : v.filter((_, j) => j % (step[k] || 1) === 0))), 'fiche:personne', 'fiche:dossier'];
+        const FROM = Number(process.env.APPLIQUES_DEPUIS) || 0; if (FROM) targets = targets.slice(FROM); // (reprendre plus loin)
         if (LIM) targets = targets.slice(0, LIM);
         const all = {pages: 0, frames: 0, checked: 0, none: [], failed: [], slow: []}, bad = [];
         const t0 = Date.now(); let i = 0;
         console.log(`  ${targets.length} pages${SLOW ? ' (toutes)' : ' (échantillon ; APPLIQUES_LENT=1 pour toutes)'}`);
         for (const tg of targets) {
             if (++i % 25 === 0) console.log(`  … ${i} / ${targets.length} (${Math.round((Date.now() - t0) / 1000)} s, ${bad.length} en défaut)`);
-            const tp = Date.now();
+            const tp = Date.now(); if (process.env.APPLIQUES_BAVARD) console.log(`  → ${tg}`);
             try {
                 const r = await Promise.race([once(tg, [['tout', FULL]], SCOPES), sleep(45000).then(() => { throw new Error('trop long (45 s)'); })]);
                 const dt = Date.now() - tp; if (dt > 5000) { all.slow.push(tg); console.log(`  ⏱ ${tg} : ${Math.round(dt / 1000)} s ${JSON.stringify(r?.ms || {})}`); }
@@ -240,7 +241,10 @@ const SCOPE_FR = {here: 'Seulement ici', type: 'Ce bloc partout', page: 'Toute l
                 if (!r.frames) { all.none.push(tg); continue; }
                 all.pages++; all.frames += r.frames; all.checked += r.checked;
                 r.bad.forEach(x => { bad.push(`${tg} · ${x}`); console.log(`  ✗ ${tg} · ${x}`); }); // (tout de suite : lisible même si l'essai est coupé)
-            } catch (e) { all.failed.push(`${tg} : ${String(e.message).split('\n')[0].slice(0, 80)}`); }
+            } catch (e) {
+                const m = String(e.message).split('\n')[0].slice(0, 80); all.failed.push(`${tg} : ${m}`); console.log(`  ⚠ ${tg} : ${m}`);
+                if (/trop long/.test(m)) await prepare(); // (une page bloquée : un navigateur neuf pour la suite)
+            }
         }
         console.log(`  ${Math.round((Date.now() - t0) / 1000)} s en tout, ${Math.round((Date.now() - t0) / targets.length / 100) / 10} s par page ; plus de 5 s : ${all.slow.length}`);
         console.log(`  ${targets.length} pages ouvertes ; ${all.pages} avec « Cadres… » et des cadres : ${all.frames} cadres, ${all.checked} mesures ; ${bad.length} en défaut`);

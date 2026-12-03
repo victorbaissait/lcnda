@@ -521,7 +521,10 @@
     function removeNote(api, i, changed) {
         const oo = api.spec().o || {}, was = oo.notes?.[i]; if (!was) return;
         oo.notes.splice(i, 1); changed();
-        A()?.undoToast?.(i18n('Annotation retirée'), {undo: () => { oo.notes.splice(Math.min(i, oo.notes.length), 0, was); changed(); }, redo: () => { const j = oo.notes.indexOf(was); if (j >= 0) oo.notes.splice(j, 1); changed(); }});
+        // ↶ / ↷ relisent le diagramme du moment : le ↶ général de l'éditeur (⌘Z) a pu le remplacer par une copie entre-temps
+        const list = () => { const s = api.spec(); s.o = s.o || {}; if (!Array.isArray(s.o.notes)) s.o.notes = []; return s.o.notes; };
+        const find = l => { const k = l.indexOf(was); if (k >= 0) return k; const j = JSON.stringify(was); return l.findIndex(x => JSON.stringify(x) === j); };
+        A()?.undoToast?.(i18n('Annotation retirée'), {undo: () => { const l = list(); if (find(l) < 0) l.splice(Math.min(i, l.length), 0, was); changed(); }, redo: () => { const l = list(), j = find(l); if (j >= 0) l.splice(j, 1); changed(); }});
     }
     /** le style tel qu'il est sur ce diagramme (prêt, à moi, ou retouché) */
     function currentStyle(s) {
@@ -562,31 +565,74 @@
         const svg = prev.querySelector('svg'); if (!svg) return;
         const vb = svg.viewBox?.baseVal, W = vb?.width || 900, H = vb?.height || 600;
         const toUser = ev => { const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; const m = svg.getScreenCTM(); if (!m) return {x: 0, y: 0}; const q = p.matrixTransform(m.inverse()); return {x: q.x, y: q.y}; };
-        svg.querySelectorAll('.dg-note').forEach(g => { g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', i18n('Annotation : glisser pour la déplacer, Suppr pour la retirer')); });
+        // une annotation choisie (clic, menu, flèches) le reste après le redessin de l'aperçu
+        const ro = () => !!(document.body?.classList.contains('is-kiosk') || document.documentElement.classList.contains('base-readonly'));
+        const tip = i18n('Annotation : clic pour la modifier, la retirer ou la déplacer ; glisser pour la déplacer ; Suppr pour la retirer');
+        svg.querySelectorAll('.dg-note').forEach(g => { g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-haspopup', 'menu'); g.setAttribute('aria-label', tip);
+            // l'astuce au survol (seulement dans l'aperçu de l'éditeur : l'export redessine le diagramme sans elle)
+            const ti = document.createElementNS('http://www.w3.org/2000/svg', 'title'); ti.textContent = tip; ti.setAttribute('data-export-skip', '1'); g.insertBefore(ti, g.firstChild);
+            if (api._dgnSel === Number(g.dataset.dgn)) { g.classList.add('is-sel'); if (api._dgnFocus) g.focus?.({preventScroll: true}); } });
+        api._dgnFocus = false;
+        const redraw = () => { api.changed(); api.repaintPerso?.(); };
+        const select = g => { svg.querySelectorAll('.dg-note.is-sel').forEach(x => x.classList.remove('is-sel')); if (g) g.classList.add('is-sel'); api._dgnSel = g ? Number(g.dataset.dgn) : null; };
+        const editNote = async i => { const n = api.spec().o?.notes?.[i]; if (!n) return;
+            let t = null; try { t = await A()?.askText?.({title: i18n('Modifier l’annotation'), message: i18n('Texte de l’annotation'), value: n.text || '', okLabel: 'Enregistrer'}); } catch (_) {} if (t == null || t === false) return;
+            const before = n.text; n.text = String(t).slice(0, 120); if (n.text !== before) redraw(); };
+        /** ✎ Modifier, ↕ Déplacer, 🗑 Retirer : le menu de l'app (clic, ou clic droit) ; rien en mode consultation */
+        let menuPop = null;
+        const noteItems = g => { const i = Number(g.dataset.dgn); return [
+            {icon: '✎', label: i18n('Modifier'), help: i18n('le texte de l’annotation (ou double-clic)'), run: () => editNote(i)},
+            {icon: '↕', label: i18n('Déplacer'), help: i18n('glisser à la souris, ou les flèches du clavier'), run: () => { api._dgnSel = i; g.focus?.({preventScroll: true}); A()?.toast?.(i18n('Glisse l’annotation à la souris, ou déplace-la avec les flèches du clavier (⇧ : plus vite).')); }},
+            {icon: '🗑', label: i18n('Retirer'), help: i18n('ou la touche Suppr ; ↶ pour revenir'), danger: true, run: () => { api._dgnSel = null; removeNote(api, i, redraw); }}]; };
+        const menuTitle = g => { const n = api.spec().o?.notes?.[Number(g.dataset.dgn)]; return n?.text ? String(n.text).slice(0, 40) : i18n('Annotation'); };
+        const noteMenu = (g, at, ev = null) => {
+            if (ro() || !g.isConnected || !api.spec().o?.notes?.[Number(g.dataset.dgn)]) return;
+            select(g); const U = UI(); if (!U?.menuAt) return;
+            menuPop?.close?.(); menuPop = ev && U.contextMenu ? U.contextMenu(ev, noteItems(g), {title: menuTitle(g)}) : U.menuAt(at, noteItems(g), {title: menuTitle(g)});
+        };
+        let lastUp = {t: 0, i: -1}, menuT = 0;
         svg.addEventListener('pointerdown', ev => {
-            const g = ev.target.closest?.('.dg-note'); if (!g) return;
+            const g = ev.target.closest?.('.dg-note'); if (!g || (ev.button !== undefined && ev.button !== 0)) return;
             const i = Number(g.dataset.dgn), n = api.spec().o?.notes?.[i]; if (!n) return;
             ev.preventDefault(); g.focus?.({preventScroll: true}); svg.setPointerCapture?.(ev.pointerId);
-            const h = ev.target.closest('[data-dgn-h]')?.dataset.dgnH || '', p0 = toUser(ev), start = clone(n);
-            svg.querySelectorAll('.dg-note.is-sel').forEach(x => x.classList.remove('is-sel')); g.classList.add('is-sel');
-            const move = e2 => { const p = toUser(e2), dx = (p.x - p0.x) / W, dy = (p.y - p0.y) / H, q = v => r2(clamp(v, -.1, 1.1) * 1000) / 1000;
+            const h = ev.target.closest('[data-dgn-h]')?.dataset.dgnH || '', p0 = toUser(ev), start = clone(n), c0 = {x: ev.clientX, y: ev.clientY};
+            let moved = false;
+            select(g);
+            const move = e2 => { if (!moved && Math.hypot(e2.clientX - c0.x, e2.clientY - c0.y) < 4) return; moved = true;
+                const p = toUser(e2), dx = (p.x - p0.x) / W, dy = (p.y - p0.y) / H, q = v => r2(clamp(v, -.1, 1.1) * 1000) / 1000;
                 const mv = (kx, ky) => { if (kx in start) n[kx] = q(num(start[kx]) + dx); if (ky in start) n[ky] = q(num(start[ky]) + dy); };
                 if (h === 'a') mv(start.x1 !== undefined || start.t === 'vband' ? 'x1' : 'x', start.y1 !== undefined || start.t === 'hband' ? 'y1' : 'y');
                 else if (h === 'b') mv('x2', 'y2');
                 else { mv('x', 'y'); mv('x1', 'y1'); mv('x2', 'y2'); }
                 if (h) { const c = ev.target.closest('[data-dgn-h]'); c?.setAttribute('cx', r2(p.x)); c?.setAttribute('cy', r2(p.y)); c?.classList.add('is-drag'); }
                 else g.setAttribute('transform', `translate(${r2(p.x - p0.x)} ${r2(p.y - p0.y)})`); };
-            const up = () => { svg.removeEventListener('pointermove', move); svg.removeEventListener('pointerup', up); svg.removeEventListener('pointercancel', up); api.changed(); };
+            const up = e2 => { svg.removeEventListener('pointermove', move); svg.removeEventListener('pointerup', up); svg.removeEventListener('pointercancel', up);
+                if (moved) { api.changed(); return; }
+                // un clic sans glisser : le menu de l'annotation (un double-clic garde « Modifier » directement)
+                if (e2.type !== 'pointerup') return;
+                const now = Date.now(), dbl = lastUp.i === i && now - lastUp.t < 400; lastUp = {t: now, i};
+                clearTimeout(menuT); if (dbl) { menuPop?.close?.(); return; }
+                const at = {x: e2.clientX, y: e2.clientY}; menuT = setTimeout(() => noteMenu(g, at), 0); };
             svg.addEventListener('pointermove', move); svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
         });
-        svg.addEventListener('dblclick', async ev => {
-            const g = ev.target.closest?.('.dg-note'); if (!g) return; const n = api.spec().o?.notes?.[Number(g.dataset.dgn)]; if (!n) return;
-            let t = null; try { t = await A()?.askText?.({title: i18n('Modifier l’annotation'), message: i18n('Texte de l’annotation'), value: n.text || '', okLabel: 'Enregistrer'}); } catch (_) {} if (t == null || t === false) return;
-            n.text = String(t).slice(0, 120); api.changed(); api.repaintPerso?.();
+        svg.addEventListener('contextmenu', ev => {
+            const g = ev.target.closest?.('.dg-note'); if (!g || ro()) return;
+            ev.preventDefault(); ev.stopPropagation(); clearTimeout(menuT); noteMenu(g, {x: ev.clientX, y: ev.clientY}, ev);
+        });
+        svg.addEventListener('dblclick', ev => {
+            const g = ev.target.closest?.('.dg-note'); if (!g) return; clearTimeout(menuT); menuPop?.close?.(); editNote(Number(g.dataset.dgn));
         });
         svg.addEventListener('keydown', ev => {
-            const g = ev.target.closest?.('.dg-note'); if (!g || !['Delete', 'Backspace'].includes(ev.key)) return; ev.preventDefault();
-            removeNote(api, Number(g.dataset.dgn), () => { api.changed(); api.repaintPerso?.(); });
+            const g = ev.target.closest?.('.dg-note'); if (!g) return;
+            const i = Number(g.dataset.dgn);
+            if (['Delete', 'Backspace'].includes(ev.key)) { ev.preventDefault(); api._dgnSel = null; removeNote(api, i, redraw); return; }
+            if ((ev.key === 'ContextMenu' || (ev.shiftKey && ev.key === 'F10')) && !ro()) { ev.preventDefault(); const r = g.getBoundingClientRect(); noteMenu(g, {x: r.left + r.width / 2, y: r.bottom}); return; }
+            // ↕ les flèches déplacent l'annotation (⇧ : plus vite)
+            const d = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[ev.key]; if (!d || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+            const n = api.spec().o?.notes?.[i]; if (!n) return; ev.preventDefault();
+            const k = ev.shiftKey ? .02 : .005, q = v => r2(clamp(v, -.1, 1.1) * 1000) / 1000;
+            ['x', 'x1', 'x2'].forEach(x => { if (x in n) n[x] = q(num(n[x]) + d[0] * k); }); ['y', 'y1', 'y2'].forEach(y => { if (y in n) n[y] = q(num(n[y]) + d[1] * k); });
+            api._dgnSel = i; api._dgnFocus = true; api.changed();
         });
         // le curseur ▶ des années, sous l'aperçu (les annotations se voient aussi pendant la lecture)
         const shownSpec = shown || api.spec();
@@ -602,7 +648,7 @@
     // 🔢 le choix libre du nombre de générations et 💬 la bulle des données : deux fichiers chargés après celui-ci
     if (hasDom && document.head && typeof document.createElement === 'function' && !root.__lcndaDgpMore) {
         root.__lcndaDgpMore = 1;
-        try { ['assets/js/heritage-diagram-gens.js?v=1', 'assets/js/heritage-diagram-bulle.js?v=1'].forEach(src => { if (document.querySelector(`script[src^="${src.split('?')[0]}"]`)) return; const sc = document.createElement('script'); sc.src = src; sc.async = false; document.head.appendChild(sc); }); } catch (_) {}
+        try { ['assets/js/heritage-diagram-gens.js?v=1', 'assets/js/heritage-diagram-bulle.js?v=2'].forEach(src => { if (document.querySelector(`script[src^="${src.split('?')[0]}"]`)) return; const sc = document.createElement('script'); sc.src = src; sc.async = false; document.head.appendChild(sc); }); } catch (_) {}
     }
     if (!hook() && hasDom) document.addEventListener('DOMContentLoaded', hook);
     ext.diagramPerso = {pane, afterDraw, mount, player, recordSvgs, timeInfo, frameSpec, refValue, median, mean, applyStyle, currentStyle, styles, READY, STYLE_KEYS, cleanStyle, setDefault, getDefault: () => defStyle,

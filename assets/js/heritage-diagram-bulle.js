@@ -168,19 +168,22 @@
         zone: d.title, valeur: d.valueText, pourcentage: d.pct === null || d.pct === undefined ? '—' : `${nf(d.pct, 1)} %`, rang: d.rank ?? '—', total: d.total === null || d.total === undefined ? '—' : nf(d.total, 2),
         n: nf(n), titre: spec?.o?.title || ''}[k] ?? m));
     /** le HTML de la bulle (aussi l'aperçu dans « Personnaliser ») ; items : null = en cours de lecture */
-    function render(d, items, st, spec, {editor = false} = {}) {
+    function render(d, items, st, spec, {editor = false, pinned = false} = {}) {
         const list = items ? sortItems(items, st.sort) : null, shown = list ? list.slice(0, st.max) : [];
         const fields = st.fields.length ? st.fields : ['name'];
         const li = it => { const inner = `${st.photo && !it.hidden ? (it.photo ? `<img class="h-bl-ph" src="${esc(it.photo)}" alt="" loading="lazy">` : '<span class="h-bl-ph h-bl-ph0" aria-hidden="true">👤</span>') : ''}<span class="h-bl-fs">${fields.map(f => fieldHtml(f, it, st)).join('')}</span>`;
             return it.hidden ? `<li class="is-hidden">${inner}</li>` : it.pid ? `<li><button type="button" class="h-bl-it" data-bl-open="${it.pid}" title="${esc(i18n('Ouvrir la fiche'))}">${inner}</button></li>` : `<li><span class="h-bl-it">${inner}</span></li>`; };
         const free = st.text ? `<p class="h-bl-free">${esc(fillText(st.text, d, list ? list.length : 0, spec))}</p>` : '';
         const canTake = !kiosk() && !!ext.connexions?.take && list && list.some(x => x.pid && !x.hidden);
+        // 📌 Figer (dans l'éditeur, jamais en consultation) ; déjà figée : « 📌 Figé · Retirer » la retire (↶ pour revenir)
+        const pin = !editor || kiosk() ? '' : pinned ? `<button type="button" class="button small secondary is-on" data-bl-unpin aria-pressed="true" title="${esc(i18n('Ce chiffre est figé sur le dessin : un clic retire l’annotation (↶ Annuler pour la remettre)'))}">📌 ${esc(i18n('Figé · Retirer'))}</button>`
+            : `<button type="button" class="button small secondary" data-bl-pin title="${esc(i18n('Garder ce chiffre sur le dessin, comme une annotation (il part à l’export)'))}">📌 ${esc(i18n('Figer'))}</button>`;
         return `<div class="h-bl-head"><div class="h-bl-hd"><b class="h-bl-t">${esc(d.title || i18n('Élément'))}</b>${d.valueText !== '' ? `<span class="h-bl-v">${esc(d.valueText)}</span>` : ''}</div><button type="button" class="icon-button small h-bl-x" data-bl-x aria-label="${esc(i18n('Fermer'))}" title="${esc(i18n('Fermer (Échap)'))}">×</button></div>
             ${free}${d.note ? `<p class="h-bl-note">📝 ${esc(d.note)}</p>` : ''}
             ${list === null ? `<p class="h-bl-load muted">${esc(i18n('Lecture…'))}</p>` : list.length ? `<ul class="h-bl-list" data-bl-list>${shown.map(li).join('')}</ul>${list.length > shown.length ? `<p class="h-bl-more muted">${esc(i18n('et {n} de plus…', {n: nf(list.length - shown.length)}))}</p>` : ''}` : ''}
             ${list ? splitHtml(list, st.split) : ''}
-            ${list && list.length ? `<div class="h-bl-acts">${canTake ? `<button type="button" class="button small secondary" data-bl-take>🧺 ${esc(i18n('Mettre dans un panier'))}</button>` : ''}${list.some(x => x.pid) && ext.diagramPeopleDialog ? `<button type="button" class="button small secondary" data-bl-list-open>☰ ${esc(i18n('Voir en liste'))}</button>` : ''}<button type="button" class="button small secondary" data-bl-copy>⧉ ${esc(i18n('Copier'))}</button>${editor && !kiosk() ? `<button type="button" class="button small secondary" data-bl-pin title="${esc(i18n('Garder ce chiffre sur le dessin, comme une annotation (il part à l’export)'))}">📌 ${esc(i18n('Figer'))}</button>` : ''}</div>`
-                : `<div class="h-bl-acts"><button type="button" class="button small secondary" data-bl-copy>⧉ ${esc(i18n('Copier'))}</button>${editor && !kiosk() ? `<button type="button" class="button small secondary" data-bl-pin>📌 ${esc(i18n('Figer'))}</button>` : ''}</div>`}`;
+            ${list && list.length ? `<div class="h-bl-acts">${canTake ? `<button type="button" class="button small secondary" data-bl-take>🧺 ${esc(i18n('Mettre dans un panier'))}</button>` : ''}${list.some(x => x.pid) && ext.diagramPeopleDialog ? `<button type="button" class="button small secondary" data-bl-list-open>☰ ${esc(i18n('Voir en liste'))}</button>` : ''}<button type="button" class="button small secondary" data-bl-copy>⧉ ${esc(i18n('Copier'))}</button>${pin}</div>`
+                : `<div class="h-bl-acts"><button type="button" class="button small secondary" data-bl-copy>⧉ ${esc(i18n('Copier'))}</button>${pin}</div>`}`;
     }
     /** les couleurs, la taille, le cadre */
     function dress(pop, st) {
@@ -225,21 +228,21 @@
         const tg = el.matches?.('[data-bl]') ? {el, mode: 'ex'} : {el, mode: 'title', title: titleOf(el)};
         if (cur && cur.el === el) { close({focus: keyboard}); return null; }
         close();
-        const d = dataOf(tg, spec, box), editor = !!api;
+        const d = dataOf(tg, spec, box), editor = !!api, key = pinKey(el, d), pinned = () => editor && pinIndex(api, key) >= 0;
         const host = box.closest('dialog[open]') || document.body;
         const pop = document.createElement('div'); pop.className = 'h-bl'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-modal', 'false'); pop.setAttribute('aria-label', d.title || i18n('Détail'));
         pop.tabIndex = -1; pop.dataset.blPop = '1'; pop.setAttribute('data-export-skip', '1');
         dress(pop, st);
         const needList = d.ids.length || d.items.some(x => x.pid);
-        pop.innerHTML = render(d, needList ? null : d.items, st, spec, {editor});
+        pop.innerHTML = render(d, needList ? null : d.items, st, spec, {editor, pinned: pinned()});
         host.appendChild(pop); place(pop, el, st);
-        cur = {pop, el, box, d, items: needList ? null : d.items, st, spec, api};
+        cur = {pop, el, box, d, items: needList ? null : d.items, st, spec, api, key};
         el.classList.add('is-bl-on'); el.setAttribute('aria-expanded', 'true');
         document.addEventListener('keydown', onKey, true); setTimeout(() => { if (cur?.pop === pop) document.addEventListener('pointerdown', onOutside, true); }, 0);
         pop.addEventListener('click', e => onPopClick(e, pop));
         if (keyboard) (pop.querySelector('.h-bl-it, [data-bl-x]') || pop).focus({preventScroll: true});
         if (needList) {
-            try { const items = await itemsOf(d); if (cur?.pop !== pop) return pop; cur.items = items; pop.innerHTML = render(d, items, st, spec, {editor}); place(pop, el, st); if (keyboard) (pop.querySelector('.h-bl-it, [data-bl-x]') || pop).focus({preventScroll: true}); }
+            try { const items = await itemsOf(d); if (cur?.pop !== pop) return pop; cur.items = items; pop.innerHTML = render(d, items, st, spec, {editor, pinned: pinned()}); place(pop, el, st); if (keyboard) (pop.querySelector('.h-bl-it, [data-bl-x]') || pop).focus({preventScroll: true}); }
             catch (err) { if (cur?.pop === pop) { pop.querySelector('.h-bl-load')?.replaceWith(Object.assign(document.createElement('p'), {className: 'h-bl-load muted', textContent: '⚠️ ' + (err.message || err)})); } }
         }
         return pop;
@@ -264,16 +267,42 @@
             ext.connexions?.take?.(vis.map(x => ({kind: 'person', ref_id: x.pid, title: x.name, value: lifeOf(x, 'year')})), {anchor: b, ask: 'multi'}); return; }
         if (b.hasAttribute('data-bl-list-open')) { const ids = vis.map(x => x.pid); ext.diagramPeopleDialog?.(ids, c.d.title, !!c.box.closest('.h-dg-dlg, dialog[open]')); return; }
         if (b.hasAttribute('data-bl-copy')) { copyText(lines(c).join('\n')).then(ok => toast(ok ? i18n('✓ Copié.') : i18n('Copie impossible.'), ok ? '' : 'error')); return; }
-        if (b.hasAttribute('data-bl-pin') && c.api) {
-            const svg = c.box.querySelector('svg'), vb = svg?.viewBox?.baseVal, r = c.el.getBoundingClientRect(), sr = svg?.getBoundingClientRect();
-            const fx = sr && sr.width ? clamp((r.left + r.width / 2 - sr.left) / sr.width, 0, 1) : .5, fy = sr && sr.height ? clamp((r.top - sr.top) / sr.height, 0, 1) : .2; void vb;
-            const s = c.api.spec(); s.o = s.o || {}; s.o.notes = Array.isArray(s.o.notes) ? s.o.notes : [];
-            if (s.o.notes.length >= 60) return toast(i18n('60 annotations au plus.'), 'error');
+        if ((b.hasAttribute('data-bl-pin') || b.hasAttribute('data-bl-unpin')) && c.api) {
+            if (kiosk()) return toast(i18n('Mode consultation : le diagramme ne peut pas être modifié.'));
+            // les annotations du diagramme du moment (le ↶ général de l'éditeur, ⌘Z, a pu le remplacer par une copie)
+            const notesNow = () => { const s = c.api.spec(); s.o = s.o || {}; if (!Array.isArray(s.o.notes)) s.o.notes = []; return s.o.notes; };
+            const find = (l, n) => { const k = l.indexOf(n); if (k >= 0) return k; const j = JSON.stringify(n); return l.findIndex(x => JSON.stringify(x) === j); };
+            const redraw = () => { c.api.changed(); c.api.repaintPerso?.(); };
+            const undoToast = (m, undo, redo) => (A()?.undoToast ? A().undoToast(m, {undo, redo}) : toast(m));
+            if (b.hasAttribute('data-bl-unpin')) {
+                const l = notesNow(), i = pinIndex(c.api, c.key); close(); if (i < 0) return;
+                const was = l[i]; l.splice(i, 1); redraw();
+                undoToast(i18n('📌 Annotation figée retirée'), () => { const l2 = notesNow(); if (find(l2, was) < 0) l2.splice(Math.min(i, l2.length), 0, was); redraw(); }, () => { const l2 = notesNow(), j = find(l2, was); if (j >= 0) l2.splice(j, 1); redraw(); });
+                return;
+            }
+            const l = notesNow(); if (l.length >= 60) return toast(i18n('60 annotations au plus.'), 'error');
             const text = (c.st.text ? fillText(c.st.text, c.d, (c.items || []).length, c.spec) : `${c.d.title}${c.d.valueText !== '' ? ' : ' + c.d.valueText : ''}`).slice(0, 120);
-            const n = {t: 'text', text, color: hexOk(c.st.accent) ? c.st.accent : '#1d1d1f', x: Math.round(fx * 1000) / 1000, y: Math.round(clamp(fy - .04, 0, 1) * 1000) / 1000};
-            s.o.notes.push(n); close(); c.api.changed(); c.api.repaintPerso?.();
-            A()?.undoToast ? A().undoToast(i18n('📌 Bulle figée en annotation'), {undo: () => { const i = s.o.notes.indexOf(n); if (i >= 0) s.o.notes.splice(i, 1); c.api.changed(); c.api.repaintPerso?.(); }, redo: () => { s.o.notes.push(n); c.api.changed(); c.api.repaintPerso?.(); }}) : toast(i18n('📌 Bulle figée en annotation'));
+            const n = {t: 'text', text, color: hexOk(c.st.accent) ? c.st.accent : '#1d1d1f', anchor: 'middle', ...pinAt(c, text), pin: c.key};
+            l.push(n); close(); redraw();
+            undoToast(i18n('📌 Bulle figée en annotation'), () => { const l2 = notesNow(), j = find(l2, n); if (j >= 0) l2.splice(j, 1); redraw(); }, () => { const l2 = notesNow(); if (find(l2, n) < 0) l2.push(n); redraw(); });
         }
+    }
+    /** 📌 ce qui relie une annotation figée à sa case : le titre de l'élément (« Cher (18) », « MAZAUD — Hommes ») */
+    const pinKey = (el, d) => String(el?.dataset?.blT ? 'bl:' + el.dataset.blT : 't:' + (d?.title || titleOf(el))).slice(0, 160);
+    const pinIndex = (api, key) => { const l = api?.spec?.()?.o?.notes; return Array.isArray(l) ? l.findIndex(n => n && typeof n === 'object' && n.pin === key) : -1; };
+    /** où poser le texte figé : centré au-dessus de l'élément (en dessous s'il touche le haut), jamais coupé par un bord du dessin */
+    function pinAt(c, text) {
+        const svg = c.box.querySelector('svg'), vb = svg?.viewBox?.baseVal, sr = svg?.getBoundingClientRect(), r = c.el.getBoundingClientRect();
+        const W = vb?.width || sr?.width || 600, H = vb?.height || sr?.height || 400;
+        let box = null; const m = svg?.getScreenCTM?.();
+        if (m) { try { const inv = m.inverse(), pt = (x, y) => { const p = svg.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(inv); }; const a = pt(r.left, r.top), z = pt(r.right, r.bottom); box = {x0: Math.min(a.x, z.x), y0: Math.min(a.y, z.y), x1: Math.max(a.x, z.x), y1: Math.max(a.y, z.y)}; } catch (_) { box = null; } }
+        if (!box) { const kx = sr?.width ? W / sr.width : 1, ky = sr?.height ? H / sr.height : 1; box = {x0: (r.left - (sr?.left || 0)) * kx, y0: (r.top - (sr?.top || 0)) * ky, x1: (r.right - (sr?.left || 0)) * kx, y1: (r.bottom - (sr?.top || 0)) * ky}; }
+        const fs = 12 * clamp(num(c.spec?.o?.scale) || 1, .5, 3) * 1.1, tw = [...String(text)].length * fs * .58;
+        const x = tw + 8 >= W ? W / 2 : clamp((box.x0 + box.x1) / 2, tw / 2 + 4, W - tw / 2 - 4);
+        let y = box.y0 - fs * .35; if (y < fs * 1.2) y = box.y1 + fs * 1.1;
+        y = clamp(y, fs * 1.2, H - fs * .3);
+        const q = v => Math.round(clamp(v, 0, 1) * 1000) / 1000;
+        return {x: q(x / W), y: q(y / H)};
     }
 
     /* ═════════ Sur un dessin : clic, survol, clavier ═════════ */
