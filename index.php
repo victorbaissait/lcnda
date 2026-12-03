@@ -1278,7 +1278,7 @@ header('X-Content-Type-Options: nosniff');
 <?= i18n_page_script() ?>
 <script src="assets/js/app-i18n.js?v=137"></script>
 <script>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
-<script src="assets/js/app-fond.js?v=12" defer></script>
+<script src="assets/js/app-fond.js?v=13" defer></script>
 <script src="assets/js/app-accord.js?v=1" defer></script>
 <script>window.LCNDA_RFR_DATA = <?= json_encode(json_decode((string) @file_get_contents(__DIR__ . '/assets/data/recherche-fr.json'), true) ?: new stdClass(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
@@ -1309,7 +1309,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-harmony.js?v=10" defer></script>
 <script src="assets/js/app-ui.js?v=52" defer></script>
 <script src="assets/js/heritage-cadres.js?v=11" defer></script><!-- 🖌 cadres : trait, couleur, coins des blocs, widgets et sections -->
-<script src="assets/js/heritage-cadres-traits.js?v=1" defer></script><!-- ✏️ Mes traits : dessiner un trait de cadre à soi -->
+<script src="assets/js/heritage-cadres-traits.js?v=2" defer></script><!-- ✏️ Mes traits : dessiner un trait de cadre à soi -->
 <script src="assets/js/heritage-cadres-pages.js?v=9" defer></script><!-- 🖼 Cadres… de chaque page, onglet et carte -->
 <script src="assets/js/app-tableur-engine.js?v=11" defer></script>
 <script src="assets/js/app-aide-lecture.js?v=5" defer></script>
@@ -1844,7 +1844,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-imports-plus.js?v=3" defer></script>
 <script src="assets/js/heritage-gedcom-rapport.js?v=3" defer></script>
 <script src="assets/js/heritage-photos-import.js?v=2" defer></script>
-<script src="assets/js/app-apparence.js?v=35" defer></script>
+<script src="assets/js/app-apparence.js?v=36" defer></script>
 <script src="assets/js/app-designs.js?v=29" defer></script>
 <script src="assets/js/app-sections.js?v=20" defer></script>
 

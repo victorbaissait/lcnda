@@ -13,6 +13,8 @@
  * ordinateur ; sans elle (autre ordinateur, défaut du site), le fond est uni.
  * ✏️ Créer mon fond : « Vierge » ou « À partir de… » un fond ; une tuile SVG répétée (taille, couleurs ou currentColor,
  * opacité plafonnée à 25 %, échelle, rotation, quinconce), dessinée dans un petit éditeur (formes simples, grille, aperçu).
+ * « 📚 Depuis la bibliothèque de formes » : une forme du sélecteur commun (shape-picker.js) devient le motif répété de la tuile
+ * (taille, espacement, rotation, rempli ou contour, opacité plafonnée, quinconce) ; le résultat est un fond à moi comme les autres.
  * Gardés dans 'genealogie-fonds-perso' (JSON [{id, nom, svg, r: {sc, rot, dec, op}}]) : bgKind = 'perso:<id>'.
  * Le SVG est assaini par liste blanche (cleanSvg ; même règle côté serveur : lib/fonds_perso.php), 16 Ko au plus.
  * Pose sur <html> : data-lc-bg + --lc-bg-img / --lc-bg-size (designs.css), data-lc-bgoff (pages décochées) ;
@@ -484,6 +486,7 @@
                         <label class="lcf-mk-from"><span>${esc(T('À partir de…'))}</span><select data-mk-from aria-label="${esc(T('À partir de…'))}">${fromOptions()}</select></label>
                         <button type="button" class="button small secondary" data-mk-fromgo>${esc(T('Partir de ce fond'))}</button>
                         <button type="button" class="button small secondary" data-mk-import>${esc(T('⤒ Importer un fichier…'))}</button>
+                        <button type="button" class="button small secondary" data-mk-lib>📚 ${esc(T('Depuis la bibliothèque de formes'))}</button>
                         <input type="file" accept=".json,.svg,application/json,image/svg+xml" data-mk-file hidden>
                     </div>
                     ${msg ? `<p class="lcf-mk-msg" role="status">${esc(msg)}</p>` : ''}
@@ -555,6 +558,87 @@
                 ${msg ? `<p class="lcf-mk-msg is-err" role="alert">${esc(msg)}</p>` : ''}
                 <div class="modal-actions"><button type="button" class="button small secondary" data-mk-back>${esc(T('← Mes fonds'))}</button><span class="spacer"></span><button type="button" class="button small secondary" data-mk-save>${esc(T('💾 Enregistrer'))}</button><button type="button" class="button small" data-mk-saveuse>${esc(T('Enregistrer et utiliser'))}</button></div>`;
         }
+        /* ── 📚 depuis la bibliothèque de formes : la forme devient le motif de la tuile ── */
+        let lb = null;
+        function libView() {
+            const opt = (v, cur, l) => `<option value="${v}"${String(v) === String(cur) ? ' selected' : ''}>${esc(l)}</option>`;
+            return `<div class="modal-head"><div><span class="eyebrow">${esc(T('Mes fonds'))}</span><h2 id="lcf-dlg-title">📚 ${esc(T('Depuis la bibliothèque de formes'))}</h2></div><button type="button" class="icon-button" data-mk-x aria-label="${esc(T('Fermer'))}">×</button></div>
+                <div class="modal-body sp-make lcf-mk-lib">
+                    <div data-mkl-picker></div>
+                    <div class="sp-make-side">
+                        <p class="sp-make-pick" data-mkl-pick></p>
+                        <label><span>${esc(T('Taille du motif'))} <output data-mkl-o="size">${lb.size}</output></span><input type="range" min="8" max="64" step="2" value="${lb.size}" data-mkl-size></label>
+                        <label><span>${esc(T('Espacement'))} <output data-mkl-o="gap">${lb.gap} %</output></span><input type="range" min="0" max="200" step="10" value="${lb.gap}" data-mkl-gap></label>
+                        <label><span>${esc(T('Rotation'))}</span><select data-mkl-rot>${[0, 45, 90, 135, 180, 270].map(v => opt(v, lb.rot, v + '°')).join('')}</select></label>
+                        <div class="sp-seg" role="group" aria-label="${esc(T('Rempli ou contour'))}"><button type="button" class="button small secondary" data-mkl-fill="1" aria-pressed="${lb.fill}">${esc(T('Rempli'))}</button><button type="button" class="button small secondary" data-mkl-fill="0" aria-pressed="${!lb.fill}">${esc(T('Contour'))}</button></div>
+                        <label><span>${esc(T('Opacité'))} <output data-mkl-o="op">${Math.round(lb.op * 100)} %</output></span><input type="range" min="2" max="${OP_MAX * 100}" step="1" value="${Math.round(lb.op * 100)}" data-mkl-op></label>
+                        <label class="sp-inline"><input type="checkbox" data-mkl-dec ${lb.dec ? 'checked' : ''}> ${esc(T('Décaler une rangée sur deux (en quinconce)'))}</label>
+                        <div class="sp-make-pv" data-mkl-pv></div>
+                        <small class="muted" data-mkl-kb></small>
+                        <p class="sp-make-msg" data-mkl-msg role="status"></p>
+                    </div>
+                </div>
+                <div class="modal-actions"><button type="button" class="button small secondary" data-mk-back>${esc(T('← Mes fonds'))}</button><span class="spacer"></span><button type="button" class="button small secondary" data-mkl-edit>✏️ ${esc(T('Continuer dans l’éditeur'))}</button><button type="button" class="button small secondary" data-mkl-save>${esc(T('💾 Enregistrer'))}</button><button type="button" class="button small" data-mkl-saveuse>${esc(T('Enregistrer et utiliser'))}</button></div>`;
+        }
+        /** le fond fait de la forme : {f (fond vérifié), svg} ou {err} */
+        function libBuild() {
+            const SP = window.LCNDA_EXT?.shapePicker;
+            if (!lb.main || !SP) return {err: T('Choisis une forme dans la liste.')};
+            const m = lb.size, W = Math.max(4, Math.round(m + m * lb.gap / 100));
+            for (const prec of [0.1, 0.2, 0.5, 1]) {
+                const p = SP.placed(lb.main, {size: m, cx: W / 2, cy: W / 2, rot: lb.rot, fill: lb.fill, sw: Math.max(0.5, Math.round(m / 16 * 2) / 2), prec});
+                if (!p) continue;
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${W}" viewBox="0 0 ${W} ${W}">${p}</svg>`;
+                const f = cleanFond({id: 'apercu', nom: lb.main.n, svg, r: {sc: 1, rot: 0, dec: lb.dec, op: lb.op}});
+                if (f && f.svg.includes(' d="')) return {f, svg: f.svg};
+            }
+            return {err: T('Cette forme est trop détaillée pour un fond (16 Ko au plus, 4 000 signes par tracé). Choisis-en une plus simple.')};
+        }
+        function libRefresh() {
+            if (!lb) return;
+            const r = libBuild(), q = s => el.querySelector(s);
+            const pick = q('[data-mkl-pick]'); if (pick) pick.innerHTML = lb.main ? `${esc(T('Motif :'))} <b data-i18n-off>${esc(lb.main.n)}</b>` : esc(T('Choisis une forme dans la liste.'));
+            const pvEl = q('[data-mkl-pv]'); if (pvEl) { const b = r.f ? persoBg(r.f, Fnow(), {...lastCtx, dark: false}) : null; pvEl.setAttribute('style', b ? `background-image:${b.img};background-size:${b.size}` : ''); }
+            const kb = q('[data-mkl-kb]'); if (kb) kb.textContent = r.svg ? T('{n} Ko sur 16', {n: String(Math.round(new Blob([r.svg]).size / 102.4) / 10).replace('.', ',')}) : '';
+            const msgEl = q('[data-mkl-msg]'); if (msgEl) { msgEl.textContent = lb.main && r.err ? '⚠️ ' + r.err : ''; msgEl.classList.toggle('is-err', !!(lb.main && r.err)); }
+            el.querySelectorAll('[data-mkl-edit], [data-mkl-save], [data-mkl-saveuse]').forEach(b => { b.disabled = !r.f; });
+            el.querySelectorAll('[data-mkl-fill]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.mklFill === '1') === lb.fill)));
+        }
+        function openLib() {
+            lb = {main: null, size: 20, gap: 80, rot: 0, fill: true, op: .12, dec: false, picker: null};
+            view = 'lib'; msg = ''; el.innerHTML = libView();
+            const host = el.querySelector('[data-mkl-picker]'), SP = window.LCNDA_EXT?.shapePicker;
+            if (SP) lb.picker = SP.mount(host, {onPick: sh => { lb.main = sh; libRefresh(); }});
+            else host.innerHTML = `<p class="muted">${esc(T('La bibliothèque de formes n’est pas disponible.'))}</p>`;
+            libRefresh();
+            setTimeout(() => lb?.picker?.focus(), 0);
+        }
+        const libClose = () => { lb?.picker?.destroy(); lb = null; };
+        function libSave(use, toEditor) {
+            const r = libBuild(); if (!r.f) { libRefresh(); return; }
+            const nm = lb.main.n, R = {...r.f.r};
+            if (toEditor) { libClose(); startEdit(null, nm, r.svg); ed.r = R; draw(); return; }
+            const list = persoRead();
+            if (list.length >= PERSO_MAX) { const m0 = el.querySelector('[data-mkl-msg]'); if (m0) { m0.textContent = '⚠️ ' + T('{n} fonds au plus : supprime-en un d’abord.', {n: PERSO_MAX}); m0.classList.add('is-err'); } return; }
+            const id = uid(), f = cleanFond({id, nom: nm, svg: r.svg, r: R});
+            hist.push(persoRead());
+            if (!f || !persoWrite([...list, f])) { const m0 = el.querySelector('[data-mkl-msg]'); if (m0) m0.textContent = '⚠️ ' + T('Ce dessin ne peut pas être gardé.'); return; }
+            changed(); libClose();
+            if (use) { try { o.onUse?.(id); } catch (e) { console.error(e); } el.close(); return; }
+            view = 'home'; msg = T('Fond « {nm} » enregistré.', {nm: f.nom}); draw();
+        }
+        const libInput = x => {
+            const d = x.dataset || {};
+            if ('mklSize' in d) lb.size = Math.max(8, Math.min(64, Number(x.value) || 20));
+            else if ('mklGap' in d) lb.gap = Math.max(0, Math.min(200, Number(x.value) || 0));
+            else if ('mklRot' in d) lb.rot = [0, 45, 90, 135, 180, 270].includes(Number(x.value)) ? Number(x.value) : 0;
+            else if ('mklOp' in d) lb.op = Math.max(.02, Math.min(OP_MAX, Number(x.value) / 100));
+            else if ('mklDec' in d) lb.dec = x.checked;
+            else return;
+            const k = 'mklSize' in d ? 'size' : 'mklGap' in d ? 'gap' : 'mklOp' in d ? 'op' : '';
+            const out = k && el.querySelector(`[data-mkl-o="${k}"]`); if (out) out.textContent = k === 'size' ? x.value : `${x.value} %`;
+            libRefresh();
+        };
         function draw() {
             const all = () => [...el.querySelectorAll('button, input, select')];
             const focus = document.activeElement && el.contains(document.activeElement) ? all().indexOf(document.activeElement) : -1;
@@ -619,6 +703,11 @@
                 if (!svg) { msg = T('Choisis d’abord un fond dans la liste.'); draw(); return; }
                 const base = k.startsWith('perso:') ? persoGet(k) : null; startEdit(null, kindLabel(k), svg); if (base) { ed.r = {...base.r}; draw(); } return; }
             if ('mkImport' in d) { el.querySelector('[data-mk-file]')?.click(); return; }
+            if ('mkLib' in d) { openLib(); return; }
+            if (d.mklFill && lb) { lb.fill = d.mklFill === '1'; libRefresh(); return; }
+            if ('mklEdit' in d) { libSave(false, true); return; }
+            if ('mklSave' in d) { libSave(false); return; }
+            if ('mklSaveuse' in d) { libSave(true); return; }
             if ('mkUndo' in d) { if (!hist.length) return; persoWrite(hist.pop()); msg = T('Annulé.'); changed(); draw(); return; }
             if (d.mkUse) { try { o.onUse?.(d.mkUse); } catch (err) { console.error(err); } el.close(); return; }
             if (d.mkEdit) { const f = persoGet('perso:' + d.mkEdit); if (f) startEdit(f); return; }
@@ -630,12 +719,13 @@
             if (d.mkPv) { pvDark = d.mkPv === 'sombre'; draw(); return; }
             if ('mkEundo' in d) { const h = ed.hist.pop(); if (h) { ed.fond = h.fond; ed.shapes = h.shapes; } draw(); return; }
             if ('mkClear' in d) { push(); ed.fond = ''; ed.shapes = []; draw(); return; }
-            if ('mkBack' in d) { view = 'home'; ed = null; msg = ''; draw(); return; }
+            if ('mkBack' in d) { libClose(); view = 'home'; ed = null; msg = ''; draw(); return; }
             if ('mkSave' in d) { save(false); return; }
             if ('mkSaveuse' in d) save(true);
         });
         el.addEventListener('change', async e => {
             const x = e.target, d = x.dataset || {};
+            if (view === 'lib') { if (lb) libInput(x); return; }
             if (d.mkName) { const list = persoRead(), f = list.find(y => y.id === d.mkName), v = x.value.trim(); if (!f || !v || v === f.nom) return; const before = f.nom; f.nom = v; listChange(list, T('Fond « {a} » renommé « {b} ».', {a: before, b: cleanFond(f)?.nom || v})); return; }
             if ('mkFile' in d) { const file = x.files?.[0]; x.value = ''; if (!file) return;
                 if (file.size > SVG_MAX * 4) { msg = T('Ce fichier est trop gros pour un fond.'); draw(); return; }
@@ -654,6 +744,7 @@
             if ('mkOp' in d) { draw(); }
         });
         el.addEventListener('input', e => {
+            if (view === 'lib' && lb && e.target.matches('input[type=range]')) { libInput(e.target); return; }
             if (!ed) return;
             if (e.target.matches('[data-mk-nom]')) { ed.nom = e.target.value; return; }
             if (e.target.matches('[data-mk-op]')) { ed.r.op = Math.max(.02, Math.min(OP_MAX, Number(e.target.value) / 100)); const out = e.target.closest('label')?.querySelector('output'); if (out) out.textContent = `${Math.round(ed.r.op * 100)} %`; refresh(); }
@@ -661,7 +752,7 @@
         el.addEventListener('keydown', e => {
             if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !e.target.matches('input[type=text], input[type=number]')) { e.preventDefault(); el.querySelector(view === 'edit' ? '[data-mk-eundo]' : '[data-mk-undo]')?.click(); }
         });
-        el.addEventListener('close', () => { el.remove(); if (dlg === el) dlg = null; try { o.onClose?.(); } catch (e) { console.error(e); } });
+        el.addEventListener('close', () => { libClose(); el.remove(); if (dlg === el) dlg = null; try { o.onClose?.(); } catch (e) { console.error(e); } });
         dlg = el; draw(); el.showModal();
         return {el, close: () => el.close()};
     }
