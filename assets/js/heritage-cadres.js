@@ -361,6 +361,13 @@
         if (cs.display === 'table-row-group' || cs.display === 'contents' || cs.display === 'inline') return false;
         if ((parseFloat(cs.paddingLeft) || 0) >= 6 && (parseFloat(cs.paddingTop) || 0) >= 4) return false;
         const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false;
+        // un bloc fait de panneaux côte à côte (colonne de dossiers | contenu, séparés par un trait) : les panneaux vont
+        // d'un bord à l'autre exprès ; de l'espace dedans décollerait le trait séparateur du cadre (Paniers, Documents…)
+        if (/grid|flex/.test(cs.display) && el.children.length >= 2) {
+            const ih = r.height - bt - (parseFloat(cs.borderBottomWidth) || 0);
+            const panes = [...el.children].filter(c => { const q = c.getBoundingClientRect(); return q.width && ih > 0 && q.height >= ih * .9; });
+            if (panes.length >= 2) return false;
+        }
         const L = r.left + bl, Tp = r.top + bt, rg = document.createRange();
         const w = document.createTreeWalker(el, 4); let n, k = 0; // 4 : les textes
         while ((n = w.nextNode()) && k < 25) {
