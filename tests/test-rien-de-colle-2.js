@@ -143,23 +143,25 @@ if (require.main === module) (async () => {
         for (const [w, dark] of [[1440, false], [390, false], [390, true]]) {
             let p = await fresh({width: w, dark});
             onClosed = async () => { p = await fresh({width: w, dark}); };
-            const mods = await p.evaluate(() => [...new Set([...document.querySelectorAll('.nav-item[data-module]')].map(b => b.dataset.module))]);
+            const mods = ['dashboard', 'personnes', 'animaux', 'suivi', 'documents', 'catalogue', 'successoral', 'graphiques', 'diagrammes', 'carte', 'listes', 'donnees', 'chronologie', 'recherche', 'enquetes', 'fiches', 'paniers', 'adn', 'comparaison', 'tresors', 'maintenance'];
+            // les fenêtres ouvertes depuis l'onglet : ⚙ réglages, personnaliser, réordonner (marquées data-glue2-door)
+            const markDoors = () => p.evaluate(() => [...document.querySelectorAll('#workspace .page-head button, #workspace .page-actions button, #workspace [class*="toolbar"] button, #workspace [class*="-bar"] button, #sidebar-footer button')]
+                .filter(b => b.offsetParent && !b.disabled && /⚙|Réglages|Personnaliser|Réordonner|Options|Organiser/.test((b.textContent || '') + ' ' + (b.title || '') + ' ' + (b.getAttribute('aria-label') || '')))
+                .slice(0, 5).map((b, i) => { b.setAttribute('data-glue2-door', i); return {i, label: ((b.textContent || '').trim() || b.title || b.getAttribute('aria-label') || '').slice(0, 30)}; }));
+            const openTab = async m => { await closeAll(p); await p.evaluate(m => window.LCNDA_APP.setModule(m), m); await settle(p); await nextFrame(p); };
             for (const m of mods) {
                 if (only && !only.includes(m)) continue;
                 const tag = `${w} px${dark ? ', sombre' : ''}`;
+                let doors = [];
                 await t(`onglet ${m} — ${tag} : rien de collé dans les cartes, boutons espacés`, async () => {
-                    await closeAll(p); await p.evaluate(m => window.LCNDA_APP.setModule(m), m); await settle(p); await nextFrame(p);
+                    await openTab(m); doors = await markDoors();
                     const found = await scan2(p, '#workspace');
                     log(...found.map(f => `[${m} ${tag}] ${fmt(f)}`));
                     assert.deepStrictEqual(found.map(fmt), []);
                 });
-                // les fenêtres ouvertes depuis l'onglet : ⚙ réglages, personnaliser, réordonner
-                const doors = await p.evaluate(() => [...document.querySelectorAll('#workspace .page-head button, #workspace .page-actions button, #workspace [class*="toolbar"] button, #workspace [class*="-bar"] button, #sidebar-footer button')]
-                    .filter(b => b.offsetParent && !b.disabled && /⚙|Réglages|Personnaliser|Réordonner|Options|Organiser/.test((b.textContent || '') + ' ' + (b.title || '') + ' ' + (b.getAttribute('aria-label') || '')))
-                    .slice(0, 5).map((b, i) => { b.setAttribute('data-glue2-door', i); return {i, label: ((b.textContent || '').trim() || b.title || b.getAttribute('aria-label') || '').slice(0, 30)}; }));
                 for (const d of doors) {
                     await t(`onglet ${m} → « ${d.label} » — ${tag} : rien de collé dans la fenêtre`, async () => {
-                        await closeAll(p); if (!(await p.$(`[data-glue2-door="${d.i}"]`))) { await p.evaluate(m => window.LCNDA_APP.setModule(m), m); await settle(p); }
+                        await closeAll(p); if (!(await p.$(`[data-glue2-door="${d.i}"]`))) { await openTab(m); await markDoors(); }
                         const b = await p.$(`[data-glue2-door="${d.i}"]`); if (!b) return;
                         const before = await p.evaluate(() => window.LCNDA_APP.state.module);
                         await b.click().catch(() => {}); await settle(p); await nextFrame(p);
