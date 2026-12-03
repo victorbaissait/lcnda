@@ -100,7 +100,8 @@ const WANT = [23, 24];
             const s = JSON.parse(after), pids = [];
             for (const key of ['rows', 'events', 'points', 'people', 'items', 'lives']) { const a = s[key]; if (!Array.isArray(a)) continue; a.forEach(r => { const v = Number(r?.pid ?? r?.person_id ?? r?.personId); if (v > 0) pids.push(v); }); }
             const dataOf = x => { const y = {...x}; ['crit', 'dgq', 'live', '__dg', 'o'].forEach(k => delete y[k]); return JSON.stringify(y); }; // toutes les données (lignes, personnes, points…), sans les réglages
-            return {path, changed: after !== before, data: dataOf(s), sum, msg, pids: [...new Set(pids)]};
+            const used = !!(dlg.querySelector('[data-crit-panel]')?.parentElement?._critUsed);
+            return {path, changed: after !== before, data: dataOf(s), sum, msg, pids: [...new Set(pids)], used};
         }, [kind, CRIT, withCrit]);
         const table = [];
         for (const k of kinds) {
@@ -111,7 +112,7 @@ const WANT = [23, 24];
             const foreign = b.pids.filter(x => !WANT.includes(x));
             let cls, why = `${b.path} · ${b.sum.replace(/\s+/g, ' ').slice(0, 90)}`;
             if (!b.changed && !a.changed) cls = 'à remplir', why += ' · ' + (b.msg || 'rien pris');
-            else if (!b.changed && /Rien|Aucun|aucun|Pas d/.test(b.msg)) cls = 'applique', why += ' · personne ne répond ici (' + b.msg.slice(0, 60) + ')';
+            else if (!b.changed && (/Rien|Aucun|aucun|Pas d|Pas assez/.test(b.msg) || b.used)) cls = 'applique', why += ' · personne ne répond ici' + (b.msg ? ' (' + b.msg.slice(0, 60) + ')' : '');
             else if (warned || b.path === 'arbre (sans critère)') cls = 'sans objet';
             else if (foreign.length) cls = 'BUG', why += ` · personnes en trop : ${foreign.join(',')}`;
             else if (claims && b.data === a.data && b.changed) cls = 'BUG', why += ' · données identiques avec et sans critères';

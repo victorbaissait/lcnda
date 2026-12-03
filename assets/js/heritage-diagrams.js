@@ -256,7 +256,28 @@
                 {id: 'csv', label: '📄 CSV', hint: 'les chiffres, pour un tableur', ext: 'csv', quality: false, run: run('csv')},
                 ...(ext.openSheetEditor ? [{id: 'sheet', label: '🧾 Tableur', hint: 'ouvrir les chiffres dans le tableur', ext: '', quality: false, copy: false, goLabel: '🧾 Ouvrir dans le tableur', run: async () => { const sp = await resolveLive(getSpec()); setTimeout(() => ext.openRowsInSheet ? (() => { const t = ext.sheetTargets?.diagram?.fromData(sp); const sh = t?.sheets?.[0]; if (sh) ext.openRowsInSheet({name: name || 'Diagramme', rows: [sh.header, ...sh.rows]}); })() : null, 30); }}] : []),
                 {id: 'file', label: '💾 Fichier', hint: 'du diagramme, à réimporter', ext: 'diagramme.json', run: run('json')},
-                {id: 'copy', label: '📋 Copier l’image', hint: 'à coller ailleurs (⌘V)', ext: '', run: run('copy')}]});
+                {id: 'copy', label: '📋 Copier l’image', hint: 'à coller ailleurs (⌘V)', ext: '', run: run('copy')}],
+            content: diagramContent(name, getSpec)});
+    }
+    /** 📄 la fenêtre d'export commune (app-fiche-exports.js) : les formats d'un document (le diagramme, puis le tableau des données), WebP, Excel,
+     *  ⚙ les parties (titre, diagramme, légende, tableau des données, notes et sources) et 📤 vers un outil de l'app. Toujours « pour partager » (sans les vivants). */
+    function diagramContent(name, getSpec) {
+        const DOCS = ['html', 'md', 'docx', 'odt', 'rtf', 'txt', 'tex', 'json', 'epub'];
+        return {key: 'diagramme', rows: true, ownFirst: true, skip: ['csv'],
+            parts: [{key: 'title', label: i18n('Titre')}, {key: 'chart', label: i18n('Diagramme')}, {key: 'legend', label: i18n('Légende')}, {key: 'table', label: i18n('Tableau des données')}, {key: 'notes', label: i18n('Notes et sources')}],
+            scope: id => (DOCS.includes(id) ? {parts: true, order: id !== 'json'} : null),
+            image: async mime => { const c = await svgToCanvas(drawSpec(await resolveLive(getSpec(), {share: true})), 2, mime === 'image/png' ? '' : '#ffffff'); return new Promise(r => c.toBlob(r, mime, .92)); },
+            get: async sel => {
+                const live = await resolveLive(getSpec(), {share: true}), o = live.o || {}, on = k => sel.on[k] !== false, kind = R().KINDS[live.kind];
+                const svg = live.kind === '_missing' ? drawSpec(live) : drawSpec({...live, o: {...o, title: on('title') ? o.title : '', subtitle: on('title') ? o.subtitle : '', source: on('notes') ? o.source : '', legend: on('legend') ? o.legend : 'none'}});
+                const grids = kind ? kind.grids.map(g => { const cols = gridCols(g, live); return {label: g.label, head: cols.map(c => c.label), rows: (live[g.key] || []).map(r => cols.map(c => r[c.k] ?? ''))}; }).filter(g => g.rows.length) : [];
+                const parts = {title: on('title') ? `<h1>${esc(o.title || name || 'Diagramme')}</h1>${o.subtitle ? `<p><i>${esc(o.subtitle)}</i></p>` : ''}` : '',
+                    chart: `<div class="dg">${svg}</div>`, legend: '',
+                    table: grids.map(g => `<table><caption>${esc(g.label)}</caption><thead><tr>${g.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${g.rows.map(r => `<tr>${r.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`).join(''),
+                    notes: o.source ? `<p><small>${esc(i18n('Source :'))} ${esc(o.source)}</small></p>` : ''};
+                const html = sel.keys.map(k => parts[k] || '').join('');
+                const g0 = grids[0]; return {title: o.title || name || 'Diagramme', html, css: '.dg svg{max-width:100%;height:auto}', rows: g0 ? [g0.head, ...g0.rows] : [[i18n('Diagramme')], [o.title || name || '']]};
+            }};
     }
 
     /* ─── Tableaux de données ─── */

@@ -256,6 +256,20 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
                 const d = await dl; assert.ok(d.suggestedFilename().endsWith(ext), d.suggestedFilename());
                 const s = fs.readFileSync(await d.path(), 'utf8'); assert.ok(check(s), label + ' : ' + s.slice(0, 200));
             }
+            // ⤓ Tous les formats : la fenêtre d'export commune ; ⚙ les colonnes ; un .docx ; 📤 vers le Tableur
+            const allFmts = async () => { await p.click('[data-rt-export]'); await p.click(`.ui-menu button:has-text("Tous les formats"), [role=menu] button:has-text("Tous les formats")`); await p.waitForSelector('dialog.ui-export[open]', {timeout: 10000}); };
+            await allFmts();
+            assert.deepStrictEqual(await p.$$eval('dialog.ui-export[open] .ui-export-fmt', b => b.map(x => x.dataset.fmt)), ['pdf', 'print', 'html', 'md', 'docx', 'odt', 'rtf', 'txt', 'tex', 'json', 'epub', 'csv', 'xlsx']);
+            await p.click('dialog.ui-export[open] details.ui-xp summary');
+            await p.locator('dialog.ui-export[open] [data-xp-key]', {hasText: 'Date'}).locator('input[data-xp-on]').first().uncheck();
+            await p.click('dialog.ui-export[open] [data-fmt="md"]');
+            { const dl = p.waitForEvent('download', {timeout: 10000}); await p.click('dialog.ui-export[open] [data-ui-go]'); const s2 = fs.readFileSync(await (await dl).path(), 'utf8');
+                assert.match(s2, /Tulle/); assert.ok(!/\| Date \|/.test(s2), 'colonne Date décochée : ' + s2.slice(0, 300)); }
+            await allFmts(); await p.click('dialog.ui-export[open] [data-fmt="docx"]');
+            { const dl = p.waitForEvent('download', {timeout: 15000}); await p.click('dialog.ui-export[open] [data-ui-go]'); const d = await dl; assert.ok(d.suggestedFilename().endsWith('.docx')); assert.strictEqual(fs.readFileSync(await d.path()).slice(0, 2).toString(), 'PK'); }
+            await allFmts(); await p.click('dialog.ui-export[open] [data-xp-tool="sheet"]'); await p.waitForSelector('.xl-dlg[open]', {timeout: 20000}); await sleep(300);
+            assert.match(await p.$eval('.xl-dlg[open]', d => d.textContent + [...d.querySelectorAll('input, textarea')].map(i => i.value).join(' ')), /Tulle/);
+            await p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); Object.keys(localStorage).filter(k => k.startsWith('lcnda-export-choix-rapport')).forEach(k => localStorage.removeItem(k)); }); await sleep(300);
             // 💾 enregistrer
             await p.click('[data-rt-save]');
             await p.waitForFunction(() => /Rapport enregistré/.test([...document.querySelectorAll('.ui-toast, .toast')].map(x => x.textContent).join(' ')), null, {timeout: 10000});

@@ -257,6 +257,13 @@ const BUCH = {field: 'occupation', op: 'contains', value: 'bûcheron'}, KIDS3 = 
             const sh = await get({crit: CR, share: '1', living: 'drop'}); assert.doesNotMatch(sh.text, /Paul|Rémi/, 'pour partager : ni Paul (vivant) ni Rémi (confidentiel)'); assert.match(sh.text, /Jean/);
             assert.equal((await get({crit: '{"rules":[{"field":"x"}]}'})).status, 422);
         });
+        await t('copie pour la famille (family_share) et paquet « Publier » (fc_publish) : la portée « critères » ; « Pour partager » garde le dernier mot', async () => {
+            const fs1 = await S.api('family_share_preview', {crit: CR, living: 'hide'}); assert.equal(fs1.status, 200, JSON.stringify(fs1).slice(0, 200));
+            const sum = fs1.summary || fs1; assert.equal(Number(sum.people), 1, 'Jean seul (Paul vivant, Rémi confidentiel : jamais) ' + JSON.stringify(sum).slice(0, 200));
+            const all = await S.api('family_share_preview', {living: 'hide'}); assert.ok(Number((all.summary || all).people) > 1);
+            const pub = await S.api('fc_publish_preview', {photos: 0, crit: CR}); assert.equal(pub.counts?.people, 1, JSON.stringify(pub).slice(0, 200));
+            assert.ok([400, 422].includes((await S.api('family_share_preview', {crit: '[{"field":"evil"}]'})).status), 'critère piégé refusé');
+        });
         await t('tableau de bord (filtre de page « critères ») et Graphiques en OU (groupe)', async () => {
             const f = await S.api('tresors', {dash: 'filter', kind: 'criteria', value: CR}); same(sorted(f.ids), [1, 7, 8]); assert.equal(f.stats.persons, 3);
             assert.ok([400, 422].includes((await S.api('tresors', {dash: 'filter', kind: 'criteria', value: '[{"field":"evil"}]'})).status), 'refusé');

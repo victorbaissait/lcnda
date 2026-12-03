@@ -1560,7 +1560,22 @@
                 {id: 'print', run: () => exportStat('print', d, datas, cardEl)},
                 {id: 'file', label: '📄 CSV', hint: 'les chiffres, pour un tableur', ext: 'csv', run: o => exportStat('csv', d, datas, cardEl, o)},
                 ...(ext.sheetExportFormat ? [ext.sheetExportFormat(() => statCsv(d, datas), name)] : []), // 🧾 les mêmes chiffres, ouverts dans le tableur
-            ]});
+            ],
+            // 📄 aussi les formats d'un document, WebP, Excel, ⚙ les parties (titre, graphique, tableau des chiffres, notes) et 📤 vers un outil de l'app : la fenêtre d'export commune (app-fiche-exports.js)
+            content: {key: 'widget', rows: true, ownFirst: true, skip: ['csv'],
+                parts: [{key: 'title', label: i18n('Titre')}, {key: 'chart', label: i18n('Graphique')}, {key: 'table', label: i18n('Tableau des chiffres')}, {key: 'notes', label: i18n('Notes')}],
+                scope: id => (['html', 'md', 'docx', 'odt', 'rtf', 'txt', 'tex', 'json', 'epub'].includes(id) ? {parts: true, order: id !== 'json'} : null),
+                image: async mime => { const c = drawStatImage(d, datas, `${d.icon ? d.icon + ' ' : ''}${name}`); if (mime === 'image/png') return new Promise(r => c.toBlob(r, mime, .92)); const w = document.createElement('canvas'); w.width = c.width; w.height = c.height; const g = w.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w.width, w.height); g.drawImage(c, 0, 0); return new Promise(r => w.toBlob(r, mime, .92)); },
+                get: async sel => {
+                    const S = window.LCNDA_SHEET, csv = statCsv(d, datas).replace(/^\ufeff/, ''), rows = S?.parseCSV ? S.parseCSV(csv, {sep: ';'}) : csv.split(/\r?\n/).map(l => l.split(';'));
+                    const blocks = []; let cur = []; rows.forEach(r => { if (r.every(v => String(v ?? '') === '')) { if (cur.length) blocks.push(cur); cur = []; } else cur.push(r); }); if (cur.length) blocks.push(cur);
+                    const tbl = b => (b.length > 1 ? `<table><thead><tr>${b[1].map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${b.slice(2).map(r => `<tr>${r.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '');
+                    const img = sel.on.chart !== false ? drawStatImage(d, datas, sel.on.title !== false ? `${d.icon ? d.icon + ' ' : ''}${name}` : '').toDataURL('image/png') : '';
+                    const parts = {title: `<h1>${esc(name)}</h1>`, chart: img ? `<p><img src="${img}" alt="${esc(name)}" style="max-width:100%"></p>` : '',
+                        table: blocks.map(b => `${b[0]?.[0] ? `<h3>${esc(b[0][0])}</h3>` : ''}${tbl(b)}`).join(''), notes: [d.note, d.caption, ...(d.parts || []).map(x => x.caption)].filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('')};
+                    const first = blocks.find(b => b.length > 2);
+                    return {title: name, html: sel.keys.map(k => parts[k] || '').join(''), rows: first ? first.slice(1) : [[i18n('Valeur')], [name]]};
+                }}});
     }
     async function exportStat(kind, d, datas, cardEl, opts = {}) {
         if (kind === 'dialog') return exportStatDialog(d, datas, cardEl);

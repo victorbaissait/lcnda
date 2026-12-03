@@ -1538,8 +1538,8 @@
     const SRC_FLOWS = [['birth_death', 'Lieu de naissance → lieu de décès'], ['birth_marriage', 'Lieu de naissance → lieu du mariage'], ['generation', 'D’une génération à l’autre (naissance du parent → de l’enfant)']];
     const geoMem = new Map();
     function fetchGeo(q) {
-        const key = JSON.stringify(q), hit = geoMem.get(key);
-        if (hit && Date.now() - hit.t < 60000) return hit.p;
+        const key = JSON.stringify(q) + (window.LCNDA_EXT?.criteriaPanelKey?.() || ''), hit = geoMem.get(key); // + les critères d'un panneau (ajoutés à la demande)
+        if (hit && Date.now() - hit.t < 60000) return hit.p.then(d => window.LCNDA_EXT?.criteriaMarkUsed ? window.LCNDA_EXT.criteriaMarkUsed(d) : d);
         const p = A().api('diagram_geo', q).catch(e => { geoMem.delete(key); throw e; }); geoMem.set(key, {t: Date.now(), p}); if (geoMem.size > 20) geoMem.delete(geoMem.keys().next().value);
         return p;
     }

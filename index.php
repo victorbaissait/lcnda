@@ -1280,7 +1280,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=11" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=652" defer></script>
+<script src="assets/js/app.js?v=653" defer></script>
 <script src="assets/js/app-media-limits.js?v=2" defer></script>
 <script src="assets/js/app-verrou.js?v=9" defer></script>
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
@@ -1433,7 +1433,7 @@ header('X-Content-Type-Options: nosniff');
 
 <script src="assets/js/heritage-atelier-donnees.js?v=5" defer></script><!-- 📊 Données téléchargées : widget du projet, widget du tableau de bord, élément de l’Atelier -->
 <script src="assets/js/heritage-voters.js?v=12" defer></script>
-<script src="assets/js/heritage-widgets.js?v=61" defer></script>
+<script src="assets/js/heritage-widgets.js?v=62" defer></script>
 <script src="assets/js/heritage-shortcuts.js?v=18" defer></script>
 <script src="assets/js/heritage-tabs.js?v=20" defer></script>
 <script src="assets/js/app-onglets-plus.js?v=12" defer></script>
@@ -1446,7 +1446,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-layout-pdfa.js?v=2" defer></script>
 <script src="assets/js/heritage-layout-livret.js?v=4" defer></script>
 <script src="assets/js/heritage-edittools.js?v=27" defer></script>
-<script src="assets/js/heritage-rapports.js?v=3" defer></script>
+<script src="assets/js/heritage-rapports.js?v=4" defer></script>
 <script src="assets/js/heritage-editorkeys.js?v=23" defer></script>
 <script src="assets/js/heritage-livrets.js?v=20" defer></script>
 
@@ -1488,7 +1488,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-genealogies.js?v=7" defer></script>
 <script src="assets/js/heritage-periodicals.js?v=21" defer></script>
 <script src="assets/js/heritage-diagrams-render.js?v=12" defer></script>
-<script src="assets/js/heritage-diagrams.js?v=50" defer></script>
+<script src="assets/js/heritage-diagrams.js?v=52" defer></script>
 <script src="assets/js/app-diagrammes-onglet.js?v=8" defer></script><!-- 📈 l’onglet Diagrammes : tout s’ouvre dedans (galerie, éditeur, dossiers, ⭐, 🗑 corbeille) -->
 <script src="assets/js/heritage-diagram-options.js?v=12" defer></script>
 <script src="assets/js/heritage-diagram-genea.js?v=9" defer></script>
@@ -1551,7 +1551,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-diagram-ensembles.js?v=1" defer></script><!-- ⭐ Favoris, mes ensembles, onglets de la galerie des diagrammes -->
 <script src="assets/js/heritage-graphs.js?v=8" defer></script>
 <script src="assets/js/heritage-diagram-chiffres.js?v=6" defer></script>
-<script src="assets/js/heritage-diagram-cartes.js?v=23" defer></script>
+<script src="assets/js/heritage-diagram-cartes.js?v=24" defer></script>
 <script src="assets/js/heritage-diagram-more.js?v=9" defer></script>
 <script src="assets/js/heritage-diagram-famille.js?v=7" defer></script>
 <script src="assets/js/heritage-diagram-vie.js?v=6" defer></script>
@@ -1570,12 +1570,12 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-diagram-cartes-plus9.js?v=5" defer></script><!-- 🗺️ vague 9 : carte aux drapeaux, parcours GPS -->
 <script src="assets/js/heritage-diagram-graphique.js?v=19" defer></script>
 <script src="assets/js/heritage-diagram-nouveaux.js?v=8" defer></script>
-<script src="assets/js/heritage-diagram-manquants.js?v=3" defer></script>
+<script src="assets/js/heritage-diagram-manquants.js?v=4" defer></script>
 <script src="assets/js/heritage-diagram-assistant.js?v=4" defer></script>
 <script src="assets/js/heritage-diagram-lot-c.js?v=2" defer></script>
 <script src="assets/js/app-diagram-plus-core.js?v=2" defer></script>
 <script src="assets/js/heritage-diagram-plus.js?v=6" defer></script>
-<script src="assets/js/heritage-diagram-lot-b.js?v=1" defer></script>
+<script src="assets/js/heritage-diagram-lot-b.js?v=2" defer></script>
 <script src="assets/js/heritage-diagram-perso.js?v=7" defer></script>
 <script src="assets/js/heritage-diagram-donnees.js?v=6" defer></script><!-- 📊 Partir des données : une liste, une question (maquette docs/design/diagrammes-donnees.html) -->
 <script src="assets/js/heritage-diagram-fond-carte.js?v=4" defer></script><!-- 🗺 le fond des cartes des diagrammes (⚙️ Personnaliser) : aucun, couleur, frontières, tuiles de l'app, opacité, filtre -->
@@ -1821,8 +1821,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-suivi-audit.js?v=1" defer></script>
 <script src="assets/js/heritage-suivi-fiche.js?v=9" defer></script>
 <script src="assets/js/heritage-suivi-partage.js?v=2" defer></script>
-<script src="assets/js/heritage-partage.js?v=3" defer></script>
-<script src="assets/js/heritage-echanges.js?v=5" defer></script>
+<script src="assets/js/heritage-partage.js?v=4" defer></script>
+<script src="assets/js/heritage-echanges.js?v=6" defer></script>
 <script src="assets/js/plus-famille.js?v=1" defer></script>
 <script src="assets/js/plus-famille-lettre.js?v=1" defer></script>
 <script src="assets/js/plus-famille-relecture.js?v=2" defer></script>
@@ -1831,7 +1831,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-wikidata-autour.js?v=1" defer></script>
 <script src="assets/js/app-imports-plus-core.js?v=2" defer></script>
 <script src="assets/js/heritage-imports-plus.js?v=3" defer></script>
-<script src="assets/js/heritage-gedcom-rapport.js?v=2" defer></script>
+<script src="assets/js/heritage-gedcom-rapport.js?v=3" defer></script>
 <script src="assets/js/heritage-photos-import.js?v=2" defer></script>
 <script src="assets/js/app-apparence.js?v=33" defer></script>
 <script src="assets/js/app-designs.js?v=29" defer></script>
@@ -1842,7 +1842,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-je-veux.js?v=5" defer></script><!-- 🧭 Je veux… : ⌘K, Recherche, Listes, Réglages (le moteur et les écrans se chargent à la première ouverture : app-je-veux-moteur.js, app-je-veux-ui.js) -->
 <script src="assets/js/app-aide-haut.js?v=3" defer></script><!-- ❓ le bouton « ? » en haut à droite : la FAQ et « Je veux faire » dans une seule case -->
 <script src="assets/js/app-a-trier.js?v=4" defer></script>
-<script src="assets/js/heritage-comptes-famille.js?v=4" defer></script>
+<script src="assets/js/heritage-comptes-famille.js?v=5" defer></script>
 <script src="assets/js/app-htr-correction.js?v=2" defer></script>
 <script src="assets/js/app-lignes-alignement.js?v=2" defer></script>
 <script src="assets/js/app-enquete-photo-core.js?v=4" defer></script>

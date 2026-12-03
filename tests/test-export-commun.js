@@ -171,6 +171,32 @@ echo json_encode(['me' => $me]);`], {cwd: root, encoding: 'utf8', env});
             assert.ok(mp4.type === 'video/mp4' && mp4.size > 100 || /MP4/.test(mp4.err || ''), JSON.stringify(mp4)); // sans WebCodecs H.264 : un message clair
             await closeAll();
         });
+        await t('diagramme : ses formats d’image d’abord, puis ceux d’un document, Excel, WebP ; ⚙ titre, diagramme, légende, tableau, notes ; 📤 vers le Traitement de texte', async () => {
+            await p.evaluate(() => { window.LCNDA_EXT.openDiagramEditor(null, {kind: 'parliament'}); });
+            await p.waitForSelector('dialog.h-dg-dlg[open] [data-dg-preview] svg', {timeout: 20000}); await sleep(300);
+            await p.evaluate(() => document.querySelector('dialog.h-dg-dlg[open] [data-dg-expdlg]').click()); await p.waitForSelector(X);
+            const f = await fmts(); assert.deepEqual(f.slice(0, 3), ['png', 'jpg', 'svg'], f.join()); for (const k of ['html', 'md', 'docx', 'epub', 'xlsx', 'webp', 'csv', 'file']) assert.ok(f.includes(k), k + ' : ' + f.join());
+            await p.click(`${X} .ui-export-fmt[data-fmt="md"]`); await p.click(`${X} details.ui-xp summary`);
+            assert.deepEqual(await p.$$eval(`${X} [data-xp-key]:not([hidden])`, l => l.map(x => x.dataset.xpKey)), ['title', 'chart', 'legend', 'table', 'notes']);
+            const md1 = await lastFile('md'); assert.match(md1.text, /\|.*\|/, 'le tableau des données');
+            await p.evaluate(() => document.querySelector('dialog.h-dg-dlg[open] [data-dg-expdlg]').click()); await p.waitForSelector(X);
+            await p.click(`${X} .ui-export-fmt[data-fmt="html"]`); await p.click(`${X} details.ui-xp summary`); await p.uncheck(`${X} [data-xp-on="table"]`);
+            const html = await lastFile('html'); assert.match(html.text, /<svg/); assert.ok(!/<table/.test(html.text), 'tableau décoché');
+            await p.evaluate(() => document.querySelector('dialog.h-dg-dlg[open] [data-dg-expdlg]').click()); await p.waitForSelector(`${X} [data-xp-tool="textdoc"]`);
+            await p.click(`${X} [data-xp-tool="textdoc"]`); await p.waitForSelector('dialog.wp-dlg[open]', {timeout: 20000});
+            await p.evaluate(() => localStorage.removeItem('lcnda-export-choix-diagramme')); await closeAll();
+        });
+        await t('widget (Mes graphiques) : ses formats d’abord, puis ceux d’un document, Excel, WebP ; ⚙ titre, graphique, tableau, notes ; 📤 vers la Présentation', async () => {
+            const key = await p.evaluate(() => window.LCNDA_EXT.importCustomStat({format: 'lcnda-widget', widget: {name: 'Chiffres DURAND', kind: 'numbers', note: 'Note LACOMBE'}}).key);
+            await p.evaluate(async k => { const A = window.LCNDA_APP; await A.setModule('graphiques'); await window.LCNDA_EXT.renderCustomStat(++A.state.workspaceToken, k.replace(/^my:/, '')); }, key); // la page « Mes graphiques » du widget
+            await p.waitForSelector('#workspace [data-cs-export="dialog"]', {timeout: 20000, state: 'attached'}); await sleep(500);
+            await p.evaluate(() => document.querySelector('#workspace [data-cs-export="dialog"]').click()); await p.waitForSelector(X);
+            const f = await fmts(); assert.deepEqual(f.slice(0, 2), ['png', 'jpg'], f.join()); for (const k of ['html', 'md', 'docx', 'xlsx', 'webp']) assert.ok(f.includes(k), k);
+            const md = await lastFile('md', () => p.click(`${X} details.ui-xp summary`)); assert.match(md.text, /Chiffres DURAND/); assert.match(md.text, /Note LACOMBE/);
+            await p.evaluate(() => document.querySelector('#workspace [data-cs-export="dialog"]').click()); await p.waitForSelector(`${X} [data-xp-tool="keynote"]`);
+            await p.click(`${X} [data-xp-tool="keynote"]`); await p.waitForSelector('.kn-dlg[open]', {timeout: 20000});
+            await closeAll();
+        });
         await t('Tableur : ses formats gardés (XLSX, ODS, CSV…) ; 📤 la feuille vers le Traitement de texte', async () => {
             await p.evaluate(() => window.LCNDA_EXT.openRowsInSheet({name: 'Recensement LACOMBE', rows: [['Année', 'Hommes'], ['1850', 12], ['1860', 15]]}));
             await p.waitForSelector('.xl-dlg[open]', {timeout: 20000}); await sleep(300);

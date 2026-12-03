@@ -457,8 +457,20 @@
             if (UI().openPrintDialog) return UI().openPrintDialog({title: title(), icon: '📊', key: 'rapport', photos: false, paper: st.def.layout.paper, orientation: st.def.layout.orientation, html: reportDoc(st.def, st.data, o)});
             toast(T('L’impression n’est pas disponible ici.'), 'error');
         }
+        /** ⤓ Tous les formats : la fenêtre d'export commune (app-fiche-exports.js) : PDF, page web, Word, LibreOffice, RTF, texte, LaTeX, JSON, ePub, CSV, Excel ;
+         *  ⚙ les colonnes, dans l'ordre ; 📤 vers un outil de l'app. Les données sont celles du rapport, déjà filtrées par sa vie privée. */
+        async function exportAll() {
+            if (!await ready() || !UI().openExportDialog) return;
+            const names = cols(), all = [...(st.def.group?.col && !(st.def.columns || []).includes(st.def.group.col) ? [st.def.group.col] : []), ...(st.def.columns || [])].filter(c => c in names);
+            const defOf = sel => (sel.isDefault ? st.def : {...st.def, columns: sel.keys.filter(k => k !== st.def.group?.col || (st.def.columns || []).includes(k))});
+            const colsOf = sel => (sel.isDefault ? names : Object.fromEntries(sel.keys.map(k => [k, names[k]])));
+            return UI().openExportDialog({title: title(), defaultName: title(), quality: false, info: T('Les colonnes choisies, dans l’ordre ; les mêmes lignes que l’aperçu.'), formats: [],
+                content: {key: 'rapport-' + (st.id || 'nouveau'), rows: true, parts: all.map(c => ({key: c, label: String(names[c] || c)})),
+                    get: async sel => { const def = defOf(sel), cs = colsOf(sel), doc = reportDoc(def, st.data, {columns: cs, name: st.name});
+                        return {title: title(), html: (/<body[^>]*>([\s\S]*)<\/body>/i.exec(doc) || [, doc])[1], css: ((/<style>([\s\S]*?)<\/style>/i.exec(doc) || [, ''])[1]).replace(/@page\{[^}]*\}/, ''), rows: reportMatrix(def, st.data, cs)}; }}});
+        }
         async function exportMenu(btn) {
-            const items = [
+            const items = [{icon: '⤓', label: T('Tous les formats… (Word, PDF, Excel, ePub… ; choisir les colonnes, envoyer dans un outil)'), run: () => exportAll()}, '-',
                 {icon: '📄', label: T('CSV (tableur, Excel)'), run: async () => { if (await ready()) download(reportCsv(st.def, st.data, {columns: cols(), csvSafe: A().csvSafe}), `${slug(title())}.csv`, 'text/csv'); }},
                 {icon: '🌐', label: T('Page HTML'), help: T('les noms restent des liens vers les fiches'), run: async () => { if (await ready()) download(reportDoc(st.def, st.data, {columns: cols(), name: st.name, appUrl: appUrl()}), `${slug(title())}.html`, 'text/html'); }},
                 ...(ext.openRowsInSheet ? [{icon: '🧾', label: T('Ouvrir dans le tableur'), run: async () => { if (await ready()) ext.openRowsInSheet({name: title(), rows: reportMatrix(st.def, st.data, cols())}); }}] : []),
