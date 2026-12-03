@@ -280,7 +280,7 @@
         return `<div class="h-lay" data-lay>
             <h4>🗂 ${esc(i18n('Couches'))} <small class="muted">(${n}/${MAX})</small></h4>
             <p class="ui-hint">${esc(i18n('Chaque couche est une carte entière. La couche du haut de la liste est dessinée par-dessus. Toutes partagent le même cadrage, la même projection et le même fond (onglets Réglages et ⚙️ Personnaliser).'))}</p>
-            ${n ? `<ol class="h-lay-list" data-lay-list>${list}</ol>` : `<p class="muted">${esc(i18n('Aucune couche pour l’instant.'))}</p>`}
+            ${n ? `<ol class="h-lay-list" data-lay-list>${list}</ol>` : `${window.LCNDA_APP.empty(i18n('Aucune couche pour l’instant.'))}`}
             ${ro ? '' : `<div class="h-lay-add"><button type="button" class="button small" data-lay-add="gallery"${n >= MAX ? ' disabled' : ''}>＋ ${esc(i18n('Ajouter une couche'))}</button><button type="button" class="button small secondary" data-lay-add="saved"${n >= MAX ? ' disabled' : ''}>＋ ${esc(i18n('Une de mes cartes'))}</button></div><div data-lay-pick></div>`}
             ${n >= MAX ? `<p class="ui-hint">${esc(i18n('12 couches au plus : une carte se lit mal au-delà.'))}</p>` : ''}
         </div>`;

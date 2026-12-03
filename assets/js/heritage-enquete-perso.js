@@ -8,7 +8,7 @@
  *  5-6. Documents disponibles : une adresse devient « ↗ Nom du site » (sans utm_*, fbclid… ; l'adresse complète en bulle),
  *     un état par document (à consulter, consulté, commandé, reçu, rien trouvé), filtres par état, « → piste », « → source » ;
  *  7. Ce que je sais : **gras**, *italique*, listes, liens, @personnes et @lieux de la base ;
- *  8. les cotes d'archives (« 3 E 123 », « GR 2 C 14 »…) : la source de la base qui la porte, sinon « 🔎 Chercher cette cote » ;
+ *  8. les cotes d'archives (« 3 E 123 », « GR 2 C 14 »…) : la source de la base qui la porte, sinon « 🔍 Chercher cette cote » ;
  *  9. les états des pistes à soi (nom, couleur, icône) : la vue « Colonnes » les suit ;
  * 10. les champs en plus d'une piste (dépôt, cote, coût, demandée le, réponse attendue le → un rappel, lieu) ;
  * 11. le journal en frise, sur une carte (fonds hors ligne), en tableau ; des filtres gardés ;
@@ -335,7 +335,7 @@
     /* ═════════ les vues du journal : frise, carte, tableau ═════════ */
     const prefs = () => obj(lsGet(PREFS, {}));
     const setPref = (k, v) => lsSet(PREFS, {...prefs(), [k]: v});
-    const itemDate = (e, it) => fieldsOf(e, it.id).asked || String(it.created_at || '').slice(0, 10);
+    const itemDate = (e, it) => fieldsOf(e, it.id).asked || String(it.created_at || ''); // « 2026-10-18 12:00:00 » se trie comme son jour ; frDate n'en montre que le jour
     const stChip = (e, it) => { const s = statusOf(e, it); return `<span class="enq-stchip"${s?.color ? ` style="--enq-kc:${esc(s.color)}"` : ''}>${s?.icon ? esc(s.icon) + ' ' : ''}${esc(T(s?.name || ''))}</span>`; };
     function filtered(e, items) {
         const f = cur.filter || {}, q = String(f.q || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -757,7 +757,7 @@
                 <p><b>📷 ${esc(inq.title || T('Enquête photo'))}</b> <span class="ui-badge${inq.status === 'done' ? ' is-green' : ''}">${esc(inq.status === 'done' ? T('terminée') : T('en cours'))}</span></p>
                 <dl class="enq-kv"><dt>${esc(T('Date estimée'))}</dt><dd>${c.date?.text ? `${esc(c.date.text)}${c.date.certainty && CERT_EP[c.date.certainty] ? ` <span class="ui-badge is-${CERT_EP[c.date.certainty][1]}">${esc(T(CERT_EP[c.date.certainty][0]))}</span>` : ''}` : `<span class="muted">${esc(T('pas encore'))}</span>`}</dd>
                 ${c.place?.name ? `<dt>${esc(T('Lieu'))}</dt><dd>📍 ${esc(c.place.name)}</dd>` : ''}<dt>${esc(T('Personnes'))}</dt><dd>${people.length ? people.map(esc).join(' · ') : `<span class="muted">${esc(T('personne d’identifié'))}</span>`}</dd></dl>
-                <h4 class="enq-bx-sub">${esc(T('Indices ({n})', {n: (inq.clues || []).length}))}</h4>${clues.length ? `<ul class="enq-xlist">${clues.map(x => `<li>${esc(x.num ? x.num + '. ' : '')}${esc(x.text)} ${CERT_EP[x.certainty] ? `<span class="ui-badge is-${CERT_EP[x.certainty][1]}">${esc(T(CERT_EP[x.certainty][0]))}</span>` : ''}</li>`).join('')}</ul>` : `<p class="muted">${esc(T('Aucun indice pour l’instant.'))}</p>`}
+                <h4 class="enq-bx-sub">${esc(T('Indices ({n})', {n: (inq.clues || []).length}))}</h4>${clues.length ? `<ul class="enq-xlist">${clues.map(x => `<li>${esc(x.num ? x.num + '. ' : '')}${esc(x.text)} ${CERT_EP[x.certainty] ? `<span class="ui-badge is-${CERT_EP[x.certainty][1]}">${esc(T(CERT_EP[x.certainty][0]))}</span>` : ''}</li>`).join('')}</ul>` : `${window.LCNDA_APP.empty(T('Aucun indice pour l’instant.'))}`}
                 ${o.plain ? '' : `<p class="enq-ep-acts"><button type="button" class="button small" data-enq-ep-open="${Number(inq.id)}">↗ ${esc(T('Ouvrir'))}</button>${o.ro ? '' : `<button type="button" class="button small secondary" data-enq-ep-detach="${esc(b.id)}">⛓ ${esc(T('Détacher'))}</button>`}</p>`}</div></div>`;
         }
         if (b.inquiry && q?.error) return emptyLine('⚠️', q.error) + (o.ro ? '' : `<p><button type="button" class="button small secondary" data-enq-ep-detach="${esc(b.id)}">⛓ ${esc(T('Détacher'))}</button></p>`);
@@ -1248,7 +1248,7 @@
         head.setAttribute('data-ph-off', '');
     }
     /** ⚙️ « Boutons du haut » : la liste de la fiche (app-apparence.js, ext.headButtonsList) — Bouton / Dans ⋯ / Caché, ⠿ ou Alt + ↑ / ↓ ;
-     *  chaque changement se voit tout de suite et se défait avec ↶ ; « ↺ Comme au départ » */
+     *  chaque changement se voit tout de suite et se défait avec ↶ ; « ↺ Remettre comme au départ » */
     function headRowHtml(e, k, i) {
         const h = HEAD.find(x => x[0] === k); if (!h) return '';
         const st = e.head.st[k], no = h[5] || [], nm = T(h[2]), note = k === 'more' ? T('Toujours là tant qu’il reste une action dedans.') : k.startsWith('m:') ? T('Action du menu ⋯') : '';
@@ -1258,7 +1258,7 @@
     const readHead = list => { const rows = [...list.querySelectorAll('.order-row[data-order-key]')]; return {order: rows.map(r => r.dataset.orderKey), st: Object.fromEntries(rows.map(r => [r.dataset.orderKey, r.querySelector('[data-hh-st].is-active')?.dataset.hhSt || 'button']))}; };
     function openButtonsDialog() {
         const dlg = dialog('enq-btn-dlg', T('PAGE DE L’ENQUÊTE'), `🔘 ${T('Boutons du haut')}`, `<div class="lc-hh-dlg order-editor"><p class="muted">${esc(T('Pour chaque bouton et chaque action du menu ⋯ : « Bouton » (dans la rangée du haut), « Dans ⋯ » (dans le menu ⋯) ou « Caché » (nulle part). Glisse ⠿, ou Alt + ↑ / ↓, pour l’ordre : il vaut aussi dans le menu ⋯.'))}</p>
-            <div class="lc-hh-dlg-foot"><button type="button" class="button small secondary" data-enq-head-reset>${esc(T('↺ Comme au départ'))}</button></div>
+            <div class="lc-hh-dlg-foot"><button type="button" class="button small secondary" data-enq-head-reset>${esc(T('↺ Remettre comme au départ'))}</button></div>
             <div class="order-list block-order-list lc-hh-order" data-enq-head-list></div></div>`, {okLabel: T('Fermer'), withDefault: true});
         const list = dlg.querySelector('[data-enq-head-list]');
         const draw = () => { list.innerHTML = E().head.order.map((k, i) => headRowHtml(E(), k, i)).join(''); };

@@ -109,6 +109,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         const ctx = await browser.newContext({viewport: {width: 1440, height: 900}});
         await ctx.route(/^https:\/\/((upload|thumb|commons)\.wikimedia\.org|[a-z]\.tile\.openstreetmap\.(org|fr)|tile\.openstreetmap\.org)\//, r => r.abort()); // pas d'Internet dans l'essai
         const p = await ctx.newPage();
+        await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
         p.on('pageerror', e => errs.push(e.message));
         await p.goto(base); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP?.defaultPersonBlocks, null, {timeout: 30000});
         // index.php ne charge pas encore heritage-fiche-edifice.js : on l'ajoute (comme le feront les balises), et ce dont il se sert
@@ -118,6 +119,8 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         }
         await p.waitForFunction(() => !!window.LCNDA_EXT?.ficheEdifice && !!window.LCNDA_EXT?.lot8MondeVillage && !!window.LCNDA_EXT?.chateauxTerritoires);
         const api = (a, q = {}) => p.evaluate(([a, q]) => window.LCNDA_APP.api(a, q), [a, q]);
+        // « ▸ Proposés » : l'app se souvient d'une section ouverte (app-ui.js) ; on l'ouvre si elle est fermée, et elle doit l'être ensuite
+        const openPeople = async () => { const sel = 'dialog.fe-dlg [data-fe-x="people"] > details'; await p.waitForSelector(sel, {state: 'attached'}); if (!await p.$eval(sel, d => d.open)) await p.click(sel + ' > summary'); await p.waitForFunction(s => document.querySelector(s)?.open === true, sel, {timeout: 5000}); };
         const toastUndo = async () => { await p.locator('button:has-text("↶ Annuler")').last().click({timeout: 5000}); await sleep(600); };
         const placeHtml = id => p.evaluate(async id => {
             const pl = id === 1 ? {id: 1, name: 'Clergoux', insee: '19056', lat: 45.2735, lon: 1.9591} : {id: 2, name: 'Aubazines', insee: '19013', lat: 45.1867, lon: 1.6871};
@@ -150,7 +153,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.waitForSelector('dialog.fe-dlg[open] [data-fe-x="people"] [data-fe-pkeep]', {state: 'attached', timeout: 15000});
             const sug = await p.textContent('dialog.fe-dlg [data-fe-x="people"]');
             assert.match(sug, /propriétaire/); assert.match(sug, /Wikidata \(P127\)/);
-            await p.click('dialog.fe-dlg [data-fe-x="people"] summary');
+            await openPeople();
             await p.click('dialog.fe-dlg [data-fe-pkeep="0"]');
             await p.waitForSelector('dialog.fe-dlg [data-fe-prow]', {timeout: 10000});
             const g = await api('ed_get', {id: sedId});
@@ -177,7 +180,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             assert.match(txt, /fonts baptismaux/); assert.match(txt, /Les fonts baptismaux sont protégés ; 1 baptême/); assert.match(txt, /données d’essai, inventées/);
             assert.match(txt, /Monument historique : classé MH \(essai\)/); assert.match(txt, /l’historique Mérimée/);
             assert.match(await p.textContent('dialog.fe-dlg [data-fe-x="people"]'), /Antoine LACOMBE[\s\S]*dans ton arbre : « moine »/);
-            await p.click('dialog.fe-dlg [data-fe-x="people"] summary');
+            await openPeople();
             const i = await p.evaluate(() => document.querySelector('dialog.fe-dlg [data-fe-x="people"]').__sug.findIndex(x => x.person_id === 3));
             await p.click(`dialog.fe-dlg [data-fe-pkeep="${i}"]`);
             await p.waitForFunction(() => document.querySelector('dialog.fe-dlg [data-fe-prow] [data-fe-pid="3"]'), null, {timeout: 10000});

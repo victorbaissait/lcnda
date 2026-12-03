@@ -145,6 +145,7 @@ console.log(`  ✓ serveur : ${n} vérifications`);
         const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
         await ctx.route(/^https:\/\//, rt => rt.abort());
         const page = await ctx.newPage(); const errors = watch(page);
+        await page.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
         await page.goto(base); await ready(page);
         const api = (action, body, get = false) => page.evaluate(async ({ action, body, get }) => { try { const r = get ? await window.LCNDA_APP.api(action, body || {}) : await window.LCNDA_APP.api(action, {}, { method: 'POST', body }); return { ok: true, r }; } catch (e) { return { ok: false, e: e.message }; } }, { action, body, get });
         const houseId = (await api('houses', {}, true)).r.items.find(h => h.name === 'Maison du Bourg').id;
@@ -239,6 +240,7 @@ console.log(`  ✓ serveur : ${n} vérifications`);
             await c2.route(/^https:\/\//, rt => rt.abort());
             if (dark) await c2.addInitScript(() => { try { const d = JSON.parse(localStorage.getItem('genealogie-design') || '{}'); d.preset = 'dark'; localStorage.setItem('genealogie-design', JSON.stringify(d)); } catch (_) {} });
             const p2 = await c2.newPage(); const errs2 = watch(p2);
+            await p2.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
             await p2.goto(base); await ready(p2);
             if (dark) ok(await p2.evaluate(() => document.documentElement.dataset.theme === 'dark'), 'thème sombre posé');
             const tag = `${w}${dark ? '-sombre' : ''}`;

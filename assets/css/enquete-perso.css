@@ -156,7 +156,7 @@
 [data-enq-off~="chrono"] [data-enq-chrono] { display: none !important; }
 
 /* ── les fenêtres ── */
-.enq-perso-dlg { width: min(640px, calc(100vw - 24px)); }
+.enq-perso-dlg { width: var(--modal-m); }
 .enq-perso-dlg .enq-dlg-body { padding: 0 1.4rem; display: grid; gap: 10px; max-height: 62vh; overflow: auto; }
 .enq-perso-dlg .enq-dlg-def { padding: 8px 1.4rem 0; }
 .enq-perso-dlg h3 { margin: 6px 0 2px; font-size: 14px; }
@@ -381,4 +381,4 @@ article.enq-pc { border: 1px solid var(--line-color); padding: 8px 10px; margin:
 .lc-cote-field { display: inline-block; margin: 4px 0 0 6px; }
 .lc-cote-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
 .lc-cote-strip:empty { display: none; }
-.enq-perso-dlg.enq-btn-dlg { width: min(760px, calc(100vw - 24px)); }
+.enq-perso-dlg.enq-btn-dlg { width: var(--modal-m); }

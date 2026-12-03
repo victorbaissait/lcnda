@@ -241,6 +241,7 @@
         const body = dlg.querySelector('[data-fe-body]');
         body.innerHTML = sheetHtml(D);
         body.dataset.feSite = String(s.id);
+        body.__feGen = (body.__feGen || 0) + 1; // une fiche redessinée (refresh) : le remplissage d'avant ne doit plus écrire dedans
         fillExtras(body, D).catch(report);
         return g;
     }
@@ -297,10 +298,11 @@
     /* ── ce qui vient d'ailleurs (Wikidata, Mérimée, territoires), rempli après coup ── */
     async function fillExtras(body, D) {
         const s = D.site, g = GROUPS[s.group] || GROUPS.church;
-        const slot = k => (body.isConnected ? body.querySelector(`[data-fe-x="${k}"]`) : null);
+        const gen = body.__feGen, live = () => body.isConnected && body.__feGen === gen;
+        const slot = k => (live() ? body.querySelector(`[data-fe-x="${k}"]`) : null);
         const [ci, wi, pat, lords] = await Promise.all([s.group === 'castle' ? castleItem(s) : null, s.group !== 'castle' ? worshipItem(s) : null,
             patrimoine({id: s.place_id, insee: s.insee}), s.group === 'castle' && s.insee ? lordsOf(s.insee) : []]);
-        if (!body.isConnected || current?.site?.id !== s.id) return;
+        if (!live() || current?.site?.id !== s.id) return;
         /* 📜 l'histoire : dates de Wikidata, notice Mérimée, territoire de l'époque */
         const hist = [];
         const c = ci?.c;
@@ -497,7 +499,7 @@
         box.innerHTML = `<p>${esc(T('L’adresse de cet acte : « {a} ». À quelle fiche le relier ?', {a: info.address || ''}))}</p>
             ${list.length ? `<ul class="fe-l">${list.map(x => `<li><button type="button" class="button small secondary" data-fe-pick="${x.id}">${iconOf(x.kind)} ${esc(x.name)}</button> <small class="muted">${esc(x.place_name || x.commune || '')}</small></li>`).join('')}</ul>` : ''}
             <p><button type="button" class="button small" data-fe-new='${esc(JSON.stringify(pre))}'>${esc(T('＋ Nouvelle fiche « {n} »', {n: pre.name || kindLabel(kind)}))}</button> <button type="button" class="button small secondary" data-fe-x-close>${esc(T('Annuler'))}</button></p>`;
-        const host = btn.closest('.fe-evline'); host.querySelector('.fe-relink')?.remove(); host.appendChild(box);
+        const host = btn.closest('.fe-evline'); host.querySelector(':scope > .fe-relink')?.remove(); host.appendChild(box); // le bouton (fe-relink-btn) reste : « Annuler » ferme seulement le cadre
         box.addEventListener('click', async e => {
             if (e.target.closest('[data-fe-x-close]')) return box.remove();
             const p = e.target.closest('[data-fe-pick]'); if (p) { box.remove(); try { await linkEvents([eventId], Number(p.dataset.fePick)); } catch (x) { toastErr(x); } }
@@ -598,10 +600,11 @@
         if (!id) return;
         const D = await personData(id); if (!D) return;
         if (on('events')) document.querySelectorAll('#workspace .event-row[data-event-id]').forEach(row => {
+            const keep = row.querySelector('.fe-evline > .fe-relink'); // le cadre « Relier à une fiche ? » ouvert reste ouvert si la ligne est redessinée
             row.querySelectorAll('.fe-evline').forEach(x => x.remove());
             const eid = row.dataset.eventId, l = D.events?.[eid], content = row.querySelector('.event-content'); if (!content) return;
             if (l) content.insertAdjacentHTML('beforeend', `<p class="fe-evline">${iconOf(l.kind)} <button type="button" class="link-button fe-who" data-fe-open="${l.site_id}">${esc(l.name)}</button>${l.people.map(p => ` · ${esc(p.role)} ${personBtn(p.person_id, p.name)}`).join('')}</p>`);
-            else { const u = (D.unlinked || []).find(x => String(x.event_id) === eid); if (u && !kiosk()) { row.__feUnlinked = u; content.insertAdjacentHTML('beforeend', `<p class="fe-evline"><button type="button" class="link-button fe-relink" data-fe-relink="${u.event_id}">${esc(T('🔗 Relier à une fiche ?'))}</button></p>`); } }
+            else { const u = (D.unlinked || []).find(x => String(x.event_id) === eid); if (u && !kiosk()) { row.__feUnlinked = u; content.insertAdjacentHTML('beforeend', `<p class="fe-evline"><button type="button" class="link-button fe-relink-btn" data-fe-relink="${u.event_id}">${esc(T('🔗 Relier à une fiche ?'))}</button></p>`); if (keep) content.lastElementChild.appendChild(keep); } }
         });
         document.querySelectorAll(`#workspace [data-fe-person="${id}"]`).forEach(h => { const n = rolesInto(h, D.roles || []); const card = h.closest('section.card'); if (card) card.hidden = !n; });
     }

@@ -10,11 +10,11 @@
  *     églises, bâtiments, outils, maison, timbres) ; 🛡 blasons : deux repères sûrs.
  *  2. Dans la galerie ouverte depuis l'enquête : une image → « ＋ Indice » (galeries.clueOf : « Supposé », pas avant / période, licence,
  *     ↗ la page source), comme « ＋ Indice » des guides.
- *  3. « 🔎 Chercher dans mes données » (openSearch) : une seule case ; cherche dans toutes les galeries installées (lues dans un fil à
+ *  3. « 🔍 Chercher dans mes données » (openSearch) : une seule case ; cherche dans toutes les galeries installées (lues dans un fil à
  *     part par la galerie ; le tri se fait par paquets, la page reste libre), les guides, et quelques listes de 📊 Données (DATA_LISTS :
  *     repères, tenues, châteaux, gares, patrimoine protégé, monuments aux morts — celles qui sont là et installées). Résultats par
  *     famille, avec vignette et « ＋ Indice » ; les packs pas installés qui iraient avec la recherche : « pas installé : 📦 Installer ».
- *  4. Chaque question guidée (QUESTIONS) : une rangée « 🖼 Mes images » avec les galeries qui vont avec et « 🔎 Chercher dans mes données ».
+ *  4. Chaque question guidée (QUESTIONS) : une rangée « 🖼 Mes images » avec les galeries qui vont avec et « 🔍 Chercher dans mes données ».
  * Tout est lu sur cet ordinateur : rien ne part sur Internet. Consultation (kiosque, invité du réseau) : on regarde, rien ne s'écrit ni ne s'installe.
  * window.LCNDA_EXT.enquetePhotoDonnees = {openSearch, search, sectionHtml, GUIDE_FAMS, STEP_FAMS, DATA_LISTS, NEW_GUIDES, install}
  * Essai : tests/test-enquete-photo-donnees.js.
@@ -185,7 +185,7 @@
         return `<h3 class="epd-h">🖼 ${esc(T('Mes images téléchargées'))}</h3>
             <ul class="epd-list">${rows.join('')}${more}</ul>
             ${kiosk() ? `<p class="muted epd-ro"><small>${esc(T('Mode consultation : rien ne s’installe.'))}</small></p>` : ''}
-            <p class="epd-foot"><button type="button" class="link-button" data-epd-search>🔎 ${esc(T('Chercher dans mes données'))}</button> <small class="muted">${esc(T('Les images restent sur cet ordinateur : rien de ta photo ni de ton enquête ne part sur Internet.'))}</small></p>`;
+            <p class="epd-foot"><button type="button" class="link-button" data-epd-search>🔍 ${esc(T('Chercher dans mes données'))}</button> <small class="muted">${esc(T('Les images restent sur cet ordinateur : rien de ta photo ni de ton enquête ne part sur Internet.'))}</small></p>`;
     }
     async function fillSection(box) {
         const fams = String(box.dataset.epdFams || '').split(',').filter(Boolean), my = (box._epdSeq = (box._epdSeq || 0) + 1);
@@ -257,7 +257,7 @@
     function stepRow(k) {
         if (!(k in STEP_FAMS)) return '';
         const fams = STEP_FAMS[k].filter(f => famOf(f));
-        return `<div class="ep-row epd-qrow" data-epd-step="${esc(k)}"><span class="pk-lab">🖼 ${esc(T('Mes images'))}</span>${fams.map(f => `<button type="button" class="button small secondary" data-epd-gal="${esc(f)}">${esc(famOf(f).icon)} ${esc(T(famOf(f).title))}</button>`).join('')}<button type="button" class="button small secondary" data-epd-qsearch>🔎 ${esc(T('Chercher dans mes données'))}</button></div>`;
+        return `<div class="ep-row epd-qrow" data-epd-step="${esc(k)}"><span class="pk-lab">🖼 ${esc(T('Mes images'))}</span>${fams.map(f => `<button type="button" class="button small secondary" data-epd-gal="${esc(f)}">${esc(famOf(f).icon)} ${esc(T(famOf(f).title))}</button>`).join('')}<button type="button" class="button small secondary" data-epd-qsearch>🔍 ${esc(T('Chercher dans mes données'))}</button></div>`;
     }
     document.addEventListener('click', e => {
         const t = e.target; if (!t.closest?.('.ep-dlg [data-epd-step]')) return;
@@ -265,7 +265,7 @@
         if (t.closest('[data-epd-qsearch]')) openSearch(curApi());
     });
 
-    /* ═════ 🔎 Chercher dans mes données ═════ */
+    /* ═════ 🔍 Chercher dans mes données ═════ */
     const hayCache = new WeakMap();
     const hayOf = (k, r) => { let h = hayCache.get(r); if (h == null) { const fam = famOf(k); h = fold([r.name, r.place, r.desc, r.cont, G()?.period?.(r), fam?.cats?.[r.cat] ? T(fam.cats[r.cat]) : '', r.cc ? G()?.countryName?.(r.cc) : ''].filter(Boolean).join(' ')); hayCache.set(r, h); } return h; };
     const wordsOf = q => fold(q).split(/[\s,;]+/).filter(w => w.length >= 2);
@@ -354,9 +354,9 @@
     function openSearch(api = curApi(), q0 = '') {
         const w = canWrite(api);
         let seq = 0, res = null, timer = 0;
-        const dg = ext.openDialog?.({eyebrow: T('🔎 ENQUÊTE PHOTO'), title: T('🔎 Chercher dans mes données'), submitLabel: T('Fermer'), wide: true, onSubmit: () => true,
+        const dg = ext.openDialog?.({eyebrow: T('🔎 ENQUÊTE PHOTO'), title: T('🔍 Chercher dans mes données'), submitLabel: T('Fermer'), wide: true, onSubmit: () => true,
             body: `<div class="epd-search" data-epd-root>
-                <form class="epd-bar" data-epd-form role="search"><input type="search" data-epd-q value="${esc(q0)}" placeholder="${esc(T('Une voiture, un uniforme, un clocher, une année…'))}" aria-label="${esc(T('Chercher dans mes données'))}"><button type="submit" class="button small" data-epd-go>🔎 ${esc(T('Chercher'))}</button></form>
+                <form class="epd-bar" data-epd-form role="search"><input type="search" data-epd-q value="${esc(q0)}" placeholder="${esc(T('Une voiture, un uniforme, un clocher, une année…'))}" aria-label="${esc(T('Chercher dans mes données'))}"><button type="submit" class="button small" data-epd-go>🔍 ${esc(T('Chercher'))}</button></form>
                 <p class="ui-hint">${esc(T('Je cherche dans les galeries installées, les guides et les listes de 📊 Données, sur cet ordinateur. Rien ne part sur Internet.'))}</p>
                 ${w ? '' : `<p class="muted"><small>${esc(T('Mode consultation : on regarde, rien ne s’ajoute à l’enquête.'))}</small></p>`}
                 <p class="muted epd-status" data-epd-status aria-live="polite"></p>

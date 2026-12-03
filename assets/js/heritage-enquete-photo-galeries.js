@@ -31,7 +31,7 @@
  * window.LCNDA_EXT.enquetePhotoGalleries = {open(famille, {filter, step, api}) | open(famille, api, {filter}), openHub(api), families (les clés), FAMILIES, ALIASES, tone, renderCanvas, load, packOf,
  *   packsOf (tous les packs d'une galerie), FLAG_PACKS, VEHICLE_PACKS, morePacks() (tous les packs en plus), morePacksHtml (les offres des packs en plus),
  *   MODE_LABEL, ensureFilters, imgStyle, period, countryName, openVersions(clé | ligne, {api, mode, close}), commonsPage} — les mêmes images en 📋 Listes / 📊 Données : app-listes-galeries.js
- *   clueOf(famille, ligne, api) (l'indice d'une image : aussi pour 🔎 Chercher dans mes données) ; filter.pack : un seul pack (« tv-vehicles_cars ») ; filter.pick : l’id d’une image, montrée agrandie à l’ouverture.
+ *   clueOf(famille, ligne, api) (l'indice d'une image : aussi pour 🔍 Chercher dans mes données) ; filter.pack : un seul pack (« tv-vehicles_cars ») ; filter.pick : l’id d’une image, montrée agrandie à l’ouverture.
  *   familles : flags, decorations, processes, vehicles, coiffes, uniforms, churches, buildings, tools, household, signs, stamps, arms ;
  *   filter : la clé d'un groupe d'étape (« voitures ») ou {cat: 'historique', q: 'France', country: 'fr'} ; open('drapeaux', …) marche aussi (ALIASES).
  * Essai : tests/test-galeries.js.
@@ -429,7 +429,7 @@
     }
 
     /** l'indice tiré d'une image d'une galerie (« Supposé », pas avant / pas après quand les dates sont connues, la licence et la page source) :
-     *  le même pour « ＋ Indice » de la galerie et pour 🔎 Chercher dans mes données (heritage-enquete-photo-donnees.js) */
+     *  le même pour « ＋ Indice » de la galerie et pour 🔍 Chercher dans mes données (heritage-enquete-photo-donnees.js) */
     function clueOf(key, r, api = null) {
         const fam = FAMILIES[keyOf(key)] || F('🖼', '', {}), p = period(r);
         const text = T(fam.clue, {n: r.name}) + (p ? (fam.useTo ? `, ${T('en usage {p}', {p})}` : ` (${p})`) : '');

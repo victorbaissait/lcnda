@@ -1,5 +1,5 @@
 /* 📁 Documents → « Importer un dossier (avec ses sous-dossiers) » (assets/js/app-import-dossier.js) ; 📚 « ＋ Nouveau recueil » */
-dialog.modal.idos { width: min(720px, calc(100vw - 32px)); }
+dialog.modal.idos { width: var(--modal-m); }
 .idos-body { display: grid; gap: 10px; }
 .idos-rules { margin: 0; padding-left: 1.2em; color: var(--muted); }
 .idos-sum { margin: 0; }

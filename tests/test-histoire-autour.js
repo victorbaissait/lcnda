@@ -173,6 +173,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
     const errs = [];
     try {
         const p = await (await browser.newContext({viewport: {width: 1440, height: 900}})).newPage();
+        await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
         p.on('pageerror', e => errs.push(e.message));
         await p.goto(base); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP?.defaultPersonBlocks, null, {timeout: 30000});
         // index.php ne charge pas encore heritage-histoire-autour.js : on l'ajoute (comme le feront les balises)
@@ -193,7 +194,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.evaluate(() => { const A = window.LCNDA_APP; A.state.currentPersonId = 1; A.setModule('personnes'); });
             await p.waitForSelector('[data-ha-person="1"] .ha-row', {timeout: 30000});
             const txt = await p.textContent('[data-ha-person="1"]');
-            assert.match(txt, /(Le|En) [^,]+, bataille [^.]+ à \d+(,\d)? km de Gorze\. Il avait \d+ ans\./); assert.match(txt, /Source : Wikidata/);
+            assert.match(txt, /(Le|En) [^,]+, bataille [^.]+ à \d+(,\d)? km de Gorze\. Il avait \d+ ans\./); assert.match(txt, /Source : ↗ Wikidata/);
             assert.match(txt, /16 août 1870 : bataille de Mars-la-Tour, à 11 km de Gorze \(Pierre a 8 ans\)/);
             assert.match(txt, /Une guerre est passée près de chez lui : [^—]+\(\d{4}(–\d{4})?\) — (\d+ batailles ou sièges|une bataille ou un siège) à moins de 50 km/);
             assert.match(txt, /Guerre franco-allemande de 1870 \(1870–1871\) — \d+ batailles ou sièges à moins de 50 km \(Pierre a 8 ans\)/i);
@@ -245,7 +246,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             });
             assert.strictEqual(r.label, 'Guerres'); assert.ok(r.n > 1500);
             assert.deepStrictEqual([r.w.start, r.w.end], [1870, 1871]); assert.ok(r.w.battles >= 10); assert.match(r.w.url, /fr\.wikipedia\.org/); assert.ok(r.w.geo && r.w.geo[0] > 40 && r.w.geo[0] < 55);
-            assert.match(r.card, /Mars-la-Tour/); assert.match(r.card, /\d+ batailles et sièges placés/); assert.match(r.card, /Source : Wikidata/); assert.ok(r.links > 5);
+            assert.match(r.card, /Mars-la-Tour/); assert.match(r.card, /\d+ batailles et sièges placés/); assert.match(r.card, /Source : ↗ Wikidata/); assert.ok(r.links > 5);
         });
 
         await t('Réglages → 🧭 Histoire autour : éteindre « Batailles » le retire de la fiche (↶ le remet)', async () => {
