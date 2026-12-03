@@ -422,7 +422,8 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
         for (const m of G.VEHICLE_PACKS) { assert.ok(gp.includes(`'${m.id}': '`), `nom de ${m.id}`); assert.match(gp, new RegExp(`'${m.id}': \\d`), `taille de ${m.id}`); }
         const GP = require('../scripts/grands-packs.js');
         for (const m of G.VEHICLE_PACKS) assert.equal(GP.isBig('v', `${m.id}.json.gz`, 10), true, m.id);
-        assert.match(fs.readFileSync(path.join(appRoot, 'lib/grands_packs_route.php'), 'utf8'), /GP_ID_RE = '\/\^t\[klv\]-\[a-z\]\+\(_\[a-z\]\{2,8\}\)\{0,2\}\$\/'/, 'le même motif côté serveur');
+        assert.match(fs.readFileSync(path.join(appRoot, 'lib/grands_packs_route.php'), 'utf8'), /GP_ID_RE = '\/\^t\[klvw\]-\[a-z\]\+\(_\[a-z\]\{2,8\}\)\{0,2\}\$\/'/, 'le même motif côté serveur');
+        assert.ok(gp.includes('const ID_RE = /^t[klvw]-[a-z]+(_[a-z]{2,8}){0,2}$/;'), 'le même motif côté app'); // lot W : 🏘 les communes du monde (tw-communes_de)
     });
     t('les packs du lot V ne sont jamais livrés : scripts/grands-packs.js les range tous dans la version ; les drapeaux des pays sont livrés (MIT, LICENSE lue)', () => {
         const GP = require('../scripts/grands-packs.js');

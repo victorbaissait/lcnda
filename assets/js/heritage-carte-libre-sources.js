@@ -381,11 +381,11 @@
     const ext = root.LCNDA_EXT = root.LCNDA_EXT || {};
     const A = () => root.LCNDA_APP || {};
     const kiosk = () => !!(root.document?.body?.classList.contains('is-kiosk') || root.document?.body?.classList.contains('ms-on'));
-    const readJson = url => fetch(url, {credentials: 'same-origin'}).then(r => { if (!r.ok) throw new Error(T('Fichier introuvable : {f}', {f: url.split('?')[0]})); return r.json(); });
+    const fetchJson = url => fetch(url, {credentials: 'same-origin'}).then(r => { if (!r.ok) throw new Error(T('Fichier introuvable : {f}', {f: url.split('?')[0]})); return r.json(); });
     const defs = makeSources({
         api: (action, params) => A().api(action, params),
         kiosk,
-        loadArr: () => readJson('assets/data/geo/fr-arrondissements-plm.json?v=1'),
+        loadArr: () => fetchJson('assets/data/geo/fr-arrondissements-plm.json?v=1'),
         loadParis: () => (BR()?.load ? BR().load('paris').then(P => (BR().prepareParis ? BR().prepareParis(P) : P)).catch(() => null) : Promise.resolve(null)),
         tileUrl: (bg, z, x, y) => (A().mapTileUrl ? A().mapTileUrl(bg, z, x, y) : ''),
     });

@@ -1851,12 +1851,12 @@
             }), onSubmit: () => {}});
     }
     /* ═════ 📤 Recevoir ce qu'un autre outil envoie (heritage-envoyer.js → « 🌐 Sur une page de mon site… ») ═════ */
-    const RECEIVE_BLOCK = {image: 'image', video: 'video', audio: 'audio', text: 'document', svg: 'drawing'};
-    const RECEIVE_WHAT = {image: 'L’image', video: 'La vidéo', audio: 'Le son', text: 'Le texte', svg: 'Le dessin'};
+    const RECEIVE_BLOCK = {image: 'image', video: 'video', audio: 'audio', text: 'document', svg: 'drawing', diagram: 'diagram'}; // diagram : 🖌 une Carte à dessiner qui reste liée (heritage-carte-libre-export.js)
+    const RECEIVE_WHAT = {image: 'L’image', video: 'La vidéo', audio: 'Le son', text: 'Le texte', svg: 'Le dessin', diagram: 'La carte'};
     /** un petit menu qui rend la valeur choisie (rien si on le ferme) */
     const menuPick = (anchor, title, items) => new Promise(res => { const U = UI(); if (!U?.menuAt) { res(items.find(x => x !== '-')?.value); return; } U.menuAt(anchor || document.body, items.map(it => (it === '-' ? it : {...it, run: () => res(it.value)})), {title}); });
     /**
-     * ext.siteReceive({type: 'image'|'video'|'audio'|'text'|'svg', media, html, svg, name}, {anchor}) : demande quel site (ou un
+     * ext.siteReceive({type: 'image'|'video'|'audio'|'text'|'svg'|'diagram', media, html, svg, diagram: {id, name}, name}, {anchor}) : demande quel site (ou un
      * nouveau) puis quelle page (ou une nouvelle), pose le bon bloc à la fin de la page (avant le pied de page), enregistre, ouvre
      * le site sur cette page ; « ↶ Annuler » remet la page (et retire la page ou le site créés pour l'occasion).
      */
@@ -1874,6 +1874,9 @@
         } else if (type === 'text') {
             const html = k.cleanDocHtml(payload.html); if (!html) { toast(i18n('Ce texte est vide.'), 'error'); return null; }
             o = {html, name};
+        } else if (type === 'diagram') { // un diagramme enregistré (une Carte à dessiner) : redessiné à chaque ouverture du site, figé à l'export
+            const id = Number(payload.diagram?.id) || 0; if (!id) { toast(i18n('Rien à envoyer.'), 'error'); return null; }
+            o = {d: {id, name: String(payload.diagram?.name || name || i18n('Carte')).slice(0, 120)}};
         } else {
             const svg = k.cleanSvg(payload.svg, {name}); if (!svg) { toast(i18n('Ce n’est pas un dessin SVG lisible.'), 'error'); return null; }
             o = {svg, name};

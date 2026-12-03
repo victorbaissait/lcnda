@@ -12,7 +12,7 @@ dialog.cl-tool::backdrop { background: rgba(0, 0, 0, .3); }
 /* barre du haut */
 .cl-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 12px; border-bottom: var(--line, 2px solid #080808); background: var(--white, #fff); min-width: 0; }
 .cl-ico { font-size: 18px; }
-.cl-name { flex: 0 1 240px; min-width: 0; width: 240px; font-weight: 800; font-size: 16px; padding: 5px 8px; border: 2px solid transparent; background: transparent; color: inherit; }
+.cl-name { flex: 0 1 auto; min-width: 10ch; width: auto; max-width: min(520px, 38vw); field-sizing: content; font-weight: 800; font-size: 16px; padding: 5px 8px; border: 2px solid transparent; background: transparent; color: inherit; }
 .cl-name:hover, .cl-name:focus { border-color: var(--ink, #080808); background: var(--paper, #fff); }
 .cl-grp { display: inline-flex; gap: 4px; align-items: center; flex-wrap: wrap; min-width: 0; }
 .cl-lab { font-size: 12px; color: var(--muted, #6d6d6d); }
@@ -116,7 +116,7 @@ dialog.cl-tool::backdrop { background: rgba(0, 0, 0, .3); }
 /* téléphone : une seule colonne (carte, calques, style), ▲▼ à la place du glisser */
 @media (max-width: 720px) {
     .cl-top { gap: 6px; padding: 6px 8px; }
-    .cl-name { flex: 1 1 140px; width: auto; font-size: 15px; }
+    .cl-name { flex: 1 1 140px; width: auto; max-width: none; font-size: 15px; }
     .cl-adds .cl-lab { display: none; }
     .cl-tb { padding: 3px 7px; font-size: 12.5px; }
     .cl-body { display: flex; flex-direction: column; overflow: auto; }

@@ -95,6 +95,9 @@
     }
     function registerTool(key, def) { if (!key || typeof def?.run !== 'function') throw new Error('registerTool : clé et run() obligatoires'); tools[key] = {label: key, icon: '🧰', ...def, key}; return tools[key]; }
     function registerExporter(key, def) { if (!key || typeof def?.run !== 'function') throw new Error('registerExporter : clé et run() obligatoires'); exporters[key] = {label: key, icon: '⤓', ...def, key}; return exporters[key]; }
+    /** crochet : fn(poignée, opts) à chaque ouverture de l'outil (heritage-carte-libre-export.js y pose « 📤 Envoyer vers… » et « 🔗 Liée / 📌 Figée ») */
+    const openHooks = [];
+    function onOpen(fn) { if (typeof fn === 'function' && !openHooks.includes(fn)) openHooks.push(fn); return () => { const i = openHooks.indexOf(fn); if (i >= 0) openHooks.splice(i, 1); }; }
     function registerPlacer(fn) { if (typeof fn === 'function' && !placers.includes(fn)) placers.push(fn); return () => { const i = placers.indexOf(fn); if (i >= 0) placers.splice(i, 1); }; }
 
     /* ═════════ Géométrie ═════════ */
@@ -985,6 +988,7 @@
         const api = {el, spec: () => clone(spec), set: s => { mutate(x => { Object.keys(x).forEach(k => delete x[k]); Object.assign(x, normalize(s)); }); }, close, save, id: () => id, select: lid => { sel = lid; drawAll(); }, redraw: () => drawAll(), sel: () => sel};
         current = api;
         drawAll(); status(id && !dirty ? 'saved' : '');
+        openHooks.forEach(fn => { try { fn(api, opts); } catch (e) { console.error(e); } });
         Promise.allSettled(spec.layers.map(L => (srcOf(L) ? loadLayer(L, spec) : null))).then(() => { if (el.isConnected) { drawMap(); drawLayers(); if (sel && !sel.startsWith('_')) drawPanel(); } });
         setTimeout(() => el.focus({preventScroll: true}), 0);
         return api;
@@ -1029,7 +1033,7 @@
         }, true);
     }
 
-    const carteLibre = {open, render, renderSync, registerSource, registerTool, registerExporter, registerPlacer, sources, tools, exporters, collect, exportAs, newSpec, sample, normalize,
+    const carteLibre = {open, render, renderSync, registerSource, registerTool, registerExporter, registerPlacer, onOpen, sources, tools, exporters, collect, exportAs, newSpec, sample, normalize,
         fromMap, fromMiniMap, fromDiagram, drawFrom, PRESETS, presets, breaks, project, scaleBar, familyPoints, current: () => current, KIND, CATS, openTool, registerKind, dataCache};
     ext.carteLibre = carteLibre;
     // les sources arrivées avant le moteur (heritage-carte-libre-sources.js : LCNDA_EXT.carteLibrePending = [[clé, def]…])

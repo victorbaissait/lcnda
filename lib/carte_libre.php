@@ -20,6 +20,8 @@ declare(strict_types=1);
  *     (kiosk_state()['on'], qui couvre les deux).
  *  - GET cl_streets&bbox=O,S,E,N[&insee=75056][&fresh=1]   → {ok, type: 'FeatureCollection', features, counts, cached, source}
  *  - GET cl_places[&bbox=O,S,E,N][&geocode=1][&online=1]   → {ok, items:[…], sent, kiosk}
+ *  - GET cl_hidden&ids=1,2,3                              → {ok, hidden:[ids]} : parmi ces personnes, les vivantes, peut-être vivantes ou confidentielles
+ *                                                            (« Masquer les personnes vivantes » des exports publics : heritage-carte-libre-export.js) ; rien ne sort
  *  - GET cl_about                                           → les sources et leurs licences
  * Essais : GENEALOGY_TEST=1 + LCNDA_TEST_CL_DIR (overpass.json, ban.json ; calls.log) à la place du réseau ; fichier absent = hors ligne.
  */
@@ -458,6 +460,7 @@ function cl_api_get(PDO $pdo, string $action, array $q): array
         'cl_streets' => cl_streets($q),
         'cl_places' => cl_places($pdo, $q),
         'cl_about' => cl_about(),
+        'cl_hidden' => ['ok' => true, 'hidden' => array_map('intval', array_keys(cl_hidden_people($pdo, array_slice(explode(',', (string) ($q['ids'] ?? '')), 0, 2000))))],
         default => throw new LcndaBadInput('Action inconnue.'),
     };
 }
