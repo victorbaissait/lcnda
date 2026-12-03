@@ -29,28 +29,10 @@
     const C = () => ext.cadres || null;
     const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 
-    /** les polices : celles des réglages d'apparence de l'app (app.js, fontFamilyOptions) et les deux embarquées (Accessibilité) */
-    const FONTS = [
-        ['', 'Celle de l’app', ''],
-        ['system', 'Police système', 'system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif'],
-        ['georgia', 'Georgia', 'Georgia,"Times New Roman",serif'],
-        ['garamond', 'Garamond', 'Garamond,"EB Garamond",Georgia,serif'],
-        ['palatino', 'Palatino', '"Palatino Linotype",Palatino,"Book Antiqua",serif'],
-        ['times', 'Times New Roman', '"Times New Roman",Times,serif'],
-        ['didot', 'Didot', 'Didot,"Bodoni MT","Times New Roman",serif'],
-        ['arial', 'Arial', 'Arial,Helvetica,sans-serif'],
-        ['helvetica', 'Helvetica', 'Helvetica,Arial,sans-serif'],
-        ['verdana', 'Verdana', 'Verdana,Geneva,Arial,sans-serif'],
-        ['trebuchet', 'Trebuchet MS', '"Trebuchet MS",Arial,sans-serif'],
-        ['tahoma', 'Tahoma', 'Tahoma,Verdana,sans-serif'],
-        ['courier', 'Machine à écrire', '"Courier New",Courier,monospace'],
-        ['script', 'Manuscrite', '"Brush Script MT","Segoe Script","Apple Chancery",cursive'],
-        ['comicsans', 'Comic Sans MS', '"Comic Sans MS","Comic Sans","Comic Neue",sans-serif'],
-        ['legible', 'Très lisible', '"Atkinson Hyperlegible",Verdana,Tahoma,"DejaVu Sans",sans-serif'],
-        ['dys', 'OpenDyslexic', 'OpenDyslexic,"Comic Sans MS",Verdana,sans-serif'],
-    ];
-    const cleanFontName = f => String(f || '').replace(/["'<>\\;{}\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
-    const fontStack = f => { if (!f) return ''; if (f.startsWith('local:')) { const n = cleanFontName(f.slice(6)); return n ? `"${n}",system-ui,sans-serif` : ''; } return (FONTS.find(x => x[0] === f) || [])[2] || ''; };
+    /** les polices : la liste commune de l'app (app-fonts.js : réglages d'apparence + les deux embarquées de l'Accessibilité) */
+    const F = window.LCNDA_FONTS, FONTS = F.LIST;
+    const cleanFontName = F.clean;
+    const fontStack = F.stack;
     const fontLabel = f => (f && f.startsWith('local:') ? f.slice(6) : i18n((FONTS.find(x => x[0] === f) || FONTS[0])[1]));
 
     /** la mise en page des listes */
