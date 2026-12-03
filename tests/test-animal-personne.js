@@ -35,7 +35,17 @@ let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (_) { try { ({ chromium } = require('/opt/node22/lib/node_modules/playwright')); } catch (__) { chromium = null; } }
 if (!chromium) { console.log('— Playwright absent : test sauté'); process.exit(0); }
 let failed = 0, done = false;
-const t = async (name, fn) => { try { await fn(); console.log('✓', name); } catch (e) { failed++; console.error('✗', name, '\n ', String(e && e.stack || e).split('\n').slice(0, 8).join('\n  ')); } };
+/** Un essai ; si le navigateur ou le serveur ont été fermés de l'extérieur (machine chargée, autres essais), on relance tout et on le refait une fois. */
+const infra = e => /has been closed|ERR_CONNECTION_REFUSED|Target crashed|browser has disconnected|fetch failed/i.test(String(e && e.message || e));
+let revive = async () => {};
+const t = async (name, fn) => {
+    for (let k = 0; k < 3; k++) {
+        try { await fn(); console.log('✓', name); return; } catch (e) {
+            if (k < 2 && infra(e)) { console.error('  (relance : navigateur ou serveur fermé de l’extérieur)'); await revive(); continue; }
+            failed++; console.error('✗', name, '\n ', String(e && e.stack || e).split('\n').slice(0, 8).join('\n  ')); return;
+        }
+    }
+};
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 (async () => {
@@ -58,19 +68,29 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
     if (seed.status !== 0 || !/jean/.test(seed.stdout)) { console.error(seed.stderr || seed.stdout); process.exit(1); }
     const ID = JSON.parse(seed.stdout.trim().split('\n').pop());
     const port = await new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
-    const proc = spawn(phpPath, [...phpRuntimeArgs(phpPath), '-S', `127.0.0.1:${port}`, '-t', root, path.join(root, 'router.php')], { cwd: root, env, stdio: 'ignore' });
     const base = `http://127.0.0.1:${port}/`;
-    proc.on('exit', (c, sig) => { if (!done) console.error(`  (le serveur PHP s’est arrêté : ${c ?? sig})`); });
-    for (let i = 0; i < 200; i++) { try { await fetch(base + 'api.php?action=kiosk_state'); break; } catch (_) { await sleep(100); } }
+    let proc = null;
+    const startServer = async () => {
+        proc = spawn(phpPath, [...phpRuntimeArgs(phpPath), '-S', `127.0.0.1:${port}`, '-t', root, path.join(root, 'router.php')], { cwd: root, env, stdio: 'ignore' });
+        proc.on('exit', (c, sig) => { if (!done) console.error(`  (le serveur PHP s’est arrêté : ${c ?? sig})`); });
+        for (let i = 0; i < 200; i++) { try { await fetch(base + 'api.php?action=kiosk_state'); break; } catch (_) { await sleep(100); } }
+    };
+    await startServer();
     const sql = q => { const r = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', `require 'lib/bootstrap.php'; echo json_encode(db()->query(${JSON.stringify(q)})->fetchAll(PDO::FETCH_ASSOC));`], { cwd: root, encoding: 'utf8', env }); return JSON.parse(r.stdout || '[]'); };
     const kindOf = id => (sql(`SELECT kind FROM persons WHERE id=${Number(id)}`)[0] || {}).kind;
     const petCount = () => Number(sql('SELECT count(*) AS n FROM pets')[0].n);
     const animalCount = () => Number(sql("SELECT count(*) AS n FROM persons WHERE kind='animal'")[0].n);
 
     let browser = await chromium.launch();
-    let p = null;
+    let p = null, lastHash = `#personnes/${ID.jean}`;
+    revive = async () => {
+        if (proc.exitCode !== null || proc.signalCode) await startServer();
+        if (!browser.isConnected()) { await browser.close().catch(() => {}); browser = await chromium.launch(); p = null; }
+        await boot(lastHash);
+    };
     const errs = [];
     const boot = async (hash = `#personnes/${ID.jean}`) => {
+        lastHash = hash;
         if (!browser.isConnected()) browser = await chromium.launch(); // le navigateur s'est fermé tout seul : on le relance
         if (p) await p.context().close().catch(() => {});
         const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -288,7 +308,7 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
     } finally {
         done = true;
         await browser.close().catch(() => {});
-        proc.kill();
+        proc?.kill();
         fs.rmSync(tmp, { recursive: true, force: true });
     }
     console.log(failed ? `\n${failed} essai(s) en échec` : '\nTout est bon.');

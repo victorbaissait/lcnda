@@ -18,7 +18,7 @@ let fails = 0, count = 0;
 const t = async (name, fn) => { try { await fn(); count++; console.log('✓ ' + name); } catch (e) { fails++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 30).join('\n  ')); } };
 
 const SH = [{x: 0, y: 4, b: 9, s: 0, c: 'rouge', o: 50}];
-const PROPS = [['épaisseur', {bw: 8}], ['couleur', {bc: 'rouge'}], ['coins', {br: 14}], ['ombre', {sh: SH}], ['tirets', {bs: 'dashed'}], ['espace dedans', {pd: 11}], ['espace autour', {mg: 7}]];
+const PROPS = [['épaisseur', {bw: 8}], ['couleur', {bc: 'rouge'}], ['coins', {br: 14}], ['ombre', {sh: SH}], ['tirets', {bs: 'dashed'}], ['espace dedans', {pd: 11}], ['espace autour', {mg: 18}], ['côté du haut seul', {sides: {t: {w: 6, c: 'rouge'}}}], ['côté gauche seul', {sides: {l: {w: 6}}}]];
 const FULL = {bw: 8, bc: 'rouge', br: 14, bs: 'dashed', sh: SH};
 const SCOPES = ['here', 'type', 'page', 'app'];
 const SCOPE_FR = {here: 'Seulement ici', type: 'Ce bloc partout', page: 'Toute la page', app: 'Tous les cadres de l’app'};
@@ -69,7 +69,14 @@ const SCOPE_FR = {here: 'Seulement ici', type: 'Ce bloc partout', page: 'Toute l
         const t0 = frames.map(el => cp.targetOf(el)).find(x => x && x.k);
         const desc = el => `${el.tagName.toLowerCase()}.${[...el.classList].filter(c => !/^(has-|cadre-)/.test(c)).slice(0, 2).join('.')}`;
         const px = v => Math.round(parseFloat(v) * 2) / 2;
-        const ok = (el, st) => { const cs = getComputedStyle(el), why = [];
+        // le rendu, pas seulement la règle : la place du cadre (espace autour), le trait dessiné (clientTop / clientLeft)
+        const rectOf = el => { const r = el.getBoundingClientRect(); return {x: r.left, y: r.top, w: r.width, h: r.height}; };
+        const ok = (el, st, r0) => { const cs = getComputedStyle(el), why = [];
+            if ('bw' in st && Math.abs(el.clientTop - st.bw) > 0.6 && cs.display !== 'inline') why.push(`trait dessiné ${el.clientTop}px`);
+            if ('mg' in st && r0) { const r = rectOf(el); if (Math.abs(r.x - r0.x) < 1 && Math.abs(r.y - r0.y) < 1 && Math.abs(r.w - r0.w) < 1 && Math.abs(r.h - r0.h) < 1 && px(cs.marginTop) !== 0) why.push('espace autour : le cadre n’a pas bougé'); }
+            if (st.sides?.t && px(cs.borderTopWidth) !== st.sides.t.w) why.push(`haut ${cs.borderTopWidth}`);
+            if (st.sides?.t?.c && cs.borderTopColor !== RED) why.push(`haut ${cs.borderTopColor}`);
+            if (st.sides?.l && (px(cs.borderLeftWidth) !== st.sides.l.w || el.clientLeft !== st.sides.l.w)) why.push(`gauche ${cs.borderLeftWidth} / ${el.clientLeft}`);
             if ('bw' in st && px(cs.borderTopWidth) !== st.bw) why.push(`trait ${cs.borderTopWidth}`);
             if (st.bc && cs.borderTopColor !== RED) why.push(`couleur ${cs.borderTopColor}`);
             if ('br' in st && px(cs.borderTopLeftRadius) !== st.br) why.push(`coins ${cs.borderTopLeftRadius}`);
@@ -87,9 +94,10 @@ const SCOPE_FR = {here: 'Seulement ici', type: 'Ce bloc partout', page: 'Toute l
             else if (sc === 'type') { tab._blocs = {...(tab._blocs || {}), [t0.ty]: st}; cp.write(tab); }
             else if (sc === 'page') { tab[t0?.id || cp.pageId()] = {...(tab[t0?.id || cp.pageId()] || {}), all: st}; cp.write(tab); }
             else { K.app.write({all: st}); A.applyDesign?.(); }
+            const before = new Map([...frames, ...(t0 ? [t0.el] : [])].map(el => [el, rectOf(el)]));
             cp.paint(); await tick();
             const want = sc === 'here' ? [t0.el] : sc === 'type' ? cp.locateType(w, t0.ty).filter(vis) : frames;
-            want.forEach(el => { out.checked++; const why = ok(el, st); if (why.length) out.bad.push(`${sc} · ${nm} · ${desc(el)} : ${why.join(', ')}`); });
+            want.forEach(el => { out.checked++; const why = ok(el, st, before.get(el)); if (why.length) out.bad.push(`${sc} · ${nm} · ${desc(el)} : ${why.join(', ')}`); });
             restore(); await tick();
         }
         restore();
