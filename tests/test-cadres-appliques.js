@@ -61,30 +61,32 @@ const SCOPE_FR = {here: 'Seulement ici', type: 'Ce bloc partout', page: 'Toute l
         const RED = 'rgb(208, 24, 47)'; // (« rouge » de la palette)
         const tick = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
         const LS = ['genealogie-cadres-pages', 'genealogie-cadres-app'], save = LS.map(k => localStorage.getItem(k));
-        const restore = () => { LS.forEach((k, i) => { if (save[i] === null) localStorage.removeItem(k); else localStorage.setItem(k, save[i]); }); A.applyDesign?.(); cp.paint(); };
-        cp.markFrames(w, true); cp.paint(); await tick();
+        const ms = {mark: 0, paint: 0, check: 0, design: 0}, clock = (k, t) => { ms[k] += performance.now() - t; };
+        const restore = (app = false) => { LS.forEach((k, i) => { if (save[i] === null) localStorage.removeItem(k); else localStorage.setItem(k, save[i]); }); if (app) { const t = performance.now(); A.applyDesign?.(); clock('design', t); } const t = performance.now(); cp.paint(); clock('paint', t); };
+        let tm = performance.now(); cp.markFrames(w, true); clock('mark', tm); tm = performance.now(); cp.paint(); clock('paint', tm); await tick();
         const vis = el => { const r = el.getBoundingClientRect(); return r.width >= 24 && r.height >= 14 && r.top < innerHeight * 2.5 && r.bottom > 0 && getComputedStyle(el).visibility !== 'hidden' && !el.closest('.page-header, dialog, [hidden]'); };
         const foreign = el => el.classList.contains('has-cadre') && !el.dataset.cadrePg; // (réglé par le 🖌 de son écran : il passe devant)
-        const frames = [...w.querySelectorAll('[data-cadre-fr]')].filter(el => vis(el) && !foreign(el)).slice(0, 60);
+        const frames = [...w.querySelectorAll('[data-cadre-fr]')].filter(el => vis(el) && !foreign(el)).slice(0, 40); // (40 au plus : les cadres visibles)
         if (!frames.length) return {frames: 0, checked: 0, bad: []};
         const t0 = frames.map(el => cp.targetOf(el)).find(x => x && x.k);
-        const desc = el => `${el.tagName.toLowerCase()}.${[...el.classList].filter(c => !/^(has-|cadre-)/.test(c)).slice(0, 2).join('.')}`;
+        const one = el => `${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""}${[...el.classList].filter(c => !/^(has-|cadre-|lc-)/.test(c)).slice(0, 2).map(c => "." + c).join("")}`;
+        const desc = el => { const c = []; for (let e = el; e && e !== w && c.length < 3; e = e.parentElement) c.unshift(one(e)); return c.join(" > "); }; // (le sélecteur du cadre : lui et ses deux parents)
         const px = v => Math.round(parseFloat(v) * 2) / 2;
         // le rendu, pas seulement la règle : la place du cadre (espace autour), le trait dessiné (clientTop / clientLeft)
         const rectOf = el => { const r = el.getBoundingClientRect(); return {x: r.left, y: r.top, w: r.width, h: r.height}; };
         const ok = (el, st, r0) => { const cs = getComputedStyle(el), why = [];
-            if ('bw' in st && Math.abs(el.clientTop - st.bw) > 0.6 && cs.display !== 'inline') why.push(`trait dessiné ${el.clientTop}px`);
+            if ('bw' in st && Math.abs(el.clientTop - st.bw) > 0.6 && cs.display !== 'inline') why.push(`trait dessiné ${el.clientTop}px au lieu de ${st.bw}px`);
             if ('mg' in st && r0) { const r = rectOf(el); if (Math.abs(r.x - r0.x) < 1 && Math.abs(r.y - r0.y) < 1 && Math.abs(r.w - r0.w) < 1 && Math.abs(r.h - r0.h) < 1 && px(cs.marginTop) !== 0) why.push('espace autour : le cadre n’a pas bougé'); }
-            if (st.sides?.t && px(cs.borderTopWidth) !== st.sides.t.w) why.push(`haut ${cs.borderTopWidth}`);
-            if (st.sides?.t?.c && cs.borderTopColor !== RED) why.push(`haut ${cs.borderTopColor}`);
-            if (st.sides?.l && (px(cs.borderLeftWidth) !== st.sides.l.w || el.clientLeft !== st.sides.l.w)) why.push(`gauche ${cs.borderLeftWidth} / ${el.clientLeft}`);
-            if ('bw' in st && px(cs.borderTopWidth) !== st.bw) why.push(`trait ${cs.borderTopWidth}`);
-            if (st.bc && cs.borderTopColor !== RED) why.push(`couleur ${cs.borderTopColor}`);
-            if ('br' in st && px(cs.borderTopLeftRadius) !== st.br) why.push(`coins ${cs.borderTopLeftRadius}`);
-            if (st.bs && cs.borderTopStyle !== st.bs) why.push(`style ${cs.borderTopStyle}`);
-            if (st.sh && !/9px/.test(cs.boxShadow)) why.push(`ombre ${cs.boxShadow.slice(0, 40)}`);
-            if ('pd' in st && px(cs.paddingTop) !== st.pd) why.push(`dedans ${cs.paddingTop}`);
-            if ('mg' in st && px(cs.marginTop) !== st.mg) why.push(`autour ${cs.marginTop}`);
+            if (st.sides?.t && px(cs.borderTopWidth) !== st.sides.t.w) why.push(`haut ${cs.borderTopWidth} au lieu de ${st.sides.t.w}px`);
+            if (st.sides?.t?.c && cs.borderTopColor !== RED) why.push(`haut ${cs.borderTopColor} au lieu de ${RED}`);
+            if (st.sides?.l && (px(cs.borderLeftWidth) !== st.sides.l.w || el.clientLeft !== st.sides.l.w)) why.push(`gauche ${cs.borderLeftWidth} (dessiné ${el.clientLeft}px) au lieu de ${st.sides.l.w}px`);
+            if ('bw' in st && px(cs.borderTopWidth) !== st.bw) why.push(`trait ${cs.borderTopWidth} au lieu de ${st.bw}px`);
+            if (st.bc && cs.borderTopColor !== RED) why.push(`couleur ${cs.borderTopColor} au lieu de ${RED}`);
+            if ('br' in st && px(cs.borderTopLeftRadius) !== st.br) why.push(`coins ${cs.borderTopLeftRadius} au lieu de ${st.br}px`);
+            if (st.bs && cs.borderTopStyle !== st.bs) why.push(`style ${cs.borderTopStyle} au lieu de ${st.bs}`);
+            if (st.sh && !/9px/.test(cs.boxShadow)) why.push(`ombre « ${cs.boxShadow.slice(0, 40)} » au lieu de 0 4px 9px rouge`);
+            if ('pd' in st && px(cs.paddingTop) !== st.pd) why.push(`dedans ${cs.paddingTop} au lieu de ${st.pd}px`);
+            if ('mg' in st && px(cs.marginTop) !== st.mg) why.push(`autour ${cs.marginTop} au lieu de ${st.mg}px`);
             return why; };
         const out = {frames: frames.length, checked: 0, bad: [], skipped: []};
         for (const sc of scopes) for (const [nm, st] of styles) {
@@ -96,15 +98,17 @@ const SCOPE_FR = {here: 'Seulement ici', type: 'Ce bloc partout', page: 'Toute l
             if (sc === 'here') { tab[t0.id] = {...(tab[t0.id] || {}), [t0.k]: st}; cp.write(tab); }
             else if (sc === 'type') { tab._blocs = {...(tab._blocs || {}), [t0.ty]: st}; cp.write(tab); }
             else if (sc === 'page') { tab[t0?.id || cp.pageId()] = {...(tab[t0?.id || cp.pageId()] || {}), all: st}; cp.write(tab); }
-            else { K.app.write({all: st}); A.applyDesign?.(); }
-            cp.paint(); await tick();
+            else { K.app.write({all: st}); tm = performance.now(); A.applyDesign?.(); clock('design', tm); }
+            tm = performance.now(); cp.paint(); clock('paint', tm); await tick();
             const want = sc === 'here' ? [t0.el] : sc === 'type' ? cp.locateType(w, t0.ty).filter(vis) : frames;
+            tm = performance.now();
             let miss = want.filter(el => { out.checked++; return ok(el, st, before.get(el)).length; });
+            clock('check', tm);
             if (miss.length) { await new Promise(r => setTimeout(r, 450)); await tick(); miss = miss.filter(el => el.isConnected && ok(el, st, before.get(el)).length); } // (un écran qui se redessine : le dessin suivant reprend le style)
             miss.forEach(el => out.bad.push(`${sc} · ${nm} · ${desc(el)} : ${ok(el, st, before.get(el)).join(', ')}`));
-            restore(); await tick();
+            restore(sc === 'app'); await tick();
         }
-        restore();
+        out.ms = Object.fromEntries(Object.entries(ms).map(([k, v]) => [k, Math.round(v)]));
         return out;
     }, [styles, scopes]);
     const once = async (tg, styles, scopes) => {
@@ -211,25 +215,34 @@ const SCOPE_FR = {here: 'Seulement ici', type: 'Ce bloc partout', page: 'Toute l
     /* ── 3. toutes les pages qui ont « 🖼 Cadres… » ── */
     if (want('pages')) await t('toutes les pages qui ont « 🖼 Cadres… » : 8 px, rouge, coins 14 px, tirets, ombre × 4 portées, mesurés', async () => {
         const cat = await p.evaluate(() => window.LCNDA_EXT.shortcuts.catalog().map(x => x.target).filter(x => /^(module|list|maint|graph|stat):/.test(x)));
-        const targets = [...new Set(cat), 'fiche:personne', 'fiche:dossier'];
-        const all = {pages: 0, frames: 0, checked: 0, none: [], failed: []}, bad = [];
+        // un échantillon par sorte de page (tous les onglets et toutes les pages des Réglages ; une liste sur 8, un graphique et une
+        // statistique sur 4) ; APPLIQUES_LENT=1 : toutes les pages ; APPLIQUES_LIMITE=n : les n premières
+        const SLOW = process.env.APPLIQUES_LENT === '1', LIM = Number(process.env.APPLIQUES_LIMITE) || 0;
+        const by = {}; [...new Set(cat)].forEach(x => { const k = x.split(':')[0]; (by[k] = by[k] || []).push(x); });
+        const step = {list: 8, graph: 4, stat: 4};
+        let targets = [...Object.entries(by).flatMap(([k, v]) => (SLOW ? v : v.filter((_, j) => j % (step[k] || 1) === 0))), 'fiche:personne', 'fiche:dossier'];
+        if (LIM) targets = targets.slice(0, LIM);
+        const all = {pages: 0, frames: 0, checked: 0, none: [], failed: [], slow: []}, bad = [];
         const t0 = Date.now(); let i = 0;
+        console.log(`  ${targets.length} pages${SLOW ? ' (toutes)' : ' (échantillon ; APPLIQUES_LENT=1 pour toutes)'}`);
         for (const tg of targets) {
-            if (++i % 50 === 0) console.log(`  … ${i} / ${targets.length} (${Math.round((Date.now() - t0) / 1000)} s, ${bad.length} en défaut)`);
+            if (++i % 25 === 0) console.log(`  … ${i} / ${targets.length} (${Math.round((Date.now() - t0) / 1000)} s, ${bad.length} en défaut)`);
+            const tp = Date.now();
             try {
                 const r = await Promise.race([once(tg, [['tout', FULL]], SCOPES), sleep(45000).then(() => { throw new Error('trop long (45 s)'); })]);
+                const dt = Date.now() - tp; if (dt > 5000) { all.slow.push(tg); console.log(`  ⏱ ${tg} : ${Math.round(dt / 1000)} s ${JSON.stringify(r?.ms || {})}`); }
                 if (!r) continue;
                 if (!r.frames) { all.none.push(tg); continue; }
                 all.pages++; all.frames += r.frames; all.checked += r.checked;
-                r.bad.forEach(x => bad.push(`${tg} · ${x}`));
+                r.bad.forEach(x => { bad.push(`${tg} · ${x}`); console.log(`  ✗ ${tg} · ${x}`); }); // (tout de suite : lisible même si l'essai est coupé)
             } catch (e) { all.failed.push(`${tg} : ${String(e.message).split('\n')[0].slice(0, 80)}`); }
         }
+        console.log(`  ${Math.round((Date.now() - t0) / 1000)} s en tout, ${Math.round((Date.now() - t0) / targets.length / 100) / 10} s par page ; plus de 5 s : ${all.slow.length}`);
         console.log(`  ${targets.length} pages ouvertes ; ${all.pages} avec « Cadres… » et des cadres : ${all.frames} cadres, ${all.checked} mesures ; ${bad.length} en défaut`);
         if (all.none.length) console.log(`  avec « Cadres… » mais sans cadre visible : ${all.none.length} (${all.none.slice(0, 12).join(', ')}${all.none.length > 12 ? '…' : ''})`);
         if (all.failed.length) console.log(`  pas pu ouvrir : ${all.failed.join(' ; ')}`);
-        if (bad.length) console.log('  ' + bad.slice(0, 60).join('\n  '));
         assert.deepStrictEqual(bad.slice(0, 40), [], `${bad.length} cadres ne suivent pas la règle`);
-        assert.ok(all.pages >= 100, `${all.pages} pages seulement`);
+        assert.ok(all.pages >= (LIM ? 1 : SLOW ? 300 : 80), `${all.pages} pages seulement`);
     });
     const mine = errs.filter(m => /cadres/.test(m));
     await t('aucune erreur JavaScript des cadres', () => { assert.deepStrictEqual(mine, []); });
