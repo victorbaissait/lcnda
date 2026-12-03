@@ -287,7 +287,7 @@
             return `<h5 class="cadres-all-h">${esc(T(title))}</h5>${list.length ? grps.map(g => `${lvl === 'app' ? '' : `<p class="cadres-all-grp">${esc(g)}</p>`}<div class="cadres-app-list">${list.filter(e => e.grp === g).map(row).join('')}</div>`).join('') : `<p class="muted">${esc(T(empty))}</p>`}`; };
         const had = box.querySelector('[data-ca-q]'), focus = had && document.activeElement === had.querySelector('input');
         box.innerHTML = `<div class="cadres-app-head"><h4>🖼 ${esc(T('Tous les cadres'))}</h4>${noEdit ? '' : `<button type="button" class="button small secondary" data-ca-resetall ${all.some(e => !K.isEmpty(e.style)) ? '' : 'disabled'}>${esc(T('Tout remettre comme au départ'))}</button>`}</div>
-            <p class="muted" data-ca-count>${esc(T('{a} règle générale · {p} règles de page · {i} exceptions', {a: n('app'), p: n('page'), i: n('item')}))}</p>
+            <p class="muted" data-ca-count>${esc(T('Règle générale : {a} · règles de page : {p} · exceptions : {i}', {a: n('app'), p: n('page'), i: n('item')}))}</p>
             <div data-ca-q></div>
             ${section('app', 'La règle générale', '')}${section('page', 'Les règles des pages', 'Aucune page n’a ses propres cadres : elles suivent la règle générale.')}${section('item', 'Les exceptions', 'Aucune exception.')}`;
         const sf = window.LCNDA_UI?.searchField ? window.LCNDA_UI.searchField({placeholder: T('Filtrer les cadres…'), value: ovQ, onInput: v => { ovQ = v; drawOverview(box); }}) : null;

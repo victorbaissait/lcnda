@@ -122,7 +122,7 @@ if (require.main === module) (async () => {
     // un autre essai peut fermer le navigateur en cours de route : on en relance un et on refait l'essai une fois
     const closed = e => /has been closed|Target closed|browser has disconnected|ERR_CONNECTION_REFUSED|ECONNREFUSED|Failed to fetch/i.test(String(e && e.message || e));
     let onClosed = async () => {};
-    const t = async (name, fn) => { for (let k = 0; k < 2; k++) { try { await fn(); console.log('✓ ' + name); return; } catch (e) { if (k === 0 && closed(e)) { try { await onClosed(); continue; } catch (e2) { e = e2; } } fails++; console.log('✗ ' + name + '\n  ' + String(e && e.message || e).split('\n').slice(0, 80).join('\n  ')); return; } } };
+    const t = async (name, fn) => { for (let k = 0; k < 4; k++) { try { await fn(); console.log('✓ ' + name); return; } catch (e) { if (k < 3 && closed(e)) { try { await onClosed(); continue; } catch (e2) { e = e2; } } fails++; console.log('✗ ' + name + '\n  ' + String(e && e.message || e).split('\n').slice(0, 80).join('\n  ')); return; } } };
     const S = await start(); const {base, stop, ID} = S; let browser = S.browser;
     const PW = (() => { try { return require('playwright'); } catch (_) { return require('/opt/node22/lib/node_modules/playwright'); } })();
     const fresh = async opts => { for (let k = 0; ; k++) { try { await S.revive(); if (!browser.isConnected()) browser = await PW.chromium.launch(); return await newPage(browser, base, opts); } catch (e) { if (k >= 6) throw e; await new Promise(r => setTimeout(r, 1500)); await browser.close().catch(() => {}); browser = await PW.chromium.launch(); } } };
