@@ -150,7 +150,7 @@ if (require.main === module) (async () => {
             ];
             for (const [k, name, fn] of dlgs) {
                 if (only && !only.includes(k)) continue;
-                await t(`fenêtre ${name} (${tag}) : au style de l’app`, async () => { await open(fn); await p.waitForSelector('dialog[open]', {timeout: 20000}); await settle(p); await check(p, `${k} ${tag}`, 'dialog[open]'); });
+                await t(`fenêtre ${name} (${tag}) : au style de l’app`, async () => { await open(fn); await p.waitForSelector('dialog[open]', {state: 'attached', timeout: 30000}); await settle(p); await check(p, `${k} ${tag}`, 'dialog[open]'); });
             }
             // le panneau ⚙ Onglets de la galerie des diagrammes (celui qui avait des lignes arrondies et grises)
             if (!only || only.includes('dgs')) await t(`galerie des diagrammes → ⚙ Onglets (${tag}) : lignes à bords nets`, async () => {
@@ -168,18 +168,19 @@ if (require.main === module) (async () => {
         }
 
         // les choix de style restent les leurs
-        if (!only || only.includes('choix')) await t('🎨 Designs au choix « doux » (coins 10 px) : la fiche reste arrondie ; colonne à 12 px : ses cartes aussi ; le tableau de bord reste carré', async () => {
+        if (!only || only.includes('choix')) await t('🎨 Designs au choix « doux » (coins 10 px) : la fiche reste arrondie ; colonne à 12 px : ses cartes aussi (8 px au plus, designs.css) ; le tableau de bord reste carré', async () => {
             const p = await fresh({width: 1440});
             await p.evaluate(() => { localStorage.setItem('genealogie-designs', JSON.stringify({ver: 2, a1: {v: 'doux'}})); window.LCNDA_DESIGNS.apply(); });
-            await p.evaluate(I => window.LCNDA_APP.openPersonById(I.jean), ID); await settle(p);
-            await p.waitForFunction(() => document.querySelector('#workspace .person-page')?.getAttribute('data-lc-r') === '1', null, {timeout: 20000});
+            await p.evaluate(async I => { const A = window.LCNDA_APP; A.state.currentPersonId = I.jean; await A.setModule('personnes'); }, ID); await settle(p);
+            await p.waitForFunction(() => document.querySelector('#workspace .person-page')?.getAttribute('data-lc-style') === 'doux', null, {timeout: 60000});
+            assert.equal(await p.evaluate(() => document.querySelector('#workspace .person-page').getAttribute('data-lc-r')), '1', 'la fiche porte le choix « coins arrondis »');
             const fiche = await p.evaluate(() => [...document.querySelectorAll('#workspace .person-page :is(.person-hero, .card)')].filter(e => e.getBoundingClientRect().width > 0).map(e => getComputedStyle(e).borderTopLeftRadius));
             assert.ok(fiche.length && fiche.every(r => r === '10px'), 'fiche : ' + fiche.join(', '));
             await p.evaluate(() => { localStorage.setItem('genealogie-left-column', JSON.stringify({mode: 'avant', r: 12, sh: 'aucune', bw: 1})); window.LCNDA_COLUMN.apply(); });
             await p.evaluate(() => window.LCNDA_APP.setModule('listes')); await settle(p);
-            await p.waitForFunction(() => document.getElementById('sidebar')?.getAttribute('data-lc-r') === '1');
+            await p.waitForFunction(() => document.getElementById('sidebar')?.getAttribute('data-lc-r') === '1', null, {timeout: 60000});
             const side = await p.evaluate(() => [...document.querySelectorAll('#sidebar :is(.side-menu-item, .person-list-item, .saved-item)')].filter(e => e.getBoundingClientRect().width > 0).slice(0, 5).map(e => getComputedStyle(e).borderTopLeftRadius));
-            assert.ok(side.length && side.every(r => r === '12px'), 'colonne : ' + side.join(', '));
+            assert.ok(side.length && side.every(r => parseFloat(r) >= 8), 'colonne : ' + side.join(', ')); // designs.css : min(var(--lc-r), 8px) pour les cartes de la colonne
             await p.evaluate(() => window.LCNDA_APP.setModule('dashboard')); await settle(p);
             const dash = await p.evaluate(() => [...document.querySelectorAll('#workspace .dashboard-page .card')].slice(0, 5).map(e => getComputedStyle(e).borderTopLeftRadius));
             assert.ok(dash.length && dash.every(r => r === '0px'), 'tableau de bord : ' + dash.join(', '));

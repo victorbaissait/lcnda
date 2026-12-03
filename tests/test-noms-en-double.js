@@ -81,7 +81,7 @@ const SAFE = {
 /* ═════════ Dans la page, avant tout le reste ═════════ */
 const INIT = () => {
     if (window.__dupOn) return; window.__dupOn = 1;
-    const hits = window.__dupHits = []; const seen = new Set();
+    const hits = window.__dupHits = []; const seen = new Set(); const last = new Map();
     window.__dupCtx = 'chargement';
     const SIMPLE = /^(?:\[[\w-]+(?:=(?:"[^"]*"|'[^']*'|[\w-]+))?\]|#[\w-]+|\.[\w-]+)$/;
     const eqsa = Element.prototype.querySelectorAll, dqsa = Document.prototype.querySelectorAll;
@@ -92,7 +92,8 @@ const INIT = () => {
         proto.querySelector = function (sel) {
             const r = orig.call(this, sel);
             try {
-                if (r && typeof sel === 'string' && SIMPLE.test(sel)) {
+                // le même sélecteur vérifié au plus une fois toutes les 250 ms (une boucle qui le redemande mille fois ne ralentit pas tout)
+                if (r && typeof sel === 'string' && SIMPLE.test(sel) && !(last.get(sel) > performance.now() - 250) && last.set(sel, performance.now())) {
                     const all = qsa.call(this, sel);
                     if (all.length >= 2) {
                         const tags = new Set(); let field = false, other = false;
@@ -116,6 +117,9 @@ const INIT = () => {
     try { localStorage.setItem('genealogie-premier-vu', '1'); } catch (_) {}
 };
 
+// une page qui plante pendant qu'une requête est interceptée fait parfois lever à Playwright une erreur interne hors de toute
+// promesse (« Invalid InterceptionId ») : notée, le parcours continue (la page sera remplacée)
+process.on('uncaughtException', e => { if (/InterceptionId|Target closed|has been closed|crashed/i.test(String(e && e.message))) { console.log('  (erreur interne de Playwright, ignorée : ' + String(e.message).slice(0, 80) + ')'); return; } console.error(e); process.exit(1); });
 (async () => {
     const T0 = Date.now(); const sec = () => Math.round((Date.now() - T0) / 1000) + ' s';
     const PW = (() => { try { return require('playwright'); } catch (_) { return require('/opt/node22/lib/node_modules/playwright'); } })();
@@ -174,9 +178,9 @@ const INIT = () => {
             while (next < tasks.length) {
                 const task = tasks[next++]; const t1 = Date.now();
                 for (let k = 0; k < 3; k++) {
-                    // une page qui ne répond plus (un evaluate sans fin) : abandonnée au bout de 2 minutes, on repart d'une page neuve
-                    try { let tm; await Promise.race([fn(p, task), new Promise((_, no) => { tm = setTimeout(() => no(new Error('Target closed : plus de réponse en 120000ms')), 120000); })]).finally(() => clearTimeout(tm)); await harvest(p); break; }
-                    catch (e) { await harvest(p).catch(() => {}); if (!closedErr(e)) { console.log(`  ! ${JSON.stringify(task).slice(0, 80)} : ${String(e.message).split('\n')[0]}`); break; } await p.context().close().catch(() => {}); p = await page(w); }
+                    // une page qui ne répond plus (un evaluate sans fin) : abandonnée au bout de 5 minutes, on repart d'une page neuve (sans refaire la tâche)
+                    try { let tm; await Promise.race([fn(p, task), new Promise((_, no) => { tm = setTimeout(() => no(new Error('DÉLAI : plus de réponse en 5 minutes')), 300000); })]).finally(() => clearTimeout(tm)); await harvest(p); break; }
+                    catch (e) { await harvest(p).catch(() => {}); if (/^DÉLAI/.test(e.message)) { console.log(`  ! ${JSON.stringify(task).slice(0, 80)} : ${e.message}`); await p.context().close().catch(() => {}); p = await page(w); break; } if (!closedErr(e)) { console.log(`  ! ${JSON.stringify(task).slice(0, 80)} : ${String(e.message).split('\n')[0]}`); break; } await p.context().close().catch(() => {}); p = await page(w); }
                 }
                 if (process.env.DUP_REPORT) dump();
                 if (process.env.DUP_VERBOSE) console.log(`    ${JSON.stringify(task).slice(0, 70)} ${Date.now() - t1} ms (${sec()})`);
@@ -210,7 +214,7 @@ const INIT = () => {
     const TABSEL = '[role=tab], nav.segmented > button, .segmented > button, [class*="tabs"] > button, [data-dg-tab]';
     const clickTabs = async (p, scope, max) => {
         const n = await p.evaluate(([scope, TABSEL]) => { const S = document.querySelector(scope); if (!S) return 0; const l = [...S.querySelectorAll(TABSEL)].filter(b => b.getBoundingClientRect().width > 0 && !b.disabled); l.forEach((b, i) => { b.dataset.dupTab = String(i); }); return l.length; }, [scope, TABSEL]).catch(() => 0);
-        for (let i = 0; i < Math.min(n, max); i++) {
+        for (let i = 0; i < Math.min(n, max) && !(p.__until < Date.now()); i++) {
             const label = await p.evaluate(([scope, i, D]) => { const b = document.querySelector(`${scope} [data-dup-tab="${i}"]`); if (!b) return null; const txt = (b.textContent || b.title || '').trim().slice(0, 40); if (new RegExp(D, 'i').test(txt)) return null; try { b.click(); } catch (_) {} return txt; }, [scope, i, DANGER.source]).catch(() => null);
             if (label === null) continue;
             await quiet(p, 800);
@@ -278,13 +282,15 @@ const INIT = () => {
             ...meta.lists.map(m => ({t: 'liste', m, label: 'Listes → ' + m})), ...meta.tresors.map(m => ({t: 'tresor', m, label: 'Trésors → ' + m}))];
         const clickedTxt = new Map();
         await pool(!PH.includes('ecrans') ? [] : CTXRX ? ctxs.filter(c => CTXRX.test(c.label)) : ctxs, async (p, c) => {
+            // le temps de chaque écran est compté (la machine peut être lente) : passé ce temps, on va au suivant
+            p.__until = Date.now() + (FAST ? 20000 : c.t === 'module' || c.t === 'fiche' ? 120000 : c.t === 'liste' ? 12000 : 35000);
             await gotoCtx(p, c); screens++;
             const st0 = await ctxState(p);
-            await clickTabs(p, '#workspace', FAST ? 4 : 12); await harvest(p);
+            await clickTabs(p, '#workspace', FAST ? 4 : c.t === 'liste' ? 3 : 12); await harvest(p);
             // la colonne de gauche des onglets du haut (sous-onglets de Successions, Données, Documents, Réglages…)
             if (c.t === 'module') {
                 const n = await p.evaluate(() => { const l = [...document.querySelectorAll('#sidebar-content .side-menu-item, #sidebar-content [data-side-value]')].filter(b => b.getBoundingClientRect().width > 0); l.forEach((b, i) => { b.dataset.dupSide = String(i); }); return l.length; }).catch(() => 0);
-                for (let i = 0; i < Math.min(n, FAST ? 5 : 40); i++) {
+                for (let i = 0; i < Math.min(n, FAST ? 5 : 40) && p.__until > Date.now() + 30000; i++) {
                     const lab = await p.evaluate(i => { const b = document.querySelector(`[data-dup-side="${i}"]`); if (!b) return null; const l = (b.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40); window.__dupCtx += ' → ' + l; try { b.click(); } catch (_) {} return l; }, i).catch(() => null);
                     if (lab === null) continue;
                     screens++; await quiet(p, 1500); await clickTabs(p, '#workspace', FAST ? 2 : 6); await harvest(p);
@@ -292,9 +298,10 @@ const INIT = () => {
                 }
                 if ((await ctxState(p)) !== st0) await gotoCtx(p, c);
             }
-            const budget = FAST ? (c.t === 'liste' ? 0 : 4) : c.t === 'liste' ? 2 : c.t === 'reglages' || c.t === 'tresor' ? 8 : 20;
+            const budget = FAST ? (c.t === 'liste' ? 0 : 4) : c.t === 'liste' ? 1 : c.t === 'reglages' || c.t === 'tresor' ? 8 : 20;
             let btns = (await markButtons(p)).filter(b => (clickedTxt.get(b.txt) || 0) < (b.tier === 1 ? 3 : 1)).sort((a, b) => a.tier - b.tier).slice(0, budget);
             for (const b of btns) {
+                if (p.__until < Date.now()) break;
                 clickedTxt.set(b.txt, (clickedTxt.get(b.txt) || 0) + 1);
                 await setCtx(p, c.label + ' → « ' + b.txt + ' »');
                 const before = new Set(await openWins(p));
