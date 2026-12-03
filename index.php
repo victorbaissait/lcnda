@@ -43,13 +43,15 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/heritage-diagram-perso.css?v=5">
     <link rel="stylesheet" href="assets/css/heritage-diagram-donnees.css?v=1">
     <link rel="stylesheet" href="assets/css/heritage-diagram-ensembles.css?v=1"><!-- ⭐ Favoris et ensembles de la galerie des diagrammes -->
+    <link rel="stylesheet" href="assets/css/onglets-organiser.css?v=1"><!-- 🗂 Organiser les onglets : au style de l’app -->
     <link rel="stylesheet" href="assets/css/layout.css?v=17">
     <link rel="stylesheet" href="assets/css/museum.css?v=1">
     <link rel="stylesheet" href="assets/css/tresors.css?v=16">
     <link rel="stylesheet" href="assets/css/diagrams.css?v=30">
     <link rel="stylesheet" href="assets/css/ui.css?v=33">
     <link rel="stylesheet" href="assets/css/saisies.css?v=4">
-    <link rel="stylesheet" href="assets/css/board-shapelib.css?v=1">
+    <link rel="stylesheet" href="assets/css/board-shapelib.css?v=2">
+    <link rel="stylesheet" href="assets/css/shape-picker.css?v=1"><!-- 📚 le sélecteur de formes commun (avatar, traits de cadre, fonds) -->
     <link rel="stylesheet" href="assets/css/ui-objets.css?v=2"><!-- 🗂 Calques et éléments (panneau commun des éditeurs) -->
     <link rel="stylesheet" href="assets/css/artist.css?v=5">
     <link rel="stylesheet" href="assets/css/onglets.css?v=21">
@@ -1459,7 +1461,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-pets.js?v=37" defer></script>
 <script src="assets/js/heritage-board-shapes.js?v=2" defer></script>
 <script src="assets/js/heritage-board-kit.js?v=34" defer></script>
-<script src="assets/js/heritage-board-shapelib.js?v=2" defer></script>
+<script src="assets/js/heritage-board-shapelib.js?v=3" defer></script>
+<script src="assets/js/shape-picker.js?v=1" defer></script><!-- 📚 le sélecteur de formes commun (avatar, traits de cadre, fonds) -->
 <script src="assets/js/ui-objets.js?v=3" defer></script>
 <script src="assets/js/ui-onglets-organiser.js?v=1" defer></script><!-- 🗂 Organiser les onglets : la fenêtre commune (Successions, recueil) -->
 <script src="assets/js/heritage-boards.js?v=64" defer></script>

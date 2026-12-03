@@ -1,0 +1,12 @@
+/* 🗂 Organiser les onglets (ui-onglets-organiser.js) : au style de l'app — bords nets, coins carrés, ombre bleue décalée */
+.so-dialog .dgs-panel { border: 2px solid var(--ink); border-radius: 0; background: var(--paper, #fbfbfb); padding: 14px 16px; gap: 10px; box-shadow: none; }
+.so-dialog .dgs-plist { gap: 8px; }
+.so-dialog .dgs-prow { border: 2px solid var(--ink); border-radius: 0; background: var(--white, #fff); padding: 8px 10px; box-shadow: var(--shadow-small); }
+.so-dialog .dgs-prow:hover { border-color: var(--blue); }
+.so-dialog .dgs-prow.is-off { background: var(--paper, #fbfbfb); box-shadow: none; border-style: dashed; }
+.so-dialog .dgs-prow.is-off .dgs-pname { color: var(--muted, #666); text-decoration: line-through; }
+.so-dialog .dgs-grip { color: var(--ink); opacity: .55; }
+.so-dialog .dgs-pname { font-weight: 600; }
+.so-dialog .dgs-pfoot { margin-top: 4px; }
+.so-dialog .so-h { margin: 18px 0 8px; }
+:root[data-theme="dark"] .so-dialog .dgs-prow { background: var(--panel, #1f1f1f); }
