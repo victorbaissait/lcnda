@@ -47,6 +47,8 @@ const EVIL = 'red;background:url(https://example.org/x.png)';
         assert.deepStrictEqual(J(C.clean({bw: '4', br: '0', bc: '#ABC'})), {bw: 4, bc: '#aabbcc', br: 0});
         assert.deepStrictEqual(J(C.clean({bw: 9, br: 25, bc: EVIL, bs: 'solid;x', shadow: 'yes', head: '<b>', evil: 1})), {}, 'tout est refusé');
         assert.deepStrictEqual(J(C.clean({bw: -1, br: 3.5, bc: 'red'})), {}, 'négatif, virgule, nom de couleur CSS : refusés');
+        assert.deepStrictEqual(J(C.clean({bw: 1.5, sides: {t: {w: '0,5'}}})), {bw: 1.5, sides: {t: {w: 0.5}}}, 'le trait : de 0,5 en 0,5 px');
+        assert.deepStrictEqual(J(C.clean({bw: 1.3})), {}, 'pas un demi-pixel : refusé');
         assert.deepStrictEqual(J(C.clean({bc: '#12345g'})), {}); assert.deepStrictEqual(J(C.clean('bw:3')), {}); assert.deepStrictEqual(J(C.clean(null)), {});
         assert.ok(C.isEmpty({}) && C.isEmpty({bc: EVIL}) && !C.isEmpty({bw: 0}), 'bw 0 = sans trait (un vrai réglage)');
     });

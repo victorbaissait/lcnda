@@ -128,6 +128,8 @@
     const VARS = ['bw', 'bc', 'br', 'bs', 'side-t', 'side-r', 'side-b', 'side-l', 'rc', 'r1', 'r2', 'shadow', 'pd', 'mg', 'bi'];
 
     /** un nombre entier borné (nombre ou texte « -12 ») ; sinon null */
+    /** une épaisseur de trait : de 0,5 en 0,5 px (« 1,5 » ou « 1.5 » accepté) */
+    const half = (v, lo, hi) => { let n = null; if (typeof v === 'number' && Number.isFinite(v)) n = v; else if (typeof v === 'string' && /^-?\d{1,3}(?:[.,]\d{1,2})?$/.test(v)) n = Number(v.replace(',', '.')); if (n === null || Math.round(n * 2) !== n * 2) return null; return n >= lo && n <= hi ? n + 0 : null; };
     const int = (v, lo, hi) => { let n = null; if (typeof v === 'number' && Number.isInteger(v)) n = v; else if (typeof v === 'string' && /^-?\d{1,3}$/.test(v)) n = Number(v); return n !== null && n >= lo && n <= hi ? n + 0 : null; };
     function color(v) {
         if (typeof v !== 'string') return '';
@@ -139,7 +141,7 @@
     }
     function cleanSide(v) {
         if (!isObj(v)) return null;
-        const o = {}, w = int(v.w, 0, 8), c = color(v.c);
+        const o = {}, w = half(v.w, 0, 8), c = color(v.c);
         if (w !== null) o.w = w;
         if (CSS_STYLES.includes(v.s)) o.s = v.s; // (un côté à part : les traits de CSS seulement)
         if (c) o.c = c;
@@ -159,7 +161,7 @@
     /** validation stricte : ce qui n'est pas prévu est jeté (jamais de texte CSS gardé tel quel) */
     function clean(style) {
         const s = isObj(style) ? style : {}, out = {};
-        const bw = int(s.bw, 0, 8); if (bw !== null) out.bw = bw;
+        const bw = half(s.bw, 0, 8); if (bw !== null) out.bw = bw;
         const bc = color(s.bc); if (bc) out.bc = bc;
         const br = int(s.br, 0, 24); if (br !== null) out.br = br;
         if (STYLES.includes(s.bs)) out.bs = s.bs;
@@ -289,7 +291,7 @@
     function label(style) {
         const s = clean(style); if (!Object.keys(s).length) return T('Comme avant');
         const parts = [];
-        if ('bw' in s) parts.push(s.bw ? T('trait {n} px', {n: s.bw}) : T('sans trait'));
+        if ('bw' in s) parts.push(s.bw ? T('trait {n} px', {n: String(s.bw).replace('.', ',')}) : T('sans trait'));
         if (s.bs) parts.push(T([...BS, ...DRAWN].find(x => x[0] === s.bs)[1]).toLowerCase());
         if (s.bc) parts.push(colorLabel(s.bc));
         if (s.sides) parts.push(T('côtés à part'));
@@ -306,6 +308,7 @@
 
     /* ── un réglage par son chemin : 'bw', 'sides.t.w', 'rc.2', 'sh.1.x' ── */
     const RANGE = {bw: [0, 8], w: [0, 8], br: [0, 24], rc: [0, 24], x: [-40, 40], y: [-40, 40], b: [0, 60], s: [-20, 40], o: [0, 100], pd: [0, SP_MAX], pdc: [0, SP_MAX], mg: [0, SP_MAX], mgc: [0, SP_MAX]};
+    const isHalf = path => /^(bw|sides\.[trbl]\.w)$/.test(path); // l'épaisseur du trait : de 0,5 en 0,5 px
     const isNum = path => /^(bw|br|pd|mg|(rc|pdc|mgc)\.\d|sides\.[trbl]\.w|sh\.\d\.[xybso])$/.test(path);
     const rangeOf = path => { const p = path.split('.'); return RANGE[['rc', 'pdc', 'mgc'].includes(p[0]) ? p[0] : p[p.length - 1]] || [0, 8]; };
     const getP = (o, path) => path.split('.').reduce((v, k) => (v == null ? undefined : v[k]), o);
@@ -343,7 +346,7 @@
         const slider = (k, lab, {def = 0, unit = 'px', compact = false, lo, hi, canDefault = true} = {}) => {
             const v = getP(cur, k), on = v !== undefined && v !== null, [l0, h0] = rangeOf(k), min = lo ?? (k === 'bw' && !allowNone ? 1 : l0), max = hi ?? h0;
             const shown = on ? v : def;
-            return `<div class="cadre-row${compact ? ' is-compact' : ''}"><span class="cadre-lab">${esc(T(lab))}</span>${canDefault && !compact ? `<button type="button" class="cadre-def${on ? '' : ' is-on'}" data-cadre-set="${esc(k)}" data-v="" aria-pressed="${!on}" title="${esc(T('Revenir à la valeur par défaut'))}">${esc(T('Par défaut'))}</button>` : ''}<input type="range" min="${min}" max="${max}" step="1" value="${shown}" data-cadre-range="${esc(k)}" aria-label="${esc(T(lab))}" class="${on ? '' : 'is-default'}"><label class="cadre-num"><input type="number" min="${min}" max="${max}" step="1" value="${on ? v : ''}" placeholder="${shown}" data-cadre-num="${esc(k)}" aria-label="${esc(T(lab))}" class="${on ? '' : 'is-default'}"><small>${esc(unit)}</small></label></div>`; };
+            return `<div class="cadre-row${compact ? ' is-compact' : ''}"><span class="cadre-lab">${esc(T(lab))}</span>${canDefault && !compact ? `<button type="button" class="cadre-def${on ? '' : ' is-on'}" data-cadre-set="${esc(k)}" data-v="" aria-pressed="${!on}" title="${esc(T('Revenir à la valeur par défaut'))}">${esc(T('Par défaut'))}</button>` : ''}<input type="range" min="${min}" max="${max}" step="${isHalf(k) ? 0.5 : 1}" value="${shown}" data-cadre-range="${esc(k)}" aria-label="${esc(T(lab))}" class="${on ? '' : 'is-default'}"><label class="cadre-num"><input type="number" min="${min}" max="${max}" step="${isHalf(k) ? 0.5 : 1}" value="${on ? v : ''}" placeholder="${shown}" data-cadre-num="${esc(k)}" aria-label="${esc(T(lab))}" class="${on ? '' : 'is-default'}"><small>${esc(unit)}</small></label></div>`; };
         const swatches = (k, val, {small = false, none = true} = {}) => `<div class="cadre-sws${small ? ' is-small' : ''}" role="group" aria-label="${esc(T('Couleur'))}">${none ? `<button type="button" class="cadre-sw is-def" data-cadre-set="${esc(k)}" data-v="" aria-pressed="${!val}" title="${esc(T('Par défaut'))}"><span>${esc(T('Par défaut'))}</span></button>` : ''}${PALETTE.map(([n, c, l]) => `<button type="button" class="cadre-sw" data-cadre-set="${esc(k)}" data-v="${n}" aria-pressed="${val === n}" title="${esc(T(l))}" aria-label="${esc(T(l))}"><i style="background:${c}"></i></button>`).join('')}<button type="button" class="cadre-sw is-other" data-cadre-other="${esc(k)}" aria-pressed="${!!val && val.startsWith('#')}" title="${esc(T('Autre couleur…'))}" aria-label="${esc(T('Autre couleur…'))}"><i style="background:${val && val.startsWith('#') ? val : 'conic-gradient(red, yellow, lime, cyan, blue, magenta, red)'}"></i></button></div>`;
         /** les styles du trait, chacun avec son petit dessin */
         const styles = (k, val) => {
@@ -403,7 +406,7 @@
             const r = e.target.closest('[data-cadre-range], [data-cadre-num]'); if (!r) return;
             const k = r.dataset.cadreRange || r.dataset.cadreNum; if (r.value === '' || !Number.isFinite(Number(r.value))) return;
             if (!dragFrom) dragFrom = {...cur};
-            const v = Math.max(Number(r.min), Math.min(Number(r.max), Math.round(Number(r.value) || 0)));
+            const v = Math.max(Number(r.min), Math.min(Number(r.max), isHalf(k) ? Math.round((Number(r.value) || 0) * 2) / 2 : Math.round(Number(r.value) || 0)));
             cur = setP(cur, k, v); live();
             const other = pop.querySelector(r.dataset.cadreRange ? `[data-cadre-num="${k}"]` : `[data-cadre-range="${k}"]`); if (other && other !== r) other.value = v;
             pop.querySelectorAll(`[data-cadre-range="${k}"], [data-cadre-num="${k}"]`).forEach(x => x.classList.remove('is-default'));

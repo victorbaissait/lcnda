@@ -55,6 +55,15 @@ function cadre_int(mixed $v, int $lo, int $hi): ?int
     return null;
 }
 
+/** Une épaisseur de trait : de 0,5 en 0,5 px (« 1.5 » ou « 1,5 » accepté) ; null si hors bornes ou pas un demi. */
+function cadre_half(mixed $v, int $lo, int $hi): int|float|null
+{
+    if (is_string($v) && preg_match('/^-?\d{1,3}(?:[.,]\d{1,2})?$/', $v)) { $v = (float) str_replace(',', '.', $v); }
+    if (is_int($v)) { return $v >= $lo && $v <= $hi ? $v : null; }
+    if (!is_float($v) || !is_finite($v) || round($v * 2) !== $v * 2 || $v < $lo || $v > $hi) { return null; }
+    return floor($v) === $v ? (int) $v : $v;
+}
+
 function cadre_color(mixed $v): string
 {
     if (!is_string($v)) { return ''; }
@@ -69,7 +78,7 @@ function cadre_clean_side(mixed $v): ?array
 {
     if (!is_array($v)) { return null; }
     $o = [];
-    if (($w = cadre_int($v['w'] ?? null, 0, 8)) !== null) { $o['w'] = $w; }
+    if (($w = cadre_half($v['w'] ?? null, 0, 8)) !== null) { $o['w'] = $w; }
     if (in_array($v['s'] ?? null, CADRE_CSS_STYLES, true)) { $o['s'] = $v['s']; } // (un côté à part : les traits de CSS seulement)
     if (($c = cadre_color($v['c'] ?? null)) !== '') { $o['c'] = $c; }
     return $o ?: null;
@@ -97,7 +106,7 @@ function cadre_clean(mixed $s): array
 {
     if (!is_array($s)) { return []; }
     $out = [];
-    if (($bw = cadre_int($s['bw'] ?? null, 0, 8)) !== null) { $out['bw'] = $bw; }
+    if (($bw = cadre_half($s['bw'] ?? null, 0, 8)) !== null) { $out['bw'] = $bw; }
     if (($bc = cadre_color($s['bc'] ?? null)) !== '') { $out['bc'] = $bc; }
     if (($br = cadre_int($s['br'] ?? null, 0, 24)) !== null) { $out['br'] = $br; }
     foreach (['bs' => CADRE_STYLES, 'shadow' => ['on', 'off'], 'head' => ['plain', 'color']] as $k => $allowed) {
