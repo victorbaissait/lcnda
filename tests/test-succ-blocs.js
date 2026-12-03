@@ -21,7 +21,8 @@ const {findPhp, phpRuntimeArgs, devBundledPhp} = require('../electron/php-server
 const SHOTS = process.env.SHOTS || '';
 
 let fails = 0;
-const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } catch (e) { fails++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 6).join('\n  ')); } };
+const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null; /* pour relancer une partie seulement (par défaut : tout) */
+const t = async (name, fn) => { if (ONLY && !ONLY.test(name) && !/^un dossier de succession|^aucune erreur/.test(name)) return; try { await fn(); console.log('✓ ' + name); } catch (e) { fails++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 6).join('\n  ')); } };
 
 (async () => {
     const phpPath = findPhp([devBundledPhp()]) || 'php';
