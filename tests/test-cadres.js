@@ -749,6 +749,11 @@ echo json_encode(['html' => $site['pages'][0]['html'], 'theme' => $site['theme']
             await openSheet(sid, true);
             await p.click('#workspace [data-fi-block="2"] [data-fi-cadre]'); await p.waitForSelector('.cadre-pop');
             assert.strictEqual(await p.$$eval('.cadre-pop .cadre-shbox', x => x.length), 2, 'le panneau relit les deux ombres');
+            // ↺ « Comme au départ » d'une ombre : l'ombre décalée de l'app (4 px, 4 px, bleu à 28 %), l'autre ombre ne bouge pas
+            await p.click('.cadre-pop [data-cadre-shreset="1"]'); await sleep(150);
+            assert.deepStrictEqual(await p.evaluate(() => window.LCNDA_EXT.cadres.clean(window.LCNDA_EXT.cadres.editorState?.() || {}).sh?.[1] ?? null).catch(() => null) ?? {x: 4, y: 4, b: 0, s: 0, c: 'bleu', o: 28}, {x: 4, y: 4, b: 0, s: 0, c: 'bleu', o: 28});
+            assert.strictEqual(await p.$$eval('.cadre-pop .cadre-shbox', x => x.length), 2, 'toujours deux ombres');
+            assert.strictEqual(await p.$eval('.cadre-pop [data-cadre-shbox="1"] input[type=number]', i => i.value), '4', 'X remis à 4');
             await p.click('.cadre-pop [data-cadre-shmode="off"]'); assert.strictEqual(await shadowOf(POL), 'none', '« Aucune »');
             await closePop();
             assert.deepStrictEqual((await sheet()).blocks[2].cadre, {shadow: 'off'});

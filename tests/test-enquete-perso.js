@@ -173,15 +173,47 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
         });
 
         /* ═════════ 3. boutons du haut ═════════ */
-        await t('🔘 boutons du haut : sans « Modifier » ni chronomètre', async () => {
-            await openInv(ID.inv); await organise();
-            await orgMore('[data-enq-buttons]'); await p.waitForSelector('dialog.enq-btn-dlg[open]');
-            await p.uncheck('dialog.enq-btn-dlg [name=b][value=edit]'); await p.uncheck('dialog.enq-btn-dlg [name=b][value=chrono]');
-            await act('dialog.enq-btn-dlg [data-ok]');
+        await t('🔘 boutons du haut : anciens réglages (cases décochées → Caché) ; Bouton / Dans ⋯ / Caché ; l’ordre (rangée et ⋯) ; ↶ ; ↺', async () => {
+            // une enquête rangée avant : « Modifier » et le chronomètre décochés
+            const p0 = await perso(ID.inv); delete p0.head; p0.buttonsOff = ['edit', 'chrono'];
+            await post('enquetes_plus', {op: 'perso_save', investigation_id: ID.inv, perso: p0});
+            await openInv(ID.inv);
             assert.ok(!(await p.isVisible('#edit-investigation'))); assert.ok(!(await p.isVisible('[data-enq-chrono]')));
             assert.ok(await p.isVisible('[data-enq-print]'));
-            assert.deepStrictEqual((await perso(ID.inv)).buttonsOff, ['edit', 'chrono']);
-            await done();
+            await organise(); await orgMore('[data-enq-buttons]'); await p.waitForSelector('dialog.enq-btn-dlg[open] [data-order-key="edit"]');
+            const stOf = k => p.$eval(`dialog.enq-btn-dlg [data-order-key="${k}"] [data-hh-st].is-active`, b => b.dataset.hhSt);
+            assert.strictEqual(await stOf('edit'), 'hidden'); assert.strictEqual(await stOf('chrono'), 'hidden'); assert.strictEqual(await stOf('m:dup'), 'menu', 'ce qui était dans ⋯ y reste');
+            const setSt = (k, v) => act(() => p.click(`dialog.enq-btn-dlg [data-order-key="${k}"] [data-hh-st="${v}"]`));
+            const H = '.investigation-detail > .page-header';
+            await setSt('edit', 'menu');
+            assert.ok(await p.$(`${H} .ui-ph-menu #edit-investigation`), '« Modifier » dans ⋯');
+            await setSt('m:dup', 'button');
+            assert.ok(await p.isVisible(`${H} .ui-ph-actions [data-enq-dup]`), '« Dupliquer » en bouton');
+            await setSt('m:delete', 'hidden');
+            assert.ok(!(await p.isVisible('#delete-investigation'))); assert.strictEqual(await p.$(`${H} .ui-ph-menu > #delete-investigation:not([hidden])`), null);
+            await setSt('chrono', 'button'); assert.ok(await p.isVisible('[data-enq-chrono]'));
+            assert.deepStrictEqual((await perso(ID.inv)).head.st.edit, 'menu');
+            // l'ordre : « Imprimer » avant « Exporter » dans la rangée ; « Exporter le rapport » en tête du ⋯
+            await act(() => p.$eval('dialog.enq-btn-dlg [data-order-key="print"] [data-hh-move="-1"]', b => b.click()));
+            const before = (a, b) => p.evaluate(([x, y]) => !!(document.querySelector(x).compareDocumentPosition(document.querySelector(y)) & Node.DOCUMENT_POSITION_FOLLOWING), [a, b]);
+            assert.ok(await before(`${H} [data-enq-print]`, `${H} [data-enq-export]`), 'Imprimer, puis Exporter');
+            const menuOrder = () => p.$$eval(`${H} .ui-ph-menu > [data-enq-hk]:not([hidden])`, l => l.map(x => x.dataset.enqHk));
+            const m0 = await menuOrder(); assert.deepStrictEqual(m0.slice(0, 3), ['edit', 'm:org', 'm:printblocks'], 'le ⋯ suit l’ordre de la liste ' + JSON.stringify(m0));
+            let o2 = null;
+            for (let i = 0; i < 3; i++) { if (i === 2) o2 = (await perso(ID.inv)).head.order; await act(() => p.$eval('dialog.enq-btn-dlg [data-order-key="m:report"] [data-hh-move="-1"]', b => b.click())); }
+            const m1 = await menuOrder(); assert.ok(m1.indexOf('m:report') < m1.indexOf('m:org'), JSON.stringify(m1));
+            // ↶ : l'ordre d'avant
+            await toastUndo('Boutons du haut');
+            assert.deepStrictEqual((await perso(ID.inv)).head.order, o2, '↶ le dernier déplacement');
+            // ↺ Comme au départ
+            await act(() => p.click('dialog.enq-btn-dlg [data-enq-head-reset]'));
+            assert.ok(await p.isVisible('#edit-investigation')); assert.ok(!(await perso(ID.inv)).head);
+            await closeDialogs();
+            // de nouveau « sans Modifier ni chronomètre » (la suite des essais l'attend)
+            await orgMore('[data-enq-buttons]'); await p.waitForSelector('dialog.enq-btn-dlg[open] [data-order-key="edit"]');
+            await setSt('edit', 'hidden'); await setSt('chrono', 'hidden');
+            assert.ok(!(await p.isVisible('#edit-investigation'))); assert.ok(!(await p.isVisible('[data-enq-chrono]')));
+            await closeDialogs(); await done();
         });
 
         /* ═════════ 4. apparence ═════════ */
@@ -421,9 +453,9 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
             await p.setViewportSize({width: 390, height: 860});
             await openInv(ID.inv); await organise();
             await orgMore('[data-enq-buttons]'); await p.waitForSelector('dialog.enq-btn-dlg[open]');
-            await p.check('dialog.enq-btn-dlg [name=b][value=more]');
-            if (await p.isChecked('dialog.enq-btn-dlg [name=b][value=edit]')) await p.uncheck('dialog.enq-btn-dlg [name=b][value=edit]');
-            await act('dialog.enq-btn-dlg [data-ok]'); await done();
+            await p.waitForSelector('dialog.enq-btn-dlg[open] [data-order-key="edit"]');
+            if (!(await p.$('dialog.enq-btn-dlg [data-order-key="edit"] [data-hh-st="hidden"].is-active'))) await act(() => p.click('dialog.enq-btn-dlg [data-order-key="edit"] [data-hh-st="hidden"]'));
+            await closeDialogs(); await done();
             for (const dark of [false, true]) {
                 await p.evaluate(d => { document.documentElement.dataset.theme = d ? 'dark' : 'light'; }, dark);
                 await openInv(ID.inv);
@@ -440,7 +472,7 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
             }
             await openInv(ID.inv); await organise();
             await orgMore('[data-enq-buttons]'); await p.waitForSelector('dialog.enq-btn-dlg[open]');
-            await p.check('dialog.enq-btn-dlg [name=b][value=edit]'); await act('dialog.enq-btn-dlg [data-ok]'); await done();
+            await p.waitForSelector('dialog.enq-btn-dlg[open] [data-order-key="edit"]'); await act(() => p.click('dialog.enq-btn-dlg [data-order-key="edit"] [data-hh-st="button"]')); await closeDialogs(); await done();
             await p.evaluate(() => { document.documentElement.dataset.theme = 'light'; }); await p.setViewportSize({width: 1440, height: 900});
         });
         assert.deepStrictEqual(errs, [], 'erreurs JS : ' + errs.join(' | '));

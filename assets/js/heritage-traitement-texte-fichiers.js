@@ -122,7 +122,11 @@
                         {id: 'epub', label: i18n('📱 Livre numérique (.epub)'), hint: i18n('liseuses : Kobo, Livres, Calibre…'), ext: 'epub', copy: false, run: async o => download(await this.fileOf('epub'), o.filename)},
                         {id: 'html', label: i18n('🌐 Page web (.html)'), hint: i18n('à ouvrir dans un navigateur'), ext: 'html', copy: false, run: async o => download(await this.fileOf('html'), o.filename)},
                         {id: 'file', label: i18n('💾 Fichier de l’outil'), hint: i18n('.lcnda-texte (tout est gardé)'), ext: 'lcnda-texte', copy: false, run: async o => download(await this.fileOf('file'), o.filename)},
-                    ]}).then(r => { if (r && !['pdf', 'print'].includes(r.format)) toast(i18n('Exporté : {name}', {name: r.filename || base})); });
+                    ],
+                    // 📤 le document vers un outil de l'app (Présentation, Mise en page, Fiche thématique, Mon site…) : la fenêtre d'export commune (app-fiche-exports.js) ; ses formats restent les siens
+                    content: {formats: false, tools: ['keynote', 'layout', 'book', 'fiche', 'site', 'basket', 'board', 'other'], get: async () => {
+                        const page = await (await this.fileOf('html')).text(), md = await (await this.fileOf('md')).text();
+                        return {title: this.name, html: ((/<body[^>]*>([\s\S]*)<\/body>/i.exec(page) || [, page])[1]), md}; }}}).then(r => { if (r && !['pdf', 'print'].includes(r.format)) toast(i18n('Exporté : {name}', {name: r.filename || base})); });
             },
             /** pour imprimer et le PDF : chaque page comme à l'écran (en-tête, pied, notes, filigrane) */
             async pagedHtml() {

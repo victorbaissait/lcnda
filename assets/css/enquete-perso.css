@@ -381,3 +381,4 @@ article.enq-pc { border: 1px solid var(--line-color); padding: 8px 10px; margin:
 .lc-cote-field { display: inline-block; margin: 4px 0 0 6px; }
 .lc-cote-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
 .lc-cote-strip:empty { display: none; }
+.enq-perso-dlg.enq-btn-dlg { width: min(760px, calc(100vw - 24px)); }

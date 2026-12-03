@@ -95,6 +95,28 @@
     const KINDS = {text: ['📝', 'Texte'], list: ['☑️', 'Liste à cocher'], budget: ['💶', 'Budget']};
     const PRESETS = [['Hypothèses', '🧪', 'list'], ['À demander aux archives', '📮', 'list'], ['Contacts', '📇', 'list'], ['Cotes à consulter', '🏷', 'list'], ['Budget', '💶', 'budget'], ['Notes', '📝', 'text']];
     const BUTTONS = [['edit', '✎', 'Modifier'], ['export', '⤓', 'Exporter'], ['print', '🖨', 'Imprimer'], ['more', '⋯', 'Plus d’actions (⋯)'], ['star', '⭐', 'Raccourci (⭐)'], ['chrono', '⏱', 'Chronomètre']];
+    /* 🔘 les boutons du haut et les actions du ⋯ : Bouton / Dans ⋯ / Caché, dans l'ordre choisi (comme « ⚙️ Boutons de l'en-tête » de la fiche,
+     * app-apparence.js) ; clé, icône, nom, où le trouver, où il est au départ, ce qu'il ne peut pas être */
+    const HEAD = [['edit', '✎', 'Modifier', '#edit-investigation', 'button'], ['export', '⤓', 'Exporter', '[data-enq-export]', 'button'], ['print', '🖨', 'Imprimer', '[data-enq-print]', 'button'],
+        ['star', '⭐', 'Raccourci (⭐)', '.h-sc-star', 'button', ['menu']], ['chrono', '⏱', 'Chronomètre', '[data-enq-chrono]', 'button', ['menu']],
+        ['m:org', '🧩', 'Organiser la page', '.ui-ph-menu > [data-enq-org], [data-enq-hk="m:org"]', 'menu'], ['m:printblocks', '🖨', 'Blocs du rapport…', '.ui-ph-menu > [data-enq-print-blocks], [data-enq-hk="m:printblocks"]', 'menu'],
+        ['m:report', '⤓', 'Exporter le rapport…', '[data-enq-report-export]', 'menu'], ['m:dup', '⧉', 'Dupliquer l’enquête', '[data-enq-dup]', 'menu'],
+        ['m:chronoreset', '⏱', 'Remettre le temps à zéro', '[data-enq-chrono-reset]', 'menu'], ['m:delete', '🗑', 'Supprimer l’enquête', '#delete-investigation', 'menu'],
+        ['more', '⋯', 'Plus d’actions (⋯)', '.page-header details.ui-ph-more', 'button', ['menu', 'hidden']]];
+    const HEAD_STATES = [['button', 'Bouton'], ['menu', 'Dans ⋯'], ['hidden', 'Caché']];
+    /** le réglage des boutons : celui de l'enquête, sinon le défaut, sinon (anciennes enquêtes) les cases décochées → « Caché » */
+    function headCfg(p, d) {
+        const src = p.head && typeof p.head === 'object' ? p.head : d.head && typeof d.head === 'object' ? d.head : null, keys = HEAD.map(h => h[0]), st = {};
+        HEAD.forEach(h => { st[h[0]] = h[4]; });
+        if (src) {
+            Object.entries(obj(src.st)).forEach(([k, v]) => { const h = HEAD.find(x => x[0] === k); if (h && HEAD_STATES.some(x => x[0] === v) && !(h[5] || []).includes(v)) st[k] = v; });
+            const o = Array.isArray(src.order) ? src.order.filter(k => keys.includes(k)) : [];
+            return {order: [...new Set([...o, ...keys])], st};
+        }
+        const off = Array.isArray(p.buttonsOff) ? p.buttonsOff : Array.isArray(d.buttonsOff) ? d.buttonsOff : [];
+        off.forEach(k => { if (k === 'more') HEAD.filter(h => h[4] === 'menu').forEach(h => { st[h[0]] = 'hidden'; }); else if (st[k] === 'button') st[k] = 'hidden'; }); // ce qui était déjà dans le menu y reste
+        return {order: keys.slice(), st};
+    }
     const DOC_STATES = [['todo', '⏳', 'À consulter'], ['seen', '👁', 'Consulté'], ['ordered', '📮', 'Commandé'], ['received', '📬', 'Reçu'], ['none', '🚫', 'Rien trouvé']];
     const BASES = [['to_explore', 'À explorer'], ['promising', 'En cours'], ['explored', 'Explorée'], ['closed', 'Impasse']];
     const BASE_STATUSES = {to_explore: ['to_explore_priority', 'to_explore'], promising: ['promising'], explored: ['explored'], closed: ['closed']};
@@ -139,7 +161,7 @@
         return {
             layout: {order, hidden, widths, folded, parent}, custom, groups, fb, bx: obj(p.bx), cadres: cleanCadres(p.cadres !== undefined ? p.cadres : d.cadres, keys), statuses: statuses.length ? statuses : clone(DEF_STATUSES),
             fields: Array.isArray(p.fields) ? p.fields.filter(f => FKEYS.includes(f)) : Array.isArray(d.fields) ? d.fields.filter(f => FKEYS.includes(f)) : FKEYS.slice(),
-            buttonsOff: Array.isArray(p.buttonsOff) ? p.buttonsOff : Array.isArray(d.buttonsOff) ? d.buttonsOff : [],
+            buttonsOff: Array.isArray(p.buttonsOff) ? p.buttonsOff : Array.isArray(d.buttonsOff) ? d.buttonsOff : [], head: headCfg(p, d),
             look: obj(p.look && typeof p.look === 'object' ? p.look : d.look),
             docs: obj(p.docs), items: obj(p.items), filters: Array.isArray(p.filters) ? p.filters : [], print: p.print && typeof p.print === 'object' ? p.print : null,
         };
@@ -839,7 +861,7 @@
         page.classList.add('enq-perso');
         page.classList.toggle('enq-editing', editing.has(id) && !ro);
         /* — 3. les boutons du haut — */
-        page.dataset.enqOff = e.buttonsOff.filter(k => BUTTONS.some(b => b[0] === k)).join(' ');
+        page.dataset.enqOff = HEAD.filter(h => e.head.st[h[0]] === 'hidden' && !h[0].startsWith('m:')).map(h => h[0]).join(' '); // (le ⭐ peut arriver après : caché aussi par la feuille de style)
         /* — 4. l'apparence — */
         const look = e.look;
         if (/^#[0-9a-f]{3,8}$/i.test(String(look.color || ''))) { page.style.setProperty('--enq-c', look.color); page.classList.add('enq-has-color'); }
@@ -852,7 +874,8 @@
         const meta = page.querySelector(':scope > .enq-meta-bar');
         if (meta && !ro) meta.insertAdjacentHTML('afterbegin', `<button type="button" class="button secondary enq-org-btn${editing.has(id) ? ' is-active' : ''}" data-enq-org aria-pressed="${editing.has(id)}" title="${esc(T('Ranger la page : blocs, largeurs, cadres à toi, apparence'))}">${editing.has(id) ? '✓ ' + esc(T('Terminé')) : '🧩 ' + esc(T('Organiser'))}</button>`);
         const menu = page.querySelector('.ui-ph-more .ui-ph-menu');
-        if (menu && !ro) menu.insertAdjacentHTML('afterbegin', `<button type="button" data-enq-org>🧩 ${esc(T('Organiser la page'))}</button><button type="button" data-enq-print-blocks>🖨 ${esc(T('Blocs du rapport…'))}</button>`);
+        if (menu && !ro) menu.insertAdjacentHTML('afterbegin', `<button type="button" data-enq-org data-enq-hk="m:org">🧩 ${esc(T('Organiser la page'))}</button><button type="button" data-enq-print-blocks data-enq-hk="m:printblocks">🖨 ${esc(T('Blocs du rapport…'))}</button>`);
+        applyHead(page, e, ro);
         /* — les morceaux de la page — */
         const titles = [...page.querySelectorAll(':scope > .section-title')];
         const jTitle = titles.find(t => t.querySelector('[data-enq-pview]')) || null, pTitle = titles.find(t => t.querySelector('#new-investigation-folder, #add-investigation-media')) || null;
@@ -1193,14 +1216,49 @@
             else await addCustom({title, icon: f.icon.value.trim(), kind: f.kind.value, group});
         });
     }
-    function openButtonsDialog() {
-        const e = E();
-        const dlg = dialog('enq-btn-dlg', T('PAGE DE L’ENQUÊTE'), `🔘 ${T('Boutons du haut')}`, `<p class="muted">${esc(T('Coche les boutons à montrer en haut de la page.'))}</p><div class="enq-check-list">${BUTTONS.map(([k, ic, l]) => `<label class="checkbox-line"><input type="checkbox" name="b" value="${k}"${e.buttonsOff.includes(k) ? '' : ' checked'}> ${ic} ${esc(T(l))}</label>`).join('')}</div>`, {withDefault: true});
-        dlg.querySelector('form').addEventListener('submit', async ev => {
-            ev.preventDefault(); const off = BUTTONS.map(b => b[0]).filter(k => !ev.target.querySelector(`[name=b][value="${k}"]`).checked);
-            alsoDefault(dlg, 'buttonsOff', off); dlg.close();
-            await save(p => { p.buttonsOff = off; }, T('Boutons du haut changés'));
+    /** 🔘 les boutons du haut et le ⋯ : chacun à sa place (Bouton dans la rangée, Dans ⋯, Caché), dans l'ordre choisi.
+     *  Consultation sans menu ⋯ : ce qui devait être « Dans ⋯ » se montre en bouton, comme sur la fiche. */
+    function applyHead(page, e, ro) {
+        const head = page.querySelector(':scope > .page-header'); if (!head) return;
+        const row = head.querySelector('.ui-ph-actions'), more = head.querySelector('details.ui-ph-more'), menu = more?.querySelector('.ui-ph-menu');
+        e.head.order.forEach(k => {
+            const h = HEAD.find(x => x[0] === k); if (!h || k === 'more' || k === 'chrono' || k === 'star') return; // ⏱ et ⭐ restent où ils sont (montrés ou cachés)
+            const el = page.querySelector(`[data-enq-hk="${CSS.escape(k)}"]`) || page.querySelector(h[3]); if (!el || el.closest('.enq-grid')) return;
+            el.dataset.enqHk = k;
+            let st = e.head.st[k]; if (st === 'menu' && !menu) st = 'button';
+            el.hidden = st === 'hidden';
+            if (st === 'button' && row) { if (el.closest('.ui-ph-menu')) el.classList.add('button', 'small', 'secondary'); el.classList.add('enq-hbtn'); more && more.parentElement === row ? row.insertBefore(el, more) : row.appendChild(el); }
+            else if (st === 'menu' && menu) { if (el.classList.contains('enq-hbtn') || !el.closest('.ui-ph-menu')) el.classList.remove('button', 'small', 'secondary', 'enq-hbtn'); menu.appendChild(el); }
         });
+        // le ⋯ : seulement s'il lui reste une action ; un menu vide disparaît
+        if (more) more.hidden = e.head.st.more === 'hidden' || ![...(menu?.children || [])].some(c => !c.hidden);
+        const star = head.querySelector('.h-sc-star'); if (star) star.hidden = e.head.st.star === 'hidden';
+        // la rangée est rangée ici, d'après le choix de la personne : l'en-tête commun (app-pages.js) ne la réordonne plus
+        head.setAttribute('data-ph-off', '');
+    }
+    /** ⚙️ « Boutons du haut » : la liste de la fiche (app-apparence.js, ext.headButtonsList) — Bouton / Dans ⋯ / Caché, ⠿ ou Alt + ↑ / ↓ ;
+     *  chaque changement se voit tout de suite et se défait avec ↶ ; « ↺ Comme au départ » */
+    function headRowHtml(e, k, i) {
+        const h = HEAD.find(x => x[0] === k); if (!h) return '';
+        const st = e.head.st[k], no = h[5] || [], nm = T(h[2]), note = k === 'more' ? T('Toujours là tant qu’il reste une action dedans.') : k.startsWith('m:') ? T('Action du menu ⋯') : '';
+        const seg = `<div class="segmented lc-hh-seg" role="radiogroup" aria-label="${esc(T('Où mettre « {nm} »', {nm}))}">${HEAD_STATES.map(([v, l]) => `<button type="button" role="radio" data-hh-st="${v}" class="${st === v ? 'is-active' : ''}" aria-checked="${st === v}" tabindex="${st === v ? 0 : -1}"${no.includes(v) ? ' disabled' : ''}>${esc(T(l))}</button>`).join('')}</div>`;
+        return `<div class="order-row has-visibility lc-hh-row${k.startsWith('m:') ? ' lc-hh-mrow' : ''} is-${st}" data-order-key="${esc(k)}"><span class="order-grip" draggable="true" aria-hidden="true">⠿</span><span class="order-number">${String(i + 1).padStart(2, '0')}</span><span class="lc-hh-ico" aria-hidden="true">${esc(h[1])}</span><b>${esc(nm)}${note ? ` <small class="muted">${esc(note)}</small>` : ''}</b>${seg}<span class="page-actions"><button type="button" class="icon-button small" data-hh-move="-1" title="${esc(T('Monter'))}" aria-label="${esc(T('Monter'))}">↑</button><button type="button" class="icon-button small" data-hh-move="1" title="${esc(T('Descendre'))}" aria-label="${esc(T('Descendre'))}">↓</button></span></div>`;
+    }
+    const readHead = list => { const rows = [...list.querySelectorAll('.order-row[data-order-key]')]; return {order: rows.map(r => r.dataset.orderKey), st: Object.fromEntries(rows.map(r => [r.dataset.orderKey, r.querySelector('[data-hh-st].is-active')?.dataset.hhSt || 'button']))}; };
+    function openButtonsDialog() {
+        const dlg = dialog('enq-btn-dlg', T('PAGE DE L’ENQUÊTE'), `🔘 ${T('Boutons du haut')}`, `<div class="lc-hh-dlg order-editor"><p class="muted">${esc(T('Pour chaque bouton et chaque action du menu ⋯ : « Bouton » (dans la rangée du haut), « Dans ⋯ » (dans le menu ⋯) ou « Caché » (nulle part). Glisse ⠿, ou Alt + ↑ / ↓, pour l’ordre : il vaut aussi dans le menu ⋯.'))}</p>
+            <div class="lc-hh-dlg-foot"><button type="button" class="button small secondary" data-enq-head-reset>${esc(T('↺ Comme au départ'))}</button></div>
+            <div class="order-list block-order-list lc-hh-order" data-enq-head-list></div></div>`, {okLabel: T('Fermer'), withDefault: true});
+        const list = dlg.querySelector('[data-enq-head-list]');
+        const draw = () => { list.innerHTML = E().head.order.map((k, i) => headRowHtml(E(), k, i)).join(''); };
+        draw();
+        if (ext.headButtonsList?.bind) ext.headButtonsList.bind(list);
+        else list.addEventListener('click', ev => { const b = ev.target.closest('[data-hh-st]'); if (!b || b.disabled) return; b.closest('.lc-hh-seg').querySelectorAll('[data-hh-st]').forEach(x => { x.classList.toggle('is-active', x === b); x.setAttribute('aria-checked', String(x === b)); }); list.dispatchEvent(new Event('change', {bubbles: true})); });
+        const keep = v => { if (dlg.querySelector('[name=as_default]')?.checked) { const d = defaults(); d.head = clone(v); lsSet(KEY, d); } };
+        list.addEventListener('change', async () => { const v = readHead(list); keep(v); await save(p => { p.head = v; delete p.buttonsOff; }, T('Boutons du haut changés')); });
+        dlg.querySelector('[data-enq-head-reset]').addEventListener('click', async () => { await save(p => { delete p.head; p.buttonsOff = []; }, T('Boutons du haut remis comme au départ')); const d = defaults(); if (dlg.querySelector('[name=as_default]')?.checked && d.head) { delete d.head; lsSet(KEY, d); } draw(); });
+        dlg.querySelector('form').addEventListener('submit', ev => { ev.preventDefault(); dlg.close(); });
+        return dlg;
     }
     function openLookDialog() {
         const e = E(), look = e.look, imgs = (cur.data?.media || []).filter(m => (A().normalizedMediaType ? A().normalizedMediaType(m) : m.media_type) === 'image');
@@ -1286,13 +1344,13 @@
     }
     /** ⭐ ce rangement pour les nouvelles enquêtes (les cadres sans leur contenu) ; ↶ Annuler */
     function asDefault() {
-        const e = E(), d = {layout: e.layout, groups: e.groups, cadres: e.cadres, fb: e.fb.map(b => (b.type === 'photo' ? {...b, inquiry: 0} : b)), custom: e.custom.map(c => ({id: c.id, title: c.title, icon: c.icon, kind: c.kind, text: '', items: []})), statuses: e.statuses, fields: e.fields, buttonsOff: e.buttonsOff, look: {...e.look, cover: 0}};
+        const e = E(), d = {layout: e.layout, groups: e.groups, cadres: e.cadres, fb: e.fb.map(b => (b.type === 'photo' ? {...b, inquiry: 0} : b)), custom: e.custom.map(c => ({id: c.id, title: c.title, icon: c.icon, kind: c.kind, text: '', items: []})), statuses: e.statuses, fields: e.fields, buttonsOff: e.buttonsOff, head: e.head, look: {...e.look, cover: 0}};
         const act = () => lsSet(KEY, clone(d));
         if (A().undoLocalChange) A().undoLocalChange(T('Les nouvelles enquêtes auront cette page'), [KEY], act, () => cur.ctx?.reload?.());
         else { act(); toast(T('Les nouvelles enquêtes auront cette page')); }
     }
     async function resetLayout() {
-        await save(p => { ['layout', 'custom', 'groups', 'fb', 'cadres', 'statuses', 'fields', 'buttonsOff', 'look', 'print'].forEach(k => { delete p[k]; }); p.layout = {order: [...BKEYS], hidden: OFF0.slice(), widths: {}, folded: [], parent: {}}; }, T('Page remise comme au départ'));
+        await save(p => { ['layout', 'custom', 'groups', 'fb', 'cadres', 'statuses', 'fields', 'buttonsOff', 'head', 'look', 'print'].forEach(k => { delete p[k]; }); p.layout = {order: [...BKEYS], hidden: OFF0.slice(), widths: {}, folded: [], parent: {}}; }, T('Page remise comme au départ'));
     }
     /* 🗂 mes modèles */
     const models = () => (Array.isArray(lsGet(MKEY, [])) ? lsGet(MKEY, []) : []).filter(m => m && m.id && m.name);
@@ -1304,7 +1362,7 @@
             if (!name) { toast(T('Donne un nom au modèle.'), 'error'); return; }
             const m = {id: uid('m_'), name: name.slice(0, 80), icon: f.icon.value.trim().slice(0, 8) || '🧩', question: f.question.checked ? String(inv.question || '') : '',
                 items: f.items.checked ? items.map(it => [it.kind, it.title, ['to_explore_priority', 'to_explore'].includes(it.status) ? it.status : 'to_explore', it.url || '']) : [],
-                perso: {layout: e.layout, groups: e.groups, cadres: e.cadres, fb: e.fb.map(b => (b.type === 'photo' ? {...b, inquiry: 0} : b)), ...(f.content.checked && Object.keys(e.bx).length ? {bx: clone(e.bx)} : {}), custom: e.custom.map(c => (f.content.checked ? clone(c) : {id: c.id, title: c.title, icon: c.icon, kind: c.kind, text: '', items: []})), statuses: e.statuses, fields: e.fields, buttonsOff: e.buttonsOff, look: {...e.look, cover: 0}}};
+                perso: {layout: e.layout, groups: e.groups, cadres: e.cadres, fb: e.fb.map(b => (b.type === 'photo' ? {...b, inquiry: 0} : b)), ...(f.content.checked && Object.keys(e.bx).length ? {bx: clone(e.bx)} : {}), custom: e.custom.map(c => (f.content.checked ? clone(c) : {id: c.id, title: c.title, icon: c.icon, kind: c.kind, text: '', items: []})), statuses: e.statuses, fields: e.fields, buttonsOff: e.buttonsOff, head: e.head, look: {...e.look, cover: 0}}};
             dlg.close();
             const act = () => lsSet(MKEY, [...models(), m]);
             if (A().undoLocalChange) A().undoLocalChange(T('Modèle « {n} » enregistré : « 🗂 Depuis un modèle… »', {n: m.name}), [MKEY], act); else { act(); toast(T('Modèle « {n} » enregistré', {n: m.name})); }

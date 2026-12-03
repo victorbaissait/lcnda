@@ -60356,6 +60356,7 @@
  "Remettre {what} comme au départ ?": "Reset {what} to default?",
  "Remettre 📁 sans couleur": "Back to 📁 with no colour",
  "Remettre à faire": "Set back to to-do",
+ "Remettre cette ombre comme au départ (l’ombre décalée de l’app)": "Reset this shadow to the start (the app’s offset shadow)",
  "Remettre cette partie comme au départ": "Reset this part to default",
  "Remettre comme au départ": "Reset to default",
  "Remettre comme au départ : {key}": "Reset to default: {key}",

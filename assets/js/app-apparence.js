@@ -764,6 +764,7 @@
         return dlg;
     }
     ext.openHeadButtons = openHeadButtons;
+    ext.headButtonsList = {bind: bindHhList, STATES: HH_STATES}; // 🕵️ la même liste ailleurs (« Boutons du haut » d'une enquête, heritage-enquete-perso.js) : lignes .order-row + .lc-hh-seg
     /* ── Ordre et visibilité des éléments de l'en-tête, place de « ＋ Nouvelle observation » (K2) ── */
     const seenBadge = (kind, txt) => (UI().badge ? UI().badge(txt, kind) : `<span class="ui-badge is-${kind}">${esc(txt)}</span>`);
     function headElemsPanelHtml() {

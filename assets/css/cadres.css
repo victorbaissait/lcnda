@@ -110,6 +110,8 @@ body.is-kiosk [data-cadre-block] { display: none !important; }
 .cadre-preset small { font-size: 10.5px; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
 .cadre-shbox { display: grid; gap: 4px; padding: 8px; border: 2px solid var(--ink); background: var(--paper); min-width: 0; }
 .cadre-shbox-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cadre-shbox-head b { margin-right: auto; }
+.cadre-shbox-head .cadre-shreset { white-space: nowrap; }
 .cadre-shbox-head .icon-button { width: 28px; height: 28px; font-size: 16px; box-shadow: none; }
 .cadre-shadd { justify-self: start; }
 .cadre-hint { margin: 0; font-size: 12.5px; }
