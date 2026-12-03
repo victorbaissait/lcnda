@@ -237,7 +237,7 @@ const BUCH = {field: 'occupation', op: 'contains', value: 'bûcheron'}, KIDS3 = 
             }
             const any = await B.api('diagram_app_count', {what: 'persons', by: 'none', out: 'ids', dg_rules: rules, dg_match: 'any'}); assert.ok(any.ids.length > 1000, 'OU : ' + any.ids.length);
             // le compte en direct : moins de 300 ms (deux réglages différents, pas en mémoire)
-            for (const r of [[{field: 'occupation', value: 'tisserand'}, {field: 'gender', value: 'male'}], [{field: 'last_name', op: 'is', value: 'LACOMBE'}, {field: 'year', op: 'between', from: 1700, to: 1800}]]) {
+            for (const r of [[{field: 'occupation', value: 'tisserand'}, {field: 'gender', value: 'female'}], [{field: 'last_name', op: 'is', value: 'LACOMBE'}, {field: 'year', op: 'between', from: 1700, to: 1800}]]) {
                 const t0 = Date.now(), c = await B.api('diagram_app_count', {what: 'persons', by: 'none', out: 'count', names: 5, dg_rules: JSON.stringify(r)}), ms = Date.now() - t0;
                 assert.equal(c.status, 200); assert.ok(c.n > 0 && c.total === 5000, JSON.stringify(c).slice(0, 120)); assert.ok(ms < 300, `compte : ${ms} ms`);
             }
@@ -336,6 +336,35 @@ const BUCH = {field: 'occupation', op: 'contains', value: 'bûcheron'}, KIDS3 = 
             assert.match(saved.dg_rules || saved.rules, /bûcheron/);
             const keys = await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-diagram-mesures')).list.map(x => x.q.rules?.[0]?.field));
             assert.ok(keys.includes('occupation'));
+        });
+        await t('régression (carte en grille, zones, points, frise de vies) : prénom + sexe + naissance entre → exactement les événements de ces personnes, le tableau compte pareil', async () => {
+            const JEAN = {match: 'all', rules: [{field: 'first_name', op: 'contains', value: 'Jean', values: []}, {field: 'gender', value: 'male', values: []}, {field: 'year', op: 'between', from: 1840, to: 1860, values: []}]};
+            const take = (kind, crit) => p.evaluate(async ([kind, crit]) => {
+                const W = ms => new Promise(r => setTimeout(r, ms)), X = window.LCNDA_EXT, O = X.diagramAppOpts;
+                document.querySelectorAll('.h-dg-dlg').forEach(d => { try { d.close(); } catch (_) {} d.remove(); });
+                X.openDiagramEditor(null, {kind}); for (let i = 0; i < 40 && !document.querySelector('.h-dg-dlg [data-dg-preview]'); i++) await W(100);
+                const dlg = document.querySelector('.h-dg-dlg'); dlg.querySelector('[data-dg-tab="app"]').click(); await W(600);
+                const el = dlg.querySelector('[data-crit-panel] [data-crit]') || dlg.querySelector('[data-dgo-box] [data-crit]'); const c = el._crit || X.criteria.bind(el); c.set(crit || {match: 'all', rules: []}); await W(200);
+                const pn = dlg.querySelector('[data-crit-panel]')?.parentElement; if (pn?._critReady) await pn._critReady;
+                const go = O.CUSTOM?.[kind] ? dlg.querySelector(O.CUSTOM[kind].go) : dlg.querySelector('[data-dg-kappgo]') || [...dlg.querySelectorAll('button')].find(b => [...b.attributes].some(a => /^data-[a-z0-9]+-go$/.test(a.name)) && !b.closest('details, [data-dgo-box], [data-crit-panel]'));
+                const before = JSON.stringify(dlg._spec()); go.click();
+                for (let i = 0; i < 80 && JSON.stringify(dlg._spec()) === before; i++) await W(150); await W(300);
+                const s = dlg._spec(), rows = s.rows || [];
+                dlg.querySelector('[data-dg-tab="data"]').click(); await W(400);
+                return {pids: [...new Set(rows.map(r => Number(r.pid || 0)).filter(Boolean))], n: rows.length, pidRows: rows.filter(r => Number(r.pid) === 1).length, table: dlg.querySelectorAll('[data-grid="0"] tbody tr').length,
+                    sum: dlg.querySelector('[data-dg-sum]')?.textContent || '', places: rows.map(r => r.label || r.name || '')}; }, [kind, crit]);
+            // 🔲 carte en grille : les événements de Jean seulement (naissance, mariage, décès), autant de lignes dans le tableau
+            const g0 = await take('tilegrid', null), g1 = await take('tilegrid', JEAN);
+            same(g1.pids, [1], 'grille : ' + g1.pids); assert.equal(g1.n, g0.pidRows, 'tous les événements de Jean, rien d’autre'); assert.ok(g1.n >= 2 && g1.n < g0.n); assert.equal(g1.table, g1.n, 'le tableau compte pareil');
+            assert.match(g1.sum, /Seulement : prénom « Jean », hommes, nés entre 1840 et 1860/);
+            // 🗺 zones (naissances par département) : une seule naissance, celle de Jean à Tulle
+            const z0 = await take('choropleth', null), z = await take('choropleth', JEAN);
+            const zr = await p.evaluate(() => document.querySelector('.h-dg-dlg')._spec().rows.map(r => Object.values(r).map(Number).filter(Number.isFinite).find(x => x > 0) || 0));
+            assert.ok(z.n === 1 && z0.n > 1, `${z0.n} → ${z.n}`); same(zr, [1], 'une naissance (Jean, à Tulle)');
+            // ⚫ carte en points (événements) : seulement Jean
+            const d0 = await take('dotmap', null), d = await take('dotmap', JEAN); assert.ok(d.n >= 1 && d.n < d0.n && d.pids.every(x => x === 1), JSON.stringify([d0.n, d]).slice(0, 200));
+            // 🌳 frise de vies (des personnes de la base) : seulement Jean
+            const tl = await take('timeline', JEAN); same(tl.pids, [1], 'frise : ' + JSON.stringify(tl).slice(0, 200)); assert.match(tl.sum, /Seulement/);
         });
         await t('📊 barres et 🥧 camembert : « Compter dans ma base » avec les mêmes critères, la phrase et le compte', async () => {
             for (const kind of ['bars', 'pie']) {

@@ -26,16 +26,22 @@
     const CRIT_SKIP = new Set(['flowtext', 'timetable', 'annotated', 'gpxtrack', 'gpx', 'elevation', 'chromo', 'cmruler', 'n1braid', 'n2vie', 'n2adnres', 'n2cmhist', 'n2succflux', 'n2devol', 'n2progres']);
     const CRIT_ACTIONS = new Set(['diagram_vie', 'diagram_lot_c', 'diagram_lot_a', 'diagram_famille', 'diagram_plus', 'diagram_adn_numbers', 'prenoms_transmis', 'famille_france', 'diagram_numbers', 'diagram_genea', 'diagram_more', 'diagram_geo', 'diagram_cartes2', 'diagram_lot_b', 'diagram_app_count', 'diagram_nouveaux2']);
     let critPane = null;
+    /** les critères d'un panneau en cours (pour les mémoires des données : une clé avec, une clé sans) */
+    ext.criteriaMarkUsed = d => { if (d && d._crit_applied && critPane?.pane?.isConnected) critPane.pane._critUsed = true; return d; }; // une réponse gardée en mémoire compte aussi
+    ext.criteriaPanelKey = () => (critPane?.pane?.isConnected ? JSON.stringify(ext.criteria?.params(critPane.ctl.get()) || {}) : '');
     function critWrapApi() {
         const app = A(); if (!app?.api || app.__critWrapped) return;
         const api0 = app.api.bind(app);
         app.api = (action, q, ...rest) => {
             const P = critPane;
-            if (P && P.pane.isConnected && (CRIT_ACTIONS.has(action) || /^lot_o_/.test(String(action))) && (q === undefined || (q && typeof q === 'object' && !Array.isArray(q))) && !q?.dg_rules && !q?.meta && q?.out !== 'ids') {
+            let mine = null;
+            if (P && P.pane.isConnected && (CRIT_ACTIONS.has(action) || /^lot_o_/.test(String(action))) && (q === undefined || (q && typeof q === 'object' && !Array.isArray(q))) && !q?.dg_rules && !q?.meta && !['ids', 'count'].includes(q?.out)) {
                 const p = ext.criteria?.params(P.ctl.get()) || {};
-                if (p.dg_rules) { q = {...(q || {}), ...p}; if (!(action === 'diagram_genea' && !['dates', 'lives', 'events'].includes(q.what)) && !(action === 'diagram_nouveaux2' && !['impasses', 'srcgen'].includes(q.what))) P.pane._critUsed = true; }
+                if (p.dg_rules) { q = {...(q || {}), ...p}; mine = P.pane; }
             }
-            return api0(action, q, ...rest);
+            const r = api0(action, q, ...rest);
+            // « utilisés » seulement si le serveur dit les avoir appliqués (_crit_applied, lib/bootstrap.php) : jamais d'après la seule demande
+            return mine && r?.then ? r.then(d => { if (d && d._crit_applied) mine._critUsed = true; return d; }) : r;
         };
         app.__critWrapped = true;
     }

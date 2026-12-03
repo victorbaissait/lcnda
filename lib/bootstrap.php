@@ -1402,6 +1402,8 @@ function json_response(mixed $data, int $status = 200): never
     header('X-Content-Type-Options: nosniff');
     // 🌐 un message d'erreur connu part dans la langue de la page (lib/i18n.php) ; en français rien ne change
     if (is_array($data) && isset($data['error']) && is_string($data['error']) && function_exists('i18n_t') && i18n_lang() !== 'fr') { $data['error'] = i18n_t($data['error']); }
+    // « ＋ Ajouter un critère » : la réponse dit si les critères ont vraiment servi (lib/diagram_options.php : dgo_people) — la page ne l'annonce qu'alors
+    if (!empty($GLOBALS['LCNDA_CRIT_APPLIED']) && is_array($data) && $data && !array_is_list($data)) { $data['_crit_applied'] = true; }
     echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
     exit;
 }

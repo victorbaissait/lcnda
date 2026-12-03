@@ -104,7 +104,8 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
             p.on('dialog', d => d.dismiss());
             await p.goto(base);
             await p.waitForFunction(() => window.LCNDA_APP?.state && window.LCNDA_EXT?.openDiagramEditor && window.LCNDA_EXT?.diagramBulle && window.LCNDA_EXT?.diagramGens, null, { timeout: 25000 });
-            await p.waitForTimeout(300);
+            // l'app finit de démarrer (elle referme les fenêtres ouvertes trop tôt) : on attend qu'elle soit calme
+            await p.waitForLoadState('networkidle').catch(() => {}); await p.waitForTimeout(1200);
             return p;
         };
         const shot = async (p, n) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: path.join(SHOTS, n + '.png') }); } };
@@ -122,11 +123,12 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
             await p.waitForSelector('.h-dg-dlg .h-gens [data-cq="gens"]');
             const opts = await p.$$eval('.h-dg-dlg [data-cq="gens"] option', l => l.map(o => Number(o.value)));
             assert.deepEqual(opts, [...opts].sort((a, b) => a - b), 'rangés dans l’ordre : ' + opts); for (const n of [2, 3, 4, 5, 6, 8, 10, 12, 15, 20]) assert.ok(opts.includes(n), 'raccourci ' + n);
-            await p.waitForTimeout(1500); console.log('DBG', await p.evaluate(() => { const x = [...document.querySelectorAll('select')].filter(e => e.getAttribute('data-cq') === 'gens'); return x.map(e => [e.isConnected, e.parentElement?.className, !!e._gens, e.closest('.h-dg-dlg') ? 'dlg' : 'out', e.closest('[hidden]') ? 'hidden' : '', document.querySelectorAll('.h-gens').length, document.querySelectorAll('.h-gens-n').length].join(',')).join(' | '); }));
             await p.fill('.h-dg-dlg .h-gens-n', '17'); await p.press('.h-dg-dlg .h-gens-n', 'Enter');
             assert.equal(await p.$eval('.h-dg-dlg [data-cq="gens"]', e => e.value), '17');
             const sent = new Promise(res => { const on = q => { if (/action=cartes_plus2/.test(q.url()) && /what=areas/.test(q.url())) { p.off('request', on); res(new URL(q.url()).searchParams.get('gens')); } }; p.on('request', on); });
             await p.click('.h-dg-dlg [data-cq-go]'); assert.equal(await sent, '17', 'envoyé au serveur');
+            // les données prises, l'éditeur montre « Données » : retour à « Depuis l'app », la valeur est restée
+            await p.waitForFunction(() => document.querySelector('.h-dg-dlg .h-dg-tabs .is-active')?.dataset.dgTab === 'data'); await p.click('.h-dg-dlg [data-dg-tab="app"]'); await p.waitForSelector('.h-dg-dlg .h-gens-n');
             await p.fill('.h-dg-dlg .h-gens-n', '99'); await p.press('.h-dg-dlg .h-gens-n', 'Enter');
             assert.equal(await p.$eval('.h-dg-dlg [data-cq="gens"]', e => e.value), '50', 'borné à 50'); assert.equal(await p.$eval('.h-dg-dlg .h-gens-n', e => e.value), '50');
             assert.equal(await p.$eval('.h-dg-dlg [data-gens-inc]', e => e.disabled), true, '＋ éteint à 50');
@@ -137,13 +139,14 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
         await t('générations : un préréglage « Graphique » (14) et une valeur reposée par un diagramme rouvert (7, 33) sont gardés', async () => {
             const i = await p.evaluate(() => window.LCNDA_EXT.diagramGraphique.PANELS.lifearea.findIndex(x => x[1]['[data-cq="gens"]'] === '14'));
             assert.ok(i >= 0, 'le préréglage 14 existe');
+            if (!await p.$('.h-dg-dlg [data-dgg]')) await p.click('.h-dg-dlg [data-dg-tab="app"]');
             await p.selectOption('.h-dg-dlg [data-dgg]', String(i)); await p.waitForTimeout(200);
             assert.equal(await p.$eval('.h-dg-dlg [data-cq="gens"]', e => e.value), '14'); assert.equal(await p.$eval('.h-dg-dlg .h-gens-n', e => e.value), '14');
             await p.$eval('.h-dg-dlg [data-cq="gens"]', e => { e.value = '33'; }); assert.equal(await p.$eval('.h-dg-dlg .h-gens-n', e => e.value), '33', 'une valeur qui n’était pas au menu');
             assert.ok(await p.$eval('.h-dg-dlg [data-cq="gens"]', e => [...e.options].some(o => o.value === '33')));
             // un ancien diagramme enregistré avec 7 générations : rouvert tel quel
-            const id = await p.evaluate(async () => { const r = await window.LCNDA_APP.api('save_diagram', {}, { method: 'POST', body: { name: 'Éventail ancien', kind: 'fan', spec: { kind: 'fan', o: { gens: 7, title: 'Éventail ancien' }, rows: [{ sosa: 1, name: 'Jean MAZAUD', value: '50' }] } } }); return r.id; });
-            assert.ok(id > 0); await closeAll(p); await p.evaluate(i2 => window.LCNDA_EXT.openDiagramEditor(i2), id);
+            const id = await p.evaluate(async () => { const r = await window.LCNDA_APP.api('save_diagram', {}, { method: 'POST', body: { name: 'Éventail ancien', kind: 'fan', spec: { kind: 'fan', o: { gens: 7, title: 'Éventail ancien' }, rows: [{ sosa: 1, name: 'Jean MAZAUD', value: '50' }] } } }); return r.result?.id ?? r.id; });
+            assert.ok(id > 0, 'enregistré : ' + JSON.stringify(id)); await closeAll(p); await p.evaluate(i2 => window.LCNDA_EXT.openDiagramEditor(i2), id);
             await p.waitForSelector('dialog.h-dg-dlg[open] [data-dg-preview] svg');
             assert.equal(await p.$eval('.h-dg-dlg [data-dg-preview]', e => e._blSpec?.o?.gens), 7);
         });

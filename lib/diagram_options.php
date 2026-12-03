@@ -140,6 +140,7 @@ function dgo_people(PDO $pdo, array $o): ?array
         if (!function_exists('criteria_person_ids')) { require_once __DIR__ . '/my_lists.php'; }
         $ids = criteria_person_ids($pdo, $o['rules'], $o['match'] ?? 'all');
         $set = $set === null ? $ids : array_intersect_key($set, $ids);
+        $GLOBALS['LCNDA_CRIT_APPLIED'] = true; // la réponse le dira (json_response : _crit_applied)
     }
     return $memo[$key] = $set;
 }

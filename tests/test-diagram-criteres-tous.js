@@ -99,7 +99,7 @@ const WANT = [23, 24];
             const sum = dlg.querySelector('[data-dg-sum]')?.textContent || '', msg = [...dlg.querySelectorAll('[aria-live], .dgm-msg, [role=status]')].map(x => x.textContent.trim()).filter(Boolean).join(' · ').slice(0, 200);
             const s = JSON.parse(after), pids = [];
             for (const key of ['rows', 'events', 'points', 'people', 'items', 'lives']) { const a = s[key]; if (!Array.isArray(a)) continue; a.forEach(r => { const v = Number(r?.pid ?? r?.person_id ?? r?.personId); if (v > 0) pids.push(v); }); }
-            const dataOf = x => JSON.stringify({rows: x.rows, events: x.events, series: x.series, nodes: x.nodes, links: x.links, unions: x.unions, places: x.places});
+            const dataOf = x => { const y = {...x}; ['crit', 'dgq', 'live', '__dg', 'o'].forEach(k => delete y[k]); return JSON.stringify(y); }; // toutes les données (lignes, personnes, points…), sans les réglages
             return {path, changed: after !== before, data: dataOf(s), sum, msg, pids: [...new Set(pids)]};
         }, [kind, CRIT, withCrit]);
         const table = [];

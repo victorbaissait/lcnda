@@ -635,11 +635,12 @@
         return count1(q);
     }
     function count1(q0) {
-        const p = params(q0), key = JSON.stringify(p), hit = mem.get(key);
-        if (hit && Date.now() - hit.t < 60000) return hit.p;
+        const p = params(q0), key = JSON.stringify(p) + (ext.criteriaPanelKey?.() || ''), hit = mem.get(key); // + les critères d'un panneau (ajoutés à la demande)
+        const used = d => (ext.criteriaMarkUsed ? ext.criteriaMarkUsed(d) : d);
+        if (hit && Date.now() - hit.t < 60000) return hit.p.then(used);
         const pr = A().api('diagram_app_count', p).catch(e => { mem.delete(key); throw e; });
         mem.set(key, {t: Date.now(), p: pr}); if (mem.size > 30) mem.delete(mem.keys().next().value);
-        return pr;
+        return pr.then(used);
     }
     /** la réponse du serveur → le tableau du diagramme (une ou plusieurs séries, selon le type) */
     function toSpec(spec, res, label = '') {
@@ -747,7 +748,7 @@
         const sv = String(key || '').startsWith('saved:') ? savedGet(String(key).slice(6)) : null;
         const q = norm({...(sv ? sv.q : {}), ...f, what: sv ? sv.q.what : key, ...(sv ? {mval: f.mval || sv.q.mval || ''} : {})});
         const p = {what: q.what, out: 'items', ...dgParams(q), ...(q.rules.length ? {rules: JSON.stringify(q.rules), match: q.match} : {}), ...(q.mval ? {mval: q.mval} : {}), ...(q.cert ? {cert: q.cert} : {}), ...(['male', 'female'].includes(f.msex) ? {msex: f.msex} : {}), ...(f.months ? {months: 1} : {})};
-        const k = JSON.stringify(p), hit = itemsMem.get(k); if (hit) return hit;
+        const k = JSON.stringify(p) + (ext.criteriaPanelKey?.() || ''), hit = itemsMem.get(k); if (hit) return hit;
         const pr = Promise.resolve(A().api('diagram_app_count', p)).then(r => { if (r?.error) throw new Error(r.error); return r; }).catch(e => { itemsMem.delete(k); throw e; });
         itemsMem.set(k, pr); if (itemsMem.size > 60) itemsMem.delete(itemsMem.keys().next().value);
         return pr;

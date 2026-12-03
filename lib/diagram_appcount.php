@@ -423,6 +423,7 @@ function diagram_app_count(PDO $pdo, array $q): array
 function dac_rule_ids(PDO $pdo, array $rules, string $match): array
 {
     if (!function_exists('criteria_person_ids')) { require_once __DIR__ . '/my_lists.php'; }
+    $GLOBALS['LCNDA_CRIT_APPLIED'] = true;
     return criteria_person_ids($pdo, $rules, $match); // sans limite (avant : les 3 000 premières lignes de la liste)
 }
 
