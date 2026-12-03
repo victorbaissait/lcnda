@@ -260,7 +260,7 @@
             const pg = plug.toPageItems?.() || []; // 📑 « Mettre dans la page N » (un seul texte sur plusieurs pages)
             if (!ext.openBoardById && !pg.length) return;
             e.preventDefault(); const n = txt.split('\n').filter(s => s.trim()).length;
-            UI().menuAt?.({x: e.clientX, y: e.clientY}, [{icon: '⧉', label: i18n('Copier'), run: () => { try { navigator.clipboard.writeText(txt); } catch (_) { document.execCommand('copy'); } }},
+            UI().contextMenu?.(e, [{icon: '⧉', label: i18n('Copier'), run: () => { try { navigator.clipboard.writeText(txt); } catch (_) { document.execCommand('copy'); } }},
                 {icon: '✂', label: i18n('Couper'), run: () => { a.focus(); document.execCommand('cut'); }},
                 ...(pg.length ? ['-', ...pg] : []),
                 ...(ext.openBoardById ? ['-', {icon: '🧩', label: n > 1 ? i18n('Mettre ces {n} lignes dans… un tableau', {n}) : i18n('Mettre cette ligne dans… un tableau'), run: () => fromAtelier(plug)}] : [])], {title: i18n('Le texte choisi')});
