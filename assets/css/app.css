@@ -4774,7 +4774,7 @@ html:not(.show-event-ics) .event-ics-btn { display: none; }
 .lcf-group .lcf-choices { padding: 4px 12px 14px; }
 .lcf-mine-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
 .lcf-mine-bar .muted { font-size: 12.5px; }
-.lcf-dlg { width: min(960px, calc(100vw - 24px)); max-width: calc(100vw - 24px); }
+.lcf-dlg { width: var(--modal-l); max-width: none; }
 .lcf-mk-start { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; margin: 8px 0 12px; }
 .lcf-mk-from { display: grid; gap: 3px; font-size: 12.5px; min-width: 0; }
 .lcf-mk-from select { max-width: 100%; }

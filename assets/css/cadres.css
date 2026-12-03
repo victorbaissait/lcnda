@@ -119,7 +119,7 @@ body.is-kiosk [data-cadre-block] { display: none !important; }
 .cadre-bsx button.cadre-trait-new i { width: auto; height: 18px; border: 0; font-style: normal; font-size: 15px; line-height: 18px; }
 .cadre-bsx button.cadre-trait-new { border-style: dashed; color: var(--ink); font-weight: 700; }
 /* ✏️ Mes traits : la fenêtre (heritage-cadres-traits.js) */
-dialog.modal.cadre-tr-dlg { width: min(760px, calc(100vw - 16px)); max-width: calc(100vw - 16px); padding: 0; }
+dialog.modal.cadre-tr-dlg { padding: 0; }
 .cadre-tr-dlg .modal-head h2 { font-size: 21px; }
 .cadre-tr-start { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin: 8px 0 12px; }
 .cadre-tr-from { display: grid; gap: 3px; font-size: 12px; font-weight: 700; min-width: 0; }
