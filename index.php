@@ -1570,7 +1570,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-diagram-more.js?v=9" defer></script>
 <script src="assets/js/heritage-diagram-famille.js?v=7" defer></script>
 <script src="assets/js/heritage-diagram-vie.js?v=6" defer></script>
-<script src="assets/js/heritage-diagram-adn-chiffres.js?v=10" defer></script>
+<script src="assets/js/heritage-diagram-adn-chiffres.js?v=11" defer></script>
 <script src="assets/js/heritage-diagram-cartes2.js?v=10" defer></script>
 <script src="assets/js/heritage-prenoms-france.js?v=5" defer></script>
 <script src="assets/js/heritage-prenoms-pays.js?v=5" defer></script>
