@@ -3,15 +3,16 @@
  *  - « 🖼 Cadres… » dans le ⋯ de l'en-tête de la page (data-ph-more : app-pages.js la range toujours dans ⋯) ;
  *  - « 🖼 Cadres de l'onglet » dans la fenêtre « ⚙️ Réglages de l'onglet » (la même chose, au même endroit gardée) ;
  *  - plusieurs sortes de cadres sur la page : un petit menu « Quels cadres ? » d'abord ; « ↺ Comme au départ » ;
- *  - 🖼 « Cadre de cette carte… » dans le ⋯ d'une carte (menu de l'app ou ⋯ d'une vignette) : son cadre à elle, par-dessus celui
- *    de la page ; « ↺ Comme les autres » le retire ;
- *  - gardé dans localStorage « genealogie-cadres-pages » = {page: {sorte: style, 'i:sorte:clé': style}} (aussi dans le défaut du site) ;
- *    page = l'onglet (et la liste, la recherche… ouverte) ;
+ *  - 🖼 « Cadre… » dans TOUS les ⋯ et clics droits ouverts depuis un cadre (carte, panneau, bloc, widget : le plus proche gagne) ;
+ *    en haut du panneau, « Où ? » : seulement ici › ce bloc partout › toute la page › tous les cadres de l'app, « ↺ Réinitialiser »
+ *    à côté de chaque niveau réglé, et d'où vient le cadre (« Ce cadre suit : la règle du bloc « Événements » ») ;
+ *  - gardé dans localStorage « genealogie-cadres-pages » = {page: {sorte: style, 'i:sorte:[p12:]clé': style}, _blocs: {genre: style}}
+ *    (aussi dans 💾 toute l'app et le défaut du site) ; page = l'onglet (et la liste, la recherche… ouverte) ;
  *  - posé en direct (ext.cadres.apply) à chaque fois que la page se redessine ;
  *  - mode consultation (body.is-kiosk, LCNDA_GUEST) : le style se voit, rien pour le changer.
- * Les écrans qui ont déjà leur 🖌 (fiches, fiche d'une personne, tableau de bord, livrets, rapports, enquête, Réglages) n'en ont pas.
- * API : LCNDA_EXT.cadresPages = {KINDS, KEY, read(), write(table), current(), paint(), edit(sorte, ancre), editItem(el, ancre), reset(), open(btn)}
- * Essai : tests/test-cadres-partout.js
+ *  - Réglages → « 🖼 Tous les cadres » : les quatre niveaux dans l'ordre, enlever un niveau d'un coup (↶), la règle générale « même ceux-là ».
+ * API : LCNDA_EXT.cadresPages = {KINDS, KEY, read(), write(table), current(), paint(), edit(sorte, ancre), editItem(el, ancre, niveau), reset(), open(btn), …}
+ * Essais : tests/test-cadres-partout.js, tests/test-cadres-menus.js
  */
 (() => {
     'use strict';
@@ -153,7 +154,7 @@
             title: T(kind[1]), head: kind[0] === 'person' || kind[0] === 'blocks', preview: () => els(pg.root, kind[2]).filter(el => { const key = itemKey(el); return !(key && read()[pg.id]?.[ikey(kind[0], key)]); }), // (une carte qui a son propre cadre le garde)
             onClose: (st, changed) => { if (changed) undo(T('Cadres de la page changés'), before); }});
     }
-    const nameOf = el => (el.querySelector('.ui-card-name, .dgo-name, .ui-person-card-name, .h-gap-card-name, h3, h4, h2, h5, legend, .eyebrow, strong, b')?.textContent || el.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 50);
+    const nameOf = el => ([...el.querySelectorAll('.ui-card-name, .dgo-name, .ui-person-card-name, .h-gap-card-name, h3, h4, h2, h5, legend, .eyebrow, strong, b')].map(h => h.textContent.replace(/\s+/g, ' ').trim()).find(x => /[\p{L}\d]/u.test(x)) || el.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 50);
     /** le genre d'un cadre (« Ce bloc partout ») : « b.<attribut>.<nom> » pour un bloc nommé (data-pblock="journal", data-enq-blk…),
      *  sinon « c.<classe> » pour un genre de carte ou de panneau (h-tr-card : toutes les cartes des trésors) ; '' = pas de genre */
     const BLOCK_ATTR = /(^|-)(pblock|blk|block|bloc|bks|widget|part|sec)$/;
@@ -316,7 +317,7 @@
         if (pick) return safeK(`d.${pick.name.slice(5)}.${pick.value}`);
         if (el.id && !/\d{5,}/.test(el.id)) return safeK(`id.${el.id}`);
         const href = el.getAttribute('href'); if (href && href.length <= 60 && !/^javascript:/i.test(href)) return safeK(`href.${href}`);
-        const txt = slug(el.querySelector(HEAD)?.textContent || el.getAttribute('aria-label') || ''); if (!txt) return '';
+        const txt = [...el.querySelectorAll(HEAD)].map(h => slug(h.textContent)).find(Boolean) || slug(el.getAttribute('aria-label') || ''); if (!txt) return ''; // (le premier titre qui a des lettres)
         const cls = [...el.classList].find(c => /^[A-Za-z0-9_-]+$/.test(c) && !/^(is-|has-|cadre|lc-|span-)/.test(c));
         return safeK(`h.${cls ? `c_${cls}` : `t_${el.tagName.toLowerCase()}`}.${txt}`);
     }
@@ -566,7 +567,8 @@
     if (C()?.app) C().app.editHook = ({fam, before, opts}) => {
         if (!SCOPE_FAMS.includes(fam) || ro()) return opts;
         let scope = 'free'; if (!server) loadServer().then(() => { const pop = document.querySelector('.cadre-pop [data-cadres-scope-n]'); if (pop) count(pop.closest('.cadre-pop')); });
-        const props = () => changedProps(before[fam], C().app.read()[fam]);
+        let now = null; // le style en cours dans le panneau (onLive le donne avant qu'il soit gardé)
+        const props = () => changedProps(before[fam], now || C().app.read()[fam]);
         const count = pop => {
             const el = pop.querySelector('[data-cadres-scope-n]'); if (!el) return;
             const list = touched(props());
@@ -574,8 +576,8 @@
                 : T('Les règles de page et les exceptions gardent leur propre réglage.');
         };
         opts.extra = () => `<div class="cadre-grp cadres-scope"><h4>${esc(T('À qui ?'))}</h4>${window.LCNDA_UI.segmented({tag: 'div', cls: 'cadre-seg', attrs: 'data-cadres-scope-seg', items: [['free', 'Seulement les cadres sans règle à eux'], ['all', 'Tous les cadres, même ceux qui ont leur règle']].map(([v, l]) => ({on: scope === v, attrs: `data-cadres-scope="${v}"`, html: esc(T(l))}))})}<p class="muted cadres-scope-n" data-cadres-scope-n aria-live="polite"></p></div>`;
-        opts.onLive = pop => {
-            count(pop);
+        opts.onLive = (pop, st) => {
+            now = st || null; count(pop);
             if (pop.__scope) return; pop.__scope = true;
             pop.addEventListener('click', e => { const b = e.target.closest?.('[data-cadres-scope]'); if (!b) return; scope = b.dataset.cadresScope;
                 pop.querySelectorAll('[data-cadres-scope]').forEach(x => { const on = x === b; x.classList.toggle('is-active', on); x.setAttribute('aria-pressed', String(on)); }); count(pop); });

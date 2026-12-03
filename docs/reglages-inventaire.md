@@ -205,6 +205,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `genealogie-family-book` | local | heritage-book.js (+1) | oui |  |
 | `genealogie-fiches-edifices` | local | heritage-fiche-edifice.js | oui |  |
 | `genealogie-fonds-esri` | local | heritage-fonds-libres.js | oui |  |
+| `genealogie-fonds-perso` | local | app-fond.js | oui |  |
 | `genealogie-formats` | local | app-formats.js | oui |  |
 | `genealogie-gabarits-perso` | local | heritage-transcribe-gabarit.js | oui |  |
 | `genealogie-gaps-gen` | local | heritage-research-gaps.js | oui |  |

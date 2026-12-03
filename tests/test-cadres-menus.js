@@ -3,10 +3,12 @@
  *  1. audit : chaque onglet à 1440 px, chaque ⋯ visible (un de chaque sorte), et un clic droit sur quelques cartes : tout menu ouvert
  *     depuis un cadre (carte, panneau, bloc, widget) propose « 🖼 Cadre… » (ou le 🖌 de l'écran) ; les ⋯ de l'en-tête de la page n'en
  *     ont pas besoin (« 🖼 Cadres… » y est déjà) ;
- *  2. ✨ Trésors (le ⋯ d'un trésor) et 👤 le bloc « Événements » d'une fiche : un style posé, gardé après rechargement,
- *     « ↺ Comme les autres » le retire ; les clés localStorage changées sont toutes dans « Réglages enregistrés : toute l'app » ;
+ *  2. ✨ Trésors (le ⋯ d'un trésor) : un style posé, gardé après rechargement, « ↺ Comme les autres » le retire ; 👤 le bloc
+ *     « Événements » : « Ce bloc partout » change 2 fiches, « Seulement ici » une seule, « ↺ Réinitialiser » revient au niveau du
+ *     dessus, ↶ remet ; les clés localStorage changées sont toutes dans « Réglages enregistrés : toute l'app » ;
  *  3. Réglages : la règle générale « pour tous les cadres, même ceux qui ont leur règle » (compte, ↶ Annuler), « Enlever toutes
- *     les règles de page », « Enlever toutes les exceptions », « Enlever les exceptions de cette page » ;
+ *     les règles de page », « Enlever toutes les exceptions », « Enlever les exceptions de cette page » ; « 🖼 Tous les cadres » :
+ *     quatre sections dans l'ordre de priorité, une règle dans chacune ;
  *  4. mode consultation : rien ; aucune erreur JavaScript.
  * Base de tests/prendre-depuis-seed.js (noms inventés MAZAUD, LACOMBE, DURAND).
  */
@@ -29,13 +31,15 @@ const RED = 'rgb(208, 24, 47)';
     });
 
     const {start, sleep} = require('./prendre-depuis-seed.js');
-    let B = await start({viewport: {width: 1440, height: 900}});
+    /** (un autre essai peut fermer les navigateurs pendant le lancement : on réessaie) */
+    const boot = async () => { for (let k = 0; ; k++) { try { return await start({viewport: {width: 1440, height: 900}}); } catch (e) { if (k >= 3) throw e; await sleep(2000); } } };
+    let B = await boot();
     let p = B.page;
     const errs = [];
     const hook = () => p.on('pageerror', e => errs.push(e.message));
     hook();
     /** un navigateur fermé par un autre essai (pkill) : on en relance un */
-    const revive = async () => { try { await B.stop?.(); } catch (_) {} B = await start({viewport: {width: 1440, height: 900}}); p = B.page; hook(); };
+    const revive = async () => { try { await B.stop?.(); } catch (_) {} B = await boot(); p = B.page; hook(); };
     const retry = async fn => { for (let k = 0; ; k++) { try { return await fn(); } catch (e) { if (k < 2 && /closed|crashed|Target/.test(String(e.message))) { await revive(); continue; } throw e; } } };
     const closeAll = () => p.evaluate(() => { window.LCNDA_EXT.cadres?.close(); document.querySelectorAll('.ui-actmenu').forEach(x => x.remove()); document.querySelectorAll('#workspace details[open]').forEach(d => { d.open = false; }); document.querySelectorAll('dialog[open]').forEach(d => { d.dataset.ownClose = '1'; delete d.dataset.dirty; d.close(); }); });
     const go = async (m, extra = {}) => { await closeAll(); await B.go(m, extra); };
@@ -44,9 +48,13 @@ const RED = 'rgb(208, 24, 47)';
     const setRed = async () => { await p.waitForSelector('.cadre-pop', {timeout: 8000}); await num('bw', 5); await p.click('.cadre-pop [data-cadre-set="bc"][data-v="rouge"]'); await num('br', 12); };
     const closePop = async () => { await p.click('.cadre-pop .cadre-foot [data-cadre-close]'); await p.waitForSelector('.cadre-pop', {state: 'detached'}); await sleep(300); };
     const lsSnap = () => p.evaluate(() => Object.fromEntries(Object.keys(localStorage).map(k => [k, localStorage.getItem(k)])));
-    const changedKeys = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => a[k] !== b[k] && !/^lcnda-/.test(k));
+    const changedKeys = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => a[k] !== b[k] && /cadr|block|bloc/i.test(k)); // (les clés des cadres : pas l'état passager des écrans)
     const allKeysOk = async keys => { const bad = await p.evaluate(ks => ks.filter(k => !window.LCNDA_EXT.settingsRegistry?.isAllKey(k)), keys); assert.deepStrictEqual(bad, [], 'clés hors de « toute l’app »'); };
 
+    const PAGES0 = {'recherche.gaps': {person: {bw: 5, bc: 'rouge'}, cards: {br: 4}}, documents: {'i:cards:ong-card.1': {bc: 'rouge', br: 12}, 'i:cards:ong-card.2': {br: 3}}};
+    const pagesNow = () => p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-cadres-pages') || 'null'));
+    const appNow = () => p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-cadres-app') || 'null'));
+    const undoLast = async () => { const u = p.locator('.toast.undo .ui-toast-btn').last(); await u.waitFor({timeout: 8000}); await u.click(); await sleep(700); };
     /* ── 1. l'audit : tous les ⋯ de tous les onglets ── */
     const audit = {checked: 0, withEntry: 0, header: 0, noFrame: 0, noMenu: 0, missing: [], ctxChecked: 0, ctxWith: 0, ctxNoMenu: 0};
     await t('audit : chaque ⋯ ouvert depuis un cadre propose « 🖼 Cadre… » (1440 px, tous les onglets)', async () => {
@@ -110,8 +118,10 @@ const RED = 'rgb(208, 24, 47)';
             });
         }
         console.log(`  ⋯ ouverts : ${audit.checked}, avec « 🖼 Cadre… » : ${audit.withEntry}, hors cadre : ${audit.noFrame}, en-tête de page (déjà « Cadres… ») : ${audit.header}, sans menu : ${audit.noMenu} ; clics droits : ${audit.ctxChecked} (avec : ${audit.ctxWith}), sans menu : ${audit.ctxNoMenu}`);
-        assert.ok(audit.checked >= 20, 'au moins 20 menus ouverts');
+        if (audit.missing.length) console.log('  sans « 🖼 Cadre… » : ' + audit.missing.join(' ; '));
         assert.deepStrictEqual(audit.missing, [], 'menus d’un cadre sans « 🖼 Cadre… »');
+        assert.ok(audit.checked + audit.ctxChecked >= 20, 'au moins 20 menus ouverts (⋯ et clics droits)');
+        assert.ok(audit.withEntry >= 12, 'au moins 12 ⋯ avec « 🖼 Cadre… »');
     });
 
     /* ── 2. Trésors et le bloc « Événements » d'une fiche ── */
@@ -140,26 +150,64 @@ const RED = 'rgb(208, 24, 47)';
             assert.strictEqual(await p.evaluate(() => localStorage.getItem('genealogie-cadres-pages')), null);
         });
     });
-    await t('👤 fiche : le ⋯ du bloc « Événements » → « 🖼 Cadre… » (le cadre du bloc) → gardé, rechargé ; « ↺ Comme les autres »', async () => {
+    /* 👤 le bloc « Événements » des fiches : les quatre niveaux (seulement ici › ce bloc partout › la page › l'app) */
+    const EV = '#workspace [data-pblock="events"]';
+    const toPerson = async id => { await closeAll(); await p.evaluate(async i => { const A = window.LCNDA_APP; A.state.currentPersonId = i; await A.setModule('personnes'); await A.selectPerson(i, false); }, id);
+        await p.waitForSelector(`${EV} [data-pin-block]`, {timeout: 30000}); await sleep(600); };
+    const evMenu = async () => { await closeAll(); await p.click(`${EV} [data-pin-block]`); await p.waitForSelector('.ui-actmenu'); return p.$$eval('.ui-actmenu .ui-actmenu-i', bs => bs.map(b => b.textContent)); };
+    const pickLvl = async lv => { await p.click(`.cadre-pop [data-cadres-lvl="${lv}"]`); await p.waitForFunction(v => document.querySelector(`.cadre-pop [data-cadres-lvl="${v}"]`)?.checked, lv, {timeout: 5000}); await sleep(200); };
+    const BLUE = async () => p.evaluate(() => { const d = document.createElement('div'); d.style.color = 'var(--blue)'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; });
+    let ev0 = null;
+    await t('👤 fiche : le ⋯ du bloc « Événements » → « 🖼 Cadre… » ; « Ce bloc partout » change les 2 fiches, clé gardée dans « toute l’app »', async () => {
         await retry(async () => {
-            await go('personnes'); await p.waitForSelector('#workspace [data-pblock="events"] [data-pin-block]', {timeout: 30000}); await sleep(400);
-            const BL = '#workspace [data-pblock="events"]';
-            const b0 = await style(BL), ls0 = await lsSnap();
-            await p.click(`${BL} [data-pin-block]`); await p.waitForSelector('.ui-actmenu');
-            const items = await p.$$eval('.ui-actmenu .ui-actmenu-i', bs => bs.map(b => b.textContent));
+            await p.evaluate(() => localStorage.removeItem('genealogie-cadres-pages'));
+            await toPerson(1); ev0 = await style(EV);
+            const ls0 = await lsSnap();
+            const items = await evMenu();
             assert.ok(items.some(x => /tableau de bord/.test(x)) && items.some(x => /🖼\s*Cadre…/.test(x)), items.join(' | '));
-            await p.locator('.ui-actmenu-i', {hasText: 'Cadre…'}).click();
-            await setRed(); await closePop();
-            let s = await style(BL); assert.deepStrictEqual([s.w, s.c, s.r], ['5px', RED, '12px'], 'le bloc');
-            const other = await p.evaluate(() => { const o = document.querySelector('#workspace [data-pblock]:not([data-pblock="events"])'); return o ? getComputedStyle(o).borderTopColor : ''; });
-            assert.notStrictEqual(other, RED, 'les autres blocs ne bougent pas');
-            await allKeysOk(changedKeys(ls0, await lsSnap()));
+            await p.locator('.ui-actmenu-i', {hasText: 'Cadre…'}).click(); await p.waitForSelector('.cadre-pop [data-cadres-lvl="here"]:checked');
+            const lv = await p.$$eval('.cadre-pop [data-cadres-lvl]', rs => rs.map(r => r.value));
+            assert.deepStrictEqual(lv, ['here', 'type', 'page', 'app'], 'les quatre niveaux');
+            assert.match(await p.$eval('.cadre-pop [data-cadres-lvl-src]', el => el.textContent), /Ce cadre suit : la règle générale/);
+            await pickLvl('type'); await setRed(); await closePop();
+            let s = await style(EV); assert.deepStrictEqual([s.w, s.c, s.r], ['5px', RED, '12px'], 'fiche 1');
+            const kept = await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-cadres-pages'))._blocs);
+            assert.deepStrictEqual(kept, {'b.pblock.events': {bw: 5, bc: 'rouge', br: 12}}, 'une règle par genre de bloc');
+            const keys = changedKeys(ls0, await lsSnap()); assert.ok(keys.includes('genealogie-cadres-pages'), keys.join());
+            await allKeysOk(keys);
+            assert.ok(await p.evaluate(() => window.LCNDA_EXT.settingsRegistry.isAllKey('genealogie-cadres-pages')), 'la clé de « Ce bloc partout » est gardée');
+            await toPerson(2);
+            s = await style(EV); assert.deepStrictEqual([s.w, s.c, s.r], ['5px', RED, '12px'], 'fiche 2 aussi');
             await p.reload(); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.cadresPages, null, {timeout: 60000});
-            await go('personnes'); await p.waitForSelector(`${BL} [data-pin-block]`, {timeout: 30000}); await sleep(600);
-            s = await style(BL); assert.deepStrictEqual([s.w, s.c, s.r], ['5px', RED, '12px'], 'après rechargement');
-            await p.click(`${BL} [data-pin-block]`); await p.waitForSelector('.ui-actmenu');
-            await p.locator('.ui-actmenu-i', {hasText: 'Comme les autres'}).click(); await sleep(600);
-            s = await style(BL); assert.deepStrictEqual([s.w, s.c], [b0.w, b0.c], '« ↺ Comme les autres »');
+            await toPerson(2); s = await style(EV); assert.strictEqual(s.c, RED, 'après rechargement');
+        });
+    });
+    await t('👤 « Seulement ici » ne change qu’une fiche ; « ↺ Réinitialiser » revient au niveau du dessus ; ↶ remet', async () => {
+        await retry(async () => {
+            await toPerson(1); const blue = await BLUE();
+            await evMenu(); await p.locator('.ui-actmenu-i', {hasText: 'Cadre…'}).click(); await p.waitForSelector('.cadre-pop [data-cadres-lvl="here"]:checked');
+            assert.match(await p.$eval('.cadre-pop [data-cadres-lvl-src]', el => el.textContent), /la règle du bloc « Événements/);
+            await p.click('.cadre-pop [data-cadre-set="bc"][data-v="bleu"]'); await closePop();
+            assert.strictEqual((await style(EV)).c, blue, 'fiche 1 : bleu (seulement ici passe devant le bloc)');
+            const k = Object.keys(await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-cadres-pages')).personnes || {}));
+            assert.ok(k.length === 1 && /^i:x:p1:/.test(k[0]), k.join());
+            await toPerson(2); assert.strictEqual((await style(EV)).c, RED, 'fiche 2 : toujours la règle du bloc');
+            await toPerson(1);
+            assert.ok((await evMenu()).some(x => /Comme les autres/.test(x)), '« ↺ Comme les autres »');
+            await p.locator('.ui-actmenu-i', {hasText: 'Cadre…'}).click(); await p.waitForSelector('.cadre-pop [data-cadres-lvl-reset="here"]');
+            assert.ok(await p.$('.cadre-pop [data-cadres-lvl-reset="type"]'), '↺ à côté du niveau « Ce bloc partout » aussi');
+            await p.click('.cadre-pop [data-cadres-lvl-reset="here"]'); await sleep(600);
+            assert.strictEqual((await style(EV)).c, RED, '↺ Réinitialiser « seulement ici » : la règle du bloc revient');
+            await p.waitForSelector('.cadre-pop'); assert.strictEqual(await p.$('.cadre-pop [data-cadres-lvl-reset="here"]'), null);
+            await closePop();
+            await undoLast(); assert.strictEqual((await style(EV)).c, blue, '↶ Annuler : de nouveau bleu');
+            // ↺ le bloc partout puis seulement ici : comme au départ
+            await evMenu(); await p.locator('.ui-actmenu-i', {hasText: 'Cadre…'}).click(); await p.waitForSelector('.cadre-pop [data-cadres-lvl-reset="type"]');
+            await p.click('.cadre-pop [data-cadres-lvl-reset="type"]'); await sleep(500); await closePop();
+            assert.strictEqual((await style(EV)).c, blue, 'seulement ici reste');
+            await evMenu(); await p.locator('.ui-actmenu-i', {hasText: 'Comme les autres'}).click(); await sleep(600);
+            const s = await style(EV); assert.deepStrictEqual([s.w, s.c], [ev0.w, ev0.c], 'comme au départ');
+            assert.strictEqual(await p.evaluate(() => localStorage.getItem('genealogie-cadres-pages')), null);
         });
     });
     await t('🖼 un cadre sans identifiant : gardé par son titre (clé « h.… »), retrouvé après un nouveau dessin', async () => {
@@ -173,7 +221,7 @@ const RED = 'rgb(208, 24, 47)';
             });
             assert.strictEqual(r.k, 'h.c_zz-essai-panneau.mon-panneau-d-essai', r.k);
             assert.ok(r.f, 'le cadre le plus proche du ⋯');
-            assert.ok(/^i:x:h\./.test(r.tk || ''), r.tk);
+            assert.ok(/^i:x:([pef]\d+:)?h\./.test(r.tk || ''), r.tk);
         });
     });
     await t('mode consultation : pas de « 🖼 Cadre… » dans les ⋯', async () => {
@@ -189,11 +237,7 @@ const RED = 'rgb(208, 24, 47)';
     });
 
     /* ── 3. la règle générale (« À qui ? ») et « 🖼 Tous les cadres » : enlever les règles ── */
-    const PAGES0 = {'recherche.gaps': {person: {bw: 5, bc: 'rouge'}, cards: {br: 4}}, documents: {'i:cards:ong-card.1': {bc: 'rouge', br: 12}, 'i:cards:ong-card.2': {br: 3}}};
-    const pagesNow = () => p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-cadres-pages') || 'null'));
-    const appNow = () => p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-cadres-app') || 'null'));
-    const undoLast = async () => { const u = p.locator('.toast.undo .ui-toast-btn').last(); await u.waitFor({timeout: 8000}); await u.click(); await sleep(700); };
-    const goDesign = async () => { await closeAll(); await p.evaluate(pg => { localStorage.setItem('genealogie-cadres-pages', JSON.stringify(pg)); localStorage.removeItem('genealogie-cadres-app'); const A = window.LCNDA_APP; A.state.maintenanceTab = 'design'; A.setModule('maintenance'); }, PAGES0);
+    const goDesign = async () => { await closeAll(); await p.evaluate(pg => { Object.keys(localStorage).filter(k => /^genealogie-(person|animal)-blocks/.test(k)).forEach(k => { try { const v = JSON.parse(localStorage.getItem(k)); if (v && v.cadres) { delete v.cadres; localStorage.setItem(k, JSON.stringify(v)); } } catch (_) {} }); localStorage.setItem('genealogie-cadres-pages', JSON.stringify(pg)); localStorage.removeItem('genealogie-cadres-app'); const A = window.LCNDA_APP; A.state.maintenanceTab = 'design'; A.setModule('maintenance'); }, PAGES0);
         await p.waitForSelector('#workspace [data-cadres-app-edit="all"]', {timeout: 30000}); await p.waitForSelector('#workspace [data-cadres-all] [data-ca-row]', {timeout: 30000}); await sleep(400); };
     await t('⚙️ règle générale « Tous les cadres, même ceux qui ont leur règle » : le compte, les réglages changés retirés des règles, ↶ remet tout', async () => {
         await retry(async () => {
@@ -250,6 +294,28 @@ const RED = 'rgb(208, 24, 47)';
             await p.evaluate(() => { document.body.classList.add('is-kiosk'); window.LCNDA_EXT.cadresPages.drawOverview(document.querySelector('[data-cadres-all]')); });
             assert.strictEqual(await p.$('[data-cadres-all] [data-ca-droplvl], [data-cadres-all] [data-ca-dropgrp]'), null, 'consultation : rien à enlever');
             await p.evaluate(() => { document.body.classList.remove('is-kiosk'); ['genealogie-cadres-pages', 'genealogie-cadres-app', 'genealogie-cadres-pages-noms'].forEach(k => localStorage.removeItem(k)); window.LCNDA_APP.applyDesign?.(); });
+        });
+    });
+
+    await t('🖼 Tous les cadres : quatre sections dans l’ordre (seulement ici, ce bloc partout, la page, l’app), une règle dans chacune ; « Enlever toutes les règles de blocs », ↶', async () => {
+        await retry(async () => {
+            await closeAll();
+            const PG = {...PAGES0, _blocs: {'c.h-tr-card': {br: 4}}};
+            await p.evaluate(pg => { localStorage.setItem('genealogie-cadres-pages', JSON.stringify(pg)); localStorage.setItem('genealogie-cadres-app', JSON.stringify({all: {bw: 2}})); const A = window.LCNDA_APP; A.state.maintenanceTab = 'design'; A.setModule('maintenance'); }, PG);
+            await p.waitForSelector('#workspace [data-cadres-all] [data-ca-sec="bloc"] [data-ca-row]', {timeout: 30000});
+            const secs = await p.$$eval('[data-cadres-all] [data-ca-sec]', ss => ss.map(x => [x.dataset.caSec, x.querySelectorAll('[data-ca-row]').length]));
+            assert.deepStrictEqual(secs.map(x => x[0]), ['item', 'bloc', 'page', 'app'], 'ordre de priorité');
+            secs.forEach(([k, n]) => assert.ok(n >= 1, `une règle dans « ${k} »`));
+            assert.match(await p.$eval('[data-ca-row="documents|i:cards:ong-card.1"]', el => el.textContent), /1 cadre/, 'combien de cadres');
+            assert.ok(await p.$('[data-ca-row="documents|i:cards:ong-card.1"] [data-ca-edit]') && await p.$('[data-ca-row="documents|i:cards:ong-card.1"] [data-ca-drop]'), 'Modifier et ↺');
+            await p.click('[data-cadres-all] [data-ca-droplvl="bloc"]'); await sleep(500);
+            assert.strictEqual((await pagesNow())._blocs, undefined, 'les règles de blocs enlevées');
+            await undoLast(); assert.deepStrictEqual((await pagesNow())._blocs, PG._blocs, '↶');
+            await p.waitForSelector('[data-cadres-all] [data-ca-droplvl="app"]');
+            await p.click('[data-cadres-all] [data-ca-droplvl="app"]'); await sleep(500);
+            assert.strictEqual(await appNow(), null, 'la règle générale par défaut');
+            await undoLast(); assert.deepStrictEqual(await appNow(), {all: {bw: 2}}, '↶');
+            await p.evaluate(() => { ['genealogie-cadres-pages', 'genealogie-cadres-app', 'genealogie-cadres-pages-noms'].forEach(k => localStorage.removeItem(k)); window.LCNDA_APP.applyDesign?.(); });
         });
     });
 

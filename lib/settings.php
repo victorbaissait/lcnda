@@ -30,6 +30,7 @@ function save_app_settings(PDO $pdo, array $data): never
     foreach ($set as $key => $value) {
         $key = (string) $key;
         if (!app_setting_key_allowed($key) || !is_string($value) || strlen($value) > 2 * 1024 * 1024) { continue; }
+        if ($key === 'genealogie-fonds-perso' && function_exists('fonds_perso_clean_value')) { $value = fonds_perso_clean_value($value) ?? '[]'; } // 🧩 ✏️ Mes fonds : SVG assaini (lib/fonds_perso.php)
         $upsert->execute([$key, $value]);
         $saved++;
     }

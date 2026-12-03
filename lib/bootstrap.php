@@ -35,6 +35,7 @@ require_once __DIR__ . '/research.php';
 require_once __DIR__ . '/saints.php';     // prénom et saint du jour
 require_once __DIR__ . '/employers.php';
 require_once __DIR__ . '/cadres.php'; // 🖌 cadres des blocs, widgets et sections (cadre_clean)
+require_once __DIR__ . '/fonds_perso.php'; // 🧩 ✏️ Mes fonds : le SVG des fonds à soi, repassé par une liste blanche
 require_once __DIR__ . '/family_booklets.php';
 require_once __DIR__ . '/pets.php';
 require_once __DIR__ . '/boards.php'; // tableaux (façon Freeform) // livrets de famille
