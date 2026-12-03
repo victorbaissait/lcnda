@@ -184,6 +184,7 @@ const RED = 'rgb(208, 24, 47)';
     });
     await t('👤 « Seulement ici » ne change qu’une fiche ; « ↺ Réinitialiser » revient au niveau du dessus ; ↶ remet', async () => {
         await retry(async () => {
+            await p.evaluate(() => localStorage.setItem('genealogie-cadres-pages', JSON.stringify({_blocs: {'b.pblock.events': {bw: 5, bc: 'rouge', br: 12}}}))); // (l'état de l'essai d'avant : aussi après un navigateur relancé)
             await toPerson(1); const blue = await BLUE();
             await evMenu(); await p.locator('.ui-actmenu-i', {hasText: 'Cadre…'}).click(); await p.waitForSelector('.cadre-pop [data-cadres-lvl="here"]:checked');
             assert.match(await p.$eval('.cadre-pop [data-cadres-lvl-src]', el => el.textContent), /la règle du bloc « Événements/);
