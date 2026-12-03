@@ -47,16 +47,20 @@
     const ws = () => document.getElementById('workspace');
     const safe = v => String(v ?? '').replace(/[^A-Za-z0-9_.-]+/g, '_').slice(0, 40);
     /** la page ouverte : {id, label, root, kinds: [[clé, libellé, sélecteur]…]} ; null = rien à régler ici */
+    /** la clé de la page ouverte (l'onglet, et la liste, la recherche… ouverte) — aussi pour les écrans qui ont leur 🖌 (un cadre réglé par son ⋯) */
+    function pageId() {
+        const st = A().state || {}, mod = st.module || ''; if (!mod) return '';
+        const sub = mod === 'listes' ? st.listType : mod === 'recherche' ? st.researchKind : mod === 'enquetes' && ['photo', 'pistes'].includes(st.enquetesTab) && !Number(st.currentInvestigationId) ? st.enquetesTab : ''; // 📷 📌 deux parties d'Enquêtes, chacune ses cadres
+        return safe(sub ? `${mod}.${sub}` : mod);
+    }
+    const pageLabel = () => (ws()?.querySelector('.page-header h2, h2')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 50) || T('Cette page');
     function current() {
         const w = ws(), st = A().state || {}; if (!w) return null;
         const mod = st.module || ''; if (!mod || SKIP_MODULES.includes(mod)) return null;
         const root = w.querySelector(':scope > .page, :scope > section, :scope > article, :scope > div') || w;
         if (w.querySelector(OWN)) return null;
-        const sub = mod === 'listes' ? st.listType : mod === 'recherche' ? st.researchKind : mod === 'enquetes' && ['photo', 'pistes'].includes(st.enquetesTab) && !Number(st.currentInvestigationId) ? st.enquetesTab : ''; // 📷 📌 deux parties d'Enquêtes, chacune ses cadres
-        const id = safe(sub ? `${mod}.${sub}` : mod);
-        const h2 = (w.querySelector('.page-header h2, h2')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 50);
         const kinds = KINDS.filter(([, , sel]) => els(root, sel).length);
-        return {id, label: h2 || T('Cette page'), root, kinds};
+        return {id: pageId(), label: pageLabel(), root, kinds};
     }
     const els = (root, sel) => (root ? [...root.querySelectorAll(sel)].filter(el => !el.closest('dialog, .cadre-pop, .page-header, .ui-actmenu')) : []);
     /** la clé d'une carte : son premier attribut data-* qui ressemble à un identifiant (data-dgo-card="12" → « dgo-card.12 ») */
@@ -74,7 +78,8 @@
     function paint() {
         const K = C(); if (!K) return;
         const pg = current(), w = ws(); if (!w) return;
-        const t = pg ? K.cleanMap(read()[pg.id] || {}) : {};
+        const pid = pg ? pg.id : pageId();
+        const t = pid ? K.cleanMap(read()[pid] || {}) : {};
         const seen = new Set();
         if (pg) pg.kinds.forEach(([k, , sel]) => {
             els(pg.root, sel).forEach(el => {
@@ -85,6 +90,11 @@
                 else if (el.dataset.cadrePg) { K.apply(el, {}); delete el.dataset.cadrePg; }
             });
         });
+        // 🖼 les cadres réglés un par un depuis leur ⋯ (« i:x:clé » : n'importe quel cadre de la page, retrouvé par sa clé)
+        Object.keys(t).forEach(k => { if (!k.startsWith('i:x:')) return; locate(w, k.slice(4)).forEach(el => {
+            if (seen.has(el)) return; seen.add(el);
+            const sig = JSON.stringify(t[k]); if (el.dataset.cadrePg !== sig) { K.apply(el, t[k]); el.dataset.cadrePg = sig; }
+        }); });
         w.querySelectorAll('[data-cadre-pg]').forEach(el => { if (!seen.has(el)) { K.apply(el, {}); delete el.dataset.cadrePg; } });
         // l'entrée « 🖼 Cadres… » dans le ⋯ de l'en-tête
         const has = w.querySelector('[data-cadres-page]');
@@ -116,23 +126,39 @@
             title: T(kind[1]), head: kind[0] === 'person' || kind[0] === 'blocks', preview: () => els(pg.root, kind[2]).filter(el => { const key = itemKey(el); return !(key && read()[pg.id]?.[ikey(kind[0], key)]); }), // (une carte qui a son propre cadre le garde)
             onClose: (st, changed) => { if (changed) undo(T('Cadres de la page changés'), before); }});
     }
-    /** 🖼 le cadre d'une seule carte (par-dessus celui de la page) */
-    function editItem(el, anchor) {
-        const pg = current(), K = C(); if (!pg || !K || ro() || !el) return null;
-        const kind = kindOf(pg, el), key = itemKey(el); if (!kind || !key) return null;
-        const before = read(), k = ikey(kind[0], key), base = (before[pg.id] || {})[kind[0]] || null;
-        const name = (el.querySelector('.ui-card-name, .dgo-name, .ui-person-card-name, .h-gap-card-name, h3, h4, strong, b')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 50);
-        return K.editor(anchor || el, (before[pg.id] || {})[k] || {}, saver(pg, k, name), {
-            title: name || T('Cette carte'), base, head: kind[0] === 'person' || kind[0] === 'blocks', preview: () => [el],
-            onClose: (st, changed) => { if (changed) undo(T('Cadre de « {nm} » changé', {nm: name || T('Cette carte')}), before); }});
+    const nameOf = el => (el.querySelector('.ui-card-name, .dgo-name, .ui-person-card-name, .h-gap-card-name, h3, h4, h2, h5, legend, .eyebrow, strong, b')?.textContent || el.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 50);
+    /** ce que règle le 🖼 d'un cadre : {el, id (page), k (clé gardée), kind, sec (bloc d'une fiche : son propre réglage)} */
+    function targetOf(el) {
+        if (!(el instanceof Element) || !ws()?.contains(el)) return null;
+        const S = window.LCNDA_SECTIONS?.cadreBlock;
+        if (S && el.matches('[data-pblock]') && el.closest('.fsec-wrap')) return {el, sec: S, kind: 'blocks'}; // 👤 un bloc de la fiche : « Cadre d'un bloc » (gardé avec le rangement des fiches)
+        const pg = current(), kind = pg && kindOf(pg, el), key = kind && itemKey(el);
+        if (kind && key) return {el, id: pg.id, k: ikey(kind[0], key), kind: kind[0], base: kind[0]};
+        const id = pageId(), fk = frameKey(el); if (!id || !fk) return null;
+        return {el, id, k: ikey('x', fk), kind: 'x'};
     }
-    function dropItem(el) {
-        const pg = current(); if (!pg || ro()) return;
-        const kind = kindOf(pg, el), key = itemKey(el); if (!kind || !key) return;
-        const before = read(), t = read(), k = ikey(kind[0], key); if (!t[pg.id]?.[k]) return;
-        delete t[pg.id][k]; write(t); paint(); undo(T('Cadre de la carte remis comme les autres'), before);
+    const isCardT = t => !t.sec && (t.kind === 'cards' || t.kind === 'person' || /(^|\s)([\w-]+-card|ui-card)(\s|$)/.test(typeof t.el.className === 'string' ? t.el.className : ''));
+    const hasT = t => (t.sec ? t.sec.has(t.el) : !!read()[t.id]?.[t.k]);
+    /** 🖼 le cadre d'une seule carte, d'un seul panneau ou bloc (par-dessus celui de la page) */
+    function editT(t, anchor) {
+        const K = C(); if (!t || !K || ro()) return null;
+        if (t.sec) return t.sec.edit(t.el, anchor);
+        const el = t.el, before = read(), base = t.base ? (before[t.id] || {})[t.base] || null : null;
+        const name = nameOf(el), dflt = isCardT(t) ? T('Cette carte') : T('Ce cadre');
+        const head = t.kind === 'person' || t.kind === 'blocks' || (t.kind === 'x' && !!el.querySelector(':scope > header, :scope > .card-head, :scope > .ui-card-head, :scope > .panel-head'));
+        return K.editor(anchor || el, (before[t.id] || {})[t.k] || {}, saver({id: t.id, label: pageLabel()}, t.k, name || dflt), {
+            title: name || dflt, base, head, preview: () => [el],
+            onClose: (st, changed) => { if (changed) undo(T('Cadre de « {nm} » changé', {nm: name || dflt}), before); }});
     }
-    const hasOwn = el => { const pg = current(); const kind = pg && kindOf(pg, el), key = itemKey(el); return !!(kind && key && read()[pg.id]?.[ikey(kind[0], key)]); };
+    function dropT(t) {
+        if (!t || ro()) return;
+        if (t.sec) { t.sec.drop(t.el); return; }
+        const before = read(), x = read(); if (!x[t.id]?.[t.k]) return;
+        delete x[t.id][t.k]; write(x); paint(); undo(T('Cadre de la carte remis comme les autres'), before);
+    }
+    const editItem = (el, anchor) => editT(targetOf(el), anchor);
+    const dropItem = el => dropT(targetOf(el));
+    const hasOwn = el => { const t = targetOf(el); return !!(t && hasT(t)); };
     /** « ↺ Comme au départ » : tous les cadres de la page reviennent comme avant */
     function reset() {
         const pg = current(); if (!pg) return;
@@ -154,35 +180,117 @@
         const b = e.target.closest?.('[data-cadres-page], [data-cadres-tab]'); if (b) { e.preventDefault(); e.stopPropagation(); if (!ro()) open(b); return; }
         const it = e.target.closest?.('[data-cadres-item]'); if (!it) return;
         e.preventDefault(); e.stopPropagation(); if (ro()) return;
-        const el = it.__cadreEl; const det = it.closest('details'); if (det) det.open = false;
-        if (it.dataset.cadresItem === 'drop') dropItem(el); else editItem(el, det?.querySelector('summary') || el);
+        const tg = it.__cadreT; const det = it.closest('details'); if (det) det.open = false;
+        if (!tg) return;
+        if (it.dataset.cadresItem === 'drop') dropT(tg); else editT(tg, det?.querySelector('summary') || tg.el);
     }, true);
 
-    /* ── 🖼 dans le ⋯ d'une carte : le menu de l'app (UI.menuAt) et le ⋯ d'une vignette (details.ui-card-more) ── */
-    const cardOf = anchor => { if (!(anchor instanceof Element) || ro()) return null; const pg = current(); if (!pg) return null; const sel = pg.kinds.map(x => x[2]).join(', '); const el = sel ? anchor.closest(sel) : null; return el && itemKey(el) && ws()?.contains(el) ? el : null; };
-    const augment = (el, items, anchor) => (el && Array.isArray(items) ? [...items, '-', {icon: '🖼', label: T('Cadre de cette carte…'), run: () => editItem(el, anchor instanceof Element ? anchor : el)}, ...(hasOwn(el) ? [{icon: '↺', label: T('Comme les autres'), help: T('Retirer le cadre propre à cette carte'), run: () => dropItem(el)}] : [])] : items);
+    /* ── 🖼 « Cadre… » dans TOUS les ⋯ (et les clics droits) qui viennent d'un cadre : carte, panneau, bloc, widget, section ──
+     * Le menu de l'app (UI.menuAt, UI.contextMenu) et les ⋯ en <details> : à l'ouverture, on cherche le cadre le plus proche du bouton
+     * (le plus proche gagne : une carte dans un panneau → la carte) ; s'il y en a un et que le menu n'a pas déjà son 🖌, on ajoute
+     * « 🖼 Cadre… » (et « ↺ Comme les autres » s'il a son propre cadre). Rien dans l'en-tête de la page (il a « 🖼 Cadres… »), ni en consultation.
+     * La clé gardée : la page + l'identifiant du cadre (data-id, data-…-id, data-…-key, un autre data-…, id, lien) ; sinon son titre. */
+    const KSEL = KINDS.map(x => x[2]).join(', ');
+    const STRONG = `${KSEL}, [data-pblock], .card, .panel, .ui-card, .ui-panel, .widget, .dashboard-widget`;
+    const EXCL = '.page-header, .ui-actmenu, dialog, .cadre-pop, .ui-pop, .toast, #toast-region, .k-tip';
+    const FLAT = /^(BUTTON|A|INPUT|SELECT|TEXTAREA|LABEL|SUMMARY|SPAN|IMG|SVG|TD|TH|TR|TBODY|THEAD|TFOOT|P|H1|H2|H3|H4|H5|H6|CANVAS|SMALL|B|STRONG|I|EM|HEADER|FOOTER|NAV|FORM|OPTION)$/;
+    const LAYOUT = '.page, .fsec-wrap, .fsec-body, .card-grid, .page-actions, .ui-toolbar, .toolbar';
+    /** un élément qui peut porter un cadre (sans regarder son dessin) */
+    function canFrame(el) {
+        const w = ws(); if (!w || !(el instanceof Element) || el === w || el.parentElement === w || !w.contains(el)) return false;
+        if (el.closest(EXCL)) return false;
+        if (FLAT.test(el.tagName.toUpperCase()) && !el.matches(KSEL)) return false;
+        return !el.matches(LAYOUT);
+    }
+    const clear = c => !c || c === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(c);
+    /** un cadre qui se voit : une sorte connue, une carte, un panneau ; ou un trait sur 3 côtés au moins, une ombre, un fond aux coins ronds */
+    function isFrame(el) {
+        if (el.matches(STRONG) || el.dataset.cadrePg) return true;
+        const r = el.getBoundingClientRect(); if (r.width < 80 || r.height < 28) return false;
+        const wr = ws().getBoundingClientRect(); if (r.width >= wr.width * 0.97 && r.height >= wr.height * 0.9) return false; // la page entière
+        const cs = getComputedStyle(el);
+        if (['Top', 'Right', 'Bottom', 'Left'].filter(sd => parseFloat(cs[`border${sd}Width`]) > 0 && cs[`border${sd}Style`] !== 'none' && !clear(cs[`border${sd}Color`])).length >= 3) return true;
+        if (cs.boxShadow && cs.boxShadow !== 'none') return true;
+        return !clear(cs.backgroundColor) && parseFloat(cs.borderTopLeftRadius) > 0;
+    }
+    /** le cadre le plus proche d'un bouton ⋯ (ou de l'endroit d'un clic droit : self) ; aussi la carte posée juste à côté du ⋯ */
+    function framesOf(op, self = false) {
+        const w = ws(), out = []; if (!(op instanceof Element) || !w || !w.contains(op) || op.closest(EXCL)) return out;
+        let lvl = 0;
+        for (let e = self ? op : op.parentElement; e && e !== w; e = e.parentElement, lvl++) {
+            if (e.parentElement === w || e.matches('.page')) break;
+            if (canFrame(e) && isFrame(e)) out.push(e);
+            else if (lvl < 2 && !out.length) { const sib = [...e.children].filter(c => !c.contains(op) && c.matches(STRONG) && canFrame(c)); if (sib.length === 1) out.push(sib[0]); } // ⋯ posé à côté de sa carte (Trésors)
+        }
+        return out;
+    }
+    const frameOf = (op, self = false) => framesOf(op, self)[0] || null;
+    const slug = v => String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\d+/g, '').replace(/[^a-z]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30);
+    const safeK = v => String(v ?? '').replace(/[^A-Za-z0-9_.-]+/g, '_').slice(0, 74);
+    const NOISE = /^data-(cadre|cadres|ui|lc|i18n|ph|probe|help|tip|title|label|tour|ctx|drag|drop|sort|state|open|hidden|n|i|v|words|count|w|span|width|size|lazy|tab|view|mode|style|look)(-|$)/;
+    const HEAD = 'h1, h2, h3, h4, h5, legend, .ui-card-name, .eyebrow, summary, strong, b';
+    /** la clé d'un cadre, stable d'un dessin à l'autre : « d.<attribut>.<valeur> », « id.… », « href.… », sinon « h.<classe>.<titre> » */
+    function frameKey(el) {
+        const at = [...el.attributes].filter(a => a.name.startsWith('data-') && !NOISE.test(a.name) && a.value && a.value.length <= 40 && !/^(true|false)$/.test(a.value));
+        const pick = at.find(a => /^data-(.+-)?id$/.test(a.name)) || at.find(a => /key$/.test(a.name)) || at[0];
+        if (pick) return safeK(`d.${pick.name.slice(5)}.${pick.value}`);
+        if (el.id && !/\d{5,}/.test(el.id)) return safeK(`id.${el.id}`);
+        const href = el.getAttribute('href'); if (href && href.length <= 60 && !/^javascript:/i.test(href)) return safeK(`href.${href}`);
+        const txt = slug(el.querySelector(HEAD)?.textContent || el.getAttribute('aria-label') || ''); if (!txt) return '';
+        const cls = [...el.classList].find(c => /^[A-Za-z0-9_-]+$/.test(c) && !/^(is-|has-|cadre|lc-|span-)/.test(c));
+        return safeK(`h.${cls ? `c_${cls}` : `t_${el.tagName.toLowerCase()}`}.${txt}`);
+    }
+    /** les cadres de la page qui ont cette clé */
+    function locate(w, fk) {
+        const [p, a] = fk.split('.'); let sel = '';
+        if (p === 'd' && /^[a-z0-9_-]+$/.test(a || '')) sel = `[data-${a}]`;
+        else if (p === 'id') sel = '[id]'; else if (p === 'href') sel = '[href]';
+        else if (p === 'h' && /^c_[A-Za-z0-9_-]+$/.test(a || '')) sel = `.${CSS.escape(a.slice(2))}`; else if (p === 'h' && /^t_[a-z0-9]+$/.test(a || '')) sel = a.slice(2);
+        if (!sel) return [];
+        try { return [...w.querySelectorAll(sel)].filter(el => canFrame(el) && frameKey(el) === fk); } catch (_) { return []; }
+    }
+    const MORE_RX = /^(⋯|…|•••|⋮|︙|\.\.\.)$/;
+    const isMore = b => b instanceof Element && (MORE_RX.test((b.textContent || '').trim()) || /(^|[\s_-])more(\s|$)|-more\b/.test(typeof b.className === 'string' ? b.className : '') || /plus d.actions/i.test(b.getAttribute('aria-label') || b.getAttribute('title') || ''));
+    const isCadreLabel = v => /🖌|🖼/.test(v) || /(^|[^a-zà-ÿ])cadres?([^a-zà-ÿ]|$)/i.test(v);
+    const hasCadre = items => items.some(it => it && typeof it === 'object' && isCadreLabel(`${it.icon || ''} ${it.label || ''}`));
+    const oldCard = from => { if (!(from instanceof Element)) return false; const pg = current(); if (!pg) return false; const sel = pg.kinds.map(x => x[2]).join(', '); const el = sel ? from.closest(sel) : null; return !!(el && itemKey(el)); }; // (comme avant : n'importe quel menu d'une carte connue)
+    /** la cible d'un menu ouvert depuis `from` (ctx : un clic droit à cet endroit) ; null = pas de 🖼 */
+    function menuTarget(from, ctx) {
+        if (ro() || !(from instanceof Element) || from.closest('.page-header')) return null;
+        if (!ctx && !isMore(from) && !oldCard(from)) return null;
+        for (const el of framesOf(from, ctx)) { const t = targetOf(el); if (t) return t; } // le plus proche qui a une clé
+        return null;
+    }
+    const cadreItems = (t, anchor) => [{icon: '🖼', label: isCardT(t) ? T('Cadre de cette carte…') : T('Cadre…'), help: isCardT(t) ? '' : T('Le trait, la couleur, les coins et l’ombre de ce cadre'), run: () => editT(t, anchor instanceof Element && anchor.isConnected ? anchor : t.el)},
+        ...(hasT(t) ? [{icon: '↺', label: T('Comme les autres'), help: T('Retirer le cadre propre à cette carte'), run: () => dropT(t)}] : [])];
+    const augment = (items, from, ctx) => { if (!Array.isArray(items) || hasCadre(items)) return items; const t = menuTarget(from, ctx); return t ? [...items, '-', ...cadreItems(t, from)] : items; };
     let lastCtx = null; // le dernier clic droit (un menu ouvert à l'endroit de la souris ne dit pas d'où il vient)
     document.addEventListener('contextmenu', e => { lastCtx = {el: e.target, t: Date.now()}; }, true);
-    /** le menu de l'app sous un ⋯ (UI.menuAt) et au clic droit (UI.contextMenu) : on ajoute 🖼 quand il vient d'une carte de la page */
+    /** le menu de l'app sous un ⋯ (UI.menuAt) et au clic droit (UI.contextMenu) */
     const wrapMenu = () => {
         const UI = window.LCNDA_UI; if (!UI) return;
         if (UI.menuAt && !UI.menuAt.__cadres) {
             const orig = UI.menuAt;
-            UI.menuAt = function (anchor, items, opts) { try { const from = anchor instanceof Element ? anchor : lastCtx && Date.now() - lastCtx.t < 1000 ? lastCtx.el : null; items = augment(cardOf(from), items, from); } catch (e) { console.error(e); } return orig.call(this, anchor, items, opts); };
+            UI.menuAt = function (anchor, items, opts) { try { const ctx = !(anchor instanceof Element) && lastCtx && Date.now() - lastCtx.t < 1000; const from = anchor instanceof Element ? anchor : ctx ? lastCtx.el : null; if (ctx) lastCtx.t = 0; items = augment(items, from, !!ctx); } catch (e) { console.error(e); } return orig.call(this, anchor, items, opts); };
             UI.menuAt.__cadres = true;
         }
         if (UI.contextMenu && !UI.contextMenu.__cadres) {
             const orig = UI.contextMenu;
-            UI.contextMenu = function (e, items, o) { try { items = augment(cardOf(e?.target), items, e?.target); if (lastCtx) lastCtx.t = 0; } catch (err) { console.error(err); } return orig.call(this, e, items, o); };
+            UI.contextMenu = function (e, items, o) { try { items = augment(items, e?.target, true); if (lastCtx) lastCtx.t = 0; } catch (err) { console.error(err); } return orig.call(this, e, items, o); };
             UI.contextMenu.__cadres = true;
         }
     };
+    /** les ⋯ en <details> (vignettes, cartes, panneaux) : les deux lignes ajoutées au bas du menu */
     document.addEventListener('toggle', e => {
-        const d = e.target; if (!d?.matches?.('details.ui-card-more, details.ui-more') || !d.open) return;
-        const menu = d.querySelector('.ui-ph-menu'); const el = cardOf(d); if (!menu || !el) return;
+        const d = e.target; if (!(d instanceof Element) || !d.matches('details') || !d.open) return;
+        const sum = d.querySelector(':scope > summary'); if (!sum) return;
+        if (!d.matches('details.ui-card-more, details.ui-more') && !isMore(sum)) return;
+        const menu = d.querySelector('.ui-ph-menu, [role="menu"]'); if (!menu) return;
         menu.querySelectorAll('[data-cadres-item]').forEach(x => x.remove());
-        menu.insertAdjacentHTML('beforeend', `<button type="button" data-cadres-item="edit">🖼 ${esc(T('Cadre de cette carte…'))}</button>${hasOwn(el) ? `<button type="button" data-cadres-item="drop">↺ ${esc(T('Comme les autres'))}</button>` : ''}`);
-        menu.querySelectorAll('[data-cadres-item]').forEach(x => { x.__cadreEl = el; });
+        if ([...menu.querySelectorAll('button, a')].some(b => isCadreLabel(b.textContent || ''))) return;
+        const t = menuTarget(sum, false); if (!t) return;
+        menu.insertAdjacentHTML('beforeend', `<button type="button" data-cadres-item="edit">🖼 ${esc(isCardT(t) ? T('Cadre de cette carte…') : T('Cadre…'))}</button>${hasT(t) ? `<button type="button" data-cadres-item="drop">↺ ${esc(T('Comme les autres'))}</button>` : ''}`);
+        menu.querySelectorAll('[data-cadres-item]').forEach(x => { x.__cadreT = t; });
     }, true);
 
     /* ── « ⚙️ Réglages de l'onglet » : la ligne « 🖼 Cadres de l'onglet » ── */
@@ -219,7 +327,7 @@
      * Gardés ici (localStorage) : Cadres de l'app, genealogie-cadres-pages, et tout autre réglage de l'app qui a un « cadre » / « cadres »
      * (sections des fiches des personnes…) ; gardés avec les fiches et les enquêtes : lus par api.php?action=cadres_overview. */
     const famName = k => T((C()?.app?.FAMS || []).find(x => x[0] === k)?.[1] || k);
-    const kindName = k => T(KINDS.find(x => x[0] === k)?.[1] || k);
+    const kindName = k => (k === 'x' ? T('Cadre') : T(KINDS.find(x => x[0] === k)?.[1] || k));
     const pageName = id => names()[id] || id.replace(/\./g, ' › ');
     const LS_SKIP = new Set([KEY, NAMES, 'genealogie-cadres-app']);
     const isStyleObj = v => v && typeof v === 'object' && !Array.isArray(v) && C()?.KEYS.some(k => k in v);
@@ -288,8 +396,10 @@
         const n = lvl => all.filter(e => e.lvl === lvl && (lvl !== 'app' || !K.isEmpty(e.style))).length;
         const sw = st => { const a = K.attrs(st); return `<span class="cadres-all-sw ${esc(a.cls)}" style="${esc(a.css)}" aria-hidden="true"></span>`; };
         const row = e => `<div class="cadres-app-row" data-ca-row="${esc(e.id)}"><b>${sw(e.style)}${esc(e.name)}</b><span class="muted">${esc(K.isEmpty(e.style) ? (e.lvl === 'app' ? T('Comme avant') : T('Comme la règle générale')) : K.label(e.style))}</span><span class="cadres-all-acts">${noEdit ? '' : `<button type="button" class="button small secondary" data-ca-edit>✏️ ${esc(T('Modifier'))}</button>${K.isEmpty(e.style) ? '' : `<button type="button" class="button small secondary" data-ca-drop>↺ ${esc(T('Enlever'))}</button>`}`}${e.go ? `<button type="button" class="button small secondary" data-ca-go>↗ ${esc(T('Aller'))}</button>` : ''}</span></div>`;
+        const grpBtn = (lvl, g) => (lvl === 'item' && !noEdit && all.some(e => e.lvl === 'item' && e.grp === g) ? ` <button type="button" class="link-button cadres-all-grpdrop" data-ca-dropgrp="${esc(g)}">${esc(T('Enlever les exceptions de cette page'))}</button>` : '');
+        const dropAll = (lvl, label) => (noEdit || !n(lvl) ? '' : `<button type="button" class="button small secondary cadres-all-drop" data-ca-droplvl="${lvl}">${esc(T(label))}</button>`);
         const section = (lvl, title, empty) => { const list = show.filter(e => e.lvl === lvl); const grps = [...new Set(list.map(e => e.grp))];
-            return `<h5 class="cadres-all-h">${esc(T(title))}</h5>${list.length ? grps.map(g => `${lvl === 'app' ? '' : `<p class="cadres-all-grp">${esc(g)}</p>`}<div class="cadres-app-list">${list.filter(e => e.grp === g).map(row).join('')}</div>`).join('') : `<p class="muted cadres-all-empty">${esc(T(empty))}</p>`}`; };
+            return `<h5 class="cadres-all-h">${esc(T(title))}${lvl === 'page' ? dropAll('page', 'Enlever toutes les règles de page') : lvl === 'item' ? dropAll('item', 'Enlever toutes les exceptions') : ''}</h5>${list.length ? grps.map(g => `${lvl === 'app' ? '' : `<p class="cadres-all-grp">${esc(g)}${grpBtn(lvl, g)}</p>`}<div class="cadres-app-list">${list.filter(e => e.grp === g).map(row).join('')}</div>`).join('') : `<p class="muted cadres-all-empty">${esc(T(empty))}</p>`}`; };
         const had = box.querySelector('[data-ca-q]'), focus = had && document.activeElement === had.querySelector('input');
         box.innerHTML = `<div class="cadres-app-head"><h4>🖼 ${esc(T('Tous les cadres'))}</h4>${noEdit ? '' : `<button type="button" class="button small secondary" data-ca-resetall ${all.some(e => !K.isEmpty(e.style)) ? '' : 'disabled'}>${esc(T('Tout remettre comme au départ'))}</button>`}</div>
             <p class="muted" data-ca-count>${esc(T('Règle générale : {a} · règles de page : {p} · exceptions : {i}', {a: n('app'), p: n('page'), i: n('item')}))}</p>
@@ -307,6 +417,9 @@
         const box = e.currentTarget, b = e.target.closest('button'); if (!b || !box.contains(b) || ro()) return;
         const r = b.closest('[data-ca-row]'), ent = r && (box.__entries || []).find(x => x.id === r.dataset.caRow);
         if (b.matches('[data-ca-go]') && ent?.go) { ent.go(); return; }
+        if (b.matches('[data-ca-edit]') && ent && ent.lvl === 'app' && C().app?.edit) { C().app.edit(ent.id.slice(4), b, {after: () => refreshAll()}); return; } // la règle générale : le même panneau que « Cadres de l'app » (avec « À qui ? »)
+        if (b.matches('[data-ca-droplvl]')) { const lvl = b.dataset.caDroplvl; await dropMany((box.__entries || []).filter(x => x.lvl === lvl && !C().isEmpty(x.style)), lvl === 'page' ? T('Toutes les règles de page enlevées') : T('Toutes les exceptions enlevées')); return; }
+        if (b.matches('[data-ca-dropgrp]')) { const g = b.dataset.caDropgrp; await dropMany((box.__entries || []).filter(x => x.lvl === 'item' && x.grp === g && !C().isEmpty(x.style)), T('Exceptions de « {nm} » enlevées', {nm: g})); return; }
         if (b.matches('[data-ca-edit]') && ent) {
             const before = ent.style;
             C().editor(b, ent.style || {}, st => { if (!ent.id.startsWith('sv:')) ent.set(st); }, {title: `${ent.grp} · ${ent.name}`, head: false, sides: !ent.noSides,
@@ -326,6 +439,59 @@
             A().undoToast?.(T('Tous les cadres remis comme au départ'), {undo: async () => { putLocal(snap); for (const [x, st] of sv) await x.set(st); await loadServer(); refreshAll(); }});
         }
     }
+    /** enlève plusieurs règles d'un coup (page, exceptions, aussi celles gardées avec les fiches et les enquêtes) ; un seul « ↶ Annuler » */
+    async function dropMany(list, msg) {
+        if (!list.length || ro()) return;
+        const snap = snapLocal(), sv = list.filter(x => x.id.startsWith('sv:')).map(x => [x, x.style]);
+        for (const x of list) await x.set(null);
+        refreshAll();
+        A().undoToast?.(msg, {undo: async () => { putLocal(snap); for (const [x, st] of sv) await x.set(st); await loadServer(); refreshAll(); }});
+    }
+    /* ── « Cadres de l'app » : la règle générale pour « Tous les cadres, même ceux qui ont leur règle » ──
+     * Au choix dans le panneau (« À qui ? ») : seulement les cadres sans règle à eux (comme avant), ou tous : les réglages changés sont
+     * alors retirés de chaque règle de page et de chaque exception (le reste de leur réglage reste). Un seul « ↶ Annuler » remet tout. */
+    const LINKED = {br: ['br', 'rc'], rc: ['br', 'rc'], pd: ['pd', 'pdc'], pdc: ['pd', 'pdc'], mg: ['mg', 'mgc'], mgc: ['mg', 'mgc'], sh: ['sh', 'shadow'], shadow: ['sh', 'shadow'], bw: ['bw', 'sides'], bs: ['bs', 'sides'], bc: ['bc', 'sides']};
+    /** les réglages changés entre deux styles (avec ceux qui vont avec : coins ↔ chaque coin, ombre ↔ ombre sur mesure…) */
+    function changedProps(a, b) {
+        const K = C(), x = K.clean(a || {}), y = K.clean(b || {}), out = new Set();
+        new Set([...Object.keys(x), ...Object.keys(y)]).forEach(k => { if (JSON.stringify(x[k]) !== JSON.stringify(y[k])) (LINKED[k] || [k]).forEach(g => out.add(g)); });
+        return [...out];
+    }
+    const strip = (st, props) => { const o = {...(st || {})}; props.forEach(k => delete o[k]); return C().clean(o); };
+    /** les règles de page et exceptions qui ont un de ces réglages */
+    const touched = props => entries().filter(e => e.lvl !== 'app' && e.set && props.some(k => e.style && k in e.style));
+    const SCOPE_FAMS = ['all', 'card'];
+    if (C()?.app) C().app.editHook = ({fam, before, opts}) => {
+        if (!SCOPE_FAMS.includes(fam) || ro()) return opts;
+        let scope = 'free'; if (!server) loadServer().then(() => { const pop = document.querySelector('.cadre-pop [data-cadres-scope-n]'); if (pop) count(pop.closest('.cadre-pop')); });
+        const props = () => changedProps(before[fam], C().app.read()[fam]);
+        const count = pop => {
+            const el = pop.querySelector('[data-cadres-scope-n]'); if (!el) return;
+            const list = touched(props()), np = list.filter(e => e.lvl === 'page').length, ni = list.length - np;
+            el.textContent = scope === 'all' ? (list.length ? T('{p} et {i} seront changées', {p: T(np > 1 ? '{n} règles de page' : '{n} règle de page', {n: np}), i: T(ni > 1 ? '{n} exceptions' : '{n} exception', {n: ni})}) : T('Aucune règle de page ni exception n’a ce réglage.'))
+                : T('Les règles de page et les exceptions gardent leur propre réglage.');
+        };
+        opts.extra = () => `<div class="cadre-grp cadres-scope"><h4>${esc(T('À qui ?'))}</h4>${window.LCNDA_UI.segmented({tag: 'div', cls: 'cadre-seg', attrs: 'data-cadres-scope-seg', items: [['free', 'Seulement les cadres sans règle à eux'], ['all', 'Tous les cadres, même ceux qui ont leur règle']].map(([v, l]) => ({on: scope === v, attrs: `data-cadres-scope="${v}"`, html: esc(T(l))}))})}<p class="muted cadres-scope-n" data-cadres-scope-n aria-live="polite"></p></div>`;
+        opts.onLive = pop => {
+            count(pop);
+            if (pop.__scope) return; pop.__scope = true;
+            pop.addEventListener('click', e => { const b = e.target.closest?.('[data-cadres-scope]'); if (!b) return; scope = b.dataset.cadresScope;
+                pop.querySelectorAll('[data-cadres-scope]').forEach(x => { const on = x === b; x.classList.toggle('is-active', on); x.setAttribute('aria-pressed', String(on)); }); count(pop); });
+        };
+        Object.defineProperty(opts, 'ownUndo', {configurable: true, get: () => scope === 'all' && touched(props()).length > 0});
+        opts.after = async (st, changed) => {
+            if (!changed || scope !== 'all') return;
+            const ps = props(), list = touched(ps); if (!list.length) return;
+            const after = C().app.read(), snap = snapLocal(), sv = list.filter(x => x.id.startsWith('sv:')).map(x => [x, x.style]);
+            for (const x of list) await x.set(strip(x.style, ps));
+            refreshAll(); C().app.draw?.();
+            const np = list.filter(e => e.lvl === 'page').length;
+            A().undoToast?.(T('Cadres de l’app changés pour tous les cadres ({p} et {i})', {p: T(np > 1 ? '{n} règles de page' : '{n} règle de page', {n: np}), i: T(list.length - np > 1 ? '{n} exceptions' : '{n} exception', {n: list.length - np})}),
+                {undo: async () => { putLocal(snap); C().app.write(before); for (const [x, st0] of sv) await x.set(st0); await loadServer(); refreshAll(); C().app.draw?.(); },
+                    redo: async () => { C().app.write(after); for (const x of list) await x.set(strip(x.style, ps)); await loadServer(); refreshAll(); C().app.draw?.(); }});
+        };
+        return opts;
+    };
     function mountOverview() {
         const host = document.getElementById('my-presets'); const app = host?.querySelector('[data-cadres-app]');
         if (!app || host.querySelector('[data-cadres-all]')) return;
@@ -336,5 +502,5 @@
     }
     if (typeof MutationObserver === 'function') { let mq = false; new MutationObserver(() => { if (mq) return; mq = true; requestAnimationFrame(() => { mq = false; mountOverview(); }); }).observe(document.documentElement, {childList: true, subtree: true}); }
 
-    ext.cadresPages = {KINDS, KEY, read, write, current, paint, edit, editItem, dropItem, reset, open, itemKey, entries, drawOverview, loadServer};
+    ext.cadresPages = {KINDS, KEY, read, write, current, pageId, paint, edit, editItem, dropItem, hasOwn, reset, open, itemKey, frameKey, frameOf, isFrame, locate, menuTarget, entries, drawOverview, loadServer};
 })();

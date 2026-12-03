@@ -1238,6 +1238,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-design-custom-presets', // ✎ Mes thèmes (un design peut en choisir un)
         'genealogie-cadres-app', // 🖌 Cadres de l’app : trait, coins et ombre de tous les cadres (heritage-cadres.js)
         'genealogie-cadres-pages','genealogie-cadres-pages-noms', // 🖼 Cadres… de chaque page, de chaque onglet et de chaque carte et leurs noms pour « Tous les cadres » (heritage-cadres-pages.js)
+        'genealogie-cadres-traits', // ✏️ Mes traits : les traits de cadre dessinés à soi (heritage-cadres-traits.js ; SVG assaini par cadre_traits_clean)
         'genealogie-avatar-shapes', // formes des avatars (app-apparence.js)
         'genealogie-person-header', // en-tête des fiches (app-apparence.js)
         'genealogie-topbar-buttons', // boutons en haut à droite : ordre et boutons cachés (app-apparence.js)
@@ -1252,6 +1253,10 @@ function site_defaults_allowed_keys(): array
  *  ni les photos cachées (comme ext.modeSimple.portable, assets/js/app-mode-simple.js). */
 function site_default_value_clean(string $key, string $value): ?string
 {
+    if ($key === 'genealogie-cadres-traits') { // ✏️ Mes traits : chaque SVG repassé par la liste blanche (lib/cadres.php)
+        $t = cadre_traits_clean(json_decode($value, true));
+        return $t ? (json_encode($t, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: null) : null;
+    }
     if ($key !== 'genealogie-mode-simple' && $key !== 'genealogie-mode-simple-presets') return $value;
     $data = json_decode($value, true);
     if (!is_array($data)) return null;

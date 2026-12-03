@@ -116,7 +116,8 @@ const RED = 'rgb(208, 24, 47)';
             await openEntry('Les cadres des personnes'); await p.waitForSelector('.cadre-pop');
             const tiles = await p.$$eval('.cadre-pop .cadre-bsx button[data-v]', bs => bs.filter(b => (b.querySelector('i')?.getAttribute('style') || '').includes('border-image')).length);
             assert.ok(tiles >= 20, 'les dessins dans la grille des styles');
-            assert.ok(await p.$('.cadre-pop .cadre-bsg'), 'rangés : Classiques / Dessinés / Décoratifs');
+            assert.ok(await p.$('.cadre-pop .cadre-bsg'), 'rangés : Classiques / Lignes / Motifs / Ornements (repliables)');
+            await p.click('.cadre-pop [data-cadre-grp="m"]'); // (les groupes sont fermés au départ : ▸ Motifs)
             await p.click('.cadre-pop [data-cadre-set="bs"][data-v="pearls"]');
             assert.match(await p.$eval(CARD, el => getComputedStyle(el).borderImageSource), /svg/, 'en direct');
             await p.click('.cadre-pop [data-cadre-reset]'); await closePop();

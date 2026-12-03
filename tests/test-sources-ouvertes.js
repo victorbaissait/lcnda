@@ -271,6 +271,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env: envFor(dir)});
                 const ctx = await browser.newContext({viewport: vp, colorScheme: dark ? 'dark' : 'light'});
                 await ctx.route(url => !/^https?:\/\/127\.0\.0\.1/.test(String(url)) && !/^(data|blob):/.test(String(url)), route => { const u = route.request().url(); if (ARCHIVE_HOSTS.test(u)) external.push(u); route.abort(); });
                 const p = await ctx.newPage();
+                await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
                 p.on('pageerror', e => errors.push(`${name} : ${e.message}`));
                 p.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource|ERR_FAILED|net::/.test(m.text())) errors.push(`${name} : ${m.text()}`); });
                 p.on('dialog', d => { errors.push(`${name} : dialogue natif ${d.message()}`); d.dismiss(); });

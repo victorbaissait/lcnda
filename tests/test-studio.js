@@ -55,7 +55,9 @@ try { museum_delete($pdo, ['id' => $m['id']]); $out['own_delete'] = 'accepté'; 
 $s1 = museum_save_item($pdo, ['room_id' => $room, 'kind' => 'text', 'title' => 'A']); $s2 = museum_save_item($pdo, ['room_id' => $room, 'kind' => 'text', 'title' => 'B']);
 $pdo->exec("UPDATE museum_items SET audio_file='musee/1/x.mp3' WHERE id IN ({$s1['id']},{$s2['id']})");
 museum_delete_item($pdo, ['id' => $s1['id']]); $gc1 = is_file(MEDIA_DIR . '/musee/1/x.mp3');
-museum_delete_item($pdo, ['id' => $s2['id']]); $out['gc'] = [$gc1, is_file(MEDIA_DIR . '/musee/1/x.mp3')];
+museum_delete_item($pdo, ['id' => $s2['id']]); $gc2 = is_file(MEDIA_DIR . '/musee/1/x.mp3'); // gardé un jour pour ↶ Annuler
+$pdo->exec("UPDATE change_log SET created_at=datetime('now','-2 day') WHERE action='delete' AND entity_type='museum_item'"); museum_gc($pdo, museum_undo_files($pdo)); // le jour passé
+$out['gc'] = [$gc1, $gc2, is_file(MEDIA_DIR . '/musee/1/x.mp3')];
 
 // Paquet de partage (fichier LCNDA) et site web
 $zip = new ZipArchive(); $zp = DATA_DIR . '/m.zip'; $zip->open($zp, ZipArchive::CREATE | ZipArchive::OVERWRITE);
@@ -143,7 +145,7 @@ const checks = [
   ['salles : ordre et réglages', () => assert.deepEqual(out.rooms, [['Salle des objets', {size: 'large', wall: '#f0e0d0', floor: 'wood'}], ['Les visages de la famille', {size: 'medium', wall: '#ffffff', floor: 'light'}]])],
   ['livre d’or signé, message vide refusé', () => { assert.equal(out.sign, 1); assert.equal(out.sign_empty, 'refusé'); }],
   ['choix des photos (par titre ou par personne) et des objets', () => assert.deepEqual(out.pick, [1, 'Pierre Dupont', 'media/portrait.jpg'])],
-  ['fichier partagé par deux œuvres : effacé seulement quand plus rien ne s’en sert', () => assert.deepEqual(out.gc, [true, false])],
+  ['fichier partagé par deux œuvres : effacé seulement quand plus rien ne s’en sert (et après le jour du ↶ Annuler)', () => assert.deepEqual(out.gc, [true, true, false])],
   ['son propre musée ne se supprime pas', () => assert.equal(out.own_delete, 'refusé')],
   ['fichier LCNDA : salles, images, livre d’or', () => assert.deepEqual(out.package, ['lcnda-musee', 2, 'fichiers/1.jpg', true, 1])],
   ['site web : Three.js dans la page, images incluses, pas de </script> parasite', () => assert.deepEqual(out.site, [true, true, true, true, true])],

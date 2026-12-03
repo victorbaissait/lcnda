@@ -262,7 +262,7 @@ t('⚖️ chaque article cité a son lien Légifrance (https://www.legifrance.go
     assert.ok(cited.size >= 10, [...cited].join(','));
     for (const a of cited) { assert.ok(S.LAW[a], 'pas de lien pour art. ' + a); }
     for (const [a, u] of Object.entries(S.LAW)) assert.match(u, /^https:\/\/www\.legifrance\.gouv\.fr\/codes\//, a);
-    assert.match(S.lawLinks('(art. 747-748)'), /href="https:\/\/www\.legifrance\.gouv\.fr\/[^"]+"[^>]*target="_blank"[^>]*>747<\/a>-<a [^>]*>748</);
+    assert.match(S.lawLinks('(art. 747-748)'), /href="https:\/\/www\.legifrance\.gouv\.fr\/[^"]+"[^>]*target="_blank"[^>]*>↗ 747<\/a>-<a [^>]*>↗ 748</);
     assert.equal(S.lawUrl('734'), 'https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006430952');
 });
 
@@ -299,7 +299,7 @@ t('🔎 introuvable / 🔇 ne répond pas : l’adresse ne compte plus, une sign
     assert.equal(S.contactStale({state: 'introuvable', at: '2025-11-01 09:00:00'}, '2026-11-20'), true);
     assert.equal(S.contactStale({state: 'introuvable', at: '2026-01-01'}, '2026-11-20'), false);
     assert.equal(S.contactStale({state: 'silence', at: '2020-01-01'}, '2026-11-20'), false, 'seulement « introuvable »');
-    assert.match(S.lawLinks('art. 112 et suivants'), /href="https:\/\/www\.legifrance\.gouv\.fr\/[^"]+"[^>]*>112</);
+    assert.match(S.lawLinks('art. 112 et suivants'), /href="https:\/\/www\.legifrance\.gouv\.fr\/[^"]+"[^>]*>↗ 112</);
 });
 
 if (failed) { console.error(`✗ ${failed} échec(s)`); process.exitCode = 1; } else console.log('✓ tout est bon');

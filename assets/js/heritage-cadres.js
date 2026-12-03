@@ -65,35 +65,148 @@
     /** tous les styles de trait de CSS (border-style), liste fermée */
     const BS = [['solid', 'Plein'], ['dashed', 'Tirets'], ['dotted', 'Pointillé'], ['double', 'Double'], ['groove', 'Creusé'], ['ridge', 'En relief'],
         ['inset', 'Enfoncé'], ['outset', 'Bombé'], ['none', 'Aucun'], ['hidden', 'Caché']];
-    /** les traits dessinés : [nom, libellé, famille, période P, motif (bande du haut, 12 de haut, P de long), coin (12 × 12)] ; {c} = la couleur
+    /** les traits dessinés : [nom, libellé, famille (l : Lignes, m : Motifs, n : Ornements ; DRAWN_GROUPS), période P, motif (bande du haut, 12 de haut, P de long), coin (12 × 12)] ; {c} = la couleur
      *  (mêmes dessins dans lib/cadres.php, CADRE_DRAWN) */
     const SQ = '<rect width="12" height="12" fill="{c}"/>', DOT = '<circle cx="7" cy="7" r="3" fill="{c}"/>';
     const DRAWN = [
-        ['longdash', 'Tirets longs', 'd', 36, '<rect x="6" width="24" height="12" fill="{c}"/>', SQ],
-        ['dashdot', 'Tiret-point', 'd', 48, '<rect x="4" width="24" height="12" fill="{c}"/><circle cx="38" cy="6" r="5" fill="{c}"/>', SQ],
-        ['dashdotdot', 'Tiret-point-point', 'd', 60, '<rect x="4" width="24" height="12" fill="{c}"/><circle cx="38" cy="6" r="5" fill="{c}"/><circle cx="51" cy="6" r="5" fill="{c}"/>', SQ],
-        ['dots', 'Points ronds', 'd', 24, '<circle cx="12" cy="6" r="6" fill="{c}"/>', '<circle cx="6" cy="6" r="6" fill="{c}"/>'],
-        ['stitch', 'Couture', 'd', 20, '<rect x="3" y="4" width="12" height="4" rx="2" fill="{c}"/>', '<rect x="4" y="4" width="8" height="4" rx="2" fill="{c}"/><rect x="4" y="4" width="4" height="8" rx="2" fill="{c}"/>'],
-        ['wave', 'Vague', 'd', 48, '<path d="M0 6 Q12 -1 24 6 T48 6" fill="none" stroke="{c}" stroke-width="4"/>', DOT],
-        ['zigzag', 'Zigzag', 'd', 24, '<polyline points="0,10 6,2 12,10 18,2 24,10" fill="none" stroke="{c}" stroke-width="3"/>', DOT],
-        ['saw', 'Dents de scie', 'd', 24, '<path d="M0 12 L12 0 V12 L24 0 V12 Z" fill="{c}"/>', SQ],
-        ['crenel', 'Créneaux', 'd', 24, '<rect width="12" height="12" fill="{c}"/><rect x="12" y="7" width="12" height="5" fill="{c}"/>', SQ],
-        ['double2', 'Double inégal', 'd', 12, '<rect width="12" height="6" fill="{c}"/><rect y="9" width="12" height="2" fill="{c}"/>', '<rect width="12" height="6" fill="{c}"/><rect width="6" height="12" fill="{c}"/><rect x="9" y="9" width="3" height="2" fill="{c}"/><rect x="9" y="9" width="2" height="3" fill="{c}"/>'],
-        ['triple', 'Triple', 'd', 12, '<rect width="12" height="3" fill="{c}"/><rect y="4.5" width="12" height="3" fill="{c}"/><rect y="9" width="12" height="3" fill="{c}"/>', '<rect width="12" height="3" fill="{c}"/><rect width="3" height="12" fill="{c}"/><rect x="4.5" y="4.5" width="7.5" height="3" fill="{c}"/><rect x="4.5" y="4.5" width="3" height="7.5" fill="{c}"/><rect x="9" y="9" width="3" height="3" fill="{c}"/>'],
-        ['scallop', 'Festons', 'd', 24, '<path d="M0 11 A12 9 0 0 1 24 11" fill="none" stroke="{c}" stroke-width="3"/>', '<circle cx="8" cy="8" r="3.5" fill="{c}"/>'],
-        ['diamonds', 'Losanges', 'd', 16, '<polygon points="0,6 8,0 16,6 8,12" fill="{c}"/>', '<polygon points="6,0 12,6 6,12 0,6" fill="{c}"/>'],
-        ['hatch', 'Hachures', 'd', 8, '<rect width="8" height="2" fill="{c}"/><rect y="10" width="8" height="2" fill="{c}"/><path d="M0 12 L8 0" stroke="{c}" stroke-width="2"/>', '<rect width="12" height="2" fill="{c}"/><rect width="2" height="12" fill="{c}"/><rect x="10" y="10" width="2" height="2" fill="{c}"/>'],
-        ['rope', 'Corde (torsade)', 'o', 12, '<path d="M-8 12 L2 0 M-2 12 L8 0 M4 12 L14 0 M10 12 L20 0" stroke="{c}" stroke-width="3.5"/>', '<circle cx="6" cy="6" r="5" fill="{c}"/>'],
-        ['pearls', 'Perles', 'o', 14, '<circle cx="7" cy="6" r="5" fill="{c}"/>', '<circle cx="6" cy="6" r="5.5" fill="{c}"/>'],
-        ['chain', 'Chaînette', 'o', 24, '<ellipse cx="6" cy="6" rx="7" ry="4" fill="none" stroke="{c}" stroke-width="2.2"/><ellipse cx="18" cy="6" rx="7" ry="4" fill="none" stroke="{c}" stroke-width="2.2"/>', '<circle cx="6" cy="6" r="4" fill="none" stroke="{c}" stroke-width="2.2"/>'],
-        ['greek', 'Frise grecque', 'o', 24, '<path d="M0 11 H24 M3 11 V1 H19 V8 H9 V4 H14" fill="none" stroke="{c}" stroke-width="2"/>', '<rect x="1" y="1" width="10" height="10" fill="none" stroke="{c}" stroke-width="2"/>'],
-        ['corners', 'Coins décorés', 'o', 12, '<rect y="5" width="12" height="2" fill="{c}"/>', '<path d="M0 0 H12 V4 Q5 5 4 12 H0 Z" fill="{c}"/><circle cx="9" cy="9" r="2" fill="{c}"/>'],
-        ['photo', 'Cadre photo', 'o', 12, '<rect width="12" height="12" fill="#ffffff"/><rect y="10.5" width="12" height="1.5" fill="{c}"/>', '<rect width="12" height="12" fill="#ffffff"/><rect x="10.5" y="10.5" width="1.5" height="1.5" fill="{c}"/>'],
-        ['stamp', 'Tampon', 'o', 24, '<path d="M0 12 V4 L3 2 L6 4.5 L9 1.5 L12 3.5 L15 1 L18 4 L21 2 L24 3.5 V12 Z" fill="{c}" fill-opacity=".9"/>', '<path d="M12 12 H3 L2 4 L4.5 2.5 L3.5 0.5 L8 2 L12 1 Z" fill="{c}" fill-opacity=".9"/>'],
-        ['pencil', 'Crayon', 'o', 24, '<path d="M0 5 Q6 3.5 12 5.5 T24 5" fill="none" stroke="{c}" stroke-width="2.4" stroke-linecap="round"/><path d="M0 8 Q8 9 14 7.3 T24 7.8" fill="none" stroke="{c}" stroke-width="1.2" stroke-opacity=".6"/>', '<path d="M5.5 12 Q5 8 5.6 5.4 Q8.5 4.7 12 5" fill="none" stroke="{c}" stroke-width="2.4" stroke-linecap="round"/>'],
+        ['longdash', 'Tirets longs', 'l', 36, '<rect x="6" width="24" height="12" fill="{c}"/>', SQ],
+        ['dashdot', 'Tiret-point', 'l', 48, '<rect x="4" width="24" height="12" fill="{c}"/><circle cx="38" cy="6" r="5" fill="{c}"/>', SQ],
+        ['dashdotdot', 'Tiret-point-point', 'l', 60, '<rect x="4" width="24" height="12" fill="{c}"/><circle cx="38" cy="6" r="5" fill="{c}"/><circle cx="51" cy="6" r="5" fill="{c}"/>', SQ],
+        ['dots', 'Points ronds', 'm', 24, '<circle cx="12" cy="6" r="6" fill="{c}"/>', '<circle cx="6" cy="6" r="6" fill="{c}"/>'],
+        ['stitch', 'Couture', 'm', 20, '<rect x="3" y="4" width="12" height="4" rx="2" fill="{c}"/>', '<rect x="4" y="4" width="8" height="4" rx="2" fill="{c}"/><rect x="4" y="4" width="4" height="8" rx="2" fill="{c}"/>'],
+        ['wave', 'Vague', 'l', 48, '<path d="M0 6 Q12 -1 24 6 T48 6" fill="none" stroke="{c}" stroke-width="4"/>', DOT],
+        ['zigzag', 'Zigzag', 'l', 24, '<polyline points="0,10 6,2 12,10 18,2 24,10" fill="none" stroke="{c}" stroke-width="3"/>', DOT],
+        ['saw', 'Dents de scie', 'm', 24, '<path d="M0 12 L12 0 V12 L24 0 V12 Z" fill="{c}"/>', SQ],
+        ['crenel', 'Créneaux', 'm', 24, '<rect width="12" height="12" fill="{c}"/><rect x="12" y="7" width="12" height="5" fill="{c}"/>', SQ],
+        ['double2', 'Double inégal', 'l', 12, '<rect width="12" height="6" fill="{c}"/><rect y="9" width="12" height="2" fill="{c}"/>', '<rect width="12" height="6" fill="{c}"/><rect width="6" height="12" fill="{c}"/><rect x="9" y="9" width="3" height="2" fill="{c}"/><rect x="9" y="9" width="2" height="3" fill="{c}"/>'],
+        ['triple', 'Triple', 'l', 12, '<rect width="12" height="3" fill="{c}"/><rect y="4.5" width="12" height="3" fill="{c}"/><rect y="9" width="12" height="3" fill="{c}"/>', '<rect width="12" height="3" fill="{c}"/><rect width="3" height="12" fill="{c}"/><rect x="4.5" y="4.5" width="7.5" height="3" fill="{c}"/><rect x="4.5" y="4.5" width="3" height="7.5" fill="{c}"/><rect x="9" y="9" width="3" height="3" fill="{c}"/>'],
+        ['scallop', 'Festons', 'm', 24, '<path d="M0 11 A12 9 0 0 1 24 11" fill="none" stroke="{c}" stroke-width="3"/>', '<circle cx="8" cy="8" r="3.5" fill="{c}"/>'],
+        ['diamonds', 'Losanges', 'm', 16, '<polygon points="0,6 8,0 16,6 8,12" fill="{c}"/>', '<polygon points="6,0 12,6 6,12 0,6" fill="{c}"/>'],
+        ['hatch', 'Hachures', 'l', 8, '<rect width="8" height="2" fill="{c}"/><rect y="10" width="8" height="2" fill="{c}"/><path d="M0 12 L8 0" stroke="{c}" stroke-width="2"/>', '<rect width="12" height="2" fill="{c}"/><rect width="2" height="12" fill="{c}"/><rect x="10" y="10" width="2" height="2" fill="{c}"/>'],
+        ['rope', 'Corde (torsade)', 'm', 12, '<path d="M-8 12 L2 0 M-2 12 L8 0 M4 12 L14 0 M10 12 L20 0" stroke="{c}" stroke-width="3.5"/>', '<circle cx="6" cy="6" r="5" fill="{c}"/>'],
+        ['pearls', 'Perles', 'm', 14, '<circle cx="7" cy="6" r="5" fill="{c}"/>', '<circle cx="6" cy="6" r="5.5" fill="{c}"/>'],
+        ['chain', 'Chaînette', 'm', 24, '<ellipse cx="6" cy="6" rx="7" ry="4" fill="none" stroke="{c}" stroke-width="2.2"/><ellipse cx="18" cy="6" rx="7" ry="4" fill="none" stroke="{c}" stroke-width="2.2"/>', '<circle cx="6" cy="6" r="4" fill="none" stroke="{c}" stroke-width="2.2"/>'],
+        ['greek', 'Frise grecque', 'n', 24, '<path d="M0 11 H24 M3 11 V1 H19 V8 H9 V4 H14" fill="none" stroke="{c}" stroke-width="2"/>', '<rect x="1" y="1" width="10" height="10" fill="none" stroke="{c}" stroke-width="2"/>'],
+        ['corners', 'Coins décorés', 'n', 12, '<rect y="5" width="12" height="2" fill="{c}"/>', '<path d="M0 0 H12 V4 Q5 5 4 12 H0 Z" fill="{c}"/><circle cx="9" cy="9" r="2" fill="{c}"/>'],
+        ['photo', 'Cadre photo', 'n', 12, '<rect width="12" height="12" fill="#ffffff"/><rect y="10.5" width="12" height="1.5" fill="{c}"/>', '<rect width="12" height="12" fill="#ffffff"/><rect x="10.5" y="10.5" width="1.5" height="1.5" fill="{c}"/>'],
+        ['stamp', 'Tampon', 'n', 24, '<path d="M0 12 V4 L3 2 L6 4.5 L9 1.5 L12 3.5 L15 1 L18 4 L21 2 L24 3.5 V12 Z" fill="{c}" fill-opacity=".9"/>', '<path d="M12 12 H3 L2 4 L4.5 2.5 L3.5 0.5 L8 2 L12 1 Z" fill="{c}" fill-opacity=".9"/>'],
+        ['pencil', 'Crayon', 'l', 24, '<path d="M0 5 Q6 3.5 12 5.5 T24 5" fill="none" stroke="{c}" stroke-width="2.4" stroke-linecap="round"/><path d="M0 8 Q8 9 14 7.3 T24 7.8" fill="none" stroke="{c}" stroke-width="1.2" stroke-opacity=".6"/>', '<path d="M5.5 12 Q5 8 5.6 5.4 Q8.5 4.7 12 5" fill="none" stroke="{c}" stroke-width="2.4" stroke-linecap="round"/>'],
+        // (lignes, motifs et ornements ajoutés : ✏️ Mes traits, plus bas)
+        ['english', 'Filet anglais', 'l', 12, '<rect width="12" height="2" fill="{c}"/><rect y="5" width="12" height="7" fill="{c}"/>', '<rect width="12" height="2" fill="{c}"/><rect width="2" height="12" fill="{c}"/><rect x="5" y="5" width="7" height="7" fill="{c}"/>'],
+        ['longdashdot', 'Trait-point long', 'l', 60, '<rect x="4" y="3" width="36" height="6" fill="{c}"/><circle cx="50" cy="6" r="3.5" fill="{c}"/>', '<rect x="3" y="3" width="9" height="6" fill="{c}"/><rect x="3" y="3" width="6" height="9" fill="{c}"/>'],
+        ['dwave', 'Double vague', 'l', 24, '<path d="M0 4 Q6 0 12 4 T24 4" fill="none" stroke="{c}" stroke-width="2"/><path d="M0 9.5 Q6 5.5 12 9.5 T24 9.5" fill="none" stroke="{c}" stroke-width="2"/>', DOT],
+        ['dotbar', 'Points et barres', 'l', 24, '<rect x="3" y="1" width="3" height="10" rx="1" fill="{c}"/><circle cx="15" cy="6" r="3" fill="{c}"/>', '<rect x="3" y="3" width="7" height="7" fill="{c}"/>'],
+        ['chevrons', 'Chevrons', 'l', 12, '<polyline points="3,1.5 9,6 3,10.5" fill="none" stroke="{c}" stroke-width="2.5" stroke-linejoin="round"/>', '<rect x="3" y="3" width="6" height="6" fill="{c}"/>'],
+        ['sqdots', 'Pointillés carrés', 'm', 16, '<rect x="4" y="2" width="8" height="8" fill="{c}"/>', '<rect x="2" y="2" width="8" height="8" fill="{c}"/>'],
+        ['cord', 'Corde fine', 'm', 8, '<path d="M-6 9.5 L2 2.5 M-2 9.5 L6 2.5 M2 9.5 L10 2.5 M6 9.5 L14 2.5" stroke="{c}" stroke-width="2" stroke-linecap="round"/>', '<circle cx="6" cy="6" r="3.5" fill="{c}"/>'],
+        ['stars', 'Étoiles', 'm', 16, '<polygon points="8,0.8 9.4,4.5 13.3,4.7 10.2,7.1 11.3,10.9 8,8.7 4.7,10.9 5.8,7.1 2.7,4.7 6.6,4.5" fill="{c}"/>', '<polygon points="6,0.8 7.4,4.5 11.3,4.7 8.2,7.1 9.3,10.9 6,8.7 2.7,10.9 3.8,7.1 0.7,4.7 4.6,4.5" fill="{c}"/>'],
+        ['hearts', 'Cœurs', 'm', 16, '<path d="M8 11 C2 7.5 2 2 5.3 2 C6.8 2 7.6 3 8 4 C8.4 3 9.2 2 10.7 2 C14 2 14 7.5 8 11 Z" fill="{c}"/>', '<path d="M6 11 C0 7.5 0 2 3.3 2 C4.8 2 5.6 3 6 4 C6.4 3 7.2 2 8.7 2 C12 2 12 7.5 6 11 Z" fill="{c}"/>'],
+        ['flowers', 'Fleurettes', 'm', 16, '<circle cx="8" cy="3.4" r="2.4" fill="{c}" fill-opacity=".7"/><circle cx="8" cy="8.6" r="2.4" fill="{c}" fill-opacity=".7"/><circle cx="5.4" cy="6" r="2.4" fill="{c}" fill-opacity=".7"/><circle cx="10.6" cy="6" r="2.4" fill="{c}" fill-opacity=".7"/><circle cx="8" cy="6" r="1.5" fill="{c}"/>', '<circle cx="6" cy="3.4" r="2.4" fill="{c}" fill-opacity=".7"/><circle cx="6" cy="8.6" r="2.4" fill="{c}" fill-opacity=".7"/><circle cx="3.4" cy="6" r="2.4" fill="{c}" fill-opacity=".7"/><circle cx="8.6" cy="6" r="2.4" fill="{c}" fill-opacity=".7"/><circle cx="6" cy="6" r="1.5" fill="{c}"/>'],
+        ['crossstitch', 'Points de croix', 'm', 12, '<path d="M2.5 2.5 L9.5 9.5 M9.5 2.5 L2.5 9.5" stroke="{c}" stroke-width="2" stroke-linecap="round"/>', '<path d="M2.5 2.5 L9.5 9.5 M9.5 2.5 L2.5 9.5" stroke="{c}" stroke-width="2" stroke-linecap="round"/>'],
+        ['ivy', 'Lierre', 'n', 24, '<path d="M0 8 Q6 4 12 8 T24 8" fill="none" stroke="{c}" stroke-width="1.4"/><path d="M5 6.5 Q2 1 7.5 0.8 Q9 4.5 5 6.5 Z" fill="{c}"/><path d="M18 9.8 Q21 5 23.5 6.5 Q22.5 10.5 18 9.8 Z" fill="{c}"/>', '<path d="M7 7 Q1 6 1.5 1.5 Q6 1 7 7 Z" fill="{c}"/><circle cx="9" cy="9" r="1.6" fill="{c}"/>'],
+        ['laurel', 'Laurier', 'n', 16, '<rect y="5.4" width="16" height="1.2" fill="{c}"/><ellipse cx="8" cy="3.4" rx="4" ry="1.7" transform="rotate(-25 8 3.4)" fill="{c}"/><ellipse cx="8" cy="8.6" rx="4" ry="1.7" transform="rotate(25 8 8.6)" fill="{c}"/>', '<circle cx="6" cy="6" r="2.6" fill="{c}"/><circle cx="9.5" cy="9.5" r="1.4" fill="{c}"/>'],
+        ['wheat', 'Épis', 'n', 14, '<rect y="5.4" width="14" height="1.2" fill="{c}"/><ellipse cx="5" cy="3.6" rx="3.2" ry="1.5" transform="rotate(-35 5 3.6)" fill="{c}"/><ellipse cx="5" cy="8.4" rx="3.2" ry="1.5" transform="rotate(35 5 8.4)" fill="{c}"/><ellipse cx="11" cy="6" rx="3" ry="1.4" fill="{c}"/>', '<ellipse cx="6" cy="6" rx="3.5" ry="1.8" transform="rotate(45 6 6)" fill="{c}"/>'],
+        ['artdeco', 'Art déco (gradins)', 'n', 24, '<rect width="24" height="1.5" fill="{c}"/><path d="M0 12 V9.5 H4 V7 H8 V4.5 H16 V7 H20 V9.5 H24 V12 Z" fill="{c}"/>', '<rect width="12" height="1.5" fill="{c}"/><rect width="1.5" height="12" fill="{c}"/><rect x="4" y="4" width="3.5" height="3.5" fill="{c}"/><rect x="9.5" y="9.5" width="2.5" height="2.5" fill="{c}"/>'],
+        ['baroque', 'Coins baroques', 'n', 12, '<rect y="4" width="12" height="1.6" fill="{c}"/><rect y="7.5" width="12" height="0.8" fill="{c}"/>', '<path d="M12 4.8 H9 Q4.8 4.8 4.8 9 V12" fill="none" stroke="{c}" stroke-width="1.6"/><path d="M12 7.9 H10 Q7.9 7.9 7.9 10 V12" fill="none" stroke="{c}" stroke-width="0.8"/><path d="M6.5 4.8 Q1 6 1 3 Q1 1 3 1 Q6 1 4.8 6.5" fill="none" stroke="{c}" stroke-width="1.4"/><circle cx="3" cy="3" r="1" fill="{c}"/>'],
+        ['guilloche', 'Guillochis', 'n', 12, '<path d="M0 6 Q3 0.5 6 6 T12 6" fill="none" stroke="{c}" stroke-width="1.2"/><path d="M0 6 Q3 11.5 6 6 T12 6" fill="none" stroke="{c}" stroke-width="1.2"/><rect width="12" height="0.8" fill="{c}"/><rect y="11.2" width="12" height="0.8" fill="{c}"/>', '<rect width="12" height="0.8" fill="{c}"/><rect width="0.8" height="12" fill="{c}"/><circle cx="7" cy="7" r="3.2" fill="none" stroke="{c}" stroke-width="1.2"/><rect x="11.2" y="11.2" width="0.8" height="0.8" fill="{c}"/>'],
+        ['postage', 'Timbre-poste', 'n', 8, '<path d="M0 0 H2 A2 2 0 0 0 6 0 H8 V8 H0 Z" fill="{c}"/><rect y="10" width="8" height="1" fill="{c}"/>', '<path d="M3 0 H12 V8 H8 V12 H0 V3 A3 3 0 0 0 3 0 Z" fill="{c}"/><rect x="10" y="10" width="2" height="1" fill="{c}"/><rect x="10" y="10" width="1" height="2" fill="{c}"/>'],
+        ['film', 'Pellicule', 'n', 12, '<path d="M0 0 H12 V12 H0 Z M3.5 3 H8.5 V8 H3.5 Z" fill="{c}" fill-rule="evenodd"/>', '<rect width="12" height="12" fill="{c}"/>'],
+        ['torn', 'Papier déchiré', 'n', 36, '<path d="M0 12 V6 L2 4.5 L4 6.5 L7 3.5 L9 5 L12 2.5 L14 5.5 L17 4 L19 6 L22 3 L25 5 L27 3.5 L30 6 L33 4 L36 6 V12 Z" fill="{c}" fill-opacity=".85"/><path d="M0 12 V8 L3 7.5 L6 8.5 L10 7 L14 8.5 L18 7.5 L22 8.8 L26 7.2 L30 8.5 L33 7.5 L36 8 V12 Z" fill="{c}"/>', '<path d="M12 12 H6 L6.5 9 L5 7 L7 5.5 L9 6.5 L12 5.5 Z" fill="{c}" fill-opacity=".85"/><rect x="8" y="8" width="4" height="4" fill="{c}"/>'],
+        ['ribbon', 'Ruban', 'n', 24, '<rect y="2" width="24" height="8" fill="{c}"/><path d="M8 2 L13 10 H16 L11 2 Z" fill="#ffffff" fill-opacity=".35"/>', '<rect x="2" y="2" width="10" height="8" fill="{c}"/><rect x="2" y="2" width="8" height="10" fill="{c}"/>'],
     ];
+    /** les groupes repliables des traits dessinés (fermés au départ ; ouvert d'office celui du style choisi) */
+    const DRAWN_GROUPS = [['l', 'Lignes'], ['m', 'Motifs'], ['n', 'Ornements']];
     const DRAWN_KEYS = DRAWN.map(x => x[0]);
-    const isDrawn = v => DRAWN_KEYS.includes(v);
+
+    /* ── ✏️ Mes traits : un motif à soi, une tuile SVG carrée découpée en 9 comme border-image (les coins : « tranche » de côté),
+     * gardés dans « genealogie-cadres-traits » : [{id, nom, svg, tranche}] ; un style y renvoie par bs = 'perso:<id>'.
+     * Le SVG est assaini par une liste blanche (mêmes règles dans lib/cadres.php, cadre_trait_svg_clean) : éléments svg, g, path, rect,
+     * circle, ellipse, line, polyline, polygon ; attributs de forme et fill / stroke (couleur simple ou currentColor) seulement ;
+     * ni script, ni on…, ni href, ni url(…), ni foreignObject, ni style ; 8 Ko au plus. currentColor = la couleur choisie. ── */
+    const TRAITS_KEY = 'genealogie-cadres-traits', TRAIT_MAX = 8192, TRAITS_MAX = 40;
+    const isPerso = v => typeof v === 'string' && /^perso:[a-z0-9]{1,24}$/.test(v);
+    const isDrawn = v => DRAWN_KEYS.includes(v) || isPerso(v);
+    const SVG_EL = ['svg', 'g', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon'];
+    const SVG_NUM = /^-?(?:\d{1,6}(?:\.\d{1,4})?|\.\d{1,4})$/, SVG_COL = /^(?:none|currentColor|transparent|#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6})$/;
+    const SVG_AT = {viewBox: /^-?[\d.]{1,8}(?:[\s,]+-?[\d.]{1,8}){3}$/, d: /^[MmLlHhVvCcSsQqTtAaZz\d\s.,eE+-]{1,4000}$/, points: /^[\d\s.,eE+-]{1,4000}$/,
+        transform: /^(?:\s*(?:matrix|translate|scale|rotate|skewX|skewY)\s*\(\s*-?[\d.]{1,10}(?:\s*[,\s]\s*-?[\d.]{1,10}){0,5}\s*\)\s*,?)+\s*$/,
+        fill: SVG_COL, stroke: SVG_COL, 'stroke-linecap': /^(?:butt|round|square)$/, 'stroke-linejoin': /^(?:miter|round|bevel)$/, 'fill-rule': /^(?:nonzero|evenodd)$/,
+        'clip-rule': /^(?:nonzero|evenodd)$/, 'stroke-dasharray': /^(?:none|[\d.]{1,8}(?:[\s,]+[\d.]{1,8}){0,11})$/, overflow: /^(?:hidden|visible)$/};
+    ['x', 'y', 'width', 'height', 'cx', 'cy', 'r', 'rx', 'ry', 'x1', 'y1', 'x2', 'y2', 'stroke-width', 'opacity', 'fill-opacity', 'stroke-opacity', 'stroke-miterlimit', 'stroke-dashoffset'].forEach(k => { SVG_AT[k] = SVG_NUM; });
+    /** le SVG assaini, réécrit de zéro ('' si refusé : pas un <svg> seul, balises mal fermées, trop grand…) ; ce qui n'est pas permis est jeté */
+    function cleanSvg(src) {
+        if (typeof src !== 'string' || src.length > TRAIT_MAX * 2) return '';
+        const s = src.replace(/<\?[\s\S]*?\?>/g, '').replace(/<!--[\s\S]*?-->/g, '');
+        if (s.includes('<!') || s.includes('<?')) return '';
+        const TOK = /<(\/?)([A-Za-z][A-Za-z0-9:_.-]*)((?:\s+[^\s=<>\/"']+\s*=\s*(?:"[^"<>]*"|'[^'<>]*'))*)\s*(\/?)>|([^<]+)|(<)/g, AT = /\s+([^\s=<>\/"']+)\s*=\s*(?:"([^"<>]*)"|'([^'<>]*)')/g;
+        const out = [], stack = []; let skip = 0, roots = 0, n = 0, m;
+        while ((m = TOK.exec(s))) {
+            if (m[6] !== undefined) return '';
+            if (m[5] !== undefined) continue; // le texte : jeté
+            const name = m[2], self = m[4] === '/';
+            if (m[1] === '/') { const top = stack.pop(); if (!top || top.name !== name) return ''; if (top.keep) out.push(`</${name}>`); else skip--; continue; }
+            if (++n > 400 || stack.length > 16) return '';
+            if (!stack.length && (roots++ || name !== 'svg')) return '';
+            const keep = !skip && SVG_EL.includes(name);
+            if (keep) {
+                const at = [], seen = new Set(); let a; AT.lastIndex = 0;
+                while ((a = AT.exec(m[3]))) { const k = a[1], v = String(a[2] ?? a[3] ?? '').trim(); if (seen.has(k) || !Object.hasOwn(SVG_AT, k) || !SVG_AT[k].test(v)) continue; seen.add(k); at.push([k, v]); }
+                if (!stack.length) { // la tuile : sa taille (viewBox, sinon largeur × hauteur), de 4 à 400
+                    const get = k => at.find(x => x[0] === k)?.[1];
+                    let vb = get('viewBox') ? get('viewBox').split(/[\s,]+/).map(Number) : null;
+                    if (!vb && get('width') && get('height')) vb = [0, 0, Number(get('width')), Number(get('height'))];
+                    if (!vb || vb.some(x => !Number.isFinite(x)) || vb[2] < 4 || vb[3] < 4 || vb[2] > 400 || vb[3] > 400) return '';
+                    out.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${vb[2]}" height="${vb[3]}" viewBox="${vb.join(' ')}"${at.filter(([k]) => !['viewBox', 'width', 'height', 'x', 'y'].includes(k)).map(([k, v]) => ` ${k}="${v}"`).join('')}${self ? '/' : ''}>`);
+                } else out.push(`<${name}${at.map(([k, v]) => ` ${k}="${v}"`).join('')}${self ? '/' : ''}>`);
+            }
+            if (!self) { stack.push({name, keep}); if (!keep) skip++; }
+        }
+        if (stack.length || !roots) return '';
+        const r = out.join('');
+        return r.length > TRAIT_MAX ? '' : r;
+    }
+    /** la taille de la tuile d'un SVG assaini : [largeur, hauteur] */
+    const svgSize = svg => { const m = /^<svg [^>]*?width="([\d.]+)" height="([\d.]+)"/.exec(svg || ''); return m ? [Number(m[1]), Number(m[2])] : [0, 0]; };
+    /** un trait à soi validé ({id, nom, svg, tranche}) ; null si refusé */
+    function cleanTrait(t) {
+        if (!t || typeof t !== 'object' || Array.isArray(t) || typeof t.id !== 'string' || !/^[a-z0-9]{1,24}$/.test(t.id)) return null;
+        const svg = cleanSvg(t.svg); if (!svg) return null;
+        const [w, h] = svgSize(svg), hi = Math.floor(Math.min(w, h) / 2);
+        let tr = typeof t.tranche === 'number' && Number.isInteger(t.tranche) ? t.tranche : typeof t.tranche === 'string' && /^\d{1,3}$/.test(t.tranche) ? Number(t.tranche) : Math.round(Math.min(w, h) / 3);
+        tr = Math.max(1, Math.min(hi, tr));
+        const nom = [...String(t.nom ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim()].slice(0, 60).join('').trim() || 'Mon trait';
+        return {id: t.id, nom, svg, tranche: tr};
+    }
+    const cleanTraits = list => { const out = [], ids = new Set(); (Array.isArray(list) ? list : []).slice(0, TRAITS_MAX).forEach(t => { const c = cleanTrait(t); if (c && !ids.has(c.id)) { ids.add(c.id); out.push(c); } }); return out; };
+    let trRaw = null, trList = [];
+    /** mes traits (gardés dans localStorage, relus seulement s'ils ont changé) */
+    function traitsRead() {
+        let raw = null; try { raw = localStorage.getItem(TRAITS_KEY); } catch (_) {}
+        if (raw !== trRaw) { trRaw = raw; try { trList = cleanTraits(JSON.parse(raw || '[]')); } catch (_) { trList = []; } }
+        return trList.map(t => ({...t}));
+    }
+    /** enregistre mes traits (validés) ; les cadres qui en ont un sont redessinés */
+    function traitsWrite(list) {
+        const c = cleanTraits(list);
+        try { if (c.length) localStorage.setItem(TRAITS_KEY, JSON.stringify(c)); else localStorage.removeItem(TRAITS_KEY); } catch (_) {}
+        try { window.LCNDA_UI?.settingsRebase?.(); } catch (_) {}
+        if (typeof document !== 'undefined') {
+            document.querySelectorAll('.has-cadre').forEach(el => { if (el.__cadreSt && isPerso(el.__cadreSt.bs)) apply(el, el.__cadreSt); });
+            try { if (Object.values(appRead()).some(st => isPerso(st.bs))) appRefresh(); } catch (_) {}
+        }
+        return traitsRead();
+    }
+    const traitOf = id => traitsRead().find(t => t.id === String(id).replace(/^perso:/, '')) || null;
+    /** border-image d'un trait à soi, de la couleur choisie (currentColor remplacé) */
+    const traitCss = (t, col) => { if (!t) return ''; const svg = t.svg.split('currentColor').join(col); return `url('data:image/svg+xml,${encodeURIComponent(svg)}') ${t.tranche} round`; };
+    /** un trait dessiné de l'app en tuile simple (sans <use>, en currentColor) : le point de départ de « À partir de… » */
+    function drawnTile(key) {
+        if (isPerso(key)) return traitOf(key)?.svg || '';
+        const d = DRAWN.find(x => x[0] === key); if (!d) return '';
+        const [, , , P, motif, corner] = d, S = 24 + P, h = S / 2, put = x => x.split('{c}').join('currentColor');
+        const e = `<svg x="12" y="0" width="${P}" height="12" overflow="hidden">${put(motif)}</svg>${put(corner)}`;
+        return cleanSvg(`<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}"><g>${e}</g>${[90, 180, 270].map(r => `<g transform="rotate(${r} ${h} ${h})">${e}</g>`).join('')}</svg>`);
+    }
     /** le dessin d'un trait dessiné, en SVG (12 = l'épaisseur de la bande, découpée par border-image-slice) */
     function drawnSvg(key, col) {
         const d = DRAWN.find(x => x[0] === key); if (!d) return '';
@@ -101,7 +214,7 @@
         return `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}"><defs><g id="e"><svg x="12" y="0" width="${P}" height="12" overflow="hidden">${put(motif)}</svg>${put(corner)}</g></defs><use href="#e"/><use href="#e" transform="rotate(90 ${h} ${h})"/><use href="#e" transform="rotate(180 ${h} ${h})"/><use href="#e" transform="rotate(270 ${h} ${h})"/></svg>`;
     }
     /** la valeur de border-image d'un trait dessiné (couleur : #hex ou rgb() seulement ; url('…') : sans guillemet double, pour aller dans un style="…") */
-    const drawnCss = (key, col) => { const svg = drawnSvg(key, col); return svg ? `url('data:image/svg+xml,${encodeURIComponent(svg)}') 12 round` : ''; };
+    const drawnCss = (key, col) => { if (isPerso(key)) return traitCss(traitOf(key), col); const svg = drawnSvg(key, col); return svg ? `url('data:image/svg+xml,${encodeURIComponent(svg)}') 12 round` : ''; };
     const STYLES = [...BS.map(x => x[0]), ...DRAWN_KEYS];
     const CSS_STYLES = BS.map(x => x[0]);
     const SHADOW = [['on', 'Oui'], ['off', 'Non']];
@@ -164,7 +277,7 @@
         const bw = half(s.bw, 0, 8); if (bw !== null) out.bw = bw;
         const bc = color(s.bc); if (bc) out.bc = bc;
         const br = int(s.br, 0, 24); if (br !== null) out.br = br;
-        if (STYLES.includes(s.bs)) out.bs = s.bs;
+        if (STYLES.includes(s.bs) || isPerso(s.bs)) out.bs = s.bs; // (perso:<id> : un trait à moi, ✏️ Mes traits)
         if (SHADOW.some(x => x[0] === s.shadow)) out.shadow = s.shadow;
         if (HEAD.some(x => x[0] === s.head)) out.head = s.head;
         if (isObj(s.sides)) { const sd = {}; SIDES.forEach(([k]) => { const c = cleanSide(s.sides[k]); if (c) sd[k] = c; }); if (Object.keys(sd).length) out.sides = sd; }
@@ -211,8 +324,9 @@
         if ('bw' in s) { cls.push('has-cadre-bw'); css.push(`--cadre-bw:${s.bw}px`); }
         if (s.bc) { cls.push('has-cadre-bc'); css.push(`--cadre-bc:${colorCss(s.bc)}`); }
         if ('br' in s && !s.rc) { cls.push('has-cadre-br'); css.push(`--cadre-br:${s.br}px`); }
-        if (s.bs && isDrawn(s.bs)) { cls.push('has-cadre-bi'); css.push(`--cadre-bi:${drawnCss(s.bs, liveColor(s.bc || 'encre'))}`); if (s.bs === 'photo') cls.push('cadre-x-photo'); }
-        else if (s.bs) { cls.push('has-cadre-bs'); css.push(`--cadre-bs:${s.bs}`); }
+        const bi = s.bs && isDrawn(s.bs) ? drawnCss(s.bs, liveColor(s.bc || 'encre')) : ''; // (un trait à moi inconnu ici : un trait plein)
+        if (bi) { cls.push('has-cadre-bi'); css.push(`--cadre-bi:${bi}`); if (s.bs === 'photo') cls.push('cadre-x-photo'); }
+        else if (s.bs) { cls.push('has-cadre-bs'); css.push(`--cadre-bs:${isDrawn(s.bs) ? 'solid' : s.bs}`); }
         if (s.sides) SIDES.forEach(([k]) => { if (s.sides[k]) { cls.push(`has-cadre-s${k}`); css.push(`--cadre-side-${k}:${sideOf(s, k, false)}`); } });
         if (s.rc) { cls.push('has-cadre-rc'); css.push(`--cadre-rc:${s.rc.map(v => `${v}px`).join(' ')}`, `--cadre-r1:${s.rc[0]}px`, `--cadre-r2:${s.rc[1]}px`); }
         if (s.sh) { cls.push('has-cadre-sh'); css.push(`--cadre-shadow:${shadowCss(s.sh)}`); }
@@ -284,7 +398,7 @@
         if (s.sh) out.push(`box-shadow:${shadowCss(s.sh, true)}`);
         if (s.shadow === 'off') out.push('box-shadow:none');
         if (s.shadow === 'on') out.push('box-shadow:4px 4px 0 rgba(5,93,255,.28)');
-        if (s.bs && isDrawn(s.bs)) { out[0] = `border:${'bw' in s ? s.bw : 6}px solid ${s.bc ? colorFlat(s.bc) : '#080808'}`; out.push(`border-image:${drawnCss(s.bs, s.bc ? colorFlat(s.bc) : '#080808')}`); if (s.bs === 'photo' && !s.sh && !s.shadow) out.push('box-shadow:0 2px 10px rgba(0,0,0,.35)'); }
+        if (s.bs && isDrawn(s.bs)) { out[0] = `border:${'bw' in s ? s.bw : 6}px solid ${s.bc ? colorFlat(s.bc) : '#080808'}`; const bi = drawnCss(s.bs, s.bc ? colorFlat(s.bc) : '#080808'); if (bi) out.push(`border-image:${bi}`); if (s.bs === 'photo' && !s.sh && !s.shadow) out.push('box-shadow:0 2px 10px rgba(0,0,0,.35)'); }
         ['pd', 'mg'].forEach(k => { const v = s[k + 'c'] ? s[k + 'c'].map(x => `${x}px`).join(' ') : k in s ? `${s[k]}px` : ''; if (v) out.push(`${k === 'pd' ? 'padding' : 'margin'}:${v}`); });
         return out.join(';');
     }
@@ -292,7 +406,7 @@
         const s = clean(style); if (!Object.keys(s).length) return T('Comme avant');
         const parts = [];
         if ('bw' in s) parts.push(s.bw ? T('trait {n} px', {n: String(s.bw).replace('.', ',')}) : T('sans trait'));
-        if (s.bs) parts.push(T([...BS, ...DRAWN].find(x => x[0] === s.bs)[1]).toLowerCase());
+        if (s.bs) parts.push(isPerso(s.bs) ? (traitOf(s.bs)?.nom || T('Mon trait')) : T([...BS, ...DRAWN].find(x => x[0] === s.bs)[1]).toLowerCase());
         if (s.bc) parts.push(colorLabel(s.bc));
         if (s.sides) parts.push(T('côtés à part'));
         if (s.rc) parts.push(T('coins {v} px', {v: s.rc.join(' / ')}));
@@ -331,6 +445,7 @@
         let cur = clean(style);
         const start = {...cur}, hist = [];
         let side = cur.sides ? 't' : ''; // '' : les 4 côtés pareils ; 't'… : le côté réglé
+        const folds = {}; // les groupes de traits ouverts ou fermés à la main dans ce panneau (pas gardés ensuite)
         const host = anchor?.closest?.('dialog[open]') || document.body;
         const pop = document.createElement('div');
         pop.className = 'cadre-pop';
@@ -350,12 +465,18 @@
         const swatches = (k, val, {small = false, none = true} = {}) => `<div class="cadre-sws${small ? ' is-small' : ''}" role="group" aria-label="${esc(T('Couleur'))}">${none ? `<button type="button" class="cadre-sw is-def" data-cadre-set="${esc(k)}" data-v="" aria-pressed="${!val}" title="${esc(T('Par défaut'))}"><span>${esc(T('Par défaut'))}</span></button>` : ''}${PALETTE.map(([n, c, l]) => `<button type="button" class="cadre-sw" data-cadre-set="${esc(k)}" data-v="${n}" aria-pressed="${val === n}" title="${esc(T(l))}" aria-label="${esc(T(l))}"><i style="background:${c}"></i></button>`).join('')}<button type="button" class="cadre-sw is-other" data-cadre-other="${esc(k)}" aria-pressed="${!!val && val.startsWith('#')}" title="${esc(T('Autre couleur…'))}" aria-label="${esc(T('Autre couleur…'))}"><i style="background:${val && val.startsWith('#') ? val : 'conic-gradient(red, yellow, lime, cyan, blue, magenta, red)'}"></i></button></div>`;
         /** les styles du trait, chacun avec son petit dessin */
         const styles = (k, val) => {
-            const one = (v, l, look) => `<button type="button" data-cadre-set="${esc(k)}" data-v="${v}" aria-pressed="${val === v}" title="${esc(T(l))}"><i style="${esc(look)}"></i><small>${esc(T(l))}</small></button>`;
+            const one = (v, l, look, raw) => { const lab = raw ? l : T(l); return `<button type="button" data-cadre-set="${esc(k)}" data-v="${esc(v)}" aria-pressed="${val === v}" title="${esc(lab)}"><i style="${esc(look)}"></i><small>${esc(lab)}</small></button>`; };
             const col = liveColor(cur.bc || 'encre');
             const classic = `<button type="button" data-cadre-set="${esc(k)}" data-v="" aria-pressed="${!val}" title="${esc(T('Par défaut'))}"><i class="is-def"></i><small>${esc(T('Par défaut'))}</small></button>${BS.map(([v, l]) => one(v, l, `border-style:${v}`)).join('')}`;
             if (k.startsWith('sides.')) return `<div class="cadre-bsx" role="group" aria-label="${esc(T('Style du trait'))}">${classic}</div><p class="cadre-hint muted">${esc(T('Les traits dessinés vont sur les 4 côtés ensemble.'))}</p>`;
-            const grp = (g, lab) => `<small class="cadre-bsg">${esc(T(lab))}</small>${DRAWN.filter(x => x[2] === g).map(([v, l]) => one(v, l, `border:6px solid;border-image:${drawnCss(v, col)}`)).join('')}`;
-            return `<div class="cadre-bsx" role="group" aria-label="${esc(T('Style du trait'))}"><small class="cadre-bsg">${esc(T('Classiques'))}</small>${classic}${grp('d', 'Dessinés')}${grp('o', 'Décoratifs')}</div>${isDrawn(val) ? `<p class="cadre-hint muted">${esc(T('Ce trait dessiné va sur les 4 côtés ensemble, avec des coins carrés.'))}</p>` : ''}`;
+            // un groupe repliable : fermé au départ, ouvert d'office s'il a le style choisi (ou s'il a été ouvert à la main dans ce panneau)
+            const grp = (g, lab, items, more = '') => {
+                const on = g in folds ? folds[g] : items.some(x => x[0] === val);
+                return `<button type="button" class="cadre-bsg cadre-fold" data-cadre-grp="${g}" aria-expanded="${on}" aria-controls="cadre-grp-${g}"><span aria-hidden="true">${on ? '▾' : '▸'}</span> ${esc(T(lab))} <em>${items.length}</em></button><div class="cadre-bsgi" id="cadre-grp-${g}" data-cadre-grpbox="${g}" role="group" aria-label="${esc(T(lab))}"${on ? '' : ' hidden'}>${items.map(([v, l, , raw]) => one(v, l, `border:6px solid;border-image:${drawnCss(v, col)}`, raw === true)).join('')}${more}</div>`;
+            };
+            const mine = traitsRead().map(t => ['perso:' + t.id, t.nom, 'mine', true]);
+            const make = `<button type="button" class="cadre-trait-new" data-cadre-trait="new" title="${esc(T('Dessiner un trait à moi, vierge ou à partir d’un trait existant'))}"><i aria-hidden="true">✏️</i><small>${esc(T('Créer mon trait'))}</small></button>`;
+            return `<div class="cadre-bsx" role="group" aria-label="${esc(T('Style du trait'))}"><small class="cadre-bsg">${esc(T('Classiques'))}</small>${classic}${DRAWN_GROUPS.map(([g, lab]) => grp(g, lab, DRAWN.filter(x => x[2] === g))).join('')}${grp('mine', 'Mes traits', mine, make)}</div>${isDrawn(val) ? `<p class="cadre-hint muted">${esc(T('Ce trait dessiné va sur les 4 côtés ensemble, avec des coins carrés.'))}</p>` : ''}`;
         };
         const shBox = (h, i, n) => `<div class="cadre-shbox" data-cadre-shbox="${i}"><div class="cadre-shbox-head"><b>${esc(n > 1 ? T('Ombre {n}', {n: i + 1}) : T('Ton ombre'))}</b><button type="button" class="button small secondary cadre-shreset" data-cadre-shreset="${i}" title="${esc(T('Remettre cette ombre comme au départ (l’ombre décalée de l’app)'))}">${esc(T('↺ Remettre comme au départ'))}</button><button type="button" class="icon-button small" data-cadre-shdel="${i}" title="${esc(T('Retirer cette ombre'))}" aria-label="${esc(T('Retirer cette ombre'))}">×</button></div>
                 ${SH_NUM.map(([k, , , d, lab, unit]) => slider(`sh.${i}.${k}`, lab, {def: d, unit, compact: true})).join('')}
@@ -383,7 +504,7 @@
                     ${list.map((h, i) => shBox(h, i, list.length)).join('')}
                     ${list.length < SH_MAX ? `<button type="button" class="button small secondary cadre-shadd" data-cadre-shadd>${esc(T('＋ Une autre ombre'))}</button>` : ''}` : `<p class="cadre-hint muted">${esc(shMode() === 'off' ? T('Le bloc n’a pas d’ombre.') : T('L’ombre de l’app (ou celle de « Cadres de l’app »).'))}</p>`}</div>
                 ${head ? `<div class="cadre-grp"><h4>${esc(T('En-tête'))}</h4>${seg('head', HEAD, 'Comme maintenant', cur.head)}</div>` : ''}
-                <p class="cadre-sum" data-cadre-sum></p>
+                <p class="cadre-sum" data-cadre-sum></p>${typeof opts.extra === 'function' ? opts.extra({...cur}) || '' : ''}
                 <div class="cadre-foot"><button type="button" class="button small secondary" data-cadre-undo ${hist.length ? '' : 'disabled'}>${esc(T('↶ Annuler'))}</button><button type="button" class="button small secondary" data-cadre-reset ${isEmpty(cur) ? 'disabled' : ''}>${esc(T('↺ Comme avant'))}</button>${all ? `<button type="button" class="button small secondary" data-cadre-all>${esc(allLabel || T('Pour tous les blocs de cette page'))}</button>` : ''}<button type="button" class="button small" data-cadre-close>${esc(T('Fermer'))}</button></div>`;
             live();
         };
@@ -391,6 +512,7 @@
             const pv = pop.querySelector('[data-cadre-pv]'); if (pv) apply(pv, merge(base, cur));
             previews().forEach(el => apply(el, merge(base, cur)));
             const sum = pop.querySelector('[data-cadre-sum]'); if (sum) sum.textContent = isEmpty(cur) ? T('Rien de réglé : le bloc reste comme avant.') : T('Ton réglage : {s}', {s: label(cur)});
+            try { opts.onLive?.(pop, {...cur}); } catch (e) { console.error(e); } // (extra : une partie ajoutée par l'écran, tenue à jour ici)
         };
         const commit = (next, redraw = true) => {
             next = clean(next);
@@ -425,6 +547,16 @@
         pop.addEventListener('click', e => {
             const b = e.target.closest('button'); if (!b || !pop.contains(b)) return;
             if (b.matches('[data-cadre-close]')) { close(); return; }
+            if (b.matches('[data-cadre-grp]')) { // ▸ / ▾ : ouvrir ou fermer un groupe de traits, sans tout redessiner
+                const g = b.dataset.cadreGrp, on = b.getAttribute('aria-expanded') !== 'true', box = pop.querySelector(`[data-cadre-grpbox="${g}"]`);
+                folds[g] = on; b.setAttribute('aria-expanded', String(on)); b.firstElementChild.textContent = on ? '▾' : '▸'; if (box) box.hidden = !on; return;
+            }
+            if (b.matches('[data-cadre-trait]')) { // ✏️ Créer mon trait (heritage-cadres-traits.js)
+                const k = P('bs'), was = getP(cur, k);
+                ext.cadresTraits?.open({color: liveColor(cur.bc || 'encre'), from: isDrawn(was) ? was : '',
+                    onUse: id => { folds.mine = true; commit(setP(cur, k, 'perso:' + id)); }, onClose: () => { if (pop.isConnected) draw(); }});
+                return;
+            }
             if (b.matches('[data-cadre-set="__side"]')) { side = b.dataset.v; draw(); return; }
             if (b.matches('[data-cadre-set]')) {
                 const k = b.dataset.cadreSet, v = b.dataset.v, last = k.split('.').pop();
@@ -466,7 +598,7 @@
             if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
             if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !e.target.matches('input[type=number]')) { e.preventDefault(); pop.querySelector('[data-cadre-undo]')?.click(); }
         });
-        const outside = e => { if (pop.contains(e.target) || e.target.closest?.('.ui-pop, .ui-colorbox, [class*="ui-color"], .cadre-btn') || (anchor && anchor.contains?.(e.target))) return; close(); };
+        const outside = e => { if (pop.contains(e.target) || e.target.closest?.('.ui-pop, .ui-colorbox, [class*="ui-color"], .cadre-btn, .cadre-tr-dlg') || (anchor && anchor.contains?.(e.target))) return; close(); };
         function place() {
             const narrow = window.innerWidth < 560;
             pop.classList.toggle('is-sheet', narrow);
@@ -631,7 +763,8 @@
             ['pd', 'mg'].forEach(k => { if (!(k in own) && !own[k + 'c']) { if (all[k + 'c']) eff[k + 'c'] = all[k + 'c']; else if (k in all) eff[k] = all[k]; } });
             const put = (p, v) => { root.classList.add(`lc-cf-${f}-${p}`); root.style.setProperty(`--lc-cf-${f}-${p}`, v); appSet.add(`--lc-cf-${f}-${p}`); };
             if ('bw' in eff) put('bw', `${eff.bw}px`);
-            if (eff.bs && isDrawn(eff.bs)) put('bi', drawnCss(eff.bs, liveColor(eff.bc || 'encre'))); else if (eff.bs) put('bs', eff.bs);
+            const bi = eff.bs && isDrawn(eff.bs) ? drawnCss(eff.bs, liveColor(eff.bc || 'encre')) : '';
+            if (bi) put('bi', bi); else if (eff.bs) put('bs', isDrawn(eff.bs) ? 'solid' : eff.bs);
             ['pd', 'mg'].forEach(k => { if (eff[k + 'c']) put(k, eff[k + 'c'].map(v => `${v}px`).join(' ')); else if (k in eff) put(k, `${eff[k]}px`); });
             if (eff.bc) put('bc', colorCss(eff.bc));
             if (eff.rc) put('r', eff.rc.map(v => `${v}px`).join(' ')); else if ('br' in eff) put('r', `${eff.br}px`);
@@ -664,12 +797,15 @@
         const put = t => { appWrite(t); appRefresh(); document.querySelectorAll('[data-cadres-app]').forEach(appDraw); };
         if (A?.undoToast) A.undoToast(msg, {undo: () => put(before), redo: () => put(after)});
     };
-    function appEdit(fam, anchor) {
+    /** le panneau d'une famille de « Cadres de l'app » ; app.editHook({fam, before, opts}) → opts : l'écran des cadres des pages y ajoute
+     *  « Seulement les cadres sans règle à eux / Tous les cadres » (heritage-cadres-pages.js) et fait alors son propre « ↶ Annuler » (opts.ownUndo) */
+    function appEdit(fam, anchor, more = {}) {
         const before = appRead(), box = anchor.closest('[data-cadres-app]');
         const samples = () => (box ? [...box.querySelectorAll(fam === 'all' ? '[data-cf-s]' : `[data-cf-s="${fam}"]`)] : []);
-        return editor(anchor, before[fam] || {}, st => { const t = appRead(); if (isEmpty(st)) delete t[fam]; else t[fam] = st; appWrite(t); appRefresh(); }, {
-            title: famLabel(fam), head: false, sides: false, preview: samples,
-            onClose: (st, changed) => { samples().forEach(el => apply(el, {})); if (box) appDraw(box); if (changed) appToast(T('Cadres de l’app changés'), before, appRead()); }});
+        let o = {title: famLabel(fam), head: false, sides: false, preview: samples,
+            onClose: (st, changed) => { samples().forEach(el => apply(el, {})); document.querySelectorAll('[data-cadres-app]').forEach(appDraw); if (changed && !o.ownUndo) appToast(T('Cadres de l’app changés'), before, appRead()); try { o.after?.(st, changed); } catch (e) { console.error(e); } more.after?.(st, changed); }};
+        const hook = ext.cadres?.app?.editHook; if (typeof hook === 'function') { try { o = hook({fam, before, opts: o}) || o; } catch (e) { console.error(e); } }
+        return editor(anchor, before[fam] || {}, st => { const t = appRead(); if (isEmpty(st)) delete t[fam]; else t[fam] = st; appWrite(t); appRefresh(); }, o);
     }
     function appMount(host) {
         if (!host || host.querySelector('[data-cadres-app]')) return;
@@ -690,8 +826,9 @@
     }
 
     // (ext.cadres.on / set : « Un cadre par personne » des listes de recherche, heritage-research-gaps.js ; gardés)
-    ext.cadres = Object.assign(ext.cadres || {}, {clean, isEmpty, merge, apply, attrs, inline, shadowCss, label, buttonHtml, editor, colorCss, toAttr, fromAttr, cleanMap, blocks, PALETTE, KEYS, STYLES, DRAWN: DRAWN.map(([k, l, g]) => ({k, label: l, group: g})), drawnSvg, drawnCss, isDrawn, PRESETS: PRESETS.map(([k, l, v]) => ({k, label: l, sh: J(v)})),
-        app: {KEY: APP_KEY, FAMS, read: appRead, write: appWrite, clean: appClean, apply: appApply, mount: appMount}, close: () => open?.close()});
+    ext.cadres = Object.assign(ext.cadres || {}, {clean, isEmpty, merge, apply, attrs, inline, shadowCss, label, buttonHtml, editor, colorCss, toAttr, fromAttr, cleanMap, blocks, PALETTE, KEYS, STYLES, DRAWN: DRAWN.map(([k, l, g]) => ({k, label: l, group: g})), DRAWN_GROUPS: DRAWN_GROUPS.map(([k, l]) => ({k, label: l})), drawnSvg, drawnCss, isDrawn, liveColor,
+        traits: {KEY: TRAITS_KEY, MAX: TRAIT_MAX, cleanSvg, clean: cleanTrait, cleanList: cleanTraits, read: traitsRead, write: traitsWrite, get: traitOf, css: traitCss, tile: drawnTile, size: svgSize, isPerso}, PRESETS: PRESETS.map(([k, l, v]) => ({k, label: l, sh: J(v)})),
+        app: Object.assign(ext.cadres?.app || {}, {KEY: APP_KEY, FAMS, read: appRead, write: appWrite, clean: appClean, apply: appApply, mount: appMount, edit: appEdit, draw: () => document.querySelectorAll('[data-cadres-app]').forEach(appDraw)}), close: () => open?.close()});
     // au lancement (une fois ext.cadres.app en place : applyDesign d'app.js l'appelle, puis à chacun de ses appels)
     if (typeof document !== 'undefined' && Object.keys(appRead()).length) appRefresh();
 })();
