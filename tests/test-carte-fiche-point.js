@@ -121,6 +121,8 @@ c.commit()`, db], {encoding: 'utf8'});
             await p.click(`${card} [data-cf-act="line"]`);
             await p.waitForSelector('.ld-table tr.ld-row-hl', {timeout: 15000});
             assert.match(await p.textContent('.ld-table tr.ld-row-hl'), /Séisme de Nice/);
+            // le tableau peut être redessiné juste après (☑, 👪…) : la ligne reprend le focus un peu après (showFound, app-listes-donnees.js)
+            await p.waitForFunction(() => document.activeElement?.closest('tr')?.classList.contains('ld-row-hl'), null, {timeout: 2000}).catch(() => {});
             assert.strictEqual(await p.evaluate(() => document.activeElement?.closest('tr')?.classList.contains('ld-row-hl')), true, 'le focus sur la ligne');
             await p.click('[data-ld-back-map-go]'); await p.waitForSelector(card, {timeout: 15000});
             assert.strictEqual((await p.textContent(`${card} .cf-title`)).trim(), 'Séisme de Nice');

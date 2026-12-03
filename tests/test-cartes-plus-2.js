@@ -181,6 +181,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env: envFor(dir) });
                 await t(`navigateur ${tag} : Carte, trajets, grande carte, couches, relief, fiche`, async () => {
                     const ctx = await browser.newContext({ viewport: vp, colorScheme: dark ? 'dark' : 'light', acceptDownloads: true });
                     const p = await ctx.newPage(); const errors = [];
+                    await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
                     p.on('pageerror', e => errors.push('pageerror ' + e.message));
                     p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_|tile/i.test(m.text())) errors.push(m.text()); });
                     await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort()); // pas d'Internet : les tuiles en ligne tombent sur le fond hors ligne
@@ -228,11 +229,17 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env: envFor(dir) });
                     await p.click('#cpo-panel [data-cpo-tool="zone"]'); await p.waitForTimeout(300);
                     const box = await p.$eval('#map-stage', s => { const r = s.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
                     const at = (fx, fy) => p.mouse.click(box.x + box.w * fx, box.y + box.h * fy);
-                    await at(.2, .55); await at(.3, .7); await at(.12, .8); await p.waitForTimeout(150);
+                    // trois points sur la carte elle-même (pas sur la légende repliable, en bas à gauche, qui garde ses clics)
+                    const pts = [[.2, .55], [.3, .7], [.4, .62]];
+                    for (const [fx, fy] of pts) assert.ok(await p.evaluate(([x, y]) => !document.elementFromPoint(x, y)?.closest('#map-legend, .cpo-panel, .map-caption'), [box.x + box.w * fx, box.y + box.h * fy]), `point ${fx},${fy} sur la carte`);
+                    for (const [fx, fy] of pts) await at(fx, fy);
+                    await p.waitForFunction(() => !document.querySelector('#cpo-panel [data-cpo-finish]')?.disabled, null, {timeout: 5000});
                     await p.click('#cpo-panel [data-cpo-finish]'); await p.waitForSelector('dialog.ask-text-dialog input');
-                    await p.fill('dialog.ask-text-dialog input', 'Les terres de Tulle'); await p.click('dialog.ask-text-dialog [data-ask-ok]'); await p.waitForTimeout(600);
+                    await p.fill('dialog.ask-text-dialog input', 'Les terres de Tulle'); await p.click('dialog.ask-text-dialog [data-ask-ok]'); await p.waitForFunction(n => document.querySelectorAll('#cpo-layers .cpo-f.is-zone').length === n, z0 + 1, {timeout: 10000}).catch(() => {});
                     assert.equal(await p.$$eval('#cpo-layers .cpo-f.is-zone', l => l.length), z0 + 1);
                     await shot('couches'); await noScroll();
+                    // enregistrée au serveur avant de recharger la page
+                    for (let i = 0; i < 40 && !(await p.evaluate(() => window.LCNDA_EXT.cartesOutils.layers.load(true).then(L => L.some(l => (l.features || []).some(f => f.properties?.name === 'Les terres de Tulle'))))); i++) await p.waitForTimeout(250);
                     await p.reload(); await p.waitForFunction(() => window.LCNDA_EXT?.cartesOutils); await p.evaluate(() => window.LCNDA_APP.setModule('carte'));
                     await p.waitForSelector('#cpo-layers .cpo-f.is-zone', { timeout: 10000 });
                     const L = await p.evaluate(() => window.LCNDA_EXT.cartesOutils.layers.load(true));
@@ -242,13 +249,13 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env: envFor(dir) });
                         const box2 = await p.$eval('#map-stage', s => { const r = s.getBoundingClientRect(); return { x: r.left, y: r.top }; });
                         const cpt = await p.evaluate(() => { const z = [...document.querySelectorAll('#cpo-layers .cpo-f.is-zone')].at(-1); const n = (z.getAttribute('d').match(/-?[\d.]+/g) || []).map(Number); let x = 0, y = 0, k = 0; for (let i = 0; i + 1 < n.length; i += 2) { x += n[i]; y += n[i + 1]; k++; } return { x: x / k, y: y / k }; });
                         await p.mouse.click(box2.x + cpt.x, box2.y + cpt.y); await p.waitForSelector('.cpo-pop [data-cpo-fdel]', { timeout: 5000 });
-                        await p.click('.cpo-pop [data-cpo-fdel]'); await p.waitForTimeout(500);
+                        await p.click('.cpo-pop [data-cpo-fdel]'); await p.waitForFunction(n => document.querySelectorAll('#cpo-layers .cpo-f.is-zone').length === n, z0, {timeout: 10000}).catch(() => {});
                         assert.equal(await p.$$eval('#cpo-layers .cpo-f.is-zone', l => l.length), z0, 'zone supprimée');
                     } else { // au téléphone : ⋯ de la couche → « Supprimer la couche » → « ↶ Annuler »
-                        await p.click('#cpo-panel [data-cpo-more]'); await p.click('button:has-text("Supprimer la couche")'); await p.waitForTimeout(500);
+                        await p.click('#cpo-panel [data-cpo-more]'); await p.click('button:has-text("Supprimer la couche")'); await p.waitForFunction(() => !document.querySelector('#cpo-layers .cpo-f'), null, {timeout: 10000}).catch(() => {});
                         assert.equal(await p.$$eval('#cpo-layers .cpo-f', l => l.length), 0, 'couche supprimée');
                     }
-                    await p.click('button:has-text("↶ Annuler")'); await p.waitForTimeout(800);
+                    await p.click('.toast button:visible:has-text("↶ Annuler")'); await p.waitForFunction(n => document.querySelectorAll('#cpo-layers .cpo-f.is-zone').length === n, z0 + 1, {timeout: 10000}).catch(() => {}); // celui du message (un ↶ des critères, caché, est aussi dans la page)
                     assert.equal(await p.$$eval('#cpo-layers .cpo-f.is-zone', l => l.length), z0 + 1, '↶ Annuler la remet');
                     assert.equal((await p.evaluate(() => window.LCNDA_EXT.cartesOutils.layers.load(true)))[0].features.length, z0 + 1);
                     // le relief 3D : le Gers (couvert) puis la Corrèze (pas d'altitude dans le socle d'essai)

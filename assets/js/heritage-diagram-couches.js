@@ -384,6 +384,10 @@
                 if (kiosk()) return;
                 const key = pane.querySelector('[data-lay-preset]')?.value || 'zones_ronds', tree = !!pane.querySelector('[data-lay-tree]')?.checked;
                 const s = io.spec(); s.layers = presetLayers(key, tree); s.o = {...(s.o || {}), title: i18n(PRESET_DEF[key]?.[0] || '')};
+                // « Seulement les personnes… » : les couches qui relisent l'arbre gardent les critères (live.dg, relus par chaque carte) ;
+                // la phrase au-dessus du dessin dit alors « Seulement : … » (pane._critUsed, heritage-diagrams.js : critAfter)
+                const dg = (() => { try { const p = JSON.parse(ext.criteriaPanelKey?.() || '{}') || {}; return Object.fromEntries(Object.entries(p).filter(([k, v]) => /^dg_[a-z]+$/.test(k) && typeof v === 'string' && v)); } catch (_) { return {}; } })();
+                if (tree && dg.dg_rules) { const live = s.layers.filter(L => L.spec?.live?.key); live.forEach(L => { L.spec.live.dg = dg; }); if (live.length) pane._critUsed = true; }
                 io.apply(s); A()?.toast?.(i18n('Assemblage pris : {n} couches.', {n: s.layers.length}));
             });
         },

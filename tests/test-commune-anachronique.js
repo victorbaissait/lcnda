@@ -144,7 +144,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.click('#workspace [data-edit-event="1"]');
             await p.waitForSelector('#event-form [data-ch-warn]', {timeout: 15000});
             const txt = await p.textContent('#event-form [data-ch-warn]');
-            assert.match(txt, /Chamrousse n’existait pas encore en 1950/); assert.match(txt, /Source : INSEE/);
+            assert.match(txt, /Chamrousse n’existait pas encore en 1950/); assert.match(txt, /Source : ↗ INSEE/);
             assert.ok(await p.$('#event-form [data-ch-warn] a[href^="https://www.insee.fr/"][target="_blank"]'));
             await p.click('#event-form [data-ch-use*="Séchilienne"]');
             await p.waitForFunction(() => /Séchilienne/.test(document.querySelector('#event-form [data-place-picker]')?.textContent || ''), null, {timeout: 10000});

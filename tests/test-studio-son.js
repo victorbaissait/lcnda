@@ -61,6 +61,7 @@ const t = async (name, fn) => { try { await fn(); passed++; console.log('✓', n
         const ctx = await browser.newContext({ viewport: { width: 1440, height: 950 }, acceptDownloads: true });
         await ctx.grantPermissions(['microphone']);
         const p = await ctx.newPage(); const errors = [];
+        await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
         p.on('pageerror', e => errors.push(e.message));
         p.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource/.test(m.text())) errors.push(m.text()); });
         p.on('dialog', d => { errors.push('dialogue : ' + d.message()); d.dismiss(); });

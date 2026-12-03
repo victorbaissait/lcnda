@@ -109,6 +109,7 @@ echo json_encode(['ids' => $ids, 'ev' => $ev]);`], {cwd: root, encoding: 'utf8',
     const errs = [];
     try {
         const p = await (await browser.newContext({viewport: {width: 1440, height: 900}})).newPage();
+        await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
         p.on('pageerror', e => errs.push(e.message));
         // les balises à ajouter dans index.php (tant qu'elles n'y sont pas)
         await p.route(base, async route => { const r = await route.fetch(); let html = await r.text();

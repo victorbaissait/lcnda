@@ -643,13 +643,15 @@
     /* ═════════════════════ 4. ✏️ Mes couches ═════════════════════ */
     const L = {list: null, open: !!lsGet('lcnda-cartes-couches', false), cur: 0, tool: '', draft: [], last: null, pop: null};
     const TOOLS = [['point', '📍', 'Point'], ['note', '📝', 'Note'], ['route', '〰', 'Itinéraire'], ['zone', '⬠', 'Zone']];
-    async function loadLayers(force = false) { if (L.list && !force) return L.list; try { L.list = (await get('layers')).layers || []; } catch (_) { L.list = L.list || []; } return L.list; }
+    // une couche enregistrée pendant la lecture (ex. ✏️ outil choisi juste après l'ouverture du panneau) : la réponse, plus vieille, ne l'efface pas
+    async function loadLayers(force = false) { if (L.list && !force) return L.list; try { for (let k = 0; k < 3; k++) { const seq = L.saves || 0, list = (await get('layers')).layers || []; if ((L.saves || 0) === seq) { L.list = list; break; } } L.list = L.list || []; } catch (_) { L.list = L.list || []; } return L.list; }
     const layerById = id => (L.list || []).find(l => Number(l.id) === Number(id));
     const clone = v => JSON.parse(JSON.stringify(v));
     async function saveLayer(layer) {
         const r = await post('layer_save', {id: layer.id || 0, name: layer.name, color: layer.color, visible: layer.visible !== false, features: layer.features || []});
         const saved = r.layer || r.result?.layer; const i = (L.list || []).findIndex(l => Number(l.id) === Number(saved.id));
         if (i >= 0) L.list[i] = saved; else (L.list = L.list || []).push(saved);
+        L.saves = (L.saves || 0) + 1;
         return saved;
     }
     /** un changement d'une couche avec « ↶ Annuler » (H7) : before / after sont deux états complets de la couche */
@@ -660,7 +662,13 @@
         redraw();
         A()?.undoToast?.(message, {undo: async () => { await saveLayer(before); redraw(); }, redo: async () => { await saveLayer(after); redraw(); }});
     }
-    async function newLayer(name) {
+    // une seule création à la fois : l'outil choisi crée la couche ; « ✓ Terminer » avant la réponse du serveur attend celle-là au lieu d'en créer une seconde
+    function newLayer(name) {
+        if (L.making) return L.making;
+        L.making = makeLayer(name).finally(() => { L.making = null; });
+        return L.making;
+    }
+    async function makeLayer(name) {
         const used = (L.list || []).map(l => l.name), colors = ['#d9480f', '#2b8a3e', '#1971c2', '#9c36b5', '#e8590c', '#0b7285', '#c2255c'];
         const base = i18n('Ma couche'), nm = name || (UI().freeName ? (used.includes(base) ? UI().freeName(base, used) : base) : base);
         const l = await saveLayer({name: nm, color: colors[(L.list || []).length % colors.length], visible: true, features: []});
@@ -747,6 +755,7 @@
         await addFeature(f);
     }
     async function addFeature(f) {
+        if (L.making) await L.making.catch(() => {});
         if (!layerById(L.cur)) await newLayer();
         await changeLayer(L.cur, l => { l.features.push(f); }, i18n({zone: 'Zone ajoutée à « {name} »', route: 'Itinéraire ajouté à « {name} »', note: 'Note ajoutée à « {name} »'}[f.properties.kind] || 'Point ajouté à « {name} »', {name: layerById(L.cur)?.name || i18n('Ma couche')}));
     }

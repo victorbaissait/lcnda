@@ -44,7 +44,7 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
             assert.strictEqual(await p.$eval('.cd-dialog [data-cd-src]', s => s.value), r0.v, '✕ Garder : rien ne change');
             await p.click('.cd-dialog [data-ldt-selchange]');
             await p.fill('.cd-dialog [data-ldt-selpick] [data-ld-ov-q]', 'batailles inventées');
-            await p.waitForFunction(() => [...document.querySelectorAll('.cd-dialog [data-ld-pick]')].some(c => c.dataset.ldPick === 'dl:test_batailles'), null, {timeout: 5000});
+            await p.waitForFunction(() => [...document.querySelectorAll('.cd-dialog [data-ld-pick]')].filter(c => c.offsetParent)[0]?.dataset.ldPick === 'dl:test_batailles', null, {timeout: 5000}); // la recherche a filtré : la première ligne est la bonne (↓ Entrée la prend)
             await p.press('.cd-dialog [data-ldt-selpick] [data-ld-ov-q]', 'ArrowDown'); await p.press('.cd-dialog [data-ldt-selpick] [data-ld-ov-q]', 'Enter'); // ↓ Entrée : au clavier
             await p.waitForSelector('.cd-dialog .ldt-selline');
             const r2 = await p.evaluate(() => ({v: document.querySelector('.cd-dialog [data-cd-src]').value, line: document.querySelector('.cd-dialog .ldt-selline').textContent.replace(/\s+/g, ' ').trim(), src: document.querySelector('.cd-dialog [data-cd-srcline]').textContent, label: document.querySelector('.cd-dialog [data-cd-label]').value, years: !document.querySelector('.cd-dialog [data-cd-w="years"]').hidden}));

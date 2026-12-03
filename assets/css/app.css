@@ -221,6 +221,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 .person-list-item:hover, .side-menu-item:hover, .saved-item:hover { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--blue); }
 .person-list-item.is-active, .side-menu-item.is-active, .saved-item.is-active { color: var(--on-blue, #fff); background: var(--blue); box-shadow: 4px 4px 0 var(--ink); }
+/* la carte choisie ne bouge pas sous la souris : décalée, son ombre de 4 px touchait presque la carte du dessous */
+.person-list-item.is-active:hover, .side-menu-item.is-active:hover, .saved-item.is-active:hover { transform: none; }
 .person-list-item strong { display: block; font-size: 14px; line-height: 1.15; }
 .person-list-item small { display: block; margin-top: 5px; font-size: 11px; color: var(--muted); }
 .person-list-item.has-thumb { display: grid; grid-template-columns: 42px minmax(0,1fr); align-items: center; gap: 10px; }
