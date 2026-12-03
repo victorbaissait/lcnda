@@ -182,7 +182,9 @@ require 'lib/bootstrap.php'; db(); echo 'ok';`], { cwd: appRoot, encoding: 'utf8
 
         /* G. Listes → ⤓ Exporter ▾ → 🧾 Ouvrir dans le tableur ; statistiques */
         await ed(() => { window.LCNDA_APP.state.listType = 'persons'; window.LCNDA_APP.setModule('listes'); }); await page.waitForSelector('[data-cols-export]', { timeout: 15000 });
-        await page.click('[data-cols-export]'); await page.click('.ui-actmenu-i:has-text("Ouvrir dans le tableur")'); await page.waitForSelector('dialog.xl-dlg[open] .xl-c');
+        // (⤓ Exporter ouvre la fenêtre d'export commune, E3 : « 🧮 Ouvrir dans le tableur » y est un outil)
+        await page.click('[data-cols-export]'); await page.waitForSelector('dialog.ui-export[open] [data-xp-tool="sheet"]', { timeout: 10000 });
+        await page.click('dialog.ui-export[open] [data-xp-tool="sheet"]'); await page.waitForSelector('dialog.xl-dlg[open] .xl-c');
         const lst = await ed(() => { const E = window.LCNDA_EXT.tableurInternals.current; return window.LCNDA_SHEET.matrix(E.wb, E.calc, 0); });
         ok(lst.length === 3 && lst.flat().some(v => /Martin/i.test(String(v))) && lst[0].length >= 2, 'la liste (2 personnes) ouverte dans le tableur, mêmes colonnes : ' + JSON.stringify(lst[0]));
         await closeAll();
