@@ -642,19 +642,19 @@
         if (lines) svg += `<g class="cq3-sep" fill="none" stroke="${mode === 'line' ? hexColor(SEP.color) || '#1d1d1f' : '#1d1d1f'}" stroke-width="${sepW}" stroke-linecap="${mode === 'line' ? 'square' : 'round'}">${lines}</g>`;
         svg += '</g>';
         let y = Gm.h + fs * .6;
-        if (lay.custom && (mode === 'fill' || mode === 'outline')) { // les groupes : une petite légende (nom et couleur)
-            let x = 0; svg += '<g class="cq3-grpkey">'; lay.groups.forEach(gr => { const lw = String(gr.name).length * fs * .45 + fs * 2; if (x && x + lw > W) { x = 0; y += fs * 1.3; }
-                svg += `<rect x="${r1(x)}" y="${r1(y + fs * .05)}" width="${r1(fs * .8)}" height="${r1(fs * .8)}" fill="${gr.color}"${mode === 'fill' ? ' fill-opacity=".5"' : ''} stroke="${gr.color}" stroke-width="1.5"/>` + T(x + fs, y + fs * .6, gr.name, {size: fs * .78, fill: '#333'}); x += lw; });
-            svg += '</g>'; y += fs * 1.4; }
-        if (lay.custom && lay.unlinked) { svg += T(0, y + fs * .6, i18n('{n} sans lien (aucune donnée).', {n: pl(lay.unlinked, 'case')}), {size: fs * .75, fill: '#a5552a'}); y += fs * 1.4; }
+        // ✎ sous le dessin : la légende des groupes, les avertissements, la note, la source — posés par le rendu commun
+        // (heritage-diagrams-render.js, « foot ») : chacun se règle dans ⚙️ Personnaliser → 🔤 Textes autour du dessin (o.tx), et dans le Studio d'animation
+        const foot = [];
+        if (lay.custom && (mode === 'fill' || mode === 'outline')) foot.push({k: 'grp', cls: 'cq3-grpkey', items: lay.groups.map(gr => ({label: gr.name, color: gr.color, op: mode === 'fill' ? .5 : 1}))}); // les groupes : une petite légende (nom et couleur)
+        if (lay.custom && lay.unlinked) foot.push({k: 'warn', text: i18n('{n} sans lien (aucune donnée).', {n: pl(lay.unlinked, 'case')})});
         const where = lay.custom ? i18n('{n} hors des zones de ma grille.', {n: pl(outside, 'événement')}) : String(o.grid || '') === '' ? i18n('{n} hors de France métropolitaine.', {n: pl(outside, 'événement')}) : i18n('{n} hors des zones de la grille.', {n: pl(outside, 'événement')});
-        if (outside && o.showMissing !== false) { svg += T(0, y + fs * .6, where, {size: fs * .78, fill: '#a5552a'}); y += fs * 1.4; }
-        svg += T(0, y + fs * .6, shape === 'hex' ? i18n('Une alvéole par zone, à peu près à sa place : la taille ne dit rien de la surface.') : i18n('Un carré par zone, à peu près à sa place : la taille ne dit rien de la surface.'), {size: fs * .75, fill: '#555'}); y += fs * 1.4;
-        if (shape === 'hex' && !lay.hex && !lay.custom && !lay.auto) { svg += T(0, y + fs * .6, i18n('Alvéoles calculées depuis la grille de carrés : une rangée sur deux décalée d’une demi-alvéole.'), {size: fs * .75, fill: '#555'}); y += fs * 1.4; }
-        svg += srcLine(spec, y, fs, ownSrc(spec, pts.length)); y += spec.o?.source ? 0 : fs * 1.5;
-        if (E.unknown.length && o.showMissing !== false) { svg += missing(E.unknown, y, fs, spec); y += fs * 1.5; }
+        if (outside && o.showMissing !== false) foot.push({k: 'warn', text: where});
+        foot.push({k: 'note', text: shape === 'hex' ? i18n('Une alvéole par zone, à peu près à sa place : la taille ne dit rien de la surface.') : i18n('Un carré par zone, à peu près à sa place : la taille ne dit rien de la surface.')});
+        if (shape === 'hex' && !lay.hex && !lay.custom && !lay.auto) foot.push({k: 'note', text: i18n('Alvéoles calculées depuis la grille de carrés : une rangée sur deux décalée d’une demi-alvéole.')});
+        foot.push({k: 'src', text: ownSrc(spec, pts.length)});
+        if (E.unknown.length && o.showMissing !== false) { svg += missing(E.unknown, y, fs, spec); y += fs * 1.5; } else y = Gm.h;
         if (!E.pts.length) svg += emptyMsg(W, Gm.h / 2, fs, 'Prends les événements de ta généalogie (« Depuis l’app »).');
-        return {h: y, svg, legend: [...(hasNeg ? [{label: i18n('moins de 0'), color: NEG}] : []), {label: '0', color: color(o.zoneColor, ZERO)}, ...classLegend(th, cols, u === 'count' || u === 'sum', max, n => fmtV(n, u))], desc: i18n('Carte en grille : {what}, {n}.', {what: whatWord(what).toLowerCase(), n: pl(counts.size, 'zone')})};
+        return {h: y, svg, foot, legend: [...(hasNeg ? [{label: i18n('moins de 0'), color: NEG}] : []), {label: '0', color: color(o.zoneColor, ZERO)}, ...classLegend(th, cols, u === 'count' || u === 'sum', max, n => fmtV(n, u))], desc: i18n('Carte en grille : {what}, {n}.', {what: whatWord(what).toLowerCase(), n: pl(counts.size, 'zone')})};
     }
 
     /* ── ✏️ l'éditeur de « Ma propre grille » : chercher une zone, la poser (glisser, ou flèches du clavier), code et nom, carrés ou alvéoles ── */
