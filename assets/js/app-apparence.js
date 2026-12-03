@@ -16,7 +16,7 @@
  * 3. Boutons en haut à droite (Réglages → Apparence → « Boutons en haut à droite ») : ordre et boutons montrés.
  *    localStorage['genealogie-topbar-buttons'] = {order: [...], hidden: [...]} (🧮 et 🧓 : leur propre réglage)
  * Les clés suivent la base et les « 💾 Réglages enregistrés » (comme tous les réglages « genealogie-* »).
- * La bibliothèque de formes des tableaux est seulement lue (window.LCNDA_EXT.boardKit / boardShapesExtra).
+ * La bibliothèque de formes des tableaux est seulement lue, par le sélecteur commun (assets/js/shape-picker.js : window.LCNDA_EXT.shapePicker).
  */
 (() => {
     'use strict';
@@ -208,16 +208,6 @@
     }
 
     /* ── La fenêtre « Nouvelle forme » : bibliothèque, polygone dessiné, SVG importé ── */
-    function libraryShapes() {
-        const kit = ext.boardKit;
-        const cats = (kit?.CATS || []).filter(c => c[0] !== 'mine');
-        let shapes = Array.isArray(kit?.SHAPES) ? kit.SHAPES : [];
-        if (!shapes.length) for (const [c, rows] of Object.entries(ext.boardShapesExtra || {})) for (const [k, n, d, tags] of rows || []) shapes.push({k, n, c, d, eo: false, tags: tags || '', s: 24});
-        shapes = shapes.filter(s => s && typeof s.d === 'string' && D_OK.test(s.d) && s.d.length <= LIMITS.d);
-        const catName = Object.fromEntries(cats.map(c => [c[0], `${c[2] || ''} ${c[1]}`.trim()]));
-        const used = [...new Set(shapes.map(s => s.c))];
-        return {shapes, cats: used.map(c => [c, catName[c] || c])};
-    }
     const POLY_MODELS = [['Triangle', () => ngon(3)], ['Carré', () => sq()], ['Pentagone', () => ngon(5)], ['Hexagone', () => ngon(6, 0)], ['Octogone', () => ngon(8, -67.5)],
         ['Étoile', () => starPts(5)], ['Écusson', () => [[0, 0], [100, 0], [100, 55], [50, 100], [0, 55]]], ['Maison', () => [[50, 0], [100, 40], [100, 100], [0, 100], [0, 40]]], ['Goutte', () => ngon(24).map(([x, y]) => y < 40 ? [50 + (x - 50) * (y / 40) ** .7, y] : [x, y])]];
 
@@ -300,14 +290,14 @@
         let pts = shape?.kind === 'poly' ? shape.pts.map(p => [...p]) : [];
         let tab = shape?.kind === 'poly' ? 'draw' : shape ? 'lib' : 'lib';
         if (shape?.kind === 'path' && !shape.src) tab = 'svg';
-        let lib = null, libCat = '', libQ = '', libMax = 120, libPick = '';
+        let libPick = '';
         const dlg = document.createElement('dialog'); dlg.className = 'modal lc-shp-editor';
         const title = own ? i18n('Modifier « {nm} »', {nm: esc(own.name)}) : 'Nouvelle forme d’avatar';
         dlg.innerHTML = `<form method="dialog"><div class="modal-head"><div><span class="eyebrow">APPARENCE · FORME DES AVATARS</span><h2>${title}</h2></div><button type="button" class="icon-button" data-x aria-label="Fermer">×</button></div>
             <div class="lc-shp-grid"><div class="lc-shp-main">
                 <div class="form-grid one-column"><label class="lc-shp-name">Nom<input data-f="name" maxlength="60" required value="${esc(own?.name || (from ? `${from.name} (ma version)` : ''))}" placeholder="Ex. Blason, Médaillon, Feuille…"></label></div>
                 <div class="ui-tabs lc-shp-tabs" role="tablist"><button type="button" role="tab" data-tab="lib">📚 Bibliothèque</button><button type="button" role="tab" data-tab="draw">✏️ Dessiner un polygone</button><button type="button" role="tab" data-tab="svg">⤒ Importer un SVG</button></div>
-                <div data-pane="lib" hidden><div class="lc-shp-libbar"><input type="search" data-lib-q placeholder="Chercher… (cœur, arbre, blason, étoile)" aria-label="Chercher une forme"></div><div class="ui-filters lc-shp-cats" data-lib-cats></div><div class="lc-shp-lib" data-lib role="listbox" aria-label="Formes de la bibliothèque"></div><div data-lib-more></div></div>
+                <div data-pane="lib" hidden><div data-lib-host></div></div>
                 <div data-pane="draw" hidden><p class="muted lc-shp-help">Clique dans le cadre pour poser les points, dans l’ordre du tour. Glisse un point pour le déplacer ; double-clic sur un point pour l’enlever.</p>
                     <div class="lc-shp-drawrow"><svg class="lc-shp-canvas" data-canvas viewBox="-4 -4 108 108" role="img" aria-label="Cadre de dessin du polygone"></svg>
                     <div class="lc-shp-drawside"><span class="section-label">Modèles</span><div class="lc-shp-models">${POLY_MODELS.map(([n], i) => `<button type="button" class="button small secondary" data-model="${i}">${esc(n)}</button>`).join('')}</div>
@@ -353,38 +343,19 @@
         const showTab = t => { tab = t; if (!nameInput.dataset.typed && suggested[t]) nameInput.value = suggested[t]; dlg.querySelectorAll('[data-tab]').forEach(b => { b.classList.toggle('is-active', b.dataset.tab === t); b.setAttribute('aria-selected', String(b.dataset.tab === t)); }); dlg.querySelectorAll('[data-pane]').forEach(p => { p.hidden = p.dataset.pane !== t; });
             if (t === 'lib') paintLib(); if (t === 'draw') paintCanvas(); paintPreview(); };
         dlg.querySelector('.lc-shp-tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
-        /* bibliothèque */
+        /* bibliothèque : le sélecteur de formes commun (shape-picker.js : plus de 10 000 formes, par pages, recherche en français et en anglais) */
+        let picker = null;
         function paintLib() {
-            lib = lib || libraryShapes();
-            const words = fold(libQ).split(/\s+/).filter(Boolean);
-            const match = s => words.every(w => fold(`${s.n} ${s.tags || ''}`).includes(w));
-            const found = lib.shapes.filter(match);
-            const counts = {}; found.forEach(s => { counts[s.c] = (counts[s.c] || 0) + 1; });
-            q('[data-lib-cats]').innerHTML = `<button type="button" data-cat="" class="${libCat ? '' : 'is-active'}">${i18n('Tout ({n})', {n: found.length})}</button>` + lib.cats.filter(([c]) => counts[c]).map(([c, n]) => `<button type="button" data-cat="${esc(c)}" class="${libCat === c ? 'is-active' : ''}">${esc(n)} (${counts[c]})</button>`).join('');
-            const rows = found.filter(s => !libCat || s.c === libCat);
-            q('[data-lib]').innerHTML = rows.length ? rows.slice(0, libMax).map(s => `<button type="button" class="lc-shp-tile${libPick === s.k ? ' is-active' : ''}" role="option" aria-selected="${libPick === s.k}" data-lib-k="${esc(s.k)}" title="${esc(s.n)}"><svg viewBox="0 0 ${s.s || 100} ${s.s || 100}" aria-hidden="true"><path d="${esc(s.d)}"${s.eo ? ' fill-rule="evenodd"' : ''}/></svg><span>${esc(s.n)}</span></button>`).join('')
-                : `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">🧱</span><span class="empty-line-text">${i18n('Aucune forme pour « {q} ». Essaie un autre mot (cœur, arbre, étoile, croix…).', {q: esc(libQ)})}</span></p>`;
-            const rest = rows.length - Math.min(rows.length, libMax);
-            q('[data-lib-more]').innerHTML = rest > 0 ? `<button type="button" class="button small secondary" data-lib-next>${i18n('Voir les {n} suivantes ↓', {n: Math.min(rest, 120)})}</button> <small class="muted">${plural(rows.length, 'forme')}</small>` : '';
+            if (picker) { picker.setCurrent(libPick); return; }
+            const host = q('[data-lib-host]'), SP = ext.shapePicker;
+            if (!SP) { host.innerHTML = `<p class="muted">${esc(i18n('La bibliothèque de formes n’est pas disponible.'))}</p>`; return; }
+            picker = SP.mount(host, {current: libPick, accept: s => D_OK.test(s.d) && s.d.length <= LIMITS.d, onPick: s => {
+                libPick = s.k; const box = s.s || 100;
+                shape = {kind: 'path', paths: [{d: s.d, eo: s.eo ? 1 : 0}], vb: [0, 0, box, box], src: `Tableaux · ${s.n}`};
+                setName(s.n);
+                paintPreview(); commit();
+            }});
         }
-        q('[data-lib-q]').addEventListener('input', e => { libQ = e.target.value; libMax = 120; paintLib(); });
-        q('[data-pane="lib"]').addEventListener('click', e => {
-            const c = e.target.closest('[data-cat]'); if (c) { libCat = c.dataset.cat; libMax = 120; paintLib(); return; }
-            if (e.target.closest('[data-lib-next]')) { libMax += 120; paintLib(); return; }
-            const t = e.target.closest('[data-lib-k]'); if (!t) return;
-            const s = lib.shapes.find(x => x.k === t.dataset.libK); if (!s) return;
-            libPick = s.k; const box = s.s || 100;
-            shape = {kind: 'path', paths: [{d: s.d, eo: s.eo ? 1 : 0}], vb: [0, 0, box, box], src: `Tableaux · ${s.n}`};
-            setName(s.n);
-            dlg.querySelectorAll('[data-lib-k]').forEach(b => { const on = b === t; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', String(on)); });
-            paintPreview(); commit();
-        });
-        q('[data-lib]').addEventListener('keydown', e => {
-            const tiles = [...dlg.querySelectorAll('[data-lib-k]')], i = tiles.indexOf(document.activeElement); if (i < 0) return;
-            const cols = Math.max(1, Math.round(q('[data-lib]').clientWidth / (tiles[0].offsetWidth || 80)));
-            const go = {ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols}[e.key];
-            if (go) { e.preventDefault(); tiles[Math.max(0, Math.min(tiles.length - 1, i + go))].focus(); }
-        });
         /* dessin du polygone */
         const canvas = q('[data-canvas]');
         const ptsText = () => pts.map(p => `${r2(p[0])} ${r2(p[1])}`).join('\n');

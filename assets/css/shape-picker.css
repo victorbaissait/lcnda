@@ -1,0 +1,35 @@
+/* LCNDA — 📚 Le sélecteur de formes commun (assets/js/shape-picker.js) : avatar, traits de cadre, fonds de page. */
+.sp-box { display: grid; gap: 8px; min-width: 0; }
+.sp-bar { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; min-width: 0; }
+.sp-bar input { flex: 1 1 200px; min-width: 0; width: 100%; }
+.sp-total { font-size: 12.5px; }
+.sp-cats { max-height: 92px; overflow: auto; min-width: 0; }
+.sp-cats button { flex: none; }
+.sp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; max-height: 330px; overflow: auto; padding: 2px; min-width: 0; overscroll-behavior: contain; }
+.sp-tile { display: grid; justify-items: center; gap: 4px; padding: 6px 4px; border: 1.5px solid #cfcfcf; background: var(--white, #fff); color: var(--ink, #111); cursor: pointer; font: inherit; font-size: 10px; line-height: 1.15; min-width: 0; }
+.sp-tile svg { width: 40px; height: 40px; fill: currentColor; }
+.sp-tile .sp-wait { width: 40px; height: 40px; }
+.sp-tile.is-wait { cursor: progress; }
+.sp-tile span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-tile:hover, .sp-tile:focus-visible { border-color: var(--blue, #055dff); color: var(--blue, #055dff); outline: none; }
+.sp-tile.is-active { border: 2px solid var(--blue, #055dff); background: var(--blue-soft, #eaf2ff); color: var(--blue, #055dff); }
+.sp-more { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+/* la vue « 📚 Depuis la bibliothèque de formes » des traits de cadre et des fonds */
+.sp-make { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 16px; min-width: 0; }
+.sp-make-side { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.sp-make-side label { display: grid; gap: 3px; font-size: 13px; min-width: 0; }
+.sp-make-side label.sp-inline { display: flex; gap: 6px; align-items: center; }
+.sp-make-side select, .sp-make-side input[type=range] { width: 100%; min-width: 0; }
+.sp-make-pick { font-size: 13px; overflow-wrap: anywhere; }
+.sp-make-pv { min-height: 96px; display: grid; place-items: center; font-size: 13px; background: var(--white, #fff); }
+.sp-make-msg { font-size: 13px; margin: 0; }
+.sp-make-msg.is-err { color: #b3261e; }
+.sp-seg { display: flex; flex-wrap: wrap; gap: 4px; }
+@media (max-width: 640px) {
+    .sp-make { grid-template-columns: minmax(0, 1fr); }
+    .sp-grid { grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); max-height: 260px; }
+    .sp-tile svg, .sp-tile .sp-wait { width: 32px; height: 32px; }
+}
+:root[data-theme="dark"] .sp-tile, :root[data-theme="dark"] .sp-make-pv { background: #242424; color: var(--ink, #eee); border-color: #4c4c4c; }
+:root[data-theme="dark"] .sp-tile.is-active { background: #1a2a3d; }
+:root[data-theme="dark"] .sp-make-msg.is-err { color: #ff8a80; }

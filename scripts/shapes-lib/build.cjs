@@ -2,8 +2,10 @@
 // Sources : Phosphor Icons 2.1.1 (MIT), Material Design Icons 7.4.47 (Apache 2.0), glyphes DejaVu Sans (licence libre Bitstream Vera / DejaVu),
 // et des formes calculées ici (héraldique, cadres, étiquettes, drapeaux simplifiés, liens d'arbre).
 // Usage (depuis la racine du dépôt) :
-//   mkdir /tmp/sl && cd /tmp/sl && npm init -y && npm install @phosphor-icons/core@2.1.1 @mdi/js@7.4.47 opentype.js@1.3.4
-//   node scripts/shapes-lib/build.cjs /tmp/sl/node_modules assets/data/shapes-lib.json
+//   mkdir /tmp/sl && cd /tmp/sl && npm init -y && npm install @phosphor-icons/core@2.1.1 @mdi/js@7.4.47 @mdi/svg@7.4.47 opentype.js@1.3.4
+//   node scripts/shapes-lib/build.cjs /tmp/sl/node_modules assets/data/shapes-lib.json assets/data/shapes-more
+// (le 3e argument, facultatif, fabrique « tout le reste » : toutes les icônes MDI et Phosphor sans les marques, voir la partie 9 ;
+//  @mdi/svg n'apporte que ses méta-données : tags, alias, icônes dépréciées. Mots anglais → français : mots-fr.cjs.)
 // Il faut aussi la police DejaVu Sans (paquet fonts-dejavu-core : /usr/share/fonts/truetype/dejavu/).
 // ph-fr.txt : noms français, catégorie et mots-clés de chaque pictogramme Phosphor gardé (kept.txt) ; les flèches sont nommées par le script.
 // Les clés ne doivent JAMAIS changer : elles sont gardées dans les tableaux déjà faits.

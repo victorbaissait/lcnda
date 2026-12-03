@@ -12,6 +12,8 @@
 .sl-row { position: absolute; left: 0; right: 0; height: 54px; display: flex; gap: 6px; align-items: center; }
 .sl-cell.h-bd-shcell { width: 48px; height: 48px; flex: none; aspect-ratio: auto; }
 .sl-cell.is-sel { outline: 3px solid #0a84ff; outline-offset: 1px; }
+.sl-cell.is-wait { cursor: progress; }
+.sl-wait, .sp-wait { display: block; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle, rgba(127,127,127,.28) 35%, transparent 37%); }
 .sl-h { position: absolute; left: 0; right: 0; height: 30px; margin: 0; display: flex; align-items: end; padding-bottom: 4px; font-size: 13px; }
 .sl-msg { position: absolute; left: 0; right: 0; padding: 10px 2px; font-size: 13.5px; color: #555; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; z-index: 1; background: #fff; }
 .sl-foot { border-top: 1px solid #eee; padding: 7px 12px; font-size: 12.5px; min-height: 32px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
