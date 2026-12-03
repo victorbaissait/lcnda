@@ -726,7 +726,7 @@
             <p class="muted">${esc(ro ? i18n('Mode consultation : tu peux voir et utiliser tes grilles, pas les changer.') : i18n('Ajoute des pays, des régions, des départements ou des villes, puis pose-les sur la grille : glisse-les, ou choisis-en un et bouge-le avec les flèches du clavier.'))}</p>
             <div class="cq3g-row"><label>${esc(i18n('Mes grilles'))}<select data-cq3g-pick></select></label>
               <span class="cq3g-bar"><button type="button" class="button small secondary" data-cq3g-new${dis}>＋ ${esc(i18n('Nouvelle'))}</button><button type="button" class="button small secondary" data-cq3g-dup${dis}>⧉ ${esc(i18n('Dupliquer'))}</button><button type="button" class="button small secondary" data-cq3g-del${dis}>🗑 ${esc(i18n('Supprimer'))}</button><button type="button" class="button small secondary" data-cq3g-export>⤓ ${esc(i18n('Exporter (JSON)'))}</button><button type="button" class="button small secondary" data-cq3g-import${dis}>⤒ ${esc(i18n('Importer (JSON)'))}</button><input type="file" accept=".json,application/json" data-cq3g-file hidden></span></div>
-            <div class="cq3g-row"><label>${esc(i18n('Nom'))}<input data-cq3g-name maxlength="80"${dis}></label><label>${esc(i18n('Forme'))}<select data-cq3g-shape${dis}><option value="square">${esc(i18n('Carrés'))}</option><option value="hex">${esc(i18n('Hexagones (alvéoles)'))}</option></select></label></div>
+            <div class="cq3g-row"><label>${esc(i18n('Nom'))} <span class="muted">${esc(i18n('(tape ici pour renommer la grille)'))}</span><input data-cq3g-name maxlength="80" title="${esc(i18n('Tape le nouveau nom : il est enregistré dès que tu quittes le champ.'))}"${dis}></label><label>${esc(i18n('Forme'))}<select data-cq3g-shape${dis}><option value="square">${esc(i18n('Carrés'))}</option><option value="hex">${esc(i18n('Hexagones (alvéoles)'))}</option></select></label></div>
             <div class="cq3g-row"${hid}><label>${esc(i18n('Partir d’une grille toute faite'))}<select data-cq3g-from></select></label><button type="button" class="button small secondary" data-cq3g-copy>⧉ ${esc(i18n('Copier dans une nouvelle grille'))}</button></div>
             <div class="cq3g-row"${hid}><label>${esc(i18n('Ajouter un pays avec ses subdivisions'))}<select data-cq3g-blk></select></label><button type="button" class="button small secondary" data-cq3g-addblk>＋ ${esc(i18n('Poser à côté, en groupe'))}</button></div>
             <p class="muted" data-cq3g-blknote${hid}></p>
@@ -945,6 +945,8 @@
         });
         dlg.addEventListener('change', async e => {
             const t = e.target; typing = null;
+            // ✎ Renommer : on tape le nouveau nom dans « Nom » ; une grille déjà enregistrée l'est aussitôt sous ce nom
+            if (t.matches('[data-cq3g-name]')) { if (!t.value.trim()) { t.value = cur.name = readGrids().find(x => x.id === cur.id)?.name || cur.name || i18n('Ma grille'); return; } if (readGrids().some(x => x.id === cur.id) && save(true)) toast(i18n('✓ Grille renommée « {n} ».', {n: cur.name})); return; }
             if (t.matches('[data-cq3g-pick]')) { const g = readGrids().find(x => x.id === t.value); if (g) { cur = JSON.parse(JSON.stringify(g)); saved = true; sel = -1; multi.clear(); slot = null; undo = []; paintAll(); } return; }
             if (ro) return;
             if (t.matches('[data-cq3g-shape]')) { snap(); cur.shape = t.value === 'hex' ? 'hex' : 'square'; paintBoard(); }
@@ -962,7 +964,7 @@
             const t = e.target; if (ro) return;
             if (t.matches('[data-cq3g-q]')) { clearTimeout(qT); qT = setTimeout(search, 250); }
             if (t.matches('[data-cq3g-lq]')) { clearTimeout(lT); lT = setTimeout(searchLink, 250); }
-            if (t.matches('[data-cq3g-name]')) cur.name = t.value;
+            if (t.matches('[data-cq3g-name]')) { cur.name = t.value; const o = dlg.querySelector('[data-cq3g-pick]')?.selectedOptions?.[0]; if (o && t.value.trim()) o.textContent = t.value.trim() + (readGrids().some(x => x.id === cur.id) ? '' : ' ' + i18n('(pas encore enregistrée)')); }
             if (sel >= 0 && cur.cells[sel] && t.matches('[data-cq3g-code]')) { snapOnce(t); cur.cells[sel].code = t.value.trim().slice(0, 12) || '?'; const b = dlg.querySelector(`[data-cq3g-cell="${sel}"]`); if (b) b.textContent = cur.cells[sel].code; }
             if (sel >= 0 && cur.cells[sel] && t.matches('[data-cq3g-label]')) { snapOnce(t); cur.cells[sel].label = t.value.slice(0, 60); }
             const gn = t.dataset?.cq3gGname || t.dataset?.cq3gGcol; if (gn) { const g = grpOf(gn); if (g) { snapOnce(t); if (t.dataset.cq3gGname) g.name = t.value.slice(0, 40) || g.name; else g.color = hexColor(t.value) || g.color; dlg.querySelectorAll(`.cq3g-tile[data-g="${CSS.escape(gn)}"]`).forEach(b => b.style.setProperty('--g', g.color)); } }

@@ -324,6 +324,18 @@ async function browserPart(base) {
             assert.ok(await q.$eval('dialog.cq3g-dlg', d => d.scrollWidth <= d.clientWidth + 1), 'en bas aussi');
             await c2.close();
         });
+        await t('navigateur : ✎ renommer une grille enregistrée — le nom suit dans « Mes grilles » en tapant, enregistré en quittant le champ ; vide = l’ancien nom revient', async () => {
+            await p.evaluate(() => window.LCNDA_EXT.diagramCartesPlus3.openGridEditor({})); await p.waitForSelector('dialog.cq3g-dlg[open]');
+            const id = await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-diagram-grilles')).grids[0].id);
+            await p.selectOption('[data-cq3g-pick]', id); await p.waitForTimeout(100);
+            await p.fill('[data-cq3g-name]', 'Grille MAZAUD et VALOMBRE');
+            assert.equal((await p.$eval('[data-cq3g-pick]', s => s.selectedOptions[0].textContent)).trim(), 'Grille MAZAUD et VALOMBRE', 'la liste suit en tapant');
+            await p.press('[data-cq3g-name]', 'Tab');
+            await p.waitForFunction(id => JSON.parse(localStorage.getItem('genealogie-diagram-grilles')).grids.find(g => g.id === id)?.name === 'Grille MAZAUD et VALOMBRE', id, { timeout: 5000 });
+            await p.fill('[data-cq3g-name]', '   '); await p.press('[data-cq3g-name]', 'Tab');
+            assert.equal(await p.$eval('[data-cq3g-name]', i => i.value), 'Grille MAZAUD et VALOMBRE', 'un nom vide : l’ancien revient');
+            await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => { try { d.close(); } catch (_) {} d.remove(); }));
+        });
         await t('navigateur : aucune erreur JavaScript', () => assert.deepEqual(errors, []));
         await ctx.close();
     } finally { await browser.close(); }
