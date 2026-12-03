@@ -1,0 +1,38 @@
+{
+  "_": "🏘 Communes du monde (téléchargement à la demande) : un pack par pays. src = osm (OpenStreetMap, extrait Geofabrik, ODbL 1.0, codes officiels lus dans les étiquettes) ou gb (geoBoundaries gbOpen, licence de chaque jeu lue dans ses métadonnées). Voir scripts/communes-monde/build.js et docs/telechargements-communes-monde.md. units : nombre attendu (pour la taille annoncée avant le premier passage de l'atelier).",
+  "countries": [
+    {"c": "DE", "src": "osm", "geofabrik": "europe/germany", "levels": [4, 6, 8], "codeTags": ["de:amtlicher_gemeindeschluessel"], "codeRe": "^\\d{8}$", "codes": "Amtlicher Gemeindeschlüssel (8 chiffres, 09162000)", "word": "Gemeinden", "units": 10800},
+    {"c": "AT", "src": "osm", "geofabrik": "europe/austria", "levels": [4, 6, 8], "codeTags": ["ref:at:gkz"], "codeRe": "^\\d{5}$", "codes": "Gemeindekennziffer (5 chiffres, 90001)", "word": "Gemeinden", "units": 2093},
+    {"c": "IT", "src": "osm", "geofabrik": "europe/italy", "levels": [8], "codeTags": ["ref:ISTAT", "ref:istat"], "codeRe": "^\\d{6}$", "codes": "code ISTAT (6 chiffres, 015146)", "word": "comuni", "units": 7896},
+    {"c": "ES", "src": "osm", "geofabrik": "europe/spain", "levels": [8], "codeTags": ["ine:municipio"], "codeRe": "^\\d{5}$", "codes": "code INE (5 chiffres, 28079)", "word": "municipios", "units": 8131},
+    {"c": "PT", "src": "osm", "geofabrik": "europe/portugal", "levels": [7], "codeTags": ["dicofre", "dico", "ref:ine"], "codeRe": "^\\d{4}$", "codes": "code DICO (4 chiffres, 1106)", "word": "concelhos", "units": 308},
+    {"c": "NL", "src": "osm", "geofabrik": "europe/netherlands", "levels": [8], "codeTags": ["ref:gemeentecode", "cbs:code"], "codeRe": "^(GM)?\\d{1,4}$", "codes": "code CBS de la commune (0363)", "word": "gemeenten", "units": 342},
+    {"c": "PL", "src": "osm", "geofabrik": "europe/poland", "levels": [7], "codeTags": ["teryt:terc"], "codeRe": "^\\d{7}$", "codes": "TERYT TERC (7 chiffres, 1465011)", "word": "gminy", "units": 2477},
+    {"c": "CZ", "src": "osm", "geofabrik": "europe/czech-republic", "levels": [8], "codeTags": ["ref"], "codeRe": "^\\d{6}$", "codes": "code de la commune (ČSÚ, 6 chiffres, 554782)", "word": "obce", "units": 6254},
+    {"c": "DK", "src": "osm", "geofabrik": "europe/denmark", "levels": [7], "codeTags": ["ref"], "codeRe": "^\\d{3}$", "codes": "kommunekode (3 chiffres, 101)", "word": "kommuner", "units": 98},
+    {"c": "SE", "src": "osm", "geofabrik": "europe/sweden", "levels": [7], "codeTags": ["ref:scb", "ref"], "codeRe": "^\\d{4}$", "codes": "kommunkod SCB (4 chiffres, 0180)", "word": "kommuner", "units": 290},
+    {"c": "NO", "src": "osm", "geofabrik": "europe/norway", "levels": [7], "codeTags": ["ref"], "codeRe": "^\\d{4}$", "codes": "kommunenummer (4 chiffres, 0301)", "word": "kommuner", "units": 357},
+    {"c": "FI", "src": "osm", "geofabrik": "europe/finland", "levels": [8], "codeTags": ["ref"], "codeRe": "^\\d{3}$", "codes": "kuntanumero (3 chiffres, 091)", "word": "kunnat", "units": 308},
+    {"c": "MA", "src": "osm", "geofabrik": "africa/morocco", "levels": [8], "codeTags": [], "codeRe": "", "codes": "numéro de la limite OpenStreetMap (pas de code officiel ouvert)", "word": "communes", "units": 1538},
+    {"c": "HU", "src": "gb", "gb": "HUN/ADM3", "codes": "identifiant geoBoundaries (pas de code officiel dans la source)", "word": "települések", "units": 3357},
+    {"c": "RO", "src": "gb", "gb": "ROU/ADM2", "codes": "identifiant geoBoundaries (pas de code officiel dans la source)", "word": "comune", "units": 3235},
+    {"c": "GR", "src": "gb", "gb": "GRC/ADM3", "codes": "identifiant geoBoundaries (pas de code officiel dans la source)", "word": "dímoi", "units": 326},
+    {"c": "SK", "src": "gb", "gb": "SVK/ADM3", "codes": "identifiant geoBoundaries (pas de code officiel dans la source)", "word": "obce", "units": 2941},
+    {"c": "HR", "src": "gb", "gb": "HRV/ADM2", "codes": "identifiant geoBoundaries (pas de code officiel dans la source)", "word": "općine", "units": 560},
+    {"c": "SI", "src": "gb", "gb": "SVN/ADM2", "codes": "identifiant geoBoundaries (pas de code officiel dans la source)", "word": "občine", "units": 213},
+    {"c": "BG", "src": "gb", "gb": "BGR/ADM2", "codes": "identifiant geoBoundaries (pas de code officiel dans la source)", "word": "obshtini", "units": 265},
+    {"c": "DZ", "src": "gb", "gb": "DZA/ADM3", "codes": "identifiant geoBoundaries (pas de code officiel dans la source)", "word": "communes", "units": 1540},
+    {"c": "TN", "src": "gb", "gb": "TUN/ADM2", "codes": "identifiant geoBoundaries (pas de code officiel dans la source)", "word": "délégations", "units": 264},
+    {"c": "CA", "src": "gb", "gb": "CAN/ADM3", "codes": "identifiant geoBoundaries (subdivisions de recensement de Statistique Canada)", "word": "municipalités", "units": 5162},
+    {"c": "BR", "src": "gb", "gb": "BRA/ADM2", "codes": "identifiant geoBoundaries (municípios de l'IBGE)", "word": "municípios", "units": 5570},
+    {"c": "AR", "src": "gb", "gb": "ARG/ADM2", "codes": "identifiant geoBoundaries (pas de code officiel dans la source)", "word": "departamentos", "units": 526},
+    {"c": "MX", "src": "gb", "gb": "MEX/ADM2", "codes": "identifiant geoBoundaries (pas de code officiel dans la source)", "word": "municipios", "units": 2457},
+    {"c": "AU", "src": "gb", "gb": "AUS/ADM2", "codes": "identifiant geoBoundaries (Local Government Areas de l'ABS)", "word": "local government areas", "units": 547},
+    {"c": "RU", "src": "gb", "gb": "RUS/ADM2", "codes": "identifiant geoBoundaries (pas de code officiel dans la source)", "word": "raïons", "units": 2328}
+  ],
+  "linkOnly": [
+    {"what": "Communes de toute l'Union européenne et de l'AELE (LAU, Eurostat GISCO)", "why": "Données © EuroGeographics : les conditions de GISCO pour les unités administratives réservent l'usage au non commercial et ne permettent pas de les redistribuer à des tiers ; la page des conditions n'était pas joignable depuis l'atelier pour vérifier une version ouverte. Lien seulement.", "url": "https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units/local-administrative-units"},
+    {"what": "Royaume-Uni (civil parishes) et Irlande (civil parishes, townlands)", "why": "Pas de découpage communal uniforme : les paroisses civiles d'OpenStreetMap ne couvrent qu'une partie du pays. À reprendre (townlands.ie, ODbL ; ONS, Open Government Licence) si on le veut.", "url": "https://www.townlands.ie/"},
+    {"what": "Jeux geoBoundaries sous une licence non ouverte (« Other - Direct Permission », « Other - Humanitarian », licence propre d'un institut)", "why": "Pas une licence ouverte connue : jamais mis dans un pack (le script s'arrête).", "url": "https://www.geoboundaries.org/"}
+  ]
+}
