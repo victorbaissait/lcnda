@@ -70,6 +70,7 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
         const ctx = await browser.newContext({viewport: {width, height: width < 500 ? 844 : 900}, colorScheme: dark ? 'dark' : 'light'});
         await ctx.route(/tile\.openstreetmap|arcgisonline|wmts|tile\./, r => r.abort()); // pas de tuiles pendant l'essai
         const p = await ctx.newPage();
+        await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // la carte de la fiche sans attendre le défilement (app-fiche-lazy.js)
         p.on('pageerror', e => errs.push(e.message));
         await p.goto(base); await p.waitForFunction(() => window.LCNDA_PARTS?.renderMap && window.LCNDA_APP?.state?.csrf && window.LCNDA_CARTE_COULEURS, null, {timeout: 30000});
         if (dark) await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
@@ -245,7 +246,7 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
                 await toMap(q, 6);
                 await q.evaluate(() => { const A = window.LCNDA_APP; A.state.mapZoom = 9; A.state.mapCenter = {lat: 45.3, lon: 2.1}; window.LCNDA_PARTS.drawMap(); }); await sleep(300);
                 const box = await q.evaluate(() => { const r = s => { const e = document.querySelector(s); if (!e || e.hidden) return null; const b = e.getBoundingClientRect(); return {l: b.left, r: b.right, t: b.top, b: b.bottom}; };
-                    return {lg: r('#map-legend'), cap: r('#map-stage > .map-caption'), st: r('#map-stage'), lines: document.querySelectorAll('#map-legend > *').length, rows: document.querySelectorAll('#map-legend .map-legend-row').length}; });
+                    return {lg: r('#map-legend'), cap: r('#map-stage > .map-caption'), st: r('#map-stage'), lines: document.querySelectorAll('#map-legend > .map-legend-head, #map-legend > .map-legend-body > *').length, rows: document.querySelectorAll('#map-legend .map-legend-row').length}; });
                 assert.ok(box.lg && box.cap, 'légende et mention visibles');
                 assert.ok(box.lines >= 6, 'légende de ' + box.lines + ' lignes');
                 const overlap = !(box.lg.b <= box.cap.t || box.cap.b <= box.lg.t || box.lg.r <= box.cap.l || box.cap.r <= box.lg.l);

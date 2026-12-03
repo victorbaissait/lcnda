@@ -232,7 +232,7 @@
         const P = k => (side && /^(bw|bs|bc)$/.test(k) ? `sides.${side}.${({bw: 'w', bs: 's', bc: 'c'})[k]}` : k);
         const shList = () => cur.sh || (cur.shadow === 'on' ? [APP_SH] : null);
         const shMode = () => (shList() ? 'custom' : cur.shadow === 'off' ? 'off' : '');
-        const seg = (k, list, none, val) => `<div class="segmented cadre-seg" role="group" data-cadre-seg="${esc(k)}">${none ? `<button type="button" data-cadre-set="${esc(k)}" data-v="" aria-pressed="${val == null}">${esc(T(none))}</button>` : ''}${list.map(([v, l]) => `<button type="button" data-cadre-set="${esc(k)}" data-v="${esc(v)}" aria-pressed="${String(val) === String(v)}">${esc(T(l))}</button>`).join('')}</div>`;
+        const seg = (k, list, none, val) => window.LCNDA_UI.segmented({tag: 'div', cls: 'cadre-seg', attrs: `data-cadre-seg="${esc(k)}"`, items: [...(none ? [{on: val == null, attrs: `data-cadre-set="${esc(k)}" data-v=""`, html: esc(T(none))}] : []), ...list.map(([v, l]) => ({on: String(val) === String(v), attrs: `data-cadre-set="${esc(k)}" data-v="${esc(v)}"`, html: esc(T(l))}))]});
         /** une ligne à curseur : le titre et « Par défaut » au-dessus ; le curseur et sa case (avec l'unité) dessous */
         const slider = (k, lab, {def = 0, unit = 'px', compact = false, lo, hi, canDefault = true} = {}) => {
             const v = getP(cur, k), on = v !== undefined && v !== null, [l0, h0] = rangeOf(k), min = lo ?? (k === 'bw' && !allowNone ? 1 : l0), max = hi ?? h0;
@@ -259,7 +259,7 @@
                 ${cur.rc ? `${CORNERS.map((l, i) => slider(`rc.${i}`, l, {canDefault: false, compact: true})).join('')}<button type="button" class="link-button cadre-link" data-cadre-corners="off">${esc(T('Tous les coins pareils'))}</button>`
                     : `${slider('br', 'Rondeur des coins', {def: 0})}<button type="button" class="link-button cadre-link" data-cadre-corners="on">${esc(T('Régler chaque coin à part…'))}</button>`}</div>
                 <div class="cadre-grp"><h4>${esc(T('L’ombre'))}</h4>
-                <div class="segmented cadre-seg" role="group" data-cadre-seg="shmode">${[['', 'Par défaut'], ['off', 'Aucune'], ['custom', 'Sur mesure']].map(([v, l]) => `<button type="button" data-cadre-shmode="${v}" aria-pressed="${shMode() === v}">${esc(T(l))}</button>`).join('')}</div>
+                ${window.LCNDA_UI.segmented({tag: 'div', cls: 'cadre-seg', attrs: 'data-cadre-seg="shmode"', items: [['', 'Par défaut'], ['off', 'Aucune'], ['custom', 'Sur mesure']].map(([v, l]) => ({on: shMode() === v, attrs: `data-cadre-shmode="${v}"`, html: esc(T(l))}))})}
                 ${list ? `<div class="cadre-presets" role="group" aria-label="${esc(T('Préréglages'))}">${PRESETS.map(([k, l, v]) => `<button type="button" class="cadre-preset" data-cadre-preset="${k}" title="${esc(T(l))}"><i style="box-shadow:${esc(shadowCss(v))}"></i><small>${esc(T(l))}</small></button>`).join('')}</div>
                     ${list.map((h, i) => shBox(h, i, list.length)).join('')}
                     ${list.length < SH_MAX ? `<button type="button" class="button small secondary cadre-shadd" data-cadre-shadd>${esc(T('＋ Une autre ombre'))}</button>` : ''}` : `<p class="cadre-hint muted">${esc(shMode() === 'off' ? T('Le bloc n’a pas d’ombre.') : T('L’ombre de l’app (ou celle de « Cadres de l’app »).'))}</p>`}</div>
@@ -521,7 +521,7 @@
                 <div class="cadres-app-pv-col">
                     <button type="button" class="button" data-cf-s="button" tabindex="-1">${esc(T('Un bouton'))}</button>
                     <input type="text" data-cf-s="field" value="${esc(T('Un champ'))}" readonly tabindex="-1" aria-label="${esc(T('Un champ'))}">
-                    <div class="segmented" data-cf-s="tab"><button type="button" aria-pressed="true" tabindex="-1">${esc(T('Onglet'))}</button><button type="button" tabindex="-1">${esc(T('Autre'))}</button></div>
+                    ${window.LCNDA_UI.segmented({tag: 'div', attrs: 'data-cf-s="tab"', items: [{on: true, attrs: 'tabindex="-1"', html: esc(T('Onglet'))}, {attrs: 'tabindex="-1"', html: esc(T('Autre'))}]})}
                 </div>
                 <div class="lc-cf-s-dialog" data-cf-s="dialog"><b>${esc(T('Une fenêtre'))}</b><small>${esc(T('Les fenêtres qui s’ouvrent par-dessus.'))}</small></div>
                 <div class="cadres-app-pv-col">

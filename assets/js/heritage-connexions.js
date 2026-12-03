@@ -1378,8 +1378,8 @@
         if (st.tab === 'event') F.push(['n', T('Naissances')], ['m', T('Mariages')], ['d', T('Décès')], ['nosrc', T('Sans source')]);
         if (st.tab === 'act' || st.tab === 'media') F.push(['todo', T('À décrire')]);
         if (inv && ['event', 'act', 'media', 'source', 'note', 'place', 'person'].includes(st.tab)) F.push(['notused', T('Pas encore dans l’enquête')]);
-        const rank = ['event', 'act', 'media'].includes(st.tab) ? `<span class="cx-lab">${esc(T('Ranger par'))}</span><span class="segmented cx-seg" role="group" aria-label="${esc(T('Ranger par'))}">${[['date', T('date')], ['person', T('personne')], ['place', T('lieu')]].map(([k, l]) => `<button type="button" data-cx-rank="${k}" aria-pressed="${st.rank === k}">${esc(l)}</button>`).join('')}</span>` : '';
-        const view = st.tab === 'media' ? `<span class="segmented cx-seg" role="group" aria-label="${esc(T('Affichage'))}">${[['list', '☰ ' + T('liste')], ['grid', '▦ ' + T('grille')]].map(([k, l]) => `<button type="button" data-cx-mview="${k}" aria-pressed="${st.mview === k}">${esc(l)}</button>`).join('')}</span>` : '';
+        const rank = ['event', 'act', 'media'].includes(st.tab) ? `<span class="cx-lab">${esc(T('Ranger par'))}</span>${UI().segmented({cls: 'cx-seg', label: T('Ranger par'), items: [['date', T('date')], ['person', T('personne')], ['place', T('lieu')]].map(([k, l]) => ({on: st.rank === k, attrs: `data-cx-rank="${k}"`, html: esc(l)}))})}` : '';
+        const view = st.tab === 'media' ? UI().segmented({cls: 'cx-seg', label: T('Affichage'), items: [['list', '☰ ' + T('liste')], ['grid', '▦ ' + T('grille')]].map(([k, l]) => ({on: st.mview === k, attrs: `data-cx-mview="${k}"`, html: esc(l)}))}) : '';
         return F.length || rank || view ? `<span class="cx-cf">${F.map(([k, l]) => `<button type="button" class="cx-chip" data-cx-chip="${k}" aria-pressed="${st.filters.has(k)}">${esc(l)}</button>`).join('')}</span><span class="cx-sp"></span><span class="cx-ca">${rank}${view}</span>` : '';
     }
     function applyFilters(st, list) {

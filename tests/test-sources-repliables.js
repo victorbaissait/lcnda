@@ -94,7 +94,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             // fermé : une seule ligne, le titre, « Réf. Acte n° 866 · ↗ », et ❝ ✎ 🗑 toujours là
             const line = await p.evaluate(s => { const b = document.querySelector(s), head = b.querySelector('.src-head'), sum = b.querySelector('.src-sum'); const tops = [...head.children].filter(c => getComputedStyle(c).display !== 'none').map(c => c.getBoundingClientRect()); return {sum: sum && getComputedStyle(sum).display !== 'none' ? sum.textContent : '', h: Math.round(head.getBoundingClientRect().height), cite: !!b.querySelector('[data-cite-source]'), edit: !!b.querySelector('[data-edit-source]'), del: !!b.querySelector('[data-delete-source]'), title: b.querySelector('h4 a')?.textContent, rows: new Set(tops.map(r => Math.round(r.top + r.height / 2) >> 3)).size, link: b.querySelector('.src-sum a')?.getAttribute('href')}; }, sel);
             assert.strictEqual(line.sum, 'Réf. Acte n° 866 · ↗'); assert.strictEqual(line.link, 'https://deces.matchid.io/id/abc');
-            assert.ok(line.cite && line.edit && line.del, JSON.stringify(line)); assert.strictEqual(line.title, 'Fichier des personnes décédées (INSEE)');
+            assert.ok(line.cite && line.edit && line.del, JSON.stringify(line)); assert.strictEqual(line.title, '↗ Fichier des personnes décédées (INSEE)'); // lien vers le site : UI.extLink (« ↗ Nom »)
             assert.ok(line.h <= 40, 'une seule ligne : ' + line.h);
             // clic sur un lien ou un bouton de la ligne : ne replie pas
             await p.evaluate(s => { const a = document.querySelector(`${s} h4 a`); a.addEventListener('click', e => e.preventDefault(), {once: true}); a.click(); }, sel);

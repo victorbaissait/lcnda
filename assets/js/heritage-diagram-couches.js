@@ -313,7 +313,7 @@
             }
             if (b.matches('[data-lay-add="saved"]')) {
                 const box = host.querySelector('[data-lay-pick]'); if (!box) return;
-                box.innerHTML = `<p class="muted">${esc(i18n('Chargement de tes cartes…'))}</p>`;
+                box.innerHTML = window.LCNDA_UI?.spinner ? window.LCNDA_UI.spinner(i18n('Chargement de tes cartes…')) : `<p class="muted">${esc(i18n('Chargement de tes cartes…'))}</p>`;
                 const ds = await mapDiagrams();
                 box.innerHTML = ds.length ? `<div class="h-lay-pick"><label>${esc(i18n('Une de mes cartes (une copie devient la couche)'))}<select data-lay-saved>${ds.map(d => `<option value="${d.id}">${esc(DR.KINDS[d.kind]?.icon || '')} ${esc(d.name)}</option>`).join('')}</select></label><div><button type="button" class="button small" data-lay-take>${esc(i18n('Ajouter cette carte'))}</button><button type="button" class="button small secondary" data-lay-pickx>${esc(i18n('Annuler'))}</button></div></div>`
                     : `<p class="muted">${esc(i18n('Tu n’as pas encore de carte enregistrée qui puisse être une couche.'))}</p>`;

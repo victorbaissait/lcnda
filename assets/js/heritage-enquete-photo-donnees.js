@@ -207,7 +207,7 @@
         const fams = (GUIDE_FAMS[key] || []).filter(k => famOf(k)); if (!fams.length || !dg) return;
         const host = dg.querySelector('.ep-guide')?.parentElement || dg.querySelector('form, .h-modal-body') || dg;
         const box = document.createElement('section'); box.className = 'epd'; box.dataset.epdGuide = key; box.dataset.epdFams = fams.join(',');
-        box.innerHTML = `<p class="muted">${esc(T('Chargement…'))}</p>`;
+        box.innerHTML = UI().spinner ? UI().spinner(T('Chargement…')) : `<p class="muted">${esc(T('Chargement…'))}</p>`;
         const list = host.querySelector('.ep-guide'); if (list) list.insertAdjacentElement('afterend', box); else host.appendChild(box);
         bindSection(box, api, () => dg.close?.());
         const ctx = {api, period: guidePeriod(key)}; box._epdCtx = ctx;

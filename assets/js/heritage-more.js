@@ -1362,7 +1362,7 @@
                     const m = e.target.closest('[data-vl-move]');
                     if (m) { if (move(m.dataset.vlMove, Number(m.dataset.dir))) repaint(`[data-vl-move="${CSS.escape(m.dataset.vlMove)}"][data-dir="${m.dataset.dir}"]`); return; }
                     const g = e.target.closest('[data-vl-grp]'); if (g) { grp = g.dataset.vlGrp; repaint(`[data-vl-grp="${CSS.escape(grp)}"]`); return; }
-                    if (e.target.closest('[data-vl-reset]')) { push(); l = {...l, order: l.defs.map(x => x.id), hidden: l.defs.filter(x => !x.shown).map(x => x.id), width: {}}; save(); repaint('[data-vl-undo]'); A().undoToast?.(i18n('Fiche remise dans l’ordre d’origine'), {undo: () => { if (d.open) box.querySelector('[data-vl-undo]')?.click(); }}); return; }
+                    if (e.target.closest('[data-vl-reset]')) { push(); l = {...l, order: l.defs.map(x => x.id), hidden: l.defs.filter(x => !x.shown).map(x => x.id), width: {}}; save(); repaint('[data-vl-undo]'); /* la fenêtre a son « ↶ Annuler » juste à côté : pas de message par-dessus, qui le cachait */ return; }
                     if (e.target.closest('[data-vl-undo]')) { const s = undo.pop(); if (s) { const o = JSON.parse(s); l = {...l, ...o}; save(); repaint(undo.length ? '[data-vl-undo]' : '[data-vl-reset]'); } }
                 });
                 box.addEventListener('keydown', e => {

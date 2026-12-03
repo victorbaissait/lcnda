@@ -295,7 +295,7 @@
             help: 'Pour les prix (mercuriales) : le trait monte ou descend avec le prix et ne change de sens que si le prix revient d’au moins le seuil. Il devient épais quand le prix passe au-dessus de l’ancien sommet, fin quand il passe sous l’ancien creux. Le temps ne compte pas : seulement les tournants.',
             grids: PRICE_GRIDS,
             options: [C('revMode', 'Seuil pour tourner', 'select', {choices: [['pct', 'En % du prix'], ['abs', 'Dans l’unité du prix']], def: 'pct'}),
-                C('revPct', 'Seuil (%)', 'range', {unit: '%', min: .5, max: 50, step: .5, def: 4, when: s => s.o?.revMode !== 'abs'}), C('revAbs', 'Seuil (unité du prix)', 'number', {def: 1, min: 0, when: s => s.o?.revMode === 'abs'}),
+                C('revPct', 'Seuil', 'range', {unit: '%', min: .5, max: 50, step: .5, def: 4, when: s => s.o?.revMode !== 'abs'}), C('revAbs', 'Seuil (unité du prix)', 'number', {def: 1, min: 0, when: s => s.o?.revMode === 'abs'}),
                 C('price', 'Prix suivi', 'select', {choices: [['close', 'La clôture'], ['mid', 'Le milieu (plus bas + plus haut) ÷ 2']], def: 'close'}),
                 C('thickColor', 'Couleur du trait épais', 'color', {def: '#2e7d32'}), C('thinColor', 'Couleur du trait fin', 'color', {def: '#c62828'}),
                 C('thickW', 'Épaisseur du trait épais', 'range', {min: 1, max: 14, step: .5, def: 4}), C('thinW', 'Épaisseur du trait fin', 'range', {min: .4, max: 8, step: .2, def: 1.4}),

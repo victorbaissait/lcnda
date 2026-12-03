@@ -371,7 +371,7 @@
         }
         const redrawAll = () => { drawPack(); drawFilters(); drawGrid(); drawDetail(); };
         dg._epgReload = () => load(k).then(d => { data = d; st.pick = st.pickId ? data.rows.find(r => r.id === st.pickId) || null : null; st.pickId = ''; redrawAll(); if (st.pick) $('[data-epg-detail]')?.scrollIntoView?.({block: 'nearest'}); }).catch(e => toast(e.message, 'error'));
-        $('[data-epg-grid]').innerHTML = `<p class="muted">${esc(T('Chargement…'))}</p>`;
+        $('[data-epg-grid]').innerHTML = window.LCNDA_UI?.spinner ? window.LCNDA_UI.spinner(T('Chargement…')) : `<p class="muted">${esc(T('Chargement…'))}</p>`;
         dg._epgReload();
 
         async function compare() {
