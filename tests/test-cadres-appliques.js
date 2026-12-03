@@ -213,9 +213,11 @@ const SCOPE_FR = {here: 'Seulement ici', type: 'Ce bloc partout', page: 'Toute l
         const cat = await p.evaluate(() => window.LCNDA_EXT.shortcuts.catalog().map(x => x.target).filter(x => /^(module|list|maint|graph|stat):/.test(x)));
         const targets = [...new Set(cat), 'fiche:personne', 'fiche:dossier'];
         const all = {pages: 0, frames: 0, checked: 0, none: [], failed: []}, bad = [];
+        const t0 = Date.now(); let i = 0;
         for (const tg of targets) {
+            if (++i % 50 === 0) console.log(`  … ${i} / ${targets.length} (${Math.round((Date.now() - t0) / 1000)} s, ${bad.length} en défaut)`);
             try {
-                const r = await once(tg, [['tout', FULL]], SCOPES);
+                const r = await Promise.race([once(tg, [['tout', FULL]], SCOPES), sleep(45000).then(() => { throw new Error('trop long (45 s)'); })]);
                 if (!r) continue;
                 if (!r.frames) { all.none.push(tg); continue; }
                 all.pages++; all.frames += r.frames; all.checked += r.checked;
