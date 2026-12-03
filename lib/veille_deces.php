@@ -121,7 +121,7 @@ function vd_run(PDO $pdo, bool $full = false): array
         [$bn] = succ_p2_birth_name($pdo, $pid, (string) $p['last']);
         $names = array_values(array_unique(array_filter([trim($bn), trim((string) $p['last'])])));
         $place = [];
-        if (($p['birth']['event_id'] ?? 0)) { $placeQ->execute([(int) $p['birth']['event_id']]); $place = $placeQ->fetch(PDO::FETCH_ASSOC) ?: []; }
+        if (($p['birth']['event_id'] ?? 0)) { $placeQ->execute([(int) $p['birth']['event_id']]); $place = $placeQ->fetch(PDO::FETCH_ASSOC) ?: []; $placeQ->closeCursor(); } // lecture refermée : sinon l'ajout d'une piste, plus bas, part d'une lecture restée ouverte et échoue tout de suite en « database is locked » quand une autre requête a écrit entre-temps
         $seen = [];
         foreach ($names as $name) {
             foreach (vd_rows($pdo, $name, $by, $after) as $row) {

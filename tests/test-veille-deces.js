@@ -84,6 +84,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
     try {
         const ctx = await browser.newContext({viewport: {width: 1440, height: 900}});
         const p = await ctx.newPage();
+        await p.addInitScript(() => { try { localStorage.setItem('genealogie-veille-deces', '0'); } catch (_) {} }); // la comparaison automatique de l'écran (4 s après l'ouverture) ne passe pas avant les vd_auto de la partie 1 ; « allumée par défaut » est vérifié plus bas (clé retirée)
         p.on('pageerror', e => errs.push(e.message));
         await p.goto(base); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP?.defaultMaintenanceTabs, null, {timeout: 30000});
         const api = (a, qq = {}) => p.evaluate(([y, z]) => window.LCNDA_APP.api(y, z).catch(e => ({error: e.message})), [a, qq]);

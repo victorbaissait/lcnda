@@ -120,6 +120,15 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
     const closeAll = () => p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
     const animalEditorOpen = () => p.evaluate(() => !!document.querySelector('dialog[open] .h-pet-editor'));
     const parentsOf = async id => p.evaluate(async i => { const d = await window.LCNDA_APP.api('person', { id: i }); return (d.parents || []).map(x => ({ id: Number(x.id), name: [x.first_name, x.last_name].join(' ').trim(), kind: x.kind || '' })); }, id);
+    /** l'onglet Animaux : par défaut, le sous-onglet « 🐾 Animaux » de Personnes (state.personTab) ; si l'onglet « Animaux » du menu
+     *  est montré, l'onglet lui-même (state.peopleScope). Les deux laissaient l'app en « mode animal » pour la suite. */
+    const goAnimals = async () => {
+        await p.evaluate(() => window.LCNDA_APP.setModule('personnes'));
+        await p.waitForFunction(() => document.querySelector('[data-person-tab]') || document.querySelector('.main-nav [data-module="animaux"]'), null, { timeout: 45000 });
+        const sub = await p.evaluate(() => { const b = document.querySelector('[data-person-tab="animals"]'); if (b) { b.click(); return true; } window.LCNDA_APP.setModule('animaux'); return false; });
+        await p.waitForFunction(() => (window.LCNDA_APP.state.personTab === 'animals' || window.LCNDA_APP.state.peopleScope === 'animals') && document.getElementById('new-person'), null, { timeout: 45000 });
+        return sub ? 'personTab' : 'peopleScope';
+    };
     /** la fenêtre Identité d'une fiche, ouverte par son bouton ✎ : ce qu'on y voit */
     const identity = async id => {
         await openPerson(id);
@@ -181,8 +190,7 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
         });
 
         await t('« ＋ Nouvel animal » de l’onglet Animaux regardé puis refermé ; parent créé par « ＋ Créer la fiche » de la fenêtre « Ajouter un parent » ; Identité', async () => {
-            await p.evaluate(() => window.LCNDA_APP.setModule('animaux'));
-            await p.waitForFunction(() => window.LCNDA_APP.state.peopleScope === 'animals' && document.getElementById('new-person'), null, { timeout: 45000 });
+            await goAnimals();
             await p.click('#new-person');
             await p.waitForFunction(() => document.querySelector('dialog[open] .h-pet-editor'), null, { timeout: 30000 });
             await closeAll();
@@ -234,11 +242,10 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
         });
 
         await t('après l’onglet Animaux : « ＋ Créer la fiche » d’un menu de personnes ouvre une fiche de PERSONNE (pas le formulaire d’un animal), et elle est choisie', async () => {
-            await p.evaluate(() => window.LCNDA_APP.setModule('animaux'));
-            await p.waitForFunction(() => window.LCNDA_APP.state.peopleScope === 'animals', null, { timeout: 45000 });
+            await goAnimals();
             await p.evaluate(() => window.LCNDA_APP.setModule('graphiques')); // un autre écran : l'état « Animaux » reste en mémoire
             await p.waitForFunction(() => window.LCNDA_APP.state.module === 'graphiques', null, { timeout: 45000 });
-            assert.equal(await p.evaluate(() => window.LCNDA_APP.state.peopleScope), 'animals', 'préparation : l’état « Animaux » est resté');
+            assert.ok(await p.evaluate(() => window.LCNDA_APP.state.personTab === 'animals' || window.LCNDA_APP.state.peopleScope === 'animals'), 'préparation : l’état « Animaux » est resté');
             await p.evaluate(() => {
                 const d = document.createElement('dialog'); d.id = 'essai-pk'; d.className = 'modal';
                 d.innerHTML = `<form method="dialog">${window.LCNDA_PICKER.pickerField({ name: 'essai_person', kind: 'person' })}</form>`;
@@ -263,8 +270,7 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
         });
 
         await t('après l’onglet Animaux : « 👤 Nouvelle personne » (barre, ⌘K « Ajouter une personne ») ouvre une fiche de personne', async () => {
-            await p.evaluate(() => window.LCNDA_APP.setModule('animaux'));
-            await p.waitForFunction(() => window.LCNDA_APP.state.peopleScope === 'animals', null, { timeout: 45000 });
+            await goAnimals();
             await p.evaluate(() => window.LCNDA_APP.openNewPersonDialog({ kind: 'human' }));
             await sleep(300);
             assert.equal(await animalEditorOpen(), false);

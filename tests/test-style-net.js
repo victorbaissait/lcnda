@@ -113,9 +113,9 @@ if (require.main === module) (async () => {
 
         for (const dark of [false, true]) {
             const tag = dark ? 'sombre' : 'clair';
-            let p = await fresh({width: 1440, dark});
-            onClosed = async () => { p = await fresh({width: 1440, dark}); };
-            const open = async fn => { await p.keyboard.press('Escape').catch(() => {}); await closeDialogs(p); await p.evaluate(fn, ID); await settle(p); };
+            let p = null; // ouverte au premier essai (un navigateur qui se ferme : on en rouvre un)
+            onClosed = async () => { await p?.context().close().catch(() => {}); p = await fresh({width: 1440, dark}); };
+            const open = async fn => { if (!p || p.isClosed()) p = await fresh({width: 1440, dark}); await p.keyboard.press('Escape').catch(() => {}); await closeDialogs(p); await p.evaluate(fn, ID); await settle(p); };
             // les grands écrans (en sombre : quelques-uns, le reste est le même dessin)
             const mods = dark ? ['dashboard', 'graphiques', 'listes', 'maintenance'] : ['dashboard', 'personnes', 'animaux', 'suivi', 'documents', 'catalogue', 'successoral', 'graphiques', 'diagrammes', 'carte', 'listes', 'donnees', 'chronologie', 'recherche', 'enquetes', 'fiches', 'paniers', 'adn', 'comparaison', 'tresors', 'maintenance'];
             for (const m of mods) {
@@ -161,7 +161,7 @@ if (require.main === module) (async () => {
                     return;
                 }
             });
-            await p.context().close().catch(() => {});
+            await p?.context().close().catch(() => {});
         }
 
         // les choix de style restent les leurs
