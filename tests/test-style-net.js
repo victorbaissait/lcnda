@@ -11,7 +11,8 @@
  * pas fait échouer l'essai, avec l'écran, l'élément et la règle CSS qui le donne.
  * Les choix de style restent les leurs : 🎨 Designs au choix (A1 « doux », coins 10 px) arrondit la fiche, la colonne de
  * gauche à 12 px arrondit ses cartes, et le tableau de bord reste carré.
- *   node tests/test-style-net.js            (NET_ONLY=dashboard,succ-dossier pour quelques écrans ; NET_REPORT=fichier)
+ *   node tests/test-style-net.js            (NET_ONLY=dashboard,succ-dossier pour quelques écrans ; NET_REPORT=fichier ;
+ *                                            NET_SHOTS=dossier pour une capture de chaque écran)
  * Familles fictives MAZAUD, LACOMBE, DURAND (la base de test-rien-de-colle.js). */
 'use strict';
 const assert = require('assert');
@@ -94,6 +95,7 @@ if (require.main === module) (async () => {
     const fresh = async opts => { for (let k = 0; ; k++) { try { await S.revive(); if (!browser.isConnected()) browser = await PW.chromium.launch(); return await newPage(browser, base, opts); } catch (e) { if (k >= 4) throw e; await new Promise(r => setTimeout(r, 1500)); await browser.close().catch(() => {}); browser = await PW.chromium.launch(); await S.revive(true); } } };
     const only = process.env.NET_ONLY ? process.env.NET_ONLY.split(',') : null;
     const check = async (p, screen, root) => {
+        if (process.env.NET_SHOTS) await p.screenshot({path: `${process.env.NET_SHOTS}/${screen.replace(/[^\w-]+/g, '-')}.png`}).catch(() => {});
         const found = await p.evaluate(detectNet, {root});
         const bad = found.filter(f => !whyWhite(f)).map(f => fmt(screen, f));
         report.push(...bad);

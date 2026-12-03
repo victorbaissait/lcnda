@@ -107,6 +107,7 @@ const INIT = () => {
                 await harvest(p);
                 return p;
             } catch (e) {
+                if (process.env.DUP_VERBOSE) console.log(`  (page non prête, essai ${k + 1} : ${String(e && e.message || e).split('\n')[0].slice(0, 140)})`);
                 if (k >= 20) throw e; await new Promise(r => setTimeout(r, 1000 + 300 * k));
                 // le navigateur fermé (par un autre essai lancé en parallèle) ou qui ne répond plus : on en relance un
                 if (!browser.isConnected() || k % 2 === 1) browser = await launch();
