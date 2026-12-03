@@ -43,6 +43,11 @@ const t = async (name, fn) => {
         }
     }
 };
+/** Le navigateur, lancé sous un autre nom (lien) : un « pkill chrome » d'un autre essai ne le ferme pas. */
+const launchBrowser = async () => {
+    let exe = ''; try { const pw = path.resolve(path.dirname(chromium.executablePath()), '..', '..'); const hs = fs.readdirSync(pw).filter(d => d.startsWith('chromium_headless_shell-')).sort().pop(); const real = path.join(pw, hs, 'chrome-headless-shell-linux64', 'chrome-headless-shell'); if (!fs.existsSync(real)) throw new Error('pas de chrome-headless-shell'); exe = path.join(os.tmpdir(), 'lcnda-essai-nav-' + process.pid); if (!fs.existsSync(exe)) fs.symlinkSync(real, exe); } catch (_) { exe = ''; }
+    try { return exe ? await chromium.launch({ executablePath: exe }) : await chromium.launch(); } catch (_) { return chromium.launch(); }
+};
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const DIRT = '987654';
 
@@ -79,11 +84,11 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
     await startServer();
     const sql = q => { const r = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', `require 'lib/bootstrap.php'; echo json_encode(db()->query(${JSON.stringify(q)})->fetchAll(PDO::FETCH_ASSOC));`], { cwd: root, encoding: 'utf8', env }); return JSON.parse(r.stdout || '[]'); };
 
-    let browser = await chromium.launch();
+    let browser = await launchBrowser();
     let p = null;
     const errs = [];
     const boot = async () => {
-        if (!browser.isConnected()) browser = await chromium.launch();
+        if (!browser.isConnected()) browser = await launchBrowser();
         if (p) await p.context().close().catch(() => {});
         const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
         await ctx.route(u => !u.href.startsWith(base), r => r.abort());
@@ -99,7 +104,7 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
             try {
                 if (proc.exitCode === null && !proc.signalCode) { try { process.kill(-proc.pid, 'SIGKILL'); } catch (_) { proc.kill('SIGKILL'); } } // un serveur dont le navigateur a été tué garde des requêtes pendantes : on le relance aussi
                 await startServer();
-                await browser.close().catch(() => {}); browser = await chromium.launch(); p = null; // un navigateur à moitié tué (ses pages ne répondent plus) : un neuf
+                await browser.close().catch(() => {}); browser = await launchBrowser(); p = null; // un navigateur à moitié tué (ses pages ne répondent plus) : un neuf
                 await boot();
                 return;
             } catch (e) { if (k > 8 || !infra(e)) throw e; await sleep(1500); } // tué encore pendant la relance : on recommence

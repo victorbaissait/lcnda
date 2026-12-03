@@ -30,7 +30,7 @@
 
     /* ═════════ les cotes connues : reconnues dans le texte, quelle que soit leur écriture ═════════ */
     let knownP = null, knownAt = 0;
-    function known() { if (!knownP || Date.now() - knownAt > 60000) { knownAt = Date.now(); knownP = get('cotes_known').then(r => r.known || {}).catch(() => ({})); } return knownP; }
+    function known() { if (!window.GENEALOGY_READY) return Promise.resolve({}); /* écran d'installation : pas encore de base à lire */ if (!knownP || Date.now() - knownAt > 60000) { knownAt = Date.now(); knownP = get('cotes_known').then(r => r.known || {}).catch(() => ({})); } return knownP; }
     const forget = () => { knownP = null; };
     const flex = k => [...k].map(c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s.\\-/]*');
     /** dans root, les écritures d'une cote connue qui ne sont pas encore des 🏷 deviennent des 🏷 (le texte reste le même) */

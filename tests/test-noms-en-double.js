@@ -79,10 +79,10 @@ const INIT = () => {
     /* ── ce qui est trouvé (toutes pages confondues) ── */
     const hits = new Map(); const newIds = new Map(); let screens = 0, windows = 0;
     const harvest = async p => {
-        const r = await p.evaluate(() => { const h = window.__dupHits.splice(0); const ids = window.__dupIds(); return {h, ids}; }).catch(() => null);
+        const r = await Promise.race([p.evaluate(() => { const h = window.__dupHits.splice(0); const ids = window.__dupIds(); return {h, ids}; }).catch(() => null), new Promise(res => setTimeout(() => res(null), 15000))]);
         if (!r) return;
         for (const h of r.h) { const k = h.sel + '|' + (h.pile[0] || '?').replace(/:\d+$/, ''); if (!hits.has(k)) hits.set(k, h); }
-        for (const id of r.ids) if (!p.baseIds.has(id) && !newIds.has(id)) newIds.set(id, await p.evaluate(() => window.__dupCtx).catch(() => '?'));
+        for (const id of r.ids) if (!p.baseIds.has(id) && !newIds.has(id)) newIds.set(id, await Promise.race([p.evaluate(() => window.__dupCtx).catch(() => '?'), new Promise(res => setTimeout(() => res('?'), 5000))]));
     };
     const dump = () => fs.writeFileSync(process.env.DUP_REPORT, JSON.stringify({screens, windows, hits: [...hits.entries()].map(([k, h]) => ({k, ...h})), ids: [...newIds].map(([id, ctx]) => ({id, ctx}))}, null, 1));
     const setCtx = (p, c) => p.evaluate(c => { window.__dupCtx = c; }, c).catch(() => {});
@@ -122,7 +122,8 @@ const INIT = () => {
             while (next < tasks.length) {
                 const task = tasks[next++]; const t1 = Date.now();
                 for (let k = 0; k < 3; k++) {
-                    try { await fn(p, task); await harvest(p); break; }
+                    // une page qui ne répond plus (un evaluate sans fin) : abandonnée au bout de 2 minutes, on repart d'une page neuve
+                    try { let tm; await Promise.race([fn(p, task), new Promise((_, no) => { tm = setTimeout(() => no(new Error('Target closed : plus de réponse en 120000ms')), 120000); })]).finally(() => clearTimeout(tm)); await harvest(p); break; }
                     catch (e) { await harvest(p).catch(() => {}); if (!closedErr(e)) { console.log(`  ! ${JSON.stringify(task).slice(0, 80)} : ${String(e.message).split('\n')[0]}`); break; } await p.context().close().catch(() => {}); p = await page(); }
                 }
                 if (process.env.DUP_REPORT) dump();

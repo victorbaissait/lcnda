@@ -63,7 +63,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/audit-enquetes.css?v=7">
     <link rel="stylesheet" href="assets/css/enquetes-six.css?v=1"><!-- 🕵️ Enquêtes : grille 3 × 2, 📷 Enquête photo, 📌 Pistes -->
     <link rel="stylesheet" href="assets/css/enquete-perso.css?v=9"><!-- 🧩 page d’une enquête à la carte -->
-    <link rel="stylesheet" href="assets/css/audit-cartes.css?v=6">
+    <link rel="stylesheet" href="assets/css/audit-cartes.css?v=8">
     <link rel="stylesheet" href="assets/css/audit-personnes.css?v=7">
     <link rel="stylesheet" href="assets/css/audit-dashboard.css?v=4">
     <link rel="stylesheet" href="assets/css/audit-options.css?v=4">
@@ -1298,13 +1298,13 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-jeu.js?v=22" defer></script>
 <script src="assets/js/app-chronologie.js?v=19" defer></script>
 <script src="assets/js/app-comparaison.js?v=13" defer></script>
-<script src="assets/js/app-carte-couleurs.js?v=4" defer></script><!-- 🎨 couleurs et formes des sortes sur toutes les cartes (Réglages → Cartes et fonds de carte) -->
-<script src="assets/js/app-carte.js?v=24" defer></script>
+<script src="assets/js/app-carte-couleurs.js?v=6" defer></script><!-- 🎨 couleurs et formes des sortes sur toutes les cartes (Réglages → Cartes et fonds de carte) -->
+<script src="assets/js/app-carte.js?v=25" defer></script>
 <script src="assets/js/app-tableau-de-bord.js?v=33" defer></script>
 <script src="assets/js/app-enquetes.js?v=29" defer></script>
 <script src="assets/js/app-enquetes-six.js?v=1" defer></script><!-- 🕵️ Enquêtes : 📷 Enquête photo et 📌 Pistes (grille 3 × 2) -->
 <script src="assets/js/heritage-enquete-perso.js?v=11" defer></script><!-- 🧩 page d’une enquête à la carte : blocs, cadres à soi, documents, cotes, états et champs des pistes, frise / carte / tableau, modèles -->
-<script src="assets/js/heritage-cotes.js?v=3" defer></script><!-- 🏷 cotes d’archives : fiche d’une cote (reconnue partout), menu 🧺 📎, liste « 🏷 Cotes » (lib/cotes.php) -->
+<script src="assets/js/heritage-cotes.js?v=4" defer></script><!-- 🏷 cotes d’archives : fiche d’une cote (reconnue partout), menu 🧺 📎, liste « 🏷 Cotes » (lib/cotes.php) -->
 
 <script src="assets/js/app-chrono-recherche.js?v=1" defer></script>
 <script src="assets/js/app-harmony.js?v=10" defer></script>
@@ -1866,7 +1866,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-enquete-photo-guides.js?v=1" defer></script>
 <script src="assets/js/heritage-enquete-photo-galeries.js?v=13" defer></script><!-- 🖼 galeries d'images des guides (drapeaux livrés, le reste en packs tv-* à la demande) -->
 <script src="assets/js/heritage-enquete-photo-voir.js?v=1" defer></script><!-- 👁 Ce que je vois : couleurs, détails, ressemblance avec un morceau entouré (galeries et grilles des guides) -->
-<script src="assets/js/heritage-enquete-photo.js?v=6" defer></script>
+<script src="assets/js/heritage-enquete-photo.js?v=7" defer></script>
 <script src="assets/js/heritage-enquete-photo-aides.js?v=4" defer></script>
 <script src="assets/js/heritage-enquete-photo-plus.js?v=1" defer></script>
 <script src="assets/js/heritage-enquete-photo-suite.js?v=2" defer></script>

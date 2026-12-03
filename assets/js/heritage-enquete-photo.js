@@ -1004,7 +1004,7 @@
         });
     }
     const mo = new MutationObserver(() => { clearTimeout(pillT); pillT = setTimeout(() => { if (counts && Object.keys(counts.by).length) decorateAll(); lightboxButton(); const ws = document.getElementById('workspace'); if (ws) decorate(ws); }, 180); });
-    const boot = () => { mo.observe(document.body, {childList: true, subtree: true}); lightboxButton(); setTimeout(() => loadCounts().then(decorateAll), 1500); };
+    const boot = () => { mo.observe(document.body, {childList: true, subtree: true}); lightboxButton(); if (window.GENEALOGY_READY) setTimeout(() => loadCounts().then(decorateAll), 1500); }; // écran d'installation : pas encore de base à lire
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, {once: true}); else boot();
 
     ext.enquetePhoto = {open, create, forMedia, decorate, decorateAll, loadCounts, get current() { return tool; }, prefs, setPrefs, KEY, _get: get, _post: post};

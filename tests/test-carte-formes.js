@@ -218,7 +218,54 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
             assert.strictEqual(await p.$eval('[data-kc-shape="deaths"]', s => s.value), 'diamond', 'le menu montre le losange');
         });
 
+        /** la largeur mesurée d'un point seul (sans nombre) de cette sorte sur la Carte */
+        const width = (q, k) => q.$$eval(`#map-overlay .map-marker[data-kc="${k}"]:not(.has-count)`, els => els.map(e => e.getBoundingClientRect().width)[0] || 0);
+        let base = {};
+        await t('📏 taille des formes : 200 % double la largeur ; une sorte à part ne touche qu’elle ; gardée après rechargement', async () => {
+            await p.mouse.move(1, 1);
+            await toMap(p); base = {births: await width(p, 'births'), deaths: await width(p, 'deaths')};
+            assert.ok(base.births > 10 && base.deaths > 10, JSON.stringify(base));
+            await toSettings(p);
+            assert.ok(await p.$('[data-kc-size=""]'), 'curseur « Taille des formes »');
+            assert.match(await p.textContent('[data-kc-panel] .kc-size'), /Taille des formes[\s\S]*Régler chaque sorte à part/);
+            await p.fill('[data-kc-size-num=""]', '200'); await p.dispatchEvent('[data-kc-size-num=""]', 'change'); await sleep(200);
+            assert.strictEqual(await p.evaluate(() => window.LCNDA_CARTE_COULEURS.read().size), 200);
+            // en px : 100 % = 22 px
+            await p.selectOption('[data-kc-size-unit]', 'px'); await sleep(150);
+            assert.strictEqual(await p.$eval('[data-kc-size-num=""]', i => i.value), '44', '200 % = 44 px');
+            await p.selectOption('[data-kc-size-unit]', ''); await sleep(150);
+            await p.click('[data-kc-size-split="on"]'); await sleep(150);
+            await p.fill('[data-kc-size-num="births"]', '100'); await p.dispatchEvent('[data-kc-size-num="births"]', 'change'); await sleep(200);
+            assert.deepStrictEqual(await p.evaluate(() => window.LCNDA_CARTE_COULEURS.read().sizes), {births: 100});
+            await shot(p, 'taille-formes.png', '[data-kc-panel] .kc-size');
+            const check = async label => {
+                await toMap(p); await p.mouse.move(1, 1);
+                const d = await width(p, 'deaths'), b = await width(p, 'births');
+                assert.ok(Math.abs(d / base.deaths - 2) < 0.06, `${label} : décès × ${(d / base.deaths).toFixed(2)}`);
+                assert.ok(Math.abs(b / base.births - 1) < 0.06, `${label} : naissances × ${(b / base.births).toFixed(2)} (réglées à part à 100 %)`);
+            };
+            await check('Carte');
+            await shot(p, 'carte-taille-200.png', '#map-stage');
+            // l'export suit la taille : le point des décès est dessiné deux fois plus grand (sa couleur à 1,6 × l'ancien rayon)
+            const px = await p.evaluate(async () => {
+                const A = window.LCNDA_APP; A.state.mapZoom = 12; A.state.mapCenter = {lat: 45.55, lon: 2.31}; window.LCNDA_PARTS.drawMap(); await new Promise(r => setTimeout(r, 250));
+                const c = await window.LCNDA_PARTS.mapCanvas(1), st = document.querySelector('#map-stage').getBoundingClientRect(), el = document.querySelector('#map-overlay .map-marker[data-kc="deaths"]:not(.has-count)'), r = el.getBoundingClientRect();
+                const d = c.getContext('2d').getImageData(Math.round(r.left - st.left + r.width / 2), Math.round(r.top - st.top + r.height / 2 + r.height * 0.3), 1, 1).data;
+                return {rgb: `rgb(${d[0]}, ${d[1]}, ${d[2]})`, want: window.LCNDA_CARTE_COULEURS.color('deaths')};
+            });
+            assert.strictEqual(px.rgb, rgb(px.want), 'export à la taille réglée');
+            // carte d'une fiche : le point grandit aussi
+            await p.evaluate(async id => { const A = window.LCNDA_APP; A.state.currentPersonId = id; await A.setModule('personnes'); await A.selectPerson(id); }, ID.jean);
+            await p.waitForSelector('.person-map-point[data-kc="deaths"]', {timeout: 15000});
+            assert.strictEqual(await p.$eval('.person-map-point[data-kc="deaths"] > .kc-pm-size', g => g.getAttribute('transform')), 'scale(2)');
+            assert.strictEqual(await p.$('.person-map-point[data-kc="births"] > .kc-pm-size'), null, 'naissances à 100 %');
+            await p.reload(); await ready(p);
+            await check('rechargé');
+            // les regroupements suivent, sans descendre sous 80 %
+            assert.strictEqual(await p.evaluate(() => { const K = window.LCNDA_CARTE_COULEURS; K.setSize('', 50); const a = K.clusterK(); K.setSize('', 200); return a; }), 0.8);
+        });
         await t('« Noir et blanc + formes », la case « Formes différentes par sorte » et « ↺ Remettre comme au départ »', async () => {
+            await toSettings(p);
             await p.evaluate(() => window.LCNDA_CARTE_COULEURS.applyPreset('nb'));
             assert.strictEqual(await p.evaluate(() => window.LCNDA_CARTE_COULEURS.shapeOf('births')), 'lib:' + libKey, 'la forme choisie reste avec la palette');
             await p.uncheck('[data-kc-shapes]'); await sleep(150);
@@ -228,6 +275,12 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
             await p.click('[data-kc-reset]'); await sleep(200);
             assert.deepStrictEqual(await p.evaluate(() => window.LCNDA_CARTE_COULEURS.read()), KC.clean({}), 'formes remises aussi');
             assert.strictEqual(await p.evaluate(() => localStorage.getItem('genealogie-carte-couleurs')), null);
+            // la taille aussi
+            await toMap(p); await p.mouse.move(1, 1);
+            await p.evaluate(() => window.LCNDA_CARTE_COULEURS.setShapes(true)); await sleep(200); await p.mouse.move(1, 1); // une forme (même boîte que pour la mesure de départ)
+            if (base.deaths) assert.ok(Math.abs(await width(p, 'deaths') / base.deaths - 1) < 0.06, 'taille de départ après « Remettre comme au départ »');
+            await p.evaluate(() => window.LCNDA_CARTE_COULEURS.reset());
+            assert.strictEqual(await p.$$eval('#map-overlay .kc-sized', x => x.length), 0);
         });
         await p.context().close();
 
@@ -238,6 +291,7 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
                 await toSettings(q);
                 const over = await q.evaluate(() => { const W = document.documentElement.clientWidth; return [...document.querySelectorAll('[data-kc-panel], [data-kc-panel] *')].filter(e => e.getBoundingClientRect().right > W + 1).map(e => e.className || e.tagName).slice(0, 5); });
                 assert.deepStrictEqual(over, [], 'débordement du réglage');
+                if (dark) { await q.$eval('[data-kc-panel] .kc-size', e => e.scrollIntoView()); await shot(q, 'taille-390-sombre.png', '[data-kc-panel] .kc-size'); }
                 await q.selectOption('[data-kc-shape="deaths"]', '__lib');
                 await q.waitForSelector('dialog.kc-dlg[open] .sp-tile', {timeout: 20000}); await sleep(300);
                 const r = await q.$eval('dialog.kc-dlg', e => { const b = e.getBoundingClientRect(); return [b.left, b.right, document.documentElement.clientWidth, e.scrollWidth <= e.clientWidth + 1]; });

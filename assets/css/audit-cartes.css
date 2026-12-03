@@ -177,3 +177,23 @@ dialog.modal.kc-dlg { width: min(var(--modal-l, 820px), calc(100vw - 16px)); max
 .kc-mine-grid .sp-tile.is-active { border-color: var(--blue, #055dff); }
 :root[data-theme="dark"] .kc-mine-grid .sp-tile { background: #2a2a2a; color: #eee; border-color: #888; }
 @media (max-width: 520px) { dialog.modal.kc-dlg .modal-body { padding-left: 10px; padding-right: 10px; } }
+/* 📏 « Taille des formes » (app-carte-couleurs.js : sizeK, clusterK) : l'échelle --kc-k posée sur chaque point de la Carte */
+.map-marker.kc-sized { transform: translate(-50%, -50%) rotate(45deg) scale(var(--kc-k, 1)); }
+.map-marker.kc-sized:hover { transform: translate(-50%, -50%) rotate(45deg) scale(calc(var(--kc-k, 1) * 1.35)); }
+.map-marker.is-shape.kc-sized { transform: translate(-50%, -50%) scale(var(--kc-k, 1)); }
+.map-marker.is-shape.kc-sized:hover { transform: translate(-50%, -50%) scale(calc(var(--kc-k, 1) * 1.35)); }
+.map-cluster.kc-sized { transform: translate(-50%, -50%) scale(var(--kc-k, 1)); }
+.kc-size { display: grid; gap: 6px; margin: 4px 0 12px; padding: 10px; border: 2px solid var(--ink, #111); box-shadow: var(--shadow-small); min-width: 0; }
+.kc-size-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.kc-size-unit { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; }
+.kc-size-row { display: grid; grid-template-columns: minmax(110px, 200px) auto minmax(80px, 1fr) auto auto; align-items: center; gap: 8px; min-width: 0; }
+.kc-size-row.is-kind .kc-size-lab { padding-left: 14px; }
+.kc-size-row input[type=range] { width: 100%; min-width: 0; }
+.kc-size-row input[type=range].is-default { opacity: .55; }
+.kc-size-def { border: 1px solid var(--line-soft, #c9ced8); background: var(--paper, #fff); color: inherit; padding: 3px 8px; font: inherit; font-size: 12px; cursor: pointer; border-radius: 0; }
+.kc-size-def.is-on { border: 2px solid var(--blue, #055dff); padding: 2px 7px; font-weight: 700; }
+.kc-size-row .kc-size-num { width: 64px; min-width: 0; }
+.kc-size-link { justify-self: start; }
+@media (max-width: 700px) { .kc-size-row { grid-template-columns: minmax(0, 1fr) auto auto; } .kc-size-row .kc-size-lab { grid-column: 1; grid-row: 1; } .kc-size-row .kc-size-num { grid-column: 2; grid-row: 1; } .kc-size-row .kc-size-u { grid-column: 3; grid-row: 1; } .kc-size-row input[type=range] { grid-column: 1 / -1; grid-row: 2; } .kc-size-row .kc-size-def { grid-column: 1 / -1; grid-row: 3; justify-self: start; } }
+:root[data-theme="dark"] .kc-size { border-color: #888; }
+:root[data-theme="dark"] .kc-size-def { background: #2a2a2a; border-color: #555; }

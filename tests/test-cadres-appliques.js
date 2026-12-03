@@ -111,8 +111,8 @@ const SCOPE_FR = {here: 'Seulement ici', type: 'Ce bloc partout', page: 'Toute l
         out.ms = Object.fromEntries(Object.entries(ms).map(([k, v]) => [k, Math.round(v)]));
         return out;
     }, [styles, scopes]);
-    /** attend que la page ne bouge plus (aucun changement pendant `quiet` ms, 6 s au plus) */
-    const settle = quiet => p.evaluate(q => new Promise(res => { const w = document.getElementById('workspace'); let t = setTimeout(done, q); const end = setTimeout(done, 6000);
+    /** attend que la page ne bouge plus (aucun changement pendant `quiet` ms, 3 s au plus) */
+    const settle = quiet => p.evaluate(q => new Promise(res => { const w = document.getElementById('workspace'); let t = setTimeout(done, q); const end = setTimeout(done, 3000);
         const mo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(done, q); }); mo.observe(w, {childList: true, subtree: true});
         function done() { mo.disconnect(); clearTimeout(t); clearTimeout(end); res(); } }), quiet);
     const once = async (tg, styles, scopes) => {

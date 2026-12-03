@@ -82,6 +82,9 @@
         const s = Math.max(1, Math.min(2000, Number(e.s) || 100));
         return {n: String(typeof e.n === 'string' ? e.n : '').replace(/\s+/g, ' ').trim().slice(0, 60) || 'Forme', d: e.d, s, ...(e.eo ? {eo: 1} : {})};
     }
+    /* ───── taille des formes (Carte, carte d'une fiche, export) : un pourcentage de la taille de départ ───── */
+    const SIZE_MIN = 50, SIZE_MAX = 250, BASE_PX = 22; // 100 % = un point de 22 px de large (forme seule sur la Carte)
+    const pct = v => { const n = Math.round(Number(v)); return v !== null && v !== '' && v !== undefined && Number.isFinite(n) ? Math.max(SIZE_MIN, Math.min(SIZE_MAX, n)) : 0; };
     function clean(v) {
         v = v && typeof v === 'object' ? v : {};
         const colors = {}, shape = {}, lib = {};
@@ -93,7 +96,10 @@
             else if (PERSO_RX.test(s)) shape[k] = s; // relue dans son stockage à chaque dessin (supprimée : losange)
             else shape[k] = DEFAULT_SHAPE[k];
         });
-        return {colors, shapes: !!v.shapes, shape, preset: PRESETS.some(p => p[0] === v.preset) ? v.preset : '', ...(Object.keys(lib).length ? {lib} : {})};
+        const sizes = {}; KEYS.forEach(k => { const n = pct(v.sizes?.[k]); if (n) sizes[k] = n; });
+        const size = pct(v.size) || 100, csize = pct(v.csize);
+        return {colors, shapes: !!v.shapes, shape, preset: PRESETS.some(p => p[0] === v.preset) ? v.preset : '', ...(Object.keys(lib).length ? {lib} : {}),
+            ...(size !== 100 ? {size} : {}), ...(Object.keys(sizes).length ? {sizes} : {}), ...(csize ? {csize} : {}), ...(v.unit === 'px' ? {unit: 'px'} : {})};
     }
     /** les formes à soi : celles des avatars (« Nouvelle forme d'avatar ») puis « Mes formes » des tableaux et du dessin — [{id: 'perso:…', name, g}] */
     function persoList() {
@@ -149,7 +155,11 @@
         if (!silent) refresh({live});
         return c;
     }
-    const isDefault = c => !c.shapes && KEYS.every(k => c.colors[k] === DEFAULT[k] && c.shape[k] === DEFAULT_SHAPE[k]);
+    const isDefault = c => !c.shapes && !c.size && !c.sizes && !c.csize && c.unit !== 'px' && KEYS.every(k => c.colors[k] === DEFAULT[k] && c.shape[k] === DEFAULT_SHAPE[k]);
+    /** l'échelle d'un point de cette sorte (1 = taille de départ) ; count : un point avec un nombre ne descend pas sous 80 % (nombre lisible) */
+    function sizeK(k, count = false) { const c = read(), f = (c.sizes?.[k] || c.size || 100) / 100; return count ? Math.max(0.8, f) : f; }
+    /** l'échelle des ronds avec un nombre (regroupements) : leur réglage, sinon celui des formes ; jamais sous 80 % */
+    function clusterK() { const c = read(); return Math.max(0.8, (c.csize || c.size || 100) / 100); }
     const color = k => read().colors[k] || DEFAULT.events;
     const shapesOn = () => read().shapes;
     /** la forme d'un point seul : celle de sa sorte (formes cochées), sinon le losange */
@@ -204,9 +214,8 @@
         // la carte d'une fiche : ses points se recolorent sur place
         document.querySelectorAll('.person-map-point[data-kc]').forEach(g => {
             const k = g.dataset.kc, c = color(k); g.style.setProperty('--event-color', c); g.style.setProperty('--kind-text', textOn(c));
-            const sh = g.querySelector('.kc-pm-shape'), rect = g.querySelector('rect');
-            if (shapesOn()) { if (rect) rect.remove(); if (sh) sh.remove(); g.insertAdjacentHTML('afterbegin', personMapShape(k)); }
-            else if (sh) { sh.remove(); g.insertAdjacentHTML('afterbegin', '<rect x="-15" y="-15" width="30" height="30" transform="rotate(45)"/>'); }
+            g.querySelectorAll(':scope > .kc-pm-size, :scope > .kc-pm-shape, :scope > rect').forEach(x => x.remove());
+            g.insertAdjacentHTML('afterbegin', pmShape(k));
         });
         try { root.dispatchEvent(new root.CustomEvent(EVT, {detail: read()})); } catch (_) {}
         // pendant un essai de couleur, le réglage ne se redessine pas (sa fenêtre de couleur reste ouverte) : seuls l'aperçu et le code changent
@@ -223,7 +232,12 @@
     /** la carte d'une fiche (app.js) : les attributs d'un point, d'après les événements du lieu */
     function personMapPoint(events) {
         const k = groupKind(events), c = color(k);
-        return {key: k, color: c, text: textOn(c), shape: shapesOn() ? personMapShape(k) : '<rect x="-15" y="-15" width="30" height="30" transform="rotate(45)"/>'};
+        return {key: k, color: c, text: textOn(c), shape: pmShape(k)};
+    }
+    /** le dessin d'un point de la carte d'une fiche : sa forme (ou le losange), à la taille réglée (le nombre garde la sienne) */
+    function pmShape(k) {
+        const inner = shapesOn() ? personMapShape(k) : '<rect x="-15" y="-15" width="30" height="30" transform="rotate(45)"/>', f = sizeK(k);
+        return f === 1 ? inner : `<g class="kc-pm-size" transform="scale(${f})">${inner}</g>`;
     }
     /** un changement avec ↶ Annuler */
     function commit(next, message) {
@@ -245,6 +259,19 @@
         commit({...cur, colors: {...p[2]}, shapes: p[3] ? true : (cur.preset === 'nb' ? false : cur.shapes), preset: id}, T('Palette « {p} » appliquée à la carte.', {p: T(p[1])}));
     }
     function reset() { commit({}, T('Couleurs de la carte remises comme au départ.')); }
+    /** la taille (en %) : de toutes les formes (kind vide), d'une sorte (null = comme les autres), ou des regroupements (kind 'cluster', null = comme les formes) */
+    function setSize(kind, v, {live = false} = {}) {
+        const cur = read(), n = v === null || v === '' ? 0 : pct(v);
+        let next;
+        if (!kind) next = {...cur, size: n || 100};
+        else if (kind === 'cluster') next = {...cur, csize: n || undefined};
+        else if (KEYS.includes(kind)) { const sizes = {...(cur.sizes || {})}; if (n) sizes[kind] = n; else delete sizes[kind]; next = {...cur, sizes}; }
+        else return;
+        if (JSON.stringify(clean(next)) === JSON.stringify(cur)) return;
+        if (live) { write(next, {live: true}); return; }
+        commit(next, kind === 'cluster' ? T('Taille des regroupements changée.') : kind ? T('Taille des « {k} » changée.', {k: kindName(kind)}) : T('Taille des formes changée.'));
+    }
+    function setSizeUnit(u) { const cur = read(); write({...cur, unit: u === 'px' ? 'px' : ''}); }
     function setShapes(on) { const cur = read(); commit({...cur, shapes: !!on}, on ? T('Une forme par sorte sur la carte.') : T('Tous les lieux en losange sur la carte.')); }
     /** s : une des 9 formes, 'perso:<id>' (forme à soi qui existe), ou une forme de la bibliothèque ({k, n, d, s, eo} du sélecteur ; 'lib:<clé>' déjà gardée) */
     function setShape(k, s) {
@@ -328,6 +355,26 @@
     function panelHtml() {
         return `<section class="maintenance-panel kc-panel" data-kc-panel aria-labelledby="kc-title"></section>`;
     }
+    let splitOpen = false;
+    /** « Taille des formes » : curseur + champ (en % ou en px), « Par défaut » ; une ligne par sorte (« Régler chaque sorte à part… ») ; les regroupements */
+    function sizeHtml(c) {
+        const px = c.unit === 'px', show = v => (px ? Math.round(BASE_PX * v / 100) : v);
+        const row = (kind, label, val, def, defHelp) => {
+            const on = !!val, v = val || def;
+            return `<div class="kc-size-row${kind && kind !== 'cluster' ? ' is-kind' : ''}" data-kc-size-row="${kind}"><span class="kc-size-lab">${esc(label)}</span>
+                <button type="button" class="kc-size-def${on ? '' : ' is-on'}" data-kc-size-def="${kind}" aria-pressed="${!on}" title="${esc(T(defHelp))}">${esc(T('Par défaut'))}</button>
+                <input type="range" min="${SIZE_MIN}" max="${SIZE_MAX}" step="5" value="${v}" data-kc-size="${kind}" aria-label="${esc(label)}" class="${on ? '' : 'is-default'}">
+                <input type="number" class="kc-size-num" min="${show(SIZE_MIN)}" max="${show(SIZE_MAX)}" step="1" value="${on ? show(v) : ''}" placeholder="${show(v)}" data-kc-size-num="${kind}" aria-label="${esc(label)}"><small class="kc-size-u">${px ? 'px' : '%'}</small></div>`; // le champ juste après le curseur : l'app n'en ajoute pas un second (app-ui.js)
+        };
+        const split = splitOpen || !!c.sizes;
+        return `<div class="kc-size" role="group" aria-label="${esc(T('Taille des formes'))}">
+            <div class="kc-size-head"><b>${esc(T('Taille des formes'))}</b><label class="kc-size-unit"><span class="muted">${esc(T('Unité'))}</span><select data-kc-size-unit aria-label="${esc(T('Unité'))}"><option value=""${px ? '' : ' selected'}>%</option><option value="px"${px ? ' selected' : ''}>px</option></select></label></div>
+            ${row('', T('Toutes les sortes'), c.size && c.size !== 100 ? c.size : 0, 100, 'La taille de départ (100 %)')}
+            ${split ? `${KINDS.map(([k, name]) => row(k, T(name), c.sizes?.[k] || 0, c.size || 100, 'Comme les autres sortes')).join('')}<button type="button" class="link-button kc-size-link" data-kc-size-split="off">${esc(T('Toutes les sortes pareilles'))}</button>`
+                : `<button type="button" class="link-button kc-size-link" data-kc-size-split="on">${esc(T('Régler chaque sorte à part…'))}</button>`}
+            ${row('cluster', T('Ronds avec un nombre (regroupements)'), c.csize || 0, c.size || 100, 'Comme les formes')}
+            <small class="muted">${esc(T('Sur la Carte (animation et superposition comprises), la carte d’une fiche, l’export et l’impression. Un nombre ne descend jamais sous 80 % pour rester lisible.'))}</small></div>`;
+    }
     function drawPanel(box) {
         const c = read(), focus = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset : null;
         const presetBtn = ([id, name, cols, shapes, help]) => `<button type="button" class="kc-preset${c.preset === id || (!c.preset && id === 'default' && isDefault({...c, shapes: false})) ? ' is-on' : ''}" data-kc-preset="${id}" title="${esc(T(help))}" aria-pressed="${c.preset === id}">
@@ -341,6 +388,7 @@
             <div class="kc-presets" role="group" aria-label="${esc(T('Palettes'))}">${PRESETS.map(presetBtn).join('')}</div>
             <div class="kc-rows">${KINDS.map(row).join('')}</div>
             <label class="checkbox-line kc-shapes"><input type="checkbox" data-kc-shapes ${c.shapes ? 'checked' : ''}><span><b>${esc(T('Formes différentes par sorte'))}</b><br><small class="muted">${esc(T('Triangle, carré, croix, étoile… : les sortes se distinguent aussi sans la couleur (impression en noir et blanc, daltonisme).'))}</small></span></label>
+            ${sizeHtml(c)}
             <div class="kc-foot"><button type="button" class="button small secondary" data-kc-reset title="${esc(T('Remettre les couleurs de départ'))}" ${isDefault(c) ? 'disabled' : ''}>↺ ${esc(T('Remettre comme au départ'))}</button></div>`;
         box.querySelectorAll('[data-kc-color]').forEach(slot => {
             const k = slot.dataset.kcColor;
@@ -365,13 +413,28 @@
     }
     if (root.document && root.addEventListener) {
         document.addEventListener('click', e => {
-            const t = e.target.closest?.('[data-kc-preset], [data-kc-reset], [data-kc-pick], [data-kc-settings]'); if (!t) return;
-            if (t.dataset.kcPreset) applyPreset(t.dataset.kcPreset);
+            const t = e.target.closest?.('[data-kc-preset], [data-kc-reset], [data-kc-pick], [data-kc-settings], [data-kc-size-def], [data-kc-size-split]'); if (!t) return;
+            if (t.dataset.kcSizeDef !== undefined) setSize(t.dataset.kcSizeDef, null);
+            else if (t.dataset.kcSizeSplit) { splitOpen = t.dataset.kcSizeSplit === 'on'; if (!splitOpen && read().sizes) { const cur = read(); commit({...cur, sizes: {}}, T('Toutes les sortes à la même taille.')); } else document.querySelectorAll('[data-kc-panel]').forEach(drawPanel); }
+            else if (t.dataset.kcPreset) applyPreset(t.dataset.kcPreset);
             else if (t.hasAttribute('data-kc-reset')) reset();
             else if (t.dataset.kcPick) { e.preventDefault(); e.stopPropagation(); openPicker(t.dataset.kcPick, t); }
             else if (t.hasAttribute('data-kc-settings')) { e.preventDefault(); goSettings(); }
         });
+        // taille : le curseur se voit tout de suite sur la carte ; un seul ↶ Annuler quand on le lâche
+        const sizeStart = {};
+        const fromField = v => { const n = Number(v); if (v === '' || !Number.isFinite(n)) return null; return read().unit === 'px' ? n / BASE_PX * 100 : n; };
+        document.addEventListener('input', e => {
+            const r = e.target.closest?.('[data-kc-size]'); if (!r) return;
+            const kind = r.dataset.kcSize; if (!(kind in sizeStart)) sizeStart[kind] = JSON.parse(JSON.stringify(read()));
+            setSize(kind, r.value, {live: true});
+            const num = r.parentElement.querySelector('[data-kc-size-num]'); if (num) num.value = read().unit === 'px' ? Math.round(BASE_PX * r.value / 100) : r.value;
+            r.classList.remove('is-default');
+        });
         document.addEventListener('change', e => {
+            if (e.target.matches?.('[data-kc-size]')) { const kind = e.target.dataset.kcSize, v = e.target.value; if (kind in sizeStart) { write(sizeStart[kind], {silent: true}); delete sizeStart[kind]; } setSize(kind, v); return; }
+            if (e.target.matches?.('[data-kc-size-num]')) { setSize(e.target.dataset.kcSizeNum, fromField(e.target.value)); return; }
+            if (e.target.matches?.('[data-kc-size-unit]')) { setSizeUnit(e.target.value); return; }
             if (e.target.matches?.('[data-kc-shapes]')) setShapes(e.target.checked);
             else if (e.target.matches?.('[data-kc-shape]')) {
                 const k = e.target.dataset.kcShape;
@@ -386,6 +449,6 @@
     }
     return {KEY, EVT, KINDS, KEYS, DEFAULT, DEFAULT_SHAPE, SHAPES, PATHS, PRESETS, NAMES, HELP, luminance, contrast, textOn, clean, read, write, isDefault, color, shapesOn, shapeOf,
         kindOf, groupKind, kindName, shapeSvg, drawShape, personMapPoint, setColor, applyPreset, reset, setShapes, setShape, openPicker, goSettings, inject, refresh,
-        geom, persoList, shapeName, openShapeDialog, D_RX,
+        geom, persoList, shapeName, openShapeDialog, D_RX, sizeK, clusterK, setSize, SIZE_MIN, SIZE_MAX, BASE_PX,
         _reload: () => { cache = null; pCache = null; return read(); }};
 });
