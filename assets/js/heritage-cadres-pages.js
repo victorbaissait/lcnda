@@ -28,8 +28,8 @@
     const KINDS = [
         ['person', 'Les cadres des personnes', '.ui-person-card, .ui-person-tb, .h-gap-card'],
         ['groups', 'Les groupes (services d’archives, communes…)', '.h-gaps-group'],
-        ['cards', 'Les cartes', '.ui-card, .ui-item-card, .dgo-card, .timeline-card, .h-tr-card, .tq-card, .jv-card'],
-        ['panels', 'Les panneaux', '.maintenance-panel, .dr-box, .h-dna-law, .map-legend, .map-caption, .ui-notice'],
+        ['cards', 'Les cartes', '.ui-card, .ui-item-card, .dgo-card, .timeline-card, .h-tr-card, .tq-card, .jv-card, .pn-sg'],
+        ['panels', 'Les panneaux', '.maintenance-panel, .dr-box, .h-dna-law, .map-legend, .map-caption, .ui-notice, .pn-bd, .pn-strip, .h-tr-cj, .enq-list-intro'],
         ['blocks', 'Les blocs', 'section.card:not(.dashboard-widget), article.card:not(.dashboard-widget)'],
     ];
     /** les écrans qui ont déjà leur propre 🖌 (ou qui sont des réglages) */
