@@ -111,7 +111,9 @@ const SCOPE_FR = {here: 'Seulement ici', type: 'Ce bloc partout', page: 'Toute l
         for (let k = 0; ; k++) {
             try {
                 if (!p || p.isClosed()) await prepare();
-                await closeAll(); await Promise.race([openT(tg), sleep(8000)]); await sleep(tg.startsWith('fiche:') ? 1500 : 700); await closeAll();
+                await closeAll(); await Promise.race([openT(tg), sleep(8000)]); await sleep(tg.startsWith('fiche:') ? 1500 : 700);
+                if (tg === 'fiche:dossier') await p.waitForSelector('#workspace [data-succ-case] .page-header', {timeout: 20000});
+                await closeAll();
                 const has = await p.evaluate(() => { const w = document.getElementById('workspace'); const h = [...w.querySelectorAll('.page-header, .person-hero')].find(x => !x.closest('dialog')); return !!h && (!!h.querySelector('[data-cadres-page]') || [...h.querySelectorAll('button, summary, a')].some(b => /🖼|🖌/.test(b.textContent) && /Cadre/i.test(b.textContent))) || !!w.querySelector('.person-page'); });
                 if (!has) return null;
                 return await measure(styles, scopes);

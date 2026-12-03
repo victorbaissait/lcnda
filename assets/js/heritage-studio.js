@@ -207,6 +207,7 @@
         'genealogie-artist-keys', // 🔑 secrets : jeton Discogs, clé TMDb (heritage-artist-import.js)
         'genealogie-research-clock', 'genealogie-research-history', 'genealogie-atelier-wordbase', // le temps passé, l'historique des recherches, les mots du jour : des données
         'genealogie-goose-games-v1', 'genealogie-goose-active-v1', // les parties en cours du jeu de l'oie : des données
+        'genealogie-jeux-memory-records', // 🏆 les meilleurs scores du Memory : des données (gardés dans la base, pas dans un ensemble de réglages)
         'genealogie-donnees-maj-dernier', 'genealogie-donnees-file', // la date de la dernière mise à jour des données, la file des téléchargements : passager
         'genealogie-dp-locks', 'genealogie-succ-me', 'genealogie-sosa-off', 'genealogie-dash-next-skip', // des fiches, pages ou suggestions précises de cette base
         'genealogie-connexions-panier', 'genealogie-connexions-recents', 'genealogie-cx-put-recents', 'genealogie-inserer-recents', // le panier et ses derniers éléments, les derniers insérés (des fiches de cette base)

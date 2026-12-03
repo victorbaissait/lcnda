@@ -50,7 +50,7 @@
 /* la petite fenêtre (couleurs, aide) */
 .ui-pop { position: fixed; inset: auto; margin: 0; z-index: 2147483000; box-sizing: border-box; color: var(--ui-ink); }
 .ui-pop:popover-open { position: fixed; inset: auto; margin: 0; }
-.ui-colorbox { border: 2px solid var(--ui-ink); background: var(--ui-bg); box-shadow: 5px 5px 0 var(--ui-shadow); padding: 10px; width: min(330px, calc(100vw - 16px)); font-size: 13px; overflow: visible; max-height: calc(100vh - 16px); overflow-y: auto; }
+.ui-colorbox { border: 2px solid var(--ui-ink); background: var(--ui-bg); box-shadow: 5px 5px 0 var(--ui-shadow); padding: 12px; width: min(330px, calc(100vw - 16px)); font-size: 13px; overflow: visible; max-height: calc(100vh - 16px); overflow-y: auto; }
 .ui-colorbox > small { display: block; font: 700 10.5px/1.2 system-ui, sans-serif; letter-spacing: .08em; color: #777; text-transform: uppercase; margin: 6px 0 5px; }
 .ui-colorbox > small:first-child { margin-top: 0; }
 .ui-sw-row { display: flex; flex-wrap: wrap; gap: 7px; }

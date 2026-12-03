@@ -8,6 +8,12 @@
   "ai": true,
   "note": "Fabriqué par scripts/i18n-build.js depuis assets/i18n/src/*.tsv : ne pas modifier à la main."
  },
+ "👤 C’est une personne ?": "👤 ¿Es una persona?",
+ "Fiche enregistrée en animal par erreur ? Elle redevient une fiche de personne (rien n’est effacé).": "¿Ficha guardada como animal por error? Vuelve a ser una ficha de persona (no se borra nada).",
+ "👤 En faire une personne ?": "👤 ¿Convertirla en persona?",
+ "En faire une personne": "Convertirla en persona",
+ "Cette fiche deviendra une fiche de personne (prénom, genre « masculin / féminin », arbre de la famille). Ses caractéristiques d’animal (race, puce, santé…) ne sont pas effacées : elles restent dans la liste des animaux.": "Esta ficha se convertirá en una ficha de persona (nombre, género «masculino / femenino», árbol familiar). Sus datos de animal (raza, chip, salud…) no se borran: se quedan en la lista de animales.",
+ "C’est maintenant une fiche de personne.": "Ahora es una ficha de persona.",
  " — {name}, le plus ancien {k} connu de la lignée": "​ — {name}, el {k} más antiguo conocido del linaje",
  " — {x}": "​ — {x}",
  " — à {d} de {p}.": "​ — a {d} de {p}.",

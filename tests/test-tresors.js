@@ -32,6 +32,7 @@ const t = async (name, fn) => { if (only && !name.includes(only)) return; try { 
     try {
         const ctx = await browser.newContext({ viewport: { width: 1400, height: 950 }, acceptDownloads: true });
         const page = await ctx.newPage();
+        await page.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
         page.on('pageerror', e => errors.push(e.message)); page.on('dialog', d => { errors.push('dialogue : ' + d.message()); d.dismiss(); });
         page.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource/.test(m.text())) errors.push(m.text()); });
         await page.goto(base); await page.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.tresors && window.LCNDA_EXT.tresorFeatures?.length, null, { timeout: 30000 });

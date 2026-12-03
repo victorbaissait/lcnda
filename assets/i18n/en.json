@@ -8,6 +8,12 @@
   "ai": true,
   "note": "Fabriqué par scripts/i18n-build.js depuis assets/i18n/src/*.tsv : ne pas modifier à la main."
  },
+ "👤 C’est une personne ?": "👤 Is this a person?",
+ "Fiche enregistrée en animal par erreur ? Elle redevient une fiche de personne (rien n’est effacé).": "Record saved as an animal by mistake? It becomes a person record again (nothing is deleted).",
+ "👤 En faire une personne ?": "👤 Make it a person?",
+ "En faire une personne": "Make it a person",
+ "Cette fiche deviendra une fiche de personne (prénom, genre « masculin / féminin », arbre de la famille). Ses caractéristiques d’animal (race, puce, santé…) ne sont pas effacées : elles restent dans la liste des animaux.": "This record will become a person record (first name, gender “male / female”, family tree). Its animal details (breed, chip, health…) are not deleted: they stay in the list of animals.",
+ "C’est maintenant une fiche de personne.": "It is now a person record.",
  " — {name}, le plus ancien {k} connu de la lignée": "​ — {name}, the oldest known {k} of the line",
  " — {x}": "​ — {x}",
  " — à {d} de {p}.": "​ — {d} from {p}.",

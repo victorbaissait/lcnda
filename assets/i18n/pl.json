@@ -8,6 +8,12 @@
   "ai": true,
   "note": "Fabriqué par scripts/i18n-build.js depuis assets/i18n/src/*.tsv : ne pas modifier à la main."
  },
+ "👤 C’est une personne ?": "👤 To osoba?",
+ "Fiche enregistrée en animal par erreur ? Elle redevient une fiche de personne (rien n’est effacé).": "Karta zapisana przez pomyłkę jako zwierzę? Znów stanie się kartą osoby (nic nie zostanie usunięte).",
+ "👤 En faire une personne ?": "👤 Zmienić w osobę?",
+ "En faire une personne": "Zmień w osobę",
+ "Cette fiche deviendra une fiche de personne (prénom, genre « masculin / féminin », arbre de la famille). Ses caractéristiques d’animal (race, puce, santé…) ne sont pas effacées : elles restent dans la liste des animaux.": "Ta karta stanie się kartą osoby (imię, płeć „męska / żeńska”, drzewo rodziny). Dane zwierzęcia (rasa, chip, zdrowie…) nie zostaną usunięte: zostaną na liście zwierząt.",
+ "C’est maintenant une fiche de personne.": "To jest teraz karta osoby.",
  " — {name}, le plus ancien {k} connu de la lignée": "​ — {name}, najstarszy znany {k} linii",
  " — {x}": "​ — {x}",
  " — à {d} de {p}.": "​ — {d} od {p}.",

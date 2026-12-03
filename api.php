@@ -1156,6 +1156,7 @@ function site_defaults_allowed_keys(): array
     return [
         'genealogie-meteo', // 🌦 Météo d’autrefois
         'genealogie-connexions', // 🧺 Panier et connexions (heritage-connexions.js)
+        'genealogie-jeux-memory-records', // 🏆 meilleurs scores du Memory (app-jeu-memory.js, trésor « 🗺️ Le mémory des lieux »)
         'genealogie-tx-glossaire', // 📖 Mon glossaire de l’Atelier (heritage-atelier-aides.js)
         'genealogie-tx-consignes', // ⚙️ mes consignes pour l’IA (« 🧠 Aider l’IA », heritage-transcribe-contexte.js)
         'genealogie-enquete-photo', // 🔎 Enquête photo (heritage-enquete-photo.js)

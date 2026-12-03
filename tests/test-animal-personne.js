@@ -36,7 +36,7 @@ try { ({ chromium } = require('playwright')); } catch (_) { try { ({ chromium } 
 if (!chromium) { console.log('— Playwright absent : test sauté'); process.exit(0); }
 let failed = 0, done = false;
 /** Un essai ; si le navigateur ou le serveur ont été fermés de l'extérieur (machine chargée, autres essais), on relance tout et on le refait une fois. */
-const infra = e => /has been closed|ERR_CONNECTION_REFUSED|Target crashed|browser has disconnected|fetch failed/i.test(String(e && e.message || e));
+const infra = e => /has been closed|ERR_CONNECTION_REFUSED|ERR_ABORTED|ERR_EMPTY_RESPONSE|ECONNRESET|socket hang up|Target crashed|browser has disconnected|fetch failed/i.test(String(e && e.message || e));
 let revive = async () => {};
 const t = async (name, fn) => {
     for (let k = 0; k < 5; k++) {
@@ -84,9 +84,14 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
     let browser = await chromium.launch();
     let p = null, lastHash = `#personnes/${ID.jean}`;
     revive = async () => {
-        if (proc.exitCode !== null || proc.signalCode) await startServer();
-        if (!browser.isConnected()) { await browser.close().catch(() => {}); browser = await chromium.launch(); p = null; }
-        await boot(lastHash);
+        for (let k = 0; ; k++) {
+            try {
+                if (proc.exitCode !== null || proc.signalCode) await startServer();
+                if (!browser.isConnected()) { await browser.close().catch(() => {}); browser = await chromium.launch(); p = null; }
+                await boot(lastHash);
+                return;
+            } catch (e) { if (k > 8 || !infra(e)) throw e; await sleep(1500); } // tué encore pendant la relance : on recommence
+        }
     };
     const errs = [];
     const boot = async (hash = `#personnes/${ID.jean}`) => {
@@ -172,7 +177,7 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
         });
 
         await t('« ＋ Nouvel animal » de l’onglet Animaux regardé puis refermé ; parent créé par « ＋ Créer la fiche » de la fenêtre « Ajouter un parent » ; Identité', async () => {
-            await p.evaluate(() => { location.hash = '#animaux'; });
+            await p.evaluate(() => window.LCNDA_APP.setModule('animaux'));
             await p.waitForFunction(() => window.LCNDA_APP.state.peopleScope === 'animals' && document.getElementById('new-person'), null, { timeout: 45000 });
             await p.click('#new-person');
             await p.waitForFunction(() => document.querySelector('dialog[open] .h-pet-editor'), null, { timeout: 30000 });
@@ -198,7 +203,7 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
         await t('parent créé depuis la case « ? » de l’arbre, après « 🐾 Un animal » regardé ; Identité', async () => {
             await openPerson(ID.rose);
             await peekAnimalFromNewFiche();
-            await p.evaluate(() => { location.hash = '#graphiques'; });
+            await p.evaluate(() => window.LCNDA_APP.setModule('graphiques'));
             await p.waitForFunction(() => window.LCNDA_APP.state.module === 'graphiques', null, { timeout: 45000 });
             const has = await p.waitForSelector(`[data-tree-add-parent="${ID.rose}"]`, { timeout: 45000 }).then(() => true).catch(() => false);
             if (has) await p.click(`[data-tree-add-parent="${ID.rose}"]`);
@@ -225,9 +230,9 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
         });
 
         await t('après l’onglet Animaux : « ＋ Créer la fiche » d’un menu de personnes ouvre une fiche de PERSONNE (pas le formulaire d’un animal), et elle est choisie', async () => {
-            await p.evaluate(() => { location.hash = '#animaux'; });
+            await p.evaluate(() => window.LCNDA_APP.setModule('animaux'));
             await p.waitForFunction(() => window.LCNDA_APP.state.peopleScope === 'animals', null, { timeout: 45000 });
-            await p.evaluate(() => { location.hash = '#graphiques'; }); // un autre écran : l'état « Animaux » reste en mémoire
+            await p.evaluate(() => window.LCNDA_APP.setModule('graphiques')); // un autre écran : l'état « Animaux » reste en mémoire
             await p.waitForFunction(() => window.LCNDA_APP.state.module === 'graphiques', null, { timeout: 45000 });
             assert.equal(await p.evaluate(() => window.LCNDA_APP.state.peopleScope), 'animals', 'préparation : l’état « Animaux » est resté');
             await p.evaluate(() => {
@@ -254,7 +259,7 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
         });
 
         await t('après l’onglet Animaux : « 👤 Nouvelle personne » (barre, ⌘K « Ajouter une personne ») ouvre une fiche de personne', async () => {
-            await p.evaluate(() => { location.hash = '#animaux'; });
+            await p.evaluate(() => window.LCNDA_APP.setModule('animaux'));
             await p.waitForFunction(() => window.LCNDA_APP.state.peopleScope === 'animals', null, { timeout: 45000 });
             await p.evaluate(() => window.LCNDA_APP.openNewPersonDialog({ kind: 'human' }));
             await sleep(300);

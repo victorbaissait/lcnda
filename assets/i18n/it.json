@@ -8,6 +8,12 @@
   "ai": true,
   "note": "Fabriqué par scripts/i18n-build.js depuis assets/i18n/src/*.tsv : ne pas modifier à la main."
  },
+ "👤 C’est une personne ?": "👤 È una persona?",
+ "Fiche enregistrée en animal par erreur ? Elle redevient une fiche de personne (rien n’est effacé).": "Scheda salvata come animale per errore? Torna a essere una scheda di persona (non si cancella nulla).",
+ "👤 En faire une personne ?": "👤 Farne una persona?",
+ "En faire une personne": "Farne una persona",
+ "Cette fiche deviendra une fiche de personne (prénom, genre « masculin / féminin », arbre de la famille). Ses caractéristiques d’animal (race, puce, santé…) ne sont pas effacées : elles restent dans la liste des animaux.": "Questa scheda diventerà una scheda di persona (nome, genere «maschile / femminile», albero di famiglia). I dati dell’animale (razza, microchip, salute…) non vengono cancellati: restano nell’elenco degli animali.",
+ "C’est maintenant une fiche de personne.": "Ora è una scheda di persona.",
  " — {name}, le plus ancien {k} connu de la lignée": "​ — {name}, il più antico {k} noto della linea",
  " — {x}": "​ — {x}",
  " — à {d} de {p}.": "​ — a {d} da {p}.",

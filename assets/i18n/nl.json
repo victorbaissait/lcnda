@@ -8,6 +8,12 @@
   "ai": true,
   "note": "Fabriqué par scripts/i18n-build.js depuis assets/i18n/src/*.tsv : ne pas modifier à la main."
  },
+ "👤 C’est une personne ?": "👤 Is dit een persoon?",
+ "Fiche enregistrée en animal par erreur ? Elle redevient une fiche de personne (rien n’est effacé).": "Per vergissing als dier opgeslagen? Het wordt weer een persoonskaart (er wordt niets gewist).",
+ "👤 En faire une personne ?": "👤 Er een persoon van maken?",
+ "En faire une personne": "Er een persoon van maken",
+ "Cette fiche deviendra une fiche de personne (prénom, genre « masculin / féminin », arbre de la famille). Ses caractéristiques d’animal (race, puce, santé…) ne sont pas effacées : elles restent dans la liste des animaux.": "Deze kaart wordt een persoonskaart (voornaam, geslacht „mannelijk / vrouwelijk”, stamboom). De diergegevens (ras, chip, gezondheid…) worden niet gewist: ze blijven in de lijst met dieren.",
+ "C’est maintenant une fiche de personne.": "Dit is nu een persoonskaart.",
  " — {name}, le plus ancien {k} connu de la lignée": "​ — {name}, de oudste bekende {k} van de lijn",
  " — {x}": "​ — {x}",
  " — à {d} de {p}.": "​ — op {d} van {p}.",

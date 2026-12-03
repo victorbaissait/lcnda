@@ -1476,7 +1476,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
    boutons, une grille de choix, des onglets : la même marge de 20 px sur les côtés (test-rien-de-colle-3.js).
    Sans effet sur ce qui a déjà sa marge (corps, grille de champs, libellé : leur règle l’emporte, celle-ci ne pèse rien),
    sur l’en-tête et la barre du bas, ni sur un bloc qui contient lui-même un corps (pas de double marge). */
-:where(dialog.modal, dialog.modal > form) > :where(:not(.modal-head, .modal-actions, .modal-body, .h-dialog-body, .form-grid, label, form, input, dialog, script, style, template, img, canvas, video, iframe, svg, hr, .leaflet-container, .maplibregl-map, .ui-form-errors, :has(.modal-head, .modal-actions, .modal-body, .h-dialog-body, > .form-grid)))) { padding-left: 20px; padding-right: 20px; }
+:where(dialog.modal, dialog.modal > form) > :where(:not(.modal-head, .modal-actions, .modal-body, .h-dialog-body, .form-grid, label, form, input, dialog, script, style, template, img, canvas, video, iframe, svg, hr, .leaflet-container, .maplibregl-map, .ui-form-errors, :has(.modal-head, .modal-actions, .modal-body, .h-dialog-body, > .form-grid))) { padding-left: 20px; padding-right: 20px; }
 :where(dialog.modal, dialog.modal > form) > :where(.modal-head) + :where(:not(.modal-body, .h-dialog-body, .form-grid, label, input, .leaflet-container, .maplibregl-map, :has(.modal-body, .h-dialog-body, > .form-grid))) { padding-top: 12px; }
 .modal-body > .person-history-list { padding: 0; }
 .person-history-modal { width: var(--modal-l); }
@@ -4868,16 +4868,16 @@ html:not(.show-event-ics) .event-ics-btn { display: none; }
 
 /* ═════ L4 Grille d'icônes (app-icones.js) ═════ */
 .ui-ig { position: fixed; z-index: 2147483000; display: flex; flex-direction: column; min-width: 0; border: 2px solid var(--ui-ink); background: var(--ui-bg); color: var(--ui-ink); box-shadow: 5px 5px 0 var(--ui-shadow); font-size: 13px; }
-.ui-ig-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px 0; }
+.ui-ig-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px 0; }
 .ui-ig-head b { font: 800 13px system-ui, sans-serif; }
 .ui-ig-x { border: 0; background: none; color: var(--ui-muted); font-size: 20px; line-height: 1; cursor: pointer; min-height: 0; box-shadow: none; padding: 0 4px; }
 .ui-ig-x:hover { color: #c62828; }
-.ui-ig-top { display: flex; flex-direction: column; gap: 8px; padding: 8px 10px 10px; border-bottom: 1px solid var(--ui-line); }
+.ui-ig-top { display: flex; flex-direction: column; gap: 8px; padding: 8px 12px 10px; border-bottom: 1px solid var(--ui-line); }
 .ui-ig-top .ui-search { width: 100%; }
 .ui-ig-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 3px; scrollbar-width: thin; }
 .ui-ig-body { flex: 1 1 auto; min-height: 120px; overflow: auto; padding-bottom: 6px; }
-.ui-ig-lb { font: 800 10.5px system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--ui-muted); padding: 10px 10px 2px; }
-.ui-ig-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 6px; padding: 6px 10px; }
+.ui-ig-lb { font: 800 10.5px system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--ui-muted); padding: 10px 12px 2px; }
+.ui-ig-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 6px; padding: 6px 12px; }
 .ui-ig.is-bg .ui-ig-tiles { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
 .ui-ig-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; min-height: 0; border: 1.5px solid var(--ui-line); background: var(--ui-bg); color: var(--ui-ink); padding: 6px 3px 5px; text-align: center; font: 600 10.5px/1.25 system-ui, sans-serif; cursor: pointer; box-shadow: none; border-radius: 0; overflow: hidden; }
 .ui-ig-tile > i { display: block; font-style: normal; font-size: 22px; line-height: 28px; }
@@ -4891,7 +4891,7 @@ html:not(.show-event-ics) .event-ics-btn { display: none; }
 .ui-ig.is-bg .ui-ig-tile { padding: 0 0 5px; }
 .ui-ig-img { display: block; width: 100%; height: 58px; margin-bottom: 4px; border-bottom: 1.5px solid var(--ui-line); background: repeating-linear-gradient(35deg, #eadfc6 0 6px, #e1d2b0 6px 8px); overflow: hidden; }
 .ui-ig-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.ui-ig-ft { display: flex; gap: 10px; justify-content: space-between; align-items: center; flex-wrap: wrap; padding: 8px 10px; border-top: 1px solid var(--ui-line); font-size: 11.5px; color: var(--ui-muted); }
+.ui-ig-ft { display: flex; gap: 10px; justify-content: space-between; align-items: center; flex-wrap: wrap; padding: 8px 12px; border-top: 1px solid var(--ui-line); font-size: 11.5px; color: var(--ui-muted); }
 .ui-ig-ft kbd { font: 600 10.5px ui-monospace, Menlo, monospace; border: 1px solid var(--ui-line); padding: 0 4px; margin-right: 2px; background: var(--ui-bg); }
 .ui-ig-none { font-weight: 700; }
 .ui-icf-src { display: none !important; }

@@ -2,11 +2,13 @@
  * ✨ Trésors — 🕯️ Garder la mémoire :
  *  - ✉️ Lettres aux descendants (capsule temporelle) : un texte, un son ou une vidéo qui ne s'ouvre qu'à une date — choisie,
  *    ou « aux N ans de » quelqu'un. Scellée, la lettre ne montre que pour qui, de qui et quand (le serveur garde le texte).
+ *    Une lettre qu'on vient de sceller s'annule avec ↶ ; en consultation, les lettres scellées sont invisibles et rien ne se modifie.
  *  - 👃 Souvenirs des sens, 🥘 livre de recettes, 🎶 chansons de la famille : une collection commune (formulaire, filtre, recherche),
  *    les deux derniers s'impriment en livre (couverture, sommaire, une page chacun).
  *  - 🎙️ L'entretien guidé : questions par thème lues à voix haute, enregistrement au micro rangé sur la fiche, un repère par question.
  *  - 🕯️ La veillée : en plein écran, les vies d'une branche racontées à voix haute, musique douce synthétisée.
  *  - 🎞 Une vie : le diaporama d'une seule personne (portrait, étapes datées, photos, carte, musique).
+ *    « 🎬 Petit film (Studio) » : le même contenu en projet du Studio d'animation (ext.tresorFilm, heritage-tresors-creer2.js).
  *  - 📮 Questionnaire aux anciens : préparer et télécharger un questionnaire, le suivre, importer les réponses (lib/questions_proches.php).
  */
 (() => {
@@ -55,28 +57,33 @@
                 if (!it && !v('body').trim() && !v('media_ids')) return T.fail(form.elements.body, i18n('Écris quelque chose ou joins un son, une vidéo ou une photo.'));
                 const from = v('from'), media = v('media_ids') ? v('media_ids').split(',').map(Number).filter(Boolean) : [];
                 const pid = /^\d+$/.test(from) ? Number(from) : (when === 'age' ? Number(v('for_person')) : 0);
-                await T.save({id: it?.id, kind: 'letter', person_id: pid || null, title: v('title') || (when === 'age' ? i18n('Pour ses {n} ans', {n: v('age')}) : i18n('Lettre')), body: v('body'), open_at: open,
+                const saved = await T.save({id: it?.id, kind: 'letter', person_id: pid || null, title: v('title') || (when === 'age' ? i18n('Pour ses {n} ans', {n: v('age')}) : i18n('Lettre')), body: v('body'), open_at: open,
                     data: {from, to: v('to'), when, for_person: Number(v('for_person')) || null, age: Number(v('age')) || null, media, occasion: when === 'age' ? i18n('à ses {n} ans', {n: v('age')}) : ''}});
-                T.toast(it ? i18n('Lettre enregistrée.') : i18n('🔒 Lettre scellée : elle s’ouvrira le {date}.', {date: T.dateFr(open)}), 'success'); after();
+                const nid = Number((saved?.result || saved)?.id) || 0, A = window.LCNDA_APP;
+                // capsule temporelle : une lettre qu'on vient de sceller s'annule avec ↶ (sans question), elle est simplement retirée
+                if (!it && nid && A?.undoToast) A.undoToast(i18n('🔒 Lettre scellée : elle s’ouvrira le {date}.', {date: T.dateFr(open)}), {undo: async () => { await T.post('tresor_write', {op: 'delete', id: nid}); after(); }});
+                else T.toast(it ? i18n('Lettre enregistrée.') : i18n('🔒 Lettre scellée : elle s’ouvrira le {date}.', {date: T.dateFr(open)}), 'success');
+                after();
             }}));
     }
     async function renderLetters(host, T) {
         const tr = await T.tree();
         const draw = async () => {
             const list = await T.items('letter'), who = v => (/^\d+$/.test(String(v || '')) ? T.name(tr.byId.get(Number(v))) : String(v || '').replace(/^txt:/, '')) || i18n('Quelqu’un');
-            const open = list.filter(x => !x.sealed), sealed = list.filter(x => x.sealed).sort((a, b) => a.open_at.localeCompare(b.open_at));
+            const ro = document.body.classList.contains('is-kiosk') || !!window.LCNDA_GUEST; // consultation : lecture seule, les lettres scellées restent invisibles
+            const open = list.filter(x => !x.sealed), sealed = ro ? [] : list.filter(x => x.sealed).sort((a, b) => a.open_at.localeCompare(b.open_at));
             host.innerHTML = `<div class="h-tr-row h-tr-noprint"><span class="h-tr-muted">${sealed.length > 1 ? i18n('{n} scellées', {n: String(sealed.length)}) : i18n('{n} scellée', {n: String(sealed.length)})} · ${open.length > 1 ? i18n('{n} ouvertes', {n: String(open.length)}) : i18n('{n} ouverte', {n: String(open.length)})}</span></div>
-                ${sealed.length ? `<h3>${i18n('🔒 En attente')}</h3><div class="h-tr-cards">${sealed.map(x => `<div class="h-tr-sealed"><span style="font-size:34px">✉️</span><b>${T.esc(x.title)}</b><small>${x.data?.to ? i18n('De {from} pour {to}', {from: T.esc(who(x.data?.from)), to: T.esc(x.data.to)}) : i18n('De {from}', {from: T.esc(who(x.data?.from))})}</small><span class="h-tr-pill">${i18n('s’ouvre le {date}', {date: T.esc(T.dateFr(x.open_at))})} · ${humanWait(daysTo(x.open_at))}</span><span><button type="button" class="h-tr-link" data-l-edit="${x.id}">${i18n('Modifier')}</button> · <button type="button" class="h-tr-link" data-l-del="${x.id}">${i18n('Supprimer')}</button></span></div>`).join('')}</div>` : ''}
-                <h3>${i18n('📬 Ouvertes')}</h3>${open.length ? (await Promise.all(open.map(async x => `<article class="h-tr-panel h-tr-print"><div class="h-tr-row" style="justify-content:space-between"><div><b>${T.esc(x.title)}</b><br><small class="h-tr-muted">${i18n('De {from}', {from: T.esc(who(x.data?.from))})}${x.data?.to ? ` · ${i18n('pour {nm}', {nm: T.esc(x.data.to)})}` : ''} · ${T.when(x.created_at, {label: i18n('écrite')})}${x.open_at ? ` · ${i18n('ouverte le {date}', {date: T.esc(T.dateFr(x.open_at))})}` : ''}</small></div><span class="h-tr-noprint"><button type="button" class="h-tr-link" data-l-edit="${x.id}">${i18n('Modifier')}</button> · <button type="button" class="h-tr-link" data-l-del="${x.id}">${i18n('Supprimer')}</button></span></div>${x.body ? `<div class="h-tr-letter">${T.esc(x.body)}</div>` : ''}${await mediaHtml(T, x.data?.media)}</article>`))).join('') : T.empty(i18n('Aucune lettre ouverte pour l’instant'), {icon: '📬', hint: i18n('Une lettre scellée s’ouvre toute seule le jour venu.')})}`;
+                ${sealed.length ? `<h3>${i18n('🔒 En attente')}</h3><div class="h-tr-cards">${sealed.map(x => `<div class="h-tr-sealed"><span style="font-size:34px">✉️</span><b>${T.esc(x.title)}</b><small>${x.data?.to ? i18n('De {from} pour {to}', {from: T.esc(who(x.data?.from)), to: T.esc(x.data.to)}) : i18n('De {from}', {from: T.esc(who(x.data?.from))})}</small><span class="h-tr-pill">${i18n('🔒 scellée jusqu’au {date}', {date: T.esc(T.dateFr(x.open_at))})} · ${humanWait(daysTo(x.open_at))}</span><span><button type="button" class="h-tr-link" data-l-edit="${x.id}">${i18n('Modifier')}</button> · <button type="button" class="h-tr-link" data-l-del="${x.id}">${i18n('Supprimer')}</button></span></div>`).join('')}</div>` : ''}
+                <h3>${i18n('📬 Ouvertes')}</h3>${open.length ? (await Promise.all(open.map(async x => `<article class="h-tr-panel h-tr-print"><div class="h-tr-row" style="justify-content:space-between"><div><b>${T.esc(x.title)}</b><br><small class="h-tr-muted">${i18n('De {from}', {from: T.esc(who(x.data?.from))})}${x.data?.to ? ` · ${i18n('pour {nm}', {nm: T.esc(x.data.to)})}` : ''} · ${T.when(x.created_at, {label: i18n('écrite')})}${x.open_at ? ` · ${i18n('ouverte le {date}', {date: T.esc(T.dateFr(x.open_at))})}` : ''}</small></div>${ro ? '' : `<span class="h-tr-noprint"><button type="button" class="h-tr-link" data-l-edit="${x.id}">${i18n('Modifier')}</button> · <button type="button" class="h-tr-link" data-l-del="${x.id}">${i18n('Supprimer')}</button></span>`}</div>${x.body ? `<div class="h-tr-letter">${T.esc(x.body)}</div>` : ''}${await mediaHtml(T, x.data?.media)}</article>`))).join('') : T.empty(i18n('Aucune lettre ouverte pour l’instant'), {icon: '📬', hint: i18n('Une lettre scellée s’ouvre toute seule le jour venu.')})}`;
         };
         host.addEventListener('click', async e => {
             const ed = e.target.closest('[data-l-edit]'); if (ed) { const it = (await T.items('letter')).find(x => x.id === Number(ed.dataset.lEdit)); return editLetter(T, it, draw); }
             const del = e.target.closest('[data-l-del]'); if (del) await T.removeUndo(Number(del.dataset.lDel), {msg: i18n('Lettre supprimée.'), after: draw}); // R7 : ↶ Annuler (le serveur la garde de côté, scellée)
         });
-        T.actions(host, {primary: {label: i18n('✉️ Écrire une lettre'), attrs: 'data-l-new', run: () => editLetter(T, null, draw)}});
+        if (!(document.body.classList.contains('is-kiosk') || window.LCNDA_GUEST)) T.actions(host, {primary: {label: i18n('✉️ Écrire une lettre'), attrs: 'data-l-new', run: () => editLetter(T, null, draw)}});
         await draw();
     }
-    F.push({key: 'lettres', group: 'memoire', icon: '✉️', title: 'Lettres aux descendants', desc: 'Un texte, un son ou une vidéo qui ne s’ouvre qu’à une date : « pour les 18 ans de Léa », « en 2050 ».', render: renderLetters});
+    F.push({key: 'lettres', group: 'memoire', icon: '✉️', title: 'Lettres aux descendants', desc: 'La capsule temporelle : un texte, un son, une vidéo ou une photo, scellés jusqu’à une date (« pour les 18 ans de Léa », « en 2050 »).', render: renderLetters});
     ext.tresorLetters = {ageDate, editLetter};
 
     /* ── Une collection d'éléments gardés (souvenirs des sens, recettes, chansons) : le formulaire, la liste, le livre ── */
@@ -375,7 +382,8 @@
         form.addEventListener('change', load);
         form.addEventListener('submit', e => e.preventDefault());
         await load();
-        T.actions(host, {primary: {label: i18n('🎞 Lancer le diaporama'), attrs: 'data-uv-go', run: () => play()}});
+        T.actions(host, {primary: {label: i18n('🎞 Lancer le diaporama'), attrs: 'data-uv-go', run: () => play()},
+            more: document.body.classList.contains('is-kiosk') || window.LCNDA_GUEST || !ext.openAnimStudio ? [] : [{label: i18n('🎬 Petit film (Studio)'), attrs: 'data-uv-film', title: i18n('Le petit film de l’ancêtre : un projet du Studio d’animation fait tout seul, à retoucher'), run: () => ext.tresorFilm?.dialog(T, Number(form.elements.who.value) || 0)}]});
         function play() {
             if (slides.length < 2) return T.toast(i18n('Pas assez d’éléments pour un diaporama.'), 'error');
             const sec = Math.max(3, Number(form.elements.sec.value) || 6), voice = form.elements.voice.checked, stopMusic = form.elements.music.checked ? vieMusic() : () => {};
@@ -400,7 +408,7 @@
             draw();
         }
     }
-    F.push({key: 'une-vie', group: 'memoire', icon: '🎞', title: 'Une vie en diaporama', desc: 'Une personne, et le diaporama est prêt : son portrait, chaque étape avec sa date et son lieu, ses photos, la carte de sa vie, une musique douce.', render: renderUneVie});
+    F.push({key: 'une-vie', group: 'memoire', icon: '🎞', title: 'Une vie en diaporama', desc: 'Une personne, et le diaporama est prêt : son portrait, chaque étape avec sa date et son lieu, ses photos, la carte de sa vie ; ou 🎬 un petit film à retoucher dans le Studio.', render: renderUneVie});
 
     /* ═════════ 📮 Questionnaire aux anciens : préparer, télécharger, suivre, recevoir les réponses (lib/questions_proches.php) ═════════ */
     const QP_WORD = {prepared: ['À faire', 'yellow'], sent: ['En cours', 'blue'], answered: ['Terminé', 'green'], filed: ['Terminé', 'grey']};

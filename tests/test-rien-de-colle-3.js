@@ -210,7 +210,7 @@ function detect3(opts) {
         if (!visible(f) || f.closest(SKIP) || posOut(f)) continue;
         const lab = f.closest('label') || (f.id && W.querySelector(`label[for="${CSS.escape(f.id)}"]`)); if (!lab) continue;
         const fr = (f.matches('[type=checkbox],[type=radio]') && cs(f).appearance === 'none' && f.getBoundingClientRect().width < 2) ? null : f.getBoundingClientRect(); if (!fr || fr.width < 2) continue;
-        const tw2 = document.createTreeWalker(lab, NodeFilter.SHOW_TEXT); let best = null;
+        const tw2 = document.createTreeWalker(lab, NodeFilter.SHOW_TEXT); let best = null, side = '';
         for (let n = tw2.nextNode(); n; n = tw2.nextNode()) {
             if (!n.nodeValue.trim() || (n.parentElement && (n.parentElement.closest('select, textarea, button, [hidden], .sr-only, option') || !visible(n.parentElement)))) continue;
             // un texte qui fait partie du champ lui-même (l'unité « px » à côté du nombre, l'aide sous le champ dans la même boîte) : pas le libellé
@@ -219,10 +219,10 @@ function detect3(opts) {
                 if (t.width < 1) continue;
                 const sameRow = Math.min(t.bottom, fr.bottom) - Math.max(t.top, fr.top) > 2, sameCol = Math.min(t.right, fr.right) - Math.max(t.left, fr.left) > 2;
                 const gap = sameRow ? Math.max(fr.left - t.right, t.left - fr.right) : sameCol ? Math.max(fr.top - t.bottom, t.top - fr.bottom) : 99;
-                if (best === null || gap < best) best = gap;
+                if (best === null || gap < best) { best = gap; side = sameRow ? 'à côté' : 'dessous'; }
             }
         }
-        if (best !== null && best < LABEL - 0.5 && best > -2) add('libelle|' + pathOf(f), {type: 'libellé', kind: 'champ', label: (lab.textContent || '').trim().slice(0, 30), item: describe(f), box: pathOf(lab), bad: `${Math.round(best * 10) / 10}px du libellé`});
+        if (best !== null && best < LABEL - 0.5 && best > -2) add('libelle|' + pathOf(f), {type: 'libellé', kind: 'champ', label: (lab.textContent || '').trim().slice(0, 30), item: describe(f), box: pathOf(lab), bad: `${Math.round(best * 10) / 10}px du libellé (${side})`});
     }
     return out;
 }

@@ -254,6 +254,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `genealogie-inserer` | local | app-inserer.js | oui |  |
 | `genealogie-inserer-recents` | local | app-inserer.js | non | le panier et ses derniers éléments, les derniers insérés (des fiches de cette base) |
 | `genealogie-jeux-famille-presets` | local | app-jeu-famille.js | oui |  |
+| `genealogie-jeux-memory-records` | local | app-jeu-memory.js, heritage-tresors-jeux2.js | non | 🏆 meilleurs scores du Memory à un joueur (« village:10 » → coups, temps) : des données ; ils suivent la base (SITE_DEFAULT_KEYS), pas un ensemble de réglages |
 | `genealogie-jeux-tri` | local | app-jeu.js | oui |  |
 | `genealogie-journee` | local | heritage-journee.js | oui |  |
 | `genealogie-keynote-prefs` | local | heritage-keynote.js | oui |  |

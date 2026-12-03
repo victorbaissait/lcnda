@@ -358,6 +358,7 @@
     const SITE_DEFAULT_KEYS = [
         'genealogie-design','genealogie-design-presets','genealogie-menu-order','genealogie-menu-hidden','genealogie-menu-names','genealogie-menu-icons','genealogie-lightbox-sections','genealogie-calendar-choices','genealogie-diagram-kinds','genealogie-house-snap','genealogie-house-lib','genealogie-decor-tree','genealogie-decor-tree-formats','genealogie-decor-tree-styles','genealogie-edit-tools-order','genealogie-maintenance-groups','genealogie-list-groups','genealogie-mylists-order','genealogie-keynote-prefs','genealogie-vector-map-palette',
         'genealogie-connexions', // 🧺 Panier et connexions (heritage-connexions.js)
+        'genealogie-jeux-memory-records', // 🏆 meilleurs scores du Memory (app-jeu-memory.js, trésor « 🗺️ Le mémory des lieux »)
         'genealogie-tx-glossaire', // 📖 Mon glossaire de l’Atelier de transcription (heritage-atelier-aides.js)
         'genealogie-tx-consignes', // ⚙️ mes consignes pour l’IA (« 🧠 Aider l’IA », heritage-transcribe-contexte.js)
         'genealogie-enquete-photo', // 🔎 Enquête photo : l’IA (éteinte au départ), marge de l’ombre, vue, questions guidées (heritage-enquete-photo.js)
@@ -5460,7 +5461,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         const data=await api('family_objects');if(token!==state.workspaceToken||state.module!=='listes')return;
         const objects=data.objects||[];const editing=editId===0?{id:0,title:'',transfers:[],media:[]}:objects.find(o=>Number(o.id)===Number(editId));
         const UI=window.LCNDA_UI;
-        $('#workspace').innerHTML=`<section class="page collection-page">${UI.pageHeader({title:'Objets de famille',help:'La bague, l’horloge, le livre de messe… avec leur photo, de qui à qui ils sont passés, et qui les a aujourd’hui.',primary:'<button type="button" class="button" id="object-add">＋ Objet</button>'})}
+        $('#workspace').innerHTML=`<section class="page collection-page">${UI.pageHeader({title:'Objets de famille',help:'La bague, l’horloge, le livre de messe… avec leur photo, de qui à qui ils sont passés, et qui les a aujourd’hui.',primary:'<button type="button" class="button" id="object-add">＋ Objet</button>',actions:window.LCNDA_EXT?.tresors?[`<button type="button" class="button secondary" data-tr2-goto="objets-famille" title="${escapeHtml(i18n('Les mêmes objets, en vue « mémoire » : photo, origine, à qui ils ont appartenu et à qui ils iront'))}">${escapeHtml(i18n('🏺 Vue « mémoire »'))}</button>`]:[]})}
             ${editing?familyObjectFormHtml(editing):''}<div data-objects-bar></div><div data-objects-list></div></section>`;
         const box=$('[data-objects-list]'),LM=UI.listMatch,photo=o=>o.media?.find(m=>m.media_type==='image'),who=(p,t)=>p?personName(p):(t||'');
         const passIds=o=>(o.transfers||[]).flatMap(t=>[t.from_person_id,t.to_person_id]).map(Number).filter(Boolean),passNames=o=>(o.transfers||[]).flatMap(t=>[t.from_text,t.to_text]).filter(Boolean);
