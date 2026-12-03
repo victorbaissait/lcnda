@@ -29,6 +29,20 @@ La table en bas est produite par le crible du test (toutes les clés de `localSt
   Les secrets, brouillons, la langue, etc. ne sont **ni gardés ni effacés**.
 - **Exporter / Importer un fichier** (`.lcnda-reglages.json`, `type: lcnda-reglages`, `reg`) : les mêmes clés, nettoyées (aucun secret, aucun chemin, aucune recherche tapée) ; à l’import, chaque valeur est vérifiée (taille, HTML, types).
 
+## Les cadres (🖼, `heritage-cadres-pages.js`)
+
+Les quatre niveaux d’un cadre (du plus fort au plus faible : seulement ici › ce bloc partout › la page › l’app) sont tous dans des clés
+`genealogie-cadres-*`, donc **gardés** par « toute l’app » (et dans le défaut du site, `SITE_DEFAULT_KEYS`) :
+
+| Clé | Contenu | Gardé ? |
+|---|---|---|
+| `genealogie-cadres-app` | 4. la règle générale (Cadres de l’app) et chaque famille de cadres | oui |
+| `genealogie-cadres-pages` | 3. `{page: {sorte: style}}` ; 2. `_blocs: {genre: style}` (« Ce bloc partout » : `b.pblock.journal`, `c.h-tr-card`…) ; 1. `{page: {'i:sorte:[p12:]clé': style}}` (« Seulement ici », `p12` = la fiche ouverte) | oui (un seul objet : jamais une clé par carte en `…-<nombre>`) |
+| `genealogie-cadres-pages-noms` | les noms lisibles (pages, cartes, fiches) et le nombre de cadres touchés vu la dernière fois (`#n`) pour « 🖼 Tous les cadres » | oui |
+
+Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thématique, d’une enquête) restent dans la base (pas un réglage) ;
+« 🖼 Tous les cadres » les liste aussi (`api.php?action=cadres_overview`).
+
 ## Hors localStorage
 
 | Où | Quoi | Gardé ? | Pourquoi |

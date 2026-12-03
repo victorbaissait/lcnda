@@ -286,3 +286,23 @@ dialog.modal.cadre-tr-dlg { width: min(760px, calc(100vw - 16px)); max-width: ca
 .cadres-all-sw.has-cadre-pd, .cadres-all-sw.has-cadre-mg { padding: 0 !important; margin: 0 !important; }
 .cadres-all-acts { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
 @media (max-width: 560px) { .cadres-all-acts { grid-column: 1 / -1; justify-content: flex-start; } }
+
+/* 🖼 « Où ? » en haut du panneau d'un cadre (heritage-cadres-pages.js) : seulement ici / ce bloc partout / toute la page / l'app */
+.cadres-lvl { display: grid; gap: 4px; min-width: 0; }
+.cadres-lvl-t { font-size: 13px; }
+.cadres-lvl-row { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 4px 6px; border: 1px solid transparent; }
+.cadres-lvl-row.is-on { border-color: var(--ink); background: var(--paper); }
+.cadres-lvl-row label { display: flex; align-items: flex-start; gap: 8px; flex: 1 1 auto; min-width: 0; cursor: pointer; }
+.cadres-lvl-row label span { display: grid; min-width: 0; }
+.cadres-lvl-row small { color: var(--muted); overflow-wrap: anywhere; }
+.cadres-lvl-row .link-button { flex: none; white-space: nowrap; }
+.cadres-lvl-src { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.cadres-scope .cadres-scope-n { margin: 0; font-size: 13px; }
+/* « 🖼 Tous les cadres » : une section par niveau, dans l'ordre de priorité */
+.cadres-all-sec { display: grid; gap: 6px; min-width: 0; }
+.cadres-all-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cadres-all-rank { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 2px solid var(--ink); font-size: 12px; }
+.cadres-all-drop { margin-left: auto; text-transform: none; letter-spacing: 0; }
+.cadres-all-n { display: block; }
+.cadres-all-order { font-size: 13px; }
+@media (max-width: 600px) { .cadres-lvl-row { flex-wrap: wrap; } .cadres-all-drop { margin-left: 0; } }

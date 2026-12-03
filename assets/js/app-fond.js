@@ -337,7 +337,8 @@
             <p class="muted">Ce qu’on voit derrière les blocs, sur toutes les pages. Le fond reste très pâle pour ne jamais gêner la lecture ; la couleur du papier vient du Preset (ou de ton thème).</p>
             ${FIELDS.map(n => `<input type="hidden" name="${n}" value="${esc(V[n])}" form="design-form" data-lcf-f="${n}">`).join('')}
             <p class="ui-notice ui-notice-info lcf-prio" data-lcf-prio hidden></p>
-            <div class="lcf-lab"><span>1</span> Le fond</div><div class="lcf-choices" data-lcf-choices></div>
+            <div class="lcf-lab"><span>1</span> Le fond</div><div class="lcf-groups" data-lcf-choices></div>
+            <div class="lcf-mine-bar" data-lcf-minebar><button type="button" class="button small" data-lcf-create>✏️ Créer mon fond</button><span class="muted">Vierge, ou à partir d’un fond ci-dessus : une petite tuile qui se répète.</span></div>
             <div class="lcf-grid"><div>
                 <div class="lcf-lab"><span>2</span> Réglages en plus</div>
                 <div class="lcf-set" data-lcf-set="size"><div class="lcf-k">Taille du motif</div><div class="segmented lcf-seg" data-lcf-seg="size">${[['s', 'Petit'], ['m', 'Moyen'], ['l', 'Grand']].map(([v, l]) => `<button type="button" data-v="${v}">${l}</button>`).join('')}</div><p class="muted">Les carreaux, points ou lignes plus serrés ou plus espacés.</p></div>
@@ -361,6 +362,7 @@
     }
     /** les couleurs du moment (Preset, couleur principale, thème) pour l'aperçu et les vignettes */
     const ctxNow = () => ({...lastCtx});
+    const openG = {}; // les groupes ouverts ou fermés à la main (le temps de la visite)
     function bind(box) {
         if (!box || box.dataset.lcfBound) return; box.dataset.lcfBound = '1';
         const $ = s => box.querySelector(s), field = n => box.querySelector(`[data-lcf-f="${n}"]`);
@@ -368,7 +370,11 @@
         const cur = () => read(Object.fromEntries(FIELDS.map(n => [n, field(n).value])));
         const draw = () => {
             const F = cur(), ctx = ctxNow();
-            $('[data-lcf-choices]').innerHTML = KINDS.map(([k, t, s]) => `<button type="button" class="lcf-ch${F.kind === k ? ' is-on' : ''}" data-lcf-kind="${k}" aria-pressed="${F.kind === k}" aria-label="Fond : ${t}"><span class="lcf-th"><span class="lcf-bg" data-th="${k}"></span>${k === 'photo' ? '<span class="lcf-veil"></span>' : ''}<i></i><i></i></span><b>${t}${k === 'carreaux' ? ' <span class="lcf-pill is-def">Par défaut</span>' : k === 'uni' ? '' : ' <span class="lcf-pill">Nouveau</span>'}</b><small>${s}</small></button>`).join('');
+            const card = (k, t, s) => `<button type="button" class="lcf-ch${F.kind === k ? ' is-on' : ''}" data-lcf-kind="${esc(k)}" aria-pressed="${F.kind === k}" aria-label="${esc(T('Fond : {nm}', {nm: t}))}"><span class="lcf-th"><span class="lcf-bg" data-th="${esc(k)}"></span>${k === 'photo' ? '<span class="lcf-veil"></span>' : ''}<i></i><i></i></span><b>${esc(t)}${k === 'carreaux' ? ' <span class="lcf-pill is-def">Par défaut</span>' : k === 'uni' || k.startsWith('perso:') ? '' : ' <span class="lcf-pill">Nouveau</span>'}</b><small>${esc(s)}</small></button>`;
+            const mine = persoRead(), groups = [...GROUPS.map(([g, l, ks]) => [g, l, ks.map(k => KINDS.find(x => x[0] === k))]), ...(mine.length ? [['mes', 'Mes fonds', mine.map(f => ['perso:' + f.id, f.nom, T('mon fond')])]] : [])];
+            $('[data-lcf-choices]').innerHTML = groups.map(([g, l, items]) => { const has = items.some(x => x[0] === F.kind), open = g in openG ? openG[g] : has, chosen = has ? items.find(x => x[0] === F.kind)[1] : '';
+                return `<div class="lcf-group${open ? ' is-open' : ''}" data-lcf-g="${g}"><button type="button" class="lcf-gh" data-lcf-group="${g}" aria-expanded="${open}"><span class="lcf-arr" aria-hidden="true">${open ? '▾' : '▸'}</span> <b>${esc(l)}</b> <span class="lcf-gn">(${items.length})</span>${chosen ? ` <span class="lcf-gcur">✓ ${esc(chosen)}</span>` : ''}</button>${open ? `<div class="lcf-choices">${items.map(([k, t, s]) => card(k, t, s)).join('')}</div>` : ''}</div>`; }).join('');
+            $('[data-lcf-minebar]').hidden = ro();
             box.querySelectorAll('[data-th]').forEach(el => { const b = bgOf(F, {...ctx, dark: false}, el.dataset.th, true); el.style.backgroundImage = b.img; el.style.backgroundSize = b.size; el.style.backgroundPosition = b.photo ? 'center' : '0 0'; if (b.photo) el.style.filter = 'blur(3px)'; });
             box.querySelectorAll('[data-lcf-seg="size"] button').forEach(b => b.classList.toggle('is-active', b.dataset.v === F.size));
             box.querySelectorAll('[data-lcf-seg="pvmode"] button').forEach(b => b.classList.toggle('is-active', (b.dataset.v === 'sombre') === pv.dark));
@@ -394,7 +400,7 @@
             ws.style.backgroundImage = b.img; ws.style.backgroundSize = b.size; ws.style.backgroundPosition = b.photo ? 'center' : '0 0';
             box.querySelectorAll('.lcf-top span').forEach(s => s.classList.toggle('on', s.dataset.p === pv.page));
             $('[data-lcf-title]').textContent = {fiche: 'Louise BORIE', dash: 'Vue d’ensemble', reg: 'Thème et couleurs'}[pv.page];
-            $('[data-lcf-pvnote]').textContent = !on ? 'Cette page est décochée dans « Sur quelles pages » : fond uni ici.' : F.kind === 'uni' ? 'Fond uni : rien derrière les blocs.' : F.kind === 'photo' && !photo() ? 'Choisis une photo : en attendant, la maison de l’exemple.' : `${KINDS.find(k => k[0] === F.kind)[1]} — ${pv.dark ? 'en mode sombre, le motif s’éclaircit tout seul' : 'la couleur du papier vient du Preset'}.`;
+            $('[data-lcf-pvnote]').textContent = !on ? 'Cette page est décochée dans « Sur quelles pages » : fond uni ici.' : F.kind === 'uni' ? 'Fond uni : rien derrière les blocs.' : F.kind === 'photo' && !photo() ? 'Choisis une photo : en attendant, la maison de l’exemple.' : `${F.kind.startsWith('perso:') ? persoGet(F.kind)?.nom : KINDS.find(k => k[0] === F.kind)[1]} — ${pv.dark ? 'en mode sombre, le motif s’éclaircit tout seul' : 'la couleur du papier vient du Preset'}.`;
             // ce qui passe devant (validé) : on le dit au lieu de laisser croire que le choix ne marche pas
             const root = document.documentElement, prio = [];
             if (root.classList.contains('a11y-contrast')) prio.push('Accessibilité → « Contraste élevé » est activé : il met un fond uni partout, il passe devant ce réglage.');
@@ -406,6 +412,8 @@
             const d = {...readDesign(), ...Object.fromEntries(FIELDS.map(n => [n, field(n).value]))}; apply(d, lastCtx); // tout de suite à l'écran ; le formulaire le garde (✓ Enregistré, ↶ Annuler)
             field('bgKind').dispatchEvent(new Event('change', {bubbles: true})); draw(); };
         box.addEventListener('click', e => {
+            const gh = e.target.closest('[data-lcf-group]'); if (gh) { const g = gh.dataset.lcfGroup; openG[g] = gh.getAttribute('aria-expanded') !== 'true'; draw(); box.querySelector(`[data-lcf-group="${g}"]`)?.focus({preventScroll: true}); return; }
+            if (e.target.closest('[data-lcf-create]')) { if (!ro()) openMaker({from: cur().kind, onUse: id => { const g = 'mes'; openG[g] = true; set({bgKind: 'perso:' + id}); }, onChange: () => { apply(readDesign(), lastCtx); draw(); }}); return; }
             const k = e.target.closest('[data-lcf-kind]'); if (k) { set({bgKind: k.dataset.lcfKind}); if (k.dataset.lcfKind === 'photo' && !photo()) $('[data-lcf-file]').click(); return; }
             const sb = e.target.closest('[data-lcf-seg] button'); if (sb) { const g = sb.parentElement.dataset.lcfSeg;
                 if (g === 'size') set({bgSize: sb.dataset.v}); else { if (g === 'pvmode') pv.dark = sb.dataset.v === 'sombre'; if (g === 'pvpage') pv.page = sb.dataset.v; draw(); } return; }
@@ -428,7 +436,7 @@
         box.lcfDraw = draw;
     }
 
-    window.LCNDA_FOND = {KINDS, AREAS, PHOTO_KEY, read, apply, setModule, panelHtml, bind, bgOf};
+    window.LCNDA_FOND = {KINDS, GROUPS, AREAS, PHOTO_KEY, PERSO_KEY, OP_MAX, SVG_MAX, read, apply, setModule, panelHtml, bind, bgOf, cleanSvg, cleanFond, persoRead, persoWrite, persoBg, tileSvg, TILES, openMaker: o => openMaker(o)};
     // le cadre, une fois la page de Thème et couleurs dessinée (et à chaque fois qu'elle se redessine)
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     ext.afterDesign = ext.afterDesign || [];
