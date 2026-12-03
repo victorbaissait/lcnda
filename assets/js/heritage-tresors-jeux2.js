@@ -41,11 +41,11 @@
 .h-tr2-qs{margin:0;padding-left:20px}.h-tr2-qs li{margin:3px 0}
 .h-tr2-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
 .h-tr2-loto{border-collapse:collapse;width:100%;table-layout:fixed}
-.h-tr2-loto td{border:2px solid var(--ink,#111);padding:8px 4px;text-align:center;font-weight:700;overflow-wrap:anywhere;height:42px}
+.h-tr2-loto td{border:2px solid var(--ink,#111);padding:6px 2px;text-align:center;font-weight:700;font-size:14px;overflow-wrap:break-word;hyphens:auto;height:42px}
 .h-tr2-loto td.is-on{background:var(--blue,#2a7de1);color:var(--on-blue,#fff)}
 .h-tr2-card{border:2px solid var(--ink,#111);padding:10px 12px;background:var(--card-bg,#fff);box-shadow:var(--shadow-small);min-width:0}
 .h-tr2-card header{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;font-size:13px}
-.h-tr2-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.h-tr2-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
 .h-tr2-draw{display:grid;gap:10px;justify-items:center;text-align:center;padding:16px 20px;border:2px solid var(--ink,#111);background:var(--card-bg,#fff);box-shadow:var(--shadow-small)}
 .h-tr2-draw:fullscreen{align-content:center;background:#0d1a33;color:#fff}
 .h-tr2-ball{font-size:clamp(30px,7vw,72px);font-weight:800;font-family:Georgia,serif;line-height:1.1;overflow-wrap:anywhere;max-width:100%}
@@ -333,7 +333,7 @@
             host.innerHTML = `${houses.length > 1 ? `<div class="h-tr-row h-tr-noprint"><label>${T.esc(i18n('La maison'))}<select data-ho2-pick>${houses.map(x => `<option value="${x.id}"${x.id === h.id ? ' selected' : ''}>${T.esc(x.name || i18n('Maison de famille'))}${x.place ? ` — ${T.esc(x.place)}` : ''}</option>`).join('')}</select></label></div>` : ''}
                 <div class="h-tr2-house"><div class="h-tr2-box" style="min-width:0"><h3>🏠 ${T.esc(h.name || i18n('Maison de famille'))}</h3>
                     <p>${T.esc([commune, h.period].filter(Boolean).join(' · '))}</p>
-                    <p class="h-tr-muted">${T.esc(i18n('{n} habitants notés dans la maison · {f} étages · {r} pièces · {v} époques', {n: String((h.links?.people || []).length), f: String(h.floors || 0), r: String(h.rooms || 0), v: String((h.links?.versions || []).length)}))}</p>
+                    <p class="h-tr-muted">${T.esc([T.pl((h.links?.people || []).length, i18n('habitant noté dans la maison'), i18n('habitants notés dans la maison')), T.pl(h.floors || 0, i18n('étage'), i18n('étages')), T.pl(h.rooms || 0, i18n('pièce'), i18n('pièces')), T.pl((h.links?.versions || []).length, i18n('époque'), i18n('époques'))].join(' · '))}</p>
                     ${(h.links?.versions || []).length ? `<p>${T.esc(i18n('Les époques du plan : {list}', {list: h.links.versions.map(v => [v.date, v.label].filter(Boolean).join(' ')).join(' · ')}))}</p>` : ''}
                     <div class="h-tr2-links h-tr-noprint">${links.join('')}</div></div>
                     <div class="h-tr2-box">${h.thumb ? `<img class="h-tr2-plan" src="${T.esc(h.thumb)}" alt="${T.esc(i18n('Le plan de la maison'))}">` : T.empty(i18n('Pas encore de plan dessiné'), {icon: '📐'})}${ro() ? '' : `<div class="h-tr2-acts h-tr-noprint"><button type="button" class="button small secondary" data-ho2-open>${T.esc(i18n('📐 Ouvrir le plan'))}</button></div>`}</div></div>
