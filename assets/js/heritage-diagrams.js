@@ -51,14 +51,28 @@
         critWrapApi();
         const ready = () => { const v = ctl.get(); critPane = v.rules.some(r => ext.criteria.useful(r)) ? {pane, ctl} : (critPane?.pane === pane ? null : critPane);
             pane._critReady = ext.criteria.ids(v).then(ids => { pane._critIds = ids; }).catch(e => { pane._critIds = null; toast(e.message || String(e), 'error'); });
-            const t = ext.criteria.text(v); onSum?.(t ? i18n('Seulement : {c}', {c: t}) : ''); const n = host.querySelector('[data-crit-note]'); if (n) n.hidden = true; };
-        ctl.onChange(ready); ready();
+            const t = ext.criteria.text(v); onSum?.(t ? i18n('Critères : {x}', {x: t}) : ''); const n = host.querySelector('[data-crit-note]'); if (n) n.hidden = true; }; // « Seulement : … » seulement une fois les données prises et filtrées (critAfter)
+        ctl.onChange(ready); ready(); ctl._onSum = onSum;
         pane.addEventListener('click', e => { if (e.target.closest('button') === go) { pane._critUsed = false; critPane = ctl.get().rules.some(r => ext.criteria.useful(r)) ? {pane, ctl} : critPane; } }, true);
         return ctl;
     }
     /** après « Prendre… » : des critères qui n'ont rien changé (le dessin ne parle pas de ces personnes) → on le dit */
+    /** les données prises : celles qui nomment une personne (pid, person_id) sont gardées seulement si elle répond (un filet commun à tous les panneaux) */
+    const CRIT_KEYS = ['pid', 'person_id', 'personId'];
+    function critFilterSpec(pane, s, ctl) {
+        const v = ctl.get(); if (!v.rules.some(r => ext.criteria.useful(r))) return s;
+        const ids = pane._critIds; if (!ids) return s;
+        for (const key of ['rows', 'events', 'points', 'people', 'items', 'lives']) {
+            const arr = s[key]; if (!Array.isArray(arr) || !arr.length) continue;
+            const pk = CRIT_KEYS.find(k => arr.some(r => r && typeof r === 'object' && Number(r[k]) > 0)); if (!pk) continue;
+            s[key] = arr.filter(r => ids.has(Number(r?.[pk]) || 0)); pane._critUsed = true;
+        }
+        return s;
+    }
     function critAfter(pane, ctl) {
         const v = ctl.get(), on = v.rules.some(r => ext.criteria.useful(r)), n = pane.querySelector('[data-crit-note]');
+        // la phrase au-dessus du dessin dit ce qui est vraiment fait : « Seulement : … » ou « ne changent pas ce dessin-ci »
+        if (on) ctl._onSum?.(pane._critUsed ? i18n('Seulement : {c}', {c: ext.criteria.text(v)}) : '⚠️ ' + i18n('Ces critères ne changent pas ce dessin-ci : il ne compte pas les personnes une à une.'));
         if (n) { n.hidden = !on || !!pane._critUsed; n.textContent = on && !pane._critUsed ? '⚠️ ' + i18n('Ces critères ne changent pas ce dessin-ci : il ne compte pas les personnes une à une.') : ''; }
     }
     const toast = (...a) => A().toast(...a);
@@ -414,6 +428,7 @@
         const shownRows = {}; // C6 : combien de lignes chaque tableau montre (« Voir les suivantes », « Tout voir »)
         const inline = !!host;
         const dlg = document.createElement(inline ? 'div' : 'dialog'); dlg.className = inline ? 'h-dg-dlg h-dg-inline' : 'modal h-dg-dlg'; dlg.dataset.ownClose = '1';
+        dlg._spec = () => JSON.parse(JSON.stringify(spec)); // le diagramme en cours (lecture seule : essais, vérifications)
         const kindOf = () => R().KINDS[spec.kind] || R().KINDS.columns;
         dlg.innerHTML = `<div class="h-dg-shell">
             ${inline ? `<div class="h-dg-inhead"><nav class="h-dg-crumb eyebrow" data-dg-crumb aria-label="${esc(i18n('Fil d’Ariane'))}">${crumb}</nav><button type="button" class="button small secondary" data-dg-back>${esc(i18n('← Mes diagrammes'))}</button></div>` : ''}
@@ -494,7 +509,7 @@
                 let box = null;
                 const keepCrit = s => {
                     if (box && O?.keepQ) { const kq = O.keepQ(O.read(box)); if (Object.keys(kq).length) s.dgq = kq; else delete s.dgq; } // le groupe, les critères, la période du bloc ⚙ Options
-                    if (!crit) return s; const v = crit.get(); if (v.rules.some(r => ext.criteria.useful(r))) s.crit = v; else delete s.crit; critAfter(pane, crit); return s; };
+                    if (!crit) return s; critFilterSpec(pane, s, crit); const v = crit.get(); if (v.rules.some(r => ext.criteria.useful(r))) s.crit = v; else delete s.crit; critAfter(pane, crit); return s; };
                 kindOf().fromApp.bind(pane, {spec: () => clone(spec), apply: s => { spec = keepCrit(s); delete spec.live; appSum = lastSum; tab = 'data'; paint(); later(); }, set: s => { spec = keepCrit(s); appSum = lastSum; later(); } /* set : sans changer d'onglet, spec.live gardé */});
                 // le groupe de personnes et la période communs, ajoutés au panneau propre du type (heritage-diagram-options.js)
                 if (!c) { ext.diagramGraphique?.mount(pane, k); return; } // « Graphique » : des points de départ tout prêts (heritage-diagram-graphique.js)
@@ -516,7 +531,7 @@
                 if (tbox) O.setCurrent(tbox);
                 b.disabled = true;
                 try { const tq = tbox ? O.read(tbox) : null; if (acrit && pane._critReady) await pane._critReady; spec = await kindOf().app.fill(clone(spec), key); delete spec.live;
-                    if (acrit) { const cv = acrit.get(); if (cv.rules.some(r => ext.criteria.useful(r))) spec.crit = cv; else delete spec.crit; critAfter(pane, acrit); }
+                    if (acrit) { critFilterSpec(pane, spec, acrit); const cv = acrit.get(); if (cv.rules.some(r => ext.criteria.useful(r))) spec.crit = cv; else delete spec.crit; critAfter(pane, acrit); }
                     if (tq?.live) spec.live = {tree: key, label: kSel.selectedOptions[0]?.textContent || '', dg: O.dgParams(tq), tq: {...tq, live: true}, sum: tsum(tq)};
                     appSum = tq ? tsum(tq) : '';
                     tab = 'data'; paint(); later(); toast('Données prises dans ton arbre.'); } catch (err) { toast(err.message, 'error'); } finally { b.disabled = false; } });
