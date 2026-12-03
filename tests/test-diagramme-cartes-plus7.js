@@ -237,7 +237,7 @@ const sandboxPart = async () => {
         const PY51 = X.popFor(await X.loadPop(), 1851), U19 = PY51.byDep.get('19'), popT = PY51.units.reduce((a, x) => a + x.pop, 0); assert.ok(Math.abs(Number(c19['data-p7-e']) - 42 * U19.pop / popT) < .01, 'attendu = total × part de la population');
         assert.match(svg, /2 événements hors de ces années et 1 hors de France ne sont pas comptés/); assert.match(svg, /Seulement la France, de 1801 à 1921/);
         assert.match(svg, /<pattern id="p7x\w+"/); assert.match(svg, /pas de chiffre de population/); assert.match(svg, /Comment lire/);
-        assert.match(svg, /href="https:\/\/www\.insee\.fr\/[^"]+" target="_blank" rel="noopener"/, 'la source, avec ↗');
+        assert.match(svg, /href="https:\/\/www\.insee\.fr\/[^"]+" target="_blank" rel="noopener noreferrer"><title>https:\/\/www\.insee\.fr\/[^<]+<\/title><text class="p7-popsrc"[^>]*>↗ Population : Insee/, 'la source, avec ↗ devant et l’adresse en bulle');
     });
     await t('🗺 le fond de ⚙️ Personnaliser marche sur les 7 cartes (couleur unie, aucun fond) ; la projection choisie (spec.o.proj) aussi', async () => {
         for (const k of KINDS) { const s0 = R.KINDS[k].sample();

@@ -180,6 +180,7 @@ const check = async (name, fn) => { try { await fn(); results.push([name, true])
 await ctx.addInitScript(() => { try { localStorage.setItem('lcnda-sheet-sections-open', JSON.stringify({human: {s_ident: false, s_family: false, s_life: false, s_docs: false}})); } catch (_) {} }); // 🗂 sur téléphone les sections de la fiche sont repliées sauf la première (validé) : ici, toutes ouvertes
             await ctx.route(/cdn\.jsdelivr\.net|unpkg\.com|tile|openstreetmap/, r => r.abort());
             const page = await ctx.newPage();
+            await page.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
             const errors = []; page.on('pageerror', e => errors.push('pageerror: ' + e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errors.push('console: ' + m.text()); });
             await page.goto(base); await page.waitForFunction(() => window.LCNDA_APP?.openPersonById && window.LCNDA_EXT?.oldTrade && window.LCNDA_EXT?.world);
             if (dark) await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });

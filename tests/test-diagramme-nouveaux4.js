@@ -192,7 +192,7 @@ const sandbox = async () => {
         const keys = [...S].filter(s => s && /\p{L}{3}/u.test(s));
         assert.ok(keys.length > 60, keys.length);
         for (const l of ['en', 'es', 'de', 'it', 'pt', 'pl', 'nl']) { const d = JSON.parse(src(`assets/i18n/${l}.json`)); const miss = keys.filter(x => !d[x]); assert.deepEqual(miss, [], l); }
-        assert.match(src('index.php'), /heritage-diagram-nouveaux4\.js\?v=1/);
+        assert.match(src('index.php'), /<script src="assets\/js\/heritage-diagram-nouveaux4\.js\?v=\d+" defer><\/script>/);
     });
 };
 

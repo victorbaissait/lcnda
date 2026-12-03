@@ -356,6 +356,9 @@ const live = async () => {
                         const msg = await p.evaluate(() => document.querySelector('[data-cq-msg]')?.textContent || '✓ onglet Données'); assert.match(msg, /^✓/, msg);
                         await p.waitForFunction(w => (document.querySelector('[data-dg-preview]')?.innerHTML || '').includes(w) && document.querySelector('[data-dg-preview] svg [data-geo-map]'), EXPECT[k], {timeout: 20000})
                             .catch(async () => { throw new Error('attendu « ' + EXPECT[k] + ' » : ' + (await p.$eval('[data-dg-preview]', e => e.textContent.slice(0, 400)))); });
+                        // le dessin des données prises (et plus l'exemple, qui a aussi des noms) : une ligne de la base dans le dessin
+                        if (k === 'mediamap') await p.waitForFunction(() => /La ferme des MAZAUD/.test(document.querySelector('[data-dg-preview]')?.innerHTML || ''), null, {timeout: 20000});
+                        if (k === 'archivesmap') await p.waitForFunction(() => document.querySelectorAll('.p8-arch-list a').length >= 3, null, {timeout: 20000}).catch(() => {});
                         const svg = await p.$eval('[data-dg-preview]', e => e.innerHTML); assert.doesNotMatch(svg, SECRET, 'ni vivant ni fiche confidentielle');
                         if (k === 'mediamap') assert.match(svg, /<image href="data:image\/jpeg;base64,/, 'la vraie vignette dans le dessin');
                         if (k === 'archivesmap') {

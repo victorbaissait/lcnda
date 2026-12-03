@@ -118,10 +118,10 @@ function sandbox(ls = {}) {
     const D = 'dialog[open].h-dg-dlg';
     const closeAll = () => E(() => document.querySelectorAll('dialog[open]').forEach(d => { d.dataset.ownClose = ''; try { d.close(); } catch (_) {} d.remove?.(); }));
     const openData = async (start = {src: 'list', list: 'test_seismes'}, kind = 'stacked') => {
-        await closeAll(); await E(([s, k]) => { window.LCNDA_EXT.openDiagramEditor(null, {kind: k, data: s}); }, [start, kind]);
+        await closeAll(); await E(([s, k]) => { window.__lastSpec = null; /* waitSpec attend le dessin de CETTE fenêtre, pas celui de la précédente */ window.LCNDA_EXT.openDiagramEditor(null, {kind: k, data: s}); }, [start, kind]);
         await p.waitForSelector(`${D} [data-dgd]`, {timeout: 20000});
     };
-    const waitSpec = (pred, a) => p.waitForFunction(([src, a]) => { const f = new Function('s', 'a', 'return (' + src + ')(s, a)'); const pv = document.querySelector('dialog[open].h-dg-dlg [data-dg-preview] svg'); return pv && f(window.__lastSpec, a); }, [String(pred), a], {timeout: 20000});
+    const waitSpec = (pred, a) => p.waitForFunction(([src, a]) => { const f = new Function('s', 'a', 'return (' + src + ')(s, a)'); const pv = document.querySelector('dialog[open].h-dg-dlg [data-dg-preview] svg'); return pv && window.__lastSpec && f(window.__lastSpec, a); }, [String(pred), a], {timeout: 20000});
     try {
         await B.ctx.addInitScript(FAKE);
         await p.reload(); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.diagramData && window.LCNDA_EXT?.dataListsEngine && window.LCNDA_EXT?.openDiagramEditor && window.LCNDA_EXT?.dataListPicker, null, {timeout: 60000});
@@ -163,6 +163,8 @@ function sandbox(ls = {}) {
             await waitSpec(s => s && s.rows && s.rows.length);
             const chips = await p.$$eval(`${D} [data-dgd-chips] .ui-listbar-chip`, a => a.map(x => x.textContent.replace(/\s+/g, ' ').trim()));
             assert.ok(chips.some(c => /Près de la famille · −\s?150 km/.test(c)), chips.join(' | '));
+            // la couleur « quand la famille y vivait » se pose une fois les lieux de la famille lus : on l'attend
+            await p.waitForFunction(d => [...document.querySelectorAll(`${d} [data-dgd-map]`)].slice(0, 3).map(s => s.value).join() === '_time,_count,_fam', D, {timeout: 10000}).catch(() => {});
             assert.deepStrictEqual(await p.$$eval(`${D} [data-dgd-map]`, a => a.slice(0, 3).map(s => s.value)), ['_time', '_count', '_fam']);
             assert.ok((await p.$$eval(`${D} .dgd-sug`, a => a.length)) >= 3, '✨ proposé');
             const tot = s => s.rows.reduce((a, r) => a + Object.keys(r).filter(k => /^s\d+$/.test(k)).reduce((b, k) => b + r[k], 0), 0);

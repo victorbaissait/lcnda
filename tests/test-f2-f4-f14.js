@@ -234,6 +234,7 @@ const t = async (name, fn) => { try { await fn(); console.log('✓', name); } ca
 await ctx.addInitScript(() => { try { localStorage.setItem('lcnda-sheet-sections-open', JSON.stringify({human: {s_ident: false, s_family: false, s_life: false, s_docs: false}})); } catch (_) {} }); // 🗂 sur téléphone les sections de la fiche sont repliées sauf la première (validé) : ici, toutes ouvertes
                 await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base });
                 const p = await ctx.newPage(); watch(p, name);
+                await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
                 await p.goto(base); await p.waitForFunction(() => window.LCNDA_APP?.state && window.LCNDA_EXT?.archiveServices && window.LCNDA_EXT?.hypotheses && window.LCNDA_EXT?.citations && window.LCNDA_EXT?.openDialog, null, { timeout: 20000 });
                 if (dark) { await p.evaluate(() => { const A = window.LCNDA_APP; localStorage.setItem('genealogie-design', JSON.stringify({ ...A.readDesignSettings(), preset: 'dark' })); A.applyDesign(); }); assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), 'dark'); }
                 await t(`${name} : Listes → Services d’archives (barre H10), puis la fiche du service (séries, déjà consulté)`, async () => {

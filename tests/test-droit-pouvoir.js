@@ -145,6 +145,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         const ctxB = await browser.newContext({viewport: {width: 1440, height: 900}});
         await ctxB.route(/commons\.wikimedia\.org|wikipedia\.org|wikidata\.org|tile|openstreetmap/, r => r.abort()); // pas d'Internet dans l'essai
         const p = await ctxB.newPage();
+        await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
         p.on('pageerror', e => errs.push(e.message));
         await p.goto(base); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP?.defaultPersonBlocks, null, {timeout: 30000});
         // index.php ne charge pas encore ce fichier : on l'ajoute (comme le feront les balises)

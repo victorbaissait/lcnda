@@ -146,6 +146,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         const ctx = await browser.newContext({viewport: {width: 1440, height: 900}});
         await ctx.route(/^https:\/\/(upload|thumb|commons)\.wikimedia\.org\//, r => r.abort()); // pas d'Internet dans l'essai
         const p = await ctx.newPage();
+        await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
         p.on('pageerror', e => errs.push(e.message));
         await p.goto(base); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP?.defaultPersonBlocks, null, {timeout: 30000});
         // index.php ne charge pas encore heritage-epoque-travail.js : on l'ajoute (comme le feront les balises)
@@ -159,7 +160,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             assert.match(txt, /Le phylloxéra touche les vignes près de Cognac en 1872 : il était vigneron\./);
             assert.match(txt, /Quand Pierre naît, en 1842, il n’y a pas encore/); assert.match(txt, /Quand il meurt, en 1900, il y a/);
             assert.match(txt, /L’année de ses 20 ans \(1862\) paraît Les Misérables \(Victor Hugo\)/);
-            assert.match(txt, /Source : Wikipédia/); assert.match(txt, /▸ plus/);
+            assert.match(txt, /Source : ↗ Wikipédia/); assert.match(txt, /▸ plus/);
             const a = await p.$$eval('[data-et-person="1"] a.et-src-link', l => l.map(x => [x.href, x.target, x.rel]));
             assert.ok(a.length && a.every(([h, tg, rel]) => /^https:\/\//.test(h) && tg === '_blank' && /noopener/.test(rel)), JSON.stringify(a.slice(0, 2)));
             assert.strictEqual(await p.evaluate(() => document.querySelector('[data-et-person="1"]').closest('section.card').hidden), false);
