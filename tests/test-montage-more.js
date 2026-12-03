@@ -163,12 +163,14 @@ const t = async (name, fn) => { try { await fn(); console.log('✓', name); } ca
             const near = beats.reduce((x, y) => Math.abs(y - 0.97) < Math.abs(x - 0.97) ? y : x);
             ph = 6.2; const [b] = await drag(0.97, false); assert.ok(Math.abs(b - near) < 0.002 || Math.abs(b + 2 - beats.reduce((x, y) => Math.abs(y - 2.97) < Math.abs(x - 2.97) ? y : x)) < 0.002, `collé à un temps : ${b}`);
         });
+        // « 📐 Stabiliser » : l'app se souvient d'une section ouverte (app-ui.js) ; on l'ouvre si elle est fermée, et elle doit l'être ensuite
+        const openStab = async () => { const sel = '[data-mt-pane="item"] .h-mt-stab'; await p.waitForSelector(sel, {state: 'attached'}); if (!await p.$eval(sel, d => d.open)) await p.click(sel + ' > summary'); await p.waitForFunction(s => document.querySelector(s)?.open === true, sel, {timeout: 5000}); };
         await t('📐 stabilisation : annuler, puis analyser une vidéo qui tremble (le tremblement est retrouvé et compensé)', async () => {
-            await selectClip('vc'); await p.click('[data-mt-pane="item"] .h-mt-stab summary'); await p.click('[data-mt-pane="item"] [data-mt-stab]');
+            await selectClip('vc'); await openStab(); await p.click('[data-mt-pane="item"] [data-mt-stab]');
             await p.waitForSelector('[data-mt-stabcancel]'); await p.click('[data-mt-stabcancel]');
             await p.waitForFunction(m => !document.querySelector('[data-mt-stabcancel]') && !eval(m).P.v1[2].stab, M, { timeout: 20000 });
             assert.match(await lastToast(), /annulée/);
-            await p.click('[data-mt-pane="item"] .h-mt-stab summary'); await p.click('[data-mt-pane="item"] [data-mt-stab]');
+            await openStab(); await p.click('[data-mt-pane="item"] [data-mt-stab]');
             await p.waitForFunction(m => eval(m).P.v1[2].stab, M, { timeout: 60000 });
             const st = await p.evaluate(m => eval(m).P.v1[2].stab, M);
             // l'image montre la source décalée de (40 + 16 sin(1,7 n)) : son contenu va dans l'autre sens

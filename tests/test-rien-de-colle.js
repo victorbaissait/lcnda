@@ -158,7 +158,7 @@ echo json_encode($I);`], {cwd: root, encoding: 'utf8', env});
     let stopped = false;
     const stop = async () => { stopped = true; await browser.close().catch(() => {}); proc.kill(); fs.rmSync(tmp, {recursive: true, force: true}); };
     /* le serveur arrêté par quelqu'un d'autre (essais lancés en parallèle) : on le relance, même port, même base */
-    const revive = async () => { if (stopped) return; try { await fetch(base + 'api.php?action=kiosk_state'); return; } catch (_) {}
+    const revive = async (force = false) => { if (stopped) return; if (!force) { try { await fetch(base + 'api.php?action=kiosk_state'); return; } catch (_) {} }
         proc.kill(); proc = serve(); for (let i = 0; i < 100; i++) { try { await fetch(base + 'api.php?action=kiosk_state'); return; } catch (_) { await new Promise(r => setTimeout(r, 100)); } } };
     return {ID, base, browser, stop, revive};
 }

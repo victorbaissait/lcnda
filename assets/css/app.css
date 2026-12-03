@@ -4247,6 +4247,7 @@ details.ui-ph-more > summary::-webkit-details-marker { display: none; }
     #workspace .page-header.ui-ph { flex-direction: column; align-items: stretch; flex-wrap: wrap; }
     #workspace .page-header.ui-ph h2 { font-size: 30px; }
     .ui-ph-actions { justify-content: flex-start; flex-wrap: wrap; }
+    #workspace .page-header.ui-ph > .ui-ph-actions { margin-left: 0; } /* toute la largeur sous le titre (sinon la rangée reste étroite, à droite, et le menu « ⋯ » calé à gauche sort de l'écran) */
     .ui-ph-menu { left: 0; right: auto; }
     /* le menu « ⋯ » s'ouvre sous toute la rangée de boutons, calé à gauche : il ne sort plus de l'écran du téléphone */
     .ui-ph-actions { position: relative; }

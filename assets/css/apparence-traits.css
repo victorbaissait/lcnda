@@ -3299,6 +3299,9 @@ html.side-right:not(.is-screen-embed).lc-frame .sidebar-reopen, html.side-right:
 :root.lc-frame .battue-legend-progress i, :root .battue-legend-progress i:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--ink, #222)}
 :root.lc-frame .h-dna-shared-matrix th, :root .h-dna-shared-matrix th:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .h-dna-shared-matrix td, :root .h-dna-shared-matrix td:is([data-lc-lines], [data-lc-lines] *) {border:1px solid #d0d4dc}
 :root.lc-frame .enq-neg-table tr, :root .enq-neg-table tr:is([data-lc-lines], [data-lc-lines] *) {border-bottom:1px solid var(--line, #d0d4dc)}
+/* enquetes-six.css */
+:root.lc-frame button.investigation-item-meta-pill.is-person:hover, :root button.investigation-item-meta-pill.is-person:hover:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame button.investigation-item-meta-pill.is-person:focus-visible, :root button.investigation-item-meta-pill.is-person:focus-visible:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--blue)}
+:root[data-theme="dark"].lc-frame button.investigation-item-meta-pill.is-person:hover, :root[data-theme="dark"] button.investigation-item-meta-pill.is-person:hover:is([data-lc-lines], [data-lc-lines] *) {border-color:#9cc3ff}
 /* enquete-perso.css */
 :root.lc-frame .enq-orgbar, :root .enq-orgbar:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--blue-bright)}
 :root.lc-frame .enq-org-btn.is-active, :root .enq-org-btn.is-active:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--blue-bright)}
@@ -3644,6 +3647,8 @@ html.side-right:not(.is-screen-embed).lc-frame .sidebar-reopen, html.side-right:
 :root.lc-frame .has-cadre-sr, :root .has-cadre-sr:is([data-lc-lines], [data-lc-lines] *) {border-right:var(--cadre-side-r) !important}
 :root.lc-frame .has-cadre-sb, :root .has-cadre-sb:is([data-lc-lines], [data-lc-lines] *) {border-bottom:var(--cadre-side-b) !important}
 :root.lc-frame .has-cadre-sl, :root .has-cadre-sl:is([data-lc-lines], [data-lc-lines] *) {border-left:var(--cadre-side-l) !important}
+:root.lc-frame .has-cadre-bi, :root .has-cadre-bi:is([data-lc-lines], [data-lc-lines] *) {border-style:solid !important}
+:root.lc-frame .has-cadre-bi:not(.has-cadre-bw), :root .has-cadre-bi:not(.has-cadre-bw):is([data-lc-lines], [data-lc-lines] *) {border-width:calc(6px * var(--lc-frame-k)) !important}
 :root.lc-frame .has-cadre-bw > .card-head, :root .has-cadre-bw > .card-head:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .has-cadre-bw > .cadre-head, :root .has-cadre-bw > .cadre-head:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .has-cadre-bw > header, :root .has-cadre-bw > header:is([data-lc-lines], [data-lc-lines] *) {border-bottom-width:var(--cadre-bw) !important;border-bottom-style:var(--cadre-bs, solid) !important}
 :root.lc-frame .has-cadre-bs > .card-head, :root .has-cadre-bs > .card-head:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .has-cadre-bs > .cadre-head, :root .has-cadre-bs > .cadre-head:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .has-cadre-bs > header, :root .has-cadre-bs > header:is([data-lc-lines], [data-lc-lines] *) {border-bottom-style:var(--cadre-bs) !important}
 :root.lc-frame .has-cadre-bc > .card-head, :root .has-cadre-bc > .card-head:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .has-cadre-bc > .cadre-head, :root .has-cadre-bc > .cadre-head:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .has-cadre-bc > header, :root .has-cadre-bc > header:is([data-lc-lines], [data-lc-lines] *) {border-bottom-color:var(--cadre-bc) !important}
@@ -3671,6 +3676,8 @@ html.side-right:not(.is-screen-embed).lc-frame .sidebar-reopen, html.side-right:
 :root.lc-frame .cadres-app-list, :root .cadres-app-list:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
 :root.lc-frame .cadres-app-row, :root .cadres-app-row:is([data-lc-lines], [data-lc-lines] *) {border-top:1px solid var(--line-color, var(--muted) )}
 :root.lc-frame .cadres-app-row:first-child, :root .cadres-app-row:first-child:is([data-lc-lines], [data-lc-lines] *) {border-top:0}
+:root.lc-frame .cadres-tab-row, :root .cadres-tab-row:is([data-lc-lines], [data-lc-lines] *) {border-top:var(--line)}
+:root.lc-frame .cadres-all-sw, :root .cadres-all-sw:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 /* creations.css */
 :root.lc-frame .cr-fam, :root .cr-fam:is([data-lc-lines], [data-lc-lines] *) {border:calc(1.5px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 :root.lc-frame .cr-fam.is-other, :root .cr-fam.is-other:is([data-lc-lines], [data-lc-lines] *) {border-style:dashed}
@@ -4288,6 +4295,10 @@ html.side-right:not(.is-screen-embed).lc-frame .sidebar-reopen, html.side-right:
 :root.lc-frame .epd-tnb, :root .epd-tnb:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--line-color, #d6d6d6)}
 :root.lc-frame .epd-mb, :root .epd-mb:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--line-color, #d6d6d6)}
 :root.lc-frame .epd-mmore, :root .epd-mmore:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--line-color, #d6d6d6)}
+/* enquete-photo-voir.css */
+:root.lc-frame .epv, :root .epv:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--line-color, #d6d6d6)}
+:root.lc-frame .epv-sw, :root .epv-sw:is([data-lc-lines], [data-lc-lines] *) {border:1px solid rgba(0, 0, 0, .35)}
+:root.lc-frame .epv-cthumb, :root .epv-cthumb:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--line-color, #d6d6d6)}
 /* albums.css */
 :root.lc-frame .alb-tile, :root .alb-tile:is([data-lc-lines], [data-lc-lines] *) {border:1.5px solid var(--line-color, #ccc)}
 :root.lc-frame .alb-tile.is-pagefirst, :root .alb-tile.is-pagefirst:is([data-lc-lines], [data-lc-lines] *) {border-left:4px solid var(--ink, #111)}
@@ -4869,6 +4880,7 @@ html.side-right:not(.is-screen-embed).lc-frame .sidebar-reopen, html.side-right:
 :root.lc-frame .h-dg-dlg.h-dg-inline, :root .h-dg-dlg.h-dg-inline:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--card-line, var(--ink, #111) )}
 :root.lc-frame .h-dg-inhead, :root .h-dg-inhead:is([data-lc-lines], [data-lc-lines] *) {border-bottom:1px solid var(--line-color, #d6d6d6)}
 :root.lc-frame .dgo-setrow, :root .dgo-setrow:is([data-lc-lines], [data-lc-lines] *) {border-bottom:1px dotted var(--line-color, #d6d6d6)}
+:root.lc-frame .dgo-setrow:last-child, :root .dgo-setrow:last-child:is([data-lc-lines], [data-lc-lines] *) {border-bottom:0}
 /* donnees-plus.css */
 :root.lc-frame .dp-lnk, :root .dp-lnk:is([data-lc-lines], [data-lc-lines] *) {border:0}
 :root.lc-frame .dp-x, :root .dp-x:is([data-lc-lines], [data-lc-lines] *) {border:1px solid transparent}

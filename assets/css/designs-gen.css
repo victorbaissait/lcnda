@@ -5242,6 +5242,10 @@
 :root[data-lc-density] .inv-fstyle-row{gap:calc(18px * var(--lc-sp))}
 :root[data-lc-density] .inv-fstyle-row{margin-top:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .inv-fstyle-row label{gap:calc(4px * var(--lc-sp))}
+/* enquetes-six.css */
+:root[data-lc-density] .enq-six-pistes{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .enq-six-page .inv-countbar{margin-bottom:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .enq-six-inv{gap:calc(4px * var(--lc-sp)) calc(6px * var(--lc-sp))}
 /* enquete-perso.css */
 :root[data-lc-density] .enq-grid{gap:calc(16px * var(--lc-sp))}
 :root[data-lc-density] .enq-blk-head{gap:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
@@ -5934,6 +5938,8 @@
 :root[data-lc-density] .cadres-tab-row{margin-top:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .cadres-tab-row{padding-top:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .cadres-tab-row > div{gap:calc(2px * var(--lc-sp))}
+:root[data-lc-density] .cadres-all .cadres-app-row > b{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .cadres-all-acts{gap:calc(4px * var(--lc-sp))}
 /* creations.css */
 :root[data-lc-density] .cr-fams,:root[data-lc-density] .cr-choose{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .cr-fam{gap:calc(6px * var(--lc-sp))}
