@@ -214,6 +214,14 @@ echo json_encode($ids + ['fam' => $fam, 'label' => $lab, 'md' => $md]);`], {cwd:
             await p.waitForSelector('[data-widget-type="person_block"]'); assert.match(await p.textContent('[data-widget-type="person_block"]'), /Jean MAZAUD/);
         });
 
+        await t('deux petites cartes sur la même page (vue d’ensemble, branche) : chacune son motif de quadrillage, pas le même identifiant deux fois', async () => {
+            await setWidgets(['map_overview', 'branch_map']);
+            await p.waitForFunction(() => document.querySelectorAll('#workspace .dashboard-mini-map svg').length >= 2, null, {timeout: 20000});
+            const r = await p.evaluate(() => [...document.querySelectorAll('#workspace .dashboard-mini-map svg')].map(s => ({id: s.querySelector('pattern')?.id, fill: s.querySelector('.dashboard-mini-map-grid')?.getAttribute('fill')})));
+            assert.strictEqual(new Set(r.map(x => x.id)).size, r.length, JSON.stringify(r));
+            for (const x of r) assert.strictEqual(x.fill, `url(#${x.id})`, 'chaque quadrillage prend le motif de sa carte');
+        });
+
         await t('mode consultation : ni ✎ ni × ni ⋯ ni « + », ni filtre', async () => {
             await p.evaluate(async () => { document.body.classList.add('is-kiosk'); await window.LCNDA_APP.renderDashboard(); window.LCNDA_APP.renderSidebar?.(); });
             await p.waitForSelector('.dashboard-widget'); await sleep(300);

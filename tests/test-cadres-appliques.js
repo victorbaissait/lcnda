@@ -111,11 +111,16 @@ const SCOPE_FR = {here: 'Seulement ici', type: 'Ce bloc partout', page: 'Toute l
         out.ms = Object.fromEntries(Object.entries(ms).map(([k, v]) => [k, Math.round(v)]));
         return out;
     }, [styles, scopes]);
+    /** attend que la page ne bouge plus (aucun changement pendant `quiet` ms, 6 s au plus) */
+    const settle = quiet => p.evaluate(q => new Promise(res => { const w = document.getElementById('workspace'); let t = setTimeout(done, q); const end = setTimeout(done, 6000);
+        const mo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(done, q); }); mo.observe(w, {childList: true, subtree: true});
+        function done() { mo.disconnect(); clearTimeout(t); clearTimeout(end); res(); } }), quiet);
     const once = async (tg, styles, scopes) => {
         for (let k = 0; ; k++) {
             try {
                 if (!p || p.isClosed()) await prepare();
-                await closeAll(); await Promise.race([openT(tg), sleep(8000)]); await sleep(tg.startsWith('fiche:') ? 1500 : 700);
+                await closeAll(); await Promise.race([openT(tg), sleep(2500)]); // (certains écrans ne rendent jamais la main : on regarde quand la page ne bouge plus)
+                await settle(tg.startsWith('fiche:') ? 600 : 300);
                 if (tg === 'fiche:dossier') await p.waitForSelector('#workspace [data-succ-case] .page-header', {timeout: 20000});
                 await closeAll();
                 const has = await p.evaluate(() => { const w = document.getElementById('workspace'); const h = [...w.querySelectorAll('.page-header, .person-hero')].find(x => !x.closest('dialog')); return !!h && (!!h.querySelector('[data-cadres-page]') || [...h.querySelectorAll('button, summary, a')].some(b => /🖼|🖌/.test(b.textContent) && /Cadre/i.test(b.textContent))) || !!w.querySelector('.person-page'); });

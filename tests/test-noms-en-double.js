@@ -87,10 +87,12 @@ const INIT = () => {
     const dump = () => fs.writeFileSync(process.env.DUP_REPORT, JSON.stringify({screens, windows, hits: [...hits.entries()].map(([k, h]) => ({k, ...h})), ids: [...newIds].map(([id, ctx]) => ({id, ctx}))}, null, 1));
     const setCtx = (p, c) => p.evaluate(c => { window.__dupCtx = c; }, c).catch(() => {});
 
+    /* le navigateur tué de l'extérieur (d'autres essais tournent en même temps) : on en relance un, autant qu'il faut */
+    const launch = async () => { for (let k = 0; ; k++) { try { const b = await PW.chromium.launch(); if (b.isConnected()) return b; } catch (e) { if (k >= 30) throw e; } await new Promise(r => setTimeout(r, 1000 + 200 * k)); } };
     const page = async (width = 1440) => {
         for (let k = 0; ; k++) {
             try {
-                await S.revive(); if (!browser.isConnected()) browser = await PW.chromium.launch();
+                await S.revive(); if (!browser.isConnected()) browser = await launch();
                 const ctx = await browser.newContext({viewport: {width, height: 900}});
                 await ctx.addInitScript(INIT);
                 await ctx.addInitScript(`(() => { if (window.__glueTrack) return; window.__glueTrack = 1; window.__glueFetches = 0; const f = window.fetch; window.fetch = function (...a) { window.__glueFetches++; return f.apply(this, a).finally(() => { window.__glueFetches--; }); }; })();`);
@@ -107,7 +109,7 @@ const INIT = () => {
             } catch (e) {
                 if (k >= 20) throw e; await new Promise(r => setTimeout(r, 1000 + 300 * k));
                 // le navigateur fermé (par un autre essai lancé en parallèle) ou qui ne répond plus : on en relance un
-                if (!browser.isConnected() || k % 2 === 1) browser = await PW.chromium.launch();
+                if (!browser.isConnected() || k % 2 === 1) browser = await launch();
                 await S.revive(true);
             }
         }
@@ -125,7 +127,7 @@ const INIT = () => {
                 }
                 if (process.env.DUP_REPORT) dump();
                 if (process.env.DUP_VERBOSE) console.log(`    ${JSON.stringify(task).slice(0, 70)} ${Date.now() - t1} ms (${sec()})`);
-                if (++n % 30 === 0) { await harvest(p); await p.context().close().catch(() => {}); p = await page().catch(() => null); if (!p) { console.log('  ! le navigateur ne repart pas : on relance'); browser = await PW.chromium.launch(); await S.revive(true); p = await page(); } }
+                if (++n % 30 === 0) { await harvest(p); await p.context().close().catch(() => {}); p = await page().catch(() => null); if (!p) { console.log('  ! le navigateur ne repart pas : on relance'); browser = await launch(); await S.revive(true); p = await page(); } }
             }
             await harvest(p); await p.context().close().catch(() => {});
         }));

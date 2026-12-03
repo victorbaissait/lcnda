@@ -955,7 +955,8 @@
             }
         }
         const markers=valid.map(point=>{const px=Math.max(18,Math.min(width-18,lngToX(point.lon,zoom)-left)),py=Math.max(18,Math.min(height-18,latToY(point.lat,zoom)-top));return `<g transform="translate(${px.toFixed(1)} ${py.toFixed(1)})"><title>${escapeHtml(point.label)}</title><rect x="-7" y="-7" width="14" height="14" transform="rotate(45)"/><text y="4">${point.count>1?Math.min(99,point.count):''}</text></g>`;}).join('');
-        return `<div class="dashboard-mini-map map-bg-${escapeHtml(mapBg)}">${tiles}<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Aperçu cartographique"><defs><pattern id="dashboard-map-grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0v32" fill="none"/></pattern></defs><rect width="${width}" height="${height}" class="dashboard-mini-map-bg"/><rect width="${width}" height="${height}" fill="url(#dashboard-map-grid)" class="dashboard-mini-map-grid"/>${markers}</svg></div>`;
+        const gridId=`dashboard-map-grid-${dashboardMiniMapSvg.n=(dashboardMiniMapSvg.n||0)+1}`; // deux cartes à l'écran (lieux, une personne) : chacune son motif
+        return `<div class="dashboard-mini-map map-bg-${escapeHtml(mapBg)}">${tiles}<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Aperçu cartographique"><defs><pattern id="${gridId}" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0v32" fill="none"/></pattern></defs><rect width="${width}" height="${height}" class="dashboard-mini-map-bg"/><rect width="${width}" height="${height}" fill="url(#${gridId})" class="dashboard-mini-map-grid"/>${markers}</svg></div>`;
     }
     function dashboardMapCard(index,title,map,spanClass,limit){
         const body=dashboardMiniMapSvg(map.points||[],limit);

@@ -191,12 +191,13 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
                 st.custom.shp_piege = {name: 'Piège 2', kind: 'path', paths: [{d: 'M0 0"/><script>window.__pwn=5</script><path d="M0 0'}], vb: [0, 0, 10, 10]};
                 localStorage.setItem('genealogie-avatar-shapes', JSON.stringify(st));
                 const K = window.LCNDA_CARTE_COULEURS; K._reload();
+                const before = K.read().shape.residences;
                 K.setShape('census', 'perso:' + id1); K.setShape('residences', 'perso:shp_piege');
-                return {id1, census: K.read().shape.census, residences: K.shapeOf('residences')};
+                return {id1, census: K.read().shape.census, residences: K.read().shape.residences, before};
             });
             assert.ok(bad.id1, 'le SVG importé devient une forme (chemins seulement)');
             assert.strictEqual(bad.census, 'perso:' + bad.id1);
-            assert.strictEqual(bad.residences, KC.DEFAULT_SHAPE.residences, 'la forme au tracé piégé n’est pas prise');
+            assert.strictEqual(bad.residences, bad.before, 'la forme au tracé piégé n’est pas prise');
             await checkAll('après le piège');
             await p.evaluate(() => { const A = window.LCNDA_APP; A.state.mapZoom = 8; window.LCNDA_PARTS.drawMap(); }); await sleep(200);
             const html = await p.evaluate(() => document.querySelector('#map-stage').innerHTML + document.querySelector('[data-kc-panel]')?.innerHTML);
@@ -212,9 +213,9 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
             const d = await markers(p, 'deaths'); assert.ok(d.length);
             d.forEach(x => assert.strictEqual(x.d, KC.PATHS.diamond, 'losange'));
             assert.strictEqual((await markers(p, 'births'))[0].d, libD, 'la forme de la bibliothèque reste');
+            await p.evaluate(() => window.LCNDA_PARTS.mapCanvas(1)); // l'export ne casse pas
             await toSettings(p);
             assert.strictEqual(await p.$eval('[data-kc-shape="deaths"]', s => s.value), 'diamond', 'le menu montre le losange');
-            await p.evaluate(() => window.LCNDA_PARTS.mapCanvas(1)); // l'export ne casse pas
         });
 
         await t('« Noir et blanc + formes », la case « Formes différentes par sorte » et « ↺ Remettre comme au départ »', async () => {
