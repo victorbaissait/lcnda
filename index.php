@@ -82,7 +82,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/jeux-cartes.css?v=2">
     <link rel="stylesheet" href="assets/css/bunker.css?v=19">
     <link rel="stylesheet" href="assets/css/graphs.css?v=1">
-    <link rel="stylesheet" href="assets/css/apparence.css?v=10">
+    <link rel="stylesheet" href="assets/css/apparence.css?v=11">
     <link rel="stylesheet" href="assets/css/aide-haut.css?v=3">
     <link rel="stylesheet" href="assets/css/sections.css?v=6">
     <link rel="stylesheet" href="assets/css/transcribe.css?v=30">

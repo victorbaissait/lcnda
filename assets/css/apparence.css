@@ -61,7 +61,8 @@
 .lc-shp-thumb { display: inline-grid; place-items: center; width: 28px; height: 28px; color: var(--blue); }
 .lc-shp-svg { display: block; }
 .lc-shp-editor { width: var(--modal-l); max-width: none; }
-.lc-shp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 18px; }
+.lc-shp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 18px; padding: 16px 20px; }
+.lc-shp-grid .form-grid { padding: 0; }
 .lc-shp-main { display: grid; gap: 12px; min-width: 0; align-content: start; }
 .lc-shp-name input { width: 100%; }
 .lc-shp-help { margin: 0 0 8px; font-size: 13px; }
