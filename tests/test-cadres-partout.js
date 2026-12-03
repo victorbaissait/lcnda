@@ -148,6 +148,33 @@ const RED = 'rgb(208, 24, 47)';
             assert.deepStrictEqual(o.evil, [], 'valeurs piégées refusées');
             assert.deepStrictEqual(o.attr, {pdc: [1, 2, 3, 4], mg: 5});
         });
+        await t('📄 Documents : « 🖼 Cadre de cette carte… » (clic droit) → cette carte seulement, par-dessus la page ; « ↺ Comme les autres »', async () => {
+            await goModule('documents'); await p.waitForSelector('#workspace .ui-card[data-ong-card]', {timeout: 20000}); await sleep(500);
+            const C1 = '#workspace .ui-card[data-ong-card]', C2 = '#workspace .ui-card[data-ong-card] ~ .ui-card[data-ong-card]';
+            const b0 = await style(C2);
+            await p.click(C1, {button: 'right'}); await p.waitForSelector('.ui-actmenu');
+            await p.locator('.ui-actmenu-i', {hasText: 'Cadre de cette carte'}).first().click();
+            await setRed(); await closePop();
+            let s = await style(C1); assert.deepStrictEqual([s.w, s.c, s.r], ['5px', RED, '12px'], 'la carte');
+            s = await style(C2); assert.deepStrictEqual([s.w, s.c], [b0.w, b0.c], 'les autres ne bougent pas');
+            const kept = await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-cadres-pages') || '{}').documents);
+            const k = Object.keys(kept)[0]; assert.match(k, /^i:cards:ong-card\./, 'gardée par carte'); assert.deepStrictEqual(kept[k], {bw: 5, bc: 'rouge', br: 12});
+            // la page entière en bleu : la carte garde son rouge par-dessus
+            await openEntry('Les cartes'); await p.waitForSelector('.cadre-pop'); await p.click('.cadre-pop [data-cadre-set="bc"][data-v="bleu"]'); await closePop();
+            assert.strictEqual((await style(C1)).c, RED, 'la carte passe devant la page');
+            assert.notStrictEqual((await style(C2)).c, b0.c === RED ? 'x' : RED, 'les autres suivent la page');
+            await p.click(C1, {button: 'right'}); await p.waitForSelector('.ui-actmenu');
+            await p.locator('.ui-actmenu-i', {hasText: 'Comme les autres'}).first().click(); await sleep(300);
+            assert.strictEqual((await style(C1)).c, (await style(C2)).c, '« ↺ Comme les autres » : comme la page');
+            await p.evaluate(() => { localStorage.removeItem('genealogie-cadres-pages'); window.LCNDA_EXT.cadresPages.paint(); });
+        });
+        await t('⚙️ Réglages de l’onglet (Diagrammes) : la ligne « 🖼 Cadres de l’onglet » (même réglage que le ⋯ de la page)', async () => {
+            await goModule('diagrammes'); await p.waitForSelector('#workspace [data-dgo-settings]', {timeout: 20000});
+            await p.click('#workspace .page-header [data-dgo-settings]'); await p.waitForSelector('dialog[open] [data-cadres-tab]', {timeout: 8000});
+            const r = await p.evaluate(() => [document.querySelector('dialog[open] [data-cadres-tab]').dataset.cadresTab, window.LCNDA_EXT.cadresPages.current()?.id]);
+            assert.strictEqual(r[0], r[1]); assert.strictEqual(r[0], 'diagrammes');
+            await closeAll();
+        });
         await t('mode consultation : pas d’entrée « 🖼 Cadres… »', async () => {
             await goResearch('gaps'); await p.waitForSelector(CARD, {timeout: 30000});
             await p.evaluate(() => { document.body.classList.add('is-kiosk'); window.LCNDA_EXT.cadresPages.paint(); });

@@ -278,3 +278,38 @@ function cadre_inline(mixed $style, bool $important = false): string
     }
     return implode(';', $out);
 }
+
+/**
+ * 🖼 « Tous les cadres » (Réglages → Apparence, heritage-cadres-pages.js) : les cadres gardés avec les fiches et les enquêtes,
+ * en lecture seule — [['kind' => 'fiche'|'enquete', 'id', 'title', 'items' => [['key', 'name', 'style']]]].
+ * En mode consultation (ou appareil invité) : les titres des enquêtes (souvent un nom de personne) ne sont pas donnés.
+ */
+function cadres_overview(PDO $pdo): array
+{
+    $ro = function_exists('kiosk_state') && !empty(kiosk_state()['on']);
+    $out = [];
+    try {
+        foreach ($pdo->query('SELECT id, title, data_json FROM topic_sheets ORDER BY title COLLATE NOCASE, id')->fetchAll() as $r) {
+            $d = json_decode((string) $r['data_json'], true) ?: [];
+            if (!empty($d['template'])) { continue; }
+            $items = [];
+            if ($c = cadre_clean($d['cadre'] ?? null)) { $items[] = ['key' => '__all', 'name' => 'Tous les blocs', 'style' => $c]; }
+            foreach (array_values(is_array($d['blocks'] ?? null) ? $d['blocks'] : []) as $i => $b) {
+                if (is_array($b) && ($c = cadre_clean($b['cadre'] ?? null))) { $items[] = ['key' => (string) $i, 'name' => mb_substr((string) ($b['title'] ?? ''), 0, 60) ?: ('Bloc ' . ($i + 1)), 'style' => $c]; }
+            }
+            if ($items) { $out[] = ['kind' => 'fiche', 'id' => (int) $r['id'], 'title' => (string) $r['title'], 'items' => $items]; }
+        }
+    } catch (Throwable $e) { /* pas encore de fiches */ }
+    try {
+        $rows = $pdo->query("SELECT x.investigation_id AS id, x.perso, i.title FROM investigation_extras x JOIN investigations i ON i.id = x.investigation_id WHERE x.perso <> ''")->fetchAll();
+        foreach ($rows as $r) {
+            $p = function_exists('enqp_perso_decode') ? enqp_perso_decode((string) $r['perso']) : (json_decode((string) $r['perso'], true) ?: []);
+            $map = cadre_clean_any(is_array($p) ? ($p['cadres'] ?? null) : null);
+            if (!$map) { continue; }
+            $items = [];
+            foreach ($map as $k => $st) { $items[] = ['key' => (string) $k, 'name' => $k === '__all' ? 'Tous les blocs' : (string) $k, 'style' => $st]; }
+            $out[] = ['kind' => 'enquete', 'id' => (int) $r['id'], 'title' => $ro ? ('Enquête n° ' . (int) $r['id']) : (string) $r['title'], 'items' => $items];
+        }
+    } catch (Throwable $e) { /* pas encore d'enquête à la carte */ }
+    return $out;
+}

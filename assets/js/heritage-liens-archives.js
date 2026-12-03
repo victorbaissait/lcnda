@@ -26,7 +26,8 @@
     const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch (_) { return d; } };
     const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
     const K_OPEN = 'genealogie-ouc-ukus';
-    const ext_a = (href, text) => `${window.LCNDA_UI.extLink(href, text, {cls: 'link-button'})}`;
+    const ext_a = (href, text) => window.LCNDA_UI?.extLink ? window.LCNDA_UI.extLink(href, text, {cls: 'link-button'}) // sans le kit (calcul seul, Node) : le même lien sûr, à part, sans « javascript: »
+        : `<a class="ui-ext-link link-button" href="${esc(/^https?:\/\//i.test(String(href || '').trim()) ? String(href).trim() : '#')}" target="_blank" rel="noopener noreferrer">↗ ${esc(String(text ?? '').replace(/^↗\s*/, ''))}</a>`;
     const openUrl = u => { const s = L()?.cleanUrl?.(u) || ''; if (s) window.open(s, '_blank', 'noopener,noreferrer'); };
     const siteUrl = (s, p = {}) => L()?.url?.(s.key, p) || s.home;
 

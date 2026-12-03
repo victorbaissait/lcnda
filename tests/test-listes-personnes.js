@@ -48,6 +48,7 @@ echo 'ok';`);
     try {
         const ctx = await browser.newContext({viewport: {width: 1440, height: 900}});
         const p = await ctx.newPage();
+        await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
         p.on('pageerror', e => errs.push(e.message));
         await p.goto(base); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP?.defaultListTypes, null, {timeout: 30000});
         await p.waitForFunction(() => window.LCNDA_EXT?.dataListsEngine && window.LCNDA_EXT?.listesPersonnes && window.LCNDA_EXT.dataLists.some(d => d.id === 'dp_maires'), null, {timeout: 15000});

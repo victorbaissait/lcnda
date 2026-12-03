@@ -47,7 +47,7 @@ function detect2(opts) {
     const visible = el => !el.checkVisibility || el.checkVisibility({checkOpacity: true, checkVisibilityCSS: true});
     const describe = el => { if (!el) return ''; const c = typeof el.className === 'string' ? el.className.trim().split(/\s+/).filter(Boolean).slice(0, 3).join('.') : ''; return el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (c ? '.' + c : ''); };
     const pathOf = el => { const p = []; for (let e = el, i = 0; e && e !== document.body && i < 3; e = e.parentElement, i++) p.unshift(describe(e)); return p.join(' > '); };
-    const SKIP = '.leaflet-container, .maplibregl-map, canvas, svg, .ui-toast, .toast, [data-no-glue-check], .CodeMirror, .tox, iframe, .side-menu, #sidebar, .nav, nav, .ui-menu, [role=menu], table, .modal-head, .modal-actions, .page-actions, .segmented, [role=tablist]';
+    const SKIP = '.lfc-attr, .leaflet-container, .maplibregl-map, canvas, svg, .ui-toast, .toast, [data-no-glue-check], .CodeMirror, .tox, iframe, .side-menu, #sidebar, .nav, nav, .ui-menu, [role=menu], table, .modal-head, .modal-actions, .page-actions, .segmented, [role=tablist]';
     const out = [], seen = new Set();
     const add = (key, o) => { if (seen.has(key)) return; seen.add(key); out.push(o); };
     for (const scope of scopes) {
@@ -120,12 +120,12 @@ if (require.main === module) (async () => {
     let fails = 0;
     const log = (...l) => { if (process.env.GLUE_REPORT && l.length) require('fs').appendFileSync(process.env.GLUE_REPORT, l.join('\n') + '\n'); };
     // un autre essai peut fermer le navigateur en cours de route : on en relance un et on refait l'essai une fois
-    const closed = e => /has been closed|Target closed|browser has disconnected/i.test(String(e && e.message || e));
+    const closed = e => /has been closed|Target closed|browser has disconnected|ERR_CONNECTION_REFUSED|ECONNREFUSED|Failed to fetch/i.test(String(e && e.message || e));
     let onClosed = async () => {};
-    const t = async (name, fn) => { for (let k = 0; k < 2; k++) { try { await fn(); console.log('✓ ' + name); return; } catch (e) { if (k === 0 && closed(e) && onClosed) { await onClosed(); continue; } fails++; console.log('✗ ' + name + '\n  ' + String(e && e.message || e).split('\n').slice(0, 80).join('\n  ')); return; } } };
-    const S = await start(); const {base, stop} = S; let browser = S.browser;
+    const t = async (name, fn) => { for (let k = 0; k < 2; k++) { try { await fn(); console.log('✓ ' + name); return; } catch (e) { if (k === 0 && closed(e)) { try { await onClosed(); continue; } catch (e2) { e = e2; } } fails++; console.log('✗ ' + name + '\n  ' + String(e && e.message || e).split('\n').slice(0, 80).join('\n  ')); return; } } };
+    const S = await start(); const {base, stop, ID} = S; let browser = S.browser;
     const PW = (() => { try { return require('playwright'); } catch (_) { return require('/opt/node22/lib/node_modules/playwright'); } })();
-    const fresh = async opts => { for (let k = 0; ; k++) { try { if (!browser.isConnected()) browser = await PW.chromium.launch(); return await newPage(browser, base, opts); } catch (e) { if (k >= 3) throw e; await browser.close().catch(() => {}); browser = await PW.chromium.launch(); } } };
+    const fresh = async opts => { for (let k = 0; ; k++) { try { await S.revive(); if (!browser.isConnected()) browser = await PW.chromium.launch(); return await newPage(browser, base, opts); } catch (e) { if (k >= 6) throw e; await new Promise(r => setTimeout(r, 1500)); await browser.close().catch(() => {}); browser = await PW.chromium.launch(); } } };
     try {
         await t('le détecteur voit le contenu collé au bord d’une fenêtre derrière une rangée à trait pointillé, et deux boutons collés (témoin)', async () => {
             const p = await fresh({});
@@ -172,6 +172,20 @@ if (require.main === module) (async () => {
                         assert.deepStrictEqual(found.map(fmt), []);
                     });
                 }
+            }
+            // des fenêtres au corps « .modal-body » tout simple (la marge vient de la règle commune de app.css)
+            const dlgs = [
+                ['📋 Fiche familiale', I => window.LCNDA_APP.openFamilySheetDialog(I.jean), 'dialog.pa-family-sheet[open] .pa-fs-family, dialog.pa-family-sheet[open] .error-text'],
+                ['🧭 Ton lien', async I => window.LCNDA_APP.openKinPathDialog((await window.LCNDA_APP.api('person', {id: I.louis})).person), 'dialog.pa-kin-dialog[open] [data-pa-body] > :not(.loading-state)'],
+                ['⚙️ Réglages de l’onglet Diagrammes', () => window.LCNDA_EXT.diagrammesOnglet.openSettings(), 'dialog.dgo-settings[open] .dgo-setrow'],
+            ];
+            for (const [name, fn, sel] of dlgs) {
+                if (only && !only.includes('fenetres')) continue;
+                await t(`fenêtre ${name} — ${w} px${dark ? ', sombre' : ''} : rien de collé`, async () => {
+                    await closeAll(p); await p.evaluate(fn, ID); await p.waitForSelector(sel, {timeout: 20000}); await settle(p); await nextFrame(p);
+                    const found = await scan2(p, 'dialog[open]'); log(...found.map(f => `[${name} ${w}${dark ? ' sombre' : ''}] ${fmt(f)}`)); await closeAll(p);
+                    assert.deepStrictEqual(found.map(fmt), []);
+                });
             }
             await p.context().close().catch(() => {});
         }

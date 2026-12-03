@@ -233,3 +233,12 @@ body.is-kiosk [data-cadre-block] { display: none !important; }
 .cadres-tab-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; margin-top: 12px; padding-top: 12px; border-top: var(--line); min-width: 0; }
 .cadres-tab-row > div { display: grid; gap: 2px; min-width: 0; }
 .cadres-tab-row small { overflow-wrap: anywhere; }
+
+/* ── 🖼 « Tous les cadres » (Réglages → Apparence, sous « Cadres de l'app ») ── */
+.cadres-all-h { margin: 8px 0 0; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; }
+.cadres-all-grp { margin: 4px 0 2px; font-weight: 700; font-size: 13px; overflow-wrap: anywhere; }
+.cadres-all .cadres-app-row > b { display: flex; align-items: center; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.cadres-all-sw { flex: none; display: inline-block; width: 30px; height: 20px; border: 2px solid var(--ink); background: var(--card-bg); box-sizing: border-box; }
+.cadres-all-sw.has-cadre-pd, .cadres-all-sw.has-cadre-mg { padding: 0 !important; margin: 0 !important; }
+.cadres-all-acts { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+@media (max-width: 560px) { .cadres-all-acts { grid-column: 1 / -1; justify-content: flex-start; } }

@@ -35,7 +35,7 @@
 .dp-themes.dp-c .dr-trs:not(.is-open) .dr-tr:nth-child(n+11) { display: none; }
 .dp-themes.dp-c .dr-trs-more { display: inline-block; }
 .dp-themes.dp-c .dr-trt small { display: none; }
-.dp-todo-x .dp-x { width: 24px; height: 24px; }
+.dp-todo-x .dp-x { width: 24px; height: 24px; margin-left: 6px; }
 
 /* le récap filtré sur une personne ou un lieu (5) */
 .dp-focus { margin: 0 0 16px; border-color: var(--blue-bright, #055dff); }

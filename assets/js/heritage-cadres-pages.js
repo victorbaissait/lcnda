@@ -21,6 +21,7 @@
     const A = () => window.LCNDA_APP || {};
     const C = () => ext.cadres || null;
     const KEY = 'genealogie-cadres-pages';
+    const NAMES = 'genealogie-cadres-pages-noms'; // {page: nom lisible, 'page|clé': nom de la carte} pour « 🖼 Tous les cadres »
     const ro = () => document.body.classList.contains('is-kiosk') || !!window.LCNDA_GUEST || document.documentElement.classList.contains('base-readonly');
 
     /** les sortes de cadres : [clé, libellé, sélecteur] — une page ne propose que celles qu'elle montre */
@@ -103,7 +104,9 @@
         const put = t => { write(t); paint(); };
         if (A().undoToast) A().undoToast(msg, {undo: () => put(before), redo: () => put(after)});
     }
-    const saver = (pg, k) => st => { const K = C(), t = read(); t[pg.id] = t[pg.id] || {}; if (K.isEmpty(st)) delete t[pg.id][k]; else t[pg.id][k] = K.clean(st); write(t); paint(); };
+    const names = () => { try { const n = JSON.parse(localStorage.getItem(NAMES) || '{}'); return n && typeof n === 'object' && !Array.isArray(n) ? n : {}; } catch (_) { return {}; } };
+    const nameSet = (k, v) => { const n = names(); if (!v || n[k] === v) return; n[k] = String(v).slice(0, 80); try { localStorage.setItem(NAMES, JSON.stringify(n)); } catch (_) {} };
+    const saver = (pg, k, nm) => st => { const K = C(), t = read(); t[pg.id] = t[pg.id] || {}; if (K.isEmpty(st)) delete t[pg.id][k]; else t[pg.id][k] = K.clean(st); write(t); nameSet(pg.id, pg.label); if (nm) nameSet(`${pg.id}|${k}`, nm); paint(); };
     /** le panneau commun pour une sorte de cadres de la page */
     function edit(k, anchor) {
         const pg = current(), K = C(); if (!pg || !K || ro()) return null;
@@ -119,7 +122,7 @@
         const kind = kindOf(pg, el), key = itemKey(el); if (!kind || !key) return null;
         const before = read(), k = ikey(kind[0], key), base = (before[pg.id] || {})[kind[0]] || null;
         const name = (el.querySelector('.ui-card-name, .dgo-name, .ui-person-card-name, .h-gap-card-name, h3, h4, strong, b')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 50);
-        return K.editor(anchor || el, (before[pg.id] || {})[k] || {}, saver(pg, k), {
+        return K.editor(anchor || el, (before[pg.id] || {})[k] || {}, saver(pg, k, name), {
             title: name || T('Cette carte'), base, head: kind[0] === 'person' || kind[0] === 'blocks', preview: () => [el],
             onClose: (st, changed) => { if (changed) undo(T('Cadre de « {nm} » changé', {nm: name || T('Cette carte')}), before); }});
     }
@@ -157,17 +160,20 @@
 
     /* ── 🖼 dans le ⋯ d'une carte : le menu de l'app (UI.menuAt) et le ⋯ d'une vignette (details.ui-card-more) ── */
     const cardOf = anchor => { if (!(anchor instanceof Element) || ro()) return null; const pg = current(); if (!pg) return null; const sel = pg.kinds.map(x => x[2]).join(', '); const el = sel ? anchor.closest(sel) : null; return el && itemKey(el) && ws()?.contains(el) ? el : null; };
+    const augment = (el, items, anchor) => (el && Array.isArray(items) ? [...items, '-', {icon: '🖼', label: T('Cadre de cette carte…'), run: () => editItem(el, anchor instanceof Element ? anchor : el)}, ...(hasOwn(el) ? [{icon: '↺', label: T('Comme les autres'), help: T('Retirer le cadre propre à cette carte'), run: () => dropItem(el)}] : [])] : items);
+    /** le menu de l'app sous un ⋯ (UI.menuAt) et au clic droit (UI.contextMenu) : on ajoute 🖼 quand il vient d'une carte de la page */
     const wrapMenu = () => {
-        const UI = window.LCNDA_UI; if (!UI?.menuAt || UI.menuAt.__cadres) return;
-        const orig = UI.menuAt;
-        UI.menuAt = function (anchor, items, opts) {
-            try {
-                const el = cardOf(anchor);
-                if (el && Array.isArray(items)) items = [...items, '-', {icon: '🖼', label: T('Cadre de cette carte…'), run: () => editItem(el, anchor)}, ...(hasOwn(el) ? [{icon: '↺', label: T('Comme les autres'), help: T('Retirer le cadre propre à cette carte'), run: () => dropItem(el)}] : [])];
-            } catch (e) { console.error(e); }
-            return orig.call(this, anchor, items, opts);
-        };
-        UI.menuAt.__cadres = true;
+        const UI = window.LCNDA_UI; if (!UI) return;
+        if (UI.menuAt && !UI.menuAt.__cadres) {
+            const orig = UI.menuAt;
+            UI.menuAt = function (anchor, items, opts) { try { if (!opts?.__cadresDone) items = augment(cardOf(anchor), items, anchor); } catch (e) { console.error(e); } return orig.call(this, anchor, items, opts); };
+            UI.menuAt.__cadres = true;
+        }
+        if (UI.contextMenu && !UI.contextMenu.__cadres) {
+            const orig = UI.contextMenu;
+            UI.contextMenu = function (e, items, o) { try { items = augment(cardOf(e?.target), items, e?.target); } catch (err) { console.error(err); } return orig.call(this, e, items, o); };
+            UI.contextMenu.__cadres = true;
+        }
     };
     document.addEventListener('toggle', e => {
         const d = e.target; if (!d?.matches?.('details.ui-card-more, details.ui-more') || !d.open) return;
@@ -202,5 +208,128 @@
     window.addEventListener('load', wrapMenu);
     window.addEventListener('storage', e => { if (e.key === KEY) schedule(); });
 
-    ext.cadresPages = {KINDS, KEY, read, write, current, paint, edit, editItem, dropItem, reset, open, itemKey};
+    /* ═════════ 🖼 « Tous les cadres » (Réglages → Apparence, sous « Cadres de l'app ») ═════════
+     * La règle générale (Cadres de l'app), les règles des pages, puis les exceptions (une carte, un bloc de fiche, d'enquête, une section…) ;
+     * pour chaque ligne : l'aperçu, ce qui est réglé, ✏️ Modifier (le même panneau), ↺ Enlever (avec ↶ Annuler), ↗ Aller.
+     * Gardés ici (localStorage) : Cadres de l'app, genealogie-cadres-pages, et tout autre réglage de l'app qui a un « cadre » / « cadres »
+     * (sections des fiches des personnes…) ; gardés avec les fiches et les enquêtes : lus par api.php?action=cadres_overview. */
+    const famName = k => T((C()?.app?.FAMS || []).find(x => x[0] === k)?.[1] || k);
+    const kindName = k => T(KINDS.find(x => x[0] === k)?.[1] || k);
+    const pageName = id => names()[id] || id.replace(/\./g, ' › ');
+    const LS_SKIP = new Set([KEY, NAMES, 'genealogie-cadres-app']);
+    const isStyleObj = v => v && typeof v === 'object' && !Array.isArray(v) && C()?.KEYS.some(k => k in v);
+    /** les autres réglages gardés ici qui ont un cadre : [{ls, path: [...], style}] */
+    function localOthers() {
+        const out = [], K = C(); if (!K) return out;
+        let keys = []; try { keys = Object.keys(localStorage).filter(k => k.startsWith('genealogie-') && !LS_SKIP.has(k)); } catch (_) { return out; }
+        keys.forEach(ls => {
+            let v; try { const raw = localStorage.getItem(ls); if (!raw || !raw.includes('cadre')) return; v = JSON.parse(raw); } catch (_) { return; }
+            const walk = (o, path, depth) => {
+                if (!o || typeof o !== 'object' || depth > 6) return;
+                Object.entries(o).forEach(([k, x]) => {
+                    if (k === 'cadre' && isStyleObj(x) && !K.isEmpty(x)) out.push({ls, path: [...path, k], style: K.clean(x)});
+                    else if (k === 'cadres' && x && typeof x === 'object' && !Array.isArray(x)) Object.entries(x).forEach(([kk, st]) => { if (isStyleObj(st) && !K.isEmpty(st)) out.push({ls, path: [...path, k, kk], style: K.clean(st)}); });
+                    else if (typeof x === 'object') walk(x, [...path, k], depth + 1);
+                });
+            };
+            walk(v, [], 0);
+        });
+        return out;
+    }
+    const lsLabel = ls => { const m = ls.match(/^genealogie-person-blocks-(\d+)$/); if (m) return T('Fiche de la personne n° {n}', {n: m[1]}); if (ls === 'genealogie-person-blocks' || ls === 'genealogie-person-sections') return T('Fiches des personnes'); return ls.replace(/^genealogie-/, ''); };
+    const lsGo = ls => { const m = ls.match(/^genealogie-person-blocks-(\d+)$/); return m ? () => A().openPersonById?.(Number(m[1])) : null; };
+    const lsEdit = (ls, path, fn) => { let v; try { v = JSON.parse(localStorage.getItem(ls) || 'null'); } catch (_) { return; } if (!v) return; let o = v; for (let i = 0; i < path.length - 1; i++) { o = o?.[path[i]]; if (!o) return; } fn(o, path[path.length - 1]); try { localStorage.setItem(ls, JSON.stringify(v)); } catch (_) {} };
+    const goPage = id => { const [mod, sub] = String(id).split('.'); const st = A().state || {}; if (mod === 'listes' && sub) st.listType = sub; if (mod === 'recherche' && sub) st.researchKind = sub; A().setModule?.(mod); };
+    let server = null; // [{kind, id, title, items}] (api cadres_overview)
+    async function loadServer() { try { const r = await A().api('cadres_overview'); server = Array.isArray(r?.groups) ? r.groups : []; } catch (_) { server = []; } }
+    async function serverPut(g, key, style) {
+        const K = C(), api = A().api; if (!api) return;
+        const post = (a, b) => api(a, {}, {method: 'POST', body: b});
+        if (g.kind === 'fiche') {
+            const sh = await api('topic_sheet', {id: g.id}); if (!sh) return;
+            if (key === '__all') sh.cadre = style && !K.isEmpty(style) ? K.clean(style) : {};
+            else if (sh.blocks?.[Number(key)]) { if (style && !K.isEmpty(style)) sh.blocks[Number(key)].cadre = K.clean(style); else delete sh.blocks[Number(key)].cadre; }
+            await post('save_topic_sheet', {...sh, id: g.id});
+        } else if (g.kind === 'enquete') {
+            const d = await api('enquetes_plus', {op: 'detail', id: g.id}); const perso = d?.extras?.perso && typeof d.extras.perso === 'object' ? d.extras.perso : {};
+            perso.cadres = {...(perso.cadres || {})}; if (style && !K.isEmpty(style)) perso.cadres[key] = K.clean(style); else delete perso.cadres[key];
+            await post('enquetes_plus', {op: 'perso_save', id: g.id, perso});
+        }
+    }
+    /** toutes les lignes : {lvl, grp, name, style, edit(), drop(), go()} */
+    function entries() {
+        const K = C(), out = []; if (!K) return out;
+        const app = K.app.read();
+        (K.app.FAMS || []).forEach(([f]) => { if (f !== 'all' && !app[f]) return; out.push({lvl: 'app', grp: T('Cadres de l’app'), name: famName(f), style: app[f] || {}, id: 'app:' + f,
+            set: st => { const t = K.app.read(); if (!st || K.isEmpty(st)) delete t[f]; else t[f] = st; K.app.write(t); if (A().applyDesign) A().applyDesign(); else K.app.apply(); }, noSides: true}); });
+        const t = read();
+        Object.entries(t).forEach(([pg, m]) => Object.entries(m).forEach(([k, st]) => {
+            const set = s2 => { const x = read(); x[pg] = x[pg] || {}; if (!s2 || K.isEmpty(s2)) delete x[pg][k]; else x[pg][k] = K.clean(s2); write(x); paint(); };
+            if (k.startsWith('i:')) { const [, kind, key] = k.split(':'); out.push({lvl: 'item', grp: pageName(pg), name: names()[`${pg}|${k}`] || `${kindName(kind)} · ${key}`, style: st, id: `${pg}|${k}`, set, go: () => goPage(pg)}); }
+            else out.push({lvl: 'page', grp: pageName(pg), name: kindName(k), style: st, id: `${pg}|${k}`, set, go: () => goPage(pg)});
+        }));
+        localOthers().forEach(o => out.push({lvl: 'item', grp: lsLabel(o.ls), name: o.path.filter(x => x !== 'cadres' && x !== 'cadre').join(' › ') || T('Cadre'), style: o.style, id: `ls:${o.ls}:${o.path.join('.')}`, go: lsGo(o.ls),
+            set: s2 => { lsEdit(o.ls, o.path, (obj, k) => { if (!s2 || K.isEmpty(s2)) delete obj[k]; else obj[k] = K.clean(s2); }); A().refreshScreen?.(); }}));
+        (server || []).forEach(g => g.items.forEach(it => out.push({lvl: 'item', grp: `${g.kind === 'fiche' ? '📒' : '🕵️'} ${g.title}`, name: it.name, style: it.style, id: `sv:${g.kind}:${g.id}:${it.key}`,
+            go: () => { const st = A().state || {}; if (g.kind === 'fiche') { st.ficheId = g.id; A().setModule?.('fiches'); } else { Object.assign(st, {enquetesTab: 'enquetes', currentInvestigationId: g.id, investigationFolderId: 0}); A().setModule?.('enquetes'); } },
+            set: async s2 => { await serverPut(g, it.key, s2); it.style = s2 && !K.isEmpty(s2) ? K.clean(s2) : null; if (!it.style) g.items = g.items.filter(x => x !== it); }})));
+        return out;
+    }
+    let ovQ = '';
+    function drawOverview(box) {
+        const K = C(); if (!K || !box) return;
+        const all = entries(), q = ovQ.trim().toLocaleLowerCase('fr'), noEdit = ro();
+        const show = all.filter(e => !q || `${e.grp} ${e.name} ${K.label(e.style)}`.toLocaleLowerCase('fr').includes(q));
+        const n = lvl => all.filter(e => e.lvl === lvl && (lvl !== 'app' || !K.isEmpty(e.style))).length;
+        const sw = st => { const a = K.attrs(st); return `<span class="cadres-all-sw ${esc(a.cls)}" style="${esc(a.css)}" aria-hidden="true"></span>`; };
+        const row = e => `<div class="cadres-app-row" data-ca-row="${esc(e.id)}"><b>${sw(e.style)}${esc(e.name)}</b><span class="muted">${esc(K.isEmpty(e.style) ? (e.lvl === 'app' ? T('Comme avant') : T('Comme la règle générale')) : K.label(e.style))}</span><span class="cadres-all-acts">${noEdit ? '' : `<button type="button" class="button small secondary" data-ca-edit>✏️ ${esc(T('Modifier'))}</button>${K.isEmpty(e.style) ? '' : `<button type="button" class="button small secondary" data-ca-drop>↺ ${esc(T('Enlever'))}</button>`}`}${e.go ? `<button type="button" class="button small secondary" data-ca-go>↗ ${esc(T('Aller'))}</button>` : ''}</span></div>`;
+        const section = (lvl, title, empty) => { const list = show.filter(e => e.lvl === lvl); const grps = [...new Set(list.map(e => e.grp))];
+            return `<h5 class="cadres-all-h">${esc(T(title))}</h5>${list.length ? grps.map(g => `${lvl === 'app' ? '' : `<p class="cadres-all-grp">${esc(g)}</p>`}<div class="cadres-app-list">${list.filter(e => e.grp === g).map(row).join('')}</div>`).join('') : `<p class="muted">${esc(T(empty))}</p>`}`; };
+        const had = box.querySelector('[data-ca-q]'), focus = had && document.activeElement === had.querySelector('input');
+        box.innerHTML = `<div class="cadres-app-head"><h4>🖼 ${esc(T('Tous les cadres'))}</h4>${noEdit ? '' : `<button type="button" class="button small secondary" data-ca-resetall ${all.some(e => !K.isEmpty(e.style)) ? '' : 'disabled'}>${esc(T('Tout remettre comme au départ'))}</button>`}</div>
+            <p class="muted" data-ca-count>${esc(T('{a} règle générale · {p} règles de page · {i} exceptions', {a: n('app'), p: n('page'), i: n('item')}))}</p>
+            <div data-ca-q></div>
+            ${section('app', 'La règle générale', '')}${section('page', 'Les règles des pages', 'Aucune page n’a ses propres cadres : elles suivent la règle générale.')}${section('item', 'Les exceptions', 'Aucune exception.')}`;
+        const sf = window.LCNDA_UI?.searchField ? window.LCNDA_UI.searchField({placeholder: T('Filtrer les cadres…'), value: ovQ, onInput: v => { ovQ = v; drawOverview(box); }}) : null;
+        if (sf) { box.querySelector('[data-ca-q]').appendChild(sf); if (focus) { sf.input.focus(); try { sf.input.setSelectionRange(ovQ.length, ovQ.length); } catch (_) {} } }
+        box.__entries = all;
+    }
+    /** l'état complet (pour ↶ Annuler) : Cadres de l'app, les pages, les autres réglages gardés ici */
+    const snapLocal = () => { const o = {}; try { Object.keys(localStorage).filter(k => k === KEY || k === 'genealogie-cadres-app' || localOthers().some(x => x.ls === k)).forEach(k => { o[k] = localStorage.getItem(k); }); } catch (_) {} return o; };
+    const putLocal = (snap, keys) => { (keys || Object.keys(snap)).forEach(k => { try { if (snap[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, snap[k]); } catch (_) {} }); };
+    const refreshAll = () => { if (A().applyDesign) A().applyDesign(); else C()?.app.apply(); paint(); document.querySelectorAll('[data-cadres-app]').forEach(b => { const h = b.parentElement, ov = h?.querySelector('[data-cadres-all]'); if (!h || !C()?.app?.mount) return; b.remove(); C().app.mount(h); if (ov) h.querySelector('[data-cadres-app]')?.after(ov); }); document.querySelectorAll('[data-cadres-all]').forEach(drawOverview); };
+    async function onOverview(e) {
+        const box = e.currentTarget, b = e.target.closest('button'); if (!b || !box.contains(b) || ro()) return;
+        const r = b.closest('[data-ca-row]'), ent = r && (box.__entries || []).find(x => x.id === r.dataset.caRow);
+        if (b.matches('[data-ca-go]') && ent?.go) { ent.go(); return; }
+        if (b.matches('[data-ca-edit]') && ent) {
+            const before = ent.style;
+            C().editor(b, ent.style || {}, st => { if (!ent.id.startsWith('sv:')) ent.set(st); }, {title: `${ent.grp} · ${ent.name}`, head: false, sides: !ent.noSides,
+                onClose: async (st, changed) => { if (!changed) return; if (ent.id.startsWith('sv:')) await ent.set(st); refreshAll();
+                    A().undoToast?.(T('Cadre de « {nm} » changé', {nm: ent.name}), {undo: async () => { await ent.set(before); refreshAll(); }, redo: async () => { await ent.set(st); refreshAll(); }}); }});
+            return;
+        }
+        if (b.matches('[data-ca-drop]') && ent) {
+            const before = ent.style; await ent.set(null); refreshAll();
+            A().undoToast?.(T('Cadre de « {nm} » enlevé', {nm: ent.name}), {undo: async () => { await ent.set(before); refreshAll(); }, redo: async () => { await ent.set(null); refreshAll(); }});
+            return;
+        }
+        if (b.matches('[data-ca-resetall]')) {
+            const snap = snapLocal(), sv = (box.__entries || []).filter(x => x.id.startsWith('sv:') && !C().isEmpty(x.style)).map(x => [x, x.style]);
+            for (const ent2 of (box.__entries || []).filter(x => !C().isEmpty(x.style))) await ent2.set(null);
+            refreshAll();
+            A().undoToast?.(T('Tous les cadres remis comme au départ'), {undo: async () => { putLocal(snap); for (const [x, st] of sv) await x.set(st); await loadServer(); refreshAll(); }});
+        }
+    }
+    function mountOverview() {
+        const host = document.getElementById('my-presets'); const app = host?.querySelector('[data-cadres-app]');
+        if (!app || host.querySelector('[data-cadres-all]')) return;
+        const box = document.createElement('div'); box.className = 'cadres-app cadres-all'; box.dataset.cadresAll = '1';
+        app.after(box); box.addEventListener('click', onOverview);
+        drawOverview(box);
+        loadServer().then(() => { if (box.isConnected) drawOverview(box); });
+    }
+    if (typeof MutationObserver === 'function') { let mq = false; new MutationObserver(() => { if (mq) return; mq = true; requestAnimationFrame(() => { mq = false; mountOverview(); }); }).observe(document.documentElement, {childList: true, subtree: true}); }
+
+    ext.cadresPages = {KINDS, KEY, read, write, current, paint, edit, editItem, dropItem, reset, open, itemKey, entries, drawOverview, loadServer};
 })();

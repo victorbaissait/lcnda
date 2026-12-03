@@ -714,6 +714,7 @@ try {
         'saint_stats' => json_response(saint_stats_data($pdo)),
         'boards' => json_response(['boards' => boards_list($pdo, $_GET)]),
         'topic_sheets' => json_response(['sheets' => topic_sheets_list($pdo)]),
+        'cadres_overview' => json_response(['groups' => cadres_overview($pdo)]), // 🖼 Tous les cadres (lib/cadres.php), lecture seule
         'periodicals' => json_response(periodicals_all($pdo)),
         'diagrams' => json_response(diagrams_all($pdo, $_GET)),
         'vector_docs' => json_response(['docs' => vector_docs_list($pdo)]),
@@ -1236,7 +1237,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-accessibilite', // ♿ Accessibilité (app-access.js)
         'genealogie-design-custom-presets', // ✎ Mes thèmes (un design peut en choisir un)
         'genealogie-cadres-app', // 🖌 Cadres de l’app : trait, coins et ombre de tous les cadres (heritage-cadres.js)
-        'genealogie-cadres-pages', // 🖼 Cadres… de chaque page, de chaque onglet et de chaque carte (heritage-cadres-pages.js)
+        'genealogie-cadres-pages','genealogie-cadres-pages-noms', // 🖼 Cadres… de chaque page, de chaque onglet et de chaque carte et leurs noms pour « Tous les cadres » (heritage-cadres-pages.js)
         'genealogie-avatar-shapes', // formes des avatars (app-apparence.js)
         'genealogie-person-header', // en-tête des fiches (app-apparence.js)
         'genealogie-topbar-buttons', // boutons en haut à droite : ordre et boutons cachés (app-apparence.js)

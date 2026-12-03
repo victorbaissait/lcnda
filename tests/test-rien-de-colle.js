@@ -150,12 +150,17 @@ echo json_encode($I);`], {cwd: root, encoding: 'utf8', env});
     if (seed.status !== 0 || !/jean/.test(seed.stdout)) throw new Error(seed.stderr || seed.stdout);
     const ID = JSON.parse(seed.stdout.trim().split('\n').pop());
     const port = await new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
-    const proc = spawn(phpPath, [...phpRuntimeArgs(phpPath), '-S', `127.0.0.1:${port}`, '-t', root, path.join(root, 'router.php')], {cwd: root, env, stdio: 'ignore'});
+    const serve = () => spawn(phpPath, [...phpRuntimeArgs(phpPath), '-S', `127.0.0.1:${port}`, '-t', root, path.join(root, 'router.php')], {cwd: root, env, stdio: 'ignore'});
+    let proc = serve();
     const base = `http://127.0.0.1:${port}/`;
     for (let i = 0; i < 300; i++) { try { await fetch(base + 'api.php?action=kiosk_state'); break; } catch (_) { await new Promise(r => setTimeout(r, 100)); } }
     const browser = await chromium.launch();
-    const stop = async () => { await browser.close().catch(() => {}); proc.kill(); fs.rmSync(tmp, {recursive: true, force: true}); };
-    return {ID, base, browser, stop};
+    let stopped = false;
+    const stop = async () => { stopped = true; await browser.close().catch(() => {}); proc.kill(); fs.rmSync(tmp, {recursive: true, force: true}); };
+    /* le serveur arrêté par quelqu'un d'autre (essais lancés en parallèle) : on le relance, même port, même base */
+    const revive = async () => { if (stopped) return; try { await fetch(base + 'api.php?action=kiosk_state'); return; } catch (_) {}
+        proc.kill(); proc = serve(); for (let i = 0; i < 100; i++) { try { await fetch(base + 'api.php?action=kiosk_state'); return; } catch (_) { await new Promise(r => setTimeout(r, 100)); } } };
+    return {ID, base, browser, stop, revive};
 }
 
 /* une page prête : rien ne se charge plus et l'écran ne bouge plus pendant 300 ms (signal, pas de délai fixe) */
