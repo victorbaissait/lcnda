@@ -791,7 +791,7 @@
         }
         function paintGroups() {
             const box = $('[data-cq3g-groups]'), G = cur.groups || [];
-            box.innerHTML = G.length ? G.map(g => `<div class="cq3g-grp" data-cq3g-grprow="${esc(g.id)}"><input type="color" value="${esc(g.color)}" data-cq3g-gcol="${esc(g.id)}" aria-label="${esc(i18n('Couleur du groupe'))}"${dis}><input type="text" value="${esc(g.name)}" maxlength="40" data-cq3g-gname="${esc(g.id)}" aria-label="${esc(i18n('Nom du groupe'))}"${dis}><span class="muted">${esc(pl(cur.cells.filter(x => x.grp === g.id).length, 'case'))}</span><button type="button" class="button small secondary" data-cq3g-gsel="${esc(g.id)}">${esc(i18n('Choisir ses cases'))}</button>${B(`data-cq3g-gdel="${esc(g.id)}"`, '✕ ' + i18n('Défaire le groupe'))}</div>`).join('')
+            box.innerHTML = G.length ? G.map(g => `<div class="cq3g-grp" data-cq3g-grprow="${esc(g.id)}"><input type="color" value="${esc(g.color)}" data-cq3g-gcol="${esc(g.id)}" aria-label="${esc(i18n('Couleur du groupe'))}"${dis}><input type="text" value="${esc(g.name)}" maxlength="40" data-cq3g-gname="${esc(g.id)}" aria-label="${esc(i18n('Nom du groupe'))}"${dis}><span class="muted">${esc(pl(cur.cells.filter(x => x.grp === g.id).length, 'case'))}</span><button type="button" class="button small secondary" data-cq3g-gsel="${esc(g.id)}">${esc(i18n('Choisir ses cases'))}</button>${B(`data-cq3g-gdel="${esc(g.id)}"`, '✕ ' + i18n('Défaire le groupe'))}${B(`data-cq3g-gtrash="${esc(g.id)}"`, '🗑 ' + i18n('Supprimer le groupe et ses cases'), i18n('Enlève le groupe et toutes ses cases de la grille (↶ Annuler pour revenir)'))}</div>`).join('')
                 : `<span class="muted">${esc(i18n('Aucun groupe : choisis des cases, puis « Faire un groupe ». « Ajouter un pays avec ses subdivisions » en fait un tout seul.'))}</span>`;
             const sp = cur.sep || {mode: 'none', w: 3, color: '#1d1d1f'}; $('[data-cq3g-sep]').value = sp.mode; $('[data-cq3g-sepw]').value = String(sp.w); $('[data-cq3g-sepc]').value = sp.color;
             $('[data-cq3g-sepc]').closest('label').hidden = sp.mode !== 'line'; $('[data-cq3g-sepw]').closest('label').hidden = sp.mode === 'none' || sp.mode === 'fill';
@@ -940,6 +940,7 @@
             if (t.matches('[data-cq3g-ungroup]')) { snap(); multi.forEach(i => { delete cur.cells[i].grp; }); cur.groups = (cur.groups || []).filter(x => cur.cells.some(c => c.grp === x.id)); paintBoard(); paintGroups(); return; }
             if (t.matches('[data-cq3g-gdel]')) { snap(); const id2 = t.dataset.cq3gGdel; cur.cells.forEach(x => { if (x.grp === id2) delete x.grp; }); cur.groups = (cur.groups || []).filter(x => x.id !== id2); paintBoard(); paintGroups(); return; }
             if (t.matches('[data-cq3g-rmall]')) { removeCells([...multi]); return; }
+            if (t.matches('[data-cq3g-gtrash]')) { const id3 = t.dataset.cq3gGtrash; removeCells(cur.cells.map((c, i) => c.grp === id3 ? i : -1).filter(i => i >= 0)); cur.groups = (cur.groups || []).filter(x => x.id !== id3); paintGroups(); return; }
             if (t.matches('[data-cq3g-rm]')) { if (sel >= 0) removeCells([sel]); }
         });
         dlg.addEventListener('change', async e => {

@@ -10,6 +10,11 @@
  * « 📚 Depuis la bibliothèque de formes » : une forme choisie dans le sélecteur commun (shape-picker.js) devient le motif répété
  * le long des côtés, avec une forme pour les coins (la même, une autre ou aucune) ; taille, espacement, rotation (tourner sur les
  * 4 côtés), rempli ou contour ; le résultat est un trait à moi comme les autres (enregistré, ou repris dans l'éditeur).
+ * ✏️ L'éditeur a aussi : Ellipse, Courbe, Polygone (côtés, étoile), Pinceau rond, 🪣 Remplir une forme, ⌫ Gomme ; la couleur du trait et du
+ * remplissage (« Couleur du cadre » = currentColor, ou une couleur à soi), l'opacité, le bout des lignes, les pointillés, le tracé lissé ;
+ * la grille (pas, aimanter) ; les symétries gauche-droite, haut-bas, 4 coins, 4 côtés, 8 ; retourner / tourner tout le dessin ; ↶ Annuler,
+ * ↷ Rétablir ; ⤒ Importer une image SVG (repassée par la même liste blanche : ni script ni lien) ; ⤓ Exporter ; ⧉ Enregistrer une copie ;
+ * l'aperçu sur fond clair ou sombre, d'une couleur d'essai, à trois épaisseurs ; le poids (8 Ko au plus) avec sa jauge.
  * API : window.LCNDA_EXT.cadresTraits = {open({color, from, onUse(id), onClose()}), close()}. Essais : tests/test-cadres-traits.js, tests/test-formes-tout.js.
  */
 (() => {
@@ -20,10 +25,41 @@
     const C = () => ext.cadres;
     const TR = () => ext.cadres.traits;
     const uid = () => (Date.now().toString(36) + Math.random().toString(36).slice(2, 8)).slice(0, 20);
-    const TOOLS = [['rect', '▭', 'Rectangle'], ['circle', '◯', 'Cercle'], ['line', '╱', 'Ligne'], ['path', '✎', 'Tracé']];
-    const SYM = [['', 'Aucune'], ['mirror', 'Miroir aux 4 coins'], ['rotate', 'Tourner sur les 4 côtés']];
+    const TOOLS = [['rect', '▭', 'Rectangle'], ['circle', '◯', 'Cercle'], ['ellipse', '⬭', 'Ellipse'], ['line', '╱', 'Ligne'], ['curve', '◠', 'Courbe'], ['path', '✎', 'Tracé'],
+        ['polygon', '⬠', 'Polygone'], ['dot', '●', 'Pinceau rond'], ['bucket', '🪣', 'Remplir'], ['eraser', '⌫', 'Gomme']];
+    /** l'aide de chaque outil (sous la tuile) */
+    const TOOL_HELP = {rect: 'Glisse d’un coin à l’autre.', circle: 'Glisse du centre vers le bord.', ellipse: 'Glisse d’un coin à l’autre de la boîte de l’ellipse.', line: 'Glisse d’un bout à l’autre.',
+        curve: 'Glisse d’un bout à l’autre : la courbe se bombe à gauche du sens du geste.', path: 'Dessine à main levée.', polygon: 'Glisse du centre vers une pointe.',
+        dot: 'Clique ou glisse : des points ronds de la taille de l’épaisseur.', bucket: 'Clique sur une forme pour la remplir de la couleur de remplissage.', eraser: 'Clique ou glisse sur une forme pour l’effacer.'};
+    const FILLABLE = ['rect', 'circle', 'ellipse', 'polygon'];
+    const SYM = [['', 'Aucune'], ['h', 'Miroir gauche-droite'], ['v', 'Miroir haut-bas'], ['mirror', 'Miroir aux 4 coins'], ['rotate', 'Tourner sur les 4 côtés'], ['rot8', 'Miroir et tourner (8)']];
     const SIZES = [24, 36, 48, 60, 72];
+    const GRIDS = [0.5, 1, 2, 3, 4, 6];
+    const CAPS = [['round', 'Rond'], ['square', 'Carré'], ['butt', 'Plat']];
+    const DASHES = [['', 'Plein'], ['dash', 'Tirets'], ['dot', 'Points']];
     const num = x => String(Math.round(x * 100) / 100);
+    const hexOk = v => (/^#[0-9a-f]{6}$/i.test(String(v || '')) ? String(v).toLowerCase() : '');
+    /** les éléments du premier niveau d'un dessin assaini (chacun devient une forme : la gomme et le pot les prennent un par un) */
+    function splitTop(src) {
+        const out = [], re = /<(\/?)[A-Za-z][^>]*?(\/?)>/g; let depth = 0, start = 0, m;
+        while ((m = re.exec(src))) {
+            if (depth === 0) start = m.index;
+            if (m[1]) depth--; else if (!m[2]) depth++;
+            if (depth === 0) out.push(src.slice(start, re.lastIndex));
+            if (depth < 0) return src ? [src] : [];
+        }
+        return depth ? (src ? [src] : []) : out;
+    }
+    /** a × b (matrices SVG [a b c d e f]) */
+    const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+    const MX_RX = /^<g transform="matrix\(([-\d. ]+)\)">([\s\S]*)<\/g>$/;
+    /** une forme passée par une transformation (retourner, tourner) : la matrice se compose avec la sienne (pas de groupes empilés) */
+    function transformed(shape, m) {
+        const x = MX_RX.exec(shape), old = x ? x[1].trim().split(/\s+/).map(Number) : null;
+        const ok = old && old.length === 6 && old.every(Number.isFinite), body = ok ? x[2] : shape, r = ok ? mul(m, old) : m;
+        if (r.every((v, i) => Math.abs(v - [1, 0, 0, 1, 0, 0][i]) < 1e-6)) return body;
+        return `<g transform="matrix(${r.map(num).join(' ')})">${body}</g>`;
+    }
     let dlg = null;
 
     /** le dedans d'un SVG assaini (sans sa balise <svg …> de tête) */
@@ -31,6 +67,9 @@
     const wrap = (S, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}">${body}</svg>`;
     /** une forme avec sa symétrie */
     function withSym(shape, sym, S) {
+        if (sym === 'h') return `<g>${shape}<g transform="matrix(-1 0 0 1 ${S} 0)">${shape}</g></g>`;
+        if (sym === 'v') return `<g>${shape}<g transform="matrix(1 0 0 -1 0 ${S})">${shape}</g></g>`;
+        if (sym === 'rot8') { const h = num(S / 2), two = `${shape}<g transform="matrix(-1 0 0 1 ${S} 0)">${shape}</g>`; return `<g>${two}${[90, 180, 270].map(r => `<g transform="rotate(${r} ${h} ${h})">${two}</g>`).join('')}</g>`; }
         if (sym === 'mirror') return `<g>${shape}<g transform="matrix(-1 0 0 1 ${S} 0)">${shape}</g><g transform="matrix(1 0 0 -1 0 ${S})">${shape}</g><g transform="matrix(-1 0 0 -1 ${S} ${S})">${shape}</g></g>`;
         if (sym === 'rotate') { const h = num(S / 2); return `<g>${shape}${[90, 180, 270].map(r => `<g transform="rotate(${r} ${h} ${h})">${shape}</g>`).join('')}</g>`; }
         return shape;

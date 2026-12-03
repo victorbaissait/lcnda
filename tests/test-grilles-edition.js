@@ -239,6 +239,12 @@ async function browserPart(base) {
             await p.locator('[data-cq3g-gname]').nth(0).fill('France'); await p.locator('[data-cq3g-gname]').nth(1).fill('Belgique');
             assert.deepEqual(await p.$$eval('[data-cq3g-gname]', l => l.map(e => e.value)), ['France', 'Belgique']);
             assert.match(await p.$eval('[data-cq3g-multi]', e => (e.hidden ? '' : 'ok')), /ok/, 'la barre des cases choisies');
+            // 🗑 Supprimer le groupe et ses cases : la Belgique s'en va d'un coup, la France reste ; ↶ la remet
+            const bid = await p.locator('[data-cq3g-gname]').nth(1).getAttribute('data-cq3g-gname');
+            await p.click(`[data-cq3g-gtrash="${bid}"]`);
+            assert.equal((await cur()).length, n0, '🗑 : les 11 provinces enlevées'); assert.deepEqual(await p.$$eval('[data-cq3g-gname]', l => l.map(e => e.value)), ['France'], 'le groupe Belgique a disparu, la France reste');
+            await p.click('[data-cq3g-undo]'); assert.equal((await cur()).length, n0 + 11, '↶ : la Belgique revient');
+            assert.deepEqual(await p.$$eval('[data-cq3g-gname]', l => l.map(e => e.value)), ['France', 'Belgique'], '↶ : son groupe aussi');
         });
 
         await t('navigateur : plusieurs cases bougées ensemble — flèches, glisser, refus sur une case prise et « décaler », Maj-clic, rectangle ; ↶', async () => {
