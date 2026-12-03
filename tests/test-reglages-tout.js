@@ -196,6 +196,13 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
         'genealogie-tresors-favs': JSON.stringify(['bougie']), 'genealogie-tx-car-favoris': JSON.stringify(['ꝑ', 'ꝓ']), // favoris
         'lcnda-side-panel-width': '430', 'lcnda-puzzle-prefs': JSON.stringify({count: 100, shape: 'square', rotate: true, model: false}),
         'lcnda-ld:hist_gares': JSON.stringify({q: 'tulle', crit: [], sort: 'name', dir: 'desc', view: 'table', hide: ['code'], gps: true}), // liste de données : colonne GPS, colonne cachée
+        // 🖌 / 🖼 les cadres : ceux de l'app, une règle de page et une exception de carte, et leurs noms pour « Tous les cadres »
+        'genealogie-cadres-app': JSON.stringify({bw: 1.5, bs: 'dashed'}),
+        'genealogie-cadres-pages': JSON.stringify({'listes.persons': {cards: {bw: 2, bs: 'dotted'}, 'i:cards:media-12': {br: 12}}}),
+        'genealogie-cadres-pages-noms': JSON.stringify({'listes.persons': 'Personnes', 'listes.persons|i:cards:media-12': 'Carte Média 12'}),
+        // 🗂 les organisateurs d'onglets : Successions et recueils (ordre, onglets cachés, onglet du départ)
+        'genealogie-succ-onglets': JSON.stringify({v: 1, views: {order: ['fiches', 'liste'], hidden: ['carte'], def: 'fiches'}, custom: [], kinds: {order: ['cards', 'list'], hidden: []}, tabs: {order: ['actif', 'heritiers'], hidden: ['notes'], def: 'heritiers'}}),
+        'genealogie-recueil-onglets': JSON.stringify({v: 1, tabs: {order: ['sommaire', 'pages'], hidden: ['sources'], def: 'pages'}, custom: []}),
     };
     // ce qui ne doit ni partir ni être effacé
     const PRIVATE = {'genealogie-artist-keys': JSON.stringify({discogs: 'JETON-SECRET-123'}), 'lcnda-langue': 'fr', 'genealogie-tx-draft-new': 'mon brouillon', 'lcnda-journal-erreurs': '[]', 'lcnda-mode-simple-device': JSON.stringify({start: false})};
@@ -207,7 +214,7 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
     }, keys);
     let saved = null, preset = null;
     try {
-        await t('B. 20 réglages changés, un widget du tableau de bord et le thème, puis « 💾 Enregistrer » : tout est dans l’ensemble, rien de privé', async () => {
+        await t('B. 20 réglages changés (cadres et onglets compris), un widget du tableau de bord et le thème, puis « 💾 Enregistrer » : tout est dans l’ensemble, rien de privé', async () => {
             await setLs({...MINE, ...PRIVATE});
             await page.evaluate(() => {
                 localStorage.setItem('genealogie-design', JSON.stringify({...JSON.parse(localStorage.getItem('genealogie-design') || '{}'), preset: 'dark', blue: '#aa0000'}));

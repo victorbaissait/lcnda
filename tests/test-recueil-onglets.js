@@ -98,6 +98,7 @@ echo json_encode(['ok' => 1, 'rid' => $r['id'], 'ids' => $ids]);`], {cwd: root, 
             assert.deepEqual((await setting(p)).tabs.order, r2);
             const keys = fs.readFileSync(path.join(root, 'assets/js/app.js'), 'utf8') + fs.readFileSync(path.join(root, 'api.php'), 'utf8');
             assert.equal((keys.match(/'genealogie-recueil-onglets'/g) || []).length, 2, 'SITE_DEFAULT_KEYS');
+            assert.equal(await p.evaluate(k => window.LCNDA_EXT.settingsRegistry?.isAllKey(k), KEY), true, '« 💾 Réglages enregistrés : toute l’app » garde la clé');
         });
         await t('« Montrer » : Versions masqué (retenu) ; le dernier montré reste ; ★ l’onglet ouvert au départ', async () => {
             await openOrg(p);

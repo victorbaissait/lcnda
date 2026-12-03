@@ -124,6 +124,7 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env});
             assert.deepEqual(await tabs(pg), ['mail', 'heirs', 'cases', 'activite'], 'après un rechargement');
             const keys = fs.readFileSync(path.join(root, 'assets/js/app.js'), 'utf8') + fs.readFileSync(path.join(root, 'api.php'), 'utf8');
             assert.equal((keys.match(/'genealogie-succ-onglets'/g) || []).length, 2, 'SITE_DEFAULT_KEYS : app.js et api.php');
+            assert.equal(await pg.evaluate(k => window.LCNDA_EXT.settingsRegistry?.isAllKey(k), KEY), true, '« 💾 Réglages enregistrés : toute l’app » garde la clé');
         });
 
         await t('« Montrer » : un onglet masqué disparaît (retenu) et revient ; le dernier montré ne peut pas être masqué', async () => {

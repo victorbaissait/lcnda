@@ -348,6 +348,7 @@ La table en bas est produite par le crible du test (toutes les clés de `localSt
 | `genealogie-recent-fonts` | local | app-ui.js | oui |  |
 | `genealogie-recent-icons` | local | app-icones.js | oui |  |
 | `genealogie-recherche-fr` | local | heritage-recherche-fr.js | oui |  |
+| `genealogie-recueil-onglets` | local | heritage-recueil-onglets.js | oui |  |
 | `genealogie-recueil-trous-ok` | local | heritage-recueil-etat.js | oui |  |
 | `genealogie-recueils-caches-consultation` | local | heritage-recueil-fiche.js | oui |  |
 | `genealogie-recueils-fonds` | local | heritage-recueil-fonds.js | oui |  |
@@ -409,6 +410,7 @@ La table en bas est produite par le crible du test (toutes les clés de `localSt
 | `genealogie-succ-filter` | local | heritage-successoral-dossiers.js | oui |  |
 | `genealogie-succ-me` | local | heritage-successoral-audit.js | non | des fiches, pages ou suggestions précises de cette base |
 | `genealogie-succ-npages` | local | heritage-successoral.js | oui |  |
+| `genealogie-succ-onglets` | local | heritage-successoral-onglets.js | oui |  |
 | `genealogie-succ-people-view` | local | heritage-successoral-dossiers.js | oui |  |
 | `genealogie-succ-tab` | local | heritage-successoral.js | oui |  |
 | `genealogie-succ-view` | local | heritage-successoral-dossiers.js (+1) | oui |  |
