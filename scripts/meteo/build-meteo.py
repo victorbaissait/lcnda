@@ -1786,11 +1786,14 @@ class Era5Queue:
             return
         known = {j.get('id') for j in self.jobs.values()}
         adopted, drop = [], []
+        tally, other_area, no_area = {}, 0, 0  # pour le journal : ce qui occupe nos places chez Copernicus (tous jeux)
         try:
             page, n = self.c.get_jobs(limit=100, sortby='-created', status=['accepted', 'running']), 0
             while page is not None and n < 5:
                 for job in (page.json or {}).get('jobs', []):
                     jid, ds = job.get('jobID'), job.get('processID')
+                    key = (ds or '?', job.get('status') or '?')
+                    tally[key] = tally.get(key, 0) + 1
                     if not jid or jid in known or ds not in datasets:
                         continue
                     try:
@@ -1798,7 +1801,11 @@ class Era5Queue:
                         req = r.request
                     except Exception:  # noqa: BLE001
                         continue
+                    if not req.get('area'):
+                        no_area += 1
+                        continue
                     if not same_area(req.get('area'), area):
+                        other_area += 1
                         continue
                     got = want(ds, req)
                     if got == 'garder':
@@ -1815,6 +1822,11 @@ class Era5Queue:
                 self.c.delete(*drop[i:i + 20])
         except Exception as e:  # noqa: BLE001 — un ménage raté n'empêche rien
             say(f'     ERA5 : liste des demandes chez Copernicus illisible ({type(e).__name__} : {cds_error_text(e)}) — on continue')
+        if tally:
+            words = {'accepted': 'en file', 'running': 'en cours'}
+            say('     ERA5 : chez Copernicus, nos demandes en file ou en cours (tous jeux) : '
+                + ', '.join(f'{ds} {words.get(st, st)} {k}' for (ds, st), k in sorted(tally.items()))
+                + (f' ; {other_area} sur une autre zone, {no_area} sans zone lisible : pas touchées' if other_area or no_area else ''))
         if adopted or drop:
             self.save()
             say(f'     ERA5 : chez Copernicus, demandes d’une fabrication précédente : {len(adopted)} reprise(s)'

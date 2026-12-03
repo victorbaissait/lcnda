@@ -632,5 +632,160 @@ class Fallbacks(unittest.TestCase):
         self.assertEqual(P.choose_extra('foo', ['only'], [1985]), ('only', []))
         self.assertEqual(P.snap_areas([51.6, -5.5, 41.2, 10.6]), [[51.625, -5.525, 41.175, 10.625], [52.0, -6.0, 41.0, 11.0]])
 
+
+class QRemote:
+    def __init__(self, srv, rid, dataset, req, states):
+        self.srv, self.request_id, self.dataset, self.request, self.states = srv, rid, dataset, dict(req), list(states)
+
+    @property
+    def status(self):
+        return self.states.pop(0) if len(self.states) > 1 else self.states[0]
+
+    @property
+    def results_ready(self):
+        s = self.states[0]
+        if s == 'rejected':
+            raise Exception('400 Client Error: Bad Request for url: https://ewds/jobs/x/results\nThe job has been rejected\n'
+                            'Maximum number queued requests for this dataset has been reached. Please configure your scripts to request data sequentially')
+        return s == 'successful'
+
+    def download(self, target):
+        self.srv.downloads.append(self.request_id)
+        with open(target, 'w') as f:
+            f.write('ok')
+
+    def delete(self):
+        self.srv.deleted.append(self.request_id)
+
+
+class QueueEWDS:
+    """un faux client ecmwf.datastores avec une file : les `full` premiers dépôts sont rejetés (« file pleine »), puis la
+    demande passe « accepted » → « running » → « successful » ; get_jobs liste les demandes en file"""
+
+    def __init__(self, full=0, full_at_submit=0):
+        self.client = self
+        self.remotes, self.submitted, self.downloads, self.deleted = {}, [], [], []
+        self.full, self.full_at_submit = full, full_at_submit
+
+    def submit(self, dataset, req):
+        if self.full_at_submit:
+            self.full_at_submit -= 1
+            raise Exception('403 Client Error\nMaximum number queued requests for this dataset has been reached.')
+        self.submitted.append(dict(req))
+        rid = f'j{len(self.remotes)}'
+        states = ['rejected'] if self.full > 0 else ['accepted', 'accepted', 'running', 'successful']
+        self.full -= 1
+        self.remotes[rid] = QRemote(self, rid, dataset, req, states)
+        return self.remotes[rid]
+
+    def orphan(self, dataset, req, states=('accepted', 'running', 'successful')):
+        rid = f'o{len(self.remotes)}'
+        self.remotes[rid] = QRemote(self, rid, dataset, req, states)
+        return rid
+
+    def get_remote(self, rid):
+        return self.remotes[rid]
+
+    def get_jobs(self, limit=None, sortby=None, status=None):
+        jobs = [{'jobID': k, 'processID': r.dataset, 'status': r.states[0]} for k, r in self.remotes.items()
+                if k not in self.deleted and r.states[0] in (status or [r.states[0]])]
+        return type('Jobs', (), {'json': {'jobs': jobs}, 'next': None})()
+
+    def delete(self, *ids):
+        self.deleted += ids
+
+    def apply_constraints(self, dataset, sel):
+        return {}
+
+
+class Queue(unittest.TestCase):
+    """run 47002845213 : « Maximum number queued requests for this dataset » sur l'EWDS → attendre et redéposer, une demande à la
+    fois, reprise par numéro d'une fabrication à l'autre, ménage des demandes laissées en file"""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix='meteo-file-')
+        self.t, self.slept, self.said = 1e6, [], []
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def cds(self, srv):
+        c = P.CDS.__new__(P.CDS)
+        c.client, c.url, c.key, c.forms, c.fixed, c.variant = srv, P.EWDS_URL, 'x', {}, {}, {}
+        c.known, c.alts, c.limit, c.first_answer = {}, {}, {}, {}
+
+        def sleep(x):
+            self.slept.append(x)
+            self.t += x
+            if len(self.slept) > 500:
+                raise RuntimeError('boucle sans fin')
+        c.runtime(sleep=sleep, clock=lambda: self.t, poll_s=60)
+        return c
+
+    def req(self, **k):
+        r = {'system_version': ['version_4_0'], 'hydrological_model': ['lisflood'], 'product_type': ['consolidated'],
+             'variable': ['average_river_discharge_in_the_last_24_hours'], 'timespan': ['time_mean'], 'year': ['1979'],
+             'month': ['01'], 'day': ['01'], 'area': [51.6, -5.5, 41.2, 10.6], 'data_format': 'netcdf', 'download_format': 'unarchived'}
+        r.update(k)
+        return r
+
+    def run_one(self, c, req, name='a.nc'):
+        target = os.path.join(self.tmp, name)
+        real = P.say
+        P.say = lambda *a: self.said.append(' '.join(map(str, a)))
+        try:
+            c.retrieve('cems-glofas-historical', req, target)
+        finally:
+            P.say = real
+        return target
+
+    def test_queue_full_waits_and_retries(self):
+        srv = QueueEWDS(full=2, full_at_submit=1)
+        c = self.cds(srv)
+        target = self.run_one(c, self.req())
+        self.assertTrue(os.path.exists(target))
+        self.assertEqual(len(srv.submitted), 3, 'redéposée après chaque refus « file pleine », sans s’arrêter')
+        log = '\n'.join(self.said)
+        self.assertIn('la file est pleine', log)
+        pauses = [x for x in self.slept if x > 60]
+        self.assertEqual(pauses[:3], [120, 240, 480], 'pause qui s’allonge : 2, 4, 8 min')
+        self.assertFalse(os.path.exists(target + '.demande.json'))
+        self.assertIn(srv.downloads[-1], srv.deleted, 'le résultat reçu est effacé chez Copernicus')
+
+    def test_resume_by_number(self):
+        """une fabrication coupée : la demande déjà en file est retrouvée par son numéro, pas redéposée"""
+        srv = QueueEWDS()
+        req = self.req()
+        rid = srv.orphan('cems-glofas-historical', req)
+        target = os.path.join(self.tmp, 'a.nc')
+        P.write_json_file(target + '.demande.json', {'id': rid, 'req': P.canon_request(req), 'depuis': self.t})
+        self.run_one(self.cds(srv), req)
+        self.assertEqual((srv.submitted, srv.downloads), ([], [rid]))
+
+    def test_sweep(self):
+        """au départ : la demande en file qui est la nôtre est reprise — même si la nôtre n'a pas encore « timespan » —,
+        les essais laissés en file (sans zone) sont effacés ; une autre zone ou un autre jeu ne sont pas touchés"""
+        srv = QueueEWDS()
+        ours = srv.orphan('cems-glofas-historical', dict(self.req(), area=['51.6', '-5.5', '41.2', '10.6']))
+        probe = srv.orphan('cems-glofas-historical', {k: v for k, v in self.req(month=['01'], day=['01', '02']).items() if k != 'area'})
+        other_area = srv.orphan('cems-glofas-historical', self.req(area=[60, 0, 50, 10]))
+        other_ds = srv.orphan('reanalysis-era5-land', self.req())
+        req = self.req()
+        del req['timespan']
+        self.run_one(self.cds(srv), req)
+        self.assertEqual(srv.submitted, [], 'reprise, pas redéposée')
+        self.assertEqual(srv.downloads, [ours])
+        self.assertIn(probe, srv.deleted)
+        self.assertNotIn(other_area, srv.deleted)
+        self.assertNotIn(other_ds, srv.deleted)
+        self.assertIn('1 reprise', '\n'.join(self.said))
+
+    def test_same_request(self):
+        a = P.canon_request(self.req())
+        b = P.canon_request({k: v for k, v in self.req().items() if k != 'timespan'})
+        self.assertTrue(P.same_request(a, b))
+        self.assertFalse(P.same_request(a, P.canon_request(self.req(year=['1980']))))
+        self.assertFalse(P.same_request({'variable': ['x']}, {'variable': ['x']}), 'sans dates : pas reconnue')
+
 if __name__ == '__main__':
     unittest.main(verbosity=1)

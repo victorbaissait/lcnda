@@ -56,6 +56,10 @@ class Stop(Exception):
     pass
 
 
+# « The job has been rejected — Maximum number queued requests for this dataset has been reached. Please configure your scripts
+# to request data sequentially » : la file de Copernicus pour ce jeu et ce compte est pleine → attendre, pas s'arrêter
+QUEUE_FULL = re.compile(r'maximum number (of )?queued requests|request data sequentially|too many (queued |active )?(requests|jobs)', re.I)
+REQ_KEYS = ('variable', 'year', 'month', 'day', 'hyear', 'hmonth', 'hday', 'system_version', 'product_type', 'hydrological_model', 'timespan')
 INVALID_COMBO = re.compile(r'valid combination|invalid request|not produced a valid', re.I)
 DATE_KEYS = ('year', 'month', 'day', 'hyear', 'hmonth', 'hday')
 FREE_KEYS = ('area', 'data_format', 'download_format', 'format')  # hors des contraintes (la forme du fichier, la zone)
@@ -150,6 +154,52 @@ def snap_areas(area, step=0.05):
     up = lambda x: round(math.ceil((x - h) / step - 1e-9) * step + h, 3)
     down = lambda x: round(math.floor((x - h) / step + 1e-9) * step + h, 3)
     return [[up(n), down(w), down(s_), up(e)], [float(math.ceil(n)), float(math.floor(w)), float(math.floor(s_)), float(math.ceil(e))]]
+
+
+def canon_request(req):
+    """une demande, pour reconnaître la même chez Copernicus (qui renvoie des listes de chaînes) : champs utiles, valeurs triées"""
+    out = {}
+    for k in REQ_KEYS:
+        if k in req and req[k] is not None:
+            v = req[k] if isinstance(req[k], (list, tuple)) else [req[k]]
+            out[k] = sorted(str(x) for x in v)
+    return out
+
+
+def same_request(a, b):
+    """deux demandes canoniques pareilles sur les champs qu'elles ont toutes les deux (la nôtre n'a pas encore « timespan »
+    avant la réparation) ; l'année, les mois et les jours doivent y être"""
+    common = set(a) & set(b)
+    dates = {'year', 'hyear'} & common and {'month', 'hmonth'} & common and {'day', 'hday'} & common
+    return bool(dates) and all(a[k] == b[k] for k in common)
+
+
+def close_area(a, b, tol=0.01):
+    try:
+        return len(a) == 4 and all(abs(float(x) - float(y)) <= tol for x, y in zip(a, b))
+    except (TypeError, ValueError):
+        return False
+
+
+def read_json_file(p):
+    try:
+        with open(p, encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def write_json_file(p, data):
+    with open(p + '.tmp', 'w', encoding='utf-8') as f:
+        json.dump(data, f)
+    os.replace(p + '.tmp', p)
+
+
+def remove_file(p):
+    try:
+        os.remove(p)
+    except OSError:
+        pass
 
 
 def short_list(vals, n=8):
@@ -337,6 +387,134 @@ class CDS:
         self.client = cdsapi.Client(url=self.url, key=key, quiet=True, progress=False)
         self.forms, self.fixed, self.variant = {}, {}, {}
         self.known, self.alts, self.limit, self.first_answer = {}, {}, {}, {}
+        self.runtime()
+
+    def runtime(self, sleep=None, clock=None, poll_s=60):
+        """la file d'attente : une demande à la fois, pause qui s'allonge si la file de Copernicus est pleine"""
+        self.sleep, self.clock, self.poll_s = sleep or time.sleep, clock or time.time, poll_s
+        self.pause_until, self.backoff, self.swept = 0.0, 0, set()
+
+    def queue_full(self, msg, log=None):
+        self.backoff = min(1800, max(120, self.backoff * 2))
+        self.pause_until = self.clock() + self.backoff
+        (log or say)(f'     Copernicus : la file est pleine pour ce jeu ({msg[:160]}) → nouvel essai dans {self.backoff // 60} min')
+
+    def run(self, dataset, req, target, log=None):
+        """une demande, déposée puis attendue ici (ecmwf.datastores) : son numéro est écrit à côté du fichier (<cible>.demande.json),
+        une fabrication coupée la retrouve à la suivante sans la redéposer ; « file pleine » → pause (2, 4, 8… 30 min) et nouvel
+        essai ; tout autre refus remonte tel quel (réparation, essais de secours). Sans ce client : cdsapi, qui attend tout seul."""
+        log = log or say
+        c = self.datastores()
+        if not hasattr(c, 'get_remote') or not hasattr(c, 'submit'):
+            return self.client.retrieve(dataset, req, target)
+        state = target + '.demande.json'
+        want = canon_request(req)
+        self.sweep(c, dataset, req, state, log)
+        while True:
+            job = read_json_file(state)
+            r = None
+            if job and same_request(job.get('req') or {}, want):
+                try:
+                    r = c.get_remote(job['id'])
+                except Exception as e:  # noqa: BLE001
+                    if getattr(getattr(e, 'response', None), 'status_code', None) not in (404, 410):
+                        raise
+            elif job:  # une autre forme de demande pour ce morceau : l'ancienne ne sert plus, elle occuperait la file
+                try:
+                    c.delete(job['id'])
+                except Exception:  # noqa: BLE001
+                    pass
+                remove_file(state)
+            if r is None:
+                if self.clock() < self.pause_until:
+                    self.sleep(max(1.0, self.pause_until - self.clock()))
+                    continue
+                try:
+                    r = c.submit(dataset, req)
+                except Exception as e:  # noqa: BLE001
+                    if QUEUE_FULL.search(f'{e} {error_text(e)}'):
+                        self.queue_full(error_text(e), log)
+                        continue
+                    raise
+                write_json_file(state, {'id': r.request_id, 'req': want, 'depuis': self.clock()})
+                job = read_json_file(state)
+            since, last_log = (job or {}).get('depuis', self.clock()), self.clock()
+            while True:
+                try:
+                    st = r.status
+                except Exception as e:  # noqa: BLE001
+                    if getattr(getattr(e, 'response', None), 'status_code', None) in (404, 410):
+                        st = 'deleted'
+                    else:
+                        log(f'     Copernicus ne répond pas ({type(e).__name__}) — on réessaiera')
+                        self.sleep(self.poll_s)
+                        continue
+                if st == 'successful':
+                    r.download(target)
+                    try:  # le résultat est chez nous : Copernicus peut l'effacer
+                        r.delete()
+                    except Exception:  # noqa: BLE001
+                        pass
+                    remove_file(state)
+                    self.backoff = 0
+                    return target
+                if st in ('failed', 'rejected'):
+                    remove_file(state)
+                    try:
+                        r.results_ready
+                        raise RuntimeError(f'Copernicus : demande {st}')
+                    except Exception as e:  # noqa: BLE001
+                        if QUEUE_FULL.search(f'{e} {error_text(e)}'):
+                            self.queue_full(error_text(e), log)
+                            break
+                        raise
+                if st in ('dismissed', 'deleted'):
+                    remove_file(state)
+                    break
+                if self.clock() - last_log >= 600:
+                    last_log = self.clock()
+                    log(f'     Copernicus : demande {"en cours" if st == "running" else "en file"} ({int((self.clock() - since) // 60)} min)')
+                self.sleep(self.poll_s)
+
+    def sweep(self, c, dataset, req, state, log=say):
+        """une fois par jeu, au départ : nos demandes encore en file ou en cours chez Copernicus pour ce jeu (fabrication coupée,
+        essais déposés puis mal effacés). Même zone (ou sans zone : nos essais) seulement. Celle qui est notre demande
+        d'aujourd'hui est reprise, les autres sont effacées : elles occupent la file (une demande à la fois)"""
+        if dataset in self.swept or not hasattr(c, 'get_jobs'):
+            return
+        self.swept.add(dataset)
+        mine = (read_json_file(state) or {}).get('id')
+        want = canon_request(req)
+        areas = [req['area']] + snap_areas(req['area']) if req.get('area') else []
+        drop, kept, seen = [], None, 0
+        try:
+            page, n = c.get_jobs(limit=100, sortby='-created', status=['accepted', 'running']), 0
+            while page is not None and n < 5:
+                for job in (page.json or {}).get('jobs', []):
+                    jid = job.get('jobID')
+                    if not jid or job.get('processID') != dataset or jid == mine:
+                        continue
+                    seen += 1
+                    try:
+                        rq = c.get_remote(jid).request
+                    except Exception:  # noqa: BLE001
+                        continue
+                    a = rq.get('area')
+                    if a and areas and not any(close_area(a, b) for b in areas):
+                        continue  # une autre zone : pas à nous
+                    if kept is None and not mine and same_request(canon_request(rq), want):
+                        kept = jid
+                        write_json_file(state, {'id': jid, 'req': want, 'depuis': self.clock()})
+                    else:
+                        drop.append(jid)
+                page, n = page.next, n + 1
+            for i in range(0, len(drop), 20):
+                c.delete(*drop[i:i + 20])
+        except Exception as e:  # noqa: BLE001 — un ménage raté n'empêche rien
+            log(f'     (demandes chez Copernicus illisibles : {type(e).__name__} : {error_text(e)[:200]} — on continue)')
+            return
+        log(f'     (chez Copernicus pour {dataset} : {seen} demande(s) en file ou en cours ; '
+            f'{"1 reprise" if kept else "aucune reprise"}, {len(drop)} effacée(s))')
 
     def form(self, dataset):
         if dataset not in self.forms:
@@ -455,7 +633,7 @@ class CDS:
             raise TooLarge('Copernicus n’accepte qu’un jour par demande pour ce jeu')
         for attempt in (1, 2):
             try:
-                self.client.retrieve(dataset, req, target)
+                self.run(dataset, req, target)
                 return
             except Exception as e:  # noqa: BLE001
                 msg = f'{e} {error_text(e)}'
@@ -519,7 +697,7 @@ class CDS:
                     v = ('area', a)
                     log(f'     essai : « area » = {a}')
                     try:
-                        self.client.retrieve(dataset, apply_variant(req, v), target)
+                        self.run(dataset, apply_variant(req, v), target)
                     except Exception as e:  # noqa: BLE001
                         log(f'       ↳ refusé : {error_text(e)[:200]}')
                         continue
@@ -552,7 +730,7 @@ class CDS:
             name = variant_name(v)
             log(f'     essai : {name}')
             try:
-                self.client.retrieve(dataset, alt, target)
+                self.run(dataset, alt, target)
             except Exception as e:  # noqa: BLE001
                 log(f'       ↳ refusé : {error_text(e)[:200]}')
                 if TOO_LARGE.search(f'{e} {error_text(e)}'):
