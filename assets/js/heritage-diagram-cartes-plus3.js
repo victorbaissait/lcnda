@@ -69,7 +69,7 @@
         const k = `${baseId}|${r2(lon * 10)}|${r2(lat * 10)}`; if (zMemo.has(k)) return zMemo.get(k);
         let hit = null, best = null, area = Infinity;
         for (const z of b.zones) { if (lon < z.bbox[0] || lon > z.bbox[2] || lat < z.bbox[1] || lat > z.bbox[3]) continue; if (GC.inZone(z, lon, lat)) { hit = z; break; } const a = (z.bbox[2] - z.bbox[0]) * (z.bbox[3] - z.bbox[1]); if (a < area) { area = a; best = z; } }
-        const z = hit || best, out = z ? {id: z.id, name: z.name, outre: !!z.outre} : null;
+        const z = hit || best, out = z ? {id: z.id, name: z.name, outre: !!z.outre, strict: !!hit} : null; // strict : dans le tracé (pas seulement dans son cadre)
         zMemo.set(k, out); if (zMemo.size > 20000) zMemo.delete(zMemo.keys().next().value);
         return out;
     }
@@ -527,9 +527,18 @@
     const BASE_SET = new Set(SOURCES.map(x => x[0]).filter(x => x !== 'place')), BASE_OK = {has: b => BASE_SET.has(b) || /^(adm1|reg)-[A-Z]{2}$/.test(String(b))};
     const int = (v, lo, hi) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? clamp(n, lo, hi) : lo; };
     const newId = () => Date.now().toString(36).slice(-6) + Math.random().toString(36).slice(2, 6);
+    /* La grille peut aussi garder : des groupes de cases ({id, nom, couleur} : « France », « Belgique »…), la façon de les séparer
+     * dans le dessin (sep : rien, un trait, un fond ou un contour de couleur par groupe, un espace) et la taille de la planche
+     * (cols, rows : les rangées et colonnes vides ajoutées dans l'éditeur). */
+    const SEP_MODES = ['none', 'line', 'fill', 'outline', 'gap'];
+    const GROUP_COLORS = ['#2563c9', '#d9480f', '#2b8a3e', '#862e9c', '#c2255c', '#0b7285', '#e67700', '#5c940d'];
+    const hexColor = v => (/^#[0-9a-f]{6}$/i.test(String(v || '')) ? String(v).toLowerCase() : '');
     /** une grille lue (réglages, fichier importé) : tout est vérifié, borné ; ce qui ne va pas est laissé de côté */
     function cleanGrid(g) {
         if (!g || typeof g !== 'object') return null;
+        const groups = [], gids = new Set();
+        (Array.isArray(g.groups) ? g.groups : []).slice(0, 40).forEach(x => { if (!x || typeof x !== 'object') return; const id = String(x.id || ''); if (!/^[a-z0-9]{1,16}$/.test(id) || gids.has(id)) return;
+            gids.add(id); groups.push({id, name: str(x.name, 40) || i18n('Groupe'), color: hexColor(x.color) || GROUP_COLORS[groups.length % GROUP_COLORS.length]}); });
         const seen = new Set(), cells = [];
         (Array.isArray(g.cells) ? g.cells : []).slice(0, 400).forEach(x => {
             if (!x || typeof x !== 'object') return; const c = int(x.c, 0, 80), r = int(x.r, 0, 80), k = c + ',' + r; if (seen.has(k)) return;
@@ -537,24 +546,36 @@
             let ref = null; const f = x.ref || {};
             if (f.t === 'zone' && BASE_OK.has(f.base) && str(f.id, 40)) ref = {t: 'zone', base: f.base, id: str(f.id, 40)};
             else if (f.t === 'place') ref = {t: 'place', id: int(f.id, 0, 1e9), name: str(f.name, 100)};
-            seen.add(k); cells.push({code, label: str(x.label, 60), c, r, ref});
+            seen.add(k); const cell = {code, label: str(x.label, 60), c, r, ref}; if (gids.has(String(x.grp || ''))) cell.grp = String(x.grp); cells.push(cell);
         });
-        return {id: /^[a-z0-9]{1,16}$/.test(String(g.id || '')) ? String(g.id) : newId(), name: str(g.name, 80) || i18n('Ma grille'), shape: g.shape === 'hex' ? 'hex' : 'square', cells};
+        const s0 = g.sep && typeof g.sep === 'object' ? g.sep : {}, out = {id: /^[a-z0-9]{1,16}$/.test(String(g.id || '')) ? String(g.id) : newId(), name: str(g.name, 80) || i18n('Ma grille'), shape: g.shape === 'hex' ? 'hex' : 'square', cells,
+            groups, sep: {mode: SEP_MODES.includes(s0.mode) ? s0.mode : 'none', w: int(s0.w ?? 3, 1, 12), color: hexColor(s0.color) || '#1d1d1f'}};
+        if (Number(g.cols) > 0) out.cols = int(g.cols, 1, 81); if (Number(g.rows) > 0) out.rows = int(g.rows, 1, 81);
+        return out;
     }
     function readGrids() { try { const j = JSON.parse(localStorage.getItem(GKEY) || 'null'); return (Array.isArray(j?.grids) ? j.grids : []).map(cleanGrid).filter(Boolean).slice(0, 60); } catch (_) { return []; } }
     function writeGrids(list) { try { localStorage.setItem(GKEY, JSON.stringify({v: 1, grids: list.map(cleanGrid).filter(Boolean).slice(0, 60)})); return true; } catch (_) { return false; } }
     const gridOf = spec => { const v = String(spec.o?.grid || ''); if (!v.startsWith('my:')) return null; const id = v.slice(3); return readGrids().find(g => g.id === id) || (spec.grille?.id === id ? cleanGrid(spec.grille) : null); };
-    /** une grille à moi → la même forme qu'une grille toute faite */
+    /** une grille à moi → la même forme qu'une grille toute faite. Une case est reliée aux données par son lien (ref) :
+     * un lieu de la base (son numéro, ou son nom), ou une zone d'un fond (département par le code de la base, outre-mer compris :
+     * 971 à 976 ; sinon le tracé). Le plus précis d'abord : un point dans le tracé d'une zone passe avant un point seulement
+     * dans son cadre, et les fonds du monde (un pays entier) après les autres. Les rangées et colonnes vides du bord sont ôtées. */
     function customLayout(g) {
-        const byPlace = new Map(), byName = new Map(), byBase = new Map(), sq = {}, names = {};
-        g.cells.forEach((x, i) => { const k = String(i); sq[k] = [x.c, x.r]; names[k] = x.label || x.code;
+        const byPlace = new Map(), byName = new Map(), byBase = new Map(), sq = {}, hx = {}, names = {}, grp = {};
+        const C0 = g.cells.length ? Math.min(...g.cells.map(x => x.c)) : 0, R0 = g.cells.length ? Math.min(...g.cells.map(x => x.r)) : 0, R0h = R0 - (R0 % 2); // alvéoles : le décalage des rangées gardé
+        let unlinked = 0;
+        g.cells.forEach((x, i) => { const k = String(i); sq[k] = [x.c - C0, x.r - R0]; hx[k] = [x.c - C0, x.r - R0h]; names[k] = x.label || x.code; if (x.grp) grp[k] = x.grp;
             if (x.ref?.t === 'place') { if (x.ref.id) byPlace.set(x.ref.id, k); byName.set(fold(x.ref.name || x.label), k); }
-            else if (x.ref?.t === 'zone') { if (!byBase.has(x.ref.base)) byBase.set(x.ref.base, new Map()); byBase.get(x.ref.base).set(x.ref.id, k); } });
+            else if (x.ref?.t === 'zone') { if (!byBase.has(x.ref.base)) byBase.set(x.ref.base, new Map()); byBase.get(x.ref.base).set(x.ref.id, k); }
+            else unlinked++; });
+        const order = [...byBase.keys()].sort((a, b) => (a === PAYS_BASE) - (b === PAYS_BASE));
         const key = p => { const id = Number(p.r.plc) || 0; if (id && byPlace.has(id)) return byPlace.get(id);
             const f = fold(p.place), f2 = fold(String(p.place).replace(/\s*\([^)]*\)\s*$/, '')); if (byName.has(f)) return byName.get(f); if (byName.has(f2)) return byName.get(f2);
-            for (const [b, m] of byBase) { if (b === DEP_BASE) { const d = depOf(p); if (d && m.has(d)) return m.get(d); continue; } const z = zoneAt(b, p.lon, p.lat); if (z && m.has(z.id)) return m.get(z.id); }
-            return null; };
-        return {label: g.name, custom: true, shape: g.shape, sq, codes: Object.fromEntries(g.cells.map((x, i) => [String(i), x.code])), names, bases: [...byBase.keys()], key, max: 64};
+            const dm = byBase.get(DEP_BASE); if (dm && p.zone) return dm.get(p.zone) ?? (order.length > 1 ? keyAt(p, true) : null); // le département donné par la base (971 Guadeloupe…)
+            return keyAt(p, true) ?? keyAt(p, false); };
+        const keyAt = (p, strict) => { for (const b of order) { const m = byBase.get(b), z = zoneAt(b, p.lon, p.lat); if (z && (!strict || z.strict) && m.has(z.id)) return m.get(z.id); } return null; };
+        const groups = (g.groups || []).filter(x => Object.values(grp).includes(x.id));
+        return {label: g.name, custom: true, shape: g.shape, sq, hex: hx, codes: Object.fromEntries(g.cells.map((x, i) => [String(i), x.code])), names, bases: order, key, max: 64, grp, groups, sep: g.sep || {mode: 'none'}, unlinked};
     }
     /** la grille à dessiner : toute faite, ou à moi */
     function layoutOf(spec) { const v = String(spec.o?.grid || ''); if (v.startsWith('my:')) { const g = gridOf(spec); return g ? customLayout(g) : null; } if (/^(cc|ct):/.test(v)) return autoLayout(v); return LAYOUTS[v] || LAYOUTS['']; }
@@ -589,20 +610,43 @@
         const shape = o.shape === 'hex' || (o.shape !== 'square' && lay.custom && lay.shape === 'hex') ? 'hex' : 'square';
         const sq = shape === 'hex' && lay.hex ? lay.hex : lay.sq, Gm = geometry(sq, shape, W, lay.max || 56), {s, R} = Gm, g = Math.max(1, Math.round(s * .06));
         const vals = Object.keys(sq).map(k => counts.get(k) || 0), th = breaks(vals), cols = rampOf(th.length + 1), max = Math.max(0, ...vals), NEG = '#6f9fd8', hasNeg = vals.some(v => v < 0);
-        let svg = `<g data-c2-total="${pts.length}"></g><g class="cq3-grid" data-cq3-grid="${esc(String(o.grid || 'dep'))}" data-cq3-shape="${shape}" data-cq3-s="${r2(s)}">`;
+        // les groupes de ma grille (« France », « Belgique »…) et leur séparation : un trait, un fond, un contour, un espace
+        const SEP = lay.custom && lay.groups?.length ? lay.sep || {} : {}, mode = SEP_MODES.includes(SEP.mode) ? SEP.mode : 'none', gOf = k => lay.grp?.[k] || '';
+        const gCol = new Map((lay.groups || []).map(x => [x.id, x.color])), hex = shape === 'hex', at2 = new Map(Object.entries(sq).map(([k, [c, r]]) => [c + ',' + r, k]));
+        const nbs = (c, r) => (hex ? (r % 2 ? [[c + 1, r - 1], [c + 1, r], [c + 1, r + 1], [c, r + 1], [c - 1, r], [c, r - 1]] : [[c, r - 1], [c + 1, r], [c, r + 1], [c - 1, r + 1], [c - 1, r], [c - 1, r - 1]])
+            : [[c, r - 1], [c + 1, r], [c, r + 1], [c - 1, r]]).map(([a, b]) => at2.get(a + ',' + b) ?? null);
+        /** les coins d'une case (pleine taille, sans le jour entre les cases) ; le bord d du coin d au coin d+1 touche le voisin d */
+        const corners = (cx, cy, f = 1) => (hex ? [0, 1, 2, 3, 4, 5].map(i => { const a = Math.PI / 180 * (60 * i - 90); return [cx + R * f * Math.cos(a), cy + R * f * Math.sin(a)]; }) : [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [cx + a * s / 2 * f, cy + b * s / 2 * f]));
+        const seg = (P, d, extra = '') => { const a = P[d], b = P[(d + 1) % P.length]; return `<line x1="${r1(a[0])}" y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}"${extra}/>`; };
+        const sepW = clamp(Number(SEP.w) || 3, 1, 12), gapPx = mode === 'gap' ? clamp(sepW * 2, 2, s * .35) : 0, gg = mode === 'fill' ? Math.max(g, Math.round(s * .14)) : g;
+        let bg = '', lines = '';
+        let svg = `<g data-c2-total="${pts.length}"></g><g class="cq3-grid" data-cq3-grid="${esc(String(o.grid || 'dep'))}" data-cq3-shape="${shape}" data-cq3-s="${r2(s)}"${mode !== 'none' ? ` data-cq3-sep="${mode}"` : ''}>`;
         Object.entries(sq).forEach(([k, cr]) => {
             const n = counts.get(k) || 0, fill = n < 0 ? NEG : n ? cols[classOf(n, th)] : color(o.zoneColor, ZERO), [cx, cy] = Gm.at(cr), fg = n > 0 && classOf(n, th) >= Math.max(2, cols.length - 2) ? '#ffffff' : '#1d1d1f';
-            const code = lay.codes ? lay.codes[k] : k, w = s - g, tt = tip(`${NAMES.get(k) || code} (${code}) : ${fmtV(n, u)}`);
-            const shapeSvg = shape === 'hex' ? `<path class="cq3-hex" d="${hexPath(cx, cy, R - g / 2)}" fill="${fill}" stroke="#c8c3b8" stroke-width=".6">${tt}</path>`
-                : `<rect x="${r1(cx - w / 2)}" y="${r1(cy - w / 2)}" width="${r1(w)}" height="${r1(w)}" rx="${r1(w * .08)}" fill="${fill}" stroke="#c8c3b8" stroke-width=".6">${tt}</rect>`;
+            const code = lay.codes ? lay.codes[k] : k, w = s - gg, tt = tip(`${NAMES.get(k) || code} (${code}) : ${fmtV(n, u)}`);
+            const gk = gOf(k), nb = mode === 'none' ? [] : nbs(cr[0], cr[1]), other = d => nb[d] !== null && gOf(nb[d]) !== gk;
+            if (mode === 'fill' && gk) { const P = corners(cx, cy); bg += hex ? `<path d="M${P.map(q => r1(q[0]) + ',' + r1(q[1])).join('L')}Z" fill="${gCol.get(gk)}" fill-opacity=".5"/>` : `<rect x="${r1(cx - s / 2)}" y="${r1(cy - s / 2)}" width="${r1(s)}" height="${r1(s)}" fill="${gCol.get(gk)}" fill-opacity=".5"/>`; }
+            if (mode === 'line') nb.forEach((j, d) => { if (j !== null && Number(j) > Number(k) && gOf(j) !== gk) lines += seg(corners(cx, cy), d); });
+            if (mode === 'outline' && gk) { const P = corners(cx, cy, 1 - (sepW / 2 + gg / 2) / (hex ? R : s / 2)); nb.forEach((j, d) => { if (j === null || gOf(j) !== gk) lines += seg(P, d, ` stroke="${gCol.get(gk)}"`); }); }
+            let shapeSvg;
+            if (hex) { const sh = mode === 'gap' && nb.some((_, d) => other(d)) ? gapPx / 2 : 0; shapeSvg = `<path class="cq3-hex" d="${hexPath(cx, cy, R - gg / 2 - sh)}" fill="${fill}" stroke="#c8c3b8" stroke-width=".6">${tt}</path>`; }
+            else { const ins = d => (mode === 'gap' && other(d) ? gapPx / 2 : 0), x0 = cx - w / 2 + ins(3), x1 = cx + w / 2 - ins(1), y0 = cy - w / 2 + ins(0), y1 = cy + w / 2 - ins(2);
+                shapeSvg = `<rect x="${r1(x0)}" y="${r1(y0)}" width="${r1(x1 - x0)}" height="${r1(y1 - y0)}" rx="${r1(w * .08)}" fill="${fill}" stroke="#c8c3b8" stroke-width=".6">${tt}</rect>`; }
             const big = s >= 30;
             const bl = ` data-bl="1" data-bl-t="${esc(`${NAMES.get(k) || code} (${code})`)}" data-bl-v="${r2(n)}" data-bl-vt="${esc(fmtV(n, u))}" data-bl-rows="${(inTile.get(k) || []).join(',')}"`;
-            svg += `<g class="cq3-tile" data-cq3-tile="${esc(code)}" data-n="${n}" data-c="${cr[0]}" data-r="${cr[1]}" data-x="${r1(cx)}" data-y="${r1(cy)}"${bl}>${shapeSvg}`
+            svg += `<g class="cq3-tile" data-cq3-tile="${esc(code)}" data-n="${n}" data-c="${cr[0]}" data-r="${cr[1]}" data-x="${r1(cx)}" data-y="${r1(cy)}"${gk ? ` data-cq3-grp="${esc(gk)}"` : ''}${bl}>${shapeSvg}`
                 + T(cx, cy - (big && n ? w * .14 : 0), code, {size: clamp(w * (String(code).length > 3 ? .22 : .3), 6, 16), weight: 700, anchor: 'middle', fill: fg})
                 + (big && n ? T(cx, cy + w * .22, fmtV(n, u), {size: clamp(w * .26, 6, 14), anchor: 'middle', fill: fg}) : '') + '</g>';
         });
+        if (bg) svg = svg.replace(/(<g class="cq3-grid"[^>]*>)/, `$1<g class="cq3-grpbg">${bg}</g>`);
+        if (lines) svg += `<g class="cq3-sep" fill="none" stroke="${mode === 'line' ? hexColor(SEP.color) || '#1d1d1f' : '#1d1d1f'}" stroke-width="${sepW}" stroke-linecap="${mode === 'line' ? 'square' : 'round'}">${lines}</g>`;
         svg += '</g>';
         let y = Gm.h + fs * .6;
+        if (lay.custom && (mode === 'fill' || mode === 'outline')) { // les groupes : une petite légende (nom et couleur)
+            let x = 0; svg += '<g class="cq3-grpkey">'; lay.groups.forEach(gr => { const lw = String(gr.name).length * fs * .45 + fs * 2; if (x && x + lw > W) { x = 0; y += fs * 1.3; }
+                svg += `<rect x="${r1(x)}" y="${r1(y + fs * .05)}" width="${r1(fs * .8)}" height="${r1(fs * .8)}" fill="${gr.color}"${mode === 'fill' ? ' fill-opacity=".5"' : ''} stroke="${gr.color}" stroke-width="1.5"/>` + T(x + fs, y + fs * .6, gr.name, {size: fs * .78, fill: '#333'}); x += lw; });
+            svg += '</g>'; y += fs * 1.4; }
+        if (lay.custom && lay.unlinked) { svg += T(0, y + fs * .6, i18n('{n} sans lien (aucune donnée).', {n: pl(lay.unlinked, 'case')}), {size: fs * .75, fill: '#a5552a'}); y += fs * 1.4; }
         const where = lay.custom ? i18n('{n} hors des zones de ma grille.', {n: pl(outside, 'événement')}) : String(o.grid || '') === '' ? i18n('{n} hors de France métropolitaine.', {n: pl(outside, 'événement')}) : i18n('{n} hors des zones de la grille.', {n: pl(outside, 'événement')});
         if (outside && o.showMissing !== false) { svg += T(0, y + fs * .6, where, {size: fs * .78, fill: '#a5552a'}); y += fs * 1.4; }
         svg += T(0, y + fs * .6, shape === 'hex' ? i18n('Une alvéole par zone, à peu près à sa place : la taille ne dit rien de la surface.') : i18n('Un carré par zone, à peu près à sa place : la taille ne dit rien de la surface.'), {size: fs * .75, fill: '#555'}); y += fs * 1.4;
@@ -621,89 +665,230 @@
         const st = document.createElement('style'); st.id = 'cq3g-css';
         st.textContent = `.cq3g-dlg{width:min(980px,calc(100vw - 16px));max-width:calc(100vw - 16px);box-sizing:border-box}.cq3g-dlg *{box-sizing:border-box}
 .cq3g-row{display:flex;flex-wrap:wrap;gap:6px;align-items:end;margin:6px 0}.cq3g-row>label{flex:1 1 160px;min-width:0;display:grid;gap:2px}.cq3g-row input,.cq3g-row select{width:100%;min-width:0}
+.cq3g-row>label.cq3g-narrow{flex:0 1 90px}.cq3g-row input[type=color]{height:32px;padding:2px}
 .cq3g-res{display:flex;flex-wrap:wrap;gap:4px;max-height:120px;overflow:auto;margin:4px 0}.cq3g-res button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cq3g-board{overflow:auto;max-width:100%;border:1px solid rgba(127,127,127,.45);border-radius:8px;padding:6px;background:transparent;margin:6px 0}
+.cq3g-board{position:relative;overflow:auto;max-width:100%;border:1px solid rgba(127,127,127,.45);border-radius:8px;padding:6px;background:transparent;margin:6px 0;user-select:none;-webkit-user-select:none}
+.cq3g-board.is-selmode{touch-action:none;outline:2px dashed var(--blue,#2563c9);outline-offset:-2px}
 .cq3g-r{display:flex;gap:2px;margin-bottom:2px;width:max-content}.cq3g-r.is-odd{margin-left:21px}
 .cq3g-slot,.cq3g-tile{flex:0 0 40px;width:40px;height:40px;border-radius:6px;font:600 11px/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0}
-.cq3g-slot{border:1px dashed rgba(127,127,127,.55)}.cq3g-slot.is-over,.cq3g-tile.is-over{outline:2px solid var(--blue,#2563c9)}
-.cq3g-tile{border:1px solid #c8c3b8;background:#f9c07f;color:#1d1d1f;cursor:grab}.cq3g-tile.is-sel{outline:3px solid var(--blue,#2563c9);outline-offset:1px}
+.cq3g-slot{border:1px dashed rgba(127,127,127,.55)}.cq3g-slot.is-over,.cq3g-tile.is-over{outline:2px solid var(--blue,#2563c9)}.cq3g-slot.is-here{border:2px solid var(--blue,#2563c9);background:rgba(37,99,201,.12)}
+.cq3g-tile{position:relative;border:1px solid #c8c3b8;background:#f9c07f;color:#1d1d1f;cursor:grab}.cq3g-tile.is-sel{outline:3px solid var(--blue,#2563c9);outline-offset:1px}
+.cq3g-tile[data-g]{box-shadow:inset 0 -6px 0 var(--g)}.cq3g-tile.is-nolink{background:repeating-linear-gradient(45deg,#fff3e0 0 5px,#f1d2b0 5px 10px);border:2px dashed #a5552a}
+.cq3g-tile.is-nolink::after{content:"!";position:absolute;top:1px;right:3px;font-size:10px;color:#a5552a}
 .cq3g-hex .cq3g-tile,.cq3g-hex .cq3g-slot{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);border-radius:0}
-.cq3g-bar{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.cq3g-dlg .muted{color:var(--muted,#666)}`;
+.cq3g-bar{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0;align-items:center}.cq3g-dlg .muted{color:var(--muted,#666)}
+.cq3g-box{border:2px solid var(--ink,#000);border-radius:0;box-shadow:var(--shadow-small,4px 4px 0 rgba(5,93,255,.28));padding:8px 10px;margin:8px 4px 10px 0;background:var(--paper,#fff)}
+.cq3g-box h3{margin:0 0 4px;font-size:14px}
+.cq3g-link{border:2px solid var(--ink,#000);border-radius:0;padding:6px 8px;margin:6px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cq3g-link.is-no{border-color:#a5552a;background:rgba(165,85,42,.1)}
+.cq3g-link>span{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.cq3g-groups{display:grid;gap:4px;margin:4px 0}.cq3g-grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--ink,#000);border-radius:0;padding:4px}
+.cq3g-grp input[type=text]{flex:1 1 120px;min-width:0}.cq3g-grp input[type=color]{width:40px;height:30px;padding:1px;flex:0 0 40px}
+.cq3g-rect{position:fixed;border:2px solid var(--blue,#2563c9);background:rgba(37,99,201,.15);pointer-events:none;z-index:2147483000}
+.cq3g-dlg [aria-pressed=true]{background:var(--blue,#2563c9);color:#fff}`;
         document.head.appendChild(st);
     }
+    /** une grille toute faite (ou calculée) → ses cases, chacune rattachée à sa zone (null si un code couvre plusieurs zones) */
+    async function layoutCells(v, shape) {
+        const m = String(v).match(/^(cc|ct):([A-Z]{2})$/); if (m) await GC.load(m[1] === 'cc' ? `adm1-${m[2]}` : PAYS_BASE);
+        const lay = m ? autoLayout(v) : LAYOUTS[v]; if (!lay || lay.pending) throw new Error(i18n('Grille introuvable.'));
+        await GC.load(lay.base); const b = GC.loaded(lay.base), byCode = new Map(), many = new Set();
+        b.zones.forEach(z => { const k = lay.key ? z.id : codeIn(lay, z.id); if (!k) return; if (byCode.has(k)) many.add(k); else byCode.set(k, z); });
+        const sq = shape === 'hex' && lay.hex ? lay.hex : lay.sq;
+        const cells = Object.entries(sq).slice(0, 400).map(([k, [c, r]]) => { const z = byCode.get(k), code = lay.codes ? lay.codes[k] : k;
+            return {code, label: lay.names?.[k] ? (lay.auto ? lay.names[k] : i18n(lay.names[k])) : z?.name || code, c, r, ref: z && !many.has(k) ? {t: 'zone', base: lay.base, id: z.id} : null}; });
+        return {lay, cells};
+    }
+    /** le nom d'un fond, pour dire à quoi une case est liée */
+    const baseName = b => { const s0 = SOURCES.find(x => x[0] === b); if (s0) return i18n(s0[1]); const m = String(b).match(/^(?:adm1|reg)-([A-Z]{2})$/); if (m) return i18n('Régions, provinces : {p}', {p: GC.paysList().find(x => x[0] === m[1])?.[1] || m[1]}); return b; };
+    /** chercher une zone (un fond) ou un lieu de la base, par son nom ou son code ; « * » : départements (outre-mer compris), régions, pays et lieux */
+    async function findZones(src, q) {
+        const f = fold(q);
+        if (src === '*') { const all = []; for (const b of [DEP_BASE, 'fr-regions', PAYS_BASE, 'place']) { try { all.push(...(await findZones(b, q)).slice(0, b === 'place' ? 8 : 10)); } catch (_) {} } return all.slice(0, 30); }
+        if (src === 'place') { const r = await A().api('board_place_search', {q, limit: 15}); return (r.places || []).slice(0, 15).map(p => ({code: fold(p.name).replace(/ /g, '').slice(0, 3).toUpperCase() || '?', label: str(p.name, 60), detail: str(p.detail, 80) || i18n('lieu de ta base'), ref: {t: 'place', id: Number(p.id) || 0, name: str(p.name, 100)}})); }
+        const b = await GC.load(src);
+        return b.zones.filter(z => !z.old && (fold(z.name).includes(f) || fold(z.id) === f || fold(strip(z.id)) === f || (z.alt || []).some(a => fold(a) === f))).slice(0, 20)
+            .map(z => { const lay = Object.values(LAYOUTS).find(l => l.base === src && !l.key); const code = (lay && codeIn(lay, z.id)) || (src === DEP_BASE ? z.id : strip(z.id)).slice(0, 12); return {code: src === 'adm1-GB' ? strip(z.id) : code, label: z.name, detail: baseName(src), ref: {t: 'zone', base: src, id: z.id}}; });
+    }
+    /** « Ajouter un pays avec ses subdivisions » : les grilles toutes faites d'un pays (sans le Royaume-Uni en nations : une nation couvre plusieurs zones) et les 213 pays qui ont leurs régions dans l'app */
+    const blockChoices = () => [[i18n('Grilles toutes faites'), Object.entries(LAYOUTS).filter(([k]) => !['pays', 'world', 'uk'].includes(k)).map(([k, l]) => [k, i18n(l.label)])], [i18n('Un autre pays…'), countryChoices()]];
     function openGridEditor({api = null, id = ''} = {}) {
         if (typeof document === 'undefined') return null;
         css();
         const ro = kiosk(), dlg = document.createElement('dialog'); dlg.className = 'modal cq3g-dlg'; dlg.setAttribute('aria-label', i18n('Ma propre grille'));
-        let list = readGrids(), cur = (id && list.find(g => g.id === id)) || list[0] || {id: newId(), name: i18n('Ma grille'), shape: 'square', cells: []}, sel = -1, results = [], saved = !!list.find(g => g.id === cur.id);
-        cur = JSON.parse(JSON.stringify(cur));
-        const dis = ro ? ' disabled' : '';
+        const blank = () => cleanGrid({id: newId(), name: i18n('Ma grille'), shape: 'square', cells: []});
+        let list = readGrids(), cur = (id && list.find(g => g.id === id)) || list[0] || blank(), sel = -1, results = [], linkRes = [], saved = !!list.find(g => g.id === cur.id);
+        let multi = new Set(), slot = null, selMode = false, linkOpen = false, undo = [], pendingShove = null;
+        cur = cleanGrid(JSON.parse(JSON.stringify(cur)));
+        const dis = ro ? ' disabled' : '', hid = ro ? ' hidden' : '';
         const srcSel = SOURCES.map(([k, l]) => `<option value="${esc(k)}">${esc(i18n(l))}</option>`).join('');
+        const B = (attr, label, title = '') => `<button type="button" class="button small secondary" ${attr}${dis}${title ? ` title="${esc(title)}"` : ''}>${esc(label)}</button>`;
         dlg.innerHTML = `<span class="eyebrow">🔲 ${esc(i18n('MA PROPRE GRILLE'))}</span><h2>${esc(i18n('Ma propre grille'))}</h2>
             <p class="muted">${esc(ro ? i18n('Mode consultation : tu peux voir et utiliser tes grilles, pas les changer.') : i18n('Ajoute des pays, des régions, des départements ou des villes, puis pose-les sur la grille : glisse-les, ou choisis-en un et bouge-le avec les flèches du clavier.'))}</p>
             <div class="cq3g-row"><label>${esc(i18n('Mes grilles'))}<select data-cq3g-pick></select></label>
               <span class="cq3g-bar"><button type="button" class="button small secondary" data-cq3g-new${dis}>＋ ${esc(i18n('Nouvelle'))}</button><button type="button" class="button small secondary" data-cq3g-dup${dis}>⧉ ${esc(i18n('Dupliquer'))}</button><button type="button" class="button small secondary" data-cq3g-del${dis}>🗑 ${esc(i18n('Supprimer'))}</button><button type="button" class="button small secondary" data-cq3g-export>⤓ ${esc(i18n('Exporter (JSON)'))}</button><button type="button" class="button small secondary" data-cq3g-import${dis}>⤒ ${esc(i18n('Importer (JSON)'))}</button><input type="file" accept=".json,application/json" data-cq3g-file hidden></span></div>
             <div class="cq3g-row"><label>${esc(i18n('Nom'))}<input data-cq3g-name maxlength="80"${dis}></label><label>${esc(i18n('Forme'))}<select data-cq3g-shape${dis}><option value="square">${esc(i18n('Carrés'))}</option><option value="hex">${esc(i18n('Hexagones (alvéoles)'))}</option></select></label></div>
-            <div class="cq3g-row"${ro ? ' hidden' : ''}><label>${esc(i18n('Partir d’une grille toute faite'))}<select data-cq3g-from></select></label><button type="button" class="button small secondary" data-cq3g-copy>⧉ ${esc(i18n('Copier dans une nouvelle grille'))}</button></div>
-            <div class="cq3g-row"${ro ? ' hidden' : ''}><label>${esc(i18n('Ajouter'))}<select data-cq3g-src>${srcSel}</select></label><label>${esc(i18n('Chercher'))}<input type="search" data-cq3g-q autocomplete="off" placeholder="${esc(i18n('Un nom ou un code…'))}"></label></div>
+            <div class="cq3g-row"${hid}><label>${esc(i18n('Partir d’une grille toute faite'))}<select data-cq3g-from></select></label><button type="button" class="button small secondary" data-cq3g-copy>⧉ ${esc(i18n('Copier dans une nouvelle grille'))}</button></div>
+            <div class="cq3g-row"${hid}><label>${esc(i18n('Ajouter un pays avec ses subdivisions'))}<select data-cq3g-blk></select></label><button type="button" class="button small secondary" data-cq3g-addblk>＋ ${esc(i18n('Poser à côté, en groupe'))}</button></div>
+            <p class="muted" data-cq3g-blknote${hid}></p>
+            <div class="cq3g-row"${hid}><label>${esc(i18n('Ajouter'))}<select data-cq3g-src>${srcSel}</select></label><label>${esc(i18n('Chercher'))}<input type="search" data-cq3g-q autocomplete="off" placeholder="${esc(i18n('Un nom ou un code…'))}"></label></div>
             <div class="cq3g-res" data-cq3g-res role="list"></div>
+            <div class="cq3g-bar"${hid}><span class="muted">${esc(i18n('Place autour :'))}</span>${B('data-cq3g-grow="top"', '＋ ' + i18n('Rangée en haut'))}${B('data-cq3g-grow="bottom"', '＋ ' + i18n('Rangée en bas'))}${B('data-cq3g-grow="left"', '＋ ' + i18n('Colonne à gauche'))}${B('data-cq3g-grow="right"', '＋ ' + i18n('Colonne à droite'))}</div>
+            <div class="cq3g-bar"${hid}><span class="muted">${esc(i18n('Retirer une rangée ou une colonne vide :'))}</span>${B('data-cq3g-shrink="top"', '－ ' + i18n('en haut'))}${B('data-cq3g-shrink="bottom"', '－ ' + i18n('en bas'))}${B('data-cq3g-shrink="left"', '－ ' + i18n('à gauche'))}${B('data-cq3g-shrink="right"', '－ ' + i18n('à droite'))}</div>
+            <div class="cq3g-bar"${hid}><button type="button" class="button small secondary" data-cq3g-undo disabled title="${esc(i18n('Annuler (⌘Z ou Ctrl+Z)'))}">↶ ${esc(i18n('Annuler'))}</button><button type="button" class="button small secondary" data-cq3g-selmode aria-pressed="false" title="${esc(i18n('Chaque touche ajoute ou retire une case ; glisse sur la planche pour en entourer plusieurs.'))}">☐ ${esc(i18n('Mode sélection'))}</button><span class="muted" data-cq3g-count></span></div>
             <div class="cq3g-board" data-cq3g-board></div>
-            <div class="cq3g-row" data-cq3g-edit hidden><label>${esc(i18n('Code sur la case'))}<input data-cq3g-code maxlength="12"${dis}></label><label>${esc(i18n('Nom'))}<input data-cq3g-label maxlength="60"${dis}></label><button type="button" class="button small secondary" data-cq3g-rm${dis}>✕ ${esc(i18n('Enlever de la grille'))}</button></div>
+            <p class="muted"${hid}>${esc(i18n('Plusieurs cases : Maj ou ⌘ (Ctrl) + clic, ou entoure-les à la souris en partant d’une place vide. Puis glisse-en une, ou bouge-les avec les flèches.'))}</p>
+            <div class="cq3g-bar" data-cq3g-multi hidden><button type="button" class="button small secondary" data-cq3g-unsel>${esc(i18n('Tout désélectionner'))}</button><label class="cq3g-bar"><span class="muted">${esc(i18n('Nom du groupe'))}</span><input data-cq3g-gnew maxlength="40" placeholder="${esc(i18n('France, Belgique…'))}"${dis}></label>${B('data-cq3g-group', '🏷 ' + i18n('Faire un groupe'))}${B('data-cq3g-ungroup', i18n('Retirer du groupe'))}${B('data-cq3g-rmall', '✕ ' + i18n('Enlever ces cases'))}</div>
+            <div data-cq3g-slotbar hidden></div>
+            <div data-cq3g-edit hidden><div class="cq3g-row"><label>${esc(i18n('Code sur la case'))}<input data-cq3g-code maxlength="12"${dis}></label><label>${esc(i18n('Nom'))}<input data-cq3g-label maxlength="60"${dis}></label><button type="button" class="button small secondary" data-cq3g-rm${dis}>✕ ${esc(i18n('Enlever de la grille'))}</button></div>
+              <div data-cq3g-link></div>
+              <div data-cq3g-linkbox hidden><div class="cq3g-row"><label>${esc(i18n('Lier à'))}<select data-cq3g-lsrc><option value="*">${esc(i18n('Partout (départements avec l’outre-mer, régions, pays, lieux de ta base)'))}</option>${srcSel}</select></label><label>${esc(i18n('Chercher'))}<input type="search" data-cq3g-lq autocomplete="off" placeholder="${esc(i18n('Guadeloupe, 971, Belgique…'))}"></label></div><div class="cq3g-res" data-cq3g-lres role="list"></div></div></div>
+            <div class="cq3g-box"><h3>🏷 ${esc(i18n('Groupes et séparation'))}</h3><p class="muted">${esc(i18n('Un groupe = des cases qui vont ensemble (un pays…). Choisis comment les séparer dans le dessin.'))}</p>
+              <div class="cq3g-groups" data-cq3g-groups></div>
+              <div class="cq3g-row"><label>${esc(i18n('Séparer les groupes par'))}<select data-cq3g-sep${dis}><option value="none">${esc(i18n('Rien'))}</option><option value="line">${esc(i18n('Un trait entre les groupes'))}</option><option value="fill">${esc(i18n('Un fond de couleur par groupe'))}</option><option value="outline">${esc(i18n('Un contour de couleur par groupe'))}</option><option value="gap">${esc(i18n('Un espace entre les groupes'))}</option></select></label>
+                <label class="cq3g-narrow">${esc(i18n('Épaisseur'))}<input type="number" min="1" max="12" step="1" data-cq3g-sepw${dis}></label><label class="cq3g-narrow">${esc(i18n('Couleur du trait'))}<input type="color" data-cq3g-sepc${dis}></label></div></div>
             <p class="muted" data-cq3g-msg role="status"></p>
             <div class="modal-actions"><button type="button" class="button secondary" data-cq3g-close>${esc(i18n('Fermer'))}</button><span class="spacer"></span>${api ? `<button type="button" class="button secondary" data-cq3g-use>${esc(i18n('Utiliser dans ce diagramme'))}</button>` : ''}<button type="button" class="button" data-cq3g-save${dis}>💾 ${esc(i18n('Enregistrer'))}</button></div>`;
         document.body.appendChild(dlg);
-        const $ = q => dlg.querySelector(q), msg = t => { $('[data-cq3g-msg]').textContent = t; };
+        const $ = q => dlg.querySelector(q), msg = (t, extra = '') => { const m = $('[data-cq3g-msg]'); m.textContent = t; if (extra) m.insertAdjacentHTML('beforeend', ' ' + extra); };
         const paintPick = () => { list = readGrids(); $('[data-cq3g-pick]').innerHTML = [...list, ...(saved ? [] : [cur])].map(g => `<option value="${esc(g.id)}"${g.id === cur.id ? ' selected' : ''}>${esc(g.name)}${list.some(x => x.id === g.id) ? '' : ' ' + esc(i18n('(pas encore enregistrée)'))}</option>`).join(''); };
         const occupant = (c, r) => cur.cells.findIndex(x => x.c === c && x.r === r);
+        /** ↶ Annuler : l'état d'avant chaque changement (cases, liens, groupes, séparation, place autour) */
+        const snap = () => { undo.push(JSON.stringify({cur, sel, saved})); if (undo.length > 100) undo.shift(); const u = $('[data-cq3g-undo]'); if (u) u.disabled = false; };
+        let typing = null; // une saisie (code, nom, couleur) : un seul pas d'annulation
+        const snapOnce = el => { if (typing !== el) { snap(); typing = el; } };
+        function doUndo() { if (ro || !undo.length) return; const st = JSON.parse(undo.pop()); cur = st.cur; sel = st.sel < cur.cells.length ? st.sel : -1; saved = st.saved; multi = new Set(sel >= 0 ? [sel] : []); slot = null; typing = null; pendingShove = null; paintAll(); msg(i18n('↶ Annulé.')); }
+        const dims = () => { const mc = Math.max(-1, ...cur.cells.map(x => x.c)), mr = Math.max(-1, ...cur.cells.map(x => x.r)); return [Math.max(cur.cols || Math.max(10, mc + 2), mc + 1, 1), Math.max(cur.rows || Math.max(7, mr + 2), mr + 1, 1)]; };
+        const grpOf = id => (cur.groups || []).find(g => g.id === id);
         function paintBoard(focus = false) {
-            const mc = Math.max(0, ...cur.cells.map(x => x.c)), mr = Math.max(0, ...cur.cells.map(x => x.r)), nc = Math.max(10, mc + 2), nr = Math.max(7, mr + 2);
+            const [nc, nr] = dims();
             let h = '';
             for (let r = 0; r < nr; r++) {
                 h += `<div class="cq3g-r${cur.shape === 'hex' && r % 2 ? ' is-odd' : ''}">`;
                 for (let c = 0; c < nc; c++) { const i = occupant(c, r);
-                    if (i < 0) { h += `<span class="cq3g-slot" data-cq3g-slot="${c},${r}"></span>`; continue; }
-                    const x = cur.cells[i]; h += `<button type="button" class="cq3g-tile${i === sel ? ' is-sel' : ''}" data-cq3g-cell="${i}" draggable="${ro ? 'false' : 'true'}" aria-label="${esc(`${x.label || x.code} (${x.code}) — ${i18n('colonne {c}, ligne {r}', {c: String(c + 1), r: String(r + 1)})}`)}" title="${esc(x.label || x.code)}">${esc(x.code)}</button>`; }
+                    if (i < 0) { h += `<span class="cq3g-slot${slot && slot[0] === c && slot[1] === r ? ' is-here' : ''}" data-cq3g-slot="${c},${r}"></span>`; continue; }
+                    const x = cur.cells[i], gr = x.grp ? grpOf(x.grp) : null;
+                    h += `<button type="button" class="cq3g-tile${multi.has(i) ? ' is-sel' : ''}${x.ref ? '' : ' is-nolink'}" data-cq3g-cell="${i}"${gr ? ` data-g="${esc(gr.id)}" style="--g:${gr.color}"` : ''} draggable="${ro ? 'false' : 'true'}" aria-pressed="${multi.has(i)}" aria-label="${esc(`${x.label || x.code} (${x.code}) — ${i18n('colonne {c}, ligne {r}', {c: String(c + 1), r: String(r + 1)})}${gr ? ' — ' + gr.name : ''}${x.ref ? '' : ' — ' + i18n('pas liée')}`)}" title="${esc((x.label || x.code) + (gr ? ' · ' + gr.name : '') + (x.ref ? '' : ' · ' + i18n('pas liée : elle ne montrera aucune donnée')))}">${esc(x.code)}</button>`; }
                 h += '</div>';
             }
-            const b = $('[data-cq3g-board]'); b.className = 'cq3g-board' + (cur.shape === 'hex' ? ' cq3g-hex' : ''); b.innerHTML = h;
-            const ed = $('[data-cq3g-edit]'); ed.hidden = sel < 0 || !cur.cells[sel];
-            if (!ed.hidden) { $('[data-cq3g-code]').value = cur.cells[sel].code; $('[data-cq3g-label]').value = cur.cells[sel].label; }
+            const b = $('[data-cq3g-board]'); b.className = 'cq3g-board' + (cur.shape === 'hex' ? ' cq3g-hex' : '') + (selMode ? ' is-selmode' : ''); b.innerHTML = h;
+            const one = sel >= 0 && cur.cells[sel] && multi.size <= 1, ed = $('[data-cq3g-edit]'); ed.hidden = !one;
+            if (one) { $('[data-cq3g-code]').value = cur.cells[sel].code; $('[data-cq3g-label]').value = cur.cells[sel].label; paintLink(); } else { linkOpen = false; }
+            $('[data-cq3g-linkbox]').hidden = !(one && linkOpen);
+            $('[data-cq3g-multi]').hidden = ro || multi.size < 2;
+            const nl = cur.cells.filter(x => !x.ref).length;
+            $('[data-cq3g-count]').textContent = [multi.size > 1 ? i18n('{n} choisies', {n: pl(multi.size, 'case')}) : '', nl ? '⚠️ ' + i18n('{n} sans lien (aucune donnée).', {n: pl(nl, 'case')}) : ''].filter(Boolean).join(' · ');
+            const sb = $('[data-cq3g-slotbar]'); sb.hidden = ro || !slot || occupant(slot[0], slot[1]) >= 0;
+            if (!sb.hidden) sb.innerHTML = `<div class="cq3g-link"><span>${esc(i18n('Place vide choisie : colonne {c}, ligne {r}. Ce que tu ajoutes (« Ajouter », « Chercher ») sera posé ici.', {c: String(slot[0] + 1), r: String(slot[1] + 1)}))}</span><button type="button" class="button small secondary" data-cq3g-blank>＋ ${esc(i18n('Case vierge ici (à lier ensuite)'))}</button></div>`;
+            const u = $('[data-cq3g-undo]'); if (u) u.disabled = ro || !undo.length;
             if (focus && sel >= 0) b.querySelector(`[data-cq3g-cell="${sel}"]`)?.focus();
         }
+        function paintLink() {
+            const x = cur.cells[sel], box = $('[data-cq3g-link]'); if (!x) return;
+            const what = !x.ref ? '' : x.ref.t === 'place' ? `${x.ref.name || x.label} · ${i18n('lieu de ta base')}` : `${x.ref.id} · ${baseName(x.ref.base)}`;
+            box.innerHTML = x.ref ? `<div class="cq3g-link"><span>🔗 ${esc(i18n('Liée à : {w}. Ses événements et ses personnes sont comptés dans cette case.', {w: what}))}</span>${ro ? '' : `<button type="button" class="button small secondary" data-cq3g-linkopen>🔗 ${esc(i18n('Changer le lien…'))}</button><button type="button" class="button small secondary" data-cq3g-unlink>${esc(i18n('Délier'))}</button>`}</div>`
+                : `<div class="cq3g-link is-no" role="alert"><span>⚠️ ${esc(i18n('Pas liée : elle ne montrera aucune donnée.'))}</span>${ro ? '' : `<button type="button" class="button small" data-cq3g-linkopen>🔗 ${esc(i18n('Lier à…'))}</button>`}</div>`;
+        }
+        function paintGroups() {
+            const box = $('[data-cq3g-groups]'), G = cur.groups || [];
+            box.innerHTML = G.length ? G.map(g => `<div class="cq3g-grp" data-cq3g-grprow="${esc(g.id)}"><input type="color" value="${esc(g.color)}" data-cq3g-gcol="${esc(g.id)}" aria-label="${esc(i18n('Couleur du groupe'))}"${dis}><input type="text" value="${esc(g.name)}" maxlength="40" data-cq3g-gname="${esc(g.id)}" aria-label="${esc(i18n('Nom du groupe'))}"${dis}><span class="muted">${esc(pl(cur.cells.filter(x => x.grp === g.id).length, 'case'))}</span><button type="button" class="button small secondary" data-cq3g-gsel="${esc(g.id)}">${esc(i18n('Choisir ses cases'))}</button>${B(`data-cq3g-gdel="${esc(g.id)}"`, '✕ ' + i18n('Défaire le groupe'))}</div>`).join('')
+                : `<span class="muted">${esc(i18n('Aucun groupe : choisis des cases, puis « Faire un groupe ». « Ajouter un pays avec ses subdivisions » en fait un tout seul.'))}</span>`;
+            const sp = cur.sep || {mode: 'none', w: 3, color: '#1d1d1f'}; $('[data-cq3g-sep]').value = sp.mode; $('[data-cq3g-sepw]').value = String(sp.w); $('[data-cq3g-sepc]').value = sp.color;
+            $('[data-cq3g-sepc]').closest('label').hidden = sp.mode !== 'line'; $('[data-cq3g-sepw]').closest('label').hidden = sp.mode === 'none' || sp.mode === 'fill';
+        }
         const paintFrom = () => { const g = [[i18n('Grilles toutes faites'), zonesChoices().map(([k, l]) => [k, i18n(l)])], [i18n('Continents'), continentChoices().map(([k, l]) => [k, i18n(l)])], [i18n('Un autre pays…'), countryChoices()]];
-            const el = $('[data-cq3g-from]'), v = el.value; el.innerHTML = g.map(([lab, items]) => `<optgroup label="${esc(lab)}">${items.map(([k, l]) => `<option value="${esc(k)}">${esc(l)}</option>`).join('')}</optgroup>`).join(''); if (v) el.value = v; };
-        /** une grille toute faite (ou calculée) → une nouvelle grille à moi, chaque case rattachée à sa zone */
+            const opts = gs => gs.map(([lab, items]) => `<optgroup label="${esc(lab)}">${items.map(([k, l]) => `<option value="${esc(k)}">${esc(l)}</option>`).join('')}</optgroup>`).join('');
+            const el = $('[data-cq3g-from]'), v = el.value; el.innerHTML = opts(g); if (v) el.value = v;
+            const bl = $('[data-cq3g-blk]'), v2 = bl.value; bl.innerHTML = opts(blockChoices()); if (v2) bl.value = v2;
+            $('[data-cq3g-blknote]').textContent = i18n('{n} pays ont leurs régions, provinces ou États dans l’app (et la France ses départements). Pour un autre pays : « Ajouter » → Pays du monde, une case pour le pays entier.', {n: String(countryChoices().length)}); };
         async function copyFrom(v) {
-            const m = String(v).match(/^(cc|ct):([A-Z]{2})$/); if (m) await GC.load(m[1] === 'cc' ? `adm1-${m[2]}` : PAYS_BASE);
-            const lay = m ? autoLayout(v) : LAYOUTS[v]; if (!lay || lay.pending) throw new Error(i18n('Grille introuvable.'));
-            await GC.load(lay.base); const b = GC.loaded(lay.base), byCode = new Map(), many = new Set();
-            b.zones.forEach(z => { const k = lay.key ? z.id : codeIn(lay, z.id); if (!k) return; if (byCode.has(k)) many.add(k); else byCode.set(k, z); });
-            const sq = cur.shape === 'hex' && lay.hex ? lay.hex : lay.sq;
-            const cells = Object.entries(sq).slice(0, 400).map(([k, [c, r]]) => { const z = byCode.get(k), code = lay.codes ? lay.codes[k] : k;
-                return {code, label: lay.names?.[k] ? (lay.auto ? lay.names[k] : i18n(lay.names[k])) : z?.name || code, c, r, ref: z && !many.has(k) ? {t: 'zone', base: lay.base, id: z.id} : null}; });
-            cur = {id: newId(), name: i18n('{n} (copie)', {n: i18n(lay.label)}).slice(0, 80), shape: cur.shape, cells}; saved = false; sel = -1; paintAll();
+            const {lay, cells} = await layoutCells(v, cur.shape); snap();
+            cur = cleanGrid({id: newId(), name: i18n('{n} (copie)', {n: i18n(lay.label)}).slice(0, 80), shape: cur.shape, cells}); saved = false; sel = -1; multi.clear(); slot = null; paintAll();
             msg(i18n('{n} copiées : change ce que tu veux, puis enregistre.', {n: pl(cells.length, 'case')}));
         }
-        const paintAll = () => { $('[data-cq3g-name]').value = cur.name; $('[data-cq3g-shape]').value = cur.shape; paintPick(); paintBoard(); };
+        /** un pays et ses subdivisions : un bloc de cases posé à droite de ce qui est là (une colonne vide entre les deux), en groupe */
+        async function addBlock(v) {
+            const {lay, cells} = await layoutCells(v, cur.shape); if (!cells.length) throw new Error(i18n('Grille introuvable.'));
+            if (cur.cells.length + cells.length > 400) { msg(i18n('400 cases au plus.')); return; }
+            const used = new Set(cur.cells.filter(x => x.ref).map(x => `${x.ref.t}|${x.ref.base || ''}|${x.ref.id}`));
+            const hex = cur.shape === 'hex', bc = Math.min(...cells.map(x => x.c)), br0 = Math.min(...cells.map(x => x.r)), br = hex ? br0 - (br0 % 2) : br0;
+            const oc = cur.cells.length ? Math.max(...cur.cells.map(x => x.c)) + 2 : 0, or0 = cur.cells.length ? Math.min(...cur.cells.map(x => x.r)) : 0, or = hex ? or0 - (or0 % 2) : or0;
+            const put = cells.map(x => ({...x, c: x.c - bc + oc, r: x.r - br + or})).filter(x => !x.ref || !used.has(`${x.ref.t}|${x.ref.base || ''}|${x.ref.id}`));
+            if (put.some(x => x.c > 80 || x.r > 80)) { msg(i18n('Plus de place à droite : retire des colonnes vides ou fais une autre grille.')); return; }
+            snap(); cur.groups = cur.groups || [];
+            const name = (m => (m ? GC.paysList().find(x => x[0] === m[1])?.[1] || m[1] : i18n(lay.label)))(String(v).match(/^cc:([A-Z]{2})$/)).slice(0, 40);
+            const fresh = () => { const used2 = new Set(cur.groups.map(g => g.color)); return GROUP_COLORS.find(c => !used2.has(c)) || GROUP_COLORS[cur.groups.length % GROUP_COLORS.length]; };
+            if (!cur.groups.length && cur.cells.some(x => !x.grp)) { const g0 = {id: newId(), name: str(cur.name.replace(/\s*\([^)]*\)\s*$/g, ''), 40) || i18n('Groupe'), color: fresh()}; cur.groups.push(g0); cur.cells.forEach(x => { if (!x.grp) x.grp = g0.id; }); }
+            const g = {id: newId(), name, color: fresh()}; cur.groups.push(g);
+            const i0 = cur.cells.length; put.forEach(x => cur.cells.push({...x, grp: g.id}));
+            if (!cur.sep || cur.sep.mode === 'none') cur.sep = {mode: 'line', w: (cur.sep?.w) || 3, color: cur.sep?.color || '#1d1d1f'};
+            if (cur.cols) cur.cols = Math.max(cur.cols, Math.max(...cur.cells.map(x => x.c)) + 2);
+            sel = -1; slot = null; multi = new Set(put.map((_, j) => i0 + j)); paintAll();
+            const nl = put.filter(x => !x.ref).length;
+            msg(i18n('« {g} » : {n} posées à droite, en groupe, déjà choisies : glisse-en une (tout le groupe suit) ou bouge-les avec les flèches.', {g: name, n: pl(put.length, 'case')}) + (nl ? ' ⚠️ ' + i18n('{n} sans lien (aucune donnée).', {n: pl(nl, 'case')}) : ''));
+            $('[data-cq3g-board]').scrollLeft = 1e6;
+        }
+        const paintAll = () => { $('[data-cq3g-name]').value = cur.name; $('[data-cq3g-shape]').value = cur.shape; paintPick(); paintBoard(); paintGroups(); };
         const freeCell = () => { for (let r = 0; r < 80; r++) for (let c = 0; c < 10; c++) if (occupant(c, r) < 0) return [c, r]; return [0, 0]; };
         /** bouger une case (les deux s'échangent si la place est prise) */
-        function moveTo(i, c, r) { if (ro || i < 0 || c < 0 || r < 0 || c > 80 || r > 80) return; const j = occupant(c, r); if (j === i) return; if (j >= 0) { cur.cells[j].c = cur.cells[i].c; cur.cells[j].r = cur.cells[i].r; } cur.cells[i].c = c; cur.cells[i].r = r; sel = i; paintBoard(true); }
+        function moveTo(i, c, r) { if (ro || i < 0 || c < 0 || r < 0 || c > 80 || r > 80) return; const j = occupant(c, r); if (j === i) return; snap(); if (j >= 0) { cur.cells[j].c = cur.cells[i].c; cur.cells[j].r = cur.cells[i].r; } cur.cells[i].c = c; cur.cells[i].r = r; sel = i; multi = new Set([i]); slot = null; paintBoard(true); }
+        /** bouger plusieurs cases ensemble ; une place prise par une autre case : refusé, avec « Décaler les cases gênantes » */
+        function moveSet(ids, dc, dr, shove = false) {
+            if (ro || !ids.length || (!dc && !dr)) return false;
+            const S = new Set(ids), to = ids.map(i => [cur.cells[i].c + dc, cur.cells[i].r + dr]);
+            if (to.some(([c, r]) => c < 0 || r < 0 || c > 80 || r > 80)) { msg(i18n('Pas plus loin : ajoute d’abord une rangée ou une colonne vide de ce côté.')); return false; }
+            const block = [...new Set(to.map(([c, r]) => occupant(c, r)).filter(j => j >= 0 && !S.has(j)))];
+            if (block.length && !shove) { pendingShove = {ids, dc, dr}; msg(i18n('Place prise par {w} : rien n’a bougé.', {w: block.slice(0, 4).map(j => `« ${cur.cells[j].label || cur.cells[j].code} »`).join(', ') + (block.length > 4 ? '…' : '')}), `<button type="button" class="button small secondary" data-cq3g-shove>↦ ${esc(i18n('Poser quand même en décalant les cases gênantes vers la droite'))}</button>`); return false; }
+            snap(); pendingShove = null;
+            ids.forEach((i, j) => { cur.cells[i].c = to[j][0]; cur.cells[i].r = to[j][1]; });
+            const taken = new Set(cur.cells.filter((_, i) => !block.includes(i)).map(x => x.c + ',' + x.r));
+            block.forEach(j => { const x = cur.cells[j]; let c = x.c; while (taken.has(c + ',' + x.r) && c < 80) c++; x.c = c; taken.add(c + ',' + x.r); });
+            if (block.length) msg(i18n('{n} décalées vers la droite.', {n: pl(block.length, 'case')})); else msg('');
+            slot = null; paintBoard(true); return true;
+        }
+        /** la place autour : une rangée ou une colonne vide ajoutée (en haut, à gauche : tout se décale) ou retirée si elle est vide */
+        function grow(side, add) {
+            if (ro) return; const [nc, nr] = dims(), hex = cur.shape === 'hex', step = hex && (side === 'top') ? 2 : 1;
+            if (add) {
+                snap(); if (side === 'top') cur.cells.forEach(x => { x.r += step; }); if (side === 'left') cur.cells.forEach(x => { x.c += 1; });
+                if (side === 'top' || side === 'bottom') { cur.rows = Math.min(81, nr + step); cur.cols = nc; } else { cur.cols = Math.min(81, nc + 1); cur.rows = nr; }
+                if (cur.cells.some(x => x.c > 80 || x.r > 80)) { doUndo(); msg(i18n('Plus de place : 80 rangées et 80 colonnes au plus.')); return; }
+                msg(side === 'top' && hex ? i18n('Deux rangées ajoutées en haut (les alvéoles gardent leur décalage).') : i18n('Place ajoutée : pose-y des cases.'));
+            } else {
+                const empty = side === 'top' ? !cur.cells.some(x => x.r < step) : side === 'bottom' ? !cur.cells.some(x => x.r === nr - 1) : side === 'left' ? !cur.cells.some(x => x.c === 0) : !cur.cells.some(x => x.c === nc - 1);
+                if (!empty) { msg(i18n('Cette rangée (ou colonne) n’est pas vide : rien n’a été retiré.')); return; }
+                if ((side === 'top' || side === 'bottom') ? nr <= step : nc <= 1) return;
+                snap(); if (side === 'top') cur.cells.forEach(x => { x.r -= step; }); if (side === 'left') cur.cells.forEach(x => { x.c -= 1; });
+                if (side === 'top' || side === 'bottom') { cur.rows = nr - step; cur.cols = nc; } else { cur.cols = nc - 1; cur.rows = nr; }
+                msg(i18n('Rangée ou colonne vide retirée.'));
+            }
+            if (slot) slot = null; paintBoard();
+        }
         function addZone(it) {
             if (ro) return; const used = new Set(cur.cells.map(x => x.ref ? `${x.ref.t}|${x.ref.base || ''}|${x.ref.id}` : '')), k = `${it.ref.t}|${it.ref.base || ''}|${it.ref.id}`;
             if (it.ref.id && used.has(k)) { msg(i18n('« {n} » est déjà sur la grille.', {n: it.label})); return; }
             if (cur.cells.length >= 400) { msg(i18n('400 cases au plus.')); return; }
-            const [c, r] = freeCell(); cur.cells.push({code: it.code, label: it.label, c, r, ref: it.ref}); sel = cur.cells.length - 1; paintBoard(true); msg(i18n('« {n} » ajouté : glisse-le à sa place.', {n: it.label}));
+            const [c, r] = slot && occupant(slot[0], slot[1]) < 0 ? slot : freeCell(); snap(); cur.cells.push({code: it.code, label: it.label, c, r, ref: it.ref}); sel = cur.cells.length - 1; multi = new Set([sel]); slot = null; paintBoard(true); msg(i18n('« {n} » ajouté : glisse-le à sa place.', {n: it.label}));
         }
-        let qT = 0;
+        /** lier la case choisie à une zone ou à un lieu : elle prend alors ses données */
+        function linkTo(it) {
+            const x = cur.cells[sel]; if (ro || !x) return; const k = `${it.ref.t}|${it.ref.base || ''}|${it.ref.id}`;
+            const other = cur.cells.findIndex((y, j) => j !== sel && y.ref && `${y.ref.t}|${y.ref.base || ''}|${y.ref.id}` === k);
+            if (it.ref.id && other >= 0) { msg(i18n('« {n} » est déjà sur la grille.', {n: it.label}) + ' (' + cur.cells[other].code + ')'); return; }
+            snap(); x.ref = it.ref; if (!x.label || x.code === '?') x.label = it.label; if (x.code === '?') x.code = String(it.code).slice(0, 12) || '?';
+            linkOpen = false; paintBoard(true); msg(i18n('🔗 Case liée à « {n} » : elle prend ses données.', {n: it.label}));
+        }
+        let qT = 0, lT = 0;
         async function search() {
-            const q = $('[data-cq3g-q]').value.trim(), src = $('[data-cq3g-src]').value, box = $('[data-cq3g-res]'), f = fold(q);
+            const q = $('[data-cq3g-q]').value.trim(), src = $('[data-cq3g-src]').value, box = $('[data-cq3g-res]');
             if (q.length < 2) { box.innerHTML = ''; results = []; return; }
-            try {
-                if (src === 'place') { const r = await A().api('board_place_search', {q, limit: 15}); results = (r.places || []).slice(0, 15).map(p => ({code: fold(p.name).replace(/ /g, '').slice(0, 3).toUpperCase() || '?', label: str(p.name, 60), detail: str(p.detail, 80), ref: {t: 'place', id: Number(p.id) || 0, name: str(p.name, 100)}})); }
-                else { const b = await GC.load(src); results = b.zones.filter(z => !z.old && (fold(z.name).includes(f) || fold(z.id) === f || (z.alt || []).some(a => fold(a) === f))).slice(0, 20)
-                    .map(z => { const lay = Object.values(LAYOUTS).find(l => l.base === src && !l.key); const code = (lay && codeIn(lay, z.id)) || (src === DEP_BASE ? z.id : strip(z.id)).slice(0, 12); return {code: src === 'adm1-GB' ? strip(z.id) : code, label: z.name, detail: '', ref: {t: 'zone', base: src, id: z.id}}; }); }
-            } catch (e) { results = []; msg('⚠️ ' + (e.message || e)); }
-            box.innerHTML = results.length ? results.map((x, i) => `<button type="button" class="button small secondary" role="listitem" data-cq3g-add="${i}">＋ ${esc(x.label)}${x.detail ? ' · ' + esc(x.detail) : ''} (${esc(x.code)})</button>`).join('') : `<span class="muted">${esc(i18n('Rien trouvé.'))}</span>`;
+            try { results = await findZones(src, q); } catch (e) { results = []; msg('⚠️ ' + (e.message || e)); }
+            box.innerHTML = results.length ? results.map((x, i) => `<button type="button" class="button small secondary" role="listitem" data-cq3g-add="${i}">＋ ${esc(x.label)}${x.detail && src === 'place' ? ' · ' + esc(x.detail) : ''} (${esc(x.code)})</button>`).join('') : `<span class="muted">${esc(i18n('Rien trouvé.'))}</span>`;
+        }
+        async function searchLink() {
+            const q = $('[data-cq3g-lq]').value.trim(), src = $('[data-cq3g-lsrc]').value, box = $('[data-cq3g-lres]');
+            if (q.length < 2) { box.innerHTML = ''; linkRes = []; return; }
+            try { linkRes = await findZones(src, q); } catch (e) { linkRes = []; msg('⚠️ ' + (e.message || e)); }
+            box.innerHTML = linkRes.length ? linkRes.map((x, i) => `<button type="button" class="button small secondary" role="listitem" data-cq3g-lpick="${i}">🔗 ${esc(x.label)} (${esc(x.code)})${x.detail ? ' · ' + esc(x.detail) : ''}</button>`).join('') : `<span class="muted">${esc(i18n('Rien trouvé.'))}</span>`;
         }
         function save(quiet = false) {
             if (ro) return false; cur = cleanGrid({...cur, name: $('[data-cq3g-name]').value, shape: $('[data-cq3g-shape]').value});
@@ -712,54 +897,110 @@
             saved = true; paintPick(); if (!quiet) toast(i18n('✓ Grille « {n} » enregistrée.', {n: cur.name})); refresh(); return true;
         }
         const refresh = () => { DR.KINDS.tilegrid && api?.set?.({}); };
+        const removeCells = ids => { const S = new Set(ids); if (!S.size) return; snap(); cur.cells = cur.cells.filter((_, i) => !S.has(i)); cur.groups = (cur.groups || []).filter(x => cur.cells.some(c => c.grp === x.id)); sel = -1; multi.clear(); paintBoard(); paintGroups(); };
+        const pickOne = i => { sel = i; multi = new Set([i]); slot = null; linkOpen = false; typing = null; };
+        const toggle = i => { if (multi.has(i)) multi.delete(i); else multi.add(i); sel = multi.size ? [...multi][multi.size - 1] : -1; slot = null; typing = null; };
+        let rectDone = 0;
         dlg.addEventListener('click', e => {
+            if (Date.now() - rectDone < 250 && e.target.closest?.('[data-cq3g-board]')) return; // la fin d'un rectangle de sélection
+            const sl = e.target.closest?.('[data-cq3g-slot]');
+            if (sl && !ro) { slot = sl.dataset.cq3gSlot.split(',').map(Number); sel = -1; multi.clear(); paintBoard(); return; }
             const t = e.target.closest('button'); if (!t) return;
             if (t.matches('[data-cq3g-close]')) { dlg.close(); dlg.remove(); return; }
-            if (t.matches('[data-cq3g-cell]')) { sel = Number(t.dataset.cq3gCell); paintBoard(true); return; }
+            if (t.matches('[data-cq3g-cell]')) { const i = Number(t.dataset.cq3gCell); if (!ro && (e.shiftKey || e.metaKey || e.ctrlKey || selMode)) toggle(i); else pickOne(i); paintBoard(true); return; }
             if (t.matches('[data-cq3g-add]')) { const it = results[Number(t.dataset.cq3gAdd)]; if (it) addZone(it); return; }
+            if (t.matches('[data-cq3g-gsel]')) { multi = new Set(cur.cells.map((x, i) => (x.grp === t.dataset.cq3gGsel ? i : -1)).filter(i => i >= 0)); sel = [...multi][0] ?? -1; slot = null; paintBoard(); msg(i18n('{n} choisies', {n: pl(multi.size, 'case')})); return; }
+            if (t.matches('[data-cq3g-unsel]')) { multi.clear(); sel = -1; paintBoard(); return; }
             if (t.matches('[data-cq3g-export]')) { cur = cleanGrid({...cur, name: $('[data-cq3g-name]').value, shape: $('[data-cq3g-shape]').value}); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({lcnda: 'grille', v: 1, grid: cur}, null, 1)], {type: 'application/json'})); a.download = `grille-${fold(cur.name).replace(/ /g, '-').slice(0, 40) || 'lcnda'}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); return; }
             if (t.matches('[data-cq3g-use]')) { if (!saved && !ro && !save(true)) return; if (!readGrids().some(g => g.id === cur.id)) { msg(i18n('Enregistre d’abord cette grille.')); return; } api?.set?.({grid: 'my:' + cur.id, shape: cur.shape === 'hex' ? 'hex' : ''}); dlg.close(); return; }
             if (ro) return;
+            if (t.matches('[data-cq3g-undo]')) { doUndo(); return; }
+            if (t.matches('[data-cq3g-selmode]')) { selMode = !selMode; t.setAttribute('aria-pressed', String(selMode)); t.textContent = (selMode ? '☑ ' : '☐ ') + i18n('Mode sélection'); paintBoard(); return; }
             if (t.matches('[data-cq3g-save]')) { save(); return; }
-            if (t.matches('[data-cq3g-new]')) { cur = {id: newId(), name: i18n('Ma grille'), shape: 'square', cells: []}; saved = false; sel = -1; paintAll(); return; }
-            if (t.matches('[data-cq3g-dup]')) { const copy = cleanGrid({...cur, name: $('[data-cq3g-name]').value, shape: $('[data-cq3g-shape]').value}); copy.id = newId(); copy.name = i18n('{n} (copie)', {n: copy.name}).slice(0, 80); const all = readGrids(); all.push(copy); writeGrids(all); cur = copy; saved = true; sel = -1; paintAll(); toast(i18n('✓ Grille copiée.')); return; }
+            if (t.matches('[data-cq3g-new]')) { snap(); cur = blank(); saved = false; sel = -1; multi.clear(); slot = null; paintAll(); return; }
+            if (t.matches('[data-cq3g-dup]')) { const copy = cleanGrid({...cur, name: $('[data-cq3g-name]').value, shape: $('[data-cq3g-shape]').value}); copy.id = newId(); copy.name = i18n('{n} (copie)', {n: copy.name}).slice(0, 80); const all = readGrids(); all.push(copy); writeGrids(all); cur = copy; saved = true; sel = -1; multi.clear(); paintAll(); toast(i18n('✓ Grille copiée.')); return; }
             if (t.matches('[data-cq3g-del]')) { const all = readGrids(), i = all.findIndex(g => g.id === cur.id), gone = i >= 0 ? all[i] : null;
-                if (gone) { all.splice(i, 1); writeGrids(all); toast(i18n('Grille « {n} » supprimée.', {n: gone.name}), '', {kind: 'undo', action: {label: '↶ ' + i18n('Annuler'), run: () => { const back = readGrids(); back.splice(Math.min(i, back.length), 0, gone); writeGrids(back); if (dlg.open) { cur = JSON.parse(JSON.stringify(gone)); saved = true; sel = -1; paintAll(); } refresh(); }}}); }
-                const rest = readGrids(); cur = rest[0] ? JSON.parse(JSON.stringify(rest[0])) : {id: newId(), name: i18n('Ma grille'), shape: 'square', cells: []}; saved = !!rest[0]; sel = -1; paintAll(); refresh(); return; }
+                if (gone) { all.splice(i, 1); writeGrids(all); toast(i18n('Grille « {n} » supprimée.', {n: gone.name}), '', {kind: 'undo', action: {label: '↶ ' + i18n('Annuler'), run: () => { const back = readGrids(); back.splice(Math.min(i, back.length), 0, gone); writeGrids(back); if (dlg.open) { cur = JSON.parse(JSON.stringify(gone)); saved = true; sel = -1; multi.clear(); paintAll(); } refresh(); }}}); }
+                const rest = readGrids(); cur = rest[0] ? JSON.parse(JSON.stringify(rest[0])) : blank(); saved = !!rest[0]; sel = -1; multi.clear(); undo = []; paintAll(); refresh(); return; }
             if (t.matches('[data-cq3g-import]')) { $('[data-cq3g-file]').click(); return; }
             if (t.matches('[data-cq3g-copy]')) { copyFrom($('[data-cq3g-from]').value).catch(err => msg('⚠️ ' + (err.message || err))); return; }
-            if (t.matches('[data-cq3g-rm]')) { if (sel >= 0) { cur.cells.splice(sel, 1); sel = -1; paintBoard(); } }
+            if (t.matches('[data-cq3g-addblk]')) { msg('…'); addBlock($('[data-cq3g-blk]').value).catch(err => msg('⚠️ ' + (err.message || err))); return; }
+            if (t.matches('[data-cq3g-grow]')) { grow(t.dataset.cq3gGrow, true); return; }
+            if (t.matches('[data-cq3g-shrink]')) { grow(t.dataset.cq3gShrink, false); return; }
+            if (t.matches('[data-cq3g-shove]')) { if (pendingShove) moveSet(pendingShove.ids, pendingShove.dc, pendingShove.dr, true); return; }
+            if (t.matches('[data-cq3g-blank]')) { if (!slot || cur.cells.length >= 400) return; snap(); cur.cells.push({code: '?', label: '', c: slot[0], r: slot[1], ref: null}); pickOne(cur.cells.length - 1); linkOpen = true; paintBoard(); $('[data-cq3g-lq]')?.focus(); msg(i18n('Case vierge posée. Lie-la à un lieu pour qu’elle montre des données.')); return; }
+            if (t.matches('[data-cq3g-linkopen]')) { linkOpen = true; paintBoard(); $('[data-cq3g-lq]').value = cur.cells[sel]?.ref ? '' : (cur.cells[sel]?.label || ''); $('[data-cq3g-lq]').focus(); searchLink(); return; }
+            if (t.matches('[data-cq3g-lpick]')) { const it = linkRes[Number(t.dataset.cq3gLpick)]; if (it) linkTo(it); return; }
+            if (t.matches('[data-cq3g-unlink]')) { if (cur.cells[sel]) { snap(); cur.cells[sel].ref = null; paintBoard(true); msg(i18n('Case déliée : elle ne montrera aucune donnée.')); } return; }
+            if (t.matches('[data-cq3g-group]')) { if (multi.size < 1) return; snap(); cur.groups = cur.groups || []; const used2 = new Set(cur.groups.map(g => g.color)), name = str($('[data-cq3g-gnew]').value, 40) || i18n('Groupe {n}', {n: String(cur.groups.length + 1)});
+                const g = {id: newId(), name, color: GROUP_COLORS.find(c => !used2.has(c)) || GROUP_COLORS[cur.groups.length % GROUP_COLORS.length]}; cur.groups.push(g); multi.forEach(i => { cur.cells[i].grp = g.id; });
+                cur.groups = cur.groups.filter(x => cur.cells.some(c => c.grp === x.id)); if (!cur.sep || cur.sep.mode === 'none') cur.sep = {mode: 'line', w: cur.sep?.w || 3, color: cur.sep?.color || '#1d1d1f'};
+                $('[data-cq3g-gnew]').value = ''; paintBoard(); paintGroups(); msg(i18n('Groupe « {g} » : {n}.', {g: name, n: pl(multi.size, 'case')})); return; }
+            if (t.matches('[data-cq3g-ungroup]')) { snap(); multi.forEach(i => { delete cur.cells[i].grp; }); cur.groups = (cur.groups || []).filter(x => cur.cells.some(c => c.grp === x.id)); paintBoard(); paintGroups(); return; }
+            if (t.matches('[data-cq3g-gdel]')) { snap(); const id2 = t.dataset.cq3gGdel; cur.cells.forEach(x => { if (x.grp === id2) delete x.grp; }); cur.groups = (cur.groups || []).filter(x => x.id !== id2); paintBoard(); paintGroups(); return; }
+            if (t.matches('[data-cq3g-rmall]')) { removeCells([...multi]); return; }
+            if (t.matches('[data-cq3g-rm]')) { if (sel >= 0) removeCells([sel]); }
         });
         dlg.addEventListener('change', async e => {
-            const t = e.target;
-            if (t.matches('[data-cq3g-pick]')) { const g = readGrids().find(x => x.id === t.value); if (g) { cur = JSON.parse(JSON.stringify(g)); saved = true; sel = -1; paintAll(); } return; }
+            const t = e.target; typing = null;
+            if (t.matches('[data-cq3g-pick]')) { const g = readGrids().find(x => x.id === t.value); if (g) { cur = JSON.parse(JSON.stringify(g)); saved = true; sel = -1; multi.clear(); slot = null; undo = []; paintAll(); } return; }
             if (ro) return;
-            if (t.matches('[data-cq3g-shape]')) { cur.shape = t.value === 'hex' ? 'hex' : 'square'; paintBoard(); }
+            if (t.matches('[data-cq3g-shape]')) { snap(); cur.shape = t.value === 'hex' ? 'hex' : 'square'; paintBoard(); }
             if (t.matches('[data-cq3g-src]')) search();
+            if (t.matches('[data-cq3g-lsrc]')) searchLink();
+            if (t.matches('[data-cq3g-sep]') || t.matches('[data-cq3g-sepw]')) { snap(); cur.sep = {...(cur.sep || {}), mode: $('[data-cq3g-sep]').value, w: int($('[data-cq3g-sepw]').value || 3, 1, 12), color: hexColor($('[data-cq3g-sepc]').value) || '#1d1d1f'};
+                if (cur.sep.mode !== 'none' && !(cur.groups || []).length) msg(i18n('Fais d’abord des groupes : la séparation se voit entre eux.')); paintGroups(); }
             if (t.matches('[data-cq3g-file]')) { const f = t.files?.[0]; t.value = ''; if (!f) return;
                 try { if (f.size > 2e6) throw new Error(i18n('Fichier trop gros.')); const j = JSON.parse(await f.text()); const raw = Array.isArray(j?.grids) ? j.grids : [j?.grid || j];
                     const all = readGrids(), got = raw.map(cleanGrid).filter(g => g && g.cells.length); if (!got.length) throw new Error(i18n('Aucune grille dans ce fichier.'));
-                    got.forEach(g => { if (all.some(x => x.id === g.id)) g.id = newId(); all.push(g); }); writeGrids(all); cur = JSON.parse(JSON.stringify(got[0])); saved = true; sel = -1; paintAll(); refresh(); toast(i18n('✓ Grilles importées : {n}.', {n: String(got.length)})); }
+                    got.forEach(g => { if (all.some(x => x.id === g.id)) g.id = newId(); all.push(g); }); writeGrids(all); cur = JSON.parse(JSON.stringify(got[0])); saved = true; sel = -1; multi.clear(); undo = []; paintAll(); refresh(); toast(i18n('✓ Grilles importées : {n}.', {n: String(got.length)})); }
                 catch (err) { toast(i18n('Import impossible : {e}', {e: err.message || String(err)}), 'error'); } }
         });
         dlg.addEventListener('input', e => {
             const t = e.target; if (ro) return;
             if (t.matches('[data-cq3g-q]')) { clearTimeout(qT); qT = setTimeout(search, 250); }
+            if (t.matches('[data-cq3g-lq]')) { clearTimeout(lT); lT = setTimeout(searchLink, 250); }
             if (t.matches('[data-cq3g-name]')) cur.name = t.value;
-            if (sel >= 0 && cur.cells[sel] && t.matches('[data-cq3g-code]')) { cur.cells[sel].code = t.value.trim().slice(0, 12) || '?'; const b = dlg.querySelector(`[data-cq3g-cell="${sel}"]`); if (b) b.textContent = cur.cells[sel].code; }
-            if (sel >= 0 && cur.cells[sel] && t.matches('[data-cq3g-label]')) cur.cells[sel].label = t.value.slice(0, 60);
+            if (sel >= 0 && cur.cells[sel] && t.matches('[data-cq3g-code]')) { snapOnce(t); cur.cells[sel].code = t.value.trim().slice(0, 12) || '?'; const b = dlg.querySelector(`[data-cq3g-cell="${sel}"]`); if (b) b.textContent = cur.cells[sel].code; }
+            if (sel >= 0 && cur.cells[sel] && t.matches('[data-cq3g-label]')) { snapOnce(t); cur.cells[sel].label = t.value.slice(0, 60); }
+            const gn = t.dataset?.cq3gGname || t.dataset?.cq3gGcol; if (gn) { const g = grpOf(gn); if (g) { snapOnce(t); if (t.dataset.cq3gGname) g.name = t.value.slice(0, 40) || g.name; else g.color = hexColor(t.value) || g.color; dlg.querySelectorAll(`.cq3g-tile[data-g="${CSS.escape(gn)}"]`).forEach(b => b.style.setProperty('--g', g.color)); } }
+            if (t.matches('[data-cq3g-sepc]')) { snapOnce(t); cur.sep = {...(cur.sep || {mode: 'line', w: 3}), color: hexColor(t.value) || '#1d1d1f'}; }
         });
+        dlg.addEventListener('focusout', () => { typing = null; });
         dlg.addEventListener('keydown', e => {
+            const inText = e.target.matches?.('input:not([type=color]):not([type=file]),textarea');
+            if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && String(e.key).toLowerCase() === 'z' && !inText) { e.preventDefault(); doUndo(); return; }
             const t = e.target.closest?.('[data-cq3g-cell]'); if (!t || ro) return; const i = Number(t.dataset.cq3gCell), x = cur.cells[i]; if (!x) return;
             const d = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key];
-            if (d) { e.preventDefault(); moveTo(i, x.c + d[0], x.r + d[1]); }
-            if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); cur.cells.splice(i, 1); sel = -1; paintBoard(); }
+            if (d) { e.preventDefault(); if (multi.has(i) && multi.size > 1) moveSet([...multi], d[0], d[1]); else moveTo(i, x.c + d[0], x.r + d[1]); }
+            if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeCells(multi.has(i) && multi.size > 1 ? [...multi] : [i]); }
+            if (e.key === 'Escape' && multi.size > 1) { e.preventDefault(); pickOne(i); paintBoard(true); }
         });
-        // glisser-déposer : une case sur une place vide (ou sur une autre case : elles s'échangent)
+        // glisser-déposer : une case sur une place vide (ou sur une autre case : elles s'échangent) ; plusieurs cases choisies : elles suivent toutes
         dlg.addEventListener('dragstart', e => { const t = e.target.closest?.('[data-cq3g-cell]'); if (!t || ro) return; e.dataTransfer.setData('text/plain', t.dataset.cq3gCell); e.dataTransfer.effectAllowed = 'move'; });
         dlg.addEventListener('dragover', e => { const t = e.target.closest?.('[data-cq3g-slot],[data-cq3g-cell]'); if (!t || ro) return; e.preventDefault(); dlg.querySelectorAll('.is-over').forEach(x => x.classList.remove('is-over')); t.classList.add('is-over'); });
         dlg.addEventListener('drop', e => { const t = e.target.closest?.('[data-cq3g-slot],[data-cq3g-cell]'); if (!t || ro) return; e.preventDefault(); const i = Number(e.dataTransfer.getData('text/plain')); if (!Number.isInteger(i) || !cur.cells[i]) return;
-            const [c, r] = t.dataset.cq3gSlot ? t.dataset.cq3gSlot.split(',').map(Number) : [cur.cells[Number(t.dataset.cq3gCell)].c, cur.cells[Number(t.dataset.cq3gCell)].r]; moveTo(i, c, r); });
+            const [c, r] = t.dataset.cq3gSlot ? t.dataset.cq3gSlot.split(',').map(Number) : [cur.cells[Number(t.dataset.cq3gCell)].c, cur.cells[Number(t.dataset.cq3gCell)].r];
+            if (multi.has(i) && multi.size > 1) moveSet([...multi], c - cur.cells[i].c, r - cur.cells[i].r); else moveTo(i, c, r); });
+        // le rectangle de sélection : à la souris depuis une place vide (ou le fond de la planche) ; au doigt, en « Mode sélection »
+        let rect = null;
+        dlg.addEventListener('pointerdown', e => {
+            const b = e.target.closest?.('[data-cq3g-board]'); if (!b || ro || e.button !== 0 || e.target.closest('[data-cq3g-cell]')) return;
+            if (e.pointerType !== 'mouse' && !selMode) return;
+            rect = {x: e.clientX, y: e.clientY, add: e.shiftKey || e.metaKey || e.ctrlKey || selMode, el: null, id: e.pointerId};
+        });
+        dlg.addEventListener('pointermove', e => {
+            if (!rect || e.pointerId !== rect.id) return; const w = Math.abs(e.clientX - rect.x), h = Math.abs(e.clientY - rect.y); if (!rect.el && w + h < 6) return;
+            if (!rect.el) { rect.el = document.createElement('div'); rect.el.className = 'cq3g-rect'; dlg.appendChild(rect.el); }
+            Object.assign(rect.el.style, {left: Math.min(e.clientX, rect.x) + 'px', top: Math.min(e.clientY, rect.y) + 'px', width: w + 'px', height: h + 'px'});
+        });
+        const endRect = e => {
+            if (!rect || (e && e.pointerId !== rect.id)) return; const r0 = rect; rect = null; if (!r0.el) return;
+            const R1 = r0.el.getBoundingClientRect(); r0.el.remove(); rectDone = Date.now();
+            const hit = [...dlg.querySelectorAll('[data-cq3g-cell]')].filter(x => { const q = x.getBoundingClientRect(); return q.right > R1.left && q.left < R1.right && q.bottom > R1.top && q.top < R1.bottom; }).map(x => Number(x.dataset.cq3gCell));
+            if (!r0.add) multi.clear(); hit.forEach(i => multi.add(i)); sel = multi.size ? [...multi][multi.size - 1] : -1; slot = null; paintBoard(); if (hit.length) msg(i18n('{n} choisies', {n: pl(multi.size, 'case')}));
+        };
+        dlg.addEventListener('pointerup', endRect); dlg.addEventListener('pointercancel', endRect);
         dlg.addEventListener('close', () => dlg.remove());
         paintAll(); paintFrom(); GC.paysIndex?.().then(() => { if (dlg.isConnected) paintFrom(); }).catch(() => {}); dlg.showModal();
         return dlg;

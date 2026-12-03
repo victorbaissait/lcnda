@@ -26,7 +26,7 @@
 :root .has-cadre.has-cadre-pd { padding: var(--cadre-pd) !important; }
 :root .has-cadre.has-cadre-mg { margin: var(--cadre-mg) !important; }
 /* un trait visible autour d'un contenu collé au bord : un peu d'espace dedans, tout seul (heritage-cadres.js, glued()) */
-:root .cadre-pad-auto:not(.has-cadre-pd) { padding: calc(12px * var(--lc-sp, 1)) !important; }
+:root .cadre-pad-auto:not(.has-cadre-pd) { padding: max(6px, calc(12px * var(--lc-sp, 1))) !important; }
 /* l'en-tête du bloc (barre grise sous le titre) suit le trait */
 .has-cadre-bw > .card-head, .has-cadre-bw > .cadre-head, .has-cadre-bw > header { border-bottom-width: var(--cadre-bw) !important; border-bottom-style: var(--cadre-bs, solid) !important; }
 .has-cadre-bs > .card-head, .has-cadre-bs > .cadre-head, .has-cadre-bs > header { border-bottom-style: var(--cadre-bs) !important; }

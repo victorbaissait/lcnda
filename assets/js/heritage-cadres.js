@@ -62,6 +62,7 @@
     ];
     const KEYS = ['bw', 'bc', 'br', 'bs', 'shadow', 'head', 'sides', 'rc', 'sh', 'pd', 'pdc', 'mg', 'mgc'];
     const SP_MAX = 80; // l'espace dedans / autour : 0 à 80 px
+    const PD_DEF = 6; // l'espace dedans « Par défaut » montré quand il n'y a pas de bloc à mesurer ; un trait sur un contenu collé au bord : au moins 6 px (cadre-pad-auto)
     /** tous les styles de trait de CSS (border-style), liste fermée */
     const BS = [['solid', 'Plein'], ['dashed', 'Tirets'], ['dotted', 'Pointillé'], ['double', 'Double'], ['groove', 'Creusé'], ['ridge', 'En relief'],
         ['inset', 'Enfoncé'], ['outset', 'Bombé'], ['none', 'Aucun'], ['hidden', 'Caché']];
@@ -378,13 +379,22 @@
         for (const c of el.children) { if (c.matches('.cadre-btn')) continue; const cc = getComputedStyle(c); if ((parseFloat(cc.borderLeftWidth) > 0 && cc.borderLeftStyle !== 'none') || cc.boxShadow !== 'none') { const q = c.getBoundingClientRect(); if (q.width && q.left - L < 3) return true; } }
         return false;
     }
-    function padRun() {
-        padT = 0; const list = [...padQ]; padQ.clear();
-        list.forEach(el => {
-            if (!el.isConnected || !el.classList.contains('has-cadre') || el.dataset.cadrePad) return;
-            if (el.classList.contains('has-cadre-pd')) { el.classList.remove('cadre-pad-auto'); return; }
-            try { const g = glued(el); if (g) el.classList.add('cadre-pad-auto'); el.dataset.cadrePad = g ? '1' : '0'; } catch (_) {}
-        });
+    function padOne(el) {
+        if (!el.isConnected || !el.classList.contains('has-cadre') || el.dataset.cadrePad) return;
+        if (el.classList.contains('has-cadre-pd')) { el.classList.remove('cadre-pad-auto'); return; }
+        try { const g = glued(el); if (g) el.classList.add('cadre-pad-auto'); el.dataset.cadrePad = g ? '1' : '0'; } catch (_) {}
+    }
+    function padRun() { padT = 0; const list = [...padQ]; padQ.clear(); list.forEach(padOne); }
+    /** l'espace dedans « Par défaut » d'un bloc, tel qu'il est dessiné (le sien, ou l'espace ajouté tout seul) : [haut, droite, bas, gauche] en px ;
+     *  sans bloc à mesurer, 6 px (ce que le curseur montre, pour ne pas partir de 0 : un texte collé au trait, c'est laid) */
+    function padOf(el) {
+        const d = [PD_DEF, PD_DEF, PD_DEF, PD_DEF];
+        if (!el || !el.isConnected || typeof getComputedStyle !== 'function') return d;
+        try {
+            padOne(el);
+            const cs = getComputedStyle(el), v = ['Top', 'Right', 'Bottom', 'Left'].map(s => Math.round(parseFloat(cs['padding' + s]) || 0));
+            return v.map(x => Math.max(0, Math.min(SP_MAX, x)));
+        } catch (_) { return d; }
     }
     if (typeof document !== 'undefined' && typeof MutationObserver === 'function') {
         const watchPad = () => {
@@ -452,6 +462,8 @@
         let cur = clean(style);
         const start = {...cur}, hist = [];
         let side = cur.sides ? 't' : ''; // '' : les 4 côtés pareils ; 't'… : le côté réglé
+        let pdDef = [PD_DEF, PD_DEF, PD_DEF, PD_DEF]; // l'espace dedans « Par défaut » du bloc, mesuré (padOf) : le curseur part de là, pas de 0
+        const pdShown = () => Math.min(...pdDef);
         const folds = {}; // les groupes de traits ouverts ou fermés à la main dans ce panneau (pas gardés ensuite)
         const host = anchor?.closest?.('dialog[open]') || document.body;
         const pop = document.createElement('div');
@@ -504,7 +516,7 @@
                     : `${slider('br', 'Rondeur des coins', {def: 0})}<button type="button" class="link-button cadre-link" data-cadre-corners="on">${esc(T('Régler chaque coin à part…'))}</button>`}</div>
                 <div class="cadre-grp"><h4>${esc(T('L’espace'))}</h4>
                 ${[['pd', 'Espace dedans'], ['mg', 'Espace autour']].map(([k, lab]) => (cur[k + 'c'] ? `<div class="cadre-row is-col is-compact"><span class="cadre-lab">${esc(T(lab))}</span></div>${SIDES.map(([, l], i) => slider(`${k}c.${i}`, l, {canDefault: false, compact: true})).join('')}<button type="button" class="link-button cadre-link" data-cadre-sp="${k}" data-on="">${esc(T('Le même espace partout'))}</button>`
-                    : `${slider(k, lab, {def: 0})}<button type="button" class="link-button cadre-link" data-cadre-sp="${k}" data-on="1">${esc(T('Régler chaque côté à part…'))}</button>`)).join('')}</div>
+                    : `${slider(k, lab, {def: k === 'pd' ? pdShown() : 0})}<button type="button" class="link-button cadre-link" data-cadre-sp="${k}" data-on="1">${esc(T('Régler chaque côté à part…'))}</button>`)).join('')}</div>
                 <div class="cadre-grp"><h4>${esc(T('L’ombre'))}</h4>
                 ${window.LCNDA_UI.segmented({tag: 'div', cls: 'cadre-seg', attrs: 'data-cadre-seg="shmode"', items: [['', 'Par défaut'], ['off', 'Aucune'], ['custom', 'Sur mesure']].map(([v, l]) => ({on: shMode() === v, attrs: `data-cadre-shmode="${v}"`, html: esc(T(l))}))})}
                 ${list ? `<div class="cadre-presets" role="group" aria-label="${esc(T('Préréglages'))}">${PRESETS.map(([k, l, v]) => `<button type="button" class="cadre-preset" data-cadre-preset="${k}" title="${esc(T(l))}"><i style="box-shadow:${esc(shadowCss(v))}"></i><small>${esc(T(l))}</small></button>`).join('')}</div>
@@ -517,7 +529,12 @@
         };
         const live = () => {
             const pv = pop.querySelector('[data-cadre-pv]'); if (pv) apply(pv, merge(base, cur));
-            previews().forEach(el => apply(el, merge(base, cur)));
+            const pvs = previews(); pvs.forEach(el => apply(el, merge(base, cur)));
+            if (!('pd' in cur) && !cur.pdc) { // « Par défaut » : le curseur et la case montrent l'espace vraiment dessiné
+                pdDef = padOf(pvs.find(el => el.isConnected && el.getClientRects().length));
+                const r = pop.querySelector('[data-cadre-range="pd"]'), n = pop.querySelector('[data-cadre-num="pd"]');
+                if (r) r.value = pdShown(); if (n) n.placeholder = pdShown();
+            }
             const sum = pop.querySelector('[data-cadre-sum]'); if (sum) sum.textContent = isEmpty(cur) ? T('Rien de réglé : le bloc reste comme avant.') : T('Ton réglage : {s}', {s: label(cur)});
             try { opts.onLive?.(pop, {...cur}); } catch (e) { console.error(e); } // (extra : une partie ajoutée par l'écran, tenue à jour ici)
         };
@@ -579,7 +596,7 @@
             }
             if (b.matches('[data-cadre-sp]')) {
                 const k = b.dataset.cadreSp;
-                if (b.dataset.on) { const v = cur[k] ?? 0; const {[k]: _, ...rest} = cur; commit({...rest, [k + 'c']: [v, v, v, v]}); } else { const {[k + 'c']: a, ...rest} = cur; commit(a ? {...rest, [k]: a[0]} : rest); }
+                if (b.dataset.on) { const v = cur[k] ?? 0; const {[k]: _, ...rest} = cur; commit({...rest, [k + 'c']: k === 'pd' && !(k in cur) ? [...pdDef] : [v, v, v, v]}); } else { const {[k + 'c']: a, ...rest} = cur; commit(a ? {...rest, [k]: a[0]} : rest); }
                 return;
             }
             if (b.matches('[data-cadre-shmode]')) {

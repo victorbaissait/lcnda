@@ -6,6 +6,7 @@
  *     des Réglages) : chaque réglage seul (épaisseur, couleur, coins, ombre, tirets, espace dedans, espace autour), les autres
  *     « Par défaut » × chaque portée (« Seulement ici », « Ce bloc partout », « Toute la page », « Tous les cadres de l'app ») ;
  *  2 bis. Paniers, Documents, Graphiques : le trait séparateur des panneaux côte à côte touche le cadre ; rien ne colle ailleurs ;
+ *  2 ter. « Espace dedans » sur « Par défaut » : le curseur montre l'espace dessiné (≥ 6 px sur les cartes Trésors), 0 exprès reste 0 ;
  *  3. toutes les pages qui ont « 🖼 Cadres… » : le réglage complet (8 px, rouge, coins 14 px, tirets, ombre) × les 4 portées.
  * Un cadre visible qui ne change pas fait échouer l'essai (la page, la portée, le réglage, le cadre).
  * Base de tests/prendre-depuis-seed.js (noms inventés MAZAUD, LACOMBE, DURAND).
@@ -219,6 +220,58 @@ const SCOPE_FR = {here: 'Seulement ici', type: 'Ce bloc partout', page: 'Toute l
         }
         console.log('  ' + Object.entries(seen).map(([k, r]) => `${k} : ${r.split} bloc(s) à panneaux, ${r.glue} cadre(s) au texte vérifié`).join(' ; '));
         assert.ok(seen['module:paniers']?.split >= 1, 'Paniers : le bloc à panneaux (.pn-bd) est un cadre de la page');
+        assert.deepStrictEqual(bad, []);
+    });
+    /* ── 2 ter. « Espace dedans » sur « Par défaut » : le curseur et la case montrent l'espace vraiment dessiné (jamais 0 sur une carte
+     *    dont le texte collerait au trait) ; toucher le curseur sans le bouger ne change rien ; 0 réglé exprès reste 0 ; « Par défaut » revient ── */
+    const padCase = sel => p.evaluate(async sel => {
+        const cp = window.LCNDA_EXT.cadresPages, K = window.LCNDA_EXT.cadres, w = document.getElementById('workspace');
+        const tick = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        cp.markFrames(w, true);
+        const el = [...w.querySelectorAll(sel || '[data-cadre-fr]')].find(x => x.getClientRects().length && !x.closest('.page-header, dialog') && cp.targetOf(x)); if (!el) return null;
+        const pad = () => { const cs = getComputedStyle(el); return ['Top', 'Right', 'Bottom', 'Left'].map(s => Math.round(parseFloat(cs['padding' + s]) || 0)); };
+        const gap = () => { const r = el.getBoundingClientRect(), rg = document.createRange(), tw = document.createTreeWalker(el, 4); let n;
+            while ((n = tw.nextNode())) { if (!n.textContent.trim() || n.parentElement?.closest('.cadre-btn, [data-cadre-block]')) continue; rg.selectNodeContents(n); const q = rg.getBoundingClientRect(); if (q.width) return Math.round(Math.min(q.left - r.left - el.clientLeft, q.top - r.top - el.clientTop)); } return null; };
+        cp.editItem(el, el, 'here'); await tick();
+        const pop = document.querySelector('.cadre-pop'), q = s => pop.querySelector(s);
+        q('[data-cadre-set="bc"][data-v="rouge"]').click(); await tick(); await tick();
+        const out = {desc: `${el.tagName.toLowerCase()}.${[...el.classList].filter(c => !/^(has-|cadre-)/.test(c)).slice(0, 2).join('.')}`, auto: el.classList.contains('cadre-pad-auto')};
+        out.def = {range: Number(q('[data-cadre-range="pd"]').value), ph: q('[data-cadre-num="pd"]').placeholder, num: q('[data-cadre-num="pd"]').value, pad: pad(), gap: gap(), on: q('.cadre-def[data-cadre-set="pd"]').classList.contains('is-on')};
+        const r = q('[data-cadre-range="pd"]'); r.value = r.value; r.dispatchEvent(new Event('input', {bubbles: true})); r.dispatchEvent(new Event('change', {bubbles: true})); await tick();
+        out.touched = pad();
+        const n = q('[data-cadre-num="pd"]'); n.value = '0'; n.dispatchEvent(new Event('input', {bubbles: true})); n.dispatchEvent(new Event('change', {bubbles: true})); await tick();
+        out.zero = pad();
+        q('.cadre-def[data-cadre-set="pd"]').click(); await tick(); await tick();
+        out.back = {pad: pad(), range: Number(q('[data-cadre-range="pd"]').value)};
+        q('[data-cadre-reset]')?.click(); K.close?.(); localStorage.removeItem('genealogie-cadres-pages'); cp.paint();
+        return out;
+    }, sel);
+    if (want('espace')) await t('« Espace dedans » sur « Par défaut » : le curseur montre l’espace dessiné (≥ 6 px sur les cartes Trésors), 0 réglé exprès reste possible', async () => {
+        const bad = [], seen = [];
+        for (const [tg, sel] of [['module:tresors', '#workspace .h-tr-card'], ['module:dashboard'], ['module:donnees'], ['list:places'], ['module:listes']]) {
+            for (let k = 0; ; k++) {
+                try {
+                    if (!p || p.isClosed()) await prepare();
+                    await closeAll(); await Promise.race([openT(tg), sleep(8000)]); await sleep(1000);
+                    if (sel) await p.waitForSelector(sel, {timeout: 20000});
+                    const r = await padCase(sel); await closeAll();
+                    if (!r) { if (sel) bad.push(`${tg} : pas de carte`); break; }
+                    const min = Math.min(...r.def.pad); seen.push(`${tg} ${r.desc} : ${r.def.range} px${r.auto ? ' (ajouté tout seul)' : ''}`);
+                    if (!r.def.on) bad.push(`${tg} ${r.desc} : « Par défaut » pas allumé`);
+                    if (r.def.range !== min || r.def.ph !== String(min) || r.def.num !== '') bad.push(`${tg} ${r.desc} : le curseur montre ${r.def.range} (case « ${r.def.num || r.def.ph} ») au lieu de ${min} px dessinés`);
+                    if (sel && min < 6) bad.push(`${tg} ${r.desc} : espace dedans par défaut ${min} px (< 6)`);
+                    if (r.auto && min < 6) bad.push(`${tg} ${r.desc} : espace ajouté tout seul ${min} px (< 6)`);
+                    if (r.def.gap !== null && (r.def.gap < 3 && (r.auto || sel))) bad.push(`${tg} ${r.desc} : le texte colle au trait (${r.def.gap} px)`);
+                    if (JSON.stringify(r.touched) !== JSON.stringify([min, min, min, min]) && min === Math.max(...r.def.pad)) bad.push(`${tg} ${r.desc} : curseur touché sans bouger → ${r.touched}`);
+                    if (Math.min(...r.touched) < min) bad.push(`${tg} ${r.desc} : curseur touché sans bouger → ${r.touched} (moins que ${min})`);
+                    if (r.zero.some(v => v !== 0)) bad.push(`${tg} ${r.desc} : 0 réglé exprès → ${r.zero}`);
+                    if (JSON.stringify(r.back.pad) !== JSON.stringify(r.def.pad) || r.back.range !== min) bad.push(`${tg} ${r.desc} : « Par défaut » ne revient pas (${r.back.pad}, curseur ${r.back.range})`);
+                    break;
+                } catch (e) { if (dead(e) && k < 3) { await prepare(); continue; } throw e; }
+            }
+        }
+        console.log('  ' + seen.join(' ; '));
+        assert.ok(seen.length >= 3, 'au moins 3 pages mesurées');
         assert.deepStrictEqual(bad, []);
     });
     /* ── 3. toutes les pages qui ont « 🖼 Cadres… » ── */
