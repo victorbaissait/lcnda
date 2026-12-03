@@ -113,7 +113,7 @@
         const kind = pg.kinds.find(x => x[0] === k) || pg.kinds[0]; if (!kind) return null;
         const before = read();
         return K.editor(anchor, (before[pg.id] || {})[kind[0]] || {}, saver(pg, kind[0]), {
-            title: T(kind[1]), head: kind[0] === 'person' || kind[0] === 'blocks', preview: () => els(pg.root, kind[2]),
+            title: T(kind[1]), head: kind[0] === 'person' || kind[0] === 'blocks', preview: () => els(pg.root, kind[2]).filter(el => { const key = itemKey(el); return !(key && read()[pg.id]?.[ikey(kind[0], key)]); }), // (une carte qui a son propre cadre le garde)
             onClose: (st, changed) => { if (changed) undo(T('Cadres de la page changés'), before); }});
     }
     /** 🖼 le cadre d'une seule carte (par-dessus celui de la page) */
@@ -161,17 +161,19 @@
     /* ── 🖼 dans le ⋯ d'une carte : le menu de l'app (UI.menuAt) et le ⋯ d'une vignette (details.ui-card-more) ── */
     const cardOf = anchor => { if (!(anchor instanceof Element) || ro()) return null; const pg = current(); if (!pg) return null; const sel = pg.kinds.map(x => x[2]).join(', '); const el = sel ? anchor.closest(sel) : null; return el && itemKey(el) && ws()?.contains(el) ? el : null; };
     const augment = (el, items, anchor) => (el && Array.isArray(items) ? [...items, '-', {icon: '🖼', label: T('Cadre de cette carte…'), run: () => editItem(el, anchor instanceof Element ? anchor : el)}, ...(hasOwn(el) ? [{icon: '↺', label: T('Comme les autres'), help: T('Retirer le cadre propre à cette carte'), run: () => dropItem(el)}] : [])] : items);
+    let lastCtx = null; // le dernier clic droit (un menu ouvert à l'endroit de la souris ne dit pas d'où il vient)
+    document.addEventListener('contextmenu', e => { lastCtx = {el: e.target, t: Date.now()}; }, true);
     /** le menu de l'app sous un ⋯ (UI.menuAt) et au clic droit (UI.contextMenu) : on ajoute 🖼 quand il vient d'une carte de la page */
     const wrapMenu = () => {
         const UI = window.LCNDA_UI; if (!UI) return;
         if (UI.menuAt && !UI.menuAt.__cadres) {
             const orig = UI.menuAt;
-            UI.menuAt = function (anchor, items, opts) { try { if (!opts?.__cadresDone) items = augment(cardOf(anchor), items, anchor); } catch (e) { console.error(e); } return orig.call(this, anchor, items, opts); };
+            UI.menuAt = function (anchor, items, opts) { try { const from = anchor instanceof Element ? anchor : lastCtx && Date.now() - lastCtx.t < 1000 ? lastCtx.el : null; items = augment(cardOf(from), items, from); } catch (e) { console.error(e); } return orig.call(this, anchor, items, opts); };
             UI.menuAt.__cadres = true;
         }
         if (UI.contextMenu && !UI.contextMenu.__cadres) {
             const orig = UI.contextMenu;
-            UI.contextMenu = function (e, items, o) { try { items = augment(cardOf(e?.target), items, e?.target); } catch (err) { console.error(err); } return orig.call(this, e, items, o); };
+            UI.contextMenu = function (e, items, o) { try { items = augment(cardOf(e?.target), items, e?.target); if (lastCtx) lastCtx.t = 0; } catch (err) { console.error(err); } return orig.call(this, e, items, o); };
             UI.contextMenu.__cadres = true;
         }
     };
