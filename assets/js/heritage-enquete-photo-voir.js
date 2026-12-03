@@ -197,12 +197,12 @@
         {k: 'capote', l: 'Capote', w: 'capote cabriolet decapotable convertible landaulet soft_top hood$ *verdeck kabrio capota descapotable decappottabile cappotta kabriolet'},
         {k: 'aigle', l: 'Aigle', w: 'aigle eagle *adler aguila aquila aquile aguia orzel orla$ arend$ adelaar'},
         {k: 'epees', l: 'Épées, sabres', w: 'epee sabre sword *schwert *sabel degen espada sable$ spada spade$ sciabol miecz szabl zwaard sabel'},
-        {k: 'lion', l: 'Lion', w: 'lion lowe$ lowen *lowen leon$ leones leone leoni leao leoes lew$ lwy$ lwa$ lwem leeuw'},
+        {k: 'lion', l: 'Lion, léopard', w: 'lion leopard lowe$ lowen *lowen leon$ leones leone leoni leao leoes lew$ lwy$ lwa$ lwem leeuw'},
         {k: 'lys', l: 'Fleur de lys', w: 'fleur_de_lys fleur_de_lis fleurs_de_lys fleurs_de_lis fleurdelis lily lilies *lilie lirio giglio gigli lelie lelies lilia lilie'},
         {k: 'chevrons', l: 'Chevrons (grades)', n: true, w: 'chevron *winkel$ szewron gallone'},
         {k: 'boutons', l: 'Boutons (de veste)', w: 'bouton button *knopf *knopfe boton botones bottone bottoni botao botoes guzik knoop knopen'},
         {k: 'plumet', l: 'Plumet, plume', w: 'plumet plume feather *feder federbusch pluma penacho piuma pennacchio pena$ penas$ pluim veer$ pioro'},
-        {k: 'ruban', l: 'Ruban', w: 'ruban ribbon *band$ bandchen cinta nastro fita wstazk lint$ linten'},
+        {k: 'ruban', l: 'Ruban de médaille', w: 'ruban ribbon *band$ bandchen cinta nastro fita wstazk lint$ linten'},
     ];
     const FAM_DETAILS = {
         uniforms: ['bandes', 'chevrons', 'etoiles', 'boutons', 'epees', 'aigle', 'couronne', 'croix', 'feuilles', 'ancre', 'plumet'],

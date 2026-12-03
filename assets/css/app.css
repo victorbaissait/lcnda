@@ -1469,6 +1469,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .span-2 { grid-column: 1 / -1; }
 .modal-actions { display: flex; gap: 10px; align-items: center; padding: 15px 20px 20px; }
 .modal-actions .spacer { flex: 1; }
+/* le corps d’une fenêtre : la même marge que son en-tête et ses boutons (20 px sur les côtés), jamais collé aux bords ;
+   une fenêtre qui veut un corps plein bord le dit elle-même (.fe-dlg .modal-body { padding: 0 }) */
+:where(.modal) > .modal-body, :where(.modal) > form > .modal-body { padding: 16px 20px; }
+.modal-body > .person-history-list { padding: 0; }
 .person-history-modal { width: var(--modal-l); }
 .person-history-list { display: grid; gap: 10px; padding: 18px 20px; max-height: 62vh; overflow: auto; }
 .person-history-row { display: grid; grid-template-columns: 155px 1fr auto; gap: 14px; align-items: start; border: 2px solid var(--ink); box-shadow: var(--shadow-small); padding: 14px; background: #fff; }

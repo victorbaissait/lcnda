@@ -151,7 +151,8 @@ echo json_encode($I);`], {cwd: root, encoding: 'utf8', env});
             // (la naissance de Louis a été changée à l'essai précédent) : sa fiche redessinée après l'enregistrement
             await p.evaluate(i => { document.querySelectorAll(`[data-br-person="${i}"]`).forEach(b => { b.dataset.old = '1'; }); window.LCNDA_APP.openPersonById(i); }, ID.louis);
             await p.waitForFunction(i => document.querySelector(`[data-br-person="${i}"]:not([data-old])`), ID.louis, {timeout: 60000}); // fiche lourde (près de 70 blocs) : le temps qu'il faut
-            const host = (sel, re) => p.waitForFunction(([s, r]) => new RegExp(r).test(document.querySelector(s)?.innerText || ''), [sel, re], {timeout: 30000}).then(() => true, () => false);
+            // (la rivière, venue en partie d'Internet, n'est lue que quand son bloc arrive à l'écran : LCNDA_PERF.whenSeen) → on fait défiler jusqu'au bloc
+            const host = async (sel, re) => (await p.evaluate(s => document.querySelector(s.split(' ')[0])?.scrollIntoView({block: 'center'}), sel), p.waitForFunction(([s, r]) => new RegExp(r).test(document.querySelector(s)?.innerText || ''), [sel, re], {timeout: 30000}).then(() => true, () => false));
             const text = sel => p.evaluate(s => (document.querySelector(s)?.innerText || '(absent)').replace(/\s+/g, ' ').slice(0, 300), sel);
             const want = [
                 [`[data-br-person="${ID.louis}"]`, 'En 1790 à Paris'], // 🧭 boussole

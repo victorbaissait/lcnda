@@ -102,8 +102,10 @@
 
 /* ── ⚙ réglages ── */
 .dgo-settings { width: min(680px, calc(100vw - 32px)); }
-.dgo-setrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; padding: 10px 0; border-bottom: 1px dotted var(--line-color, #d6d6d6); }
-.dgo-setrow small { display: block; margin-top: 2px; font-size: 12px; }
+.dgo-setrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; padding: 12px 0; border-bottom: 1px dotted var(--line-color, #d6d6d6); }
+.dgo-setrow:first-child { padding-top: 4px; }
+.dgo-setrow:last-child { border-bottom: 0; padding-bottom: 4px; }
+.dgo-setrow small { display: block; margin-top: 4px; font-size: 12px; line-height: 1.4; }
 .dgo-setrow > div:last-child { min-width: 0; max-width: 100%; }
 .dgo-setrow .ui-select { max-width: 100%; }
 .dgo-reorder .dashboard-reorder-list { margin: 0; padding: 0; }

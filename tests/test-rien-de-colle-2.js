@@ -117,12 +117,18 @@ const closeAll = async p => { await p.keyboard.press('Escape').catch(() => {}); 
 module.exports = {detect2};
 
 if (require.main === module) (async () => {
-    let fails = 0; const report = [];
-    const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } catch (e) { fails++; console.log('✗ ' + name + '\n  ' + String(e && e.message || e).split('\n').slice(0, 40).join('\n  ')); } };
-    const {base, browser, stop} = await start();
+    let fails = 0;
+    const log = (...l) => { if (process.env.GLUE_REPORT && l.length) require('fs').appendFileSync(process.env.GLUE_REPORT, l.join('\n') + '\n'); };
+    // un autre essai peut fermer le navigateur en cours de route : on en relance un et on refait l'essai une fois
+    const closed = e => /has been closed|Target closed|browser has disconnected/i.test(String(e && e.message || e));
+    let onClosed = async () => {};
+    const t = async (name, fn) => { for (let k = 0; k < 2; k++) { try { await fn(); console.log('✓ ' + name); return; } catch (e) { if (k === 0 && closed(e) && onClosed) { await onClosed(); continue; } fails++; console.log('✗ ' + name + '\n  ' + String(e && e.message || e).split('\n').slice(0, 80).join('\n  ')); return; } } };
+    const S = await start(); const {base, stop} = S; let browser = S.browser;
+    const PW = (() => { try { return require('playwright'); } catch (_) { return require('/opt/node22/lib/node_modules/playwright'); } })();
+    const fresh = async opts => { for (let k = 0; ; k++) { try { if (!browser.isConnected()) browser = await PW.chromium.launch(); return await newPage(browser, base, opts); } catch (e) { if (k >= 3) throw e; await browser.close().catch(() => {}); browser = await PW.chromium.launch(); } } };
     try {
         await t('le détecteur voit le contenu collé au bord d’une fenêtre derrière une rangée à trait pointillé, et deux boutons collés (témoin)', async () => {
-            const p = await newPage(browser, base);
+            const p = await fresh({});
             const found = await p.evaluate(src => {
                 const d = document.createElement('dialog'); d.className = 'modal'; d.id = 'glue2-temoin';
                 d.innerHTML = '<div class="modal-body" style="padding:0"><div style="border-bottom:1px dotted #999;padding:10px 0;display:flex;justify-content:space-between"><b>Vue de départ</b><select><option>Vignettes</option></select></div><p style="padding:0 20px"><button type="button" class="button">Un</button><button type="button" class="button" style="margin-left:1px">Deux</button></p></div>';
@@ -135,7 +141,8 @@ if (require.main === module) (async () => {
         });
         const only = process.env.GLUE_ONLY ? process.env.GLUE_ONLY.split(',') : null;
         for (const [w, dark] of [[1440, false], [390, false], [390, true]]) {
-            const p = await newPage(browser, base, {width: w, dark});
+            let p = await fresh({width: w, dark});
+            onClosed = async () => { p = await fresh({width: w, dark}); };
             const mods = await p.evaluate(() => [...new Set([...document.querySelectorAll('.nav-item[data-module]')].map(b => b.dataset.module))]);
             for (const m of mods) {
                 if (only && !only.includes(m)) continue;
@@ -143,7 +150,7 @@ if (require.main === module) (async () => {
                 await t(`onglet ${m} — ${tag} : rien de collé dans les cartes, boutons espacés`, async () => {
                     await closeAll(p); await p.evaluate(m => window.LCNDA_APP.setModule(m), m); await settle(p); await nextFrame(p);
                     const found = await scan2(p, '#workspace');
-                    report.push(...found.map(f => `[${m} ${tag}] ${fmt(f)}`));
+                    log(...found.map(f => `[${m} ${tag}] ${fmt(f)}`));
                     assert.deepStrictEqual(found.map(fmt), []);
                 });
                 // les fenêtres ouvertes depuis l'onglet : ⚙ réglages, personnaliser, réordonner
@@ -159,17 +166,16 @@ if (require.main === module) (async () => {
                         const after = await p.evaluate(() => window.LCNDA_APP.state.module);
                         const sel = await p.evaluate(() => (document.querySelector('dialog[open]') ? 'dialog[open]' : document.querySelector('.ui-menu, [role=menu]') ? '.ui-menu, [role=menu]' : ''));
                         const found = sel ? await scan2(p, sel) : after !== before ? [] : await scan2(p, '#workspace');
-                        report.push(...found.map(f => `[${m} › ${d.label} ${tag}] ${fmt(f)}`));
+                        log(...found.map(f => `[${m} › ${d.label} ${tag}] ${fmt(f)}`));
                         await closeAll(p);
                         if (after !== before) { await p.evaluate(m => window.LCNDA_APP.setModule(m), m); await settle(p); }
                         assert.deepStrictEqual(found.map(fmt), []);
                     });
                 }
             }
-            await p.context().close();
+            await p.context().close().catch(() => {});
         }
-    } finally { await stop(); }
-    if (process.env.GLUE_REPORT) require('fs').writeFileSync(process.env.GLUE_REPORT, report.join('\n'));
+    } finally { if (browser !== S.browser) await browser.close().catch(() => {}); await stop(); }
     console.log(fails ? `\n${fails} échec(s)` : '\nTout est bon.');
     process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
