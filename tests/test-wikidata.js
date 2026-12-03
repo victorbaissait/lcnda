@@ -91,6 +91,7 @@ echo json_encode($ids);`], {cwd: root, encoding: 'utf8', env});
             await route.fulfill({response: r, body: html});
         });
         const p = await ctx.newPage();
+        await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
         p.on('pageerror', e => errs.push(e.message));
         await p.goto(base); await p.waitForFunction(() => window.LCNDA_EXT?.wikidataAutour && window.LCNDA_APP?.state?.csrf, null, {timeout: 30000});
         const open = id => p.evaluate(x => { const A = window.LCNDA_APP; A.state.currentPersonId = x; A.setModule('personnes'); }, id);

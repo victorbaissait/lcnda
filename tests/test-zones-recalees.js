@@ -147,6 +147,7 @@ echo json_encode(['ok' => 1]);`, {B1: BODY, D1: JSON.stringify({zones: OLD_ZONES
         });
 
         await t('4a. la cause : un texte qui commence par une ligne vide garde son saut de ligne ; zones justes, rien de recalé', async () => {
+            await p.waitForFunction(() => ![...document.querySelectorAll('.ui-toast')].some(x => /recalées/.test(x.textContent)), null, {timeout: 30000}); // le message de l’étape 3 parti : celui qu’on cherche ici serait celui de cette ouverture-ci
             await openTx(2);
             const s = await st();
             assert.equal(s.body, NL_BODY, 'le saut de ligne du début est gardé');

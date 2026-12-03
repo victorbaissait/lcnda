@@ -596,9 +596,9 @@ echo json_encode(array_keys($acts));`).stdout);
             const unlockUi = async p => {
                 advance(61);
                 await p.fill('#glock-pw', PW); await p.click('[data-glock-open]');
-                await p.waitForSelector('#workspace', { timeout: 20000 }); await p.waitForTimeout(1500);
+                await p.waitForSelector('#workspace', { timeout: 20000 }); await p.waitForFunction(() => document.readyState === 'complete' && window.LCNDA_APP?.state?.csrf && window.LCNDA_APPARENCE, null, { timeout: 60000 }); await p.waitForTimeout(1500); // la page rechargée : tous ses scripts lus (pas seulement #workspace)
             };
-            const settings = async (p, tab) => { await p.evaluate(tb => { window.LCNDA_APP.state.maintenanceTab = tb; window.LCNDA_APP.setModule('maintenance'); }, tab); await p.waitForTimeout(1200); };
+            const settings = async (p, tab) => { await p.evaluate(tb => { window.LCNDA_APP.state.maintenanceTab = tb; window.LCNDA_APP.setModule('maintenance'); }, tab); await p.waitForFunction(() => document.querySelector('#workspace') && !document.querySelector('#workspace .loading-screen'), null, { timeout: 30000 }); await p.waitForTimeout(1200); };
             await t('navigateur : l’écran de verrou (1440, 390, sombre) — rien de la base, nom piégé jamais exécuté, mauvais mot de passe freiné', async () => {
                 for (const [w, h, dark, tag] of [[1440, 900, false, '1440'], [390, 844, false, '390'], [1440, 900, true, 'sombre']]) {
                     const ctx = await ctxOf(w, h, dark); const p = await ctx.newPage();
