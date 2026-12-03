@@ -212,6 +212,8 @@
         bindSection(box, api, () => dg.close?.());
         const ctx = {api, period: guidePeriod(key)}; box._epdCtx = ctx;
         fillSection(box);
+        // une galerie installée : ses images remplacent la courte liste d'exemples du haut (quelques lignes à côté de centaines d'images n'apprennent rien)
+        statusNow().then(st => { if (!dg.isConnected || !fams.some(k => famOf(k).shipped || packsState(k, st).some(p => p.on))) return; const l = dg.querySelector('.ep-guide'); if (l) { l.hidden = true; l.dataset.epdHidden = '1'; } }).catch(() => {});
         // la vignette de chaque fait sûr ; un clic l'agrandit (la galerie, sur cette image)
         matchItems(key, dg, ctx).catch(() => {});
         dg.addEventListener('click', e => { const m = e.target.closest('.epd-match'); if (!m?._m) return; e.stopPropagation(); const f = m._m[0];

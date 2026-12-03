@@ -96,7 +96,7 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
         out.map = await p.evaluate(() => { const X = window.LCNDA_EXT.enquetePhotoAides, D = window.LCNDA_EXT.enquetePhotoDonnees, Gl = window.LCNDA_EXT.enquetePhotoGalleries;
             return { guides: Object.keys(X.GUIDES), fams: D.GUIDE_FAMS, keys: Gl.KEYS, famGuide: Object.fromEntries(Gl.KEYS.map(k => [k, Gl.FAMILIES[k].guide || ''])) }; });
         const readGuide = () => p.evaluate(() => { const d = [...document.querySelectorAll('dialog[open]')].pop(), sec = d.querySelector('section.epd');
-            return { facts: d.querySelectorAll('.ep-guide > li').length, factsBefore: !!sec && !!d.querySelector('.ep-guide') && !!(d.querySelector('.ep-guide').compareDocumentPosition(sec) & Node.DOCUMENT_POSITION_FOLLOWING), h: sec?.querySelector('.epd-h')?.textContent || '',
+            return { listHidden: !!d.querySelector('.ep-guide[hidden]') && getComputedStyle(d.querySelector('.ep-guide')).display === 'none', facts: d.querySelectorAll('.ep-guide > li').length, factsBefore: !!sec && !!d.querySelector('.ep-guide') && !!(d.querySelector('.ep-guide').compareDocumentPosition(sec) & Node.DOCUMENT_POSITION_FOLLOWING), h: sec?.querySelector('.epd-h')?.textContent || '',
                 rows: [...(sec?.querySelectorAll('[data-epd-src]') || [])].map(li => ({ id: li.dataset.epdSrc, on: li.classList.contains('is-on'), text: li.textContent.replace(/\s+/g, ' ').trim(),
                     open: li.querySelector('[data-epd-open]')?.dataset.epdOpen || '', pack: li.querySelector('[data-epd-open]')?.dataset.epdPack ?? null, install: li.querySelector('[data-gp-install]')?.dataset.gpInstall || '',
                     installText: li.querySelector('[data-gp-install]')?.textContent || '',
@@ -296,6 +296,7 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
             });
             t('🚲 Véhicules : les 3 packs — route et automobiles installés (2 images chacun), trains-avions-bateaux à installer (« 7 977 images, ≈ 44 Mo »)', () => {
                 const v = out.guides.vehicules; assert.equal(v.facts, 7);
+                assert.ok(v.listHidden && out.guides.uniformes.listHidden, 'une galerie installée : la courte liste d’exemples du haut disparaît (ses images la remplacent)');
                 assert.deepEqual(v.rows.map(r => r.id), ['tv-vehicles', 'tv-vehicles_cars', 'tv-vehicles_other']);
                 const [a, b, c] = v.rows;
                 assert.ok(a.on && a.open === 'vehicles' && a.pack === 'tv-vehicles' && /2images/.test(n(a.text)), JSON.stringify(a));

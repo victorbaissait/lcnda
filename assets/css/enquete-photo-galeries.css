@@ -26,6 +26,8 @@
 .epg-detail { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 12px; padding: 10px; border: 1px solid var(--line-color, #d6d6d6); border-radius: 8px; background: var(--card-bg, #fff); min-width: 0; }
 .epg-big { display: grid; place-items: center; background: #f3f3f3; border-radius: 6px; min-height: 120px; padding: 6px; }
 .epg-big img { max-width: 100%; max-height: 240px; object-fit: contain; }
+.epg-detail:has(.epg-big.is-zoom) { grid-template-columns: minmax(0, 1fr); } /* la grande image de Commons : toute la largeur, les infos dessous */
+.epg-big.is-zoom img { width: auto; max-height: 70vh; }
 .epg-info { min-width: 0; }
 .epg-info h3 { margin: 0 0 4px; font-size: 16px; overflow-wrap: anywhere; }
 .epg-attr { overflow-wrap: anywhere; }

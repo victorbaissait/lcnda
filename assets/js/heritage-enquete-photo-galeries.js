@@ -43,6 +43,8 @@
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const toast = (m, k) => A().toast?.(m, k);
+    /** la grande image d'une vignette de Commons (page « File:… ») ; rien en consultation */
+    const bigUrl = r => { if (kiosk()) return ''; const m = /^https:\/\/commons\.wikimedia\.org\/wiki\/File:(.+)$/.exec(String(r?.page || '')); if (!m) return ''; let f = m[1]; try { f = decodeURIComponent(f); } catch (_) {} return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f.replace(/ /g, '_'))}?width=1280`; };
     const kiosk = () => document.body.classList.contains('is-kiosk') || !!window.LCNDA_GUEST;
     const link = (u, n) => (UI().extLink ? UI().extLink(u, n) : `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">↗ ${esc(n)}</a>`);
     const empty = (t, icon = '🖼') => (A().empty ? A().empty(t, {icon}) : `<p class="empty-line">${esc(t)}</p>`);
@@ -366,7 +368,7 @@
             box.innerHTML = `<div class="epg-big"><img src="${esc(r.src)}" alt="${esc(r.name)}" style="${imgStyle(st.mode)}" data-epg-bigimg></div>
                 <div class="epg-info"><h3>${esc(r.name)}</h3>${p ? `<span class="ui-badge is-date">${esc(fam.useTo ? T('en usage {p}', {p}) : p)}</span>` : ''}${r.place ? `<p class="muted">${esc(r.place)}</p>` : ''}${r.desc ? `<p><small>${esc(r.desc)}</small></p>` : ''}
                     <p class="epg-attr"><small>${esc(T('Image : {a} · licence {l}', {a: r.author || T('auteur inconnu'), l: r.lic || '?'}))}</small><br>${link(r.page, r.id.startsWith('fi-') ? 'flag-icons' : 'Wikimedia Commons')}${r.q ? ' ' + link(`https://www.wikidata.org/wiki/${r.q}`, 'Wikidata') : ''}${r.licurl ? ' ' + link(r.licurl, T('la licence')) : ''}</p>
-                    <div class="epg-act">${r.nv > 1 ? `<button type="button" class="button small secondary" data-epg-vers>🕘 ${esc(T('Toutes les versions ({n})', {n: r.nv}))}</button>` : ''}<button type="button" class="button small secondary" data-epg-cmp>⚖ ${esc(T('Comparer avec la photo'))}</button>${ro ? '' : `<button type="button" class="button small" data-epg-clue>＋ ${esc(T('Indice'))}</button>`}</div>
+                    <div class="epg-act">${bigUrl(r) ? `<button type="button" class="button small secondary" data-epg-zoom title="${esc(T('Les images téléchargées sont de petites vignettes : celle-ci vient en grand de Wikimedia Commons (seul son nom de fichier est envoyé).'))}">🔍 ${esc(T('Voir en grand'))}</button>` : ''}${r.nv > 1 ? `<button type="button" class="button small secondary" data-epg-vers>🕘 ${esc(T('Toutes les versions ({n})', {n: r.nv}))}</button>` : ''}<button type="button" class="button small secondary" data-epg-cmp>⚖ ${esc(T('Comparer avec la photo'))}</button>${ro ? '' : `<button type="button" class="button small" data-epg-clue>＋ ${esc(T('Indice'))}</button>`}</div>
                     <div class="epg-cmp" data-epg-cmpbox hidden></div></div>`;
         }
         const redrawAll = () => { drawPack(); drawFilters(); drawGrid(); drawDetail(); };
@@ -420,6 +422,11 @@
             if (t.closest('[data-epg-only]')) { st.pack = ''; st.n = FIRST; drawFilters(); drawGrid(); return; }
             if (t.closest('[data-epg-more-btn]')) { st.n += FIRST * 2; drawGrid(); return; }
             if (t.closest('[data-epg-vers]')) { if (st.pick?.vkey) openVersions(st.pick.vkey, {api, mode: st.mode, close: () => dg.close()}); return; }
+            if (t.closest('[data-epg-zoom]')) { const u = bigUrl(st.pick), im = $('[data-epg-bigimg]'), b = t.closest('[data-epg-zoom]'); if (!u || !im) return; // la grande image de Commons, à la demande
+                b.disabled = true; b.textContent = T('Chargement…'); const big = new Image();
+                big.onload = () => { im.src = u; im.closest('.epg-big')?.classList.add('is-zoom'); b.remove(); };
+                big.onerror = () => { b.disabled = false; b.textContent = '🔍 ' + T('Voir en grand'); UI()?.toast?.(T('La grande image n’a pas pu venir de Wikimedia Commons (pas d’Internet ?).'), 'error'); };
+                big.src = u; return; }
             if (t.closest('[data-epg-cmp]')) { compare(); return; }
             if (t.closest('[data-epg-clue]')) { clue(); return; }
             if (t.closest('[data-epg-guide]')) { dg.close(); ext.enquetePhotoAides?.guide?.(fam.guide, api); return; }
