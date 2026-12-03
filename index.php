@@ -1406,7 +1406,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-calendar-more.js?v=7" defer></script>
 <script src="assets/js/heritage-lecture-autrefois.js?v=10" defer></script>
 <script src="assets/js/heritage-links.js?v=30" defer></script>
-<script src="assets/js/heritage-more.js?v=428" defer></script>
+<script src="assets/js/heritage-more.js?v=429" defer></script>
 <script src="assets/js/heritage-organiser-nouveau.js?v=1" defer></script>
 <script src="assets/js/heritage-controle.js?v=15" defer></script>
 <script src="assets/js/heritage-commune-histoire.js?v=2" defer></script>
@@ -1484,7 +1484,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-tresors-decouvrir.js?v=7" defer></script>
 <script src="assets/js/heritage-tresors-jeux.js?v=11" defer></script>
 <script src="assets/js/heritage-tresors-creer.js?v=5" defer></script>
-<script src="assets/js/heritage-tresors-lieux.js?v=7" defer></script>
+<script src="assets/js/heritage-tresors-lieux.js?v=8" defer></script>
 <script src="assets/js/heritage-tresors-outils.js?v=4" defer></script>
 <script src="assets/js/heritage-tresors-ciel.js?v=8" defer></script>
 <script src="assets/js/heritage-tresors-merveilles.js?v=9" defer></script>

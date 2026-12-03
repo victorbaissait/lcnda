@@ -95,6 +95,9 @@ module.exports = async (t, {page, open, body, pick: exportPick}, assert) => {
     });
     await t('🪟 hier / aujourd’hui : les tuiles Cassini et d’aujourd’hui, le rideau glisse', async () => {
         await open('hier-aujourdhui'); const n = await page.$$eval('[data-cu-then] img', l => l.filter(i => /CASSINI/.test(i.src)).length); assert.ok(n > 0);
+        // le menu « Aujourd’hui » garde ses fonds (il portait le même nom que le calque : la carte s’écrivait dedans) et le calque d’aujourd’hui a ses tuiles
+        assert.ok(await page.$eval('select[data-cu-nowbg]', s => s.options.length) > 3, 'menu Aujourd’hui vide');
+        assert.ok(await page.$$eval('div[data-cu-now] img', l => l.length) > 0, 'carte d’aujourd’hui vide');
         const box = await page.$('[data-cu]'), r = await box.boundingBox(); await page.mouse.click(r.x + r.width * 0.25, r.y + r.height / 2);
         assert.match(await page.$eval('[data-cu-then]', e => e.style.clipPath), /inset\(0(px)? 7[45]/);
     });
