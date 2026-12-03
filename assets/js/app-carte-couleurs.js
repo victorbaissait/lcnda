@@ -6,6 +6,8 @@
  * (la carte se dessine tout de suite, sans attendre le chargement de la bibliothèque) ; ou être une forme à soi : 'perso:<id>'
  * (« Nouvelle forme d'avatar » : genealogie-avatar-shapes, id shp_… ; « Mes formes » des tableaux et du dessin : genealogie-board-prefs, id my_…),
  * relue à chaque dessin dans son propre stockage : supprimée, la sorte revient au losange. Tous les tracés passent la liste blanche D_RX.
+ * 🔤 Taille du texte (le nombre des points et des regroupements, le symbole de la carte d'une fiche) : tsize (toutes les sortes, %), tsizes {sorte: %},
+ * tcsize (regroupements), tmode 'fixed' (sinon le texte suit la taille de sa forme), tunit 'px' (champ en px) ; jamais sous TXT_MIN px (lisible).
  * Aussi require() dans Node (tests/test-carte-couleurs.js) pour les calculs (contraste, palettes).
  */
 (function (root, factory) {
@@ -98,8 +100,11 @@
         });
         const sizes = {}; KEYS.forEach(k => { const n = pct(v.sizes?.[k]); if (n) sizes[k] = n; });
         const size = pct(v.size) || 100, csize = pct(v.csize);
+        const tsizes = {}; KEYS.forEach(k => { const n = pct(v.tsizes?.[k]); if (n) tsizes[k] = n; });
+        const tsize = pct(v.tsize) || 100, tcsize = pct(v.tcsize);
         return {colors, shapes: !!v.shapes, shape, preset: PRESETS.some(p => p[0] === v.preset) ? v.preset : '', ...(Object.keys(lib).length ? {lib} : {}),
-            ...(size !== 100 ? {size} : {}), ...(Object.keys(sizes).length ? {sizes} : {}), ...(csize ? {csize} : {}), ...(v.unit === 'px' ? {unit: 'px'} : {})};
+            ...(size !== 100 ? {size} : {}), ...(Object.keys(sizes).length ? {sizes} : {}), ...(csize ? {csize} : {}), ...(v.unit === 'px' ? {unit: 'px'} : {}),
+            ...(tsize !== 100 ? {tsize} : {}), ...(Object.keys(tsizes).length ? {tsizes} : {}), ...(tcsize ? {tcsize} : {}), ...(v.tmode === 'fixed' ? {tmode: 'fixed'} : {}), ...(v.tunit === 'px' ? {tunit: 'px'} : {})};
     }
     /** les formes à soi : celles des avatars (« Nouvelle forme d'avatar ») puis « Mes formes » des tableaux et du dessin — [{id: 'perso:…', name, g}] */
     function persoList() {
@@ -155,11 +160,27 @@
         if (!silent) refresh({live});
         return c;
     }
-    const isDefault = c => !c.shapes && !c.size && !c.sizes && !c.csize && c.unit !== 'px' && KEYS.every(k => c.colors[k] === DEFAULT[k] && c.shape[k] === DEFAULT_SHAPE[k]);
+    const isDefault = c => !c.shapes && !c.size && !c.sizes && !c.csize && c.unit !== 'px' && !c.tsize && !c.tsizes && !c.tcsize && !c.tmode && !c.tunit && KEYS.every(k => c.colors[k] === DEFAULT[k] && c.shape[k] === DEFAULT_SHAPE[k]);
     /** l'échelle d'un point de cette sorte (1 = taille de départ) ; count : un point avec un nombre ne descend pas sous 80 % (nombre lisible) */
     function sizeK(k, count = false) { const c = read(), f = (c.sizes?.[k] || c.size || 100) / 100; return count ? Math.max(0.8, f) : f; }
     /** l'échelle des ronds avec un nombre (regroupements) : leur réglage, sinon celui des formes ; jamais sous 80 % */
     function clusterK() { const c = read(); return Math.max(0.8, (c.csize || c.size || 100) / 100); }
+    /* ───── 🔤 taille du texte ───── */
+    const TXT_MIN = 9, TXT_BASE = 12; // jamais sous 9 px (lisible) ; en px, 100 % = 12 px
+    /** le facteur réglé du texte (1 = taille de départ) : d'une sorte, ou des regroupements (cluster) */
+    function textK(k, cluster = false) { const c = read(); return ((cluster ? c.tcsize || c.tsize : c.tsizes?.[k] || c.tsize) || 100) / 100; }
+    const textFixed = () => read().tmode === 'fixed';
+    /** la taille VUE du texte d'un point (en px) : base = sa taille de départ ; shapeK = l'échelle de sa forme (par défaut : celle du réglage)
+     *  « Suivre la taille de la forme » : base × réglage × forme ; « Taille fixe » : base × réglage ; jamais sous TXT_MIN */
+    function textPx(k, base = 11, {cluster = false, shapeK} = {}) {
+        const sk = Number.isFinite(shapeK) ? shapeK : cluster ? clusterK() : sizeK(k, true);
+        return Math.max(TXT_MIN, Math.round(base * textK(k, cluster) * (textFixed() ? 1 : sk) * 10) / 10);
+    }
+    /** la taille à écrire DANS un point déjà mis à l'échelle de sa forme (transform: scale) : 0 si rien ne change */
+    function textFs(k, base = 11, o = {}) {
+        const sk = Number.isFinite(o.shapeK) ? o.shapeK : o.cluster ? clusterK() : sizeK(k, true), fs = Math.round(textPx(k, base, {...o, shapeK: sk}) / sk * 100) / 100;
+        return Math.abs(fs - base) < 0.01 ? 0 : fs;
+    }
     const color = k => read().colors[k] || DEFAULT.events;
     const shapesOn = () => read().shapes;
     /** la forme d'un point seul : celle de sa sorte (formes cochées), sinon le losange */
@@ -216,10 +237,11 @@
             const k = g.dataset.kc, c = color(k); g.style.setProperty('--event-color', c); g.style.setProperty('--kind-text', textOn(c));
             g.querySelectorAll(':scope > .kc-pm-size, :scope > .kc-pm-shape, :scope > rect').forEach(x => x.remove());
             g.insertAdjacentHTML('afterbegin', pmShape(k));
+            const tx = g.querySelector(':scope > text'); if (tx) { const fs = pmText(k); tx.style.fontSize = fs ? fs + 'px' : ''; if (fs) tx.setAttribute('y', String(Math.round(fs * 0.36 * 10) / 10)); else tx.setAttribute('y', '5'); }
         });
         try { root.dispatchEvent(new root.CustomEvent(EVT, {detail: read()})); } catch (_) {}
         // pendant un essai de couleur, le réglage ne se redessine pas (sa fenêtre de couleur reste ouverte) : seuls l'aperçu et le code changent
-        if (live) document.querySelectorAll('[data-kc-panel] [data-kc-row]').forEach(r => { const k = r.dataset.kcRow, h = r.querySelector('.kc-hex'); r.querySelectorAll('.kc-prev path').forEach(p => p.setAttribute('fill', color(k))); if (h) h.textContent = color(k).toUpperCase(); });
+        if (live) { document.querySelectorAll('[data-kc-panel] [data-kc-row]').forEach(r => { const k = r.dataset.kcRow, h = r.querySelector('.kc-hex'); r.querySelectorAll('.kc-prev path').forEach(p => p.setAttribute('fill', color(k))); if (h) h.textContent = color(k).toUpperCase(); }); document.querySelectorAll('[data-kc-panel] [data-kc-tpv]').forEach(x => { x.innerHTML = tpvHtml(); }); }
         else document.querySelectorAll('[data-kc-panel]').forEach(drawPanel);
     }
     function personMapShape(k) {
@@ -232,8 +254,10 @@
     /** la carte d'une fiche (app.js) : les attributs d'un point, d'après les événements du lieu */
     function personMapPoint(events) {
         const k = groupKind(events), c = color(k);
-        return {key: k, color: c, text: textOn(c), shape: pmShape(k)};
+        return {key: k, color: c, text: textOn(c), shape: pmShape(k), fs: pmText(k)};
     }
+    /** 🔤 la taille du symbole d'un point de la carte d'une fiche (départ 14 px, sa forme à sizeK) : 0 = celle de départ */
+    function pmText(k) { const px = textPx(k, 14, {shapeK: sizeK(k)}); return Math.abs(px - 14) < 0.01 ? 0 : px; }
     /** le dessin d'un point de la carte d'une fiche : sa forme (ou le losange), à la taille réglée (le nombre garde la sienne) */
     function pmShape(k) {
         const inner = shapesOn() ? personMapShape(k) : '<rect x="-15" y="-15" width="30" height="30" transform="rotate(45)"/>', f = sizeK(k);
@@ -272,6 +296,21 @@
         commit(next, kind === 'cluster' ? T('Taille des regroupements changée.') : kind ? T('Taille des « {k} » changée.', {k: kindName(kind)}) : T('Taille des formes changée.'));
     }
     function setSizeUnit(u) { const cur = read(); write({...cur, unit: u === 'px' ? 'px' : ''}); }
+    /** 🔤 la taille du texte (en %) : de tous les points (kind vide), d'une sorte (null = comme les autres), des regroupements (kind 'cluster') */
+    function setTextSize(kind, v, {live = false} = {}) {
+        const cur = read(), n = v === null || v === '' ? 0 : pct(v);
+        let next;
+        if (!kind) next = {...cur, tsize: n || 100};
+        else if (kind === 'cluster') next = {...cur, tcsize: n || undefined};
+        else if (KEYS.includes(kind)) { const tsizes = {...(cur.tsizes || {})}; if (n) tsizes[kind] = n; else delete tsizes[kind]; next = {...cur, tsizes}; }
+        else return;
+        if (JSON.stringify(clean(next)) === JSON.stringify(cur)) return;
+        if (live) { write(next, {live: true}); return; }
+        commit(next, kind === 'cluster' ? T('Taille du texte des regroupements changée.') : kind ? T('Taille du texte des « {k} » changée.', {k: kindName(kind)}) : T('Taille du texte changée.'));
+    }
+    /** « Suivre la taille de la forme » ('') ou « Taille fixe » ('fixed') */
+    function setTextMode(m) { const cur = read(), v = m === 'fixed' ? 'fixed' : ''; if ((cur.tmode || '') === v) return; commit({...cur, tmode: v}, v ? T('Le texte garde une taille fixe.') : T('Le texte suit la taille de la forme.')); }
+    function setTextUnit(u) { const cur = read(); write({...cur, tunit: u === 'px' ? 'px' : ''}); }
     function setShapes(on) { const cur = read(); commit({...cur, shapes: !!on}, on ? T('Une forme par sorte sur la carte.') : T('Tous les lieux en losange sur la carte.')); }
     /** s : une des 9 formes, 'perso:<id>' (forme à soi qui existe), ou une forme de la bibliothèque ({k, n, d, s, eo} du sélecteur ; 'lib:<clé>' déjà gardée) */
     function setShape(k, s) {
@@ -355,7 +394,7 @@
     function panelHtml() {
         return `<section class="maintenance-panel kc-panel" data-kc-panel aria-labelledby="kc-title"></section>`;
     }
-    let splitOpen = false;
+    let splitOpen = false, tsplitOpen = false;
     /** « Taille des formes » : curseur + champ (en % ou en px), « Par défaut » ; une ligne par sorte (« Régler chaque sorte à part… ») ; les regroupements */
     function sizeHtml(c) {
         const px = c.unit === 'px', show = v => (px ? Math.round(BASE_PX * v / 100) : v);
@@ -375,6 +414,40 @@
             ${row('cluster', T('Ronds avec un nombre (regroupements)'), c.csize || 0, c.size || 100, 'Comme les formes')}
             <small class="muted">${esc(T('Sur la Carte (animation et superposition comprises), la carte d’une fiche, l’export et l’impression. Un nombre ne descend jamais sous 80 % pour rester lisible.'))}</small></div>`;
     }
+    /** 🔤 l'aperçu du texte : un regroupement « 37 » et un point « 4 » de chaque taille réglée, à leur vraie taille */
+    function tpvHtml() {
+        const c = read(), item = (k, cluster, n) => {
+            const sk = cluster ? clusterK() : sizeK(k, true), w = Math.round((cluster ? 34 : BASE_PX + 6) * sk), shp = cluster ? 'circle' : shapeOf(k), col = color(k);
+            const px = textPx(k, cluster ? 12 : 11, {cluster});
+            return `<span class="kc-tpv-it" style="width:${w}px;height:${w}px" title="${esc(cluster ? T('Ronds avec un nombre (regroupements)') : kindName(k))}">${shapeSvg(shp, col, {size: w, cls: 'kc-tpv-shape'})}<b style="font-size:${px}px;color:${textOn(col)}">${n}</b></span>`;
+        };
+        const kinds = c.tsizes ? KEYS.filter(k => c.tsizes[k]).slice(0, 3) : [];
+        return item('births', true, 37) + item('births', false, 4) + kinds.filter(k => k !== 'births').map(k => item(k, false, 2)).join('');
+    }
+    /** 🔤 « Taille du texte » : comme « Taille des formes », plus le choix « Suivre la taille de la forme » / « Taille fixe » */
+    function textHtml(c) {
+        const px = c.tunit === 'px', show = v => (px ? Math.round(TXT_BASE * v / 100) : v), fixed = c.tmode === 'fixed';
+        const row = (kind, label, val, def, defHelp) => {
+            const on = !!val, v = val || def;
+            return `<div class="kc-size-row${kind && kind !== 'cluster' ? ' is-kind' : ''}" data-kc-tsize-row="${kind}"><span class="kc-size-lab">${esc(label)}</span>
+                <button type="button" class="kc-size-def${on ? '' : ' is-on'}" data-kc-tsize-def="${kind}" aria-pressed="${!on}" title="${esc(T(defHelp))}">${esc(T('Par défaut'))}</button>
+                <input type="range" min="${SIZE_MIN}" max="${SIZE_MAX}" step="5" value="${v}" data-kc-tsize="${kind}" aria-label="${esc(T('Taille du texte'))} · ${esc(label)}" class="${on ? '' : 'is-default'}">
+                <input type="number" class="kc-size-num" min="${show(SIZE_MIN)}" max="${show(SIZE_MAX)}" step="1" value="${on ? show(v) : ''}" placeholder="${show(v)}" data-kc-tsize-num="${kind}" aria-label="${esc(T('Taille du texte'))} · ${esc(label)}"><small class="kc-size-u">${px ? 'px' : '%'}</small></div>`;
+        };
+        const split = tsplitOpen || !!c.tsizes;
+        return `<div class="kc-size kc-text" role="group" aria-label="${esc(T('Taille du texte'))}">
+            <div class="kc-size-head"><b>${esc(T('Taille du texte'))}</b><label class="kc-size-unit"><span class="muted">${esc(T('Unité'))}</span><select data-kc-tsize-unit aria-label="${esc(T('Unité'))} · ${esc(T('Taille du texte'))}"><option value=""${px ? '' : ' selected'}>%</option><option value="px"${px ? ' selected' : ''}>px</option></select></label></div>
+            <div class="kc-tmode" role="radiogroup" aria-label="${esc(T('Le texte dans les formes'))}">
+                <label class="kc-tmode-opt${fixed ? '' : ' is-on'}"><input type="radio" name="kc-tmode" value="" data-kc-tmode ${fixed ? '' : 'checked'}><span><b>${esc(T('Suivre la taille de la forme'))}</b><small class="muted">${esc(T('Le nombre grandit et rapetisse avec sa forme.'))}</small></span></label>
+                <label class="kc-tmode-opt${fixed ? ' is-on' : ''}"><input type="radio" name="kc-tmode" value="fixed" data-kc-tmode ${fixed ? 'checked' : ''}><span><b>${esc(T('Taille fixe'))}</b><small class="muted">${esc(T('Le nombre garde sa taille, quelle que soit la forme.'))}</small></span></label>
+            </div>
+            ${row('', T('Toutes les sortes'), c.tsize && c.tsize !== 100 ? c.tsize : 0, 100, fixed ? 'La taille de départ (100 % = 12 px)' : 'La taille de départ (100 %)')}
+            ${split ? `${KINDS.map(([k, name]) => row(k, T(name), c.tsizes?.[k] || 0, c.tsize || 100, 'Comme les autres sortes')).join('')}<button type="button" class="link-button kc-size-link" data-kc-tsize-split="off">${esc(T('Toutes les sortes pareilles'))}</button>`
+                : `<button type="button" class="link-button kc-size-link" data-kc-tsize-split="on">${esc(T('Régler chaque sorte à part…'))}</button>`}
+            ${row('cluster', T('Ronds avec un nombre (regroupements)'), c.tcsize || 0, c.tsize || 100, 'Comme les autres textes')}
+            <div class="kc-tpv" data-kc-tpv aria-hidden="true">${tpvHtml()}</div>
+            <small class="muted">${esc(T('Le nombre des points et des regroupements, et le symbole de la carte d’une fiche ; partout où vont ces couleurs. Jamais sous {n} px pour rester lisible.', {n: TXT_MIN}))}</small></div>`;
+    }
     function drawPanel(box) {
         const c = read(), focus = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset : null;
         const presetBtn = ([id, name, cols, shapes, help]) => `<button type="button" class="kc-preset${c.preset === id || (!c.preset && id === 'default' && isDefault({...c, shapes: false})) ? ' is-on' : ''}" data-kc-preset="${id}" title="${esc(T(help))}" aria-pressed="${c.preset === id}">
@@ -389,6 +462,7 @@
             <div class="kc-rows">${KINDS.map(row).join('')}</div>
             <label class="checkbox-line kc-shapes"><input type="checkbox" data-kc-shapes ${c.shapes ? 'checked' : ''}><span><b>${esc(T('Formes différentes par sorte'))}</b><br><small class="muted">${esc(T('Triangle, carré, croix, étoile… : les sortes se distinguent aussi sans la couleur (impression en noir et blanc, daltonisme).'))}</small></span></label>
             ${sizeHtml(c)}
+            ${textHtml(c)}
             <div class="kc-foot"><button type="button" class="button small secondary" data-kc-reset title="${esc(T('Remettre les couleurs de départ'))}" ${isDefault(c) ? 'disabled' : ''}>↺ ${esc(T('Remettre comme au départ'))}</button></div>`;
         box.querySelectorAll('[data-kc-color]').forEach(slot => {
             const k = slot.dataset.kcColor;
@@ -413,8 +487,10 @@
     }
     if (root.document && root.addEventListener) {
         document.addEventListener('click', e => {
-            const t = e.target.closest?.('[data-kc-preset], [data-kc-reset], [data-kc-pick], [data-kc-settings], [data-kc-size-def], [data-kc-size-split]'); if (!t) return;
+            const t = e.target.closest?.('[data-kc-preset], [data-kc-reset], [data-kc-pick], [data-kc-settings], [data-kc-size-def], [data-kc-size-split], [data-kc-tsize-def], [data-kc-tsize-split]'); if (!t) return;
             if (t.dataset.kcSizeDef !== undefined) setSize(t.dataset.kcSizeDef, null);
+            else if (t.dataset.kcTsizeDef !== undefined) setTextSize(t.dataset.kcTsizeDef, null);
+            else if (t.dataset.kcTsizeSplit) { tsplitOpen = t.dataset.kcTsizeSplit === 'on'; if (!tsplitOpen && read().tsizes) { const cur = read(); commit({...cur, tsizes: {}}, T('Le même texte pour toutes les sortes.')); } else document.querySelectorAll('[data-kc-panel]').forEach(drawPanel); }
             else if (t.dataset.kcSizeSplit) { splitOpen = t.dataset.kcSizeSplit === 'on'; if (!splitOpen && read().sizes) { const cur = read(); commit({...cur, sizes: {}}, T('Toutes les sortes à la même taille.')); } else document.querySelectorAll('[data-kc-panel]').forEach(drawPanel); }
             else if (t.dataset.kcPreset) applyPreset(t.dataset.kcPreset);
             else if (t.hasAttribute('data-kc-reset')) reset();
@@ -424,7 +500,16 @@
         // taille : le curseur se voit tout de suite sur la carte ; un seul ↶ Annuler quand on le lâche
         const sizeStart = {};
         const fromField = v => { const n = Number(v); if (v === '' || !Number.isFinite(n)) return null; return read().unit === 'px' ? n / BASE_PX * 100 : n; };
+        const tStart = {};
+        const fromTField = v => { const n = Number(v); if (v === '' || !Number.isFinite(n)) return null; return read().tunit === 'px' ? n / TXT_BASE * 100 : n; };
         document.addEventListener('input', e => {
+            const tr = e.target.closest?.('[data-kc-tsize]');
+            if (tr) {
+                const kind = tr.dataset.kcTsize; if (!(kind in tStart)) tStart[kind] = JSON.parse(JSON.stringify(read()));
+                setTextSize(kind, tr.value, {live: true});
+                const num = tr.parentElement.querySelector('[data-kc-tsize-num]'); if (num) num.value = read().tunit === 'px' ? Math.round(TXT_BASE * tr.value / 100) : tr.value;
+                tr.classList.remove('is-default'); return;
+            }
             const r = e.target.closest?.('[data-kc-size]'); if (!r) return;
             const kind = r.dataset.kcSize; if (!(kind in sizeStart)) sizeStart[kind] = JSON.parse(JSON.stringify(read()));
             setSize(kind, r.value, {live: true});
@@ -435,6 +520,10 @@
             if (e.target.matches?.('[data-kc-size]')) { const kind = e.target.dataset.kcSize, v = e.target.value; if (kind in sizeStart) { write(sizeStart[kind], {silent: true}); delete sizeStart[kind]; } setSize(kind, v); return; }
             if (e.target.matches?.('[data-kc-size-num]')) { setSize(e.target.dataset.kcSizeNum, fromField(e.target.value)); return; }
             if (e.target.matches?.('[data-kc-size-unit]')) { setSizeUnit(e.target.value); return; }
+            if (e.target.matches?.('[data-kc-tsize]')) { const kind = e.target.dataset.kcTsize, v = e.target.value; if (kind in tStart) { write(tStart[kind], {silent: true}); delete tStart[kind]; } setTextSize(kind, v); return; }
+            if (e.target.matches?.('[data-kc-tsize-num]')) { setTextSize(e.target.dataset.kcTsizeNum, fromTField(e.target.value)); return; }
+            if (e.target.matches?.('[data-kc-tsize-unit]')) { setTextUnit(e.target.value); return; }
+            if (e.target.matches?.('[data-kc-tmode]')) { setTextMode(e.target.value); return; }
             if (e.target.matches?.('[data-kc-shapes]')) setShapes(e.target.checked);
             else if (e.target.matches?.('[data-kc-shape]')) {
                 const k = e.target.dataset.kcShape;
@@ -450,5 +539,6 @@
     return {KEY, EVT, KINDS, KEYS, DEFAULT, DEFAULT_SHAPE, SHAPES, PATHS, PRESETS, NAMES, HELP, luminance, contrast, textOn, clean, read, write, isDefault, color, shapesOn, shapeOf,
         kindOf, groupKind, kindName, shapeSvg, drawShape, personMapPoint, setColor, applyPreset, reset, setShapes, setShape, openPicker, goSettings, inject, refresh,
         geom, persoList, shapeName, openShapeDialog, D_RX, sizeK, clusterK, setSize, SIZE_MIN, SIZE_MAX, BASE_PX,
+        textK, textPx, textFs, textFixed, setTextSize, setTextMode, setTextUnit, TXT_MIN, TXT_BASE, pmText,
         _reload: () => { cache = null; pCache = null; return read(); }};
 });
