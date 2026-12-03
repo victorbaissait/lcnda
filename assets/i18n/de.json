@@ -40810,6 +40810,7 @@
  "La recherche": "Die Suche",
  "La recherche n’a pas abouti.": "Die Suche war nicht erfolgreich.",
  "La recherche n’a pas pu se charger (fichier app-recherche.js manquant ?).": "Die Forschung konnte nicht geladen werden (Datei app-recherche.js fehlt?).",
+ "La recherche Open Archives se demande depuis l’écran (POST, avec le jeton).": "Die Open-Archives-Suche wird vom Bildschirm aus angefordert (POST, mit dem Token).",
  "La recherche par nom sur Discogs demande un jeton personnel (gratuit : discogs.com → Paramètres → Développeurs). Sans jeton, colle l’adresse d’un artiste, d’un album ou d’un disque.": "Die Namenssuche bei Discogs braucht ein persönliches Token (kostenlos: discogs.com → Settings → Developers). Ohne Token füge die Adresse eines Künstlers, Albums oder einer Platte ein.",
  "La recherche plein texte n’est pas possible ici (SQLite sans FTS5).": "Volltextsuche ist hier nicht möglich (SQLite ohne FTS5).",
  "La recherche, les filtres et le tri de maintenant, sous un nom": "Die aktuelle Suche, Filter und Sortierung unter einem Namen",

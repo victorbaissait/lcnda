@@ -187,14 +187,16 @@
     /** enregistrer le réglage de l'enquête (tout), avec « ↶ Annuler » ; redessine la page */
     // un réglage à la fois : deux clics rapides (ou deux changements) ne partent pas chacun de l'état d'avant — le second attend le premier
     let saveQ = Promise.resolve();
-    function save(mut, msg, opts = {}) { const run = saveQ.then(() => saveNow(mut, msg, opts)); saveQ = run.catch(() => {}); return run; }
+    /** une écriture du réglage (perso_save) mise dans la file : enregistrements, ↶ Annuler et ↷ Rétablir passent les uns après les autres */
+    const queued = fn => { const run = saveQ.then(fn); saveQ = run.catch(() => {}); return run; };
+    function save(mut, msg, opts = {}) { return queued(() => saveNow(mut, msg, opts)); }
     async function saveNow(mut, msg, {quiet = false, redraw = true} = {}) {
         if (kiosk()) { toast(T('Mode consultation : rien ne peut être modifié.'), 'error'); return false; }
         const id = cur.id, before = clone(cur.perso), next = fixPerso(clone(cur.perso));
         mut(next);
         try { await post('perso_save', {investigation_id: id, perso: next}); } catch (error) { toast(error.message, 'error'); return false; }
         if (cur.id === id) cur.perso = next;
-        const again = async p => { await post('perso_save', {investigation_id: id, perso: p}); if (cur.id === id) { cur.perso = clone(p); await cur.ctx?.reload?.(); } };
+        const again = p => queued(async () => { await post('perso_save', {investigation_id: id, perso: p}); if (cur.id === id) { cur.perso = clone(p); await cur.ctx?.reload?.(); } }); // ↶ / ↷ : dans la file aussi
         if (!quiet) undoToast(msg, {undo: () => again(before), redo: () => again(next)});
         if (redraw) await cur.ctx?.reload?.();
         return true;
@@ -268,10 +270,12 @@
         return s && BASE_STATUSES[s.base].includes(it.status) ? s.key : null;
     }
     const statusOf = (e, it) => e.statuses.find(s => s.key === colOfItem(it, e)) || e.statuses.find(s => BASE_STATUSES[s.base].includes(it.status)) || e.statuses[e.statuses.length - 1];
-    async function setItemCol(id, iid, col) {
-        if (Number(id) !== cur.id) return;
-        const next = clone(cur.perso); next.items = obj(next.items); next.items[String(iid)] = {...obj(next.items[String(iid)]), st: col};
-        await post('perso_save', {investigation_id: id, perso: next}); cur.perso = next;
+    function setItemCol(id, iid, col) {
+        return queued(async () => {
+            if (Number(id) !== cur.id) return;
+            const next = clone(cur.perso); next.items = obj(next.items); next.items[String(iid)] = {...obj(next.items[String(iid)]), st: col};
+            await post('perso_save', {investigation_id: id, perso: next}); cur.perso = next;
+        });
     }
 
     /* ═════════ les champs en plus d'une piste ═════════ */
@@ -778,7 +782,7 @@
         const id = cur.id, had = await epLinkId(qid).catch(() => 0);
         try {
             const r = had ? {id: had} : await epPost('link_save', {inquiry_id: qid, kind: 'investigation', ref_id: id});
-            const setQ = v => async () => { const n = clone(cur.perso); n.fb = arr(n.fb).map(x => (x.id === fbId ? {...x, inquiry: v} : x)); await post('perso_save', {investigation_id: id, perso: n}); if (cur.id === id) { cur.perso = n; autoCache.delete(id); await cur.ctx?.reload?.(); } };
+            const setQ = v => () => queued(async () => { if (cur.id !== id) return; const n = clone(cur.perso); n.fb = arr(n.fb).map(x => (x.id === fbId ? {...x, inquiry: v} : x)); await post('perso_save', {investigation_id: id, perso: n}); cur.perso = n; autoCache.delete(id); await cur.ctx?.reload?.(); });
             await setQ(qid)();
             undoToast(T('Enquête photo attachée'), {undo: async () => { if (!had) await epPost('link_delete', {id: r.id}).catch(() => {}); await setQ(0)(); }, redo: async () => { if (!had) await epPost('link_save', {inquiry_id: qid, kind: 'investigation', ref_id: id}); await setQ(qid)(); }});
         } catch (error) { toast(error.message, 'error'); }
@@ -789,7 +793,7 @@
         try {
             const lid = await epLinkId(qid).catch(() => 0);
             if (lid) await epPost('link_delete', {id: lid});
-            const setQ = v => async () => { const n = clone(cur.perso); n.fb = arr(n.fb).map(x => (x.id === fbId ? {...x, inquiry: v} : x)); await post('perso_save', {investigation_id: id, perso: n}); if (cur.id === id) { cur.perso = n; autoCache.delete(id); await cur.ctx?.reload?.(); } };
+            const setQ = v => () => queued(async () => { if (cur.id !== id) return; const n = clone(cur.perso); n.fb = arr(n.fb).map(x => (x.id === fbId ? {...x, inquiry: v} : x)); await post('perso_save', {investigation_id: id, perso: n}); cur.perso = n; autoCache.delete(id); await cur.ctx?.reload?.(); });
             await setQ(0)();
             undoToast(T('Enquête photo détachée'), {undo: async () => { if (lid) await epPost('link_save', {inquiry_id: qid, kind: 'investigation', ref_id: id}); await setQ(qid)(); }, redo: async () => { const l2 = await epLinkId(qid).catch(() => 0); if (l2) await epPost('link_delete', {id: l2}); await setQ(0)(); }});
         } catch (error) { toast(error.message, 'error'); }
@@ -1029,8 +1033,8 @@
             const r = await postA('add_investigation_item', {investigation_id: id, kind, title: title.slice(0, 300), status: 'to_explore', url: url || ''});
             const iid = Number(r.id);
             if (cote) await post('item_fields', {investigation_id: id, item_id: iid, fields: {cote}});
-            if (docKey) { const next = clone(cur.perso); next.docs = obj(next.docs); next.docs[docKey] = {...obj(next.docs[docKey]), piste: iid}; await post('perso_save', {investigation_id: id, perso: next}); cur.perso = next; }
-            undoToast(T('Piste « {t} » ajoutée au journal', {t: title.slice(0, 60)}), {undo: async () => { await postA('delete_investigation_item', {id: iid}); if (docKey) { const n2 = clone(cur.perso); if (n2.docs?.[docKey]) delete n2.docs[docKey].piste; await post('perso_save', {investigation_id: id, perso: n2}); cur.perso = n2; } await reload?.(); }});
+            if (docKey) await queued(async () => { if (cur.id !== id) return; const next = clone(cur.perso); next.docs = obj(next.docs); next.docs[docKey] = {...obj(next.docs[docKey]), piste: iid}; await post('perso_save', {investigation_id: id, perso: next}); cur.perso = next; });
+            undoToast(T('Piste « {t} » ajoutée au journal', {t: title.slice(0, 60)}), {undo: async () => { await postA('delete_investigation_item', {id: iid}); if (docKey) await queued(async () => { if (cur.id !== id) return; const n2 = clone(cur.perso); if (n2.docs?.[docKey]) delete n2.docs[docKey].piste; await post('perso_save', {investigation_id: id, perso: n2}); cur.perso = n2; }); await reload?.(); }});
             await reload?.();
         } catch (error) { toast(error.message, 'error'); }
     }

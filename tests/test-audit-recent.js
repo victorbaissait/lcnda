@@ -13,7 +13,8 @@
  *     - cadres : valeurs piégées (CSS, url(), guillemets) jetées ; critères : champ ou condition inconnus refusés ;
  *     - bulle des diagrammes : vivants et fiches confidentielles jamais nommés.
  *  2. Serveur (php -S) : une écriture nouvelle sans jeton CSRF est refusée ; en mode consultation, perso_save, cote_save,
- *     ou_chercher_plan_semaine, dplus_precise et diagram (réglages) sont refusés (423).
+ *     ou_chercher_plan_semaine, dplus_precise et la recherche Open Archives sont refusés (423) ;
+ *     la recherche Open Archives en GET (sans jeton) est refusée (405), sans historique ni demande en ligne.
  *  3. Écran (Playwright ; sinon sauté) : UI.extLink refuse « java<TAB>script: », la page d'enquête n'écrit jamais un lien
  *     autre que http(s) ; « Ce qui le concerne » n'envoie rien en ligne pour une personne vivante.
  *   node tests/test-audit-recent.js */
@@ -150,7 +151,8 @@ echo json_encode(['out' => $out, 'n' => count(criteria_person_ids($pdo, $ok[0], 
         const POST = (action, body, {token = csrf} = {}) => fetch(base + 'api.php?action=' + action, {method: 'POST', headers: {'Content-Type': 'application/json', Cookie: cookie, ...(token ? {'X-CSRF-Token': token} : {})}, body: JSON.stringify({...body, ...(token ? {csrf: token} : {})})})
             .then(async r => ({status: r.status, body: await r.json().catch(() => ({}))}));
         const WRITES = [['enquetes_plus', {op: 'perso_save', investigation_id: ID.inv, perso: {look: {color: '#ff0000'}}}], ['enquetes_plus', {op: 'cote_save', cote: '2 Fi 34'}],
-            ['ou_chercher_plan_semaine', {person_id: ID.pierre, tip: 'matricule', title: 'Registre matricule'}], ['dplus_precise', {id: 1, name: 'Tulle'}], ['enquetes_plus', {op: 'undo_source', source_id: ID.src}]];
+            ['ou_chercher_plan_semaine', {person_id: ID.pierre, tip: 'matricule', title: 'Registre matricule'}], ['dplus_precise', {id: 1, name: 'Tulle'}], ['enquetes_plus', {op: 'undo_source', source_id: ID.src}],
+            ['ou_chercher_openarch', {id: ID.pierre, last: 'MAZAUD'}]]; // 🇳🇱🇧🇪 la recherche Open Archives : POST seulement (elle écrit l'historique et part en ligne)
 
         await t('bulle des diagrammes : vivants et fiches confidentielles jamais nommés, ni dates ni numéro', async () => {
             const r = await fetch(base + `api.php?action=diagram_bulle&ids=${ID.pere},${ID.homo},${ID.pierre},abc,0`, {headers: {Cookie: cookie}}).then(x => x.json());
@@ -168,14 +170,22 @@ echo json_encode(['out' => $out, 'n' => count(criteria_person_ids($pdo, $ok[0], 
             const perso = php(String.raw`echo json_encode(enqp_extras($pdo, ${ID.inv})['perso']);`);
             assert.ok(!perso || !perso.look, 'rien n’a été écrit');
         });
+        await t('Open Archives : un GET sans jeton (page piégée, <img src>) est refusé — ni historique écrit, ni demande à openarchieven.nl', async () => {
+            const hist = () => php(String.raw`try { echo json_encode((int) $pdo->query('SELECT count(*) FROM ouc_oa_searches')->fetchColumn() + (int) $pdo->query('SELECT count(*) FROM ouc_oa_cache')->fetchColumn()); } catch (Throwable $e) { echo json_encode(0); }`);
+            const n0 = hist();
+            for (const q of [`id=${ID.pierre}`, `id=${ID.pierre}&last=MAZAUD&fresh=1`]) {
+                const r = await fetch(base + `api.php?action=ou_chercher_openarch&${q}`, {headers: {Cookie: cookie}});
+                assert.strictEqual(r.status, 405, `GET ${q} : ${r.status}`);
+                assert.match(String((await r.json()).error || ''), /POST/);
+            }
+            assert.strictEqual(hist(), n0, 'rien d’écrit');
+        });
         await t('mode consultation : perso_save, cote_save, plan de la semaine, préciser un lieu, ↶ source → 423', async () => {
             const on = await POST('kiosk_enter', {password: 'audit-5678'}); assert.ok(on.status < 300, JSON.stringify(on));
             try {
                 for (const [a, b] of WRITES) { const r = await POST(a, b); assert.strictEqual(r.status, 423, `${a}/${b.op || ''} : ${r.status} ${JSON.stringify(r.body).slice(0, 120)}`); }
                 const perso = php(String.raw`echo json_encode(enqp_extras($pdo, ${ID.inv})['perso']);`);
                 assert.ok(!perso || !perso.look, 'rien n’a été écrit');
-                const oa = await fetch(base + `api.php?action=ou_chercher_openarch&id=${ID.pierre}`, {headers: {Cookie: cookie}}).then(r => r.json());
-                assert.match(String(oa.error || ''), /consultation/, 'Open Archives : rien en consultation');
             } finally { await POST('kiosk_exit', {password: 'audit-5678'}); }
             assert.strictEqual((await fetch(base + 'api.php?action=kiosk_state').then(r => r.json())).on, false);
         });

@@ -165,7 +165,7 @@
         const st = stateOf(view);
         st.loading = true; st.err = ''; repaint(body);
         try {
-            const r = await api('ou_chercher_openarch', {id: view.pid, ...st.f, start, fresh: fresh ? 1 : 0});
+            const r = await post('ou_chercher_openarch', {id: view.pid, ...st.f, start, fresh: fresh ? 1 : 0}); // 🔒 POST : la recherche écrit l'historique et part en ligne (jeton CSRF)
             if (r?.error) throw new Error(r.error);
             st.res = r; st.kin = r.person?.kin || st.kin;
         } catch (e) { st.err = e.message || String(e); }

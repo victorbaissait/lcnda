@@ -191,21 +191,21 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env: envFor(dir), maxBuffer: 1 <
     const post = async (action, body, token = csrf) => { const r = await fetch(`${base}api.php?action=${action}`, { method: 'POST', headers: { Cookie: cookie, 'Content-Type': 'application/json', 'X-CSRF-Token': token }, body: JSON.stringify({ ...body, csrf: token }) }); let json = {}; try { json = await r.json(); } catch (_) {} return { status: r.status, json, res: json.result || json }; };
     try {
         await t('recherche : nom exact + années + conjoint dans le même acte ; réponse gardée (pas de 2ᵉ appel) ; vivant refusé', async () => {
-            const r = await get('ou_chercher_openarch', { id: 1, with: 'spouse', type: 'birth' });
+            const r = (await post('ou_chercher_openarch', { id: 1, with: 'spouse', type: 'birth' })).res;
             assert.ok(!r.error, r.error);
             assert.equal(r.found, 3); assert.equal(r.rows.length, 3); assert.equal(r.cached, false);
             assert.equal(r.query.sent, '"Jan MAZAUD" & "Marie LACOMBE" 1846-1946', 'prénom usuel, conjoint ; naissance estimée (mariage − 25) − 5 à + 95');
             assert.equal(r.person.kin.spouse, 'Marie LACOMBE'); assert.equal(r.rows[0].url, 'https://www.openarchieven.nl/tst:A1/fr');
             assert.match(r.attribution, /Open Archives/);
             const log = calls(); assert.equal(log.length, 1); assert.match(log[0], /eventtype=Geboorte/); assert.match(log[0], /lang=fr/);
-            const again = await get('ou_chercher_openarch', { id: 1, with: 'spouse', type: 'birth' });
+            const again = (await post('ou_chercher_openarch', { id: 1, with: 'spouse', type: 'birth' })).res;
             assert.equal(again.cached, true); assert.equal(calls().length, 1, 'la même question : aucune requête');
             assert.ok(again.history.length >= 1 && /MAZAUD/.test(again.history[0].query), '✓ déjà cherché');
-            const fresh = await get('ou_chercher_openarch', { id: 1, with: 'spouse', type: 'birth', fresh: 1 });
+            const fresh = (await post('ou_chercher_openarch', { id: 1, with: 'spouse', type: 'birth', fresh: 1 })).res;
             assert.equal(fresh.cached, false); assert.equal(calls().length, 2);
-            const sound = await get('ou_chercher_openarch', { id: 1, how: 'sound', y1: 1840, y2: 1860, place: 'Leuven' });
+            const sound = (await post('ou_chercher_openarch', { id: 1, how: 'sound', y1: 1840, y2: 1860, place: 'Leuven' })).res;
             assert.equal(sound.query.sent, 'Jan ~MAZAUD 1840-1860'); assert.match(calls().pop(), /eventplace=Leuven/);
-            assert.match((await get('ou_chercher_openarch', { id: 3 })).error || '', /vivante/);
+            assert.match((await post('ou_chercher_openarch', { id: 3 })).res.error || '', /vivante/);
             assert.match((await get('ou_chercher_person', { id: 1 })).oa_kin.spouse, /LACOMBE/);
         });
         await t('acte lu : personnes et rôles en français, référence, image', async () => {
@@ -226,12 +226,12 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env: envFor(dir), maxBuffer: 1 <
             const src = JSON.parse(php(`echo json_encode($pdo->query("SELECT * FROM sources WHERE id=${r.res.source_id}")->fetch(PDO::FETCH_ASSOC));`));
             assert.equal(src.url, 'https://www.openarchieven.nl/tst:A1/fr'); assert.match(src.text, /Données : Archives de test, via Open Archives/); assert.match(src.text, /Pieter MAZAUD — Père/); assert.match(src.text, /À VÉRIFIER/);
             assert.equal(php(`echo (int) $pdo->query("SELECT count(*) FROM source_links WHERE source_record_id=${r.res.source_id}")->fetchColumn();`), '2', 'la fiche et l’événement');
-            assert.equal((await get('ou_chercher_openarch', { id: 1, with: 'spouse', type: 'birth' })).marks['tst:A1'].verdict, 'added');
+            assert.equal((await post('ou_chercher_openarch', { id: 1, with: 'spouse', type: 'birth' })).res.marks['tst:A1'].verdict, 'added');
             assert.ok((await post('ou_chercher_openarch_mark', { person_id: 1, key: 'tst:A1', verdict: 'no' })).json.error, 'déjà ajouté : pas « pas lui »');
             const u = await post('ou_chercher_openarch_undo', { batch: r.res.batch });
             assert.equal(u.status, 200, JSON.stringify(u.json));
             assert.equal(php(`echo (int) $pdo->query("SELECT count(*) FROM events WHERE id=${r.res.event_ids[0]}")->fetchColumn() + (int) $pdo->query("SELECT count(*) FROM sources WHERE id=${r.res.source_id}")->fetchColumn();`), '0');
-            assert.ok(!(await get('ou_chercher_openarch', { id: 1, with: 'spouse', type: 'birth' })).marks['tst:A1']);
+            assert.ok(!(await post('ou_chercher_openarch', { id: 1, with: 'spouse', type: 'birth' })).res.marks['tst:A1']);
             assert.ok((await post('ou_chercher_openarch_undo', { batch: r.res.batch })).json.error, 'pas deux fois');
         });
         await t('il n’est pas le sujet de l’acte (le père) : la source seulement, jamais d’événement', async () => {
@@ -246,9 +246,9 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env: envFor(dir), maxBuffer: 1 <
         await t('✗ Pas lui, puis ↶ ; clé forgée et CSRF refusés', async () => {
             let r = await post('ou_chercher_openarch_mark', { person_id: 1, key: 'tst:A3', verdict: 'no' });
             assert.equal(r.status, 200, JSON.stringify(r.json)); assert.equal(r.res.prev, '');
-            assert.equal((await get('ou_chercher_openarch', { id: 1, with: 'spouse', type: 'birth' })).marks['tst:A3'].verdict, 'no');
+            assert.equal((await post('ou_chercher_openarch', { id: 1, with: 'spouse', type: 'birth' })).res.marks['tst:A3'].verdict, 'no');
             r = await post('ou_chercher_openarch_mark', { person_id: 1, key: 'tst:A3', verdict: '' }); assert.equal(r.res.prev, 'no');
-            assert.ok(!(await get('ou_chercher_openarch', { id: 1, with: 'spouse', type: 'birth' })).marks['tst:A3']);
+            assert.ok(!(await post('ou_chercher_openarch', { id: 1, with: 'spouse', type: 'birth' })).res.marks['tst:A3']);
             assert.ok((await post('ou_chercher_openarch_mark', { person_id: 1, key: "x'; DROP", verdict: 'no' })).json.error);
             assert.notEqual((await post('ou_chercher_openarch_add', { person_id: 1, archive: 'tst', identifier: 'A1', pid: 'Person11' }, 'faux')).status, 200, 'CSRF');
         });
@@ -271,7 +271,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env: envFor(dir), maxBuffer: 1 <
             const before = calls().length;
             const on = await post('kiosk_enter', { password: 'essai-lcnda' }); assert.equal(on.status, 200, JSON.stringify(on.json));
             try {
-                assert.match((await get('ou_chercher_openarch', { id: 1, type: 'death' })).error || '', /consultation/);
+                assert.match((await post('ou_chercher_openarch', { id: 1, type: 'death' })).res.error || '', /consultation/);
                 assert.match((await get('ou_chercher_openarch_record', { archive: 'tst', identifier: 'A1' })).error || '', /consultation/);
                 assert.equal(calls().length, before, 'rien n’est parti');
             } finally { const off = await post('kiosk_exit', { password: 'essai-lcnda' }); assert.equal(off.status, 200, JSON.stringify(off.json)); }
