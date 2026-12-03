@@ -73,7 +73,7 @@ const INIT = () => {
     const FAST = !!process.env.DUP_FAST, PH = process.env.DUP_PHASES || 'ecrans,fonctions,diagrammes', CTXRX = process.env.DUP_CTX ? new RegExp(process.env.DUP_CTX) : null, WORKERS = +process.env.DUP_WORKERS || 4;
     let fails = 0;
     const t = (name, ok, detail = '') => { if (ok) console.log('✓ ' + name); else { fails++; console.log('✗ ' + name + (detail ? '\n  ' + detail.split('\n').join('\n  ') : '')); } };
-    const S = await start(); const {base, ID} = S; let browser = S.browser;
+    const S = await start(); const {base, ID} = S; const owned = new Set();
     const closedErr = e => /has been closed|Target closed|browser has disconnected|ERR_CONNECTION_REFUSED|ECONNREFUSED|Failed to fetch|crashed|Execution context was destroyed|navigat|Timeout \d+ms exceeded/i.test(String(e && e.message || e));
 
     /* ── ce qui est trouvé (toutes pages confondues) ── */
@@ -89,11 +89,12 @@ const INIT = () => {
 
     /* le navigateur tué de l'extérieur (d'autres essais tournent en même temps) : on en relance un, autant qu'il faut */
     const launch = async () => { for (let k = 0; ; k++) { try { const b = await PW.chromium.launch(); if (b.isConnected()) return b; } catch (e) { if (k >= 30) throw e; } await new Promise(r => setTimeout(r, 1000 + 200 * k)); } };
-    const page = async (width = 1440) => {
+    /* chaque équipier a son navigateur à lui (w.b) : un navigateur relancé par l'un ne coupe pas les autres */
+    const page = async (w, width = 1440) => {
         for (let k = 0; ; k++) {
             try {
-                await S.revive(); if (!browser.isConnected()) browser = await launch();
-                const ctx = await browser.newContext({viewport: {width, height: 900}});
+                await S.revive(); if (!w.b || !w.b.isConnected()) { w.b = await launch(); owned.add(w.b); }
+                const ctx = await w.b.newContext({viewport: {width, height: 900}});
                 await ctx.addInitScript(INIT);
                 await ctx.addInitScript(`(() => { if (window.__glueTrack) return; window.__glueTrack = 1; window.__glueFetches = 0; const f = window.fetch; window.fetch = function (...a) { window.__glueFetches++; return f.apply(this, a).finally(() => { window.__glueFetches--; }); }; })();`);
                 await ctx.route(u => !u.toString().startsWith(base), rt => rt.abort());
@@ -110,8 +111,8 @@ const INIT = () => {
                 if (process.env.DUP_VERBOSE) console.log(`  (page non prête, essai ${k + 1} : ${String(e && e.message || e).split('\n')[0].slice(0, 140)})`);
                 if (k >= 20) throw e; await new Promise(r => setTimeout(r, 1000 + 300 * k));
                 // le navigateur fermé (par un autre essai lancé en parallèle) ou qui ne répond plus : on en relance un
-                if (!browser.isConnected() || k % 2 === 1) browser = await launch();
-                await S.revive(true);
+                if (!w.b.isConnected() || k % 2 === 1) { await w.b.close().catch(() => {}); w.b = await launch(); owned.add(w.b); }
+                await S.revive(k % 3 === 2);
             }
         }
     };
@@ -119,19 +120,19 @@ const INIT = () => {
     const pool = async (tasks, fn) => {
         let next = 0;
         await Promise.all(Array.from({length: Math.min(WORKERS, tasks.length)}, async () => {
-            let p = await page(), n = 0;
+            const w = {b: null}; let p = await page(w), n = 0;
             while (next < tasks.length) {
                 const task = tasks[next++]; const t1 = Date.now();
                 for (let k = 0; k < 3; k++) {
                     // une page qui ne répond plus (un evaluate sans fin) : abandonnée au bout de 2 minutes, on repart d'une page neuve
                     try { let tm; await Promise.race([fn(p, task), new Promise((_, no) => { tm = setTimeout(() => no(new Error('Target closed : plus de réponse en 120000ms')), 120000); })]).finally(() => clearTimeout(tm)); await harvest(p); break; }
-                    catch (e) { await harvest(p).catch(() => {}); if (!closedErr(e)) { console.log(`  ! ${JSON.stringify(task).slice(0, 80)} : ${String(e.message).split('\n')[0]}`); break; } await p.context().close().catch(() => {}); p = await page(); }
+                    catch (e) { await harvest(p).catch(() => {}); if (!closedErr(e)) { console.log(`  ! ${JSON.stringify(task).slice(0, 80)} : ${String(e.message).split('\n')[0]}`); break; } await p.context().close().catch(() => {}); p = await page(w); }
                 }
                 if (process.env.DUP_REPORT) dump();
                 if (process.env.DUP_VERBOSE) console.log(`    ${JSON.stringify(task).slice(0, 70)} ${Date.now() - t1} ms (${sec()})`);
-                if (++n % 30 === 0) { await harvest(p); await p.context().close().catch(() => {}); p = await page().catch(() => null); if (!p) { console.log('  ! le navigateur ne repart pas : on relance'); browser = await launch(); await S.revive(true); p = await page(); } }
+                if (++n % 30 === 0) { await harvest(p); await p.context().close().catch(() => {}); p = await page(w); }
             }
-            await harvest(p); await p.context().close().catch(() => {});
+            await harvest(p); await p.context().close().catch(() => {}); await w.b?.close().catch(() => {});
         }));
     };
 
@@ -203,7 +204,7 @@ const INIT = () => {
     };
 
     try {
-        const p0 = await page();
+        const w0 = {b: null}; const p0 = await page(w0);
         /* le témoin : le bug d'origine refait à la main (un <select data-x> et un <div data-x>) est bien vu */
         const tem = await p0.evaluate(() => {
             const h = document.createElement('div'); h.innerHTML = '<select data-dup-temoin></select><div data-dup-temoin></div><p id="dup-t1"></p>'; document.body.append(h);
@@ -259,7 +260,7 @@ const INIT = () => {
 
         /* ═══ 2. les fonctions exposées qui ouvrent une fenêtre (fiche personne, nouvelle personne, nouvel animal, cadres, fonds, formes,
          *       organiser les onglets…) : appelées sans rien, puis avec une fiche ═══ */
-        const p1 = await page();
+        const p1 = await page(w0);
         const fns = await p1.evaluate(() => {
             const out = []; const seen = new Set();
             const BAD = /delete|remove|reset|clear|purge|wipe|lock|verrou|logout|sync|publish|restore|install|upload|download|print|share|send|merge|fusion|close|hide|bind|render|html|Html|toggle|apply|^set[A-Z]|save|start|stop|play|tour|visite|reload|refresh/;
@@ -320,7 +321,7 @@ const INIT = () => {
         if (stale.length && !FAST) console.log(`  (entrées de la liste blanche non revues cette fois : ${stale.length} — ${stale.join(' ; ')})`);
     } finally {
         if (process.env.DUP_REPORT) dump();
-        if (browser !== S.browser) await browser.close().catch(() => {});
+        for (const b of owned) await b.close().catch(() => {});
         await S.stop();
     }
     console.log(`\n(${sec()})` + (fails ? `\n${fails} échec(s)` : '\nTout est bon.'));

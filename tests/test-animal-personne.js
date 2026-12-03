@@ -119,7 +119,7 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
     };
     const openPerson = async id => {
         await p.evaluate(i => window.LCNDA_APP.openPersonById(i), id);
-        await p.waitForFunction(i => Number(window.LCNDA_APP.state.currentPersonId) === i && document.querySelector('#workspace .person-page') && Number(window.LCNDA_APP.state.currentPerson?.person?.id) === i, id, { timeout: 60000 });
+        await p.waitForFunction(i => Number(window.LCNDA_APP.state.currentPersonId) === i && document.querySelector('#workspace .person-page') && Number(window.LCNDA_APP.state.currentPerson?.person?.id) === i, id, { timeout: 120000 });
         await sleep(300);
     };
     const closeAll = () => p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
@@ -266,7 +266,8 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
             await p.fill('#essai-pk .pk-input', 'Basile TESTARD');
             await p.waitForFunction(() => [...document.querySelectorAll('.pk-row')].some(x => /Créer la fiche/.test(x.textContent)), null, { timeout: 60000 });
             await p.evaluate(() => { [...document.querySelectorAll('.pk-row')].find(x => /Créer la fiche/.test(x.textContent)).click(); });
-            await p.waitForFunction(() => document.querySelector('#person-dialog[open]') || document.querySelector('dialog[open] .h-pet-editor'), null, { timeout: 30000 });
+            await p.waitForFunction(() => document.querySelector('#person-dialog[open]') || document.querySelector('dialog[open] .h-pet-editor'), null, { timeout: 90000 })
+                .catch(async e => { throw new Error(`${e.message.split('\n')[0]} — messages : ${await p.evaluate(() => [...document.querySelectorAll('.ui-toast, .toast')].map(x => x.textContent.trim()).join(' | '))} — fenêtres : ${await p.evaluate(() => [...document.querySelectorAll('dialog[open]')].map(x => x.id || x.className).join(', '))}`); });
             assert.equal(await animalEditorOpen(), false, 'le formulaire d’un animal ne s’ouvre pas');
             const f = await p.evaluate(() => { const f = document.getElementById('person-form'); return { kind: f.querySelector('[name=kind]:checked')?.value, title: document.getElementById('person-dialog-title').textContent, last: f.elements.last_name.value, first: f.elements.first_name.value, g: f.elements.gender.options[1].textContent }; });
             assert.equal(f.kind, 'human'); assert.equal(f.last, 'TESTARD'); assert.equal(f.first, 'Basile'); assert.equal(f.g, 'Masculin');

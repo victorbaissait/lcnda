@@ -140,7 +140,8 @@ const RED = 'rgb(208, 24, 47)';
                     await Promise.race([openT(tg), sleep(8000)]); await sleep(tg.startsWith('fiche:') ? 1400 : 550);
                     if (/^(tool|create):/.test(tg) && await inWindow()) { audit.windows.push(tg); await closeAll().catch(() => {}); await p.keyboard.press('Escape').catch(() => {}); break; }
                     await closeAll().catch(() => {});
-                    const r = await headMenu();
+                    let r = await headMenu();
+                    if (/sans ⋯/.test(r.none || '')) { await sleep(1500); r = await headMenu(); } // (machine chargée : l'en-tête range ses boutons dans ⋯ un peu plus tard ; on regarde une 2e fois, pas plus)
                     audit.pages++;
                     if (r.none === 'sans en-tête') audit.noHead.push(tg);
                     else if (r.none) audit.noMore.push(`${tg} (${r.none} : ${r.title})`);

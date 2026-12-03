@@ -755,7 +755,15 @@
         else {
             dlg.querySelector('[data-dg-back]').addEventListener('click', async () => { if (dirty) await saveInline(); onBack?.(); });
             dlg.querySelector('[data-dg-undo]').addEventListener('click', () => travel(-1)); dlg.querySelector('[data-dg-redo]').addEventListener('click', () => travel(1));
-            dlg.addEventListener('keydown', e => { if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z' || e.target.matches?.('input, textarea, select, [contenteditable]')) return; e.preventDefault(); travel(e.shiftKey ? 1 : -1); });
+            // ⌘Z / ⇧⌘Z dans l'éditeur : son ↶ ↷, avant le raccourci de l'app (« Annuler la dernière modification d'une fiche », app.js,
+            // écouté sur document en capture : il passait avant et ne défaisait rien du diagramme) ; data-own-undo : le ⌘Z du menu aussi
+            dlg.dataset.ownUndo = '1';
+            const onZ = e => { if (!dlg.isConnected) { window.removeEventListener('keydown', onZ, true); return; }
+                if (!(e.metaKey || e.ctrlKey) || e.altKey || String(e.key || '').toLowerCase() !== 'z' || !dlg.contains(e.target) || e.target.matches?.('input, textarea, select, [contenteditable]')) return;
+                e.preventDefault(); e.stopPropagation(); travel(e.shiftKey ? 1 : -1);
+                // l'aperçu est redessiné : le focus reste dans l'éditeur (un ⇧⌘Z juste après revient encore ici)
+                if (prev.contains(e.target) || !dlg.contains(document.activeElement)) { dlg.tabIndex = -1; dlg.style.outline = 'none'; dlg.focus({preventScroll: true}); } };
+            window.addEventListener('keydown', onZ, true);
         }
         dlg.querySelector('[data-dg-name]').addEventListener('input', e => { rec.name = e.target.value; dirty = true; showStatus(); touched(); onRename?.(rec.name); });
         dlg.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); e.stopPropagation(); dlg.querySelector('[data-dg-save]').click(); } });

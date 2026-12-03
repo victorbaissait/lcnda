@@ -313,6 +313,7 @@ dialog.modal.cadre-tr-dlg { padding: 0; }
 .tool-strip > details.cadres-tb-more { flex: 0 0 auto; margin-left: auto; }
 .tool-strip > details.cadres-tb-more > summary.ui-ph-more-btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 32px; min-width: 36px; padding: 4px 10px; font-size: 18px; line-height: 1; white-space: nowrap; cursor: pointer; } /* (la hauteur des boutons de la barre : .button.small) */
 @media (max-width: 700px) {
-    .tool-strip > details.ui-ph-more.cadres-tb-more { position: sticky; right: 0; z-index: 1; padding-left: 6px; background: inherit; }
+    .tool-strip > details.ui-ph-more.cadres-tb-more { position: sticky; right: 0; z-index: 1; padding-left: 6px; background: inherit; box-shadow: 24px 0 0 var(--white, #fff); } /* (l'ombre couvre la marge de droite de la barre : rien ne dépasse derrière le ⋯) */
+    :root[data-theme="dark"] .tool-strip > details.ui-ph-more.cadres-tb-more { box-shadow: 24px 0 0 #1e1e1e; }
 }
 body.is-kiosk .tool-strip > details.cadres-tb-more { display: none !important; }

@@ -339,7 +339,7 @@
     const frameOf = (op, self = false) => framesOf(op, self)[0] || null;
     const slug = v => String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\d+/g, '').replace(/[^a-z]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30);
     const safeK = v => String(v ?? '').replace(/[^A-Za-z0-9_.-]+/g, '_').slice(0, 74);
-    const NOISE = /^data-(cadre|cadres|ui|lc|i18n|ph|probe|help|tip|title|label|tour|ctx|drag|drop|sort|state|open|hidden|n|i|v|words|count|w|span|width|size|lazy|tab|view|mode|style|look)(-|$)/;
+    const NOISE = /^data-(cadre|cadres|ui|lc|i18n|ph|probe|help|tip|title|label|tour|ctx|drag|drop|sort|state|open|hidden|n|i|v|words|count|w|span|width|size|lazy|tab|view|mode|style|look|bloc)(-|$)/; // (data-bloc-key : posé plus tard par ui-page-blocs.js, tiré de la classe ; le titre est plus sûr)
     const HEAD = 'h1, h2, h3, h4, h5, legend, .ui-card-name, .eyebrow, summary, strong, b';
     /** la clé d'un cadre, stable d'un dessin à l'autre : « d.<attribut>.<valeur> », « id.… », « href.… », sinon « h.<classe>.<titre> » */
     function frameKey(el) {

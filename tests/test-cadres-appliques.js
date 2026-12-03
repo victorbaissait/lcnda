@@ -46,7 +46,8 @@ const SCOPE_FR = {here: 'Seulement ici', type: 'Ce bloc partout', page: 'Toute l
         const r = spawnSync('php', ['-r', `$p=new PDO('sqlite:'.$argv[1]);echo (int)$p->query('SELECT MIN(id) FROM succ_cases')->fetchColumn();`, path.join(B.tmp, 'genealogy.sqlite')], {encoding: 'utf8'});
         REC = {sucCase: Number(r.stdout) || 1};
     };
-    const prepare = async () => { for (let k = 0; ; k++) { try { return await prepare1(); } catch (e) { if (!dead(e) || k >= 4) throw e; await sleep(1500); } } };
+    let gen = 0; // (chaque navigateur neuf : un numéro ; un essai abandonné ne relance plus rien)
+    const prepare = async () => { gen++; for (let k = 0; ; k++) { try { return await prepare1(); } catch (e) { if (!dead(e) || k >= 4) throw e; await sleep(1500); } } };
     const closeAll = () => p.evaluate(() => { window.LCNDA_EXT.cadres?.close(); document.querySelectorAll('.ui-actmenu').forEach(x => x.remove());
         document.querySelectorAll('dialog[open]').forEach(d => { d.dataset.ownClose = '1'; delete d.dataset.dirty; try { d.close(); } catch (_) {} }); });
     const openT = tg => p.evaluate(async ([tg, R]) => {
@@ -115,18 +116,21 @@ const SCOPE_FR = {here: 'Seulement ici', type: 'Ce bloc partout', page: 'Toute l
     const settle = quiet => p.evaluate(q => new Promise(res => { const w = document.getElementById('workspace'); let t = setTimeout(done, q); const end = setTimeout(done, 3000);
         const mo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(done, q); }); mo.observe(w, {childList: true, subtree: true});
         function done() { mo.disconnect(); clearTimeout(t); clearTimeout(end); res(); } }), quiet);
-    const once = async (tg, styles, scopes) => {
+    const step = m => { if (process.env.APPLIQUES_BAVARD === '2') console.log(`    · ${m}`); };
+    const once = async (tg, styles, scopes, my = {}) => {
+        const g0 = gen;
         for (let k = 0; ; k++) {
+            if (my.cancel || gen !== g0 && k === 0) throw new Error('abandonné');
             try {
                 if (!p || p.isClosed()) await prepare();
-                await closeAll(); await Promise.race([openT(tg), sleep(2500)]); // (certains écrans ne rendent jamais la main : on regarde quand la page ne bouge plus)
+                step('ouvre'); await closeAll(); await Promise.race([openT(tg), sleep(2500)]); step('ouvert'); // (certains écrans ne rendent jamais la main : on regarde quand la page ne bouge plus)
                 await settle(tg.startsWith('fiche:') ? 600 : 300);
                 if (tg === 'fiche:dossier') await p.waitForSelector('#workspace [data-succ-case] .page-header', {timeout: 20000});
                 await closeAll();
                 const has = await p.evaluate(() => { const w = document.getElementById('workspace'); const h = [...w.querySelectorAll('.page-header, .person-hero')].find(x => !x.closest('dialog')); return !!h && (!!h.querySelector('[data-cadres-page]') || [...h.querySelectorAll('button, summary, a')].some(b => /🖼|🖌/.test(b.textContent) && /Cadre/i.test(b.textContent))) || !!w.querySelector('.person-page'); });
                 if (!has) return null;
-                return await measure(styles, scopes);
-            } catch (e) { if (dead(e) && k < 3) { await prepare(); continue; } throw e; }
+                step('mesure'); const r = await measure(styles, scopes); step('mesuré'); return r;
+            } catch (e) { if (dead(e) && k < 3 && !my.cancel) { await prepare(); continue; } throw e; }
         }
     };
 
@@ -226,6 +230,7 @@ const SCOPE_FR = {here: 'Seulement ici', type: 'Ce bloc partout', page: 'Toute l
         const by = {}; [...new Set(cat)].forEach(x => { const k = x.split(':')[0]; (by[k] = by[k] || []).push(x); });
         const step = {list: 8, graph: 4, stat: 4};
         let targets = [...Object.entries(by).flatMap(([k, v]) => (SLOW ? v : v.filter((_, j) => j % (step[k] || 1) === 0))), 'fiche:personne', 'fiche:dossier'];
+        if (process.env.APPLIQUES_PAGES) targets = process.env.APPLIQUES_PAGES.split(','); // (quelques pages nommées)
         const FROM = Number(process.env.APPLIQUES_DEPUIS) || 0; if (FROM) targets = targets.slice(FROM); // (reprendre plus loin)
         if (LIM) targets = targets.slice(0, LIM);
         const all = {pages: 0, frames: 0, checked: 0, none: [], failed: [], slow: []}, bad = [];
@@ -235,7 +240,8 @@ const SCOPE_FR = {here: 'Seulement ici', type: 'Ce bloc partout', page: 'Toute l
             if (++i % 25 === 0) console.log(`  … ${i} / ${targets.length} (${Math.round((Date.now() - t0) / 1000)} s, ${bad.length} en défaut)`);
             const tp = Date.now(); if (process.env.APPLIQUES_BAVARD) console.log(`  → ${tg}`);
             try {
-                const r = await Promise.race([once(tg, [['tout', FULL]], SCOPES), sleep(45000).then(() => { throw new Error('trop long (45 s)'); })]);
+                const my = {};
+                const r = await Promise.race([once(tg, [['tout', FULL]], SCOPES, my), sleep(45000).then(() => { my.cancel = true; throw new Error('trop long (45 s)'); })]);
                 const dt = Date.now() - tp; if (dt > 5000) { all.slow.push(tg); console.log(`  ⏱ ${tg} : ${Math.round(dt / 1000)} s ${JSON.stringify(r?.ms || {})}`); }
                 if (!r) continue;
                 if (!r.frames) { all.none.push(tg); continue; }

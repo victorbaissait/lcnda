@@ -111,7 +111,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         await p.waitForFunction(() => window.LCNDA_EXT?.officialBases);
         const api = (x, q = {}) => p.evaluate(([y, z]) => window.LCNDA_APP.api(y, z).catch(e => ({error: e.message})), [x, q]);
         const post = (a, b) => p.evaluate(async ([x, y]) => { try { const r = await window.LCNDA_APP.api(x, {}, {method: 'POST', body: y}); return r.result || r; } catch (e) { return {error: e.message}; } }, [a, b]);
-        const openPerson = async id => { await p.evaluate(i => window.LCNDA_APP.openPersonById(i), id); await p.waitForSelector('.person-page', {timeout: 20000}); await sleep(900); };
+        const openPerson = async id => { await p.evaluate(i => window.LCNDA_APP.openPersonById(i), id); await p.waitForSelector('.person-page', {timeout: 20000}); await p.waitForFunction(i => window.LCNDA_APP.state.currentPersonId === i && !document.querySelector(`#workspace .bo-person[data-bo-person]:not([data-bo-person="${i}"])`), id, {timeout: 20000}); await sleep(900); }; // la fiche demandée à l’écran (plus celle d’avant)
         const toastWait = re => p.waitForFunction(r => [...document.querySelectorAll('.ui-toast')].some(x => new RegExp(r).test(x.textContent)), re, {timeout: 30000});
         const toastClick = async re => { await toastWait(re); await p.evaluate(r => [...document.querySelectorAll('.ui-toast')].reverse().find(x => new RegExp(r).test(x.textContent)).querySelector('button').click(), re); await sleep(900); };
         const settings = async () => { await p.evaluate(() => { const A = window.LCNDA_APP; A.state.maintenanceTab = 'bases_officielles'; A.setModule('maintenance'); }); await p.waitForSelector('.bo-set [data-bo-row="mpf"]', {timeout: 20000}); };
@@ -131,7 +131,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.waitForSelector('.bo-person [data-bo-offer="mpf"]', {timeout: 20000});
             assert.ok(await p.$('.bo-person [data-bo-offer="leonore"]'));
             await p.waitForFunction(() => /Installer la base Morts pour la France \(\d/.test(document.querySelector('[data-bo-offer="mpf"]').textContent), null, {timeout: 20000});
-            await p.click('[data-bo-dismiss="leonore"]'); await sleep(400);
+            await p.click('[data-bo-dismiss="leonore"]'); await p.waitForFunction(() => !document.querySelector('.bo-person [data-bo-offer="leonore"]'), null, {timeout: 10000}).catch(() => {});
             assert.ok(!(await p.$('.bo-person [data-bo-offer="leonore"]')), 'plus proposée');
             assert.deepStrictEqual(await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-bases-officielles'))), {dismiss: {leonore: true}});
             await toastClick('ne sera plus proposée');
