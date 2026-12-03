@@ -512,21 +512,21 @@
             // lieu tapé à la main : il entre dans ta base tel quel (on pourra le compléter dans Lieux)
             post('picker_place_adopt', {name: row.text}).then(r => done({...(r.item || {}), id: Number(r.id), kind: 'place', group: 'base', title: r.item?.title || row.text})).catch(err => toast(err.message, 'error'));
         } else if (row.kind === 'person') {
-            createPerson(row.text, done);
+            createPerson(row.text, done, c.opts.animals === 2 ? 'animal' : 'human'); // un menu de personnes crée une personne (un animal seulement dans un menu d'animaux), quel que soit l'onglet visité avant
         } else if (row.kind === 'graph' && window.LCNDA_EXT?.newStatFor) {
             // 📈 l'Éditeur de graphiques s'ouvre (la fenêtre de choix se ferme), avec le nom tapé ; une fois enregistré, on le pose
             c.el.closest('dialog[open]')?.close(); window.LCNDA_EXT.newStatFor({name: row.text});
         } else toast(`Crée-la d’abord dans l’outil, puis choisis-la ici.`);
     }
     /** Repli de « ＋ Créer la fiche » : la fenêtre « Nouvelle fiche » de l'app, préremplie ; la fiche enregistrée est choisie. */
-    async function createPerson(text, done) {
+    async function createPerson(text, done, kind = 'human') {
         const dlg = document.getElementById('person-dialog'), form = document.getElementById('person-form');
         if (!dlg || !form) { toast('Crée d’abord la fiche dans Personnes, puis choisis-la ici.'); return; }
         const find = async () => { try { const d = await get({kind: 'person', q: text, limit: 100}); return (d.groups || []).flatMap(g => g.items); } catch (_) { return []; } };
         const before = new Set((await find()).map(x => x.id));
         // la fenêtre « Nouvelle fiche » de l'app, depuis n'importe quel écran (plus besoin d'être dans Personnes)
         const openNew = window.LCNDA_APP?.openNewPersonDialog;
-        if (typeof openNew === 'function') openNew(); else document.getElementById('new-person')?.click();
+        if (typeof openNew === 'function') openNew({kind}); else document.getElementById('new-person')?.click();
         if (!dlg.open) { toast('Crée d’abord la fiche dans Personnes, puis choisis-la ici.'); return; }
         let savedId = 0; const onSaved = e => { if (e.detail?.created) savedId = Number(e.detail.person?.id) || 0; };
         document.addEventListener('lcnda:person-saved', onSaved);

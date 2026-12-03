@@ -817,7 +817,7 @@
         atelier: ['＋ Nouveau projet', () => ext.atelierNewProject?.()], tableaux: ['＋ Nouveau tableau', () => ext.newBoard?.()],
         photo: ['＋ Nouvelle enquête photo', () => ext.enqSix?.newPhoto?.()], pistes: null}; // 📌 Pistes : rien à créer d'ici (une piste est dans une enquête)
     // les actions rapides (cachées au départ, comme les outils) : [clé, icône, nom, ce que fait le clic]
-    const TB_ACTS = [['newperson', '👤', 'Nouvelle personne', () => A().openNewPersonDialog?.()]];
+    const TB_ACTS = [['newperson', '👤', 'Nouvelle personne', () => A().openNewPersonDialog?.({kind: 'human'})]];
     const tbTools = () => [
         ...TB_ACTS.map(([k, icon, label, run]) => ({key: 'act_' + k, icon, label, group: 'Action', go: run})),
         ...(ext.editToolsList?.() || []).map(t => ({key: 'et_' + t.key, icon: t.icon || '🛠️', label: t.label, group: 'Outil de modification', newLabel: String(t.createLabel || '＋ Nouveau projet'),

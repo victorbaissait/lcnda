@@ -98,7 +98,7 @@
         const kit = A()?.shortcutKit, out = [];
         (kit?.commands?.() || []).filter(c => ['global', 'any'].includes(c.ctx) && !['back', 'forward', 'find', 'split_orientation', 'switch_half', 'undo'].includes(c.id))
             .forEach(c => out.push({key: c.id, icon: ACTION_ICONS[c.id] || '⚡', label: ACTION_LABELS[c.id] || c.label, run: () => kit.run(c.id)}));
-        if (!out.some(a => a.key === 'new_person') && A()?.openNewPersonDialog) out.unshift({key: 'new_person', icon: '＋', label: '＋ Nouvelle personne', run: () => A().openNewPersonDialog()});
+        if (!out.some(a => a.key === 'new_person') && A()?.openNewPersonDialog) out.unshift({key: 'new_person', icon: '＋', label: '＋ Nouvelle personne', run: () => A().openNewPersonDialog({kind: 'human'})});
         if (A()?.openBattueDialog) out.push({key: 'new_battue', icon: '🔦', label: '＋ Nouvelle battue', run: async () => { await enq('battue')(); A().openBattueDialog(); }});
         if (ext.atelierNewProject) out.push({key: 'new_atelier', icon: '📚', label: '＋ Nouveau projet de l’Atelier', run: async () => { await enq('atelier')(); ext.atelierNewProject(); }});
         out.push({key: 'new_widget', icon: '🧱', label: '＋ Nouveau widget', run: () => { S().maintenanceTab = 'widget_editor'; return A().setModule('maintenance'); }});

@@ -10413,6 +10413,7 @@ function handle_write(PDO $pdo, string $action, array $data): never
             'delete_pet' => delete_pet($pdo,$data),
             'pet_make_person' => pet_make_person($pdo,$data),
             'pet_trash' => pet_trash($pdo,$data), // 🗑 l'animal et sa fiche, restaurables (lib/pets.php)
+            'animal_to_person' => animal_to_person($pdo,$data), // 👤 une fiche enregistrée en « animal » par erreur redevient une personne
             'pet_for_person' => (function() use ($pdo,$data){$pid=safe_int($data['person_id']??0);if(!person_exists($pdo,$pid))throw new RuntimeException('Fiche introuvable.');$pdo->prepare("UPDATE persons SET kind='animal' WHERE id=?")->execute([$pid]);$petId=pet_of_person($pdo,$pid,true);pet_move_to_person($pdo,$petId);return ['id'=>$petId];})(),
             'save_booklet_design' => save_booklet_design($pdo,$data),
             'save_board' => save_board($pdo,$data),
@@ -11190,6 +11191,8 @@ function add_relation(PDO $pdo,array $data): array
         if(!person_exists($pdo,$personId))throw new RuntimeException('Personne introuvable');
         assert_person_unlocked($pdo,$personId);
         $np=array_intersect_key($data['new_person'],array_flip(['first_name','last_name','middle_name','gender','living_status']));
+        // le parent, l'enfant ou le conjoint créé ici est de la même sorte que la fiche d'où l'on part : une personne pour une personne, un animal pour un animal
+        $np['kind']=person_kind_of($pdo,$personId)==='animal'?'animal':'human';
         $created=save_person($pdo,$np);$relatedId=$createdId=(int)$created['id'];
     }
     if(!$personId||!$relatedId||!in_array($type,['parent','child','spouse'],true))throw new RuntimeException('Relation incomplète');
@@ -11760,6 +11763,32 @@ function merge_duplicate_places(PDO $pdo,array $data): array
 }
 
 /** « human » ou « animal » : une personne et un animal ne sont jamais doublons, ni parents ou conjoints l'un de l'autre */
+/**
+ * 👤 « Cette fiche est une personne » : une fiche enregistrée en « animal » par erreur redevient une personne. Rien n'est effacé :
+ * ses caractéristiques d'animal (race, puce, santé…) restent dans la liste des animaux, comme un animal sans fiche complète.
+ * Refusé si la fiche est reliée à d'autres animaux (parent, petit, conjoint) : il faudrait d'abord retirer ces liens.
+ */
+function animal_to_person(PDO $pdo,array $data): array
+{
+    $id=safe_int($data['person_id']??0);
+    if(!person_exists($pdo,$id))throw new RuntimeException('Fiche introuvable.');
+    assert_person_unlocked($pdo,$id);
+    if(person_kind_of($pdo,$id)!=='animal')return ['id'=>$id,'kind'=>'human','changed'=>false];
+    $rel=$pdo->prepare("SELECT COUNT(*) FROM persons p WHERE p.kind='animal' AND p.id<>:id AND (
+        p.id IN (SELECT partner1_id FROM families WHERE partner2_id=:id UNION SELECT partner2_id FROM families WHERE partner1_id=:id)
+        OR p.id IN (SELECT f.partner1_id FROM families f JOIN family_children c ON c.family_id=f.id WHERE c.child_id=:id UNION SELECT f.partner2_id FROM families f JOIN family_children c ON c.family_id=f.id WHERE c.child_id=:id)
+        OR p.id IN (SELECT c.child_id FROM families f JOIN family_children c ON c.family_id=f.id WHERE f.partner1_id=:id OR f.partner2_id=:id))");
+    $rel->execute([':id'=>$id]);
+    if((int)$rel->fetchColumn())throw new RuntimeException('Cette fiche est reliée à des animaux (parents, petits ou conjoint) : retire d’abord ces liens.');
+    $before=$pdo->query('SELECT * FROM persons WHERE id='.$id)->fetch();
+    $pdo->prepare("UPDATE persons SET kind='human',updated_at=CURRENT_TIMESTAMP WHERE id=?")->execute([$id]);
+    $pets=[];try{$q=$pdo->prepare('SELECT id FROM pets WHERE person_id=?');$q->execute([$id]);$pets=array_map('intval',$q->fetchAll(PDO::FETCH_COLUMN));if($pets)$pdo->prepare('UPDATE pets SET person_id=NULL WHERE person_id=?')->execute([$id]);}catch(Throwable){}
+    $after=$pdo->query('SELECT * FROM persons WHERE id='.$id)->fetch();
+    log_change($pdo,'person',$id,'update','Fiche changée d’animal en personne : '.full_name($after),$before,$after+['detached_pets'=>$pets]);
+    rebuild_search($pdo,$id);
+    return ['id'=>$id,'kind'=>'human','changed'=>true,'detached_pets'=>$pets];
+}
+
 function person_kind_of(PDO $pdo,int $id): string
 {
     $s=$pdo->prepare("SELECT COALESCE(kind,'human') FROM persons WHERE id=?");$s->execute([$id]);return (string)($s->fetchColumn()?:'human');

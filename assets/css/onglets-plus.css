@@ -18,8 +18,8 @@ body.is-kiosk .nav-add-tab, html.ms-open .nav-add-tab { display: none !important
 .tp-group h4 { margin: 4px 0 6px; font-size: .9rem; }
 .tp-group > summary { cursor: pointer; font-weight: 600; margin: 4px 0 8px; }
 .tp-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
-.tp-card { display: flex; gap: 8px; align-items: flex-start; border: 1px solid var(--tp-line); border-radius: 10px; padding: 8px 10px; cursor: pointer; min-width: 0; background: var(--card-bg, transparent); }
-.tp-card.is-on { border-color: var(--tp-blue); background: var(--tp-blue-soft); }
+.tp-card { display: flex; gap: 8px; align-items: flex-start; border: var(--line); box-shadow: var(--shadow-small); padding: 8px 10px; cursor: pointer; min-width: 0; background: var(--card-bg, transparent); }
+.tp-card.is-on { border-color: var(--blue); background: var(--blue-soft); }
 .tp-card input { margin-top: 3px; flex: 0 0 auto; }
 .tp-ico { font-size: 1.2rem; flex: 0 0 auto; }
 .tp-txt { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
