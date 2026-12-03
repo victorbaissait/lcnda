@@ -55,6 +55,9 @@ async function startServer() {
     S.revive = async (force = false) => {
         if (S.stopped) return; if (reviving) return reviving;
         if (!fs.existsSync(dbFile)) { fs.mkdirSync(path.join(tmp, 'media'), {recursive: true}); fs.writeFileSync(dbFile, dbCopy); console.log('  (la base d’essai avait disparu : remise)'); }
+        // les 4 équipiers du serveur PHP tués de l'extérieur (il reste seul, tout passe à la file) : relancé aussi
+        const kids = () => { try { return fs.readdirSync('/proc').filter(d => /^\d+$/.test(d)).filter(d => { try { return fs.readFileSync(`/proc/${d}/stat`, 'utf8').split(') ')[1].split(' ')[1] === String(S.proc.pid); } catch (_) { return false; } }).length; } catch (_) { return 4; } };
+        if (!force && S.proc && fs.existsSync('/proc') && kids() === 0) force = true;
         if (!force) { try { await fetch(S.base + 'api.php?action=kiosk_state'); return; } catch (_) {} }
         reviving = (async () => { if (!(await serve(false))) await serve(true); })().finally(() => { reviving = null; });
         return reviving;
@@ -148,7 +151,7 @@ const INIT = () => {
                 p.on('crash', () => { if (process.env.DUP_VERBOSE) console.log(`  (la page a planté : ${p.__ctx || 'au chargement'})`); });
                 p.on('dialog', d => d.dismiss().catch(() => {})); p.on('download', d => d.cancel().catch(() => {}));
                 ctx.on('page', pp => { if (pp !== p) pp.close().catch(() => {}); });
-                await p.goto(S.base + '#dashboard', {timeout: 180000}); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP.defaultMaintenanceTabs, null, {timeout: 180000});
+                await p.goto(S.base + '#dashboard', {timeout: 180000, waitUntil: 'domcontentloaded'}); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP.defaultMaintenanceTabs, null, {timeout: 180000});
                 await settle(p, 6000);
                 // les identifiants déjà en double au chargement : pas comptés (seulement les nouveaux)
                 p.baseIds = new Set(await p.evaluate(() => window.__dupIds()));
