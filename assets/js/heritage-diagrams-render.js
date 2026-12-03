@@ -62,19 +62,71 @@
     const rows = (spec, key = 'rows') => (Array.isArray(spec[key]) ? spec[key] : []).filter(r => r && typeof r === 'object');
 
     /* ─── Légende ─── */
-    function legendSvg(items, x, y, maxW, fs, vertical = false) {
-        let cx = x, cy = y, out = '', lineH = fs * 1.7, w = 0;
+    /** st : le style de la légende (o.tx.leg, « 🔤 Textes autour du dessin ») = {size (taille des noms), sw (× la taille des carrés), fill, font, weight} */
+    function legendSvg(items, x, y, maxW, fs, vertical = false, st = {}) {
+        const ls = st.size || fs, sw = clamp(num(st.sw) || 1, .3, 4), sq = ls * sw, ta = txtAttrs(st);
+        let cx = x, cy = y, out = '', lineH = Math.max(ls, sq) * 1.7, w = 0;
         for (const it of items) {
-            const lw = fs * 1.3 + 6 + textW(it.label, fs);
+            const lw = sq * 1.3 + 6 + textW(it.label, ls);
             if (!vertical && cx > x && cx + lw > x + maxW) { cx = x; cy += lineH; }
             const mid = cy + lineH / 2;
-            if (it.type === 'line' || it.type === 'dash') out += `<line x1="${r2(cx)}" y1="${r2(mid)}" x2="${r2(cx + fs * 1.3)}" y2="${r2(mid)}" stroke="${color(it.color, '#000')}" stroke-width="${it.width || 2}"${it.type === 'dash' ? ' stroke-dasharray="4 3"' : ''}/>`;
-            else out += `<rect x="${r2(cx)}" y="${r2(mid - fs / 2)}" width="${r2(fs * 1.3)}" height="${r2(fs)}" rx="2" fill="${color(it.color)}"/>`;
-            out += T(cx + fs * 1.3 + 6, mid, it.label, {size: fs});
+            if (it.type === 'line' || it.type === 'dash') out += `<line x1="${r2(cx)}" y1="${r2(mid)}" x2="${r2(cx + sq * 1.3)}" y2="${r2(mid)}" stroke="${color(it.color, '#000')}" stroke-width="${it.width || 2}"${it.type === 'dash' ? ' stroke-dasharray="4 3"' : ''}/>`;
+            else out += `<rect x="${r2(cx)}" y="${r2(mid - sq / 2)}" width="${r2(sq * 1.3)}" height="${r2(sq)}" rx="2" fill="${color(it.color)}"/>`;
+            out += `<text x="${r2(cx + sq * 1.3 + 6)}" y="${r2(mid)}" font-size="${r2(ls)}" dominant-baseline="middle"${ta}>${esc(it.label)}</text>`;
             w = Math.max(w, cx - x + lw);
-            if (vertical) cy += lineH; else cx += lw + fs * 1.2;
+            if (vertical) cy += lineH; else cx += lw + ls * 1.2;
         }
         return {svg: out, h: items.length ? (vertical ? cy - y : cy - y + lineH) : 0, w};
+    }
+
+    /* ─── ✎ Les textes autour du dessin : légende, légende des groupes, note, source (o.tx) ───
+     * o.tx = {leg|grp|note|src: {hide, text (note), size (× la taille de départ), color, font (clé de la liste commune, app-fonts.js),
+     *         weight, align (left | center | right), sw (× la taille des carrés : leg, grp)}, pos (below | above | left | right : où se
+     *         posent groupes, note et source), gap (× l'espacement), min (taille minimale en unités du dessin : le Studio d'animation)}.
+     * Une sorte rend ses petits textes du bas dans render(…).foot = [{k: 'grp', items: [{label, color, op}], cls?}, {k: 'note' | 'warn' | 'src', text}]
+     * au lieu de les écrire dans son dessin ; o.source (la source à moi) remplace la sienne ; o.tx.note.text, sa note (ou en ajoute une). */
+    const TX_KEYS = ['leg', 'grp', 'note', 'src'], TX_POS = ['below', 'above', 'left', 'right'], TX_W = [300, 400, 500, 600, 700, 800, 900];
+    const txc = (o, k) => { const t = o?.tx?.[k]; return t && typeof t === 'object' && !Array.isArray(t) ? t : {}; };
+    const txSize = (o, k, base) => Math.max(base * clamp(num(txc(o, k).size) || 1, .3, 6), clamp(num(o?.tx?.min) || 0, 0, 400));
+    /** le style d'un texte : {fill, font (pile CSS), weight, italic} → attributs SVG */
+    const txStyle = (o, k, fill) => { const c = txc(o, k); return {fill: /^#[0-9a-f]{6}$/i.test(c.color || '') ? c.color : fill, font: window.LCNDA_FONTS?.stack?.(c.font) || '', weight: TX_W.includes(Number(c.weight)) ? Number(c.weight) : 0}; };
+    const txtAttrs = st => `${st.weight ? ` font-weight="${st.weight}"` : ''} fill="${esc(st.fill || 'currentColor')}"${st.font ? ` font-family="${esc(st.font)}"` : ''}${st.italic ? ' font-style="italic"' : ''}`;
+    /** couper un texte en lignes de largeur w */
+    const wrapW = (s, w, fs) => { const out = []; let cur = ''; String(s ?? '').split(/\s+/).filter(Boolean).forEach(word => { const t = cur ? cur + ' ' + word : word; if (cur && textW(t, fs) > w) { out.push(cur); cur = word; } else cur = t; }); if (cur) out.push(cur); return out.slice(0, 8); };
+    /** les petits textes d'une sorte, avec la source et la note à moi */
+    function footOf(o, body) {
+        let f = (Array.isArray(body?.foot) ? body.foot : []).filter(x => x && typeof x === 'object' && ['grp', 'note', 'warn', 'src'].includes(x.k));
+        if (o.source) f = [...f.filter(x => x.k !== 'src'), {k: 'src', text: String(o.source), own: true}];
+        const nt = String(txc(o, 'note').text || '').trim();
+        if (nt && !f.some(x => x.k === 'note')) { const i = f.findIndex(x => x.k === 'src'); f.splice(i < 0 ? f.length : i, 0, {k: 'note', text: nt}); }
+        return f;
+    }
+    /** les petits textes posés dans un cadre (x, y, largeur w) → {svg, h} */
+    function footSvg(items, o, x0, y0, w, fs, fg) {
+        const gap = clamp(Number.isFinite(Number(o.tx?.gap)) && o.tx?.gap !== '' && o.tx?.gap != null ? Number(o.tx.gap) : 1, 0, 4);
+        let y = y0, out = '', firstNote = true, n = 0;
+        const ax = (c, lw) => (c.align === 'center' ? x0 + (w - lw) / 2 : c.align === 'right' ? x0 + w - lw : x0);
+        items.forEach(it => {
+            const k = it.k === 'warn' ? 'note' : it.k, c = txc(o, k); if (c.hide) return;
+            if (n++) y += fs * .35 * gap;
+            if (it.k === 'grp') {
+                const sz = txSize(o, 'grp', fs * .78), st = txStyle(o, 'grp', '#333'), sq = sz * 1.05 * clamp(num(c.sw) || 1, .3, 4), lh = Math.max(sz, sq) * 1.45, rows = [[]];
+                let rw = 0; const L = (it.items || []).map(g => ({...g, lw: sq + sz * .45 + textW(g.label, sz)}));
+                L.forEach(g => { const add = (rows[rows.length - 1].length ? sz * 1.2 : 0) + g.lw; if (rows[rows.length - 1].length && rw + add > w) { rows.push([]); rw = 0; } rw += (rows[rows.length - 1].length ? sz * 1.2 : 0) + g.lw; rows[rows.length - 1].push(g); });
+                let s2 = '';
+                rows.forEach((row, ri) => { const tw = row.reduce((a, g, j) => a + g.lw + (j ? sz * 1.2 : 0), 0), cy = y + ri * lh + lh / 2; let x = ax(c, tw);
+                    row.forEach(g => { const gc = color(g.color, '#888'); s2 += `<rect x="${r2(x)}" y="${r2(cy - sq / 2)}" width="${r2(sq)}" height="${r2(sq)}" fill="${gc}"${g.op < 1 ? ` fill-opacity="${r2(g.op)}"` : ''} stroke="${gc}" stroke-width="1.5"/><text class="dg-ft" x="${r2(x + sq + sz * .45)}" y="${r2(cy)}" font-size="${r2(sz)}" dominant-baseline="middle"${txtAttrs(st)}>${esc(g.label)}</text>`; x += g.lw + sz * 1.2; }); });
+                out += `<g class="${esc(it.cls || 'dg-grpkey')}">${s2}</g>`; // la classe de la sorte (cq3-grpkey) ou dg-grpkey y += rows.length * lh;
+                return;
+            }
+            const base = k === 'src' ? (it.own ? .85 : .78) : it.k === 'warn' ? .78 : .75, sz = txSize(o, k, fs * base);
+            const st = {...txStyle(o, k, it.k === 'warn' ? '#a5552a' : it.own ? fg : '#555'), italic: !!it.own};
+            const text = it.k === 'note' && firstNote && String(c.text || '').trim() ? String(c.text).trim().slice(0, 400) : it.text; if (it.k === 'note') firstNote = false;
+            const lines = wrapW(text, w, sz), lh = sz * 1.3, anchor = c.align === 'center' ? 'middle' : c.align === 'right' ? 'end' : 'start', tx = c.align === 'center' ? x0 + w / 2 : c.align === 'right' ? x0 + w : x0;
+            out += `<g class="${k === 'src' ? 'dg-src' : 'dg-note'}">${lines.map((l, j) => `<text class="dg-ft" x="${r2(tx)}" y="${r2(y + j * lh + lh / 2)}" font-size="${r2(sz)}" text-anchor="${anchor}" dominant-baseline="middle"${txtAttrs(st)}>${esc(l)}</text>`).join('')}</g>`;
+            y += lines.length * lh;
+        });
+        return {svg: out, h: y - y0};
     }
 
     /* ─── Assemblage : titre, sous-titre, dessin, légende, source ─── */
@@ -88,24 +140,30 @@
         if (o.title) { head += tag('dg-title', T(o.titleAlign === 'left' ? pad : W / 2, y + fs * .9, o.title, {size: fs * 1.6, weight: 700, anchor: o.titleAlign === 'left' ? 'start' : 'middle'})); y += fs * 2.2; }
         if (o.subtitle) { head += tag('dg-subtitle', T(o.titleAlign === 'left' ? pad : W / 2, y + fs * .6, o.subtitle, {size: fs * 1.05, anchor: o.titleAlign === 'left' ? 'start' : 'middle', fill: fg, style: 'italic'})); y += fs * 1.8; }
         if (o.title || o.subtitle) y += fs * .4;
-        const legPos = kind.noLegend ? 'none' : (o.legend || kind.legend || 'bottom');
-        let body = kind.render(spec, W - pad * 2, fs);
-        let legW = 0;
-        if (legPos === 'right' && body.legend?.length) {
-            legW = Math.min(W * .4, Math.max(...body.legend.map(it => fs * 1.3 + 8 + textW(it.label, fs))) + 10);
-            body = kind.render(spec, W - pad * 3 - legW, fs);
-        }
-        let out = `<g transform="translate(${pad} ${r2(y)})">${body.svg}</g>`;
+        const legPos = kind.noLegend || txc(o, 'leg').hide ? 'none' : (o.legend || kind.legend || 'bottom');
+        const legSt = {size: txSize(o, 'leg', fs), sw: txc(o, 'leg').sw, ...txStyle(o, 'leg', '')}; if (!legSt.fill) delete legSt.fill;
+        const fpos = TX_POS.includes(o.tx?.pos) ? o.tx.pos : 'below';
+        let body = kind.render(spec, W - pad * 2, fs), foot = footOf(o, body);
+        let legW = 0, colW = 0;
+        if (legPos === 'right' && body.legend?.length) legW = Math.min(W * .4, Math.max(...body.legend.map(it => legSt.size * 1.3 * clamp(num(legSt.sw) || 1, .3, 4) + 8 + textW(it.label, legSt.size))) + 10);
+        if ((fpos === 'left' || fpos === 'right') && foot.some(x => !txc(o, x.k === 'warn' ? 'note' : x.k).hide)) colW = Math.round(clamp(W * .3, Math.min(W * .45, fs * 12), W * .45));
+        const bodyW = W - pad * 2 - (legW ? legW + pad : 0) - (colW ? colW + pad : 0), bodyX = pad + (fpos === 'left' && colW ? colW + pad : 0);
+        if (legW || colW) { body = kind.render(spec, bodyW, fs); foot = footOf(o, body); }
+        let out = '';
+        if (fpos === 'above' && foot.length) { const F = footSvg(foot, o, pad, y, W - pad * 2, fs, fg); if (F.h) { out += F.svg; y += F.h + fs * .8; } }
+        const top = y;
+        out += `<g transform="translate(${r2(bodyX)} ${r2(y)})">${body.svg}</g>`;
         let bottom = y + body.h;
         if (body.legend?.length && legPos !== 'none') {
-            if (legPos === 'right') { const L = legendSvg(body.legend, W - pad - legW, y + Math.max(0, body.h / 2 - body.legend.length * fs * .85), legW, fs, true); out += tag('dg-legend', L.svg); bottom = Math.max(bottom, y + L.h); }
-            else { const L0 = legendSvg(body.legend, 0, 0, W - pad * 2, fs); const L = legendSvg(body.legend, Math.max(pad, (W - L0.w) / 2), bottom + fs * .8, W - pad * 2, fs); out += tag('dg-legend', L.svg); bottom += fs * .8 + L.h; }
+            if (legPos === 'right') { const L = legendSvg(body.legend, bodyX + bodyW + pad, y + Math.max(0, body.h / 2 - body.legend.length * legSt.size * .85), legW, fs, true, legSt); out += tag('dg-legend', L.svg); bottom = Math.max(bottom, y + L.h); }
+            else { const L0 = legendSvg(body.legend, 0, 0, bodyW, fs, false, legSt); const L = legendSvg(body.legend, Math.max(bodyX, bodyX + (bodyW - L0.w) / 2), bottom + fs * .8, bodyW, fs, false, legSt); out += tag('dg-legend', L.svg); bottom += fs * .8 + L.h; }
         }
-        if (o.source) { out += tag('dg-src', T(pad, bottom + fs * 1.3, o.source, {size: fs * .85, fill: fg, style: 'italic'})); bottom += fs * 2; }
+        if (fpos === 'below' && foot.length) { const F = footSvg(foot, o, pad, bottom + fs * .7, W - pad * 2, fs, fg); if (F.h) bottom += fs * .7 + F.h + fs * .3; out += F.svg; }
+        if (colW && foot.length) { const F = footSvg(foot, o, fpos === 'left' ? pad : W - pad - colW, top, colW, fs, fg); out += F.svg; bottom = Math.max(bottom, top + F.h); }
         const H = Math.ceil(bottom + pad);
         // ⚙️ Personnaliser (heritage-diagram-perso.js) : les axes du dessin (lignes de repère, annotations à une date), puis ce qu'on pose dessus
-        const shift = a => a && {...a, x0: a.x0 + pad, y0: a.y0 + y, ...(Array.isArray(a.points) ? {points: a.points.map(([t, x]) => [t, x + pad])} : {})};
-        const R0 = ext.diagramRender, ctx = {W: Math.ceil(W), H, fs, pad, top: y, axis: shift(body.axis), time: shift(body.time)};
+        const shift = a => a && {...a, x0: a.x0 + bodyX, y0: a.y0 + top, ...(Array.isArray(a.points) ? {points: a.points.map(([t, x]) => [t, x + bodyX])} : {})};
+        const R0 = ext.diagramRender, ctx = {W: Math.ceil(W), H, fs, pad, top, axis: shift(body.axis), time: shift(body.time)};
         let deco = ''; if (typeof R0?.overlay === 'function') { try { deco = R0.overlay(spec, ctx) || ''; } catch (e) { console.error(e); } }
         const scope = 'dgs' + (++styleSeq), css = typeof R0?.styleCss === 'function' ? R0.styleCss(o, scope) : '';
         out += deco;
@@ -718,5 +776,5 @@
         // finish(svg, spec) : le format 16:9, A4, carré (heritage-diagram-donnees.js)
         try { const out = compose(s, kind, W); return typeof R0?.finish === 'function' ? R0.finish(out, s) : out; } catch (e) { console.error(e); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} 60" width="${W}" height="60"><text x="10" y="35" font-size="14" fill="#c00">Dessin impossible : ${esc(e.message)}</text></svg>`; }
     }
-    ext.diagramRender = {svg, KINDS, COMMON, PALETTES, when, num, ticks, logTicks, apportion, arcSeats, horseshoeSeats, squarify, color, textW, FONT};
+    ext.diagramRender = {svg, KINDS, COMMON, PALETTES, when, num, ticks, logTicks, apportion, arcSeats, horseshoeSeats, squarify, color, textW, FONT, TX_KEYS, TX_POS, footOf};
 })();

@@ -1,0 +1,720 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cartes à dessiner</title>
+<style>
+:root{--bg:#f4f5f7;--paper:#fff;--ink:#111;--muted:#555;--soft:#777;--line:#eceef2;--line2:#c9ced8;--blue:#055dff;--blue-bg:#eef4ff;--blue-ink:#1a3d8f;--green:#1a7f37;--green-bg:#eaf6ee;--yel:#d4a800;--yel-bg:#fff8d6;--yel-ink:#7a5d00;--red:#c62828;--red-bg:#fdecec;--grey-bg:#f1f2f4;--shadow:rgba(5,93,255,.25);--hover:#f6f8fc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121417;--paper:#1c1f24;--ink:#eceef2;--muted:#b4b9c3;--soft:#9aa0aa;--line:#2c3038;--line2:#454b55;--blue:#5b93ff;--blue-bg:#18233a;--blue-ink:#a9c4ff;--green:#4cc070;--green-bg:#15281c;--yel:#e0b93a;--yel-bg:#2c2612;--yel-ink:#f0d276;--red:#ff6b6b;--red-bg:#331a1a;--grey-bg:#262a31;--shadow:rgba(91,147,255,.22);--hover:#22262d}}
+:root[data-theme="dark"]{--bg:#121417;--paper:#1c1f24;--ink:#eceef2;--muted:#b4b9c3;--soft:#9aa0aa;--line:#2c3038;--line2:#454b55;--blue:#5b93ff;--blue-bg:#18233a;--blue-ink:#a9c4ff;--green:#4cc070;--green-bg:#15281c;--yel:#e0b93a;--yel-bg:#2c2612;--yel-ink:#f0d276;--red:#ff6b6b;--red-bg:#331a1a;--grey-bg:#262a31;--shadow:rgba(91,147,255,.22);--hover:#22262d}
+*{box-sizing:border-box}
+html{overflow-x:hidden}
+body{background:var(--bg);padding:28px;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);margin:0;line-height:1.45;overflow-wrap:anywhere}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:19px;margin:6px 0 6px}
+.part{font:800 12px system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin:30px 0 0;border-top:3px solid var(--ink);padding-top:10px}
+.sub{color:var(--muted);margin:0 0 14px;font-size:14px;max-width:1000px}
+.wrap{max-width:1384px;margin:0 auto}
+.simple{background:var(--paper);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--shadow);padding:14px 18px;font-size:14px;max-width:1000px}
+.simple p{margin:0 0 8px}.simple p:last-child{margin:0}
+.theme{position:fixed;top:10px;right:10px;z-index:50;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:700 12px system-ui;padding:5px 9px;cursor:pointer}
+.note{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+.mini{font-size:12px;color:var(--muted)}
+code{font:11.5px ui-monospace,Menlo,Consolas,monospace;color:var(--muted);word-break:break-word}
+.qq{background:var(--paper);border:2px solid var(--ink);padding:14px 16px;margin:12px 0;box-shadow:4px 4px 0 var(--shadow);max-width:1000px}
+.qq h3{margin:0 0 6px;font-size:15px}
+.qq .opt{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:4px 0;cursor:pointer}
+.qq .reco{font-size:13px;margin-top:8px;border-left:4px solid var(--green);background:var(--green-bg);padding:7px 11px}
+.qq.done{border-color:var(--green)}.qq .done-tag{display:inline-block;font:800 12px system-ui;color:var(--green);background:var(--green-bg);padding:2px 8px;margin-left:6px}
+.choose-title{font:800 12px system-ui;letter-spacing:.1em;text-transform:uppercase;color:var(--yel-ink);background:var(--yel-bg);display:inline-block;padding:3px 9px;margin:16px 0 0;border:2px solid var(--ink)}
+.cb{width:14px;height:14px;border:2px solid var(--ink);display:inline-block;flex:none;margin-top:2px}.cb.on{background:var(--blue);border-color:var(--blue);box-shadow:inset 0 0 0 2px var(--paper)}
+.demo-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px;font-size:13px}
+.demo-bar .lab{font:800 11px system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.demo-bar label{display:inline-flex;gap:5px;align-items:center}
+.tb{border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:700 12.5px system-ui;padding:5px 10px;cursor:pointer;box-shadow:3px 3px 0 var(--shadow)}
+.tb[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+select,input[type=text]{border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:600 12.5px system-ui;padding:4px 6px;max-width:100%;border-radius:0}
+input[type=color]{width:34px;height:28px;border:2px solid var(--ink);padding:0;background:var(--paper);cursor:pointer}
+input[type=range]{accent-color:var(--blue);max-width:100%}
+.stage{background:repeating-linear-gradient(135deg,var(--grey-bg) 0 14px,var(--bg) 14px 28px);border:2px solid var(--ink);padding:20px;display:flex;justify-content:center}
+.mapbox{border:2px solid var(--ink);box-shadow:6px 6px 0 var(--shadow);background:#fff;width:100%;max-width:980px;line-height:0}
+.mapbox svg{width:100%;height:auto;display:block}
+.src{font-size:11.5px;color:var(--muted);margin:8px 0 0;max-width:1000px}
+.pill{display:inline-flex;gap:4px;align-items:center;font:700 11px/1.2 system-ui;padding:3px 8px;border-radius:999px;background:var(--grey-bg);color:var(--muted);white-space:nowrap}
+.pill.ok{background:var(--green-bg);color:var(--green)}.pill.blue{background:var(--blue-bg);color:var(--blue-ink)}
+/* onglets */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 6px;position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0}
+.tabs button{background:var(--paper);border:2px solid var(--ink);padding:7px 12px;box-shadow:4px 4px 0 var(--shadow);color:var(--ink);font:600 13px system-ui;cursor:pointer;text-align:left}
+.tabs button b{display:block;font-size:15px}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+.view{display:none}.view.on{display:block}
+.quick{background:var(--paper);border:2px solid var(--ink);padding:10px 12px;margin:16px 0 0;box-shadow:4px 4px 0 var(--shadow)}
+.quick .demo-bar{margin:0}
+.mod{font:700 11px system-ui;color:var(--yel-ink);background:var(--yel-bg);padding:2px 7px}
+/* planche */
+.pl-wrap{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:18px;width:100%;max-width:1100px;background:var(--m-bg,#fff);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--shadow);padding:16px}
+.planche{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:10px}
+.case{border:1.5px dashed currentColor;line-height:0;cursor:pointer;position:relative}
+.case svg{width:100%;height:auto;display:block}
+.pl-leg{line-height:1.3;font-size:12px}
+.grad{width:22px;height:170px;border:1px solid currentColor}
+.atlas{display:none;gap:14px;flex-wrap:wrap;margin-top:14px}.atlas.on{display:flex}
+.page{width:170px;aspect-ratio:210/297;background:#fff;border:1.5px solid #222;box-shadow:4px 4px 0 var(--shadow);padding:10px;display:flex;flex-direction:column;gap:6px;color:#111;font-size:11px;line-height:1.3}
+.page svg{width:100%;height:auto}
+/* outil */
+.tool{display:grid;grid-template-columns:250px minmax(0,1fr) 300px;gap:0;border:2px solid var(--ink);background:var(--paper);box-shadow:6px 6px 0 var(--shadow);width:100%}
+.tool>aside,.tool>main{min-width:0}
+.tool .bar{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center;border-bottom:2px solid var(--ink);padding:8px;background:var(--grey-bg)}
+.tool .bar .sp{flex:1}
+.panel{padding:10px;font-size:12.5px}
+.panel h4{font:800 11px system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:4px 0 8px}
+.layers{border-right:2px solid var(--ink)}
+.stylep{border-left:2px solid var(--ink);max-height:880px;overflow:auto}
+.lay{list-style:none;margin:0;padding:0}
+.lay li{display:grid;grid-template-columns:16px 26px 26px minmax(0,1fr) 22px;gap:4px;align-items:center;border:1.5px solid var(--line2);background:var(--paper);margin:0 0 4px;padding:4px 5px}
+.lay li.sel{border-color:var(--blue);background:var(--blue-bg)}
+.lay li.drag{opacity:.4}
+.lay li .h{cursor:grab;color:var(--soft);font-size:12px}
+.lay li button{border:1px solid var(--line2);background:var(--paper);color:var(--ink);cursor:pointer;font-size:12px;padding:1px 0;line-height:1.4}
+.lay li button.off{opacity:.35}
+.lay li .nm{cursor:pointer;font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lay li .op{grid-column:2/-1;display:flex;gap:6px;align-items:center;font-size:11px;color:var(--muted)}
+.lay li .op input{flex:1;min-width:0}
+.lay li .ud{display:flex;flex-direction:column;gap:1px}.lay li .ud button{font-size:9px;line-height:1}
+.canvas{padding:12px;background:repeating-linear-gradient(135deg,var(--grey-bg) 0 12px,var(--bg) 12px 24px)}
+.canvas .mapbox{max-width:none;box-shadow:none}.canvas .stick{position:sticky;top:76px}
+@media (max-width:1100px){.canvas .stick{position:static}}
+.canvas svg [data-drag]{cursor:move}
+details.sec{border-top:1.5px solid var(--line2);padding:6px 0}
+details.sec>summary{cursor:pointer;font:800 12px system-ui;letter-spacing:.04em;padding:3px 0}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:5px 0}
+.row>span.k{width:74px;flex:none;color:var(--muted)}
+.row select{flex:1;min-width:0}
+.seg{display:inline-flex;flex-wrap:wrap}
+.seg button{border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);font:600 12px system-ui;padding:3px 7px;margin:0 -1.5px -1.5px 0;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.sw{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:6px 0}
+.sw button{aspect-ratio:1;border:1.5px solid var(--ink);cursor:pointer;padding:0}
+.presets{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.presets button{border:2px solid var(--ink);cursor:pointer;padding:6px;text-align:left;font:700 11.5px system-ui;min-height:46px}
+.presets button[aria-pressed="true"]{outline:3px solid var(--blue);outline-offset:1px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:9px 14px;font:600 13px system-ui;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--shadow);display:none;z-index:60;max-width:calc(100vw - 32px)}
+/* autres */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;max-width:1100px}
+.card{background:var(--paper);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--shadow);padding:12px;font-size:13px}
+.card h3{margin:6px 0 4px;font-size:14.5px}
+.card svg{width:100%;height:auto;border:1.5px solid var(--line2);background:#fbf7ef}
+/* envoyer */
+.send{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:22px;width:100%;max-width:1100px;align-items:start}
+.menu{background:var(--paper);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--shadow);font-size:13px}
+.menu .g{font:800 10.5px system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);padding:8px 12px 2px;border-top:1.5px solid var(--line2)}
+.menu .g:first-child{border-top:0}
+.menu .it{display:flex;gap:8px;padding:6px 12px;cursor:pointer}
+.menu .it:hover,.menu .it.hl{background:var(--blue-bg)}
+.menu .it small{display:block;color:var(--muted);font-size:11.5px}
+.dlg{background:var(--paper);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--shadow);font-size:13px}
+.dlg header{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:2px solid var(--ink);font-weight:800}
+.dlg .bd{padding:12px;display:grid;gap:10px}
+.dlg fieldset{border:1.5px solid var(--line2);margin:0;padding:8px 10px}
+.dlg legend{font:800 11px system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);padding:0 4px}
+.dlg label{display:flex;gap:7px;align-items:flex-start;margin:4px 0}
+.dlg label input{margin-top:3px;flex:none}
+.dlg footer{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;padding:10px 12px;border-top:2px solid var(--ink)}
+.chosen{font:800 11.5px system-ui;color:var(--green);background:var(--green-bg);padding:2px 7px;display:inline-block}
+.b{display:inline-flex;align-items:center;gap:6px;border-radius:9px;font:700 13px system-ui;padding:7px 13px;cursor:pointer;line-height:1.2}
+.b.pri{background:var(--blue);color:#fff;border:1px solid var(--blue)}
+.b.sec{background:var(--paper);color:var(--ink);border:1px solid var(--line2)}
+pre.code{background:var(--grey-bg);border:1.5px solid var(--line2);padding:8px;font:11px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;margin:0;color:var(--ink)}
+@media (max-width:1100px){.tool{grid-template-columns:minmax(0,1fr)}.tool .bar{order:-1}.tool .bar .sp{display:none}.canvas{order:0}.layers{order:1}.stylep{order:2}.layers{border-right:0;border-bottom:2px solid var(--ink)}.stylep{border-left:0;border-top:2px solid var(--ink);max-height:none}}
+@media (max-width:820px){body{padding:14px}.stage{padding:10px}.pl-wrap{grid-template-columns:minmax(0,1fr);padding:10px}.planche{grid-template-columns:repeat(2,minmax(0,1fr))}.send{grid-template-columns:minmax(0,1fr)}.tabs{position:static}.grad{height:110px}.theme{position:absolute}}
+</style></head><body>
+<button class="theme" type="button" id="theme">◐ clair / sombre</button>
+<div class="wrap">
+
+<h1>🗺 Des cartes qu’on dessine comme dans un outil de design</h1>
+<p class="sub">Une maquette qui se clique, pour valider avant de construire. Idées venues des logiciels de cartographie (comme QGIS) et des belles cartes de journaux : on garde l’esprit, pas leur apparence. Tout est fictif : familles MAZAUD, LACOMBE, DURAND et VALOMBRE ; la ville « Valmont-sur-Ruisse » n’existe pas ; les formes des arrondissements de Paris et des villes sont dessinées à la main.</p>
+
+<div class="simple">
+<p><b>En bref.</b> Dans <i>Diagrammes</i>, un nouveau genre de diagramme « 🗺 Carte à dessiner ». On y pose les lieux de la famille (naissances, mariages, décès, domiciles des recensements) sur un fond : <b>Paris par arrondissement</b>, <b>une ville rue par rue</b>, ou <b>une planche de plusieurs villes</b> à la même échelle.</p>
+<p><b>Tout se règle</b>, comme dans un logiciel de dessin : des <b>calques</b> empilés (on les montre, on les cache, on les verrouille, on change l’ordre et la transparence) et, pour chaque élément, la police, la taille, les couleurs, le fond, les traits, les ombres, la façon de montrer les données… Des <b>styles tout faits</b> pour démarrer, qu’on modifie ensuite. ↶ Annuler à tout moment.</p>
+<p><b>Essaie :</b> change le style ou la police juste en dessous, ça s’applique à toutes les cartes de la page.</p>
+</div>
+
+<div class="quick">
+<div class="demo-bar">
+<span class="lab">Essayer</span>
+<span class="lab" style="color:var(--muted)">Style :</span>
+<span id="qpresets" class="demo-bar" style="margin:0"></span>
+<label>Police <select data-k="font" id="qfont"></select></label>
+<label>Couleur principale <input type="color" data-k="acc"></label>
+<label>Fond <select data-k="fond"><option value="uni">uni</option><option value="papier">papier</option><option value="quadrille">quadrillé</option><option value="image">image</option></select></label>
+<button class="tb" type="button" data-cmd="undo">↶ Annuler</button>
+<span id="qmod"></span>
+</div>
+</div>
+
+<div class="tabs" role="tablist">
+<button type="button" role="tab" data-tab="A" aria-selected="true"><b>A</b>Paris par arrondissement</button>
+<button type="button" role="tab" data-tab="B"><b>B</b>Une ville rue par rue</button>
+<button type="button" role="tab" data-tab="C"><b>C</b>Plusieurs villes côte à côte</button>
+<button type="button" role="tab" data-tab="D"><b>D</b>L’outil : calques et styles</button>
+<button type="button" role="tab" data-tab="F"><b>E</b>Envoyer la carte ailleurs</button>
+<button type="button" role="tab" data-tab="E"><b>F</b>Plus tard</button>
+</div>
+
+<!-- ═════════ A ═════════ -->
+<section class="view on" id="vA">
+<div class="part">Vue A</div><h2>Paris par arrondissement</h2>
+<p class="sub">Les 20 arrondissements, colorés selon le nombre d’événements de la famille qui s’y sont passés (naissances, mariages, décès, domiciles). Plus c’est foncé, plus il y en a. On peut aussi montrer un point par événement.</p>
+<div class="demo-bar">
+<span class="lab">Montrer</span>
+<span class="seg" data-k="aMode"><button type="button" data-v="choro">Couleurs par arrondissement</button><button type="button" data-v="points">Un point par événement</button><button type="button" data-v="prop">Points proportionnels</button></span>
+<span class="lab">Familles</span>
+<span class="seg" id="afam"></span>
+</div>
+<div class="stage"><div class="mapbox" id="mapA"></div></div>
+<p class="src">Contours : maquette dessinée à la main. La vraie version utilise les contours officiels de l’IGN (ADMIN EXPRESS, couche « arrondissements municipaux »), Licence Ouverte Etalab 2.0 — mention ajoutée sous la carte automatiquement.</p>
+<div class="choose-title">À choisir</div>
+<div class="qq"><h3>A1. Les tranches de couleur</h3>
+<div class="opt"><span class="cb on"></span><span><b>Tranches calculées toutes seules</b> (5 tranches, modifiables à la main).</span></div>
+<div class="opt"><span class="cb"></span><span>Toujours les mêmes tranches (0, 1–5, 6–12, 13–20, 21 et plus).</span></div>
+<div class="reco">Ma recommandation : <b>calculées toutes seules</b>, avec « ✎ Modifier les tranches » pour qui veut.</div></div>
+<div class="qq"><h3>A2. Quelles villes découpées en arrondissements ?</h3>
+<div class="opt"><span class="cb on"></span><span><b>Paris, Lyon et Marseille</b> (les trois que l’IGN découpe).</span></div>
+<div class="opt"><span class="cb"></span><span>Aussi les quartiers d’autres villes (contours moins officiels, à chercher ailleurs).</span></div></div>
+<div class="qq"><h3>A3. Les fonds de carte sont-ils livrés avec l’app ?</h3>
+<div class="opt"><span class="cb on"></span><span><b>Oui pour Paris, Lyon, Marseille</b> (petits fichiers, marche sans Internet).</span></div>
+<div class="opt"><span class="cb"></span><span>Non, téléchargés la première fois qu’on s’en sert, puis gardés.</span></div></div>
+</section>
+
+<!-- ═════════ B ═════════ -->
+<section class="view" id="vB">
+<div class="part">Vue B</div><h2>Une ville rue par rue</h2>
+<p class="sub">Chaque rue est un trait : épais pour les avenues, moyen pour les rues, fin pour les chemins. Les lieux de la famille sont posés dessus, les rues où vivaient des ancêtres sont surlignées, et chaque petit point est un foyer du recensement de 1906.</p>
+<div class="demo-bar">
+<span class="lab">Calques</span>
+<label><input type="checkbox" data-layer="eau"> Eau</label>
+<label><input type="checkbox" data-layer="parcs"> Parcs et bois</label>
+<label><input type="checkbox" data-layer="foyers"> Petits points (foyers 1906)</label>
+<label><input type="checkbox" data-layer="chaleur"> Chaleur</label>
+<label><input type="checkbox" data-k="bHi"> Rues des ancêtres surlignées</label>
+<label>Montrer <select data-k="repr" class="reprsel"></select></label>
+</div>
+<div class="stage"><div class="mapbox" id="mapB"></div></div>
+<p class="src">Rues, eau et parcs : maquette inventée. La vraie version prend les rues dans OpenStreetMap par l’API Overpass (déjà utilisée par l’app dans <code>lib/commune_plus.php</code>) : on n’envoie que le cadre de la ville (4 nombres), <b>jamais un nom de personne</b>. Les rues sont gardées sur l’ordinateur pour marcher sans Internet ensuite. Licence ODbL : la mention « © contributeurs OpenStreetMap » reste sur la carte et dans les exports.</p>
+<div class="choose-title">À choisir</div>
+<div class="qq"><h3>B1. Les petits points « foyers du recensement »</h3>
+<div class="opt"><span class="cb on"></span><span><b>Seulement si on a transcrit le recensement de la ville</b> (sinon le calque n’est pas proposé).</span></div>
+<div class="opt"><span class="cb"></span><span>Aussi des points « au hasard le long des rues », juste pour faire joli.</span></div>
+<div class="reco">Ma recommandation : <b>seulement les vrais</b>. Une carte qui a l’air exacte ne doit pas inventer.</div></div>
+<div class="qq"><h3>B2. Quand on n’a pas l’adresse exacte</h3>
+<div class="opt"><span class="cb on"></span><span><b>On met le point au milieu de la rue</b>, avec un petit « ≈ » dans la bulle.</span></div>
+<div class="opt"><span class="cb"></span><span>On surligne seulement la rue, sans point.</span></div>
+<div class="opt"><span class="cb"></span><span>On ne montre rien.</span></div></div>
+<div class="qq"><h3>B3. Les rues d’autrefois</h3>
+<div class="opt"><span class="cb on"></span><span><b>On montre les rues d’aujourd’hui</b>, et l’ancien nom entre parenthèses quand on le connaît (« rue Haute (anc. rue du Four) »).</span></div>
+<div class="opt"><span class="cb"></span><span>On peut aussi poser une vieille carte scannée en fond (calque « image »), réglable en transparence.</span></div></div>
+</section>
+
+<!-- ═════════ C ═════════ -->
+<section class="view" id="vC">
+<div class="part">Vue C</div><h2>Plusieurs villes côte à côte</h2>
+<p class="sub">Une planche de villes, chacune dans sa case avec son nom en haut à gauche. Avec « même échelle », une grande ville paraît grande et une petite paraît petite. Clique une case pour la mettre en avant.</p>
+<div class="demo-bar">
+<label><input type="checkbox" data-k="cSame"> Même échelle</label>
+<span class="lab">Montrer</span>
+<span class="seg" data-k="cMode"><button type="button" data-v="chaleur">Chaleur</button><button type="button" data-v="points">Points</button></span>
+<label><input type="checkbox" data-k="cDots"> Ombre en points décalés</label>
+<label>Colonnes <select data-k="cCols" data-num="1"><option>2</option><option>3</option><option>4</option><option>6</option></select></label>
+<button class="tb" type="button" id="atlasBtn">📖 Une page par ville (atlas)</button>
+</div>
+<div class="stage">
+<div style="width:100%;max-width:1100px">
+<div class="pl-wrap" id="plwrap"><div class="planche" id="planche"></div><div class="pl-leg" id="plleg"></div></div>
+<div class="atlas" id="atlas"></div>
+</div></div>
+<p class="src">Formes des villes : inventées pour la maquette. La vraie version prend les contours des communes de l’IGN (ADMIN EXPRESS, Licence Ouverte Etalab 2.0).</p>
+<div class="choose-title">À choisir</div>
+<div class="qq"><h3>C1. Quelles villes dans la planche ?</h3>
+<div class="opt"><span class="cb on"></span><span><b>Proposées toutes seules</b> : les 12 communes où la famille a le plus d’événements, puis on en enlève ou en ajoute.</span></div>
+<div class="opt"><span class="cb"></span><span>On les choisit une par une.</span></div></div>
+<div class="qq"><h3>C2. La case mise en avant</h3>
+<div class="opt"><span class="cb on"></span><span><b>Nom en noir et les autres en gris</b> (comme l’exemple).</span></div>
+<div class="opt"><span class="cb"></span><span>En plus, un cadre plein au lieu du pointillé.</span></div></div>
+<div class="qq"><h3>C3. L’atlas « une page par ville »</h3>
+<div class="opt"><span class="cb on"></span><span><b>Un PDF</b> : une page de titre, une page par ville, une page de légende et sources.</span></div>
+<div class="opt"><span class="cb"></span><span>Envoyé dans la Mise en page pour le retoucher avant d’imprimer.</span></div>
+<div class="reco">Ma recommandation : <b>les deux</b> — PDF direct, et « 📤 Envoyer vers… → Mise en page ».</div></div>
+</section>
+
+<!-- ═════════ D ═════════ -->
+<section class="view" id="vD">
+<div class="part">Vue D</div><h2>L’outil : calques à gauche, carte au milieu, style à droite</h2>
+<p class="sub">Comme un logiciel de dessin. À gauche les calques (👁 montrer, 🔒 verrouiller, transparence, glisser pour changer l’ordre). À droite le style de l’élément choisi. Sur la carte, la légende, l’échelle, la flèche du nord et les annotations se déplacent à la souris.</p>
+<div class="tool">
+<div class="bar">
+<button class="tb" type="button" data-cmd="undo">↶ Annuler</button>
+<span class="lab mini">Ajouter :</span>
+<button class="tb" type="button" data-cmd="addtext">T Texte libre</button>
+<button class="tb" type="button" data-cmd="addnote">↷ Annotation avec flèche</button>
+<button class="tb" type="button" data-cmd="resetpos">⌖ Remettre légende, échelle, nord</button>
+<span class="sp"></span>
+<button class="tb" type="button" data-cmd="png">⤓ PNG</button>
+<button class="tb" type="button" data-cmd="svg">⤓ SVG</button>
+<button class="tb" type="button" data-cmd="pdf">⤓ PDF</button>
+<button class="tb" type="button" data-cmd="anim">🎞 Animer</button>
+<button class="tb" type="button" data-cmd="sendmenu">📤 Envoyer vers…</button>
+</div>
+<aside class="layers panel"><h4>Calques <span class="mini">(du dessus au fond)</span></h4><ul class="lay" id="lay"></ul>
+<p class="mini">Glisse ⋮⋮ (ou ▲▼ sur téléphone) pour changer l’ordre. Un calque 🔒 ne bouge plus à la souris.</p></aside>
+<main class="canvas"><div class="stick"><div class="mapbox" id="mapD"></div><p class="mini" style="margin:8px 0 0;line-height:1.4">Astuce : attrape la légende, l’échelle, la flèche du nord ou une annotation et déplace-les. Double-clic sur un texte libre pour l’écrire.</p></div></main>
+<aside class="stylep panel" id="stylep">
+<h4>Style de : <span id="selname"></span></h4>
+<details class="sec" open><summary>Styles tout faits</summary><div class="presets" id="presets"></div>
+<p class="mini" style="margin:6px 0 0">On part d’un style, puis on change ce qu’on veut. <span id="pmod"></span></p>
+<div class="row"><button class="tb" type="button" data-cmd="savestyle">＋ Garder comme mon style</button></div></details>
+<details class="sec" open><summary>Texte</summary>
+<div class="row"><span class="k">Police</span><select data-k="font" id="dfont"></select></div>
+<div class="row"><span class="k">Taille</span><input type="range" min="9" max="40" data-k="size" data-num="1"><span data-show="size"></span></div>
+<div class="row"><span class="k">Graisse</span><span class="seg" data-k="weight" data-num="1"><button type="button" data-v="300">Fin</button><button type="button" data-v="400">Normal</button><button type="button" data-v="700">Gras</button><button type="button" data-v="900">Très gras</button></span></div>
+<div class="row"><span class="k">Forme</span><label><input type="checkbox" data-k="italic"> <i>Italique</i></label><label><input type="checkbox" data-k="caps"> MAJUSCULES</label></div>
+<div class="row"><span class="k">Espacement</span><input type="range" min="0" max="10" step=".5" data-k="ls" data-num="1"></div>
+<div class="row"><span class="k">Couleur</span><input type="color" data-k="labelColor"><span class="mini">du nom de la rivière</span></div>
+<div class="row"><span class="k">Contour</span><span class="seg" data-k="halo"><button type="button" data-v="aucun">Aucun</button><button type="button" data-v="halo">Halo du fond</button><button type="button" data-v="contour">Contour noir</button></span></div>
+<div class="row"><span class="k">Suit la courbe</span><label><input type="checkbox" data-k="follow"> le nom suit la rivière</label></div>
+</details>
+<details class="sec" open><summary>Fond de la carte</summary>
+<div class="row"><span class="seg" data-k="fond"><button type="button" data-v="uni">Uni</button><button type="button" data-v="papier">Papier</button><button type="button" data-v="quadrille">Quadrillé</button><button type="button" data-v="image">Image…</button></span></div>
+<div class="row"><span class="k">Couleur</span><input type="color" data-k="bg"></div>
+</details>
+<details class="sec" open><summary>Couleurs</summary>
+<div class="row"><span class="k">À changer</span><select data-k="ctarget"><option value="acc">Principale (points, chaleur)</option><option value="labelColor">Nom de la rivière</option><option value="ink">Rues et textes</option><option value="water">Eau</option><option value="park">Parcs et bois</option><option value="land">Intérieur de la ville</option><option value="bg">Fond</option></select></div>
+<div class="sw" id="swatches"></div>
+<div class="row"><span class="k">Autre</span><input type="color" id="ccustom"></div>
+</details>
+<details class="sec" open><summary>Traits (rues, contours)</summary>
+<div class="row"><span class="k">Épaisseur</span><input type="range" min=".3" max="3" step=".1" data-k="stroke" data-num="1"><span data-show="stroke"></span></div>
+<div class="row"><span class="k">Style</span><span class="seg" data-k="dash"><button type="button" data-v="plein">━ Plein</button><button type="button" data-v="tirets">╌ Tirets</button><button type="button" data-v="points">┈ Pointillés</button></span></div>
+</details>
+<details class="sec" open><summary>Manière de représenter</summary>
+<div class="row"><select data-k="repr" class="reprsel" style="width:100%"></select></div>
+<div class="row"><span class="k">Forme</span><span class="seg" data-k="shape"><button type="button" data-v="rond">●</button><button type="button" data-v="carre">■</button><button type="button" data-v="losange">◆</button><button type="button" data-v="triangle">▲</button><button type="button" data-v="etoile">★</button></span></div>
+<div class="row"><span class="k">Taille</span><input type="range" min="1.5" max="9" step=".5" data-k="psize" data-num="1"><span data-show="psize"></span></div>
+</details>
+<details class="sec" open><summary>Ombre et effets</summary>
+<div class="row"><span class="k">Ombre</span><span class="seg" data-k="shadow"><button type="button" data-v="aucune">Aucune</button><button type="button" data-v="douce">Douce</button><button type="button" data-v="decalee">Décalée</button><button type="button" data-v="points">En points décalés</button></span></div>
+<div class="row"><span class="k">Opacité</span><input type="range" min="0" max="100" id="selop"><span class="mini">du calque choisi</span></div>
+<div class="row"><span class="k">Fusion</span><select data-k="blend"><option value="normal">Normale</option><option value="multiply">Produit (assombrit)</option><option value="screen">Superposition claire</option><option value="overlay">Incrustation</option><option value="darken">Plus foncé</option><option value="color-burn">Densité couleur</option></select></div>
+<p class="mini" style="margin:2px 0 0">La fusion s’applique aux calques « points de la famille » et « chaleur ».</p>
+</details>
+</aside>
+</div>
+<p class="src">Polices : celles de l’ordinateur, plus quelques polices libres livrées avec l’app (licence OFL) pour que la carte soit pareille partout. Rien n’est téléchargé pendant qu’on dessine.</p>
+<div class="choose-title">À choisir</div>
+<div class="qq"><h3>D1. Le panneau de style</h3>
+<div class="opt"><span class="cb on"></span><span><b>Tout visible, en sections repliables</b> (comme ici).</span></div>
+<div class="opt"><span class="cb"></span><span>Un mode « simple » (style tout fait + couleur + police) et un bouton « Plus de réglages… ».</span></div>
+<div class="reco">Ma recommandation : <b>sections repliables</b>, qui se souviennent de ce qu’on a replié.</div></div>
+<div class="qq"><h3>D2. Les styles tout faits</h3>
+<div class="opt"><span class="cb on"></span><span><b>4 au départ</b> (Papier crème et rouge, Encre noire, Nuit, Pastel) + « ＋ Garder comme mon style ».</span></div>
+<div class="opt"><span class="cb"></span><span>Une dizaine (ajouter Carte ancienne, Bleu marine, Craie…).</span></div></div>
+<div class="qq"><h3>D3. Les polices</h3>
+<div class="opt"><span class="cb on"></span><span><b>Polices de l’ordinateur + 6 polices libres livrées avec l’app</b>.</span></div>
+<div class="opt"><span class="cb"></span><span>Seulement celles livrées avec l’app (la carte est pareille sur tous les ordinateurs).</span></div></div>
+<div class="qq"><h3>D4. Où ranger cet outil ?</h3>
+<div class="opt"><span class="cb on"></span><span><b>Dans Diagrammes</b>, nouveau genre « 🗺 Carte à dessiner ».</span></div>
+<div class="opt"><span class="cb"></span><span>Un outil à part dans le menu Outils.</span></div>
+<div class="opt"><span class="cb"></span><span>Aussi un bouton « 🎨 Dessiner cette carte » sur les cartes existantes (Cartes, fiche d’un lieu).</span></div></div>
+</section>
+
+<!-- ═════════ F (envoyer) ═════════ -->
+<section class="view" id="vF">
+<div class="part">Vue E</div><h2>Envoyer la carte ailleurs</h2>
+<p class="sub">Le même menu « 📤 Envoyer vers… » que partout dans l’app. La carte peut partir dans un outil de dessin, de montage ou dans le site familial en restant modifiable (calques et styles gardés), ou devenir une page HTML autonome.</p>
+<div class="stage"><div class="send">
+<div class="menu" id="sendmenu">
+<div class="g">Dessin et image</div>
+<div class="it" data-to="vector">✒️<span>Dans le Dessin vectoriel<small>la carte arrive en calques modifiables</small></span></div>
+<div class="it" data-to="retouch">🎚️<span>Dans la Retouche des photos<small>en image (PNG haute définition)</small></span></div>
+<div class="g">Montage et présentation</div>
+<div class="it" data-to="layout">📐<span>Dans un livre de la Mise en page…<small>en SVG net à l’impression</small></span></div>
+<div class="it" data-to="montage">🎬<span>Dans un nouveau montage vidéo</span></div>
+<div class="it" data-to="keynote">🎞️<span>Dans une nouvelle présentation</span></div>
+<div class="it" data-to="anim">🎞<span>Dans un nouveau film du Studio d’animation<small>chaque calque devient une piste</small></span></div>
+<div class="g">Mon site web</div>
+<div class="it hl" data-to="site">🌐<span>Sur une page de mon site…<small>un bloc « carte » qui reste modifiable</small></span></div>
+<div class="g">Fichier</div>
+<div class="it" data-to="html">⤓<span>Exporter en HTML…<small>une page ou un morceau de page, marche hors ligne</small></span></div>
+<div class="it" data-to="files">⤓<span>Exporter en PNG, SVG, PDF</span></div>
+</div>
+<div class="dlg" id="dlg">
+<header><span id="dlgtitle">🌐 Sur une page de mon site</span><span class="mini">✕</span></header>
+<div class="bd">
+<fieldset><legend>La carte et la généalogie</legend>
+<label><input type="radio" name="lien" checked> <span><b>🔗 Reste liée</b> — se met à jour quand la généalogie change (nouveau domicile, nouvelle naissance…).</span></label>
+<label><input type="radio" name="lien"> <span><b>📌 Figée</b> — comme maintenant : la carte ne bouge plus.</span></label>
+<p class="mini" style="margin:4px 0 0">On change d’avis plus tard : sur une carte liée, « 📌 Figer maintenant » ; sur une carte figée, « 🔗 Relier » ou « ↻ Mettre à jour maintenant ». <span class="chosen">✓ Choisi : les deux, au choix</span></p>
+</fieldset>
+<fieldset><legend>Ce qui part</legend>
+<label><input type="checkbox" checked> <span><b>Masquer les personnes vivantes</b> (et ce qui est marqué confidentiel) — leurs points et leurs noms ne sont pas dans l’export. <span class="chosen">✓ Choisi : coché par défaut pour un export public</span></span></label>
+<label><input type="checkbox" checked> <span>Ajouter les sources sous la carte (© contributeurs OpenStreetMap, IGN — Licence Ouverte Etalab 2.0)</span></label>
+<p class="mini" style="margin:2px 0 0">Avant l’envoi : « 3 personnes vivantes masquées, 41 événements gardés ».</p>
+</fieldset>
+<fieldset id="htmlopts"><legend>Format</legend>
+<label><input type="radio" name="fmt" checked> <span><b>Bloc « carte » modifiable</b> — calques et styles gardés, on le retouche dans l’outil du site.</span></label>
+<label><input type="radio" name="fmt"> <span>Une page HTML complète (un seul fichier)</span></label>
+<label><input type="radio" name="fmt"> <span>Un morceau de HTML à coller (SVG + CSS)</span></label>
+<label><input type="checkbox" checked> <span>Interactive : bulles au survol, zoom, calques à cocher</span></label>
+<p class="mini" style="margin:2px 0 0">Tout est dans le fichier : aucune police, image ou script chargé depuis Internet.</p>
+</fieldset>
+<pre class="code">&lt;figure class="carte-lcnda"&gt;
+  &lt;svg viewBox="0 0 640 430"&gt;… calques …&lt;/svg&gt;
+  &lt;div class="calques"&gt;☑ Rues ☑ Eau ☑ Famille&lt;/div&gt;
+  &lt;figcaption&gt;© contributeurs OpenStreetMap&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;style&gt;…&lt;/style&gt;&lt;script&gt;/* survol, zoom */&lt;/script&gt;</pre>
+</div>
+<footer><button class="b sec" type="button">Annuler</button><button class="b pri" type="button" data-cmd="sendok">Envoyer</button></footer>
+</div>
+</div></div>
+<div class="choose-title">À choisir</div>
+<div class="qq done"><h3>E1. Carte figée ou liée à la généalogie ? <span class="done-tag">✓ Choisi : les deux, au choix</span></h3>
+<p class="mini" style="margin:0">Réglage dans l’envoi et l’export : 🔗 Reste liée / 📌 Figée ; on peut figer une carte liée ou relier une carte figée plus tard.</p></div>
+<div class="qq done"><h3>E2. Masquer les personnes vivantes dans un export public ? <span class="done-tag">✓ Choisi : oui, coché par défaut</span></h3></div>
+<div class="qq"><h3>E3. Dans le Dessin vectoriel, la carte arrive…</h3>
+<div class="opt"><span class="cb on"></span><span><b>En calques modifiables</b> (on peut bouger une rue, recolorier un arrondissement), mais elle ne se met plus à jour.</span></div>
+<div class="opt"><span class="cb"></span><span>En un seul dessin, comme une image.</span></div></div>
+<div class="qq"><h3>E4. Le HTML interactif</h3>
+<div class="opt"><span class="cb on"></span><span><b>Survol + calques à cocher</b>, zoom simple.</span></div>
+<div class="opt"><span class="cb"></span><span>Aussi une petite frise du temps pour voir la famille bouger (plus lourd).</span></div></div>
+</section>
+
+<!-- ═════════ E (plus tard) ═════════ -->
+<section class="view" id="vE">
+<div class="part">Vue F</div><h2>Autres fonctions des logiciels de cartographie, pour plus tard</h2>
+<p class="sub">Pas dans la première version. Des idées qu’on pourra ajouter ensuite, dans le même outil.</p>
+<div class="cards" id="later"></div>
+<div class="choose-title">À choisir</div>
+<div class="qq"><h3>F1. Laquelle en premier, plus tard ?</h3>
+<div class="opt"><span class="cb"></span><span>Zone « à moins de X km »</span></div>
+<div class="opt"><span class="cb on"></span><span><b>Animation dans le temps</b> (se branche sur le Studio d’animation déjà prévu)</span></div>
+<div class="opt"><span class="cb"></span><span>Import de fichiers (GeoJSON, GPX…)</span></div>
+<div class="opt"><span class="cb"></span><span>Réunir / découper des communes</span></div></div>
+</section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const f1=n=>Math.round(n*10)/10;
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
+
+/* ── polices (aucune n’est téléchargée : celles de l’ordinateur) ── */
+const FONTS=[['Georgia','Georgia, serif'],['Times New Roman','"Times New Roman", Times, serif'],['Palatino','"Palatino Linotype", Palatino, "Book Antiqua", serif'],['Garamond','Garamond, "EB Garamond", serif'],['Baskerville','Baskerville, "Baskerville Old Face", serif'],['Didot','Didot, "Bodoni MT", serif'],['Cochin','Cochin, Georgia, serif'],['Hoefler Text','"Hoefler Text", Georgia, serif'],['Iowan Old Style','"Iowan Old Style", Georgia, serif'],['Charter','Charter, "Bitstream Charter", serif'],['Cambria','Cambria, Georgia, serif'],['Constantia','Constantia, Georgia, serif'],['Rockwell','Rockwell, "Roboto Slab", serif'],['Helvetica','Helvetica, Arial, sans-serif'],['Arial','Arial, sans-serif'],['Verdana','Verdana, sans-serif'],['Tahoma','Tahoma, sans-serif'],['Trebuchet MS','"Trebuchet MS", sans-serif'],['Gill Sans','"Gill Sans", "Gill Sans MT", sans-serif'],['Futura','Futura, "Century Gothic", sans-serif'],['Avenir','Avenir, "Avenir Next", sans-serif'],['Optima','Optima, Candara, sans-serif'],['Segoe UI','"Segoe UI", system-ui, sans-serif'],['Calibri','Calibri, Carlito, sans-serif'],['Candara','Candara, sans-serif'],['Corbel','Corbel, sans-serif'],['Franklin Gothic','"Franklin Gothic Medium", "Libre Franklin", sans-serif'],['Century Gothic','"Century Gothic", sans-serif'],['DejaVu Sans','"DejaVu Sans", sans-serif'],['Liberation Serif','"Liberation Serif", serif'],['Courier New','"Courier New", Courier, monospace'],['Menlo / Consolas','Menlo, Consolas, monospace'],['American Typewriter','"American Typewriter", "Courier New", monospace'],['Copperplate','Copperplate, "Copperplate Gothic Light", serif'],['Impact','Impact, "Arial Black", sans-serif'],['Brush Script','"Brush Script MT", cursive'],['Snell Roundhand','"Snell Roundhand", "Segoe Script", cursive'],['Police de l’interface','system-ui, sans-serif']];
+const fontName=css=>(FONTS.find(f=>f[1]===css)||['?'])[0];
+
+/* ── styles tout faits ── */
+const PRESETS={
+ creme:{label:'Papier crème et rouge',bg:'#f6efe1',fond:'papier',land:'#fffaf1',ink:'#262626',water:'#f3a5c6',labelColor:'#d8468b',park:'#dbe4c6',acc:'#d7301f',font:FONTS[0][1],weight:400,italic:true,halo:'halo'},
+ encre:{label:'Encre noire',bg:'#ffffff',fond:'uni',land:'#ffffff',ink:'#000000',water:'#c9ced6',labelColor:'#000000',park:'#e7e7e7',acc:'#000000',font:FONTS[1][1],weight:400,italic:true,halo:'halo'},
+ nuit:{label:'Nuit',bg:'#0f1626',fond:'uni',land:'#17213a',ink:'#c9d4e8',water:'#2b5b8f',labelColor:'#8fc3ff',park:'#1f3a30',acc:'#ffc94a',font:FONTS[20][1],weight:400,italic:false,halo:'halo'},
+ pastel:{label:'Pastel',bg:'#fbf6f0',fond:'quadrille',land:'#fffdf9',ink:'#7d8398',water:'#a9d6e5',labelColor:'#4b93ad',park:'#cfe8c4',acc:'#e0789f',font:FONTS[17][1],weight:400,italic:true,halo:'halo'}
+};
+const LAYERS0=[['annot','Annotations, légende'],['textes','Textes'],['chaleur','Chaleur'],['famille','Points de la famille'],['foyers','Foyers 1906 (petits points)'],['parcs','Parcs et bois'],['eau','Eau'],['rues','Rues'],['contours','Contours'],['fond','Fond']];
+const REPRS=[['points','Un point par événement'],['prop','Points proportionnels'],['chaleur','Carte de chaleur'],['cat','Couleurs par catégorie'],['tranches','Tranches (1 · 2–3 · 4 et +)'],['hex','Hexagones de densité']];
+let S=Object.assign({preset:'creme',modified:false,size:17,ls:4,caps:false,follow:true,stroke:1,dash:'plein',shadow:'aucune',blend:'normal',shape:'rond',psize:4,repr:'cat',ctarget:'acc',
+ aMode:'choro',aFam:[1,1,1,1],cCols:4,cSame:true,cMode:'chaleur',cDots:true,cHi:'Limoges',bHi:true,sel:'textes',pos:{},free:[],notes:[],
+ layers:LAYERS0.map(([id,name])=>({id,name,on:id!=='chaleur',lock:id==='fond',op:1}))},PRESETS.creme);
+
+/* ── annuler ── */
+const hist=[];let lastPush=0;
+function push(){const now=Date.now();if(now-lastPush<700)return;lastPush=now;hist.push(JSON.stringify(S));if(hist.length>80)hist.shift()}
+function undo(){if(!hist.length)return toast('Rien à annuler.');S=JSON.parse(hist.pop());lastPush=0;renderAll();toast('↶ Annulé')}
+function set(k,v){push();lastPush=Date.now();S[k]=v;if(!['aMode','aFam','cCols','cSame','cMode','cDots','cHi','sel','ctarget','pos','free','notes','layers'].includes(k))S.modified=true;renderAll()}
+
+/* ── géométrie ── */
+function catmull(pts,closed,n){const out=[],L=pts.length;const g=i=>closed?pts[(i+L)%L]:pts[Math.max(0,Math.min(L-1,i))];
+ const last=closed?L:L-1;for(let i=0;i<last;i++){const p0=g(i-1),p1=g(i),p2=g(i+1),p3=g(i+2);for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t;
+ out.push([0,1].map(j=>.5*((2*p1[j])+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3)))}}
+ if(!closed)out.push(pts[L-1]);return out}
+const poly=(p,c=true)=>'M'+p.map(q=>f1(q[0])+' '+f1(q[1])).join('L')+(c?'Z':'');
+function clipHalf(P,a,b){const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,nx=b[0]-a[0],ny=b[1]-a[1],f=p=>(p[0]-mx)*nx+(p[1]-my)*ny,o=[];
+ for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],fp=f(p),fq=f(q);if(fp<=0)o.push(p);if((fp<=0)!==(fq<=0)){const t=fp/(fp-fq);o.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])])}}return o}
+function centroid(P){let a=0,x=0,y=0;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],c=p[0]*q[1]-q[0]*p[1];a+=c;x+=(p[0]+q[0])*c;y+=(p[1]+q[1])*c}a/=2;return[x/(6*a),y/(6*a)]}
+function inPoly(pt,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>pt[1])!==(b[1]>pt[1])&&pt[0]<(b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function shapeAt(x,y,r,sh,attr){switch(sh){case'carre':return`<rect x="${f1(x-r*.88)}" y="${f1(y-r*.88)}" width="${f1(r*1.76)}" height="${f1(r*1.76)}" ${attr}/>`;
+ case'losange':return`<path d="M${f1(x)} ${f1(y-r*1.2)}L${f1(x+r*1.2)} ${f1(y)}L${f1(x)} ${f1(y+r*1.2)}L${f1(x-r*1.2)} ${f1(y)}Z" ${attr}/>`;
+ case'triangle':return`<path d="M${f1(x)} ${f1(y-r*1.25)}L${f1(x+r*1.15)} ${f1(y+r*.85)}L${f1(x-r*1.15)} ${f1(y+r*.85)}Z" ${attr}/>`;
+ case'etoile':{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.55:r*1.35;d+=(i?'L':'M')+f1(x+rr*Math.cos(a))+' '+f1(y+rr*Math.sin(a))}return`<path d="${d}Z" ${attr}/>`}
+ default:return`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" ${attr}/>`}}
+function txt(size,fill,o={}){const it=o.italic!=null?o.italic:S.italic,w=o.weight||S.weight;let h='';
+ if(S.halo==='halo')h=`stroke="${S.bg}" stroke-width="${f1(size*.25)}" paint-order="stroke" stroke-linejoin="round"`;else if(S.halo==='contour')h=`stroke="#000" stroke-width="${f1(size*.08)}" paint-order="stroke"`;
+ return`font-family="${esc(S.font)}" font-size="${f1(size)}" font-weight="${w}" ${it?'font-style="italic"':''} letter-spacing="${o.ls!=null?o.ls:S.ls*size/17}" fill="${fill}" ${h}`}
+const up=t=>S.caps?t.toUpperCase():t;
+const dashA=(w)=>S.dash==='tirets'?`stroke-dasharray="${f1(w*4+2)} ${f1(w*2.5+1.5)}"`:S.dash==='points'?`stroke-dasharray="0.1 ${f1(w*2.4+1.6)}"`:'';
+function fondDefs(sf){return`<pattern id="grid-${sf}" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="${S.ink}" stroke-opacity=".16" stroke-width=".7"/></pattern>
+<pattern id="hatch-${sf}" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="9" stroke="${S.ink}" stroke-opacity=".09" stroke-width="4"/></pattern>
+<filter id="paper-${sf}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .42  0 0 0 0 .34  0 0 0 0 .2  .32 0 0 0 -.06"/></filter>`}
+function fondRect(sf,w,h){let s=`<rect width="${w}" height="${h}" fill="${S.bg}"/>`;
+ if(S.fond==='papier')s+=`<rect width="${w}" height="${h}" filter="url(#paper-${sf})"/>`;
+ if(S.fond==='quadrille')s+=`<rect width="${w}" height="${h}" fill="url(#grid-${sf})"/>`;
+ if(S.fond==='image')s+=`<rect width="${w}" height="${h}" fill="url(#hatch-${sf})"/><text x="${w-14}" y="${h-30}" text-anchor="end" font-family="system-ui" font-size="11" fill="${S.ink}" opacity=".55">image de fond : ex. un vieux plan scanné (transparence réglable)</text>`;
+ return s}
+
+/* ═════════ A : Paris ═════════ */
+const PX=3890,ll=(lon,lat)=>[10+(lon-2.215)*PX*.658,10+(48.906-lat)*PX];
+const PARIS_OUT=[[2.2242,48.8535],[2.2320,48.8690],[2.2550,48.8790],[2.2800,48.8785],[2.2920,48.8890],[2.3200,48.9010],[2.3500,48.9015],[2.3700,48.9015],[2.3900,48.9010],[2.3990,48.8850],[2.4105,48.8780],[2.4130,48.8650],[2.4140,48.8500],[2.4160,48.8460],[2.4500,48.8440],[2.4700,48.8380],[2.4680,48.8250],[2.4400,48.8180],[2.4200,48.8250],[2.3900,48.8260],[2.3640,48.8160],[2.3440,48.8160],[2.3200,48.8230],[2.2900,48.8280],[2.2700,48.8340],[2.2550,48.8340],[2.2500,48.8420],[2.2300,48.8460]].map(p=>ll(...p));
+const ARR=[[2.3364,48.8626],[2.3428,48.8683],[2.3600,48.8630],[2.3576,48.8543],[2.3507,48.8445],[2.3328,48.8491],[2.3122,48.8562],[2.3125,48.8727],[2.3375,48.8771],[2.3608,48.8762],[2.3801,48.8591],[2.3950,48.8390],[2.3621,48.8283],[2.3265,48.8292],[2.2928,48.8401],[2.2720,48.8580],[2.3067,48.8873],[2.3482,48.8925],[2.3848,48.8871],[2.4011,48.8634]].map(p=>ll(...p));
+const CNT=[[2,0,1,0],[1,1,0,0],[3,2,1,0],[2,0,0,1],[4,3,2,1],[1,2,0,0],[0,1,0,0],[0,0,1,0],[2,1,3,0],[6,2,4,1],[9,4,6,2],[5,2,3,1],[3,6,2,0],[2,5,1,1],[4,3,2,2],[0,1,0,0],[3,1,2,0],[8,3,9,2],[4,2,7,1],[10,5,8,3]];
+const FAMS=['MAZAUD','LACOMBE','DURAND','VALOMBRE'];
+const outDense=catmull(PARIS_OUT,true,5);
+const CELLS=ARR.map((a,i)=>{let P=outDense;ARR.forEach((b,j)=>{if(i!==j)P=clipHalf(P,a,b)});return P});
+const SEINE=catmull([[2.4180,48.8270],[2.3950,48.8360],[2.3700,48.8450],[2.3530,48.8520],[2.3400,48.8570],[2.3200,48.8620],[2.3050,48.8640],[2.2930,48.8610],[2.2840,48.8550],[2.2740,48.8460],[2.2600,48.8370],[2.2480,48.8320]].reverse().map(p=>ll(...p)),false,6);
+const BOULOGNE=catmull([[2.2300,48.8500],[2.2360,48.8650],[2.2500,48.8760],[2.2640,48.8730],[2.2660,48.8600],[2.2580,48.8460],[2.2450,48.8440]].map(p=>ll(...p)),true,5);
+const VINCENNES=catmull([[2.4180,48.8440],[2.4480,48.8430],[2.4680,48.8370],[2.4650,48.8260],[2.4400,48.8200],[2.4200,48.8280]].map(p=>ll(...p)),true,5);
+const lab=n=>n===1?'1er':n+'e';
+function drawParis(){const sf='a',W=790,H=370,fam=S.aFam;
+ const n=CNT.map(c=>c.reduce((s,v,i)=>s+(fam[i]?v:0),0));
+ const cls=v=>v===0?0:v<=5?1:v<=12?2:v<=20?3:4,OP=[0,.16,.36,.62,.92];
+ let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Paris par arrondissement"><defs>${fondDefs(sf)}<path id="sn-${sf}" d="${poly(SEINE,false)}"/><marker id="ar-${sf}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="${S.ink}"/></marker></defs>`;
+ s+=fondRect(sf,W,H);
+ s+=`<path d="${poly(outDense)}" fill="${S.land}"/>`;
+ CELLS.forEach((P,i)=>{const c=cls(n[i]);s+=`<path d="${poly(P)}" fill="${S.aMode==='choro'&&c?S.acc:'none'}" fill-opacity="${OP[c]}" stroke="${S.ink}" stroke-opacity=".55" stroke-width="${f1(.8*S.stroke)}" ${dashA(.8*S.stroke)}><title>${lab(i+1)} : ${n[i]} événement(s)</title></path>`});
+ s+=`<path d="${poly(BOULOGNE)}" fill="${S.park}" fill-opacity=".85"/><path d="${poly(VINCENNES)}" fill="${S.park}" fill-opacity=".85"/>`;
+ s+=`<path d="${poly(SEINE,false)}" fill="none" stroke="${S.water}" stroke-width="7" stroke-linecap="round"/>`;
+ s+=`<path d="${poly(outDense)}" fill="none" stroke="${S.ink}" stroke-width="${f1(1.8*S.stroke)}"/>`;
+ if(S.aMode==='points'){const r=rng(7);CELLS.forEach((P,i)=>{let k=0,g=0;const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  while(k<n[i]&&g<500){g++;const p=[x0+r()*(x1-x0),y0+r()*(y1-y0)];if(inPoly(p,P)){k++;s+=shapeAt(p[0],p[1],1.8,S.shape,`fill="${S.ink}"`)}}})}
+ if(S.aMode==='prop')ARR.forEach((a,i)=>{if(n[i])s+=shapeAt(a[0],a[1],Math.sqrt(n[i])*2.9,S.shape,`fill="${S.acc}" fill-opacity=".72" stroke="${S.bg}" stroke-width="1"`)});
+ // textes
+ s+=`<text ${txt(S.size*.95,S.labelColor,{weight:Math.max(S.weight,400)})}><textPath href="#sn-${sf}" startOffset="${S.follow?'52%':'0'}">${up('Seine')}</textPath></text>`;
+ const bc=ll(2.2470,48.8625),vc=ll(2.4420,48.8320);
+ s+=`<text x="${f1(bc[0])}" y="${f1(bc[1])}" text-anchor="middle" ${txt(9.5,S.ink,{italic:true,ls:.3})}><tspan x="${f1(bc[0])}">${up('Bois de')}</tspan><tspan x="${f1(bc[0])}" dy="11">${up('Boulogne')}</tspan></text>`;
+ s+=`<text x="${f1(vc[0])}" y="${f1(vc[1])}" text-anchor="middle" ${txt(9.5,S.ink,{italic:true,ls:.3})}><tspan x="${f1(vc[0])}">${up('Bois de')}</tspan><tspan x="${f1(vc[0])}" dy="11">${up('Vincennes')}</tspan></text>`;
+ ARR.forEach((a,i)=>{const big=[11,12,13,14,15,16,17,18,19].includes(i);s+=`<text x="${f1(a[0])}" y="${f1(a[1]+3.5)}" text-anchor="middle" ${txt(big?11:9,S.ink,{italic:false,weight:700,ls:0})}>${lab(i+1)}</text>`});
+ s+=`<text x="18" y="34" ${txt(22,S.ink,{italic:false,weight:Math.max(700,S.weight),ls:.5})}>${up('Paris')}</text><text x="18" y="52" font-family="${esc(S.font)}" font-size="11.5" fill="${S.ink}" opacity=".75">${up('Où vivaient les quatre familles, 1850–1950')}</text>`;
+ // légende
+ const lx=640,ly=150;s+=`<g transform="translate(${lx} ${ly})"><rect x="-8" y="-16" width="160" height="${S.aMode==='choro'?128:50}" fill="${S.bg}" fill-opacity=".9" stroke="${S.ink}" stroke-width="1"/>`;
+ if(S.aMode==='choro'){s+=`<text y="0" font-family="${esc(S.font)}" font-size="11" font-weight="700" fill="${S.ink}">Événements de la famille</text>`;
+  ['aucun','1 à 5','6 à 12','13 à 20','21 et plus'].forEach((t,i)=>{s+=`<rect x="0" y="${8+i*19}" width="20" height="14" fill="${i?S.acc:S.land}" fill-opacity="${i?OP[i]:1}" stroke="${S.ink}" stroke-width=".7"/><text x="28" y="${19+i*19}" font-family="${esc(S.font)}" font-size="11" fill="${S.ink}">${t}</text>`})}
+ else if(S.aMode==='points')s+=shapeAt(4,6,2.2,S.shape,`fill="${S.ink}"`)+`<text x="14" y="10" font-family="${esc(S.font)}" font-size="12" fill="${S.ink}">= 1 événement</text>`;
+ else s+=`<circle cx="10" cy="8" r="${f1(Math.sqrt(10)*2.9)}" fill="${S.acc}" fill-opacity=".72"/><text x="24" y="12" font-family="${esc(S.font)}" font-size="11.5" fill="${S.ink}">= 10 événements</text>`;
+ s+='</g>';
+ if(S.aMode==='points'){// annotation à flèche, comme l’exemple
+  const t=ARR[19];s+=`<text x="640" y="62" ${txt(12,S.ink,{italic:true,ls:0,weight:400})}>• = 1 événement</text><text x="640" y="77" ${txt(10.5,S.ink,{italic:true,ls:0,weight:400})}>de la famille</text><path d="M668 84 Q640 120 ${f1(t[0]+6)} ${f1(t[1]-8)}" fill="none" stroke="${S.ink}" stroke-width="1" marker-end="url(#ar-${sf})"/>`}
+ // échelle et nord
+ const km=PX/111.2;s+=`<g transform="translate(24 ${H-34})"><rect width="${f1(km)}" height="5" fill="${S.ink}"/><rect x="${f1(km)}" width="${f1(km)}" height="5" fill="${S.bg}" stroke="${S.ink}" stroke-width=".8"/><text y="18" font-family="${esc(S.font)}" font-size="10" fill="${S.ink}">0</text><text x="${f1(2*km)}" y="18" text-anchor="middle" font-family="${esc(S.font)}" font-size="10" fill="${S.ink}">2 km</text></g>`;
+ s+=`<g transform="translate(${W-40} ${H-80})"><path d="M0 -16L7 8L0 3L-7 8Z" fill="${S.ink}"/><text y="22" text-anchor="middle" font-family="${esc(S.font)}" font-size="11" font-weight="700" fill="${S.ink}">N</text></g>`;
+ s+=`<text x="${W-8}" y="${H-8}" text-anchor="end" font-family="system-ui" font-size="8.5" fill="${S.ink}" opacity=".7">Contours : IGN ADMIN EXPRESS (Licence Ouverte Etalab 2.0) · maquette</text></svg>`;
+ $('#mapA').innerHTML=s;$('#mapA').style.background=S.bg}
+
+/* ═════════ B / D : la ville rue par rue ═════════ */
+const CITY=(()=>{const r=rng(42),C=[320,228],s=24,th=-.3,ct=Math.cos(th),st=Math.sin(th);
+ const riverY=x=>335-.33*x+14*Math.sin(x/60);
+ const J={};const pos=(i,j)=>{const k=i+','+j;if(!J[k])J[k]=[(r()-.5)*7,(r()-.5)*7];return[C[0]+i*s*ct-j*s*st+J[k][0],C[1]+i*s*st+j*s*ct+J[k][1]]};
+ const inside=p=>((p[0]-C[0])/255)**2+((p[1]-C[1])/165)**2<1;
+ const parks=[{c:[440,262],rx:34,ry:22,name:'Parc du Moulin'},{c:[112,372],rx:66,ry:34,name:'Bois des Chênes'}];
+ const inPark=p=>parks.some(k=>((p[0]-k.c[0])/k.rx)**2+((p[1]-k.c[1])/k.ry)**2<1);
+ const nearRiver=p=>Math.abs(p[1]-riverY(p[0]))<10;
+ const crosses=(a,b)=>Math.sign(a[1]-riverY(a[0]))!==Math.sign(b[1]-riverY(b[0]));
+ const rues=[],av=[],ch=[];
+ for(let i=-11;i<=11;i++)for(let j=-9;j<=9;j++){const a=pos(i,j);if(!inside(a))continue;
+  [[i+1,j],[i,j+1]].forEach(([u,v])=>{const b=pos(u,v);if(!inside(b))return;const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+   if(crosses(a,b)||nearRiver(m)||nearRiver(a)||nearRiver(b)||inPark(m)||r()<.08)return;rues.push([a,b])})}
+ const chain=(cells)=>cells.map(([i,j])=>pos(i,j));
+ const row=j=>{const o=[];for(let i=-11;i<=11;i++){const p=pos(i,j);if(inside(p))o.push(p)}return o};
+ const col=i=>{const o=[];for(let j=-9;j<=9;j++){const p=pos(i,j);if(inside(p))o.push(p)}return o};
+ av.push({p:row(3),name:'Boulevard des Promenades'},{p:col(0),name:'Avenue de la Gare'},{p:[[150,48],[520,400]],name:'Route de Brive'});
+ for(let k=0;k<11;k++){const a=k/11*Math.PI*2+.2,pts=[];for(let t=.96;t<=2.1;t+=.09){const w=Math.sin(t*7+k)*9;pts.push([C[0]+Math.cos(a)*255*t-Math.sin(a)*w,C[1]+Math.sin(a)*165*t+Math.cos(a)*w])}ch.push(pts)}
+ const river=[];for(let x=-20;x<=660;x+=10)river.push([x,riverY(x)]);
+ const named=[{p:chain([[-6,1],[-5,1],[-4,1],[-3,1],[-2,1],[-1,1],[0,1],[1,1],[2,1]]),name:'rue des Tanneurs'},{p:chain([[4,-5],[4,-4],[4,-3],[4,-2]]),name:'rue Haute'}];
+ const PL=[[[-3,1],'dom','MAZAUD',3,'Domicile des MAZAUD (recensements 1896, 1901, 1906)'],[[-1,1],'dom','MAZAUD',2,'Domicile MAZAUD (1911)'],[[1,1],'dom','MAZAUD',1,'Domicile MAZAUD (1921)'],[[-2,1],'naiss','MAZAUD',4,'4 naissances MAZAUD (1871–1880)'],
+  [[4,-5],'dom','LACOMBE',3,'Domicile LACOMBE (1901–1911)'],[[4,-3],'dom','LACOMBE',2,'Domicile LACOMBE (1921)'],[[4,-4],'naiss','LACOMBE',2,'2 naissances LACOMBE'],[[0,3],'mar','DURAND',2,'Mariages DURAND × LACOMBE (mairie)'],
+  [[-6,4],'naiss','DURAND',3,'3 naissances DURAND'],[[-5,5],'dom','DURAND',2,'Domicile DURAND'],[[6,3],'dec','VALOMBRE',2,'2 décès VALOMBRE'],[[7,2],'dom','VALOMBRE',4,'Domicile VALOMBRE (1886–1906)'],[[2,5],'dec','MAZAUD',1,'Décès MAZAUD (1932)'],[[-4,-4],'mar','VALOMBRE',1,'Mariage VALOMBRE × MAZAUD']]
+  .map(([g,cat,fam,n,t])=>({p:pos(...g),cat,fam,n,t}));
+ const dots=[];const rd=rng(9);rues.concat(av.flatMap(a=>a.p.slice(1).map((q,i)=>[a.p[i],q]))).forEach(([a,b])=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L;
+  for(let t=2;t<L-2;t+=3.3){if(rd()<.5)continue;const side=rd()<.5?-1:1,o=side*(2.6+rd()*1.2),p=[a[0]+(b[0]-a[0])*t/L+nx*o,a[1]+(b[1]-a[1])*t/L+ny*o];if(!nearRiver(p)&&!inPark(p))dots.push(p)}});
+ const border=[];const rb=rng(5);for(let k=0;k<24;k++){const a=k/24*Math.PI*2;const f=1.2+(rb()-.5)*.12;border.push([C[0]+Math.cos(a)*262*f,C[1]+Math.sin(a)*170*f])}
+ return{C,rues,av,ch,river,named,PL,dots,parks,border:catmull(border,true,4),pond:{c:[548,322],rx:20,ry:11}}})();
+const CATS={naiss:['Naissance','rond'],dom:['Domicile (recensement)','carre'],mar:['Mariage','losange'],dec:['Décès','triangle']};
+const catCol=c=>({naiss:'#2a9d8f',dom:S.acc,mar:'#7b4bb7',dec:S.ink})[c];
+function legendRows(){const R=[];const f=`font-family="${esc(S.font)}" font-size="11" fill="${S.ink}"`;
+ if(S.repr==='cat')Object.entries(CATS).forEach(([k,[t,sh]])=>R.push(shapeAt(8,0,4,sh,`fill="${catCol(k)}" stroke="${S.bg}" stroke-width=".8"`)+`<text x="20" y="4" ${f}>${t}</text>`));
+ if(S.repr==='points')R.push(shapeAt(8,0,S.psize*.6,S.shape,`fill="${S.acc}"`)+`<text x="20" y="4" ${f}>= 1 événement</text>`);
+ if(S.repr==='prop')[1,4].forEach(n=>R.push(shapeAt(8,0,f1(S.psize*.5+Math.sqrt(n)*3),S.shape,`fill="${S.acc}" fill-opacity=".7"`)+`<text x="24" y="4" ${f}>${n} événement${n>1?'s':''}</text>`));
+ if(S.repr==='tranches')[['1',.35],['2 ou 3',.65],['4 et plus',1]].forEach(([t,o])=>R.push(shapeAt(8,0,S.psize,S.shape,`fill="${S.acc}" fill-opacity="${o}"`)+`<text x="20" y="4" ${f}>${t}</text>`));
+ if(S.repr==='hex')R.push(`<path d="M8 -7L14 -3.5L14 3.5L8 7L2 3.5L2 -3.5Z" fill="${S.acc}" fill-opacity=".6"/><text x="20" y="4" ${f}>événements par hexagone</text>`);
+ if(S.repr==='chaleur')R.push(`<rect x="0" y="-5" width="16" height="10" fill="${S.acc}" fill-opacity=".55"/><text x="20" y="4" ${f}>Beaucoup → très peu d’événements</text>`);
+ if(lay('foyers').on)R.push(`<circle cx="8" cy="0" r="1.1" fill="${S.ink}"/><text x="20" y="4" ${f}>= 1 foyer recensé en 1906</text>`);
+ if(S.bHi)R.push(`<line x1="0" y1="0" x2="16" y2="0" stroke="${S.acc}" stroke-opacity=".4" stroke-width="7"/><text x="20" y="4" ${f}>rue où vivaient des ancêtres</text>`);
+ return R}
+const lay=id=>S.layers.find(l=>l.id===id);
+function drawCity(sf){const W=640,H=430,G=CITY,P=S.pos;
+ const T=(k,dx,dy)=>{const p=P[k]||[0,0];return`translate(${f1(dx+p[0])} ${f1(dy+p[1])})`};
+ const drag=k=>sf==='d'?`data-drag="${k}"`:'';
+ let defs=`<defs>${fondDefs(sf)}<pattern id="dp-${sf}" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".75" fill="${S.ink}"/></pattern>
+ <filter id="soft-${sf}" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".4"/></filter>
+ <radialGradient id="hg-${sf}"><stop offset="0" stop-color="${S.acc}" stop-opacity=".62"/><stop offset="1" stop-color="${S.acc}" stop-opacity="0"/></radialGradient>
+ <marker id="ar-${sf}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="${S.ink}"/></marker>
+ <path id="rv-${sf}" d="${poly(G.river,false)}"/>${G.named.map((n,i)=>`<path id="nm${i}-${sf}" d="${poly(n.p,false)}"/>`).join('')}
+ <style>.shc-${sf} *{fill:url(#dp-${sf})!important;stroke:none!important}.shs-${sf} *{fill:${S.ink}!important;stroke:none!important;fill-opacity:.85!important}</style></defs>`;
+ const sw=S.stroke,L={};
+ L.fond=fondRect(sf,W,H);
+ L.contours=`<path d="${poly(G.border)}" fill="${S.land}" fill-opacity=".55" stroke="${S.ink}" stroke-width="${f1(1.4*sw)}" stroke-dasharray="7 3 1.5 3"/>`;
+ let r='';if(S.bHi)G.named.forEach(n=>r+=`<path d="${poly(n.p,false)}" fill="none" stroke="${S.acc}" stroke-opacity=".38" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`);
+ r+=G.ch.map(p=>`<path d="${poly(p,false)}" fill="none" stroke="${S.ink}" stroke-width="${f1(.6*sw)}" stroke-opacity=".8" ${dashA(.6*sw)} stroke-linecap="round"/>`).join('');
+ r+=`<path d="${G.rues.map(([a,b])=>`M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}`).join('')}" fill="none" stroke="${S.ink}" stroke-width="${f1(1.15*sw)}" stroke-linecap="round" ${dashA(1.15*sw)}/>`;
+ r+=G.av.map(a=>`<path d="${poly(a.p,false)}" fill="none" stroke="${S.ink}" stroke-width="${f1(3.2*sw)}" stroke-linecap="round" stroke-linejoin="round" ${dashA(3.2*sw)}/>`).join('');
+ L.rues=r;
+ L.eau=`<path d="${poly(G.river,false)}" fill="none" stroke="${S.water}" stroke-width="14" stroke-linecap="round"/><ellipse cx="${G.pond.c[0]}" cy="${G.pond.c[1]}" rx="${G.pond.rx}" ry="${G.pond.ry}" fill="${S.water}"/>`;
+ L.parcs=G.parks.map(k=>`<ellipse cx="${k.c[0]}" cy="${k.c[1]}" rx="${k.rx}" ry="${k.ry}" fill="${S.park}"/>`).join('');
+ L.foyers=`<path d="${G.dots.map(p=>`M${f1(p[0]-.5)} ${f1(p[1])}a.5 .5 0 1 0 1 0a.5 .5 0 1 0-1 0`).join('')}" fill="none" stroke="${S.ink}" stroke-width="1.2"/>`;
+ L.chaleur=G.PL.map(p=>`<circle cx="${f1(p.p[0])}" cy="${f1(p.p[1])}" r="${24+p.n*7}" fill="url(#hg-${sf})"/>`).join('');
+ // points de la famille
+ let fm='';const ps=S.psize;
+ const ttl=p=>`<title>${esc(p.t)}</title>`;
+ if(S.repr==='points'){const rr=rng(3);G.PL.forEach(p=>{for(let k=0;k<p.n;k++){const a=rr()*6.28,d=k?ps*1.3+rr()*ps:0;fm+=`<g>${ttl(p)}${shapeAt(p.p[0]+Math.cos(a)*d,p.p[1]+Math.sin(a)*d,ps*.6,S.shape,`fill="${S.acc}" stroke="${S.bg}" stroke-width=".6"`)}</g>`}})}
+ if(S.repr==='prop')G.PL.forEach(p=>fm+=`<g>${ttl(p)}${shapeAt(p.p[0],p.p[1],ps*.5+Math.sqrt(p.n)*3,S.shape,`fill="${S.acc}" fill-opacity=".72" stroke="${S.bg}" stroke-width="1"`)}</g>`);
+ if(S.repr==='chaleur')fm+=G.PL.map(p=>`<circle cx="${f1(p.p[0])}" cy="${f1(p.p[1])}" r="${20+p.n*6}" fill="url(#hg-${sf})"/>`).join('');
+ if(S.repr==='cat')G.PL.forEach(p=>fm+=`<g>${ttl(p)}${shapeAt(p.p[0],p.p[1],ps,CATS[p.cat][1],`fill="${catCol(p.cat)}" stroke="${S.bg}" stroke-width="1.2"`)}</g>`);
+ if(S.repr==='tranches')G.PL.forEach(p=>fm+=`<g>${ttl(p)}${shapeAt(p.p[0],p.p[1],ps,S.shape,`fill="${S.acc}" fill-opacity="${p.n>=4?1:p.n>=2?.65:.35}" stroke="${S.ink}" stroke-width=".6"`)}</g>`);
+ if(S.repr==='hex'){const R=13,hx=new Map();G.PL.forEach(p=>{const q=(Math.sqrt(3)/3*p.p[0]-p.p[1]/3)/R,rr=(2/3*p.p[1])/R;let x=q,z=rr,y=-x-z,rx=Math.round(x),ry=Math.round(y),rz=Math.round(z);const dx=Math.abs(rx-x),dy=Math.abs(ry-y),dz=Math.abs(rz-z);if(dx>dy&&dx>dz)rx=-ry-rz;else if(dy<=dz)rz=-rx-ry;const k=rx+','+rz;hx.set(k,(hx.get(k)||0)+p.n)});
+  const mx=Math.max(...hx.values());hx.forEach((v,k)=>{const[q,rr]=k.split(',').map(Number),cx=R*Math.sqrt(3)*(q+rr/2),cy=R*1.5*rr;let d='';for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30);d+=(i?'L':'M')+f1(cx+R*Math.cos(a))+' '+f1(cy+R*Math.sin(a))}fm+=`<path d="${d}Z" fill="${S.acc}" fill-opacity="${f1(.25+.75*v/mx)}" stroke="${S.bg}" stroke-width="1"><title>${v} événement(s)</title></path>`})}
+ if(S.shadow==='douce')fm=`<g filter="url(#soft-${sf})">${fm}</g>`;
+ else if(S.shadow==='decalee')fm=`<g class="shs-${sf}" transform="translate(3 3)">${fm}</g>${fm}`;
+ else if(S.shadow==='points')fm=`<g class="shc-${sf}" transform="translate(4 4)">${fm}</g>${fm}`;
+ L.famille=fm;
+ // textes
+ let t=`<text ${txt(S.size,S.labelColor)}><textPath href="#rv-${sf}" startOffset="${S.follow?'21%':'2%'}">${up('la Ruisse')}</textPath></text>`;
+ G.named.forEach((n,i)=>t+=`<text ${txt(8.5,S.ink,{italic:false,weight:600,ls:.6})} dy="-6"><textPath href="#nm${i}-${sf}" startOffset="${i?'8%':'36%'}">${up(n.name)}</textPath></text>`);
+ const av0=G.av[0];t+=`<text ${txt(8,S.ink,{italic:false,weight:600,ls:.5})} transform="translate(${f1(av0.p[2][0])} ${f1(av0.p[2][1]+12)}) rotate(-17)">${up(av0.name)}</text>`;
+ G.parks.forEach(k=>t+=`<text x="${k.c[0]}" y="${k.c[1]+3}" text-anchor="middle" ${txt(9.5,S.ink,{italic:true,ls:.3,weight:400})}>${up(k.name)}</text>`);
+ t+=`<g ${drag('title')} transform="${T('title',18,34)}"><text ${txt(24,S.ink,{italic:false,weight:Math.max(700,S.weight),ls:.4})}>${up('Valmont-sur-Ruisse')}</text><text y="18" ${txt(11.5,S.ink,{italic:false,weight:400,ls:0})}>${up('Les quatre familles dans la ville, 1871–1932')}</text></g>`;
+ S.free.forEach((f,i)=>t+=`<g ${drag('free'+i)} data-free="${i}" transform="${T('free'+i,f.x,f.y)}"><text ${txt(14,S.ink,{ls:.2})}>${esc(f.t)}</text></g>`);
+ L.textes=t;
+ // annotations, légende, échelle, nord
+ let an='';const dot=G.dots[Math.floor(G.dots.length*.31)]||[300,300],np=P.note||[0,0];
+ if(lay('foyers').on)an+=`<g ${drag('note')} transform="${T('note',22,92)}"><text ${txt(12.5,S.ink,{italic:true,ls:0,weight:400})}>• = 1 foyer recensé en 1906</text><text y="14" ${txt(10,S.ink,{italic:true,ls:0,weight:400})}>(${G.dots.length} foyers)</text></g><path d="M${f1(120+np[0])} ${f1(112+np[1])} Q${f1(140+np[0])} ${f1(170+np[1])} ${f1(dot[0]-4)} ${f1(dot[1]-4)}" fill="none" stroke="${S.ink}" stroke-width="1" marker-end="url(#ar-${sf})"/>`;
+ const tn=G.named[0].p[2],mp=P.mz||[0,0];
+ an+=`<g ${drag('mz')} transform="${T('mz',200,398)}"><text ${txt(11.5,S.ink,{italic:true,ls:0,weight:400})}>Les MAZAUD vivent</text><text y="14" ${txt(11.5,S.ink,{italic:true,ls:0,weight:400})}>rue des Tanneurs, 1896–1921</text></g><path d="M${f1(300+mp[0])} ${f1(386+mp[1])} Q${f1(330+mp[0])} ${f1(330+mp[1])} ${f1(tn[0]-3)} ${f1(tn[1]+6)}" fill="none" stroke="${S.ink}" stroke-width="1" marker-end="url(#ar-${sf})"/>`;
+ S.notes.forEach((n,i)=>{const p=P['n'+i]||[0,0];an+=`<g ${drag('n'+i)} transform="${T('n'+i,n.x,n.y)}"><text ${txt(11.5,S.ink,{italic:true,ls:0,weight:400})}>${esc(n.t)}</text></g><path d="M${f1(n.x+30+p[0])} ${f1(n.y+6+p[1])} Q${f1(n.x+70+p[0])} ${f1(n.y+50+p[1])} ${f1(n.tx)} ${f1(n.ty)}" fill="none" stroke="${S.ink}" stroke-width="1" marker-end="url(#ar-${sf})"/>`});
+ const rows=legendRows(),lh=16+rows.length*17;
+ an+=`<g ${drag('legend')} transform="${T('legend',452,H-24-lh)}"><rect x="-8" y="-14" width="186" height="${lh+4}" fill="${S.bg}" fill-opacity=".92" stroke="${S.ink}" stroke-width="1"/><text font-family="${esc(S.font)}" font-size="11.5" font-weight="700" fill="${S.ink}">Légende</text>${rows.map((x,i)=>`<g transform="translate(0 ${16+i*17})">${x}</g>`).join('')}</g>`;
+ const m100=24;an+=`<g ${drag('scale')} transform="${T('scale',24,H-32)}"><rect width="${m100}" height="4" fill="${S.ink}"/><rect x="${m100}" width="${m100}" height="4" fill="${S.bg}" stroke="${S.ink}" stroke-width=".7"/><text y="16" font-family="${esc(S.font)}" font-size="9.5" fill="${S.ink}">0</text><text x="${2*m100}" y="16" text-anchor="middle" font-family="${esc(S.font)}" font-size="9.5" fill="${S.ink}">200 m</text></g>`;
+ an+=`<g ${drag('north')} transform="${T('north',606,40)}"><path d="M0 -16L7 8L0 3L-7 8Z" fill="${S.ink}"/><text y="22" text-anchor="middle" font-family="${esc(S.font)}" font-size="11" font-weight="700" fill="${S.ink}">N</text></g>`;
+ L.annot=an;
+ let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Valmont-sur-Ruisse rue par rue">${defs}`;
+ [...S.layers].reverse().forEach(l=>{const bl=['famille','chaleur'].includes(l.id)&&S.blend!=='normal'?`style="mix-blend-mode:${S.blend}"`:'';s+=`<g data-l="${l.id}" opacity="${l.op}" ${bl} ${l.on?'':'display="none"'}>${L[l.id]||''}</g>`});
+ s+=`<text x="${W-8}" y="${H-8}" text-anchor="end" font-family="system-ui" font-size="9" fill="${S.ink}" opacity=".75">© contributeurs OpenStreetMap · ville fictive</text></svg>`;
+ return s}
+
+/* ═════════ C : planche ═════════ */
+const VILLES=[['Paris',105,64],['Marseille',240,9],['Lyon',48,21],['Toulouse',118,12],['Nantes',65,5],['Bordeaux',49,14],['Lille',35,3],['Strasbourg',78,4],['Limoges',77,58],['Clermont-Ferrand',43,17],['Brive-la-Gaillarde',48,33],['Tulle',25,26]];
+const VG=VILLES.map(([name,area,ev],i)=>{const r=rng(100+i*13),a=[r()*6,r()*6,r()*6],k=[.1+r()*.12,.05+r()*.08,.03+r()*.05],rkm=Math.sqrt(area/Math.PI);
+ const shape=[];for(let j=0;j<30;j++){const t=j/30*Math.PI*2;shape.push([Math.cos(t)*(1+k[0]*Math.sin(2*t+a[0])+k[1]*Math.sin(3*t+a[1])+k[2]*Math.sin(5*t+a[2])),Math.sin(t)*(1+k[0]*Math.sin(2*t+a[0])+k[1]*Math.sin(3*t+a[1])+k[2]*Math.sin(5*t+a[2]))])}
+ const spots=[];const ns=Math.max(1,Math.round(ev/7));for(let j=0;j<ns;j++){const d=Math.sqrt(r())*.62,t=r()*6.28;spots.push({x:Math.cos(t)*d,y:Math.sin(t)*d,km:.7+r()*1.2,w:.4+r()*.6})}
+ const pts=[];for(let j=0;j<ev;j++){const sp=spots[j%ns],d=r()*sp.km/rkm*.9,t=r()*6.28;pts.push([sp.x+Math.cos(t)*d,sp.y+Math.sin(t)*d])}
+ return{name,area,ev,rkm,shape:catmull(shape,true,3),spots,pts}});
+function citySvg(i,sf){const v=VG[i],W=160,H=150,cx=80,cy=84,maxEv=Math.max(...VILLES.map(x=>x[2]));
+ const R=S.cSame?v.rkm*5.2:46,kpx=R/v.rkm,hi=v.name===S.cHi;
+ const sh=v.shape.map(p=>[cx+p[0]*R,cy+p[1]*R]);
+ let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="cl-${sf}"><path d="${poly(sh)}"/></clipPath><pattern id="dp-${sf}" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".7" fill="${S.ink}"/></pattern><radialGradient id="hg-${sf}"><stop offset="0" stop-color="${S.acc}" stop-opacity=".85"/><stop offset="1" stop-color="${S.acc}" stop-opacity="0"/></radialGradient></defs>`;
+ if(S.cDots)s+=`<path d="${poly(sh)}" transform="translate(4 4)" fill="url(#dp-${sf})"/>`;
+ s+=`<path d="${poly(sh)}" fill="${S.land}" stroke="${S.ink}" stroke-width=".9"/>`;
+ if(S.cMode==='chaleur')s+=`<g clip-path="url(#cl-${sf})" opacity="${f1(.35+.65*v.ev/maxEv)}">${v.spots.map(p=>`<circle cx="${f1(cx+p.x*R)}" cy="${f1(cy+p.y*R)}" r="${f1(p.km*kpx*(1+v.ev/maxEv))}" fill="url(#hg-${sf})" opacity="${f1(p.w)}"/>`).join('')}</g>`;
+ else s+=v.pts.map(p=>`<circle cx="${f1(cx+p[0]*R)}" cy="${f1(cy+p[1]*R)}" r="1.3" fill="${S.acc}"/>`).join('');
+ s+=`<text x="7" y="15" font-family="${esc(S.font)}" font-size="${hi?12:11}" font-weight="${hi?800:S.weight}" ${S.italic&&!hi?'font-style="italic"':''} fill="${S.ink}" opacity="${hi?1:.45}">${esc(up(v.name))}</text>`;
+ s+=`<text x="7" y="${H-6}" font-family="system-ui" font-size="8" fill="${S.ink}" opacity=".55">${v.ev} évén.${S.cSame?'':' · échelle propre'}</text>`+(S.cSame?`<rect x="${W-8-26}" y="${H-12}" width="26" height="3" fill="${S.ink}" opacity=".7"/><text x="${W-8}" y="${H-15}" text-anchor="end" font-family="system-ui" font-size="7" fill="${S.ink}" opacity=".6">5 km</text>`:'')+`</svg>`;return s}
+function drawPlanche(){const g=$('#planche');g.style.setProperty('--cols',S.cCols);g.style.color=S.ink;
+ g.innerHTML=VG.map((v,i)=>`<div class="case" data-city="${esc(v.name)}" title="Mettre en avant ${esc(v.name)}" style="${v.name===S.cHi?'border-style:solid;border-width:2px':''}">${citySvg(i,'c'+i)}</div>`).join('');
+ const w=$('#plwrap');w.style.background=S.bg;w.style.color=S.ink;
+ $('#plleg').innerHTML=`<div style="font:700 13px ${esc(S.font)};margin-bottom:8px">Événements de la famille</div>`+(S.cMode==='chaleur'?`<div style="display:flex;gap:8px"><div class="grad" style="background:linear-gradient(${S.acc},${S.land})"></div><div style="display:flex;flex-direction:column;justify-content:space-between;font-family:${esc(S.font)}"><span>Beaucoup</span><span>Très peu</span></div></div>`:`<div style="font-family:${esc(S.font)}"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${S.acc}"></span> = 1 événement</div>`)
+ +(S.cSame?`<div style="margin-top:14px"><span style="font-size:11px">Toutes les cases à la même échelle (barre « 5 km » en bas de chaque case).</span></div>`:`<p style="font-size:11px;margin-top:14px">Chaque ville remplit sa case (pas la même échelle).</p>`)
+ +`<p style="font-size:11px;opacity:.75;margin-top:14px">Familles MAZAUD, LACOMBE, DURAND, VALOMBRE · 1850–1950</p>`;
+ $('#atlas').innerHTML=VG.slice(0,4).map((v,i)=>`<div class="page"><b style="font-family:${esc(S.font)};font-size:14px">${esc(v.name)}</b><div style="background:${S.bg};border:1px solid #999">${citySvg(VG.indexOf(v),'at'+i)}</div><span>${v.ev} événements · page ${i+2}</span><span style="opacity:.6">Liste des lieux, échelle 5 km, sources</span></div>`).join('')+`<div class="page" style="justify-content:center;text-align:center"><b>… 12 pages</b><span>+ une page de titre<br>+ une page de légende et sources</span></div>`}
+
+/* ═════════ panneau D ═════════ */
+function drawLayers(){$('#lay').innerHTML=S.layers.map((l,i)=>`<li draggable="true" data-i="${i}" class="${S.sel===l.id?'sel':''}"><span class="h" title="Glisser">⋮⋮</span><button type="button" data-eye="${i}" class="${l.on?'':'off'}" title="Afficher / cacher" aria-pressed="${l.on}">👁</button><button type="button" data-lock="${i}" class="${l.lock?'':'off'}" title="Verrouiller" aria-pressed="${l.lock}">${l.lock?'🔒':'🔓'}</button><span class="nm" data-pick="${l.id}">${esc(l.name)}</span><span class="ud"><button type="button" data-up="${i}" title="Monter">▲</button><button type="button" data-dn="${i}" title="Descendre">▼</button></span><span class="op">Transparence <input type="range" min="0" max="100" value="${Math.round(l.op*100)}" data-op="${i}" aria-label="Opacité ${esc(l.name)}"></span></li>`).join('');
+ $('#selname').textContent=lay(S.sel).name;$('#selop').value=Math.round(lay(S.sel).op*100)}
+const SW=['#d7301f','#e8590c','#f2a900','#2a9d8f','#1d6fb8','#7b4bb7','#d8468b','#f3a5c6','#262626','#6b6b6b','#c9ced6','#ffffff','#f6efe1','#dbe4c6','#a9d6e5','#0f1626'];
+function drawStatic(){
+ const fo=FONTS.map(f=>`<option value="${esc(f[1])}" style="font-family:${esc(f[1])}">${esc(f[0])}</option>`).join('');$('#qfont').innerHTML=fo;$('#dfont').innerHTML=fo;
+ $$('.reprsel').forEach(e=>e.innerHTML=REPRS.map(([v,t])=>`<option value="${v}">${t}</option>`).join(''));
+ $('#presets').innerHTML=Object.entries(PRESETS).map(([k,p])=>`<button type="button" data-preset="${k}" style="background:${p.bg};color:${p.ink};font-family:${esc(p.font)}"><span style="display:block;height:6px;margin-bottom:4px;background:linear-gradient(90deg,${p.acc} 0 40%,${p.water} 40% 70%,${p.park} 70%)"></span>${p.label}</button>`).join('');
+ $('#qpresets').innerHTML=Object.entries(PRESETS).map(([k,p])=>`<button class="tb" type="button" data-preset="${k}">${p.label}</button>`).join('');
+ $('#swatches').innerHTML=SW.map(c=>`<button type="button" data-sw="${c}" style="background:${c}" title="${c}"></button>`).join('');
+ $('#afam').innerHTML=FAMS.map((f,i)=>`<button type="button" data-fam="${i}">${f}</button>`).join('');
+ $('#later').innerHTML=[
+  ['📏 Zone « à moins de X km »','Tous les lieux à moins de 10 km de Tulle, ou les communes qui touchent celle d’un ancêtre.',`<circle cx="100" cy="60" r="42" fill="#d7301f" fill-opacity=".12" stroke="#d7301f" stroke-dasharray="4 3"/><circle cx="100" cy="60" r="3" fill="#222"/><circle cx="120" cy="45" r="2.5" fill="#d7301f"/><circle cx="80" cy="78" r="2.5" fill="#d7301f"/><circle cx="168" cy="30" r="2.5" fill="#999"/><text x="104" y="64" font-size="9" font-family="Georgia">Tulle</text><text x="140" y="104" font-size="9" font-family="Georgia" fill="#d7301f">10 km</text>`],
+  ['🧩 Réunir des communes','Dessiner un « pays » ou une ancienne paroisse en réunissant plusieurs communes en une seule forme.',`<path d="M30 30L80 20L95 60L50 85L25 65Z" fill="#dbe4c6" stroke="#222"/><path d="M80 20L140 28L150 70L95 60Z" fill="#dbe4c6" stroke="#222"/><path d="M95 60L150 70L130 100L60 98L50 85Z" fill="#dbe4c6" stroke="#222"/><path d="M30 30L80 20L140 28L150 70L130 100L60 98L50 85L25 65Z" fill="none" stroke="#d7301f" stroke-width="3"/>`],
+  ['✂️ Découper','Ne garder que la partie d’une carte qui est dans un cadre ou une commune (par exemple, les rues autour de la mairie).',`<rect x="20" y="15" width="160" height="90" fill="#f4f5f7"/><path d="M20 40H180M20 70H180M60 15V105M120 15V105" stroke="#bbb"/><rect x="55" y="30" width="80" height="55" fill="#fff" stroke="#222" stroke-dasharray="5 3"/><path d="M55 40H135M55 70H135M60 30V85M120 30V85" stroke="#222" stroke-width="1.5"/>`],
+  ['⏳ Animation dans le temps','Les points apparaissent année après année ; envoyé vers le Studio d’animation pour en faire une vidéo.',`<line x1="20" y1="95" x2="180" y2="95" stroke="#222"/><circle cx="60" cy="95" r="4" fill="#d7301f"/><text x="20" y="108" font-size="8" font-family="system-ui">1850</text><text x="160" y="108" font-size="8" font-family="system-ui">1950</text><circle cx="60" cy="40" r="4" fill="#d7301f"/><circle cx="90" cy="55" r="4" fill="#d7301f" opacity=".5"/><circle cx="130" cy="35" r="4" fill="#d7301f" opacity=".2"/><text x="20" y="22" font-size="10" font-family="system-ui">▶ 1872</text>`],
+  ['⤒ Importer des fichiers','Ajouter ses propres calques : GeoJSON, Shapefile, GPX (traces de marche), KML, CSV avec latitude et longitude.',`<text x="20" y="40" font-size="12" font-family="ui-monospace,monospace">.geojson .shp</text><text x="20" y="62" font-size="12" font-family="ui-monospace,monospace">.gpx  .kml  .csv</text><path d="M20 90Q60 70 100 88T180 80" fill="none" stroke="#d7301f" stroke-width="2"/>`]
+ ].map(([h,p,svg])=>`<div class="card"><svg viewBox="0 0 200 115" aria-hidden="true">${svg}</svg><h3>${h}</h3><div>${p}</div></div>`).join('')}
+function sync(){
+ $$('[data-k]').forEach(el=>{const k=el.dataset.k,v=S[k];if(el.classList.contains('seg'))el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v==String(v))));
+  else if(el.type==='checkbox')el.checked=!!v;else if(el.value!==String(v))el.value=v});
+ $$('[data-layer]').forEach(el=>el.checked=lay(el.dataset.layer).on);
+ $$('[data-show]').forEach(el=>el.textContent=S[el.dataset.show]);
+ $$('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.preset===S.preset)));
+ $$('[data-fam]').forEach(b=>b.setAttribute('aria-pressed',String(!!S.aFam[b.dataset.fam])));
+ $('#ccustom').value=S[S.ctarget];
+ const m=S.modified?`<span class="mod">« ${PRESETS[S.preset].label} » modifié</span>`:'';$('#qmod').innerHTML=m;$('#pmod').innerHTML=m}
+function renderAll(){drawParis();$('#mapB').innerHTML=drawCity('b');$('#mapD').innerHTML=drawCity('d');drawPlanche();drawLayers();sync()}
+
+/* ── événements ── */
+document.addEventListener('input',e=>{const el=e.target;
+ if(el.dataset.k&&!el.classList.contains('seg')){let v=el.type==='checkbox'?el.checked:el.value;if(el.dataset.num||el.type==='range')v=+v;set(el.dataset.k,v);return}
+ if(el.dataset.layer){push();lay(el.dataset.layer).on=el.checked;renderAll();return}
+ if(el.dataset.op!=null){push();S.layers[+el.dataset.op].op=el.value/100;$('#mapB').innerHTML=drawCity('b');$('#mapD').innerHTML=drawCity('d');$('#selop').value=el.value;return}
+ if(el.id==='selop'){push();lay(S.sel).op=el.value/100;renderAll();return}
+ if(el.id==='ccustom'){set(S.ctarget,el.value)}});
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-city],.opt,.it,[data-pick]');if(!t)return;const d=t.dataset;
+ if(t.classList.contains('opt')){const q=t.closest('.qq');q.querySelectorAll('.cb').forEach(c=>c.classList.remove('on'));t.querySelector('.cb').classList.add('on');return}
+ if(d.tab){$$('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b===t)));$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v'+d.tab));return}
+ if(d.preset){push();lastPush=Date.now();Object.assign(S,PRESETS[d.preset],{preset:d.preset,modified:false});renderAll();toast('Style « '+PRESETS[d.preset].label+' »');return}
+ if(d.v!=null&&t.parentElement.dataset.k){const seg=t.parentElement;set(seg.dataset.k,seg.dataset.num?+d.v:d.v);return}
+ if(d.fam!=null){const a=[...S.aFam];a[d.fam]=a[d.fam]?0:1;set('aFam',a);return}
+ if(d.city){set('cHi',d.city);return}
+ if(d.sw){set(S.ctarget,d.sw);return}
+ if(d.eye!=null){push();const l=S.layers[+d.eye];l.on=!l.on;renderAll();return}
+ if(d.lock!=null){push();const l=S.layers[+d.lock];l.lock=!l.lock;renderAll();return}
+ if(d.up!=null||d.dn!=null){const i=+(d.up??d.dn),j=d.up!=null?i-1:i+1;if(j<0||j>=S.layers.length)return;push();const L=S.layers;[L[i],L[j]]=[L[j],L[i]];renderAll();return}
+ if(d.pick){S.sel=d.pick;drawLayers();return}
+ if(t.classList.contains('it')){$$('.menu .it').forEach(x=>x.classList.toggle('hl',x===t));const lbl=t.querySelector('span').firstChild.textContent.trim();$('#dlgtitle').textContent=(t.textContent.trim()[0]==='⤓'?'⤓ ':'')+lbl;$('#htmlopts').style.display=['site','html'].includes(d.to)?'':'none';return}
+ const c=d.cmd;if(!c)return;
+ if(c==='undo')undo();
+ if(c==='addtext'){push();S.free.push({x:240,y:150,t:'Texte libre'});S.sel='textes';renderAll();toast('Texte ajouté : double-clic pour l’écrire, glisse pour le placer')}
+ if(c==='addnote'){push();S.notes.push({x:470,y:70,t:'Ici, la mairie',tx:CITY.PL[7].p[0]+5,ty:CITY.PL[7].p[1]-6});renderAll();toast('Annotation avec flèche courbée ajoutée')}
+ if(c==='resetpos'){push();S.pos={};renderAll()}
+ if(c==='savestyle')toast('Dans la vraie version : « Mon style 1 » rejoint les styles tout faits');
+ if(c==='svg'||c==='png')exportMap(c);
+ if(c==='pdf')toast('Dans la vraie version : PDF à la taille choisie (A4, A3…), textes nets');
+ if(c==='anim')toast('Dans la vraie version : la carte part dans le Studio d’animation, un calque par piste');
+ if(c==='sendmenu'){$$('[data-tab]').find(b=>b.dataset.tab==='F').click();scrollTo({top:$('#vF').offsetTop-60,behavior:'smooth'})}
+ if(c==='sendok')toast('Dans la vraie version : envoyé (3 personnes vivantes masquées)')});
+document.addEventListener('dblclick',e=>{const g=e.target.closest('[data-free]');if(!g)return;const i=+g.dataset.free,v=prompt('Texte :',S.free[i].t);if(v!=null){push();S.free[i].t=v;renderAll()}});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|SELECT/.test(e.target.tagName)){e.preventDefault();undo()}});
+// glisser les calques
+let dragI=null;const lst=$('#lay');
+lst.addEventListener('dragstart',e=>{const li=e.target.closest('li');if(!li)return;dragI=+li.dataset.i;li.classList.add('drag');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',String(dragI))}catch(_){}});
+lst.addEventListener('dragover',e=>e.preventDefault());
+lst.addEventListener('drop',e=>{e.preventDefault();const li=e.target.closest('li');if(!li||dragI==null)return;const j=+li.dataset.i;if(j!==dragI){push();const [m]=S.layers.splice(dragI,1);S.layers.splice(j,0,m);renderAll()}dragI=null});
+lst.addEventListener('dragend',()=>{dragI=null;$$('#lay li').forEach(l=>l.classList.remove('drag'))});
+// déplacer légende, échelle, nord, annotations
+let dg=null;const mapD=$('#mapD');
+mapD.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-drag]');if(!g)return;const key=g.dataset.drag,lid=g.closest('[data-l]').dataset.l;
+ if(lay(lid).lock){toast('Calque « '+lay(lid).name+' » verrouillé 🔒');return}
+ const svg=mapD.querySelector('svg'),m=svg.getScreenCTM().inverse(),pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);
+ dg={g,key,x0:pt.x,y0:pt.y,base:S.pos[key]||[0,0],tr:g.getAttribute('transform'),m};g.setPointerCapture(e.pointerId);e.preventDefault()});
+mapD.addEventListener('pointermove',e=>{if(!dg)return;const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(dg.m);dg.dx=pt.x-dg.x0;dg.dy=pt.y-dg.y0;dg.g.setAttribute('transform',`translate(${dg.dx} ${dg.dy}) `+dg.tr)});
+mapD.addEventListener('pointerup',()=>{if(!dg)return;if(dg.dx||dg.dy){push();lastPush=0;S.pos={...S.pos,[dg.key]:[dg.base[0]+(dg.dx||0),dg.base[1]+(dg.dy||0)]};renderAll()}dg=null});
+function exportMap(kind){const src=drawCity('x'),name='valmont-carte';
+ if(kind==='svg'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([src],{type:'image/svg+xml'}));a.download=name+'.svg';a.click();return toast('SVG enregistré')}
+ const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=1920;c.height=1290;c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name+'.png';a.click();toast('PNG enregistré (1920 × 1290)')})};
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src)}
+document.getElementById('theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark'};
+$('#atlasBtn').onclick=()=>{const a=$('#atlas');a.classList.toggle('on');$('#atlasBtn').setAttribute('aria-pressed',String(a.classList.contains('on')))};
+drawStatic();renderAll();
+</script>
+</body></html>

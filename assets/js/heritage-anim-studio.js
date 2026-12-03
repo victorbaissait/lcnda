@@ -105,7 +105,7 @@
     /* ═════ l'écran ═════ */
     function studio(P, onClose, toMontage = null) { // toMontage(media) : ouvert depuis le 🎬 Montage vidéo, le film y retourne
         const ro = kiosk(), D = () => P.data;
-        let sel = 0, t = 0, playing = false, raf = 0, hist = [], hpos = -1, dirty = false, saveT = 0, tab = 'scene', liveCam = null, drawing = false, again = false, lastPrevW = 0;
+        let sel = 0, t = 0, playing = false, raf = 0, hist = [], hpos = -1, dirty = false, saveT = 0, tab = 'scene', liveCam = null, drawing = false, again = false, lastPrevW = 0, pq = 540;
         let elOpen = false, elSel = '', elSt = null, lastInfo = null; // ✎ personnaliser chaque élément : ouvert ou non, l'élément choisi, la préparation de la scène, la dernière image (ses cadres)
         const dlg = document.createElement('dialog'); dlg.className = 'modal an-dlg'; dlg.dataset.ownClose = '1';
         dlg.innerHTML = `<div class="an">
@@ -152,9 +152,14 @@
 
         /* ── l'aperçu ── */
         function sizePreview() {
-            const [W, H] = RN().sizeOf(D().format, 540), view = $('[data-an-view]');
+            // net à l'écran : l'aperçu est dessiné à sa taille affichée × la densité de l'écran (devicePixelRatio), par paliers
+            // (360, 540, 720, 1080, 1440 lignes : chaque palier garde sa préparation), jamais plus fin que la vidéo
+            const view = $('[data-an-view]'), [a0, b0] = RN().sizeOf(D().format, 1000), bw = view.clientWidth || 640, bh = view.clientHeight || 360;
+            const cssK = Math.min(bw / a0, bh / b0), need = Math.min(a0, b0) * cssK * Math.min(3, Math.max(1, window.devicePixelRatio || 1)) / 1000 * 1000;
+            pq = [360, 540, 720, 1080, 1440].find(q => q >= need * .92) || 1440; pq = Math.min(pq, Math.max(540, Number(D().quality) || 1080));
+            const [W, H] = RN().sizeOf(D().format, pq);
             if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-            const bw = view.clientWidth || 640, bh = view.clientHeight || 360, k = Math.min(bw / W, bh / H);
+            const k = Math.min(bw / W, bh / H);
             cv.style.width = Math.round(W * k) + 'px'; cv.style.height = Math.round(H * k) + 'px'; lastPrevW = W * k;
         }
         async function draw() {
@@ -287,7 +292,7 @@
             const by = {
                 title: [['Titre', TXT('title')], ['Sous-titre', TXT('subtitle')], ['Couleur du fond', COL('bg')], ['Couleur du texte', COL('color')], ['Taille du titre', NUM('size', .4, 2.5, .1)], ['Alignement', SEL('align', [['center', 'Centré'], ['left', 'À gauche']])]],
                 image: [['Texte sous la photo', TXT('text')], ['Zoom au début', NUM('z0', 1, 4, .05)], ['Zoom à la fin', NUM('z1', 1, 4, .05)], ['Remplir l’image', SEL('fit', [['cover', 'Oui (bords coupés)'], ['contain', 'Non (photo entière)']])]],
-                diagram: [...titled, ...timeF, ['Passer d’une année à l’autre', SEL('smooth', [[true, 'En douceur (fondu)'], [false, 'Par sauts']])], ['Caméra', SEL('cam.mode', [['fit', 'Tout le diagramme'], ['keys', 'Points de caméra ◆'], ['kenburns', 'Avance doucement']])], ['Fond', COL('bg')]],
+                diagram: [...titled, ...timeF, ['Passer d’une année à l’autre', SEL('smooth', [[true, 'En douceur (fondu)'], [false, 'Par sauts']])], ['Petits textes (légende, note, source) : au moins', SEL('minText', [['', '2,2 % de la hauteur (conseillé)'], ['0.03', '3 % (gros)'], ['0.016', '1,6 % (petit)'], ['0', 'Comme dans le diagramme']])], ['Caméra', SEL('cam.mode', [['fit', 'Tout le diagramme'], ['keys', 'Points de caméra ◆'], ['kenburns', 'Avance doucement']])], ['Fond', COL('bg')]],
                 migrations: [...titled, ...timeF, ['Qui', SEL('who', [['all', 'Toute la base'], ['desc', 'Descendants de la personne de départ'], ['asc', 'Ancêtres de la personne de départ']])], ['Personne de départ (n° de fiche, vide : celle de la base)', NUM('root', 0, 1e9)], ['Un seul nom de famille (facultatif)', TXT('surname')],
                     ['Couleurs selon', SEL('colorBy', [['surname', 'Le nom de famille'], ['event', 'La sorte d’événement'], ['gender', 'Homme ou femme'], ['one', 'Une seule couleur']])], ['Nombre de couleurs', NUM('maxKeys', 1, 16)], ['Couleur des autres', COL('otherColor')],
                     ['Fond de carte', SEL('basemap', BASEMAPS())], ['Éclaircir le fond (0 à 0,9)', NUM('dim', 0, .9, .05)], ['Teinte du fond', SEL('tone', [['', 'Naturelle'], ['sepia', 'Sépia'], ['grey', 'Noir et blanc']])], ['Couleur de la mer (sans fond)', COL('sea')],
@@ -304,7 +309,7 @@
             };
             return [...common, ...(by[s.type] || [])];
         }
-        const filmFields = () => [['Police', SEL('font', [['system', 'Moderne'], ['serif', 'Classique (empattements)'], ['rounded', 'Arrondie'], ['mono', 'Machine à écrire']])], ['Fond entre les scènes', COL('bg')], ['Signature en bas à droite', TXT('watermark')],
+        const filmFields = () => [['Police', {k: 'font', type: 'font'}], ['Fond entre les scènes', COL('bg')], ['Signature en bas à droite', TXT('watermark')],
             ['Grande année', SEL('overlays.year', [['tr', 'En haut à droite'], ['tl', 'En haut à gauche'], ['br', 'En bas à droite'], ['bl', 'En bas à gauche'], ['off', 'Cachée']])], ['Taille de l’année', NUM('overlays.yearSize', .3, 3, .1)], ['Couleur de l’année', COL('overlays.yearColor')],
             ['Légende des couleurs', SEL('overlays.legend', [['br', 'En bas à droite'], ['bl', 'En bas à gauche'], ['tr', 'En haut à droite'], ['tl', 'En haut à gauche'], ['off', 'Cachée']])],
             ['Légendes de texte', SEL('overlays.caption', [['bottom', 'En bas'], ['top', 'En haut'], ['off', 'Cachées']])], ['Style des légendes', SEL('overlays.captionStyle', [['dark', 'Cadre sombre'], ['light', 'Cadre clair'], ['band', 'Bande sur toute la largeur']])], ['Taille des légendes', NUM('overlays.captionSize', .5, 2.5, .1)],
@@ -312,7 +317,8 @@
         function fieldHtml(obj, [label, f]) { // obj : la scène (ou le film) ; ses années trouvées (_from, _to) en exemple
             const v = get(obj, f.k), id = 'an-f-' + f.k.replace(/\W/g, '-');
             if (f.type === 'toggle') return `<label class="ui-toggle an-f an-ftog"><input type="checkbox" data-an-f="${esc(f.k)}" ${(v === undefined || v === null || v === '' ? f.dflt : v !== false) ? 'checked' : ''} ${ro ? 'disabled' : ''}><i></i>${esc(T(label))}</label>`;
-            const ctl = f.type === 'select' ? `<select id="${id}" data-an-f="${esc(f.k)}" ${ro ? 'disabled' : ''}>${f.opts.map(([k, l]) => `<option value="${esc(String(k))}" ${String(v) === String(k) ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select>`
+            const ctl = f.type === 'font' ? `<select id="${id}" data-an-f="${esc(f.k)}" ${ro ? 'disabled' : ''}>${fontOpts(v || 'system', null)}</select>`
+                : f.type === 'select' ? `<select id="${id}" data-an-f="${esc(f.k)}" ${ro ? 'disabled' : ''}>${f.opts.map(([k, l]) => `<option value="${esc(String(k))}" ${String(v) === String(k) ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select>`
                 : f.type === 'number' ? `<input id="${id}" type="number" data-an-f="${esc(f.k)}" value="${esc(v ?? '')}" min="${f.min}" max="${f.max}" step="${f.st}" ${(f.k === 'from' || f.k === 'to') && obj['_' + f.k] != null ? `placeholder="${esc(String(obj['_' + f.k]))}"` : ''} ${ro ? 'readonly' : ''}>`
                 : f.type === 'color' ? `<input id="${id}" type="color" data-an-f="${esc(f.k)}" value="${esc(/^#[0-9a-f]{6}$/i.test(v || '') ? v : '#888888')}" ${ro ? 'disabled' : ''}>`
                 : `<input id="${id}" type="text" data-an-f="${esc(f.k)}" value="${esc(v ?? '')}" maxlength="300" ${ro ? 'readonly' : ''}>`;
@@ -351,23 +357,26 @@
         let critT = 0;
         async function paintColors() {
             const s = S(), box = $('[data-an-colors]'); if (!box) return;
-            const [W, H] = RN().sizeOf(D().format, 540), st = await RN().prepare(s, W, H);
+            const [W, H] = RN().sizeOf(D().format, pq), st = await RN().prepare(s, W, H);
             const keys = s.type === 'race' ? (st.R ? st.R.keys.slice(0, 30) : []) : st.keys || [];
             if (!$('[data-an-colors]')) return;
             box.innerHTML = keys.map((k, i) => `<label class="an-col"><input type="color" value="${esc(s.colors?.[k] || RN().PALETTE[i % RN().PALETTE.length])}" data-an-color="${esc(k)}" ${ro ? 'disabled' : ''}><span>${esc(k)}</span></label>`).join('') || `<p class="muted">${esc(T('Les couleurs apparaissent quand les données sont lues.'))}</p>`;
         }
 
         /* ── ✎ personnaliser chaque élément (scene.els, contrat elementsOf en tête de heritage-anim-render.js) : replié, s'ouvre sur demande ── */
-        const FONTS_EL = [['', 'Comme le film'], ['system', 'Moderne'], ['serif', 'Classique (empattements)'], ['rounded', 'Arrondie'], ['mono', 'Machine à écrire']];
+        // 🔤 la liste commune des polices de l'app (app-fonts.js) ; « Classique », « Arrondie », « Machine à écrire » des anciens films : gardées si choisies
+        const FONTS_OLD = [['serif', 'Classique (empattements)'], ['rounded', 'Arrondie'], ['mono', 'Machine à écrire']];
+        function fontOpts(v, first) { v = String(v || ''); const F = window.LCNDA_FONTS; const old = FONTS_OLD.filter(x => x[0] === v); return F ? F.options(v, {first: first === null ? null : first, extra: old}) : `<option value="${esc(v)}" selected>${esc(v)}</option>`; }
         const WEIGHTS_EL = [['', 'Comme au départ'], ['400', 'Normale'], ['600', 'Demi-grasse'], ['700', 'Grasse'], ['800', 'Très grasse']];
         const POS_EL = [['tl', 'En haut à gauche'], ['tc', 'En haut au milieu'], ['tr', 'En haut à droite'], ['ml', 'Au milieu à gauche'], ['mc', 'Au milieu'], ['mr', 'Au milieu à droite'], ['bl', 'En bas à gauche'], ['bc', 'En bas au milieu'], ['br', 'En bas à droite']];
         const elCfg = (s, k) => { const c = s?.els?.[k]; return c && typeof c === 'object' ? c : {}; };
         const elHidden = (s, el) => !!elCfg(s, el.key).hide || (el.hideField ? s[el.hideField] === false : false);
-        const elMod = (s, el) => Object.keys(elCfg(s, el.key)).length > 0 || (el.hideField ? s[el.hideField] === false : false);
+        const elMod = (s, el) => Object.keys(elCfg(s, el.key)).length > 0 || (el.hideField ? s[el.hideField] === false : false) || (el.props?.includes('fpos') && !!s.footPos);
         const elsNow = () => { const s = S(); return s ? RN().elementsOf(s, elSt && elSt.id === s.id ? elSt.st : null) : []; };
         /** un réglage d'un élément (sans historique : changed() ensuite) ; une valeur « comme au départ » s'efface */
         function setEl(s, el, prop, v) {
             if (prop === 'text' && el.field) { s[el.field] = String(v).slice(0, 300); return; }
+            if (prop === 'fpos') { if (['below', 'above', 'left', 'right'].includes(v)) s.footPos = v; else delete s.footPos; return; } // une place pour les trois (le rendu commun les pose ensemble)
             if (prop === 'hide' && el.hideField) { s[el.hideField] = !v; if (s.els?.[el.key]) delete s.els[el.key].hide; return; }
             s.els = s.els && typeof s.els === 'object' ? s.els : {};
             const c = {...(s.els[el.key] || {})};
@@ -376,7 +385,7 @@
             if (Object.keys(c).length) s.els[el.key] = c; else delete s.els[el.key];
             if (!Object.keys(s.els).length) delete s.els;
         }
-        function resetEl(s, el) { if (s.els) { delete s.els[el.key]; if (!Object.keys(s.els).length) delete s.els; } if (el.hideField) s[el.hideField] = true; }
+        function resetEl(s, el) { if (s.els) { delete s.els[el.key]; if (!Object.keys(s.els).length) delete s.els; } if (el.hideField) s[el.hideField] = true; if (el.props?.includes('fpos')) delete s.footPos; }
         const pct = v => `${Math.round(v * 100)} %`;
         function elControls(s, el) {
             const c = elCfg(s, el.key), id = p => `an-e-${el.key.replace(/\W/g, '-')}-${p}`, dis = ro ? 'disabled' : '', P = el.props, out = [];
@@ -385,15 +394,16 @@
             if (P.includes('hide')) out.push(`<label class="ui-toggle an-f an-ftog"><input type="checkbox" data-an-ep="hide" ${elHidden(s, el) ? '' : 'checked'} ${dis}><i></i>${esc(T('Afficher'))}</label>`);
             if (el.hint) out.push(`<p class="muted an-el-hint">${esc(T(el.hint))}</p>`);
             if (P.includes('text')) {
-                const v = el.field ? s[el.field] ?? '' : c.text ?? '', ph = el.okey ? String(s.spec?.o?.[el.okey] ?? '') : '';
+                const v = el.field ? s[el.field] ?? '' : c.text ?? '', ph = (el.okey ? String(s.spec?.o?.[el.okey] ?? '') : '') || el.ph || '';
                 out.push(row('text', 'Texte', `<input id="${id('text')}" type="text" data-an-ep="text" value="${esc(v)}" placeholder="${esc(ph)}" maxlength="300" ${ro ? 'readonly' : ''}>`));
             }
             if (P.includes('size')) { const v = Number(c.size) || 1; out.push(row('size', 'Taille', range('size', .3, 4, .05, v, `× ${v.toLocaleString(document.documentElement.lang || 'fr', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`))); }
             if (P.includes('color')) out.push(row('color', el.colorLabel || 'Couleur', `<span class="an-el-col"><input id="${id('color')}" type="color" data-an-ep="color" value="${esc(/^#[0-9a-f]{6}$/i.test(c.color || '') ? c.color : '#888888')}" ${dis}><small class="muted">${esc(c.color ? '' : T('comme au départ'))}</small></span>`));
             if (P.includes('stroke')) out.push(row('stroke', 'Contour', `<span class="an-el-col"><input id="${id('stroke')}" type="color" data-an-ep="stroke" value="${esc(/^#[0-9a-f]{6}$/i.test(c.stroke || '') ? c.stroke : '#c8c3b8')}" ${dis}><small class="muted">${esc(c.stroke ? '' : T('comme au départ'))}</small></span>`));
-            if (P.includes('font')) out.push(row('font', 'Police', `<select id="${id('font')}" data-an-ep="font" ${dis}>${FONTS_EL.map(([k, l]) => `<option value="${k}" ${String(c.font || '') === k ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select>`));
+            if (P.includes('font')) out.push(row('font', 'Police', `<select id="${id('font')}" data-an-ep="font" ${dis}>${fontOpts(c.font, T('Comme le film'))}</select>`));
             if (P.includes('weight')) out.push(row('weight', 'Graisse', `<select id="${id('weight')}" data-an-ep="weight" ${dis}>${WEIGHTS_EL.map(([k, l]) => `<option value="${k}" ${String(c.weight || '') === k ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select>`));
-            if (P.includes('align')) out.push(row('align', 'Alignement', `<select id="${id('align')}" data-an-ep="align" ${dis}>${[['', 'Comme au départ'], ['center', 'Centré'], ['left', 'À gauche']].map(([k, l]) => `<option value="${k}" ${String(c.align || '') === k ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select>`));
+            if (P.includes('fpos')) out.push(row('fpos', 'Place (groupes, note et source)', `<select id="${id('fpos')}" data-an-ep="fpos" ${dis}>${[['', 'Comme au départ'], ['below', 'Sous le dessin'], ['above', 'Au-dessus du dessin'], ['left', 'À gauche du dessin'], ['right', 'À droite du dessin']].map(([k, l]) => `<option value="${k}" ${String(s.footPos || '') === k ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select>`));
+            if (P.includes('align')) out.push(row('align', 'Alignement', `<select id="${id('align')}" data-an-ep="align" ${dis}>${[['', 'Comme au départ'], ['center', 'Centré'], ['left', 'À gauche'], ...(el.tx ? [['right', 'À droite']] : [])].map(([k, l]) => `<option value="${k}" ${String(c.align || '') === k ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select>`));
             if (P.includes('pos')) out.push(`<div class="an-f an-el-posrow"><span>${esc(T('Place'))}</span><span class="an-el-pos" role="group" aria-label="${esc(T('Place'))}">${POS_EL.map(([k, l]) => `<button type="button" data-an-epos="${k}" class="${c.pos === k ? 'is-on' : ''}" title="${esc(T(l))}" aria-label="${esc(T(l))}" aria-pressed="${c.pos === k}" ${dis}></button>`).join('')}</span><button type="button" class="link-button an-el-posdef" data-an-epos="" ${dis} aria-pressed="${!c.pos}">${esc(T('Comme au départ'))}</button></div>`);
             if (P.includes('move')) {
                 const dx = Number(c.dx) || 0, dy = Number(c.dy) || 0;
@@ -416,7 +426,7 @@
         /** la préparation de la scène (pour ne lister que ce qui est dans le dessin), puis le panneau */
         async function loadElSt() {
             const s = S(); if (!s) return;
-            const [W, H] = RN().sizeOf(D().format, 540), st = await RN().prepare(s, W, H);
+            const [W, H] = RN().sizeOf(D().format, pq), st = await RN().prepare(s, W, H);
             if (S() !== s) return; const fresh = !elSt || elSt.id !== s.id || elSt.st !== st; elSt = {id: s.id, st}; if (fresh && elOpen && tab === 'scene') paintPane();
         }
         /** l'élément sous la souris (cadres rendus par drawFrame ; ceux du SVG d'un diagramme mesurés une fois par image) */
@@ -476,7 +486,7 @@
                 '-', {icon: '🗑', label: T('Enlever le point'), danger: true, run: () => { s.params[key].splice(i, 1); changed({pane: true}); }},
             ], {title: `${T(P.label)} · ${fmtPv(P, Number(k.v))}`});
         }
-        async function yearToP(s, y) { const [W, H] = RN().sizeOf(D().format, 540), st = await RN().prepare(s, W, H), rg = RN().range(s); for (let j = 0; j <= 300; j++) if (RN().yearAt(rg, j / 300, st.warp) >= y) return j / 300; return 1; }
+        async function yearToP(s, y) { const [W, H] = RN().sizeOf(D().format, pq), st = await RN().prepare(s, W, H), rg = RN().range(s); for (let j = 0; j <= 300; j++) if (RN().yearAt(rg, j / 300, st.warp) >= y) return j / 300; return 1; }
         async function paintTimeline() {
             const box = $('[data-an-tl]'), s = S(), tot = total() || 1;
             const film = `<div class="an-trk-row"><b>🎞 ${esc(T('Film'))}</b><div class="an-trk an-film" data-an-film>${D().scenes.map((x, i) => `<button type="button" class="an-blk${i === sel ? ' is-on' : ''}" style="left:${sceneStart(i) / tot * 100}%;width:${RN().durOf(x) / tot * 100}%" data-an-go="${i}" title="${esc(x.name || '')}">${TYPES[x.type]?.icon || ''} ${esc(x.name || '')}</button>`).join('')}<span class="an-head" data-an-head></span></div></div>
@@ -484,7 +494,7 @@
                 <div class="an-trk-row"><b>🎙 ${esc(T('Voix'))}</b><div class="an-trk" data-an-voices>${(D().voices || []).map((v, i) => `<span class="an-blk g" style="left:${(Number(v.at) || 0) / tot * 100}%;width:${Math.max(1, (Number(v.len) || 4) / tot * 100)}%" data-an-voice="${i}" title="${esc(T('Glisser pour changer le moment'))}">🎙</span>`).join('')}<span class="an-head" data-an-head></span></div></div>`;
             let scene = '';
             if (s) {
-                const [W, H] = RN().sizeOf(D().format, 540), st = await RN().prepare(s, W, H), rg = RN().range(s), dated = Number.isFinite(Number(rg.from)) && Number.isFinite(Number(rg.to)) && rg.to > rg.from;
+                const [W, H] = RN().sizeOf(D().format, pq), st = await RN().prepare(s, W, H), rg = RN().range(s), dated = Number.isFinite(Number(rg.from)) && Number.isFinite(Number(rg.to)) && rg.to > rg.from;
                 const ticks = dated ? Array.from({length: 5}, (_, j) => Math.round(rg.from + (rg.to - rg.from) * j / 4)) : Array.from({length: 5}, (_, j) => fmtT(RN().durOf(s) * j / 4));
                 const capPos = async c => (Number.isFinite(c.year) ? await yearToP(s, c.year) : Number(c.t) || 0);
                 const caps = await Promise.all((s.captions || []).map(async (c, i) => `<span class="an-blk v" style="left:${(await capPos(c)) * 100}%;width:${Math.max(4, (Number(c.dur) || 3.5) / RN().durOf(s) * 100)}%" data-an-cap="${i}" title="${esc(T('Glisser : changer le moment · double-clic : écrire'))}">${esc(c.text || '…')}</span>`));
@@ -528,7 +538,7 @@
                 dragOn(pk.parentElement, pk, p => { K.t = Math.round(p * 1000) / 1000; pk.style.left = p * 100 + '%'; }, moved => { if (moved) { s.params[k].sort((a, b) => a.t - b.t); changed(); } else pkeyMenu(pk, k, i); }); return; }
             if (key) { e.preventDefault(); const i = Number(key.dataset.anKey); dragOn(key.parentElement, key, p => { s.cam.keys[i].t = p; key.style.left = p * 100 + '%'; }, moved => { if (moved) changed({tl: true}); else { t = sceneStart(sel) + s.cam.keys[i].t * RN().durOf(s); liveCam = null; draw(); } }); return; }
             if (cap) { e.preventDefault(); const i = Number(cap.dataset.anCap), c = s.captions[i], startL = parseFloat(cap.style.left) / 100, r = cap.parentElement.getBoundingClientRect(), off = (e.clientX - r.left) / r.width - startL;
-                dragOn(cap.parentElement, cap, p => { cap.style.left = clamp(p - off, 0, 1) * 100 + '%'; }, async (moved, p) => { if (!moved) return; const np = clamp(p - off, 0, 1); if (Number.isFinite(c.year)) { const rg = RN().range(s), [W, H] = RN().sizeOf(D().format, 540), st = await RN().prepare(s, W, H); c.year = Math.round(RN().yearAt(rg, np, st.warp)); } else c.t = np; changed(); }); return; }
+                dragOn(cap.parentElement, cap, p => { cap.style.left = clamp(p - off, 0, 1) * 100 + '%'; }, async (moved, p) => { if (!moved) return; const np = clamp(p - off, 0, 1); if (Number.isFinite(c.year)) { const rg = RN().range(s), [W, H] = RN().sizeOf(D().format, pq), st = await RN().prepare(s, W, H); c.year = Math.round(RN().yearAt(rg, np, st.warp)); } else c.t = np; changed(); }); return; }
             if (pic) { e.preventDefault(); const i = Number(pic.dataset.anPic), pc = s.pics[i], r = pic.parentElement.getBoundingClientRect(), off = (e.clientX - r.left) / r.width - (Number(pc.t) || 0);
                 dragOn(pic.parentElement, pic, p => { pic.style.left = clamp(p - off, 0, 1) * 100 + '%'; }, (moved, p) => { if (moved) { pc.t = clamp(p - off, 0, 1); changed(); } else picMenu(pic, i); }); return; }
             if (voice) { e.preventDefault(); const i = Number(voice.dataset.anVoice), v = D().voices[i], tot = total() || 1, r = voice.parentElement.getBoundingClientRect(), off = (e.clientX - r.left) / r.width - (Number(v.at) || 0) / tot;
@@ -544,7 +554,7 @@
             const pk = e.target.closest('[data-an-pkey]'); if (pk) { const [k, i] = pk.dataset.anPkey.split('|'); if (s.params?.[k]?.[Number(i)]) { s.params[k].splice(Number(i), 1); changed({pane: true}); } return; }
             const key = e.target.closest('[data-an-key]'); if (key) { s.cam.keys.splice(Number(key.dataset.anKey), 1); changed(); return; }
             const cap = e.target.closest('[data-an-cap]'); if (cap) { const c = s.captions[Number(cap.dataset.anCap)]; const n = await A().askText({title: T('Légende'), message: T('Vide : enlever la légende.'), value: c.text || '', okLabel: T('Valider')}); if (n === null || n === undefined) return; if (!n.trim()) s.captions.splice(Number(cap.dataset.anCap), 1); else c.text = n.trim().slice(0, 300); changed(); return; }
-            const ac = e.target.closest('[data-an-acap]'); if (ac) { const [W, H] = RN().sizeOf(D().format, 540), st = await RN().prepare(s, W, H), c = (st.caps || []).find(x => x.text === ac.dataset.anAcap); if (!c) return; const n = await A().askText({title: T('Légende'), value: c.text, okLabel: T('Valider')}); if (!n?.trim()) return; s.hiddenAuto = [...new Set([...(s.hiddenAuto || []), c.text])]; s.captions.push({year: c.year, text: n.trim().slice(0, 300), dur: 3.5}); changed(); }
+            const ac = e.target.closest('[data-an-acap]'); if (ac) { const [W, H] = RN().sizeOf(D().format, pq), st = await RN().prepare(s, W, H), c = (st.caps || []).find(x => x.text === ac.dataset.anAcap); if (!c) return; const n = await A().askText({title: T('Légende'), value: c.text, okLabel: T('Valider')}); if (!n?.trim()) return; s.hiddenAuto = [...new Set([...(s.hiddenAuto || []), c.text])]; s.captions.push({year: c.year, text: n.trim().slice(0, 300), dur: 3.5}); changed(); }
         });
         function picMenu(btn, i) {
             const s = S(), pc = s.pics[i];
@@ -624,7 +634,7 @@
                 case 'camkey': { const c = liveCam || RN().camAt(s.cam, pOfScene()); s.cam = {...(s.cam || {}), mode: 'keys'}; s.cam.keys = (s.cam.keys || []).filter(k => Math.abs(k.t - pOfScene()) > .01); s.cam.keys.push({t: Math.round(pOfScene() * 1000) / 1000, x: c.x, y: c.y, z: c.z}); liveCam = null; changed(); return; }
                 case 'camreset': liveCam = null; draw(); paintPlayhead(); return;
                 case 'pkey': { const P = paramsOf(s).find(x => x.key === b.dataset.anK); if (P) setPKey(s, P.key, pOfScene(), pvNow(s, P)); return; }
-                case 'capadd': { const n = await A().askText({title: T('Nouvelle légende'), message: T('Elle s’affiche à ce moment-là, quelques secondes.'), okLabel: T('Ajouter')}); if (!n?.trim()) return; const [W, H] = RN().sizeOf(D().format, 540), st = await RN().prepare(s, W, H), rg = RN().range(s), y = RN().yearAt(rg, pOfScene(), st.warp);
+                case 'capadd': { const n = await A().askText({title: T('Nouvelle légende'), message: T('Elle s’affiche à ce moment-là, quelques secondes.'), okLabel: T('Ajouter')}); if (!n?.trim()) return; const [W, H] = RN().sizeOf(D().format, pq), st = await RN().prepare(s, W, H), rg = RN().range(s), y = RN().yearAt(rg, pOfScene(), st.warp);
                     s.captions.push(Number.isFinite(y) ? {year: Math.round(y), text: n.trim().slice(0, 300), dur: 3.5} : {t: pOfScene(), text: n.trim().slice(0, 300), dur: 3.5}); changed(); return; }
                 case 'picadd': { const m = await pickImage(); if (!m) return; s.pics.push({media: m, t: pOfScene(), dur: 3, pos: 'tr', size: .28}); changed(); return; }
                 case 'mus': { const m = await pickAudio(); if (!m) return; D().music = {media: m, vol: .7, fadeIn: 2, fadeOut: 3, loop: true, duck: true, duckLevel: .3, start: 0, ...(D().music || {}), media: m}; changed({pane: true}); return; }

@@ -205,7 +205,7 @@
 
     /* ═════ préparer une scène (données, images, fond de carte) — gardé tant que ses réglages ne changent pas ═════ */
     const cache = new Map();
-    const NOPREP = new Set(['captions', 'name', 'dur', 'trans', 'transDur', 'hiddenAuto', 'title', 'showTitle', 'overlays', 'ease', 'doc', 'fade', 'labels', 'params', 'els']); // els : ✎ les réglages de chaque élément (lus à chaque image) // params : les points ◆ des réglages qui bougent (lus à chaque image) // doc : la copie d'une carte (docRev change avec elle)
+    const NOPREP = new Set(['captions', 'name', 'dur', 'trans', 'transDur', 'hiddenAuto', 'title', 'showTitle', 'overlays', 'ease', 'doc', 'fade', 'labels', 'params', 'els', 'footPos', 'minText']); // els : ✎ les réglages de chaque élément (lus à chaque image) // params : les points ◆ des réglages qui bougent (lus à chaque image) // doc : la copie d'une carte (docRev change avec elle)
     /** ce qui oblige à refaire la préparation (pas le nom, la durée, les légendes à soi… ni ce que la préparation a trouvé : _from, _to) */
     const sig = s => JSON.stringify(Object.fromEntries(Object.entries(s).filter(([k]) => !NOPREP.has(k) && !k.startsWith('_'))));
     /** une image ; au bout de ms sans réponse (pas de réseau, site lent) : null, le dessin continue sans elle */
@@ -317,8 +317,14 @@
         // ✎ ce qui est dans le dessin (pour la liste des éléments) : le titre, le sous-titre, l'année, la légende, la note, la source
         try {
             const s0 = st.time ? st.time.at(st.time.years[0]) : spec, svg = tagSvg(R.svg({...s0, o: {...(s0.o || {}), __ae: 1}}));
-            st.found = new Set(Object.entries({dgTitle: 'class="dg-title"', dgSubtitle: 'class="dg-subtitle"', dgYear: 'dgp-year', dgLegend: 'class="dg-legend"', dgNote: 'class="dga-note"', dgSource: /class="dga?-src"/}).filter(([, v]) => (v instanceof RegExp ? v.test(svg) : svg.includes(v))).map(([k]) => k));
+            st.foot = footTexts(svg);
+            st.found = new Set(Object.entries({dgTitle: 'class="dg-title"', dgSubtitle: 'class="dg-subtitle"', dgYear: 'dgp-year', dgLegend: 'class="dg-legend"', dgGroups: /class="(dg|cq3)-grpkey"/, dgNote: /class="dga?-note"/, dgSource: /class="dga?-src"/}).filter(([, v]) => (v instanceof RegExp ? v.test(svg) : svg.includes(v))).map(([k]) => k));
         } catch (_) { st.found = null; }
+    }
+    /** les textes de départ de la note et de la source (les indications des champs « Texte ») */
+    function footTexts(svg) {
+        const grab = cls => { const m = String(svg).match(new RegExp(`<g class="${cls}">([\\s\\S]*?)</g>`)); return m ? [...m[1].matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(x => x[1]).join(' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'") : ''; };
+        return {note: grab('dg-note'), src: grab('dg-src')};
     }
     function svgSize(svg) { const m = String(svg).match(/viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"/); return m ? [Number(m[3]), Number(m[4])] : [900, 600]; }
     /** le SVG du diagramme (année yk de timeInfo, ou 'all') avec les réglages vals, à la taille du raster, images mises dedans → {svg, w, h} */
@@ -327,14 +333,30 @@
         let spec = st.time && yk !== 'all' ? st.time.at(yk) : (st.spec || scene.spec);
         for (const P of st.params || []) { if (!vals || !Number.isFinite(vals[P.key])) continue; try { const s2 = P.apply(spec, vals[P.key]); if (s2 && typeof s2 === 'object') spec = s2; } catch (e) { console.error(e); } }
         spec = dgSpec(spec, scene); // ✎ les éléments du dessin (titre, année en doublon, légende, note, source…)
-        let svg = tagSvg(R.svg(spec));
-        if (!/xmlns=/.test(svg)) svg = svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+        const mk = sp => { const v = tagSvg(R.svg(sp)); return /xmlns=/.test(v) ? v : v.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"'); };
+        let svg = mk(spec);
+        // ✎ lisibles dans la vidéo : la légende, les groupes, la note, la source jamais sous minText de la hauteur de l'image (en pixels de sortie)
+        const mf = minTextOf(scene);
+        if (mf > 0 && st.W && st.H) for (let i = 0; i < 3; i++) {
+            const [w0, h0] = svgSize(svg), kd = drawScale(scene, st.W, st.H, w0, h0); if (!(kd > 0)) break;
+            const min = Math.round(mf * st.H / kd * 100) / 100, cur = Number(spec.o?.tx?.min) || 0; if (min <= cur * 1.02) break;
+            spec = {...spec, o: {...(spec.o || {}), tx: {...(spec.o?.tx || {}), min}}}; svg = mk(spec);
+        }
         const [w, h] = svgSize(svg), css = dgCss(scene, spec, w, h);
         if (css) svg = svg.replace(/<svg[^>]*>/, m => `${m}<style>${css}</style>`);
-        const k = Math.max(.25, Math.min(4, (st.W * 2) / w, 4096 / Math.max(w, h)));
+        // net à la taille de sortie : l'image du dessin est faite à sa taille dans la vidéo (× le zoom de la caméra, × 1,5), jamais agrandie ensuite
+        const kd = drawScale(scene, st.W, st.H, w, h) || (st.W / w), zm = camZoomMax(scene.cam);
+        const k = Math.max(.25, Math.min(8, kd * Math.max(1.5, zm), 8192 / Math.max(w, h), Math.sqrt(36e6 / (w * h))));
         svg = svg.replace(/<svg([^>]*?)\swidth="[^"]*"/, '<svg$1').replace(/<svg([^>]*?)\sheight="[^"]*"/, '<svg$1').replace('<svg', `<svg width="${Math.round(w * k)}" height="${Math.round(h * k)}"`);
         return {svg: await inlineSvg(svg), w: Math.round(w * k), h: Math.round(h * k)};
     }
+    /** la taille minimale des petits textes d'un diagramme dans la vidéo : part de la hauteur de l'image (scene.minText ; 0 = comme dessinés) */
+    const minTextOf = s => { const v = s?.minText; if (v === 0 || v === '0') return 0; const n = Number(v); return Number.isFinite(n) && n > 0 ? clamp(n, .005, .08) : .022; };
+    /** le cadre du diagramme dans l'image W×H (sous le titre de la scène) et son échelle (pixels de l'image par unité du SVG w×h) */
+    function dgFit(s, W, H) { const pad = Math.round(Math.min(W, H) * .05), top = s.title && s.showTitle !== false ? H * .11 : pad; return {pad, top}; }
+    const drawScale = (s, W, H, w, h) => { if (!(w > 0 && h > 0)) return 0; const {pad, top} = dgFit(s, W, H); return Math.min((W - pad * 2) / w, (H - top - pad) / h) * elSize(elc(s, 'picture')); };
+    /** le plus grand zoom de la caméra d'une scène (pour faire l'image assez grande) */
+    const camZoomMax = cam => clamp(Math.max(1, ...((cam?.keys || []).map(k => Number(k.z) || 1)), Number(cam?.z0) || 1, Number(cam?.z1) || 1, cam?.mode === 'follow' ? Number(cam?.maxZoom) || 1 : 1), 1, 4);
     /** pour les essais et l'export d'une image : le SVG d'une scène « diagramme » à l'avancement p (année, réglages qui bougent) */
     async function diagramSvgAt(scene, W, H, p = 0, local = 0) {
         const st = await prepare(scene, W, H); if (!st.ok) return null;
@@ -344,7 +366,7 @@
     /** le diagramme à l'année year avec les réglages vals ({key: valeur}) → {img, w, h} ; gardé par (année, valeurs) */
     async function diagramRaster(scene, st, year, vals = null) {
         const R = ext.diagramRender, yk = st.time ? st.time.years.reduce((b, y) => (y <= year + 1e-9 ? y : b), st.time.years[0]) : 'all';
-        const used = (st.params || []).filter(P => vals && Number.isFinite(vals[P.key])), es = dgElsSig(scene), key = (used.length ? `${yk}|${used.map(P => `${P.key}=${vals[P.key]}`).join('|')}` : String(yk)) + (es ? '|✎' + es : '');
+        const used = (st.params || []).filter(P => vals && Number.isFinite(vals[P.key])), es = dgElsSig(scene), key = (used.length ? `${yk}|${used.map(P => `${P.key}=${vals[P.key]}`).join('|')}` : String(yk)) + (es ? '|✎' + es : '') + `|${scene.title && scene.showTitle !== false ? 1 : 0},${scene.footPos || ''},${minTextOf(scene)},${elSize(elc(scene, 'picture'))}`;
         if (st.rasters.has(key)) { const hit = st.rasters.get(key); st.rasters.delete(key); st.rasters.set(key, hit); return hit; } // le plus récent à la fin
         const pr = (async () => {
             const {svg, w, h} = await diagramSvg(scene, st, yk, used.length ? vals : null);
@@ -364,6 +386,8 @@
             if (!inlineCache.has(r)) inlineCache.set(r, (async () => { try { const b = await (await fetch(r.replace(/&amp;/g, '&'))).blob(); return await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result)); fr.onerror = () => ok(''); fr.readAsDataURL(b); }); } catch (_) { return ''; } })());
             const d = await inlineCache.get(r); if (/^data:image\//.test(d)) svg = svg.split(`href="${r}"`).join(`href="${d}"`);
         }
+        // 🔤 une police embarquée (Très lisible, OpenDyslexic) mise dans le SVG : une image SVG ne voit pas les polices de la page
+        if (root.LCNDA_FONTS?.embedSvg) svg = await root.LCNDA_FONTS.embedSvg(svg);
         return svg;
     }
     /** un SVG (texte) → {img, w, h} à la bonne taille : environ 2 fois la largeur du film, pour que la caméra reste nette */
@@ -548,8 +572,18 @@
     const makeCanvas = (w, h) => { if (typeof OffscreenCanvas !== 'undefined' && !root.document) return new OffscreenCanvas(w, h); const c = root.document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
     /* ═════ dessiner ═════ */
-    const FONT = {system: 'Inter, system-ui, -apple-system, "Segoe UI", sans-serif', serif: 'Georgia, "Times New Roman", serif', rounded: '"Trebuchet MS", "Nunito", system-ui, sans-serif', mono: 'ui-monospace, Menlo, Consolas, monospace'};
-    const fontOf = proj => FONT[proj.font] || FONT.system;
+    // 🔤 les polices : la liste commune de l'app (app-fonts.js : réglages d'apparence + polices embarquées) ; serif / rounded / mono : les anciens films
+    const FONT0 = {system: 'Inter, system-ui, -apple-system, "Segoe UI", sans-serif', serif: 'Georgia, "Times New Roman", serif', rounded: '"Trebuchet MS", "Nunito", system-ui, sans-serif', mono: 'ui-monospace, Menlo, Consolas, monospace'};
+    const fontStack = k => (k && k !== 'system' && root.LCNDA_FONTS?.stack?.(k)) || FONT0[k] || '';
+    const FONT = new Proxy(FONT0, {get: (o, k) => (typeof k === 'string' ? fontStack(k) || undefined : undefined)});
+    const fontOf = proj => FONT[proj.font] || FONT0.system;
+    /** les polices d'un film (le film, chaque élément de chaque scène) chargées avant de dessiner : sinon le canevas prend une police par défaut */
+    async function fontsReady(proj) {
+        const F = root.LCNDA_FONTS; if (!F?.ready) return;
+        const keys = new Set([proj?.font]); (proj?.scenes || []).forEach(s => Object.values(s?.els || {}).forEach(c => { if (c && typeof c === 'object' && c.font) keys.add(c.font); }));
+        const sig = [...keys].filter(Boolean).sort().join('|'); if (!sig) return; if (fontsReady.done === sig) return;
+        await F.ready([...keys].filter(Boolean).map(k => fontStack(k))); fontsReady.done = sig;
+    }
     function text(g, s, x, y, {size = 24, weight = 600, color = '#fff', align = 'left', base = 'alphabetic', font, max = 0, shadow = false} = {}) {
         g.font = `${weight} ${size}px ${font}`; g.textAlign = align; g.textBaseline = base; g.fillStyle = color;
         if (shadow) { g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = size / 5; }
@@ -586,8 +620,9 @@
         dgSubtitle: {icon: '🔡', label: 'Le sous-titre dans le diagramme', props: ['hide', 'text', ...SVGTXT.slice(1)], sel: '.dg-subtitle', origin: 'center top', okey: 'subtitle'},
         dgYear: {icon: '📅', label: 'L’année dans le diagramme', hint: 'En double avec la grande année : tu peux la cacher.', props: SVGTXT, sel: '.dgp-year', origin: 'right top'},
         dgLegend: {icon: '🎨', label: 'La légende du diagramme', props: SVGTXT, sel: '.dg-legend', origin: 'center bottom'},
-        dgNote: {icon: '📝', label: 'La note explicative', props: SVGTXT, sel: '.dga-note', origin: 'left center'},
-        dgSource: {icon: '📚', label: 'La source', props: ['hide', 'text', ...SVGTXT.slice(1)], sel: '.dg-src, .dga-src', origin: 'left bottom', okey: 'source'},
+        dgGroups: {icon: '🟦', label: 'La légende des groupes', props: ['hide', 'size', 'color', 'font', 'weight', 'align', 'fpos', 'move', 'op'], sel: '.dg-grpkey, .cq3-grpkey', origin: 'left top', tx: 'grp'},
+        dgNote: {icon: '📝', label: 'La note explicative', props: ['hide', 'text', 'size', 'color', 'font', 'weight', 'align', 'fpos', 'move', 'op'], sel: '.dg-note, .dga-note', legacy: '.dga-note', origin: 'left center', tx: 'note'},
+        dgSource: {icon: '📚', label: 'La source', props: ['hide', 'text', 'size', 'color', 'font', 'weight', 'align', 'fpos', 'move', 'op'], sel: '.dg-src, .dga-src', legacy: '.dga-src', origin: 'left bottom', okey: 'source', tx: 'src'},
     };
     const DATED = new Set(['diagram', 'migrations', 'race', 'pyramid', 'line', 'borders', 'vectormap', 'house']);
     const elc = (s, k) => { const e = s?.els?.[k]; return e && typeof e === 'object' ? e : {}; };
@@ -617,7 +652,7 @@
         if (DATED.has(s.type) && !(s.type === 'diagram' && st && !st.time)) add('year', EL_CANVAS.year);
         if (['diagram', 'vectormap', 'house'].includes(s.type)) add('picture', EL_CANVAS.picture, {label: s.type === 'diagram' ? 'Le diagramme entier' : s.type === 'vectormap' ? 'La carte entière' : 'Le plan entier'});
         if (s.type === 'diagram') {
-            Object.entries(EL_SVG).forEach(([k, d]) => { if (!st?.found || st.found.has(k)) add(k, d); });
+            Object.entries(EL_SVG).forEach(([k, d]) => { if (!st?.found || st.found.has(k)) add(k, d, st?.foot && d.tx ? {ph: k === 'dgNote' ? st.foot.note : k === 'dgSource' ? st.foot.src : ''} : {}); });
             kindElements(st?.spec || s.spec).forEach(e => out.push(e));
         }
         if (s.type === 'migrations') add('legend', EL_CANVAS.legend);
@@ -633,8 +668,24 @@
         if (t.hide) o.title = ''; else if (has(t.text)) o.title = t.text.slice(0, 300);
         if (t.align === 'left' || t.align === 'center') o.titleAlign = t.align === 'left' ? 'left' : '';
         if (st2.hide) o.subtitle = ''; else if (has(st2.text)) o.subtitle = st2.text.slice(0, 300);
-        if (sr.hide) o.source = ''; else if (has(sr.text)) o.source = sr.text.slice(0, 300);
+        if (has(sr.text) && !sr.hide) o.source = sr.text.slice(0, 300);
         if (elc(s, 'dgLegend').hide) o.legend = 'none';
+        // ✎ la légende des groupes, la note, la source : posées par le rendu commun (o.tx, ⚙️ Personnaliser du diagramme) ; la scène s'y ajoute
+        const tx = {...(o.tx && typeof o.tx === 'object' ? o.tx : {})};
+        Object.entries(EL_SVG).forEach(([k, d]) => {
+            if (!d.tx) return; const c = elc(s, k); if (!Object.keys(c).length) return;
+            const t = {...(tx[d.tx] && typeof tx[d.tx] === 'object' ? tx[d.tx] : {})};
+            if (c.hide) t.hide = true;
+            if (d.tx === 'note' && has(c.text)) t.text = c.text.slice(0, 400);
+            if (Number(c.size) && Number(c.size) !== 1) t.size = Math.round((Number(t.size) || 1) * elSize(c) * 1000) / 1000;
+            if (/^#[0-9a-f]{6}$/i.test(c.color || '')) t.color = c.color;
+            if (c.font && fontStack(c.font)) t.font = c.font;
+            if (elWeight(c, 0)) t.weight = elWeight(c, 0);
+            if (['left', 'center', 'right'].includes(c.align)) t.align = c.align;
+            tx[d.tx] = t;
+        });
+        if (['below', 'above', 'left', 'right'].includes(s.footPos)) tx.pos = s.footPos;
+        if (Object.keys(tx).length) o.tx = tx;
         // l'année cachée : par la feuille de style (o.__year dit aussi aux cartes quelle période montrer)
         kindElements(spec).forEach(e => { const c = elc(s, e.key); if (e.colorKey && /^[\w]{1,30}$/.test(e.colorKey) && /^#[0-9a-f]{6}$/i.test(c.color || '')) o[e.colorKey] = c.color; });
         return {...spec, o};
@@ -657,11 +708,16 @@
             if (c.hide) { rules.push(`${all}{display:none}`); return; }
             const k = elSize(c), dx = clamp(Number(c.dx) || 0, -1, 1) * vbW, dy = clamp(Number(c.dy) || 0, -1, 1) * vbH;
             const origin = d.key === 'dgTitle' && (c.align === 'left' || (c.align !== 'center' && spec?.o?.titleAlign === 'left')) ? 'left top' : d.origin;
-            if (k !== 1 || dx || dy) rules.push(`${all}{transform-box:fill-box;transform-origin:${origin};transform:translate(${Math.round(dx * 100) / 100}px,${Math.round(dy * 100) / 100}px) scale(${Math.round(k * 1000) / 1000})}`);
+            const tr = (sel, kk) => `${sel}{transform-box:fill-box;transform-origin:${origin};transform:translate(${Math.round(dx * 100) / 100}px,${Math.round(dy * 100) / 100}px)${kk !== 1 ? ` scale(${Math.round(kk * 1000) / 1000})` : ''}}`;
+            // la légende des groupes, la note, la source du rendu commun : taille, couleur, police, graisse déjà dans le dessin (o.tx) ; ici le décalage
+            // et l'opacité ; leurs pareilles écrites dans le corps d'une autre sorte (.dga-note, .dga-src) gardent le réglage par la feuille de style
+            const L = d.tx ? (d.legacy || '') : all, Ltxt = L ? L.split(',').map(x => x.trim()).flatMap(x => [x, x + ' text']).join(',') : '';
+            if (dx || dy || (k !== 1 && L)) { rules.push(tr(all, d.tx ? 1 : k)); if (d.tx && L && k !== 1) rules.push(tr(L, k)); }
             if (elOp(c) < 1) rules.push(`${all}{opacity:${elOp(c)}}`);
-            if (/^#[0-9a-f]{6}$/i.test(c.color || '') && !d.colorKey) rules.push(`${txt}{fill:${c.color}}`);
-            if (FONT[c.font]) rules.push(`${txt}{font-family:${FONT[c.font]}}`);
-            if (elWeight(c, 0)) rules.push(`${txt}{font-weight:${elWeight(c, 0)}}`);
+            if (!L) { if (/^#[0-9a-f]{6}$/i.test(c.stroke || '')) rules.push(`${all}{stroke:${c.stroke}}`); return; }
+            if (/^#[0-9a-f]{6}$/i.test(c.color || '') && !d.colorKey) rules.push(`${Ltxt}{fill:${c.color}}`);
+            if (FONT[c.font]) rules.push(`${Ltxt}{font-family:${FONT[c.font]}}`);
+            if (elWeight(c, 0)) rules.push(`${Ltxt}{font-weight:${elWeight(c, 0)}}`);
             if (/^#[0-9a-f]{6}$/i.test(c.stroke || '')) rules.push(`${all}{stroke:${c.stroke}}`);
         });
         return rules.join('');
@@ -686,6 +742,7 @@
 
     /** une image du film : g = contexte 2D d'un canevas W×H ; renvoie {scene, year} pour l'interface */
     async function drawFrame(g, proj, t, W, H, {preview = false} = {}) {
+        await fontsReady(proj); // 🔤 les polices embarquées chargées avant le canevas
         const at = scenesAt(proj, t); g.save(); g.fillStyle = proj.bg || '#111'; g.fillRect(0, 0, W, H);
         if (!at) { g.restore(); return {scene: null}; }
         const s = at.scene, trans = s.trans || 'fade', td = clamp(Number(s.transDur ?? .8), 0, durOf(s) / 2);
@@ -803,7 +860,7 @@
     async function drawDiagram(g, s, st, p, year, W, H, proj, local = 0) {
         g.fillStyle = s.bg || '#ffffff'; g.fillRect(0, 0, W, H);
         if (!st.ok) { text(g, T('Diagramme introuvable'), W / 2, H / 2, {size: H * .04, align: 'center', color: '#333', font: fontOf(proj)}); return; }
-        const pad = Math.round(Math.min(W, H) * .05), top = s.title && s.showTitle !== false ? H * .11 : pad;
+        const {pad, top} = dgFit(s, W, H);
         const vals = st.params?.length ? paramValues(s, p, local, st.params) : null; // 🎚 les réglages qui bougent, à cet instant
         const pc = elc(s, 'picture'), pa = elOp(pc);
         const draw = async (y, alpha) => {

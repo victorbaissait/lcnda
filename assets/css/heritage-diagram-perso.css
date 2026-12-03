@@ -101,3 +101,14 @@ button.h-bl-it{cursor:pointer}button.h-bl-it:hover,button.h-bl-it:focus-visible{
 .h-bl-txt{display:grid;gap:4px;font-size:13px}.h-bl-txt textarea{width:100%;min-width:0;resize:vertical}
 .h-bl-prev{padding:8px;border:1px dashed var(--line,#d9dde3);border-radius:10px;min-width:0}
 .h-bl-prev .h-bl{pointer-events:none}
+/* 🔤 Textes autour du dessin (heritage-diagram-textes.js) : un cadre par élément, bords noirs nets, coins carrés */
+.dgtx{display:grid;gap:10px;min-width:0}
+.dgtx-el{display:grid;gap:6px;padding:8px 10px;border:1.5px solid var(--ink,#111);border-radius:0;background:var(--card,#fff);box-shadow:3px 3px 0 var(--blue,#0066cc);min-width:0}
+.dgtx-el.is-hid{opacity:.7}
+.dgtx-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.dgtx-h b{font-size:13px;overflow-wrap:anywhere}
+.dgtx-rg{display:flex;align-items:center;gap:6px;min-width:0}
+.dgtx-rg input{flex:1;min-width:0}
+.dgtx-rg output{font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dgtx-col{display:flex;align-items:center;gap:6px;min-width:0}
+.dgtx[inert]{opacity:.6}

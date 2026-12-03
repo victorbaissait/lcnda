@@ -225,7 +225,7 @@
     /** L1 : titre et légende, tableau des données dessous, ajuster à la page ou taille réelle */
     async function printSpec(name, spec) {
         const UI = window.LCNDA_UI; if (!UI?.openPrintDialog) throw new Error('la fenêtre « Imprimer » n’est pas chargée');
-        const live = await resolveLive(spec, {share: true}), full = drawSpec(live), bare = drawSpec(live.kind === '_missing' ? live : {...live, o: {...(live.o || {}), title: '', subtitle: '', source: '', legend: 'none'}});
+        const live = await resolveLive(spec, {share: true}), emb = v => (window.LCNDA_FONTS?.embedSvg ? window.LCNDA_FONTS.embedSvg(v) : v), full = await emb(drawSpec(live)), bare = await emb(drawSpec(live.kind === '_missing' ? live : {...live, o: {...(live.o || {}), title: '', subtitle: '', source: '', legend: 'none'}}));
         const table = () => { const kind = R().KINDS[live.kind]; if (!kind) return ''; return kind.grids.map(g => { const cols = gridCols(g, live), rows = live[g.key] || []; return rows.length ? `<table><caption>${esc(g.label)}</caption><thead><tr>${cols.map(c => `<th>${esc(c.label)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map(c => `<td>${esc(r[c.k] ?? '')}</td>`).join('')}</tr>`).join('')}</tbody></table>` : ''; }).join(''); };
         UI.openPrintDialog({title: name || 'Diagramme', key: 'diagramme', zone: 'Diagramme', photos: false, margin: 12, orientation: R().KINDS[live.kind]?.print?.orientation === 'portrait' ? 'portrait' : 'landscape', // kind.print : une affiche A4 en hauteur (heritage-diagram-nouveaux2.js)
             options: [{key: 'legend', label: 'Titre et légende', checked: true}, {key: 'data', label: 'Tableau des données dessous', checked: false},
@@ -234,7 +234,8 @@
     }
     async function exportAs(fmt, name, spec, o = {}) {
         if (R().KINDS[spec.kind]?.logExport) post('access_note', {what: 'map_export', kind: spec.kind, format: fmt}).catch(() => {}); // 📜 Qui a vu quoi : une carte exportée (lib/verrou.php)
-        const svg = drawSpec(await resolveLive(spec, {share: true})); // ce qui sort de l'app : figé, sans les vivants
+        let svg = drawSpec(await resolveLive(spec, {share: true})); // ce qui sort de l'app : figé, sans les vivants
+        if (window.LCNDA_FONTS?.embedSvg) svg = await window.LCNDA_FONTS.embedSvg(svg); // 🔤 une police embarquée (Très lisible, OpenDyslexic) mise dans le fichier
         if (fmt === 'svg') return download(new Blob([svg], {type: 'image/svg+xml'}), o.filename || fileName(name) + '.svg');
         if (fmt === 'csv') return download(new Blob(['﻿' + specCsv(spec.live?.follow ? await resolveLive(spec) : spec)], {type: 'text/csv;charset=utf-8'}), o.filename || fileName(name) + '.csv');
         if (fmt === 'json') return download(new Blob([JSON.stringify({lcnda_diagram: 1, name, kind: spec.kind, spec: spec.live?.data && ext.diagramData ? await ext.diagramData.frozen(spec) : spec}, null, 1)], {type: 'application/json'}), o.filename || fileName(name) + '.diagramme.json');
