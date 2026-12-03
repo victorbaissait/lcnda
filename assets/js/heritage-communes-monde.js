@@ -61,8 +61,11 @@
         return gp.status(true).then(st => { const was = [...installed].sort().join(); installed = new Set(Object.keys(st?.packs || {}).map(ccOfPack).filter(Boolean));
             return was !== [...installed].sort().join(); }).catch(() => false);
     }
-    const isInstalled = cc => installed.has(String(cc || '').toUpperCase());
-    const installedList = () => [...installed].sort((a, b) => countryName(a).localeCompare(countryName(b), 'fr'));
+    /** la première fois qu'on en a besoin : lire ce qui est installé (puis tout se redessine si la liste change) */
+    let started = false;
+    function ensure() { if (started) return; started = true; refresh().then(d => { if (d) changed(); }); }
+    const isInstalled = cc => { ensure(); return installed.has(String(cc || '').toUpperCase()); };
+    const installedList = () => { ensure(); return [...installed].sort((a, b) => countryName(a).localeCompare(countryName(b), 'fr')); };
     /** un pays installé ou retiré : le fond est relu, les réglages ouverts se refont, la carte libre connaît la source */
     function changed() {
         const dc = DC(); if (dc?.forget) { (idx || []).forEach(e => dc.forget(baseId(e.c))); installed.forEach(cc => dc.forget(baseId(cc))); }
@@ -169,8 +172,9 @@
         root.addEventListener?.('lcnda:installs-changed', () => { setTimeout(() => refresh().then(d => { if (d) changed(); }), 0); });
         root.addEventListener?.('lcnda:carte-libre-ready', () => registerSources());
         root.document.addEventListener('lcnda:carte-libre-ready', () => registerSources());
-        const boot = () => { index(); refresh().then(d => { if (d) changed(); }); };
-        if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', boot, {once: true}); else setTimeout(boot, 0);
+        // au démarrage : rien de lourd (ni l'index, ni un fond) ; ce qui est installé est lu sur l'ordinateur un peu plus tard (gp_status)
+        const boot = () => { registerSources(); setTimeout(ensure, 1500); };
+        if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', boot, {once: true}); else boot();
     }
     ext.communesMonde = {ofCountry, index, refresh, isInstalled, installedList, countryName, approx, packOf, baseId, offerHtml, install, remove, load, toGeoJSON, countEvents, placeOf, sourceDef, registerSources,
         get list() { return idx || []; }};
