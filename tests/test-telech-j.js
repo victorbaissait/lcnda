@@ -149,7 +149,8 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await k.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
             await k.goto(base); await k.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.telechJ, null, {timeout: 30000});
             await k.waitForLoadState('networkidle').catch(() => {}); await sleep(800);
-            const n0 = outside.length;
+            const kOut = []; k.on('request', rq => { if (/^https?:\/\/(?!127\.0\.0\.1)/.test(rq.url())) kOut.push(rq.url()); }); // les requêtes de cette page-ci (l’autre page, pas en consultation, a sa fiche entière et peut charger ses images)
+            const k0 = kOut.length;
             const run = (fn, a, o = {}) => k.evaluate(async ([f, x, oo]) => { const h = document.createElement('div'); document.body.appendChild(h); const n = await window.LCNDA_EXT.telechJ[f](h, x, {detached: true, ...oo}); const t = h.innerHTML; h.remove(); return [n, t]; }, [fn, a, o]);
             const [nl, paul] = await run('personInto', 5); assert.strictEqual(nl, 0, paul);
             const [np] = await run('personInto', 3, {private: true}); assert.strictEqual(np, 0, 'fiche confidentielle : rien');
@@ -158,7 +159,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             const [, pl] = await run('placeInto', {id: 3, name: 'Bratislava', lat: 48.1486, lon: 17.1077}); assert.ok(!/openhistoricalmap/.test(pl));
             await k.evaluate(() => { window.LCNDA_GUEST = true; document.body.classList.remove('is-kiosk'); });
             const [, g] = await run('personInto', 3); assert.ok(!/openhistoricalmap/.test(g), 'invité du réseau local : pas de lien de carte');
-            assert.deepStrictEqual(outside.slice(n0).filter(u => !/^https:\/\/[a-z]\.?tile\.|^https:\/\/tile\./.test(u)), []);
+            assert.deepStrictEqual(kOut.slice(k0).filter(u => !/^https:\/\/[a-z]\.?tile\.|^https:\/\/tile\./.test(u)), []);
             assert.ok(await k.evaluate(() => window.LCNDA_EXT.dataSources.filter(d => /^tj/.test(d.id)).every(d => d.online === false)), 'à la demande : rien en ligne');
             await k.close();
         });

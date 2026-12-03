@@ -135,7 +135,8 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await k.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
             await k.goto(base); await k.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.telechI, null, {timeout: 30000});
             await k.waitForLoadState('networkidle').catch(() => {}); await sleep(800);
-            const n0 = outside.length;
+            const kOut = []; k.on('request', rq => { if (/^https?:\/\/(?!127\.0\.0\.1)/.test(rq.url())) kOut.push(rq.url()); }); // les requêtes de cette page-ci (l’autre page, pas en consultation, a sa fiche entière et peut charger ses images)
+            const k0 = kOut.length;
             const run = (fn, a) => k.evaluate(async ([f, x]) => { const h = document.createElement('div'); document.body.appendChild(h); const n = await window.LCNDA_EXT.telechI[f](h, x, {detached: true}); const t = h.textContent; h.remove(); return [n, t]; }, [fn, a]);
             const [, luc] = await run('personInto', 4); assert.ok(!/sanatorium|prison/i.test(luc), luc);
             await run('personInto', 1);
@@ -143,7 +144,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             assert.ok((await run('personInto', 2))[0] >= 1, 'en mode consultation, la fiche se lit quand même (tout est sur l’ordinateur)');
             await run('placeInto', {id: 1, name: 'Rochefort', lat: 45.9422, lon: -0.9589, insee: '17299'});
             await k.evaluate(() => window.LCNDA_APP.api('kiosk_exit', {}, {method: 'POST', body: {password: 'essai-1234'}}).catch(() => {}));
-            assert.deepStrictEqual(outside.slice(n0).filter(u => !/^https:\/\/[a-z]\.?tile\.|^https:\/\/tile\./.test(u)), [], `kiosque : ${r}`);
+            assert.deepStrictEqual(kOut.slice(k0).filter(u => !/^https:\/\/[a-z]\.?tile\.|^https:\/\/tile\./.test(u)), [], `kiosque : ${r}`);
             assert.ok((await k.evaluate(() => window.LCNDA_EXT.dataSources.filter(d => /^ti/.test(d.id)).every(d => d.online === false))), 'à la demande : rien en ligne');
             await k.close();
         });

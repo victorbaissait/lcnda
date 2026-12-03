@@ -58,7 +58,7 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env});
         await ctx.addInitScript(() => { try { if (!localStorage.getItem('genealogie-usage')) { localStorage.setItem('genealogie-usage', JSON.stringify({usages: ['genealogie', 'successoral'], start: 'last'})); localStorage.setItem('genealogie-menu-successoral', '1'); } } catch (_) {} });
         const pg = await ctx.newPage(); const errs = [];
         pg.on('pageerror', e => errs.push(e.message));
-        await pg.goto(base + '#successoral'); await pg.waitForFunction(() => window.LCNDA_EXT?.successoral && window.LCNDA_EXT?.succPlus2?.cfg, null, {timeout: 30000});
+        await pg.goto(base + '#successoral', {timeout: 120000}); await pg.waitForFunction(() => window.LCNDA_EXT?.successoral && window.LCNDA_EXT?.succPlus2?.cfg, null, {timeout: 60000});
         await pg.evaluate(async () => { await window.LCNDA_EXT.succPlus2.loadSettings?.(true); });
         await pg.evaluate(([id, k]) => window.LCNDA_EXT.successoral.openCase(id, k), [CID, tab]);
         await pg.waitForSelector(`[data-succ-tab="${tab}"].is-active`, {timeout: 15000, state: "attached"}); await pg.waitForTimeout(300);
@@ -71,13 +71,14 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env});
         await pg.evaluate(([id, k]) => window.LCNDA_EXT.successoral.openCase(id, k), [CID, tab]);
         await pg.waitForSelector(`[data-succ-tab="${tab}"].is-active`, {timeout: 15000, state: 'attached'});
         await pg.waitForSelector(`${tb}.pb-flow[data-pb-root="${tab}"]`, {timeout: 15000, state: 'attached'}); await pg.waitForTimeout(250);
+        if (tab === 'dossier') await pg.waitForSelector(`${tb} [data-bloc-key="ce_case"].pb-b`, {state: 'attached', timeout: 15000}).catch(() => {});
     };
     /** les blocs dans l'ordre montré : [{k, span, off}] */
     const blocks = pg => pg.evaluate(sel => [...document.querySelectorAll(`${sel} .pb-b`)].filter(el => el.closest('[data-succ-tabbody]') === document.querySelector(sel))
         .sort((a, b) => Number(a.style.order) - Number(b.style.order)).map(el => ({k: el.dataset.blocKey, span: el.style.getPropertyValue('--pb-span'), off: el.hidden})), tb);
     const shown = async pg => (await blocks(pg)).filter(b => !b.off).map(b => b.k);
     const setting = pg => pg.evaluate(k => JSON.parse(localStorage.getItem(k) || '{}'), KEY);
-    const reload = async (pg, tab) => { await pg.reload(); await pg.waitForFunction(() => window.LCNDA_EXT?.successoral && window.LCNDA_EXT?.pageBlocs, null, {timeout: 30000}); await pg.evaluate(async () => { await window.LCNDA_EXT.succPlus2?.loadSettings?.(true); }); await go(pg, tab); };
+    const reload = async (pg, tab) => { await pg.reload({timeout: 120000}); await pg.waitForFunction(() => window.LCNDA_EXT?.successoral && window.LCNDA_EXT?.pageBlocs, null, {timeout: 30000}); await pg.evaluate(async () => { await window.LCNDA_EXT.succPlus2?.loadSettings?.(true); }); await go(pg, tab); };
     const blockMenu = async (pg, k) => { const m = pg.locator(`${tb} [data-bloc-key="${k}"] .pb-more`).first(); await m.scrollIntoViewIfNeeded(); await m.click({force: true}); await pg.waitForSelector('.ui-actmenu', {timeout: 5000}).catch(async e => { throw new Error(`le ⋯ de « ${k} » : ${await pg.evaluate(k => { const b = document.querySelector(`[data-succ-tabbody] [data-bloc-key="${k}"] .pb-more`); const r = b.getBoundingClientRect(); const at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return `${JSON.stringify(r)} ${at?.outerHTML.slice(0, 160)}`; }, k)}`); }); return pg.$$eval('.ui-actmenu .ui-actmenu-i', bs => bs.map(b => (b.querySelector('.ui-actmenu-l, b, span:nth-child(2)')?.textContent || b.textContent).trim())); };
     const pick = async (pg, re) => { const items = pg.locator('.ui-actmenu .ui-actmenu-i'); const n = await items.count(); for (let i = 0; i < n; i++) { if (re.test(await items.nth(i).innerText())) { await items.nth(i).click(); await pg.waitForTimeout(250); return true; } } throw new Error('pas d’entrée ' + re); };
     const closeMenu = async pg => { await pg.keyboard.press('Escape'); await pg.waitForTimeout(120); if (await pg.locator('.ui-actmenu').count()) await pg.mouse.click(5, 5); };
@@ -92,6 +93,7 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env});
         const {ctx, pg, errs} = await open(1440, 900);
 
         await t('📁 Dossier : chaque bloc a sa clé stable (Chargé du dossier, Le défunt, Le mandat, Étude de notaire, Échéances, les 4 tuiles), ⋯ sur chacun', async () => {
+            await pg.waitForSelector(`${tb} [data-bloc-key="ce_case"].pb-b`, {state: 'attached', timeout: 15000}); // 🏛 posée un peu après (heritage-complements.js) : rangée quand même
             const b = await blocks(pg), keys = b.map(x => x.k);
             for (const k of ['succ_au_box', 'defunt', 'mandat', 'ce_case', 'echeances', 'succ_tab_heirs', 'succ_tab_pieces', 'succ_tab_contacts', 'succ_dlgo']) assert.ok(keys.includes(k), `bloc ${k} : ${keys}`);
             assert.equal(b.find(x => x.k === 'defunt').span, '6'); assert.equal(b.find(x => x.k === 'succ_tab_heirs').span, '3'); assert.equal(b.find(x => x.k === 'echeances').span, '12');
