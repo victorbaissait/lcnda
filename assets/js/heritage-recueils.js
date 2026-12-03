@@ -40,7 +40,7 @@
     /* ─────────── Ouvrir un recueil depuis n'importe où ─────────── */
     ext.openRecueil = (id, pageId = 0) => {
         const s = S(); s.listType = 'recueils';
-        Object.assign(st(), {id: Number(id), page: Number(pageId) || 0, tab: pageId ? 'pages' : 'summary', image: 0, compare: 0});
+        Object.assign(st(), {id: Number(id), page: Number(pageId) || 0, tab: pageId ? 'pages' : (ext.recueilOnglets?.def?.() || 'summary'), image: 0, compare: 0}); // ★ l'onglet du départ (🗂 Organiser les onglets)
         A().setModule('listes');
     };
     document.addEventListener('click', e => {
@@ -169,11 +169,15 @@
     function paint() {
         const s = st(), r = D.recueil, ws = A().$('#workspace');
         const pct = D.pages.length ? Math.round(D.pages.filter(p => p.transcription.trim()).length / D.pages.length * 100) : 0;
-        const tabs = [['summary', '📋', 'Résumé', ''], ...(ext.recueilEtat ? [['etat', '🗂', 'État', '']] : []), ...(ext.recueilSommaire ? [['sommaire', '📑', 'Sommaire', '']] : []), ['pages', '📄', 'Pages', D.pages.length], ['versions', '🗂️', 'Versions', D.versions.length], ['links', '🔗', 'Rattachements', D.links.length]];
+        const tabs0 = [['summary', '📋', 'Résumé', ''], ...(ext.recueilEtat ? [['etat', '🗂', 'État', '']] : []), ...(ext.recueilSommaire ? [['sommaire', '📑', 'Sommaire', '']] : []), ['pages', '📄', 'Pages', D.pages.length], ['versions', '🗂️', 'Versions', D.versions.length], ['links', '🔗', 'Rattachements', D.links.length]];
+        const RO = ext.recueilOnglets, tabs = RO ? RO.tabs(tabs0, D.pages, s.page ? 'pages' : s.tab) : tabs0; // 🗂 l'ordre, les montrés, les onglets à moi (heritage-recueil-onglets.js)
+        if (!tabs.some(t => t[0] === s.tab)) s.tab = tabs[0][0];
+        const own = RO?.custom?.(s.tab) || null;
+        const more = RO?.moreHtml?.() || '';
         ws.innerHTML = `<section class="page collection-page h-rc h-rc-one">
             <header class="page-header"><div><button type="button" class="back-link" data-rc-back>← Tous les recueils</button><span class="eyebrow">RECUEIL</span><h2>${esc(r.icon || '📚')} ${esc(r.title)}</h2>
                 <p class="muted">${esc([r.service ? (r.service.short_name || r.service.name) : r.place_text, r.fonds, r.reference, r.date_text].filter(Boolean).join(' · ')) || '&nbsp;'}</p></div>
-                <div class="page-actions"><button type="button" class="button secondary" data-rc-cover title="Choisir l’image de couverture du recueil">🖼️ Couverture</button><button type="button" class="button secondary" data-rc-edit>Modifier</button><button type="button" class="button" data-rc-add>＋ Ajouter des photos</button></div></header>
+                <div class="page-actions"><button type="button" class="button secondary" data-rc-cover title="Choisir l’image de couverture du recueil">🖼️ Couverture</button><button type="button" class="button secondary" data-rc-edit>Modifier</button><button type="button" class="button" data-rc-add>＋ Ajouter des photos</button>${more ? `<details class="ui-ph-more"><summary class="button secondary ui-ph-more-btn" title="Plus d’actions" aria-label="Plus d’actions">⋯</summary><div class="ui-ph-menu" role="menu">${more}</div></details>` : ''}</div></header>
             <div class="h-rc-tabs segmented">${tabs.map(([k, icon, label, n]) => `<button type="button" class="${s.tab === k ? 'is-active' : ''}" data-rc-tab="${k}">${icon} ${label}${n !== '' ? ` <small>${n}</small>` : ''}</button>`).join('')}
                 <span class="h-rc-tabs-info muted">${plural(D.pages.length, 'page', 'pages')} · ${pct} % transcrit${loose().length ? ` · <button type="button" class="link-button h-rc-warn" data-rc-goloose>${plural(loose().length, 'photo à ranger', 'photos à ranger')}</button>` : ''}</span></div>
             <div class="h-rc-body"></div></section>`;
@@ -183,9 +187,11 @@
         sec.querySelector('[data-rc-cover]').addEventListener('click', () => coverDialog());
         sec.querySelector('[data-rc-add]').addEventListener('click', () => addPhotosDialog());
         sec.querySelectorAll('[data-rc-tab]').forEach(b => b.addEventListener('click', () => { s.tab = b.dataset.rcTab; s.page = 0; s.compare = 0; paint(); }));
+        sec.querySelector('[data-rc-org]')?.addEventListener('click', () => RO.open(tabs0, () => { if (sec.isConnected) paint(); }, k => { s.tab = k; s.page = 0; s.compare = 0; paint(); })); // 🗂 Organiser les onglets
         sec.querySelector('[data-rc-goloose]')?.addEventListener('click', () => { s.tab = 'pages'; s.page = 0; paint(); sec.querySelector('.h-rc-loose')?.scrollIntoView({block: 'center'}); });
         const body = sec.querySelector('.h-rc-body');
-        if (s.tab === 'pages' && s.page) return paintPage(body);
+        if (s.page && (s.tab === 'pages' || own)) return paintPage(body);
+        if (own) return paintPages(body, own); // 🔖 un onglet à moi : une vue des pages
         if (s.tab === 'etat' && ext.recueilEtat) return ext.recueilEtat.paint(body, etatCtx());
         if (s.tab === 'sommaire' && ext.recueilSommaire) return ext.recueilSommaire.paint(body, etatCtx());
         ({summary: paintSummary, pages: paintPages, versions: paintVersions, links: paintLinks}[s.tab] || paintSummary)(body);
@@ -200,27 +206,30 @@
             <span class="h-rc-page-name">${esc(pageShort(p))}</span>
             <span class="h-rc-page-meta">${dots}${details ? `<small title="Détails (zooms)">🔍 ${details}</small>` : ''}</span></button>`;
     }
-    function paintPages(body) {
-        const s = st(), q = (s.q || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    function paintPages(body, own = null) {
+        const s0 = st(), s = own ? {...own} : s0, q = (s.q || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         const tableText = p => p.table ? p.table.rows.map(r => Object.values(r.c || {}).join(' ')).join(' ') : '';
-        const pages = q ? D.pages.filter(p => (window.LCNDA_UI?.listMatch?.text || ((q, ...h) => h.join(' ').toLowerCase().includes(String(q).toLowerCase())))(q, p.label, p.transcription, p.notes, tableText(p))) : D.pages;
+        const pages0 = own ? ext.recueilOnglets.filter(D.pages, own) : D.pages;
+        const pages = q ? pages0.filter(p => (window.LCNDA_UI?.listMatch?.text || ((q, ...h) => h.join(' ').toLowerCase().includes(String(q).toLowerCase())))(q, p.label, p.transcription, p.notes, tableText(p))) : D.pages;
         const ls = loose();
         body.innerHTML = `<div class="collection-toolbar h-rc-toolbar"><input type="search" data-rc-q2 value="${esc(s.q || '')}" placeholder="Chercher dans les transcriptions, les noms de page…">
                 <span class="segmented"><button type="button" class="${s.view !== 'table' ? 'is-active' : ''}" data-rc-view="grid">▦ Mosaïque</button><button type="button" class="${s.view === 'table' ? 'is-active' : ''}" data-rc-view="table">☰ Tableau</button></span>
                 <button type="button" class="button small secondary" data-rc-newpage>＋ Page sans photo</button>${ext.recueilSommaire && ['liasse', 'archives'].includes(D.recueil.numbering) ? `<button type="button" class="button small secondary" data-rc-arrange>🗃 ${i18n('Ranger par…')}</button>` : ''}</div>
-            ${ls.length || trays().length ? looseHtml(ls) : ''}
+            ${own ? '' : ls.length || trays().length ? looseHtml(ls) : ''}
             ${!D.pages.length ? A().emptyState({icon: '📄', text: 'Aucune page pour l’instant', hint: 'Chaque photo devient une page, dans l’ordre.', action: {label: '＋ Ajouter des photos', attrs: 'data-rc-add-empty'}}) :
             s.view === 'table' ? `<div class="data-table-wrap"><table class="data-table h-rc-table"><thead><tr><th>N°</th><th>Page</th>${D.versions.map(v => `<th>${esc(v.name)}</th>`).join('')}<th>Transcription</th></tr></thead><tbody>${pages.map(p => {
                 const imgs = pageImages(p.id);
                 return `<tr data-rc-row="${p.id}"><td>${p.num}</td><td><button type="button" class="table-link" data-rc-open="${p.id}">${esc(pageShort(p))}</button></td>${D.versions.map(v => `<td>${imgs.filter(i => i.version_id === v.id).map(i => `<button type="button" class="h-rc-thumb tiny ${i.id === p.shown_image_id ? 'is-best' : ''}" data-rc-open="${p.id}" data-rc-image="${i.id}" title="${i.role === 'detail' ? 'Détail' : 'Page'}${i.id === p.shown_image_id ? ' · image retenue' : ''}"><img src="${esc(thumbUrl(i))}" alt="" loading="lazy">${i.role === 'detail' ? '<em>🔍</em>' : ''}</button>`).join('') || '<span class="muted">—</span>'}</td>`).join('')}<td class="h-rc-excerpt">${esc(excerpt(p.transcription)) || '<span class="muted">—</span>'}</td></tr>`; }).join('')}</tbody></table></div>`
             : `<p class="muted h-rc-hint">Clique sur une page pour l’ouvrir et la transcrire ; glisse-la pour changer l’ordre.</p><div class="h-rc-pages">${pages.map(pageCard).join('')}</div>`}`;
         let timer = 0;
-        body.querySelector('[data-rc-q2]').addEventListener('input', e => { clearTimeout(timer); timer = setTimeout(() => { s.q = e.target.value.trim(); paintPages(body); const i = body.querySelector('[data-rc-q2]'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); });
-        body.querySelectorAll('[data-rc-view]').forEach(b => b.addEventListener('click', () => { s.view = b.dataset.rcView; paintPages(body); }));
+        // 🔖 un onglet à moi retient ce qu'on y tape (et son nombre de pages se remet à jour) ; sinon, comme avant
+        const keep = patch => { if (!own) return paintPages(body); ext.recueilOnglets.remember(own.id, patch); const o2 = ext.recueilOnglets.custom(own.id) || {...own, ...patch}; paintPages(body, o2); const tb = document.querySelector(`[data-rc-tab="${own.id}"] small`); if (tb) tb.textContent = String(ext.recueilOnglets.filter(D.pages, o2).length); };
+        body.querySelector('[data-rc-q2]').addEventListener('input', e => { clearTimeout(timer); timer = setTimeout(() => { s.q = e.target.value.trim(); keep({q: s.q}); const i = body.querySelector('[data-rc-q2]'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); });
+        body.querySelectorAll('[data-rc-view]').forEach(b => b.addEventListener('click', () => { s.view = b.dataset.rcView; keep({view: s.view}); }));
         body.querySelector('[data-rc-arrange]')?.addEventListener('click', e => ext.recueilSommaire.arrange(e.currentTarget, etatCtx())); // 🗃 une liasse
-        body.querySelector('[data-rc-newpage]').addEventListener('click', async () => { const r = await run('save_recueil_page', {recueil_id: D.recueil.id}); if (r) { s.page = r.id; paint(); } });
+        body.querySelector('[data-rc-newpage]').addEventListener('click', async () => { const r = await run('save_recueil_page', {recueil_id: D.recueil.id}); if (r) { s0.page = r.id; paint(); } });
         body.querySelector('[data-rc-add-empty]')?.addEventListener('click', () => addPhotosDialog());
-        body.querySelectorAll('[data-rc-page],[data-rc-open]').forEach(b => b.addEventListener('click', () => { s.page = Number(b.dataset.rcPage || b.dataset.rcOpen); s.image = Number(b.dataset.rcImage || 0); s.compare = 0; paint(); }));
+        body.querySelectorAll('[data-rc-page],[data-rc-open]').forEach(b => b.addEventListener('click', () => { s0.page = Number(b.dataset.rcPage || b.dataset.rcOpen); s0.image = Number(b.dataset.rcImage || 0); s0.compare = 0; paint(); }));
         body.querySelectorAll('[data-rc-zoom]').forEach(b => b.addEventListener('click', () => openViewer([imgById(b.dataset.rcZoom)], 0)));
         bindLoose(body);
         // Glisser une page sur une autre pour la mettre à sa place

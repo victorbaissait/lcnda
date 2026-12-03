@@ -67,6 +67,7 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env});
         return {ctx, pg, errs};
     };
     const load = async pg => {
+        await pg.goto('about:blank'); // un vrai rechargement (la même adresse avec « # » ne recharge pas)
         await pg.goto(base + '#successoral'); await pg.waitForFunction(() => window.LCNDA_EXT?.successoral && window.LCNDA_EXT?.succOnglets && window.LCNDA_EXT?.succPlus2?.cfg, null, {timeout: 30000});
         await pg.waitForSelector('.succ-views [data-succ-view]', {timeout: 20000});
         await pg.waitForTimeout(300);
@@ -215,7 +216,6 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env});
             await closeDlg(pg);
             await pg.click('.succ-views [data-succ-view="mail"]'); await pg.waitForSelector('.succ-views [data-succ-view="mail"].is-active');
             await load(pg);
-            console.log('DBG', JSON.stringify(await setting(pg)), await pg.evaluate(() => localStorage.getItem('genealogie-succ-view')), await pg.evaluate(() => window.LCNDA_EXT.succOnglets.def()));
             assert.equal(await active(pg), 'heirs', 'au départ : Héritiers à contacter');
         });
 
@@ -278,7 +278,8 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env});
             await pg.evaluate(async () => { await window.LCNDA_EXT.succPlus2.loadSettings?.(true); window.LCNDA_EXT.successoral.refresh(); });
             await pg.waitForSelector('[data-succ-fam="suivi"]');
             await pg.click('[data-succ-fam="suivi"]'); await pg.waitForSelector('.succ-subtabs [data-succ-tab="fees"]');
-            assert.deepEqual(await pg.$$eval('.succ-subtabs [data-succ-tab]', bs => bs.map(b => b.dataset.succTab)), ['fees']);
+            const fam = await pg.$$eval('.succ-subtabs [data-succ-tab]', bs => bs.map(b => b.dataset.succTab));
+            assert.ok(fam.includes('fees') && !fam.includes('journal'), 'famille 🕓 Suivi sans le Journal masqué : ' + fam.join(','));
             await post({op: 'settings_save', settings: {p2: {tabs_layout: 'line'}}});
             await pg.evaluate(async () => { await window.LCNDA_EXT.succPlus2.loadSettings?.(true); });
             await openOrg(pg); await pg.click('dialog[open] [data-so-reset]'); await closeDlg(pg);

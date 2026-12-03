@@ -131,111 +131,48 @@
     }
     const caseDef = () => load().tabs.def;
 
-    /* ═════════ La fenêtre « 🗂 Organiser les onglets… » ═════════ */
-    const rowHtml = (grp, x, i, n, {def = null, canHide = true, own = false} = {}) => {
-        const nm = x.label, shown = !x.hidden;
-        return `<li class="dgs-prow so-row${shown ? '' : ' is-off'}" data-so-row="${esc(grp)}:${esc(x.k)}" draggable="true"><span class="dgs-grip" aria-hidden="true">⠿</span><span class="dgs-pname">${esc(nm)}${own ? ` <small class="muted">${esc(T('à moi'))}</small>` : ''}</span>
-            <span class="dgs-pacts"><button type="button" class="icon-button small" data-so-up="${esc(grp)}:${esc(x.k)}" aria-label="${esc(T('Monter « {name} »', {name: nm}))}"${i === 0 ? ' disabled' : ''}>↑</button><button type="button" class="icon-button small" data-so-down="${esc(grp)}:${esc(x.k)}" aria-label="${esc(T('Descendre « {name} »', {name: nm}))}"${i === n - 1 ? ' disabled' : ''}>↓</button>
-            <label class="ui-toggle dgs-show"><input type="checkbox" data-so-show="${esc(grp)}:${esc(x.k)}"${shown ? ' checked' : ''}${shown && !canHide ? ' disabled' : ''} aria-label="${esc(T('Montrer l’onglet « {name} »', {name: nm}))}"><i></i>${esc(T('Montrer'))}</label>
-            ${def !== null ? `<button type="button" class="icon-button small dgs-defbtn${def === x.k ? ' is-on' : ''}" data-so-def="${esc(grp)}:${esc(x.k)}" aria-pressed="${def === x.k}" aria-label="${esc(T('Ouvrir sur « {name} »', {name: nm}))}" title="${esc(T('⭐ Ouvrir sur cet onglet'))}"${shown ? '' : ' disabled'}>${def === x.k ? '★' : '☆'}</button>` : ''}
-            ${own ? `<button type="button" class="icon-button small" data-so-ren="${esc(x.k)}" aria-label="${esc(T('Renommer « {name} »', {name: nm}))}" title="${esc(T('✎ Renommer'))}">✎</button><button type="button" class="icon-button small" data-so-del="${esc(x.k)}" aria-label="${esc(T('Supprimer « {name} »', {name: nm}))}" title="${esc(T('🗑 Supprimer'))}">🗑</button>` : ''}</span></li>`;
-    };
-    const listHtml = (grp, items, opt) => { const nVis = items.filter(x => !x.hidden).length; return `<ol class="dgs-plist" data-so-list="${esc(grp)}">${items.map((x, i) => rowHtml(grp, x, i, items.length, {...opt(x), canHide: nVis > 1})).join('')}</ol>`; };
-
+    /* ═════════ La fenêtre « 🗂 Organiser les onglets… » (la fenêtre commune : ui-onglets-organiser.js) ═════════ */
     /** where : 'page' (V : les onglets de la page) ou 'case' (V : les onglets du dossier) ; rerender() : redessine la page derrière */
     function open(where, V, rerender) {
-        if (ro()) return null;
+        const TO = UI()?.tabsOrganizer; if (ro() || !TO) return null;
         const isCase = where === 'case';
-        const items = () => {
-            const st = load();
-            if (isCase) { const all = ordered(V.map(t => t[0]), st.tabs.order), vis = visible(all, st.tabs.hidden), lab = new Map(V); return all.map(k => ({k, label: T(lab.get(k)), hidden: !vis.includes(k)})); }
-            return allViews(V, st).map(x => ({...x, label: x.custom ? x.label : T(x.label)}));
-        };
-        const kindItems = () => { const st = load(), all = ordered(KINDS.map(k => k[0]), st.kinds.order), vis = visible(all, st.kinds.hidden); return all.map(k => ({k, label: T((KINDS.find(x => x[0] === k))[1]), hidden: !vis.includes(k)})); };
-        const body = () => {
-            const st = load(), grp = isCase ? 'tabs' : 'views', d = st[grp].def;
-            return `<div class="dgs-panel so-panel" data-so-panel data-ord-off data-dnd-off>
-                <p class="ui-hint">${esc(isCase ? T('Glisse une ligne (⠿) ou utilise ↑ ↓ pour ranger les onglets du dossier. « Montrer » décoché : l’onglet disparaît (il revient ici). ★ : l’onglet ouvert au départ.') : T('Glisse une ligne (⠿) ou utilise ↑ ↓ pour ranger les onglets. « Montrer » décoché : l’onglet disparaît (il revient ici). ★ : l’onglet ouvert au départ.'))}</p>
-                ${listHtml(grp, items(), x => ({def: d, own: !!x.custom}))}
-                <div class="dgs-pfoot">${isCase ? '' : `<button type="button" class="button small" data-so-new>${esc(T('＋ Faire un onglet à moi'))}</button>`}<button type="button" class="button small secondary" data-so-reset>${esc(T('↺ Comme au départ'))}</button></div></div>
-                ${isCase ? '' : `<h3 class="so-h">${esc(T('Liste | Fiches'))}</h3><div class="dgs-panel so-panel"><p class="ui-hint">${esc(T('La petite rangée sous les onglets : l’ordre des deux façons de montrer une liste. Une seule montrée : la rangée disparaît.'))}</p>${listHtml('kinds', kindItems(), () => ({}))}</div>`}`;
-        };
+        const grp = (id, items, withDef, extra = {}) => ({id, withDef, items, get: () => load()[id], set: g => change(st => { st[id] = withDef ? g : {order: g.order, hidden: g.hidden}; }), ...extra});
+        const groups = isCase
+            ? [grp('tabs', () => V.map(([k, l]) => [k, T(l)]), true, {hint: T('Glisse une ligne (⠿) ou utilise ↑ ↓ pour ranger les onglets du dossier. « Montrer » décoché : l’onglet disparaît (il revient ici). ★ : l’onglet ouvert au départ.')})]
+            : [grp('views', () => { const st = load(); return [...V.map(([k, l]) => [k, T(l)]), ...st.custom.map(c => [c.id, customLabel(c), true])]; }, true, {hint: T('Glisse une ligne (⠿) ou utilise ↑ ↓ pour ranger les onglets. « Montrer » décoché : l’onglet disparaît (il revient ici). ★ : l’onglet ouvert au départ.')}),
+                grp('kinds', () => KINDS.map(([k, l]) => [k, T(l)]), false, {title: T('Liste | Fiches'), hint: T('La petite rangée sous les onglets : l’ordre des deux façons de montrer une liste. Une seule montrée : la rangée disparaît.')})];
         let dlg = null;
-        const paint = (focus = '') => { const box = dlg?.querySelector('[data-so-body]'); if (!box) return; box.innerHTML = body(); if (focus) { try { box.querySelector(focus)?.focus({preventScroll: true}); } catch (_) {} } try { rerender?.(); } catch (e) { console.error(e); } };
-        const grpKeys = grp => (grp === 'kinds' ? kindItems() : items()).map(x => x.k);
-        const move = (grp, k, d) => { change(st => { const all = grpKeys(grp), i = all.indexOf(k), j = i + d; if (i < 0 || j < 0 || j >= all.length) return; [all[i], all[j]] = [all[j], all[i]]; st[grp].order = all; }); };
-        const moveTo = (grp, k, to) => { change(st => { const all = grpKeys(grp), i = all.indexOf(k), j = all.indexOf(to); if (i < 0 || j < 0 || i === j) return; all.splice(i, 1); all.splice(j, 0, k); st[grp].order = all; }); };
-        const sel = (attr, v) => `[${attr}="${CSS.escape(v)}"]`;
-        dlg = ext.openDialog({eyebrow: isCase ? T('⚖️ Dossier de succession') : T('⚖️ Successions'), title: T('🗂 Organiser les onglets'), wide: false, submitLabel: 'Fermer', onSubmit: () => true,
-            body: `<div class="so-dialog" data-so-body>${body()}</div>`});
-        if (!dlg) return null;
-        dlg.classList.add('so-modal');
-        const root = dlg.querySelector('[data-so-body]');
-        root.addEventListener('click', async e => {
-            const b = e.target.closest?.('[data-so-up], [data-so-down], [data-so-def], [data-so-ren], [data-so-del], [data-so-new], [data-so-reset]');
-            if (!b || b.disabled) return; e.preventDefault();
-            const d = b.dataset;
-            if (d.soUp || d.soDown) { const [g, k] = (d.soUp || d.soDown).split(':'); move(g, k, d.soUp ? -1 : 1); return paint(sel(d.soUp ? 'data-so-up' : 'data-so-down', `${g}:${k}`)); }
-            if (d.soDef) { const [g, k] = d.soDef.split(':'); const nm = (items().find(x => x.k === k) || {}).label || k; change(st => { st[g].def = st[g].def === k ? '' : k; }); toast(load()[g].def ? T('« {name} » s’ouvrira au départ.', {name: nm}) : T('Au départ : le dernier onglet ouvert.')); return paint(sel('data-so-def', d.soDef)); }
-            if (d.soRen) { await editCustom(d.soRen, {after: () => paint()}); return; }
-            if (d.soDel) return delCustom(d.soDel, () => paint());
-            if (b.hasAttribute('data-so-new')) { const c = await editCustom(null, {after: () => paint()}); if (c) { dlg.close(); goView(c.id); } return; }
-            if (b.hasAttribute('data-so-reset')) {
-                const before = load();
-                change(st => { if (isCase) st.tabs = {order: [], hidden: [], def: ''}; else { st.views = {order: [], hidden: [], def: ''}; st.kinds = {order: [], hidden: []}; } });
-                paint('[data-so-reset]');
-                const undo = () => { save(before); paint(); };
-                const msg = isCase ? T('Onglets du dossier remis comme au départ.') : T('Onglets remis comme au départ (tes onglets à toi restent, à la fin).');
-                if (A()?.undoToast) A().undoToast(msg, {icon: '↺', undo}); else toast(msg);
-            }
-        });
-        root.addEventListener('change', e => {
-            const c = e.target.closest?.('[data-so-show]'); if (!c) return;
-            const [g, k] = c.dataset.soShow.split(':');
-            change(st => { st[g].hidden = st[g].hidden.filter(x => x !== k); if (!c.checked) st[g].hidden.push(k); if (!c.checked && st[g].def === k) st[g].def = ''; });
-            paint(sel('data-so-show', c.dataset.soShow));
-        });
-        // ⠿ glisser une ligne sur une autre (dans la même liste)
-        let dragging = '';
-        const target = e => { const t = e.target.closest?.('[data-so-row]'); return t && root.contains(t) && dragging && t.dataset.soRow !== dragging && t.dataset.soRow.split(':')[0] === dragging.split(':')[0] ? t : null; };
-        root.addEventListener('dragstart', e => { const r = e.target.closest?.('[data-so-row]'); if (!r) return; dragging = r.dataset.soRow; r.classList.add('is-dragging'); try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragging); } catch (_) {} });
-        root.addEventListener('dragend', () => { dragging = ''; root.querySelectorAll('.is-dragging, .is-drop').forEach(x => x.classList.remove('is-dragging', 'is-drop')); });
-        root.addEventListener('dragover', e => { const t = target(e); root.querySelectorAll('.is-drop').forEach(x => x !== t && x.classList.remove('is-drop')); if (!t) return; e.preventDefault(); t.classList.add('is-drop'); });
-        root.addEventListener('drop', e => { const t = target(e); if (!t) return; e.preventDefault(); const [g, k] = dragging.split(':'), to = t.dataset.soRow.split(':')[1]; dragging = ''; moveTo(g, k, to); paint(); });
+        dlg = TO.open({eyebrow: isCase ? T('⚖️ Dossier de succession') : T('⚖️ Successions'), title: T('🗂 Organiser les onglets'), groups, onChange: () => rerender?.(),
+            resetMsg: isCase ? T('Onglets du dossier remis comme au départ.') : T('Onglets remis comme au départ (tes onglets à toi restent, à la fin).'),
+            ...(isCase ? {} : {newLabel: T('＋ Faire un onglet à moi'), onNew: async () => { const c = await editCustom(null); if (c) { setTimeout(() => goView(c.id)); return true; } return false; },
+                onRename: id => editCustom(id), onDelete: (id, repaint) => delCustom(id, () => { repaint(); rerender?.(); })})});
         return dlg;
     }
     /** ouvrir un onglet de la page (la page des successions le dessine) */
     const goView = id => { try { localStorage.setItem('genealogie-succ-view', JSON.stringify(id)); } catch (_) {} ext.successoral?.setView?.(id); };
 
     /** ＋ Faire un onglet à moi / ✎ Modifier : le nom, l'emoji, la liste ; « reprendre les filtres de la liste » */
-    function editCustom(id = null, {after = null} = {}) {
-        if (ro()) return Promise.resolve(null);
-        const c0 = id ? custom(id) : null; if (id && !c0) return Promise.resolve(null);
-        return new Promise(resolve => {
-            let out = null;
-            const baseOpts = BASES.map(([k, l, ic]) => `<option value="${k}"${(c0?.base || 'cases') === k ? ' selected' : ''}>${esc(`${ic} ${T(l)}`)}</option>`).join('');
-            const dlg = ext.openDialog({eyebrow: T('⚖️ Successions'), title: c0 ? T('✎ Modifier l’onglet') : T('＋ Faire un onglet à moi'), submitLabel: c0 ? T('Enregistrer') : T('Créer l’onglet'),
-                body: `<div class="form-grid one-column so-edit"><label>${esc(T('Nom de l’onglet'))}<input name="so_name" maxlength="40" autocomplete="off" required placeholder="${esc(T('ex. Mes dossiers en retard, À relancer'))}"></label>
-                    <label>${esc(T('Emoji (facultatif)'))}<input name="so_icon" maxlength="8" autocomplete="off" placeholder="${esc(T('ex. ⏰'))}"></label>
-                    <label>${esc(T('Ce que montre l’onglet'))}<select name="so_base">${baseOpts}</select></label>
-                    <label class="checkbox-line"><input type="checkbox" name="so_copy"${c0 ? '' : ' checked'}> ${esc(T('Reprendre les filtres et le tri de cette liste, tels qu’ils sont maintenant'))}</label>
-                    <p class="ui-hint">${esc(T('Ensuite, dans l’onglet, « Filtrer ▾ » et « Trier » choisissent ce qu’il montre : l’onglet le retient.'))}</p></div>`,
-                onSubmit: form => {
-                    const name = cleanName(form.elements.so_name.value); if (!name) { UI()?.fail?.(form.elements.so_name, T('Donne un nom à l’onglet.')); form.elements.so_name.focus(); return false; }
-                    const base = form.elements.so_base.value, icon = cleanIcon(form.elements.so_icon.value);
-                    const lbOf = () => { const k = {cases: 'succ:board', heirs: 'succ:heirs', mail: 'succ:mail'}[base]; return cleanLb(UI()?.listBarState?.(k) || null); };
-                    if (c0) { change(st => { const x = customOf(st, c0.id); if (!x) return; const was = x.base; Object.assign(x, {name, icon, base}); if (form.elements.so_copy.checked) x.lb = lbOf(); else if (was !== base) x.lb = null; }); out = custom(c0.id); toast(T('Onglet « {name} » modifié.', {name})); }
-                    else {
-                        out = change(st => { if (st.custom.length >= MAX_CUSTOM) return null; const x = {id: newId(st), base, name, icon, lb: form.elements.so_copy.checked ? lbOf() : null}; st.custom.push(x); return x; });
-                        if (!out) { toast(T('Trop d’onglets à toi : supprimes-en un d’abord.'), 'error'); return true; }
-                        toast(T('Onglet « {name} » créé.', {name}));
-                    }
-                    return true;
-                }});
-            dlg.querySelector('[name=so_name]').value = c0?.name || ''; dlg.querySelector('[name=so_icon]').value = c0?.icon || '';
-            setTimeout(() => dlg.querySelector('[name=so_name]')?.focus());
-            dlg.addEventListener('close', () => { if (out) { try { after?.(out); } catch (e) { console.error(e); } } resolve(out); });
-        });
+    async function editCustom(id = null, {after = null} = {}) {
+        const TO = UI()?.tabsOrganizer; if (ro() || !TO) return null;
+        const c0 = id ? custom(id) : null; if (id && !c0) return null;
+        const baseOpts = BASES.map(([k, l, ic]) => `<option value="${k}"${(c0?.base || 'cases') === k ? ' selected' : ''}>${esc(`${ic} ${T(l)}`)}</option>`).join('');
+        const r = await TO.askTab({title: c0 ? T('✎ Modifier l’onglet') : T('＋ Faire un onglet à moi'), submitLabel: c0 ? T('Enregistrer') : T('Créer l’onglet'), name: c0?.name || '', icon: c0?.icon || '', placeholder: T('ex. Mes dossiers en retard, À relancer'),
+            extra: `<label>${esc(T('Ce que montre l’onglet'))}<select name="so_base">${baseOpts}</select></label>
+                <label class="checkbox-line"><input type="checkbox" name="so_copy"${c0 ? '' : ' checked'}> ${esc(T('Reprendre les filtres et le tri de cette liste, tels qu’ils sont maintenant'))}</label>
+                <p class="ui-hint">${esc(T('Ensuite, dans l’onglet, « Filtrer ▾ » et « Trier » choisissent ce qu’il montre : l’onglet le retient.'))}</p>`});
+        if (!r) return null;
+        const {name, icon, form} = r, base = form.elements.so_base.value, copy = form.elements.so_copy.checked;
+        if (!BASES.some(b => b[0] === base)) return null;
+        const lbOf = () => cleanLb(UI()?.listBarState?.({cases: 'succ:board', heirs: 'succ:heirs', mail: 'succ:mail'}[base]) || null);
+        let out;
+        if (c0) { change(st => { const x = customOf(st, c0.id); if (!x) return; const was = x.base; Object.assign(x, {name, icon, base}); if (copy) x.lb = lbOf(); else if (was !== base) x.lb = null; }); out = custom(c0.id); toast(T('Onglet « {name} » modifié.', {name})); }
+        else {
+            out = change(st => { if (st.custom.length >= MAX_CUSTOM) return null; const x = {id: newId(st), base, name, icon, lb: copy ? lbOf() : null}; st.custom.push(x); return x; });
+            if (!out) { toast(T('Trop d’onglets à toi : supprimes-en un d’abord.'), 'error'); return null; }
+            toast(T('Onglet « {name} » créé.', {name}));
+        }
+        try { after?.(out); } catch (e) { console.error(e); }
+        return out;
     }
     function delCustom(id, after) {
         if (ro()) return;

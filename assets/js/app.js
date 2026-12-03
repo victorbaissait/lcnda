@@ -394,6 +394,7 @@
         'genealogie-diagram-mesures', // 💾 « Ce qu’on compte » : mes données enregistrées (mesure, critères, séries, calculs ; heritage-diagram-options.js)
         'genealogie-diagram-ensembles', // ⭐ Favoris et ensembles de la galerie des diagrammes (heritage-diagram-ensembles.js)
         'genealogie-succ-onglets', // 🗂 Successions : ordre des onglets, montrés, onglets à moi, Liste | Fiches (heritage-successoral-onglets.js)
+        'genealogie-recueil-onglets', // 🗂 un recueil : ordre des onglets, montrés, onglets à moi (heritage-recueil-onglets.js)
     ];
     const DEFAULT_PERSON_BADGE_COLORS = {
         // K8 (validé) : bleu plein pour le Sosa, vert vivant, noir décès, jaune à vérifier, gris hors généalogie
