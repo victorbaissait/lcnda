@@ -603,7 +603,7 @@
     /** les éléments déclarés par la sorte d'un diagramme (contrat animElements) */
     function kindElements(spec) {
         const L = ext.diagramRender?.KINDS?.[spec?.kind]?.animElements;
-        return (Array.isArray(L) ? L : []).filter(e => e && /^[\w-]{1,30}$/.test(String(e.key || '')) && typeof e.sel === 'string' && e.sel && !/[{}<>]/.test(e.sel))
+        return (Array.isArray(L) ? L : []).filter(e => e && /^[\w-]{1,30}$/.test(String(e.key || '')) && typeof e.sel === 'string' && e.sel && !/[{}<]/.test(e.sel))
             .map(e => ({key: 'k:' + e.key, icon: e.icon || '▦', label: String(e.label || e.key), sel: e.sel, origin: e.origin || 'center', colorKey: e.colorKey || '', colorLabel: e.colorLabel || '',
                 props: (Array.isArray(e.props) ? e.props : ['hide', 'op']).filter(p => ['hide', 'size', 'color', 'font', 'weight', 'move', 'op', 'stroke'].includes(p))}));
     }
@@ -635,7 +635,7 @@
         if (st2.hide) o.subtitle = ''; else if (has(st2.text)) o.subtitle = st2.text.slice(0, 300);
         if (sr.hide) o.source = ''; else if (has(sr.text)) o.source = sr.text.slice(0, 300);
         if (elc(s, 'dgLegend').hide) o.legend = 'none';
-        if (elc(s, 'dgYear').hide) delete o.__year;
+        // l'année cachée : par la feuille de style (o.__year dit aussi aux cartes quelle période montrer)
         kindElements(spec).forEach(e => { const c = elc(s, e.key); if (e.colorKey && /^[\w]{1,30}$/.test(e.colorKey) && /^#[0-9a-f]{6}$/i.test(c.color || '')) o[e.colorKey] = c.color; });
         return {...spec, o};
     }

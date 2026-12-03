@@ -242,7 +242,7 @@ echo json_encode($ids + ['fam' => $fam, 'label' => $lab, 'md' => $md]);`], {cwd:
         await p.evaluate(() => { localStorage.setItem('genealogie-menu-tresors', '1'); window.LCNDA_APP.applyMenuOrder(); });
         await t('Trésors : 🔍 chercher un trésor, ⭐ favoris, 🕘 récents, ⋯ et clic droit', async () => {
             await p.evaluate(() => window.LCNDA_APP.setModule('tresors')); await p.waitForSelector('[data-tr-hub] [data-tr-search]');
-            await p.fill('[data-tr-search]', 'ce jour-la'); await sleep(200);
+            await p.fill('[data-tr-search]', 'ce jour-la naissances'); await sleep(200); // (« ce jour-là » seul trouve aussi 🌦️ Le temps qu’il faisait : tous les mots doivent y être)
             const shown = await p.$$eval('[data-tr-cell]:not([hidden])', l => l.map(x => x.dataset.trCell));
             assert.deepStrictEqual(shown, ['ce-jour-la']); assert.match(await p.textContent('[data-tr-count]'), /1 trésor/);
             await p.fill('[data-tr-search]', 'zzzz'); await sleep(200); assert.strictEqual(await p.$eval('[data-tr-none]', x => x.hidden), false, 'rien trouvé');

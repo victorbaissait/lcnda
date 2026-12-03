@@ -448,7 +448,7 @@
             const r = cv.getBoundingClientRect(), v = view.getBoundingClientRect(), k = r.width / cv.width;
             Object.assign(box.style, {left: `${r.left - v.left + b.x * k}px`, top: `${r.top - v.top + b.y * k}px`, width: `${Math.max(4, b.w * k)}px`, height: `${Math.max(4, b.h * k)}px`}); box.hidden = false;
         }
-        function openEls(key = '') { elOpen = true; if (key) elSel = key; tab = 'scene'; paintPane(); paintElSel(); }
+        function openEls(key = '') { elOpen = true; if (key) elSel = key; tab = 'scene'; paintPane(); paintElSel(); if (key) $(`[data-an-elrow="${CSS.escape(key)}"]`)?.scrollIntoView({block: 'nearest'}); }
 
         /* ── la ligne de temps ── */
         const pOfScene = () => { const s = S(); if (!s) return 0; const d = RN().durOf(s); return clamp((t - sceneStart(sel)) / d, 0, 1); };
@@ -766,7 +766,7 @@
         if (ro) status(null); else status(P.id && !P.dirtyFromSend ? 'saved' : 'dirty');
         if ((!P.id || P.dirtyFromSend) && !ro) { dirty = true; save(); }
         paintAll();
-        ext.__anim = {P, draw, get t() { return t; }, set t(v) { t = v; }, save, changed, sel: () => sel}; // pour les essais
+        ext.__anim = {P, draw, get t() { return t; }, set t(v) { t = v; }, save, changed, sel: () => sel, boxes: () => elBoxes()}; // pour les essais
     }
 
     /* ═════ dans Listes → 🛠️ Outils de modification ═════ */
