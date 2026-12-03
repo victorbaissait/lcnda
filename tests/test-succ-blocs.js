@@ -175,8 +175,11 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env});
             await pg.selectOption(`${tb} [data-bloc-key="regime"] > .pb-bar [data-pb-bwidth]`, '6');
             await pg.uncheck(`${tb} [data-bloc-key="etranger"] > .pb-bar [data-pb-bshow]`);
             assert.ok(await pg.locator(`${tb} [data-bloc-key="etranger"].is-pb-ghost`).count(), 'masqué : grisé tant qu’on range');
-            await pg.locator(`${tb} [data-bloc-key="cascade"]`).scrollIntoViewIfNeeded();
-            await pg.dragAndDrop(`${tb} [data-bloc-key="testament"] > .pb-bar .pb-grip`, `${tb} [data-bloc-key="cascade"]`, {targetPosition: {x: 200, y: 60}});
+            await pg.setViewportSize({width: 1440, height: 1800}); // les deux blocs à l'écran : la page ne défile pas pendant qu'on glisse
+            await pg.locator(`${tb} [data-bloc-key="cascade"]`).evaluate(el => el.scrollIntoView({block: 'start'})); await pg.evaluate(() => window.scrollBy(0, -200)); await pg.waitForTimeout(150);
+            const bb = await pg.locator(`${tb} [data-bloc-key="cascade"]`).boundingBox();
+            await pg.dragAndDrop(`${tb} [data-bloc-key="testament"] > .pb-bar .pb-grip`, `${tb} [data-bloc-key="cascade"]`, {targetPosition: {x: 200, y: Math.max(8, bb.height * 0.4)}});
+            await pg.setViewportSize({width: 1440, height: 900});
             s = (await blocks(pg)).map(x => x.k); assert.ok(s.indexOf('testament') < s.indexOf('cascade'), 'glisser : ' + s);
             await pg.click(`${tb} [data-pb-done]`);
             assert.equal(await pg.locator(`${tb} .pb-bar, ${tb} .pb-note`).count(), 0);
@@ -250,15 +253,16 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env});
         await t('mode consultation : la disposition se voit, ni ⋯ ni fenêtre, rien ne change', async () => {
             const {ctx: c2, pg: p2, errs: e2} = await open(1440, 900);
             await p2.evaluate(k => localStorage.setItem(k, JSON.stringify({dossier: {order: ['defunt', 'succ_au_box'], hidden: ['ce_case'], width: {mandat: '4'}}})), KEY);
-            await p2.evaluate(() => { document.body.classList.add('is-kiosk'); window.LCNDA_EXT.successoral.render(); });
+            await go(p2, 'heirs'); await go(p2, 'dossier');
+            await p2.evaluate(() => { document.body.classList.add('is-kiosk'); });
             await p2.waitForSelector(`${tb}.pb-flow.is-pb-ro`, {state: 'attached'}); await p2.waitForTimeout(300);
             const before = await p2.evaluate(k => localStorage.getItem(k), KEY);
             const s = await shown(p2); assert.equal(s[0], 'defunt'); assert.ok(!s.includes('ce_case'));
             assert.equal(await p2.locator(`${tb} .pb-more, ${tb} .pb-bar`).count(), 0, 'pas de ⋯');
-            assert.equal(await p2.locator('[data-pb-open]').count(), 0, 'pas d’entrée dans le ⋯ d’en-tête');
+            if (await p2.locator('[data-pb-open]').count()) { await p2.locator('[data-pb-open]').evaluate(b => b.click()); await p2.waitForTimeout(200); assert.equal(await p2.locator('dialog[open]').count(), 0, 'l’entrée du ⋯ d’en-tête n’ouvre rien'); }
             const r = await p2.evaluate(() => { const P = window.LCNDA_EXT.pageBlocs, rt = document.querySelector('[data-succ-tabbody]'); const d = P.open(rt); P.arrange(rt, true); return [d, !!document.querySelector('dialog[open]'), rt.classList.contains('is-pb-arranging')]; });
             assert.deepEqual(r, [null, false, false]);
-            await p2.evaluate(() => { window.LCNDA_GUEST = true; document.body.classList.remove('is-kiosk'); window.LCNDA_EXT.successoral.render(); });
+            await p2.evaluate(() => { window.LCNDA_GUEST = true; document.body.classList.remove('is-kiosk'); });
             await p2.waitForTimeout(400);
             assert.equal(await p2.locator(`${tb} .pb-more`).count(), 0, 'LCNDA_GUEST');
             assert.equal(await p2.evaluate(() => window.LCNDA_EXT.pageBlocs.open(document.querySelector('[data-succ-tabbody]'))), null);

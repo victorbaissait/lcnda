@@ -390,7 +390,7 @@
     function blocsOf(body, tab, TABS) {
         const PB = ext.pageBlocs; if (!PB || !body || !/^[a-z][a-z0-9_]{0,30}$/.test(tab)) return null;
         return PB.mount(body, {store: 'genealogie-succ-blocs', page: tab, eyebrow: `${i18n('⚖️ Dossier de succession')} · ${i18n((TABS.find(t => t[0] === tab) || [0, tab])[1])}`,
-            unwrap: '.succ-grid2, .succ-recap, .sd', half: '.succ-grid2', labels: BLOC_LABELS, widths: {defunt: '6', mandat: '6'}});
+            scope: 'Pour tous les dossiers.', unwrap: '.succ-grid2, .succ-recap, .sd', half: '.succ-grid2', labels: BLOC_LABELS, widths: {defunt: '6', mandat: '6'}});
     }
 
     /* ── 🗂 Les onglets d'un dossier (maquette docs/design/dossier-et-transcriptions.html, A ; essai tests/test-dossier-onglets.js) :

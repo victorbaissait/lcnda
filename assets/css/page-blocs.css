@@ -19,6 +19,7 @@
 .pb-more:hover, .pb-more.is-open { box-shadow: 3px 3px 0 var(--blue, #055dff); }
 .pb-more:focus-visible { outline: 3px solid var(--blue, #055dff); outline-offset: 1px; }
 @media (hover: none) { .pb-more { opacity: .7; } }
+.pb-more.is-in { top: 3px; right: 3px; }
 details.pb-b > summary { position: relative; }
 details.pb-b > summary > .pb-more { top: -24px; }
 
