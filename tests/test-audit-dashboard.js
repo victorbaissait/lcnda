@@ -214,8 +214,8 @@ echo json_encode($ids + ['fam' => $fam, 'label' => $lab, 'md' => $md]);`], {cwd:
             await p.waitForSelector('[data-widget-type="person_block"]'); assert.match(await p.textContent('[data-widget-type="person_block"]'), /Jean MAZAUD/);
         });
 
-        await t('deux petites cartes sur la même page (vue d’ensemble, branche) : chacune son motif de quadrillage, pas le même identifiant deux fois', async () => {
-            await setWidgets(['map_overview', 'branch_map']);
+        await t('deux petites cartes sur la même page (la carte globale et sa copie « Dupliquer ») : chacune son motif de quadrillage, pas le même identifiant deux fois', async () => {
+            await setWidgets(['map_overview', 'map_overview']);
             await p.waitForFunction(() => document.querySelectorAll('#workspace .dashboard-mini-map svg').length >= 2, null, {timeout: 20000}).catch(async e => { throw new Error(e.message + ' — ' + await p.evaluate(() => [...document.querySelectorAll('#workspace [data-widget-type]')].map(w => w.dataset.widgetType + ': ' + w.textContent.trim().slice(0, 80)).join(' | '))); });
             const r = await p.evaluate(() => [...document.querySelectorAll('#workspace .dashboard-mini-map svg')].map(s => ({id: s.querySelector('pattern')?.id, fill: s.querySelector('.dashboard-mini-map-grid')?.getAttribute('fill')})));
             assert.strictEqual(new Set(r.map(x => x.id)).size, r.length, JSON.stringify(r));
