@@ -64,6 +64,7 @@
         if (Number.isFinite(num(s.radius))) out.radius = clamp(num(s.radius), 0, 24);
         if (Number.isFinite(num(s.scale))) out.scale = clamp(num(s.scale), .5, 3);
         if (['', 'light', 'strong', 'none'].includes(s.grid)) out.grid = s.grid;
+        if (s.bulle && typeof s.bulle === 'object' && ext.diagramBulle?.clean) out.bulle = ext.diagramBulle.clean(s.bulle); // 💬 la bulle par défaut (heritage-diagram-bulle.js)
         return out;
     }
     const mine = () => { const l = ls.get(MINE_KEY, []); return Array.isArray(l) ? l.filter(x => x && typeof x.name === 'string').slice(0, 60).map(x => ({name: x.name.slice(0, 60), date: x.date || '', v: cleanStyle(x.v)})) : []; };
@@ -237,11 +238,27 @@
     const START = ['date', 'start', 'from', 'year', 'birth', 'debut', 'begin', 'when', 'at'], END = ['end', 'to', 'death', 'fin', 'until'];
     const yearLike = s => /^\s*-?\d{3,4}(?!\d)/.test(String(s ?? ''));
     const CART = new Set(['columns', 'bars', 'stacked', 'stacked100', 'line', 'area']);
-    /** la lecture possible pour ce diagramme : {years, from, to, at(année) → spec} ; null si ses données n'ont pas de dates */
-    function timeInfo(spec) {
+    /** la lecture possible pour ce diagramme : {years, from, to, at(année) → spec, full: [de, à]} ; null si ses données n'ont pas de dates.
+     *  ⏱ o.time.from / o.time.to (« De » / « À ») bornent la lecture, la boucle, la vidéo et le Studio d'animation ; o.time.step (1, 5, 10, 25 ans…) le pas */
+    function timeInfo(spec) { return limitTime(timeRaw(spec), spec); }
+    /** l'intervalle De / À et le pas posés sur la lecture entière (rien de réglé : comme avant) */
+    function limitTime(T, spec) {
+        if (!T || !Array.isArray(T.years) || !T.years.length) return T;
+        const tm = spec?.o?.time || {}, a0 = T.from, b0 = T.to, f = num(tm.from), t = num(tm.to), st = num(tm.step);
+        let a = Number.isFinite(f) ? clamp(f, a0, b0) : a0, b = Number.isFinite(t) ? clamp(t, a0, b0) : b0;
+        if (!(b > a)) { a = a0; b = b0; }
+        if (a === a0 && b === b0 && !(st > 0 && !T.gen)) return {...T, full: [a0, b0]};
+        let years;
+        if (T.gen) years = steps(a, b, spec); // des pas réguliers : recalculés dans l'intervalle (le pas d'o.time.step compris)
+        else { const inside = T.years.filter(y => y >= a - 1e-9 && y <= b + 1e-9); years = [];
+            if (st > 0) { let next = -Infinity; inside.forEach((y, i) => { if (y >= next - 1e-9 || i === inside.length - 1) { years.push(y); next = y + st; } }); } else years = inside; }
+        if (years.length < 2) return {...T, full: [a0, b0]};
+        return {...T, from: a, to: b, years, full: [a0, b0]};
+    }
+    function timeRaw(spec) {
         const K = R()?.KINDS?.[spec?.kind]; if (!K || OWN_PLAYER.has(spec.kind) || K.ownPlayer) return null;
         if (typeof K.time?.range === 'function' && typeof K.time?.at === 'function') {
-            try { const [a, b] = K.time.range(spec) || []; if (Number.isFinite(a) && Number.isFinite(b) && b > a) return {from: a, to: b, years: steps(a, b, spec), at: y => K.time.at(clone(spec), y)}; } catch (_) {}
+            try { const [a, b] = K.time.range(spec) || []; if (Number.isFinite(a) && Number.isFinite(b) && b > a) return {from: a, to: b, years: steps(a, b, spec), gen: true, at: y => K.time.at(clone(spec), y)}; } catch (_) {}
             return null;
         }
         const rows = rowsOf(spec);
@@ -267,7 +284,7 @@
         const hasEnd = grids.some(x => x.ek), nowY = new Date().getFullYear();
         if (hasEnd && grids.some(({g, ek}) => ek && rowsOf({rows: spec[g.key]}).some(r => !String(r[ek] ?? '').trim()))) to = Math.max(to, Math.min(nowY, to + 50));
         const kindOpts = (K.options || []).map(o => o.k);
-        return {from, to, years: steps(from, to, spec), at: y => { const s = clone(spec); s.o = {...(s.o || {})};
+        return {from, to, years: steps(from, to, spec), gen: true, at: y => { const s = clone(spec); s.o = {...(s.o || {})};
             grids.forEach(({g, sk, ek}) => { s[g.key] = rowsOf({rows: s[g.key]}).filter(r => { const a = yearOf(r[sk]); return a === null ? g.key !== 'rows' : a <= y + 1e-9; }).map(r => {
                 if (!ek) return r; const raw = String(r[ek] ?? '').trim(), b = raw ? yearOf(raw) : null; return b === null || b > y ? {...r, [ek]: String(Math.floor(y))} : r; }); });
             if (kindOpts.includes('from') && kindOpts.includes('to') && !String(s.o.from || '').trim() && !String(s.o.to || '').trim()) { s.o.from = String(from); s.o.to = String(to); }
@@ -284,7 +301,9 @@
     const calm = () => hasDom && (document.documentElement.classList.contains('a11y-calm') || document.documentElement.classList.contains('a11y-reduce-motion') || !!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
     const SPEEDS = [['slow', '🐢 Lente', 1100], ['', 'Normale', 450], ['fast', '🐇 Rapide', 160]];
     /** le curseur ▶ des années, sous un dessin (box = l'élément qui contient le <svg>) */
-    function player(box, spec, {onStop = null} = {}) {
+    const STEPS = [['', 'auto'], ['1', '1 an'], ['5', '5 ans'], ['10', '10 ans'], ['25', '25 ans']];
+    /** onTime(patch) : De / À / pas changés sous l'aperçu de l'éditeur (gardés dans spec.o.time) ; sans lui (diagramme posé), la lecture change sur place */
+    function player(box, spec, {onStop = null, onTime = null} = {}) {
         const T = timeInfo(spec); if (!T || T.years.length < 2) return null;
         const host = box.parentElement; host.querySelector(':scope > .h-dgp-play')?.remove();
         const o = spec.o || {}, tm = o.time || {};
@@ -295,6 +314,8 @@
             <input type="range" min="0" max="${T.years.length - 1}" step="1" value="${i}" aria-label="Année" data-ui-done="1"><output>${esc(fmt(T.years[i], 0))}</output>
             <select data-dgp-speed aria-label="Vitesse">${SPEEDS.map(([k, l]) => `<option value="${k}" ${k === (tm.speed || '') ? 'selected' : ''}>${l}</option>`).join('')}</select>
             <label class="ui-toggle h-dgp-loop"><input type="checkbox" data-dgp-loop ${loop ? 'checked' : ''}><i></i>Boucle</label>
+            <span class="h-dgp-range" role="group" aria-label="${esc(i18n('Années lues'))}"><label>${esc(i18n('De'))}<input type="number" data-dgp-from inputmode="numeric" step="1" min="${Math.floor(T.full?.[0] ?? T.from)}" max="${Math.ceil(T.full?.[1] ?? T.to)}" value="${esc(tm.from ?? '')}" placeholder="${esc(fmt(T.full?.[0] ?? T.from, 0).replace(/\s/g, ''))}" aria-label="${esc(i18n('Année de départ'))}"></label><label>${esc(i18n('À'))}<input type="number" data-dgp-to inputmode="numeric" step="1" min="${Math.floor(T.full?.[0] ?? T.from)}" max="${Math.ceil(T.full?.[1] ?? T.to)}" value="${esc(tm.to ?? '')}" placeholder="${esc(fmt(T.full?.[1] ?? T.to, 0).replace(/\s/g, ''))}" aria-label="${esc(i18n('Année de fin'))}"></label>
+            <label>${esc(i18n('Pas'))}<select data-dgp-step aria-label="${esc(i18n('Pas de la lecture'))}">${STEPS.map(([k, l]) => `<option value="${k}" ${String(tm.step ?? '') === k ? 'selected' : ''}>${esc(i18n(l))}</option>`).join('')}${tm.step && !STEPS.some(x => x[0] === String(tm.step)) ? `<option value="${esc(tm.step)}" selected>${esc(i18n('{n} ans', {n: tm.step}))}</option>` : ''}</select></label></span>
             <button type="button" class="link-button" data-dgp-all title="Revenir au dessin complet">⤢ Tout</button>${canVideo ? '<button type="button" class="link-button" data-dgp-video title="Enregistrer la lecture en vidéo">🎬 Vidéo</button>' : ''}${ext.openAnimStudio ? '<button type="button" class="link-button" data-dgp-anim title="Le Studio d’animation : passages en douceur, caméra, légendes, musique, MP4, GIF">🎞 Animer</button>' : ''}${calm() ? '<small class="muted" title="Réglages → Accessibilité → Mouvement">Mouvements réduits : une étape à la fois, sans glisser</small>' : ''}`;
         box.after(bar);
         const range = bar.querySelector('input[type=range]'), out = bar.querySelector('output'), pb = bar.querySelector('[data-dgp-p]');
@@ -307,9 +328,19 @@
         bar.querySelector('[data-dgp-speed]').addEventListener('change', e => { speed = SPEEDS.find(s => s[0] === e.target.value)?.[2] || 450; if (timer) { stop(); start(); } });
         bar.querySelector('[data-dgp-loop]').addEventListener('change', e => { loop = e.target.checked; });
         bar.querySelector('[data-dgp-all]').addEventListener('click', () => { stop(); i = T.years.length - 1; range.value = String(i); out.textContent = fmt(T.years[i], 0); box.innerHTML = R().svg(spec); onStop?.(); });
+        // ⏱ De / À / pas : gardés dans le diagramme (éditeur) ou appliqués sur place (diagramme posé)
+        const setTime = patch => { stop(); const p = {}; Object.entries(patch).forEach(([k, v]) => { p[k] = v === '' || v === null || !Number.isFinite(Number(v)) ? undefined : Number(v); });
+            if (onTime) return onTime(p);
+            const s2 = clone(spec); s2.o = {...(s2.o || {})}; const t2 = {...(s2.o.time || {})}; Object.entries(p).forEach(([k, v]) => { if (v === undefined) delete t2[k]; else t2[k] = v; }); s2.o.time = t2;
+            player(box, s2, {onStop}); };
+        const yIn = el => { const v = el.value.trim(); if (v === '') return ''; const n = Math.round(Number(v)); return Number.isFinite(n) ? clamp(n, Math.floor(T.full?.[0] ?? T.from), Math.ceil(T.full?.[1] ?? T.to)) : ''; };
+        const fromEl = bar.querySelector('[data-dgp-from]'), toEl = bar.querySelector('[data-dgp-to]');
+        const rangeOk = () => { const a = yIn(fromEl), b = yIn(toEl), bad = a !== '' && b !== '' && b <= a; [fromEl, toEl].forEach(x => x.setAttribute('aria-invalid', bad ? 'true' : 'false')); return !bad; };
+        [fromEl, toEl].forEach(el => el.addEventListener('change', () => { if (!rangeOk()) { A()?.toast?.(i18n('« À » doit venir après « De ».'), 'error'); return; } setTime({from: yIn(fromEl), to: yIn(toEl)}); }));
+        bar.querySelector('[data-dgp-step]').addEventListener('change', e => setTime({step: e.target.value}));
         bar.querySelector('[data-dgp-video]')?.addEventListener('click', e => recordVideo(spec, T, speed, e.currentTarget));
         bar.querySelector('[data-dgp-anim]')?.addEventListener('click', () => { stop(); ext.openAnimStudio({diagram: {spec: clone(spec), name: spec.title || spec.o?.title || spec.name || ''}}); }); // 🎞 heritage-anim-studio.js
-        bar._stop = stop; bar._show = show;
+        bar._stop = stop; bar._show = show; bar._years = T.years;
         return bar;
     }
     /** 🎬 le moteur vidéo des dessins : chaque image (un <svg> en texte) peinte sur un canevas, enregistrée par le navigateur
@@ -337,7 +368,8 @@
         if (typeof MediaRecorder === 'undefined') return toast('Ce navigateur ne sait pas enregistrer de vidéo.', 'error');
         btn.disabled = true; const old = btn.textContent;
         try {
-            const {blob, ext: ext2} = await recordSvgs(T.years.map(y => R().svg(T.at(y))), {per: Math.max(120, speed), onProgress: k => { btn.textContent = `🔴 ${Math.round(k * 100)} %`; }});
+            const rec = typeof ext.diagramPerso?.recordSvgs === 'function' ? ext.diagramPerso.recordSvgs : recordSvgs; // ⏱ seulement les années de l'intervalle De / À, au pas choisi
+            const {blob, ext: ext2} = await rec(T.years.map(y => R().svg(T.at(y))), {per: Math.max(120, speed), onProgress: k => { btn.textContent = `🔴 ${Math.round(k * 100)} %`; }, years: T.years.slice()});
             const name = (A()?.safeExportFilename ? A().safeExportFilename(spec.o?.title || 'diagramme', 'diagramme') : 'diagramme') + '-annees.' + ext2;
             const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
             toast(i18n('✓ Vidéo exportée ({format}).', {format: ext2.toUpperCase()}));
@@ -345,7 +377,9 @@
         finally { btn.disabled = false; btn.textContent = old; }
     }
     /** un diagramme posé (page Graphiques, fiche, tableau de bord) : le curseur des années s'il est demandé */
-    function mount(box, spec) { if (!hasDom || !box || !spec?.o?.time?.show) return; player(box, spec); }
+    function mount(box, spec) { if (!hasDom || !box) return; bulle(box, spec, null); if (!spec?.o?.time?.show) return; player(box, spec); }
+    /** 💬 la bulle des données (heritage-diagram-bulle.js, chargé à la demande) : retenue sur l'élément tant que le module n'est pas là */
+    function bulle(box, spec, api) { try { box._blSpec = spec; box._blApi = api; box.classList.add('h-bl-host'); ext.diagramBulle?.attach?.(box, spec, api); } catch (e) { console.error(e); } }
 
     /* ═════════ ⚙️ Le panneau « Personnaliser » de l'éditeur ═════════ */
     const openSecs = () => { const v = ls.get(OPEN_KEY, null); return v && typeof v === 'object' ? v : {style: 1}; };
@@ -406,7 +440,9 @@
     }
     function timeSec(spec) {
         const T = timeInfo(spec), tm = spec.o?.time || {};
-        return `<p class="ui-hint">${i18n('Les données vont de {a} à {b} : le curseur ▶ sous l’aperçu les fait apparaître année après année.', {a: esc(fmt(T.from, 0)), b: esc(fmt(T.to, 0))})}</p>
+        const F = T.full || [T.from, T.to];
+        return `<p class="ui-hint">${i18n('Les données vont de {a} à {b} : le curseur ▶ sous l’aperçu les fait apparaître année après année.', {a: esc(fmt(F[0], 0)), b: esc(fmt(F[1], 0))})}</p>
+            <div class="h-dgp-row h-dgp-range"><span>${esc(i18n('Années lues'))}</span><label>${esc(i18n('De'))}<input type="number" step="1" min="${Math.floor(F[0])}" max="${Math.ceil(F[1])}" value="${esc(tm.from ?? '')}" placeholder="${esc(String(Math.floor(F[0])))}" data-dgp-t="from" aria-label="${esc(i18n('Année de départ'))}"></label><label>${esc(i18n('À'))}<input type="number" step="1" min="${Math.floor(F[0])}" max="${Math.ceil(F[1])}" value="${esc(tm.to ?? '')}" placeholder="${esc(String(Math.ceil(F[1])))}" data-dgp-t="to" aria-label="${esc(i18n('Année de fin'))}"></label></div>
             <label class="ui-toggle"><input type="checkbox" data-dgp-t="show" ${tm.show ? 'checked' : ''}><i></i>Montrer aussi le curseur ▶ là où le diagramme est posé (Graphiques, fiches, tableau de bord)</label>
             <label class="h-dgp-row"><span>Vitesse</span>${sel('data-dgp-t="speed"', SPEEDS.map(([k, l]) => [k, l]), tm.speed || '')}</label>
             <label class="ui-toggle"><input type="checkbox" data-dgp-t="loop" ${tm.loop ? 'checked' : ''}><i></i>Recommencer au début (boucle)</label>
@@ -442,7 +478,7 @@
             if (t.dataset.dgpN) { const n = o().notes?.[i]; if (!n) return; n[t.dataset.dgpN] = t.value.slice(0, t.dataset.dgpN === 'text' ? 120 : 20); return changed(false); }
             if (t.dataset.dgpR) { const r = o().refs?.[i]; if (!r) return; r[t.dataset.dgpR] = t.value; return changed(t.tagName === 'SELECT' && t.dataset.dgpR === 't'); }
             if (t.dataset.dgpO) { const k = t.dataset.dgpO; if (t.type === 'checkbox') o()[k] = t.checked; else if (t.value === '') delete o()[k]; else o()[k] = t.value; return changed(t.type === 'checkbox' || t.tagName === 'SELECT'); }
-            if (t.dataset.dgpT) { const tm = o().time = {...(o().time || {})}, k = t.dataset.dgpT; if (t.type === 'checkbox') tm[k] = t.checked; else if (t.value === '') delete tm[k]; else tm[k] = k === 'step' ? clamp(Number(t.value) || 0, 0, 500) : t.value; return changed(false); }
+            if (t.dataset.dgpT) { const tm = o().time = {...(o().time || {})}, k = t.dataset.dgpT; if (t.type === 'checkbox') tm[k] = t.checked; else if (t.value === '') delete tm[k]; else tm[k] = k === 'step' ? clamp(Number(t.value) || 0, 0, 500) : k === 'from' || k === 'to' ? Math.round(Number(t.value)) || 0 : t.value; return changed(false); }
         }, sig);
         el.addEventListener('change', async e => {
             const t = e.target; if (t.dataset.dgpFacet === undefined) return;
@@ -554,13 +590,20 @@
         });
         // le curseur ▶ des années, sous l'aperçu (les annotations se voient aussi pendant la lecture)
         const shownSpec = shown || api.spec();
-        if (timeInfo(shownSpec)) player(prev, shownSpec, {onStop: () => api.redraw?.()});
+        const onTime = patch => { const s = api.spec(); s.o = s.o || {}; const tm = {...(s.o.time || {})}; Object.entries(patch).forEach(([k, v]) => { if (v === undefined) delete tm[k]; else tm[k] = v; }); s.o.time = tm; api.changed(); api.repaintPerso?.(); };
+        if (timeInfo(shownSpec)) player(prev, shownSpec, {onStop: () => api.redraw?.(), onTime});
         else prev.parentElement?.querySelector(':scope > .h-dgp-play')?.remove();
+        bulle(prev, shownSpec, api);
     }
 
     /* ─── branchement ─── */
     function hook() { const r = R(); if (!r || r.__perso) return !!r; r.__perso = true; r.prepare = prepare; r.overlay = overlay; r.styleCss = styleCss; return true; }
     if (hasDom) loadDefault();
+    // 🔢 le choix libre du nombre de générations et 💬 la bulle des données : deux fichiers chargés après celui-ci
+    if (hasDom && document.head && typeof document.createElement === 'function' && !root.__lcndaDgpMore) {
+        root.__lcndaDgpMore = 1;
+        try { ['assets/js/heritage-diagram-gens.js?v=1', 'assets/js/heritage-diagram-bulle.js?v=1'].forEach(src => { if (document.querySelector(`script[src^="${src.split('?')[0]}"]`)) return; const sc = document.createElement('script'); sc.src = src; sc.async = false; document.head.appendChild(sc); }); } catch (_) {}
+    }
     if (!hook() && hasDom) document.addEventListener('DOMContentLoaded', hook);
     ext.diagramPerso = {pane, afterDraw, mount, player, recordSvgs, timeInfo, frameSpec, refValue, median, mean, applyStyle, currentStyle, styles, READY, STYLE_KEYS, cleanStyle, setDefault, getDefault: () => defStyle,
         canFacet, hasAxis, xOfYear, NOTE_KINDS, REF_KINDS, styleCss, overlay, prepare, hook};

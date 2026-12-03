@@ -172,7 +172,7 @@ function cp2_trade_list(PDO $pdo): array
 function cp2_mirror(PDO $pdo, array $q): array
 {
     $side = cp2_pick($q, 'side', ['pat', 'grand', 'two', 'names', 'lists'], 'pat');
-    $gens = cp2_int($q, 'gens', 8, 0, 40);
+    $gens = cp2_int($q, 'gens', 8, 0, 50);
     $tags = cp2_tags((string) ($q['ev'] ?? 'births,marriages,deaths,residences'));
     $hidden = cp_hidden($pdo);
     $root = cp2_root($pdo, cp2_int($q, 'root', 0, 0, PHP_INT_MAX));
@@ -233,7 +233,7 @@ function cp2_mirror(PDO $pdo, array $q): array
 function cp2_areas(PDO $pdo, array $q): array
 {
     $group = cp2_pick($q, 'group', ['gen', 'century', 'person'], 'gen');
-    $gens = cp2_int($q, 'gens', 8, 1, 40);
+    $gens = cp2_int($q, 'gens', 8, 1, 50);
     $tags = cp2_tags((string) ($q['ev'] ?? 'births,marriages,deaths'));
     $root = cp2_root($pdo, cp2_int($q, 'root', 0, 0, PHP_INT_MAX));
     $rows = []; $who = [];

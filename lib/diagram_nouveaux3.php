@@ -128,7 +128,7 @@ function dn3_info(PDO $pdo, array $q): array
 function dn3_ancestors(PDO $pdo, array $q): array
 {
     $root = dgn_root($pdo, dn3_int($q, 'root', 0, 0, PHP_INT_MAX));
-    $gens = dn3_int($q, 'gens', 4, 1, 8);
+    $gens = dn3_int($q, 'gens', 4, 1, 50);
     if (!$root) { return ['root' => 0, 'ids' => []]; }
     $map = dgn_sosa($pdo, $root, $gens, 300);
     ksort($map);
@@ -139,7 +139,7 @@ function dn3_ancestors(PDO $pdo, array $q): array
 function dn3_branches(PDO $pdo, array $q): array
 {
     $root = dgn_root($pdo, dn3_int($q, 'root', 0, 0, PHP_INT_MAX));
-    $gens = dn3_int($q, 'gens', 6, 2, 10);
+    $gens = dn3_int($q, 'gens', 6, 2, 50);
     if (!$root) { return ['root' => 0, 'rows' => []]; }
     $map = dgn_sosa($pdo, $root, $gens, 5000);
     $info = dgn_people_info($pdo, array_values($map));

@@ -220,6 +220,15 @@ const BUCH = {field: 'occupation', op: 'contains', value: 'bûcheron'}, KIDS3 = 
             finally { fs.rmSync(path.join(S.dir, 'consultation.json'), {force: true}); }
             same(await ids([BUCH, KIDS3]), [1, 7, 8], 'hors consultation : la base entière');
         });
+        await t('le compte en direct (out=count) : deux réglages, le groupe, la consultation', async () => {
+            const cnt = (rules, more = {}) => S.api('diagram_app_count', {what: 'persons', by: 'none', out: 'count', names: 5, dg_rules: JSON.stringify(rules), ...more});
+            const a = await cnt([BUCH, KIDS3]); assert.equal(a.n, 3); assert.equal(a.total, 22); assert.equal(a.group, null); same(a.names.map(x => x.id).sort((x, y) => x - y), [1, 7, 8]);
+            const b = await cnt([{field: 'last_name', op: 'is', value: 'MAZAUD'}, {field: 'gender', value: 'female'}]); assert.equal(b.n, 2); same(b.names.map(x => x.name).sort(), ['Jeanne MAZAUD', 'Lucie MAZAUD']);
+            const g = await cnt([BUCH], {dg_pop: 'anc', dg_root: 1}); assert.equal(g.n, 5); assert.equal(g.group, 2, 'Jean et Jacques parmi mes ancêtres');
+            fs.writeFileSync(path.join(S.dir, 'consultation.json'), JSON.stringify({hash: 'x', since: '2026-01-01'}));
+            try { const k = await cnt([BUCH, KIDS3]); assert.equal(k.n, 1); assert.ok(k.total < 22); assert.ok(!k.names.some(x => /Paul|Rémi/.test(x.name)), 'jamais un vivant ni un confidentiel'); }
+            finally { fs.rmSync(path.join(S.dir, 'consultation.json'), {force: true}); }
+        });
         await t('une base de 5 000 personnes : chaque demande avec critères en moins de 3 s', async () => {
             const B = await start('grande', SEED_BIG), rules = JSON.stringify([BUCH, {field: 'children_count', op: 'min', from: 2}, {field: 'trade_sector', value: 'agri'}]);
             for (const [action, q] of [['diagram_app_count', {what: 'births', by: 'decade', limit: 0}], ['diagram_app_count', {what: 'p_men', by: 'commune', limit: 0}], ['diagram_geo', {what: 'births'}], ['diagram_app_count', {what: 'persons', by: 'none', out: 'ids'}]]) {
@@ -227,6 +236,11 @@ const BUCH = {field: 'occupation', op: 'contains', value: 'bûcheron'}, KIDS3 = 
                 assert.equal(r.status, 200, action); assert.ok(ms < 3000, `${action} ${q.what} : ${ms} ms`);
             }
             const any = await B.api('diagram_app_count', {what: 'persons', by: 'none', out: 'ids', dg_rules: rules, dg_match: 'any'}); assert.ok(any.ids.length > 1000, 'OU : ' + any.ids.length);
+            // le compte en direct : moins de 300 ms (deux réglages différents, pas en mémoire)
+            for (const r of [[{field: 'occupation', value: 'tisserand'}, {field: 'gender', value: 'male'}], [{field: 'last_name', op: 'is', value: 'LACOMBE'}, {field: 'year', op: 'between', from: 1700, to: 1800}]]) {
+                const t0 = Date.now(), c = await B.api('diagram_app_count', {what: 'persons', by: 'none', out: 'count', names: 5, dg_rules: JSON.stringify(r)}), ms = Date.now() - t0;
+                assert.equal(c.status, 200); assert.ok(c.n > 0 && c.total === 5000, JSON.stringify(c).slice(0, 120)); assert.ok(ms < 300, `compte : ${ms} ms`);
+            }
         });
 
         /* ═════ 1 bis. Le même moteur ailleurs dans l'app (serveur) ═════ */
@@ -381,6 +395,22 @@ const BUCH = {field: 'occupation', op: 'contains', value: 'bûcheron'}, KIDS3 = 
             assert.match(row, /data-lr="op"/); assert.match(row, /data-op="min"/); assert.match(row, /data-lr-del/);
             const w = await p.evaluate(() => window.LCNDA_APP.api('widget_rows', {source: 'persons', definition: {match: 'all', rules: [{field: 'occupation', value: 'bûcheron'}, {field: 'children_count', op: 'min', from: 3}]}}, {method: 'POST', body: {source: 'persons', definition: {match: 'all', rules: [{field: 'occupation', value: 'bûcheron'}, {field: 'children_count', op: 'min', from: 3}]}}}).catch(e => ({error: String(e)})));
             void w;
+        });
+        await t('« ≈ N personnes correspondent » : compté après 300 ms (une seule demande), croisé avec le groupe ; « Voir ces personnes » et 🧺', async () => {
+            await openKind(p, 'choropleth'); await p.click(`${D} [data-dg-tab="app"]`); await p.waitForSelector(`${D} [data-dgo-box] [data-crit-add]`);
+            await p.evaluate(() => { window.__cnt = 0; const A = window.LCNDA_APP, f = A.api; A.api = (a, q, ...r) => { if (a === 'diagram_app_count' && q?.out === 'count') window.__cnt++; return f(a, q, ...r); }; });
+            const row = await addRule(`${D} [data-dgo-box]`, 'occupation');
+            assert.equal(await p.$eval(`${D} [data-dgo-box] [data-crit-see]`, e => e.textContent), '…', 'une ligne vide : « … »');
+            for (const ch of ['b', 'bû', 'bûc', 'bûcheron']) { await p.fill(`${row} [data-lr="value"]`, ch); await p.waitForTimeout(60); }
+            await p.waitForFunction(d => /≈ 5 personnes correspondent \(sur 22\)/.test(document.querySelector(`${d} [data-dgo-box] [data-crit-see]`)?.textContent || ''), D, {timeout: 5000});
+            assert.equal(await p.evaluate(() => window.__cnt), 1, 'une seule demande après la dernière frappe');
+            await p.selectOption(`${D} [data-dgo="pop"]`, 'anc');
+            await p.waitForFunction(d => /2 dans ce groupe/.test(document.querySelector(`${d} [data-dgo-box] [data-crit-see]`)?.textContent || ''), D, {timeout: 5000});
+            await p.click(`${D} [data-dgo-box] [data-crit-see]`); await p.waitForSelector('dialog .h-crit-people');
+            const names = await p.$$eval('dialog .h-crit-people button', l => l.map(x => x.textContent)); same(names.sort(), ['Jacques MAZAUD', 'Jean MAZAUD']);
+            assert.ok(await p.$('dialog [data-crit-basket]'), '🧺 Mettre dans un panier');
+            await p.evaluate(() => document.querySelectorAll('dialog').forEach(d => { if (d.querySelector('.h-crit-people')) d.close(); }));
+            await p.selectOption(`${D} [data-dgo="pop"]`, '');
         });
         await t('au clavier : ajouter un critère, choisir la condition, retirer la ligne (×), sans souris', async () => {
             await openKind(p, 'pie'); await p.click(`${D} [data-dg-tab="app"]`); await p.waitForSelector(`${D} [data-dg-src] option[value="q:custom"]`, {state: 'attached'});

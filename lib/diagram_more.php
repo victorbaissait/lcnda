@@ -315,7 +315,7 @@ function dmo_name_key(string $s): string
 }
 function dmo_surnames(PDO $pdo, int $root, int $gens): array
 {
-    $gens = max(2, min(14, $gens));
+    $gens = max(2, min(50, $gens));
     $root = dgn_root($pdo, $root);
     if (!$root) { return ['rows' => []]; }
     $map = dgn_sosa($pdo, $root, $gens, 20000);

@@ -131,7 +131,7 @@ function dgn_fan(PDO $pdo, int $root, int $gens): array
 
 function dgn_desc(PDO $pdo, int $root, int $gens): array
 {
-    $gens = max(1, min(10, $gens));
+    $gens = max(1, min(50, $gens)); // borné : au plus 50 générations (et 3 000 personnes, plus bas)
     $root = dgn_root($pdo, $root);
     if (!$root) { return ['root' => 0, 'nodes' => []]; }
     $L = dgn_links($pdo);

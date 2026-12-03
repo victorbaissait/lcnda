@@ -80,7 +80,7 @@ function dgo_clean(array $q): array
         if (!function_exists('criteria_clean')) { require_once __DIR__ . '/my_lists.php'; }
         [$rules, $match] = criteria_clean((string) $rulesRaw, dgo_scalar($q, 'dg_match'));
     }
-    $o = ['rules' => $rules, 'match' => $match, 'pop' => $pop, 'root' => dgo_id($q, 'dg_root'), 'gens' => $gens === '' ? 0 : max(0, min(40, (int) $gens)),
+    $o = ['rules' => $rules, 'match' => $match, 'pop' => $pop, 'root' => dgo_id($q, 'dg_root'), 'gens' => $gens === '' ? 0 : max(0, min(50, (int) $gens)),
         'label' => dgo_id($q, 'dg_label'), 'list' => dgo_id($q, 'dg_list'), 'search' => $search, 'ids' => $ids, 'from' => $from, 'to' => $to];
     if ($pop === 'label' && !$o['label']) { dgo_bad('Choisis une étiquette.'); }
     if ($pop === 'list' && !$o['list']) { dgo_bad('Choisis une de tes listes.'); }

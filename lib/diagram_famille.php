@@ -146,7 +146,7 @@ function dfa_occupations(PDO $pdo): array
 
 function dfa_occflow(PDO $pdo, string $chain, int $gens, string $scope, int $root): array
 {
-    $gens = max(2, min(5, $gens)); $male = $chain !== 'parent';
+    $gens = max(2, min(50, $gens)); $male = $chain !== 'parent';
     $L = dgn_links($pdo); $occ = dfa_occupations($pdo); $keep = dfa_scope($pdo, $scope, $root);
     $agg = []; $paths = 0;
     $starts = $keep !== null ? array_keys($keep) : array_keys($L['gender']);
@@ -222,7 +222,7 @@ function dfa_implexe(PDO $pdo, int $root, int $gens): array
 {
     $root = dgn_root($pdo, $root);
     if (!$root || !function_exists('implexe_data')) { return ['root' => 0, 'rows' => []]; }
-    $gens = max(3, min(25, $gens));
+    $gens = max(3, min(50, $gens));
     $d = implexe_data($pdo, $root, $gens, 250000);
     $rep = [];
     foreach ($d['repeated'] ?? [] as $r) { foreach ($r['generations'] ?? [] as $g) { if (count($rep[$g] ?? []) < 200) { $rep[$g][] = (int) $r['id']; } } }
@@ -322,7 +322,7 @@ function dfa_places(PDO $pdo, array $ids, int $root, int $gens, string $mode): a
     if (!$ids) {
         $r = dgn_root($pdo, $root);
         if ($mode === 'family') { $ids = [$r]; foreach ($L['children'][$r] ?? [] as $c) { $ids[] = (int) $c; } foreach ($L['parents'][$r] ?? [] as $p) { array_unshift($ids, (int) $p); } }
-        else { $ids = [$r]; foreach (dfa_ancestors($pdo, $r, max(1, min(6, $gens)), 126) as $id => $x) { $ids[] = $id; } }
+        else { $ids = [$r]; foreach (dfa_ancestors($pdo, $r, max(1, min(50, $gens)), 126) as $id => $x) { $ids[] = $id; } }
     }
     $ids = array_values(array_unique(array_filter(array_map('intval', $ids), static fn($i) => isset($lives[$i])))); $ids = array_slice($ids, 0, 80);
     if (!$ids) { return ['rows' => [], 'people' => 0]; }

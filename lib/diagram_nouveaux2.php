@@ -97,7 +97,7 @@ function dn2_side(array $sosa, string $side): array
 
 function dn2_impasses(PDO $pdo, int $root, int $gens, bool $share, string $side = ''): array
 {
-    $root = dgn_root($pdo, $root); $gens = max(2, min(14, $gens));
+    $root = dgn_root($pdo, $root); $gens = max(2, min(50, $gens));
     if (!$root) { return ['rows' => [], 'gens' => [], 'root_name' => '']; }
     $L = dgn_links($pdo); $sosa = dn2_side(dgn_sosa($pdo, $root, $gens, 40000), $side); $lives = dmo_lives($pdo);
     $why = dn2_wall_reasons($pdo); $priv = dn2_privacy($pdo, $share);
@@ -180,7 +180,7 @@ function dn2_person_sources(PDO $pdo): array
 
 function dn2_srcgen(PDO $pdo, int $root, int $gens, bool $share, string $side = ''): array
 {
-    $root = dgn_root($pdo, $root); $gens = max(2, min(12, $gens));
+    $root = dgn_root($pdo, $root); $gens = max(2, min(50, $gens));
     if (!$root) { return ['rows' => [], 'root_name' => '']; }
     $by = dn2_person_sources($pdo); $priv = dn2_privacy($pdo, $share); $lives = dmo_lives($pdo);
     $rows = [];

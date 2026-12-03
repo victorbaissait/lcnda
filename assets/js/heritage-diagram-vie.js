@@ -435,7 +435,7 @@
         viepreuves: app('viepreuves', () => box('✅ L’ascendance d’une personne', 'Pour chaque génération d’ancêtres : les naissances, mariages et décès prouvés par une source, présents sans source, ou pas encore trouvés.', `${rootField()}${GENS(6, 2, 12)}<label>${esc(i18n('Présentation'))}${sel('layout', [['', i18n('Une ligne par génération')], ['people', i18n('Une ligne par ancêtre (+ recensements, notaire, militaire)')]])}</label>`),
             async (pane, s) => {
                 if (val(pane, 'layout') === 'people') { // ✅ une ligne par ancêtre (lot B, lib/diagram_lot_b.php)
-                    const r = await A().api('diagram_lot_b', {what: 'coverage', root: rootOf(pane), gens: Math.min(10, Number(val(pane, 'gens')) || 6)}); if (!r.rows?.length) throw new Error('Aucun ancêtre trouvé pour cette personne.');
+                    const r = await A().api('diagram_lot_b', {what: 'coverage', root: rootOf(pane), gens: Math.min(50, Number(val(pane, 'gens')) || 6)}); if (!r.rows?.length) throw new Error('Aucun ancêtre trouvé pour cette personne.');
                     s.people = r.rows.map(x => ({sosa: String(x.sosa), name: x.name, b: x.b, m: x.m, d: x.d, cens: String(x.cens), nota: String(x.nota), mili: String(x.mili), pid: String(x.pid)})); s.o = {...(s.o || {}), layout: 'people'};
                     titleIf(s, 'viepreuves', i18n('Ce que j’ai prouvé — {name}', {name: r.root_name})); return i18n('{n} pris dans ta base.', {n: tplural(r.rows.length, 'ancêtre')}); }
                 if (s.o?.layout === 'people') s.o.layout = ''; const r = await getV({what: 'proof', root: rootOf(pane), gens: val(pane, 'gens')}); if (!r.rows?.length) throw new Error('Aucun ancêtre trouvé pour cette personne.');

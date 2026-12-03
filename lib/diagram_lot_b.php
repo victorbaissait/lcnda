@@ -68,7 +68,7 @@ function dlb_table(PDO $pdo, string $t): bool
 /** ✅ une ligne par ancêtre : naissance, mariage, décès (sourcé, sans source, manquant), recensements, actes notariés, faits militaires */
 function dlb_coverage(PDO $pdo, int $root, int $gens): array
 {
-    $root = dgn_root($pdo, $root); $gens = max(2, min(10, $gens));
+    $root = dgn_root($pdo, $root); $gens = max(2, min(50, $gens));
     if (!$root) { return ['rows' => [], 'root_name' => '']; }
     $hidden = metiers_hidden($pdo);
     $sourced = [];

@@ -204,7 +204,7 @@ function cp5_lives(PDO $pdo, array $q): array
 {
     $set = cp2_pick($q, 'set', ['siblings', 'desc', 'list', 'couple'], 'siblings');
     $root = dgn_root($pdo, cp2_int($q, 'root', 0, 0, PHP_INT_MAX));
-    $gens = cp2_int($q, 'gens', 2, 1, 6);
+    $gens = cp2_int($q, 'gens', 2, 1, 50);
     $L = dgn_links($pdo); $ids = [];
     if ($set === 'list') {
         $l = cp2_int($q, 'list', 0, 0, PHP_INT_MAX); if (!$l) { throw new RuntimeException('Choisis une liste.'); }
@@ -240,7 +240,7 @@ function cp5_quarters(PDO $pdo, array $q): array
     $n = (int) cp2_pick($q, 'n', ['4', '8', '16'], '4'); $k = (int) log($n, 2);
     $root = dgn_root($pdo, cp2_int($q, 'root', 0, 0, PHP_INT_MAX));
     if (!$root) { throw new RuntimeException('Choisis d’abord une personne de départ.'); }
-    $gens = cp2_int($q, 'gens', 10, $k + 1, 20);
+    $gens = cp2_int($q, 'gens', 10, $k + 1, 50);
     $hidden = cp_hidden($pdo); $S = dgn_sosa($pdo, $root, $gens + 1, 120000); $member = [];
     foreach ($S as $s => $id) {
         $s = (int) $s; if ($s < $n) { continue; }

@@ -261,7 +261,7 @@ function dvi_agegap(PDO $pdo, string $scope, int $root): array
 /* ═════════ D34 🧭 Loin du berceau ═════════ */
 function dvi_cradle(PDO $pdo, int $root, int $gens, string $ref, int $place): array
 {
-    $root = dgn_root($pdo, $root); $gens = max(2, min(14, $gens));
+    $root = dgn_root($pdo, $root); $gens = max(2, min(50, $gens));
     if (!$root) { return ['rows' => [], 'ref' => '']; }
     $lives = dmo_lives($pdo); $coords = [];
     foreach ($pdo->query('SELECT id, name, latitude, longitude FROM places WHERE latitude IS NOT NULL AND longitude IS NOT NULL') as $r) { $coords[(int) $r['id']] = [(float) $r['latitude'], (float) $r['longitude'], (string) $r['name']]; }
@@ -323,7 +323,7 @@ function dvi_sign(PDO $pdo, int $step): array
 /* ═════════ D36 ✅ Ce que tu as prouvé ═════════ */
 function dvi_proof(PDO $pdo, int $root, int $gens): array
 {
-    $root = dgn_root($pdo, $root); $gens = max(2, min(12, $gens));
+    $root = dgn_root($pdo, $root); $gens = max(2, min(50, $gens));
     if (!$root) { return ['rows' => []]; }
     $lives = dmo_lives($pdo);
     $sourced = [];

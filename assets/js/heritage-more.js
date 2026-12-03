@@ -3128,15 +3128,48 @@
         return `<div class="h-crit" data-crit data-crit-source="${esc(source)}" data-crit-value="${esc(JSON.stringify(n))}">${label ? `<span class="h-crit-lab">${esc(label)}</span>` : ''}
             <div class="h-crit-match ${esc(matchClass)}" role="radiogroup" aria-label="${esc(i18n('Combiner les critères'))}" ${n.rules.length > 1 ? '' : 'hidden'}><label class="checkbox-line"><input type="radio" name="${uid}" value="all" data-crit-match ${n.match !== 'any' ? 'checked' : ''}> ${esc(i18n('toutes les conditions (ET)'))}</label><label class="checkbox-line"><input type="radio" name="${uid}" value="any" data-crit-match ${n.match === 'any' ? 'checked' : ''}> ${esc(i18n('au moins une (OU)'))}</label></div>
             <div class="h-crit-list" data-crit-list>${listMeta ? n.rules.map((r, i) => ruleRowHtml(r, i, source)).join('') : ''}</div>
+            <p class="h-crit-count" data-crit-count aria-live="polite" hidden><button type="button" class="link-button" data-crit-see></button><span class="h-crit-spin" data-crit-spin aria-hidden="true" hidden></span></p>
             <div class="h-crit-bar"><label class="h-crit-add">${esc(i18n(addLabel))} <select data-crit-add ${addAttrs} aria-label="${esc(i18n(addLabel))}"><option value="">${esc(i18n('choisir… (métier, enfants, lieu, période…)'))}</option>${ext.ruleOptionsHtml(k)}</select></label><button type="button" class="button small secondary" data-crit-undo hidden title="${esc(i18n('Défaire la dernière action'))}">↶ ${esc(i18n('Annuler'))}</button></div></div>`;
     }
-    function critBind(el, {onChange = null, source = null, history = null} = {}) {
+    /** le compte en direct : {n, group, total, names} (lib/diagram_appcount.php, out=count) ; la demande d'avant est annulée */
+    async function critCount(v, groupParams = null, {names = 5, signal = null} = {}) {
+        const p = critParams(v); if (!p.dg_rules) return null;
+        return api('diagram_app_count', {what: 'persons', by: 'none', out: 'count', names, ...(groupParams || {}), ...p}, signal ? {signal} : undefined);
+    }
+    /** « Voir ces personnes » : la liste (200 au plus), un clic ouvre la fiche ; 🧺 « Mettre dans un panier » */
+    async function critSee(v, groupParams = null) {
+        let r; try { r = await critCount(v, groupParams, {names: 200}); } catch (e) { A().toast?.(e.message || String(e), 'error'); return; }
+        const list = r?.names || [], n = r?.group ?? r?.n ?? 0;
+        const body = `<p class="muted">${esc(critText(v))}</p>${list.length ? `<ul class="h-crit-people">${list.map(p => `<li><button type="button" class="table-link" data-crit-open="${p.id}">${esc(p.name || '?')}</button></li>`).join('')}</ul>${n > list.length ? `<p class="muted">${esc(i18n('… et {n} de plus', {n: String(n - list.length)}))}</p>` : ''}` : `<p>${esc(i18n('Personne ne répond à ces critères.'))}</p>`}
+            ${list.length && ext.connexions?.take ? `<p><button type="button" class="button small secondary" data-crit-basket>🧺 ${esc(i18n('Mettre dans un panier'))}</button></p>` : ''}`;
+        ext.openDialog?.({eyebrow: i18n('Seulement les personnes…'), title: i18n('{n} personnes', {n: String(n)}), body, submitLabel: i18n('Fermer'), onSubmit: () => true,
+            onOpen: d => {
+                d.addEventListener('click', e => { const o = e.target.closest('[data-crit-open]'); if (o) { d.close(); A().openPerson ? A().openPerson(Number(o.dataset.critOpen)) : (A().state.currentPersonId = Number(o.dataset.critOpen), A().setModule?.('personnes')); }
+                    if (e.target.closest('[data-crit-basket]')) ext.connexions.take(list.map(p => ({kind: 'person', ref_id: p.id, title: p.name, value: p.name, origin: {kind: 'person', id: p.id, label: i18n('Critères : {x}', {x: critText(v)}).slice(0, 120)}}))); }); }});
+    }
+    function critBind(el, {onChange = null, source = null, history = null, group = null} = {}) {
         const root = el?.matches?.('[data-crit]') ? el : el?.querySelector?.('[data-crit]'); if (!root) return null;
         if (root._crit) { if (onChange) root._crit.onChange(onChange); return root._crit; }
         const src = source || root.dataset.critSource || 'persons';
         let cur = critNorm((() => { try { return JSON.parse(root.dataset.critValue || '{}'); } catch (_) { return {}; } })());
         const subs = onChange ? [onChange] : [], hist = Array.isArray(history) ? history : [], list = root.querySelector('[data-crit-list]'), undoBtn = root.querySelector('[data-crit-undo]');
-        const emit = () => { root.dataset.critValue = JSON.stringify(cur); subs.forEach(f => { try { f(critNorm(cur)); } catch (e) { console.error(e); } }); };
+        // ≈ N personnes correspondent : 300 ms après le dernier changement, la demande d'avant annulée ; « … » tant qu'une ligne n'est pas remplie
+        const cnt = root.querySelector('[data-crit-count]'), see = root.querySelector('[data-crit-see]'), spin = root.querySelector('[data-crit-spin]');
+        let cntT = 0, cntAbort = null, cntSeq = 0;
+        const recount = () => { if (!cnt) return; clearTimeout(cntT); cntAbort?.abort?.(); const v = critNorm(cur);
+            if (!v.rules.length) { cnt.hidden = true; return; }
+            cnt.hidden = false;
+            if (v.rules.some(r => !critUseful(r))) { see.textContent = '…'; see.title = i18n('Remplis chaque ligne pour compter'); spin.hidden = true; return; }
+            spin.hidden = false; root.dataset.critCounting = '1';
+            cntT = setTimeout(async () => { const my = ++cntSeq; cntAbort = typeof AbortController === 'function' ? new AbortController() : null;
+                try { const r = await critCount(v, typeof group === 'function' ? group() : null, {signal: cntAbort?.signal});
+                    if (my !== cntSeq || !r) return;
+                    see.textContent = i18n('≈ {n} personnes correspondent (sur {total})', {n: Number(r.n ?? 0).toLocaleString(), total: Number(r.total ?? 0).toLocaleString()}) + (r.group !== null && r.group !== undefined ? ' · ' + i18n('{n} dans ce groupe', {n: Number(r.group).toLocaleString()}) : '');
+                    see.title = (r.names || []).map(x => x.name).join(', '); see.dataset.n = String(r.group ?? r.n ?? 0);
+                } catch (e) { if (e?.name !== 'AbortError' && my === cntSeq) { see.textContent = '⚠️ ' + (e.message || String(e)); } }
+                finally { if (my === cntSeq) { spin.hidden = true; delete root.dataset.critCounting; } } }, 300); };
+        see?.addEventListener('click', () => { const v = critNorm(cur); if (v.rules.some(r => critUseful(r))) critSee(v, typeof group === 'function' ? group() : null); });
+        const emit = () => { root.dataset.critValue = JSON.stringify(cur); recount(); subs.forEach(f => { try { f(critNorm(cur)); } catch (e) { console.error(e); } }); };
         const paint = () => { list.innerHTML = listMeta ? cur.rules.map((r, i) => ruleRowHtml(r, i, src)).join('') : '';
             const m = root.querySelector('.h-crit-match'); if (m) { m.hidden = cur.rules.length < 2; m.querySelectorAll('[data-crit-match]').forEach(x => { x.checked = x.value === cur.match; }); }
             if (undoBtn) undoBtn.hidden = !hist.length;
@@ -3160,9 +3193,10 @@
             if (e.target.closest('[data-crit-undo]')) { const back = hist.pop(); if (back) { cur = JSON.parse(back); paint(); emit(); } if (undoBtn) undoBtn.hidden = !hist.length; } });
         root.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && hist.length && !e.target.matches('input:not([type=checkbox]):not([type=radio]), textarea')) { e.preventDefault(); e.stopPropagation(); root.querySelector('[data-crit-undo]')?.click(); } });
         if (undoBtn) undoBtn.hidden = !hist.length; // un historique gardé d'un affichage à l'autre (Graphiques, Carte…)
+        setTimeout(recount, 0); // le compte de départ (critères déjà posés)
         if (cur.rules.length && !listMeta) critMeta().then(paint).catch(() => {}); else if (cur.rules.some(r => RULES[r.field]?.ui === 'trade')) critTrades();
-        const api0 = {el: root, get: () => critNorm(cur), set: (v, {silent = false, keepHistory = false} = {}) => { if (keepHistory) snap(); cur = critNorm(v); critMeta().then(paint).catch(paint); if (!silent) emit(); else root.dataset.critValue = JSON.stringify(cur); },
-            onChange: f => { if (typeof f === 'function') subs.push(f); }, undo: () => root.querySelector('[data-crit-undo]')?.click(), text: () => critText(cur), params: () => critParams(cur), ids: () => critIds(cur)};
+        const api0 = {el: root, get: () => critNorm(cur), set: (v, {silent = false, keepHistory = false} = {}) => { if (keepHistory) snap(); cur = critNorm(v); critMeta().then(paint).catch(paint); if (!silent) emit(); else { root.dataset.critValue = JSON.stringify(cur); recount(); } },
+            onChange: f => { if (typeof f === 'function') subs.push(f); }, recount, setGroup: g => { group = g; recount(); }, undo: () => root.querySelector('[data-crit-undo]')?.click(), text: () => critText(cur), params: () => critParams(cur), ids: () => critIds(cur)};
         root._crit = api0;
         return api0;
     }
@@ -3191,7 +3225,7 @@
     const critMount = (el, opts = {}) => { if (!el) return null; const had = !!listMeta; el.innerHTML = critHtml(opts.value, opts); const c = critBind(el, opts);
         if (!had) critMeta().then(() => c && c.set(c.get(), {silent: true})).catch(() => {}); // les lignes déjà dessinées ne sont pas redessinées (le focus reste)
         return c; };
-    ext.criteria = {mount: critMount, html: critHtml, bind: critBind, focusOf: critFocusOf, refocus: critRefocus, text: critText, params: critParams, ids: critIds, norm: critNorm, useful: critUseful, meta: critMeta, RULES, TEXT_OPS, NUM_OPS, SECTORS: RULE_SECTORS, DEF: CRIT_DEF};
+    ext.criteria = {mount: critMount, html: critHtml, bind: critBind, count: critCount, see: critSee, focusOf: critFocusOf, refocus: critRefocus, text: critText, params: critParams, ids: critIds, norm: critNorm, useful: critUseful, meta: critMeta, RULES, TEXT_OPS, NUM_OPS, SECTORS: RULE_SECTORS, DEF: CRIT_DEF};
 
     function renderListEditor(token) {
         const L = listEditor, d = L.definition = L.definition || {};

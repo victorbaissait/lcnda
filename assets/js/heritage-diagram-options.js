@@ -509,7 +509,11 @@
         box._cfg = cfg; box._names = box._names || {};
         const fire = () => { refresh(box); onChange?.(read(box)); };
         // « ＋ Ajouter un critère » : le composant commun (ext.criteria) ; chaque changement relit le bloc, ↶ défait
-        if (box.querySelector('[data-dgo-rules]')) { const c = critOf(box); c?.onChange(() => fire()); if (c) loadRuleMeta(); }
+        if (box.querySelector('[data-dgo-rules]')) { const c = critOf(box); c?.onChange(() => fire()); if (c) { loadRuleMeta();
+            // le compte en direct, croisé avec le groupe de personnes du bloc (« 12 dans ce groupe »)
+            c.setGroup?.(() => { const g = dgParams(read(box), {period: false}); delete g.dg_rules; delete g.dg_match; return g.dg_pop ? g : null; });
+            box.addEventListener('change', e => { if (e.target.matches('[data-dgo="pop"], [data-dgo="gens"]')) c.recount?.(); });
+            box.addEventListener('picker-change', e => { if (!e.target.closest?.('[data-crit]')) c.recount?.(); }); } }
         // « ＋ Ajouter une donnée » et « ＋ Un calcul » : la liste est gardée sur le bloc (box._more)
         const mlist = box.querySelector('[data-dgo-morelist]');
         if (mlist) {

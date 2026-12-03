@@ -186,12 +186,12 @@
         }
         // clic droit sur une ligne : l'ordre, afficher, verrouiller
         list.addEventListener('contextmenu', e => {
-            const li = e.target.closest('[data-ob-item]'); if (!li || !UI.menuAt || e.target.closest('input')) return;
+            const li = e.target.closest('[data-ob-item]'); if (!li || !UI.contextMenu || e.target.closest('input')) return;
             e.preventDefault(); e.stopPropagation();
             const id = li.dataset.obItem, it = data.layers.flatMap(L => L.items || []).find(x => x.id === id); if (!it) return;
             if (!it.sel) o.select?.(id, false);
             const ro = !!data.readOnly;
-            UI.menuAt({x: e.clientX, y: e.clientY}, [
+            UI.contextMenu(e, [ // K14 : le menu commun de l'app
                 {icon: '⇈', label: i18n('Mettre au premier plan'), shortcut: ']', disabled: ro, run: () => { o.order?.(id, 'front'); refresh(); }},
                 {icon: '↑', label: i18n('Monter d’un cran'), disabled: ro, run: () => { o.order?.(id, 'up'); refresh(); }},
                 {icon: '↓', label: i18n('Descendre d’un cran'), disabled: ro, run: () => { o.order?.(id, 'down'); refresh(); }},

@@ -765,6 +765,7 @@ try {
         'vector_map_places' => json_response(vector_map_places($pdo, (float) ($_GET['n'] ?? 0), (float) ($_GET['s'] ?? 0), (float) ($_GET['w'] ?? 0), (float) ($_GET['e'] ?? 0))),
         'diagram_genea' => json_response(diagram_genea_data($pdo, $_GET)), // 📊 lib/diagram_genea.php
         'diagram_people' => json_response(diagram_people($pdo, array_map('intval', explode(',', (string) ($_GET['ids'] ?? ''))))),
+        'diagram_bulle' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_bulle.php'; json_response(diagram_bulle($pdo, $_GET)); })(), // 💬 la bulle des diagrammes : les personnes derrière un chiffre (vivants et fiches confidentielles masqués)
         'diagram_numbers' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_chiffres.php'; json_response(diagram_numbers($pdo, $_GET)); })(), // 📊 diagrammes « Chiffres » (lib/diagram_chiffres.php)
         'diagram_more' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_more.php'; json_response(diagram_more_data($pdo, $_GET)); })(), // 📊 arbre en frise, crises, fratrie, pyramide, accordéon, cousinages, matrice, patronymes, accord (lib/diagram_more.php)
         'diagram_branches' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_branches.php'; json_response(diagram_branches_data($pdo, $_GET)); })(), // 🧠 carte mentale « Une personne et ses branches » : ses sources et documents par sorte (lib/diagram_branches.php)

@@ -94,7 +94,7 @@ function dac_clean(array $q): array
     return ['what' => $what, 'by' => $by, 'series' => $series, 'unit' => $unit, 'value' => $value, 'limit' => $limit, 'rules' => $rules, 'match' => dgo_scalar($q, 'match') === 'any' ? 'any' : 'all',
         'sort' => dac_enum($q, 'sort', ['', 'big', 'small', 'az', 'za', 'natural'], '', 'Tri inconnu.'),
         'others' => dac_bool($q, 'others', true), 'empty' => dac_bool($q, 'empty', false), 'distinct' => dac_bool($q, 'distinct', false),
-        'mval' => trim($mval), 'cert' => $cert, 'out' => dac_enum($q, 'out', ['', 'items', 'ids'], '', 'Sortie inconnue.'),
+        'mval' => trim($mval), 'cert' => $cert, 'out' => dac_enum($q, 'out', ['', 'items', 'ids', 'count'], '', 'Sortie inconnue.'),
         'opts' => dgo_clean($q)];
 }
 
@@ -200,6 +200,21 @@ function diagram_app_count(PDO $pdo, array $q): array
     if ($c['rules']) { // « ＋ Critère » : les personnes qui répondent aux critères, croisées avec le groupe
         $ruleIds = dac_rule_ids($pdo, $c['rules'], $c['match']);
         $keep = $keep === null ? $ruleIds : array_intersect_key($keep, $ruleIds);
+    }
+    if ($c['out'] === 'count') { // « ≈ 37 personnes correspondent (sur 3 861) · 12 dans ce groupe » : le compte du bloc « ＋ Ajouter un critère », et quelques noms
+        $kiosk = function_exists('kiosk_state') && !empty(kiosk_state()['on']); $hid = [];
+        if ($kiosk) { require_once __DIR__ . '/cartes_plus.php'; if (!function_exists('gedcom_share_hidden')) { require_once __DIR__ . '/gedcom.php'; } $hid = cp_hidden($pdo); }
+        $total = (int) $pdo->query("SELECT count(*) FROM persons WHERE COALESCE(kind,'human')<>'animal'")->fetchColumn() - count($hid);
+        $rules = $o['rules'] ? array_diff_key(criteria_person_ids($pdo, $o['rules'], $o['match']), $hid) : null;
+        $group = $o['pop'] !== '' && $keep !== null ? array_diff_key($keep, $hid) : null; // le groupe ET les critères (dgo_people)
+        $set = $group ?? $rules;
+        $nNames = max(0, min(200, (int) (preg_match('/^\d{1,3}$/', dgo_scalar($q, 'names')) ? dgo_scalar($q, 'names') : 0)));
+        $names = [];
+        if ($nNames && $set) {
+            $in = implode(',', array_map('intval', array_slice(array_keys($set), 0, 5000)));
+            foreach ($pdo->query("SELECT id, first_name, last_name FROM persons WHERE id IN ($in) ORDER BY last_name COLLATE NOCASE, first_name COLLATE NOCASE LIMIT $nNames") as $r) { $names[] = ['id' => (int) $r['id'], 'name' => trim($r['first_name'] . ' ' . $r['last_name'])]; }
+        }
+        return ['n' => $rules === null ? null : count($rules), 'group' => $group === null ? null : count($group), 'total' => max(0, $total), 'names' => $names, 'ms' => (int) round((microtime(true) - $t0) * 1000)];
     }
     if ($c['out'] === 'ids') { // les personnes du groupe et des critères, pour les panneaux qui comptent sur l'arbre (ext.criteria.ids) ; en consultation, jamais une fiche cachée
         $kiosk = function_exists('kiosk_state') && !empty(kiosk_state()['on']); $hid = [];

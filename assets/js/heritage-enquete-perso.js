@@ -106,7 +106,8 @@
     const HEAD_STATES = [['button', 'Bouton'], ['menu', 'Dans ⋯'], ['hidden', 'Caché']];
     /** le réglage des boutons : celui de l'enquête, sinon le défaut, sinon (anciennes enquêtes) les cases décochées → « Caché » */
     function headCfg(p, d) {
-        const src = p.head && typeof p.head === 'object' ? p.head : d.head && typeof d.head === 'object' ? d.head : null, keys = HEAD.map(h => h[0]), st = {};
+        // l'enquête d'abord (son réglage, ou ses anciennes cases), puis le défaut des nouvelles enquêtes (idem)
+        const src = p.head && typeof p.head === 'object' ? p.head : !Array.isArray(p.buttonsOff) && d.head && typeof d.head === 'object' ? d.head : null, keys = HEAD.map(h => h[0]), st = {};
         HEAD.forEach(h => { st[h[0]] = h[4]; });
         if (src) {
             Object.entries(obj(src.st)).forEach(([k, v]) => { const h = HEAD.find(x => x[0] === k); if (h && HEAD_STATES.some(x => x[0] === v) && !(h[5] || []).includes(v)) st[k] = v; });

@@ -487,6 +487,15 @@ mark.h-htr-unsure.is-fixed{background:transparent;box-shadow:inset 0 -2px #2e854
 .h-crit-panel{display:grid;gap:6px;margin:8px 0;padding:8px 10px;border:1px dashed var(--line-color);min-width:0}
 .h-crit-note{margin:0;font-size:.85em}
 .h-lr-group{flex:1 1 160px;font-size:.9em;min-width:0}
+.h-crit-count{margin:0;display:flex;align-items:center;gap:8px;font-size:.88em;min-width:0}
+.h-crit-count[hidden]{display:none}
+.h-crit-count [data-crit-see]{text-align:left;overflow-wrap:anywhere}
+.h-crit-spin{width:12px;height:12px;flex:0 0 12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;opacity:.6;animation:h-crit-spin .8s linear infinite}
+.h-crit-spin[hidden]{display:none}
+@keyframes h-crit-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.h-crit-spin{animation:none}}
+.h-crit-people{list-style:none;margin:0;padding:0;max-height:50vh;overflow:auto;columns:2 180px}
+.h-crit-people li{padding:2px 0;break-inside:avoid}
 /* le bloc commun posé ailleurs : liste Personnes, carte, frise, paniers, jeu, comptes de la famille, tableau de bord */
 .list-crit{margin:6px 0 10px;min-width:0}.list-crit>summary{cursor:pointer;font-weight:600;font-size:.92em}.list-crit[open]>summary{margin-bottom:6px}
 .map-filter-crit,.chrono-crit,.goose-crit,[data-cf-crit],[data-dash-filter-crit],[data-scope-crit],[data-an-crit]{min-width:0;max-width:100%}

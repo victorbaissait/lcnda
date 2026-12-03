@@ -114,7 +114,7 @@ function dpl_kinpath(PDO $pdo, int $a, int $b, bool $alliances, bool $share): ar
 function dpl_ancplaces(PDO $pdo, int $root, int $gens, bool $share): array
 {
     $root = dgn_root($pdo, $root); if (!$root) { return ['root' => 0, 'rows' => [], 'missing' => 0]; }
-    $gens = max(2, min(16, $gens));
+    $gens = max(2, min(50, $gens));
     $lives = dmo_lives($pdo); $priv = dpl_privacy($pdo, $share);
     $map = dgn_sosa($pdo, $root, $gens, 40000); $need = [];
     foreach ($map as $pid) { $bp = $lives[$pid]['bp'] ?? 0; if ($bp) { $need[$bp] = true; } }
@@ -140,7 +140,7 @@ function dpl_ancplaces(PDO $pdo, int $root, int $gens, bool $share): array
 function dpl_completeness(PDO $pdo, int $root, int $gens): array
 {
     $root = dgn_root($pdo, $root); if (!$root) { return ['root' => 0, 'rows' => [], 'known' => []]; }
-    $gens = max(2, min(30, $gens));
+    $gens = max(2, min(50, $gens));
     $map = dgn_sosa($pdo, $root, $gens, 300000);
     $found = []; $distinct = []; $ids = [];
     foreach ($map as $s => $pid) {
@@ -161,7 +161,7 @@ function dpl_completeness(PDO $pdo, int $root, int $gens): array
 function dpl_ahnentafel(PDO $pdo, int $root, int $gens, bool $share): array
 {
     $root = dgn_root($pdo, $root); if (!$root) { return ['root' => 0, 'rows' => []]; }
-    $gens = max(1, min(12, $gens));
+    $gens = max(1, min(50, $gens));
     $map = dgn_sosa($pdo, $root, $gens, 4096);
     $info = dgn_people_info($pdo, array_values(array_unique($map)));
     $lives = dmo_lives($pdo); $priv = dpl_privacy($pdo, $share);
