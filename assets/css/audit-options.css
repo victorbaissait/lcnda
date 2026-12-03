@@ -160,12 +160,12 @@
 .sv-ranges { margin-top: 6px; }
 
 /* ═════ ⚖️ Successions ═════ */
-.succ-au-box { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; margin-bottom: 10px; border-radius: 10px; background: var(--surface-2, rgba(0, 0, 0, .04)); }
+.succ-au-box { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; margin-bottom: 10px; border: var(--line); background: var(--paper); }
 .succ-who { font-size: 12px; color: var(--muted, #555); margin-left: 6px; }
 .succ-au-conflict { margin-bottom: 10px; }
 .succ-au-clist { margin: 6px 0 0; padding-left: 18px; }
 .succ-au-prop { margin: 6px 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.succ-au-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line, #ccc); }
+.succ-au-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 1.5px solid var(--ink); }
 .succ-au-ocr { white-space: pre-wrap; max-height: 240px; overflow: auto; font-size: 12px; }
 
 /* ═════ 🗂 Onglets à soi : page web et notes ═════ */

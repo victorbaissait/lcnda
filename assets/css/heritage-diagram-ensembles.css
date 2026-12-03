@@ -1,12 +1,12 @@
 /* LCNDA — ⭐ Favoris et ensembles de la galerie des diagrammes (assets/js/heritage-diagram-ensembles.js) : la rangée d'onglets
  * (elle défile à 390 px, rien ne dépasse), ☆ et ⋯ sur chaque vignette, le panneau ⚙ Onglets, « ↕ Ranger ».
- * Variables de l'app : le mode sombre suit tout seul. */
+ * Variables de l'app : le mode sombre suit tout seul. Au style de l'app : traits nets (var(--line)), coins carrés, ombre bleue décalée. */
 .dgs{display:grid;gap:8px;min-width:0;margin:10px 0 8px}
 .dgs-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
 .dgs-tabs{display:flex;flex-wrap:nowrap;gap:4px;min-width:0;max-width:100%;flex:1 1 220px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding:4px 2px}
-.dgs-tab{flex:none;white-space:nowrap;border:1px solid var(--line,#d9dde3);background:var(--white,#fff);color:inherit;font:inherit;font-size:13px;padding:5px 10px;border-radius:999px;cursor:pointer}
+.dgs-tab{flex:none;white-space:nowrap;border:1.5px solid var(--ink);background:var(--white,#fff);color:inherit;font:inherit;font-size:13px;padding:5px 10px;cursor:pointer}
 .dgs-tab:hover{border-color:var(--blue,#0066cc)}
-.dgs-tab.is-active{background:var(--blue,#0066cc);border-color:var(--blue,#0066cc);color:#fff}
+.dgs-tab.is-active{background:var(--blue,#0066cc);border-color:var(--ink);color:#fff}
 .dgs-tab:focus-visible{outline:2px solid var(--blue-bright,#055dff);outline-offset:2px}
 .dgs-n{opacity:.75;font-weight:400}
 .dgs-cfgbtn{flex:none}
@@ -14,22 +14,23 @@
 .dgs-tools .link-button{font-size:12.5px}
 .dgs-isdef{color:var(--muted,#6b7280)}
 .dgs-danger{color:var(--red,#c0392b)}
-.dgs-empty{margin:6px 0 14px;padding:12px 14px;border:1px dashed var(--line,#d9dde3);border-radius:10px;color:var(--muted,#6b7280);font-size:13px;overflow-wrap:anywhere}
+.dgs-empty{margin:6px 0 14px;padding:12px 14px;border:2px dashed var(--ink);color:var(--muted,#6b7280);font-size:13px;overflow-wrap:anywhere}
 /* la vignette : ☆ et ⋯ posés au coin */
 .dgs-tw{position:relative;display:grid;min-width:0}
 .dgs-tw > button:first-child{min-width:0;width:100%;height:100%}
 .dgs-tw.is-drop{outline:3px dashed var(--blue-bright,#055dff);outline-offset:2px}
 .dgs-tw.is-dragging,.dgs-order li.is-dragging,.dgs-prow.is-dragging{opacity:.5}
 .dgs-acts{position:absolute;top:4px;right:4px;display:flex;gap:4px}
-.dgs-star,.dgs-more{position:relative;display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 4px;border:1px solid var(--line,#d9dde3);border-radius:6px;background:var(--white,#fff);color:var(--muted,#6b7280);font:inherit;font-size:16px;line-height:1;cursor:pointer}
+.dgs-star,.dgs-more{position:relative;display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 4px;border:1.5px solid var(--ink);background:var(--white,#fff);color:var(--muted,#6b7280);font:inherit;font-size:16px;line-height:1;cursor:pointer}
 .dgs-star:hover,.dgs-more:hover,.dgs-star:focus-visible,.dgs-more:focus-visible{border-color:var(--blue,#0066cc);color:var(--ink,#111)}
 .dgs-star.is-on{color:#d79b00;border-color:#e8c15a}
 .dgs-tab.is-drop{outline:3px dashed var(--blue-bright,#055dff);outline-offset:1px}
 /* le panneau ⚙ Onglets et « ↕ Ranger » */
-.dgs-panel{display:grid;gap:8px;padding:10px 12px;border:1px solid var(--line,#d9dde3);border-radius:10px;background:var(--panel-soft,#f7f8fa);min-width:0}
+.dgs-panel{display:grid;gap:8px;padding:10px 12px;border:var(--line);background:var(--paper,#fbfbfb);min-width:0}
 .dgs-panel .ui-hint{margin:0}
 .dgs-plist,.dgs-order{list-style:none;margin:0;padding:0;display:grid;gap:6px;min-width:0}
-.dgs-prow,.dgs-order li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 8px;border:1px solid var(--line,#d9dde3);border-radius:8px;background:var(--white,#fff);min-width:0;cursor:grab}
+.dgs-prow,.dgs-order li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 8px;border:var(--line);background:var(--white,#fff);box-shadow:var(--shadow-small);min-width:0;cursor:grab}
+.dgs-prow:hover,.dgs-order li:hover{border-color:var(--blue,#0066cc)}
 .dgs-prow.is-drop,.dgs-order li.is-drop{outline:3px dashed var(--blue-bright,#055dff);outline-offset:1px}
 .dgs-grip{color:var(--muted,#6b7280);flex:none}
 .dgs-pname{flex:1 1 120px;min-width:0;overflow-wrap:anywhere;font-size:13px}
@@ -40,7 +41,7 @@
 .dgs-order{margin-bottom:14px}
 .dgs-ask .form-grid{padding:0 2px}
 :root[data-theme="dark"] .dgs-tab:not(.is-active),:root[data-theme="dark"] .dgs-star,:root[data-theme="dark"] .dgs-more,:root[data-theme="dark"] .dgs-prow,:root[data-theme="dark"] .dgs-order li{background:var(--panel,#1c2230)}
-:root[data-theme="dark"] .dgs-panel{background:var(--panel-soft,#151a24)}
+:root[data-theme="dark"] .dgs-panel{background:var(--paper,#1a1a1a)}
 :root[data-theme="dark"] .dgs-star.is-on,:root[data-theme="dark"] .dgs-defbtn.is-on{color:#f2c94c}
 @media (max-width:520px){
   .dgs-tabs{flex-basis:100%}

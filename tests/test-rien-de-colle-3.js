@@ -177,7 +177,8 @@ function detect3(opts) {
     const body = measured.filter(m => !m.hb && !m.band && m.g.l >= 0 && m.g.r >= 0);
     if (body.length && iw > 320) {
         const minL = Math.min(...body.map(m => m.g.l)), minR = Math.min(...body.map(m => m.g.r));
-        const centred = body.every(m => Math.abs(m.g.l - m.g.r) < 8 || /center/.test(cs(m.it.el.parentElement || m.it.el).textAlign) || /center/.test(cs(m.it.el.parentElement || m.it.el).justifyContent) || /center/.test(cs(m.it.el.parentElement || m.it.el).alignItems));
+        const narrow = body.filter(m => m.it.r.right - m.it.r.left < iw * 0.7);
+        const centred = narrow.length > 0 && narrow.every(m => Math.abs(m.g.l - m.g.r) < 8 || /center/.test(cs(m.it.el.parentElement || m.it.el).textAlign) || /center/.test(cs(m.it.el.parentElement || m.it.el).justifyContent) || /center/.test(cs(m.it.el.parentElement || m.it.el).alignItems));
         if (minL > DOUBLE && minR > DOUBLE && !centred) add('double', {type: 'double', kind: 'marges', label: `${Math.round(minL)} px à gauche, ${Math.round(minR)} px à droite`, item: '', box: '', bad: 'double padding'});
     }
     // deux boutons, deux blocs voisins : 4 px au moins (sauf un groupe voulu d'un seul tenant)
