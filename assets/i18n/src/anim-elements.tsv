@@ -4,39 +4,17 @@ Régler à part le titre, l’année, la légende, les textes du dessin… : tai
 Chaque élément ¦ Each element ¦ Cada elemento ¦ Jedes Element ¦ Ogni elemento ¦ Cada elemento ¦ Każdy element ¦ Elk element
 Clique un élément dans l’aperçu pour le choisir, glisse-le pour le déplacer. ↶ Annuler défait chaque changement. ¦ Click an element in the preview to choose it, drag it to move it. ↶ Undo reverts each change. ¦ Haz clic en un elemento de la vista previa para elegirlo, arrástralo para moverlo. ↶ Deshacer anula cada cambio. ¦ Klicke in der Vorschau auf ein Element, um es auszuwählen, ziehe es, um es zu verschieben. ↶ Rückgängig macht jede Änderung rückgängig. ¦ Clicca un elemento nell’anteprima per sceglierlo, trascinalo per spostarlo. ↶ Annulla disfa ogni modifica. ¦ Clica num elemento da pré-visualização para o escolher, arrasta-o para o mover. ↶ Anular desfaz cada alteração. ¦ Kliknij element w podglądzie, aby go wybrać, przeciągnij, aby go przesunąć. ↶ Cofnij odwraca każdą zmianę. ¦ Klik op een element in het voorbeeld om het te kiezen, sleep het om het te verplaatsen. ↶ Ongedaan maken draait elke wijziging terug.
 Réglages de la scène ¦ Scene settings ¦ Ajustes de la escena ¦ Szeneneinstellungen ¦ Impostazioni della scena ¦ Ajustes da cena ¦ Ustawienia sceny ¦ Scène-instellingen
-Afficher ¦ Show ¦ Mostrar ¦ Anzeigen ¦ Mostra ¦ Mostrar ¦ Pokaż ¦ Tonen
-Texte ¦ Text ¦ Texto ¦ Text ¦ Testo ¦ Texto ¦ Tekst ¦ Tekst
-Taille ¦ Size ¦ Tamaño ¦ Größe ¦ Dimensione ¦ Tamanho ¦ Rozmiar ¦ Grootte
-Couleur ¦ Colour ¦ Color ¦ Farbe ¦ Colore ¦ Cor ¦ Kolor ¦ Kleur
-Contour ¦ Outline ¦ Contorno ¦ Umriss ¦ Contorno ¦ Contorno ¦ Obrys ¦ Omtrek
-Police ¦ Font ¦ Fuente ¦ Schrift ¦ Carattere ¦ Fonte ¦ Czcionka ¦ Lettertype
-Graisse ¦ Weight ¦ Grosor ¦ Schriftstärke ¦ Spessore ¦ Espessura ¦ Grubość ¦ Dikte
-Alignement ¦ Alignment ¦ Alineación ¦ Ausrichtung ¦ Allineamento ¦ Alinhamento ¦ Wyrównanie ¦ Uitlijning
-Place ¦ Position ¦ Posición ¦ Position ¦ Posizione ¦ Posição ¦ Miejsce ¦ Plaats
 ← Décalage → ¦ ← Shift → ¦ ← Desplazamiento → ¦ ← Verschiebung → ¦ ← Spostamento → ¦ ← Deslocamento → ¦ ← Przesunięcie → ¦ ← Verschuiving →
 ↑ Décalage ↓ ¦ ↑ Shift ↓ ¦ ↑ Desplazamiento ↓ ¦ ↑ Verschiebung ↓ ¦ ↑ Spostamento ↓ ¦ ↑ Deslocamento ↓ ¦ ↑ Przesunięcie ↓ ¦ ↑ Verschuiving ↓
-Opacité ¦ Opacity ¦ Opacidad ¦ Deckkraft ¦ Opacità ¦ Opacidade ¦ Krycie ¦ Dekking
 Cadre derrière le texte ¦ Box behind the text ¦ Recuadro detrás del texto ¦ Kasten hinter dem Text ¦ Riquadro dietro il testo ¦ Caixa atrás do texto ¦ Ramka za tekstem ¦ Kader achter de tekst
-Remettre comme au départ ¦ Reset to the start ¦ Volver a como estaba ¦ Auf den Anfang zurücksetzen ¦ Riporta com’era all’inizio ¦ Repor como no início ¦ Przywróć jak na początku ¦ Terugzetten zoals in het begin
-Tout remettre comme au départ ¦ Reset everything to the start ¦ Volver todo a como estaba ¦ Alles auf den Anfang zurücksetzen ¦ Riporta tutto com’era all’inizio ¦ Repor tudo como no início ¦ Przywróć wszystko jak na początku ¦ Alles terugzetten zoals in het begin
 comme au départ ¦ as at the start ¦ como al principio ¦ wie am Anfang ¦ come all’inizio ¦ como no início ¦ jak na początku ¦ zoals in het begin
-Comme au départ ¦ As at the start ¦ Como al principio ¦ Wie am Anfang ¦ Come all’inizio ¦ Como no início ¦ Jak na początku ¦ Zoals in het begin
 Comme le film ¦ Like the film ¦ Como la película ¦ Wie der Film ¦ Come il film ¦ Como o filme ¦ Jak w filmie ¦ Zoals de film
-Normale ¦ Normal ¦ Normal ¦ Normal ¦ Normale ¦ Normal ¦ Normalna ¦ Normaal
-Demi-grasse ¦ Semi-bold ¦ Seminegrita ¦ Halbfett ¦ Semigrassetto ¦ Seminegrito ¦ Półgruba ¦ Halfvet
-Grasse ¦ Bold ¦ Negrita ¦ Fett ¦ Grassetto ¦ Negrito ¦ Gruba ¦ Vet
 Très grasse ¦ Extra bold ¦ Extranegrita ¦ Extrafett ¦ Extragrassetto ¦ Extranegrito ¦ Bardzo gruba ¦ Extra vet
-Centré ¦ Centred ¦ Centrado ¦ Zentriert ¦ Centrato ¦ Centrado ¦ Wyśrodkowany ¦ Gecentreerd
-À gauche ¦ Left ¦ A la izquierda ¦ Links ¦ A sinistra ¦ À esquerda ¦ Do lewej ¦ Links
 En haut au milieu ¦ Top centre ¦ Arriba en el centro ¦ Oben in der Mitte ¦ In alto al centro ¦ Em cima ao centro ¦ U góry pośrodku ¦ Boven in het midden
 Au milieu à gauche ¦ Middle left ¦ En el centro a la izquierda ¦ In der Mitte links ¦ Al centro a sinistra ¦ Ao centro à esquerda ¦ Pośrodku z lewej ¦ In het midden links
-Au milieu ¦ In the middle ¦ En el centro ¦ In der Mitte ¦ Al centro ¦ Ao centro ¦ Pośrodku ¦ In het midden
 Au milieu à droite ¦ Middle right ¦ En el centro a la derecha ¦ In der Mitte rechts ¦ Al centro a destra ¦ Ao centro à direita ¦ Pośrodku z prawej ¦ In het midden rechts
 En bas au milieu ¦ Bottom centre ¦ Abajo en el centro ¦ Unten in der Mitte ¦ In basso al centro ¦ Em baixo ao centro ¦ Na dole pośrodku ¦ Onder in het midden
-caché ¦ hidden ¦ oculto ¦ versteckt ¦ nascosto ¦ oculto ¦ ukryty ¦ verborgen
-Modifié ¦ Changed ¦ Modificado ¦ Geändert ¦ Modificato ¦ Alterado ¦ Zmieniony ¦ Gewijzigd
 Le titre de la scène ¦ The scene title ¦ El título de la escena ¦ Der Szenentitel ¦ Il titolo della scena ¦ O título da cena ¦ Tytuł sceny ¦ De scènetitel
-Le titre ¦ The title ¦ El título ¦ Der Titel ¦ Il titolo ¦ O título ¦ Tytuł ¦ De titel
 Le sous-titre ¦ The subtitle ¦ El subtítulo ¦ Der Untertitel ¦ Il sottotitolo ¦ O subtítulo ¦ Podtytuł ¦ De ondertitel
 Le texte sous la photo ¦ The text under the photo ¦ El texto bajo la foto ¦ Der Text unter dem Foto ¦ Il testo sotto la foto ¦ O texto sob a foto ¦ Tekst pod zdjęciem ¦ De tekst onder de foto
 La grande année ¦ The big year ¦ El año grande ¦ Die große Jahreszahl ¦ Il grande anno ¦ O ano grande ¦ Duży rok ¦ Het grote jaartal
@@ -52,7 +30,4 @@ L’année dans le diagramme ¦ The year in the diagram ¦ El año en el diagram
 En double avec la grande année : tu peux la cacher. ¦ Duplicate of the big year: you can hide it. ¦ Duplica el año grande: puedes ocultarlo. ¦ Doppelt mit der großen Jahreszahl: du kannst es ausblenden. ¦ Doppione del grande anno: puoi nasconderlo. ¦ Duplica o ano grande: podes escondê-lo. ¦ Powtarza duży rok: możesz go ukryć. ¦ Dubbel met het grote jaartal: je kunt het verbergen.
 La légende du diagramme ¦ The diagram legend ¦ La leyenda del diagrama ¦ Die Diagrammlegende ¦ La legenda del diagramma ¦ A legenda do diagrama ¦ Legenda diagramu ¦ De legenda van het diagram
 La note explicative ¦ The explanatory note ¦ La nota explicativa ¦ Die Erläuterung ¦ La nota esplicativa ¦ A nota explicativa ¦ Notka objaśniająca ¦ De toelichting
-La source ¦ The source ¦ La fuente ¦ Die Quelle ¦ La fonte ¦ A fonte ¦ Źródło ¦ De bron
-Les cases ¦ The tiles ¦ Las casillas ¦ Die Kästchen ¦ Le caselle ¦ As casas ¦ Pola ¦ De vakjes
 Les numéros des cases ¦ The tile numbers ¦ Los números de las casillas ¦ Die Nummern der Kästchen ¦ I numeri delle caselle ¦ Os números das casas ¦ Numery pól ¦ De nummers van de vakjes
-Couleur des cases sans événement ¦ Colour of tiles without events ¦ Color de las casillas sin evento ¦ Farbe der Kästchen ohne Ereignis ¦ Colore delle caselle senza eventi ¦ Cor das casas sem evento ¦ Kolor pól bez wydarzeń ¦ Kleur van vakjes zonder gebeurtenis
