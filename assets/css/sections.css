@@ -27,7 +27,7 @@
 .fsec-body[hidden] { display: none; }
 .fsec.is-loose .fsec-body { margin-top: 0; }
 /* Trait et titre (départ) : un petit titre en capitales posé sur un trait */
-.fsec-wrap.is-line .fsec-head, .fsec-wrap.is-tabs.is-all .fsec-head { border-bottom: 2px solid var(--ink); padding-bottom: 6px; }
+.fsec-wrap.is-line .fsec-head, .fsec-wrap.is-tabs.is-all .fsec-head { border-bottom: 2px solid var(--ink); padding-bottom: 8px; }
 /* Encadrée : un cadre autour de la section, le titre dans une étiquette sur le bord */
 .fsec-wrap.is-box > .fsec:not(.is-loose) { border: var(--line); padding: 22px 18px 18px; position: relative; box-shadow: var(--shadow-small); background: transparent; }
 .fsec-wrap.is-box .fsec-head { position: absolute; top: -15px; left: 14px; right: 14px; margin: 0; min-height: 0; pointer-events: none; }

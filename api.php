@@ -1243,6 +1243,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-topbar-buttons', // boutons en haut à droite : ordre et boutons cachés (app-apparence.js)
         'genealogie-audio-quick-design', // 🎧 ⚡ Son rapide : « Comme avant » ou le nouveau design (heritage-audio-quick.js)
         'genealogie-audio-fx-presets', // 🎧 réglages du son enregistrés (Son rapide et Studio son)
+        'genealogie-succ-onglets', // 🗂 Successions : ordre des onglets, montrés, onglets à moi, Liste | Fiches (heritage-successoral-onglets.js)
     ];
 }
 

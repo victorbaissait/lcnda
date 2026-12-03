@@ -35,7 +35,7 @@
 @media (max-width: 700px) { .h-village-flow > * { grid-column:span 12 !important; } }
 
 /* ── la fenêtre « Organiser la fiche » ── */
-.vl-dialog .h-dialog-body { display:flex; flex-direction:column; gap:12px; padding:4px 2px; }
+.vl-dialog .h-dialog-body { display:flex; flex-direction:column; gap:12px; padding:4px 20px 8px; }
 .vl-dialog .vl-help { margin:0; }
 .vl-tools { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; }
 .vl-search { flex:1 1 220px; min-width:0; max-width:360px; }

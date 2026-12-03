@@ -121,12 +121,16 @@ function sa_check_dir(array $s, bool $create): array
     return ['ok' => true, 'custom' => true, 'dir' => $dir];
 }
 
-/** Signature de la base (taille et date du fichier et du journal) : rien n'a changé = pas de nouvelle copie automatique. */
+/** Signature de la base (taille et date du fichier et du journal) : rien n'a changé = pas de nouvelle copie automatique.
+ *  La date d'un fichier est à la seconde : une modification qui ne change pas la taille, dans la même seconde que la copie d'avant,
+ *  passerait inaperçue. On y ajoute donc le compteur de modifications de SQLite (en-tête, octets 24-27, monté à chaque écriture validée)
+ *  et l'en-tête du journal WAL (ses « sels » changent quand il repart du début). */
 function sa_sig(string $db): string
 {
     clearstatcache();
+    $head = static function (string $f, int $off, int $len): string { $h = @fopen($f, 'rb'); if (!$h) { return ''; } fseek($h, $off); $b = (string) fread($h, $len); fclose($h); return bin2hex($b); };
     $p = [];
-    foreach (['', '-wal'] as $x) { $p[] = is_file($db . $x) ? ((int) @filesize($db . $x) . ':' . (int) @filemtime($db . $x)) : '-'; }
+    foreach (['' => [24, 4], '-wal' => [0, 32]] as $x => [$off, $len]) { $p[] = is_file($db . $x) ? ((int) @filesize($db . $x) . ':' . (int) @filemtime($db . $x) . ':' . $head($db . $x, $off, $len)) : '-'; }
     return implode('|', $p);
 }
 

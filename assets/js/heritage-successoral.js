@@ -77,13 +77,15 @@
     ext.listShown = k => (k === LIST ? !hidden() : prevShown ? prevShown(k) : true);
 
     const VIEWS0 = [['cases', 'Dossiers'], ['heirs', 'Héritiers à contacter'], ['mail', 'Courriers']]; // le sélecteur en haut de la liste (retenu : « lcnda-succ-view »)
-    const viewsOf = () => (P2().views ? P2().views(VIEWS0) : VIEWS0); // + 📈 Activité
+    const ON = () => ext.succOnglets || {}; // 🗂 Organiser les onglets, onglets à moi, Liste | Fiches (heritage-successoral-onglets.js)
+    const viewsOf = () => { const V = P2().views ? P2().views(VIEWS0) : VIEWS0; return ON().views ? ON().views(V) : V; }; // + 📈 Activité ; dans l'ordre choisi, les onglets à moi
+    const allViewsOf = () => (P2().views ? P2().views(VIEWS0) : VIEWS0);
     let cur = {id: 0, data: null, R: null, tab: store.get('genealogie-succ-tab', 'dossier'), where: 'list', pieceView: 'heir', view: store.get('genealogie-succ-view', 'cases')};
     const ws = () => document.getElementById('workspace');
     const sameTurn = token => token === undefined || !A().state || token === A().state.workspaceToken;
     /** ouvrir un dossier (0 = la liste), dans l'onglet ⚖️ Successions s'il est montré, sinon dans Listes */
     function openCase(id = 0, tab = '') {
-        cur.id = Number(id) || 0; cur.data = null; cur.R = null; if (tab) cur.tab = tab;
+        cur.id = Number(id) || 0; cur.data = null; cur.R = null; if (tab) cur.tab = cur.force = tab; else if (cur.id && ON().caseDef?.()) cur.tab = ON().caseDef(); // ★ l'onglet du départ choisi (🗂 Organiser les onglets)
         OUT().forget?.(cur.id); // 📊 l'actif net tapé est effacé quand on quitte le dossier
         const st = A().state, nav = document.querySelector('.main-nav .nav-item[data-module="successoral"]:not([data-board])');
         if (st.module === 'successoral' || (nav && nav.style.display !== 'none' && st.module !== 'listes')) { if (st.module === 'successoral') render(); else A().setModule('successoral'); return; }
@@ -93,6 +95,7 @@
     ext.successoral = {render: token => { cur.where = 'tab'; return render(token); }, openCase, openFor, lawDialog: D => lawDialog(D), compute: computeCase, S: () => S(),
         // pour heritage-successoral-dossiers.js : le dossier ouvert, ＋ Ouvrir un dossier, l'arbre et le tableau du notaire (archive en fichier)
         newCase: (pid = 0) => caseDialog(null, pid), current: () => cur.data, currentR: () => cur.R, reload: () => reload(),
+        setView: k => { cur.view = k; cur.id = 0; store.set('genealogie-succ-view', k); openCase(0); }, refresh: () => { if (ws()?.querySelector('.succ-page')) render(); }, // 🗂 un onglet à moi
         forget: () => { cur.data = null; cur.R = null; }, // un réglage a changé (fiches confidentielles) : relire le dossier à la prochaine ouverture
         treeSvg: (D, R) => treeSvg(D, R, {print: true}), notaryHtml: (D, R, addresses = false) => notaryHtml(D, R, piecesOf(D, R), {addresses})};
 
@@ -101,25 +104,29 @@
         if (hidden()) { w.innerHTML = `<section class="page">${UI().notice('info', i18n('Les dossiers de succession ne se montrent pas en mode consultation ni en mode simple.'))}<p>${LAW_BTN()}</p></section>`; return; } // ⚖️ la recherche reste : ce n'est qu'un lien
         if (cur.id) return renderCase(w, token);
         const where = cur.where === 'tab' ? i18n('Successions') : i18n('Listes · Recherche et organisation');
+        if (!cur.started && ON().def) { cur.started = true; const d0 = ON().def?.(); if (d0) cur.view = d0; } // ★ l'onglet ouvert au départ
         const VIEWS = viewsOf();
-        if (!VIEWS.some(v => v[0] === cur.view)) cur.view = 'cases';
+        if (!VIEWS.some(v => v[0] === cur.view)) cur.view = (VIEWS.find(v => v[0] === 'cases') || VIEWS[0])[0];
+        const own = ON().custom?.(cur.view) || null, base = own ? own.base : cur.view, vctx = ON().ctx?.(own) || {}; // 🗂 un onglet à moi : une liste, avec ses filtres à lui
         w.innerHTML = `<section class="page succ-page">${UI().pageHeader({title: i18n('Dossiers de succession'), icon: '⚖️', where,
             help: i18n('Retrouver les héritiers d’une personne décédée, pour un notaire : un dossier par défunt. À ne pas confondre avec « 🏠 Héritages et successions » (les actes anciens des ancêtres).'),
-            actions: [LAW_BTN(), ...(ext.succDroit?.wizard ? [`<button type="button" class="button secondary" data-succ-wizard title="${esc(i18n('Le dossier en 4 étapes : le défunt, la famille trouvée, les doutes, les héritiers'))}">🧭 ${esc(i18n('Pas à pas'))}</button>`] : []), `<button type="button" class="button" data-succ-new>${esc(i18n('＋ Ouvrir un dossier'))}</button>`], more: [...(ext.succDossiers?.boardMore?.() || []), ...(P2().boardMore?.() || []), ...(ext.complEtudes?.boardMore?.() || []), `<button type="button" data-succ-b8all>📜 ${esc(i18n('Qui a vu quoi'))}</button>`]})}
+            actions: [LAW_BTN(), ...(ext.succDroit?.wizard ? [`<button type="button" class="button secondary" data-succ-wizard title="${esc(i18n('Le dossier en 4 étapes : le défunt, la famille trouvée, les doutes, les héritiers'))}">🧭 ${esc(i18n('Pas à pas'))}</button>`] : []), `<button type="button" class="button" data-succ-new>${esc(i18n('＋ Ouvrir un dossier'))}</button>`], more: [...(ext.succDossiers?.boardMore?.() || []), ...(P2().boardMore?.() || []), ...(ext.complEtudes?.boardMore?.() || []), `<button type="button" data-succ-b8all>📜 ${esc(i18n('Qui a vu quoi'))}</button>`, `<button type="button" data-succ-org="page">🗂 ${esc(i18n('Organiser les onglets…'))}</button>`]})}
             <div class="segmented succ-views" role="tablist" aria-label="${esc(i18n('Que montrer'))}">${VIEWS.map(([k, l]) => `<button type="button" role="tab" data-succ-view="${k}" class="${cur.view === k ? 'is-active' : ''}" aria-selected="${cur.view === k}">${esc(i18n(l))}</button>`).join('')}</div>
-            <div data-succ-body>${UI().spinner(i18n(cur.view === 'heirs' ? 'Lecture des héritiers…' : cur.view === 'mail' ? 'Lecture des courriers…' : 'Lecture des dossiers…'))}</div></section>`;
+            ${own && ON().banner ? ON().banner(own) : ''}
+            <div data-succ-body>${UI().spinner(i18n(base === 'heirs' ? 'Lecture des héritiers…' : base === 'mail' ? 'Lecture des courriers…' : 'Lecture des dossiers…'))}</div></section>`;
         const body = w.querySelector('[data-succ-body]');
-        if (cur.view === 'heirs') return heirsBoard(body, token);
-        if (cur.view === 'mail') return mailBoard(body, token);
-        if (!VIEWS0.some(v => v[0] === cur.view) && P2().view) return P2().view(cur.view, body, token); // 📈 Activité
-        if (ext.succDossiers?.board) return ext.succDossiers.board(body, token); // 4. le tableau de bord des dossiers (toutes les généalogies)
+        ON().kinds?.(body); // « Liste | Fiches » : l'ordre et « Montrer » choisis
+        if (base === 'heirs') return heirsBoard(body, token, vctx);
+        if (base === 'mail') return mailBoard(body, token, vctx);
+        if (!VIEWS0.some(v => v[0] === base) && P2().view) return P2().view(base, body, token); // 📈 Activité
+        if (ext.succDossiers?.board) return ext.succDossiers.board(body, token, vctx); // 4. le tableau de bord des dossiers (toutes les généalogies)
         let d; try { d = await get('list'); } catch (e) { body.innerHTML = UI().notice('error', e.message); return; }
         if (!sameTurn(token)) return;
         const rows = d.items || [];
         if (!rows.length) { body.innerHTML = A().emptyState({icon: '⚖️', text: i18n('Aucun dossier de succession pour l’instant'), hint: i18n('Choisis la personne décédée : l’app part des fiches de la base pour trouver ses héritiers, selon le Code civil d’aujourd’hui.'), action: {label: i18n('＋ Ouvrir un dossier'), attrs: 'data-succ-new'}}); return; }
-        const bar = UI().listBar({key: 'listes:successoral', search: {placeholder: i18n('Chercher… (ex. MAZAUD, 2026-014, ROUSSILHE)')}, view: {dflt: 'cards', what: 'fiches'},
+        const bar = UI().listBar({key: vctx.key || 'listes:successoral', search: {placeholder: i18n('Chercher… (ex. MAZAUD, 2026-014, ROUSSILHE)')}, view: {dflt: 'cards', what: 'fiches'},
             filters: [{id: 'state', label: i18n('État'), type: 'check', options: [...STATES, ['archive', 'Archivé']].map(([v, l]) => [v, i18n(l)])}],
-            sort: {options: [['recent', i18n('Les plus récents')], ['due', i18n('Prochaine échéance')], ['old', i18n('Les plus anciens')], ['az', i18n('A → Z')]], value: 'recent'}, onChange: st => draw(st)});
+            sort: {options: [['recent', i18n('Les plus récents')], ['due', i18n('Prochaine échéance')], ['old', i18n('Les plus anciens')], ['az', i18n('A → Z')]], value: 'recent'}, onChange: st => { vctx.onState?.(st); draw(st); }});
         body.innerHTML = '<div data-succ-items></div>'; body.prepend(bar);
         const M = UI().listMatch;
         function draw(st = bar.state) {
@@ -149,7 +156,7 @@
         if (cs.length) return {k: 'sent', text: i18n('Courrier envoyé le {d}', {d: fmtDate(cs[0].date_envoi)})};
         return {k: 'none', text: i18n('Aucun courrier')};
     }
-    async function heirsBoard(body, token) {
+    async function heirsBoard(body, token, vctx = {}) {
         let d; try { d = await get('list'); } catch (e) { body.innerHTML = UI().notice('error', e.message); return; }
         const open = (d.items || []).filter(r => !['clos', 'archive'].includes(r.state));
         const loaded = await Promise.all(open.map(r => get('get', {id: r.id}).catch(() => null)));
@@ -170,11 +177,11 @@
         }
         if (!rows.length) { body.innerHTML = A().emptyState({icon: '👥', text: i18n('Aucun héritier à contacter dans les dossiers en cours.'), hint: i18n('Les héritiers vivants (ou au statut inconnu) des dossiers ouverts viennent ici, avec leur adresse et l’état du contact.')}) + fullLink('living_contacts'); return; }
         const cases = [...new Map(rows.map(r => [r.caseId, r.number])).entries()];
-        const bar = UI().listBar({key: 'succ:heirs', search: {placeholder: i18n('Chercher… (nom, dossier, ville)')}, view: {dflt: 'list', what: 'fiches'},
+        const bar = UI().listBar({key: vctx.key || 'succ:heirs', search: {placeholder: i18n('Chercher… (nom, dossier, ville)')}, view: {dflt: 'list', what: 'fiches'},
             filters: [{id: 'case', label: i18n('Dossier'), type: 'select', options: [['', i18n('Tous les dossiers')], ...cases.map(([id, n]) => [String(id), i18n('Dossier {n}', {n})])]},
                 {id: 'state', label: i18n('État du contact'), type: 'check', options: CSTATE.map(([v, l]) => [v, i18n(l)])},
                 {id: 'reach', label: i18n('Introuvable ou silencieux'), type: 'check', options: Object.entries(CONTACT).map(([k, x]) => [k, `${x[0]} ${i18n(x[1])}`])}],
-            sort: {options: [['case', i18n('Par dossier')], ['todo', i18n('À contacter d’abord')], ['az', i18n('A → Z')]], value: 'case'}, onChange: st => draw(st)});
+            sort: {options: [['case', i18n('Par dossier')], ['todo', i18n('À contacter d’abord')], ['az', i18n('A → Z')]], value: 'case'}, onChange: st => { vctx.onState?.(st); draw(st); }});
         body.innerHTML = `<div data-succ-items></div><p class="succ-csv"><button type="button" class="button small secondary" data-succ-hcsv>${esc(i18n('⤓ Exporter en CSV'))}</button></p>${fullLink('living_contacts')}`; body.prepend(bar);
         const M = UI().listMatch;
         let shown = rows;
@@ -229,18 +236,18 @@
     const KIND = {contact: 'Premier contact', contrat: 'Contrat de révélation', relance: 'Relance', etranger: 'Héritier à l’étranger', acte: 'Demande d’acte'};
     const kindLabel = k => i18n(KIND[k] || 'Demande d’acte');
     let mailRows = [];
-    async function mailBoard(body, token) {
+    async function mailBoard(body, token, vctx = {}) {
         let d; try { d = await get('courriers'); } catch (e) { body.innerHTML = UI().notice('error', e.message); return; }
         if (!sameTurn(token) || !body.isConnected) return;
         mailRows = d.items || [];
         if (!mailRows.length) { body.innerHTML = A().emptyState({icon: '📮', text: i18n('Aucun courrier de succession pour l’instant.'), hint: i18n('Les courriers écrits depuis un dossier (✉️ Héritiers contactés, 📑 Pièces) viennent ici.')}) + fullLink('courriers'); return; }
         const cases = [...new Map(mailRows.map(r => [r.case_id, r.number])).entries()];
         const statuts = (A().courrierStatuts || [['envoye', 'Envoyé'], ['en_attente', 'En attente'], ['reponse_recue', 'Réponse reçue']]);
-        const bar = UI().listBar({key: 'succ:mail', search: {placeholder: i18n('Chercher… (destinataire, dossier)')},
+        const bar = UI().listBar({key: vctx.key || 'succ:mail', search: {placeholder: i18n('Chercher… (destinataire, dossier)')},
             filters: [{id: 'case', label: i18n('Dossier'), type: 'select', options: [['', i18n('Tous les dossiers')], ...cases.map(([id, n]) => [String(id), i18n('Dossier {n}', {n})])]},
                 {id: 'rep', label: i18n('Réponse'), type: 'check', options: ANSWER.map(([v, l]) => [v || 'nil', v ? i18n(l) : i18n('Pas encore')])},
                 {id: 'statut', label: i18n('État'), type: 'check', options: statuts.map(([v, l]) => [v, i18n(l)])}],
-            sort: {options: [['recent', i18n('Les plus récents')], ['old', i18n('Les plus anciens')], ['az', i18n('A → Z')]], value: 'recent'}, onChange: st => draw(st)});
+            sort: {options: [['recent', i18n('Les plus récents')], ['old', i18n('Les plus anciens')], ['az', i18n('A → Z')]], value: 'recent'}, onChange: st => { vctx.onState?.(st); draw(st); }});
         body.innerHTML = `<div class="succ-scroll"><table class="succ-table succ-mail"><thead><tr><th>${esc(i18n('Dossier'))}</th><th>${esc(i18n('Destinataire'))}</th><th>${esc(i18n('Sorte'))}</th><th>${esc(i18n('Date'))}</th><th>${esc(i18n('Réponse'))}</th><th>${esc(i18n('Signé le'))}</th><th></th></tr></thead><tbody data-succ-mrows></tbody></table></div><p class="ui-hint succ-swipe">${esc(i18n('↔ Faire glisser le tableau.'))}</p>${fullLink('courriers')}`;
         body.prepend(bar);
         const M = UI().listMatch;
@@ -353,8 +360,8 @@
             noteRecalc(cur.data, cur.R);
             if (cur.R && !cur.R.error) { try { ext.succDossiers?.afterCompute?.(cur.data, cur.R, piecesOf(cur.data, cur.R)); } catch (_) {} } // héritiers et intermédiaires rattachés, avancement gardé
         }
-        const D = cur.data, R = cur.R, TABS = tabsOf();
-        if (!TABS.some(t => t[0] === cur.tab)) cur.tab = 'dossier';
+        const D = cur.data, R = cur.R, TABS = ON().caseTabs ? ON().caseTabs(tabsOf(), cur.force) : tabsOf(); // 🗂 l'ordre et les onglets montrés (Organiser les onglets)
+        if (!TABS.some(t => t[0] === cur.tab)) cur.tab = (TABS.find(t => t[0] === 'dossier') || TABS[0])[0];
         const dead = D.graph.persons[D.deceased_id];
         const years = dead ? [dead.birth?.year, dead.death?.year].filter(Boolean).join('-') : '';
         const P_ = R && !R.error ? piecesOf(D, R) : null;
@@ -363,7 +370,7 @@
             help: [D.deceased ? `${esc(D.deceased)}${years ? ` (${esc(years)})` : ''}` : '', badge(stateLabel(D.state), stateKind(D.state))].filter(Boolean).join(' '),
             back: `<button type="button" class="button small secondary" data-succ-back>${esc(i18n('← Tous les dossiers'))}</button>`,
             actions: [`<span class="succ-chrono-slot" data-succ-chrono-slot>${OUT().chronoButton?.(D) || ''}</span>`, ...(P2().caseActions?.(D) || []), `<button type="button" class="button secondary" data-succ-loi="case" title="${esc(i18n('⚖️ Un doute sur la loi ?'))}">${esc(i18n('⚖️ Un doute ?'))}</button>`, ...(D.archived ? [] : [`<button type="button" class="button secondary" data-succ-edit="${D.id}">${esc(i18n('✎ Modifier'))}</button>`])],
-            more: [D.deceased_id ? `<button type="button" data-h-person="${D.deceased_id}">${esc(i18n('↗ Fiche du défunt'))}</button>` : '', `<button type="button" data-sp2-setlink="tabs_layout">🗂 ${esc(i18n('Disposition des onglets…'))}</button>`, D.state === 'clos' ? `<button type="button" data-succ-archive>${esc(i18n('🗄 Archiver le dossier clos'))}</button>` : '', ...(ext.succDossiers?.caseMore?.(D) || []), ...(P2().caseMore?.(D) || []), `<button type="button" class="danger" data-succ-del="${D.id}">${esc(i18n('🗑 Supprimer'))}</button>`]})}
+            more: [D.deceased_id ? `<button type="button" data-h-person="${D.deceased_id}">${esc(i18n('↗ Fiche du défunt'))}</button>` : '', `<button type="button" data-succ-org="case">🗂 ${esc(i18n('Organiser les onglets…'))}</button>`, `<button type="button" data-sp2-setlink="tabs_layout">🗂 ${esc(i18n('Disposition des onglets…'))}</button>`, D.state === 'clos' ? `<button type="button" data-succ-archive>${esc(i18n('🗄 Archiver le dossier clos'))}</button>` : '', ...(ext.succDossiers?.caseMore?.(D) || []), ...(P2().caseMore?.(D) || []), `<button type="button" class="danger" data-succ-del="${D.id}">${esc(i18n('🗑 Supprimer'))}</button>`]})}
             ${D.archived ? UI().notice('info', i18n('Dossier archivé : les adresses des vivants ont été retirées, le journal reste.')) : `<div class="succ-steps" role="group" aria-label="${esc(i18n('État du dossier'))}">${STATES.map(([k, l], i) => `<button type="button" class="succ-step${i < stIdx ? ' is-done' : ''}${i === stIdx ? ' is-on' : ''}" data-succ-state="${k}" aria-pressed="${i === stIdx}">${i < stIdx ? '✓ ' : ''}${esc(i18n(l))}</button>`).join('')}</div>`}
             ${tabNavHtml(TABS, tabCounts(D, R, P_))}</section>`;
         fitTabs(w);
@@ -387,7 +394,8 @@
     const famName = l => (l === '🔎 Recherche' ? i18n(l, {ctx: 'succ'}) : i18n(l));
     /** les familles, avec les onglets montrés (un onglet ajouté par un outil va dans la dernière) */
     const famsOf = TABS => { const known = new Set(FAMS.flatMap(f => f[2])), has = k => TABS.some(t => t[0] === k); const extra = TABS.map(t => t[0]).filter(k => !known.has(k));
-        return FAMS.map(([k, l, ks], i) => [k, l, [...ks, ...(i === FAMS.length - 1 ? extra : [])].filter(has)]).filter(f => f[2].length); };
+        const at = k => TABS.findIndex(t => t[0] === k); // dans une famille : l'ordre choisi (🗂 Organiser les onglets)
+        return FAMS.map(([k, l, ks], i) => [k, l, [...ks, ...(i === FAMS.length - 1 ? extra : [])].filter(has).sort((a, b) => at(a) - at(b))]).filter(f => f[2].length); };
     const tabLayout = () => { const v = P2().cfg?.().tabs_layout; return ['line', 'families', 'side'].includes(v) ? v : 'line'; };
     /** « 📁 Dossier » → ['📁', 'Dossier'] (après la traduction) */
     const splitIco = s => { const m = String(s).match(/^(\S+)\s+(.+)$/u); return m && !/[\p{L}\p{N}]/u.test(m[1]) ? [m[1], m[2]] : ['', String(s)]; };
@@ -440,7 +448,7 @@
         });
     }
     /** ouvrir un onglet (retenu ; en familles, la famille retient son dernier onglet) */
-    const goTab = k => { cur.tab = k; store.set('genealogie-succ-tab', k); const f = FAMS.find(x => x[2].includes(k)) || FAMS.at(-1); store.set('genealogie-succ-famtab', {...store.get('genealogie-succ-famtab', {}), [f[0]]: k}); render(); };
+    const goTab = k => { cur.tab = cur.force = k; store.set('genealogie-succ-tab', k); const f = FAMS.find(x => x[2].includes(k)) || FAMS.at(-1); store.set('genealogie-succ-famtab', {...store.get('genealogie-succ-famtab', {}), [f[0]]: k}); render(); };
     const openTabsSetting = () => { const b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.dataset.sp2Setlink = 'tabs_layout'; document.body.appendChild(b); b.click(); b.remove(); };
     /** 📁 Dossier, en bas : où en est le dossier, cliquable (au lieu des boutons des onglets une deuxième fois) */
     function recapHtml(D, R, P_) {
@@ -1042,6 +1050,7 @@
         const del = t.closest('[data-succ-del]'); if (del) { e.preventDefault(); return deleteCase(del.dataset.succDel); }
         if (t.closest('[data-succ-b8all]')) { e.preventDefault(); return ext.openAccessLog?.(); } // 📜 tous les dossiers (app-verrou.js)
         const lo = t.closest('[data-succ-loi]'); if (lo) { e.preventDefault(); return lawDialog(lo.dataset.succLoi === 'case' && cur.data?.id === cur.id ? cur.data : null); }
+        const org = t.closest('[data-succ-org]'); if (org) { e.preventDefault(); const isCase = org.dataset.succOrg === 'case' && cur.id; return ON().open?.(isCase ? 'case' : 'page', isCase ? tabsOf() : allViewsOf(), () => render()); } // 🗂 Organiser les onglets
         const vw = t.closest('[data-succ-view]'); if (vw) { e.preventDefault(); cur.view = vw.dataset.succView; store.set('genealogie-succ-view', cur.view); return render(); }
         const full = t.closest('[data-succ-full]'); if (full) { e.preventDefault(); t.closest('dialog')?.close?.(); A().state.listType = full.dataset.succFull === 'courriers' ? 'courriers' : 'living_contacts'; return A().setModule('listes'); }
         const hw = t.closest('[data-succ-hwrite]'); if (hw) { e.preventDefault(); const [cid, pid] = hw.dataset.succHwrite.split(':').map(Number); const c = board.cases.get(cid); if (!c) return; return letterDialog(c.D, c.R, c.D.courriers.some(x => x.person_id === pid && x.kind !== 'acte') ? 'relance' : 'contact', pid); }
@@ -1053,7 +1062,7 @@
         if (!cur.data || !t.closest('[data-succ-case], dialog')) return;
         const D = cur.data, R = cur.R;
         const tab = t.closest('[data-succ-tab]'); if (tab) { t.closest('dialog')?.close?.(); return goTab(tab.dataset.succTab); }
-        const fam = t.closest('[data-succ-fam]'); if (fam) { const f = famsOf(tabsOf()).find(x => x[0] === fam.dataset.succFam); if (!f) return; const last = store.get('genealogie-succ-famtab', {})[f[0]]; return goTab(f[2].includes(last) ? last : f[2][0]); }
+        const fam = t.closest('[data-succ-fam]'); if (fam) { const f = famsOf(ON().caseTabs ? ON().caseTabs(tabsOf(), cur.force) : tabsOf()).find(x => x[0] === fam.dataset.succFam); if (!f) return; const last = store.get('genealogie-succ-famtab', {})[f[0]]; return goTab(f[2].includes(last) ? last : f[2][0]); }
         if (t.closest('[data-succ-dlgo]')) { t.closest('[data-succ-case]')?.querySelector('.succ-deadlines')?.scrollIntoView({behavior: 'smooth', block: 'center'}); return; }
         const em = t.closest('[data-succ-eur-mode]'); if (em) { OUT().setEuroMode?.(em.dataset.succEurMode); return render(); }
         const fed = t.closest('[data-succ-fee-edit]'); if (fed) { const f = D.fees.find(x => x.id === Number(fed.dataset.succFeeEdit)); if (f) feeDialog(D, f.kind, f); return; }

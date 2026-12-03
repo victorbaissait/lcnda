@@ -650,13 +650,13 @@
         // 👥 qui est chargé de chaque dossier (heritage-successoral-audit.js) : filtre « Mes dossiers » et nom sur la ligne
         let asg = {items: [], names: [], me: ''}; try { asg = (await ext.succAudit?.assignments?.()) || asg; } catch (_) {}
         const whoOf = r => (r.here ? (asg.items.find(x => x.case_id === Number(r.id) && x.task === '')?.who || '') : '');
-        const bar = UI().listBar({key: 'succ:board', search: {placeholder: i18n('Chercher… (n°, défunt, notaire)')}, view: {dflt: 'list', what: 'dossiers'},
+        const bar = UI().listBar({key: ctx.key || 'succ:board', search: {placeholder: i18n('Chercher… (n°, défunt, notaire)')}, view: {dflt: 'list', what: 'dossiers'},
             filters: [{id: 'state', label: i18n('État'), type: 'check', options: [['late', i18n('Échéance passée')], ...['recherche', 'trouves', 'remis', 'clos', 'ouvert', 'archive'].map(k => [k, stateLabel(k)])]},
                 {id: 'base', label: i18n('Rangé dans'), type: 'select', options: [['', i18n('Toutes les généalogies')], ...bases.map(b => [b.id || '_main', b.name])]},
                 {id: 'notary', label: i18n('Notaire'), type: 'select', options: [['', i18n('Tous les notaires')], ...notaries.map(n => [n, n])]},
                 ...(asg.names.length || asg.me ? [{id: 'who', label: i18n('Chargé du dossier'), type: 'select', options: [['', i18n('Tout le monde')], ...(asg.me ? [['__me', i18n('👤 Mes dossiers ({name})', {name: asg.me})]] : []), ...asg.names.map(n => [n, n]), ['__none', i18n('Personne de chargé')]]}] : []),
                 ...(offices.length ? [{id: 'office', label: i18n('Étude de notaire'), type: 'select', options: [['', i18n('Toutes les études')], ...offices.map(o => [String(o.id), o.name])]}] : [])], // 🏛 heritage-complements.js
-            sort: {options: [['due', i18n('Prochaine échéance (retards d’abord)')], ['low', i18n('Avancement le plus bas')], ['recent', i18n('Les plus récents')], ['num', i18n('N° de dossier')]], value: 'due'}, onChange: st => draw(st)});
+            sort: {options: [['due', i18n('Prochaine échéance (retards d’abord)')], ['low', i18n('Avancement le plus bas')], ['recent', i18n('Les plus récents')], ['num', i18n('N° de dossier')]], value: 'due'}, onChange: st => { ctx.onState?.(st); draw(st); }}); // 🗂 ctx : un onglet à moi, ses filtres à lui (heritage-successoral-onglets.js)
         body.innerHTML = `${lockNote}${bad.length ? UI().notice('warn', i18n('⚠️ illisible : {names}', {names: bad.map(b => b.name).join(', ')})) : ''}<div data-succ-bitems></div><div class="succ-bsel" data-succ-bsel hidden></div>`;
         body.prepend(bar);
         const M = UI().listMatch;

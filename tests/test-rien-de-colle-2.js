@@ -100,6 +100,8 @@ function detect2(opts) {
                 if (!n.matches('button, a.button') || !visible(n)) continue;
                 const q = n.getBoundingClientRect(); if (q.width < 4) continue;
                 const sameRow = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 4, sameCol = Math.min(r.right, q.right) - Math.max(r.left, q.left) > 4;
+                // des rangées de liste l'une sous l'autre, séparées par un trait (thèmes du récap) : voulu
+                if (!sameRow && sameCol && [[b, 'Bottom'], [n, 'Top']].some(([x, K]) => { const st = getComputedStyle(x); return parseFloat(st[`border${K}Width`]) >= 1 && st[`border${K}Style`] !== 'none'; })) break;
                 const g = sameRow ? Math.max(q.left - r.right, r.left - q.right) : sameCol ? Math.max(q.top - r.bottom, r.top - q.bottom) : 99;
                 if (g < BTN - 0.01 && g > -3) add('btn|' + pathOf(b) + '|' + describe(n), {type: 'boutons', kind: 'boutons', label: `${(b.textContent || b.getAttribute('aria-label') || '').trim().slice(0, 20)} | ${(n.textContent || n.getAttribute('aria-label') || '').trim().slice(0, 20)}`, item: describe(b), box: pathOf(p), bad: `${Math.round(g * 10) / 10}px`});
                 break;
@@ -177,7 +179,7 @@ if (require.main === module) (async () => {
             }
             // des fenêtres au corps « .modal-body » tout simple (la marge vient de la règle commune de app.css)
             const dlgs = [
-                ['📋 Fiche familiale', I => window.LCNDA_APP.openFamilySheetDialog(I.jean), 'dialog.pa-family-sheet[open] .pa-fs-family, dialog.pa-family-sheet[open] .error-text'],
+                ['📋 Fiche familiale', I => window.LCNDA_APP.openFamilySheetDialog(I.pierre), 'dialog.pa-family-sheet[open] .pa-fs-family, dialog.pa-family-sheet[open] .error-text'],
                 ['🧭 Ton lien', async I => window.LCNDA_APP.openKinPathDialog((await window.LCNDA_APP.api('person', {id: I.louis})).person), 'dialog.pa-kin-dialog[open] [data-pa-body] > :not(.loading-state)'],
                 ['⚙️ Réglages de l’onglet Diagrammes', () => window.LCNDA_EXT.diagrammesOnglet.openSettings(), 'dialog.dgo-settings[open] .dgo-setrow'],
             ];

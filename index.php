@@ -84,7 +84,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/graphs.css?v=1">
     <link rel="stylesheet" href="assets/css/apparence.css?v=10">
     <link rel="stylesheet" href="assets/css/aide-haut.css?v=3">
-    <link rel="stylesheet" href="assets/css/sections.css?v=5">
+    <link rel="stylesheet" href="assets/css/sections.css?v=6">
     <link rel="stylesheet" href="assets/css/transcribe.css?v=30">
     <link rel="stylesheet" href="assets/css/atelier-idees.css?v=4">
     <link rel="stylesheet" href="assets/css/atelier-plus2.css?v=2">
@@ -208,7 +208,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/designs.css?v=15">
     <link rel="stylesheet" href="assets/css/a-trier.css?v=1">
     <link rel="stylesheet" href="assets/css/colonne-espacement.css?v=2">
-    <link rel="stylesheet" href="assets/css/fiche-village-organiser.css?v=1">
+    <link rel="stylesheet" href="assets/css/fiche-village-organiser.css?v=2">
     <script>/* 🎨 Designs au choix (app-designs.js) : le style choisi est posé avant le premier dessin, sans clignotement */
     (function(){try{var c=JSON.parse(localStorage.getItem('lcnda-designs-ui-v2')||'null');if(!c||typeof c!=='object'||!c.a)return;var r=document.documentElement,k;
     for(k in c.a)if(/^data-lc-[a-z]+$/.test(k)&&/^[a-z0-9-]{1,20}$/.test(String(c.a[k])))r.setAttribute(k,c.a[k]);
@@ -1626,14 +1626,15 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-successoral-core.js?v=7" defer></script>
 <script src="assets/js/heritage-successoral-outils-core.js?v=2" defer></script>
 <script src="assets/js/heritage-successoral-plus2-core.js?v=4" defer></script>
-<script src="assets/js/heritage-successoral.js?v=17" defer></script>
-<script src="assets/js/heritage-successoral-dossiers.js?v=13" defer></script>
+<script src="assets/js/heritage-successoral.js?v=18" defer></script>
+<script src="assets/js/heritage-successoral-dossiers.js?v=14" defer></script>
 <script src="assets/js/heritage-successoral-outils.js?v=3" defer></script>
 <script src="assets/js/heritage-successoral-plus2.js?v=7" defer></script>
 <script src="assets/js/heritage-successoral-plus2b.js?v=6" defer></script>
 <script src="assets/js/heritage-successoral-droit-core.js?v=2" defer></script>
 <script src="assets/js/heritage-successoral-droit.js?v=3" defer></script>
 <script src="assets/js/heritage-successoral-audit.js?v=1" defer></script>
+<script src="assets/js/heritage-successoral-onglets.js?v=1" defer></script><!-- 🗂 Successions : Organiser les onglets, onglets à moi -->
 <script src="assets/js/heritage-complements-core.js?v=3" defer></script>
 <script src="assets/js/heritage-complements.js?v=2" defer></script>
 <script src="assets/js/heritage-complements-2.js?v=5" defer></script>
