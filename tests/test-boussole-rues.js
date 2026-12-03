@@ -206,6 +206,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             if (process.env.BR_SHOTS) await p.screenshot({path: path.join(process.env.BR_SHOTS, 'village.png'), fullPage: false});
         });
         await t('Convertisseur d’autrefois : onglet « 🧭 Boussole » (Paris en 1814 : 23° à l’ouest), les autres onglets marchent', async () => {
+            await p.waitForLoadState('networkidle', {timeout: 60000}).catch(() => {}); // les blocs de la fiche d’avant ont fini leurs appels au serveur (4 « workers » : le lieu de l’onglet 🧭 attendait derrière)
             await p.evaluate(() => window.LCNDA_EXT.autrefois.open({tab: 'boussole'}));
             await p.waitForSelector('dialog[open] [data-af-tab="boussole"]', {timeout: 15000});
             await p.waitForSelector('dialog[open] [data-br-out] .br-big', {timeout: 15000});
