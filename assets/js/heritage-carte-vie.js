@@ -126,21 +126,31 @@
             const mp4 = ['video/mp4;codecs=avc1.42E01E', 'video/mp4'].some(m => MediaRecorder.isTypeSupported?.(m)), fmt = mp4 ? 'MP4' : 'WebM';
             const title = i18n('La vie de {name}', {name: data?.name || i18n('cette personne')});
             /** la vidéo (les personnes vivantes et les fiches confidentielles n'y sont jamais) → {blob, ext, frames} */
-            const make = async per => {
+            const make = async (per, encode = '') => {
                 const shared = await load(pid, {family, share: true});
                 if (shared.private) throw new Error('cette personne est vivante ou sa fiche est confidentielle : pas de vidéo à partager.');
                 const W = 1100, {spec} = await buildSpec(shared, W, 560), n = spec.rows.length;
                 if (!n) throw new Error('aucune étape avec un lieu.');
                 const frames = [...Array.from({length: n}, (_, i) => ({svg: DR().svg({...spec, o: {...spec.o, step: i}}, W + 32), ms: per})), {svg: DR().svg({...spec, o: {...spec.o, step: -1}}, W + 32), ms: per * 1.5}];
                 const go = document.querySelector('dialog.ui-export [data-ui-go]');
+                if (encode) { // 🎞 MP4 ou GIF : les mêmes images, encodées image par image (ext.animExport.encodeFrames)
+                    const ims = await Promise.all(frames.map(f => new Promise((ok, ko) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ko(new Error('image de la vidéo impossible')); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(f.svg); })));
+                    const ends = []; frames.reduce((a, f) => { ends.push(a + f.ms / 1000); return a + f.ms / 1000; }, 0); const total = ends[ends.length - 1];
+                    const k = Math.min(1, (encode === 'gif' ? 640 : 1280) / (ims[0].naturalWidth || 1132)), W = (ims[0].naturalWidth || 1132) * k, H = (ims[0].naturalHeight || 600) * k;
+                    const r = await ext.animExport.encodeFrames({W, H, fps: encode === 'gif' ? 8 : 25, total, format: encode, draw: async (g, t) => { const i = Math.max(0, ends.findIndex(e => t < e)); g.fillStyle = '#fff'; g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.drawImage(ims[i < 0 ? ims.length - 1 : i], 0, 0, g.canvas.width, g.canvas.height); }, onProgress: x => { if (go) go.textContent = `🔴 ${Math.round(x * 100)} %`; }});
+                    return {...r, frames: frames.length}; }
                 return {...await rec(frames, {per, maxW: 1280, onProgress: k => { if (go) go.textContent = `🔴 ${Math.round(k * 100)} %`; }}), frames: frames.length};
             };
-            await UI().openExportDialog({title: `🎬 ${title}`, defaultName: title, quality: false, saveCopy: !!(A().importMediaFile || window.LCNDA_PICKER?.importMediaFile), copyChecked: true,
+            await UI().openExportDialog({title: `🎬 ${title}`, defaultName: title, quality: false, value: 'video', saveCopy: !!(A().importMediaFile || window.LCNDA_PICKER?.importMediaFile), copyChecked: true,
                 // 📤 la vidéo vers un outil de l'app (Montage, Présentation, Mon site, Panier…) : la fenêtre d'export commune (app-fiche-exports.js)
                 content: {kind: 'video', title, get: async () => ({title, payload: {blob: lastVideo?.blob || (await make(Math.max(600, Math.min(6000, Number(cfg.videoPer) || 2000)))).blob}})},
                 info: 'Les étapes défilent l’une après l’autre, puis toute la vie. La vidéo se fait en temps réel : laisse la fenêtre ouverte. Les personnes vivantes et les fiches confidentielles n’y sont jamais.',
                 fields: [{id: 'per', label: 'Durée d’une étape', value: String(cfg.videoPer || 2000), options: [['1200', '1,2 s (rapide)'], ['2000', '2 s'], ['3000', '3 s (lent)']]}],
-                formats: [{id: 'video', label: i18n('🎬 Vidéo {file}', {file: fmt}), hint: i18n('les étapes animées'), ext: mp4 ? 'mp4' : 'webm', quality: false, goLabel: i18n('⤓ Exporter la vidéo en {file}', {file: fmt}), run: async o => {
+                formats: [...(ext.animExport?.encodeFrames ? ['mp4', 'gif'].filter(f => f !== 'mp4' || !mp4).map(f => ({id: f, label: f === 'gif' ? i18n('🎞 GIF animé') : '🎬 MP4', hint: f === 'gif' ? i18n('petit, tourne en boucle') : i18n('lu partout'), ext: f, quality: false, run: async o => {
+                    const per = Math.max(600, Math.min(6000, Number(o.fields?.per) || 2000)); lsSet({videoPer: per});
+                    const {blob} = await make(per, f); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = o.filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+                    if (o.saveCopy) { const imp = A().importMediaFile || window.LCNDA_PICKER?.importMediaFile; try { await imp(new File([blob], o.filename, {type: blob.type}), [f === 'gif' ? 'image' : 'video']); } catch (err) { A().toast(err.message, 'error'); } } }})) : []),
+                    {id: 'video', label: i18n('🎬 Vidéo {file}', {file: fmt}), hint: i18n('les étapes animées'), ext: mp4 ? 'mp4' : 'webm', quality: false, goLabel: i18n('⤓ Exporter la vidéo en {file}', {file: fmt}), run: async o => {
                     const per = Math.max(600, Math.min(6000, Number(o.fields?.per) || 2000)); lsSet({videoPer: per});
                     const {blob, ext: x, frames: nf} = await make(per);
                     const fname = o.filename ? o.filename.replace(/\.(mp4|webm)$/i, '') + '.' + x : `vie.${x}`;

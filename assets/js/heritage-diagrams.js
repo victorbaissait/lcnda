@@ -533,7 +533,7 @@
                 try { const tq = tbox ? O.read(tbox) : null; if (acrit && pane._critReady) await pane._critReady; spec = await kindOf().app.fill(clone(spec), key); delete spec.live;
                     if (acrit) { critFilterSpec(pane, spec, acrit); const cv = acrit.get(); if (cv.rules.some(r => ext.criteria.useful(r))) spec.crit = cv; else delete spec.crit; critAfter(pane, acrit); }
                     if (tq?.live) spec.live = {tree: key, label: kSel.selectedOptions[0]?.textContent || '', dg: O.dgParams(tq), tq: {...tq, live: true}, sum: tsum(tq)};
-                    appSum = tq ? tsum(tq) : '';
+                    appSum = tq ? tsum(tq) : acrit ? lastSum : ''; // « Seulement : … » ou « ne changent pas ce dessin-ci » (critAfter)
                     tab = 'data'; paint(); later(); toast('Données prises dans ton arbre.'); } catch (err) { toast(err.message, 'error'); } finally { b.disabled = false; } });
             // 📊 des chiffres de l'app (« Graphique ») : la source, puis les options communes (ce qu'on compte, groupe, période, regroupement, tri, N premiers, Autres, Inconnu, unité, Tenir à jour)
             const sel = pane.querySelector('[data-dg-src]'), shost = pane.querySelector('[data-dgo-stats]');

@@ -111,6 +111,7 @@ const WANT = [23, 24];
             const foreign = b.pids.filter(x => !WANT.includes(x));
             let cls, why = `${b.path} · ${b.sum.replace(/\s+/g, ' ').slice(0, 90)}`;
             if (!b.changed && !a.changed) cls = 'à remplir', why += ' · ' + (b.msg || 'rien pris');
+            else if (!b.changed && /Rien|Aucun|aucun|Pas d/.test(b.msg)) cls = 'applique', why += ' · personne ne répond ici (' + b.msg.slice(0, 60) + ')';
             else if (warned || b.path === 'arbre (sans critère)') cls = 'sans objet';
             else if (foreign.length) cls = 'BUG', why += ` · personnes en trop : ${foreign.join(',')}`;
             else if (claims && b.data === a.data && b.changed) cls = 'BUG', why += ' · données identiques avec et sans critères';

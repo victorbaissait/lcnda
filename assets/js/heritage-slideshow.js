@@ -712,6 +712,9 @@
             const n = curName(), here = t;
             const imgRun = type => async o => { const url = await slideImage(cur, type === 'png' ? 'image/png' : 'image/jpeg'), blob = await dataBlob(url); download(blob, o.filename); if (o.saveCopy) await toMedia(blob, o.filename, 'image', `${n} — diapositive ${cur + 1}`); drawAt(here); };
             const pagesRun = async () => { printShow(); };
+            const frameRun = f => async o => { await eng.prepare(); const total = eng.total(), k = Math.min(1, (f === 'gif' ? 640 : 1280) / canvas.width), W = canvas.width * k, H = canvas.height * k, go = document.querySelector('dialog.ui-export[open] [data-ui-go]');
+                const r = await ext.animExport.encodeFrames({W, H, fps: f === 'gif' ? 10 : 30, total, format: f, draw: async (g, tt) => { eng.frame(Math.min(tt, total)); g.drawImage(canvas, 0, 0, g.canvas.width, g.canvas.height); }, onProgress: x => { if (go) go.textContent = `⏺ ${Math.round(x * 100)} %`; }});
+                download(r.blob, o.filename); if (o.saveCopy) await toMedia(r.blob, o.filename, f === 'gif' ? 'image' : 'video', n, {duration: total}); drawAt(here); };
             await ui.openExportDialog({title: n, defaultName: n, quality: false, saveCopy: true, info: `${plural(show.slides.length, 'diapositive')} · ${fmt(eng.total())} · ${show.aspect}`,
                 // + WebP de cette diapositive, et 📤 le diaporama en vidéo vers un outil de l'app (Montage, Mon site, Panier…) : la fenêtre d'export commune (app-fiche-exports.js)
                 content: {kind: 'video', title: n, exclude: ['slideshow', 'keynote'], image: async mime => dataBlob(await slideImage(cur, mime)),
@@ -719,6 +722,8 @@
                 preview: () => canvas.toDataURL('image/jpeg', .8),
                 formats: [
                     {id: 'video', label: '🎬 Vidéo', hint: 'WebM, avec le son', ext: 'webm', run: async o => { const {blob, total} = await recordVideo(); download(blob, o.filename); const u = o.saveCopy ? await toMedia(blob, o.filename, 'video', n, {duration: total}) : null; drawAt(here); toast(o.saveCopy ? 'Vidéo téléchargée et rangée dans les Médias.' : 'Vidéo téléchargée.', '', sendOpts(u, n)); }},
+                    // 🎞 MP4 et GIF : le même rendu image par image (eng.frame), encodé par ext.animExport.encodeFrames (sans le son)
+                    ...(ext.animExport?.encodeFrames ? [{id: 'mp4', label: '🎬 MP4', hint: i18n('sans le son, lu partout'), ext: 'mp4', run: frameRun('mp4')}, {id: 'gif', label: i18n('🎞 GIF animé'), hint: i18n('sans son, petit, tourne en boucle'), ext: 'gif', run: frameRun('gif')}] : []),
                     {id: 'png', hint: 'cette diapositive', run: imgRun('png')},
                     {id: 'jpg', hint: 'cette diapositive', run: imgRun('jpg')},
                     {id: 'pdf', hint: 'une diapositive par page (« Enregistrer en PDF »)', ext: '', run: pagesRun},

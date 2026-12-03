@@ -301,6 +301,32 @@
         return {blob: new Blob([zip(files)], {type: 'application/zip'}), ext: 'zip'};
     }
 
-    ext.animExport = {capabilities, makeVideo, makeGif, makePngZip, srt, cues, mixAudio, webm, mp4, gif, zip, crc32, lzw};
+    /** 🎞 un rendu image par image d'un autre outil (Présentation, Diaporama, Carte de la vie) → MP4 (WebCodecs, sans le son) ou GIF animé.
+     *  encodeFrames({W, H, fps, total (s), draw: async (ctx2d, t) => …, format: 'mp4'|'gif', onProgress}) → {blob, ext} */
+    async function encodeFrames({W, H, fps = 30, total, draw, format = 'mp4', onProgress = null, loop = true}) {
+        W = Math.max(2, Math.round(W / 2) * 2); H = Math.max(2, Math.round(H / 2) * 2);
+        if (!(total > 0)) throw new Error(T('Rien à enregistrer.'));
+        const cv = makeCanvas(W, H), n = Math.max(1, Math.round(total * fps));
+        if (format === 'gif') {
+            const g = cv.getContext('2d', {willReadFrequently: true}), frames = [];
+            for (let i = 0; i < n; i++) { await draw(g, i / fps); frames.push(g.getImageData(0, 0, W, H).data.slice()); if (i % 3 === 0) onProgress?.(i / n * .8); }
+            onProgress?.(.9); return {blob: new Blob([gif({w: W, h: H, frames, delay: Math.round(100 / fps), loop})], {type: 'image/gif'}), ext: 'gif'};
+        }
+        const caps = await capabilities(W, H); if (!caps.webcodecs || !caps.avc) throw new Error(T('Ce navigateur ne sait pas fabriquer de MP4 ici : choisis la vidéo WebM.'));
+        const g = cv.getContext('2d'), frames = []; let err = null, avcC = null;
+        const enc = new root.VideoEncoder({output: (chunk, meta) => { const d = new Uint8Array(chunk.byteLength); chunk.copyTo(d); frames.push({data: d, ts: chunk.timestamp, key: chunk.type === 'key'}); if (meta?.decoderConfig?.description && !avcC) { const x = meta.decoderConfig.description; avcC = new Uint8Array(x.buffer ? x.buffer.slice(x.byteOffset || 0, (x.byteOffset || 0) + x.byteLength) : x); } }, error: e => { err = e; }});
+        enc.configure({codec: caps.avc, width: W, height: H, bitrate: Math.round(W * H * fps * .1), framerate: fps, avc: {format: 'avc'}});
+        for (let i = 0; i < n; i++) {
+            if (err) throw err;
+            await draw(g, i / fps);
+            const vf = new root.VideoFrame(cv, {timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps)}); enc.encode(vf, {keyFrame: i % (fps * 2) === 0}); vf.close();
+            while (enc.encodeQueueSize > 4) await new Promise(r => setTimeout(r, 2));
+            if (i % 5 === 0) onProgress?.(i / n * .95);
+        }
+        await enc.flush(); enc.close(); if (err) throw err;
+        return {blob: new Blob([mp4({w: W, h: H, fps, frames, avcC, audio: null})], {type: 'video/mp4'}), ext: 'mp4'};
+    }
+
+    ext.animExport = {capabilities, makeVideo, makeGif, makePngZip, srt, cues, mixAudio, webm, mp4, gif, zip, crc32, lzw, encodeFrames};
     if (typeof module === 'object' && module.exports) module.exports = ext.animExport;
 })();

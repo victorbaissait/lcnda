@@ -1672,8 +1672,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-atelier-plus3.js?v=3" defer></script><!-- 📜 Atelier, outils en plus (3) : plan, personnes et croquis, rayé / ajout / marge, mots douteux, dictée, relevé comparé, actes jumeaux (lib/atelier_plus3.php) -->
 <script src="assets/js/heritage-atelier-pages-noms-data.js?v=1" defer></script>
 <script src="assets/js/heritage-atelier-pages-noms.js?v=1" defer></script><!-- 📑 Répartir en pages, 👥 renommer / fusionner / séparer / ignorer les personnes repérées (lib/atelier_pages_noms_data.php) -->
-<script src="assets/js/heritage-slideshow.js?v=28" defer></script>
-<script src="assets/js/heritage-keynote.js?v=31" defer></script>
+<script src="assets/js/heritage-slideshow.js?v=29" defer></script>
+<script src="assets/js/heritage-keynote.js?v=32" defer></script>
 <script src="assets/js/heritage-tableur.js?v=17" defer></script>
 <script src="assets/js/heritage-tableur-cibles.js?v=5" defer></script>
 <script src="assets/js/heritage-tableur-base.js?v=3" defer></script>
@@ -1709,7 +1709,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-lieux-a-placer.js?v=3" defer></script><!-- 📍 Lieux à placer (Carte, tableau de bord, Listes → Lieux) -->
 <script src="assets/js/app-metiers-carte-core.js?v=1" defer></script><!-- 🧬 🗺 noyau commun (aussi pour Node) -->
 <script src="assets/js/heritage-metiers-arbre.js?v=2" defer></script><!-- 🧬 Arbre des métiers (Graphiques) -->
-<script src="assets/js/heritage-carte-vie.js?v=3" defer></script><!-- 🗺 Carte de la vie d’une personne -->
+<script src="assets/js/heritage-carte-vie.js?v=4" defer></script><!-- 🗺 Carte de la vie d’une personne -->
 <script src="assets/js/heritage-cartes-plus.js?v=7" defer></script>
 <script src="assets/js/heritage-fonds-carte.js?v=1" defer></script>
 <script src="assets/js/heritage-fonds-libres.js?v=3" defer></script>
@@ -1725,7 +1725,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-house-objets.js?v=1" defer></script>
 <script src="assets/js/heritage-frontieres.js?v=2" defer></script>
 <script src="assets/js/heritage-anim-render.js?v=6" defer></script>
-<script src="assets/js/heritage-anim-export.js?v=2" defer></script>
+<script src="assets/js/heritage-anim-export.js?v=3" defer></script>
 <script src="assets/js/heritage-anim-studio.js?v=10" defer></script>
 <script src="assets/js/heritage-envoyer.js?v=2" defer></script>
 <script src="assets/js/heritage-dna.js?v=29" defer></script>

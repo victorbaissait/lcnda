@@ -158,6 +158,19 @@ echo json_encode(['me' => $me]);`], {cwd: root, encoding: 'utf8', env});
             await p.waitForFunction(() => (window.__dl || []).some(n => /\.wav$/.test(n)), null, {timeout: 20000});
             await closeAll();
         });
+        await t('Présentation : 🎞 GIF animé et 🎬 MP4 (rendu image par image, ext.animExport.encodeFrames) ; le GIF est produit', async () => {
+            await p.evaluate(() => window.LCNDA_EXT.keynoteFromText('<h1>Les MAZAUD</h1><h2>Tulle</h2><p>Nés en 1850.</p>', 'Film MAZAUD'));
+            await p.waitForSelector('.kn-dlg[open]', {timeout: 20000}); await sleep(400);
+            await p.evaluate(() => document.querySelector('.kn-dlg[open] [data-kn-cmd="export"]').click()); await p.waitForSelector(X);
+            const f = await fmts(); assert.ok(f.includes('mp4') && f.includes('gif') && f.includes('video'), f.join());
+            const n = await p.evaluate(() => window.__blobs.length); await p.click(`${X} .ui-export-fmt[data-fmt="gif"]`); await p.click(`${X} [data-ui-go]`);
+            await p.waitForFunction(k => window.__blobs.slice(k).some(b => b.type === 'image/gif'), n, {timeout: 120000});
+            const g = await p.evaluate(async () => { const b = window.__blobs.filter(x => x.type === 'image/gif').at(-1); return {size: b.size, head: new TextDecoder().decode((await b.arrayBuffer()).slice(0, 6))}; });
+            assert.equal(g.head, 'GIF89a'); assert.ok(g.size > 500);
+            const mp4 = await p.evaluate(async () => { try { const r = await window.LCNDA_EXT.animExport.encodeFrames({W: 64, H: 48, fps: 10, total: .5, format: 'mp4', draw: async (gg, tt) => { gg.fillStyle = `hsl(${tt * 300},70%,50%)`; gg.fillRect(0, 0, 64, 48); }}); return {type: r.blob.type, size: r.blob.size}; } catch (e) { return {err: e.message}; } });
+            assert.ok(mp4.type === 'video/mp4' && mp4.size > 100 || /MP4/.test(mp4.err || ''), JSON.stringify(mp4)); // sans WebCodecs H.264 : un message clair
+            await closeAll();
+        });
         await t('Tableur : ses formats gardés (XLSX, ODS, CSV…) ; 📤 la feuille vers le Traitement de texte', async () => {
             await p.evaluate(() => window.LCNDA_EXT.openRowsInSheet({name: 'Recensement LACOMBE', rows: [['Année', 'Hommes'], ['1850', 12], ['1860', 15]]}));
             await p.waitForSelector('.xl-dlg[open]', {timeout: 20000}); await sleep(300);

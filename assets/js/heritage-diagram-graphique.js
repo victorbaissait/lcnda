@@ -323,7 +323,7 @@
     const genOf = sosa => Math.floor(Math.log2(sosa)) + 1;
     const numbers = (what, extra = {}) => api('diagram_numbers', {what, ...extra});
     const lifeRow = (p, role) => { const b = dateTxt(p.birth), alive = !p.death && p.living !== false && (yearOf(p.birth) || 0) > NOW - 105;
-        return b ? {name: p.name, roles: role, start: b, end: p.death ? dateTxt(p.death) : alive ? '' : b, note: !p.death && !alive ? i18n('décès inconnu') : ''} : null; };
+        return b ? {name: p.name, roles: role, start: b, end: p.death ? dateTxt(p.death) : alive ? '' : b, note: !p.death && !alive ? i18n('décès inconnu') : '', ...(Number(p.id) > 0 ? {pid: Number(p.id)} : {})} : null; }; // pid : la personne (« ＋ Ajouter un critère »)
     const GEN_COLORS = ['#4e79a7', '#f28e2b', '#59a14f', '#e15759', '#b07aa1', '#76b7b2', '#edc948', '#9c755f'];
     const genWord = g => g === 1 ? i18n('La personne de départ') : g === 2 ? i18n('Parents') : g === 3 ? i18n('Grands-parents') : g === 4 ? i18n('Arrière-grands-parents') : i18n('Génération {g}', {g: String(g)});
     async function sibs(mode) { need(startId(), 'Choisis d’abord une personne de départ.'); const r = await api('diagram_more', {what: 'siblings', person: startId(), mode}); need(r.people?.length, mode === 'children' ? 'Pas d’enfant connu pour la personne de départ.' : 'Pas de fratrie connue.'); return r; }

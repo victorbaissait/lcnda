@@ -1196,6 +1196,8 @@
                     {id: 'png', hint: i18n('cette diapositive'), run: o => exportPng(show, n, [cur], {...o, direct: true})},
                     {id: 'zip', label: i18n('🗂 Toutes en PNG'), hint: i18n('un fichier .zip'), ext: 'zip', run: o => exportPng(show, n, null, {...o, direct: true, saveCopy: false})},
                     {id: 'video', label: i18n('🎬 Vidéo'), hint: i18n('WebM, avec la musique'), ext: 'webm', run: o => exportVideo(show, n, status, {...o, direct: true, alive: () => dlg.isConnected})},
+                    ...(ext.animExport?.encodeFrames ? [{id: 'mp4', label: '🎬 MP4', hint: i18n('sans le son, lu partout'), ext: 'mp4', run: async o => download(await exportVideo(show, n, status, {...o, direct: true, encode: 'mp4'}), o.filename)},
+                        {id: 'gif', label: i18n('🎞 GIF animé'), hint: i18n('sans son, petit, tourne en boucle'), ext: 'gif', run: async o => download(await exportVideo(show, n, status, {...o, direct: true, encode: 'gif'}), o.filename)}] : []),
                     {id: 'pptx', label: i18n('📊 PowerPoint'), hint: i18n('.pptx : textes, images, formes, tableaux'), ext: 'pptx', copy: false, run: o => exportPptx(show, n, {...o, direct: true, status})},
                     {id: 'print', hint: i18n('aperçu, pages, notes'), run: async () => { exportPrint(show, n, false, cur); }},
                     {id: 'file', hint: i18n('pour la rouvrir ou la partager'), ext: 'json', run: async o => download(new Blob([JSON.stringify({type: 'lcnda-presentation', version: 1, name: n, show: forSave()}, null, 1)], {type: 'application/json'}), o.filename)},
@@ -1851,6 +1853,10 @@
                     else if (tr.type === 'black') { g.globalAlpha = a < .5 ? 1 - a * 2 : (a - .5) * 2; g.drawImage(a < .5 ? prev : nxt, 0, 0); g.globalAlpha = 1; }
                     else { g.drawImage(prev, 0, 0); g.globalAlpha = a; g.drawImage(nxt, 0, 0); g.globalAlpha = 1; } }
                 else g.drawImage(frames[i], 0, 0); return i; };
+            // 🎞 MP4 ou GIF : le même rendu image par image, encodé par ext.animExport.encodeFrames (sans le son), au lieu de l'enregistrement en temps réel
+            if (o.encode) { ac.close().catch(() => {}); const k = o.encode === 'gif' ? Math.min(1, 640 / cw) : 1;
+                const r = await ext.animExport.encodeFrames({W: cw * k, H: chh * k, fps: o.encode === 'gif' ? 10 : 30, total, format: o.encode, draw: async (gg, t) => { draw(Math.min(t, total - .01)); gg.drawImage(c, 0, 0, gg.canvas.width, gg.canvas.height); }, onProgress: x => status(`⏺ ${i18n('Vidéo : {n} %', {n: String(Math.round(x * 100))})}`)});
+                status(''); return r.blob; }
             draw(0); mr.start(500); mus?.play().catch(() => {});
             const t0 = performance.now();
             // la présentation fermée pendant l'enregistrement : on arrête là, sans téléchargement surprise plus tard
