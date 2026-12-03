@@ -124,6 +124,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         const ctx = await browser.newContext({viewport: {width: 1440, height: 900}});
         await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => { outside.push(r.request().url()); r.abort(); }); // pas d'Internet dans l'essai
         const p = await ctx.newPage();
+        await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
         p.on('pageerror', e => errs.push(e.message));
         await p.goto(base); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP?.defaultPersonBlocks, null, {timeout: 30000});
         if (!(await p.evaluate(() => !!window.LCNDA_EXT?.telechC))) { await p.addStyleTag({url: base + 'assets/css/telech-c.css'}); await p.addScriptTag({url: base + 'assets/js/heritage-telech-c.js'}); }

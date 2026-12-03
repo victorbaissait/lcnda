@@ -417,3 +417,139 @@ const out = {v: 1, about: 'Formes des tableaux LCNDA, chargées à l’ouverture
 fs.writeFileSync(OUT, JSON.stringify(out));
 const byCat = {}; rows.forEach(r => { byCat[r[2]] = (byCat[r[2]] || 0) + 1; });
 console.log('formes', rows.length, 'dont Phosphor', nPh, 'taille', fs.statSync(OUT).size); console.log(byCat);
+
+// ═══ 9. Tout le reste : toutes les icônes MDI 7.4.47 et Phosphor 2.1.1 (regular et fill), sans les marques ═══
+// Rangé à part (assets/data/shapes-more/) : un index léger (clé, nom, catégorie, mots) chargé pour chercher,
+// et les tracés en morceaux par catégorie, chargés quand on ouvre la catégorie ou qu'une forme trouvée s'affiche.
+// Usage : node scripts/shapes-lib/build.cjs <node_modules> assets/data/shapes-lib.json assets/data/shapes-more
+// (il faut aussi @mdi/svg@7.4.47 : ses méta-données, avec les tags « Brand / Logo », servent à écarter les marques).
+const MORE = process.argv[4];
+if (MORE) {
+    const {EXPR, MOTS} = require('./mots-fr.cjs');
+    const meta = require(path.join(NM, '@mdi/svg/meta.json'));
+    const camelMdi = s => 'mdi' + s.replace(/(^|-)([a-z0-9])/g, (_, __, c) => c.toUpperCase());
+    // les clés déjà là (tableaux : heritage-board-shapes.js ; bibliothèque : plus haut) ne bougent pas et ne sont pas refaites
+    const taken = new Set(keys);
+    { const w = {LCNDA_EXT: {}}; new Function('window', fs.readFileSync(path.join(here, '../../assets/js/heritage-board-shapes.js'), 'utf8'))(w); for (const rs of Object.values(w.LCNDA_EXT.boardShapesExtra)) for (const r of rs) taken.add(r[0]); }
+    // ── les marques et logos commerciaux : écartés ──
+    const BRAND_TAGS = ['Brand / Logo', 'Social Media'];
+    const BRAND_WORDS = ['logo', 'bluetooth', 'nfc', 'tesla', 'chademo', 'hdmi', 'file-word', 'file-excel', 'file-powerpoint', 'apple-keyboard', 'microsoft', 'xbox', 'nintendo', 'pac-man', 'pokeball',
+        'lego', 'hubspot', 'hololens', 'gopro', 'ipod', 'airplay', 'clippy', 'triforce', 'deathly-hallows', 'space-invaders', 'klingon', 'aurebesh', 'tengwar', 'piqad', 'finn-the-human', 'bug-droid',
+        'betamax', 'minidisc', 'toslink', 'firewire', 'powershell', 'raspberry-pi', 'google', 'android', 'facebook', 'twitter', 'youtube', 'windows-logo', 'linux'];
+    const hasSeq = (toks, w) => { const ws = w.split('-'); for (let i = 0; i + ws.length <= toks.length; i++) if (ws.every((x, j) => toks[i + j] === x)) return true; return false; };
+    const isBrandName = name => { const t = name.split('-'); return BRAND_WORDS.some(w => hasSeq(t, w)); };
+    const excluded = {brandTag: [], deprecated: [], brandName: [], phBrand: []};
+    // ── catégories ──
+    const MORE_CATS = [['ui', 'Interface et signes', '🧭'], ['science', 'Sciences et calcul', '🔬'], ['media', 'Son, image et vidéo', '🎬'], ['time', 'Dates et heures', '🕰️']];
+    const TAG_CAT = [['Alpha / Numeric', 'letters'], ['Emoji', 'emotions'], ['Religion', 'faith'], ['Animal', 'animals'], ['Food / Drink', 'food'], ['Clothing', 'clothes'], ['Weather', 'weather'],
+        ['People / Family', 'people'], ['Account / User', 'people'], ['Medical / Hospital', 'health'], ['Health / Beauty', 'health'], ['Currency', 'money'], ['Banking', 'money'], ['Shopping', 'money'],
+        ['Transportation + Flying', 'transport'], ['Transportation + Road', 'transport'], ['Transportation + Water', 'transport'], ['Transportation + Other', 'transport'], ['Automotive', 'transport'],
+        ['Agriculture', 'nature'], ['Nature', 'nature'], ['Gaming / RPG', 'leisure'], ['Sport', 'leisure'], ['Holiday', 'leisure'], ['Music', 'media'], ['Audio', 'media'], ['Video / Movie', 'media'],
+        ['Photography', 'media'], ['Math', 'science'], ['Science', 'science'], ['Date / Time', 'time'], ['Places', 'places'], ['Navigation', 'places'], ['Geographic Information System', 'places'],
+        ['Home Automation', 'house'], ['Hardware / Tools', 'jobs'], ['Drawing / Art', 'jobs'], ['Color', 'jobs'], ['Shape', 'geo'], ['Vector', 'geo'], ['Arrange', 'geo'], ['Arrow', 'arrows'],
+        ['Files / Folders', 'docs'], ['Text / Content / Format', 'docs'], ['Printer', 'docs'], ['Battery', 'tech'], ['Cellphone / Phone', 'tech'], ['Device / Tech', 'tech'], ['Developer / Languages', 'tech'],
+        ['Database', 'tech'], ['Cloud', 'tech'], ['Alert / Error', 'ui'], ['Settings', 'ui'], ['Edit / Modify', 'ui'], ['Lock', 'ui'], ['Notification', 'ui'], ['View', 'ui'], ['Form', 'ui'], ['Tooltip', 'ui']];
+    const TAG_FR = {'Alpha / Numeric': 'lettre chiffre', 'Emoji': 'émoji visage humeur', 'Religion': 'religion croyance', 'Animal': 'animal', 'Food / Drink': 'nourriture boisson repas', 'Clothing': 'vêtement',
+        'Weather': 'météo temps ciel', 'People / Family': 'personnes famille', 'Account / User': 'personne compte', 'Medical / Hospital': 'santé hôpital médecin', 'Health / Beauty': 'santé beauté',
+        'Currency': 'monnaie argent', 'Banking': 'banque argent', 'Shopping': 'courses achat magasin', 'Transportation + Flying': 'transport avion', 'Transportation + Road': 'transport route',
+        'Transportation + Water': 'transport bateau eau', 'Transportation + Other': 'transport', 'Automotive': 'voiture auto', 'Agriculture': 'agriculture ferme champ', 'Nature': 'nature',
+        'Gaming / RPG': 'jeu', 'Sport': 'sport', 'Holiday': 'fête vacances', 'Music': 'musique', 'Audio': 'son audio', 'Video / Movie': 'vidéo film', 'Photography': 'photo', 'Math': 'maths calcul',
+        'Science': 'science', 'Date / Time': 'date heure temps', 'Places': 'lieu', 'Navigation': 'navigation', 'Geographic Information System': 'carte géographie', 'Home Automation': 'maison domotique',
+        'Hardware / Tools': 'outil bricolage', 'Drawing / Art': 'dessin art', 'Color': 'couleur', 'Shape': 'forme géométrie', 'Vector': 'vecteur dessin', 'Arrange': 'disposer', 'Arrow': 'flèche',
+        'Files / Folders': 'fichier dossier', 'Text / Content / Format': 'texte écriture', 'Printer': 'imprimante', 'Battery': 'batterie pile', 'Cellphone / Phone': 'téléphone', 'Device / Tech': 'appareil',
+        'Developer / Languages': 'programmation code', 'Database': 'base de données', 'Cloud': 'nuage en ligne', 'Alert / Error': 'alerte erreur', 'Settings': 'réglages', 'Edit / Modify': 'modifier',
+        'Lock': 'cadenas sécurité', 'Notification': 'notification', 'View': 'vue affichage', 'Form': 'formulaire', 'Tooltip': 'infobulle'};
+    const ANIMALS = new Set('cat dog bird fish horse cow pig rabbit butterfly bee spider snake turtle paw elephant owl duck dolphin shark whale kangaroo penguin sheep squirrel unicorn deer dove fox bat cow ladybug jellyfish koala panda rodent ant bone kiwi'.split(' '));
+    const VEHICLES = new Set('car bus train airplane truck bicycle bike motorcycle boat sailboat taxi tram subway van jeep ambulance tractor scooter rocket helicopter ferry'.split(' '));
+    const FIRST = {account: 'people', human: 'people', face: 'people', arrow: 'arrows', chevron: 'arrows', file: 'docs', folder: 'docs', format: 'docs', text: 'docs', note: 'docs', book: 'docs', clipboard: 'docs',
+        archive: 'docs', battery: 'tech', cellphone: 'tech', phone: 'tech', monitor: 'tech', laptop: 'tech', keyboard: 'tech', mouse: 'tech', usb: 'tech', wifi: 'tech', network: 'tech', server: 'tech',
+        database: 'tech', cloud: 'tech', calendar: 'time', clock: 'time', timer: 'time', alarm: 'time', music: 'media', video: 'media', camera: 'media', movie: 'media', image: 'media', play: 'media',
+        volume: 'media', microphone: 'media', speaker: 'media', emoticon: 'emotions', alpha: 'letters', numeric: 'letters', math: 'science', flask: 'science', atom: 'science', star: 'stars', heart: 'symbols',
+        home: 'house', lightbulb: 'house', lamp: 'house', fridge: 'house', food: 'food', cash: 'money', currency: 'money', credit: 'money', bank: 'money', cart: 'money', store: 'money', map: 'places',
+        earth: 'places', flag: 'flags', weather: 'weather', church: 'faith', ...Object.fromEntries([...VEHICLES].map(v => [v, 'transport']))};
+    const PH_CAT = [['people', 'people'], ['weather', 'weather'], ['health & wellness', 'health'], ['finances', 'money'], ['commerce', 'money'], ['games', 'leisure'], ['media', 'media'], ['arrows', 'arrows'],
+        ['nature', 'nature'], ['maps & travel', 'places'], ['office', 'docs'], ['editor', 'docs'], ['design', 'geo'], ['technology & development', 'tech'], ['communications', 'ui'], ['system', 'ui'], ['objects', 'objects']];
+    const catOfWords = toks => { if (toks.some(t => ANIMALS.has(t))) return 'animals'; if (['emoticon', 'smiley', 'emoji'].some(w => toks.includes(w))) return 'emotions'; return null; };
+    // ── nom français : expressions, puis mots ; « outline » → (contour), « off » → (barré), « variant » → (variante) ──
+    const missing = new Map();
+    function frName(name) {
+        const t = name.split('-'), quals = [], words = [];
+        for (let i = 0; i < t.length;) {
+            if (t[i] === 'outline') { quals.push('contour'); i++; continue; }
+            if (t[i] === 'off') { quals.push('barré'); i++; continue; }
+            if (t[i] === 'variant') { quals.push('variante'); i++; continue; }
+            let hit = null;
+            for (let n = Math.min(5, t.length - i); n >= 2 && !hit; n--) { const k = t.slice(i, i + n).join('-'); if (EXPR[k]) hit = [EXPR[k], n]; }
+            if (hit) { words.push(hit[0]); i += hit[1]; continue; }
+            const w = t[i]; if (Object.hasOwn(MOTS, w)) { if (MOTS[w]) words.push(MOTS[w]); } else if (/^\d+$/.test(w)) words.push(w); else { words.push(w); missing.set(w, (missing.get(w) || 0) + 1); }
+            i++;
+        }
+        const ws = words.filter((w, i) => w !== words[i - 1]);
+        let s = ws.join(' ').trim() || name; s = s[0].toUpperCase() + s.slice(1);
+        return (quals.length ? `${s} (${[...new Set(quals)].join(', ')})` : s).slice(0, 80);
+    }
+    const frWords = list => list.flatMap(w => String(w).toLowerCase().split(/[^a-z0-9]+/)).filter(Boolean).map(w => MOTS[w]).filter(Boolean);
+    const tagsOf = (fr, en, nameToks) => { const seen = new Set(nameToks), out = []; for (const w of [...fr.join(' ').split(' '), ...en]) { const x = String(w).toLowerCase(); if (x && x.length > 1 && !seen.has(x)) { seen.add(x); out.push(x); } } let s = ''; for (const w of out) { if ((s + ' ' + w).length > 190) break; s = s ? s + ' ' + w : w; } return s; };
+    const more = []; // [clé, nom, catégorie, chemin, eo, mots, boîte]
+    const mkeys = new Set();
+    const addMore = (k, n, c, d, tags, box) => {
+        if (taken.has(k) || mkeys.has(k)) return false;
+        if (!/^[a-z0-9_]{1,60}$/.test(k)) throw new Error('clé bizarre ' + k);
+        if (!/^[MLHVCSQTAZmlhvcsqtazEe0-9.,\s+-]+$/.test(d)) throw new Error('chemin bizarre ' + k);
+        mkeys.add(k); more.push([k, n, c, d, 0, tags, box]); return true;
+    };
+    let nMdi = 0, nPhMore = 0;
+    for (const x of meta) {
+        const k = 'mdi_' + x.name.replace(/-/g, '_');
+        if (x.tags.some(t => BRAND_TAGS.includes(t))) { excluded.brandTag.push(x.name); continue; }
+        if (x.deprecated) { excluded.deprecated.push(x.name); continue; }
+        if (isBrandName(x.name)) { excluded.brandName.push(x.name); continue; }
+        if (taken.has(k)) continue;
+        const d = mdi[camelMdi(x.name)]; if (!d) throw new Error('mdi absent ' + x.name);
+        const toks = x.name.split('-');
+        const c = catOfWords(toks) || (TAG_CAT.find(([t]) => x.tags.includes(t)) || [])[1] || FIRST[toks[0]] || 'ui';
+        const aliasW = x.aliases.flatMap(a => a.split('-'));
+        const tags = tagsOf([...x.tags.map(t => TAG_FR[t] || ''), ...frWords(aliasW)], aliasW.filter(w => !/^\d+$/.test(w)), toks);
+        if (addMore(k, frName(x.name), c, d, tags, 24)) nMdi++;
+    }
+    const PHC = path.join(NM, '@phosphor-icons/core/dist/index.umd.js');
+    const phMeta = (() => { const mod = {exports: {}}; new Function('module', 'exports', 'define', fs.readFileSync(PHC, 'utf8'))(mod, mod.exports, undefined); return mod.exports.icons || mod.exports.default?.icons; })();
+    if (!Array.isArray(phMeta)) throw new Error('méta-données Phosphor illisibles');
+    for (const ic of phMeta) {
+        const name = ic.name;
+        if (name !== 'parallelogram' && (ic.categories.includes('brands') || isBrandName(name))) { excluded.phBrand.push(name); continue; }
+        const toks = name.split('-');
+        const c = catOfWords(toks) || (VEHICLES.has(toks[0]) ? 'transport' : null) || (PH_CAT.find(([t]) => ic.categories.includes(t)) || [])[1] || 'objects';
+        const enTags = ic.tags.filter(t => !/^\*/.test(t)).flatMap(t => t.split(/[\s-]+/));
+        const base = fr[name]?.n || frName(name);
+        const tags = tagsOf(frWords(enTags), enTags, toks);
+        for (const [w, file, suf] of [['regular', `${name}.svg`, ' (trait fin)'], ['fill', `${name}-fill.svg`, ' (plein)']]) {
+            const k = 'ph_' + name.replace(/-/g, '_') + (w === 'fill' ? '_fill' : '');
+            if (taken.has(k)) continue;
+            const svg = fs.readFileSync(path.join(PH, w, file), 'utf8');
+            const ds = [...svg.matchAll(/<path d="([^"]+)"/g)].map(m => m[1]);
+            if (!ds.length || /<(rect|circle|line|polyline|polygon|ellipse)\b/.test(svg)) throw new Error('svg inattendu ' + file);
+            if (addMore(k, (base + suf).slice(0, 80), c, ds.join(''), tags, 256)) nPhMore++;
+        }
+    }
+    // ── sortie : un index léger + les tracés en morceaux (une catégorie, coupée en parts de 450 Ko au plus) ──
+    fs.mkdirSync(MORE, {recursive: true});
+    for (const f of fs.readdirSync(MORE)) if (/^(index|c-[a-z0-9-]+)\.json$/.test(f)) fs.unlinkSync(path.join(MORE, f));
+    const byC = {}; for (const r of more) (byC[r[2]] ||= []).push(r);
+    const chunks = [], index = [];
+    for (const c of Object.keys(byC).sort()) {
+        let part = [], size = 0, n = 0;
+        const flush = () => { if (!part.length) return; const id = `c-${c}-${++n}`; fs.writeFileSync(path.join(MORE, id + '.json'), JSON.stringify({v: 1, d: Object.fromEntries(part.map(r => [r[0], r[3]]))})); chunks.push(id); for (const r of part) index.push([r[0], r[1], r[2], r[4], r[5], r[6], chunks.length - 1]); part = []; size = 0; };
+        for (const r of byC[c]) { if (size + r[3].length > 450000) flush(); part.push(r); size += r[3].length + r[0].length + 6; }
+        flush();
+    }
+    const ver = require('crypto').createHash('sha1').update(JSON.stringify(more)).digest('hex').slice(0, 10);
+    fs.writeFileSync(path.join(MORE, 'index.json'), JSON.stringify({v: 1, ver, about: 'Toutes les autres formes (Material Design Icons 7.4.47, Phosphor Icons 2.1.1), sans les marques. Index léger ; tracés dans c-*.json. Licences : ../shapes-lib-LICENCES.txt',
+        cats: MORE_CATS, chunks, shapes: index}));
+    const total = fs.readdirSync(MORE).reduce((a, f) => a + fs.statSync(path.join(MORE, f)).size, 0);
+    const bc = {}; more.forEach(r => { bc[r[2]] = (bc[r[2]] || 0) + 1; });
+    console.log('en plus', more.length, 'dont MDI', nMdi, 'Phosphor', nPhMore, 'morceaux', chunks.length, 'index', fs.statSync(path.join(MORE, 'index.json')).size, 'total', total); console.log(bc);
+    console.log('écartées : marques (tag)', excluded.brandTag.length, 'dépréciées', excluded.deprecated.length, 'marques (nom)', excluded.brandName.length, excluded.brandName.join(' '), '| Phosphor', excluded.phBrand.length);
+    if (missing.size) console.log('mots sans traduction', missing.size, [...missing].sort((a, b) => b[1] - a[1]).slice(0, 80).map(x => x.join(':')).join(' '));
+    fs.writeFileSync(path.join(here, 'exclues.txt'), `# Icônes écartées (marques et logos commerciaux), produit par build.cjs\n# MDI, tag « Brand / Logo » ou « Social Media » :\n${excluded.brandTag.join(' ')}\n# MDI, dépréciées (logos retirés par Pictogrammers) :\n${excluded.deprecated.join(' ')}\n# MDI, nom de marque :\n${excluded.brandName.join(' ')}\n# Phosphor, catégorie « brands » ou nom de marque :\n${excluded.phBrand.join(' ')}\n`);
+}
