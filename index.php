@@ -44,6 +44,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/heritage-diagram-donnees.css?v=1">
     <link rel="stylesheet" href="assets/css/heritage-diagram-ensembles.css?v=1"><!-- ⭐ Favoris et ensembles de la galerie des diagrammes -->
     <link rel="stylesheet" href="assets/css/onglets-organiser.css?v=1"><!-- 🗂 Organiser les onglets : au style de l’app -->
+    <link rel="stylesheet" href="assets/css/page-blocs.css?v=1"><!-- ⚙︎ Disposition des blocs d’une page (ui-page-blocs.js) -->
     <link rel="stylesheet" href="assets/css/layout.css?v=17">
     <link rel="stylesheet" href="assets/css/museum.css?v=1">
     <link rel="stylesheet" href="assets/css/tresors.css?v=16">
@@ -1284,7 +1285,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=11" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=658" defer></script>
+<script src="assets/js/app.js?v=659" defer></script>
 <script src="assets/js/app-media-limits.js?v=2" defer></script>
 <script src="assets/js/app-verrou.js?v=9" defer></script>
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
@@ -1310,7 +1311,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-ui.js?v=52" defer></script>
 <script src="assets/js/heritage-cadres.js?v=11" defer></script><!-- 🖌 cadres : trait, couleur, coins des blocs, widgets et sections -->
 <script src="assets/js/heritage-cadres-traits.js?v=2" defer></script><!-- ✏️ Mes traits : dessiner un trait de cadre à soi -->
-<script src="assets/js/heritage-cadres-pages.js?v=9" defer></script><!-- 🖼 Cadres… de chaque page, onglet et carte -->
+<script src="assets/js/heritage-cadres-pages.js?v=10" defer></script><!-- 🖼 Cadres… de chaque page, onglet et carte -->
 <script src="assets/js/app-tableur-engine.js?v=11" defer></script>
 <script src="assets/js/app-aide-lecture.js?v=5" defer></script>
 <!-- aide-langues : une langue = un fichier (assets/js/aide-langues/README-format.md) -->
@@ -1461,10 +1462,11 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-pets.js?v=37" defer></script>
 <script src="assets/js/heritage-board-shapes.js?v=2" defer></script>
 <script src="assets/js/heritage-board-kit.js?v=34" defer></script>
-<script src="assets/js/heritage-board-shapelib.js?v=3" defer></script>
+<script src="assets/js/heritage-board-shapelib.js?v=4" defer></script>
 <script src="assets/js/shape-picker.js?v=1" defer></script><!-- 📚 le sélecteur de formes commun (avatar, traits de cadre, fonds) -->
 <script src="assets/js/ui-objets.js?v=3" defer></script>
 <script src="assets/js/ui-onglets-organiser.js?v=1" defer></script><!-- 🗂 Organiser les onglets : la fenêtre commune (Successions, recueil) -->
+<script src="assets/js/ui-page-blocs.js?v=1" defer></script><!-- ⚙︎ Disposition des blocs d’une page : ordre, largeur, montrer, ⋯ et 🖼 cadre de chaque bloc -->
 <script src="assets/js/heritage-boards.js?v=64" defer></script>
 <script src="assets/js/heritage-board-tx.js?v=3" defer></script>
 <script src="assets/js/heritage-dnd.js?v=18" defer></script>
@@ -1632,13 +1634,13 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-successoral-core.js?v=7" defer></script>
 <script src="assets/js/heritage-successoral-outils-core.js?v=2" defer></script>
 <script src="assets/js/heritage-successoral-plus2-core.js?v=4" defer></script>
-<script src="assets/js/heritage-successoral.js?v=18" defer></script>
-<script src="assets/js/heritage-successoral-dossiers.js?v=14" defer></script>
+<script src="assets/js/heritage-successoral.js?v=19" defer></script>
+<script src="assets/js/heritage-successoral-dossiers.js?v=15" defer></script>
 <script src="assets/js/heritage-successoral-outils.js?v=3" defer></script>
 <script src="assets/js/heritage-successoral-plus2.js?v=7" defer></script>
 <script src="assets/js/heritage-successoral-plus2b.js?v=6" defer></script>
 <script src="assets/js/heritage-successoral-droit-core.js?v=2" defer></script>
-<script src="assets/js/heritage-successoral-droit.js?v=3" defer></script>
+<script src="assets/js/heritage-successoral-droit.js?v=4" defer></script>
 <script src="assets/js/heritage-successoral-audit.js?v=1" defer></script>
 <script src="assets/js/heritage-successoral-onglets.js?v=1" defer></script><!-- 🗂 Successions : Organiser les onglets, onglets à moi -->
 <script src="assets/js/heritage-complements-core.js?v=3" defer></script>

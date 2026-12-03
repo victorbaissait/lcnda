@@ -25,7 +25,7 @@
     const fmtN = n => (window.LCNDA_I18N?.fmtNumber ? window.LCNDA_I18N.fmtNumber(n) : Number(n).toLocaleString('fr-FR'));
     const esc = v => (A().escapeHtml ? A().escapeHtml(v ?? '') : String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'}[c])));
     const DATA_URL = 'assets/data/shapes-lib.json?v=1';
-    const MORE_DIR = 'assets/data/shapes-more/', MORE_URL = MORE_DIR + 'index.json?v=1';
+    const MORE_DIR = 'assets/data/shapes-more/', MORE_URL = MORE_DIR + 'index.json?v=2';
     // les nouvelles catégories (avant « Mes formes », qui reste la dernière)
     const NEW_CATS = [['letters', 'Lettres et chiffres', '🔤'], ['heraldry', 'Armoiries et héraldique', '🛡️'], ['frames', 'Cadres et bordures', '🖼️'], ['labels', 'Étiquettes', '🏷️'],
         ['emotions', 'Émotions', '😊'], ['flags', 'Drapeaux', '🚩'], ['tech', 'Écrans et appareils', '💻'], ['money', 'Argent et commerce', '💶'],
@@ -51,7 +51,8 @@
             if (cat && sh.c !== cat) return;
             const t = textOf(sh); let score = 0;
             // une ou deux lettres : un mot entier (« e ») ou un début de mot (« ma ») ; sinon n'importe où dans les mots
-            for (const w of words) { const vs = variants(w), hit = v => v.length === 1 ? t.includes(' ' + v + ' ') : v.length === 2 ? t.includes(' ' + v) : t.includes(v); if (!vs.some(hit)) return; const nm = nameOf(sh); score += vs.some(v => nm.includes(' ' + v + ' ')) ? 6 : vs.some(v => nm.includes(' ' + v)) ? 4 : vs.some(v => nm.includes(v)) ? 2 : 1; }
+            for (const w of words) { const vs = variants(w), hit = v => v.length === 1 ? t.includes(' ' + v + ' ') : v.length === 2 ? t.includes(' ' + v) : t.includes(v); if (!vs.some(hit)) return; const nm = nameOf(sh); score += vs.some(v => nm.includes(' ' + v + ' ')) ? 6 : vs.some(v => nm.includes(' ' + v)) ? 4 : vs.some(v => nm.includes(v)) ? 2 : 1;
+                if (w.length > 2) { const en = ' ' + enOf(sh.k) + ' '; if (vs.some(v => en.includes(' ' + v + ' '))) score += 5; } } // un mot anglais entier (« tree ») passe devant « entrée »
             if (one && (sh.n.includes(` ${one} `) || sh.n.endsWith(` ${one}`) || sh.n.includes(`(${one})`))) score += 20;
             if (fold(sh.n).startsWith(words[0])) score += 3;
             out.push([score, i, sh]);

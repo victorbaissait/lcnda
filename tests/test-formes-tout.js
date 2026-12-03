@@ -75,22 +75,23 @@ const fondWin = {}; global.window = fondWin; global.localStorage = ctx.localStor
     });
     await t('noms et mots en français (anglais seulement dans la clé) ; catégories des tags MDI et Phosphor', () => {
         const nm = k => K.SHAPE_MAP[k]?.n;
-        assert.equal(nm('mdi_trash_can'), 'Poubelle'); assert.equal(nm('mdi_trash_can_outline'), 'Poubelle (contour)');
-        assert.match(nm('mdi_bell_off'), /^Cloche \(barré\)$/); assert.match(nm('mdi_account_multiple_plus'), /^Personne/);
+        assert.equal(nm('mdi_trash_can_outline'), 'Poubelle (contour)'); assert.equal(nm('mdi_pine_tree_box'), 'Sapin carré');
+        assert.match(nm('mdi_bell_off'), /^Cloche \(barré\)$/); assert.match(nm('mdi_account_multiple_plus'), /personnes/i);
         const same = newRows.filter(r => r[1].replace(/ \((trait fin|plein|contour|barré|variante)(, [^)]*)?\)$/, '').toLowerCase() === r[0].replace(/^(mdi|ph)_/, '').replace(/_fill$/, '').replace(/_/g, ' '));
         assert.ok(same.length / newRows.length < 0.03, `${same.length} noms restés en anglais : ${same.slice(0, 20).map(r => r[1]).join(', ')}`);
         const cats = new Set(newRows.map(r => r[2])); assert.ok(cats.size >= 20, [...cats].join(' '));
-        assert.equal(K.SHAPE_MAP.mdi_food_apple?.c ?? 'food', 'food'); assert.equal(K.SHAPE_MAP.mdi_calendar_star?.c ?? 'time', 'time');
-        assert.equal(K.SHAPE_MAP.mdi_cow ? K.SHAPE_MAP.mdi_cow.c : 'animals', 'animals');
+        assert.equal(K.SHAPE_MAP.mdi_bowl_outline.c, 'food'); assert.equal(K.SHAPE_MAP.mdi_alarm_check.c, 'time');
+        assert.equal(K.SHAPE_MAP.mdi_cow_off.c, 'animals');
         for (const c of ['ui', 'science', 'media', 'time']) assert.ok(K.CATS.some(x => x[0] === c), 'catégorie ' + c);
     });
     await t('la recherche marche en français ET en anglais : « arbre » / « tree », « poubelle » / « trash », « sapin » / « pine »', () => {
         const ks = q => K.searchShapes(q).map(s => s.k);
         const fr = ks('arbre'), en = ks('tree');
-        for (const k of ['ph_tree', 'mdi_pine_tree']) { assert.ok(fr.includes(k), `arbre → ${k}`); assert.ok(en.includes(k), `tree → ${k}`); }
+        for (const k of ['ph_tree', 'mdi_tree', 'mdi_pine_tree_box']) { assert.ok(fr.includes(k), `arbre → ${k}`); assert.ok(en.includes(k), `tree → ${k}`); }
         assert.ok(fr.length > 15 && en.length > 15, `${fr.length} / ${en.length}`);
-        assert.ok(ks('poubelle').includes('mdi_trash_can') && ks('trash').includes('mdi_trash_can'));
-        assert.ok(ks('sapin').includes('mdi_pine_tree') && ks('pine').includes('mdi_pine_tree'));
+        assert.ok(en.slice(0, 10).every(k => /tree/.test(k) || K.SHAPE_MAP[k].tags.includes('tree') || /arbre/i.test(K.SHAPE_MAP[k].n)), 'les vrais arbres d’abord (pas « entrée ») : ' + en.slice(0, 10).join(' '));
+        assert.ok(ks('poubelle').includes('mdi_trash_can_outline') && ks('trash').includes('mdi_trash_can_outline'));
+        assert.ok(ks('sapin').includes('mdi_pine_tree_box') && ks('pine').includes('mdi_pine_tree_box'));
         assert.ok(ks('maison').length > 40 && ks('house').length > 40);
         assert.ok(K.searchShapes('calendrier', {cat: 'time'}).length > 50, 'dans une catégorie');
     });
@@ -101,12 +102,12 @@ const fondWin = {}; global.window = fondWin; global.localStorage = ctx.localStor
         for (const c of chunks) assert.ok(sz(`assets/data/shapes-more/${c}.json`) < 500000, c);
         const pend = all.filter(s => s.pending); assert.equal(pend.length, newRows.length, 'tracés pas encore chargés');
         fetched.length = 0;
-        await K.ensureShapes(['mdi_trash_can']);
+        await K.ensureShapes(['mdi_trash_can_outline']);
         assert.equal(fetched.length, 1, 'un seul morceau : ' + fetched.join(' ')); assert.match(fetched[0], /^assets\/data\/shapes-more\/c-[a-z]+-\d+\.json\?v=[a-f0-9]+$/);
-        assert.ok(PATH_OK.test(K.SHAPE_MAP.mdi_trash_can.d) && !K.SHAPE_MAP.mdi_trash_can.pending);
+        assert.ok(PATH_OK.test(K.SHAPE_MAP.mdi_trash_can_outline.d) && !K.SHAPE_MAP.mdi_trash_can_outline.pending);
         await K.ensureShapes(all); assert.equal(all.filter(s => s.pending).length, 0, 'tout chargé');
         assert.equal(all.filter(s => !s.d || !PATH_OK.test(s.d)).filter(s => !s.mask).length, 0, 'tracés sûrs');
-        assert.equal(K.shapeD100('mdi_trash_can').length > 10, true);
+        assert.equal(K.shapeD100('mdi_trash_can_outline').length > 10, true);
     });
     const php = (() => { try { const {findPhp, devBundledPhp} = require('../electron/php-server'); return findPhp([devBundledPhp()]); } catch (_) { return null; } })();
     /** le même SVG passé par les assainisseurs PHP (traits : cadre_trait_svg_clean, fonds : fonds_perso_clean_svg) */
@@ -120,7 +121,7 @@ const fondWin = {}; global.window = fondWin; global.localStorage = ctx.localStor
         for (const sh of pick) {
             const p = SP.placed(sh, {size: 19, cx: 36, cy: 12, rot: 90, fill: true, prec: 0.1}), c = SP.placed(sh, {size: 19, cx: 12, cy: 12, rot: 0, fill: false, sw: 1.5, prec: 0.2});
             if (!p || !c) { bigOne = bigOne || sh; continue; }
-            assert.match(p, /^<path transform="(matrix|translate)\([-\d. ]+\)" d="[MmLlHhVvCcZz\d. -]+" fill="currentColor"(?: fill-rule="evenodd")?\/>$/, sh.k);
+            assert.match(p, /^<path transform="(matrix|translate)\([-\d. ]+\)" d="[MmLlHhVvCcSsQqTtAaZz\d., -]+" fill="currentColor"(?: fill-rule="evenodd")?\/>$/, sh.k);
             const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72">${p}${c}</svg>`;
             traits.push(svg); fonds.push(svg);
         }
@@ -185,15 +186,16 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             const ms = await page.evaluate(async () => { const t0 = performance.now(); window.LCNDA_APPARENCE.openShapeEditor({}); await new Promise(r => requestAnimationFrame(() => r()));
                 const ok = !!document.querySelector('.lc-shp-editor[open] [data-sp-k]'); return ok ? performance.now() - t0 : -1; });
             assert.ok(ms >= 0 && ms < 1500, `ouverte en ${Math.round(ms)} ms`);
-            await page.waitForFunction(() => /^\s*[\d  .,]+ formes\s*$/.test(document.querySelector('.lc-shp-editor [data-sp-total]')?.textContent || '') && Number(document.querySelector('.lc-shp-editor [data-sp-total]').textContent.replace(/\D/g, '')) > 9000, null, {timeout: 20000});
+            await page.waitForFunction(() => { const x = document.querySelector('.lc-shp-editor [data-sp-total]')?.textContent || ''; return !/chargement/i.test(x) && Number(x.replace(/\D/g, '')) > 9000; }, null, {timeout: 20000});
             const tot = Number((await page.textContent('.lc-shp-editor [data-sp-total]')).replace(/\D/g, ''));
             assert.ok(tot > 9000, String(tot));
             assert.equal(await page.locator('.lc-shp-editor [data-sp-k]').count(), 120, 'une page de 120');
             assert.match(await page.textContent('.lc-shp-editor [data-sp-cat=""]'), /\d/);
             await page.click('.lc-shp-editor [data-sp-next]'); assert.equal(await page.locator('.lc-shp-editor [data-sp-k]').count(), 240, '« Afficher plus »');
-            await pickShape(page, '.lc-shp-editor', 'arbre', 'mdi_pine_tree');
+            await pickShape(page, '.lc-shp-editor', 'arbre', 'mdi_pine_tree_box');
             assert.match(await page.inputValue('.lc-shp-editor [data-f="name"]'), /Sapin/);
-            await page.fill('.lc-shp-editor [data-sp-q]', 'tree'); await page.waitForSelector('.lc-shp-editor [data-sp-k="mdi_pine_tree"]');
+            assert.equal(await page.locator('.lc-shp-editor [data-preview] .lc-shp-demo').count(), 1, 'aperçu de la forme');
+            await page.fill('.lc-shp-editor [data-sp-q]', 'tree'); await page.waitForSelector('.lc-shp-editor [data-sp-k="mdi_pine_tree_box"]');
             const lt = await page.evaluate(async () => { let m = 0; const o = new PerformanceObserver(l => l.getEntries().forEach(e => { m = Math.max(m, e.duration); })); try { o.observe({type: 'longtask'}); } catch (_) {}
                 const inp = document.querySelector('.lc-shp-editor [data-sp-q]'); inp.value = ''; inp.dispatchEvent(new Event('input')); await new Promise(r => setTimeout(r, 400)); o.disconnect(); return m; });
             assert.ok(lt < 400, `pas de long blocage en revenant à toutes les formes (${Math.round(lt)} ms)`);
@@ -240,11 +242,13 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             await page.click('.cadre-tr-dlg [data-tr-x]');
         });
         await t('trop détaillé pour 8 Ko : un message simple, rien d’enregistré', async () => {
-            const big = await page.evaluate(async () => { const K = window.LCNDA_EXT.boardKit; await K.loadMore(); await K.ensureShapes(K.SHAPES.filter(s => s.pending && s.c === 'ui'));
-                return K.SHAPES.filter(s => s.d && /^(mdi|ph)_/.test(s.k) && s.c === 'ui').sort((a, b) => b.d.length - a.d.length)[0]; });
+            // aucune icône MDI ni Phosphor ne dépasse 8 Ko une fois arrondie : une forme très détaillée est fabriquée pour l'essai
+            const big = await page.evaluate(async () => { const K = window.LCNDA_EXT.boardKit; await K.loadMore(); let d = 'M0 0';
+                for (let i = 0; i < 1400; i++) d += `L${(i * 7919 % 2400) / 100} ${(i * 104729 % 2400) / 100}`;
+                const sh = {k: 'zz_essai_detaille', n: 'Essai détaillé', fr: 'Essai détaillé', c: 'geo', d: d + 'Z', eo: false, tags: 'zzessai', s: 24}; K.SHAPES.push(sh); K.SHAPE_MAP[sh.k] = sh; return {k: sh.k, d: sh.d}; });
             await page.evaluate(() => window.LCNDA_EXT.cadresTraits.open({}));
             await page.click('.cadre-tr-dlg [data-tr-lib]');
-            await page.fill('.cadre-tr-dlg [data-sp-q]', big.k.replace(/^(mdi|ph)_/, '').replace(/_fill$/, '').replace(/_/g, ' '));
+            await page.fill('.cadre-tr-dlg [data-sp-q]', 'zzessai');
             await page.waitForSelector(`.cadre-tr-dlg [data-sp-k="${big.k}"]:not(.is-wait)`, {timeout: 15000}); await page.click(`.cadre-tr-dlg [data-sp-k="${big.k}"]`);
             await page.locator('.cadre-tr-dlg [data-trl-pct]').fill('100'); await page.locator('.cadre-tr-dlg [data-trl-pct]').dispatchEvent('input');
             const msg = await page.textContent('.cadre-tr-dlg [data-trl-msg]');

@@ -437,7 +437,7 @@ if (MORE) {
     const BRAND_TAGS = ['Brand / Logo', 'Social Media'];
     const BRAND_WORDS = ['logo', 'bluetooth', 'nfc', 'tesla', 'chademo', 'hdmi', 'file-word', 'file-excel', 'file-powerpoint', 'apple-keyboard', 'microsoft', 'xbox', 'nintendo', 'pac-man', 'pokeball',
         'lego', 'hubspot', 'hololens', 'gopro', 'ipod', 'airplay', 'clippy', 'triforce', 'deathly-hallows', 'space-invaders', 'klingon', 'aurebesh', 'tengwar', 'piqad', 'finn-the-human', 'bug-droid',
-        'betamax', 'minidisc', 'toslink', 'firewire', 'powershell', 'raspberry-pi', 'google', 'android', 'facebook', 'twitter', 'youtube', 'windows-logo', 'linux'];
+        'betamax', 'minidisc', 'toslink', 'firewire', 'powershell', 'raspberry-pi', 'death-star', 'google', 'android', 'facebook', 'twitter', 'youtube', 'windows-logo', 'linux'];
     const hasSeq = (toks, w) => { const ws = w.split('-'); for (let i = 0; i + ws.length <= toks.length; i++) if (ws.every((x, j) => toks[i + j] === x)) return true; return false; };
     const isBrandName = name => { const t = name.split('-'); return BRAND_WORDS.some(w => hasSeq(t, w)); };
     const excluded = {brandTag: [], deprecated: [], brandName: [], phBrand: []};
@@ -511,7 +511,7 @@ if (MORE) {
         const toks = x.name.split('-');
         const c = catOfWords(toks) || (TAG_CAT.find(([t]) => x.tags.includes(t)) || [])[1] || FIRST[toks[0]] || 'ui';
         const aliasW = x.aliases.flatMap(a => a.split('-'));
-        const tags = tagsOf([...x.tags.map(t => TAG_FR[t] || ''), ...frWords(aliasW)], aliasW.filter(w => !/^\d+$/.test(w)), toks);
+        const tags = tagsOf([...frWords(toks), ...x.tags.map(t => TAG_FR[t] || ''), ...frWords(aliasW)], aliasW.filter(w => !/^\d+$/.test(w)), toks);
         if (addMore(k, frName(x.name), c, d, tags, 24)) nMdi++;
     }
     const PHC = path.join(NM, '@phosphor-icons/core/dist/index.umd.js');
@@ -524,7 +524,7 @@ if (MORE) {
         const c = catOfWords(toks) || (VEHICLES.has(toks[0]) ? 'transport' : null) || (PH_CAT.find(([t]) => ic.categories.includes(t)) || [])[1] || 'objects';
         const enTags = ic.tags.filter(t => !/^\*/.test(t)).flatMap(t => t.split(/[\s-]+/));
         const base = fr[name]?.n || arrowName(name) || frName(name);
-        const tags = tagsOf(frWords(enTags), enTags, toks);
+        const tags = tagsOf([...frWords(toks), ...frWords(enTags)], enTags, toks);
         for (const [w, file, suf] of [['regular', `${name}.svg`, ' (trait fin)'], ['fill', `${name}-fill.svg`, ' (plein)']]) {
             const k = 'ph_' + name.replace(/-/g, '_') + (w === 'fill' ? '_fill' : '');
             if (taken.has(k)) continue;

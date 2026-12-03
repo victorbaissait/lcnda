@@ -1,9 +1,14 @@
-Formes des tableaux — assets/data/shapes-lib.json
-======================================================
-Ce fichier de formes réunit des tracés venant de trois sources libres, plus des formes dessinées pour LCNDA.
+Formes des tableaux — assets/data/shapes-lib.json et assets/data/shapes-more/ (index.json + morceaux c-….json)
+=============================================================================================================
+Ces fichiers de formes réunissent des tracés venant de trois sources libres, plus des formes dessinées pour LCNDA.
+shapes-more/ contient tout le reste des catalogues Material Design Icons 7.4.47 (contours « outline » compris) et
+Phosphor Icons 2.1.1 (styles regular et fill), chargé à la demande. Produits par scripts/shapes-lib/build.cjs à partir
+des paquets npm officiels (@mdi/js@7.4.47, @mdi/svg@7.4.47, @phosphor-icons/core@2.1.1), sans rien récupérer d'un site.
+Les noms et mots-clés français sont traduits par LCNDA (scripts/shapes-lib/mots-fr.cjs) ; les tracés ne sont pas modifiés
+autrement que par la mise à l'échelle et l'arrondi des nombres.
 Les pictogrammes gardent leur licence d'origine, reproduite ci-dessous.
 
-1. Phosphor Icons 2.1.1 (clés « ph_… ») — https://phosphoricons.com — licence MIT
+1. Phosphor Icons 2.1.1 (clés « ph_… », regular et « …_fill ») — https://phosphoricons.com — licence MIT
 ------------------------------------------------------------------------------------
 MIT License
 
@@ -27,9 +32,32 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-2. Material Design Icons 7.4.47, Pictogrammers (clés « mdi_alpha_… », « mdi_numeric_… ») — licence Apache 2.0
-------------------------------------------------------------------------------------------------------------
-Texte complet et avis : assets/vendor/mdi/LICENSE (déjà dans le dépôt pour assets/js/heritage-board-shapes.js).
+2. Material Design Icons 7.4.47, Pictogrammers (clés « mdi_… ») — https://pictogrammers.com — icônes sous licence Apache 2.0
+------------------------------------------------------------------------------------------------------------------------------
+Texte du paquet @mdi/svg@7.4.47 (identique à assets/vendor/mdi/LICENSE, déjà dans le dépôt pour assets/js/heritage-board-shapes.js) :
+
+Pictogrammers Free License
+--------------------------
+
+This icon collection is released as free, open source, and GPL friendly by
+the [Pictogrammers](http://pictogrammers.com/) icon group. You may use it
+for commercial projects, open source projects, or anything really.
+
+# Icons: Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+Some of the icons are redistributed under the Apache 2.0 license. All other
+icons are either redistributed under their respective licenses or are
+distributed under the Apache 2.0 license.
+
+# Fonts: Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+All web and desktop fonts are distributed under the Apache 2.0 license. Web
+and desktop fonts contain some icons that are redistributed under the Apache
+2.0 license. All other icons are either redistributed under their respective
+licenses or are distributed under the Apache 2.0 license.
+
+# Code: MIT (https://opensource.org/licenses/MIT)
+The MIT license applies to all non-font and non-icon files.
+
+Texte complet de la licence Apache 2.0 : https://www.apache.org/licenses/LICENSE-2.0
 
 3. Glyphes de la police DejaVu Sans (clés « lt_… », « sym_… ») — licence Bitstream Vera / DejaVu (libre)
 -------------------------------------------------------------------------------------------------------
@@ -113,3 +141,11 @@ License: GPL-2+
  /usr/share/common-licenses/GPL-2'.
 
 4. Formes calculées pour LCNDA (clés « her_… », « frm_… », « lbl_… », « flg_… », « gen_… ») : même licence que l'application.
+
+5. Icônes écartées
+------------------
+Les marques et logos commerciaux ne sont pas repris : icônes MDI marquées « Brand / Logo » ou « Social Media », icônes MDI
+dépréciées (logos retirés par Pictogrammers), icônes dont le nom est une marque, catégorie « brands » de Phosphor et icônes
+Phosphor « …-logo ». La liste complète est dans scripts/shapes-lib/exclues.txt. Seule exception, héritée : « mdi_redhat »
+(un chapeau rond, déjà présent dans assets/js/heritage-board-shapes.js avant ce catalogue), gardé pour ne pas changer une
+clé existante. Les marques citées appartiennent à leurs propriétaires ; aucune n'est fournie par LCNDA.

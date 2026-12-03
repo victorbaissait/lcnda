@@ -553,7 +553,7 @@
             <td>${ro || x.role === 'deceased' ? esc(roleLabel(x.role)) : `<select data-succ-cprole="${x.person_id}" aria-label="${esc(i18n('Rôle'))}">${ROLES.filter(k => k[0] !== 'deceased').map(([k, l]) => `<option value="${k}"${x.role === k ? ' selected' : ''}>${esc(i18n(l))}</option>`).join('')}</select>`}</td>
             <td>${esc(i18n(HOW[x.how] || x.how))}</td><td>${ro || x.role === 'deceased' ? '' : `<button type="button" class="button small secondary" data-succ-cpdel="${x.person_id}">${esc(i18n('Retirer'))}</button>`}</td></tr>`;
         body.innerHTML = `${(r.homonyms || []).length ? homonymsHtml(r.homonyms, D) : ''}
-            <section class="succ-box"><div class="succ-box-head"><h3>${esc(i18n('Les fiches du dossier'))} <small class="muted">${esc(plural(on.length, 'fiche'))}</small></h3></div>
+            <section class="succ-box" data-bloc-key="fiches"><div class="succ-box-head"><h3>${esc(i18n('Les fiches du dossier'))} <small class="muted">${esc(plural(on.length, 'fiche'))}</small></h3></div>
             ${ro ? '' : `<div class="succ-cp-add"><div class="succ-cp-pk">${P().pickerField({name: 'succ_add_person', kind: 'person', animals: false, placeholder: i18n('＋ Ajouter une personne…')})}</div>
                 <select data-succ-cp-newrole aria-label="${esc(i18n('Rôle'))}">${ROLES.filter(k => k[0] !== 'deceased').map(([k, l]) => `<option value="${k}"${k === 'verify' ? ' selected' : ''}>${esc(i18n(l))}</option>`).join('')}</select>
                 <button type="button" class="button small" data-succ-cp-add>${esc(i18n('Relier'))}</button></div>`}

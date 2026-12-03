@@ -1,0 +1,57 @@
+/* ⚙︎ Disposition des blocs (ui-page-blocs.js) : la page en grille de 12 colonnes, le ⋯ de chaque bloc, ✥ ranger sur la page,
+ * la fenêtre au style de l'app (bords noirs nets 2px, coins carrés, ombre bleue décalée) */
+.pb-flow { display: grid !important; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; align-items: start; padding-top: 6px; min-width: 0; }
+.pb-flow .pb-unwrap { display: contents !important; }
+.pb-flow .pb-b { grid-column: span var(--pb-span, 12); position: relative; min-width: 0; max-width: 100%; margin-top: 0 !important; margin-bottom: 0 !important; box-sizing: border-box; }
+.pb-flow .pb-b.is-pb-off:not(.is-pb-ghost) { display: none !important; }
+.pb-flow .pb-tile { display: grid; min-width: 0; }
+.pb-flow .pb-tile > :not(.pb-more):not(.pb-bar) { min-width: 0; width: 100%; height: 100%; }
+@media (max-width: 760px) {
+  .pb-flow .pb-b { grid-column: 1 / -1; }
+  .pb-flow .pb-b.pb-tile.is-pb-narrow { grid-column: span 6; }
+}
+
+/* le petit ⋯ de chaque bloc : posé à cheval sur le trait du haut, discret tant que la souris n'est pas sur le bloc */
+.pb-more { position: absolute; top: -11px; right: 10px; z-index: 4; width: 24px; height: 20px; min-height: 0; padding: 0; display: inline-grid; place-items: center;
+  font: 700 14px/1 system-ui, sans-serif; color: var(--ink, #111); background: var(--white, #fff); border: 2px solid var(--ink, #111); border-radius: 0; cursor: pointer;
+  opacity: .28; transition: opacity .12s; box-shadow: none; }
+.pb-b:hover > .pb-more, .pb-b:focus-within > .pb-more, .pb-b:hover > summary > .pb-more, .pb-more:focus-visible, .pb-more.is-open { opacity: 1; }
+.pb-more:hover, .pb-more.is-open { box-shadow: 3px 3px 0 var(--blue, #055dff); }
+.pb-more:focus-visible { outline: 3px solid var(--blue, #055dff); outline-offset: 1px; }
+@media (hover: none) { .pb-more { opacity: .7; } }
+details.pb-b > summary { position: relative; }
+details.pb-b > summary > .pb-more { top: -24px; }
+
+/* ✥ ranger sur la page */
+.pb-note { grid-column: 1 / -1; order: -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 14px; border: 2px solid var(--ink, #111);
+  border-radius: 0; background: var(--paper, #fbfbfb); box-shadow: 4px 4px 0 var(--blue, #055dff); position: sticky; top: 0; z-index: 6; }
+.pb-note > span { flex: 1 1 240px; min-width: 0; font-size: 13px; }
+.is-pb-arranging .pb-b { outline: 2px dashed var(--blue, #055dff); outline-offset: 3px; padding-top: 44px !important; }
+.is-pb-arranging .pb-b.pb-tile { padding-top: 40px !important; }
+.is-pb-arranging .pb-b.is-pb-ghost { opacity: .5; outline-color: var(--muted, #777); }
+.is-pb-arranging .pb-b.is-pb-dragging { opacity: .35; }
+.is-pb-arranging .pb-b.is-pb-drop-before { box-shadow: -6px 0 0 var(--blue, #055dff), 0 -6px 0 var(--blue, #055dff); }
+.is-pb-arranging .pb-b.is-pb-drop-after { box-shadow: 6px 0 0 var(--blue, #055dff), 0 6px 0 var(--blue, #055dff); }
+.pb-bar { position: absolute; top: 6px; left: 6px; right: 40px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 3px 6px;
+  border: 2px solid var(--ink, #111); border-radius: 0; background: var(--white, #fff); box-shadow: 3px 3px 0 var(--blue, #055dff); font: 400 12.5px/1.2 system-ui, sans-serif; max-width: calc(100% - 46px); box-sizing: border-box; }
+.pb-grip { cursor: grab; font-size: 15px; padding: 0 4px; user-select: none; }
+.pb-grip:focus-visible { outline: 3px solid var(--blue, #055dff); }
+.pb-bb { min-height: 0; padding: 1px 7px; border: 2px solid var(--ink, #111); border-radius: 0; background: var(--white, #fff); color: var(--ink, #111); font: 700 12px/1.2 system-ui, sans-serif; cursor: pointer; }
+.pb-bb:disabled { opacity: .35; cursor: default; }
+.pb-bsel { min-height: 0; padding: 1px 4px; border: 2px solid var(--ink, #111); border-radius: 0; font-size: 12px; max-width: 90px; }
+.pb-bshow { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+
+/* la fenêtre « ⚙︎ Disposition des blocs » (le dessin de « Organiser les onglets » : onglets-organiser.css) */
+.pb-dialog { display: grid; gap: 10px; min-width: 0; }
+.pb-dialog > .ui-hint { margin: 0; }
+.pb-dialog .dgs-pacts { gap: 6px 8px; }
+.pb-widths { display: inline-flex; flex-wrap: wrap; border: 2px solid var(--ink, #111); }
+.pb-widths > button { min-height: 0; min-width: 28px; padding: 2px 6px; border: 0; border-left: 2px solid var(--ink, #111); border-radius: 0; background: var(--white, #fff); color: var(--ink, #111); font: 600 13px/1.2 system-ui, sans-serif; cursor: pointer; }
+.pb-widths > button:first-child { border-left: 0; }
+.pb-widths > button[aria-pressed="true"] { background: var(--ink, #111); color: var(--white, #fff); }
+.pb-widths > button:focus-visible { outline: 3px solid var(--blue, #055dff); outline-offset: -3px; }
+.pb-dialog .pb-count { margin-left: auto; align-self: center; font-size: 12.5px; }
+.pb-dialog .dgs-prow.is-drop { outline: 3px dashed var(--blue, #055dff); }
+:root[data-theme="dark"] .pb-more, :root[data-theme="dark"] .pb-bar, :root[data-theme="dark"] .pb-bb, :root[data-theme="dark"] .pb-widths > button { background: var(--panel, #1f1f1f); color: var(--ink, #eee); }
+:root[data-theme="dark"] .pb-note { background: var(--panel, #1f1f1f); }
+@media print { .pb-more, .pb-bar, .pb-note { display: none !important; } }

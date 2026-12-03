@@ -69,6 +69,8 @@ function census() {
  * (le bas, une fois tout défilé jusqu'en bas). */
 function detect3(opts) {
     const W = document.querySelector(opts.win); if (!W) return {err: 'fenêtre introuvable'};
+    // une application en plein écran (éditeur, visionneuse) : ses panneaux touchent les bords exprès
+    { const r = W.getBoundingClientRect(); if (!opts.panel && r.width >= innerWidth * 0.98 && r.height >= innerHeight * 0.98) return {full: true}; }
     const SIDE = opts.side ?? 12, VERT = opts.vert ?? 8, NEIGH = 4, DOUBLE = 44;
     const CS = new Map(); const cs = el => { let s = CS.get(el); if (!s) { s = getComputedStyle(el); CS.set(el, s); } return s; };
     const alpha = c => { if (!c || c === 'transparent') return 0; const m = c.match(/^rgba?\(([^)]+)\)/); if (!m) return 1; const p = m[1].split(/[\s,/]+/).filter(Boolean); return p.length > 3 ? parseFloat(p[3]) * (p[3].endsWith('%') ? 0.01 : 1) : 1; };
@@ -76,7 +78,7 @@ function detect3(opts) {
     const diff = (a, b) => { const x = rgb(a), y = rgb(b); if (x.length < 3 || y.length < 3) return 0; return Math.max(...x.map((v, i) => Math.abs(v - y[i]))); };
     const behind = el => { for (let e = el; e; e = e.parentElement) { const s = cs(e); if (alpha(s.backgroundColor) > 0.5) return s.backgroundColor; if (s.backgroundImage && s.backgroundImage !== 'none') return null; } return 'rgb(255, 255, 255)'; };
     const visible = el => !el.checkVisibility || el.checkVisibility({checkOpacity: true, checkVisibilityCSS: true});
-    const describe = el => { if (!el || el.nodeType !== 1) return ''; const c = typeof el.className === 'string' ? el.className.trim().split(/\s+/).filter(x => x && !/^data-glue/.test(x)).slice(0, 3).join('.') : ''; return el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (c ? '.' + c : ''); };
+    const describe = el => { if (!el || el.nodeType !== 1) return ''; const c = typeof el.className === 'string' ? el.className.trim().split(/\s+/).filter(x => x && !/^data-glue/.test(x)).slice(0, 3).join('.') : ''; const id = el.getAttribute('id'); return el.tagName.toLowerCase() + (id ? '#' + id : '') + (c ? '.' + c : ''); };
     const pathOf = el => { const p = []; for (let e = el, i = 0; e && e !== W && i < 3; e = e.parentElement, i++) p.unshift(describe(e)); return p.join(' > '); };
     const ws = cs(W), wr = W.getBoundingClientRect();
     const inner = {left: wr.left + parseFloat(ws.borderLeftWidth), right: wr.right - parseFloat(ws.borderRightWidth), top: wr.top + parseFloat(ws.borderTopWidth), bottom: wr.bottom - parseFloat(ws.borderBottomWidth)};
@@ -141,6 +143,8 @@ function detect3(opts) {
     const inHeadBar = el => (head && head.contains(el)) || (bar && bar.contains(el));
     // un fond pleine largeur (bandeau, onglets d'un bord à l'autre, séparateur) : voulu ; ce qu'il y a dedans est mesuré
     const bandOf = el => { for (let e = el; e && e !== W; e = e.parentElement) { const r = e.getBoundingClientRect(); if (r.width >= iw - 3 && fullW(r) && e !== el) return e; } return null; };
+    // un panneau latéral sur toute la hauteur (rail d'outils, panneau de droite d'un éditeur) : voulu, comme un bandeau
+    const sideOf = el => { for (let e = el; e && e !== W; e = e.parentElement) { const r = e.getBoundingClientRect(); if (r.height >= (zoneBottom - zoneTop) - 3 && r.top - zoneTop < 1.5 && zoneBottom - r.bottom < 1.5 && (r.left - inner.left < 1.5 || inner.right - r.right < 1.5) && r.width < iw * 0.45 && isFrame(e)) return e; } return null; };
     const measured = [];
     for (const it of items) {
         if (!visible(it.el) || it.el.closest(SKIP) || posOut(it.el) || it.el.tagName === 'LEGEND' || it.el.closest('.modal-head + .h-sticky, [data-glue-ok]')) continue;
@@ -148,6 +152,7 @@ function detect3(opts) {
         const {r, vClip, hClip} = clipRect(it.el, it.r);
         if (r.right - r.left < 1 || r.bottom - r.top < 1) continue;
         if (it.kind !== 'texte' && fullW(r) && r.right - r.left >= iw - 3) continue; // le bandeau lui-même
+        if (sideOf(it.el)) continue;
         const hb = inHeadBar(it.el), band = hb ? null : bandOf(it.el);
         if (hb && !/texte|bouton|champ|onglet/.test(it.kind)) continue;
         const g = {l: r.left - inner.left, r: inner.right - r.right, t: r.top - zoneTop, b: zoneBottom - r.bottom};
@@ -177,7 +182,7 @@ function detect3(opts) {
     }
     // deux boutons, deux blocs voisins : 4 px au moins (sauf un groupe voulu d'un seul tenant)
     const GROUP = '.segmented, [role=tablist], [role=group], [role=radiogroup], .btn-group, .button-group, .ui-seg, [class*="seg"], [class*="tabs"], [class*="pills"], [class*="toolbar"], [class*="-tb"], .ui-ph-actions';
-    const boxy = el => el.matches('button, a.button, [role=button], [role=tab], select, input:not([type=hidden]):not([type=checkbox]):not([type=radio]), textarea') || (!/^(SPAN|B|A|LABEL|LI|TR|TD)$/.test(el.tagName) && isFrame(el));
+    const boxy = el => !/^(KBD|CODE|MARK|ABBR|SUP|SUB|SPAN|B|I|EM|STRONG|SMALL)$/.test(el.tagName) && (el.matches('button, a.button, [role=button], [role=tab], select, input:not([type=hidden]):not([type=checkbox]):not([type=radio]), textarea') || (!/^(A|LABEL|LI|TR|TD)$/.test(el.tagName) && isFrame(el)));
     for (const el of W.querySelectorAll('*')) {
         const p = el.parentElement; if (!p || !boxy(el) || !visible(el) || el.closest(SKIP) || posOut(el)) continue;
         if (p.matches(GROUP) || p.closest('[role=tablist], .segmented, [role=menu], table, .ui-menu')) continue;
@@ -251,18 +256,18 @@ module.exports = {detect3, census};
 
 /* ═════════ Le test ═════════ */
 if (require.main === module) (async () => {
-    const T0 = Date.now();
+    const T0 = Date.now(); const sec = () => Math.round((Date.now() - T0) / 1000) + ' s';
     const PW = (() => { try { return require('playwright'); } catch (_) { return require('/opt/node22/lib/node_modules/playwright'); } })();
-    const FAST = !!process.env.GLUE3_FAST, ONLY = process.env.GLUE3_ONLY || '';
+    const FAST = !!process.env.GLUE3_FAST, ONLY = process.env.GLUE3_ONLY || '', WORKERS = +process.env.GLUE3_WORKERS || 4;
     const SHOTS = process.env.GLUE3_SHOTS || '';
     if (SHOTS) fs.mkdirSync(SHOTS, {recursive: true});
     const avantFile = SHOTS && path.join(SHOTS, 'fautes-avant.json');
     const avant = avantFile && fs.existsSync(avantFile) ? JSON.parse(fs.readFileSync(avantFile, 'utf8')) : null;
     let fails = 0;
-    const t = (name, ok, detail = '') => { if (ok) console.log('✓ ' + name); else { fails++; console.log('✗ ' + name + (detail ? '\n  ' + detail.split('\n').slice(0, 120).join('\n  ') : '')); } };
+    const t = (name, ok, detail = '') => { if (ok) console.log('✓ ' + name); else { fails++; console.log('✗ ' + name + (detail ? '\n  ' + detail.split('\n').slice(0, 400).join('\n  ') : '')); } };
     const sites = census();
     const S = await start(); const {base, ID} = S; let browser = S.browser;
-    const closedErr = e => /has been closed|Target closed|browser has disconnected|ERR_CONNECTION_REFUSED|ECONNREFUSED|Failed to fetch|crashed|Execution context was destroyed|navigating/i.test(String(e && e.message || e));
+    const closedErr = e => /has been closed|Target closed|browser has disconnected|ERR_CONNECTION_REFUSED|ECONNREFUSED|Failed to fetch|crashed|Execution context was destroyed|navigat|Timeout \d+ms exceeded/i.test(String(e && e.message || e));
     const page = async (width) => {
         for (let k = 0; ; k++) {
             try {
@@ -271,18 +276,19 @@ if (require.main === module) (async () => {
                 await ctx.addInitScript(INIT);
                 await ctx.addInitScript(`(() => { if (window.__glueTrack) return; window.__glueTrack = 1; window.__glueFetches = 0; const f = window.fetch; window.fetch = function (...a) { window.__glueFetches++; return f.apply(this, a).finally(() => { window.__glueFetches--; }); }; })();`);
                 await ctx.route(u => !u.toString().startsWith(base), rt => rt.abort());
-                const p = await ctx.newPage(); p.on('dialog', d => d.dismiss().catch(() => {})); p.on('filechooser', () => {}); p.on('download', d => d.cancel().catch(() => {}));
-                p.on('popup', pp => pp.close().catch(() => {}));
+                const p = await ctx.newPage(); p.setDefaultTimeout(20000);
+                p.on('dialog', d => d.dismiss().catch(() => {})); p.on('download', d => d.cancel().catch(() => {}));
+                ctx.on('page', pp => { if (pp !== p) pp.close().catch(() => {}); });
                 await p.goto(base + '#dashboard'); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP.defaultMaintenanceTabs, null, {timeout: 60000});
                 await settle(p, 6000); p.width = width; return p;
-            } catch (e) { if (k >= 5) throw e; await new Promise(r => setTimeout(r, 1500)); await browser.close().catch(() => {}); browser = await PW.chromium.launch(); await S.revive(true); }
+            } catch (e) { if (k >= 5) throw e; await new Promise(r => setTimeout(r, 1500)); if (!browser.isConnected()) browser = await PW.chromium.launch(); await S.revive(true); }
         }
     };
     const quiet = p => settle(p, 3000).catch(() => {});
     const waitWin = async (p, before, ms) => {
         const t1 = Date.now();
         while (Date.now() - t1 < ms) {
-            const w = await p.evaluate(openWindows).catch(() => []); const nw = w.filter(x => !before.has(x.k) && !before.has('sig:' + x.sig));
+            const w = await p.evaluate(openWindows); const nw = w.filter(x => !before.has(x.k));
             if (nw.length) return nw;
             await new Promise(r => setTimeout(r, 60));
         }
@@ -290,22 +296,23 @@ if (require.main === module) (async () => {
     };
     const scanWin = async (p, k) => {
         const sel = `[data-g3-win="${k}"]`;
-        await p.evaluate(sel => { const W = document.querySelector(sel); if (!W) return; W.scrollTop = 0; W.querySelectorAll('*').forEach(e => { if (e.scrollTop) e.scrollTop = 0; }); }, sel);
+        const top = s => p.evaluate(sel => { const W = document.querySelector(sel); if (!W) return; for (const e of [W, ...W.querySelectorAll('*')]) if (e.scrollTop) e.scrollTop = 0; }, s);
+        await top(sel);
         const a = await p.evaluate(detect3, {win: sel, pass: 'top'});
+        if (a.err) return null; if (a.full) return {full: true};
         await p.evaluate(sel => { const W = document.querySelector(sel); if (!W) return; for (const e of [W, ...W.querySelectorAll('*')]) if (e.scrollHeight > e.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(e).overflowY)) e.scrollTop = e.scrollHeight; }, sel);
         const b = await p.evaluate(detect3, {win: sel, pass: 'bottom'});
-        await p.evaluate(sel => { const W = document.querySelector(sel); if (!W) return; W.scrollTop = 0; W.querySelectorAll('*').forEach(e => { if (e.scrollTop) e.scrollTop = 0; }); }, sel);
-        if (a.err) return [];
+        await top(sel);
         return [...a, ...(Array.isArray(b) ? b : [])];
     };
     const fmt = f => `${f.type === 'bord' ? 'collé au bord' : f.type === 'voisins' ? `${f.kind} collés` : f.type === 'libellé' ? 'champ collé à son libellé' : 'double padding'} ${f.bad} — ${f.kind} « ${f.label} » (${f.item})${f.box ? ' dans ' + f.box : ''}${f.where && f.where !== 'corps' ? ' [' + f.where + ']' : ''}`;
     const slug = s => s.normalize('NFD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').slice(0, 70) || 'fenetre';
 
-    /* ── les fenêtres trouvées : signature → {recette, fautes par largeur} ── */
-    const found = new Map(); const tried = []; const covered = new Set();
+    /* ── les fenêtres trouvées : signature → {recette, fautes par largeur} ; rattachées à leur création recensée ── */
+    const found = new Map(); const tried = []; const covered = new Set(); const full = new Set();
     const siteKey = s => s.file + ':' + s.line;
     const bySite = new Map(); for (const s of sites) { if (!bySite.has(s.file)) bySite.set(s.file, []); bySite.get(s.file).push(s); }
-    const attribute = (w) => {
+    const attribute = w => {
         const hit = [];
         w.frames.forEach(([f, line], i) => {
             const list = bySite.get(f); if (!list) return;
@@ -314,32 +321,34 @@ if (require.main === module) (async () => {
             if (best) hit.push(siteKey(best));
         });
         if (w.id) for (const s of sites) if (s.id === w.id) hit.push(siteKey(s));
-        if (w.cls) for (const s of sites) if (s.cls && s.cls.split(/\s+/).filter(c => !/^(modal|small-modal|h-modal)$/.test(c)).sort().join('.') === w.cls) hit.push(siteKey(s));
+        if (w.cls) for (const s of sites) if (s.cls && s.cls.split(/\s+/).filter(c => !/^(modal|small-modal|h-modal|modal-[smlx]+)$/.test(c)).sort().join('.') === w.cls) hit.push(siteKey(s));
         return [...new Set(hit)];
     };
     const record = async (p, w, recipe) => {
-        for (const h of attribute(w)) covered.add(h);
+        const att = attribute(w); for (const h of att) covered.add(h);
         let f = found.get(w.sig);
-        if (f && f.res[p.width]) return f;
-        if (!f) { f = {sig: w.sig, recipe, res: {}, sites: attribute(w)}; found.set(w.sig, f); }
+        if (f && f.res[p.width] !== undefined && f.res[p.width] !== null) return f;
+        if (!f) { f = {sig: w.sig, recipe, res: {}, sites: att}; found.set(w.sig, f); }
         await quiet(p);
         const res = await scanWin(p, w.k).catch(() => null); if (!res) return f;
+        if (res.full) { full.add(w.sig); f.res[p.width] = []; return f; }
         f.res[p.width] = res.map(fmt);
-        const want = SHOTS && (res.length ? !avant : avant && avant.includes(w.sig));
+        const want = SHOTS && (avant ? avant.includes(w.sig) : res.length > 0);
         if (want) await (await p.$(`[data-g3-win="${w.k}"]`))?.screenshot({path: path.join(SHOTS, `${avant ? 'apres' : 'avant'}-${p.width}-${slug(w.sig)}.png`)}).catch(() => {});
         return f;
     };
     const closeAll = async p => { await p.keyboard.press('Escape').catch(() => {}); await p.evaluate(closeWindows).catch(() => {}); };
+    const winKeys = async p => new Set((await p.evaluate(openWindows)).map(x => x.k));
 
     /* ── a. les fonctions exposées qui ouvrent quelque chose ── */
-    const BAD_NAME = /delete|remove|reset|clear|purge|wipe|lock|verrou|logout|sync|publish|restore|import(?!.*(Dialog|Picker))|install|upload|download|print|share|send|merge|fusion|close|hide|bind|render|html|Html|toggle|apply|set[A-Z]|save|start|stop|play|tour|visite/;
-    const fnList = async p => p.evaluate(() => {
+    const fnList = p => p.evaluate(() => {
         const out = []; const seen = new Set();
+        const BAD = /delete|remove|reset|clear|purge|wipe|lock|verrou|logout|sync|publish|restore|install|upload|download|print|share|send|merge|fusion|close|hide|bind|render|html|Html|toggle|apply|^set[A-Z]|save|start|stop|play|tour|visite|reload|refresh/;
         const walk = (o, pre, depth) => {
             if (!o || depth > 2 || seen.has(o)) return; seen.add(o);
             for (const k of Object.keys(o)) {
                 let v; try { v = o[k]; } catch (_) { continue; }
-                if (typeof v === 'function') { if (/^(open|show|edit|pick|choose|ask)|Dialog|Settings|Reglages|Editor$|Picker$|About$/.test(k)) out.push(pre + k); }
+                if (typeof v === 'function') { if (/^(open|show|edit|pick|choose|ask)|Dialog|Settings|Reglages|Editor$|Picker$|About$/.test(k) && !BAD.test(k)) out.push(pre + k); }
                 else if (v && typeof v === 'object' && !Array.isArray(v) && !(v instanceof Node) && depth < 2) walk(v, pre + k + '.', depth + 1);
             }
         };
@@ -347,16 +356,10 @@ if (require.main === module) (async () => {
         return out;
     });
     const callFn = (p, fn, args) => p.evaluate(([fn, args]) => {
-        const parts = fn.split('.'); let o = window, owner = window; for (const k of parts) { owner = o; o = o?.[k]; }
+        let o = window, owner = window; for (const k of fn.split('.')) { owner = o; o = o?.[k]; }
         if (typeof o !== 'function') return 'pas une fonction';
-        try { const r = o.apply(owner, args); if (r && typeof r.catch === 'function') r.catch(e => { window.__g3lastErr = String(e && e.message || e); }); return ''; } catch (e) { return String(e && e.message || e).slice(0, 120); }
+        try { const r = o.apply(owner, args); if (r && typeof r.catch === 'function') r.catch(() => {}); return ''; } catch (e) { return String(e && e.message || e).slice(0, 120); }
     }, [fn, args]);
-    const argSets = () => [[], [ID.jean], [{id: ID.jean, person_id: ID.jean, personId: ID.jean}]];
-    const runRecipe = async (p, r) => {
-        if (r.type === 'fn') { await callFn(p, r.fn, r.args); return; }
-        if (r.type === 'brut') { await p.evaluate(id => { const d = document.getElementById(id); try { d.showModal(); } catch (_) { d.setAttribute('open', ''); } }, r.id); return; }
-        if (r.type === 'clic') { await gotoCtx(p, r.ctx); await p.evaluate(([sel, txt, i]) => { const b = [...document.querySelectorAll(sel)].filter(x => (x.textContent || x.title || x.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 60) === txt)[i]; b?.click(); }, [r.sel, r.txt, r.i]); }
-    };
 
     /* ── b. les écrans où chercher des boutons ── */
     const gotoCtx = async (p, c) => {
@@ -368,167 +371,169 @@ if (require.main === module) (async () => {
             else if (c.t === 'reglages') { A.state.maintenanceTab = c.m; await wait(A.setModule('maintenance')); }
             else if (c.t === 'liste') { A.state.listType = c.m; await wait(A.setModule('listes')); }
             else if (c.t === 'fiche') await wait(A.openPersonById(ID.jean));
-        }, [c, ID]).catch(() => {});
+        }, [c, ID]);
         await quiet(p);
     };
-    const DANGER = /supprim|effac|vider|réinitialis|remettre|reset|retir|enlever|oubli|déconnect|quitter|verrou|🔒|fusionn|restaur|remplac|écraser|imprim|🖨|télécharg|envoyer|publier|synchron|mettre à jour|installer|désinstall|fermer|^×$|^✕$|plein écran|⛶|sauvegard|enregistr|valider|appliquer|démarrer|lancer|jouer|▶|annuler|undo|↶|↷|rétabl|déplacer|⇅|↑|↓|⬆|⬇|◀|copier|📋$|coller|tout cocher|déverrouill|stop|arrêter|actualiser|recharger|↻|⟳|déconnecter|mode simple|diaporama|visite|tour/i;
-    const OPENY = /…|\.\.\.|⚙|réglage|personnalis|ajouter|nouve|modifier|choisir|import|export|aide|\?|organis|＋|^\+|à propos|voir|détail|options|filtr|colonnes|paramètr|plus|⋯|ouvrir|éditer|créer|comparer|chercher|carte|fiche|liste|📝|✏|🎨|📤|📥|ℹ|💡/i;
-    const markButtons = p => p.evaluate(([DANGER, OPENY]) => {
+    const ctxState = p => p.evaluate(() => { const s = window.LCNDA_APP.state; return [s.module, s.maintenanceTab, s.listType, s.currentPerson?.person?.id].join('/'); });
+    const DANGER = /supprim|effac|vider|réinitialis|remettre|reset|retir|enlever|oubli|déconnect|quitter|verrou|🔒|fusionn|restaur|remplac|écraser|imprim|🖨|télécharg|envoyer|publier|synchron|mettre à jour|installer|désinstall|fermer|^×$|^✕$|plein écran|⛶|sauvegard|enregistr|valider|appliquer|démarrer|lancer|jouer|▶|annuler|↶|↷|rétabl|déplacer|⇅|copier|coller|tout cocher|stop|arrêter|actualiser|recharger|↻|⟳|mode simple|diaporama|visite guidée|^tour|calculer|vérifier tout|tout vérifier|tout télécharger/i;
+    const OPENY = /…|\.\.\.|⚙|réglage|personnalis|ajouter|nouve|modifier|choisir|import|export|aide|\?|organis|＋|^\+|à propos|voir|détail|options|filtr|colonnes|paramètr|⋯|ouvrir|éditer|créer|comparer|chercher|📝|✏|🎨|📤|📥|ℹ|💡/i;
+    const BTNSEL = '#workspace button, #workspace a.button, #workspace [role=button], #workspace summary';
+    const markButtons = p => p.evaluate(([DANGER, OPENY, SEL]) => {
         const D = new RegExp(DANGER, 'i'), O = new RegExp(OPENY, 'i');
-        const all = [...document.querySelectorAll('#workspace button, #workspace a.button, #workspace [role=button], #workspace summary')].filter(b => !b.disabled && b.getBoundingClientRect().width > 0 && (!b.checkVisibility || b.checkVisibility({checkOpacity: true, checkVisibilityCSS: true})));
+        const all = [...document.querySelectorAll(SEL)].filter(b => !b.disabled && b.getBoundingClientRect().width > 0 && (!b.checkVisibility || b.checkVisibility({checkOpacity: true, checkVisibilityCSS: true})));
         const counts = new Map(); const out = [];
         for (const b of all) {
             const txt = (b.textContent || b.title || b.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 60);
             const full = txt + ' ' + (b.title || '') + ' ' + (b.getAttribute('aria-label') || '');
             const i = counts.get(txt) || 0; counts.set(txt, i + 1);
-            if (!txt || D.test(full) || b.closest('.ui-filters, [role=tablist], .segmented, .ui-seg, nav, .side-menu, table, .ui-listbar-view') || b.matches('[aria-pressed], [role=tab], [aria-selected]')) continue;
-            if (b.tagName === 'A' && /^https?:/.test(b.getAttribute('href') || '')) continue;
-            out.push({sel: '#workspace button, #workspace a.button, #workspace [role=button], #workspace summary', txt, i, tier: O.test(full) ? 1 : 2});
+            if (!txt || D.test(full) || b.closest('.ui-filters, [role=tablist], .segmented, .ui-seg, nav, .side-menu, table, .ui-listbar-view, .leaflet-container, .maplibregl-map') || b.matches('[aria-pressed], [role=tab], [aria-selected], [type=submit]')) continue;
+            if (b.tagName === 'A' && /^(https?:|mailto:)/.test(b.getAttribute('href') || '')) continue;
+            out.push({txt, i, tier: O.test(full) ? 1 : 2});
         }
         return out;
-    }, [DANGER.source, OPENY.source]);
+    }, [DANGER.source, OPENY.source, BTNSEL]);
+    const clickBtn = (p, b) => p.evaluate(([sel, txt, i]) => { const x = [...document.querySelectorAll(sel)].filter(y => (y.textContent || y.title || y.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 60) === txt)[i]; if (!x) return false; try { x.click(); } catch (_) {} return true; }, [BTNSEL, b.txt, b.i]);
+    const runRecipe = async (p, r) => {
+        if (r.type === 'fn') return callFn(p, r.fn, r.args);
+        if (r.type === 'brut') return p.evaluate(id => { const d = document.getElementById(id); try { d.showModal(); } catch (_) { d.setAttribute('open', ''); } }, r.id);
+        if (r.type === 'clic') { await gotoCtx(p, r.ctx); const k = await winKeys(p); await clickBtn(p, r); return k; }
+    };
 
-    /* ── c. les panneaux de Réglages et les menus ⋯ ── */
-    const panelScan = async (p) => p.evaluate(([detSrc]) => {
-        const det = (0, eval)('(' + detSrc + ')');
-        const ws = document.querySelector('#workspace'); if (!ws) return [];
-        const wr = ws.getBoundingClientRect(); const out = [];
-        const frame = el => { const s = getComputedStyle(el); let n = 0; for (const K of ['Left', 'Right', 'Top', 'Bottom']) if (parseFloat(s[`border${K}Width`]) >= 1 && /solid|dashed|double/.test(s[`border${K}Style`])) n++; return n === 4; };
-        const panels = [...ws.querySelectorAll('section, details, article, div, form, fieldset')].filter(el => { const r = el.getBoundingClientRect(); return r.width >= Math.min(320, wr.width * 0.6) && r.height >= 60 && frame(el) && (!el.checkVisibility || el.checkVisibility({checkVisibilityCSS: true})) && !el.closest('dialog, .leaflet-container, .maplibregl-map, table') && !/^(BUTTON|INPUT|SELECT|TEXTAREA)$/.test(el.tagName); });
-        // un panneau dans un panneau : on mesure les deux (chacun contre son bord)
-        let i = 0;
-        for (const el of panels) {
-            el.dataset.g3Panel = String(++i);
-            const a = det({win: `[data-g3-panel="${i}"]`, pass: 'top', side: 12, vert: 8});
-            const name = (el.querySelector('summary, h2, h3, h4, legend, strong, b') || el).textContent.trim().replace(/\s+/g, ' ').slice(0, 40);
-            for (const f of (Array.isArray(a) ? a : [])) if (f.type !== 'double') out.push({panel: name, cls: (typeof el.className === 'string' ? el.className : '').split(/\s+/).slice(0, 2).join('.'), f});
-            delete el.dataset.g3Panel;
-        }
-        return out;
-    }, [detect3.toString()]);
+    /* ── une équipe de pages qui se partagent le travail ── */
+    const pool = async (width, tasks, fn) => {
+        let next = 0;
+        await Promise.all(Array.from({length: Math.min(WORKERS, tasks.length)}, async () => {
+            let p = await page(width), n = 0;
+            while (next < tasks.length) {
+                const task = tasks[next++];
+                for (let k = 0; k < 3; k++) {
+                    try { await fn(p, task); break; }
+                    catch (e) { if (!closedErr(e)) { console.log(`  ! ${JSON.stringify(task).slice(0, 80)} : ${String(e.message).split('\n')[0]}`); break; } await p.context().close().catch(() => {}); p = await page(width); }
+                }
+                // un écran resté de travers (une boîte restée ouverte, un autre onglet) : on repart propre de temps en temps
+                if (++n % 40 === 0) { await p.context().close().catch(() => {}); p = await page(width); }
+            }
+            await p.context().close().catch(() => {});
+        }));
+    };
 
-    const report = {fenetres: [], panneaux: [], nonOuvertes: [], essais: []};
+    const report = {fenetres: [], pleinEcran: [], panneaux: [], nonOuvertes: [], essais: []};
     try {
-        /* ═══ 1440 px : la découverte ═══ */
-        let p = await page(1440);
-        const safe = async fn => { for (let k = 0; k < 3; k++) { try { return await fn(); } catch (e) { if (!closedErr(e) && !/Timeout/.test(e.message)) throw e; p = await page(p.width || 1440); } } };
-        // le témoin : une fenêtre au contenu sans .modal-body (comme « Nouvelle forme d'avatar ») est vue
+        /* ═══ les témoins ═══ */
         {
+            const p = await page(1440);
             const r = await p.evaluate(src => {
                 const d = document.createElement('dialog'); d.className = 'modal'; d.id = 'g3-temoin';
-                d.innerHTML = '<form method="dialog"><div class="modal-head"><h2>Témoin</h2></div><div class="grille" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><button type="button">Un</button><button type="button">Deux</button><button type="button">Trois</button></div><label>Nom<input style="margin:0"></label><div class="modal-actions"><button type="button" class="button">OK</button><button type="button" class="button" style="margin-left:-8px">Non</button></div></form>';
-                document.body.append(d); d.showModal(); d.dataset.g3Win = 'temoin';
+                d.innerHTML = '<form method="dialog"><div class="modal-head"><h2>Témoin</h2></div><div class="grille" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><button type="button">Un</button><button type="button">Deux</button><button type="button">Trois</button></div><div style="padding:12px 20px"><label style="display:block">Nom<input style="display:block;margin:0"></label></div><div class="modal-actions"><button type="button" class="button">OK</button><button type="button" class="button" style="margin-left:-8px">Non</button></div></form>';
+                document.body.append(d); d.showModal();
                 const a = (0, eval)('(' + src + ')')({win: '#g3-temoin', pass: 'top'}); d.close(); d.remove(); return a;
             }, detect3.toString());
             t('le détecteur voit le contenu collé au bord d’une fenêtre sans .modal-body, le champ collé à son libellé et deux boutons collés (témoin)',
                 r.some(f => f.type === 'bord' && /^l /.test(f.bad) && f.label === 'Un') && r.some(f => f.type === 'libellé') && r.some(f => f.type === 'voisins'), JSON.stringify(r, null, 1));
             const ok = await p.evaluate(src => {
                 const d = document.createElement('dialog'); d.className = 'modal'; d.id = 'g3-temoin2';
-                d.innerHTML = '<form method="dialog"><div class="modal-head"><h2>Témoin</h2></div><div class="modal-body"><p>Un texte</p><label class="h-block-label">Nom <input></label></div><div class="modal-actions"><button type="button" class="button">OK</button></div></form>';
+                d.innerHTML = '<form method="dialog"><div class="modal-head"><h2>Témoin</h2></div><div class="modal-body"><p>Un texte</p><div class="form-grid"><label>Nom<input></label></div></div><div class="modal-actions"><button type="button" class="button">OK</button></div></form>';
                 document.body.append(d); d.showModal();
                 const a = (0, eval)('(' + src + ')')({win: '#g3-temoin2', pass: 'top'}); d.close(); d.remove(); return a;
             }, detect3.toString());
             t('le détecteur ne voit rien dans une fenêtre bien faite (témoin)', !ok.length, JSON.stringify(ok, null, 1));
+            const dbl = await p.evaluate(src => {
+                const d = document.createElement('dialog'); d.className = 'modal'; d.id = 'g3-temoin3';
+                d.innerHTML = '<form method="dialog"><div class="modal-head"><h2>Témoin</h2></div><div class="modal-body"><div class="modal-body"><div class="modal-body"><p>Un texte assez long pour remplir la ligne, assez long pour remplir la ligne, assez long pour remplir la ligne.</p><input style="width:100%"></div></div></div></form>';
+                document.body.append(d); d.showModal();
+                const a = (0, eval)('(' + src + ')')({win: '#g3-temoin3', pass: 'top'}); d.close(); d.remove(); return a;
+            }, detect3.toString());
+            t('le détecteur voit un double padding (témoin : trois .modal-body l’un dans l’autre)', dbl.some(f => f.type === 'double'), JSON.stringify(dbl, null, 1));
+            await p.context().close().catch(() => {});
         }
+
         if (ONLY !== 'panneaux') {
-            const fns = (await safe(() => fnList(p))).slice(0, +process.env.GLUE3_MAXFN || Infinity);
-            for (const fn of fns) {
-                let opened = false;
-                for (const args of argSets()) {
-                    const before = new Set((await safe(() => p.evaluate(openWindows))).map(x => x.k));
-                    let err = '';
-                    try { err = await callFn(p, fn, args); } catch (e) { if (closedErr(e)) { p = await page(1440); } err = String(e.message).slice(0, 100); }
-                    const nw = await waitWin(p, before, args.length ? 500 : 900);
-                    for (const w of nw) { opened = true; await safe(() => record(p, w, {type: 'fn', fn, args})); }
+            /* ═══ 1440 px : la découverte ═══ */
+            let p0 = await page(1440);
+            const fns = (await fnList(p0)).slice(0, +process.env.GLUE3_MAXFN || Infinity);
+            const meta = await p0.evaluate(() => ({mods: [...new Set([...document.querySelectorAll('[data-module]')].map(b => b.dataset.module))], tabs: window.LCNDA_APP.defaultMaintenanceTabs.map(t => t[0]), lists: (window.LCNDA_APP.defaultListTypes || []).map(t => t[0])}));
+            await p0.context().close().catch(() => {});
+            await pool(1440, fns, async (p, fn) => {
+                for (const args of [[], [ID.jean]]) {
+                    const before = await winKeys(p);
+                    const err = await callFn(p, fn, args);
+                    const nw = await waitWin(p, before, args.length ? 500 : 800);
+                    for (const w of nw) await record(p, w, {type: 'fn', fn, args});
                     tried.push({fn, args: args.length, err, opened: nw.length});
+                    await closeAll(p);
                     if (nw.length || /pas une fonction/.test(err)) break;
                 }
-                await closeAll(p);
-                // l'écran a changé d'onglet, une boîte est restée : on repart propre de temps en temps
-                if (tried.length % 60 === 0) p = await page(1440);
-            }
-            console.log(`  (fonctions essayées : ${fns.length}, fenêtres distinctes : ${found.size}, ${Math.round((Date.now() - T0) / 1000)} s)`);
-            // les écrans : chaque onglet, chaque section de Réglages, la fiche, chaque liste
-            p = await page(1440);
-            const meta = await p.evaluate(() => ({mods: [...new Set([...document.querySelectorAll('[data-module]')].map(b => b.dataset.module))], tabs: window.LCNDA_APP.defaultMaintenanceTabs.map(t => t[0]), lists: (window.LCNDA_APP.defaultListTypes || []).map(t => t[0])}));
+            });
+            console.log(`  (fonctions essayées : ${fns.length}, fenêtres différentes : ${found.size}, ${sec()})`);
             let ctxs = [{t: 'fiche'}, ...meta.mods.map(m => ({t: 'module', m})), ...meta.tabs.map(m => ({t: 'reglages', m})), ...meta.lists.map(m => ({t: 'liste', m}))];
             if (process.env.GLUE3_MAXCTX) ctxs = ctxs.slice(0, +process.env.GLUE3_MAXCTX);
             const clickedTxt = new Map();
-            for (const c of ctxs) {
-                const budget = FAST ? 6 : c.t === 'reglages' || c.t === 'liste' ? 10 : 30;
-                await safe(() => gotoCtx(p, c));
-                let btns = (await safe(() => markButtons(p))) || [];
+            await pool(1440, ctxs, async (p, c) => {
+                const budget = FAST ? 6 : c.t === 'reglages' || c.t === 'liste' ? 12 : 30;
+                await gotoCtx(p, c);
+                const st0 = await ctxState(p);
+                let btns = await markButtons(p);
                 btns = btns.filter(b => (clickedTxt.get(b.txt) || 0) < (b.tier === 1 ? 3 : 1)).sort((a, b) => a.tier - b.tier).slice(0, budget);
                 for (const b of btns) {
                     clickedTxt.set(b.txt, (clickedTxt.get(b.txt) || 0) + 1);
-                    const before = new Set((await safe(() => p.evaluate(openWindows))).map(x => x.k));
-                    const mod0 = await p.evaluate(() => window.LCNDA_APP.state.module + '/' + (window.LCNDA_APP.state.maintenanceTab || '') + '/' + (window.LCNDA_APP.state.listType || '')).catch(() => '');
-                    await p.evaluate(([sel, txt, i]) => { const b = [...document.querySelectorAll(sel)].filter(x => (x.textContent || x.title || x.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 60) === txt)[i]; try { b?.click(); } catch (_) {} }, [b.sel, b.txt, b.i]).catch(async e => { if (closedErr(e)) p = await page(1440); });
+                    const before = await winKeys(p);
+                    if (!(await clickBtn(p, b))) continue;
                     const nw = await waitWin(p, before, 700);
-                    for (const w of nw) await safe(() => record(p, w, {type: 'clic', ctx: c, sel: b.sel, txt: b.txt, i: b.i}));
+                    for (const w of nw) await record(p, w, {type: 'clic', ctx: c, txt: b.txt, i: b.i});
                     await closeAll(p);
-                    const mod1 = await p.evaluate(() => window.LCNDA_APP.state.module + '/' + (window.LCNDA_APP.state.maintenanceTab || '') + '/' + (window.LCNDA_APP.state.listType || '')).catch(() => 'x');
-                    if (mod1 !== mod0) await safe(() => gotoCtx(p, c));
+                    if ((await ctxState(p)) !== st0) await gotoCtx(p, c);
                 }
-            }
-            console.log(`  (écrans parcourus : ${ctxs.length}, fenêtres distinctes : ${found.size}, ${Math.round((Date.now() - T0) / 1000)} s)`);
+            });
+            console.log(`  (écrans parcourus : ${ctxs.length}, fenêtres différentes : ${found.size}, ${sec()})`);
             // les fenêtres écrites dans index.php, jamais vues : ouvertes telles quelles
-            p = await page(1440);
             const ids = sites.filter(s => s.file === 'index.php' && s.id && !covered.has(siteKey(s))).map(s => s.id);
-            for (const id of ids) {
-                const before = new Set((await safe(() => p.evaluate(openWindows))).map(x => x.k));
-                await p.evaluate(id => { const d = document.getElementById(id); if (!d) return; try { d.showModal(); } catch (_) { d.setAttribute('open', ''); } }, id).catch(() => {});
-                const nw = await waitWin(p, before, 300);
-                for (const w of nw) await safe(() => record(p, w, {type: 'brut', id}));
-                await closeAll(p);
-            }
+            await pool(1440, ids.length ? [ids] : [], async (p, list) => {
+                for (const id of list) {
+                    const before = await winKeys(p);
+                    await runRecipe(p, {type: 'brut', id});
+                    const nw = await waitWin(p, before, 300);
+                    for (const w of nw) await record(p, w, {type: 'brut', id});
+                    await closeAll(p);
+                }
+            });
 
-            /* ═══ 390 px : les mêmes fenêtres, par leur recette ═══ */
-            let q = await page(390); let n390 = 0;
-            for (const f of found.values()) {
-                if (f.res[390]) continue;
-                try {
-                    await closeAll(q);
-                    const before = new Set((await q.evaluate(openWindows)).map(x => x.k));
-                    await runRecipe(q, f.recipe);
-                    const nw = await waitWin(q, before, 1500);
-                    const w = nw.find(x => x.sig === f.sig) || nw[0];
-                    if (w) { n390++; const keep = found.get(w.sig); if (keep && keep !== f) { /* une autre fenêtre est venue : on la garde aussi */ } await record(q, {...w, sig: f.sig}, f.recipe); }
-                    else f.res[390] = null;
-                    await closeAll(q);
-                } catch (e) { if (closedErr(e)) q = await page(390); f.res[390] = null; }
-                if (n390 % 50 === 49) q = await page(390);
-            }
-            console.log(`  (rouvertes à 390 px : ${n390}, ${Math.round((Date.now() - T0) / 1000)} s)`);
+            /* ═══ 390 px : les mêmes fenêtres, rouvertes par leur recette ═══ */
+            await pool(390, [...found.values()].filter(f => !f.res[390]), async (p, f) => {
+                await closeAll(p);
+                const before = f.recipe.type === 'clic' ? null : await winKeys(p);
+                const k = await runRecipe(p, f.recipe);
+                const nw = await waitWin(p, before || k || new Set(), 1500);
+                const w = nw.find(x => x.sig === f.sig) || nw[0];
+                if (w) await record(p, {...w, sig: f.sig}, f.recipe); else f.res[390] = null;
+                await closeAll(p);
+            });
+            console.log(`  (rouvertes à 390 px : ${[...found.values()].filter(f => f.res[390]).length}, ${sec()})`);
 
             /* ── le bilan des fenêtres ── */
             const nWin = found.size;
             const bad = [...found.values()].filter(f => (f.res[1440] || []).length || (f.res[390] || []).length);
             for (const f of found.values()) report.fenetres.push({sig: f.sig, recette: f.recipe, sites: f.sites, '1440': f.res[1440], '390': f.res[390]});
+            report.pleinEcran = [...full];
             const cov = sites.filter(s => covered.has(siteKey(s)));
-            // ce qui n'a pas pu être ouvert, et pourquoi
-            const errByFile = new Map();
-            for (const tr of tried) if (tr.err && !/pas une fonction/.test(tr.err)) { /* rattaché plus bas par le nom */ }
-            const fnSrc = new Map();
             for (const s of sites) {
                 if (covered.has(siteKey(s))) continue;
                 const src = fs.readFileSync(path.join(root, s.file), 'utf8').split('\n');
-                // la fonction qui l'entoure (le plus proche « function nom » / « nom = (…) => » au-dessus)
+                // la fonction qui l'entoure (le plus proche « function nom » ou « nom = (…) => » au-dessus)
                 let fname = '';
-                for (let i = s.line - 1; i >= Math.max(0, s.line - 400) && !fname; i--) { const m = src[i].match(/(?:async\s+)?function\s+([\w$]+)\s*\(|(?:const|let)\s+([\w$]+)\s*=\s*(?:async\s*)?\(?[\w$,\s{}=]*\)?\s*=>/); if (m) fname = m[1] || m[2]; }
+                for (let i = s.line - 1; i >= Math.max(0, s.line - 400) && !fname; i--) { const m = src[i].match(/(?:async\s+)?function\s+([\w$]+)\s*\(|(?:const|let)\s+([\w$]+)\s*=\s*(?:async\s*)?(?:\([^)]*\)|[\w$]+)\s*=>/); if (m) fname = m[1] || m[2]; }
                 const exposed = tried.filter(tr => fname && tr.fn.split('.').pop() === fname);
-                const reason = s.file === 'index.php' ? 'fenêtre de index.php : ni bouton ni fonction trouvés, et elle n’a pas pu être ouverte telle quelle'
-                    : exposed.length ? `fonction exposée ${exposed[0].fn} essayée : ${exposed.map(x => x.err).filter(Boolean)[0] || 'rien ne s’est ouvert (il lui faut un contexte : une fiche, un objet, un choix fait avant)'}`
-                    : fname ? `ouverte par ${fname}() — fonction interne non exposée, et aucun bouton visible de l’exploration ne l’a ouverte (écran ou donnée de départ manquants)`
-                    : 'aucun bouton ni fonction trouvés';
+                const reason = s.file === 'index.php' ? 'fenêtre de index.php sans identifiant ouvrable tel quel'
+                    : exposed.length ? `fonction exposée ${exposed[0].fn} essayée : ${exposed.map(x => x.err).filter(Boolean)[0] || 'rien ne s’est ouvert (il lui faut un contexte : un objet, un choix fait avant)'}`
+                    : fname ? `ouverte par ${fname}(), fonction interne non exposée ; aucun bouton visible des ${ctxs.length} écrans parcourus ne l’a ouverte (il faut une donnée ou un état de départ que la base d’essai n’a pas)`
+                    : 'ni fonction ni bouton trouvés';
                 report.nonOuvertes.push({site: siteKey(s), classe: s.cls, titre: s.title, raison: reason});
             }
             report.essais = tried;
             console.log(`\nFenêtres recensées dans les sources : ${sites.length} ; rattachées à une fenêtre ouverte : ${cov.length} (couverture ${Math.round(cov.length / sites.length * 100)} %)`);
-            console.log(`Fenêtres différentes ouvertes : ${nWin} (rouvertes à 390 px : ${[...found.values()].filter(f => f.res[390]).length}) ; collées : ${bad.length}`);
-            console.log(`Non ouvertes : ${report.nonOuvertes.length} (le détail : GLUE3_REPORT=<fichier>) ; les 40 premières :`);
-            for (const n of report.nonOuvertes.slice(0, 40)) console.log(`  · ${n.site}${n.classe ? ' (' + n.classe + ')' : ''}${n.titre ? ' « ' + n.titre + ' »' : ''} — ${n.raison}`);
-            t(`au moins 150 fenêtres différentes ouvertes (${nWin})`, nWin >= 150);
+            console.log(`Fenêtres différentes ouvertes : ${nWin} (rouvertes à 390 px : ${[...found.values()].filter(f => f.res[390]).length} ; en plein écran, non mesurées : ${full.size}) ; collées : ${bad.length}`);
+            console.log(`Non ouvertes : ${report.nonOuvertes.length} (le détail complet : GLUE3_REPORT=<fichier>)${process.env.GLUE3_LIST ? '' : ' ; les 30 premières (GLUE3_LIST=1 pour toutes)'} :`);
+            for (const n of report.nonOuvertes.slice(0, process.env.GLUE3_LIST ? Infinity : 30)) console.log(`  · ${n.site}${n.classe ? ' (' + n.classe + ')' : ''}${n.titre ? ' « ' + n.titre + ' »' : ''} — ${n.raison}`);
+            t(`au moins 150 fenêtres différentes ouvertes (${nWin})`, nWin >= 150 || !!process.env.GLUE3_MAXFN);
             const lines = []; for (const f of bad) for (const w of [1440, 390]) for (const l of (f.res[w] || [])) lines.push(`[${f.sig} — ${w} px] ${l}`);
             t(`rien de collé dans les ${nWin} fenêtres, à 1440 et 390 px`, !lines.length, lines.join('\n'));
             if (SHOTS && !avant) fs.writeFileSync(avantFile, JSON.stringify(bad.map(f => f.sig)));
@@ -536,36 +541,48 @@ if (require.main === module) (async () => {
 
         /* ═══ 4. les panneaux de Réglages et les menus ⋯ ═══ */
         if (ONLY !== 'fenetres') {
-            const plines = [];
-            let nPanels = 0;
-            for (const w of [1440, 390]) {
-                let p2 = await page(w);
-                const tabs = await p2.evaluate(() => window.LCNDA_APP.defaultMaintenanceTabs.map(t => t[0]));
-                for (const tab of tabs) {
-                    try {
-                        await gotoCtx(p2, {t: 'reglages', m: tab});
-                        const res = await panelScan(p2); nPanels++;
-                        for (const r of res) plines.push(`[Réglages → ${tab} — ${w} px] panneau « ${r.panel} » (${r.cls}) : ${fmt(r.f)}`);
-                        // le menu ⋯ de la section
-                        const more = await p2.$('#workspace details.ui-ph-more > summary');
-                        if (more) {
-                            await more.click().catch(() => {});
-                            const m = await p2.evaluate(src => { const det = (0, eval)('(' + src + ')'); const menu = document.querySelector('#workspace details.ui-ph-more[open] .ui-ph-menu'); if (!menu || menu.getBoundingClientRect().width < 20) return null; menu.dataset.g3Panel = 'menu'; const a = det({win: '[data-g3-panel="menu"]', pass: 'top', side: 12, vert: 4}); delete menu.dataset.g3Panel; return a; }, detect3.toString());
-                            if (m) { nPanels++; for (const f of m) if (f.type === 'bord' || f.type === 'voisins') plines.push(`[Réglages → ${tab} — ${w} px] menu ⋯ : ${fmt(f)}`); }
-                            await closeAll(p2);
-                        }
-                    } catch (e) { if (closedErr(e)) p2 = await page(w); else plines.push(`[Réglages → ${tab} — ${w} px] erreur : ${e.message.split('\n')[0]}`); }
+            const plines = []; let nPanels = 0, nScreens = 0;
+            const p0 = await page(1440); const tabs = await p0.evaluate(() => window.LCNDA_APP.defaultMaintenanceTabs.map(t => t[0])); await p0.context().close().catch(() => {});
+            const panelScan = p => p.evaluate(src => {
+                const det = (0, eval)('(' + src + ')');
+                const ws = document.querySelector('#workspace'); if (!ws) return {n: 0, out: []};
+                const wr = ws.getBoundingClientRect(); const out = [];
+                const boxed = el => { const s = getComputedStyle(el); let n = 0; for (const K of ['Left', 'Right', 'Top', 'Bottom']) if (parseFloat(s[`border${K}Width`]) >= 1 && /solid|dashed|double/.test(s[`border${K}Style`])) n++; return n === 4; };
+                const panels = [...ws.querySelectorAll('section, details, article, div, form, fieldset')].filter(el => { const r = el.getBoundingClientRect(); return r.width >= Math.min(320, wr.width * 0.6) && r.height >= 60 && boxed(el) && (!el.checkVisibility || el.checkVisibility({checkVisibilityCSS: true})) && !el.closest('dialog, .leaflet-container, .maplibregl-map, table, [contenteditable]'); });
+                let i = 0;
+                for (const el of panels) {
+                    el.dataset.g3Panel = String(++i);
+                    const a = det({win: `[data-g3-panel="${i}"]`, pass: 'top', side: 12, vert: 8, panel: true});
+                    const name = ((el.querySelector('summary, h2, h3, h4, legend, strong, b') || el).textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+                    for (const f of (Array.isArray(a) ? a : [])) out.push({panel: name, cls: (typeof el.className === 'string' ? el.className : '').split(/\s+/).slice(0, 2).join('.'), f});
+                    delete el.dataset.g3Panel;
                 }
-                await p2.context().close().catch(() => {});
+                return {n: panels.length, out};
+            }, detect3.toString());
+            for (const w of [1440, 390]) {
+                await pool(w, tabs, async (p, tab) => {
+                    await gotoCtx(p, {t: 'reglages', m: tab});
+                    const res = await panelScan(p); nPanels += res.n; nScreens++;
+                    for (const r of res.out) plines.push(`[Réglages → ${tab} — ${w} px] panneau « ${r.panel} » (${r.cls}) : ${fmt(r.f)}`);
+                    // le menu ⋯ de la section
+                    const more = await p.$('#workspace details.ui-ph-more > summary');
+                    if (more && await more.isVisible()) {
+                        await more.click({timeout: 3000}).catch(() => {});
+                        const m = await p.evaluate(src => { const det = (0, eval)('(' + src + ')'); const menu = document.querySelector('#workspace details.ui-ph-more[open] .ui-ph-menu'); if (!menu || menu.getBoundingClientRect().width < 20) return null; menu.dataset.g3Panel = 'menu'; const a = det({win: '[data-g3-panel="menu"]', pass: 'top', side: 12, vert: 4, panel: true}); delete menu.dataset.g3Panel; return a; }, detect3.toString());
+                        if (Array.isArray(m)) { nPanels++; for (const f of m) plines.push(`[Réglages → ${tab} — ${w} px] menu ⋯ : ${fmt(f)}`); }
+                        await closeAll(p);
+                    }
+                });
             }
             report.panneaux = plines;
-            t(`rien de collé dans les panneaux de Réglages et les menus ⋯ (${nPanels} écrans, 1440 et 390 px)`, !plines.length, plines.join('\n'));
+            console.log(`\nPanneaux de Réglages : ${nScreens} écrans (${tabs.length} sections × 2 largeurs), ${nPanels} panneaux et menus ⋯ mesurés`);
+            t(`rien de collé dans les panneaux de Réglages et les menus ⋯ (${nPanels}, à 1440 et 390 px)`, !plines.length, plines.join('\n'));
         }
     } finally {
         if (process.env.GLUE3_REPORT) fs.writeFileSync(process.env.GLUE3_REPORT, JSON.stringify(report, null, 1));
         if (browser !== S.browser) await browser.close().catch(() => {});
         await S.stop();
     }
-    console.log(`\n(${Math.round((Date.now() - T0) / 1000)} s)` + (fails ? `\n${fails} échec(s)` : '\nTout est bon.'));
+    console.log(`\n(${sec()})` + (fails ? `\n${fails} échec(s)` : '\nTout est bon.'));
     process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

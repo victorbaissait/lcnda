@@ -37,7 +37,7 @@ Les quatre niveaux d’un cadre (du plus fort au plus faible : seulement ici ›
 | Clé | Contenu | Gardé ? |
 |---|---|---|
 | `genealogie-cadres-app` | 4. la règle générale (Cadres de l’app) et chaque famille de cadres | oui |
-| `genealogie-cadres-pages` | 3. `{page: {sorte: style}}` ; 2. `_blocs: {genre: style}` (« Ce bloc partout » : `b.pblock.journal`, `c.h-tr-card`…) ; 1. `{page: {'i:sorte:[p12:]clé': style}}` (« Seulement ici », `p12` = la fiche ouverte) | oui (un seul objet : jamais une clé par carte en `…-<nombre>`) |
+| `genealogie-cadres-pages` | 3. `{page: {sorte: style}}` (`all` = tous les cadres de la page : « 🖼 Cadres de la page… » du ⋯ de l'en-tête, et « Toute la page » d'un cadre d'aucune sorte connue) ; 2. `_blocs: {genre: style}` (« Ce bloc partout » : `b.pblock.journal`, `c.h-tr-card`…) ; 1. `{page: {'i:sorte:[p12:]clé': style}}` (« Seulement ici », `p12` = la fiche ouverte) | oui (un seul objet : jamais une clé par carte en `…-<nombre>`) |
 | `genealogie-cadres-pages-noms` | les noms lisibles (pages, cartes, fiches) et le nombre de cadres touchés vu la dernière fois (`#n`) pour « 🖼 Tous les cadres » | oui |
 
 Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thématique, d’une enquête) restent dans la base (pas un réglage) ;
@@ -426,6 +426,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `genealogie-succ-me` | local | heritage-successoral-audit.js | non | des fiches, pages ou suggestions précises de cette base |
 | `genealogie-succ-npages` | local | heritage-successoral.js | oui |  |
 | `genealogie-succ-onglets` | local | heritage-successoral-onglets.js | oui |  |
+| `genealogie-succ-blocs` | local | ui-page-blocs.js, heritage-successoral.js | oui |  |
 | `genealogie-succ-people-view` | local | heritage-successoral-dossiers.js | oui |  |
 | `genealogie-succ-tab` | local | heritage-successoral.js | oui |  |
 | `genealogie-succ-view` | local | heritage-successoral-dossiers.js (+1) | oui |  |
