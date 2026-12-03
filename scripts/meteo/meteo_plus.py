@@ -116,6 +116,42 @@ def fit_values(key, vals, allowed, hint=None):
     return [sorted(pick)[-1]] if pick else None
 
 
+class AllRefused(Stop):
+    """Copernicus refuse toutes les formes de la demande (réparation et essais de secours)"""
+
+
+def choose_extra(key, allowed, years):
+    """un champ que l'API des contraintes connaît et que notre demande n'envoie pas (« timespan », « leadtime_hour »…) :
+    la valeur qui va avec nos années (« 1979_2000 » pour 1979), sinon la seule, sinon la plus simple → (choix, les autres)"""
+    allowed = [str(a) for a in allowed]
+    if not allowed:
+        return None, []
+    pick = None
+    if len(allowed) == 1:
+        pick = allowed[0]
+    for a in allowed:
+        if pick:
+            break
+        ys = [int(x) for x in re.findall(r'(?<!\d)(1[89]\d\d|20\d\d)(?!\d)', a)]
+        if ys and years and (any(str(y) in a for y in years) or (len(ys) >= 2 and min(ys) <= min(years) and max(years) <= max(ys))):
+            pick = a
+    if not pick and key in ('leadtime_hour', 'step'):
+        pick = '24' if '24' in allowed else sorted(allowed, key=lambda x: float(x) if x.replace('.', '').isdigit() else 1e9)[0]
+    if not pick and key == 'time':
+        pick = '00:00' if '00:00' in allowed else allowed[0]
+    pick = pick or allowed[0]
+    return pick, [a for a in allowed if a != pick]
+
+
+def snap_areas(area, step=0.05):
+    """la zone alignée sur la grille de GloFAS (centres des mailles à ±0,025°), puis en degrés entiers (en l'élargissant)"""
+    n, w, s_, e = (float(x) for x in area)
+    h = step / 2
+    up = lambda x: round(math.ceil((x - h) / step - 1e-9) * step + h, 3)
+    down = lambda x: round(math.floor((x - h) / step + 1e-9) * step + h, 3)
+    return [[up(n), down(w), down(s_), up(e)], [float(math.ceil(n)), float(math.floor(w)), float(math.floor(s_)), float(math.ceil(e))]]
+
+
 def short_list(vals, n=8):
     vals = [str(v) for v in vals]
     return (', '.join(vals[:n]) + (f' … ({len(vals)} en tout)' if len(vals) > n else '')) or 'aucune'
@@ -300,6 +336,7 @@ class CDS:
         self.key = key
         self.client = cdsapi.Client(url=self.url, key=key, quiet=True, progress=False)
         self.forms, self.fixed, self.variant = {}, {}, {}
+        self.known, self.alts, self.limit, self.first_answer = {}, {}, {}, {}
 
     def form(self, dataset):
         if dataset not in self.forms:
@@ -330,11 +367,13 @@ class CDS:
         out, sel = dict(req), {}
         keys = [k for k in req if k != 'area' and k not in DATE_KEYS] + [k for k in req if k in DATE_KEYS]
         first = True
+        self.first_answer = {}
         for k in keys:
             ans = c.apply_constraints(dataset, sel) or {}
             if first:
                 log(f'     (contraintes Copernicus : champs connus = {", ".join(sorted(ans)) or "aucun"})')
                 first = False
+                self.first_answer = ans
             allowed = ans.get(k)
             if allowed is None:  # champ sans contrainte
                 log(f'     (contraintes Copernicus : « {k} » sans contrainte)')
@@ -361,6 +400,40 @@ class CDS:
                 self.fixed.setdefault(dataset, {})[k] = out[k]
             elif k in ('month', 'hmonth') and got and got[0] in MONTH_NAMES:
                 self.fixed.setdefault(dataset, {})['__mois_en_lettres__'] = True
+        self.known[dataset] = set(self.first_answer)
+        out = self.fill_missing(dataset, out, log)
+        return out
+
+    def missing_fields(self, dataset, req):
+        dates = {'year', 'hyear'} if ({'year', 'hyear'} & set(req)) else set()
+        dates |= {'month', 'hmonth'} if ({'month', 'hmonth'} & set(req)) else set()
+        dates |= {'day', 'hday'} if ({'day', 'hday'} & set(req)) else set()
+        return sorted(k for k in self.known.get(dataset, ()) if k not in req and k != 'area' and k not in dates)
+
+    def fill_missing(self, dataset, req, log=None):
+        """les champs que l'API des contraintes connaît et que notre demande n'envoie pas (« timespan », « leadtime_hour »,
+        « time »…) : Copernicus ne trouve alors aucune ligne de sa table qui corresponde → la valeur permise qui va avec nos
+        années ; les autres restent pour les essais de secours"""
+        log = log or say
+        miss = self.missing_fields(dataset, req)
+        if not miss:
+            return req
+        c = self.datastores()
+        out = dict(req)
+        years = [int(y) for y in (req.get('year') or req.get('hyear') or []) if str(y).isdigit()]
+        sel = {k: (v if isinstance(v, list) else [v]) for k, v in req.items() if k not in FREE_KEYS and k != 'area'}
+        for k in miss:
+            allowed = (c.apply_constraints(dataset, sel) or {}).get(k)
+            if allowed is None:
+                continue
+            allowed = list(allowed) if isinstance(allowed, (list, tuple, set)) else [allowed]
+            pick, rest = choose_extra(k, allowed, years)
+            if pick is None:
+                continue
+            log(f'     (contraintes Copernicus : « {k} » manquait à notre demande ; permis = {short_list(allowed)} → {pick})')
+            out[k] = [pick]
+            sel[k] = [pick]
+            self.alts.setdefault(dataset, {})[k] = rest
         return out
 
     def retrieve(self, dataset, req, target, hint=None, variants=None):
@@ -371,8 +444,15 @@ class CDS:
             for k in ('month', 'hmonth'):
                 if k in req:
                     req[k] = [MONTH_NAMES[int(m) - 1] if str(m).isdigit() else m for m in req[k]]
+        if dataset in self.known:  # les champs manquants trouvés la dernière fois (« timespan »…), recalculés pour ces années
+            req = self.fill_missing(dataset, req, lambda *a: None)
         if dataset in self.variant:  # la forme acceptée la dernière fois (essais de secours)
             req = apply_variant(req, self.variant[dataset])
+        lim = self.limit.get(dataset)
+        if lim and len(req.get('month') or req.get('hmonth') or []) > 1:
+            raise TooLarge('Copernicus n’accepte qu’un mois par demande pour ce jeu')
+        if lim == 'jour' and len(req.get('day') or req.get('hday') or []) > 1:
+            raise TooLarge('Copernicus n’accepte qu’un jour par demande pour ce jeu')
         for attempt in (1, 2):
             try:
                 self.client.retrieve(dataset, req, target)
@@ -392,17 +472,79 @@ class CDS:
                     if fixed != req:
                         req = fixed
                         continue
-                if INVALID_COMBO.search(msg) and variants and dataset not in self.variant:
-                    got = self.try_variants(dataset, req, target, variants)
-                    if got:
+                if INVALID_COMBO.search(msg) and variants is not None and dataset not in self.variant:
+                    if self.try_variants(dataset, req, target, variants):
                         return
+                    raise AllRefused(f'Copernicus refuse toutes les formes de demande ({dataset}) : {error_text(e)[:400]}')
                 raise Stop(f'Copernicus refuse la demande {dataset} : {error_text(e)}')
+
+    def probe(self, dataset, req):
+        """déposer une demande pour voir si Copernicus l'accepte, puis l'effacer aussitôt (rien n'est téléchargé) → (oui/non, motif)"""
+        c = self.datastores()
+        try:
+            r = c.submit(dataset, req)
+        except Exception as e:  # noqa: BLE001
+            return False, error_text(e)
+        try:
+            c.delete(r.request_id)
+        except Exception:  # noqa: BLE001
+            pass
+        return True, ''
+
+    def dynamic_variants(self, dataset, req):
+        """les essais tirés de l'API des contraintes : les autres valeurs des champs manquants, « intermediate », la version la plus récente"""
+        out = []
+        for k, rest in sorted(self.alts.get(dataset, {}).items()):
+            out += [(k, [v]) for v in rest]
+        ans = self.first_answer if getattr(self, 'first_answer', None) else {}
+        for k, pref in (('product_type', 'intermediate'), ('system_version', None)):
+            allowed = [str(a) for a in (ans.get(k) or [])]
+            cur = [str(v) for v in (req.get(k) if isinstance(req.get(k), list) else [req.get(k)])]
+            want = pref if pref in allowed else (sorted(allowed)[-1] if allowed and pref is None else None)
+            if want and want not in cur:
+                out.append((k, [want]))
+        return out
 
     def try_variants(self, dataset, req, target, variants, log=None):
         """les autres formes possibles, une à une (puis la variable avec chaque autre changement) : le refus de chacune est écrit ;
         la première acceptée est retenue pour les demandes suivantes du même jeu"""
         log = log or say
-        singles = [v for v in variants if apply_variant(req, v) != req]
+        dyn = self.dynamic_variants(dataset, req)
+        # 1. la zone : un essai SANS zone (déposé puis effacé : la planète entière ferait des dizaines de Go), puis la zone alignée
+        if 'area' in req:
+            ok, why = self.probe(dataset, {k: v for k, v in req.items() if k != 'area'})
+            log(f'     essai : sans « area » (déposé puis effacé) ↳ {"accepté" if ok else "refusé : " + why[:160]}')
+            if ok:
+                for a in snap_areas(req['area']):
+                    v = ('area', a)
+                    log(f'     essai : « area » = {a}')
+                    try:
+                        self.client.retrieve(dataset, apply_variant(req, v), target)
+                    except Exception as e:  # noqa: BLE001
+                        log(f'       ↳ refusé : {error_text(e)[:200]}')
+                        continue
+                    log(f'       ↳ accepté : « area » = {a} (gardé pour la suite)')
+                    self.variant[dataset] = v
+                    return True
+                raise AllRefused('Copernicus accepte la demande sans zone mais refuse notre zone, même alignée sur sa grille '
+                                 '(sans zone : la planète entière, trop gros pour un pack)')
+        # 2. la taille : un seul mois, puis un seul jour (déposés puis effacés) ; accepté → la demande est recoupée
+        mk = 'month' if 'month' in req else 'hmonth' if 'hmonth' in req else None
+        dk = 'day' if 'day' in req else 'hday' if 'hday' in req else None
+        if mk and len(req[mk]) > 1:
+            ok, why = self.probe(dataset, dict(req, **{mk: req[mk][:1]}))
+            log(f'     essai : un seul mois ({req[mk][0]}, déposé puis effacé) ↳ {"accepté" if ok else "refusé : " + why[:160]}')
+            if ok:
+                self.limit[dataset] = 'mois'
+                raise TooLarge('Copernicus n’accepte qu’un mois par demande pour ce jeu')
+        if mk and dk and len(req[dk]) > 1:
+            ok, why = self.probe(dataset, dict(req, **{mk: req[mk][:1], dk: req[dk][:1]}))
+            log(f'     essai : un seul jour ({req[mk][0]}-{req[dk][0]}, déposé puis effacé) ↳ {"accepté" if ok else "refusé : " + why[:160]}')
+            if ok:
+                self.limit[dataset] = 'jour'
+                raise TooLarge('Copernicus n’accepte qu’un jour par demande pour ce jeu')
+        # 3. les autres valeurs que permettent les contraintes, puis les formes connues (variable, format…)
+        singles = [v for v in dyn + list(variants) if apply_variant(req, v) != req]
         var = [v for v in singles if v[0] == 'variable']
         tries = singles + [(a, b) for a in var for b in singles if b[0] != 'variable']
         for v in tries:
@@ -602,6 +744,8 @@ class GridBuilder:
             self.say(f'     {self.kind} {label} : {r["name"]}… (la file d’attente de Copernicus peut prendre du temps)')
             try:
                 self.cds.retrieve(r['dataset'], req, target + '.part', r.get('hint'), r.get('variants'))
+            except AllRefused as e:
+                raise Stop(f'{self.spec["title"].split(" (")[0]} : Copernicus refuse toutes les formes de demande ; pack non fabriqué. ({e})')
             except TooLarge:
                 if len(months) > 1:  # d'abord par mois : 1–6 et 7–12, puis 1–3…
                     h = len(months) // 2

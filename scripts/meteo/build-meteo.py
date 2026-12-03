@@ -2689,6 +2689,8 @@ def build_plus(a):
         P.build(a.quoi, out, (a.depuis or 0, a.until), a.offline, a.test)
     except (P.Stop, Stop) as e:
         say(f'\n⛔ {e}\n')
+        if os.environ.get('GITHUB_ACTIONS'):  # le message en tête de la page du run, pas seulement dans le journal
+            print(f'::error title=Pack {a.quoi} non fabriqué::{str(e)[:900]}', flush=True)
         return 2
     except KeyboardInterrupt:
         say('\n⏸ Arrêté. Relance la même commande : le programme reprendra où il en était.')

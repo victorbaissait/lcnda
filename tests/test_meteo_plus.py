@@ -358,6 +358,7 @@ class Constraints(unittest.TestCase):
         c = P.CDS.__new__(P.CDS)
         cons = FakeConstraints()
         c.client, c.url, c.key, c.forms, c.fixed, c.variant = FakeLegacy(cons), P.EWDS_URL, 'x', {'cems-glofas-historical': None}, {}, {}
+        c.known, c.alts, c.limit, c.first_answer = {}, {}, {}, {}
         return c, cons
 
     def test_fit_values(self):
@@ -489,6 +490,147 @@ class Constraints(unittest.TestCase):
         e = Exception('400 Client Error: Bad Request for url: https://x/execution\ninvalid request\nRequest has not produced a valid combination of values')
         self.assertEqual(P.error_text(e), 'invalid request — Request has not produced a valid combination of values')
 
+
+
+class FakeEWDS:
+    """un faux EWDS réglable : l'API des contraintes (rows : la table du serveur, comme dans le run 46984173562 — tout est
+    « permis ») et le dépôt, qui accepte ou refuse selon accept(req) ; submit/delete pour les essais déposés puis effacés"""
+    ROW = dict(system_version='version_4_0', hydrological_model='lisflood', product_type='consolidated',
+               variable='average_river_discharge_in_the_last_24_hours')
+
+    def __init__(self, accept, rows=None):
+        self.accept, self.rows = accept, rows or [dict(self.ROW), dict(self.ROW, system_version='version_5_0'), dict(self.ROW, product_type='intermediate')]
+        self.client = self
+        self.asked, self.probes, self.deleted = [], [], []
+
+    def apply_constraints(self, dataset, sel):
+        def ok(r):
+            return all(k not in sel or str(r[k]) in [str(x) for x in (sel[k] if isinstance(sel[k], list) else [sel[k]])] for k in r)
+        rows = [r for r in self.rows if ok(r)]
+        keys = sorted({k for r in self.rows for k in r})
+        out = {k: sorted({str(r[k]) for r in rows if k in r}) for k in keys}
+        out.update(year=[str(y) for y in range(1979, 2027)], month=[f'{m:02d}' for m in range(1, 13)], day=[f'{d:02d}' for d in range(1, 32)],
+                   data_format=['grib2', 'netcdf'], download_format=['unarchived', 'zip'], area=[])
+        return out
+
+    def refuse(self, req):
+        raise Exception('400 Client Error: Bad Request for url: https://ewds/execution\ninvalid request\n'
+                        'Request has not produced a valid combination of values, please check your selection.\n' + repr(req))
+
+    def retrieve(self, dataset, req, target):
+        self.asked.append(dict(req))
+        if not self.accept(req):
+            self.refuse(req)
+        with open(target, 'w') as f:
+            f.write('ok')
+
+    def submit(self, dataset, req):
+        self.probes.append(dict(req))
+        if not self.accept(req):
+            self.refuse(req)
+        return type('R', (), {'request_id': f'p{len(self.probes)}'})()
+
+    def delete(self, *ids):
+        self.deleted += ids
+
+
+class Fallbacks(unittest.TestCase):
+    """run 46984173562 : les contraintes disent tout « permis », les 12 formes connues sont refusées. Les essais suivants"""
+
+    def cds(self, server):
+        c = P.CDS.__new__(P.CDS)
+        c.client, c.url, c.key, c.forms, c.fixed, c.variant = server, P.EWDS_URL, 'x', {'cems-glofas-historical': None}, {}, {}
+        c.known, c.alts, c.limit, c.first_answer = {}, {}, {}, {}
+        return c
+
+    def req(self, year=1979, months=range(1, 13)):
+        spec = P.SPECS['plus-rivieres']['requests'][0]
+        r = dict(spec['req'], variable=['average_river_discharge_in_the_last_24_hours'])
+        r.update(year=[str(year)], month=[f'{m:02d}' for m in months], day=[f'{d:02d}' for d in range(1, 32)], area=list(P.SPECS['plus-rivieres']['area']))
+        return spec, r
+
+    def go(self, c, req, spec):
+        said, real = [], P.say
+        P.say = lambda *a: said.append(' '.join(map(str, a)))
+        try:
+            c.retrieve('cems-glofas-historical', req, os.devnull, spec['hint'], spec['variants'])
+        finally:
+            P.say = real
+        return '\n'.join(said)
+
+    def test_missing_timespan(self):
+        """« timespan » : connu de l'API des contraintes, absent de notre demande → ajouté (la valeur qui va avec l'année)"""
+        rows = [dict(FakeEWDS.ROW, timespan='1979_2000'), dict(FakeEWDS.ROW, timespan='2001_2025')]
+        srv = FakeEWDS(lambda r: r.get('timespan') == (['1979_2000'] if r['year'] == ['1979'] else ['2001_2025']), rows)
+        c = self.cds(srv)
+        spec, req = self.req()
+        log = self.go(c, req, spec)
+        self.assertIn('« timespan » manquait à notre demande ; permis = 1979_2000, 2001_2025 → 1979_2000', log)
+        self.assertEqual(srv.asked[-1]['timespan'], ['1979_2000'])
+        n = len(srv.asked)
+        self.go(c, self.req(2005)[1], spec)
+        self.assertEqual((len(srv.asked), srv.asked[-1]['timespan']), (n + 1, ['2001_2025']), 'l’année suivante part tout de suite avec la bonne période')
+
+    def test_one_month_only(self):
+        """un seul mois accepté (essai déposé puis effacé) → « trop gros » : la demande est recoupée, et la limite retenue"""
+        srv = FakeEWDS(lambda r: len(r['month']) == 1)
+        c = self.cds(srv)
+        spec, req = self.req()
+        with self.assertRaises(P.TooLarge):
+            self.go(c, req, spec)
+        self.assertEqual(c.limit['cems-glofas-historical'], 'mois')
+        self.assertTrue(srv.deleted, 'l’essai est effacé chez Copernicus')
+        n = len(srv.asked)
+        with self.assertRaises(P.TooLarge):
+            self.go(c, self.req(months=range(1, 7))[1], spec)
+        self.assertEqual(len(srv.asked), n, 'six mois : recoupé sans redemander')
+        self.go(c, self.req(months=[3])[1], spec)
+        self.assertEqual(srv.asked[-1]['month'], ['03'])
+
+    def test_area_aligned(self):
+        """Copernicus accepte sans zone mais pas notre zone → la zone alignée sur les centres des mailles (±0,025°)"""
+        good = [51.625, -5.525, 41.175, 10.625]
+        srv = FakeEWDS(lambda r: 'area' not in r or [float(x) for x in r['area']] == good)
+        c = self.cds(srv)
+        spec, req = self.req()
+        log = self.go(c, req, spec)
+        self.assertIn('sans « area » (déposé puis effacé) ↳ accepté', log)
+        self.assertEqual(srv.asked[-1]['area'], good)
+        self.assertTrue(all('area' in r for r in srv.asked), 'jamais de téléchargement sans zone (la planète entière)')
+
+    def test_latest_version(self):
+        """la version la plus récente listée par les contraintes (version_5_0)"""
+        srv = FakeEWDS(lambda r: r['system_version'] == ['version_5_0'])
+        c = self.cds(srv)
+        spec, req = self.req()
+        log = self.go(c, req, spec)
+        self.assertIn("essai : « system_version » = ['version_5_0']", log)
+        self.assertEqual(c.variant['cems-glofas-historical'], ('system_version', ['version_5_0']))
+
+    def test_all_refused_clean_stop(self):
+        srv = FakeEWDS(lambda r: False)
+        c = self.cds(srv)
+        spec, req = self.req()
+        with self.assertRaises(P.AllRefused):
+            self.go(c, req, spec)
+        self.assertTrue(any(r['product_type'] == ['intermediate'] for r in srv.asked), '« intermediate » essayé')
+
+        class Refuses:
+            def retrieve(self, *a, **k):
+                raise P.AllRefused('Copernicus refuse toutes les formes de demande (cems-glofas-historical) : invalid request')
+        tmp = tempfile.mkdtemp(prefix='meteo-glofas-')
+        try:
+            with self.assertRaises(P.Stop) as cm:
+                P.GridBuilder('plus-rivieres', tmp, (1980, 1980), Refuses(), log=lambda *a: None).run()
+            self.assertTrue(str(cm.exception).startswith('Débit des rivières : Copernicus refuse toutes les formes de demande ; pack non fabriqué'))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_choose_extra_and_snap(self):
+        self.assertEqual(P.choose_extra('timespan', ['1979_2000', '2001_2025'], [1985])[0], '1979_2000')
+        self.assertEqual(P.choose_extra('leadtime_hour', ['6', '24', '48'], [1985])[0], '24')
+        self.assertEqual(P.choose_extra('foo', ['only'], [1985]), ('only', []))
+        self.assertEqual(P.snap_areas([51.6, -5.5, 41.2, 10.6]), [[51.625, -5.525, 41.175, 10.625], [52.0, -6.0, 41.0, 11.0]])
 
 if __name__ == '__main__':
     unittest.main(verbosity=1)
