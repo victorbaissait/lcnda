@@ -2322,7 +2322,9 @@
             ];
             UI.openExportDialog({title: fileBase() + (onlySel ? ' ' + i18n('(sélection)') : ''), defaultName: fileBase() + (onlySel ? ' ' + i18n('(sélection)') : ''), quality: 300, saveCopy: !!A().importMediaFile,
                 info: onlySel ? A().plural(sel.size, 'élément choisi', 'éléments choisis') : A().plural(items.length, 'élément'),
-                preview: () => thumbnail(360, 240, 0, 'image/png', onlySel), formats});
+                preview: () => thumbnail(360, 240, 0, 'image/png', onlySel), formats,
+                // + WebP (et PDF de la sélection), 📤 le tableau en image vers un outil de l'app (Mise en page, Présentation, Montage…) : la fenêtre d'export commune (app-fiche-exports.js)
+                content: {kind: 'image', title: fileBase(), image: async (mime, o) => (await fetch(await boardImage(mime, Number(o?.quality) || 150, onlySel))).blob()}});
         }
         // 📤 le tableau entier en image (PNG) → le menu commun « Envoyer vers… » (rangée d'abord dans les médias)
         async function sendBoardImage(anchor) {
