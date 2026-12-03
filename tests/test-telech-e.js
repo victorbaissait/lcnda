@@ -124,6 +124,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         const ctx = await browser.newContext({viewport: {width: 1440, height: 900}});
         await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => { outside.push(r.request().url()); return r.abort(); }); // pas d'Internet dans l'essai
         const p = await ctx.newPage();
+        await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
         p.on('pageerror', e => errs.push(e.message));
         p.on('console', m => { if (m.type() === 'error' && /Failed to fetch|telech-e|te-/i.test(m.text())) errs.push(m.text()); });
         p.on('request', r => { if (r.url().startsWith(base)) local.push(r.url()); });

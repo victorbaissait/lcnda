@@ -7,7 +7,10 @@
  * 4 côtés »), la taille de la tuile et la tranche, ↶ Annuler, 🗑 Tout effacer, l'aperçu en direct sur un cadre exemple.
  * Les dessins sont en currentColor (la couleur choisie dans le panneau du cadre) ; enregistrés par ext.cadres.traits.write (le SVG
  * repassé par la liste blanche, 8 Ko au plus ; même règle côté serveur : lib/cadres.php, cadre_traits_clean).
- * API : window.LCNDA_EXT.cadresTraits = {open({color, from, onUse(id), onClose()}), close()}. Essai : tests/test-cadres-traits.js.
+ * « 📚 Depuis la bibliothèque de formes » : une forme choisie dans le sélecteur commun (shape-picker.js) devient le motif répété
+ * le long des côtés, avec une forme pour les coins (la même, une autre ou aucune) ; taille, espacement, rotation (tourner sur les
+ * 4 côtés), rempli ou contour ; le résultat est un trait à moi comme les autres (enregistré, ou repris dans l'éditeur).
+ * API : window.LCNDA_EXT.cadresTraits = {open({color, from, onUse(id), onClose()}), close()}. Essais : tests/test-cadres-traits.js, tests/test-formes-tout.js.
  */
 (() => {
     'use strict';
@@ -78,6 +81,7 @@
                         <label class="cadre-tr-from"><span>${esc(T('À partir de…'))}</span><select data-tr-from aria-label="${esc(T('À partir de…'))}">${fromOptions()}</select></label>
                         <button type="button" class="button small secondary" data-tr-fromgo>${esc(T('Partir de ce trait'))}</button>
                         <button type="button" class="button small secondary" data-tr-import>${esc(T('⤒ Importer un fichier…'))}</button>
+                        <button type="button" class="button small secondary" data-tr-lib>📚 ${esc(T('Depuis la bibliothèque de formes'))}</button>
                         <input type="file" accept=".json,.svg,application/json,image/svg+xml" data-tr-file hidden>
                     </div>
                     ${msg ? `<p class="cadre-tr-msg" role="status">${esc(msg)}</p>` : ''}
@@ -136,6 +140,81 @@
                 </div>
                 ${msg ? `<p class="cadre-tr-msg is-err" role="alert">${esc(msg)}</p>` : ''}
                 <div class="modal-actions"><button type="button" class="button small secondary" data-tr-back>${esc(T('← Mes traits'))}</button><span class="spacer"></span><button type="button" class="button small secondary" data-tr-save>${esc(T('💾 Enregistrer'))}</button>${o.onUse ? `<button type="button" class="button small" data-tr-saveuse>${esc(T('Enregistrer et utiliser'))}</button>` : ''}</div>`;
+        }
+        /* ── 📚 depuis la bibliothèque de formes : le motif des côtés et celui des coins ── */
+        let lb = null;
+        const LB_T = 24; // la tranche : la case d'un coin, l'épaisseur de la bande
+        function libView() {
+            const opt = (v, cur, l) => `<option value="${v}"${String(v) === String(cur) ? ' selected' : ''}>${esc(l)}</option>`;
+            return `<div class="modal-head"><div><span class="eyebrow">${esc(T('Mes traits'))}</span><h2 id="cadre-tr-title">📚 ${esc(T('Depuis la bibliothèque de formes'))}</h2></div><button type="button" class="icon-button" data-tr-x aria-label="${esc(T('Fermer'))}">×</button></div>
+                <div class="modal-body sp-make cadre-tr-lib">
+                    <div data-trl-picker></div>
+                    <div class="sp-make-side">
+                        <div class="sp-seg" role="group" aria-label="${esc(T('Choisir la forme'))}"><button type="button" class="button small secondary" data-trl-target="main" aria-pressed="${lb.target === 'main'}">${esc(T('Motif des côtés'))}</button><button type="button" class="button small secondary" data-trl-target="corner" aria-pressed="${lb.target === 'corner'}">${esc(T('Forme des coins'))}</button></div>
+                        <p class="sp-make-pick" data-trl-pick></p>
+                        <label><span>${esc(T('Coins'))}</span><select data-trl-corner>${opt('same', lb.corner, T('La même forme'))}${opt('other', lb.corner, T('Une autre forme'))}${opt('none', lb.corner, T('Aucune'))}</select></label>
+                        <label><span>${esc(T('Taille du motif'))} <output data-trl-o="pct">${lb.pct} %</output></span><input type="range" min="30" max="100" step="5" value="${lb.pct}" data-trl-pct></label>
+                        <label><span>${esc(T('Espacement'))} <output data-trl-o="gap">${lb.gap} %</output></span><input type="range" min="0" max="150" step="5" value="${lb.gap}" data-trl-gap></label>
+                        <label><span>${esc(T('Rotation'))}</span><select data-trl-rot>${[0, 45, 90, 180, 270].map(v => opt(v, lb.rot, v + '°')).join('')}</select></label>
+                        <label class="sp-inline"><input type="checkbox" data-trl-turn ${lb.turn ? 'checked' : ''}> ${esc(T('Tourner sur les 4 côtés'))}</label>
+                        <div class="sp-seg" role="group" aria-label="${esc(T('Rempli ou contour'))}"><button type="button" class="button small secondary" data-trl-fill="1" aria-pressed="${lb.fill}">${esc(T('Rempli'))}</button><button type="button" class="button small secondary" data-trl-fill="0" aria-pressed="${!lb.fill}">${esc(T('Contour'))}</button></div>
+                        <div class="sp-make-pv cadre-tr-pv" data-trl-pv>${esc(T('Aperçu'))}</div>
+                        <small class="muted" data-trl-kb></small>
+                        <p class="sp-make-msg" data-trl-msg role="status"></p>
+                    </div>
+                </div>
+                <div class="modal-actions"><button type="button" class="button small secondary" data-tr-back>${esc(T('← Mes traits'))}</button><span class="spacer"></span><button type="button" class="button small secondary" data-trl-edit>✏️ ${esc(T('Continuer dans l’éditeur'))}</button><button type="button" class="button small secondary" data-trl-save>${esc(T('💾 Enregistrer'))}</button>${o.onUse ? `<button type="button" class="button small" data-trl-saveuse>${esc(T('Enregistrer et utiliser'))}</button>` : ''}</div>`;
+        }
+        /** le trait fait de la forme : {trait, S} ou {err} (trop détaillé pour 8 Ko, rien de choisi) */
+        function libBuild() {
+            const SP = ext.shapePicker;
+            if (!lb.main || !SP) return {err: T('Choisis une forme dans la liste.')};
+            const t = LB_T, m = t * lb.pct / 100, L = Math.max(4, Math.round(m + t * lb.gap / 100)), S = 2 * t + L, h = t / 2;
+            const sides = [[t + L / 2, h, 0], [S - h, t + L / 2, 90], [t + L / 2, S - h, 180], [h, t + L / 2, 270]];
+            const corners = [[h, h, 0], [S - h, h, 90], [S - h, S - h, 180], [h, S - h, 270]];
+            const cornSh = lb.corner === 'none' ? null : lb.corner === 'other' ? (lb.cornerSh || lb.main) : lb.main;
+            for (const prec of [0.1, 0.2, 0.5, 1]) {
+                const one = (sh, [cx, cy, r]) => SP.placed(sh, {size: m, cx, cy, rot: lb.rot + (lb.turn ? r : 0), fill: lb.fill, sw: 1.5, prec});
+                const parts = [...sides.map(c => one(lb.main, c)), ...(cornSh ? corners.map(c => one(cornSh, c)) : [])];
+                if (parts.some(x => !x)) continue;
+                const svg = wrap(S, parts.join(''));
+                if (svg.length > TR().MAX) continue;
+                const tr = TR().clean({id: 'x', nom: lb.main.n, svg, tranche: t});
+                if (tr) return {trait: tr, S};
+            }
+            return {err: T('Cette forme est trop détaillée pour un trait de cadre (8 Ko au plus). Choisis-en une plus simple, ou mets « Coins : Aucune ».')};
+        }
+        function libRefresh() {
+            if (!lb) return;
+            const r = libBuild(), q = s => el.querySelector(s);
+            const pick = q('[data-trl-pick]'); if (pick) pick.innerHTML = lb.main ? `${esc(T('Motif :'))} <b data-i18n-off>${esc(lb.main.n)}</b>${lb.corner === 'other' && lb.cornerSh ? `<br>${esc(T('Coins :'))} <b data-i18n-off>${esc(lb.cornerSh.n)}</b>` : ''}` : esc(T('Choisis une forme dans la liste.'));
+            const pvEl = q('[data-trl-pv]'); if (pvEl) pvEl.setAttribute('style', r.trait ? pv(r.trait, 14) : '');
+            const kb = q('[data-trl-kb]'); if (kb) kb.textContent = r.trait ? T('{n} Ko sur 8', {n: String(Math.round(r.trait.svg.length / 102.4) / 10).replace('.', ',')}) : '';
+            const msgEl = q('[data-trl-msg]'); if (msgEl) { msgEl.textContent = lb.main && r.err ? '⚠️ ' + r.err : ''; msgEl.classList.toggle('is-err', !!(lb.main && r.err)); }
+            el.querySelectorAll('[data-trl-edit], [data-trl-save], [data-trl-saveuse]').forEach(b => { b.disabled = !r.trait; });
+            el.querySelectorAll('[data-trl-target]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.trlTarget === lb.target)));
+            el.querySelectorAll('[data-trl-fill]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.trlFill === '1') === lb.fill)));
+            return r;
+        }
+        function openLib() {
+            lb = {main: null, cornerSh: null, corner: 'same', target: 'main', pct: 80, gap: 25, rot: 0, turn: true, fill: true, picker: null};
+            view = 'lib'; msg = ''; el.innerHTML = libView();
+            const host = el.querySelector('[data-trl-picker]');
+            if (ext.shapePicker) lb.picker = ext.shapePicker.mount(host, {onPick: sh => { if (lb.target === 'corner') { lb.cornerSh = sh; lb.corner = 'other'; const sel = el.querySelector('[data-trl-corner]'); if (sel) sel.value = 'other'; } else lb.main = sh; libRefresh(); }});
+            else host.innerHTML = `<p class="muted">${esc(T('La bibliothèque de formes n’est pas disponible.'))}</p>`;
+            libRefresh();
+            setTimeout(() => lb?.picker?.focus(), 0);
+        }
+        const libClose = () => { lb?.picker?.destroy(); lb = null; };
+        function libSave(use, toEditor) {
+            const r = libBuild(); if (!r.trait) { libRefresh(); return; }
+            if (toEditor) { const nm = lb.main.n; libClose(); startEdit(null, nm); ed.S = r.S; ed.fond = inner(r.trait.svg); ed.tranche = r.trait.tranche; draw(); return; }
+            const list = TR().read(); if (list.length >= 40) { const m0 = el.querySelector('[data-trl-msg]'); if (m0) { m0.textContent = '⚠️ ' + T('40 traits au plus : supprime-en un d’abord.'); m0.classList.add('is-err'); } return; }
+            const id = uid(), t = TR().clean({...r.trait, id, nom: lb.main.n});
+            hist.push(list); TR().write([...list, t]);
+            libClose();
+            if (use && o.onUse) { try { o.onUse(id); } catch (e) { console.error(e); } el.close(); return; }
+            view = 'home'; msg = T('Trait « {nm} » enregistré.', {nm: t.nom}); draw();
         }
         function draw() {
             const focus = document.activeElement && el.contains(document.activeElement) ? [...el.querySelectorAll('button, input, select')].indexOf(document.activeElement) : -1;
@@ -207,6 +286,12 @@
                 startEdit(null, lab); ed.S = TR().size(svg)[0]; ed.fond = inner(svg); ed.tranche = base ? base.tranche : 12; draw(); return;
             }
             if ('trImport' in d) { el.querySelector('[data-tr-file]')?.click(); return; }
+            if ('trLib' in d) { openLib(); return; }
+            if (d.trlTarget && lb) { lb.target = d.trlTarget; lb.picker?.setCurrent((lb.target === 'corner' ? lb.cornerSh : lb.main)?.k || ''); libRefresh(); return; }
+            if (d.trlFill && lb) { lb.fill = d.trlFill === '1'; libRefresh(); return; }
+            if ('trlEdit' in d) { libSave(false, true); return; }
+            if ('trlSave' in d) { libSave(false); return; }
+            if ('trlSaveuse' in d) { libSave(true); return; }
             if ('trUndo' in d) { if (!hist.length) return; TR().write(hist.pop()); msg = T('Annulé.'); draw(); return; }
             if (d.trUse) { try { o.onUse?.(d.trUse); } catch (err) { console.error(err); } el.close(); return; }
             if (d.trEdit) { const t = TR().get(d.trEdit); if (t) startEdit(t); return; }
@@ -216,12 +301,24 @@
             if (d.trTool) { ed.tool = d.trTool; draw(); return; }
             if ('trEundo' in d) { const h = ed.hist.pop(); if (h) { ed.fond = h.fond; ed.shapes = h.shapes; } draw(); return; }
             if ('trClear' in d) { push(); ed.fond = ''; ed.shapes = []; draw(); return; }
-            if ('trBack' in d) { view = 'home'; ed = null; msg = ''; draw(); return; }
+            if ('trBack' in d) { libClose(); view = 'home'; ed = null; msg = ''; draw(); return; }
             if ('trSave' in d) { save(false); return; }
             if ('trSaveuse' in d) { save(true); }
         });
+        const libInput = x => {
+            const d = x.dataset || {};
+            if ('trlPct' in d) lb.pct = Math.max(30, Math.min(100, Number(x.value) || 80));
+            else if ('trlGap' in d) lb.gap = Math.max(0, Math.min(150, Number(x.value) || 0));
+            else if ('trlRot' in d) lb.rot = [0, 45, 90, 180, 270].includes(Number(x.value)) ? Number(x.value) : 0;
+            else if ('trlTurn' in d) lb.turn = x.checked;
+            else if ('trlCorner' in d) { lb.corner = ['same', 'other', 'none'].includes(x.value) ? x.value : 'same'; if (lb.corner === 'other' && !lb.cornerSh) { lb.target = 'corner'; lb.picker?.setCurrent(''); } }
+            else return;
+            const out = el.querySelector(`[data-trl-o="${'trlPct' in d ? 'pct' : 'gap'}"]`); if (out && ('trlPct' in d || 'trlGap' in d)) out.textContent = `${x.value} %`;
+            libRefresh();
+        };
         el.addEventListener('change', async e => {
             const x = e.target, d = x.dataset || {};
+            if (view === 'lib') { if (lb) libInput(x); return; }
             if (d.trName) { const list = TR().read(), t = list.find(y => y.id === d.trName), v = x.value.trim(); if (!t || !v || v === t.nom) return; const before = t.nom; t.nom = v; listChange(list, T('Trait « {a} » renommé « {b} ».', {a: before, b: TR().clean(t)?.nom || v})); return; }
             if ('trFile' in d) {
                 const f = x.files?.[0]; if (!f) return;
@@ -238,13 +335,13 @@
             if ('trSize' in d) { const v = Number(x.value); if (SIZES.includes(v) || v === ed.S) { ed.S = v; ed.tranche = Math.min(ed.tranche, Math.floor(v / 2)); draw(); } return; }
             if ('trTranche' in d) { const v = Math.round(Number(x.value)); ed.tranche = Number.isFinite(v) ? Math.max(1, Math.min(Math.floor(ed.S / 2), v)) : 12; draw(); }
         });
-        el.addEventListener('input', e => { if (ed && e.target.matches('[data-tr-nom]')) { ed.nom = e.target.value; refresh(); } });
+        el.addEventListener('input', e => { if (view === 'lib' && lb && e.target.matches('input[type=range]')) { libInput(e.target); return; } if (ed && e.target.matches('[data-tr-nom]')) { ed.nom = e.target.value; refresh(); } });
         el.addEventListener('keydown', e => {
             if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !e.target.matches('input[type=text], input[type=number]')) {
                 e.preventDefault(); el.querySelector(view === 'edit' ? '[data-tr-eundo]' : '[data-tr-undo]')?.click();
             }
         });
-        el.addEventListener('close', () => { el.remove(); if (dlg === el) dlg = null; try { o.onClose?.(); } catch (e) { console.error(e); } });
+        el.addEventListener('close', () => { libClose(); el.remove(); if (dlg === el) dlg = null; try { o.onClose?.(); } catch (e) { console.error(e); } });
         dlg = el;
         draw();
         el.showModal();

@@ -95,6 +95,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         const ctx = await browser.newContext({viewport: {width: 1440, height: 900}});
         await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => { outside.push(r.request().url()); return r.abort(); }); // pas d'Internet : tout ce qui sortirait est compté
         const p = await ctx.newPage();
+        await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
         p.on('pageerror', e => errs.push(e.message));
         p.on('console', m => { if (m.type() === 'error' && /Failed to fetch|tg-|telech-g/i.test(m.text())) errs.push(m.text()); });
         await p.goto(base); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP?.defaultPersonBlocks, null, {timeout: 30000});
@@ -122,6 +123,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         });
         await t('Luc MAZAUD (vivant), Pierre DURAND (confidentiel), mode consultation : pas de « Chercher ce nom », pas de comparaison de noms, rien ne part sur Internet', async () => {
             const k = await ctx.newPage(); k.on('pageerror', e => errs.push(e.message));
+            await k.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
             await k.goto(base); await k.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.telechG, null, {timeout: 30000});
             await k.waitForLoadState('networkidle').catch(() => {}); await sleep(800);
             const n0 = outside.length;
@@ -175,6 +177,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             const m = await browser.newContext({viewport: {width: 390, height: 844}, colorScheme: 'dark'});
             await m.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => { outside.push(r.request().url()); return r.abort(); });
             const q = await m.newPage(); q.on('pageerror', e => errs.push(e.message));
+            await q.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
             await q.goto(base); await q.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.telechG, null, {timeout: 30000});
             await q.waitForLoadState('networkidle').catch(() => {}); await sleep(1500);
             await q.evaluate(async () => { document.documentElement.dataset.theme = 'dark'; const ws = document.getElementById('workspace'); const h = document.createElement('div'); h.id = 'tg-essai'; ws.prepend(h);

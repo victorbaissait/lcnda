@@ -98,6 +98,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         const ctx = await browser.newContext({viewport: {width: 1440, height: 900}});
         await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => { outside.push(r.request().url()); return r.abort(); }); // pas d'Internet : tout ce qui sortirait est compté
         const p = await ctx.newPage();
+        await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
         p.on('pageerror', e => errs.push(e.message));
         p.on('console', m => { if (m.type() === 'error' && /Failed to fetch|tf-|telech-f/i.test(m.text())) errs.push(m.text()); });
         await p.goto(base); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP?.defaultPersonBlocks, null, {timeout: 30000});
@@ -125,6 +126,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         await t('Luc MAZAUD (vivant) et mode consultation : rien ne part sur Internet (aucune requête hors de l’ordinateur)', async () => {
             // une page neuve, sans fiche ouverte (les autres modules de la fiche chargent leurs images) : seul ce module travaille
             const k = await ctx.newPage(); k.on('pageerror', e => errs.push(e.message));
+            await k.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
             // ce que CETTE page demande hors de l'ordinateur (l'autre page, hors consultation, peut encore finir de charger la fiche de Jean)
             const kOut = []; k.on('request', r => { if (/^https?:\/\/(?!127\.0\.0\.1)/.test(r.url())) kOut.push(r.url()); });
             await k.goto(base); await k.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.telechF, null, {timeout: 30000});
@@ -189,6 +191,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             const m = await browser.newContext({viewport: {width: 390, height: 844}, colorScheme: 'dark'});
             await m.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => { outside.push(r.request().url()); return r.abort(); });
             const q = await m.newPage(); q.on('pageerror', e => errs.push(e.message));
+            await q.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
             await q.goto(base); await q.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.telechF, null, {timeout: 30000});
             // le village d'Évreux et la fiche de Jean, posés dans l'espace de travail (la mise en page de l'app : marges, colonne)
             await q.waitForLoadState('networkidle').catch(() => {}); await sleep(1500);
