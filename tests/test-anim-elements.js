@@ -5,7 +5,11 @@
  *    le panneau replié au départ ; « ✎ Personnaliser chaque élément » l'ouvre ; le titre (taille, couleur, texte), l'année du
  *    diagramme en doublon cachée, la légende du diagramme déplacée (curseur, puis à la souris dans l'aperçu), un clic dans
  *    l'aperçu choisit l'élément ; l'aperçu change ; ↶ Annuler revient ; ↺ Remettre comme au départ (un élément, tout) ;
- *    enregistré avec le film (rechargement) ; l'image de l'export (drawFrame, GIF) suit les réglages ; 390 px sans débordement.
+ *    enregistré avec le film (rechargement) ; l'image de l'export (drawFrame, GIF) suit les réglages ; 390 px sans débordement ;
+ *  · 🔤 la police d'un élément et du film : la liste commune de l'app (app-fonts.js, autant que « 🎨 Design de ce trésor »),
+ *    appliquée dans l'aperçu et dans l'image de l'export, chargée avant la 1re image ; la légende des groupes est un élément
+ *    (cachée, agrandie) ; la note et la source se réécrivent ; net et lisible (image 1920×1080 : source ≥ 2,2 % de la hauteur,
+ *    le dessin jamais agrandi depuis une petite image ; l'aperçu à la densité de l'écran).
  *   node tests/test-anim-elements.js   (SHOT=/dossier pour les captures avant / après, deviceScaleFactor 2) */
 'use strict';
 const assert = require('assert');
@@ -37,7 +41,7 @@ async function nodePart() {
         assert.deepEqual(keys({type: 'vectormap'}), ['title', 'year', 'picture', 'caption']);
         assert.deepEqual(keys({type: 'tree'}), ['title', 'caption']);
         const d = keys({type: 'diagram', spec: {kind: 'grille'}});
-        ['title', 'year', 'picture', 'dgTitle', 'dgYear', 'dgLegend', 'dgNote', 'dgSource', 'k:cells', 'caption'].forEach(k => assert.ok(d.includes(k), `diagramme : ${k}`));
+        ['title', 'year', 'picture', 'dgTitle', 'dgYear', 'dgLegend', 'dgGroups', 'dgNote', 'dgSource', 'k:cells', 'caption'].forEach(k => assert.ok(d.includes(k), `diagramme : ${k}`));
         assert.ok(!d.includes('k:bad'), 'un élément mal déclaré (sélecteur) est ignoré');
         // avec la préparation : seulement ce qui est dans le dessin ; pas de grande année sans dates
         const only = keys({type: 'diagram', spec: {kind: 'grille'}}).length > R.elementsOf({type: 'diagram', spec: {kind: 'grille'}}, {found: new Set(['dgTitle']), time: null, spec: {kind: 'grille'}}).length;
@@ -218,6 +222,88 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
                 return {keys: R.elementsOf(ts).map(e => e.key), diff: a.h !== b.h, green: b.hits};
             });
             assert.deepEqual(r.keys, ['heading', 'subtitle', 'caption']); assert.ok(r.diff); assert.ok(r.green > 100, `le titre vert en haut à gauche (${r.green})`);
+        });
+
+        /* ── 🔤 les polices (la liste commune de l'app), la légende des groupes, la note et la source modifiables, la netteté ── */
+        const GRP = {id: 'ae1', name: 'Deux pays', shape: 'square', sep: {mode: 'fill'}, groups: [{id: 'fr', name: 'Départements de France (96)', color: '#2563c9'}, {id: 'be', name: 'Provinces de Belgique', color: '#d9480f'}],
+            cells: [{code: 'A', c: 0, r: 0, grp: 'fr', ref: {t: 'place', name: 'Tulle'}}, {code: 'B', c: 1, r: 0, grp: 'be', ref: {t: 'zone', base: 'monde-50m', id: 'BE'}}, {code: 'C', c: 0, r: 1, grp: 'fr', ref: {t: 'place', name: 'Paris'}}, {code: 'D', c: 1, r: 1, grp: 'be', ref: {t: 'zone', base: 'monde-50m', id: 'NL'}}]};
+        const openGrp = async q => {
+            await q.evaluate(g => { const P3 = window.LCNDA_EXT.diagramCartesPlus3; P3.writeGrids([P3.cleanGrid(g)]); const K = window.LCNDA_EXT.diagramRender.KINDS.tilegrid, s0 = K.sample();
+                window.LCNDA_EXT.openAnimStudio({diagram: {spec: {...s0, kind: 'tilegrid', o: {...(s0.o || {}), grid: 'my:ae1', title: 'Les MAZAUD et les DURAND'}}, name: 'Deux pays'}}); }, GRP);
+            await q.waitForSelector('.an-dlg [data-an="els"]', {timeout: 20000});
+            await q.evaluate(() => { window.LCNDA_EXT.__anim.t = 3; }); await settle(q); await sleep(800); await settle(q);
+            await q.click('.an-dlg [data-an="els"]'); await q.waitForSelector('.an-dlg [data-an-els]'); await sleep(700);
+        };
+        await t('🔤 la police d’un élément : la liste commune de l’app (autant que « 🎨 Design de ce trésor »), et celle du film aussi', async () => {
+            await openGrp(p);
+            await p.click('.an-dlg [data-an-el="title"]'); await sleep(200);
+            const opts = await p.$$eval('.an-dlg [data-an-elrow="title"] [data-an-ep="font"] option', o => o.map(x => x.value));
+            const L = await p.evaluate(() => ({keys: window.LCNDA_FONTS.LIST.map(x => x[0]), td: window.LCNDA_EXT.tresorDesign.FONTS.length}));
+            assert.deepEqual(opts, L.keys, 'les mêmes polices, dans le même ordre (la 1re : « Comme le film »)'); assert.equal(opts.length, L.td, 'autant que l’autre outil');
+            assert.ok(opts.includes('legible') && opts.includes('dys'), 'les polices embarquées (Très lisible, OpenDyslexic)');
+            await p.click('.an-dlg [data-an-tab="film"]'); await sleep(200);
+            const film = await p.$$eval('.an-dlg [data-an-f="font"] option', o => o.map(x => x.value)); assert.deepEqual(film, L.keys.slice(1), 'le film : la même liste');
+            await p.click('.an-dlg [data-an-tab="scene"]'); await sleep(200);
+            if (!(await p.$('.an-dlg [data-an-els]'))) { await p.click('.an-dlg [data-an="els"]'); await p.waitForSelector('.an-dlg [data-an-els]'); }
+        });
+        await t('🔤 une police choisie (OpenDyslexic) : appliquée dans l’aperçu et dans l’image de l’export ; chargée avant le dessin', async () => {
+            await p.click('.an-dlg [data-an-el="title"]').catch(() => {}); await sleep(200);
+            if (!(await p.$('.an-dlg [data-an-elrow="title"] [data-an-ep="font"]'))) { await p.click('.an-dlg [data-an-el="title"]'); await sleep(200); }
+            await settle(p); const h0 = await p.evaluate(() => window.__cv());
+            await p.selectOption('.an-dlg [data-an-elrow="title"] [data-an-ep="font"]', 'dys'); await sleep(300); await settle(p);
+            assert.equal((await A(p)).els.title.font, 'dys');
+            assert.notEqual(await p.evaluate(() => window.__cv()), h0, 'l’aperçu a changé');
+            assert.ok(await p.evaluate(() => document.fonts.check('32px OpenDyslexic')), 'la police embarquée est chargée');
+            const proj = await p.evaluate(() => JSON.parse(JSON.stringify(window.LCNDA_EXT.__anim.P.data)));
+            // une page neuve (la police pas encore chargée) : la 1re image de l'export a déjà la bonne police
+            const q = await ctx.newPage(); watch(q); await q.goto(base); await ready(q); await tools(q);
+            const r = await q.evaluate(async pr => { const plain = JSON.parse(JSON.stringify(pr)); delete plain.scenes[0].els.title.font;
+                const first = await window.__frame(pr, 3, 960, 540), again = await window.__frame(pr, 3, 960, 540), none = await window.__frame(plain, 3, 960, 540); return {first: first.h, again: again.h, none: none.h}; }, proj);
+            await q.close();
+            assert.equal(r.first, r.again, 'la police est attendue avant la 1re image (pas de police par défaut au début)'); assert.notEqual(r.first, r.none, 'l’image de l’export a la police choisie');
+        });
+        await t('🟦 la légende des groupes est un élément : cachée, agrandie ; la note et la source se réécrivent (champ « Texte »)', async () => {
+            const keys = await p.$$eval('.an-dlg [data-an-el]', l => l.map(b => b.dataset.anEl)); assert.ok(keys.includes('dgGroups'), 'la légende des groupes dans la liste : ' + keys.join(', '));
+            const svgOf = () => p.evaluate(async () => (await window.LCNDA_EXT.animRender.diagramSvgAt({...window.LCNDA_EXT.__anim.P.data.scenes[0], minText: 0}, 640, 360, .5, 3)).svg);
+            const fs0 = Number((await svgOf()).match(/<g class="cq3-grpkey">[^]*?font-size="([\d.]+)"/)[1]);
+            await p.click('.an-dlg [data-an-el="dgGroups"]'); await sleep(200);
+            for (const k of ['hide', 'size', 'color', 'font', 'weight', 'fpos', 'dx', 'op']) assert.ok(await p.$(`.an-dlg [data-an-elrow="dgGroups"] [data-an-ep="${k}"]`), 'réglage ' + k);
+            await setRange(p, '.an-dlg [data-an-elrow="dgGroups"] [data-an-ep="size"]', 2); await sleep(250);
+            const fs1 = Number((await svgOf()).match(/<g class="cq3-grpkey">[^]*?font-size="([\d.]+)"/)[1]); assert.ok(Math.abs(fs1 - fs0 * 2) < .05, `× 2 : ${fs0} → ${fs1}`);
+            await p.click('.an-dlg [data-an-elrow="dgGroups"] [data-an-ep="hide"]'); await sleep(250);
+            assert.doesNotMatch(await svgOf(), /class="cq3-grpkey"/, 'cachée'); assert.deepEqual((await A(p)).els.dgGroups, {size: 2, hide: true});
+            await p.click('.an-dlg [data-an-el="dgNote"]'); await sleep(200);
+            assert.match(await p.$eval('.an-dlg [data-an-elrow="dgNote"] [data-an-ep="text"]', e => e.placeholder), /Un carré par zone/, 'le texte de départ en indication');
+            await p.fill('.an-dlg [data-an-elrow="dgNote"] [data-an-ep="text"]', 'Les VALOMBRE, case par case'); await p.press('.an-dlg [data-an-elrow="dgNote"] [data-an-ep="text"]', 'Tab'); await sleep(250);
+            await p.click('.an-dlg [data-an-el="dgSource"]'); await sleep(200);
+            await p.fill('.an-dlg [data-an-elrow="dgSource"] [data-an-ep="text"]', 'Source : registres de Naves'); await p.press('.an-dlg [data-an-elrow="dgSource"] [data-an-ep="text"]', 'Tab'); await sleep(250);
+            const sv = await svgOf(); assert.match(sv, /<g class="dg-fnote">[^]*Les VALOMBRE, case par case/); assert.match(sv, /<g class="dg-src">[^]*registres de Naves/); assert.doesNotMatch(sv, /Un carré par zone/);
+            const sc = await A(p); assert.equal(sc.els.dgNote.text, 'Les VALOMBRE, case par case'); assert.equal(sc.els.dgSource.text, 'Source : registres de Naves');
+            await p.click('.an-dlg [data-an="undo"]'); await sleep(300); assert.equal((await A(p)).els.dgSource, undefined, '↶ Annuler');
+            await p.click('.an-dlg [data-an="redo"]'); await sleep(300);
+        });
+        await t('🔍 net et lisible dans la vidéo : image 1920×1080, la source ≥ 2,2 % de la hauteur, le dessin jamais agrandi depuis une petite image', async () => {
+            const r = await p.evaluate(async () => {
+                const proj = JSON.parse(JSON.stringify(window.LCNDA_EXT.__anim.P.data)), c = document.createElement('canvas'); c.width = 1920; c.height = 1080;
+                const info = await window.LCNDA_EXT.animRender.drawFrame(c.getContext('2d'), proj, 3, 1920, 1080), q = info.put, svg = q.r.svg, vbW = Number(svg.match(/viewBox="[\d.-]+ [\d.-]+ ([\d.]+)/)[1]);
+                const pxPerUnit = (q.w / q.sw) * (q.r.w / vbW), fsSrc = Number(svg.match(/<g class="dg-src">[^]*?font-size="([\d.]+)"/)[1]), fsNote = Number(svg.match(/<g class="dg-fnote">[^]*?font-size="([\d.]+)"/)[1]);
+                const small = JSON.parse(JSON.stringify(proj)); small.scenes[0].minText = 0; const c2 = document.createElement('canvas'); c2.width = 1920; c2.height = 1080;
+                const i2 = await window.LCNDA_EXT.animRender.drawFrame(c2.getContext('2d'), small, 3, 1920, 1080), s2 = i2.put.r.svg, px2 = (i2.put.w / i2.put.sw) * (i2.put.r.w / Number(s2.match(/viewBox="[\d.-]+ [\d.-]+ ([\d.]+)/)[1]));
+                const big = JSON.parse(JSON.stringify(proj)); big.scenes[0].minText = .03; const c3 = document.createElement('canvas'); c3.width = 1920; c3.height = 1080;
+                const i3 = await window.LCNDA_EXT.animRender.drawFrame(c3.getContext('2d'), big, 3, 1920, 1080), s3 = i3.put.r.svg, px3 = (i3.put.w / i3.put.sw) * (i3.put.r.w / Number(s3.match(/viewBox="[\d.-]+ [\d.-]+ ([\d.]+)/)[1]));
+                return {src: fsSrc * pxPerUnit, note: fsNote * pxPerUnit, ratio: q.sw / q.w, src0: Number(s2.match(/<g class="dg-src">[^]*?font-size="([\d.]+)"/)[1]) * px2, src3: Number(s3.match(/<g class="dg-src">[^]*?font-size="([\d.]+)"/)[1]) * px3};
+            });
+            assert.ok(r.src >= 1080 * .022 * .97, `la source fait ${r.src.toFixed(1)} px de haut (≥ ${(1080 * .022).toFixed(1)})`); assert.ok(r.note >= 1080 * .022 * .97, `la note ${r.note.toFixed(1)} px`);
+            assert.ok(r.ratio >= 1, `l’image du dessin a au moins autant de pixels que sa place dans la vidéo (${r.ratio.toFixed(2)} pixel source par pixel)`);
+            assert.ok(r.src3 >= 1080 * .03 * .97, `réglable : « 3 % » → ${r.src3.toFixed(1)} px`); assert.ok(r.src0 < r.src3 * .8 && r.src0 <= r.src, `réglable : « Comme dans le diagramme » garde la taille du dessin (${r.src0.toFixed(1)} px)`);
+        });
+        await t('🔍 l’aperçu à la densité de l’écran (deviceScaleFactor 2) : le canevas a au moins 1,5 pixel par point affiché', async () => {
+            const c2 = await browser.newContext({viewport: {width: 1440, height: 900}, deviceScaleFactor: 2}); const q = await c2.newPage(); watch(q);
+            await q.goto(base); await ready(q); await tools(q); await openGrp(q);
+            const m = await q.evaluate(() => { const c = document.querySelector('.an-dlg [data-an-cv]'); return {w: c.width, css: c.getBoundingClientRect().width}; });
+            assert.ok(m.w >= m.css * 1.5, `${m.w} pixels pour ${Math.round(m.css)} points`);
+            if (SHOT) { await sleep(500); await q.screenshot({path: path.join(SHOT, 'apres-groupes-1440.png')}); }
+            await c2.close();
         });
 
         await t('aucune erreur JavaScript (1440 px)', async () => { assert.deepEqual(errs, []); });

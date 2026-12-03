@@ -1309,7 +1309,7 @@ header('X-Content-Type-Options: nosniff');
 
 <script src="assets/js/app-chrono-recherche.js?v=1" defer></script>
 <script src="assets/js/app-harmony.js?v=10" defer></script>
-<script src="assets/js/app-fonts.js?v=1" defer></script><!-- 🔤 la liste commune des polices (réglages d’apparence + polices embarquées) -->
+<script src="assets/js/app-fonts.js?v=2" defer></script><!-- 🔤 la liste commune des polices (réglages d’apparence + polices embarquées) -->
 <script src="assets/js/app-ui.js?v=52" defer></script>
 <script src="assets/js/heritage-cadres.js?v=13" defer></script><!-- 🖌 cadres : trait, couleur, coins des blocs, widgets et sections -->
 <script src="assets/js/heritage-cadres-traits.js?v=3" defer></script><!-- ✏️ Mes traits : dessiner un trait de cadre à soi -->

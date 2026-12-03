@@ -34,7 +34,7 @@
     function block(s, [k, ic, label]) {
         const c = cfg(s, k), on = !c.hide && !(k === 'leg' && s.o?.legend === 'none'), mod = Object.keys(c).length > 0 || (k === 'src' && !!s.o?.source);
         const id = p => `dgtx-${k}-${p}`, range = (p, min, max, st, v) => `<span class="dgtx-rg"><input id="${id(p)}" type="range" min="${min}" max="${max}" step="${st}" value="${v}" data-dgtx="${k}" data-p="${p}"><output>${esc(fmtK(v))}</output></span>`;
-        const text = k === 'note' ? c.text || '' : k === 'src' ? s.o?.source || '' : null, ph = k === 'note' ? shown('dg-note') : k === 'src' ? shown('dg-src') : '';
+        const text = k === 'note' ? c.text || '' : k === 'src' ? s.o?.source || '' : null, ph = k === 'note' ? shown('dg-fnote:not(.dg-fwarn)') : k === 'src' ? shown('dg-src') : '';
         return `<div class="dgtx-el${on ? '' : ' is-hid'}" data-dgtx-el="${k}"><div class="dgtx-h"><b>${ic} ${esc(i18n(label))}</b>${mod ? `<button type="button" class="link-button" data-dgtx-reset="${k}">↺ ${esc(i18n('Comme au départ'))}</button>` : ''}</div>
             <label class="ui-toggle"><input type="checkbox" data-dgtx="${k}" data-p="hide" ${on ? 'checked' : ''}><i></i>${esc(i18n('Afficher'))}</label>
             ${text !== null ? `<label class="h-dgp-row" for="${id('text')}"><span>${esc(i18n('Texte'))}</span><input id="${id('text')}" type="text" maxlength="400" data-dgtx="${k}" data-p="text" value="${esc(text)}" placeholder="${esc(ph || (k === 'note' ? i18n('Une note sous le dessin') : i18n('Source')))}"></label>` : ''}

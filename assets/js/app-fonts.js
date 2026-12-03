@@ -65,7 +65,9 @@
         await Promise.all(famsIn(txt).flatMap(f => EMBED[f].map(([w]) => { const key = f + w; if (!loaded.has(key)) loaded.set(key, root.document.fonts.load(`${w} 32px "${f}"`, 'Aa').catch(() => [])); return loaded.get(key); })));
     }
     const dataCache = new Map();
-    const dataUrl = u => { if (!dataCache.has(u)) dataCache.set(u, (async () => { try { const b = await (await fetch(u)).blob(); return await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result)); fr.onerror = () => ok(''); fr.readAsDataURL(b); }); } catch (_) { return ''; } })()); return dataCache.get(u); };
+    const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+    const b64 = buf => { const b = new Uint8Array(buf); let o = ''; for (let i = 0; i < b.length; i += 3) { const n = (b[i] << 16) | ((b[i + 1] || 0) << 8) | (b[i + 2] || 0); o += B64[n >> 18 & 63] + B64[n >> 12 & 63] + (i + 1 < b.length ? B64[n >> 6 & 63] : '=') + (i + 2 < b.length ? B64[n & 63] : '='); } return o; };
+    const dataUrl = u => { if (!dataCache.has(u)) dataCache.set(u, (async () => { try { const r = await fetch(u); if (r.ok === false) return ''; return 'data:font/woff2;base64,' + b64(await r.arrayBuffer()); } catch (_) { return ''; } })()); return dataCache.get(u); };
     /** le SVG avec ses polices embarquées dedans (une image SVG ne voit pas les polices de la page) */
     async function embedSvg(svg) {
         svg = String(svg || ''); const fams = famsIn(svg); if (!fams.length || /data-lcnda-fonts/.test(svg) || typeof fetch !== 'function') return svg;

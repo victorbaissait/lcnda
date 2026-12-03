@@ -95,7 +95,7 @@
     const wrapW = (s, w, fs) => { const out = []; let cur = ''; String(s ?? '').split(/\s+/).filter(Boolean).forEach(word => { const t = cur ? cur + ' ' + word : word; if (cur && textW(t, fs) > w) { out.push(cur); cur = word; } else cur = t; }); if (cur) out.push(cur); return out.slice(0, 8); };
     /** les petits textes d'une sorte, avec la source et la note à moi */
     function footOf(o, body) {
-        let f = (Array.isArray(body?.foot) ? body.foot : []).filter(x => x && typeof x === 'object' && ['grp', 'note', 'warn', 'src'].includes(x.k));
+        let f = (Array.isArray(body?.foot) ? body.foot : []).filter(x => x && typeof x === 'object' && ['grp', 'note', 'warn', 'src'].includes(x.k) && !(x.k === 'warn' && o.tx?.nowarn)); // nowarn : le Studio d'animation (les avertissements de l'éditeur, qui vont et viennent d'une année à l'autre, feraient sauter le dessin)
         if (o.source) f = [...f.filter(x => x.k !== 'src'), {k: 'src', text: String(o.source), own: true}];
         const nt = String(txc(o, 'note').text || '').trim();
         if (nt && !f.some(x => x.k === 'note')) { const i = f.findIndex(x => x.k === 'src'); f.splice(i < 0 ? f.length : i, 0, {k: 'note', text: nt}); }
@@ -116,14 +116,14 @@
                 let s2 = '';
                 rows.forEach((row, ri) => { const tw = row.reduce((a, g, j) => a + g.lw + (j ? sz * 1.2 : 0), 0), cy = y + ri * lh + lh / 2; let x = ax(c, tw);
                     row.forEach(g => { const gc = color(g.color, '#888'); s2 += `<rect x="${r2(x)}" y="${r2(cy - sq / 2)}" width="${r2(sq)}" height="${r2(sq)}" fill="${gc}"${g.op < 1 ? ` fill-opacity="${r2(g.op)}"` : ''} stroke="${gc}" stroke-width="1.5"/><text class="dg-ft" x="${r2(x + sq + sz * .45)}" y="${r2(cy)}" font-size="${r2(sz)}" dominant-baseline="middle"${txtAttrs(st)}>${esc(g.label)}</text>`; x += g.lw + sz * 1.2; }); });
-                out += `<g class="${esc(it.cls || 'dg-grpkey')}">${s2}</g>`; // la classe de la sorte (cq3-grpkey) ou dg-grpkey y += rows.length * lh;
+                out += `<g class="${esc(it.cls || 'dg-grpkey')}">${s2}</g>`; y += rows.length * lh; // la classe de la sorte (cq3-grpkey) ou dg-grpkey
                 return;
             }
             const base = k === 'src' ? (it.own ? .85 : .78) : it.k === 'warn' ? .78 : .75, sz = txSize(o, k, fs * base);
             const st = {...txStyle(o, k, it.k === 'warn' ? '#a5552a' : it.own ? fg : '#555'), italic: !!it.own};
             const text = it.k === 'note' && firstNote && String(c.text || '').trim() ? String(c.text).trim().slice(0, 400) : it.text; if (it.k === 'note') firstNote = false;
             const lines = wrapW(text, w, sz), lh = sz * 1.3, anchor = c.align === 'center' ? 'middle' : c.align === 'right' ? 'end' : 'start', tx = c.align === 'center' ? x0 + w / 2 : c.align === 'right' ? x0 + w : x0;
-            out += `<g class="${k === 'src' ? 'dg-src' : 'dg-note'}">${lines.map((l, j) => `<text class="dg-ft" x="${r2(tx)}" y="${r2(y + j * lh + lh / 2)}" font-size="${r2(sz)}" text-anchor="${anchor}" dominant-baseline="middle"${txtAttrs(st)}>${esc(l)}</text>`).join('')}</g>`;
+            out += `<g class="${k === 'src' ? 'dg-src' : (it.k === 'warn' ? 'dg-fnote dg-fwarn' : 'dg-fnote')}">${lines.map((l, j) => `<text class="dg-ft" x="${r2(tx)}" y="${r2(y + j * lh + lh / 2)}" font-size="${r2(sz)}" text-anchor="${anchor}" dominant-baseline="middle"${txtAttrs(st)}>${esc(l)}</text>`).join('')}</g>`;
             y += lines.length * lh;
         });
         return {svg: out, h: y - y0};

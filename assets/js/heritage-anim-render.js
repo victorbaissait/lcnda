@@ -318,13 +318,13 @@
         try {
             const s0 = st.time ? st.time.at(st.time.years[0]) : spec, svg = tagSvg(R.svg({...s0, o: {...(s0.o || {}), __ae: 1}}));
             st.foot = footTexts(svg);
-            st.found = new Set(Object.entries({dgTitle: 'class="dg-title"', dgSubtitle: 'class="dg-subtitle"', dgYear: 'dgp-year', dgLegend: 'class="dg-legend"', dgGroups: /class="(dg|cq3)-grpkey"/, dgNote: /class="dga?-note"/, dgSource: /class="dga?-src"/}).filter(([, v]) => (v instanceof RegExp ? v.test(svg) : svg.includes(v))).map(([k]) => k));
+            st.found = new Set(Object.entries({dgTitle: 'class="dg-title"', dgSubtitle: 'class="dg-subtitle"', dgYear: 'dgp-year', dgLegend: 'class="dg-legend"', dgGroups: /class="(dg|cq3)-grpkey"/, dgNote: /class="dg(a-note|-fnote)"/, dgSource: /class="dga?-src"/}).filter(([, v]) => (v instanceof RegExp ? v.test(svg) : svg.includes(v))).map(([k]) => k));
         } catch (_) { st.found = null; }
     }
     /** les textes de départ de la note et de la source (les indications des champs « Texte ») */
     function footTexts(svg) {
         const grab = cls => { const m = String(svg).match(new RegExp(`<g class="${cls}">([\\s\\S]*?)</g>`)); return m ? [...m[1].matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(x => x[1]).join(' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'") : ''; };
-        return {note: grab('dg-note'), src: grab('dg-src')};
+        return {note: grab('dg-fnote'), src: grab('dg-src')};
     }
     function svgSize(svg) { const m = String(svg).match(/viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"/); return m ? [Number(m[3]), Number(m[4])] : [900, 600]; }
     /** le SVG du diagramme (année yk de timeInfo, ou 'all') avec les réglages vals, à la taille du raster, images mises dedans → {svg, w, h} */
@@ -621,7 +621,7 @@
         dgYear: {icon: '📅', label: 'L’année dans le diagramme', hint: 'En double avec la grande année : tu peux la cacher.', props: SVGTXT, sel: '.dgp-year', origin: 'right top'},
         dgLegend: {icon: '🎨', label: 'La légende du diagramme', props: SVGTXT, sel: '.dg-legend', origin: 'center bottom'},
         dgGroups: {icon: '🟦', label: 'La légende des groupes', props: ['hide', 'size', 'color', 'font', 'weight', 'align', 'fpos', 'move', 'op'], sel: '.dg-grpkey, .cq3-grpkey', origin: 'left top', tx: 'grp'},
-        dgNote: {icon: '📝', label: 'La note explicative', props: ['hide', 'text', 'size', 'color', 'font', 'weight', 'align', 'fpos', 'move', 'op'], sel: '.dg-note, .dga-note', legacy: '.dga-note', origin: 'left center', tx: 'note'},
+        dgNote: {icon: '📝', label: 'La note explicative', props: ['hide', 'text', 'size', 'color', 'font', 'weight', 'align', 'fpos', 'move', 'op'], sel: '.dg-fnote, .dga-note', legacy: '.dga-note', origin: 'left center', tx: 'note'},
         dgSource: {icon: '📚', label: 'La source', props: ['hide', 'text', 'size', 'color', 'font', 'weight', 'align', 'fpos', 'move', 'op'], sel: '.dg-src, .dga-src', legacy: '.dga-src', origin: 'left bottom', okey: 'source', tx: 'src'},
     };
     const DATED = new Set(['diagram', 'migrations', 'race', 'pyramid', 'line', 'borders', 'vectormap', 'house']);
@@ -685,7 +685,8 @@
             tx[d.tx] = t;
         });
         if (['below', 'above', 'left', 'right'].includes(s.footPos)) tx.pos = s.footPos;
-        if (Object.keys(tx).length) o.tx = tx;
+        tx.nowarn = 1; // « 3 hors des zones de la grille » : une aide de l'éditeur, pas pour la vidéo (elle va et vient, le dessin sauterait)
+        o.tx = tx;
         // l'année cachée : par la feuille de style (o.__year dit aussi aux cartes quelle période montrer)
         kindElements(spec).forEach(e => { const c = elc(s, e.key); if (e.colorKey && /^[\w]{1,30}$/.test(e.colorKey) && /^#[0-9a-f]{6}$/i.test(c.color || '')) o[e.colorKey] = c.color; });
         return {...spec, o};
