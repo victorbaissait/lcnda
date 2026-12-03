@@ -32,12 +32,14 @@ const root = path.join(__dirname, '..');
 /* la base d'essai (tests/tresors-seed.php : quatre générations, lieux, dates, portraits) et le serveur PHP ; un serveur arrêté
  * de l'extérieur (d'autres essais tournent en même temps) est relancé, sur un autre port s'il le faut */
 async function startServer() {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-doublons-')); fs.mkdirSync(path.join(tmp, 'media'));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ndbl-')); fs.mkdirSync(path.join(tmp, 'media'));
     const php = findPhp([devBundledPhp()]) || 'php';
     const env = {...process.env, GENEALOGY_DATA_DIR: tmp, GENEALOGY_MEDIA_DIR: path.join(tmp, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4'};
     const r = spawnSync(php, [...phpRuntimeArgs(php), path.join(__dirname, 'tresors-seed.php')], {cwd: root, encoding: 'utf8', env});
     if (r.status !== 0 || !/ok$/.test(r.stdout)) throw new Error(r.stderr || r.stdout);
     const q = spawnSync(php, [...phpRuntimeArgs(php), '-r', "require 'lib/paths.php'; require 'lib/bootstrap.php'; echo (int) db()->query(\"SELECT id FROM persons ORDER BY is_start DESC, id LIMIT 1\")->fetchColumn();"], {cwd: root, encoding: 'utf8', env});
+    // une copie de la base : un ménage de /tmp fait par un autre essai en parallèle ne nous laisse pas sans base
+    const dbFile = path.join(tmp, 'genealogy.sqlite'), dbCopy = fs.readFileSync(dbFile);
     const ID = {jean: +q.stdout.trim().split('\n').pop()}; if (!ID.jean) throw new Error('aucune fiche de départ : ' + q.stderr + q.stdout);
     const freePort = () => new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const pp = s.address().port; s.close(() => res(pp)); }); });
     const S = {ID, base: '', proc: null, stopped: false};
@@ -52,6 +54,7 @@ async function startServer() {
     let reviving = null;
     S.revive = async (force = false) => {
         if (S.stopped) return; if (reviving) return reviving;
+        if (!fs.existsSync(dbFile)) { fs.mkdirSync(path.join(tmp, 'media'), {recursive: true}); fs.writeFileSync(dbFile, dbCopy); console.log('  (la base d’essai avait disparu : remise)'); }
         if (!force) { try { await fetch(S.base + 'api.php?action=kiosk_state'); return; } catch (_) {} }
         reviving = (async () => { if (!(await serve(false))) await serve(true); })().finally(() => { reviving = null; });
         return reviving;
