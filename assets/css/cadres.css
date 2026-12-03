@@ -195,3 +195,8 @@ body.is-kiosk [data-cadre-block] { display: none !important; }
 @media print {
     .cadre-pop, .cadre-btn { display: none !important; }
 }
+
+/* ── 🖼 « Cadres de l'onglet » dans « ⚙️ Réglages de l'onglet » (heritage-cadres-pages.js) ── */
+.cadres-tab-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; margin-top: 12px; padding-top: 12px; border-top: var(--line); min-width: 0; }
+.cadres-tab-row > div { display: grid; gap: 2px; min-width: 0; }
+.cadres-tab-row small { overflow-wrap: anywhere; }

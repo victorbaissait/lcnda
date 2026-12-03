@@ -387,6 +387,7 @@
         'genealogie-audio-quick-design','genealogie-audio-fx-presets', // 🎧 ⚡ Son rapide : le design choisi, et les réglages du son enregistrés (heritage-audio-quick.js)
         'genealogie-accord', // ✍️ Accord des mots pour les fiches ni homme ni femme (app-accord.js)
         'genealogie-cadres-app', // 🖌 Cadres de l’app : trait, coins et ombre de tous les cadres (heritage-cadres.js)
+        'genealogie-cadres-pages', // 🖼 Cadres… de chaque page, de chaque onglet et de chaque carte (heritage-cadres-pages.js)
         'genealogie-design-custom-presets','genealogie-avatar-shapes','genealogie-person-header','genealogie-topbar-buttons', // ✎ Mes thèmes (qu’un design peut choisir), formes des avatars, en-tête des fiches
         'genealogie-arbre-dit', // 🌳 Ce que dit l’arbre : les réglages de chaque carte (app-lot-o-arbre.js)
         'genealogie-diagram-grilles', // 🔲 Carte en grille : mes grilles à moi (« Ma propre grille », heritage-diagram-cartes-plus3.js)
