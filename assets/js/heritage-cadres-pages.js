@@ -111,14 +111,18 @@
             const key = pg ? itemKey(el) : ''; if (key && t[ikey(k, key)]) { o.here = t[ikey(k, key)]; inc(`${pid}|${ikey(k, key)}`); }
         }));
         // 3 bis. tous les cadres de la page (sous les sortes : une sorte réglée passe devant)
-        if (pid && t.all) { markFrames(w); els(w, ALL[2]).forEach(el => { get(el).all = t.all; inc(`${pid}|all`); }); }
+        // 4. et dessous, la règle générale (Cadres de l'app : « Tous les cadres », « Cartes et blocs ») sur tous les cadres de la page,
+        //    aussi ceux que le CSS des familles ne connaît pas ; un cadre déjà réglé par son écran (son 🖌) garde le sien
+        const ap = (() => { try { const a = K.app?.read?.() || {}; const m = [a.all, a.card].filter(x => x && !K.isEmpty(x)); return m.length ? m.reduce((x, y) => K.merge(x, y)) : null; } catch (_) { return null; } })();
+        const foreign = el => el.classList.contains('has-cadre') && !el.dataset.cadrePg;
+        if (pid && (t.all || ap)) { markFrames(w); els(w, ALL[2]).forEach(el => { if (foreign(el)) return; const o = get(el); if (ap) o.app = ap; if (t.all) { o.all = t.all; inc(`${pid}|all`); } }); }
         // 2. ce bloc partout
         Object.keys(blocs).forEach(ty => locateType(w, ty).forEach(el => { get(el).type = blocs[ty]; inc(`${BL}|${ty}`); }));
         // 1. seulement ici (« i:x:[fiche:]clé » : n'importe quel cadre de la page, retrouvé par sa clé)
         Object.keys(t).forEach(k => { if (!k.startsWith('i:x:')) return; const [c, fk] = splitHere(k.slice(4)); if (c && c !== cx) return;
             locate(w, fk).forEach(el => { get(el).here = t[k]; inc(`${pid}|${k}`); }); });
         lay.forEach((o, el) => {
-            let st = null; [o.all, o.page, o.type, o.here].forEach(x => { if (x && !K.isEmpty(x)) st = st ? K.merge(st, x) : x; });
+            let st = null; [o.app, o.all, o.page, o.type, o.here].forEach(x => { if (x && !K.isEmpty(x)) st = st ? K.merge(st, x) : x; });
             if (st) { const b = baseOf(el), eff = b && !K.isEmpty(b) ? K.merge(b, st) : st, sig = JSON.stringify(eff); if (el.dataset.cadrePg !== sig) { K.apply(el, eff); el.dataset.cadrePg = sig; } }
             else if (el.dataset.cadrePg) { K.apply(el, baseOf(el) || {}); delete el.dataset.cadrePg; }
         });
@@ -345,7 +349,7 @@
         if (!w) return; const now = Date.now();
         if (!force && now - markAt < 700) { if (!markLater) markLater = setTimeout(() => { markLater = 0; schedule(); }, 750); return; }
         markAt = now; let n = 0;
-        for (const el of w.querySelectorAll('div, section, article, aside, fieldset, li, details, figure, table, ul, ol, dl')) {
+        for (const el of w.querySelectorAll(`${STRONG}, div, section, article, aside, fieldset, li, details, figure, table, ul, ol, dl`)) { // (les cartes connues aussi : un trésor est un <button>)
             if (++n > 3000) break;
             if (el.hasAttribute('data-cadre-fr') || el.closest('.page-header') || !canFrame(el)) continue;
             try { if (isFrame(el)) el.setAttribute('data-cadre-fr', ''); } catch (_) {}
@@ -432,6 +436,7 @@
         new MutationObserver(schedule).observe(w, {childList: true, subtree: true});
         let dq = false; new MutationObserver(() => { if (dq) return; dq = true; requestAnimationFrame(() => { dq = false; scanDialogs(); }); }).observe(document.body, {childList: true, subtree: false, attributes: true, attributeFilter: ['open'], attributeOldValue: false});
         document.addEventListener('lcnda:dialog-open', scanDialogs);
+        let appSig = ''; new MutationObserver(() => { let s2 = ''; try { s2 = localStorage.getItem('genealogie-cadres-app') || ''; } catch (_) {} if (s2 !== appSig) { appSig = s2; schedule(); } }).observe(document.documentElement, {attributes: true, attributeFilter: ['style', 'class']}); // (« Cadres de l'app » changé)
         wrapMenu(); schedule();
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
@@ -641,5 +646,5 @@
     }
     if (typeof MutationObserver === 'function') { let mq = false; new MutationObserver(() => { if (mq) return; mq = true; requestAnimationFrame(() => { mq = false; mountOverview(); }); }).observe(document.documentElement, {childList: true, subtree: true}); }
 
-    ext.cadresPages = {KINDS, ALL, KEY, editPage, pageTarget, markFrames, read, write, current, pageId, paint, edit, editItem, dropItem, hasOwn, reset, open, itemKey, frameKey, frameOf, isFrame, locate, menuTarget, entries, drawOverview, loadServer};
+    ext.cadresPages = {KINDS, ALL, KEY, editPage, pageTarget, markFrames, targetOf, locateType, read, write, current, pageId, paint, edit, editItem, dropItem, hasOwn, reset, open, itemKey, frameKey, frameOf, isFrame, locate, menuTarget, entries, drawOverview, loadServer};
 })();

@@ -124,7 +124,7 @@ echo json_encode($I);`], { cwd: root, encoding: 'utf8', env });
     const peekAnimalFromNewFiche = async () => {
         await p.evaluate(() => window.LCNDA_APP.openNewPersonDialog());
         await p.waitForSelector('#person-dialog[open] [data-kind-choice]:not([hidden])');
-        await p.check('#person-form [name=kind][value=animal]');
+        await p.evaluate(() => { const r = document.querySelector('#person-form [name=kind][value=animal]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }); // le clic de la souris sur « 🐾 Un animal »
         await p.waitForFunction(() => document.querySelector('dialog[open] .h-pet-editor'), null, { timeout: 10000 });
         await closeAll(); await sleep(200);
     };

@@ -71,7 +71,7 @@ function detect3(opts) {
     const W = document.querySelector(opts.win); if (!W) return {err: 'fenêtre introuvable'};
     // une application en plein écran (éditeur, visionneuse) : ses panneaux touchent les bords exprès
     { const r = W.getBoundingClientRect(); if (!opts.panel && r.width >= innerWidth * 0.98 && r.height >= innerHeight * 0.98) return {full: true}; }
-    const SIDE = opts.side ?? 12, VERT = opts.vert ?? 8, NEIGH = 4, DOUBLE = 44;
+    const SIDE = opts.side ?? 12, VERT = opts.vert ?? 8, NEIGH = 4, LABEL = 3, DOUBLE = 44;
     const CS = new Map(); const cs = el => { let s = CS.get(el); if (!s) { s = getComputedStyle(el); CS.set(el, s); } return s; };
     const alpha = c => { if (!c || c === 'transparent') return 0; const m = c.match(/^rgba?\(([^)]+)\)/); if (!m) return 1; const p = m[1].split(/[\s,/]+/).filter(Boolean); return p.length > 3 ? parseFloat(p[3]) * (p[3].endsWith('%') ? 0.01 : 1) : 1; };
     const rgb = c => (String(c).match(/[\d.]+/g) || []).slice(0, 3).map(Number);
@@ -113,6 +113,8 @@ function detect3(opts) {
             if (s.overflowX !== 'visible') { if (r.left < L - 0.5 || r.right > R + 0.5) hClip = true; r.left = Math.max(r.left, L); r.right = Math.min(r.right, R); }
             if (s.overflowY !== 'visible') { if (r.top < T - 0.5 || r.bottom > B + 0.5) vClip = true; r.top = Math.max(r.top, T); r.bottom = Math.min(r.bottom, B); }
         }
+        // la fenêtre elle-même défile de côté (un tableau large) : ce qui passe sous son bord en défilant n'est pas collé
+        if (/(auto|scroll)/.test(ws.overflowX) && W.scrollWidth > W.clientWidth + 1 && (r.left < inner.left - 0.5 || r.right > inner.right + 0.5)) { hClip = true; r.left = Math.max(r.left, inner.left); r.right = Math.min(r.right, inner.right); }
         return {r, vClip, hClip};
     };
     const out = [], seen = new Set(), gluedEls = new Map();
@@ -160,7 +162,7 @@ function detect3(opts) {
         if (opts.pass !== 'bottom') {
             for (const k of 'lr') {
                 if (g[k] < -1.5 && !hClip) bad.push(`${k} déborde ${Math.round(g[k])}px`);
-                else if (g[k] < SIDE - 0.5 && !(hClip && g[k] < 0.5 && false)) bad.push(`${k} ${Math.round(g[k] * 10) / 10}px`);
+                else if (g[k] < SIDE - 0.5 && !(hClip && g[k] < 0.5)) bad.push(`${k} ${Math.round(g[k] * 10) / 10}px`);
             }
             if (!hb && !band && !vClip && r.top >= zoneTop - 1 && g.t < VERT - 0.5) bad.push(`t ${Math.round(g.t * 10) / 10}px`);
         } else if (!hb && !band && !vClip && r.bottom <= zoneBottom + 1 && g.b < VERT - 0.5) bad.push(`b ${Math.round(g.b * 10) / 10}px`);
@@ -207,6 +209,8 @@ function detect3(opts) {
         const tw2 = document.createTreeWalker(lab, NodeFilter.SHOW_TEXT); let best = null;
         for (let n = tw2.nextNode(); n; n = tw2.nextNode()) {
             if (!n.nodeValue.trim() || (n.parentElement && (n.parentElement.closest('select, textarea, button, [hidden], .sr-only, option') || !visible(n.parentElement)))) continue;
+            // un texte qui fait partie du champ lui-même (l'unité « px » à côté du nombre, l'aide sous le champ dans la même boîte) : pas le libellé
+            let own = false; for (let e = n.parentElement; e && e !== lab; e = e.parentElement) if (e.contains(f)) { own = true; break; } if (own) continue;
             const rg = document.createRange(); rg.selectNodeContents(n); for (const t of rg.getClientRects()) {
                 if (t.width < 1) continue;
                 const sameRow = Math.min(t.bottom, fr.bottom) - Math.max(t.top, fr.top) > 2, sameCol = Math.min(t.right, fr.right) - Math.max(t.left, fr.left) > 2;
@@ -214,7 +218,7 @@ function detect3(opts) {
                 if (best === null || gap < best) best = gap;
             }
         }
-        if (best !== null && best < NEIGH - 0.5 && best > -2) add('libelle|' + pathOf(f), {type: 'libellé', kind: 'champ', label: (lab.textContent || '').trim().slice(0, 30), item: describe(f), box: pathOf(lab), bad: `${Math.round(best * 10) / 10}px du libellé`});
+        if (best !== null && best < LABEL - 0.5 && best > -2) add('libelle|' + pathOf(f), {type: 'libellé', kind: 'champ', label: (lab.textContent || '').trim().slice(0, 30), item: describe(f), box: pathOf(lab), bad: `${Math.round(best * 10) / 10}px du libellé`});
     }
     return out;
 }
@@ -553,8 +557,10 @@ if (require.main === module) (async () => {
                 const det = (0, eval)('(' + src + ')');
                 const ws = document.querySelector('#workspace'); if (!ws) return {n: 0, out: []};
                 const wr = ws.getBoundingClientRect(); const out = [];
+                // une rangée d'une liste (plusieurs sœurs de la même sorte) : une carte, pas un panneau (test-rien-de-colle-2.js la mesure)
+                const repeated = el => { const c = typeof el.className === 'string' ? el.className.trim().split(/\s+/)[0] : ''; if (!c || !el.parentElement) return false; return [...el.parentElement.children].filter(x => x !== el && x.classList && x.classList.contains(c)).length >= 1 && !el.matches('.maintenance-panel, details, fieldset'); };
                 const boxed = el => { const s = getComputedStyle(el); let n = 0; for (const K of ['Left', 'Right', 'Top', 'Bottom']) if (parseFloat(s[`border${K}Width`]) >= 1 && /solid|dashed|double/.test(s[`border${K}Style`])) n++; return n === 4; };
-                const panels = [...ws.querySelectorAll('section, details, article, div, form, fieldset')].filter(el => { const r = el.getBoundingClientRect(); return r.width >= Math.min(320, wr.width * 0.6) && r.height >= 60 && boxed(el) && (!el.checkVisibility || el.checkVisibility({checkVisibilityCSS: true})) && !el.closest('dialog, .leaflet-container, .maplibregl-map, table, [contenteditable]'); });
+                const panels = [...ws.querySelectorAll('section, details, article, div, form, fieldset')].filter(el => { const r = el.getBoundingClientRect(); return r.width >= wr.width * 0.6 && r.height >= 60 && boxed(el) && !repeated(el) && (!el.checkVisibility || el.checkVisibility({checkVisibilityCSS: true})) && !el.closest('dialog, .leaflet-container, .maplibregl-map, table, [contenteditable]'); });
                 let i = 0;
                 for (const el of panels) {
                     el.dataset.g3Panel = String(++i);
