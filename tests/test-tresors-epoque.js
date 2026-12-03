@@ -77,7 +77,7 @@ echo 'ok';`;
     try {
         const ctx = await browser.newContext({ viewport: { width: 1400, height: 950 }, acceptDownloads: true });
         const page = await ctx.newPage();
-        page.on('crash', () => console.log('‼ la page a planté (mémoire ?)')); browser.on('disconnected', () => console.log('‼ navigateur déconnecté'));
+        page.on('crash', () => console.log('‼ la page a planté (mémoire ?)'));
         page.on('pageerror', e => errors.push(e.message)); page.on('dialog', d => { errors.push('dialogue : ' + d.message()); d.dismiss(); });
         page.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource|tile\.openstreetmap|osm/.test(m.text())) errors.push(m.text()); });
         const KEYS = ['meteo-jour', 'une-du-jour', 'prix-des-choses', 'monument-famille', 'metiers-lignee', 'carnet-route'];

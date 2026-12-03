@@ -1495,7 +1495,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-tresors-voyages.js?v=3" defer></script>
 <script src="assets/js/heritage-tresors-widgets.js?v=5" defer></script>
 <script src="assets/js/heritage-tresors-listes.js?v=7" defer></script>
-<script src="assets/js/heritage-tresors-epoque.js?v=1" defer></script>
+<script src="assets/js/heritage-tresors-epoque.js?v=2" defer></script>
 <script src="assets/js/heritage-tresors-jeux2.js?v=2" defer></script>
 <script src="assets/js/heritage-retouch-simple.js?v=16" defer></script>
 <script src="assets/js/heritage-fiches.js?v=41" defer></script>

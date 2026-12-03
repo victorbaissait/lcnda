@@ -65,7 +65,7 @@
 .tr-ep-src{font-size:12px;color:var(--muted,#667)}.tr-ep-src a{word-break:break-word}
 .tr-ep-svg{display:block;width:100%;max-width:640px;height:auto;border:2px solid var(--ink,#111);box-shadow:var(--shadow-small,4px 4px 0 #4a7dff);background:#fff}
 .tr-ep-wx{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}@media(min-width:900px){.tr-ep-wx{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-.tr-ep-wx-card{padding:16px 20px;border:2px solid var(--ink,#111);background:var(--card-bg,#fff);box-shadow:var(--shadow-small,4px 4px 0 #4a7dff);display:grid;gap:6px;min-width:0}
+.tr-ep-wx-card{padding:16px 20px;border:2px solid var(--ink,#111);background:var(--card-bg,#fff);box-shadow:var(--shadow-small,4px 4px 0 #4a7dff);display:grid;gap:6px;min-width:0;align-content:start;align-self:start}
 .tr-ep-wx-ic{font-size:54px;line-height:1}.tr-ep-wx-t{font-size:22px;font-weight:800}
 .tr-ep-paper{background:#f4eedd;color:#1c1912;border:2px solid #111;box-shadow:var(--shadow-small,4px 4px 0 #4a7dff);padding:16px 20px;font-family:Georgia,"Times New Roman",serif;min-width:0;overflow-wrap:anywhere}
 .tr-ep-paper a{color:#14396e}.tr-ep-paper .tr-ep-src{color:#5a5242}
@@ -321,7 +321,7 @@ ${svgText(src, W / 2, H - 105, 28, 'text-anchor="middle" font-family="Georgia,se
             who = p ? `${T.name(p)}${p.occ ? `, ${p.occ}` : ''}` : '';
             out.innerHTML = `<p class="h-tr-muted">${esc(i18n('Lecture des prix…'))}</p>`; const d = await prixData(T, y, p?.occ || ''); if (my !== tok || !host.isConnected) return; D = d;
             const lp = D.lp, AF = window.LCNDA_AUTREFOIS;
-            out.innerHTML = `<div class="tr-ep-note" data-px-head><p class="h-tr-big">🧺 ${esc(i18n('Le prix des choses en {y}', {y: String(y)}))}</p>${p ? `<p>${esc(i18n('{name} a alors {n} ans.', {name: T.name(p), n: String(y - (p.by || y))}))}</p>` : ''}
+            out.innerHTML = `<div class="tr-ep-note" data-px-head><p class="h-tr-big">🧺 ${esc(i18n('Le prix des choses en {y}', {y: String(y)}))}</p>${p && p.by && y >= p.by && !(p.dy && y > p.dy) ? `<p>${esc(i18n('{name} a alors {n} ans.', {name: T.name(p), n: String(y - (p.by || y))}))}</p>` : ''}
                 ${D.wageMo ? `<p>🔨 ${esc(i18n('Un journalier (manœuvre agricole de province) gagne environ {m} par jour', {m: D.wageMo.text}))}${D.wageMo.euros != null ? ` (${esc(eurText(D.wageMo.euros))} ${esc(i18n('d’aujourd’hui'))})` : ''}.</p><p class="tr-ep-src">${esc(i18n('Ordre de grandeur de l’app (les salaires variaient selon la région, la saison et le métier).'))} <button type="button" class="link-button" data-px-conv>${esc(i18n('🪙 Le calcul dans le Convertisseur d’autrefois'))}</button></p>` : ''}
                 ${D.ref.map(x => `<p>📌 ${esc(x.text)} <span class="tr-ep-src">(${esc(x.source)})</span></p>`).join('')}
                 ${lp ? `<p>💰 ${esc(lp.job ? i18n('Une famille de {job} ({place}, {y}) : {tot} F de recettes dans l’année, dont {pct} % pour se nourrir.', {job: lp.r.job, place: lp.r.place, y: String(lp.r.year), tot: nf(lp.r.total), pct: nf(lp.r.food_pct, 1)}) : i18n('Une famille ouvrière observée à l’époque ({job}, {place}, {y}) : {tot} F de recettes dans l’année, dont {pct} % pour se nourrir.', {job: lp.r.job, place: lp.r.place, y: String(lp.r.year), tot: nf(lp.r.total), pct: nf(lp.r.food_pct, 1)}))}
@@ -368,14 +368,14 @@ ${svgText(src, W / 2, H - 105, 28, 'text-anchor="middle" font-family="Georgia,se
                 body.push(`<text x="${W / 2}" y="${y}" text-anchor="middle" font-family="Georgia,serif" font-size="30" fill="#1f1f1f" letter-spacing="1">${esc(nm)}</text>${sub ? `<text x="${W / 2}" y="${y + 24}" text-anchor="middle" font-family="Georgia,serif" font-size="18" fill="#4a4a4a">${esc(sub)}</text>` : ''}`); y += 14; }); });
         if (!list.length) { y += 60; body.push(`<text x="${W / 2}" y="${y}" text-anchor="middle" font-family="Georgia,serif" font-size="24" fill="#4a4a4a">${esc(i18n('Aucun nom pour l’instant'))}</text>`); }
         const H = Math.max(900, y + 170), top = 120;
-        const leaf = (x, s) => [0, 1, 2, 3, 4].map(k => `<ellipse cx="${x + s * (12 + k * 16)}" cy="${250 - k * 9}" rx="10" ry="5" transform="rotate(${s * -30} ${x + s * (12 + k * 16)} ${250 - k * 9})" fill="#5d6b52"/>`).join('');
+        const leaf = (x, s) => [0, 1, 2, 3, 4].map(k => `<ellipse cx="${x + s * (12 + k * 16)}" cy="${302 - k * 9}" rx="10" ry="5" transform="rotate(${s * -30} ${x + s * (12 + k * 16)} ${302 - k * 9})" fill="#5d6b52"/>`).join('');
         return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H + 40}" viewBox="0 0 ${W} ${H + 40}"><rect width="${W}" height="${H + 40}" fill="#f2f2ef"/>
 <path d="M90 ${H} L90 ${top + 60} Q${W / 2} ${top - 70} ${W - 90} ${top + 60} L${W - 90} ${H} Z" fill="#d9d7d0" stroke="#4a4a4a" stroke-width="4"/>
 <path d="M120 ${H - 30} L120 ${top + 80} Q${W / 2} ${top - 30} ${W - 120} ${top + 80} L${W - 120} ${H - 30} Z" fill="none" stroke="#8a877d" stroke-width="2"/>
 <rect x="50" y="${H}" width="${W - 100}" height="34" fill="#c9c6bd" stroke="#4a4a4a" stroke-width="3"/>
 <text x="${W / 2}" y="${top + 85}" text-anchor="middle" font-family="Georgia,serif" font-size="40" font-weight="700" fill="#262626" letter-spacing="6">${esc(o.title.toUpperCase())}</text>
 <text x="${W / 2}" y="${top + 135}" text-anchor="middle" font-family="Georgia,serif" font-size="28" fill="#333" letter-spacing="4">${esc(o.sub.toUpperCase())}</text>
-<g>${leaf(W / 2 - 14, -1)}${leaf(W / 2 + 14, 1)}<circle cx="${W / 2}" cy="252" r="6" fill="#5d6b52"/></g>${body.join('')}</svg>`;
+<g>${leaf(W / 2 - 14, -1)}${leaf(W / 2 + 14, 1)}<circle cx="${W / 2}" cy="304" r="6" fill="#5d6b52"/></g>${body.join('')}</svg>`;
     }
     async function renderMonument(host, T) {
         const tr = await T.tree(), D = await monumentData(T, tr), fam = T.start(tr)?.last || '';
