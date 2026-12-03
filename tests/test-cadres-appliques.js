@@ -89,12 +89,12 @@ const SCOPE_FR = {here: 'Seulement ici', type: 'Ce bloc partout', page: 'Toute l
         for (const sc of scopes) for (const [nm, st] of styles) {
             if ((sc === 'here' || sc === 'type') && !t0) { out.skipped.push(`${sc} (aucun cadre avec une clé)`); continue; }
             if (sc === 'type' && !t0.ty) { out.skipped.push('type (pas de genre)'); continue; }
+            const before = new Map([...frames, ...(t0 ? [t0.el] : [])].map(el => [el, rectOf(el)]));
             const tab = cp.read();
             if (sc === 'here') { tab[t0.id] = {...(tab[t0.id] || {}), [t0.k]: st}; cp.write(tab); }
             else if (sc === 'type') { tab._blocs = {...(tab._blocs || {}), [t0.ty]: st}; cp.write(tab); }
             else if (sc === 'page') { tab[t0?.id || cp.pageId()] = {...(tab[t0?.id || cp.pageId()] || {}), all: st}; cp.write(tab); }
             else { K.app.write({all: st}); A.applyDesign?.(); }
-            const before = new Map([...frames, ...(t0 ? [t0.el] : [])].map(el => [el, rectOf(el)]));
             cp.paint(); await tick();
             const want = sc === 'here' ? [t0.el] : sc === 'type' ? cp.locateType(w, t0.ty).filter(vis) : frames;
             want.forEach(el => { out.checked++; const why = ok(el, st, before.get(el)); if (why.length) out.bad.push(`${sc} · ${nm} · ${desc(el)} : ${why.join(', ')}`); });
