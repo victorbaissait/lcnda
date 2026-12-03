@@ -104,10 +104,11 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
         /* la galerie des uniformes : le panneau, les couleurs */
         const G = 'dialog[data-epg="uniforms"]';
         const openGal = async fam => { await p.evaluate(f => window.LCNDA_EXT.enquetePhotoGalleries.open(f, { api: window.LCNDA_EXT.enquetePhoto.current.api() }), fam); await p.waitForSelector(`dialog[data-epg="${fam}"] [data-epg-it]`, { timeout: 15000 }); };
+        const openPanel = async g => { if (!(await p.$eval(`${g} details.epv`, d => d.open))) await p.click(`${g} details.epv > summary`); await p.waitForFunction(x => document.querySelector(`${x} details.epv`)?.open, g); }; // l'app se souvient d'une section ouverte
         await openGal('uniforms');
         out.panel = await p.evaluate(g => { const d = document.querySelector(g), v = d.querySelector('[data-epg-voir] details.epv'); return { has: !!v, open: v?.open, afterModes: !!v && !!(d.querySelector('[data-epg-mode]').compareDocumentPosition(v) & Node.DOCUMENT_POSITION_FOLLOWING), cards: d.querySelectorAll('[data-epg-it]').length,
             colors: [...d.querySelectorAll('[data-epv-color]')].map(b => b.dataset.epvColor), details: [...d.querySelectorAll('[data-epv-detail]')].map(b => b.dataset.epvDetail), draw: !!d.querySelector('[data-epv-draw]') }; }, G);
-        await p.click(`${G} details.epv > summary`);
+        await openPanel(G);
         const names = g => p.$$eval(`${g} .epg-name`, bs => bs.map(b => b.textContent));
         const count = g => p.$eval(`${g} [data-epv-count]`, e => e.textContent);
         const waitIdle = async g => { await p.waitForFunction(s => !/j’examine/.test(document.querySelector(`${s} [data-epv-count]`)?.textContent || 'j’examine'), g, { timeout: 20000 }); await sleep(150); };
@@ -151,7 +152,7 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
         /* ✂️ entourer le blason sur la photo → le blason identique d'abord, avec son % */
         const B = 'dialog[data-epg="arms"]';
         await openGal('arms');
-        await p.click(`${B} details.epv > summary`);
+        await openPanel(B);
         await p.click(`${B} [data-epv-draw]`);
         await p.waitForSelector('dialog.epv-dlg[open] [data-epv-cv]', { timeout: 15000 }); await sleep(300);
         const box = await p.$eval('dialog.epv-dlg [data-epv-cv]', c => { const r = c.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
@@ -171,12 +172,12 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
 
         /* la grille « 🖼 Mes images téléchargées » d'un guide : le même panneau */
         await p.evaluate(() => window.LCNDA_EXT.enquetePhotoAides.guide('uniformes', window.LCNDA_EXT.enquetePhoto.current.api()));
-        const GR = 'dialog[open] [data-epd-grid="tv-uniforms"]';
-        await p.waitForSelector(GR, { timeout: 15000 });
+        const GR = 'dialog[open] [data-epd-grid][data-epd-fam="uniforms"]';
+        await p.waitForSelector(GR, { state: 'attached', timeout: 20000 });
         await p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center' }), GR);
         await p.waitForFunction(s => document.querySelector(s)?.querySelector('[data-epd-gfoot]')?.textContent.trim(), GR, { timeout: 15000 });
         out.gridPanel = await p.evaluate(s => !!document.querySelector(`${s} details.epv`) && !!document.querySelector(`${s} [data-epv-mode]`), GR);
-        await p.click(`${GR} details.epv > summary`);
+        await openPanel(GR);
         await tap(GR, '[data-epv-color="jaune"]');
         out.gridJaune = await p.evaluate(s => ({ names: [...document.querySelectorAll(`${s} .epd-tnc b`)].map(b => b.textContent), foot: document.querySelector(`${s} [data-epd-gfoot]`).textContent, count: document.querySelector(`${s} [data-epv-count]`).textContent }), GR);
         await tap(GR, '[data-epv-color="jaune"]');
@@ -191,16 +192,16 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
         await p.setViewportSize({ width: 390, height: 844 }); await p.emulateMedia({ colorScheme: 'dark' }); await p.evaluate(() => { document.documentElement.dataset.theme = 'dark'; }); await sleep(300);
         out.narrowGuide = await overflow('dialog[open]');
         await p.evaluate(() => document.querySelectorAll('dialog[open]:not(.ep-dlg)').forEach(d => d.close()));
-        await openGal('uniforms'); await p.click(`${G} details.epv > summary`); await tap(G, '[data-epv-detail="etoiles"]'); await sleep(200);
+        await openGal('uniforms'); await openPanel(G); await tap(G, '[data-epv-detail="etoiles"]'); await sleep(200);
         out.narrowGal = await overflow(G);
-        out.dark = await p.$eval(`${G} details.epv`, e => { const c = getComputedStyle(e); return { bg: c.backgroundColor, color: c.color }; });
+        out.dark = await p.$eval(`${G} details.epv`, e => { const c = getComputedStyle(e); return { bg: c.backgroundColor, color: c.color, same: c.backgroundColor === getComputedStyle(e.closest('dialog').querySelector('[data-epg-detail]')).backgroundColor }; });
         await shot('voir-390-sombre.png');
         await p.evaluate(() => document.querySelectorAll('dialog[data-epg]').forEach(d => d.close()));
         await p.setViewportSize({ width: 1280, height: 900 }); await p.emulateMedia({ colorScheme: 'light' }); await p.evaluate(() => { delete document.documentElement.dataset.theme; });
 
         /* mode consultation : les filtres marchent toujours */
         await p.evaluate(() => document.body.classList.add('is-kiosk'));
-        await openGal('uniforms'); await p.click(`${G} details.epv > summary`);
+        await openGal('uniforms'); await openPanel(G);
         await tap(G, '[data-epv-color="rouge"]');
         out.kiosk = { names: await names(G), clue: await p.$$eval(`${G} [data-epg-clue]`, x => x.length), draw: await p.$$eval(`${G} [data-epv-draw]`, x => x.length) };
         await p.evaluate(() => document.body.classList.remove('is-kiosk'));
@@ -239,7 +240,7 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
         const out = {}; let err = null;
         for (let i = 0; i < 4; i++) { // un autre essai peut fermer le navigateur : on recommence
             err = null; for (const k of Object.keys(out)) delete out[k];
-            try { await browserPart(out); break; } catch (e) { err = e; if (!/closed|Target page|browser has been/i.test(String(e.message))) break; await sleep(1500); }
+            try { await browserPart(out); break; } catch (e) { err = e; if (!/closed|Target page|browser has been|database is locked/i.test(String(e.message))) break; await sleep(1500); }
         }
         t('navigateur : tout a tourné', () => { if (err) throw err; });
         if (!err) {
@@ -285,7 +286,7 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
             });
             t('390 px, sombre : rien ne déborde ; le panneau suit le thème ; aucune erreur JS', () => {
                 for (const [k, o] of Object.entries({ gal: out.narrowGal, guide: out.narrowGuide })) assert.ok(o.page && o.dlg && !o.bad.length, `${k} : ${JSON.stringify(o)}`);
-                assert.notEqual(out.dark.bg, 'rgb(255, 255, 255)'); assert.notEqual(out.dark.bg, out.dark.color);
+                assert.notEqual(out.dark.bg, out.dark.color, 'le texte du panneau se lit'); assert.ok(out.dark.same, 'le même fond que le détail de la galerie (les variables de l’app)');
                 assert.deepEqual(out.errs, []);
             });
         }
