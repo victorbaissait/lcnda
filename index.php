@@ -71,7 +71,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/sciences.css?v=2">
     <link rel="stylesheet" href="assets/css/faces.css?v=1">
     <link rel="stylesheet" href="assets/css/blocs.css?v=1">
-    <link rel="stylesheet" href="assets/css/cadres.css?v=5"><!-- 🖌 cadres des blocs, widgets et sections -->
+    <link rel="stylesheet" href="assets/css/cadres.css?v=6"><!-- 🖌 cadres des blocs, widgets et sections -->
     <link rel="stylesheet" href="assets/css/creations.css?v=1">
     <link rel="stylesheet" href="assets/css/puzzle.css?v=3">
     <link rel="stylesheet" href="assets/css/labyrinthe.css?v=1">
@@ -1304,7 +1304,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-chrono-recherche.js?v=1" defer></script>
 <script src="assets/js/app-harmony.js?v=10" defer></script>
 <script src="assets/js/app-ui.js?v=52" defer></script>
-<script src="assets/js/heritage-cadres.js?v=6" defer></script><!-- 🖌 cadres : trait, couleur, coins des blocs, widgets et sections -->
+<script src="assets/js/heritage-cadres.js?v=7" defer></script><!-- 🖌 cadres : trait, couleur, coins des blocs, widgets et sections -->
 <script src="assets/js/heritage-cadres-pages.js?v=1" defer></script><!-- 🖼 Cadres… de chaque page, onglet et carte -->
 <script src="assets/js/app-tableur-engine.js?v=11" defer></script>
 <script src="assets/js/app-aide-lecture.js?v=5" defer></script>

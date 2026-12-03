@@ -17,6 +17,15 @@
 .has-cadre-sb { border-bottom: var(--cadre-side-b) !important; }
 .has-cadre-sl { border-left: var(--cadre-side-l) !important; }
 .has-cadre-rc { border-radius: var(--cadre-rc) !important; }
+/* un trait dessiné (vague, perles, frise…) : une image SVG en border-image, sur les 4 côtés ensemble ; 6 px si l'épaisseur n'est pas réglée */
+.has-cadre-bi { border-style: solid !important; border-image: var(--cadre-bi) !important; }
+.has-cadre-bi:not(.has-cadre-bw) { border-width: 6px !important; }
+.cadre-x-photo:not(.has-cadre-sh):not(.cadre-shadow-off):not(.cadre-shadow-on) { box-shadow: 0 2px 10px rgba(0, 0, 0, .35) !important; }
+/* l'espace dedans (padding) et autour (margin) */
+.has-cadre-pd { padding: var(--cadre-pd) !important; }
+.has-cadre-mg { margin: var(--cadre-mg) !important; }
+/* un trait visible autour d'un contenu collé au bord : un peu d'espace dedans, tout seul (heritage-cadres.js, glued()) */
+.cadre-pad-auto:not(.has-cadre-pd) { padding: calc(12px * var(--lc-sp, 1)) !important; }
 /* l'en-tête du bloc (barre grise sous le titre) suit le trait */
 .has-cadre-bw > .card-head, .has-cadre-bw > .cadre-head, .has-cadre-bw > header { border-bottom-width: var(--cadre-bw) !important; border-bottom-style: var(--cadre-bs, solid) !important; }
 .has-cadre-bs > .card-head, .has-cadre-bs > .cadre-head, .has-cadre-bs > header { border-bottom-style: var(--cadre-bs) !important; }
@@ -97,6 +106,8 @@ body.is-kiosk [data-cadre-block] { display: none !important; }
 .cadre-bsx button i.is-def { border: 2px solid var(--muted); background: repeating-linear-gradient(45deg, transparent 0 4px, var(--paper) 4px 6px); }
 .cadre-bsx button small { font-size: 10.5px; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
 .cadre-bsx button[aria-pressed="true"] { background: var(--blue); color: var(--on-blue, #fff); position: relative; z-index: 1; }
+.cadre-bsx .cadre-bsg { grid-column: 1 / -1; margin: 6px 0 2px 2px; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.cadre-bsx .cadre-bsg:first-child { margin-top: 0; }
 .cadre-sws { display: flex; flex-wrap: wrap; gap: 5px; }
 .cadre-sw { width: 28px; height: 28px; padding: 2px; border: 2px solid var(--ink); background: var(--white); cursor: pointer; display: inline-grid; place-items: stretch; }
 .cadre-sws.is-small .cadre-sw { width: 24px; height: 24px; }
@@ -165,6 +176,28 @@ body.is-kiosk [data-cadre-block] { display: none !important; }
 :where(:root.lc-cf-tab-bc) :where(.segmented > button, .nav-item) { border-color: var(--lc-cf-tab-bc) !important; }
 :where(:root.lc-cf-tab-r) :where(.segmented > button, .nav-item) { border-radius: var(--lc-cf-tab-r) !important; }
 :where(:root.lc-cf-tab-sh) :where(.segmented > button, .nav-item) { box-shadow: var(--lc-cf-tab-sh) !important; }
+/* un trait dessiné (border-image), l'espace dedans et autour de chaque famille */
+:where(:root.lc-cf-card-bi) :where(.card, .cadre-box, .maintenance-panel, .investigation-card) { border-style: solid !important; border-image: var(--lc-cf-card-bi) !important; }
+:where(:root.lc-cf-card-pd) :where(.card, .cadre-box, .maintenance-panel, .investigation-card) { padding: var(--lc-cf-card-pd) !important; }
+:where(:root.lc-cf-card-mg) :where(.card, .cadre-box, .maintenance-panel, .investigation-card) { margin: var(--lc-cf-card-mg) !important; }
+:where(:root.lc-cf-button-bi) :where(.button, .icon-button) { border-style: solid !important; border-image: var(--lc-cf-button-bi) !important; }
+:where(:root.lc-cf-button-pd) :where(.button, .icon-button) { padding: var(--lc-cf-button-pd) !important; }
+:where(:root.lc-cf-button-mg) :where(.button, .icon-button) { margin: var(--lc-cf-button-mg) !important; }
+:where(:root.lc-cf-field-bi) :where(input:not([type=range], [type=checkbox], [type=radio], [type=color], [type=hidden], [type=file], [type=image]), select, textarea) { border-style: solid !important; border-image: var(--lc-cf-field-bi) !important; }
+:where(:root.lc-cf-field-pd) :where(input:not([type=range], [type=checkbox], [type=radio], [type=color], [type=hidden], [type=file], [type=image]), select, textarea) { padding: var(--lc-cf-field-pd) !important; }
+:where(:root.lc-cf-field-mg) :where(input:not([type=range], [type=checkbox], [type=radio], [type=color], [type=hidden], [type=file], [type=image]), select, textarea) { margin: var(--lc-cf-field-mg) !important; }
+:where(:root.lc-cf-dialog-bi) :where(.modal, .lc-cf-s-dialog) { border-style: solid !important; border-image: var(--lc-cf-dialog-bi) !important; }
+:where(:root.lc-cf-dialog-pd) :where(.modal, .lc-cf-s-dialog) { padding: var(--lc-cf-dialog-pd) !important; }
+:where(:root.lc-cf-dialog-mg) :where(.modal, .lc-cf-s-dialog) { margin: var(--lc-cf-dialog-mg) !important; }
+:where(:root.lc-cf-menu-bi) :where(.ui-actmenu, .lc-cf-s-menu) { border-style: solid !important; border-image: var(--lc-cf-menu-bi) !important; }
+:where(:root.lc-cf-menu-pd) :where(.ui-actmenu, .lc-cf-s-menu) { padding: var(--lc-cf-menu-pd) !important; }
+:where(:root.lc-cf-menu-mg) :where(.ui-actmenu, .lc-cf-s-menu) { margin: var(--lc-cf-menu-mg) !important; }
+:where(:root.lc-cf-list-bi) :where(.person-list-item, .side-menu-item, .saved-item) { border-style: solid !important; border-image: var(--lc-cf-list-bi) !important; }
+:where(:root.lc-cf-list-pd) :where(.person-list-item, .side-menu-item, .saved-item) { padding: var(--lc-cf-list-pd) !important; }
+:where(:root.lc-cf-list-mg) :where(.person-list-item, .side-menu-item, .saved-item) { margin: var(--lc-cf-list-mg) !important; }
+:where(:root.lc-cf-tab-bi) :where(.segmented > button, .nav-item) { border-style: solid !important; border-image: var(--lc-cf-tab-bi) !important; }
+:where(:root.lc-cf-tab-pd) :where(.segmented > button, .nav-item) { padding: var(--lc-cf-tab-pd) !important; }
+:where(:root.lc-cf-tab-mg) :where(.segmented > button, .nav-item) { margin: var(--lc-cf-tab-mg) !important; }
 /* la section « Cadres de l'app » et ses exemples (de vrais morceaux de l'app) */
 .cadres-app { display: grid; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: var(--line); min-width: 0; }
 .cadres-app-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }

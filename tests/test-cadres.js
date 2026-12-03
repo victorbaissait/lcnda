@@ -70,6 +70,19 @@ const EVIL = 'red;background:url(https://example.org/x.png)';
         assert.deepStrictEqual(J(C.cleanMap([{bw: 2}])), {}); assert.deepStrictEqual(J(C.cleanMap(null)), {});
     });
 
+    await t('l’espace dedans / autour (pd, pdc, mg, mgc : 0 à 80 px) et les traits dessinés (border-image) : clean, attrs, inline, merge, toAttr', () => {
+        assert.deepStrictEqual(J(C.clean({pd: 12, mg: '80', pdc: [1, 2, 3, 4]})), {mg: 80, pdc: [1, 2, 3, 4]}, 'chaque côté passe avant pd');
+        assert.deepStrictEqual(J(C.clean({pd: 81, mg: -1, pdc: [1, 2, 3], mgc: '4 4 4 4'})), {}, 'hors des bornes : refusé');
+        const a = C.attrs({pd: 10, mgc: [1, 2, 3, 4]});
+        assert.match(a.cls, /has-cadre-pd/); assert.match(a.cls, /has-cadre-mg/); assert.match(a.css, /--cadre-pd:10px/); assert.match(a.css, /--cadre-mg:1px 2px 3px 4px/);
+        assert.strictEqual(C.inline({pd: 10, mg: 5}), 'padding:10px;margin:5px');
+        assert.deepStrictEqual(J(C.merge({pd: 10, mg: 4}, {pdc: [1, 1, 1, 1]})), {mg: 4, pdc: [1, 1, 1, 1]});
+        assert.deepStrictEqual(J(C.fromAttr(C.toAttr({pdc: [1, 2, 3, 4], mg: 6}))), {pdc: [1, 2, 3, 4], mg: 6});
+        assert.ok(C.DRAWN.length >= 20, 'au moins 20 traits dessinés');
+        C.DRAWN.forEach(d => { const x = C.attrs({bs: d.k, bc: 'rouge'}); assert.match(x.cls, /has-cadre-bi/, d.k); assert.ok(!/has-cadre-bs/.test(x.cls), d.k); assert.match(x.css, /--cadre-bi:url\('data:image\/svg\+xml,/, d.k); assert.ok(!x.css.includes('"'), d.k + ' : sans guillemet double'); });
+        assert.deepStrictEqual(J(C.clean({sides: {t: {s: 'wave', w: 3}}})), {sides: {t: {w: 3}}}, 'un côté à part : traits de CSS seulement');
+        assert.match(C.inline({bs: 'pearls', bc: 'rouge'}), /^border:6px solid #d0182f;border-image:url\(/);
+    });
     const php = findPhp([devBundledPhp()]) || 'php';
     /* ── l'ombre sur mesure, chaque côté, chaque coin, tous les styles du trait ── */
     const SH2 = [{x: -6, y: 7, b: 9, s: 3, c: 'rouge', o: 40, i: true}, {x: 10, y: 7, b: 9, s: 3, c: '#2f6b3a', o: 100}];

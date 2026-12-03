@@ -87,6 +87,67 @@ const RED = 'rgb(208, 24, 47)';
                 assert.ok(n >= 1, 'au moins une sorte de cadres');
             });
         }
+        await t('🔍 Que manque-t-il ? : l’espace dedans et autour (curseur, chaque côté à part), gardé, « ↺ Comme avant »', async () => {
+            await goResearch('gaps'); await p.waitForSelector(CARD, {timeout: 30000}); await sleep(300);
+            const pad0 = await p.$eval(CARD, el => getComputedStyle(el).paddingLeft);
+            await openEntry('Les cadres des personnes'); await p.waitForSelector('.cadre-pop');
+            await num('pd', 30); await num('mg', 20);
+            let r = await p.$eval(CARD, el => { const c = getComputedStyle(el); return [c.paddingLeft, c.paddingTop, c.marginTop]; });
+            assert.deepStrictEqual(r, ['30px', '30px', '20px'], 'en direct');
+            await p.click('.cadre-pop [data-cadre-sp="pd"][data-on="1"]'); await num('pdc.3', 44);
+            r = await p.$eval(CARD, el => { const c = getComputedStyle(el); return [c.paddingLeft, c.paddingTop]; });
+            assert.deepStrictEqual(r, ['44px', '30px'], 'chaque côté à part');
+            await closePop();
+            const kept = await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-cadres-pages') || '{}')['recherche.gaps'].person);
+            assert.deepStrictEqual(kept, {pdc: [30, 30, 30, 44], mg: 20});
+            await openEntry('Les cadres des personnes'); await p.waitForSelector('.cadre-pop');
+            await p.click('.cadre-pop [data-cadre-reset]'); await closePop();
+            assert.strictEqual(await p.$eval(CARD, el => getComputedStyle(el).paddingLeft), pad0, '« ↺ Comme avant »');
+            await p.evaluate(() => { localStorage.removeItem('genealogie-cadres-pages'); window.LCNDA_EXT.cadresPages.paint(); });
+        });
+        await t('🖌 les traits dessinés : chacun dans le panneau (avec son dessin) et posé en border-image visible', async () => {
+            const r = await p.evaluate(() => {
+                const C = window.LCNDA_EXT.cadres, box = document.createElement('div'); box.style.cssText = 'width:200px;height:80px'; document.getElementById('workspace').appendChild(box);
+                const out = C.DRAWN.map(d => { C.apply(box, {bs: d.k, bw: 5, bc: 'rouge'}); const c = getComputedStyle(box); return [d.k, c.borderImageSource.startsWith('url("data:image/svg+xml') || c.borderImageSource.startsWith("url('data:image/svg+xml"), c.borderTopStyle, c.borderTopWidth]; });
+                box.remove(); return {n: C.DRAWN.length, out};
+            });
+            assert.ok(r.n >= 20, 'au moins 20 traits dessinés');
+            r.out.forEach(([k, img, st, w]) => { assert.ok(img, k + ' : border-image'); assert.strictEqual(st, 'solid', k); assert.strictEqual(w, '5px', k); });
+            await openEntry('Les cadres des personnes'); await p.waitForSelector('.cadre-pop');
+            const tiles = await p.$$eval('.cadre-pop .cadre-bsx button[data-v]', bs => bs.filter(b => (b.querySelector('i')?.getAttribute('style') || '').includes('border-image')).length);
+            assert.ok(tiles >= 20, 'les dessins dans la grille des styles');
+            assert.ok(await p.$('.cadre-pop .cadre-bsg'), 'rangés : Classiques / Dessinés / Décoratifs');
+            await p.click('.cadre-pop [data-cadre-set="bs"][data-v="pearls"]');
+            assert.match(await p.$eval(CARD, el => getComputedStyle(el).borderImageSource), /svg/, 'en direct');
+            await p.click('.cadre-pop [data-cadre-reset]'); await closePop();
+            await p.evaluate(() => { localStorage.removeItem('genealogie-cadres-pages'); window.LCNDA_EXT.cadresPages.paint(); });
+        });
+        await t('🕵️ enquête : un trait sur le bloc « Journal » → le contenu ne colle plus au bord (≥ 8 px)', async () => {
+            await B.openInv(1); await sleep(600);
+            const r = await p.evaluate(() => new Promise(res => {
+                const blk = document.querySelector('.investigation-detail [data-enq-blk="journal"]'); if (!blk) return res(null);
+                window.LCNDA_EXT.cadres.apply(blk, {bw: 4, bc: 'rouge'});
+                requestAnimationFrame(() => requestAnimationFrame(() => {
+                    const b = blk.getBoundingClientRect(), bl = parseFloat(getComputedStyle(blk).borderLeftWidth);
+                    const eb = blk.querySelector('.eyebrow') || blk.querySelector('h3'); const q = eb.getBoundingClientRect();
+                    res({gap: q.left - (b.left + bl), auto: blk.classList.contains('cadre-pad-auto')});
+                }));
+            }));
+            assert.ok(r, 'le bloc Journal'); assert.ok(r.auto, 'espace ajouté tout seul'); assert.ok(r.gap >= 8, 'écart ' + r.gap);
+        });
+        await t('serveur : les traits dessinés et l’espace sont gardés (cadre_clean), le même dessin qu’à l’écran (cadre_drawn_css)', async () => {
+            const {spawnSync} = require('child_process');
+            const {findPhp, devBundledPhp, phpRuntimeArgs} = require('../electron/php-server');
+            const php = findPhp([devBundledPhp()]) || 'php';
+            const js = await p.evaluate(() => { const C = window.LCNDA_EXT.cadres; return Object.fromEntries(C.DRAWN.map(d => [d.k, C.drawnCss(d.k, '#d0182f')])); });
+            const r = spawnSync(php, [...phpRuntimeArgs(php), '-r', String.raw`require 'lib/cadres.php'; $j = json_decode(stream_get_contents(STDIN), true); $bad = []; foreach ($j as $k => $v) { if (cadre_drawn_css($k, '#d0182f') !== $v) { $bad[] = $k; } }
+                echo json_encode(['bad' => $bad, 'c' => cadre_clean(['bs' => 'wave', 'pd' => 12, 'mgc' => [1, 2, 3, 4], 'sides' => ['t' => ['s' => 'wave']]]), 'evil' => cadre_clean(['bs' => 'wave;x', 'pd' => 81, 'mg' => -1, 'pdc' => [1, 2, 3]]), 'attr' => cadre_from_attr(cadre_to_attr(['pdc' => [1, 2, 3, 4], 'mg' => 5]))]);`], {cwd: root, encoding: 'utf8', input: JSON.stringify(js)});
+            const o = JSON.parse(r.stdout);
+            assert.deepStrictEqual(o.bad, [], 'même dessin');
+            assert.deepStrictEqual(o.c, {bs: 'wave', pd: 12, mgc: [1, 2, 3, 4]}, 'un côté à part : traits de CSS seulement');
+            assert.deepStrictEqual(o.evil, [], 'valeurs piégées refusées');
+            assert.deepStrictEqual(o.attr, {pdc: [1, 2, 3, 4], mg: 5});
+        });
         await t('mode consultation : pas d’entrée « 🖼 Cadres… »', async () => {
             await goResearch('gaps'); await p.waitForSelector(CARD, {timeout: 30000});
             await p.evaluate(() => { document.body.classList.add('is-kiosk'); window.LCNDA_EXT.cadresPages.paint(); });

@@ -18,3 +18,34 @@ Comme les autres ¦ Like the others ¦ Como los demás ¦ Wie die anderen ¦ Com
 Retirer le cadre propre à cette carte ¦ Remove this card’s own frame ¦ Quitar el marco propio de esta tarjeta ¦ Eigenen Rahmen dieser Karte entfernen ¦ Togli la cornice propria di questa scheda ¦ Retirar a moldura própria deste cartão ¦ Usuń własną ramkę tej karty ¦ Eigen kader van deze kaart weghalen
 Cadres de l’onglet ¦ Tab frames ¦ Marcos de la pestaña ¦ Rahmen des Reiters ¦ Cornici della scheda ¦ Molduras do separador ¦ Ramki zakładki ¦ Kaders van het tabblad
 Le trait, la couleur, les coins et l’ombre des cadres de cet onglet (aussi dans le ⋯ de la page). ¦ The line, colour, corners and shadow of this tab’s frames (also in the page’s ⋯). ¦ La línea, el color, las esquinas y la sombra de los marcos de esta pestaña (también en el ⋯ de la página). ¦ Linie, Farbe, Ecken und Schatten der Rahmen dieses Reiters (auch im ⋯ der Seite). ¦ Linea, colore, angoli e ombra delle cornici di questa scheda (anche nel ⋯ della pagina). ¦ A linha, a cor, os cantos e a sombra das molduras deste separador (também no ⋯ da página). ¦ Linia, kolor, narożniki i cień ramek tej zakładki (także w ⋯ strony). ¦ Lijn, kleur, hoeken en schaduw van de kaders van dit tabblad (ook in de ⋯ van de pagina).
+# 🖌 traits dessinés, l'espace dedans / autour (assets/js/heritage-cadres.js)
+Tiret-point-point ¦ Dash-dot-dot ¦ Raya-punto-punto ¦ Strich-Punkt-Punkt ¦ Tratto-punto-punto ¦ Traço-ponto-ponto ¦ Kreska-kropka-kropka ¦ Streep-punt-punt
+Points ronds ¦ Round dots ¦ Puntos redondos ¦ Runde Punkte ¦ Punti tondi ¦ Pontos redondos ¦ Okrągłe kropki ¦ Ronde stippen
+Couture ¦ Stitching ¦ Costura ¦ Naht ¦ Cucitura ¦ Costura ¦ Ścieg ¦ Stiksel
+Vague ¦ Wave ¦ Ola ¦ Welle ¦ Onda ¦ Onda ¦ Fala ¦ Golf
+Zigzag ¦ Zigzag ¦ Zigzag ¦ Zickzack ¦ Zigzag ¦ Ziguezague ¦ Zygzak ¦ Zigzag
+Dents de scie ¦ Sawtooth ¦ Dientes de sierra ¦ Sägezahn ¦ Denti di sega ¦ Dentes de serra ¦ Ząbki piły ¦ Zaagtand
+Créneaux ¦ Battlements ¦ Almenas ¦ Zinnen ¦ Merli ¦ Ameias ¦ Blanki ¦ Kantelen
+Double inégal ¦ Uneven double ¦ Doble desigual ¦ Ungleich doppelt ¦ Doppio disuguale ¦ Duplo desigual ¦ Podwójna nierówna ¦ Ongelijk dubbel
+Triple ¦ Triple ¦ Triple ¦ Dreifach ¦ Triplo ¦ Triplo ¦ Potrójna ¦ Driedubbel
+Festons ¦ Scallops ¦ Festones ¦ Bogenkante ¦ Festoni ¦ Festões ¦ Festony ¦ Festoenen
+Corde (torsade) ¦ Rope (twist) ¦ Cuerda (trenzada) ¦ Kordel (gedreht) ¦ Corda (torciglione) ¦ Corda (torcida) ¦ Sznur (skręcony) ¦ Koord (gedraaid)
+Perles ¦ Beads ¦ Perlas ¦ Perlen ¦ Perle ¦ Pérolas ¦ Perełki ¦ Parels
+Chaînette ¦ Chain ¦ Cadeneta ¦ Kettchen ¦ Catenella ¦ Correntinha ¦ Łańcuszek ¦ Kettinkje
+Frise grecque ¦ Greek key ¦ Greca ¦ Mäander ¦ Greca ¦ Grega ¦ Meander ¦ Meander
+Coins décorés ¦ Decorated corners ¦ Esquinas decoradas ¦ Verzierte Ecken ¦ Angoli decorati ¦ Cantos decorados ¦ Zdobione narożniki ¦ Versierde hoeken
+Cadre photo ¦ Photo frame ¦ Marco de foto ¦ Fotorahmen ¦ Cornice foto ¦ Moldura de foto ¦ Ramka na zdjęcie ¦ Fotokader
+Tampon ¦ Stamp ¦ Sello ¦ Stempel ¦ Timbro ¦ Carimbo ¦ Pieczątka ¦ Stempel
+Classiques ¦ Classic ¦ Clásicos ¦ Klassisch ¦ Classici ¦ Clássicos ¦ Klasyczne ¦ Klassiek
+Dessinés ¦ Drawn ¦ Dibujados ¦ Gezeichnet ¦ Disegnati ¦ Desenhados ¦ Rysowane ¦ Getekend
+Décoratifs ¦ Decorative ¦ Decorativos ¦ Dekorativ ¦ Decorativi ¦ Decorativos ¦ Dekoracyjne ¦ Decoratief
+L’espace ¦ Spacing ¦ El espacio ¦ Der Abstand ¦ Lo spazio ¦ O espaço ¦ Odstępy ¦ De ruimte
+Espace dedans ¦ Space inside ¦ Espacio dentro ¦ Abstand innen ¦ Spazio dentro ¦ Espaço dentro ¦ Odstęp wewnątrz ¦ Ruimte binnen
+Espace autour ¦ Space around ¦ Espacio alrededor ¦ Abstand außen ¦ Spazio intorno ¦ Espaço à volta ¦ Odstęp wokół ¦ Ruimte rondom
+Le même espace partout ¦ The same space all round ¦ El mismo espacio en todos los lados ¦ Überall derselbe Abstand ¦ Lo stesso spazio ovunque ¦ O mesmo espaço em todo o lado ¦ Ten sam odstęp wszędzie ¦ Overal dezelfde ruimte
+espace dedans {n} px ¦ space inside {n} px ¦ espacio dentro {n} px ¦ Abstand innen {n} px ¦ spazio dentro {n} px ¦ espaço dentro {n} px ¦ odstęp wewnątrz {n} px ¦ ruimte binnen {n} px
+espace dedans {v} px ¦ space inside {v} px ¦ espacio dentro {v} px ¦ Abstand innen {v} px ¦ spazio dentro {v} px ¦ espaço dentro {v} px ¦ odstęp wewnątrz {v} px ¦ ruimte binnen {v} px
+espace autour {n} px ¦ space around {n} px ¦ espacio alrededor {n} px ¦ Abstand außen {n} px ¦ spazio intorno {n} px ¦ espaço à volta {n} px ¦ odstęp wokół {n} px ¦ ruimte rondom {n} px
+espace autour {v} px ¦ space around {v} px ¦ espacio alrededor {v} px ¦ Abstand außen {v} px ¦ spazio intorno {v} px ¦ espaço à volta {v} px ¦ odstęp wokół {v} px ¦ ruimte rondom {v} px
+Les traits dessinés vont sur les 4 côtés ensemble. ¦ Drawn lines go on all 4 sides together. ¦ Las líneas dibujadas van en los 4 lados a la vez. ¦ Gezeichnete Linien gelten für alle 4 Seiten zusammen. ¦ Le linee disegnate vanno sui 4 lati insieme. ¦ As linhas desenhadas vão nos 4 lados juntos. ¦ Linie rysowane obejmują wszystkie 4 boki naraz. ¦ Getekende lijnen gaan op alle 4 zijden samen.
+Ce trait dessiné va sur les 4 côtés ensemble, avec des coins carrés. ¦ This drawn line goes on all 4 sides together, with square corners. ¦ Esta línea dibujada va en los 4 lados a la vez, con esquinas rectas. ¦ Diese gezeichnete Linie gilt für alle 4 Seiten zusammen, mit eckigen Ecken. ¦ Questa linea disegnata va sui 4 lati insieme, con angoli squadrati. ¦ Esta linha desenhada vai nos 4 lados juntos, com cantos retos. ¦ Ta rysowana linia obejmuje wszystkie 4 boki, z prostymi narożnikami. ¦ Deze getekende lijn gaat op alle 4 zijden samen, met rechte hoeken.

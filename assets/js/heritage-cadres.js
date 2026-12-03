@@ -15,6 +15,12 @@
  *   sides  chaque côté à part : {t, r, b, l} → {w: 0..8, s: style, c: couleur} (ce qui manque suit bw / bs / bc)
  *   rc     chaque coin à part : [haut gauche, haut droit, bas droit, bas gauche], 0 à 24 px (passe avant br)
  *   sh     l'ombre sur mesure : 1 à 3 ombres {x: -40..40, y: -40..40, b (flou): 0..60, s (étendue): -20..40, c: couleur, o: 0..100 %, i: true (intérieure)}
+ *   pd     l'espace dedans (padding), 0 à 80 px ; pdc : chaque côté à part [haut, droite, bas, gauche] (passe avant pd)
+ *   mg     l'espace autour (margin), 0 à 80 px ; mgc : chaque côté à part [haut, droite, bas, gauche] (passe avant mg)
+ *   bs peut aussi être un trait dessiné (DRAWN : tirets longs, vague, zigzag, perles, frise grecque, cadre photo…) : une image
+ *          (SVG fait ici, de la couleur choisie) posée en border-image, sur les 4 côtés ensemble, coins carrés.
+ * Un trait visible autour d'un contenu collé au bord : un peu d'espace dedans est ajouté tout seul (classe cadre-pad-auto),
+ * sauf si l'espace dedans est réglé.
  * Posé par des variables CSS (--cadre-bw, --cadre-bc, --cadre-br, --cadre-bs, --cadre-side-t…, --cadre-rc, --cadre-shadow) et des classes
  * (has-cadre-bw…), voir cadres.css.
  *
@@ -54,11 +60,50 @@
         ['bleuclair', '#3c78d8', 'Bleu clair'], ['rouge', '#d0182f', 'Rouge'], ['orange', '#e9a23b', 'Orange'], ['jaune', '#e1a500', 'Jaune d’or'],
         ['vert', '#1aa34a', 'Vert'], ['sepia', '#c9a25a', 'Sépia'], ['brun', '#5b3a29', 'Brun'], ['parchemin', '#e8dcc4', 'Parchemin'], ['blanc', '#ffffff', 'Blanc'],
     ];
-    const KEYS = ['bw', 'bc', 'br', 'bs', 'shadow', 'head', 'sides', 'rc', 'sh'];
+    const KEYS = ['bw', 'bc', 'br', 'bs', 'shadow', 'head', 'sides', 'rc', 'sh', 'pd', 'pdc', 'mg', 'mgc'];
+    const SP_MAX = 80; // l'espace dedans / autour : 0 à 80 px
     /** tous les styles de trait de CSS (border-style), liste fermée */
     const BS = [['solid', 'Plein'], ['dashed', 'Tirets'], ['dotted', 'Pointillé'], ['double', 'Double'], ['groove', 'Creusé'], ['ridge', 'En relief'],
         ['inset', 'Enfoncé'], ['outset', 'Bombé'], ['none', 'Aucun'], ['hidden', 'Caché']];
-    const STYLES = BS.map(x => x[0]);
+    /** les traits dessinés : [nom, libellé, famille, période P, motif (bande du haut, 12 de haut, P de long), coin (12 × 12)] ; {c} = la couleur
+     *  (mêmes dessins dans lib/cadres.php, CADRE_DRAWN) */
+    const SQ = '<rect width="12" height="12" fill="{c}"/>', DOT = '<circle cx="7" cy="7" r="3" fill="{c}"/>';
+    const DRAWN = [
+        ['longdash', 'Tirets longs', 'd', 36, '<rect x="6" width="24" height="12" fill="{c}"/>', SQ],
+        ['dashdot', 'Tiret-point', 'd', 48, '<rect x="4" width="24" height="12" fill="{c}"/><circle cx="38" cy="6" r="5" fill="{c}"/>', SQ],
+        ['dashdotdot', 'Tiret-point-point', 'd', 60, '<rect x="4" width="24" height="12" fill="{c}"/><circle cx="38" cy="6" r="5" fill="{c}"/><circle cx="51" cy="6" r="5" fill="{c}"/>', SQ],
+        ['dots', 'Points ronds', 'd', 24, '<circle cx="12" cy="6" r="6" fill="{c}"/>', '<circle cx="6" cy="6" r="6" fill="{c}"/>'],
+        ['stitch', 'Couture', 'd', 20, '<rect x="3" y="4" width="12" height="4" rx="2" fill="{c}"/>', '<rect x="4" y="4" width="8" height="4" rx="2" fill="{c}"/><rect x="4" y="4" width="4" height="8" rx="2" fill="{c}"/>'],
+        ['wave', 'Vague', 'd', 48, '<path d="M0 6 Q12 -1 24 6 T48 6" fill="none" stroke="{c}" stroke-width="4"/>', DOT],
+        ['zigzag', 'Zigzag', 'd', 24, '<polyline points="0,10 6,2 12,10 18,2 24,10" fill="none" stroke="{c}" stroke-width="3"/>', DOT],
+        ['saw', 'Dents de scie', 'd', 24, '<path d="M0 12 L12 0 V12 L24 0 V12 Z" fill="{c}"/>', SQ],
+        ['crenel', 'Créneaux', 'd', 24, '<rect width="12" height="12" fill="{c}"/><rect x="12" y="7" width="12" height="5" fill="{c}"/>', SQ],
+        ['double2', 'Double inégal', 'd', 12, '<rect width="12" height="6" fill="{c}"/><rect y="9" width="12" height="2" fill="{c}"/>', '<rect width="12" height="6" fill="{c}"/><rect width="6" height="12" fill="{c}"/><rect x="9" y="9" width="3" height="2" fill="{c}"/><rect x="9" y="9" width="2" height="3" fill="{c}"/>'],
+        ['triple', 'Triple', 'd', 12, '<rect width="12" height="3" fill="{c}"/><rect y="4.5" width="12" height="3" fill="{c}"/><rect y="9" width="12" height="3" fill="{c}"/>', '<rect width="12" height="3" fill="{c}"/><rect width="3" height="12" fill="{c}"/><rect x="4.5" y="4.5" width="7.5" height="3" fill="{c}"/><rect x="4.5" y="4.5" width="3" height="7.5" fill="{c}"/><rect x="9" y="9" width="3" height="3" fill="{c}"/>'],
+        ['scallop', 'Festons', 'd', 24, '<path d="M0 11 A12 9 0 0 1 24 11" fill="none" stroke="{c}" stroke-width="3"/>', '<circle cx="8" cy="8" r="3.5" fill="{c}"/>'],
+        ['diamonds', 'Losanges', 'd', 16, '<polygon points="0,6 8,0 16,6 8,12" fill="{c}"/>', '<polygon points="6,0 12,6 6,12 0,6" fill="{c}"/>'],
+        ['hatch', 'Hachures', 'd', 8, '<rect width="8" height="2" fill="{c}"/><rect y="10" width="8" height="2" fill="{c}"/><path d="M0 12 L8 0" stroke="{c}" stroke-width="2"/>', '<rect width="12" height="2" fill="{c}"/><rect width="2" height="12" fill="{c}"/><rect x="10" y="10" width="2" height="2" fill="{c}"/>'],
+        ['rope', 'Corde (torsade)', 'o', 12, '<path d="M-8 12 L2 0 M-2 12 L8 0 M4 12 L14 0 M10 12 L20 0" stroke="{c}" stroke-width="3.5"/>', '<circle cx="6" cy="6" r="5" fill="{c}"/>'],
+        ['pearls', 'Perles', 'o', 14, '<circle cx="7" cy="6" r="5" fill="{c}"/>', '<circle cx="6" cy="6" r="5.5" fill="{c}"/>'],
+        ['chain', 'Chaînette', 'o', 24, '<ellipse cx="6" cy="6" rx="7" ry="4" fill="none" stroke="{c}" stroke-width="2.2"/><ellipse cx="18" cy="6" rx="7" ry="4" fill="none" stroke="{c}" stroke-width="2.2"/>', '<circle cx="6" cy="6" r="4" fill="none" stroke="{c}" stroke-width="2.2"/>'],
+        ['greek', 'Frise grecque', 'o', 24, '<path d="M0 11 H24 M3 11 V1 H19 V8 H9 V4 H14" fill="none" stroke="{c}" stroke-width="2"/>', '<rect x="1" y="1" width="10" height="10" fill="none" stroke="{c}" stroke-width="2"/>'],
+        ['corners', 'Coins décorés', 'o', 12, '<rect y="5" width="12" height="2" fill="{c}"/>', '<path d="M0 0 H12 V4 Q5 5 4 12 H0 Z" fill="{c}"/><circle cx="9" cy="9" r="2" fill="{c}"/>'],
+        ['photo', 'Cadre photo', 'o', 12, '<rect width="12" height="12" fill="#ffffff"/><rect y="10.5" width="12" height="1.5" fill="{c}"/>', '<rect width="12" height="12" fill="#ffffff"/><rect x="10.5" y="10.5" width="1.5" height="1.5" fill="{c}"/>'],
+        ['stamp', 'Tampon', 'o', 24, '<path d="M0 12 V4 L3 2 L6 4.5 L9 1.5 L12 3.5 L15 1 L18 4 L21 2 L24 3.5 V12 Z" fill="{c}" fill-opacity=".9"/>', '<path d="M12 12 H3 L2 4 L4.5 2.5 L3.5 0.5 L8 2 L12 1 Z" fill="{c}" fill-opacity=".9"/>'],
+        ['pencil', 'Crayon', 'o', 24, '<path d="M0 5 Q6 3.5 12 5.5 T24 5" fill="none" stroke="{c}" stroke-width="2.4" stroke-linecap="round"/><path d="M0 8 Q8 9 14 7.3 T24 7.8" fill="none" stroke="{c}" stroke-width="1.2" stroke-opacity=".6"/>', '<path d="M5.5 12 Q5 8 5.6 5.4 Q8.5 4.7 12 5" fill="none" stroke="{c}" stroke-width="2.4" stroke-linecap="round"/>'],
+    ];
+    const DRAWN_KEYS = DRAWN.map(x => x[0]);
+    const isDrawn = v => DRAWN_KEYS.includes(v);
+    /** le dessin d'un trait dessiné, en SVG (12 = l'épaisseur de la bande, découpée par border-image-slice) */
+    function drawnSvg(key, col) {
+        const d = DRAWN.find(x => x[0] === key); if (!d) return '';
+        const [, , , P, motif, corner] = d, S = 24 + P, h = S / 2, put = x => x.split('{c}').join(col);
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}"><defs><g id="e"><svg x="12" y="0" width="${P}" height="12" overflow="hidden">${put(motif)}</svg>${put(corner)}</g></defs><use href="#e"/><use href="#e" transform="rotate(90 ${h} ${h})"/><use href="#e" transform="rotate(180 ${h} ${h})"/><use href="#e" transform="rotate(270 ${h} ${h})"/></svg>`;
+    }
+    /** la valeur de border-image d'un trait dessiné (couleur : #hex ou rgb() seulement ; url('…') : sans guillemet double, pour aller dans un style="…") */
+    const drawnCss = (key, col) => { const svg = drawnSvg(key, col); return svg ? `url('data:image/svg+xml,${encodeURIComponent(svg)}') 12 round` : ''; };
+    const STYLES = [...BS.map(x => x[0]), ...DRAWN_KEYS];
+    const CSS_STYLES = BS.map(x => x[0]);
     const SHADOW = [['on', 'Oui'], ['off', 'Non']];
     const HEAD = [['plain', 'Sans fond'], ['color', 'Coloré']];
     const SIDES = [['t', 'Haut'], ['r', 'Droite'], ['b', 'Bas'], ['l', 'Gauche']];
@@ -79,8 +124,8 @@
         ['double', 'Double trait', [{x: 0, y: 0, b: 0, s: 3, c: 'blanc', o: 100}, {x: 0, y: 0, b: 0, s: 6, c: 'encre', o: 100}]],
     ];
     const CLASSES = ['has-cadre', 'has-cadre-bw', 'has-cadre-bc', 'has-cadre-br', 'has-cadre-bs', 'cadre-shadow-on', 'cadre-shadow-off', 'cadre-head-plain', 'cadre-head-color',
-        'has-cadre-st', 'has-cadre-sr', 'has-cadre-sb', 'has-cadre-sl', 'has-cadre-rc', 'has-cadre-sh'];
-    const VARS = ['bw', 'bc', 'br', 'bs', 'side-t', 'side-r', 'side-b', 'side-l', 'rc', 'r1', 'r2', 'shadow'];
+        'has-cadre-st', 'has-cadre-sr', 'has-cadre-sb', 'has-cadre-sl', 'has-cadre-rc', 'has-cadre-sh', 'has-cadre-pd', 'has-cadre-mg', 'has-cadre-bi', 'cadre-x-photo', 'cadre-pad-auto'];
+    const VARS = ['bw', 'bc', 'br', 'bs', 'side-t', 'side-r', 'side-b', 'side-l', 'rc', 'r1', 'r2', 'shadow', 'pd', 'mg', 'bi'];
 
     /** un nombre entier borné (nombre ou texte « -12 ») ; sinon null */
     const int = (v, lo, hi) => { let n = null; if (typeof v === 'number' && Number.isInteger(v)) n = v; else if (typeof v === 'string' && /^-?\d{1,3}$/.test(v)) n = Number(v); return n !== null && n >= lo && n <= hi ? n + 0 : null; };
@@ -96,7 +141,7 @@
         if (!isObj(v)) return null;
         const o = {}, w = int(v.w, 0, 8), c = color(v.c);
         if (w !== null) o.w = w;
-        if (STYLES.includes(v.s)) o.s = v.s;
+        if (CSS_STYLES.includes(v.s)) o.s = v.s; // (un côté à part : les traits de CSS seulement)
         if (c) o.c = c;
         return Object.keys(o).length ? o : null;
     }
@@ -123,6 +168,10 @@
         if (isObj(s.sides)) { const sd = {}; SIDES.forEach(([k]) => { const c = cleanSide(s.sides[k]); if (c) sd[k] = c; }); if (Object.keys(sd).length) out.sides = sd; }
         if (Array.isArray(s.rc) && s.rc.length === 4) { const rc = s.rc.map(v => int(v, 0, 24)); if (rc.every(v => v !== null)) out.rc = rc; }
         if (Array.isArray(s.sh) && s.sh.length) { const sh = s.sh.slice(0, SH_MAX).map(cleanShadow).filter(Boolean); if (sh.length) { out.sh = sh; delete out.shadow; } }
+        ['pd', 'mg'].forEach(k => {
+            const one = int(s[k], 0, SP_MAX); if (one !== null) out[k] = one;
+            const arr = s[k + 'c']; if (Array.isArray(arr) && arr.length === 4) { const a = arr.map(v => int(v, 0, SP_MAX)); if (a.every(v => v !== null)) { out[k + 'c'] = a; delete out[k]; } }
+        });
         return out;
     }
     const isEmpty = s => !Object.keys(clean(s)).length;
@@ -131,10 +180,19 @@
         const b = clean(base), o = clean(own);
         if ('shadow' in o || o.sh) { delete b.shadow; delete b.sh; }
         if ('br' in o || o.rc) { delete b.br; delete b.rc; }
+        if ('pd' in o || o.pdc) { delete b.pd; delete b.pdc; }
+        if ('mg' in o || o.mgc) { delete b.mg; delete b.mgc; }
         return clean({...b, ...o});
     };
     const colorCss = c => (PALETTE.find(p => p[0] === c)?.[1]) || c;
     const colorFlat = c => { const p = PALETTE.find(x => x[0] === c); return p ? (p[3] || p[1]) : c; };
+    /** la couleur pour un dessin (SVG) : celle de la palette telle qu'on la voit (thème, mode sombre), sinon #hex */
+    const liveColor = c => {
+        const p = PALETTE.find(x => x[0] === c); if (!p) return /^#[0-9a-f]{6}$/.test(String(c)) ? c : '#080808';
+        if (!p[1].startsWith('var(')) return p[1];
+        try { const v = getComputedStyle(document.documentElement).getPropertyValue(p[1].slice(4, -1)).trim(); if (/^#[0-9a-f]{3,8}$/i.test(v) || /^rgba?\([\d\s.,%]+\)$/i.test(v)) return v; } catch (_) {}
+        return p[3] || '#080808';
+    };
     const colorLabel = c => { const p = PALETTE.find(x => x[0] === c); return p ? T(p[2]) : c; };
     const alpha = o => String(+(o / 100).toFixed(2));
     const rgba = (hex, o) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${alpha(o)})`;
@@ -151,12 +209,16 @@
         if ('bw' in s) { cls.push('has-cadre-bw'); css.push(`--cadre-bw:${s.bw}px`); }
         if (s.bc) { cls.push('has-cadre-bc'); css.push(`--cadre-bc:${colorCss(s.bc)}`); }
         if ('br' in s && !s.rc) { cls.push('has-cadre-br'); css.push(`--cadre-br:${s.br}px`); }
-        if (s.bs) { cls.push('has-cadre-bs'); css.push(`--cadre-bs:${s.bs}`); }
+        if (s.bs && isDrawn(s.bs)) { cls.push('has-cadre-bi'); css.push(`--cadre-bi:${drawnCss(s.bs, liveColor(s.bc || 'encre'))}`); if (s.bs === 'photo') cls.push('cadre-x-photo'); }
+        else if (s.bs) { cls.push('has-cadre-bs'); css.push(`--cadre-bs:${s.bs}`); }
         if (s.sides) SIDES.forEach(([k]) => { if (s.sides[k]) { cls.push(`has-cadre-s${k}`); css.push(`--cadre-side-${k}:${sideOf(s, k, false)}`); } });
         if (s.rc) { cls.push('has-cadre-rc'); css.push(`--cadre-rc:${s.rc.map(v => `${v}px`).join(' ')}`, `--cadre-r1:${s.rc[0]}px`, `--cadre-r2:${s.rc[1]}px`); }
         if (s.sh) { cls.push('has-cadre-sh'); css.push(`--cadre-shadow:${shadowCss(s.sh)}`); }
         if (s.shadow) cls.push(`cadre-shadow-${s.shadow}`);
         if (s.head) cls.push(`cadre-head-${s.head}`);
+        const sp = (k) => (s[k + 'c'] ? s[k + 'c'].map(v => `${v}px`).join(' ') : k in s ? `${s[k]}px` : '');
+        if (sp('pd')) { cls.push('has-cadre-pd'); css.push(`--cadre-pd:${sp('pd')}`); }
+        if (sp('mg')) { cls.push('has-cadre-mg'); css.push(`--cadre-mg:${sp('mg')}`); }
         if (cls.length) cls.unshift('has-cadre');
         return {cls: cls.join(' '), css: css.join(';')};
     }
@@ -168,7 +230,47 @@
         const a = attrs(style);
         if (a.cls) el.classList.add(...a.cls.split(' '));
         a.css.split(';').filter(Boolean).forEach(d => { const i = d.indexOf(':'); el.style.setProperty(d.slice(0, i), d.slice(i + 1)); });
+        el.__cadreSt = a.cls ? clean(style) : null; delete el.dataset?.cadrePad;
+        if (a.cls) padLater(el);
         return el;
+    }
+    /* ── un trait visible autour d'un contenu collé au bord : un peu d'espace dedans, tout seul (cadre-pad-auto) ──
+     * Regardé une fois par style posé (apply, ou un gabarit écrit avec attrs() qui arrive dans la page) ; jamais si l'espace dedans est réglé. */
+    const padQ = new Set(); let padT = 0;
+    function padLater(el) { if (typeof requestAnimationFrame !== 'function' || !el) return; padQ.add(el); if (!padT) padT = requestAnimationFrame(padRun); }
+    function glued(el) {
+        const cs = getComputedStyle(el);
+        const bl = parseFloat(cs.borderLeftWidth) || 0, bt = parseFloat(cs.borderTopWidth) || 0;
+        if ((bl < 1 || cs.borderLeftStyle === 'none') && (bt < 1 || cs.borderTopStyle === 'none')) return false; // pas de trait visible
+        if (cs.display === 'table-row-group' || cs.display === 'contents' || cs.display === 'inline') return false;
+        if ((parseFloat(cs.paddingLeft) || 0) >= 6 && (parseFloat(cs.paddingTop) || 0) >= 4) return false;
+        const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false;
+        const L = r.left + bl, Tp = r.top + bt, rg = document.createRange();
+        const w = document.createTreeWalker(el, 4); let n, k = 0; // 4 : les textes
+        while ((n = w.nextNode()) && k < 25) {
+            if (!n.textContent.trim() || n.parentElement?.closest('.cadre-btn, [data-cadre-block]')) continue;
+            k++; rg.selectNodeContents(n); const q = rg.getBoundingClientRect(); if (!q.width) continue;
+            if (q.left - L < 4 || q.top - Tp < 2) return true;
+        }
+        for (const c of el.children) { if (c.matches('.cadre-btn')) continue; const cc = getComputedStyle(c); if ((parseFloat(cc.borderLeftWidth) > 0 && cc.borderLeftStyle !== 'none') || cc.boxShadow !== 'none') { const q = c.getBoundingClientRect(); if (q.width && q.left - L < 3) return true; } }
+        return false;
+    }
+    function padRun() {
+        padT = 0; const list = [...padQ]; padQ.clear();
+        list.forEach(el => {
+            if (!el.isConnected || !el.classList.contains('has-cadre') || el.dataset.cadrePad) return;
+            if (el.classList.contains('has-cadre-pd')) { el.classList.remove('cadre-pad-auto'); return; }
+            try { const g = glued(el); if (g) el.classList.add('cadre-pad-auto'); el.dataset.cadrePad = g ? '1' : '0'; } catch (_) {}
+        });
+    }
+    if (typeof document !== 'undefined' && typeof MutationObserver === 'function') {
+        const watchPad = () => {
+            if (!document.body) return;
+            new MutationObserver(ms => { ms.forEach(m => m.addedNodes.forEach(nd => { if (nd.nodeType !== 1) return; if (nd.classList.contains('has-cadre')) padLater(nd); if (nd.firstElementChild) nd.querySelectorAll('.has-cadre').forEach(padLater); })); }).observe(document.body, {childList: true, subtree: true});
+            // un trait dessiné suit le thème (mode sombre…) : redessiné quand le thème change
+            let tq = 0; new MutationObserver(() => { clearTimeout(tq); tq = setTimeout(() => document.querySelectorAll('.has-cadre-bi').forEach(el => { if (el.__cadreSt) apply(el, el.__cadreSt); }), 60); }).observe(document.documentElement, {attributes: true, attributeFilter: ['class', 'data-theme', 'data-design']});
+        };
+        if (document.body) watchPad(); else document.addEventListener('DOMContentLoaded', watchPad);
     }
     /** CSS simple, pour un export (page web, impression) qui n'a pas cadres.css */
     function inline(style) {
@@ -180,13 +282,15 @@
         if (s.sh) out.push(`box-shadow:${shadowCss(s.sh, true)}`);
         if (s.shadow === 'off') out.push('box-shadow:none');
         if (s.shadow === 'on') out.push('box-shadow:4px 4px 0 rgba(5,93,255,.28)');
+        if (s.bs && isDrawn(s.bs)) { out[0] = `border:${'bw' in s ? s.bw : 6}px solid ${s.bc ? colorFlat(s.bc) : '#080808'}`; out.push(`border-image:${drawnCss(s.bs, s.bc ? colorFlat(s.bc) : '#080808')}`); if (s.bs === 'photo' && !s.sh && !s.shadow) out.push('box-shadow:0 2px 10px rgba(0,0,0,.35)'); }
+        ['pd', 'mg'].forEach(k => { const v = s[k + 'c'] ? s[k + 'c'].map(x => `${x}px`).join(' ') : k in s ? `${s[k]}px` : ''; if (v) out.push(`${k === 'pd' ? 'padding' : 'margin'}:${v}`); });
         return out.join(';');
     }
     function label(style) {
         const s = clean(style); if (!Object.keys(s).length) return T('Comme avant');
         const parts = [];
         if ('bw' in s) parts.push(s.bw ? T('trait {n} px', {n: s.bw}) : T('sans trait'));
-        if (s.bs) parts.push(T(BS.find(x => x[0] === s.bs)[1]).toLowerCase());
+        if (s.bs) parts.push(T([...BS, ...DRAWN].find(x => x[0] === s.bs)[1]).toLowerCase());
         if (s.bc) parts.push(colorLabel(s.bc));
         if (s.sides) parts.push(T('côtés à part'));
         if (s.rc) parts.push(T('coins {v} px', {v: s.rc.join(' / ')}));
@@ -194,14 +298,16 @@
         if (s.sh) parts.push(s.sh.length > 1 ? T('{n} ombres sur mesure', {n: s.sh.length}) : T('ombre sur mesure'));
         if (s.shadow) parts.push(s.shadow === 'on' ? T('avec ombre') : T('sans ombre'));
         if (s.head) parts.push(s.head === 'plain' ? T('en-tête sans fond') : T('en-tête coloré'));
+        if (s.pdc) parts.push(T('espace dedans {v} px', {v: s.pdc.join(' / ')})); else if ('pd' in s) parts.push(T('espace dedans {n} px', {n: s.pd}));
+        if (s.mgc) parts.push(T('espace autour {v} px', {v: s.mgc.join(' / ')})); else if ('mg' in s) parts.push(T('espace autour {n} px', {n: s.mg}));
         return parts.join(' · ');
     }
     const buttonHtml = (attr, {title = '', cls = 'icon-button small'} = {}) => `<button type="button" class="${esc(cls)} cadre-btn" ${attr} title="${esc(title || T('Cadre : trait, couleur, coins'))}" aria-label="${esc(title || T('Cadre : trait, couleur, coins'))}">🖌</button>`;
 
     /* ── un réglage par son chemin : 'bw', 'sides.t.w', 'rc.2', 'sh.1.x' ── */
-    const RANGE = {bw: [0, 8], w: [0, 8], br: [0, 24], rc: [0, 24], x: [-40, 40], y: [-40, 40], b: [0, 60], s: [-20, 40], o: [0, 100]};
-    const isNum = path => /^(bw|br|rc\.\d|sides\.[trbl]\.w|sh\.\d\.[xybso])$/.test(path);
-    const rangeOf = path => { const p = path.split('.'); return RANGE[p[0] === 'rc' ? 'rc' : p[p.length - 1]] || [0, 8]; };
+    const RANGE = {bw: [0, 8], w: [0, 8], br: [0, 24], rc: [0, 24], x: [-40, 40], y: [-40, 40], b: [0, 60], s: [-20, 40], o: [0, 100], pd: [0, SP_MAX], pdc: [0, SP_MAX], mg: [0, SP_MAX], mgc: [0, SP_MAX]};
+    const isNum = path => /^(bw|br|pd|mg|(rc|pdc|mgc)\.\d|sides\.[trbl]\.w|sh\.\d\.[xybso])$/.test(path);
+    const rangeOf = path => { const p = path.split('.'); return RANGE[['rc', 'pdc', 'mgc'].includes(p[0]) ? p[0] : p[p.length - 1]] || [0, 8]; };
     const getP = (o, path) => path.split('.').reduce((v, k) => (v == null ? undefined : v[k]), o);
     function setP(o, path, v) {
         const out = J(o), p = path.split('.');
@@ -240,7 +346,14 @@
             return `<div class="cadre-row${compact ? ' is-compact' : ''}"><span class="cadre-lab">${esc(T(lab))}</span>${canDefault && !compact ? `<button type="button" class="cadre-def${on ? '' : ' is-on'}" data-cadre-set="${esc(k)}" data-v="" aria-pressed="${!on}" title="${esc(T('Revenir à la valeur par défaut'))}">${esc(T('Par défaut'))}</button>` : ''}<input type="range" min="${min}" max="${max}" step="1" value="${shown}" data-cadre-range="${esc(k)}" aria-label="${esc(T(lab))}" class="${on ? '' : 'is-default'}"><label class="cadre-num"><input type="number" min="${min}" max="${max}" step="1" value="${on ? v : ''}" placeholder="${shown}" data-cadre-num="${esc(k)}" aria-label="${esc(T(lab))}" class="${on ? '' : 'is-default'}"><small>${esc(unit)}</small></label></div>`; };
         const swatches = (k, val, {small = false, none = true} = {}) => `<div class="cadre-sws${small ? ' is-small' : ''}" role="group" aria-label="${esc(T('Couleur'))}">${none ? `<button type="button" class="cadre-sw is-def" data-cadre-set="${esc(k)}" data-v="" aria-pressed="${!val}" title="${esc(T('Par défaut'))}"><span>${esc(T('Par défaut'))}</span></button>` : ''}${PALETTE.map(([n, c, l]) => `<button type="button" class="cadre-sw" data-cadre-set="${esc(k)}" data-v="${n}" aria-pressed="${val === n}" title="${esc(T(l))}" aria-label="${esc(T(l))}"><i style="background:${c}"></i></button>`).join('')}<button type="button" class="cadre-sw is-other" data-cadre-other="${esc(k)}" aria-pressed="${!!val && val.startsWith('#')}" title="${esc(T('Autre couleur…'))}" aria-label="${esc(T('Autre couleur…'))}"><i style="background:${val && val.startsWith('#') ? val : 'conic-gradient(red, yellow, lime, cyan, blue, magenta, red)'}"></i></button></div>`;
         /** les styles du trait, chacun avec son petit dessin */
-        const styles = (k, val) => `<div class="cadre-bsx" role="group" aria-label="${esc(T('Style du trait'))}"><button type="button" data-cadre-set="${esc(k)}" data-v="" aria-pressed="${!val}" title="${esc(T('Par défaut'))}"><i class="is-def"></i><small>${esc(T('Par défaut'))}</small></button>${BS.map(([v, l]) => `<button type="button" data-cadre-set="${esc(k)}" data-v="${v}" aria-pressed="${val === v}" title="${esc(T(l))}"><i style="border-style:${v}"></i><small>${esc(T(l))}</small></button>`).join('')}</div>`;
+        const styles = (k, val) => {
+            const one = (v, l, look) => `<button type="button" data-cadre-set="${esc(k)}" data-v="${v}" aria-pressed="${val === v}" title="${esc(T(l))}"><i style="${esc(look)}"></i><small>${esc(T(l))}</small></button>`;
+            const col = liveColor(cur.bc || 'encre');
+            const classic = `<button type="button" data-cadre-set="${esc(k)}" data-v="" aria-pressed="${!val}" title="${esc(T('Par défaut'))}"><i class="is-def"></i><small>${esc(T('Par défaut'))}</small></button>${BS.map(([v, l]) => one(v, l, `border-style:${v}`)).join('')}`;
+            if (k.startsWith('sides.')) return `<div class="cadre-bsx" role="group" aria-label="${esc(T('Style du trait'))}">${classic}</div><p class="cadre-hint muted">${esc(T('Les traits dessinés vont sur les 4 côtés ensemble.'))}</p>`;
+            const grp = (g, lab) => `<small class="cadre-bsg">${esc(T(lab))}</small>${DRAWN.filter(x => x[2] === g).map(([v, l]) => one(v, l, `border:6px solid;border-image:${drawnCss(v, col)}`)).join('')}`;
+            return `<div class="cadre-bsx" role="group" aria-label="${esc(T('Style du trait'))}"><small class="cadre-bsg">${esc(T('Classiques'))}</small>${classic}${grp('d', 'Dessinés')}${grp('o', 'Décoratifs')}</div>${isDrawn(val) ? `<p class="cadre-hint muted">${esc(T('Ce trait dessiné va sur les 4 côtés ensemble, avec des coins carrés.'))}</p>` : ''}`;
+        };
         const shBox = (h, i, n) => `<div class="cadre-shbox" data-cadre-shbox="${i}"><div class="cadre-shbox-head"><b>${esc(n > 1 ? T('Ombre {n}', {n: i + 1}) : T('Ton ombre'))}</b><button type="button" class="button small secondary cadre-shreset" data-cadre-shreset="${i}" title="${esc(T('Remettre cette ombre comme au départ (l’ombre décalée de l’app)'))}">${esc(T('↺ Remettre comme au départ'))}</button><button type="button" class="icon-button small" data-cadre-shdel="${i}" title="${esc(T('Retirer cette ombre'))}" aria-label="${esc(T('Retirer cette ombre'))}">×</button></div>
                 ${SH_NUM.map(([k, , , d, lab, unit]) => slider(`sh.${i}.${k}`, lab, {def: d, unit, compact: true})).join('')}
                 <div class="cadre-row is-col is-compact"><span class="cadre-lab">${esc(T('Couleur de l’ombre'))}</span>${swatches(`sh.${i}.c`, h.c, {small: true, none: false})}</div>
@@ -258,6 +371,9 @@
                 <div class="cadre-grp"><h4>${esc(T('Les coins'))}</h4>
                 ${cur.rc ? `${CORNERS.map((l, i) => slider(`rc.${i}`, l, {canDefault: false, compact: true})).join('')}<button type="button" class="link-button cadre-link" data-cadre-corners="off">${esc(T('Tous les coins pareils'))}</button>`
                     : `${slider('br', 'Rondeur des coins', {def: 0})}<button type="button" class="link-button cadre-link" data-cadre-corners="on">${esc(T('Régler chaque coin à part…'))}</button>`}</div>
+                <div class="cadre-grp"><h4>${esc(T('L’espace'))}</h4>
+                ${[['pd', 'Espace dedans'], ['mg', 'Espace autour']].map(([k, lab]) => (cur[k + 'c'] ? `<div class="cadre-row is-col is-compact"><span class="cadre-lab">${esc(T(lab))}</span></div>${SIDES.map(([, l], i) => slider(`${k}c.${i}`, l, {canDefault: false, compact: true})).join('')}<button type="button" class="link-button cadre-link" data-cadre-sp="${k}" data-on="">${esc(T('Le même espace partout'))}</button>`
+                    : `${slider(k, lab, {def: 0})}<button type="button" class="link-button cadre-link" data-cadre-sp="${k}" data-on="1">${esc(T('Régler chaque côté à part…'))}</button>`)).join('')}</div>
                 <div class="cadre-grp"><h4>${esc(T('L’ombre'))}</h4>
                 ${window.LCNDA_UI.segmented({tag: 'div', cls: 'cadre-seg', attrs: 'data-cadre-seg="shmode"', items: [['', 'Par défaut'], ['off', 'Aucune'], ['custom', 'Sur mesure']].map(([v, l]) => ({on: shMode() === v, attrs: `data-cadre-shmode="${v}"`, html: esc(T(l))}))})}
                 ${list ? `<div class="cadre-presets" role="group" aria-label="${esc(T('Préréglages'))}">${PRESETS.map(([k, l, v]) => `<button type="button" class="cadre-preset" data-cadre-preset="${k}" title="${esc(T(l))}"><i style="box-shadow:${esc(shadowCss(v))}"></i><small>${esc(T(l))}</small></button>`).join('')}</div>
@@ -317,6 +433,11 @@
             }
             if (b.matches('[data-cadre-corners]')) {
                 if (b.dataset.cadreCorners === 'on') { const r = cur.br ?? 0; commit({...cur, rc: [r, r, r, r]}); } else { const {rc, ...rest} = cur; commit(rc ? {...rest, br: rc[0]} : rest); }
+                return;
+            }
+            if (b.matches('[data-cadre-sp]')) {
+                const k = b.dataset.cadreSp;
+                if (b.dataset.on) { const v = cur[k] ?? 0; const {[k]: _, ...rest} = cur; commit({...rest, [k + 'c']: [v, v, v, v]}); } else { const {[k + 'c']: a, ...rest} = cur; commit(a ? {...rest, [k]: a[0]} : rest); }
                 return;
             }
             if (b.matches('[data-cadre-shmode]')) {
@@ -383,6 +504,7 @@
         if (s.sides) SIDES.forEach(([k]) => { const d = s.sides[k]; if (d) out.push(`s${k}:${d.w ?? ''},${d.s || ''},${d.c || ''}`); });
         if (s.rc) out.push(`rc:${s.rc.join(',')}`);
         if (s.sh) out.push(`sh:${s.sh.map(h => [h.x, h.y, h.b, h.s, h.c, h.o].join(',') + (h.i ? ',i' : '')).join('/')}`);
+        ['pd', 'mg'].forEach(k => { if (s[k + 'c']) out.push(`${k}:${s[k + 'c'].join(',')}`); else if (k in s) out.push(`${k}:${s[k]}`); }); // « pd:12 » ou « pd:4,8,4,8 »
         return out.join(';');
     };
     const fromAttr = str => {
@@ -391,6 +513,7 @@
         const opt = v => (v === '' ? undefined : v);
         SIDES.forEach(([k]) => { const v = o[`s${k}`]; delete o[`s${k}`]; if (typeof v !== 'string') return; const [w, s, c] = v.split(','); (o.sides = o.sides || {})[k] = {w: opt(w ?? ''), s: opt(s ?? ''), c: opt(c ?? '')}; });
         if (typeof o.rc === 'string') o.rc = o.rc.split(',');
+        ['pd', 'mg'].forEach(k => { if (typeof o[k] === 'string' && o[k].includes(',')) { o[k + 'c'] = o[k].split(','); delete o[k]; } });
         if (typeof o.sh === 'string') o.sh = o.sh.split('/').map(p => { const a = p.split(','); if (a.length < 6 || a.length > 7) return null; return {x: a[0], y: a[1], b: a[2], s: a[3], c: a[4], o: a[5], i: a.length === 7 ? (a[6] === 'i' ? true : 'x') : undefined}; });
         return clean(o);
     };
@@ -484,7 +607,7 @@
             root.classList.add('lc-frame'); root.dataset.lcCadres = themeFrame ? 'theme' : 'frame';
             if ('bw' in all) root.style.setProperty('--lc-frame-k', String(all.bw / 2)); else if (!themeFrame) root.style.setProperty('--lc-frame-k', '1');
             if (all.bc) root.style.setProperty('--lc-frame-color', colorCss(all.bc)); else if (!themeFrame) root.style.setProperty('--lc-frame-color', 'var(--ink)');
-            if (all.bs) root.style.setProperty('--lc-frame-style', all.bs); else root.style.removeProperty('--lc-frame-style');
+            if (all.bs) root.style.setProperty('--lc-frame-style', isDrawn(all.bs) ? 'solid' : all.bs); else root.style.removeProperty('--lc-frame-style'); // (un trait dessiné : chaque famille le pose en border-image)
             const sheet = document.getElementById('lc-frame-css'); if (sheet && sheet.media !== 'all') sheet.media = 'all';
         } else {
             root.style.removeProperty('--lc-frame-style');
@@ -502,9 +625,11 @@
             if (!('br' in own) && !own.rc) { if (all.rc) eff.rc = all.rc; else if ('br' in all) eff.br = all.br; }
             if (!('bw' in own) && 'bw' in all) eff.bw = all.bw; // l'épaisseur et le style de « Tous les cadres » aussi sur les cadres qui ne prennent pas l'encre (champs…)
             if (!own.bs && all.bs) eff.bs = all.bs;
+            ['pd', 'mg'].forEach(k => { if (!(k in own) && !own[k + 'c']) { if (all[k + 'c']) eff[k + 'c'] = all[k + 'c']; else if (k in all) eff[k] = all[k]; } });
             const put = (p, v) => { root.classList.add(`lc-cf-${f}-${p}`); root.style.setProperty(`--lc-cf-${f}-${p}`, v); appSet.add(`--lc-cf-${f}-${p}`); };
             if ('bw' in eff) put('bw', `${eff.bw}px`);
-            if (eff.bs) put('bs', eff.bs);
+            if (eff.bs && isDrawn(eff.bs)) put('bi', drawnCss(eff.bs, liveColor(eff.bc || 'encre'))); else if (eff.bs) put('bs', eff.bs);
+            ['pd', 'mg'].forEach(k => { if (eff[k + 'c']) put(k, eff[k + 'c'].map(v => `${v}px`).join(' ')); else if (k in eff) put(k, `${eff[k]}px`); });
             if (eff.bc) put('bc', colorCss(eff.bc));
             if (eff.rc) put('r', eff.rc.map(v => `${v}px`).join(' ')); else if ('br' in eff) put('r', `${eff.br}px`);
             if (eff.sh) put('sh', shadowCss(eff.sh)); else if (eff.shadow) put('sh', eff.shadow === 'off' ? 'none' : 'var(--shadow-small)');
@@ -562,7 +687,7 @@
     }
 
     // (ext.cadres.on / set : « Un cadre par personne » des listes de recherche, heritage-research-gaps.js ; gardés)
-    ext.cadres = Object.assign(ext.cadres || {}, {clean, isEmpty, merge, apply, attrs, inline, shadowCss, label, buttonHtml, editor, colorCss, toAttr, fromAttr, cleanMap, blocks, PALETTE, KEYS, STYLES, PRESETS: PRESETS.map(([k, l, v]) => ({k, label: l, sh: J(v)})),
+    ext.cadres = Object.assign(ext.cadres || {}, {clean, isEmpty, merge, apply, attrs, inline, shadowCss, label, buttonHtml, editor, colorCss, toAttr, fromAttr, cleanMap, blocks, PALETTE, KEYS, STYLES, DRAWN: DRAWN.map(([k, l, g]) => ({k, label: l, group: g})), drawnSvg, drawnCss, isDrawn, PRESETS: PRESETS.map(([k, l, v]) => ({k, label: l, sh: J(v)})),
         app: {KEY: APP_KEY, FAMS, read: appRead, write: appWrite, clean: appClean, apply: appApply, mount: appMount}, close: () => open?.close()});
     // au lancement (une fois ext.cadres.app en place : applyDesign d'app.js l'appelle, puis à chacun de ses appels)
     if (typeof document !== 'undefined' && Object.keys(appRead()).length) appRefresh();
