@@ -122,6 +122,8 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env});
             assert.equal((await post({op: 'settings_save', settings: {p2: {tabs_layout: 'families'}}})).body.result.settings.p2.tabs_layout, 'families');
             for (const [w, h] of [[1440, 900], [390, 844]]) {
                 const {ctx, pg, errs} = await open(w, h);
+                // les réglages « genealogie-… » sont recopiés dans la base (app.js) : l'onglet retenu par l'essai d'avant (A1, ou la largeur 1440) reviendrait ici
+                await pg.evaluate(() => localStorage.removeItem('genealogie-succ-famtab'));
                 assert.equal(await pg.locator('.succ-fams > [data-succ-fam]').count(), 5);
                 await pg.click('[data-succ-fam="pieces"]'); await pg.waitForSelector('[data-succ-tab="pieces"].is-active');
                 assert.deepEqual(await pg.$$eval('.succ-subtabs [data-succ-tab]', bs => bs.map(b => b.dataset.succTab)), ['pieces', 'notary']);
