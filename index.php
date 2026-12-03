@@ -63,7 +63,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/audit-enquetes.css?v=7">
     <link rel="stylesheet" href="assets/css/enquetes-six.css?v=1"><!-- 🕵️ Enquêtes : grille 3 × 2, 📷 Enquête photo, 📌 Pistes -->
     <link rel="stylesheet" href="assets/css/enquete-perso.css?v=9"><!-- 🧩 page d’une enquête à la carte -->
-    <link rel="stylesheet" href="assets/css/audit-cartes.css?v=9">
+    <link rel="stylesheet" href="assets/css/audit-cartes.css?v=10">
     <link rel="stylesheet" href="assets/css/audit-personnes.css?v=7">
     <link rel="stylesheet" href="assets/css/audit-dashboard.css?v=4">
     <link rel="stylesheet" href="assets/css/audit-options.css?v=4">
@@ -207,7 +207,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/versions.css?v=2">
     <link rel="stylesheet" href="assets/css/premier.css?v=2">
     <link rel="stylesheet" href="assets/css/apparence-traits.css?v=50" id="lc-frame-css" media="not all">
-    <link rel="stylesheet" href="assets/css/designs-gen.css?v=98" id="lc-designs-gen" media="not all">
+    <link rel="stylesheet" href="assets/css/designs-gen.css?v=99" id="lc-designs-gen" media="not all">
     <link rel="stylesheet" href="assets/css/designs.css?v=15">
     <link rel="stylesheet" href="assets/css/a-trier.css?v=2">
     <link rel="stylesheet" href="assets/css/colonne-espacement.css?v=2">
@@ -1285,7 +1285,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=11" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=663" defer></script>
+<script src="assets/js/app.js?v=664" defer></script>
 <script src="assets/js/app-media-limits.js?v=2" defer></script>
 <script src="assets/js/app-verrou.js?v=9" defer></script>
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
@@ -1503,7 +1503,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-genealogies.js?v=7" defer></script>
 <script src="assets/js/heritage-periodicals.js?v=21" defer></script>
 <script src="assets/js/heritage-diagrams-render.js?v=12" defer></script>
-<script src="assets/js/heritage-diagrams.js?v=52" defer></script>
+<script src="assets/js/heritage-diagrams.js?v=53" defer></script>
 <script src="assets/js/app-diagrammes-onglet.js?v=8" defer></script><!-- 📈 l’onglet Diagrammes : tout s’ouvre dedans (galerie, éditeur, dossiers, ⭐, 🗑 corbeille) -->
 <script src="assets/js/heritage-diagram-options.js?v=12" defer></script>
 <script src="assets/js/heritage-diagram-genea.js?v=9" defer></script>

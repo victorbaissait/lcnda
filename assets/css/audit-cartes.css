@@ -188,7 +188,7 @@ dialog.modal.kc-dlg { width: min(var(--modal-l, 820px), calc(100vw - 16px)); max
 .kc-size-unit { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; }
 .kc-size-row { display: grid; grid-template-columns: minmax(110px, 200px) auto minmax(80px, 1fr) auto auto; align-items: center; gap: 8px; min-width: 0; }
 .kc-size-row.is-kind .kc-size-lab { padding-left: 14px; }
-.kc-size-row input[type=range] { width: 100%; min-width: 0; }
+.kc-size-row input[type=range] { width: 100%; min-width: 0; margin-inline: 0; }
 .kc-size-row input[type=range].is-default { opacity: .55; }
 .kc-size-def { border: 1px solid var(--line-soft, #c9ced8); background: var(--paper, #fff); color: inherit; padding: 3px 8px; font: inherit; font-size: 12px; cursor: pointer; border-radius: 0; }
 .kc-size-def.is-on { border: 2px solid var(--blue, #055dff); padding: 2px 7px; font-weight: 700; }

@@ -6262,7 +6262,7 @@
 :root[data-lc-density] .cadres-all-sec{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .cadres-all-h{gap:calc(8px * var(--lc-sp))}
 :root .cadres-all-rank:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
-:root[data-lc-density] .tool-strip > details.cadres-tb-more > summary.ui-ph-more-btn{padding:calc(7px * var(--lc-sp)) calc(12px * var(--lc-sp))}
+:root[data-lc-density] .tool-strip > details.cadres-tb-more > summary.ui-ph-more-btn{padding:calc(4px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 @media (max-width: 700px){
   :root[data-lc-density] .tool-strip > details.ui-ph-more.cadres-tb-more{padding-left:calc(6px * var(--lc-sp))}
 }
