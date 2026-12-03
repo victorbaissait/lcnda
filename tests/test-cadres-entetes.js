@@ -5,6 +5,11 @@
  *     « ＋ Créer… ») et des fiches (personne, enquête, lieu, source, dossier de succession, recueil, panier, fiche) ; chaque page
  *     est ouverte à 1440 px, son ⋯ d'en-tête ouvert : il faut « 🖼 Cadres… » ou « 🖼 Cadres de la page… » ; l'essai échoue sinon ;
  *     ce qui n'a pas pu s'ouvrir (ou n'a pas d'en-tête, ou pas de ⋯) est listé ;
+ *     une page sans en-tête, seulement une barre d'outils (Graphiques, Carte, Statistiques, lieu, source…) : le ⋯ carré au bout
+ *     de la barre (details.ui-ph-more, comme celui des en-têtes), « 🖼 Cadres de la page… » dedans, qui ouvre le panneau,
+ *     « Toute la page » cochée ; il faut le ⋯ ET l'entrée ET le panneau sur chacune ;
+ *  2 bis. 📊 Graphiques (sablier) : ⋯ de la barre → « 🖼 Cadres de la page… » → « Toute la page » ; 5 px rouge mesurés à l'écran
+ *     sur les cadres du graphique, gardés dans « graphiques », ↺ ; à 390 px le ⋯ se voit, au bout de la barre, sans déborder ;
  *  3. ⚖️ un dossier de succession : ⋯ → « 🖼 Cadres de la page… » → le panneau, niveau « Toute la page » coché, les autres
  *     niveaux là ; 5 px rouge sur les cadres de la page, gardé (« toute l'app »), rechargé ; « ↺ Réinitialiser », ↶ remet.
  * Base de tests/prendre-depuis-seed.js (noms inventés MAZAUD, LACOMBE, DURAND).
@@ -84,7 +89,14 @@ const RED = 'rgb(208, 24, 47)';
             const rx = new RegExp(MS), w = document.getElementById('workspace');
             document.querySelectorAll('[data-hd-audit]').forEach(x => delete x.dataset.hdAudit);
             const h = [...w.querySelectorAll('.page-header, .person-hero')].find(x => !x.closest('dialog') && x.getClientRects().length); // (la fiche d'une personne : son bandeau du haut)
-            if (!h) return {none: w.querySelector(':scope > * > .tool-strip') ? 'barre d’outils' : 'sans en-tête'};
+            if (!h) { // une page à barre d'outils : son ⋯ au bout de la barre
+                const ts = w.querySelector(':scope > * > .tool-strip'); if (!ts) return {none: 'sans en-tête'};
+                const title = (ts.querySelector('strong, .eyebrow')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+                const b = [...ts.querySelectorAll('details.ui-ph-more > summary')].find(x => rx.test(x.textContent.trim()) && x.getClientRects().length);
+                if (!b) return {none: 'barre d’outils sans ⋯', title, strip: true};
+                const last = b.parentElement.parentElement === ts && ts.lastElementChild === b.parentElement;
+                b.dataset.hdAudit = '1'; return {title, strip: true, last};
+            }
             const title = (h.querySelector('h1, h2')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60);
             const b = [...h.querySelectorAll('details.ui-ph-more > summary, button, summary')].find(x => rx.test(x.textContent.trim()) && x.getClientRects().length);
             if (!b) return {none: 'en-tête sans ⋯', title};
@@ -103,7 +115,15 @@ const RED = 'rgb(208, 24, 47)';
     const hasEntry = items => items.some(x => /🖼|🖌/.test(x) && /Cadre/i.test(x)); // (« 🖼 Cadres… », « 🖼 Cadres de la page… », ou le 🖌 de l'écran : « Cadre de tous les widgets… »)
 
     /* ── 2. toutes les pages ── */
-    const audit = {pages: 0, menus: 0, ok: 0, missing: [], noHead: [], noMore: [], failed: [], noMenu: [], windows: [], toolbar: []};
+    const audit = {pages: 0, menus: 0, ok: 0, missing: [], noHead: [], noMore: [], failed: [], noMenu: [], windows: [], toolbar: [], tbNotLast: [], tbEditor: []};
+    /** « 🖼 Cadres de la page… » du ⋯ ouvert : le panneau, « Toute la page » cochée (sinon : ce qui manque) */
+    const openEditor = async () => {
+        await p.locator('.ui-actmenu .ui-actmenu-i', {hasText: 'Cadres de la page…'}).last().click();
+        try { await p.waitForSelector('.cadre-pop [data-cadres-lvl="page"]:checked', {timeout: 6000}); } catch (_) { return await p.$('.cadre-pop') ? 'panneau sans « Toute la page » cochée' : 'pas de panneau'; }
+        const lv = await p.$$eval('.cadre-pop [data-cadres-lvl]', rs => rs.map(x => x.value));
+        await p.evaluate(() => window.LCNDA_EXT.cadres?.close()); await p.waitForSelector('.cadre-pop', {state: 'detached', timeout: 4000}).catch(() => {});
+        return lv.includes('app') ? '' : `niveaux : ${lv.join()}`;
+    };
     /** l'outil s'est ouvert dans une fenêtre ou par-dessus la page (pas une page de l'app) */
     const inWindow = () => p.evaluate(() => { if ([...document.querySelectorAll('dialog[open]')].some(d => d.getClientRects().length)) return true;
         const el = document.elementFromPoint(innerWidth * 0.6, innerHeight * 0.55); return !!el && !el.closest('#workspace, #sidebar, .sidebar, nav, .app-header, header, .toast, #toast-region'); });
@@ -123,10 +143,15 @@ const RED = 'rgb(208, 24, 47)';
                     const r = await headMenu();
                     audit.pages++;
                     if (r.none === 'sans en-tête') audit.noHead.push(tg);
-                    else if (r.none === 'barre d’outils') audit.toolbar.push(tg);
-                    else if (r.none) audit.noMore.push(`${tg} (${r.title})`);
+                    else if (r.none) audit.noMore.push(`${tg} (${r.none} : ${r.title})`);
                     else if (!r.items) audit.noMenu.push(`${tg} (${r.title})`);
                     else { audit.menus++; if (hasEntry(r.items)) audit.ok++; else audit.missing.push(`${tg} (${r.title}) : ${r.items.slice(0, 6).join(' | ')}`); }
+                    if (r.strip && !r.none) { // la barre d'outils : le ⋯ au bout, l'entrée exacte, et elle ouvre le panneau
+                        audit.toolbar.push(tg);
+                        if (!r.last) audit.tbNotLast.push(tg);
+                        if (r.items && !r.items.some(x => /🖼\s*Cadres de la page…/.test(x))) audit.missing.push(`${tg} (barre : ${r.title}) : ${r.items.join(' | ')}`);
+                        else if (r.items) { const bad = await openEditor(); if (bad) audit.tbEditor.push(`${tg} : ${bad}`); }
+                    }
                     break;
                 } catch (e) {
                     if (dead(e) && k < 3) { await prepare(); continue; }
@@ -136,7 +161,9 @@ const RED = 'rgb(208, 24, 47)';
         }
         console.log(`  pages ouvertes : ${audit.pages} / ${targets.length} ; ⋯ d'en-tête ouverts : ${audit.menus}, avec une entrée de cadre : ${audit.ok}`);
         console.log(`  outils ouverts dans une fenêtre (pas une page) : ${audit.windows.length}${audit.windows.length ? ' — ' + audit.windows.join(', ') : ''}`);
-        console.log(`  pages à barre d'outils (graphiques, carte, statistiques, lieu : pas d'en-tête ni de ⋯) : ${audit.toolbar.length}${audit.toolbar.length ? ' — ' + audit.toolbar.join(', ') : ''}`);
+        console.log(`  pages à barre d'outils (graphiques, carte, statistiques, lieu… : le ⋯ au bout de la barre) : ${audit.toolbar.length}${audit.toolbar.length ? ' — ' + audit.toolbar.join(', ') : ''}`);
+        if (audit.tbNotLast.length) console.log(`  ⋯ pas au bout de la barre : ${audit.tbNotLast.join(', ')}`);
+        if (audit.tbEditor.length) console.log(`  « Cadres de la page… » de la barre qui n'ouvre pas le panneau : ${audit.tbEditor.join(' ; ')}`);
         console.log(`  sans en-tête de page (une fenêtre, un outil plein écran…) : ${audit.noHead.length}${audit.noHead.length ? ' — ' + audit.noHead.join(', ') : ''}`);
         console.log(`  en-tête sans ⋯ : ${audit.noMore.length}${audit.noMore.length ? ' — ' + audit.noMore.join(', ') : ''}`);
         if (audit.noMenu.length) console.log(`  ⋯ sans menu : ${audit.noMenu.join(', ')}`);
@@ -144,8 +171,57 @@ const RED = 'rgb(208, 24, 47)';
         if (audit.missing.length) console.log('  sans entrée de cadre :\n    ' + audit.missing.join('\n    '));
         assert.deepStrictEqual(audit.missing, [], '⋯ d’en-tête sans « Cadres… » ni « Cadres de la page… »');
         assert.deepStrictEqual(audit.noMenu, [], '⋯ d’en-tête qui n’ouvre rien');
-        assert.deepStrictEqual(audit.noMore, [], 'en-tête de page sans ⋯ (donc sans entrée de cadre)');
+        assert.deepStrictEqual(audit.noMore, [], 'en-tête de page (ou barre d’outils) sans ⋯ (donc sans entrée de cadre)');
+        assert.deepStrictEqual(audit.tbNotLast, [], '⋯ de la barre d’outils pas tout à droite');
+        assert.deepStrictEqual(audit.tbEditor, [], '« Cadres de la page… » de la barre d’outils sans le panneau « Toute la page »');
+        assert.ok(audit.toolbar.length >= 20, `${audit.toolbar.length} pages à barre d’outils seulement`);
         assert.ok(audit.menus >= 200, `${audit.menus} ⋯ d’en-tête seulement`);
+    });
+
+    /* ── 2 bis. 📊 Graphiques : le ⋯ de la barre d'outils, « Toute la page » ── */
+    await t('📊 Graphiques (sablier) : ⋯ de la barre → « 🖼 Cadres de la page… » → « Toute la page » ; 5 px rouge mesurés à l’écran ; à 390 px le ⋯ se voit', async () => {
+        for (let k = 0; ; k++) {
+            try {
+                if (!p || p.isClosed()) await prepare();
+                await p.evaluate(() => localStorage.removeItem('genealogie-cadres-pages'));
+                await closeAll(); await openT('graph:hourglass'); await p.waitForSelector('#workspace .graph-layout > .tool-strip > details.cadres-tb-more > summary', {timeout: 15000}); await sleep(900);
+                // le même bouton que le ⋯ des en-têtes : ses classes, carré, tout à droite de la barre
+                const b = await p.$eval('#workspace .graph-layout > .tool-strip > details.cadres-tb-more', d => { const s = d.querySelector(':scope > summary'), r = s.getBoundingClientRect(), sr = d.parentElement.getBoundingClientRect();
+                    return {cls: d.className, scls: s.className, txt: s.textContent.trim(), w: r.width, h: r.height, last: d.parentElement.lastElementChild === d, right: sr.right - r.right}; });
+                assert.ok(/\bui-ph-more\b/.test(b.cls) && /\bbutton\b/.test(b.scls) && /\bsecondary\b/.test(b.scls) && /\bui-ph-more-btn\b/.test(b.scls), JSON.stringify(b));
+                assert.strictEqual(b.txt, '⋯'); assert.ok(b.last && b.right < 40, JSON.stringify(b));
+                assert.ok(b.h >= 32 && b.w >= 32 && b.w <= 60, `taille du ⋯ : ${b.w}×${b.h}`);
+                const r = await headMenu(); assert.ok(r.strip && r.items, JSON.stringify(r));
+                assert.deepStrictEqual(r.items.filter(x => /Cadre/.test(x)).map(x => x.replace(/\s+/g, '')), ['🖼Cadresdelapage…'], r.items.join(' | '));
+                await p.locator('.ui-actmenu-i', {hasText: 'Cadres de la page…'}).click();
+                await p.waitForSelector('.cadre-pop [data-cadres-lvl="page"]:checked', {timeout: 8000});
+                assert.match(await p.$eval('.cadre-pop .cadres-lvl-row.is-on', el => el.textContent), /tous les cadres de cette page/);
+                const num = async (x, v) => { await p.fill(`.cadre-pop [data-cadre-num="${x}"]`, String(v)); await p.$eval(`.cadre-pop [data-cadre-num="${x}"]`, el => el.dispatchEvent(new Event('change', {bubbles: true}))); };
+                await num('bw', 5); await p.click('.cadre-pop [data-cadre-set="bc"][data-v="rouge"]');
+                await p.click('.cadre-pop .cadre-foot [data-cadre-close]'); await p.waitForSelector('.cadre-pop', {state: 'detached'}); await sleep(600);
+                // mesuré à l'écran : des cadres du graphique (pas le ⋯ ni son menu) ont un trait rouge de 5 px, visible
+                const m = await p.evaluate(c => [...document.querySelectorAll('#workspace [data-cadre-fr]')].filter(el => { const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+                    return cs.borderTopColor === c && Math.round(parseFloat(cs.borderTopWidth)) === 5 && r.width > 20 && r.height > 20 && r.bottom > 0 && r.top < innerHeight; })
+                    .map(el => ({tb: !!el.closest('[data-cadres-tb], .tool-strip'), w: Math.round(el.getBoundingClientRect().width)})), RED);
+                assert.ok(m.length >= 1, 'aucun cadre rouge de 5 px à l’écran');
+                assert.deepStrictEqual(m.filter(x => x.tb), [], 'la barre d’outils ou le ⋯ pris pour un cadre');
+                const kept = await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-cadres-pages') || '{}'));
+                assert.deepStrictEqual(kept.graphiques?.all, {bw: 5, bc: 'rouge'}, JSON.stringify(kept));
+                // ↺ « Réinitialiser » « Toute la page » : plus de rouge
+                await headMenu(); await p.locator('.ui-actmenu-i', {hasText: 'Cadres de la page…'}).click();
+                await p.click('.cadre-pop [data-cadres-lvl-reset="page"]'); await sleep(700);
+                await p.click('.cadre-pop .cadre-foot [data-cadre-close]').catch(() => {}); await sleep(300);
+                assert.strictEqual(await p.evaluate(c => [...document.querySelectorAll('#workspace [data-cadre-fr]')].filter(el => getComputedStyle(el).borderTopColor === c).length, RED), 0, '↺ : plus de rouge');
+                // 390 px : le ⋯ se voit (rien par-dessus), dans l'écran, et la page ne déborde pas
+                await p.setViewportSize({width: 390, height: 844}); await sleep(700);
+                const sm = await p.evaluate(() => { const s = document.querySelector('#workspace .tool-strip > details.cadres-tb-more > summary'); if (!s) return null; const r = s.getBoundingClientRect();
+                    const el = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return {left: r.left, right: r.right, hit: !!el && s.contains(el), docW: document.documentElement.scrollWidth}; });
+                await p.setViewportSize({width: 1440, height: 900}); await sleep(300);
+                assert.ok(sm && sm.hit && sm.left >= 0 && sm.right <= 390 && sm.docW <= 390, JSON.stringify(sm));
+                await p.evaluate(() => localStorage.removeItem('genealogie-cadres-pages'));
+                break;
+            } catch (e) { if (dead(e) && k < 3) { await prepare(); continue; } throw e; }
+        }
     });
 
     /* ── 3. « 🖼 Cadres de la page… » d'un dossier de succession ── */
@@ -200,6 +276,13 @@ const RED = 'rgb(208, 24, 47)';
                 const r = await headMenu();
                 await p.evaluate(() => document.body.classList.remove('is-kiosk'));
                 assert.ok(!r.items || !r.items.some(x => /Cadres/.test(x)), (r.items || []).join(' | '));
+                // la barre d'outils (Graphiques) : pas de ⋯ en consultation, il revient ensuite
+                await closeAll(); await openT('graph:hourglass'); await p.waitForSelector('#workspace .graph-layout > .tool-strip [data-cadres-tb]', {timeout: 15000});
+                await p.evaluate(() => { document.body.classList.add('is-kiosk'); window.LCNDA_EXT.cadresPages.paint(); });
+                const inKiosk = await p.evaluate(() => [...document.querySelectorAll('#workspace .tool-strip [data-cadres-tb], #workspace .tool-strip [data-cadres-page]')].filter(x => x.getClientRects().length).length);
+                await p.evaluate(() => { document.body.classList.remove('is-kiosk'); window.LCNDA_EXT.cadresPages.paint(); });
+                assert.strictEqual(inKiosk, 0, '⋯ de la barre d’outils en consultation');
+                assert.ok(await p.$('#workspace .tool-strip [data-cadres-tb]'), 'le ⋯ revient hors consultation');
                 break;
             } catch (e) { if (dead(e) && k < 3) { await prepare(); continue; } throw e; }
         }

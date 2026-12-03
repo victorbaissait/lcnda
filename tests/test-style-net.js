@@ -3,7 +3,8 @@
  * (2px solid var(--ink), var(--line)), coins carrés, ombre bleue décalée sans flou (var(--shadow-small), var(--shadow)).
  * Sur chaque écran et chaque fenêtre de la liste, getComputedStyle sur les éléments visibles :
  *  - coins : border-radius > 5 px sur un cadre de plus de 40 × 24 px ;
- *  - trait gris : une bordure grise de 1 px (#d9dde3, #ddd, var(--line-color)…) sur au moins 3 côtés d'un cadre ;
+ *  - trait gris : une bordure grise de 1 px (#d9dde3, #ddd, var(--line-color)…) sur au moins 3 côtés d'un cadre (en clair :
+ *    en sombre, les traits de l'app sont eux-mêmes gris) ;
  *  - ombre floue : un box-shadow avec du flou (0 2px 8px rgba…).
  * Les vraies exceptions (avatars ronds, interrupteurs, pastilles et badges ronds, barres de progression, vignettes,
  * images, curseurs, cartes géographiques, aperçus « papier ») : WHITE, liste commentée plus bas. Un écart qui n'y est
@@ -54,14 +55,14 @@ function detectNet(opts) {
         for (let i = cand.length - 1; i >= 0; i--) { let m = false; try { m = el.matches(cand[i][0].selectorText); } catch (_) {} if (m) { res = cand[i][1] + ' :: ' + cand[i][0].selectorText.slice(0, 140); break; } }
         window.__netCache.set(key, res); return res;
     };
-    // gris : une couleur neutre, ni l'encre de l'app (var(--ink)) ni du blanc ; claire sur fond clair, sombre sur fond sombre
+    // gris : une couleur neutre claire, ni l'encre de l'app (var(--ink)) ni du blanc
     const rgbOf = c => (String(c).match(/[\d.]+/g) || []).map(Number);
     const probe = document.createElement('i'); probe.style.color = 'var(--ink)'; document.body.append(probe); const ink = rgbOf(getComputedStyle(probe).color); probe.remove();
     const darkTheme = (ink[0] + ink[1] + ink[2]) / 3 > 128;
     const grey = c => { const m = rgbOf(c); if (m.length < 3 || (m.length > 3 && m[3] < .3)) return false; const [r, g, b] = m;
         if (Math.max(...[r, g, b].map((v, i) => Math.abs(v - ink[i]))) <= 40) return false; // le trait de l'app
         if (Math.max(r, g, b) - Math.min(r, g, b) > 40) return false; // une couleur (bleu, orange…) : voulue
-        return darkTheme ? Math.max(r, g, b) >= 40 && Math.max(r, g, b) <= 130 : Math.min(r, g, b) >= 150 && Math.max(r, g, b) < 250; };
+        return !darkTheme && Math.min(r, g, b) >= 150 && Math.max(r, g, b) < 250; }; // en sombre, les traits de l'app sont gris (#444) : pas de mesure
     const out = [], seen = new Set();
     for (const root of roots) for (const el of [root, ...root.querySelectorAll('*')]) {
         if (/^(IMG|VIDEO|CANVAS|IFRAME|PROGRESS|METER|OPTION|svg|path|g|circle|rect|line|text|polygon|polyline|ellipse|use|image|foreignObject)$/i.test(el.tagName)) continue;
@@ -173,10 +174,11 @@ if (require.main === module) (async () => {
             const fiche = await p.evaluate(() => [...document.querySelectorAll('#workspace .person-page :is(.person-hero, .card)')].filter(e => e.getBoundingClientRect().width > 0).map(e => getComputedStyle(e).borderTopLeftRadius));
             assert.ok(fiche.length && fiche.every(r => r === '10px'), 'fiche : ' + fiche.join(', '));
             await p.evaluate(() => { localStorage.setItem('genealogie-left-column', JSON.stringify({mode: 'avant', r: 12, sh: 'aucune', bw: 1})); window.LCNDA_COLUMN.apply(); });
-            await p.evaluate(() => window.LCNDA_APP.setModule('dashboard')); await settle(p);
+            await p.evaluate(() => window.LCNDA_APP.setModule('listes')); await settle(p);
             await p.waitForFunction(() => document.getElementById('sidebar')?.getAttribute('data-lc-r') === '1');
             const side = await p.evaluate(() => [...document.querySelectorAll('#sidebar :is(.side-menu-item, .person-list-item, .saved-item)')].filter(e => e.getBoundingClientRect().width > 0).slice(0, 5).map(e => getComputedStyle(e).borderTopLeftRadius));
             assert.ok(side.length && side.every(r => r === '12px'), 'colonne : ' + side.join(', '));
+            await p.evaluate(() => window.LCNDA_APP.setModule('dashboard')); await settle(p);
             const dash = await p.evaluate(() => [...document.querySelectorAll('#workspace .dashboard-page .card')].slice(0, 5).map(e => getComputedStyle(e).borderTopLeftRadius));
             assert.ok(dash.length && dash.every(r => r === '0px'), 'tableau de bord : ' + dash.join(', '));
             await p.context().close();

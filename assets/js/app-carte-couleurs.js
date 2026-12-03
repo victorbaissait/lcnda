@@ -70,12 +70,71 @@
     /** le texte lisible sur cette couleur : blanc ou presque noir, celui qui contraste le plus */
     const textOn = c => (contrast(c, '#ffffff') >= contrast(c, '#111111') ? '#ffffff' : '#111111');
 
+    /* ───── formes de la bibliothèque et formes à soi ───── */
+    /** un tracé SVG : seulement des commandes et des nombres (rien qui puisse fermer l'attribut ou ajouter une balise) */
+    const D_RX = /^[MmZzLlHhVvCcSsQqTtAaEe0-9.,+\-\s]+$/;
+    const D_MAX = 12000;
+    const LIB_RX = /^lib:([\w.-]{1,80})$/, PERSO_RX = /^perso:(shp_[a-z0-9]{1,24}|my_[\w-]{1,30})$/;
+    const okD = d => typeof d === 'string' && d.length > 0 && d.length <= D_MAX && D_RX.test(d);
+    const fin = v => Number.isFinite(Number(v));
+    function cleanLib(e) {
+        if (!e || typeof e !== 'object' || !okD(e.d)) return null;
+        const s = Math.max(1, Math.min(2000, Number(e.s) || 100));
+        return {n: String(typeof e.n === 'string' ? e.n : '').replace(/\s+/g, ' ').trim().slice(0, 60) || 'Forme', d: e.d, s, ...(e.eo ? {eo: 1} : {})};
+    }
     function clean(v) {
         v = v && typeof v === 'object' ? v : {};
-        const colors = {}, shape = {};
-        KEYS.forEach(k => { colors[k] = hex(v.colors?.[k]) || DEFAULT[k]; shape[k] = PATHS[v.shape?.[k]] ? v.shape[k] : DEFAULT_SHAPE[k]; });
-        return {colors, shapes: !!v.shapes, shape, preset: PRESETS.some(p => p[0] === v.preset) ? v.preset : ''};
+        const colors = {}, shape = {}, lib = {};
+        KEYS.forEach(k => {
+            colors[k] = hex(v.colors?.[k]) || DEFAULT[k];
+            const s = typeof v.shape?.[k] === 'string' ? v.shape[k] : '', m = LIB_RX.exec(s);
+            if (PATHS[s]) shape[k] = s;
+            else if (m && cleanLib(v.lib?.[m[1]])) { shape[k] = s; lib[m[1]] = cleanLib(v.lib[m[1]]); }
+            else if (PERSO_RX.test(s)) shape[k] = s; // relue dans son stockage à chaque dessin (supprimée : losange)
+            else shape[k] = DEFAULT_SHAPE[k];
+        });
+        return {colors, shapes: !!v.shapes, shape, preset: PRESETS.some(p => p[0] === v.preset) ? v.preset : '', ...(Object.keys(lib).length ? {lib} : {})};
     }
+    /** les formes à soi : celles des avatars (« Nouvelle forme d'avatar ») puis « Mes formes » des tableaux et du dessin — [{id: 'perso:…', name, g}] */
+    function persoList() {
+        const out = [];
+        try {
+            const AP = root.LCNDA_APPARENCE;
+            if (AP?.shapeStore) Object.entries(AP.shapeStore().custom || {}).forEach(([id, raw]) => { const s = AP.cleanShape ? AP.cleanShape(raw) : raw, g = avatarGeom(s); if (g) out.push({id: 'perso:' + id, name: s.name, g}); });
+        } catch (_) {}
+        try {
+            const kit = root.LCNDA_EXT?.boardKit, list = kit?.prefs ? kit.prefs().customShapes : [];
+            (Array.isArray(list) ? list : []).forEach(s => { if (s && !s.mask && okD(s.d) && /^my_[\w-]{1,30}$/.test(s.k)) out.push({id: 'perso:' + s.k, name: String(s.n || 'Ma forme').slice(0, 60), g: {paths: [{d: s.d, eo: !!s.eo}], vb: [0, 0, 100, 100]}}); });
+        } catch (_) {}
+        return out;
+    }
+    /** une forme d'avatar ({kind: 'poly', pts} | {kind: 'path', paths, vb}, déjà passée par cleanShape) → {paths, vb} */
+    function avatarGeom(s) {
+        if (!s || typeof s !== 'object') return null;
+        if (s.kind === 'poly' && Array.isArray(s.pts) && s.pts.length >= 3 && s.pts.every(p => Array.isArray(p) && fin(p[0]) && fin(p[1])))
+            return {paths: [{d: 'M' + s.pts.map(p => `${Math.round(p[0] * 100) / 100} ${Math.round(p[1] * 100) / 100}`).join('L') + 'Z'}], vb: [0, 0, 100, 100]};
+        if (s.kind !== 'path' || !Array.isArray(s.paths) || !Array.isArray(s.vb) || s.vb.length !== 4 || !s.vb.every(fin) || !(s.vb[2] > 0 && s.vb[3] > 0)) return null;
+        const paths = s.paths.filter(p => okD(p?.d)).slice(0, 60).map(p => ({d: p.d, eo: !!p.eo, ...(Array.isArray(p.m) && p.m.length === 6 && p.m.every(fin) ? {m: p.m.map(Number)} : {})}));
+        return paths.length ? {paths, vb: s.vb.map(Number)} : null;
+    }
+    let pCache = null, pTime = 0;
+    const persoMap = () => { const now = Date.now(); if (!pCache || now - pTime > 400) { pCache = new Map(persoList().map(x => [x.id, x])); pTime = now; } return pCache; };
+    /** le dessin d'une forme : {paths: [{d, eo, m}], vb: [x, y, l, h], name} ; null si elle n'existe pas (ou plus) */
+    function geom(id, c = read()) {
+        if (PATHS[id]) return {paths: [{d: PATHS[id]}], vb: [0, 0, 24, 24], name: (SHAPES.find(s => s[0] === id) || [])[1] || ''};
+        const m = LIB_RX.exec(String(id || ''));
+        if (m) { const e = c.lib?.[m[1]]; return e ? {paths: [{d: e.d, eo: !!e.eo}], vb: [0, 0, e.s, e.s], name: e.n} : null; }
+        if (PERSO_RX.test(String(id || ''))) { const p = persoMap().get(id); return p ? {...p.g, name: p.name} : null; }
+        return null;
+    }
+    /** la forme posée dans la boîte 24 × 24 des formes de départ (1 → 23), centrée, proportions gardées : la transformation et l'échelle */
+    function fit(vb) {
+        const [x, y, w, h] = vb, k = 22 / Math.max(w, h), r = v => Math.round(v * 10000) / 10000;
+        return {k, tr: `matrix(${r(k)} 0 0 ${r(k)} ${r(1 + (22 - w * k) / 2 - x * k)} ${r(1 + (22 - h * k) / 2 - y * k)})`};
+    }
+    /** les chemins d'une forme hors des 9 de départ (attributs en plus : fill, stroke…), tracé assaini */
+    const pathsHtml = (g, attrs) => g.paths.filter(p => okD(p.d)).map(p => `<path d="${esc(p.d)}"${p.eo ? ' fill-rule="evenodd"' : ''}${p.m ? ` transform="matrix(${p.m.map(Number).join(' ')})"` : ''}${attrs}/>`).join('');
+    const isCustom = s => !PATHS[s];
     let cache = null, cacheRaw = undefined;
     /** relu à chaque fois (les réglages du site peuvent arriver après le chargement), recalculé seulement s'il a changé */
     function read() {
@@ -94,7 +153,7 @@
     const color = k => read().colors[k] || DEFAULT.events;
     const shapesOn = () => read().shapes;
     /** la forme d'un point seul : celle de sa sorte (formes cochées), sinon le losange */
-    const shapeOf = k => (read().shapes ? read().shape[k] || 'diamond' : 'diamond');
+    const shapeOf = k => { const c = read(); if (!c.shapes) return 'diamond'; const s = c.shape[k] || 'diamond'; return PATHS[s] || geom(s, c) ? s : 'diamond'; }; // forme à soi supprimée : losange
     /** la sorte d'un événement de carte ({gedcom_tag, is_cemetery}) */
     function kindOf(p) {
         if (p?.is_cemetery) return 'burials';
@@ -110,12 +169,29 @@
     const kindName = k => T((KINDS.find(x => x[0] === k) || KINDS[6])[1]);
     /** une forme en SVG (inline) : remplie de la couleur, bordée de var(--ink) */
     function shapeSvg(shape, fill, {size = 24, stroke = 'var(--ink, #111)', sw = 2, cls = 'kc-shape'} = {}) {
+        const g = isCustom(shape) ? geom(shape) : null;
+        if (g) { // une forme de la bibliothèque ou à soi : ramenée dans la même boîte, même contour (épaisseur compensée de l'échelle)
+            const f = fit(g.vb), at = ` fill="${esc(fill)}" stroke="${esc(stroke)}" stroke-width="${Math.round(sw / f.k * 1000) / 1000}" stroke-linejoin="round"`;
+            return `<svg class="${cls}" viewBox="-1 -1 26 26" width="${size}" height="${size}" aria-hidden="true" focusable="false"><g transform="${f.tr}">${pathsHtml(g, at)}</g></svg>`;
+        }
         return `<svg class="${cls}" viewBox="-1 -1 26 26" width="${size}" height="${size}" aria-hidden="true" focusable="false"><path d="${PATHS[shape] || PATHS.diamond}" fill="${esc(fill)}" stroke="${esc(stroke)}" stroke-width="${sw}" stroke-linejoin="round"/></svg>`;
     }
     /** la forme sur un canvas (export / impression), centrée en x, y, demi-largeur r */
     function drawShape(ctx, shape, x, y, r, fill, stroke = '#111', lw = 2) {
         const P = root.Path2D; if (!P) return;
         ctx.save(); ctx.translate(x - r, y - r); const k = (2 * r) / 24; ctx.scale(k, k);
+        const g = isCustom(shape) ? geom(shape) : null;
+        if (g) {
+            const f = fit(g.vb), [x0, y0, w, h] = g.vb;
+            ctx.translate(1 + (22 - w * f.k) / 2 - x0 * f.k, 1 + (22 - h * f.k) / 2 - y0 * f.k); ctx.scale(f.k, f.k);
+            g.paths.forEach(pp => {
+                if (!okD(pp.d)) return;
+                let p; try { p = new P(pp.d); } catch (_) { return; }
+                ctx.save(); if (pp.m) ctx.transform(...pp.m);
+                ctx.fillStyle = fill; ctx.fill(p, pp.eo ? 'evenodd' : 'nonzero'); ctx.lineWidth = lw / (k * f.k); ctx.strokeStyle = stroke; ctx.lineJoin = 'round'; ctx.stroke(p); ctx.restore();
+            });
+            ctx.restore(); return;
+        }
         const p = new P(PATHS[shape] || PATHS.diamond); ctx.fillStyle = fill; ctx.fill(p); ctx.lineWidth = lw / k; ctx.strokeStyle = stroke; ctx.lineJoin = 'round'; ctx.stroke(p); ctx.restore();
     }
 
@@ -124,19 +200,26 @@
     function UI() { return root.LCNDA_UI || {}; }
     function refresh({live = false} = {}) {
         if (!root.document) return;
+        pCache = null; // une forme à soi supprimée ou renommée se voit au prochain dessin
         // la carte d'une fiche : ses points se recolorent sur place
         document.querySelectorAll('.person-map-point[data-kc]').forEach(g => {
             const k = g.dataset.kc, c = color(k); g.style.setProperty('--event-color', c); g.style.setProperty('--kind-text', textOn(c));
             const sh = g.querySelector('.kc-pm-shape'), rect = g.querySelector('rect');
-            if (shapesOn()) { if (rect) rect.remove(); if (sh) sh.setAttribute('d', PATHS[shapeOf(k)]); else g.insertAdjacentHTML('afterbegin', personMapShape(k)); }
+            if (shapesOn()) { if (rect) rect.remove(); if (sh) sh.remove(); g.insertAdjacentHTML('afterbegin', personMapShape(k)); }
             else if (sh) { sh.remove(); g.insertAdjacentHTML('afterbegin', '<rect x="-15" y="-15" width="30" height="30" transform="rotate(45)"/>'); }
         });
         try { root.dispatchEvent(new root.CustomEvent(EVT, {detail: read()})); } catch (_) {}
         // pendant un essai de couleur, le réglage ne se redessine pas (sa fenêtre de couleur reste ouverte) : seuls l'aperçu et le code changent
-        if (live) document.querySelectorAll('[data-kc-panel] [data-kc-row]').forEach(r => { const k = r.dataset.kcRow, p = r.querySelector('.kc-prev path'), h = r.querySelector('.kc-hex'); if (p) p.setAttribute('fill', color(k)); if (h) h.textContent = color(k).toUpperCase(); });
+        if (live) document.querySelectorAll('[data-kc-panel] [data-kc-row]').forEach(r => { const k = r.dataset.kcRow, h = r.querySelector('.kc-hex'); r.querySelectorAll('.kc-prev path').forEach(p => p.setAttribute('fill', color(k))); if (h) h.textContent = color(k).toUpperCase(); });
         else document.querySelectorAll('[data-kc-panel]').forEach(drawPanel);
     }
-    const personMapShape = k => `<path class="kc-pm-shape" d="${PATHS[shapeOf(k)]}" transform="translate(-16 -16) scale(1.333)"/>`;
+    function personMapShape(k) {
+        const s = shapeOf(k), g = isCustom(s) ? geom(s) : null;
+        if (!g) return `<path class="kc-pm-shape" d="${PATHS[s] || PATHS.diamond}" transform="translate(-16 -16) scale(1.333)"/>`;
+        // couleur et contour viennent de .kc-pm-shape (le groupe) ; l'épaisseur est compensée de l'échelle de la forme
+        const f = fit(g.vb);
+        return `<g class="kc-pm-shape" transform="translate(-16 -16) scale(1.333)"><g transform="${f.tr}">${pathsHtml(g, ` stroke-width="${Math.round(3 / f.k * 1000) / 1000}"`)}</g></g>`;
+    }
     /** la carte d'une fiche (app.js) : les attributs d'un point, d'après les événements du lieu */
     function personMapPoint(events) {
         const k = groupKind(events), c = color(k);
@@ -163,11 +246,58 @@
     }
     function reset() { commit({}, T('Couleurs de la carte remises comme au départ.')); }
     function setShapes(on) { const cur = read(); commit({...cur, shapes: !!on}, on ? T('Une forme par sorte sur la carte.') : T('Tous les lieux en losange sur la carte.')); }
+    /** s : une des 9 formes, 'perso:<id>' (forme à soi qui existe), ou une forme de la bibliothèque ({k, n, d, s, eo} du sélecteur ; 'lib:<clé>' déjà gardée) */
     function setShape(k, s) {
-        const cur = read(); if (!PATHS[s] || !KEYS.includes(k)) return;
+        const cur = read(); if (!KEYS.includes(k)) return;
+        const lib = {...(cur.lib || {})};
+        if (s && typeof s === 'object') { const e = cleanLib(s), key = String(s.k || '').replace(/^lib:/, ''); if (!e || !/^[\w.-]{1,80}$/.test(key)) return; lib[key] = e; s = 'lib:' + key; }
+        if (!PATHS[s] && !geom(s, {...cur, lib})) return;
         // formes pas encore allumées : seule cette sorte change, les autres restent en losange (comme on les voit)
         const shape = cur.shapes ? {...cur.shape, [k]: s} : {...Object.fromEntries(KEYS.map(x => [x, 'diamond'])), [k]: s};
-        commit({...cur, shapes: true, shape}, T('Forme des « {k} » changée.', {k: kindName(k)}));
+        commit({...cur, shapes: true, shape, lib}, T('Forme des « {k} » changée.', {k: kindName(k)}));
+    }
+    /** le nom d'une forme (menu, bulle) */
+    const shapeName = s => (PATHS[s] ? T((SHAPES.find(x => x[0] === s) || [])[1] || '') : geom(s)?.name || '');
+    /** 📚 la fenêtre « Choisir une forme » : la bibliothèque (sélecteur commun) et « Mes formes » */
+    function openShapeDialog(k) {
+        if (!root.document || !KEYS.includes(k)) return null;
+        document.querySelector('dialog.kc-dlg')?.close();
+        const el = document.createElement('dialog');
+        el.className = 'modal kc-dlg'; el.setAttribute('aria-labelledby', 'kc-dlg-title'); el.setAttribute('data-ui-off', '1');
+        const cur = read().shape[k] || '', mine = persoList();
+        const mineHtml = mine.length ? `<div class="sp-grid kc-mine-grid" role="listbox" aria-label="${esc(T('Mes formes'))}">${mine.map(x => `<button type="button" class="sp-tile${x.id === cur ? ' is-active' : ''}" role="option" aria-selected="${x.id === cur}" data-kc-mine="${esc(x.id)}" title="${esc(x.name)}">${shapeSvgOf(x.g, 'currentColor', 40)}<span data-i18n-off>${esc(x.name)}</span></button>`).join('')}</div>`
+            : `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">✏️</span><span class="empty-line-text">${esc(T('Aucune forme à toi pour l’instant. Crée-en une dans Réglages → Apparence → « Nouvelle forme d’avatar », ou dans « Mes formes » d’un tableau.'))}</span></p>`;
+        const tab = mine.length && PERSO_RX.test(cur) ? 'mine' : 'lib';
+        el.innerHTML = `<div class="modal-head"><div><span class="eyebrow">${esc(T('Couleurs de la carte'))}</span><h2 id="kc-dlg-title">${esc(T('Forme des « {k} »', {k: kindName(k)}))}</h2></div><button type="button" class="icon-button" data-kc-x aria-label="${esc(T('Fermer'))}">×</button></div>
+            <div class="modal-body kc-dlg-body">
+                <div class="ui-filters kc-dlg-tabs" role="tablist"><button type="button" role="tab" data-kc-tab="lib">📚 ${esc(T('Bibliothèque de formes'))}</button><button type="button" role="tab" data-kc-tab="mine">✏️ ${esc(T('Mes formes'))} (${mine.length})</button></div>
+                <div data-kc-pane="lib"></div><div data-kc-pane="mine">${mineHtml}</div>
+            </div>`;
+        document.body.appendChild(el);
+        let picker = null;
+        const show = t => {
+            el.querySelectorAll('[data-kc-tab]').forEach(b => { const on = b.dataset.kcTab === t; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', String(on)); });
+            el.querySelectorAll('[data-kc-pane]').forEach(p => { p.hidden = p.dataset.kcPane !== t; });
+            if (t === 'lib' && !picker) {
+                const host = el.querySelector('[data-kc-pane="lib"]'), SP = root.LCNDA_EXT?.shapePicker;
+                if (!SP) host.innerHTML = `<p class="muted">${esc(T('La bibliothèque de formes n’est pas disponible.'))}</p>`;
+                else picker = SP.mount(host, {current: (LIB_RX.exec(cur) || [])[1] || '', accept: sh => okD(sh.d), onPick: sh => { setShape(k, {k: sh.k, n: sh.n, d: sh.d, s: sh.s || 100, eo: sh.eo}); el.close(); }});
+                setTimeout(() => picker?.focus(), 0);
+            }
+        };
+        el.addEventListener('click', e => {
+            if (e.target === el || e.target.closest('[data-kc-x]')) { el.close(); return; }
+            const t = e.target.closest('[data-kc-tab]'); if (t) { show(t.dataset.kcTab); return; }
+            const m = e.target.closest('[data-kc-mine]'); if (m) { setShape(k, m.dataset.kcMine); el.close(); }
+        });
+        el.addEventListener('close', () => { picker?.destroy(); el.remove(); });
+        show(tab); el.showModal();
+        return el;
+    }
+    /** l'aperçu d'un dessin {paths, vb} (fenêtre « Mes formes ») */
+    function shapeSvgOf(g, fill, size) {
+        const f = fit(g.vb);
+        return `<svg viewBox="-1 -1 26 26" width="${size}" height="${size}" aria-hidden="true" focusable="false"><g transform="${f.tr}">${pathsHtml(g, ` fill="${esc(fill)}"`)}</g></svg>`;
     }
     /** la fenêtre de couleur de l'app, ouverte sur un bouton (pastille de la légende) */
     function openPicker(k, anchor) {
@@ -193,6 +323,7 @@
     }
 
     /* ───── Réglages → Cartes et fonds de carte ───── */
+    const MORE = '__lib';
     const HELP = 'Un losange = un lieu ; un rond avec un nombre = plusieurs lieux proches regroupés, de la couleur de la sorte la plus fréquente.';
     function panelHtml() {
         return `<section class="maintenance-panel kc-panel" data-kc-panel aria-labelledby="kc-title"></section>`;
@@ -203,7 +334,7 @@
             <span class="kc-preset-sw" aria-hidden="true">${KEYS.map(k => shapes ? shapeSvg(DEFAULT_SHAPE[k], cols[k], {size: 13, stroke: '#111', sw: 2.4}) : `<i style="background:${cols[k]}"></i>`).join('')}</span><span>${esc(T(name))}</span></button>`;
         const row = ([k, name]) => `<div class="kc-row" data-kc-row="${k}"><span class="kc-prev" aria-hidden="true">${shapeSvg(shapeOf(k), c.colors[k], {size: 20})}</span>
             <span class="kc-name">${esc(T(name))}</span><span class="kc-color" data-kc-color="${k}"></span><small class="muted kc-hex">${esc(c.colors[k].toUpperCase())}${NAMES[c.colors[k]] ? ' · ' + esc(T(NAMES[c.colors[k]])) : ''}</small>
-            <select class="kc-shape-sel" data-kc-shape="${k}" aria-label="${esc(T('Forme des « {k} »', {k: T(name)}))}">${SHAPES.map(([s, l]) => `<option value="${s}"${shapeOf(k) === s ? ' selected' : ''}>${esc(T(l))}</option>`).join('')}</select></div>`; // la forme se choisit toujours (sans la case cochée : les autres sortes gardent le losange)
+            <select class="kc-shape-sel" data-kc-shape="${k}" aria-label="${esc(T('Forme des « {k} »', {k: T(name)}))}">${SHAPES.map(([s, l]) => `<option value="${s}"${shapeOf(k) === s ? ' selected' : ''}>${esc(T(l))}</option>`).join('')}${isCustom(shapeOf(k)) ? `<option value="${esc(shapeOf(k))}" selected>${PERSO_RX.test(shapeOf(k)) ? '✏️' : '📚'} ${esc(shapeName(shapeOf(k)))}</option>` : ''}<option value="${MORE}">${esc(T('📚 Choisir dans la bibliothèque…'))}</option></select></div>`; // la forme se choisit toujours (sans la case cochée : les autres sortes gardent le losange)
         box.innerHTML = `<h3 id="kc-title">🎨 ${esc(T('Couleurs de la carte'))}</h3>
             <p class="muted">${esc(T('Les couleurs des sortes d’événements sur la Carte : les lieux, les regroupements, la légende, la carte d’une fiche, l’animation, la superposition, l’export et l’impression.'))}</p>
             <p class="muted kc-help">${esc(T(HELP))}</p>
@@ -242,14 +373,19 @@
         });
         document.addEventListener('change', e => {
             if (e.target.matches?.('[data-kc-shapes]')) setShapes(e.target.checked);
-            else if (e.target.matches?.('[data-kc-shape]')) setShape(e.target.dataset.kcShape, e.target.value);
+            else if (e.target.matches?.('[data-kc-shape]')) {
+                const k = e.target.dataset.kcShape;
+                if (e.target.value === MORE) { e.target.value = shapeOf(k); openShapeDialog(k); } // le menu garde la forme actuelle tant qu'on n'a rien choisi
+                else setShape(k, e.target.value);
+            }
         });
-        root.addEventListener('storage', e => { if (e.key === KEY) { cache = null; refresh(); } });
+        root.addEventListener('storage', e => { if (e.key === KEY) { cache = null; refresh(); } else if (e.key === 'genealogie-avatar-shapes' || e.key === 'genealogie-board-prefs') pCache = null; });
         const mo = new MutationObserver(muts => { if (muts.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && (n.matches?.('.tile-layer-editor, [data-lfc-panel]') || n.querySelector?.('.tile-layer-editor'))))) inject(); });
         const start = () => { mo.observe(document.body, {childList: true, subtree: true}); inject(); };
         if (document.body) start(); else document.addEventListener('DOMContentLoaded', start, {once: true});
     }
     return {KEY, EVT, KINDS, KEYS, DEFAULT, DEFAULT_SHAPE, SHAPES, PATHS, PRESETS, NAMES, HELP, luminance, contrast, textOn, clean, read, write, isDefault, color, shapesOn, shapeOf,
         kindOf, groupKind, kindName, shapeSvg, drawShape, personMapPoint, setColor, applyPreset, reset, setShapes, setShape, openPicker, goSettings, inject, refresh,
-        _reload: () => { cache = null; return read(); }};
+        geom, persoList, shapeName, openShapeDialog, D_RX,
+        _reload: () => { cache = null; pCache = null; return read(); }};
 });

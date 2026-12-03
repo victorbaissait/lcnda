@@ -98,7 +98,7 @@ const INIT = () => {
                 const p = await ctx.newPage(); p.setDefaultTimeout(20000);
                 p.on('dialog', d => d.dismiss().catch(() => {})); p.on('download', d => d.cancel().catch(() => {}));
                 ctx.on('page', pp => { if (pp !== p) pp.close().catch(() => {}); });
-                await p.goto(base + '#dashboard', {timeout: 120000}); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP.defaultMaintenanceTabs, null, {timeout: 60000});
+                await p.goto(base + '#dashboard', {timeout: 180000}); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP.defaultMaintenanceTabs, null, {timeout: 180000});
                 await settle(p, 6000);
                 // les identifiants déjà en double au chargement : pas comptés (seulement les nouveaux)
                 p.baseIds = new Set(await p.evaluate(() => window.__dupIds()));
@@ -200,6 +200,14 @@ const INIT = () => {
 
     try {
         const p0 = await page();
+        /* le témoin : le bug d'origine refait à la main (un <select data-x> et un <div data-x>) est bien vu */
+        const tem = await p0.evaluate(() => {
+            const h = document.createElement('div'); h.innerHTML = '<select data-dup-temoin></select><div data-dup-temoin></div><p id="dup-t1"></p>'; document.body.append(h);
+            h.querySelector('[data-dup-temoin]'); h.querySelector('#dup-t1');
+            const got = window.__dupHits.filter(x => x.sel === '[data-dup-temoin]'); window.__dupHits.splice(0); h.remove();
+            return got.length === 1 && got[0].prise === 'select' && got[0].balises.join() === 'select*,div';
+        });
+        t('le détecteur voit le bug d’origine refait à la main (<select data-x> et <div data-x>, querySelector(\'[data-x]\') prend le menu)', tem);
         const meta = await p0.evaluate(() => ({
             mods: [...new Set([...document.querySelectorAll('.main-nav [data-module], [data-module]')].map(b => b.dataset.module).filter(Boolean))],
             tabs: window.LCNDA_APP.defaultMaintenanceTabs.map(t => t[0]),

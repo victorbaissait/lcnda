@@ -139,6 +139,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `genealogie-calculette` | local | app-apparence.js (+1) | oui |  |
 | `genealogie-calculette-presets` | local | heritage-calculette.js | oui |  |
 | `genealogie-calendar-choices` | local | heritage-lightbox-layout.js | oui |  |
+| `genealogie-carte-couleurs` | local | app-carte-couleurs.js | oui | couleurs et formes des sortes sur les cartes ; une forme de la bibliothèque est gardée avec son tracé (`lib:<clé>`), une forme à soi par son identifiant (`perso:<id>`, relue dans `genealogie-avatar-shapes` ou `genealogie-board-prefs`) |
 | `genealogie-carte-territoires` | local | heritage-territoires.js | oui |  |
 | `genealogie-carte-vie` | local | heritage-carte-vie.js | oui |  |
 | `genealogie-catalogue-tab` | local | heritage-onglets-catalogue.js | oui |  |

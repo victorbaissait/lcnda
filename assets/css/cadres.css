@@ -307,3 +307,12 @@ dialog.modal.cadre-tr-dlg { padding: 0; }
 .cadres-all-n { display: block; }
 .cadres-all-order { font-size: 13px; }
 @media (max-width: 600px) { .cadres-lvl-row { flex-wrap: wrap; } .cadres-all-drop { margin-left: 0; } }
+
+/* 🖼 Le ⋯ au bout d'une barre d'outils (Graphiques, Carte, Statistiques, lieu, source… : pages sans en-tête ; heritage-cadres-pages.js) :
+ * le même bouton carré que le ⋯ des en-têtes de page, tout à droite ; au téléphone, la barre défile et lui reste collé à droite */
+.tool-strip > details.cadres-tb-more { flex: 0 0 auto; margin-left: auto; }
+.tool-strip > details.cadres-tb-more > summary.ui-ph-more-btn { min-height: 36px; min-width: 36px; padding: 7px 12px; font-size: 13px; white-space: nowrap; cursor: pointer; }
+@media (max-width: 700px) {
+    .tool-strip > details.ui-ph-more.cadres-tb-more { position: sticky; right: 0; z-index: 1; padding-left: 6px; background: inherit; }
+}
+body.is-kiosk .tool-strip > details.cadres-tb-more { display: none !important; }

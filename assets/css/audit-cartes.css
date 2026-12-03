@@ -167,3 +167,13 @@ body.is-kiosk #sidebar-content .saved-grip, body.is-kiosk #open-graph-reorder { 
 .map-legend .map-legend-head span { font-size: 12px; opacity: .7; }
 .map-legend .map-legend-body { display: flex; flex-direction: column; gap: 3px; }
 .map-legend .map-legend-body[hidden] { display: none; }
+/* 📚 forme d'une sorte prise dans la bibliothèque ou dans « Mes formes » (app-carte-couleurs.js : openShapeDialog) */
+.kc-shape-sel { min-width: 0; max-width: 100%; }
+dialog.modal.kc-dlg { width: min(var(--modal-l, 820px), calc(100vw - 16px)); max-width: calc(100vw - 16px); box-sizing: border-box; }
+.kc-dlg-body { display: grid; gap: 10px; min-width: 0; }
+.kc-dlg-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.kc-dlg-tabs button.is-active { font-weight: 700; }
+.kc-mine-grid .sp-tile { border: 2px solid var(--ink, #111); border-radius: 0; box-shadow: var(--shadow-small); }
+.kc-mine-grid .sp-tile.is-active { border-color: var(--blue, #055dff); }
+:root[data-theme="dark"] .kc-mine-grid .sp-tile { background: #2a2a2a; color: #eee; border-color: #888; }
+@media (max-width: 520px) { dialog.modal.kc-dlg .modal-body { padding-left: 10px; padding-right: 10px; } }

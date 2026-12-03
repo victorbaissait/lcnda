@@ -66,7 +66,7 @@
         const kinds = KINDS.filter(([, , sel]) => els(root, sel).length);
         return {id: pageId(), label: pageLabel(), root, kinds};
     }
-    const els = (root, sel) => (root ? [...root.querySelectorAll(sel)].filter(el => !el.closest('dialog, .cadre-pop, .page-header, .ui-actmenu')) : []);
+    const els = (root, sel) => (root ? [...root.querySelectorAll(sel)].filter(el => !el.closest('dialog, .cadre-pop, .page-header, [data-cadres-tb], .ui-actmenu')) : []);
     /** la clé d'une carte : son premier attribut data-* qui ressemble à un identifiant (data-dgo-card="12" → « dgo-card.12 ») */
     function itemKey(el) {
         for (const a of el.attributes) {
@@ -129,15 +129,33 @@
         w.querySelectorAll('[data-cadre-pg]').forEach(el => { if (!lay.has(el)) { K.apply(el, baseOf(el) || {}); delete el.dataset.cadrePg; } });
         if (JSON.stringify(cnt) !== JSON.stringify(counted)) { Object.assign(counted, cnt); saveCounts(cnt, pid); }
         // l'entrée « 🖼 Cadres… » dans le ⋯ de l'en-tête de CHAQUE page (sans sorte connue : « tous les cadres de la page » tout de suite)
-        const has = w.querySelector('[data-cadres-page]'), mark = pg && pg.kinds.length ? pg.id : `all:${pid}`;
-        if (!pid || ro()) { has?.remove(); return; }
-        if (has && has.dataset.cadresPage === mark && has.isConnected) return;
-        has?.remove();
-        const head = [...w.querySelectorAll('.page-header')].find(h => !h.closest('dialog, .cadre-pop, .ui-actmenu')); if (!head) return;
+        const has = w.querySelector('[data-cadres-page]'), drop = () => (has?.closest('[data-cadres-tb]') || has)?.remove();
+        const head = [...w.querySelectorAll('.page-header')].find(h => !h.closest('dialog, .cadre-pop, .ui-actmenu'));
+        const strip = head ? null : stripOf(w), mark = !strip && pg && pg.kinds.length ? pg.id : `all:${pid}`;
+        if (!pid || ro()) { drop(); return; }
+        if (has && has.dataset.cadresPage === mark && has.isConnected && (!strip || strip.contains(has))) { if (strip) placeTb(strip, has.closest('[data-cadres-tb]')); return; }
+        drop();
+        if (strip) { addTb(strip, mark); return; }
+        if (!head) return;
         if ([...head.querySelectorAll('button, a, summary, label')].some(b => isCadreLabel(b.textContent || ''))) return; // (l'écran a déjà son « 🖌 Cadre de tous les… »)
         const acts = head.querySelector('.page-actions') || head;
         const menu = acts.querySelector(':scope > details.ui-ph-more .ui-ph-menu');
         (menu || acts).insertAdjacentHTML('beforeend', `<button type="button" class="button secondary" data-cadres-page="${esc(mark)}" data-ph-more title="${esc(T('Le trait, la couleur, les coins et l’ombre des cadres de cette page'))}">🖼 ${esc(mark.startsWith('all:') ? T('Cadres de la page…') : T('Cadres…'))}</button>`);
+    }
+    /* Une page sans en-tête, seulement une barre d'outils (graphiques, carte, statistiques, lieu, source…) : le même ⋯ carré que
+     * celui des en-têtes (details.ui-ph-more), tout au bout de la barre (après son menu ⚙ / Outils / ⤓ Exporter de droite), avec
+     * « 🖼 Cadres de la page… » (« Toute la page » tout de suite). Au téléphone, la barre défile : le ⋯ reste collé à droite (cadres.css). */
+    const STRIP = ':scope > * > .tool-strip';
+    const stripOf = w => { const s = w.querySelector(STRIP); return s && !s.closest('dialog, .cadre-pop, .ui-actmenu') && s.getClientRects().length ? s : null; };
+    /** tout au bout de la barre (un menu ⚙ / Outils à droite est donc juste avant) ; remis au bout si la page ajoute un bouton après */
+    const placeTb = (strip, d) => { if (d && strip.lastElementChild !== d) strip.append(d); };
+    function addTb(strip, mark) {
+        if ([...strip.querySelectorAll('button, a, summary, label')].some(b => isCadreLabel(b.textContent || ''))) return; // (la barre a déjà son 🖌)
+        const d = document.createElement('details');
+        d.className = 'ui-ph-more cadres-tb-more no-export'; d.setAttribute('data-cadres-tb', '');
+        d.innerHTML = `<summary class="button secondary ui-ph-more-btn" title="${esc(T('Plus d’actions'))}" aria-label="${esc(T('Plus d’actions'))}">⋯</summary><div class="ui-ph-menu" role="menu">`
+            + `<button type="button" class="button secondary" data-cadres-page="${esc(mark)}" data-ph-more title="${esc(T('Le trait, la couleur, les coins et l’ombre des cadres de cette page'))}">🖼 ${esc(T('Cadres de la page…'))}</button></div>`;
+        placeTb(strip, d);
     }
     /** « fiche:clé » → [fiche, clé] (la fiche : p12, e3, f5) */
     const splitHere = k => { const m = /^([pef]\d+):(.+)$/.exec(k); return m ? [m[1], m[2]] : ['', k]; };
@@ -261,7 +279,7 @@
     function open(btn) {
         const pg = current(), det = btn.closest('details'), anchor = det?.querySelector('summary') || btn;
         if (det) det.open = false;
-        if (!pg || !pg.kinds.length) { editPage(anchor?.isConnected ? anchor : null); return; } // (aucune sorte connue : tous les cadres de la page)
+        if (!pg || !pg.kinds.length || /^all:/.test(btn.dataset.cadresPage || '')) { editPage(anchor?.isConnected ? anchor : null); return; } // (aucune sorte connue, ou le ⋯ d'une barre d'outils : tous les cadres de la page)
         const set = read()[pg.id] || {};
         const items = pg.kinds.map(([k, l]) => ({icon: set[k] ? '🖌' : '▫', label: T(l), help: set[k] ? C().label(set[k]) : '', run: () => edit(k, anchor)}));
         items.unshift({icon: '🖼', label: T('Tous les cadres de la page'), help: set.all ? C().label(set.all) : '', run: () => editPage(anchor)}, '-');
@@ -286,7 +304,7 @@
      * La clé gardée : la page + l'identifiant du cadre (data-id, data-…-id, data-…-key, un autre data-…, id, lien) ; sinon son titre. */
     const KSEL = KINDS.map(x => x[2]).join(', ');
     const STRONG = `${KSEL}, [data-pblock], .card, .panel, .ui-card, .ui-panel, .widget, .dashboard-widget`;
-    const EXCL = '.page-header, .ui-actmenu, dialog, .cadre-pop, .ui-pop, .toast, #toast-region, .k-tip';
+    const EXCL = '.page-header, [data-cadres-tb], .ui-actmenu, dialog, .cadre-pop, .ui-pop, .toast, #toast-region, .k-tip'; // ([data-cadres-tb] : le ⋯ d'une barre d'outils, comme celui de l'en-tête)
     const FLAT = /^(BUTTON|A|INPUT|SELECT|TEXTAREA|LABEL|SUMMARY|SPAN|IMG|SVG|TD|TH|TR|TBODY|THEAD|TFOOT|P|H1|H2|H3|H4|H5|H6|CANVAS|SMALL|B|STRONG|I|EM|HEADER|FOOTER|NAV|FORM|OPTION)$/;
     const LAYOUT = '.page, .fsec-wrap, .fsec-body, .card-grid, .page-actions, .ui-toolbar, .toolbar';
     /** un élément qui peut porter un cadre (sans regarder son dessin) */
