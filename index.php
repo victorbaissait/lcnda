@@ -27,7 +27,7 @@ header('X-Content-Type-Options: nosniff');
     <meta name="color-scheme" content="light">
     <title>Carnet numérique des ancêtres</title>
     <script src="assets/js/app-observateurs.js?v=2"></script>
-    <link rel="stylesheet" href="assets/css/app.css?v=296">
+    <link rel="stylesheet" href="assets/css/app.css?v=297">
     <link rel="stylesheet" href="assets/css/picker.css?v=7">
     <link rel="stylesheet" href="assets/css/lieux-doublons.css?v=2">
     <link rel="stylesheet" href="assets/css/heritage.css?v=292">
@@ -45,7 +45,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/heritage-diagram-ensembles.css?v=1"><!-- ⭐ Favoris et ensembles de la galerie des diagrammes -->
     <link rel="stylesheet" href="assets/css/layout.css?v=17">
     <link rel="stylesheet" href="assets/css/museum.css?v=1">
-    <link rel="stylesheet" href="assets/css/tresors.css?v=15">
+    <link rel="stylesheet" href="assets/css/tresors.css?v=16">
     <link rel="stylesheet" href="assets/css/diagrams.css?v=30">
     <link rel="stylesheet" href="assets/css/ui.css?v=33">
     <link rel="stylesheet" href="assets/css/saisies.css?v=4">
@@ -61,7 +61,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/enquete-perso.css?v=9"><!-- 🧩 page d’une enquête à la carte -->
     <link rel="stylesheet" href="assets/css/audit-cartes.css?v=5">
     <link rel="stylesheet" href="assets/css/audit-personnes.css?v=6">
-    <link rel="stylesheet" href="assets/css/audit-dashboard.css?v=2">
+    <link rel="stylesheet" href="assets/css/audit-dashboard.css?v=3">
     <link rel="stylesheet" href="assets/css/audit-options.css?v=3">
     <link rel="stylesheet" href="assets/css/anim-studio.css?v=4">
     <link rel="stylesheet" href="assets/css/onglets-plus.css?v=4">
@@ -149,8 +149,8 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/donnees-maj.css?v=2">
     <link rel="stylesheet" href="assets/css/donnees-recap.css?v=1"><!-- 📊 Récap des données -->
     <link rel="stylesheet" href="assets/css/donnees-onglet.css?v=1"><!-- 📊 l’onglet Données : sa colonne de gauche -->
-    <link rel="stylesheet" href="assets/css/diagrammes-onglet.css?v=3"><!-- 📈 l’onglet Diagrammes : la colonne, les vignettes, l’éditeur dans la page -->
-    <link rel="stylesheet" href="assets/css/donnees-plus.css?v=6"><!-- 📊 Données, en plus -->
+    <link rel="stylesheet" href="assets/css/diagrammes-onglet.css?v=4"><!-- 📈 l’onglet Diagrammes : la colonne, les vignettes, l’éditeur dans la page -->
+    <link rel="stylesheet" href="assets/css/donnees-plus.css?v=7"><!-- 📊 Données, en plus -->
     <link rel="stylesheet" href="assets/css/guerres-temps.css?v=2"><!-- ▶ Dans le temps -->
     <link rel="stylesheet" href="assets/css/listes-personnes.css?v=1">
     <link rel="stylesheet" href="assets/css/metiers-rivieres.css?v=1">
@@ -203,7 +203,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/versions.css?v=2">
     <link rel="stylesheet" href="assets/css/premier.css?v=2">
     <link rel="stylesheet" href="assets/css/apparence-traits.css?v=48" id="lc-frame-css" media="not all">
-    <link rel="stylesheet" href="assets/css/designs-gen.css?v=92" id="lc-designs-gen" media="not all">
+    <link rel="stylesheet" href="assets/css/designs-gen.css?v=93" id="lc-designs-gen" media="not all">
     <link rel="stylesheet" href="assets/css/designs.css?v=15">
     <link rel="stylesheet" href="assets/css/a-trier.css?v=1">
     <link rel="stylesheet" href="assets/css/colonne-espacement.css?v=2">
@@ -1530,7 +1530,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-ou-chercher-openarch.js?v=1" defer></script>
 <script src="assets/js/heritage-ou-chercher-plus.js?v=5" defer></script>
 <script src="assets/js/app-liens-archives-core.js?v=2" defer></script>
-<script src="assets/js/heritage-liens-archives.js?v=3" defer></script>
+<script src="assets/js/heritage-liens-archives.js?v=4" defer></script>
 <script src="assets/js/heritage-preuve.js?v=5" defer></script>
 <script src="assets/js/heritage-biographie.js?v=4" defer></script>
 <script src="assets/js/heritage-journee.js?v=1" defer></script>
@@ -1858,7 +1858,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-enquete-photo-suite.js?v=2" defer></script>
 <script src="assets/js/heritage-enquete-photo-classement.js?v=2" defer></script>
 <script src="assets/js/app-listes-galeries.js?v=7" defer></script><!-- 🚩 Drapeaux et les autres galeries, 📚 repères, 📜 mots anciens et latin, 👔 tenues : en listes de données (Listes et 📊 Données) -->
-<script src="assets/js/heritage-enquete-photo-donnees.js?v=6" defer></script><!-- 🔎 Enquête photo : les galeries, guides et listes de données téléchargés branchés sur l'enquête (🖼 Mes images téléchargées, 🔍 Chercher dans mes données) -->
+<script src="assets/js/heritage-enquete-photo-donnees.js?v=7" defer></script><!-- 🔎 Enquête photo : les galeries, guides et listes de données téléchargés branchés sur l'enquête (🖼 Mes images téléchargées, 🔍 Chercher dans mes données) -->
 <script>
 (function () {
     var toggle = document.getElementById('lightbox-tag-toggle');

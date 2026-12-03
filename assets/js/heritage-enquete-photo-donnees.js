@@ -216,8 +216,7 @@
         fillSection(box);
         // une galerie installée : ses images remplacent la courte liste d'exemples du haut (quelques lignes à côté de centaines d'images n'apprennent rien)
         statusNow().then(st => { if (!dg.isConnected || !fams.some(k => famOf(k).shipped || packsState(k, st).some(p => p.on))) return; const l = dg.querySelector('.ep-guide'); if (l) { l.hidden = true; l.dataset.epdHidden = '1'; } }).catch(() => {});
-        // la vignette de chaque fait sûr ; un clic l'agrandit (la galerie, sur cette image)
-        matchItems(key, dg, ctx).catch(() => {});
+        // (plus de vignette sur les faits sûrs : dès qu'une galerie est installée, la liste est cachée et ses images sont dessous)
         dg.addEventListener('click', e => { const m = e.target.closest('.epd-match'); if (!m?._m) return; e.stopPropagation(); const f = m._m[0];
             if (e.target.closest('[data-epd-mall]')) G()?.open?.(f.fam, {api, filter: {q: f.row.name}}); else if (e.target.closest('[data-epd-mbig]')) G()?.open?.(f.fam, {api, filter: {pack: f.row.pack || '', q: f.row.name, pick: f.row.id}}); }, true);
     }

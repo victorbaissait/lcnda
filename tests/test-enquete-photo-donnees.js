@@ -188,11 +188,7 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
         await p.waitForSelector(`${G} [data-epg-detail]:not([hidden]) h3`, { timeout: 15000 });
         out.inline.big = await p.evaluate(g => ({ h: document.querySelector(`${g} [data-epg-detail] h3`).textContent, guideOpen: !!document.querySelector('dialog[open] section.epd') }), G);
         await p.evaluate(g => document.querySelector(g).close(), G);
-        // la vignette du fait sûr « Ford T » → la galerie sur « Ford Model T »
-        await p.click('dialog[open] .ep-guide .epd-match [data-epd-mbig]');
-        await p.waitForSelector(`${G} [data-epg-detail]:not([hidden]) h3`, { timeout: 15000 });
-        out.inline.matchBig = await p.$eval(`${G} [data-epg-detail] h3`, h => h.textContent);
-        await p.evaluate(g => document.querySelector(g).close(), G);
+        // (la courte liste d'exemples du haut est cachée quand la galerie est installée : plus de vignette de fait sûr à cliquer — demande de l'utilisateur)
         // ＋ Indice depuis une vignette : Ford Model T (pas avant 1908), sa source
         await p.fill(`${CG} [data-epd-gq]`, 'ford'); await sleep(600);
         await p.click(`${CG} [data-epd-tclue]`);
@@ -314,10 +310,9 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
                 assert.ok(out.guides.drapeaux.rows.find(r => r.id === 'shipped-flags').grid.thumbs > 0, 'drapeaux livrés : des vignettes');
                 assert.equal(out.guides.vehicules.rows.find(r => r.id === 'tv-vehicles_other').grid, null, 'pas installé : pas de grille');
             });
-            t('un fait sûr reçoit sa vignette (« Ford T » ↔ « Ford Model T ») ; pas de vignette inventée', () => {
-                const m = out.guides.vehicules.matches; assert.ok(m.find(x => x.name === 'Ford T')?.img, JSON.stringify(m));
-                assert.ok(!m.find(x => x.name === 'Citroën DS')?.img && !m.find(x => x.name === 'Renault 4')?.img, 'rien pour les modèles absents des packs');
-                assert.equal(out.inline.matchBig, 'Ford Model T');
+            t('galerie installée : la liste d’exemples du haut est cachée, et « Ford T » se trouve dans la grille de la galerie (« Ford Model T »)', () => {
+                assert.ok(out.guides.vehicules.listHidden, 'liste cachée');
+                assert.deepEqual(out.inline.ford, ['Ford Model T']);
             });
             t('dans la grille : chercher et « entre … et … » trient ce pack ; agrandir ouvre la galerie sur l’image ; ＋ Indice ajoute sa date et sa source', () => {
                 assert.deepEqual(out.inline.start.length, 3); assert.deepEqual(out.inline.ford, ['Ford Model T']); assert.match(n(out.inline.fordAll), /Voirles1images/);
