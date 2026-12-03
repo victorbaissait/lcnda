@@ -119,10 +119,13 @@
         if (subject.year) years.push([Number(subject.year), T('l’année choisie')]);
         if (life?.by) years.push([life.by, T('l’année de sa naissance')]);
         if (life?.dy && life.dy !== life.by) years.push([life.dy, T('l’année de sa mort')]);
+        const sp = subject.person?.person || {}, st0 = String(sp.living_status || '');
+        const secret = !!subject.person && (Number(sp.is_private) === 1 || st0 === 'living' || (st0 !== 'deceased' && !!life?.by && life.by > new Date().getFullYear() - 100 && !life?.dy));
         const plKey = pl => `pl${pl.id || fold(pl.name)}`, plSub = pl => `${pl.name}${pl.role === 'birth' ? ` (${T('naissance')})` : pl.role === 'death' ? ` (${T('décès')})` : ''}`;
         for (const d of sources()) {
             if (only && !only.has(d.id)) continue;
             const n = needs(d), np = n.includes('person'), nl = n.includes('place'), ny = n.includes('year');
+            if (np && isOnline(d) && secret) continue; // 🔒 une personne vivante (ou peut-être) ou confidentielle : rien n'est envoyé en ligne à son sujet
             if (np) { if (subject.person) push(d, {person: asPersonCtx(subject.person), place: places[0] || null, year: life?.by || null}, 'person', '', `p${life.pid}`); continue; }
             if (nl && ny) {
                 const pairs = []; if (subject.place && subject.year) pairs.push([subject.place, Number(subject.year)]);

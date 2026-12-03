@@ -121,6 +121,18 @@ function ouc_oa_cached(PDO $pdo, string $method, array $q, bool $fresh = false):
 /* ═════════════════════ la personne → la question ═════════════════════ */
 
 /** prénom usuel, nom, années de vie, lieux : ce qu'on envoie (le moins possible : un nom et une période) */
+/** 🔒 vivant, ou « probablement vivant » comme l'export (export_person_allowed) : statut inconnu, né il y a moins de 100 ans, sans décès connu */
+function ouc_oa_probably_living(PDO $pdo, int $pid, string $status): bool
+{
+    if ($status === 'living') { return true; }
+    if ($status === 'deceased') { return false; }
+    $s = $pdo->prepare("SELECT MIN(CASE WHEN t.gedcom_tag IN ('BIRT','CHR','BAPM') THEN e.year END) AS b, MAX(CASE WHEN t.gedcom_tag IN ('DEAT','BURI','CREM') THEN 1 ELSE 0 END) AS d
+        FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=?");
+    $s->execute([$pid]); $r = $s->fetch(PDO::FETCH_ASSOC) ?: [];
+    $b = (int) ($r['b'] ?? 0);
+    return !(int) ($r['d'] ?? 0) && $b > (int) date('Y') - 100;
+}
+
 function ouc_oa_person(PDO $pdo, int $pid): array
 {
     $s = $pdo->prepare('SELECT id, first_name, last_name, gender, living_status, is_private FROM persons WHERE id=?'); $s->execute([$pid]);
@@ -143,15 +155,17 @@ function ouc_oa_person(PDO $pdo, int $pid): array
     $first = trim(preg_split('/[\s,]+/', trim((string) $p['first_name']))[0] ?? '');
     // les proches qu'on peut chercher dans le même acte (« Jan Jansen & Maria Pieters ») : conjoint, père, mère
     $kin = [];
-    $nm = static function (?int $id) use ($pdo): string { if (!$id) { return ''; } $s = $pdo->prepare('SELECT first_name, last_name FROM persons WHERE id=?'); $s->execute([$id]); $r = $s->fetch(PDO::FETCH_ASSOC);
-        return $r ? trim(trim(preg_split('/[\s,]+/', trim((string) $r['first_name']))[0] ?? '') . ' ' . trim((string) $r['last_name'])) : ''; };
+    // 🔒 un proche vivant (ou probablement vivant) ou à la fiche confidentielle n'est jamais proposé : son nom partirait en ligne
+    $nm = static function (?int $id) use ($pdo): string { if (!$id) { return ''; } $s = $pdo->prepare('SELECT id, first_name, last_name, living_status, is_private FROM persons WHERE id=?'); $s->execute([$id]); $r = $s->fetch(PDO::FETCH_ASSOC);
+        if (!$r || (int) ($r['is_private'] ?? 0) === 1 || ouc_oa_probably_living($pdo, (int) $r['id'], (string) $r['living_status'])) { return ''; }
+        return trim(trim(preg_split('/[\s,]+/', trim((string) $r['first_name']))[0] ?? '') . ' ' . trim((string) $r['last_name'])); };
     $f = $pdo->prepare('SELECT partner1_id, partner2_id FROM families WHERE partner1_id=? OR partner2_id=? ORDER BY id LIMIT 1'); $f->execute([$pid, $pid]);
     if ($fr = $f->fetch(PDO::FETCH_ASSOC)) { $sp = (int) $fr['partner1_id'] === $pid ? (int) $fr['partner2_id'] : (int) $fr['partner1_id']; if (($n = $nm($sp)) !== '') { $kin['spouse'] = $n; } }
     [$fa, $mo] = function_exists('ouc_parents') ? ouc_parents($pdo, $pid) : [null, null];
     if (($n = $nm($fa ? (int) $fa : null)) !== '') { $kin['father'] = $n; }
     if (($n = $nm($mo ? (int) $mo : null)) !== '') { $kin['mother'] = $n; }
     return ['id' => $pid, 'kin' => $kin, 'first' => $first, 'first_full' => trim((string) $p['first_name']), 'last' => trim((string) $p['last_name']), 'gender' => (string) $p['gender'],
-        'living' => (string) $p['living_status'], 'private' => (int) ($p['is_private'] ?? 0) === 1, 'birth_year' => $by, 'death_year' => $dy, 'estimated' => $estimated, 'places' => array_slice($places, 0, 12)];
+        'living' => ouc_oa_probably_living($pdo, $pid, (string) $p['living_status']) ? 'living' : (string) $p['living_status'], 'private' => (int) ($p['is_private'] ?? 0) === 1, 'birth_year' => $by, 'death_year' => $dy, 'estimated' => $estimated, 'places' => array_slice($places, 0, 12)];
 }
 
 /** GET ou_chercher_openarch : chercher la personne (nom + période, et au choix le type d'acte et un lieu) */

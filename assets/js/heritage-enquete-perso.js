@@ -185,7 +185,10 @@
     const E = () => eff(cur.perso);
 
     /** enregistrer le réglage de l'enquête (tout), avec « ↶ Annuler » ; redessine la page */
-    async function save(mut, msg, {quiet = false, redraw = true} = {}) {
+    // un réglage à la fois : deux clics rapides (ou deux changements) ne partent pas chacun de l'état d'avant — le second attend le premier
+    let saveQ = Promise.resolve();
+    function save(mut, msg, opts = {}) { const run = saveQ.then(() => saveNow(mut, msg, opts)); saveQ = run.catch(() => {}); return run; }
+    async function saveNow(mut, msg, {quiet = false, redraw = true} = {}) {
         if (kiosk()) { toast(T('Mode consultation : rien ne peut être modifié.'), 'error'); return false; }
         const id = cur.id, before = clone(cur.perso), next = fixPerso(clone(cur.perso));
         mut(next);
@@ -206,6 +209,7 @@
     }
     function linkHtml(url, label = '', plain = false) {
         const raw = String(url).trim(), clean = cleanUrl(raw), tip = clean !== raw ? T('Adresse complète : {u}', {u: raw}) : raw;
+        if (!/^https?:\/\/[^\s]+$/i.test(clean)) return esc(label || raw); // 🔒 seulement http / https : javascript:, data:… restent du texte
         if (plain) return `<a href="${esc(clean)}">${esc(label || (UI().siteName?.(clean)) || clean)}</a>`;
         return UI().extLink ? UI().extLink(clean, label, {title: tip, attrs: 'data-enq-link'}) : `<a href="${esc(clean)}" target="_blank" rel="noopener noreferrer" title="${esc(tip)}" data-enq-link>↗ ${esc(label || clean)}</a>`;
     }
@@ -1030,15 +1034,17 @@
             await reload?.();
         } catch (error) { toast(error.message, 'error'); }
     }
+    const docBusy = new Set(); // un double-clic sur « → en faire une source » ne fait pas deux sources
     async function docToSource(key) {
         const inv = cur.ctx?.inv, line = docLines(inv?.documents).find(l => hash(l) === key); if (!line) return;
+        if (kiosk() || docBusy.has(key) || obj(cur.perso?.docs?.[key]).source) return;
         const id = cur.id, url = cleanUrl(docUrl(line)), cote = cotesIn(line)[0] || '';
+        docBusy.add(key);
         try {
             const r = await post('doc_to_source', {investigation_id: id, title: docTitle(line), url, cote, link_note: T('D’après l’enquête « {t} »', {t: inv.title})});
-            const next = clone(cur.perso); next.docs = obj(next.docs); next.docs[key] = {...obj(next.docs[key]), source: Number(r.id)}; await post('perso_save', {investigation_id: id, perso: next}); cur.perso = next;
-            undoToast(T('Source « {t} » ajoutée à la base', {t: docTitle(line).slice(0, 60)}), {undo: async () => { await post('undo_source', {source_id: r.id}); const n2 = clone(cur.perso); if (n2.docs?.[key]) delete n2.docs[key].source; await post('perso_save', {investigation_id: id, perso: n2}); cur.perso = n2; await cur.ctx?.reload?.(); }});
-            await cur.ctx?.reload?.();
-        } catch (error) { toast(error.message, 'error'); }
+            if (cur.id === id) await save(p => { p.docs = obj(p.docs); p.docs[key] = {...obj(p.docs[key]), source: Number(r.id)}; }, '', {quiet: true});
+            undoToast(T('Source « {t} » ajoutée à la base', {t: docTitle(line).slice(0, 60)}), {undo: async () => { await post('undo_source', {source_id: r.id}); if (cur.id === id) await save(p => { if (p.docs?.[key]) delete p.docs[key].source; }, '', {quiet: true}); }});
+        } catch (error) { toast(error.message, 'error'); } finally { docBusy.delete(key); }
     }
     /** ✎ écrire sur la page : la question, ce que je sais (mise en forme et @mentions), les documents, un cadre texte */
     function openEditor(host, {value, rich: withRich, save: onSave, label, hint = ''}) {
@@ -1570,6 +1576,6 @@
         + '.enq-life,.enq-xlist,.enq-dl,.enq-letters,.enq-clist,.enq-time{margin:3pt 0 3pt 14pt;padding:0}.enq-life-gap{color:#a00}.enq-dl .is-late{color:#a00}.enq-postit{border:1px solid #bbb;background:#fff7b0;padding:6pt}'
         + '.enq-pc{border:1px solid #bbb;padding:4pt 6pt;margin:4pt 0}.enq-pc-cols{display:flex;gap:10pt}.enq-pc-col{flex:1}.enq-pc-col h4{margin:2pt 0}.enq-gal{display:flex;flex-wrap:wrap;gap:6pt}.enq-gal figure{margin:0;width:40mm;font-size:8pt}.enq-gal img{width:40mm;height:30mm;object-fit:cover}.enq-time-bar{display:none}.enq-map-legend{margin:0 0 0 14pt;padding:0}';
 
-    ext.enqPerso = {prepare, paint, kanbanCols, colOfItem: it => colOfItem(it), setItemCol, itemMenu, rich, cleanUrl, cotesIn, printChoices, printBlocks, reportText, reportDocs, reportBlock, reportPrep, reportWrap, reportCss, statusWord, MORE, flatOrder,
+    ext.enqPerso = {prepare, paint, linkHtml, kanbanCols, colOfItem: it => colOfItem(it), setItemCol, itemMenu, rich, cleanUrl, cotesIn, printChoices, printBlocks, reportText, reportDocs, reportBlock, reportPrep, reportWrap, reportCss, statusWord, MORE, flatOrder,
         modelTemplates, renameModel, deleteModel, models, eff, defaults, KEY, MKEY};
 })();

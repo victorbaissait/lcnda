@@ -571,7 +571,7 @@
     const GENERIC_LINK = /^(ouvrir|source|la source|sources?|lien|le lien|ouvrir le lien|voir|site|le site|ouvrir le site|en ligne)$/i;
     UI.siteName = (url = '') => { let host = ''; try { host = new URL(String(url).trim()).hostname.toLowerCase(); } catch (_) { return ''; } return SITE_NAMES[host] || host.replace(/^www\d?\./, ''); };
     UI.extLink = (url = '', site = '', {cls = '', title = '', attrs = ''} = {}) => {
-        const u = String(url || '').trim(), bad = !u || /^(javascript|data|vbscript|file):/i.test(u), given = String(site ?? '').trim().replace(/^(?:↗|\p{Extended_Pictographic}\uFE0F?)\s*/u, ''), name = (GENERIC_LINK.test(given) ? '' : given) || UI.siteName(u) || u; // un seul signe : ↗ ; « Ouvrir », « la source » → le nom du site
+        const u = String(url || '').trim(), bad = !u || /^(javascript|data|vbscript|file):/i.test(u.replace(/[\u0000-\u0020\u007f]+/g, '')), given = String(site ?? '').trim().replace(/^(?:↗|\p{Extended_Pictographic}\uFE0F?)\s*/u, ''), name = (GENERIC_LINK.test(given) ? '' : given) || UI.siteName(u) || u; // un seul signe : ↗ ; « Ouvrir », « la source » → le nom du site
         return `<a class="ui-ext-link${cls ? ' ' + cls : ''}" href="${esc(bad ? '#' : u)}" target="_blank" rel="noopener noreferrer" title="${esc(title || u)}"${attrs ? ' ' + attrs : ''}>↗ ${esc(name)}</a>`;
     };
 

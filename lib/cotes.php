@@ -75,11 +75,12 @@ function cote_out(PDO $pdo, array $r): array
 {
     $one = static function (string $sql, $id) use ($pdo) { if (!$id) { return ''; } try { $s = $pdo->prepare($sql); $s->execute([(int) $id]); return (string) ($s->fetchColumn() ?: ''); } catch (Throwable $_) { return ''; } };
     $links = [];
+    $kiosk = function_exists('kiosk_state') && !empty(kiosk_state()['on']);
     foreach (cote_dec((string) $r['links_json']) as $l) {
         if (!is_array($l) || !in_array($l['kind'] ?? '', COTE_LINK_KINDS, true) || !(int) ($l['id'] ?? 0)) { continue; }
         $id = (int) $l['id'];
         $label = match ($l['kind']) {
-            'person' => $one("SELECT trim(COALESCE(first_name,'')||' '||COALESCE(last_name,'')) FROM persons WHERE id=?", $id),
+            'person' => $kiosk && $one('SELECT is_private FROM persons WHERE id=?', $id) === '1' ? 'Fiche confidentielle' : $one("SELECT trim(COALESCE(first_name,'')||' '||COALESCE(last_name,'')) FROM persons WHERE id=?", $id), // 🔒 en consultation : jamais le nom d'une fiche confidentielle
             'place' => $one('SELECT name FROM places WHERE id=?', $id),
             'event' => $one("SELECT t.label || CASE WHEN e.date_text<>'' THEN ' — ' || e.date_text ELSE '' END FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.id=?", $id),
             'media' => $one("SELECT COALESCE(NULLIF(title,''), filename) FROM media WHERE id=?", $id),
@@ -190,7 +191,19 @@ function cote_restore(PDO $pdo, array $d): array
     $id = safe_int($d['id'] ?? 0); $before = is_array($d['before'] ?? null) ? $d['before'] : null;
     if (!$before) { $pdo->prepare('DELETE FROM archive_cotes WHERE id=?')->execute([$id]); return ['ok' => true, 'deleted' => $id]; }
     $f = array_intersect_key($before, array_flip(COTE_COLS));
-    foreach (['archive_service_id', 'source_id', 'recueil_id'] as $k) { $f[$k] = isset($f[$k]) && (int) $f[$k] ? (int) $f[$k] : null; }
+    // 🔒 « before » vient de l'écran : chaque champ repasse par les mêmes règles qu'à l'enregistrement (texte, longueur, adresse http(s), listes JSON)
+    foreach ($f as $k => $v) {
+        if (in_array($k, ['archive_service_id', 'source_id', 'recueil_id'], true)) { continue; }
+        if (!is_scalar($v) && $v !== null) { $v = ''; }
+        $v = (string) $v;
+        if (in_array($k, ['aliases', 'media_json', 'links_json'], true)) { $j = json_decode($v, true); $v = is_array($j) ? (string) json_encode(array_slice(array_values($j), 0, 400), JSON_UNESCAPED_UNICODE) : '[]'; }
+        elseif ($k === 'url') { $v = cote_url($v); }
+        else { $v = mb_substr($v, 0, in_array($k, ['description', 'note'], true) ? 8000 : 300); }
+        $f[$k] = $v;
+    }
+    if (isset($f['doc_type']) && !in_array($f['doc_type'], COTE_DOC_TYPES, true)) { $f['doc_type'] = ''; }
+    if (isset($f['state']) && !in_array($f['state'], COTE_STATES, true)) { $f['state'] = ''; }
+    foreach (['archive_service_id', 'source_id', 'recueil_id'] as $k) { $f[$k] = isset($f[$k]) && is_scalar($f[$k]) && (int) $f[$k] ? (int) $f[$k] : null; }
     foreach (COTE_COLS as $k) { if (!array_key_exists($k, $f)) { $f[$k] = in_array($k, ['archive_service_id', 'source_id', 'recueil_id'], true) ? null : (in_array($k, ['aliases', 'media_json', 'links_json'], true) ? '[]' : ''); } }
     $exists = $pdo->prepare('SELECT 1 FROM archive_cotes WHERE id=?'); $exists->execute([$id]); $there = (bool) $exists->fetchColumn(); $exists->closeCursor();
     if ($there) { cote_write($pdo, $id, $f); }

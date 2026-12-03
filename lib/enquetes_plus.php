@@ -365,6 +365,8 @@ function enqp_post(PDO $pdo, array $d): array
             if (!is_array($p)) { $p = []; }
             // 🖌 les cadres (blocs, sections, « tous les blocs ») : validés comme partout (lib/cadres.php), jamais de CSS gardé tel quel
             if (array_key_exists('cadres', $p)) { $c = function_exists('cadre_clean_any') ? cadre_clean_any($p['cadres']) : []; if ($c) { $p['cadres'] = $c; } else { unset($p['cadres']); } }
+            // 🔗 les liens gardés (bloc « Liens utiles ») : seulement http(s) ; javascript:, data:… retirés
+            if (is_array($p['bx']['links'] ?? null)) { $p['bx']['links'] = array_values(array_filter($p['bx']['links'], static fn($x) => is_array($x) && preg_match('~^https?://[^\s"<>]+$~i', trim((string) ($x['url'] ?? ''))))); }
             if (is_array($p['groups'] ?? null)) { foreach ($p['groups'] as &$g) { if (is_array($g) && array_key_exists('frame', $g)) { $g['frame'] = !empty($g['frame']); } } unset($g); }
             enqp_perso_store($pdo, $id, $p);
             return ['perso' => enqp_extras($pdo, $id)['perso'], 'before' => $before ?: new stdClass()];
@@ -430,6 +432,9 @@ function enqp_post(PDO $pdo, array $d): array
         }
         case 'undo_source': { // ↶ la source faite depuis un document (seulement si personne d'autre ne la cite)
             $sid = safe_int($d['source_id'] ?? 0);
+            // 🔒 une source citée ailleurs (plus d'un lien, ou reliée depuis) ne s'efface pas : seul le lien fait depuis l'enquête existait
+            $n = $pdo->prepare('SELECT COUNT(*) FROM source_links WHERE source_record_id=?'); $n->execute([$sid]);
+            if ((int) $n->fetchColumn() > 1) { throw new RuntimeException('Cette source est déjà citée ailleurs : elle reste.'); }
             $pdo->prepare('DELETE FROM source_links WHERE source_record_id=?')->execute([$sid]);
             $pdo->prepare('DELETE FROM sources WHERE id=?')->execute([$sid]);
             return ['ok' => true];

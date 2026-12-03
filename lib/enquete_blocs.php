@@ -37,6 +37,12 @@ function enqb_has_col(PDO $pdo, string $t, string $c): bool
     try { return in_array($c, array_column($pdo->query("PRAGMA table_info($t)")->fetchAll(PDO::FETCH_ASSOC), 'name'), true); } catch (Throwable $_) { return false; }
 }
 
+/** mode consultation ou appareil invité du réseau local (kiosk_state les réunit) */
+function enqb_kiosk(): bool
+{
+    return function_exists('kiosk_state') && !empty(kiosk_state()['on']);
+}
+
 function enqb_year($text, $year): int
 {
     if ((int) $year > 0) { return (int) $year; }
@@ -98,6 +104,9 @@ function enqb_parents(PDO $pdo, int $pid): array
 function enqb_mini(PDO $pdo, int $pid): ?array
 {
     $p = enqb_person($pdo, $pid); if (!$p) { return null; }
+    if (enqb_kiosk() && ($p['private'] || $p['living'])) { // 🔒 en consultation (ou appareil invité) : ni le nom ni les dates d'une fiche confidentielle ou d'un vivant
+        return ['id' => 0, 'name' => $p['private'] ? 'Fiche confidentielle' : 'Personne vivante', 'years' => '', 'gender' => '', 'living' => $p['living'], 'private' => $p['private']];
+    }
     return ['id' => $p['id'], 'name' => $p['name'] !== '' ? $p['name'] : '?', 'years' => $p['years'], 'gender' => $p['gender'], 'living' => $p['living'], 'private' => $p['private']];
 }
 
@@ -159,9 +168,9 @@ function enqb_homonyms(PDO $pdo, array $p, array $events): array
     $s->execute([$p['id'], $fold($p['last'])]);
     $bq = $pdo->prepare("SELECT e.date_text, e.year, pl.name, pl.latitude, pl.longitude FROM events e JOIN event_types t ON t.id=e.event_type_id LEFT JOIN places pl ON pl.id=e.place_id
         WHERE e.person_id=? AND t.gedcom_tag IN ('BIRT','CHR','BAPM') ORDER BY CASE t.gedcom_tag WHEN 'BIRT' THEN 0 ELSE 1 END, e.id LIMIT 1");
-    $out = [];
+    $out = []; $kiosk = enqb_kiosk();
     foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) {
-        if ((int) $r['is_private'] === 1) { continue; }
+        if ((int) $r['is_private'] === 1 || ($kiosk && (string) $r['living_status'] === 'living')) { continue; }
         $f2 = preg_split('/[\s-]+/u', $fold($r['first_name']))[0] ?? '';
         $close = $first === '' || $f2 === '' || $first === $f2 || (mb_strlen($first) >= 3 && mb_strlen($f2) >= 3 && (str_starts_with($first, $f2) || str_starts_with($f2, $first))) || levenshtein($first, $f2) <= 2;
         if (!$close) { continue; }
@@ -356,7 +365,12 @@ function enqb_fiches(PDO $pdo, int $invId): array
         foreach ($pdo->query("SELECT p.id, p.first_name, p.last_name, p.gender, p.living_status, p.is_private, $occ,
                 (SELECT min(e.year) FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag IN ('BIRT','CHR','BAPM')) AS birth_year,
                 (SELECT min(e.year) FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag IN ('DEAT','BURI')) AS death_year
-            FROM persons p WHERE p.id IN ($in)")->fetchAll(PDO::FETCH_ASSOC) as $p) { $people[(int) $p['id']] = $p; }
+            FROM persons p WHERE p.id IN ($in)")->fetchAll(PDO::FETCH_ASSOC) as $p) {
+            if (enqb_kiosk() && ((int) $p['is_private'] === 1 || (string) $p['living_status'] === 'living')) { // 🔒 en consultation : ni nom, ni dates, ni métier
+                $p = ['id' => $p['id'], 'first_name' => '', 'last_name' => (int) $p['is_private'] === 1 ? 'Fiche confidentielle' : 'Personne vivante', 'gender' => '', 'living_status' => $p['living_status'], 'is_private' => $p['is_private'], 'occupation' => '', 'birth_year' => null, 'death_year' => null];
+            }
+            $people[(int) $p['id']] = $p;
+        }
     }
     return ['ids' => (object) $ids, 'people' => (object) $people];
 }

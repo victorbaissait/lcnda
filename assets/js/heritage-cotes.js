@@ -71,7 +71,7 @@
         const rc = rec?.recueil_id ? {id: rec.recueil_id, title: rec.recueil} : hit?.recueil;
         if (rc?.id) items.push({icon: '📚', label: T('Ouvrir le recueil « {t} »', {t: String(rc.title || '').slice(0, 60)}), run: () => (ext.openRecueil ? ext.openRecueil(rc.id) : null)});
         if (hit?.service) items.push({icon: '🏛', label: T('Dépôt : {n}', {n: hit.service.name}), run: () => { const s = A().state; s.listType = 'archive_services'; A().setModule?.('listes'); }});
-        if (rec?.url) items.push({icon: '↗', label: T('Ouvrir son lien (dans le navigateur)'), run: () => window.open(rec.url, '_blank', 'noopener')});
+        if (rec?.url && /^https?:\/\/\S+$/i.test(rec.url)) items.push({icon: '↗', label: T('Ouvrir son lien (dans le navigateur)'), run: () => window.open(rec.url, '_blank', 'noopener')});
         if (!hit) items.push({icon: '🔎', label: T('Chercher cette cote sur FranceArchives (dans le navigateur)'), run: () => window.open(`https://francearchives.gouv.fr/fr/search?q=${encodeURIComponent(cote)}`, '_blank', 'noopener')});
         items.push('-', {icon: '📋', label: T('Copier la cote'), run: async () => { try { await navigator.clipboard.writeText(cote); toast(T('Cote copiée.')); } catch (_) { toast(cote); } }});
         if (!ro && ext.connexions?.take) items.push({icon: '🧺', label: T('Mettre dans un panier'), run: () => ext.connexions.take([basketItem(cote, hit)], {anchor: btn})});

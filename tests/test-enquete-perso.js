@@ -250,7 +250,9 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
             assert.strictEqual(it.kind, 'link'); assert.strictEqual(it.title, 'Acte de mariage'); assert.ok(!/utm_/.test(it.url));
             assert.ok(await p.$(`[data-enq-doc="${k}"] .ui-badge`), 'marqué « piste »');
             const k2 = await p.$$eval('[data-enq-sum="documents"] .enq-doc', x => x[1].dataset.enqDoc);
-            await act(`[data-enq-doc-source="${k2}"]`);
+            const nSrc = Number(php(`echo $pdo->query('SELECT count(*) FROM sources')->fetchColumn();`));
+            await act(() => p.dblclick(`[data-enq-doc-source="${k2}"]`)); await sleep(600); // 🔒 un double-clic : une seule source (audit)
+            assert.strictEqual(Number(php(`echo $pdo->query('SELECT count(*) FROM sources')->fetchColumn();`)), nSrc + 1, 'double-clic : une seule source');
             const src = JSON.parse(php(`echo json_encode($pdo->query("SELECT id,title FROM sources ORDER BY id DESC LIMIT 1")->fetch(PDO::FETCH_ASSOC));`));
             assert.match(src.title, /Census 1866/); assert.ok((await perso(ID.inv)).docs[k2].source);
         });
