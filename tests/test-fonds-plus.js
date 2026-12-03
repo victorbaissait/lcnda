@@ -124,7 +124,7 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
     const context = await browser.newContext({viewport: {width: 1440, height: 1000}});
     const open = async (ctx = context) => {
         const page = await ctx.newPage();
-        page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errs.push(`console : ${m.text()}`); });
+        page.on('pageerror', e => errs.push(e.message)); page.on('crash', () => console.error('!! la page a planté')); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errs.push(`console : ${m.text()}`); });
         page.on('dialog', d => d.dismiss().catch(() => {}));
         await page.route(u => !u.toString().startsWith(base), rt => rt.abort());
         await page.goto(base, {waitUntil: 'load'}); await page.waitForFunction(() => window.LCNDA_APP?.state?.bootstrap && window.LCNDA_FOND);
