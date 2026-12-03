@@ -26,6 +26,26 @@ $lang = i18n_page_lang();
     <meta name="robots" content="noindex">
     <title><?= $e(i18n_t('🔐 Généalogie verrouillée')) ?></title>
     <link rel="stylesheet" href="assets/css/verrou.css?v=1">
+    <?php /* 🔐 Avant tout le reste : ce que le navigateur garde de la généalogie verrouillée est retiré (pas seulement quand la page
+     * a pu se vider elle-même : onglet fermé, app relancée, écriture tardive d'une réponse arrivée pendant le rechargement).
+     *  - les clés « genealogie-* » copiées de la base (réglages, structure n°4 : la base les rend à l'ouverture), ex. le nom du
+     *    Sosa n°1 (genealogie-sosa-root-name) ; gardées : l'apparence (cet écran est sombre ou clair) et les clés propres à cet
+     *    ordinateur sans rien de la base (photo du fond, jetons personnels, verrou de sauvegarde) ;
+     *  - l'état de l'écran (dernière page, recherche tapée…), les réglages pas encore envoyés ; sessionStorage en entier.
+     * Pas d'app.js ici : removeItem ne prévient pas la base (rien n'y est effacé). Les autres onglets de l'app sont prévenus
+     * (« lcnda-glock-ping », app-verrou.js) : ils redemandent l'état et se verrouillent aussitôt. */ ?>
+    <script>
+    (function () {
+        var KEEP = {'genealogie-design': 1, 'genealogie-bg-photo': 1, 'genealogie-artist-keys': 1, 'genealogie-auto-backup-lock': 1};
+        var SCREEN = {'genealogie-last-route': 1, 'genealogie-baissait-ui-v2': 1, 'genealogie-settings-unsent': 1};
+        try {
+            var s = window.localStorage, keys = [], i;
+            for (i = 0; i < s.length; i++) keys.push(s.key(i));
+            for (i = 0; i < keys.length; i++) { var k = String(keys[i] || ''); if (!KEEP[k] && (SCREEN[k] || /^genealogie-[a-z0-9-]{1,80}$/.test(k))) { try { s.removeItem(k); } catch (_) {} } }
+            try { s.setItem('lcnda-glock-ping', String(Date.now())); s.removeItem('lcnda-glock-ping'); } catch (_) {}
+        } catch (_) {}
+        try { window.sessionStorage.clear(); } catch (_) {}
+    })();</script>
     <script>try { var d = JSON.parse(localStorage.getItem('genealogie-design') || 'null'); if ((d && d.preset === 'dark') || (!d && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.theme = 'dark'; } catch (_) {}</script>
 </head>
 <body class="gl-body">

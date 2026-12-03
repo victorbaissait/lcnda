@@ -89,3 +89,31 @@
 .an-pkey.is-ease{border-radius:50%;transform:none}
 .an-trk-row{grid-template-columns:120px minmax(0,1fr) 190px}.an-trk-row>button,.an-trk-row>.an-pact{justify-self:end} /* une même largeur pour toutes les pistes : les têtes de lecture tombent l'une sous l'autre */
 @media (max-width:1000px){.an-stage,.an-side{min-height:auto}.an-trk-row{grid-template-columns:80px minmax(0,1fr)}.an-trk-row>button,.an-trk-row>.an-pact{justify-self:start}}
+/* ✎ personnaliser chaque élément (scene.els) : un bouton dans le panneau Scène, la liste des éléments, le cadre de l'élément choisi sur l'aperçu */
+.an-elbtn{width:100%;margin:2px 0 6px;justify-content:center}
+.an-els-top{margin:8px 0 0}
+.an-els-list{display:grid;gap:6px}
+.an-el{border:2px solid var(--ink,#111);background:var(--surface,#fff);min-width:0}
+.an-el.is-on{box-shadow:3px 3px 0 var(--accent,#055dff)}
+.an-el.is-hid .an-el-n{opacity:.55;text-decoration:line-through}
+.an-el-h{display:flex;gap:6px;align-items:center;width:100%;min-width:0;border:0;background:transparent;color:inherit;padding:6px 8px;font:inherit;font-size:12.5px;font-weight:700;text-align:left;cursor:pointer;border-radius:0}
+.an-el-h:hover{background:var(--surface-2,#f1f2f4)}
+.an-el-h:focus-visible{outline:3px solid var(--accent,#055dff);outline-offset:-3px}
+.an-el.is-on .an-el-h{border-bottom:2px solid var(--ink,#111)}
+.an-el-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.an-el-mod{color:var(--accent,#055dff);font-size:11px}
+.an-el-b{padding:4px 8px 8px;min-width:0}
+.an-el-b .an-f{grid-template-columns:minmax(0,1fr) 150px}
+.an-el-b .an-ftog{display:flex}
+.an-el-hint{font-size:11.5px;margin:2px 0 4px}
+.an-el-col{display:flex;gap:6px;align-items:center;min-width:0}.an-el-col input{flex:0 0 44px}.an-el-col small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.an-el-posrow{grid-template-columns:minmax(0,1fr) auto!important;align-items:start}
+.an-el-pos{display:grid;grid-template-columns:repeat(3,22px);gap:3px}
+.an-el-pos button{width:22px;height:22px;min-height:0;padding:0;border:2px solid var(--ink,#111);background:var(--surface,#fff);border-radius:0;cursor:pointer}
+.an-el-pos button.is-on{background:var(--accent,#055dff);box-shadow:2px 2px 0 rgba(5,93,255,.35)}
+.an-el-pos button:focus-visible{outline:3px solid var(--accent,#055dff);outline-offset:1px}
+.an-el-posdef{grid-column:1/-1;justify-self:start;font-size:12px}
+.an-el-reset{margin-top:6px}
+.an-el-resetall{margin-top:10px;width:100%;justify-content:center}
+.an-elsel{position:absolute;border:2px dashed #ffd84a;outline:1px solid rgba(0,0,0,.6);pointer-events:none;box-sizing:border-box}
+@media (max-width:1000px){.an-el-b .an-f{grid-template-columns:minmax(0,1fr) minmax(0,55%)}}

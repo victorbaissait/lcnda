@@ -35,6 +35,11 @@
     function relock() {
         if (relocking || window.LCNDA_GLOCK_SCREEN) return;
         relocking = true;
+        // 🔒 plus aucune écriture de cette page dans le stockage du navigateur : une réponse qui arrive pendant le rechargement
+        // (ex. sosa_map → genealogie-sosa-root-name), un délai, « beforeunload » ne remettent rien de la généalogie.
+        // L'écran de verrou (lib/verrou_page.php) retire ensuite ce qui y était déjà, avant de s'afficher.
+        window.LCNDA_GLOCK_RELOCKING = true;
+        try { Object.defineProperty(Storage.prototype, 'setItem', {value: function () {}, writable: false, configurable: true}); } catch (_) {}
         try { document.querySelectorAll('dialog').forEach(d => { try { d.close(); } catch (_) {} d.remove(); }); } catch (_) {}
         try { document.title = '🔐'; document.body.replaceChildren(); document.body.style.background = 'var(--paper, #fbfbfb)'; } catch (_) {}
         try { if (window.LCNDA_EXT?.succChronoPause) window.LCNDA_EXT.succChronoPause(); } catch (_) {}
@@ -42,6 +47,8 @@
     }
     ext.glockRelock = relock;
     async function lockNow() {
+        // les derniers réglages partent dans la base tant qu'elle est encore ouverte, puis leur copie locale est retirée (app.js)
+        try { if (window.LCNDA_SETTINGS_DETACH) await Promise.race([window.LCNDA_SETTINGS_DETACH(), new Promise(r => setTimeout(r, 1500))]); } catch (_) {}
         try { await call('glock_lock_now', {}); } catch (_) {}
         relock();
     }
@@ -74,6 +81,8 @@
         };
         setInterval(check, 30000);
         document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+        // un autre onglet vient d'afficher l'écran de verrou (lib/verrou_page.php) : on redemande l'état tout de suite
+        window.addEventListener('storage', e => { if (e.key === 'lcnda-glock-ping' && e.newValue) check(); });
     }
 
     /* ═══════════ Bouton « 🔐 Verrouiller maintenant » en haut à droite ═══════════ */

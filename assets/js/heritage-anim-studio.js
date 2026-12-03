@@ -106,6 +106,7 @@
     function studio(P, onClose, toMontage = null) { // toMontage(media) : ouvert depuis le 🎬 Montage vidéo, le film y retourne
         const ro = kiosk(), D = () => P.data;
         let sel = 0, t = 0, playing = false, raf = 0, hist = [], hpos = -1, dirty = false, saveT = 0, tab = 'scene', liveCam = null, drawing = false, again = false, lastPrevW = 0;
+        let elOpen = false, elSel = '', elSt = null, lastInfo = null; // ✎ personnaliser chaque élément : ouvert ou non, l'élément choisi, la préparation de la scène, la dernière image (ses cadres)
         const dlg = document.createElement('dialog'); dlg.className = 'modal an-dlg'; dlg.dataset.ownClose = '1';
         dlg.innerHTML = `<div class="an">
             <header class="an-top"><span class="an-logo" aria-hidden="true">🎞</span><input class="an-name" data-an-name value="${esc(P.title)}" maxlength="200" aria-label="${esc(T('Nom du film'))}" ${ro ? 'readonly' : ''}>
@@ -118,7 +119,7 @@
                 ${ext.fullButton ? ext.fullButton('anim') : ''}<button type="button" class="icon-button" data-an="close" aria-label="${esc(T('Fermer'))}" title="${esc(T('Fermer'))}">×</button></header>
             <div class="an-main">
                 <aside class="an-scenes"><div data-an-list data-ord-off></div><button type="button" class="button small secondary an-add" data-an="add" ${ro ? 'hidden' : ''}>＋ ${esc(T('Scène'))}</button></aside>
-                <section class="an-stage"><div class="an-view" data-an-view><canvas data-an-cv></canvas><div class="an-camhint" data-an-camhint hidden></div><div class="an-wait" data-an-wait hidden>⏳ ${esc(T('Préparation (données, fond de carte)…'))}</div></div>
+                <section class="an-stage"><div class="an-view" data-an-view><canvas data-an-cv></canvas><div class="an-camhint" data-an-camhint hidden></div><div class="an-elsel" data-an-elsel hidden></div><div class="an-wait" data-an-wait hidden>⏳ ${esc(T('Préparation (données, fond de carte)…'))}</div></div>
                     <div class="an-ctl"><button type="button" class="icon-button small" data-an="prev" title="${esc(T('Scène d’avant'))}" aria-label="${esc(T('Scène d’avant'))}">⏮</button><button type="button" class="button small an-play" data-an="play" aria-label="${esc(T('Lire'))}">▶</button><button type="button" class="icon-button small" data-an="next" title="${esc(T('Scène suivante'))}" aria-label="${esc(T('Scène suivante'))}">⏭</button>
                         <input type="range" class="an-scrub" data-an-scrub data-ui-done="1" min="0" max="1000" step="1" value="0" aria-label="${esc(T('Moment du film'))}"><span class="an-time" data-an-time></span><span class="an-cambar" data-an-cambar></span></div></section>
                 <aside class="an-side"><nav class="segmented an-tabs"><button type="button" data-an-tab="scene">${esc(T('Scène'))}</button><button type="button" data-an-tab="film">${esc(T('Film'))}</button></nav><div class="an-pane" data-an-pane></div></aside>
@@ -164,6 +165,7 @@
                 let proj = D();
                 if (liveCam && S()) { proj = {...proj, scenes: proj.scenes.map((s, i) => (i === sel ? {...s, cam: {...(s.cam || {}), mode: 'keys', keys: [{t: 0, ...liveCam}]}} : s))}; }
                 const info = await RN().drawFrame(g, proj, t, cv.width, cv.height, {preview: true});
+                lastInfo = info; paintElSel();
                 const tot = total(), at = RN().scenesAt(D(), t);
                 $('[data-an-time]').textContent = `${fmtT(t)} / ${fmtT(tot)}${Number.isFinite(info?.year) ? ` · ${Math.floor(info.year + 1e-6)}` : ''}`;
                 if (!playing) $('[data-an-scrub]').value = String(tot ? Math.round(t / tot * 1000) : 0);
@@ -183,7 +185,7 @@
             raf = requestAnimationFrame(step);
         }
         function stopPlay() { playing = false; cancelAnimationFrame(raf); const b = $('[data-an="play"]'); if (b) b.textContent = '▶'; }
-        const goScene = i => { sel = clamp(i, 0, D().scenes.length - 1); t = sceneStart(sel) + .01; liveCam = null; paintAll(); };
+        const goScene = i => { sel = clamp(i, 0, D().scenes.length - 1); t = sceneStart(sel) + .01; liveCam = null; elSel = ''; paintAll(); };
 
         /* ── les scènes ── */
         function paintList() {
@@ -331,6 +333,7 @@
                 return;
             }
             if (!s) { pane.innerHTML = `<p class="muted">${esc(T('Ajoute une scène : « ＋ Scène ».'))}</p>`; return; }
+            if (elOpen) { const top0 = pane.scrollTop; pane.innerHTML = `<h4>${TYPES[s.type]?.icon || ''} ${esc(s.name || T(TYPES[s.type]?.label || ''))}</h4>${elsHtml(s)}`; pane.scrollTop = top0; loadElSt(); return; }
             const mediaRow = s.type === 'image' ? `<p class="an-media">🖼 ${esc(s.media?.title || s.media?.filename || T('Aucune photo'))} ${ro ? '' : `<button type="button" class="link-button" data-an="imgpick">${esc(T('Changer…'))}</button>`}</p>` : '';
             const mapRow = s.type === 'vectormap' ? `<p class="an-media">🗺️ ${esc(s.docName || s.name || '')}${!s.docId && s.doc ? ` <small class="muted">${esc(T('(une copie de la carte)'))}</small>` : ''} ${ro ? '' : `<button type="button" class="link-button" data-an="mappick">${esc(T('Changer…'))}</button>`}</p>` : '';
             const houseRow = s.type === 'house' ? `<p class="an-media">🏠 ${esc(s.houseName || s.name || '')} ${ro ? '' : `<button type="button" class="link-button" data-an="housepick">${esc(T('Changer…'))}</button>`}${s.houseId && ext.openHouse ? ` <button type="button" class="link-button" data-an="houseopen">${esc(T('Ouvrir la maison'))}</button>` : ''}</p>` : '';
@@ -338,7 +341,7 @@
             const colorRows = (s.type === 'migrations' && (s.colorBy || 'surname') !== 'one') || s.type === 'race' ? `<h4>🎨 ${esc(T('Couleurs'))}</h4><div class="an-colors" data-an-colors></div>` : '';
             const prm = paramsOf(s), prmRows = prm.length ? `<h4>🎚 ${esc(T('Réglages qui bougent'))}</h4><p class="muted">${esc(T('Mets le curseur du temps où tu veux, puis règle la valeur : un point ◆ se pose à ce moment. Entre deux points, la valeur glisse.'))}</p>
                 ${prm.map(P => { const v = pvNow(s, P), id = 'an-pv-' + P.key.replace(/\W/g, '-'); return `<label class="an-f an-pf" for="${id}"><span>${esc(T(P.label))}</span><span class="an-pv"><input id="${id}" type="range" data-an-pv="${esc(P.key)}" min="${P.min}" max="${P.max}" step="${P.step}" value="${v}" ${ro ? 'disabled' : ''}><output data-an-pvo="${esc(P.key)}">${esc(fmtPv(P, v))}</output></span></label>`; }).join('')}` : '';
-            pane.innerHTML = `<h4>${TYPES[s.type]?.icon || ''} ${esc(T(TYPES[s.type]?.label || ''))}</h4>${mediaRow}${diaRow}${mapRow}${houseRow}${fieldsFor(s).map(x => fieldHtml(s, x)).join('')}${['migrations', 'race', 'pyramid', 'line'].includes(s.type) && ext.criteria ? `<h4>${esc(T('Seulement les personnes…'))}</h4><div data-an-crit></div>` : ''}${colorRows}${prmRows}
+            pane.innerHTML = `<h4>${TYPES[s.type]?.icon || ''} ${esc(T(TYPES[s.type]?.label || ''))}</h4><button type="button" class="button small secondary an-elbtn" data-an="els" title="${esc(T('Régler à part le titre, l’année, la légende, les textes du dessin… : taille, couleur, police, place'))}">✎ ${esc(T('Personnaliser chaque élément'))}${(RN().elementsOf(s, null) || []).some(el => elMod(s, el)) ? ' ●' : ''}</button>${mediaRow}${diaRow}${mapRow}${houseRow}${fieldsFor(s).map(x => fieldHtml(s, x)).join('')}${['migrations', 'race', 'pyramid', 'line'].includes(s.type) && ext.criteria ? `<h4>${esc(T('Seulement les personnes…'))}</h4><div data-an-crit></div>` : ''}${colorRows}${prmRows}
                 ${['migrations', 'diagram', 'image', 'vectormap'].includes(s.type) ? `<h4>📷 ${esc(T('Caméra'))}</h4><p class="muted">${esc(T('« Points de caméra ◆ » : sur l’aperçu, glisse pour déplacer, molette pour zoomer, puis « 📷 Garder ce cadrage ici ». Entre deux points, la caméra glisse.'))}</p>` : ''}`;
             if (colorRows) paintColors();
             // « ＋ Ajouter un critère » : les personnes de la scène (course, pyramide, courbe, migrations) ; ↶ : l'historique du film
@@ -353,6 +356,99 @@
             if (!$('[data-an-colors]')) return;
             box.innerHTML = keys.map((k, i) => `<label class="an-col"><input type="color" value="${esc(s.colors?.[k] || RN().PALETTE[i % RN().PALETTE.length])}" data-an-color="${esc(k)}" ${ro ? 'disabled' : ''}><span>${esc(k)}</span></label>`).join('') || `<p class="muted">${esc(T('Les couleurs apparaissent quand les données sont lues.'))}</p>`;
         }
+
+        /* ── ✎ personnaliser chaque élément (scene.els, contrat elementsOf en tête de heritage-anim-render.js) : replié, s'ouvre sur demande ── */
+        const FONTS_EL = [['', 'Comme le film'], ['system', 'Moderne'], ['serif', 'Classique (empattements)'], ['rounded', 'Arrondie'], ['mono', 'Machine à écrire']];
+        const WEIGHTS_EL = [['', 'Comme au départ'], ['400', 'Normale'], ['600', 'Demi-grasse'], ['700', 'Grasse'], ['800', 'Très grasse']];
+        const POS_EL = [['tl', 'En haut à gauche'], ['tc', 'En haut au milieu'], ['tr', 'En haut à droite'], ['ml', 'Au milieu à gauche'], ['mc', 'Au milieu'], ['mr', 'Au milieu à droite'], ['bl', 'En bas à gauche'], ['bc', 'En bas au milieu'], ['br', 'En bas à droite']];
+        const elCfg = (s, k) => { const c = s?.els?.[k]; return c && typeof c === 'object' ? c : {}; };
+        const elHidden = (s, el) => !!elCfg(s, el.key).hide || (el.hideField ? s[el.hideField] === false : false);
+        const elMod = (s, el) => Object.keys(elCfg(s, el.key)).length > 0 || (el.hideField ? s[el.hideField] === false : false);
+        const elsNow = () => { const s = S(); return s ? RN().elementsOf(s, elSt && elSt.id === s.id ? elSt.st : null) : []; };
+        /** un réglage d'un élément (sans historique : changed() ensuite) ; une valeur « comme au départ » s'efface */
+        function setEl(s, el, prop, v) {
+            if (prop === 'text' && el.field) { s[el.field] = String(v).slice(0, 300); return; }
+            if (prop === 'hide' && el.hideField) { s[el.hideField] = !v; if (s.els?.[el.key]) delete s.els[el.key].hide; return; }
+            s.els = s.els && typeof s.els === 'object' ? s.els : {};
+            const c = {...(s.els[el.key] || {})};
+            const dflt = v === '' || v === null || v === undefined || (prop === 'size' && Number(v) === 1) || (prop === 'op' && Number(v) === 1) || (prop === 'box' && v === true) || (prop === 'hide' && !v) || ((prop === 'dx' || prop === 'dy') && !Number(v));
+            if (dflt) delete c[prop]; else c[prop] = v;
+            if (Object.keys(c).length) s.els[el.key] = c; else delete s.els[el.key];
+            if (!Object.keys(s.els).length) delete s.els;
+        }
+        function resetEl(s, el) { if (s.els) { delete s.els[el.key]; if (!Object.keys(s.els).length) delete s.els; } if (el.hideField) s[el.hideField] = true; }
+        const pct = v => `${Math.round(v * 100)} %`;
+        function elControls(s, el) {
+            const c = elCfg(s, el.key), id = p => `an-e-${el.key.replace(/\W/g, '-')}-${p}`, dis = ro ? 'disabled' : '', P = el.props, out = [];
+            const row = (p, label, ctl) => `<label class="an-f" for="${id(p)}"><span>${esc(T(label))}</span>${ctl}</label>`;
+            const range = (p, min, max, st, v, txt) => `<span class="an-pv"><input id="${id(p)}" type="range" data-an-ep="${p}" min="${min}" max="${max}" step="${st}" value="${v}" ${dis}><output data-an-epo="${p}">${esc(txt)}</output></span>`;
+            if (P.includes('hide')) out.push(`<label class="ui-toggle an-f an-ftog"><input type="checkbox" data-an-ep="hide" ${elHidden(s, el) ? '' : 'checked'} ${dis}><i></i>${esc(T('Afficher'))}</label>`);
+            if (el.hint) out.push(`<p class="muted an-el-hint">${esc(T(el.hint))}</p>`);
+            if (P.includes('text')) {
+                const v = el.field ? s[el.field] ?? '' : c.text ?? '', ph = el.okey ? String(s.spec?.o?.[el.okey] ?? '') : '';
+                out.push(row('text', 'Texte', `<input id="${id('text')}" type="text" data-an-ep="text" value="${esc(v)}" placeholder="${esc(ph)}" maxlength="300" ${ro ? 'readonly' : ''}>`));
+            }
+            if (P.includes('size')) { const v = Number(c.size) || 1; out.push(row('size', 'Taille', range('size', .3, 4, .05, v, `× ${v.toLocaleString(document.documentElement.lang || 'fr', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`))); }
+            if (P.includes('color')) out.push(row('color', el.colorLabel || 'Couleur', `<span class="an-el-col"><input id="${id('color')}" type="color" data-an-ep="color" value="${esc(/^#[0-9a-f]{6}$/i.test(c.color || '') ? c.color : '#888888')}" ${dis}><small class="muted">${esc(c.color ? '' : T('comme au départ'))}</small></span>`));
+            if (P.includes('stroke')) out.push(row('stroke', 'Contour', `<span class="an-el-col"><input id="${id('stroke')}" type="color" data-an-ep="stroke" value="${esc(/^#[0-9a-f]{6}$/i.test(c.stroke || '') ? c.stroke : '#c8c3b8')}" ${dis}><small class="muted">${esc(c.stroke ? '' : T('comme au départ'))}</small></span>`));
+            if (P.includes('font')) out.push(row('font', 'Police', `<select id="${id('font')}" data-an-ep="font" ${dis}>${FONTS_EL.map(([k, l]) => `<option value="${k}" ${String(c.font || '') === k ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select>`));
+            if (P.includes('weight')) out.push(row('weight', 'Graisse', `<select id="${id('weight')}" data-an-ep="weight" ${dis}>${WEIGHTS_EL.map(([k, l]) => `<option value="${k}" ${String(c.weight || '') === k ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select>`));
+            if (P.includes('align')) out.push(row('align', 'Alignement', `<select id="${id('align')}" data-an-ep="align" ${dis}>${[['', 'Comme au départ'], ['center', 'Centré'], ['left', 'À gauche']].map(([k, l]) => `<option value="${k}" ${String(c.align || '') === k ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select>`));
+            if (P.includes('pos')) out.push(`<div class="an-f an-el-posrow"><span>${esc(T('Place'))}</span><span class="an-el-pos" role="group" aria-label="${esc(T('Place'))}">${POS_EL.map(([k, l]) => `<button type="button" data-an-epos="${k}" class="${c.pos === k ? 'is-on' : ''}" title="${esc(T(l))}" aria-label="${esc(T(l))}" aria-pressed="${c.pos === k}" ${dis}></button>`).join('')}</span><button type="button" class="link-button an-el-posdef" data-an-epos="" ${dis} aria-pressed="${!c.pos}">${esc(T('Comme au départ'))}</button></div>`);
+            if (P.includes('move')) {
+                const dx = Number(c.dx) || 0, dy = Number(c.dy) || 0;
+                out.push(row('dx', '← Décalage →', range('dx', -.5, .5, .005, dx, pct(dx))), row('dy', '↑ Décalage ↓', range('dy', -.5, .5, .005, dy, pct(dy))));
+            }
+            if (P.includes('op')) { const v = c.op === undefined ? 1 : Number(c.op); out.push(row('op', 'Opacité', range('op', 0, 1, .05, v, pct(v)))); }
+            if (P.includes('box')) out.push(`<label class="ui-toggle an-f an-ftog"><input type="checkbox" data-an-ep="box" ${c.box === false ? '' : 'checked'} ${dis}><i></i>${esc(T('Cadre derrière le texte'))}</label>`);
+            if (!ro) out.push(`<button type="button" class="button small secondary an-el-reset" data-an="elreset" ${elMod(s, el) ? '' : 'disabled'}>↺ ${esc(T('Remettre comme au départ'))}</button>`);
+            return out.join('');
+        }
+        function elsHtml(s) {
+            const L = elsNow(); if (L.length && !L.some(e => e.key === elSel)) elSel = '';
+            return `<div class="an-els" data-an-els><div class="an-els-top"><button type="button" class="link-button" data-an="elsclose">← ${esc(T('Réglages de la scène'))}</button></div>
+                <h4>✎ ${esc(T('Chaque élément'))}</h4><p class="muted">${esc(T('Clique un élément dans l’aperçu pour le choisir, glisse-le pour le déplacer. ↶ Annuler défait chaque changement.'))}</p>
+                <div class="an-els-list">${L.map(el => { const on = el.key === elSel, mod = elMod(s, el), hid = elHidden(s, el);
+                    return `<div class="an-el${on ? ' is-on' : ''}${hid ? ' is-hid' : ''}" data-an-elrow="${esc(el.key)}"><button type="button" class="an-el-h" data-an-el="${esc(el.key)}" aria-expanded="${on}"><span aria-hidden="true">${el.icon || '•'}</span><span class="an-el-n">${esc(T(el.label))}</span>${hid ? `<small class="muted">${esc(T('caché'))}</small>` : ''}${mod ? `<span class="an-el-mod" title="${esc(T('Modifié'))}" aria-label="${esc(T('Modifié'))}">●</span>` : ''}</button>
+                        ${on ? `<div class="an-el-b">${elControls(s, el)}</div>` : ''}</div>`; }).join('')}</div>
+                ${ro ? '' : `<button type="button" class="button small secondary an-el-resetall" data-an="elresetall" ${L.some(el => elMod(s, el)) ? '' : 'disabled'}>↺ ${esc(T('Tout remettre comme au départ'))}</button>`}</div>`;
+        }
+        /** la préparation de la scène (pour ne lister que ce qui est dans le dessin), puis le panneau */
+        async function loadElSt() {
+            const s = S(); if (!s) return;
+            const [W, H] = RN().sizeOf(D().format, 540), st = await RN().prepare(s, W, H);
+            if (S() !== s) return; const fresh = !elSt || elSt.id !== s.id || elSt.st !== st; elSt = {id: s.id, st}; if (fresh && elOpen && tab === 'scene') paintPane();
+        }
+        /** l'élément sous la souris (cadres rendus par drawFrame ; ceux du SVG d'un diagramme mesurés une fois par image) */
+        const dgBoxCache = new WeakMap();
+        function elBoxes() {
+            const info = lastInfo, s = S(); if (!info || !s || info.i !== sel) return [];
+            const out = (info.boxes || []).map(b => ({...b}));
+            const put = info.put; if (put?.r?.svg) {
+                const items = RN().elementsOf(s, null).filter(e => e.sel);
+                let bx = dgBoxCache.get(put.r); if (!bx) { bx = RN().svgBoxes(put.r.svg, items); dgBoxCache.set(put.r, bx); }
+                const kx = put.w / put.sw, ky = put.h / put.sh;
+                Object.entries(bx).forEach(([key, b]) => out.push({key, svg: true, x: put.x + (b.x - put.sx) * kx, y: put.y + (b.y - put.sy) * ky, w: b.w * kx, h: b.h * ky}));
+            }
+            return out;
+        }
+        function hitAt(cx, cy) {
+            const r = cv.getBoundingClientRect(); if (!r.width) return null;
+            const x = (cx - r.left) * cv.width / r.width, y = (cy - r.top) * cv.height / r.height, inB = b => x >= b.x - 3 && x <= b.x + b.w + 3 && y >= b.y - 3 && y <= b.y + b.h + 3;
+            const all = elBoxes(), known = new Set(RN().elementsOf(S(), null).map(e => e.key));
+            const over = all.filter(b => !b.svg && b.key !== 'picture' && known.has(b.key) && inB(b)).pop(); if (over) return over;
+            const inside = all.filter(b => b.svg && known.has(b.key) && inB(b)).sort((a, b) => a.w * a.h - b.w * b.h)[0]; if (inside) return inside;
+            return all.find(b => b.key === 'picture' && known.has('picture') && inB(b)) || null;
+        }
+        /** le cadre de l'élément choisi, par-dessus l'aperçu (pas dans la vidéo) */
+        function paintElSel() {
+            const box = $('[data-an-elsel]'); if (!box) return;
+            const b = elOpen && elSel ? elBoxes().find(x => x.key === elSel) : null;
+            if (!b) { box.hidden = true; return; }
+            const r = cv.getBoundingClientRect(), v = view.getBoundingClientRect(), k = r.width / cv.width;
+            Object.assign(box.style, {left: `${r.left - v.left + b.x * k}px`, top: `${r.top - v.top + b.y * k}px`, width: `${Math.max(4, b.w * k)}px`, height: `${Math.max(4, b.h * k)}px`}); box.hidden = false;
+        }
+        function openEls(key = '') { elOpen = true; if (key) elSel = key; tab = 'scene'; paintPane(); paintElSel(); }
 
         /* ── la ligne de temps ── */
         const pOfScene = () => { const s = S(); if (!s) return 0; const d = RN().durOf(s); return clamp((t - sceneStart(sel)) / d, 0, 1); };
@@ -463,7 +559,22 @@
         /* ── la caméra à la souris, sur l'aperçu ── */
         const view = $('[data-an-view]');
         view.addEventListener('pointerdown', e => {
-            const s = S(); if (ro || !s || s.cam?.mode !== 'keys') return; e.preventDefault();
+            const s = S(); if (!s) return;
+            const hit = elOpen || s.cam?.mode !== 'keys' || ro ? hitAt(e.clientX, e.clientY) : null, el = hit && RN().elementsOf(s, null).find(x => x.key === hit.key);
+            if (el) { // ✎ un élément sous la souris : choisi (le panneau s'ouvre), et glissé pour le déplacer
+                e.preventDefault(); stopPlay(); openEls(el.key);
+                if (ro || !el.props.includes('move')) return;
+                const c0 = elCfg(s, el.key), dx0 = Number(c0.dx) || 0, dy0 = Number(c0.dy) || 0, r = cv.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY, put = lastInfo?.put;
+                // une part de l'image (le Studio) ; une part du dessin du diagramme (ses éléments)
+                const fx = hit.svg && put ? (cv.width / r.width) * (put.sw / put.w) / put.r.w : 1 / r.width, fy = hit.svg && put ? (cv.height / r.height) * (put.sh / put.h) / put.r.h : 1 / r.height;
+                let moved = false;
+                const mv = ev => { if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 3) return; moved = true; setEl(s, el, 'dx', Math.round(clamp(dx0 + (ev.clientX - x0) * fx, -1, 1) * 1000) / 1000); setEl(s, el, 'dy', Math.round(clamp(dy0 + (ev.clientY - y0) * fy, -1, 1) * 1000) / 1000); draw(); };
+                const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (moved) changed({pane: true, list: false, tl: false}); };
+                window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+                return;
+            }
+            if (ro || s.cam?.mode !== 'keys') return;
+            e.preventDefault();
             const base = liveCam || RN().camAt(s.cam, pOfScene()), r = cv.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY;
             const mv = ev => { liveCam = {x: clamp(base.x - (ev.clientX - x0) / r.width / base.z, 0, 1), y: clamp(base.y - (ev.clientY - y0) / r.height / base.z, 0, 1), z: base.z}; draw(); };
             const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); paintPlayhead(); };
@@ -484,11 +595,18 @@
                 D().music = {vol: .7, fadeIn: 2, fadeOut: 3, loop: true, duck: true, duckLevel: .3, start: 0, ...(oldMus || {}), media: v.media}; D().voices.splice(i, 1); changed({pane: true});
                 A().undoToast?.(T('Le son est maintenant la musique du film.'), {undo: () => { D().music = oldMus; D().voices = oldV; changed({pane: true}); }}); return; }
             if (sc && !b) { goScene(Number(sc.dataset.anSc)); return; }
+            const elb = e.target.closest('[data-an-el]'), epos = e.target.closest('[data-an-epos]');
+            if (elb) { elSel = elSel === elb.dataset.anEl ? '' : elb.dataset.anEl; paintPane(); paintElSel(); return; }
+            if (epos && !ro) { const s = S(), el = elsNow().find(x => x.key === elSel); if (!s || !el) return; setEl(s, el, 'pos', epos.dataset.anEpos); if (epos.dataset.anEpos) { setEl(s, el, 'dx', 0); setEl(s, el, 'dy', 0); } changed({pane: true, list: false, tl: false}); return; }
             if (tb) { tab = tb.dataset.anTab; paintPane(); return; }
             if (fm && !ro) { D().format = fm.dataset.anFmtv; RN().clearCache(); changed({pane: false}); paintFmt(); return; }
             const s = S();
             switch (d) {
                 case 'close': return close();
+                case 'els': return openEls();
+                case 'elsclose': elOpen = false; paintPane(); paintElSel(); return;
+                case 'elreset': { const el = elsNow().find(x => x.key === elSel); if (!s || !el || ro) return; resetEl(s, el); changed({pane: true, list: false, tl: false}); return; }
+                case 'elresetall': { if (!s || ro) return; elsNow().forEach(el => resetEl(s, el)); delete s.els; changed({pane: true, list: false, tl: false}); return; }
                 case 'undo': return undo();
                 case 'redo': return redo();
                 case 'play': return play();
@@ -516,7 +634,21 @@
                 case 'defaults': return defaultsDialog();
             }
         });
+        /** ✎ un réglage d'élément : en direct pendant qu'on glisse (input), dans l'historique quand on lâche (change) */
+        function elInput(inp, commit) {
+            const s = S(), el = elsNow().find(x => x.key === elSel); if (!s || !el || ro) return;
+            const p = inp.dataset.anEp; let v = inp.type === 'checkbox' ? inp.checked : inp.value;
+            if (p === 'hide') v = !inp.checked;
+            if (['size', 'op', 'dx', 'dy'].includes(p)) v = Number(v);
+            if (p === 'weight') v = v ? Number(v) : '';
+            setEl(s, el, p, v);
+            const o = inp.closest('.an-el-b')?.querySelector(`[data-an-epo="${p}"]`);
+            if (o) o.textContent = p === 'size' ? `× ${Number(v).toLocaleString(document.documentElement.lang || 'fr', {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : pct(Number(v));
+            if (commit) changed({pane: p !== 'text', list: el.field === 'name', tl: false}); else draw();
+        }
+        dlg.addEventListener('input', e => { const ep = e.target.closest('[data-an-ep]'); if (ep && ep.type !== 'checkbox' && ep.tagName !== 'SELECT') elInput(ep, false); });
         dlg.addEventListener('change', e => {
+            const ep = e.target.closest('[data-an-ep]'); if (ep) { elInput(ep, true); return; }
             const f = e.target.closest('[data-an-f]'), col = e.target.closest('[data-an-color]'), vv = e.target.closest('[data-an-vvol]');
             if (vv) { D().voices[Number(vv.dataset.anVvol)].vol = clamp(Number(vv.value) || 0, 0, 2); changed({pane: false}); return; }
             const pv = e.target.closest('[data-an-pv]'); if (pv) { if (!ro && S()) setPKey(S(), pv.dataset.anPv, pOfScene(), Number(pv.value)); return; }

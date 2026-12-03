@@ -649,6 +649,12 @@ echo json_encode(array_keys($acts));`).stdout);
                 const ctx = await ctxOf(1440, 900, false); const p = await ctx.newPage();
                 await p.goto(base); await p.waitForTimeout(400); await unlockUi(p);
                 assert.match(await p.locator('body').innerText(), /Réglages|Tableau de bord/);
+                // ce qu'une page ouverte garde d'ordinaire (le nom du Sosa n° 1, copié de la base) et un écrivain qui continue jusqu'au
+                // bout (réponse ou délai qui arrive pendant le rechargement) : rien ne doit rester après le reverrouillage
+                await p.evaluate(() => {
+                    localStorage.setItem('genealogie-sosa-root-name', 'Jean MAZAUD'); sessionStorage.setItem('lcnda-essai-verrou', 'Jean MAZAUD');
+                    setInterval(() => { try { localStorage.setItem('genealogie-essai-tardif', 'MAZAUD ' + Date.now()); sessionStorage.setItem('lcnda-essai-tardif', 'LACOMBE'); } catch (_) {} }, 5);
+                });
                 advance(16 * 60);
                 await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
                 await p.waitForSelector('[data-glock-screen]', { timeout: 15000 }); await p.waitForTimeout(300);
@@ -660,8 +666,13 @@ echo json_encode(array_keys($acts));`).stdout);
                 await p.goForward({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(500);
                 assert.doesNotMatch(await p.content(), /MAZAUD|LACOMBE|photo-mazaud/);
                 // stockage du navigateur après reverrouillage : ni nom, ni adresse, ni mot de passe
-                const st = await p.evaluate(() => JSON.stringify({ l: { ...localStorage }, s: { ...sessionStorage } }));
-                assert.doesNotMatch(st, /MAZAUD|LACOMBE|ROUSSILHE|Limoges|rue des Écoles|SECRETCOFFRE/, 'stockage après reverrouillage : ' + Object.entries(JSON.parse(st)).flatMap(([w, m]) => Object.entries(m).filter(([k, v]) => /MAZAUD|LACOMBE|ROUSSILHE|Limoges|rue des Écoles|SECRETCOFFRE/.test(k + v)).map(([k, v]) => `${w}:${k}=${String(v).slice(0, 200)}`)).join(' | ')); // le message dit quelle clé
+                const PERSO = /MAZAUD|LACOMBE|ROUSSILHE|Limoges|rue des Écoles|SECRETCOFFRE/;
+                const noPersonalStorage = async (pg, quand) => {
+                    const st = await pg.evaluate(() => JSON.stringify({ l: { ...localStorage }, s: { ...sessionStorage } }));
+                    assert.doesNotMatch(st, PERSO, `stockage ${quand} : ` + Object.entries(JSON.parse(st)).flatMap(([w, m]) => Object.entries(m).filter(([k, v]) => PERSO.test(k + v)).map(([k, v]) => `${w}:${k}=${String(v).slice(0, 200)}`)).join(' | ')); // le message dit quelle clé
+                };
+                await noPersonalStorage(p, 'après reverrouillage');
+                await p.waitForTimeout(1500); await noPersonalStorage(p, 'après reverrouillage (+1,5 s : écritures tardives)');
                 if (!(await p.$('[data-glock-screen]'))) { await p.goto(base); await p.waitForSelector('[data-glock-screen]'); }
                 // bouton du haut (montré par le réglage)
                 await unlockUi(p);
@@ -671,8 +682,14 @@ echo json_encode(array_keys($acts));`).stdout);
                 await p.waitForSelector('#glock-now', { state: 'visible', timeout: 5000 });
                 await p.screenshot({ path: path.join(UX, 'sec-bouton-haut-1440.png'), clip: { x: 700, y: 0, width: 740, height: 80 } });
                 advance(61); await owner.init(); assert.equal((await owner.post('glock_unlock', { password: PW })).status, 200);
+                // un deuxième onglet ouvert sur l'app : il se verrouille aussitôt (sans attendre ses 30 s), et rien ne reste
+                const p2 = await ctx.newPage(); await p2.goto(base); await p2.waitForFunction(() => window.LCNDA_APP?.state?.csrf, null, { timeout: 60000 });
+                await p.evaluate(() => localStorage.setItem('genealogie-sosa-root-name', 'Jean MAZAUD'));
                 await p.click('#glock-now');
                 await p.waitForSelector('[data-glock-screen]', { timeout: 15000 });
+                await p2.waitForSelector('[data-glock-screen]', { timeout: 8000 });
+                await p.waitForTimeout(1000); await noPersonalStorage(p, 'après « Verrouiller maintenant »'); await noPersonalStorage(p2, 'du 2ᵉ onglet après « Verrouiller maintenant »');
+                await p2.close();
                 assert.equal((await owner.get('people')).status, 200, 'une autre séance n’est pas touchée');
                 storageDump.push(await p.evaluate(() => JSON.stringify({ l: { ...localStorage }, s: { ...sessionStorage } })));
                 await ctx.close();

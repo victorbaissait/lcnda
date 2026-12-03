@@ -205,7 +205,7 @@
 
     /* ═════ préparer une scène (données, images, fond de carte) — gardé tant que ses réglages ne changent pas ═════ */
     const cache = new Map();
-    const NOPREP = new Set(['captions', 'name', 'dur', 'trans', 'transDur', 'hiddenAuto', 'title', 'showTitle', 'overlays', 'ease', 'doc', 'fade', 'labels', 'params']); // params : les points ◆ des réglages qui bougent (lus à chaque image) // doc : la copie d'une carte (docRev change avec elle)
+    const NOPREP = new Set(['captions', 'name', 'dur', 'trans', 'transDur', 'hiddenAuto', 'title', 'showTitle', 'overlays', 'ease', 'doc', 'fade', 'labels', 'params', 'els']); // els : ✎ les réglages de chaque élément (lus à chaque image) // params : les points ◆ des réglages qui bougent (lus à chaque image) // doc : la copie d'une carte (docRev change avec elle)
     /** ce qui oblige à refaire la préparation (pas le nom, la durée, les légendes à soi… ni ce que la préparation a trouvé : _from, _to) */
     const sig = s => JSON.stringify(Object.fromEntries(Object.entries(s).filter(([k]) => !NOPREP.has(k) && !k.startsWith('_'))));
     /** une image ; au bout de ms sans réponse (pas de réseau, site lent) : null, le dessin continue sans elle */
@@ -314,6 +314,11 @@
         st.time = TI && TI.years?.length > 1 ? TI : null;
         if (st.time) { scene._from = st.time.from; scene._to = st.time.to; }
         st.rasters = new Map();
+        // ✎ ce qui est dans le dessin (pour la liste des éléments) : le titre, le sous-titre, l'année, la légende, la note, la source
+        try {
+            const s0 = st.time ? st.time.at(st.time.years[0]) : spec, svg = tagSvg(R.svg({...s0, o: {...(s0.o || {}), __ae: 1}}));
+            st.found = new Set(Object.entries({dgTitle: 'class="dg-title"', dgSubtitle: 'class="dg-subtitle"', dgYear: 'dgp-year', dgLegend: 'class="dg-legend"', dgNote: 'class="dga-note"', dgSource: /class="dga?-src"/}).filter(([, v]) => (v instanceof RegExp ? v.test(svg) : svg.includes(v))).map(([k]) => k));
+        } catch (_) { st.found = null; }
     }
     function svgSize(svg) { const m = String(svg).match(/viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"/); return m ? [Number(m[3]), Number(m[4])] : [900, 600]; }
     /** le SVG du diagramme (année yk de timeInfo, ou 'all') avec les réglages vals, à la taille du raster, images mises dedans → {svg, w, h} */
@@ -321,9 +326,12 @@
         const R = ext.diagramRender;
         let spec = st.time && yk !== 'all' ? st.time.at(yk) : (st.spec || scene.spec);
         for (const P of st.params || []) { if (!vals || !Number.isFinite(vals[P.key])) continue; try { const s2 = P.apply(spec, vals[P.key]); if (s2 && typeof s2 === 'object') spec = s2; } catch (e) { console.error(e); } }
-        let svg = R.svg(spec);
+        spec = dgSpec(spec, scene); // ✎ les éléments du dessin (titre, année en doublon, légende, note, source…)
+        let svg = tagSvg(R.svg(spec));
         if (!/xmlns=/.test(svg)) svg = svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
-        const [w, h] = svgSize(svg), k = Math.max(.25, Math.min(4, (st.W * 2) / w, 4096 / Math.max(w, h)));
+        const [w, h] = svgSize(svg), css = dgCss(scene, spec, w, h);
+        if (css) svg = svg.replace(/<svg[^>]*>/, m => `${m}<style>${css}</style>`);
+        const k = Math.max(.25, Math.min(4, (st.W * 2) / w, 4096 / Math.max(w, h)));
         svg = svg.replace(/<svg([^>]*?)\swidth="[^"]*"/, '<svg$1').replace(/<svg([^>]*?)\sheight="[^"]*"/, '<svg$1').replace('<svg', `<svg width="${Math.round(w * k)}" height="${Math.round(h * k)}"`);
         return {svg: await inlineSvg(svg), w: Math.round(w * k), h: Math.round(h * k)};
     }
@@ -336,12 +344,12 @@
     /** le diagramme à l'année year avec les réglages vals ({key: valeur}) → {img, w, h} ; gardé par (année, valeurs) */
     async function diagramRaster(scene, st, year, vals = null) {
         const R = ext.diagramRender, yk = st.time ? st.time.years.reduce((b, y) => (y <= year + 1e-9 ? y : b), st.time.years[0]) : 'all';
-        const used = (st.params || []).filter(P => vals && Number.isFinite(vals[P.key])), key = used.length ? `${yk}|${used.map(P => `${P.key}=${vals[P.key]}`).join('|')}` : String(yk);
+        const used = (st.params || []).filter(P => vals && Number.isFinite(vals[P.key])), es = dgElsSig(scene), key = (used.length ? `${yk}|${used.map(P => `${P.key}=${vals[P.key]}`).join('|')}` : String(yk)) + (es ? '|✎' + es : '');
         if (st.rasters.has(key)) { const hit = st.rasters.get(key); st.rasters.delete(key); st.rasters.set(key, hit); return hit; } // le plus récent à la fin
         const pr = (async () => {
             const {svg, w, h} = await diagramSvg(scene, st, yk, used.length ? vals : null);
             const img = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
-            return img ? {img, w, h} : null;
+            return img ? {img, w, h, svg} : null;
         })();
         st.rasters.set(key, pr); while (st.rasters.size > 64) st.rasters.delete(st.rasters.keys().next().value);
         return pr;
@@ -398,9 +406,9 @@
         const pad = Math.round(Math.min(W, H) * .03), top = s.title && s.showTitle !== false ? H * .11 : pad;
         const put = async (key, alpha) => {
             const r = await mapRaster(s, st, key); if (!r) return;
-            const k = Math.min((W - pad * 2) / r.w, (H - top - pad) / r.h), w = r.w * k, h = r.h * k, x = (W - w) / 2, yy = top + (H - top - pad - h) / 2;
+            const k = Math.min((W - pad * 2) / r.w, (H - top - pad) / r.h), pc = elc(s, 'picture'), [x, yy, w, h] = fitRect(pc, (W - r.w * k) / 2, top + (H - top - pad - r.h * k) / 2, r.w * k, r.h * k, W, H);
             const c = camAt(s.cam, p), [sx, sy, sw, sh] = camRect(c, r.w, r.h);
-            g.globalAlpha = alpha; g.drawImage(r.img, sx, sy, sw, sh, x, yy, w, h); g.globalAlpha = 1;
+            g.globalAlpha = alpha * elOp(pc); g.drawImage(r.img, sx, sy, sw, sh, x, yy, w, h); g.globalAlpha = 1; st.pictBox = {x, y: yy, w, h};
         };
         const key = mapKey(st, year); await put(key, 1);
         // en douceur : ce qui arrive (ou s'en va) à la prochaine année de changement se montre peu à peu, pendant environ 0,7 s du film
@@ -445,8 +453,8 @@
         const pad = Math.round(Math.min(W, H) * .04), top = s.title && s.showTitle !== false ? H * .11 : pad, bottom = s.labels !== false ? H * .1 : pad;
         const put = async (i, alpha) => {
             const r = await houseRaster(st, i); if (!r) return;
-            const k = Math.min((W - pad * 2) / r.w, (H - top - bottom) / r.h), w = r.w * k, h = r.h * k;
-            g.globalAlpha = alpha; g.drawImage(r.img, (W - w) / 2, top + (H - top - bottom - h) / 2, w, h); g.globalAlpha = 1;
+            const k = Math.min((W - pad * 2) / r.w, (H - top - bottom) / r.h), pc = elc(s, 'picture'), [x, yy, w, h] = fitRect(pc, (W - r.w * k) / 2, top + (H - top - bottom - r.h * k) / 2, r.w * k, r.h * k, W, H);
+            g.globalAlpha = alpha * elOp(pc); g.drawImage(r.img, x, yy, w, h); g.globalAlpha = 1; st.pictBox = {x, y: yy, w, h};
         };
         const {i, k} = houseAt(s, st, p); await put(i, 1); if (k > .001) await put(i + 1, k);
         const e = st.plans[k > .5 ? i + 1 : i];
@@ -548,6 +556,134 @@
         g.fillText(String(s), x, y, max || undefined); g.shadowBlur = 0; g.shadowColor = 'transparent';
     }
     function wrap(g, s, maxW) { const words = String(s).split(/\s+/), lines = []; let cur = ''; words.forEach(w => { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }); if (cur) lines.push(cur); return lines.slice(0, 4); }
+    /* ═════ ✎ chaque élément de la vidéo (scene.els) ═════
+     * scene.els = {clé: {hide, text, size (× la taille de départ), color, font (system | serif | rounded | mono), weight (400 … 800),
+     *                    pos (tl tc tr ml mc mr bl bc br : le coin ou le bord où il se pose), dx, dy (décalage : part de la largeur / hauteur),
+     *                    op (opacité 0 → 1), box (le cadre derrière un texte), align (titre du diagramme), stroke (contour)}} ; rien = comme au départ.
+     * elementsOf(scene, st) : la liste commune des éléments visibles d'une scène, quelle que soit sa sorte (titre, photo, diagramme, carte…) :
+     *   [{key, icon, label, props: [...], field?, hideField?, hint?, sel? (dans le SVG d'un diagramme), origin?}]
+     *   — ce que dessine le Studio (titre, grande année, légendes, légende des couleurs, le dessin entier) ;
+     *   — pour un diagramme : ce qui est DANS son dessin (son titre, son année en doublon, sa légende, sa note, sa source),
+     *     plus ce que sa sorte déclare : ext.diagramRender.KINDS[kind].animElements = [{key, label, sel (CSS), props, origin?, colorKey?, colorLabel?}]
+     *     (ex. la carte en grille : ses cases, leurs numéros ; colorKey : la couleur va dans spec.o[colorKey] au lieu d'un fill).
+     * Les réglages sont dans la scène (enregistrés avec le film) : l'aperçu, « Tout regarder » et l'export passent par le même drawFrame. */
+    const POS9 = ['tl', 'tc', 'tr', 'ml', 'mc', 'mr', 'bl', 'bc', 'br'];
+    const TXT_PROPS = ['hide', 'text', 'size', 'color', 'font', 'weight', 'pos', 'move', 'op'];
+    const LOOK = ['hide', 'size', 'color', 'font', 'weight', 'pos', 'move', 'op'];
+    const SVGTXT = ['hide', 'size', 'color', 'font', 'weight', 'move', 'op'];
+    const EL_CANVAS = {
+        title: {icon: '🔤', label: 'Le titre de la scène', props: [...TXT_PROPS, 'box'], field: 'title', hideField: 'showTitle'},
+        heading: {icon: '🔤', label: 'Le titre', props: TXT_PROPS, field: 'title'},
+        subtitle: {icon: '🔡', label: 'Le sous-titre', props: TXT_PROPS, field: 'subtitle'},
+        imgtext: {icon: '💬', label: 'Le texte sous la photo', props: [...TXT_PROPS, 'box'], field: 'text'},
+        year: {icon: '📅', label: 'La grande année', props: LOOK},
+        picture: {icon: '🖼', label: 'Le dessin entier', props: ['size', 'move', 'op']},
+        legend: {icon: '🎨', label: 'La légende des couleurs', props: [...LOOK, 'box']},
+        caption: {icon: '💬', label: 'Les légendes de texte', props: [...LOOK, 'box']},
+    };
+    const EL_SVG = {
+        dgTitle: {icon: '🔤', label: 'Le titre dans le diagramme', props: ['hide', 'text', 'size', 'color', 'font', 'weight', 'align', 'move', 'op'], sel: '.dg-title', origin: 'center top', okey: 'title'},
+        dgSubtitle: {icon: '🔡', label: 'Le sous-titre dans le diagramme', props: ['hide', 'text', ...SVGTXT.slice(1)], sel: '.dg-subtitle', origin: 'center top', okey: 'subtitle'},
+        dgYear: {icon: '📅', label: 'L’année dans le diagramme', hint: 'En double avec la grande année : tu peux la cacher.', props: SVGTXT, sel: '.dgp-year', origin: 'right top'},
+        dgLegend: {icon: '🎨', label: 'La légende du diagramme', props: SVGTXT, sel: '.dg-legend', origin: 'center bottom'},
+        dgNote: {icon: '📝', label: 'La note explicative', props: SVGTXT, sel: '.dga-note', origin: 'left center'},
+        dgSource: {icon: '📚', label: 'La source', props: ['hide', 'text', ...SVGTXT.slice(1)], sel: '.dg-src, .dga-src', origin: 'left bottom', okey: 'source'},
+    };
+    const DATED = new Set(['diagram', 'migrations', 'race', 'pyramid', 'line', 'borders', 'vectormap', 'house']);
+    const elc = (s, k) => { const e = s?.els?.[k]; return e && typeof e === 'object' ? e : {}; };
+    const elSize = c => clamp(Number(c.size) || 1, .2, 6);
+    const elOp = c => (c.op === undefined || c.op === null || c.op === '' || !Number.isFinite(Number(c.op)) ? 1 : clamp(Number(c.op), 0, 1));
+    const elFont = (c, f) => FONT[c.font] || f;
+    const elWeight = (c, w) => ([300, 400, 500, 600, 700, 800, 900].includes(Number(c.weight)) ? Number(c.weight) : w);
+    const elCol = (c, d) => (/^#[0-9a-f]{6}$/i.test(c.color || '') ? c.color : d);
+    const elMove = (c, W, H) => [clamp(Number(c.dx) || 0, -1, 1) * W, clamp(Number(c.dy) || 0, -1, 1) * H];
+    const hasPos = c => POS9.includes(c.pos);
+    /** un cadre w×h posé dans le coin / au bord pos (marge m) */
+    function placeBox(pos, w, h, W, H, m) { return [pos[1] === 'l' ? m : pos[1] === 'c' ? (W - w) / 2 : W - m - w, pos[0] === 't' ? m : pos[0] === 'm' ? (H - h) / 2 : H - m - h]; }
+    /** les éléments déclarés par la sorte d'un diagramme (contrat animElements) */
+    function kindElements(spec) {
+        const L = ext.diagramRender?.KINDS?.[spec?.kind]?.animElements;
+        return (Array.isArray(L) ? L : []).filter(e => e && /^[\w-]{1,30}$/.test(String(e.key || '')) && typeof e.sel === 'string' && e.sel && !/[{}<>]/.test(e.sel))
+            .map(e => ({key: 'k:' + e.key, icon: e.icon || '▦', label: String(e.label || e.key), sel: e.sel, origin: e.origin || 'center', colorKey: e.colorKey || '', colorLabel: e.colorLabel || '',
+                props: (Array.isArray(e.props) ? e.props : ['hide', 'op']).filter(p => ['hide', 'size', 'color', 'font', 'weight', 'move', 'op', 'stroke'].includes(p))}));
+    }
+    /** ✎ la liste des éléments d'une scène (st : sa préparation, pour ne montrer que ce qui est dans le dessin) */
+    function elementsOf(s, st = null) {
+        if (!s) return [];
+        const out = [], add = (key, d, extra = {}) => out.push({key, ...d, ...extra});
+        if (s.type === 'title') { add('heading', EL_CANVAS.heading); add('subtitle', EL_CANVAS.subtitle); add('caption', EL_CANVAS.caption); return out; }
+        if (s.type === 'image') { add('imgtext', EL_CANVAS.imgtext); add('caption', EL_CANVAS.caption); return out; }
+        add('title', EL_CANVAS.title);
+        if (DATED.has(s.type) && !(s.type === 'diagram' && st && !st.time)) add('year', EL_CANVAS.year);
+        if (['diagram', 'vectormap', 'house'].includes(s.type)) add('picture', EL_CANVAS.picture, {label: s.type === 'diagram' ? 'Le diagramme entier' : s.type === 'vectormap' ? 'La carte entière' : 'Le plan entier'});
+        if (s.type === 'diagram') {
+            Object.entries(EL_SVG).forEach(([k, d]) => { if (!st?.found || st.found.has(k)) add(k, d); });
+            kindElements(st?.spec || s.spec).forEach(e => out.push(e));
+        }
+        if (s.type === 'migrations') add('legend', EL_CANVAS.legend);
+        add('caption', EL_CANVAS.caption);
+        return out;
+    }
+    /** ce qui, dans les réglages des éléments, change le dessin du diagramme (pour garder les images par réglage) */
+    const dgElsSig = s => { const e = s?.els; if (!e || typeof e !== 'object') return ''; const k = Object.keys(e).filter(x => x.startsWith('dg') || x.startsWith('k:')).sort(); return k.length ? JSON.stringify(k.map(x => [x, e[x]])) : ''; };
+    /** le spec du diagramme avec ce qui se règle dans ses données : titre, sous-titre, source (texte, caché), légende cachée, année cachée, couleur d'une sorte */
+    function dgSpec(spec, s) {
+        const o = {...(spec?.o || {}), __ae: 1}, has = t => typeof t === 'string' && t.trim();
+        const t = elc(s, 'dgTitle'), st2 = elc(s, 'dgSubtitle'), sr = elc(s, 'dgSource');
+        if (t.hide) o.title = ''; else if (has(t.text)) o.title = t.text.slice(0, 300);
+        if (t.align === 'left' || t.align === 'center') o.titleAlign = t.align === 'left' ? 'left' : '';
+        if (st2.hide) o.subtitle = ''; else if (has(st2.text)) o.subtitle = st2.text.slice(0, 300);
+        if (sr.hide) o.source = ''; else if (has(sr.text)) o.source = sr.text.slice(0, 300);
+        if (elc(s, 'dgLegend').hide) o.legend = 'none';
+        if (elc(s, 'dgYear').hide) delete o.__year;
+        kindElements(spec).forEach(e => { const c = elc(s, e.key); if (e.colorKey && /^[\w]{1,30}$/.test(e.colorKey) && /^#[0-9a-f]{6}$/i.test(c.color || '')) o[e.colorKey] = c.color; });
+        return {...spec, o};
+    }
+    /** les notes et la source écrites dans le corps d'un diagramme (petits textes gris, « Source : … ») : marquées pour se régler à part */
+    function tagSvg(svg) {
+        const src = String(T('Source')).trim();
+        return String(svg).replace(/(?<!<g class="dg-[a-z]+">)<text ((?:(?!class=)[^>])*)>([^<]*)<\/text>/g, (m, attrs, txt) => {
+            if (/^\s*(Source|Sources)\b/i.test(txt) || (src && txt.trim().startsWith(src))) return `<text class="dga-src" ${attrs}>${txt}</text>`;
+            if (/fill="(#555|#555555|#666|#666666|#a5552a)"/i.test(attrs)) return `<text class="dga-note" ${attrs}>${txt}</text>`;
+            return m;
+        });
+    }
+    /** la feuille de style des éléments d'un diagramme (dans son SVG) : cacher, taille, décalage, couleur, police, graisse, opacité, contour */
+    function dgCss(s, spec, vbW, vbH) {
+        const rules = [], defs = [...Object.entries(EL_SVG).map(([key, d]) => ({key, ...d})), ...kindElements(spec)];
+        defs.forEach(d => {
+            const c = elc(s, d.key); if (!Object.keys(c).length) return;
+            const S = d.sel.split(',').map(x => x.trim()).filter(Boolean), all = S.join(','), txt = S.flatMap(x => [x, x + ' text']).join(',');
+            if (c.hide) { rules.push(`${all}{display:none}`); return; }
+            const k = elSize(c), dx = clamp(Number(c.dx) || 0, -1, 1) * vbW, dy = clamp(Number(c.dy) || 0, -1, 1) * vbH;
+            const origin = d.key === 'dgTitle' && (c.align === 'left' || (c.align !== 'center' && spec?.o?.titleAlign === 'left')) ? 'left top' : d.origin;
+            if (k !== 1 || dx || dy) rules.push(`${all}{transform-box:fill-box;transform-origin:${origin};transform:translate(${Math.round(dx * 100) / 100}px,${Math.round(dy * 100) / 100}px) scale(${Math.round(k * 1000) / 1000})}`);
+            if (elOp(c) < 1) rules.push(`${all}{opacity:${elOp(c)}}`);
+            if (/^#[0-9a-f]{6}$/i.test(c.color || '') && !d.colorKey) rules.push(`${txt}{fill:${c.color}}`);
+            if (FONT[c.font]) rules.push(`${txt}{font-family:${FONT[c.font]}}`);
+            if (elWeight(c, 0)) rules.push(`${txt}{font-weight:${elWeight(c, 0)}}`);
+            if (/^#[0-9a-f]{6}$/i.test(c.stroke || '')) rules.push(`${all}{stroke:${c.stroke}}`);
+        });
+        return rules.join('');
+    }
+    /** ✎ les cadres des éléments d'un SVG (dans le navigateur) : {clé: {x, y, w, h}} en pixels du SVG (sa largeur width) */
+    function svgBoxes(svg, items) {
+        const out = {}; if (!root.document?.body || !svg) return out;
+        const host = root.document.createElement('div'); host.style.cssText = 'position:fixed;left:-20000px;top:0;visibility:hidden;pointer-events:none;contain:layout';
+        host.innerHTML = String(svg); root.document.body.appendChild(host);
+        try {
+            const sv = host.querySelector('svg'); if (!sv) return out; const R0 = sv.getBoundingClientRect();
+            items.forEach(({key, sel}) => {
+                let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+                try { sv.querySelectorAll(sel).forEach(el => { const r = el.getBoundingClientRect(); if (!r.width && !r.height) return; x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); }); } catch (_) {}
+                if (x1 > x0) out[key] = {x: x0 - R0.left, y: y0 - R0.top, w: x1 - x0, h: y1 - y0};
+            });
+        } finally { host.remove(); }
+        return out;
+    }
+    /** le dessin entier (diagramme, carte, plan) : plus grand ou plus petit autour de son centre, décalé */
+    function fitRect(c, x, y, w, h, W, H) { const k = elSize(c), [dx, dy] = elMove(c, W, H), cx = x + w / 2 + dx, cy = y + h / 2 + dy; return [cx - w * k / 2, cy - h * k / 2, w * k, h * k]; }
+
     /** une image du film : g = contexte 2D d'un canevas W×H ; renvoie {scene, year} pour l'interface */
     async function drawFrame(g, proj, t, W, H, {preview = false} = {}) {
         const at = scenesAt(proj, t); g.save(); g.fillStyle = proj.bg || '#111'; g.fillRect(0, 0, W, H);
@@ -570,8 +706,8 @@
         const st = await prepare(s, W, H), R = range(s), font = fontOf(proj), ov = {...(proj.overlays || {}), ...(s.overlays || {})};
         let year = ['diagram', 'migrations', 'race', 'pyramid', 'line', 'borders', 'vectormap'].includes(s.type) ? yearAt(R, p, st.warp) : NaN;
         let legend = [], epochCap = '';
-        if (s.type === 'title') drawTitle(g, s, p, W, H, font);
-        else if (s.type === 'image') drawImage(g, s, st, p, W, H);
+        if (s.type === 'title') st.titleBoxes = drawTitle(g, s, p, W, H, font);
+        else if (s.type === 'image') st.textBox = drawImage(g, s, st, p, W, H);
         else if (s.type === 'diagram') await drawDiagram(g, s, st, p, year, W, H, proj, local);
         else if (s.type === 'vectormap') await drawVectorMap(g, s, st, p, year, W, H, proj);
         else if (s.type === 'house') { const r = await drawHouse(g, s, st, p, W, H, proj); year = Number.isFinite(r.year) ? r.year : NaN; epochCap = r.cap || ''; }
@@ -589,54 +725,93 @@
             const pos = pc.pos || 'tr', x = pos.includes('l') ? m : pos === 'center' ? (W - w) / 2 : W - w - m, y = pos.includes('b') ? H - h - m - H * .1 : pos === 'center' ? (H - h) / 2 : m + H * .08;
             g.globalAlpha = clamp(k, 0, 1); g.fillStyle = '#fff'; g.fillRect(x - 6, y - 6, w + 12, h + 12); g.drawImage(im, x, y, w, h); g.globalAlpha = 1;
         }
-        // titre, grande année, légende des couleurs, légendes de texte
-        const light = isLight(s); // un fond clair (graphiques, carte) : textes sombres ; un fond sombre : textes clairs
-        if (s.showTitle !== false && s.title && s.type !== 'title') { // le titre dans un cartouche, lisible sur tous les fonds
-            const sz = Math.round(H * (Number(ov.titleSize) || .042)); g.font = `700 ${sz}px ${font}`; const tw = Math.min(W * .62, g.measureText(s.title).width);
-            if (ov.titleBox !== false) { g.fillStyle = light ? 'rgba(255,255,255,.82)' : 'rgba(0,0,0,.5)'; g.fillRect(W * .03 - sz * .4, H * .075 - sz * 1.05, tw + sz * .8, sz * 1.45); }
-            text(g, s.title, W * .03, H * .075, {size: sz, weight: 700, color: ov.titleColor || (light ? '#141414' : '#ffffff'), font, max: W * .62});
+        // titre, grande année, légende des couleurs, légendes de texte (✎ chacun réglable : scene.els)
+        const light = isLight(s), boxes = [];
+        if (st.lastPut && s.type === 'diagram') { const q = st.lastPut; boxes.push({key: 'picture', x: q.x, y: q.y, w: q.w, h: q.h}); }
+        else if (st.pictBox) boxes.push({key: 'picture', ...st.pictBox});
+        const tc = elc(s, 'title');
+        if (s.showTitle !== false && !tc.hide && s.title && s.type !== 'title') { // le titre dans un cartouche, lisible sur tous les fonds
+            const k = elSize(tc), sz = Math.round(H * (Number(ov.titleSize) || .042) * k), f2 = elFont(tc, font), wt = elWeight(tc, 700), max = Math.min(W * .94, W * .62 * Math.max(1, k));
+            g.font = `${wt} ${sz}px ${f2}`; const tw = Math.min(max, g.measureText(s.title).width), bw = tw + sz * .8, bh = sz * 1.45;
+            let [bx, by] = hasPos(tc) ? placeBox(tc.pos, bw, bh, W, H, W * .02) : [W * .03 - sz * .4, H * .075 - sz * 1.05];
+            const [dx, dy] = elMove(tc, W, H); bx += dx; by += dy;
+            g.globalAlpha = elOp(tc);
+            if ((tc.box ?? ov.titleBox) !== false) { g.fillStyle = light ? 'rgba(255,255,255,.82)' : 'rgba(0,0,0,.5)'; g.fillRect(bx, by, bw, bh); }
+            text(g, s.title, bx + sz * .4, by + sz * 1.05, {size: sz, weight: wt, color: elCol(tc, ov.titleColor || (light ? '#141414' : '#ffffff')), font: f2, max});
+            g.globalAlpha = 1; boxes.push({key: 'title', x: bx, y: by, w: bw, h: bh});
         }
-        if (Number.isFinite(year) && ov.year !== 'off') {
-            const pos = ov.year || 'tr', sz = Math.round(H * .11 * (Number(ov.yearSize) || 1));
-            text(g, String(Math.floor(year + 1e-6)), pos.includes('l') ? W * .03 : W * .97, pos.includes('b') ? H * .95 : H * .03 + sz * .85, {size: sz, weight: 800, color: ov.yearColor || (light ? 'rgba(20,20,20,.32)' : 'rgba(255,255,255,.9)'), align: pos.includes('l') ? 'left' : 'right', font, shadow: !light});
+        const yc = elc(s, 'year');
+        if (Number.isFinite(year) && ov.year !== 'off' && !yc.hide) {
+            const pos = ov.year || 'tr', sz = Math.round(H * .11 * (Number(ov.yearSize) || 1) * elSize(yc)), f2 = elFont(yc, font), wt = elWeight(yc, 800), label = String(Math.floor(year + 1e-6));
+            g.font = `${wt} ${sz}px ${f2}`; const tw = g.measureText(label).width;
+            let [bx, by] = hasPos(yc) ? placeBox(yc.pos, tw, sz, W, H, W * .03) : [pos.includes('l') ? W * .03 : W * .97 - tw, pos.includes('b') ? H * .95 - sz * .85 : H * .03];
+            const [dx, dy] = elMove(yc, W, H); bx += dx; by += dy;
+            g.globalAlpha = elOp(yc);
+            text(g, label, bx, by + sz * .85, {size: sz, weight: wt, color: elCol(yc, ov.yearColor || (light ? 'rgba(20,20,20,.32)' : 'rgba(255,255,255,.9)')), align: 'left', font: f2, shadow: !light});
+            g.globalAlpha = 1; boxes.push({key: 'year', x: bx, y: by, w: tw, h: sz});
         }
-        if (legend.length && ov.legend !== 'off') drawLegend(g, legend, W, H, font, ov.legend || 'br');
+        if (legend.length && ov.legend !== 'off' && !elc(s, 'legend').hide) { const b = drawLegend(g, legend, W, H, font, ov.legend || 'br', elc(s, 'legend')); if (b) boxes.push({key: 'legend', ...b}); }
         const caps = [...(s.captions || []).map(c => ({...c})), ...((st.caps || []).filter(c => !(s.hiddenAuto || []).includes(c.text)))];
         const cur = caps.map(c => { const start = Number.isFinite(c.year) && Number.isFinite(year) ? null : Number(c.t) || 0; return {c, start}; })
             .find(({c, start}) => { if (start === null) { const yd = (Number(c.dur) || 3.5) / durOf(s) * ((R.to - R.from) || 1); return year >= c.year && year < c.year + yd; } const d = (Number(c.dur) || 3.5) / durOf(s); return p >= start && p < start + d; });
-        if (cur && ov.caption !== 'off') drawCaption(g, cur.c.text, W, H, font, ov);
-        else if (epochCap && ov.caption !== 'off') drawCaption(g, epochCap, W, H, font, ov); // 🏠 l'époque montrée (sa date, son nom)
-        return {year};
+        const cc = elc(s, 'caption'), capText = cur ? cur.c.text : epochCap; // 🏠 l'époque montrée (sa date, son nom)
+        if (capText && ov.caption !== 'off' && !cc.hide) { const b = drawCaption(g, capText, W, H, font, ov, cc); if (b) boxes.push({key: 'caption', ...b}); }
+        if (s.type === 'title' && st.titleBoxes) boxes.push(...st.titleBoxes);
+        if (s.type === 'image' && st.textBox) boxes.push(st.textBox);
+        return {year, boxes, put: s.type === 'diagram' ? st.lastPut || null : null};
     }
     const lum = hex => { const m = /^#([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return 1; const n = parseInt(m[1], 16); return ((n >> 16) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114) / 255; };
     const isLight = s => (s.type === 'migrations' ? !['sepia'].includes(s.tone) && (Number(s.dim ?? .18) > .05 || s.basemap !== 'dark') : s.type === 'image' ? false : lum(s.bg || '#ffffff') > .55);
     function drawTitle(g, s, p, W, H, font) {
         g.fillStyle = s.bg || '#141414'; g.fillRect(0, 0, W, H);
-        const k = easing.out(clamp(p * 4, 0, 1)), col = s.color || '#ffffff', al = s.align || 'center', x = al === 'left' ? W * .08 : W / 2;
-        g.globalAlpha = k;
-        const size = Math.round(H * .085 * (Number(s.size) || 1));
-        g.font = `800 ${size}px ${font}`; const lines = wrap(g, s.title || T('Titre'), W * .84);
-        lines.forEach((l, i) => text(g, l, x, H * .46 + (i - (lines.length - 1) / 2) * size * 1.15 - size * .1 * (1 - k) * 10, {size, weight: 800, color: col, align: al === 'left' ? 'left' : 'center', font}));
-        if (s.subtitle) text(g, s.subtitle, x, H * .46 + lines.length * size * .6 + size * .6, {size: Math.round(size * .42), weight: 500, color: col, align: al === 'left' ? 'left' : 'center', font, max: W * .84});
+        const k = easing.out(clamp(p * 4, 0, 1)), col = s.color || '#ffffff', al = s.align || 'center', x = al === 'left' ? W * .08 : W / 2, out = [];
+        const hc = elc(s, 'heading'), sc = elc(s, 'subtitle');
+        const size = Math.round(H * .085 * (Number(s.size) || 1) * elSize(hc)), hf = elFont(hc, font), hw = elWeight(hc, 800);
+        g.font = `${hw} ${size}px ${hf}`; const lines = wrap(g, s.title || T('Titre'), W * .84);
+        const lw = Math.max(...lines.map(l => g.measureText(l).width)), lh = size * 1.15, drop = size * .1 * (1 - k) * 10;
+        // le bloc du titre : à sa place de départ (centré ou à gauche), ou dans le coin choisi ; puis décalé
+        let bx = al === 'left' ? x : x - lw / 2, by = H * .46 - (lines.length - 1) / 2 * lh - size * .85;
+        if (hasPos(hc)) [bx, by] = placeBox(hc.pos, lw, lines.length * lh, W, H, W * .05);
+        { const [dx, dy] = elMove(hc, W, H); bx += dx; by += dy; }
+        if (!hc.hide) {
+            g.globalAlpha = k * elOp(hc);
+            const cx = hasPos(hc) ? (hc.pos[1] === 'l' ? bx : hc.pos[1] === 'r' ? bx + lw : bx + lw / 2) : (al === 'left' ? bx : bx + lw / 2), align = hasPos(hc) ? (hc.pos[1] === 'l' ? 'left' : hc.pos[1] === 'r' ? 'right' : 'center') : al === 'left' ? 'left' : 'center';
+            lines.forEach((l, i) => text(g, l, cx, by + size * .85 + i * lh - drop, {size, weight: hw, color: elCol(hc, col), align, font: hf}));
+            out.push({key: 'heading', x: bx, y: by - drop, w: lw, h: lines.length * lh});
+        }
+        if (s.subtitle && !sc.hide) {
+            const ss = Math.round(size / elSize(hc) * .42 * elSize(sc)), sf = elFont(sc, font), sw2 = elWeight(sc, 500);
+            g.font = `${sw2} ${ss}px ${sf}`; const tw = Math.min(W * .84, g.measureText(s.subtitle).width);
+            let sx = al === 'left' ? x : x - tw / 2, sy = H * .46 + lines.length * size * .6 + size * .6 - ss * .85;
+            if (hasPos(sc)) [sx, sy] = placeBox(sc.pos, tw, ss * 1.2, W, H, W * .05);
+            const [dx, dy] = elMove(sc, W, H); sx += dx; sy += dy;
+            g.globalAlpha = k * elOp(sc);
+            text(g, s.subtitle, sx, sy + ss * .85, {size: ss, weight: sw2, color: elCol(sc, col), align: 'left', font: sf, max: W * .84});
+            out.push({key: 'subtitle', x: sx, y: sy, w: tw, h: ss * 1.2});
+        }
         g.globalAlpha = 1;
+        return out;
     }
     function drawImage(g, s, st, p, W, H) {
-        const im = st.img; if (!im) { text(g, T('Image introuvable'), W / 2, H / 2, {size: H * .04, align: 'center', font: FONT.system}); return; }
+        const im = st.img; if (!im) { text(g, T('Image introuvable'), W / 2, H / 2, {size: H * .04, align: 'center', font: FONT.system}); return null; }
         const c = camAt({mode: 'kenburns', z0: Number(s.z0) || 1, z1: Number(s.z1) || 1.15, x0: s.x0, x1: s.x1, y0: s.y0, y1: s.y1}, p);
         const fit = s.fit === 'contain' ? Math.min(W / im.width, H / im.height) : Math.max(W / im.width, H / im.height), w = im.width * fit, h = im.height * fit;
         g.save(); g.translate(W / 2, H / 2); g.scale(c.z, c.z); g.translate(-W / 2 + (.5 - c.x) * W * .4, -H / 2 + (.5 - c.y) * H * .4); g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); g.restore();
-        if (s.text) drawCaption(g, s.text, W, H, FONT.system, {});
+        const tc = elc(s, 'imgtext'); if (s.text && !tc.hide) { const b = drawCaption(g, s.text, W, H, FONT.system, {}, tc); return b ? {key: 'imgtext', ...b} : null; }
+        return null;
     }
     async function drawDiagram(g, s, st, p, year, W, H, proj, local = 0) {
         g.fillStyle = s.bg || '#ffffff'; g.fillRect(0, 0, W, H);
         if (!st.ok) { text(g, T('Diagramme introuvable'), W / 2, H / 2, {size: H * .04, align: 'center', color: '#333', font: fontOf(proj)}); return; }
         const pad = Math.round(Math.min(W, H) * .05), top = s.title && s.showTitle !== false ? H * .11 : pad;
         const vals = st.params?.length ? paramValues(s, p, local, st.params) : null; // 🎚 les réglages qui bougent, à cet instant
+        const pc = elc(s, 'picture'), pa = elOp(pc);
         const draw = async (y, alpha) => {
             const r = await diagramRaster(s, st, y, vals); if (!r) return;
-            const k = Math.min((W - pad * 2) / r.w, (H - top - pad) / r.h), w = r.w * k, h = r.h * k, x = (W - w) / 2, yy = top + (H - top - pad - h) / 2;
+            const k = Math.min((W - pad * 2) / r.w, (H - top - pad) / r.h), [x, yy, w, h] = fitRect(pc, (W - r.w * k) / 2, top + (H - top - pad - r.h * k) / 2, r.w * k, r.h * k, W, H);
             const c = camAt(s.cam, p), [sx, sy, sw, sh] = camRect(c, r.w, r.h);
-            g.globalAlpha = alpha; g.drawImage(r.img, sx, sy, sw, sh, x, yy, w, h); g.globalAlpha = 1;
+            g.globalAlpha = alpha * pa; g.drawImage(r.img, sx, sy, sw, sh, x, yy, w, h); g.globalAlpha = 1;
+            if (alpha >= 1 || !st.lastPut) st.lastPut = {x, y: yy, w, h, sx, sy, sw, sh, r}; // ✎ où est le dessin sur l'image (pour trouver un élément sous la souris)
         };
         if (!st.time) return draw(0, 1);
         const ys = st.time.years, i = ys.reduce((b, y, j) => (y <= year + 1e-9 ? j : b), 0);
@@ -684,20 +859,29 @@
         if (s.labels !== 'off') shown.forEach(([x, y], pl) => text(g, st.D.places[pl]?.[0] || '', x + dot * 2, y - dot * 1.5, {size: Math.round(H * .024), weight: 600, color: '#1b1b1b', font}));
         return st.keys.map(k => [st.colOf(k), k]).concat(st.keys.length >= (Number(s.maxKeys) || 8) && (s.colorBy || 'surname') === 'surname' ? [[s.otherColor || '#8a8f99', T('les autres')]] : []);
     }
-    function drawLegend(g, items, W, H, font, pos) {
-        const size = Math.round(H * .022), lh = size * 1.55, pad = size * .7;
-        g.font = `600 ${size}px ${font}`;
+    function drawLegend(g, items, W, H, font, pos, c = {}) {
+        const size = Math.round(H * .022 * elSize(c)), lh = size * 1.55, pad = size * .7, f2 = elFont(c, font), wt = elWeight(c, 600);
+        g.font = `${wt} ${size}px ${f2}`;
         const w = Math.max(...items.map(([, l]) => g.measureText(l).width)) + size * 1.6 + pad * 2, h = items.length * lh + pad * 1.2;
-        const x = pos.includes('l') ? W * .02 : W * .98 - w, y = pos.includes('t') ? H * .14 : H * .97 - h;
-        g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(x, y, w, h);
-        items.forEach(([c, l], i) => { g.fillStyle = c; g.beginPath(); g.arc(x + pad + size * .45, y + pad + i * lh + size * .55, size * .42, 0, Math.PI * 2); g.fill(); text(g, l, x + pad + size * 1.2, y + pad + i * lh + size * .9, {size, weight: 600, color: '#111', font}); });
+        let [x, y] = hasPos(c) ? placeBox(c.pos, w, h, W, H, W * .02) : [pos.includes('l') ? W * .02 : W * .98 - w, pos.includes('t') ? H * .14 : H * .97 - h];
+        const [dx, dy] = elMove(c, W, H); x += dx; y += dy;
+        g.globalAlpha = elOp(c);
+        if (c.box !== false) { g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(x, y, w, h); }
+        items.forEach(([col, l], i) => { g.fillStyle = col; g.beginPath(); g.arc(x + pad + size * .45, y + pad + i * lh + size * .55, size * .42, 0, Math.PI * 2); g.fill(); text(g, l, x + pad + size * 1.2, y + pad + i * lh + size * .9, {size, weight: wt, color: elCol(c, '#111'), font: f2}); });
+        g.globalAlpha = 1;
+        return {x, y, w, h};
     }
-    function drawCaption(g, s, W, H, font, ov) {
-        const size = Math.round(H * .032 * (Number(ov.captionSize) || 1)); g.font = `600 ${size}px ${font}`;
+    function drawCaption(g, s, W, H, font, ov, c = {}) {
+        const size = Math.round(H * .032 * (Number(ov.captionSize) || 1) * elSize(c)), f2 = elFont(c, font), wt = elWeight(c, 600); g.font = `${wt} ${size}px ${f2}`;
         const lines = wrap(g, s, W * .7), w = Math.max(...lines.map(l => g.measureText(l).width)) + size * 1.4, h = lines.length * size * 1.3 + size * .7;
-        const style = ov.captionStyle || 'dark', top = ov.caption === 'top', x = W * .03, y = top ? H * .12 : H * .96 - h;
-        if (style === 'band') { g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, y, W, h); } else { g.fillStyle = style === 'light' ? 'rgba(255,255,255,.92)' : 'rgba(0,0,0,.66)'; g.fillRect(x, y, w, h); }
-        lines.forEach((l, i) => text(g, l, x + size * .7, y + size * .35 + (i + 1) * size * 1.3 - size * .3, {size, weight: 600, color: style === 'light' ? '#111' : '#fff', font}));
+        const style = ov.captionStyle || 'dark', top = ov.caption === 'top';
+        let [x, y] = hasPos(c) ? placeBox(c.pos, w, h, W, H, W * .03) : [W * .03, top ? H * .12 : H * .96 - h];
+        const [dx, dy] = elMove(c, W, H); x += dx; y += dy;
+        g.globalAlpha = elOp(c);
+        if (c.box !== false) { if (style === 'band' && !hasPos(c)) { g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, y, W, h); } else { g.fillStyle = style === 'light' ? 'rgba(255,255,255,.92)' : 'rgba(0,0,0,.66)'; g.fillRect(x, y, w, h); } }
+        lines.forEach((l, i) => text(g, l, x + size * .7, y + size * .35 + (i + 1) * size * 1.3 - size * .3, {size, weight: wt, color: elCol(c, style === 'light' ? '#111' : '#fff'), font: f2}));
+        g.globalAlpha = 1;
+        return {x, y, w, h};
     }
     function chartBox(W, H, s) { const top = s.title && s.showTitle !== false ? H * .14 : H * .08; return {x: W * .06, y: top, w: W * .88, h: H * .92 - top}; }
     function drawRace(g, s, st, year, W, H, font, proj) {
@@ -769,6 +953,6 @@
         });
     }
 
-    ext.animRender = {animParamsOf, paramAt, paramValue, paramValues, diagramSvgAt, mapYears, houseAt, epochLabel, epochYear, FORMATS, sizeOf, scenesAt, totalDur, durOf, yearAt, makeWarp, camAt, camRect, prepare, drawFrame, autoCaptions, raceData, pyramidData, lineData, fanData, easing, loadPeople, indexPeople, PALETTE, FONT, range, clearCache: (all = true) => { cache.clear(); if (all) { people = null; bgCache.clear(); tileCache.clear(); } }};
+    ext.animRender = {elementsOf, kindElements, svgBoxes, dgElsSig, EL_SVG, POS9, animParamsOf, paramAt, paramValue, paramValues, diagramSvgAt, mapYears, houseAt, epochLabel, epochYear, FORMATS, sizeOf, scenesAt, totalDur, durOf, yearAt, makeWarp, camAt, camRect, prepare, drawFrame, autoCaptions, raceData, pyramidData, lineData, fanData, easing, loadPeople, indexPeople, PALETTE, FONT, range, clearCache: (all = true) => { cache.clear(); if (all) { people = null; bgCache.clear(); tileCache.clear(); } }};
     if (typeof module === 'object' && module.exports) module.exports = ext.animRender;
 })();

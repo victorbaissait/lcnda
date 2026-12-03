@@ -873,6 +873,9 @@
             C('shape', 'Forme', 'select', {choices: [['', 'Carrés (ou la forme de ma grille)'], ['hex', 'Hexagones (alvéoles)'], ['square', 'Carrés']]}),
             C('from', 'De l’année (vide = toutes)', 'text', {ph: '1700'}), C('to', 'À l’année', 'text', {ph: '1900'}),
             C('zoneColor', 'Couleur des cases sans événement', 'color', {def: ZERO}), C('showMissing', 'Signaler les lieux sans position', 'check', {def: true})],
+        // ✎ le Studio d'animation (contrat « animElements », heritage-anim-render.js) : les cases et leurs numéros, réglables à part
+        animElements: [{key: 'cells', label: 'Les cases', sel: '.cq3-tile > rect, .cq3-tile > path', props: ['hide', 'op', 'color', 'stroke'], colorKey: 'zoneColor', colorLabel: 'Couleur des cases sans événement'},
+            {key: 'cellText', label: 'Les numéros des cases', sel: '.cq3-tile > text', props: ['hide', 'size', 'color', 'weight', 'font', 'op'], origin: 'center'}],
         sample: sampleOf('tilegrid'), afterDraw: tileAfterDraw}); // une grille, pas une carte : pas de cadrage à la souris, mais « ✏️ Ma propre grille… »
 
     /* ═════════ « Graphique » : des points de départ tout prêts pour « Depuis l'app » (heritage-diagram-graphique.js, chargé après) ═════════ */

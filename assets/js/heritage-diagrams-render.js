@@ -83,8 +83,10 @@
         const o = spec.o || {}, fs = 12 * clamp(num(o.scale) || 1, .5, 3), pad = 16;
         const fg = color(o.fg, '#1d1d1f'), bgv = o.bg === 'transparent' ? '' : color(o.bg === 'custom' ? o.bgColor : '#ffffff', '#ffffff');
         let y = pad, head = '';
-        if (o.title) { head += T(o.titleAlign === 'left' ? pad : W / 2, y + fs * .9, o.title, {size: fs * 1.6, weight: 700, anchor: o.titleAlign === 'left' ? 'start' : 'middle'}); y += fs * 2.2; }
-        if (o.subtitle) { head += T(o.titleAlign === 'left' ? pad : W / 2, y + fs * .6, o.subtitle, {size: fs * 1.05, anchor: o.titleAlign === 'left' ? 'start' : 'middle', fill: fg, style: 'italic'}); y += fs * 1.8; }
+        // ✎ le Studio d'animation (o.__ae) : chaque élément dans son groupe (titre, sous-titre, légende, source), pour le régler à part
+        const tag = (cls, s) => (o.__ae && s ? `<g class="${cls}">${s}</g>` : s);
+        if (o.title) { head += tag('dg-title', T(o.titleAlign === 'left' ? pad : W / 2, y + fs * .9, o.title, {size: fs * 1.6, weight: 700, anchor: o.titleAlign === 'left' ? 'start' : 'middle'})); y += fs * 2.2; }
+        if (o.subtitle) { head += tag('dg-subtitle', T(o.titleAlign === 'left' ? pad : W / 2, y + fs * .6, o.subtitle, {size: fs * 1.05, anchor: o.titleAlign === 'left' ? 'start' : 'middle', fill: fg, style: 'italic'})); y += fs * 1.8; }
         if (o.title || o.subtitle) y += fs * .4;
         const legPos = kind.noLegend ? 'none' : (o.legend || kind.legend || 'bottom');
         let body = kind.render(spec, W - pad * 2, fs);
@@ -96,10 +98,10 @@
         let out = `<g transform="translate(${pad} ${r2(y)})">${body.svg}</g>`;
         let bottom = y + body.h;
         if (body.legend?.length && legPos !== 'none') {
-            if (legPos === 'right') { const L = legendSvg(body.legend, W - pad - legW, y + Math.max(0, body.h / 2 - body.legend.length * fs * .85), legW, fs, true); out += L.svg; bottom = Math.max(bottom, y + L.h); }
-            else { const L0 = legendSvg(body.legend, 0, 0, W - pad * 2, fs); const L = legendSvg(body.legend, Math.max(pad, (W - L0.w) / 2), bottom + fs * .8, W - pad * 2, fs); out += L.svg; bottom += fs * .8 + L.h; }
+            if (legPos === 'right') { const L = legendSvg(body.legend, W - pad - legW, y + Math.max(0, body.h / 2 - body.legend.length * fs * .85), legW, fs, true); out += tag('dg-legend', L.svg); bottom = Math.max(bottom, y + L.h); }
+            else { const L0 = legendSvg(body.legend, 0, 0, W - pad * 2, fs); const L = legendSvg(body.legend, Math.max(pad, (W - L0.w) / 2), bottom + fs * .8, W - pad * 2, fs); out += tag('dg-legend', L.svg); bottom += fs * .8 + L.h; }
         }
-        if (o.source) { out += T(pad, bottom + fs * 1.3, o.source, {size: fs * .85, fill: fg, style: 'italic'}); bottom += fs * 2; }
+        if (o.source) { out += tag('dg-src', T(pad, bottom + fs * 1.3, o.source, {size: fs * .85, fill: fg, style: 'italic'})); bottom += fs * 2; }
         const H = Math.ceil(bottom + pad);
         // ⚙️ Personnaliser (heritage-diagram-perso.js) : les axes du dessin (lignes de repère, annotations à une date), puis ce qu'on pose dessus
         const shift = a => a && {...a, x0: a.x0 + pad, y0: a.y0 + y, ...(Array.isArray(a.points) ? {points: a.points.map(([t, x]) => [t, x + pad])} : {})};
