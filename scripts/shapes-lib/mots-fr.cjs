@@ -35,6 +35,7 @@ chair-school=chaise d’école|door-open=porte ouverte|door-closed=porte fermée
 table-picnic=table de pique-nique|picnic-table=table de pique-nique|silverware-fork=fourchette|silverware-spoon=cuillère|silverware-fork-knife=couverts|knife-military=couteau militaire
 coffee-maker=cafetière|coffee-to-go=café à emporter|kettle-steam=bouilloire fumante|pot-steam=marmite fumante|pot-mix=marmite et cuillère|cup-water=verre d’eau|glass-cocktail=cocktail
 glass-mug=chope|glass-wine=verre de vin|glass-flute=flûte|glass-stange=verre à bière|glass-tulip=verre tulipe|bottle-wine=bouteille de vin|bottle-tonic=flacon|bottle-soda=bouteille de soda
+white-balance=balance des blancs|one-up=vie en plus|sign-out=déconnexion|sign-in=connexion|letter-case=casse|lock-open=cadenas ouvert|lock-laminated=cadenas plastifié
 `;
 const MOTS = `
 outline=|off=barré|arrow=flèche|plus=plus|box=carré|variant=variante|minus=moins|remove=retirer|file=fichier|circle=rond|alert=alerte|lock=cadenas|multiple=plusieurs|check=coche|text=texte
@@ -137,7 +138,7 @@ male=homme|hydrogen=hydrogène|ice=glace|cream=crème|identifier=identifiant|ide
 invert=inverser|colors=couleurs|ipod=baladeur|kabaddi=kabaddi|pour=verser|steam=vapeur|kettlebell=kettlebell|chain=chaîne|change=changer|esc=Échap|f1=F1|f10=F10|f11=F11|f12=F12|f2=F2|f3=F3|f4=F4|f5=F5
 f6=F6|f7=F7|f8=F8|f9=F9|kitesurfing=kitesurf|klingon=klingon|knob=bouton rotatif|lambda=lambda|lamps=lampes|pending=en attente|plots=parcelles|landslide=glissement de terrain|laser=laser|launch=lancer
 lava=lave|maple=érable|recessed=encastré|status=état|loading=chargement|enter=entrer|reset=réinitialiser|locker=casier|login=connexion|logout=déconnexion|loupe=loupe|pistol=pistolet|rifle=fusil|magnet=aimant
-margin=marge|cos=cos|sin=sin|tan=tan|medical=médical|cotton=coton|swab=tige|draw=dessiner|metronome=métronome|tick=battement|micro=micro|microsoft=microsoft|xbox=xbox|microwave=micro-ondes|midi=MIDI|mini=mini
+margin=marge|cos=cos|sin=sin|tan=tan|medical=médical|cotton=coton|swab=tige|draw=dessiner|metronome=métronome|tick=coche|caret=chevron|fat=gros|bend=courbé|elbow=équerre|cardinal=cardinal|micro=micro|microsoft=microsoft|xbox=xbox|microwave=micro-ondes|midi=MIDI|mini=mini
 minidisc=minidisque|mirror=miroir|martial=martial|arts=arts|co=CO|co2=CO2|wheel=roue|multicast=multidiffusion|multimedia=multimédia|multiplication=multiplication|eighth=croche|whole=ronde|rest=silence|nas=NAS
 nature=nature|people=personnes|needle=aiguille|nintendo=nintendo|boy=garçon|null=nul|ocr=reconnaissance de texte|offer=offre|outdoor=extérieur|overscan=surbalayage|pac=pac|body=corps|advanced=avancé
 swatch=nuancier|fisheye=fisheye|parachute=parachute|patio=terrasse|pentagon=pentagone|ph=pH|voip=téléphonie internet|piano=piano|pill=pilule|pine=pin|tree=arbre|pinwheel=moulinet|disconnected=déconnecté

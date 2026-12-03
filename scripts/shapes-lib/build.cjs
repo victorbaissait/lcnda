@@ -521,7 +521,7 @@ if (MORE) {
         const toks = name.split('-');
         const c = catOfWords(toks) || (VEHICLES.has(toks[0]) ? 'transport' : null) || (PH_CAT.find(([t]) => ic.categories.includes(t)) || [])[1] || 'objects';
         const enTags = ic.tags.filter(t => !/^\*/.test(t)).flatMap(t => t.split(/[\s-]+/));
-        const base = fr[name]?.n || frName(name);
+        const base = fr[name]?.n || arrowName(name) || frName(name);
         const tags = tagsOf(frWords(enTags), enTags, toks);
         for (const [w, file, suf] of [['regular', `${name}.svg`, ' (trait fin)'], ['fill', `${name}-fill.svg`, ' (plein)']]) {
             const k = 'ph_' + name.replace(/-/g, '_') + (w === 'fill' ? '_fill' : '');
