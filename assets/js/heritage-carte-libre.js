@@ -436,7 +436,7 @@
             let out = '';
             const ttl = g => `<title>${esc(tipOf(g))}</title>`;
             if (mode === 'points') { groups.forEach(g => { let k = 0; g.features.forEach(f => { const n = Number(f.properties?.n) || 1; for (let j = 0; j < n; j++, k++) { const a = k * 2.399, d = k ? ps * .9 * Math.sqrt(k) : 0; out += `<g>${ttl(g)}${shapeAt(g.x + Math.cos(a) * d, g.y + Math.sin(a) * d, ps * .6, sh, `fill="${esc(col)}" stroke="${esc(th.bg)}" stroke-width=".6"`)}</g>`; } }); });
-                legend.push({kind: 'shape', shape: sh, color: col, r: ps * .6, label: T('= 1 événement')}); }
+                legend.push({kind: 'shape', shape: sh, color: col, r: ps * .6, label: T('1 point = 1 événement')}); }
             else if (mode === 'prop') { groups.sort((a, b) => b.n - a.n).forEach(g => { out += `<g>${ttl(g)}${shapeAt(g.x, g.y, ps * .5 + Math.sqrt(g.n) * 3, sh, `fill="${esc(col)}" fill-opacity=".72" stroke="${esc(th.bg)}" stroke-width="1"`)}</g>`; });
                 const mx = Math.max(1, ...groups.map(g => g.n)), ref = [1, mx > 4 ? Math.round(mx / 2) : 0, mx > 1 ? mx : 0].filter((v, i, a) => v && a.indexOf(v) === i);
                 ref.forEach(n => legend.push({kind: 'shape', shape: sh, color: col, op: .72, r: ps * .5 + Math.sqrt(n) * 3, label: T('{n} événement(s)', {n})})); }
@@ -720,6 +720,8 @@
                         <div class="cl-row cl-wrap"><span class="cl-k">${esc(T('Sortes'))}</span>${Object.entries(CATS).map(([c, [l]]) => `<label class="cl-chk"><input type="checkbox" data-cl-cat="${c}"${!cats.length || cats.includes(c) ? ' checked' : ''}> ${esc(T(l))}</label>`).join('')}</div>
                         <div class="cl-row"><span class="cl-k">${esc(T('Période'))}</span><input type="number" inputmode="numeric" data-cl-k="params.yearFrom" data-num="1" value="${esc(p.yearFrom || '')}" placeholder="${esc(T('de'))}" class="cl-year" aria-label="${esc(T('Depuis l’année'))}"><span>–</span><input type="number" inputmode="numeric" data-cl-k="params.yearTo" data-num="1" value="${esc(p.yearTo || '')}" placeholder="${esc(T('à'))}" class="cl-year" aria-label="${esc(T('Jusqu’à l’année'))}"></div>
                         ${p.persons?.length ? `<p class="cl-mini">${esc(T('Seulement les {n} personnes de la carte d’où elle vient.', {n: p.persons.length}))} <button type="button" class="cl-link" data-cl-cmd="nopersons">${esc(T('Tout le monde'))}</button></p>` : ''}
+                        <div class="cl-row">${check('params.atAddress', 'Placer à l’adresse quand elle est connue', !!p.atAddress)}</div>
+                        ${p.atAddress ? `<div class="cl-row"><span class="cl-k">${esc(T('Rue seule'))}</span><select data-cl-k="params.unknown">${[['mid', 'Point au milieu de la rue, avec « ≈ »'], ['street', 'Point sur la commune'], ['none', 'Point sur la commune, sans rien dire']].map(([v, l]) => opt(v, l, p.unknown || 'mid')).join('')}</select></div>` : ''}
                         <p class="cl-mini">${esc(T('Le point se pose sur le lieu de l’événement (ou son adresse quand elle est connue).'))}</p>`;
                     if (!branchesMem) loadBranches().then(() => { if (el.isConnected && sel === L.id) drawPanel(); });
                 }
@@ -750,6 +752,7 @@
             h += sec('texte', 'Texte', tb);
             // fond
             if (sel === '_fond' || !L || ['source', 'image'].includes(L?.type)) h += sec('fond', 'Fond de la carte', `<div class="cl-row">${seg('theme.fond', [['uni', 'Uni'], ['papier', 'Papier'], ['quadrille', 'Quadrillé'], ['image', 'Image…']], th.fond)}</div>${colorIn('theme.bg', th.bg, 'Couleur')}
+                ${sources.vieux_plan ? `<div class="cl-row"><button type="button" class="cl-tb" data-cl-cmd="oldmap" aria-haspopup="menu">🗺 ${esc(T('Vieille carte en fond'))} ▾</button></div>` : ''}
                 ${th.fond === 'image' ? `<div class="cl-row"><button type="button" class="cl-tb" data-cl-cmd="fondimg">🖼 ${esc(T(th.fondImage ? 'Changer l’image' : 'Choisir une image'))}</button></div>${range('theme.fondOpacity', 'Opacité', num(th.fondOpacity, 60), 5, 100, 5, ' %')}` : ''}`);
             // couleurs
             const targets = [['acc', 'Principale (points, chaleur)'], ['labelColor', 'Noms de l’eau'], ['ink', 'Traits et textes'], ['water', 'Eau'], ['park', 'Parcs et bois'], ['land', 'Intérieur des zones'], ['bg', 'Fond'], ...(L && !['text', 'image'].includes(L.type) ? [['layer', 'Ce calque seulement']] : [])];
@@ -848,6 +851,17 @@
             ];
             if (UI().menuAt) UI().menuAt(anchor, items); else items.find(x => x && x.run)?.run();
         }
+        /** une vieille carte de l'app en fond (état-major, Cassini, IGN 1950, OpenHistoricalMap…) : un calque qui suit le cadre, tout en dessous */
+        function oldMapMenu(anchor) {
+            const def = sources.vieux_plan; if (!def) return;
+            const ch = def.choices || {}, list = Object.keys(ch).length ? Object.entries(ch).map(([k, m]) => [k, m.label]) : (def.options?.bg?.choices || []);
+            const items = list.map(([k, l]) => ({icon: '🗺', label: T(l), help: ch[k]?.attribution || '', run: () => {
+                const L = newLayer('source', {name: T(l), source: 'vieux_plan', params: {bg: k}, opacity: .75, locked: true, style: {role: 'none', strokeWidth: 0, legend: false}});
+                mutate(s2 => { s2.layers.unshift(L); }, '', {panel: false}); sel = L.id; drawAll();
+                loadLayer(L, spec).catch(() => {}).finally(() => { if (el.isConnected) { drawMap(); drawLayers(); drawPanel(); } });
+                A().toast?.(T('Vieille carte posée en fond : baisse son opacité pour mieux voir le reste')); }}));
+            if (UI().menuAt) UI().menuAt(anchor, items); else items[0]?.run();
+        }
         async function chooseImage() {
             const P = root.LCNDA_PICKER; if (!P?.openMediaPicker) { A().toast?.(T('La fenêtre des images n’est pas encore prête.'), 'error'); return null; }
             const r = await P.openMediaPicker({types: ['image'], allowImport: true, title: T('Choisir une image')}); return r ? `media/${r.filename}` : null;
@@ -863,6 +877,7 @@
             if (c === 'addtext') { const L = newLayer('text', {style: {text: T('Texte libre'), x: W0() / 2, y: H0() / 3, size: 20}}); addLayer(L, {msg: T('Texte ajouté : double-clic pour l’écrire, glisse pour le placer')}); return; }
             if (c === 'addnote') { const c0 = project(spec.view.bbox, W0(), H0(), spec.view.projection).inv(W0() * .55, H0() * .5); addLayer(newLayer('annotation', {style: {text: T('Ici, la mairie'), x: W0() * .62, y: H0() * .18, tgt: c0, bend: 30, size: 12}}), {msg: T('Annotation avec flèche courbée ajoutée : glisse le texte, ou le rond bleu de la flèche')}); return; }
             if (c === 'addlayer') return addMenu(btn);
+            if (c === 'oldmap') return oldMapMenu(btn);
             if (c === 'resetpos') return mutate(s => { ['legend', 'scale', 'north', 'title'].forEach(k => { delete s.deco[k].x; delete s.deco[k].y; }); });
             if (c === 'zin' || c === 'zout') return zoomAt(W0() / 2, H0() / 2, c === 'zin' ? .7 : 1 / .7);
             if (c === 'fit') return fitPoints();
