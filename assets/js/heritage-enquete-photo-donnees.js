@@ -119,11 +119,13 @@
             if ((a != null || b != null) && r.from == null && r.to == null) continue;
             list.push(r);
         }
-        const shown = sortUseful(list, ctx.period).slice(0, GRID_MAX), w = canWrite(ctx.api);
+        const vo = ext.enquetePhotoVoir?.grid?.(grid, list, {fam, data, total: all.length, api: ctx.api, redraw: () => drawGrid(grid, ctx)}); // 👁 Ce que je vois (heritage-enquete-photo-voir.js)
+        const kept = vo ? vo.list : list, shown = (vo?.sorted ? kept : sortUseful(kept, ctx.period)).slice(0, GRID_MAX), w = canWrite(ctx.api);
         grid._rows = shown;
         grid.querySelector('[data-epd-thumbs]').innerHTML = shown.length ? shown.map((r, i) => thumbHtml(r, w, i)).join('') : `<p class="muted"><small>${esc(T('Rien ne correspond : change la recherche ou les années.'))}</small></p>`;
+        ext.enquetePhotoVoir?.afterGrid?.(grid, shown);
         const famo = famOf(fam), open = `data-epd-open="${esc(fam)}" data-epd-pack="${pack === '*' || pack === 'shipped' ? '' : esc(pack)}" data-epd-q="${esc(grid.querySelector('[data-epd-gq]').value.trim())}"`;
-        grid.querySelector('[data-epd-gfoot]').innerHTML = `<small class="muted">${esc(T('{a} sur {n} images', {a: nf(shown.length), n: nf(list.length)}))}</small> <button type="button" class="link-button" ${open} data-epd-all>${esc(T('Voir les {n} images', {n: nf(list.length)}))} ${esc(famo?.icon || '')} →</button>`;
+        grid.querySelector('[data-epd-gfoot]').innerHTML = `<small class="muted">${esc(T('{a} sur {n} images', {a: nf(shown.length), n: nf(kept.length)}))}</small> <button type="button" class="link-button" ${open} data-epd-all>${esc(T('Voir les {n} images', {n: nf(kept.length)}))} ${esc(famo?.icon || '')} →</button>`;
     }
     let io = null;
     function activateGrids(box, ctx) {

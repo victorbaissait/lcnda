@@ -280,7 +280,7 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
         await p.waitForSelector(CH, { timeout: 15000 });
         out.ch2 = await readChoice();
         await p.click(`${CH} button[type=submit]`);
-        await p.waitForFunction(() => window.LCNDA_APP.api('gp_status').then(s => s.packs['tv-vehicles_other']?.taille === 'petit'), null, { timeout: 30000, polling: 300 }).catch(() => {});
+        await p.evaluate(async () => { for (let i = 0; i < 100; i++) { if ((await window.LCNDA_APP.api('gp_status')).packs['tv-vehicles_other']?.taille === 'petit') return; await new Promise(r => setTimeout(r, 300)); } });
         out.small = await p.evaluate(async () => ({...(await window.LCNDA_APP.api("gp_status")).packs["tv-vehicles_other"], toasts: [...document.querySelectorAll(".toast, [class*=toast]")].map(t => t.textContent).join(" | ")}));
         out.smallFile = fs.readFileSync(path.join(dir, 'grands-packs/tv-vehicles_other.json.gz')).length;
         out.badSize = await p.evaluate(() => window.LCNDA_APP.api('gp_dl_start', {}, { method: 'POST', body: { id: 'tv-vehicles_other', taille: 'enorme' } }).then(r => JSON.stringify(r), e => 'refusé : ' + e.message));

@@ -91,6 +91,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/atelier-pages-noms.css?v=1">
     <link rel="stylesheet" href="assets/css/enquete-photo.css?v=8">
     <link rel="stylesheet" href="assets/css/enquete-photo-galeries.css?v=10">
+    <link rel="stylesheet" href="assets/css/enquete-photo-voir.css?v=1">
     <link rel="stylesheet" href="assets/css/albums.css?v=3">
     <link rel="stylesheet" href="assets/css/import-dossier.css?v=2">
     <link rel="stylesheet" href="assets/css/photomaps.css?v=9">
@@ -1848,14 +1849,15 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-enquete-photo-core.js?v=4" defer></script>
 <script src="assets/js/heritage-enquete-photo-guides-data.js?v=2" defer></script>
 <script src="assets/js/heritage-enquete-photo-guides.js?v=1" defer></script>
-<script src="assets/js/heritage-enquete-photo-galeries.js?v=12" defer></script><!-- 🖼 galeries d'images des guides (drapeaux livrés, le reste en packs tv-* à la demande) -->
+<script src="assets/js/heritage-enquete-photo-galeries.js?v=13" defer></script><!-- 🖼 galeries d'images des guides (drapeaux livrés, le reste en packs tv-* à la demande) -->
+<script src="assets/js/heritage-enquete-photo-voir.js?v=1" defer></script><!-- 👁 Ce que je vois : couleurs, détails, ressemblance avec un morceau entouré (galeries et grilles des guides) -->
 <script src="assets/js/heritage-enquete-photo.js?v=6" defer></script>
 <script src="assets/js/heritage-enquete-photo-aides.js?v=4" defer></script>
 <script src="assets/js/heritage-enquete-photo-plus.js?v=1" defer></script>
 <script src="assets/js/heritage-enquete-photo-suite.js?v=2" defer></script>
 <script src="assets/js/heritage-enquete-photo-classement.js?v=2" defer></script>
 <script src="assets/js/app-listes-galeries.js?v=7" defer></script><!-- 🚩 Drapeaux et les autres galeries, 📚 repères, 📜 mots anciens et latin, 👔 tenues : en listes de données (Listes et 📊 Données) -->
-<script src="assets/js/heritage-enquete-photo-donnees.js?v=5" defer></script><!-- 🔎 Enquête photo : les galeries, guides et listes de données téléchargés branchés sur l'enquête (🖼 Mes images téléchargées, 🔍 Chercher dans mes données) -->
+<script src="assets/js/heritage-enquete-photo-donnees.js?v=6" defer></script><!-- 🔎 Enquête photo : les galeries, guides et listes de données téléchargés branchés sur l'enquête (🖼 Mes images téléchargées, 🔍 Chercher dans mes données) -->
 <script>
 (function () {
     var toggle = document.getElementById('lightbox-tag-toggle');

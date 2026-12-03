@@ -85,6 +85,7 @@ echo json_encode($I);`], {cwd: root, encoding: 'utf8', env});
     });
     try {
         const p = await ctx.newPage();
+        await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
         p.on('pageerror', e => errs.push(e.message));
         p.on('dialog', d => d.dismiss().catch(() => {}));
         await p.goto(`${base}#personnes`); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_I18N, null, {timeout: 30000});
