@@ -566,7 +566,7 @@ html.lc-grip-held .toast-region, html.lc-grip-held .toast-region * { pointer-eve
 :root[data-theme="dark"] .ui-actmenu-i:hover{background:#30343a}
 :root[data-theme="dark"] .ui-actmenu-t{background:#1f2226;border-color:#3a3f46}
 /* 💾 Réglages enregistrés (proposition C) : un cadre repliable ; ouvert, une liste « Appliquer · ⋯ » ; en bas, créer ou importer */
-.ui-presets{border:1px solid #d9dde3;margin:6px 0 14px;background:#fff}
+.ui-presets{border:var(--line);margin:6px 0 14px;background:var(--white,#fff)}
 .ui-presets-head{display:flex;justify-content:space-between;align-items:center;width:100%;padding:10px 12px;border:0;background:#fafbfc;font:inherit;font-weight:700;cursor:pointer;color:inherit;text-align:left;border-radius:0;box-shadow:none}
 .ui-presets-head:hover{background:#f3f6ff}
 .ui-presets-n,.ui-presets-car{color:#6b7280;font-weight:400;font-size:13px}

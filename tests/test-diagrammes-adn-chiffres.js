@@ -249,6 +249,25 @@ echo 'ok';`;
                 await p.waitForTimeout(200); assert.equal(await p.$('dialog.dac-people'), null);
                 await closeAll();
             });
+            await t(`la liste des personnes s’ouvre sans erreur, même appelée sans liste ou avec un seul numéro (${label})`, async () => {
+                await closeAll();
+                const cons = []; const onCons = m => { if (m.type() === 'error') cons.push(m.text()); }; p.on('console', onCons);
+                try {
+                    const ids = Array.from({ length: 60 }, (_, i) => i + 1);
+                    for (const [arg, liste] of [[ids, true], [ids.join(','), true], [undefined, false], [ids[0], null]]) {
+                        await p.evaluate(a => { window.LCNDA_EXT.diagramAdnChiffres.openPeople(a, 'Essai'); }, arg);
+                        await p.waitForSelector('dialog.dac-people[open] [data-list]');
+                        await p.waitForFunction(() => !document.querySelector('dialog.dac-people[open] [data-list] .ui-spinner, dialog.dac-people[open] [data-list] [class*="spinner"]'), null, { timeout: 8000 });
+                        const html = await p.$eval('dialog.dac-people[open] [data-list]', e => e.innerHTML);
+                        assert.doesNotMatch(html, /⛔|Cannot read|is not a function|undefined/, String(arg));
+                        if (liste === true) assert.ok(await p.$('dialog.dac-people[open] .dac-person'), 'la liste montre des personnes');
+                        if (liste === false) assert.equal(await p.$('dialog.dac-people[open] .dac-person'), null);
+                        await p.click('dialog.dac-people[open] [data-x]');
+                        await p.waitForFunction(() => !document.querySelector('dialog.dac-people'));
+                    }
+                } finally { p.off('console', onCons); }
+                assert.deepEqual(cons.filter(x => !/favicon|Failed to load resource/.test(x)), []);
+            });
             await ctx.close();
         }
         await t('aucune erreur JavaScript', async () => assert.deepEqual(errors, []));

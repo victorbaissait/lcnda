@@ -18,15 +18,58 @@
  * Le test échoue pour tout cas nouveau hors de la liste blanche (ci-dessous, chaque entrée avec sa raison).
  *   node tests/test-noms-en-double.js
  *   DUP_FAST=1      moins de clics (pour essayer vite) ; DUP_REPORT=<fichier> : tout le détail en JSON
- * Familles fictives MAZAUD, LACOMBE, DURAND (la base de test-rien-de-colle.js). */
+ * Base : tests/tresors-seed.php (la fiche ouverte est la personne de départ, ID.jean). */
 'use strict';
 const fs = require('fs');
-const {start, settle} = require('./test-rien-de-colle.js');
+const os = require('os');
+const net = require('net');
+const path = require('path');
+const {spawn, spawnSync} = require('child_process');
+const {settle} = require('./test-rien-de-colle.js');
+const {findPhp, devBundledPhp, phpRuntimeArgs} = require('../electron/php-server');
+const root = path.join(__dirname, '..');
+
+/* la base d'essai (tests/tresors-seed.php : quatre générations, lieux, dates, portraits) et le serveur PHP ; un serveur arrêté
+ * de l'extérieur (d'autres essais tournent en même temps) est relancé, sur un autre port s'il le faut */
+async function startServer() {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-doublons-')); fs.mkdirSync(path.join(tmp, 'media'));
+    const php = findPhp([devBundledPhp()]) || 'php';
+    const env = {...process.env, GENEALOGY_DATA_DIR: tmp, GENEALOGY_MEDIA_DIR: path.join(tmp, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4'};
+    const r = spawnSync(php, [...phpRuntimeArgs(php), path.join(__dirname, 'tresors-seed.php')], {cwd: root, encoding: 'utf8', env});
+    if (r.status !== 0 || !/ok$/.test(r.stdout)) throw new Error(r.stderr || r.stdout);
+    const q = spawnSync(php, [...phpRuntimeArgs(php), '-r', "require 'lib/paths.php'; require 'lib/bootstrap.php'; echo (int) db()->query(\"SELECT id FROM persons ORDER BY is_start DESC, id LIMIT 1\")->fetchColumn();"], {cwd: root, encoding: 'utf8', env});
+    const ID = {jean: +q.stdout.trim().split('\n').pop()}; if (!ID.jean) throw new Error('aucune fiche de départ : ' + q.stderr + q.stdout);
+    const freePort = () => new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const pp = s.address().port; s.close(() => res(pp)); }); });
+    const S = {ID, base: '', proc: null, stopped: false};
+    const up = async () => { for (let i = 0; i < 150; i++) { try { await fetch(S.base + 'api.php?action=kiosk_state'); return true; } catch (_) { await new Promise(r => setTimeout(r, 100)); } } return false; };
+    const serve = async newPort => {
+        try { S.proc?.kill(); } catch (_) {}
+        if (newPort || !S.base) S.base = `http://127.0.0.1:${await freePort()}/`;
+        const port = new URL(S.base).port;
+        S.proc = spawn(php, [...phpRuntimeArgs(php), '-S', `127.0.0.1:${port}`, '-t', root, path.join(root, 'router.php')], {cwd: root, env, stdio: 'ignore'});
+        return up();
+    };
+    let reviving = null;
+    S.revive = async (force = false) => {
+        if (S.stopped) return; if (reviving) return reviving;
+        if (!force) { try { await fetch(S.base + 'api.php?action=kiosk_state'); return; } catch (_) {} }
+        reviving = (async () => { if (!(await serve(false))) await serve(true); })().finally(() => { reviving = null; });
+        return reviving;
+    };
+    S.stop = async () => { S.stopped = true; try { S.proc?.kill(); } catch (_) {} fs.rmSync(tmp, {recursive: true, force: true}); };
+    if (!(await serve(true))) throw new Error('le serveur PHP ne démarre pas');
+    return S;
+}
 
 /* ═════════ La liste blanche : sans danger, vérifié à la main ═════════
  * clé : le sélecteur et le fichier qui appelle querySelector (la ligne bouge, le fichier non) ; pour un identifiant en double :
  * 'id:<identifiant>'. */
 const SAFE = {
+    // la ligne d'un bouton de barre d'outils : on cherche « un titre, n'importe lequel » sous le bouton (<button title> ou <summary title>) pour le nommer
+    '[title]|assets/js/heritage-studio.js': 'n’importe quel élément titré convient : c’est le texte d’aide du bouton qu’on veut',
+    // « Tout ce qui le concerne » : le <h2 data-ts-title> de l'en-tête vient avant le <div data-ts-title> du corps (où le titre est rangé) ;
+    // querySelector prend toujours le <h2>, le bon
+    '[data-ts-title]|assets/js/heritage-tout-sur.js': 'le <h2> de l’en-tête est toujours le premier : c’est lui qu’on remplit',
 };
 
 /* ═════════ Dans la page, avant tout le reste ═════════ */
@@ -73,7 +116,7 @@ const INIT = () => {
     const FAST = !!process.env.DUP_FAST, PH = process.env.DUP_PHASES || 'ecrans,fonctions,diagrammes', CTXRX = process.env.DUP_CTX ? new RegExp(process.env.DUP_CTX) : null, WORKERS = +process.env.DUP_WORKERS || 4;
     let fails = 0;
     const t = (name, ok, detail = '') => { if (ok) console.log('✓ ' + name); else { fails++; console.log('✗ ' + name + (detail ? '\n  ' + detail.split('\n').join('\n  ') : '')); } };
-    const S = await start(); const {base, ID} = S; const owned = new Set();
+    const S = await startServer(); const {ID} = S; const owned = new Set();
     const closedErr = e => /has been closed|Target closed|browser has disconnected|ERR_CONNECTION_REFUSED|ECONNREFUSED|Failed to fetch|crashed|Execution context was destroyed|navigat|Timeout \d+ms exceeded/i.test(String(e && e.message || e));
 
     /* ── ce qui est trouvé (toutes pages confondues) ── */
@@ -97,19 +140,19 @@ const INIT = () => {
                 const ctx = await w.b.newContext({viewport: {width, height: 900}});
                 await ctx.addInitScript(INIT);
                 await ctx.addInitScript(`(() => { if (window.__glueTrack) return; window.__glueTrack = 1; window.__glueFetches = 0; const f = window.fetch; window.fetch = function (...a) { window.__glueFetches++; return f.apply(this, a).finally(() => { window.__glueFetches--; }); }; })();`);
-                await ctx.route(u => !u.toString().startsWith(base), rt => rt.abort());
+                await ctx.route(u => !u.toString().startsWith(S.base), rt => rt.abort());
                 const p = await ctx.newPage(); p.setDefaultTimeout(20000);
                 p.on('crash', () => { if (process.env.DUP_VERBOSE) console.log(`  (la page a planté : ${p.__ctx || 'au chargement'})`); });
                 p.on('dialog', d => d.dismiss().catch(() => {})); p.on('download', d => d.cancel().catch(() => {}));
                 ctx.on('page', pp => { if (pp !== p) pp.close().catch(() => {}); });
-                await p.goto(base + '#dashboard', {timeout: 180000}); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP.defaultMaintenanceTabs, null, {timeout: 180000});
+                await p.goto(S.base + '#dashboard', {timeout: 180000}); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP.defaultMaintenanceTabs, null, {timeout: 180000});
                 await settle(p, 6000);
                 // les identifiants déjà en double au chargement : pas comptés (seulement les nouveaux)
                 p.baseIds = new Set(await p.evaluate(() => window.__dupIds()));
                 await harvest(p);
                 return p;
             } catch (e) {
-                if (process.env.DUP_VERBOSE) console.log(`  (page non prête, essai ${k + 1} : ${String(e && e.message || e).split('\n')[0].slice(0, 140)} ; serveur : ${await fetch(base + 'api.php?action=kiosk_state').then(r => r.status, x => x.message)} ; navigateur : ${w.b?.isConnected()})`);
+                if (process.env.DUP_VERBOSE) console.log(`  (page non prête, essai ${k + 1} : ${String(e && e.message || e).split('\n')[0].slice(0, 140)} ; serveur : ${await fetch(S.base + 'api.php?action=kiosk_state').then(r => r.status, x => x.message)} ; navigateur : ${w.b?.isConnected()})`);
                 if (k >= 20) throw e; await new Promise(r => setTimeout(r, 1000 + 300 * k));
                 // le navigateur fermé (par un autre essai lancé en parallèle) ou qui ne répond plus : on en relance un
                 if (!w.b.isConnected() || k % 2 === 1) { await w.b.close().catch(() => {}); w.b = await launch(); owned.add(w.b); }
@@ -225,7 +268,7 @@ const INIT = () => {
         console.log(`  (onglets : ${meta.mods.length}, Réglages : ${meta.tabs.length}, listes : ${meta.lists.length}, trésors : ${meta.tresors.length}, sortes de diagrammes : ${meta.kinds.length})`);
 
         /* ═══ 1. les écrans : chaque contexte, ses entrées de la colonne de gauche, ses onglets, ses boutons qui ouvrent ═══ */
-        const ctxs = [{t: 'fiche', label: 'fiche de Jean MAZAUD'}, ...meta.mods.map(m => ({t: 'module', m, label: 'onglet ' + m})), ...meta.tabs.map(m => ({t: 'reglages', m, label: 'Réglages → ' + m})),
+        const ctxs = [{t: 'fiche', label: 'fiche de la personne de départ'}, ...meta.mods.map(m => ({t: 'module', m, label: 'onglet ' + m})), ...meta.tabs.map(m => ({t: 'reglages', m, label: 'Réglages → ' + m})),
             ...meta.lists.map(m => ({t: 'liste', m, label: 'Listes → ' + m})), ...meta.tresors.map(m => ({t: 'tresor', m, label: 'Trésors → ' + m}))];
         const clickedTxt = new Map();
         await pool(!PH.includes('ecrans') ? [] : CTXRX ? ctxs.filter(c => CTXRX.test(c.label)) : ctxs, async (p, c) => {

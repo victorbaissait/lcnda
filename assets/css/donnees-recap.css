@@ -18,14 +18,14 @@
 .dr-ask .button { box-shadow: none; }
 .dr-ex { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 10px 0 0; }
 .dr-klab { font: 700 11px system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #6d6d6d); margin-right: 2px; }
-.dr-k { display: inline-flex; align-items: center; gap: 5px; border: 1.5px solid var(--line-color, #c9ced8); padding: 4px 10px; font-size: 12.5px; background: var(--card-bg, #fff); color: var(--blue, #0066cc); border-radius: 999px; cursor: pointer; max-width: 100%; text-align: left; }
+.dr-k { display: inline-flex; align-items: center; gap: 5px; border: 1.5px solid var(--ink); padding: 4px 10px; font-size: 12.5px; background: var(--card-bg, #fff); color: var(--blue, #0066cc); cursor: pointer; max-width: 100%; text-align: left; }
 .dr-k:hover, .dr-k:focus-visible { border-color: var(--blue-bright, #055dff); }
 .dr-k.is-more { color: var(--muted, #6d6d6d); }
 .dr-body { margin: 18px 0 0; min-width: 0; }
 
 /* 📊 le récap */
 .dr-rc { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; }
-.dr-box { border: 1.5px solid var(--line-color, #c9ced8); background: var(--card-bg, #fff); padding: 12px 14px; min-width: 0; }
+.dr-box { border: var(--line); background: var(--card-bg, #fff); padding: 12px 14px; min-width: 0; }
 .dr-box > h3 { margin: 0 0 6px; font: 800 11px system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted, #6d6d6d); }
 .dr-note { font-size: 12px; color: var(--muted, #6d6d6d); margin: 8px 0 0; }
 .dr-hl { list-style: none; margin: 0; padding: 0; }

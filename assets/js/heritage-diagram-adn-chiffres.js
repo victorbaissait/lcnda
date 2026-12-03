@@ -597,6 +597,8 @@
     const ava = p => { const old = `<span class="dac-ini" style="background:${GCOL[p.gender] || '#9aa3ad'}">${esc(initials(p.name))}</span>`; // K7 : le portrait commun si réglé
         try { return window.LCNDA_UI?.avatarOr ? window.LCNDA_UI.avatarOr(p, 34, old) : old; } catch (_) { return old; } };
     async function openPeople(ids, title) {
+        // une liste, un seul numéro ou « 7,8 » : avant, sans liste (ou avec un seul numéro) la fenêtre affichait « Cannot read properties of undefined »
+        ids = (Array.isArray(ids) ? ids : ids == null ? [] : String(ids).split(',')).map(Number).filter(n => Number.isInteger(n) && n > 0).slice(0, 300);
         const dlg = document.createElement('dialog'); dlg.className = 'modal small-modal dac-people';
         dlg.innerHTML = `<div class="modal-head"><div><span class="eyebrow">📊 DIAGRAMME</span><h2>${esc(title || i18n('Les personnes'))}</h2></div><button type="button" class="icon-button" data-x aria-label="Fermer">×</button></div>
             <div class="dac-people-list" data-list>${window.LCNDA_UI.spinner('Chargement des personnes…')}</div><div class="modal-actions"><span class="spacer"></span><button type="button" class="button secondary" data-x>Fermer</button></div>`;
@@ -605,7 +607,7 @@
         dlg.addEventListener('click', e => { if (e.target.closest('[data-x]')) return dlg.close(); const b = e.target.closest('[data-open]'); if (b) { dlg.close(); document.querySelectorAll('dialog[open]').forEach(d => { try { d.close(); } catch (_) {} }); A()?.openPersonById?.(Number(b.dataset.open)); } });
         dlg.showModal();
         try {
-            const r = await api('diagram_people', {ids: ids.join(',')}), list = r.people || [];
+            const r = ids.length ? await api('diagram_people', {ids: ids.join(',')}) : {people: []}, list = r.people || [];
             dlg.querySelector('[data-list]').innerHTML = list.length ? `<p class="muted">${esc(plural(list.length, 'personne'))}${ids.length >= 300 ? ' ' + esc(i18n('(les 300 premières)')) : ''} — ${esc(i18n('clic : la fiche.'))}</p><ul>${list.map(p => `<li><button type="button" class="dac-person" data-open="${Number(p.id)}">${ava(p)}<span class="dac-pname">${esc(p.name || '?')}</span><span class="dac-years">${esc([yearOf(p.birth) && '° ' + yearOf(p.birth), yearOf(p.death) && '† ' + yearOf(p.death)].filter(Boolean).join(' · '))}</span><span class="dac-go" aria-hidden="true">↗</span></button></li>`).join('')}</ul>`
                 : (A()?.emptyState ? A().emptyState({icon: '👥', text: 'Ces personnes ne sont plus dans la base.'}) : '<p class="muted">Ces personnes ne sont plus dans la base.</p>');
         } catch (e) { dlg.querySelector('[data-list]').innerHTML = `<p class="ui-msg is-error">⛔ ${esc(e.message || e)}</p>`; }
