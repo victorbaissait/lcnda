@@ -257,7 +257,7 @@ const SCOPE_FR = {here: 'Seulement ici', type: 'Ce bloc partout', page: 'Toute l
         if (all.none.length) console.log(`  avec « Cadres… » mais sans cadre visible : ${all.none.length} (${all.none.slice(0, 12).join(', ')}${all.none.length > 12 ? '…' : ''})`);
         if (all.failed.length) console.log(`  pas pu ouvrir : ${all.failed.join(' ; ')}`);
         assert.deepStrictEqual(bad.slice(0, 40), [], `${bad.length} cadres ne suivent pas la règle`);
-        assert.ok(all.pages >= (LIM ? 1 : SLOW ? 300 : 80), `${all.pages} pages seulement`);
+        assert.ok(all.pages >= (LIM || process.env.APPLIQUES_PAGES ? 1 : SLOW ? 300 : 80), `${all.pages} pages seulement`);
     });
     const mine = errs.filter(m => /cadres/.test(m));
     await t('aucune erreur JavaScript des cadres', () => { assert.deepStrictEqual(mine, []); });

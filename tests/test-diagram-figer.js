@@ -26,9 +26,9 @@ const appRoot = path.resolve(__dirname, '..');
 const SHOTS = process.env.SHOTS || '';
 let failed = 0, passed = 0;
 // le navigateur fermé de l'extérieur (un autre essai qui tourne en même temps) : relancé, et l'essai refait une fois
-let reboot = null;
+let reboot = null, alive = async () => true;
 const t = async (name, fn) => { for (let k = 0; ; k++) { try { await fn(); passed++; console.log('✓', name); return; } catch (e) {
-    if (k < 3 && reboot && /has been closed|Target closed|browser has disconnected/i.test(String(e && e.message))) { console.log('… navigateur fermé de l’extérieur : relancé'); for (let r = 0; r < 4; r++) { try { await reboot(); break; } catch (e2) { if (r === 3) throw e2; } } continue; }
+    if (k < 3 && reboot && (/has been closed|Target closed|browser has disconnected/i.test(String(e && e.message)) || !await alive() || !fs.existsSync(path.join(dir, 'genealogy.sqlite')))) { console.log('… navigateur ou serveur arrêté de l’extérieur : relancé'); for (let r = 0; r < 4; r++) { try { await reboot(); break; } catch (e2) { if (r === 3) throw e2; } } continue; }
     failed++; console.error('✗', name, '\n ', e && e.stack || e); return; } } };
 let chromium = null;
 for (const p of ['playwright', '/opt/node-tools/node_modules/playwright', '/opt/node22/lib/node_modules/playwright']) { try { ({ chromium } = require(p)); break; } catch (_) { chromium = null; } }
@@ -51,9 +51,9 @@ const DIAGRAMS = [
 (async () => {
     if (!phpPath) { console.log('— PHP absent : essai sauté'); process.exit(0); }
     if (!chromium) { console.log('— Playwright absent : essai sauté'); process.exit(0); }
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-figer-')), dir = path.join(tmp, 'data'); fs.mkdirSync(path.join(dir, 'media'), { recursive: true });
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'figer-essai-')), dir = path.join(tmp, 'data');
     const env = { ...process.env, GENEALOGY_DATA_DIR: dir, GENEALOGY_MEDIA_DIR: path.join(dir, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4' };
-    const seed = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', String.raw`
+    const seedBase = () => { fs.mkdirSync(path.join(dir, 'media'), { recursive: true }); return spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', String.raw`
 require 'lib/paths.php';
 $p = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p = null;
 require 'lib/bootstrap.php'; $pdo = db();
@@ -65,13 +65,17 @@ $ins->execute([1, 'Jean', 'MAZAUD', 'male', 'deceased', 1, 0]); $ev->execute(['p
 $ins->execute([2, 'Marie', 'LACOMBE', 'female', 'deceased', 0, 0]); $ev->execute(['person', 2, $t('BIRT'), '1790', 1790, 2]);
 $ins->execute([3, 'Paul', 'DURAND', 'male', 'deceased', 0, 0]); $ev->execute(['person', 3, $t('BIRT'), '1809', 1809, 3]); $ev->execute(['person', 3, $t('DEAT'), '1898', 1898, 3]);
 $ins->execute([4, 'Louise', 'VALOMBRE', 'female', 'deceased', 0, 0]); $ev->execute(['person', 4, $t('BIRT'), '1850', 1850, 4]);
-echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
+echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env }); };
+    const seed = seedBase();
     if (seed.status !== 0 || !String(seed.stdout).includes('ok')) { console.error(seed.stderr || seed.stdout); process.exit(1); }
     const freePort = () => new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const q = s.address().port; s.close(() => res(q)); }); });
     const port = Number(process.env.FIGER_PORT) || await freePort(), base = `http://127.0.0.1:${port}/`;
     let proc = null, browser = null;
     const up = async () => { try { await fetch(base + 'api.php?action=kiosk_state'); return true; } catch (_) { return false; } };
-    const serve = async () => { if (proc && await up()) return; try { proc?.kill(); } catch (_) {}
+    alive = up;
+    const serve = async () => {
+        if (!fs.existsSync(path.join(dir, 'genealogy.sqlite'))) { try { proc?.kill(); } catch (_) {} proc = null; seedBase(); } // le dossier de l'essai effacé de l'extérieur : la base est refaite
+        if (proc && await up()) return; try { proc?.kill(); } catch (_) {}
         proc = spawn(phpPath, [...phpRuntimeArgs(phpPath), '-S', `127.0.0.1:${port}`, '-t', appRoot, path.join(appRoot, 'router.php')], { cwd: appRoot, env, stdio: 'ignore' });
         for (let i = 0; i < 100 && !await up(); i++) await new Promise(r => setTimeout(r, 100)); };
     try {
@@ -90,7 +94,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
             await p.waitForFunction(() => window.LCNDA_APP?.state && window.LCNDA_EXT?.openDiagramEditor && window.LCNDA_EXT?.diagramBulle && window.LCNDA_UI?.menuAt, null, { timeout: 25000 });
             await p.waitForLoadState('networkidle').catch(() => {}); await p.waitForTimeout(1200);
         };
-        await reboot();
+        for (let r = 0; r < 4; r++) { try { await reboot(); break; } catch (e) { if (r === 3) throw e; } }
         const shot = async n => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: path.join(SHOTS, n + '.png') }); } };
 
         const ED = '.h-dg-dlg';
@@ -110,7 +114,9 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
                 const ok = await p.evaluate(w => { const el = [...document.querySelectorAll('.h-dg-dlg [data-dg-preview] svg [data-bl-k]')].find(e => (e.getAttribute('aria-label') || '').startsWith(w + ' ')); if (!el) return false; el.focus(); return true; }, sel.slice(6));
                 assert.ok(ok, 'élément visé : ' + sel); await p.keyboard.press('Enter');
             } else { const at = await center(`${ED} [data-dg-preview] svg ${sel}`); await p.mouse.click(at.x, at.y); }
-            await p.waitForSelector('.h-bl[data-bl-pop] .h-bl-acts'); await p.waitForFunction(() => !document.querySelector('.h-bl[data-bl-pop] .h-bl-load'));
+            await p.waitForSelector('.h-bl[data-bl-pop] .h-bl-acts');
+            await p.waitForFunction(() => !document.querySelector('.h-bl[data-bl-pop] .h-bl-load'), null, { timeout: 15000 })
+                .catch(async e => { throw new Error(`bulle encore en lecture : « ${await p.$eval('.h-bl[data-bl-pop]', x => x.textContent.replace(/\s+/g, ' ')).catch(() => '?')} » (serveur ${await alive() ? 'là' : 'arrêté'}) — ${e.message.split('\n')[0]}`); });
         };
         /** l'annotation dessinée : son texte, et sa boîte à l'écran comparée à celle du dessin (en pixels) */
         const drawn = () => p.evaluate(() => { const svg = document.querySelector('.h-dg-dlg [data-dg-preview] svg'), gs = [...svg.querySelectorAll('.dg-note')];

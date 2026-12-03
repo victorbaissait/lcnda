@@ -126,7 +126,8 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
     const errs = [];
     try {
         const p = await (await browser.newContext({viewport: {width: 1440, height: 900}})).newPage();
-        await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; }); // les blocs de la fiche sans attendre le défilement (app-fiche-lazy.js)
+        // le bloc 🧭 amené à l’écran (la fiche se charge à mesure qu’on la lit : app-fiche-lazy.js), puis on attend ce qu’il doit montrer
+        const seeBlock = (sel, o = {}) => p.waitForFunction(([q, vis]) => { const b = document.querySelector('#workspace [data-pblock="boussole_rues"]'); if (b) { b.scrollIntoView({block: 'center'}); window.LCNDA_SHEET_LAZY?.show?.(b); } const e = document.querySelector(q); return !!e && (!vis || !!(e.offsetWidth || e.offsetHeight)); }, [sel, o.visible !== false], {timeout: o.timeout || 20000});
         p.on('pageerror', e => errs.push(e.message));
         await p.goto(base); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP?.defaultPersonBlocks, null, {timeout: 30000});
         // index.php ne charge pas encore ce fichier : on l'ajoute (comme le fera la balise)
@@ -177,7 +178,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         /* ═════════ 2. l'écran ═════════ */
         await t('fiche de MAZAUD : 🗞️ « Le jour de son mariage (12 février 1866) : … », 🧭 « En 1852 à Tulle… », 📍 « passage Ornano jusqu’en 1965 »', async () => {
             await p.evaluate(() => { const A = window.LCNDA_APP; A.state.currentPersonId = 1; A.setModule('personnes'); });
-            await p.waitForSelector('[data-br-person="1"] [data-br-line="jour"]:not([hidden])', {timeout: 20000});
+            await seeBlock('[data-br-person="1"] [data-br-line="jour"]:not([hidden])'); await p.waitForSelector('[data-br-person="1"] [data-br-line="jour"]:not([hidden])', {timeout: 20000});
             const txt = (await p.textContent('[data-pblock="boussole_rues"]')).replace(/\s+/g, ' ');
             assert.match(txt, /Le jour de son mariage \(12 février 1866\) : .*Napoléon III/);
             assert.match(txt, /Le jour de sa naissance \(12 février 1852\) — rien de noté ce jour-là, mais ce mois-là \(février 1852\)/);
@@ -192,7 +193,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         });
         await t('fiche de DURAND (né en 1880, rien au jour près, pas d’adresse) : le bloc ne montre que la boussole', async () => {
             await p.evaluate(() => { const A = window.LCNDA_APP; A.state.currentPersonId = 3; A.setModule('personnes'); });
-            await p.waitForSelector('[data-br-person="3"] [data-br-line="boussole"]', {timeout: 20000});
+            await seeBlock('[data-br-person="3"] [data-br-line="boussole"]'); await p.waitForSelector('[data-br-person="3"] [data-br-line="boussole"]', {timeout: 20000});
             assert.strictEqual(await p.$('[data-br-person="3"] [data-br-line="jour"]'), null);
             assert.strictEqual(await p.$('[data-br-person="3"] [data-br-line="rues"]'), null);
         });
@@ -284,7 +285,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.uncheck('[data-br-tg="jour"] input');
             assert.strictEqual(JSON.parse(await p.evaluate(() => localStorage.getItem('genealogie-boussole-rues'))).jour, false);
             await p.evaluate(() => { const A = window.LCNDA_APP; A.state.currentPersonId = 1; A.setModule('personnes'); });
-            await p.waitForSelector('[data-br-person="1"] [data-br-line="rues"]', {timeout: 20000});
+            await seeBlock('[data-br-person="1"] [data-br-line="rues"]'); await p.waitForSelector('[data-br-person="1"] [data-br-line="rues"]', {timeout: 20000});
             assert.strictEqual(await p.$('[data-br-person="1"] [data-br-line="jour"]'), null);
             await p.evaluate(() => localStorage.removeItem('genealogie-boussole-rues'));
         });

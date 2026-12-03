@@ -99,6 +99,7 @@ const INIT = () => {
                 await ctx.addInitScript(`(() => { if (window.__glueTrack) return; window.__glueTrack = 1; window.__glueFetches = 0; const f = window.fetch; window.fetch = function (...a) { window.__glueFetches++; return f.apply(this, a).finally(() => { window.__glueFetches--; }); }; })();`);
                 await ctx.route(u => !u.toString().startsWith(base), rt => rt.abort());
                 const p = await ctx.newPage(); p.setDefaultTimeout(20000);
+                p.on('crash', () => { if (process.env.DUP_VERBOSE) console.log(`  (la page a planté : ${p.__ctx || 'au chargement'})`); });
                 p.on('dialog', d => d.dismiss().catch(() => {})); p.on('download', d => d.cancel().catch(() => {}));
                 ctx.on('page', pp => { if (pp !== p) pp.close().catch(() => {}); });
                 await p.goto(base + '#dashboard', {timeout: 180000}); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP.defaultMaintenanceTabs, null, {timeout: 180000});
@@ -108,7 +109,7 @@ const INIT = () => {
                 await harvest(p);
                 return p;
             } catch (e) {
-                if (process.env.DUP_VERBOSE) console.log(`  (page non prête, essai ${k + 1} : ${String(e && e.message || e).split('\n')[0].slice(0, 140)})`);
+                if (process.env.DUP_VERBOSE) console.log(`  (page non prête, essai ${k + 1} : ${String(e && e.message || e).split('\n')[0].slice(0, 140)} ; serveur : ${await fetch(base + 'api.php?action=kiosk_state').then(r => r.status, x => x.message)} ; navigateur : ${w.b?.isConnected()})`);
                 if (k >= 20) throw e; await new Promise(r => setTimeout(r, 1000 + 300 * k));
                 // le navigateur fermé (par un autre essai lancé en parallèle) ou qui ne répond plus : on en relance un
                 if (!w.b.isConnected() || k % 2 === 1) { await w.b.close().catch(() => {}); w.b = await launch(); owned.add(w.b); }
