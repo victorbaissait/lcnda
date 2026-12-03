@@ -73,6 +73,9 @@
         if (FILES[id]) return {url: `${GEO_DIR}${id}.json${GZ.has(id) ? '.gz' : ''}`, gz: GZ.has(id), attr: ATTR[FILES[id]], shared: id === 'eu-nuts3'};
         if (/^(adm1|reg)-[A-Z]{2}$/.test(id)) return {url: `${GEO_DIR}pays/${id}.json.gz`, gz: true, attr: ATTR.ne1};
         if (/^nuts3-[A-Z]{2}$/.test(id)) return {url: `${GEO_DIR}eu-nuts3.json.gz`, gz: true, attr: ATTR.nuts, shared: true, sub: id.slice(6)};
+        // 🏘 les communes d'un pays installées à la demande (heritage-communes-monde.js, lib/grands_packs.php lot W) : servies par le routeur
+        //    à l'adresse assets/data/tw-communes_<pays>.json.gz ; la mention de la source est dans le fichier (raw.attr)
+        if (/^w-[A-Z]{2}-communes$/.test(id)) return {url: `assets/data/tw-communes_${id.slice(2, 4).toLowerCase()}.json.gz`, gz: true, attr: '', world: true};
         return null;
     };
     let paysIdx = null, paysIdxP = null;
@@ -83,12 +86,16 @@
     const paysName = cc => paysEntry(cc)?.n || PAYS_FR[cc] || cc;
     const paysOf = o => /^[A-Z]{2}$/.test(String(o?.country || '')) ? String(o.country) : 'DE';
     /** les niveaux de détail d'un pays : [niveau, fond, nom] */
-    function paysLevels(cc) {
+    // 🏘 com : les communes de ce pays, si elles sont installées (heritage-communes-monde.js) ; toujours en dernier
+    const CMW = () => ext.communesMonde || null;
+    function paysLevels(cc, com = !!CMW()?.isInstalled?.(cc)) {
         const e = paysEntry(cc), r = e ? !!e.r : PAYS_REG.has(cc), n = e ? !!e.nuts : PAYS_NUTS.has(cc), names = PAYS_LV[cc] || {};
         const L = MAPS.pays.levels.filter(([l]) => l === 'adm1' || (l === 'reg' && r) || (l === 'nuts3' && n) || (l === 'cty' && cc === 'US')).map(([l, id, nm]) => [l, id.replace('*', cc), names[l] || nm]);
-        return PAYS_REG_FIRST.has(cc) ? [...L.filter(x => x[0] === 'reg'), ...L.filter(x => x[0] !== 'reg')] : L;
+        const out = PAYS_REG_FIRST.has(cc) ? [...L.filter(x => x[0] === 'reg'), ...L.filter(x => x[0] !== 'reg')] : L;
+        return com ? [...out, ['com', `w-${cc}-communes`, 'Communes (villes)']] : out;
     }
-    const paysKey = cc => paysLevels(cc).map(([l, , n]) => l + ':' + n).join('|');
+    const keyOfLevels = L => L.map(([l, , n]) => l + ':' + n).join('|');
+    const paysKey = cc => keyOfLevels(paysLevels(cc));
     /** le NUTS 3 d'un pays, découpé dans celui de l'Europe */
     const nutsPart = (raw, cc) => { const e = paysEntry(cc); return {...raw, name: `${paysName(cc)} — NUTS 3`, country: e ? [e.n, cc, ...(e.a || [])] : [cc], view: e?.v,
         topo: {...raw.topo, objects: {z: {...raw.topo.objects.z, geometries: raw.topo.objects.z.geometries.filter(g => g.properties?.p === cc)}}}}; };
@@ -164,7 +171,7 @@
                 const arr = ka.match(/^(.+ \d+)(e|er) arrondissement$/); if (arr) { push(byAlt, arr[1] + arr[2], z); push(byAlt, arr[1], z); } } }); // « Paris 12e », « Lyon 3 »
         });
         const dupNames = new Set(); const seen = new Set(); zones.forEach(z => { const f = fold(z.name); if (seen.has(f)) dupNames.add(f); seen.add(f); });
-        return {id, name: String(raw.name || id), attr: fileOf(id)?.attr || '', zones, index, dupNames, bbox: raw.bbox, communes, byName, byAlt, lines, pfx, parentBase: String(raw.parentBase || ''), byParent: !!raw.byParent, period: Array.isArray(raw.period) ? raw.period : null,
+        return {id, name: String(raw.name || id), attr: fileOf(id)?.attr || String(raw.attr || '').slice(0, 200), parentWord: String(raw.parentWord || ''), zones, index, dupNames, bbox: raw.bbox, communes, byName, byAlt, lines, pfx, parentBase: String(raw.parentBase || ''), byParent: !!raw.byParent, period: Array.isArray(raw.period) ? raw.period : null,
             country: COUNTRY[id] || (Array.isArray(raw.country) ? raw.country.map(fold).filter(Boolean) : []), view: Array.isArray(raw.view) && raw.view.length === 4 ? raw.view.map(Number) : null};
     }
     /** un fichier compressé (gzip) : décompressé ici, sans dépendre du serveur */
@@ -182,11 +189,13 @@
         const get = () => fetch(`${f.url}?v=${GEO_V}`, {credentials: 'same-origin'}).then(r => { if (!r.ok) throw new Error('Fond de carte introuvable.'); return readGeo(r, f.gz); });
         const raw0 = !f.shared ? get() : rawMem.get(f.url) || (rawMem.set(f.url, get().catch(e => { rawMem.delete(f.url); throw e; })), rawMem.get(f.url));
         const promise = (f.sub ? Promise.all([raw0, paysIndex().catch(() => null)]).then(([raw]) => nutsPart(raw, f.sub)) : raw0)
-            .then(raw => { const data = decode(raw, id); store.set(id, {data}); redrawWaiting(); return data; })
+            .then(async raw => { const data = decode(raw, id); if (f.world && data.parentBase && fileOf(data.parentBase)) await load(data.parentBase).catch(() => {}); /* 🏘 « Valombre (Bavière) » : la région d'abord */ store.set(id, {data}); redrawWaiting(); return data; })
             .catch(e => { store.set(id, {error: (e?.name === 'AbortError' || e?.network === true || (e instanceof TypeError && /fetch|network|load failed/i.test(String(e.message || '')))) ? i18n('Pas de connexion avec LCNDA : rien n’est perdu, réessaie.') : e.message || 'Fond de carte indisponible.'}); redrawWaiting(); throw e; }); // téléchargement coupé : « réessaie », pas « Failed to fetch »
         store.set(id, {promise}); return promise;
     }
     const loaded = id => store.get(id)?.data || null;
+    /** 🏘 un fond retiré ou réinstallé (les communes d'un pays) : relu au prochain dessin */
+    const forget = id => { store.delete(id); };
     function redrawWaiting() {
         clearTimeout(redrawWaiting.t); redrawWaiting.t = setTimeout(() => {
             if (typeof document === 'undefined') return;
@@ -1112,7 +1121,7 @@
             const label = r.label ?? r.zone; if (String(label ?? '').trim() === '') return;
             const m = zoneOfRow(spec, base, label), z = m.z;
             if (!z) { if (missing.length < 40) { const cb = !base.communes && !m.why ? comFor(base.id) : null, why = m.why || (cb && matchCommune(cb, label).why) || ''; // une ville tapée : homonymes ?
-                missing.push(String(label).slice(0, 40) + (why === 'homonymes' ? (base.communes ? ' ' + i18n('(homonymes : précise {what})', {what: i18n(PARENT_WORD[base.id] || 'le département')}) : ' ' + i18n('(plusieurs villes de ce nom : choisis-en une)')) : '')); } return; }
+                missing.push(String(label).slice(0, 40) + (why === 'homonymes' ? (base.communes ? ' ' + i18n('(homonymes : précise {what})', {what: i18n(PARENT_WORD[base.id] || base.parentWord || 'le département')}) : ' ' + i18n('(plusieurs villes de ce nom : choisis-en une)')) : '')); } return; }
             const blankV = r.s0 === undefined || r.s0 === null || String(r.s0).trim() === '';
             const e = byZone.get(z) || {v: 0, has: false, notes: []}; if (!blankV) { e.v += num(r.s0); e.has = true; } if (r.note) e.notes.push(String(r.note).slice(0, 120)); byZone.set(z, e);
         });
@@ -1443,7 +1452,7 @@
     /* ═════════ Réglages, exemples ═════════ */
     const C = (k, label, type = 'text', extra = {}) => ({k, label, type, ...extra});
     /** 🌍 les listes de niveaux possibles d'un pays (une case « Niveau de détail » par liste) */
-    const PAYS_COMBOS = () => { const m = new Map(); ['ZZ', 'US', ...PAYS_REG, ...PAYS_NUTS, ...Object.keys(PAYS_LV)].forEach(cc => { const L = paysLevels(cc); if (L.length > 1) m.set(paysKey(cc), L); }); return [...m]; };
+    const PAYS_COMBOS = () => { const m = new Map(); ['ZZ', 'US', ...PAYS_REG, ...PAYS_NUTS, ...Object.keys(PAYS_LV)].forEach(cc => [false, true].forEach(com => { const L = paysLevels(cc, com); if (L.length > 1) m.set(keyOfLevels(L), L); })); return [...m]; }; // 🏘 avec ou sans les communes installées
     /** 🌍 la case « Pays » : les raccourcis, puis tous les pays (pays/index.json) ; q : le texte cherché */
     function paysGroups(s, q = '') {
         const cur = paysOf(s?.o), k = fold(q), hit = c => { if (!k) return true; const e = paysEntry(c); return fold(paysName(c)).includes(k) || c.toLowerCase() === k || !!e?.a?.some(a => a.includes(k)); };
@@ -1464,6 +1473,7 @@
         C('map', 'Carte', 'select', {choices: Object.entries(MAPS).map(([k, m]) => [k, m.label]), def: 'fr'}),
         C('country', 'Pays', 'select', {def: 'DE', search: 'Chercher un pays…', groups: paysGroups, choices: PAYS_SHORT.map(c => [c, PAYS_FR[c]]), when: s => mapOf(s.o || {}) === 'pays'}),
         ...PAYS_COMBOS().map(([key, L]) => C('level', 'Niveau de détail', 'select', {choices: L.map(([l, , n]) => [l, n]), when: s => mapOf(s.o || {}) === 'pays' && paysKey(paysOf(s.o)) === key})),
+        C('cmw', '', 'html', {html: s => CMW()?.offerHtml?.(paysOf(s.o)) || '', when: s => mapOf(s.o || {}) === 'pays'}), // 🏘 « ⤓ Télécharger les communes de… (≈ X Mo) » / installées · 🗑
         C('frame', 'Partie de la carte (cadrage)', 'select', {choices: [['', 'Le pays entier'], ['custom', '✋ Mon cadrage (souris ou cadre tracé)']], when: s => mapOf(s.o || {}) === 'pays'}),
         ...Object.entries(MAPS).filter(([k, m]) => k !== 'pays' && m.levels.length > 1).map(([k, m]) => C('level', 'Niveau de détail', 'select', {choices: m.levels.filter(([l]) => parishes || l !== 'par').map(([l, , n]) => [l, n]), ...(k === 'fr' ? {groups: levelGroups} : {}), when: s => mapOf(s.o || {}) === k})),
         C('decoupageYear', 'Année (choisit le découpage ; vide = la fin de la période des chiffres)', 'number', {min: 1700, max: 2100, when: s => mapOf(s.o || {}) === 'fr' && !!AUTO_LV[s.o?.level]}),
@@ -2216,7 +2226,7 @@
             describe: spec => i18n('Carte à symboles proportionnels : {n} lieux.', {n: rowsOf(spec).length})},
     };
     for (const [k, kind] of Object.entries(KINDS)) { if (!DR.KINDS[k]) DR.KINDS[k] = kind; }
-    ext.diagramCartes = {MAPS, paysIndex, paysLevels, paysName, paysOf, fileOf, mapForPoints, paysList: () => (paysIdx ? paysIdx.map(x => [x.c, x.n, x.a || []]) : PAYS_SHORT.map(c => [c, PAYS_FR[c], []])), FRAMES_WORLD, FRAMES_FR, load, loaded, decode, makeProj, fitProj, matchZone, matchCommune, joinRows, zoneOfRow, zoneSuggest, zoneField, rowStatus, rememberPick, zoneOfPlace, placeOf, flowsOf, breaksOf, scaleOf, resolve, parseLive, liveKey, inZone, idfOf, SRC_GROUPS, bubblesOf,
+    ext.diagramCartes = {forget, MAPS, paysIndex, paysLevels, paysName, paysOf, fileOf, mapForPoints, paysList: () => (paysIdx ? paysIdx.map(x => [x.c, x.n, x.a || []]) : PAYS_SHORT.map(c => [c, PAYS_FR[c], []])), FRAMES_WORLD, FRAMES_FR, load, loaded, decode, makeProj, fitProj, matchZone, matchCommune, joinRows, zoneOfRow, zoneSuggest, zoneField, rowStatus, rememberPick, zoneOfPlace, placeOf, flowsOf, breaksOf, scaleOf, resolve, parseLive, liveKey, inZone, idfOf, SRC_GROUPS, bubblesOf,
         // pour les cartes de heritage-diagram-cartes2.js (points, hexagones, cartogramme, carte qui raconte) : mêmes fonds, mêmes projections
         // 🗂 carte en couches, ▦ motifs, 📐 Jenks, 〰 faisceaux (heritage-diagram-couches.js, cartes-plus4.js) ; pending() : les fonds en cours de chargement
         okFrame, jenks, centreOf, DIVERGE, patternsFor, patternize, bundleFlows, polyPath, cutEnd, pending: () => Promise.allSettled([...store.values()].filter(x => x.promise).map(x => x.promise)),

@@ -1,0 +1,221 @@
+#!/usr/bin/env node
+'use strict';
+process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '1';
+/**
+ * 🏘 Communes du monde, téléchargées pays par pays (assets/js/heritage-communes-monde.js, lib/grands_packs.php lot « w »,
+ * scripts/communes-monde/, assets/data/geo/communes-monde.json) :
+ *     node tests/test-communes-monde.js
+ * Le pack d'essai tests/fixtures/communes-monde/tw-communes_de.json.gz a été fait par le vrai script
+ * (scripts/communes-monde/sources.sh + build.js) depuis tests/fixtures/communes-monde/de-essai.osm : deux communes inventées
+ * en Bavière, Valombre (09199001) et Mazaudheim (09199002), et un Landkreis (niveau 6, code à 5 chiffres) qui doit être écarté.
+ * 1. Sans serveur (bac à sable, pas de réseau) : l'index livré (pays, poids, sources, licences) ; « ⤓ Télécharger les communes de
+ *    l'Allemagne (≈ X Mo) » ; installé → le niveau « Communes (villes) » apparaît pour ce pays ; une carte colorée par commune ; des
+ *    événements fictifs (MAZAUD, LACOMBE, DURAND) comptés dans la bonne commune (coordonnées, puis code, puis nom ; un lieu d'un autre
+ *    pays n'est pas pris par son nom) ; la source de la Carte libre ; désinstallé → le niveau part ; consultation → rien ne part.
+ * 2. Serveur (php -S) et navigateur (Playwright, sinon sauté) : la version GitHub remplacée par un dossier local ; installer par le
+ *    bouton de l'app (taille, empreinte vérifiées), le pack servi par le routeur, lu par la carte ; 🗑 désinstaller puis ↶ ; en
+ *    consultation : le sommaire en ligne n'est pas lu, aucun téléchargement ; aucune requête hors de 127.0.0.1.
+ */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const net = require('node:net');
+const path = require('node:path');
+const vm = require('node:vm');
+const zlib = require('node:zlib');
+const crypto = require('node:crypto');
+const {spawn, spawnSync} = require('node:child_process');
+
+const root = path.resolve(__dirname, '..');
+const FIX = path.join(__dirname, 'fixtures/communes-monde/tw-communes_de.json.gz');
+let failed = 0;
+const steps = [], step = (name, fn) => steps.push([name, fn]);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const J = v => JSON.parse(JSON.stringify(v));
+
+/* ── 1. bac à sable : les cartes des diagrammes et le module, un faux « grands packs » ── */
+const asked = [], gpCalls = [];
+let installedPacks = {};
+const sandbox = {window: {}, console, setTimeout, clearTimeout, performance, TextDecoder, Response, Blob, DecompressionStream, CustomEvent: class {},
+    fetch: async url => {
+        const rel = String(url).split('?')[0]; asked.push(rel);
+        if (/^https?:/.test(rel)) throw new Error('réseau interdit : ' + rel);
+        const file = rel === 'assets/data/tw-communes_de.json.gz' ? (installedPacks['tw-communes_de'] ? FIX : null) : path.join(root, rel);
+        if (!file || !fs.existsSync(file)) return {ok: false, status: 404, json: async () => ({}), arrayBuffer: async () => new ArrayBuffer(0)};
+        const b = fs.readFileSync(file); return {ok: true, json: async () => JSON.parse(b.toString('utf8')), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length)};
+    }};
+vm.createContext(sandbox);
+for (const f of ['heritage-diagrams-render.js', 'heritage-diagram-cartes.js', 'heritage-communes-monde.js']) vm.runInContext(fs.readFileSync(path.join(root, 'assets/js', f), 'utf8'), sandbox, {filename: f});
+const ext = sandbox.window.LCNDA_EXT, R = ext.diagramRender, DC = ext.diagramCartes, CM = ext.communesMonde;
+ext.grandsPacks = {fmtSize: b => `${(Math.round(b / 1e5) / 10).toLocaleString('fr-FR')} Mo`,
+    status: async () => ({packs: J(installedPacks)}),
+    install: async id => { gpCalls.push(['install', id]); installedPacks[id] = {size: fs.statSync(FIX).size}; return true; },
+    remove: async id => { gpCalls.push(['remove', id]); delete installedPacks[id]; }};
+const titles = svg => (svg.match(/<title>[^<]*/g) || []).map(x => x.slice(7));
+const draw = async (o, rows, W = 700) => { const s = await R.KINDS.choropleth.resolve({kind: 'choropleth', o, series: [{name: 'Naissances'}], rows}); return R.svg(s, W); };
+const EV = [ // fictifs : MAZAUD né à Valombre (coordonnées), LACOMBE mariée à Mazaudheim (seulement le nom), DURAND (code officiel), VALOMBRE en France
+    {who: 'Pierre MAZAUD', what: 'naissance', place: 'Valombre', lat: 48.05, lon: 11.05, country: 'Allemagne'},
+    {who: 'Marie LACOMBE', what: 'mariage', place: 'Mazaudheim', country: 'Allemagne'},
+    {who: 'Jean DURAND', what: 'décès', place: '?', code: '09199002'},
+    {who: 'Louise MAZAUD', what: 'baptême', place: 'Valombre', lat: 48.02, lon: 11.09},
+    {who: 'Paul VALOMBRE', what: 'naissance', place: 'Valombre', country: 'France'}];
+
+step('l’index livré : pays, poids, sources et licences ; aucun pack livré avec l’app', async () => {
+    const ix = JSON.parse(fs.readFileSync(path.join(root, 'assets/data/geo/communes-monde.json'), 'utf8'));
+    assert.ok(ix.countries.length >= 20, `${ix.countries.length} pays`);
+    for (const c of ['DE', 'IT', 'ES', 'PT', 'NL', 'PL', 'AT', 'CA', 'BR', 'DZ']) { const e = ix.countries.find(x => x.c === c); assert.ok(e && e.size > 0 && e.size < 3e6 && e.n && e.licence && e.pack === `tw-communes_${c.toLowerCase()}`, c); }
+    for (const c of ['FR', 'BE', 'CH', 'LU']) assert.ok(!ix.countries.some(x => x.c === c), `${c} : déjà livré avec l’app`);
+    assert.deepEqual(fs.readdirSync(path.join(root, 'assets/data')).filter(f => /^tw-/.test(f)), [], 'aucun pack tw-* livré');
+    const conf = JSON.parse(fs.readFileSync(path.join(root, 'scripts/communes-monde/pays.json'), 'utf8'));
+    for (const c of conf.countries) assert.ok(ix.countries.some(x => x.c === c.c), `${c.c} dans l’index`);
+    const lic = fs.readFileSync(path.join(root, 'assets/data/geo/LICENCES.txt'), 'utf8');
+    for (const w of ['communes-monde.json', 'tw-communes_', 'ODbL 1.0', 'geoBoundaries', 'CC BY 4.0', 'EuroGeographics', 'lien seulement']) assert.ok(lic.includes(w), `LICENCES.txt : ${w}`);
+    await CM.index(); await CM.refresh();
+    assert.equal(CM.countryName('DE'), 'Allemagne'); assert.ok(CM.approx('tw-communes_de') > 0);
+});
+step('pas installé : pas de niveau « Communes », le bouton « ⤓ Télécharger les communes d’Allemagne (≈ X Mo) »', async () => {
+    assert.ok(!CM.isInstalled('DE'));
+    assert.ok(!DC.paysLevels('DE').some(l => l[0] === 'com'), JSON.stringify(DC.paysLevels('DE')));
+    const h = CM.offerHtml('DE'); assert.match(h, /data-cmw-install="DE"/); assert.match(h, /Télécharger les communes d’Allemagne \(≈ \d+,\d Mo\)/); assert.match(h, /rien de personnel n’est envoyé/);
+    assert.match(CM.offerHtml('KP'), /pas encore proposées/);
+    const opts = R.KINDS.choropleth.options.filter(o => o.k === 'cmw'); assert.equal(opts.length, 1, 'la case « Télécharger » dans les réglages de la carte');
+    assert.match(opts[0].html({o: {map: 'pays', country: 'DE'}}), /Télécharger les communes/); assert.ok(!opts[0].when({o: {map: 'fr'}}), 'seulement pour « Un autre pays… »');
+    assert.ok(!asked.includes('assets/data/tw-communes_de.json.gz'), 'rien demandé avant le clic');
+});
+step('installé : le niveau « Communes (villes) » apparaît ; carte colorée par commune ; codes et noms', async () => {
+    assert.ok(await CM.install('DE')); assert.deepEqual(gpCalls.at(-1), ['install', 'tw-communes_de']);
+    assert.ok(CM.isInstalled('DE'));
+    const L = J(DC.paysLevels('DE')); assert.deepEqual(L.at(-1), ['com', 'w-DE-communes', 'Communes (villes)']);
+    assert.ok(R.KINDS.choropleth.options.some(o => o.k === 'level' && o.when({o: {map: 'pays', country: 'DE'}}) && o.choices.some(c => c[0] === 'com')), 'la case « Niveau de détail » propose les communes');
+    assert.match(CM.offerHtml('DE'), /installées/); assert.match(CM.offerHtml('DE'), /data-cmw-remove="DE"/);
+    const svg = await draw({map: 'pays', country: 'DE', level: 'com', hoverAll: true}, [{label: 'Valombre', s0: 3}, {label: 'DE-09199002', s0: 1}, {label: 'Nulle part', s0: 2}]);
+    const t = titles(svg); assert.ok(t.some(x => /^Valombre (\(09199001\) )?: 3/.test(x)), t.join(' | ')); assert.ok(t.some(x => /^Mazaudheim (\(09199002\) )?: 1/.test(x)), 'code officiel avec le préfixe du pays');
+    assert.match(svg, /Nulle part/); assert.match(svg, /OpenStreetMap/); assert.doesNotMatch(svg, /NaN|undefined|Infinity|data-geo-wait/);
+    const b = DC.loaded('w-DE-communes'); assert.equal(b.zones.length, 2, 'le Landkreis (niveau 6) n’est pas une commune');
+    assert.deepEqual(J(b.zones.map(z => [z.id, z.name, z.parent])), [['09199001', 'Valombre', 'DE-BY'], ['09199002', 'Mazaudheim', 'DE-BY']]);
+    assert.ok(b.zones[0].alt.includes('Valombre-la-Grande'), 'autres noms (name:fr…)'); assert.ok(DC.loaded('adm1-DE'), 'les Länder lus aussi (homonymes)');
+    assert.equal(DC.matchCommune(b, 'Valombre (Bavière)').z?.id, '09199001', 'nom + région');
+});
+step('événements fictifs : MAZAUD, LACOMBE, DURAND comptés dans la bonne commune ; VALOMBRE (France) pas pris par son nom', async () => {
+    const b = await CM.load('DE');
+    assert.equal(CM.placeOf(b, EV[0])?.id, '09199001', 'coordonnées (point dans le polygone)');
+    assert.equal(CM.placeOf(b, EV[1])?.id, '09199002', 'nom');
+    assert.equal(CM.placeOf(b, EV[2])?.id, '09199002', 'code officiel');
+    assert.equal(CM.placeOf(b, EV[3])?.id, '09199001');
+    assert.equal(CM.placeOf(b, EV[4]), null, 'un lieu d’un autre pays');
+    const r = CM.countEvents(b, EV); assert.deepEqual(J([...r.byCode].sort()), [['09199001', 2], ['09199002', 2]]); assert.equal(r.unplaced, 1);
+    const pl = {name: 'Valombre', lat: 48.05, lon: 11.05, country: 'Allemagne', n: 1}; assert.equal(DC.zoneOfPlace(b, pl)?.id, '09199001', '« Depuis l’app » (fillZones)');
+});
+step('Carte libre : « Communes : Allemagne » (comptes) ; un pays pas installé dit quoi télécharger', async () => {
+    const fc = await CM.sourceDef('DE').load({events: EV, bbox: [10.5, 47.5, 11.5, 48.5]});
+    assert.equal(fc.features.length, 2); assert.equal(fc.features.find(f => f.properties.code === '09199001').properties.count, 2);
+    assert.equal(fc.features[0].geometry.type, 'MultiPolygon'); assert.match(fc.attribution, /OpenStreetMap/); assert.match(fc.licence, /ODbL/);
+    const far = await CM.sourceDef('DE').load({bbox: [0, 0, 1, 1]}); assert.equal(far.features.length, 0, 'seulement le cadre');
+    const it = await CM.sourceDef('').load({params: {country: 'IT'}}); assert.equal(it.notice.kind, 'install'); assert.match(it.notice.text, /Télécharger les communes d’Italie \(≈/); assert.match(it.notice.html, /data-cmw-install="IT"/);
+    assert.equal((await CM.sourceDef('').load({params: {}})).notice.kind, 'nobbox');
+});
+step('désinstallé : le niveau part, le fond est oublié', async () => {
+    assert.ok(await CM.remove('DE')); assert.deepEqual(gpCalls.at(-1), ['remove', 'tw-communes_de']);
+    assert.ok(!CM.isInstalled('DE')); assert.ok(!DC.paysLevels('DE').some(l => l[0] === 'com')); assert.equal(DC.loaded('w-DE-communes'), null);
+    assert.match(CM.offerHtml('DE'), /data-cmw-install="DE"/);
+});
+step('consultation (ou invité du réseau) : rien ne se télécharge, rien ne part', async () => {
+    sandbox.window.LCNDA_GUEST = true; const n = gpCalls.length;
+    assert.equal(await CM.install('DE'), false); assert.equal(gpCalls.length, n, 'aucun appel');
+    assert.doesNotMatch(CM.offerHtml('DE'), /data-cmw-install/); assert.match(CM.offerHtml('DE'), /Mode consultation/);
+    delete sandbox.window.LCNDA_GUEST;
+    assert.deepEqual(asked.filter(u => /^https?:/.test(u)), [], 'aucune adresse en ligne');
+});
+
+/* ── 2. serveur et navigateur ── */
+async function serverPart() {
+    let chromium = null; try { ({chromium} = require('playwright')); } catch (_) { try { ({chromium} = require('/opt/node22/lib/node_modules/playwright')); } catch (__) {} }
+    const {findPhp, phpRuntimeArgs, devBundledPhp} = require('../electron/php-server.js');
+    const phpPath = findPhp([devBundledPhp()]) || 'php';
+    if (!chromium) { console.log('… navigateur absent : partie 2 sautée'); return; }
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-cmw-')), gpDir = path.join(tmp, 'gp'); fs.mkdirSync(gpDir);
+    const buf = fs.readFileSync(FIX); fs.writeFileSync(path.join(gpDir, 'tw-communes_de.json.gz'), buf);
+    fs.writeFileSync(path.join(gpDir, 'telech-w-manifest.json'), JSON.stringify({version: '2026-12-03', packs: {'tw-communes_de': {name: 'tw-communes_de.json.gz', size: buf.length,
+        sha256: crypto.createHash('sha256').update(buf).digest('hex'), built: '2026-12-03', rows: 2, licence: 'ODbL 1.0 — © les contributeurs d’OpenStreetMap', source: 'OpenStreetMap (essai)'}}}));
+    const env = {...process.env, GENEALOGY_DATA_DIR: tmp, GENEALOGY_MEDIA_DIR: path.join(tmp, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4', GENEALOGY_TEST: '1', LCNDA_TEST_GP_DIR: gpDir};
+    const seed = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', String.raw`
+require 'lib/paths.php';
+$p0 = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p0->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p0 = null;
+require 'lib/bootstrap.php'; $pdo = db();
+$pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start) VALUES(1,'Pierre','MAZAUD','male','deceased',1)");
+echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
+    if (seed.status !== 0 || !/"ok"/.test(seed.stdout)) throw new Error(seed.stderr || seed.stdout);
+    const port = await new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
+    const proc = spawn(phpPath, [...phpRuntimeArgs(phpPath), '-S', `127.0.0.1:${port}`, '-t', root, path.join(root, 'router.php')], {cwd: root, env, stdio: 'ignore'});
+    const base = `http://127.0.0.1:${port}/`;
+    for (let i = 0; i < 100; i++) { try { await fetch(base + 'api.php?action=kiosk_state'); break; } catch (_) { await sleep(100); } }
+    const browser = await chromium.launch(), errs = [], outside = [];
+    const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } catch (e) { failed++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 6).join('\n  ')); } };
+    try {
+        const ctx = await browser.newContext({viewport: {width: 1280, height: 900}});
+        await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => { outside.push(r.request().url()); return r.abort(); });
+        const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
+        await p.goto(base); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.communesMonde && window.LCNDA_EXT?.grandsPacks && window.LCNDA_EXT?.diagramCartes, null, {timeout: 30000});
+        await t('serveur : avant, pas de niveau ; ⤓ installer par le bouton (vérifié, rangé), le routeur le sert, le niveau apparaît', async () => {
+            const before = await p.evaluate(async () => { await window.LCNDA_EXT.communesMonde.index(); return [window.LCNDA_EXT.diagramCartes.paysLevels('DE').map(l => l[0]), (await fetch('assets/data/tw-communes_de.json.gz')).status]; });
+            assert.ok(!before[0].includes('com')); assert.equal(before[1], 404, 'pas servi avant l’installation');
+            await p.evaluate(() => { const d = document.createElement('div'); d.id = 'cmw-essai'; d.innerHTML = window.LCNDA_EXT.communesMonde.offerHtml('DE'); document.body.appendChild(d); });
+            assert.match(await p.textContent('#cmw-essai'), /Télécharger les communes d’Allemagne \(≈/);
+            await p.click('#cmw-essai [data-cmw-install="DE"]');
+            await p.waitForFunction(() => window.LCNDA_EXT.communesMonde.isInstalled('DE'), null, {timeout: 20000});
+            const st = await p.evaluate(async () => (await window.LCNDA_APP.api('gp_status')).packs['tw-communes_de']);
+            assert.equal(st.rows, 2); assert.match(st.licence, /ODbL/);
+            assert.ok(fs.existsSync(path.join(tmp, 'grands-packs/tw-communes_de.json.gz')), 'rangé dans le dossier des données');
+            const after = await p.evaluate(async () => { const b = await window.LCNDA_EXT.diagramCartes.load('w-DE-communes'); return [window.LCNDA_EXT.diagramCartes.paysLevels('DE').map(l => l[0]), b.zones.map(z => z.name), (await fetch('assets/data/tw-communes_de.json.gz')).headers.get('x-lcnda-donnees')]; });
+            assert.ok(after[0].includes('com')); assert.deepEqual(after[1], ['Valombre', 'Mazaudheim']); assert.equal(after[2], 'grand-pack');
+            assert.match(await p.textContent('#cmw-essai'), /installées/, 'le bloc se met à jour');
+            const n = await p.evaluate(async () => { const C = window.LCNDA_EXT.communesMonde, b = await C.load('DE'); return C.countEvents(b, [{place: 'Mazaudheim', country: 'Allemagne'}, {lat: 48.05, lon: 11.05}]).byCode.size; });
+            assert.equal(n, 2);
+        });
+        await t('serveur : 🗑 désinstaller (le pack n’est plus servi) puis ↶ le remettre', async () => {
+            await p.click('#cmw-essai [data-cmw-remove="DE"]');
+            await p.waitForFunction(() => !window.LCNDA_EXT.communesMonde.isInstalled('DE'), null, {timeout: 20000});
+            assert.equal(await p.evaluate(async () => (await fetch('assets/data/tw-communes_de.json.gz')).status), 404);
+            assert.ok(!(await p.evaluate(() => window.LCNDA_EXT.diagramCartes.paysLevels('DE').map(l => l[0]))).includes('com'));
+            await p.evaluate(async () => { await window.LCNDA_APP.api('gp_pack_restore', {}, {method: 'POST', body: {id: 'tw-communes_de'}}); window.dispatchEvent(new Event('lcnda:installs-changed')); });
+            await p.waitForFunction(() => window.LCNDA_EXT.communesMonde.isInstalled('DE'), null, {timeout: 20000});
+        });
+        await t('éditeur de diagramme (390 px, sombre) : « 🌍 Un autre pays… » → niveau « Communes (villes) » → Valombre dessinée ; 🗑 dans les réglages ; pas de défilement de côté', async () => {
+            await p.setViewportSize({width: 390, height: 844}); await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+            await p.evaluate(() => { window.__ed = window.LCNDA_EXT.openDiagramEditor(null, {kind: 'choropleth'}); });
+            await p.waitForSelector('dialog.h-dg-dlg[open] [data-dg-preview] svg', {timeout: 20000});
+            await p.click('[data-dg-tab="opts"]');
+            await p.selectOption('.h-dg-opts select[data-opt="map"]', 'pays'); await p.waitForSelector('.h-dg-opts [data-cmw-offer="DE"]', {timeout: 10000});
+            assert.match(await p.textContent('.h-dg-opts [data-cmw-offer="DE"]'), /Communes d’Allemagne installées/);
+            const lv = await p.$$eval('.h-dg-opts select[data-opt="level"] option', els => els.map(e => e.value)); assert.ok(lv.includes('com'), lv.join(','));
+            await p.selectOption('.h-dg-opts select[data-opt="level"]', 'com');
+            await p.waitForFunction(() => /OpenStreetMap/.test(document.querySelector('[data-dg-preview]')?.innerHTML || '') && !document.querySelector('[data-dg-preview] [data-geo-wait]'), null, {timeout: 20000});
+            assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'pas de défilement de côté');
+            await p.click('.h-dg-opts [data-cmw-remove="DE"]');
+            await p.waitForSelector('.h-dg-opts [data-cmw-install="DE"]', {timeout: 20000});
+            const lv2 = await p.$$eval('.h-dg-opts select[data-opt="level"] option', els => els.map(e => e.value)); assert.ok(!lv2.includes('com'), 'le niveau part avec le pack : ' + lv2.join(','));
+            assert.ok(await p.evaluate(() => { const b = document.querySelector('.h-dg-opts [data-cmw-install="DE"]'); return b.getBoundingClientRect().right <= window.innerWidth + 1; }), 'le bouton tient dans 390 px');
+            await p.evaluate(async () => { await window.LCNDA_APP.api('gp_pack_restore', {}, {method: 'POST', body: {id: 'tw-communes_de'}}); window.dispatchEvent(new Event('lcnda:installs-changed')); document.querySelectorAll('dialog[open]').forEach(d => { d.close(); d.remove(); }); });
+            await p.waitForFunction(() => window.LCNDA_EXT.communesMonde.isInstalled('DE'), null, {timeout: 20000});
+            await p.setViewportSize({width: 1280, height: 900});
+        });
+        await t('consultation : le sommaire en ligne n’est pas lu, aucun téléchargement ; les communes installées restent lisibles ; rien hors de 127.0.0.1', async () => {
+            fs.writeFileSync(path.join(tmp, 'consultation.json'), JSON.stringify({hash: 'x', since: '2026-12-03'}));
+            const k = await ctx.newPage(); k.on('pageerror', e => errs.push(e.message));
+            await k.goto(base); await k.waitForFunction(() => window.LCNDA_EXT?.communesMonde && window.LCNDA_EXT?.diagramCartes, null, {timeout: 30000});
+            const r = await k.evaluate(async () => { const info = await window.LCNDA_APP.api('gp_dl_info'); let start = null; try { start = await window.LCNDA_APP.api('gp_dl_start', {}, {method: 'POST', body: {id: 'tw-communes_de'}}); } catch (e) { start = {error: String(e.message || e)}; }
+                await window.LCNDA_EXT.communesMonde.refresh(); return [info, start, window.LCNDA_EXT.communesMonde.offerHtml('DE'), (await window.LCNDA_EXT.communesMonde.load('DE')).zones.length]; });
+            assert.ok(r[0].kiosk && !Object.keys(r[0].packs || {}).length, JSON.stringify(r[0])); assert.ok(!r[1]?.id, 'pas de téléchargement : ' + JSON.stringify(r[1]));
+            assert.doesNotMatch(r[2], /data-cmw-remove|data-cmw-install/); assert.equal(r[3], 2);
+            await k.close(); fs.unlinkSync(path.join(tmp, 'consultation.json'));
+            assert.deepEqual(outside.filter(u => !/tile/.test(u)), [], 'rien sur Internet'); assert.deepEqual(errs, []);
+        });
+    } finally { await browser.close(); proc.kill(); }
+}
+
+(async () => {
+    for (const [name, fn] of steps) { try { await fn(); console.log('✓ ' + name); } catch (e) { failed++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 6).join('\n  ')); } }
+    try { await serverPart(); } catch (e) { failed++; console.log('✗ serveur : ' + (e.stack || e)); }
+    console.log(failed ? `\n${failed} échec(s)` : '\nTout est bon.');
+    process.exit(failed ? 1 : 0);
+})();

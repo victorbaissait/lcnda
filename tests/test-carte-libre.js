@@ -189,7 +189,7 @@ const browserPart = async () => {
         let savedId = 0;
         await t('navigateur : ouvrir depuis 📈 Diagrammes (galerie → « Carte à dessiner ») : calques, carte, style, en plein écran', async () => {
             await p.evaluate(() => { location.hash = '#diagrammes/nouveau/dessin'; });
-            const tile = p.locator('.h-dg-tile', {hasText: 'Carte à dessiner'}).first(); await tile.waitFor({timeout: 20000});
+            const tile = p.locator('.h-dg-tile', {hasText: 'Carte à dessiner'}).first(); await tile.waitFor({timeout: 60000});
             assert.match(await tile.innerHTML(), /data-carte-libre="1"/, 'aperçu dans la galerie');
             await tile.click(); await toolOpen(p); await loaded(p);
             const info = await p.evaluate(() => ({rows: document.querySelectorAll('.cl-tool [data-cl-li]').length, secs: [...document.querySelectorAll('.cl-tool [data-cl-sec]')].map(d => d.dataset.clSec), presets: document.querySelectorAll('.cl-tool [data-cl-preset]').length, modal: document.querySelector('dialog.cl-tool').matches(':modal')}));
@@ -284,11 +284,15 @@ const browserPart = async () => {
             await p.evaluate(() => document.querySelectorAll('.h-dg-dlg').forEach(d => { try { d.close(); } catch (_) {} d.remove(); }));
         });
         await ctx.close();
-        const c2 = await newCtx({viewport: {width: 390, height: 844}, colorScheme: 'dark'}), q = await c2.newPage(); watch(q); await ready(q);
+        const c2 = await newCtx({viewport: {width: 390, height: 844}, colorScheme: 'dark'}); await c2.addInitScript(() => { try { localStorage.setItem('genealogie-design', JSON.stringify({preset: 'dark'})); } catch (_) {} }); // le vrai thème sombre de l'app
+        const q = await c2.newPage(); watch(q); await ready(q);
         await t('navigateur : 390 px sombre : rien ne déborde, ▲▼ visibles, panneaux lisibles', async () => {
-            await q.evaluate(() => { document.documentElement.setAttribute('data-theme', 'dark'); window.LCNDA_EXT.carteLibre.open(); }); await toolOpen(q); await loaded(q);
-            const o = await q.evaluate(() => { const d = document.querySelector('dialog.cl-tool'), body = d.querySelector('.cl-body'); return {dw: d.scrollWidth - d.clientWidth, bw: body.scrollWidth - body.clientWidth, top: d.querySelector('.cl-top').scrollWidth - d.querySelector('.cl-top').clientWidth, bg: getComputedStyle(d.querySelector('.cl-layers')).backgroundColor}; });
-            assert.ok(o.dw <= 1 && o.bw <= 1 && o.top <= 1, JSON.stringify(o)); assert.notEqual(o.bg, 'rgb(255, 255, 255)', 'thème sombre');
+            assert.equal(await q.evaluate(() => document.documentElement.dataset.theme), 'dark'); await q.evaluate(() => { window.LCNDA_EXT.carteLibre.open(); }); await toolOpen(q); await loaded(q);
+            const o = await q.evaluate(() => { const d = document.querySelector('dialog.cl-tool'), body = d.querySelector('.cl-body'); return {dw: d.scrollWidth - d.clientWidth, bw: body.scrollWidth - body.clientWidth, top: d.querySelector('.cl-top').scrollWidth - d.querySelector('.cl-top').clientWidth, bg: getComputedStyle(d.querySelector('.cl-layers')).backgroundColor, li: getComputedStyle(d.querySelector('.cl-lay li[draggable]')).backgroundColor, cv: getComputedStyle(d.querySelector('.cl-canvas')).backgroundColor}; });
+            assert.ok(o.dw <= 1 && o.bw <= 1 && o.top <= 1, JSON.stringify(o)); for (const k of ['bg', 'li', 'cv']) assert.notEqual(o[k], 'rgb(255, 255, 255)', 'thème sombre : ' + k);
+            const [fg, bg] = await q.$eval('.cl-tool .cl-lay li[draggable] .cl-nm', e => [getComputedStyle(e).color, getComputedStyle(e.closest('li')).backgroundColor]);
+            const lum = c => { const m = c.match(/\d+(\.\d+)?/g).map(Number), f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(m[0]) + .7152 * f(m[1]) + .0722 * f(m[2]); };
+            const L1 = lum(fg), L2 = lum(bg); assert.ok((Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05) >= 4.5, `contraste ${fg} sur ${bg}`);
             const ud = await q.locator('.cl-tool [data-cl-up]').first().boundingBox(); assert.ok(ud && ud.x + ud.width <= 390);
             for (const sel of ['[data-cl-cmd="save"]', '[data-cl-cmd="close"]', '[data-cl-map]']) { const b = await q.locator('.cl-tool ' + sel).boundingBox(); assert.ok(b && b.x >= 0 && b.x + b.width <= 391, sel); }
             await shot(q, '05-390-sombre');

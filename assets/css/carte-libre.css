@@ -48,6 +48,7 @@ dialog.cl-tool::backdrop { background: rgba(0, 0, 0, .3); }
 .cl-ib.is-off { opacity: .4; filter: grayscale(1); }
 .cl-nm { border: 0; background: none; text-align: left; padding: 3px 2px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .cl-ud { display: none; gap: 2px; }
+.cl-lay li.is-sel .cl-ud, .cl-lay li:focus-within .cl-ud { display: inline-flex; }
 .cl-ud button { border: 1px solid var(--line-color, #d6d6d6); background: var(--white, #fff); width: 26px; height: 26px; padding: 0; font-size: 10px; }
 .cl-op { grid-column: 2 / -1; display: none; align-items: center; gap: 6px; font-size: 11px; color: var(--muted, #6d6d6d); }
 .cl-lay li.is-sel .cl-op { display: flex; }

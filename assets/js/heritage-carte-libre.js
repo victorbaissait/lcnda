@@ -468,7 +468,7 @@
         if (th.fond === 'papier') body += `<rect width="${W}" height="${H}" filter="url(#${u}-paper)"/>`;
         if (th.fond === 'quadrille') body += `<rect width="${W}" height="${H}" fill="url(#${u}-grid)"/>`;
         if (th.fond === 'image' && th.fondImage) body += `<image href="${esc(th.fondImage)}" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice" opacity="${f2(num(th.fondOpacity, 60) / 100)}"/>`;
-        body = `<g data-cl-fond="1">${body}</g><g data-cl-map="1">`;
+        body = `<g data-cl-fond="1">${body}</g><g data-cl-pan="1">`;
         spec.layers.forEach(L => { // du fond vers le dessus
             if (L.visible === false) return;
             let inner = ''; try { inner = draw(L); } catch (e) { console.error(e); inner = ''; }
@@ -672,7 +672,7 @@
             mapBox.querySelectorAll('[data-cl-layer]').forEach(g => g.classList.toggle('is-sel', g.dataset.clLayer === sel));
         }
         /* ── les calques (du dessus au fond) ── */
-        const lname = L => L.name || (L.type === 'text' ? `T ${String(L.style?.text || T('Texte libre')).slice(0, 28)}` : L.type === 'annotation' ? String(L.style?.text || T('Annotation')).slice(0, 28) : T(sources[srcOf(L)]?.label || L.type));
+        const lname = L => L.name || (L.type === 'text' ? String(L.style?.text || T('Texte libre')).slice(0, 28) : L.type === 'annotation' ? String(L.style?.text || T('Annotation')).slice(0, 28) : T(sources[srcOf(L)]?.label || L.type));
         function drawLayers() {
             const ul = $('[data-cl-lay]'), D = spec.deco;
             const row = (lid, icon, nm, {eye, lock, op, ud = true, del = true, drag = true} = {}) => `<li data-cl-li="${esc(lid)}" class="${sel === lid ? 'is-sel' : ''}"${drag && !ro ? ' draggable="true"' : ''}>
@@ -933,7 +933,7 @@
             }
             // se déplacer
             const lid = e.target.closest('[data-cl-layer]')?.dataset.clLayer; if (lid && layerOf(lid) && sel !== lid) { sel = lid; drawLayers(); drawPanel(); }
-            drag = {kind: 'pan', x0: pt[0], y0: pt[1], svg, moved: false, mapG: svg.querySelector('[data-cl-map]')}; mapBox.setPointerCapture?.(e.pointerId);
+            drag = {kind: 'pan', x0: pt[0], y0: pt[1], svg, moved: false, mapG: svg.querySelector('[data-cl-pan]')}; mapBox.setPointerCapture?.(e.pointerId);
         });
         mapBox.addEventListener('pointermove', e => {
             if (!drag) return; const pt = svgPt(e, drag.svg), dx = pt[0] - drag.x0, dy = pt[1] - drag.y0; if (Math.abs(dx) + Math.abs(dy) > 1) drag.moved = true; drag.dx = dx; drag.dy = dy;
@@ -969,7 +969,7 @@
             ta.className = 'cl-edit'; ta.value = L.style.text ?? ''; ta.setAttribute('aria-label', T('Le texte'));
             ta.style.left = `${Math.max(0, r.left - box.left)}px`; ta.style.top = `${Math.max(0, r.top - box.top)}px`; ta.style.minWidth = `${Math.max(120, r.width + 20)}px`;
             mapBox.appendChild(ta); ta.focus(); ta.select();
-            const done = ok => { if (!ta.isConnected) return; const v = ta.value; ta.remove(); if (ok && v !== (L.style.text ?? '')) { lastKey = ''; mutate(s => { const l = s.layers.find(x => x.id === L.id); if (l) l.style.text = v; }); } };
+            let over = false; const done = ok => { if (over || !ta.isConnected) return; over = true; const v = ta.value; ta.remove(); if (ok && v !== (L.style.text ?? '')) { lastKey = ''; mutate(s => { const l = s.layers.find(x => x.id === L.id); if (l) l.style.text = v; }); } };
             ta.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); done(true); } if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); done(false); } });
             ta.addEventListener('blur', () => done(true));
         });

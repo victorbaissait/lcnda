@@ -14,17 +14,17 @@
   .pb-flow .pb-b.pb-tile.is-pb-narrow { grid-column: span 6; }
 }
 
-/* le petit ⋯ de chaque bloc : posé à cheval sur le trait du haut, discret tant que la souris n'est pas sur le bloc */
-.pb-more { position: absolute; top: -11px; right: 10px; z-index: 4; width: 24px; height: 20px; min-height: 0; padding: 0; display: inline-grid; place-items: center;
-  font: 700 14px/1 system-ui, sans-serif; color: var(--ink, #111); background: var(--white, #fff); border: 2px solid var(--ink, #111); border-radius: 0; cursor: pointer;
+/* le petit ⋯ de chaque bloc : DANS le bloc, coin en haut à droite (plus à cheval sur le trait), discret tant que la souris n'est pas sur le bloc */
+.pb-more { position: absolute; top: 5px; right: 5px; z-index: 4; width: 24px; height: 20px; min-height: 0; padding: 0; display: inline-grid; place-items: center;
+  font: 700 14px/1 system-ui, sans-serif; color: var(--ink, #111); background: var(--white, #fff); border: 1.5px solid var(--ink, #111); border-radius: 0; cursor: pointer;
   opacity: .28; transition: opacity .12s; box-shadow: none; }
 .pb-b:hover > .pb-more, .pb-b:focus-within > .pb-more, .pb-b:hover > summary > .pb-more, .pb-more:focus-visible, .pb-more.is-open { opacity: 1; }
 .pb-more:hover, .pb-more.is-open { box-shadow: 3px 3px 0 var(--blue, #055dff); }
 .pb-more:focus-visible { outline: 3px solid var(--blue, #055dff); outline-offset: 1px; }
 @media (hover: none) { .pb-more { opacity: .7; } }
-.pb-more.is-in { top: 3px; right: 3px; }
+.pb-more.is-in { top: 4px; right: 4px; }
 details.pb-b > summary { position: relative; }
-details.pb-b > summary > .pb-more { top: -24px; }
+details.pb-b > summary > .pb-more { top: 50%; right: 5px; transform: translateY(-50%); }
 
 /* ✥ ranger sur la page */
 .pb-note { grid-column: 1 / -1; order: -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 14px; border: 2px solid var(--ink, #111);

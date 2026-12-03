@@ -7,7 +7,7 @@ declare(strict_types=1);
  * Le fichier livré, s'il existe, garde toujours la main (une nouvelle version de l'app le reprend).
  */
 
-const GP_ID_RE = '/^t[klv]-[a-z]+(_[a-z]{2,8}){0,2}$/'; // lot V : les galeries d'images de l'Enquête photo (tv-flags, tv-decorations…)
+const GP_ID_RE = '/^t[klvw]-[a-z]+(_[a-z]{2,8}){0,2}$/'; // lot V : les galeries d'images de l'Enquête photo (tv-flags, tv-decorations…) ; lot W : 🏘 les communes du monde (tw-communes_de…)
 
 function gp_dir(): string
 {
@@ -17,7 +17,7 @@ function gp_dir(): string
 /** le fichier installé pour assets/data/<rel>, ou null */
 function gp_route_file(string $rel): ?string
 {
-    if (!preg_match('#^(t[klv]-[a-z]+(?:_[a-z]{2,8}){0,2})\.json\.gz$#', $rel, $m)) { return null; }
+    if (!preg_match('#^(t[klvw]-[a-z]+(?:_[a-z]{2,8}){0,2})\.json\.gz$#', $rel, $m)) { return null; }
     if (is_file(APP_ROOT . '/assets/data/' . $rel)) { return null; }
     $f = gp_dir() . '/' . $m[1] . '.json.gz';
     return is_file($f) ? $f : null;

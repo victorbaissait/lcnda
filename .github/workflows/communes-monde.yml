@@ -1,0 +1,101 @@
+# 🏘 Communes du monde : un pack par pays (communes, Gemeinden, comuni, municipios…), déposé dans la version « telech-w-communes »
+# du dépôt avec son sommaire telech-w-manifest.json (taille, sha256, date, nombre de communes, licence) ; le petit index des pays
+# (assets/data/geo/communes-monde.json : la taille annoncée avant de télécharger) est ensuite enregistré dans la branche lancée.
+#
+# L'app n'embarque aucun de ces packs : cartes des diagrammes (« 🌍 Un autre pays… ») ou Carte libre → « ⤓ Télécharger les communes
+# de <pays> (≈ X Mo) » (assets/js/heritage-communes-monde.js) ; le pack est téléchargé, vérifié (taille, empreinte, gzip) et rangé par
+# lib/grands_packs.php (lot « w »), puis lu sans Internet. Rien de personnel n'est envoyé : seul le nom du pack est demandé.
+# Sources (scripts/communes-monde/pays.json, docs/telechargements-communes-monde.md, assets/data/geo/LICENCES.txt point 9) :
+#  - OpenStreetMap : extraits de Geofabrik (download.geofabrik.de), ODbL 1.0, « © les contributeurs d'OpenStreetMap » ; osmium-tool
+#    garde les limites administratives du niveau des communes avec leur code officiel ;
+#  - geoBoundaries gbOpen (github.com/wmgeolab/geoBoundaries) : la licence de chaque jeu est relue dans ses métadonnées, et le script
+#    s'arrête si elle n'est pas dans la liste des licences ouvertes (scripts/communes-monde/build.js, OUVERTES).
+# Pas de secret : seulement le jeton GitHub de l'atelier (contents: write) pour la version et la branche.
+#
+# Lancer : onglet « Actions » → « Communes du monde » → « Run workflow » ; « pays » = tout, ou une liste (DE,IT,ES).
+# Un pays déjà déposé est remplacé ; un pays raté n'empêche pas les autres (il est dit dans le journal).
+
+name: Communes du monde
+
+on:
+  workflow_dispatch:
+    inputs:
+      pays:
+        description: 'tout, ou des codes de pays séparés par des virgules (ex. DE,IT,ES)'
+        required: true
+        default: 'tout'
+  push:
+    # un envoi qui touche ce fichier fait seulement connaître l'atelier à GitHub (rien n'est fabriqué)
+    branches: ['claude/**']
+    paths: ['.github/workflows/communes-monde.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: communes-monde
+  cancel-in-progress: false
+
+jobs:
+  packs:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: "Préférer IPv4 (pas d’IPv6 sur la machine GitHub)"
+        run: echo 'precedence ::ffff:0:0/96 100' | sudo tee -a /etc/gai.conf
+      - name: Outils (osmium-tool, jq ; topojson 3, licence ISC)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y osmium-tool jq
+          mkdir -p "$RUNNER_TEMP/nm" && cd "$RUNNER_TEMP/nm" && npm init -y >/dev/null && npm install --no-save topojson-server@3.0.1 topojson-simplify@3.0.3 topojson-client@3.1.0
+          echo "NODE_PATH=$RUNNER_TEMP/nm/node_modules" >> "$GITHUB_ENV"
+      - name: Le sommaire déjà en ligne (pour garder les autres pays)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p sortie
+          gh release download telech-w-communes --repo "$GITHUB_REPOSITORY" --pattern telech-w-manifest.json --dir sortie 2>/dev/null || echo '{"version":"","packs":{}}' > sortie/telech-w-manifest.json
+          cp assets/data/geo/communes-monde.json sortie/communes-monde.json
+      - name: Fabriquer les pays demandés
+        env:
+          PAYS: ${{ github.event.inputs.pays }}
+        run: |
+          if [ "$PAYS" = tout ]; then LISTE="$(jq -r '.countries[].c' scripts/communes-monde/pays.json)"; else LISTE="$(echo "$PAYS" | tr ',' ' ' | tr '[:lower:]' '[:upper:]')"; fi
+          ok=0
+          for c in $LISTE; do
+            echo "::group::$c"
+            if bash scripts/communes-monde/sources.sh "$c" "$RUNNER_TEMP/src" && node scripts/communes-monde/build.js "$c" "$RUNNER_TEMP/src" sortie; then ok=$((ok+1)); else echo "::warning::pays raté : $c"; fi
+            rm -rf "$RUNNER_TEMP/src/$c"
+            echo "::endgroup::"
+          done
+          ls -l sortie
+          [ "$ok" -gt 0 ] || { echo "::error::aucun pays fabriqué"; exit 1; }
+      - name: Déposer les packs dans la version « telech-w-communes »
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          gh release view telech-w-communes --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create telech-w-communes --repo "$GITHUB_REPOSITORY" --title "Communes du monde (LCNDA)" --prerelease \
+              --notes "Un pack par pays : contours simplifiés des communes (niveau local), codes officiels quand la source les donne, noms. Installés à la demande par l'app (cartes des diagrammes, Mes grilles, Carte libre). Sources et licences : OpenStreetMap (© les contributeurs d'OpenStreetMap, ODbL 1.0, https://www.openstreetmap.org/copyright ; extraits Geofabrik) et geoBoundaries gbOpen (https://www.geoboundaries.org, CC BY 4.0 pour la compilation ; licence de chaque jeu dans le sommaire telech-w-manifest.json). Détail : docs/telechargements-communes-monde.md."
+          gh release upload telech-w-communes --repo "$GITHUB_REPOSITORY" --clobber sortie/tw-communes_*.json.gz sortie/telech-w-manifest.json
+          cat sortie/telech-w-manifest.json
+      - name: Enregistrer le petit index des pays dans la branche
+        run: |
+          cp sortie/communes-monde.json assets/data/geo/communes-monde.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/data/geo/communes-monde.json
+          git diff --cached --quiet && { echo "rien de neuf"; exit 0; }
+          git commit -m "Communes du monde : index des pays refait sur GitHub (OpenStreetMap ODbL, geoBoundaries)"
+          ok=
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin "$GITHUB_REF_NAME" || { git rebase --abort; sleep 15; continue; }
+            git push origin "HEAD:$GITHUB_REF_NAME" && { ok=1; break; }; sleep 15
+          done
+          [ -n "$ok" ] || { echo "::error::pas enregistré dans la branche"; exit 1; }

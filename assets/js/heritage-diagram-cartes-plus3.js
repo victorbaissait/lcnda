@@ -526,7 +526,9 @@
     const plmCity = p => /^(paris|lyon|marseille)$/.test(fold(String(p.place ?? '').split(',')[0]).trim()); // « Paris » tout court : dans aucun arrondissement
     const SOURCES = [[PAYS_BASE, 'Pays du monde'], [DEP_BASE, 'Départements de France'], ['fr-regions', 'Régions de France'], ['adm1-US', 'États des États-Unis (50 et Washington DC)'], ['adm1-CA', 'Provinces et territoires du Canada'],
         ['adm1-DE', 'Länder d’Allemagne'], ['reg-IT', 'Régions d’Italie'], ['reg-ES', 'Communautés autonomes d’Espagne'], ['ch-cantons', 'Cantons suisses'], ['be-provinces', 'Provinces de Belgique'], [PLM, 'Arrondissements de Paris, Lyon et Marseille'], ['place', 'Villes et lieux de ta base']];
-    const BASE_SET = new Set(SOURCES.map(x => x[0]).filter(x => x !== 'place')), BASE_OK = {has: b => BASE_SET.has(b) || /^(adm1|reg)-[A-Z]{2}$/.test(String(b))};
+    const BASE_SET = new Set(SOURCES.map(x => x[0]).filter(x => x !== 'place')), BASE_OK = {has: b => BASE_SET.has(b) || /^(adm1|reg)-[A-Z]{2}$/.test(String(b)) || /^w-[A-Z]{2}-communes$/.test(String(b))}; // 🏘 w-<pays>-communes : les communes d'un pays installées (heritage-communes-monde.js)
+    /** les fonds proposés dans l'éditeur : ceux de toujours, plus les communes des pays installés (avant « Villes et lieux de ta base ») */
+    const sourcesList = () => { const w = ext.communesMonde?.installedList?.() || []; return [...SOURCES.slice(0, -1), ...w.map(cc => [`w-${cc}-communes`, i18n('Communes : {p}', {p: ext.communesMonde.countryName(cc)})]), SOURCES[SOURCES.length - 1]]; };
     const int = (v, lo, hi) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? clamp(n, lo, hi) : lo; };
     const newId = () => Date.now().toString(36).slice(-6) + Math.random().toString(36).slice(2, 6);
     /* La grille peut aussi garder : des groupes de cases ({id, nom, couleur} : « France », « Belgique »…), la façon de les séparer
@@ -702,7 +704,7 @@
         return {lay, cells};
     }
     /** le nom d'un fond, pour dire à quoi une case est liée */
-    const baseName = b => { const s0 = SOURCES.find(x => x[0] === b); if (s0) return i18n(s0[1]); const m = String(b).match(/^(?:adm1|reg)-([A-Z]{2})$/); if (m) return i18n('Régions, provinces : {p}', {p: GC.paysList().find(x => x[0] === m[1])?.[1] || m[1]}); return b; };
+    const baseName = b => { const s0 = SOURCES.find(x => x[0] === b); if (s0) return i18n(s0[1]); const w = String(b).match(/^w-([A-Z]{2})-communes$/); if (w) return i18n('Communes : {p}', {p: ext.communesMonde?.countryName?.(w[1]) || w[1]}); const m = String(b).match(/^(?:adm1|reg)-([A-Z]{2})$/); if (m) return i18n('Régions, provinces : {p}', {p: GC.paysList().find(x => x[0] === m[1])?.[1] || m[1]}); return b; };
     /** chercher une zone (un fond) ou un lieu de la base, par son nom ou son code ; « * » : départements (outre-mer compris), régions, pays et lieux */
     async function findZones(src, q) {
         const f = fold(q);
@@ -723,7 +725,7 @@
         let multi = new Set(), slot = null, selMode = false, linkOpen = false, undo = [], pendingShove = null;
         cur = cleanGrid(JSON.parse(JSON.stringify(cur)));
         const dis = ro ? ' disabled' : '', hid = ro ? ' hidden' : '';
-        const srcSel = SOURCES.map(([k, l]) => `<option value="${esc(k)}">${esc(i18n(l))}</option>`).join('');
+        const srcSel = sourcesList().map(([k, l]) => `<option value="${esc(k)}">${esc(/^w-/.test(k) ? l : i18n(l))}</option>`).join('');
         const B = (attr, label, title = '') => `<button type="button" class="button small secondary" ${attr}${dis}${title ? ` title="${esc(title)}"` : ''}>${esc(label)}</button>`;
         dlg.innerHTML = `<span class="eyebrow">🔲 ${esc(i18n('MA PROPRE GRILLE'))}</span><h2>${esc(i18n('Ma propre grille'))}</h2>
             <p class="muted">${esc(ro ? i18n('Mode consultation : tu peux voir et utiliser tes grilles, pas les changer.') : i18n('Ajoute des pays, des régions, des départements ou des villes, puis pose-les sur la grille : glisse-les, ou choisis-en un et bouge-le avec les flèches du clavier.'))}</p>

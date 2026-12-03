@@ -14,25 +14,24 @@
     {"c": "NO", "src": "osm", "geofabrik": "europe/norway", "levels": [7], "codeTags": ["ref"], "codeRe": "^\\d{4}$", "codes": "kommunenummer (4 chiffres, 0301)", "word": "kommuner", "units": 357},
     {"c": "FI", "src": "osm", "geofabrik": "europe/finland", "levels": [8], "codeTags": ["ref"], "codeRe": "^\\d{3}$", "codes": "kuntanumero (3 chiffres, 091)", "word": "kunnat", "units": 308},
     {"c": "MA", "src": "osm", "geofabrik": "africa/morocco", "levels": [8], "codeTags": [], "codeRe": "", "codes": "numéro de la limite OpenStreetMap (pas de code officiel ouvert)", "word": "communes", "units": 1538},
-    {"c": "HU", "src": "gb", "gb": "HUN/ADM3", "codes": "identifiant geoBoundaries (pas de code officiel dans la source)", "word": "települések", "units": 3357},
-    {"c": "RO", "src": "gb", "gb": "ROU/ADM2", "codes": "identifiant geoBoundaries (pas de code officiel dans la source)", "word": "comune", "units": 3235},
+    {"c": "HU", "src": "osm", "geofabrik": "europe/hungary", "levels": [8], "codeTags": [], "codeRe": "", "codes": "numéro de la limite OpenStreetMap (geoBoundaries a des noms abîmés pour la Hongrie)", "word": "települések", "units": 3155},
+    {"c": "RO", "src": "gb", "gb": "ROU/ADM2", "titleCase": true, "codes": "identifiant geoBoundaries (pas de code officiel dans la source)", "word": "comune", "units": 3235},
     {"c": "GR", "src": "gb", "gb": "GRC/ADM3", "codes": "identifiant geoBoundaries (pas de code officiel dans la source)", "word": "dímoi", "units": 326},
-    {"c": "SK", "src": "gb", "gb": "SVK/ADM3", "codes": "identifiant geoBoundaries (pas de code officiel dans la source)", "word": "obce", "units": 2941},
-    {"c": "HR", "src": "gb", "gb": "HRV/ADM2", "codes": "identifiant geoBoundaries (pas de code officiel dans la source)", "word": "općine", "units": 560},
-    {"c": "SI", "src": "gb", "gb": "SVN/ADM2", "codes": "identifiant geoBoundaries (pas de code officiel dans la source)", "word": "občine", "units": 213},
+    {"c": "HR", "src": "gb", "gb": "HRV/ADM2", "stripPrefix": "^(Općina|Grad) ", "codes": "identifiant geoBoundaries (pas de code officiel dans la source)", "word": "općine", "units": 560},
     {"c": "BG", "src": "gb", "gb": "BGR/ADM2", "codes": "identifiant geoBoundaries (pas de code officiel dans la source)", "word": "obshtini", "units": 265},
     {"c": "DZ", "src": "gb", "gb": "DZA/ADM3", "codes": "identifiant geoBoundaries (pas de code officiel dans la source)", "word": "communes", "units": 1540},
-    {"c": "TN", "src": "gb", "gb": "TUN/ADM2", "codes": "identifiant geoBoundaries (pas de code officiel dans la source)", "word": "délégations", "units": 264},
+    {"c": "TN", "src": "gb", "gb": "TUN/ADM2", "codes": "identifiant geoBoundaries (noms en arabe dans la source : les lieux se rattachent surtout par leurs coordonnées)", "word": "délégations", "units": 264},
     {"c": "CA", "src": "gb", "gb": "CAN/ADM3", "codes": "identifiant geoBoundaries (subdivisions de recensement de Statistique Canada)", "word": "municipalités", "units": 5162},
     {"c": "BR", "src": "gb", "gb": "BRA/ADM2", "codes": "identifiant geoBoundaries (municípios de l'IBGE)", "word": "municípios", "units": 5570},
     {"c": "AR", "src": "gb", "gb": "ARG/ADM2", "codes": "identifiant geoBoundaries (pas de code officiel dans la source)", "word": "departamentos", "units": 526},
     {"c": "MX", "src": "gb", "gb": "MEX/ADM2", "codes": "identifiant geoBoundaries (pas de code officiel dans la source)", "word": "municipios", "units": 2457},
     {"c": "AU", "src": "gb", "gb": "AUS/ADM2", "codes": "identifiant geoBoundaries (Local Government Areas de l'ABS)", "word": "local government areas", "units": 547},
-    {"c": "RU", "src": "gb", "gb": "RUS/ADM2", "codes": "identifiant geoBoundaries (pas de code officiel dans la source)", "word": "raïons", "units": 2328}
+    {"c": "RU", "src": "gb", "gb": "RUS/ADM2", "codes": "identifiant geoBoundaries (noms anglais des raïons : les lieux se rattachent surtout par leurs coordonnées)", "word": "raïons", "units": 2328}
   ],
   "linkOnly": [
     {"what": "Communes de toute l'Union européenne et de l'AELE (LAU, Eurostat GISCO)", "why": "Données © EuroGeographics : les conditions de GISCO pour les unités administratives réservent l'usage au non commercial et ne permettent pas de les redistribuer à des tiers ; la page des conditions n'était pas joignable depuis l'atelier pour vérifier une version ouverte. Lien seulement.", "url": "https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units/local-administrative-units"},
     {"what": "Royaume-Uni (civil parishes) et Irlande (civil parishes, townlands)", "why": "Pas de découpage communal uniforme : les paroisses civiles d'OpenStreetMap ne couvrent qu'une partie du pays. À reprendre (townlands.ie, ODbL ; ONS, Open Government Licence) si on le veut.", "url": "https://www.townlands.ie/"},
+    {"what": "Slovaquie et Slovénie (geoBoundaries)", "why": "Les noms de la source ont perdu leurs lettres accentuées (« Dobiina » pour Dobšiná) : pas mis en pack ; à refaire depuis OpenStreetMap (obce : admin_level 9 ; občine : admin_level 8) après vérification.", "url": "https://www.geoboundaries.org/"},
     {"what": "Jeux geoBoundaries sous une licence non ouverte (« Other - Direct Permission », « Other - Humanitarian », licence propre d'un institut)", "why": "Pas une licence ouverte connue : jamais mis dans un pack (le script s'arrête).", "url": "https://www.geoboundaries.org/"}
   ]
 }

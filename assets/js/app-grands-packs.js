@@ -1,5 +1,5 @@
 /**
- * LCNDA — 📦 Les grands packs des lots K et L, installés à la demande (lib/grands_packs.php, scripts/grands-packs.js).
+ * LCNDA — 📦 Les grands packs des lots K, L, V et W (🏘 communes du monde : heritage-communes-monde.js), installés à la demande (lib/grands_packs.php, scripts/grands-packs.js).
  * Ils ne sont pas livrés avec l'app (trop gros) : les biens protégés par pays (tk-patrimoine_<pays>), les cimetières du monde
  * (tl-cimetieres), les mines du monde (tl-mines)… Ils se téléchargent une fois (Réglages → 🗂 Données, ou le bouton
  * « 📦 Installer (≈ N Mo) » de Réglages → 🌍 Le monde à côté et → 🌐 Les équivalents d'ailleurs), puis ils sont lus sans Internet,
@@ -22,7 +22,7 @@
     const toast = (m, k) => A().toast?.(m, k);
     const kiosk = () => !!(root.document?.body?.classList.contains('is-kiosk') || root.LCNDA_GUEST);
     const fmtSize = b => { b = Number(b) || 0; return b >= 1e6 ? `${(Math.round(b / 1e5) / 10).toLocaleString('fr-FR')} ${T('Mo')}` : `${Math.max(1, Math.round(b / 1e3))} ${T('Ko')}`; };
-    const ID_RE = /^t[klv]-[a-z]+(_[a-z]{2,8}){0,2}$/; // v : 🖼 les galeries d'images de l'Enquête photo (heritage-enquete-photo-galeries.js)
+    const ID_RE = /^t[klvw]-[a-z]+(_[a-z]{2,8}){0,2}$/; // v : 🖼 les galeries d'images de l'Enquête photo (heritage-enquete-photo-galeries.js) ; w : 🏘 les communes du monde (heritage-communes-monde.js)
 
     /* les packs connus de l'app et leur poids (≈, la dernière fabrication) : le bouton le dit sans rien demander à Internet */
     const PAYS = {gb: 'Royaume-Uni', ie: 'Irlande', nl: 'Pays-Bas', be: 'Belgique', lu: 'Luxembourg', de: 'Allemagne', ch: 'Suisse', at: 'Autriche', it: 'Italie', es: 'Espagne',
@@ -54,8 +54,12 @@
      *  sans rien demander à Internet ; les autres : seulement la taille */
     const ROWS = {'tv-vehicles': 6547, 'tv-vehicles_cars': 9062, 'tv-vehicles_other': 7977};
     const approxRows = id => ROWS[id] || 0;
-    const nameOf = id => { const m = String(id).match(/^tk-patrimoine_([a-z]{2})$/); return m ? `🏛 ${T('Biens protégés')} · ${T(PAYS[m[1]] || m[1].toUpperCase())}` : T(OTHER[id] || id); };
-    const approx = id => { const m = String(id).match(/^tk-patrimoine_([a-z]{2})$/); return (m ? SIZE[m[1]] : SIZE[id]) || 0; };
+    // 🏘 lot W : les communes d'un pays (tw-communes_<pays>) — nom et poids lus dans le petit index livré (heritage-communes-monde.js)
+    const CMW = () => ext.communesMonde || null;
+    const nameOf = id => { const m = String(id).match(/^tk-patrimoine_([a-z]{2})$/); if (m) return `🏛 ${T('Biens protégés')} · ${T(PAYS[m[1]] || m[1].toUpperCase())}`;
+        const w = String(id).match(/^tw-communes_([a-z]{2})$/); if (w) return `🏘 ${T('Communes')} · ${CMW()?.countryName?.(w[1].toUpperCase()) || w[1].toUpperCase()}`;
+        return T(OTHER[id] || id); };
+    const approx = id => { const m = String(id).match(/^tk-patrimoine_([a-z]{2})$/); if (m) return SIZE[m[1]] || 0; if (/^tw-/.test(String(id))) return CMW()?.approx?.(id) || 0; return SIZE[id] || 0; };
     const KNOWN = [...Object.keys(PAYS).map(c => `tk-patrimoine_${c}`), ...Object.keys(OTHER)];
 
     /* ─────────── l'état (local) et le sommaire en ligne (au clic seulement) ─────────── */

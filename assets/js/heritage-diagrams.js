@@ -362,6 +362,7 @@
     function optHtml(o, spec) {
         if (o.when && !o.when(spec)) return '';
         const v = spec.o?.[o.k], at = `data-opt="${esc(o.k)}"`;
+        if (o.type === 'html') { const h = o.html?.(spec) || ''; return h ? `<div class="h-dg-opthtml">${h}</div>` : ''; } // un petit bloc fait par la sorte (🏘 « ⤓ Télécharger les communes de… » : heritage-communes-monde.js)
         if (o.type === 'link') { const h = o.href?.(spec) || ''; return h ? `${window.LCNDA_UI.extLink(h, o.label, {cls: 'button small secondary h-dg-optlink'})}` : (o.hint ? `<small class="ui-hint">${esc(o.hint)}</small>` : ''); } // un lien vers un site (ouvert dans le navigateur)
         if (o.type === 'check') return `<label class="ui-toggle"><input type="checkbox" ${at} ${(v ?? o.def) ? 'checked' : ''}><i></i>${esc(o.label)}</label>`;
         // une longue liste (les pays du monde) : rangée en groupes, avec une case pour chercher (filtrée par la sorte : heritage-diagram-cartes.js)

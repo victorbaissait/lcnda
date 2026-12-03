@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<osm version='0.6' generator='test'>
+<node id='1' version='1' lat='48.0' lon='11.0'/>
+<node id='2' version='1' lat='48.0' lon='11.1'/>
+<node id='3' version='1' lat='48.1' lon='11.1'/>
+<node id='4' version='1' lat='48.1' lon='11.0'/>
+<node id='5' version='1' lat='48.0' lon='11.2'/>
+<node id='6' version='1' lat='48.1' lon='11.2'/>
+<node id='7' version='1' lat='47.9' lon='10.9'/>
+<node id='8' version='1' lat='47.9' lon='11.3'/>
+<node id='9' version='1' lat='48.2' lon='11.3'/>
+<node id='10' version='1' lat='48.2' lon='10.9'/>
+<way id='1' version='1'><nd ref='1'/><nd ref='2'/><nd ref='3'/><nd ref='4'/><nd ref='1'/></way>
+<way id='2' version='1'><nd ref='2'/><nd ref='5'/><nd ref='6'/><nd ref='3'/><nd ref='2'/></way>
+<way id='3' version='1'><nd ref='7'/><nd ref='8'/><nd ref='9'/><nd ref='10'/><nd ref='7'/></way>
+<relation id='101' version='1'><member type='way' ref='1' role='outer'/><tag k='type' v='boundary'/><tag k='boundary' v='administrative'/><tag k='admin_level' v='8'/><tag k='name' v='Valombre'/><tag k='name:fr' v='Valombre-la-Grande'/><tag k='de:amtlicher_gemeindeschluessel' v='09199001'/></relation>
+<relation id='102' version='1'><member type='way' ref='2' role='outer'/><tag k='type' v='boundary'/><tag k='boundary' v='administrative'/><tag k='admin_level' v='8'/><tag k='name' v='Mazaudheim'/><tag k='de:amtlicher_gemeindeschluessel' v='09199002'/></relation>
+<relation id='103' version='1'><member type='way' ref='3' role='outer'/><tag k='type' v='boundary'/><tag k='boundary' v='administrative'/><tag k='admin_level' v='6'/><tag k='name' v='Landkreis Lacombe'/><tag k='de:amtlicher_gemeindeschluessel' v='09199'/></relation>
+</osm>
