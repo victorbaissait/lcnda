@@ -27,7 +27,7 @@ header('X-Content-Type-Options: nosniff');
     <meta name="color-scheme" content="light">
     <title>Carnet numérique des ancêtres</title>
     <script src="assets/js/app-observateurs.js?v=2"></script>
-    <link rel="stylesheet" href="assets/css/app.css?v=306">
+    <link rel="stylesheet" href="assets/css/app.css?v=307">
     <link rel="stylesheet" href="assets/css/picker.css?v=7">
     <link rel="stylesheet" href="assets/css/lieux-doublons.css?v=2">
     <link rel="stylesheet" href="assets/css/heritage.css?v=296">
@@ -1310,13 +1310,13 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-carte-couleurs.js?v=7" defer></script><!-- 🎨 couleurs et formes des sortes sur toutes les cartes (Réglages → Cartes et fonds de carte) -->
 <script src="assets/js/app-carte.js?v=27" defer></script>
 <script src="assets/js/app-tableau-de-bord.js?v=33" defer></script>
-<script src="assets/js/app-enquetes.js?v=30" defer></script>
+<script src="assets/js/app-enquetes.js?v=31" defer></script>
 <script src="assets/js/app-enquetes-six.js?v=2" defer></script><!-- 🕵️ Enquêtes : 📷 Enquête photo et 📌 Pistes (grille 3 × 2) -->
 <script src="assets/js/heritage-enquete-perso.js?v=11" defer></script><!-- 🧩 page d’une enquête à la carte : blocs, cadres à soi, documents, cotes, états et champs des pistes, frise / carte / tableau, modèles -->
 <script src="assets/js/heritage-cotes.js?v=4" defer></script><!-- 🏷 cotes d’archives : fiche d’une cote (reconnue partout), menu 🧺 📎, liste « 🏷 Cotes » (lib/cotes.php) -->
 
 <script src="assets/js/app-chrono-recherche.js?v=1" defer></script>
-<script src="assets/js/app-harmony.js?v=10" defer></script>
+<script src="assets/js/app-harmony.js?v=11" defer></script>
 <script src="assets/js/app-fonts.js?v=6" defer></script><!-- 🔤 la liste commune des polices (toutes, en familles, + mes polices, ordinateur) et le sélecteur commun -->
 <script src="assets/js/app-ui.js?v=55" defer></script>
 <script src="assets/js/heritage-cadres.js?v=13" defer></script><!-- 🖌 cadres : trait, couleur, coins des blocs, widgets et sections -->
@@ -1416,7 +1416,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-calendar-more.js?v=7" defer></script>
 <script src="assets/js/heritage-lecture-autrefois.js?v=10" defer></script>
 <script src="assets/js/heritage-links.js?v=30" defer></script>
-<script src="assets/js/heritage-more.js?v=431" defer></script>
+<script src="assets/js/heritage-more.js?v=432" defer></script>
 <script src="assets/js/heritage-organiser-nouveau.js?v=1" defer></script>
 <script src="assets/js/heritage-controle.js?v=15" defer></script>
 <script src="assets/js/heritage-commune-histoire.js?v=2" defer></script>
@@ -1479,7 +1479,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/ui-objets.js?v=3" defer></script>
 <script src="assets/js/ui-onglets-organiser.js?v=1" defer></script><!-- 🗂 Organiser les onglets : la fenêtre commune (Successions, recueil) -->
 <script src="assets/js/ui-page-blocs.js?v=6" defer></script><!-- ⚙︎ Disposition des blocs d’une page : ordre, largeur, montrer, ⋯ et 🖼 cadre de chaque bloc -->
-<script src="assets/js/heritage-boards.js?v=64" defer></script>
+<script src="assets/js/heritage-boards.js?v=65" defer></script>
 <script src="assets/js/heritage-board-tx.js?v=3" defer></script>
 <script src="assets/js/heritage-dnd.js?v=19" defer></script>
 <script src="assets/js/heritage-retouch-rotation.js?v=2" defer></script>
@@ -1877,9 +1877,9 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-sections.js?v=20" defer></script>
 
 <script src="assets/js/app-premier.js?v=7" defer></script>
-<script src="assets/js/app-visite.js?v=3" defer></script>
+<script src="assets/js/app-visite.js?v=4" defer></script>
 <script src="assets/js/app-je-veux.js?v=6" defer></script><!-- 🧭 Je veux… : ⌘K, Recherche, Listes, Réglages (le moteur et les écrans se chargent à la première ouverture : app-je-veux-moteur.js, app-je-veux-ui.js) -->
-<script src="assets/js/app-aide-haut.js?v=3" defer></script><!-- ❓ le bouton « ? » en haut à droite : la FAQ et « Je veux faire » dans une seule case -->
+<script src="assets/js/app-aide-haut.js?v=4" defer></script><!-- ❓ le bouton « ? » en haut à droite : la FAQ et « Je veux faire » dans une seule case -->
 <script src="assets/js/app-a-trier.js?v=4" defer></script>
 <script src="assets/js/heritage-comptes-famille.js?v=5" defer></script>
 <script src="assets/js/app-htr-correction.js?v=2" defer></script>

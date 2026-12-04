@@ -2,3 +2,9 @@ fr ¦ en ¦ es ¦ de ¦ it ¦ pt ¦ pl ¦ nl
 # ☰ Liste | ▦ Fiches : les tableaux compacts (UI.listTableHtml, assets/js/app-ui.js) des Enquêtes, Enquêtes photo, Atelier de recherche et Mes fiches
 Projet ¦ Project ¦ Proyecto ¦ Projekt ¦ Progetto ¦ Projeto ¦ Projekt ¦ Project
 Blocs ¦ Blocks ¦ Bloques ¦ Blöcke ¦ Blocchi ¦ Blocos ¦ Bloki ¦ Blokken
+# 🧩 Tableaux et 🔦 Battues en liste (heritage-boards.js boardsTable, app-enquetes.js battueTable)
+Nom du tableau ¦ Board name ¦ Nombre del tablero ¦ Name der Tafel ¦ Nome della lavagna ¦ Nome do quadro ¦ Nazwa tablicy ¦ Naam van het bord
+Rangé dans ¦ Filed in ¦ Guardado en ¦ Abgelegt in ¦ Archiviata in ¦ Arquivado em ¦ Umieszczona w ¦ Opgeborgen in
+Sous-dossiers ¦ Subfolders ¦ Subcarpetas ¦ Unterordner ¦ Sottocartelle ¦ Subpastas ¦ Podfoldery ¦ Submappen
+tableaux ¦ boards ¦ tableros ¦ Tafeln ¦ lavagne ¦ quadros ¦ tablice ¦ borden
+battues ¦ search sweeps ¦ batidas ¦ Suchaktionen ¦ battute ¦ batidas ¦ przeszukania ¦ zoektochten

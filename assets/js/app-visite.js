@@ -329,20 +329,27 @@
         if (why === 'never') lsSet({never: true});
         if (silent) return;
         const toast = A().toast;
-        if (why === 'done') toast?.('✓ Visite terminée. Pour la revoir : Réglages → FAQ / tuto → « ▶ Relancer la visite guidée ».', 'success');
-        else if (why === 'skip' || why === 'later' || why === 'never') toast?.('Visite guidée fermée. Tu la retrouves dans Réglages → FAQ / tuto.');
+        if (why === 'done') toast?.('✓ Visite terminée. Pour la revoir : bouton ❓ Aide → « ▶ Visite guidée ».', 'success');
+        else if (why === 'skip' || why === 'later' || why === 'never') toast?.('Visite guidée fermée. Tu la retrouves dans ❓ Aide → « ▶ Visite guidée ».');
         else if (why === 'empty') toast?.('Rien à montrer sur cet écran pour l’instant.');
         try { if (t.back && t.back.isConnected && !dialogOpen()) t.back.focus({preventScroll: true}); } catch (_) {}
     }
 
+    /* pourquoi la visite ne démarre pas (au lieu de ne rien faire) */
+    function why() {
+        if (document.body.classList.contains('is-kiosk')) return 'Pas de visite guidée en mode consultation.';
+        if (document.documentElement.classList.contains('ms-open') || document.querySelector('.ms-root:not([hidden])')) return 'Pas de visite guidée en mode simple : repasse en mode complet (bouton en haut), puis ❓ Aide → « ▶ Visite guidée ».';
+        if (document.querySelector('#app.is-not-ready')) return 'L’app finit de s’ouvrir : réessaie dans un instant.';
+        return 'La visite guidée n’est pas possible ici.';
+    }
     // tout bouton [data-tour-start] relance la visite (FAQ, aide…)
     document.addEventListener('click', e => {
         const b = e.target.closest?.('[data-tour-start]'); if (!b) return;
         e.preventDefault();
-        if (!start({force: true})) A().toast?.(document.body.classList.contains('is-kiosk') ? 'Pas de visite guidée en mode consultation.' : 'La visite guidée n’est pas possible ici.');
+        if (!start({force: true})) A().toast?.(why());
     });
 
-    ext.tour = {start, offer, guide, stop: (why) => stop(why || 'skip'), isActive: () => !!T, seen: () => !!lsGet().seen, forget: () => { try { localStorage.removeItem(KEY); } catch (_) {} }, steps: () => STEPS.map(({id, title, text, targets}) => ({id, title, text, targets: [...targets]})), KEY};
+    ext.tour = {start, offer, guide, why, stop: (why) => stop(why || 'skip'), isActive: () => !!T, seen: () => !!lsGet().seen, forget: () => { try { localStorage.removeItem(KEY); } catch (_) {} }, steps: () => STEPS.map(({id, title, text, targets}) => ({id, title, text, targets: [...targets]})), KEY};
     const app = window.LCNDA_APP = window.LCNDA_APP || {};
     app.startTour = opts => start(opts || {});
     app.offerTour = () => offer();

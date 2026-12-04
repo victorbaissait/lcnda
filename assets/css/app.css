@@ -5369,3 +5369,7 @@ html:not([lang="fr"]) .dashboard-widget-catalog-item strong,html:not([lang="fr"]
 
 /* « hidden » gagne toujours : des règles comme .checkbox-line{display:flex!important} (même poids, plus loin) l'emportaient sur [hidden]{display:none!important} — les listes de choix filtrées (« Chercher un choix… ») ne se filtraient plus */
 [hidden][hidden] { display: none !important; }
+/* 🧩 voisins d'un crayon/poubelle encadrés (app-harmony.js) : 🖌, ⧉, ↑, ↓… avec le même cadre */
+button.ia-mate{width:29px!important;height:29px!important;min-width:29px!important;min-height:29px!important;padding:0!important;display:inline-grid!important;place-items:center;font-size:14px;line-height:1;border:1.5px solid var(--ink)!important;background:var(--card-bg,#fff)!important;color:var(--ink)!important;border-radius:0!important;box-shadow:2px 2px 0 rgba(5,93,255,.2)}
+button.ia-mate:hover{color:var(--on-blue,#fff)!important;background:var(--blue)!important}
+button.ia-mate.ia-mate-tool{width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;border-width:1px!important;box-shadow:none;font-size:12px}

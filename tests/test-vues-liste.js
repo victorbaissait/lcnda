@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-/* ☰ Liste | ▦ Fiches sur quatre pages (UI.listTableHtml / UI.listTableSort, assets/js/app-ui.js ; assets/css/ui.css « ☰ Liste ») :
- *  🔍 Enquêtes (assets/js/app-enquetes.js), 📷 Enquêtes photo (app-enquetes-six.js), 📚 Atelier de recherche (heritage-research.js),
- *  📒 Mes fiches et ⭐ Mes modèles (heritage-fiches.js).
+/* ☰ Liste | ▦ Fiches sur six pages (UI.listTableHtml / UI.listTableSort, assets/js/app-ui.js ; assets/css/ui.css « ☰ Liste ») :
+ *  🔍 Enquêtes et 🔦 Battues (assets/js/app-enquetes.js), 📷 Enquêtes photo (app-enquetes-six.js), 📚 Atelier de recherche (heritage-research.js),
+ *  📒 Mes fiches et ⭐ Mes modèles (heritage-fiches.js), 🧩 Tableaux (heritage-boards.js).
  *  - le choix « Liste | Fiches » est dans la colonne de gauche, et retenu après rechargement (lcnda-listbar / lcnda-view, comme les autres listes) ;
  *  - en liste : un tableau (vignette, nom qui ouvre, colonnes, ⋯ comme sur la fiche) ; un clic sur un titre de colonne range
  *    (le nom et la date choisissent le tri de « Trier » quand la page en a un) ; les autres colonnes rangent à l'écran, retenu ;
@@ -39,6 +39,10 @@ $a = $per('Pierre', 'MAZAUD', 'male'); $b = $per('Marie', 'LACOMBE', 'female'); 
 $inv = function ($pid, $title, $st, $date) use ($pdo) { $pdo->prepare("INSERT INTO investigations(person_id,title,status,question,created_at) VALUES(?,?,?,?,?)")->execute([$pid, $title, $st, 'Où et quand ?', $date]); return (int) $pdo->lastInsertId(); };
 $i1 = $inv($a, 'Baptême de Pierre MAZAUD', 'open', '2026-03-01 10:00:00'); $i2 = $inv($b, 'Contrat de Marie LACOMBE', 'paused', '2026-01-01 10:00:00'); $i3 = $inv($c, 'Armée de Louis DURAND', 'closed', '2026-02-01 10:00:00');
 $m = []; foreach (['p1' => 'Noce à VALOMBRE', 'p2' => 'Classe de 1920', 'p3' => 'Moulin'] as $f => $t) { $pdo->prepare("INSERT INTO media(title,filename,media_type) VALUES(?,?,'image')")->execute([$t, "$f.png"]); $m[] = (int) $pdo->lastInsertId(); }
+$pdo->prepare('INSERT INTO commune_contours(insee_code,name,geometry_json,min_lon,min_lat,max_lon,max_lat) VALUES(?,?,?,?,?,?,?)')->execute(['19272', 'Tulle', json_encode(['type' => 'Polygon', 'coordinates' => [[[1.7, 45.2], [1.8, 45.2], [1.8, 45.3], [1.7, 45.3], [1.7, 45.2]]]]), 1.7, 45.2, 1.8, 45.3]);
+foreach ([['Naissance de Pierre MAZAUD', 'naissance', 'open', '2026-03-01 10:00:00', 0], ['Mariage de Marie LACOMBE', 'mariage', 'paused', '2026-01-01 10:00:00', 2], ['Décès de Louis DURAND', 'deces', 'closed', '2026-02-01 10:00:00', 1]] as [$t, $ty, $st, $d, $n]) {
+    $pdo->prepare("INSERT INTO battues(title,target_type,start_insee_code,max_level,status,created_at) VALUES(?,?,'19272',1,?,?)")->execute([$t, $ty, $st, $d]); $bid = (int) $pdo->lastInsertId();
+    for ($k = 0; $k < $n; $k++) $pdo->prepare("INSERT INTO battue_search_items(battue_id,insee_code,record_type,period,status) VALUES(?,?,?,?,?)")->execute([$bid, '19272', $ty, '1850-1860', 'todo']); }
 echo json_encode(compact('a', 'b', 'c', 'i1', 'i2', 'i3', 'm'));`], {cwd: root, encoding: 'utf8', env});
     if (seed.status !== 0 || !/"i1"/.test(seed.stdout)) { console.error(seed.stderr || seed.stdout); process.exit(1); }
     const ID = JSON.parse(seed.stdout.trim().split('\n').pop());
@@ -59,15 +63,18 @@ echo json_encode(compact('a', 'b', 'c', 'i1', 'i2', 'i3', 'm'));`], {cwd: root, 
         for (const [i, title] of [[0, 'Noce à VALOMBRE'], [1, 'Classe de 1920 à Tulle'], [2, 'Le moulin des DURAND']]) { const r = await post('ep_write', {op: 'create', media_ids: [ID.m[i]], title}); assert.ok(r.id, JSON.stringify(r)); }
         for (const [title, kind, sub] of [['Les meuniers de VALOMBRE', 'these', 'XVIIIe-XIXe siècles'], ['La famille LACOMBE', 'livre', ''], ['Bataillons de Tulle', 'article', '1914-1918']]) { const r = await post('save_atelier_project', {title, kind, subtitle: sub, status: 'active', folders: [{name: 'Sources'}]}); assert.ok(r.id, JSON.stringify(r)); }
         for (const [title, sub] of [['Le métier de meunier', 'Moulins à eau'], ['Valombre au XIXe siècle', ''], ['Agriculture en Corrèze', 'Seigle et châtaignes']]) { const r = await post('save_topic_sheet', {title, subtitle: sub, icon: '📒', blocks: [{id: 'b1', type: 'text', text: 'Texte'}]}); assert.ok(r.id, JSON.stringify(r)); }
+        for (const [title, part, n] of [['Mur de VALOMBRE', 'Piste 1', 2], ['Frise LACOMBE', '', 0], ['Les meuniers MAZAUD', 'Les témoins', 1]]) { const r = await post('save_board', {title, part, data: {items: Array.from({length: n}, (_, i) => ({id: 'n' + i, type: 'note', text: 'Note', x: i * 220, y: 0, w: 200, h: 140}))}}); assert.ok(r.id, JSON.stringify(r)); }
         { const r = await post('save_topic_sheet', {title: 'Modèle village', subtitle: 'Pour chaque commune', icon: '🏘️', template: true, blocks: [{id: 'b1', type: 'text', text: ''}]}); assert.ok(r.id, JSON.stringify(r)); }
 
-        const goEnq = async tab => { await p.evaluate(k => { const A = window.LCNDA_APP; if (A.state.atelier) A.state.atelier.project = 0; Object.assign(A.state, {enquetesTab: k, currentInvestigationId: 0, currentBattueId: 0, investigationFolderId: 0}); A.setModule('enquetes'); }, tab); await sleep(300); };
+        const goEnq = async tab => { await p.evaluate(k => { const A = window.LCNDA_APP; if (A.state.atelier) A.state.atelier.project = 0; Object.assign(A.state, {enquetesTab: k, currentInvestigationId: 0, currentBattueId: 0, currentBoardId: 0, investigationFolderId: 0}); A.setModule('enquetes'); }, tab); await sleep(300); };
         const goFiches = async () => { await p.evaluate(() => { const A = window.LCNDA_APP; A.state.ficheId = 0; A.setModule('fiches'); }); await p.waitForSelector('#workspace .h-fi-index', {timeout: 20000}); await sleep(200); };
         const PAGES = {
             enquetes: {go: () => goEnq('enquetes'), page: '#workspace .enq-list-page', toggle: '#sidebar-content [data-enq-bar] .ui-viewtoggle', names: ['Armée de Louis DURAND', 'Baptême de Pierre MAZAUD', 'Contrat de Marie LACOMBE']},
             photo: {go: () => goEnq('photo'), page: '#workspace .enq-photo-page', toggle: '#sidebar-content [data-enq-bar] .ui-viewtoggle', names: ['Classe de 1920 à Tulle', 'Le moulin des DURAND', 'Noce à VALOMBRE']},
             atelier: {go: () => goEnq('atelier'), page: '#workspace .h-at', toggle: '#sidebar-content [data-at-viewbar] .ui-viewtoggle', names: ['Bataillons de Tulle', 'La famille LACOMBE', 'Les meuniers de VALOMBRE']},
             fiches: {go: goFiches, page: '#workspace .h-fi-index', toggle: '#sidebar-content .ui-listbar .ui-viewtoggle', names: ['Agriculture en Corrèze', 'Le métier de meunier', 'Valombre au XIXe siècle']},
+            battue: {go: () => goEnq('battue'), page: '#workspace .battue-page', toggle: '#sidebar-content [data-enq-bar] .ui-viewtoggle', names: ['Décès de Louis DURAND', 'Mariage de Marie LACOMBE', 'Naissance de Pierre MAZAUD']},
+            tableaux: {go: () => goEnq('tableaux'), page: '#workspace .h-boards', toggle: '#sidebar-content [data-bd-viewbar] .ui-viewtoggle', names: ['Frise LACOMBE', 'Les meuniers MAZAUD', 'Mur de VALOMBRE']},
         };
         const rowNames = sel => p.$$eval(`${sel} table.ui-ltab:not(.is-models) tbody tr.ui-ltab-row .ui-ltab-title, ${sel} .h-fi-ltab:not(.is-models) tbody tr.ui-ltab-row .ui-ltab-title`, l => [...new Set(l.map(x => (x.querySelector('button') || x).textContent.trim()))]);
         const names = async k => { const sel = PAGES[k].page; await p.waitForSelector(`${sel} table.ui-ltab tbody tr`, {timeout: 20000}); return p.$$eval(`${sel} .ui-ltab-wrap:not(.is-models) tbody tr.ui-ltab-row`, l => l.map(r => { const b = r.querySelector('.ui-ltab-name button.table-link, .ui-ltab-name .ui-ltab-title'); return (b.querySelector?.('button') || b).textContent.replace(/^⭐\s*/, '').trim(); })); };
@@ -110,6 +117,24 @@ echo json_encode(compact('a', 'b', 'c', 'i1', 'i2', 'i3', 'm'));`], {cwd: root, 
             // le projet s'ouvre par son nom
             await p.click('#workspace .h-at tbody tr.ui-ltab-row button.ui-ltab-title');
             await p.waitForFunction(() => Number(window.LCNDA_APP.state.atelier?.project) > 0, null, {timeout: 10000});
+            // 🧩 Tableaux (pas de « Trier ») : « Éléments » range à l'écran, retenu ; ⋯ = 🗑 Supprimer (comme la fiche) ; le nom ouvre le tableau
+            await toList('tableaux'); await clickHead('tableaux', 'items');
+            const its = () => p.$$eval('#workspace .h-boards tbody tr.ui-ltab-row [data-ltab-col="items"]', l => l.map(x => x.textContent.trim()));
+            assert.deepStrictEqual(await its(), ['0', '1', '2']);
+            assert.deepStrictEqual(await names('tableaux'), ['Frise LACOMBE', 'Les meuniers MAZAUD', 'Mur de VALOMBRE']);
+            await p.reload(); await ready(); await goEnq('tableaux'); await p.waitForSelector('#workspace .h-boards table.ui-ltab', {timeout: 20000});
+            assert.deepStrictEqual(await its(), ['0', '1', '2'], 'le tri est retenu');
+            const acts = await p.$$eval('#workspace .h-boards tbody tr.ui-ltab-row:first-child .ui-ltab-act .ui-ph-menu > *', l => l.map(x => x.textContent.trim()));
+            assert.ok(acts.some(x => /Supprimer/.test(x)), acts.join('|'));
+            assert.ok(await p.$eval('#workspace .h-boards thead', h => /Rangé dans/.test(h.textContent) && /Partie/.test(h.textContent)));
+            await p.click('#workspace .h-boards tbody tr.ui-ltab-row button.ui-ltab-title');
+            await p.waitForFunction(() => Number(window.LCNDA_APP.state.currentBoardId) > 0, null, {timeout: 10000});
+            // 🔦 Battues : ⋯ comme la fiche (même bouton), colonnes Recherche · État · Annotations
+            await goEnq('battue'); await p.waitForSelector('#workspace .battue-page table.ui-ltab', {timeout: 20000});
+            assert.ok(await p.$('#workspace .battue-page tbody tr.ui-ltab-row [data-enq-menu^="battue:"]'));
+            await clickHead('battue', 'notes');
+            assert.deepStrictEqual(await p.$$eval('#workspace .battue-page tbody tr.ui-ltab-row [data-ltab-col="notes"]', l => l.map(x => x.textContent.trim())), ['0', '1', '2']);
+            await clickHead('battue', 'name'); if (await p.$eval('#workspace .battue-page thead [data-sort-key="name"]', b => b.closest('th').getAttribute('aria-sort')) !== 'ascending') await clickHead('battue', 'name');
         });
 
         await t('après rechargement : chaque page revient en liste ; 📷 le tri « Trier » vient du clic de colonne', async () => {
@@ -143,12 +168,14 @@ echo json_encode(compact('a', 'b', 'c', 'i1', 'i2', 'i3', 'm'));`], {cwd: root, 
             const c2 = await browser.newContext({viewport: {width: 390, height: 844}, colorScheme: 'dark'});
             await c2.addInitScript(j => { try { if (sessionStorage.getItem('t2')) return; sessionStorage.setItem('t2', '1'); Object.entries(JSON.parse(j)).forEach(([k, v]) => localStorage.setItem(k, v)); localStorage.setItem('genealogie-menu-hidden', '[]'); localStorage.setItem('genealogie-design', JSON.stringify({preset: 'dark'})); } catch (_) {} }, keep);
             const p2 = await c2.newPage(); p2.on('pageerror', e => errs.push(e.message));
-            await p2.goto(base); await p2.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.enqSix && window.LCNDA_EXT?.atelier && window.LCNDA_EXT?.fiches && window.LCNDA_UI?.listTableHtml, null, {timeout: 40000});
+            await p2.goto(base); await p2.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.enqSix && window.LCNDA_EXT?.atelier && window.LCNDA_EXT?.fiches && window.LCNDA_EXT?.boards && window.LCNDA_UI?.listTableHtml, null, {timeout: 40000});
             const go2 = {
                 enquetes: () => p2.evaluate(() => { const A = window.LCNDA_APP; Object.assign(A.state, {enquetesTab: 'enquetes', currentInvestigationId: 0}); A.setModule('enquetes'); }),
                 photo: () => p2.evaluate(() => { const A = window.LCNDA_APP; Object.assign(A.state, {enquetesTab: 'photo', currentInvestigationId: 0}); A.setModule('enquetes'); }),
                 atelier: () => p2.evaluate(() => { const A = window.LCNDA_APP; if (A.state.atelier) A.state.atelier.project = 0; Object.assign(A.state, {enquetesTab: 'atelier', currentInvestigationId: 0}); A.setModule('enquetes'); }),
                 fiches: () => p2.evaluate(() => { const A = window.LCNDA_APP; A.state.ficheId = 0; A.setModule('fiches'); }),
+                battue: () => p2.evaluate(() => { const A = window.LCNDA_APP; Object.assign(A.state, {enquetesTab: 'battue', currentInvestigationId: 0, currentBattueId: 0}); A.setModule('enquetes'); }),
+                tableaux: () => p2.evaluate(() => { const A = window.LCNDA_APP; Object.assign(A.state, {enquetesTab: 'tableaux', currentInvestigationId: 0, currentBoardId: 0}); A.setModule('enquetes'); }),
             };
             try {
                 for (const k of Object.keys(PAGES)) {
@@ -176,6 +203,14 @@ echo json_encode(compact('a', 'b', 'c', 'i1', 'i2', 'i3', 'm'));`], {cwd: root, 
             assert.strictEqual(await p.$('#workspace .enq-photo-page [data-eps-new]'), null);
             await goFiches(); await p.waitForSelector('#workspace .h-fi-index table.ui-ltab', {timeout: 20000});
             assert.strictEqual(await p.$('#workspace .h-fi-index .is-models'), null);
+            // 🧩 en liste comme en fiches : pas de 🗑 ni de ＋ Nouveau tableau
+            await goEnq('tableaux'); await p.waitForSelector('#workspace .h-boards table.ui-ltab', {timeout: 20000});
+            assert.strictEqual(await p.$('#workspace .h-boards [data-bd-del], #workspace .h-boards [data-bd-new], #new-board'), null);
+            await p.click('#sidebar-content [data-bd-viewbar] [data-view="cards"]'); await p.waitForSelector('#workspace .h-boards .h-bd-grid', {timeout: 20000});
+            assert.strictEqual(await p.$('#workspace .h-boards [data-bd-del], #workspace .h-boards [data-bd-new]'), null);
+            await p.click('#sidebar-content [data-bd-viewbar] [data-view="list"]'); await p.waitForSelector('#workspace .h-boards table.ui-ltab', {timeout: 20000});
+            await goEnq('battue'); await p.waitForSelector('#workspace .battue-page table.ui-ltab', {timeout: 20000});
+            assert.strictEqual(await p.$('#workspace .battue-page [data-enq-new]'), null);
             await post('kiosk_exit', {password: 'secret-1234'});
         });
         assert.deepStrictEqual(errs, [], 'erreurs JS : ' + errs.join(' | '));

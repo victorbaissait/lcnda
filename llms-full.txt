@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 957 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 970 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -22,7 +22,7 @@ Non. Elle n’est jamais dans le site web, le partage avec la famille, les paque
 
 ### Comment revoir la visite guidée (premiers pas) ?
 
-Réglages → « FAQ / tuto » → « ▶ Relancer la visite guidée » (ou tape « visite » dans la recherche rapide). En 6 étapes, l’app entoure les vrais boutons : créer une fiche, ajouter un parent, ajouter une photo, ajouter un événement et son lieu, faire une sauvegarde, trouver les Réglages et la FAQ. Clique le bouton entouré pour le faire pour de vrai (la visite attend que tu aies fini), ou « Suivant » pour juste regarder ; « Précédent », « Passer la visite », et au clavier → ← Échap. Une étape dont le bouton est caché (fiche verrouillée, bloc masqué) est sautée. La visite est proposée une fois au premier lancement ; elle ne s’ouvre jamais en mode simple ni en mode consultation.
+Clique le bouton ❓ Aide en haut, puis « ▶ Visite guidée » en bas de la fenêtre (aussi : Réglages → « FAQ / tuto » → « ▶ Relancer la visite guidée », ou tape « visite » dans la recherche rapide). Elle est proposée une seule fois, à la fin de la création d’une nouvelle base : si tu as ouvert une base existante ou d’exemple, elle ne s’est pas affichée, c’est normal. Elle ne marche pas en mode simple ni en mode consultation 🔒 (un message le dit). En 6 étapes, l’app entoure les vrais boutons : créer une fiche, ajouter un parent, ajouter une photo, ajouter un événement et son lieu, faire une sauvegarde, trouver les Réglages et la FAQ. Clique le bouton entouré pour le faire pour de vrai (la visite attend que tu aies fini), ou « Suivant » pour juste regarder ; « Précédent », « Passer la visite », et au clavier → ← Échap. Une étape dont le bouton est caché (fiche verrouillée, bloc masqué) est sautée. La visite est proposée une fois au premier lancement ; elle ne s’ouvre jamais en mode simple ni en mode consultation.
 
 ### À quoi sert l’écran du premier lancement (« Je veux faire autre chose », base d’exemple) ?
 
@@ -1956,6 +1956,14 @@ Oui, par défaut : pour le calcul, une fiche confidentielle (🔒) est une perso
 
 Au départ, une seule ligne d’onglets : ce qui ne tient pas dans la largeur passe dans « Plus ▾ » (avec ses compteurs), et l’onglet ouvert reste toujours visible ; sur un téléphone, la ligne défile aussi. Dans le dossier, ⋯ → « 🗂 Disposition des onglets… » (ou Réglages → Outils du dossier → « 🗂 Onglets d’un dossier ») propose aussi « Par familles » (📁 Dossier, 🔎 Recherche, 📑 Pièces, ✉️ Contacts, 🕓 Suivi, puis leurs onglets) ou « Une colonne à gauche » (un menu de choix sur un petit écran). Les compteurs restent visibles (Pièces 1 / 2, Contactés 2 / 6). En bas de 📁 Dossier, un résumé cliquable montre où en est le dossier : héritiers, pièces, contactés, prochaine échéance.
 
+### Comment ranger les blocs d’un onglet d’un dossier de succession (ordre, largeur, masquer, cadre) ?
+
+Dans chaque onglet du dossier (📁 Dossier, 👥 Héritiers, ⚖️ Droit et parts, 📑 Pièces, 🖨 Pour le notaire, 🕓 Journal…), chaque bloc a un petit ⋯ en haut à droite : Monter, Descendre, Largeur (¼, ⅓, ½, ⅔, ¾ ou pleine), Masquer le bloc, 🖼 Cadre… (le trait, la couleur, les coins), « ✥ Ranger sur la page » (⠿ à glisser, ↑ ↓, la largeur et « Montrer » sur chaque bloc) et « ⚙︎ Disposition des blocs… ». Celle-ci est aussi dans le ⋯ en haut du dossier : la liste des blocs de l’onglet, ⠿ ou ↑ ↓ pour les ranger, la largeur, « Montrer » (un bloc masqué reste dans la liste pour revenir), « ↺ Comme au départ » et « ↶ Annuler », sans question. Dans 📁 Dossier : le bandeau « Chargé du dossier », Le défunt, Le mandat, Étude de notaire, Échéances et les 4 tuiles (Héritiers, Pièces, Contactés, Prochaine échéance) se rangent chacun. La disposition vaut pour tous les dossiers et part avec « 💾 Réglages enregistrés : toute l’app ». En mode consultation, elle se voit mais ne se change pas.
+
+### Comment ranger les blocs d’une page (Réglages, Données, ADN, Comparer…) ?
+
+Comme dans un dossier de succession : chaque bloc de la page a un petit ⋯ en haut à droite (Monter, Descendre, Largeur ¼ à pleine, Masquer le bloc, 🖼 Cadre…, ✥ Ranger sur la page), et le ⋯ en haut de la page a « ⚙︎ Disposition des blocs… » (⠿ ou ↑ ↓, la largeur, « Montrer », « ↺ Comme au départ » et « ↶ Annuler »). Chaque page (et chaque sous-onglet, comme Réglages → Connexions) garde sa disposition. Tant que tu ne ranges rien, la page reste dessinée comme avant. La fiche d’une personne, le tableau de bord, la fiche d’un village, 📒 Fiches et une enquête gardent leur propre rangement ; une page qui n’est qu’une liste ou une carte n’a pas de blocs à ranger.
+
 ### Un héritier est introuvable ou ne répond pas : comment le noter dans un dossier de succession ?
 
 Dans le dossier, onglet 👥 Héritiers (ou ⚖️ Successions → « Héritiers à contacter »), le menu « Contact » de sa ligne : « 🔎 Introuvable » ou « 🔇 Ne répond pas », daté. Le badge ⚖️ de sa fiche le montre (« ⚖️ 2026-014 · 🔇 ne répond pas »), et fiche ⋯ → « ⚖️ Dossiers… » le change aussi. Chaque changement va au journal du dossier, avec « ↶ Annuler ». Il ne compte pas comme contacté dans l’avancement, et les parts ne changent pas : ce n’est pas le statut « Présumé absent ». Introuvable depuis plus d’un an : l’app propose « ❔ Absent ou disparu », qui explique la présomption d’absence (Code civil, art. 112 et suivants, sur legifrance.gouv.fr).
@@ -2720,6 +2728,50 @@ Toutes les pages des ✨ Trésors sont rangées pareil : en haut, « ← Tous le
 
 ✨ Trésors → « 💌 Lettre de famille » : choisis le mois, elle se remplit toute seule (anniversaires, fiches et médias ajoutés ce mois-ci, une photo, un ancêtre à l’honneur). Retouche le texte dans la lettre, puis 🖨 Imprimer, ⤓ PDF, ✉️ Courriel prêt ou 💾 Garder (Listes → « 💌 Lettres de famille »). Les vivants n’y ont que leur prénom et leur âge.
 
+### Trésors : comment jouer au « Qui est-ce ? de la famille » ?
+
+✨ Trésors → « 🕵️ Le Qui est-ce ? de la famille » : choisis 9, 16 ou 24 portraits (« 🔀 D’autres portraits » pour en tirer d’autres), regarde les questions tirées de ton arbre (« né avant 1900 ? », « a vécu à … ? », le métier), puis « ▶ Jouer contre l’app » : l’app cache un ancêtre, les portraits qui ne collent plus se grisent. « a vécu à » ne connaît que les lieux notés dans l’arbre (naissance, décès, résidences). Ni les vivants ni les fiches confidentielles.
+
+### Trésors : comment marche le mémory des lieux ?
+
+✨ Trésors → « 🗺️ Le mémory des lieux » : choisis les paires (village de naissance ↔ ancêtre, ou lieu de vie ↔ ancêtre, pris dans les résidences sinon le lieu de décès) et le niveau (🌱 6, 🌿 10 ou 🌳 16 paires), puis « ▶ Jouer ». Le compteur de coups et le chrono tournent ; quand tu joues seul jusqu’au bout, ton meilleur score est gardé et s’affiche dans « 🏆 Meilleurs scores ».
+
+### Trésors : comment faire un loto des prénoms pour la réunion de famille ?
+
+✨ Trésors → « 🎱 Le loto des prénoms » : choisis le nombre de grilles (toutes différentes, faites avec les prénoms de l’arbre) et note le n° de série pour réimprimer les mêmes. « 🖨 Imprimer » donne les grilles à découper ou la feuille du meneur (⤓ PDF). Le jour J, « 🎱 Tirer un prénom » l’affiche en grand (⛶ plein écran), « ↶ » annule le dernier tirage et « Vérifier une grille » dit s’il y a quine ou carton plein. Les prénoms des vivants ne sont mis que si tu coches la case.
+
+### Trésors : où noter à qui ira un objet de famille ?
+
+✨ Trésors → « 🏺 L’inventaire des objets de famille » montre les objets de Listes → Objets de famille avec leur photo, d’où ils viennent, à qui ils ont appartenu et où ils sont. « 🎁 À qui il ira » note l’héritier (une fiche ou un nom) et un mot ; il apparaît aussi sur sa fiche dans « 🎁 Objets qui lui iront ». « 📜 Dans les actes » montre les testaments et partages qui en parlent (Héritages et successions). « 🖨 Imprimer » fait l’inventaire, une fiche par objet (⤓ PDF).
+
+### Trésors : comment voir qui a vécu dans la maison de famille ?
+
+✨ Trésors → « 🏠 La maison de famille » reprend les maisons de l’outil Maison : le plan, les photos du lieu (Listes → Images de lieux), les parcelles du cadastre et une frise de qui y a vécu et quand. En bleu les habitants notés dans la maison, en gris les personnes qui ont vécu au même lieu (pas forcément dans la même maison). Les liens ouvrent la carte, le cadastre, les vieux plans, les photos aériennes de l’IGN ↗ et la base Mérimée ↗.
+
+### Trésors : quel temps faisait-il le jour d’un mariage ou d’une naissance ?
+
+✨ Trésors → « 🌦️ Le temps qu’il faisait » : choisis la personne et l’événement (daté au jour près, lieu placé sur la carte). La carte montre le temps, les températures, la station et sa source ↗ ; « ⤓ Exporter ▾ » la donne en PNG. Il faut les données de Réglages → 🌦 Météo d’autrefois : si elles manquent, la page le dit et propose de les installer.
+
+### Trésors : que se passait-il dans le monde le jour d’un événement de famille ?
+
+✨ Trésors → « 🗞️ La une du jour » compose une une de journal ancien : dans le monde, en France, au pays, au village (élections, population, train), dans la famille cette année-là, et les journaux du jour sur Gallica ↗. Chaque nouvelle a sa source ↗. Le titre du journal se change ; « ⤓ Exporter ▾ » donne la une en PNG.
+
+### Trésors : combien coûtaient le pain et le lait à l’époque d’un ancêtre ?
+
+✨ Trésors → « 🧺 Le prix des choses » : choisis une personne ou une année. La page montre le salaire d’un journalier, le prix du pain, du blé, du beurre, du vin… (Allen et Unger pour Paris, 🪙 Convertisseur d’autrefois, budgets de Le Play) avec l’équivalent d’aujourd’hui et en journées de travail. Ce qui n’est pas connu pour l’année est dit, jamais inventé.
+
+### Trésors : comment faire le monument aux morts de la famille ?
+
+✨ Trésors → « 🗿 Le monument aux morts de la famille » grave sur une stèle sobre les personnes décédées notées « Mort pour la France » ou dont la cause du décès parle de guerre, rangées par conflit. Les hommes morts jeunes pendant une guerre sont mis à part, « à vérifier » (registres matricules, Mémoire des hommes ↗) ; une case les grave aussi. PNG, SVG ou 🖨 Imprimer (⤓ PDF).
+
+### Trésors : comment voir les métiers des ancêtres génération par génération ?
+
+✨ Trésors → « 🛠️ Les métiers de la lignée » : choisis la personne et le côté (tous, père, mère). Les métiers notés sont rangés par génération et par famille (la terre, le bois, le fer…), avec leur nombre ; un clic sur un métier ouvre sa fiche des métiers anciens. « ⤓ Exporter ▾ » donne la frise en PNG.
+
+### Trésors : comment raconter les migrations de la famille ?
+
+✨ Trésors → « 🧳 Le carnet de route des migrations » suit une lignée (de père en père, de mère en mère, ou celle qui a le plus voyagé) de lieu en lieu : chaque étape, sa date, les kilomètres à vol d’oiseau et une mini-carte. « 🗺 Voir sur la carte » ouvre la carte de l’app ; « ⤓ Exporter ▾ » donne le carnet en PNG. Seuls les lieux placés sur la carte comptent.
+
 ### Comment traduire un acte écrit en latin ?
 
 Dans l’Atelier de transcription, « 🌐 Traduire » (à côté de « 📖 Aide à la lecture ») montre tout de suite le mot à mot : formules en vert, mots du dictionnaire en bleu, nombres en chiffres. Si la lecture approfondie (Ollama) est installée, la traduction complète s’affiche à côté et les deux lectures sont comparées. « 📋 Garder dans la transcription » range la traduction avec l’acte.
@@ -2798,7 +2850,7 @@ Sur les fiches d’hommes et de femmes (et des animaux mâles ou femelles), les 
 
 ### Comment changer le fond des pages (carreaux, pointillés, cahier ligné, ma photo…) ?
 
-Réglages → Thème et couleurs → « 🧩 Fond des pages » : 9 fonds (petits carreaux au départ, uni, pointillés, cahier ligné, papier millimétré, grain de papier, toile, dégradé, ta photo), puis la taille du motif, son intensité, sa couleur (bleu pâle, gris, couleur principale, sépia, les traits de ton thème, une couleur à toi) et les pages concernées (décochée : fond uni). L’aperçu suit tout de suite. Ta photo reste sur cet ordinateur (pas dans la base ni dans le défaut du site : là-bas, fond uni). Passent devant : Accessibilité → Contraste élevé et « Une chose à la fois » (fond uni), et sur une fiche le grain du style « Papier ancien ». Le fond n’est jamais imprimé.
+Réglages → Thème et couleurs → « 🧩 Fond des pages » : une quarantaine de fonds très pâles, rangés en groupes qu’on ouvre d’un clic (▸/▾) : Papiers (uni, grain, vergé, kraft, parchemin, papier japonais, lin, toile, marbré, aquarelle…), Lignes et grilles (petits carreaux au départ, pointillés, carnet à points, cahier ligné, registre, papier à musique, millimétré, isométrique, plan d’architecte, rayures), Motifs (tomettes, damier, pois, chevrons, arlequin, écailles, vagues japonaises, étoiles, toile de Jouy, rinceaux, dentelle, carreaux de ciment, parquet) et Images (arbre, herbier, cartes anciennes, rose des vents, constellation, ta photo). « ✏️ Créer mon fond » : vierge ou à partir d’un fond, tu dessines une petite tuile qui se répète (taille, couleur, opacité plafonnée pour rester pâle, échelle, rotation, quinconce) ; tes fonds se renomment, se dupliquent, se suppriment (« ↶ Annuler ») et s’exportent en fichier. Puis la taille du motif, son intensité, sa couleur (bleu pâle, gris, couleur principale, sépia, les traits de ton thème, une couleur à toi) et les pages concernées (décochée : fond uni). L’aperçu suit tout de suite. Ta photo reste sur cet ordinateur (pas dans la base ni dans le défaut du site : là-bas, fond uni). Passent devant : Accessibilité → Contraste élevé et « Une chose à la fois » (fond uni), et sur une fiche le grain du style « Papier ancien ». Le fond n’est jamais imprimé.
 
 ### Comment écrire plus gros (ou plus petit) dans toute l’app ?
 

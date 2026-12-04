@@ -2975,8 +2975,19 @@
             await api('save_board', {}, {method: 'POST', body: {id, title: name, icon: r.icon, color: r.color, owner_type: r.owner_type || '', owner_id: r.owner_id || 0, part: r.part || '', status: r.status}}); },
         remove: id => api('delete_board', {}, {method: 'POST', body: {id}}), createLabel: '＋ Nouveau tableau'});
     const STATES = {open: 'En cours', paused: 'En pause', closed: 'Terminé'};
-    const cardHtml = r => `<div class="h-bd-cardwrap"><button type="button" class="h-bd-del" data-bd-del="${r.id}" data-title="${esc(r.title)}" title="${esc(i18n('Supprimer ce tableau'))}">🗑</button><button type="button" class="h-bd-card ${r.status && r.status !== 'open' ? 'is-' + r.status : ''}" data-bd-go="${r.id}"><span class="h-bd-thumb">${r.thumb ? `<img src="${r.thumb}" alt="">` : `<span>${esc(r.icon || '🧩')}</span>`}</span>
+    const cardHtml = r => `<div class="h-bd-cardwrap">${kioskOn() ? '' : `<button type="button" class="h-bd-del" data-bd-del="${r.id}" data-title="${esc(r.title)}" title="${esc(i18n('Supprimer ce tableau'))}">🗑</button>`}<button type="button" class="h-bd-card ${r.status && r.status !== 'open' ? 'is-' + r.status : ''}" data-bd-go="${r.id}"><span class="h-bd-thumb">${r.thumb ? `<img src="${r.thumb}" alt="">` : `<span>${esc(r.icon || '🧩')}</span>`}</span>
         <span class="h-bd-cardinfo"><strong data-i18n-off>${esc(r.title)}</strong><small>${OWNER_ICONS[r.owner_type] || '🧩'} ${r.owner_type ? (r.owner_label ? `<span data-i18n-off>${esc(r.owner_label)}</span>` : esc(i18n(OWNERS[r.owner_type]))) : esc(i18n('Libre'))}${r.part ? ` · <span data-i18n-off>${esc(r.part)}</span>` : ''}</small><small class="muted">${r.status && r.status !== 'open' ? `<span class="h-bd-state is-${r.status}">${esc(i18n(STATES[r.status]))}</span> · ` : ''}${esc(plural(r.item_count, 'élément'))}${Number(r.sub_count) ? ` · ${esc(plural(r.sub_count, 'dossier'))}` : ''}</small></span></button></div>`;
+    /** ☰ Liste (« Liste | Fiches » de la colonne, retenu : « lcnda-view:enquetes-tableaux ») : une ligne par tableau (UI.listTableHtml) —
+     *  rangement, partie, état, éléments, dossiers, modifié ; le nom ouvre ; ⋯ comme la fiche (🗑 Supprimer) ; pas de « Trier » : chaque colonne range à l'écran, retenu */
+    const boardsTable = rows => window.LCNDA_UI.listTableHtml({label: 'Nom du tableau', cls: 'h-bd-ltab',
+        cols: [{key: 'owner', label: 'Rangé dans', cls: 'is-wrap'}, {key: 'part', label: 'Partie', cls: 'is-opt'}, {key: 'status', label: 'État'}, {key: 'items', label: 'Éléments'}, {key: 'subs', label: 'Sous-dossiers', cls: 'is-opt'}, {key: 'updated', label: 'Modifié'}],
+        items: rows.map(r => { const own = r.owner_type ? (r.owner_label || i18n(OWNERS[r.owner_type])) : i18n('Libre'), stt = i18n(STATES[r.status] || STATES.open), n = v => ({text: fmt(v), sort: Number(v || 0)});
+            return {thumb: r.thumb ? `<img src="${esc(r.thumb)}" alt="" loading="lazy">` : `<span class="ui-card-ico">${esc(r.icon || '🧩')}</span>`, name: r.title || i18n('Tableau sans titre'), open: `data-bd-go="${r.id}"`, attrs: `data-bd-row="${r.id}"`, cls: r.status && r.status !== 'open' ? 'is-' + r.status : '',
+                sub: [`${OWNER_ICONS[r.owner_type] || '🧩'} ${own}`, r.part || '', r.status && r.status !== 'open' ? stt : '', plural(r.item_count, 'élément')].filter(Boolean).join(' · '),
+                menu: kioskOn() ? [] : [`<button type="button" data-bd-del="${r.id}" data-title="${esc(r.title)}">🗑 ${esc(i18n('Supprimer'))}</button>`],
+                cells: {owner: {html: `${OWNER_ICONS[r.owner_type] || '🧩'} <span data-i18n-off>${esc(own)}</span>`, sort: own}, part: {html: r.part ? `<span data-i18n-off>${esc(r.part)}</span>` : '', sort: r.part || ''},
+                    status: {html: window.LCNDA_UI.badge ? window.LCNDA_UI.badge(stt, r.status === 'closed' ? 'grey' : r.status === 'paused' ? 'yellow' : 'blue') : esc(stt), sort: stt},
+                    items: n(r.item_count), subs: n(r.sub_count), updated: window.LCNDA_UI.listTableDate(r.updated_at)}}; })});
     ext.boards = async token => {
         const st = S(), ws = A().$('#workspace');
         if (st.currentBoardId) {
@@ -2986,9 +2997,10 @@
         }
         let data; try { data = await api('boards', {owner_type: st.boardsFilter || 'all', q: st.boardsQ || '', status: st.boardsStatus && st.boardsStatus !== 'all' ? st.boardsStatus : undefined}); } catch (error) { toast(error.message, 'error'); return; }
         if (token !== st.workspaceToken || st.module !== 'enquetes') return;
-        const rows = data.boards || [];
-        ws.innerHTML = `<section class="page h-boards"><header class="page-header"><div><span class="eyebrow">ENQUÊTES</span><h2>Tableaux</h2><p>Une toile libre, comme un grand tableau de liège : on y pose des notes, des formes, des flèches, des dessins, des photos, des sons, des PDF, des fiches, des écrans de l’app… Chaque tableau peut être libre ou rangé dans une enquête, une battue ou un projet de l’Atelier.</p></div><div class="page-actions"><button type="button" class="button" data-bd-new>＋ Nouveau tableau</button></div></header>
-            ${rows.length ? `<div class="h-bd-grid">${rows.map(cardHtml).join('')}</div>` : (st.boardsQ || (st.boardsFilter && st.boardsFilter !== 'all') ? A().emptyState({icon: '🔍', text: 'Aucun tableau ici.'}) : A().emptyState({icon: '🧩', text: 'Aucun tableau pour l’instant', hint: 'Vide, mur d’indices, carte mentale, frise…', action: {label: '＋ Nouveau tableau', attrs: 'data-bd-new'}}))}</section>`;
+        const rows = data.boards || [], UIx = window.LCNDA_UI || {}, asList = !!UIx.listTableHtml && UIx.viewOf?.('enquetes-tableaux', 'cards') === 'list';
+        ws.innerHTML = `<section class="page h-boards"><header class="page-header"><div><span class="eyebrow">ENQUÊTES</span><h2>Tableaux</h2><p>Une toile libre, comme un grand tableau de liège : on y pose des notes, des formes, des flèches, des dessins, des photos, des sons, des PDF, des fiches, des écrans de l’app… Chaque tableau peut être libre ou rangé dans une enquête, une battue ou un projet de l’Atelier.</p></div><div class="page-actions">${kioskOn() ? '' : '<button type="button" class="button" data-bd-new>＋ Nouveau tableau</button>'}</div></header>
+            ${rows.length ? (asList ? boardsTable(rows) : `<div class="h-bd-grid">${rows.map(cardHtml).join('')}</div>`) : (st.boardsQ || (st.boardsFilter && st.boardsFilter !== 'all') ? A().emptyState({icon: '🔍', text: 'Aucun tableau ici.'}) : A().emptyState({icon: '🧩', text: 'Aucun tableau pour l’instant', hint: 'Vide, mur d’indices, carte mentale, frise…', action: kioskOn() ? null : {label: '＋ Nouveau tableau', attrs: 'data-bd-new'}}))}</section>`;
+        if (asList) UIx.listTableSort?.(ws.querySelector('.h-boards'), {key: 'enquetes-tableaux'});
         ws.querySelectorAll('[data-bd-new]').forEach(b => b.addEventListener('click', () => newBoard()));
         ws.querySelectorAll('[data-bd-go]').forEach(x => x.addEventListener('click', () => go(Number(x.dataset.bdGo))));
     };
@@ -2996,10 +3008,14 @@
         const st = S();
         content.innerHTML = `${tabs}<p class="enquetes-tab-help">Des toiles libres pour chercher, relier, montrer : notes, flèches, photos, sons, fiches…</p>
             <div class="search-box"><label for="boards-search">Rechercher un tableau</label><div data-bd-search>${window.LCNDA_UI?.searchField ? '' : `<input id="boards-search" type="search" value="${esc(st.boardsQ || '')}" placeholder="Chercher… (titre, partie)">`}</div></div>
+            <div class="enq-bar ui-ltab-seg" data-bd-viewbar></div>
             <div class="side-menu">${[['all', '01', 'Tous'], ['free', '02', 'Libres'], ['investigation', '03', 'Dans une enquête'], ['battue', '04', 'Dans une battue'], ['atelier_project', '05', 'Dans l’Atelier']].map(([v, i, l]) => `<button class="side-menu-item ${(st.boardsFilter || 'all') === v ? 'is-active' : ''}" data-bd-filter="${v}"><span class="side-number">${i}</span>${esc(i18n(l))}</button>`).join('')}</div>
             <div class="side-menu h-bd-statusmenu">${[['all', 'É1', 'Tous les états'], ['open', 'É2', 'En cours'], ['paused', 'É3', 'En pause'], ['closed', 'É4', 'Terminés']].map(([v, i, l]) => `<button class="side-menu-item ${(st.boardsStatus || 'all') === v ? 'is-active' : ''}" data-bd-status="${v}"><span class="side-number">${i}</span>${esc(i18n(l))}</button>`).join('')}</div>`;
-        footer.innerHTML = '<button class="button small" id="new-board">＋ Nouveau tableau</button>';
-        footer.querySelector('#new-board').addEventListener('click', () => newBoard());
+        footer.innerHTML = kioskOn() ? '' : '<button class="button small" id="new-board">＋ Nouveau tableau</button>';
+        footer.querySelector('#new-board')?.addEventListener('click', () => newBoard());
+        // ☰ Liste | ▦ Fiches des tableaux (retenu : « lcnda-view:enquetes-tableaux », comme les autres listes)
+        const vb = content.querySelector('[data-bd-viewbar]');
+        if (window.LCNDA_UI?.viewToggle && window.LCNDA_UI?.listTableHtml) vb.appendChild(window.LCNDA_UI.viewToggle({key: 'enquetes-tableaux', dflt: 'cards', what: 'tableaux', onChange: () => { st.currentBoardId = 0; ext.boards(++st.workspaceToken); }})); else vb.remove();
         content.addEventListener('click', e => { const s0 = e.target.closest('[data-bd-status]'); if (s0) { st.boardsStatus = s0.dataset.bdStatus; st.currentBoardId = 0; content.querySelectorAll('[data-bd-status]').forEach(x => x.classList.toggle('is-active', x === s0)); ext.boards(++st.workspaceToken); return; } }, {signal});
         content.addEventListener('click', e => { const f = e.target.closest('[data-bd-filter]'); if (f) { st.boardsFilter = f.dataset.bdFilter; st.currentBoardId = 0; content.querySelectorAll('[data-bd-filter]').forEach(x => x.classList.toggle('is-active', x === f)); ext.boards(++st.workspaceToken); } }, {signal});
         // C1 : la case de recherche commune (loupe, ×, Échap vide, « / » pour y aller)

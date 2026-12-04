@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 957 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 970 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -1956,6 +1956,14 @@ Yes, by default: for the calculation, a confidential record (🔒) is a person l
 
 At first, a single row of tabs: what does not fit in the width goes into “More ▾” (with its counters), and the open tab always stays visible; on a phone the row also scrolls. In the case, ⋯ → “🗂 Tab layout…” (or Settings → Case tools → “🗂 Tabs of a case”) also offers “By families” (📁 File, 🔎 Research, 📑 Documents, ✉️ Contacts, 🕓 Follow-up, then their tabs) or “A column on the left” (a single-choice menu on a small screen). The counters stay visible (Documents 1 / 2, Contacted 2 / 6). At the bottom of 📁 File, a clickable summary shows where the case stands: heirs, documents, contacted, next deadline.
 
+### Comment ranger les blocs d’un onglet d’un dossier de succession (ordre, largeur, masquer, cadre) ?
+
+Dans chaque onglet du dossier (📁 Dossier, 👥 Héritiers, ⚖️ Droit et parts, 📑 Pièces, 🖨 Pour le notaire, 🕓 Journal…), chaque bloc a un petit ⋯ en haut à droite : Monter, Descendre, Largeur (¼, ⅓, ½, ⅔, ¾ ou pleine), Masquer le bloc, 🖼 Cadre… (le trait, la couleur, les coins), « ✥ Ranger sur la page » (⠿ à glisser, ↑ ↓, la largeur et « Montrer » sur chaque bloc) et « ⚙︎ Disposition des blocs… ». Celle-ci est aussi dans le ⋯ en haut du dossier : la liste des blocs de l’onglet, ⠿ ou ↑ ↓ pour les ranger, la largeur, « Montrer » (un bloc masqué reste dans la liste pour revenir), « ↺ Comme au départ » et « ↶ Annuler », sans question. Dans 📁 Dossier : le bandeau « Chargé du dossier », Le défunt, Le mandat, Étude de notaire, Échéances et les 4 tuiles (Héritiers, Pièces, Contactés, Prochaine échéance) se rangent chacun. La disposition vaut pour tous les dossiers et part avec « 💾 Réglages enregistrés : toute l’app ». En mode consultation, elle se voit mais ne se change pas.
+
+### Comment ranger les blocs d’une page (Réglages, Données, ADN, Comparer…) ?
+
+Comme dans un dossier de succession : chaque bloc de la page a un petit ⋯ en haut à droite (Monter, Descendre, Largeur ¼ à pleine, Masquer le bloc, 🖼 Cadre…, ✥ Ranger sur la page), et le ⋯ en haut de la page a « ⚙︎ Disposition des blocs… » (⠿ ou ↑ ↓, la largeur, « Montrer », « ↺ Comme au départ » et « ↶ Annuler »). Chaque page (et chaque sous-onglet, comme Réglages → Connexions) garde sa disposition. Tant que tu ne ranges rien, la page reste dessinée comme avant. La fiche d’une personne, le tableau de bord, la fiche d’un village, 📒 Fiches et une enquête gardent leur propre rangement ; une page qui n’est qu’une liste ou une carte n’a pas de blocs à ranger.
+
 ### An heir is untraceable or not responding: how do I note it in an estate file?
 
 In the file, 👥 Heirs tab (or ⚖️ Estates → “Heirs to contact”), the “Contact” menu on their row: “🔎 Untraceable” or “🔇 Not responding”, dated. The ⚖️ badge on their record shows it (“⚖️ 2026-014 · 🔇 not responding”), and ⋯ on the record → “⚖️ Files…” changes it too. Each change goes to the file’s log, with “↶ Undo”. They do not count as contacted in the progress, and the shares do not change: this is not the “Presumed absent” status. Untraceable for over a year: the app suggests “❔ Absent or missing”, which explains the presumption of absence (French Civil Code, art. 112 et seq., on legifrance.gouv.fr).
@@ -2720,6 +2728,50 @@ All the ✨ Treasures pages are laid out the same way: at the top, “← All tr
 
 ✨ Treasures → “💌 Family letter”: choose the month and it fills itself in (anniversaries, records and media added this month, a photo, an ancestor in the spotlight). Edit the text in the letter, then 🖨 Print, ⤓ PDF, ✉️ Ready email or 💾 Keep (Lists → “💌 Family letters”). Living people only get their first name and age.
 
+### Trésors : comment jouer au « Qui est-ce ? de la famille » ?
+
+✨ Trésors → « 🕵️ Le Qui est-ce ? de la famille » : choisis 9, 16 ou 24 portraits (« 🔀 D’autres portraits » pour en tirer d’autres), regarde les questions tirées de ton arbre (« né avant 1900 ? », « a vécu à … ? », le métier), puis « ▶ Jouer contre l’app » : l’app cache un ancêtre, les portraits qui ne collent plus se grisent. « a vécu à » ne connaît que les lieux notés dans l’arbre (naissance, décès, résidences). Ni les vivants ni les fiches confidentielles.
+
+### Trésors : comment marche le mémory des lieux ?
+
+✨ Trésors → « 🗺️ Le mémory des lieux » : choisis les paires (village de naissance ↔ ancêtre, ou lieu de vie ↔ ancêtre, pris dans les résidences sinon le lieu de décès) et le niveau (🌱 6, 🌿 10 ou 🌳 16 paires), puis « ▶ Jouer ». Le compteur de coups et le chrono tournent ; quand tu joues seul jusqu’au bout, ton meilleur score est gardé et s’affiche dans « 🏆 Meilleurs scores ».
+
+### Trésors : comment faire un loto des prénoms pour la réunion de famille ?
+
+✨ Trésors → « 🎱 Le loto des prénoms » : choisis le nombre de grilles (toutes différentes, faites avec les prénoms de l’arbre) et note le n° de série pour réimprimer les mêmes. « 🖨 Imprimer » donne les grilles à découper ou la feuille du meneur (⤓ PDF). Le jour J, « 🎱 Tirer un prénom » l’affiche en grand (⛶ plein écran), « ↶ » annule le dernier tirage et « Vérifier une grille » dit s’il y a quine ou carton plein. Les prénoms des vivants ne sont mis que si tu coches la case.
+
+### Trésors : où noter à qui ira un objet de famille ?
+
+✨ Trésors → « 🏺 L’inventaire des objets de famille » montre les objets de Listes → Objets de famille avec leur photo, d’où ils viennent, à qui ils ont appartenu et où ils sont. « 🎁 À qui il ira » note l’héritier (une fiche ou un nom) et un mot ; il apparaît aussi sur sa fiche dans « 🎁 Objets qui lui iront ». « 📜 Dans les actes » montre les testaments et partages qui en parlent (Héritages et successions). « 🖨 Imprimer » fait l’inventaire, une fiche par objet (⤓ PDF).
+
+### Trésors : comment voir qui a vécu dans la maison de famille ?
+
+✨ Trésors → « 🏠 La maison de famille » reprend les maisons de l’outil Maison : le plan, les photos du lieu (Listes → Images de lieux), les parcelles du cadastre et une frise de qui y a vécu et quand. En bleu les habitants notés dans la maison, en gris les personnes qui ont vécu au même lieu (pas forcément dans la même maison). Les liens ouvrent la carte, le cadastre, les vieux plans, les photos aériennes de l’IGN ↗ et la base Mérimée ↗.
+
+### Treasures: what was the weather on the day of a wedding or a birth?
+
+✨ Treasures → “🌦️ The weather that day”: choose the person and the event (dated to the day, place on the map). The card shows the weather, the temperatures, the station and its source ↗; “⤓ Export ▾” gives it as PNG. It needs the data from Settings → 🌦 Weather of the past: if it is missing, the page says so and offers to install it.
+
+### Treasures: what was happening in the world on the day of a family event?
+
+✨ Treasures → “🗞️ The front page of the day” lays out an old newspaper front page: in the world, in France, back home, in the village (elections, population, train), in the family that year, and that day’s newspapers on Gallica ↗. Each news item has its source ↗. The newspaper title can be changed; “⤓ Export ▾” gives the front page as PNG.
+
+### Treasures: how much did bread and milk cost in an ancestor’s time?
+
+✨ Treasures → “🧺 The price of things”: choose a person or a year. The page shows a day labourer’s wage, the price of bread, wheat, butter, wine… (Allen and Unger for Paris, 🪙 Old money converter, Le Play budgets) with today’s equivalent and in days of work. What is not known for the year is said, never made up.
+
+### Treasures: how do I make the family war memorial?
+
+✨ Treasures → “🗿 The family war memorial” engraves on a plain stele the deceased people noted “Died for France” or whose cause of death mentions war, grouped by conflict. Men who died young during a war are set apart, “to be checked” (military service records, Mémoire des hommes ↗); a box engraves them too. PNG, SVG or 🖨 Print (⤓ PDF).
+
+### Treasures: how do I see the ancestors’ trades generation by generation?
+
+✨ Treasures → “🛠️ The trades of the lineage”: choose the person and the side (all, father, mother). The recorded trades are grouped by generation and by family (land, wood, iron…), with their count; clicking a trade opens its old trades page. “⤓ Export ▾” gives the timeline as PNG.
+
+### Treasures: how do I tell the story of the family’s migrations?
+
+✨ Treasures → “🧳 The migration travel journal” follows a lineage (father to father, mother to mother, or the one that travelled most) from place to place: each stage, its date, the kilometres as the crow flies and a mini-map. “🗺 Show on the map” opens the app’s map; “⤓ Export ▾” gives the journal as PNG. Only places on the map count.
+
 ### How do I translate a record written in Latin?
 
 In the transcription workshop, “🌐 Translate” (next to “📖 Reading help”) shows the word-by-word right away: formulas in green, dictionary words in blue, numbers as figures. If the in-depth reading (Ollama) is installed, the full translation appears alongside and the two readings are compared. “📋 Keep in the transcription” stores the translation with the record.
@@ -2798,7 +2850,7 @@ In French, these words agree with the sex. On records of men and women (and of m
 
 ### How do I change the page background (squares, dots, lined paper, my photo…)?
 
-Settings → Theme and colours → “🧩 Page background”: 9 backgrounds (small squares at first, plain, dots, lined paper, graph paper, paper grain, canvas, gradient, your photo), then the size of the pattern, its intensity, its colour (pale blue, grey, main colour, sepia, your theme’s lines, a colour of your own) and the pages concerned (unticked: plain background). The preview follows straight away. Your photo stays on this computer (not in the database nor in the site default: there, plain background). These come first: Accessibility → High contrast and “One thing at a time” (plain background), and on a record the grain of the “Old paper” style. The background is never printed.
+Réglages → Thème et couleurs → « 🧩 Fond des pages » : une quarantaine de fonds très pâles, rangés en groupes qu’on ouvre d’un clic (▸/▾) : Papiers (uni, grain, vergé, kraft, parchemin, papier japonais, lin, toile, marbré, aquarelle…), Lignes et grilles (petits carreaux au départ, pointillés, carnet à points, cahier ligné, registre, papier à musique, millimétré, isométrique, plan d’architecte, rayures), Motifs (tomettes, damier, pois, chevrons, arlequin, écailles, vagues japonaises, étoiles, toile de Jouy, rinceaux, dentelle, carreaux de ciment, parquet) et Images (arbre, herbier, cartes anciennes, rose des vents, constellation, ta photo). « ✏️ Créer mon fond » : vierge ou à partir d’un fond, tu dessines une petite tuile qui se répète (taille, couleur, opacité plafonnée pour rester pâle, échelle, rotation, quinconce) ; tes fonds se renomment, se dupliquent, se suppriment (« ↶ Annuler ») et s’exportent en fichier. Puis la taille du motif, son intensité, sa couleur (bleu pâle, gris, couleur principale, sépia, les traits de ton thème, une couleur à toi) et les pages concernées (décochée : fond uni). L’aperçu suit tout de suite. Ta photo reste sur cet ordinateur (pas dans la base ni dans le défaut du site : là-bas, fond uni). Passent devant : Accessibilité → Contraste élevé et « Une chose à la fois » (fond uni), et sur une fiche le grain du style « Papier ancien ». Le fond n’est jamais imprimé.
 
 ### How do I make text bigger (or smaller) throughout the app?
 

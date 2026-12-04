@@ -16,6 +16,12 @@
     const isIcon = b => !b.dataset.iaDone && !b.children.length && !!KIND[b.textContent.trim()];
     /** h0 : la hauteur du bouton mesurée avant tout changement (tidyAll mesure tous les boutons d'abord, puis les change :
      *  mesurer puis changer bouton par bouton recalculait toute la page à chaque fois — 14 s pour une liste de 1 500 lignes) */
+    /* ses voisins d'un seul signe (🖌 cadre, ⧉ dupliquer, ↑ ↓…) prennent le même cadre : sinon, entre le crayon et la poubelle encadrés, ils flottent sans bord */
+    const oneSign = x => x.tagName === 'BUTTON' && !x.children.length && !x.classList.contains('icon-action') && [...x.textContent.trim()].length >= 1 && [...x.textContent.trim().replace(/\uFE0F/g, '')].length <= 2;
+    function mates(b) {
+        const par = b.parentElement; if (!par) return;
+        for (const x of par.children) if (x !== b && oneSign(x)) { x.classList.add('ia-mate'); if (b.classList.contains('ia-tool')) x.classList.add('ia-mate-tool'); }
+    }
     function tidy(b, h0 = null) {
         if (b.dataset.iaDone) return; b.dataset.iaDone = '1';
         const t = b.textContent.trim(), kind = KIND[t];
@@ -26,8 +32,9 @@
             if (h0 === null) h0 = b.getBoundingClientRect().height;
             if ((h0 > 0 && h0 < 24) || b.closest('[data-ia-size="tool"]')) b.classList.add('ia-tool');
             b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${SVG[kind]}</svg>`;
-            b.classList.add('icon-action', 'ia-auto', `icon-${kind}`); if (kind === 'delete') b.classList.add('is-danger');
+            b.classList.remove('ia-mate', 'ia-mate-tool'); b.classList.add('icon-action', 'ia-auto', `icon-${kind}`); if (kind === 'delete') b.classList.add('is-danger');
             if (!b.title) b.title = label; if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', label);
+            mates(b);
             return;
         }
         // « ＋ Ajouter » → « ＋ Ajouter » (un seul signe plus)

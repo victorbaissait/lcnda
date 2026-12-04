@@ -154,6 +154,17 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
                 await noHScroll(p, 'fenêtre');
                 await glue(p, '#aide-haut .ah-panel', 'fenêtre (réponses)');
             });
+            await t(`${name} : « ▶ Visite guidée » en bas de la fenêtre : ferme l’aide et lance la visite`, async () => {
+                if (!(await p.$('#aide-haut'))) await openPanel(p);
+                assert.ok(await p.$('#aide-haut .ah-foot [data-ah-tour]'), 'le bouton est là');
+                await p.click('#aide-haut .ah-foot [data-ah-tour]');
+                await p.waitForFunction(() => window.LCNDA_EXT?.tour?.isActive?.(), null, {timeout: 8000});
+                assert.equal(await p.$('#aide-haut'), null, 'la fenêtre d’aide est fermée');
+                await p.evaluate(() => window.LCNDA_EXT.tour.stop('skip'));
+                await p.waitForTimeout(300);
+                assert.equal(await p.evaluate(() => window.LCNDA_EXT.tour.isActive()), false);
+                await openPanel(p);
+            });
             await t(`${name} : au clavier : ↓ ↑ choisissent, Entrée ouvre une réponse, Échap ferme et rend la main`, async () => {
                 await type(p, 'faire une sauvegarde');
                 await p.focus('#aide-haut input');
