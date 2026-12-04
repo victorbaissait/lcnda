@@ -135,7 +135,7 @@ PARENTS = {}
 
 def parents(qids):
     """le taxon parent (P171) de chacun, par paquets (rapide : rien que des recherches directes)"""
-    todo = [q for q in dict.fromkeys(qids) if q not in PARENTS]
+    todo = sorted(q for q in set(qids) if q not in PARENTS)   # (trié : les mêmes paquets à chaque fois, donc le cache sert)
     for i in range(0, len(todo), 1500):
         ch = todo[i:i + 1500]
         for q in ch:

@@ -80,7 +80,9 @@ const find = (fn) => rows.find(fn);
         const lion = find(r => r.la === 'Panthera leo');
         assert.strictEqual(lion.fr.toLowerCase(), 'lion'); assert.ok(lion.names.includes('Löwe') || lion.names.includes('león') || lion.names.includes('León'), JSON.stringify(lion.names));
         assert.ok(rows.filter(r => r.w).length / rows.length > 0.6, 'la plupart ont un article frwiki');
-        assert.ok(rows.filter(r => r.names.filter(Boolean).length >= 3).length / rows.length > 0.4, 'souvent plusieurs langues');
+        // (un nom égal au nom français ou au nom scientifique n'est pas répété : « lion » en anglais)
+        assert.ok(rows.filter(r => r.names.some(Boolean)).length / rows.length > 0.5, 'souvent d’autres langues');
+        assert.ok(rows.filter(r => r.names.filter(Boolean).length >= 3).length / rows.length > 0.25, 'souvent plusieurs langues');
     });
     await t('le petit catalogue écrit à la main : toujours 181 animaux et 199 plantes, mêmes numéros', async () => {
         assert.strictEqual(CAT.animal.length, 181); assert.strictEqual(CAT.plante.length, 199);
