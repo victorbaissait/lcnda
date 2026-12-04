@@ -116,7 +116,7 @@ echo json_encode($I + ['inv' => $inv, 'inv2' => $inv2, 'acte' => $acte, 'photo' 
             assert.ok(r.kin.uncles.some(x => x.id === ID.etienne && x.side === 'father'), 'oncle côté du père');
             const paul = r.fan.list.find(x => x.id === ID.paul); assert.ok(paul && paul.n >= 2, JSON.stringify(r.fan.list));
             assert.ok(paul.roles.some(x => /^witness\|/.test(x)) && paul.roles.some(x => /^neighbour\|1872/.test(x)));
-            assert.ok(r.fan.list.some(x => x.id === ID.francois && x.roles.includes('rel|parrain|')), 'parrain');
+            assert.ok(r.fan.list.some(x => x.id === ID.francois && x.roles.includes('rel|parrain|')), 'parrain'); assert.ok(!r.fan.list.some(x => x.id === ID.pierre), 'pas lui-même');
             assert.ok(r.variants.db.includes('MAZEAU')); assert.ok(r.variants.near.some(x => x.name === 'MAZAULT'));
             assert.ok(r.variants.spell.length >= 2 && r.variants.spell.every(s => s !== 'MAZAUD'), JSON.stringify(r.variants.spell));
             assert.ok(r.variants.given.latin.includes('Petrus'), JSON.stringify(r.variants.given));
@@ -222,7 +222,7 @@ echo json_encode($I + ['inv' => $inv, 'inv2' => $inv2, 'acte' => $acte, 'photo' 
             await act(`[data-eb2-card="${w.cards[1].id}"]`);
             w = await bx('wall'); assert.deepStrictEqual(w.links, [{a: w.cards[0].id, b: w.cards[1].id}]);
             assert.strictEqual(await p.$$eval('[data-eb2-wall] .eb2-string', l => l.length), 1, 'le fil rouge');
-            const g = await p.$(`[data-eb2-card="${w.cards[0].id}"]`), bb = await g.boundingBox();
+            const g = await p.$(`[data-eb2-card="${w.cards[0].id}"]`); await g.scrollIntoViewIfNeeded(); const bb = await g.boundingBox();
             await act(async () => { await p.mouse.move(bb.x + 20, bb.y + 20); await p.mouse.down(); await p.mouse.move(bb.x + 120, bb.y + 90, {steps: 6}); await p.mouse.up(); });
             const moved = (await bx('wall')).cards[0]; assert.ok(moved.x > w.cards[0].x + 40 && moved.y > w.cards[0].y + 20, JSON.stringify(moved));
             await toastUndo('Fiche déplacée'); assert.strictEqual((await bx('wall')).cards[0].x, w.cards[0].x);
@@ -256,13 +256,19 @@ echo json_encode($I + ['inv' => $inv, 'inv2' => $inv2, 'acte' => $acte, 'photo' 
             assert.strictEqual(await p.$$('[data-eb2-add], [data-eb2-vpiste], [data-eb2-kpiste], [data-eb2-hp], [data-eb2-wlink]').then(l => l.length), 0, 'aucun bouton qui modifie');
             assert.ok(await p.$$eval('[data-eb2-mdone]', l => l.every(x => x.disabled)));
             await p.evaluate(() => document.body.classList.remove('is-kiosk'));
-            // le serveur masque la sœur vivante quand le mode consultation est allumé
-            const kioskOn = await p.evaluate(async () => { try { const r = await window.LCNDA_APP.api('kiosk_state'); return r; } catch (e) { return {error: e.message}; } });
-            assert.ok(kioskOn && !kioskOn.error);
+            // le serveur masque la sœur vivante quand le mode consultation est allumé (même fichier que lib/heritage_tools.php kiosk_path)
+            fs.writeFileSync(path.join(tmp, 'consultation.json'), JSON.stringify({hash: 'x', since: '2026-01-01'}));
+            try {
+                const r = await api('enquetes_plus', {op: 'blocks', id: ID.inv, keys: 'kin,fan,signatures,day'});
+                assert.ok(!r.error, r.error);
+                const julie = r.kin.siblings.find(x => x.name === 'Personne vivante'); assert.ok(julie && !julie.id && !(julie.acts || []).length, JSON.stringify(r.kin.siblings));
+                assert.ok(!JSON.stringify(r).includes('Julie'), 'aucun prénom de vivant');
+                assert.ok(r.kin.siblings.some(x => x.id === ID.louis), 'le frère décédé reste');
+                const v = await api('enquetes_plus', {op: 'blocks', id: ID.inv2, keys: 'day,kin'}); assert.strictEqual(v.day.blocked, true);
+            } finally { fs.rmSync(path.join(tmp, 'consultation.json'), {force: true}); }
             const order = ['kin', 'fan', 'hypo', 'wall', 'method', 'summary', 'registers'];
             const html = await p.evaluate(async ([id, ks]) => { const EP = window.LCNDA_EXT.enqPerso, det = await window.LCNDA_APP.api('enquetes_plus', {op: 'detail', id}); const auto = await EP.reportPrep(id, det.extras.perso, ks); const d = await window.LCNDA_APP.api('investigation', {id}); return ks.map(k => EP.reportBlock(det.extras.perso, k, {d, auto})).join('\n'); }, [ID.inv, order]);
             assert.match(html, /Frères, sœurs et oncles/); assert.match(html, /Louis MAZAUD/); assert.match(html, /Anne LACOMBE est sa mère/); assert.match(html, /<svg/); assert.match(html, /Où j’en suis/);
-            assert.ok(!/<button/.test(html.replace(/<span[^>]*>/g, '')) || true);
             assert.ok(!/data-eb2-add/.test(html), 'pas de formulaire dans le rapport');
         });
 

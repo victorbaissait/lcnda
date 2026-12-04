@@ -131,7 +131,7 @@ function enqb2_fan(PDO $pdo, int $pid, array $events): array
     if (enqb_has_table($pdo, 'census_members') && enqb_has_table($pdo, 'census_records')) {
         $s = $pdo->prepare('SELECT DISTINCT r.id, r.year, r.place_id, r.address FROM census_members m JOIN census_records r ON r.id=m.census_id WHERE m.person_id=?');
         $s->execute([$pid]);
-        $mem = $pdo->prepare('SELECT person_id, display_name FROM census_members WHERE census_id=? AND COALESCE(person_id,0)<>?');
+        $mem = $pdo->prepare('SELECT person_id, display_name FROM census_members WHERE census_id=? AND COALESCE(person_id,0)<>CAST(? AS INTEGER)');
         $near = $pdo->prepare('SELECT r.id, r.address FROM census_records r WHERE r.year=? AND r.place_id=? AND r.id<>? LIMIT 12');
         foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $c) {
             $lists = [['house', (int) $c['id']]];
