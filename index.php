@@ -205,7 +205,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/carte-libre-export.css?v=1">
     <link rel="stylesheet" href="assets/css/cartes-perso.css?v=1">
     <link rel="stylesheet" href="assets/css/cartes-nouvelles.css?v=3">
-    <link rel="stylesheet" href="assets/css/communes-monde.css?v=2"><!-- 🏘 communes du monde sur la Carte hors ligne (heritage-communes-monde.js) -->
+    <link rel="stylesheet" href="assets/css/communes-monde.css?v=3"><!-- 🏘 communes du monde sur la Carte hors ligne (heritage-communes-monde.js) -->
     <link rel="stylesheet" href="assets/css/traitement-texte.css?v=6">
     <link rel="stylesheet" href="assets/css/site-web.css?v=17">
     <link rel="stylesheet" href="assets/css/editeurs.css?v=4">
@@ -1609,7 +1609,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-diagram-nouveaux1.js?v=4" defer></script><!-- 📊 éventail de descendance, génogramme, consanguinité couple par couple, taille des familles, tresse des lignées, famille et Histoire, horizon, comparer deux familles -->
 <script src="assets/js/heritage-diagram-nouveaux4.js?v=2" defer></script><!-- 📊 barres d’erreur, barres OHLC, graphique Kagi, point et figure -->
 <script src="assets/js/heritage-diagram-couches.js?v=4" defer></script><!-- 🗂 carte en couches (superposer plusieurs cartes), ▦ motifs au lieu des couleurs -->
-<script src="assets/js/heritage-carte-libre.js?v=5" defer></script><!-- 🖌 Carte à dessiner : calques, styles tout faits, textes et annotations (type des Diagrammes, Outils de modification, « Dessiner cette carte ») -->
+<script src="assets/js/heritage-carte-libre.js?v=6" defer></script><!-- 🖌 Carte à dessiner : calques, styles tout faits, textes et annotations (type des Diagrammes, Outils de modification, « Dessiner cette carte ») -->
 <script src="assets/js/heritage-artist.js?v=19" defer></script>
 <script src="assets/js/heritage-artist-fields.js?v=14" defer></script>
 <script src="assets/js/heritage-artist-panel.js?v=16" defer></script>
