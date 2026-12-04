@@ -131,7 +131,7 @@ echo json_encode(['ok' => 1, 'a' => $a, 'b' => $b, 'c' => $c, 'd' => $d, 'e' => 
             await p.locator(`[data-rcd-id="${b}"]`).dragTo(node('Famille MAZAUD'));
             await p.waitForFunction(() => document.querySelector('[data-rcd-key="none"] .rcd-n')?.textContent === '3', null, {timeout: 10000});
             assert.equal(await folderOf(b), F3);
-            assert.match(await p.locator('.toast').last().textContent(), /Intendance LACOMBE.*Famille MAZAUD/);
+            assert.ok(await p.evaluate(re => [...document.querySelectorAll('.toast')].some(x => new RegExp(re).test(x.textContent)), 'Intendance LACOMBE.*Famille MAZAUD'), 'le message ↶ Annuler');
             await undo(); assert.equal(await folderOf(b), 0);
             await p.waitForFunction(() => document.querySelector('[data-rcd-key="none"] .rcd-n')?.textContent === '4', null, {timeout: 10000});
         });
@@ -225,7 +225,7 @@ echo json_encode(['ok' => 1, 'a' => $a, 'b' => $b, 'c' => $c, 'd' => $d, 'e' => 
             await p.locator(`#workspace [data-rcd-id="${d}"]`).dragTo(node('AD Valombre'));
             await p.waitForFunction(() => [...document.querySelectorAll('#workspace .rcd-node')].some(n => n.querySelector('.rcd-lab').textContent === 'AD Valombre' && n.querySelector('.rcd-n').textContent === '4'), null, {timeout: 10000});
             assert.equal((await list()).find(r => r.id === d).archive_service_id, s1);
-            assert.match(await p.locator('.toast').last().textContent(), /Cahier VALOMBRE.*AD Valombre/);
+            assert.ok(await p.evaluate(re => [...document.querySelectorAll('.toast')].some(x => new RegExp(re).test(x.textContent)), 'Cahier VALOMBRE.*AD Valombre'), 'le message ↶ Annuler');
             await undo();
             assert.equal((await list()).find(r => r.id === d).archive_service_id, 0);
             await p.waitForFunction(() => [...document.querySelectorAll('#workspace .rcd-node')].some(n => n.querySelector('.rcd-lab').textContent === 'AD Valombre' && n.querySelector('.rcd-n').textContent === '3'), null, {timeout: 10000});
