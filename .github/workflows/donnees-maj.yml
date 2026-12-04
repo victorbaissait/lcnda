@@ -1,4 +1,4 @@
-# 🗂 Rafraîchir les données tirées de Wikidata (CC0) livrées avec l'app, puis le sommaire assets/data/manifest.json,
+# 🗂 Rafraîchir les données tirées de Wikidata (CC0) — et, sur demande, celles de l'Insee (Licence Ouverte 2.0) — livrées avec l'app, puis le sommaire assets/data/manifest.json,
 # et les enregistrer dans la branche lancée. L'app (Réglages → 🗂 Données, ou « ↻ Vérifier » sous le titre d'une liste)
 # lit ce sommaire sur raw.githubusercontent.com/victorbaissait/lcnda/<branche>/ : elle propose alors la mise à jour
 # (lib/donnees_maj.php : fichier vérifié par son sha256, l'ancienne version gardée).
@@ -19,6 +19,10 @@ on:
         description: 'Histoire autour (scripts/histoire-autour) : batailles,guerres (dans cet ordre), institutions, navires (vide = rien)'
         type: string
         default: ''
+      insee:
+        description: 'Insee (scripts/insee/build-insee.py) : naissances et décès par commune, espérance de vie par département'
+        type: boolean
+        default: false
   push:
     branches: ['claude/**']
     paths: ['.github/workflows/donnees-maj.yml']
@@ -67,6 +71,12 @@ jobs:
         run: |
           case "$HA_ONLY" in *[!a-z,]*) echo "listes refusées : $HA_ONLY"; exit 1;; esac
           python3 scripts/histoire-autour/build.py --cache "$RUNNER_TEMP/ha-cache" --only "$HA_ONLY"
+      - name: Insee (fichiers à télécharger de insee.fr, Licence Ouverte 2.0)
+        if: inputs.insee
+        continue-on-error: true
+        run: |
+          pip install openpyxl
+          python3 scripts/insee/build-insee.py --cache "$RUNNER_TEMP/insee-cache" --dossier assets/data
       - name: Le sommaire des données (assets/data/manifest.json)
         run: node scripts/donnees-manifest.js --branch "$GITHUB_REF_NAME"
       - name: Enregistrer dans la branche

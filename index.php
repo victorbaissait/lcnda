@@ -170,6 +170,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/ciel-heure.css?v=1">
     <link rel="stylesheet" href="assets/css/bases-officielles.css?v=2">
     <link rel="stylesheet" href="assets/css/prenoms-pays.css?v=1">
+    <link rel="stylesheet" href="assets/css/insee-donnees.css?v=2">
     <link rel="stylesheet" href="assets/css/place-photos.css?v=1">
     <link rel="stylesheet" href="assets/css/journee.css?v=1">
     <link rel="stylesheet" href="assets/css/suivi.css?v=5">
@@ -1585,6 +1586,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-diagram-cartes2.js?v=10" defer></script>
 <script src="assets/js/heritage-prenoms-france.js?v=5" defer></script>
 <script src="assets/js/heritage-prenoms-pays.js?v=5" defer></script>
+<script src="assets/js/heritage-insee-donnees.js?v=2" defer></script>
 <script src="assets/js/heritage-diagram-cartes-plus.js?v=5" defer></script>
 <script src="assets/js/heritage-diagram-cartes-plus2.js?v=7" defer></script><!-- 🗺️ vague 2 : métiers, lignées, aire de vie, parrains, crises -->
 <script src="assets/js/heritage-diagram-cartes-plus3.js?v=14" defer></script><!-- 🗺️ vague 3 : avant / après, petites cartes, pics, pour 1 000 habitants, deux chiffres, grille -->

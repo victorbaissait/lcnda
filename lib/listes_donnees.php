@@ -10,7 +10,7 @@ declare(strict_types=1);
  *   GET ld_facet&src=…&key=…&query={…} → {values: [[valeur, nombre], …]}   (les choix d'un filtre « liste », avec leur nombre)
  *
  * Lecture seule : les packs sont ouverts par leur propre fichier (lib/histoire.php, prenoms_pays.php, bases_officielles.php,
- * gov.php, elections.php, meteo.php) ; rien n'est écrit, ni dans les packs ni dans la généalogie.
+ * gov.php, elections.php, meteo.php, insee_donnees.php) ; rien n'est écrit, ni dans les packs ni dans la généalogie.
  * La position d'une commune (packs sans coordonnées : population, CatNat, inondations, élections) vient des lieux de la base
  * (places.admin4_code = code Insee, rempli par les communes GeoNames livrées avec l'app).
  * Essai : tests/test-listes-donnees.js
@@ -130,7 +130,7 @@ function ld_sources(): array
                 }
                 return $out;
             }, 'text' => ['name', 'country'], 'y1' => 'from', 'y2' => 'to', 'geo' => ['lat', 'lon'], 'sort' => 'name'],
-    ];
+    ] + (static function () { require_once __DIR__ . '/insee_donnees.php'; return insee_ld_sources(); })(); // 👶 🏛 ⏳ données ouvertes de l'Insee (lib/insee_donnees.php)
 }
 
 function ld_bo_source(string $kind): array
@@ -292,6 +292,7 @@ function ld_query(PDO $pdo, string $src, array $g): array
     $pack = ($def['open'])();
     if (!$pack) { return ['rows' => [], 'total' => 0, 'installed' => false]; }
     $qq = ld_read_query($g);
+    if (isset($def['query'])) { return ($def['query'])($pdo, $pack, $qq); } // une source qui fait sa requête elle-même (ex. insee_prenoms)
     if (isset($def['php'])) { return ld_query_php($pdo, $pack, $def, $qq); }
     $keys = $def['keys']; $sort = $qq['near'] && ($qq['sort'] === '_km' || $qq['sort'] === '') ? '_km' : (in_array($qq['sort'], $keys, true) ? $qq['sort'] : ($def['sort'] ?? ''));
     [$where, $args] = ld_sql_where($def, $qq, $pdo);
@@ -347,6 +348,7 @@ function ld_facet(PDO $pdo, string $src, array $g): array
     if (!$def) { throw new LcndaBadInput('Liste inconnue.'); }
     $pack = ($def['open'])(); if (!$pack) { return ['values' => []]; }
     $qq = ld_read_query($g);
+    if (isset($def['facet'])) { return ($def['facet'])($pdo, $pack, $key, $qq); }
     if (isset($def['php'])) {
         $n = []; foreach (ld_php_filtered($pdo, $pack, $def, $qq, $key) as $r) { $v = (string) ($r[$key] ?? ''); if ($v !== '') { $n[$v] = ($n[$v] ?? 0) + 1; } }
         arsort($n); $n = array_slice($n, 0, 300, true); return ['values' => array_map(null, array_map('strval', array_keys($n)), array_values($n))];

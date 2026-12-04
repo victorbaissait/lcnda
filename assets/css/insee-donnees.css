@@ -1,0 +1,30 @@
+/* LCNDA — 🧰 Données → Insee (assets/js/heritage-insee-donnees.js) : historique des communes, naissances et décès, espérance de vie.
+ * Couleurs : variables de l'app (--ink, --muted, --line, --blue-bright, --card-bg) et celles des courbes de prenoms-pays.css ;
+ * le mode sombre suit tout seul. Rien ne dépasse à 390 px (tableaux dans leur propre défilement). */
+.ins-dialog .ins-body { max-height: min(70vh, 720px); overflow: auto; padding: 10px 22px 4px; }
+@media (max-width: 520px) { .ins-dialog .ins-body { padding: 8px 12px 4px; } }
+.ins-dialog h3 { margin: 14px 0 6px; font-size: 15px; }
+.ins-now { margin: 0 0 8px; font-weight: 600; }
+.ins-note { margin: 0 0 8px; padding: 6px 10px; border: 2px solid var(--ink); background: var(--blue-soft, #eef3ff); color: var(--ink); }
+.ins-names { margin: 0 0 6px; padding-left: 20px; }
+.ins-names li { margin: 2px 0; overflow-wrap: anywhere; }
+.ins-timeline { list-style: none; margin: 0; padding: 0; border-left: 3px solid var(--ink); }
+.ins-timeline li { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 4px 10px; padding: 6px 0 6px 12px; position: relative; border-bottom: 1px solid var(--line, rgba(0, 0, 0, .12)); }
+.ins-timeline li::before { content: ""; position: absolute; left: -7.5px; top: 11px; width: 10px; height: 10px; background: var(--card-bg, #fff); border: 2px solid var(--ink); }
+.ins-timeline li.ins-ev-in::before { background: var(--blue-bright, #055dff); }
+.ins-timeline li.ins-ev-out::before { background: var(--ppx-c1, #cc4700); }
+.ins-date { font-variant-numeric: tabular-nums; font-weight: 600; }
+.ins-what { min-width: 0; overflow-wrap: anywhere; }
+.ins-what small, .ins-names small { color: var(--muted); }
+.ins-choices { padding-left: 18px; }
+.ins-table { max-height: 320px; overflow: auto; margin: 8px 0; }
+.ins-table th:not(:first-child) { text-align: right; }
+.ins-table td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ins-src { margin: 10px 0 0; color: var(--muted); overflow-wrap: anywhere; }
+.ins-legend { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.ins-hint { margin: 4px 0 6px; color: var(--muted); }
+.ins-village { margin: 6px 0 10px; font-size: 13.5px; overflow-wrap: anywhere; }
+.ins-village small { color: var(--muted); }
+@media (max-width: 520px) {
+    .ins-timeline li { grid-template-columns: minmax(0, 1fr); }
+}
