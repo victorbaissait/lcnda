@@ -35,7 +35,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/recueil-dossiers.css?v=1">
     <link rel="stylesheet" href="assets/css/transcription-actes.css?v=16">
     <link rel="stylesheet" href="assets/css/heritage-diagram-genea.css?v=2">
-    <link rel="stylesheet" href="assets/css/heritage-diagram-cartes.css?v=6">
+    <link rel="stylesheet" href="assets/css/heritage-diagram-cartes.css?v=7">
     <link rel="stylesheet" href="assets/css/heritage-diagram-more.css?v=1">
     <link rel="stylesheet" href="assets/css/heritage-diagram-famille.css?v=1">
     <link rel="stylesheet" href="assets/css/heritage-diagram-adn-chiffres.css?v=3">
@@ -1478,7 +1478,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/shape-picker.js?v=1" defer></script><!-- 📚 le sélecteur de formes commun (avatar, traits de cadre, fonds) -->
 <script src="assets/js/ui-objets.js?v=3" defer></script>
 <script src="assets/js/ui-onglets-organiser.js?v=1" defer></script><!-- 🗂 Organiser les onglets : la fenêtre commune (Successions, recueil) -->
-<script src="assets/js/ui-page-blocs.js?v=7" defer></script><!-- ⚙︎ Disposition des blocs d’une page : ordre, largeur, montrer, ⋯ et 🖼 cadre de chaque bloc -->
+<script src="assets/js/ui-page-blocs.js?v=8" defer></script><!-- ⚙︎ Disposition des blocs d’une page : ordre, largeur, montrer, ⋯ et 🖼 cadre de chaque bloc -->
 <script src="assets/js/heritage-boards.js?v=65" defer></script>
 <script src="assets/js/heritage-board-tx.js?v=3" defer></script>
 <script src="assets/js/heritage-dnd.js?v=19" defer></script>
@@ -1579,7 +1579,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-diagram-ensembles.js?v=1" defer></script><!-- ⭐ Favoris, mes ensembles, onglets de la galerie des diagrammes -->
 <script src="assets/js/heritage-graphs.js?v=8" defer></script>
 <script src="assets/js/heritage-diagram-chiffres.js?v=6" defer></script>
-<script src="assets/js/heritage-diagram-cartes.js?v=28" defer></script>
+<script src="assets/js/heritage-diagram-cartes.js?v=29" defer></script>
 <script src="assets/js/heritage-diagram-more.js?v=9" defer></script>
 <script src="assets/js/heritage-diagram-famille.js?v=7" defer></script>
 <script src="assets/js/heritage-diagram-vie.js?v=6" defer></script>

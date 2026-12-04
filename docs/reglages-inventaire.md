@@ -73,9 +73,9 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 
 ## Résumé chiffré
 
-- 578 clés trouvées dans assets/js : 566 en localStorage, 12 en sessionStorage (jamais gardées).
-- localStorage : 470 gardées par « toute l’app », 96 exclues avec leur raison, 0 sans classement.
-- Par préfixe : `genealogie-…` 383 gardées / 48 exclues ; `lcnda-…` 87 gardées / 43 exclues ; hors préfixe : 5 (toutes déclarées dans ALL_OUTSIDE).
+- 579 clés trouvées dans assets/js : 567 en localStorage, 12 en sessionStorage (jamais gardées).
+- localStorage : 471 gardées par « toute l’app », 96 exclues avec leur raison, 0 sans classement.
+- Par préfixe : `genealogie-…` 384 gardées / 48 exclues ; `lcnda-…` 87 gardées / 43 exclues ; hors préfixe : 5 (toutes déclarées dans ALL_OUTSIDE).
 - Une clé en `…*` est un préfixe (la suite est un nom de liste, d’outil, d’acte…).
 - Pour refaire la table : le crible de `tests/test-reglages-tout.js` (`scanKeys`) et le registre (`isAllKey`).
 
@@ -180,6 +180,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `genealogie-diagram-perso-open` | local | heritage-diagram-perso.js | oui |  |
 | `genealogie-diagram-style-default` | local | heritage-diagram-perso.js | oui |  |
 | `genealogie-diagram-styles` | local | heritage-diagram-perso.js | oui |  |
+| `genealogie-diagram-zoom-modeles` | local | heritage-diagram-cartes.js | oui |  |
 | `genealogie-documents-tab` | local | heritage-onglets-documents.js | oui |  |
 | `genealogie-donnees-file` | local | app-listes-maj.js | non | la date de la dernière mise à jour des données, la file des téléchargements : passager |
 | `genealogie-donnees-filtre` | local | app-listes-maj.js | oui |  |

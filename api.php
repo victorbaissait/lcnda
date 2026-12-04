@@ -1194,6 +1194,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-ouc-ukus', 'genealogie-sources-ouvertes-27-sites', // 🇬🇧🇺🇸 Où chercher ? ; 🔗 adresses des sites (sources ouvertes)
         'genealogie-carte-couleurs', 'genealogie-recherche-icones', 'genealogie-recherche-boutons', // 🎨 couleurs des cartes ; 🔎 icônes et boutons de la Recherche
         'genealogie-arbre-dit', // 🌳 Ce que dit l’arbre (app-lot-o-arbre.js)
+        'genealogie-diagram-zoom-modeles', // ☆ Mes modèles de zoom des cartes colorées (heritage-diagram-cartes.js)
         'genealogie-diagram-grilles', // 🔲 Carte en grille : « Ma propre grille » (heritage-diagram-cartes-plus3.js)
         'genealogie-diagram-ensembles', // ⭐ Favoris et ensembles de la galerie des diagrammes, ordre et onglets (heritage-diagram-ensembles.js)
         'genealogie-diagram-mesures', // 💾 « Ce qu’on compte » : mes données enregistrées (mesure, critères, séries, calculs ; heritage-diagram-options.js)

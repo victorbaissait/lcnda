@@ -731,8 +731,9 @@
         return d;
     }
     /* ═════════ 🔍 Zooms et îles : les vignettes de la carte colorée ═════════
-     * o.zooms = [{t, b: [ouest, sud, est, nord], k?, size: ''|s|m|l|xl, pos: ''|tl|tr|bl|br|free, at: [x, y] (0 à 1), link, box}] : les vignettes
-     *   zoomées (absent : comme avant, « Paris et petite couronne » ou o.idf) ;
+     * o.zooms = [{t, b: [ouest, sud, est, nord], k?, size: ''|s|m|l|xl, sw?: largeur du cadre (0,06 à 0,9 de la carte), pos: ''|tl|tr|bl|br|free,
+     *   at: [x, y] (0 à 1), link, box, hide?}] : les vignettes zoomées (absent : comme avant, « Paris et petite couronne » ou o.idf) ;
+     *   sw : un cadre « sur mesure » (glissé, agrandi à la poignée) : sa taille ne bouge plus, quelle que soit sa place ; hide : masqué pour un temps ;
      * o.isles = {hide: [clés], only, pos: ''|left|right|bottom|free, size, order: [clés], at: {clé: [x, y]}, corse: ''|inset} : les îles et
      *   territoires éloignés (outre-mer ; pour un autre pays, ses zones hors de son cadrage : Alaska, Hawaï, Canaries, Açores, Madère…) ;
      *   o.insets === false : tout à sa place, sans vignette.
@@ -747,15 +748,16 @@
     const r4 = v => Math.round(v * 1e4) / 1e4;
     const fracOk = a => Array.isArray(a) && a.length === 2 && a.every(v => v !== null && v !== '' && isF(Number(v))) ? [r4(clamp(Number(a[0]), 0, 1)), r4(clamp(Number(a[1]), 0, 1))] : null;
     const boxOk = b => { if (!Array.isArray(b) || b.length !== 4) return null; const q = b.map(Number); return q.every(isF) && q[2] > q[0] && q[3] > q[1] && q[2] - q[0] <= 90 && q[3] - q[1] <= 60 && q[0] >= -540 && q[2] <= 540 && q[1] >= -85 && q[3] <= 85 ? q : null; };
+    const swOk = v => { const n = Number(v); return v !== null && v !== '' && isF(n) && n > 0 ? r4(clamp(n, .06, .9)) : 0; }; // la largeur d'un cadre sur mesure (fraction de la carte)
     /** les zooms de la carte, bornés (un diagramme importé ne peut rien glisser d'autre) */
     function zoomsOf(o) {
         if (Array.isArray(o.zooms)) return o.zooms.slice(0, 8).map(z => { const b = z && typeof z === 'object' && boxOk(z.b); if (!b) return null;
-            return {t: String(z.t ?? '').slice(0, 60), b, k: typeof z.k === 'string' && KEY_RX.test(z.k) ? z.k : '', size: ZOOM_SIZES[z.size] ? z.size : '', pos: ZPOS.includes(z.pos) ? z.pos : '', at: fracOk(z.at), link: z.link !== false, box: z.box !== false}; }).filter(Boolean);
-        const k = idfOf(o); return k ? [{t: '', b: IDF[k][2].slice(), k, size: '', pos: '', at: null, link: true, box: true}] : [];
+            return {t: String(z.t ?? '').slice(0, 60), b, k: typeof z.k === 'string' && KEY_RX.test(z.k) ? z.k : '', size: ZOOM_SIZES[z.size] ? z.size : '', sw: swOk(z.sw), pos: ZPOS.includes(z.pos) ? z.pos : '', at: fracOk(z.at), link: z.link !== false, box: z.box !== false, hide: z.hide === true}; }).filter(Boolean);
+        const k = idfOf(o); return k ? [{t: '', b: IDF[k][2].slice(), k, size: '', sw: 0, pos: '', at: null, link: true, box: true, hide: false}] : [];
     }
     const zoomTitle = z => z.t || i18n(ZOOM_PRESETS.find(p => p[0] === z.k)?.[1] || 'Zoom');
     /** un zoom tel qu'il est gardé dans le diagramme (les valeurs par défaut ne sont pas écrites) */
-    const zoomStore = z => { const s = {t: z.t, b: z.b.map(r4)}; if (z.k) s.k = z.k; if (z.size) s.size = z.size; if (z.pos) s.pos = z.pos; if (z.at) s.at = z.at; if (!z.link) s.link = false; if (!z.box) s.box = false; return s; };
+    const zoomStore = z => { const s = {t: z.t, b: z.b.map(r4)}; if (z.k) s.k = z.k; if (z.size) s.size = z.size; if (z.sw) s.sw = z.sw; if (z.pos) s.pos = z.pos; if (z.at) s.at = z.at; if (!z.link) s.link = false; if (!z.box) s.box = false; if (z.hide) s.hide = true; return s; };
     /** le réglage des îles, borné */
     function islesCfg(o) {
         const I = o.isles && typeof o.isles === 'object' && !Array.isArray(o.isles) ? o.isles : {}, keys = a => Array.isArray(a) ? a.filter(k => typeof k === 'string' && KEY_RX.test(k)).slice(0, 40) : [];
@@ -850,15 +852,17 @@
         const hits = (x, y, S, H) => rects.filter(r => !(x + S < r[0] || x > r[2] || y + H < r[1] || y > r[3]));
         let belowY = 0;
         Z.forEach((Zm, zi) => {
+            if (Zm.hide) return; // 👁 masqué pour un temps (comme un calque) : il reste dans la liste
             const T0 = Zm.b, cx0 = (T0[0] + T0[2]) / 2, cy0 = (T0[1] + T0[3]) / 2;
             if (!(v[0] < cx0 && v[2] > cx0 && v[1] < cy0 && v[3] > cy0)) return; // le cadrage ne montre pas l'endroit zoomé
             const a = pr.p(T0[0], T0[1]), b = pr.p(T0[2], T0[3]); if (![...a, ...b].every(isF)) return;
             const tx0 = Math.min(a[0], b[0]), tx1 = Math.max(a[0], b[0]), ty0 = Math.min(a[1], b[1]), ty1 = Math.max(a[1], b[1]), big = Math.max(1, tx1 - tx0, ty1 - ty0);
             const tgt = [tx0 - 4, ty0 - 4, tx1 + 4, ty1 + 4], onTgt = (x, y, S, H) => !(x + S < tgt[0] || x > tgt[2] || y + H < tgt[1] || y > tgt[3]);
-            const sized = S => { const cap = clamp(S / 13, 8, 12), ipr = fitProj('laea', T0, S, S * 1.2, true); return {S, cap, ipr, ih: ipr.h, H: ipr.h + cap * 1.7}; };
+            const sized = S => { const cap = clamp(S / 13, 8, 12), ipr = fitProj('laea', T0, S, S * (Zm.sw ? 1.6 : 1.2), true); return {S, cap, ipr, ih: ipr.h, H: ipr.h + cap * 1.7}; };
             const fixed = ZOOM_SIZES[Zm.size];
-            const sizes = fixed ? [Math.max(60, Math.min(w * fixed, h * fixed * 1.4, 480))] : [.27, .24, .21, .18, .15].map(f => Math.min(w * f, h * f * 1.1, 260)).filter(S => S >= 80);
-            if (fixed ? sizes[0] / big < 1.2 : Math.min(w * .27, 260) / big < 1.8) return; // déjà assez grand sur la carte (on zoome dessus)
+            // 🐛 un cadre sur mesure (sw) garde SA taille : avant, une vignette « automatique » glissée prenait la plus grande taille possible
+            const sizes = Zm.sw ? [clamp(Zm.sw * w, 40, w)] : fixed ? [Math.max(60, Math.min(w * fixed, h * fixed * 1.4, 480))] : [.27, .24, .21, .18, .15].map(f => Math.min(w * f, h * f * 1.1, 260)).filter(S => S >= 80);
+            if (!Zm.sw && (fixed ? sizes[0] / big < 1.2 : Math.min(w * .27, 260) / big < 1.8)) return; // déjà assez grand sur la carte (on zoome dessus)
             const corner = (c, z) => ({tl: [m, m], tr: [w - z.S - m, m], br: [w - z.S - m, h - z.H - m - 14], bl: [m, h - z.H - m]})[c];
             let pick = null;
             if (Zm.pos === 'free' && Zm.at && sizes.length) { const z = sized(sizes[0]); pick = {...z, x: clamp(Zm.at[0] * w, 0, Math.max(0, w - z.S)), y: clamp(Zm.at[1] * h, 0, Math.max(0, h - z.H))}; }
@@ -870,7 +874,7 @@
                 for (const S of sizes) { const z = sized(S); for (const c of ['tl', 'tr', 'br', 'bl']) { const [x, y] = corner(c, z); if (hits(x, y, S, z.H).length || onTgt(x, y, S, z.H)) continue; if (covered(x, y, S, z.H) <= .02) { pick = {...z, x, y}; break; } } if (pick) break; }
             }
             // aucun coin libre (téléphone, carte serrée) : la vignette se met sous la carte, en entier
-            if (!pick) { const z = sized(clamp(w * .62, 150, 260)); if (z.S > w - 8) return; pick = {...z, x: (w - z.S) / 2, y: h + 8 + belowY, below: true}; belowY += z.H + 8; }
+            if (!pick) { const z = sized(Zm.sw ? Math.min(sizes[0], w - 8) : clamp(w * .62, 150, 260)); if (z.S > w - 8) return; pick = {...z, x: (w - z.S) / 2, y: h + 8 + belowY, below: true}; belowY += z.H + 8; }
             const {x: x0, y: y0, S, cap, ipr, ih, H} = pick; rects.push([x0 - 3, y0 - 3, x0 + S + 3, y0 + H + 3]);
             ipr.allOutre = false; ipr.pat = pr.pat ?? null;
             const B = drawBase(spec, base, ctx, ipr, S, ih, fillOf, `${uid}z${zi}`);
@@ -1712,7 +1716,12 @@
         }
         if (bar) bar.hidden = !prev.querySelector('[data-geo-map]');
         srcNote(prev);
+        zoomHandles(prev); zoomMinis(prev); // 🔍 les poignées ◢ des zooms sur l'aperçu, les petits aperçus du panneau
         if (prev._dgmBound) return; prev._dgmBound = true;
+        try { new ResizeObserver(() => zoomHandles(prev)).observe(prev); } catch (_) {}
+        // ◢ au clavier : flèches = taille du cadre (même échelle) ; Alt + flèches = le contenu grandit avec
+        prev.addEventListener('keydown', e => { const zh = e.target.closest?.('.dgm-zh'); if (!zh) return; const dx = {ArrowRight: 1, ArrowLeft: -1}[e.key] || 0, dy = {ArrowDown: 1, ArrowUp: -1}[e.key] || 0; if (!dx && !dy) return;
+            e.preventDefault(); const i = Number(zh.dataset.dgmZh), d = zoomDrawn(prev, i); if (!d) return; prev._dgmZhFocus = i; zoomResize(prev, i, d, d.S * .06 * (dx || (e.altKey ? dy : 0)), d.H * .06 * (e.altKey ? 0 : dy), e.altKey); });
         let drag = null, wheelT = 0, wheelK = 1, wheelAt = null;
         const pt = (g, e) => { const r = g.hit.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * g.w, (e.clientY - r.top) / r.height * g.h, r]; };
         // un point de l'encart de l'Île-de-France → le même lieu sur la grande carte (la molette zoome là où l'on montre)
@@ -1724,9 +1733,14 @@
         prev.addEventListener('click', e => { if (Date.now() < noClickUntil) { noClickUntil = 0; e.stopPropagation(); e.preventDefault(); } }, true);
         prev.addEventListener('dragstart', e => { if (drag) e.preventDefault(); });
         prev.addEventListener('pointerdown', e => {
-            const g = geoOf(prev); noClickUntil = 0; if (!g || e.button !== 0 || !e.target.closest?.('[data-geo-map]')) return;
-            const box = e.shiftKey || !!prev._dgmBox || !!prev._dgmZoomBox, ins = !box && !kioskOn() && prev._dgmApi ? e.target.closest('[data-geo-zoom],[data-geo-isle]') : null; // 🔍 une vignette : on la glisse
-            const [x, y] = pt(g, e); drag = {g, x, y, x0: e.clientX, y0: e.clientY, box, zbox: !!prev._dgmZoomBox, ins: ins ? {el: ins, x: Number(ins.dataset.x) || 0, y: Number(ins.dataset.y) || 0} : null, moved: false, id: e.pointerId};
+            const g = geoOf(prev); noClickUntil = 0;
+            const zh = e.target.closest?.('.dgm-zh'); // ◢ la poignée d'un zoom : on change la taille de son cadre
+            if (zh && g && e.button === 0 && prev._dgmApi && !kioskOn()) { const d0 = zoomDrawn(prev, Number(zh.dataset.dgmZh)); if (!d0) return; e.preventDefault(); drag = {g, x0: e.clientX, y0: e.clientY, zh: {i: Number(zh.dataset.dgmZh), d: d0, el: zh}, moved: false, id: e.pointerId}; return; }
+            if (!g || e.button !== 0 || !e.target.closest?.('[data-geo-map]')) return;
+            const box = e.shiftKey || !!prev._dgmBox || !!prev._dgmZoomBox; let ins = !box && !kioskOn() && prev._dgmApi ? e.target.closest('[data-geo-zoom],[data-geo-isle]') : null; // 🔍 une vignette : on la glisse
+            // 🔍 Alt (ou Ctrl, ⌘) + glisser DANS un zoom : on déplace son fond, pas son cadre
+            const pan = ins && ins.dataset.geoZoom !== undefined && (e.altKey || e.ctrlKey || e.metaKey) ? zoomDrawn(prev, Number(ins.dataset.geoZoom)) : null; if (pan) ins = null;
+            const [x, y] = pt(g, e); drag = {g, x, y, x0: e.clientX, y0: e.clientY, box, zbox: prev._dgmZoomBox || false, ins: ins ? {el: ins, x: Number(ins.dataset.x) || 0, y: Number(ins.dataset.y) || 0} : null, pan, moved: false, id: e.pointerId};
             if (!e.target.closest(TAP)) e.preventDefault(); // pas de texte sélectionné en glissant ; un élément cliquable garde son clic et son focus
         });
         prev.addEventListener('pointermove', e => {
@@ -1734,30 +1748,38 @@
             if (!drag.moved) { if (!(e.buttons & 1)) { drag = null; return; } if (Math.abs(dx) + Math.abs(dy) <= 3) return; drag.moved = true; try { prev.setPointerCapture(drag.id); } catch (_) {} try { window.getSelection?.()?.removeAllRanges(); } catch (_) {} }
             if (drag.box) { let r = prev.querySelector('.dgm-rubber'); if (!r) { r = document.createElement('div'); r.className = 'dgm-rubber'; prev.appendChild(r); } const pr0 = prev.getBoundingClientRect();
                 Object.assign(r.style, {left: Math.min(e.clientX, drag.x0) - pr0.left + prev.scrollLeft + 'px', top: Math.min(e.clientY, drag.y0) - pr0.top + prev.scrollTop + 'px', width: Math.abs(dx) + 'px', height: Math.abs(dy) + 'px'}); }
-            else if (drag.ins) { const k = drag.g.w / (drag.g.hit.getBoundingClientRect().width || drag.g.w); drag.ins.el.setAttribute('transform', `translate(${r1(drag.ins.x + dx * k)} ${r1(drag.ins.y + dy * k)})`); }
+            else if (drag.zh) { const z = drag.zh, k = z.d.k; rubberAt(prev, z.d, z.d.x, z.d.y, Math.max(40, z.d.S + dx * k), Math.max(30, z.d.H + (e.altKey ? dx * k * z.d.H / z.d.S : dy * k))); }
+            else if (drag.pan) { const P = drag.pan, k = P.k; if (!P.wrap) { const c = P.el.querySelector(':scope > g > g[clip-path]'); if (c) { P.wrap = document.createElementNS('http://www.w3.org/2000/svg', 'g'); P.wrap.append(...c.childNodes); c.appendChild(P.wrap); } } P.wrap?.setAttribute('transform', `translate(${r1(dx * k)} ${r1(dy * k)})`); }
+            else if (drag.ins) { const k = drag.g.w / (drag.g.hit.getBoundingClientRect().width || drag.g.w); drag.ins.el.setAttribute('transform', `translate(${r1(drag.ins.x + dx * k)} ${r1(drag.ins.y + dy * k)})`); prev.querySelectorAll(':scope > .dgm-zh').forEach(b => { b.hidden = true; }); }
             else drag.g.el.style.transform = `translate(${dx}px, ${dy}px)`;
         });
         const end = e => {
             if (!drag) return; const d = drag; drag = null; prev.querySelector('.dgm-rubber')?.remove();
             if (!d.moved) { d.g.el.style.transform = ''; return; }
             noClickUntil = Date.now() + 400; // le clic qui suit un glisser n'ouvre rien
-            const [x, y] = pt(d.g, e), api2 = prev._dgmApi; if (!api2) return;
+            const api2 = prev._dgmApi; if (!api2) return;
+            if (d.zh) return zoomResize(prev, d.zh.i, d.zh.d, (e.clientX - d.x0) * d.zh.d.k, (e.clientY - d.y0) * d.zh.d.k, e.altKey);
+            if (d.pan) return zoomPan(prev, Number(d.pan.el.dataset.geoZoom), d.pan, (e.clientX - d.x0) * d.pan.k, (e.clientY - d.y0) * d.pan.k);
+            const [x, y] = pt(d.g, e);
             if (d.ins) { // 🔍 une vignette posée à la main : sa place en fraction de la carte
                 const k = d.g.w / (d.g.hit.getBoundingClientRect().width || d.g.w), at = fracOk([(d.ins.x + (e.clientX - d.x0) * k) / d.g.w, (d.ins.y + (e.clientY - d.y0) * k) / d.g.h]), zi = d.ins.el.dataset.geoZoom, key = d.ins.el.dataset.geoIsle; if (!at) return;
-                if (zi !== undefined) return editZI(api2, o => { const z = o.zooms[Number(zi)]; if (z) { z.pos = 'free'; z.at = at; } }, i18n('Zoom déplacé'));
+                // 🐛 un zoom glissé garde sa taille : celle qu'il a à l'écran devient la sienne (sw), sinon « à la main » reprenait la plus grande taille automatique
+                if (zi !== undefined) { const dz = zoomDrawn(prev, Number(zi)); return editZI(api2, o => { const z = o.zooms[Number(zi)]; if (z) { freezeZoom(z, dz); z.pos = 'free'; z.at = at; } }, i18n('Zoom déplacé')); }
                 const all = {}; prev.querySelectorAll('[data-geo-map] [data-geo-isle]').forEach(g2 => { const f = drawnAt(prev, `[data-geo-isle="${CSS.escape(g2.dataset.geoIsle)}"]`); if (f) all[g2.dataset.geoIsle] = f; });
                 return editZI(api2, o => { o.isles.pos = 'free'; o.isles.at = {...(o.isles.at || {}), ...all, [key]: at}; }, i18n('Îles déplacées'));
             }
             if (d.box) { const a = d.g.pr.inv(Math.min(x, d.x), Math.max(y, d.y)), b = d.g.pr.inv(Math.max(x, d.x), Math.min(y, d.y)); if (Math.abs(x - d.x) < 8 || Math.abs(y - d.y) < 8 || ![...a, ...b].every(Number.isFinite)) return;
-                if (d.zbox) { prev._dgmZoomBox = false; prev.closest('.h-dg-dlg')?.querySelectorAll('[data-dzi-trace]').forEach(t => { t.setAttribute('aria-pressed', 'false'); t.classList.remove('is-active'); }); // 🔍 le cadre d'un nouveau zoom
-                    const bb = boxOk([a[0], a[1], b[0], b[1]].map(r4)); if (bb) addZoom(api2, bb, i18n('Zoom {n}', {n: zoomsOf(api2.spec().o || {}).length + 1})); return; }
+                if (d.zbox) { prev._dgmZoomBox = false; prev.closest('.h-dg-dlg')?.querySelectorAll('[data-dzi-trace],[data-dzi-recrop]').forEach(t => { t.setAttribute('aria-pressed', 'false'); t.classList.remove('is-active'); }); // 🔍 le cadre d'un nouveau zoom
+                    const bb = boxOk([a[0], a[1], b[0], b[1]].map(r4)); if (!bb) return;
+                    if (typeof d.zbox === 'object') { const i = d.zbox.i, dz = zoomDrawn(prev, i); return editZI(api2, o => { const z = o.zooms[i]; if (z) { freezeZoom(z, dz); z.b = bb; } }, i18n('Zoom recadré')); } // ▭ Recadrer : la même vignette, une autre zone
+                    addZoom(api2, bb, i18n('Zoom {n}', {n: zoomsOf(api2.spec().o || {}).length + 1})); return; }
                 setView(api2, [a[0], a[1], b[0], b[1]]);
                 prev._dgmBox = false; prev.parentElement?.querySelector('[data-dgm="box"]')?.classList.remove('is-active'); return; }
             const v = d.g.pr.view, c0 = d.g.pr.inv(d.g.w / 2, d.g.h / 2), c1 = d.g.pr.inv(d.g.w / 2 - (x - d.x), d.g.h / 2 - (y - d.y));
             if (![...c0, ...c1].every(Number.isFinite)) { d.g.el.style.transform = ''; return; } // 🧭 hors de la Terre (bord du globe)
             setView(api2, [v[0] + c1[0] - c0[0], v[1] + c1[1] - c0[1], v[2] + c1[0] - c0[0], v[3] + c1[1] - c0[1]]);
         };
-        prev.addEventListener('pointerup', end); prev.addEventListener('pointercancel', () => { if (drag?.ins) drag.ins.el.setAttribute('transform', `translate(${drag.ins.x} ${drag.ins.y})`); if (drag) drag.g.el.style.transform = ''; drag = null; prev.querySelector('.dgm-rubber')?.remove(); });
+        prev.addEventListener('pointerup', end); prev.addEventListener('pointercancel', () => { if (drag?.ins) drag.ins.el.setAttribute('transform', `translate(${drag.ins.x} ${drag.ins.y})`); drag?.pan?.wrap?.removeAttribute('transform'); if (drag) drag.g.el.style.transform = ''; drag = null; prev.querySelector('.dgm-rubber')?.remove(); zoomHandles(prev); });
         prev.addEventListener('wheel', e => {
             const g = geoOf(prev); if (!g || !e.target.closest?.('[data-geo-map]')) return; e.preventDefault();
             const [x, y] = toMain(g, pt(g, e)); wheelAt = wheelAt || [x, y, g]; wheelK *= e.deltaY < 0 ? 1.15 : 1 / 1.15; wheelK = clamp(wheelK, 1 / 12, 40);
@@ -1794,6 +1816,89 @@
         api.set({frame: 'custom', view: [w, s, e, n].map(x => Math.round(x * 1000) / 1000).join(', ')});
     }
 
+    /* ═════════ 🔍 Un zoom sur l'aperçu : sa place, sa taille, son fond ═════════
+     * Glisser = déplacer le cadre (même taille) ; ◢ poignée = la taille du cadre (même échelle ; Alt : le contenu grandit avec) ;
+     * Alt (Ctrl, ⌘) + glisser dedans = déplacer le fond. Tout passe par editZI (↶ ↷ de l'éditeur, enregistré, ↶ Annuler). */
+    /** la vignette dessinée d'un zoom : place et taille (unités de la carte), sa projection, k = unités de la carte par pixel d'écran */
+    function zoomDrawn(prev, i) {
+        const g = prev && geoOf(prev), el = prev?.querySelector(`svg [data-geo-zoom="${i}"]`); if (!g || !el) return null;
+        const rc = el.querySelector(':scope > rect'), x = Number(el.dataset.x) || 0, y = Number(el.dataset.y) || 0, S = Number(rc?.getAttribute('width')) || 0, H = Number(rc?.getAttribute('height')) || 0;
+        if (!(S > 0 && H > 0)) return null;
+        const hr = g.hit.getBoundingClientRect(), geo = (g.insets || []).find(q => Math.abs(q.x - x) < .6 && Math.abs(q.w - S) < .6 && q.y >= y - .6) || null;
+        return {el, g, x, y, S, H, w: g.w, h: g.h, geo, k: g.w / (hr.width || g.w)};
+    }
+    /** ce qu'on voit devient le réglage : la taille du cadre (sw) et, s'il était placé tout seul (ou si on le glisse), sa place */
+    function freezeZoom(z, d, place = false) {
+        if (!z || !d) return;
+        if (place || !z.pos || (z.pos === 'free' && !fracOk(z.at))) { z.pos = 'free'; z.at = fracOk([d.x / d.w, d.y / d.h]) || [.02, .02]; }
+        if (swOk(z.sw) || ZOOM_SIZES[z.size]) return;
+        z.sw = swOk(d.S / d.w);
+        // le contenu était bridé en hauteur (1,2 × la largeur au plus avant) : la zone montrée s'élargit d'autant, rien ne bouge à l'écran
+        const b = boxOk(z.b); if (!b) return; const nat = fitProj('laea', b, 100, 1000, true).h / 100;
+        if (nat > 1.2 + 1e-3) { const c = (b[0] + b[2]) / 2, hw = (b[2] - b[0]) / 2 * nat / 1.2, nb = boxOk([c - hw, b[1], c + hw, b[3]].map(r4)); if (nb) z.b = nb; }
+    }
+    /** ◢ la taille du cadre : dxu, dyu en unités de la carte ; scale = le contenu grandit avec (sinon même échelle : on voit plus large) */
+    function zoomResize(prev, i, d, dxu, dyu, scale, quiet = false) {
+        const api = prev?._dgmApi; if (!api || !d) return;
+        const S2 = clamp(d.S + dxu, 40, d.w * .9), ih = d.geo?.h || d.H * .85, ih2 = Math.max(20, ih + dyu);
+        editZI(api, o => { const z = o.zooms[i]; if (!z) return; freezeZoom(z, d); delete z.size; z.sw = swOk(S2 / d.w);
+            if (scale) return; const b = boxOk(z.b); if (!b) return;
+            const nb = boxOk([b[0], b[3] - (b[3] - b[1]) * ih2 / ih, b[0] + (b[2] - b[0]) * S2 / d.S, b[3]].map(r4)); if (nb) z.b = nb; }, quiet ? '' : i18n('Taille du zoom changée'));
+    }
+    /** Alt + glisser dans un zoom : le fond suit la souris */
+    function zoomPan(prev, i, d, dxu, dyu) {
+        const api = prev?._dgmApi, G = d?.geo; if (!api || !G) return;
+        const a = G.pr.inv(G.w / 2, G.h / 2), b = G.pr.inv(G.w / 2 - dxu, G.h / 2 - dyu); if (![...a, ...b].every(isF)) return;
+        editZI(api, o => { const z = o.zooms[i]; if (!z) return; freezeZoom(z, d); const q = z.b, nb = boxOk([q[0] + b[0] - a[0], q[1] + b[1] - a[1], q[2] + b[0] - a[0], q[3] + b[1] - a[1]].map(r4)); if (nb) z.b = nb; }, i18n('Fond du zoom déplacé'));
+    }
+    /** le contenu d'un zoom : f > 1 = zoomer (on voit moins large), f < 1 = dézoomer ; [dx, dy] = déplacer d'une fraction de la zone (est, nord) */
+    function zoomShift(b, f = 1, dx = 0, dy = 0) {
+        const cx = (b[0] + b[2]) / 2 + (b[2] - b[0]) * dx, cy = (b[1] + b[3]) / 2 + (b[3] - b[1]) * dy, hw = Math.max(.004, (b[2] - b[0]) / 2 / f), hh = Math.max(.003, (b[3] - b[1]) / 2 / f);
+        return boxOk([cx - hw, clamp(cy - hh, -85, 85), cx + hw, clamp(cy + hh, -85, 85)].map(r4));
+    }
+    /** le pointillé qui montre la future taille pendant qu'on tire la poignée */
+    function rubberAt(prev, d, x, y, w, h) {
+        let r = prev.querySelector('.dgm-rubber'); if (!r) { r = document.createElement('div'); r.className = 'dgm-rubber'; prev.appendChild(r); }
+        const p = prev.getBoundingClientRect(), hr = d.g.hit.getBoundingClientRect(), k = hr.width / d.w;
+        Object.assign(r.style, {left: `${hr.left - p.left + prev.scrollLeft + x * k}px`, top: `${hr.top - p.top + prev.scrollTop + y * k}px`, width: `${w * k}px`, height: `${h * k}px`});
+    }
+    /** ◢ une poignée au coin de chaque zoom (un bouton : au clavier, les flèches) */
+    function zoomHandles(prev) {
+        if (!prev?.isConnected) return;
+        const api = prev._dgmApi, g = geoOf(prev), old = new Map([...prev.querySelectorAll(':scope > .dgm-zh')].map(b => [b.dataset.dgmZh, b]));
+        const keep = new Set();
+        if (api && g && !kioskOn()) {
+            const p = prev.getBoundingClientRect(), hr = g.hit.getBoundingClientRect(), k = hr.width / g.w, Z = zoomsOf(api.spec()?.o || {});
+            if (hr.width) prev.querySelectorAll('svg [data-geo-zoom]').forEach(el => {
+                const i = el.dataset.geoZoom, rc = el.querySelector(':scope > rect'); if (!rc || !Z[Number(i)]) return;
+                const x = (Number(el.dataset.x) || 0) + Number(rc.getAttribute('width')), y = (Number(el.dataset.y) || 0) + Number(rc.getAttribute('height'));
+                let b = old.get(i); if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'dgm-zh'; b.dataset.dgmZh = i; b.innerHTML = '<span aria-hidden="true">◢</span>'; prev.appendChild(b); }
+                const lab = i18n('Taille du cadre « {name} » : glisse cette poignée ou utilise les flèches (Alt : le contenu grandit avec)', {name: zoomTitle(Z[Number(i)])});
+                if (b.getAttribute('aria-label') !== lab) { b.setAttribute('aria-label', lab); b.title = lab; }
+                b.hidden = false; b.style.left = `${r1(hr.left - p.left + prev.scrollLeft + x * k - 18)}px`; b.style.top = `${r1(hr.top - p.top + prev.scrollTop + y * k - 18)}px`; keep.add(i);
+            });
+        }
+        old.forEach((b, i) => { if (!keep.has(i)) b.remove(); });
+        if (prev._dgmZhFocus !== undefined) { const f = prev.querySelector(`:scope > .dgm-zh[data-dgm-zh="${prev._dgmZhFocus}"]`); if (f) { f.focus({preventScroll: true}); prev._dgmZhFocus = undefined; } }
+    }
+    /** 👁 les petits aperçus du panneau « Zooms et îles » : une copie de chaque vignette dessinée */
+    function zoomMinis(prev) {
+        const dlg = prev?.closest?.('.h-dg-dlg'); if (!dlg) return;
+        dlg.querySelectorAll('[data-dzi-pv]').forEach(sv => {
+            const el = prev.querySelector(`svg [data-geo-zoom="${sv.dataset.dziPv}"]`), rc = el?.querySelector(':scope > rect'), box = sv.closest('.h-dzi-pvw');
+            if (!el || !rc) { sv.replaceChildren(); box?.classList.add('is-empty'); return; }
+            const c = el.cloneNode(true); [...c.attributes].forEach(a => { if (a.name === 'transform' || a.name.startsWith('data-')) c.removeAttribute(a.name); });
+            c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); c.querySelectorAll('title').forEach(n => n.remove()); // les définitions (découpe, motifs) : celles de l'aperçu
+            sv.setAttribute('viewBox', `0 0 ${rc.getAttribute('width')} ${rc.getAttribute('height')}`); sv.replaceChildren(c); box?.classList.remove('is-empty');
+        });
+    }
+    /* ☆ Mes modèles de zoom : gardés dans les réglages (genealogie-diagram-zoom-modeles, partagés avec les défauts du site) ;
+     * un modèle = la zone (b), la taille et la place du cadre (en fraction de la carte), le titre, le trait et le cadre. */
+    const ZT_KEY = 'genealogie-diagram-zoom-modeles', ZT_MAX = 40;
+    const tplOk = x => { if (!x || typeof x !== 'object' || !/^[a-z0-9]{1,16}$/.test(String(x.id ?? ''))) return null; const z = zoomsOf({zooms: [x]})[0]; if (!z) return null; z.hide = false; return {id: String(x.id), ...zoomStore(z)}; };
+    function zoomTemplates() { try { const j = JSON.parse(localStorage.getItem(ZT_KEY) || 'null'); return (Array.isArray(j?.list) ? j.list : []).map(tplOk).filter(Boolean).slice(0, ZT_MAX); } catch (_) { return []; } }
+    function writeZoomTemplates(list) { try { localStorage.setItem(ZT_KEY, JSON.stringify({v: 1, list: list.map(tplOk).filter(Boolean).slice(0, ZT_MAX)})); return true; } catch (_) { return false; } }
+
     /* ═════════ 🔍 ⚙️ Personnaliser → Zooms et îles (carte colorée par zones) ═════════
      * La liste des zooms (titre, taille, position, trait, cadre ; retirer), en ajouter un (nom d'un lieu dans la case de recherche des zones,
      * zone toute prête, cadre tracé sur l'aperçu) ; les îles (une case chacune, Corse, seulement celles qui ont des chiffres, position, taille,
@@ -1821,7 +1926,7 @@
         const cx = (q[0] + q[2]) / 2, cy = (q[1] + q[3]) / 2, hw = Math.max(.12, (q[2] - q[0]) / 2), hh = Math.max(.08, (q[3] - q[1]) / 2); // une petite ville : au moins une douzaine de kilomètres
         return [cx - hw, cy - hh, cx + hw, cy + hh].map(r4);
     }
-    const addZoom = (api, b, t, k = '') => editZI(api, o => { if (o.zooms.length >= 8) return; o.zooms.push({t: String(t).slice(0, 60), b, ...(k ? {k} : {})}); }, i18n('Zoom ajouté : {name}', {name: String(t).slice(0, 60)}));
+    const addZoom = (api, b, t, k = '', more = null) => editZI(api, o => { if (o.zooms.length >= 8) return; o.zooms.push({...(more || {}), t: String(t).slice(0, 60), b, ...(k ? {k} : {})}); }, i18n('Zoom ajouté : {name}', {name: String(t).slice(0, 60)}));
     /** la place d'une vignette dessinée sur l'aperçu, en fraction de la carte */
     function drawnAt(prev, sel) {
         const g = prev?.querySelector(sel), hit = prev?.querySelector('[data-geo-map] [data-geo-hit]'); if (!g || !hit) return null;
@@ -1830,22 +1935,34 @@
     }
     const previewOf = el => el.closest?.('.h-dg-dlg')?.querySelector('[data-dg-preview]') || document.querySelector('.h-dg-dlg [data-dg-preview]');
     function ziHtml(s) {
-        const o = s.o || {}, ro = kioskOn() ? ' disabled' : '', Z = zoomsOf(o), map = mapOf(o), t = x => esc(i18n(x));
+        const o = s.o || {}, ro = kioskOn() ? ' disabled' : '', Z = zoomsOf(o), map = mapOf(o), t = x => esc(i18n(x)), TPL = zoomTemplates();
         const opt = (v, l, cur) => `<option value="${esc(v)}"${String(cur ?? '') === v ? ' selected' : ''}>${t(l)}</option>`;
-        const zrow = (z, i) => `<li class="h-dzi-z" data-zi="${i}">
-            <div class="h-dzi-zhead"><span aria-hidden="true">🔍</span><input type="text" data-dzi-z="t" value="${esc(zoomTitle(z))}" maxlength="60" aria-label="${t('Titre du zoom')}"${ro}><button type="button" class="icon-button small" data-dzi-del="${i}" aria-label="${t('Retirer ce zoom')}" title="${t('Retirer ce zoom')}"${ro}>×</button></div>
-            <label class="h-dgp-row"><span>${t('Taille')}</span><select data-dzi-z="size"${ro}>${ZSIZE_L.map(([v, l]) => opt(v, l, z.size)).join('')}</select></label>
+        const btn = (attr, label, txt, extra = '') => `<button type="button" class="icon-button small" ${attr} aria-label="${esc(label)}" title="${esc(label)}"${extra || ro}>${txt}</button>`;
+        const zrow = (z, i) => { const L = x => i18n(x, {name: zoomTitle(z)});
+            return `<li class="h-dzi-z${z.hide ? ' is-hidden' : ''}" data-zi="${i}">
+            <div class="h-dzi-zhead">${btn(`data-dzi-eye aria-pressed="${z.hide ? 'false' : 'true'}"`, L(z.hide ? 'Montrer « {name} »' : 'Masquer « {name} » pour un temps'), z.hide ? '<span aria-hidden="true">◌</span>' : '<span aria-hidden="true">👁</span>')}<input type="text" data-dzi-z="t" value="${esc(zoomTitle(z))}" maxlength="60" aria-label="${t('Titre du zoom')}"${ro}><button type="button" class="icon-button small" data-dzi-del="${i}" aria-label="${t('Retirer ce zoom')}" title="${t('Retirer ce zoom')}"${ro}>×</button></div>
+            <div class="h-dzi-pvw" data-empty="${t(z.hide ? 'Masqué' : 'Pas visible sur ce cadrage')}"><svg class="h-dzi-pv" data-dzi-pv="${i}" role="img" aria-label="${esc(L('Aperçu de « {name} »'))}"></svg></div>
+            <div class="h-dzi-ctl" role="group" aria-label="${t('Le cadre (sur la carte)')}"><span class="h-dzi-ctl-t">${t('Le cadre')}</span>
+                ${btn('data-dzi-mv="w"', i18n('Cadre vers la gauche'), '←')}${btn('data-dzi-mv="n"', i18n('Cadre vers le haut'), '↑')}${btn('data-dzi-mv="s"', i18n('Cadre vers le bas'), '↓')}${btn('data-dzi-mv="e"', i18n('Cadre vers la droite'), '→')}
+                <span class="h-dzi-sep" aria-hidden="true"></span>${btn('data-dzi-bs="-"', i18n('Cadre plus petit (même échelle)'), '−')}${btn('data-dzi-bs="+"', i18n('Cadre plus grand (même échelle)'), '＋')}</div>
+            <div class="h-dzi-ctl" role="group" aria-label="${t('Ce que montre le zoom')}"><span class="h-dzi-ctl-t">${t('Le contenu')}</span>
+                ${btn('data-dzi-zm="in"', i18n('Zoomer dans le cadre'), '＋')}${btn('data-dzi-zm="out"', i18n('Dézoomer dans le cadre'), '−')}
+                <span class="h-dzi-sep" aria-hidden="true"></span>${btn('data-dzi-pan="w"', i18n('Montrer plus à l’ouest'), esc(i18n('O', {ctx: 'boussole'})))}${btn('data-dzi-pan="n"', i18n('Montrer plus au nord'), esc(i18n('N', {ctx: 'boussole'})))}${btn('data-dzi-pan="s"', i18n('Montrer plus au sud'), esc(i18n('S', {ctx: 'boussole'})))}${btn('data-dzi-pan="e"', i18n('Montrer plus à l’est'), esc(i18n('E', {ctx: 'boussole'})))}
+                <button type="button" class="button small secondary" data-dzi-recrop aria-pressed="false" title="${t('Tracer la nouvelle zone sur la grande carte')}"${ro}>▭ ${t('Recadrer')}</button></div>
+            <label class="h-dgp-row"><span>${t('Taille')}</span><select data-dzi-z="size"${ro}>${ZSIZE_L.map(([v, l]) => opt(v, l, z.sw ? 'custom' : z.size)).join('')}${z.sw ? opt('custom', 'Sur mesure', 'custom') : ''}</select></label>
             <label class="h-dgp-row"><span>${t('Position')}</span><select data-dzi-z="pos"${ro}>${ZPOS_L.map(([v, l]) => opt(v, l, z.pos)).join('')}</select></label>
             ${z.pos === 'free' ? `<span class="h-dgp-row"><span>${t('Place (en % de la carte)')}</span><span class="h-dzi-xy"><label>${t('depuis la gauche')} <input type="number" min="0" max="100" step="1" inputmode="numeric" data-dzi-z="ax" value="${Math.round((z.at?.[0] ?? 0) * 100)}"${ro}></label><label>${t('depuis le haut')} <input type="number" min="0" max="100" step="1" inputmode="numeric" data-dzi-z="ay" value="${Math.round((z.at?.[1] ?? 0) * 100)}"${ro}></label></span></span>` : ''}
             <label class="ui-toggle"><input type="checkbox" data-dzi-z="link"${z.link ? ' checked' : ''}${ro}><i></i>${t('Un trait relie la vignette à l’endroit zoomé')}</label>
-            <label class="ui-toggle"><input type="checkbox" data-dzi-z="box"${z.box ? ' checked' : ''}${ro}><i></i>${t('Un cadre montre la zone sur la carte')}</label></li>`;
+            <label class="ui-toggle"><input type="checkbox" data-dzi-z="box"${z.box ? ' checked' : ''}${ro}><i></i>${t('Un cadre montre la zone sur la carte')}</label>
+            <p class="h-dzi-acts"><button type="button" class="button small secondary" data-dzi-tpl-save${ro}>☆ ${t('Enregistrer comme modèle')}</button></p></li>`; };
         const full = Z.length >= 8;
         let html = `<div class="h-dzi" data-dzi><h5 class="h-dzi-h">${t('Les zooms')}</h5>
-            ${Z.length ? `<ul class="h-dzi-list">${Z.map(zrow).join('')}</ul>` : `<div class="empty-line"><span class="empty-line-ico">🔍</span><span class="empty-line-text">${t('Aucun zoom : ajoute-en un ci-dessous.')}</span></div>`}
+            ${Z.length ? `<p class="ui-hint h-dzi-how">${t('Sur l’aperçu : glisse un zoom pour le déplacer (sa taille ne change pas), tire sa poignée ◢ pour changer la taille du cadre (Alt : le contenu grandit avec), Alt + glisser dedans pour déplacer le fond.')}</p><ul class="h-dzi-list">${Z.map(zrow).join('')}</ul>` : `<div class="empty-line"><span class="empty-line-ico">🔍</span><span class="empty-line-text">${t('Aucun zoom : ajoute-en un ci-dessous.')}</span></div>`}
             <div class="h-dzi-add"><p class="h-dzi-sub">${t('＋ Ajouter un zoom')}${full ? ` <small class="muted">${t('(8 au plus)')}</small>` : ''}</p>
             <label class="h-dgp-row"><span>${t('Par un nom de lieu')}</span><input type="text" data-dzi-search placeholder="${t('Marseille, Rhône, 13…')}" aria-label="${t('Chercher un lieu à zoomer')}"${ro || (full ? ' disabled' : '')}></label>
             ${map === 'fr' ? `<label class="h-dgp-row"><span>${t('Une zone toute prête')}</span><select data-dzi-preset${ro || (full ? ' disabled' : '')}><option value="">${t('Choisir…')}</option>${ZOOM_PRESETS.map(([k, l]) => `<option value="${k}">${t(l)}</option>`).join('')}</select></label>` : ''}
-            <p class="h-dzi-acts"><button type="button" class="button small secondary" data-dzi-trace aria-pressed="false"${ro || (full ? ' disabled' : '')}>▭ ${t('Tracer un cadre sur l’aperçu')}</button></p></div>`;
+            <p class="h-dzi-acts"><button type="button" class="button small secondary" data-dzi-trace aria-pressed="false"${ro || (full ? ' disabled' : '')}>▭ ${t('Tracer un cadre sur l’aperçu')}</button></p>
+            <div class="h-dzi-tpls"><p class="h-dzi-sub">☆ ${t('Mes modèles')}</p>${TPL.length ? `<ul class="h-dzi-tpl-list">${TPL.map(m => `<li><button type="button" class="button small secondary" data-dzi-tpl-use="${esc(m.id)}" title="${esc(i18n('Ajouter ce zoom à la carte'))}"${ro || (full ? ' disabled' : '')}>＋ ${esc(zoomTitle(m))}</button><button type="button" class="icon-button small" data-dzi-tpl-del="${esc(m.id)}" aria-label="${esc(i18n('Supprimer le modèle « {name} »', {name: zoomTitle(m)}))}" title="${t('Supprimer ce modèle')}"${ro}>×</button></li>`).join('')}</ul>` : `<small class="muted">${t('Aucun modèle : « ☆ Enregistrer comme modèle » sous un zoom le garde pour toutes tes cartes.')}</small>`}</div></div>`;
         if (MAPS[map].insets) {
             html += `<h5 class="h-dzi-h">${t(map === 'fr' ? 'Les îles et l’outre-mer' : 'Les territoires éloignés')}</h5>`;
             const base = loaded(baseIdOf(o, viewOf(o)));
@@ -1870,12 +1987,15 @@
     }
     function ziBind(el, api, sig) {
         const zi = t => Number(t.closest('[data-zi]')?.dataset.zi), zMsg = i18n('Zoom changé'), iMsg = i18n('Îles changées');
+        setTimeout(() => zoomMinis(previewOf(el)), 0); // les petits aperçus : la vignette déjà dessinée
         el.addEventListener('change', e => {
             const t = e.target; if (!t.closest?.('[data-dzi]') || t.matches('[data-dzi-search]')) return;
             if (t.matches('[data-dzi-z]')) { const i = zi(t), k = t.dataset.dziZ; return editZI(api, o => { const z = o.zooms[i]; if (!z) return;
                 if (k === 't') z.t = t.value.trim().slice(0, 60);
-                else if (k === 'size') { if (ZOOM_SIZES[t.value]) z.size = t.value; else delete z.size; }
-                else if (k === 'pos') { if (ZPOS.includes(t.value) && t.value) z.pos = t.value; else delete z.pos; if (t.value === 'free' && !z.at) z.at = drawnAt(previewOf(el), `[data-geo-zoom="${i}"]`) || [.02, .02]; }
+                else if (k === 'size') { if (t.value === 'custom') return; delete z.sw; if (ZOOM_SIZES[t.value]) z.size = t.value; else delete z.size; }
+                else if (k === 'pos') { // « à la main » : la vignette reste où elle est, de la même taille
+                    if (t.value === 'free') { const d = zoomDrawn(previewOf(el), i); if (d) freezeZoom(z, d, true); else { z.pos = 'free'; if (!z.at) z.at = [.02, .02]; } }
+                    else if (ZPOS.includes(t.value) && t.value) z.pos = t.value; else delete z.pos; }
                 else if (k === 'ax' || k === 'ay') { const a = fracOk(z.at) || [0, 0]; a[k === 'ax' ? 0 : 1] = r4(clamp(num(t.value) / 100, 0, 1)); z.at = a; }
                 else if (k === 'link' || k === 'box') { if (t.checked) delete z[k]; else z[k] = false; } }, k === 't' ? '' : zMsg); }
             if (t.matches('[data-dzi-preset]')) { const P = ZOOM_PRESETS.find(p => p[0] === t.value); if (P) addZoom(api, P[2].slice(), i18n(P[1]), P[0]); return; }
@@ -1889,8 +2009,37 @@
             }, iMsg); }
         }, sig);
         el.addEventListener('input', e => { const t = e.target; if (t.matches?.('[data-dzi-i="size"]')) { const out = t.parentElement?.querySelector('output'); if (out) out.textContent = `${Math.round(num(t.value) * 100)} %`; } }, sig);
+        // après un bouton d'un zoom, le panneau est redessiné : la main revient au même bouton
+        const repaint = () => (api.repaintPerso || previewOf(el)?._dgmApi?.repaintPerso)?.(); // ☆ les modèles ne changent pas le diagramme : le panneau seul
+        const refocus = (i, sel) => setTimeout(() => el.querySelector(`[data-zi="${i}"] ${sel}:not([disabled])`)?.focus(), 0);
         el.addEventListener('click', e => {
             const d = e.target.closest?.('[data-dzi-del]'); if (d && el.contains(d)) return editZI(api, o => { o.zooms.splice(Number(d.dataset.dziDel), 1); }, i18n('Zoom retiré'));
+            const zb = e.target.closest?.('[data-dzi-eye],[data-dzi-mv],[data-dzi-bs],[data-dzi-zm],[data-dzi-pan],[data-dzi-recrop],[data-dzi-tpl-save]');
+            if (zb && el.contains(zb) && zb.closest('[data-zi]')) {
+                const i = zi(zb), prev = previewOf(el), dz = zoomDrawn(prev, i), D = zb.dataset, Zs = zoomsOf(api.spec().o || {}), cur = Zs[i]; if (!cur) return;
+                if (D.dziEye !== undefined) { editZI(api, o => { const z = o.zooms[i]; if (z) { if (z.hide) delete z.hide; else z.hide = true; } }, ''); return refocus(i, '[data-dzi-eye]'); }
+                if (D.dziMv) { const [dx, dy] = {w: [-1, 0], e: [1, 0], n: [0, -1], s: [0, 1]}[D.dziMv] || [0, 0]; // le cadre : 2 % de la carte à chaque fois
+                    editZI(api, o => { const z = o.zooms[i]; if (!z) return; freezeZoom(z, dz, true); const a = fracOk(z.at) || [.02, .02]; z.at = fracOk([a[0] + dx * .02, a[1] + dy * .02]); }, ''); return refocus(i, `[data-dzi-mv="${D.dziMv}"]`); }
+                if (D.dziBs) { const f = D.dziBs === '+' ? 1.15 : 1 / 1.15; // le cadre grandit, l'échelle reste : on voit plus large
+                    editZI(api, o => { const z = o.zooms[i]; if (!z) return; freezeZoom(z, dz); if (!swOk(z.sw)) z.sw = swOk(dz ? dz.S / dz.w : ZOOM_SIZES[z.size] || .24); delete z.size;
+                        const sw = swOk(z.sw * f); if (!sw || sw === z.sw) return; const g = sw / z.sw; z.sw = sw; const nb = zoomShift(z.b, 1 / g); if (nb) z.b = nb; }, ''); return refocus(i, `[data-dzi-bs="${D.dziBs}"]`); }
+                if (D.dziZm) { editZI(api, o => { const z = o.zooms[i]; if (!z) return; freezeZoom(z, dz); const nb = zoomShift(z.b, D.dziZm === 'in' ? 1.25 : 1 / 1.25); if (nb) z.b = nb; }, ''); return refocus(i, `[data-dzi-zm="${D.dziZm}"]`); }
+                if (D.dziPan) { const [dx, dy] = {w: [-.2, 0], e: [.2, 0], n: [0, .2], s: [0, -.2]}[D.dziPan] || [0, 0];
+                    editZI(api, o => { const z = o.zooms[i]; if (!z) return; freezeZoom(z, dz); const nb = zoomShift(z.b, 1, dx, dy); if (nb) z.b = nb; }, ''); return refocus(i, `[data-dzi-pan="${D.dziPan}"]`); }
+                if (D.dziRecrop !== undefined) { if (!prev) return; const on = !(prev._dgmZoomBox && prev._dgmZoomBox.i === i); prev._dgmZoomBox = on ? {i} : false; prev._dgmBox = false;
+                    el.querySelectorAll('[data-dzi-trace],[data-dzi-recrop]').forEach(b => { b.setAttribute('aria-pressed', 'false'); b.classList.remove('is-active'); }); zb.setAttribute('aria-pressed', String(on)); zb.classList.toggle('is-active', on);
+                    if (on) A()?.toast?.(i18n('Trace la nouvelle zone de « {name} » sur la grande carte : appuie, glisse, lâche.', {name: zoomTitle(cur)})); return; }
+                if (D.dziTplSave !== undefined) { // ☆ le zoom tel qu'on le voit : sa zone, la taille et la place de son cadre (en fraction de la carte), son titre, son style
+                    const z = {...zoomStore(cur)}; if (dz) freezeZoom(z, dz, true); delete z.hide; const m = tplOk({...z, t: zoomTitle(cur), id: Date.now().toString(36).slice(-6) + Math.random().toString(36).slice(2, 6)}); if (!m) return;
+                    const before = zoomTemplates(); if (!writeZoomTemplates([...before, m].slice(-ZT_MAX))) return A()?.toast?.(i18n('Modèle non enregistré (plus de place).'));
+                    repaint(); refocus(i, '[data-dzi-tpl-save]');
+                    return A()?.undoToast?.(i18n('Modèle enregistré : {name}', {name: zoomTitle(m)}), {undo: () => { writeZoomTemplates(before); repaint(); }}); }
+            }
+            const tu = e.target.closest?.('[data-dzi-tpl-use]'); if (tu && el.contains(tu)) { const m = zoomTemplates().find(x => x.id === tu.dataset.dziTplUse); if (!m) return;
+                const {id, t: tt, b, k, ...more} = m; return addZoom(api, b.slice(), tt || zoomTitle(m), k || '', more); }
+            const td = e.target.closest?.('[data-dzi-tpl-del]'); if (td && el.contains(td)) { const before = zoomTemplates(), m = before.find(x => x.id === td.dataset.dziTplDel); if (!m) return;
+                writeZoomTemplates(before.filter(x => x !== m)); repaint();
+                return A()?.undoToast?.(i18n('Modèle supprimé : {name}', {name: zoomTitle(m)}), {undo: () => { writeZoomTemplates(before); repaint(); }}); }
             const mv = e.target.closest?.('[data-dzi-up],[data-dzi-down]');
             if (mv && el.contains(mv)) { const keys = [...el.querySelectorAll('[data-dzi-key]')].map(x => x.dataset.dziKey), k = mv.dataset.dziUp ?? mv.dataset.dziDown, i = keys.indexOf(k), j = i + (mv.dataset.dziUp !== undefined ? -1 : 1);
                 if (i < 0 || j < 0 || j >= keys.length) return; [keys[i], keys[j]] = [keys[j], keys[i]];
@@ -2237,6 +2386,6 @@
         // pour les cartes de heritage-diagram-cartes2.js (points, hexagones, cartogramme, carte qui raconte) : mêmes fonds, mêmes projections
         // 🗂 carte en couches, ▦ motifs, 📐 Jenks, 〰 faisceaux (heritage-diagram-couches.js, cartes-plus4.js) ; pending() : les fonds en cours de chargement
         okFrame, jenks, centreOf, DIVERGE, patternsFor, patternize, bundleFlows, polyPath, cutEnd, pending: () => Promise.allSettled([...store.values()].filter(x => x.promise).map(x => x.promise)),
-        zoomsOf, islesCfg, islandGroups, ZOOM_PRESETS, // 🔍 zooms et îles
+        zoomsOf, zoomStore, islesCfg, islandGroups, ZOOM_PRESETS, zoomTemplates, writeZoomTemplates, ZT_KEY, // 🔍 zooms et îles ; ☆ mes modèles de zoom
         mapOf, levelOf, viewOf, baseIdOf, ctxIdOf, needBases, drawBase, attrOf, autoProj, projOf, PROJS, PROJ_GROUPS, GLOBE, lambert93, lambert93inv, projChoices, fitView, mapOpts, remember, afterDraw, fillZones, communeOfPlace, zoneAt, RAMPS, rampAt, SEA, LAND, FROM_APP};
 })();

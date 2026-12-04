@@ -397,6 +397,7 @@
         'genealogie-cadres-traits', // ✏️ Mes traits : les traits de cadre dessinés à soi (heritage-cadres-traits.js)
         'genealogie-design-custom-presets','genealogie-avatar-shapes','genealogie-person-header','genealogie-topbar-buttons', // ✎ Mes thèmes (qu’un design peut choisir), formes des avatars, en-tête des fiches
         'genealogie-arbre-dit', // 🌳 Ce que dit l’arbre : les réglages de chaque carte (app-lot-o-arbre.js)
+        'genealogie-diagram-zoom-modeles', // ☆ Mes modèles de zoom des cartes colorées (⚙️ Personnaliser → 🔍 Zooms et îles, heritage-diagram-cartes.js)
         'genealogie-diagram-grilles', // 🔲 Carte en grille : mes grilles à moi (« Ma propre grille », heritage-diagram-cartes-plus3.js)
         'genealogie-diagram-mesures', // 💾 « Ce qu’on compte » : mes données enregistrées (mesure, critères, séries, calculs ; heritage-diagram-options.js)
         'genealogie-diagram-ensembles', // ⭐ Favoris et ensembles de la galerie des diagrammes (heritage-diagram-ensembles.js)

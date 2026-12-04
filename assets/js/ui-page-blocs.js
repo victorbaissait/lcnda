@@ -184,9 +184,7 @@
         if (!hit2) return; const hitEl = hit2; let row = hitEl; while (row.parentElement && row.parentElement !== el) row = row.parentElement;
         if (pass >= 2) { el.classList.add('pb-room-top'); return; } // toujours dessus (un tableau, une ligne pleine) : une petite marge en haut du bloc, le ⋯ y tient seul
         if ((row !== hitEl || !hit) && row.parentElement === el && !row.classList.contains('pb-room')) row.classList.add('pb-room');
-        // le bouton touché est posé seul dans le bloc (ex. le × d'une astuce) : le ⋯ se range juste à sa gauche
-        else if (hit && row === hitEl && !btn.style.right) { const q = hit.getBoundingClientRect(), e = el.getBoundingClientRect(); btn.style.right = Math.max(5, Math.round(e.right - q.left + 4)) + 'px'; }
-        else pass = 1;
+        else pass = 1; // le bouton touché est posé seul dans le bloc (ex. le × d'une astuce) : au tour suivant, une petite bande en haut
         requestAnimationFrame(() => roomFor(el, btn, pass + 1));
     }
     function barHtml(k, s, i, n) {
@@ -408,7 +406,11 @@
     const FIXED = 'header, nav, h1, h2, h3, h4, h5, p, small, hr, label, button, a, input, select, textarea, ul, ol, table, img, svg, canvas, [role="tablist"], .page-header, .ui-tabs, .segmented, .tool-strip, .ui-listbar, .ui-toolbar, .toolbar, .so-banner, .ui-hint, .muted, .page-actions, .ui-ph, .eyebrow, .dialog-actions';
     const FRAMEISH = 'section, article, details, fieldset, aside, .card, .ui-card, .maintenance-panel, .panel, .ui-notice, [class*="-box"], [class*="-panel"], [class*="-card"], [class*="-section"], [class*="-block"], [class*="-bloc"], [class*="-group"]';
     /** une fiche d'une liste (data-…-id="12" : un enregistrement) n'est pas un bloc de la page */
-    const isRecord = el => [...el.attributes].some(a => /^data-(.+-)?id$/.test(a.name) && /^\d+$/.test(a.value));
+    // une fiche d'une liste (un recueil, une enquête…) : un numéro, ou déjà son propre menu ⋯ — elle n'a pas besoin du ⋯ des blocs en plus
+    const OWN_MORE = /^[⋯…]$|^\.\.\.$/;
+    const ROWISH = 'tr, li, [role="row"], [class*="-row"], [class*="-item"], [class*="-line"]';
+    const hasOwnMore = el => [...el.querySelectorAll('button')].some(b => { if (b.classList.contains('pb-more') || b.closest('.pb-bar') || !OWN_MORE.test((b.textContent || '').trim())) return false; const r = b.closest(ROWISH); return !r || !el.contains(r) || r === el; }); // le ⋯ d'une ligne d'un tableau ne compte pas
+    const isRecord = el => [...el.attributes].some(a => /^data-(.+-)?id$/.test(a.name) && /^\d+$/.test(a.value)) ;
     const isAutoBlock = el => !safeMatch(el, FIXED) && safeMatch(el, FRAMEISH) && !isRecord(el);
     const visKids = el => [...el.children].filter(c => !SKIPTAG.test(c.tagName) && !c.matches(OWN) && (!c.hidden || c.classList.contains('is-pb-off')));
     /** le conteneur des blocs : la page, ou ce qu'elle contient seul (un corps d'onglet, une grille), jusqu'à trouver deux blocs */
@@ -416,13 +418,14 @@
         let root = page;
         for (let d = 0; d < 6 && root; d++) {
             const kids = visKids(root), n = kids.filter(isAutoBlock).length;
+            if (n < 2 && kids.filter(isRecord).length >= 2) return null; // une grille de fiches (recueils, enquêtes…) : une liste ; on n'entre jamais dans une fiche pour en faire des blocs
             if (n >= 2) { // plus de 40, des fiches, ou six cadres tout pareils (mêmes classes, mêmes attributs) : une liste, pas des blocs
                 const sig = {}; kids.filter(isAutoBlock).forEach(c => { const k = `${c.tagName}|${c.className}|${[...c.attributes].filter(a => a.name.startsWith('data-')).map(a => a.name).join(',')}`; sig[k] = (sig[k] || 0) + 1; });
                 return n <= 40 && !kids.some(isRecord) && Math.max(...Object.values(sig)) < 6 ? root : null;
             }
             // sinon : on descend dans ce qui contient le plus de cadres (le corps de l'onglet, une grille)
             let best = null, bn = 1;
-            kids.filter(c => !safeMatch(c, FIXED)).forEach(c => { let k = 0; try { k = c.querySelectorAll(FRAMEISH).length; } catch (_) {} if (k > bn) { bn = k; best = c; } });
+            kids.filter(c => !safeMatch(c, FIXED) && !isRecord(c)).forEach(c => { let k = 0; try { k = c.querySelectorAll(FRAMEISH).length; } catch (_) {} if (k > bn) { bn = k; best = c; } });
             root = best;
         }
         return null;
