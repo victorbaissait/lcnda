@@ -567,7 +567,7 @@
     function overlay(spec, c) {
         const at = timeAt(spec, c.tool); if (at == null) return '';
         const o = calOf(null, spec), th = c.th || {}, lab = yearLabel(at, {...o, double: o.double || o.cal !== 'gregorian'}), size = Math.max(18, Math.min(42, c.W / 22));
-        const x = 24, y = c.H - 52, font = c.fontStack ? c.fontStack(th.font) : 'Georgia,serif';
+        const x = 24, y = c.H - 72, font = c.fontStack ? c.fontStack(th.font) : 'Georgia,serif';
         let out = `<g data-clo-year="${Math.round(at)}"><text x="${x}" y="${y}" font-family="${esc(font)}" font-size="${size}" font-weight="800" fill="${esc(th.ink || '#222')}" fill-opacity=".55" stroke="${esc(th.bg || '#fff')}" stroke-width="${(size * .18).toFixed(1)}" paint-order="stroke">${esc(lab)}</text></g>`;
         const note = switchNote(spec); if (note) out += `<text x="${x}" y="${y + 16}" font-family="system-ui,sans-serif" font-size="9" fill="${esc(th.ink || '#222')}" opacity=".7" data-clo-note="1">${esc(note.text)} (${esc(T('source : Wikipédia'))})</text>`;
         return out;

@@ -193,7 +193,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `genealogie-editor-shortcuts-tab` | local | heritage-audio-studio.js (+4) | oui |  |
 | `genealogie-edittools-sort` | local | heritage-edittools.js | oui |  |
 | `genealogie-edittools-tab` | local | heritage-edittools.js | oui |  |
-| `genealogie-carte-libre` | local | heritage-carte-libre.js | oui | 🖌 Carte à dessiner : mes styles (« Garder comme mon style »), sections ouvertes du panneau |
+| `genealogie-carte-libre` | local | heritage-carte-libre.js, heritage-carte-libre-export.js, heritage-carte-libre-planche.js | oui | 🖌 Carte à dessiner : mes styles (« Garder comme mon style »), sections ouvertes du panneau ; `envoi` : derniers choix de « 📤 Envoyer vers… » (destination, vivants masqués, sources, liée/figée, format HTML) ; `planche` : réglages de la planche de villes (sans la liste des villes) |
 | `genealogie-edittools-view` | local | heritage-edittools.js | oui |  |
 | `genealogie-elections` | local | heritage-elections.js | oui |  |
 | `genealogie-elections-dl` | local | heritage-elections.js | non | téléchargement en cours : passager |
@@ -355,6 +355,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `genealogie-pets-merged` | local | heritage-pets.js | oui |  |
 | `genealogie-pistes-auto` | local | heritage-pistes-auto.js | oui |  |
 | `genealogie-pistes-filtres` | local | heritage-pistes-auto.js | oui |  |
+| `genealogie-polices-favorites` | local | app-fonts.js | oui |  |
 | `genealogie-portraits` | local | app-portraits.js | oui |  |
 | `genealogie-prenoms-pays` | local | heritage-prenoms-pays.js | oui |  |
 | `genealogie-prenoms-pays-dl` | local | heritage-prenoms-pays.js | non | téléchargement en cours : passager |

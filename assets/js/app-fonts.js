@@ -141,7 +141,8 @@
     const count = () => all().length;
 
     /** les <option> d'un menu de polices, en familles (chaque nom écrit dans sa police). Une valeur gardée reste choisie. */
-    function options(value, {first = 'Celle de l’app', extra = [], format = 'key', extraTop = false} = {}) {
+    const ACT_OTHER = '__lcf:autre', ACT_PC = '__lcf:ordinateur';
+    function options(value, {first = 'Celle de l’app', extra = [], format = 'key', extraTop = false, actions = true} = {}) {
         value = String(value ?? '');
         const fmt = format === 'name' || format === 'stack' ? format : 'key';
         let done = false;
@@ -158,6 +159,8 @@
         if (my.length) h += `<optgroup label="${esc(i18n('Mes polices'))}" data-lcf-g="mine">${my.map(r => opt(cur && fold(cur[1]) === fold(r[1]) && cur[3] === 'mine' ? value : valueOf(r, fmt), r[1], r[2], r[0])).join('')}</optgroup>`;
         if (!extraTop) h += exHtml;
         if (value && !done) h += `<optgroup label="${esc(i18n('Déjà choisie'))}">${opt(value, value.startsWith('local:') ? value.slice(6) : firstFam(value) || value, fmt === 'stack' ? value : stack(value), '')}</optgroup>`;
+        // à la fin : ouvrir la fenêtre commune (« Autre police… » à taper, ou les polices de l'ordinateur) — jamais gardé comme valeur
+        if (actions) h += `<optgroup label="${esc(i18n('Plus de polices'))}" data-lcf-g="act"><option value="${ACT_OTHER}" data-lcf="${fmt}" data-lcf-act="other">${esc(i18n('Autre police…'))}</option><option value="${ACT_PC}" data-lcf="${fmt}" data-lcf-act="pc">${esc(i18n('Polices de mon ordinateur…'))}</option></optgroup>`;
         return h;
     }
 
@@ -190,7 +193,7 @@
     }
 
     /* ═════ La fenêtre commune : chercher, familles, aperçu, favorites, récentes, ordinateur, « Autre police… » ═════ */
-    function open({value = '', format = 'key', first = null, sample = '', title = 'Choisir une police', top = []} = {}) {
+    function open({value = '', format = 'key', first = null, sample = '', title = 'Choisir une police', top = [], start = ''} = {}) {
         const doc = root.document; if (!doc?.body) return Promise.resolve(null);
         const fmt = format === 'name' || format === 'stack' ? format : 'key';
         return new Promise(resolve => {
@@ -296,11 +299,13 @@
                 dlg.close();
             });
             dlg.addEventListener('close', () => { dlg.remove(); resolve(answer); });
+            if (start === 'pc') { fam.value = 'pc'; if (compState === 'prompt' && !compCache) $('[data-lcf-pc]').click(); }
+            else if (start === 'other') setTimeout(() => $('[data-lcf-other]')?.focus(), 0);
             draw(); pcMsg();
             if (compState === 'prompt' && !compCache) computer(false).then(c => { if (c.length && dlg.isConnected) { comp = c; pcMsg(); draw(); } });
             if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
             list.querySelector('.lcf-row.on')?.scrollIntoView?.({block: 'nearest'});
-            q.focus();
+            if (start !== 'other') q.focus();
         });
     }
 
@@ -315,9 +320,17 @@
         b.disabled = sel.disabled;
         const wrap = root.document.createElement('span'); wrap.className = 'lcf-wrap';
         sel.parentNode.insertBefore(wrap, sel); wrap.append(sel, b);
-        b.addEventListener('click', async () => {
+        b.addEventListener('click', () => pickInto(sel, fmt));
+        sel._lcfPrev = sel.value;
+        // un menu désactivé plus tard : le bouton aussi
+        try { new MutationObserver(() => { b.disabled = sel.disabled; }).observe(sel, {attributes: true, attributeFilter: ['disabled']}); } catch (_) {}
+    }
+    /** la fenêtre commune pour ce menu : la police choisie y est mise (ajoutée au besoin), puis « input » et « change » partent */
+    async function pickInto(sel, fmt, start = '') {
+        {
             const firstOpt = [...sel.options].find(o => o.value === '');
-            const r = await open({value: sel.value, format: fmt, first: firstOpt ? firstOpt.textContent : null, sample: sel.dataset.lcfSample || '', title: sel.dataset.lcfTitle || 'Choisir une police'});
+            const r = await open({value: sel.value, format: fmt, first: firstOpt ? firstOpt.textContent : null, sample: sel.dataset.lcfSample || '', title: sel.dataset.lcfTitle || 'Choisir une police', start});
+            sel.focus?.({preventScroll: true});
             if (!r || !sel.isConnected) return;
             let v = r.value;
             if (![...sel.options].some(o => o.value === v)) {
@@ -326,12 +339,24 @@
                 const o = root.document.createElement('option'); o.value = v; o.textContent = r.label; o.dataset.lcf = fmt; if (r.stack) o.style.fontFamily = r.stack; g.appendChild(o);
             }
             if (sel.value === v) return;
-            sel.value = v;
+            sel.value = v; sel._lcfPrev = v;
             sel.dispatchEvent(new Event('input', {bubbles: true})); sel.dispatchEvent(new Event('change', {bubbles: true}));
-        });
-        // un menu désactivé plus tard : le bouton aussi
-        try { new MutationObserver(() => { b.disabled = sel.disabled; }).observe(sel, {attributes: true, attributeFilter: ['disabled']}); } catch (_) {}
+        }
     }
+    // « Autre police… » / « Polices de mon ordinateur… » choisies dans un menu : la valeur d'avant revient tout de suite
+    // (l'outil ne voit rien : l'événement est arrêté avant lui), et la fenêtre commune s'ouvre
+    const isAct = v => v === ACT_OTHER || v === ACT_PC;
+    function onAct(e) {
+        const sel = e.target; if (!sel || sel.tagName !== 'SELECT') return;
+        if (!isAct(sel.value)) { if (e.type === 'change') sel._lcfPrev = sel.value; return; }
+        e.stopImmediatePropagation();
+        if (e.type !== 'change') return;
+        const act = sel.value, fmt = sel.querySelector('option[data-lcf]')?.dataset.lcf || 'key';
+        const prev = sel._lcfPrev ?? [...sel.options].find(o => o.defaultSelected && !isAct(o.value))?.value ?? '';
+        sel.value = [...sel.options].some(o => o.value === prev) ? prev : '';
+        pickInto(sel, fmt, act === ACT_PC ? 'pc' : 'other');
+    }
+    if (root.addEventListener) { root.addEventListener('input', onAct, true); root.addEventListener('change', onAct, true); root.addEventListener('focusin', e => { const t = e.target; if (t?.tagName === 'SELECT' && !isAct(t.value)) t._lcfPrev = t.value; }, true); }
     const scan = n => { if (!n?.querySelectorAll) return; if (n.matches?.('select')) { if (n.querySelector('option[data-lcf]') || n.dataset.lcfFormat) enhance(n); return; } n.querySelectorAll('select').forEach(s => { if (!s.dataset.lcfDone && (s.dataset.lcfFormat || s.querySelector('option[data-lcf]'))) enhance(s); }); };
 
     // les @font-face des polices embarquées, dans la page (comme access.css, qui n'est chargé que si l'Accessibilité sert)
@@ -365,7 +390,7 @@
         const css = (await Promise.all(fams.flatMap(f => EMBED[f].map(async ([w, u]) => { const d = await dataUrl(u); return d.startsWith('data:') ? `@font-face{font-family:"${f}";font-style:normal;font-weight:${w};src:url(${d}) format("woff2")}` : ''; })))).join('');
         return css ? svg.replace(/<svg\b[^>]*>/, m => `${m}<style data-lcnda-fonts="1">${css}</style>`) : svg;
     }
-    const api = {LIST, GROUPS, EMBED, stack, label, clean, nameOf, rowOf, valueOf, options, all, count, mine, addMine, favorites, toggleFavorite, recents, remember, computer, exists, open, enhance, ready, embedSvg,
+    const api = {LIST, GROUPS, EMBED, ACT_OTHER, ACT_PC, stack, label, clean, nameOf, rowOf, valueOf, options, all, count, mine, addMine, favorites, toggleFavorite, recents, remember, computer, exists, open, enhance, ready, embedSvg,
         KEYS: {MINE_KEY, FAV_KEY, RECENT_KEY}};
     root.LCNDA_FONTS = api;
     if (typeof module !== 'undefined' && module.exports) module.exports = api;

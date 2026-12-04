@@ -50,7 +50,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/tresors.css?v=18">
     <link rel="stylesheet" href="assets/css/tresors-design.css?v=1"><!-- 🎨 Design de chaque trésor -->
     <link rel="stylesheet" href="assets/css/diagrams.css?v=30">
-    <link rel="stylesheet" href="assets/css/ui.css?v=36">
+    <link rel="stylesheet" href="assets/css/ui.css?v=37">
     <link rel="stylesheet" href="assets/css/saisies.css?v=4">
     <link rel="stylesheet" href="assets/css/board-shapelib.css?v=2">
     <link rel="stylesheet" href="assets/css/shape-picker.css?v=1"><!-- 📚 le sélecteur de formes commun (avatar, traits de cadre, fonds) -->
@@ -68,7 +68,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/audit-personnes.css?v=7">
     <link rel="stylesheet" href="assets/css/audit-dashboard.css?v=4">
     <link rel="stylesheet" href="assets/css/audit-options.css?v=4">
-    <link rel="stylesheet" href="assets/css/anim-studio.css?v=5">
+    <link rel="stylesheet" href="assets/css/anim-studio.css?v=6">
     <link rel="stylesheet" href="assets/css/onglets-plus.css?v=5">
     <link rel="stylesheet" href="assets/css/scene.css?v=1">
     <link rel="stylesheet" href="assets/css/oeuvres.css?v=2">
@@ -1289,7 +1289,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=11" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=669" defer></script>
+<script src="assets/js/app.js?v=671" defer></script>
 <script src="assets/js/app-media-limits.js?v=2" defer></script>
 <script src="assets/js/app-verrou.js?v=10" defer></script>
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
@@ -1312,8 +1312,8 @@ header('X-Content-Type-Options: nosniff');
 
 <script src="assets/js/app-chrono-recherche.js?v=1" defer></script>
 <script src="assets/js/app-harmony.js?v=10" defer></script>
-<script src="assets/js/app-fonts.js?v=2" defer></script><!-- 🔤 la liste commune des polices (réglages d’apparence + polices embarquées) -->
-<script src="assets/js/app-ui.js?v=52" defer></script>
+<script src="assets/js/app-fonts.js?v=3" defer></script><!-- 🔤 la liste commune des polices (toutes, en familles, + mes polices, ordinateur) et le sélecteur commun -->
+<script src="assets/js/app-ui.js?v=53" defer></script>
 <script src="assets/js/heritage-cadres.js?v=13" defer></script><!-- 🖌 cadres : trait, couleur, coins des blocs, widgets et sections -->
 <script src="assets/js/heritage-cadres-traits.js?v=3" defer></script><!-- ✏️ Mes traits : dessiner un trait de cadre à soi -->
 <script src="assets/js/heritage-cadres-pages.js?v=15" defer></script><!-- 🖼 Cadres… de chaque page, onglet et carte -->
@@ -1372,7 +1372,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-versions.js?v=5" defer></script>
 <script src="assets/js/app-formats.js?v=1" defer></script>
 <script src="assets/js/app-pages.js?v=21" defer></script>
-<script src="assets/js/app-access.js?v=21" defer></script>
+<script src="assets/js/app-access.js?v=22" defer></script>
 <script src="assets/js/app-mode-simple.js?v=17" defer></script>
 <script src="assets/js/app-sidegroups.js?v=17" defer></script>
 <script src="assets/js/app-reordonner.js?v=3" defer></script>
@@ -1434,13 +1434,13 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-decennales.js?v=4" defer></script>
 <script src="assets/js/heritage-addrmap.js?v=15" defer></script>
 <script src="assets/js/heritage-audio-engine.js?v=4" defer></script>
-<script src="assets/js/heritage-studio-av.js?v=84" defer></script>
+<script src="assets/js/heritage-studio-av.js?v=85" defer></script>
 <script src="assets/js/heritage-montage-plus.js?v=7" defer></script>
 <script src="assets/js/heritage-audio-quick.js?v=6" defer></script>
 <script src="assets/js/heritage-audio-studio.js?v=8" defer></script>
 <script src="assets/js/heritage-audio-multi.js?v=3" defer></script>
 <script src="assets/js/heritage-calendars.js?v=22" defer></script>
-<script src="assets/js/heritage-horloges.js?v=10" defer></script>
+<script src="assets/js/heritage-horloges.js?v=11" defer></script>
 <script src="assets/js/heritage-assemble.js?v=11" defer></script>
 <script src="assets/js/heritage-columns.js?v=10" defer></script>
 <script src="assets/js/heritage-atelier-widgets.js?v=13" defer></script>
@@ -1456,13 +1456,13 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-book.js?v=12" defer></script>
 <script src="assets/js/heritage-layout-facts.js?v=4" defer></script>
 <script src="assets/js/heritage-qr.js?v=1" defer></script>
-<script src="assets/js/heritage-layout.js?v=68" defer></script>
+<script src="assets/js/heritage-layout.js?v=69" defer></script>
 <script src="assets/js/heritage-layout-pdfa.js?v=2" defer></script>
 <script src="assets/js/heritage-layout-livret.js?v=4" defer></script>
 <script src="assets/js/heritage-edittools.js?v=27" defer></script>
-<script src="assets/js/heritage-rapports.js?v=4" defer></script>
+<script src="assets/js/heritage-rapports.js?v=5" defer></script>
 <script src="assets/js/heritage-editorkeys.js?v=23" defer></script>
-<script src="assets/js/heritage-livrets.js?v=20" defer></script>
+<script src="assets/js/heritage-livrets.js?v=21" defer></script>
 
 <script src="assets/js/heritage-pets.js?v=37" defer></script>
 <script src="assets/js/heritage-board-shapes.js?v=2" defer></script>
@@ -1483,20 +1483,20 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-retouch-bord.js?v=2" defer></script>
 <script src="assets/js/heritage-psd.js?v=2" defer></script>
 <script src="assets/js/heritage-tresors.js?v=17" defer></script>
-<script src="assets/js/heritage-tresors-design.js?v=2" defer></script>
+<script src="assets/js/heritage-tresors-design.js?v=3" defer></script>
 <script src="assets/js/heritage-bunker-moteur.js?v=18" defer></script>
 <script src="assets/js/heritage-bunker.js?v=28" defer></script>
 <script src="assets/js/heritage-tresors-memoire.js?v=14" defer></script>
 <script src="assets/js/heritage-tresors-decouvrir.js?v=8" defer></script>
-<script src="assets/js/heritage-tresors-jeux.js?v=11" defer></script>
-<script src="assets/js/heritage-tresors-creer.js?v=5" defer></script>
+<script src="assets/js/heritage-tresors-jeux.js?v=12" defer></script>
+<script src="assets/js/heritage-tresors-creer.js?v=6" defer></script>
 <script src="assets/js/heritage-tresors-creer2.js?v=2" defer></script>
 <script src="assets/js/heritage-tresors-lieux.js?v=8" defer></script>
 <script src="assets/js/heritage-tresors-outils.js?v=4" defer></script>
-<script src="assets/js/heritage-tresors-ciel.js?v=8" defer></script>
+<script src="assets/js/heritage-tresors-ciel.js?v=9" defer></script>
 <script src="assets/js/heritage-tresors-merveilles.js?v=9" defer></script>
 <script src="assets/js/heritage-tresors-histoires.js?v=7" defer></script>
-<script src="assets/js/heritage-tresors-ateliers.js?v=13" defer></script>
+<script src="assets/js/heritage-tresors-ateliers.js?v=14" defer></script>
 <script src="assets/js/heritage-tresors-papiers.js?v=14" defer></script>
 <script src="assets/js/heritage-tresors-voyages.js?v=3" defer></script>
 <script src="assets/js/heritage-tresors-widgets.js?v=5" defer></script>
@@ -1697,14 +1697,14 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-atelier-pages-noms-data.js?v=1" defer></script>
 <script src="assets/js/heritage-atelier-pages-noms.js?v=1" defer></script><!-- 📑 Répartir en pages, 👥 renommer / fusionner / séparer / ignorer les personnes repérées (lib/atelier_pages_noms_data.php) -->
 <script src="assets/js/heritage-slideshow.js?v=29" defer></script>
-<script src="assets/js/heritage-keynote.js?v=32" defer></script>
+<script src="assets/js/heritage-keynote.js?v=33" defer></script>
 <script src="assets/js/heritage-tableur.js?v=17" defer></script>
 <script src="assets/js/heritage-tableur-cibles.js?v=5" defer></script>
 <script src="assets/js/heritage-tableur-base.js?v=3" defer></script>
 <script src="assets/js/heritage-tableur-plus.js?v=4" defer></script>
 <script src="assets/js/heritage-tableur-outils.js?v=4" defer></script>
 <script src="assets/js/heritage-calculette.js?v=5" defer></script>
-<script src="assets/js/heritage-traitement-texte.js?v=11" defer></script>
+<script src="assets/js/heritage-traitement-texte.js?v=12" defer></script>
 <script src="assets/js/heritage-traitement-texte-cmd.js?v=5" defer></script>
 <script src="assets/js/heritage-traitement-texte-outils.js?v=5" defer></script>
 <script src="assets/js/heritage-traitement-texte-fichiers.js?v=12" defer></script>
@@ -1748,9 +1748,10 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-house-equip.js?v=1" defer></script>
 <script src="assets/js/heritage-house-objets.js?v=1" defer></script>
 <script src="assets/js/heritage-frontieres.js?v=2" defer></script>
-<script src="assets/js/heritage-anim-render.js?v=8" defer></script>
-<script src="assets/js/heritage-anim-export.js?v=3" defer></script>
-<script src="assets/js/heritage-anim-studio.js?v=12" defer></script>
+<script src="assets/js/heritage-anim-fx.js?v=1" defer></script><!-- 🎞 ◆ images clés, effets, pistes son du Studio d’animation -->
+<script src="assets/js/heritage-anim-render.js?v=9" defer></script>
+<script src="assets/js/heritage-anim-export.js?v=4" defer></script>
+<script src="assets/js/heritage-anim-studio.js?v=13" defer></script>
 <script src="assets/js/heritage-envoyer.js?v=2" defer></script>
 <script src="assets/js/heritage-dna.js?v=29" defer></script>
 <script src="assets/js/heritage-press-ads.js?v=11" defer></script>
@@ -1880,7 +1881,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-enquete-photo-galeries.js?v=13" defer></script><!-- 🖼 galeries d'images des guides (drapeaux livrés, le reste en packs tv-* à la demande) -->
 <script src="assets/js/heritage-enquete-photo-voir.js?v=1" defer></script><!-- 👁 Ce que je vois : couleurs, détails, ressemblance avec un morceau entouré (galeries et grilles des guides) -->
 <script src="assets/js/heritage-enquete-photo.js?v=7" defer></script>
-<script src="assets/js/heritage-enquete-photo-aides.js?v=4" defer></script>
+<script src="assets/js/heritage-enquete-photo-aides.js?v=5" defer></script>
 <script src="assets/js/heritage-enquete-photo-plus.js?v=1" defer></script>
 <script src="assets/js/heritage-enquete-photo-suite.js?v=2" defer></script>
 <script src="assets/js/heritage-enquete-photo-classement.js?v=2" defer></script>

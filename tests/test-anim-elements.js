@@ -237,12 +237,13 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         await t('🔤 la police d’un élément : la liste commune de l’app (autant que « 🎨 Design de ce trésor »), et celle du film aussi', async () => {
             await openGrp(p);
             await p.click('.an-dlg [data-an-el="title"]'); await sleep(200);
-            const opts = await p.$$eval('.an-dlg [data-an-elrow="title"] [data-an-ep="font"] option', o => o.map(x => x.value));
+            const opts = await p.$$eval('.an-dlg [data-an-elrow="title"] [data-an-ep="font"] option:not([data-lcf-act])', o => o.map(x => x.value));
+            assert.deepEqual(await p.$$eval('.an-dlg [data-an-elrow="title"] [data-an-ep="font"] option[data-lcf-act]', o => o.map(x => x.dataset.lcfAct)), ['other', 'pc'], '« Autre police… » et « Polices de mon ordinateur… » (app-fonts.js), à la fin');
             const L = await p.evaluate(() => ({keys: window.LCNDA_FONTS.LIST.map(x => x[0]), td: window.LCNDA_EXT.tresorDesign.FONTS.length}));
             assert.deepEqual(opts, L.keys, 'les mêmes polices, dans le même ordre (la 1re : « Comme le film »)'); assert.equal(opts.length, L.td, 'autant que l’autre outil');
             assert.ok(opts.includes('legible') && opts.includes('dys'), 'les polices embarquées (Très lisible, OpenDyslexic)');
             await p.click('.an-dlg [data-an-tab="film"]'); await sleep(200);
-            const film = await p.$$eval('.an-dlg [data-an-f="font"] option', o => o.map(x => x.value)); assert.deepEqual(film, L.keys.slice(1), 'le film : la même liste');
+            const film = await p.$$eval('.an-dlg [data-an-f="font"] option:not([data-lcf-act])', o => o.map(x => x.value)); assert.deepEqual(film, L.keys.slice(1), 'le film : la même liste');
             await p.click('.an-dlg [data-an-tab="scene"]'); await sleep(200);
             if (!(await p.$('.an-dlg [data-an-els]'))) { await p.click('.an-dlg [data-an="els"]'); await p.waitForSelector('.an-dlg [data-an-els]'); }
         });

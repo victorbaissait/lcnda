@@ -348,10 +348,12 @@
                     : `<p class="muted">${esc(T('Une musique à toi (un son des médias, ou importé de l’ordinateur).'))}</p>`}${ro ? '' : `<button type="button" class="button small secondary" data-an="mus">🎵 ${esc(mus?.media ? T('Changer la musique…') : T('Choisir une musique…'))}</button>`}
                     <h4>🎙 ${esc(T('Voix'))}</h4>${vs.map((v, i) => `<div class="an-voice"><span>🎙 ${esc(v.media?.title || T('Voix {n}', {n: String(i + 1)}))} · ${esc(fmtT(v.at || 0))}</span><label>${esc(T('Volume'))}<input type="number" min="0" max="2" step=".1" value="${esc(v.vol ?? 1)}" data-an-vvol="${i}" ${ro ? 'readonly' : ''}></label>${ro ? '' : `<button type="button" class="link-button" data-an-vmus="${i}" title="${esc(T('Ce son passe en musique de fond, pour tout le film'))}">🎵 ${esc(T('En faire la musique'))}</button><button type="button" class="link-button" data-an-vdel="${i}">${esc(T('Retirer'))}</button>`}</div>`).join('') || `<p class="muted">${esc(T('Enregistre ta voix en regardant le film : la musique baisse quand tu parles.'))}</p>`}
                     ${ro ? '' : `<div class="an-row"><button type="button" class="button small secondary" data-an="rec">🎙 ${esc(T('Enregistrer ma voix d’ici'))}</button><button type="button" class="button small secondary" data-an="voicepick">＋ ${esc(T('Un son des médias'))}</button></div>`}
+                    <button type="button" class="link-button" data-an-tab="son">🔊 ${esc(T('Les pistes son : couper, fondus, courbe de volume, bruitages…'))}</button>
                     <h4>🔤 ${esc(T('Textes et apparence'))}</h4>${filmFields().map(x => fieldHtml(D(), x)).join('')}
                     <h4>⚙️ ${esc(T('Réglages par défaut'))}</h4><p class="muted">${esc(T('Les nouveaux films et les nouvelles scènes partent de ces réglages.'))}</p><button type="button" class="button small secondary" data-an="defaults">${esc(T('Réglages par défaut des nouveaux films…'))}</button>`;
                 return;
             }
+            if (tab === 'son') { const top0 = pane.scrollTop; pane.innerHTML = sonPane(); pane.scrollTop = top0; return; }
             if (!s) { pane.innerHTML = `<p class="muted">${esc(T('Ajoute une scène : « ＋ Scène ».'))}</p>`; return; }
             if (elOpen) { const top0 = pane.scrollTop; pane.innerHTML = `<h4>${TYPES[s.type]?.icon || ''} ${esc(s.name || T(TYPES[s.type]?.label || ''))}</h4>${elsHtml(s)}`; pane.scrollTop = top0; loadElSt(); return; }
             const mediaRow = s.type === 'image' ? `<p class="an-media">🖼 ${esc(s.media?.title || s.media?.filename || T('Aucune photo'))} ${ro ? '' : `<button type="button" class="link-button" data-an="imgpick">${esc(T('Changer…'))}</button>`}</p>` : '';
@@ -361,7 +363,7 @@
             const colorRows = (s.type === 'migrations' && (s.colorBy || 'surname') !== 'one') || s.type === 'race' ? `<h4>🎨 ${esc(T('Couleurs'))}</h4><div class="an-colors" data-an-colors></div>` : '';
             const prm = paramsOf(s), prmRows = prm.length ? `<h4>🎚 ${esc(T('Réglages qui bougent'))}</h4><p class="muted">${esc(T('Mets le curseur du temps où tu veux, puis règle la valeur : un point ◆ se pose à ce moment. Entre deux points, la valeur glisse.'))}</p>
                 ${prm.map(P => { const v = pvNow(s, P), id = 'an-pv-' + P.key.replace(/\W/g, '-'); return `<label class="an-f an-pf" for="${id}"><span>${esc(T(P.label))}</span><span class="an-pv"><input id="${id}" type="range" data-an-pv="${esc(P.key)}" min="${P.min}" max="${P.max}" step="${P.step}" value="${v}" ${ro ? 'disabled' : ''}><output data-an-pvo="${esc(P.key)}">${esc(fmtPv(P, v))}</output></span></label>`; }).join('')}` : '';
-            pane.innerHTML = `<h4>${TYPES[s.type]?.icon || ''} ${esc(T(TYPES[s.type]?.label || ''))}</h4><button type="button" class="button small secondary an-elbtn" data-an="els" title="${esc(T('Régler à part le titre, l’année, la légende, les textes du dessin… : taille, couleur, police, place'))}">✎ ${esc(T('Personnaliser chaque élément'))}${(RN().elementsOf(s, null) || []).some(el => elMod(s, el)) ? ' ●' : ''}</button>${mediaRow}${diaRow}${mapRow}${houseRow}${fieldsFor(s).map(x => fieldHtml(s, x)).join('')}${['migrations', 'race', 'pyramid', 'line'].includes(s.type) && ext.criteria ? `<h4>${esc(T('Seulement les personnes…'))}</h4><div data-an-crit></div>` : ''}${colorRows}${prmRows}
+            pane.innerHTML = `<h4>${TYPES[s.type]?.icon || ''} ${esc(T(TYPES[s.type]?.label || ''))}</h4><button type="button" class="button small secondary an-elbtn" data-an="els" title="${esc(T('Régler à part le titre, l’année, la légende, les textes du dessin… : taille, couleur, police, place'))}">✎ ${esc(T('Personnaliser chaque élément'))}${(RN().elementsOf(s, null) || []).some(el => elMod(s, el)) ? ' ●' : ''}</button>${mediaRow}${diaRow}${mapRow}${houseRow}${fieldsFor(s).map(x => fieldHtml(s, x)).join('')}${sceneFxHtml(s)}${ro ? '' : `<button type="button" class="button small secondary an-elbtn" data-an="layeradd">＋ ${esc(T('Élément : texte, forme, film, ajustement'))}</button>`}${['migrations', 'race', 'pyramid', 'line'].includes(s.type) && ext.criteria ? `<h4>${esc(T('Seulement les personnes…'))}</h4><div data-an-crit></div>` : ''}${colorRows}${prmRows}
                 ${['migrations', 'diagram', 'image', 'vectormap'].includes(s.type) ? `<h4>📷 ${esc(T('Caméra'))}</h4><p class="muted">${esc(T('« Points de caméra ◆ » : sur l’aperçu, glisse pour déplacer, molette pour zoomer, puis « 📷 Garder ce cadrage ici ». Entre deux points, la caméra glisse.'))}</p>` : ''}`;
             if (colorRows) paintColors();
             // « ＋ Ajouter un critère » : les personnes de la scène (course, pyramide, courbe, migrations) ; ↶ : l'historique du film
@@ -386,7 +388,7 @@
         const elCfg = (s, k) => { const c = s?.els?.[k]; return c && typeof c === 'object' ? c : {}; };
         const elHidden = (s, el) => !!elCfg(s, el.key).hide || (el.hideField ? s[el.hideField] === false : false);
         const elMod = (s, el) => Object.keys(elCfg(s, el.key)).length > 0 || (el.hideField ? s[el.hideField] === false : false) || (el.props?.includes('fpos') && !!s.footPos);
-        const elsNow = () => { const s = S(); return s ? RN().elementsOf(s, elSt && elSt.id === s.id ? elSt.st : null) : []; };
+        const elsNow = () => { const s = S(); return s ? RN().elementsOf(s, elSt && elSt.id === s.id ? elSt.st : null, {all: true}) : []; };
         /** un réglage d'un élément (sans historique : changed() ensuite) ; une valeur « comme au départ » s'efface */
         function setEl(s, el, prop, v) {
             if (prop === 'text' && el.field) { s[el.field] = String(v).slice(0, 300); return; }
@@ -425,13 +427,15 @@
             }
             if (P.includes('op')) { const v = c.op === undefined ? 1 : Number(c.op); out.push(row('op', 'Opacité', range('op', 0, 1, .05, v, pct(v)))); }
             if (P.includes('box')) out.push(`<label class="ui-toggle an-f an-ftog"><input type="checkbox" data-an-ep="box" ${c.box === false ? '' : 'checked'} ${dis}><i></i>${esc(T('Cadre derrière le texte'))}</label>`);
+            if (el.layer) out.push(layerPanelHtml(s, el));
+            out.push(kfPanelHtml(s, el));
             if (!ro) out.push(`<button type="button" class="button small secondary an-el-reset" data-an="elreset" ${elMod(s, el) ? '' : 'disabled'}>↺ ${esc(T('Remettre comme au départ'))}</button>`);
             return out.join('');
         }
         function elsHtml(s) {
             const L = elsNow(); if (L.length && !L.some(e => e.key === elSel)) elSel = '';
             return `<div class="an-els" data-an-els><div class="an-els-top"><button type="button" class="link-button" data-an="elsclose">← ${esc(T('Réglages de la scène'))}</button></div>
-                <h4>✎ ${esc(T('Chaque élément'))}</h4><p class="muted">${esc(T('Clique un élément dans l’aperçu pour le choisir, glisse-le pour le déplacer. ↶ Annuler défait chaque changement.'))}</p>
+                <h4>✎ ${esc(T('Chaque élément'))}${ro ? '' : ` <button type="button" class="link-button an-addel" data-an="layeradd">＋ ${esc(T('Élément'))}</button>`}</h4><p class="muted">${esc(T('Clique un élément dans l’aperçu pour le choisir, glisse-le pour le déplacer. ↶ Annuler défait chaque changement.'))}</p>
                 <div class="an-els-list">${L.map(el => { const on = el.key === elSel, mod = elMod(s, el), hid = elHidden(s, el);
                     return `<div class="an-el${on ? ' is-on' : ''}${hid ? ' is-hid' : ''}" data-an-elrow="${esc(el.key)}"><button type="button" class="an-el-h" data-an-el="${esc(el.key)}" aria-expanded="${on}"><span aria-hidden="true">${el.icon || '•'}</span><span class="an-el-n">${esc(T(el.label))}</span>${hid ? `<small class="muted">${esc(T('caché'))}</small>` : ''}${mod ? `<span class="an-el-mod" title="${esc(T('Modifié'))}" aria-label="${esc(T('Modifié'))}">●</span>` : ''}</button>
                         ${on ? `<div class="an-el-b">${elControls(s, el)}</div>` : ''}</div>`; }).join('')}</div>
@@ -459,7 +463,7 @@
         function hitAt(cx, cy) {
             const r = cv.getBoundingClientRect(); if (!r.width) return null;
             const x = (cx - r.left) * cv.width / r.width, y = (cy - r.top) * cv.height / r.height, inB = b => x >= b.x - 3 && x <= b.x + b.w + 3 && y >= b.y - 3 && y <= b.y + b.h + 3;
-            const all = elBoxes(), known = new Set(RN().elementsOf(S(), null).map(e => e.key));
+            const all = elBoxes(), known = new Set(RN().elementsOf(S(), null, {all: true}).map(e => e.key));
             const over = all.filter(b => !b.svg && b.key !== 'picture' && known.has(b.key) && inB(b)).pop(); if (over) return over;
             const inside = all.filter(b => b.svg && known.has(b.key) && inB(b)).sort((a, b) => a.w * a.h - b.w * b.h)[0]; if (inside) return inside;
             return all.find(b => b.key === 'picture' && known.has('picture') && inB(b)) || null;
@@ -468,9 +472,10 @@
         function paintElSel() {
             const box = $('[data-an-elsel]'); if (!box) return;
             const b = elOpen && elSel ? elBoxes().find(x => x.key === elSel) : null;
-            if (!b) { box.hidden = true; return; }
+            if (!b) { box.hidden = true; paintPath(); return; }
             const r = cv.getBoundingClientRect(), v = view.getBoundingClientRect(), k = r.width / cv.width;
             Object.assign(box.style, {left: `${r.left - v.left + b.x * k}px`, top: `${r.top - v.top + b.y * k}px`, width: `${Math.max(4, b.w * k)}px`, height: `${Math.max(4, b.h * k)}px`}); box.hidden = false;
+            paintPath();
         }
         function openEls(key = '') { elOpen = true; if (key) elSel = key; tab = 'scene'; paintPane(); paintElSel(); if (key) $(`[data-an-elrow="${CSS.escape(key)}"]`)?.scrollIntoView({block: 'nearest'}); }
 
@@ -658,6 +663,195 @@
                 <h4>＋ ${esc(T('Ajouter un son ici'))}</h4><div class="an-row"><button type="button" class="button small secondary" data-an="rec">🎙 ${esc(T('Enregistrer ma voix d’ici'))}</button><button type="button" class="button small secondary" data-an="sndmedia">＋ ${esc(T('Un son des médias'))}</button><button type="button" class="button small secondary" data-an="sndpc">⤒ ${esc(T('Un son de l’ordinateur'))}</button></div>`}
                 <h4>🎚 ${esc(T('Le son choisi'))}</h4>${clipH}`;
         }
+        /* ═════ ◆ images clés façon After Effects (scene.kf, contrat en tête de heritage-anim-fx.js) ═════
+         * Chaque élément (titre, année, légendes, le dessin entier, images, textes et formes ajoutés…) : position, échelle, rotation, opacité,
+         * couleur, flou, ombre ; losanges ◆ sur la ligne de temps (glisser, clic : menu, double-clic : enlever), courbes, copier-coller,
+         * chemin de mouvement sur l'aperçu, parent, masques, effets, préréglages. Tout ↶ annulable, enregistré dans la scène. */
+        const noKf = key => /^(dg|k:)/.test(key);
+        const kfTargets = s => RN().elementsOf(s, elSt && elSt.id === s?.id ? elSt.st : null, {all: true}).filter(el => !noKf(el.key) && el.kind !== 'adjust');
+        const kfProps = el => ['x', 'y', 'scale', 'rot', 'op', ...(el.props?.includes('color') || el.kind === 'shape' ? ['color'] : []), 'blur', 'shadow', ...(el.kind === 'shape' ? ['trim'] : []), 'reveal'];
+        const PROPX = () => ({...FX().PROPS, trim: {label: 'Tracé (progressif)', el: 'trim', min: 0, max: 1, step: .01, def: 1, pct: true}});
+        const PL = prop => PROPX()[prop] || FX().PROPS.x;
+        const keysOf = (s, key, prop) => (Array.isArray(s?.kf?.[key]?.[prop]) ? s.kf[key][prop] : []);
+        const pNow = () => Math.round(pOfScene() * 1000) / 1000;
+        const durS = () => RN().durOf(S());
+        /** la valeur d'une propriété maintenant (images clés, sinon le réglage de l'élément, sinon la valeur de départ) */
+        function curVal(s, key, prop) { const c = FX().effAt(s, key, pOfScene(), durS()), P = PL(prop), v = c[P.el]; if (P.type === 'color') return /^#[0-9a-f]{6}$/i.test(v || '') ? v : P.def; const n = Number(v); return v === undefined || v === '' || !Number.isFinite(n) ? P.def : n; }
+        const fmtProp = (prop, v) => { const P = PL(prop); if (P.type === 'color') return v; if (P.pct) return `${Math.round(v * 100)} %`; if (P.mul) return `× ${Number(v).toLocaleString(document.documentElement.lang || 'fr', {maximumFractionDigits: 2})}`; return `${Math.round(v * 10) / 10}${P.unit ? ' ' + P.unit : ''}`; };
+        /** pose (ou remplace) une image clé ; sans historique (changed() ensuite) */
+        function setKey(s, key, prop, p, v, e = null) {
+            s.kf = s.kf && typeof s.kf === 'object' ? s.kf : {}; s.kf[key] = s.kf[key] && typeof s.kf[key] === 'object' ? s.kf[key] : {};
+            const L = keysOf(s, key, prop).slice(), i = L.findIndex(k => Math.abs(k.t - p) <= .004), P = PL(prop);
+            const val = P.type === 'color' ? v : Math.round(clamp(Number(v), P.min, P.max) * 10000) / 10000, old = i >= 0 ? L[i] : null;
+            const k = {t: Math.round(clamp(p, 0, 1) * 1000) / 1000, v: val, e: e || old?.e || (L.length ? L[L.length - 1].e : '') || 'ease'}; if (old?.b) k.b = old.b;
+            if (i >= 0) L[i] = k; else L.push(k); L.sort((a, b) => a.t - b.t); s.kf[key][prop] = L;
+        }
+        function cleanKf(s, key) { if (!s.kf?.[key]) return; Object.keys(s.kf[key]).forEach(pr => { if (!s.kf[key][pr]?.length) delete s.kf[key][pr]; }); if (!Object.keys(s.kf[key]).length) delete s.kf[key]; if (s.kf && !Object.keys(s.kf).length) delete s.kf; }
+        /** un réglage fixe d'élément (sans image clé) : dans scene.els, la valeur de départ s'efface */
+        function setStatic(s, key, elProp, v, dflt) {
+            s.els = s.els && typeof s.els === 'object' ? s.els : {}; const c = {...(s.els[key] || {})};
+            if (v === dflt || v === '' || v === null || v === undefined || (typeof v === 'number' && typeof dflt === 'number' && Math.abs(v - dflt) < 1e-9)) delete c[elProp]; else c[elProp] = v;
+            if (Object.keys(c).length) s.els[key] = c; else delete s.els[key]; if (!Object.keys(s.els).length) delete s.els;
+        }
+        /** une valeur changée dans le panneau : une image clé à cet instant si la propriété est animée, sinon le réglage fixe */
+        function propInput(s, key, prop, v) {
+            const P = PL(prop);
+            if (keysOf(s, key, prop).length) setKey(s, key, prop, pNow(), v);
+            else setStatic(s, key, P.el, P.type === 'color' ? v : Number(v), P.def);
+        }
+        const timesOf = (s, key) => [...new Set(Object.values(s?.kf?.[key] || {}).flatMap(L => (Array.isArray(L) ? L.map(k => Math.round(k.t * 1000) / 1000) : [])))].sort((a, b) => a - b);
+        const keyClass = k => (k?.e === 'hold' ? ' is-hold' : ['ease', 'in', 'out', 'bez'].includes(k?.e) ? ' is-ease' : ['bounce', 'elastic', 'back'].includes(k?.e) ? ' is-spring' : '');
+        /** la ligne de temps : une ligne ◆ par élément animé (tous ses moments) ; pour l'élément choisi, une ligne par propriété */
+        function kfRowsHtml(s) {
+            const els = kfTargets(s).filter(el => FX().hasKf(s, el.key) || el.key === elSel); if (!els.length) return '';
+            return `<div class="an-tl-sub">◆ ${esc(T('Images clés'))}${ro ? '' : ` <button type="button" class="link-button" data-an="kfhelp">${esc(T('Comment faire ?'))}</button>`}</div>` + els.map(el => {
+                const ts = timesOf(s, el.key), on = el.key === elSel;
+                const main = `<div class="an-trk-row an-kfr${on ? ' is-on' : ''}"><b title="${esc(T(el.label))}"><button type="button" class="link-button" data-an-kfel="${esc(el.key)}">${el.icon || '◆'} ${esc(T(el.label))}</button></b><div class="an-trk" data-an-kftrk="${esc(el.key)}">${ts.map(tt => { const k = Object.values(s.kf?.[el.key] || {}).flatMap(L => L).find(x => Math.abs(x.t - tt) < .0006); return `<span class="an-key an-kfd${keyClass(k)}" style="left:${tt * 100}%" data-an-kd="${esc(el.key)}|${tt}" title="${esc(T('Image clé : clic pour le menu (courbe, copier…), glisser pour la déplacer, double-clic pour l’enlever'))}"></span>`; }).join('')}<span class="an-head" data-an-shead></span></div>${ro ? '<span></span>' : `<span class="an-pact"><button type="button" class="link-button" data-an="kfall" data-an-k="${esc(el.key)}">◆ ${esc(T('Tout ici'))}</button></span>`}</div>`;
+                const sub = on ? Object.keys(s.kf?.[el.key] || {}).filter(pr => keysOf(s, el.key, pr).length).map(pr => `<div class="an-trk-row an-kfp"><b>${esc(T(PL(pr).label))}</b><div class="an-trk">${keysOf(s, el.key, pr).map((k, i) => `<span class="an-key an-kfd an-kfd-p${keyClass(k)}" style="left:${clamp(k.t, 0, 1) * 100}%" data-an-kp="${esc(el.key)}|${pr}|${i}" title="${esc(`${T(PL(pr).label)} : ${fmtProp(pr, k.v)}`)}"></span>`).join('')}<span class="an-head" data-an-shead></span></div><span class="an-pact"><output>${esc(fmtProp(pr, curVal(s, el.key, pr)))}</output></span></div>`).join('') : '';
+                return main + sub;
+            }).join('');
+        }
+        /** ＋ les éléments ajoutés : une barre chacun (glisser : le moment ; bord droit : la durée ; clic : ses réglages) */
+        function layersRowHtml(s) {
+            const L = Array.isArray(s.layers) ? s.layers : [], d = RN().durOf(s), ic = {text: '🅣', shape: '⬟', film: '🎞', adjust: '🎛'};
+            return `<div class="an-trk-row"><b>＋ ${esc(T('Éléments'))}</b><div class="an-trk an-lyrtrk" data-an-lyrs>${L.map(l => { const t0 = clamp(Number(l.t) || 0, 0, 1), w = clamp((Number(l.dur) > 0 ? Number(l.dur) / d : 1 - t0), .01, 1 - t0); return `<span class="an-blk an-lyr${elSel === 'L:' + l.id ? ' is-on' : ''}" style="left:${t0 * 100}%;width:${w * 100}%" data-an-lyr="${esc(l.id)}" title="${esc(T('Glisser : changer le moment · bord droit : la durée · clic : réglages'))}">${ic[l.kind] || '•'} ${esc(l.name || (l.kind === 'text' ? String(l.text || '').split('\n')[0] : T(RN().LAYER_EL[l.kind]?.label || '')))}<i class="an-trim r" data-an-trim="r"></i></span>`; }).join('')}<span class="an-head" data-an-shead></span></div>${ro ? '<span></span>' : `<span class="an-pact"><button type="button" class="link-button" data-an="layeradd">＋ ${esc(T('Élément ici'))}</button></span>`}</div>`;
+        }
+        function kfMenu(btn, key, tt, prop = '', idx = -1) {
+            const s = S(); if (!s) return; const props = prop ? [prop] : Object.keys(s.kf?.[key] || {});
+            const at = pr => keysOf(s, key, pr).filter(k => Math.abs(k.t - tt) < .0006);
+            const setE = (e, b = null) => { props.forEach(pr => at(pr).forEach(k => { k.e = e; if (b) k.b = b; else delete k.b; })); changed({pane: true}); };
+            UI().menuAt?.(btn, [
+                {icon: '⏱', label: T('Aller à cette image clé'), run: () => { t = sceneStart(sel) + tt * durS(); elSel = key; elOpen = true; stopPlay(); paintPane(); draw(); }},
+                '-', ...FX().EASE_LIST.map(([e, l]) => ({icon: props.some(pr => at(pr).some(k => (k.e || 'linear') === e)) ? '✓' : '', label: T('Vers la suivante : {c}', {c: T(l)}), run: async () => {
+                    if (e !== 'bez') return setE(e);
+                    const cur = props.flatMap(at).find(k => Array.isArray(k.b))?.b || [.25, .1, .25, 1];
+                    const n = await A().askText({title: T('Courbe personnalisée (Bézier)'), message: T('Quatre nombres x1, y1, x2, y2 (de 0 à 1 pour x) : « 0.42, 0, 0.58, 1 » = douce, « 0.3, 1.6, 0.6, 1 » = dépasse.'), value: cur.join(', '), okLabel: T('Valider')});
+                    if (!n) return; const b = String(n).split(/[,;\s]+/).map(x => Number(x.replace(',', '.'))).filter(Number.isFinite); if (b.length !== 4) return A().toast(T('Il faut quatre nombres.'), 'error');
+                    setE('bez', [clamp(b[0], 0, 1), clamp(b[1], -2, 3), clamp(b[2], 0, 1), clamp(b[3], -2, 3)]);
+                }})),
+                '-', {icon: '📋', label: T('Copier cette image clé'), run: () => { kfClip = {t0: tt, props: Object.fromEntries(props.map(pr => [pr, at(pr).map(k => ({...k}))]).filter(([, L]) => L.length))}; A().toast(T('Image clé copiée : choisis un élément et un moment, puis « Coller ».')); }},
+                {icon: '🗑', label: T('Enlever'), danger: true, run: () => { props.forEach(pr => { if (s.kf?.[key]?.[pr]) s.kf[key][pr] = s.kf[key][pr].filter(k => Math.abs(k.t - tt) >= .0006); }); cleanKf(s, key); changed({pane: true}); }},
+            ], {title: prop ? T(PL(prop).label) : T('Image clé à {t}', {t: fmtT(tt * durS())})});
+        }
+        function kfCopy(s, key) { const K = s.kf?.[key]; if (!K) return A().toast(T('Cet élément n’a pas d’images clés.'), 'error'); const ts = timesOf(s, key); kfClip = {t0: ts[0] || 0, props: JSON.parse(JSON.stringify(K))}; A().toast(T('Images clés copiées.')); }
+        function kfPaste(s, key) {
+            if (!kfClip) return A().toast(T('Rien à coller : copie d’abord des images clés.'), 'error');
+            const sh = pNow() - kfClip.t0; Object.entries(kfClip.props).forEach(([pr, L]) => L.forEach(k => setKey(s, key, pr, clamp(k.t + sh, 0, 1), k.v, k.e)));
+            changed({pane: true}); A().toast(T('Images clés collées à partir d’ici.'));
+        }
+        const BLEND_SEL = c => FX().BLENDS.map(([k, l]) => `<option value="${k}" ${String(c.blend || '') === k ? 'selected' : ''}>${esc(T(l))}</option>`).join('');
+        /** le panneau ◆ Animer d'un élément (dans « ✎ chaque élément ») */
+        function kfPanelHtml(s, el) {
+            if (noKf(el.key) || el.kind === 'adjust') return '';
+            const key = el.key, c = s.els?.[key] || {}, dis = ro ? 'disabled' : '', others = kfTargets(s).filter(x => x.key !== key);
+            const rows = kfProps(el).filter(pr => pr !== 'reveal' || c.revealDir).map(pr => {
+                const P = PL(pr), v = curVal(s, key, pr), L = keysOf(s, key, pr), here = L.some(k => Math.abs(k.t - pOfScene()) <= .004);
+                const ctl = P.type === 'color' ? `<input type="color" value="${esc(v)}" data-an-kv="${pr}" ${dis}>` : `<input type="range" min="${P.min}" max="${P.max}" step="${P.step}" value="${v}" data-an-kv="${pr}" ${dis}>`;
+                return `<div class="an-kfrow"><button type="button" class="an-kfbtn${L.length ? ' has' : ''}${here ? ' is-on' : ''}" data-an-kfk="${pr}" aria-pressed="${here}" title="${esc(here ? T('Enlever l’image clé de ce moment') : T('Poser une image clé à ce moment (la valeur d’ici)'))}" aria-label="${esc(T('Image clé : {p}', {p: T(P.label)}))}" ${dis}>◆</button><span class="an-kfl">${esc(T(P.label))}</span>${ctl}<output data-an-kvo="${pr}">${esc(fmtProp(pr, v))}</output></div>`;
+            }).join('');
+            const sel2 = (attr, opts, v, label) => `<label class="an-f"><span>${esc(T(label))}</span><select ${attr} ${dis}>${opts.map(([k, l]) => `<option value="${esc(String(k))}" ${String(v ?? '') === String(k) ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select></label>`;
+            const rng = (attr, min, max, st, v, label, out) => `<label class="an-f"><span>${esc(T(label))}</span><span class="an-pv"><input type="range" ${attr} min="${min}" max="${max}" step="${st}" value="${v}" ${dis}><output>${esc(out)}</output></span></label>`;
+            const ts = timesOf(s, key), m = c.mask || {}, w = c.wiggle || {}, fo = c.follow || {};
+            return `<div class="an-kf" data-an-kfbox><h5>◆ ${esc(T('Animer (images clés)'))}</h5><p class="muted">${esc(T('Mets la tête de lecture, change une valeur : une image clé ◆ se pose (dès qu’une propriété en a une). Entre deux images clés, la valeur glisse.'))}</p>
+                <div class="an-kfnav"><button type="button" class="button small secondary" data-an-kfgo="-1" ${ts.some(x => x < pOfScene() - .004) ? '' : 'disabled'}>◀ ◆</button><span class="muted">${esc(T('{n} moments', {n: String(ts.length)}))}</span><button type="button" class="button small secondary" data-an-kfgo="1" ${ts.some(x => x > pOfScene() + .004) ? '' : 'disabled'}>◆ ▶</button></div>
+                ${rows}
+                ${ro ? '' : `<div class="an-row an-kfacts"><button type="button" class="button small secondary" data-an="kfcopy">📋 ${esc(T('Copier'))}</button><button type="button" class="button small secondary" data-an="kfpaste" ${kfClip ? '' : 'disabled'}>📋 ${esc(T('Coller ici'))}</button><button type="button" class="button small secondary" data-an="kfclear" ${ts.length ? '' : 'disabled'}>🗑 ${esc(T('Tout enlever'))}</button></div>`}
+                ${ts.length ? sel2('data-an-kfease', [['', '—'], ...FX().EASE_LIST.filter(x => x[0] !== 'bez')], '', 'Courbe de toutes ses images clés') : ''}
+                <details class="an-sec"><summary>🪄 ${esc(T('Préréglages d’animation'))}</summary>
+                    ${sel2('data-an-preset', [['', '—'], ...Object.entries(FX().PRESETS).map(([k, d]) => [k, d.label])], '', 'Préréglage')}${sel2('data-an-presetd', [['.5', '0,5 s'], ['1', '1 s'], ['2', '2 s'], ['3', '3 s']], '1', 'Durée')}
+                    ${ro ? '' : `<button type="button" class="button small secondary" data-an="preset">🪄 ${esc(T('Appliquer à partir d’ici'))}</button>`}</details>
+                <details class="an-sec"><summary>🔗 ${esc(T('Suivre, trembler, boucler'))}</summary>
+                    ${sel2('data-an-ex="parent"', [['', 'Aucun'], ...others.map(o => [o.key, o.label])], c.parent || '', 'Suit les mouvements de (parent)')}
+                    ${sel2('data-an-ex="follow"', [['', 'Aucun'], ...others.map(o => [o.key, o.label])], fo.key || '', 'Suit avec retard')}${fo.key ? rng('data-an-ex="followDelay"', 0, 3, .05, Number(fo.delay) || .3, 'Retard (s)', `${Number(fo.delay ?? .3).toFixed(2)} s`) : ''}
+                    ${rng('data-an-ex="wiggleAmp"', 0, .2, .005, Number(w.amp) || 0, 'Tremble : force', `${Math.round((Number(w.amp) || 0) * 100)} %`)}${Number(w.amp) > 0 ? rng('data-an-ex="wiggleFreq"', .2, 12, .1, Number(w.freq) || 2, 'Tremble : par seconde', `${Number(w.freq || 2).toFixed(1)}`) + rng('data-an-ex="wiggleRot"', 0, 45, 1, Number(w.rot) || 0, 'Tremble : rotation', `${Number(w.rot) || 0}°`) : ''}
+                    ${sel2('data-an-ex="loop"', [['', 'Non'], ['cycle', 'Recommence (cycle)'], ['pingpong', 'Aller-retour']], c.loop || '', 'Après la dernière image clé')}</details>
+                <details class="an-sec"><summary>✂ ${esc(T('Masque et révélation'))}</summary>
+                    ${sel2('data-an-ex="maskShape"', [['', 'Aucun'], ['rect', 'Rectangle'], ['ellipse', 'Ellipse'], ['diamond', 'Losange']], m.shape || '', 'Masque')}
+                    ${m.shape ? rng('data-an-ex="maskInset"', 0, .45, .01, Number(m.inset) || 0, 'Rentré', `${Math.round((Number(m.inset) || 0) * 100)} %`) + rng('data-an-ex="maskFeather"', 0, 5, .1, Number(m.feather) || 0, 'Bords adoucis', `${Number(m.feather) || 0} %`) + `<label class="ui-toggle an-f an-ftog"><input type="checkbox" data-an-ex="maskInvert" ${m.invert ? 'checked' : ''} ${dis}><i></i>${esc(T('Inverser (cacher l’intérieur)'))}</label>` : ''}
+                    ${sel2('data-an-ex="revealDir"', [['', 'Aucune'], ['left', 'De gauche à droite'], ['right', 'De droite à gauche'], ['down', 'De haut en bas'], ['up', 'De bas en haut'], ['circle', 'En cercle']], c.revealDir || '', 'Révélation (anime « Révélation » ◆)')}
+                    ${el.layer ? sel2('data-an-ex="matte"', [['', 'Aucun'], ...others.filter(o => o.layer).map(o => [o.key, o.label])], c.matte?.key || '', 'Masque de cache : se voit à travers') + (c.matte?.key ? sel2('data-an-ex="matteMode"', [['alpha', 'La forme (alpha)'], ['inverse', 'Hors de la forme (alpha inversé)'], ['luma', 'La clarté (luminance)']], c.matte.mode || 'alpha', 'Façon') : '') : ''}</details>
+                <details class="an-sec"><summary>✨ ${esc(T('Effets'))}</summary>
+                    ${rng('data-an-ex="glow"', 0, 1, .05, Number(c.glow) || 0, 'Lueur', `${Math.round((Number(c.glow) || 0) * 100)} %`)}${Number(c.glow) > 0 ? `<label class="an-f"><span>${esc(T('Couleur de la lueur'))}</span><input type="color" data-an-ex="glowColor" value="${esc(/^#[0-9a-f]{6}$/i.test(c.glowColor || '') ? c.glowColor : '#ffffff')}" ${dis}></label>` : ''}
+                    <label class="an-f"><span>${esc(T('Teinte'))}</span><input type="color" data-an-ex="tint" value="${esc(/^#[0-9a-f]{6}$/i.test(c.tint || '') ? c.tint : '#888888')}" ${dis}></label>${c.tint ? rng('data-an-ex="tintAmt"', 0, 1, .05, Number(c.tintAmt ?? .5), 'Force de la teinte', `${Math.round(Number(c.tintAmt ?? .5) * 100)} %`) : ''}
+                    ${sel2('data-an-ex="blend"', FX().BLENDS, c.blend || '', 'Mode de fusion')}
+                    <label class="ui-toggle an-f an-ftog"><input type="checkbox" data-an-ex="mblur" ${c.mblur ? 'checked' : ''} ${dis}><i></i>${esc(T('Flou de mouvement'))}</label></details></div>`;
+        }
+        /** les réglages propres d'un élément ajouté (texte, forme, film, calque d'ajustement) */
+        function layerPanelHtml(s, el) {
+            const L = (s.layers || []).find(x => x.id === el.layer); if (!L) return ''; const dis = ro ? 'disabled' : '';
+            const row = (k, label, ctl) => `<label class="an-f"><span>${esc(T(label))}</span>${ctl}</label>`;
+            const num = (k, min, max, st, v) => `<input type="number" data-an-lf="${k}" min="${min}" max="${max}" step="${st}" value="${esc(String(v))}" ${ro ? 'readonly' : ''}>`;
+            const sel2 = (k, opts, v) => `<select data-an-lf="${k}" ${dis}>${opts.map(([a, b]) => `<option value="${esc(String(a))}" ${String(v ?? '') === String(a) ? 'selected' : ''}>${esc(T(b))}</option>`).join('')}</select>`;
+            const tog = (k, label, v) => `<label class="ui-toggle an-f an-ftog"><input type="checkbox" data-an-lf="${k}" ${v ? 'checked' : ''} ${dis}><i></i>${esc(T(label))}</label>`;
+            const col = (k, v, d) => `<input type="color" data-an-lf="${k}" value="${esc(/^#[0-9a-f]{6}$/i.test(v || '') ? v : d)}" ${dis}>`;
+            const d = RN().durOf(s), out = [row('name', 'Nom', `<input type="text" data-an-lf="name" value="${esc(L.name || '')}" maxlength="60" ${ro ? 'readonly' : ''}>`), row('t', 'Apparaît à (s dans la scène)', num('t', 0, 3600, .1, Math.round((Number(L.t) || 0) * d * 10) / 10)), row('dur', 'Durée (s, vide : jusqu’à la fin)', num('dur', 0, 3600, .1, L.dur ?? ''))];
+            if (L.kind === 'text') out.push(`<label class="an-f an-f-wide"><span>${esc(T('Texte'))}</span><textarea data-an-lf="text" rows="2" maxlength="500" ${ro ? 'readonly' : ''}>${esc(L.text || '')}</textarea></label>`,
+                row('font', 'Police', `<select data-an-lf="font" ${dis}>${fontOpts(L.font || '', T('Comme le film'))}</select>`), row('size', 'Taille (part de la hauteur)', num('size', .01, .5, .005, L.size ?? .07)), row('color', 'Couleur', col('color', L.color, '#ffffff')),
+                row('align', 'Alignement', sel2('align', [['center', 'Centré'], ['left', 'À gauche'], ['right', 'À droite']], L.align || 'center')), tog('box', 'Cadre derrière le texte', L.box), row('stroke', 'Contour des lettres', col('stroke', L.stroke, '#000000')),
+                row('anim', 'Animateur de texte', sel2('anim', FX().TEXT_ANIMS, L.anim || 'none')), ...(L.anim && L.anim !== 'none' ? [row('animDur', 'Durée de l’animateur (s)', num('animDur', .1, 60, .1, L.animDur ?? 1.5))] : []));
+            if (L.kind === 'shape') out.push(row('shape', 'Forme', sel2('shape', [['rect', 'Rectangle'], ['ellipse', 'Ellipse'], ['star', 'Étoile'], ['line', 'Ligne']], L.shape || 'rect')), row('w', 'Largeur (part de l’image)', num('w', .005, 3, .01, L.w ?? .25)), row('h', 'Hauteur (part de l’image)', num('h', .005, 3, .01, L.h ?? .25)),
+                row('color', 'Couleur', col('color', L.color, '#ffd84a')), tog('fill', 'Remplie', L.fill !== false), row('stroke', 'Contour', col('stroke', L.stroke, '#000000')), row('strokeW', 'Épaisseur du trait (%)', num('strokeW', 0, 10, .1, L.strokeW ?? .8)),
+                row('repMode', 'Répétiteur', sel2('repMode', [['', 'Aucun'], ['line', 'En ligne'], ['circle', 'En cercle'], ['grid', 'En grille']], L.repeat?.mode || '')), ...(L.repeat?.mode ? [row('repN', 'Nombre de copies', num('repN', 1, 60, 1, L.repeat.n ?? 5)), row('repGap', 'Écart (part de la largeur)', num('repGap', 0, 1, .01, L.repeat.gap ?? .08)), ...(L.repeat.mode === 'circle' ? [row('repR', 'Rayon (part de l’image)', num('repR', .02, 1, .01, L.repeat.r ?? .25))] : [])] : []),
+                `<p class="muted an-el-hint">${esc(T('« Tracé (progressif) » ◆ dessine le contour peu à peu (de 0 à 100 %).'))}</p>`);
+            if (L.kind === 'film') out.push(`<p class="an-media">🎞 ${esc(L.title || '')} ${ro ? '' : `<button type="button" class="link-button" data-an="filmpick">${esc(T('Changer…'))}</button> <button type="button" class="link-button" data-an="filmedit">✎ ${esc(T('Modifier ce film'))}</button>`}</p>`,
+                row('size', 'Taille (part de l’image)', num('size', .05, 2, .05, L.size ?? .5)), row('in', 'Commence à (s dans ce film)', num('in', 0, 36000, .1, L.in ?? 0)), row('speed', 'Vitesse', num('speed', .1, 10, .05, L.speed ?? 1)), tog('loop', 'En boucle', L.loop), tog('border', 'Bord blanc', L.border !== false));
+            if (L.kind === 'adjust') out.push(`<p class="muted an-el-hint">${esc(T('Un calque d’ajustement change tout ce qui est dessous, pendant sa durée.'))}</p>`, ...FX().ADJ.map(([k, l, mn, mx, st]) => row('fx.' + k, l, `<span class="an-pv"><input type="range" data-an-lf="fx.${k}" min="${mn}" max="${mx}" step="${st}" value="${Number(L.fx?.[k]) || 0}" ${dis}><output>${Math.round((Number(L.fx?.[k]) || 0) * 100) / 100}</output></span>`)), row('fx.tint', 'Teinte', col('fx.tint', L.fx?.tint, '#c08040')), row('fx.tintAmt', 'Force de la teinte', num('fx.tintAmt', 0, 1, .05, L.fx?.tintAmt ?? 0)));
+            if (!ro) out.push(`<div class="an-row"><button type="button" class="button small secondary" data-an="layerup">↑ ${esc(T('Devant'))}</button><button type="button" class="button small secondary" data-an="layerdown">↓ ${esc(T('Derrière'))}</button><button type="button" class="button small secondary" data-an="layerdup">⧉ ${esc(T('Dupliquer'))}</button><button type="button" class="button small secondary" data-an="layerdel">🗑 ${esc(T('Supprimer'))}</button></div>`);
+            return `<div class="an-lyrbox">${out.join('')}</div>`;
+        }
+        /** ＋ un élément : texte, forme, calque d'ajustement, autre film du Studio (précomposition) */
+        function addLayerMenu(btn) {
+            const s = S(); if (!s || ro) return; const p0 = pOfScene() < .02 ? 0 : pNow();
+            const add = L => { s.layers = Array.isArray(s.layers) ? s.layers : []; L.id = uid(); L.t = p0; s.layers.push(L); elOpen = true; elSel = 'L:' + L.id; tab = 'scene'; changed({pane: true}); };
+            UI().menuAt?.(btn, [
+                {icon: '🅣', label: T('Texte'), run: async () => { const n = await A().askText({title: T('Nouveau texte'), message: T('Plusieurs lignes : tape « \\n » ou retourne-y ensuite dans ses réglages.'), value: T('Texte'), okLabel: T('Ajouter')}); if (!n?.trim()) return; add({kind: 'text', text: n.trim().replace(/\\n/g, '\n').slice(0, 500), x: .5, y: .5, size: .07, color: '#ffffff', box: true, anim: 'none'}); }},
+                {icon: '⬛', label: T('Forme : rectangle'), run: () => add({kind: 'shape', shape: 'rect', x: .5, y: .5, w: .3, h: .2, color: '#ffd84a'})},
+                {icon: '⚪', label: T('Forme : ellipse'), run: () => add({kind: 'shape', shape: 'ellipse', x: .5, y: .5, w: .2, h: .2 * 16 / 9, color: '#ffd84a'})},
+                {icon: '⭐', label: T('Forme : étoile'), run: () => add({kind: 'shape', shape: 'star', x: .5, y: .5, w: .18, h: .32, color: '#ffd84a'})},
+                {icon: '➖', label: T('Forme : ligne'), run: () => add({kind: 'shape', shape: 'line', x: .5, y: .5, w: .4, h: .02, color: '#ffd84a', strokeW: .8})},
+                '-', {icon: '🎛', label: T('Calque d’ajustement (effets sur ce qui est dessous)'), run: () => add({kind: 'adjust', fx: {sat: -1}})},
+                {icon: '🎞', label: T('Un autre film du Studio (modifiable)…'), run: async () => { const f = await pickFilm(); if (f) add({kind: 'film', projectId: f.id, title: f.name, x: .5, y: .5, size: .5, loop: true}); }},
+            ], {title: T('Ajouter un élément')});
+        }
+        async function pickFilm() {
+            let list = []; try { list = ((await A().api('anim_projects')).projects || []).filter(x => Number(x.id) !== Number(P.id)); } catch (e) { A().toast(e.message, 'error'); return null; }
+            if (!list.length) { A().toast(T('Aucun autre film enregistré dans le Studio d’animation.'), 'error'); return null; }
+            const d = await pickFrom(list.map(x => ({id: x.id, name: x.title, sub: [T('{n} scènes', {n: String(x.scenes)}), fmtT(x.seconds)].join(' · ')})), {title: T('Choisir un film'), help: T('Il devient un élément de cette scène : tu peux le déplacer, l’animer ◆ et le rouvrir pour le modifier.'), search: T('Chercher un film…')});
+            return d ? {id: Number(d.id), name: d.name} : null;
+        }
+        /** ✎ le chemin de mouvement de l'élément choisi sur l'aperçu : la ligne qu'il suit, une poignée par image clé (glisser : la déplacer) */
+        function paintPath() {
+            const svg = $('[data-an-path]'), s = S(); if (!svg) return;
+            const key = elOpen && elSel && s && !noKf(elSel) && (keysOf(s, elSel, 'x').length || keysOf(s, elSel, 'y').length) ? elSel : '';
+            const b = key ? elBoxes().find(x => x.key === key) : null; if (!b) { svg.hidden = true; svg.innerHTML = ''; return; }
+            const r = cv.getBoundingClientRect(), v = view.getBoundingClientRect(), k = r.width / cv.width, ox = r.left - v.left, oy = r.top - v.top, d = durS();
+            const now = FX().effAt(s, key, pOfScene(), d), cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+            const at = q => { const c = FX().effAt(s, key, q, d); return [ox + (cx + ((Number(c.dx) || 0) - (Number(now.dx) || 0)) * cv.width) * k, oy + (cy + ((Number(c.dy) || 0) - (Number(now.dy) || 0)) * cv.height) * k]; };
+            const pts = Array.from({length: 61}, (_, i) => at(i / 60)), ts = [...new Set([...keysOf(s, key, 'x'), ...keysOf(s, key, 'y')].map(q => Math.round(q.t * 1000) / 1000))];
+            svg.setAttribute('width', v.width); svg.setAttribute('height', v.height); svg.setAttribute('viewBox', `0 0 ${v.width} ${v.height}`);
+            svg.innerHTML = `<polyline points="${pts.map(q => q.map(z => Math.round(z * 10) / 10).join(',')).join(' ')}" fill="none" stroke="#ffd84a" stroke-width="2" stroke-dasharray="5 4"/>${pts.filter((_, i) => i % 6 === 0).map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="2" fill="#ffd84a"/>`).join('')}${ts.map(q => { const [x, y] = at(q); return `<rect x="${x - 6}" y="${y - 6}" width="12" height="12" transform="rotate(45 ${x} ${y})" fill="#ffd84a" stroke="#111" stroke-width="2" data-an-pathk="${q}" style="cursor:grab;pointer-events:auto"><title>${esc(T('Image clé à {t} : glisser pour la déplacer', {t: fmtT(q * d)}))}</title></rect>`; }).join('')}`;
+            svg.hidden = false;
+        }
+        svgDrag: {
+            const svg = $('[data-an-path]');
+            svg.addEventListener('pointerdown', e => {
+                const h = e.target.closest('[data-an-pathk]'), s = S(); if (!h || ro || !s) return; e.preventDefault(); e.stopPropagation();
+                const q = Number(h.dataset.anPathk), key = elSel, r = cv.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY, d = durS(), c0 = FX().effAt(s, key, q, d), dx0 = Number(c0.dx) || 0, dy0 = Number(c0.dy) || 0; let moved = false;
+                const mv = ev => { moved = true; setKey(s, key, 'x', q, dx0 + (ev.clientX - x0) / r.width); setKey(s, key, 'y', q, dy0 + (ev.clientY - y0) / r.height); draw(); };
+                const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (moved) changed({pane: true, list: false}); };
+                window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+            });
+        }
+        /** ⏩ vitesse, à l'envers, effets de toute la scène */
+        function sceneFxHtml(s) {
+            const fxx = s.fx || {}, dis = ro ? 'disabled' : '', on = s.speed && Number(s.speed) !== 1 || s.reverse || FX().adjActive(fxx);
+            return `<details class="an-sec"${on ? ' open' : ''}><summary>⏩ ${esc(T('Vitesse et effets de la scène'))}</summary>
+                <label class="an-f"><span>${esc(T('Vitesse (la scène dure moins ou plus)'))}</span><select data-an-f="speed" ${dis}>${[[.25, '× 0,25'], [.5, '× 0,5'], [.75, '× 0,75'], [1, '× 1'], [1.5, '× 1,5'], [2, '× 2'], [3, '× 3'], [4, '× 4']].map(([k, l]) => `<option value="${k}" ${Number(s.speed || 1) === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+                <label class="ui-toggle an-f an-ftog"><input type="checkbox" data-an-f="reverse" ${s.reverse ? 'checked' : ''} ${dis}><i></i>${esc(T('À l’envers (le temps recule)'))}</label>
+                ${FX().ADJ.map(([k, l, mn, mx, st]) => `<label class="an-f"><span>${esc(T(l))}</span><span class="an-pv"><input type="range" data-an-sfx="${k}" min="${mn}" max="${mx}" step="${st}" value="${Number(fxx[k]) || 0}" ${dis}><output>${Math.round((Number(fxx[k]) || 0) * 100) / 100}</output></span></label>`).join('')}
+                <label class="an-f"><span>${esc(T('Teinte de toute la scène'))}</span><input type="color" data-an-sfx="tint" value="${esc(/^#[0-9a-f]{6}$/i.test(fxx.tint || '') ? fxx.tint : '#c08040')}" ${dis}></label>
+                <label class="an-f"><span>${esc(T('Force de la teinte'))}</span><span class="an-pv"><input type="range" data-an-sfx="tintAmt" min="0" max="1" step=".05" value="${Number(fxx.tintAmt) || 0}" ${dis}><output>${Math.round((Number(fxx.tintAmt) || 0) * 100)} %</output></span></label></details>`;
+        }
         /* ── glisser sur la ligne de temps ── */
         function dragOn(track, el, onMove, onEnd) {
             const r = track.getBoundingClientRect(); let moved = false;
@@ -701,6 +895,132 @@
             ], {title: pc.media?.title || T('Image')});
         }
 
+        /* ── 🔊 ◆ ＋ les gestes des pistes son, des images clés et des éléments ajoutés ── */
+        $('[data-an-tl]').addEventListener('pointerdown', e => {
+            if (ro || e.button) return; const s = S();
+            const clip = e.target.closest('[data-an-clip]'); if (clip) { e.preventDefault(); e.stopPropagation(); clipDrag(e, clip); return; }
+            const lyr = e.target.closest('[data-an-lyr]');
+            if (lyr && s) { e.preventDefault(); e.stopPropagation(); const L = (s.layers || []).find(x => x.id === lyr.dataset.anLyr); if (!L) return; const trim = !!e.target.closest('[data-an-trim]'), r = lyr.parentElement.getBoundingClientRect(), x0 = e.clientX, d = RN().durOf(s), t0 = Number(L.t) || 0, w0 = Number(L.dur) > 0 ? Number(L.dur) / d : 1 - t0; let moved = false, dd = 0;
+                const mv = ev => { if (!moved && Math.abs(ev.clientX - x0) < 3) return; moved = true; dd = (ev.clientX - x0) / r.width; if (trim) lyr.style.width = clamp(w0 + dd, .01, 1 - t0) * 100 + '%'; else lyr.style.left = clamp(t0 + dd, 0, .99) * 100 + '%'; };
+                const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (!moved) { openEls('L:' + L.id); return; } if (trim) L.dur = Math.round(clamp(w0 + dd, .01, 1 - t0) * d * 10) / 10; else L.t = Math.round(clamp(t0 + dd, 0, .99) * 1000) / 1000; changed({pane: true}); };
+                window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); return; }
+            const kd = e.target.closest('[data-an-kd], [data-an-kp]');
+            if (kd && s) { e.preventDefault(); e.stopPropagation();
+                let key, tt, prop = '', idx = -1; if (kd.dataset.anKd) { const i = kd.dataset.anKd.lastIndexOf('|'); key = kd.dataset.anKd.slice(0, i); tt = Number(kd.dataset.anKd.slice(i + 1)); } else { const q = kd.dataset.anKp.split('|'); idx = Number(q.pop()); prop = q.pop(); key = q.join('|'); tt = keysOf(s, key, prop)[idx]?.t ?? 0; }
+                const props = prop ? [prop] : Object.keys(s.kf?.[key] || {}), moving = props.flatMap(pr => keysOf(s, key, pr).filter(k => Math.abs(k.t - tt) < .0006));
+                const r = kd.parentElement.getBoundingClientRect(), x0 = e.clientX; let moved = false, np = tt;
+                const mv = ev => { if (!moved && Math.abs(ev.clientX - x0) < 3) return; moved = true; np = clamp(tt + (ev.clientX - x0) / r.width, 0, 1); kd.style.left = np * 100 + '%'; };
+                const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up);
+                    if (!moved) { elSel = key; return kfMenu(kd, key, tt, prop, idx); }
+                    moving.forEach(k => { k.t = Math.round(np * 1000) / 1000; }); props.forEach(pr => s.kf[key][pr].sort((a, b) => a.t - b.t)); changed({pane: true}); };
+                window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); return; }
+        }, true);
+        $('[data-an-tl]').addEventListener('dblclick', e => {
+            if (ro) return; const s = S(), kd = e.target.closest('[data-an-kd], [data-an-kp]'); if (!kd || !s) return; e.stopPropagation();
+            if (kd.dataset.anKd) { const i = kd.dataset.anKd.lastIndexOf('|'), key = kd.dataset.anKd.slice(0, i), tt = Number(kd.dataset.anKd.slice(i + 1)); Object.keys(s.kf?.[key] || {}).forEach(pr => { s.kf[key][pr] = s.kf[key][pr].filter(k => Math.abs(k.t - tt) >= .0006); }); cleanKf(s, key); }
+            else { const q = kd.dataset.anKp.split('|'), idx = Number(q.pop()), pr = q.pop(), key = q.join('|'); s.kf?.[key]?.[pr]?.splice(idx, 1); cleanKf(s, key); }
+            changed({pane: true});
+        }, true);
+        dlg.addEventListener('dblclick', e => { const c = e.target.closest('[data-an-clip]'); if (c && !ro) { aSel = c.dataset.anClip; tab = 'son'; paintPane(); } });
+        /** le panneau : les gestes (clic) */
+        async function aeClick(e) {
+            const s = S(), b = e.target.closest('[data-an]'), d = b?.dataset.an;
+            const tm = e.target.closest('[data-an-tmute], [data-an-tsolo]');
+            if (tm && !ro) { const id = tm.dataset.anTmute || tm.dataset.anTsolo, tr = ownTracks().find(x => x.id === id); if (!tr) return true; const k = tm.dataset.anTmute ? 'mute' : 'solo'; tr[k] = !tr[k]; if (!tr[k]) delete tr[k]; changed({pane: tab === 'son'}); return true; }
+            const trec = e.target.closest('[data-an-trec]'); if (trec && !ro) { recordVoice(trec.dataset.anTrec); return true; }
+            const timp = e.target.closest('[data-an-timp]'); if (timp && !ro) { UI().menuAt?.(timp, [{icon: '🗂', label: T('Un son des médias'), run: () => importSound(timp.dataset.anTimp)}, {icon: '⤒', label: T('Un son de l’ordinateur'), run: () => importSound(timp.dataset.anTimp, true)}], {title: T('Importer un son')}); return true; }
+            const tdel = e.target.closest('[data-an-tdel]'); if (tdel && !ro) { const L = ownTracks(), i = L.findIndex(x => x.id === tdel.dataset.anTdel); if (i < 0 || L.length < 2) return true; const old = JSON.parse(JSON.stringify({tracks: D().tracks, voices: D().voices, music: D().music})); const tr = L.splice(i, 1)[0]; D().voices = (D().voices || []).filter(v => FX().trackOfClip({...D(), tracks: [...L, tr]}, v).id !== tr.id); if (D().music && !L.some(x => x.kind === 'music') && tr.kind === 'music') D().music = null; changed({pane: true}); A().undoToast?.(T('Piste supprimée.'), {undo: () => { Object.assign(D(), old); changed({pane: true}); }}); return true; }
+            const envdel = e.target.closest('[data-an-envdel]'); if (envdel && !ro) { const v = clipById(aSel); if (v?.env) { v.env.splice(Number(envdel.dataset.anEnvdel), 1); changed({pane: true}); } return true; }
+            const kfel = e.target.closest('[data-an-kfel]'); if (kfel) { openEls(kfel.dataset.anKfel); paintTimeline(); return true; }
+            const kfk = e.target.closest('[data-an-kfk]'); if (kfk && !ro && s) { const key = elSel, pr = kfk.dataset.anKfk, L = keysOf(s, key, pr), i = L.findIndex(k => Math.abs(k.t - pOfScene()) <= .004);
+                if (i >= 0) { L.splice(i, 1); cleanKf(s, key); } else setKey(s, key, pr, pNow(), curVal(s, key, pr)); changed({pane: true}); return true; }
+            const kfgo = e.target.closest('[data-an-kfgo]'); if (kfgo && s) { const ts = timesOf(s, elSel), p0 = pOfScene(), nx = Number(kfgo.dataset.anKfgo) > 0 ? ts.find(x => x > p0 + .004) : [...ts].reverse().find(x => x < p0 - .004); if (nx !== undefined) { t = sceneStart(sel) + nx * durS() + 1e-4; stopPlay(); paintPane(); paintPlayhead(); draw(); } return true; }
+            if (!d) return false;
+            const layer = () => (s?.layers || []).find(x => 'L:' + x.id === elSel);
+            switch (d) {
+                case 'trackadd': trackMenu(b); return true;
+                case 'sndmedia': importSound(tracks().find(x => x.id === (planClip(aSel)?.track.id))?.id || 'voice'); return true;
+                case 'sndpc': importSound(tracks().find(x => x.id === (planClip(aSel)?.track.id))?.id || 'voice', true); return true;
+                case 'envadd': { const c = planClip(aSel); if (!c || t < c.at || t > c.at + c.len) { A().toast(T('Mets la tête de lecture sur le son choisi.'), 'error'); return true; } let v = clipById(aSel); if (aSel === 'bg') v = D().music; const val = Number($('[data-an-envv]')?.value ?? 1), tt = Math.round((t - c.at) * 100) / 100; v.env = (v.env || []).filter(k => Math.abs(k.t - tt) > .05); v.env.push({t: tt, v: val}); v.env.sort((a, b) => a.t - b.t); changed({pane: true}); return true; }
+                case 'clipcut': cutClip(aSel); return true;
+                case 'clipdup': { let v = clipById(aSel); if (!v) return true; if (aSel === 'bg') v = bgToClips(); const c = planClip(v.id), n = {...JSON.parse(JSON.stringify(v)), id: uid(), at: Math.round(Math.min(total() - .1, c.at + c.len) * 100) / 100}; D().voices.push(n); aSel = n.id; changed({pane: true}); return true; }
+                case 'clipdel': removeClip(aSel); return true;
+                case 'kfhelp': A().toast(T('◆ Choisis un élément (✎ ou clic sur l’aperçu), mets la tête de lecture, change une valeur avec son ◆ : une image clé se pose. Va plus loin, change encore : l’élément glisse de l’une à l’autre.')); return true;
+                case 'kfall': { const key = b.dataset.anK, el = kfTargets(s).find(x => x.key === key); if (!el) return true; ['x', 'y', 'scale', 'rot', 'op'].forEach(pr => setKey(s, key, pr, pNow(), curVal(s, key, pr))); elSel = key; elOpen = true; changed({pane: true}); return true; }
+                case 'kfcopy': kfCopy(s, elSel); return true;
+                case 'kfpaste': kfPaste(s, elSel); return true;
+                case 'kfclear': { const old = JSON.parse(JSON.stringify(s.kf?.[elSel] || {})), key = elSel; if (s.kf) delete s.kf[key]; cleanKf(s, key); changed({pane: true}); A().undoToast?.(T('Images clés enlevées.'), {undo: () => { s.kf = s.kf || {}; s.kf[key] = old; changed({pane: true}); }}); return true; }
+                case 'preset': { const name = $('[data-an-preset]')?.value, dd = Number($('[data-an-presetd]')?.value || 1); if (!name) { A().toast(T('Choisis un préréglage.'), 'error'); return true; } FX().applyPreset(s, elSel, name, pOfScene(), dd / durS()); changed({pane: true}); return true; }
+                case 'layeradd': addLayerMenu(b); return true;
+                case 'layerup': case 'layerdown': { const L = s.layers || [], i = L.findIndex(x => 'L:' + x.id === elSel), j = i + (d === 'layerup' ? 1 : -1); if (i < 0 || j < 0 || j >= L.length) return true; [L[i], L[j]] = [L[j], L[i]]; changed({pane: true}); return true; }
+                case 'layerdup': { const L = layer(); if (!L) return true; const n = {...JSON.parse(JSON.stringify(L)), id: uid(), name: L.name ? T('{n} (copie)', {n: L.name}) : ''}; if (n.kind !== 'adjust') { n.x = clamp((Number(L.x ?? .5)) + .04, -1, 2); n.y = clamp((Number(L.y ?? .5)) + .04, -1, 2); } s.layers.splice(s.layers.indexOf(L) + 1, 0, n); const k0 = 'L:' + L.id, k1 = 'L:' + n.id; if (s.kf?.[k0]) s.kf[k1] = JSON.parse(JSON.stringify(s.kf[k0])); if (s.els?.[k0]) s.els[k1] = JSON.parse(JSON.stringify(s.els[k0])); elSel = k1; changed({pane: true}); return true; }
+                case 'layerdel': { const L = layer(); if (!L) return true; const i = s.layers.indexOf(L), k = 'L:' + L.id, kf0 = s.kf?.[k], els0 = s.els?.[k]; s.layers.splice(i, 1); if (s.kf) delete s.kf[k]; if (s.els) delete s.els[k]; cleanKf(s, k); elSel = ''; changed({pane: true}); A().undoToast?.(T('Élément supprimé.'), {undo: () => { s.layers.splice(i, 0, L); if (kf0) { s.kf = s.kf || {}; s.kf[k] = kf0; } if (els0) { s.els = s.els || {}; s.els[k] = els0; } elSel = k; changed({pane: true}); }}); return true; }
+                case 'filmpick': { const L = layer(), f = await pickFilm(); if (L && f) { L.projectId = f.id; L.title = f.name; RN().clearCache(false); changed({pane: true}); } return true; }
+                case 'filmedit': { const L = layer(); if (!L?.projectId) return true; await save(); open({id: L.projectId, onClose: () => { RN().clearCache(false); draw(); }}); return true; }
+                case 'backmontage': sendToMontage(); return true;
+            }
+            return false;
+        }
+        /** le panneau : les valeurs (input : en direct ; change : dans l'historique) */
+        function aeInput(e, commit) {
+            const s = S(), x = e.target;
+            const kv = x.closest('[data-an-kv]'); if (kv && s && !ro) { const pr = kv.dataset.anKv; propInput(s, elSel, pr, PL(pr).type === 'color' ? kv.value : Number(kv.value)); const o = kv.parentElement.querySelector(`[data-an-kvo="${pr}"]`); if (o) o.textContent = fmtProp(pr, PL(pr).type === 'color' ? kv.value : Number(kv.value)); if (commit) changed({pane: true}); else { draw(); } return true; }
+            const ex = x.closest('[data-an-ex]'); if (ex && s && !ro) {
+                const k = ex.dataset.anEx, key = elSel, c = {...(s.els?.[key] || {})}, v = ex.type === 'checkbox' ? ex.checked : ex.value, n = Number(v), o = ex.parentElement.querySelector('output');
+                if (o && ex.type === 'range') o.textContent = ['wiggleAmp', 'glow', 'tintAmt', 'maskInset'].includes(k) ? `${Math.round(n * 100)} %` : String(Math.round(n * 100) / 100);
+                if (!commit && ex.type !== 'range') return true;
+                const put = (prop, val, dflt) => setStatic(s, key, prop, val, dflt);
+                if (k === 'parent' || k === 'loop' || k === 'revealDir' || k === 'blend' || k === 'glowColor' || k === 'tint') put(k, v || '', '');
+                else if (k === 'glow' || k === 'tintAmt') put(k, n, k === 'tintAmt' ? -1 : 0);
+                else if (k === 'mblur') put(k, !!v, false);
+                else if (k === 'follow') put('follow', v ? {key: v, delay: Number(c.follow?.delay ?? .3)} : '', '');
+                else if (k === 'followDelay') put('follow', {...(c.follow || {}), delay: n}, '');
+                else if (k.startsWith('wiggle')) { const w = {...(c.wiggle || {})}; w[k === 'wiggleAmp' ? 'amp' : k === 'wiggleFreq' ? 'freq' : 'rot'] = n; put('wiggle', Number(w.amp) > 0 ? w : '', ''); }
+                else if (k.startsWith('mask')) { const m = {...(c.mask || {})}; if (k === 'maskShape') { if (!v) { put('mask', '', ''); } else { m.shape = v; put('mask', m, ''); } } else { m[k === 'maskInset' ? 'inset' : k === 'maskFeather' ? 'feather' : 'invert'] = k === 'maskInvert' ? !!v : n; put('mask', m, ''); } }
+                else if (k === 'matte') put('matte', v ? {key: v, mode: c.matte?.mode || 'alpha'} : '', '');
+                else if (k === 'matteMode') put('matte', {...(c.matte || {}), mode: v}, '');
+                if (k === 'revealDir' && v && !keysOf(s, key, 'reveal').length) { setKey(s, key, 'reveal', pNow(), 0); setKey(s, key, 'reveal', clamp(pNow() + 1 / durS(), 0, 1), 1); }
+                if (commit) changed({pane: true, list: false}); else draw(); return true;
+            }
+            const lf = x.closest('[data-an-lf]'); if (lf && s && !ro) {
+                const L = (s.layers || []).find(q => 'L:' + q.id === elSel); if (!L) return true; const k = lf.dataset.anLf, v = lf.type === 'checkbox' ? lf.checked : lf.value, n = Number(v), d = RN().durOf(s);
+                if (lf.type === 'range') { const o = lf.parentElement.querySelector('output'); if (o) o.textContent = String(Math.round(n * 100) / 100); }
+                if (k === 't') L.t = clamp(n / d, 0, .99); else if (k === 'dur') { if (v === '' || !(n > 0)) delete L.dur; else L.dur = n; }
+                else if (k.startsWith('fx.')) { L.fx = {...(L.fx || {})}; L.fx[k.slice(3)] = k === 'fx.tint' ? v : n; }
+                else if (k.startsWith('rep')) { if (k === 'repMode') { if (v) L.repeat = {n: 5, gap: .08, ...(L.repeat || {}), mode: v}; else delete L.repeat; } else { L.repeat = {...(L.repeat || {})}; L.repeat[{repN: 'n', repGap: 'gap', repR: 'r'}[k]] = n; } }
+                else if (['size', 'w', 'h', 'animDur', 'in', 'speed', 'strokeW'].includes(k)) L[k] = n;
+                else if (['box', 'fill', 'loop', 'border'].includes(k)) L[k] = !!v;
+                else L[k] = typeof v === 'string' ? v.slice(0, 500) : v;
+                if (commit) changed({pane: !['text', 'name'].includes(k) || k === 'name', list: false}); else draw(); return true;
+            }
+            const sfx = x.closest('[data-an-sfx]'); if (sfx && s && !ro) { const k = sfx.dataset.anSfx, o = sfx.parentElement.querySelector('output'); s.fx = {...(s.fx || {})}; s.fx[k] = k === 'tint' ? sfx.value : Number(sfx.value); if (o) o.textContent = k === 'tintAmt' ? `${Math.round(Number(sfx.value) * 100)} %` : String(Math.round(Number(sfx.value) * 100) / 100); if (!FX().adjActive(s.fx) && !s.fx.tint) delete s.fx; if (commit) changed({list: false}); else draw(); return true; }
+            const tf = x.closest('[data-an-tf]'); if (tf && !ro) { if (!commit && tf.type !== 'range') return true; const [id, k] = tf.dataset.anTf.split('|'), tr = ownTracks().find(q => q.id === id); if (!tr) return true; if (k === 'name') tr.name = tf.value.trim().slice(0, 40) || tr.name; else if (k === 'vol') { tr.vol = Number(tf.value); const o = tf.parentElement.querySelector('output'); if (o) o.textContent = `${Math.round(tr.vol * 100)} %`; } else if (k === 'duck') { tr.duck = tf.checked; if (D().music && tr.kind === 'music') D().music.duck = tf.checked; } if (commit) changed({pane: false}); return true; }
+            const cf = x.closest('[data-an-cf]'); if (cf && !ro) {
+                if (!commit && cf.type !== 'range') return true; let v = clipById(aSel); if (!v) return true; const k = cf.dataset.anCf;
+                if (aSel === 'bg' && ['track', 'at', 'in', 'len', 'loop'].includes(k) && k !== 'in') { if (k !== 'loop') { v = bgToClips(); } }
+                const val = cf.type === 'checkbox' ? cf.checked : k === 'track' ? cf.value : Number(cf.value);
+                if (k === 'vol') { const o = cf.parentElement.querySelector('output'); if (o) o.textContent = `${Math.round(val * 100)} %`; }
+                v[ck(v.id ? v.id : aSel, k)] = k === 'track' || typeof val === 'boolean' ? val : Math.max(0, val); if (k === 'len' && !(v.len > 0)) v.len = .1;
+                if (commit) changed({pane: k === 'track' || k === 'loop'}); return true;
+            }
+            const ke = x.closest('[data-an-kfease]'); if (ke && commit && s && !ro && ke.value) { Object.values(s.kf?.[elSel] || {}).forEach(L => L.forEach(k => { k.e = ke.value; delete k.b; })); changed({pane: true}); return true; }
+            return false;
+        }
+        dlg.addEventListener('input', e => { aeInput(e, false); });
+        /** 🎬 refait le film et le renvoie au Montage vidéo (le morceau garde le lien vers ce film : « ✎ Modifier l'animation ») */
+        async function sendToMontage({q = Number(D().quality) || 1080, fps = Number(D().fps) || 30, fmt = 'mp4', onProgress = null, signal = null, keepOpen = false} = {}) {
+            if (!toMontage && !ext.openAvEditor) return;
+            await save(); const [W, H] = RN().sizeOf(D().format, q);
+            let bar = null; if (!onProgress) { bar = document.createElement('div'); bar.className = 'an-recbar an-mkbar'; bar.innerHTML = `⏳ <span>${esc(T('Le film est refait pour le montage…'))}</span>`; $('.an-stage').prepend(bar); onProgress = (k, m) => { const sp = bar.querySelector('span'); if (sp) sp.textContent = `${T('Le film est refait pour le montage…')} ${Math.round(k * 100)} %`; }; }
+            try {
+                const out = await EX().makeVideo(D(), {format: fmt === 'webm' ? 'webm' : 'mp4', W, H, fps, onProgress, signal});
+                const it = await window.LCNDA_MEDIA_PICKER.importMediaFile(new File([out.blob], `${P.title}.${out.ext}`, {type: out.blob.type}), ['video']);
+                const media = {...it, id: Number(it.id), media_type: 'video', anim: {id: P.id, title: P.title}};
+                openSnap = snap(); if (!keepOpen) await close(true);
+                if (toMontage) await toMontage(media, {animId: P.id, title: P.title}); else ext.openAvEditor(media);
+                return media;
+            } finally { bar?.remove(); }
+        }
         /* ── la caméra à la souris, sur l'aperçu ── */
         const view = $('[data-an-view]');
         view.addEventListener('pointerdown', e => {
@@ -729,6 +1049,7 @@
 
         /* ── les boutons ── */
         dlg.addEventListener('click', async e => {
+            if (await aeClick(e)) return;
             const b = e.target.closest('[data-an]'), d = b?.dataset.an;
             const sc = e.target.closest('[data-an-sc]'), mvb = e.target.closest('[data-an-mv]'), scm = e.target.closest('[data-an-scm]'), tb = e.target.closest('[data-an-tab]'), fm = e.target.closest('[data-an-fmtv]');
             if (mvb) { const [i, dir] = mvb.dataset.anMv.split('|').map(Number), j = i + dir; if (j < 0 || j >= D().scenes.length) return; const L = D().scenes; [L[i], L[j]] = [L[j], L[i]]; sel = j; changed(); return; }
@@ -774,7 +1095,7 @@
                 case 'picadd': { const m = await pickImage(); if (!m) return; s.pics.push({media: m, t: pOfScene(), dur: 3, pos: 'tr', size: .28}); changed(); return; }
                 case 'mus': { const m = await pickAudio(); if (!m) return; D().music = {media: m, vol: .7, fadeIn: 2, fadeOut: 3, loop: true, duck: true, duckLevel: .3, start: 0, ...(D().music || {}), media: m}; changed({pane: true}); return; }
                 case 'musdel': { const old = D().music; D().music = null; changed({pane: true}); A().undoToast?.(T('Musique retirée.'), {undo: () => { D().music = old; changed({pane: true}); }}); return; }
-                case 'voicepick': { const m = await pickAudio(); if (!m) return; D().voices.push({media: m, at: Math.round(t * 10) / 10, vol: 1, len: 5}); changed({pane: true}); return; }
+                case 'voicepick': { const m = await pickAudio(); if (!m) return; await placeSound(m, 'voice'); return; }
                 case 'rec': return recordVoice();
                 case 'defaults': return defaultsDialog();
             }
@@ -793,6 +1114,7 @@
         }
         dlg.addEventListener('input', e => { const ep = e.target.closest('[data-an-ep]'); if (ep && ep.type !== 'checkbox' && ep.tagName !== 'SELECT') elInput(ep, false); });
         dlg.addEventListener('change', e => {
+            if (aeInput(e, true)) return;
             const ep = e.target.closest('[data-an-ep]'); if (ep) { elInput(ep, true); return; }
             const f = e.target.closest('[data-an-f]'), col = e.target.closest('[data-an-color]'), vv = e.target.closest('[data-an-vvol]');
             if (vv) { D().voices[Number(vv.dataset.anVvol)].vol = clamp(Number(vv.value) || 0, 0, 2); changed({pane: false}); return; }
@@ -817,7 +1139,11 @@
         });
         dlg.addEventListener('cancel', e => { e.preventDefault(); close(); });
         const ro2 = new ResizeObserver(() => { sizePreview(); }); ro2.observe(view);
-        async function close() { stopPlay(); if (dirty) await save(); ro2.disconnect(); dlg.close(); dlg.remove(); onClose?.(); }
+        async function close(skipRemake = false) {
+            // ✎ ouvert depuis un morceau du Montage vidéo : au retour, le film changé est refait et remplace le morceau
+            if (!skipRemake && remake && toMontage && !ro && snap() !== openSnap) { try { await sendToMontage(); } catch (e) { openSnap = snap(); A().toast(T('Pas réussi : {e}', {e: e.message}), 'error'); } return; }
+            stopPlay(); if (dirty) await save(); ro2.disconnect(); dlg.close(); dlg.remove(); onClose?.();
+        }
         function moreMenu(btn) {
             UI().menuAt?.(btn, [
                 {icon: '💾', label: T('Enregistrer maintenant'), run: save},
@@ -828,19 +1154,30 @@
             ], {title: P.title});
         }
         /* ── 🎙 enregistrer sa voix en regardant le film ── */
-        async function recordVoice() {
-            if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return A().toast(T('Cet ordinateur ne sait pas enregistrer le son.'), 'error');
-            let stream; try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); } catch (_) { return A().toast(T('Le micro n’est pas autorisé.'), 'error'); }
-            const at = t, rec = new MediaRecorder(stream), chunks = []; rec.ondataavailable = ev => { if (ev.data?.size) chunks.push(ev.data); };
-            const stopped = new Promise(r => { rec.onstop = r; });
-            const bar = document.createElement('div'); bar.className = 'an-recbar'; bar.innerHTML = `<span class="an-recdot"></span>${esc(T('Enregistrement… parle en regardant le film.'))} <button type="button" class="button small">■ ${esc(T('Arrêter'))}</button>`; $('.an-stage').prepend(bar);
-            rec.start(); play(at);
+        async function recordVoice(trackId = '') {
+            const tr = tracks().find(x => x.id === trackId) || tracks().find(x => x.kind === 'voice') || tracks()[0];
+            const at = t, E = AE(); let take = null, stream = null, rec = null; const chunks = [];
+            if (E?.recordMic) { try { take = await E.recordMic({name: 'voix'}); } catch (err) { return A().toast(T('Le micro n’est pas autorisé.'), 'error'); } }
+            else {
+                if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return A().toast(T('Cet ordinateur ne sait pas enregistrer le son.'), 'error');
+                try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); } catch (_) { return A().toast(T('Le micro n’est pas autorisé.'), 'error'); }
+                rec = new MediaRecorder(stream); rec.ondataavailable = ev => { if (ev.data?.size) chunks.push(ev.data); }; rec.start();
+            }
+            const bar = document.createElement('div'); bar.className = 'an-recbar'; bar.innerHTML = `<span class="an-recdot"></span>${esc(T('Enregistrement… parle en regardant le film.'))} <small>${esc(T('Piste : {n}', {n: T(tr.name)}))}</small> <button type="button" class="button small">■ ${esc(T('Arrêter'))}</button>`; $('.an-stage').prepend(bar);
+            play(at);
             await new Promise(r => { bar.querySelector('button').addEventListener('click', r, {once: true}); const iv = setInterval(() => { if (!playing) { clearInterval(iv); r(); } }, 300); });
-            rec.stop(); stopPlay(); stream.getTracks().forEach(x => x.stop()); await stopped; bar.remove();
-            const blob = new Blob(chunks, {type: rec.mimeType || 'audio/webm'}), len = Math.max(.5, t - at);
+            stopPlay(); const len = Math.max(.5, t - at);
+            let file;
             try {
-                const P2 = window.LCNDA_MEDIA_PICKER; const file = new File([blob], `${T('Voix')} ${P.title} ${new Date().toISOString().slice(0, 16).replace('T', ' ')}.${/ogg/.test(blob.type) ? 'ogg' : /mp4/.test(blob.type) ? 'm4a' : 'webm'}`, {type: blob.type});
-                const it = await P2.importMediaFile(file, ['audio']); D().voices.push({media: {id: Number(it.id), filename: it.filename, title: it.title}, at: Math.round(at * 10) / 10, vol: 1, len: Math.round(len * 10) / 10}); tab = 'film'; changed({pane: true}); A().toast(T('Voix enregistrée (elle est aussi dans les Médias).'));
+                if (take) file = (await take.stop()).file;
+                else { const stopped = new Promise(r => { rec.onstop = r; }); rec.stop(); stream.getTracks().forEach(x => x.stop()); await stopped; const blob = new Blob(chunks, {type: rec.mimeType || 'audio/webm'}); file = new File([blob], 'voix.webm', {type: blob.type}); }
+            } catch (err) { bar.remove(); return A().toast(err.message, 'error'); }
+            bar.remove();
+            try {
+                const P2 = window.LCNDA_MEDIA_PICKER, ext0 = (file.name.match(/\.(\w+)$/) || [, 'webm'])[1], f2 = new File([file], `${T('Voix')} ${P.title} ${new Date().toISOString().slice(0, 16).replace('T', ' ')}.${ext0}`, {type: file.type});
+                const it = await P2.importMediaFile(f2, ['audio']); if (D().tracks || tr.id !== 'voice') ownTracks();
+                const v = {id: uid(), track: tr.id, media: {id: Number(it.id), filename: it.filename, title: it.title}, at: Math.round(at * 10) / 10, in: 0, vol: 1, len: Math.round(len * 10) / 10, fadeIn: 0, fadeOut: .1};
+                D().voices = D().voices || []; D().voices.push(v); aSel = v.id; tab = 'son'; changed({pane: true}); A().toast(T('Voix enregistrée (elle est aussi dans les Médias).'));
             } catch (err) { A().toast(err.message, 'error'); }
         }
         /* ── ⚙️ les réglages par défaut ── */
@@ -858,10 +1195,10 @@
             const fastTxt = fmt => (fmt === 'gif' || fmt === 'png' ? '' : (fmt === 'mp4' ? cap.avc : cap.vp9 || cap.vp8) && cap.webcodecs ? T('⚡ Rapide : image par image, plus vite que le temps réel.') : T('⏱ En temps réel : cet ordinateur fabrique la vidéo pendant qu’elle se joue ({s}).', {s: fmtT(total())}));
             const dg = document.createElement('dialog'); dg.className = 'modal an-exp';
             dg.innerHTML = `<form method="dialog"><div class="modal-head"><div><span class="eyebrow">🎞 ${esc(P.title)}</span><h2>⤓ ${esc(T('Exporter le film'))}</h2></div><button type="button" class="icon-button" data-x aria-label="${esc(T('Fermer'))}">×</button></div>
-                <div class="an-exp-body"><p class="an-row"><span class="segmented" data-fmt>${[['mp4', 'Vidéo MP4'], ['webm', 'WebM'], ['gif', 'GIF'], ['png', 'Images (une par seconde)']].map(([k, l]) => `<button type="button" data-v="${k}" class="${k === d.exportFormat ? 'is-active' : ''}">${esc(T(l))}</button>`).join('')}</span></p>
-                <p class="an-row"><label>${esc(T('Qualité'))} <select data-q>${[[720, '720p'], [1080, '1080p'], [2160, '4K']].map(([k, l]) => `<option value="${k}" ${Number(D().quality || 1080) === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-                <label>${esc(T('Images par seconde'))} <select data-fps>${[24, 30, 60].map(k => `<option value="${k}" ${Number(D().fps || 30) === k ? 'selected' : ''}>${k}</option>`).join('')}</select></label></p>
-                <p class="an-row"><label class="ui-toggle"><input type="checkbox" data-srt ${d.srt ? 'checked' : ''}><i></i>${esc(T('Sous-titres à part (.srt)'))}</label><label class="ui-toggle"><input type="checkbox" data-media ${d.toMedia ? 'checked' : ''}><i></i>${esc(T('Ranger aussi dans les médias'))}</label></p>
+                <div class="an-exp-body"><div class="segmented an-expfmt" data-fmt role="radiogroup" aria-label="${esc(T('Format'))}">${[['mp4', 'Vidéo MP4'], ['webm', 'WebM'], ['gif', 'GIF'], ['png', 'Images (une par seconde)']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${k === d.exportFormat}" data-v="${k}" class="${k === d.exportFormat ? 'is-active' : ''}">${esc(T(l))}</button>`).join('')}</div>
+                <div class="an-exp-grid"><label class="an-exp-f"><span>${esc(T('Qualité'))}</span><select data-q>${[[720, '720p'], [1080, '1080p'], [2160, '4K']].map(([k, l]) => `<option value="${k}" ${Number(D().quality || 1080) === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+                <label class="an-exp-f"><span>${esc(T('Images par seconde'))}</span><select data-fps>${[24, 30, 60].map(k => `<option value="${k}" ${Number(D().fps || 30) === k ? 'selected' : ''}>${k}</option>`).join('')}</select></label></div>
+                <div class="an-exp-togs"><label class="ui-toggle"><input type="checkbox" data-srt ${d.srt ? 'checked' : ''}><i></i>${esc(T('Sous-titres à part (.srt)'))}</label><label class="ui-toggle"><input type="checkbox" data-media ${d.toMedia ? 'checked' : ''}><i></i>${esc(T('Ranger aussi dans les médias'))}</label></div>
                 <p class="muted" data-how></p><div class="h-progress" data-bar hidden><span></span></div><p class="muted" data-st></p></div>
                 <div class="modal-actions"><button type="button" class="button secondary" data-stop hidden>■ ${esc(T('Arrêter'))}</button>${(toMontage || ext.openAvEditor) && !ro ? `<button type="button" class="button ${toMontage ? '' : 'secondary'}" data-montage title="${esc(T('La vidéo est rangée dans les médias puis ouverte dans le Montage vidéo : tu y ajoutes tes photos, tes vidéos, des titres, et tu coupes.'))}">🎬 ${esc(toMontage ? T('Ajouter au montage') : T('Continuer dans le Montage vidéo'))}</button>` : ''}<button type="button" class="button" data-go>⤓ ${esc(T('Fabriquer'))}</button></div></form>`;
             document.body.appendChild(dg); dg.showModal();
@@ -870,20 +1207,17 @@
             how();
             const done = () => { ctrl?.abort(); dg.close(); dg.remove(); };
             dg.querySelector('[data-x]').addEventListener('click', done); dg.addEventListener('cancel', e => { e.preventDefault(); done(); });
-            dg.querySelector('[data-fmt]').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; fmt = b.dataset.v; dg.querySelectorAll('[data-fmt] [data-v]').forEach(x => x.classList.toggle('is-active', x === b)); how(); });
+            dg.querySelector('[data-fmt]').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; fmt = b.dataset.v; dg.querySelectorAll('[data-fmt] [data-v]').forEach(x => { x.classList.toggle('is-active', x === b); x.setAttribute('aria-checked', String(x === b)); }); how(); });
             dg.querySelector('[data-stop]').addEventListener('click', () => ctrl?.abort());
             /* 🎬 la suite dans le Montage vidéo : le film fabriqué (MP4, sinon WebM) devient une vidéo des médias, ouverte dans le montage */
             dg.querySelector('[data-montage]')?.addEventListener('click', async () => {
-                const q = Number(dg.querySelector('[data-q]').value), fps = Number(dg.querySelector('[data-fps]').value), [W, H] = RN().sizeOf(D().format, q), bar = dg.querySelector('[data-bar]'), st = dg.querySelector('[data-st]');
+                const q = Number(dg.querySelector('[data-q]').value), fps = Number(dg.querySelector('[data-fps]').value), bar = dg.querySelector('[data-bar]'), st = dg.querySelector('[data-st]');
                 bar.hidden = false; dg.querySelectorAll('[data-go], [data-montage]').forEach(b => { b.disabled = true; }); dg.querySelector('[data-stop]').hidden = false; ctrl = new AbortController();
                 try {
-                    const vf = fmt === 'webm' ? 'webm' : 'mp4', out = await EX().makeVideo(D(), {format: vf, W, H, fps, onProgress: (k, m) => { bar.firstElementChild.style.width = Math.round(k * 100) + '%'; st.textContent = m || ''; }, signal: ctrl.signal});
-                    st.textContent = T('Rangement dans les médias…');
-                    const it = await window.LCNDA_MEDIA_PICKER.importMediaFile(new File([out.blob], `${P.title}.${out.ext}`, {type: out.blob.type}), ['video']);
-                    ctrl = null; done(); await close();
-                    const media = {...it, id: Number(it.id), media_type: 'video'};
-                    if (toMontage) await toMontage(media); else ext.openAvEditor(media);
-                } catch (e) { st.textContent = e.name === 'AbortError' ? T('Arrêté.') : T('Pas réussi : {e}', {e: e.message}); dg.querySelectorAll('[data-go], [data-montage]').forEach(b => { b.disabled = false; }); dg.querySelector('[data-stop]').hidden = true; ctrl = null; }
+                    const c0 = ctrl; ctrl = null; done(); ctrl = c0; // la fenêtre d'export se ferme pendant la fabrication (le Studio montre l'avancement)
+                    await sendToMontage({q, fps, fmt: fmt === 'webm' ? 'webm' : 'mp4', signal: c0.signal});
+                } catch (e) { A().toast(e.name === 'AbortError' ? T('Arrêté.') : T('Pas réussi : {e}', {e: e.message}), 'error'); }
+                ctrl = null;
             });
             dg.querySelector('[data-go]').addEventListener('click', async () => {
                 const q = Number(dg.querySelector('[data-q]').value), fps = Number(dg.querySelector('[data-fps]').value), srtOn = dg.querySelector('[data-srt]').checked, toMedia = dg.querySelector('[data-media]').checked;
@@ -911,7 +1245,8 @@
         if (ro) status(null); else status(P.id && !P.dirtyFromSend ? 'saved' : 'dirty');
         if ((!P.id || P.dirtyFromSend) && !ro) { dirty = true; save(); }
         paintAll();
-        ext.__anim = {P, draw, get t() { return t; }, set t(v) { t = v; }, save, changed, sel: () => sel, boxes: () => elBoxes()}; // pour les essais
+        openSnap = snap();
+        ext.__anim = {P, draw, get t() { return t; }, set t(v) { t = v; }, save, changed, sel: () => sel, boxes: () => elBoxes(), close, openEls, mix: () => EX().mixAudio(D(), total()), get aSel() { return aSel; }, set aSel(v) { aSel = v; }, paintPane, paintTimeline, tab: v => { tab = v; paintPane(); }}; // pour les essais
     }
 
     /* ═════ dans Listes → 🛠️ Outils de modification ═════ */

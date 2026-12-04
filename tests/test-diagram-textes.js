@@ -136,7 +136,8 @@ echo "ok";`], {cwd: appRoot, encoding: 'utf8', env: envFor(dir)});
         if (SHOT) { fs.mkdirSync(SHOT, {recursive: true}); await p.screenshot({path: path.join(SHOT, 'diagramme-textes-avant-1440.png')}); }
         await t('navigateur : la section 🔤 liste la légende, les groupes, la note, la source ; la liste des polices est la liste commune', async () => {
             assert.deepEqual(await p.$$eval('[data-dgtx-el]', l => l.map(x => x.dataset.dgtxEl)), ['leg', 'grp', 'note', 'src']);
-            const n = await p.$$eval('[data-dgtx-el="note"] [data-p="font"] option', o => o.map(x => x.value));
+            const n = await p.$$eval('[data-dgtx-el="note"] [data-p="font"] option:not([data-lcf-act])', o => o.map(x => x.value));
+            assert.equal(await p.$$eval('[data-dgtx-el="note"] [data-p="font"] option[data-lcf-act]', o => o.length), 2, '« Autre police… » et « Polices de mon ordinateur… »');
             assert.deepEqual(n, await p.evaluate(() => window.LCNDA_FONTS.LIST.map(x => x[0])), 'les polices de la liste commune');
             assert.equal(n.length, await p.evaluate(() => window.LCNDA_EXT.tresorDesign.FONTS.length), 'autant que 🎨 Design de ce trésor');
             assert.match(await p.$eval('[data-dgtx-el="note"] [data-p="text"]', e => e.placeholder), /Un carré par zone/, 'le texte de départ en indication');
