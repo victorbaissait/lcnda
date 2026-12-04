@@ -365,6 +365,7 @@
         'genealogie-enquete-photo', // 🔎 Enquête photo : l’IA (éteinte au départ), marge de l’ombre, vue, questions guidées (heritage-enquete-photo.js)
         'genealogie-enquete-perso','genealogie-enquete-modeles', // 🧩 page d’une enquête à la carte : réglage par défaut des nouvelles enquêtes, mes modèles (heritage-enquete-perso.js)
         'genealogie-autour-lieu', // 🗺 Tout autour d’un lieu : rayon, quoi, vue, réglages (app-autour-lieu.js)
+        'genealogie-liseuse', // 📖 la Liseuse d’un recueil : fond, police, filtres, transcription, page retenue ; 🖼 « Voir la ligne de l’image » (heritage-liseuse.js)
         'genealogie-carte-libre', // 🖌 Carte à dessiner : mes styles, sections ouvertes (heritage-carte-libre.js) ; .envoi : derniers choix de « 📤 Envoyer vers… » ; .planche : réglages de la planche (heritage-carte-libre-export.js, -planche.js)
         'genealogie-lot-n', // 🏛 Archives et mémoire : sujets affichés (app-lot-n-archives.js)
         'genealogie-lot-n2', // 📊 Chiffres d’époque et mots des actes : sujets affichés (app-lot-n2-chiffres.js)
@@ -1681,7 +1682,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     const TOAST_MS=6000;
     const TOAST_PREFS='genealogie-messages';
     const TOAST_KINDS=[['info','Information','#111111','#ffffff','Réglages enregistrés.'],['success','Réussite','#14532d','#ffffff','✓ Fiche enregistrée.'],['error','Interdit ou erreur','#7f1020','#ffffff','⛔ Impossible : cette fiche est verrouillée.'],['undo','Suppression (avec « Annuler »)','#111111','#ffffff','🗑 Réglage « test » supprimé']];
-    const TOAST_DURATIONS=[[3000,'3 secondes'],[4000,'4 secondes'],[6000,'6 secondes (de départ)'],[8000,'8 secondes'],[10000,'10 secondes'],[15000,'15 secondes'],[20000,'20 secondes'],[30000,'30 secondes']];
+    const TOAST_DURATIONS=[[3000,'3 secondes'],[4000,'4 secondes'],[6000,'6 secondes (de départ)'],[8000,'8 secondes'],[10000,'10 secondes'],[15000,'15 secondes'],[20000,'20 secondes'],[30000,'30 secondes'],[45000,'45 secondes'],[60000,'1 minute'],[90000,'1 minute 30']];
     const TOAST_CORNERS=[['tl','En haut à gauche'],['tr','En haut à droite'],['bl','En bas à gauche'],['br','En bas à droite']];
     function toast(message, type = '', opts = {}) {
         if(typeof opts!=='object'||!opts)opts={};
