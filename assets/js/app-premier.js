@@ -2,7 +2,7 @@
  * 🧭 Premier lancement (maquette validée docs/design/premier-lancement.html, serveur : lib/premier.php).
  *
  *  - Écran d'installation d'une base vide (P1) : sous « Créer et ouvrir la base », le lien discret
- *    « Je veux faire autre chose ▾ » déplie 10 grandes cartes d'usages (une seule à la fois, ↑ ↓ ← → Entrée, Échap
+ *    « Je veux faire autre chose ▾ » déplie 11 grandes cartes d'usages (une seule à la fois, ↑ ↓ ← → Entrée, Échap
  *    ou « ▴ Replier » = « 🌳 Ma généalogie ») ; la carte de droite devient le premier formulaire de l'usage
  *    (« 🐾 Créer le premier animal » P2, sinon « Commencer avec une base vide »). « Importer un fichier » reste là
  *    (fenêtre K13). En bas : « Commencer avec une base vide » et « 🧪 Essayer avec une base d'exemple ».
@@ -11,6 +11,10 @@
  *    Aucune donnée n'est supprimée.
  *  - Réglages → Apparence → « 🧭 Usage de l'app » (P5) : interrupteurs K16 gardés tout de suite (K2), plusieurs usages
  *    se combinent, le dernier allumé ne s'éteint pas, « Premier écran à l'ouverture », « 🧭 Revoir le premier lancement ».
+ *  - 📊 « Diagrammes, infographies et cartes » : 📈 Mes diagrammes, 📊 Données, et trois onglets à soi (🖌 Carte à dessiner, ✒️ Dessin
+ *    vectoriel, 🧩 Tableaux) ; les onglets de la généalogie seule (Personnes, Chronologie, Recherche, Enquêtes, Comparaison) cachés
+ *    quand aucun autre usage n'en a besoin ; premier écran « Créer un diagramme » (#diagrammes/creer). Sa base d'exemple a aussi
+ *    plusieurs diagrammes (lib/exemple.php, exemple_diagrams).
  *  - 🧪 Base d'exemple : une généalogie à part (Mes généalogies), bandeau discret « 🧪 Base d'exemple » avec
  *    « Repartir d'une base vide » ou « Revenir à ma généalogie ». Jamais en mode simple ni en mode consultation.
  */
@@ -38,13 +42,18 @@
         {k: 'entreprise', ic: '🏭', t: 'L’histoire d’une entreprise ou d’une association', short: 'Entreprise ou association', pp: 'Ses lieux, ses dirigeants, ses salariés ou ses membres.', change: '+ 🏭 L’entreprise, Personnes = « Membres ». Premier écran : « Créer l’entreprise ».', row: '🏭 L’entreprise, 👥 Membres.', show: ['personnes'], tabs: [{id: 'ct_usentrep', icon: '🏭', name: 'L’entreprise', target: 'list:employers'}], rename: '👥 Membres', start: {tab: 'ct_usentrep', label: '🏭 L’entreprise'}},
         {k: 'souvenirs', ic: '✨', t: 'Transmettre des souvenirs', short: 'Transmettre des souvenirs', pp: 'Des lettres à ouvrir plus tard, des recettes, des chansons, des souvenirs à laisser.', change: '+ ✨ Trésors de famille. Premier écran : « 💌 Écrire une lettre aux descendants ».', row: '✨ Trésors de famille.', show: ['personnes', 'tresors'], start: {module: 'tresors', label: '✨ Trésors de famille'}},
         {k: 'successoral', ic: '⚖️', t: 'Généalogiste successoral', short: 'Généalogiste successoral', pp: 'Retrouver les héritiers d’une personne décédée, pour un notaire.', change: '+ ⚖️ Successions (Dossiers · Héritiers à contacter · Courriers). Premier écran : « Ouvrir un dossier ».', row: '⚖️ Successions : dossiers, héritiers à contacter, courriers.', show: ['personnes', 'documents', 'successoral'], start: {module: 'successoral', label: '⚖️ Successions'}}, // ⚖️ heritage-successoral.js
+        // 📊 des diagrammes, des infographies et des cartes, même sans généalogie : les onglets de généalogie seuls (noGen) sont cachés
+        {k: 'diagrammes', ic: '📊', t: 'Diagrammes, infographies et cartes', short: 'Diagrammes et cartes', pp: 'Des graphiques, des infographies et des cartes à dessiner, même sans faire de généalogie.', change: '+ 📈 Mes diagrammes, 📊 Données, 🖌 Carte à dessiner, ✒️ Dessin vectoriel, 🧩 Tableaux ; les onglets de la généalogie cachés. Premier écran : « Créer un diagramme ».', row: '📈 Mes diagrammes, 📊 Données, cartes, dessin, tableaux.', show: ['diagrammes', 'donnees'], noGen: true, example: 'diagrammes',
+            tabs: [{id: 'ct_uscarte', icon: '🖌', name: 'Carte à dessiner', target: 'tool:cartelibre'}, {id: 'ct_usdessin', icon: '✒️', name: 'Dessin vectoriel', target: 'tool:dessin'}, {id: 'ct_ustableaux', icon: '🧩', name: 'Tableaux', target: 'tool:tableaux'}],
+            start: {module: 'diagrammes', route: 'creer', label: 'Créer un diagramme'}}, // 📈 app-diagrammes-onglet.js (#diagrammes/creer)
     ];
     const byKey = k => USAGES.find(u => u.k === k);
-    const MANAGED = ['personnes', 'animaux', 'suivi', 'documents', 'catalogue', 'tresors', 'successoral'];
-    const FLAGGED = ['animaux', 'suivi', 'documents', 'catalogue', 'tresors', 'successoral']; // cachés au départ tant que leur repère « genealogie-menu-<onglet> » n'est pas posé
+    const MANAGED = ['personnes', 'animaux', 'suivi', 'documents', 'catalogue', 'tresors', 'successoral', 'diagrammes', 'donnees', 'chronologie', 'recherche', 'enquetes', 'comparaison'];
+    const FLAGGED = ['animaux', 'suivi', 'documents', 'catalogue', 'tresors', 'successoral', 'diagrammes', 'donnees']; // cachés au départ tant que leur repère « genealogie-menu-<onglet> » n'est pas posé
+    const GEN_ONLY = ['chronologie', 'recherche', 'enquetes', 'comparaison']; // des onglets de généalogie seulement : cachés quand AUCUN usage allumé n'en a besoin (📊 Diagrammes et cartes seul)
     const SPECIES = [['chien', 'Chien'], ['chat', 'Chat'], ['cheval', 'Cheval, poney, âne'], ['lapin', 'Lapin'], ['rongeur', 'Rongeur'], ['oiseau', 'Oiseau'], ['poisson', 'Poisson'], ['reptile', 'Reptile, tortue'], ['ferme', 'Animal de la ferme'], ['autre', 'Autre']];
     const cleanSet = set => { const s = USAGES.map(u => u.k).filter(k => (set || []).includes(k)); return s.length ? s : ['genealogie']; };
-    const shows = (set, tab) => set.some(k => (byKey(k)?.show || []).includes(tab));
+    const shows = (set, tab) => (GEN_ONLY.includes(tab) ? set.some(k => !byKey(k)?.noGen) : set.some(k => (byKey(k)?.show || []).includes(tab)));
     const hasTab = (set, id) => set.some(k => (byKey(k)?.tabs || []).some(t => t.id === id));
     const RETIRED_TABS = ['ct_usvivants', 'ct_uscourriers']; // anciens raccourcis de l'usage « ⚖️ Généalogiste successoral » (vers Listes) : enlevés quand on applique ou retire un usage
     const jparse = (s, d) => { try { const v = JSON.parse(s); return v ?? d; } catch (_) { return d; } };
