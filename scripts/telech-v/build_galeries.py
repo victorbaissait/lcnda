@@ -396,7 +396,7 @@ def q_house_sorts(vernacular=False):
     et les points, par paquets de 100 (les points : jusqu'à 50 s pour un paquet de 200 en décembre 2026)"""
     if vernacular:   # « architecture vernaculaire » (P149) : seulement les habitations (pas les croix de chemin)
         core = ('SELECT ?x ?img WHERE { ?x wdt:P149 wd:Q930314 ; wdt:P279 [] ; wdt:P18 ?img . '
-                'FILTER EXISTS { VALUES ?h { ' + HOUSE_KINDS + ' } ?x wdt:P279+ ?h } } LIMIT 500')
+                'BIND(EXISTS { VALUES ?h { ' + HOUSE_KINDS + ' } ?x wdt:P279+ ?h } AS ?b) FILTER(?b) } LIMIT 500')
     else:
         core = ('SELECT ?x ?img WHERE { hint:Query hint:optimizer "None" . VALUES ?root { ' + ' '.join('wd:' + q for q in HOUSE_ROOTS + HOUSE_TYPES)
                 + ' } ?x wdt:P279* ?root . ?x wdt:P18 ?img . } LIMIT 3000')
