@@ -1341,7 +1341,7 @@
     // 🔤 la fenêtre commune de app-fonts.js (LCNDA_FONTS.open : toute la liste en familles, favorites, récentes, mes polices,
     // polices de l'ordinateur, « Autre police… ») ; rend un NOM de police, comme avant. L'ancienne fenêtre ci-dessous : si app-fonts.js manque.
     UI.openFontPicker = (o = {}) => (window.LCNDA_FONTS?.open
-        ? window.LCNDA_FONTS.open({value: o.value || '', format: 'name', sample: o.sample ?? 'Louise Borie', title: o.title || 'Choisir une police', top: o.top || []}).then(r => (r && r.name) || null)
+        ? window.LCNDA_FONTS.open({value: o.value || '', format: 'name', sample: o.sample || '', title: o.title || 'Choisir une police', top: o.top || []}).then(r => (r && r.name) || null)
         : oldFontPicker(o));
     const oldFontPicker = ({value = '', sample = 'Louise Borie', title = 'Choisir une police', top = []} = {}) => new Promise(resolve => {
         const dlg = h('dialog', 'modal small-modal ui-fontpick');

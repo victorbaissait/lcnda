@@ -141,6 +141,7 @@
     const count = () => all().length;
 
     /** les <option> d'un menu de polices, en familles (chaque nom écrit dans sa police). Une valeur gardée reste choisie. */
+    const SAMPLE = 'Jeanne VALOMBRE — 1850';
     const ACT_OTHER = '__lcf:autre', ACT_PC = '__lcf:ordinateur';
     function options(value, {first = 'Celle de l’app', extra = [], format = 'key', extraTop = false, actions = true} = {}) {
         value = String(value ?? '');
@@ -213,12 +214,13 @@
             const firstRow = first === null || first === undefined ? null : ['', String(first), '', ''];
             let chosen = rowOf(value, fmt) || null; if (chosen === LIST[0] && !firstRow) chosen = null;
             let comp = compCache || [], answer = null;
-            const smp = String(sample || '').slice(0, 40);
+            // l'aperçu : un nom fictif de nos familles (l'ancien « Louise Borie » des appels d'avant est remplacé ici seulement)
+            const smp = (/^\s*(Louise Borie\b.*)?$/.test(String(sample || '')) ? SAMPLE : String(sample)).slice(0, 40);
             const rowHtml = (r, tag) => {
                 const id = idOf(r), on = chosen && idOf(chosen) === id, fav = favorites().includes(id), name = r[0] ? (r[0].startsWith('local:') ? r[1] : nameOfRow(r)) : '';
                 const lab = r === firstRow ? i18n(r[1]) : r[0].startsWith('local:') ? r[1] : rowLabel(r), miss = name && !exists(name);
-                return `<div class="ui-font lcf-row${on ? ' on' : ''}" role="option" aria-selected="${!!on}" data-lcf-id="${esc(id)}" data-f="${esc(name)}"><span class="lcf-name" style="${r[2] ? `font-family:${esc(r[2])}` : ''}">${esc(lab)}${smp ? ` <i>— ${esc(smp)}</i>` : ''}</span>`
-                    + (miss ? `<small class="lcf-miss" title="${esc(i18n('pas sur cet ordinateur'))}">${esc(i18n('pas sur cet ordinateur'))}</small>` : '') + (tag ? `<small>${esc(tag)}</small>` : '')
+                return `<div class="ui-font lcf-row${on ? ' on' : ''}" role="option" aria-selected="${!!on}" data-lcf-id="${esc(id)}" data-f="${esc(name)}"><span class="lcf-name" style="${r[2] ? `font-family:${esc(r[2])}` : ''}">${esc(lab)}${smp ? ` <i>· ${esc(smp)}</i>` : ''}</span>`
+                    + (miss ? `<small class="lcf-miss" title="${esc(i18n('pas sur cet ordinateur'))}"><b aria-hidden="true">⚠ </b><em class="lcf-miss-t">${esc(i18n('pas sur cet ordinateur'))}</em></small>` : '') + (tag ? `<small>${esc(tag)}</small>` : '')
                     + (r === firstRow ? '' : `<button type="button" class="lcf-star${fav ? ' on' : ''}" data-lcf-star="${esc(id)}" aria-pressed="${fav}" title="${esc(i18n(fav ? 'Retirer des favorites' : 'Mettre en favorite'))}" aria-label="${esc(i18n(fav ? 'Retirer des favorites' : 'Mettre en favorite'))}">${fav ? '★' : '☆'}</button>`) + '</div>';
             };
             const byId = new Map();
@@ -357,7 +359,6 @@
         pickInto(sel, fmt, act === ACT_PC ? 'pc' : 'other');
     }
     if (root.addEventListener) { root.addEventListener('input', onAct, true); root.addEventListener('change', onAct, true); root.addEventListener('focusin', e => { const t = e.target; if (t?.tagName === 'SELECT' && !isAct(t.value)) t._lcfPrev = t.value; }, true); }
-    const scan = n => { if (!n?.querySelectorAll) return; if (n.matches?.('select')) { if (n.querySelector('option[data-lcf]') || n.dataset.lcfFormat) enhance(n); return; } n.querySelectorAll('select').forEach(s => { if (!s.dataset.lcfDone && (s.dataset.lcfFormat || s.querySelector('option[data-lcf]'))) enhance(s); }); };
 
     // les @font-face des polices embarquées, dans la page (comme access.css, qui n'est chargé que si l'Accessibilité sert)
     if (root.document?.head && !root.document.getElementById('lcnda-fonts-css')) {
@@ -366,11 +367,13 @@
         root.document.head.appendChild(st);
     }
     // chaque menu fait par options() reçoit tout seul son bouton « Aa… » (aussi dans les outils qui refont leur panneau)
+    // une seule recherche par lot de changements (pas une par nœud ajouté : un dessin de 45 000 formes ne doit pas ralentir)
     if (root.document?.documentElement && typeof MutationObserver === 'function') {
-        let q0 = new Set(), t0 = 0;
-        new MutationObserver(ms => { ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && !n.classList?.contains('lcf-wrap')) q0.add(n); })); if (q0.size && !t0) t0 = setTimeout(() => { t0 = 0; const l = [...q0]; q0 = new Set(); l.forEach(n => { if (n.isConnected) scan(n); }); }, 0); })
+        let t0 = 0;
+        const scanAll = () => { t0 = 0; root.document.querySelectorAll('select:not([data-lcf-done])').forEach(s => { if (s.dataset.lcfFormat || s.querySelector('option[data-lcf]')) enhance(s); }); };
+        new MutationObserver(ms => { if (t0) return; if (ms.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && n.namespaceURI === 'http://www.w3.org/1999/xhtml' && !n.classList.contains('lcf-wrap') && (n.tagName === 'SELECT' || n.firstElementChild)))) t0 = setTimeout(scanAll, 0); })
             .observe(root.document.documentElement, {childList: true, subtree: true});
-        const first = () => scan(root.document.body); if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', first); else first();
+        if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', scanAll); else scanAll();
     }
     const famsIn = s => Object.keys(EMBED).filter(f => String(s || '').includes(f));
     const loaded = new Map();

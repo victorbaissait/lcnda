@@ -6841,7 +6841,7 @@ ${backupSectionHtml()}
             detectFontsBtn.addEventListener('click',async()=>{
                 const select=$('#font-family-select');if(!select)return;
                 const owner0=[readDesignSettings?.().ownerFirst,readDesignSettings?.().ownerLast].filter(Boolean).join(' ');
-                const r=await window.LCNDA_FONTS.open({value:select.value,format:'key',sample:owner0||'Louise Borie'});
+                const r=await window.LCNDA_FONTS.open({value:select.value,format:'key',sample:owner0||''});
                 if(!r||!r.value)return;
                 if(![...select.options].some(o=>o.value===r.value)){const option=document.createElement('option');option.value=r.value;option.textContent=r.label;select.appendChild(option);}
                 select.value=r.value;select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}));

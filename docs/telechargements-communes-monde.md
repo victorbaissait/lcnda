@@ -9,7 +9,7 @@ la France, la Belgique, la Suisse et le Luxembourg (ceux-là sont déjà dans l'
   Carte libre), `assets/js/heritage-diagram-cartes.js` (niveau « Communes (villes) » du pays choisi),
   `assets/js/heritage-diagram-cartes-plus3.js` (« Mes grilles » : les communes installées dans la liste des fonds),
   `assets/js/heritage-diagrams.js` (réglage de type `html`), `assets/js/app-grands-packs.js` (nom « 🏘 Communes · pays »).
-- Côté serveur : `lib/grands_packs.php`, `lib/grands_packs_route.php` (lot `w` → version `telech-w-communes`, packs
+- Côté serveur : `lib/grands_packs.php`, `lib/grands_packs_route.php`, `lib/offline_world_communes.php` (fond hors ligne) (lot `w` → version `telech-w-communes`, packs
   `tw-communes_<cc>`). Rien de nouveau dans `api.php` : le téléchargement passe par le système des grands packs.
 - Index des pays (petit, livré) : `assets/data/geo/communes-monde.json` (nom, nombre de communes, taille, licence).
   Il n'est lu **qu'à la demande** (quand on choisit un pays ou ouvre une source qui en a besoin), jamais au démarrage.
@@ -35,6 +35,28 @@ la France, la Belgique, la Suisse et le Luxembourg (ceux-là sont déjà dans l'
 - « Mes grilles » : les communes installées comme fond.
 - Raccord des événements : d'abord par les **coordonnées** (le point tombe dans la commune), puis par le **code** officiel
   quand il existe, puis par le **nom** (dans le pays choisi).
+
+## 🗺 Carte hors ligne (et toutes les cartes qui en prennent les tuiles)
+
+- Le fond « Hors ligne » est dessiné par le serveur (`lib/offline_map.php`). Les communes des pays installés y sont
+  ajoutées par `lib/offline_world_communes.php`, **à partir du zoom 9** (comme les limites des communes de France), avec
+  leur nom à partir du zoom 11. Toutes les cartes qui prennent ces tuiles en profitent : la Carte, les petites cartes des
+  fiches (`heritage-mini-carte.js`), la Carte de la vie, Mes cartes, les fonds des diagrammes, etc.
+- Pour rester rapide, chaque pack est découpé une fois (à la première tuile) en petits fichiers par case de 1° ou de 8°
+  (`SHARED_DATA_DIR/cache/offline-world-communes/`). Une tuile ne lit que les cases qu'elle touche (quelques ms).
+  Le découpage d'un pack de 0,9 Mo (Brésil) prend environ 0,6 s.
+- L'adresse des tuiles porte `&w=<pays installés>` à partir du zoom 9 : après une installation, le navigateur ne garde
+  pas l'ancienne tuile.
+- Sur la Carte (fond « Hors ligne »), une petite boîte en haut à gauche montre :
+  - la **source ↗ et la licence** de chaque pack visible ;
+  - quand on regarde un pays non installé (zoom ≥ 5), la proposition « ⤓ Contours des communes de <pays> (≈ X Mo) » ;
+    ✕ la fait disparaître pour ce pays ;
+  - « 👪 Installer les pays de ma famille… » : la liste des pays où il y a des événements. Le pays est trouvé par les
+    coordonnées du lieu (Natural Earth, livré), sinon par le pays écrit. **Rien n'est coché d'avance**, rien ne
+    s'installe sans accord.
+- Le pays sous le centre de la carte et les pays de la famille sont calculés **sur l'ordinateur**
+  (`gp_owc_where`, `gp_owc_family`) : rien ne part sur Internet.
+- En mode consultation, ni proposition ni bouton d'installation.
 
 ## Sources et licences (lues)
 

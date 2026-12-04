@@ -110,6 +110,9 @@ const finish = () => { console.log(`${failed ? '✗' : '✓'} polices partout : 
             assert.equal(await page.$eval('dialog.lcf-dlg .lcf-row.on', e => e.dataset.lcfId), 'palatino', 'la police en cours, marquée');
             await page.fill('dialog.lcf-dlg [data-lcf-q]', 'basker'); await page.waitForTimeout(200);
             await shot(page, 'fenetre-recherche-1400');
+            const cut = await page.$$eval('dialog.lcf-dlg .lcf-row small, dialog.lcf-dlg .lcf-row .lcf-miss-t', l => l.filter(e => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
+            assert.deepEqual(cut, [], 'aucune mention coupée (« pas sur cet ordinateur », « TAPÉE »)');
+            assert.match(await page.$eval('dialog.lcf-dlg .lcf-row .lcf-name i', e => e.textContent), /Jeanne VALOMBRE — 1850/, 'l’aperçu : un nom de nos familles');
             await page.keyboard.press('Enter'); await page.waitForSelector('dialog.lcf-dlg', { state: 'detached' });
             assert.equal(await page.inputValue('#font-family-select'), 'baskerville');
             await until(page, () => /Baskerville/.test(getComputedStyle(document.documentElement).getPropertyValue('--font-family')), null, 'appliquée à l’app');
@@ -205,11 +208,13 @@ const finish = () => { console.log(`${failed ? '✗' : '✓'} polices partout : 
             const q = await ctx.newPage(); watch(q); await q.setViewportSize({ width: 390, height: 844 });
             await q.goto(base); await q.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_FONTS?.open, null, { timeout: 30000 });
             for (const theme of ['light', 'dark']) {
-                await q.evaluate(th => { document.documentElement.dataset.theme = th; window.LCNDA_FONTS.open({ value: 'georgia', sample: 'Louise Borie' }); }, theme);
+                await q.evaluate(th => { document.documentElement.dataset.theme = th; window.LCNDA_FONTS.open({ value: 'georgia' }); }, theme);
                 await q.waitForSelector('dialog.lcf-dlg[open] .lcf-row');
                 const o = await q.evaluate(() => { const W = document.documentElement.clientWidth, out = []; document.querySelectorAll('dialog.lcf-dlg, dialog.lcf-dlg *').forEach(e => { const b = e.getBoundingClientRect(); if (b.width && (b.right > W + 1 || b.left < -1) && !e.closest('.lcf-list')) out.push(e.className || e.tagName); });
                     const bg = getComputedStyle(document.querySelector('dialog.lcf-dlg .lcf-list')).backgroundColor; return { out: out.slice(0, 5), scroll: document.documentElement.scrollWidth - W, bg }; });
                 assert.deepEqual(o.out, [], theme + ' : rien ne dépasse'); assert.ok(o.scroll <= 0);
+                assert.deepEqual(await q.$$eval('dialog.lcf-dlg .lcf-row > small:not(.lcf-miss)', l => l.filter(e => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent)), [], theme + ' : mentions entières');
+                assert.ok(await q.$eval('dialog.lcf-dlg .lcf-miss', e => e.title === 'pas sur cet ordinateur' && /⚠/.test(e.textContent)), '⚠ avec infobulle');
                 if (theme === 'dark') assert.equal(o.bg, 'rgb(36, 36, 36)', 'liste sombre');
                 if (SHOTS) await q.screenshot({ path: path.join(SHOTS, `fenetre-390-${theme}.png`) });
                 await q.keyboard.press('Escape'); await q.waitForSelector('dialog.lcf-dlg', { state: 'detached' });

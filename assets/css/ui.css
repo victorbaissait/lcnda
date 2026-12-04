@@ -711,8 +711,8 @@ tbody.ui-person-tb > tr.ui-person-tb-head .ui-person-card-head { padding-bottom:
 .lcf-row { content-visibility: auto; contain-intrinsic-size: auto 40px; }
 .lcf-row > .lcf-name { flex: 1 1 auto; }
 .lcf-row > .lcf-name i { font-style: normal; opacity: .7; font-size: .85em; }
-.lcf-row > small { max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lcf-row > small.lcf-miss { font-weight: 400; letter-spacing: 0; color: var(--ui-muted); font-style: italic; }
+.lcf-row > small { white-space: nowrap; }
+.lcf-row > small.lcf-miss { font-weight: 400; letter-spacing: 0; color: var(--ui-muted); font-style: italic; cursor: help; }
 .lcf-star { flex: none; width: 30px; height: 30px; border: 2px solid transparent; border-radius: 0; background: transparent; color: var(--ui-muted); font-size: 17px; line-height: 1; cursor: pointer; padding: 0; }
 .lcf-star:hover, .lcf-star:focus-visible { border-color: var(--ui-ink); outline: none; }
 .lcf-star.on { color: #c08a00; }
@@ -728,8 +728,7 @@ tbody.ui-person-tb > tr.ui-person-tb-head .ui-person-card-head { padding-bottom:
 .lcf-dlg .lcf-list { max-height: min(44vh, 420px); }
 @media (max-width: 560px) {
     .lcf-dlg .lcf-row > .lcf-name i { display: none; }
-    .lcf-dlg .lcf-row > small.lcf-miss { font-size: 0; width: 14px; }
-    .lcf-dlg .lcf-row > small.lcf-miss::before { content: "∅"; font-size: 13px; }
-    .lcf-dlg .lcf-row > small { max-width: 34vw; }
+    .lcf-dlg .lcf-row > small.lcf-miss .lcf-miss-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } /* ⚠ seul, le texte en infobulle et pour les lecteurs d'écran */
+    .lcf-dlg .lcf-row > small.lcf-miss { font-style: normal; font-size: 13px; }
     .lcf-dlg .ui-fontpick-body { padding: 10px; }
 }
