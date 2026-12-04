@@ -67,13 +67,16 @@ const splitNames = v => String(v || '').split(';').map(s => s.trim()).filter(Boo
 async function readOsm(file, c) {
     const levels = new Set((c.levels || []).map(String)), re = c.codeRe ? new RegExp(c.codeRe) : null, byCode = new Map();
     const rl = readline.createInterface({input: fs.createReadStream(file, 'utf8'), crlfDelay: Infinity});
-    let seen = 0;
+    let seen = 0, cand = 0; const keyN = new Map(), samples = [];
     for await (const line0 of rl) {
         const line = line0.replace(/^\x1e/, '').trim(); if (!line) continue;
         let f; try { f = JSON.parse(line); } catch (_) { continue; }
         const t = f.properties || {}; seen++;
         if (t.boundary !== 'administrative' || !levels.has(String(t.admin_level)) || !polysOf(f.geometry).length || !t.name) continue;
-        let code = '';
+        let code = ''; cand++;
+        // pour comprendre un pays où peu de communes ont un code : quelles clés portent des chiffres (journal seulement)
+        for (const [k, v] of Object.entries(t)) if (/\d{3,}/.test(String(v)) && !/^(@|name|population|wikidata|wikipedia|source)/.test(k)) keyN.set(k, (keyN.get(k) || 0) + 1);
+        if (samples.length < 3) samples.push(Object.fromEntries(Object.entries(t).filter(([k]) => !/^name:/.test(k))));
         if ((c.codeTags || []).length) { for (const k of c.codeTags) { const v = String(t[k] ?? '').trim(); if (v && (!re || re.test(v))) { code = v.replace(/^GM/, ''); break; } } if (!code) continue; }
         else code = 'r' + String(t['@id'] ?? '').replace(/\D/g, '');
         if (!code || code === 'r') continue;
@@ -82,7 +85,11 @@ async function readOsm(file, c) {
         const alt = uniq(ALT_TAGS.flatMap(k => splitNames(t[k])), [t.name]);
         byCode.set(code, {lv, code, name: String(t.name), alt, geometry: f.geometry});
     }
-    console.log(`${c.c} : ${seen} polygones lus, ${byCode.size} communes avec un code`);
+    console.log(`${c.c} : ${seen} polygones lus, ${cand} au bon niveau, ${byCode.size} communes avec un code`);
+    if (cand && byCode.size < cand / 2) {
+        console.log(`${c.c} : clés avec des chiffres (pour choisir codeTags) : ` + [...keyN].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([k, n]) => `${k}=${n}`).join(', '));
+        console.log(`${c.c} : exemples : ` + JSON.stringify(samples).slice(0, 1500));
+    }
     return [...byCode.values()];
 }
 /** les communes de geoBoundaries (licence vérifiée avant) */
