@@ -99,7 +99,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/enquete-photo-galeries.css?v=11">
     <link rel="stylesheet" href="assets/css/enquete-photo-voir.css?v=2">
     <link rel="stylesheet" href="assets/css/albums.css?v=4">
-    <link rel="stylesheet" href="assets/css/liseuse.css?v=1">
+    <link rel="stylesheet" href="assets/css/liseuse.css?v=2">
     <link rel="stylesheet" href="assets/css/import-dossier.css?v=3">
     <link rel="stylesheet" href="assets/css/photomaps.css?v=10">
     <link rel="stylesheet" href="assets/css/shortcuts.css?v=5">
