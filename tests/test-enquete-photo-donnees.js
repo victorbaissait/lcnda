@@ -353,7 +353,7 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
             });
             t('chaque question a sa rangée « 🖼 Mes images » (les galeries qui vont avec) et 🔎', () => {
                 assert.deepEqual(out.qrow, { gal: ['vehicles', 'tools', 'household', 'flags'], search: true });
-                assert.deepEqual(out.qrows.support, ['processes']); assert.deepEqual(out.qrows.texte, ['signs']); assert.deepEqual(out.qrows.lieu, ['churches', 'buildings', 'arms']);
+                assert.deepEqual(out.qrows.support, ['processes']); assert.deepEqual(out.qrows.texte, ['signs']); assert.deepEqual(out.qrows.lieu, ['houses', 'churches', 'buildings', 'arms']);
                 assert.deepEqual(out.qrows.gens, ['uniforms', 'decorations', 'coiffes']); assert.deepEqual(out.qrows.date, ['stamps']);
             });
             t('📦 Installer depuis le guide : rien avant le clic ; après, « installé » avec son nombre d’images', () => {

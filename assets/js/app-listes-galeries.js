@@ -42,7 +42,7 @@
     /* ═════════ les galeries : une liste par famille ═════════ */
     // le thème de chaque famille (les 20 thèmes de app-listes-themes.js : aucun n'est ajouté)
     const THEME = {flags: 'pouvoirs', decorations: 'guerres', processes: 'images', vehicles: 'routes', coiffes: 'images', uniforms: 'guerres', churches: 'croire',
-        buildings: 'village', tools: 'metiers', household: 'fetes', signs: 'village', stamps: 'prix', arms: 'noms'};
+        buildings: 'village', tools: 'metiers', household: 'fetes', signs: 'village', stamps: 'prix', arms: 'noms', houses: 'village'};
     const FLAG_CAT = {pays: 'Pays', region: 'Région', ville: 'Ville', historique: 'Ancien', autre: 'Autre'};
     const idOf = k => `epg_${k}`;
     const isFlags = k => k === 'flags';

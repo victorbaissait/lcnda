@@ -512,9 +512,9 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
             assert.equal(out.deco.offer, true); assert.equal(out.deco.cards, 0); assert.equal(out.deco.empty, true);
             assert.equal(out.stepOpen, 1); assert.ok(out.families.length >= 12 && out.families.includes('stamps') && out.families.includes('flags'));
         });
-        b('390 px, sombre : la galerie, le détail et la comparaison ne débordent pas ; les galeries (13 tuiles)', () => {
+        b('390 px, sombre : la galerie, le détail et la comparaison ne débordent pas ; les galeries (14 tuiles, avec 🏡 les maisons)', () => {
             assert.equal(out.narrow.page, true); assert.equal(out.narrow.dlg, true, JSON.stringify(out.narrow)); assert.deepEqual(out.narrow.bad, []);
-            assert.equal(out.hub.tiles, 13); assert.equal(out.hub.over, false);
+            assert.equal(out.hub.tiles, 14); assert.equal(out.hub.over, false);
         });
         b('mode consultation : on regarde et on compare ; ni « 📦 Installer », ni ＋ Indice, ni 🗑', () => {
             assert.equal(out.kioskDeco.install, false); assert.match(out.kioskDeco.note, /Mode consultation/);
