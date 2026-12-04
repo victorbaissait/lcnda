@@ -316,8 +316,12 @@ function act_transcriptions_for_media(PDO $pdo, int $mediaId): array
     // 📑 l'image est une page d'un acte en plusieurs pages (un seul texte) : cet acte aussi, marqué page_of
     if (!$rows && ($owner = act_page_owner($pdo, $mediaId))) { $o = $pdo->prepare('SELECT id, title, kind, date_text, place, source, body, data_json, updated_at, media_id FROM act_transcriptions WHERE id=?'); $o->execute([$owner]); $rows = $o->fetchAll(); }
     $hide = act_doc_hidden_ids($pdo);
-    return array_map(static function ($r) use ($hide, $mediaId) { $r['page_of'] = (int) $r['media_id'] !== $mediaId ? (int) $r['media_id'] : 0; unset($r['media_id']); $d = json_decode((string) $r['data_json'], true) ?: []; unset($r['data_json']);
-        $r['id'] = (int) $r['id']; $r['zones'] = count(is_array($d['zones'] ?? null) ? $d['zones'] : []); if (is_array($d['reason'] ?? null) && $r['kind'] === 'notoriete') { $r['reason'] = $d['reason']; }
+    return array_map(static function ($r) use ($hide, $mediaId) { $r['page_of'] = (int) $r['media_id'] !== $mediaId ? (int) $r['media_id'] : 0; $home = (int) $r['media_id']; unset($r['media_id']); $d = json_decode((string) $r['data_json'], true) ?: []; unset($r['data_json']);
+        $r['id'] = (int) $r['id']; $r['zones'] = count(is_array($d['zones'] ?? null) ? $d['zones'] : []);
+        // 🖼 les zones posées sur CETTE image, reliées à un passage du texte : [x, y, w, h, s, e] (la ligne de l'image à côté de la ligne écrite, 📖 la Liseuse)
+        $r['zl'] = [];
+        foreach (is_array($d['zones'] ?? null) ? $d['zones'] : [] as $z) { if (!is_array($z) || (int) ($z['e'] ?? 0) <= (int) ($z['s'] ?? 0) || ((int) ($z['p'] ?? 0) ?: $home) !== $mediaId || ($z['kind'] ?? '') === 'skip') { continue; }
+            $r['zl'][] = [(int) round((float) ($z['x'] ?? 0)), (int) round((float) ($z['y'] ?? 0)), (int) round((float) ($z['w'] ?? 0)), (int) round((float) ($z['h'] ?? 0)), (int) $z['s'], (int) $z['e']]; if (count($r['zl']) >= 3000) { break; } } if (is_array($d['reason'] ?? null) && $r['kind'] === 'notoriete') { $r['reason'] = $d['reason']; }
         $r['status'] = in_array($d['status'] ?? '', ['todo', 'doing', 'checked', 'done'], true) ? $d['status'] : (trim((string) $r['body']) === '' ? 'todo' : 'doing');
         if ($hide) { $d['people'] = array_values(array_filter(is_array($d['people'] ?? null) ? $d['people'] : [], static fn($p) => is_array($p) && !isset($hide[(int) ($p['person_id'] ?? 0)]))); } $r['people'] = array_values(array_map(static fn($p) => ['name' => (string) ($p['name'] ?? ''), 'role' => (string) ($p['role'] ?? ''), 'person_id' => (int) ($p['person_id'] ?? 0)], array_filter(is_array($d['people'] ?? null) ? $d['people'] : [], 'is_array'))); return $r;     }, $rows);
 }
