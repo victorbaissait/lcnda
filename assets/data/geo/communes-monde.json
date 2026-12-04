@@ -1,7 +1,7 @@
 {
  "v": 2,
  "_": "🏘 Communes du monde : les pays proposés au téléchargement (scripts/communes-monde/build.js ; refait par .github/workflows/communes-monde.yml). size : poids du pack (octets) ; est : estimé (pas encore fabriqué).",
- "version": "2026-12-03",
+ "version": "2026-12-04",
  "countries": [
   {
    "c": "AF",
