@@ -170,7 +170,7 @@
             const act = e.off ? `<span class="muted">${esc(T('licence à vérifier'))}</span>` : k ? '' : on ? `${isSplit(e.c) ? `<button type="button" class="btn-link" data-cmw-choose="${esc(e.c)}">＋ ${esc(T('régions'))}</button> ` : ''}<button type="button" class="btn-link" data-cmw-remove="${esc(e.c)}">🗑 ${esc(T('Désinstaller'))}</button>`
                 : isSplit(e.c) ? `<button type="button" class="button small secondary" data-cmw-choose="${esc(e.c)}">⤓ ${esc(T('Choisir les régions…'))}</button>` : `<button type="button" class="button small secondary" data-cmw-install="${esc(e.c)}">⤓ ${size ? `≈ ${esc(fmtSize(size))}` : esc(T('Télécharger'))}</button>`;
             return `<li class="cmw-cat-row${on ? ' is-on' : ''}" data-cmw-cat-row="${esc(fold(countryName(e.c) + ' ' + e.c + ' ' + (e.word || '')))}"><span class="cmw-cat-name"><b>${esc(countryName(e.c))}</b>${on ? ` · ${esc(T('installé'))}` : ''} ${qualHtml(e)}<br>`
-                + `<small class="muted">${e.off ? esc(e.qn || T('Source officielle prévue, licence à vérifier.')) : `${esc(Number(e.units || 0).toLocaleString('fr-FR'))} ${esc(e.word || T('communes'))}${isSplit(e.c) ? ' · ' + esc(T('{n} régions', {n: e.parts.length})) : ''} · ${srcLink(e)}`}</small></span><span class="cmw-cat-act">${act}</span></li>`;
+                + `<small class="muted">${e.off ? esc(e.qn || T('Source officielle prévue, licence à vérifier.')) + (/^https:\/\//.test(e.url || '') ? ` · <a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(T('La source'))} ↗</a>` : '') : `${esc(Number(e.units || 0).toLocaleString('fr-FR'))} ${esc(e.word || T('communes'))}${isSplit(e.c) ? ' · ' + esc(T('{n} régions', {n: e.parts.length})) : ''} · ${srcLink(e)}`}</small></span><span class="cmw-cat-act">${act}</span></li>`;
         };
         const groups = new Map(); list.forEach(e => { const c = e.ct || T('Autres'); if (!groups.has(c)) groups.set(c, []); groups.get(c).push(e); });
         const order = [...groups.keys()].sort((a, b) => ((CONT_ORDER.indexOf(a) + 1) || 99) - ((CONT_ORDER.indexOf(b) + 1) || 99) || a.localeCompare(b, 'fr'));
@@ -178,13 +178,13 @@
         const body = `<p class="ui-hint">${esc(T('Les contours des communes (ou de l’unité locale la plus fine qui soit ouverte) de {n} pays, à télécharger pays par pays. Seul le nom du pack est demandé au dépôt de LCNDA : rien de personnel n’est envoyé.', {n: list.filter(e => !e.off).length}))}</p>`
             + `<p class="muted"><small>${Object.entries(QUAL).map(([kq, q]) => `${q[0]} <b>${esc(T(q[1]))}</b> : ${esc(T(q[2]))}`).join('<br>')}</small></p>`
             + `<input type="search" class="cmw-search" data-cmw-cat-search placeholder="${esc(T('Chercher un pays…'))}" aria-label="${esc(T('Chercher un pays…'))}" value="${esc(focus)}">`
-            + (nIn ? `<p class="muted" data-cmw-cat-installed>${esc(T('{n} pays installés.', {n: nIn}))}</p>` : '')
-            + order.map(c => `<details class="cmw-cat-group" data-cmw-cat-group open><summary><b>${esc(T(c))}</b> <span class="muted">(${groups.get(c).length})</span></summary><ul class="cmw-cat-list">${groups.get(c).map(row).join('')}</ul></details>`).join('')
+            + (nIn ? `<p class="muted" data-cmw-cat-installed>${esc(nIn === 1 ? T('1 pays installé.') : T('{n} pays installés.', {n: nIn}))}</p>` : '')
+            + order.map(c => `<details class="cmw-cat-group" data-cmw-cat-group open><summary><b>${esc(T(c))}</b> <span class="muted" data-cmw-cat-n>(${groups.get(c).length})</span></summary><ul class="cmw-cat-list">${groups.get(c).map(row).join('')}</ul></details>`).join('')
             + `<p class="muted" data-cmw-cat-none hidden>${esc(T('Aucun pays ne correspond.'))}</p>`;
         const d = ext.openDialog({eyebrow: T('🏘 COMMUNES DU MONDE'), title: T('Tous les pays'), wide: true, submitLabel: T('Fermer'), body, onSubmit: () => true,
             onOpen: dlg => { dlg.classList.add('cmw-cat-dlg');
                 const filter = () => { const q = fold(dlg.querySelector('[data-cmw-cat-search]')?.value || '').trim(); let any = false;
-                    dlg.querySelectorAll('[data-cmw-cat-group]').forEach(g => { let n = 0; g.querySelectorAll('[data-cmw-cat-row]').forEach(r => { const hit = !q || r.dataset.cmwCatRow.includes(q); r.hidden = !hit; if (hit) n++; }); g.hidden = !n; if (q && n) g.open = true; any = any || n > 0; });
+                    dlg.querySelectorAll('[data-cmw-cat-group]').forEach(g => { let n = 0; g.querySelectorAll('[data-cmw-cat-row]').forEach(r => { const hit = !q || r.dataset.cmwCatRow.includes(q); r.hidden = !hit; if (hit) n++; }); g.hidden = !n; const cn = g.querySelector('[data-cmw-cat-n]'); if (cn) cn.textContent = `(${n})`; if (q && n) g.open = true; any = any || n > 0; });
                     const none = dlg.querySelector('[data-cmw-cat-none]'); if (none) none.hidden = any; };
                 dlg.querySelector('[data-cmw-cat-search]')?.addEventListener('input', filter); filter();
                 const close = () => dlg.close(); dlg.addEventListener('click', ev => { if (ev.target.closest('[data-cmw-install], [data-cmw-choose], [data-cmw-remove]')) setTimeout(close, 0); }); }});

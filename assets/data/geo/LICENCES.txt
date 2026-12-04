@@ -296,6 +296,16 @@ Pas livrés (lien seulement) :
     permettent pas de transmettre les données à des tiers ; la page des conditions n'était pas joignable depuis la machine de
     construction pour vérifier une version ouverte. Pas mis en pack : lien seulement.
     https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units/local-administrative-units
-  - Slovaquie et Slovénie (geoBoundaries) : noms abîmés dans la source (lettres accentuées perdues) ; Hongrie : même défaut, prise
-    dans OpenStreetMap à la place.
-  - Royaume-Uni et Irlande : pas de découpage communal uniforme (paroisses civiles, townlands) ; https://www.townlands.ie/ (ODbL).
+  - Royaume-Uni, Irlande, Slovaquie, Slovénie : sources officielles prévues (ONS Open Geography Portal, paroisses civiles,
+    annoncé sous Open Government Licence v3 ; Tailte Éireann / data.gov.ie ; geoportal.sk ; e-prostor.gov.si), DÉSACTIVÉES tant
+    que leurs licences n'ont pas été lues (pages injoignables depuis la machine de construction). Dans l'app : « licence à
+    vérifier » et le lien seulement. (geoBoundaries a des noms abîmés pour la Slovaquie et la Slovénie ; Hongrie : même défaut,
+    prise dans OpenStreetMap à la place.)
+
+  Tous les pays (décembre 2026) : scripts/communes-monde/catalogue.js choisit, pour chaque pays absent ci-dessus, un niveau
+  geoBoundaries gbOpen dont la licence est dans la liste blanche (scripts/communes-monde/licences.js) ; 175 pays. Licences des jeux
+  retenus (champ boundaryLicense, relu dans chaque pack) : domaine public (26 pays), CC0 1.0 (2), ODbL 1.0 (45), CC BY 3.0 IGO (48),
+  CC BY 2.5 (2), CC BY 3.0 (6), CC BY 4.0 (31), CC BY-SA 2.0 (10), CC BY-SA 3.0 (4), CC BY-SA 4.0 (1). Pas de GADM (non commercial).
+  La qualité de chaque pays (complet, partiel, approximatif) est écrite dans l'index et montrée dans l'app.
+  États-Unis : OpenStreetMap (ODbL 1.0, mêmes conditions que plus haut), villes, villages et townships (admin_level 7 et 8),
+  extraits Geofabrik des États, un pack par État (tw-communes_us_<état>.json.gz).

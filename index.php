@@ -1841,7 +1841,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-lot-n-archives.js?v=3" defer></script>
 <script src="assets/js/app-lot-n2-chiffres.js?v=3" defer></script>
 <script src="assets/js/app-grands-packs.js?v=8" defer></script><!-- 📦 grands packs des lots K, L, V (galeries) et W (communes du monde), installés à la demande (lib/grands_packs.php) -->
-<script src="assets/js/heritage-communes-monde.js?v=3" defer></script><!-- 🏘 communes des autres pays, téléchargées pays par pays (cartes des diagrammes, Mes grilles, Carte libre) -->
+<script src="assets/js/heritage-communes-monde.js?v=4" defer></script><!-- 🏘 communes des autres pays, téléchargées pays par pays (cartes des diagrammes, Mes grilles, Carte libre) -->
 <script src="assets/js/heritage-telech-k.js?v=7" defer></script>
 <script src="assets/js/heritage-telech-l.js?v=4" defer></script><!-- 🌐 Les équivalents d’ailleurs (lot L) -->
 <script src="assets/js/heritage-telech-j.js?v=2" defer></script>

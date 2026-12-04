@@ -75,9 +75,45 @@ dans le sommaire `telech-w-manifest.json`, et affichées sous la carte. Voir aus
 
 - Communes de l'UE et de l'AELE (LAU, Eurostat GISCO) : © EuroGeographics ; usage non commercial, pas de transfert à
   des tiers ; pages bloquées d'ici (403). Lien : https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units/local-administrative-units
-- Royaume-Uni, Irlande : pas de découpage communal uniforme (paroisses civiles, townlands).
-- Slovaquie, Slovénie : noms abîmés dans geoBoundaries (« Dobiina ») ; à refaire depuis OpenStreetMap.
+- Royaume-Uni, Irlande, Slovaquie, Slovénie : **sources officielles prévues, désactivées** tant que leurs licences n'ont pas
+  été lues (pages injoignables d'ici). Voir « Tous les pays » ci-dessous.
 - Tout jeu geoBoundaries à licence non ouverte (« Other - Direct Permission », « Other - Humanitarian »…).
+
+## 🌍 Tous les pays
+
+`scripts/communes-monde/catalogue.js` refait la liste à partir du catalogue de geoBoundaries
+(`geoBoundariesOpen-meta.csv` du dépôt wmgeolab/geoBoundaries : licence, nombre d'unités, surface moyenne, continent de
+chaque niveau) :
+
+```
+node scripts/communes-monde/catalogue.js geoBoundariesOpen-meta.csv        # → scripts/communes-monde/pays.json
+node scripts/communes-monde/catalogue.js --index [communes-monde.json fabriqué]  # → assets/data/geo/communes-monde.json
+```
+
+- **Licences** : liste blanche `scripts/communes-monde/licences.js` (`OUVERTES` : domaine public, CC0, CC BY 2.5/3.0/3.0
+  IGO/4.0, CC BY-SA 2.0/3.0/4.0, ODbL 1.0…). Écartées : « Other - … », KOGL, Singapore ODL, CC BY 2.5 IN, INE, swisstopo,
+  Pixabay. **Pas de GADM** (licence non commerciale). `build.js` relit la licence dans les métadonnées et s'arrête si elle
+  n'est pas dans la liste.
+- **Choix du niveau** : OpenStreetMap pour les pays où il a les communes avec leur code (liste `OSM` de `catalogue.js`) ;
+  sinon geoBoundaries, le niveau le plus fin qui soit ouvert, entre 2 et 60 000 unités et couvrant au moins 90 % du pays.
+  Corrections à la main dans `GB_FIX` : Iran (shahrestans : noms des dehestans illisibles), Bénin (les 77 communes),
+  Fidji (tikina : les zones de recensement n'ont que des numéros), Qatar (municipalités : idem), Inde (tehsils : les
+  villages seraient trop lourds), Tunisie (délégations), noms remis en minuscules (Roumanie, Panama, Guinée équatoriale,
+  Somalie, Pakistan, Singapour).
+- **Qualité montrée** pour chaque pays : ✅ complet (communes ou équivalent sur tout le pays), ◐ partiel (pas partout :
+  États-Unis, Maroc…), ≈ approximatif (un niveau plus large : districts, cantons). Dernier calcul : 194 pays, dont
+  116 complets, 2 partiels, 72 approximatifs, 4 mis de côté ; 10 territoires sans aucun niveau sous le pays (Antarctique,
+  Bermudes, Nouvelle-Calédonie…).
+- **Grands pays découpés** (packs ≤ ≈ 20 Mo) : les États-Unis (OpenStreetMap, villes, villages et townships, niveaux 7
+  et 8) en un pack par État (`tw-communes_us_ca`…), fabriqués depuis les extraits Geofabrik des États. On coche les États
+  voulus ; la carte réunit ceux qui sont installés. Les 175 pays geoBoundaries tiennent en un pack chacun (le plus gros
+  ≈ 1,2 Mo ; 19 Mo en tout).
+- **Mis de côté (lien seulement, « licence à vérifier »)** : Royaume-Uni (paroisses civiles, ONS, annoncé OGL v3),
+  Irlande (Tailte Éireann / data.gov.ie), Slovaquie (geoportal.sk), Slovénie (e-prostor). Préparés dans `catalogue.js`
+  (`OFFICIEL`, `off: true`) ; `sources.sh` s'arrête (code 5) et le workflow les saute. Dans l'app : une mention honnête et
+  le lien vers la source, pas de bouton. Pour les activer : lire la licence, puis enlever `off`.
+- **Dans l'app** : « 🌍 Tous les pays… » (sous la carte hors ligne, dans les réglages des cartes) ouvre la liste, regroupée
+  par continent, avec une recherche ; chaque ligne montre la qualité, la taille, la source ↗ et la licence.
 
 ## Taille des packs
 
@@ -87,7 +123,7 @@ Les tailles des 12 pays geoBoundaries sont réelles (fabriqués ici) ; celles de
 
 ## Lancer le workflow
 
-GitHub → onglet **Actions** → **« Communes du monde »** → **Run workflow**, champ `pays` = `tout` (ou `DE,IT,ES`).
+GitHub → onglet **Actions** → **« Communes du monde »** → **Run workflow**, champ `pays` = `tout` (ou `gb` : les pays geoBoundaries, `osm` : les pays OpenStreetMap, ou une liste `DE,IT,ES`). Les pays mis de côté (`off`) sont toujours sautés.
 Aucun secret : seulement le jeton GitHub de l'atelier. Il dépose les packs dans la version `telech-w-communes`
 (créée en pré-version si absente) et réenregistre `assets/data/geo/communes-monde.json` dans la branche.
 Tant qu’il n’a pas tourné, un clic sur le bouton répond « 🏘 Communes · <pays> n’est pas encore en ligne. »

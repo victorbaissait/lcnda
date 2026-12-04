@@ -125,6 +125,14 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             const it = await window.LCNDA_MEDIA_PICKER.importMediaFile(new File([b], name, {type: 'audio/wav'}), ['audio']);
             return {id: Number(it.id), filename: it.filename, title: name.replace(/\.wav$/, '')};
         };
+        /** un son « clic » (un battement toutes les « every » secondes) */
+        window.__clicks = async (name, sec, every) => {
+            const sr = 16000, n = Math.round(sr * sec), b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+            w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+            for (let i = 0; i < n; i++) { const ph = (i / sr) % every, e = ph < .06 ? Math.exp(-ph * 60) : 0; v.setInt16(44 + i * 2, Math.round(Math.sin(2 * Math.PI * 180 * i / sr) * 30000 * e), true); }
+            const it = await window.LCNDA_MEDIA_PICKER.importMediaFile(new File([b], name, {type: 'audio/wav'}), ['audio']);
+            return {id: Number(it.id), filename: it.filename, title: name.replace(/\.wav$/, '')};
+        };
         /** la force d'une fréquence dans un morceau du mélange (Goertzel) */
         window.__tone = (buf, a, z, f) => { const d = buf.getChannelData(0), sr = buf.sampleRate, i0 = Math.round(a * sr), i1 = Math.min(d.length, Math.round(z * sr)), w = 2 * Math.PI * f / sr, c = 2 * Math.cos(w); let s1 = 0, s2 = 0; for (let i = i0; i < i1; i++) { const s0 = d[i] + c * s1 - s2; s2 = s1; s1 = s0; } return Math.sqrt(Math.max(0, s1 * s1 + s2 * s2 - c * s1 * s2)) / Math.max(1, i1 - i0); };
     });
@@ -262,6 +270,97 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             const id = await p.evaluate(() => window.LCNDA_EXT.__anim.P.id), saved = await p.evaluate(async id => (await window.LCNDA_APP.api('anim_project', {id})).project.data, id);
             assert.equal(saved.scenes[0].kf.heading.x[0].e, 'bounce'); assert.equal(saved.scenes[0].layers[0].anim, 'type'); assert.ok(saved.voices.find(v => v.id === 'vx').env.length === 1);
             if (SHOT) { await at(p, 1.2); await sleep(300); await p.screenshot({path: path.join(SHOT, 'texte-ajoute-1440.png')}); }
+        });
+
+        await t('🔖 repères nommés et colorés sur la ligne de temps : ＋ ici, glisser, renommer, enlever (↶) ; 🥁 temps forts de la musique ; 🧲 un son glissé se colle au temps', async () => {
+            await p.evaluate(() => { window.LCNDA_EXT.__anim.t = 1; window.LCNDA_EXT.__anim.paintTimeline(); }); await sleep(200);
+            await p.click('.an-dlg [data-an="mkadd"]'); await sleep(200);
+            let m = (await D(p)).markers; assert.equal(m.length, 1); assert.equal(m[0].t, 1); assert.ok(/^#[0-9a-f]{6}$/.test(m[0].color) && m[0].name);
+            const tw = (await box(p, '.an-dlg [data-an-mktrk]')).width; await drag(p, '.an-dlg [data-an-mk]', tw / 6 * 1.5); // +1,5 s
+            m = (await D(p)).markers; assert.ok(Math.abs(m[0].t - 2.5) < .12, 'glissé : ' + m[0].t);
+            { const b = await box(p, '.an-dlg [data-an-mk]'); await p.mouse.dblclick(b.x + 3, b.y + b.height / 2); } await p.fill('dialog[open] input[type="text"]', 'Arrivée à Tulle'); await p.keyboard.press('Enter'); await sleep(250);
+            assert.equal((await D(p)).markers[0].name, 'Arrivée à Tulle'); assert.match(await p.textContent('.an-dlg [data-an-mk] em'), /Arrivée à Tulle/);
+            { const b = await box(p, '.an-dlg [data-an-mk]'); await p.mouse.click(b.x + 3, b.y + b.height / 2); } await p.click('.ui-actmenu [role="menuitem"]:has-text("Vert")'); await sleep(200);
+            assert.equal((await D(p)).markers[0].color, '#2b8a3e');
+            { const b = await box(p, '.an-dlg [data-an-mk]'); await p.mouse.click(b.x + 3, b.y + b.height / 2); } await p.click('.ui-actmenu [role="menuitem"]:has-text("Enlever le repère")'); await sleep(200);
+            assert.equal((await D(p)).markers.length, 0); await p.click('.an-dlg [data-an="undo"]'); await sleep(250); assert.equal((await D(p)).markers.length, 1, '↶ : le repère revient');
+            // 🥁 une musique « clic » toutes les 0,5 s → ses temps ; le son de voix glissé se colle au temps le plus proche
+            const clicks = await p.evaluate(() => window.__clicks('battements-durand.wav', 6, .5));
+            await p.evaluate(m => { const d = window.LCNDA_EXT.__anim.P.data; d.music = {media: m, vol: .5, loop: false}; window.LCNDA_EXT.__anim.changed(); }, clicks); await sleep(600);
+            await p.click('.an-dlg [data-an="beats"]'); await p.waitForFunction(() => (window.LCNDA_EXT.__anim.P.data.beats || []).length > 5, null, {timeout: 20000});
+            const beats = (await D(p)).beats; assert.ok(beats.length >= 9 && beats.length <= 13, 'environ 11 temps : ' + beats.length);
+            const gaps = beats.slice(1).map((b, i) => b - beats[i]); assert.ok(gaps.filter(g => Math.abs(g - .5) < .03).length >= gaps.length - 1, 'un temps toutes les 0,5 s : ' + gaps.map(g => g.toFixed(2)));
+            assert.ok((await p.$$('.an-dlg .an-beat')).length === beats.length, 'les temps se voient sur la ligne des repères');
+            const v0 = (await D(p)).voices.find(x => x.id === 'vx').at, trk = (await box(p, '.an-dlg [data-an-atrk="voice"]')).width;
+            await drag(p, '.an-dlg [data-an-clip="vx"]', (.53 / 6) * trk); // ≈ +0,53 s : se colle à un temps (ou au repère)
+            const v1 = (await D(p)).voices.find(x => x.id === 'vx').at, cands = [...beats, ...(await D(p)).markers.map(x => x.t)];
+            assert.ok(cands.some(b => Math.abs(b - v1) < .011), `collé à un temps : ${v0} → ${v1}`);
+            if (SHOT) await p.screenshot({path: path.join(SHOT, 'reperes-temps-1440.png')});
+        });
+
+        await t('📐 cadres de sécurité, règles, repère d’alignement tiré de la règle ; 🧲 l’élément glissé se colle au centre (Alt : sans aimant)', async () => {
+            await at(p, 2.5); await p.evaluate(() => window.LCNDA_EXT.__anim.openEls('subtitle')); await sleep(200);
+            await p.click('.an-dlg [data-an="viewmenu"]'); await p.click('.ui-actmenu [role="menuitem"]:has-text("Cadres de sécurité")'); await sleep(150);
+            await p.click('.an-dlg [data-an="viewmenu"]'); await p.click('.ui-actmenu [role="menuitem"]:has-text("Règles")'); await sleep(200);
+            assert.deepEqual((await D(p)).view, {safe: true, rulers: true});
+            const cvb = await box(p, '.an-dlg [data-an-cv]'), rx = await box(p, '.an-dlg [data-an-ruler="x"]');
+            await p.mouse.move(cvb.x + cvb.width * .3, rx.y + rx.height / 2); await p.mouse.down(); await p.mouse.move(cvb.x + cvb.width * .25, rx.y + 40, {steps: 4}); await p.mouse.up(); await sleep(200);
+            const gx = (await D(p)).guides.x; assert.equal(gx.length, 1); assert.ok(Math.abs(gx[0] - .25) < .01, 'repère à 25 % : ' + gx[0]);
+            assert.ok((await p.$$('.an-dlg [data-an-guides] [data-an-g]')).length >= 1 && (await p.$$('.an-dlg [data-an-guides] rect[stroke-dasharray]')).length === 2, 'repère + cadres titre / action visibles');
+            if (SHOT) await p.screenshot({path: path.join(SHOT, 'cadres-regles-1440.png')});
+            // le sous-titre (centré) glissé de 4 pixels : l'aimant le garde au centre ; avec Alt, il bouge
+            const sb = await p.evaluate(() => { const b = window.LCNDA_EXT.__anim.boxes().find(x => x.key === 'subtitle'), cv = document.querySelector('.an-dlg [data-an-cv]'), r = cv.getBoundingClientRect(), k = r.width / cv.width; return {x: r.left + (b.x + b.w / 2) * k, y: r.top + (b.y + b.h / 2) * k}; });
+            const dx0 = (await D(p)).scenes[0].els?.subtitle?.dx || 0;
+            await p.mouse.move(sb.x, sb.y); await p.mouse.down(); await p.mouse.move(sb.x + 2, sb.y, {steps: 2}); await p.mouse.move(sb.x + 4, sb.y, {steps: 2}); await p.mouse.up(); await sleep(200);
+            assert.ok(Math.abs(((await D(p)).scenes[0].els.subtitle.dx || 0) - dx0) < .002, 'aimanté au centre');
+            await p.keyboard.down('Alt'); await p.mouse.move(sb.x, sb.y); await p.mouse.down(); await p.mouse.move(sb.x + 2, sb.y, {steps: 2}); await p.mouse.move(sb.x + 4, sb.y, {steps: 2}); await p.mouse.up(); await p.keyboard.up('Alt'); await sleep(200);
+            assert.ok(Math.abs((await D(p)).scenes[0].els.subtitle.dx - dx0) > .003, 'Alt : sans aimant');
+            await drag(p, '.an-dlg [data-an-guides] [data-an-g]', 0, 0); // (rien)
+            const gb = await p.evaluate(() => { const l = document.querySelector('.an-dlg [data-an-guides] line[data-an-g]').getBoundingClientRect(); return {x: l.x + l.width / 2, y: l.y + l.height / 2}; });
+            await p.mouse.move(gb.x, gb.y); await p.mouse.down(); await p.mouse.move(gb.x - 2000, gb.y, {steps: 3}); await p.mouse.up(); await sleep(200);
+            assert.equal((await D(p)).guides, undefined, 'repère sorti de l’image : enlevé'); await p.click('.an-dlg [data-an="undo"]'); await sleep(200); assert.equal((await D(p)).guides.x.length, 1, '↶ : il revient');
+            await p.click('.an-dlg [data-an="viewmenu"]'); await p.click('.ui-actmenu [role="menuitem"]:has-text("Cadres de sécurité")'); await p.click('.an-dlg [data-an="viewmenu"]'); await p.click('.ui-actmenu [role="menuitem"]:has-text("Règles")'); await sleep(150);
+        });
+
+        await t('📈 éditeur de courbes : glisser une poignée de Bézier change la courbe (et l’image rendue) ; glisser ◆ change la valeur', async () => {
+            await p.evaluate(() => window.LCNDA_EXT.__anim.openEls('heading')); await at(p, 1); await sleep(200);
+            assert.ok(await p.$('.an-dlg [data-an-graph] [data-an-gcurve]'), 'le graphique');
+            await p.selectOption('.an-dlg [data-an-gprop]', 'x'); await sleep(200);
+            const mid = 2.6; // (bleu, opaque, droit à ce moment)
+            await p.evaluate(() => { const d = window.LCNDA_EXT.__anim.P.data.scenes[0].kf.heading.x; d[0].e = 'linear'; window.LCNDA_EXT.__anim.changed({pane: true}); }); await sleep(200);
+            const lin = await p.evaluate(tt => window.__px(window.LCNDA_EXT.__anim.P.data, tt, [0, 0, 255]), mid);
+            const h = await box(p, '.an-dlg [data-an-gh="0|1"]'), g = await box(p, '.an-dlg [data-an-graph]');
+            await p.mouse.move(h.x + h.width / 2, h.y + h.height / 2); await p.mouse.down(); await p.mouse.move(h.x + h.width / 2, g.y + 4, {steps: 5}); await p.mouse.up(); await sleep(250);
+            const k0 = (await D(p)).scenes[0].kf.heading.x[0]; assert.equal(k0.e, 'bez'); assert.ok(Array.isArray(k0.b) && k0.b.length === 4 && k0.b[1] > .6, 'poignée tirée vers le haut : ' + JSON.stringify(k0.b));
+            const bz = await p.evaluate(tt => window.__px(window.LCNDA_EXT.__anim.P.data, tt, [0, 0, 255]), mid);
+            const want = await p.evaluate(() => { const F = window.LCNDA_EXT.animFx, L = window.LCNDA_EXT.__anim.P.data.scenes[0].kf.heading.x; return [F.valueAt([{...L[0], e: 'linear'}, L[1]], 2.6 / 6, 'x'), F.valueAt(L, 2.6 / 6, 'x')]; });
+            assert.ok(Math.abs(want[1] - want[0]) * 640 > 4, 'la courbe change la valeur : ' + want);
+            assert.ok(Math.abs((bz.cx - lin.cx) - (want[1] - want[0]) * 640) < 6, `l’image rendue suit la courbe (${lin.cx.toFixed(1)} → ${bz.cx.toFixed(1)}, attendu ${((want[1] - want[0]) * 640).toFixed(1)} px)`);
+            const v1 = (await D(p)).scenes[0].kf.heading.x[1].v, kb = await box(p, '.an-dlg [data-an-gk="1"]');
+            await p.mouse.move(kb.x + kb.width / 2, kb.y + kb.height / 2); await p.mouse.down(); await p.mouse.move(kb.x + kb.width / 2, kb.y + kb.height / 2 + 25, {steps: 4}); await p.mouse.up(); await sleep(250);
+            assert.ok((await D(p)).scenes[0].kf.heading.x[1].v < v1 - .01, '◆ glissé vers le bas : la valeur baisse');
+            if (SHOT) { await p.evaluate(() => document.querySelector('.an-dlg [data-an-graph]').scrollIntoView({block: 'center'})); await sleep(200); await p.screenshot({path: path.join(SHOT, 'editeur-courbes-1440.png')}); }
+            await p.click('.an-dlg [data-an="undo"]'); await sleep(200);
+        });
+
+        await t('📹 une vidéo dans la scène : ⏱ remappage temporel (❄ image figée, 🐢 ralenti) vu sur les images rendues', async () => {
+            const vid = await p.evaluate(async () => { const EX = window.LCNDA_EXT.animExport, cap = await EX.capabilities(320, 180), fmt = cap.webcodecs && cap.avc ? 'mp4' : 'webm';
+                const proj = {format: '16:9', scenes: [{id: 'r', type: 'title', dur: 1, bg: '#ff0000', title: '', subtitle: '', trans: 'cut'}, {id: 'b', type: 'title', dur: 1, bg: '#0000ff', title: '', subtitle: '', trans: 'cut'}]};
+                const out = await EX.makeVideo(proj, {format: fmt, W: 320, H: 180, fps: 10});
+                const it = await window.LCNDA_MEDIA_PICKER.importMediaFile(new File([out.blob], 'rouge-bleu-valombre.' + out.ext, {type: out.blob.type}), ['video']);
+                return {id: Number(it.id), filename: it.filename, title: 'rouge-bleu'}; });
+            await p.evaluate(m => { const A = window.LCNDA_EXT.__anim, s = A.P.data.scenes[0]; s.layers = s.layers || []; s.layers.push({id: 'vv', kind: 'video', media: m, x: .5, y: .5, size: 1, speed: 1, vdur: 2, t: 0}); A.changed({pane: true}); A.openEls('L:vv'); }, vid); await sleep(500);
+            const col = async tt => { const r = await p.evaluate(tt => window.__px(window.LCNDA_EXT.__anim.P.data, tt, [255, 0, 0]), tt), b = await p.evaluate(tt => window.__px(window.LCNDA_EXT.__anim.P.data, tt, [0, 0, 255]), tt); return r.n > 640 * 360 * .5 ? 'rouge' : b.n > 640 * 360 * .5 ? 'bleu' : `? (${r.n} / ${b.n})`; };
+            assert.equal(await col(.5), 'rouge'); assert.equal(await col(1.5), 'bleu', 'sans remappage : la vidéo joue');
+            await at(p, .5); await p.click('.an-dlg [data-an="vidfreeze"]'); await sleep(200);
+            console.log('DBG2', JSON.stringify((await D(p)).scenes[0].kf['L:vv']), JSON.stringify((await D(p)).scenes[0].els?.['L:vv']), JSON.stringify((await D(p)).scenes[0].layers.find(x => x.id === 'vv')), await p.evaluate(() => window.LCNDA_EXT.__anim.t));
+            const vt = (await D(p)).scenes[0].kf['L:vv'].vt; assert.ok(vt.length >= 3, JSON.stringify(vt));
+            assert.equal(await col(1.3), 'rouge', '❄ figée : encore rouge à 1,3 s'); assert.equal(await col(2.3), 'bleu', 'puis elle reprend : ' + JSON.stringify((await D(p)).scenes[0].kf['L:vv'].vt));
+            await p.click('.an-dlg [data-an="undo"]'); await sleep(200); assert.equal(await col(1.3), 'bleu', '↶');
+            await at(p, .2); await p.click('.an-dlg [data-an="vidslow"]'); await sleep(200);
+            assert.equal(await col(1.5), 'rouge', '🐢 ralenti : à 1,5 s on n’est qu’à 0,85 s de la vidéo'); assert.equal(await col(2.7), 'bleu');
+            if (SHOT) { await at(p, 1.5); await sleep(400); await p.screenshot({path: path.join(SHOT, 'video-remappage-1440.png')}); }
+            await p.evaluate(() => { const A = window.LCNDA_EXT.__anim, s = A.P.data.scenes[0]; s.layers = s.layers.filter(x => x.id !== 'vv'); delete s.kf['L:vv']; A.changed({pane: true}); });
         });
 
         await t('⤓ Exporter le film (1440 px) : les 4 formats sur une seule ligne, des marges, rien de collé', async () => {

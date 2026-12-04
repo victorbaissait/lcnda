@@ -124,8 +124,8 @@
                 ${ext.fullButton ? ext.fullButton('anim') : ''}<button type="button" class="icon-button" data-an="close" aria-label="${esc(T('Fermer'))}" title="${esc(T('Fermer'))}">×</button></header>
             <div class="an-main">
                 <aside class="an-scenes"><div data-an-list data-ord-off></div><button type="button" class="button small secondary an-add" data-an="add" ${ro ? 'hidden' : ''}>＋ ${esc(T('Scène'))}</button></aside>
-                <section class="an-stage"><div class="an-view" data-an-view><canvas data-an-cv></canvas><div class="an-camhint" data-an-camhint hidden></div><div class="an-elsel" data-an-elsel hidden></div><svg class="an-path" data-an-path hidden aria-hidden="true"></svg><div class="an-wait" data-an-wait hidden>⏳ ${esc(T('Préparation (données, fond de carte)…'))}</div></div>
-                    <div class="an-ctl"><button type="button" class="icon-button small" data-an="prev" title="${esc(T('Scène d’avant'))}" aria-label="${esc(T('Scène d’avant'))}">⏮</button><button type="button" class="button small an-play" data-an="play" aria-label="${esc(T('Lire'))}">▶</button><button type="button" class="icon-button small" data-an="next" title="${esc(T('Scène suivante'))}" aria-label="${esc(T('Scène suivante'))}">⏭</button>
+                <section class="an-stage"><div class="an-view" data-an-view><canvas data-an-cv></canvas><div class="an-camhint" data-an-camhint hidden></div><div class="an-elsel" data-an-elsel hidden></div><svg class="an-path" data-an-path hidden aria-hidden="true"></svg><svg class="an-guides" data-an-guides aria-hidden="true"></svg><div class="an-wait" data-an-wait hidden>⏳ ${esc(T('Préparation (données, fond de carte)…'))}</div></div>
+                    <div class="an-ctl"><button type="button" class="icon-button small" data-an="prev" title="${esc(T('Scène d’avant'))}" aria-label="${esc(T('Scène d’avant'))}">⏮</button><button type="button" class="button small an-play" data-an="play" aria-label="${esc(T('Lire'))}">▶</button><button type="button" class="icon-button small" data-an="next" title="${esc(T('Scène suivante'))}" aria-label="${esc(T('Scène suivante'))}">⏭</button><button type="button" class="icon-button small" data-an="viewmenu" title="${esc(T('Cadres de sécurité, règles, repères d’alignement'))}" aria-label="${esc(T('Cadres de sécurité, règles, repères d’alignement'))}">📐</button>
                         <input type="range" class="an-scrub" data-an-scrub data-ui-done="1" min="0" max="1000" step="1" value="0" aria-label="${esc(T('Moment du film'))}"><span class="an-time" data-an-time></span><span class="an-cambar" data-an-cambar></span></div></section>
                 <aside class="an-side"><nav class="segmented an-tabs"><button type="button" data-an-tab="scene">${esc(T('Scène'))}</button><button type="button" data-an-tab="son">🔊 ${esc(T('Son'))}</button><button type="button" data-an-tab="film">${esc(T('Film'))}</button></nav><div class="an-pane" data-an-pane></div></aside>
             </div>
@@ -234,6 +234,11 @@
             const P2 = window.LCNDA_MEDIA_PICKER || window.LCNDA_PICKER; if (!P2?.openMediaPicker) { A().toast(T('La fenêtre des images n’est pas chargée.'), 'error'); return null; }
             const it = await P2.openMediaPicker({types: ['image']}); return it && it.filename ? {id: Number(it.id), filename: it.filename, title: it.title || ''} : null;
         }
+        async function pickVideo() {
+            const P2 = window.LCNDA_MEDIA_PICKER || window.LCNDA_PICKER; if (!P2?.openMediaPicker) { A().toast(T('La fenêtre des médias n’est pas chargée.'), 'error'); return null; }
+            const it = await P2.openMediaPicker({types: ['video']}); return it && it.filename ? {id: Number(it.id), filename: it.filename, title: it.title || ''} : null;
+        }
+        const vidDur = m => new Promise(res => { const v = document.createElement('video'); v.preload = 'metadata'; v.muted = true; const to = setTimeout(() => res(0), 8000); v.onloadedmetadata = () => { clearTimeout(to); res(Number.isFinite(v.duration) ? Math.round(v.duration * 100) / 100 : 0); }; v.onerror = () => { clearTimeout(to); res(0); }; v.src = `media/${encodeURIComponent(m.filename)}`; });
         async function pickAudio() {
             const P2 = window.LCNDA_MEDIA_PICKER || window.LCNDA_PICKER; if (!P2?.openMediaPicker) { A().toast(T('La fenêtre des médias n’est pas chargée.'), 'error'); return null; }
             const it = await P2.openMediaPicker({types: ['audio']}); return it && it.filename ? {id: Number(it.id), filename: it.filename, title: it.title || ''} : null;
@@ -511,7 +516,7 @@
         async function paintTimeline() {
             const box = $('[data-an-tl]'), s = S(), tot = total() || 1;
             const film = `<div class="an-trk-row"><b>🎞 ${esc(T('Film'))}</b><div class="an-trk an-film" data-an-film>${D().scenes.map((x, i) => `<button type="button" class="an-blk${i === sel ? ' is-on' : ''}" style="left:${sceneStart(i) / tot * 100}%;width:${RN().durOf(x) / tot * 100}%" data-an-go="${i}" title="${esc(x.name || '')}">${TYPES[x.type]?.icon || ''} ${esc(x.name || '')}</button>`).join('')}<span class="an-head" data-an-head></span></div></div>
-                ${tracksHtml()}`;
+                ${markersHtml()}${tracksHtml()}`;
             let scene = '';
             if (s) {
                 const [W, H] = RN().sizeOf(D().format, pq), st = await RN().prepare(s, W, H), rg = RN().range(s), dated = Number.isFinite(Number(rg.from)) && Number.isFinite(Number(rg.to)) && rg.to > rg.from;
@@ -568,6 +573,45 @@
             for (const [fn, m] of files) { if (durs[fn] !== undefined) continue; durs[fn] = 0; const b = await EX().decodeKept?.(m); if (b) { durs[fn] = b.duration; peaksOf[fn] = AE()?.peaks ? AE().peaks(b, Math.max(64, Math.round(b.length / 4000))) : null; fresh = true; } }
             return fresh;
         }
+        /* ── 🔖 repères de la ligne de temps (nommés, colorés) + 🥁 temps forts de la musique ; 🧲 aimantation ── */
+        const MK_COLORS = [['#e8590c', 'Orange'], ['#055dff', 'Bleu'], ['#2b8a3e', 'Vert'], ['#c2255c', 'Rose'], ['#7048e8', 'Violet'], ['#111111', 'Noir']];
+        const markers = () => (Array.isArray(D().markers) ? D().markers : []);
+        function markersHtml() {
+            const tot = total() || 1, beats = Array.isArray(D().beats) ? D().beats : [], on = D().snapBeats !== false;
+            return `<div class="an-trk-row an-mkrow"><b>🔖 ${esc(T('Repères'))}</b><div class="an-trk an-mktrk" data-an-mktrk>${beats.filter(b => b <= tot).slice(0, 3000).map(b => `<i class="an-beat" style="left:${b / tot * 100}%"></i>`).join('')}${markers().map(m => `<span class="an-mk" style="left:${clamp(Number(m.t) || 0, 0, tot) / tot * 100}%;--mk:${esc(/^#[0-9a-f]{6}$/i.test(m.color || '') ? m.color : '#e8590c')}" data-an-mk="${esc(m.id)}" title="${esc(`${m.name || T('Repère')} · ${fmtT(Number(m.t) || 0)} — ${T('glisser : déplacer · clic : menu · double-clic : renommer')}`)}"><em>${esc(m.name || '')}</em></span>`).join('')}<span class="an-head" data-an-head></span></div>${ro ? '' : `<span class="an-tact"><button type="button" class="link-button" data-an="mkadd">＋ ${esc(T('Repère ici'))}</button><button type="button" class="link-button" data-an="beats" title="${esc(T('Trouver les temps forts de la musique : les éléments glissés s’y collent'))}">🥁 ${esc(beats.length ? T('Temps : {n}', {n: String(beats.length)}) : T('Temps de la musique'))}</button>${beats.length ? `<label class="an-snapb"><input type="checkbox" data-an-snapbeats ${on ? 'checked' : ''}> 🧲</label>` : ''}</span>`}</div>`;
+        }
+        /** 🧲 un moment du film (s) collé au repère, au temps fort, à la tête de lecture ou au début de scène le plus proche (à 8 pixels près) ; Alt : sans aimant */
+        function snapT(tt, pxPerSec, ev = null) {
+            if (ev?.altKey || !(pxPerSec > 0)) return tt;
+            const tol = 8 / pxPerSec, c = [t, ...markers().map(m => Number(m.t) || 0), ...D().scenes.map((_, i) => sceneStart(i))];
+            if (D().snapBeats !== false && Array.isArray(D().beats)) c.push(...D().beats);
+            let best = tt, bd = tol; c.forEach(x => { const dd = Math.abs(x - tt); if (dd < bd) { bd = dd; best = x; } }); return best;
+        }
+        function markerMenu(btn, m) {
+            UI().menuAt?.(btn, [
+                {icon: '⏱', label: T('Aller à ce repère'), run: () => { t = clamp(Number(m.t) || 0, 0, total()); stopPlay(); const at = RN().scenesAt(D(), t); if (at && at.i !== sel) { sel = at.i; paintList(); paintPane(); paintTimeline(); } paintPlayhead(); draw(); }},
+                {icon: '✎', label: T('Renommer…'), run: () => renameMarker(m)},
+                '-', ...MK_COLORS.map(([c, l]) => ({icon: m.color === c ? '✓' : '●', label: T(l), run: () => { m.color = c; changed({redraw: false}); }})),
+                '-', {icon: '🗑', label: T('Enlever le repère'), danger: true, run: () => { const L = markers(), i = L.indexOf(m); if (i < 0) return; L.splice(i, 1); changed({redraw: false}); A().undoToast?.(T('Repère enlevé.'), {undo: () => { markers().splice(i, 0, m); changed({redraw: false}); }}); }},
+            ], {title: `🔖 ${m.name || T('Repère')} · ${fmtT(Number(m.t) || 0)}`});
+        }
+        async function renameMarker(m) { const n = await A().askText({title: T('Nom du repère'), value: m.name || '', okLabel: T('Valider')}); if (n == null) return; m.name = String(n).trim().slice(0, 60); changed({redraw: false}); }
+        /** 🥁 les temps forts de la musique (piste Musique, ou à défaut tout le son), en secondes du film */
+        async function findBeats() {
+            const plan = planNow(), tr = plan.find(x => x.track.kind === 'music' && x.clips.length) || plan.find(x => x.clips.length);
+            if (!tr) { A().toast(T('Pose d’abord une musique (onglet 🔊 Son).'), 'error'); return; }
+            A().toast(T('Écoute de la musique…'));
+            const out = [];
+            for (const c of tr.clips) {
+                const b = await EX().decodeKept?.(c.media); if (!b) continue;
+                const n = b.length, x = new Float32Array(n); for (let ch = 0; ch < b.numberOfChannels; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < n; i++) x[i] += d[i] / b.numberOfChannels; }
+                const res = ext._montage?.beatsOf ? await ext._montage.beatsOf(x, b.sampleRate) : {beats: FX().beatsSimple(x, b.sampleRate)};
+                const sd = b.duration; let pos = 0, off = c.in || 0, guard = 0;
+                while (pos < c.len - 1e-3 && guard++ < 200) { const seg = Math.min(sd - off, c.len - pos); (res.beats || []).forEach(bt => { if (bt >= off && bt < off + seg) out.push(Math.round((c.at + pos + bt - off) * 1000) / 1000); }); pos += seg; off = 0; if (!c.loop) break; }
+            }
+            if (!out.length) { A().toast(T('Aucun temps net dans ce son (il n’a peut-être pas de rythme marqué).'), 'error'); return; }
+            D().beats = [...new Set(out)].sort((a, b) => a - b).slice(0, 5000); changed({redraw: false}); A().toast(T('{n} temps trouvés : les éléments glissés s’y collent (🧲, Alt pour s’en passer).', {n: String(D().beats.length)}));
+        }
         function tracksHtml() {
             const tot = total() || 1, solo = tracks().some(t => t.solo);
             return planNow().map(({track: tr, clips}) => { const K = FX().TRACK_KINDS[tr.kind] || FX().TRACK_KINDS.sfx, off = tr.mute || (solo && !tr.solo);
@@ -594,6 +638,7 @@
             const trk = el.parentElement, r = trk.getBoundingClientRect(), tot = total() || 1, x0 = e.clientX; let moved = false, d = 0;
             const sd = srcDur(c0.media);
             const mv = ev => { if (!moved && Math.abs(ev.clientX - x0) < 3) return; moved = true; d = (ev.clientX - x0) / r.width * tot;
+                const pps = r.width / tot; if (trim === 'r') d = snapT(c0.at + c0.len + d, pps, ev) - c0.at - c0.len; else { const a = snapT(c0.at + d, pps, ev); const e2 = c0.at + c0.len + d, b2 = trim ? e2 : snapT(e2, pps, ev); d = Math.abs(a - c0.at - d) > 1e-9 ? a - c0.at : b2 - c0.at - c0.len; }
                 if (trim === 'l') { d = clamp(d, -Math.min(c0.at, c0.in), c0.len - .1); el.style.left = (c0.at + d) / tot * 100 + '%'; el.style.width = (c0.len - d) / tot * 100 + '%'; }
                 else if (trim === 'r') { const mx = c0.loop || !sd ? tot - c0.at : Math.min(tot - c0.at, sd - c0.in); d = clamp(d, .1 - c0.len, mx - c0.len); el.style.width = (c0.len + d) / tot * 100 + '%'; }
                 else { d = clamp(d, -c0.at, tot - c0.at - .05); el.style.left = (c0.at + d) / tot * 100 + '%'; } };
@@ -671,14 +716,14 @@
          * chemin de mouvement sur l'aperçu, parent, masques, effets, préréglages. Tout ↶ annulable, enregistré dans la scène. */
         const noKf = key => /^(dg|k:)/.test(key);
         const kfTargets = s => RN().elementsOf(s, elSt && elSt.id === s?.id ? elSt.st : null, {all: true}).filter(el => !noKf(el.key) && el.kind !== 'adjust');
-        const kfProps = el => ['x', 'y', 'scale', 'rot', 'op', ...(el.props?.includes('color') || el.kind === 'shape' ? ['color'] : []), 'blur', 'shadow', ...(el.kind === 'shape' ? ['trim'] : []), 'reveal'];
-        const PROPX = () => ({...FX().PROPS, trim: {label: 'Tracé (progressif)', el: 'trim', min: 0, max: 1, step: .01, def: 1, pct: true}});
+        const kfProps = el => ['x', 'y', 'scale', 'rot', 'op', ...(el.props?.includes('color') || el.kind === 'shape' ? ['color'] : []), 'blur', 'shadow', ...(el.kind === 'shape' ? ['trim'] : []), ...(el.kind === 'video' ? ['vt'] : []), 'reveal'];
+        const PROPX = () => FX().PROPS;
         const PL = prop => PROPX()[prop] || FX().PROPS.x;
         const keysOf = (s, key, prop) => (Array.isArray(s?.kf?.[key]?.[prop]) ? s.kf[key][prop] : []);
         const pNow = () => Math.round(pOfScene() * 1000) / 1000;
         const durS = () => RN().durOf(S());
         /** la valeur d'une propriété maintenant (images clés, sinon le réglage de l'élément, sinon la valeur de départ) */
-        function curVal(s, key, prop) { const c = FX().effAt(s, key, pOfScene(), durS()), P = PL(prop), v = c[P.el]; if (P.type === 'color') return /^#[0-9a-f]{6}$/i.test(v || '') ? v : P.def; const n = Number(v); return v === undefined || v === '' || !Number.isFinite(n) ? P.def : n; }
+        function curVal(s, key, prop) { const c = FX().effAt(s, key, pOfScene(), durS()), P = PL(prop); let v = c[P.el]; if (prop === 'vt' && v === undefined) { const L = (s.layers || []).find(x => 'L:' + x.id === key); if (L) v = Math.round(RN().videoTime(s, L, pOfScene(), durS()) * 100) / 100; } if (P.type === 'color') return /^#[0-9a-f]{6}$/i.test(v || '') ? v : P.def; const n = Number(v); return v === undefined || v === '' || !Number.isFinite(n) ? P.def : n; }
         const fmtProp = (prop, v) => { const P = PL(prop); if (P.type === 'color') return v; if (P.pct) return `${Math.round(v * 100)} %`; if (P.mul) return `× ${Number(v).toLocaleString(document.documentElement.lang || 'fr', {maximumFractionDigits: 2})}`; return `${Math.round(v * 10) / 10}${P.unit ? ' ' + P.unit : ''}`; };
         /** pose (ou remplace) une image clé ; sans historique (changed() ensuite) */
         function setKey(s, key, prop, p, v, e = null) {
@@ -742,12 +787,59 @@
             changed({pane: true}); A().toast(T('Images clés collées à partir d’ici.'));
         }
         const BLEND_SEL = c => FX().BLENDS.map(([k, l]) => `<option value="${k}" ${String(c.blend || '') === k ? 'selected' : ''}>${esc(T(l))}</option>`).join('');
+        /* ── 📈 éditeur de courbes : la valeur d'une propriété dans le temps ; ◆ glisser (moment, valeur) ; ○ poignées de Bézier de chaque passage ── */
+        let graphProp = '';
+        const BEZ0 = {linear: [1 / 3, 1 / 3, 2 / 3, 2 / 3], ease: [.42, 0, .58, 1], in: [.42, 0, 1, 1], out: [0, 0, .58, 1]};
+        const GW = 300, GH = 150, GP = 12;
+        function graphGeo(L) {
+            const vs = L.map(k => Number(k.v)), lo0 = Math.min(...vs), hi0 = Math.max(...vs), pad = (hi0 - lo0) * .25 || Math.max(.1, Math.abs(hi0) * .25 || 1);
+            const lo = lo0 - pad, hi = hi0 + pad, X = tt => GP + tt * (GW - 2 * GP), Y = v => GH - GP - (v - lo) / (hi - lo) * (GH - 2 * GP);
+            return {lo, hi, X, Y, iX: x => (x - GP) / (GW - 2 * GP), iY: y => lo + (GH - GP - y) / (GH - 2 * GP) * (hi - lo)};
+        }
+        function graphHtml(s, key) {
+            const props = Object.keys(s.kf?.[key] || {}).filter(pr => PL(pr).type !== 'color' && keysOf(s, key, pr).length >= 2);
+            if (!props.length) return '';
+            if (!props.includes(graphProp)) graphProp = props[0];
+            const L = keysOf(s, key, graphProp).slice().sort((a, b) => a.t - b.t), g = graphGeo(L), pr = graphProp;
+            const pts = Array.from({length: 121}, (_, i) => i / 120).map(q => `${g.X(q).toFixed(1)},${g.Y(Number(FX().valueAt(L, q, pr))).toFixed(1)}`).join(' ');
+            const sp = Array.from({length: 120}, (_, i) => (i + .5) / 120).map(q => Math.abs(Number(FX().valueAt(L, q + .004, pr)) - Number(FX().valueAt(L, q - .004, pr)))), mx = Math.max(...sp) || 1;
+            const speed = sp.map((v, i) => `${g.X((i + .5) / 120).toFixed(1)},${(GH - GP - v / mx * (GH - 2 * GP) * .45).toFixed(1)}`).join(' ');
+            let hs = '';
+            for (let i = 0; i < L.length - 1; i++) { const a = L[i], b = L[i + 1], bz = a.e === 'bez' && Array.isArray(a.b) ? a.b : BEZ0[a.e || 'linear']; if (!bz) continue;
+                const dt = b.t - a.t, dv = Number(b.v) - Number(a.v), h1 = [g.X(a.t + bz[0] * dt), g.Y(Number(a.v) + bz[1] * dv)], h2 = [g.X(a.t + bz[2] * dt), g.Y(Number(a.v) + bz[3] * dv)];
+                hs += `<line x1="${g.X(a.t)}" y1="${g.Y(Number(a.v))}" x2="${h1[0]}" y2="${h1[1]}" stroke="#7048e8"/><line x1="${g.X(b.t)}" y1="${g.Y(Number(b.v))}" x2="${h2[0]}" y2="${h2[1]}" stroke="#7048e8"/><circle cx="${h1[0]}" cy="${h1[1]}" r="4" fill="#fff" stroke="#7048e8" stroke-width="1.5" data-an-gh="${i}|1" style="cursor:move"/><circle cx="${h2[0]}" cy="${h2[1]}" r="4" fill="#fff" stroke="#7048e8" stroke-width="1.5" data-an-gh="${i}|2" style="cursor:move"/>`; }
+            const now = pOfScene();
+            return `${secTag('graph', true)}<summary>📈 ${esc(T('Éditeur de courbes'))}</summary>
+                <label class="an-f"><span>${esc(T('Propriété'))}</span><select data-an-gprop>${props.map(x => `<option value="${x}" ${x === pr ? 'selected' : ''}>${esc(T(PL(x).label))}</option>`).join('')}</select></label>
+                <svg class="an-graph" data-an-graph viewBox="0 0 ${GW} ${GH}" preserveAspectRatio="none" role="img" aria-label="${esc(T('Courbe de {p}', {p: T(PL(pr).label)}))}">
+                    <g style="pointer-events:none"><line x1="${g.X(now)}" y1="0" x2="${g.X(now)}" y2="${GH}" stroke="#e03131" stroke-width="1"/>
+                    <polyline points="${speed}" fill="none" stroke="#9aa0aa" stroke-width="1" stroke-dasharray="3 3"/>
+                    <polyline points="${pts}" fill="none" stroke="#055dff" stroke-width="2" data-an-gcurve/></g>
+                    ${hs}${L.map((k, i) => `<rect x="${g.X(k.t) - 5}" y="${g.Y(Number(k.v)) - 5}" width="10" height="10" transform="rotate(45 ${g.X(k.t)} ${g.Y(Number(k.v))})" fill="#f0a400" stroke="#111" stroke-width="1.5" data-an-gk="${i}" style="cursor:grab"/>`).join('')}
+                    <text x="2" y="10">${esc(fmtProp(pr, g.hi))}</text><text x="2" y="${GH - 2}">${esc(fmtProp(pr, g.lo))}</text></svg>
+                <p class="muted">${esc(T('◆ glisser : moment et valeur · ○ poignées : la forme du passage (Bézier) · pointillés : la vitesse'))}</p></details>`;
+        }
+        function graphDrag(e) {
+            const s = S(), key = elSel, svg = e.target.closest('[data-an-graph]'), gk = e.target.closest('[data-an-gk]'), gh = e.target.closest('[data-an-gh]'); if (!s || !svg || ro || (!gk && !gh)) return;
+            e.preventDefault(); e.stopPropagation();
+            const all = s.kf[key][graphProp], L = all.slice().sort((a, b) => a.t - b.t), g = graphGeo(L), r = svg.getBoundingClientRect();
+            const toV = ev => [(ev.clientX - r.left) / r.width * GW, (ev.clientY - r.top) / r.height * GH];
+            let moved = false;
+            const mv = ev => { moved = true; const [x, y] = toV(ev);
+                if (gk) { const k = L[Number(gk.dataset.anGk)], i = L.indexOf(k), lo = i > 0 ? L[i - 1].t + .005 : 0, hi = i < L.length - 1 ? L[i + 1].t - .005 : 1, P = PL(graphProp);
+                    k.t = Math.round(clamp(g.iX(x), lo, hi) * 1000) / 1000; let v = g.iY(y); if (P.min !== undefined) v = clamp(v, P.min, P.max); k.v = Math.round(v / (P.step || .001)) * (P.step || .001); k.v = Math.round(k.v * 10000) / 10000; }
+                else { const [si, hn] = gh.dataset.anGh.split('|').map(Number), a = L[si], b = L[si + 1], dt = b.t - a.t || 1, dv = Number(b.v) - Number(a.v) || 1e-9; const bz = a.e === 'bez' && Array.isArray(a.b) ? a.b.slice() : (BEZ0[a.e || 'linear'] || BEZ0.linear).slice();
+                    const fx = clamp((g.iX(x) - a.t) / dt, 0, 1), fy = clamp((g.iY(y) - Number(a.v)) / dv, -2, 3); if (hn === 1) { bz[0] = fx; bz[1] = fy; } else { bz[2] = fx; bz[3] = fy; } a.e = 'bez'; a.b = bz.map(z => Math.round(z * 1000) / 1000); }
+                draw(); const box = svg.closest('details'); if (box) { const tmp = document.createElement('div'); tmp.innerHTML = graphHtml(s, key); const ns = tmp.querySelector('[data-an-graph]'); svg.innerHTML = ns.innerHTML; } };
+            const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (moved) { all.sort((a, b) => a.t - b.t); changed({pane: true}); } };
+            window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+        }
         /** le panneau ◆ Animer d'un élément (dans « ✎ chaque élément ») */
         function kfPanelHtml(s, el) {
             if (noKf(el.key) || el.kind === 'adjust') return '';
             const key = el.key, c = s.els?.[key] || {}, dis = ro ? 'disabled' : '', others = kfTargets(s).filter(x => x.key !== key);
             const rows = kfProps(el).filter(pr => pr !== 'reveal' || c.revealDir).map(pr => {
-                const P = PL(pr), v = curVal(s, key, pr), L = keysOf(s, key, pr), here = L.some(k => Math.abs(k.t - pOfScene()) <= .004);
+                const P = pr === 'vt' ? {...PL(pr), max: Math.max(1, Math.ceil(Number((s.layers || []).find(x => 'L:' + x.id === key)?.vdur) || 60))} : PL(pr), v = curVal(s, key, pr), L = keysOf(s, key, pr), here = L.some(k => Math.abs(k.t - pOfScene()) <= .004);
                 const ctl = P.type === 'color' ? `<input type="color" value="${esc(v)}" data-an-kv="${pr}" ${dis}>` : `<input type="range" min="${P.min}" max="${P.max}" step="${P.step}" value="${v}" data-an-kv="${pr}" ${dis}>`;
                 return `<div class="an-kfrow${P.type === 'color' ? ' is-color' : ''}"><button type="button" class="an-kfbtn${L.length ? ' has' : ''}${here ? ' is-on' : ''}" data-an-kfk="${pr}" aria-pressed="${here}" title="${esc(here ? T('Enlever l’image clé de ce moment') : T('Poser une image clé à ce moment (la valeur d’ici)'))}" aria-label="${esc(T('Image clé : {p}', {p: T(P.label)}))}" ${dis}>◆</button><span class="an-kfl">${esc(T(P.label))}</span>${ctl}${P.type === 'color' ? '' : `<output data-an-kvo="${pr}">${esc(fmtProp(pr, v))}</output>`}</div>`;
             }).join('');
@@ -757,6 +849,7 @@
             return `<div class="an-kf" data-an-kfbox><h5>◆ ${esc(T('Animer (images clés)'))}</h5><p class="muted">${esc(T('Mets la tête de lecture, change une valeur : une image clé ◆ se pose (dès qu’une propriété en a une). Entre deux images clés, la valeur glisse.'))}</p>
                 <div class="an-kfnav"><button type="button" class="button small secondary" data-an-kfgo="-1" ${ts.some(x => x < pOfScene() - .004) ? '' : 'disabled'}>◀ ◆</button><span class="muted">${esc(T('Moments : {n}', {n: String(ts.length)}))}</span><button type="button" class="button small secondary" data-an-kfgo="1" ${ts.some(x => x > pOfScene() + .004) ? '' : 'disabled'}>◆ ▶</button></div>
                 ${rows}
+                ${graphHtml(s, key)}
                 ${ro ? '' : `<div class="an-row an-kfacts"><button type="button" class="button small secondary" data-an="kfcopy">📋 ${esc(T('Copier'))}</button><button type="button" class="button small secondary" data-an="kfpaste" ${kfClip ? '' : 'disabled'}>📋 ${esc(T('Coller ici'))}</button><button type="button" class="button small secondary" data-an="kfclear" ${ts.length ? '' : 'disabled'}>🗑 ${esc(T('Tout enlever'))}</button></div>`}
                 ${ts.length ? sel2('data-an-kfease', [['', '—'], ...FX().EASE_LIST.filter(x => x[0] !== 'bez')], '', 'Courbe de toutes ses images clés') : ''}
                 ${secTag('preset')}<summary>🪄 ${esc(T('Préréglages d’animation'))}</summary>
@@ -797,6 +890,10 @@
                 `<p class="muted an-el-hint">${esc(T('« Tracé (progressif) » ◆ dessine le contour peu à peu (de 0 à 100 %).'))}</p>`);
             if (L.kind === 'film') out.push(`<p class="an-media">🎞 ${esc(L.title || '')} ${ro ? '' : `<button type="button" class="link-button" data-an="filmpick">${esc(T('Changer…'))}</button> <button type="button" class="link-button" data-an="filmedit">✎ ${esc(T('Modifier ce film'))}</button>`}</p>`,
                 row('size', 'Taille (part de l’image)', num('size', .05, 2, .05, L.size ?? .5)), row('in', 'Commence à (s dans ce film)', num('in', 0, 36000, .1, L.in ?? 0)), row('speed', 'Vitesse', num('speed', .1, 10, .05, L.speed ?? 1)), tog('loop', 'En boucle', L.loop), tog('border', 'Bord blanc', L.border !== false));
+            if (L.kind === 'video') out.push(`<p class="an-media">📹 ${esc(L.media?.title || '')} ${ro ? '' : `<button type="button" class="link-button" data-an="vidpick">${esc(T('Changer…'))}</button>`}</p>`,
+                row('size', 'Taille (part de l’image)', num('size', .05, 2, .05, L.size ?? .5)), row('in', 'Commence à (s dans la vidéo)', num('in', 0, 36000, .1, L.in ?? 0)), row('speed', 'Vitesse (sans remappage)', num('speed', .1, 10, .05, L.speed ?? 1)), tog('border', 'Bord blanc', L.border),
+                `<p class="muted an-el-hint">⏱ ${esc(T('Remappage temporel : ◆ « Temps de la vidéo (s) » dit quel moment de la vidéo se voit. Une pente forte = accéléré, faible = ralenti, deux valeurs égales = image figée (📈 éditeur de courbes pour la vitesse).'))}</p>`,
+                ro ? '' : `<div class="an-row"><button type="button" class="button small secondary" data-an="vidfreeze">❄ ${esc(T('Figer l’image ici (1 s)'))}</button><button type="button" class="button small secondary" data-an="vidslow">🐢 ${esc(T('Ralenti × 0,5 d’ici (2 s)'))}</button></div>`);
             if (L.kind === 'adjust') out.push(`<p class="muted an-el-hint">${esc(T('Un calque d’ajustement change tout ce qui est dessous, pendant sa durée.'))}</p>`, ...FX().ADJ.map(([k, l, mn, mx, st]) => row('fx.' + k, l, `<span class="an-pv"><input type="range" data-an-lf="fx.${k}" min="${mn}" max="${mx}" step="${st}" value="${Number(L.fx?.[k]) || 0}" ${dis}><output>${Math.round((Number(L.fx?.[k]) || 0) * 100) / 100}</output></span>`)), row('fx.tint', 'Teinte', col('fx.tint', L.fx?.tint, '#c08040')), row('fx.tintAmt', 'Force de la teinte', num('fx.tintAmt', 0, 1, .05, L.fx?.tintAmt ?? 0)));
             if (!ro) out.push(`<div class="an-row"><button type="button" class="button small secondary" data-an="layerup">↑ ${esc(T('Devant'))}</button><button type="button" class="button small secondary" data-an="layerdown">↓ ${esc(T('Derrière'))}</button><button type="button" class="button small secondary" data-an="layerdup">⧉ ${esc(T('Dupliquer'))}</button><button type="button" class="button small secondary" data-an="layerdel">🗑 ${esc(T('Supprimer'))}</button></div>`);
             return `<div class="an-lyrbox">${out.join('')}</div>`;
@@ -812,6 +909,7 @@
                 {icon: '⭐', label: T('Forme : étoile'), run: () => add({kind: 'shape', shape: 'star', x: .5, y: .5, w: .18, h: .32, color: '#ffd84a'})},
                 {icon: '➖', label: T('Forme : ligne'), run: () => add({kind: 'shape', shape: 'line', x: .5, y: .5, w: .4, h: .02, color: '#ffd84a', strokeW: .8})},
                 '-', {icon: '🎛', label: T('Calque d’ajustement (effets sur ce qui est dessous)'), run: () => add({kind: 'adjust', fx: {sat: -1}})},
+                {icon: '📹', label: T('Une vidéo des médias (remappage temporel)…'), run: async () => { const m = await pickVideo(); if (m) add({kind: 'video', media: m, x: .5, y: .5, size: .5, speed: 1, vdur: await vidDur(m)}); }},
                 {icon: '🎞', label: T('Un autre film du Studio (modifiable)…'), run: async () => { const f = await pickFilm(); if (f) add({kind: 'film', projectId: f.id, title: f.name, x: .5, y: .5, size: .5, loop: true}); }},
             ], {title: T('Ajouter un élément')});
         }
@@ -822,7 +920,59 @@
             return d ? {id: Number(d.id), name: d.name} : null;
         }
         /** ✎ le chemin de mouvement de l'élément choisi sur l'aperçu : la ligne qu'il suit, une poignée par image clé (glisser : la déplacer) */
+        /* ── 📐 cadres de sécurité (titre 80 %, action 90 %), règles, repères d'alignement déplaçables (sur l'aperçu seulement, pas dans la vidéo) ── */
+        const VIEW = () => (D().view && typeof D().view === 'object' ? D().view : {});
+        const guides = () => { const g = D().guides && typeof D().guides === 'object' ? D().guides : {}; return {x: Array.isArray(g.x) ? g.x : [], y: Array.isArray(g.y) ? g.y : []}; };
+        let snapLines = [];
+        function paintGuides() {
+            const svg = $('[data-an-guides]'); if (!svg) return;
+            const V = VIEW(), G = guides(), r = cv.getBoundingClientRect(), v = view.getBoundingClientRect(); if (!r.width) return;
+            const ox = r.left - v.left, oy = r.top - v.top, w = r.width, h = r.height, RS = 14;
+            svg.setAttribute('width', v.width); svg.setAttribute('height', v.height); svg.setAttribute('viewBox', `0 0 ${v.width} ${v.height}`);
+            const rect = (k, col, lab) => `<rect x="${ox + w * (1 - k) / 2}" y="${oy + h * (1 - k) / 2}" width="${w * k}" height="${h * k}" fill="none" stroke="${col}" stroke-width="1" stroke-dasharray="6 4"/><text x="${ox + w * (1 - k) / 2 + 4}" y="${oy + h * (1 - k) / 2 + 11}" fill="${col}" font-size="10">${esc(lab)}</text>`;
+            let out = V.safe ? rect(.9, '#4dd0ff', T('Action')) + rect(.8, '#ffd84a', T('Titre')) + `<line x1="${ox + w / 2 - 8}" y1="${oy + h / 2}" x2="${ox + w / 2 + 8}" y2="${oy + h / 2}" stroke="#4dd0ff"/><line x1="${ox + w / 2}" y1="${oy + h / 2 - 8}" x2="${ox + w / 2}" y2="${oy + h / 2 + 8}" stroke="#4dd0ff"/>` : '';
+            out += G.x.map((g, i) => `<line class="an-gl" data-an-g="x|${i}" x1="${ox + g * w}" y1="${oy}" x2="${ox + g * w}" y2="${oy + h}" stroke="#00e5ff" stroke-width="1.5"/><line class="an-gl" data-an-g="x|${i}" x1="${ox + g * w}" y1="${oy}" x2="${ox + g * w}" y2="${oy + h}" stroke="transparent" stroke-width="9"/>`).join('');
+            out += G.y.map((g, i) => `<line class="an-gl h" data-an-g="y|${i}" x1="${ox}" y1="${oy + g * h}" x2="${ox + w}" y2="${oy + g * h}" stroke="#00e5ff" stroke-width="1.5"/><line class="an-gl h" data-an-g="y|${i}" x1="${ox}" y1="${oy + g * h}" x2="${ox + w}" y2="${oy + g * h}" stroke="transparent" stroke-width="9"/>`).join('');
+            out += snapLines.map(([ax, f]) => (ax === 'x' ? `<line x1="${ox + f * w}" y1="${oy}" x2="${ox + f * w}" y2="${oy + h}" stroke="#ff2bd6" stroke-width="1" data-an-snapl/>` : `<line x1="${ox}" y1="${oy + f * h}" x2="${ox + w}" y2="${oy + f * h}" stroke="#ff2bd6" stroke-width="1" data-an-snapl/>`)).join('');
+            if (V.rulers) {
+                const tick = (n, ax) => Array.from({length: n + 1}, (_, i) => i / n).map(f => (ax === 'x' ? `<line x1="${ox + f * w}" y1="${oy}" x2="${ox + f * w}" y2="${oy + (i10(f) ? RS : RS / 2)}" stroke="#555" style="pointer-events:none"/>` : `<line x1="${ox}" y1="${oy + f * h}" x2="${ox + (i10(f) ? RS : RS / 2)}" y2="${oy + f * h}" stroke="#555" style="pointer-events:none"/>`)).join('');
+                out += `<g class="an-rulerg" style="color:#888"><rect data-an-ruler="x" x="${ox}" y="${oy}" width="${w}" height="${RS}" fill="rgba(255,255,255,.88)" stroke="#111" style="pointer-events:auto;cursor:copy"/><rect data-an-ruler="y" x="${ox}" y="${oy}" width="${RS}" height="${h}" fill="rgba(255,255,255,.88)" stroke="#111" style="pointer-events:auto;cursor:copy"/>${tick(20, 'x')}${tick(20, 'y')}</g>`;
+            }
+            svg.innerHTML = out; svg.toggleAttribute('hidden', !out);
+        }
+        const i10 = f => Math.abs(f * 10 - Math.round(f * 10)) < 1e-6;
+        function viewMenu(btn) {
+            const V = VIEW(), set = (k, v) => { D().view = {...VIEW(), [k]: v}; if (!v) delete D().view[k]; changed({redraw: false, list: false, tl: false}); paintGuides(); };
+            UI().menuAt?.(btn, [
+                {icon: V.safe ? '✓' : '', label: T('Cadres de sécurité (titre, action)'), run: () => set('safe', !V.safe)},
+                {icon: V.rulers ? '✓' : '', label: T('Règles (clic ou glisser depuis une règle : un repère)'), run: () => set('rulers', !V.rulers)},
+                {icon: V.nosnap ? '' : '✓', label: T('Aimant d’alignement (centre, bords, repères, autres éléments)'), run: () => set('nosnap', !V.nosnap)},
+                '-', {icon: '＋', label: T('Repère vertical au milieu'), run: () => addGuide('x', .5)}, {icon: '＋', label: T('Repère horizontal au milieu'), run: () => addGuide('y', .5)},
+                {icon: '🗑', label: T('Enlever tous les repères d’alignement'), danger: true, disabled: !guides().x.length && !guides().y.length, run: () => { delete D().guides; changed({redraw: false, list: false, tl: false}); paintGuides(); }},
+            ], {title: `📐 ${T('Aperçu')}`});
+        }
+        function addGuide(ax, f) { const G = guides(); G[ax].push(Math.round(clamp(f, 0, 1) * 1000) / 1000); D().guides = G; changed({redraw: false, list: false, tl: false}); paintGuides(); return G[ax].length - 1; }
+        /** glisser un repère (le sortir de l'image : il s'en va) */
+        function guideDrag(e, ax, i) {
+            const r = cv.getBoundingClientRect(); e.preventDefault(); e.stopPropagation();
+            const at = ev => (ax === 'x' ? (ev.clientX - r.left) / r.width : (ev.clientY - r.top) / r.height);
+            const mv = ev => { const G = guides(); G[ax][i] = Math.round(at(ev) * 1000) / 1000; D().guides = G; paintGuides(); };
+            const up = ev => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); const G = guides(), f = at(ev); if (f < -.01 || f > 1.01) G[ax].splice(i, 1); else G[ax][i] = Math.round(f * 1000) / 1000; D().guides = G; if (!G.x.length && !G.y.length) delete D().guides; changed({redraw: false, list: false, tl: false}); paintGuides(); };
+            window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+        }
+        /** 🧲 l'aimant d'alignement d'un élément glissé : ses bords et son centre vont au centre / aux bords de l'image, aux repères, aux autres éléments (6 pixels d'écran) */
+        function alignSnap(b, ddx, ddy, ev, skip) {
+            snapLines = []; if (ev?.altKey || VIEW().nosnap || !b) return [ddx, ddy];
+            const r = cv.getBoundingClientRect(), tx = 6 * cv.width / r.width, ty = 6 * cv.height / r.height, W = cv.width, H = cv.height, G = guides();
+            const others = elBoxes().filter(o => o.key !== skip && !o.svg && o.key !== 'picture');
+            const cxs = [0, W / 2, W, ...G.x.map(g => g * W), ...others.flatMap(o => [o.x, o.x + o.w / 2, o.x + o.w])], cys = [0, H / 2, H, ...G.y.map(g => g * H), ...others.flatMap(o => [o.y, o.y + o.h / 2, o.y + o.h])];
+            const best = (pts, cands, tol) => { let bd = tol, out = null; pts.forEach(p => cands.forEach(c => { const d = Math.abs(c - p); if (d < bd) { bd = d; out = [c - p, c]; } })); return out; };
+            const nx = b.x + ddx, ny = b.y + ddy, sx = best([nx, nx + b.w / 2, nx + b.w], cxs, tx), sy = best([ny, ny + b.h / 2, ny + b.h], cys, ty);
+            if (sx) { ddx += sx[0]; snapLines.push(['x', sx[1] / W]); } if (sy) { ddy += sy[0]; snapLines.push(['y', sy[1] / H]); }
+            return [ddx, ddy];
+        }
         function paintPath() {
+            paintGuides();
             const svg = $('[data-an-path]'), s = S(); if (!svg) return;
             const key = elOpen && elSel && s && !noKf(elSel) && (keysOf(s, elSel, 'x').length || keysOf(s, elSel, 'y').length) ? elSel : '';
             const b = key ? elBoxes().find(x => x.key === key) : null; if (!b) { svg.setAttribute('hidden', ''); svg.innerHTML = ''; return; }
@@ -900,10 +1050,15 @@
         /* ── 🔊 ◆ ＋ les gestes des pistes son, des images clés et des éléments ajoutés ── */
         $('[data-an-tl]').addEventListener('pointerdown', e => {
             if (ro || e.button) return; const s = S();
+            const mk = e.target.closest('[data-an-mk]');
+            if (mk) { e.preventDefault(); e.stopPropagation(); const m = markers().find(x => x.id === mk.dataset.anMk); if (!m) return; const r = mk.parentElement.getBoundingClientRect(), tot = total() || 1, x0 = e.clientX, t0 = Number(m.t) || 0; let moved = false, nt = t0;
+                const mv = ev => { if (!moved && Math.abs(ev.clientX - x0) < 3) return; moved = true; nt = clamp(snapT(t0 + (ev.clientX - x0) / r.width * tot, r.width / tot, ev), 0, tot); mk.style.left = nt / tot * 100 + '%'; };
+                const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (!moved) return markerMenu(mk, m); m.t = Math.round(nt * 1000) / 1000; markers().sort((a, b) => a.t - b.t); changed({redraw: false}); };
+                window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); return; }
             const clip = e.target.closest('[data-an-clip]'); if (clip) { e.preventDefault(); e.stopPropagation(); clipDrag(e, clip); return; }
             const lyr = e.target.closest('[data-an-lyr]');
             if (lyr && s) { e.preventDefault(); e.stopPropagation(); const L = (s.layers || []).find(x => x.id === lyr.dataset.anLyr); if (!L) return; const trim = !!e.target.closest('[data-an-trim]'), r = lyr.parentElement.getBoundingClientRect(), x0 = e.clientX, d = RN().durOf(s), t0 = Number(L.t) || 0, w0 = Number(L.dur) > 0 ? Number(L.dur) / d : 1 - t0; let moved = false, dd = 0;
-                const mv = ev => { if (!moved && Math.abs(ev.clientX - x0) < 3) return; moved = true; dd = (ev.clientX - x0) / r.width; if (trim) lyr.style.width = clamp(w0 + dd, .01, 1 - t0) * 100 + '%'; else lyr.style.left = clamp(t0 + dd, 0, .99) * 100 + '%'; };
+                const mv = ev => { if (!moved && Math.abs(ev.clientX - x0) < 3) return; moved = true; dd = (ev.clientX - x0) / r.width; if (trim) lyr.style.width = clamp(w0 + dd, .01, 1 - t0) * 100 + '%'; else { const st0 = sceneStart(sel); dd = (snapT(st0 + (t0 + dd) * d, r.width / d, ev) - st0) / d - t0; lyr.style.left = clamp(t0 + dd, 0, .99) * 100 + '%'; } };
                 const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (!moved) { openEls('L:' + L.id); return; } if (trim) L.dur = Math.round(clamp(w0 + dd, .01, 1 - t0) * d * 10) / 10; else L.t = Math.round(clamp(t0 + dd, 0, .99) * 1000) / 1000; changed({pane: true}); };
                 window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); return; }
             const kd = e.target.closest('[data-an-kd], [data-an-kp]');
@@ -911,12 +1066,13 @@
                 let key, tt, prop = '', idx = -1; if (kd.dataset.anKd) { const i = kd.dataset.anKd.lastIndexOf('|'); key = kd.dataset.anKd.slice(0, i); tt = Number(kd.dataset.anKd.slice(i + 1)); } else { const q = kd.dataset.anKp.split('|'); idx = Number(q.pop()); prop = q.pop(); key = q.join('|'); tt = keysOf(s, key, prop)[idx]?.t ?? 0; }
                 const props = prop ? [prop] : Object.keys(s.kf?.[key] || {}), moving = props.flatMap(pr => keysOf(s, key, pr).filter(k => Math.abs(k.t - tt) < .0006));
                 const r = kd.parentElement.getBoundingClientRect(), x0 = e.clientX; let moved = false, np = tt;
-                const mv = ev => { if (!moved && Math.abs(ev.clientX - x0) < 3) return; moved = true; np = clamp(tt + (ev.clientX - x0) / r.width, 0, 1); kd.style.left = np * 100 + '%'; };
+                const mv = ev => { if (!moved && Math.abs(ev.clientX - x0) < 3) return; moved = true; const st0 = sceneStart(sel), dd = durS(); np = clamp((snapT(st0 + (tt + (ev.clientX - x0) / r.width) * dd, r.width / dd, ev) - st0) / dd, 0, 1); kd.style.left = np * 100 + '%'; };
                 const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up);
                     if (!moved) { elSel = key; return kfMenu(kd, key, tt, prop, idx); }
                     moving.forEach(k => { k.t = Math.round(np * 1000) / 1000; }); props.forEach(pr => s.kf[key][pr].sort((a, b) => a.t - b.t)); changed({pane: true}); };
                 window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); return; }
         }, true);
+        $('[data-an-tl]').addEventListener('dblclick', e => { const mk = e.target.closest('[data-an-mk]'); if (mk && !ro) { e.stopPropagation(); const m = markers().find(x => x.id === mk.dataset.anMk); if (m) renameMarker(m); } }, true);
         $('[data-an-tl]').addEventListener('dblclick', e => {
             if (ro) return; const s = S(), kd = e.target.closest('[data-an-kd], [data-an-kp]'); if (!kd || !s) return; e.stopPropagation();
             if (kd.dataset.anKd) { const i = kd.dataset.anKd.lastIndexOf('|'), key = kd.dataset.anKd.slice(0, i), tt = Number(kd.dataset.anKd.slice(i + 1)); Object.keys(s.kf?.[key] || {}).forEach(pr => { s.kf[key][pr] = s.kf[key][pr].filter(k => Math.abs(k.t - tt) >= .0006); }); cleanKf(s, key); }
@@ -954,6 +1110,19 @@
                 case 'kfclear': { const old = JSON.parse(JSON.stringify(s.kf?.[elSel] || {})), key = elSel; if (s.kf) delete s.kf[key]; cleanKf(s, key); changed({pane: true}); A().undoToast?.(T('Images clés enlevées.'), {undo: () => { s.kf = s.kf || {}; s.kf[key] = old; changed({pane: true}); }}); return true; }
                 case 'preset': { const name = $('[data-an-preset]')?.value, dd = Number($('[data-an-presetd]')?.value || 1); if (!name) { A().toast(T('Choisis un préréglage.'), 'error'); return true; } FX().applyPreset(s, elSel, name, pOfScene(), dd / durS()); changed({pane: true}); return true; }
                 case 'layeradd': addLayerMenu(b); return true;
+                case 'vidpick': { const L = layer(), m = await pickVideo(); if (L && m) { L.media = m; L.vdur = await vidDur(m); changed({pane: true}); } return true; }
+                case 'vidfreeze': case 'vidslow': { const L = layer(); if (!L) return true; const key = 'L:' + L.id, dd = durS(), p0 = pNow(), RNv = q => Math.round(RN().videoTime(FX().applyKf(s, q, dd), L, q, dd) * 100) / 100, L0 = keysOf(s, key, 'vt');
+                    const t1 = clamp(p0 + (d === 'vidfreeze' ? 1 : 2) / dd, 0, 1), cur = RNv(p0), sp = clamp(Number(L.speed) || 1, .1, 10);
+                    if (!L0.length) { setKey(s, key, 'vt', 0, RNv(0), 'linear'); setKey(s, key, 'vt', 1, RNv(1), 'linear'); }
+                    const after = RNv(t1);
+                    if (d === 'vidfreeze') { setKey(s, key, 'vt', p0, cur, 'linear'); setKey(s, key, 'vt', t1, cur, 'linear'); }
+                    else { setKey(s, key, 'vt', p0, cur, 'linear'); setKey(s, key, 'vt', t1, Math.round((cur + (t1 - p0) * dd * sp * .5) * 100) / 100, 'linear'); }
+                    // la suite reprend à la vitesse d'avant, décalée
+                    const shift = (d === 'vidfreeze' ? cur : Math.round((cur + (t1 - p0) * dd * sp * .5) * 100) / 100) - after; keysOf(s, key, 'vt').forEach(k => { if (k.t > t1 + 1e-6) k.v = Math.max(0, Math.round((Number(k.v) + shift) * 100) / 100); });
+                    changed({pane: true}); return true; }
+                case 'mkadd': { D().markers = markers(); const m = {id: uid(), t: Math.round(t * 1000) / 1000, name: T('Repère {n}', {n: String(markers().length + 1)}), color: MK_COLORS[markers().length % MK_COLORS.length][0]}; D().markers.push(m); D().markers.sort((a, b) => a.t - b.t); changed({redraw: false}); return true; }
+                case 'beats': findBeats(); return true;
+                case 'viewmenu': viewMenu(b); return true;
                 case 'layerup': case 'layerdown': { const L = s.layers || [], i = L.findIndex(x => 'L:' + x.id === elSel), j = i + (d === 'layerup' ? 1 : -1); if (i < 0 || j < 0 || j >= L.length) return true; [L[i], L[j]] = [L[j], L[i]]; changed({pane: true}); return true; }
                 case 'layerdup': { const L = layer(); if (!L) return true; const n = {...JSON.parse(JSON.stringify(L)), id: uid(), name: L.name ? T('{n} (copie)', {n: L.name}) : ''}; if (n.kind !== 'adjust') { n.x = clamp((Number(L.x ?? .5)) + .04, -1, 2); n.y = clamp((Number(L.y ?? .5)) + .04, -1, 2); } s.layers.splice(s.layers.indexOf(L) + 1, 0, n); const k0 = 'L:' + L.id, k1 = 'L:' + n.id; if (s.kf?.[k0]) s.kf[k1] = JSON.parse(JSON.stringify(s.kf[k0])); if (s.els?.[k0]) s.els[k1] = JSON.parse(JSON.stringify(s.els[k0])); elSel = k1; changed({pane: true}); return true; }
                 case 'layerdel': { const L = layer(); if (!L) return true; const i = s.layers.indexOf(L), k = 'L:' + L.id, kf0 = s.kf?.[k], els0 = s.els?.[k]; s.layers.splice(i, 1); if (s.kf) delete s.kf[k]; if (s.els) delete s.els[k]; cleanKf(s, k); elSel = ''; changed({pane: true}); A().undoToast?.(T('Élément supprimé.'), {undo: () => { s.layers.splice(i, 0, L); if (kf0) { s.kf = s.kf || {}; s.kf[k] = kf0; } if (els0) { s.els = s.els || {}; s.els[k] = els0; } elSel = k; changed({pane: true}); }}); return true; }
@@ -1009,6 +1178,7 @@
             return false;
         }
         dlg.addEventListener('input', e => { aeInput(e, false); });
+        dlg.addEventListener('change', e => { const sb = e.target.closest('[data-an-snapbeats]'); if (sb && !ro) { if (sb.checked) delete D().snapBeats; else D().snapBeats = false; changed({redraw: false}); } });
         dlg.addEventListener('toggle', e => { const d = e.target; if (d?.dataset?.anSec) { if (d.open) secOpen.add(d.dataset.anSec); else secOpen.delete(d.dataset.anSec); } }, true);
         /** 🎬 refait le film et le renvoie au Montage vidéo (le morceau garde le lien vers ce film : « ✎ Modifier l'animation ») */
         async function sendToMontage({q = Number(D().quality) || 1080, fps = Number(D().fps) || 30, fmt = '', onProgress = null, signal = null, keepOpen = false} = {}) {
@@ -1027,6 +1197,13 @@
         }
         /* ── la caméra à la souris, sur l'aperçu ── */
         const view = $('[data-an-view]');
+        dlg.addEventListener('pointerdown', e => { if (e.target.closest?.('[data-an-graph]')) graphDrag(e); }, true);
+        dlg.addEventListener('change', e => { const gp = e.target.closest('[data-an-gprop]'); if (gp) { graphProp = gp.value; paintPane(); } });
+        $('[data-an-guides]').addEventListener('pointerdown', e => {
+            if (ro || e.button) return; const g = e.target.closest('[data-an-g]'), ru = e.target.closest('[data-an-ruler]');
+            if (g) { const [ax, i] = g.dataset.anG.split('|'); guideDrag(e, ax, Number(i)); return; }
+            if (ru) { const ax = ru.dataset.anRuler, r = cv.getBoundingClientRect(), i = addGuide(ax, ax === 'x' ? (e.clientX - r.left) / r.width : (e.clientY - r.top) / r.height); guideDrag(e, ax, i); }
+        });
         view.addEventListener('pointerdown', e => {
             const s = S(); if (!s) return;
             const hit = elOpen || s.cam?.mode !== 'keys' || ro ? hitAt(e.clientX, e.clientY) : null, el = hit && RN().elementsOf(s, null).find(x => x.key === hit.key);
@@ -1037,8 +1214,9 @@
                 // une part de l'image (le Studio) ; une part du dessin du diagramme (ses éléments)
                 const fx = hit.svg && put ? (cv.width / r.width) * (put.sw / put.w) / put.r.w : 1 / r.width, fy = hit.svg && put ? (cv.height / r.height) * (put.sh / put.h) / put.r.h : 1 / r.height;
                 let moved = false;
-                const mv = ev => { if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 3) return; moved = true; setEl(s, el, 'dx', Math.round(clamp(dx0 + (ev.clientX - x0) * fx, -1, 1) * 1000) / 1000); setEl(s, el, 'dy', Math.round(clamp(dy0 + (ev.clientY - y0) * fy, -1, 1) * 1000) / 1000); draw(); };
-                const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (moved) changed({pane: true, list: false, tl: false}); };
+                const b0 = hit.svg ? null : elBoxes().find(x => x.key === el.key);
+                const mv = ev => { if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 3) return; moved = true; let ddx = (ev.clientX - x0) * cv.width / r.width, ddy = (ev.clientY - y0) * cv.height / r.height; if (b0) [ddx, ddy] = alignSnap(b0, ddx, ddy, ev, el.key); const mx = hit.svg ? (ev.clientX - x0) * fx : ddx / cv.width, my = hit.svg ? (ev.clientY - y0) * fy : ddy / cv.height; setEl(s, el, 'dx', Math.round(clamp(dx0 + mx, -1, 1) * 1000) / 1000); setEl(s, el, 'dy', Math.round(clamp(dy0 + my, -1, 1) * 1000) / 1000); draw(); };
+                const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); snapLines = []; paintGuides(); if (moved) changed({pane: true, list: false, tl: false}); };
                 window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
                 return;
             }

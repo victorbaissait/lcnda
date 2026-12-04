@@ -57,11 +57,18 @@ const GB_FIX = {
     MX: {word: 'municipios', q: 'complet'},
     AU: {word: 'local government areas', q: 'complet', codes: 'identifiant geoBoundaries (Local Government Areas de l’ABS)'},
     RU: {word: 'raïons', codes: 'identifiant geoBoundaries (noms anglais des raïons : les lieux se rattachent surtout par leurs coordonnées)'},
+    // noms abîmés ou absents au niveau choisi automatiquement : un niveau au-dessus, aux noms lisibles
+    IR: {gb: 'IRN/ADM2', word: 'shahrestans', q: 'approximatif', qn: 'Les dehestans (ADM4) ont des noms illisibles dans la source : les shahrestans (comtés) à la place.'},
+    BJ: {gb: 'BEN/ADM2', word: 'communes', q: 'complet'}, // les 77 communes (ADM3 : arrondissements aux accents perdus)
+    FJ: {gb: 'FJI/ADM3', word: 'tikina', q: 'approximatif', qn: 'Les zones de recensement (ADM4) n’ont que des numéros : les tikina (districts) à la place.'},
+    QA: {gb: 'QAT/ADM1', word: 'municipalités', q: 'complet'}, // ADM2 : des numéros à la place des noms
     IN: {gb: 'IND/ADM3', word: 'tehsils et taluks', q: 'approximatif', qn: 'Les 650 000 villages de l’Inde (ADM5) seraient trop lourds : les sous-districts (tehsils, taluks) à la place.'},
     // le niveau municipal d'un pays, même étendu (surface moyenne au-dessus de 600 km²) : « complet »
     ...Object.fromEntries(['RS', 'ME', 'MK', 'AL', 'BA', 'CO', 'GT', 'HN', 'SV', 'NI', 'CR', 'PA', 'EC', 'VE', 'CL', 'UY', 'PY', 'BO', 'IS', 'LT', 'LV', 'EE', 'CY', 'MT', 'UA', 'JP', 'KR', 'TW', 'PH', 'VN', 'TH', 'NZ', 'ZA', 'CU', 'DO', 'PR', 'JM']
         .map(c => [c, {q: 'complet'}])),
 };
+// noms tout en majuscules dans la source : « PANAMÁ » → « Panamá »
+['PA', 'GQ', 'SO', 'PK', 'SG'].forEach(c => { GB_FIX[c] = {...GB_FIX[c], titleCase: true}; });
 /* ───── mis de côté ───── */
 // Déjà dans l'app (assets/data/geo/<pays>-communes.json.gz ; l'outre-mer français est dans fr-communes)
 const SHIPPED = new Set(['FR', 'BE', 'CH', 'LU', 'GP', 'MQ', 'RE', 'YT', 'GF', 'PM', 'BL', 'MF']);

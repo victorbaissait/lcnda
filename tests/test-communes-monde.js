@@ -40,7 +40,9 @@ const sandbox = {window: {}, console, setTimeout, clearTimeout, performance, Tex
     fetch: async url => {
         const rel = String(url).split('?')[0]; asked.push(rel);
         if (/^https?:/.test(rel)) throw new Error('réseau interdit : ' + rel);
-        const file = rel === 'assets/data/tw-communes_de.json.gz' ? (installedPacks['tw-communes_de'] ? FIX : null) : path.join(root, rel);
+        // le pack d'essai sert aussi pour deux « États » d'un pays découpé (tw-communes_us_ak, tw-communes_us_al)
+        const pk = (rel.match(/^assets\/data\/(tw-communes_[a-z_]+)\.json\.gz$/) || [])[1];
+        const file = pk ? (installedPacks[pk] ? FIX : null) : path.join(root, rel);
         if (!file || !fs.existsSync(file)) return {ok: false, status: 404, json: async () => ({}), arrayBuffer: async () => new ArrayBuffer(0)};
         const b = fs.readFileSync(file); return {ok: true, json: async () => JSON.parse(b.toString('utf8')), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length)};
     }};
@@ -49,7 +51,7 @@ for (const f of ['heritage-diagrams-render.js', 'heritage-diagram-cartes.js', 'h
 const ext = sandbox.window.LCNDA_EXT, R = ext.diagramRender, DC = ext.diagramCartes, CM = ext.communesMonde;
 ext.grandsPacks = {fmtSize: b => `${(Math.round(b / 1e5) / 10).toLocaleString('fr-FR')} Mo`,
     status: async () => ({packs: J(installedPacks)}),
-    install: async id => { gpCalls.push(['install', id]); installedPacks[id] = {size: fs.statSync(FIX).size}; return true; },
+    install: async ids => { for (const id of [].concat(ids)) { gpCalls.push(['install', id]); installedPacks[id] = {size: fs.statSync(FIX).size}; } return true; }, // comme app-grands-packs.js : un id ou une liste
     remove: async id => { gpCalls.push(['remove', id]); delete installedPacks[id]; }};
 const titles = svg => (svg.match(/<title>[^<]*/g) || []).map(x => x.slice(7));
 const draw = async (o, rows, W = 700) => { const s = await R.KINDS.choropleth.resolve({kind: 'choropleth', o, series: [{name: 'Naissances'}], rows}); return R.svg(s, W); };
@@ -77,7 +79,7 @@ step('pas installé : pas de niveau « Communes », le bouton « ⤓ Télécharg
     assert.ok(!CM.isInstalled('DE'));
     assert.ok(!DC.paysLevels('DE').some(l => l[0] === 'com'), JSON.stringify(DC.paysLevels('DE')));
     const h = CM.offerHtml('DE'); assert.match(h, /data-cmw-install="DE"/); assert.match(h, /Télécharger les communes d’Allemagne \(≈ \d+,\d Mo\)/); assert.match(h, /rien de personnel n’est envoyé/);
-    assert.match(CM.offerHtml('KP'), /pas encore proposées/);
+    assert.match(CM.offerHtml('AQ'), /pas encore proposées/); // l'Antarctique : aucun jeu
     const opts = R.KINDS.choropleth.options.filter(o => o.k === 'cmw'); assert.equal(opts.length, 1, 'la case « Télécharger » dans les réglages de la carte');
     assert.match(opts[0].html({o: {map: 'pays', country: 'DE'}}), /Télécharger les communes/); assert.ok(!opts[0].when({o: {map: 'fr'}}), 'seulement pour « Un autre pays… »');
     assert.ok(!asked.includes('assets/data/tw-communes_de.json.gz'), 'rien demandé avant le clic');
@@ -118,6 +120,35 @@ step('désinstallé : le niveau part, le fond est oublié', async () => {
     assert.ok(await CM.remove('DE')); assert.deepEqual(gpCalls.at(-1), ['remove', 'tw-communes_de']);
     assert.ok(!CM.isInstalled('DE')); assert.ok(!DC.paysLevels('DE').some(l => l[0] === 'com')); assert.equal(DC.loaded('w-DE-communes'), null);
     assert.match(CM.offerHtml('DE'), /data-cmw-install="DE"/);
+});
+step('tous les pays : qualité, continent, source ; UK/IE/SK/SI mis de côté (lien seulement) ; les États-Unis par État', async () => {
+    const ix = JSON.parse(fs.readFileSync(path.join(root, 'assets/data/geo/communes-monde.json'), 'utf8'));
+    assert.ok(ix.countries.length >= 150, `${ix.countries.length} pays`);
+    for (const e of ix.countries) {
+        assert.ok(['complet', 'partiel', 'approximatif'].includes(e.q), `${e.c} : qualité ${e.q}`); assert.ok(e.ct, `${e.c} : continent`);
+        assert.doesNotMatch(JSON.stringify(e), /GADM/i, `${e.c} : pas de GADM`);
+        if (e.off) { assert.equal(e.licenceStatus, 'à vérifier', e.c); assert.ok(!e.pack && !e.parts && /^https:\/\//.test(e.url), e.c); continue; }
+        assert.ok(e.licence && e.source && /^https:\/\//.test(e.url), `${e.c} : licence et source`);
+        for (const x of e.parts || [e]) assert.ok(x.size > 0 && x.size <= 21e6, `${e.c} ${x.p || ''} : ${x.size} o (≤ ~20 Mo par pack)`);
+    }
+    assert.deepEqual(ix.countries.filter(e => e.off).map(e => e.c).sort(), ['GB', 'IE', 'SI', 'SK']);
+    const lic = require(path.join(root, 'scripts/communes-monde/licences.js')).OUVERTES;
+    for (const c of JSON.parse(fs.readFileSync(path.join(root, 'scripts/communes-monde/pays.json'), 'utf8')).countries.filter(c => c.src === 'gb')) assert.ok(lic[c.gbLicence], `${c.c} : licence ouverte (${c.gbLicence})`);
+    // 🇬🇧 mis de côté : une mention honnête et le lien, pas de bouton, install refusé
+    const gb = CM.offerHtml('GB'); assert.match(gb, /licence n’a pas encore pu être lue/); assert.match(gb, /href="https:\/\//); assert.doesNotMatch(gb, /data-cmw-install/);
+    let n = gpCalls.length; assert.equal(await CM.install('GB'), false); assert.equal(gpCalls.length, n, 'rien demandé pour GB');
+    // qualité affichée
+    assert.match(CM.qualHtml(ix.countries.find(e => e.c === 'DE')), /complet/); assert.match(CM.qualHtml(ix.countries.find(e => e.c === 'IN')), /approximatif/);
+    // 🇺🇸 découpé : on choisit les États ; deux installés → une seule carte réunie
+    assert.ok(CM.isSplit('US')); const us = ix.countries.find(e => e.c === 'US'); assert.ok(us.parts.length >= 50, `${us.parts.length} États`);
+    assert.match(CM.offerHtml('US'), /data-cmw-choose="US"/); assert.doesNotMatch(CM.offerHtml('US'), /data-cmw-install="US"/);
+    assert.ok(CM.packsOf('US').includes('tw-communes_us_ca')); assert.equal(CM.packName('tw-communes_us_ca'), 'États-Unis · Californie');
+    n = gpCalls.length; assert.ok(await CM.install('US', ['tw-communes_us_ak', 'tw-communes_us_al']));
+    assert.deepEqual(gpCalls.slice(n), [['install', 'tw-communes_us_ak'], ['install', 'tw-communes_us_al']]);
+    assert.ok(CM.isInstalled('US')); assert.deepEqual([...CM.installedPacks('US')].sort(), ['tw-communes_us_ak', 'tw-communes_us_al']);
+    const b = await DC.load('w-US-communes'); assert.ok(b.zones.length >= 2, `${b.zones.length} zones réunies`);
+    assert.ok(asked.includes('assets/data/tw-communes_us_ak.json.gz') && asked.includes('assets/data/tw-communes_us_al.json.gz'), 'les deux États lus');
+    assert.ok(await CM.remove('US')); assert.deepEqual(gpCalls.slice(-2).map(x => x[0]), ['remove', 'remove']); assert.ok(!CM.isInstalled('US'));
 });
 step('consultation (ou invité du réseau) : rien ne se télécharge, rien ne part', async () => {
     sandbox.window.LCNDA_GUEST = true; const n = gpCalls.length;
@@ -233,13 +264,34 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.click('#map-stage .cmw-map [data-cmw-family]');
             await p.waitForSelector('dialog[open] .cmw-fam-list', {timeout: 10000});
             const rows = await p.$$eval('dialog[open] .cmw-fam-row input', els => els.map(i => [i.value, i.checked, i.disabled]));
-            assert.deepEqual(rows, [['DE', true, true], ['IT', false, false]], JSON.stringify(rows));
+            assert.deepEqual(rows, [['tw-communes_de', true, true], ['tw-communes_it', false, false]], JSON.stringify(rows)); // les packs à télécharger (un pays découpé : un par région)
             assert.match(await p.textContent('dialog[open]'), /Déjà dans l’app : France/);
             assert.match(await p.textContent('dialog[open] [data-cmw-fam-total]'), /Rien de coché/);
-            await p.check('dialog[open] .cmw-fam-row input[value="IT"]');
+            await p.check('dialog[open] .cmw-fam-row input[value="tw-communes_it"]');
             assert.match(await p.textContent('dialog[open] [data-cmw-fam-total]'), /À télécharger : ≈/);
             await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); // fermé sans installer : rien ne part
             assert.equal(fs.existsSync(path.join(tmp, 'grands-packs/tw-communes_it.json.gz')), false);
+            // 🌍 tous les pays : recherche, continents, qualité ; GB « licence à vérifier » ; les États-Unis par État (rien coché d'avance)
+            await p.click('#map-stage .cmw-map [data-cmw-catalog]');
+            await p.waitForSelector('dialog[open] [data-cmw-cat-search]', {timeout: 10000});
+            const cat = await p.evaluate(() => { const d = document.querySelector('dialog[open]'); return {groups: [...d.querySelectorAll('[data-cmw-cat-group] summary b')].map(b => b.textContent), rows: d.querySelectorAll('[data-cmw-cat-row]').length,
+                q: d.querySelectorAll('.cmw-cat-row .cmw-q').length, wide: document.documentElement.scrollWidth <= window.innerWidth + 1 && d.getBoundingClientRect().right <= window.innerWidth + 1}; });
+            assert.ok(cat.groups.length >= 6 && cat.groups.includes('Europe') && cat.groups.includes('Afrique'), cat.groups.join(','));
+            assert.ok(cat.rows >= 150 && cat.q >= 150, JSON.stringify(cat)); assert.ok(cat.wide, 'la liste tient dans 390 px');
+            await p.fill('dialog[open] [data-cmw-cat-search]', 'royaume-uni');
+            const vis = await p.$$eval('dialog[open] [data-cmw-cat-row]:not([hidden])', els => els.map(e => e.textContent));
+            assert.equal(vis.length, 1, JSON.stringify(vis)); assert.match(vis[0], /Royaume-Uni/); assert.match(vis[0], /licence à vérifier/); assert.ok(await p.$('dialog[open] [data-cmw-cat-row]:not([hidden]) a[href^="https://"][target="_blank"]'), 'le lien vers la source');
+            assert.equal(await p.$('dialog[open] [data-cmw-cat-row]:not([hidden]) [data-cmw-install]'), null, 'pas de bouton pour le Royaume-Uni');
+            await p.fill('dialog[open] [data-cmw-cat-search]', 'etats-unis');
+            if (process.env.CMW_SHOTS) await p.screenshot({path: path.join(process.env.CMW_SHOTS, 'tous-les-pays-390-sombre.png')});
+            await p.click('dialog[open] [data-cmw-cat-row]:not([hidden]) [data-cmw-choose="US"]');
+            await p.waitForSelector('dialog[open] [data-cmw-part-search]', {timeout: 10000});
+            const st = await p.$$eval('dialog[open] [data-cmw-part-row] input', els => [els.length, els.filter(i => i.checked).length]);
+            assert.ok(st[0] >= 50 && st[1] === 0, JSON.stringify(st));
+            await p.fill('dialog[open] [data-cmw-part-search]', 'calif');
+            assert.deepEqual(await p.$$eval('dialog[open] [data-cmw-part-row]:not([hidden]) input', els => els.map(i => i.value)), ['tw-communes_us_ca']);
+            await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+            assert.ok(!fs.readdirSync(path.join(tmp, 'grands-packs')).some(f => /^tw-communes_(us|gb)/.test(f)), 'fermé sans installer : rien');
             assert.deepEqual(outside.slice(out0), [], 'rien sur Internet ' + JSON.stringify(outside.slice(out0)) + ' / avant : ' + out0);
             await p.setViewportSize({width: 1280, height: 900}); await p.evaluate(() => document.documentElement.removeAttribute('data-theme'));
         });

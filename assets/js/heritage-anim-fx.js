@@ -60,6 +60,8 @@
         blur: {label: 'Flou', el: 'blur', min: 0, max: 10, step: .1, def: 0, unit: '%'},
         shadow: {label: 'Ombre', el: 'shadow', min: 0, max: 1, step: .01, def: 0, pct: true},
         reveal: {label: 'Révélation', el: 'reveal', min: 0, max: 1, step: .01, def: 1, pct: true},
+        trim: {label: 'Tracé (progressif)', el: 'trim', min: 0, max: 1, step: .01, def: 1, pct: true}, // les formes
+        vt: {label: 'Temps de la vidéo (s)', el: 'vt', min: 0, max: 3600, step: .04, def: 0, unit: 's'}, // ⏱ remappage temporel d'une vidéo
     };
     const mixHex = (a, b, k) => { if (!isHex(a)) return b; if (!isHex(b)) return a; const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16), c = s => Math.round(lerp((A >> s) & 255, (B >> s) & 255, clamp(k, 0, 1))); return '#' + [16, 8, 0].map(s => c(s).toString(16).padStart(2, '0')).join(''); };
     const sorted = L => (Array.isArray(L) ? L.filter(k => k && Number.isFinite(Number(k.t))).slice().sort((a, b) => a.t - b.t) : []);
@@ -315,7 +317,14 @@
         return ts.map(t => ({t, v: at(a, t) * at(b, t)}));
     }
 
+    /** 🥁 temps forts simples (si le détecteur du Montage manque) : pics d'énergie, en secondes */
+    function beatsSimple(x, sr) {
+        const hop = Math.round(sr / 100), n = Math.floor(x.length / hop), e = new Float32Array(n), out = [];
+        for (let i = 0; i < n; i++) { let a = 0; for (let j = i * hop; j < (i + 1) * hop; j++) a += x[j] * x[j]; e[i] = a; }
+        for (let i = 8; i < n - 1; i++) { let m = 0; for (let j = i - 8; j < i; j++) m += e[j]; m /= 8; if (e[i] > m * 2.2 && e[i] >= e[i - 1] && e[i] >= e[i + 1] && (!out.length || i * hop / sr - out[out.length - 1] > .25)) out.push(i * hop / sr); }
+        return out;
+    }
     ext.animFx = {EASE, EASE_LIST, easeFn, bezier, PROPS, valueAt, kfAt, hasKf, effAt, applyKf, animated, loopP, PRESETS, applyPreset, TEXT_ANIMS, textPieces,
-        BLENDS, fxOf, composite, trailOf, take, give, ADJ, adjActive, adjust, TRACK_KINDS, TRACKS0, tracksOf, trackOfClip, musicClip, audioPlan, envAt, engineTracks, mulCurves, mixHex, hasPos};
+        BLENDS, fxOf, composite, trailOf, take, give, ADJ, adjActive, adjust, TRACK_KINDS, TRACKS0, tracksOf, trackOfClip, musicClip, audioPlan, envAt, engineTracks, mulCurves, mixHex, hasPos, beatsSimple};
     if (typeof module === 'object' && module.exports) module.exports = ext.animFx;
 })();

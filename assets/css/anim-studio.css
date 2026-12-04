@@ -200,3 +200,20 @@
 :root[data-theme="dark"] .an-lyr{background:#3a2410;color:#ffd7ad}
 :root[data-theme="dark"] .an-tb,:root[data-theme="dark"] .an-kfbtn,:root[data-theme="dark"] .an-tk{background:var(--surface,#1b1e24);border-color:var(--ink,#e8e8e8)}
 :root[data-theme="dark"] .an-exp-f select{background:var(--surface,#1b1e24)}
+/* 🔖 repères + 🥁 temps forts */
+.an-mktrk{height:22px;background:var(--surface-2,#f3f4f6)}
+.an-beat{position:absolute;top:0;bottom:0;width:1px;background:rgba(5,93,255,.35);pointer-events:none}
+.an-mk{position:absolute;top:0;height:22px;margin-left:-1px;border-left:2px solid var(--mk,#e8590c);cursor:grab;z-index:2;max-width:140px}
+.an-mk::before{content:"";position:absolute;left:-7px;top:0;border:6px solid transparent;border-top:8px solid var(--mk,#e8590c)}
+.an-mk em{display:block;font-style:normal;font-size:10.5px;font-weight:700;line-height:22px;padding:0 4px;color:var(--mk,#e8590c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.an-snapb{font-size:12px;display:inline-flex;align-items:center;gap:2px}
+:root[data-theme="dark"] .an-mktrk{background:#20242c}
+/* 📐 cadres de sécurité, règles, repères d'alignement */
+.an-guides{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.an-guides .an-gl{pointer-events:auto;cursor:ew-resize}.an-guides .an-gl.h{cursor:ns-resize}
+.an-ruler{position:absolute;background:rgba(255,255,255,.9);color:#111;font-size:9px;pointer-events:auto;cursor:copy;z-index:3;border:1px solid #111;overflow:hidden}
+:root[data-theme="dark"] .an-ruler{background:rgba(20,22,28,.92);color:#ddd;border-color:#888}
+/* 📈 éditeur de courbes */
+.an-graph{border:1.5px solid var(--ink,#111);background:var(--surface,#fff);margin:6px 0;touch-action:none;display:block;width:100%;height:150px}
+.an-graph text{font-size:9px;fill:var(--muted,#666)}
+:root[data-theme="dark"] .an-graph{background:#16181d}

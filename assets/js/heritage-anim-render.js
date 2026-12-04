@@ -648,6 +648,7 @@
         text: {icon: '🅣', label: 'Texte', props: ['hide', 'size', 'color', 'font', 'weight', 'move', 'op']},
         shape: {icon: '⬟', label: 'Forme', props: ['hide', 'size', 'color', 'move', 'op']},
         film: {icon: '🎞', label: 'Film (précomposition)', props: ['hide', 'size', 'move', 'op']},
+        video: {icon: '📹', label: 'Vidéo', props: ['hide', 'size', 'move', 'op']},
         adjust: {icon: '🎛', label: 'Calque d’ajustement', props: ['hide']},
     };
     function extraElements(s) {
@@ -838,6 +839,34 @@
         const xs = spots.map(q => q[0]), ys = spots.map(q => q[1]);
         return {x: Math.min(...xs) - w / 2 - sw, y: Math.min(...ys) - h / 2 - sw, w: Math.max(...xs) - Math.min(...xs) + w + sw * 2, h: Math.max(...ys) - Math.min(...ys) + h + sw * 2};
     }
+    /* 📹 une vidéo dans la scène, avec ⏱ remappage temporel : sans image clé, sa vitesse (L.speed) ; avec ◆ « Temps de la vidéo » (vt),
+       le moment de la vidéo montré à chaque instant (une pente = une vitesse, deux images clés égales = image figée). Aperçu et export : la même image (on attend la recherche). */
+    const vidCache = new Map();
+    function videoEl(m) {
+        const fn = m?.filename; if (!fn || typeof document === 'undefined') return Promise.resolve(null);
+        if (!vidCache.has(fn)) vidCache.set(fn, new Promise(res => { const v = document.createElement('video'); v.muted = true; v.preload = 'auto'; v.playsInline = true; v.crossOrigin = 'anonymous';
+            const done = ok => { clearTimeout(to); res(ok ? v : null); }, to = setTimeout(() => done(false), 15000);
+            v.addEventListener('loadeddata', () => done(true), {once: true}); v.addEventListener('error', () => done(false), {once: true}); v.src = mediaUrl(m); }));
+        return vidCache.get(fn);
+    }
+    async function videoAt(m, tt) {
+        const v = await videoEl(m); if (!v) return null; const d = Number.isFinite(v.duration) ? v.duration : 0; tt = clamp(tt, 0, Math.max(0, d - .02));
+        if (Math.abs(v.currentTime - tt) > .015 || v.readyState < 2) await new Promise(res => { const to = setTimeout(res, 4000); v.addEventListener('seeked', () => { clearTimeout(to); res(); }, {once: true}); v.currentTime = tt; });
+        return v;
+    }
+    /** le moment de la vidéo (s) à la part p de la scène */
+    function videoTime(s, L, p, dur) {
+        const c = elc(s, 'L:' + L.id), loc = Math.max(0, (p - (Number(L.t) || 0)) * dur);
+        if (Number.isFinite(Number(c.vt))) return Math.max(0, Number(c.vt));
+        return (Number(L.in) || 0) + loc * clamp(Number(L.speed) || 1, .1, 10);
+    }
+    async function drawVideoLayer(g, s, L, p, W, H) {
+        const dur = durOf(s), tt = videoTime(s, L, p, dur), v = await videoAt(L.media, tt);
+        const k = clamp(Number(L.size) || .5, .05, 2), w = W * k, ar = v && v.videoWidth ? v.videoHeight / v.videoWidth : 9 / 16, h = w * ar, x = clamp(Number(L.x ?? .5), -1, 2) * W - w / 2, y = clamp(Number(L.y ?? .5), -1, 2) * H - h / 2;
+        if (v) g.drawImage(v, x, y, w, h); else { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x, y, w, h); text(g, '📹 ' + (L.media?.title || T('Vidéo')), x + w / 2, y + h / 2, {size: Math.round(H * .03), align: 'center', base: 'middle', font: FONT.system}); }
+        if (L.border) { g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(1, H * .004); g.strokeRect(x, y, w, h); }
+        return {x, y, w, h};
+    }
     async function drawFilmLayer(g, s, L, p, W, H, opt) {
         const sub = (opt.depth || 0) < 2 ? await subProject(L.projectId) : null, k = clamp(Number(L.size) || .5, .05, 2), w = W * k, h = H * k, x = clamp(Number(L.x ?? .5), -1, 2) * W - w / 2, y = clamp(Number(L.y ?? .5), -1, 2) * H - h / 2;
         if (!sub || !(sub.scenes || []).length) { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x, y, w, h); text(g, '🎞 ' + (L.title || T('Film')), x + w / 2, y + h / 2, {size: Math.round(H * .03), align: 'center', base: 'middle', font: FONT.system}); return {x, y, w, h}; }
@@ -896,7 +925,7 @@
         }
         // ＋ les éléments ajoutés (textes, formes, autres films, calques d'ajustement), dans l'ordre : chacun par-dessus ceux d'avant
         const layers = Array.isArray(s.layers) ? s.layers : [], mattes = new Set(layers.map(L => elc(s, 'L:' + L.id).matte?.key).filter(Boolean));
-        const drawLayer = async (gx, L) => (L.kind === 'text' ? drawTextLayer(gx, s, L, p, W, H, font) : L.kind === 'shape' ? drawShapeLayer(gx, s, L, W, H) : L.kind === 'film' ? drawFilmLayer(gx, s, L, p, W, H, opt) : null);
+        const drawLayer = async (gx, L) => (L.kind === 'text' ? drawTextLayer(gx, s, L, p, W, H, font) : L.kind === 'shape' ? drawShapeLayer(gx, s, L, W, H) : L.kind === 'film' ? drawFilmLayer(gx, s, L, p, W, H, opt) : L.kind === 'video' ? drawVideoLayer(gx, s, L, p, W, H) : null);
         const live = L => { const t0 = clamp(Number(L.t) || 0, 0, 1), d = (Number(L.dur) > 0 ? Number(L.dur) : dur) / dur; return p >= t0 - 1e-9 && p <= t0 + d + 1e-9; };
         for (const L of layers) {
             if (!L || !L.id || !live(L) || mattes.has('L:' + L.id)) continue;
@@ -1133,6 +1162,6 @@
         });
     }
 
-    ext.animRender = {elementsOf, LAYER_EL, drawTextLayer, drawShapeLayer, kindElements, svgBoxes, dgElsSig, EL_SVG, POS9, animParamsOf, paramAt, paramValue, paramValues, diagramSvgAt, mapYears, houseAt, epochLabel, epochYear, FORMATS, sizeOf, scenesAt, totalDur, durOf, yearAt, makeWarp, camAt, camRect, prepare, drawFrame, autoCaptions, raceData, pyramidData, lineData, fanData, easing, loadPeople, indexPeople, PALETTE, FONT, range, subProject, clearCache: (all = true) => { cache.clear(); subCache.clear(); if (all) { people = null; bgCache.clear(); tileCache.clear(); } }};
+    ext.animRender = {elementsOf, LAYER_EL, drawTextLayer, drawShapeLayer, videoTime, kindElements, svgBoxes, dgElsSig, EL_SVG, POS9, animParamsOf, paramAt, paramValue, paramValues, diagramSvgAt, mapYears, houseAt, epochLabel, epochYear, FORMATS, sizeOf, scenesAt, totalDur, durOf, yearAt, makeWarp, camAt, camRect, prepare, drawFrame, autoCaptions, raceData, pyramidData, lineData, fanData, easing, loadPeople, indexPeople, PALETTE, FONT, range, subProject, clearCache: (all = true) => { cache.clear(); subCache.clear(); if (all) { people = null; bgCache.clear(); tileCache.clear(); } }};
     if (typeof module === 'object' && module.exports) module.exports = ext.animRender;
 })();
