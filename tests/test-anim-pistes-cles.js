@@ -132,7 +132,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
     const settle = async p => { await p.evaluate(() => window.LCNDA_EXT.__anim.draw()); await sleep(250); };
     const setVal = (p, sel, v) => p.evaluate(([s, x]) => { const r = document.querySelector(s); r.value = String(x); r.dispatchEvent(new Event('input', {bubbles: true})); r.dispatchEvent(new Event('change', {bubbles: true})); }, [sel, v]);
     const at = (p, tt) => p.evaluate(tt => { window.LCNDA_EXT.__anim.t = tt; window.LCNDA_EXT.__anim.paintPane(); return window.LCNDA_EXT.__anim.draw(); }, tt);
-    const drag = async (p, sel, dx, dy = 0, from = 'center') => { const b = await p.locator(sel).first().boundingBox(); const x = from === 'right' ? b.x + b.width - 3 : b.x + b.width / 2, y = b.y + b.height / 2; await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + dx / 2, y + dy / 2, {steps: 4}); await p.mouse.move(x + dx, y + dy, {steps: 4}); await p.mouse.up(); await sleep(250); };
+    const drag = async (p, sel, dx, dy = 0, from = 'center') => { await p.locator(sel).first().scrollIntoViewIfNeeded(); const b = await p.locator(sel).first().boundingBox(); const x = from === 'right' ? b.x + b.width - 3 : b.x + b.width / 2, y = b.y + b.height / 2; await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + dx / 2, y + dy / 2, {steps: 4}); await p.mouse.move(x + dx, y + dy, {steps: 4}); await p.mouse.up(); await sleep(250); };
     try {
         const ctx = await browser.newContext({viewport: {width: 1440, height: 900}, deviceScaleFactor: SHOT ? 2 : 1});
         const p = await ctx.newPage(); watch(p);
@@ -229,7 +229,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             assert.ok((await p.$$('.an-dlg [data-an-kp^="heading|x|"]')).length === 2, 'la ligne « Position » de l’élément choisi');
             const trk = await p.locator('.an-dlg [data-an-kftrk="heading"]').boundingBox();
             await drag(p, '.an-dlg [data-an-kp="heading|x|1"]', -trk.width / 6); // 4 s → 3 s
-            let x = (await D(p)).scenes[0].kf.heading.x; assert.ok(Math.abs(x[1].t - .5) < .03, 'déplacée : ' + x[1].t);
+            let x = (await D(p)).scenes[0].kf.heading.x; assert.ok(Math.abs(x[1].t - .5) < .03, 'déplacée : ' + x[1].t + ' ' + JSON.stringify(await p.evaluate(() => { const k = document.querySelector('.an-dlg [data-an-kp="heading|x|1"]'), b = k?.getBoundingClientRect(); return b && [b.x, b.y, b.width, b.height, document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.outerHTML.slice(0, 200)]; })));
             await p.click('.an-dlg [data-an-kp="heading|x|0"]'); await p.click('.ui-actmenu [role="menuitem"]:has-text("Vers la suivante : Rebond")'); await sleep(200);
             assert.equal((await D(p)).scenes[0].kf.heading.x[0].e, 'bounce');
             assert.ok(await p.$('.an-dlg [data-an-kp="heading|x|0"].is-spring'), 'le losange montre la courbe');
@@ -255,7 +255,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.selectOption('.an-dlg [data-an-lf="anim"]', 'type'); await sleep(200); await setVal(p, '.an-dlg [data-an-lf="color"]', '#00ff00'); await setVal(p, '.an-dlg [data-an-lf="animDur"]', 2); await sleep(200);
             const g1 = await p.evaluate(() => window.__px(window.LCNDA_EXT.__anim.P.data, .5, [0, 255, 0])), g2 = await p.evaluate(() => window.__px(window.LCNDA_EXT.__anim.P.data, 2.5, [0, 255, 0]));
             assert.ok(g1.n > 10 && g2.n > g1.n * 2, `machine à écrire : le texte s’écrit peu à peu (${g1.n} → ${g2.n})`);
-            await at(p, 0); await p.selectOption('.an-dlg [data-an-preset]', 'slideL'); await p.click('.an-dlg [data-an="preset"]'); await sleep(200);
+            await at(p, 0); await p.click('.an-dlg [data-an-sec="preset"] > summary'); await p.selectOption('.an-dlg [data-an-preset]', 'slideL'); await p.click('.an-dlg [data-an="preset"]'); await sleep(200);
             const kl = (await D(p)).scenes[0].kf['L:' + L.id]; assert.equal(kl.x[0].v, -.6); assert.equal(kl.op[0].v, 0);
             await p.evaluate(() => window.LCNDA_EXT.__anim.save()); await sleep(400);
             const id = await p.evaluate(() => window.LCNDA_EXT.__anim.P.id), saved = await p.evaluate(async id => (await window.LCNDA_APP.api('anim_project', {id})).project.data, id);

@@ -222,6 +222,24 @@ const browserPart = async () => {
             assert.ok(o.cut <= 1 && o.w > 250, `titre coupé (${JSON.stringify(o)})`); assert.ok(o.over <= 1); assert.ok(o.send); assert.match(o.link, /🔗 Liée ▾/);
             await shot(p, '01-barre-1440');
         });
+        await t('navigateur : noms des communes sans chevauchement — aucune paire de noms ne se recouvre, aucun ne touche le titre, la légende, l’échelle, le nord ; « montrer tous » au choix', async () => {
+            const measure = () => p.evaluate(() => { const svg = document.querySelector('.cl-tool svg[data-carte-libre]'); if (!svg) return null; const R = e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
+                const labs = [...svg.querySelectorAll('[data-cl-layer] text[data-cl-label]')].map(e => ({t: e.textContent, b: R(e)})).filter(l => l.b[2] > l.b[0]);
+                const deco = [...svg.querySelectorAll('[data-cl-drag="title"] text, [data-cl-drag="legend"] > rect, [data-cl-drag="scale"] > rect:not([fill="transparent"]), [data-cl-drag="scale"] text, [data-cl-drag="north"] > path, [data-cl-drag="north"] text, [data-cl-attrib]')].map(e => ({t: e.getAttribute('data-cl-drag') || e.closest('[data-cl-drag]')?.getAttribute('data-cl-drag') || 'sources', b: R(e)}));
+                return {labs, deco}; });
+            const hit = (a, b) => Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > .5 && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > .5;
+            await until(p, () => document.querySelectorAll('.cl-tool svg[data-carte-libre] text[data-cl-label]').length > 10, null, 'noms posés', 30000);
+            const m = await measure(), bad = [];
+            for (let i = 0; i < m.labs.length; i++) { for (let j = i + 1; j < m.labs.length; j++) if (hit(m.labs[i].b, m.labs[j].b)) bad.push(`${m.labs[i].t} / ${m.labs[j].t}`); for (const d of m.deco) if (hit(m.labs[i].b, d.b)) bad.push(`${m.labs[i].t} / ${d.t}`); }
+            assert.deepEqual(bad, [], 'chevauchements'); assert.ok(m.labs.length > 20, `assez de noms gardés : ${m.labs.length}`); assert.ok(m.deco.length >= 4, 'titre, légende, échelle, nord mesurés');
+            await shot(p, '01b-noms-sans-chevauchement');
+            // le choix dans le style : « montrer tous » remet les noms cachés
+            const html = await p.evaluate(() => document.querySelector('.cl-tool').textContent); assert.match(html, /Noms qui se chevauchent/);
+            await p.evaluate(() => { const h = window.LCNDA_EXT.carteLibre.current(), s = h.spec(); s.theme.overlap = 'montrer'; h.set(s); });
+            await until(p, n => document.querySelectorAll('.cl-tool svg[data-carte-libre] text[data-cl-label]').length > n, m.labs.length, 'tous les noms', 30000);
+            await p.evaluate(() => { const h = window.LCNDA_EXT.carteLibre.current(), s = h.spec(); s.theme.overlap = 'cacher'; h.set(s); });
+            await until(p, n => document.querySelectorAll('.cl-tool svg[data-carte-libre] text[data-cl-label]').length === n, m.labs.length, 'cachés de nouveau', 30000);
+        });
         await t('navigateur : E1 — « 📌 Figer maintenant » puis « 🔗 Relier », « ↻ Mettre à jour maintenant », ↶ de l’outil', async () => {
             await p.click('.cl-tool [data-clx="link"]'); await p.getByText('Figer maintenant', {exact: false}).first().click();
             await until(p, () => !!window.LCNDA_EXT.carteLibre.current().spec().frozen, null, 'figée');

@@ -75,7 +75,7 @@
         const dc = DC(); if (dc?.forget) { (idx || []).forEach(e => dc.forget(baseId(e.c))); installed.forEach(cc => dc.forget(baseId(cc))); }
         registerSources(); paintOffers(); owcInfo(true);
         // 🗺 la Carte ouverte sur le fond hors ligne : redessinée (les nouvelles tuiles ont une autre adresse : &w=)
-        if (A().state?.module === 'carte' && root.document?.querySelector?.('#map-stage .cmw-map')) { try { A().setModule?.('carte', false); } catch (_) {} }
+        if (A().state?.module === 'carte' && root.document?.querySelector?.('#map-stage .cmw-map')) { try { root.LCNDA_PARTS?.drawMap?.(); } catch (_) {} }
         try { root.dispatchEvent?.(new CustomEvent('lcnda:communes-monde', {detail: {installed: installedList()}})); } catch (_) {}
         // l'éditeur de diagramme ouvert : ses réglages se refont (le niveau « Communes (villes) » apparaît ou part)
         root.document?.querySelectorAll?.('select[data-opt="country"]').forEach(sel => { try { sel.dispatchEvent(new Event('input', {bubbles: true})); } catch (_) {} });
