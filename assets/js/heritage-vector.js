@@ -969,6 +969,7 @@
             if (tool === 'direct' && (o.type === 'path' || o.type === 'textpath')) { // ajouter un point au plus près
                 const [x, y] = unrot(o, ...toDoc(e)); let best = 0, bd = Infinity; o.pts.forEach((p, i) => { const q = o.pts[(i + 1) % o.pts.length]; if (!o.closed && i === o.pts.length - 1) return; const mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2, dd = Math.hypot(mx - x, my - y); if (dd < bd) { bd = dd; best = i; } });
                 o.pts.splice(best + 1, 0, P(x, y)); nodeSel = {id, i: best + 1}; commit('Point ajouté'); return; }
+            if (o.carteLibre && ext.carteLibreVector?.edit) { sel = [id]; render(); ext.carteLibreVector.edit(id); return; } // 🖌 une Carte à dessiner : se rouvre dans son outil (heritage-carte-libre-export.js)
             if (o.type === 'group') { if (enterScope([...scope, o.id])) { openGroups.add(o.id); render(); hint(i18n('Tu es dans « {name} » : le reste est pâli. Échap ou ⤴ pour en sortir.', {name: o.name || i18n('le groupe')})); } }
         }
         try { window.LCNDA_UI?.pinchAsWheel?.(stage, 0.0022); } catch (_) {} // 🤏 téléphone : zoom à deux doigts sur le dessin
@@ -1218,7 +1219,7 @@
                 ${!many && MP ? MP.propsHtml(o) : ''}`;
             const acts = `<div class="vx-row">${many ? '<button type="button" class="button small secondary" data-vx-cmd="group">Grouper</button>' : ''}${grp ? '<button type="button" class="button small secondary" data-vx-cmd="ungroup">Dissocier</button>' : ''}${['rect', 'ellipse', 'polygon', 'star'].includes(o.type) ? '<button type="button" class="button small secondary" data-vx-cmd="topath">Convertir en tracé</button>' : ''}<button type="button" class="button small secondary" data-vx-cmd="dup">Dupliquer</button><button type="button" class="button small danger" data-vx-cmd="del">Supprimer</button></div>`;
             const shapeTitle = {text: 'Texte', textpath: 'Courbe', image: 'Image', group: 'Groupe', path: 'Tracé', svgpath: 'Tracé'}[o.type] || 'Forme';
-            pane.innerHTML = `<div class="vx-form"><h4>${many ? `${list.length} objets` : esc(o.name || o.type)}</h4>
+            pane.innerHTML = `<div class="vx-form"><h4>${many ? `${list.length} objets` : esc(o.name || o.type)}</h4>${!many && o.carteLibre ? `<p><button type="button" class="button small" data-vx-cl-edit="${esc(o.id)}">✎ ${esc(i18n('Modifier dans la Carte à dessiner'))}</button></p>` : ''}
                 ${SEC({title: 'Position et taille', key: 'vx-pos', open: true, body: pos})}${SEC({title: 'Couleur', key: 'vx-color', open: true, body: color})}${isText ? SEC({title: 'Texte', key: 'vx-text', open: true, body: text}) : ''}${SEC({title: 'Effets', key: 'vx-fx', open: false, body: fx})}${shape.trim() ? SEC({title: shapeTitle, key: 'vx-shape', open: true, body: shape}) : ''}${acts}</div>`;
         }
         // une valeur du panneau → tous les objets choisis
@@ -1819,7 +1820,9 @@
         if (ctx.svg) addImported(importSvgText(ctx.svg), 'SVG importé');
         if (ctx.imageSrc) { try { const im = await normImage(/^media\//.test(ctx.imageSrc) ? await toDataUrl(ctx.imageSrc) : ctx.imageSrc), k = Math.min(1, doc.w * .9 / im.w, doc.h * .9 / im.h); addImported([{id: uid(), type: 'image', name: 'Image d’origine', src: im.src, x: 0, y: 0, w: im.w * k, h: im.h * k}], 'Image importée'); dirty = false; saved(''); hint('L’image d’origine est là : Blason → « Vectoriser une image » pour la refaire en tracés, ou dessine par-dessus à la plume.'); } catch (e) { toast(e.message, 'error'); } }
         const rsObs = new ResizeObserver(() => { if (dlg.isConnected) applyView(); }); rsObs.observe(stage);
-        return ext.vectorCurrent = {get dlg() { return dlg; }, addObjs: (objs, label) => addImported(objs, label), get hi() { return hi; }, get selected() { return sel.slice(); }, get doc() { return doc; }, cmd: (k, ...a) => CMDS[k]?.(...a), setTool, select: ids => { sel = ids; render(); }, importSvgText: t => addImported(importSvgText(t), 'SVG'), close: () => { dirty = false; close(); }};
+        return ext.vectorCurrent = {get dlg() { return dlg; }, addObjs: (objs, label) => addImported(objs, label), get hi() { return hi; }, get selected() { return sel.slice(); }, get doc() { return doc; }, cmd: (k, ...a) => CMDS[k]?.(...a), setTool, select: ids => { sel = ids; render(); }, importSvgText: t => addImported(importSvgText(t), 'SVG'),
+            // remplacer un objet (une Carte à dessiner mise à jour) à sa place dans le calque, ↶ possible
+            replace: (oid, o, label) => { const walk = arr => { const i = arr.findIndex(x => x.id === oid); if (i >= 0) { arr[i] = o; return true; } return arr.some(x => Array.isArray(x.children) && walk(x.children)); }; if (!walk(cur()) && !walk(doc.objs)) return false; sel = [o.id]; commit(label || 'Objet remplacé'); return true; }, close: () => { dirty = false; close(); }};
     }
 
     /* ─── images : SVG → canevas, médias de l'app intégrés ─── */
