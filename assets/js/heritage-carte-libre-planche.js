@@ -33,7 +33,7 @@
     const FC = f => ({type: 'FeatureCollection', features: f || []});
     const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
     const IGN = {label: 'IGN ADMIN EXPRESS / INSEE', licence: 'Licence Ouverte Etalab 2.0', url: 'https://geoservices.ign.fr/adminexpress'};
-    const DEF = {mode: 'auto', n: 12, cities: [], same: true, sameStyle: true, show: 'carte', cols: 4, gap: 10, shape: 'carre', hi: '', hiBlack: true, hiFrame: false, legend: true, hide: true, atlasPdf: true, atlasLayout: false};
+    const DEF = {mode: 'auto', n: 12, cities: [], same: true, sameStyle: true, show: 'carte', cols: 4, gap: 10, shape: 'carre', hi: '', hiBlack: true, hiFrame: false, only: true, legend: true, hide: true, atlasPdf: true, atlasLayout: false};
     const SHAPES = {carre: [300, 290], paysage: [340, 230], portrait: [260, 360]};
     const PT_TYPES = ['points', 'heat', 'hex'];
     const norm = c => { const o = {...DEF, ...(c && typeof c === 'object' ? c : {})}; o.cities = (Array.isArray(o.cities) ? o.cities : []).filter(x => x && x.code).map(x => ({code: String(x.code), name: String(x.name || x.code), title: String(x.title ?? x.name ?? ''), preset: x.preset || ''})).slice(0, 60);
@@ -81,7 +81,10 @@
         s.layers = [{id: cid, type: 'source', name: city.title || city.name, source: '', visible: true, locked: false, opacity: 1, blend: 'normal', style: {role: 'land', strokeWidth: 1.1, legend: false}}, ...pts];
         s.title = titleSize ? (city.title || city.name) : ''; s.subtitle = ''; s.view = {bbox: [cx - hw, cy - hh + off, cx + hw, cy + hh + off], width: w, height: h, projection: 'auto'};
         s.deco = {...s.deco, visible: true, legend: {show: false}, north: {show: false}, scale: {show: scale}, title: {show: !!titleSize, x: 10, y: titleSize + 8, size: titleSize || 14}, attribution: false};
-        let svg = C.renderSync(s, {data: {...ctx.data, [cid]: FC([zoneFeature(z)])}});
+        // « Seulement les événements de cette commune » (par défaut) : les points des communes voisines, qui tombent dans les coins de la case, sont retirés
+        const inC = f => { const c = f?.geometry?.coordinates; return f?.geometry?.type !== 'Point' || (c && c[0] >= z.bbox[0] && c[0] <= z.bbox[2] && c[1] >= z.bbox[1] && c[1] <= z.bbox[3] && inZone(z, c[0], c[1])); };
+        const data = {...ctx.data}; if (cfg.only) ctx.pts.forEach(L => { const d = ctx.data[L.id]; if (d?.features) data[L.id] = {...d, features: d.features.filter(inC)}; });
+        let svg = C.renderSync(s, {data: {...data, [cid]: FC([zoneFeature(z)])}});
         if (cfg.hi && cfg.hiBlack) svg = svg.replace('<g data-cl-drag="title"', cfg.hi === city.code ? '<g data-cl-drag="title" data-clp-hi="1"' : '<g data-cl-drag="title" opacity=".42"');
         return svg;
     }
@@ -200,7 +203,7 @@ ${txt(60, 912, T('{n} événement(s) de la famille dans la commune', {n: cnt.n})
                     ${cfg.sameStyle ? '' : `<select data-clp-preset="${i}" aria-label="${esc(T('Style de la case'))}"><option value="">${esc(T('Style de la carte'))}</option>${Object.entries(presets).map(([k, p]) => `<option value="${esc(k)}"${c.preset === k ? ' selected' : ''}>${esc(T(p.label))}</option>`).join('')}</select>`}
                     <span class="clp-ud"><button type="button" class="cl-ib" data-clp-hi="${esc(c.code)}" aria-pressed="${cfg.hi === c.code}" title="${esc(T('Mettre en avant'))}" aria-label="${esc(T('Mettre en avant « {n} »', {n: c.title || c.name}))}">★</button><button type="button" class="cl-ib" data-clp-up="${i}" aria-label="${esc(T('Monter'))}">▲</button><button type="button" class="cl-ib" data-clp-dn="${i}" aria-label="${esc(T('Descendre'))}">▼</button><button type="button" class="cl-ib" data-clp-del="${i}" aria-label="${esc(T('Retirer « {n} »', {n: c.title || c.name}))}">×</button></span></li>`).join('')}</ol></details>
               <details class="cl-sec" open><summary>${esc(T('Échelle et style'))}</summary>
-                ${chk('same', 'Même échelle pour toutes les cases', cfg.same)}<br>${chk('sameStyle', 'Même style pour toutes les cases', cfg.sameStyle)}
+                ${chk('same', 'Même échelle pour toutes les cases', cfg.same)}<br>${chk('sameStyle', 'Même style pour toutes les cases', cfg.sameStyle)}<br>${chk('only', 'Seulement les événements de cette commune', cfg.only)}
                 <div class="cl-row"><span class="cl-k">${esc(T('Montrer'))}</span>${seg('show', [['carte', 'Comme la carte'], ['points', 'Points'], ['chaleur', 'Chaleur']], cfg.show)}</div></details>
               <details class="cl-sec" open><summary>${esc(T('Grille'))}</summary>
                 <div class="cl-row"><span class="cl-k">${esc(T('Colonnes'))}</span>${seg('cols', [1, 2, 3, 4, 5, 6].map(n => [n, String(n)]), cfg.cols)}</div>

@@ -212,22 +212,32 @@ ${body}
     /* ═════════ E3 : dans le Dessin vectoriel, comme une carte du mode Plan, ré-modifiable ═════════ */
     /** la carte en un groupe du vectoriel : un sous-groupe nommé par calque (fond, calques, titre-légende), géoréférencé ; le groupe garde
      *  la Spec (o.carteLibre) : double-clic ou « ✎ Modifier dans la Carte à dessiner » la rouvre dans son outil, puis le dessin est refait */
-    async function vectorGroup(spec0, {hide = true, sources = true, id = 0, name = ''} = {}) {
+    async function vectorGroup(spec0, {hide = true, sources = true, id = 0, name = '', base = 'carte'} = {}) {
         const C = CL(), VI = ext.vectorInternals; if (!VI?.importSvgText) throw new Error(T('Le Dessin vectoriel n’est pas chargé.'));
         const spec = C.normalize(spec0), P = await prepare(spec, {hideLiving: hide, sources}), W = P.spec.view.width, H = P.spec.view.height;
         const svg = await svgText(P.spec), head = svg.match(/^<svg[^>]*>/)[0], defs = (svg.match(/<defs>[\s\S]*?<\/defs>/) || [''])[0], style = (svg.match(/<style[\s\S]*?<\/style>/) || [''])[0];
         const wrapOne = inner => `${head}${style}${defs}${inner}</svg>`, uidv = () => `cl${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-        const part = (inner, nm) => { let objs = []; try { objs = VI.importSvgText(wrapOne(inner)); } catch (_) { objs = []; } return objs.length ? {id: uidv(), type: 'group', name: nm, children: objs} : null; };
+        // le vectoriel ne connaît ni les filtres ni les motifs : un calque « grain du papier » (rect sans couleur + filtre) y deviendrait un voile
+        // gris par-dessus la carte ; on les enlève, les couleurs restent celles de la Carte à dessiner
+        const pats = new Set([...defs.matchAll(/<pattern[^>]*\sid="([^"]+)"/g)].map(m => m[1]));
+        const clean = inner => String(inner || '').replace(/<(rect|path|circle|ellipse|polygon)\b[^>]*\/>/g, el => {
+            const f = el.match(/\sfill="([^"]*)"/), pu = f && f[1].match(/^url\(#([^)]+)\)/);
+            if (/\sfilter="/.test(el) && !f) return ''; if (pu && pats.has(pu[1])) return ''; return el; });
+        const part = (inner, nm) => { let objs = []; try { objs = VI.importSvgText(wrapOne(clean(inner))); } catch (_) { objs = []; } return objs.length ? {id: uidv(), type: 'group', name: nm, children: objs} : null; };
         const fond = groupOf(svg, '', '<g data-cl-fond') || `<rect width="${W}" height="${H}" fill="${esc(P.spec.theme.bg)}"/>`;
-        const kids = [part(fond, T('Fond')), ...P.spec.layers.map(L => { const g = groupOf(svg, L.id); return g ? part(g, layerName(L)) : null; }), part(groupOf(svg, '', '<g data-cl-deco="1"'), T('Titre, légende, échelle, nord')), part((svg.match(/<text[^>]*data-cl-attrib[\s\S]*?<\/text>/) || [''])[0], T('Sources'))].filter(Boolean);
+        const kids = [base === 'plan' ? null : part(fond, T('Fond')), ...P.spec.layers.map(L => { const g = groupOf(svg, L.id); return g ? part(g, layerName(L)) : null; }), part(groupOf(svg, '', '<g data-cl-deco="1"'), T('Titre, légende, échelle, nord')), part((svg.match(/<text[^>]*data-cl-attrib[\s\S]*?<\/text>/) || [''])[0], T('Sources'))].filter(Boolean);
         const pr = C.project(P.spec.view.bbox, W, H, P.spec.view.projection), v = pr.view;
         const keep = spec.frozen ? P.spec : (() => { const s = clone(spec); delete s.frozen; delete s.__cl; return s; })(); // liée : on garde la Spec sans données ; figée : ses données nettoyées
-        const group = {id: uidv(), type: 'group', name: `🖌 ${name || spec.title || T('Carte')}`, children: kids, carteLibre: {spec: keep, id: Number(id) || 0, hide, sources, w: W, h: H}};
+        // découpée au cadre de la carte (comme dans la Carte à dessiner) : rien ne déborde sur le fond du mode Plan
+        const group = {id: uidv(), type: 'group', name: `🖌 ${name || spec.title || T('Carte')}`, clip: {id: uidv(), type: 'svgpath', name: T('Cadre'), d: `M0 0H${W}V${H}H0Z`, fill: '#000000', stroke: 'none', sw: 0}, children: kids.filter(Boolean), carteLibre: {spec: keep, id: Number(id) || 0, hide, sources, base, w: W, h: H}};
         return {group, w: W, h: H, geo: {w: v[0], s: v[1], e: v[2], n: v[3], lat: (v[1] + v[3]) / 2, lon: (v[0] + v[2]) / 2, name: spec.title || ''}, P};
     }
-    async function toVector(spec0, {hide = true, sources = true, id = 0, name = ''} = {}) {
-        const r = await vectorGroup(spec0, {hide, sources, id, name});
-        return ext.openVectorEditor({name: name || spec0.title || T('Carte'), doc: {w: r.w, h: r.h, bg: '#ffffff', kind: 'map', map: {on: true, style: 'modern', auto: false, geo: r.geo}, objs: [r.group]}});
+    /** base : 'carte' (par défaut) = seulement la carte envoyée, avec son propre fond ; 'plan' = la carte sans son fond, posée sur le papier
+        du mode Plan (style choisi dans l'onglet 🗺️ Plan). Jamais deux fonds ni deux jeux d'étiquettes : le mode Plan n'ajoute ni fond de carte ni noms tout seuls. */
+    async function toVector(spec0, {hide = true, sources = true, id = 0, name = '', base = 'carte'} = {}) {
+        const r = await vectorGroup(spec0, {hide, sources, id, name, base});
+        const bg = base === 'plan' ? (ext.vectorMap?.STYLES?.modern?.paper || '#f4f1ea') : (/^#[0-9a-f]{3,8}$/i.test(r.P.spec.theme?.bg || '') ? r.P.spec.theme.bg : '#ffffff');
+        return ext.openVectorEditor({name: name || spec0.title || T('Carte'), doc: {w: r.w, h: r.h, bg, kind: 'map', map: {on: true, style: 'modern', auto: false, kmgrid: false, geo: r.geo}, objs: [r.group]}});
     }
     /** double-clic sur la carte dans le vectoriel : l'outil se rouvre ; en le fermant, le dessin est refait à la même place et à la même taille */
     async function editInVector(oid) {
@@ -239,7 +249,7 @@ ${body}
         const h = C.open(meta.spec, {id: meta.id || 0, name: String(o.name || '').replace(/^🖌\s*/, ''), from: {kind: 'vector'}, onClose: async () => {
             const s = h.spec(); if (JSON.stringify(C.normalize(s)) === before) return;
             try {
-                const r = await vectorGroup(s, {hide: meta.hide !== false, sources: meta.sources !== false, id: h.id() || meta.id, name: String(o.name || '').replace(/^🖌\s*/, '')});
+                const r = await vectorGroup(s, {hide: meta.hide !== false, sources: meta.sources !== false, base: meta.base === 'plan' ? 'plan' : 'carte', id: h.id() || meta.id, name: String(o.name || '').replace(/^🖌\s*/, '')});
                 const ob = VI.rbox(o), nb = VI.rbox(r.group);
                 if (ob.w > 0 && nb.w > 0) { const k = ob.w / nb.w; VI.mapObj(r.group, (x, y) => [ob.x + (x - nb.x) * k, ob.y + (y - nb.y) * k], k); }
                 r.group.id = o.id; ext.vectorCurrent?.replace?.(o.id, r.group, T('Carte mise à jour'));
@@ -268,7 +278,7 @@ ${body}
     async function send(spec0, o, ch) {
         if (!canSend()) return null;
         const C = CL(), name = String(o.name || spec0.title || T('Carte')).slice(0, 160), tool = o.tool || null;
-        setPref({to: ch.to, hide: ch.hide, sources: ch.sources, link: ch.link, vector: ch.vector, fmt: ch.fmt, time: ch.time, file: ch.file});
+        setPref({to: ch.to, hide: ch.hide, sources: ch.sources, link: ch.link, vector: ch.vector, vbase: ch.vbase, fmt: ch.fmt, time: ch.time, file: ch.file});
         const linked = LINKABLE.has(ch.to) && ch.link === 'liee';
         if (ch.to === 'site' && linked && tool) {
             // un bloc « carte » du site : redessiné à chaque ouverture du site (vivants masqués : spec.hideLiving), figé à l'export du site
@@ -283,7 +293,7 @@ ${body}
         const P = await prepare(spec0, {hideLiving: ch.hide, sources: ch.sources});
         if (ch.hide && P.removed) toast(summary(P));
         const to = (key, kind, payload) => ext.sendTo(kind, payload, {to: key, title: name, anchor: o.anchor});
-        if (ch.to === 'vector') return ch.vector === 'image' ? to('vector', 'image', {blob: await pngBlob(P.spec, 2)}) : toVector(spec0, {hide: ch.hide, sources: ch.sources, id: tool?.id?.() || 0, name});
+        if (ch.to === 'vector') return ch.vector === 'image' ? to('vector', 'image', {blob: await pngBlob(P.spec, 2)}) : toVector(spec0, {hide: ch.hide, sources: ch.sources, id: tool?.id?.() || 0, name, base: ch.vbase});
         if (['retouch', 'montage-new', 'keynote'].includes(ch.to)) return to(ch.to, 'image', {blob: await pngBlob(P.spec, ch.to === 'retouch' ? 3 : 2)});
         if (ch.to === 'layout') return to('layout', 'svg', {svg: await svgText(P.spec), name});
         if (ch.to === 'site') return to('site', 'svg', {svg: await svgText(P.spec), name});
@@ -302,7 +312,7 @@ ${body}
     function openSend(spec0, o = {}) {
         if (!hasDoc() || !canSend()) return null;
         if (dlgOpen) dlgOpen.close();
-        const p = pref(), ch = {to: o.to || (TARGETS.some(t => t.key === p.to) ? p.to : 'vector'), hide: p.hide !== false, sources: p.sources !== false, link: p.link === 'figee' ? 'figee' : 'liee', vector: p.vector === 'image' ? 'image' : 'calques', fmt: p.fmt === 'morceau' ? 'morceau' : 'page', time: !!p.time, file: ['png', 'svg', 'pdf'].includes(p.file) ? p.file : 'png'};
+        const p = pref(), ch = {to: o.to || (TARGETS.some(t => t.key === p.to) ? p.to : 'vector'), hide: p.hide !== false, sources: p.sources !== false, link: p.link === 'figee' ? 'figee' : 'liee', vector: p.vector === 'image' ? 'image' : 'calques', vbase: p.vbase === 'plan' ? 'plan' : 'carte', fmt: p.fmt === 'morceau' ? 'morceau' : 'page', time: !!p.time, file: ['png', 'svg', 'pdf'].includes(p.file) ? p.file : 'png'};
         const d = document.createElement('dialog'); d.className = 'clx-dlg'; d.setAttribute('aria-label', T('Envoyer vers…'));
         let last = '';
         const items = TARGETS.map(t => { const g = t.group !== last ? `<div class="clx-g">${esc(T(t.group))}</div>` : ''; last = t.group; const ok = t.ready();
@@ -318,7 +328,10 @@ ${body}
           <fieldset data-clx-f="still" hidden><legend>${esc(T('La carte et la généalogie'))}</legend><p class="cl-mini">📌 ${esc(T('Ici, la carte part figée : elle ne bouge plus ensuite.'))}</p></fieldset>
           <fieldset data-clx-f="vector"><legend>${esc(T('Dans le Dessin vectoriel, la carte arrive…'))}</legend>
             ${radio('clx-vector', 'calques', ch.vector, `<b>${esc(T('En calques modifiables'))}</b> — ${esc(T('on peut bouger une rue, recolorier un quartier.'))}`)}
-            ${radio('clx-vector', 'image', ch.vector, `${esc(T('En un seul dessin, comme une image.'))}`)}</fieldset>
+            ${radio('clx-vector', 'image', ch.vector, `${esc(T('En un seul dessin, comme une image.'))}`)}
+            <p class="cl-mini" style="margin:4px 0 0"><b>${esc(T('Fond'))}</b></p>
+            ${radio('clx-vbase', 'carte', ch.vbase, `${esc(T('Seulement la carte envoyée, avec son fond'))}`)}
+            ${radio('clx-vbase', 'plan', ch.vbase, `${esc(T('La carte sans son fond, sur le papier du mode Plan'))}`)}</fieldset>
           <fieldset data-clx-f="html"><legend>${esc(T('Format'))}</legend>
             ${radio('clx-fmt', 'page', ch.fmt, esc(T('Une page HTML complète (un seul fichier)')))}
             ${radio('clx-fmt', 'morceau', ch.fmt, esc(T('Un morceau de HTML à coller (SVG + CSS)')))}
@@ -346,7 +359,7 @@ ${body}
             try { const P = await prepare(spec0, {hideLiving: true}); if (k === sumSeq && d.isConnected) el.textContent = `${T('Avant l’envoi :')} ${summary(P)}`; } catch (e) { if (k === sumSeq) el.textContent = ''; } };
         const close = () => { try { d.close(); } catch (_) {} d.remove(); if (dlgOpen === api) dlgOpen = null; };
         d.addEventListener('change', e => { const t = e.target;
-            if (t.name === 'clx-to') sync(); else if (t.name === 'clx-link') ch.link = t.value; else if (t.name === 'clx-vector') ch.vector = t.value; else if (t.name === 'clx-fmt') ch.fmt = t.value; else if (t.name === 'clx-time') ch.time = t.value === '1';
+            if (t.name === 'clx-to') sync(); else if (t.name === 'clx-link') ch.link = t.value; else if (t.name === 'clx-vector') ch.vector = t.value; else if (t.name === 'clx-vbase') ch.vbase = t.value; else if (t.name === 'clx-fmt') ch.fmt = t.value; else if (t.name === 'clx-time') ch.time = t.value === '1';
             else if (t.hasAttribute('data-clx-hide')) { ch.hide = t.checked; sumUp(); } else if (t.hasAttribute('data-clx-src')) ch.sources = t.checked; });
         d.addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return;
             if (b.hasAttribute('data-clx-x')) return close();

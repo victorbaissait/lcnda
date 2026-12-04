@@ -564,7 +564,7 @@
     /** Un projet enregistré, remis en état (ce qui manque reprend sa valeur de départ ; les rushes doivent être des médias de la base) */
     function projectModel(d) {
         const P = montageModel([]), arr = v => Array.isArray(v) ? v : [];
-        P.sources = arr(d?.sources).filter(x => x && /^media\//.test(String(x.src || '')) && ['video', 'image', 'audio'].includes(x.kind)).map(x => ({src: String(x.src), title: String(x.title || '').slice(0, 200), kind: x.kind, dur: Number(x.dur) || (x.kind === 'image' ? IMG_MAX : 1), w: Number(x.w) || 0, h: Number(x.h) || 0, ...(x.mediaId ? {mediaId: Number(x.mediaId)} : {}), ...(typeof x.folder === 'string' && x.folder ? {folder: x.folder.slice(0, 16)} : {})}));
+        P.sources = arr(d?.sources).filter(x => x && /^media\//.test(String(x.src || '')) && ['video', 'image', 'audio'].includes(x.kind)).map(x => ({src: String(x.src), title: String(x.title || '').slice(0, 200), kind: x.kind, dur: Number(x.dur) || (x.kind === 'image' ? IMG_MAX : 1), w: Number(x.w) || 0, h: Number(x.h) || 0, ...(x.mediaId ? {mediaId: Number(x.mediaId)} : {}), ...(x.anim && Number(x.anim.id) > 0 ? {anim: {id: Number(x.anim.id), title: String(x.anim.title || '').slice(0, 200)}} : {}), ...(typeof x.folder === 'string' && x.folder ? {folder: x.folder.slice(0, 16)} : {})}));
         // les dossiers des rushes (et leurs sous-dossiers) ; un parent inconnu ou une boucle ramène le dossier à la racine
         P.folders = arr(d?.folders).filter(f => f && typeof f.id === 'string' && f.id).slice(0, 300).map(f => ({id: f.id.slice(0, 16), name: String(f.name || 'Dossier').slice(0, 80), ...(typeof f.parent === 'string' && f.parent ? {parent: f.parent.slice(0, 16)} : {})}));
         const fIds = new Set(P.folders.map(f => f.id));
@@ -1061,7 +1061,7 @@
         const sources = [];
         if (!proj && (media.id || media.src)) {
             let meta; try { meta = await loadMeta(media.src || url(media.filename)); } catch (e) { toast(e.message, 'error'); return; }
-            sources.push({src: media.src || url(media.filename), title: media.title || 'Vidéo', kind: 'video', ...meta});
+            sources.push({src: media.src || url(media.filename), title: media.title || 'Vidéo', kind: 'video', ...meta, ...(media.anim?.id ? {anim: {id: Number(media.anim.id), title: String(media.anim.title || '')}, mediaId: media.id} : {})});
         }
         const P = proj ? projectModel(proj.project) : montageModel(sources);
         let projId = proj?.id || 0, projName = proj?.name || '';
@@ -1224,6 +1224,8 @@
         // 📐 stabilisation légère d'une vidéo : analyse une fois (avec sa barre et Annuler), puis réglages
         let stabJob = null, beatJob = null, beatEvery = 1, envEdit = false; // envEdit : ✎ on pose des points de volume sur le morceau choisi
         const STAB_HELP = 'Corrige les petites secousses d’une vidéo filmée à la main. L’analyse regarde, sur une image réduite, de combien toute l’image bouge d’un instant à l’autre (vers le haut, le bas, les côtés), garde le mouvement voulu (un panoramique lent) et compense le reste, en agrandissant un peu l’image pour cacher les bords. Elle ne corrige ni les rotations, ni le flou de bougé, ni un sujet qui bouge seul devant un fond fixe.';
+        /** 🎞 un morceau fait dans le Studio d'animation : il se rouvre là-bas, modifiable, et revient refait ici */
+        const animBtn = c => (P.sources[c?.s]?.anim?.id && ext.openAnimStudio ? `<p class="h-mt-anim"><button type="button" class="button small" data-mt-anim title="${esc(i18n('Rouvre l’animation dans le Studio d’animation (images clés, sons, scènes…) ; au retour, ce morceau est refait.'))}">✎ ${esc(i18n('Modifier l’animation'))}</button> <small class="muted">🎞 ${esc(P.sources[c.s].anim.title || '')}</small></p>` : '');
         const stabHtml = c => { if (isImg(c) || P.sources[c.s]?.kind !== 'video') return ''; const st = c.stab, job = stabJob?.id === c.id ? stabJob : null;
             return `<details class="h-mt-isec h-mt-stab" ${st || job ? 'open' : ''}><summary><b>📐 Stabiliser (léger)</b><span data-help="${esc(STAB_HELP)}"></span></summary>
                 ${job ? `<div class="h-mt-prog"><progress max="1" value="${job.p}" data-mt-stabprog></progress><button type="button" class="button small secondary" data-mt-stabcancel>Annuler</button></div><p class="muted">Analyse de la vidéo… (elle est regardée image par image, cela peut prendre un moment)</p>`
@@ -1287,7 +1289,7 @@
             else if (sel.track === 'v1') item.innerHTML = `<h4>${isImg(c) ? i18n('🖼️ Photo de la piste 1') : i18n('🎬 Morceau de la piste 1')}</h4><p class="muted" data-i18n-off>${esc(P.sources[c.s]?.title || '')} · ${isImg(c) ? i18n('{time} à l’écran', {time: fmt(c.to - c.from)}) : `${fmt(c.from)} → ${fmt(c.to)}`}</p>
                 ${sec('time', isImg(c) ? `⏱ ${i18n('Durée à l’écran')}` : `⏱ ${i18n('Vitesse')}`, isImg(c) ? imgDur(c) + kbHtml(c) : speedHtml(c))}
                 ${sec('trans', `◇ ${i18n('Transition avant')}`, `<label class="h-avx-row">Transition avant <select data-mt-k="tr.type">${TRANS.map(([k, l]) => `<option value="${k}" ${(c.tr?.type || 'none') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>${c.tr?.type === 'color' ? `<label class="h-avx-row">Couleur du fondu <input type="color" value="${esc(/^#[0-9a-f]{6}$/i.test(c.tr.color || '') ? c.tr.color : '#7a4b22')}" data-mt-k="tr.color"></label>` : ''}${rng('tr.d', 'Durée de la transition', 0.2, 4, 0.1, c.tr?.d ?? 1, ' s')}${P.v1[0] === c && c.tr?.type && c.tr.type !== 'none' ? '<p class="muted">C’est le premier morceau : sa transition ne joue pas (il n’y a rien avant lui).</p>' : ''}`)}
-                ${stabHtml(c)}${ext.montageKey?.html(c, rng, chk) || ''}
+                ${animBtn(c)}${stabHtml(c)}${ext.montageKey?.html(c, rng, chk) || ''}
                 ${isImg(c) ? '' : `${sec('sound', `🔊 ${i18n('Volume')}`, `${rng('vol', 'Volume', 0, 2, 0.05, c.vol ?? 1, '%')}<label class="ui-toggle"><input type="checkbox" data-mt-k="mute" ${c.mute ? 'checked' : ''}><i></i>🔇 Sans son</label>${c.detached ? '<p class="muted">🔊 Son séparé : il est sur une piste son, à part.</p>' : '<button type="button" class="button small secondary" data-mt-sep title="Le son passe sur une piste son : on le déplace, le coupe ou le règle à part de l’image">🔊 Séparer le son de l’image</button>'}`)}${envHtml(c)}${clipSound(c)}`}
                 ${inspectorHtml(c, true)}
                 ${sec('color', '🎨 Couleurs de ce morceau', `${lookHtml(c.look || {}, 'look')}<div class="h-mt-quick">${resetBtn('data-mt-lookreset="look"', i18n('Les couleurs et le vieux film de ce morceau reviennent comme au départ'))}</div>`)}${oldHtml(c.old, 'old', 'Vieux film (ce morceau)')}`;
@@ -1296,7 +1298,7 @@
                 ${c.full ? `<label class="h-avx-row">Cadrage <select data-mt-k="fit">${FITS.slice(0, 2).map(([k, l]) => `<option value="${k}" ${(c.fit || 'fit') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>` : ''}
                 ${sec('time', isImg(c) ? `⏱ ${i18n('Durée à l’écran')}` : `⏱ ${i18n('Vitesse')}`, isImg(c) ? imgDur(c) + kbHtml(c) : speedHtml(c))}${sec('place', `📐 ${i18n('Taille et place')}`, `${c.full ? '' : rng('w', 'Largeur', 10, 300, 1, c.w ?? 35, ' %')}${c.full ? '' : rng('x', 'Position horizontale', -100, 100, 1, c.x ?? 62, ' %') + rng('y', 'Position verticale', -100, 100, 1, c.y ?? 6, ' %')}${trackSel('v2', c)}<label class="ui-toggle"><input type="checkbox" data-mt-k="border" ${c.border !== false ? 'checked' : ''}><i></i>cadre blanc</label><label class="ui-toggle"><input type="checkbox" data-mt-k="fade" ${c.fade !== false ? 'checked' : ''}><i></i>apparaît et disparaît en fondu</label>`)}
                 ${isImg(c) ? '' : sec('sound', `🔊 ${i18n('Volume')}`, rng('vol', 'Volume', 0, 2, 0.05, c.vol ?? 0, '%') + (c.detached ? '<p class="muted">🔊 Son séparé : il est sur une piste son, à part.</p>' : '<button type="button" class="button small secondary" data-mt-sep>🔊 Séparer le son de l’image</button>')) + envHtml(c) + clipSound(c)}
-                ${stabHtml(c)}${ext.montageKey?.html(c, rng, chk) || ''}${c.full ? '' : ext.montageTrack?.html(c) || ''}${sec('color', `🎨 ${i18n('Couleurs de cette vidéo')}`, `${lookHtml(c.look || {}, 'look')}<div class="h-mt-quick">${resetBtn('data-mt-lookreset="look"', i18n('Les couleurs et le vieux film de ce morceau reviennent comme au départ'))}</div>`, !!(c.look && Object.keys(c.look).length))}${oldHtml(c.old, 'old', 'Vieux film (cette vidéo)')}
+                ${animBtn(c)}${stabHtml(c)}${ext.montageKey?.html(c, rng, chk) || ''}${c.full ? '' : ext.montageTrack?.html(c) || ''}${sec('color', `🎨 ${i18n('Couleurs de cette vidéo')}`, `${lookHtml(c.look || {}, 'look')}<div class="h-mt-quick">${resetBtn('data-mt-lookreset="look"', i18n('Les couleurs et le vieux film de ce morceau reviennent comme au départ'))}</div>`, !!(c.look && Object.keys(c.look).length))}${oldHtml(c.old, 'old', 'Vieux film (cette vidéo)')}
                 ${inspectorHtml(c, false)}`;
             else if (sel.track === 'texts') item.innerHTML = `<h4>🔤 Titre / texte</h4>${trackSel('texts', c)}${ext.montageTrack?.html(c) || ''}<label class="h-mt-txt">Texte <textarea rows="3" data-mt-k="text">${esc(c.text)}</textarea></label>
                 <details class="h-mt-isec" data-mt-sec="anim" open><summary><b>✨ Mouvement</b></summary>
@@ -1744,7 +1746,7 @@
         const pushSource = async (o, kind) => {
             try {
                 const m = kind === 'image' ? await loadImageMeta(o.src) : kind === 'video' ? await loadMeta(o.src) : await new Promise((res, rej) => { const a = document.createElement('audio'); a.preload = 'metadata'; a.onloadedmetadata = () => realDuration(a).then(dur => res({dur}), () => rej(new Error('Son illisible (durée inconnue)'))); a.onerror = () => rej(new Error('Son illisible')); a.src = o.src; });
-                const src = {src: o.src, title: o.title, kind, ...m, ...(o.media?.id ? {mediaId: o.media.id} : {}), ...(rushDir ? {folder: rushDir} : {})}; // rangé dans le dossier ouvert
+                const src = {src: o.src, title: o.title, kind, ...m, ...(o.media?.id ? {mediaId: o.media.id} : {}), ...(rushDir ? {folder: rushDir} : {}), ...(o.anim?.id ? {anim: {id: Number(o.anim.id), title: String(o.anim.title || '')}} : {})}; // rangé dans le dossier ouvert ; 🎞 anim : le film du Studio d'animation d'où il vient (« ✎ Modifier l'animation »)
                 if (o.file) Object.defineProperty(src, '_file', {value: o.file, enumerable: false});
                 P.sources.push(src); dirty = true; drawRush(); return P.sources.length - 1;
             } catch (e) { toast(`${o.title || 'Fichier'} : ${e.message}`, 'error'); return null; }
@@ -2140,7 +2142,7 @@
             if (k === 'projects') return q('[data-mt-projects]'); if (k === 'export') return q('[data-mt-export]'); if (k === 'close') return q('[data-avx-close]');
             if (k === 'undo') return undoTo(hpos - 1); if (k === 'redo') return undoTo(hpos + 1);
             if (a === 'op') return q(`[data-mt-op="${v}"]`);
-            if (k === 'anim') return ext.openAnimStudio({toMontage: async m => { const i = await pushSource({src: url(m.filename), title: m.title || m.filename, kind: 'video', media: {...m, kind: 'video', exists: true}}, 'video'); if (i !== null && i !== undefined) placeRush(i, 'v1'); drawTl(); toast(i18n('🎞 Animation ajoutée à la fin du film.')); }}); // 🎞 heritage-anim-studio.js : fabriquée, rangée dans les médias, posée au bout
+            if (k === 'anim') return ext.openAnimStudio({toMontage: async (m, info = {}) => { const i = await pushSource({src: url(m.filename), title: m.title || m.filename, kind: 'video', media: {...m, kind: 'video', exists: true}, anim: info.animId ? {id: info.animId, title: info.title} : m.anim}, 'video'); if (i !== null && i !== undefined) placeRush(i, 'v1'); drawTl(); toast(i18n('🎞 Animation ajoutée à la fin du film.')); }}); // 🎞 heritage-anim-studio.js : fabriquée, rangée dans les médias, posée au bout
             if (k === 'import') return q('[data-mt-rimport]'); if (k === 'base') { q('[data-mt-tab="rush"]'); return q('[data-mt-rbase]'); }
             if (a === 'track') return q(`[data-mt-addtrack="${v}"]`);
             if (k === 'play') return q('[data-mt-play]'); if (k === 'home') return q('[data-mt-home]'); if (k === 'snap') return q('[data-mt-snap]');
@@ -2218,6 +2220,20 @@
             ext.openAudioStudio({id: so.mediaId || 0, filename: file, title: so.title, media_type: 'audio', src: so.src}, {onSaved: async r => {
                 if (!r?.filename) return; so.src = url(r.filename); if (r.media_id) so.mediaId = r.media_id; dirty = true; await rebuild(); drawTl(); drawRush(); toast(i18n('« {name} » est revenu du Studio son, nettoyé.', {name: so.title})); }});
         });
+        // 🎞 aller-retour montage ⇄ Studio d'animation : « ✎ Modifier l'animation » (ou double-clic sur le morceau) ; au retour le film refait remplace la source
+        const editAnim = c => {
+            const so = c && P.sources[c.s]; if (!so?.anim?.id || !ext.openAnimStudio) return false;
+            ext.openAnimStudio({id: so.anim.id, remake: true, toMontage: async (m, info = {}) => {
+                const old = so.dur; let meta; try { meta = await loadMeta(url(m.filename)); } catch (e) { toast(e.message, 'error'); return; }
+                Object.assign(so, {src: url(m.filename), title: m.title || so.title, mediaId: Number(m.id) || so.mediaId, ...meta, anim: {id: Number(info.animId || so.anim.id), title: String(info.title || so.anim.title || '')}});
+                [...P.v1, ...P.v2].filter(x => x.s === c.s).forEach(x => { if (Math.abs((x.to ?? 0) - old) < .06 || (x.to ?? 0) > so.dur) x.to = so.dur; if (x.from >= so.dur) x.from = 0; });
+                dirty = true; await rebuild(); drawTl(); drawRush(true); toast(i18n('🎞 « {name} » est revenu du Studio d’animation, refait.', {name: so.title}));
+            }});
+            return true;
+        };
+        ext.__montageEditAnim = c => editAnim(c); // pour les essais
+        dl.addEventListener('click', e => { if (!e.target.closest('[data-mt-anim]') || !sel) return; editAnim(selected()); });
+        dl.querySelector('[data-mt-tl]')?.addEventListener('dblclick', e => { const b = e.target.closest('[data-mt-clip]'); if (!b) return; const [tr, id] = b.dataset.mtClip.split(':'), c = (tr === 'v1' ? P.v1 : tr === 'v2' ? P.v2 : []).find(x => x.id === id); if (c && P.sources[c.s]?.anim?.id) { e.stopPropagation(); editAnim(c); } }, true);
         // le Studio son ouvre un nouveau montage avec son son déjà posé (Fichier → 🎬 Ouvrir dans le montage)
         if (ext._montageSeedVisual) { // 📤 une image (ou plusieurs : {list}) envoyée par un autre outil (heritage-envoyer.js)
             const sd = ext._montageSeedVisual; ext._montageSeedVisual = null;

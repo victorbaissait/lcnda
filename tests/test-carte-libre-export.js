@@ -156,6 +156,13 @@ const sandbox = async () => {
         svg = PL.planSvg(ctx, {...cfg, show: 'chaleur'}); assert.match(svg, /radialGradient/); assert.match(svg, /Beaucoup/);
         assert.match(PL.planSvg(ctx, cfg), /IGN ADMIN EXPRESS \/ INSEE \(Licence Ouverte Etalab 2\.0\)/, 'source citée');
         assert.doesNotMatch(PL.planSvg(ctx, cfg), /Léa|DURAND/);
+        // « Seulement les événements de cette commune » (coché par défaut) : un point d'une commune voisine, tombé dans le coin de la case, n'y est pas
+        assert.equal(PL.norm({}).only, true, 'coché par défaut');
+        const pl = ctx.pts[0].id, near = {type: 'Feature', geometry: {type: 'Point', coordinates: [1.365, 45.905]}, properties: {cat: 'naissance', label: 'Voisin', place: 'Voisin', persons: ['Pierre VOISIN'], ids: [77], n: 1}};
+        const ctx2 = {...ctx, data: {...ctx.data, [pl]: {...ctx.data[pl], features: [...ctx.data[pl].features, near]}}};
+        const lac = cfg.cities[1], mpp = 60, dots = svg2 => (E.groupOf(svg2, pl) || '').match(/<circle/g)?.length || 0;
+        const onlyIn = dots(PL.caseSvg(ctx2, cfg, lac, 1, 300, 290, mpp)), withNb = dots(PL.caseSvg(ctx2, {...cfg, only: false}, lac, 1, 300, 290, mpp));
+        assert.ok(withNb > onlyIn, `décoché, le voisin revient dans la case : ${withNb} > ${onlyIn}`); assert.doesNotMatch(PL.caseSvg(ctx2, cfg, lac, 1, 300, 290, mpp), /VOISIN|Voisin/);
     });
     await t('C3 : atlas — une page de titre, un sommaire avec les numéros, une page par ville, une page de légende et sources (A4)', () => {
         const pages = PL.atlasPages(ctx, cfg); assert.equal(pages.length, 2 + 3 + 1);
@@ -271,6 +278,24 @@ const browserPart = async () => {
             assert.equal(v.kind, 'map'); assert.equal(v.on, true, 'mode Plan'); assert.ok(v.geo && v.geo.w < 1.26 && v.geo.e > 1.4, 'géoréférencée'); assert.ok(v.cl, 'la Spec est gardée');
             assert.ok(v.names.includes('Fond') && v.names.includes('Lieux de ma famille') && v.names.some(x => /Titre, légende/.test(x)), v.names.join(' | '));
             assert.equal(v.living, false); assert.equal(v.maz, true);
+            // les couleurs de la Carte à dessiner (fond crème opaque), un seul fond, rien qui déborde du cadre, pas de fond ni de noms ajoutés par le mode Plan
+            const bgc = await p.evaluate(() => window.LCNDA_EXT.carteLibre.current()?.spec()?.theme?.bg || '');
+            const f = await p.evaluate(async () => { const X = window.LCNDA_EXT, VI = X.vectorInternals, d = X.vectorCurrent.doc, g = d.objs[0], W = g.carteLibre.w, H = g.carteLibre.h;
+                const leaves = []; const walk = a => a.forEach(o => (o.children ? walk(o.children) : leaves.push(o))); walk(g.children);
+                const big = leaves.filter(o => { const b = VI.rbox(o); return b.w >= W * .9 && b.h >= H * .9 && o.fill && o.fill !== 'none'; }).map(o => ({fill: o.fill, op: o.op}));
+                const svg = VI.docSvg(d), img = new Image(), url = URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml'}));
+                await new Promise((ok, ko) => { img.onload = ok; img.onerror = ko; img.src = url; });
+                const c = document.createElement('canvas'); c.width = d.w; c.height = d.h; const x = c.getContext('2d'); x.drawImage(img, 0, 0, d.w, d.h);
+                const px = []; for (let i = 1; i < 10; i++) for (let j = 1; j < 6; j++) px.push([...x.getImageData(Math.round(W * i / 10), Math.round(H * j / 6), 1, 1).data].slice(0, 3));
+                return {big, clip: g.clip ? VI.rbox(g.clip) : null, W, H, bg: d.bg, bm: !!d.map?.bm, auto: d.map?.auto, px}; });
+            assert.equal(f.big.length, 1, `un seul fond plein cadre : ${JSON.stringify(f.big)}`); assert.equal(String(f.big[0].fill).toLowerCase(), String(bgc).toLowerCase(), 'la couleur du fond de la carte'); assert.equal(f.big[0].op, 1, 'fond opaque');
+            assert.ok(f.clip && Math.abs(f.clip.w - f.W) < 1 && Math.abs(f.clip.h - f.H) < 1, 'découpée au cadre');
+            assert.equal(String(f.bg).toLowerCase(), String(bgc).toLowerCase()); assert.equal(f.bm, false, 'pas de fond de carte du mode Plan'); assert.equal(f.auto, false, 'pas de noms ajoutés tout seuls');
+            const cream = f.px.filter(([r, gg, b]) => r >= 225 && gg >= 215 && b >= 190 && r - b >= 6).length; assert.ok(cream >= f.px.length * .7, `rendu crème, pas gris : ${cream}/${f.px.length} ${JSON.stringify(f.px.slice(0, 6))}`);
+            // la barre du vectoriel : rien ne recouvre le menu « Affichage »
+            const cover = await p.evaluate(() => { const sm = [...document.querySelectorAll('.vx-menus summary')].find(x => /Affichage/.test(x.textContent)); if (!sm) return 'absent'; const r = sm.getBoundingClientRect(), out = [];
+                for (const fx of [.2, .5, .8]) { const e = document.elementFromPoint(r.x + r.width * fx, r.y + r.height / 2); if (e && !sm.contains(e)) out.push(`${e.tagName}.${e.className}`); } return out.join(' ; '); });
+            assert.equal(cover, '', 'menu Affichage recouvert par : ' + cover);
             await shot(p, '05-vectoriel-carte');
             // double-clic sur la carte : l'outil se rouvre ; on change le titre ; en fermant, le dessin est refait à la même place
             const box0 = await p.evaluate(id => { const VI = window.LCNDA_EXT.vectorInternals; return VI.rbox(window.LCNDA_EXT.vectorCurrent.doc.objs.find(o => o.id === id)); }, v.gid);

@@ -78,7 +78,7 @@
         try { const t = A().formatCalendarByType?.(j, cal); return t && !/^(Hors|avant|après)/i.test(t) ? t : ''; } catch (_) { return ''; }
     }
     const yearPart = (t, cal) => { if (!t) return ''; if (cal === 'maya' || cal === 'roman') return t; let m = t.match(/\ban [IVXLCDM]+\b/); if (m) return m[0]; m = t.match(/\d{3,4}\/\d{2}\b/); if (m) return m[0];
-        m = t.match(/an \d+ de l’ère .+$/); if (m) return m[0]; const all = t.match(/\d{3,5}/g); return all ? all[all.length - 1] : t; };
+        m = t.match(/an \d+ de l’ère .+$/); if (m) return m[0]; m = t.match(/\ban \d+\b/); if (m) return m[0]; const all = t.match(/\d{3,5}/g); return all ? all[all.length - 1] : t; };
     const calShort = cal => calName(cal).replace(/\s*\(.*\)$/, '').toLowerCase();
     /** une date grégorienne {y, m?, d?, text?} → le texte pour l'affichage ; o = {cal, double, asWritten} (réglage de la carte ou du calque) */
     function fmtDate(p, o = {}) {
@@ -415,6 +415,9 @@
         const ok = results.filter(r => r.fc && r.fc.features.length);
         const groups = merge && ok.length > 1 ? [{name: ok.map(r => r.name).join(' + ').slice(0, 80), format: [...new Set(ok.map(r => r.format))].join(', '), fc: FC(ok.flatMap(r => r.fc.features.map(f => ({...f, properties: {...f.properties, _fichier: r.name}})))), zone: ok.some(r => r.zone), files: ok.map(r => r.name), cal: ok[0].cal}] : ok.map(r => ({...r, files: [r.name]}));
         return groups.map((g, i) => {
+            const nk = Object.keys(g.fc.features[0]?.properties || {}).find(k => COLS.name.test(keyN(k)) || /^(nom_?|name_?)/.test(keyN(k))); // « nom », « titre »… → le nom affiché
+            if (nk && nk !== 'name') g.fc.features.forEach(f => { if (f.properties.name == null && f.properties[nk] != null) f.properties.name = String(f.properties[nk]); });
+            datesOf(g.fc, g.cal || 'gregorian');
             const fit = fitBudget(g.fc), kind = geomKind(fit.fc), color = PAL[(startColor + i) % PAL.length];
             const data = {...fit.fc, attribution: T('Fichier : {f}', {f: g.files.join(', ').slice(0, 120)})};
             const style = kind === 'points' ? {role: 'none', strokeWidth: 0, pointSize: 4, shape: 'rond', color, labels: false} : kind === 'lines' ? {role: 'line', strokeWidth: 1.6, stroke: color, labels: false} : {role: 'land', strokeWidth: .8, fill: color, fillOpacity: .5, labels: false};
@@ -422,6 +425,11 @@
             return {id: uid('d'), type: 'source', name: String(g.name).slice(0, 80), visible: true, locked: false, opacity: 1, blend: 'normal', style, data,
                 meta: {origin: 'fichier', files: g.files, format: g.format, count: fit.fc.features.length, kind, zone: !!g.zone, crs: g.crs || '', cal: g.cal || 'gregorian', simplified: fit.simplified, dropped: fit.dropped, fields: fieldsOf(fit.fc)}};
         });
+    }
+    /** les entités sans date lue (GeoJSON, GPX, KML, Shapefile) : la première colonne de date reconnue → _year, _date, _dateText (en grégorien) */
+    function datesOf(fc, cal = 'gregorian') {
+        const keys = Object.keys(fc.features.find(f => f.properties && !f.properties._year)?.properties || {}), dk = keys.find(k => COLS.date.test(keyN(k))) || keys.find(k => /date|annee|year|when|time/.test(keyN(k)));
+        if (!dk) return; fc.features.forEach(f => { const p = f.properties; if (p._year || p[dk] == null) return; const d = readDate(p[dk], cal, p._country || p.pays || p.country || ''); if (d) { p._year = d.y; p._date = isoOf(d); p._dateText = d.text; } });
     }
     const sameCols = rs => { const ks = rs.filter(r => r.fc).map(r => JSON.stringify(Object.keys(r.fc.features[0]?.properties || {}).filter(k => !k.startsWith('_')).sort())); return ks.length > 1 && ks.every(k => k === ks[0]); };
 
@@ -629,9 +637,9 @@
         const dv = En.viewDef ? En.viewDef(d, st) : d, max = clamp(num(p.max, 3000), 10, 10000);
         const r = await En.fetchPage(dv, st, 0, max), rows = r.all ? r.all.slice(0, max) : r.rows || [];
         const fields = (d.fields || []).filter(f => f.type !== 'url').slice(0, 12), first = fields.find(f => f.type === 'text') || fields[0];
-        const fs = []; rows.forEach(row => { const g = En.geoOf(dv, row); if (!g) return; const pp = {}; fields.forEach(f => { const v = row[f.key]; if (v != null && v !== '' && typeof v !== 'object') pp[f.label || f.key] = v; });
+        const fs = []; rows.forEach(row => { const g = En.geoOf(dv, row); if (!g || !Number.isFinite(+g[0]) || !Number.isFinite(+g[1]) || Math.abs(g[0]) > 90 || Math.abs(g[1]) > 180) return; const pp = {}; fields.forEach(f => { const v = row[f.key]; if (v != null && v !== '' && typeof v !== 'object') pp[f.label || f.key] = v; });
             const P = cleanProps(pp); let nm = ''; try { nm = d.cardTitle?.(row) || (first ? row[first.key] : '') || ''; } catch (_) {} P.name = String(nm).slice(0, 120); const per = En.periodOf(dv, row); if (per) { P._year = per[0]; P._date = String(per[0]); }
-            fs.push(feat({type: 'Point', coordinates: [g[1], g[0]]}, P)); });
+            fs.push(feat({type: 'Point', coordinates: [+g[1], +g[0]]}, P)); });
         const total = Number(r.total) || rows.length;
         return FC(fs, {attribution: d.source ? T(d.source) : '', ...(total > rows.length || r.more ? {notice: {text: T('Les {n} premières lignes sur {t} (resserre la période ou la distance).', {n: rows.length, t: total})}} : {})});
     }
@@ -641,8 +649,9 @@
         const el = document.createElement('dialog'); el.className = `clo-dlg${wide ? ' is-wide' : ''}${cls ? ' ' + cls : ''}`; el.dataset.ownClose = '1';
         el.innerHTML = `<form method="dialog" class="clo-in"><header class="clo-head"><h3>${esc(title)}</h3><button type="button" class="cl-tb cl-x" data-clo-x aria-label="${esc(T('Fermer'))}">×</button></header><div class="clo-body">${body}</div>
             <footer class="clo-foot"><span class="clo-msg" data-clo-msg aria-live="polite"></span><span class="cl-sp"></span><button type="button" class="cl-tb" data-clo-x>${esc(T('Fermer'))}</button>${onOk ? `<button type="submit" class="cl-tb cl-pri" data-clo-ok>${esc(ok)}</button>` : ''}</footer></form>`;
-        document.body.appendChild(el); try { el.showModal(); } catch (_) { el.setAttribute('open', ''); }
-        const close = () => { try { el.close(); } catch (_) {} el.remove(); };
+        const prev = document.activeElement; document.body.appendChild(el); try { el.showModal(); } catch (_) { el.setAttribute('open', ''); }
+        const close = () => { try { el.close(); } catch (_) {} el.remove(); // le clavier revient à l'outil (⌘Z / Ctrl+Z pour ↶ Annuler)
+            const back = prev?.isConnected ? prev : document.querySelector('dialog.cl-tool[open] [data-cl-cmd="tools"], dialog.cl-tool[open] [data-cl-cmd="close"]'); try { back?.focus({preventScroll: true}); } catch (_) {} };
         el.addEventListener('cancel', e => { e.preventDefault(); close(); });
         el.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } });
         el.querySelectorAll('[data-clo-x]').forEach(b => b.addEventListener('click', close));

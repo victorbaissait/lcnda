@@ -83,7 +83,7 @@ const LISTES = [{id: 'moulins', icon: '⚙', label: 'Moulins', group: 'Patrimoin
 sb.window.LCNDA_SHEET = SHEET;
 sb.window.LCNDA_APP = {...CAL, state: {bootstrap: {occupations: [{name: 'tisserand'}, {name: 'meunier'}]}},
     api: async (action, q) => { apiCalls.push([action, q]);
-        if (action === 'map') return {points: FAKE_MAP};
+        if (action === 'map') return {points: q.tag === 'CENS' ? [] : FAKE_MAP};
         if (action === 'cl_hidden') return {hidden: String(q.ids).split(',').map(Number).filter(i => i === 12)}; // Rose LACOMBE : « peut-être vivante »
         if (action === 'list' && q.type === 'occupations') { occCalls.push(q.occ_name); return {total: 1, people: q.occ_name === 'tisserand' ? [{id: 14}] : []}; }
         return {}; }};
@@ -99,6 +99,7 @@ const layerSvg = (svg, id) => { const i = svg.indexOf(`<g data-cl-layer="${id}"`
 const specWith = (layers, extra = {}) => C.normalize({title: 'Essai', view: {bbox: [1.0, 45.6, 1.6, 46.0]}, layers, ...extra});
 const readAll = async files => { const out = []; for (const [nm, data] of files) out.push(...(await O.readFile(nm, typeof data === 'string' ? enc(data) : data)).map(r => ({...r, name: r.name || nm}))); return out; };
 
+const deq = (a, b, m) => assert.deepEqual(J(a), b, m); // les tableaux du bac à sable viennent d'un autre « royaume » JavaScript
 const sandbox = async () => {
     await t('enregistrement : 4 outils + « Ajouter des données », 2 sources, crochets du moteur, bouton sous les calques', () => {
         for (const k of ['clo-zone', 'clo-reunir', 'clo-decouper', 'clo-temps', 'clo-ajout']) assert.equal(typeof C.tools[k]?.run, 'function', k);
@@ -113,23 +114,23 @@ const sandbox = async () => {
         const [g] = await O.readFile('lieux.geojson', enc(GEOJSON)); assert.equal(g.format, 'GeoJSON'); assert.equal(g.fc.features.length, 4, 'l’entité sans forme est laissée');
         assert.equal(g.fc.features[3].geometry.coordinates[0].length, 4, 'anneau fermé');
         const [l] = await O.readFile('l93.geojson', enc(L93)); assert.equal(l.crs, 'Lambert-93'); const c = l.fc.features[0].geometry.coordinates; assert.ok(Math.abs(c[0] - 3) < 1e-6 && Math.abs(c[1] - 46.5) < 1e-6, String(c));
-        const back = O.lambert93ToWgs84(489353.59, 6587552.2); assert.ok(Math.abs(back[0] - 1.4) < .01 && Math.abs(back[1] - 46.4) < .01, `Lambert-93 : ${back}`);
-        const [x] = await O.readFile('balade.gpx', enc(GPX)); assert.equal(x.format, 'GPX'); assert.deepEqual(x.fc.features.map(f => f.geometry.type), ['Point', 'LineString']);
+        const back = O.lambert93ToWgs84(652469, 6862035); assert.ok(Math.abs(back[0] - 2.35) < .01 && Math.abs(back[1] - 48.853) < .01, `Lambert-93 (Paris) : ${back}`);
+        const [x] = await O.readFile('balade.gpx', enc(GPX)); assert.equal(x.format, 'GPX'); deq(x.fc.features.map(f => f.geometry.type), ['Point', 'LineString']);
         assert.equal(x.fc.features[0].properties.name, 'Croix DURAND'); assert.equal(x.fc.features[0].properties.altitude, 310); assert.equal(x.fc.features[1].properties.date, '2001-06-02');
         const [k] = await O.readFile('eglises.kml', enc(KML)); assert.equal(k.fc.features.length, 2); const p0 = k.fc.features[0].properties;
         assert.equal(p0.name, 'Église de Saint-Lacombe'); assert.equal(p0.style, 'roman'); assert.equal(p0.date, '1150'); assert.doesNotMatch(p0.description, /<b>/, 'le HTML de la description est retiré');
         const kmz = new Uint8Array(await (await SHEET.makeZip([{name: 'doc.kml', data: enc(KML)}])).arrayBuffer()); const [kz] = await O.readFile('eglises.kmz', kmz); assert.equal(kz.format, 'KMZ'); assert.equal(kz.fc.features.length, 2);
         const shz = new Uint8Array(await (await SHEET.makeZip(shapefile())).arrayBuffer()); const [s] = await O.readFile('lieux.zip', shz);
-        assert.equal(s.format, 'Shapefile'); assert.deepEqual(s.fc.features.map(f => f.geometry.type), ['Point', 'Point', 'Polygon']); assert.equal(s.fc.features[2].geometry.coordinates.length, 2, 'le trou est gardé');
+        assert.equal(s.format, 'Shapefile'); deq(s.fc.features.map(f => f.geometry.type), ['Point', 'Point', 'Polygon']); assert.equal(s.fc.features[2].geometry.coordinates.length, 2, 'le trou est gardé');
         assert.equal(s.fc.features[1].properties.NOM, 'Saint-Lacombe'); assert.equal(s.fc.features[0].properties.POP, 120);
     });
     await t('tableaux : CSV latitude / longitude (virgule décimale, date julienne convertie), CSV au code INSEE → communes, XLSX, collé', async () => {
         const [c] = await O.readFile('lieux.csv', enc(CSV_LL)); assert.ok(c.table); const cols = O.guessCols(c.table.head); assert.equal(cols.lat, 1); assert.equal(cols.lon, 2); assert.equal(cols.date, 3);
-        const r = await O.tableToFC(c.table, cols, {cal: 'julian'}); assert.equal(r.fc.features.length, 2); assert.deepEqual(r.miss, [4]);
-        assert.deepEqual(J(r.fc.features[0].geometry.coordinates), [1.26, 45.83]); assert.equal(r.fc.features[0].properties._date, '1700-03-12', 'julien → grégorien'); assert.equal(r.fc.features[0].properties._dateText, '1700-03-01', 'la date telle qu’écrite');
+        const r = await O.tableToFC(c.table, cols, {cal: 'julian'}); assert.equal(r.fc.features.length, 2); deq(J(r.miss), [4]);
+        deq(J(r.fc.features[0].geometry.coordinates), [1.26, 45.83]); assert.equal(r.fc.features[0].properties._date, '1700-03-12', 'julien → grégorien'); assert.equal(r.fc.features[0].properties._dateText, '1700-03-01', 'la date telle qu’écrite');
         const rp = await O.tableToFC(c.table, cols, {cal: 'pays', country: 'Angleterre'}); assert.equal(rp.fc.features[1].properties._date, '1752-09-12', 'Angleterre : julien jusqu’en 1752');
         const rf = await O.tableToFC(c.table, cols, {cal: 'pays', country: 'France'}); assert.equal(rf.fc.features[0].properties._date, '1700-03-01', 'France : déjà grégorien en 1700');
-        const [i] = await O.readFile('naissances.csv', enc(CSV_INSEE)); const ri = await O.tableToFC(i.table); assert.equal(ri.mode, 'zone'); assert.equal(ri.fc.features.length, 3); assert.deepEqual(ri.miss, [5]);
+        const [i] = await O.readFile('naissances.csv', enc(CSV_INSEE)); const ri = await O.tableToFC(i.table); assert.equal(ri.mode, 'zone'); assert.equal(ri.fc.features.length, 3); deq(J(ri.miss), [5]);
         assert.equal(ri.fc.features[0].properties._zone, '87085'); assert.equal(ri.fc.features[0].properties.naissances, 120);
         const wb = SHEET.newWorkbook(); wb.sheets[0].cells = SHEET.rowsToCells([['nom', 'lat', 'lon', 'valeur'], ['Moulin', 45.83, 1.26, 4], ['Forge', 45.9, 1.4, 8]]);
         const xl = new Uint8Array(await (await SHEET.toXlsx(wb)).arrayBuffer()); const [x] = await O.readFile('table.xlsx', xl); assert.equal(x.format, 'XLSX'); const rx = await O.tableToFC(x.table); assert.equal(rx.fc.features.length, 2);
@@ -147,7 +148,7 @@ const sandbox = async () => {
     });
     await t('plusieurs fichiers d’un coup : un calque chacun (nom, couleur, source affichée), « réunir » si mêmes colonnes, poids borné', async () => {
         const rs = await readAll([['lieux.geojson', GEOJSON], ['balade.gpx', GPX], ['eglises.kml', KML]]);
-        const Ls = O.buildLayers(rs); assert.equal(Ls.length, 3); assert.deepEqual(Ls.map(L => L.name), ['lieux', 'balade', 'eglises']);
+        const Ls = O.buildLayers(rs); assert.equal(Ls.length, 3); deq(Ls.map(L => L.name), ['lieux', 'balade', 'eglises']);
         assert.equal(new Set(Ls.map(L => L.style.fill || L.style.color || L.style.stroke)).size, 3, 'une couleur chacun');
         assert.ok(Ls.every(L => L.type === 'source' && !L.source && L.data.features.length && /Fichier/.test(L.data.attribution) && L.meta.origin === 'fichier'));
         const two = await readAll([['a.geojson', GEOJSON], ['b.geojson', GEOJSON]]); const m = O.buildLayers(two, {merge: true}); assert.equal(m.length, 1); assert.equal(m[0].data.features.length, 8); assert.equal(m[0].data.features[5].properties._fichier, 'b');
@@ -159,7 +160,9 @@ const sandbox = async () => {
     await t('dessin : couleur par valeur (tranches calculées, légende toute seule), catégories, taille selon une valeur, étiquettes, filtres', async () => {
         const [g] = O.buildLayers(await readAll([['lieux.geojson', GEOJSON]]));
         g.style = {...g.style, valueBy: 'valeur', classes: 3}; let svg = C.renderSync(specWith([g]));
-        assert.match(svg, />lieux — valeur</, 'titre de légende'); const fills = new Set([...layerSvg(svg, g.id).matchAll(/fill="(#[0-9a-f]{6})"/g)].map(m => m[1])); assert.ok(fills.size >= 3, [...fills].join());
+        assert.match(svg, />lieux — valeur</, 'titre de légende'); assert.match(svg, />jusqu’à 7</); assert.match(svg, />10 à 40</);
+        const colOf = nm => (layerSvg(svg, g.id).match(new RegExp(`<title>${nm}[^<]*</title><circle[^>]* fill="(#[0-9a-f]{6})"`)) || [])[1]; assert.ok(colOf('Forge LACOMBE')); assert.match(layerSvg(svg, g.id), /<path d="M[^"]*Z" fill="#[0-9a-f]{6}"[^>]*><title>Pré/);
+        assert.notEqual(colOf('Forge LACOMBE'), (layerSvg(svg, g.id).match(/<path d="M[^"]*Z" fill="(#[0-9a-f]{6})"[^>]*><title>Pré/) || [])[1], 'deux tranches, deux couleurs');
         g.style = {...g.style, valueBy: 'nom', classes: 3}; svg = C.renderSync(specWith([g])); assert.match(svg, />Forge LACOMBE</);
         g.style = {...g.style, valueBy: '', sizeBy: 'valeur', maxSize: 20, labels: true, labelField: 'annee'}; svg = C.renderSync(specWith([g])); assert.match(layerSvg(svg, g.id), />1780</, 'étiquette = le champ choisi');
         const rs = [...layerSvg(svg, g.id).matchAll(/<circle[^>]* r="([\d.]+)"/g)].map(m => +m[1]); assert.ok(Math.max(...rs) > Math.min(...rs) * 1.5, `tailles ${rs}`);
@@ -189,13 +192,13 @@ const sandbox = async () => {
     await t('temps : curseur cumul / fenêtre, année dans le calendrier choisi, note ↗ du passage au grégorien, sorte « cartelibre » pour le Studio', async () => {
         const [c] = await O.readFile('lieux.csv', enc(CSV_LL)); const r = await O.tableToFC(c.table, undefined, {cal: 'julian'}); const [L] = O.buildLayers([{name: 'dates', format: 'CSV', fc: r.fc}]);
         L.data.features[1].properties._country = 'Angleterre';
-        let s = specWith([L]); assert.deepEqual(O.yearsRange(s, {}), [1700, 1752]);
+        let s = specWith([L]); deq(J(O.yearsRange(s, {})), [1700, 1752]);
         s = await C.tools['clo-temps'].run(J(s), {tool: null}); assert.equal(s.time.on, true); assert.equal(s.time.from, 1700); assert.equal(s.time.to, 1752);
         s.time.at = 1720; let svg = C.renderSync(s); assert.equal((layerSvg(svg, L.id).match(/<circle|<path/g) || []).length, 1, 'cumul : 1700 seulement'); assert.match(svg, /data-clo-year="1720"/);
         assert.match(svg, /Royaume-Uni et colonies : julien jusqu’en 1752/); assert.match(svg, /France : julien jusqu’en 1582|Wikipédia/);
         s.time = {...s.time, at: 1760, mode: 'window', window: 10}; svg = C.renderSync(s); assert.equal((layerSvg(svg, L.id).match(/<circle|<path/g) || []).length, 1, 'fenêtre de 10 ans : 1752 seulement');
-        s.calendar = {cal: 'republican', double: true}; s.time.at = 1795; svg = C.renderSync(s); assert.match(svg, /1795 · an I(V|II)/, 'année républicaine');
-        const K = ext.diagramRender.KINDS.cartelibre; assert.deepEqual(J(K.time.range(s)), [1700, 1752]); assert.equal(K.time.at(s, 1730).time.at, 1730);
+        s.calendar = {cal: 'republican', double: true}; s.time.at = 1795; svg = C.renderSync(s); assert.match(svg, /1795 · an 3 \(républicain\)/, 'année républicaine');
+        const K = ext.diagramRender.KINDS.cartelibre; deq(J(K.time.range(s)), [1700, 1752]); assert.equal(K.time.at(s, 1730).time.at, 1730);
         const off = await C.tools['clo-temps'].run(J(s), {tool: null}); assert.equal(off.time.on, false);
     });
     await t('calendriers de l’app : julien, hébraïque, républicain, double date, telle qu’écrite ; bulles et étiquettes dans le calendrier', async () => {
@@ -204,7 +207,7 @@ const sandbox = async () => {
         assert.equal(O.fmtDate(d), '12 mars 1700'); assert.equal(O.fmtDate(d, {cal: 'julian'}), '1er mars 1700');
         assert.equal(O.fmtDate(d, {cal: 'gregorian', double: true}), '12 mars 1700 / 1er mars 1700 (julien)');
         assert.match(O.fmtDate(d, {cal: 'hebrew'}), /Adar 5460/); assert.equal(O.fmtDate(d, {asWritten: true}), '1er mars 1700 (vieux style)');
-        assert.match(O.fmtDate({y: 1794, m: 1, d: 1}, {cal: 'republican'}), /nivôse an II/i); assert.equal(O.yearLabel(1700), '1700');
+        assert.match(O.fmtDate({y: 1794, m: 1, d: 1}, {cal: 'republican'}), /nivôse an 2$/i); assert.equal(O.yearLabel(1700), '1700');
         assert.equal(O.switchOf('Angleterre').first[0], 1752); assert.equal(O.switchOf('Russie').first[0], 1918); assert.equal(O.switchOf('GR').first[0], 1923); assert.equal(O.switchOf('France').first.join('-'), '1582-12-20');
         assert.equal(O.readDate('01/03/1700', 'julian').d, 12); assert.equal(O.readDate('3 frimaire an XII').y, 1803, 'républicain lu par le lecteur des actes');
         const L = {id: 'k', type: 'source', name: 'K', data: {type: 'FeatureCollection', features: [{type: 'Feature', geometry: {type: 'Point', coordinates: [1.26, 45.83]}, properties: {name: 'Moulin', _year: 1700, _date: '1700-03-12', _dateText: '1700-03-01'}}]}, style: {role: 'none', calendar: 'julian'}, meta: {origin: 'fichier', fields: [{key: '_date', label: 'Date', type: 'date'}]}};
@@ -213,12 +216,12 @@ const sandbox = async () => {
     await t('sources : ma généalogie (vivantes masquées, métier, personnes, lieux) et données de l’app (filtres, pas installée → message)', async () => {
         const ev = await C.sources['clo-genea'].load({params: {what: 'events'}, spec: specWith([])}); assert.equal(ev.features.length, 3, 'Rose LACOMBE masquée'); assert.ok(apiCalls.some(([a]) => a === 'cl_hidden'));
         assert.ok(ev.features.every(f => f.properties._year && f.properties.name)); assert.equal(ev.features[0].properties._dateText, '12 mars 1880');
-        const occ = await C.sources['clo-genea'].load({params: {what: 'events', occupation: 'tisser'}, spec: specWith([])}); assert.deepEqual(occ.features.map(f => f.properties.person_id), [14]); assert.ok(occCalls.includes('tisserand'));
+        const occ = await C.sources['clo-genea'].load({params: {what: 'events', occupation: 'tisser'}, spec: specWith([])}); deq(occ.features.map(f => f.properties.person_id), [14]); assert.ok(occCalls.includes('tisserand'));
         const ps = await C.sources['clo-genea'].load({params: {what: 'persons'}, spec: specWith([])}); assert.equal(ps.features.length, 2); assert.equal(ps.features.find(f => f.properties.person_id === 11).properties._year, 1880, 'à la naissance');
         const pl = await C.sources['clo-genea'].load({params: {what: 'places'}, spec: specWith([])}); assert.equal(pl.features.length, 2); assert.equal(pl.features.find(f => f.properties.name === 'Valombre').properties.evenements, 2);
         const li = await C.sources['clo-liste'].load({params: {id: 'moulins', yearFrom: 1700, yearTo: 1900, near: {lat: 45.83, lon: 1.26, km: 25}}, spec: specWith([])});
         assert.equal(li.features.length, 2); assert.equal(li.attribution, 'Inventaire fictif'); assert.equal(li.features[0].properties.name, 'Moulin MAZAUD'); assert.equal(li.features[0].properties._year, 1750);
-        assert.deepEqual(J(sb.lastSt.near), {lat: 45.83, lon: 1.26, km: 25, title: ''}); assert.equal(sb.lastSt.period.from, 1700);
+        deq(J(sb.lastSt.near), {lat: 45.83, lon: 1.26, km: 25, title: ''}); assert.equal(sb.lastSt.period.from, 1700);
         const no = await C.sources['clo-liste'].load({params: {id: 'chateaux'}, spec: specWith([])}); assert.equal(no.features.length, 0); assert.match(no.notice.text, /Pas installée/);
     });
 };
@@ -280,7 +283,7 @@ const browserPart = async () => {
         });
         await t('navigateur : zones colorées par le nombre (contours des communes de l’app), légende, panneau « Représentation » et 📅 Calendrier', async () => {
             const id = await p.evaluate(() => { const T = window.LCNDA_EXT.carteLibre.current(), L = T.spec().layers.find(x => x.name === 'naissances'); T.select(L.id); return L.id; });
-            await p.waitForSelector('.cl-tool [data-cl-sec="clo-repr"]'); await p.selectOption('.cl-tool [data-cl-k="style.valueBy"]', 'naissances');
+            await p.waitForSelector('.cl-tool [data-cl-sec="clo-repr"]'); await p.evaluate(() => document.querySelectorAll('.cl-tool details[data-cl-sec^="clo-"]').forEach(d => { d.open = true; })); await p.selectOption('.cl-tool [data-cl-k="style.valueBy"]', 'naissances');
             await until(p, i => { const g = document.querySelector(`dialog.cl-tool [data-cl-map] svg [data-cl-layer="${i}"]`); return g && g.querySelectorAll('path').length === 3; }, id, '3 communes dessinées', 40000);
             assert.match(await p.textContent('.cl-tool [data-cl-map] svg [data-cl-drag="legend"]'), /naissances/);
             for (const k of ['clo-repr', 'clo-filtres', 'clo-cal']) assert.equal(await p.locator(`.cl-tool [data-cl-sec="${k}"]`).count(), 1, k);
@@ -299,8 +302,8 @@ const browserPart = async () => {
             await menuPick(p, 'Animation dans le temps'); await p.waitForSelector('.cl-tool .clo-time');
             const s = await toolSpec(p); assert.equal(s.time.on, true); assert.ok(s.time.from <= 1150 && s.time.to >= 2001, JSON.stringify(s.time));
             await p.locator('.cl-tool .clo-time [data-clo-range]').fill('1800'); await until(p, () => document.querySelector('dialog.cl-tool [data-cl-map] svg [data-clo-year="1800"]'), null, 'année 1800 dessinée');
-            await p.evaluate(() => { const T = window.LCNDA_EXT.carteLibre.current(); T.select('_deco'); }); await p.waitForSelector('.cl-tool [data-cl-k="calendar.cal"]');
-            await p.selectOption('.cl-tool [data-cl-k="calendar.cal"]', 'republican'); await until(p, () => /an (IX|VIII)/.test(document.querySelector('.cl-tool .clo-time [data-clo-ylab]')?.textContent || ''), null, 'année républicaine');
+            await p.evaluate(() => { const T = window.LCNDA_EXT.carteLibre.current(); T.select('_deco'); }); await p.waitForSelector('.cl-tool [data-cl-k="calendar.cal"]', {state: 'attached'}); await p.evaluate(() => document.querySelectorAll('.cl-tool details[data-cl-sec^="clo-"]').forEach(d => { d.open = true; }));
+            await p.selectOption('.cl-tool [data-cl-k="calendar.cal"]', 'republican'); await until(p, () => /an [89]\b/.test(document.querySelector('.cl-tool .clo-time [data-clo-ylab]')?.textContent || ''), null, 'année républicaine');
             await shot(p, '05-temps-calendrier');
             await p.click('.cl-tool .clo-time [data-cl-cmd="clo-timeoff"]'); await until(p, () => !document.querySelector('.cl-tool .clo-time'), null, 'curseur retiré');
         });
