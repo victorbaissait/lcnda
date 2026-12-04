@@ -77,3 +77,14 @@
     .esp-results li { flex-wrap: wrap; }
 }
 @media print { .esp-back, .esp-petbar, [data-esp-fresh] { display: none; } }
+/* 🌍 le catalogue du monde : groupe, pays d'origine (races, variétés), source Wikidata ↗ */
+.esp-filters { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; margin: 8px 0 0; min-width: 0; }
+.esp-filters:empty { display: none; }
+.esp-flt { display: grid; gap: 2px; flex: 1 1 200px; min-width: 0; max-width: 100%; font-size: 12.5px; font-weight: 700; }
+.esp-flt select { width: 100%; min-width: 0; max-width: 100%; border: var(--line); border-radius: 0; padding: 5px 6px; background: var(--white); color: var(--ink); font: inherit; font-weight: 400; font-size: 14px; }
+.esp-flt select:focus-visible { box-shadow: var(--shadow-small); outline: none; }
+.esp-mondesrc { flex: 1 1 100%; margin: 0; font-size: 12px; overflow-wrap: anywhere; }
+.esp-meta { display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: 12px; margin-top: 2px; min-width: 0; }
+.esp-meta > span { min-width: 0; overflow-wrap: anywhere; }
+.esp-meta .esp-alt { font-style: italic; color: var(--muted); }
+.esp-tag.is-monde { background: var(--white); }

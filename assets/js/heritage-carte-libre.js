@@ -342,6 +342,9 @@
             newLayer('annotation', {name: T('Annotation'), style: {text: T('Les MAZAUD vivent rue des Tanneurs'), x: 120, y: 520, tgt: dll(-1.3, -.47), bend: 30, size: 12}}),
         ]});
     }
+    /** une carte vierge (un nouveau diagramme « Carte à dessiner ») : la France, aucun calque ; l'exemple reste à un clic */
+    const BLANK_BBOX = [-5.2, 41.3, 9.6, 51.2];
+    function blank() { return normalize({title: '', subtitle: '', preset: 'creme', view: {bbox: BLANK_BBOX.slice(), width: DEF_W, height: DEF_H}, layers: []}); }
     /** une Spec neuve pour un cadre (la Carte, une petite carte, une carte des diagrammes) : un fond de l'app, les points */
     function newSpec({bbox, title = '', points = null, params = null, place = null, preset = 'creme', base = null} = {}) {
         const bb = Array.isArray(bbox) && bbox.length === 4 && bbox.every(Number.isFinite) ? bbox : DEMO_BBOX.slice();
@@ -717,6 +720,7 @@
             <button type="button" class="cl-tb" data-cl-cmd="resetpos" title="${esc(T('Remettre la légende, l’échelle, le nord et le titre à leur place'))}">⌖ ${esc(T('Remettre'))}</button>
             ${Object.keys(tools).length ? `<button type="button" class="cl-tb" data-cl-cmd="tools" aria-haspopup="menu">🧰 ${esc(T('Outils'))} ▾</button>` : ''}
             <span class="cl-sp"></span><span class="ui-status cl-status" data-ui-status aria-live="polite"></span>
+            <button type="button" class="cl-tb" data-cl-cmd="tovector" title="${esc(T('Ouvrir cette carte dans le Dessin vectoriel, pour la retoucher à la main (calques modifiables)'))}">✏ ${esc(T('Dessin vectoriel'))}</button>
             <button type="button" class="cl-tb" data-cl-cmd="export" aria-haspopup="menu">⤓ ${esc(T('Exporter'))} ▾</button>
             ${ro ? '' : `<button type="button" class="cl-tb cl-pri" data-cl-cmd="save" data-shortcut="⌘S">💾 ${esc(T('Enregistrer'))}</button>`}
             <button type="button" class="cl-tb cl-x" data-cl-cmd="close" title="${esc(T('Fermer'))}" aria-label="${esc(T('Fermer'))}">×</button></header>
@@ -760,6 +764,9 @@
             const pend = mapBox.querySelector('svg')?.getAttribute('data-cl-pending');
             if (pend) { clearTimeout(drawT); Promise.allSettled(pend.split(' ').map(lid => layerOf(lid) && loadLayer(layerOf(lid), spec))).then(() => { drawT = setTimeout(() => { if (el.isConnected) { drawMap(); drawLayers(); } }, 30); }); }
             mapBox.querySelectorAll('[data-cl-layer]').forEach(g => g.classList.toggle('is-sel', g.dataset.clLayer === sel));
+            if (!spec.layers.length && !ro) { const d = document.createElement('div'); d.className = 'cl-empty'; d.setAttribute('data-cl-empty', '');
+                d.innerHTML = `<p><b>${esc(T('Une carte vierge'))}</b><br>${esc(T('Commence par ce que tu veux montrer :'))}</p><p class="cl-empty-acts">${hooks.command['clo-add'] ? `<button type="button" class="cl-tb cl-pri" data-cl-cmd="clo-add">＋ ${esc(T('Ajouter des données'))}</button>` : ''}<button type="button" class="cl-tb" data-cl-cmd="addlayer">＋ ${esc(T('Un fond de carte'))}</button><button type="button" class="cl-tb" data-cl-cmd="tovector">✏ ${esc(T('Dessiner à la main (Dessin vectoriel)'))}</button><button type="button" class="cl-tb" data-cl-cmd="example">🏘 ${esc(T('Partir de l’exemple (ville inventée)'))}</button></p>`;
+                d.addEventListener('pointerdown', e => e.stopPropagation()); d.addEventListener('wheel', e => e.stopPropagation()); mapBox.appendChild(d); }
             hooks.draw.forEach(fn => { try { fn(api); } catch (e) { console.error(e); } });
         }
         /* ── les calques (du dessus au fond) ── */
@@ -973,6 +980,9 @@
             if (c === 'addnote') { const c0 = project(spec.view.bbox, W0(), H0(), spec.view.projection).inv(W0() * .55, H0() * .5); addLayer(newLayer('annotation', {style: {text: T('Ici, la mairie'), x: W0() * .62, y: H0() * .18, tgt: c0, bend: 30, size: 12}}), {msg: T('Annotation avec flèche courbée ajoutée : glisse le texte, ou le rond bleu de la flèche')}); return; }
             if (c === 'addlayer') return addMenu(btn);
             if (c === 'oldmap') return oldMapMenu(btn);
+            if (c === 'example') { const x = sample(); sel = (x.layers.find(L => L.type === 'points') || {}).id || sel; return mutate(s => { Object.keys(s).forEach(k => delete s[k]); Object.assign(s, clone(x)); }); }
+            if (c === 'tovector') { if (!ext.carteLibreVector?.send) { A().toast?.(T('Le Dessin vectoriel n’est pas chargé.'), 'error'); return; }
+                return Promise.resolve(id ? save() : null).catch(() => {}).then(() => ext.carteLibreVector.send(clone(spec), {id: id || 0, name: name || spec.title || T('Carte')})).then(() => A().toast?.(T('Ouverte dans le Dessin vectoriel : double-clic sur la carte pour revenir ici ; ce que tu changes ici s’y met à jour.'))).catch(e => A().toast?.(e.message || String(e), 'error')); }
             if (c === 'resetpos') return mutate(s => { ['legend', 'scale', 'north', 'title'].forEach(k => { delete s.deco[k].x; delete s.deco[k].y; }); });
             if (c === 'zin' || c === 'zout') return zoomAt(W0() / 2, H0() / 2, c === 'zin' ? .7 : 1 / .7);
             if (c === 'fit') return fitPoints();
@@ -1089,7 +1099,7 @@
     /* ═════════ D4 : dans les Diagrammes (un nouveau type), un outil à part, et « 🖌 Dessiner cette carte » ═════════ */
     /** ouvrir depuis l'éditeur des diagrammes (heritage-diagrams.js : kind.openTool) — onglet 📈 Diagrammes ou Graphiques */
     function openTool({id = 0, name = '', spec = null, host = null, onBack = null, onClose = null, onCreated = null, onSave = null} = {}) {
-        const h = open(spec && Array.isArray(spec.layers) ? spec : sample(), {id, name, from: {kind: host ? 'diagram-tab' : 'diagram'}, onCreated, onSaved: sid => { onSave?.(sid); ext.diagrammesOnglet?.refresh?.(); },
+        const h = open(spec && Array.isArray(spec.layers) ? spec : blank(), {id, name, from: {kind: host ? 'diagram-tab' : 'diagram'}, onCreated, onSaved: sid => { onSave?.(sid); ext.diagrammesOnglet?.refresh?.(); },
             onClose: () => { if (host) onBack?.(); else onClose?.(); }});
         if (host && h) { host.innerHTML = `<div class="cl-host"><p>🖌 ${esc(T('La carte est ouverte en plein écran.'))}</p><button type="button" class="button" data-cl-reopen>↗ ${esc(T('Rouvrir la carte'))}</button></div>`;
             host.querySelector('[data-cl-reopen]').addEventListener('click', () => openTool({id: h.id(), name, spec: h.spec(), host, onBack, onClose, onCreated, onSave})); }
@@ -1099,7 +1109,7 @@
         const R = ext.diagramRender; if (!R?.KINDS || R.KINDS[KIND]) return !!R?.KINDS;
         R.KINDS[KIND] = {icon: '🖌', label: 'Carte à dessiner (calques et styles)', group: 'Cartes à dessiner', noLegend: true, noSheet: true, grids: [], options: [],
             help: 'Comme un logiciel de dessin : calques, styles tout faits, textes et annotations, sur les lieux de ta famille.',
-            sample: () => ({...sample(), kind: KIND, o: {}}),
+            sample: () => ({...blank(), kind: KIND, o: {}}),
             render: (s, W) => { const ss = normalize(s); const w = Math.max(200, Math.round(W)), h = Math.round(w * ss.view.height / ss.view.width); return {svg: renderSync(s, {width: w, height: h, data: s.__cl}), h}; },
             resolve: async s => ({...s, __cl: normalize(s).frozen?.data ? null : await collect(s)}),
             openTool, describe: s => T('Carte à dessiner : {n} calques.', {n: (s.layers || []).length})};
@@ -1110,7 +1120,7 @@
     if (!ext.editToolsExtra.some(t => t.key === 'cartelibre')) ext.editToolsExtra.push({key: 'cartelibre', icon: '🖌', label: 'Cartes à dessiner', what: 'carte',
         load: async () => ((await A().api('diagrams')).diagrams || []).filter(d => d.kind === KIND).map(d => ({id: d.id, name: d.name, date: d.updated_at, thumb: '<span class="h-et-ico">🖌</span>', info: T('{n} calques', {n: (d.spec?.layers || []).length})})),
         open: async (id, again) => { const d = await loadDiagram(id); if (!d) { A().toast?.(T('Carte introuvable.'), 'error'); return; } open(d.spec, {id: d.id, name: d.name, from: {kind: 'tool'}, onClose: again, onSaved: () => {}}); },
-        create: again => open(sample(), {from: {kind: 'tool'}, onClose: again, onCreated: () => again?.()}),
+        create: again => open(blank(), {from: {kind: 'tool'}, onClose: again, onCreated: () => again?.()}),
         rename: async (id, nm) => { const d = await loadDiagram(id); if (d) await saveSpec(id, nm, d.spec); },
         remove: async id => { await post('trash_diagrams', {ids: [id]}); return {undo: async () => post('restore_diagrams', {ids: [id]})}; }, undo: true, createLabel: '＋ Nouvelle carte'});
 

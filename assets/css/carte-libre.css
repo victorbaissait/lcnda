@@ -145,3 +145,8 @@ dialog.cl-tool::backdrop { background: rgba(0, 0, 0, .3); }
 .clo-zprev-box { margin: 4px 0 8px; }
 .clo-zprev { display: block; max-width: 100%; height: auto; border: 1.5px solid #111; background: #fff; color: #333; }
 :root[data-theme="dark"] .clo-zprev { background: #1b1e24; color: #cfd6e4; border-color: #cfd6e4; }
+/* une carte vierge : par où commencer */
+.cl-empty { position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%); max-width: min(560px, 92%); background: #fff; color: #111; border: 2px solid #080808; box-shadow: 6px 6px 0 rgba(5, 93, 255, .34); padding: 14px 16px; text-align: center; cursor: default; }
+.cl-empty p { margin: 0 0 8px; }
+.cl-empty-acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 !important; }
+:root[data-theme="dark"] .cl-empty { background: #1b1e24; color: #e6eaf2; border-color: #cfd6e4; }

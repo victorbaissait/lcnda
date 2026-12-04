@@ -29,7 +29,9 @@ declare(strict_types=1);
  *  📚 Le catalogue livré (lib/especes-catalogue.json : animaux de compagnie, de ferme, de basse-cour, races, faune et flore communes,
  *  potager, verger, cultures d'autrefois, arbres, fleurs, plantes d'intérieur, variétés anciennes) et le pack facultatif « photos et
  *  aires de répartition » (tv-especes_animaux, tv-especes_plantes : 📦 grands packs) : lib/especes_pack.php — lus SANS Internet.
- *  - GET esp_catalog&kind=&cat=&q= · GET esp_pack_info · GET esp_pimg&k=&f= (une image du pack)
+ *  - GET esp_catalog&kind=&cat=&q=[&g=&pays=] · GET esp_pack_info · GET esp_pimg&k=&f= (une image du pack)
+ *  🌍 Le catalogue du monde (lib/especes_monde.php : faune sauvage, races de tous les pays, plantes, variétés ; Wikidata CC0) : cherché
+ *  avec le catalogue livré (esp_catalog, esp_search), sans Internet ; filtre par groupe (g) et par pays d'origine (pays) des races.
  *  Sans Internet, sans fiche gardée (ou en mode consultation) : esp_card rend {ok:false, …, fallback: la fiche courte du catalogue (noms,
  *  sorte, liens ↗) et, si le pack est installé, sa photo et sa carte de répartition (créditées)} ; esp_map rend les observations du pack.
  * Essais : GENEALOGY_TEST=1 + LCNDA_TEST_ESP_DIR (un fichier <étape> par appel ; absent = hors ligne) — tests/test-especes-animales.js.
@@ -288,7 +290,8 @@ function esp_card(array $q): array
         // (« ok » reste faux : la vraie fiche n'est pas là ; « fallback » est ce qu'on peut montrer quand même)
         $r['fallback'] = esp_with_pack($min);
     }
-    foreach (['card', 'fallback'] as $k) { if (!empty($r[$k]) && ($c = esp_catalog_entry($qid))) { $r[$k]['catalog'] = ['cat' => (string) $c['cat'], 'kind' => $c['kind'], 'sorte' => (string) ($c['sorte'] ?? '')]; } }
+    foreach (['card', 'fallback'] as $k) { if (!empty($r[$k]) && ($c = esp_catalog_entry($qid))) { $r[$k]['catalog'] = ['cat' => (string) $c['cat'], 'kind' => $c['kind'], 'sorte' => (string) ($c['sorte'] ?? '')]
+        + (!empty($c['monde']) ? ['g' => (string) $c['g'], 'esp' => (string) $c['esp'], 'pays' => $c['pays'] ?? []] : []); } }
     return $r + ['no_net' => esp_no_net()];
 }
 

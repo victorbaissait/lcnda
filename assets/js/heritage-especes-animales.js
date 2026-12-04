@@ -6,6 +6,9 @@
  *  - Le catalogue livré (lib/especes-catalogue.json, lib/especes_pack.php) : ≈ 180 animaux (compagnie, ferme, basse-cour, races de France,
  *    faune, oiseaux, rivière et mer) et ≈ 200 plantes (potager, aromatiques, verger et vigne, cultures d'autrefois, arbres, fleurs,
  *    plantes d'intérieur, variétés anciennes et cépages) : on cherche et on choisit sans Internet.
+ *  - 🌍 Le catalogue du monde (lib/especes_monde.php, assets/data/especes-monde.json.gz ; complet : pack tv-especes_monde) : faune sauvage,
+ *    races domestiques de tous les pays (espèce, pays d'origine), plantes, variétés et cépages — Wikidata (CC0 ↗). On y cherche en tapant
+ *    (sans accents ; français, latin, anglais, espagnol, allemand, italien, portugais, polonais, néerlandais), on filtre par groupe et par pays.
  *  - 📦 Le pack facultatif « photos et aires de répartition » (tv-especes_animaux, tv-especes_plantes : 📦 grands packs, app-grands-packs.js) :
  *    sans lui, la fiche montre textes et liens ↗ ; avec lui, une photo et la carte de répartition de chaque espèce (auteur, licence, ↗),
  *    et les observations GBIF — sans rien demander à Internet.
@@ -44,7 +47,18 @@
     /** filtre local d'une liste du catalogue (pour les essais et la recherche hors ligne) */
     const fold = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     const filterCatalog = (rows, q = '', cat = '') => rows.filter(r => (!cat || r.cat === cat) && (!fold(q) || fold(`${r.fr} ${r.la}`).includes(fold(q))));
-    if (typeof module !== 'undefined' && module.exports) { module.exports = {fmtFact, iucnCode, SPECIES_Q, PET_CAT, KIND, filterCatalog, fold}; }
+    /** 🌍 le drapeau d'un pays (code ISO) */
+    const flag = cc => (/^[A-Z]{2}$/.test(String(cc || '')) ? String.fromCodePoint(...[...cc].map(c => 0x1F1E6 + c.charCodeAt(0) - 65)) : '');
+    let dnCache = null;
+    const countryName = (cc, lang) => { try { if (!dnCache || dnCache.lang !== lang) dnCache = {lang, dn: new Intl.DisplayNames([lang || 'fr'], {type: 'region'})}; return dnCache.dn.of(cc) || cc; } catch (_) { return cc; } };
+    /** 🌍 une ligne du catalogue du monde : « 🐕 Races domestiques · chien · 🇫🇷 France » */
+    const mondeBits = (r, groups = [], lang = 'fr') => {
+        const g = (groups || []).find(x => x[0] === r.g);
+        return [g ? `${g[1]} ${T(g[2])}` : '', r.esp ? T(r.esp) : '', ...(r.pays || []).slice(0, 3).map(cc => `${flag(cc)} ${countryName(cc, lang)}`)].filter(Boolean);
+    };
+    /** les autres noms d'une ligne qui contiennent ce qu'on a tapé (« Red fox » pour « red fox ») */
+    const matchedName = (r, q) => { const f = fold(q); if (!f) return ''; if (fold(`${r.fr} ${r.la}`).includes(f)) return ''; return [...Object.values(r.names || {}), ...(r.alt || []), r.w || ''].find(n => n && fold(n).includes(f)) || ''; };
+    if (typeof module !== 'undefined' && module.exports) { module.exports = {fmtFact, iucnCode, SPECIES_Q, PET_CAT, KIND, filterCatalog, fold, flag, countryName, mondeBits, matchedName}; }
     if (typeof window === 'undefined') return;
 
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -80,7 +94,7 @@
             <header class="esp-head"><div><h3>${esc(cap(n.fr || n.la || c.qid))}</h3>${n.la ? `<p class="esp-latin"><i>${esc(n.la)}</i>${c.rank ? ` · ${esc(c.rank)}` : ''}</p>` : ''}
                 ${n.other?.length ? `<p class="esp-other"><span class="muted">${esc(T('Aussi appelé'))} :</span> ${esc(n.other.join(', '))}</p>` : ''}</div>
                 <div class="esp-badges">${st ? `<span class="esp-iucn esp-iucn-${esc(code || 'x')}" title="${esc(T('Statut de conservation UICN, d’après Wikidata'))}">${code ? `<b>${esc(code)}</b> ` : ''}${esc(st.label)}</span>` : ''}
-                ${c.domestic ? `<span class="esp-tag">🏠 ${esc(T('animal domestique'))}</span>` : ''}${c.sorte === 'race' || c.catalog?.sorte === 'race' ? `<span class="esp-tag">${esc(T('race'))}</span>` : ''}${c.catalog?.sorte === 'variete' ? `<span class="esp-tag">${esc(T('variété'))}</span>` : ''}
+                ${c.domestic ? `<span class="esp-tag">🏠 ${esc(T('animal domestique'))}</span>` : ''}${c.sorte === 'race' || c.catalog?.sorte === 'race' ? `<span class="esp-tag">${esc(T('race'))}</span>` : ''}${c.catalog?.sorte === 'variete' ? `<span class="esp-tag">${esc(T('variété'))}</span>` : ''}${(c.catalog?.g || c.catalog?.pays?.length ? mondeBits(c.catalog, MONDE[kind]?.groups || [], uiLang()) : []).map(b => `<span class="esp-tag is-monde">${esc(b)}</span>`).join('')}
                 ${notAnimal ? `<span class="esp-tag is-warn">${esc(T('Pas un animal (règne : {k})', {k: c.kingdom}))}</span>` : ''}${notPlant ? `<span class="esp-tag is-warn">${esc(T('Pas une plante (règne : {k})', {k: c.kingdom}))}</span>` : ''}</div></header>
             ${pet}${link}
             ${c.minimal ? `<p class="esp-off" data-esp-minimal>${esc(T('Fiche courte (catalogue de l’app) : la fiche complète se charge quand l’ordinateur est connecté à Internet.'))}</p>` : ''}
@@ -128,8 +142,23 @@
     /* ═════════ la fenêtre : chercher, le catalogue, la fiche ═════════ */
     let cur = null; // {dlg, opts, kind, cat, tab}
     const thumbOf = (r, kind) => (r.pimg ? `<img src="${esc(pimgUrl(kind, r.pimg))}" alt="" loading="lazy">` : r.img ? `<img src="${esc(imgUrl(r.img))}" alt="" loading="lazy">` : `<span class="esp-hit-ic" aria-hidden="true">${KIND[kind].icon}</span>`);
-    const listHtml = (rows, opts, kind) => rows.length ? `<ul class="esp-results">${rows.map(r => `<li><button type="button" class="esp-hit" data-esp-hit="${esc(r.qid)}">${thumbOf(r, kind)}<span><b>${esc(cap(r.fr || r.la || r.qid))}</b>${r.la && r.la !== r.fr ? ` <i>${esc(r.la)}</i>` : ''}<small class="muted">${esc(r.desc || catLabel(kind, r.cat) || '')}</small></span>${r.cached ? `<span class="esp-tag">${esc(T('déjà gardée'))}</span>` : ''}${r.sorte === 'race' ? `<span class="esp-tag">${esc(T('race'))}</span>` : r.sorte === 'variete' ? `<span class="esp-tag">${esc(T('variété'))}</span>` : ''}</button>${opts.petId && kind === 'animal' ? `<button type="button" class="button small secondary" data-esp-setpet="${esc(r.qid)}" data-esp-label="${esc(r.fr || r.la)}">${esc(T('Choisir'))}</button>` : ''}</li>`).join('')}</ul>` : '';
+    const listHtml = (rows, opts, kind) => rows.length ? `<ul class="esp-results">${rows.map(r => `<li><button type="button" class="esp-hit" data-esp-hit="${esc(r.qid)}">${thumbOf(r, kind)}<span><b>${esc(cap(r.fr || r.la || r.qid))}</b>${r.la && r.la !== r.fr ? ` <i>${esc(r.la)}</i>` : ''}<small class="muted">${esc(r.desc || catLabel(kind, r.cat) || '')}</small>${monHtml(r)}</span>${r.cached ? `<span class="esp-tag">${esc(T('déjà gardée'))}</span>` : ''}${r.sorte === 'race' ? `<span class="esp-tag">${esc(T('race'))}</span>` : r.sorte === 'variete' ? `<span class="esp-tag">${esc(T('variété'))}</span>` : ''}</button>${opts.petId && kind === 'animal' ? `<button type="button" class="button small secondary" data-esp-setpet="${esc(r.qid)}" data-esp-label="${esc(r.fr || r.la)}">${esc(T('Choisir'))}</button>` : ''}</li>`).join('')}</ul>` : '';
     let CATS = {animal: [], plante: []};
+    let MONDE = {animal: null, plante: null};
+    const uiLang = () => document.documentElement.lang || 'fr';
+    const monHtml = r => { const bits = r.g || r.pays?.length ? mondeBits(r, MONDE[cur?.kind || 'animal']?.groups || [], uiLang()) : []; const alt = cur?.q ? matchedName(r, cur.q) : '';
+        return bits.length || alt ? `<small class="esp-meta">${bits.map(b => `<span>${esc(b)}</span>`).join('')}${alt ? `<span class="esp-alt">« ${esc(alt)} »</span>` : ''}</small>` : ''; };
+    /** 🌍 la barre du catalogue du monde : groupe, pays (races et variétés), nombre, source ↗ */
+    function paintMonde(info) {
+        if (!cur) return; if (info) MONDE[cur.kind] = info;
+        const box = cur.dlg.querySelector('[data-esp-filters]'), m = MONDE[cur.kind]; if (!box) return;
+        if (!m?.ok) { box.innerHTML = ''; return; }
+        const lang = uiLang(), n = v => Number(v || 0).toLocaleString(lang);
+        const pays = (m.pays || []).map(([cc, k]) => ({cc, k, name: countryName(cc, lang)})).sort((a, b) => a.name.localeCompare(b.name, lang));
+        box.innerHTML = `<label class="esp-flt"><span>${esc(T('Groupe'))}</span><select data-esp-g><option value="">${esc(T('Tous les groupes'))}</option>${(m.groups || []).map(([k, ic, l, c]) => `<option value="${esc(k)}"${cur.g === k ? ' selected' : ''}>${ic} ${esc(T(l))} (${n(c)})</option>`).join('')}</select></label>
+            ${pays.length ? `<label class="esp-flt"><span>${esc(T('Pays d’origine'))}</span><select data-esp-pays><option value="">${esc(T('Tous les pays'))}</option>${pays.map(p => `<option value="${esc(p.cc)}"${cur.pays === p.cc ? ' selected' : ''}>${flag(p.cc)} ${esc(p.name)} (${n(p.k)})</option>`).join('')}</select></label>` : ''}
+            <p class="esp-mondesrc muted">🌍 ${esc(T('{n} espèces, races et variétés du monde', {n: n(m.rows)}))}${m.full ? '' : ` (${esc(T('les plus connues'))})`} · Wikidata <a href="${esc(m.source?.url || 'https://www.wikidata.org/wiki/Wikidata:Licensing')}" target="_blank" rel="noopener noreferrer">${esc(m.source?.licence || 'CC0 1.0')} ↗</a>${m.built ? ` · ${esc(m.built)}` : ''}${!m.full && !noNet() && ext.grandsPacks?.offerHtml ? ` · ${ext.grandsPacks.offerHtml(m.pack || 'tv-especes_monde', {label: T('Installer toutes les espèces')})}` : ''}</p>`;
+    }
     const catLabel = (kind, cat) => { const c = (CATS[kind] || []).find(x => x[0] === cat); return c ? T(c[2]) : ''; };
     const catsHtml = (kind, on) => `<div class="esp-cats" role="group" aria-label="${esc(T('Catégories'))}"><button type="button" class="esp-cat${on ? '' : ' is-on'}" data-esp-cat="" aria-pressed="${!on}">${esc(T('Tout'))}</button>${(CATS[kind] || []).map(([k, ic, l]) => `<button type="button" class="esp-cat${on === k ? ' is-on' : ''}" data-esp-cat="${esc(k)}" aria-pressed="${on === k}">${ic} ${esc(T(l))}</button>`).join('')}</div>`;
     async function paintPack() {
@@ -150,22 +179,32 @@
         if (!cur) return; if (cats) CATS[cur.kind] = cats;
         const c = cur.dlg.querySelector('[data-esp-cats]'); if (c && (CATS[cur.kind] || []).length) c.innerHTML = catsHtml(cur.kind, cur.cat);
     }
-    async function runSearch(text) {
+    /** en tapant : seulement les catalogues de l'ordinateur (rapide, sans Internet) ; « Chercher » (Entrée) demande aussi Wikidata */
+    let liveT = 0, liveN = 0;
+    function liveSearch(text) {
+        clearTimeout(liveT);
+        liveT = setTimeout(() => runSearch(text, {local: true}), 220);
+    }
+    async function runSearch(text, {local = false} = {}) {
         if (!cur) return;
+        const my = ++liveN;
+        cur.q = text.trim();
         if (text.trim().length >= 2 && cur.cat) { cur.cat = ''; paintCats(); }
         const body = cur.dlg.querySelector('[data-esp-body]'), note = cur.dlg.querySelector('[data-esp-note]'), kind = cur.kind;
         cur.tab = 'search'; paintTabs();
         body.innerHTML = `<p class="muted">${esc(T('Recherche…'))}</p>`; note.textContent = '';
-        const long = text.trim().length >= 2;
-        let r; try { r = await api(long ? 'esp_search' : 'esp_catalog', long ? {q: text, kind} : {kind, cat: cur.cat || ''}); } catch (e) { r = {ok: false, rows: [], message: e.message}; }
-        if (!cur) return;
+        const long = text.trim().length >= 2, flt = {...(cur.g ? {g: cur.g} : {}), ...(cur.pays ? {pays: cur.pays} : {})};
+        const online = long && !local && !cur.g && !cur.pays;
+        let r; try { r = await api(online ? 'esp_search' : 'esp_catalog', online ? {q: text, kind} : {kind, cat: long || cur.g || cur.pays ? '' : cur.cat || '', ...(long ? {q: text} : {}), ...flt}); } catch (e) { r = {ok: false, rows: [], message: e.message}; }
+        if (!cur || my !== liveN) return;
         if (r.cats) paintCats(r.cats);
+        if (r.monde && !MONDE[kind]) paintMonde(r.monde);
         const rows = r.rows || [];
-        if (long && (r.offline || r.no_net)) note.textContent = r.no_net ? T('Mode consultation : rien n’est demandé sur Internet, seulement le catalogue et les espèces déjà gardées sur cet ordinateur.') : T('Hors ligne : seulement le catalogue et les espèces déjà gardées sur cet ordinateur.') + (r.message ? ' (' + r.message + ')' : '');
+        if (online && (r.offline || r.no_net)) note.textContent = r.no_net ? T('Mode consultation : rien n’est demandé sur Internet, seulement le catalogue et les espèces déjà gardées sur cet ordinateur.') : T('Hors ligne : seulement le catalogue et les espèces déjà gardées sur cet ordinateur.') + (r.message ? ' (' + r.message + ')' : '');
         body.innerHTML = listHtml(rows, cur.opts, kind) || `<p class="muted">${esc(long ? T(KIND[kind].empty, {q: text.trim()}) : T(KIND[kind].hint))}</p>`;
     }
     async function showCard(qid, fresh = false) {
-        if (!cur) return; const body = cur.dlg.querySelector('[data-esp-body]'), note = cur.dlg.querySelector('[data-esp-note]');
+        if (!cur) return; clearTimeout(liveT); liveN++; const body = cur.dlg.querySelector('[data-esp-body]'), note = cur.dlg.querySelector('[data-esp-note]');
         body.innerHTML = `<p class="muted">${esc(T('Chargement de la fiche…'))}</p>`; note.textContent = '';
         let r; try { r = await api('esp_card', {qid, kind: cur.kind, ...(fresh ? {fresh: 1} : {})}); } catch (e) { r = {ok: false, message: e.message}; }
         if (!cur) return;
@@ -198,22 +237,29 @@
         const dlg = o({eyebrow: T('🧰 Données'), title: T(K.title), wide: true, submitLabel: 'Fermer', onSubmit: () => true,
             body: `<div class="esp-search" data-esp-form role="search"><input type="search" data-esp-q value="${esc(text)}" placeholder="${esc(T(K.ph))}" aria-label="${esc(T('Nom de l’espèce'))}" autocomplete="off"><button type="button" class="button" data-esp-go>${esc(T('Chercher'))}</button></div>
                 ${forWho}${kind === 'plante' ? `<div class="esp-tabs" role="group"><button type="button" class="esp-cat is-on" data-esp-tab="search" aria-pressed="true">📚 ${esc(T('Catalogue'))}</button><button type="button" class="esp-cat" data-esp-tab="family" aria-pressed="false">🌱 ${esc(opts.personId ? T('Ses plantes') : T('Plantes de la famille'))}</button></div>` : ''}
-                <div data-esp-cats></div><p class="esp-packbar" data-esp-packbar aria-live="polite"></p>
+                <div data-esp-cats></div><div class="esp-filters" data-esp-filters></div><p class="esp-packbar" data-esp-packbar aria-live="polite"></p>
                 <p class="esp-note muted" data-esp-note aria-live="polite"></p><div class="esp-body" data-esp-body></div>
                 <p class="esp-privacy muted">${esc(T('Seul le nom tapé part sur Internet (Wikidata, Wikimedia Commons, Wikipédia, GBIF) : rien sur ta famille ni sur tes animaux. Ce qui est trouvé est gardé sur cet ordinateur.'))}</p>`});
         dlg.classList.add('esp-dialog');
-        cur = {dlg, opts, kind, cat: opts.cat || (opts.petSpecies ? PET_CAT[opts.petSpecies] || '' : ''), tab: 'search'};
+        cur = {dlg, opts, kind, cat: opts.cat || (opts.petSpecies ? PET_CAT[opts.petSpecies] || '' : ''), tab: 'search', g: opts.g || '', pays: opts.pays || '', q: ''};
         const onInstall = () => { if (cur?.dlg === dlg) { paintPack(); const card = dlg.querySelector('[data-esp-card]'); if (card) showCard(card.dataset.espCard); else if (cur.tab === 'search') runSearch(input.value); } };
         window.addEventListener('lcnda:installs-changed', onInstall);
         dlg.addEventListener('close', () => { window.removeEventListener('lcnda:installs-changed', onInstall); if (cur?.dlg === dlg) cur = null; });
         const input = dlg.querySelector('[data-esp-q]');
         // pas le formulaire de la fenêtre : la recherche a son propre « Chercher » (Entrée)
-        input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); runSearch(input.value); } });
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(liveT); runSearch(input.value); } });
+        input.addEventListener('input', () => { if (cur?.dlg === dlg && (input.value.trim().length >= 2 || !input.value.trim())) liveSearch(input.value); });
+        dlg.addEventListener('change', e => {
+            const sg = e.target.closest?.('[data-esp-g]'), sp = e.target.closest?.('[data-esp-pays]'); if (!sg && !sp) return;
+            if (sg) cur.g = sg.value; if (sp) cur.pays = sp.value;
+            if (cur.cat && (cur.g || cur.pays)) { cur.cat = ''; paintCats(); }
+            runSearch(input.value, {local: true});
+        });
         dlg.addEventListener('click', async e => {
             const hit = e.target.closest('[data-esp-hit]'); if (hit) { showCard(hit.dataset.espHit); return; }
             if (e.target.closest('[data-esp-go]')) { runSearch(input.value); return; }
             if (e.target.closest('[data-esp-back]')) { runSearch(input.value); return; }
-            const ct = e.target.closest('[data-esp-cat]'); if (ct) { cur.cat = ct.dataset.espCat; dlg.querySelectorAll('[data-esp-cat]').forEach(b => { const on = b === ct; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); }); runSearch(input.value); return; }
+            const ct = e.target.closest('[data-esp-cat]'); if (ct) { cur.cat = ct.dataset.espCat; if (cur.cat && (cur.g || cur.pays)) { cur.g = ''; cur.pays = ''; paintMonde(); } dlg.querySelectorAll('[data-esp-cat]').forEach(b => { const on = b === ct; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); }); runSearch(input.value); return; }
             const tb = e.target.closest('[data-esp-tab]'); if (tb) { if (tb.dataset.espTab === 'family') showFamily(); else runSearch(input.value); return; }
             const fr = e.target.closest('[data-esp-fresh]'); if (fr) { showCard(fr.dataset.espFresh, true); return; }
             const lp = e.target.closest('[data-esp-linkplant]'); if (lp) { linkPlant({qid: lp.dataset.espLinkplant, label: lp.dataset.espLabel, la: lp.dataset.espLa}, cur?.opts || {}); return; }
@@ -221,7 +267,7 @@
             const sp = e.target.closest('[data-esp-setpet]'); if (sp && cur?.opts.petId) { await setPet(cur.opts.petId, sp.dataset.espSetpet, sp.dataset.espLabel, cur.opts.petName); dlg.close(); }
         });
         paintPack();
-        if (CATS[kind]?.length) paintCats(); else api('esp_catalog', {kind, cat: '-'}).then(r => { if (cur?.dlg === dlg && r.cats) paintCats(r.cats); }).catch(() => {});
+        if (CATS[kind]?.length && MONDE[kind]) { paintCats(); paintMonde(); } else api('esp_catalog', {kind, cat: '-'}).then(r => { if (cur?.dlg === dlg) { if (r.cats) paintCats(r.cats); if (r.monde) paintMonde(r.monde); } }).catch(() => {});
         if (opts.qid) showCard(opts.qid); else if (opts.tab === 'family') showFamily(); else runSearch(text);
         setTimeout(() => { if (!opts.qid) input.focus(); }, 30);
         return dlg;

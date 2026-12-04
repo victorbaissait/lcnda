@@ -12,8 +12,12 @@ declare(strict_types=1);
  *    CC BY-SA SEULEMENT, auteur + licence + page gardés), les observations GBIF (CC0 et CC BY 4.0 seulement, par degré) et les pays.
  *    Installé, il est lu sans Internet : à la première lecture il est « déplié » dans le cache (cache/especes-animales/pack-<sorte>/ :
  *    une petite fiche par espèce, les images à part), refait tout seul quand le pack change (taille, date), oublié quand il est retiré.
+ *  - 🌍 Le catalogue du monde (lib/especes_monde.php : assets/data/especes-monde.json.gz, ou le pack complet tv-especes_monde) : esp_catalog
+ *    y cherche aussi (recherche tapée, groupe, pays), esp_catalog_entry et la fiche courte le connaissent.
  *  Rien ne part sur Internet ici : on lit des fichiers de l'ordinateur (même en mode consultation).
  */
+
+require_once __DIR__ . '/especes_monde.php';
 
 const ESP_PACK_IDS = ['animal' => 'tv-especes_animaux', 'plante' => 'tv-especes_plantes'];
 const ESP_KINDS = ['animal', 'plante'];
@@ -35,7 +39,10 @@ function esp_catalog_all(): array
 function esp_catalog_entry(string $qid): ?array
 {
     foreach (ESP_KINDS as $k) { foreach (esp_catalog_all()[$k] ?? [] as $r) { if (($r['q'] ?? '') === $qid) { return $r + ['kind' => $k]; } } }
-    return null;
+    // 🌍 sinon le catalogue du monde (lib/especes_monde.php) : même forme (q, fr, la, cat, sorte, kind) + groupe, pays, espèce, titre Wikipédia
+    $m = esp_monde_entry($qid);
+    return $m ? ['q' => $m['qid'], 'fr' => $m['fr'], 'la' => $m['la'], 'cat' => '', 'sorte' => $m['sorte'], 'kind' => $m['kind'], 'g' => $m['g'], 'pays' => $m['pays'],
+        'esp' => $m['esp'], 'w' => $m['w'], 'alt' => $m['alt'], 'names' => $m['names'], 'monde' => true] : null;
 }
 
 /* ═════════════════════ le pack (installé ou livré) ═════════════════════ */
@@ -185,11 +192,17 @@ function esp_pack_info(): array
     return $out;
 }
 
-/** GET esp_catalog&kind=&cat=&q= → les espèces du catalogue (filtrées), avec la vignette du pack s'il est installé */
+/**
+ * GET esp_catalog&kind=&cat=&q=[&g=&pays=&n=] → les espèces du catalogue écrit à la main (filtrées), puis, pour une recherche tapée ou un
+ * groupe / pays choisi, celles du 🌍 catalogue du monde (lib/especes_monde.php : sans Internet) ; la vignette du pack s'il est installé.
+ * g : un groupe du monde (« races », « oiseaux »…) ; pays : un code ISO (races et variétés) ; cat : une catégorie du catalogue écrit à la main.
+ */
 function esp_catalog(array $q): array
 {
     $kind = esp_kind($q['kind'] ?? '');
     $cat = (string) ($q['cat'] ?? '');
+    $g = preg_match('/^[a-z]{2,20}$/', (string) ($q['g'] ?? '')) ? (string) $q['g'] : '';
+    $pays = preg_match('/^[A-Za-z]{2}$/', (string) ($q['pays'] ?? '')) ? strtoupper((string) $q['pays']) : '';
     $f = esp_fold((string) ($q['q'] ?? ''));
     $all = esp_catalog_all();
     $pix = esp_pack_index($kind);
@@ -201,7 +214,22 @@ function esp_catalog(array $q): array
             'pimg' => (string) ($pix[$r['q']]['img'] ?? ''), 'catalog' => true];
     }
     if ($f !== '') { usort($rows, static fn($a, $b) => [!str_starts_with(esp_fold($a['fr']), $f), esp_fold($a['fr'])] <=> [!str_starts_with(esp_fold($b['fr']), $f), esp_fold($b['fr'])]); }
+    // 🌍 le catalogue du monde : complète ces lignes (groupe, pays, espèce, autres noms) et ajoute les autres
+    $monde = esp_monde_get(array_column($rows, 'qid'));
+    foreach ($rows as &$r) {
+        $m = $monde[$r['qid']] ?? null;
+        if ($m) { $r += ['g' => $m['g'], 'esp' => $m['esp'], 'pays' => $m['pays'], 'w' => $m['w'], 'names' => $m['names']]; }
+    }
+    unset($r);
+    if ($g !== '' || $pays !== '') { $rows = array_values(array_filter($rows, static fn($r) => ($g === '' || ($r['g'] ?? '') === $g) && ($pays === '' || in_array($pays, $r['pays'] ?? [], true)))); }
+    if ($f !== '' || $g !== '' || $pays !== '') {
+        foreach (esp_monde_search($kind, (string) ($q['q'] ?? ''), $g, $pays, max(20, min(400, (int) ($q['n'] ?? 0) ?: ($f !== '' ? 80 : 200))), array_column($rows, 'qid')) as $m) {
+            $m['pimg'] = (string) ($pix[$m['qid']]['img'] ?? '');
+            $rows[] = $m;
+        }
+    }
     return ['ok' => true, 'kind' => $kind, 'cats' => $all['cats'][$kind] ?? [], 'rows' => $rows, 'pack' => esp_pack_info()[$kind], 'no_net' => esp_no_net(),
+        'monde' => esp_monde_info($kind),
         'source' => ['label' => 'Wikidata', 'licence' => (string) ($all['licence'] ?? 'CC0 1.0'), 'url' => (string) ($all['url'] ?? 'https://www.wikidata.org/wiki/Wikidata:Licensing'), 'built' => (string) ($all['built'] ?? '')]];
 }
 
@@ -215,17 +243,33 @@ function esp_min_card(string $qid, string $kind): ?array
     $gbif = (int) ($p['gbif'] ?? 0);
     $cats = array_column(esp_catalog_all()['cats'][$kind] ?? [], 2, 0);
     $q = $la !== '' ? $la : $fr;
+    $wt = (string) ($c['w'] ?? '');
     $links = array_values(array_filter([
         ['label' => 'Wikidata', 'url' => 'https://www.wikidata.org/wiki/' . $qid],
-        ['label' => 'Wikipédia', 'url' => 'https://fr.wikipedia.org/w/index.php?' . http_build_query(['search' => $fr !== '' ? $fr : $la])],
+        ['label' => 'Wikipédia', 'url' => $wt !== '' ? 'https://fr.wikipedia.org/wiki/' . rawurlencode(str_replace(' ', '_', $wt)) : 'https://fr.wikipedia.org/w/index.php?' . http_build_query(['search' => $fr !== '' ? $fr : $la])],
         ['label' => 'GBIF', 'url' => $gbif ? 'https://www.gbif.org/species/' . $gbif : 'https://www.gbif.org/species/search?' . http_build_query(['q' => $q])],
         ($c['sorte'] ?? '') === '' ? ['label' => 'iNaturalist', 'url' => !empty($p['inat']) ? 'https://www.inaturalist.org/taxa/' . $p['inat'] : 'https://www.inaturalist.org/taxa/search?' . http_build_query(['q' => $q])] : null,
         $kind === 'animal' && ($c['sorte'] ?? '') === '' ? ['label' => 'Liste rouge UICN', 'url' => !empty($p['iucn']) ? 'https://www.iucnredlist.org/species/' . $p['iucn'] : 'https://www.iucnredlist.org/search?' . http_build_query(['query' => $q])] : null,
         ['label' => 'Commons', 'url' => 'https://commons.wikimedia.org/w/index.php?' . http_build_query(['search' => 'haswbstatement:P180=' . $qid, 'title' => 'Special:MediaSearch', 'type' => 'image'])],
     ]));
-    return ['qid' => $qid, 'names' => ['fr' => $fr, 'la' => $la, 'other' => []], 'desc' => (string) ($cats[$c['cat'] ?? $p['cat'] ?? ''] ?? ''), 'kind' => $kind, 'sorte' => (string) ($c['sorte'] ?? ''),
+    // 🌍 une espèce du catalogue du monde : son groupe (et, pour une race ou une variété, l'espèce et le pays d'origine) ; ses autres noms
+    $desc = (string) ($cats[$c['cat'] ?? $p['cat'] ?? ''] ?? '');
+    if (!empty($c['monde'])) {
+        $desc = implode(' · ', array_filter([i18n_t(esp_monde_group_label($kind, (string) $c['g'])), i18n_t((string) $c['esp']), implode(', ', array_map('esp_country_name', $c['pays'] ?? []))]));
+    }
+    $other = array_values(array_unique(array_filter([...($c['alt'] ?? []), ...array_values($c['names'] ?? [])], static fn($x) => $x !== '' && esp_fold($x) !== esp_fold($fr) && esp_fold($x) !== esp_fold($la))));
+    return ['qid' => $qid, 'names' => ['fr' => $fr, 'la' => $la, 'other' => array_slice($other, 0, 10)], 'desc' => $desc, 'kind' => $kind, 'sorte' => (string) ($c['sorte'] ?? ''),
+        'monde' => !empty($c['monde']) ? ['g' => (string) $c['g'], 'esp' => (string) $c['esp'], 'pays' => $c['pays'] ?? [], 'w' => $wt] : null,
         'rank' => '', 'classification' => [], 'facts' => [], 'kinds' => [], 'uses' => [], 'photos' => [], 'range' => [], 'links' => $links, 'minimal' => true, 'gbif_key' => $gbif,
         'sources' => ['wikidata' => ESP_SOURCES['wikidata']]];
+}
+
+/** le nom d'un pays (code ISO) dans la langue de l'app, si PHP le sait (extension intl) ; sinon le code */
+function esp_country_name(string $cc): string
+{
+    $lang = function_exists('i18n_lang') ? (string) i18n_lang() : 'fr';
+    $n = function_exists('locale_get_display_region') ? (string) locale_get_display_region('und-' . $cc, $lang ?: 'fr') : '';
+    return $n !== '' && $n !== $cc && $n !== 'und-' . $cc ? $n : $cc;
 }
 
 /** ajoute à une fiche ce que donne le pack (photo et carte créditées, sans Internet) */

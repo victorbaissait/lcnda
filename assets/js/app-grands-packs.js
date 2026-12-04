@@ -39,7 +39,9 @@
         // 🚲 estimés (éléments avec une image sur Wikidata en décembre 2026, ≈ 90 % de licence libre, ≈ 6 Ko par vignette de 120 px)
         'tv-vehicles': 38e6, 'tv-vehicles_cars': 47e6, 'tv-vehicles_other': 44e6,
         // 🐾🌱 estimé (pas encore fabriqué, décembre 2026) : ≈ 180 / 200 espèces × (photo WebP 320 px ≈ 15 Ko + carte ≈ 12 Ko pour une sur trois) + observations
-        'tv-especes_animaux': 4.5e6, 'tv-especes_plantes': 4.5e6};
+        'tv-especes_animaux': 4.5e6, 'tv-especes_plantes': 4.5e6,
+        // 🌍 le catalogue complet des espèces du monde (scripts/especes/catalogue-monde.py --full ; estimé, décembre 2026)
+        'tv-especes_monde': 12e6};
     const OTHER = {'tl-cimetieres': '✝️ Cimetières du monde (Wikidata)', 'tl-mines': '⛏ Mines du monde (USGS MRDS)',
         // 🖼 lot V : une galerie d'images par famille (Wikidata CC0 + Wikimedia Commons, licence de chaque image dans le pack)
         'tv-flags': '🚩 Galerie : drapeaux', 'tv-decorations': '🎖 Galerie : décorations', 'tv-processes': '🖼 Galerie : procédés photo', 'tv-vehicles': '🚲 Galerie : véhicules',
@@ -53,7 +55,8 @@
         // 🚲 les véhicules en plus (réunis dans la galerie des véhicules)
         'tv-vehicles_cars': '🚗 Galerie : automobiles (jusqu’en 1990)', 'tv-vehicles_other': '🚂 Galerie : locomotives, avions et bateaux',
         // 🐾🌱 espèces : photos et aires de répartition (heritage-especes-animales.js, lib/especes_pack.php ; .github/workflows/especes-packs.yml)
-        'tv-especes_animaux': '🐾 Espèces animales : photos et aires de répartition', 'tv-especes_plantes': '🌱 Plantes : photos et aires de répartition'};
+        'tv-especes_animaux': '🐾 Espèces animales : photos et aires de répartition', 'tv-especes_plantes': '🌱 Plantes : photos et aires de répartition',
+        'tv-especes_monde': '🌍 Espèces du monde : toutes les espèces, races et variétés (Wikidata)'};
     /* le nombre d'images connu de quelques packs (la dernière fabrication : sommaire telech-v-donnees, décembre 2026) : « 📦 Installer (N images, ≈ X Mo) »
      *  sans rien demander à Internet ; les autres : seulement la taille */
     const ROWS = {'tv-vehicles': 6547, 'tv-vehicles_cars': 9062, 'tv-vehicles_other': 7977};

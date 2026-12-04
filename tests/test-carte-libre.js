@@ -140,7 +140,8 @@ const sandbox = async () => {
         const spec = {kind: 'cartelibre', ...J(K.sample())}; assert.equal(spec.kind, 'cartelibre');
         const out = K.render(spec, 600, 12); assert.match(out.svg, /^<svg/); assert.equal(out.h, Math.round(600 * 620 / 900));
         const svg = R.svg(spec, 480); assert.match(svg, /data-carte-libre="1"/); assert.doesNotMatch(svg, /NaN/);
-        const res = await K.resolve(spec); assert.ok(res.__cl && Object.keys(res.__cl).length >= 5);
+        assert.equal(spec.layers.length, 0, 'un nouveau diagramme « Carte à dessiner » est vierge');
+        const res = await K.resolve({...spec, ...J(C.sample())}); assert.ok(res.__cl && Object.keys(res.__cl).length >= 5);
     });
     await t('pré-remplir : une petite carte (cadre et points) et une carte des diagrammes (ronds placés)', () => {
         const s = C.fromMiniMap({bounds: () => ({west: 1.2, south: 45.8, east: 1.5, north: 46}), points: [{lat: 45.83, lon: 1.26, label: 'Valombre'}, {lat: 45.9, lon: 1.4, label: 'Saint-Lacombe'}], w: 600, h: 400});
@@ -192,6 +193,12 @@ const browserPart = async () => {
             const tile = p.locator('.h-dg-tile', {hasText: 'Carte à dessiner'}).first(); await tile.waitFor({timeout: 60000});
             assert.match(await tile.innerHTML(), /data-carte-libre="1"/, 'aperçu dans la galerie');
             await tile.click(); await toolOpen(p); await loaded(p);
+            // une carte neuve est vierge : par où commencer (données, fond, Dessin vectoriel, l'exemple)
+            assert.equal((await toolSpec(p)).layers.length, 0, 'carte vierge'); await p.waitForSelector('.cl-tool [data-cl-empty]');
+            for (const c of ['clo-add', 'addlayer', 'tovector', 'example']) assert.equal(await p.locator(`.cl-tool [data-cl-empty] [data-cl-cmd="${c}"]`).count(), 1, c);
+            assert.equal(await p.locator('.cl-tool header [data-cl-cmd="tovector"]').count(), 1, '✏ Dessin vectoriel dans la barre');
+            await p.click('.cl-tool [data-cl-empty] [data-cl-cmd="example"]'); await until(p, () => window.LCNDA_EXT.carteLibre.current().spec().layers.length === 7, null, 'l’exemple'); await loaded(p);
+            assert.equal(await p.locator('.cl-tool [data-cl-empty]').count(), 0, 'plus de message une fois commencée');
             const info = await p.evaluate(() => ({rows: document.querySelectorAll('.cl-tool [data-cl-li]').length, secs: [...document.querySelectorAll('.cl-tool [data-cl-sec]')].map(d => d.dataset.clSec), presets: document.querySelectorAll('.cl-tool [data-cl-preset]').length, modal: document.querySelector('dialog.cl-tool').matches(':modal')}));
             assert.equal(info.rows, 7 + 2, 'les calques + « Titre, légende… » + « Fond »'); assert.ok(info.presets >= 10); assert.ok(info.modal);
             for (const k of ['presets', 'texte', 'couleurs', 'effets', 'sources']) assert.ok(info.secs.includes(k), k);
