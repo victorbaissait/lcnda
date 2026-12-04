@@ -77,7 +77,7 @@ async function readOsm(file, c) {
         // pour comprendre un pays où peu de communes ont un code : quelles clés portent des chiffres (journal seulement)
         for (const [k, v] of Object.entries(t)) if (/\d{3,}/.test(String(v)) && !/^(@|name|population|wikidata|wikipedia|source)/.test(k)) keyN.set(k, (keyN.get(k) || 0) + 1);
         if (samples.length < 3) samples.push(Object.fromEntries(Object.entries(t).filter(([k]) => !/^name:/.test(k))));
-        if ((c.codeTags || []).length) { for (const k of c.codeTags) { const v = String(t[k] ?? '').trim(); if (v && (!re || re.test(v))) { code = v.replace(/^GM/, ''); break; } } if (!code) continue; }
+        if ((c.codeTags || []).length) { for (const k of c.codeTags) { const v = String(t[k] ?? '').trim(); const m = re ? v.match(re) : null; if (v && (!re || m)) { code = (m && m[1] ? m[1] : v).replace(/^GM/, ''); break; } } if (!code) continue; }
         else code = 'r' + String(t['@id'] ?? '').replace(/\D/g, '');
         if (!code || code === 'r') continue;
         const lv = Number(t.admin_level), old = byCode.get(code);
