@@ -1,0 +1,38 @@
+fr ¦ en ¦ es ¦ de ¦ it ¦ pt ¦ pl ¦ nl
+# 📖 La Liseuse d'un recueil et 🖼 la ligne de l'image à côté de la ligne transcrite (assets/js/heritage-liseuse.js, heritage-onglets-documents.js)
+Liseuse ¦ Reader ¦ Lector ¦ Lesemodus ¦ Lettore ¦ Leitor ¦ Czytnik ¦ Lezer
+Lire le recueil en plein écran, page à page ¦ Read the collection full screen, page by page ¦ Leer la colección a pantalla completa, página a página ¦ Die Sammlung im Vollbild Seite für Seite lesen ¦ Leggi la raccolta a schermo intero, pagina per pagina ¦ Ler a coletânea em ecrã inteiro, página a página ¦ Czytaj zbiór na pełnym ekranie, strona po stronie ¦ De bundel schermvullend lezen, pagina voor pagina
+📖 Liseuse : {t} ¦ 📖 Reader: {t} ¦ 📖 Lector: {t} ¦ 📖 Lesemodus: {t} ¦ 📖 Lettore: {t} ¦ 📖 Leitor: {t} ¦ 📖 Czytnik: {t} ¦ 📖 Lezer: {t}
+Sortir de la liseuse (Échap) ¦ Exit the reader (Esc) ¦ Salir del lector (Esc) ¦ Lesemodus verlassen (Esc) ¦ Esci dal lettore (Esc) ¦ Sair do leitor (Esc) ¦ Zamknij czytnik (Esc) ¦ Lezer verlaten (Esc)
+Sortir de la liseuse ¦ Exit the reader ¦ Salir del lector ¦ Lesemodus verlassen ¦ Esci dal lettore ¦ Sair do leitor ¦ Zamknij czytnik ¦ Lezer verlaten
+Page d’avant ¦ Previous page ¦ Página anterior ¦ Vorherige Seite ¦ Pagina precedente ¦ Página anterior ¦ Poprzednia strona ¦ Vorige pagina
+Une page ou deux pages ¦ One page or two pages ¦ Una página o dos páginas ¦ Eine Seite oder zwei Seiten ¦ Una pagina o due pagine ¦ Uma página ou duas páginas ¦ Jedna strona lub dwie strony ¦ Eén pagina of twee pagina’s
+Largeur ou page entière ¦ Width or whole page ¦ Ancho o página entera ¦ Breite oder ganze Seite ¦ Larghezza o pagina intera ¦ Largura ou página inteira ¦ Szerokość lub cała strona ¦ Breedte of hele pagina
+Page entière ¦ Whole page ¦ Página entera ¦ Ganze Seite ¦ Pagina intera ¦ Página inteira ¦ Cała strona ¦ Hele pagina
+Afficher ou masquer la transcription ¦ Show or hide the transcription ¦ Mostrar u ocultar la transcripción ¦ Transkription ein- oder ausblenden ¦ Mostra o nascondi la trascrizione ¦ Mostrar ou ocultar a transcrição ¦ Pokaż lub ukryj transkrypcję ¦ Transcriptie tonen of verbergen
+Afficher la transcription ¦ Show the transcription ¦ Mostrar la transcripción ¦ Transkription anzeigen ¦ Mostra la trascrizione ¦ Mostrar a transcrição ¦ Pokaż transkrypcję ¦ Transcriptie tonen
+Réglages de la liseuse ¦ Reader settings ¦ Ajustes del lector ¦ Einstellungen des Lesemodus ¦ Impostazioni del lettore ¦ Definições do leitor ¦ Ustawienia czytnika ¦ Instellingen van de lezer
+Les touches ¦ Keyboard keys ¦ Las teclas ¦ Die Tasten ¦ I tasti ¦ As teclas ¦ Klawisze ¦ De toetsen
+Ces touches ¦ These keys ¦ Estas teclas ¦ Diese Tasten ¦ Questi tasti ¦ Estas teclas ¦ Te klawisze ¦ Deze toetsen
+Notes et infos ¦ Notes and info ¦ Notas e información ¦ Notizen und Infos ¦ Note e informazioni ¦ Notas e informações ¦ Notatki i informacje ¦ Notities en info
+Toucher les bords ou glisser du doigt pour tourner les pages ; pincer ou double-cliquer pour zoomer. ¦ Tap the edges or swipe to turn the pages; pinch or double-click to zoom. ¦ Toca los bordes o desliza el dedo para pasar las páginas; pellizca o haz doble clic para ampliar. ¦ Ränder antippen oder wischen, um umzublättern; zum Zoomen zusammenziehen oder doppelklicken. ¦ Tocca i bordi o scorri col dito per girare le pagine; pizzica o fai doppio clic per ingrandire. ¦ Toque nas margens ou deslize o dedo para virar as páginas; belisque ou faça duplo clique para ampliar. ¦ Dotknij krawędzi lub przesuń palcem, by przewracać strony; uszczypnij lub kliknij dwukrotnie, by powiększyć. ¦ Tik op de randen of veeg om te bladeren; knijp of dubbelklik om te zoomen.
+Pas de zones sur cette page : le texte à côté. ¦ No zones on this page: the text alongside. ¦ No hay zonas en esta página: el texto al lado. ¦ Keine Zonen auf dieser Seite: der Text daneben. ¦ Nessuna zona in questa pagina: il testo a lato. ¦ Sem zonas nesta página: o texto ao lado. ¦ Brak stref na tej stronie: tekst obok. ¦ Geen zones op deze pagina: de tekst ernaast.
+Pas de transcription pour cette page. ¦ No transcription for this page. ¦ No hay transcripción para esta página. ¦ Keine Transkription für diese Seite. ¦ Nessuna trascrizione per questa pagina. ¦ Sem transcrição para esta página. ¦ Brak transkrypcji dla tej strony. ¦ Geen transcriptie voor deze pagina.
+Pas de notes pour cette page. ¦ No notes for this page. ¦ No hay notas para esta página. ¦ Keine Notizen für diese Seite. ¦ Nessuna nota per questa pagina. ¦ Sem notas para esta página. ¦ Brak notatek dla tej strony. ¦ Geen notities voor deze pagina.
+Comme au départ (Georgia) ¦ Default (Georgia) ¦ Como al principio (Georgia) ¦ Standard (Georgia) ¦ Predefinito (Georgia) ¦ Como no início (Georgia) ¦ Domyślna (Georgia) ¦ Standaard (Georgia)
+Espace de lecture ¦ Reading space ¦ Espacio de lectura ¦ Lesebereich ¦ Spazio di lettura ¦ Espaço de leitura ¦ Przestrzeń czytania ¦ Leesruimte
+Couleur à choisir ¦ Custom colour ¦ Color a elegir ¦ Eigene Farbe ¦ Colore a scelta ¦ Cor à escolha ¦ Własny kolor ¦ Eigen kleur
+Page d’avant, page suivante ¦ Previous page, next page ¦ Página anterior, página siguiente ¦ Vorherige Seite, nächste Seite ¦ Pagina precedente, pagina successiva ¦ Página anterior, página seguinte ¦ Poprzednia strona, następna strona ¦ Vorige pagina, volgende pagina
+Première page, dernière page ¦ First page, last page ¦ Primera página, última página ¦ Erste Seite, letzte Seite ¦ Prima pagina, ultima pagina ¦ Primeira página, última página ¦ Pierwsza strona, ostatnia strona ¦ Eerste pagina, laatste pagina
+Début · Fin ¦ Home · End ¦ Inicio · Fin ¦ Pos1 · Ende ¦ Inizio · Fine ¦ Início · Fim ¦ Home · End ¦ Home · End
+Une page ¦ One page ¦ Una página ¦ Eine Seite ¦ Una pagina ¦ Uma página ¦ Jedna strona ¦ Eén pagina
+Deux pages ¦ Two pages ¦ Dos páginas ¦ Zwei Seiten ¦ Due pagine ¦ Duas páginas ¦ Dwie strony ¦ Twee pagina’s
+Sur l’image ¦ On the image ¦ Sobre la imagen ¦ Auf dem Bild ¦ Sull’immagine ¦ Sobre a imagem ¦ Na obrazie ¦ Op de afbeelding
+Sur le côté ¦ On the side ¦ Al lado ¦ An der Seite ¦ Di lato ¦ Ao lado ¦ Z boku ¦ Aan de zijkant
+Texte : opacité ¦ Text: opacity ¦ Texto: opacidad ¦ Text: Deckkraft ¦ Testo: opacità ¦ Texto: opacidade ¦ Tekst: krycie ¦ Tekst: dekking
+Image : opacité ¦ Image: opacity ¦ Imagen: opacidad ¦ Bild: Deckkraft ¦ Immagine: opacità ¦ Imagem: opacidade ¦ Obraz: krycie ¦ Afbeelding: dekking
+Cacher la barre quand on lit ¦ Hide the toolbar while reading ¦ Ocultar la barra al leer ¦ Leiste beim Lesen ausblenden ¦ Nascondi la barra durante la lettura ¦ Ocultar a barra durante a leitura ¦ Ukryj pasek podczas czytania ¦ Balk verbergen tijdens het lezen
+La ligne de l’image ¦ The line in the image ¦ La línea de la imagen ¦ Die Zeile im Bild ¦ La riga dell’immagine ¦ A linha da imagem ¦ Wiersz z obrazu ¦ De regel in de afbeelding
+Voir la ligne de l’image ¦ Show the image line ¦ Ver la línea de la imagen ¦ Bildzeile zeigen ¦ Vedi la riga dell’immagine ¦ Ver a linha da imagem ¦ Pokaż wiersz z obrazu ¦ Regel uit de afbeelding tonen
+🖼 Voir la ligne de l’image ¦ 🖼 Show the image line ¦ 🖼 Ver la línea de la imagen ¦ 🖼 Bildzeile zeigen ¦ 🖼 Vedi la riga dell’immagine ¦ 🖼 Ver a linha da imagem ¦ 🖼 Pokaż wiersz z obrazu ¦ 🖼 Regel uit de afbeelding tonen
+Montrer à côté de chaque ligne le morceau de l’image qui lui correspond ¦ Show next to each line the matching piece of the image ¦ Mostrar junto a cada línea el trozo de imagen que le corresponde ¦ Neben jeder Zeile den passenden Bildausschnitt zeigen ¦ Mostra accanto a ogni riga il pezzo d’immagine corrispondente ¦ Mostrar ao lado de cada linha o pedaço da imagem correspondente ¦ Pokaż obok każdego wiersza pasujący fragment obrazu ¦ Naast elke regel het bijbehorende stukje afbeelding tonen
