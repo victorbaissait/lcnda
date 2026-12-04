@@ -143,8 +143,7 @@ echo json_encode(['ok' => 1, 'a' => $a, 'b' => $b, 'c' => $c, 'd' => $d, 'e' => 
         await t('au clavier : « 📁 Déplacer vers… » dans le ⋯ d’un recueil', async () => {
             await open();
             const card = p.locator(`[data-rcd-id="${d}"]`);
-            console.log('DBG', await card.locator('summary').evaluate(x => { const r = x.getBoundingClientRect(); const cs = getComputedStyle(x); return [JSON.stringify(r), cs.visibility, cs.opacity, cs.display, cs.transition, (document.elementFromPoint(r.x + 5, r.y + 5) || {}).className]; }));
-            await card.locator('summary').click();
+            await card.locator('summary').focus(); await p.keyboard.press('Enter');
             await p.locator('.ui-actmenu .ui-actmenu-i', {hasText: 'Déplacer vers…'}).focus(); await p.keyboard.press('Enter');
             await p.waitForSelector('[data-rcd-to]');
             await p.selectOption('[data-rcd-to]', String(F3));
@@ -154,7 +153,7 @@ echo json_encode(['ok' => 1, 'a' => $a, 'b' => $b, 'c' => $c, 'd' => $d, 'e' => 
         });
         await t('supprimer un dossier (⋯) : ses recueils vont « Sans dossier » ; « ↶ Annuler » le remet', async () => {
             const n = node('Famille MAZAUD'); await n.locator('summary').click(); await p.locator('.ui-actmenu .ui-actmenu-i', {hasText: 'Supprimer le dossier'}).click();
-            await p.waitForFunction(() => !document.querySelector(`[data-rcd-key="f:${window.__f3}"]`) && document.querySelector('[data-rcd-key="none"] .rcd-n')?.textContent === '4', null, {timeout: 10000}).catch(() => {});
+            await p.waitForFunction(() => ![...document.querySelectorAll('.rcd-lab')].some(x => x.textContent === 'Famille MAZAUD'), null, {timeout: 10000});
             assert.equal(await folderOf(d), 0);
             assert.ok(!(await tree()).some(x => /Famille MAZAUD/.test(x)));
             await undo(); assert.equal(await folderOf(d), F3);
