@@ -825,14 +825,14 @@
         function paintPath() {
             const svg = $('[data-an-path]'), s = S(); if (!svg) return;
             const key = elOpen && elSel && s && !noKf(elSel) && (keysOf(s, elSel, 'x').length || keysOf(s, elSel, 'y').length) ? elSel : '';
-            const b = key ? elBoxes().find(x => x.key === key) : null; if (!b) { svg.hidden = true; svg.innerHTML = ''; return; }
+            const b = key ? elBoxes().find(x => x.key === key) : null; if (!b) { svg.setAttribute('hidden', ''); svg.innerHTML = ''; return; }
             const r = cv.getBoundingClientRect(), v = view.getBoundingClientRect(), k = r.width / cv.width, ox = r.left - v.left, oy = r.top - v.top, d = durS();
             const now = FX().effAt(s, key, pOfScene(), d), cx = b.x + b.w / 2, cy = b.y + b.h / 2;
             const at = q => { const c = FX().effAt(s, key, q, d); return [ox + (cx + ((Number(c.dx) || 0) - (Number(now.dx) || 0)) * cv.width) * k, oy + (cy + ((Number(c.dy) || 0) - (Number(now.dy) || 0)) * cv.height) * k]; };
             const pts = Array.from({length: 61}, (_, i) => at(i / 60)), ts = [...new Set([...keysOf(s, key, 'x'), ...keysOf(s, key, 'y')].map(q => Math.round(q.t * 1000) / 1000))];
             svg.setAttribute('width', v.width); svg.setAttribute('height', v.height); svg.setAttribute('viewBox', `0 0 ${v.width} ${v.height}`);
             svg.innerHTML = `<polyline points="${pts.map(q => q.map(z => Math.round(z * 10) / 10).join(',')).join(' ')}" fill="none" stroke="#ffd84a" stroke-width="2" stroke-dasharray="5 4"/>${pts.filter((_, i) => i % 6 === 0).map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="2" fill="#ffd84a"/>`).join('')}${ts.map(q => { const [x, y] = at(q); return `<rect x="${x - 6}" y="${y - 6}" width="12" height="12" transform="rotate(45 ${x} ${y})" fill="#ffd84a" stroke="#111" stroke-width="2" data-an-pathk="${q}" style="cursor:grab;pointer-events:auto"><title>${esc(T('Image clé à {t} : glisser pour la déplacer', {t: fmtT(q * d)}))}</title></rect>`; }).join('')}`;
-            svg.hidden = false;
+            svg.removeAttribute('hidden'); // (un <svg> n'a pas la propriété .hidden des éléments HTML)
         }
         svgDrag: {
             const svg = $('[data-an-path]');
