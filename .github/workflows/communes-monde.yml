@@ -99,12 +99,15 @@ jobs:
           cp sortie/communes-monde.json assets/data/geo/communes-monde.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/data/geo/communes-monde.json
-          git diff --cached --quiet && { echo "rien de neuf"; exit 0; }
-          git commit -m "Communes du monde : index des pays refait sur GitHub (OpenStreetMap ODbL, geoBoundaries)"
+          cp sortie/communes-monde.json "$RUNNER_TEMP/index.json"
           ok=
           for i in 1 2 3 4 5; do
-            git pull --rebase origin "$GITHUB_REF_NAME" || { git rebase --abort; sleep 15; continue; }
+            # (l'index fabriqué ici fait foi : on le pose sur la branche telle qu'elle est maintenant, sans rebase qui se bloque)
+            git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard FETCH_HEAD || { sleep 15; continue; }
+            cp "$RUNNER_TEMP/index.json" assets/data/geo/communes-monde.json
+            git add assets/data/geo/communes-monde.json
+            git diff --cached --quiet && { echo "rien de neuf"; ok=1; break; }
+            git commit -q -m "Communes du monde : index des pays refait sur GitHub (OpenStreetMap ODbL, geoBoundaries)"
             git push origin "HEAD:$GITHUB_REF_NAME" && { ok=1; break; }; sleep 15
           done
           [ -n "$ok" ] || { echo "::error::pas enregistré dans la branche"; exit 1; }
