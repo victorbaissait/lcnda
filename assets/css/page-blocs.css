@@ -1,6 +1,8 @@
 /* ⚙︎ Disposition des blocs (ui-page-blocs.js) : la page en grille de 12 colonnes, le ⋯ de chaque bloc, ✥ ranger sur la page,
  * la fenêtre au style de l'app (bords noirs nets 2px, coins carrés, ombre bleue décalée) */
-.pb-flow { display: grid !important; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; align-items: start; padding-top: 6px; min-width: 0; }
+/* les 12 colonnes l'emportent sur la grille propre du conteneur (ex. .ui-cards : auto-fill de 220px, 4 pistes à 1440 px — sans
+ * !important, « span 3 » y prenait 3 pistes sur 4 : ¼ donnait ¾ et une fiche déplacée s'élargissait ; essai tests/test-blocs-taille.js) */
+.pb-flow { display: grid !important; grid-template-columns: repeat(12, minmax(0, 1fr)) !important; grid-template-rows: none !important; grid-template-areas: none !important; grid-auto-flow: row !important; gap: 14px; align-items: start; padding-top: 6px; min-width: 0; }
 .pb-flow .pb-unwrap { display: contents !important; }
 .pb-flow .pb-b { grid-column: span var(--pb-span, 12); position: relative; min-width: 0; max-width: 100%; margin-top: 0 !important; margin-bottom: 0 !important; box-sizing: border-box; }
 .pb-flow .pb-b.is-pb-off:not(.is-pb-ghost) { display: none !important; }

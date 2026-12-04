@@ -200,7 +200,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/successions.css?v=3">
     <link rel="stylesheet" href="assets/css/plus-famille.css?v=2">
     <link rel="stylesheet" href="assets/css/cartes-outils.css?v=1">
-    <link rel="stylesheet" href="assets/css/carte-libre.css?v=3">
+    <link rel="stylesheet" href="assets/css/carte-libre.css?v=4">
     <link rel="stylesheet" href="assets/css/carte-libre-outils.css?v=1">
     <link rel="stylesheet" href="assets/css/carte-libre-export.css?v=1">
     <link rel="stylesheet" href="assets/css/cartes-perso.css?v=1">

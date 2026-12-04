@@ -120,7 +120,8 @@ dialog.cl-tool::backdrop { background: rgba(0, 0, 0, .3); }
     .cl-adds .cl-lab { display: none; }
     .cl-tb { padding: 3px 7px; font-size: 12.5px; }
     .cl-body { display: flex; flex-direction: column; overflow: auto; }
-    .cl-canvas { order: 1; padding: 10px; overflow: visible; }
+    .cl-canvas { order: 1; padding: 10px; overflow: visible; flex: none; } /* flex: none : sinon la colonne écrase la carte et les calques passent par-dessus le zoom */
+    .cl-layers, .cl-style { flex: none; }
     .cl-layers { order: 2; border-right: 0; border-top: var(--line, 2px solid #080808); }
     .cl-style { order: 3; }
     .cl-ud { display: inline-flex; }

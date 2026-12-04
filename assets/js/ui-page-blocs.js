@@ -179,8 +179,14 @@
             const s = stateOf(root), arr = !!root.__pbArr && !lock;
             // cfg.lazy : la page reste telle qu'elle est dessinée tant que rien n'est rangé (seulement le ⋯ et masquer) ; la grille vient au premier ordre ou à la première largeur
             const flow = !cfg.lazy || arr || s.lay.order.length > 0 || Object.keys(s.lay.width).length > 0;
-            if (flow && !root.classList.contains('pb-flow') && cfg.lazy) measure(root, s.blocks);
-            root.classList.toggle('pb-flow', flow);
+            // la disposition propre de la racine (lue une fois, avant nos classes) : une grille de fiches (.ui-cards, auto-fill) ou un flex
+            // garde la sienne tant qu'aucune largeur n'est choisie — ↑ ↓ et ⠿ ne changent que l'ordre, chaque bloc garde exactement sa taille
+            if (cfg.lazy && root.__pbNatDisp == null) { let d = ''; try { if (!root.classList.contains('pb-flow') && !root.classList.contains('pb-order')) d = getComputedStyle(root).display; } catch (_) {} root.__pbNatDisp = d; }
+            const own = flow && !!cfg.lazy && /^(inline-)?(grid|flex)$/.test(root.__pbNatDisp) && !Object.keys(s.lay.width).length;
+            // les largeurs « comme dessinées » : mesurées tant que la page est dessinée par elle-même (sans notre grille de 12)
+            if (cfg.lazy && !root.classList.contains('pb-flow')) measure(root, s.blocks);
+            root.classList.toggle('pb-flow', flow && !own);
+            root.classList.toggle('pb-order', own);
             const fixed = s.blocks.fixed || [];
             fixed.forEach(f => { const nb = s.blocks[f.after], o = !flow ? '' : f.after === 0 ? String(-1000 + fixed.indexOf(f)) : !nb ? String(100000 + fixed.indexOf(f)) : String((s.order.indexOf(nb.key) + 1) * 2 - 1); f.el.classList.toggle('pb-fixed', flow); if (f.el.style.order !== o) f.el.style.order = o; });
             root.classList.toggle('is-pb-arranging', arr);
