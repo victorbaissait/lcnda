@@ -2,7 +2,8 @@
 
 Lu et vérifié le 4 décembre 2026. La fiche d'une espèce (🧰 Données → 🌾 Champs, bêtes et plantes → « 🐾 Espèces animales », ou le
 bouton « 🐾 L'espèce » de la fiche d'un animal) est remplie **en ligne, à la demande**, puis gardée sur l'ordinateur
-(`<données>/cache/especes-animales/` : une fiche par espèce, les vignettes dans `img/`). Rien n'est livré avec l'app.
+(`<données>/cache/especes-animales/` : une fiche par espèce, les vignettes dans `img/`). Livrés avec l'app : les noms seulement (le
+petit catalogue et le catalogue du monde, ci-dessous).
 
 ## Fichiers
 
@@ -19,6 +20,7 @@ bouton « 🐾 L'espèce » de la fiche d'un animal) est remplie **en ligne, à 
 | Fabrication du pack (GitHub Actions, à la main) | `scripts/especes/build_pack.py`, `.github/workflows/especes-packs.yml` |
 | Textes traduits (plantes, catalogue, pack) | `assets/i18n/src/especes-plantes.tsv` |
 | Essai plantes + catalogue + pack (petit pack factice écrit par l'essai) | `tests/test-especes-plantes.js` |
+| 🌍 Catalogue du monde (Wikidata, CC0) : fichier, lecture, fabrication, essai | `assets/data/especes-monde.json.gz`, `lib/especes_monde.php`, `scripts/especes/catalogue-monde.py`, `.github/workflows/especes-catalogue.yml`, `tests/test-especes-monde.js` |
 
 L'espèce choisie pour un animal est rangée dans sa fiche (`pets.data_json` : `taxon_qid`, `taxon_label` — `lib/pets.php`). Les
 plantes reliées vont dans la table `plant_links` (id, qid, label, la, person_id, place_id, house_id, garden, since, note), créée à
@@ -38,6 +40,31 @@ la demande par `esp_plants_ensure` : pas de migration numérotée. Aucun nouveau
   (regroupées par degré) sans rien demander. Le pack est déplié dans `<données>/cache/especes-animales/pack-<sorte>/` ; une image
   dont le nom ou le contenu (octets de tête) n'est pas une vraie WebP/PNG/JPEG n'est pas rangée.
 - **Mode consultation** : rien ne part, rien ne s'écrit ; pas de « Relier » ni d'« Installer » ; ce qui est installé reste visible.
+
+## 🌍 Le catalogue des espèces du monde
+
+En plus du petit catalogue écrit à la main (inchangé : mêmes numéros, mêmes catégories), l'app livre un **catalogue du monde**
+(`assets/data/especes-monde.json.gz`, ≈ __TAILLE__) : __TOTAL__ entrées — faune sauvage de tous les continents (mammifères, oiseaux,
+reptiles, amphibiens, poissons, insectes, araignées, crustacés, mollusques, autres invertébrés), **races domestiques de tous les pays**
+(chiens, chats, chevaux, ânes, bovins, moutons, chèvres, porcs, poules, canards, oies, dindons, pigeons, lapins… avec l'espèce et le
+**pays d'origine**), plantes (arbres et conifères, plantes cultivées et utiles, plantes à fleurs, fougères, mousses), variétés et cépages.
+Pour chacune : numéro Wikidata, nom français, noms en anglais, espagnol, allemand, italien, portugais, polonais et néerlandais, nom
+scientifique, groupe, titre de l'article de Wikipédia en français. Ne sont gardées que les entrées qui ont un article dans Wikipédia
+en français ou au moins un nom français (autre que le nom scientifique) ; les espèces sauvages : les plus connues de chaque groupe
+(nombre d'articles dans les Wikipédias). Source : **[Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing), CC0 1.0** (service de
+requêtes officiel `query.wikidata.org`, User-Agent descriptif, une requête à la fois, pauses) — rappelé dans la fenêtre avec un lien ↗.
+
+- **Lu sans Internet, jamais au démarrage** : à la première recherche, `lib/especes_monde.php` déplie le fichier (une espèce par ligne)
+  dans une petite base SQLite du cache (`<données>/cache/especes-animales/monde.sqlite`, refaite quand le fichier change).
+- **Dans la fenêtre** (🐾 et 🌱) : les résultats viennent **en tapant** (sans accents ; nom français, scientifique, autres langues,
+  autres noms) ; « Chercher » (Entrée) demande en plus Wikidata en ligne, comme avant. Deux listes : **groupe** et **pays d'origine**
+  (races et variétés). Chaque ligne dit son groupe, l'espèce d'une race et son pays (drapeau). La fiche courte (hors ligne) a un lien
+  direct vers l'article de Wikipédia.
+- **Le pack complet** `tv-especes_monde` (📦 grands packs, version `telech-v-donnees`, ≈ __PACK__) : toutes les espèces trouvées
+  (__FULL__ entrées) ; installé, il remplace le cœur livré. « Installer toutes les espèces » dans la fenêtre.
+- **Refaire** : `python3 -I scripts/especes/catalogue-monde.py --core assets/data/especes-monde.json.gz --full <pack>` ou, sur GitHub,
+  Actions → « **Espèces du monde : catalogue** » (`.github/workflows/especes-catalogue.yml`) : le cœur est enregistré dans la branche
+  lancée (avec `assets/data/manifest.json`), le pack complet déposé dans `telech-v-donnees`. Essai : `tests/test-especes-monde.js`.
 
 ## Fabriquer le pack (GitHub Actions)
 
