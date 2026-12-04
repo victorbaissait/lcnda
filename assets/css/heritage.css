@@ -4154,6 +4154,9 @@ dialog.kn-play-dlg::backdrop{background:#000}
 .vx-dlg .vx-top>.h-full-btn,.vx-dlg .vx-top>.stick-r,.vx-dlg .vx-top>.stick-r2{order:1;position:static}
 .vx-dlg .vx-top>.vx-menus{order:2;flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px}
 }
+/* ✏️ La barre des menus du Dessin ne rétrécit pas sous son contenu : sinon le groupe 📎 📥 posé juste après recouvre « Affichage » (vu à 1440 px) ;
+   c'est le nom du dessin qui cède la place */
+.vx-dlg .vx-top>.vx-menus{flex-shrink:0}
 
 /* ═════ 📐 Rien ne sort du cadre (repéré par le détecteur de débordements, à 1440, 1024 et 390 px) ═════ */
 /* Listes → Outils de modification, Réglages → Montage… : quand les onglets ne tiennent pas sur une ligne, ils passent sur plusieurs lignes
