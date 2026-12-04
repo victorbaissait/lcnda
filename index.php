@@ -45,7 +45,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/heritage-diagram-donnees.css?v=1">
     <link rel="stylesheet" href="assets/css/heritage-diagram-ensembles.css?v=2"><!-- ⭐ Favoris et ensembles de la galerie des diagrammes -->
     <link rel="stylesheet" href="assets/css/onglets-organiser.css?v=1"><!-- 🗂 Organiser les onglets : au style de l’app -->
-    <link rel="stylesheet" href="assets/css/page-blocs.css?v=6"><!-- ⚙︎ Disposition des blocs d’une page (ui-page-blocs.js) -->
+    <link rel="stylesheet" href="assets/css/page-blocs.css?v=7"><!-- ⚙︎ Disposition des blocs d’une page (ui-page-blocs.js) -->
     <link rel="stylesheet" href="assets/css/layout.css?v=17">
     <link rel="stylesheet" href="assets/css/museum.css?v=1">
     <link rel="stylesheet" href="assets/css/tresors.css?v=18">
@@ -118,7 +118,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/lot10-voir-village.css?v=1">
     <link rel="stylesheet" href="assets/css/telech-a.css?v=2">
     <link rel="stylesheet" href="assets/css/lot9-sons-enfance.css?v=1">
-    <link rel="stylesheet" href="assets/css/especes-animales.css?v=1"><!-- 🐾 Espèces animales (heritage-especes-animales.js) -->
+    <link rel="stylesheet" href="assets/css/especes-animales.css?v=2"><!-- 🐾 Espèces animales et 🌱 plantes (heritage-especes-animales.js) -->
     <link rel="stylesheet" href="assets/css/lot8-soldats-noms.css?v=1">
     <link rel="stylesheet" href="assets/css/lot9-monde-coutumes.css?v=1">
     <link rel="stylesheet" href="assets/css/lot10-regles-actes.css?v=1">
@@ -1294,7 +1294,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=11" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=676" defer></script>
+<script src="assets/js/app.js?v=677" defer></script>
 <script src="assets/js/app-media-limits.js?v=2" defer></script>
 <script src="assets/js/app-verrou.js?v=10" defer></script>
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
@@ -1471,14 +1471,14 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-livrets.js?v=21" defer></script>
 
 <script src="assets/js/heritage-pets.js?v=38" defer></script>
-<script src="assets/js/heritage-especes-animales.js?v=1" defer></script><!-- 🐾 Espèces animales : fiche d’une espèce (Wikidata, Commons, GBIF), bouton « 🐾 L’espèce » des animaux -->
+<script src="assets/js/heritage-especes-animales.js?v=2" defer></script><!-- 🐾 Espèces animales et 🌱 plantes : catalogue, fiche d’une espèce (Wikidata, Commons, GBIF), pack « photos et aires de répartition », bouton « 🐾 L’espèce » des animaux, plantes de la famille -->
 <script src="assets/js/heritage-board-shapes.js?v=2" defer></script>
 <script src="assets/js/heritage-board-kit.js?v=34" defer></script>
 <script src="assets/js/heritage-board-shapelib.js?v=4" defer></script>
 <script src="assets/js/shape-picker.js?v=1" defer></script><!-- 📚 le sélecteur de formes commun (avatar, traits de cadre, fonds) -->
 <script src="assets/js/ui-objets.js?v=3" defer></script>
 <script src="assets/js/ui-onglets-organiser.js?v=1" defer></script><!-- 🗂 Organiser les onglets : la fenêtre commune (Successions, recueil) -->
-<script src="assets/js/ui-page-blocs.js?v=6" defer></script><!-- ⚙︎ Disposition des blocs d’une page : ordre, largeur, montrer, ⋯ et 🖼 cadre de chaque bloc -->
+<script src="assets/js/ui-page-blocs.js?v=7" defer></script><!-- ⚙︎ Disposition des blocs d’une page : ordre, largeur, montrer, ⋯ et 🖼 cadre de chaque bloc -->
 <script src="assets/js/heritage-boards.js?v=65" defer></script>
 <script src="assets/js/heritage-board-tx.js?v=3" defer></script>
 <script src="assets/js/heritage-dnd.js?v=19" defer></script>
@@ -1848,7 +1848,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-telech-m.js?v=5" defer></script>
 <script src="assets/js/app-lot-n-archives.js?v=3" defer></script>
 <script src="assets/js/app-lot-n2-chiffres.js?v=3" defer></script>
-<script src="assets/js/app-grands-packs.js?v=8" defer></script><!-- 📦 grands packs des lots K, L, V (galeries) et W (communes du monde), installés à la demande (lib/grands_packs.php) -->
+<script src="assets/js/app-grands-packs.js?v=9" defer></script><!-- 📦 grands packs des lots K, L, V (galeries) et W (communes du monde), installés à la demande (lib/grands_packs.php) -->
 <script src="assets/js/heritage-communes-monde.js?v=4" defer></script><!-- 🏘 communes des autres pays, téléchargées pays par pays (cartes des diagrammes, Mes grilles, Carte libre) -->
 <script src="assets/js/heritage-telech-k.js?v=7" defer></script>
 <script src="assets/js/heritage-telech-l.js?v=4" defer></script><!-- 🌐 Les équivalents d’ailleurs (lot L) -->
@@ -1877,7 +1877,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-sections.js?v=20" defer></script>
 
 <script src="assets/js/app-premier.js?v=7" defer></script>
-<script src="assets/js/app-visite.js?v=4" defer></script>
+<script src="assets/js/app-visite.js?v=5" defer></script>
 <script src="assets/js/app-je-veux.js?v=6" defer></script><!-- 🧭 Je veux… : ⌘K, Recherche, Listes, Réglages (le moteur et les écrans se chargent à la première ouverture : app-je-veux-moteur.js, app-je-veux-ui.js) -->
 <script src="assets/js/app-aide-haut.js?v=4" defer></script><!-- ❓ le bouton « ? » en haut à droite : la FAQ et « Je veux faire » dans une seule case -->
 <script src="assets/js/app-a-trier.js?v=4" defer></script>

@@ -24,8 +24,19 @@ declare(strict_types=1);
  *  - GET esp_map&qid=             → {ok, points:[{lat, lon, n}], total, countries, url, licences}
  *  - GET esp_img&f=<nom>          → l'image gardée · GET esp_cached → {rows} (les espèces gardées) · GET esp_about
  *  - POST esp_pet_set {pet_id, qid, label} → {ok, before:{qid, label}} (↶ Annuler : le même appel avec « before »)
+ *  🌱 Les plantes passent par les mêmes appels avec « kind=plante » (recherche, fiche, carte) ; leurs liens avec une personne, un lieu,
+ *  une maison ou un jardin : lib/especes_plantes.php (esp_plants, esp_plant_save, esp_plant_delete, esp_plant_restore).
+ *  📚 Le catalogue livré (lib/especes-catalogue.json : animaux de compagnie, de ferme, de basse-cour, races, faune et flore communes,
+ *  potager, verger, cultures d'autrefois, arbres, fleurs, plantes d'intérieur, variétés anciennes) et le pack facultatif « photos et
+ *  aires de répartition » (tv-especes_animaux, tv-especes_plantes : 📦 grands packs) : lib/especes_pack.php — lus SANS Internet.
+ *  - GET esp_catalog&kind=&cat=&q= · GET esp_pack_info · GET esp_pimg&k=&f= (une image du pack)
+ *  Sans Internet, sans fiche gardée (ou en mode consultation) : esp_card rend {ok:false, …, fallback: la fiche courte du catalogue (noms,
+ *  sorte, liens ↗) et, si le pack est installé, sa photo et sa carte de répartition (créditées)} ; esp_map rend les observations du pack.
  * Essais : GENEALOGY_TEST=1 + LCNDA_TEST_ESP_DIR (un fichier <étape> par appel ; absent = hors ligne) — tests/test-especes-animales.js.
  */
+
+require_once __DIR__ . '/especes_pack.php';
+require_once __DIR__ . '/especes_plantes.php';
 
 const ESP_UA = 'LCNDA-genealogie/1.0 (application de bureau ; fiche d-une espece a la demande ; https://github.com/victorbaissait/lcnda)';
 const ESP_HOSTS = ['www.wikidata.org', 'fr.wikipedia.org', 'commons.wikimedia.org', 'upload.wikimedia.org', 'thumb.wikimedia.org', 'api.gbif.org'];
@@ -150,32 +161,40 @@ function esp_index(): array
 }
 function esp_index_put(array $card): void
 {
+    if (!empty($card['minimal'])) { return; }
     $ix = esp_index();
+    $kg = (string) ($card['kingdom'] ?? '');
     $ix[$card['qid']] = ['qid' => $card['qid'], 'fr' => $card['names']['fr'] ?? '', 'la' => $card['names']['la'] ?? '', 'desc' => $card['desc'] ?? '',
+        'kind' => $kg === 'Animalia' ? 'animal' : ($kg === 'Plantae' ? 'plante' : (string) ($card['kind'] ?? '')),
         'other' => array_slice($card['names']['other'] ?? [], 0, 12), 'img' => $card['photos'][0]['file'] ?? '', 'at' => time()];
     esp_cache_dir(true);
     @file_put_contents(esp_cache_dir() . '/index.json', json_encode($ix, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
 }
-function esp_local_search(string $q): array
+function esp_local_search(string $q, string $kind = ''): array
 {
     $f = esp_fold($q); $out = [];
     foreach (esp_index() as $r) {
+        if ($kind !== '' && ($r['kind'] ?? '') !== '' && $r['kind'] !== $kind) { continue; }
+        if ($kind === 'plante' && ($r['kind'] ?? '') === '') { continue; } // gardée avant les plantes : un animal
         $hay = esp_fold(implode(' ', [$r['fr'] ?? '', $r['la'] ?? '', implode(' ', $r['other'] ?? [])]));
         if ($f === '' || str_contains($hay, $f)) { $out[] = ['qid' => $r['qid'], 'fr' => $r['fr'], 'la' => $r['la'], 'desc' => $r['desc'], 'img' => $r['img'] ?? '', 'cached' => true]; }
     }
     usort($out, static fn($a, $b) => strcmp(esp_fold($a['fr'] ?: $a['la']), esp_fold($b['fr'] ?: $b['la'])));
     return array_slice($out, 0, 60);
 }
-function esp_cached_list(): array { return ['ok' => true, 'rows' => esp_local_search(''), 'no_net' => esp_no_net()]; }
+function esp_cached_list(array $q = []): array { return ['ok' => true, 'rows' => esp_local_search('', isset($q['kind']) ? esp_kind($q['kind']) : ''), 'no_net' => esp_no_net()]; }
 
 /* ═════════════════════ chercher ═════════════════════ */
 
 /** pas un animal (description Wikidata) : plantes, champignons, bactéries… */
-function esp_not_animal(string $desc): bool { return (bool) preg_match('/\b(plantes?|v[ée]g[ée]ta|champignon|arbre|arbuste|algue|bact[ée]rie|virus|fleur|lichen|mousse|fougère|plant|fungus|tree|bacteri)/iu', $desc); }
+function esp_not_animal(string $desc): bool { return (bool) preg_match('/\b(plantes?|v[ée]g[ée]ta|champignon|arbre|arbuste|algue|bact[ée]rie|virus|fleur|lichen|mousse|fougère|plant|fungus|tree|bacteri|cultivar|c[ée]page|vari[ée]t[ée] de)/iu', $desc); }
+/** une plante (description Wikidata) : espèce de plantes, arbre, cultivar, cépage… */
+function esp_is_plant(string $desc): bool { return (bool) preg_match('/\b(plantes?|v[ée]g[ée]ta|arbre|arbuste|arbrisseau|fleur|fougère|herbac[ée]e|graminée|liane|cultivar|c[ée]page|vari[ée]t[ée] de|plant|tree|shrub|conif[eè]re|l[ée]gume|c[ée]r[ée]ale)/iu', $desc)
+    && !preg_match('/\b(mammif[eè]re|oiseau|poisson|insecte|reptile|amphibien|race (de|bovine|ovine|chevaline|canine|porcine|caprine))/iu', $desc); }
 function esp_is_taxon(array $claims): bool
 {
     if (!empty($claims['P225'])) { return true; }
-    foreach (['P31', 'P279'] as $p) { foreach ($claims[$p] ?? [] as $s) { if (in_array((string) ($s['mainsnak']['datavalue']['value']['id'] ?? ''), array_merge(['Q16521', 'Q55983715'], ESP_DOMESTIC), true)) { return true; } } }
+    foreach (['P31', 'P279'] as $p) { foreach ($claims[$p] ?? [] as $s) { if (in_array((string) ($s['mainsnak']['datavalue']['value']['id'] ?? ''), array_merge(['Q16521', 'Q55983715', 'Q4886', 'Q10978', 'Q38829'], ESP_DOMESTIC), true)) { return true; } } }
     return false;
 }
 function esp_claim(array $claims, string $p): mixed { foreach ($claims[$p] ?? [] as $s) { if (($s['rank'] ?? '') !== 'deprecated' && isset($s['mainsnak']['datavalue']['value'])) { return $s['mainsnak']['datavalue']['value']; } } return null; }
@@ -183,11 +202,14 @@ function esp_claims(array $claims, string $p): array { $o = []; foreach ($claims
 
 function esp_search(array $q): array
 {
+    $kind = esp_kind($q['kind'] ?? '');
     $text = trim((string) preg_replace('/\s+/u', ' ', (string) ($q['q'] ?? '')));
-    if (mb_strlen($text) < 2) { return ['ok' => true, 'rows' => esp_local_search(''), 'local' => true]; }
+    if (mb_strlen($text) < 2) { return ['ok' => true, 'rows' => esp_local_search('', $kind), 'local' => true]; }
     $text = mb_substr($text, 0, 80);
-    $local = esp_local_search($text);
-    $r = esp_cached('search', esp_fold($text), static function () use ($text) {
+    // d'abord le catalogue livré (sans Internet), puis les espèces déjà gardées, puis Wikidata
+    $local = esp_catalog(['kind' => $kind, 'q' => $text])['rows'];
+    foreach (esp_local_search($text, $kind) as $x) { if (!in_array($x['qid'], array_column($local, 'qid'), true)) { $local[] = $x; } }
+    $r = esp_cached('search', ($kind === 'plante' ? 'plante:' : '') . esp_fold($text), static function () use ($text, $kind) {
         $s = esp_wd(esp_step('wd-search', $text), ['action' => 'wbsearchentities', 'search' => $text, 'language' => 'fr', 'uselang' => 'fr', 'type' => 'item', 'limit' => 20]);
         $ids = array_values(array_filter(array_map(static fn($x) => esp_qid($x['id'] ?? ''), $s['search'] ?? [])));
         if (!$ids) { return ['ok' => true, 'rows' => []]; }
@@ -196,7 +218,7 @@ function esp_search(array $q): array
         foreach ($ids as $id) {
             $it = $e['entities'][$id] ?? null; if (!is_array($it) || !esp_is_taxon($it['claims'] ?? [])) { continue; }
             $desc = (string) ($it['descriptions']['fr']['value'] ?? $it['descriptions']['en']['value'] ?? '');
-            if (esp_not_animal($desc)) { continue; }
+            if ($kind === 'plante' ? !esp_is_plant($desc) : esp_not_animal($desc)) { continue; }
             $la = (string) (esp_claim($it['claims'] ?? [], 'P225') ?? '');
             $rows[] = ['qid' => $id, 'fr' => (string) ($it['labels']['fr']['value'] ?? ''), 'la' => $la, 'en' => (string) ($it['labels']['en']['value'] ?? ''), 'desc' => mb_substr($desc, 0, 160)];
         }
@@ -204,7 +226,7 @@ function esp_search(array $q): array
     });
     $seen = array_column($local, 'qid');
     $rows = $local;
-    foreach (($r['rows'] ?? []) as $row) { if (!in_array($row['qid'], $seen, true)) { $row['cached'] = is_file(esp_cache_dir() . '/card-' . sha1($row['qid']) . '.json'); $rows[] = $row; } }
+    foreach (($r['rows'] ?? []) as $row) { if (!in_array($row['qid'], $seen, true)) { $seen[] = $row['qid']; $row['cached'] = is_file(esp_cache_dir() . '/card-' . sha1($row['qid']) . '.json'); $rows[] = $row; } }
     return ['ok' => true, 'rows' => $rows, 'offline' => !empty($r['offline']), 'message' => (string) ($r['message'] ?? ''), 'no_net' => esp_no_net()];
 }
 
@@ -258,8 +280,15 @@ function esp_card(array $q): array
 {
     $qid = esp_qid($q['qid'] ?? '');
     if ($qid === '') { throw new LcndaBadInput('Espèce inconnue.'); }
+    $kind = esp_kind($q['kind'] ?? '');
     $r = esp_cached('card', $qid, static fn() => esp_build_card($qid), !empty($q['fresh']) && $q['fresh'] !== '0');
-    if (!empty($r['card'])) { esp_index_put($r['card']); }
+    if (!empty($r['card'])) { esp_index_put($r['card']); $r['card'] = esp_with_pack($r['card']); }
+    elseif (($min = esp_min_card($qid, $kind)) !== null) {
+        // sans Internet (ou en mode consultation), pas encore gardée : la fiche courte du catalogue, et le pack s'il est là
+        // (« ok » reste faux : la vraie fiche n'est pas là ; « fallback » est ce qu'on peut montrer quand même)
+        $r['fallback'] = esp_with_pack($min);
+    }
+    foreach (['card', 'fallback'] as $k) { if (!empty($r[$k]) && ($c = esp_catalog_entry($qid))) { $r[$k]['catalog'] = ['cat' => (string) $c['cat'], 'kind' => $c['kind'], 'sorte' => (string) ($c['sorte'] ?? '')]; } }
     return $r + ['no_net' => esp_no_net()];
 }
 
@@ -377,6 +406,8 @@ function esp_map(array $q): array
 {
     $qid = esp_qid($q['qid'] ?? '');
     $key = (int) ($q['gbif'] ?? 0);
+    // le pack installé : ses observations (CC0 et CC BY 4.0, déjà relues à la fabrication), sans rien demander
+    if ($qid !== '' && ($p = esp_pack_row($qid)) && !empty($p['occ'])) { return $p['occ'] + ['cached' => true, 'from_pack' => true, 'source' => ESP_SOURCES['gbif'], 'no_net' => esp_no_net()]; }
     if ($qid !== '' && !$key) {
         $f = esp_cache_dir() . '/card-' . sha1($qid) . '.json';
         $j = is_file($f) ? json_decode((string) file_get_contents($f), true) : null;
@@ -421,7 +452,7 @@ function esp_about(): array
 {
     $ix = esp_index(); $n = 0; $bytes = 0;
     foreach (glob(esp_cache_dir() . '/img/*') ?: [] as $f) { $n++; $bytes += (int) filesize($f); }
-    return ['ok' => true, 'sources' => ESP_SOURCES, 'species' => count($ix), 'images' => $n, 'bytes' => $bytes, 'no_net' => esp_no_net(),
+    return ['ok' => true, 'sources' => ESP_SOURCES, 'species' => count($ix), 'images' => $n, 'bytes' => $bytes, 'no_net' => esp_no_net(), 'packs' => esp_pack_info(),
         'inaturalist' => i18n_t('iNaturalist : seulement un lien vers la page de l’espèce (rien n’est demandé à son API).')];
 }
 
@@ -450,8 +481,11 @@ function esp_api_get(PDO $pdo, string $action, array $q): array
         'esp_search' => esp_search($q),
         'esp_card' => esp_card($q),
         'esp_map' => esp_map($q),
-        'esp_cached' => esp_cached_list(),
+        'esp_cached' => esp_cached_list($q),
         'esp_about' => esp_about(),
+        'esp_catalog' => esp_catalog($q),
+        'esp_pack_info' => ['ok' => true, 'packs' => esp_pack_info(), 'no_net' => esp_no_net()],
+        'esp_plants' => esp_plants($pdo, $q),
         default => throw new LcndaBadInput('Action inconnue.'),
     };
 }

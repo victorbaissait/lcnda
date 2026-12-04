@@ -64,3 +64,5 @@ details.pb-b > summary > .pb-more { top: 50%; right: 5px; transform: translateY(
 :root[data-theme="dark"] .pb-more, :root[data-theme="dark"] .pb-bar, :root[data-theme="dark"] .pb-bb, :root[data-theme="dark"] .pb-widths > button { background: var(--panel, #1f1f1f); color: var(--ink, #eee); }
 :root[data-theme="dark"] .pb-note { background: var(--panel, #1f1f1f); }
 @media print { .pb-more, .pb-bar, .pb-note { display: none !important; } }
+/* le ⋯ ne trouve pas de place à droite (tableau, ligne pleine) : une petite bande en haut du bloc pour lui */
+.pb-b.pb-room-top { padding-top: 28px !important; }

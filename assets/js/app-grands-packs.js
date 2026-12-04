@@ -37,7 +37,9 @@
         'tv-flags': 49471713, 'tv-flags_europe_west': 47e6, 'tv-flags_europe_north': 32e6, 'tv-flags_europe_central': 67e6, 'tv-flags_europe_south': 16e6,
         'tv-flags_europe_east': 50e6, 'tv-flags_americas': 54e6, 'tv-flags_asia': 31e6, 'tv-flags_africa': 3.5e6, 'tv-flags_oceania': 1.2e6,
         // 🚲 estimés (éléments avec une image sur Wikidata en décembre 2026, ≈ 90 % de licence libre, ≈ 6 Ko par vignette de 120 px)
-        'tv-vehicles': 38e6, 'tv-vehicles_cars': 47e6, 'tv-vehicles_other': 44e6};
+        'tv-vehicles': 38e6, 'tv-vehicles_cars': 47e6, 'tv-vehicles_other': 44e6,
+        // 🐾🌱 estimé (pas encore fabriqué, décembre 2026) : ≈ 180 / 200 espèces × (photo WebP 320 px ≈ 15 Ko + carte ≈ 12 Ko pour une sur trois) + observations
+        'tv-especes_animaux': 4.5e6, 'tv-especes_plantes': 4.5e6};
     const OTHER = {'tl-cimetieres': '✝️ Cimetières du monde (Wikidata)', 'tl-mines': '⛏ Mines du monde (USGS MRDS)',
         // 🖼 lot V : une galerie d'images par famille (Wikidata CC0 + Wikimedia Commons, licence de chaque image dans le pack)
         'tv-flags': '🚩 Galerie : drapeaux', 'tv-decorations': '🎖 Galerie : décorations', 'tv-processes': '🖼 Galerie : procédés photo', 'tv-vehicles': '🚲 Galerie : véhicules',
@@ -49,7 +51,9 @@
         'tv-flags_europe_east': '🚩 Galerie : drapeaux d’Europe de l’Est', 'tv-flags_americas': '🚩 Galerie : drapeaux des Amériques', 'tv-flags_asia': '🚩 Galerie : drapeaux d’Asie',
         'tv-flags_africa': '🚩 Galerie : drapeaux d’Afrique', 'tv-flags_oceania': '🚩 Galerie : drapeaux d’Océanie',
         // 🚲 les véhicules en plus (réunis dans la galerie des véhicules)
-        'tv-vehicles_cars': '🚗 Galerie : automobiles (jusqu’en 1990)', 'tv-vehicles_other': '🚂 Galerie : locomotives, avions et bateaux'};
+        'tv-vehicles_cars': '🚗 Galerie : automobiles (jusqu’en 1990)', 'tv-vehicles_other': '🚂 Galerie : locomotives, avions et bateaux',
+        // 🐾🌱 espèces : photos et aires de répartition (heritage-especes-animales.js, lib/especes_pack.php ; .github/workflows/especes-packs.yml)
+        'tv-especes_animaux': '🐾 Espèces animales : photos et aires de répartition', 'tv-especes_plantes': '🌱 Plantes : photos et aires de répartition'};
     /* le nombre d'images connu de quelques packs (la dernière fabrication : sommaire telech-v-donnees, décembre 2026) : « 📦 Installer (N images, ≈ X Mo) »
      *  sans rien demander à Internet ; les autres : seulement la taille */
     const ROWS = {'tv-vehicles': 6547, 'tv-vehicles_cars': 9062, 'tv-vehicles_other': 7977};
@@ -115,7 +119,7 @@
         A().undoToast ? A().undoToast(msg, {undo, redo: () => remove(id), icon: '🗑'}) : toast(msg);
     }
     /* ─────────── 🖼 les galeries : petites ou grandes images (le choix, au clic ; le sommaire en ligne n'est lu qu'à ce moment) ─────────── */
-    const isGallery = id => /^tv-/.test(String(id));
+    const isGallery = id => /^tv-/.test(String(id)) && !/^tv-especes_/.test(String(id)); // 🐾🌱 les packs des espèces : une seule taille (320 px)
     const UI = () => root.LCNDA_UI || {};
     const seg = items => (UI().segmented ? UI().segmented({items, label: T('Taille des images')}) : `<span class="segmented" role="group" aria-label="${esc(T('Taille des images'))}">${items.map(i => `<button type="button"${i.on ? ' class="is-active"' : ''} ${i.attrs} aria-pressed="${i.on}"${i.disabled ? ' disabled' : ''}>${i.html}</button>`).join('')}</span>`);
     const segPick = b => (UI().segPick ? UI().segPick(b) : b.closest('.segmented')?.querySelectorAll('button').forEach(x => { x.classList.toggle('is-active', x === b); x.setAttribute('aria-pressed', String(x === b)); }));

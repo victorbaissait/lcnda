@@ -7,7 +7,8 @@ process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '
  *  2. LCNDA_APP.startTour() : 6 étapes, chacune entoure son vrai bouton (halo, 4 panneaux sombres), « n / 6 », aria-live ;
  *     → ← au clavier, « Précédent » éteint à la première, « ✓ Terminer » à la dernière, « déjà vue » retenue ;
  *  3. faire pour de vrai : clic sur « ＋ Nouvelle fiche » → la visite attend la fenêtre, la fiche créée → étape 2 sur cette fiche ;
- *  4. un bouton caché : l'étape est sautée (3 → 4) ; Échap = « Passer la visite » ;
+ *  4. un bouton caché, et son bloc aussi : l'étape est sautée (3 → 4) ; Échap = « Passer la visite » ;
+ *     (bouton seul absent, fiche verrouillée 🔒 : la bulle entoure le bloc et dit d'ouvrir le cadenas — voir l'essai « fiche verrouillée ») ;
  *  5. offer() : l'invitation au premier lancement, une seule fois ; « Ne plus proposer » ;
  *  6. jamais en mode consultation ni en mode simple ; FAQ → « ▶ Relancer la visite guidée » ; recherche rapide ;
  *  7. 390 px sans défilement de côté, bulle dans l'écran ; mode sombre ; « Réduire les animations » ; aucune erreur JavaScript,
@@ -149,7 +150,7 @@ echo 'ok';`;
         });
 
         await t('un bouton caché : l’étape est sautée proprement (2 → 4)', async () => {
-            await page.addStyleTag({ content: '[data-add-media-inline],[data-empty-click="[data-add-media-inline]"]{display:none!important}' });
+            await page.addStyleTag({ content: '[data-add-media-inline],[data-empty-click="[data-add-media-inline]"],[data-pblock="media"]{display:none!important}' });
             await page.evaluate(() => window.LCNDA_APP.startTour({ at: 1 })); await shown(); await page.waitForTimeout(200);
             assert.equal((await info()).count, '2 / 6');
             await page.click('[data-vg="next"]'); await page.waitForTimeout(3600); await shown();
@@ -157,6 +158,17 @@ echo 'ok';`;
             await page.click('[data-vg="prev"]'); await page.waitForTimeout(3600); await shown();
             assert.equal((await info()).count, '2 / 6', 'en arrière aussi');
             await page.click('[data-vg="skip"]');
+        });
+
+        await t('fiche verrouillée 🔒 (pas de « ＋ ») : l’étape entoure la place et dit d’ouvrir le cadenas', async () => {
+            await page.evaluate(() => document.querySelectorAll('style').forEach(st => { if (/data-pblock="media"/.test(st.textContent)) st.remove(); }));
+            await page.addStyleTag({ content: '[data-add-relation],[data-empty-click*="data-add-relation"]{display:none!important}' });
+            await page.evaluate(() => window.LCNDA_APP.startTour({ at: 1 })); await shown(); await page.waitForTimeout(300);
+            const s = await info();
+            assert.equal(s.count, '2 / 6', 'l’étape « parent » n’est pas sautée');
+            assert.match(await page.$eval('.vg-hint', e => e.textContent), /verrouillée/);
+            await page.click('[data-vg="skip"]');
+            await page.evaluate(() => document.querySelectorAll('style').forEach(st => { if (/data-add-relation\]/.test(st.textContent)) st.remove(); }));
         });
 
         await t('jamais en mode consultation ni en mode simple', async () => {

@@ -163,17 +163,31 @@
         if (!btn) { btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pb-more'; btn.textContent = '⋯'; host.appendChild(btn); }
         let clip = false; try { const cs = getComputedStyle(b.el); clip = cs.overflowX !== 'visible' || cs.overflowY !== 'visible'; } catch (_) {}
         btn.classList.toggle('is-in', clip); // un bloc qui coupe ce qui dépasse (un tableau qui défile) : le ⋯ va dedans, dans le coin
-        if (host === b.el) requestAnimationFrame(() => roomFor(b.el, btn));
+        if (host === b.el) { requestAnimationFrame(() => roomFor(b.el, btn)); setTimeout(() => roomFor(b.el, btn), 900); setTimeout(() => roomFor(b.el, btn), 2500); } // le contenu arrive parfois après (une liste chargée)
         const lab = T('Plus d’actions sur le bloc « {name} »', {name: labelOf(b, cfg)});
         if (btn.getAttribute('aria-label') !== lab) { btn.setAttribute('aria-label', lab); btn.title = T('Ce bloc : sa place, sa largeur, le montrer, son cadre'); btn.setAttribute('aria-haspopup', 'menu'); }
         return btn;
     }
     /** le ⋯ ne se pose pas sur un bouton du bloc (« Dans le traitement de texte »…) : la rangée du haut qu'il couvrirait lui laisse sa place */
-    function roomFor(el, btn) {
+    function roomFor(el, btn, pass = 0) {
         if (!btn.isConnected || !el.isConnected) return; const r = btn.getBoundingClientRect(); if (!r.width) return;
         const hit = [...el.querySelectorAll('button, a, select, input, .ui-chip, [role="button"]')].find(x => { if (x === btn || btn.contains(x) || x.closest('.pb-bar')) return false; const q = x.getBoundingClientRect(); return q.width && q.left < r.right + 4 && q.right > r.left - 4 && q.top < r.bottom + 4 && q.bottom > r.top - 4; });
-        if (!hit) return; let row = hit; while (row.parentElement && row.parentElement !== el) row = row.parentElement;
-        if (row !== hit && row.parentElement === el && !row.classList.contains('pb-room')) row.classList.add('pb-room');
+        let hit2 = hit;
+        if (!hit2) { // 🧩 un titre ou un texte sous le ⋯ (ex. « À FAIRE DANS 1 J » d'une petite tuile) : le texte lui-même, mot à mot
+            const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n, k = 0; const rg = document.createRange();
+            while ((n = tw.nextNode()) && k++ < 300) {
+                if (!n.nodeValue.trim() || btn.contains(n) || n.parentElement?.closest('.pb-bar, .pb-more')) continue;
+                rg.selectNodeContents(n); const q = rg.getBoundingClientRect(); if (!q.width) continue; if (q.top > r.bottom + 4) break;
+                if (q.left < r.right + 4 && q.right > r.left - 4 && q.top < r.bottom + 4 && q.bottom > r.top - 4) { hit2 = n.parentElement; break; }
+            }
+        }
+        if (!hit2) return; const hitEl = hit2; let row = hitEl; while (row.parentElement && row.parentElement !== el) row = row.parentElement;
+        if (pass >= 2) { el.classList.add('pb-room-top'); return; } // toujours dessus (un tableau, une ligne pleine) : une petite marge en haut du bloc, le ⋯ y tient seul
+        if ((row !== hitEl || !hit) && row.parentElement === el && !row.classList.contains('pb-room')) row.classList.add('pb-room');
+        // le bouton touché est posé seul dans le bloc (ex. le × d'une astuce) : le ⋯ se range juste à sa gauche
+        else if (hit && row === hitEl && !btn.style.right) { const q = hit.getBoundingClientRect(), e = el.getBoundingClientRect(); btn.style.right = Math.max(5, Math.round(e.right - q.left + 4)) + 'px'; }
+        else pass = 1;
+        requestAnimationFrame(() => roomFor(el, btn, pass + 1));
     }
     function barHtml(k, s, i, n) {
         const lab = s.label(k), w = s.widthOf(k), off = s.isOff(k);

@@ -54,6 +54,8 @@
             const first = document.querySelector('#sidebar-content [data-person-id]');
             if (first && !st().currentPersonId) first.click();
         }
+        // les blocs du bas de la fiche se chargent en descendant (app-fiche-lazy.js) : la visite les veut tout de suite
+        try { await window.LCNDA_SHEET_LAZY?.showAll?.(); } catch (_) {}
     }
     async function goSettings(tab) {
         if (st().module === 'maintenance' && (!tab || st().maintenanceTab === tab)) return;
@@ -72,13 +74,13 @@
             go: goPersons, targets: ['#new-person']},
         {id: 'parent', icon: '👪', title: 'Ajouter un parent',
             text: 'Sur une fiche, le « ＋ » de « Parents » relie un père ou une mère : choisis une fiche qui existe, ou crée-la. C’est comme ça que l’arbre se construit.',
-            go: goSheet, reveal: true, targets: ['#workspace [data-empty-click=\'[data-add-relation="parent"]\']', '#workspace [data-add-relation="parent"]']},
+            go: goSheet, reveal: true, targets: ['#workspace [data-empty-click=\'[data-add-relation="parent"]\']', '#workspace [data-add-relation="parent"]', '#workspace .relation-group .relation-heading'], locked: true},
         {id: 'photo', icon: '📷', title: 'Ajouter une photo',
             text: 'Ici, tu ajoutes des photos et des actes à la fiche : prends-les dans tes médias, ou glisse-les depuis l’ordinateur.',
-            go: goSheet, reveal: true, targets: ['#workspace [data-empty-click="[data-add-media-inline]"]', '#workspace [data-add-media-inline]']},
+            go: goSheet, reveal: true, targets: ['#workspace [data-empty-click="[data-add-media-inline]"]', '#workspace [data-add-media-inline]', '#workspace [data-pblock="media"] .card-head', '#workspace [data-pblock="media"]'], locked: true},
         {id: 'evenement', icon: '📅', title: 'Un événement et son lieu',
             text: 'Naissance, mariage, décès… Ajoute un événement avec sa date et son lieu : tape les premières lettres de la commune, l’app la trouve.',
-            go: goSheet, reveal: true, targets: ['#workspace [data-add-event-inline]']},
+            go: goSheet, reveal: true, targets: ['#workspace [data-add-event-inline]', '#workspace [data-pblock="events"] .card-head', '#workspace [data-pblock="events"]'], locked: true},
         {id: 'sauvegarde', icon: '💾', title: 'Faire une sauvegarde',
             text: 'De temps en temps, fais une sauvegarde : ce fichier garde toute ta généalogie et tes photos. Range-le sur une clé USB ou un autre disque.',
             go: () => goSettings('export'), targets: ['#workspace a[href*="export_full_backup"]']},
@@ -139,7 +141,11 @@
 
     function place() {
         if (!T || !T.root) return;
+        // le bouton redessiné entre-temps (un bloc de la fiche qui se recharge) : on reprend le nouveau tout de suite
+        if (T.target && !T.target.isConnected && T.i != null && steps()[T.i]) { const e2 = findTarget(steps()[T.i]); if (e2) T.target = e2; }
         const root = T.root, el = T.target, vw = innerWidth, vh = innerHeight;
+        // la page a défilé sous la bulle (un bloc chargé plus haut l'a poussée) : on remet le bouton au milieu
+        if (el && el.isConnected) { const b0 = el.getBoundingClientRect(); if ((b0.bottom < 8 || b0.top > vh - 8) && Date.now() - (T.reScroll || 0) > 500) { T.reScroll = Date.now(); el.scrollIntoView({block: 'center', inline: 'nearest', behavior: 'auto'}); } }
         const dims = root.querySelectorAll('[data-vg-dim]'), halo = root.querySelector('.vg-halo'), bub = root.querySelector('.vg-bubble'), arrow = root.querySelector('.vg-arrow');
         let r = null;
         if (el && el.isConnected) { const b = el.getBoundingClientRect(); const pad = 6; r = {x: Math.max(0, b.left - pad), y: Math.max(0, b.top - pad), r: Math.min(vw, b.right + pad), b: Math.min(vh, b.bottom + pad)}; if (r.r <= r.x || r.b <= r.y) r = null; }
@@ -183,6 +189,10 @@
         root.querySelector('.vg-count').textContent = `${i + 1} / ${STEPS.length}`;
         root.querySelector('.vg-count').setAttribute('aria-label', i18n('Étape {i} sur {n}', {i: i + 1, n: STEPS.length}));
         root.querySelector('.vg-hint').hidden = false;
+        if (!T.guide) { // fiche verrouillée 🔒 : pas de « ＋ » ; la visite montre l'endroit et dit comment faire
+            const lockedNow = s.locked && T.target && !T.target.matches('button, [data-empty-click]');
+            root.querySelector('.vg-hint').textContent = i18n(lockedNow ? '🔒 Cette fiche est verrouillée : les boutons « ＋ » n’apparaissent pas. Clique le cadenas en haut de la fiche pour la déverrouiller.' : 'Tu peux cliquer le bouton entouré pour le faire pour de vrai, ou juste avancer.');
+        }
         if (T.guide) { root.querySelector('.vg-hint').textContent = T.hint || ''; const d = root.querySelector('[data-vg="doit"]'); d.hidden = !T.doIt; d.textContent = T.doLabel || '▶'; }
         root.querySelectorAll('.vg-dots i').forEach((d, k) => { d.className = k < i ? 'is-done' : k === i ? 'is-on' : ''; });
         const prevB = root.querySelector('[data-vg="prev"]'), nextB = root.querySelector('[data-vg="next"]');
@@ -207,7 +217,7 @@
             try { if (s.go) await s.go(); } catch (_) {}
             if (!T || token !== T.token) return;
             let el = null;
-            for (let t = 0; t < 30 && !el; t++) { el = findTarget(s); if (!el) await sleep(100); if (!T || token !== T.token) return; } // l'écran se dessine
+            for (let t = 0; t < 15 && !el; t++) { el = findTarget(s); if (!el) await sleep(100); if (!T || token !== T.token) return; } // l'écran se dessine
             if (el) {
                 T.skipped.delete(i); T.i = i; T.target = el;
                 if (T.first == null || i < T.first) T.first = i;

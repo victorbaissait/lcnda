@@ -1,0 +1,156 @@
+# 🐾🌱 Espèces : les packs facultatifs « photos et aires de répartition » — tv-especes_animaux et tv-especes_plantes (📦 grands packs,
+# lot V : lib/grands_packs.php ; lus par lib/especes_pack.php ; écran : assets/js/heritage-especes-animales.js). Rien n'est livré avec
+# l'app : sans pack, la fiche d'une espèce montre ses textes et ses liens ↗ ; avec le pack, une photo et la carte de répartition (créditées)
+# et les observations GBIF, sans Internet. Les packs vont dans la version GitHub « telech-v-donnees » avec le sommaire telech-v-manifest.json
+# (scripts/grands-packs.js v : les packs déjà en ligne — galeries de l'Enquête photo — gardent leur ligne).
+#
+# Pour chaque espèce du catalogue livré (lib/especes-catalogue.json, refait par scripts/especes/catalogue.py) — scripts/especes/build_pack.py :
+#  - Wikidata (CC0 — Wikidata:Copyright relue à chaque fabrication) : image P18, carte de répartition P181, numéros GBIF / iNaturalist / UICN ;
+#  - Wikimedia Commons, API officielle : la licence de CHAQUE fichier est lue (extmetadata License + LicenseShortName) ; seuls restent
+#    CC0, domaine public, CC BY, CC BY-SA, avec l'auteur, la licence et la page du fichier (attribution ↗ dans l'app). Vignette standard
+#    de Commons (330 px) réduite à 320 px en WebP (cwebp) : un pack reste petit (quelques Mo) ;
+#  - GBIF, API officielle : observations des jeux CC0 1.0 et CC BY 4.0 seulement (demandé et relu), regroupées par degré, pays ;
+#  - UICN : seulement un lien ↗ (cartes de la Liste rouge : conditions non ouvertes) ; cartes de densité GBIF : lien ↗ (licences mêlées).
+# Requêtes polies (scripts/telech-l/wm.py) : une à la fois, une pause entre deux appels, Retry-After respecté, User-Agent descriptif
+# avec l'adresse de ce dépôt (politique des robots de Wikimedia). Pas de secret : seulement le jeton de l'atelier (contents: write).
+#
+# Lancer : onglet « Actions » → « Espèces : photos et aires de répartition » → « Run workflow » ;
+#   « packs » : les deux, animaux ou plantes ; « catalogue » : oui pour d'abord revérifier les numéros Wikidata du catalogue (le
+#   catalogue refait n'est PAS enregistré dans la branche : il sert à ce pack ; pour le livrer, relancer le script et l'enregistrer à la main).
+
+name: "Espèces : photos et aires de répartition"
+
+on:
+  workflow_dispatch:
+    inputs:
+      packs:
+        description: 'les deux, animaux ou plantes'
+        required: false
+        default: 'les deux'
+        type: choice
+        options: ['les deux', animaux, plantes]
+      catalogue:
+        description: 'revérifier d’abord les numéros Wikidata du catalogue (oui / non)'
+        required: false
+        default: 'non'
+        type: choice
+        options: ['non', 'oui']
+  push:
+    # un envoi qui touche ce fichier fait seulement connaître l'atelier à GitHub (rien n'est fabriqué)
+    branches: ['claude/**']
+    paths: ['.github/workflows/especes-packs.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  # le même sommaire que les galeries d'images (lot V) : jamais deux publications en même temps
+  group: telech-v-donnees
+  cancel-in-progress: false
+
+jobs:
+  pack:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        sorte: [animaux, plantes]
+    env:
+      PYTHONUNBUFFERED: '1'
+      TV_BUDGET_MIN: '150'
+      # le contact que demande la politique des robots de Wikimedia (User-Agent) : l'adresse de ce dépôt
+      TL_UA_CONTACT: ${{ github.server_url }}/${{ github.repository }}
+    steps:
+      - name: Ce pack est-il demandé ?
+        env:
+          PACKS: ${{ github.event.inputs.packs || 'les deux' }}
+          S: ${{ matrix.sorte }}
+        run: |
+          case "$PACKS" in "les deux") W=1;; "$S") W=1;; *) W=0;; esac
+          echo "WANT=$W" >> "$GITHUB_ENV"; [ "$W" = 1 ] && echo "$S : à fabriquer" || echo "$S : pas demandé"
+      - uses: actions/checkout@v4
+        if: env.WANT == '1'
+      - uses: actions/setup-python@v5
+        if: env.WANT == '1'
+        with:
+          python-version: '3.12'
+      - name: "Préférer IPv4 (pas d’IPv6 sur la machine GitHub)"
+        if: env.WANT == '1'
+        run: echo 'precedence ::ffff:0:0/96 100' | sudo tee -a /etc/gai.conf
+      - name: Outils (cwebp, pour les vignettes en WebP)
+        if: env.WANT == '1'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y webp
+          cwebp -version
+      - name: Dossier de travail
+        if: env.WANT == '1'
+        run: echo "TL_RAW=$RUNNER_TEMP/esp-cache" >> "$GITHUB_ENV"
+      - name: Reprendre les réponses déjà téléchargées
+        if: env.WANT == '1'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/esp-cache
+          key: especes-${{ matrix.sorte }}-${{ github.run_id }}
+          restore-keys: |
+            especes-${{ matrix.sorte }}-
+      - name: Revérifier le catalogue (Wikidata)
+        if: env.WANT == '1' && github.event.inputs.catalogue == 'oui'
+        run: |
+          python3 -u -I scripts/especes/catalogue.py
+          git diff --stat lib/especes-catalogue.json || true
+      - name: "${{ matrix.sorte }} : Wikidata + Wikimedia Commons (licence de chaque image) + GBIF (CC0, CC BY 4.0)"
+        if: env.WANT == '1'
+        timeout-minutes: 160
+        run: python3 -u -I scripts/especes/build_pack.py assets/data "${{ matrix.sorte }}"
+      - name: Garder les réponses pour la prochaine fois
+        if: always() && env.WANT == '1'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/esp-cache
+          key: especes-${{ matrix.sorte }}-${{ github.run_id }}
+      - name: Le pack, pour la tâche « publier »
+        if: always() && env.WANT == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tv-especes_${{ matrix.sorte }}
+          path: assets/data/tv-especes_${{ matrix.sorte }}.json.gz
+          if-no-files-found: warn
+          retention-days: 3
+          compression-level: 0
+
+  publier:
+    needs: [pack]
+    if: always() && github.event_name != 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Les packs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: tv-especes_*
+          path: assets/data
+          merge-multiple: true
+      - name: "📦 Dans la version « telech-v-donnees » (installés à la demande ; rien dans la branche)"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          ls -l assets/data/tv-especes_*.json.gz 2>/dev/null || { echo "aucun pack fabriqué : rien à publier"; exit 1; }
+          R=telech-v-donnees
+          mkdir -p gp-sortie
+          gh release download $R --repo "$GITHUB_REPOSITORY" --dir gp-sortie --pattern 'telech-v-manifest.json' 2>/dev/null || echo "pas encore de version"
+          node scripts/grands-packs.js v gp-sortie
+          gh release view $R --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create $R --repo "$GITHUB_REPOSITORY" --title "Galeries d'images et espèces (lot V)" --prerelease \
+              --notes "Packs installés à la demande par l'app. Données Wikidata (CC0) ; images Wikimedia Commons, seulement domaine public, CC0, CC BY ou CC BY-SA : licence, auteur et page de chaque image dans le pack ; observations GBIF.org, jeux de données CC0 1.0 et CC BY 4.0 seulement."
+          gh release upload $R --repo "$GITHUB_REPOSITORY" --clobber gp-sortie/tv-especes_*.json.gz
+          gh release upload $R --repo "$GITHUB_REPOSITORY" --clobber gp-sortie/telech-v-manifest.json
+          jq '.packs | with_entries(select(.key | startswith("tv-especes_")))' gp-sortie/telech-v-manifest.json

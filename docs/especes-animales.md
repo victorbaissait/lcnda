@@ -1,4 +1,4 @@
-# 🐾 Espèces animales — sources et licences
+# 🐾🌱 Espèces animales et plantes — sources et licences
 
 Lu et vérifié le 4 décembre 2026. La fiche d'une espèce (🧰 Données → 🌾 Champs, bêtes et plantes → « 🐾 Espèces animales », ou le
 bouton « 🐾 L'espèce » de la fiche d'un animal) est remplie **en ligne, à la demande**, puis gardée sur l'ordinateur
@@ -13,9 +13,44 @@ bouton « 🐾 L'espèce » de la fiche d'un animal) est remplie **en ligne, à 
 | Style | `assets/css/especes-animales.css` |
 | Textes traduits | `assets/i18n/src/especes-animales.tsv` |
 | Essai (sans Internet : réponses écrites dans le format des API) | `tests/test-especes-animales.js` |
+| 📚 Catalogue livré (181 animaux dont 49 races, 199 plantes dont 22 variétés ; Wikidata, CC0) | `lib/especes-catalogue.json`, refait par `scripts/especes/catalogue.py` (`--check` : relire sans écrire) |
+| 📦 Pack facultatif « photos et aires de répartition » (lecture, dépliage, vignettes `esp_pimg`) | `lib/especes_pack.php` |
+| 🌱 Plantes de la famille (table `plant_links`, `esp_plants_ensure`) | `lib/especes_plantes.php` |
+| Fabrication du pack (GitHub Actions, à la main) | `scripts/especes/build_pack.py`, `.github/workflows/especes-packs.yml` |
+| Textes traduits (plantes, catalogue, pack) | `assets/i18n/src/especes-plantes.tsv` |
+| Essai plantes + catalogue + pack (petit pack factice écrit par l'essai) | `tests/test-especes-plantes.js` |
 
-L'espèce choisie pour un animal est rangée dans sa fiche (`pets.data_json` : `taxon_qid`, `taxon_label` — `lib/pets.php`) : pas de
-nouvelle table, pas de migration. Aucun nouveau réglage (`localStorage`).
+L'espèce choisie pour un animal est rangée dans sa fiche (`pets.data_json` : `taxon_qid`, `taxon_label` — `lib/pets.php`). Les
+plantes reliées vont dans la table `plant_links` (id, qid, label, la, person_id, place_id, house_id, garden, since, note), créée à
+la demande par `esp_plants_ensure` : pas de migration numérotée. Aucun nouveau réglage `genealogie-*`.
+
+## Catalogue, plantes, pack
+
+- **Catalogue** : la fenêtre (🐾 ou 🌱) montre d'abord le catalogue livré, par catégorie (puces), sans Internet ; une recherche tapée
+  cherche dans le catalogue puis (si permis) sur Wikidata. Chaque entrée : numéro Wikidata, nom français, nom latin, catégorie.
+- **Plantes** : « 🌱 Relier cette plante… » (fiche d'une plante), « Relier une plante » (⋯ de la fiche d'une personne), bloc
+  « 🌱 Plantes » de la fiche (caché s'il est vide), onglet « Plantes de la famille ». Une plante se relie à une personne, un lieu, une
+  maison de famille et/ou un jardin (texte libre). Enregistrer / retirer : toast « ↶ Annuler » (pas de confirmation).
+- **Sans le pack** : fiche courte (nom, nom latin, catégorie) et liens ↗ (Wikidata, Wikipédia, GBIF, iNaturalist, UICN, Commons) ;
+  en ligne, la fiche complète comme avant.
+- **Avec le pack** (`tv-especes_animaux`, `tv-especes_plantes` : 📦 grands packs, lot V, version GitHub `telech-v-donnees`) : une
+  photo et la carte de répartition (vignettes 320 px WebP) avec auteur, licence ↗ et page Commons ↗, et les observations GBIF
+  (regroupées par degré) sans rien demander. Le pack est déplié dans `<données>/cache/especes-animales/pack-<sorte>/` ; une image
+  dont le nom ou le contenu (octets de tête) n'est pas une vraie WebP/PNG/JPEG n'est pas rangée.
+- **Mode consultation** : rien ne part, rien ne s'écrit ; pas de « Relier » ni d'« Installer » ; ce qui est installé reste visible.
+
+## Fabriquer le pack (GitHub Actions)
+
+Onglet **Actions** → « **Espèces : photos et aires de répartition** » → **Run workflow**. Entrées : `packs` = `les deux` (défaut),
+`animaux` ou `plantes` ; `catalogue` = `non` (défaut) ou `oui` (revérifier d'abord le catalogue sur Wikidata — non enregistré dans la
+branche). Le pack est publié dans `telech-v-donnees` (sommaire `telech-v-manifest.json` mis à jour par `scripts/grands-packs.js v`).
+User-Agent descriptif avec l'adresse du dépôt (`TL_UA_CONTACT`), une requête à la fois, pauses, `Retry-After` respecté
+(`scripts/telech-l/wm.py`). Tailles annoncées dans l'app (≈ 4,5 Mo chacun) : estimations tant que le pack n'a pas été fabriqué.
+
+Licences du pack : Wikidata CC0 (relue à chaque fabrication) ; Commons **par fichier**, seulement CC0, domaine public, CC BY, CC BY-SA
+(code `License` **et** nom court sans NC/ND) avec auteur, licence et page ; GBIF : observations des jeux **CC0 1.0 et CC BY 4.0**
+seulement (demandé et relu sur chaque observation). **Liens seulement** : cartes de la Liste rouge UICN (conditions non ouvertes),
+cartes de densité GBIF (`v2/map` : licences mêlées, dont CC BY-NC), iNaturalist.
 
 ## Ce qui part sur Internet
 

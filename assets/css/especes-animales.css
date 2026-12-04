@@ -51,6 +51,24 @@
 .esp-links { display: flex; flex-wrap: wrap; gap: 4px 6px; }
 .esp-sources > summary { cursor: pointer; }
 .esp-petbtns { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+/* 📚 catalogue (catégories), 📦 pack « photos et aires de répartition », 🌱 plantes de la famille */
+.esp-cats, .esp-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.esp-cat { border: 2px solid var(--ink); border-radius: 0; background: var(--white); color: var(--ink); padding: 3px 8px; font: inherit; font-size: 13px; cursor: pointer; min-width: 0; overflow-wrap: anywhere; }
+.esp-cat:hover, .esp-cat:focus-visible { box-shadow: var(--shadow-small); }
+.esp-cat.is-on { background: var(--blue-soft); box-shadow: var(--shadow-small); font-weight: 700; }
+.esp-tabs .esp-cat { font-size: 14px; }
+.esp-packbar { margin: 8px 0 0; padding: 6px 8px; border: 1px dashed var(--ink); font-size: 13px; overflow-wrap: anywhere; }
+.esp-packbar:empty { display: none; }
+.esp-packbar.is-on { border-style: solid; background: var(--blue-soft); }
+.esp-packhint { margin: 8px 0; }
+.esp-fig.is-pack img { border-color: var(--blue, #055dff); }
+.esp-family li { flex-wrap: wrap; }
+.esp-plantwhere { flex: 1 1 200px; min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
+.esp-person-plants { display: flex; flex-wrap: wrap; gap: 6px; }
+.esp-mini { border: 2px solid var(--ink); border-radius: 0; background: var(--white); color: var(--ink); padding: 4px 8px; font: inherit; text-align: left; cursor: pointer; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.esp-mini:hover, .esp-mini:focus-visible { background: var(--blue-soft); box-shadow: var(--shadow-small); }
+.esp-linkform { min-width: 0; }
+.esp-linkform input, .esp-linkform textarea { max-width: 100%; }
 @media (max-width: 520px) {
     .esp-card { padding: 10px; box-shadow: 3px 3px 0 rgba(5, 93, 255, .28); }
     .esp-fig { flex-basis: 160px; } .esp-fig img, .esp-noimg { width: 160px; height: 120px; }
