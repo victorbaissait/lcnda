@@ -349,7 +349,7 @@
         if (pick) return safeK(`d.${pick.name.slice(5)}.${pick.value}`);
         if (el.id && !/\d{5,}/.test(el.id)) return safeK(`id.${el.id}`);
         const href = el.getAttribute('href'); if (href && href.length <= 60 && !/^javascript:/i.test(href)) return safeK(`href.${href}`);
-        const txt = [...el.querySelectorAll(HEAD)].map(h => slug(h.textContent)).find(Boolean) || slug(el.getAttribute('aria-label') || ''); if (!txt) return ''; // (le premier titre qui a des lettres)
+        const txt = [...el.querySelectorAll(HEAD)].map(h => slug(h.textContent)).find(Boolean) || slug(el.getAttribute('aria-label') || ''); if (!txt) { const bk = el.dataset && el.dataset.blocKey; return bk && /^[a-z][a-z0-9_]*$/.test(bk) && !/_\d+$/.test(bk) && bk.length <= 40 ? safeK(`b.${bk}`) : ''; } // (un bloc 🧱 sans titre, ex. un avis : sa clé de bloc, tirée de sa classe) // (le premier titre qui a des lettres)
         const cls = [...el.classList].find(c => /^[A-Za-z0-9_-]+$/.test(c) && !/^(is-|has-|cadre|lc-|span-)/.test(c));
         return safeK(`h.${cls ? `c_${cls}` : `t_${el.tagName.toLowerCase()}`}.${txt}`);
     }
@@ -357,6 +357,7 @@
     function locate(w, fk) {
         const [p, a] = fk.split('.'); let sel = '';
         if (p === 'd' && /^[a-z0-9_-]+$/.test(a || '')) sel = `[data-${a}]`;
+        else if (p === 'b' && /^[a-z][a-z0-9_]*$/.test(a || '')) sel = `[data-bloc-key="${a}"]`;
         else if (p === 'id') sel = '[id]'; else if (p === 'href') sel = '[href]';
         else if (p === 'h' && /^c_[A-Za-z0-9_-]+$/.test(a || '')) sel = `.${CSS.escape(a.slice(2))}`; else if (p === 'h' && /^t_[a-z0-9]+$/.test(a || '')) sel = a.slice(2);
         if (!sel) return [];
