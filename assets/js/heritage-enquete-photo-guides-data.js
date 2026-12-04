@@ -110,7 +110,30 @@
             {k: 'toits', icon: '🏘', n: 'Toits et murs (la région)', main: 'Toit', q: 'Q83180', cc: 'Roofs', items: [
                 {n: 'Toit d’ardoise', w: 'Ardoise'}, {n: 'Tuiles canal (rondes)', w: 'Tuile canal'}, {n: 'Tuiles plates', w: 'Tuile'},
                 {n: 'Lauzes (pierres plates)', w: 'Lauze (pierre)'}, {n: 'Toit de chaume', w: 'Toit de chaume'}, {n: 'Maison à colombages', w: 'Pan de bois'},
-                {n: 'Murs de brique', w: 'Brique (matériau)'}, {n: 'Murs de pierre', w: 'Maçonnerie'}]}]},
+                {n: 'Murs de brique', w: 'Brique (matériau)'}, {n: 'Murs de pierre', w: 'Maçonnerie'}]},
+            // 🏡 les sortes de maisons traditionnelles (les pages : le lien Wikipédia de chaque élément de Wikidata, relu en décembre 2026) ;
+            //   la galerie « houses » (scripts/telech-v/build_galeries.py) montre leurs images et « 📍 Où on la trouve »
+            {k: 'maisons', icon: '🏡', n: 'Les maisons', main: 'Architecture vernaculaire', q: 'Q930314', cc: 'Vernacular architecture', items: [
+                {n: 'Mas (Provence, Languedoc)', t: 'Grande ferme basse en pierre, toit de tuiles canal.', w: 'Mas (construction)'},
+                {n: 'Bastide (Provence)', t: 'Grande maison de campagne carrée, souvent avec des platanes.', w: 'Bastide (construction)'},
+                {n: 'Mazet', t: 'Petite maison des champs, dans le Gard et l’Hérault.', w: 'Mazet'},
+                {n: 'Borie (cabane de pierre sèche)', t: 'Cabane ronde en pierres posées sans mortier.', w: 'Borie'},
+                {n: 'Longère (Bretagne, Normandie, Anjou)', t: 'Maison basse tout en longueur.', w: 'Longère'},
+                {n: 'Chaumière (toit de chaume)', w: 'Chaumière'},
+                {n: 'Maison à colombages (pan de bois)', t: 'Bois apparent sur les murs : Alsace, Normandie, Champagne…', w: 'Maison à colombages'},
+                {n: 'Maison basque', t: 'Grande façade blanche, bois peint en rouge ou en vert.', w: 'Maison basque'},
+                {n: 'Chalet (montagne)', w: 'Chalet'},
+                {n: 'Ferme comtoise', t: 'Grand toit qui descend bas, cheminée « tuyé ».', w: 'Ferme comtoise'},
+                {n: 'Corps de ferme', w: 'Ferme (construction)'},
+                {n: 'Buron (Auvergne)', t: 'Petite maison d’estive où l’on faisait le fromage.', w: 'Buron'},
+                {n: 'Maison rouge de Scandinavie (rouge de Falun)', t: 'Bois peint en rouge sombre, angles blancs.', w: 'Rouge de Falun'},
+                {n: 'Rorbu (Norvège)', t: 'Cabane de pêcheur sur pilotis.', w: 'Rorbu'},
+                {n: 'Maison de la Forêt-Noire', t: 'Très grand toit en croupe qui couvre tout.', w: 'Maison de la Forêt-Noire'},
+                {n: 'Isba (Russie)', t: 'Maison en rondins de bois.', w: 'Isba'},
+                {n: 'Trullo (Pouilles)', t: 'Petite maison ronde au toit conique en pierre.', w: 'Trullo'},
+                {n: 'Hórreo (Galice, Asturies)', t: 'Grenier sur piliers, près de la maison.', w: 'Hórreo'},
+                {n: 'Cabane en rondins', w: 'Cabane en rondins'},
+                {n: 'Maison longue', w: 'Maison longue'}]}]},
 
         gens: {groups: [
             {k: 'occasion', icon: '🎉', n: 'L’occasion', main: 'Photographie', q: 'Q11633', cc: 'Photography', items: [

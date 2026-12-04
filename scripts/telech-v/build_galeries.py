@@ -101,8 +101,10 @@ class TwoStep:
     """une requête lourde en deux temps : d'abord le cœur (élément, image, dates — sans noms ni pays : rapide), puis, par paquets de
     ENRICH_CHUNK éléments (VALUES), les noms, descriptions et codes pays (le service des noms sur des milliers d'éléments et les
     chemins vers le pays faisaient passer la requête entière près des 60 s du service)"""
-    def __init__(self, core, enrich, ccmap=None, drop_iso=False, chunk=0, keep=None, pre=None):
+    def __init__(self, core, enrich, ccmap=None, drop_iso=False, chunk=0, keep=None, pre=None, plus=None):
         self.core, self.enrich = core, enrich   # enrich : avec « {values} » (les wd:Q… du paquet) ; ou une liste : les noms, puis des compléments
+        #   (un complément ('multi', requête) : TOUTES ses réponses sont gardées pour l'élément, dans « _multi » — matériaux, régions, points)
+        self.plus = plus          # plus(réponses « multi », réponse) → {…} : la colonne « plus » de la ligne (maisons : sorte, zones, matériaux, points)
         self.keep = keep          # keep(réponse) → garder ? (le tri fait ici plutôt que dans le cœur : FILTER sur des dates = 504)
         self.pre = pre            # pre(réponse du cœur) → garder ? (avant les noms : moins de paquets à demander)
         self.chunk = chunk or ENRICH_CHUNK      # éléments par paquet
@@ -277,6 +279,149 @@ def q_models(cls, dated=False, maker_after=True, limit=40000, cc='wdt:P176/wdt:P
     return TwoStep(core, enrich, chunk=chunk, keep=veh_keep(dated, maker_after), pre=pre)
 
 
+# 🏡 Maisons et habitations traditionnelles (famille « houses ») : il n'y en avait pas (buildings = lavoirs, halles, kiosques, phares,
+#   moulins, gares). Deux sortes de lignes :
+#   « sorte » : les SORTES de maisons — sous-classes (P279*) de maison (Q3947), de corps de ferme (Q489357) et de quelques types
+#     d'habitat traditionnel qui ne sont pas rangés sous « maison » dans Wikidata (borie, isba, rorbu, hórreo, trullo, cortijo, bastide,
+#     buron, mazet, ferme comtoise, cabane en rondins, tulou, maison à étage de Lusace…), plus celles dites « architecture vernaculaire »
+#     (P149 Q930314) qui sont des habitations ; mesuré en décembre 2026 : ≈ 410 sortes avec une image ;
+#   « exemple » : des maisons elles-mêmes (instances, P31) de ces sortes traditionnelles, avec une image ET des coordonnées (P625) :
+#     une requête par sorte (EXAMPLE_ROOTS), au plus EXAMPLE_MAX chacune (sinon les maisons à colombages et les corps de ferme prendraient
+#     toute la place).
+#   La colonne « plus » (12ᵉ, facultative) : {k, kl : la sorte d'un exemple (QID, nom) ; z : les régions et pays où on la trouve
+#     [[QID, nom, propriété, code, lat, lon]] — propriété P2341 (endémique de), P276 (lieu), P131 (division), P17 (pays), P495 (pays
+#     d'origine) ; code « dep:25 » (département, P2586), « reg:93 » (région, P2585), « nuts:FR431 » (P605), « cc:fr » (P297) ou « » ;
+#     lat/lon : les coordonnées de la zone (P625) quand elle n'a pas de code ; mat : matériaux [[QID, nom]] (P186 : pierre, bois, brique,
+#     torchis, pisé…) ; ep : époques [[QID, nom]] (P2348) ; pts : où sont les maisons de cette sorte décrites dans Wikidata (P625), en
+#     cases d'un demi-degré [[lat, lon, nombre]] (les 300 cases les plus remplies) ; np : le nombre de maisons localisées ; pt : [lat, lon]
+#     d'un exemple}. L'app (heritage-enquete-photo-maisons.js) en tire la carte « 📍 Où on la trouve » et les critères de « 👁 Ce que je vois ».
+#   Mesuré (décembre 2026) : les points en cases (≈ 1 à 50 s par paquet de 100 sortes, « maison » elle-même exclue : des dizaines de
+#   milliers de maisons sans intérêt pour la carte) ; les régions et les matériaux sont rares sur les sortes (Wikidata les décrit peu :
+#   rien n'est inventé, un critère vide n'est pas montré). Pas de « maison alsacienne » ni de « maison rouge de Falun » dans Wikidata
+#   (seulement la couleur, Q498423) : elles viennent avec les maisons à colombages et les sortes de Suède quand Wikidata les a.
+HOUSE_ROOTS = ['Q3947', 'Q489357']
+HOUSE_TYPES = ['Q280209', 'Q2887690', 'Q3303123', 'Q893590', 'Q3259190', 'Q13360578', 'Q12020836', 'Q2735929', 'Q136689', 'Q3068858',
+               'Q575858', 'Q2254483', 'Q1249686', 'Q323069', 'Q12161100', 'Q265764', 'Q2928590', 'Q585956', 'Q695207', 'Q11910414',
+               'Q15094777', 'Q1362233', 'Q504106', 'Q16837108']
+HOUSE_KINDS = 'wd:Q699405 wd:Q11755880 wd:Q3947 wd:Q131596'   # logement, bâtiment d'habitation, maison, ferme : « est une habitation »
+EXAMPLE_ROOTS = ['Q280209', 'Q2887690', 'Q3303123', 'Q893590', 'Q3259190', 'Q13360578', 'Q12020836', 'Q2735929', 'Q136689', 'Q3068858',
+                 'Q489357', 'Q575858', 'Q2254483', 'Q1249686', 'Q323069', 'Q12161100', 'Q265764', 'Q2928590', 'Q585956', 'Q695207', 'Q1362233']
+EXAMPLE_MAX = 150
+ZONE_PROPS = ('P2341', 'P131', 'P276', 'P495', 'P17')   # dans cet ordre de préférence pour le « lieu » montré
+PTS_MAX = 300
+
+
+def zone_code(b):
+    """le code d'une zone pour les fonds de carte de l'app : département > région de France > NUTS > pays"""
+    if val(b, 'dep'):
+        return 'dep:' + val(b, 'dep')
+    if val(b, 'reg'):
+        return 'reg:' + val(b, 'reg')
+    if val(b, 'nuts') and len(val(b, 'nuts')) > 2:
+        return 'nuts:' + val(b, 'nuts')
+    if val(b, 'iso'):
+        return 'cc:' + val(b, 'iso').lower()[:2]
+    return ''
+
+
+def _named(v):
+    return v and not re.match(r'^Q\d+$', v)
+
+
+def house_plus(multi, b):
+    """la colonne « plus » d'une ligne de maison (voir plus haut), à partir des réponses « multi » ; remplit aussi le lieu et le pays
+    montrés quand la requête n'en donnait pas (la première zone, dans l'ordre ZONE_PROPS)"""
+    z, mat, ep, cells, np_, ks = {}, {}, {}, {}, 0, {}
+    for m in multi:
+        if 'z' in m:
+            q, pr = wm.qid(val(m, 'z')), val(m, 'p').rsplit('/', 1)[-1]
+            old = z.get(q)
+            code = zone_code(m)
+            if old is None or (not old[3] and code) or (code.startswith('dep') and not old[3].startswith('dep')):
+                lat, lon = wm.point(val(m, 'zc'))
+                z[q] = [q, val(m, 'zLabel')[:80], pr if old is None else old[2], code, lat, lon]
+        if 'm' in m and _named(val(m, 'mLabel')):
+            mat[wm.qid(val(m, 'm'))] = [wm.qid(val(m, 'm')), val(m, 'mLabel')[:60]]
+        if 'e' in m and _named(val(m, 'eLabel')):
+            ep[wm.qid(val(m, 'e'))] = [wm.qid(val(m, 'e')), val(m, 'eLabel')[:60]]
+        if 'la' in m and 'lo' in m:
+            try:
+                k = (round(float(val(m, 'la')), 1), round(float(val(m, 'lo')), 1))
+                n = int(float(val(m, 'n') or 1))
+            except ValueError:
+                continue
+            cells[k] = cells.get(k, 0) + n
+            np_ += n
+        if 'k' in m and _named(val(m, 'kLabel')):
+            ks[wm.qid(val(m, 'k'))] = val(m, 'kLabel')[:80]
+    zs = sorted((v for v in z.values() if _named(v[1])), key=lambda v: (ZONE_PROPS.index(v[2]) if v[2] in ZONE_PROPS else 9, v[1]))
+    out = {}
+    if zs:
+        out['z'] = zs[:40]
+    if mat:
+        out['mat'] = list(mat.values())[:12]
+    if ep:
+        out['ep'] = list(ep.values())[:6]
+    if cells:
+        out['pts'] = [[la, lo, n] for (la, lo), n in sorted(cells.items(), key=lambda kv: -kv[1])[:PTS_MAX]]
+        out['np'] = np_
+    k = wm.qid(val(b, 'k'))
+    if re.match(r'^Q\d+$', k):   # un exemple : sa sorte (celle du cœur), son point
+        out['k'] = k
+        if ks.get(k):
+            out['kl'] = ks[k]
+        lat, lon = wm.point(val(b, 'c'))
+        if lat is not None:
+            out['pt'] = [round(lat, 4), round(lon, 4)]
+    if not val(b, 'placeLabel') and zs:
+        b['placeLabel'] = {'type': 'literal', 'value': zs[0][1]}
+    if not val(b, 'cc'):
+        cc = next((v[3][3:] for v in zs if v[3].startswith('cc:')), '')
+        if cc:
+            b['cc'] = {'type': 'literal', 'value': cc}
+    return out
+
+
+Q_ZONES = ('SELECT ?x ?p ?z ?zLabel ?iso ?reg ?dep ?nuts ?zc WHERE { VALUES ?x { {values} } VALUES ?p { ' + ' '.join('wdt:' + p for p in ZONE_PROPS) + ' } ?x ?p ?z . '
+           'OPTIONAL { ?z wdt:P297 ?iso } OPTIONAL { ?z wdt:P2585 ?reg } OPTIONAL { ?z wdt:P2586 ?dep } OPTIONAL { ?z wdt:P605 ?nuts } OPTIONAL { ?z wdt:P625 ?zc } ' + LABELS + ' }')
+Q_MATS = 'SELECT ?x ?m ?mLabel WHERE { VALUES ?x { {values} } ?x wdt:P186 ?m . ' + LABELS + ' }'
+Q_ERAS = 'SELECT ?x ?e ?eLabel WHERE { VALUES ?x { {values} } ?x wdt:P2348 ?e . ' + LABELS + ' }'
+# où sont les maisons de chaque sorte : en cases d'un demi-degré (sinon des dizaines de milliers de points) ; « maison » elle-même exclue
+Q_CELLS = ('SELECT ?x ?la ?lo (COUNT(?i) AS ?n) WHERE { VALUES ?x { {values} } FILTER(?x != wd:Q3947) ?i wdt:P31 ?x ; wdt:P625 ?c . '
+           'BIND(ROUND(geof:latitude(?c) * 2) / 2 AS ?la) BIND(ROUND(geof:longitude(?c) * 2) / 2 AS ?lo) } GROUP BY ?x ?la ?lo')
+
+
+def q_house_sorts(vernacular=False):
+    """les sortes de maisons (voir plus haut) : le cœur (élément, image), puis les noms, les dates, les zones, les matériaux, les époques
+    et les points, par paquets de 100 (les points : jusqu'à 50 s pour un paquet de 200 en décembre 2026)"""
+    if vernacular:   # « architecture vernaculaire » (P149) : seulement les habitations (pas les croix de chemin)
+        core = ('SELECT ?x ?img WHERE { ?x wdt:P149 wd:Q930314 ; wdt:P279 [] ; wdt:P18 ?img . '
+                'FILTER EXISTS { VALUES ?h { ' + HOUSE_KINDS + ' } ?x wdt:P279+ ?h } } LIMIT 500')
+    else:
+        core = ('SELECT ?x ?img WHERE { hint:Query hint:optimizer "None" . VALUES ?root { ' + ' '.join('wd:' + q for q in HOUSE_ROOTS + HOUSE_TYPES)
+                + ' } ?x wdt:P279* ?root . ?x wdt:P18 ?img . } LIMIT 3000')
+    enrich = ['SELECT ?x ?xLabel ?xDescription WHERE { VALUES ?x { {values} } ' + LABELS + ' }',
+              'SELECT ?x ?from ?to WHERE { VALUES ?x { {values} } OPTIONAL { ?x wdt:P571|wdt:P580|wdt:P1319 ?from } OPTIONAL { ?x wdt:P576|wdt:P582|wdt:P1326 ?to } }',
+              ('multi', Q_ZONES), ('multi', Q_MATS), ('multi', Q_ERAS), ('multi', Q_CELLS)]
+    return TwoStep(core, enrich, chunk=100, plus=house_plus)
+
+
+def q_house_examples(root, limit=EXAMPLE_MAX):
+    """des maisons elles-mêmes (instances d'une sorte de root, avec image et coordonnées) : leur sorte, leur commune ou région (P131),
+    leur département / région / NUTS (en remontant P131), leur pays, leurs matériaux, leurs dates"""
+    core = (f'SELECT ?x ?img ?k WHERE {{ hint:Query hint:optimizer "None" . ?k wdt:P279* wd:{root} . ?x wdt:P31 ?k ; wdt:P18 ?img ; wdt:P625 [] . }} LIMIT {limit}')
+    enrich = ['SELECT ?x ?xLabel ?xDescription WHERE { VALUES ?x { {values} } ' + LABELS + ' }',
+              'SELECT ?x ?place ?placeLabel ?cc ?from ?to ?c WHERE { VALUES ?x { {values} } OPTIONAL { ?x wdt:P131 ?place } OPTIONAL { ?x wdt:P17/wdt:P297 ?cc } '
+              'OPTIONAL { ?x wdt:P571 ?from } OPTIONAL { ?x wdt:P576 ?to } OPTIONAL { ?x wdt:P625 ?c } ' + LABELS + ' }',
+              # la division et celles qui la contiennent (P131, sur quatre niveaux au plus) : département, région, NUTS — les zones de l'exemple
+              ('multi', 'SELECT ?x ?p ?z ?zLabel ?iso ?reg ?dep ?nuts WHERE { VALUES ?x { {values} } BIND(wdt:P131 AS ?p) ?x wdt:P131/wdt:P131?/wdt:P131?/wdt:P131? ?z . '
+                        'OPTIONAL { ?z wdt:P297 ?iso } OPTIONAL { ?z wdt:P2585 ?reg } OPTIONAL { ?z wdt:P2586 ?dep } OPTIONAL { ?z wdt:P605 ?nuts } '
+                        'FILTER(BOUND(?reg) || BOUND(?dep) || BOUND(?nuts)) ' + LABELS + ' }'),
+              ('multi', Q_MATS),
+              ('multi', f'SELECT ?x ?k ?kLabel WHERE {{ VALUES ?x {{ {{values}} }} ?x wdt:P31 ?k . ?k wdt:P279* wd:{root} . {LABELS} }}')]
+    return TwoStep(core, enrich, chunk=150, plus=house_plus)
+
+
 FAMILIES = {
     'flags': {'title': 'Drapeaux (régions, villes, d’autrefois)', 'parts': [
         ('historique', Q_FLAGS_DATED), ('historique', Q_FLAGS_STATES), ('autre', Q_FLAGS_ITEMS), ('region', Q_FLAGS_REGIONS), ('ville', Q_FLAGS_CITIES)]},
@@ -307,7 +452,8 @@ FAMILIES = {
     'vehicles_other': {'title': 'Véhicules d’autrefois : locomotives, avions et bateaux', 'parts': [
         ('train', q_models('Q19832486', dated=True, maker_after=False)),
         ('avion', q_models('Q15056995', dated=True, maker_after=False)),
-        ('bateau', q_models('Q559026', dated=True, maker_after=False, cc='wdt:P17/wdt:P297')),
+        # le pays d'une classe de navires : celui de la marine (P17), sinon celui du chantier (P176) — avant : P17 seul, 54 sur 3 549 avaient un pays
+        ('bateau', q_models('Q559026', dated=True, maker_after=False, cc='(wdt:P17|wdt:P176/wdt:P17)/wdt:P297')),
         ('bateau', q_simple(f'hint:Query hint:optimizer "None" . VALUES ?root {{ wd:Q35872 wd:Q11446 }} ?x wdt:P279* ?root . ?x wdt:P18 ?img . '
                             f'FILTER NOT EXISTS {{ ?x wdt:P31 wd:Q559026 }} OPTIONAL {{ ?x {VEH_FROM} ?d0 }} FILTER(!BOUND(?d0) || YEAR(?d0) <= {VEH_YEAR})', 3000))]},
     # 👒 + les coiffes et chapeaux eux-mêmes (instances : « coiffe de Plougastel », un bicorne de musée : 715 avec image en décembre 2026)
@@ -324,19 +470,20 @@ FAMILIES = {
         ('grade', q_instances(['Q56019'], img='wdt:P8766|wdt:P18', limit=3000, place='wdt:P17', date_from='wdt:P571|wdt:P580', date_to='wdt:P576|wdt:P582')),
         ('casque', q_classes(['Q153389', 'Q173603'], limit=400)),
         ('casque', q_inst_tree(['Q153389', 'Q173603'], limit=800))]},
+    # ⛪ 🏛 le lieu montré : la commune (P131) — avant : le pays (P17), « France » sur toutes les lignes ; le pays reste dans « pays »
     'churches': {'title': 'Églises, clochers et calvaires', 'parts': [
         ('type', q_simple('VALUES ?x { wd:Q371752 wd:Q2309609 wd:Q200334 wd:Q16970 wd:Q3664270 } ?x wdt:P18 ?img .', 20)),
-        ('eglise', q_instances(['Q16970'], '?x wdt:P17 wd:Q142 ; wikibase:sitelinks ?sl . FILTER(?sl >= 3)', limit=3000)),
+        ('eglise', q_instances(['Q16970'], '?x wdt:P17 wd:Q142 ; wikibase:sitelinks ?sl . FILTER(?sl >= 3)', limit=3000, place='wdt:P131')),
         ('clocher', q_classes(['Q200334', 'Q3664270'], limit=300)),
-        ('calvaire', q_instances(['Q371752', 'Q2309609'], '?x wdt:P17 wd:Q142 .', limit=800))]},
+        ('calvaire', q_instances(['Q371752', 'Q2309609'], '?x wdt:P17 wd:Q142 .', limit=800, place='wdt:P131'))]},
     'buildings': {'title': 'Bâtiments de nos villages', 'parts': [
         ('type', q_simple('VALUES ?x { wd:Q1690211 wd:Q2080521 wd:Q3126170 wd:Q39715 wd:Q38720 wd:Q185187 wd:Q55488 } ?x wdt:P18 ?img .', 20)),
-        ('lavoir', q_instances(['Q1690211'], '?x wdt:P17 wd:Q142 .', limit=800)),
-        ('halle', q_instances(['Q2080521'], '?x wdt:P17 wd:Q142 .', limit=800)),
-        ('kiosque', q_instances(['Q3126170'], '?x wdt:P17 wd:Q142 .', limit=500)),
-        ('phare', q_instances(['Q39715'], '?x wdt:P17 wd:Q142 .', limit=500)),
-        ('moulin', q_instances(['Q38720', 'Q185187'], '?x wdt:P17 wd:Q142 .', limit=1500)),
-        ('gare', q_instances(['Q55488'], '?x wdt:P17 wd:Q142 ; wdt:P571 ?d0 . FILTER(YEAR(?d0) < 1950)', limit=1500))]},
+        ('lavoir', q_instances(['Q1690211'], '?x wdt:P17 wd:Q142 .', limit=800, place='wdt:P131')),
+        ('halle', q_instances(['Q2080521'], '?x wdt:P17 wd:Q142 .', limit=800, place='wdt:P131')),
+        ('kiosque', q_instances(['Q3126170'], '?x wdt:P17 wd:Q142 .', limit=500, place='wdt:P131')),
+        ('phare', q_instances(['Q39715'], '?x wdt:P17 wd:Q142 .', limit=500, place='wdt:P131')),
+        ('moulin', q_instances(['Q38720', 'Q185187'], '?x wdt:P17 wd:Q142 .', limit=1500, place='wdt:P131')),
+        ('gare', q_instances(['Q55488'], '?x wdt:P17 wd:Q142 ; wdt:P571 ?d0 . FILTER(YEAR(?d0) < 1950)', limit=1500, place='wdt:P131'))]},
     'tools': {'title': 'Outils et machines agricoles', 'parts': [
         # tous les outils à deux niveaux (2 459 avec une image en décembre 2026 : la limite de 2 000 lignes en coupait)
         ('outil', q_classes(['Q39546'], depth='wdt:P279/wdt:P279?', limit=4000, in_order=False)),
@@ -363,6 +510,9 @@ FAMILIES = {
         ('plaque', q_simple('{ ?x wdt:P31/wdt:P279* wd:Q3391697 } UNION { ?x wdt:P279+ wd:Q3391697 } ?x wdt:P18 ?img .', 800))]},
     'stamps': {'title': 'Timbres-poste', 'parts': [
         ('timbre', q_simple('{ ?x wdt:P31/wdt:P279* wd:Q37930 } UNION { ?x wdt:P279+ wd:Q37930 } ?x wdt:P18 ?img .', 1500, date_from='wdt:P571|wdt:P577', place='wdt:P17|wdt:P495', cc='(wdt:P17|wdt:P495)/wdt:P297'))]},
+    # 🏡 maisons et habitations traditionnelles : les sortes, puis des exemples localisés de chaque sorte traditionnelle (voir plus haut)
+    'houses': {'title': 'Maisons et habitations traditionnelles', 'parts': [
+        ('sorte', q_house_sorts()), ('sorte', q_house_sorts(vernacular=True))] + [('exemple', q_house_examples(r)) for r in EXAMPLE_ROOTS]},
     'arms': {'title': 'Blasons des communes, départements et provinces', 'parts': [
         ('region', q_simple('VALUES ?k { wd:Q36784 wd:Q6465 wd:Q3024240 } ?x wdt:P31 ?k ; wdt:P17|wdt:P30 ?c ; wdt:P94 ?img . FILTER(?c IN (wd:Q142, wd:Q46))', 3000, date_from='wdt:P571', date_to='wdt:P576')),
         # les communes : en deux temps (≈ 45 s en une seule requête avec les noms, trop près de la limite de 60 s)
@@ -608,13 +758,23 @@ def run_part(key, cat, q):
             continue
         # les compléments (constructeur, pays, fin…) : chacun sa petite requête ; un raté ne coûte que ce complément (rien d'inventé à la place)
         for extra in enrich[1:]:
+            multi = isinstance(extra, tuple)
             try:
-                part += wm.sparql(extra.replace('{values}', vals))
+                got = wm.sparql((extra[1] if multi else extra).replace('{values}', vals))
             except Exception as e:  # noqa
                 log(f'  {key}/{cat} : complément du paquet {i // n + 1} raté ({str(e)[-120:]}) — gardé sans lui')
+                continue
+            if not multi:
+                part += got
+                continue
+            for b in got:   # toutes les réponses gardées (plusieurs matériaux, régions, points pour un même élément)
+                if 'x' in b:
+                    more.setdefault(b['x']['value'], {}).setdefault('_multi', []).append(b)
         for b in part:
             m = more.setdefault(b['x']['value'], {})
             for k, v in b.items():
+                if k == '_multi':
+                    continue
                 # un seul code pays (le premier) quand il y en a plusieurs ; une division (P131) qui a un nom passe avant une sans nom (« Q… »)
                 if k not in m or (k == 'placeLabel' and re.match(r'^Q\d+$', m[k].get('value', '')) and not re.match(r'^Q\d+$', v.get('value', ''))):
                     m[k] = v
@@ -626,6 +786,9 @@ def run_part(key, cat, q):
     out = [{**more.get(b['x']['value'], {}), **b} for b in res if wm.qid(val(b, 'x')) not in lost]
     if q.drop_iso:
         out = [b for b in out if not val(b, 'iso')]
+    if q.plus:
+        for b in out:
+            b['plus'] = {'type': 'json', 'value': q.plus(b.get('_multi') or [], b)}
     if q.keep:
         n0 = len(out)
         out = [b for b in out if q.keep(b)]
@@ -690,8 +853,13 @@ def build(key, out_dir):
                 continue
             place = val(b, 'placeLabel')
             seen[k] = len(rows)
-            rows.append([qid, name[:120], (val(b, 'cat') if val(b, 'cat') in ('region', 'ville', 'autre') else 'ville') if cat == 'auto' else cat, fr, to, '' if re.match(r'^Q\d+$', place) else place[:80], val(b, 'cc').lower()[:2], img, val(b, 'xDescription')[:160],
+            # « auto » : la sorte vient de la requête — seulement pour les drapeaux (les automobiles s'appellent aussi « auto » : avant,
+            #   tv-vehicles_cars sortait en « ville », la galerie le corrige pour les packs déjà publiés)
+            auto = cat == 'auto' and (key == 'flags' or key.startswith('flags_'))
+            rows.append([qid, name[:120], (val(b, 'cat') if val(b, 'cat') in ('region', 'ville', 'autre') else 'ville') if auto else cat, fr, to, '' if re.match(r'^Q\d+$', place) else place[:80], val(b, 'cc').lower()[:2], img, val(b, 'xDescription')[:160],
                          iso, [per] if per else []])
+            if isinstance((b.get('plus') or {}).get('value'), dict):   # la colonne « plus » (maisons) : seulement quand la famille en a une
+                rows[-1].append(b['plus']['value'])
         log(f'  {key}/{cat} : {len(res)} réponses en {time.time() - t0:.0f} s, {len(rows) - n0} lignes nouvelles (en tout {len(rows)})')
     skipped['requete'] += LOST['requete']
     skipped['budget'] += LOST['budget']
@@ -714,6 +882,10 @@ def build(key, out_dir):
     skipped['budget'] += no_info if late else 0
     ok_extra = [f for f in extra if info.get(f) and lic_ok(info[f]['lic'])]
     log(f'  {key} : {len(ok_rows)}/{len(rows)} lignes de licence libre ({no_info} sans réponse de Commons)' + (f' ; versions : {len(ok_extra)}/{len(extra)}' if extra else ''))
+    if any(len(r) > 11 for r in rows):
+        for r in rows:
+            if len(r) == 11:
+                r.append({})
     imgs = {}
     notread = fetch_images(key, [r[7] for r in ok_rows] + ok_extra, info, imgs)
     keep = []
@@ -729,7 +901,7 @@ def build(key, out_dir):
         cats[r[2]] = cats.get(r[2], 0) + 1
     meta = {'source': 'Wikidata (données, CC0) ; Wikimedia Commons (images : licence et auteur pour chacune)', 'licence': 'Données CC0 1.0 (Wikidata) ; images domaine public, CC0, CC BY ou CC BY-SA (Wikimedia Commons, voir chaque image)',
             'url': LIC_WD, 'built': wm.today(), 'family': key, 'title': fam['title'],
-            'cols': ['q', 'nom', 'cat', 'de', 'a', 'lieu', 'pays', 'fichier', 'desc', 'iso', 'periodes'], 'rows': keep, 'imgs': imgs, 'cats': cats, 'skipped': skipped}
+            'cols': ['q', 'nom', 'cat', 'de', 'a', 'lieu', 'pays', 'fichier', 'desc', 'iso', 'periodes'] + (['plus'] if any(len(r) > 11 for r in keep) else []), 'rows': keep, 'imgs': imgs, 'cats': cats, 'skipped': skipped}
     if skipped['budget'] or skipped['requete'] or any(v == 'budget' for v in notread.values()):
         meta['partial'] = True   # pas tout : le temps manquait ou une requête a raté — la prochaine fabrication complète (cache)
     if IMAGES == 'mock':

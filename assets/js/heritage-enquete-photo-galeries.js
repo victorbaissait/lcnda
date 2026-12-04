@@ -32,7 +32,7 @@
  *   packsOf (tous les packs d'une galerie), FLAG_PACKS, VEHICLE_PACKS, morePacks() (tous les packs en plus), morePacksHtml (les offres des packs en plus),
  *   MODE_LABEL, ensureFilters, imgStyle, period, countryName, openVersions(clé | ligne, {api, mode, close}), commonsPage} — les mêmes images en 📋 Listes / 📊 Données : app-listes-galeries.js
  *   clueOf(famille, ligne, api) (l'indice d'une image : aussi pour 🔍 Chercher dans mes données) ; filter.pack : un seul pack (« tv-vehicles_cars ») ; filter.pick : l’id d’une image, montrée agrandie à l’ouverture.
- *   familles : flags, decorations, processes, vehicles, coiffes, uniforms, churches, buildings, tools, household, signs, stamps, arms ;
+ *   familles : flags, decorations, processes, vehicles, coiffes, uniforms, churches, buildings, tools, household, signs, stamps, arms, houses (🏡 maisons traditionnelles) ;
  *   filter : la clé d'un groupe d'étape (« voitures ») ou {cat: 'historique', q: 'France', country: 'fr'} ; open('drapeaux', …) marche aussi (ALIASES).
  * Essai : tests/test-galeries.js.
  */
@@ -81,13 +81,15 @@
         signs: F('🪧', 'Plaques émaillées', {plaque: 'Plaques émaillées'}, {kind: 'texte', guide: 'plaques'}),
         stamps: F('📮', 'Timbres-poste', {timbre: 'Timbres'}, {kind: 'date', clue: 'Timbre ressemblant : {n}'}),
         arms: F('🛡', 'Blasons', {region: 'Provinces et départements', commune: 'Communes'}, {kind: 'lieu', clue: 'Blason ressemblant : {n}'}),
+        // 🏡 les sortes de maisons traditionnelles et des maisons localisées (heritage-enquete-photo-maisons.js : « 📍 Où on la trouve »)
+        houses: F('🏡', 'Maisons et habitations traditionnelles', {sorte: 'Sortes de maisons', exemple: 'Exemples'}, {kind: 'lieu', clue: 'Maison ressemblante : {n}'}),
     };
     const KEYS = Object.keys(FAMILIES);
     /** d'autres noms qui mènent à une galerie (guides, étapes, français) */
     const ALIASES = {drapeaux: 'flags', drapeau: 'flags', decoration: 'decorations', insignes: 'decorations', medailles: 'decorations', vehicules: 'vehicles', vehicule: 'vehicles', transport: 'vehicles', voitures: 'vehicles',
         procedes: 'processes', tirages: 'processes', formats: 'processes', coiffe: 'coiffes', costumes: 'coiffes', uniformes: 'uniforms', militaire: 'uniforms', civils: 'uniforms', grades: 'uniforms',
         objets: 'household', interieur: 'household', maison: 'household', outils: 'tools', agricole: 'tools', batiments: 'buildings', eglises: 'churches', clochers: 'churches', religieux: 'churches',
-        plaques: 'signs', enseignes: 'signs', pub: 'signs', timbres: 'stamps', poste: 'stamps', blasons: 'arms', armoiries: 'arms', insignia: 'uniforms',
+        maisons: 'houses', habitations: 'houses', habitat: 'houses', fermes: 'houses', plaques: 'signs', enseignes: 'signs', pub: 'signs', timbres: 'stamps', poste: 'stamps', blasons: 'arms', armoiries: 'arms', insignia: 'uniforms',
         automobiles: 'vehicles', camions: 'vehicles', autobus: 'vehicles', tracteurs: 'vehicles', trains: 'vehicles', locomotives: 'vehicles', avions: 'vehicles', bateaux: 'vehicles'};
     const keyOf = k => (FAMILIES[k] ? k : ALIASES[k] || '');
     const packOf = k => `tv-${keyOf(k)}`;
@@ -210,12 +212,14 @@
                 const im0 = m?.imgs || {}; let n = 0, step = 0;
                 Object.assign(imgs, im0);
                 if (m && Array.isArray(m.rows)) {
-                    for (const [q, name, cat, from, to, place, cc, file, desc, iso, per] of m.rows) { // iso, per : packs fabriqués depuis l'ajout des versions (facultatifs)
+                    for (const [q, name, cat0, from, to, place, cc, file, desc, iso, per, plus] of m.rows) { // iso, per : packs fabriqués depuis l'ajout des versions (facultatifs) ; plus : 🏡 maisons (sorte, zones, matériaux, points)
                         if (++step % 4000 === 0) await yieldNow(); // des dizaines de milliers de lignes : la page respire entre deux paquets
                         const im = imgOk(im0[file]); if (!im) continue;
                         const k2 = `${q}|${file}`; if (seen.has(k2)) continue; seen.add(k2); // le même drapeau dans deux packs : une seule ligne
                         n++;
-                        rows.push({id: `${q}-${rows.length}`, q, name, cat, from: Number.isFinite(from) ? from : null, to: Number.isFinite(to) ? to : null, place: place || (cc ? countryName(cc) : ''), cc: cc || '', cont: ccCont[cc] || (cont ? T(CONT[cont] || cont) : ''),
+                        // 🚗 tv-vehicles_cars publié avec « ville » pour sorte (le fabricant prenait « auto » pour la sorte des drapeaux) : ce sont des automobiles
+                        const cat = id === 'tv-vehicles_cars' && cat0 === 'ville' ? 'auto' : cat0;
+                        rows.push({id: `${q}-${rows.length}`, q, name, cat, lieu: typeof place === 'string' ? place : '', plus: plus && typeof plus === 'object' && !Array.isArray(plus) ? plus : null, from: Number.isFinite(from) ? from : null, to: Number.isFinite(to) ? to : null, place: place || (cc ? countryName(cc) : ''), cc: cc || '', cont: ccCont[cc] || (cont ? T(CONT[cont] || cont) : ''),
                             src: im[0], lic: im[1] || '', author: im[2] || '', licurl: im[3] || '', page: commonsPage(file), file, desc: desc || '', pack: id,
                             iso: /^[a-z]{2}$/.test(String(iso || '')) ? iso : '', per: Array.isArray(per) ? per.filter(Array.isArray) : null});
                     }
@@ -292,6 +296,8 @@
     window.addEventListener('lcnda:installs-changed', () => { Object.keys(cache).forEach(k => delete cache[k]); document.querySelectorAll('[data-epg]').forEach(dg => dg._epgReload?.()); });
 
     const period = r => (r.from != null && r.to != null ? `${r.from}–${r.to}` : r.from != null ? `${r.from}–…` : r.to != null ? `…–${r.to}` : ''); // « 1830–1848 », toujours en usage : « 1991–… »
+    /** 🏡 le texte en plus d'une ligne (sorte d'un exemple, régions, matériaux) : trouvé par la recherche */
+    const plusText = r => { const p = r.plus; if (!p) return ''; return [p.kl, ...(p.z || []).map(z => z?.[1]), ...(p.mat || []).map(m => m?.[1]), ...(p.ep || []).map(m => m?.[1])].filter(Boolean).join(' '); };
     const imgStyle = mode => (mode === 'color' ? '' : `filter:url(#epg-${mode})`);
 
     /* ═════ l'écran ═════ */
@@ -333,7 +339,7 @@
             const q = norm(st.q).trim(), words = q ? q.split(/\s+/) : [];
             const out = data.rows.filter(r => (!st.cat || r.cat === st.cat) && (!st.pack || r.pack === st.pack)
                 && (!st.where || (st.where.startsWith('cc:') ? r.cc === st.where.slice(3) : r.cont === st.where.slice(5)))
-                && (!words.length || words.every(w => norm(`${r.name} ${r.place} ${r.desc} ${period(r)} ${countryName(r.cc)}`).includes(w))));
+                && (!words.length || words.every(w => norm(`${r.name} ${r.place} ${r.desc} ${period(r)} ${countryName(r.cc)} ${plusText(r)}`).includes(w))));
             return dg._epgVoir ? dg._epgVoir(out) : out; // 👁 Ce que je vois (heritage-enquete-photo-voir.js) : couleurs, détails, ressemblance
         };
         function drawPack() {
@@ -372,6 +378,7 @@
                     <p class="epg-attr"><small>${esc(T('Image : {a} · licence {l}', {a: r.author || T('auteur inconnu'), l: r.lic || '?'}))}</small><br>${link(r.page, r.id.startsWith('fi-') ? 'flag-icons' : 'Wikimedia Commons')}${r.q ? ' ' + link(`https://www.wikidata.org/wiki/${r.q}`, 'Wikidata') : ''}${r.licurl ? ' ' + link(r.licurl, T('la licence')) : ''}</p>
                     <div class="epg-act">${bigUrl(r) ? `<button type="button" class="button small secondary" data-epg-zoom title="${esc(T('Les images téléchargées sont de petites vignettes : celle-ci vient en grand de Wikimedia Commons (seul son nom de fichier est envoyé).'))}">🔍 ${esc(T('Voir en grand'))}</button>` : ''}${r.nv > 1 ? `<button type="button" class="button small secondary" data-epg-vers>🕘 ${esc(T('Toutes les versions ({n})', {n: r.nv}))}</button>` : ''}<button type="button" class="button small secondary" data-epg-cmp>⚖ ${esc(T('Comparer avec la photo'))}</button>${ro ? '' : `<button type="button" class="button small" data-epg-clue>＋ ${esc(T('Indice'))}</button>`}</div>
                     <div class="epg-cmp" data-epg-cmpbox hidden></div></div>`;
+            ext.enquetePhotoMaisons?.detail?.(k, box, r, data, {api, mode: st.mode}); // 🏡 « 📍 Où on la trouve »
         }
         const redrawAll = () => { drawPack(); drawFilters(); drawGrid(); drawDetail(); };
         ext.enquetePhotoVoir?.attach?.(dg, {fam: k, st, data: () => data, api: () => api, redraw: () => { st.n = FIRST; drawGrid(); }}); // 👁 Ce que je vois

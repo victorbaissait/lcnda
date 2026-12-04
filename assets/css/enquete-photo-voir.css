@@ -31,3 +31,35 @@
 .epv-cv { max-width: 100%; max-height: 62vh; height: auto; touch-action: none; cursor: crosshair; }
 .epv-sel { margin: 4px 0 0; font-size: 12.5px; }
 .epd-grid .epv { padding: 4px 8px; }
+/* 🧭 les critères (sorte, marque, pays, année…) d'après Wikidata */
+.epv-facets { gap: 8px; }
+.epv-fac { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.epv-fac > .pk-lab { font-weight: 700; font-size: 13px; }
+.epv-flist { display: flex; min-width: 0; }
+.epv-flist input { width: 100%; max-width: 360px; min-width: 0; }
+.epv-fhint { font-size: 11.5px; }
+.epv-yseg .segmented { flex-wrap: wrap; max-width: 100%; }
+.epv-yin { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.epv-yin input { width: 6.5em; min-width: 0; }
+.epv-fsrc { margin: 0; }
+.epv-fsrc a { font-size: 11.5px; }
+/* 🏡 « 📍 Où on la trouve » (heritage-enquete-photo-maisons.js) : bord noir net, coins carrés, ombre bleue décalée ; couleurs de l'app */
+.epm-where { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.epm-where h4 { margin: 0; font-size: 14px; }
+.epm-mapbox { border: var(--line, 2px solid #111); box-shadow: 4px 4px 0 var(--blue-bright, #055dff); border-radius: 0; background: var(--card-bg, #fff); max-width: 520px; min-width: 0; }
+.epm-map { display: block; width: 100%; height: auto; max-height: 320px; }
+.epm-sea { fill: var(--paper, #eef4fb); }
+.epm-land { fill: var(--card-bg, #fff); stroke: var(--muted, #888); stroke-width: .6; vector-effect: non-scaling-stroke; }
+.epm-hi { fill: var(--blue-bright, #055dff); fill-opacity: .45; stroke: var(--blue-bright, #055dff); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.epm-mark { fill: var(--blue-bright, #055dff); fill-opacity: .25; stroke: var(--blue-bright, #055dff); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.epm-hull { fill: #d0021b; fill-opacity: .08; stroke: #d0021b; stroke-width: 1.4; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
+.epm-pt { fill: #d0021b; stroke: var(--card-bg, #fff); stroke-width: .6; vector-effect: non-scaling-stroke; }
+.epm-pt.is-ex { fill: #7a0010; }
+.epm-approx { margin: 0; font-size: 12.5px; }
+.epm-zones { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.epm-zones li { overflow-wrap: anywhere; }
+.epm-zones li.is-off b { font-weight: 600; opacity: .8; }
+.epm-src { margin: 0; overflow-wrap: anywhere; }
+.epm-typ { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.epm-typ li { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; min-width: 0; }
+.epm-typ img { width: 48px; height: 36px; object-fit: cover; border: 1px solid var(--line-color, #d6d6d6); }

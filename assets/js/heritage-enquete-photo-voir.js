@@ -39,6 +39,7 @@
     const yieldNow = () => (G()?.yieldNow ? G().yieldNow() : new Promise(r => setTimeout(r, 0)));
     const curApi = () => { try { return ext.enquetePhoto?.current?.api?.() || null; } catch (_) { return null; } };
     const seg = (items, label, attrs = '') => (UI().segmented ? UI().segmented({items, label, attrs}) : `<span class="segmented" role="group" aria-label="${esc(label)}" ${attrs}>${items.map(i => `<button type="button"${i.on ? ' class="is-active"' : ''} ${i.attrs} aria-pressed="${i.on}">${i.html}</button>`).join('')}</span>`);
+    const link = (u, n) => (UI().extLink ? UI().extLink(u, n) : `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">↗ ${esc(n)}</a>`);
     const segPick = b => (UI().segPick ? UI().segPick(b) : b.closest('.segmented')?.querySelectorAll('button').forEach(x => { x.classList.toggle('is-active', x === b); x.setAttribute('aria-pressed', String(x === b)); }));
 
     /* ═════ 🎨 les couleurs : une par pixel (teinte, saturation, clarté) ═════ */
@@ -213,7 +214,7 @@
         coiffes: ['bandes', 'plumet', 'ruban', 'boutons', 'feuilles'],
         vehicles: ['roues', 'capote', 'bandes', 'etoiles'],
         churches: ['croix', 'couronne', 'etoiles'], buildings: ['croix', 'roues', 'etoiles'], tools: ['roues'], household: ['roues'],
-        signs: ['etoiles', 'croix', 'bandes', 'couronne', 'lion'], processes: [],
+        signs: ['etoiles', 'croix', 'bandes', 'couronne', 'lion'], processes: [], houses: [],
     };
     const detailsOf = fam => (FAM_DETAILS[fam] || DETAILS.map(d => d.k)).map(k => DETAILS.find(d => d.k === k)).filter(Boolean);
     const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -261,9 +262,92 @@
     const countCache = new WeakMap();
     const rowCounts = (fam, r, k) => { let c = countCache.get(r); if (!c) { c = {}; countCache.set(r, c); } if (!c[k]) c[k] = countsIn(`${r.name || ''} . ${r.desc || ''}`, k); return c[k]; };
 
+    /* ═════ 🧭 les critères de chaque galerie, d'après Wikidata (ce que ses lignes contiennent vraiment) ═════
+     * Relu dans les packs publiés (décembre 2026) :
+     *  - véhicules : cat (sorte), lieu = le constructeur (P176) pour les modèles — le pays pour les sortes (P17), pas une marque —, pays = celui
+     *    du constructeur, de / a (première date, fin) ; tv-vehicles_cars avait « ville » pour sorte (corrigé à la lecture : galeries.load) ;
+     *  - uniformes, grades, casques : lieu = pays ou armée (P17, P495 : « Empire russe », « Union soviétique »…) ; décorations : lieu = qui la
+     *    décerne (P1027, sinon P17) ; timbres : lieu = pays émetteur (P17, P495 : « royaume de Bavière ») ; coiffes : lieu = région, pays ou
+     *    musée (P276, P17, P495) ; drapeaux : lieu = la division (P131) ou le continent, pays = code ISO ; blasons : sorte, pays ;
+     *  - églises, bâtiments : lieu = « France » partout (P17) → le département vient de la description Wikidata (« calvaire situé dans le
+     *    Bas-Rhin », « commune française du département de la Côte-d'Or »), ou de plus.dep quand le pack l'a ;
+     *  - outils, maison, procédés : sorte et années seulement (le lieu y est rare et mélangé : pays, fabricants, musées) ;
+     *  - 🏡 maisons : plus = {k (sorte d'un exemple), z (régions, pays), mat (matériaux), ep (époques)} (build_galeries.py, house_plus).
+     * Un critère sans donnée (ou avec une seule valeur pour toutes les images) n'apparaît pas ; chaque choix montre son nombre (compté avec les
+     * autres critères déjà choisis) ; plusieurs choix d'un même critère : l'un OU l'autre ; deux critères : l'un ET l'autre. */
+    const WDP = p => `https://www.wikidata.org/wiki/Property:${p}`;
+    const DEPS = ('01:Ain;02:Aisne;03:Allier;04:Alpes-de-Haute-Provence;05:Hautes-Alpes;06:Alpes-Maritimes;07:Ardèche;08:Ardennes;09:Ariège;10:Aube;11:Aude;12:Aveyron;13:Bouches-du-Rhône;'
+        + '14:Calvados;15:Cantal;16:Charente;17:Charente-Maritime;18:Cher;19:Corrèze;2A:Corse-du-Sud;2B:Haute-Corse;21:Côte-d’Or;22:Côtes-d’Armor;23:Creuse;24:Dordogne;25:Doubs;26:Drôme;'
+        + '27:Eure;28:Eure-et-Loir;29:Finistère;30:Gard;31:Haute-Garonne;32:Gers;33:Gironde;34:Hérault;35:Ille-et-Vilaine;36:Indre;37:Indre-et-Loire;38:Isère;39:Jura;40:Landes;41:Loir-et-Cher;'
+        + '42:Loire;43:Haute-Loire;44:Loire-Atlantique;45:Loiret;46:Lot;47:Lot-et-Garonne;48:Lozère;49:Maine-et-Loire;50:Manche;51:Marne;52:Haute-Marne;53:Mayenne;54:Meurthe-et-Moselle;'
+        + '55:Meuse;56:Morbihan;57:Moselle;58:Nièvre;59:Nord;60:Oise;61:Orne;62:Pas-de-Calais;63:Puy-de-Dôme;64:Pyrénées-Atlantiques;65:Hautes-Pyrénées;66:Pyrénées-Orientales;67:Bas-Rhin;'
+        + '68:Haut-Rhin;69:Rhône;70:Haute-Saône;71:Saône-et-Loire;72:Sarthe;73:Savoie;74:Haute-Savoie;75:Paris;76:Seine-Maritime;77:Seine-et-Marne;78:Yvelines;79:Deux-Sèvres;80:Somme;81:Tarn;'
+        + '82:Tarn-et-Garonne;83:Var;84:Vaucluse;85:Vendée;86:Vienne;87:Haute-Vienne;88:Vosges;89:Yonne;90:Territoire de Belfort;91:Essonne;92:Hauts-de-Seine;93:Seine-Saint-Denis;'
+        + '94:Val-de-Marne;95:Val-d’Oise;971:Guadeloupe;972:Martinique;973:Guyane;974:La Réunion;976:Mayotte').split(';').map(x => { const [code, name] = x.split(':'); return {code, name}; });
+    const DEP_NAME = Object.fromEntries(DEPS.map(d => [d.code, d.name]));
+    // « dans le Bas-Rhin », « dans l'Ain », « du département de la Côte-d'Or », « en Corrèze » (les plus longs noms d'abord : Haute-Loire avant Loire)
+    const DEP_RE = (() => { const alt = DEPS.slice().sort((a, b) => b.name.length - a.name.length).map(d => fold(d.name).replace(/[-\s]+/g, '[- ]').replace(/'/g, "'"));
+        return new RegExp(`(?:\\bdans|\\bdepartement|\\ben)\\s+(?:(?:de|des|du)\\s+)?(?:(?:la|le|les)\\s+|l'|d')?(${alt.join('|')})(?![a-z])`); })();
+    const DEP_BY = Object.fromEntries(DEPS.map(d => [fold(d.name).replace(/[-\s]+/g, ' '), d.code]));
+    /** le département d'une ligne : plus.dep (pack récent), sinon la description de Wikidata ; '' */
+    const depOf = r => { const p = r.plus?.dep; if (p && DEP_NAME[p]) return p; const m = DEP_RE.exec(fold(r.desc || '')); return m ? DEP_BY[m[1].replace(/[-\s]+/g, ' ')] || '' : ''; };
+    const ccName = cc => (cc ? G()?.countryName?.(cc) || cc.toUpperCase() : '');
+    /* les valeurs d'une ligne pour un critère : [[clé, nom]] */
+    const VAL = {
+        // 🏡 la sorte d'une maison : elle-même (une sorte) ou celle de l'exemple (plus.k) ; ailleurs : la sorte de la galerie (« Motos », « Grades »…)
+        sorte: (fam, r) => (fam === 'houses' ? (r.cat === 'exemple' ? (r.plus?.k ? [[r.plus.k, r.plus.kl || '']] : []) : r.q ? [[r.q, r.name]] : [])
+            : r.cat ? [[r.cat, T(G()?.FAMILIES?.[fam]?.cats?.[r.cat] || r.cat)]] : []),
+        marque: (fam, r) => { const l = String(r.lieu || '').trim(); return l && fold(l) !== fold(ccName(r.cc)) ? [[fold(l), l]] : []; },
+        pays: (fam, r) => (/^[a-z]{2}$/.test(r.cc || '') ? [[r.cc, ccName(r.cc)]] : []),
+        lieu: (fam, r) => { const l = String(r.lieu || '').trim() || ccName(r.cc); return l ? [[fold(l), l]] : []; },
+        dep: (fam, r) => { const d = depOf(r); return d ? [[d, `${DEP_NAME[d]} (${d})`]] : []; },
+        zone: (fam, r) => (Array.isArray(r.plus?.z) ? r.plus.z.filter(z => Array.isArray(z) && z[1]).map(z => [z[3] || z[0], z[1]]) : []),
+        mat: (fam, r) => (Array.isArray(r.plus?.mat) ? r.plus.mat.filter(m => Array.isArray(m) && m[1]).map(m => [m[0], m[1]]) : []),
+    };
+    /* les critères de chaque famille : [clé, icône, nom, propriété Wikidata, liste à propositions ?] ; l'année (📅) s'ajoute quand des images sont datées */
+    const FAM_FACETS = {
+        vehicles: [['sorte', '🚗', 'Sorte de véhicule', 'P31'], ['marque', '🏭', 'Marque (constructeur)', 'P176', true], ['pays', '🌍', 'Pays du constructeur', 'P17'], ['an', '📅', 'Année', 'P571']],
+        uniforms: [['sorte', '🎩', 'Sorte (uniforme, grade, casque)', 'P31'], ['lieu', '🌍', 'Pays ou armée', 'P17'], ['an', '📅', 'Période', 'P571']],
+        decorations: [['sorte', '🎖', 'Sorte', 'P31'], ['lieu', '🌍', 'Pays qui la décerne', 'P1027'], ['an', '📅', 'Années', 'P571']],
+        flags: [['sorte', '🚩', 'Sorte', 'P31'], ['pays', '🌍', 'Pays', 'P17'], ['lieu', '📍', 'Région ou lieu', 'P131'], ['an', '📅', 'Années', 'P580']],
+        arms: [['sorte', '🛡', 'Sorte', 'P31'], ['lieu', '🌍', 'Région ou pays', 'P17'], ['dep', '📍', 'Département', 'P131'], ['an', '📅', 'Années', 'P571']],
+        coiffes: [['sorte', '👒', 'Sorte', 'P31'], ['lieu', '📍', 'Région ou lieu', 'P276']],
+        churches: [['sorte', '⛪', 'Sorte', 'P31'], ['dep', '📍', 'Département', 'P131'], ['lieu', '🏘', 'Lieu', 'P131'], ['an', '📅', 'Années', 'P571']],
+        buildings: [['sorte', '🏛', 'Sorte', 'P31'], ['dep', '📍', 'Département', 'P131'], ['lieu', '🏘', 'Lieu', 'P131'], ['an', '📅', 'Années', 'P571']],
+        tools: [['sorte', '🔨', 'Sorte', 'P31'], ['an', '📅', 'Années', 'P571']],
+        household: [['sorte', '🛋', 'Sorte', 'P31'], ['an', '📅', 'Années', 'P571']],
+        stamps: [['lieu', '🌍', 'Pays émetteur', 'P17'], ['an', '📅', 'Année', 'P577']],
+        signs: [['sorte', '🪧', 'Sorte', 'P31'], ['lieu', '📍', 'Lieu', 'P17'], ['an', '📅', 'Années', 'P571']],
+        processes: [['sorte', '🖼', 'Procédé', 'P31'], ['an', '📅', 'Années d’usage', 'P571']],
+        houses: [['sorte', '🏡', 'Sorte de maison', 'P279'], ['zone', '🌍', 'Région ou pays', 'P2341'], ['mat', '🧱', 'Matériau', 'P186'], ['an', '📅', 'Époque', 'P571'], ['pres', '🧬', 'Près de chez mes ancêtres', 'P625']],
+    };
+    const facetsOf = fam => (FAM_FACETS[fam] || [['sorte', '🗂', 'Sorte', 'P31'], ['an', '📅', 'Années', 'P571']]).map(([k, icon, l, p, list]) => ({k, icon, l, p, list: !!list}));
+    const valCache = new WeakMap();
+    const valsOf = (fam, r, k) => { let c = valCache.get(r); if (!c) { c = {}; valCache.set(r, c); } if (!c[k]) { try { c[k] = VAL[k]?.(fam, r) || []; } catch (_) { c[k] = []; } } return c[k]; };
+    /** 📅 l'année : « une année » (en service cette année-là : de ≤ an ≤ a, ou de seul ≤ an), « entre … et … » (la période touche
+     *  celle-là ; de connu), « sans date » (ni de ni a) */
+    function yearOk(st, r) {
+        const y = st.year; if (!y || !y.mode) return true;
+        const de = Number.isFinite(r.from) ? r.from : null, a = Number.isFinite(r.to) ? r.to : null;
+        if (y.mode === 'sans') return de == null && a == null;
+        if (y.mode === 'un') { if (!Number.isFinite(y.y)) return true; return de != null && de <= y.y && (a == null || y.y <= a); }
+        if (y.mode === 'entre') { const x1 = Number.isFinite(y.a) ? y.a : -1e9, x2 = Number.isFinite(y.b) ? y.b : 1e9; if (x1 === -1e9 && x2 === 1e9) return true; return de != null && de <= x2 && (a ?? 1e9) >= Math.min(x1, x2); }
+        return true;
+    }
+    const yearActive = st => !!st.year?.mode && (st.year.mode === 'sans' || (st.year.mode === 'un' ? Number.isFinite(st.year.y) : Number.isFinite(st.year.a) || Number.isFinite(st.year.b)));
+    const presOk = r => { const M = ext.enquetePhotoMaisons; const v = M?.nearRow?.(r); return v === true; };
+    /** une ligne passe-t-elle tous les critères (sauf « but ») ? */
+    function facetOk(h, r, but = '') {
+        for (const [k, set] of Object.entries(h.st.facets)) { if (k === but || !set.size) continue; if (!valsOf(h.fam, r, k).some(([v]) => set.has(v))) return false; }
+        if (but !== 'an' && !yearOk(h.st, r)) return false;
+        if (but !== 'pres' && h.st.pres && !presOk(r)) return false;
+        return true;
+    }
+    const facetsActive = h => Object.values(h.st.facets).some(s => s.size) || yearActive(h.st) || !!h.st.pres;
+
     /* ═════ le panneau ═════ */
     const COLOR_MIN = 7, TONE_MIN = 12; // une couleur choisie : au moins 7 % de l'image ; un ton : 12 %
-    const active = h => h.st.colors.size || h.st.tones.size || h.st.details.size || !!h.st.crop;
+    const active = h => h.st.colors.size || h.st.tones.size || h.st.details.size || !!h.st.crop || facetsActive(h);
     function panelHtml(h) {
         const dets = detailsOf(h.fam);
         return `<details class="ui-section epv" data-epv>
@@ -271,6 +355,7 @@
             <div class="ui-section-body epv-body">
                 <p class="ui-hint epv-intro">${esc(T('Choisis ce que tu vois sur ta photo : les images qui ne l’ont pas s’effacent. Tout se calcule sur cet ordinateur.'))}</p>
                 ${h.ownMode ? `<div class="epv-row">${seg((G()?.MODE_LABEL || [['color', 'Couleur'], ['bw', 'Noir et blanc'], ['ortho', 'Comme sur une photo ancienne']]).map(([m, l]) => ({on: m === h.mode(), attrs: `data-epv-mode="${m}"`, html: esc(T(l))})), T('Ma photo est'))}</div>` : ''}
+                <div class="epv-sec epv-facets" data-epv-facets></div>
                 <div class="epv-sec" data-epv-colors></div>
                 ${dets.length ? `<div class="epv-sec" data-epv-details><span class="pk-lab">🔍 ${esc(T('Détails'))}</span>
                     <div class="ep-chipset" role="group" aria-label="${esc(T('Détails'))}">${dets.map(d => `<button type="button" class="ep-tag epv-d" data-epv-detail="${d.k}" aria-pressed="false">${esc(T(d.l))} <small class="muted" data-epv-dn></small></button>`).join('')}</div>
@@ -315,12 +400,102 @@
         c.textContent = txt; clr.hidden = !on;
         n.hidden = !on; n.textContent = on ? T('{n} sur {total}', {n: nf(h.result), total: nf(tot)}) : '';
     }
+    /* ═════ 🧭 les critères à l'écran (repeints à chaque tri, seulement panneau ouvert ; la saisie en cours n'est jamais remplacée) ═════ */
+    const CHIPS_MAX = 12, LIST_MAX = 400;
+    let dlSeq = 0;
+    function facetHead(d) { return `<span class="pk-lab">${d.icon} ${esc(T(d.l))}</span>`; }
+    function paintFacets(h) {
+        const box = h.panel.querySelector('[data-epv-facets]'); if (!box || !h.base || !h.panel.open) return;
+        const defs = facetsOf(h.fam), base = h.base;
+        if (!box._built) {
+            box._built = true;
+            box.innerHTML = defs.map(d => `<div class="epv-fac" data-epv-fac="${d.k}" hidden></div>`).join('')
+                + `<p class="epv-fsrc"><small class="muted">${esc(T('Critères d’après Wikidata (constructeur, pays, dates…) : seulement ce que Wikidata dit de chaque image.'))}</small> <small data-epv-fsrc></small></p>`;
+        }
+        const props = new Set(); let shown = 0;
+        for (const d of defs) {
+            const el = box.querySelector(`[data-epv-fac="${d.k}"]`); if (!el) continue;
+            if (d.k === 'an') { const ok = paintYear(h, el, d, base); el.hidden = !ok; if (ok) { shown++; props.add(d.p); } continue; }
+            if (d.k === 'pres') { const ok = paintPres(h, el, d, base); el.hidden = !ok; if (ok) shown++; continue; }
+            const sel = h.st.facets[d.k] || new Set(), all = new Map(), cnt = new Map();
+            for (const r of base) for (const [v, l] of valsOf(h.fam, r, d.k)) { const o = all.get(v); if (!o) all.set(v, {l}); else if (!o.l && l) o.l = l; }
+            if (all.size < 2 && !sel.size) { el.hidden = true; el.innerHTML = ''; el.dataset.mode = ''; continue; } // vide ou une seule valeur : rien à choisir
+            for (const r of base) { if (!facetOk(h, r, d.k)) continue; for (const [v] of valsOf(h.fam, r, d.k)) cnt.set(v, (cnt.get(v) || 0) + 1); }
+            const items = [...all].map(([v, o]) => ({v, l: o.l || v, n: cnt.get(v) || 0})).sort((a, b) => b.n - a.n || a.l.localeCompare(b.l, 'fr'));
+            el.hidden = false; shown++; props.add(d.p);
+            const mode = d.list || items.length > CHIPS_MAX ? 'list' : 'chips';
+            if (el.dataset.mode !== mode) {
+                el.dataset.mode = mode;
+                const id = `epv-dl-${++dlSeq}`;
+                el.innerHTML = facetHead(d) + (mode === 'chips' ? `<div class="ep-chipset" role="group" aria-label="${esc(T(d.l))}" data-epv-fchips></div>`
+                    : `<div class="epv-flist"><input type="search" list="${id}" data-epv-fin="${d.k}" placeholder="${esc(T('Tape ou choisis dans la liste…'))}" aria-label="${esc(T(d.l))}" autocomplete="off"><datalist id="${id}" data-epv-fdl></datalist></div><div class="ep-chipset" data-epv-ftok></div>`);
+            }
+            h.fIndex = h.fIndex || {}; h.fIndex[d.k] = new Map(items.map(i => [fold(i.l), i.v]));
+            const lab = new Map(items.map(i => [i.v, i.l]));
+            if (mode === 'chips') {
+                el.querySelector('[data-epv-fchips]').innerHTML = items.map(i => `<button type="button" class="ep-tag epv-f${sel.has(i.v) ? ' is-on' : ''}${!i.n && !sel.has(i.v) ? ' is-none' : ''}" data-epv-fv="${d.k}" data-v="${esc(i.v)}" aria-pressed="${sel.has(i.v)}">${esc(i.l)} <small class="muted" data-epv-fn>(${nf(i.n)})</small></button>`).join('');
+            } else {
+                el.querySelector('[data-epv-fdl]').innerHTML = items.filter(i => i.n && !sel.has(i.v)).slice(0, LIST_MAX).map(i => `<option value="${esc(i.l)}" label="${esc(T('{n} images', {n: nf(i.n)}))}"></option>`).join('');
+                el.querySelector('[data-epv-ftok]').innerHTML = [...sel].map(v => `<button type="button" class="ep-tag epv-f is-on" data-epv-fx="${d.k}" data-v="${esc(v)}" aria-label="${esc(T('Retirer {x}', {x: lab.get(v) || v}))}">${esc(lab.get(v) || v)} <small class="muted">(${nf(cnt.get(v) || 0)})</small> ✕</button>`).join('')
+                    + `<small class="muted epv-fhint">${esc(T('{n} choix, les plus fréquents d’abord', {n: nf(items.filter(i => i.n).length)}))}</small>`;
+            }
+        }
+        const src = box.querySelector('[data-epv-fsrc]'); if (src) src.innerHTML = [...props].filter(Boolean).map(p => link(WDP(p), p)).join(' ');
+        box.hidden = !shown;
+    }
+    function paintYear(h, el, d, base) {
+        let dated = 0, sans = 0, sansOk = 0;
+        for (const r of base) { const has = Number.isFinite(r.from) || Number.isFinite(r.to); if (has) dated++; else { sans++; if (facetOk(h, r, 'an')) sansOk++; } }
+        if (!dated) { el.innerHTML = ''; el.dataset.mode = ''; return false; }
+        const y = h.st.year || {mode: ''};
+        if (el.dataset.mode !== 'year:' + y.mode) {
+            el.dataset.mode = 'year:' + y.mode;
+            const inp = (k, v, l) => `<input type="number" inputmode="numeric" min="1000" max="2100" step="1" data-epv-y="${k}" value="${Number.isFinite(v) ? v : ''}" aria-label="${esc(T(l))}" placeholder="${k === 'b' ? '1950' : k === 'a' ? '1850' : '1900'}">`;
+            el.innerHTML = facetHead(d) + `<div class="epv-yseg" data-epv-yseg></div>`
+                + (y.mode === 'un' ? `<p class="epv-yin">${inp('y', y.y, 'Année')} <small class="muted">${esc(T('En service cette année-là (sa première date est avant, sa fin après ou inconnue).'))}</small></p>` : '')
+                + (y.mode === 'entre' ? `<p class="epv-yin">${esc(T('entre'))} ${inp('a', y.a, 'Pas avant (année)')} ${esc(T('et'))} ${inp('b', y.b, 'Pas après (année)')} <small class="muted">${esc(T('Sa période touche celle-là.'))}</small></p>` : '')
+                + (y.mode === 'sans' ? `<p class="epv-yin"><small class="muted">${esc(T('Seulement les images dont Wikidata ne donne aucune date.'))}</small></p>` : '');
+        }
+        el.querySelector('[data-epv-yseg]').innerHTML = seg([['', 'Toutes'], ['un', 'Une année'], ['entre', 'Entre … et …'], ['sans', 'Sans date']].map(([m, l]) => ({on: (y.mode || '') === m, attrs: `data-epv-ym="${m}"`, html: esc(T(l)) + (m === 'sans' ? ` <small>(${nf(sansOk)})</small>` : '')})), T(d.l))
+            + `<small class="muted epv-fhint">${esc(T('{a} images datées, {b} sans date', {a: nf(dated), b: nf(sans)}))}</small>`;
+        return true;
+    }
+    function paintPres(h, el, d, base) {
+        const M = ext.enquetePhotoMaisons; if (!M?.nearRow || !base.some(r => r.plus && (r.plus.z || r.plus.pts || r.plus.pt))) { el.innerHTML = ''; return false; }
+        const st = M.nearState?.() || 'idle';
+        let n = 0; if (st === 'ready') for (const r of base) if (facetOk(h, r, 'pres') && M.nearRow(r) === true) n++;
+        const note = st === 'ready' ? M.nearNote?.() || '' : st === 'none' ? T('Aucun lieu de ta généalogie n’a de coordonnées : rien à comparer.') : st === 'loading' ? T('Je regarde les lieux de ta généalogie…') : T('Les régions et les maisons localisées par Wikidata, comparées aux lieux de ta généalogie (sur cet ordinateur).');
+        el.innerHTML = facetHead(d) + `<div class="ep-chipset"><button type="button" class="ep-tag epv-f${h.st.pres ? ' is-on' : ''}" data-epv-pres aria-pressed="${!!h.st.pres}">🧬 ${esc(T('Près de chez mes ancêtres'))}${st === 'ready' ? ` <small class="muted">(${nf(n)})</small>` : ''}</button></div><small class="muted epv-fhint">${esc(note)}</small>`;
+        return true;
+    }
+    /** un clic sur un critère ; true s'il était pour nous */
+    function facetClick(h, t) {
+        const set = k => (h.st.facets[k] = h.st.facets[k] || new Set());
+        const fv = t.closest('[data-epv-fv]'); if (fv) { const s = set(fv.dataset.epvFv), v = fv.dataset.v; s.has(v) ? s.delete(v) : s.add(v); h.redraw(); return true; }
+        const fx = t.closest('[data-epv-fx]'); if (fx) { set(fx.dataset.epvFx).delete(fx.dataset.v); h.redraw(); return true; }
+        const ym = t.closest('[data-epv-ym]'); if (ym) { h.st.year = {...h.st.year, mode: ym.dataset.epvYm}; h.redraw(); h.panel.querySelector('[data-epv-y]')?.focus?.(); return true; }
+        if (t.closest('[data-epv-pres]')) { const M = ext.enquetePhotoMaisons; h.st.pres = !h.st.pres; if (h.st.pres && M?.prepareNear) M.prepareNear().then(() => h.redraw()).catch(() => {}); h.redraw(); return true; }
+        return false;
+    }
+    /** la saisie : une marque choisie dans la liste, une année (après un court arrêt) */
+    function facetInput(h, e, commit) {
+        const fin = e.target.closest?.('[data-epv-fin]');
+        if (fin) { e.stopPropagation(); if (!commit && !(e.inputType === 'insertReplacementText' || !e.inputType)) return true; // un choix dans la liste arrive comme « input » sans frappe
+            const key = fold(fin.value.replace(/\s*\(\d[\d\s  ]*\)\s*$/, '').trim()); if (!key) return true;
+            const v = h.fIndex?.[fin.dataset.epvFin]?.get(key); if (v == null) { if (e.type === 'keydown') toast(T('Pas dans la liste : choisis un nom proposé.')); return true; }
+            (h.st.facets[fin.dataset.epvFin] = h.st.facets[fin.dataset.epvFin] || new Set()).add(v); fin.value = ''; h.redraw(); return true; }
+        const yi = e.target.closest?.('[data-epv-y]');
+        if (yi) { e.stopPropagation(); clearTimeout(h._ytm); const go = () => { const n = Number(yi.value); h.st.year = {...h.st.year, [yi.dataset.epvY]: yi.value.trim() && Number.isFinite(n) ? Math.round(n) : NaN}; h.redraw(); };
+            if (commit) go(); else h._ytm = setTimeout(go, 300); return true; }
+        return false;
+    }
     /** filtre et range une liste (celle que la galerie ou la grille montrerait) */
     function apply(h, list) {
         h.base = list;
         const mode = h.mode();
         if (h.paintedMode !== mode) { paintColors(h); if (h.ownImgs) h.ownImgs(); }
         let out = list;
+        if (facetsActive(h)) out = out.filter(r => facetOk(h, r)); // 🧭 les critères (sorte, marque, pays, année…)
         const det = DETAILS.filter(d => h.st.details.has(d.k));
         if (det.length) out = out.filter(r => { const m = detailMask(h.fam, r); return det.every(d => (m & d.bit) && (!h.st.counts[d.k] || [...rowCounts(h.fam, r, d.k)].some(x => (h.st.counts[d.k] === 5 ? x >= 5 : x === h.st.counts[d.k])))); });
         const cols = mode === 'color' ? [...h.st.colors].map(k => CI[k]) : [], tones = mode !== 'color' ? [...h.st.tones].map(k => TONES.find(t => t.k === k).i) : [];
@@ -342,7 +517,7 @@
             if (miss.length) analyse(h);
         } else h.miss = [];
         h.result = out.length;
-        paintDetails(h); paintCount(h);
+        paintFacets(h); paintDetails(h); paintCount(h);
         return out;
     }
     const sorted = h => !!(h.st.crop || (h.mode() === 'color' && h.st.colors.size));
@@ -399,24 +574,27 @@
 
     /* ═════ un panneau pour une galerie ou une grille ═════ */
     function makeHost(o) {
-        const h = {fam: o.fam, st: {colors: new Set(), tones: new Set(), details: new Set(), counts: {}, crop: null}, miss: [], done: 0, result: 0, running: false, base: null, scores: null, ...o};
+        const h = {fam: o.fam, st: {colors: new Set(), tones: new Set(), details: new Set(), counts: {}, crop: null, facets: {}, year: {mode: ''}, pres: false}, miss: [], done: 0, result: 0, running: false, base: null, scores: null, ...o};
         const wrap = document.createElement('div'); wrap.innerHTML = panelHtml(h); h.panel = wrap.firstElementChild;
         paintColors(h);
         const press = (b, on) => { b.setAttribute('aria-pressed', String(on)); b.classList.toggle('is-on', on); };
-        h.panel.addEventListener('toggle', () => { if (h.panel.open) { paintDetails(h); paintCount(h); } });
+        h.panel.addEventListener('toggle', () => { if (h.panel.open) { paintFacets(h); paintDetails(h); paintCount(h); } });
         h.panel.addEventListener('click', e => {
             const t = e.target;
             const c = t.closest('[data-epv-color]'); if (c) { const k = c.dataset.epvColor, on = !h.st.colors.has(k); on ? h.st.colors.add(k) : h.st.colors.delete(k); press(c, on); h.redraw(); return; }
             const tn = t.closest('[data-epv-tone]'); if (tn) { const k = tn.dataset.epvTone, on = !h.st.tones.has(k); on ? h.st.tones.add(k) : h.st.tones.delete(k); press(tn, on); h.redraw(); return; }
             const d = t.closest('[data-epv-detail]'); if (d) { const k = d.dataset.epvDetail, on = !h.st.details.has(k); if (on) h.st.details.add(k); else { h.st.details.delete(k); delete h.st.counts[k]; } press(d, on); h.redraw(); return; }
+            if (facetClick(h, t)) return;
             const m = t.closest('[data-epv-mode]'); if (m) { h.ownModeVal = m.dataset.epvMode; segPick(m); h.redraw(); return; }
             if (t.closest('[data-epv-draw]')) { drawCrop(h); return; }
             if (t.closest('[data-epv-forget]')) { h.st.crop = null; paintCrop(h); h.redraw(); return; }
-            if (t.closest('[data-epv-clear]')) { h.st.colors.clear(); h.st.tones.clear(); h.st.details.clear(); h.st.counts = {}; h.st.crop = null;
+            if (t.closest('[data-epv-clear]')) { h.st.colors.clear(); h.st.tones.clear(); h.st.details.clear(); h.st.counts = {}; h.st.crop = null; h.st.facets = {}; h.st.year = {mode: ''}; h.st.pres = false;
+                const fb = h.panel.querySelector('[data-epv-facets]'); if (fb) { fb.innerHTML = ''; fb._built = false; }
                 h.panel.querySelectorAll('[aria-pressed="true"]:not([data-epv-mode])').forEach(b => press(b, false)); paintCrop(h); h.redraw(); }
         });
-        h.panel.addEventListener('change', e => { const s = e.target.closest('[data-epv-num]'); if (!s) return; e.stopPropagation(); const v = Number(s.value) || 0; if (v) h.st.counts[s.dataset.epvNum] = v; else delete h.st.counts[s.dataset.epvNum]; h.redraw(); });
-        h.panel.addEventListener('input', e => { if (e.target.closest('[data-epv-num]')) e.stopPropagation(); }); // la grille d'un guide redessine à chaque saisie : pas besoin, change suffit
+        h.panel.addEventListener('change', e => { if (facetInput(h, e, true)) return; const s = e.target.closest('[data-epv-num]'); if (!s) return; e.stopPropagation(); const v = Number(s.value) || 0; if (v) h.st.counts[s.dataset.epvNum] = v; else delete h.st.counts[s.dataset.epvNum]; h.redraw(); });
+        h.panel.addEventListener('input', e => { if (e.target.closest('[data-epv-num]')) e.stopPropagation(); facetInput(h, e, false); });
+        h.panel.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('[data-epv-fin], [data-epv-y]')) { e.preventDefault(); e.stopPropagation(); facetInput(h, e, true); } }); // la grille d'un guide redessine à chaque saisie : pas besoin, change suffit
         return h;
     }
 
@@ -455,5 +633,6 @@
         });
     }
 
-    ext.enquetePhotoVoir = {attach, grid, afterGrid, COLORS, TONES, DETAILS, FAM_DETAILS, detailsOf, detailMask, countsIn, colorOf, features, similarity, _mem: mem};
+    ext.enquetePhotoVoir = {attach, grid, afterGrid, COLORS, TONES, DETAILS, FAM_DETAILS, detailsOf, detailMask, countsIn, colorOf, features, similarity, _mem: mem,
+        FAM_FACETS, facetsOf, valsOf, yearOk, depOf, DEPS};
 })();

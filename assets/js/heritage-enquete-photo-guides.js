@@ -19,7 +19,7 @@
     const open = {}, more = {};
     /** 🖼 la famille de galerie de chaque groupe (ext.enquetePhotoGalleries, fichiers à part) : le bouton ne paraît que si la famille existe */
     const GALLERY = {'support.unique': 'processes', 'support.carton': 'processes', 'support.carte': 'processes', 'support.papier': 'processes', 'support.film': 'processes', 'support.imprime': 'processes',
-        'texte.rue': 'signs', 'lieu.religieux': 'churches', 'lieu.public': 'buildings', 'lieu.defense': 'buildings', 'lieu.travail': 'buildings', 'lieu.toits': 'buildings',
+        'texte.rue': 'signs', 'lieu.religieux': 'churches', 'lieu.public': 'buildings', 'lieu.defense': 'buildings', 'lieu.travail': 'buildings', 'lieu.toits': 'buildings', 'lieu.maisons': 'houses',
         'gens.militaire': 'uniforms', 'gens.decorations': 'decorations', 'gens.coiffes': 'coiffes', 'gens.civils': 'uniforms',
         'objets.transport': 'vehicles', 'objets.voitures': 'vehicles', 'objets.outils': 'tools', 'objets.maison': 'household', 'objets.pub': 'signs', 'objets.drapeaux': 'flags', 'date.poste': 'stamps'};
     const gallery = (k, g) => { const G = ext.enquetePhotoGalleries, f = GALLERY[`${k}.${g.k}`]; if (!f || !G?.open) return ''; const fam = typeof G.families === 'function' ? G.families() : G.families; return !fam || (Array.isArray(fam) ? fam.includes(f) : f in fam) ? f : ''; }; // le groupe ouvert de chaque étape ; « Voir plus… » déplié

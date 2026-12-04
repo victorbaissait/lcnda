@@ -42,8 +42,8 @@
         panneaux: ['signs'], plaques: ['signs'], tirages: ['processes'], retouches: ['processes'], grain: ['processes'], cartepostale: ['processes', 'stamps'],
         interieur: ['household'], toits: ['buildings', 'churches'], cultures: ['tools'], metiers: ['tools', 'uniforms'], occasions: ['coiffes', 'uniforms'],
         coiffes: ['coiffes', 'uniforms'], eglises: ['churches', 'buildings'], batiments: ['buildings', 'churches'], outils: ['tools', 'household'], maison: ['household'],
-        timbres: ['stamps', 'processes'], armoiries: ['arms', 'flags']};
-    const STEP_FAMS = {support: ['processes'], dos: ['stamps', 'processes'], texte: ['signs'], lieu: ['churches', 'buildings', 'arms'], gens: ['uniforms', 'decorations', 'coiffes'],
+        timbres: ['stamps', 'processes'], armoiries: ['arms', 'flags'], maisons: ['houses']};
+    const STEP_FAMS = {support: ['processes'], dos: ['stamps', 'processes'], texte: ['signs'], lieu: ['houses', 'churches', 'buildings', 'arms'], gens: ['uniforms', 'decorations', 'coiffes'],
         objets: ['vehicles', 'tools', 'household', 'flags'], date: ['stamps'], conclusion: []};
     /* les guides des familles qui n'en avaient pas : faits des choix des questions guidées (groupes de heritage-enquete-photo-guides-data.js) */
     const NEW_GUIDES = {
@@ -52,6 +52,8 @@
         batiments: {fam: 'buildings', icon: '🏛', title: 'Bâtiments de nos villages', kind: 'lieu', intro: 'Une mairie-école, une gare, un lavoir : chacun a son époque de construction.', from: [['lieu', 'public'], ['lieu', 'defense'], ['lieu', 'travail']]},
         outils: {fam: 'tools', icon: '🔨', title: 'Outils et machines agricoles', kind: 'objet', intro: 'Une machine reconnue donne un « pas avant » son arrivée dans les campagnes.', from: [['objets', 'outils'], ['objets', 'technique']]},
         maison: {fam: 'household', icon: '🛋', title: 'Objets de la maison', kind: 'objet', intro: 'Une lampe, un poste de radio, une machine à coudre : un « pas avant » leur arrivée dans les maisons.', from: [['objets', 'maison']]},
+        // 🏡 maisons et habitations traditionnelles : le groupe « 🏡 Les maisons » de l'étape « lieu » (heritage-enquete-photo-guides-data.js)
+        maisons: {fam: 'houses', icon: '🏡', title: 'Maisons et habitations traditionnelles', kind: 'lieu', intro: 'La forme d’une maison, son toit et ses murs disent souvent la région : un mas, une longère, un chalet, une maison à colombages. Ouvre une sorte de maison : « 📍 Où on la trouve » montre ses régions.', from: [['lieu', 'maisons']]},
         timbres: {fam: 'stamps', icon: '📮', title: 'Timbres-poste', kind: 'date', intro: 'Un timbre reconnu donne un « pas avant » sa sortie ; le tampon de la poste donne souvent la date.', from: [['date', 'poste']]},
         armoiries: {fam: 'arms', icon: '🛡', title: 'Blasons', kind: 'lieu', intro: 'Un blason dit un lieu, presque jamais une date.', items: [
             {n: 'Blason d’une commune', t: 'Souvent sculpté sur la mairie ou peint sur un drapeau de fête : cherche la commune dans la galerie des blasons.', url: 'https://fr.wikipedia.org/wiki/Armorial_des_communes_de_France'},
@@ -62,7 +64,8 @@
     const MORE_WORDS = {'tv-vehicles': 'moto camion autobus autocar tracteur tramway velo bicyclette attelage charrette voiture', 'tv-vehicles_cars': 'voiture auto automobile cabriolet berline torpedo renault peugeot citroen ford',
         'tv-vehicles_other': 'train locomotive avion bateau navire paquebot', 'tv-flags': 'drapeau bannière', 'tv-uniforms': 'uniforme soldat militaire grade casque kepi shako', 'tv-decorations': 'medaille decoration croix ordre ruban',
         'tv-processes': 'tirage procede daguerreotype ferrotype carte', 'tv-coiffes': 'coiffe chapeau costume', 'tv-churches': 'eglise clocher calvaire chapelle', 'tv-buildings': 'mairie lavoir halle kiosque phare moulin gare batiment',
-        'tv-tools': 'outil charrue faux batteuse machine', 'tv-household': 'lampe poele telephone radio couture horloge', 'tv-signs': 'plaque enseigne publicite', 'tv-stamps': 'timbre poste semeuse marianne', 'tv-arms': 'blason armoiries ecu'};
+        'tv-tools': 'outil charrue faux batteuse machine', 'tv-household': 'lampe poele telephone radio couture horloge', 'tv-signs': 'plaque enseigne publicite', 'tv-stamps': 'timbre poste semeuse marianne', 'tv-arms': 'blason armoiries ecu',
+        'tv-houses': 'maison ferme mas bastide borie longere chaumiere chalet colombages isba trullo cortijo horreo rorbu habitation'};
 
     /* ═════ l'état des packs (local : gp_status ; rien d'Internet) ═════ */
     const statusNow = async () => { try { return (await GP()?.status?.()) || {packs: {}}; } catch (_) { return {packs: {}}; } };
