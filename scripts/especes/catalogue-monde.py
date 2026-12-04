@@ -8,7 +8,7 @@
 #     --core : le cœur livré avec l'app (assets/data/especes-monde.json.gz) : les plus connues de chaque groupe (nombre d'articles
 #              dans les Wikipédias), plafonnées par groupe (CORE_CAP), toutes les races et variétés ayant un nom français ;
 #     --full : le pack facultatif « toutes les espèces » (tv-especes_monde.json.gz : 📦 grands packs, version telech-v-donnees) ;
-#     --min-sl : ne pas chercher les espèces de moins de N articles dans les Wikipédias (défaut 6 ; 15 pour un essai rapide du seul cœur).
+#     --min-sl : ne pas chercher les espèces de moins de N articles dans les Wikipédias (défaut 9 ; 15 pour un essai rapide du seul cœur).
 #
 # Source : le service de requêtes officiel de Wikidata (query.wikidata.org, SPARQL), données CC0 1.0
 # (https://www.wikidata.org/wiki/Wikidata:Licensing). Rien d'autre. User-Agent descriptif, une requête à la fois, une pause entre deux,
@@ -71,7 +71,7 @@ def log(m):
     wm.log(m)
 
 
-def sparql(q, tries=2):
+def sparql(q, tries=4):
     body = wm.get('https://query.wikidata.org/sparql', 'application/sparql-results+json', __import__('urllib.parse').parse.urlencode({'query': q}),
                   check=json.loads, tries=tries, timeout=int(os.environ.get('TL_WDQS_TIMEOUT') or 120), backoff_cap=90)
     return json.loads(body)['results']['bindings']
@@ -106,10 +106,14 @@ def candidates(min_sl):
             log(f'  {lo} articles : trop lourd ({str(e)[-40:]}) → page par page')
             rows, off = [], 0
             while True:
-                page = sparql(f'SELECT ?x ?sl WHERE {{ BIND({lo} AS ?sl) ?x wikibase:sitelinks {lo} ; wdt:P105 wd:Q7432 . }} LIMIT 40000 OFFSET {off}')
+                try:
+                    page = sparql(f'SELECT ?x ?sl WHERE {{ BIND({lo} AS ?sl) ?x wikibase:sitelinks {lo} ; wdt:P105 wd:Q7432 . }} LIMIT 15000 OFFSET {off}')
+                except Exception as e2:  # noqa — tant pis pour la suite de cette valeur : dit dans le journal, pas forcé
+                    log(f'  {lo} articles : page {off // 15000 + 1} impossible ({str(e2)[-40:]}) : la suite de cette valeur est laissée de côté')
+                    return rows
                 rows += page
-                off += 40000
-                if len(page) < 40000:
+                off += 15000
+                if len(page) < 15000:
                     return rows
 
     steps = [(200, 2000), (100, 199), (60, 99), (40, 59), (30, 39), (25, 29), (20, 24)] + [(n, n) for n in range(19, min_sl - 1, -1)]
@@ -365,7 +369,7 @@ def main():
     a = sys.argv[1:]
     opt = lambda k, d=None: a[a.index(k) + 1] if k in a and a.index(k) + 1 < len(a) else d  # noqa: E731
     core_out, full_out = opt('--core'), opt('--full')
-    min_sl = int(opt('--min-sl', os.environ.get('ESP_MIN_SL') or 6))
+    min_sl = int(opt('--min-sl', os.environ.get('ESP_MIN_SL') or 9))
     if not core_out and not full_out:
         core_out = os.path.join(ROOT, 'assets', 'data', 'especes-monde.json.gz')
     log(f'Catalogue des espèces du monde : Wikidata (CC0), espèces de {min_sl} articles ou plus')
