@@ -1,0 +1,17 @@
+/* LCNDA — 🏘 Communes du monde sur la Carte (fond « Hors ligne ») : la source ↗ des packs affichés, « ⤓ Contours des communes de … »,
+ * « 👪 Installer les pays de ma famille… » (assets/js/heritage-communes-monde.js). Discret, en bas à gauche ; 390 px ; thème sombre. */
+.cmw-map { position: absolute; left: 8px; bottom: 8px; z-index: 5; max-width: min(460px, calc(100% - 16px)); display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+    padding: 6px 8px; border: 1px solid var(--line, #c9c2b2); border-radius: 6px; background: color-mix(in srgb, var(--card-bg, #fff) 92%, transparent); color: var(--ink, #222);
+    font-size: 12px; line-height: 1.35; box-shadow: var(--shadow-small, 0 1px 3px rgba(0,0,0,.15)); overflow-wrap: anywhere; }
+.cmw-map[hidden], .cmw-map:empty { display: none; }
+.cmw-map a { color: inherit; text-decoration: underline; }
+.cmw-map .cmw-offer-map { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; }
+.cmw-map .cmw-offer-map .button { white-space: normal; height: auto; text-align: left; max-width: 100%; }
+.cmw-map .cmw-x { border: 0; background: none; color: inherit; cursor: pointer; padding: 2px 6px; font-size: 13px; opacity: .7; }
+.cmw-map .cmw-x:hover, .cmw-map .cmw-x:focus-visible { opacity: 1; }
+.cmw-map .cmw-fam { font-size: 12px; }
+.cmw-fam-list { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.cmw-fam-row { display: flex; gap: 8px; align-items: flex-start; overflow-wrap: anywhere; }
+.cmw-fam-row input { flex: none; margin-top: 3px; }
+@media (max-width: 480px) { .cmw-map { font-size: 11px; left: 6px; bottom: 6px; max-width: calc(100% - 12px); } }
+:root[data-theme="dark"] .cmw-map { background: color-mix(in srgb, var(--card-bg, #1d1d1d) 92%, transparent); border-color: var(--line, #444); color: var(--ink, #eee); }

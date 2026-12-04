@@ -194,7 +194,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         });
 
         await t('◆ images clés sur le titre : position, opacité, rotation, échelle, couleur — vérifiées sur des images rendues à des temps précis', async () => {
-            await p.evaluate(() => { const A = window.LCNDA_EXT.__anim; A.P.data.scenes[0].color = '#ff0000'; A.P.data.scenes[0].subtitle = 'Les DURAND'; A.changed(); A.tab('scene'); A.openEls('heading'); });
+            await p.evaluate(() => { const A = window.LCNDA_EXT.__anim; A.P.data.scenes[0].color = '#ff0000'; A.P.data.scenes[0].subtitle = 'Les DURAND'; A.P.data.scenes[0].els = {subtitle: {color: '#ffffff'}}; A.changed(); A.tab('scene'); A.openEls('heading'); });
             await sleep(300);
             assert.ok(await p.$('.an-dlg [data-an-kfbox]'), 'le panneau ◆ Animer');
             // à 0 s : ◆ Position ← → à −25 % ; à 4 s : +25 % (la 2e se pose toute seule : la propriété est animée)
@@ -202,24 +202,25 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             let k = (await D(p)).scenes[0].kf?.heading?.x; assert.ok(k && k.length === 1 && k[0].t === 0 && Math.abs(k[0].v + .25) < 1e-6, JSON.stringify(k));
             await at(p, 4); await setVal(p, '.an-dlg [data-an-kv="x"]', .25); await sleep(150);
             k = (await D(p)).scenes[0].kf.heading.x; assert.equal(k.length, 2, 'une 2e image clé'); assert.ok(Math.abs(k[1].t - 4 / 6) < .01);
-            const P0 = await p.evaluate(() => window.__px(window.LCNDA_EXT.__anim.P.data, .6, [255, 0, 0])), P2 = await p.evaluate(() => window.__px(window.LCNDA_EXT.__anim.P.data, 2, [255, 0, 0])), P4 = await p.evaluate(() => window.__px(window.LCNDA_EXT.__anim.P.data, 4, [255, 0, 0])), P5 = await p.evaluate(() => window.__px(window.LCNDA_EXT.__anim.P.data, 5.5, [255, 0, 0]));
-            assert.ok(P0.n > 200 && P4.n > 200, 'le titre rouge se voit : ' + JSON.stringify([P0, P4, await p.evaluate(() => window.LCNDA_EXT.__anim.P.data.scenes[0])]));
-            const x0 = 320 - .25 * 640, x4 = 320 + .25 * 640;
-            assert.ok(Math.abs(P4.cx - P0.cx - 320) < 25, `décalé de 50 % de la largeur entre 0 et 4 s (${P0.cx.toFixed(0)} → ${P4.cx.toFixed(0)})`);
-            assert.ok(P2.cx > P0.cx + 40 && P2.cx < P4.cx - 40, 'à 2 s : entre les deux'); assert.ok(Math.abs(P5.cx - P4.cx) < 3, 'après la dernière : reste');
-            assert.ok(Math.abs(P0.cx - x0) < 60 && Math.abs(P4.cx - x4) < 60, 'aux bonnes places');
-            // opacité : 0 à 0 s → 1 à 1 s
-            await at(p, 0); await p.click('.an-dlg [data-an-kfk="op"]'); await setVal(p, '.an-dlg [data-an-kv="op"]', 0); await at(p, 1); await setVal(p, '.an-dlg [data-an-kv="op"]', 1); await sleep(100);
-            const O0 = await p.evaluate(() => window.__px(window.LCNDA_EXT.__anim.P.data, .3, [255, 0, 0])), O1 = await p.evaluate(() => window.__px(window.LCNDA_EXT.__anim.P.data, 1.2, [255, 0, 0]));
-            assert.ok(O0.n < O1.n * .5, `plus pâle au début (${O0.n} < ${O1.n})`);
-            // rotation 90° et échelle × 2 à 5 s (seulement ce moment : avant, rien)
-            await at(p, 5); await p.click('.an-dlg [data-an-kfk="rot"]'); await at(p, 5.5); await setVal(p, '.an-dlg [data-an-kv="rot"]', 90); await setVal(p, '.an-dlg [data-an-kfk="scale"]', 0).catch(() => {});
-            await p.click('.an-dlg [data-an-kfk="scale"]'); await setVal(p, '.an-dlg [data-an-kv="scale"]', 1); await at(p, 5); await setVal(p, '.an-dlg [data-an-kv="scale"]', 1); await at(p, 5.5); await setVal(p, '.an-dlg [data-an-kv="scale"]', 2); await sleep(100);
-            const R0 = await p.evaluate(() => window.__px(window.LCNDA_EXT.__anim.P.data, 4.9, [255, 0, 0])), R1 = await p.evaluate(() => window.__px(window.LCNDA_EXT.__anim.P.data, 5.6, [255, 0, 0]));
-            assert.ok(R0.w > R0.h * 2, 'couché avant'); assert.ok(R1.h > R1.w * 1.3, `debout après la rotation de 90° (${R1.w}×${R1.h})`); assert.ok(R1.n > R0.n * 2.5, 'et deux fois plus grand');
+            // les images rendues (le dessin de l'export) : le centre du titre rouge = 50 % + la valeur de la courbe à cet instant (après l'entrée du titre)
+            const px = (tt, rgb = [255, 0, 0]) => p.evaluate(([tt, rgb]) => window.__px(window.LCNDA_EXT.__anim.P.data, tt, rgb), [tt, rgb]);
+            const want = tt => p.evaluate(tt => window.LCNDA_EXT.animFx.valueAt(window.LCNDA_EXT.__anim.P.data.scenes[0].kf.heading.x, tt / 6, 'x'), tt);
+            const seen = {};
+            for (const tt of [1.5, 2.5, 3.2, 4, 5.5]) { const r = await px(tt), dx = await want(tt); seen[tt] = r; assert.ok(r.n > 200, `le titre rouge se voit à ${tt} s`); assert.ok(Math.abs(r.cx - (320 + dx * 640)) < 16, `à ${tt} s : centre ${r.cx.toFixed(1)} px, attendu ${(320 + dx * 640).toFixed(1)} px`); }
+            assert.ok(seen[2.5].cx > seen[1.5].cx + 30 && seen[3.2].cx > seen[2.5].cx + 30, 'il avance'); assert.ok(Math.abs(seen[5.5].cx - seen[4].cx) < 2, 'après la dernière image clé : il reste');
+            // opacité : 0 à 1,5 s → 1 à 2,5 s
+            await at(p, 1.5); await p.click('.an-dlg [data-an-kfk="op"]'); await setVal(p, '.an-dlg [data-an-kv="op"]', 0); await at(p, 2.5); await setVal(p, '.an-dlg [data-an-kv="op"]', 1); await sleep(100);
+            const op = (await D(p)).scenes[0].kf.heading.op; assert.equal(op.length, 2); assert.equal(op[0].v, 0); assert.equal(op[1].v, 1);
+            const O0 = await px(1.55), O1 = await px(2.6); assert.ok(O0.n < O1.n * .3, `presque invisible au début (${O0.n} < ${O1.n})`); assert.ok(O1.n > 200);
+            // échelle 1 → 0,5 (de 4,2 s à 4,8 s), puis rotation 0° → 90° (de 5 s à 5,5 s)
+            await at(p, 4.2); await p.click('.an-dlg [data-an-kfk="scale"]'); await at(p, 4.8); await setVal(p, '.an-dlg [data-an-kv="scale"]', .5); await sleep(100);
+            const S0 = await px(4.1), S1 = await px(4.9); assert.ok(S1.n < S0.n * .4 && Math.abs(S1.w - S0.w / 2) < 20, `deux fois plus petit (${S0.w}×${S0.h} → ${S1.w}×${S1.h})`);
+            await at(p, 5); await p.click('.an-dlg [data-an-kfk="rot"]'); await at(p, 5.5); await setVal(p, '.an-dlg [data-an-kv="rot"]', 90); await sleep(100);
+            const R1 = await px(5.6); assert.ok(S1.w > S1.h * 2, 'couché avant'); assert.ok(R1.h > R1.w * 2 && Math.abs(R1.h - S1.w) < 20, `debout après la rotation de 90° (${R1.w}×${R1.h})`);
+            const R5 = await px(5.25); assert.ok(R5.w > R1.w * 1.5 && R5.h > S1.h * 1.5, 'à mi-chemin : de biais');
             // couleur : rouge → bleu
             await at(p, 1); await p.click('.an-dlg [data-an-kfk="color"]'); await at(p, 2); await setVal(p, '.an-dlg [data-an-kv="color"]', '#0000ff'); await sleep(100);
-            const B = await p.evaluate(() => window.__px(window.LCNDA_EXT.__anim.P.data, 3, [0, 0, 255])); assert.ok(B.n > 200, 'bleu à 3 s');
+            const B = await px(3, [0, 0, 255]), Rd = await px(3); assert.ok(B.n > 200 && Rd.n < 20, 'bleu à 3 s');
             if (SHOT) { await at(p, 2); await sleep(300); await p.screenshot({path: path.join(SHOT, 'images-cles-1440.png')}); }
         });
 

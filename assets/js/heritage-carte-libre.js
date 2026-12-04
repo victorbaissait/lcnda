@@ -371,10 +371,52 @@
     const tipOf = g => { const f = g.features; const fams = [...new Set(f.map(x => x.properties?.family).filter(Boolean))].slice(0, 3).join(', '); const pl = f[0]?.properties?.place || f[0]?.properties?.label || ''; return `${pl}${pl ? ' : ' : ''}${T('{n} événement(s)', {n: g.n})}${fams ? ` · ${fams}` : ''}${f.some(x => x.properties?.approx) ? ' ≈' : ''}`; };
     const catColor = (th, st, c) => { const own = st.catColors?.[c]; if (own) return own; const d = CATS[c]?.[2]; return d === 'ink' ? th.ink : d || st.color || th.acc; };
 
+    /* ═════════ Les noms qui ne se chevauchent pas ═════════
+       Chaque nom (contour ou point) est mesuré ; les plus importants d'abord (population, sinon surface ; les points avant les contours) ;
+       on essaie sa place, puis d'autres autour ; sinon il est caché. Le titre, la légende, l'échelle, le nord et les sources sont réservés.
+       Style « Noms qui se chevauchent : montrer tous » (theme.overlap = 'montrer') : chacun à sa place, sans rien cacher. */
+    let measCtx = null;
+    const labelFont = (th, st) => ({family: fontStack(st.font || th.font), weight: num(st.weight ?? th.weight, 400), italic: !!(st.italic ?? th.italic), ls: num(st.ls ?? th.ls, 0)});
+    function measureLabel(t, size, f) {
+        try { if (!measCtx && root.document?.createElement) measCtx = root.document.createElement('canvas').getContext('2d'); } catch (_) { measCtx = null; }
+        let w = 0; if (measCtx) { measCtx.font = `${f.italic ? 'italic ' : ''}${f.weight} ${size}px ${f.family}`; w = measCtx.measureText(String(t)).width; }
+        return Math.max(w, String(t).length * size * .5) * 1.06 + String(t).length * f.ls; // un peu de marge : la police peut ne pas être encore chargée
+    }
+    const labelSlot = (q, c) => { q.push(c); return `\u0000L${q.length - 1}\u0000`; };
+    const fillLabels = (body, q, out) => body.replace(/\u0000L(\d+)\u0000/g, (m, k) => out[Number(k)] || '');
+    /** les zones réservées, lues dans les décorations déjà dessinées : [x0, y0, x1, y1] */
+    function decoBoxes(deco, spec, th, W, H) {
+        const boxes = [], n = v => Number(v) || 0;
+        for (const m of deco.matchAll(/<g data-cl-drag="(legend|scale|north)"[^>]*?transform="translate\(([-\d.]+) ([-\d.]+)\)"[^>]*><rect x="([-\d.]+)" y="([-\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)) {
+            const x = n(m[2]) + n(m[4]), y = n(m[3]) + n(m[5]); boxes.push([x, y, x + n(m[6]), y + n(m[7])]); }
+        const t = deco.match(/<g data-cl-drag="title" transform="translate\(([-\d.]+) ([-\d.]+)\)"/);
+        if (t) { const D = spec.deco, sz = num(D.title.size, 26), x = n(t[1]), y = n(t[2]), f = {...labelFont(th, {}), weight: Math.max(700, num(th.weight, 400)), italic: false, ls: .4};
+            const w = Math.max(spec.title ? measureLabel(up({}, th, spec.title), sz, f) : 0, spec.subtitle ? measureLabel(spec.subtitle, 12.5, {...f, weight: 400, ls: 0}) : 0);
+            boxes.push([x - 2, y - (spec.title ? sz : 12.5), x + w + 2, y + (spec.subtitle ? (spec.title ? 24 : 4) : sz * .3)]); }
+        const a = deco.match(/<text[^>]*data-cl-attrib="1">([^<]*)<\/text>/); if (a) { const w = String(a[1]).length * 8.5 * .55; boxes.push([W - 8 - w, H - 17, W - 6, H - 5]); }
+        return boxes;
+    }
+    function placeLabels(q, reserved, {W, H, mode}) {
+        const out = new Array(q.length).fill('');
+        const txt = (c, x, y, anchor) => `<text x="${f1(x)}" y="${f1(y)}" text-anchor="${anchor}" ${c.attrs} data-cl-label="1">${esc(c.text)}</text>`;
+        const first = c => (c.kind === 'poly' ? [c.x, c.y + c.size * .35, 'middle'] : [c.x + 5, c.y - 4, 'start']);
+        if (mode === 'montrer') { q.forEach((c, k) => { out[k] = txt(c, ...first(c)); }); return out; }
+        const taken = reserved.map(b => b.slice()), hit = (b, o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1];
+        const boxOf = (c, x, y, anchor) => { const w = c.w, p = c.size * .18 + 1, x0 = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x; return [x0 - p, y - c.size * .82 - p, x0 + w + p, y + c.size * .24 + p]; };
+        q.map((c, k) => k).sort((a, b) => q[b].prio - q[a].prio || a - b).forEach(k => {
+            const c = q[k]; c.w = measureLabel(c.text, c.size, c.font); const h = c.size * 1.15;
+            const tries = c.kind === 'poly'
+                ? [[0, 0], [0, -h], [0, h], [-c.w * .3, 0], [c.w * .3, 0], [0, -2 * h], [0, 2 * h], [-c.w * .3, -h], [c.w * .3, h], [c.w * .3, -h], [-c.w * .3, h]].map(([dx, dy]) => [c.x + dx, c.y + c.size * .35 + dy, 'middle'])
+                    .filter(([x, y]) => !c.pb || (x >= c.pb[0] && x <= c.pb[2] && y - c.size * .35 >= c.pb[1] && y - c.size * .35 <= c.pb[3]))
+                : [[c.x + 5, c.y - 4, 'start'], [c.x + 5, c.y + c.size + 2, 'start'], [c.x - 5, c.y - 4, 'end'], [c.x - 5, c.y + c.size + 2, 'end'], [c.x, c.y - 8, 'middle'], [c.x, c.y + c.size + 6, 'middle']];
+            for (const [x, y, an] of tries) { const b = boxOf(c, x, y, an); if (b[0] < 0 || b[1] < 0 || b[2] > W || b[3] > H || taken.some(o => hit(b, o))) continue; taken.push(b); out[k] = txt(c, x, y, an); return; }
+        });
+        return out;
+    }
     function renderSync(spec0, opts = {}) {
         const spec = normalize(spec0), th = spec.theme, W = spec.view.width, H = spec.view.height, u = 'cl' + (++uidSeq).toString(36), tool = !!opts.tool, extra = opts.data || spec0?.__cl || null;
         const pr = project(spec.view.bbox, W, H, spec.view.projection);
-        const defs = [], legend = [], attrib = new Set(), pending = [];
+        const defs = [], legend = [], attrib = new Set(), pending = [], labQ = []; // labQ : les noms des contours et des points, placés à la fin (placeLabels)
         defs.push(`<pattern id="${u}-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="${esc(th.ink)}" stroke-opacity=".16" stroke-width=".7"/></pattern>`,
             `<filter id="${u}-paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .42  0 0 0 0 .34  0 0 0 0 .2  .32 0 0 0 -.06"/></filter>`,
             `<filter id="${u}-soft" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".4"/></filter>`,
@@ -438,7 +480,8 @@
                     let fill = fillC, op = fo; if (counts) { const n = counts[i]; if (n > 0) { fill = st.fill || th.acc; op = OP[Math.min(OP.length - 1, Math.round(classOf(n, br) * (OP.length - 1) / Math.max(1, br.length - 1)))]; } else { fill = role === 'none' ? 'none' : fillC; op = fo; } }
                     if (sty?.fill) { const c = sty.fill(f); if (c) { fill = c; op = num(st.fillOpacity, .85); } }
                     out += `<path d="${d}" fill="${esc(fill)}" fill-opacity="${f2(op)}" fill-rule="evenodd" stroke="${sw > 0 ? esc(stroke) : 'none'}" stroke-width="${f1(sw)}" stroke-linejoin="round"${DASH(st.dash, sw)}>${tip || counts ? `<title>${esc(tip)}${counts ? ` : ${esc(T('{n} événement(s)', {n: counts[i]}))}` : ''}</title>` : ''}</path>`;
-                    if (st.labels && nm) { const c = centroidOf(g), q = pr.p(c[0], c[1]); if (q[0] > 0 && q[0] < W && q[1] > 0 && q[1] < H) labels += `<text x="${f1(q[0])}" y="${f1(q[1] + num(st.size, 10) * .35)}" text-anchor="middle" ${txtAttr(th, st, {size: num(st.size, 10)})}>${esc(up(st, th, nm))}</text>`; }
+                    if (st.labels && nm) { const c = centroidOf(g), q = pr.p(c[0], c[1]); if (q[0] > 0 && q[0] < W && q[1] > 0 && q[1] < H) { const gb = geomBox(g), a = pr.p(gb[0], gb[3]), b = pr.p(gb[2], gb[1]), sz = num(st.size, 10);
+                        labels += labelSlot(labQ, {kind: 'poly', x: q[0], y: q[1], size: sz, text: up(st, th, nm), attrs: txtAttr(th, st, {size: sz}), font: labelFont(th, st), pb: [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])], prio: num(f.properties?.population, 0) || Math.abs((b[0] - a[0]) * (b[1] - a[1]))}); } }
                 } else if (g.type === 'LineString' || g.type === 'MultiLineString') {
                     const lines = g.type === 'LineString' ? [g.coordinates] : g.coordinates, w = sw * (role === 'line' ? [0, .6, 1.15, 3.2][clamp(rank, 1, 3)] : 1);
                     const sk = sty?.fill?.(f) || stroke;
@@ -449,7 +492,7 @@
                             if (st.follow !== false) { const id = `${u}-ln${L.id}-${i}`; defs.push(`<path id="${id}" d="M${pts.map(p => f1(p[0]) + ' ' + f1(p[1])).join('L')}"/>`);
                                 labels += `<text ${txtAttr(th, st, {size: sz, fill: st.color || (role === 'water' ? th.labelColor : th.ink)})} dy="${role === 'water' ? f1(sz * .35) : f1(-w / 2 - 2)}"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc(up(st, th, nm))}</textPath></text>`; }
                             else { const m = pts[Math.floor(pts.length / 2)]; labels += `<text x="${f1(m[0])}" y="${f1(m[1] - w)}" text-anchor="middle" ${txtAttr(th, st, {size: sz, fill: st.color || (role === 'water' ? th.labelColor : th.ink)})}>${esc(up(st, th, nm))}</text>`; } } });
-                } else if (g.type === 'Point') { const q = pr.p(...g.coordinates), pc = sty?.fill?.(f) || (sty ? st.color : '') || stroke; out += `<g>${tip ? `<title>${esc(tip)}</title>` : ''}${shapeAt(q[0], q[1], num(sty?.size?.(f), num(st.pointSize, 2.5)), sty?.shape?.(f) || st.shape || 'rond', `fill="${esc(pc)}"${sty ? ` stroke="${esc(th.bg)}" stroke-width=".8"` : ''}`)}</g>`; if (st.labels && nm) labels += `<text x="${f1(q[0] + 5)}" y="${f1(q[1] - 4)}" ${txtAttr(th, st, {size: num(st.size, 10)})}>${esc(up(st, th, nm))}</text>`; }
+                } else if (g.type === 'Point') { const q = pr.p(...g.coordinates), pc = sty?.fill?.(f) || (sty ? st.color : '') || stroke; out += `<g>${tip ? `<title>${esc(tip)}</title>` : ''}${shapeAt(q[0], q[1], num(sty?.size?.(f), num(st.pointSize, 2.5)), sty?.shape?.(f) || st.shape || 'rond', `fill="${esc(pc)}"${sty ? ` stroke="${esc(th.bg)}" stroke-width=".8"` : ''}`)}</g>`; if (st.labels && nm) labels += labelSlot(labQ, {kind: 'point', x: q[0], y: q[1], size: num(st.size, 10), text: up(st, th, nm), attrs: txtAttr(th, st, {size: num(st.size, 10)}), font: labelFont(th, st), prio: 1e12 / Math.max(1, rank)}); }
             });
             if (sty?.legend?.length && st.legend !== false) legend.push(...sty.legend);
             else if (st.legend !== false && !counts && L.name && feats.length && role !== 'none') legend.push({kind: feats[0].geometry.type.includes('Line') ? 'line' : 'fill', label: L.name, color: feats[0].geometry.type.includes('Line') ? stroke : fillC, stroke, sw});
@@ -530,6 +573,7 @@
         }
         hooks.overlay.forEach(fn => { try { deco += fn(spec, {W, H, pr, th, tool, esc, fontStack}) || ''; } catch (e) { console.error(e); } });
         if (D.attribution && attrib.size) deco += `<text x="${W - 8}" y="${H - 8}" text-anchor="end" font-family="system-ui,sans-serif" font-size="8.5" fill="${esc(th.ink)}" opacity=".75" data-cl-attrib="1">${esc([...attrib].join(' · '))}</text>`;
+        if (labQ.length) body = fillLabels(body, labQ, placeLabels(labQ, decoBoxes(deco, spec, th, W, H), {W, H, mode: th.overlap}));
         const w = opts.width ? Math.round(num(opts.width, W)) : W, h = opts.height ? Math.round(num(opts.height, H)) : opts.width ? Math.round(w * H / W) : H;
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${w}" height="${h}" data-carte-libre="1"${pending.length ? ` data-cl-pending="${esc(pending.join(' '))}"` : ''} role="img" aria-label="${esc(spec.title || T('Carte à dessiner'))}"><defs>${defs.join('')}</defs>${body}${deco}</svg>`;
         return svg;
@@ -773,6 +817,7 @@
                 ${range(`${tsrc}ls`, 'Espacement', num(TS.ls, 0), 0, 10, .5)}
                 ${tsrc === 'style.' ? colorIn('style.color', S.color || (L.type === 'source' && S.role === 'water' ? th.labelColor : th.ink), 'Couleur') : colorIn('theme.labelColor', th.labelColor, 'Noms de l’eau')}
                 <div class="cl-row"><span class="cl-k">${esc(T('Contour'))}</span>${seg(`${tsrc}halo`, [['aucun', 'Aucun'], ['halo', 'Halo du fond'], ['contour', 'Contour noir']], TS.halo ?? th.halo)}</div>`;
+            if (tsrc !== 'style.') tb += `<div class="cl-row"><span class="cl-k">${esc(T('Noms qui se chevauchent'))}</span>${seg('theme.overlap', [['cacher', 'Cacher'], ['montrer', 'Montrer tous']], th.overlap === 'montrer' ? 'montrer' : 'cacher')}</div>`;
             if (L?.type === 'source') tb += `<div class="cl-row"><span class="cl-k">${esc(T('Suit la courbe'))}</span>${check('style.follow', 'le nom suit la ligne (rivière, rue)', S.follow !== false)}</div>`;
             if (L?.type === 'text') tb += range('style.curve', 'Courbe', num(S.curve, 0), -100, 100, 5) + range('style.rotate', 'Rotation', num(S.rotate, 0), -90, 90, 1, '°');
             h += sec('texte', 'Texte', tb);

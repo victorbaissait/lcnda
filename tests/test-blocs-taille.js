@@ -101,7 +101,7 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env});
                 await p.waitForSelector('#workspace .is-pb-arranging .pb-grip');
                 const b = await cards(); sameSizes(a, b, 'en rangeant');
                 const before = await p.evaluate(k => JSON.parse(localStorage.getItem(k) || '{}'), AKEY);
-                await p.dragAndDrop(`#workspace [data-bloc-key="${ks[0]}"] .pb-grip`, `#workspace [data-bloc-key="${ks[1]}"]`, {targetPosition: W > 760 ? {x: 200, y: 60} : {x: 40, y: 200}});
+                await p.dragAndDrop(`#workspace [data-bloc-key="${ks[0]}"] .pb-grip`, `#workspace [data-bloc-key="${ks[1]}"]`, {targetPosition: await p.evaluate(k => { const r = document.querySelector(`#workspace [data-bloc-key="${k}"]`).getBoundingClientRect(); return {x: r.width - 30, y: r.height - 30}; }, ks[1])});
                 await sleep(400);
                 const after = await p.evaluate(k => JSON.parse(localStorage.getItem(k) || '{}'), AKEY);
                 assert.notDeepEqual(after, before, 'le ⠿ a rangé : ' + JSON.stringify(after));
@@ -134,7 +134,7 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env});
                     assert.ok(/écran étroit/.test(await p.textContent('.ui-actmenu')), 'l’aide du ⋯ le dit');
                     await p.keyboard.press('Escape');
                 }
-                await p.evaluate(() => window.LCNDA_EXT.pageBlocs.open(document.querySelector('#workspace [data-pb-auto]'))); await p.waitForSelector('dialog[open] [data-pb-body]');
+                await p.evaluate(() => window.LCNDA_EXT.pageBlocs.open(document.querySelector('#workspace [data-pb-root][data-pb-auto]'))); await p.waitForSelector('dialog[open] [data-pb-body]');
                 assert.ok(/écran étroit/.test(await p.textContent('dialog[open] [data-pb-body] .ui-hint')), 'l’aide de la fenêtre le dit');
                 await p.evaluate(() => document.querySelector('dialog[open]').close()); await sleep(200);
                 await p.evaluate(k => localStorage.setItem(k, '{}'), AKEY);

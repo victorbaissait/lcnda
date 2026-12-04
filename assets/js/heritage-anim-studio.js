@@ -17,6 +17,8 @@
     const T = (k, v) => (window.LCNDA_I18N?.t ? window.LCNDA_I18N.t(k, v) : String(k).replace(/\{(\w+)\}/g, (_, x) => v?.[x] ?? ''));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const RN = () => ext.animRender, EX = () => ext.animExport, FX = () => ext.animFx, AE = () => ext.audioEngine;
+    const secOpen = new Set(); // les parties repliables ouvertes (restent ouvertes quand le panneau se redessine)
+    const secTag = (id, on = false) => `<details class="an-sec" data-an-sec="${id}"${on || secOpen.has(id) ? ' open' : ''}>`;
     let kfClip = null; // 📋 les images clés copiées (d'un élément, d'un film à l'autre)
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const kiosk = () => document.body.classList.contains('is-kiosk');
@@ -757,20 +759,20 @@
                 ${rows}
                 ${ro ? '' : `<div class="an-row an-kfacts"><button type="button" class="button small secondary" data-an="kfcopy">📋 ${esc(T('Copier'))}</button><button type="button" class="button small secondary" data-an="kfpaste" ${kfClip ? '' : 'disabled'}>📋 ${esc(T('Coller ici'))}</button><button type="button" class="button small secondary" data-an="kfclear" ${ts.length ? '' : 'disabled'}>🗑 ${esc(T('Tout enlever'))}</button></div>`}
                 ${ts.length ? sel2('data-an-kfease', [['', '—'], ...FX().EASE_LIST.filter(x => x[0] !== 'bez')], '', 'Courbe de toutes ses images clés') : ''}
-                <details class="an-sec"><summary>🪄 ${esc(T('Préréglages d’animation'))}</summary>
+                ${secTag('preset')}<summary>🪄 ${esc(T('Préréglages d’animation'))}</summary>
                     ${sel2('data-an-preset', [['', '—'], ...Object.entries(FX().PRESETS).map(([k, d]) => [k, d.label])], '', 'Préréglage')}${sel2('data-an-presetd', [['.5', '0,5 s'], ['1', '1 s'], ['2', '2 s'], ['3', '3 s']], '1', 'Durée')}
                     ${ro ? '' : `<button type="button" class="button small secondary" data-an="preset">🪄 ${esc(T('Appliquer à partir d’ici'))}</button>`}</details>
-                <details class="an-sec"><summary>🔗 ${esc(T('Suivre, trembler, boucler'))}</summary>
+                ${secTag('expr')}<summary>🔗 ${esc(T('Suivre, trembler, boucler'))}</summary>
                     ${sel2('data-an-ex="parent"', [['', 'Aucun'], ...others.map(o => [o.key, o.label])], c.parent || '', 'Suit les mouvements de (parent)')}
                     ${sel2('data-an-ex="follow"', [['', 'Aucun'], ...others.map(o => [o.key, o.label])], fo.key || '', 'Suit avec retard')}${fo.key ? rng('data-an-ex="followDelay"', 0, 3, .05, Number(fo.delay) || .3, 'Retard (s)', `${Number(fo.delay ?? .3).toFixed(2)} s`) : ''}
                     ${rng('data-an-ex="wiggleAmp"', 0, .2, .005, Number(w.amp) || 0, 'Tremble : force', `${Math.round((Number(w.amp) || 0) * 100)} %`)}${Number(w.amp) > 0 ? rng('data-an-ex="wiggleFreq"', .2, 12, .1, Number(w.freq) || 2, 'Tremble : par seconde', `${Number(w.freq || 2).toFixed(1)}`) + rng('data-an-ex="wiggleRot"', 0, 45, 1, Number(w.rot) || 0, 'Tremble : rotation', `${Number(w.rot) || 0}°`) : ''}
                     ${sel2('data-an-ex="loop"', [['', 'Non'], ['cycle', 'Recommence (cycle)'], ['pingpong', 'Aller-retour']], c.loop || '', 'Après la dernière image clé')}</details>
-                <details class="an-sec"><summary>✂ ${esc(T('Masque et révélation'))}</summary>
+                ${secTag('mask')}<summary>✂ ${esc(T('Masque et révélation'))}</summary>
                     ${sel2('data-an-ex="maskShape"', [['', 'Aucun'], ['rect', 'Rectangle'], ['ellipse', 'Ellipse'], ['diamond', 'Losange']], m.shape || '', 'Masque')}
                     ${m.shape ? rng('data-an-ex="maskInset"', 0, .45, .01, Number(m.inset) || 0, 'Rentré', `${Math.round((Number(m.inset) || 0) * 100)} %`) + rng('data-an-ex="maskFeather"', 0, 5, .1, Number(m.feather) || 0, 'Bords adoucis', `${Number(m.feather) || 0} %`) + `<label class="ui-toggle an-f an-ftog"><input type="checkbox" data-an-ex="maskInvert" ${m.invert ? 'checked' : ''} ${dis}><i></i>${esc(T('Inverser (cacher l’intérieur)'))}</label>` : ''}
                     ${sel2('data-an-ex="revealDir"', [['', 'Aucune'], ['left', 'De gauche à droite'], ['right', 'De droite à gauche'], ['down', 'De haut en bas'], ['up', 'De bas en haut'], ['circle', 'En cercle']], c.revealDir || '', 'Révélation (anime « Révélation » ◆)')}
                     ${el.layer ? sel2('data-an-ex="matte"', [['', 'Aucun'], ...others.filter(o => o.layer).map(o => [o.key, o.label])], c.matte?.key || '', 'Masque de cache : se voit à travers') + (c.matte?.key ? sel2('data-an-ex="matteMode"', [['alpha', 'La forme (alpha)'], ['inverse', 'Hors de la forme (alpha inversé)'], ['luma', 'La clarté (luminance)']], c.matte.mode || 'alpha', 'Façon') : '') : ''}</details>
-                <details class="an-sec"><summary>✨ ${esc(T('Effets'))}</summary>
+                ${secTag('fx')}<summary>✨ ${esc(T('Effets'))}</summary>
                     ${rng('data-an-ex="glow"', 0, 1, .05, Number(c.glow) || 0, 'Lueur', `${Math.round((Number(c.glow) || 0) * 100)} %`)}${Number(c.glow) > 0 ? `<label class="an-f"><span>${esc(T('Couleur de la lueur'))}</span><input type="color" data-an-ex="glowColor" value="${esc(/^#[0-9a-f]{6}$/i.test(c.glowColor || '') ? c.glowColor : '#ffffff')}" ${dis}></label>` : ''}
                     <label class="an-f"><span>${esc(T('Teinte'))}</span><input type="color" data-an-ex="tint" value="${esc(/^#[0-9a-f]{6}$/i.test(c.tint || '') ? c.tint : '#888888')}" ${dis}></label>${c.tint ? rng('data-an-ex="tintAmt"', 0, 1, .05, Number(c.tintAmt ?? .5), 'Force de la teinte', `${Math.round(Number(c.tintAmt ?? .5) * 100)} %`) : ''}
                     ${sel2('data-an-ex="blend"', FX().BLENDS, c.blend || '', 'Mode de fusion')}
@@ -845,7 +847,7 @@
         /** ⏩ vitesse, à l'envers, effets de toute la scène */
         function sceneFxHtml(s) {
             const fxx = s.fx || {}, dis = ro ? 'disabled' : '', on = s.speed && Number(s.speed) !== 1 || s.reverse || FX().adjActive(fxx);
-            return `<details class="an-sec"${on ? ' open' : ''}><summary>⏩ ${esc(T('Vitesse et effets de la scène'))}</summary>
+            return `${secTag('scenefx', on)}<summary>⏩ ${esc(T('Vitesse et effets de la scène'))}</summary>
                 <label class="an-f"><span>${esc(T('Vitesse (la scène dure moins ou plus)'))}</span><select data-an-f="speed" ${dis}>${[[.25, '× 0,25'], [.5, '× 0,5'], [.75, '× 0,75'], [1, '× 1'], [1.5, '× 1,5'], [2, '× 2'], [3, '× 3'], [4, '× 4']].map(([k, l]) => `<option value="${k}" ${Number(s.speed || 1) === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
                 <label class="ui-toggle an-f an-ftog"><input type="checkbox" data-an-f="reverse" ${s.reverse ? 'checked' : ''} ${dis}><i></i>${esc(T('À l’envers (le temps recule)'))}</label>
                 ${FX().ADJ.map(([k, l, mn, mx, st]) => `<label class="an-f"><span>${esc(T(l))}</span><span class="an-pv"><input type="range" data-an-sfx="${k}" min="${mn}" max="${mx}" step="${st}" value="${Number(fxx[k]) || 0}" ${dis}><output>${Math.round((Number(fxx[k]) || 0) * 100) / 100}</output></span></label>`).join('')}
@@ -1007,6 +1009,7 @@
             return false;
         }
         dlg.addEventListener('input', e => { aeInput(e, false); });
+        dlg.addEventListener('toggle', e => { const d = e.target; if (d?.dataset?.anSec) { if (d.open) secOpen.add(d.dataset.anSec); else secOpen.delete(d.dataset.anSec); } }, true);
         /** 🎬 refait le film et le renvoie au Montage vidéo (le morceau garde le lien vers ce film : « ✎ Modifier l'animation ») */
         async function sendToMontage({q = Number(D().quality) || 1080, fps = Number(D().fps) || 30, fmt = '', onProgress = null, signal = null, keepOpen = false} = {}) {
             if (!toMontage && !ext.openAvEditor) return;

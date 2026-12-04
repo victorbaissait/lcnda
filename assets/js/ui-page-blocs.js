@@ -129,7 +129,11 @@
     function measure(root, blocks) {
         const W = root.clientWidth || root.getBoundingClientRect().width; if (!W) return;
         const nat = root.__pb.natW = root.__pb.natW || {};
-        blocks.forEach(b => { if (nat[b.key] || b.el.hidden) return; const r = b.el.getBoundingClientRect().width / W; if (!r) return; let best = '12', d = 9; WIDTHS.forEach(([v]) => { const e = Math.abs(Number(v) / 12 - r); if (e < d - 0.001) { d = e; best = v; } }); nat[b.key] = best; });
+        // un bloc seul sur sa ligne dans une page « l'un sous l'autre » : toute la ligne (12) — sa propre largeur (max-width, marges) s'y retrouve
+        // telle quelle ; arrondi à ¾ il rétrécissait (ex. un panneau de 750 px sur 1005 : ¾ = 665 px). Une grille ou un flex : la part mesurée.
+        const own = /^(inline-)?(grid|flex)$/.test(root.__pbNatDisp || ''), rc = new Map(blocks.filter(b => !b.el.hidden).map(b => [b.key, b.el.getBoundingClientRect()]));
+        const alone = (k, a) => ![...rc].some(([k2, o]) => k2 !== k && o.height > 0 && o.top < a.bottom - 1 && o.bottom > a.top + 1);
+        blocks.forEach(b => { if (nat[b.key] || b.el.hidden) return; const a = rc.get(b.key), r = a.width / W; if (!r) return; if (!own && alone(b.key, a)) { nat[b.key] = '12'; return; } let best = '12', d = 9; WIDTHS.forEach(([v]) => { const e = Math.abs(Number(v) / 12 - r); if (e < d - 0.001) { d = e; best = v; } }); nat[b.key] = best; });
     }
     /** l'état d'une racine : {blocks, order (présents), full, lay, widthOf(k), isOff(k)} */
     function stateOf(root) {
@@ -182,10 +186,13 @@
             // la disposition propre de la racine (lue une fois, avant nos classes) : une grille de fiches (.ui-cards, auto-fill) ou un flex
             // garde la sienne tant qu'aucune largeur n'est choisie — ↑ ↓ et ⠿ ne changent que l'ordre, chaque bloc garde exactement sa taille
             if (cfg.lazy && root.__pbNatDisp == null) { let d = ''; try { if (!root.classList.contains('pb-flow') && !root.classList.contains('pb-order')) d = getComputedStyle(root).display; } catch (_) {} root.__pbNatDisp = d; }
+            if (cfg.lazy && root.__pbNatGap == null) { let g = ''; try { if (/^(inline-)?(grid|flex)$/.test(root.__pbNatDisp)) { const v = parseFloat(getComputedStyle(root).columnGap); if (v > 0 && v < 80) g = v + 'px'; } } catch (_) {} root.__pbNatGap = g; }
             const own = flow && !!cfg.lazy && /^(inline-)?(grid|flex)$/.test(root.__pbNatDisp) && !Object.keys(s.lay.width).length;
             // les largeurs « comme dessinées » : mesurées tant que la page est dessinée par elle-même (sans notre grille de 12)
             if (cfg.lazy && !root.classList.contains('pb-flow')) measure(root, s.blocks);
             root.classList.toggle('pb-flow', flow && !own);
+            // la grille de 12 d'une grille de fiches garde son écart (¼ = la largeur d'une fiche, au pixel près)
+            if (cfg.lazy && root.__pbNatGap) { const g = flow && !own ? root.__pbNatGap : ''; if (root.style.columnGap !== g) root.style.columnGap = g; }
             root.classList.toggle('pb-order', own);
             const fixed = s.blocks.fixed || [];
             fixed.forEach(f => { const nb = s.blocks[f.after], o = !flow ? '' : f.after === 0 ? String(-1000 + fixed.indexOf(f)) : !nb ? String(100000 + fixed.indexOf(f)) : String((s.order.indexOf(nb.key) + 1) * 2 - 1); f.el.classList.toggle('pb-fixed', flow); if (f.el.style.order !== o) f.el.style.order = o; });

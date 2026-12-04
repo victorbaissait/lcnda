@@ -14,7 +14,11 @@
  *   - Carte libre : une source « Communes : <pays> » par pays installé, et « communes_monde » (params.country) qui dit quoi
  *     télécharger quand il manque (fc.notice.kind = 'install'). Chaque commune reçoit properties.count (ctx.events ou ctx.rows : par
  *     ses coordonnées, point dans le polygone, puis par son code ou son nom).
- * window.LCNDA_EXT.communesMonde = {index, refresh, isInstalled, installedList, countryName, approx, packOf, baseId, offerHtml, install, remove,
+ *   - 🗺 Carte, fond « Hors ligne » (et toutes les cartes qui en prennent les tuiles : fiches, Carte de la vie, Mes cartes…) : les
+ *     contours sont dessinés par le serveur dès le zoom 9 (lib/offline_world_communes.php) ; la Carte montre la source ↗ de chaque
+ *     pack visible, propose « ⤓ Contours des communes de <pays> (≈ X Mo) » pour le pays regardé (✕ : ne plus proposer) et
+ *     « 👪 Installer les pays de ma famille… » (les pays des événements, comptés sur l'ordinateur ; on coche, rien sans accord).
+ * window.LCNDA_EXT.communesMonde = {tileSig, owcInfo, whereIs, familyDialog, index, refresh, isInstalled, installedList, countryName, approx, packOf, baseId, offerHtml, install, remove,
  *   load, toGeoJSON, countEvents, placeOf, sourceDef}
  * Essai : tests/test-communes-monde.js.
  */
@@ -69,7 +73,9 @@
     /** un pays installé ou retiré : le fond est relu, les réglages ouverts se refont, la carte libre connaît la source */
     function changed() {
         const dc = DC(); if (dc?.forget) { (idx || []).forEach(e => dc.forget(baseId(e.c))); installed.forEach(cc => dc.forget(baseId(cc))); }
-        registerSources(); paintOffers();
+        registerSources(); paintOffers(); owcInfo(true);
+        // 🗺 la Carte ouverte sur le fond hors ligne : redessinée (les nouvelles tuiles ont une autre adresse : &w=)
+        if (A().state?.module === 'carte' && root.document?.querySelector?.('#map-stage .cmw-map')) { try { A().setModule?.('carte', false); } catch (_) {} }
         try { root.dispatchEvent?.(new CustomEvent('lcnda:communes-monde', {detail: {installed: installedList()}})); } catch (_) {}
         // l'éditeur de diagramme ouvert : ses réglages se refont (le niveau « Communes (villes) » apparaît ou part)
         root.document?.querySelectorAll?.('select[data-opt="country"]').forEach(sel => { try { sel.dispatchEvent(new Event('input', {bubbles: true})); } catch (_) {} });
@@ -163,19 +169,101 @@
         return true;
     }
 
+    /* ─────────── 🗺 la Carte, fond « Hors ligne » : les contours sont dessinés par le serveur (lib/offline_world_communes.php,
+       dès le zoom 9) ; ici : la source ↗ de chaque pack affiché, la proposition « ⤓ Contours des communes de … » pour le pays
+       regardé, et « 👪 Pays de ma famille… ». Rien ne part sur Internet : le pays sous le centre est trouvé sur l'ordinateur. ─────────── */
+    const tileSig = () => [...installed].sort().join('.').toLowerCase();
+    let owc = null, owcP = null;
+    function owcInfo(force = false) {
+        if (force) { owc = null; owcP = null; }
+        if (owc) return Promise.resolve(owc);
+        if (!owcP) owcP = Promise.resolve(A().api ? A().api('gp_owc_info') : null).then(j => (owc = {packs: Array.isArray(j?.packs) ? j.packs : [], min: Number(j?.min_zoom) || 9})).catch(() => { owcP = null; return {packs: [], min: 9}; });
+        return owcP;
+    }
+    const whereCache = new Map();
+    function whereIs(lon, lat) {
+        const k = `${Math.round(lon * 4) / 4},${Math.round(lat * 4) / 4}`;
+        if (!whereCache.has(k)) { const p = Promise.resolve(A().api ? A().api('gp_owc_where', {lon: lon.toFixed(3), lat: lat.toFixed(3)}) : null).then(j => String(j?.cc || '')).catch(() => { whereCache.delete(k); return ''; }); whereCache.set(k, p); if (whereCache.size > 400) whereCache.delete(whereCache.keys().next().value); }
+        return whereCache.get(k);
+    }
+    const DISMISS_KEY = 'lcnda-cmw-carte-non';
+    const dismissed = () => { try { return new Set(JSON.parse(root.localStorage?.getItem(DISMISS_KEY) || '[]')); } catch (_) { return new Set(); } };
+    const dismiss = cc => { try { const d = dismissed(); d.add(cc); root.localStorage?.setItem(DISMISS_KEY, JSON.stringify([...d].slice(-60))); } catch (_) {} };
+    const BUILTIN = new Set(['FR', 'BE', 'CH', 'LU', 'MC']);
+    const xToLon = (x, z) => x / (256 * 2 ** z) * 360 - 180;
+    const yToLat = (y, z) => { const n = Math.PI - 2 * Math.PI * y / (256 * 2 ** z); return 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n))); };
+    let mapTimer = 0, mapSeq = 0;
+    function mapHint({stage, left, top, z, width, height}) {
+        if (!stage) return;
+        const src = stage.querySelector('#map-tiles .map-tile')?.getAttribute('src') || '';
+        let box = stage.querySelector(':scope > .cmw-map');
+        if (!/action=offline_tile/.test(src)) { box?.remove(); return; }
+        if (!box) { box = root.document.createElement('div'); box.className = 'cmw-map'; box.setAttribute('aria-live', 'polite'); stage.appendChild(box);
+            ['pointerdown', 'mousedown', 'touchstart', 'dblclick', 'wheel'].forEach(t => box.addEventListener(t, e => e.stopPropagation(), {passive: true})); } // pas de glissé de la carte depuis la boîte
+        clearTimeout(mapTimer); const seq = ++mapSeq;
+        mapTimer = setTimeout(async () => {
+            const view = [xToLon(left, z), yToLat(top + height, z), xToLon(left + width, z), yToLat(top, z)];
+            const lon = xToLon(left + width / 2, z), lat = yToLat(top + height / 2, z);
+            ensure();
+            const [inf, cc] = await Promise.all([owcInfo(), z >= 5 && !kiosk() ? whereIs(lon, lat) : Promise.resolve('')]);
+            if (cc && !BUILTIN.has(cc)) await index();
+            if (seq !== mapSeq || !box.isConnected) return;
+            const parts = [];
+            if (z >= inf.min) inf.packs.filter(p => Array.isArray(p.bbox) && !(p.bbox[2] < view[0] || p.bbox[0] > view[2] || p.bbox[3] < view[1] || p.bbox[1] > view[3])).forEach(p => {
+                const href = /^https:\/\//.test(p.licence_url || '') ? p.licence_url : '';
+                parts.push(`<span class="cmw-attr">🏘 ${esc(T('Communes : {p}', {p: countryName(p.cc)}))} — ${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(p.licence || p.source)} ↗</a>` : esc(p.licence || p.source)}${p.source ? ` <small class="muted">· ${esc(p.source)}</small>` : ''}</span>`);
+            });
+            const e = cc && !BUILTIN.has(cc) ? entry(cc) : null;
+            if (e && !installed.has(cc) && !dismissed().has(cc) && !kiosk()) {
+                parts.push(`<span class="cmw-offer-map"><button type="button" class="button small secondary" data-cmw-install="${esc(cc)}" title="${esc(T('Seul le nom du pack est demandé au dépôt de LCNDA : rien de personnel n’est envoyé.'))}">⤓ ${esc(Number(e.size) ? T('Contours des communes {p} (≈ {s})', {p: ofCountry(cc), s: fmtSize(e.size)}) : T('Contours des communes {p}', {p: ofCountry(cc)}))}</button><button type="button" class="cmw-x" data-cmw-dismiss="${esc(cc)}" aria-label="${esc(T('Ne plus proposer'))}" title="${esc(T('Ne plus proposer'))}">✕</button></span>`);
+            }
+            if (!kiosk() && (parts.length || z >= 5)) parts.push(`<button type="button" class="btn-link cmw-fam" data-cmw-family>👪 ${esc(T('Installer les pays de ma famille…'))}</button>`);
+            const html = parts.join('');
+            if (box.innerHTML !== html) box.innerHTML = html;
+            box.hidden = !html;
+        }, 350);
+    }
+    /** 👪 les pays où la généalogie a des événements (compté sur l'ordinateur) : l'utilisateur coche, rien ne s'installe sans lui */
+    async function familyDialog() {
+        if (kiosk()) { A().toast?.(T('Mode consultation : rien ne se télécharge.'), 'error'); return false; }
+        const [, , fam] = await Promise.all([index(), refresh(), Promise.resolve(A().api ? A().api('gp_owc_family') : {countries: []}).catch(() => ({countries: []}))]);
+        const list = (fam?.countries || []).filter(c => CC_RE.test(c.cc));
+        const offer = list.filter(c => entry(c.cc)), here = list.filter(c => BUILTIN.has(c.cc)), none = list.filter(c => !entry(c.cc) && !BUILTIN.has(c.cc));
+        const n = v => Number(v || 0).toLocaleString('fr-FR');
+        const row = c => { const e = entry(c.cc), on = installed.has(c.cc);
+            return `<label class="cmw-fam-row"><input type="checkbox" name="cc" value="${esc(c.cc)}" data-size="${Number(e.size) || 0}"${on ? ' disabled checked' : ''}> <span><b>${esc(countryName(c.cc))}</b> · ${esc(T('{n} événements', {n: n(c.n)}))} · ${on ? esc(T('installé')) : `≈ ${esc(fmtSize(e.size))}`}</span></label>`; };
+        const body = `<p class="ui-hint">${esc(T('Les pays où ta généalogie a des événements (comptés sur l’ordinateur). Coche ceux dont tu veux les contours des communes : rien ne s’installe sans ton accord, et seul le nom de chaque pack est demandé au dépôt de LCNDA.'))}</p>`
+            + (offer.length ? `<div class="cmw-fam-list">${offer.map(row).join('')}</div><p class="muted" data-cmw-fam-total></p>` : `<p class="muted">${esc(T('Aucun pays à proposer : les événements sont en France, en Belgique, en Suisse ou au Luxembourg (déjà dans l’app), ou dans un pays pas encore proposé.'))}</p>`)
+            + (here.length ? `<p class="muted"><small>${esc(T('Déjà dans l’app : {l}.', {l: here.map(c => countryName(c.cc)).join(', ')}))}</small></p>` : '')
+            + (none.length ? `<p class="muted"><small>${esc(T('Pas encore proposés : {l}.', {l: none.map(c => countryName(c.cc)).join(', ')}))}</small></p>` : '');
+        const ext2 = ext.openDialog; if (!ext2) return false;
+        return new Promise(resolve => {
+            let started = false;
+            ext2({eyebrow: T('🏘 COMMUNES DU MONDE'), title: T('Installer les pays de ma famille'), submitLabel: offer.some(c => !installed.has(c.cc)) ? T('Installer') : T('Fermer'), body,
+                onSubmit: form => { const ids = [...form.querySelectorAll('input[name=cc]:checked:not(:disabled)')].map(i => packOf(i.value));
+                    if (!ids.length) return true;
+                    started = true; GP()?.install?.(ids).then(() => refresh()).then(() => { changed(); resolve(true); }, () => resolve(false)); return true; },
+                onOpen: d => { const total = () => { const t = [...d.querySelectorAll('input[name=cc]:checked:not(:disabled)')].reduce((a, i) => a + Number(i.dataset.size || 0), 0); const el = d.querySelector('[data-cmw-fam-total]'); if (el) el.textContent = t ? T('À télécharger : ≈ {s}', {s: fmtSize(t)}) : T('Rien de coché.'); };
+                    d.addEventListener('change', total); total(); d.addEventListener('close', () => { if (!started) resolve(false); }); }});
+        });
+    }
+
     /* ─────────── dans la page ─────────── */
     if (root.document) {
         root.document.addEventListener('click', ev => {
             const b = ev.target.closest?.('[data-cmw-install]'); if (b) { ev.preventDefault(); b.disabled = true; install(b.dataset.cmwInstall).finally(() => { if (b.isConnected) b.disabled = false; }); return; }
             const r = ev.target.closest?.('[data-cmw-remove]'); if (r) { ev.preventDefault(); remove(r.dataset.cmwRemove); }
+            const x = ev.target.closest?.('[data-cmw-dismiss]'); if (x) { ev.preventDefault(); dismiss(x.dataset.cmwDismiss); x.closest('.cmw-offer-map')?.remove(); return; }
+            const f = ev.target.closest?.('[data-cmw-family]'); if (f) { ev.preventDefault(); familyDialog(); }
         });
         root.addEventListener?.('lcnda:installs-changed', () => { setTimeout(() => refresh().then(d => { if (d) changed(); }), 0); });
         root.addEventListener?.('lcnda:carte-libre-ready', () => registerSources());
         root.document.addEventListener('lcnda:carte-libre-ready', () => registerSources());
         // au démarrage : rien de lourd (ni l'index, ni un fond) ; ce qui est installé est lu sur l'ordinateur un peu plus tard (gp_status)
+        (ext.mapDraw = ext.mapDraw || []).push(o => { try { mapHint(o); } catch (_) {} });
         const boot = () => { registerSources(); setTimeout(ensure, 1500); };
         if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', boot, {once: true}); else boot();
     }
-    ext.communesMonde = {ofCountry, index, refresh, isInstalled, installedList, countryName, approx, packOf, baseId, offerHtml, install, remove, load, toGeoJSON, countEvents, placeOf, sourceDef, registerSources,
+    ext.communesMonde = {tileSig, owcInfo, whereIs, familyDialog, ofCountry, index, refresh, isInstalled, installedList, countryName, approx, packOf, baseId, offerHtml, install, remove, load, toGeoJSON, countEvents, placeOf, sourceDef, registerSources,
         get list() { return idx || []; }};
 })(typeof window !== 'undefined' ? window : globalThis);
