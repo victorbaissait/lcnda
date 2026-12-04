@@ -320,6 +320,7 @@ body.is-kiosk .succ-chrono-float, html.ms-open .succ-chrono-float, body.is-kiosk
 .succ-tabbar .succ-tabs { margin: 0; }
 .succ-tabbar .succ-tabrow { display: flex; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; flex: 0 1 auto; min-width: 0; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
 .succ-tabrow::-webkit-scrollbar { display: none; }
+.succ-tabrow > .succ-tab-out { display: none !important; }
 .succ-tabs > .succ-tab, .succ-fams > button { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex: none; }
 .succ-ti { font-style: normal; }
 .succ-k { display: inline-block; min-width: 16px; padding: 0 5px; font: 800 10.5px/15px system-ui, sans-serif; text-align: center; border: 1.5px solid var(--succ-line); background: var(--succ-soft); color: inherit; }

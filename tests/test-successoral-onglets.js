@@ -290,6 +290,27 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env});
         });
         await ctx.close();
 
+        await t('un dossier en fenêtre étroite : aucun onglet coupé ; ceux qui ne tiennent pas en entier sont dans « Plus ▾ » (le nombre juste), l’onglet ouvert reste visible', async () => {
+            const {ctx: c3, pg: p3, errs: e3} = await newCtx(1400, 900);
+            await p3.goto(base + '#successoral'); await p3.waitForFunction(() => window.LCNDA_EXT?.successoral, null, {timeout: 30000});
+            for (const [wd, tab] of [[1400, 'dossier'], [1000, 'journal'], [760, 'dossier'], [500, 'journal']]) {
+                await p3.setViewportSize({width: wd, height: 900});
+                await p3.evaluate(([id, k]) => window.LCNDA_EXT.successoral.openCase(id, k), [CID, tab]);
+                await p3.waitForSelector(`[data-succ-tab="${tab}"].is-active`, {state: 'attached'});
+                await p3.waitForTimeout(250);
+                const r = await p3.evaluate(() => { const bar = document.querySelector('.succ-tabbar[data-succ-layout="line"]'), row = bar.querySelector('.succ-tabrow'), more = bar.querySelector('[data-succ-more]');
+                    const rr = row.getBoundingClientRect(), mr = more.hidden ? null : more.getBoundingClientRect(), all = [...row.children];
+                    const shown = all.filter(b => b.getBoundingClientRect().width > 0), hidden = all.filter(b => !b.getBoundingClientRect().width);
+                    return {cut: shown.filter(b => { const x = b.getBoundingClientRect(); return x.left < rr.left - 1 || x.right > rr.right + 1 || (mr && x.right > mr.left + 1); }).map(b => b.dataset.succTab),
+                        hidden: hidden.map(b => b.dataset.succTab), n: more.hidden ? 0 : +(more.querySelector('[data-succ-moren]').textContent || 0), active: shown.some(b => b.classList.contains('is-active')), side: document.documentElement.scrollWidth > innerWidth + 1}; });
+                assert.deepEqual(r.cut, [], `${wd} px : onglets coupés ${r.cut}`);
+                assert.equal(r.n, r.hidden.length, `${wd} px : « Plus » compte ${r.n}, cachés ${r.hidden}`);
+                assert.ok(r.active, `${wd} px : l’onglet ouvert est visible`);
+                assert.ok(!r.side, `${wd} px : pas de défilement de côté`);
+                if (wd === 500) assert.ok(r.hidden.length > 0, 'à 500 px, des onglets passent dans « Plus »');
+            }
+            assert.deepEqual(e3, []); await c3.close();
+        });
         await t('390 px : la fenêtre et la page sans défilement de côté, un onglet à moi ouvert', async () => {
             const {ctx: c2, pg: p2, errs: e2} = await newCtx(390, 844);
             await p2.goto(base + '#successoral'); await p2.waitForFunction(() => window.LCNDA_EXT?.succOnglets, null, {timeout: 30000});

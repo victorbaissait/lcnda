@@ -180,7 +180,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/photo-courriers.css?v=3">
     <link rel="stylesheet" href="assets/css/sante.css?v=1">
     <link rel="stylesheet" href="assets/css/cousinade.css?v=2">
-    <link rel="stylesheet" href="assets/css/successoral.css?v=9">
+    <link rel="stylesheet" href="assets/css/successoral.css?v=10">
     <link rel="stylesheet" href="assets/css/successoral-plus2.css?v=2">
     <link rel="stylesheet" href="assets/css/successoral-plus3.css?v=2"><!-- 🧰 Successions : boîte à outils d’un dossier -->
     <link rel="stylesheet" href="assets/css/complements.css?v=3">
@@ -1658,7 +1658,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-successoral-outils-core.js?v=2" defer></script>
 <script src="assets/js/heritage-successoral-plus2-core.js?v=5" defer></script>
 <script src="assets/js/heritage-successoral-plus3-core.js?v=1" defer></script>
-<script src="assets/js/heritage-successoral.js?v=20" defer></script>
+<script src="assets/js/heritage-successoral.js?v=21" defer></script>
 <script src="assets/js/heritage-successoral-dossiers.js?v=15" defer></script>
 <script src="assets/js/heritage-successoral-outils.js?v=3" defer></script>
 <script src="assets/js/heritage-successoral-plus2.js?v=7" defer></script>

@@ -442,13 +442,23 @@
         if (page) { const narrow = () => { if (page.isConnected) page.classList.toggle('succ-narrow', page.getBoundingClientRect().width < 700); }; narrow(); try { new ResizeObserver(narrow).observe(page); } catch (_) {} }
         const bar = w.querySelector('.succ-tabbar[data-succ-layout="line"]'); if (!bar) return;
         const row = bar.querySelector('.succ-tabrow'), more = bar.querySelector('[data-succ-more]');
-        const upd = () => { if (!row.isConnected) return; const rr = row.getBoundingClientRect(); const out = [...row.children].filter(b => { const r = b.getBoundingClientRect(); return r.right > rr.right + 1 || r.left < rr.left - 1; });
-            bar._out = out.map(b => b.dataset.succTab); if (more.hidden !== !out.length) more.hidden = !out.length; more.querySelector('[data-succ-moren]').textContent = out.length ? String(out.length) : ''; };
-        const act = row.querySelector('.is-active');
-        const show = () => { if (!act) return; const r = act.getBoundingClientRect(), rr = row.getBoundingClientRect(); if (r.right > rr.right) row.scrollLeft += r.right - rr.right + 2; else if (r.left < rr.left) row.scrollLeft -= rr.left - r.left + 2; };
-        upd(); show(); upd(); requestAnimationFrame(() => { show(); upd(); });
-        row.addEventListener('scroll', upd, {passive: true});
-        try { new ResizeObserver(upd).observe(row); } catch (_) {}
+        /* un onglet ne reste jamais coupé : ceux qui ne tiennent pas EN ENTIER sont retirés de la ligne et passent dans « Plus ▾ »
+           (dans l'ordre ; l'onglet ouvert reste toujours visible) */
+        let busy = false;
+        const upd = () => { if (!row.isConnected || busy) return; busy = true;
+            const tabs = [...row.children]; tabs.forEach(b => b.classList.remove('succ-tab-out')); row.scrollLeft = 0;
+            let out = [];
+            if (row.scrollWidth > row.clientWidth + 1 || row.getBoundingClientRect().right > bar.getBoundingClientRect().right + 1) {
+                more.hidden = false;
+                const room = bar.getBoundingClientRect().width - more.getBoundingClientRect().width - 1, w = tabs.map(b => b.getBoundingClientRect().width);
+                const ai = tabs.findIndex(b => b.classList.contains('is-active')); let used = ai >= 0 ? w[ai] : 0; const keep = new Set(ai >= 0 ? [ai] : []);
+                tabs.forEach((b, i) => { if (i === ai) return; if (used + w[i] <= room) { used += w[i]; keep.add(i); } else used = Infinity; });
+                out = tabs.filter((b, i) => !keep.has(i)); out.forEach(b => b.classList.add('succ-tab-out'));
+            }
+            bar._out = out.map(b => b.dataset.succTab); if (more.hidden !== !out.length) more.hidden = !out.length; more.querySelector('[data-succ-moren]').textContent = out.length ? String(out.length) : '';
+            busy = false; };
+        upd(); requestAnimationFrame(upd);
+        try { new ResizeObserver(() => requestAnimationFrame(upd)).observe(bar); } catch (_) {}
         row.addEventListener('wheel', e => { if (row.scrollWidth > row.clientWidth + 1 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { row.scrollLeft += e.deltaY; e.preventDefault(); } }, {passive: false});
         more.addEventListener('click', () => {
             const TABS = tabsOf(), counts = cur.data ? tabCounts(cur.data, cur.R, cur.R && !cur.R.error ? piecesOf(cur.data, cur.R) : null) : {};
