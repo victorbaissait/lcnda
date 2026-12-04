@@ -17106,6 +17106,7 @@
  "Bloc montré :": "Pokazany blok:",
  "Bloc supprimé.": "Usunięto blok.",
  "Bloc surtout utile pour une fiche féminine.": "Blok przydatny głównie dla karty kobiety.",
+ "Blocs": "Bloki",
  "Blocs @media du CSS": "Bloki @media w CSS",
  "Blocs à afficher sur demande": "Bloki pokazywane na żądanie",
  "Blocs à afficher sur la fiche": "Bloki widoczne na karcie",
@@ -60997,6 +60998,7 @@
   "many": "projektów",
   "other": "projekty"
  },
+ "Projet": "Projekt",
  "PROJET — à vérifier et compléter par le notaire. Calcul indicatif établi d’après les fiches de la base.": "PROJEKT — do sprawdzenia i uzupełnienia przez notariusza. Orientacyjne wyliczenie na podstawie kart z bazy.",
  "Projet « {name} » (📂 Fichier → Ouvrir un projet pour le retrouver)": "Projekt „{name}” (📂 Plik → Otwórz projekt, aby go odnaleźć)",
  "Projet « {name} » rouvert": "Ponownie otwarto projekt „{name}”",

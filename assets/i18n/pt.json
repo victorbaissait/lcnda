@@ -16993,6 +16993,7 @@
  "Bloc montré :": "Bloco mostrado:",
  "Bloc supprimé.": "Bloco eliminado.",
  "Bloc surtout utile pour une fiche féminine.": "Bloco útil sobretudo para uma ficha feminina.",
+ "Blocs": "Blocos",
  "Blocs @media du CSS": "Blocos @media do CSS",
  "Blocs à afficher sur demande": "Blocos a mostrar a pedido",
  "Blocs à afficher sur la fiche": "Blocos a mostrar na ficha",
@@ -60377,6 +60378,7 @@
   "other": "projetos",
   "many": "projetos"
  },
+ "Projet": "Projeto",
  "PROJET — à vérifier et compléter par le notaire. Calcul indicatif établi d’après les fiches de la base.": "RASCUNHO — a verificar e completar pelo notário. Cálculo indicativo feito a partir das fichas da base.",
  "Projet « {name} » (📂 Fichier → Ouvrir un projet pour le retrouver)": "Projeto «{name}» (📂 Ficheiro → Abrir um projeto para o reencontrar)",
  "Projet « {name} » rouvert": "Projeto «{name}» reaberto",

@@ -16880,6 +16880,7 @@
  "Bloc montré :": "Gezeigter Block:",
  "Bloc supprimé.": "Block gelöscht.",
  "Bloc surtout utile pour une fiche féminine.": "Block vor allem für den Eintrag einer Frau nützlich.",
+ "Blocs": "Blöcke",
  "Blocs @media du CSS": "@media-Blöcke im CSS",
  "Blocs à afficher sur demande": "Blöcke auf Wunsch anzeigen",
  "Blocs à afficher sur la fiche": "Blöcke im Eintrag anzeigen",
@@ -59757,6 +59758,7 @@
   "one": "Projekt",
   "other": "Projekte"
  },
+ "Projet": "Projekt",
  "PROJET — à vérifier et compléter par le notaire. Calcul indicatif établi d’après les fiches de la base.": "ENTWURF — vom Notar zu prüfen und zu ergänzen. Unverbindliche Berechnung anhand der Einträge der Datenbank.",
  "Projet « {name} » (📂 Fichier → Ouvrir un projet pour le retrouver)": "Projekt „{name}“ (📂 Datei → Projekt öffnen, um es wiederzufinden)",
  "Projet « {name} » rouvert": "Projekt „{name}“ wieder geöffnet",

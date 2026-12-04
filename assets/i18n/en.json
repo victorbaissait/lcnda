@@ -16880,6 +16880,7 @@
  "Bloc montré :": "Block shown:",
  "Bloc supprimé.": "Block deleted.",
  "Bloc surtout utile pour une fiche féminine.": "Block mostly useful for a woman’s record.",
+ "Blocs": "Blocks",
  "Blocs @media du CSS": "@media blocks in the CSS",
  "Blocs à afficher sur demande": "Blocks shown on request",
  "Blocs à afficher sur la fiche": "Blocks to show on the record",
@@ -59757,6 +59758,7 @@
   "one": "project",
   "other": "projects"
  },
+ "Projet": "Project",
  "PROJET — à vérifier et compléter par le notaire. Calcul indicatif établi d’après les fiches de la base.": "DRAFT — to be checked and completed by the notary. Indicative calculation based on the records in the database.",
  "Projet « {name} » (📂 Fichier → Ouvrir un projet pour le retrouver)": "Project “{name}” (📂 File → Open a project to find it again)",
  "Projet « {name} » rouvert": "Project “{name}” reopened",

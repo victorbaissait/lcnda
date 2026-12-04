@@ -51,7 +51,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/tresors.css?v=18">
     <link rel="stylesheet" href="assets/css/tresors-design.css?v=1"><!-- 🎨 Design de chaque trésor -->
     <link rel="stylesheet" href="assets/css/diagrams.css?v=30">
-    <link rel="stylesheet" href="assets/css/ui.css?v=39">
+    <link rel="stylesheet" href="assets/css/ui.css?v=40">
     <link rel="stylesheet" href="assets/css/saisies.css?v=4">
     <link rel="stylesheet" href="assets/css/board-shapelib.css?v=2">
     <link rel="stylesheet" href="assets/css/shape-picker.css?v=1"><!-- 📚 le sélecteur de formes commun (avatar, traits de cadre, fonds) -->
@@ -1310,15 +1310,15 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-carte-couleurs.js?v=7" defer></script><!-- 🎨 couleurs et formes des sortes sur toutes les cartes (Réglages → Cartes et fonds de carte) -->
 <script src="assets/js/app-carte.js?v=27" defer></script>
 <script src="assets/js/app-tableau-de-bord.js?v=33" defer></script>
-<script src="assets/js/app-enquetes.js?v=29" defer></script>
-<script src="assets/js/app-enquetes-six.js?v=1" defer></script><!-- 🕵️ Enquêtes : 📷 Enquête photo et 📌 Pistes (grille 3 × 2) -->
+<script src="assets/js/app-enquetes.js?v=30" defer></script>
+<script src="assets/js/app-enquetes-six.js?v=2" defer></script><!-- 🕵️ Enquêtes : 📷 Enquête photo et 📌 Pistes (grille 3 × 2) -->
 <script src="assets/js/heritage-enquete-perso.js?v=11" defer></script><!-- 🧩 page d’une enquête à la carte : blocs, cadres à soi, documents, cotes, états et champs des pistes, frise / carte / tableau, modèles -->
 <script src="assets/js/heritage-cotes.js?v=4" defer></script><!-- 🏷 cotes d’archives : fiche d’une cote (reconnue partout), menu 🧺 📎, liste « 🏷 Cotes » (lib/cotes.php) -->
 
 <script src="assets/js/app-chrono-recherche.js?v=1" defer></script>
 <script src="assets/js/app-harmony.js?v=10" defer></script>
 <script src="assets/js/app-fonts.js?v=6" defer></script><!-- 🔤 la liste commune des polices (toutes, en familles, + mes polices, ordinateur) et le sélecteur commun -->
-<script src="assets/js/app-ui.js?v=54" defer></script>
+<script src="assets/js/app-ui.js?v=55" defer></script>
 <script src="assets/js/heritage-cadres.js?v=13" defer></script><!-- 🖌 cadres : trait, couleur, coins des blocs, widgets et sections -->
 <script src="assets/js/heritage-cadres-traits.js?v=3" defer></script><!-- ✏️ Mes traits : dessiner un trait de cadre à soi -->
 <script src="assets/js/heritage-cadres-pages.js?v=17" defer></script><!-- 🖼 Cadres… de chaque page, onglet et carte -->
@@ -1421,7 +1421,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-controle.js?v=15" defer></script>
 <script src="assets/js/heritage-commune-histoire.js?v=2" defer></script>
 <script src="assets/js/heritage-records.js?v=15" defer></script>
-<script src="assets/js/heritage-research.js?v=49" defer></script>
+<script src="assets/js/heritage-research.js?v=50" defer></script>
 <script src="assets/js/heritage-av.js?v=23" defer></script>
 <script src="assets/js/heritage-recueil-table.js?v=11" defer></script>
 <script src="assets/js/heritage-recueil-sens.js?v=2" defer></script>
@@ -1511,7 +1511,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-tresors-epoque.js?v=3" defer></script>
 <script src="assets/js/heritage-tresors-jeux2.js?v=3" defer></script>
 <script src="assets/js/heritage-retouch-simple.js?v=16" defer></script>
-<script src="assets/js/heritage-fiches.js?v=41" defer></script>
+<script src="assets/js/heritage-fiches.js?v=42" defer></script>
 
 <script src="assets/js/heritage-genealogies.js?v=7" defer></script>
 <script src="assets/js/heritage-periodicals.js?v=21" defer></script>

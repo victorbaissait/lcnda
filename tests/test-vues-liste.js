@@ -138,21 +138,34 @@ echo json_encode(compact('a', 'b', 'c', 'i1', 'i2', 'i3', 'm'));`], {cwd: root, 
         });
 
         await t('390 px, thème sombre : le nom et une ligne grise, rien ne déborde', async () => {
-            await p.setViewportSize({width: 390, height: 844});
-            await p.evaluate(() => { document.documentElement.dataset.theme = 'dark'; try { localStorage.setItem('genealogie-theme', 'dark'); } catch (_) {} });
-            for (const k of Object.keys(PAGES)) {
-                await PAGES[k].go(); await p.waitForSelector(`${PAGES[k].page} table.ui-ltab tbody tr`, {timeout: 20000}); await sleep(300);
-                const r = await p.$eval(`${PAGES[k].page} tbody tr.ui-ltab-row`, tr => ({head: getComputedStyle(tr.closest('table').tHead).display, sub: tr.querySelector('.ui-ltab-sub') ? getComputedStyle(tr.querySelector('.ui-ltab-sub')).display : getComputedStyle(tr.querySelector('.ui-ltab-text'), '::after').display, cols: [...tr.querySelectorAll('td.ui-ltab-c')].filter(x => getComputedStyle(x).display !== 'none').length, h: tr.getBoundingClientRect().height}));
-                assert.strictEqual(r.head, 'none', k); assert.strictEqual(r.sub, 'block', k); assert.strictEqual(r.cols, 0, k); assert.ok(r.h < 90, k + ' ' + r.h);
-                const over = await p.evaluate(sel => [...document.querySelectorAll(`${sel} *`)].filter(e => { const b = e.getBoundingClientRect(); return b.width && b.right > window.innerWidth + 1 && !e.closest('.ui-ph-menu'); }).map(e => e.className || e.tagName).slice(0, 4), PAGES[k].page);
-                assert.deepStrictEqual(over, [], k);
-                assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), k + ' : pas de défilement de côté');
-                const bg = await p.$eval(`${PAGES[k].page} .ui-ltab-wrap`, e => getComputedStyle(e).backgroundColor);
-                assert.notStrictEqual(bg, 'rgb(255, 255, 255)', k + ' fond sombre');
-                if (SHOT) await p.screenshot({path: path.join(SHOT, `${k}-390-sombre.png`)});
-            }
-            await p.setViewportSize({width: 1440, height: 900});
-            await p.evaluate(() => { document.documentElement.dataset.theme = 'light'; try { localStorage.removeItem('genealogie-theme'); } catch (_) {} });
+            // le vrai thème sombre de l'app (genealogie-design), avec les choix « Liste » de la première fenêtre
+            const keep = await p.evaluate(() => JSON.stringify(Object.fromEntries(Object.keys(localStorage).filter(k => /^lcnda-(view|listbar|sort):|^genealogie-menu-|^genealogie-baissait-ui-v2$/.test(k)).map(k => [k, localStorage.getItem(k)]))));
+            const c2 = await browser.newContext({viewport: {width: 390, height: 844}, colorScheme: 'dark'});
+            await c2.addInitScript(j => { try { if (sessionStorage.getItem('t2')) return; sessionStorage.setItem('t2', '1'); Object.entries(JSON.parse(j)).forEach(([k, v]) => localStorage.setItem(k, v)); localStorage.setItem('genealogie-menu-hidden', '[]'); localStorage.setItem('genealogie-design', JSON.stringify({preset: 'dark'})); } catch (_) {} }, keep);
+            const p2 = await c2.newPage(); p2.on('pageerror', e => errs.push(e.message));
+            await p2.goto(base); await p2.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.enqSix && window.LCNDA_EXT?.atelier && window.LCNDA_EXT?.fiches && window.LCNDA_UI?.listTableHtml, null, {timeout: 40000});
+            const go2 = {
+                enquetes: () => p2.evaluate(() => { const A = window.LCNDA_APP; Object.assign(A.state, {enquetesTab: 'enquetes', currentInvestigationId: 0}); A.setModule('enquetes'); }),
+                photo: () => p2.evaluate(() => { const A = window.LCNDA_APP; Object.assign(A.state, {enquetesTab: 'photo', currentInvestigationId: 0}); A.setModule('enquetes'); }),
+                atelier: () => p2.evaluate(() => { const A = window.LCNDA_APP; if (A.state.atelier) A.state.atelier.project = 0; Object.assign(A.state, {enquetesTab: 'atelier', currentInvestigationId: 0}); A.setModule('enquetes'); }),
+                fiches: () => p2.evaluate(() => { const A = window.LCNDA_APP; A.state.ficheId = 0; A.setModule('fiches'); }),
+            };
+            try {
+                for (const k of Object.keys(PAGES)) {
+                    await go2[k](); await p2.waitForSelector(`${PAGES[k].page} table.ui-ltab tbody tr`, {timeout: 20000}); await sleep(400);
+                    const r = await p2.$eval(`${PAGES[k].page} tbody tr.ui-ltab-row`, tr => ({head: getComputedStyle(tr.closest('table').tHead).display, sub: tr.querySelector('.ui-ltab-sub') ? getComputedStyle(tr.querySelector('.ui-ltab-sub')).display : getComputedStyle(tr.querySelector('.ui-ltab-text'), '::after').display,
+                        cols: [...tr.querySelectorAll('td.ui-ltab-c')].filter(x => getComputedStyle(x).display !== 'none').length, h: tr.getBoundingClientRect().height}));
+                    assert.strictEqual(r.head, 'none', k); assert.strictEqual(r.sub, 'block', k); assert.strictEqual(r.cols, 0, k); assert.ok(r.h < 90, k + ' ' + r.h);
+                    const over = await p2.evaluate(sel => [...document.querySelectorAll(`${sel} *`)].filter(e => { const b = e.getBoundingClientRect(); return b.width && b.right > window.innerWidth + 1 && !e.closest('.ui-ph-menu'); }).map(e => e.className || e.tagName).slice(0, 4), PAGES[k].page);
+                    assert.deepStrictEqual(over, [], k);
+                    assert.ok(await p2.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), k + ' : pas de défilement de côté');
+                    const lum = await p2.$eval(`${PAGES[k].page} .ui-ltab-wrap`, e => { const m = getComputedStyle(e).backgroundColor.match(/\d+/g).map(Number); return (m[0] + m[1] + m[2]) / 3; });
+                    assert.ok(lum < 90, k + ' fond sombre : ' + lum);
+                    const lumT = await p2.$eval(`${PAGES[k].page} tbody tr.ui-ltab-row .ui-ltab-title`, e => { const m = getComputedStyle(e).color.match(/\d+/g).map(Number); return (m[0] + m[1] + m[2]) / 3; });
+                    assert.ok(lumT > 150, k + ' nom lisible : ' + lumT);
+                    if (SHOT) { await p2.$eval(`${PAGES[k].page} .ui-ltab-wrap`, e => e.scrollIntoView({block: 'center'})); await sleep(200); await p2.screenshot({path: path.join(SHOT, `${k}-390-sombre.png`)}); }
+                }
+            } finally { await c2.close(); }
         });
 
         await t('consultation : en liste comme en fiches — pas de ⋯ Supprimer (📷), pas de modèles (📒)', async () => {

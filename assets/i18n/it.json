@@ -16993,6 +16993,7 @@
  "Bloc montré :": "Blocco mostrato:",
  "Bloc supprimé.": "Blocco eliminato.",
  "Bloc surtout utile pour une fiche féminine.": "Blocco utile soprattutto per una scheda femminile.",
+ "Blocs": "Blocchi",
  "Blocs @media du CSS": "Blocchi @media del CSS",
  "Blocs à afficher sur demande": "Blocchi da mostrare su richiesta",
  "Blocs à afficher sur la fiche": "Blocchi da mostrare nella scheda",
@@ -60377,6 +60378,7 @@
   "other": "progetti",
   "many": "progetti"
  },
+ "Projet": "Progetto",
  "PROJET — à vérifier et compléter par le notaire. Calcul indicatif établi d’après les fiches de la base.": "BOZZA — da verificare e completare dal notaio. Calcolo indicativo basato sulle schede della base.",
  "Projet « {name} » (📂 Fichier → Ouvrir un projet pour le retrouver)": "Progetto «{name}» (📂 File → Apri un progetto per ritrovarlo)",
  "Projet « {name} » rouvert": "Progetto «{name}» riaperto",
