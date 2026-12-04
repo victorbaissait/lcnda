@@ -268,3 +268,66 @@ function exemple_build(PDO $pdo, string $mediaDir): array
     }
     return $stats;
 }
+
+/** 📊 Un nom de lieu replié comme heritage-diagram-cartes.js (fold) : clé des « places » d'une carte à symboles */
+function exemple_fold(string $s): string
+{
+    $s = class_exists('Normalizer') ? (string) Normalizer::normalize($s, Normalizer::FORM_D) : $s;
+    $s = mb_strtolower((string) preg_replace('/\p{Mn}+/u', '', $s));
+    $s = str_replace(['’', "'", '`'], ' ', $s);
+    return trim((string) preg_replace('/[^a-z0-9]+/', ' ', $s));
+}
+
+/**
+ * 📊 Les diagrammes d'exemple de l'usage « Diagrammes, infographies et cartes » (premier_example_build).
+ * Des familles IMAGINAIRES (MAZAUD, LACOMBE, DURAND, VALOMBRE), des chiffres inventés ; les lieux sont ceux de la base
+ * d'exemple (vraies communes). Ajoutés une fois : un diagramme déjà là (même nom) n'est pas refait. Rend le nombre ajouté.
+ */
+function exemple_diagrams(PDO $pdo): int
+{
+    require_once __DIR__ . '/diagrams.php';
+    diagrams_ensure($pdo);
+    $src = 'Exemple : familles imaginaires, chiffres inventés';
+    $rows = static fn(array $r): array => array_map(static function (array $x): array {
+        $o = ['label' => (string) $x[0]];
+        foreach (array_slice($x, 1) as $i => $v) { $o['s' . $i] = $v; }
+        return $o;
+    }, $r);
+    $places = [];
+    $counts = ['aubusson' => 24, 'felletin' => 11, 'bourganeuf' => 6, 'gueret' => 9, 'limoges' => 15, 'clermont' => 5, 'paris' => 4, 'douarnenez' => 8, 'quimper' => 3, 'sedan' => 1];
+    $bubbleRows = [];
+    foreach (exemple_places() as $k => [$name, , , , , $lat, $lon]) {
+        $places[exemple_fold($name)] = ['lat' => $lat, 'lon' => $lon, 'n' => $name];
+        $bubbleRows[] = [$name, $counts[$k] ?? 1];
+    }
+    $list = [
+        ['Naissances par décennie (4 familles)', 'columns', ['o' => ['title' => 'Naissances par décennie', 'subtitle' => 'familles MAZAUD, LACOMBE, DURAND et VALOMBRE', 'source' => $src],
+            'series' => [['name' => 'MAZAUD'], ['name' => 'LACOMBE'], ['name' => 'DURAND'], ['name' => 'VALOMBRE']],
+            'rows' => $rows([['1850', 4, 2, 3, 1], ['1860', 5, 3, 2, 2], ['1870', 3, 4, 4, 2], ['1880', 6, 3, 3, 3], ['1890', 4, 5, 2, 4], ['1900', 3, 2, 3, 3], ['1910', 2, 2, 1, 2]])]],
+        ['Les métiers des MAZAUD et des LACOMBE', 'bars', ['o' => ['title' => 'Les métiers des MAZAUD et des LACOMBE', 'source' => $src], 'series' => [['name' => 'Personnes']],
+            'rows' => $rows([['Tapissier', 9], ['Cultivateur', 7], ['Tisserand', 5], ['Instituteur', 3], ['Cheminot', 3], ['Couturière', 2]])]],
+        ['D’où viennent les conjoints des VALOMBRE', 'donut', ['o' => ['title' => 'D’où viennent les conjoints des VALOMBRE', 'total' => true, 'source' => $src], 'series' => [['name' => 'Conjoints']],
+            'rows' => [['label' => 'Même village', 's0' => 9, 'color' => '#4e79a7'], ['label' => 'Moins de 20 km', 's0' => 6, 'color' => '#59a14f'], ['label' => 'Même département', 's0' => 4, 'color' => '#f28e2b'], ['label' => 'Plus loin', 's0' => 2, 'color' => '#e15759']]]],
+        ['Naissances par département (carte)', 'choropleth', ['o' => ['title' => 'Où sont nés les MAZAUD et les DURAND', 'subtitle' => 'naissances par département', 'map' => 'fr', 'level' => 'dep', 'unit' => 'naissances', 'colorMode' => 'classes', 'classes' => 5, 'ramp' => 'oranges', 'labels' => '', 'source' => $src],
+            'series' => [['name' => 'Naissances']], 'rows' => $rows([['Creuse', 50], ['Haute-Vienne', 15], ['Corrèze', 7], ['Puy-de-Dôme', 5], ['Finistère', 11], ['Paris', 4], ['Ardennes', 1]])]],
+        ['Les communes de la famille LACOMBE (carte)', 'bubblemap', ['o' => ['title' => 'Les communes de la famille LACOMBE', 'subtitle' => 'un rond par commune', 'map' => 'fr', 'level' => 'dep', 'unit' => 'actes', 'source' => $src],
+            'series' => [['name' => 'Actes']], 'places' => $places, 'rows' => $rows($bubbleRows)]],
+        ['Frise des vies (DURAND et VALOMBRE)', 'timeline', ['o' => ['title' => 'Frise des vies : DURAND et VALOMBRE', 'order' => 'start', 'source' => $src],
+            'rows' => [['name' => 'Antoine DURAND', 'roles' => 'Homme', 'start' => '1838', 'end' => '1907'], ['name' => 'Louise VALOMBRE', 'roles' => 'Femme', 'start' => '1842', 'end' => '1921'],
+                ['name' => 'Jules DURAND', 'roles' => 'Homme', 'start' => '1866', 'end' => '1916'], ['name' => 'Rose DURAND', 'roles' => 'Femme', 'start' => '1869', 'end' => '1948'], ['name' => 'Émile VALOMBRE', 'roles' => 'Homme', 'start' => '1871', 'end' => '1939']],
+            'roles' => [['role' => 'Homme', 'color' => '#4e79a7'], ['role' => 'Femme', 'color' => '#e15759']], 'events' => [['date' => '1870', 'label' => 'Guerre', 'kind' => 'tour'], ['date' => '1914', 'label' => 'Grande Guerre', 'kind' => 'tour']]]],
+        ['Âge au décès (4 familles)', 'pyramid', ['o' => ['title' => 'Âge au décès', 'subtitle' => 'MAZAUD, LACOMBE, DURAND et VALOMBRE', 'source' => $src],
+            'series' => [['name' => 'Hommes', 'color' => '#4e79a7'], ['name' => 'Femmes', 'color' => '#e15759']],
+            'rows' => $rows([['0-9', 7, 6], ['10-19', 1, 2], ['20-29', 3, 2], ['30-39', 2, 3], ['40-49', 3, 2], ['50-59', 4, 3], ['60-69', 5, 5], ['70-79', 3, 6], ['80+', 1, 3]])]],
+    ];
+    $has = $pdo->prepare('SELECT 1 FROM diagrams WHERE name=? AND deleted_at IS NULL');
+    $ins = $pdo->prepare('INSERT INTO diagrams(name, kind, spec_json, position) VALUES(?,?,?,(SELECT COALESCE(MAX(position),0)+10 FROM diagrams))');
+    $n = 0;
+    foreach ($list as [$name, $kind, $spec]) {
+        $has->execute([$name]);
+        if ($has->fetchColumn()) { continue; }
+        $ins->execute([$name, $kind, json_encode(['kind' => $kind] + $spec, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]);
+        $n++;
+    }
+    return $n;
+}

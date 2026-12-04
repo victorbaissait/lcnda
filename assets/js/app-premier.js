@@ -141,9 +141,14 @@
         if (btn) { btn.disabled = true; btn.innerHTML = '<span class="ui-spin" aria-hidden="true"></span>Préparation de la base d’exemple…'; }
         try {
             await window.LCNDA_SETTINGS_DETACH?.(); // les réglages de la généalogie ouverte partent dans SA base, rien n'est mélangé
+            // les usages voulus : celui choisi sur l'écran d'installation, sinon ceux de la base ouverte (📊 Diagrammes et cartes : ses diagrammes d'exemple et ses onglets)
+            const set = cleanSet(window.GENEALOGY_READY ? usageCfg().usages : [lsGet(CHOICE_KEY) || 'genealogie']);
+            const diag = set.includes('diagrammes');
+            const settings = diag ? Object.fromEntries(Object.entries(usageChanges(null, set, () => null)).filter(([, v]) => v != null)) : {};
             const o = await post('premier_example_open');
-            await post('premier_example_build', {}, o.csrf, o.id);
-            if (!window.GENEALOGY_READY) { try { sessionStorage.setItem(GO_KEY, JSON.stringify({module: 'dashboard', example: true})); } catch (_) {} } // venu du premier lancement : la visite est proposée
+            await post('premier_example_build', {usages: set, settings}, o.csrf, o.id);
+            if (diag) { try { sessionStorage.setItem(GO_KEY, JSON.stringify({...byKey('diagrammes').start, example: true})); } catch (_) {} } // 📈 tout droit vers « Créer un diagramme »
+            else if (!window.GENEALOGY_READY) { try { sessionStorage.setItem(GO_KEY, JSON.stringify({module: 'dashboard', example: true})); } catch (_) {} } // venu du premier lancement : la visite est proposée
             goHome();
         } catch (e) {
             if (btn) { btn.disabled = false; btn.innerHTML = label; }
@@ -276,6 +281,12 @@
         if (!start) return;
         if (start.tab) { const b = document.querySelector(`.main-nav .nav-item[data-board="${start.tab}"]`); if (b && b.style.display !== 'none') b.click(); return; }
         if (start.module && start.module !== A().state?.module) { const b = document.querySelector(`.main-nav .nav-item[data-module="${start.module}"]:not(.nav-custom-tab)`); if (b && b.style.display !== 'none') b.click(); else A().setModule?.(start.module); }
+        if (start.route === 'creer') openCreate(); // 📊 « Créer un diagramme » (app-diagrammes-onglet.js, #diagrammes/creer)
+    }
+    function openCreate(tries = 0) {
+        const D = ext.diagrammesOnglet;
+        if (D?.go && A().state?.module === 'diagrammes') return D.go({view: 'create', nav: 'all', id: 0, door: 'ask', model: -1});
+        if (tries < 40) setTimeout(() => openCreate(tries + 1), 100);
     }
     function firstScreen() {
         if (document.documentElement.classList.contains('ms-open') || document.body.classList.contains('is-kiosk')) return;
@@ -294,10 +305,10 @@
     }
     function startOptions(set) {
         const out = [['last', 'Le dernier écran ouvert (comme avant)'], ['dashboard', 'Tableau de bord']];
-        set.forEach(k => { const s = byKey(k)?.start; if (s && s.module !== 'dashboard') out.push([s.tab || s.module, s.label]); });
+        set.forEach(k => { const s = byKey(k)?.start; if (s && s.module !== 'dashboard') out.push([s.tab || (s.route ? `${s.module}/${s.route}` : s.module), s.label]); });
         return out;
     }
-    const startOption = v => (v === 'dashboard' ? {module: 'dashboard'} : /^ct_/.test(v) ? {tab: v} : v && v !== 'last' ? {module: v} : null);
+    const startOption = v => (v === 'dashboard' ? {module: 'dashboard'} : /^ct_/.test(v) ? {tab: v} : /^[a-z]+\/[a-z]+$/.test(v || '') ? {module: v.split('/')[0], route: v.split('/')[1]} : v && v !== 'last' ? {module: v} : null);
 
     /* ═════ P5 · Réglages → Apparence → « 🧭 Usage de l'app » ═════ */
     function usagePanelHtml() {

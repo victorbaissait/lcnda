@@ -20,6 +20,8 @@
  *  Réglages : genealogie-diagrammes-onglet {view, start, folder, thumbs, ask, graphs, groups, hidden} ; lcnda-diagrammes-ouvert (le dernier
  *  ouvert, sur ce navigateur) ; lcnda-diagrammes-groupes (groupes repliés) ; lcnda-diagrammes-vignettes (les vignettes).
  *  Adresses : #diagrammes, /favoris, /recents, /a-jour, /figes, /dossier/aucun, /dossier/f_…, /corbeille, /modeles/N, /nouveau(/dessin|/donnees), /12.
+ *  📊 #diagrammes/creer : « Créer un diagramme » (« Je veux représenter… » + les modèles prêts), premier écran de l'usage
+ *  « Diagrammes, infographies et cartes » (app-premier.js). En consultation, il ramène à la liste.
  *  API : LCNDA_EXT.diagrammesOnglet = {on, setOn, open, edit, create, trash, restore, render, sidebar, hash, refresh, saved, prefs, current}
  *  Essai : tests/test-onglet-diagrammes.js
  */
@@ -128,6 +130,7 @@
     const NAVH = {all: '', fav: 'favoris', rec: 'recents', live: 'a-jour', frozen: 'figes', nofold: 'dossier/aucun'};
     function hashFor(c = cur) {
         if (c.view === 'edit' && c.id) return `#${MOD}/${c.id}`;
+        if (c.view === 'create') return `#${MOD}/creer`;
         if (c.view === 'new') return `#${MOD}/nouveau${c.door === defDoor() ? '' : c.door === 'gal' ? '/dessin' : c.door === 'data' ? '/donnees' : '/ecrire'}`;
         if (c.view === 'trash') return `#${MOD}/corbeille`;
         if (c.view === 'model') return `#${MOD}/modeles/${Math.max(0, c.model)}`;
@@ -141,6 +144,7 @@
         if (!parts.length) return home('all');
         if (/^\d{1,12}$/.test(parts[0])) return {view: 'edit', nav: cur.nav, id: Number(parts[0]), door: 'ask', model: -1};
         if (parts[0] === 'nouveau') return {view: 'new', nav: cur.nav, id: 0, door: parts[1] === 'dessin' ? 'gal' : parts[1] === 'donnees' ? 'data' : parts[1] === 'ecrire' ? 'ask' : defDoor(), model: -1};
+        if (parts[0] === 'creer') return {view: 'create', nav: cur.nav, id: 0, door: 'ask', model: -1}; // 📊 « Créer un diagramme » (usage Diagrammes et cartes, app-premier.js)
         if (parts[0] === 'corbeille') return {view: 'trash', nav: 'trash', id: 0, door: 'ask', model: -1};
         if (parts[0] === 'modeles') return {view: 'model', nav: 'model', id: 0, door: 'ask', model: Math.max(0, Number(parts[1]) || 0)};
         if (parts[0] === 'dossier') return home(parts[1] === 'aucun' ? 'nofold' : /^f_[a-z0-9]{1,16}$/.test(parts[1] || '') ? parts[1] : 'all');
@@ -163,7 +167,7 @@
         lastHash = hashFor(); return lastHash;
     }
     function setCur(r) {
-        if (kiosk() && (r.view === 'new' || r.view === 'trash')) r = {view: 'home', nav: 'all', id: 0, door: 'ask', model: -1};
+        if (kiosk() && (r.view === 'new' || r.view === 'create' || r.view === 'trash')) r = {view: 'home', nav: 'all', id: 0, door: 'ask', model: -1};
         if (r.view !== 'home') { S.multi = false; S.sel.clear(); }
         if (r.view === 'home' && r.nav !== cur.nav) S.sel.clear();
         cur = {...cur, ...r};
@@ -349,6 +353,30 @@
                 <div class="dgo-srcs">${[['tree', '🌳', 'Mon arbre'], ['list', '📋', 'Une liste'], ['ask', '💬', 'Une question']].map(([k, i, l]) => `<button type="button" class="button secondary" data-dgo-fromdata="${k}">${i} ${esc(T(l))}</button>`).join('')}</div>`;
         }
     }
+    /** 📊 « Créer un diagramme » : le premier écran de l'usage « Diagrammes, infographies et cartes » (#diagrammes/creer).
+     *  « Je veux représenter… » en haut, puis les modèles prêts (le vrai dessin en petit), puis les deux autres portes. */
+    const CREATE_MODELS = [['columns'], ['line'], ['bars'], ['pie'], ['donut'], ['waffle'], ['treemap'], ['pyramid'], ['timeline', 'lives'], ['choropleth'], ['bubblemap'], ['flowmap']];
+    function createModels() {
+        const all = I().TEMPLATES?.() || [], P = I().presetSpec;
+        return CREATE_MODELS.map(([k, preset]) => all.find(t => t.kind === k && (preset ? t.preset === preset : !t.preset && !t.o))).filter(t => t && R()?.KINDS?.[t.kind]).map(t => {
+            let mini = ''; try { const sp = P(t); mini = R().svg({...sp, o: {...sp.o, title: '', subtitle: '', source: '', legend: 'none', scale: 1.6}}, 480); } catch (_) { mini = ''; }
+            return {t, mini};
+        });
+    }
+    function renderCreate(ws) {
+        const ms = models(), tiles = createModels();
+        ws.innerHTML = `<section class="page dgo-page" data-dgo-page="create"><header class="page-header"><div>${crumbHtml([[T('Créer un diagramme')]])}<h2>📊 ${esc(T('Créer un diagramme'))}</h2><p>${esc(T('Des graphiques, des infographies et des cartes : écris ce que tu veux montrer, ou pars d’un modèle prêt.'))}</p></div>
+            <div class="page-actions"><button type="button" class="button secondary" data-dgo-nav="all">${esc(T('← Mes diagrammes'))}</button></div></header>
+            <div class="dgo-panel dgo-create-ask" data-dgo-doorpane></div>
+            <h3 class="dgo-create-h">🧩 ${esc(T('Les modèles prêts'))}</h3><p class="muted">${esc(T('Chacun arrive avec un exemple que tu remplaces par tes chiffres.'))}</p>
+            <div class="h-dg-tiles dgo-create-tiles" role="list">${tiles.map(({t, mini}, i) => `<button type="button" role="listitem" class="h-dg-tile" data-dgo-cmodel="${i}"><span class="h-dg-mini">${mini}</span><span>${esc(t.icon)} ${esc(T(t.label))}</span></button>`).join('')}</div>
+            ${ms.length ? `<div class="dgo-models"><span class="lbl">⭐ ${esc(T('Ou un de mes modèles :'))}</span>${ms.map((m, i) => `<button type="button" class="ui-listbar-chip" data-dgo-usemodel="${i}">${esc(R()?.KINDS?.[m.kind]?.icon || '📊')} ${esc(m.name || T('Modèle'))}</button>`).join('')}</div>` : ''}
+            <p class="dgo-create-more"><button type="button" class="button secondary" data-dgo-door="gal">🖼 ${esc(T('Voir tous les dessins'))}</button><button type="button" class="button secondary" data-dgo-door="data">📊 ${esc(T('Partir des données'))}</button></p>${folderNote()}</section>`;
+        const pane = ws.querySelector('[data-dgo-doorpane]');
+        if (ext.diagramAssistant) { pane.innerHTML = ext.diagramAssistant.html(); ext.diagramAssistant.bind(pane, pick => startNew(pick)); }
+        else pane.innerHTML = `<p class="muted">${esc(T('« Je veux représenter… » n’est pas chargé.'))}</p>`;
+        ws.querySelector('[data-dgo-page="create"]').addEventListener('click', e => { const b = e.target.closest('[data-dgo-cmodel]'); if (b) { const m = tiles[Number(b.dataset.dgoCmodel)]; if (m) startNew(m.t); } });
+    }
     const DOOR_INFO = {
         ask: ['💬', 'Je veux représenter…', 'Tu l’écris en mots simples, l’app propose les bons dessins.'],
         gal: ['🖼', 'Choisir un dessin', 'Tous les dessins, par groupes ; tes ⭐ favoris et tes ensembles en onglets. Il arrive avec un exemple à remplacer.'],
@@ -495,6 +523,7 @@
         if (cur.view === 'edit') return renderEdit(token ?? st.workspaceToken, ws);
         editor = null;
         if (cur.view === 'new') return renderNew(ws);
+        if (cur.view === 'create') return renderCreate(ws);
         if (cur.view === 'trash') return renderTrash(ws);
         if (cur.view === 'model') return renderModel(ws);
         return renderHome(ws);
@@ -675,7 +704,7 @@
     function sidebar(content, footer) {
         const sb = A().sideButton; if (!sb) { content.innerHTML = ''; return; }
         const ro = kiosk(), p = prefs(), data = fdata(), go0 = grpOpen();
-        const active = cur.view === 'edit' ? `d:${cur.id}` : cur.view === 'new' ? 'new' : cur.view === 'trash' ? 'trash' : cur.view === 'model' ? `model:${cur.model}` : `nav:${cur.nav}`;
+        const active = cur.view === 'edit' ? `d:${cur.id}` : (cur.view === 'new' || cur.view === 'create') ? 'new' : cur.view === 'trash' ? 'trash' : cur.view === 'model' ? `model:${cur.model}` : `nav:${cur.nav}`;
         const num = i => String(i + 1).padStart(2, '0');
         const cnt = n => ` <small class="dgo-n">${nf(n)}</small>`;
         const dItem = (d, i) => sb(`d:${d.id}`, num(i), `<span class="dgo-lb">${esc(d.name)}</span>`, active);
@@ -733,7 +762,7 @@
         const t = e.target;
         const nav = t.closest('[data-dgo-nav]'); if (nav) { e.preventDefault(); return go({view: 'home', nav: nav.dataset.dgoNav}); }
         if (t.closest('[data-dgo-new]')) return go({view: 'new', door: cur.view === 'new' ? cur.door : defDoor()});
-        const door = t.closest('[data-dgo-door]'); if (door) return go({view: 'new', door: door.dataset.dgoDoor}, {push: false});
+        const door = t.closest('[data-dgo-door]'); if (door) return go({view: 'new', door: door.dataset.dgoDoor}, {push: cur.view === 'create'});
         const fd = t.closest('[data-dgo-fromdata]'); if (fd) return create({spec: I().presetSpec({kind: 'stacked'}), name: T('Mon diagramme'), data: {src: fd.dataset.dgoFromdata}});
         const um = t.closest('[data-dgo-usemodel]'); if (um) return useModel(Number(um.dataset.dgoUsemodel));
         if (t.closest('[data-dgo-settings]')) return openSettings();

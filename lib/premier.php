@@ -79,13 +79,15 @@ function premier_clean_settings($raw): array
     return $out;
 }
 
-const PREMIER_USAGES = ['genealogie', 'lignee', 'recensement', 'maison', 'artiste', 'archives', 'nom', 'entreprise', 'souvenirs', 'successoral'];
+const PREMIER_USAGES = ['genealogie', 'lignee', 'recensement', 'maison', 'artiste', 'archives', 'nom', 'entreprise', 'souvenirs', 'successoral', 'diagrammes'];
+/** Les réglages qu'un usage de la base d'exemple pose (enlevés quand on la rouvre sans cet usage) */
+const PREMIER_EXAMPLE_USAGE_KEYS = ['genealogie-usage', 'genealogie-menu-hidden', 'genealogie-custom-tabs', 'genealogie-menu-diagrammes', 'genealogie-menu-donnees'];
 
 function premier_dispatch(string $action, array $data): array
 {
     if ($action === 'premier_start') { return premier_start($data); }
     if ($action === 'premier_example_open') { return premier_example_open(); }
-    if ($action === 'premier_example_build') { return premier_example_build(); }
+    if ($action === 'premier_example_build') { return premier_example_build($data); }
     if ($action === 'premier_example_leave') { return premier_example_leave(); }
     throw new RuntimeException('Action inconnue.');
 }
@@ -158,18 +160,39 @@ function premier_example_open(): array
     return ['ok' => true, 'id' => $id, 'csrf' => premier_csrf_for($id)];
 }
 
-/** 🧪 Remplit la base d'exemple ouverte (une seule fois : déjà remplie, rien n'est refait) */
-function premier_example_build(): array
+/**
+ * 🧪 Remplit la base d'exemple ouverte (une seule fois : déjà remplie, rien n'est refait).
+ * $data['usages'] : les usages voulus. Avec 📊 « Diagrammes, infographies et cartes », la base reçoit aussi ses diagrammes
+ * d'exemple (exemple_diagrams, une fois) et les réglages de l'usage ($data['settings'], calculés par app-premier.js) ;
+ * rouverte sans cet usage, ces réglages sont enlevés (la base redevient une généalogie).
+ */
+function premier_example_build(array $data = []): array
 {
     if (!premier_example_entry()) { throw new RuntimeException('Ce n’est pas la base d’exemple : rien n’a été fait.'); }
     require_once __DIR__ . '/exemple.php';
+    $usages = array_values(array_intersect(PREMIER_USAGES, array_map('strval', is_array($data['usages'] ?? null) ? $data['usages'] : [])));
+    if (!$usages) { $usages = ['genealogie']; }
     init_empty_database();
     $pdo = db();
-    if ((int) $pdo->query('SELECT count(*) FROM persons')->fetchColumn() > 0) { return ['ok' => true, 'already' => true]; }
-    $stats = exemple_build($pdo, MEDIA_DIR);
-    $pdo->prepare('INSERT INTO app_settings(key,value,updated_at) VALUES(?,?,CURRENT_TIMESTAMP) ON CONFLICT(key) DO UPDATE SET value=excluded.value')
-        ->execute(['genealogie-premier', json_encode(['v' => 1, 'usages' => ['genealogie'], 'example' => true, 'at' => date('c')])]);
-    return ['ok' => true] + $stats;
+    $get = $pdo->prepare('SELECT value FROM app_settings WHERE key=?');
+    $get->execute(['genealogie-premier']);
+    $prev = json_decode((string) ($get->fetchColumn() ?: ''), true);
+    $prevUsages = is_array($prev['usages'] ?? null) ? $prev['usages'] : ['genealogie'];
+    $already = (int) $pdo->query('SELECT count(*) FROM persons')->fetchColumn() > 0;
+    $stats = $already ? ['already' => true] : exemple_build($pdo, MEDIA_DIR);
+    $up = $pdo->prepare('INSERT INTO app_settings(key,value,updated_at) VALUES(?,?,CURRENT_TIMESTAMP) ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=CURRENT_TIMESTAMP');
+    $diagrams = 0;
+    if (in_array('diagrammes', $usages, true)) {
+        $diagrams = exemple_diagrams($pdo);
+        foreach (premier_clean_settings($data['settings'] ?? null) as $k => $v) { $up->execute([$k, $v]); }
+    } elseif (in_array('diagrammes', $prevUsages, true)) {
+        $del = $pdo->prepare('DELETE FROM app_settings WHERE key=?');
+        foreach (PREMIER_EXAMPLE_USAGE_KEYS as $k) { $del->execute([$k]); }
+    }
+    if (!$already || $usages !== $prevUsages) {
+        $up->execute(['genealogie-premier', json_encode(['v' => 1, 'usages' => $usages, 'example' => true, 'at' => date('c')], JSON_UNESCAPED_UNICODE)]);
+    }
+    return ['ok' => true, 'usages' => $usages, 'diagrams' => $diagrams] + $stats;
 }
 
 /** 🧪 Quitter la base d'exemple : retour à la généalogie d'où l'on vient (elle est dite « prête » ou encore vide) */
