@@ -98,6 +98,21 @@
     /** crochet : fn(poignée, opts) à chaque ouverture de l'outil (heritage-carte-libre-export.js y pose « 📤 Envoyer vers… » et « 🔗 Liée / 📌 Figée ») */
     const openHooks = [];
     function onOpen(fn) { if (typeof fn === 'function' && !openHooks.includes(fn)) openHooks.push(fn); return () => { const i = openHooks.indexOf(fn); if (i >= 0) openHooks.splice(i, 1); }; }
+    /** crochets de la vague 2 « outils et données » (heritage-carte-libre-outils.js), tous facultatifs — addHook(sorte, x) :
+     *  filter fn(fc, L, ctx) → fc : filtrer / transformer les données d'un calque au moment du dessin (ctx = {spec, tool, dataOf(idCalque)}) ;
+     *  styler fn(L, features, ctx) → null | {fill(f), size(f), shape(f), label(f), title(f), tip(groupe), legend: [lignes]} : couleurs par valeur,
+     *    étiquettes, bulles ; overlay fn(spec, ctx) → svg posé par-dessus (l'année lue…) ; prepare async fn(spec) avant collect (fonds à charger) ;
+     *  panel fn(ctx) → html : des sections en plus du panneau de style (leurs champs data-cl-k passent par apply : style.*, params.*, calendar.*, time.*) ;
+     *  command [clé, fn(poignée, bouton, {sel})] : un data-cl-cmd en plus ; layerAction {key, icon, label} : un bouton sous la liste des calques ;
+     *  draw fn(poignée) : après chaque dessin de la carte dans l'outil. */
+    const hooks = {filter: [], styler: [], overlay: [], prepare: [], panel: [], command: {}, layerAction: [], draw: []};
+    function addHook(kind, x) {
+        if (kind === 'command') { if (Array.isArray(x) && x[0] && typeof x[1] === 'function') hooks.command[x[0]] = x[1]; return; }
+        if (kind === 'layerAction') { if (x?.key && !hooks.layerAction.some(a => a.key === x.key)) hooks.layerAction.push(x); return; }
+        if (hooks[kind] && typeof x === 'function' && !hooks[kind].includes(x)) hooks[kind].push(x);
+    }
+    const runFilters = (fc, L, ctx) => { let out = fc; for (const fn of hooks.filter) { try { const r = fn(out, L, ctx); if (r && Array.isArray(r.features)) out = r; } catch (e) { console.error(e); } } return out; };
+    const stylerOf = (L, feats, ctx) => { for (const fn of hooks.styler) { try { const r = fn(L, feats, ctx); if (r) return r; } catch (e) { console.error(e); } } return null; };
     function registerPlacer(fn) { if (typeof fn === 'function' && !placers.includes(fn)) placers.push(fn); return () => { const i = placers.indexOf(fn); if (i >= 0) placers.splice(i, 1); }; }
 
     /* ═════════ Géométrie ═════════ */
@@ -161,7 +176,7 @@
     const rangeLabels = br => br.map((b, i) => { const lo = i ? br[i - 1] + 1 : 1; return i === br.length - 1 && br.length > 1 ? T('{n} et plus', {n: lo}) : lo === b ? String(b) : T('{a} à {b}', {a: lo, b}); });
 
     /* ═════════ Données ═════════ */
-    const srcOf = L => (L.type === 'text' || L.type === 'annotation' || L.type === 'image' ? null : L.source || (L.type === 'source' ? 'demo' : 'famille'));
+    const srcOf = L => (L.type === 'text' || L.type === 'annotation' || L.type === 'image' || (L.data && !L.source) ? null : L.source ||(L.type === 'source' ? 'demo' : 'famille'));
     const baseKey = (key, L) => `${key}|${JSON.stringify(L.params || {})}`;
     /** une source dépend du cadre sauf si elle dit bbox: false (les miennes, toutes en mémoire) */
     const cacheKey = (key, L, spec) => { const def = sources[key]; const bb = def?.bbox === false ? '' : (spec.view?.bbox || []).map(x => x.toFixed(4)).join(','); return `${baseKey(key, L)}|${bb}`; };
@@ -198,6 +213,7 @@
     /** les données de chaque calque (pour figer, pour l'export) */
     async function collect(spec) {
         spec = normalize(spec); const out = {};
+        for (const fn of hooks.prepare) { try { await fn(spec); } catch (e) { console.error(e); } }
         await Promise.all(spec.layers.map(async L => { if (!srcOf(L) && !L.data) return; try { const fc = await loadLayer(L, spec); if (fc) out[L.id] = fc; } catch (_) { out[L.id] = FC([]); } }));
         return out;
     }
@@ -237,7 +253,7 @@
             const tg = String(r.gedcom_tag || ''), cat = catOfTag(tg), year = Number(r.year) || null;
             return feat({type: 'Point', coordinates: [lon, lat]}, {id: Number(r.id) || 0, tag: tg, cat, label: r.type_label || '', year, date: r.date_text || '', person_id: Number(r.person_id) || 0,
                 person: [r.first_name, r.last_name].filter(Boolean).join(' '), family: String(r.last_name || '').split(' / ')[0], place: r.name || '', place_id: Number(r.place_id) || 0, address: r.address || '',
-                precise: pre, private: !!Number(r.is_private), approx: false});
+                precise: pre, private: !!Number(r.is_private), approx: false, country: r.country || ''});
         }).filter(f => f && !(ro && f.properties.private));
         out = out.filter(f => { const p = f.properties;
             if (fams.length && !fams.some(n => foldName(p.family).includes(n))) return false;
@@ -367,8 +383,9 @@
         const marker = col => { const id = `${u}-ar${defs.length}`; defs.push(`<marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="${esc(col)}"/></marker>`); return id; };
         const shadowWrap = (st, svg) => (!svg ? svg : st.shadow === 'douce' ? `<g filter="url(#${u}-soft)">${svg}</g>` : st.shadow === 'decalee' ? `<g class="${u}-shs" transform="translate(3 3)">${svg}</g>${svg}` : st.shadow === 'points' ? `<g class="${u}-shc" transform="translate(4 4)">${svg}</g>${svg}` : svg);
         const vis = spec.layers.filter(L => L.visible !== false);
+        const fctx = {spec, tool, dataOf: id => { const X = spec.layers.find(x => x.id === id); return X ? dataSync(X, spec, extra) : null; }}; // pour les crochets filter / styler
         // comptes des points dans les zones (zones colorées par tranches)
-        const countsFor = (fc, fromId) => { const P = vis.find(x => x.id === fromId) || spec.layers.find(x => x.id === fromId); const pts = P ? dataSync(P, spec, extra) : null; if (!pts) return null; return fc.features.map(f => { let n = 0; const b = geomBox(f.geometry); pts.features.forEach(p => { const c = p.geometry?.coordinates; if (c && c[0] >= b[0] && c[0] <= b[2] && c[1] >= b[1] && c[1] <= b[3] && inGeom(c, f.geometry)) n += Number(p.properties?.n) || 1; }); return n; }); };
+        const countsFor = (fc, fromId) => { const P = vis.find(x => x.id === fromId) || spec.layers.find(x => x.id === fromId); const pts0 = P ? dataSync(P, spec, extra) : null, pts = pts0 ? runFilters(pts0, P, fctx) : null; if (!pts) return null; return fc.features.map(f => { let n = 0; const b = geomBox(f.geometry); pts.features.forEach(p => { const c = p.geometry?.coordinates; if (c && c[0] >= b[0] && c[0] <= b[2] && c[1] >= b[1] && c[1] <= b[3] && inGeom(c, f.geometry)) n += Number(p.properties?.n) || 1; }); return n; }); };
         const view = [Math.min(pr.view[0], pr.view[2]), Math.min(pr.view[1], pr.view[3]), Math.max(pr.view[0], pr.view[2]), Math.max(pr.view[1], pr.view[3])];
         const draw = L => {
             const st = L.style || {};
@@ -397,8 +414,9 @@
                 return `<image href="${esc(st.href)}" x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" preserveAspectRatio="${st.fit === 'cover' ? 'xMidYMid slice' : 'none'}"/>`;
             }
             const def = sources[srcOf(L)]; if (def?.attribution) attrib.add(def.attribution + (def.licence ? ` (${def.licence})` : ''));
-            staleIds.delete(L.id); const fc = dataSync(L, spec, extra); if (fc && staleIds.has(L.id)) pending.push(L.id);
+            staleIds.delete(L.id); let fc = dataSync(L, spec, extra); if (fc && staleIds.has(L.id)) pending.push(L.id);
             if (!fc) { const err = dataError(L, spec); pending.push(L.id); return tool ? `<text x="12" y="${H - 30 - pending.length * 14}" font-family="system-ui" font-size="11" fill="${esc(th.ink)}" opacity=".7" data-cl-wait="${esc(L.id)}">${esc(err ? T('« {n} » : {e}', {n: L.name || def?.label || '', e: err}) : T('« {n} » : chargement…', {n: L.name || def?.label || ''}))}</text>` : ''; }
+            fc = runFilters(fc, L, fctx);
             if (fc.attribution && !def?.attribution) attrib.add(fc.attribution + (fc.licence ? ` (${fc.licence})` : ''));
             if (fc.image?.tiles?.length) return fc.image.tiles.map(t => { const a = pr.p(t.bbox[0], t.bbox[3]), b = pr.p(t.bbox[2], t.bbox[1]); return `<image href="${esc(t.href)}" x="${f1(a[0])}" y="${f1(a[1])}" width="${f1(b[0] - a[0] + .6)}" height="${f1(b[1] - a[1] + .6)}" preserveAspectRatio="none"/>`; }).join('') + (L.type === 'source' ? drawSource(L, fc) : '');
             if (L.type === 'source') return shadowWrap(st, drawSource(L, fc));
@@ -410,34 +428,37 @@
         function drawSource(L, fc) {
             const st = L.style, role = st.role || 'land', sw = num(st.strokeWidth, 1), stroke = st.stroke || (role === 'water' ? th.water : th.ink), fillC = st.fill || roleColor(th, role), fo = num(st.fillOpacity, role === 'land' ? .55 : .85);
             let out = '', labels = '';
-            const feats = fc.features.filter(f => f.geometry && boxHit(geomBox(f.geometry), view));
+            const feats = fc.features.filter(f => f.geometry && boxHit(geomBox(f.geometry), view)), sty = stylerOf(L, feats, fctx);
             let counts = null, br = null; const OP = [.16, .36, .62, .85, .98];
             if (st.fillBy) { counts = countsFor({features: feats}, st.fillBy); if (counts) { br = breaksOf(st, counts); legend.push({kind: 'classes', title: L.name, br, color: st.fill || th.acc, land: th.land}); } }
             feats.forEach((f, i) => {
-                const g = f.geometry, nm = f.properties?.name || '', rank = num(f.properties?.rank, 2);
+                const g = f.geometry, nm0 = f.properties?.name || '', nm = sty?.label ? String(sty.label(f) ?? '') : nm0, tip = sty?.title ? String(sty.title(f) ?? '') : nm0, rank = num(f.properties?.rank, 2);
                 if (g.type === 'Polygon' || g.type === 'MultiPolygon') {
                     const polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates, d = polys.map(p => p.map(r => ringD(r, pr) + 'Z').join('')).join('');
                     let fill = fillC, op = fo; if (counts) { const n = counts[i]; if (n > 0) { fill = st.fill || th.acc; op = OP[Math.min(OP.length - 1, Math.round(classOf(n, br) * (OP.length - 1) / Math.max(1, br.length - 1)))]; } else { fill = role === 'none' ? 'none' : fillC; op = fo; } }
-                    out += `<path d="${d}" fill="${esc(fill)}" fill-opacity="${f2(op)}" fill-rule="evenodd" stroke="${sw > 0 ? esc(stroke) : 'none'}" stroke-width="${f1(sw)}" stroke-linejoin="round"${DASH(st.dash, sw)}>${nm || counts ? `<title>${esc(nm)}${counts ? ` : ${esc(T('{n} événement(s)', {n: counts[i]}))}` : ''}</title>` : ''}</path>`;
+                    if (sty?.fill) { const c = sty.fill(f); if (c) { fill = c; op = num(st.fillOpacity, .85); } }
+                    out += `<path d="${d}" fill="${esc(fill)}" fill-opacity="${f2(op)}" fill-rule="evenodd" stroke="${sw > 0 ? esc(stroke) : 'none'}" stroke-width="${f1(sw)}" stroke-linejoin="round"${DASH(st.dash, sw)}>${tip || counts ? `<title>${esc(tip)}${counts ? ` : ${esc(T('{n} événement(s)', {n: counts[i]}))}` : ''}</title>` : ''}</path>`;
                     if (st.labels && nm) { const c = centroidOf(g), q = pr.p(c[0], c[1]); if (q[0] > 0 && q[0] < W && q[1] > 0 && q[1] < H) labels += `<text x="${f1(q[0])}" y="${f1(q[1] + num(st.size, 10) * .35)}" text-anchor="middle" ${txtAttr(th, st, {size: num(st.size, 10)})}>${esc(up(st, th, nm))}</text>`; }
                 } else if (g.type === 'LineString' || g.type === 'MultiLineString') {
                     const lines = g.type === 'LineString' ? [g.coordinates] : g.coordinates, w = sw * (role === 'line' ? [0, .6, 1.15, 3.2][clamp(rank, 1, 3)] : 1);
-                    lines.forEach((ln, j) => { out += `<path d="${lineD(ln, pr)}" fill="none" stroke="${esc(stroke)}" stroke-width="${f1(w)}" stroke-linecap="round" stroke-linejoin="round"${DASH(st.dash, w)}>${nm ? `<title>${esc(nm)}</title>` : ''}</path>`;
+                    const sk = sty?.fill?.(f) || stroke;
+                    lines.forEach((ln, j) => { out += `<path d="${lineD(ln, pr)}" fill="none" stroke="${esc(sk)}" stroke-width="${f1(w)}" stroke-linecap="round" stroke-linejoin="round"${DASH(st.dash, w)}>${tip ? `<title>${esc(tip)}</title>` : ''}</path>`;
                         if (st.labels && nm && j === 0 && ln.length > 1) {
                             let pts = ln.map(c => pr.p(c[0], c[1])); if (pts[pts.length - 1][0] < pts[0][0]) pts = pts.reverse();
                             const sz = num(st.size, role === 'water' ? 15 : 9);
                             if (st.follow !== false) { const id = `${u}-ln${L.id}-${i}`; defs.push(`<path id="${id}" d="M${pts.map(p => f1(p[0]) + ' ' + f1(p[1])).join('L')}"/>`);
                                 labels += `<text ${txtAttr(th, st, {size: sz, fill: st.color || (role === 'water' ? th.labelColor : th.ink)})} dy="${role === 'water' ? f1(sz * .35) : f1(-w / 2 - 2)}"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc(up(st, th, nm))}</textPath></text>`; }
                             else { const m = pts[Math.floor(pts.length / 2)]; labels += `<text x="${f1(m[0])}" y="${f1(m[1] - w)}" text-anchor="middle" ${txtAttr(th, st, {size: sz, fill: st.color || (role === 'water' ? th.labelColor : th.ink)})}>${esc(up(st, th, nm))}</text>`; } } });
-                } else if (g.type === 'Point') { const q = pr.p(...g.coordinates); out += shapeAt(q[0], q[1], num(st.pointSize, 2.5), st.shape || 'rond', `fill="${esc(stroke)}"`); if (st.labels && nm) labels += `<text x="${f1(q[0] + 5)}" y="${f1(q[1] - 4)}" ${txtAttr(th, st, {size: num(st.size, 10)})}>${esc(up(st, th, nm))}</text>`; }
+                } else if (g.type === 'Point') { const q = pr.p(...g.coordinates), pc = sty?.fill?.(f) || (sty ? st.color : '') || stroke; out += `<g>${tip ? `<title>${esc(tip)}</title>` : ''}${shapeAt(q[0], q[1], num(sty?.size?.(f), num(st.pointSize, 2.5)), sty?.shape?.(f) || st.shape || 'rond', `fill="${esc(pc)}"${sty ? ` stroke="${esc(th.bg)}" stroke-width=".8"` : ''}`)}</g>`; if (st.labels && nm) labels += `<text x="${f1(q[0] + 5)}" y="${f1(q[1] - 4)}" ${txtAttr(th, st, {size: num(st.size, 10)})}>${esc(up(st, th, nm))}</text>`; }
             });
-            if (st.legend !== false && !counts && L.name && feats.length && role !== 'none') legend.push({kind: feats[0].geometry.type.includes('Line') ? 'line' : 'fill', label: L.name, color: feats[0].geometry.type.includes('Line') ? stroke : fillC, stroke, sw});
+            if (sty?.legend?.length && st.legend !== false) legend.push(...sty.legend);
+            else if (st.legend !== false && !counts && L.name && feats.length && role !== 'none') legend.push({kind: feats[0].geometry.type.includes('Line') ? 'line' : 'fill', label: L.name, color: feats[0].geometry.type.includes('Line') ? stroke : fillC, stroke, sw});
             return out + labels;
         }
         function drawPoints(L, fc) {
             const st = L.style, mode = st.mode || 'cat', ps = num(st.size, 4.5), col = st.color || th.acc, sh = st.shape || 'rond', groups = byPlace(fc, pr).filter(g => g.x > -50 && g.x < W + 50 && g.y > -50 && g.y < H + 50);
             let out = '';
-            const ttl = g => `<title>${esc(tipOf(g))}</title>`;
+            const sty = stylerOf(L, fc.features, fctx), ttl = g => `<title>${esc(sty?.tip ? sty.tip(g) : tipOf(g))}</title>`;
             if (mode === 'points') { groups.forEach(g => { let k = 0; g.features.forEach(f => { const n = Number(f.properties?.n) || 1; for (let j = 0; j < n; j++, k++) { const a = k * 2.399, d = k ? ps * .9 * Math.sqrt(k) : 0; out += `<g>${ttl(g)}${shapeAt(g.x + Math.cos(a) * d, g.y + Math.sin(a) * d, ps * .6, sh, `fill="${esc(col)}" stroke="${esc(th.bg)}" stroke-width=".6"`)}</g>`; } }); });
                 legend.push({kind: 'shape', shape: sh, color: col, r: ps * .6, label: T('1 point = 1 événement')}); }
             else if (mode === 'prop') { groups.sort((a, b) => b.n - a.n).forEach(g => { out += `<g>${ttl(g)}${shapeAt(g.x, g.y, ps * .5 + Math.sqrt(g.n) * 3, sh, `fill="${esc(col)}" fill-opacity=".72" stroke="${esc(th.bg)}" stroke-width="1"`)}</g>`; });
@@ -507,6 +528,7 @@
                 deco += `<g data-cl-drag="north" transform="translate(${f1(x)} ${f1(y)})"><rect x="-12" y="-20" width="24" height="46" fill="transparent"/><path d="M0 -16L7 8L0 3L-7 8Z" fill="${esc(th.ink)}"/><text y="22" text-anchor="middle" ${fs} font-size="11" font-weight="700" fill="${esc(th.ink)}">N</text></g>`; }
             deco = `<g data-cl-deco="1"${D.opacity < 1 ? ` opacity="${f2(D.opacity)}"` : ''}>${deco}</g>`;
         }
+        hooks.overlay.forEach(fn => { try { deco += fn(spec, {W, H, pr, th, tool, esc, fontStack}) || ''; } catch (e) { console.error(e); } });
         if (D.attribution && attrib.size) deco += `<text x="${W - 8}" y="${H - 8}" text-anchor="end" font-family="system-ui,sans-serif" font-size="8.5" fill="${esc(th.ink)}" opacity=".75" data-cl-attrib="1">${esc([...attrib].join(' · '))}</text>`;
         const w = opts.width ? Math.round(num(opts.width, W)) : W, h = opts.height ? Math.round(num(opts.height, H)) : opts.width ? Math.round(w * H / W) : H;
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${w}" height="${h}" data-carte-libre="1"${pending.length ? ` data-cl-pending="${esc(pending.join(' '))}"` : ''} role="img" aria-label="${esc(spec.title || T('Carte à dessiner'))}"><defs>${defs.join('')}</defs>${body}${deco}</svg>`;
@@ -634,7 +656,7 @@
             ${ro ? '' : `<button type="button" class="cl-tb cl-pri" data-cl-cmd="save" data-shortcut="⌘S">💾 ${esc(T('Enregistrer'))}</button>`}
             <button type="button" class="cl-tb cl-x" data-cl-cmd="close" title="${esc(T('Fermer'))}" aria-label="${esc(T('Fermer'))}">×</button></header>
             <div class="cl-body">
-              <aside class="cl-layers cl-panel" aria-label="${esc(T('Calques'))}"><h4>${esc(T('Calques'))} <span class="cl-mini">${esc(T('(du dessus au fond)'))}</span></h4><ul class="cl-lay" data-cl-lay></ul>
+              <aside class="cl-layers cl-panel" aria-label="${esc(T('Calques'))}"><h4>${esc(T('Calques'))} <span class="cl-mini">${esc(T('(du dessus au fond)'))}</span></h4><ul class="cl-lay" data-cl-lay></ul>${hooks.layerAction.length && !ro ? `<div class="cl-layacts">${hooks.layerAction.map(a => `<button type="button" class="cl-tb" data-cl-cmd="${esc(a.key)}">${esc(a.icon || '')} ${esc(T(a.label))}</button>`).join('')}</div>` : ''}
                 <p class="cl-mini">${esc(T('Glisse ⋮⋮ (ou ▲▼ sur téléphone) pour changer l’ordre. Un calque 🔒 ne bouge plus à la souris.'))}</p></aside>
               <main class="cl-canvas"><div class="cl-stick"><div class="cl-map" data-cl-map tabindex="0" aria-label="${esc(T('La carte : glisser pour se déplacer, molette pour zoomer'))}"></div>
                 <div class="cl-zoom" role="toolbar" aria-label="${esc(T('Zoom'))}"><button type="button" class="cl-tb" data-cl-cmd="zin" aria-label="${esc(T('Zoomer'))}">＋</button><button type="button" class="cl-tb" data-cl-cmd="zout" aria-label="${esc(T('Dézoomer'))}">−</button><button type="button" class="cl-tb" data-cl-cmd="fit" title="${esc(T('Recadrer sur les points'))}">⤢ ${esc(T('Tout voir'))}</button></div>
@@ -673,6 +695,7 @@
             const pend = mapBox.querySelector('svg')?.getAttribute('data-cl-pending');
             if (pend) { clearTimeout(drawT); Promise.allSettled(pend.split(' ').map(lid => layerOf(lid) && loadLayer(layerOf(lid), spec))).then(() => { drawT = setTimeout(() => { if (el.isConnected) { drawMap(); drawLayers(); } }, 30); }); }
             mapBox.querySelectorAll('[data-cl-layer]').forEach(g => g.classList.toggle('is-sel', g.dataset.clLayer === sel));
+            hooks.draw.forEach(fn => { try { fn(api); } catch (e) { console.error(e); } });
         }
         /* ── les calques (du dessus au fond) ── */
         const lname = L => L.name || (L.type === 'text' ? String(L.style?.text || T('Texte libre')).slice(0, 28) : L.type === 'annotation' ? String(L.style?.text || T('Annotation')).slice(0, 28) : T(sources[srcOf(L)]?.label || L.type));
@@ -712,7 +735,7 @@
                 <p class="cl-mini">${esc(T('On part d’un style, puis on change ce qu’on veut.'))} ${spec.modified ? `<span class="cl-mod">${esc(T('« {p} » modifié', {p: T(P[spec.preset]?.label || '')}))}</span>` : ''}</p>
                 <div class="cl-row"><button type="button" class="cl-tb" data-cl-cmd="savestyle">＋ ${esc(T('Garder comme mon style'))}</button>${P[spec.preset]?.mine ? `<button type="button" class="cl-tb" data-cl-cmd="delstyle">🗑 ${esc(T('Retirer ce style'))}</button>` : ''}</div>`);
             // données (sources, filtres de la famille)
-            if (L && (L.type === 'points' || L.type === 'heat' || L.type === 'hex' || L.type === 'source')) {
+            if (L && (L.type === 'points' || L.type === 'heat' || L.type === 'hex' || L.type === 'source') && !(L.data && !L.source)) { // (données posées dans le calque : leur section vient des crochets « panel »)
                 const src = srcOf(L), defs = Object.values(sources).filter(d => d.key === src || ((L.type === 'source' ? !isPointSource(d) : isPointSource(d)) && (d.key !== 'inline' || src === 'inline')));
                 const groups = [...new Set(defs.map(d => d.group))];
                 let b = `<div class="cl-row"><span class="cl-k">${esc(T('Source'))}</span><select data-cl-k="source">${groups.map(g => `<optgroup label="${esc(T(g))}">${defs.filter(d => d.group === g).map(d => opt(d.key, d.label, src)).join('')}</optgroup>`).join('')}</select></div>`;
@@ -781,6 +804,8 @@
                 h += sec('repr', 'Manière de représenter', `<div class="cl-row"><span class="cl-k">${esc(T('Couleur des zones'))}</span><select data-cl-k="style.fillBy"><option value="">${esc(T('Une seule couleur'))}</option>${pts.map(p => `<option value="${esc(p.id)}"${S.fillBy === p.id ? ' selected' : ''}>${esc(T('Selon le nombre d’événements de « {n} »', {n: lname(p)}))}</option>`).join('')}</select></div>
                     ${S.fillBy ? `<div class="cl-row"><span class="cl-k">${esc(T('Tranches'))}</span><input type="text" data-cl-k="style.breaks" value="${esc(S.breaks || '')}" placeholder="${esc(T('calculées toutes seules'))}" aria-label="${esc(T('Modifier les tranches'))}"></div>` : ''}`); }
             if (L?.type === 'image') h += sec('repr', 'Image', `<div class="cl-row"><button type="button" class="cl-tb" data-cl-cmd="layerimg">🖼 ${esc(T(S.href ? 'Changer l’image' : 'Choisir une image'))}</button></div><div class="cl-row">${check('style.cover', 'Garder les proportions (recadrée)', S.fit === 'cover')}</div><p class="cl-mini">${esc(T('Une vieille carte scannée en fond : baisse sa transparence pour voir les calques au-dessus.'))}</p>`);
+            // sections en plus (crochets « panel » : représentation des données, filtres, calendrier, temps…)
+            hooks.panel.forEach(fn => { try { h += fn({L, spec, sel, kind, sec, opt, seg, range, check, colorIn, esc, T, lname, dataOf: lid => { const X = layerOf(lid); return X ? dataSync(X, spec) : null; }}) || ''; } catch (e) { console.error(e); } });
             // ombre et effets
             if (L) h += sec('effets', 'Ombre et effets', `${['points', 'hex', 'source'].includes(L.type) ? `<div class="cl-row"><span class="cl-k">${esc(T('Ombre'))}</span>${seg('style.shadow', [['aucune', 'Aucune'], ['douce', 'Douce'], ['decalee', 'Décalée'], ['points', 'En points décalés']], S.shadow || 'aucune')}</div>` : ''}
                 ${range('opacity', 'Opacité', Math.round(num(L.opacity, 1) * 100), 0, 100, 1, ' %')}
@@ -798,7 +823,7 @@
             const L = selL();
             mutate(s => {
                 if (path.startsWith('theme.')) { setPath(s, path, v); s.modified = true; return; }
-                if (path === 'title' || path === 'subtitle' || path.startsWith('deco.')) { setPath(s, path, v); return; }
+                if (path === 'title' || path === 'subtitle' || path.startsWith('deco.') || path.startsWith('calendar.') || path.startsWith('time.')) { setPath(s, path, v); return; }
                 const l = s.layers.find(x => x.id === L?.id); if (!l) return;
                 if (path === 'opacity') { l.opacity = clamp(v / 100, 0, 1); return; }
                 if (path === 'style.mode' && (v === '_heat' || v === '_hex')) { l.type = v === '_heat' ? 'heat' : 'hex'; return; }
@@ -870,6 +895,7 @@
             const r = await P.openMediaPicker({types: ['image'], allowImport: true, title: T('Choisir une image')}); return r ? `media/${r.filename}` : null;
         }
         function cmd(c, btn) {
+            if (hooks.command[c]) return hooks.command[c](api, btn, {sel});
             if (c === 'undo') return travel(-1);
             if (c === 'redo') return travel(1);
             if (c === 'close') return close();
@@ -985,7 +1011,7 @@
             if (!silent) opts.onClose?.(id);
             if (!silent && dirty && !ro && !id) A().toast?.(T('Carte fermée sans l’enregistrer.'));
         }
-        const api = {el, spec: () => clone(spec), set: s => { mutate(x => { Object.keys(x).forEach(k => delete x[k]); Object.assign(x, normalize(s)); }); }, close, save, id: () => id, select: lid => { sel = lid; drawAll(); }, redraw: () => drawAll(), sel: () => sel};
+        const api = {el, spec: () => clone(spec), set: s => { mutate(x => { Object.keys(x).forEach(k => delete x[k]); Object.assign(x, normalize(s)); }); }, close, save, id: () => id, select: lid => { sel = lid; drawAll(); }, redraw: () => drawAll(), drawMap: () => drawMap(), sel: () => sel, ro};
         current = api;
         drawAll(); status(id && !dirty ? 'saved' : '');
         openHooks.forEach(fn => { try { fn(api, opts); } catch (e) { console.error(e); } });
@@ -1033,7 +1059,7 @@
         }, true);
     }
 
-    const carteLibre = {open, render, renderSync, registerSource, registerTool, registerExporter, registerPlacer, onOpen, sources, tools, exporters, collect, exportAs, newSpec, sample, normalize,
+    const carteLibre = {open, render, renderSync, registerSource, registerTool, registerExporter, registerPlacer, onOpen, addHook, hooks, sources, tools, exporters, collect, exportAs, newSpec, sample, normalize,
         fromMap, fromMiniMap, fromDiagram, drawFrom, PRESETS, presets, breaks, project, scaleBar, familyPoints, current: () => current, KIND, CATS, openTool, registerKind, dataCache};
     ext.carteLibre = carteLibre;
     // les sources arrivées avant le moteur (heritage-carte-libre-sources.js : LCNDA_EXT.carteLibrePending = [[clé, def]…])
