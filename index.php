@@ -97,7 +97,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/atelier-pages-noms.css?v=2">
     <link rel="stylesheet" href="assets/css/enquete-photo.css?v=9">
     <link rel="stylesheet" href="assets/css/enquete-photo-galeries.css?v=11">
-    <link rel="stylesheet" href="assets/css/enquete-photo-voir.css?v=3">
+    <link rel="stylesheet" href="assets/css/enquete-photo-voir.css?v=4">
     <link rel="stylesheet" href="assets/css/albums.css?v=4">
     <link rel="stylesheet" href="assets/css/liseuse.css?v=2">
     <link rel="stylesheet" href="assets/css/import-dossier.css?v=3">
@@ -1888,7 +1888,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-enquete-photo-guides-data.js?v=3" defer></script>
 <script src="assets/js/heritage-enquete-photo-guides.js?v=2" defer></script>
 <script src="assets/js/heritage-enquete-photo-galeries.js?v=14" defer></script><!-- 🖼 galeries d'images des guides (drapeaux livrés, le reste en packs tv-* à la demande) -->
-<script src="assets/js/heritage-enquete-photo-voir.js?v=2" defer></script><!-- 👁 Ce que je vois : critères d’après Wikidata (sorte, marque, pays, année…), couleurs, détails, ressemblance avec un morceau entouré (galeries et grilles des guides) -->
+<script src="assets/js/heritage-enquete-photo-voir.js?v=3" defer></script><!-- 👁 Ce que je vois : critères d’après Wikidata (sorte, marque, pays, année…), couleurs, détails, ressemblance avec un morceau entouré (galeries et grilles des guides) -->
 <script src="assets/js/heritage-enquete-photo-maisons.js?v=1" defer></script><!-- 🏡 maisons traditionnelles : « 📍 Où on la trouve » (fonds de carte livrés), près de chez mes ancêtres, maisons typiques d’un lieu -->
 <script src="assets/js/heritage-enquete-photo.js?v=7" defer></script>
 <script src="assets/js/heritage-enquete-photo-aides.js?v=5" defer></script>

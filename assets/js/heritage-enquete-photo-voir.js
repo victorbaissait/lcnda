@@ -456,7 +456,9 @@
                 + (y.mode === 'entre' ? `<p class="epv-yin">${esc(T('entre'))} ${inp('a', y.a, 'Pas avant (année)')} ${esc(T('et'))} ${inp('b', y.b, 'Pas après (année)')} <small class="muted">${esc(T('Sa période touche celle-là.'))}</small></p>` : '')
                 + (y.mode === 'sans' ? `<p class="epv-yin"><small class="muted">${esc(T('Seulement les images dont Wikidata ne donne aucune date.'))}</small></p>` : '');
         }
-        el.querySelector('[data-epv-yseg]').innerHTML = seg([['', 'Toutes'], ['un', 'Une année'], ['entre', 'Entre … et …'], ['sans', 'Sans date']].map(([m, l]) => ({on: (y.mode || '') === m, attrs: `data-epv-ym="${m}"`, html: esc(T(l)) + (m === 'sans' ? ` <small>(${nf(sansOk)})</small>` : '')})), T(d.l))
+        // un choix parmi quatre (radio) : « Toutes » choisi n'est pas un filtre actif (aria-pressed reste aux filtres)
+        el.querySelector('[data-epv-yseg]').innerHTML = `<span class="segmented" role="radiogroup" aria-label="${esc(T(d.l))}">${[['', 'Toutes'], ['un', 'Une année'], ['entre', 'Entre … et …'], ['sans', 'Sans date']].map(([m, l]) => { const on = (y.mode || '') === m;
+            return `<button type="button" role="radio"${on ? ' class="is-active"' : ''} data-epv-ym="${m}" aria-checked="${on}">${esc(T(l))}${m === 'sans' ? ` <small>(${nf(sansOk)})</small>` : ''}</button>`; }).join('')}</span>`
             + `<small class="muted epv-fhint">${esc(T('{a} images datées, {b} sans date', {a: nf(dated), b: nf(sans)}))}</small>`;
         return true;
     }
@@ -485,7 +487,9 @@
             const v = h.fIndex?.[fin.dataset.epvFin]?.get(key); if (v == null) { if (e.type === 'keydown') toast(T('Pas dans la liste : choisis un nom proposé.')); return true; }
             (h.st.facets[fin.dataset.epvFin] = h.st.facets[fin.dataset.epvFin] || new Set()).add(v); fin.value = ''; h.redraw(); return true; }
         const yi = e.target.closest?.('[data-epv-y]');
-        if (yi) { e.stopPropagation(); clearTimeout(h._ytm); const go = () => { const n = Number(yi.value); h.st.year = {...h.st.year, [yi.dataset.epvY]: yi.value.trim() && Number.isFinite(n) ? Math.round(n) : NaN}; h.redraw(); };
+        if (yi) { e.stopPropagation(); clearTimeout(h._ytm); const go = () => { const n = Number(yi.value), k = yi.dataset.epvY, v = yi.value.trim() && Number.isFinite(n) ? Math.round(n) : NaN;
+                if (Object.is(h.st.year?.[k] ?? NaN, v)) return; // déjà pris (le « change » en quittant la case) : ne pas redessiner sous le clic suivant
+                h.st.year = {...h.st.year, [k]: v}; h.redraw(); };
             if (commit) go(); else h._ytm = setTimeout(go, 300); return true; }
         return false;
     }

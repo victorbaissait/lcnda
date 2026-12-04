@@ -47,7 +47,7 @@
 .epm-where { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .epm-where h4 { margin: 0; font-size: 14px; }
 .epm-mapbox { border: var(--line, 2px solid #111); box-shadow: 4px 4px 0 var(--blue-bright, #055dff); border-radius: 0; background: var(--card-bg, #fff); max-width: 520px; min-width: 0; }
-.epm-map { display: block; width: 100%; height: auto; max-height: 320px; }
+.epm-map { display: block; width: 100%; height: auto; max-height: 320px; overflow: hidden; }
 .epm-sea { fill: var(--paper, #eef4fb); }
 .epm-land { fill: var(--card-bg, #fff); stroke: var(--muted, #888); stroke-width: .6; vector-effect: non-scaling-stroke; }
 .epm-hi { fill: var(--blue-bright, #055dff); fill-opacity: .45; stroke: var(--blue-bright, #055dff); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
