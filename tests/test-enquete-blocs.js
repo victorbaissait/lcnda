@@ -400,12 +400,12 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid, 'sourc
             await openInv(ID.inv); await organise();
             await tool('documents', '[data-enq-bhide="documents"]');
             assert.ok((await perso(ID.inv)).layout.hidden.includes('documents'));
-            await toastUndo('caché'); assert.ok(!(await perso(ID.inv)).layout.hidden.includes('documents'));
+            await toastUndo('caché'); assert.ok(!((await perso(ID.inv)).layout?.hidden || []).includes('documents'));
             await tool('known', '[data-enq-bfold="known"]'); assert.ok((await perso(ID.inv)).layout.folded.includes('known'));
             await tool('known', '[data-enq-bfold="known"]'); assert.ok(!(await perso(ID.inv)).layout.folded.includes('known'));
             await p.click('.enq-orgbar [data-enq-orgmore]'); await appMenu();
             const more = await p.evaluate(() => [...[...document.querySelectorAll('.ui-actmenu')].filter(m => m.getBoundingClientRect().width).pop().querySelectorAll('.ui-actmenu-i b')].map(b => b.textContent));
-            assert.deepStrictEqual(more, ['Boutons du haut', 'Apparence', 'États des pistes', 'Champs des pistes', 'Blocs du rapport', 'Par défaut pour les nouvelles', 'Enregistrer comme modèle', 'Comme au départ']);
+            assert.deepStrictEqual(more, ['Boutons du haut', 'Apparence', 'États des pistes', 'Champs des pistes', 'Blocs du rapport', 'Par défaut pour les nouvelles', 'Enregistrer comme modèle', 'Comme au départ', 'Cadre…']); // « Cadre… » : ajouté à tous les ⋯ par heritage-cadres-pages.js
             await p.keyboard.press('Escape');
             for (const dark of [false, true]) {
                 await p.setViewportSize({width: 390, height: 860}); await p.evaluate(d => { document.documentElement.dataset.theme = d ? 'dark' : 'light'; }, dark);
