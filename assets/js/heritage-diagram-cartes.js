@@ -650,7 +650,7 @@
     const autoYearOf = o => { const a = yearNum(o?.decoupageYear), b = yearNum(o?.autoYear); return isF(a) ? a : isF(b) ? b : new Date().getFullYear(); };
     const levelOf = o => { const L = levelsOf(o), l = L.find(x => x[0] === o.level) || L[0], f = AUTO_LV[l[0]]; if (!f || mapOf(o) !== 'fr') return l; const r = L.find(x => x[0] === f(autoYearOf(o))); return r ? [l[0], r[1], r[2]] : l; };
     // les niveaux ajoutés (circonscriptions, anciens découpages) : chargés seulement quand on les choisit
-    const EXTRA_LV = new Set(['circo', 'circoA', 'regA', 'circo88', 'reg15', 'can14', 'arr14', 'g1789', 'p1789', 'd1789', 'b1789']);
+    const EXTRA_LV = new Set(['circo', 'circoA', 'regA', 'circo88', 'reg15', 'can14', 'arr14', 'g1789', 'p1789', 'd1789', 'b1789', 'plm']); // (plm : « Marseille » donne la commune, pas « Marseille 2e »)
     const LV_GROUP = {circoA: 1, regA: 1, circo88: 2, reg15: 2, can14: 2, arr14: 2, g1789: 2, p1789: 2, d1789: 2, b1789: 2};
     /** la case « Niveau de détail » de la France, rangée en groupes (this : la case, ses choix éventuellement filtrés par une sorte) */
     function levelGroups() { const G = [[i18n('Aujourd’hui'), []], [i18n('Selon la date'), []], [i18n('Anciens découpages'), []]]; (this.choices || []).forEach(c => G[LV_GROUP[c[0]] || 0][1].push([c[0], i18n(c[1])])); /* noms traduits ici : la liste en groupes ne l'est pas d'elle-même (data-i18n-off) */ return G.filter(g => g[1].length); }
