@@ -50,14 +50,14 @@ GROUPS = {
         ['fleurs', '🌸', 'Plantes à fleurs et herbes', ['Q25314'], True, 9000],
         ['fougeres', '🌿', 'Fougères', ['Q373615'], False, 500],
         ['mousses', '🍀', 'Mousses', ['Q25347'], False, 250],
-        ['varietes', '🍎', 'Variétés et cépages', [], False, 0],
+        ['varietes', '🍎', 'Variétés et cépages', [], False, 3000],
     ],
 }
 # races : la classe Wikidata (« race de chien »…) → l'espèce (nom français court, mot de recherche)
 BREED_SP = {'Q39367': 'chien', 'Q43577': 'chat', 'Q1160573': 'cheval', 'Q61901018': 'âne', 'Q12045585': 'bovin', 'Q21521438': 'bovin',
             'Q15622363': 'mouton', 'Q15622387': 'chèvre', 'Q18786396': 'porc', 'Q15304943': 'poule', 'Q110536225': 'canard',
             'Q59453852': 'oie', 'Q110529992': 'dindon', 'Q15623573': 'pigeon', 'Q12045584': 'lapin', 'Q244190': 'lapin',
-            'Q20011823': 'canari', 'Q110529959': 'cochon d’Inde'}
+            'Q20011823': 'canari', 'Q110529959': 'cochon d’Inde', 'Q38547': 'chien'}
 # genres d'arbres (les plantes à fleurs de ces genres vont dans « Arbres ») : les plus courants des forêts, haies, parcs et vergers du monde
 TREE_GENERA = set('''Abies Acacia Acer Adansonia Aesculus Ailanthus Albizia Alnus Araucaria Arbutus Betula Bombax Carpinus Carya Castanea Casuarina
 Catalpa Cedrus Ceiba Celtis Cercis Chamaecyparis Cinnamomum Citrus Cornus Corylus Crataegus Cryptomeria Cupressus Dalbergia Diospyros Dipterocarpus
@@ -251,22 +251,40 @@ def breeds():
             sp[q] = BREED_SP[c]
         else:
             sp.setdefault(q, '')
+    # pas d'espèce connue (« race de poisson rouge »…) : le nom français de la classe, sans « race de »
+    rest = [q for q, x in sp.items() if not x]
+    for i in range(0, len(rest), 400):
+        for b in sparql('SELECT ?x ?l WHERE { VALUES ?x { ' + ' '.join('wd:' + q for q in rest[i:i + 400]) + ' } ?x wdt:P31 ?c . '
+                        '?c rdfs:label ?l FILTER(LANG(?l) = "fr") }'):
+            q, l = qn(v(b, 'x')), re.sub(r"^(race|races|variété)( de | d['’])", '', v(b, 'l')).strip()
+            if q and not sp.get(q) and l and l not in ('race', 'race rare', 'race naturelle', 'croisement', 'croisé', 'hybride F1'):
+                sp[q] = l
     log(f'races : {len(sp)} éléments')
     return sp
 
 
 def cultivars():
-    rows = sparql('SELECT DISTINCT ?x ?c ?cl WHERE { ?x wdt:P31 ?c . ?c wdt:P279* wd:Q4886 . OPTIONAL { ?c rdfs:label ?cl FILTER(LANG(?cl) = "fr") } '
-                  'FILTER EXISTS { { ?x rdfs:label ?fl FILTER(LANG(?fl) = "fr") } UNION { ?a schema:about ?x ; schema:isPartOf <https://fr.wikipedia.org/> } } }')
-    rows += sparql('SELECT DISTINCT ?x ?c ?cl WHERE { VALUES ?c { wd:Q958314 } ?x wdt:P31 ?c . OPTIONAL { ?c rdfs:label ?cl FILTER(LANG(?cl) = "fr") } }')
+    """{Q: espèce} : cultivars et cépages (instances d'une sous-classe de « cultivar », Q4886) qui ont un nom français ; classe par
+    classe (une seule requête pour toutes serait trop lourde)"""
+    cls = sparql('SELECT ?c (COUNT(?x) AS ?n) WHERE { ?c wdt:P279* wd:Q4886 . ?x wdt:P31 ?c } GROUP BY ?c')
+    cls = sorted([(qn(v(b, 'c')), int(v(b, 'n') or 0)) for b in cls if qn(v(b, 'c'))], key=lambda x: -x[1])
+    labs = {qn(v(b, 'c')): v(b, 'l') for b in sparql('SELECT ?c ?l WHERE { VALUES ?c { ' + ' '.join('wd:' + c for c, n in cls)
+                                                      + ' } ?c rdfs:label ?l FILTER(LANG(?l) = "fr") }')}
     out = {}
-    for b in rows:
-        q = qn(v(b, 'x'))
-        c = qn(v(b, 'c'))
-        lab = 'vigne (cépage)' if c == 'Q958314' else ('' if c == 'Q4886' else v(b, 'cl'))
-        if q and (q not in out or (lab and not out[q])):
-            out[q] = lab
-    log(f'variétés : {len(out)} éléments avec un nom français ou un article')
+    batch, size = [], 0
+    for i, (c, n) in enumerate(cls + [('', 0)]):
+        if c and (size + n <= 3000 or not batch):
+            batch.append(c)
+            size += n
+            continue
+        for b in sparql('SELECT DISTINCT ?x ?c WHERE { VALUES ?c { ' + ' '.join('wd:' + x for x in batch) + ' } ?x wdt:P31 ?c . '
+                        '?x rdfs:label ?fl FILTER(LANG(?fl) = "fr") }'):
+            q, cc = qn(v(b, 'x')), qn(v(b, 'c'))
+            lab = 'vigne (cépage)' if cc == 'Q958314' else ('' if cc == 'Q4886' else labs.get(cc, ''))
+            if q and (q not in out or (lab and not out[q])):
+                out[q] = lab
+        batch, size = ([c], n) if c else ([], 0)
+    log(f'variétés : {len(out)} éléments avec un nom français')
     return out
 
 
