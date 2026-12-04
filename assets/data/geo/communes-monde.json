@@ -185,18 +185,18 @@
   },
   {
    "c": "AT",
-   "pack": "tw-communes_at",
    "n": "Autriche",
    "ct": "Europe",
    "word": "Gemeinden",
-   "units": 2092,
-   "size": 293890,
-   "built": "2026-12-04",
    "q": "complet",
+   "src": "osm",
+   "pack": "tw-communes_at",
+   "units": 2093,
+   "size": 357810,
+   "est": true,
    "licence": "ODbL 1.0 — © les contributeurs d’OpenStreetMap",
-   "source": "OpenStreetMap, extrait Geofabrik du 2026-12-03",
-   "url": "https://www.openstreetmap.org/copyright",
-   "src": "osm"
+   "source": "OpenStreetMap (extrait Geofabrik)",
+   "url": "https://www.openstreetmap.org/copyright"
   },
   {
    "c": "AZ",
@@ -710,18 +710,18 @@
   },
   {
    "c": "DK",
-   "pack": "tw-communes_dk",
    "n": "Danemark",
    "ct": "Europe",
    "word": "kommuner",
-   "units": 98,
-   "size": 37928,
-   "built": "2026-12-04",
    "q": "complet",
+   "src": "osm",
+   "pack": "tw-communes_dk",
+   "units": 98,
+   "size": 18660,
+   "est": true,
    "licence": "ODbL 1.0 — © les contributeurs d’OpenStreetMap",
-   "source": "OpenStreetMap, extrait Geofabrik du 2026-12-03",
-   "url": "https://www.openstreetmap.org/copyright",
-   "src": "osm"
+   "source": "OpenStreetMap (extrait Geofabrik)",
+   "url": "https://www.openstreetmap.org/copyright"
   },
   {
    "c": "DJ",
@@ -830,18 +830,18 @@
   },
   {
    "c": "ES",
-   "pack": "tw-communes_es",
    "n": "Espagne",
    "ct": "Europe",
    "word": "municipios",
-   "units": 8044,
-   "size": 1038163,
-   "built": "2026-12-04",
    "q": "complet",
+   "src": "osm",
+   "pack": "tw-communes_es",
+   "units": 8131,
+   "size": 1384270,
+   "est": true,
    "licence": "ODbL 1.0 — © les contributeurs d’OpenStreetMap",
-   "source": "OpenStreetMap, extrait Geofabrik du 2026-12-03",
-   "url": "https://www.openstreetmap.org/copyright",
-   "src": "osm"
+   "source": "OpenStreetMap (extrait Geofabrik)",
+   "url": "https://www.openstreetmap.org/copyright"
   },
   {
    "c": "EE",
@@ -860,479 +860,720 @@
   },
   {
    "c": "US",
-   "n": "États-Unis",
-   "ct": "Amérique du Nord",
-   "word": "municipalités et townships",
-   "q": "partiel",
-   "qn": "Villes, villages et townships d’OpenStreetMap : les zones rurales sans municipalité restent vides (les comtés, eux, sont déjà dans l’app).",
-   "src": "osm",
-   "units": 36000,
-   "size": 6122000,
-   "est": true,
-   "licence": "ODbL 1.0 — © les contributeurs d’OpenStreetMap",
-   "source": "OpenStreetMap (extrait Geofabrik)",
-   "url": "https://www.openstreetmap.org/copyright",
    "parts": [
     {
      "p": "ak",
      "n": "Alaska",
      "code": "US-AK",
      "pack": "tw-communes_us_ak",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 22350,
+     "units": 146,
+     "bbox": [
+      -176.697,
+      51.81,
+      -129.857,
+      71.34
+     ]
     },
     {
      "p": "al",
      "n": "Alabama",
      "code": "US-AL",
      "pack": "tw-communes_us_al",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 128015,
+     "units": 464,
+     "bbox": [
+      -88.392,
+      30.198,
+      -84.963,
+      34.998
+     ]
     },
     {
      "p": "ar",
      "n": "Arkansas",
      "code": "US-AR",
      "pack": "tw-communes_us_ar",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 69011,
+     "units": 501,
+     "bbox": [
+      -94.569,
+      33.014,
+      -89.821,
+      36.5
+     ]
     },
     {
      "p": "az",
      "n": "Arizona",
      "code": "US-AZ",
      "pack": "tw-communes_us_az",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 31070,
+     "units": 106,
+     "bbox": [
+      -114.813,
+      31.333,
+      -109.077,
+      37.002
+     ]
     },
     {
      "p": "ca",
      "n": "Californie",
      "code": "US-CA",
      "pack": "tw-communes_us_ca",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 82774,
+     "units": 547,
+     "bbox": [
+      -124.269,
+      32.534,
+      -114.514,
+      41.975
+     ]
     },
     {
      "p": "co",
      "n": "Colorado",
      "code": "US-CO",
      "pack": "tw-communes_us_co",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 55519,
+     "units": 318,
+     "bbox": [
+      -109.018,
+      37.01,
+      -102.119,
+      40.997
+     ]
     },
     {
      "p": "ct",
      "n": "Connecticut",
      "code": "US-CT",
      "pack": "tw-communes_us_ct",
-     "size": 122020,
-     "units": 706,
-     "est": true
-    },
-    {
-     "p": "dc",
-     "n": "District of Columbia",
-     "code": "US-DC",
-     "pack": "tw-communes_us_dc",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 35262,
+     "units": 165,
+     "bbox": [
+      -73.728,
+      40.951,
+      -71.787,
+      42.051
+     ]
     },
     {
      "p": "de",
      "n": "Delaware",
      "code": "US-DE",
      "pack": "tw-communes_us_de",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 20210,
+     "units": 57,
+     "bbox": [
+      -75.789,
+      38.428,
+      -75.049,
+      39.817
+     ]
     },
     {
      "p": "fl",
      "n": "Floride",
      "code": "US-FL",
      "pack": "tw-communes_us_fl",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 94681,
+     "units": 409,
+     "bbox": [
+      -87.285,
+      24.544,
+      -80.03,
+      30.998
+     ]
     },
     {
      "p": "ga",
      "n": "Géorgie",
      "code": "US-GA",
      "pack": "tw-communes_us_ga",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 94890,
+     "units": 586,
+     "bbox": [
+      -85.571,
+      30.671,
+      -80.839,
+      34.996
+     ]
     },
     {
      "p": "hi",
      "n": "Hawaï",
      "code": "US-HI",
      "pack": "tw-communes_us_hi",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 1293,
+     "units": 1,
+     "bbox": [
+      -155.055,
+      19.598,
+      -155.022,
+      19.636
+     ]
     },
     {
      "p": "ia",
      "n": "Iowa",
      "code": "US-IA",
      "pack": "tw-communes_us_ia",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 240755,
+     "units": 2549,
+     "bbox": [
+      -96.64,
+      40.376,
+      -90.14,
+      43.501
+     ]
     },
     {
      "p": "id",
      "n": "Idaho",
      "code": "US-ID",
      "pack": "tw-communes_us_id",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 35576,
+     "units": 201,
+     "bbox": [
+      -117.047,
+      41.999,
+      -111.081,
+      48.735
+     ]
     },
     {
      "p": "il",
      "n": "Illinois",
      "code": "US-IL",
      "pack": "tw-communes_us_il",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 243590,
+     "units": 1506,
+     "bbox": [
+      -91.467,
+      36.97,
+      -87.522,
+      42.508
+     ]
     },
     {
      "p": "in",
      "n": "Indiana",
      "code": "US-IN",
      "pack": "tw-communes_us_in",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 87751,
+     "units": 644,
+     "bbox": [
+      -87.943,
+      37.875,
+      -84.806,
+      41.76
+     ]
     },
     {
      "p": "ks",
      "n": "Kansas",
      "code": "US-KS",
      "pack": "tw-communes_us_ks",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 72542,
+     "units": 659,
+     "bbox": [
+      -102.047,
+      36.994,
+      -94.588,
+      40.003
+     ]
     },
     {
      "p": "ky",
      "n": "Kentucky",
      "code": "US-KY",
      "pack": "tw-communes_us_ky",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 65132,
+     "units": 431,
+     "bbox": [
+      -89.216,
+      36.5,
+      -82.325,
+      39.111
+     ]
     },
     {
      "p": "la",
      "n": "Louisiane",
      "code": "US-LA",
      "pack": "tw-communes_us_la",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 55301,
+     "units": 330,
+     "bbox": [
+      -94.017,
+      29.166,
+      -89.625,
+      33.02
+     ]
     },
     {
      "p": "ma",
      "n": "Massachusetts",
      "code": "US-MA",
      "pack": "tw-communes_us_ma",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 54948,
+     "units": 350,
+     "bbox": [
+      -73.508,
+      41.199,
+      -69.86,
+      42.887
+     ]
     },
     {
      "p": "md",
      "n": "Maryland",
      "code": "US-MD",
      "pack": "tw-communes_us_md",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 29952,
+     "units": 159,
+     "bbox": [
+      -79.424,
+      37.959,
+      -75.049,
+      39.721
+     ]
     },
     {
      "p": "me",
      "n": "Maine",
      "code": "US-ME",
      "pack": "tw-communes_us_me",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 122336,
+     "units": 914,
+     "bbox": [
+      -71.084,
+      42.922,
+      -66.885,
+      47.46
+     ]
     },
     {
      "p": "mi",
      "n": "Michigan",
      "code": "US-MI",
      "pack": "tw-communes_us_mi",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 194247,
+     "units": 1777,
+     "bbox": [
+      -90.419,
+      41.696,
+      -82.395,
+      48.263
+     ]
     },
     {
      "p": "mn",
      "n": "Minnesota",
      "code": "US-MN",
      "pack": "tw-communes_us_mn",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 188635,
+     "units": 1821,
+     "bbox": [
+      -97.239,
+      43.499,
+      -89.855,
+      48.977
+     ]
     },
     {
      "p": "mo",
      "n": "Missouri",
      "code": "US-MO",
      "pack": "tw-communes_us_mo",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 123840,
+     "units": 1042,
+     "bbox": [
+      -95.626,
+      36.031,
+      -89.163,
+      40.587
+     ]
     },
     {
      "p": "ms",
      "n": "Mississippi",
      "code": "US-MS",
      "pack": "tw-communes_us_ms",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 41244,
+     "units": 303,
+     "bbox": [
+      -91.468,
+      30.239,
+      -88.172,
+      34.996
+     ]
     },
     {
      "p": "mt",
      "n": "Montana",
      "code": "US-MT",
      "pack": "tw-communes_us_mt",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 28882,
+     "units": 152,
+     "bbox": [
+      -115.909,
+      44.631,
+      -102.534,
+      48.999
+     ]
     },
     {
      "p": "nc",
      "n": "Caroline du Nord",
      "code": "US-NC",
      "pack": "tw-communes_us_nc",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 122834,
+     "units": 559,
+     "bbox": [
+      -84.097,
+      33.838,
+      -75.563,
+      36.552
+     ]
     },
     {
      "p": "nd",
      "n": "Dakota du Nord",
      "code": "US-ND",
      "pack": "tw-communes_us_nd",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 74643,
+     "units": 765,
+     "bbox": [
+      -104.046,
+      45.935,
+      -96.554,
+      48.988
+     ]
     },
     {
      "p": "ne",
      "n": "Nebraska",
      "code": "US-NE",
      "pack": "tw-communes_us_ne",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 66175,
+     "units": 676,
+     "bbox": [
+      -104.053,
+      40.002,
+      -95.421,
+      43.001
+     ]
     },
     {
      "p": "nh",
      "n": "New Hampshire",
      "code": "US-NH",
      "pack": "tw-communes_us_nh",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 40577,
+     "units": 234,
+     "bbox": [
+      -72.557,
+      42.697,
+      -70.695,
+      45.306
+     ]
     },
     {
      "p": "nj",
      "n": "New Jersey",
      "code": "US-NJ",
      "pack": "tw-communes_us_nj",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 88997,
+     "units": 558,
+     "bbox": [
+      -75.56,
+      38.925,
+      -73.894,
+      41.357
+     ]
     },
     {
      "p": "nm",
      "n": "Nouveau-Mexique",
      "code": "US-NM",
      "pack": "tw-communes_us_nm",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 24752,
+     "units": 134,
+     "bbox": [
+      -109.01,
+      31.784,
+      -103.067,
+      36.923
+     ]
     },
     {
      "p": "nv",
      "n": "Nevada",
      "code": "US-NV",
      "pack": "tw-communes_us_nv",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 12540,
+     "units": 21,
+     "bbox": [
+      -120.002,
+      35.002,
+      -114.044,
+      41.128
+     ]
     },
     {
      "p": "ny",
      "n": "État de New York",
      "code": "US-NY",
      "pack": "tw-communes_us_ny",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 191865,
+     "units": 1565,
+     "bbox": [
+      -79.762,
+      40.477,
+      -71.791,
+      45.069
+     ]
     },
     {
      "p": "oh",
      "n": "Ohio",
      "code": "US-OH",
      "pack": "tw-communes_us_oh",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 302500,
+     "units": 2233,
+     "bbox": [
+      -84.825,
+      38.403,
+      -80.519,
+      41.977
+     ]
     },
     {
      "p": "ok",
      "n": "Oklahoma",
      "code": "US-OK",
      "pack": "tw-communes_us_ok",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 81362,
+     "units": 627,
+     "bbox": [
+      -102.967,
+      33.766,
+      -94.432,
+      36.999
+     ]
     },
     {
      "p": "or",
      "n": "Oregon",
      "code": "US-OR",
      "pack": "tw-communes_us_or",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 42819,
+     "units": 245,
+     "bbox": [
+      -124.513,
+      42.009,
+      -116.935,
+      46.215
+     ]
     },
     {
      "p": "pa",
      "n": "Pennsylvanie",
      "code": "US-PA",
      "pack": "tw-communes_us_pa",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 316142,
+     "units": 2559,
+     "bbox": [
+      -80.52,
+      39.72,
+      -74.695,
+      42.269
+     ]
     },
     {
      "p": "ri",
      "n": "Rhode Island",
      "code": "US-RI",
      "pack": "tw-communes_us_ri",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 20142,
+     "units": 38,
+     "bbox": [
+      -71.892,
+      41.147,
+      -71.12,
+      42.019
+     ]
     },
     {
      "p": "sc",
      "n": "Caroline du Sud",
      "code": "US-SC",
      "pack": "tw-communes_us_sc",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 65060,
+     "units": 281,
+     "bbox": [
+      -83.114,
+      32.107,
+      -78.594,
+      35.19
+     ]
     },
     {
      "p": "sd",
      "n": "Dakota du Sud",
      "code": "US-SD",
      "pack": "tw-communes_us_sd",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 126163,
+     "units": 1315,
+     "bbox": [
+      -104.055,
+      42.48,
+      -96.44,
+      45.945
+     ]
     },
     {
      "p": "tn",
      "n": "Tennessee",
      "code": "US-TN",
      "pack": "tw-communes_us_tn",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 62737,
+     "units": 354,
+     "bbox": [
+      -90.308,
+      34.983,
+      -81.79,
+      36.652
+     ]
     },
     {
      "p": "tx",
      "n": "Texas",
      "code": "US-TX",
      "pack": "tw-communes_us_tx",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 175902,
+     "units": 1229,
+     "bbox": [
+      -106.636,
+      25.84,
+      -93.701,
+      36.5
+     ]
     },
     {
      "p": "ut",
      "n": "Utah",
      "code": "US-UT",
      "pack": "tw-communes_us_ut",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 40798,
+     "units": 267,
+     "bbox": [
+      -114.044,
+      37,
+      -109.312,
+      42.001
+     ]
     },
     {
      "p": "va",
      "n": "Virginie",
      "code": "US-VA",
      "pack": "tw-communes_us_va",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 27576,
+     "units": 190,
+     "bbox": [
+      -83.131,
+      36.542,
+      -75.253,
+      39.333
+     ]
     },
     {
      "p": "vt",
      "n": "Vermont",
      "code": "US-VT",
      "pack": "tw-communes_us_vt",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 45458,
+     "units": 260,
+     "bbox": [
+      -73.438,
+      42.727,
+      -71.465,
+      45.105
+     ]
     },
     {
      "p": "wa",
      "n": "Washington",
      "code": "US-WA",
      "pack": "tw-communes_us_wa",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 44253,
+     "units": 282,
+     "bbox": [
+      -124.42,
+      45.556,
+      -117.023,
+      49.018
+     ]
     },
     {
      "p": "wi",
      "n": "Wisconsin",
      "code": "US-WI",
      "pack": "tw-communes_us_wi",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 221888,
+     "units": 1853,
+     "bbox": [
+      -92.889,
+      42.492,
+      -86.25,
+      47.081
+     ]
     },
     {
      "p": "wv",
      "n": "Virginie-Occidentale",
      "code": "US-WV",
      "pack": "tw-communes_us_wv",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 38748,
+     "units": 236,
+     "bbox": [
+      -82.614,
+      37.235,
+      -77.744,
+      40.654
+     ]
     },
     {
      "p": "wy",
      "n": "Wyoming",
      "code": "US-WY",
      "pack": "tw-communes_us_wy",
-     "size": 122020,
-     "units": 706,
-     "est": true
+     "size": 21962,
+     "units": 123,
+     "bbox": [
+      -111.044,
+      41.029,
+      -104.053,
+      44.977
+     ]
     }
-   ]
+   ],
+   "n": "États-Unis",
+   "ct": "Amérique du Nord",
+   "word": "municipalités et townships",
+   "units": 32742,
+   "size": 4475699,
+   "built": "2026-12-04",
+   "q": "partiel",
+   "qn": "Villes, villages et townships d’OpenStreetMap : les zones rurales sans municipalité restent vides (les comtés, eux, sont déjà dans l’app).",
+   "licence": "ODbL 1.0 — © les contributeurs d’OpenStreetMap",
+   "source": "OpenStreetMap, extrait Geofabrik du 2026-12-03",
+   "url": "https://www.openstreetmap.org/copyright",
+   "src": "osm"
   },
   {
    "c": "ET",
@@ -1367,18 +1608,18 @@
   },
   {
    "c": "FI",
-   "pack": "tw-communes_fi",
    "n": "Finlande",
    "ct": "Europe",
    "word": "kunnat",
-   "units": 308,
-   "size": 61075,
-   "built": "2026-12-04",
    "q": "complet",
+   "src": "osm",
+   "pack": "tw-communes_fi",
+   "units": 308,
+   "size": 54360,
+   "est": true,
    "licence": "ODbL 1.0 — © les contributeurs d’OpenStreetMap",
-   "source": "OpenStreetMap, extrait Geofabrik du 2026-12-03",
-   "url": "https://www.openstreetmap.org/copyright",
-   "src": "osm"
+   "source": "OpenStreetMap (extrait Geofabrik)",
+   "url": "https://www.openstreetmap.org/copyright"
   },
   {
    "c": "GA",
@@ -1592,18 +1833,18 @@
   },
   {
    "c": "HU",
-   "pack": "tw-communes_hu",
    "n": "Hongrie",
    "ct": "Europe",
    "word": "települések",
-   "units": 3186,
-   "size": 404879,
-   "built": "2026-12-04",
    "q": "complet",
+   "src": "osm",
+   "pack": "tw-communes_hu",
+   "units": 3155,
+   "size": 538350,
+   "est": true,
    "licence": "ODbL 1.0 — © les contributeurs d’OpenStreetMap",
-   "source": "OpenStreetMap, extrait Geofabrik du 2026-12-03",
-   "url": "https://www.openstreetmap.org/copyright",
-   "src": "osm"
+   "source": "OpenStreetMap (extrait Geofabrik)",
+   "url": "https://www.openstreetmap.org/copyright"
   },
   {
    "c": "MP",
@@ -1776,18 +2017,18 @@
   },
   {
    "c": "IT",
-   "pack": "tw-communes_it",
    "n": "Italie",
    "ct": "Europe",
    "word": "comuni",
-   "units": 7894,
-   "size": 933243,
-   "built": "2026-12-04",
    "q": "complet",
+   "src": "osm",
+   "pack": "tw-communes_it",
+   "units": 7896,
+   "size": 1344320,
+   "est": true,
    "licence": "ODbL 1.0 — © les contributeurs d’OpenStreetMap",
-   "source": "OpenStreetMap, extrait Geofabrik du 2026-12-03",
-   "url": "https://www.openstreetmap.org/copyright",
-   "src": "osm"
+   "source": "OpenStreetMap (extrait Geofabrik)",
+   "url": "https://www.openstreetmap.org/copyright"
   },
   {
    "c": "JM",
@@ -2151,19 +2392,19 @@
   },
   {
    "c": "MA",
-   "pack": "tw-communes_ma",
    "n": "Maroc",
    "ct": "Afrique",
    "word": "communes",
-   "units": 1506,
-   "size": 225143,
-   "built": "2026-12-04",
    "q": "partiel",
    "qn": "OpenStreetMap : quelques communes rurales peuvent manquer.",
+   "src": "osm",
+   "pack": "tw-communes_ma",
+   "units": 1538,
+   "size": 263460,
+   "est": true,
    "licence": "ODbL 1.0 — © les contributeurs d’OpenStreetMap",
-   "source": "OpenStreetMap, extrait Geofabrik du 2026-12-03",
-   "url": "https://www.openstreetmap.org/copyright",
-   "src": "osm"
+   "source": "OpenStreetMap (extrait Geofabrik)",
+   "url": "https://www.openstreetmap.org/copyright"
   },
   {
    "c": "MU",
@@ -3133,18 +3374,18 @@
   },
   {
    "c": "CZ",
-   "pack": "tw-communes_cz",
    "n": "Tchéquie",
    "ct": "Europe",
    "word": "obce",
-   "units": 3,
-   "size": 3755,
-   "built": "2026-12-04",
    "q": "complet",
+   "src": "osm",
+   "pack": "tw-communes_cz",
+   "units": 6254,
+   "size": 1065180,
+   "est": true,
    "licence": "ODbL 1.0 — © les contributeurs d’OpenStreetMap",
-   "source": "OpenStreetMap, extrait Geofabrik du 2026-12-03",
-   "url": "https://www.openstreetmap.org/copyright",
-   "src": "osm"
+   "source": "OpenStreetMap (extrait Geofabrik)",
+   "url": "https://www.openstreetmap.org/copyright"
   },
   {
    "c": "TH",
