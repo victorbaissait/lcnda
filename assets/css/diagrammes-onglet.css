@@ -123,3 +123,13 @@
 .dgo-page .tw { max-width: 100%; overflow-x: auto; }
 .dgo-doors-tools { margin: -4px 0 14px; }
 .dgo-door-def { color: var(--blue, #055dff); font-size: 13px; }
+
+/* 📊 « Créer un diagramme » (#diagrammes/creer) : l'écran d'accueil de l'usage « Diagrammes, infographies et cartes » */
+.dgo-create-ask { margin-bottom: 18px; }
+.dgo-create-h { margin: 6px 0 2px; }
+.dgo-create-tiles { margin-top: 10px; }
+.dgo-create-tiles .h-dg-tile { border: 2px solid var(--ink, #111); border-radius: 0; box-shadow: 4px 4px 0 var(--blue, #1f5cff); min-width: 0; }
+.dgo-create-tiles .h-dg-tile:hover, .dgo-create-tiles .h-dg-tile:focus-visible { box-shadow: 6px 6px 0 var(--blue, #1f5cff); }
+.dgo-create-more { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 6px; }
+@media (max-width: 480px) { .dgo-create-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dgo-create-tiles .h-dg-mini { height: 80px; } }
+:root[data-theme="dark"] .dgo-create-tiles .h-dg-tile { background: #242424; color: #e8e8e8; border-color: #8a8a8a; }

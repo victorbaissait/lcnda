@@ -74,6 +74,7 @@
         ['montage', '🎬', 'Montage vidéo', () => ext.newMontage?.()],
         ['son', '🎧', 'Son (nouveau projet)', () => ext.newAudioProject?.()],
         ['dessin', '✒️', 'Dessin vectoriel', () => ext.openVectorEditor?.()],
+        ['cartelibre', '🖌', 'Carte à dessiner', () => ext.carteLibre?.open?.(null, {from: {kind: 'tool'}})], // 🖌 heritage-carte-libre.js (aussi un onglet de l'usage 📊 Diagrammes et cartes)
         ['miseenpage', '📐', 'Atelier de mise en page (livres)', () => ext.openLayoutStudio?.()],
         ['diaporama', '🎞️', 'Présentation et diaporama', () => ext.openSlideshow?.()],
         ['fairepart', '📰', 'Faire-part et affiches', () => ext.openCardMaker?.()],

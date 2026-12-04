@@ -164,7 +164,9 @@ function maz() {
     });
     await t('＋ catalogue : usage × onglet (A2) — successoral : 📮 Courriers conseillé (jamais ajouté seul), ✨ Trésors et 💬 Questions absents ; plusieurs usages : conseillé pour au moins l’un', () => {
         const by = k => TP.CATALOG.find(x => x.k === k);
-        assert.equal(TP.CATALOG.every(x => x.rec.length === 10 && /^[YRPN]+$/.test(x.rec)), true);
+        assert.equal(TP.USAGE_ORDER.length, 11); assert.equal(TP.USAGE_ORDER[10], 'diagrammes'); // + 📊 Diagrammes et cartes
+        assert.equal(TP.CATALOG.every(x => x.rec.length === TP.USAGE_ORDER.length && /^[YRPN]+$/.test(x.rec)), true);
+        assert.equal(TP.status(by('diagrammes'), ['diagrammes']), 'shown'); assert.equal(TP.status(by('donnees'), ['diagrammes']), 'shown'); assert.equal(TP.status(by('adn'), ['diagrammes']), 'off');
         assert.equal(TP.status(by('courriers'), ['successoral']), 'rec');
         assert.equal(TP.status(by('tresors'), ['successoral']), 'off'); assert.equal(TP.status(by('questions'), ['successoral']), 'off');
         assert.equal(TP.status(by('documents'), ['successoral']), 'shown'); assert.equal(TP.status(by('successoral'), ['successoral']), 'shown');

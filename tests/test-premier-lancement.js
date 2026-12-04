@@ -6,7 +6,7 @@ process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '
  * 1. La base d'exemple fabriquée par scripts/exemple-base.php : 35 à 50 personnes sur 5 générations, AUCUNE naissance
  *    après 1950, aucun vivant, tout le monde a son décès, lieux réels avec coordonnées, photos, sources, notes,
  *    un recensement ; deux fabrications donnent la même base.
- * 2. Base vide (vrai « php -S ») : l'écran montre « Je veux faire autre chose ▾ », 10 usages au clavier, Échap replie ;
+ * 2. Base vide (vrai « php -S ») : l'écran montre « Je veux faire autre chose ▾ », 11 usages au clavier, Échap replie ;
  *    « 🎨 Catalogue » + « Commencer avec une base vide » → les onglets de l'usage, le premier écran, la visite proposée ;
  *    plus jamais l'écran ensuite ; Réglages → Apparence → « 🧭 Usage de l'app » (combiner, le dernier ne s'éteint pas) ;
  *    « 🧪 Essayer avec une base d'exemple » → une généalogie à part avec son bandeau, rien d'écrit dans la vraie base,
@@ -14,6 +14,9 @@ process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '
  * 3. Autre base vide : base d'exemple depuis l'écran, puis « Repartir d'une base vide ».
  * 4. Base qui a déjà des fiches : jamais l'écran, premier_start refusé, rien d'écrit. Usage « 🐾 lignée » : le premier animal.
  * 5. 390 px et mode sombre : pas de débordement, aucune erreur JavaScript.
+ * 6. 📊 « Diagrammes, infographies et cartes » : les onglets de la généalogie cachés, 📈 Mes diagrammes, 📊 Données et les trois
+ *    onglets à soi (🖌 Carte à dessiner, ✒️ Dessin vectoriel, 🧩 Tableaux), premier écran « Créer un diagramme » ; combiné avec
+ *    « Ma généalogie » ; sa base d'exemple a plusieurs diagrammes (MAZAUD, LACOMBE, DURAND, VALOMBRE) ; 390 px en sombre.
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -104,14 +107,15 @@ async function server(dir) {
     const d1 = tmp('vide'); dirs.push(d1);
     const b1 = await server(d1);
     const page = await newPage(b1);
-    await t('écran d’installation : lien discret replié, 10 usages, « 🌳 Ma généalogie » choisie d’office', async () => {
+    await t('écran d’installation : lien discret replié, 11 usages, « 🌳 Ma généalogie » choisie d’office', async () => {
         await page.waitForSelector('.pl-other');
         assert.equal(await page.evaluate(() => window.GENEALOGY_READY), false);
         assert.equal(await page.isVisible('#pl-fold'), false);
         assert.match(await page.textContent('#install-import-form button[type=submit]'), /⤒ Importer/);
         assert.equal(await page.getAttribute('#install-import-form', 'data-k-import'), '');
         await page.click('.pl-other');
-        assert.equal(await page.locator('[data-pl-usage]').count(), 10); // + ⚖️ Généalogiste successoral
+        assert.equal(await page.locator('[data-pl-usage]').count(), 11); // + ⚖️ Généalogiste successoral, + 📊 Diagrammes et cartes
+        assert.match(await page.textContent('[data-pl-usage="diagrammes"]'), /📊[\s\S]*Diagrammes, infographies et cartes/);
         assert.equal(await page.getAttribute('[data-pl-usage].is-on', 'data-pl-usage'), 'genealogie');
         assert.ok(await page.isVisible('[data-pl-example]') && await page.isVisible('[data-pl-empty-any]'));
         if (shots) await page.screenshot({path: path.join(shots, 'premier-1440.png'), fullPage: true});
@@ -171,10 +175,10 @@ async function server(dir) {
         tabs = await visibleTabs(page);
         assert.ok(tabs.includes('personnes') && !tabs.includes('animaux'), tabs.join(','));
     });
-    await t('« 🧭 Revoir le premier lancement » : la fenêtre, ses 10 usages, « Enregistrer » avec ↶ Annuler', async () => {
+    await t('« 🧭 Revoir le premier lancement » : la fenêtre, ses 11 usages, « Enregistrer » avec ↶ Annuler', async () => {
         await page.evaluate(() => window.LCNDA_EXT.premierLancement.open());
         await page.waitForSelector('#pl-dialog [data-pl-usage]');
-        assert.equal(await page.locator('#pl-dialog [data-pl-usage]').count(), 10);
+        assert.equal(await page.locator('#pl-dialog [data-pl-usage]').count(), 11);
         await page.click('#pl-dialog [data-pl-usage="souvenirs"]');
         await page.click('#pl-dialog button[type=submit]');
         await page.waitForTimeout(400);
@@ -267,6 +271,92 @@ async function server(dir) {
         assert.equal(q(db, "SELECT first_name FROM persons WHERE kind='animal'")[0].first_name, 'Ulysse');
         assert.match(q(db, 'SELECT data_json FROM pets')[0].data_json, /Berger australien/);
         await p4.context().close();
+    });
+
+    console.log('📊 Diagrammes, infographies et cartes');
+    const GEN_TABS = ['personnes', 'chronologie', 'recherche', 'enquetes', 'comparaison'];
+    const d5 = tmp('diag'); dirs.push(d5);
+    const b5 = await server(d5);
+    const p5 = await newPage(b5);
+    await t('« 📊 Diagrammes et cartes » + base vide : les onglets de la généalogie cachés, ses onglets montrés, « Créer un diagramme » au départ', async () => {
+        await p5.waitForSelector('.pl-other'); await p5.click('.pl-other'); await p5.click('[data-pl-usage="diagrammes"]');
+        assert.match(await p5.textContent('.pl-alt'), /Créer un diagramme/);
+        await Promise.all([p5.waitForNavigation(), p5.click('[data-pl-empty]')]);
+        await booted(p5); await p5.waitForTimeout(1200);
+        const tabs = await visibleTabs(p5);
+        for (const k of ['diagrammes', 'donnees', 'graphiques', 'carte', 'ct_uscarte', 'ct_usdessin', 'ct_ustableaux']) assert.ok(tabs.includes(k), `${k} montré : ${tabs.join(',')}`);
+        for (const k of [...GEN_TABS, 'animaux', 'catalogue', 'successoral']) assert.ok(!tabs.includes(k), `${k} caché : ${tabs.join(',')}`);
+        await p5.waitForSelector('[data-dgo-page="create"]', {timeout: 8000});
+        assert.equal(await p5.evaluate(() => window.LCNDA_APP.state.module), 'diagrammes');
+        assert.match(await p5.textContent('[data-dgo-page="create"] h2'), /Créer un diagramme/);
+        assert.ok(await p5.isVisible('[data-dgo-page="create"] [data-dga-q]'), '« Je veux représenter… »');
+        assert.ok(await p5.locator('[data-dgo-cmodel]').count() >= 10, 'les modèles prêts');
+        assert.ok(await p5.locator('[data-dgo-cmodel] svg').count() >= 10, 'le vrai dessin en petit');
+        assert.equal(p5.url().split('#')[1], 'diagrammes/creer');
+        const set = JSON.parse(q(path.join(d5, 'genealogy.sqlite'), "SELECT value FROM app_settings WHERE key='genealogie-usage'")[0].value);
+        assert.deepEqual(set.usages, ['diagrammes']);
+        const own = JSON.parse(q(path.join(d5, 'genealogy.sqlite'), "SELECT value FROM app_settings WHERE key='genealogie-custom-tabs'")[0].value);
+        assert.deepEqual(own.map(x => x.target).sort(), ['tool:cartelibre', 'tool:dessin', 'tool:tableaux']);
+    });
+    await t('un modèle prêt → l’éditeur ; 🖌 Carte à dessiner (onglet à soi) ouvre l’outil', async () => {
+        await p5.click('[data-dgo-cmodel]:first-child');
+        await p5.waitForFunction(() => /^#diagrammes\/(0|\d+)$/.test(location.hash) || document.querySelector('[data-dgo-page="edit"]'), null, {timeout: 8000});
+        await p5.evaluate(() => document.querySelector('.main-nav .nav-item[data-board="ct_uscarte"]').click());
+        await p5.waitForSelector('dialog.cl-tool[open]', {timeout: 8000});
+        await p5.evaluate(() => document.querySelector('dialog.cl-tool')?.close());
+        await p5.evaluate(() => { const c = window.LCNDA_EXT.carteLibre?.current?.(); c?.close?.({silent: true}); });
+    });
+    await t('Réglages → « 🧭 Usage de l’app » : 📊 combiné avec « Ma généalogie » → les onglets de la généalogie reviennent ; « Premier écran » propose « Créer un diagramme »', async () => {
+        await p5.evaluate(() => { window.LCNDA_APP.state.maintenanceTab = 'nav_menus'; return window.LCNDA_APP.setModule('maintenance'); });
+        await p5.waitForSelector('#lc-usage', {state: 'attached'});
+        await p5.evaluate(() => document.querySelector('.reg-a-tabs [data-reg-a-tab="0"]')?.click());
+        await p5.waitForSelector('#lc-usage [data-pl-use="diagrammes"]', {state: 'attached'});
+        assert.equal(await p5.evaluate(() => document.querySelector('#lc-usage [data-pl-use="diagrammes"]').checked), true);
+        assert.ok(await p5.evaluate(() => [...document.querySelectorAll('#lc-usage [data-pl-start] option')].some(o => o.value === 'diagrammes/creer' && /Créer un diagramme/.test(o.textContent))), 'premier écran');
+        await p5.evaluate(() => { const i = document.querySelector('#lc-usage [data-pl-use="genealogie"]'); i.checked = true; i.dispatchEvent(new Event('change', {bubbles: true})); });
+        await p5.waitForTimeout(300);
+        let tabs = await visibleTabs(p5);
+        for (const k of [...GEN_TABS, 'diagrammes', 'donnees', 'ct_uscarte']) assert.ok(tabs.includes(k), `${k} : ${tabs.join(',')}`);
+        await p5.evaluate(() => { const i = document.querySelector('#lc-usage [data-pl-use="diagrammes"]'); i.checked = false; i.dispatchEvent(new Event('change', {bubbles: true})); });
+        await p5.waitForTimeout(300);
+        tabs = await visibleTabs(p5);
+        assert.ok(tabs.includes('personnes') && tabs.includes('chronologie') && !tabs.includes('diagrammes') && !tabs.includes('donnees') && !tabs.includes('ct_uscarte'), tabs.join(','));
+        const pure = await p5.evaluate(() => { const P = window.LCNDA_EXT.premierLancement; const c = P.usageChanges(['genealogie'], ['diagrammes'], () => null); return {hidden: JSON.parse(c['genealogie-menu-hidden']), d: c['genealogie-menu-diagrammes'], n: c['genealogie-menu-donnees']}; });
+        assert.deepEqual(pure.hidden.sort(), ['chronologie', 'comparaison', 'enquetes', 'personnes', 'recherche']);
+        assert.equal(pure.d, '1'); assert.equal(pure.n, '1');
+        await p5.context().close();
+    });
+    const d6 = tmp('diagex'); dirs.push(d6);
+    const b6 = await server(d6);
+    await t('« 📊 Diagrammes et cartes » + 🧪 base d’exemple (390 px, sombre) : ses diagrammes, « Créer un diagramme », rien qui déborde', async () => {
+        const p6 = await newPage(b6, {width: 390, dark: true});
+        await p6.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+        await p6.waitForSelector('.pl-other'); await p6.click('.pl-other'); await p6.click('[data-pl-usage="diagrammes"]');
+        await Promise.all([p6.waitForNavigation({timeout: 30000}), p6.click('[data-pl-example]')]);
+        await p6.waitForSelector('#example-banner', {timeout: 30000});
+        await p6.waitForSelector('[data-dgo-page="create"]', {timeout: 15000});
+        const reg = JSON.parse(fs.readFileSync(path.join(d6, 'genealogies.json'), 'utf8'));
+        const exDb = path.join(d6, 'genealogies', reg.list.find(g => g.example).id, 'genealogy.sqlite');
+        const dg = q(exDb, 'SELECT name, kind, spec_json FROM diagrams WHERE deleted_at IS NULL');
+        assert.ok(dg.length >= 6, `diagrammes : ${dg.length}`);
+        assert.ok(['columns', 'bars', 'donut', 'choropleth', 'bubblemap', 'timeline', 'pyramid'].every(k => dg.some(d => d.kind === k)), dg.map(d => d.kind).join(','));
+        const txt = dg.map(d => d.name + d.spec_json).join(' ');
+        for (const n of ['MAZAUD', 'LACOMBE', 'DURAND', 'VALOMBRE']) assert.match(txt, new RegExp(n));
+        assert.equal(q(exDb, 'SELECT count(*) n FROM persons')[0].n, stats.persons, 'la base d’exemple elle-même');
+        const tabs = await visibleTabs(p6);
+        assert.ok(tabs.includes('diagrammes') && !tabs.includes('chronologie'), tabs.join(','));
+        await p6.evaluate(() => document.querySelector('[data-vg="later"]')?.click()); // « Une petite visite ? » : plus tard
+        await p6.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark')); // la page s'est rechargée : le mode sombre est remis
+        const over = await p6.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        assert.ok(over <= 1, `débordement ${over}px`);
+        const bg = await p6.evaluate(() => getComputedStyle(document.querySelector('[data-dgo-cmodel]')).backgroundColor);
+        assert.match(bg, /rgb\((\d{1,2}), (\d{1,2}), (\d{1,2})\)/, `tuile sombre : ${bg}`);
+        if (shots) await p6.screenshot({path: path.join(shots, 'diagrammes-390-sombre.png'), fullPage: true});
+        // la liste de l'onglet montre les diagrammes d'exemple
+        await p6.evaluate(() => window.LCNDA_EXT.diagrammesOnglet.go({view: 'home', nav: 'all', id: 0}));
+        await p6.waitForSelector('[data-dgo-page="home"]', {timeout: 8000}).catch(() => {});
+        assert.match(await p6.textContent('#workspace'), /VALOMBRE|MAZAUD|LACOMBE/);
+        await p6.context().close();
     });
 
     await t('aucune erreur JavaScript', () => assert.deepEqual(errors, []));
