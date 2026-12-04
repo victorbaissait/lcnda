@@ -99,8 +99,8 @@
 
     /* ═════════ E4 : la page HTML autonome ═════════ */
     /** le groupe <g data-cl-layer="id">…</g> d'un SVG (groupes imbriqués compris) */
-    function groupOf(svg, id) {
-        const i = svg.indexOf(`<g data-cl-layer="${id}"`); if (i < 0) return '';
+    function groupOf(svg, id, at = `<g data-cl-layer="${id}"`) {
+        const i = svg.indexOf(at); if (i < 0) return '';
         const re = /<g\b|<\/g>/g; re.lastIndex = i; let d = 0, m;
         while ((m = re.exec(svg))) { d += m[0] === '</g>' ? -1 : 1; if (!d) return svg.slice(i, m.index + 4); }
         return '';
@@ -209,9 +209,50 @@ ${body}
         b.title = fz ? T('Figée le {d} : la carte ne bouge plus', {d: fmtDate(s.frozen.at)}) : T('Liée : la carte se met à jour quand la généalogie change');
     }
 
+    /* ═════════ E3 : dans le Dessin vectoriel, comme une carte du mode Plan, ré-modifiable ═════════ */
+    /** la carte en un groupe du vectoriel : un sous-groupe nommé par calque (fond, calques, titre-légende), géoréférencé ; le groupe garde
+     *  la Spec (o.carteLibre) : double-clic ou « ✎ Modifier dans la Carte à dessiner » la rouvre dans son outil, puis le dessin est refait */
+    async function vectorGroup(spec0, {hide = true, sources = true, id = 0, name = ''} = {}) {
+        const C = CL(), VI = ext.vectorInternals; if (!VI?.importSvgText) throw new Error(T('Le Dessin vectoriel n’est pas chargé.'));
+        const spec = C.normalize(spec0), P = await prepare(spec, {hideLiving: hide, sources}), W = P.spec.view.width, H = P.spec.view.height;
+        const svg = await svgText(P.spec), head = svg.match(/^<svg[^>]*>/)[0], defs = (svg.match(/<defs>[\s\S]*?<\/defs>/) || [''])[0], style = (svg.match(/<style[\s\S]*?<\/style>/) || [''])[0];
+        const wrapOne = inner => `${head}${style}${defs}${inner}</svg>`, uidv = () => `cl${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+        const part = (inner, nm) => { let objs = []; try { objs = VI.importSvgText(wrapOne(inner)); } catch (_) { objs = []; } return objs.length ? {id: uidv(), type: 'group', name: nm, children: objs} : null; };
+        const fond = groupOf(svg, '', '<g data-cl-fond') || `<rect width="${W}" height="${H}" fill="${esc(P.spec.theme.bg)}"/>`;
+        const kids = [part(fond, T('Fond')), ...P.spec.layers.map(L => { const g = groupOf(svg, L.id); return g ? part(g, layerName(L)) : null; }), part(groupOf(svg, '', '<g data-cl-deco="1"'), T('Titre, légende, échelle, nord')), part((svg.match(/<text[^>]*data-cl-attrib[\s\S]*?<\/text>/) || [''])[0], T('Sources'))].filter(Boolean);
+        const pr = C.project(P.spec.view.bbox, W, H, P.spec.view.projection), v = pr.view;
+        const keep = spec.frozen ? P.spec : (() => { const s = clone(spec); delete s.frozen; delete s.__cl; return s; })(); // liée : on garde la Spec sans données ; figée : ses données nettoyées
+        const group = {id: uidv(), type: 'group', name: `🖌 ${name || spec.title || T('Carte')}`, children: kids, carteLibre: {spec: keep, id: Number(id) || 0, hide, sources, w: W, h: H}};
+        return {group, w: W, h: H, geo: {w: v[0], s: v[1], e: v[2], n: v[3], lat: (v[1] + v[3]) / 2, lon: (v[0] + v[2]) / 2, name: spec.title || ''}, P};
+    }
+    async function toVector(spec0, {hide = true, sources = true, id = 0, name = ''} = {}) {
+        const r = await vectorGroup(spec0, {hide, sources, id, name});
+        return ext.openVectorEditor({name: name || spec0.title || T('Carte'), doc: {w: r.w, h: r.h, bg: '#ffffff', kind: 'map', map: {on: true, style: 'modern', auto: false, geo: r.geo}, objs: [r.group]}});
+    }
+    /** double-clic sur la carte dans le vectoriel : l'outil se rouvre ; en le fermant, le dessin est refait à la même place et à la même taille */
+    function editInVector(oid) {
+        const V = ext.vectorCurrent, VI = ext.vectorInternals, C = CL(); if (!V?.doc || !C) return null;
+        const find = arr => { for (const o of arr || []) { if (o.id === oid) return o; const f = find(o.children); if (f) return f; } return null; };
+        const o = find(V.doc.objs); if (!o?.carteLibre?.spec) return null;
+        const meta = o.carteLibre, before = JSON.stringify(C.normalize(meta.spec));
+        const h = C.open(meta.spec, {id: meta.id || 0, name: String(o.name || '').replace(/^🖌\s*/, ''), from: {kind: 'vector'}, onClose: async () => {
+            const s = h.spec(); if (JSON.stringify(C.normalize(s)) === before) return;
+            try {
+                const r = await vectorGroup(s, {hide: meta.hide !== false, sources: meta.sources !== false, id: h.id() || meta.id, name: String(o.name || '').replace(/^🖌\s*/, '')});
+                const ob = VI.rbox(o), nb = VI.rbox(r.group);
+                if (ob.w > 0 && nb.w > 0) { const k = ob.w / nb.w; VI.mapObj(r.group, (x, y) => [ob.x + (x - nb.x) * k, ob.y + (y - nb.y) * k], k); }
+                r.group.id = o.id; ext.vectorCurrent?.replace?.(o.id, r.group, T('Carte mise à jour'));
+                toast(T('✓ Carte mise à jour dans le dessin'));
+            } catch (e) { toast(e.message || String(e), 'error'); }
+        }});
+        return h;
+    }
+    ext.carteLibreVector = {edit: editInVector, group: vectorGroup, send: toVector};
+    if (hasDoc()) document.addEventListener('click', e => { const b = e.target.closest?.('[data-vx-cl-edit]'); if (!b) return; e.preventDefault(); editInVector(b.dataset.vxClEdit); }, true);
+
     /* ═════════ « 📤 Envoyer vers… » ═════════ */
     const TARGETS = [
-        {key: 'vector', group: 'Dessin et image', icon: '✒️', label: 'Dans le Dessin vectoriel', help: 'en calques modifiables, ou en un seul dessin', ready: () => !!ext.openVectorEditor},
+        {key: 'vector', group: 'Dessin et image', icon: '✒️', label: 'Dans le Dessin vectoriel', help: 'une carte du mode Plan à rouvrir ici, ou un seul dessin', ready: () => !!ext.openVectorEditor},
         {key: 'retouch', group: 'Dessin et image', icon: '🎚️', label: 'Dans la Retouche des photos', help: 'en image (PNG haute définition)', ready: () => !!ext.retouchMedia},
         {key: 'layout', group: 'Montage et présentation', icon: '📐', label: 'Dans un livre de la Mise en page…', help: 'net à l’impression', ready: () => !!ext.layoutWithMedia},
         {key: 'montage-new', group: 'Montage et présentation', icon: '🎬', label: 'Dans un nouveau montage vidéo', help: '', ready: () => !!ext.newMontage},
@@ -241,7 +282,7 @@ ${body}
         const P = await prepare(spec0, {hideLiving: ch.hide, sources: ch.sources});
         if (ch.hide && P.removed) toast(summary(P));
         const to = (key, kind, payload) => ext.sendTo(kind, payload, {to: key, title: name, anchor: o.anchor});
-        if (ch.to === 'vector') return ch.vector === 'image' ? to('vector', 'image', {blob: await pngBlob(P.spec, 2)}) : to('vector', 'svg', {svg: layeredSvg(await svgText(P.spec), P.spec), name});
+        if (ch.to === 'vector') return ch.vector === 'image' ? to('vector', 'image', {blob: await pngBlob(P.spec, 2)}) : toVector(spec0, {hide: ch.hide, sources: ch.sources, id: tool?.id?.() || 0, name});
         if (['retouch', 'montage-new', 'keynote'].includes(ch.to)) return to(ch.to, 'image', {blob: await pngBlob(P.spec, ch.to === 'retouch' ? 3 : 2)});
         if (ch.to === 'layout') return to('layout', 'svg', {svg: await svgText(P.spec), name});
         if (ch.to === 'site') return to('site', 'svg', {svg: await svgText(P.spec), name});
@@ -353,7 +394,7 @@ ${body}
         K.resolve = async s => { const r = await orig(s); if (!s?.hideLiving) return r; const raw = r.__cl || r.frozen?.data || await C.collect(r); const c = await cleanData(raw, {hideLiving: true}); return {...r, __cl: c.data}; };
         K.__clx = true; return true;
     }
-    const api = {prepare, cleanData, buildHtml, layeredSvg, groupOf, timeFrames, openSend, send, freeze, relink, refresh, canSend, wire, wrapKind, TARGETS, summary};
+    const api = {prepare, cleanData, buildHtml, layeredSvg, vectorGroup, toVector, editInVector, groupOf, timeFrames, openSend, send, freeze, relink, refresh, canSend, wire, wrapKind, TARGETS, summary};
     ext.carteLibreExport = api;
     if (!wire() && hasDoc()) document.addEventListener('lcnda:carte-libre-ready', wire);
     if (hasDoc()) document.addEventListener('DOMContentLoaded', () => { wire(); wrapKind(); });

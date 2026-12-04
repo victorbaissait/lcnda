@@ -1512,7 +1512,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-diagrammes-onglet.js?v=8" defer></script><!-- 📈 l’onglet Diagrammes : tout s’ouvre dedans (galerie, éditeur, dossiers, ⭐, 🗑 corbeille) -->
 <script src="assets/js/heritage-diagram-options.js?v=12" defer></script>
 <script src="assets/js/heritage-diagram-genea.js?v=9" defer></script>
-<script src="assets/js/heritage-vector.js?v=46" defer></script>
+<script src="assets/js/heritage-vector.js?v=47" defer></script>
 <script src="assets/js/heritage-vector-plus.js?v=3" defer></script>
 <script src="assets/js/heritage-vector-map.js?v=22" defer></script>
 <script src="assets/js/heritage-vector-tree.js?v=18" defer></script>

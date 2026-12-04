@@ -260,13 +260,30 @@ const browserPart = async () => {
             const all = await cnt(); await q.$eval('.clh-time input', r => { r.value = '0'; r.dispatchEvent(new Event('input')); }); assert.ok((await cnt()) < all, 'au début, moins de points'); assert.match(await q.textContent('.clh-year'), /^1[89]\d\d$/);
             await shot(q, '04-html-hors-ligne'); assert.equal(asked, 0, 'aucune requête'); await c3.close();
         });
-        await t('navigateur : E3 — vers le Dessin vectoriel en calques modifiables, puis en un seul dessin', async () => {
-            await p.evaluate(() => window.LCNDA_EXT.carteLibreExport.send(window.LCNDA_EXT.carteLibre.current().spec(), {name: 'Calques'}, {to: 'vector', vector: 'calques', hide: true, sources: true}));
-            await until(p, () => !!window.LCNDA_EXT.vectorCurrent?.doc, null, 'Dessin vectoriel ouvert');
-            const v = await p.evaluate(() => { const d = window.LCNDA_EXT.vectorCurrent.doc; const all = JSON.stringify(d); return {groups: (all.match(/"name":"calque-[^"]+"/g) || []).length, living: /VIVANTE/.test(all)}; });
-            assert.ok(v.groups >= 2, `${v.groups} calques nommés`); assert.equal(v.living, false);
-            await shot(p, '05-vectoriel-calques');
+        await t('navigateur : E3 — dans le Dessin vectoriel comme une carte du mode Plan (calques gardés, géoréférencée), rouverte au double-clic et mise à jour ; ou en un seul dessin', async () => {
+            await p.click('.cl-tool [data-clx="send"]'); await p.waitForSelector('dialog.clx-dlg[open]'); await p.check('dialog.clx-dlg [name="clx-to"][value="vector"]'); await p.check('dialog.clx-dlg [name="clx-vector"][value="calques"]');
+            await p.click('dialog.clx-dlg [data-clx-go]');
+            await until(p, () => !!window.LCNDA_EXT.vectorCurrent?.doc?.objs?.length, null, 'Dessin vectoriel ouvert');
+            const v = await p.evaluate(() => { const d = window.LCNDA_EXT.vectorCurrent.doc, g = d.objs[0], all = JSON.stringify(d.objs);
+                return {kind: d.kind, on: d.map?.on, geo: d.map?.geo, gid: g.id, cl: !!g.carteLibre?.spec, names: (g.children || []).map(c => c.name), living: /VIVANTE/.test(all), maz: /MAZAUD/.test(all)}; });
+            assert.equal(v.kind, 'map'); assert.equal(v.on, true, 'mode Plan'); assert.ok(v.geo && v.geo.w < 1.26 && v.geo.e > 1.4, 'géoréférencée'); assert.ok(v.cl, 'la Spec est gardée');
+            assert.ok(v.names.includes('Fond') && v.names.includes('Lieux de ma famille') && v.names.some(x => /Titre, légende/.test(x)), v.names.join(' | '));
+            assert.equal(v.living, false); assert.equal(v.maz, true);
+            await shot(p, '05-vectoriel-carte');
+            // double-clic sur la carte : l'outil se rouvre ; on change le titre ; en fermant, le dessin est refait à la même place
+            const box0 = await p.evaluate(id => { const VI = window.LCNDA_EXT.vectorInternals; return VI.rbox(window.LCNDA_EXT.vectorCurrent.doc.objs.find(o => o.id === id)); }, v.gid);
+            await p.evaluate(id => window.LCNDA_EXT.carteLibreVector.edit(id), v.gid); await toolOpen(p);
+            assert.ok(await p.evaluate(() => document.querySelectorAll('dialog.cl-tool').length === 2 || !!window.LCNDA_EXT.carteLibre.current()));
+            await p.evaluate(() => { const h = window.LCNDA_EXT.carteLibre.current(); h.set({...h.spec(), title: 'Chez les LACOMBE'}); return h.close(); });
+            await until(p, id => /Chez les LACOMBE/.test(JSON.stringify(window.LCNDA_EXT.vectorCurrent.doc.objs.find(o => o.id === id) || {})), v.gid, 'dessin mis à jour');
+            const box1 = await p.evaluate(id => window.LCNDA_EXT.vectorInternals.rbox(window.LCNDA_EXT.vectorCurrent.doc.objs.find(o => o.id === id)), v.gid);
+            assert.ok(Math.abs(box1.x - box0.x) < 2 && Math.abs(box1.w - box0.w) < 2, `même place ${JSON.stringify([box0, box1])}`);
+            // le bouton « ✎ Modifier dans la Carte à dessiner » dans le panneau, l'objet choisi
+            await p.evaluate(id => window.LCNDA_EXT.vectorCurrent.select([id]), v.gid); await p.waitForSelector('[data-vx-cl-edit]', {timeout: 5000}); await shot(p, '05b-vectoriel-modifier');
+            await p.click('[data-vx-cl-edit]'); await until(p, () => document.querySelectorAll('dialog.cl-tool').length >= 1 && window.LCNDA_EXT.carteLibre.current()?.spec()?.title === 'Chez les LACOMBE', null, 'rouverte au bouton');
+            await p.evaluate(() => window.LCNDA_EXT.carteLibre.current().close({silent: true}));
             await p.evaluate(() => { const d = window.LCNDA_EXT.vectorCurrent.dlg; try { d.close(); } catch (_) {} d.remove(); window.LCNDA_EXT.vectorCurrent = null; });
+            await p.waitForFunction(() => !document.querySelector('dialog.cl-tool[open]')).catch(() => null);
         });
         await t('navigateur : bloc « carte » lié du site (diagramme enregistré, vivants masqués) ; ⤓ SVG du menu sans la vivante ; consultation : rien ne part', async () => {
             const got = await p.evaluate(async () => { const X = window.LCNDA_EXT, real = X.siteReceive; let pay = null; X.siteReceive = async x => { pay = x; return {id: 1}; };
