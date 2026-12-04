@@ -628,6 +628,48 @@
         return `<article class="ui-card${it.disabled ? ' is-disabled' : ''}${it.cls ? ' ' + it.cls : ''}"${it.attrs ? ' ' + it.attrs : ''}>${cardThumb(it, it.thumb || '<span class="ui-card-ico">•</span>')}<div class="ui-card-body">${it.href && !it.nameHtml && UI.extLink ? UI.extLink(it.href, it.name || 'Sans titre', {cls: 'table-link ui-card-name'}) : itemName(it, 'ui-card-name')}${lines.map(l => `<small class="muted">${itemLine(l)}</small>`).join('')}${badges.length ? `<span class="ui-card-badges">${badges.join('')}</span>` : ''}${it.when ? `<small class="muted ui-card-date">${UI.when?.(it.when, {label: it.whenLabel || ''}) || ''}</small>` : it.date ? `<small class="muted ui-card-date">${esc(it.date)}</small>` : ''}</div>${open || it.quick || more ? `<div class="ui-card-act">${open}${it.quick || ''}<span class="ui-card-sp"></span>${cardMore(more)}</div>` : ''}</article>`; }).join('')}</div>`;
     /** rowsHtml(items) → la liste compacte (petite vignette, nom, ligne grise, date, boutons) */
     UI.rowsHtml = (items = []) => `<div class="ui-rows">${items.map(it => `<div class="ui-row${it.disabled ? ' is-disabled' : ''}${it.cls ? ' ' + it.cls : ''}"${it.attrs ? ' ' + it.attrs : ''}>${itemOpen(it, 'ui-row-thumb', it.thumb || '<span class="ui-card-ico">•</span>')}<div class="ui-row-main">${itemName(it, 'ui-row-name')}${(it.lines || []).filter(l => l && (typeof l !== 'object' || l.html)).length ? `<small class="muted">${(it.lines || []).filter(l => l && (typeof l !== 'object' || l.html)).map(itemLine).join(' · ')}</small>` : ''}</div>${it.when ? `<small class="muted ui-row-date">${UI.when?.(it.when, {label: it.whenLabel || ''}) || ''}</small>` : it.date ? `<small class="muted ui-row-date">${esc(it.date)}</small>` : '<span></span>'}${it.actions ? `<div class="ui-row-act">${it.actions}</div>` : '<span></span>'}</div>`).join('')}</div>`;
+    /* ☰ Liste — le tableau compact des pages qui ont aussi des fiches (📷 Enquêtes photo, 📚 Atelier, 📒 Mes fiches…) : une ligne par élément,
+     * petite vignette + nom (un clic l'ouvre), des colonnes, ⋯ (les mêmes actions que la fiche). À 700 px et moins : le nom et une ligne grise (it.sub).
+     * listTableHtml({cols: [{key, label, cls}], items, groups: [{head (html), items}], cls, label})
+     *   item : {thumb, name, nameHtml, open, attrs, cls, menu [html], actions (html), quick (html), sub (texte), cells: {clé: texte | {html, sort} | {text, sort}}}
+     * listTableSort(racine, {bar, map: {clé: ['tri A → Z', 'tri Z → A']}, key}) : un clic sur un titre de colonne range ; une colonne de la carte choisit ce tri dans « Trier » (bar) ;
+     *   les autres rangent à l'écran, retenu sous « lcnda-sort:<key> » (comme UI.sortOf) tant que « Trier » ne change pas. */
+    const ltCell = v => (v == null || v === '' ? {html: '', sort: ''} : typeof v === 'object' ? {html: v.html ?? esc(v.text ?? ''), sort: v.sort ?? v.text ?? ''} : {html: esc(v), sort: v});
+    UI.listTableDate = d => ({html: d ? (UI.when?.(d) || esc(d)) : '', sort: String(d || '')});
+    UI.listTableHtml = ({cols = [], items = [], groups = null, cls = '', label = ''} = {}) => {
+        const row = it => {
+            const more = [].concat(it.menu || []).filter(Boolean).join('') + (it.actions || '');
+            const tds = cols.map(c => { const v = ltCell((it.cells || {})[c.key]); return `<td class="ui-ltab-c${c.cls ? ' ' + c.cls : ''}" data-ltab-col="${esc(c.key)}" data-sort-value="${esc(String(v.sort).toLowerCase())}">${v.html}</td>`; }).join('');
+            return `<tr class="ui-ltab-row${it.disabled ? ' is-disabled' : ''}${it.cls ? ' ' + it.cls : ''}"${it.attrs ? ' ' + it.attrs : ''}><td class="ui-ltab-name" data-ltab-col="name" data-sort-value="${esc(String(it.name || '').toLowerCase())}"><span class="ui-ltab-namebox">${itemOpen({...it}, 'ui-ltab-thumb', it.thumb || '<span class="ui-card-ico">•</span>').replace('<button type="button" class="ui-ltab-thumb"', '<button type="button" tabindex="-1" class="ui-ltab-thumb"')}<span class="ui-ltab-text">${itemName(it, 'ui-ltab-title')}${it.sub ? `<small class="muted ui-ltab-sub">${esc(it.sub)}</small>` : ''}</span></span></td>${tds}<td class="ui-ltab-act">${it.quick || ''}${cardMore(more)}</td></tr>`;
+        };
+        const head = `<thead><tr><th scope="col"><button type="button" data-sort-column="0" data-sort-key="name">${esc(i18n(label || 'Nom'))}</button></th>${cols.map((c, i) => `<th scope="col" class="${c.cls || ''}">${c.sort === false ? esc(i18n(c.label)) : `<button type="button" data-sort-column="${i + 1}" data-sort-key="${esc(c.key)}">${esc(i18n(c.label))}</button>`}</th>`).join('')}<th scope="col" class="ui-ltab-act"><span class="sr-only">${esc(i18n('Actions'))}</span></th></tr></thead>`;
+        const bodies = groups ? groups.map(g => `<tbody>${g.head ? `<tr class="ui-ltab-ghead ui-person-tb-head"><th colspan="${cols.length + 2}">${g.head}</th></tr>` : ''}${g.items.map(row).join('')}</tbody>`).join('') : `<tbody>${items.map(row).join('')}</tbody>`;
+        return `<div class="data-table-wrap ui-ltab-wrap${cls ? ' ' + cls : ''}"><table class="data-table ui-ltab">${head}${bodies}</table></div>`;
+    };
+    UI.listTableSort = (root, {bar = null, map = {}, key = ''} = {}) => {
+        const table = root?.matches?.('table') ? root : root?.querySelector?.('table.ui-ltab'); if (!table || table._ltSort) return table; table._ltSort = true;
+        const heads = [...table.querySelectorAll('thead [data-sort-column]')];
+        const mark = (b, d) => { b.querySelector('.sort-mark')?.remove(); b.dataset.direction = d || ''; b.closest('th')?.setAttribute('aria-sort', d === 'asc' ? 'ascending' : d === 'desc' ? 'descending' : 'none'); if (d) b.insertAdjacentHTML('beforeend', `<span class="sort-mark" aria-hidden="true">${d === 'asc' ? ' ↑' : ' ↓'}</span>`); };
+        const sel = bar?.select || null, cur = String(bar?.state?.sort ?? sel?.value ?? '');
+        const local = (b, dir, save) => {
+            const i = b.closest('th').cellIndex;
+            [...table.tBodies].forEach(body => { const rows = [...body.rows].filter(r => !r.classList.contains('ui-ltab-ghead')); const val = tr => tr.cells[i]?.dataset.sortValue ?? tr.cells[i]?.textContent.trim() ?? '';
+                rows.sort((x, y) => { const a = val(x), c = val(y), num = a !== '' && c !== '' && !Number.isNaN(Number(a)) && !Number.isNaN(Number(c)); const r = num ? Number(a) - Number(c) : a.localeCompare(c, 'fr', {numeric: true, sensitivity: 'base'}); return dir === 'asc' ? r : -r; }).forEach(tr => body.append(tr)); });
+            heads.forEach(x => mark(x, x === b ? dir : ''));
+            if (save && key) UI.setSort(key, `${b.dataset.sortKey}:${dir}`);
+        };
+        heads.forEach(b => { const m = map[b.dataset.sortKey]; mark(b, m && sel ? (cur === String(m[0]) ? 'asc' : cur === String(m[1] ?? '') ? 'desc' : '') : ''); });
+        heads.forEach(b => b.addEventListener('click', e => {
+            e.preventDefault();
+            const m = map[b.dataset.sortKey], dir = b.dataset.direction === 'asc' ? 'desc' : 'asc';
+            if (m && sel) { const v = String((dir === 'asc' ? m[0] : m[1]) || m[0] || m[1]); if ([...sel.options].some(o => o.value === v)) { if (key) UI.setSort(key, ''); bar.setSort ? bar.setSort(v) : (sel.value = v, sel.dispatchEvent(new Event('change'))); return; } }
+            local(b, dir, true);
+        }));
+        if (sel && !sel._ltHooked) { sel._ltHooked = true; sel.addEventListener('change', () => { if (key) UI.setSort(key, ''); }); }
+        const saved = key ? UI.sortOf(key, '') : '';
+        if (saved && !(sel && heads.some(b => b.dataset.direction))) { const [k, d] = saved.split(':'); const b = heads.find(x => x.dataset.sortKey === k); if (b) local(b, d === 'desc' ? 'desc' : 'asc', false); }
+        return table;
+    };
     /** le tri d'une liste, retenu pour chaque liste (« lcnda-sort:<key> ») */
     UI.sortOf = (key, dflt = 'recent') => { try { return localStorage.getItem('lcnda-sort:' + key) || dflt; } catch (_) { return dflt; } };
     UI.setSort = (key, v) => { try { localStorage.setItem('lcnda-sort:' + key, v); } catch (_) {} };

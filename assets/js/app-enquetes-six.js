@@ -51,7 +51,7 @@
         if (part === 'photo') {
             bars.photo = UI().listBar?.({key: 'enquetes-photo', search: {placeholder: T('Chercher une enquête photo… (titre, lieu, date)')},
                 filters: [{id: 'status', label: T('État'), type: 'radio', options: [['all', T('Toutes')], ['open', T('En cours')], ['done', T('Terminées')]], value: 'all', dflt: 'all'}],
-                view: {key: 'enquetes-photo', value: 'cards', what: T('enquêtes photo')},
+                view: {key: 'enquetes-photo', dflt: 'cards', what: T('enquêtes photo')},
                 sort: {options: [['', T('Par défaut')], ['alpha_asc', T('Alphabétique (A → Z)')], ['alpha_desc', T('Alphabétique (Z → A)')], ['date_asc', T('Date d’ajout (anciennes d’abord)')], ['date_desc', T('Date d’ajout (récentes d’abord)')]], value: ''},
                 onChange: again}) || null;
         } else {
@@ -86,6 +86,15 @@
         if (d) d.addEventListener('close', go, {once: true}); else go();
     }
     const photoStatus = q => (q.status === 'done' ? [T('Terminée'), 'grey'] : q.status === 'paused' ? [T('En pause'), 'yellow'] : [T('En cours'), 'blue']);
+    /** ☰ Liste : une ligne par enquête photo (UI.listTableHtml) — état, lieu, date, images, indices, créée, modifiée ; ⋯ comme la fiche */
+    function photoTable(rows, items) {
+        const n = v => ({text: String(Number(v || 0)), sort: Number(v || 0)});
+        return UI().listTableHtml({label: 'Enquête photo', cols: [{key: 'status', label: 'État'}, {key: 'place', label: 'Lieu', cls: 'is-wrap'}, {key: 'date', label: 'Date', cls: 'is-opt'}, {key: 'images', label: 'Images'}, {key: 'clues', label: 'Indices'}, {key: 'created', label: 'Créée', cls: 'is-opt'}, {key: 'updated', label: 'Modifiée'}],
+            items: rows.map((x, i) => { const it = items[i], [st] = photoStatus(x);
+                return {...it, sub: [st, x.place?.name || '', plural(Number(x.n_images || 0), 'image', 'images'), plural(Number(x.n_clues || 0), 'indice', 'indices')].filter(Boolean).join(' · '),
+                    cells: {status: {html: (it.badges || []).map(b => UI().badge ? UI().badge(b.text, b.kind, {title: b.title || ''}) : esc(b.text)).join(''), sort: st}, place: x.place?.name || '', date: {text: x.date?.text || '', sort: x.date?.sort || x.date?.text || ''},
+                        images: n(x.n_images), clues: n(x.n_clues), created: UI().listTableDate(x.created_at), updated: UI().listTableDate(x.updated_at)}}; })});
+    }
     async function renderPhoto(token) {
         if (!EP()?._get) { ws().innerHTML = `<section class="page enq-six-page">${emptyHtml('Enquête photo indisponible.', '📷')}</section>`; return; }
         let list = [];
@@ -111,8 +120,9 @@
         ws().innerHTML = `<section class="page enq-six-page enq-photo-page">${UI().pageHeader({title: T('Enquêtes photo'), help: esc(T('Toutes tes enquêtes photo : ouvre-en une pour reprendre ses indices, ou commence-en une sur d’autres images.')),
             primary: ro ? '' : `<button type="button" class="button" data-eps-new>＋ ${esc(T('Nouvelle enquête photo'))}</button>`, more})}
             <div class="inv-countbar"><span class="muted">${esc(plural(rows.length, 'enquête photo', 'enquêtes photo'))}</span></div>
-            ${rows.length ? (view === 'cards' ? UI().cardsHtml(items) : UI().rowsHtml(items.map(it => ({...it, actions: `<button type="button" class="button small" ${it.open}>${esc(T('Ouvrir'))}</button>`})))) : emptyHtml(list.length ? 'Aucune enquête photo dans cette sélection.' : 'Aucune enquête photo pour l’instant.', '📷', 'Une enquête photo cherche où, quand et qui sur une image : choisis une ou plusieurs images pour commencer.')}</section>`;
+            ${rows.length ? (view === 'cards' || !UI().listTableHtml ? UI().cardsHtml(items) : photoTable(rows, items)) : emptyHtml(list.length ? 'Aucune enquête photo dans cette sélection.' : 'Aucune enquête photo pour l’instant.', '📷', 'Une enquête photo cherche où, quand et qui sur une image : choisis une ou plusieurs images pour commencer.')}</section>`;
         const page = ws().querySelector('.enq-photo-page');
+        UI().listTableSort?.(page, {bar: bars.photo, map: {name: ['alpha_asc', 'alpha_desc'], created: ['date_asc', 'date_desc']}, key: 'enquetes-photo'});
         page.addEventListener('click', async e => {
             const o = e.target.closest('[data-eps-open]'); if (o) { e.preventDefault(); await EP().open(Number(o.dataset.epsOpen), {onClose: () => { if (S().enquetesTab === 'photo') render('photo'); }}); return; }
             if (e.target.closest('[data-eps-new]')) return newPhoto();

@@ -732,3 +732,63 @@ tbody.ui-person-tb > tr.ui-person-tb-head .ui-person-card-head { padding-bottom:
     .lcf-dlg .lcf-row > small.lcf-miss { font-style: normal; font-size: 13px; }
     .lcf-dlg .ui-fontpick-body { padding: 10px; }
 }
+
+/* ☰ Liste — le tableau compact (UI.listTableHtml : 📷 Enquêtes photo, 📚 Atelier, 📒 Mes fiches) : vignette + nom, colonnes triables, ⋯ ; à 700 px : nom + une ligne grise */
+.ui-ltab-wrap { overflow: visible; margin-top: 8px; }
+.ui-ltab { table-layout: auto; }
+.ui-ltab td { vertical-align: middle; padding: 7px 10px; }
+.ui-ltab th { padding: 10px; }
+.ui-ltab .ui-ltab-name { min-width: 220px; }
+.ui-ltab-namebox { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ui-ltab-thumb { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 34px; padding: 0; overflow: hidden; font-size: 18px; line-height: 1; background: #f1f2f4; border: 1px solid var(--ink, #080808); box-shadow: none; color: inherit; cursor: pointer; }
+span.ui-ltab-thumb { cursor: default; }
+.ui-ltab-thumb img, .ui-ltab-thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ui-ltab-thumb .ui-card-ico { font-size: 18px; }
+.ui-ltab-text { display: grid; min-width: 0; }
+.ui-ltab-title { font-weight: 800; font-size: 13px; text-align: left; overflow-wrap: anywhere; }
+button.ui-ltab-title { padding: 0; border: 0; background: none; box-shadow: none; color: var(--ink, #080808); cursor: pointer; }
+button.ui-ltab-title:hover, button.ui-ltab-title:focus-visible { color: var(--blue-bright, #055dff); text-decoration: underline; text-underline-offset: 3px; }
+.ui-ltab-sub { display: none; }
+.ui-ltab .ui-ltab-c { white-space: nowrap; }
+.ui-ltab .ui-ltab-c.is-wrap { white-space: normal; min-width: 140px; }
+.ui-ltab .ui-ltab-c .ui-badge { margin: 1px 4px 1px 0; }
+.ui-ltab .ui-ltab-act { width: 1%; white-space: nowrap; text-align: right; }
+.ui-ltab .ui-ltab-act > * { vertical-align: middle; }
+.ui-ltab details.ui-card-more .ui-ph-menu { top: calc(100% + 4px); bottom: auto; right: 0; left: auto; }
+.ui-ltab th[aria-sort="ascending"], .ui-ltab th[aria-sort="descending"] { background: var(--blue-bright, #055dff); }
+.ui-ltab tr.is-archived td, .ui-ltab tr.is-disabled td { opacity: .72; }
+.ui-ltab-ghead th { position: static; background: var(--blue-soft, #e8f0ff); color: var(--ink, #080808); text-align: left; }
+.ui-ltab-seg { display: flex; align-items: center; gap: 8px; margin: 6px 0 10px; flex-wrap: wrap; }
+.ui-ltab-seg > small { font-weight: 700; }
+:root[data-theme="dark"] .ui-ltab-thumb { background: #262626; border-color: #e8e8e8; }
+:root[data-theme="dark"] button.ui-ltab-title { color: #f2f2f2; }
+:root[data-theme="dark"] button.ui-ltab-title:hover { color: #8fb8ff; }
+:root[data-theme="dark"] .ui-ltab-ghead th { background: #1d2f4d; color: #eee; }
+@media (max-width: 1100px) { .ui-ltab .ui-ltab-c.is-opt { display: none; } }
+@media (max-width: 700px) {
+    .ui-ltab-wrap { overflow: visible; }
+    .ui-ltab, .ui-ltab tbody { display: block; width: 100%; }
+    .ui-ltab thead { display: none; }
+    .ui-ltab tr.ui-ltab-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 6px 8px; border-bottom: 1px solid #ccc; }
+    .ui-ltab tr.ui-ltab-row > td { display: block; padding: 0; border: 0; min-width: 0; }
+    .ui-ltab tr.ui-ltab-row > td.ui-ltab-c { display: none; }
+    .ui-ltab .ui-ltab-name { min-width: 0; }
+    .ui-ltab .ui-ltab-act { width: auto; }
+    .ui-ltab-sub { display: block; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ui-ltab tr.ui-ltab-ghead { display: block; }
+    .ui-ltab tr.ui-ltab-ghead th { display: block; }
+    :root[data-theme="dark"] .ui-ltab tr.ui-ltab-row { border-color: #3a3a3a; }
+}
+.ui-ltab-text > span.ui-ltab-title { display: grid; justify-items: start; }
+.ui-ltab-note { display: block; font-size: 11.5px; font-weight: 500; }
+@media (max-width: 700px) { .ui-ltab-note { display: none; } }
+/* 🔍 Enquêtes en liste (app-enquetes.js investigationTable) : la vignette 🔍 et la ligne grise viennent du CSS (le texte des cellules reste le nom seul) */
+.enq-ltab .ui-ltab-thumb.is-ico::before { content: "🔍"; font-size: 17px; }
+.enq-ltab .ui-ltab-act .button { margin-right: 6px; }
+@media (max-width: 700px) {
+    .ui-ltab .ui-ltab-text[data-ltab-sub]::after { content: attr(data-ltab-sub); display: block; font-size: 11.5px; color: var(--muted, #666); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ui-ltab tr.ui-ltab-row > td.ui-ltab-act > .button { display: none; }
+    .ui-ltab tbody.ui-person-tb > tr.ui-person-tb-head { display: block; }
+}
+.ui-ltab td.enq-row-act { display: table-cell; }
+@media (max-width: 700px) { .ui-ltab tr.ui-ltab-row > td.enq-row-act { display: block; } }

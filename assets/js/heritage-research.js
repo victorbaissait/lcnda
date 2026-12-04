@@ -223,16 +223,28 @@
                 <p class="h-at-project-stats">${plural(Number(p.item_count), 'élément', 'éléments')} · ${plural(Number(p.folder_count), 'dossier', 'dossiers')}${Number(p.open_tasks) ? ` · ${plural(Number(p.open_tasks), 'tâche à faire', 'tâches à faire')}` : ''}</p>
                 ${target ? `<div class="h-at-words"><div class="h-progress"><span style="width:${Math.min(100, Math.round(100 * words / target))}%"></span></div><small>${i18n('{n} mots sur {total}', {n: Number(words || 0), total: Number(target || 0)})}</small></div>` : words ? `<small>${i18n('{n} mots écrits', {n: Number(words || 0)})}</small>` : ''}
                 ${days !== null ? `<small class="${days < 0 ? 'h-at-late' : ''}">${days < 0 ? i18n('échéance dépassée de {d}', {d: plural(-days, 'jour', 'jours')}) : i18n('rendu dans {d}', {d: plural(days, 'jour', 'jours')})}</small>` : ''}</div></article>`; };
+        // ☰ Liste (la colonne : « Liste | Fiches ») : une ligne par projet — sorte, état, éléments, dossiers, tâches, mots, rendu, modifié
+        const UI = window.LCNDA_UI || {}, asList = !!UI.listTableHtml && UI.viewOf?.('atelier-projets', 'cards') === 'list';
+        const stLabel = p => (stOf(p) === 'done' ? i18n('Terminé') : stOf(p) === 'paused' ? i18n('En pause') : i18n('En cours'));
+        const table = () => UI.listTableHtml({label: 'Projet', cls: 'h-at-ltab', cols: [{key: 'kind', label: 'Sorte'}, {key: 'status', label: 'État'}, {key: 'items', label: 'Éléments'}, {key: 'folders', label: 'Dossiers'}, {key: 'tasks', label: 'Tâches', cls: 'is-opt'}, {key: 'words', label: 'Mots', cls: 'is-opt'}, {key: 'deadline', label: 'Rendu', cls: 'is-opt'}, {key: 'updated', label: 'Modifié'}],
+            items: projects.map(p => { const n = v => ({text: fmt(v), sort: Number(v || 0)}), words = Number(p.words || 0), target = Number(p.target_words || 0);
+                return {thumb: `<span class="ui-card-ico">${esc(p.icon || KIND_ICONS[p.kind] || '📚')}</span>`, name: p.title, nameHtml: `<button type="button" class="table-link ui-ltab-title" data-at-open="${p.id}">${esc(p.title)}</button>${p.subtitle ? `<small class="muted ui-ltab-note">${esc(p.subtitle)}</small>` : ''}`, open: `data-at-open="${p.id}"`,
+                    attrs: `data-at-row="${p.id}" style="--at-color:${esc(p.color)}"`, cls: ['archived', 'done'].includes(p.status) ? 'is-archived' : '',
+                    sub: [data.kinds[p.kind] || '', stLabel(p), plural(Number(p.item_count), 'élément', 'éléments'), plural(Number(p.folder_count), 'dossier', 'dossiers')].filter(Boolean).join(' · '),
+                    cells: {kind: data.kinds[p.kind] || '', status: {html: UI.badge ? UI.badge(stLabel(p), stOf(p) === 'done' ? 'grey' : stOf(p) === 'paused' ? 'yellow' : 'blue') : esc(stLabel(p)), sort: stOf(p)},
+                        items: n(p.item_count), folders: n(p.folder_count), tasks: n(p.open_tasks), words: {text: target ? `${fmt(words)} / ${fmt(target)}` : fmt(words), sort: words}, deadline: {text: p.deadline ? (UI.whenText?.(p.deadline) || p.deadline) : '', sort: p.deadline || ''},
+                        updated: UI.listTableDate(p.last_item && p.last_item > (p.updated_at || '') ? p.last_item : (p.updated_at || p.created_at || ''))}}; })});
         ws.innerHTML = `<section class="page collection-page h-at">${`<header class="page-header"><div><span class="eyebrow">ENQUÊTES</span><h2>📚 Atelier de recherche</h2><p>Pour écrire une thèse, un livre, un article ou préparer une exposition : un projet, ses dossiers et sous-dossiers sans limite (parties, chapitres, sources…), et tout ce que tu y ranges — références, archives, gravures, citations, notes, personnes de ta base, lieux, dates, tâches, brouillons. Bibliographie toute prête, chronologie, carte.</p></div><div class="page-actions"><button type="button" class="button" data-at-new>＋ Projet</button><button type="button" class="button secondary" data-at-importproject>⤒ Importer un projet (Zotero…)</button><button type="button" class="button secondary" data-at-settings title="Réglages → Atelier de recherche">⚙️ Réglages</button></div></header>`}
-            ${projects.length ? `<div class="h-at-projects">${projects.map(card).join('')}</div>` : A().emptyState({icon: '🔬', text: 'Aucun projet pour l’instant', hint: 'Par exemple « Les montreurs de vues d’optique, XVIIIe-XIXe siècles ».', action: {label: '＋ Projet', attrs: 'data-at-new'}})}</section>`;
+            ${projects.length ? (asList ? table() : `<div class="h-at-projects">${projects.map(card).join('')}</div>`) : A().emptyState({icon: '🔬', text: 'Aucun projet pour l’instant', hint: 'Par exemple « Les montreurs de vues d’optique, XVIIIe-XIXe siècles ».', action: {label: '＋ Projet', attrs: 'data-at-new'}})}</section>`;
         ws.querySelectorAll('[data-at-new]').forEach(b => b.addEventListener('click', () => projectDialog(null, data.kinds)));
         ws.querySelector('[data-at-importproject]').addEventListener('click', () => importProjectDialog(data.kinds));
         ws.querySelector('[data-at-settings]').addEventListener('click', () => openSettings());
         lastKinds = data.kinds;
         ws.querySelectorAll('[data-at-open]').forEach(c => {
             const open = () => { Object.assign(st(), {project: Number(c.dataset.atOpen), node: firstNode(), sel: [], tags: [], q: '', type: ''}); ext.atelier(++S().workspaceToken); };
-            c.addEventListener('click', open); c.addEventListener('keydown', e => { if (e.key === 'Enter') open(); });
+            c.addEventListener('click', open); if (c.tagName !== 'BUTTON') c.addEventListener('keydown', e => { if (e.key === 'Enter') open(); });
         });
+        if (asList) UI.listTableSort?.(ws, {key: 'atelier-projets'});
     };
     let lastKinds = {these: 'Thèse', livre: 'Livre', article: 'Article', memoire: 'Mémoire', exposition: 'Exposition', enquete: 'Enquête', autre: 'Autre'};
     ext.atelierNewProject = () => projectDialog(null, P?.kinds || lastKinds);

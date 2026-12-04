@@ -91,7 +91,9 @@
         return out.join('');
     }
 
-    let sheets = [], cur = null, editing = false, filter = '';
+    let sheets = [], cur = null, editing = false, filter = '', fsort = 'az', lastTpls = [], bar = null;
+    /** ☰ Liste | ▦ Fiches de l'accueil « Mes fiches » (retenu : « lcnda-view:fiches », comme les autres listes) */
+    const indexView = () => (UIx().viewOf ? UIx().viewOf('fiches', 'cards') : 'cards');
     async function loadList() { try { sheets = (await api('topic_sheets')).sheets || []; } catch (e) { toast(e.message, 'error'); sheets = []; } }
 
     /* ─── Colonne de gauche ─── */
@@ -100,7 +102,7 @@
         // R2 : la barre commune (🔍 Chercher, Trier) ; la recherche lit aussi le contenu des fiches (textes, citations, dates, liens)
         content.innerHTML = `<div class="h-fi-side"><div data-fi-bar></div><div data-fi-rows></div></div>`;
         const UI = UIx(), rowsBox = content.querySelector('[data-fi-rows]');
-        let q = filter, sort = 'az';
+        let q = filter, sort = fsort;
         const snippet = (txt, w) => { const f = foldT(txt), i = f.indexOf(w); if (i < 0) return ''; const a = Math.max(0, i - 30); return `${a ? '…' : ''}${txt.slice(a, i + w.length + 50).replace(/\s+/g, ' ')}…`; };
         const draw = () => {
             const words = foldT(q).split(/\s+/).filter(Boolean);
@@ -112,9 +114,12 @@
                     return `<button type="button" class="h-fi-sitem ${Number(S().ficheId) === x.id ? 'is-active' : ''}" data-fi-open="${x.id}"><span>${esc(x.icon || '📒')}</span><strong>${esc(x.title)}</strong><small>${x.blocks}</small>${sn ? `<em class="h-fi-snip" data-fi-snip>${esc(sn)}</em>` : ''}</button>`; }).join('')
                 || `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">🗂️</span><span class="empty-line-text">${esc(q.trim() ? i18n('Aucune fiche pour « {nm} »', {nm: q.trim()}) : i18n('Aucune fiche.'))}</span></p>`}`;
         };
-        const bar = UI.listBar ? UI.listBar({key: 'fiches:colonne', search: {placeholder: i18n('Chercher dans les fiches… (titre, texte, citations)')}, sort: {options: [['az', 'A → Z'], ['za', 'Z → A'], ['recent', 'Les plus récentes'], ['old', 'Les plus anciennes']], value: 'az'},
-            onChange: b => { q = b.q || ''; filter = q; sort = b.sort || 'az'; draw(); }}) : null;
-        if (bar) { content.querySelector('[data-fi-bar]').appendChild(bar); q = bar.state?.q || q; sort = bar.state?.sort || sort; }
+        // ☰ Liste | ▦ Fiches : l'accueil « Mes fiches » (la recherche et le tri d'ici le rangent aussi)
+        const again = () => { if (S().module === 'fiches' && !Number(S().ficheId) && A().$('#workspace .h-fi-index')) renderIndex(S().workspaceToken, lastTpls); };
+        bar = UI.listBar ? UI.listBar({key: 'fiches:colonne', search: {placeholder: i18n('Chercher dans les fiches… (titre, texte, citations)')}, sort: {options: [['az', 'A → Z'], ['za', 'Z → A'], ['recent', 'Les plus récentes'], ['old', 'Les plus anciennes']], value: 'az'},
+            view: UI.viewToggle ? {key: 'fiches', value: indexView(), what: 'fiches'} : null,
+            onChange: (b, {what} = {}) => { q = b.q || ''; filter = q; sort = fsort = b.sort || 'az'; draw(); again(); }}) : null;
+        if (bar) { content.querySelector('[data-fi-bar]').appendChild(bar); q = filter = bar.state?.q || q; sort = fsort = bar.state?.sort || sort; }
         else { content.querySelector('[data-fi-bar]').innerHTML = `<input type="search" data-fi-q placeholder="${esc(i18n('Chercher dans les fiches…'))}" value="${esc(filter)}">`; content.querySelector('[data-fi-q]').addEventListener('input', e => { q = filter = e.target.value; draw(); }); }
         draw();
         content.addEventListener('click', e => { const b = e.target.closest('[data-fi-open]'); if (!b) return; S().ficheId = Number(b.dataset.fiOpen) || 0; editing = false; A().setModule('fiches'); });
@@ -128,21 +133,35 @@
         await loadList();
         if (!isCurrent(token)) return;
         const id = Number(S().ficheId) || 0;
-        if (!id) { cur = null; let tpls = []; try { tpls = (await api('topic_sheet_templates')).templates || []; } catch (_) {} if (!isCurrent(token)) return; return renderIndex(token, tpls); }
+        if (!id) { cur = null; let tpls = []; try { tpls = (await api('topic_sheet_templates')).templates || []; } catch (_) {} if (!isCurrent(token)) return; lastTpls = tpls; return renderIndex(token, tpls); }
         try { cur = await api('topic_sheet', {id}); } catch (e) { toast(e.message, 'error'); S().ficheId = 0; return renderIndex(token); }
         if (!isCurrent(token)) return;
         renderSheet(token);
         A().renderSidebar?.();
     };
+    /** ☰ Liste : une ligne par fiche (ou par modèle) — sous-titre, blocs, modifiée (UI.listTableHtml) */
+    function indexTable(list, isTpl) {
+        const UI = UIx(), nb = s => (isTpl ? s.blocks.length : Number(s.blocks || 0));
+        return UI.listTableHtml({label: isTpl ? 'Modèle' : 'Fiche', cls: isTpl ? 'h-fi-ltab is-models' : 'h-fi-ltab',
+            cols: [{key: 'subtitle', label: 'Sous-titre', cls: 'is-wrap'}, {key: 'blocks', label: 'Blocs'}, {key: 'updated', label: 'Modifiée'}],
+            items: list.map(s => ({thumb: !isTpl && s.cover ? A().mediaThumbHtml(s.cover) : `<span class="ui-card-ico">${esc(s.icon || '📒')}</span>`, name: `${isTpl ? '⭐ ' : ''}${s.title}`, open: `data-fi-open="${s.id}"`, attrs: `data-fi-row="${s.id}"${s.color ? ` style="--fi-c:${esc(s.color)}"` : ''}`,
+                sub: [s.subtitle || '', `${nb(s)} bloc${nb(s) > 1 ? 's' : ''}`].filter(Boolean).join(' · '),
+                cells: {subtitle: s.subtitle || '', blocks: {text: String(nb(s)), sort: nb(s)}, updated: UI.listTableDate(s.updated_at || '')}}))});
+    }
     function renderIndex(token, tpls = []) {
         const ph = UIx().pageHeader ? UIx().pageHeader({icon: '📒', title: i18n('Mes fiches'), help: esc(i18n('Une fiche par sujet : l’histoire d’un pays à une époque, un lieu, un métier, une guerre, une coutume… Tu y mets ce que tu veux : du texte, des images et des documents, des personnes de la base, une frise de dates, des citations, des liens, et tout ce que l’app sait montrer (carte, arbre, listes, Mes listes, widgets et graphiques à toi).')),
             primary: kiosk() ? '' : `<button type="button" class="button" data-fi-new>${esc(i18n('＋ Nouvelle fiche'))}</button>`}) : '';
-        A().$('#workspace').innerHTML = `<section class="page h-fi">
+        // la recherche et le tri de la colonne rangent aussi l'accueil (fiches et modèles) ; ☰ Liste : un tableau
+        const words = foldT(filter).split(/\s+/).filter(Boolean), keep = x => words.every(w => foldT(`${x.title} ${x.subtitle || ''} ${x.text || ''}`).includes(w));
+        const order = list => (UIx().sortItems ? UIx().sortItems(list, fsort, {name: x => x.title, date: x => x.updated_at}) : list);
+        const shown = order(sheets.filter(keep)), tplShown = order(tpls.filter(keep)), asList = indexView() === 'list' && !!UIx().listTableHtml;
+        A().$('#workspace').innerHTML = `<section class="page h-fi h-fi-index">
             ${ph}
-            ${sheets.length ? `<div class="h-fi-cards">${sheets.map(s => `<button type="button" class="h-fi-card" data-fi-open="${s.id}" style="${s.color ? `--fi-c:${esc(s.color)}` : ''}">${s.cover ? `<span class="h-fi-cover">${A().mediaThumbHtml(s.cover)}</span>` : `<span class="h-fi-cover is-icon">${esc(s.icon || '📒')}</span>`}<strong>${esc(s.icon || '')} ${esc(s.title)}</strong><small>${esc(s.subtitle || '')}</small><small class="muted">${s.blocks} bloc${s.blocks > 1 ? 's' : ''}</small></button>`).join('')}</div>` : A().emptyState({icon: '📒', text: 'Aucune fiche pour l’instant', hint: 'Une fiche rassemble texte, images, personnes, cartes et listes sur un sujet.', action: kiosk() ? null : {label: '＋ Nouvelle fiche', attrs: 'data-fi-new'}})}
-            ${tpls.length && !kiosk() ? `<h3 class="h-fi-modhead">⭐ Mes modèles <small class="muted">— des fiches toutes prêtes à remplir, proposées dans « Nouvelle fiche »</small></h3><div class="h-fi-cards is-models">${tpls.map(s => `<button type="button" class="h-fi-card" data-fi-open="${s.id}" style="${s.color ? `--fi-c:${esc(s.color)}` : ''}"><span class="h-fi-cover is-icon">${esc(s.icon || '📒')}</span><strong>⭐ ${esc(s.title)}</strong><small>${esc(s.subtitle || '')}</small><small class="muted">${s.blocks.length} bloc${s.blocks.length > 1 ? 's' : ''}</small></button>`).join('')}</div>` : ''}
+            ${shown.length ? (asList ? indexTable(shown, false) : `<div class="h-fi-cards">${shown.map(s => `<button type="button" class="h-fi-card" data-fi-open="${s.id}" style="${s.color ? `--fi-c:${esc(s.color)}` : ''}">${s.cover ? `<span class="h-fi-cover">${A().mediaThumbHtml(s.cover)}</span>` : `<span class="h-fi-cover is-icon">${esc(s.icon || '📒')}</span>`}<strong>${esc(s.icon || '')} ${esc(s.title)}</strong><small>${esc(s.subtitle || '')}</small><small class="muted">${s.blocks} bloc${s.blocks > 1 ? 's' : ''}</small></button>`).join('')}</div>`) : sheets.length ? `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">🔍</span><span class="empty-line-text">${esc(i18n('Aucune fiche pour « {nm} »', {nm: filter.trim()}))}</span></p>` : A().emptyState({icon: '📒', text: 'Aucune fiche pour l’instant', hint: 'Une fiche rassemble texte, images, personnes, cartes et listes sur un sujet.', action: kiosk() ? null : {label: '＋ Nouvelle fiche', attrs: 'data-fi-new'}})}
+            ${tplShown.length && !kiosk() ? `<h3 class="h-fi-modhead">⭐ Mes modèles <small class="muted">— des fiches toutes prêtes à remplir, proposées dans « Nouvelle fiche »</small></h3>${asList ? indexTable(tplShown, true) : `<div class="h-fi-cards is-models">${tplShown.map(s => `<button type="button" class="h-fi-card" data-fi-open="${s.id}" style="${s.color ? `--fi-c:${esc(s.color)}` : ''}"><span class="h-fi-cover is-icon">${esc(s.icon || '📒')}</span><strong>⭐ ${esc(s.title)}</strong><small>${esc(s.subtitle || '')}</small><small class="muted">${s.blocks.length} bloc${s.blocks.length > 1 ? 's' : ''}</small></button>`).join('')}</div>`}` : ''}
         </section>`;
         const ws = A().$('#workspace');
+        if (asList) ws.querySelectorAll('table.ui-ltab').forEach((tb, i) => UIx().listTableSort(tb, {bar: bar?.isConnected ? bar : null, map: {name: ['az', 'za'], updated: ['old', 'recent']}, key: i ? 'fiches-modeles' : 'fiches'}));
         ws.querySelectorAll('[data-fi-new]').forEach(b => b.addEventListener('click', newSheet));
         ws.querySelectorAll('[data-fi-open]').forEach(b => b.addEventListener('click', () => { S().ficheId = Number(b.dataset.fiOpen); A().setModule('fiches'); }));
     }
