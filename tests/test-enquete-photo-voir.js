@@ -194,7 +194,10 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
         await p.evaluate(() => document.querySelectorAll('dialog[open]:not(.ep-dlg)').forEach(d => d.close()));
         await openGal('uniforms'); await openPanel(G); await tap(G, '[data-epv-detail="etoiles"]'); await sleep(200);
         out.narrowGal = await overflow(G);
-        out.dark = await p.$eval(`${G} details.epv`, e => { const c = getComputedStyle(e); return { bg: c.backgroundColor, color: c.color, same: c.backgroundColor === getComputedStyle(e.closest('dialog').querySelector('[data-epg-detail]')).backgroundColor }; });
+        out.dark = await p.$eval(`${G} details.epv`, e => { const c = getComputedStyle(e); const lum = s => { const m = String(s).match(/\d+(\.\d+)?/g) || [255, 255, 255]; const [r, g, b] = m.slice(0, 3).map(Number).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+            const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+            const chips = [...e.querySelectorAll('.ep-tag')].map(t => { const s = getComputedStyle(t); return { bg: lum(s.backgroundColor), ratio: ratio(s.backgroundColor, s.color) }; });
+            return { bg: c.backgroundColor, color: c.color, same: c.backgroundColor === getComputedStyle(e.closest('dialog').querySelector('[data-epg-detail]')).backgroundColor, bodyLum: lum(c.backgroundColor), bodyRatio: ratio(c.backgroundColor, c.color), chipMaxLum: Math.max(...chips.map(x => x.bg)), chipMinRatio: Math.min(...chips.map(x => x.ratio)), chips: chips.length }; });
         await shot('voir-390-sombre.png');
         await p.evaluate(() => document.querySelectorAll('dialog[data-epg]').forEach(d => d.close()));
         await p.setViewportSize({ width: 1280, height: 900 }); await p.emulateMedia({ colorScheme: 'light' }); await p.evaluate(() => { delete document.documentElement.dataset.theme; });
@@ -286,7 +289,9 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
             });
             t('390 px, sombre : rien ne déborde ; le panneau suit le thème ; aucune erreur JS', () => {
                 for (const [k, o] of Object.entries({ gal: out.narrowGal, guide: out.narrowGuide })) assert.ok(o.page && o.dlg && !o.bad.length, `${k} : ${JSON.stringify(o)}`);
-                assert.notEqual(out.dark.bg, out.dark.color, 'le texte du panneau se lit'); assert.ok(out.dark.same, 'le même fond que le détail de la galerie (les variables de l’app)');
+                assert.notEqual(out.dark.bg, out.dark.color, 'le texte du panneau se lit');
+                assert.ok(out.dark.bodyLum < 0.2, `sombre : le corps du panneau est sombre (${out.dark.bg})`); assert.ok(out.dark.bodyRatio >= 4.5, `sombre : texte lisible (${out.dark.bodyRatio})`);
+                assert.ok(out.dark.chips > 0 && out.dark.chipMaxLum < 0.2, 'sombre : les pastilles sont sombres'); assert.ok(out.dark.chipMinRatio >= 4.5, `sombre : texte des pastilles lisible (${out.dark.chipMinRatio})`); assert.ok(out.dark.same, 'le même fond que le détail de la galerie (les variables de l’app)');
                 assert.deepEqual(out.errs, []);
             });
         }

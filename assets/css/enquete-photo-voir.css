@@ -63,3 +63,14 @@
 .epm-typ { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
 .epm-typ li { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; min-width: 0; }
 .epm-typ img { width: 48px; height: 36px; object-fit: cover; border: 1px solid var(--line-color, #d6d6d6); }
+/* 🌙 mode sombre : le corps du panneau et ses pastilles restent sombres même quand une couleur de carte claire est posée sur la page
+ * (comme les fenêtres de l'app : :root[data-theme="dark"] dialog) ; texte clair sur fond sombre, pastille choisie en bleu */
+:root[data-theme="dark"] .epv { background: #242424; color: #e8e8e8; border-color: #4a4a4a; }
+:root[data-theme="dark"] .epv .ui-section-body, :root[data-theme="dark"] .epv > summary { color: #e8e8e8; }
+:root[data-theme="dark"] .epv .ep-tag { background: #1a1a1a; color: #e8e8e8; border-color: #5a5a5a; }
+:root[data-theme="dark"] .epv .ep-tag:hover:not(:disabled) { border-color: var(--blue-bright, #4d9fff); }
+:root[data-theme="dark"] .epv .ep-tag[aria-pressed="true"], :root[data-theme="dark"] .epv .ep-tag.is-on { background: #1a2a3d; color: #ffffff; border-color: var(--blue-bright, #4d9fff); }
+:root[data-theme="dark"] .epv .ep-tag small, :root[data-theme="dark"] .epv .muted, :root[data-theme="dark"] .epv .ui-hint { color: #b4b4b4; }
+:root[data-theme="dark"] .epv-cthumb, :root[data-theme="dark"] .epv-stage { background: #2a2a2a; border-color: #4a4a4a; }
+:root[data-theme="dark"] .epv-sw { border-color: rgba(255, 255, 255, .45); }
+:root[data-theme="dark"] .epg-dlg .epg-detail { background: #242424; color: #e8e8e8; } /* le détail de la galerie, à côté : le même fond que le panneau */
