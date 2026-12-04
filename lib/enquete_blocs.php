@@ -20,11 +20,13 @@ declare(strict_types=1);
  *  - letters     : le Registre de courriers pour ces personnes (table courriers, colonne person_id) ;
  *  - fiches      : pour les blocs « comme dans les fiches » (perso.fb) « Personnes » et « Les personnes de la base qui… » : les personnes
  *                  (lib/topic_sheets.php, topic_auto_people : la même règle que les Fiches) ;
- *  - photos      : les enquêtes photo reliées à cette enquête (lib/enquete_photo.php, table photo_inquiry_links, sorte « investigation »).
+ *  - photos      : les enquêtes photo reliées à cette enquête (lib/enquete_photo.php, table photo_inquiry_links, sorte « investigation ») ;
+ *  - kin, fan, variants, signatures, places_id, notaries, contradictions, day, registers, summary : lib/enquete_blocs2.php.
  * Essai : tests/test-enquete-blocs.js
  */
 
-const ENQB_KEYS = ['tree', 'lifeline', 'known_db', 'homonyms', 'dna', 'context', 'map', 'needs', 'time', 'transcripts', 'sources', 'letters', 'fiches', 'photos'];
+require_once __DIR__ . '/enquete_blocs2.php'; // 🧱 les 15 blocs de plus (frères et oncles, entourage, variantes du nom, signatures, lieux, notaires…)
+const ENQB_KEYS = ['tree', 'lifeline', 'known_db', 'homonyms', 'dna', 'context', 'map', 'needs', 'time', 'transcripts', 'sources', 'letters', 'fiches', 'photos', ...ENQB2_KEYS];
 const ENQB_GAP = 15; // un trou dans la frise : plus de 15 ans sans aucun acte connu
 
 function enqb_has_table(PDO $pdo, string $t): bool
@@ -418,6 +420,7 @@ function enqb_blocks(PDO $pdo, array $q): array
                 'letters' => enqb_letters($pdo, [$pid, ...$linked]),
                 'fiches' => enqb_fiches($pdo, $id),
                 'photos' => enqb_photos($pdo, $id),
+                default => enqb2_block($pdo, $k, $id, $p, $events, $linked, $src),
             };
         } catch (Throwable $e) { $out[$k] = ['error' => $e->getMessage()]; }
     }
