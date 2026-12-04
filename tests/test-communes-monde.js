@@ -204,7 +204,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.setViewportSize({width: 1280, height: 900});
         });
         await t('🗺 Carte, fond « Hors ligne » : les communes installées dessinées dès le zoom 9 (Mazaudheim), source ↗ ODbL ; un pays pas installé → « ⤓ Contours des communes d’Italie (≈ …) », ✕ ; 👪 pays de ma famille (on coche) ; rien sur Internet', async () => {
-            const out0 = outside.length;
+            await sleep(2500); const out0 = outside.length; // les tuiles en ligne demandées en retard par l'aperçu du diagramme de l'essai d'avant (fond « bw ») ne comptent pas ici
             await p.evaluate(() => { const v = JSON.parse(localStorage.getItem('genealogie-design') || '{}'); v.mapBackground = 'offline'; localStorage.setItem('genealogie-design', JSON.stringify(v));
                 const S = window.LCNDA_APP.state; S.mapKeepCenter = true; S.mapCenter = {lat: 48.05, lon: 11.12}; S.mapZoom = 11; window.LCNDA_APP.setModule('carte', false); });
             await p.waitForSelector('#map-stage #map-tiles img.map-tile', {timeout: 20000});
@@ -218,14 +218,14 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.waitForFunction(() => /ODbL/.test(document.querySelector('#map-stage .cmw-map')?.textContent || ''), null, {timeout: 10000});
             const attr = await p.evaluate(() => [...document.querySelectorAll('#map-stage .cmw-map a')].map(a => [a.textContent, a.href, a.target]));
             assert.ok(attr.some(([tx, h, tg]) => /ODbL/.test(tx) && h === 'https://www.openstreetmap.org/copyright' && tg === '_blank'), JSON.stringify(attr));
-            if (process.env.CMW_SHOTS) await p.screenshot({path: path.join(process.env.CMW_SHOTS, 'carte-hors-ligne-communes-de.png')});
+            if (process.env.CMW_SHOTS) { await p.evaluate(() => { document.getElementById('cmw-essai')?.remove(); document.querySelectorAll('.toast').forEach(t => t.remove()); }); await p.screenshot({path: path.join(process.env.CMW_SHOTS, 'carte-hors-ligne-communes-de.png')}); }
             // un pays pas installé (Italie) : la proposition discrète, puis ✕ = ne plus proposer
             await p.setViewportSize({width: 390, height: 844}); await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
             await p.evaluate(() => { const S = window.LCNDA_APP.state; S.mapCenter = {lat: 42.5, lon: 12.5}; S.mapZoom = 6; window.LCNDA_PARTS.drawMap(); });
             await p.waitForSelector('#map-stage .cmw-map [data-cmw-install="IT"]', {timeout: 10000});
             assert.match(await p.textContent('#map-stage .cmw-map [data-cmw-install="IT"]'), /Contours des communes d’Italie \(≈ [\d,.]+ Mo\)/);
             assert.ok(await p.evaluate(() => { const b = document.querySelector('#map-stage .cmw-map').getBoundingClientRect(); return b.right <= window.innerWidth + 1 && document.documentElement.scrollWidth <= window.innerWidth + 1; }), 'tient dans 390 px');
-            if (process.env.CMW_SHOTS) await p.screenshot({path: path.join(process.env.CMW_SHOTS, 'carte-hors-ligne-proposition-it-390-sombre.png')});
+            if (process.env.CMW_SHOTS) { await p.evaluate(() => document.querySelector('#map-stage').scrollIntoView({block: 'end'})); await sleep(300); await p.screenshot({path: path.join(process.env.CMW_SHOTS, 'carte-hors-ligne-proposition-it-390-sombre.png')}); }
             await p.click('#map-stage .cmw-map [data-cmw-dismiss="IT"]');
             await p.evaluate(() => window.LCNDA_PARTS.drawMap()); await sleep(600);
             assert.equal(await p.$('#map-stage .cmw-map [data-cmw-install="IT"]'), null, '✕ : plus proposé');

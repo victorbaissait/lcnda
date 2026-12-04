@@ -396,7 +396,27 @@
         const a = deco.match(/<text[^>]*data-cl-attrib="1">([^<]*)<\/text>/); if (a) { const w = String(a[1]).length * 8.5 * .55; boxes.push([W - 8 - w, H - 17, W - 6, H - 5]); }
         return boxes;
     }
-    function placeLabels(q, reserved, {W, H, mode}) {
+    /** ce que les noms ne doivent pas recouvrir, lu dans le dessin d'un calque : les points d'événements (calques de points), les symboles
+        des points d'une source (ronds, carrés), les textes libres et les annotations ; [x0, y0, x1, y1, cx, cy] (cx, cy : le centre du symbole) */
+    function labelObstacles(L, inner, th) {
+        const out = [], n = v => Number(v) || 0, A = (el, k) => { const m = el.match(new RegExp(`\\s${k}="([^"]*)"`)); return m ? m[1] : ''; };
+        const shapes = all => { for (const m of inner.matchAll(/<(circle|rect|path)\b[^>]*\/>/g)) { const el = m[0];
+            if (/fill="(none|transparent|url\()/.test(el) || / data-cl-tgt=/.test(el)) continue;
+            if (m[1] === 'circle') { const x = n(A(el, 'cx')), y = n(A(el, 'cy')), r = n(A(el, 'r')); out.push([x - r, y - r, x + r, y + r, x, y]); }
+            else if (m[1] === 'rect') { const x = n(A(el, 'x')), y = n(A(el, 'y')), w = n(A(el, 'width')), h = n(A(el, 'height')); out.push([x, y, x + w, y + h, x + w / 2, y + h / 2]); }
+            else if (all) { const v = String(A(el, 'd')).match(/-?[\d.]+/g)?.map(Number) || []; if (v.length < 4 || v.length > 60) continue; const xs = v.filter((_, i) => i % 2 === 0), ys = v.filter((_, i) => i % 2 === 1);
+                const b = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; out.push([...b, (b[0] + b[2]) / 2, (b[1] + b[3]) / 2]); } } };
+        if (L.type === 'points') shapes(true);
+        else if (L.type === 'source') { if (inner.includes('<g><title>') || /<g>(?:<title>[^<]*<\/title>)?<(circle|rect)/.test(inner)) { const keep = inner; inner = (keep.match(/<g>(?:<title>[^<]*<\/title>)?<(?:circle|rect|path)\b[^>]*\/><\/g>/g) || []).join(''); shapes(true); inner = keep; } }
+        else if (L.type === 'text' || L.type === 'annotation') {
+            for (const m of inner.matchAll(/<text x="([-\d.]+)" y="([-\d.]+)"([^>]*)>([\s\S]*?)<\/text>/g)) {
+                const x = n(m[1]), y = n(m[2]), sz = n(A(m[3], 'font-size')) || 12, an = A(m[3], 'text-anchor') || 'start';
+                const lines = (m[4].match(/<tspan[^>]*>([^<]*)<\/tspan>/g) || [m[4]]).map(t => t.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&[a-z#0-9]+;/g, 'x'));
+                const w = Math.max(...lines.map(l => measureLabel(l, sz, {family: fontStack(th.font), weight: 700, italic: true, ls: 0}))), x0 = an === 'middle' ? x - w / 2 : an === 'end' ? x - w : x;
+                out.push([x0 - 2, y - sz - 2, x0 + w + 2, y + (lines.length - 1) * sz * 1.2 + sz * .3 + 2, NaN, NaN]); } }
+        return out;
+    }
+    function placeLabels(q, reserved, {W, H, mode, obstacles = []}) {
         const out = new Array(q.length).fill('');
         const txt = (c, x, y, anchor) => `<text x="${f1(x)}" y="${f1(y)}" text-anchor="${anchor}" ${c.attrs} data-cl-label="1">${esc(c.text)}</text>`;
         const first = c => (c.kind === 'poly' ? [c.x, c.y + c.size * .35, 'middle'] : [c.x + 5, c.y - 4, 'start']);
@@ -409,14 +429,14 @@
                 ? [[0, 0], [0, -h], [0, h], [-c.w * .3, 0], [c.w * .3, 0], [0, -2 * h], [0, 2 * h], [-c.w * .3, -h], [c.w * .3, h], [c.w * .3, -h], [-c.w * .3, h]].map(([dx, dy]) => [c.x + dx, c.y + c.size * .35 + dy, 'middle'])
                     .filter(([x, y]) => !c.pb || (x >= c.pb[0] && x <= c.pb[2] && y - c.size * .35 >= c.pb[1] && y - c.size * .35 <= c.pb[3]))
                 : [[c.x + 5, c.y - 4, 'start'], [c.x + 5, c.y + c.size + 2, 'start'], [c.x - 5, c.y - 4, 'end'], [c.x - 5, c.y + c.size + 2, 'end'], [c.x, c.y - 8, 'middle'], [c.x, c.y + c.size + 6, 'middle']];
-            for (const [x, y, an] of tries) { const b = boxOf(c, x, y, an); if (b[0] < 0 || b[1] < 0 || b[2] > W || b[3] > H || taken.some(o => hit(b, o))) continue; taken.push(b); out[k] = txt(c, x, y, an); return; }
+            for (const [x, y, an] of tries) { const b = boxOf(c, x, y, an); if (b[0] < 0 || b[1] < 0 || b[2] > W || b[3] > H || taken.some(o => hit(b, o)) || obstacles.some(o => hit(b, o) && !(c.kind === 'point' && Math.abs(o[4] - c.x) < .6 && Math.abs(o[5] - c.y) < .6))) continue; taken.push(b); out[k] = txt(c, x, y, an); return; }
         });
         return out;
     }
     function renderSync(spec0, opts = {}) {
         const spec = normalize(spec0), th = spec.theme, W = spec.view.width, H = spec.view.height, u = 'cl' + (++uidSeq).toString(36), tool = !!opts.tool, extra = opts.data || spec0?.__cl || null;
         const pr = project(spec.view.bbox, W, H, spec.view.projection);
-        const defs = [], legend = [], attrib = new Set(), pending = [], labQ = []; // labQ : les noms des contours et des points, placés à la fin (placeLabels)
+        const defs = [], legend = [], attrib = new Set(), pending = [], labQ = [], labObs = []; // labQ : les noms des contours et des points, placés à la fin (placeLabels) ; labObs : ce qu'ils ne doivent pas recouvrir
         defs.push(`<pattern id="${u}-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="${esc(th.ink)}" stroke-opacity=".16" stroke-width=".7"/></pattern>`,
             `<filter id="${u}-paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .42  0 0 0 0 .34  0 0 0 0 .2  .32 0 0 0 -.06"/></filter>`,
             `<filter id="${u}-soft" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".4"/></filter>`,
@@ -539,6 +559,7 @@
         spec.layers.forEach(L => { // du fond vers le dessus
             if (L.visible === false) return;
             let inner = ''; try { inner = draw(L); } catch (e) { console.error(e); inner = ''; }
+            try { labObs.push(...labelObstacles(L, inner, th)); } catch (_) {} // points d'événements, symboles, textes et annotations
             const bl = L.blend && L.blend !== 'normal' ? ` style="mix-blend-mode:${esc(L.blend)}"` : '';
             const op = clamp(num(L.opacity, 1), 0, 1);
             body += `<g data-cl-layer="${esc(L.id)}" data-cl-type="${L.type}"${op < 1 ? ` opacity="${f2(op)}"` : ''}${bl}>${inner}</g>`;
@@ -573,7 +594,7 @@
         }
         hooks.overlay.forEach(fn => { try { deco += fn(spec, {W, H, pr, th, tool, esc, fontStack}) || ''; } catch (e) { console.error(e); } });
         if (D.attribution && attrib.size) deco += `<text x="${W - 8}" y="${H - 8}" text-anchor="end" font-family="system-ui,sans-serif" font-size="8.5" fill="${esc(th.ink)}" opacity=".75" data-cl-attrib="1">${esc([...attrib].join(' · '))}</text>`;
-        if (labQ.length) body = fillLabels(body, labQ, placeLabels(labQ, decoBoxes(deco, spec, th, W, H), {W, H, mode: th.overlap}));
+        if (labQ.length) body = fillLabels(body, labQ, placeLabels(labQ, decoBoxes(deco, spec, th, W, H), {W, H, mode: th.overlap, obstacles: labObs}));
         const w = opts.width ? Math.round(num(opts.width, W)) : W, h = opts.height ? Math.round(num(opts.height, H)) : opts.width ? Math.round(w * H / W) : H;
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${w}" height="${h}" data-carte-libre="1"${pending.length ? ` data-cl-pending="${esc(pending.join(' '))}"` : ''} role="img" aria-label="${esc(spec.title || T('Carte à dessiner'))}"><defs>${defs.join('')}</defs>${body}${deco}</svg>`;
         return svg;

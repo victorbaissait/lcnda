@@ -84,4 +84,5 @@ dialog.clo-dlg::backdrop { background: rgba(0, 0, 0, .35); }
     .cl-top.clo-top .cl-status { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 @media (max-width: 1700px) { .cl-top.clo-top .cl-adds .cl-lab { display: none; } }
-@media (min-width: 721px) and (max-width: 1560px) { .cl-top.clo-top .cl-tl { display: none; } }
+@media (min-width: 721px) and (max-width: 1379px) { .cl-top.clo-top .cl-tl { display: none; } }
+@media (min-width: 1380px) and (max-width: 1640px) { .cl-top.clo-top [data-cl-cmd="addnote"] .cl-tl { display: none; } } /* 1440 px : seule « Annotation avec flèche » passe en icône */
