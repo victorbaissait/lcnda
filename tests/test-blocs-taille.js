@@ -81,6 +81,7 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env});
                 await shot('blocs-taille-1-avant');
                 const first = ks.sort((x, y) => a.cards[x].y - a.cards[y].y || a.cards[x].x - a.cards[y].x)[0];
                 assert.equal(await menu(first, /Descendre/), 'ok');
+                assert.ok(/(Les parents de Pierre MAZAUD|Marie LACOMBE à VALOMBRE) » déplacé/.test(await p.evaluate(() => document.body.innerText)), 'le message nomme la fiche (pas sa clé)');
                 const b = await cards();
                 sameSizes(a, b, 'après ↓'); samePlaces(a, b, 'après ↓');
                 assert.ok(b.cards[first].y > a.cards[first].y || b.cards[first].x > a.cards[first].x, 'la carte est bien descendue : ' + JSON.stringify(b));

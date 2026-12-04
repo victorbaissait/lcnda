@@ -112,8 +112,8 @@
     const HEAD = ':scope > h2, :scope > h3, :scope > h4, :scope > summary, :scope > legend, :scope > header h3, :scope > div > h3, :scope > div > h2, .succ-recap-l, h3, h2, h4, summary, legend';
     function labelOf(b, cfg) {
         if (cfg.labels && cfg.labels[b.key]) return T(cfg.labels[b.key]);
-        const x = inner(b.el); let h = null; try { h = x.querySelector(HEAD); } catch (_) { h = null; }
-        let s = h ? h.textContent : '';
+        const x = inner(b.el); let h = null; try { h = x.querySelector('.ui-card-name') || x.querySelector(HEAD); } catch (_) { h = null; }
+        let s = h ? h.textContent.replace(/⋯/g, '') : ''; // (le nom d'une fiche ; un <summary> « ⋯ » n'est pas un titre)
         if (!s.trim()) { const c = x.cloneNode(true); c.querySelectorAll?.(`${OWN}, script, style, svg, table, select, textarea`).forEach(n => n.remove()); s = c.getAttribute?.('aria-label') || c.textContent || ''; }
         s = s.replace(/⋯/g, '').replace(/\s+/g, ' ').trim();
         return s.length > 64 ? s.slice(0, 62).trim() + '…' : s || b.key;
