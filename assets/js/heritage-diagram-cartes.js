@@ -1711,7 +1711,7 @@
             bar.addEventListener('click', e => { const b = e.target.closest('[data-dgm]'); if (!b) return; const a = prev._dgmApi; if (!a) return;
                 if (b.dataset.dgm === 'reset') return a.set({frame: '', view: ''});
                 if (b.dataset.dgm === 'box') { prev._dgmBox = !prev._dgmBox; b.setAttribute('aria-pressed', String(!!prev._dgmBox)); b.classList.toggle('is-active', !!prev._dgmBox); return; }
-                const g = geoOf(prev); if (!g) return; zoomAt(prev, g, g.w / 2, g.h / 2, b.dataset.dgm === 'in' ? 1.6 : 1 / 1.6); });
+                const g = geoOf(prev); if (!g) return; zoomAt(prev, g, g.w / 2, g.h / 2, b.dataset.dgm === 'in' ? 1.25 : 1 / 1.25); });
             new MutationObserver(() => { bar.hidden = !prev.querySelector('[data-geo-map]'); srcNote(prev); }).observe(prev, {childList: true});
         }
         if (bar) bar.hidden = !prev.querySelector('[data-geo-map]');
@@ -1934,6 +1934,10 @@
         return fracOk([Number(g.dataset.x) / w, Number(g.dataset.y) / h]);
     }
     const previewOf = el => el.closest?.('.h-dg-dlg')?.querySelector('[data-dg-preview]') || document.querySelector('.h-dg-dlg [data-dg-preview]');
+    /** le pas des boutons des zooms (←↑↓→, ＋−, O N S E) : fin, moyen (par défaut) ou grand ; Maj + clic : encore plus fin */
+    const ZSTEP = {fin: {mv: .005, k: 1.05, pan: .03}, moyen: {mv: .015, k: 1.12, pan: .08}, grand: {mv: .04, k: 1.3, pan: .2}};
+    const ZSTEPS = [['fin', 'Petits pas'], ['moyen', 'Pas moyens'], ['grand', 'Grands pas']];
+    let zStep = 'moyen'; try { const v = sessionStorage.getItem('lcnda-dzi-pas'); if (ZSTEP[v]) zStep = v; } catch (_) {}
     function ziHtml(s) {
         const o = s.o || {}, ro = kioskOn() ? ' disabled' : '', Z = zoomsOf(o), map = mapOf(o), t = x => esc(i18n(x)), TPL = zoomTemplates();
         const opt = (v, l, cur) => `<option value="${esc(v)}"${String(cur ?? '') === v ? ' selected' : ''}>${t(l)}</option>`;
@@ -1956,8 +1960,9 @@
             <label class="ui-toggle"><input type="checkbox" data-dzi-z="box"${z.box ? ' checked' : ''}${ro}><i></i>${t('Un cadre montre la zone sur la carte')}</label>
             <p class="h-dzi-acts"><button type="button" class="button small secondary" data-dzi-tpl-save${ro}>☆ ${t('Enregistrer comme modèle')}</button></p></li>`; };
         const full = Z.length >= 8;
+        const stepSel = `<label class="h-dgp-row h-dzi-step"><span>${t('Pas des boutons')}</span><select data-dzi-step>${ZSTEPS.map(([v, l]) => opt(v, l, zStep)).join('')}</select></label>`;
         let html = `<div class="h-dzi" data-dzi><h5 class="h-dzi-h">${t('Les zooms')}</h5>
-            ${Z.length ? `<p class="ui-hint h-dzi-how">${t('Sur l’aperçu : glisse un zoom pour le déplacer (sa taille ne change pas), tire sa poignée ◢ pour changer la taille du cadre (Alt : le contenu grandit avec), Alt + glisser dedans pour déplacer le fond.')}</p><ul class="h-dzi-list">${Z.map(zrow).join('')}</ul>` : `<div class="empty-line"><span class="empty-line-ico">🔍</span><span class="empty-line-text">${t('Aucun zoom : ajoute-en un ci-dessous.')}</span></div>`}
+            ${Z.length ? `<p class="ui-hint h-dzi-how">${t('Sur l’aperçu : glisse un zoom pour le déplacer (sa taille ne change pas), tire sa poignée ◢ pour changer la taille du cadre (Alt : le contenu grandit avec), Alt + glisser dedans pour déplacer le fond.')}</p>${stepSel}<ul class="h-dzi-list">${Z.map(zrow).join('')}</ul>` : `<div class="empty-line"><span class="empty-line-ico">🔍</span><span class="empty-line-text">${t('Aucun zoom : ajoute-en un ci-dessous.')}</span></div>`}
             <div class="h-dzi-add"><p class="h-dzi-sub">${t('＋ Ajouter un zoom')}${full ? ` <small class="muted">${t('(8 au plus)')}</small>` : ''}</p>
             <label class="h-dgp-row"><span>${t('Par un nom de lieu')}</span><input type="text" data-dzi-search placeholder="${t('Marseille, Rhône, 13…')}" aria-label="${t('Chercher un lieu à zoomer')}"${ro || (full ? ' disabled' : '')}></label>
             ${map === 'fr' ? `<label class="h-dgp-row"><span>${t('Une zone toute prête')}</span><select data-dzi-preset${ro || (full ? ' disabled' : '')}><option value="">${t('Choisir…')}</option>${ZOOM_PRESETS.map(([k, l]) => `<option value="${k}">${t(l)}</option>`).join('')}</select></label>` : ''}
@@ -2008,6 +2013,7 @@
                 else if (k === 'pos') { o.isles.pos = IPOS.includes(t.value) ? t.value : ''; if (t.value === 'free') { const at = {}, prev = previewOf(el); prev?.querySelectorAll('[data-geo-isle]').forEach(g => { const f = drawnAt(prev, `[data-geo-isle="${CSS.escape(g.dataset.geoIsle)}"]`); if (f) at[g.dataset.geoIsle] = f; }); o.isles.at = {...at, ...(o.isles.at || {})}; } }
             }, iMsg); }
         }, sig);
+        el.addEventListener('change', e => { if (e.target.matches?.('[data-dzi-step]')) { zStep = ZSTEP[e.target.value] ? e.target.value : 'moyen'; try { sessionStorage.setItem('lcnda-dzi-pas', zStep); } catch (_) {} } }, sig);
         el.addEventListener('input', e => { const t = e.target; if (t.matches?.('[data-dzi-i="size"]')) { const out = t.parentElement?.querySelector('output'); if (out) out.textContent = `${Math.round(num(t.value) * 100)} %`; } }, sig);
         // après un bouton d'un zoom, le panneau est redessiné : la main revient au même bouton
         const repaint = () => (api.repaintPerso || previewOf(el)?._dgmApi?.repaintPerso)?.(); // ☆ les modèles ne changent pas le diagramme : le panneau seul
@@ -2019,12 +2025,12 @@
                 const i = zi(zb), prev = previewOf(el), dz = zoomDrawn(prev, i), D = zb.dataset, Zs = zoomsOf(api.spec().o || {}), cur = Zs[i]; if (!cur) return;
                 if (D.dziEye !== undefined) { editZI(api, o => { const z = o.zooms[i]; if (z) { if (z.hide) delete z.hide; else z.hide = true; } }, ''); return refocus(i, '[data-dzi-eye]'); }
                 if (D.dziMv) { const [dx, dy] = {w: [-1, 0], e: [1, 0], n: [0, -1], s: [0, 1]}[D.dziMv] || [0, 0]; // le cadre : 2 % de la carte à chaque fois
-                    editZI(api, o => { const z = o.zooms[i]; if (!z) return; freezeZoom(z, dz, true); const a = fracOk(z.at) || [.02, .02]; z.at = fracOk([a[0] + dx * .02, a[1] + dy * .02]); }, ''); return refocus(i, `[data-dzi-mv="${D.dziMv}"]`); }
-                if (D.dziBs) { const f = D.dziBs === '+' ? 1.15 : 1 / 1.15; // le cadre grandit, l'échelle reste : on voit plus large
+                    editZI(api, o => { const z = o.zooms[i]; if (!z) return; freezeZoom(z, dz, true); const a = fracOk(z.at) || [.02, .02], st = ZSTEP[zStep].mv * (e.shiftKey ? .25 : 1); z.at = fracOk([a[0] + dx * st, a[1] + dy * st]); }, ''); return refocus(i, `[data-dzi-mv="${D.dziMv}"]`); }
+                if (D.dziBs) { const k = 1 + (ZSTEP[zStep].k - 1) * (e.shiftKey ? .4 : 1), f = D.dziBs === '+' ? k : 1 / k; // le cadre grandit, l'échelle reste : on voit plus large
                     editZI(api, o => { const z = o.zooms[i]; if (!z) return; freezeZoom(z, dz); if (!swOk(z.sw)) z.sw = swOk(dz ? dz.S / dz.w : ZOOM_SIZES[z.size] || .24); delete z.size;
                         const sw = swOk(z.sw * f); if (!sw || sw === z.sw) return; const g = sw / z.sw; z.sw = sw; const nb = zoomShift(z.b, 1 / g); if (nb) z.b = nb; }, ''); return refocus(i, `[data-dzi-bs="${D.dziBs}"]`); }
-                if (D.dziZm) { editZI(api, o => { const z = o.zooms[i]; if (!z) return; freezeZoom(z, dz); const nb = zoomShift(z.b, D.dziZm === 'in' ? 1.25 : 1 / 1.25); if (nb) z.b = nb; }, ''); return refocus(i, `[data-dzi-zm="${D.dziZm}"]`); }
-                if (D.dziPan) { const [dx, dy] = {w: [-.2, 0], e: [.2, 0], n: [0, .2], s: [0, -.2]}[D.dziPan] || [0, 0];
+                if (D.dziZm) { editZI(api, o => { const z = o.zooms[i]; if (!z) return; freezeZoom(z, dz); const k = 1 + (ZSTEP[zStep].k - 1) * (e.shiftKey ? .4 : 1), nb = zoomShift(z.b, D.dziZm === 'in' ? k : 1 / k); if (nb) z.b = nb; }, ''); return refocus(i, `[data-dzi-zm="${D.dziZm}"]`); }
+                if (D.dziPan) { const st = ZSTEP[zStep].pan * (e.shiftKey ? .25 : 1), [dx, dy] = {w: [-st, 0], e: [st, 0], n: [0, st], s: [0, -st]}[D.dziPan] || [0, 0];
                     editZI(api, o => { const z = o.zooms[i]; if (!z) return; freezeZoom(z, dz); const nb = zoomShift(z.b, 1, dx, dy); if (nb) z.b = nb; }, ''); return refocus(i, `[data-dzi-pan="${D.dziPan}"]`); }
                 if (D.dziRecrop !== undefined) { if (!prev) return; const on = !(prev._dgmZoomBox && prev._dgmZoomBox.i === i); prev._dgmZoomBox = on ? {i} : false; prev._dgmBox = false;
                     el.querySelectorAll('[data-dzi-trace],[data-dzi-recrop]').forEach(b => { b.setAttribute('aria-pressed', 'false'); b.classList.remove('is-active'); }); zb.setAttribute('aria-pressed', String(on)); zb.classList.toggle('is-active', on);

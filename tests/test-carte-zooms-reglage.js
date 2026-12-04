@@ -125,7 +125,7 @@ const browserPart = async () => {
             await until(p, () => document.querySelector('[data-zi="0"] [data-dzi-pv] g'), null, 'petit aperçu rempli');
             assert.equal(await p.$eval('[data-zi="0"] [data-dzi-z="size"]', e => e.value), 'custom', 'taille « Sur mesure »');
             const a = await drawn(p), b0 = await bOf(p); await p.click('[data-zi="0"] [data-dzi-zm="in"]');
-            await until(p, w => { const b = document.querySelector('.h-dg-dlg [data-dg-preview]')._dgmApi.spec().o.zooms[0].b; return Math.abs((b[2] - b[0]) - w / 1.25) < 1e-3; }, b0[2] - b0[0], 'zone 1,25 fois plus petite');
+            await until(p, w => { const b = document.querySelector('.h-dg-dlg [data-dg-preview]')._dgmApi.spec().o.zooms[0].b; return Math.abs((b[2] - b[0]) - w / 1.12) < 1e-3; }, b0[2] - b0[0], 'zone 1,12 fois plus petite (pas moyens)'); assert.equal(await p.inputValue('.h-dg-dlg [data-dzi-step]'), 'moyen', 'le pas des boutons : moyen par défaut');
             await p.waitForTimeout(200); const b = await drawn(p); assert.ok(Math.abs(b.S - a.S) < .6, 'le cadre ne change pas de largeur');
             assert.equal(await p.evaluate(() => document.activeElement?.dataset.dziZm), 'in', 'le bouton garde la main');
             await step(p);

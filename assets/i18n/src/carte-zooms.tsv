@@ -82,3 +82,7 @@ Trace la nouvelle zone de « {name} » sur la grande carte : appuie, glisse, lâ
 Modèle non enregistré (plus de place). ¦ Template not saved (no space left). ¦ Plantilla no guardada (sin espacio). ¦ Vorlage nicht gespeichert (kein Platz mehr). ¦ Modello non salvato (spazio esaurito). ¦ Modelo não guardado (sem espaço). ¦ Nie zapisano szablonu (brak miejsca). ¦ Sjabloon niet opgeslagen (geen ruimte meer).
 Modèle enregistré : {name} ¦ Template saved: {name} ¦ Plantilla guardada: {name} ¦ Vorlage gespeichert: {name} ¦ Modello salvato: {name} ¦ Modelo guardado: {name} ¦ Zapisano szablon: {name} ¦ Sjabloon opgeslagen: {name}
 Modèle supprimé : {name} ¦ Template deleted: {name} ¦ Plantilla eliminada: {name} ¦ Vorlage gelöscht: {name} ¦ Modello eliminato: {name} ¦ Modelo eliminado: {name} ¦ Usunięto szablon: {name} ¦ Sjabloon verwijderd: {name}
+# pas des boutons des zooms
+Petits pas ¦ Small steps ¦ Pasos pequeños ¦ Kleine Schritte ¦ Passi piccoli ¦ Passos pequenos ¦ Małe kroki ¦ Kleine stappen
+Pas moyens ¦ Medium steps ¦ Pasos medianos ¦ Mittlere Schritte ¦ Passi medi ¦ Passos médios ¦ Średnie kroki ¦ Middelgrote stappen
+Grands pas ¦ Large steps ¦ Pasos grandes ¦ Große Schritte ¦ Passi grandi ¦ Passos grandes ¦ Duże kroki ¦ Grote stappen
