@@ -79,6 +79,13 @@
             {key: 'validity_warn', def: 15, options: [[15, '15 jours'], [7, '7 jours'], [30, '30 jours']], custom: [1, 120], help: '📅 La cloche prévient avant qu’une copie d’acte soit trop ancienne (durée tapée par toi pour chaque pièce).'},
             {key: 'share_names', def: 'initials', options: [['initials', 'Initiales'], ['numbers', 'Numéros (Héritier 1, 2…)']], help: '🙈 Écran partagé : ce qui remplace les noms.'},
             {key: 'share_amounts', def: 'yes', options: [['yes', 'Montants masqués'], ['no', 'Montants visibles']], help: '🙈 Écran partagé : les montants.'}]},
+        // 🧰 la boîte à outils d'un dossier (heritage-successoral-plus3.js, lib/successoral_plus3.php)
+        {tool: '🗄 Conservation des pièces (RGPD)', items: [
+            {key: 'keep_years', def: 5, options: [[5, '5 ans'], [10, '10 ans'], [2, '2 ans']], custom: [1, 50], help: 'Combien de temps garder les données de travail d’un dossier après sa clôture (modifiable pour chaque dossier). L’app rappelle ; elle n’efface rien sans ton clic.'}]},
+        {tool: '💼 Rentabilité du dossier', items: [
+            {key: 'rent_rate', def: 60, options: [[60, '60 € / h'], [45, '45 € / h'], [90, '90 € / h']], custom: [1, 1000], help: 'Ce que coûte une heure de ton travail, pour comparer le temps passé aux honoraires attendus. Un repère, pas une facture.'}]},
+        {tool: '🧭 Tournée de visites', items: [
+            {key: 'tour_map', def: 'commune', options: [['commune', 'Plan simple à la commune (base de l’app)'], ['none', 'Pas de plan']], help: 'Le plan place chaque visite sur sa commune, d’après la base déjà dans l’app : aucune adresse n’est envoyée en ligne.'}]},
     ];
     const DEFAULTS = Object.fromEntries(SPEC.flatMap(g => g.items.map(i => [i.key, i.def])));
     const settings = s => ({...DEFAULTS, ...(s && typeof s === 'object' ? s : {})});

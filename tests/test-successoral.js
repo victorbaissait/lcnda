@@ -232,7 +232,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
             await t('usage : 10e carte « ⚖️ Généalogiste successoral », interrupteur dans 🧭 Usage de l’app ; l’onglet ⚖️ Successions apparaît et disparaît', async () => {
                 const { ctx, pg, errs } = await open(1440, 900, false, '#dashboard', false);
                 const u = await pg.evaluate(() => window.LCNDA_EXT.premierLancement.usages().map(x => x.k));
-                assert.equal(u.length, 10); assert.equal(u[9], 'successoral');
+                assert.equal(u.length, 11); assert.equal(u[9], 'successoral'); // 11e : 📊 Diagrammes et cartes
                 const ch = await pg.evaluate(() => window.LCNDA_EXT.premierLancement.usageChanges(['genealogie'], ['genealogie', 'successoral'], k => localStorage.getItem(k)));
                 assert.equal(ch['genealogie-menu-successoral'], '1'); assert.ok(!JSON.parse(ch['genealogie-menu-hidden']).includes('successoral'));
                 assert.doesNotMatch(String(ch['genealogie-custom-tabs'] || ''), /ct_usvivants|ct_uscourriers|list:living_contacts|list:courriers/, 'plus d’onglets raccourcis vers Listes');

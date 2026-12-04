@@ -654,6 +654,8 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `lcnda-succ-chrono` | local | app-chrono-recherche.js (+1) | non | le chronomètre des Successions en marche |
 | `lcnda-succ-chrono-act` | local | heritage-successoral-outils.js | non | le chronomètre des Successions en marche |
 | `lcnda-succ-pending` | session | heritage-successoral-dossiers.js | non | sessionStorage : passager (cet onglet) |
+| `lcnda-succ-p3-purge` | session | heritage-successoral-plus3.js | non | sessionStorage : passager (le jeton « ↶ Annuler la purge », 15 minutes) |
+| `lcnda-succ-p3-tool` | local | heritage-successoral-plus3.js | oui |  |
 | `lcnda-succ-share` | session | heritage-successoral-plus2.js | non | sessionStorage : passager (cet onglet) |
 | `lcnda-succ-share` | local | heritage-successoral-plus2.js | oui |  |
 | `lcnda-suffrage-who` | local | heritage-voters.js | oui |  |

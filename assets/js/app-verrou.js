@@ -240,7 +240,7 @@
         succ_move: 'Dossier déplacé vers une autre généalogie', succ_journal_csv: 'Journal du dossier (CSV)', succ_pdf: 'Tableau, arbre ou parts imprimés',
         // ⚖️ outils de plus (lib/successoral_plus2.php)
         succ_questionnaire: 'Questionnaire d’héritier fabriqué', succ_answers: 'Réponses d’un questionnaire écrites', succ_notary_copy: 'Copie du dossier pour le notaire', succ_invoice: 'Facture émise ou imprimée', succ_invoice_csv: 'Registre des factures (CSV)',
-        succ_decompte: 'Décompte des fonds imprimé', succ_research: 'Recherches faites (pour le notaire)', succ_map: 'Image de la carte des héritiers', succ_contract: 'Contrat imprimé', succ_merge: 'Dossiers fusionnés'};
+        succ_decompte: 'Décompte des fonds imprimé', succ_research: 'Recherches faites (pour le notaire)', succ_map: 'Image de la carte des héritiers', succ_tour: 'Tournée de visites imprimée', succ_contract: 'Contrat imprimé', succ_merge: 'Dossiers fusionnés'};
     const WHY = {open: 'pour ouvrir la généalogie', change: 'pour changer le mot de passe', remove: 'pour retirer le mot de passe', minutes: 'pour changer le délai', backup: 'pour une sauvegarde protégée'};
     const MONTHS = [[3, '3 mois'], [6, '6 mois'], [12, '12 mois'], [36, '3 ans'], [0, 'tout garder']];
     function whatText(r) {

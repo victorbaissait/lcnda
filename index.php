@@ -181,6 +181,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/cousinade.css?v=2">
     <link rel="stylesheet" href="assets/css/successoral.css?v=9">
     <link rel="stylesheet" href="assets/css/successoral-plus2.css?v=2">
+    <link rel="stylesheet" href="assets/css/successoral-plus3.css?v=2"><!-- 🧰 Successions : boîte à outils d’un dossier -->
     <link rel="stylesheet" href="assets/css/complements.css?v=3">
     <link rel="stylesheet" href="assets/css/verrou.css?v=2">
     <link rel="stylesheet" href="assets/css/reseau-local.css?v=4">
@@ -1297,7 +1298,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-fiche-lazy.js?v=11" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
 <script src="assets/js/app.js?v=677" defer></script>
 <script src="assets/js/app-media-limits.js?v=2" defer></script>
-<script src="assets/js/app-verrou.js?v=10" defer></script>
+<script src="assets/js/app-verrou.js?v=11" defer></script>
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
 <script src="assets/js/app-indicateurs.js?v=2" defer></script>
 <script src="assets/js/app-picker.js?v=35" defer></script>
@@ -1654,12 +1655,14 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-cousinade.js?v=6" defer></script>
 <script src="assets/js/heritage-successoral-core.js?v=7" defer></script>
 <script src="assets/js/heritage-successoral-outils-core.js?v=2" defer></script>
-<script src="assets/js/heritage-successoral-plus2-core.js?v=4" defer></script>
+<script src="assets/js/heritage-successoral-plus2-core.js?v=5" defer></script>
+<script src="assets/js/heritage-successoral-plus3-core.js?v=1" defer></script>
 <script src="assets/js/heritage-successoral.js?v=20" defer></script>
 <script src="assets/js/heritage-successoral-dossiers.js?v=15" defer></script>
 <script src="assets/js/heritage-successoral-outils.js?v=3" defer></script>
 <script src="assets/js/heritage-successoral-plus2.js?v=7" defer></script>
 <script src="assets/js/heritage-successoral-plus2b.js?v=6" defer></script>
+<script src="assets/js/heritage-successoral-plus3.js?v=1" defer></script><!-- 🧰 Successions : dix outils de plus (boîte à outils d’un dossier) -->
 <script src="assets/js/heritage-successoral-droit-core.js?v=2" defer></script>
 <script src="assets/js/heritage-successoral-droit.js?v=4" defer></script>
 <script src="assets/js/heritage-successoral-audit.js?v=1" defer></script>

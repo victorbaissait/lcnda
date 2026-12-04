@@ -45,6 +45,8 @@ const SUCC_P2_SPEC = [
     'linked_attach' => ['descendants', ['descendants', 'none']], 'group_scope' => ['missing', ['missing', 'missing_asked']],
     'delay_stat' => ['mean', ['mean', 'median']], 'delay_min' => [3, 'int:1:20'], 'validity_warn' => [15, 'int:1:120'],
     'share_names' => ['initials', ['initials', 'numbers']], 'share_amounts' => ['yes', ['yes', 'no']],
+    // 🧰 boîte à outils (successoral_plus3.php) : 🗄 conservation après la clôture, 💼 coût d'une heure, 🧭 plan de la tournée
+    'keep_years' => [5, 'int:1:50'], 'rent_rate' => [60, 'int:1:1000'], 'tour_map' => ['commune', ['commune', 'none']],
 ];
 const SUCC_P2_CABINET = ['name' => '', 'address' => '', 'siret' => '', 'vat' => '', 'mentions' => '', 'required' => ['name']];
 const SUCC_P2_CABINET_REQ = ['name', 'address', 'siret', 'vat', 'mentions'];
@@ -1416,7 +1418,7 @@ function succ_p2_post(PDO $pdo, string $op, array $d): ?array
     };
 }
 /** 📜 Qui a vu quoi : chaque export, copie ou impression de ces outils (une sorte et un code connus ; jamais un montant ni un mot de passe) */
-const SUCC_P2_PRINTS = ['decompte' => 'succ_decompte', 'research' => 'succ_research', 'map' => 'succ_map', 'invoice' => 'succ_invoice', 'contract' => 'succ_contract', 'questionnaire' => 'succ_questionnaire'];
+const SUCC_P2_PRINTS = ['tour' => 'succ_tour', 'decompte' => 'succ_decompte', 'research' => 'succ_research', 'map' => 'succ_map', 'invoice' => 'succ_invoice', 'contract' => 'succ_contract', 'questionnaire' => 'succ_questionnaire'];
 function succ_p2_access_note(PDO $pdo, array $d, mixed $out): void
 {
     $op = (string) ($d['op'] ?? ''); $cid = safe_int($d['case_id'] ?? 0);
