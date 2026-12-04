@@ -1254,6 +1254,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-succ-blocs', // ⚙︎ Successions : disposition des blocs de chaque onglet d’un dossier (ordre, largeur, montrés ; ui-page-blocs.js)
         'genealogie-page-blocs', // ⚙︎ Disposition des blocs de chaque page et sous-onglet qui n’a pas déjà son rangement (ui-page-blocs.js)
         'genealogie-recueil-onglets', // 🗂 un recueil : ordre des onglets, montrés, onglets à moi (heritage-recueil-onglets.js)
+        'genealogie-recueils-dossiers', // 📁 Recueils : l'arbre (par service et série | mes dossiers), le dossier choisi, les branches repliées (heritage-recueil-dossiers.js)
     ];
 }
 
@@ -10574,6 +10575,11 @@ function handle_write(PDO $pdo, string $action, array $data): never
             'save_atelier_project' => save_atelier_project($pdo,$data),
             'save_media_durations' => save_media_durations($pdo,$data),
             'save_recueil' => save_recueil($pdo,$data),
+            'save_recueil_folder' => save_recueil_folder($pdo,$data), // 📁 ranger les recueils (lib/recueil_dossiers.php)
+            'delete_recueil_folder' => delete_recueil_folder($pdo,$data),
+            'restore_recueil_folder' => restore_recueil_folder($pdo,$data),
+            'move_recueils' => move_recueils($pdo,$data),
+            'classify_recueils' => classify_recueils($pdo,$data),
             'delete_recueil' => delete_recueil($pdo,$data),
             'save_recueil_version' => save_recueil_version($pdo,$data),
             'delete_recueil_version' => delete_recueil_version($pdo,$data),

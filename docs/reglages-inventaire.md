@@ -370,6 +370,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `genealogie-recueil-onglets` | local | heritage-recueil-onglets.js | oui |  |
 | `genealogie-recueil-trous-ok` | local | heritage-recueil-etat.js | oui |  |
 | `genealogie-recueils-caches-consultation` | local | heritage-recueil-fiche.js | oui |  |
+| `genealogie-recueils-dossiers` | local | heritage-recueil-dossiers.js | oui |  |
 | `genealogie-recueils-fonds` | local | heritage-recueil-fonds.js | oui |  |
 | `genealogie-recueils-vue` | local | heritage-recueil-fonds.js | oui |  |
 | `genealogie-reglages-*` | local | heritage-vector.js | oui |  |

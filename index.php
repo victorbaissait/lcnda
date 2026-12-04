@@ -32,6 +32,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/lieux-doublons.css?v=2">
     <link rel="stylesheet" href="assets/css/heritage.css?v=296">
     <link rel="stylesheet" href="assets/css/recueil-etat.css?v=12">
+    <link rel="stylesheet" href="assets/css/recueil-dossiers.css?v=1">
     <link rel="stylesheet" href="assets/css/transcription-actes.css?v=16">
     <link rel="stylesheet" href="assets/css/heritage-diagram-genea.css?v=2">
     <link rel="stylesheet" href="assets/css/heritage-diagram-cartes.css?v=6">
@@ -1290,7 +1291,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=11" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=674" defer></script>
+<script src="assets/js/app.js?v=675" defer></script>
 <script src="assets/js/app-media-limits.js?v=2" defer></script>
 <script src="assets/js/app-verrou.js?v=10" defer></script>
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
@@ -1429,7 +1430,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-recueil-index.js?v=1" defer></script>
 <script src="assets/js/heritage-recueil-fiche.js?v=3" defer></script>
 <script src="assets/js/heritage-recueil-fonds.js?v=8" defer></script>
-<script src="assets/js/heritage-recueils.js?v=44" defer></script>
+<script src="assets/js/heritage-recueil-dossiers.js?v=1" defer></script><!-- 📁 ranger les recueils : dossiers, service et série -->
+<script src="assets/js/heritage-recueils.js?v=45" defer></script>
 <script src="assets/js/heritage-recueil-onglets.js?v=1" defer></script><!-- 🗂 un recueil : Organiser les onglets, onglets à moi -->
 <script src="assets/js/heritage-depouillements.js?v=33" defer></script>
 <script src="assets/js/heritage-decennales.js?v=4" defer></script>

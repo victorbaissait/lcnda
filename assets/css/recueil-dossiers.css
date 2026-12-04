@@ -1,0 +1,40 @@
+/* 📁 Ranger les recueils (heritage-recueil-dossiers.js) : l'arbre à gauche de la liste ; un tiroir en haut sur téléphone */
+.rcd-layout { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.rcd-main { min-width: 0; }
+.rcd-side { position: sticky; top: 8px; min-width: 0; }
+.rcd-drawer { border: var(--line); background: var(--white); box-shadow: var(--shadow-small); }
+.rcd-sum { display: none; cursor: pointer; padding: 8px 10px; font-size: 14px; list-style: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rcd-sum::-webkit-details-marker { display: none; }
+.rcd-panel { padding: 8px; display: grid; gap: 8px; }
+.rcd-mode { display: flex; margin: 0; }
+.rcd-mode button { flex: 1 1 0; min-width: 0; font-size: 12.5px; padding: 6px 4px; white-space: normal; line-height: 1.2; }
+.rcd-tree, .rcd-tree ul { list-style: none; margin: 0; padding: 0; }
+.rcd-tree ul { padding-left: 14px; border-left: 1px dashed var(--line-color); margin-left: 9px; }
+.rcd-node { display: flex; align-items: center; gap: 2px; min-width: 0; border: 2px solid transparent; padding: 1px 2px; }
+.rcd-node:hover { border-color: var(--line-color); }
+.rcd-node.is-active { border-color: var(--ink); background: var(--blue-soft); box-shadow: 2px 2px 0 rgba(5, 93, 255, .35); }
+.rcd-node.is-over { border-color: var(--blue); border-style: dashed; background: var(--blue-soft); }
+.rcd-side.is-dragging [data-rcd-drop] { outline: 1px dashed var(--line-color); outline-offset: -1px; }
+.rcd-twist { flex: 0 0 18px; width: 18px; height: 22px; border: 0; background: none; padding: 0; cursor: pointer; color: inherit; font-size: 12px; }
+.rcd-pick { flex: 1 1 auto; min-width: 0; text-align: left; border: 0; background: none; padding: 3px 2px; cursor: pointer; color: inherit; font: inherit; font-size: 13.5px; display: flex; gap: 4px; align-items: center; }
+.rcd-lab { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.rcd-node.is-active .rcd-lab { font-weight: 700; }
+.rcd-n { flex: 0 0 auto; font: 700 11px/1.4 system-ui, sans-serif; border: 1.5px solid var(--ink); padding: 0 5px; background: var(--white); min-width: 20px; text-align: center; }
+details.ui-more.rcd-more { position: relative; flex: 0 0 auto; display: inline-block; width: auto; border: 0 !important; padding: 0 !important; margin: 0 !important; background: none; box-shadow: none; } /* pas le bouton « Voir les suivants » (.ui-more, ui.css) */
+.rcd-more > summary { width: 26px; height: 24px; font-size: 14px; box-shadow: none; list-style: none; display: grid; place-items: center; }
+.rcd-more > summary::-webkit-details-marker { display: none; }
+.rcd-more .ui-ph-menu { right: 0; left: auto; z-index: 30; }
+[draggable="true"][data-rcd-folder] { cursor: grab; }
+.rcd-add { justify-self: start; }
+.rcd-tip { margin: 0; font-size: 12px; }
+.rcd-fields { margin: 0; }
+.rcd-serie { margin: 0; font-size: 13px; }
+.rcd-serie:empty { display: none; }
+.rcd-main [data-rcd-id][draggable="true"] { cursor: grab; }
+@media (max-width: 760px) {
+    .rcd-layout { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .rcd-side { position: static; }
+    .rcd-sum { display: block; }
+    .rcd-drawer[open] .rcd-sum { border-bottom: var(--line); }
+}
+@media print { .rcd-side { display: none !important; } .rcd-layout { display: block; } }

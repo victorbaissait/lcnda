@@ -80,7 +80,10 @@
         const sort = lbSaved?.sort || (UI?.sortOf ? UI.sortOf(KEY, 'az') : 'az'), view = UI?.viewOf ? UI.viewOf(KEY, 'cards') : 'cards';
         // Filtrer ▾ › Lieu 📍 (H10) : le lieu de conservation du recueil
         const fold = t => String(t ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), fPlace = lbSaved?.f?.place, placeTxt = fold(fPlace && typeof fPlace === 'object' ? fPlace.title : String(fPlace || '').replace(/^txt:/, ''));
-        const all = data.recueils || [], kept = placeTxt ? all.filter(r => fold(r.place_text).includes(placeTxt)) : all;
+        const all = data.recueils || [], found = placeTxt ? all.filter(r => fold(r.place_text).includes(placeTxt)) : all;
+        // 📁 l'arbre des dossiers (heritage-recueil-dossiers.js) : le dossier, le service ou la série choisis à gauche
+        const RD = ext.recueilDossiers && !(ext.recueilFonds && all.length && ext.recueilFonds.mode() === 'fonds') ? ext.recueilDossiers : null;
+        const kept = RD ? RD.filter(found, data) : found;
         const rows = UI?.sortItems ? UI.sortItems(kept, sort, {name: r => r.title, date: r => r.updated_at}) : kept;
         const pctOf = r => r.pages ? Math.round(r.transcribed / r.pages * 100) : 0;
         const ws = A().$('#workspace');
@@ -88,18 +91,18 @@
             <header class="page-header"><div><span class="eyebrow">LISTES · MÉDIAS</span><h2>📚 Recueils</h2>
                 <p>Un recueil rassemble des pages photographiées dans l’ordre : un registre, une liste de prisonniers, un cahier, un album. Tu peux y transcrire chaque page, garder plusieurs campagnes de photos (celles d’il y a dix ans et les nouvelles) et choisir, page par page, la meilleure image.</p></div>
                 <div class="page-actions">${ext.recueilFonds && all.length ? `<span class="segmented rf-mode" role="radiogroup" aria-label="${esc(i18n('Façon de montrer les recueils'))}">${[['list', '📚 ' + i18n('Recueils')], ['fonds', '🏛 ' + i18n('Par fonds')]].map(([k, l]) => `<button type="button" role="radio" aria-checked="${ext.recueilFonds.mode() === k}" class="${ext.recueilFonds.mode() === k ? 'is-active' : ''}" data-rc-mode="${k}">${esc(l)}</button>`).join('')}</span>` : ''}${ext.recueilSens ? `<button type="button" class="icon-button" data-rc-settings title="${esc(i18n('Réglages des recueils'))}" aria-label="${esc(i18n('Réglages des recueils'))}">⚙️</button>` : ''}<button type="button" class="button secondary" data-h-open-list="media">🖼️ Tous les médias</button><button type="button" class="button" data-rc-new>＋ Nouveau recueil</button>${ext.recueilIiif && !document.body.classList.contains('is-kiosk') ? `<button type="button" class="button secondary" data-rc-iiif title="${esc(i18n('Un registre publié en ligne (IIIF) : ses vues téléchargées dans un nouveau recueil'))}">🌐 ${esc(i18n('Depuis un registre en ligne…'))}</button>` : ''}</div></header>
-            ${all.length || s.q ? '<div data-rc-bar></div>' : ''}${rows.length && view === 'list' && UI?.rowsHtml ? UI.rowsHtml(rows.map(r => ({thumb: r.cover ? `<img src="${esc(thumbUrl(r.cover))}" alt="" loading="lazy">` : `<span class="ui-card-ico">${esc(r.icon || '📚')}</span>`, name: r.title, open: `data-open-recueil="${r.id}"`, lines: [[r.reference, r.place_text, r.date_text].filter(Boolean).join(' · '), `${plural(r.pages, 'page', 'pages')} · ${pctOf(r)} % transcrit`], when: r.updated_at, whenLabel: 'Modifié'}))) : rows.length ? UI.cardsHtml(rows.map(r => { const pct = r.pages ? Math.round(r.transcribed / r.pages * 100) : 0; // K9 : la vignette unique
-                return {thumb: r.cover ? `<img src="${esc(thumbUrl(r.cover))}" alt="" loading="lazy">` : `<span class="ui-card-ico">${esc(r.icon || '📚')}</span>`, name: `${r.icon || '📚'} ${r.title}`, open: `data-open-recueil="${r.id}"`,
+            ${all.length || s.q ? '<div data-rc-bar></div>' : ''}<div class="rcd-main" data-rcd-main>${rows.length && view === 'list' && UI?.rowsHtml ? UI.rowsHtml(rows.map(r => ({thumb: r.cover ? `<img src="${esc(thumbUrl(r.cover))}" alt="" loading="lazy">` : `<span class="ui-card-ico">${esc(r.icon || '📚')}</span>`, name: r.title, open: `data-open-recueil="${r.id}"`, attrs: RD?.itemAttrs(r) || '', actions: RD?.rowAction(r) || '', lines: [[r.reference, r.place_text, r.date_text].filter(Boolean).join(' · '), `${plural(r.pages, 'page', 'pages')} · ${pctOf(r)} % transcrit`], when: r.updated_at, whenLabel: 'Modifié'}))) : rows.length ? UI.cardsHtml(rows.map(r => { const pct = r.pages ? Math.round(r.transcribed / r.pages * 100) : 0; // K9 : la vignette unique
+                return {thumb: r.cover ? `<img src="${esc(thumbUrl(r.cover))}" alt="" loading="lazy">` : `<span class="ui-card-ico">${esc(r.icon || '📚')}</span>`, name: `${r.icon || '📚'} ${r.title}`, open: `data-open-recueil="${r.id}"`, attrs: RD?.itemAttrs(r) || '', menu: RD ? [RD.menuItem(r)] : [],
                     lines: [[r.reference, r.place_text, r.date_text].filter(Boolean).join(' · ') || 'Sans cote', `${plural(r.pages, 'page', 'pages')} · ${plural(r.versions, 'version', 'versions')}${r.links ? ` · 🔗 ${r.links}` : ''}`],
                     badges: [{text: `${pct} % transcrit`, kind: pct >= 100 ? 'green' : pct ? 'blue' : 'grey'}, r.loose ? {text: plural(r.loose, 'photo à ranger', 'photos à ranger'), kind: 'yellow'} : null].filter(Boolean), when: r.updated_at, whenLabel: 'Modifié'}; }))
-            : (s.q || all.length ? A().emptyState({icon: '🔍', text: 'Aucun recueil ne correspond.', hint: 'Change les mots cherchés ou retire un filtre.'}) : A().emptyState({icon: '📚', text: 'Aucun recueil pour l’instant', hint: 'Crée le recueil (registre, liste, cahier…), puis ajoute tes photos : chaque photo devient une page.', action: {label: '＋ Nouveau recueil', attrs: 'data-rc-new'}}))}
+            : RD?.active() && found.length ? RD.emptyHtml() : (s.q || all.length ? A().emptyState({icon: '🔍', text: 'Aucun recueil ne correspond.', hint: 'Change les mots cherchés ou retire un filtre.'}) : A().emptyState({icon: '📚', text: 'Aucun recueil pour l’instant', hint: 'Crée le recueil (registre, liste, cahier…), puis ajoute tes photos : chaque photo devient une page.', action: {label: '＋ Nouveau recueil', attrs: 'data-rc-new'}}))}</div>
         </section>`;
         const sec = ws.querySelector('.h-rc');
         // 🏛 « Par fonds » (heritage-recueil-fonds.js) : la vue des fonds à la place des vignettes ; la recherche de la barre s'applique
         sec.querySelector('[data-rc-settings]')?.addEventListener('click', () => ext.recueilSens.settings(() => ext.lists.recueils(++S().workspaceToken))); // ⚙️ profil, options
         sec.querySelectorAll('[data-rc-mode]').forEach(b => b.addEventListener('click', () => { ext.recueilFonds.setMode(b.dataset.rcMode); ext.lists.recueils(++S().workspaceToken); }));
         if (ext.recueilFonds && all.length && ext.recueilFonds.mode() === 'fonds') {
-            sec.querySelectorAll(':scope > .ui-rows, :scope > .ui-cards, :scope > .empty-box, :scope > .ui-empty').forEach(x => x.remove());
+            sec.querySelectorAll(':scope > .ui-rows, :scope > .ui-cards, :scope > .empty-box, :scope > .ui-empty, :scope > [data-rcd-main]').forEach(x => x.remove());
             const host = document.createElement('div'); host.className = 'rf-host'; sec.appendChild(host); ext.recueilFonds.paint(host, {q: s.q || ''});
         }
         const slot = sec.querySelector('[data-rc-bar]');
@@ -108,6 +111,7 @@
             sort: {options: [['recent', 'Les plus récents'], ['old', 'Les plus anciens'], ['az', 'A → Z'], ['za', 'Z → A']], value: sort},
             onChange: b => { s.q = b.q.trim(); UI.setSort(KEY, b.sort); ext.lists.recueils(++S().workspaceToken); }}); bar.setCount(rows.length === all.length ? A().plural(rows.length, 'recueil') : `${A().plural(rows.length, 'recueil')} sur ${all.length}`); slot.replaceWith(bar); }
         sec.querySelectorAll('[data-rc-new]').forEach(b => b.addEventListener('click', () => recueilDialog(null)));
+        if (RD && all.length) RD.mount(sec, {rows: found, onChange: () => ext.lists.recueils(++S().workspaceToken)});
         sec.querySelector('[data-rc-iiif]')?.addEventListener('click', () => ext.recueilIiif.open({onDone: id => ext.openRecueil(id || 0)}));
     };
 
@@ -121,11 +125,13 @@
                 ${r ? '' : `<label>Nom de la première série de photos<input name="first_version" value="Photos ${new Date().getFullYear()}" placeholder="Photos 2015"></label>`}
                 <label class="span-2">Description<textarea name="description" rows="4" placeholder="Ce que contient le recueil, ce qui manque, où le consulter…">${esc(r?.description || '')}</textarea></label>
                 ${ext.recueilEtat ? `<div class="span-2">${ext.recueilEtat.fields(r)}</div>` : ''}
+                ${ext.recueilDossiers ? `<div class="span-2">${ext.recueilDossiers.fields(r)}</div>` : ''}
                 ${ext.recueilFiche ? `<div class="span-2">${ext.recueilFiche.fields(r)}</div>` : ''}</div>`,
-            onOpen: dl => { dl.querySelector('[data-rc-emoji]').addEventListener('click', () => ext.pickEmoji?.(dl.querySelector('[name=icon]'))); ext.recueilFiche?.bind(dl, r); },
+            onOpen: dl => { dl.querySelector('[data-rc-emoji]').addEventListener('click', () => ext.pickEmoji?.(dl.querySelector('[name=icon]'))); ext.recueilFiche?.bind(dl, r); ext.recueilDossiers?.bind(dl, r); },
             onSubmit: async form => {
                 const f = Object.fromEntries(new FormData(form));
                 const res = await post('save_recueil', {...f, id: r?.id || 0});
+                await ext.recueilDossiers?.afterSave(f, r, r?.id || res.result?.id || res.id); // 📁 le dossier choisi
                 if (!r) Object.assign(st(), {id: res.result?.id || res.id, tab: 'pages', page: 0});
                 toast(r ? 'Recueil enregistré.' : 'Recueil créé : ajoute maintenant tes photos.');
                 ext.lists.recueils(++S().workspaceToken).then(() => { if (!r) addPhotosDialog(); });

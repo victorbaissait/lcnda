@@ -35,6 +35,7 @@ function recueil_touch(PDO $pdo, int $id): void
 /** Tous les recueils, avec leurs chiffres et la vignette de la première page. */
 function recueils_list(PDO $pdo, string $q = ''): array
 {
+    if (function_exists('recueil_dossiers_ensure')) { recueil_dossiers_ensure($pdo); } // 📁 recueils.folder_id, recueil_folders
     $rows = $pdo->query('SELECT * FROM recueils ORDER BY title COLLATE NOCASE, id')->fetchAll();
     $count = static fn(string $sql) => array_column($pdo->query($sql)->fetchAll(PDO::FETCH_NUM), 1, 0);
     $pages = $count('SELECT recueil_id, COUNT(*) FROM recueil_pages GROUP BY recueil_id');
@@ -53,9 +54,12 @@ function recueils_list(PDO $pdo, string $q = ''): array
         $out[] = ['id' => $id, 'title' => $r['title'], 'icon' => $r['icon'], 'reference' => $r['reference'], 'place_text' => $r['place_text'], 'date_text' => $r['date_text'],
             'description' => $r['description'], 'updated_at' => $r['updated_at'], 'cover' => $cover,
             'pages' => (int) ($pages[$id] ?? 0), 'transcribed' => (int) ($done[$id] ?? 0), 'versions' => (int) ($versions[$id] ?? 0),
-            'images' => (int) ($images[$id] ?? 0), 'loose' => (int) ($loose[$id] ?? 0), 'links' => (int) ($links[$id] ?? 0)];
+            'images' => (int) ($images[$id] ?? 0), 'loose' => (int) ($loose[$id] ?? 0), 'links' => (int) ($links[$id] ?? 0),
+            // 📁 ranger (lib/recueil_dossiers.php) : son dossier, son service d'archives, sa série
+            'folder_id' => (int) ($r['folder_id'] ?? 0), 'archive_service_id' => (int) ($r['archive_service_id'] ?? 0), 'series' => (string) ($r['series'] ?? '')];
     }
-    return ['recueils' => $out];
+    $more = function_exists('recueil_folders_list') ? ['folders' => recueil_folders_list($pdo), 'services' => array_values(recueil_dossiers_services($pdo))] : [];
+    return ['recueils' => $out] + $more;
 }
 
 /** Vignette : l'image retenue de la première page, sinon la première photo du recueil. */
