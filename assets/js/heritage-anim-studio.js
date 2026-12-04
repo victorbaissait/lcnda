@@ -1112,13 +1112,11 @@
                 case 'layeradd': addLayerMenu(b); return true;
                 case 'vidpick': { const L = layer(), m = await pickVideo(); if (L && m) { L.media = m; L.vdur = await vidDur(m); changed({pane: true}); } return true; }
                 case 'vidfreeze': case 'vidslow': { const L = layer(); if (!L) return true; const key = 'L:' + L.id, dd = durS(), p0 = pNow(), RNv = q => Math.round(RN().videoTime(FX().applyKf(s, q, dd), L, q, dd) * 100) / 100, L0 = keysOf(s, key, 'vt');
-                    const t1 = clamp(p0 + (d === 'vidfreeze' ? 1 : 2) / dd, 0, 1), cur = RNv(p0), sp = clamp(Number(L.speed) || 1, .1, 10);
-                    if (!L0.length) { setKey(s, key, 'vt', 0, RNv(0), 'linear'); setKey(s, key, 'vt', 1, RNv(1), 'linear'); }
-                    const after = RNv(t1);
-                    if (d === 'vidfreeze') { setKey(s, key, 'vt', p0, cur, 'linear'); setKey(s, key, 'vt', t1, cur, 'linear'); }
-                    else { setKey(s, key, 'vt', p0, cur, 'linear'); setKey(s, key, 'vt', t1, Math.round((cur + (t1 - p0) * dd * sp * .5) * 100) / 100, 'linear'); }
-                    // la suite reprend à la vitesse d'avant, décalée
-                    const shift = (d === 'vidfreeze' ? cur : Math.round((cur + (t1 - p0) * dd * sp * .5) * 100) / 100) - after; keysOf(s, key, 'vt').forEach(k => { if (k.t > t1 + 1e-6) k.v = Math.max(0, Math.round((Number(k.v) + shift) * 100) / 100); });
+                    const t1 = Math.round(clamp(p0 + (d === 'vidfreeze' ? 1 : 2) / dd, 0, 1) * 1000) / 1000, cur = RNv(p0), sp = clamp(Number(L.speed) || 1, .1, 10), r0 = RNv(0), r1 = RNv(1), after = RNv(t1);
+                    if (!L0.length) { setKey(s, key, 'vt', 0, r0, 'linear'); setKey(s, key, 'vt', 1, r1, 'linear'); }
+                    const v1 = d === 'vidfreeze' ? cur : Math.round((cur + (t1 - p0) * dd * sp * .5) * 100) / 100; // ❄ la même image ; 🐢 la moitié de la vitesse
+                    const shift = v1 - after; keysOf(s, key, 'vt').forEach(k => { if (k.t > t1 + 1e-6) k.v = Math.max(0, Math.round((Number(k.v) + shift) * 100) / 100); }); // la suite reprend à la vitesse d'avant, décalée
+                    setKey(s, key, 'vt', p0, cur, 'linear'); setKey(s, key, 'vt', t1, v1, 'linear');
                     changed({pane: true}); return true; }
                 case 'mkadd': { D().markers = markers(); const m = {id: uid(), t: Math.round(t * 1000) / 1000, name: T('Repère {n}', {n: String(markers().length + 1)}), color: MK_COLORS[markers().length % MK_COLORS.length][0]}; D().markers.push(m); D().markers.sort((a, b) => a.t - b.t); changed({redraw: false}); return true; }
                 case 'beats': findBeats(); return true;
