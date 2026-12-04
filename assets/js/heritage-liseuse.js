@@ -94,7 +94,7 @@
         const startAt = start != null ? pages.findIndex(d => Number(d.id) === Number(start)) : -1;
         idx = startAt >= 0 ? startAt : Math.min(N - 1, Math.max(0, Number(P.last[String(rid)]) || 0));
         const root = document.createElement('div');
-        root.className = 'lis'; root.tabIndex = -1; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', T('📖 Liseuse : {t}', {t: title || T('Recueil')}));
+        root.className = 'lis'; root.tabIndex = -1; root.dataset.uiOff = '1'; // les commandes de la liseuse gardent leur forme (pas de case de nombre ajoutée à côté des réglettes) root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', T('📖 Liseuse : {t}', {t: title || T('Recueil')}));
         root.dataset.liseuse = String(rid);
         const btn = (k, label, txt, extra = '') => `<button type="button" class="lis-b" data-lis="${k}" title="${esc(label)}" aria-label="${esc(label)}" ${extra}>${txt}</button>`;
         root.innerHTML = `<header class="lis-bar" data-lis-bar>
@@ -333,8 +333,9 @@
         function close() {
             if (closed) return; closed = true; clearTimeout(idleT);
             document.removeEventListener('keydown', onKey, true); document.removeEventListener('fullscreenchange', onFs); window.removeEventListener('resize', onResize);
-            if (document.fullscreenElement === root) document.exitFullscreen?.().catch(() => {});
-            root.remove(); document.documentElement.classList.remove('lis-open'); if (cur === api) cur = null;
+            root.hidden = true; const gone = () => root.remove();
+            if (document.fullscreenElement === root && document.exitFullscreen) document.exitFullscreen().then(gone, gone); else gone(); // le plein écran quitté d'abord, puis la liseuse retirée
+            document.documentElement.classList.remove('lis-open'); if (cur === api) cur = null;
             try { back?.focus?.({preventScroll: true}); } catch (_) {}
         }
         const api = {close, go, next, prev, get index() { return idx; }, get shown() { return shown(); }, root, layout, zoomAt, get zoom() { return z.k; }};
