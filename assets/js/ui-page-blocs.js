@@ -410,6 +410,7 @@
     function autoPageId(page, root = null) {
         const st = A().state || {};
         let id = ext.cadresPages?.pageId?.() || st.module || '';
+        if (page.matches?.('[data-dr]') || page.querySelector(':scope > [data-dr]')) id = 'donnees'; // (📊 le récap des données : le même écran, la même disposition, qu'on l'ouvre par Listes ou par l'onglet)
         if (st.module === 'maintenance' && typeof st.maintenanceTab === 'string') id += '.' + st.maintenanceTab;
         if (st.module === 'enquetes' && typeof st.enquetesTab === 'string' && !Number(st.currentInvestigationId) && !id.endsWith('.' + st.enquetesTab)) id += '.' + st.enquetesTab;
         const inBlock = t => { if (!root || !root.contains(t)) return false; let x = t; while (x.parentElement && x.parentElement !== root) x = x.parentElement; return x !== t && isAutoBlock(x); }; // les onglets d'un bloc ne sont pas ceux de la page
