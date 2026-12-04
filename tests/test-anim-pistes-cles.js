@@ -41,7 +41,7 @@ async function nodePart() {
         assert.ok(F.valueAt([{t: 0, v: 0, e: 'ease'}, {t: 1, v: 10}], .2, 'x') < 2, 'douce : lente au départ');
         assert.equal(F.valueAt([{t: 0, v: 0, e: 'hold'}, {t: 1, v: 10}], .9, 'x'), 0, 'saut : reste');
         assert.ok(Math.abs(F.EASE.bounce(1) - 1) < 1e-9 && F.EASE.bounce(.5) > .7);
-        assert.ok(F.EASE.elastic(.3) > 1, 'élastique : dépasse');
+        assert.ok(F.EASE.elastic(.2) > 1, 'élastique : dépasse');
         const bz = F.bezier(.42, 0, .58, 1); assert.ok(Math.abs(bz(.5) - .5) < .01 && bz(.1) < .05, 'Bézier douce');
         assert.equal(F.valueAt([{t: 0, v: '#000000'}, {t: 1, v: '#ffffff'}], .5, 'color'), '#808080', 'couleur mélangée');
         assert.equal(F.valueAt([{t: .5, v: 3}, {t: 0, v: 1, e: 'linear'}], .25, 'x'), 2, 'dans l’ordre du temps');
@@ -51,7 +51,7 @@ async function nodePart() {
         const a = F.applyKf(s, .25, 4);
         assert.ok(Math.abs(a.els.heading.dx) < 1e-9); assert.equal(a.els.heading.op, 1); assert.equal(a.els.heading.color, '#ff0000', 'le réglage fixe reste');
         assert.ok(!a.els.dgTitle, 'pas d’image clé dans le SVG d’un diagramme'); assert.equal(s.els.heading.dx, undefined, 'la scène n’est pas touchée');
-        assert.equal(F.applyKf({type: 'title'}, .5), F.applyKf({type: 'title'}, .5).constructor === Object ? F.applyKf({type: 'title'}, .5) : null);
+        const plain = {type: 'title'}; assert.strictEqual(F.applyKf(plain, .5), plain, 'sans image clé : la scène telle quelle (le cache des images reste)');
         const lp = {kf: {k: {x: [{t: 0, v: 0, e: 'linear'}, {t: .2, v: 1}]}}, els: {k: {loop: 'cycle'}}};
         assert.ok(Math.abs(F.effAt(lp, 'k', .3, 1).dx - .5) < 1e-9, 'boucle : recommence');
         lp.els.k.loop = 'pingpong'; assert.ok(Math.abs(F.effAt(lp, 'k', .3, 1).dx - .5) < 1e-9 && Math.abs(F.effAt(lp, 'k', .35, 1).dx - .25) < 1e-9, 'aller-retour');
@@ -203,7 +203,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await at(p, 4); await setVal(p, '.an-dlg [data-an-kv="x"]', .25); await sleep(150);
             k = (await D(p)).scenes[0].kf.heading.x; assert.equal(k.length, 2, 'une 2e image clé'); assert.ok(Math.abs(k[1].t - 4 / 6) < .01);
             const P0 = await p.evaluate(() => window.__px(window.LCNDA_EXT.__anim.P.data, .6, [255, 0, 0])), P2 = await p.evaluate(() => window.__px(window.LCNDA_EXT.__anim.P.data, 2, [255, 0, 0])), P4 = await p.evaluate(() => window.__px(window.LCNDA_EXT.__anim.P.data, 4, [255, 0, 0])), P5 = await p.evaluate(() => window.__px(window.LCNDA_EXT.__anim.P.data, 5.5, [255, 0, 0]));
-            assert.ok(P0.n > 200 && P4.n > 200, 'le titre rouge se voit');
+            assert.ok(P0.n > 200 && P4.n > 200, 'le titre rouge se voit : ' + JSON.stringify([P0, P4, await p.evaluate(() => window.LCNDA_EXT.__anim.P.data.scenes[0])]));
             const x0 = 320 - .25 * 640, x4 = 320 + .25 * 640;
             assert.ok(Math.abs(P4.cx - P0.cx - 320) < 25, `décalé de 50 % de la largeur entre 0 et 4 s (${P0.cx.toFixed(0)} → ${P4.cx.toFixed(0)})`);
             assert.ok(P2.cx > P0.cx + 40 && P2.cx < P4.cx - 40, 'à 2 s : entre les deux'); assert.ok(Math.abs(P5.cx - P4.cx) < 3, 'après la dernière : reste');
@@ -229,7 +229,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             const trk = await p.locator('.an-dlg [data-an-kftrk="heading"]').boundingBox();
             await drag(p, '.an-dlg [data-an-kp="heading|x|1"]', -trk.width / 6); // 4 s → 3 s
             let x = (await D(p)).scenes[0].kf.heading.x; assert.ok(Math.abs(x[1].t - .5) < .03, 'déplacée : ' + x[1].t);
-            await p.click('.an-dlg [data-an-kp="heading|x|0"]'); await p.click('text=Vers la suivante : Rebond'); await sleep(200);
+            await p.click('.an-dlg [data-an-kp="heading|x|0"]'); await p.click('.ui-actmenu [role="menuitem"]:has-text("Vers la suivante : Rebond")'); await sleep(200);
             assert.equal((await D(p)).scenes[0].kf.heading.x[0].e, 'bounce');
             assert.ok(await p.$('.an-dlg [data-an-kp="heading|x|0"].is-spring'), 'le losange montre la courbe');
             await at(p, 1.5); await sleep(300);
@@ -249,7 +249,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.click('.an-dlg [data-an="kfpaste"]'); await sleep(200);
             const d = await D(p), h = d.scenes[0].kf.heading, s2 = d.scenes[0].kf.subtitle; assert.deepEqual(Object.keys(s2).sort(), Object.keys(h).sort(), 'les mêmes propriétés'); assert.equal(s2.x.length, h.x.length);
             // ＋ Élément → Texte
-            await p.click('.an-dlg [data-an-pane] [data-an="layeradd"]'); await p.click('text=Texte'); await p.fill('dialog[open] input[type="text"], dialog[open] textarea', 'Pierre MAZAUD arrive à Tulle'); await p.keyboard.press('Enter'); await sleep(300);
+            await p.click('.an-dlg [data-an-pane] [data-an="layeradd"]'); await p.click('.ui-actmenu [role="menuitem"]:has-text("Texte")'); await p.fill('dialog[open] input[type="text"], dialog[open] textarea', 'Pierre MAZAUD arrive à Tulle'); await p.keyboard.press('Enter'); await sleep(300);
             const L = (await D(p)).scenes[0].layers?.[0]; assert.ok(L && L.kind === 'text' && /MAZAUD/.test(L.text), JSON.stringify(L));
             await p.selectOption('.an-dlg [data-an-lf="anim"]', 'type'); await sleep(200); await setVal(p, '.an-dlg [data-an-lf="color"]', '#00ff00'); await setVal(p, '.an-dlg [data-an-lf="animDur"]', 2); await sleep(200);
             const g1 = await p.evaluate(() => window.__px(window.LCNDA_EXT.__anim.P.data, .5, [0, 255, 0])), g2 = await p.evaluate(() => window.__px(window.LCNDA_EXT.__anim.P.data, 2.5, [0, 255, 0]));

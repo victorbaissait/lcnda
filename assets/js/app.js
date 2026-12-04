@@ -714,7 +714,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
      * choisit, quand l'ordinateur n'a pas Internet, et à la place de toute tuile qui ne se charge pas.
      */
     const offlineTileFallback=new Map();
-    function offlineTileUrl(z,x,y){const n=2**z;return `api.php?action=offline_tile&z=${z}&x=${((x%n)+n)%n}&y=${y}`;}
+    function offlineTileUrl(z,x,y){const n=2**z;let w='';try{w=z>=9?(window.LCNDA_EXT?.communesMonde?.tileSig?.()||''):'';}catch(_){}return `api.php?action=offline_tile&z=${z}&x=${((x%n)+n)%n}&y=${y}${w?`&w=${encodeURIComponent(w)}`:''}`;} // 🏘 &w= : les communes des autres pays installées (heritage-communes-monde.js), pour que le navigateur ne garde pas l'ancienne tuile
     function mapTileUrl(bg,z,x,y){
         if(bg==='offline'||(typeof navigator!=='undefined'&&navigator.onLine===false))return offlineTileUrl(z,x,y);
         const url=mapTileUrlOnline(bg,z,x,y);

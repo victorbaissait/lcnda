@@ -302,6 +302,7 @@ const browserPart = async () => {
                 if (out.length) { const nv = sm.closest('nav'), nb = nv.getBoundingClientRect(), cs = getComputedStyle(nv); out.push(`(nav ${Math.round(nb.x)}+${Math.round(nb.width)} scroll ${nv.scrollWidth} flex ${cs.flex} ov ${cs.overflow} minw ${cs.minWidth} maxw ${cs.maxWidth} w ${cs.width}; summary ${Math.round(r.x)}+${Math.round(r.width)})`); }
                 return out.join(' ; '); });
             assert.equal(cover, '', 'menu Affichage recouvert par : ' + cover);
+            const xb = await p.evaluate(() => { const b = document.querySelector('.vx-dlg [data-vx-close]').getBoundingClientRect(); return [b.right, innerWidth, b.width]; }); assert.ok(xb[2] > 0 && xb[0] <= xb[1] + 1, `× du Dessin visible : ${xb}`);
             await shot(p, '05-vectoriel-carte');
             // double-clic sur la carte : l'outil se rouvre ; on change le titre ; en fermant, le dessin est refait à la même place
             const box0 = await p.evaluate(id => { const VI = window.LCNDA_EXT.vectorInternals; return VI.rbox(window.LCNDA_EXT.vectorCurrent.doc.objs.find(o => o.id === id)); }, v.gid);

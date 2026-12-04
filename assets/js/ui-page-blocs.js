@@ -260,6 +260,9 @@
         if (root.__pbArr) { root.querySelector('.pb-grip')?.focus({preventScroll: true}); root.querySelector('.pb-note')?.scrollIntoView?.({block: 'nearest'}); }
     }
 
+    /** sur un écran étroit (page-blocs.css, max-width 760px) chaque bloc prend toute la ligne : la largeur choisie revient sur un grand écran */
+    const NARROW = 'Sur un écran étroit (téléphone), chaque bloc prend toute la largeur.';
+    const narrow = () => { try { return matchMedia('(max-width: 760px)').matches; } catch (_) { return false; } };
     /** le ⋯ d'un bloc */
     function blockMenu(btn) {
         const el = btn.closest('.pb-b'), root = rootOf(el); if (!el || !root || ro()) return;
@@ -267,7 +270,7 @@
         const items = [
             {icon: '↑', label: T('Monter'), disabled: i <= 0, run: () => move(root, k, -1)},
             {icon: '↓', label: T('Descendre'), disabled: i >= s.order.length - 1, run: () => move(root, k, 1)},
-            {icon: '↔', label: T('Largeur : {w} ▸', {w: wName(w)}), run: () => UI().menuAt(btn, WIDTHS.map(([v, sg]) => ({icon: v === w ? '✓' : sg, label: wName(v), run: () => { const b = setWidth(root, k, v); undoMsg(T('Largeur de « {name} » : {w}', {name: lab, w: wName(v)}), root, b); }})), {title: T('Largeur')})},
+            {icon: '↔', label: T('Largeur : {w} ▸', {w: wName(w)}), ...(narrow() ? {help: T(NARROW)} : {}), run: () => UI().menuAt(btn, WIDTHS.map(([v, sg]) => ({icon: v === w ? '✓' : sg, label: wName(v), run: () => { const b = setWidth(root, k, v); undoMsg(T('Largeur de « {name} » : {w}', {name: lab, w: wName(v)}), root, b); }})), {title: T('Largeur')})},
             {icon: '🙈', label: T('Masquer le bloc'), help: T('il reste dans « Disposition des blocs… » pour revenir'), run: () => { const b = setShown(root, k, false); undoMsg(T('« {name} » masqué', {name: lab}), root, b); }},
             '-',
             ...(CP?.editItem ? [{icon: '🖼', label: T('Cadre…'), help: T('Le trait, la couleur, les coins et l’ombre de ce bloc'), run: () => CP.editItem(el, btn.isConnected ? btn : el)},
@@ -293,7 +296,7 @@
                 <span class="pb-widths" role="group" aria-label="${esc(T('Largeur de « {name} »', {name: lab}))}">${WIDTHS.map(([v, sg]) => `<button type="button" data-pb-w="${v}" data-pb-wk="${esc(k)}" aria-pressed="${v === w}" title="${esc(wName(v))}">${esc(sg)}</button>`).join('')}</span>
                 <label class="ui-toggle dgs-show"><input type="checkbox" data-pb-show="${esc(k)}"${off ? '' : ' checked'} aria-label="${esc(T('Montrer le bloc « {name} »', {name: lab}))}"><i></i>${esc(T('Montrer'))}</label>
                 ${ext.cadresPages?.editItem ? `<button type="button" class="icon-button small" data-pb-cadre="${esc(k)}" title="${esc(T('🖼 Cadre…'))}" aria-label="${esc(T('Cadre de « {name} »', {name: lab}))}">🖼</button>` : ''}</span></li>`; }).join('');
-            return `<p class="ui-hint">${cfg.scope ? `<b>${esc(T(cfg.scope))}</b> ` : ''}${esc(T('Glisse une ligne (⠿) ou utilise ↑ ↓ pour ranger les blocs ; la largeur (¼, ⅓, ½, ⅔, ¾ ou 1 = pleine) en met plusieurs sur une ligne ; « Montrer » décoché : le bloc disparaît (il reste ici pour revenir) ; 🖼 : son cadre.'))}</p>
+            return `<p class="ui-hint">${cfg.scope ? `<b>${esc(T(cfg.scope))}</b> ` : ''}${esc(T('Glisse une ligne (⠿) ou utilise ↑ ↓ pour ranger les blocs ; la largeur (¼, ⅓, ½, ⅔, ¾ ou 1 = pleine) en met plusieurs sur une ligne ; « Montrer » décoché : le bloc disparaît (il reste ici pour revenir) ; 🖼 : son cadre.'))} ${esc(T(NARROW))}</p>
                 <div class="dgs-panel so-panel pb-panel" data-ord-off data-dnd-off>${n ? `<ol class="dgs-plist" data-pb-list>${rows}</ol>` : `<p class="muted">${esc(T('Aucun bloc sur cette page.'))}</p>`}
                 <div class="dgs-pfoot"><button type="button" class="button small secondary" data-pb-reset>${esc(T('↺ Comme au départ'))}</button><button type="button" class="button small secondary" data-pb-undo${undo.length ? '' : ' disabled'}>${esc(T('↶ Annuler'))}</button><button type="button" class="button small secondary" data-pb-arr>${esc(root.__pbArr ? T('✓ Fini de ranger sur la page') : T('✥ Ranger sur la page'))}</button><span class="muted pb-count">${esc(T('{n} blocs montrés sur {t}', {n: shown, t: n}))}</span></div></div>`;
         };

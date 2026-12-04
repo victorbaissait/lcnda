@@ -299,7 +299,7 @@
                     out.push({key: c.media.filename, start: c.at + pos, offset: off, dur: d, gain: c.vol, fadeIn: n === 0 ? Math.max(.01, c.fadeIn) : .005, fadeOut: pos + d >= end - 1e-3 ? Math.max(.01, c.fadeOut) : .005});
                     pos += d; off = 0; n++; if (!c.loop) break;
                 }
-                if (c.env?.length) { const pts = sorted(c.env); auto.push({t: c.at - .001, v: 1}); pts.forEach(p => auto.push({t: c.at + clamp(Number(p.t), 0, c.len), v: clamp(Number(p.v), 0, 2)})); auto.push({t: c.at + c.len + .001, v: 1}); }
+                if (c.env?.length) { const pts = sorted(c.env), ev = x => clamp(envAt(pts, x), 0, 2); auto.push({t: c.at - .002, v: 1}, {t: c.at, v: ev(0)}); pts.forEach(p => { const x = clamp(Number(p.t), 0, c.len); if (x > 0 && x < c.len) auto.push({t: c.at + x, v: clamp(Number(p.v), 0, 2)}); }); auto.push({t: c.at + c.len, v: ev(c.len)}, {t: c.at + c.len + .002, v: 1}); }
             });
             let av = auto.sort((a, b) => a.t - b.t);
             if (duckPts && t.kind === 'music' && t.duck !== false) av = mulCurves(av, duckPts);

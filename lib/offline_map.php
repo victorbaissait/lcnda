@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Fond de carte hors ligne : tuiles dessinées sur l'ordinateur à partir des contours de communes déjà dans la base
- * (France et pays des battues ajoutés). Même découpage que les tuiles OpenStreetMap (z/x/y, 256 px), en SVG.
+ * (France et pays des battues ajoutés ; 🏘 et les pays téléchargés à la demande : lib/offline_world_communes.php, dès le zoom 9). Même découpage que les tuiles OpenStreetMap (z/x/y, 256 px), en SVG.
  * Gardées dans DATA_DIR/cache/offline-tiles pour ne les dessiner qu'une fois (le cache se vide si les contours changent).
  * 🌍 Sous les communes : la carte du monde de Natural Earth (domaine public), livrée avec l'app (assets/data/ne-monde-50m.json.gz,
  * scripts/build-ne-monde.js) : les terres et les frontières des pays d'aujourd'hui, partout dans le monde, sans Internet.
@@ -76,7 +76,10 @@ function offline_tile_svg(PDO $pdo, int $z, int $x, int $y): string
     $n = 2 ** $z;
     if ($x < 0 || $y < 0 || $x >= $n || $y >= $n) { return offline_tile_wrap(''); }
     $count = (int) $pdo->query('SELECT count(*) FROM commune_contours')->fetchColumn();
-    $dir = SHARED_DATA_DIR . '/cache/offline-tiles/w1-' . $count . '/' . $z . '/' . $x;
+    // 🏘 les communes des autres pays installées (lib/offline_world_communes.php) : seulement à partir du zoom 9, où elles se voient
+    if (!function_exists('owc_tile_paths')) { require_once __DIR__ . '/offline_world_communes.php'; }
+    $owc = $z >= OWC_MIN_ZOOM ? owc_signature() : '';
+    $dir = SHARED_DATA_DIR . '/cache/offline-tiles/w1-' . $count . ($owc !== '' ? '-' . $owc : '') . '/' . $z . '/' . $x;
     $file = $dir . '/' . $y . '.svg';
     if (is_file($file)) { return (string) file_get_contents($file); }
     $b = offline_tile_bounds($z, $x, $y);
@@ -126,6 +129,7 @@ function offline_tile_svg(PDO $pdo, int $z, int $x, int $y): string
             }
         }
     }
+    if ($owc !== '') { $wd = owc_tile_paths($z, $b, $padLon, $padLat, $px, $py, $tol, $dec, $labels); if ($wd !== '') { $paths[] = $wd; } }
     $stroke = $z >= 9 ? ' stroke="#b9b09c" stroke-width="' . ($z >= 11 ? '0.8' : '0.4') . '"' : '';
     $body = offline_world_paths($z, $x, $y, $px, $py)
         . ($paths ? '<path fill="#f7f3e8"' . $stroke . ' d="' . implode('', $paths) . '"/>' : '')

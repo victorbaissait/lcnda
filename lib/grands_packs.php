@@ -19,7 +19,7 @@ declare(strict_types=1);
  *   télécharge ce fichier-là, mais il est rangé sous le MÊME nom (tv-<famille>.json.gz) : le reste de l'app le lit comme l'autre ; la taille
  *   choisie est gardée dans le .meta (« taille »: petit | grand) et rendue par gp_status. Changer de taille = réinstaller (↶ possible).
  *
- * GET  gp_status | gp_dl_info | gp_dl_resume&id=
+ * GET  gp_status | gp_dl_info | gp_dl_resume&id= | gp_owc_info | gp_owc_where&lon=&lat= | gp_owc_family (🏘 fond hors ligne, pays de la famille)
  * POST gp_dl_start {id} | gp_dl_step {id} | gp_dl_cancel {id} | gp_dl_finish {id} | gp_pack_undo {id} | gp_pack_remove {id} | gp_pack_restore {id}
  */
 
@@ -269,6 +269,11 @@ function gp_dispatch(string $action, bool $isWrite, array $payload): never
                 'gp_status' => gp_status(),
                 'gp_dl_info' => (static function () { try { return gp_dl_info(); } catch (RuntimeException $e) { return ['packs' => (object) [], 'offline' => true, 'error' => $e->getMessage()]; } })(),
                 'gp_dl_resume' => gp_dl_resume((string) ($_GET['id'] ?? '')),
+                // 🏘 communes du monde sur le fond hors ligne (lib/offline_world_communes.php) : ce qui est installé, et le pays sous un point
+                'gp_owc_info' => (static function () { require_once __DIR__ . '/offline_world_communes.php'; return owc_info(); })(),
+                'gp_owc_where' => (static function () { require_once __DIR__ . '/offline_world_communes.php'; $lon = (float) ($_GET['lon'] ?? 0); $lat = (float) ($_GET['lat'] ?? 0);
+                    return ['cc' => is_finite($lon) && is_finite($lat) && abs($lat) <= 90 && abs($lon) <= 180 ? owc_country_at($lon, $lat) : '']; })(),
+                'gp_owc_family' => (static function () { require_once __DIR__ . '/offline_world_communes.php'; return owc_family(db()); })(),
                 default => throw new RuntimeException('Action inconnue.'),
             });
         }
