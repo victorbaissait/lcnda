@@ -204,7 +204,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/successions.css?v=3">
     <link rel="stylesheet" href="assets/css/plus-famille.css?v=2">
     <link rel="stylesheet" href="assets/css/cartes-outils.css?v=1">
-    <link rel="stylesheet" href="assets/css/carte-libre.css?v=4">
+    <link rel="stylesheet" href="assets/css/carte-libre.css?v=5">
     <link rel="stylesheet" href="assets/css/carte-libre-outils.css?v=2">
     <link rel="stylesheet" href="assets/css/carte-libre-export.css?v=1">
     <link rel="stylesheet" href="assets/css/cartes-perso.css?v=1">
@@ -1795,7 +1795,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-carte-libre-sources.js?v=2" defer></script><!-- 🗺 Carte libre : sources (arrondissements PLM, rues OpenStreetMap, vieux plans, lieux de la famille à l’adresse) ; s’enregistre auprès de heritage-carte-libre.js -->
 <script src="assets/js/heritage-carte-libre-export.js?v=2" defer></script><!-- 🖌 Carte à dessiner : « 📤 Envoyer vers… », page HTML autonome, liée / figée, vivants masqués à l’export (vague 2) -->
 <script src="assets/js/heritage-carte-libre-planche.js?v=2" defer></script><!-- 🖌 Carte à dessiner : planche de villes côte à côte et atlas une page par ville (vague 2) -->
-<script src="assets/js/heritage-carte-libre-outils.js?v=2" defer></script><!-- 🖌 Carte à dessiner : outils (zone à X km, réunir, découper, temps), « ➕ Ajouter des données » (généalogie, listes de l’app, fichiers GeoJSON / Shapefile / GPX / KML / CSV…), 📅 calendriers (vague 2) -->
+<script src="assets/js/heritage-carte-libre-outils.js?v=3" defer></script><!-- 🖌 Carte à dessiner : outils (zone à X km, réunir, découper, temps), « ➕ Ajouter des données » (généalogie, listes de l’app, fichiers GeoJSON / Shapefile / GPX / KML / CSV…), 📅 calendriers (vague 2) -->
 <script src="assets/js/heritage-droit-pouvoir.js?v=4" defer></script>
 <script src="assets/js/heritage-brevets-annuaires.js?v=4" defer></script>
 <script src="assets/js/heritage-pays-memoire.js?v=4" defer></script>

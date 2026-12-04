@@ -815,17 +815,52 @@
     /* ── 🧰 Les outils ── */
     const zoneStyle = color => ({role: 'none', fill: color, fillOpacity: .12, stroke: color, strokeWidth: 1.6, dash: 'tirets', labels: false});
     const newSrcLayer = (name, fc, style, meta) => ({id: uid('z'), type: 'source', name, visible: true, locked: false, opacity: 1, blend: 'normal', style, data: FC(fc.features), meta});
+    /** l'aperçu d'une zone : le cadre de la carte (ce qu'on voit), quelques points des calques, et le cercle — dessin simple, sans fond */
+    function zonePreviewSvg(spec, c, km) {
+        const vb = spec.view?.bbox || [c.lon - 1, c.lat - 1, c.lon + 1, c.lat + 1], ring = circle([c.lon, c.lat], km, 48).coordinates[0];
+        const pts = []; (spec.layers || []).forEach(L => { if (L.visible === false) return; (L.data?.features || []).slice(0, 400).forEach(ft => { try { const q = centroid(ft.geometry); if (q && Number.isFinite(q[0])) pts.push(q); } catch (_) {} }); });
+        const xs = [vb[0], vb[2], ...ring.map(q => q[0])], ys = [vb[1], vb[3], ...ring.map(q => q[1])];
+        let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); const k = Math.cos(((y0 + y1) / 2) * Math.PI / 180) || 1;
+        const pad = Math.max((x1 - x0) * k, y1 - y0) * .06 || .01; x0 -= pad / k; x1 += pad / k; y0 -= pad; y1 += pad;
+        const W = 300, H = Math.round(Math.min(220, Math.max(120, W * (y1 - y0) / ((x1 - x0) * k || 1)))), sx = W / ((x1 - x0) || 1), sy = H / ((y1 - y0) || 1);
+        const X = lon => ((lon - x0) * sx).toFixed(1), Y = lat => ((y1 - lat) * sy).toFixed(1);
+        const dots = pts.filter(q => q[0] >= x0 && q[0] <= x1 && q[1] >= y0 && q[1] <= y1).slice(0, 600).map(q => `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="1.6"/>`).join('');
+        return `<svg class="clo-zprev" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(T('Aperçu : le cadre de la carte et la zone'))}">
+            <rect x="${X(vb[0])}" y="${Y(vb[3])}" width="${((vb[2] - vb[0]) * sx).toFixed(1)}" height="${((vb[3] - vb[1]) * sy).toFixed(1)}" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <g fill="currentColor" opacity=".55">${dots}</g>
+            <polygon points="${ring.map(q => `${X(q[0])},${Y(q[1])}`).join(' ')}" fill="#d7301f" fill-opacity=".15" stroke="#d7301f" stroke-width="1.5" stroke-dasharray="4 3"/></svg>
+            <p class="cl-mini">▭ ${esc(T('le cadre de la carte'))} · <span style="color:#d7301f">◯ ${esc(T('la zone'))}</span></p>`;
+    }
+    /** la zone touche-t-elle le cadre de la carte (un peu élargi) ? */
+    const zoneNearView = (spec, c, km) => { const vb = spec.view?.bbox; if (!vb) return true; const w = vb[2] - vb[0], h = vb[3] - vb[1], r = km / 111.2, k = Math.cos(c.lat * Math.PI / 180) || 1;
+        return c.lon + r / k >= vb[0] - w * .25 && c.lon - r / k <= vb[2] + w * .25 && c.lat + r >= vb[1] - h * .25 && c.lat - r <= vb[3] + h * .25; };
     function toolZone(spec, {tool}) {
         return new Promise(res => {
             const others = layersWithData(spec);
             const D = dlg(T('📏 Zone « à moins de X km »'), `<div class="clo-grid"><label>${esc(T('Autour de'))}${placePicker('center', T('centre'))}</label><label>${esc(T('Rayon (km)'))}<input type="number" name="km" value="10" min="0.1" step="0.1" required></label></div>
                 ${others.length ? `<fieldset class="clo-fs"><legend>${esc(T('Ne garder que ce qui est dans la zone, pour :'))}</legend>${others.map(L => `<label class="cl-chk"><input type="checkbox" name="clip" value="${esc(L.id)}"> ${esc(lnm(L))}</label>`).join('')}</fieldset>` : ''}
-                <p class="cl-mini">${esc(T('Par exemple : tous les lieux à moins de 10 km de Tulle. La zone devient un calque (à styler, à masquer) ; ↶ Annuler la retire.'))}</p>`, {ok: T('Dessiner la zone'), onOk: async el => {
+                <p class="cl-mini">${esc(T('Par exemple : tous les lieux à moins de 10 km de Tulle. La zone devient un calque (à styler, à masquer) ; ↶ Annuler la retire.'))}</p>
+                <p><button type="button" class="cl-tb" data-clo-zprev aria-expanded="false">👁 ${esc(T('Aperçu'))}</button></p><div class="clo-zprev-box" data-clo-zprevbox hidden></div>
+                <div class="cl-warn" data-clo-zfar hidden><span data-clo-zfartxt></span> <button type="button" class="cl-tb cl-pri" data-clo-zgo>${esc(T('Dessiner quand même et recentrer'))}</button></div>`, {ok: T('Dessiner la zone'), onOk: async el => {
                 const f = new FormData(el.querySelector('form')), c = await resolvePlace(f.get('center'), spec), km = Number(f.get('km')); if (!(km > 0)) throw new Error(T('Le rayon doit être plus grand que 0.'));
+                const key = `${c.lon},${c.lat},${km}`, far = !zoneNearView(spec, c, km), warn = el.querySelector('[data-clo-zfar]');
+                if (far && el.dataset.zfar !== key) {
+                    el.dataset.zfar = key; warn.hidden = false;
+                    warn.querySelector('[data-clo-zfartxt]').textContent = `⚠ ${T('« {p} » est hors de la carte : la zone ne touche pas ce que la carte montre (ni ses données). Si tu continues, la carte sera recentrée sur la zone.', {p: c.name})}`;
+                    const box = el.querySelector('[data-clo-zprevbox]'); box.innerHTML = zonePreviewSvg(spec, c, km); box.hidden = false; el.querySelector('[data-clo-zprev]').setAttribute('aria-expanded', 'true');
+                    return false;
+                }
                 const s = clone(spec), L = newSrcLayer(T('À moins de {km} km de {p}', {km: km.toLocaleString('fr-FR'), p: c.name}), FC([feat(circle([c.lon, c.lat], km), {name: T('À moins de {km} km de {p}', {km, p: c.name}), km})]), zoneStyle(s.theme?.acc || '#d7301f'), {origin: 'outil', tool: 'zone', center: [c.lon, c.lat], km, kind: 'polygons', fields: []});
                 s.layers.push(L); f.getAll('clip').forEach(id => { const x = s.layers.find(y => y.id === id); if (x) x.clip = {zone: L.id, keep: 'inside'}; });
-                const r = Math.max(km * 1.25 / 111.2, .01), k = Math.cos(c.lat * Math.PI / 180) || 1; if (!f.getAll('clip').length) s.view.bbox = [c.lon - r / k * 1.4, c.lat - r, c.lon + r / k * 1.4, c.lat + r];
+                const r = Math.max(km * 1.25 / 111.2, .01), k = Math.cos(c.lat * Math.PI / 180) || 1; if (!f.getAll('clip').length || far) s.view.bbox = [c.lon - r / k * 1.4, c.lat - r, c.lon + r / k * 1.4, c.lat + r];
                 res(s); toast(T('Zone dessinée : ↶ Annuler pour la retirer')); }});
+            const resetFar = () => { if (!D.el.dataset.zfar) return; delete D.el.dataset.zfar; D.el.querySelector('[data-clo-zfar]').hidden = true; };
+            D.el.querySelector('[data-clo-zgo]').addEventListener('click', () => D.el.querySelector('[data-clo-ok]').click());
+            const prevBtn = D.el.querySelector('[data-clo-zprev]'), prevBox = D.el.querySelector('[data-clo-zprevbox]');
+            const drawPrev = async () => { const f = new FormData(D.el.querySelector('form')), km = Number(f.get('km')); if (!(km > 0)) { msg(D.el, T('Le rayon doit être plus grand que 0.'), true); return; }
+                try { const c = await resolvePlace(f.get('center'), spec); prevBox.innerHTML = zonePreviewSvg(spec, c, km) + (zoneNearView(spec, c, km) ? '' : `<p class="cl-warn">⚠ ${esc(T('« {p} » est hors de la carte.', {p: c.name}))}</p>`); msg(D.el, ''); } catch (e) { prevBox.innerHTML = ''; msg(D.el, e.message || String(e), true); } };
+            prevBtn.addEventListener('click', () => { const open = prevBox.hidden; prevBox.hidden = !open; prevBtn.setAttribute('aria-expanded', String(open)); if (open) drawPrev(); });
+            D.el.querySelector('form').addEventListener('input', () => { resetFar(); if (!prevBox.hidden) { clearTimeout(D.el._zt); D.el._zt = setTimeout(drawPrev, 350); } });
             fillPlaces(D.el); D.el.addEventListener('close', () => res(null)); D.el.querySelectorAll('[data-clo-x]').forEach(b => b.addEventListener('click', () => res(null)));
         });
     }

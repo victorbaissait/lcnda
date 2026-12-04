@@ -141,3 +141,7 @@ dialog.cl-tool::backdrop { background: rgba(0, 0, 0, .3); }
 :root[data-theme="dark"] .cl-seg, :root[data-theme="dark"] .cl-seg button { border-color: #666; }
 :root[data-theme="dark"] .cl-seg button[aria-pressed="true"] { background: var(--blue); color: #08111f; }
 @media print { .cl-tool { display: none; } }
+/* 📏 zone « à moins de X km » : l'aperçu (le cadre de la carte, les points, la zone) */
+.clo-zprev-box { margin: 4px 0 8px; }
+.clo-zprev { display: block; max-width: 100%; height: auto; border: 1.5px solid #111; background: #fff; color: #333; }
+:root[data-theme="dark"] .clo-zprev { background: #1b1e24; color: #cfd6e4; border-color: #cfd6e4; }

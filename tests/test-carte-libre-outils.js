@@ -299,6 +299,20 @@ const browserPart = async () => {
             const foc = await p.evaluate(() => (document.activeElement?.closest('dialog.cl-tool') ? 'outil' : document.activeElement?.outerHTML?.slice(0, 120))); assert.equal(foc, 'outil', 'le clavier revient à l’outil');
             await p.keyboard.press('Control+z'); await until(p, () => !window.LCNDA_EXT.carteLibre.current().spec().layers.some(L => /À moins de/.test(L.name)), null, '↶ annule la zone');
         });
+        await t('navigateur : 📏 zone : 👁 aperçu à la demande, et un lieu hors de la carte est signalé avant de dessiner (puis recentré)', async () => {
+            await menuPick(p, 'Zone « à moins de X km »'); await p.waitForSelector('dialog.clo-dlg[open]');
+            assert.equal(await p.isVisible('dialog.clo-dlg [data-clo-zprevbox]'), false, 'pas d’aperçu sans le demander');
+            await p.fill('dialog.clo-dlg [name="center"]', 'Valombre'); await p.fill('dialog.clo-dlg [name="km"]', '10');
+            await p.click('dialog.clo-dlg [data-clo-zprev]'); await p.waitForSelector('dialog.clo-dlg .clo-zprev polygon');
+            // très loin (Océan Indien) : le premier clic prévient, rien n'est dessiné
+            await p.fill('dialog.clo-dlg [name="center"]', '-20, 80'); const n0 = await p.evaluate(() => window.LCNDA_EXT.carteLibre.current().spec().layers.length);
+            await p.click('dialog.clo-dlg [data-clo-ok]'); await p.waitForSelector('dialog.clo-dlg [data-clo-zfar]:not([hidden])');
+            assert.match(await p.textContent('dialog.clo-dlg [data-clo-zfar]'), /hors de la carte/); assert.match(await p.textContent('dialog.clo-dlg [data-clo-zgo]'), /recentrer/);
+            assert.equal(await p.evaluate(() => window.LCNDA_EXT.carteLibre.current().spec().layers.length), n0, 'rien de dessiné au premier clic');
+            await p.click('dialog.clo-dlg [data-clo-zgo]'); await p.waitForSelector('dialog.clo-dlg', {state: 'detached'});
+            const s = await toolSpec(p); const bb = s.view.bbox; assert.ok(bb[0] < 80 && bb[2] > 80 && bb[1] < -20 && bb[3] > -20, 'recentrée sur la zone : ' + JSON.stringify(bb));
+            await p.keyboard.press('Control+z'); await until(p, () => !window.LCNDA_EXT.carteLibre.current().spec().layers.some(L => /À moins de/.test(L.name)), null, '↶ annule la zone');
+        });
         await t('navigateur : ⏳ animation dans le temps : curseur sous la carte, ▶, année affichée, calendrier julien', async () => {
             await menuPick(p, 'Animation dans le temps'); await p.waitForSelector('.cl-tool .clo-time');
             const s = await toolSpec(p); assert.equal(s.time.on, true); assert.ok(s.time.from <= 1150 && s.time.to >= 2001, JSON.stringify(s.time));
