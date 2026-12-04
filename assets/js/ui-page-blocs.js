@@ -163,9 +163,17 @@
         if (!btn) { btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pb-more'; btn.textContent = '⋯'; host.appendChild(btn); }
         let clip = false; try { const cs = getComputedStyle(b.el); clip = cs.overflowX !== 'visible' || cs.overflowY !== 'visible'; } catch (_) {}
         btn.classList.toggle('is-in', clip); // un bloc qui coupe ce qui dépasse (un tableau qui défile) : le ⋯ va dedans, dans le coin
+        if (host === b.el) requestAnimationFrame(() => roomFor(b.el, btn));
         const lab = T('Plus d’actions sur le bloc « {name} »', {name: labelOf(b, cfg)});
         if (btn.getAttribute('aria-label') !== lab) { btn.setAttribute('aria-label', lab); btn.title = T('Ce bloc : sa place, sa largeur, le montrer, son cadre'); btn.setAttribute('aria-haspopup', 'menu'); }
         return btn;
+    }
+    /** le ⋯ ne se pose pas sur un bouton du bloc (« Dans le traitement de texte »…) : la rangée du haut qu'il couvrirait lui laisse sa place */
+    function roomFor(el, btn) {
+        if (!btn.isConnected || !el.isConnected) return; const r = btn.getBoundingClientRect(); if (!r.width) return;
+        const hit = [...el.querySelectorAll('button, a, select, input, .ui-chip, [role="button"]')].find(x => { if (x === btn || btn.contains(x) || x.closest('.pb-bar')) return false; const q = x.getBoundingClientRect(); return q.width && q.left < r.right + 4 && q.right > r.left - 4 && q.top < r.bottom + 4 && q.bottom > r.top - 4; });
+        if (!hit) return; let row = hit; while (row.parentElement && row.parentElement !== el) row = row.parentElement;
+        if (row !== hit && row.parentElement === el && !row.classList.contains('pb-room')) row.classList.add('pb-room');
     }
     function barHtml(k, s, i, n) {
         const lab = s.label(k), w = s.widthOf(k), off = s.isOff(k);
