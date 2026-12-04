@@ -68,7 +68,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/audit-personnes.css?v=7">
     <link rel="stylesheet" href="assets/css/audit-dashboard.css?v=4">
     <link rel="stylesheet" href="assets/css/audit-options.css?v=4">
-    <link rel="stylesheet" href="assets/css/anim-studio.css?v=7">
+    <link rel="stylesheet" href="assets/css/anim-studio.css?v=8">
     <link rel="stylesheet" href="assets/css/onglets-plus.css?v=5">
     <link rel="stylesheet" href="assets/css/scene.css?v=1">
     <link rel="stylesheet" href="assets/css/oeuvres.css?v=2">
@@ -1749,10 +1749,10 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-house-equip.js?v=1" defer></script>
 <script src="assets/js/heritage-house-objets.js?v=1" defer></script>
 <script src="assets/js/heritage-frontieres.js?v=2" defer></script>
-<script src="assets/js/heritage-anim-fx.js?v=2" defer></script><!-- 🎞 ◆ images clés, effets, pistes son du Studio d’animation -->
-<script src="assets/js/heritage-anim-render.js?v=10" defer></script>
+<script src="assets/js/heritage-anim-fx.js?v=3" defer></script><!-- 🎞 ◆ images clés, effets, pistes son du Studio d’animation -->
+<script src="assets/js/heritage-anim-render.js?v=11" defer></script>
 <script src="assets/js/heritage-anim-export.js?v=4" defer></script>
-<script src="assets/js/heritage-anim-studio.js?v=14" defer></script>
+<script src="assets/js/heritage-anim-studio.js?v=15" defer></script>
 <script src="assets/js/heritage-envoyer.js?v=2" defer></script>
 <script src="assets/js/heritage-dna.js?v=29" defer></script>
 <script src="assets/js/heritage-press-ads.js?v=11" defer></script>

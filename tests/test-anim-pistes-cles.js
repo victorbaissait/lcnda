@@ -329,8 +329,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             const mid = 2.6; // (bleu, opaque, droit à ce moment)
             await p.evaluate(() => { const d = window.LCNDA_EXT.__anim.P.data.scenes[0].kf.heading.x; d[0].e = 'linear'; window.LCNDA_EXT.__anim.changed({pane: true}); }); await sleep(200);
             const lin = await p.evaluate(tt => window.__px(window.LCNDA_EXT.__anim.P.data, tt, [0, 0, 255]), mid);
-            const h = await box(p, '.an-dlg [data-an-gh="0|1"]'), g = await box(p, '.an-dlg [data-an-graph]');
-            console.log('DBG', await p.evaluate(([x, y]) => [document.elementFromPoint(x, y)?.outerHTML.slice(0, 160), window.LCNDA_EXT.__anim.P.data.scenes[0].kf.heading.x.map(k => k.e + '@' + k.t).join(' ')], [h.x + h.width / 2, h.y + h.height / 2]));
+            const g = await box(p, '.an-dlg [data-an-graph]'), h = await box(p, '.an-dlg [data-an-gh="0|1"]'); // (le graphique d'abord : il défile dans le panneau)
             await p.mouse.move(h.x + h.width / 2, h.y + h.height / 2); await p.mouse.down(); await p.mouse.move(h.x + h.width / 2, g.y + 4, {steps: 5}); await p.mouse.up(); await sleep(250);
             const k0 = (await D(p)).scenes[0].kf.heading.x[0]; assert.equal(k0.e, 'bez'); assert.ok(Array.isArray(k0.b) && k0.b.length === 4 && k0.b[1] > .6, 'poignée tirée vers le haut : ' + JSON.stringify(k0.b));
             const bz = await p.evaluate(tt => window.__px(window.LCNDA_EXT.__anim.P.data, tt, [0, 0, 255]), mid);
