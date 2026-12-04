@@ -1168,6 +1168,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-enquete-photo', // 🔎 Enquête photo (heritage-enquete-photo.js)
         'genealogie-enquete-perso', 'genealogie-enquete-modeles', // 🧩 page d’une enquête à la carte : réglage par défaut des nouvelles enquêtes, mes modèles (heritage-enquete-perso.js)
         'genealogie-autour-lieu', // 🗺 Tout autour d’un lieu : rayon, quoi, vue, réglages (app-autour-lieu.js)
+        'genealogie-liseuse', // 📖 la Liseuse d’un recueil : fond, police, filtres, transcription, page retenue ; 🖼 « Voir la ligne de l’image » (heritage-liseuse.js)
         'genealogie-carte-libre', // 🖌 Carte à dessiner : mes styles, sections ouvertes (heritage-carte-libre.js) ; .envoi : derniers choix de « 📤 Envoyer vers… » ; .planche : réglages de la planche (heritage-carte-libre-export.js, -planche.js)
         'genealogie-elections', // 🗳 Élections d’autrefois
         'genealogie-gov', // 🏰 Lieux anciens GOV

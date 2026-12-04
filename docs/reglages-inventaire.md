@@ -281,6 +281,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `genealogie-lightbox-sections` | local | heritage-lightbox-layout.js | oui |  |
 | `genealogie-lineage` | local | app.js | oui |  |
 | `genealogie-lineage-*` | local | app.js | oui |  |
+| `genealogie-liseuse` | local | heritage-liseuse.js | oui |  |
 | `genealogie-list-columns` | local | heritage-columns.js | oui |  |
 | `genealogie-list-hidden` | local | app-listes.js (+1) | oui |  |
 | `genealogie-list-order` | local | app-listes.js (+1) | oui |  |

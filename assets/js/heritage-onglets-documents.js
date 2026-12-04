@@ -588,6 +588,14 @@
         const id = Number(w);
         return list.filter(d => (d.recueils || []).some(x => x.id === id)).map(d => ({d, num: d.recueils.find(x => x.id === id).num})).sort((a, b) => a.num - b.num).map(x => Object.assign(x.d, {_num: x.num}));
     }
+    /** 📖 les pages d'un recueil dans l'ordre, prises dans la liste (ce que la liste cache — vivants, confidentiel en consultation — n'y est pas) */
+    const recPages = id => (docs || []).filter(d => (d.recueils || []).some(x => x.id === id)).map(d => ({...d, _num: d.recueils.find(x => x.id === id).num})).sort((a, b) => a._num - b._num);
+    async function readRecueil(id, start = null) {
+        if (!ext.liseuse) return; await load();
+        const r = recOf(id) || (recFull || []).find(x => x.id === id) || {};
+        ext.liseuse.open({rid: id, title: r.title || T('Recueil'), pages: recPages(id), start});
+    }
+    ext.onglets = ext.onglets || {}; ext.onglets.readRecueil = readRecueil;
     function showRec(v) {
         writePref({wsRec: String(v)}); wsShown = 24;
         if (cur) { cur = 0; writePref({cur: 0}); history.pushState(null, '', '#documents'); document.querySelectorAll('#sidebar-content [data-ong-doc].is-active').forEach(x => x.classList.remove('is-active')); render(); }
@@ -611,7 +619,7 @@
             return {thumb: cover(r), name: `${r.icon || '📚'} ${r.title}`, open: `data-ong-wsrec="${r.id}"`, openLabel: T('Voir ses documents'), attrs: `data-ong-reccard="${r.id}"`,
                 lines: [[r.reference, r.place_text, r.date_text].filter(Boolean).join(' · ') || T('Sans cote'), `${plural(n, 'document', 'documents')} · ${plural(r.pages, 'page', 'pages')}`],
                 badges: [{text: T('{n} % transcrit', {n: String(pct)}), kind: pct >= 100 ? 'green' : pct ? 'blue' : 'grey'}, r.loose ? {text: plural(r.loose, 'photo à ranger', 'photos à ranger'), kind: 'yellow'} : null].filter(Boolean),
-                when: r.updated_at, whenLabel: 'Modifié', menu: [`<button type="button" data-ong-recopen="${r.id}">📚 ${esc(T('Ouvrir le recueil'))}</button>`]}; });
+                when: r.updated_at, whenLabel: 'Modifié', menu: [...(ext.liseuse && r.pages ? [`<button type="button" data-ong-recread="${r.id}">📖 ${esc(T('Liseuse'))}</button>`] : []), `<button type="button" data-ong-recopen="${r.id}">📚 ${esc(T('Ouvrir le recueil'))}</button>`]}; });
         if (none && !foldedRecs().includes(0)) items.push({thumb: '<span class="ui-card-ico">🗂️</span>', name: T('Dans aucun recueil'), open: `data-ong-wsrec="none"`, openLabel: T('Voir ces documents'), attrs: 'data-ong-reccard="none"', lines: [plural(none, 'document', 'documents'), T('Ni rangés ni classés dans un recueil')]});
         // ＋ Nouveau recueil : un recueil vide (nom, description), ouvert aussitôt à droite pour y mettre des documents
         const head = kiosk() ? '' : `<div class="ong-recbar ong-recnewbar"><strong>📚 ${esc(T('Recueils'))}</strong><span class="spacer"></span><button type="button" class="button small" data-ong-recnew>${esc(T('＋ Nouveau recueil'))}</button></div>`;
@@ -809,7 +817,7 @@
         const w = wsRec(), rec = w && w !== 'none' ? (recOf(w) || {id: Number(w), title: '', icon: '📚'}) : null, ws0 = wsSort(), list = ws0 && CO() ? all.filter(d => CO().sortOf(d) === ws0) : wsDocs(all);
         const head = ws0 && CO() ? `<div class="ong-recbar"><button type="button" class="button small secondary" data-ong-wssort="">← ${esc(T('Toutes les sortes'))}</button><strong>${CO().sortMeta(ws0)[1]} ${esc(T(CO().sortMeta(ws0)[2]))}</strong><small class="muted">${esc(plural(list.length, 'document', 'documents'))}</small></div>` : w ? `<div class="ong-recbar" data-ong-recbar><button type="button" class="button small secondary" data-ong-wsrec="">← ${esc(T('Tous les recueils'))}</button>
             <strong>${rec ? `${esc(rec.icon || '📚')} ${esc(rec.title || T('Recueil'))}` : `🗂️ ${esc(T('Dans aucun recueil'))}`}</strong><small class="muted">${esc(plural(list.length, 'document', 'documents'))}${rec ? ` · ${esc(T('dans l’ordre des pages'))}` : ''}</small>
-            <span class="spacer"></span>${rec && !kiosk() ? `<button type="button" class="button small" data-ong-recfill="${rec.id}">${esc(T('＋ Ajouter des documents'))}</button>` : ''}${rec ? `<button type="button" class="button small secondary" data-ong-recopen="${rec.id}">↗ ${esc(T('Ouvrir le recueil'))}</button>` : ''}</div>` : '';
+            <span class="spacer"></span>${rec && !kiosk() ? `<button type="button" class="button small" data-ong-recfill="${rec.id}">${esc(T('＋ Ajouter des documents'))}</button>` : ''}${rec && ext.liseuse && list.some(d => fold(d.media_type) === 'image') ? `<button type="button" class="button small" data-ong-recread="${rec.id}" title="${esc(T('Lire le recueil en plein écran, page à page'))}">📖 ${esc(T('Liseuse'))}</button>` : ''}${rec ? `<button type="button" class="button small secondary" data-ong-recopen="${rec.id}">↗ ${esc(T('Ouvrir le recueil'))}</button>` : ''}</div>` : '';
         if (!list.length && rec && !ws0 && !(recOf(rec.id)?.pages)) { // 📚 un recueil encore vide (« ＋ Nouveau recueil ») : on y met des documents
             box.innerHTML = head + A().emptyState({icon: '📚', text: T('Ce recueil est encore vide'), hint: T('« ＋ Ajouter des documents » : choisis-les dans l’ordre des pages, puis « 📚 Ajouter au recueil ».'), action: kiosk() ? null : {label: T('＋ Ajouter des documents'), attrs: `data-empty-click="[data-ong-recfill='${rec.id}']"`}}); return; }
         if (!list.length) { box.innerHTML = head + A().emptyState({icon: '🔎', text: 'Rien ne correspond', hint: 'Change les mots cherchés ou retire un filtre dans la colonne de gauche.'}); return; }
@@ -865,14 +873,17 @@
     const bdg = (t, k) => (UI().badge ? UI().badge(t, k) : `<span class="ui-badge is-${k}">${esc(t)}</span>`);
     // 3c : le texte montré comme dans l'Atelier, avec les mêmes numéros de ligne (heritage-transcribe-aligne.js ; réglage « Numéros de ligne »)
     const trText = v => (ext.txAligne ? ext.txAligne.numberedHtml(v, {cls: 'ong-tr'}) : `<div class="ong-tr">${esc(v)}</div>`);
+    const lineImgOn = () => !!ext.lineCrops?.on();
+    const trBody = (a, isImg) => (isImg && ext.lineCrops && lineImgOn() && (a.zl || []).length ? ext.lineCrops.html(a.body, a.zl, {cls: 'ong-tr'}) : trText(a.body));
     function trHtml(d, isImg, ro) {
+        const lineBtn = a => (isImg && ext.lineCrops && (a.zl || []).length ? `<button type="button" class="button small secondary ong-lineimg" data-ong-lineimg aria-pressed="${lineImgOn()}" title="${esc(T('Montrer à côté de chaque ligne le morceau de l’image qui lui correspond'))}">🖼 ${esc(T('Voir la ligne de l’image'))}</button>` : '');
         const acts = d.acts || [], wp = ext.openTextDoc ? `<button type="button" class="button small secondary" data-ong-wp>${esc(T('📝 Dans le traitement de texte'))}</button>` : '';
         const open = id => (!ro && isImg && ext.openActTranscriber ? `<button type="button" class="button small" data-ong-txopen="${id}">${esc(T('📜 Ouvrir dans l’Atelier'))}</button>` : '');
         if (!acts.length) return d.transcription ? `<section class="card ong-sec ong-trsec"><div class="ong-sh"><h3>📜 ${esc(T('Transcription'))}</h3><span class="spacer"></span>${open(0)}${wp}</div>${trText(d.transcription)}</section>` : '';
         return acts.map((a, i) => { const st = TXST[a.status] || TXST.doing;
             const meta = [a.place, a.date_text, a.source, a.zones ? A().plural(a.zones, 'zone') : ''].filter(Boolean).join(' · ');
-            return `<section class="card ong-sec ong-trsec" data-ong-act="${a.id}"><div class="ong-sh"><h3>📜 ${esc(acts.length > 1 ? a.title || T('Transcription') : T('Transcription'))}</h3>${bdg(ext.actKindLabel ? ext.actKindLabel(a.kind) : a.kind, 'grey')}${bdg(T(st[0]), st[1])}<span class="spacer"></span>${open(a.id)}${i === 0 ? wp : ''}</div>
-                ${acts.length === 1 && a.title ? `<p class="ong-trtitle">${esc(a.title)}</p>` : ''}${a.reason && ext.txCtx ? `<p class="ong-trwhy">${ext.txCtx.reasonHtml(a.reason)}</p>` : ''}${String(a.body || '').trim() ? trText(a.body) : `${window.LCNDA_APP.empty(T('Rien d’écrit pour l’instant.'))}`}
+            return `<section class="card ong-sec ong-trsec" data-ong-act="${a.id}"><div class="ong-sh"><h3>📜 ${esc(acts.length > 1 ? a.title || T('Transcription') : T('Transcription'))}</h3>${bdg(ext.actKindLabel ? ext.actKindLabel(a.kind) : a.kind, 'grey')}${bdg(T(st[0]), st[1])}<span class="spacer"></span>${lineBtn(a)}${open(a.id)}${i === 0 ? wp : ''}</div>
+                ${acts.length === 1 && a.title ? `<p class="ong-trtitle">${esc(a.title)}</p>` : ''}${a.reason && ext.txCtx ? `<p class="ong-trwhy">${ext.txCtx.reasonHtml(a.reason)}</p>` : ''}${String(a.body || '').trim() ? `<div data-ong-trbody>${trBody(a, isImg)}</div>` : `${window.LCNDA_APP.empty(T('Rien d’écrit pour l’instant.'))}`}
                 ${meta ? `<p class="ong-trmeta">${esc(meta)}</p>` : ''}</section>`; }).join('');
     }
     /** les noms relevés dans l'Atelier pas encore reliés à une fiche (ils se relient dans l'Atelier, ou sur la fiche qui leur ressemble) */
@@ -950,6 +961,7 @@
         const img = ws.querySelector('[data-ong-img]');
         if (img) { const put = () => { const cap = ws.querySelector('[data-ong-size]'); if (cap && img.naturalWidth) cap.textContent = `${img.naturalWidth} × ${img.naturalHeight} px · ${printFit(img.naturalWidth, img.naturalHeight)}`; }; if (img.complete) put(); else img.addEventListener('load', put, {once: true}); }
         const sb = ws.querySelector('[data-ong-sbs]'); if (sb) bindSbs(sb);
+        if (isImg && ext.lineCrops) ext.lineCrops.mount(ws, src); // 🖼 la ligne de l'image à côté de chaque ligne (si l'option est allumée)
         ext.enquetePhoto?.decorate?.(ws); // 🔎 « Enquête · N indices · lieu probable » si l'image en a une
         if (isImg) findDuplicates(d, ws.querySelector('[data-ong-dup]'));
     }
@@ -1118,6 +1130,7 @@
         if (b.matches('[data-ong-wssort]')) { showSort(b.dataset.ongWssort); return; }
         if (b.matches('[data-ong-wsview]')) { writePref({wsView: b.dataset.ongWsview}); paintWorkspaceList(); return; }
         if (b.matches('[data-ong-recopen]')) { b.closest('details')?.removeAttribute('open'); ext.openRecueil?.(Number(b.dataset.ongRecopen)); return; }
+        if (b.matches('[data-ong-recread]')) { b.closest('details')?.removeAttribute('open'); readRecueil(Number(b.dataset.ongRecread)); return; }
         if (pick.on && !cur && b.matches('[data-ong-doc]')) { e.preventDefault(); togglePick(Number(b.dataset.ongDoc)); return; }
         let d = cache.get(cur);
         // la page affichée peut venir d'avant un vidage du cache (ouverture de l'app, média changé ailleurs) : on relit le document au lieu de ne rien faire
@@ -1142,6 +1155,11 @@
             const list = pages.length > 1 ? pages.map(p => (Number(p.media_id) === Number(d.id) ? asMedia(d) : {id: Number(p.media_id), title: p.title, filename: p.filename, thumbnail: p.thumbnail, media_type: p.media_type, date_text: p.date_text, document_reference: p.document_reference, transcription: p.transcription, description: p.description})) : [asMedia(d)];
             A().openLightbox(list, Math.max(0, list.findIndex(m => Number(m.id) === Number(d.id))), true); return; }
         if (b.matches('[data-ong-edit]')) { if (kiosk()) return; return editInline(d); } // ✎ sur place (la visionneuse : « ⋯ → 🖼 Ouvrir dans la visionneuse »)
+        if (b.matches('[data-ong-lineimg]')) { // 🖼 « Voir la ligne de l'image » : éteinte au départ, retenue (genealogie-liseuse)
+            ext.lineCrops?.set(!lineImgOn()); const im = fold(d.media_type) === 'image' && d.filename;
+            page.querySelectorAll('[data-ong-lineimg]').forEach(x => x.setAttribute('aria-pressed', String(lineImgOn())));
+            page.querySelectorAll('[data-ong-act]').forEach(sec => { const a = (d.acts || []).find(x => String(x.id) === sec.dataset.ongAct), box = sec.querySelector('[data-ong-trbody]'); if (a && box) box.innerHTML = trBody(a, im); });
+            if (im) ext.lineCrops?.mount(page, `media/${encodeURIComponent(d.filename)}`); return; }
         if (b.matches('[data-ong-cite]')) { b.closest('details')?.removeAttribute('open'); return copyCitation(d); }
         if (b.matches('[data-ong-sbs-open]')) { const sec = page.querySelector('[data-ong-sbs]'); if (!sec) return; sec.hidden = !sec.hidden; writePref({sbs: !sec.hidden}); b.setAttribute('aria-pressed', String(!sec.hidden)); if (!sec.hidden) { bindSbs(sec); sec.scrollIntoView({block: 'nearest'}); } return; }
         if (b.matches('[data-ong-del]')) { b.closest('details')?.removeAttribute('open'); if (kiosk()) return; return deleteMany([d.id]); } // R7 : tout de suite, « ↶ Annuler »
