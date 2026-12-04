@@ -720,7 +720,7 @@
             <button type="button" class="cl-tb" data-cl-cmd="resetpos" title="${esc(T('Remettre la légende, l’échelle, le nord et le titre à leur place'))}">⌖ ${esc(T('Remettre'))}</button>
             ${Object.keys(tools).length ? `<button type="button" class="cl-tb" data-cl-cmd="tools" aria-haspopup="menu">🧰 ${esc(T('Outils'))} ▾</button>` : ''}
             <span class="cl-sp"></span><span class="ui-status cl-status" data-ui-status aria-live="polite"></span>
-            <button type="button" class="cl-tb" data-cl-cmd="tovector" title="${esc(T('Ouvrir cette carte dans le Dessin vectoriel, pour la retoucher à la main (calques modifiables)'))}">✏ ${esc(T('Dessin vectoriel'))}</button>
+            <button type="button" class="cl-tb" data-cl-cmd="tovector" title="${esc(T('Ouvrir cette carte dans le Dessin vectoriel, pour la retoucher à la main (calques modifiables)'))}" aria-label="${esc(T('Dessin vectoriel'))}">✏</button>
             <button type="button" class="cl-tb" data-cl-cmd="export" aria-haspopup="menu">⤓ ${esc(T('Exporter'))} ▾</button>
             ${ro ? '' : `<button type="button" class="cl-tb cl-pri" data-cl-cmd="save" data-shortcut="⌘S">💾 ${esc(T('Enregistrer'))}</button>`}
             <button type="button" class="cl-tb cl-x" data-cl-cmd="close" title="${esc(T('Fermer'))}" aria-label="${esc(T('Fermer'))}">×</button></header>
