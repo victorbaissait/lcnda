@@ -72,3 +72,16 @@ dialog.clo-dlg::backdrop { background: rgba(0, 0, 0, .35); }
     .clo-foot .cl-tb { flex: 1 1 auto; }
     .clo-time .cl-tb { padding: 4px 7px; }
 }
+
+/* la barre du haut de l'outil sur UNE ligne dès 1180 px (Enregistrer et × toujours visibles à droite) : le nom cède en premier (…),
+   puis « Ajouter : » disparaît, puis les boutons « Texte libre, Annotation, Remettre, Envoyer vers… » gardent leur icône seule (texte en bulle) */
+@media (min-width: 1180px) {
+    .cl-top.clo-top { flex-wrap: nowrap; gap: 6px; }
+    .cl-top.clo-top > * { flex-shrink: 0; }
+    .cl-top.clo-top .cl-grp { flex-wrap: nowrap; }
+    .cl-top.clo-top .cl-name { flex: 0 1 auto; min-width: 8ch; text-overflow: ellipsis; }
+    .cl-top.clo-top .cl-sp { flex: 1 1 0; min-width: 0; }
+    .cl-top.clo-top .cl-status { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (max-width: 1700px) { .cl-top.clo-top .cl-adds .cl-lab { display: none; } }
+@media (min-width: 721px) and (max-width: 1560px) { .cl-top.clo-top .cl-tl { display: none; } }

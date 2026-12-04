@@ -143,6 +143,10 @@ require 'lib/paths.php';
 $p0 = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p0->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p0 = null;
 require 'lib/bootstrap.php'; $pdo = db();
 $pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start) VALUES(1,'Pierre','MAZAUD','male','deceased',1)");
+$t = (int) $pdo->query("SELECT id FROM event_types WHERE scope='person' AND gedcom_tag='BIRT'")->fetchColumn();
+if (!$t) { $pdo->exec("INSERT INTO event_types(scope,slug,label,gedcom_tag) VALUES('person','naissance-essai','Naissance','BIRT')"); $t = (int) $pdo->lastInsertId(); }
+$pdo->exec("INSERT INTO places(id,name,country,latitude,longitude) VALUES(1,'Mazaudheim','Allemagne',48.05,11.15),(2,'Valombre-sul-Po','Italie',NULL,NULL),(3,'Lacombe','France',45.5,3.1)");
+foreach ([1, 1, 2, 3] as $pl) { $pdo->prepare("INSERT INTO events(scope,person_id,event_type_id,place_id,date_text,year) VALUES('person',1,?,?,'1850',1850)")->execute([$t, $pl]); }
 echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
     if (seed.status !== 0 || !/"ok"/.test(seed.stdout)) throw new Error(seed.stderr || seed.stdout);
     const port = await new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
@@ -198,6 +202,46 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.evaluate(async () => { await window.LCNDA_APP.api('gp_pack_restore', {}, {method: 'POST', body: {id: 'tw-communes_de'}}); window.dispatchEvent(new Event('lcnda:installs-changed')); document.querySelectorAll('dialog[open]').forEach(d => { d.close(); d.remove(); }); });
             await p.waitForFunction(() => window.LCNDA_EXT.communesMonde.isInstalled('DE'), null, {timeout: 20000});
             await p.setViewportSize({width: 1280, height: 900});
+        });
+        await t('🗺 Carte, fond « Hors ligne » : les communes installées dessinées dès le zoom 9 (Mazaudheim), source ↗ ODbL ; un pays pas installé → « ⤓ Contours des communes d’Italie (≈ …) », ✕ ; 👪 pays de ma famille (on coche) ; rien sur Internet', async () => {
+            const out0 = outside.length;
+            await p.evaluate(() => { const v = JSON.parse(localStorage.getItem('genealogie-design') || '{}'); v.mapBackground = 'offline'; localStorage.setItem('genealogie-design', JSON.stringify(v));
+                const S = window.LCNDA_APP.state; S.mapKeepCenter = true; S.mapCenter = {lat: 48.05, lon: 11.12}; S.mapZoom = 11; window.LCNDA_APP.setModule('carte', false); });
+            await p.waitForSelector('#map-stage #map-tiles img.map-tile', {timeout: 20000});
+            await p.evaluate(() => { const S = window.LCNDA_APP.state; S.mapCenter = {lat: 48.05, lon: 11.12}; S.mapZoom = 11; window.LCNDA_PARTS.drawMap(); });
+            // la tuile du centre : dessinée par le serveur, avec les communes du pack (et le &w= qui change avec ce qui est installé)
+            const tile = await p.evaluate(async () => { const z = 11, n = 2 ** z, x = Math.floor((11.15 + 180) / 360 * n), r = 48.05 * Math.PI / 180, y = Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n);
+                const url = window.LCNDA_APP.mapTileUrl('offline', z, x, y); return [url, await (await fetch(url)).text(), await (await fetch(window.LCNDA_APP.mapTileUrl('offline', 8, 136, 88))).text()]; });
+            assert.match(tile[0], /action=offline_tile&z=11&.*&w=de$/, tile[0]);
+            assert.match(tile[1], />Mazaudheim<\/text>/, 'le nom de la commune sur la tuile'); assert.match(tile[1], /stroke="#b9b09c"/, 'les limites, comme en France');
+            assert.doesNotMatch(tile[2], /Mazaudheim/, 'pas de nom au zoom 8');
+            await p.waitForFunction(() => /ODbL/.test(document.querySelector('#map-stage .cmw-map')?.textContent || ''), null, {timeout: 10000});
+            const attr = await p.evaluate(() => [...document.querySelectorAll('#map-stage .cmw-map a')].map(a => [a.textContent, a.href, a.target]));
+            assert.ok(attr.some(([tx, h, tg]) => /ODbL/.test(tx) && h === 'https://www.openstreetmap.org/copyright' && tg === '_blank'), JSON.stringify(attr));
+            if (process.env.CMW_SHOTS) await p.screenshot({path: path.join(process.env.CMW_SHOTS, 'carte-hors-ligne-communes-de.png')});
+            // un pays pas installé (Italie) : la proposition discrète, puis ✕ = ne plus proposer
+            await p.setViewportSize({width: 390, height: 844}); await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+            await p.evaluate(() => { const S = window.LCNDA_APP.state; S.mapCenter = {lat: 42.5, lon: 12.5}; S.mapZoom = 6; window.LCNDA_PARTS.drawMap(); });
+            await p.waitForSelector('#map-stage .cmw-map [data-cmw-install="IT"]', {timeout: 10000});
+            assert.match(await p.textContent('#map-stage .cmw-map [data-cmw-install="IT"]'), /Contours des communes d’Italie \(≈ [\d,.]+ Mo\)/);
+            assert.ok(await p.evaluate(() => { const b = document.querySelector('#map-stage .cmw-map').getBoundingClientRect(); return b.right <= window.innerWidth + 1 && document.documentElement.scrollWidth <= window.innerWidth + 1; }), 'tient dans 390 px');
+            if (process.env.CMW_SHOTS) await p.screenshot({path: path.join(process.env.CMW_SHOTS, 'carte-hors-ligne-proposition-it-390-sombre.png')});
+            await p.click('#map-stage .cmw-map [data-cmw-dismiss="IT"]');
+            await p.evaluate(() => window.LCNDA_PARTS.drawMap()); await sleep(600);
+            assert.equal(await p.$('#map-stage .cmw-map [data-cmw-install="IT"]'), null, '✕ : plus proposé');
+            // 👪 les pays de ma famille : l'Allemagne (installée, par les coordonnées), l'Italie (par le nom du pays, pas cochée), la France déjà dans l'app
+            await p.click('#map-stage .cmw-map [data-cmw-family]');
+            await p.waitForSelector('dialog[open] .cmw-fam-list', {timeout: 10000});
+            const rows = await p.$$eval('dialog[open] .cmw-fam-row input', els => els.map(i => [i.value, i.checked, i.disabled]));
+            assert.deepEqual(rows, [['DE', true, true], ['IT', false, false]], JSON.stringify(rows));
+            assert.match(await p.textContent('dialog[open]'), /Déjà dans l’app : France/);
+            assert.match(await p.textContent('dialog[open] [data-cmw-fam-total]'), /Rien de coché/);
+            await p.check('dialog[open] .cmw-fam-row input[value="IT"]');
+            assert.match(await p.textContent('dialog[open] [data-cmw-fam-total]'), /À télécharger : ≈/);
+            await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); // fermé sans installer : rien ne part
+            assert.equal(fs.existsSync(path.join(tmp, 'grands-packs/tw-communes_it.json.gz')), false);
+            assert.deepEqual(outside.slice(out0), [], 'rien sur Internet ' + JSON.stringify(outside.slice(out0)) + ' / avant : ' + out0);
+            await p.setViewportSize({width: 1280, height: 900}); await p.evaluate(() => document.documentElement.removeAttribute('data-theme'));
         });
         await t('consultation : le sommaire en ligne n’est pas lu, aucun téléchargement ; les communes installées restent lisibles ; rien hors de 127.0.0.1', async () => {
             fs.writeFileSync(path.join(tmp, 'consultation.json'), JSON.stringify({hash: 'x', since: '2026-12-03'}));

@@ -113,7 +113,7 @@
     }
     const favorites = () => readArr(FAV_KEY).filter(x => typeof x === 'string' && x).slice(0, 100);
     function toggleFavorite(id) { id = String(id || ''); if (!id) return false; const f = favorites(), on = !f.includes(id); writeArr(FAV_KEY, on ? [id, ...f].slice(0, 100) : f.filter(x => x !== id)); return on; }
-    const recents = () => readArr(RECENT_KEY).map(clean).filter(Boolean).slice(0, 8);
+    const recents = () => readArr(RECENT_KEY).filter(x => typeof x === 'string').map(clean).filter(Boolean).slice(0, 8);
     function remember(n) { n = clean(n); if (!n) return; writeArr(RECENT_KEY, [n, ...recents().filter(x => x !== n)].slice(0, 8)); }
 
     /* ═════ Une police : sa ligne, sa valeur selon l'outil ═════ */

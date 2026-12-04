@@ -4,7 +4,9 @@
  * !important, « span 3 » y prenait 3 pistes sur 4 : ¼ donnait ¾ et une fiche déplacée s'élargissait ; essai tests/test-blocs-taille.js) */
 .pb-flow { display: grid !important; grid-template-columns: repeat(12, minmax(0, 1fr)) !important; grid-template-rows: none !important; grid-template-areas: none !important; grid-auto-flow: row !important; gap: 14px; align-items: start; padding-top: 6px; min-width: 0; }
 .pb-flow .pb-unwrap { display: contents !important; }
-.pb-flow .pb-b { grid-column: span var(--pb-span, 12); position: relative; min-width: 0; max-width: 100%; margin-top: 0 !important; margin-bottom: 0 !important; box-sizing: border-box; }
+.pb-flow .pb-b { grid-column: span var(--pb-span, 12); position: relative; min-width: 0; margin-top: 0 !important; margin-bottom: 0 !important; box-sizing: border-box; }
+/* .is-pb-natw : un bloc seul sur sa ligne, largeur non choisie — il garde la sienne (ex. un panneau de Réglages à 750 px au plus) */
+.pb-flow .pb-b:not(.is-pb-natw) { max-width: 100%; }
 .pb-flow .pb-b.is-pb-off:not(.is-pb-ghost) { display: none !important; }
 .pb-flow .pb-fixed { grid-column: 1 / -1; min-width: 0; margin-top: 0; margin-bottom: 0; }
 :where(.pb-b) { position: relative; } /* le ⋯ se pose dans le coin (sans changer un bloc déjà placé autrement) */

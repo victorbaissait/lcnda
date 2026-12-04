@@ -999,6 +999,18 @@
         tool.set(s); if (v === 'zones') loadCommunes().then(() => tool.redraw()).catch(e => toast(e.message, 'error'));
     }
 
+    /** la barre du haut sur une ligne (1280 px et plus) : l'étiquette des boutons « icône + texte » devient un <span class="cl-tl"> que le CSS
+     *  cache quand la place manque (l'icône reste, le texte passe en bulle et pour les lecteurs d'écran) ; le nom de la carte cède en premier */
+    function compactTop(tool) {
+        const top = tool.el.querySelector('.cl-top'); if (!top) return;
+        top.querySelectorAll('[data-cl-cmd="addtext"], [data-cl-cmd="addnote"], [data-cl-cmd="resetpos"], [data-clx="send"]').forEach(b => {
+            if (b.querySelector('.cl-tl') || b.children.length) return; const t = b.textContent.trim(), m = t.match(/^(\S+)\s+(.+)$/); if (!m) return;
+            b.textContent = ''; const i = document.createElement('span'); i.setAttribute('aria-hidden', 'true'); i.textContent = m[1]; const l = document.createElement('span'); l.className = 'cl-tl'; l.textContent = ' ' + m[2];
+            b.append(i, l); if (!b.title) b.title = m[2]; if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', m[2]);
+        });
+        top.classList.add('clo-top');
+    }
+
     /* ═════════════ Enregistrements auprès du moteur ═════════════ */
     function install() {
         const CL = C(); if (!CL || install.done) return !!install.done; install.done = true;
@@ -1021,6 +1033,7 @@
         }
         // glisser des fichiers sur l'outil : la fenêtre « Ajouter des données » s'ouvre avec eux ; params.showLiving (case) → params.living
         CL.onOpen?.(tool => {
+            setTimeout(() => compactTop(tool), 0); // après les boutons ajoutés par les autres modules (📤 Envoyer vers…)
             tool.el.addEventListener('dragover', e => { if ([...(e.dataTransfer?.types || [])].includes('Files') && !tool.ro) { e.preventDefault(); tool.el.classList.add('clo-over'); } });
             tool.el.addEventListener('dragleave', e => { if (!tool.el.contains(e.relatedTarget)) tool.el.classList.remove('clo-over'); });
             tool.el.addEventListener('drop', e => { tool.el.classList.remove('clo-over'); if (!e.dataTransfer?.files?.length || tool.ro) return; e.preventDefault(); e.stopPropagation(); openAdd(tool, {files: [...e.dataTransfer.files]}); });

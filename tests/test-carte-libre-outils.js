@@ -309,6 +309,18 @@ const browserPart = async () => {
             await p.click('.cl-tool .clo-time [data-cl-cmd="clo-timeoff"]'); await until(p, () => !document.querySelector('.cl-tool .clo-time'), null, 'curseur retiré');
         });
         await ctx.close();
+        await t('navigateur : la barre du haut tient sur une ligne à 1440 et 1280 px (Enregistrer et × visibles à droite)', async () => {
+            for (const w of [1440, 1280]) {
+                const cx = await newCtx({viewport: {width: w, height: 900}}), pg = await cx.newPage(); watch(pg); await ready(pg);
+                await pg.evaluate(() => { window.LCNDA_EXT.carteLibre.open({title: 'Les moulins de Valombre et de Saint-Lacombe', layers: []}, {name: 'Les moulins de Valombre et de Saint-Lacombe'}); }); await toolOpen(pg); await pg.waitForSelector('.cl-top [data-clx="send"]', {timeout: 10000}).catch(() => {}); await pg.waitForTimeout(200);
+                const o = await pg.evaluate(() => { const top = document.querySelector('dialog.cl-tool .cl-top'), kids = [...top.children].filter(e => e.getClientRects().length && e.getBoundingClientRect().width > 0), r = kids.map(e => e.getBoundingClientRect());
+                    const b = s => document.querySelector(`dialog.cl-tool .cl-top ${s}`).getBoundingClientRect();
+                    return {rows: Math.max(...r.map(x => x.top + x.height / 2)) - Math.min(...r.map(x => x.top + x.height / 2)), sw: top.scrollWidth - top.clientWidth, save: b('[data-cl-cmd="save"]').right, close: b('[data-cl-cmd="close"]').right, h: top.getBoundingClientRect().height, vw: innerWidth}; });
+                assert.ok(o.rows < 6 && o.sw <= 1 && o.h < 60, `${w} px : ${JSON.stringify(o)}`); assert.ok(o.close <= o.vw && o.save < o.close && o.close > o.vw - 40, `${w} px : × à droite ${JSON.stringify(o)}`);
+                assert.ok(await pg.evaluate(() => [...document.querySelectorAll('dialog.cl-tool .cl-top .cl-tb')].every(b => (b.textContent.trim() || b.getAttribute('aria-label')) && (b.offsetWidth > 0))), 'chaque bouton garde un nom');
+                await shot(pg, `00-barre-${w}`); await cx.close();
+            }
+        });
         const c2 = await newCtx({viewport: {width: 390, height: 844}, colorScheme: 'dark'}); await c2.addInitScript(() => { try { localStorage.setItem('genealogie-design', JSON.stringify({preset: 'dark'})); } catch (_) {} });
         const q = await c2.newPage(); watch(q); await ready(q);
         await t('navigateur : 390 px sombre : la fenêtre « Ajouter des données » et le curseur du temps ne débordent pas', async () => {
@@ -323,6 +335,8 @@ const browserPart = async () => {
             await menuPick(q, 'Animation dans le temps'); await q.waitForSelector('.cl-tool .clo-time');
             const tb = await q.evaluate(() => { const e = document.querySelector('.cl-tool .clo-time'), b = e.getBoundingClientRect(), m = document.querySelector('.cl-tool [data-cl-map]').getBoundingClientRect(); return {x: b.x, r: b.right, sw: e.scrollWidth - e.clientWidth, h: b.height, gap: b.top - m.bottom, par: e.parentElement.className}; }); if (SHOTS) await q.locator('.cl-tool .clo-time').screenshot({path: path.join(SHOTS, '08-390-curseur.png')}); assert.ok(tb.x >= 0 && tb.r <= 391 && tb.sw <= 1, JSON.stringify(tb));
             await q.locator('.cl-tool .clo-time').scrollIntoViewIfNeeded(); await shot(q, '07-390-temps');
+            const top = await q.evaluate(() => { const t = document.querySelector('dialog.cl-tool .cl-top'), d = document.querySelector('dialog.cl-tool'); return {sw: t.scrollWidth - t.clientWidth, dw: d.scrollWidth - d.clientWidth, out: [...t.querySelectorAll('.cl-tb, .cl-name')].filter(e => { const b = e.getBoundingClientRect(); return b.width && (b.left < 0 || b.right > 391); }).length}; });
+            assert.ok(top.sw <= 1 && top.dw <= 1 && top.out === 0, `390 px : barre du haut ${JSON.stringify(top)}`);
         });
         await c2.close();
         await t('navigateur : aucune erreur JavaScript', () => { assert.deepEqual(errors, []); });

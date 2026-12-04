@@ -128,12 +128,12 @@
     /** la largeur d'un bloc dans la page telle qu'elle est dessinée (avant notre grille) : la plus proche de ¼ ⅓ ½ ⅔ ¾ 1 */
     function measure(root, blocks) {
         const W = root.clientWidth || root.getBoundingClientRect().width; if (!W) return;
-        const nat = root.__pb.natW = root.__pb.natW || {};
+        const nat = root.__pb.natW = root.__pb.natW || {}, solo = root.__pb.natSolo = root.__pb.natSolo || {};
         // un bloc seul sur sa ligne dans une page « l'un sous l'autre » : toute la ligne (12) — sa propre largeur (max-width, marges) s'y retrouve
         // telle quelle ; arrondi à ¾ il rétrécissait (ex. un panneau de 750 px sur 1005 : ¾ = 665 px). Une grille ou un flex : la part mesurée.
         const own = /^(inline-)?(grid|flex)$/.test(root.__pbNatDisp || ''), rc = new Map(blocks.filter(b => !b.el.hidden).map(b => [b.key, b.el.getBoundingClientRect()]));
         const alone = (k, a) => ![...rc].some(([k2, o]) => k2 !== k && o.height > 0 && o.top < a.bottom - 1 && o.bottom > a.top + 1);
-        blocks.forEach(b => { if (nat[b.key] || b.el.hidden) return; const a = rc.get(b.key), r = a.width / W; if (!r) return; if (!own && alone(b.key, a)) { nat[b.key] = '12'; return; } let best = '12', d = 9; WIDTHS.forEach(([v]) => { const e = Math.abs(Number(v) / 12 - r); if (e < d - 0.001) { d = e; best = v; } }); nat[b.key] = best; });
+        blocks.forEach(b => { if (nat[b.key] || b.el.hidden) return; const a = rc.get(b.key), r = a.width / W; if (!r) return; if (!own && alone(b.key, a)) { nat[b.key] = '12'; solo[b.key] = 1; return; } let best = '12', d = 9; WIDTHS.forEach(([v]) => { const e = Math.abs(Number(v) / 12 - r); if (e < d - 0.001) { d = e; best = v; } }); nat[b.key] = best; });
     }
     /** l'état d'une racine : {blocks, order (présents), full, lay, widthOf(k), isOff(k)} */
     function stateOf(root) {
@@ -148,7 +148,7 @@
         fn(lay, order);
         let i = 0; lay.order = s.full.map(k => (s.order.includes(k) ? order[i++] : k)).filter(Boolean);
         if (lay.order.join() === mergeFull(s.blocks.map(b => b.key), []).join() && !getLay(cfg.store, cfg.page).order.length) lay.order = []; // rien de changé dans l'ordre : rien de gardé
-        Object.keys(lay.width).forEach(k => { if (s.by.has(k) && lay.width[k] === defWidth(s.by.get(k), cfg)) delete lay.width[k]; });
+        Object.keys(lay.width).forEach(k => { if (s.by.has(k) && lay.width[k] === defWidth(s.by.get(k), cfg) && !(cfg.natSolo?.[k] && lay.width[k] === '12' && !cfg.widths?.[k])) delete lay.width[k]; });
         setLay(cfg.store, cfg.page, lay);
         apply(root);
         return before;
@@ -206,6 +206,8 @@
                 if (!flow) { if (el.style.order) el.style.order = ''; if (el.style.getPropertyValue('--pb-span')) el.style.removeProperty('--pb-span'); }
                 else { if (el.style.order !== String((i + 1) * 2)) el.style.order = String((i + 1) * 2); if (el.style.getPropertyValue('--pb-span') !== w) el.style.setProperty('--pb-span', w); }
                 el.classList.toggle('is-pb-narrow', Number(w) <= 4);
+                // seul sur sa ligne et rien de choisi : il garde sa propre largeur (max-width) dans la ligne entière (page-blocs.css)
+                el.classList.toggle('is-pb-natw', !!(cfg.natSolo?.[b.key] && !s.lay.width[b.key]));
                 if (off && !arr) { if (!el.hidden) el.hidden = true; el.classList.add('is-pb-off'); el.classList.remove('is-pb-ghost'); }
                 else { if (el.classList.contains('is-pb-off') && el.hidden) el.hidden = false; el.classList.toggle('is-pb-off', off); el.classList.toggle('is-pb-ghost', off && arr); }
                 if (lock) { el.querySelectorAll(':scope > .pb-more, :scope > summary > .pb-more, :scope > .pb-bar').forEach(x => x.remove()); return; }
