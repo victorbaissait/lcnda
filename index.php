@@ -1668,7 +1668,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-blocs-school.js?v=3" defer></script>
 <script src="assets/js/heritage-creations.js?v=5" defer></script>
 <script src="assets/js/app-correspondances-core.js?v=2" defer></script>
-<script src="assets/js/heritage-onglets-documents.js?v=39" defer></script>
+<script src="assets/js/heritage-onglets-documents.js?v=40" defer></script>
 <script src="assets/js/heritage-liseuse.js?v=1" defer></script>
 <script src="assets/js/app-albums-core.js?v=1" defer></script>
 <script src="assets/js/heritage-albums.js?v=2" defer></script>

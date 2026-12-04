@@ -84,7 +84,7 @@
     const personKey = p => `${fold(p.last || p.name)} ${fold(p.first)}`;
 
     /* ─── les données ─── */
-    let recFull = null, recFullLoading = null; // 📚 la liste complète des recueils (couverture, % transcrit…), pour les vignettes de droite
+    let recFull = null, recFullData = null, recFullLoading = null; // 📚 la liste complète des recueils (couverture, % transcrit…), pour les vignettes de droite
     let missing = []; // ✉️ les pièces manquantes notées dans les fils (lib/onglets.php, doc_missing_pieces)
     let recs = [], centers = new Map(), docs = null, loading = null, failed = '', cur = 0, shown = STEP, bar = null, cache = new Map();
     {   // « #documents/12 » : la fiche n° 12 (lien, ← → du navigateur)
@@ -578,7 +578,7 @@
     const wsRec = () => (modeOf() === 'recueils' ? String(readPref().wsRec ?? '') : '');
     function loadRecFull() {
         if (recFull || recFullLoading) return recFullLoading;
-        recFullLoading = A().api('recueils', {q: ''}).then(r => { recFull = r.recueils || []; }).catch(() => { recFull = []; }).finally(() => { recFullLoading = null; if (A().state?.module === 'documents') paintWorkspaceList(); });
+        recFullLoading = A().api('recueils', {q: ''}).then(r => { recFull = r.recueils || []; recFullData = r; }).catch(() => { recFull = []; recFullData = null; }).finally(() => { recFullLoading = null; if (A().state?.module === 'documents') paintWorkspaceList(); });
         return recFullLoading;
     }
     /** les documents montrés à droite : ceux du recueil choisi (ordre des pages), sinon la liste filtrée */
@@ -609,24 +609,50 @@
     }
     async function afterAlbum() { ext.albums?.invalidate?.(); if (A().state?.module !== 'documents') return; if (modeOf() === 'albums') await ext.albums.index(true); paintList(); paintWorkspaceList(); }
     document.addEventListener('lcnda:albums-changed', () => { if (A()?.state?.module === 'documents' && modeOf() === 'albums') ext.albums.index().then(() => paintList()); });
-    function recCardsHtml(list) {
+    /* 📁 🏛 comme Listes → Recueils : l'arbre « Par service et série | Mes dossiers » à gauche des vignettes (heritage-recueil-dossiers.js)
+       et « 📚 Recueils | 🏛 Par fonds » (heritage-recueil-fonds.js) ; les mêmes réglages retenus, le même « ↶ Annuler ». */
+    const RF = () => (ext.recueilFonds && (recFull || []).length ? ext.recueilFonds : null);
+    const fondsOn = () => RF()?.mode() === 'fonds';
+    /** après un rangement (ou un choix dans l'arbre) : tout de suite avec ce qu'on a, puis relu du serveur (dossiers, services, séries) */
+    function refreshRecFull() {
+        paintWorkspaceList();
+        A().api('recueils', {q: ''}).then(r => { recFull = r.recueils || []; recFullData = r; if (A().state?.module === 'documents' && modeOf() === 'recueils' && !wsRec()) paintWorkspaceList(); }).catch(() => {});
+    }
+    function paintRecCards(box, list) {
+        const ctx = {};
+        box.innerHTML = recCardsHtml(list, ctx);
+        if (!recFull) return;
+        if (fondsOn()) { const host = box.querySelector('[data-ong-rfhost]'); if (host) RF().paint(host, {q: ''}); return; }
+        const sec = box.querySelector('[data-ong-rcdsec]');
+        if (ctx.RD && sec) ctx.RD.mount(sec, {rows: ctx.rows, onChange: refreshRecFull});
+    }
+    function recCardsHtml(list, ctx = {}) {
         if (!recFull) { loadRecFull(); return UI().skeleton ? UI().skeleton(4) : `<div class="loading-block">${esc(T('Chargement…'))}</div>`; }
+        // « 📚 Recueils | 🏛 Par fonds » (le même choix que Listes → Recueils) ; « ＋ Nouveau recueil » (pas en mode consultation)
+        const F = RF(), mode = F ? F.mode() : 'list';
+        const toggle = F ? `<span class="segmented rf-mode ong-rfmode" role="radiogroup" aria-label="${esc(T('Façon de montrer les recueils'))}">${[['list', '📚 ' + T('Recueils')], ['fonds', '🏛 ' + T('Par fonds')]].map(([k, l]) => `<button type="button" role="radio" aria-checked="${mode === k}" class="${mode === k ? 'is-active' : ''}" data-ong-rfmode="${k}">${esc(l)}</button>`).join('')}</span>` : '';
+        const head = kiosk() && !toggle ? '' : `<div class="ong-recbar ong-recnewbar">${toggle || `<strong>📚 ${esc(T('Recueils'))}</strong>`}<span class="spacer"></span>${kiosk() ? '' : `<button type="button" class="button small" data-ong-recnew>${esc(T('＋ Nouveau recueil'))}</button>`}</div>`;
+        if (F && mode === 'fonds') return head + '<div class="rf-host ong-rfhost" data-ong-rfhost></div>';
         const st = bar?.state || {}, narrowed = !!(st.q || Object.values(st.filters || {}).some(v => (Array.isArray(v) ? v.length : !!v)));
         const cnt = new Map(); let none = 0;
         list.forEach(d => { const rr = d.recueils || []; if (!rr.length) none++; new Set(rr.map(x => x.id)).forEach(id => cnt.set(id, (cnt.get(id) || 0) + 1)); });
         const cover = r => (r.cover ? `<img src="media/${esc(encodeURIComponent(r.cover.thumbnail || r.cover.filename))}" alt="" loading="lazy">` : `<span class="ui-card-ico">${esc(r.icon || '📚')}</span>`);
-        const items = recFull.filter(r => !narrowed || cnt.get(r.id)).map(r => { const pct = r.pages ? Math.round(r.transcribed / r.pages * 100) : 0, n = cnt.get(r.id) || 0;
-            return {thumb: cover(r), name: `${r.icon || '📚'} ${r.title}`, open: `data-ong-wsrec="${r.id}"`, openLabel: T('Voir ses documents'), attrs: `data-ong-reccard="${r.id}"`,
+        const base = recFull.filter(r => !narrowed || cnt.get(r.id));
+        // 📁 l'arbre : le service, la série ou le dossier choisis à gauche filtrent les vignettes
+        const RD = ext.recueilDossiers && recFull.length ? ext.recueilDossiers : null, shown = RD ? RD.filter(base, recFullData || {recueils: recFull}) : base;
+        Object.assign(ctx, {RD, rows: base});
+        const items = shown.map(r => { const pct = r.pages ? Math.round(r.transcribed / r.pages * 100) : 0, n = cnt.get(r.id) || 0;
+            return {thumb: cover(r), name: `${r.icon || '📚'} ${r.title}`, open: `data-ong-wsrec="${r.id}"`, openLabel: T('Voir ses documents'), attrs: `data-ong-reccard="${r.id}"${RD ? ' ' + RD.itemAttrs(r) : ''}`,
                 lines: [[r.reference, r.place_text, r.date_text].filter(Boolean).join(' · ') || T('Sans cote'), `${plural(n, 'document', 'documents')} · ${plural(r.pages, 'page', 'pages')}`],
                 badges: [{text: T('{n} % transcrit', {n: String(pct)}), kind: pct >= 100 ? 'green' : pct ? 'blue' : 'grey'}, r.loose ? {text: plural(r.loose, 'photo à ranger', 'photos à ranger'), kind: 'yellow'} : null].filter(Boolean),
-                when: r.updated_at, whenLabel: 'Modifié', menu: [...(ext.liseuse && r.pages ? [`<button type="button" data-ong-recread="${r.id}">📖 ${esc(T('Liseuse'))}</button>`] : []), `<button type="button" data-ong-recopen="${r.id}">📚 ${esc(T('Ouvrir le recueil'))}</button>`]}; });
-        if (none && !foldedRecs().includes(0)) items.push({thumb: '<span class="ui-card-ico">🗂️</span>', name: T('Dans aucun recueil'), open: `data-ong-wsrec="none"`, openLabel: T('Voir ces documents'), attrs: 'data-ong-reccard="none"', lines: [plural(none, 'document', 'documents'), T('Ni rangés ni classés dans un recueil')]});
-        // ＋ Nouveau recueil : un recueil vide (nom, description), ouvert aussitôt à droite pour y mettre des documents
-        const head = kiosk() ? '' : `<div class="ong-recbar ong-recnewbar"><strong>📚 ${esc(T('Recueils'))}</strong><span class="spacer"></span><button type="button" class="button small" data-ong-recnew>${esc(T('＋ Nouveau recueil'))}</button></div>`;
+                when: r.updated_at, whenLabel: 'Modifié', menu: [...(ext.liseuse && r.pages ? [`<button type="button" data-ong-recread="${r.id}">📖 ${esc(T('Liseuse'))}</button>`] : []), `<button type="button" data-ong-recopen="${r.id}">📚 ${esc(T('Ouvrir le recueil'))}</button>`, ...(RD ? [RD.menuItem(r)].filter(Boolean) : [])]}; });
+        if (none && !foldedRecs().includes(0) && !RD?.active()) items.push({thumb: '<span class="ui-card-ico">🗂️</span>', name: T('Dans aucun recueil'), open: `data-ong-wsrec="none"`, openLabel: T('Voir ces documents'), attrs: 'data-ong-reccard="none"', lines: [plural(none, 'document', 'documents'), T('Ni rangés ni classés dans un recueil')]});
+        const wrap = html => (RD ? `<div class="ong-rcdsec" data-ong-rcdsec><div class="rcd-main" data-rcd-main>${html}</div></div>` : html);
+        if (!items.length && RD?.active() && base.length) return head + wrap(RD.emptyHtml()); // le dossier (le service, la série) choisi est vide
         // une recherche ou un filtre en cours : les recueils existent, aucun ne contient les documents trouvés (pas « aucun recueil »)
-        if (!items.length && recFull.length && narrowed) return head + A().emptyState({icon: '🔎', text: T('Aucun recueil ne contient les documents trouvés'), hint: T('{n} existent : retire la recherche ou le filtre de la colonne de gauche pour les voir.', {n: plural(recFull.length, 'recueil', 'recueils')})});
+        if (!items.length && recFull.length && narrowed) return head + wrap(A().emptyState({icon: '🔎', text: T('Aucun recueil ne contient les documents trouvés'), hint: T('{n} existent : retire la recherche ou le filtre de la colonne de gauche pour les voir.', {n: plural(recFull.length, 'recueil', 'recueils')})}));
         if (!items.length) return head + A().emptyState({icon: '📚', text: T('Aucun recueil pour l’instant'), hint: T('« ☑ Choisir plusieurs », puis « 📚 Faire un recueil » : les documents choisis deviennent ses pages, dans l’ordre des clics.'), action: kiosk() ? null : {label: T('＋ Nouveau recueil'), attrs: 'data-empty-click="[data-ong-recnew]"'}});
-        return head + UI().cardsHtml(items);
+        return head + wrap(UI().cardsHtml(items));
     }
     /* ─── 🗺 Carte et 📅 Frise : les documents trouvés, par lieu ou par décennie (réglage retenu) ─── */
     const WS_VIEWS = [['cards', '▦ Vignettes'], ['map', '🗺 Carte'], ['time', '📅 Frise']];
@@ -807,7 +833,7 @@
         if ((docs || []).length && CO() && modeOf() === 'letters' && !pick.on) { const k = wsEx(); if (k == null) box.innerHTML = exCardsHtml(all); else paintExWs(box, all, k); return; }
         if ((docs || []).length && CO() && modeOf() === 'sorts' && !pick.on && !wsSort()) { box.innerHTML = sortCardsHtml(all); return; }
         if (!(docs || []).length) { box.innerHTML = A().emptyState({icon: '📄', text: 'Aucun document pour l’instant', hint: 'Les photos, actes, lettres et papiers ajoutés aux fiches (ou importés) arrivent ici, sans rien ressaisir.', action: kiosk() ? null : {label: '⤒ Importer des documents', attrs: 'data-empty-click="[data-ong-import]"'}}); return; }
-        if (modeOf() === 'recueils' && !wsRec() && !pick.on) { box.innerHTML = recCardsHtml(all); return; }
+        if (modeOf() === 'recueils' && !wsRec() && !pick.on) { paintRecCards(box, all); return; }
         if (modeOf() === 'albums' && ext.albums && !pick.on) { // 📒 les albums en vignettes, ou l'album choisi (ses photos dans l'ordre, ses pages)
             const st = bar?.state || {}, narrowed = !!(st.q || Object.values(st.filters || {}).some(v => (Array.isArray(v) ? v.length : !!v)));
             ext.albums.paintWorkspace(box, {docs: all, narrowed, album: String(readPref().wsAlbum || ''), setAlbum: showAlbum, openDoc: id => select(Number(id))}); return;
@@ -1083,7 +1109,7 @@
     document.addEventListener('click', async e => {
         const page = e.target.closest?.('#workspace [data-ong-page]'); if (!page || A().state?.module !== 'documents') return;
         const b = e.target.closest('button, a'); if (!b) return;
-        if (b.matches('[data-ong-missadd], [data-ong-missdel], [data-ong-zoom], [data-ong-dupopen], [data-ong-inline-cancel], [data-ong-inline-save], [data-empty-click]') || b.closest('.pk, .sel-bar, [data-alb-host]')) return; // leurs propres écouteurs (📒 les albums : heritage-albums.js)
+        if (b.matches('[data-ong-missadd], [data-ong-missdel], [data-ong-zoom], [data-ong-dupopen], [data-ong-inline-cancel], [data-ong-inline-save], [data-empty-click]') || b.closest('.pk, .sel-bar, [data-alb-host], .rcd-side, [data-ong-rfhost]') || b.matches('[data-rcd-move]')) return; // 📁 🏛 (heritage-recueil-dossiers.js, heritage-recueil-fonds.js) // leurs propres écouteurs (📒 les albums : heritage-albums.js)
         if (b.matches('[data-ong-pick]')) { pick.on = !pick.on; pick.into = null; if (!pick.on) pick.ids = []; if ((modeOf() === 'recueils' && !wsRec()) || modeOf() === 'albums') paintWorkspaceList(); paintPick(); return; }
         if (b.matches('[data-ong-importdir]')) { // 📁 un dossier avec ses sous-dossiers (app-import-dossier.js) ; Documents se relit tout seul (lcnda:media-changed)
             if (kiosk()) return A().toast(T('Mode consultation : rien ne peut être ajouté.'), 'error');
@@ -1124,6 +1150,7 @@
             return;
         }
         if (b.matches('[data-ong-wsrec]')) { showRec(b.dataset.ongWsrec); return; }
+        if (b.matches('[data-ong-rfmode]')) { ext.recueilFonds?.setMode(b.dataset.ongRfmode); paintWorkspaceList(); return; } // 🏛 « Par fonds » (retenu, comme dans Listes)
         if (b.matches('[data-ong-wsex]')) { showEx(b.dataset.ongWsex === '' && !b.closest('[data-ong-excard]') ? null : b.dataset.ongWsex); return; }
         if (b.matches('[data-ong-pcview]')) { writePref({pcView: b.dataset.ongPcview}); paintWorkspaceList(); return; }
         if (b.matches('[data-ong-exview]')) { writePref({exView: b.dataset.ongExview}); paintWorkspaceList(); return; }

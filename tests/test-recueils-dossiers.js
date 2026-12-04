@@ -8,6 +8,9 @@
  *  - un dossier supprimé depuis son ⋯ revient avec « ↶ Annuler » ; « ＋ Nouveau dossier » ;
  *  - la fenêtre « Modifier » : la série se remplit d'après la cote ; le dossier se choisit ;
  *  - mode consultation : l'arbre se voit, rien ne se change ; 390 px sombre : un tiroir en haut, rien ne dépasse.
+ *  - Documents → « 📚 Recueils » : le même arbre à gauche des vignettes (service et série | mes dossiers, choisir filtre les vignettes,
+ *    glisser pour ranger + « ↶ Annuler », « Déplacer vers… » au clavier), le même « 📚 Recueils | 🏛 Par fonds » (le même choix retenu
+ *    que Listes), mode consultation sans rangement, pas de ⋯ en trop (au plus un par vignette), 390 px sombre sans débordement.
  *   node tests/test-recueils-dossiers.js   (captures : SHOTS=/chemin node tests/test-recueils-dossiers.js) */
 'use strict';
 process.env.GENEALOGY_SKIP_REFERENCE = '1';
@@ -43,6 +46,7 @@ $b = $mk(['title' => 'Intendance LACOMBE', 'reference' => 'C 1234', 'archive_ser
 $c = $mk(['title' => 'Registre DURAND', 'reference' => '4 E 12', 'archive_service_id' => $s1, 'series' => '4 E']);
 $d = $mk(['title' => 'Cahier VALOMBRE', 'place_text' => 'Mairie de Valombre']);
 $e = $mk(['title' => 'Carnet LACOMBE']);
+$pdo->exec("INSERT INTO media(id,title,filename,thumbnail,media_type) VALUES(1,'Acte MAZAUD','','','document')"); // Documents n'est pas vide
 echo json_encode(['ok' => 1, 'a' => $a, 'b' => $b, 'c' => $c, 'd' => $d, 'e' => $e, 's1' => $s1]);`], {cwd: root, encoding: 'utf8', env});
     if (seed.status !== 0 || !/"ok"/.test(seed.stdout)) { console.error(seed.stderr || seed.stdout); process.exit(1); }
     const {a, b, c, d, e, s1} = JSON.parse(seed.stdout);
@@ -186,10 +190,105 @@ echo json_encode(['ok' => 1, 'a' => $a, 'b' => $b, 'c' => $c, 'd' => $d, 'e' => 
             await p.evaluate(() => document.body.classList.remove('is-kiosk'));
         });
 
+        /* ─── Documents → « 📚 Recueils » : le même arbre, le même « Par fonds » ─── */
+        const openDocs = async () => {
+            await p.evaluate(() => window.LCNDA_APP.setModule('documents'));
+            await p.waitForSelector('#sidebar-footer [data-ong-allrec]', {timeout: 20000});
+            await p.click('#sidebar-footer [data-ong-allrec]');
+            await p.waitForSelector('#workspace [data-ong-reccard], #workspace .rf-host', {timeout: 20000}); await sleep(200);
+        };
+        const dshown = () => p.evaluate(() => [...document.querySelectorAll('#workspace [data-ong-reccard][data-rcd-id] .ui-card-name')].map(x => x.textContent.replace(/^\S+\s/, '').trim()).sort());
+        const errToast = () => p.evaluate(() => [...document.querySelectorAll('.toast')].some(x => /pas pu être relu/.test(x.textContent)));
+        await p.evaluate(() => { localStorage.removeItem('genealogie-recueils-dossiers'); localStorage.setItem('genealogie-recueils-vue', 'list'); });
+        await openDocs();
+        await t('Documents → Recueils : l’arbre « 🏛 Par service et série | 📁 Mes dossiers » à gauche des vignettes, « 📚 Recueils | 🏛 Par fonds » en haut', async () => {
+            assert.ok(await p.locator('#workspace .ong-rcdsec .rcd-side .rcd-tree').isVisible());
+            assert.equal(await p.locator('#workspace [data-rcd-view]').count(), 2);
+            assert.equal(await p.locator('#workspace [data-ong-rfmode]').count(), 2);
+            assert.ok(await p.locator('#workspace [data-ong-recnew]').isVisible());
+            assert.match(await p.textContent('#workspace .rcd-tip'), /Glisse un recueil sur un service ou une série/);
+            assert.equal((await dshown()).length, 5);
+            assert.ok(await p.locator('#workspace [data-ong-reccard="none"]').count(), '« Dans aucun recueil » reste là quand tout est montré');
+            const box = await p.evaluate(() => { const s = document.querySelector('#workspace .rcd-side').getBoundingClientRect(), c = document.querySelector('#workspace .rcd-main').getBoundingClientRect(); return {side: s.right <= c.left + 1, top: Math.abs(s.top - c.top) < 4}; });
+            assert.deepEqual(box, {side: true, top: true}, 'l’arbre à gauche, les vignettes à droite');
+            await shot(p, 'documents-recueils-1440-auto');
+        });
+        await t('Documents → Recueils : choisir un service, une série filtre les vignettes (« Dans aucun recueil » s’efface)', async () => {
+            await pick('C'); assert.deepEqual(await dshown(), ['Intendance LACOMBE']);
+            assert.equal(await p.locator('#workspace [data-ong-reccard="none"]').count(), 0);
+            await pick('AD Valombre'); assert.deepEqual(await dshown(), ['Intendance LACOMBE', 'Minutes MAZAUD 1820', 'Registre DURAND']);
+            await pick('Tous les recueils'); assert.equal((await dshown()).length, 5);
+        });
+        await t('Documents → Recueils : glisser un recueil sur un service le range là ; « ↶ Annuler »', async () => {
+            const before = (await list()).find(r => r.id === d).archive_service_id;
+            assert.equal(before, 0);
+            await p.locator(`#workspace [data-rcd-id="${d}"]`).dragTo(node('AD Valombre'));
+            await p.waitForFunction(() => [...document.querySelectorAll('#workspace .rcd-node')].some(n => n.querySelector('.rcd-lab').textContent === 'AD Valombre' && n.querySelector('.rcd-n').textContent === '4'), null, {timeout: 10000});
+            assert.equal((await list()).find(r => r.id === d).archive_service_id, s1);
+            assert.match(await p.locator('.toast').last().textContent(), /Cahier VALOMBRE.*AD Valombre/);
+            await undo();
+            assert.equal((await list()).find(r => r.id === d).archive_service_id, 0);
+            await p.waitForFunction(() => [...document.querySelectorAll('#workspace .rcd-node')].some(n => n.querySelector('.rcd-lab').textContent === 'AD Valombre' && n.querySelector('.rcd-n').textContent === '3'), null, {timeout: 10000});
+            assert.equal(await errToast(), false);
+        });
+        await t('Documents → Recueils : « 📁 Mes dossiers » (le même réglage que Listes) ; choisir un dossier filtre ; glisser + « ↶ Annuler »', async () => {
+            await p.click('#workspace [data-rcd-view="free"]'); await p.waitForSelector('#workspace [data-rcd-key="none"]');
+            assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-recueils-dossiers')).view), 'free');
+            await pick('Famille MAZAUD'); assert.deepEqual(await dshown(), ['Cahier VALOMBRE']);
+            await pick('Tous les recueils');
+            await p.locator(`#workspace [data-rcd-id="${b}"]`).dragTo(node('Famille MAZAUD'));
+            await p.waitForFunction(() => [...document.querySelectorAll('#workspace .rcd-node')].some(n => n.querySelector('.rcd-lab').textContent === 'Famille MAZAUD' && n.querySelector('.rcd-n').textContent === '2'), null, {timeout: 10000});
+            assert.equal(await folderOf(b), F3);
+            await undo(); assert.equal(await folderOf(b), 0);
+            assert.equal(await errToast(), false);
+            await shot(p, 'documents-recueils-1440-mes-dossiers');
+        });
+        await t('Documents → Recueils : au clavier, « 📁 Déplacer vers… » dans le ⋯ d’une vignette', async () => {
+            const card = p.locator(`#workspace [data-rcd-id="${c}"]`);
+            await card.locator('summary').focus(); await p.keyboard.press('Enter');
+            await p.locator('.ui-actmenu .ui-actmenu-i', {hasText: 'Déplacer vers…'}).focus(); await p.keyboard.press('Enter');
+            await p.waitForSelector('[data-rcd-to]');
+            await p.selectOption('[data-rcd-to]', String(F3));
+            await p.locator('dialog[open] button[type=submit]').click();
+            await p.waitForFunction(() => [...document.querySelectorAll('#workspace .rcd-node')].some(n => n.querySelector('.rcd-lab').textContent === 'Famille MAZAUD' && n.querySelector('.rcd-n').textContent === '2'), null, {timeout: 10000});
+            assert.equal(await folderOf(c), F3);
+            await undo(); assert.equal(await folderOf(c), 0);
+            assert.equal(await errToast(), false);
+        });
+        await t('Documents → Recueils : pas de ⋯ en trop (au plus un par vignette, aucun sur l’arbre)', async () => {
+            await sleep(900); // ui-page-blocs regarde la page après 350 ms
+            const n = await p.evaluate(() => [...document.querySelectorAll('#workspace [data-ong-reccard]')].map(c => [...c.querySelectorAll('button, summary')].filter(x => x.getClientRects().length && /^[⋯…]$/.test(x.textContent.trim())).length));
+            assert.ok(n.length >= 5 && n.every(x => x <= 1), JSON.stringify(n));
+            assert.equal(await p.locator('#workspace .ong-rcdsec .pb-more, #workspace .rcd-side .pb-more').count(), 0);
+        });
+        await t('Documents → Recueils : « 🏛 Par fonds » (le même choix que Listes, retenu) puis « 📚 Recueils »', async () => {
+            await p.click('#workspace [data-ong-rfmode="fonds"]');
+            await p.waitForSelector('#workspace .rf-fonds-view', {timeout: 15000});
+            assert.equal(await p.locator('#workspace .rcd-tree').count(), 0);
+            assert.equal(await p.evaluate(() => localStorage.getItem('genealogie-recueils-vue')), 'fonds');
+            assert.match(await p.textContent('#workspace .rf-fonds-view'), /Intendance LACOMBE/);
+            assert.equal(await p.getAttribute('#workspace [data-ong-rfmode="fonds"]', 'aria-checked'), 'true');
+            await shot(p, 'documents-recueils-1440-fonds');
+            await p.evaluate(() => { const A = window.LCNDA_APP; A.state.hRecueil = {id: 0}; A.state.listType = 'recueils'; A.setModule('listes'); }); // Listes → Recueils : le même choix
+            await p.waitForSelector('[data-rc-mode="fonds"]', {timeout: 20000});
+            assert.equal(await p.getAttribute('[data-rc-mode="fonds"]', 'aria-checked'), 'true');
+            await openDocs();
+            await p.click('#workspace [data-ong-rfmode="list"]'); await p.waitForSelector('#workspace .rcd-tree');
+            assert.equal(await p.evaluate(() => localStorage.getItem('genealogie-recueils-vue')), 'list');
+            assert.equal(await errToast(), false);
+        });
+        await t('Documents → Recueils, mode consultation : l’arbre et « Par fonds » se voient, rien ne se range ni ne se crée', async () => {
+            await p.evaluate(() => { document.body.classList.add('is-kiosk'); window.LCNDA_EXT.onglets.documents.render(); });
+            await p.waitForSelector('#workspace .rcd-tree', {timeout: 15000}); await sleep(200);
+            assert.ok(await p.locator('#workspace [data-ong-rfmode]').first().isVisible());
+            assert.equal(await p.locator('#workspace .rcd-more, #workspace .rcd-add, #workspace [data-rcd-move], #workspace [draggable="true"], #workspace [data-ong-recnew], #workspace .rcd-tip').count(), 0);
+            await p.evaluate(() => { document.body.classList.remove('is-kiosk'); window.LCNDA_EXT.onglets.documents.render(); });
+        });
+
         const ctx2 = await browser.newContext({viewport: {width: 390, height: 844}, deviceScaleFactor: 1});
         const q = await ctx2.newPage(); q.on('pageerror', x => errs.push(x.message));
         await q.goto(base); await q.waitForFunction(() => window.LCNDA_EXT?.recueilDossiers && window.LCNDA_APP?.state?.csrf, null, {timeout: 30000});
-        await q.evaluate(() => { document.documentElement.setAttribute('data-theme', 'dark'); localStorage.setItem('genealogie-recueils-dossiers', JSON.stringify({view: 'free'})); const A = window.LCNDA_APP; A.state.hRecueil = {id: 0}; A.state.listType = 'recueils'; A.setModule('listes'); });
+        await q.evaluate(() => { document.documentElement.setAttribute('data-theme', 'dark'); localStorage.setItem('genealogie-recueils-dossiers', JSON.stringify({view: 'free'})); localStorage.setItem('genealogie-recueils-vue', 'list'); const A = window.LCNDA_APP; A.state.hRecueil = {id: 0}; A.state.listType = 'recueils'; A.setModule('listes'); });
         await q.waitForSelector('.rcd-tree', {state: 'attached', timeout: 20000}); await sleep(300);
         await t('390 px sombre : un tiroir en haut (fermé), il s’ouvre ; rien ne dépasse', async () => {
             assert.equal(await q.evaluate(() => document.querySelector('.rcd-drawer').open), false);
@@ -200,6 +299,22 @@ echo json_encode(['ok' => 1, 'a' => $a, 'b' => $b, 'c' => $c, 'd' => $d, 'e' => 
             assert.ok(await q.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'débordement horizontal');
             assert.deepEqual(await q.evaluate(() => [...document.querySelectorAll('.rcd-side *')].filter(x => x.getClientRects().length && x.getBoundingClientRect().right > window.innerWidth + 1).map(x => x.className || x.tagName)), []);
             await shot(q, 'recueils-dossiers-390-sombre');
+        });
+        await t('Documents → Recueils, 390 px sombre : le tiroir, « Par fonds », les vignettes ; rien ne dépasse', async () => {
+            await q.evaluate(() => window.LCNDA_APP.setModule('documents'));
+            await q.waitForSelector('#sidebar-footer [data-ong-allrec]', {state: 'attached', timeout: 20000});
+            await q.evaluate(() => document.querySelector('#sidebar-footer [data-ong-allrec]').click());
+            await q.waitForSelector('#workspace .rcd-drawer', {state: 'attached', timeout: 20000}); await sleep(300);
+            await q.evaluate(() => document.querySelector('#workspace .rcd-drawer').scrollIntoView());
+            assert.equal(await q.evaluate(() => document.querySelector('#workspace .rcd-drawer').open), false);
+            await q.click('#workspace .rcd-sum'); await sleep(200);
+            assert.ok(await q.locator('#workspace .rcd-tree').isVisible());
+            const over = () => q.evaluate(() => [document.documentElement.scrollWidth <= window.innerWidth + 1, [...document.querySelectorAll('#workspace .ong-recnewbar *, #workspace .ong-rcdsec *')].filter(x => x.getClientRects().length && x.checkVisibility() && x.getBoundingClientRect().right > window.innerWidth + 1).map(x => x.className || x.tagName)]); // (checkVisibility : pas le menu d'un ⋯ fermé)
+            assert.deepEqual(await over(), [true, []]);
+            await shot(q, 'documents-recueils-390-sombre');
+            await q.click('#workspace [data-ong-rfmode="fonds"]'); await q.waitForSelector('#workspace .rf-fonds-view', {timeout: 15000});
+            assert.ok(await q.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'débordement horizontal (fonds)');
+            await q.click('#workspace [data-ong-rfmode="list"]'); await q.waitForSelector('#workspace .rcd-tree', {state: 'attached'});
         });
         await t('aucune erreur dans la page', async () => assert.deepEqual(errs, []));
     } finally { await browser.close(); proc.kill(); fs.rmSync(tmp, {recursive: true, force: true}); }
