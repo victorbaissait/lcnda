@@ -8,13 +8,15 @@
 #     --core : le cœur livré avec l'app (assets/data/especes-monde.json.gz) : les plus connues de chaque groupe (nombre d'articles
 #              dans les Wikipédias), plafonnées par groupe (CORE_CAP), toutes les races et variétés ayant un nom français ;
 #     --full : le pack facultatif « toutes les espèces » (tv-especes_monde.json.gz : 📦 grands packs, version telech-v-donnees) ;
-#     --min-sl : ne pas chercher les espèces de moins de N articles (défaut 3 ; 12 pour un essai rapide du seul cœur).
+#     --min-sl : ne pas chercher les espèces de moins de N articles dans les Wikipédias (défaut 6 ; 15 pour un essai rapide du seul cœur).
 #
 # Source : le service de requêtes officiel de Wikidata (query.wikidata.org, SPARQL), données CC0 1.0
 # (https://www.wikidata.org/wiki/Wikidata:Licensing). Rien d'autre. User-Agent descriptif, une requête à la fois, une pause entre deux,
 # Retry-After respecté (scripts/telech-l/wm.py) ; les réponses sont gardées dans le cache (TL_RAW) : relancer ne redemande rien.
 # Ce qui est gardé : un article dans Wikipédia en français, ou au moins un nom français (différent du nom scientifique).
-# Une requête trop lourde (coupée à 60 s par le service) est refaite groupe par groupe (les taxons enfants), jamais forcée.
+# Les espèces : celles qui ont un article dans Wikipédia en français, demandées par nombre d'articles (index direct du service), puis
+# rangées dans leur groupe en remontant leurs taxons parents (P171) niveau par niveau — pas de longue descente d'arbre (trop lourde).
+# Une requête trop lourde (coupée à 60 s par le service) est refaite page par page, jamais forcée.
 import gzip, json, os, re, sys, time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'telech-l'))
@@ -23,7 +25,7 @@ import wm  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 wm.UA = 'LCNDA-genealogie/1.0 (catalogue especes; https://github.com/victorbaissait/lcnda)' + (
     ('; ' + os.environ['TL_UA_CONTACT'].strip()) if (os.environ.get('TL_UA_CONTACT') or '').strip() else '')
-wm.GAP['query.wikidata.org'] = float(os.environ.get('ESP_WDQS_GAP') or 2)
+wm.GAP['query.wikidata.org'] = float(os.environ.get('ESP_WDQS_GAP') or 5)
 LANGS = ['en', 'es', 'de', 'it', 'pt', 'pl', 'nl']
 SOURCE_URL = 'https://www.wikidata.org/wiki/Wikidata:Licensing'
 
@@ -84,34 +86,89 @@ def qn(u):
     return q if re.match(r'^Q\d+$', q) else ''
 
 
-# ───────── 1. les espèces sous une racine (découpée en taxons enfants quand la requête est trop lourde) ─────────
-def species_under(root, min_sl, split=False, depth=0, seen=None):
-    seen = seen if seen is not None else set()
-    if root in seen:
-        return {}
-    seen.add(root)
-    if not split:
-        try:
-            rows = sparql(f'SELECT ?x ?sl WHERE {{ ?x wdt:P171+ wd:{root} ; wdt:P105 wd:Q7432 ; wikibase:sitelinks ?sl . FILTER(?sl >= {min_sl}) }}', tries=1)
-            log(f'{"  " * depth}{root} : {len(rows)} espèces')
-            return {qn(v(b, 'x')): int(v(b, 'sl') or 0) for b in rows if qn(v(b, 'x'))}
-        except Exception as e:  # noqa — trop lourd : par enfants
-            log(f'{"  " * depth}{root} : trop lourd ({str(e)[:60]}) → par taxons enfants')
-            time.sleep(8)
-    kids = sparql(f'SELECT ?c ?r ?sl WHERE {{ ?c wdt:P171 wd:{root} . OPTIONAL {{ ?c wdt:P105 ?r }} OPTIONAL {{ ?c wikibase:sitelinks ?sl }} }}')
+# ───────── 1. les espèces qui ont un article dans Wikipédia en français, par nombre d'articles (index du service : rapide) ─────────
+def candidates(min_sl):
+    """{Q: articles} : espèces (P105 = Q7432) avec un article frwiki, de min_sl articles ou plus. Une valeur à la fois (l'index « nombre
+    d'articles » est direct) ; les grandes valeurs ensemble. Une plage qui échoue : valeur par valeur ; une valeur trop lourde (réponse
+    coupée) : page par page, sans frwiki (l'article est revu avec les détails)."""
     out = {}
-    for b in kids:
-        c = qn(v(b, 'c'))
-        if not c:
+
+    def one(lo, hi):
+        vals = ' '.join(str(n) for n in range(lo, hi + 1))
+        try:
+            return sparql(f'SELECT ?x ?sl WHERE {{ VALUES ?sl {{ {vals} }} ?x wikibase:sitelinks ?sl ; wdt:P105 wd:Q7432 . '
+                          f'?a schema:about ?x ; schema:isPartOf <https://fr.wikipedia.org/> . }}', tries=2 if lo == hi else 1)
+        except Exception as e:  # noqa
+            time.sleep(10)
+            if lo < hi:
+                log(f'  {lo}–{hi} articles : échec ({str(e)[-40:]}) → valeur par valeur')
+                return [b for n in range(hi, lo - 1, -1) for b in one(n, n)]
+            log(f'  {lo} articles : trop lourd ({str(e)[-40:]}) → page par page')
+            rows, off = [], 0
+            while True:
+                page = sparql(f'SELECT ?x ?sl WHERE {{ BIND({lo} AS ?sl) ?x wikibase:sitelinks {lo} ; wdt:P105 wd:Q7432 . }} LIMIT 40000 OFFSET {off}')
+                rows += page
+                off += 40000
+                if len(page) < 40000:
+                    return rows
+
+    steps = [(200, 2000), (100, 199), (60, 99), (40, 59), (30, 39), (25, 29), (20, 24)] + [(n, n) for n in range(19, min_sl - 1, -1)]
+    for lo, hi in steps:
+        if hi < min_sl:
             continue
-        if qn(v(b, 'r')) == 'Q7432':
-            if int(v(b, 'sl') or 0) >= min_sl:
-                out[c] = int(v(b, 'sl') or 0)
-            continue
-        if int(v(b, 'sl') or 0) < 2 and qn(v(b, 'r')) in ('Q34740', 'Q68947'):   # un genre ou une sous-espèce presque inconnus : rien d'utile dessous
-            continue
-        out.update(species_under(c, min_sl, False, depth + 1, seen))
+        lo = max(lo, min_sl)
+        rows = one(lo, hi)
+        for b in rows:
+            q = qn(v(b, 'x'))
+            if q:
+                out[q] = int(v(b, 'sl') or 0)
+        log(f'  {lo}–{hi} articles : {len(rows)} espèces (en tout {len(out)})')
     return out
+
+
+PARENTS = {}
+
+
+def parents(qids):
+    """le taxon parent (P171) de chacun, par paquets (rapide : rien que des recherches directes)"""
+    todo = [q for q in dict.fromkeys(qids) if q not in PARENTS]
+    for i in range(0, len(todo), 1500):
+        ch = todo[i:i + 1500]
+        for q in ch:
+            PARENTS[q] = []
+        for b in sparql(f'SELECT ?x ?p WHERE {{ VALUES ?x {{ {" ".join("wd:" + q for q in ch)} }} ?x wdt:P171 ?p }}'):
+            x, p = qn(v(b, 'x')), qn(v(b, 'p'))
+            if x and p and p not in PARENTS[x]:
+                PARENTS[x].append(p)
+
+
+def classify(qids, roots):
+    """{Q: racine} : on remonte les taxons parents, niveau par niveau, jusqu'à une des racines (40 niveaux au plus)"""
+    rootset = set(roots)
+    front = set(qids)
+    seen = set()
+    for _ in range(40):
+        front = {q for q in front if q not in seen and q not in rootset}
+        if not front:
+            break
+        parents(front)
+        seen |= front
+        front = {p for q in front for p in PARENTS.get(q, [])}
+    memo = {}
+
+    def up(q, depth=0):
+        if q in rootset:
+            return q
+        if q in memo or depth > 60:
+            return memo.get(q, '')
+        memo[q] = ''
+        for p in PARENTS.get(q, []):
+            r = up(p, depth + 1)
+            if r:
+                memo[q] = r
+                break
+        return memo[q]
+    return {q: up(q) for q in qids if up(q)}
 
 
 # ───────── 2. les détails, par paquets (VALUES) ─────────
@@ -178,15 +235,6 @@ def row(kind, q, d, g, esp='', pays=None):
 
 
 # ───────── 3. les groupes ─────────
-def wild(kind, g, roots, split, min_sl):
-    sp = {}
-    for r in roots:
-        log(f'{g} : {r}')
-        sp.update(species_under(r, min_sl, split))
-    log(f'{g} : {len(sp)} espèces de {min_sl} articles ou plus')
-    return sp
-
-
 def breeds():
     rows = sparql('SELECT DISTINCT ?x ?cls WHERE { ?x wdt:P31 ?c . ?c wdt:P279* ?cls . ?cls wdt:P279* wd:Q38829 . VALUES ?cls { '
                   + ' '.join('wd:' + c for c in BREED_SP) + ' wd:Q38829 } }')
@@ -221,30 +269,33 @@ def cultivars():
 def build(min_sl):
     data = {'animal': [], 'plante': []}
     used = set()
-    tree_qs = {}
     # plantes cultivées : un taxon « source de » (P1672) un produit (fruit, légume, bois, fibre…)
     crop = {qn(v(b, 'x')) for b in sparql('SELECT DISTINCT ?x WHERE { ?x wdt:P1672 [] ; wdt:P105 wd:Q7432 }')}
     log(f'taxons « source de » quelque chose (P1672) : {len(crop)}')
+    cands = candidates(min_sl)
+    root_group = {}
     for kind in ('animal', 'plante'):
         for g, ic, lab, roots, split, cap in GROUPS[kind]:
-            if not roots:
-                continue
-            sp = wild(kind, g, roots, split, min_sl)
-            sp = {q: s for q, s in sp.items() if q not in used}
-            det = details(sorted(sp, key=lambda q: -sp[q]))
-            for q, d in det.items():
-                gg = g
-                if kind == 'plante':
-                    gen = (d['gen'] or d['la'].split(' ')[0]) if (d['gen'] or d['la']) else ''
-                    if g in ('fleurs', 'arbres') and gen in TREE_GENERA or g == 'arbres':
-                        gg = 'arbres'
-                    elif q in crop and g == 'fleurs':
-                        gg = 'cultivees'
-                r = row(kind, q, d, gg)
-                if r:
-                    data[kind].append(r)
-                    used.add(q)
-            log(f'{g} : {sum(1 for r in data[kind] if r[4] == g)} gardées')
+            for r in roots:
+                root_group[r] = (kind, g)
+    where = classify(list(cands), list(root_group))
+    log(f'espèces classées : {len(where)} sur {len(cands)} (les autres : champignons, bactéries, fossiles hors des groupes…)')
+    det = details(sorted(where, key=lambda q: -cands[q]))
+    for q, d in det.items():
+        kind, g = root_group[where[q]]
+        gg = g
+        if kind == 'plante':
+            gen = d['gen'] or (d['la'].split(' ')[0] if d['la'] else '')
+            if g == 'arbres' or (g == 'fleurs' and gen in TREE_GENERA):
+                gg = 'arbres'
+            elif q in crop and g == 'fleurs':
+                gg = 'cultivees'
+        r = row(kind, q, d, gg)
+        if r:
+            data[kind].append(r)
+            used.add(q)
+    for kind in ('animal', 'plante'):
+        log(kind + ' : ' + stats(data[kind]))
     # plantes cultivées hors des racines (rares) : déjà dans « fleurs » si elles en sont
     # races
     br = breeds()
@@ -314,7 +365,7 @@ def main():
     a = sys.argv[1:]
     opt = lambda k, d=None: a[a.index(k) + 1] if k in a and a.index(k) + 1 < len(a) else d  # noqa: E731
     core_out, full_out = opt('--core'), opt('--full')
-    min_sl = int(opt('--min-sl', os.environ.get('ESP_MIN_SL') or 3))
+    min_sl = int(opt('--min-sl', os.environ.get('ESP_MIN_SL') or 6))
     if not core_out and not full_out:
         core_out = os.path.join(ROOT, 'assets', 'data', 'especes-monde.json.gz')
     log(f'Catalogue des espèces du monde : Wikidata (CC0), espèces de {min_sl} articles ou plus')

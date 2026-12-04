@@ -1,0 +1,124 @@
+# 🌍🐾🌱 Espèces du monde : le catalogue (faune sauvage, races domestiques de tous les pays, plantes, variétés et cépages) — fabriqué
+# par scripts/especes/catalogue-monde.py depuis le service de requêtes officiel de Wikidata (query.wikidata.org ; données CC0 1.0,
+# https://www.wikidata.org/wiki/Wikidata:Licensing). Lu SANS Internet par lib/especes_monde.php (sélecteurs « 🐾 L'espèce » et 🌱 Plantes).
+#  - le cœur, livré avec l'app : assets/data/especes-monde.json.gz (les plus connues de chaque groupe, toutes les races et variétés
+#    qui ont un nom français) — ENREGISTRÉ dans la branche lancée (avec assets/data/manifest.json refait) ;
+#  - le pack facultatif « toutes les espèces » : tv-especes_monde.json.gz (📦 grands packs, lot V) — déposé dans la version GitHub
+#    « telech-v-donnees » avec son sommaire telech-v-manifest.json (scripts/grands-packs.js v : les autres packs gardent leur ligne).
+# Requêtes polies (scripts/telech-l/wm.py) : une à la fois, une pause entre deux, Retry-After respecté, User-Agent descriptif avec
+# l'adresse de ce dépôt ; réponses gardées dans le cache de l'atelier (relancer ne redemande rien). Pas de secret : seulement le jeton
+# de l'atelier (contents: write) pour la version et la branche. Rien de personnel n'est envoyé : ce sont des questions sur Wikidata.
+#
+# Lancer : onglet « Actions » → « Espèces du monde : catalogue » → « Run workflow » ;
+#   « articles » : le nombre d'articles minimum (dans les Wikipédias) d'une espèce sauvage pour être cherchée (6 par défaut) ;
+#   « pack » : oui pour aussi fabriquer et déposer le pack complet.
+
+name: "Espèces du monde : catalogue"
+
+on:
+  workflow_dispatch:
+    inputs:
+      articles:
+        description: 'nombre d’articles minimum d’une espèce sauvage (Wikipédias), 3 à 30'
+        required: false
+        default: '6'
+      pack:
+        description: 'fabriquer et déposer aussi le pack complet tv-especes_monde (oui / non)'
+        required: false
+        default: 'oui'
+        type: choice
+        options: ['oui', 'non']
+  push:
+    # un envoi qui touche ce fichier fait seulement connaître l'atelier à GitHub (rien n'est fabriqué)
+    branches: ['claude/**']
+    paths: ['.github/workflows/especes-catalogue.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  # le même sommaire que les galeries d'images et les packs des espèces (lot V) : jamais deux publications en même temps
+  group: telech-v-donnees
+  cancel-in-progress: false
+
+jobs:
+  catalogue:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      PYTHONUNBUFFERED: '1'
+      # le contact que demande la politique des robots de Wikimedia (User-Agent) : l'adresse de ce dépôt
+      TL_UA_CONTACT: ${{ github.server_url }}/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: "Préférer IPv4 (pas d’IPv6 sur la machine GitHub)"
+        run: echo 'precedence ::ffff:0:0/96 100' | sudo tee -a /etc/gai.conf
+      - name: Dossier de travail
+        run: echo "TL_RAW=$RUNNER_TEMP/esp-monde-cache" >> "$GITHUB_ENV"
+      - name: Reprendre les réponses déjà téléchargées
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/esp-monde-cache
+          key: especes-monde-${{ github.run_id }}
+          restore-keys: |
+            especes-monde-
+      - name: "Wikidata (service de requêtes, CC0) → le cœur et le pack complet"
+        timeout-minutes: 240
+        env:
+          ARTICLES: ${{ github.event.inputs.articles || '6' }}
+          PACK: ${{ github.event.inputs.pack || 'oui' }}
+        run: |
+          case "$ARTICLES" in ''|*[!0-9]*) ARTICLES=6;; esac
+          [ "$ARTICLES" -ge 3 ] && [ "$ARTICLES" -le 30 ] || ARTICLES=6
+          mkdir -p gp-pack
+          if [ "$PACK" = oui ]; then FULL="--full gp-pack/tv-especes_monde.json.gz"; else FULL=""; fi
+          python3 -u -I scripts/especes/catalogue-monde.py --min-sl "$ARTICLES" --core assets/data/especes-monde.json.gz $FULL
+          ls -l assets/data/especes-monde.json.gz gp-pack/ || true
+      - name: Garder les réponses pour la prochaine fois
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/esp-monde-cache
+          key: especes-monde-${{ github.run_id }}
+      - name: "📦 Le pack complet dans la version « telech-v-donnees » (installé à la demande ; rien dans la branche)"
+        if: github.event.inputs.pack != 'non'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          [ -f gp-pack/tv-especes_monde.json.gz ] || { echo "pas de pack fabriqué"; exit 1; }
+          R=telech-v-donnees
+          mkdir -p gp-sortie
+          gh release download $R --repo "$GITHUB_REPOSITORY" --dir gp-sortie --pattern 'telech-v-manifest.json' 2>/dev/null || echo "pas encore de version"
+          LCNDA_GP_SRC=gp-pack node scripts/grands-packs.js v gp-sortie
+          gh release view $R --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create $R --repo "$GITHUB_REPOSITORY" --title "Galeries d'images et espèces (lot V)" --prerelease \
+              --notes "Packs installés à la demande par l'app. Données Wikidata (CC0 1.0, https://www.wikidata.org/wiki/Wikidata:Licensing) ; images Wikimedia Commons, seulement domaine public, CC0, CC BY ou CC BY-SA : licence, auteur et page de chaque image dans le pack ; observations GBIF.org, jeux de données CC0 1.0 et CC BY 4.0 seulement."
+          gh release upload $R --repo "$GITHUB_REPOSITORY" --clobber gp-sortie/tv-especes_monde.json.gz
+          gh release upload $R --repo "$GITHUB_REPOSITORY" --clobber gp-sortie/telech-v-manifest.json
+          jq '.packs["tv-especes_monde"]' gp-sortie/telech-v-manifest.json
+      - name: Enregistrer le cœur du catalogue dans la branche
+        run: |
+          node scripts/donnees-manifest.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp assets/data/especes-monde.json.gz "$RUNNER_TEMP/especes-monde.json.gz"
+          ok=
+          for i in 1 2 3 4 5; do
+            # (le catalogue fabriqué ici fait foi : on le pose sur la branche telle qu'elle est maintenant, sans rebase qui se bloque)
+            git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard FETCH_HEAD || { sleep 15; continue; }
+            cp "$RUNNER_TEMP/especes-monde.json.gz" assets/data/especes-monde.json.gz
+            node scripts/donnees-manifest.js
+            git add assets/data/especes-monde.json.gz assets/data/manifest.json
+            git diff --cached --quiet && { echo "rien de neuf"; ok=1; break; }
+            git commit -q -m "Espèces du monde : catalogue refait sur GitHub (Wikidata, CC0)"
+            git push origin "HEAD:$GITHUB_REF_NAME" && { ok=1; break; }; sleep 15
+          done
+          [ -n "$ok" ] || { echo "::error::pas enregistré dans la branche"; exit 1; }
