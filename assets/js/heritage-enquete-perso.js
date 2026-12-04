@@ -15,7 +15,8 @@
  * 12. 📊 Avancement ; 13. mes modèles d'enquête ; 14. le rapport : les blocs imprimés, dans l'ordre choisi.
  * Rangé dans la base avec l'enquête (lib/enquetes_plus.php, colonne perso) ; défaut et modèles : genealogie-enquete-perso,
  * genealogie-enquete-modeles (gardés avec les réglages du site). Rien ne part en ligne : les liens s'ouvrent dans le navigateur.
- * 15. 🧱 20 blocs en plus (bibliothèque : Sur la personne, Pour chercher, Pour s'organiser, Pour conclure) : automatiques (lib/enquete_blocs.php,
+ * 15. 🧱 20 blocs en plus (+ 15 de heritage-enquete-blocs2.js : frères et oncles, entourage, variantes du nom, signatures, lieux à identifier,
+ *     notaires, dates, méthode, où j'en suis, contradictions, hypothèses en %, mur d'enquête, journée de l'acte, registres, comparer deux images) (bibliothèque : Sur la personne, Pour chercher, Pour s'organiser, Pour conclure) : automatiques (lib/enquete_blocs.php,
  *     un seul appel, seulement montrés et dépliés) ou à remplir (perso.bx) ; 16. 🗂 sections (perso.groups, layout.parent) ;
  *     17. 📒 « Comme dans les fiches » (heritage-fiches.js, LCNDA_EXT.fichesBlocks) et 📷 enquête photo reliée (perso.fb).
  * Mode consultation : rien à modifier, la page telle qu'elle a été rangée. Essais : tests/test-enquete-perso.js, tests/test-enquete-blocs.js
@@ -84,6 +85,8 @@
         ['transcripts', '📝', 'Transcriptions liées', 'Les actes de l’Atelier reliés à l’enquête', '6', 'conclude'],
         ['sources', '📚', 'Sources liées', 'Les sources de la personne et leur qualité', '6', 'conclude'],
     ];
+    const X2 = () => ext.enqBlocs2; // 🧱 15 blocs de plus (heritage-enquete-blocs2.js, chargé avant) : dans les mêmes rubriques
+    MORE.push(...(X2()?.MORE || []));
     const LIB_SECTIONS = [['person', 'Sur la personne'], ['search', 'Pour chercher'], ['organize', 'Pour s’organiser'], ['conclude', 'Pour conclure']];
     BUILTIN.push(...MORE.map(m => m.slice(0, 5)));
     const BKEYS = BUILTIN.map(b => b[0]);
@@ -400,6 +403,7 @@
      * Automatiques : calculés par le serveur d'un seul appel (lib/enquete_blocs.php, op blocks), seulement s'ils sont montrés et dépliés.
      * À remplir : rangés dans perso.bx (courriers, questions, liens, post-it, pour et contre), avec ↶ Annuler. */
     const AUTO = ['tree', 'lifeline', 'known_db', 'homonyms', 'dna', 'context', 'map', 'needs', 'time', 'transcripts', 'sources', 'letters'];
+    AUTO.push(...(X2()?.AUTO || []).filter(k => !AUTO.includes(k))); // calculés dans le même appel (lib/enquete_blocs2.php)
     const NEEDS_PERSON = ['where', 'searches'];
     const POSTIT_COLORS = [['yellow', 'Jaune'], ['pink', 'Rose'], ['green', 'Vert'], ['blue', 'Bleu'], ['orange', 'Orange']];
     const LETTER_STATES = [['waiting', '⏳', 'En attente'], ['answered', '📬', 'Réponse reçue'], ['none', '🚫', 'Sans réponse'], ['done', '✓', 'Classé']];
@@ -623,6 +627,7 @@
     }
     /** le corps d'un bloc en plus (sync : à remplir ; les automatiques reçoivent leurs données) */
     function moreBody(key, e, ctx, o, auto = null) {
+        const x2 = X2()?.body?.(key, e, ctx, o, auto, host2()); if (x2 != null) return x2;
         const data = ctx.data, person = auto?.person, name = person?.name || ctx.inv?.person_name || '';
         switch (key) {
             case 'deadlines': return deadlinesHtml(e, data, o);
@@ -692,6 +697,8 @@
         return r;
     }
     /** une ligne gardée dans perso.bx (↶ Annuler avec le reste) */
+    /** les outils prêtés aux 15 blocs de plus (heritage-enquete-blocs2.js) */
+    const host2 = () => ({E, cur: () => cur, saveBx, emptyLine, pbtn, personBtn, delBtn, linkHtml, addPiste, galleryImgs, kiosk, toast});
     const saveBx = (key, mut, msg, opts) => save(p => { p.bx = obj(p.bx); const v = mut(clone(p.bx[key] ?? null)); if (v === undefined || v === null) delete p.bx[key]; else p.bx[key] = v; }, msg, opts);
     const arr = v => (Array.isArray(v) ? v : []);
 
@@ -1396,6 +1403,7 @@
     /* ═════════ les gestes sur la page ═════════ */
     function bind(page, ctx) {
         const id = cur.id, ro = kiosk(), e = () => E();
+        try { X2()?.bind?.(page, ctx, host2()); } catch (error) { console.error(error); }
         page.addEventListener('click', async ev => {
             const t = ev.target.closest('button, [data-enq-org]'); if (!t || !page.contains(t)) return;
             const d = t.dataset;
