@@ -1,0 +1,74 @@
+/* 🖌 Carte à dessiner — vague 2 : outils, « ➕ Ajouter des données », calendrier, curseur du temps (assets/js/heritage-carte-libre-outils.js).
+   Style de l'app : bords noirs nets, coins carrés, ombre bleue décalée ; thème sombre ; 390 px sans débordement. */
+.cl-layacts { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+.cl-layacts .cl-tb { flex: 1 1 auto; }
+.cl-tool.clo-over .cl-canvas { outline: 3px dashed var(--blue-bright, #055dff); outline-offset: -6px; }
+
+/* les fenêtres */
+dialog.clo-dlg { padding: 0; border: var(--line, 2px solid #080808); border-radius: 0; background: var(--white, #fff); color: var(--ink, #080808); box-shadow: 8px 8px 0 rgba(5, 93, 255, .28);
+    width: min(560px, calc(100vw - 24px)); max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); font: 14px/1.35 var(--font-family, Arial, Helvetica, sans-serif); z-index: 9000; }
+dialog.clo-dlg.is-wide { width: min(820px, calc(100vw - 24px)); }
+dialog.clo-dlg::backdrop { background: rgba(0, 0, 0, .35); }
+.clo-dlg *, .clo-dlg *::before, .clo-dlg *::after { box-sizing: border-box; }
+.clo-in { display: flex; flex-direction: column; max-height: calc(100dvh - 28px); margin: 0; }
+.clo-head { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: var(--line, 2px solid #080808); }
+.clo-head h3 { margin: 0; font-size: 16px; flex: 1 1 auto; min-width: 0; }
+.clo-body { padding: 12px; overflow: auto; min-height: 0; flex: 1 1 auto; }
+.clo-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 12px; border-top: var(--line, 2px solid #080808); }
+.clo-msg { font-size: 12.5px; min-width: 0; overflow-wrap: anywhere; }
+.clo-msg.is-bad { color: #b42318; }
+.clo-dlg input[type="text"], .clo-dlg input[type="search"], .clo-dlg input[type="number"], .clo-dlg select, .clo-dlg textarea {
+    width: 100%; min-width: 0; padding: 5px 7px; border: 2px solid var(--ink, #080808); border-radius: 0; background: var(--white, #fff); color: var(--ink, #080808); font: inherit; font-size: 13px; }
+.clo-dlg textarea { resize: vertical; font-family: ui-monospace, monospace; }
+.clo-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.clo-tabs [aria-selected="true"] { background: var(--ink, #080808); color: var(--white, #fff); }
+.clo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 8px 12px; margin: 8px 0; }
+.clo-grid > label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 700; min-width: 0; }
+.clo-two { display: flex; gap: 6px; min-width: 0; }
+.clo-two input { flex: 1 1 0; }
+.clo-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+.clo-fs { border: 1px solid var(--line-color, #d6d6d6); margin: 8px 0; padding: 6px 10px; display: flex; flex-direction: column; gap: 4px; }
+.clo-search { margin-bottom: 8px; }
+.clo-lists, .clo-checks, .clo-files { list-style: none; margin: 0; padding: 0; }
+.clo-lists { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 6px; max-height: 260px; overflow: auto; }
+.clo-li { width: 100%; text-align: left; border: 2px solid var(--ink, #080808); background: var(--white, #fff); color: inherit; padding: 6px 8px; font: inherit; display: block; }
+.clo-li small { display: block; font-size: 11px; color: var(--muted, #6d6d6d); overflow-wrap: anywhere; }
+.clo-li.is-sel, .clo-li:hover { background: var(--blue-soft, #eaf2ff); box-shadow: 3px 3px 0 rgba(5, 93, 255, .28); }
+.clo-lsel { border-top: 1px solid var(--line-color, #d6d6d6); margin-top: 10px; padding-top: 6px; }
+.clo-lsel h4 { margin: 4px 0; font-size: 14px; }
+.clo-checks { max-height: 240px; overflow: auto; border: 1px solid var(--line-color, #d6d6d6); padding: 4px 8px; }
+.clo-checks small { color: var(--muted, #6d6d6d); }
+.clo-drop { border: 2px dashed var(--ink, #080808); padding: 16px 12px; text-align: center; background: var(--paper, #fbfbfb); }
+.clo-drop.is-over { border-color: var(--blue-bright, #055dff); background: var(--blue-soft, #eaf2ff); }
+.clo-pick { display: inline-flex; align-items: center; position: relative; overflow: hidden; }
+.clo-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.clo-paste { margin: 10px 0; }
+.clo-paste summary { cursor: pointer; font-weight: 700; }
+.clo-paste .cl-tb { margin-top: 6px; }
+.clo-files > li { border: 2px solid var(--ink, #080808); padding: 8px; margin: 8px 0; }
+.clo-files > li.is-bad { border-color: #b42318; }
+.clo-frow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 12.5px; }
+.clo-frow input { flex: 1 1 180px; font-weight: 700; }
+.clo-fmt { border: 1px solid var(--ink, #080808); padding: 1px 5px; font-size: 11px; font-weight: 800; }
+.clo-cols { grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); }
+
+/* le panneau de style */
+.clo-repr { flex-wrap: wrap; }
+.clo-where { flex-wrap: wrap; }
+.clo-where select, .clo-where input { flex: 1 1 90px; min-width: 0; }
+
+/* le curseur du temps sous la carte */
+.clo-time { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 10px; padding: 8px 10px; border: var(--line, 2px solid #080808); background: var(--white, #fff); box-shadow: var(--shadow-small, 4px 4px 0 rgba(5, 93, 255, .28)); min-width: 0; }
+.clo-time input[type="range"] { flex: 1 1 160px; min-width: 0; accent-color: var(--blue-bright, #055dff); }
+.clo-ylab { font-size: 16px; min-width: 4ch; overflow-wrap: anywhere; }
+.clo-time select { max-width: 100%; min-width: 0; padding: 4px; border: 2px solid var(--ink, #080808); background: var(--white, #fff); color: var(--ink, #080808); }
+.clo-note { flex: 1 1 100%; margin: 0; }
+
+:root[data-theme="dark"] .clo-msg.is-bad { color: #ff9b8f; }
+:root[data-theme="dark"] .clo-files > li.is-bad { border-color: #ff9b8f; }
+:root[data-theme="dark"] dialog.clo-dlg { box-shadow: 8px 8px 0 rgba(90, 150, 255, .35); }
+@media (max-width: 520px) {
+    .clo-body { padding: 10px; }
+    .clo-foot .cl-tb { flex: 1 1 auto; }
+    .clo-time .cl-tb { padding: 4px 7px; }
+}

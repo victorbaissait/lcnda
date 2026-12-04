@@ -121,7 +121,7 @@ function rt_report_clean(array $d): array
             'agg' => ['col' => $col($agg['col'] ?? ''), 'fn' => in_array($agg['fn'] ?? '', ['avg', 'median', 'sum', 'min', 'max'], true) ? $agg['fn'] : 'avg']],
         'layout' => ['title' => $txt($l['title'] ?? '', 160), 'subtitle' => $txt($l['subtitle'] ?? '', 300), 'header' => $txt($l['header'] ?? '', 200), 'footer' => $txt($l['footer'] ?? '', 200),
             'orientation' => ($l['orientation'] ?? '') === 'landscape' ? 'landscape' : 'portrait', 'paper' => in_array($l['paper'] ?? '', ['A4', 'A5', 'A3'], true) ? $l['paper'] : 'A4',
-            'font' => ($l['font'] ?? '') === 'plain' ? 'plain' : 'book', 'color_nosource' => !empty($l['color_nosource']), 'date' => !isset($l['date']) || !empty($l['date']), 'numbers' => !empty($l['numbers'])]
+            'font' => is_string($l['font'] ?? null) && preg_match('/^(plain|book|[a-z0-9-]{1,40}|local:[\p{L}\p{N} \-_.]{1,80})$/u', $l['font']) ? $l['font'] : 'book' /* 🔤 « livre », « simple », ou une police de la liste commune (app-fonts.js) */, 'color_nosource' => !empty($l['color_nosource']), 'date' => !isset($l['date']) || !empty($l['date']), 'numbers' => !empty($l['numbers'])]
             + (($cad = cadre_clean_map($l['cadres'] ?? null, ['head', 'group', 'grand', '__all'])) ? ['cadres' => $cad] : []), // 🖌 en-tête, groupes, total, tous (lib/cadres.php)
         'privacy' => ['keep_living' => !empty($p['keep_living'])],
     ];

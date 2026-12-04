@@ -561,7 +561,8 @@
         ['script', 'Écriture (script)', '"Brush Script MT", "Segoe Script", "Apple Chancery", "URW Chancery L", cursive'],
         ['stencil', 'Pochoir', 'Stencil, "Stencil Std", Impact, fantasy'],
         ['deco', 'Art déco', 'Copperplate, "Copperplate Gothic Light", Futura, "Century Gothic", Avenir, sans-serif']];
-    const fontOf = k => FONTS.find(f => f[0] === k) || FONTS[0];
+    // 🔤 + toute la liste commune de l'app (app-fonts.js) : n'importe quelle police peut être essayée sur la photo
+    const fontOf = k => FONTS.find(f => f[0] === k) || (() => { const F = window.LCNDA_FONTS, st = F?.stack?.(k); return st ? [k, F.label(k), st] : null; })() || FONTS[0];
     /** la 1ʳᵉ police de la pile est-elle sur cet ordinateur ? (largeur comparée à la police de secours) */
     const fontThere = stack => { try { const g = document.createElement('canvas').getContext('2d'), first = stack.split(',')[0].trim(); g.font = '40px monospace'; const a = g.measureText('HÔTEL MAZAUD wi').width; g.font = `40px ${first}, monospace`; return g.measureText('HÔTEL MAZAUD wi').width !== a; } catch (_) { return true; } };
     const RATES = [['good', 'colle bien'], ['half', 'colle à moitié'], ['bad', 'ne colle pas']];
@@ -585,7 +586,7 @@
             <p class="ui-hint">${esc(T('Pour une enseigne à moitié cachée ou floue : écris ce que tu crois lire, et regarde si ça colle. Un essai seul reste « Supposé ».'))}</p>
             ${g ? `<div class="ep-fontform">
                 <label>${esc(T('Texte deviné (« ? » pour une lettre douteuse)'))}<input data-epf-text value="${esc(g.text)}" placeholder="HÔTEL DE LA P?STE" autocomplete="off"></label>
-                <label>${esc(T('Police'))}<select data-epf="style">${['serif', 'didone', 'slab', 'grotesk', 'narrow', 'script', 'stencil', 'deco'].map(k => { const f = fontOf(k); return `<option value="${k}" ${g.style === k ? 'selected' : ''} style="font-family:${esc(f[2])}">${esc(T(f[1]))}${fontThere(f[2]) ? '' : ` (${esc(T('remplacée : pas sur cet ordinateur'))})`}</option>`; }).join('')}</select></label>
+                <label>${esc(T('Police'))}<select data-epf="style">${window.LCNDA_FONTS ? window.LCNDA_FONTS.options(g.style, {first: null, extraTop: true, extra: FONTS.map(f => [f[0], T(f[1]) + (fontThere(f[2]) ? '' : ` (${T('remplacée : pas sur cet ordinateur')})`), f[2]])}) : ['serif', 'didone', 'slab', 'grotesk', 'narrow', 'script', 'stencil', 'deco'].map(k => { const f = fontOf(k); return `<option value="${k}" ${g.style === k ? 'selected' : ''} style="font-family:${esc(f[2])}">${esc(T(f[1]))}${fontThere(f[2]) ? '' : ` (${esc(T('remplacée : pas sur cet ordinateur'))})`}</option>`; }).join('')}</select></label>
                 <label>${esc(T('Graisse'))}<select data-epf="weight"><option value="400" ${g.weight == 400 ? 'selected' : ''}>${esc(T('normale'))}</option><option value="700" ${g.weight == 700 ? 'selected' : ''}>${esc(T('grasse'))}</option></select></label>
                 ${sl('size', 'Taille', 0.2, 1.6, 0.01)}${sl('spacing', 'Espacement des lettres', -0.15, 0.6, 0.01)}${sl('stretch', 'Largeur', 0.4, 2.2, 0.01)}${sl('rot', 'Rotation', -30, 30, 0.5, '°')}${sl('skew', 'Penchée', -30, 30, 0.5, '°')}${sl('opacity', 'Opacité', 0.1, 1, 0.05)}
                 <label>${esc(T('Couleur'))}<input type="color" data-epf="color" value="${esc(g.color)}"></label>

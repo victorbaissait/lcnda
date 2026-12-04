@@ -178,7 +178,7 @@
     function clockHtml(c, st, t = Date.now()) {
         const p = partsAt(c.tz, t), here = partsAt(HERE, t), off = offsetOf(c.tz, t) - offsetOf(HERE, t), up = sunUp(c.lat, c.lon, t);
         const sameDay = p.d === here.d && p.mo === here.mo, day = `${T(DAYS[p.wd])} ${p.d} ${T(MONTHS[p.mo - 1])}`;
-        return `<div class="hz-clock" data-hz-tz="${esc(c.tz)}" data-hz-lat="${c.lat ?? ''}" data-hz-lon="${c.lon ?? ''}" style="--hz-size:${Number(st.size) || 120}px;--hz-text:${esc(st.text)};font-family:${FONTS[st.font] || FONTS.system}">
+        return `<div class="hz-clock" data-hz-tz="${esc(c.tz)}" data-hz-lat="${c.lat ?? ''}" data-hz-lon="${c.lon ?? ''}" style="--hz-size:${Number(st.size) || 120}px;--hz-text:${esc(st.text)};font-family:${esc(FONTS[st.font] || window.LCNDA_FONTS?.stack?.(st.font) || FONTS.system)}">
             ${st.kind !== 'digital' ? `<div class="hz-dial">${clockSvg(p, st)}</div>` : ''}
             ${st.kind !== 'analog' ? `<div class="hz-digi" data-hz-digi>${esc(timeTxt(p, st))}</div>` : ''}
             <div class="hz-name">${st.daynight && up !== null ? `<span title="${esc(up ? T('Il fait jour') : T('Il fait nuit'))}">${up ? '☀️' : '🌙'}</span> ` : ''}${esc(c.name)}</div>
@@ -467,7 +467,7 @@
         ['bg', 'color', T('Fond')], ['face', 'color', T('Cadran')], ['ring', 'color', T('Bord et traits')], ['hands', 'color', T('Aiguilles')], ['second', 'color', T('Trotteuse')], ['text', 'color', T('Texte')],
         ['seconds', 'toggle', T('Les secondes')], ['h24', 'toggle', T('24 heures (sinon AM / PM)')], ['date', 'toggle', T('La date (quand elle change)')], ['offset', 'toggle', T('Le décalage avec ici')], ['daynight', 'toggle', T('Jour ☀️ ou nuit 🌙')]];
     function styleFormHtml(st) {
-        return `<div class="hz-sform">${STYLE_FIELDS().map(([k, type, label, opts]) => type === 'select' ? `<label>${esc(label)}<select data-hz-s="${k}">${opts.map(([v, l]) => `<option value="${v}"${st[k] === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`
+        return `<div class="hz-sform">${STYLE_FIELDS().map(([k, type, label, opts]) => type === 'select' ? `<label>${esc(label)}<select data-hz-s="${k}">${k === 'font' && window.LCNDA_FONTS ? window.LCNDA_FONTS.options(st[k] || 'system', {first: null, extra: opts, extraTop: true}) /* 🔤 toute la liste commune */ : opts.map(([v, l]) => `<option value="${v}"${st[k] === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`
             : type === 'range' ? `<label>${esc(label)} <small data-hz-sv="${k}">${st[k]} px</small><input type="range" min="${opts[0]}" max="${opts[1]}" step="5" value="${st[k]}" data-hz-s="${k}"></label>`
             : type === 'color' ? `<label class="hz-col">${esc(label)}<input type="color" value="${esc(st[k])}" data-hz-s="${k}"></label>`
             : `<label class="ui-toggle"><input type="checkbox" data-hz-s="${k}" ${st[k] ? 'checked' : ''}><i></i>${esc(label)}</label>`).join('')}</div>`;

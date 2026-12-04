@@ -114,7 +114,8 @@
         else if (g.col) body = r.groups.map((x, i) => `<section class="rt-group${g.page_break && i ? ' is-break' : ''}" data-rt-blk="group"${box('group')}><h2><span>${esc(x.label || T('(non renseigné)'))}</span><small>${esc(T('{n} {u}', {n: x.rows.length, u: unitOf(def, x.rows.length)}))}</small></h2>${table(x.rows, x)}</section>`).join('');
         else body = `<section class="rt-group rt-all" data-rt-blk="group"${box('group')}>${table(r.rows, null)}</section>`;
         const grand = r.total && g.total !== false ? `<div class="rt-grand" data-rt-blk="grand"${box('grand')}><span>${esc(T('Total'))}</span><span>${esc(T('{n} {u}', {n: r.total, u: unitOf(def, r.total)}))}${ag && r.agg !== null ? ` · ${esc(T(AGG[ag.fn] || AGG.avg))} ${esc(fmtNum(r.agg))}` : ''}</span></div>` : '';
-        return `<div class="rt-doc${L.font === 'plain' ? ' is-plain' : ''}">${head}${body}${grand}${L.footer ? `<div class="rt-runfoot">${esc(L.footer)}</div>` : ''}</div>`;
+        const fst = L.font && L.font !== 'plain' && L.font !== 'book' ? (root.LCNDA_FONTS?.stack?.(L.font) || '') : ''; // 🔤 une police de la liste commune
+        return `<div class="rt-doc${L.font === 'plain' ? ' is-plain' : ''}"${fst ? ` style="font-family:${esc(fst)}"` : ''}>${head}${body}${grand}${L.footer ? `<div class="rt-runfoot">${esc(L.footer)}</div>` : ''}</div>`;
     }
     /** Le document complet (impression, fichier .html) : la page et son style, sans aucun script */
     function reportDoc(def, data, o = {}) {
@@ -364,7 +365,7 @@
                     <label class="rt-lab">${esc(T('En-tête'))} <input data-rt-f="layout.header" value="${esc(L.header)}" maxlength="200"></label>
                     <label class="rt-lab">${esc(T('Pied de page'))} <input data-rt-f="layout.footer" value="${esc(L.footer)}" maxlength="200"></label>
                     <div class="rt-row">${seg('data-rt-orient', L.orientation, [['portrait', 'Portrait'], ['landscape', 'Paysage']])}<select data-rt-f="layout.paper" aria-label="${esc(T('Format du papier'))}">${['A4', 'A5', 'A3'].map(p => `<option${L.paper === p ? ' selected' : ''}>${p}</option>`).join('')}</select>
-                        <select data-rt-f="layout.font" aria-label="${esc(T('Police'))}"><option value="book"${L.font !== 'plain' ? ' selected' : ''}>${esc(T('police « livre »'))}</option><option value="plain"${L.font === 'plain' ? ' selected' : ''}>${esc(T('police simple'))}</option></select></div>
+                        <select data-rt-f="layout.font" aria-label="${esc(T('Police'))}">${root.LCNDA_FONTS ? root.LCNDA_FONTS.options(L.font || 'book', {first: null, extra: [['book', T('police « livre »')], ['plain', T('police simple')]], extraTop: true}) : `<option value="book"${L.font !== 'plain' ? ' selected' : ''}>${esc(T('police « livre »'))}</option><option value="plain"${L.font === 'plain' ? ' selected' : ''}>${esc(T('police simple'))}</option>`}</select></div>
                     <label class="checkbox-line"><input type="checkbox" data-rt-f="layout.color_nosource"${L.color_nosource ? ' checked' : ''}> ${esc(T('colorer les lignes sans source'))}</label>
                     <label class="checkbox-line"><input type="checkbox" data-rt-f="layout.date"${L.date !== false ? ' checked' : ''}> ${esc(T('la date du jour sous le titre'))}</label>
                     <label class="checkbox-line"><input type="checkbox" data-rt-f="layout.numbers"${L.numbers ? ' checked' : ''}> ${esc(T('le numéro de la fiche à côté du nom (PDF)'))}</label>

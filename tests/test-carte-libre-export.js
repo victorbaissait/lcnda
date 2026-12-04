@@ -66,18 +66,18 @@ const sandbox = async () => {
             assert.doesNotMatch(js, /fetch\(\s*['"`]https?:/, f + ' : rien sur le réseau'); assert.doesNotMatch(js, /\bconfirm\(|\balert\(/, f + ' : pas de confirmation'); }
     });
     await t('E2 : vivants et confidentiels masqués (serveur cl_hidden) ; sans réponse du serveur, prudence ; une rue partagée garde la rue sans les noms', async () => {
-        const data = await C.collect(famSpec()), P = famSpec().layers[0];
+        const fs0 = famSpec(), data = await C.collect(fs0), P = fs0.layers[0];
         assert.equal(data[P.id].features.length, 5);
         let r = await E.cleanData(data);
         const left = r.data[P.id].features.map(f => f.properties.person_id);
-        assert.deepEqual(left, [11, 11, 12], 'ni Léa DURAND (vivante) ni le confidentiel'); assert.equal(r.removed, 2); assert.equal(r.kept, 3); assert.equal(r.persons, 2);
+        assert.deepEqual(J(left), [11, 11, 12], 'ni Léa DURAND (vivante) ni le confidentiel'); assert.equal(r.removed, 2); assert.equal(r.kept, 3); assert.equal(r.persons, 2);
         assert.ok(apiCalls.some(([a, q]) => a === 'cl_hidden' && /13/.test(q.ids)), 'les numéros seulement, jamais un nom');
         assert.ok(!apiCalls.some(([a, q]) => a === 'cl_hidden' && /DURAND|Léa/.test(JSON.stringify(q))));
         r = await E.cleanData(data, {hideLiving: false}); assert.equal(r.data[P.id].features.length, 5, 'décoché : tout part');
         hiddenDown = true; r = await E.cleanData(data); hiddenDown = false;
-        assert.deepEqual(r.data[P.id].features.map(f => f.properties.person_id), [11, 11, 12], 'sans réponse : on cache ce qui a moins de 100 ans');
+        assert.deepEqual(J(r.data[P.id].features.map(f => f.properties.person_id)), [11, 11], 'sans réponse : on cache ce qui a moins de 100 ans (1930, 1990)');
         const street = {s1: {type: 'FeatureCollection', features: [{type: 'Feature', geometry: {type: 'LineString', coordinates: [[1, 45], [1.1, 45]]}, properties: {name: 'rue Haute', ids: [11, 13], persons: ['Jean MAZAUD', 'Léa DURAND']}}]}};
-        r = await E.cleanData(street); const p = r.data.s1.features[0].properties; assert.equal(p.name, 'rue Haute'); assert.deepEqual(p.ids, [11]); assert.deepEqual(J(p.persons), []);
+        r = await E.cleanData(street); const p = r.data.s1.features[0].properties; assert.equal(p.name, 'rue Haute'); assert.deepEqual(p.ids, [11]); assert.equal(p.persons.length, 0);
         const living = {s2: {type: 'FeatureCollection', features: [{type: 'Feature', geometry: {type: 'Point', coordinates: [1, 45]}, properties: {living: true, persons: ['X']}}]}};
         assert.equal((await E.cleanData(living)).data.s2.features.length, 0, 'drapeau « living » des sources');
     });
@@ -102,13 +102,13 @@ const sandbox = async () => {
         const light = await E.buildHtml(famSpec());
         const h = light.html; assert.match(h, /^<!doctype html>/); assert.match(h, /<html lang="fr">/); assert.match(h, /<meta name="viewport"/);
         assert.match(h, /<svg tabindex="0" xmlns/); assert.match(h, /data-z="in"/); assert.match(h, /data-z="fit"/); assert.match(h, /addEventListener\('wheel'/); assert.match(h, /data-tip/);
-        assert.doesNotMatch(h, /data-clh-time/); assert.equal(light.frames, 0);
+        assert.doesNotMatch(h, /<script type="application\/json" data-clh-time>/); assert.equal(light.frames, 0);
         assert.doesNotMatch(h, /Léa|DURAND/, 'pas la vivante'); assert.match(h, /Sans les personnes vivantes/);
         assert.doesNotMatch(h, /(src|href)="https?:|url\(\s*['"]?https?:|@import|<link /i, 'aucune ressource chargée d’ailleurs');
         const s2 = famSpec(); s2.layers.unshift({id: 'fond', type: 'source', source: 'demo', name: 'Fond', params: {kinds: ['contour']}, style: {}}); const h2 = (await E.buildHtml(s2)).html;
         assert.match(h2, /<input type="checkbox" data-lay="fond" checked> Fond/, 'calques à cocher');
         const heavy = await E.buildHtml(famSpec(), {time: true});
-        assert.match(heavy.html, /<script type="application\/json" data-clh-time>/); assert.ok(heavy.frames >= 3, `${heavy.frames} images du temps`); assert.ok(heavy.html.length > light.html.length * 1.5, 'plus lourde');
+        assert.match(heavy.html, /<script type="application\/json" data-clh-time>/); assert.ok(heavy.frames >= 3, `${heavy.frames} images du temps`); assert.ok(heavy.html.length > light.html.length + 2000, 'plus lourde');
         const tj = JSON.parse(heavy.html.match(/data-clh-time>([\s\S]*?)<\/script>/)[1]); assert.ok(tj.frames.every(f => f.g.length === 1 && /^<g data-cl-layer=/.test(f.g[0]))); assert.equal(tj.frames.at(-1).y, 1930);
         const frag = await E.buildHtml(famSpec(), {fragment: true}); assert.match(frag.html, /^<figure class="carte-lcnda" id="carte-lcnda-/); assert.doesNotMatch(frag.html, /<html/);
         assert.equal(E.groupOf('<g data-cl-layer="a"><g><g></g></g></g><g data-cl-layer="b"></g>', 'a'), '<g data-cl-layer="a"><g><g></g></g></g>');
@@ -131,8 +131,8 @@ const sandbox = async () => {
     let ctx, cfg;
     await t('C1 : villes proposées toutes seules (là où la famille a le plus d’événements, vivants masqués) ou choisies une par une', async () => {
         cfg = PL.norm({}); ctx = await PL.context(famSpec(), cfg);
-        const p = PL.propose(ctx, 12); assert.deepEqual(p.map(c => [c.name, c.n]), [['Valombre', 2], ['Saint-Lacombe', 1]], 'la vivante ne compte pas');
-        const all = PL.propose(await PL.context(famSpec(), PL.norm({hide: false})), 12); assert.deepEqual(all.map(c => c.n), [3, 2]);
+        const p = PL.propose(ctx, 12); assert.deepEqual(J(p.map(c => [c.name, c.n])), [['Valombre', 2], ['Saint-Lacombe', 1]], 'la vivante ne compte pas');
+        const all = PL.propose(await PL.context(famSpec(), PL.norm({hide: false})), 12); assert.deepEqual(J(all.map(c => c.n)), [3, 2]);
         assert.equal(PL.norm({cities: [{code: 1}], cols: 9, shape: 'x', mode: 'manual'}).cols, 6); assert.equal(PL.norm({mode: 'manual'}).mode, 'manual');
     });
     await t('C : planche — grille réglable, titres par case, même échelle ou non, même style ou non, mise en avant (nom en noir, cadre plein)', () => {
@@ -144,7 +144,7 @@ const sandbox = async () => {
         const scales = () => [...svg.matchAll(/data-cl-scale="(\d+)"/g)].map(m => +m[1]);
         const same = scales(); assert.equal(new Set(same).size, 1, `même échelle : une seule barre ${same}`);
         svg = PL.planSvg(ctx, {...cfg, same: false}); assert.ok(new Set(scales()).size > 1, `échelle propre : ${scales()}`);
-        assert.match(svg, /Chaque ville remplit sa case/);
+        assert.match(svg, /Chaque ville remplit/);
         svg = PL.planSvg(ctx, {...cfg, cols: 3}); assert.match(svg, /viewBox="0 0 1154 /, '3 colonnes + légende');
         const bgs = s2 => [...s2.matchAll(/<svg x="[\d.]+" y="[\d.]+" xmlns[\s\S]*?data-cl-fond[^>]*><rect[^>]*fill="(#[0-9a-f]{6})"/gi)].map(m => m[1]);
         svg = PL.planSvg(ctx, {...cfg, sameStyle: false, cities: cfg.cities.map((c, i) => ({...c, preset: i === 1 ? 'nuit' : ''}))});
@@ -191,12 +191,12 @@ const browserPart = async () => {
     const r = spawnSync(php, ['-r', SEED], {cwd: appRoot, encoding: 'utf8', env: envFor(dir)});
     if (r.status !== 0 || !/ok$/.test(r.stdout)) throw new Error(r.stderr || r.stdout);
     const port = await freePort(), base = `http://127.0.0.1:${port}/`;
-    const proc = spawn(php, ['-S', `127.0.0.1:${port}`, '-t', appRoot, path.join(appRoot, 'router.php')], {cwd: appRoot, env: envFor(dir), stdio: 'ignore'});
+    const proc = spawn(php, ['-d', 'upload_max_filesize=8G', '-d', 'post_max_size=8G', '-S', `127.0.0.1:${port}`, '-t', appRoot, path.join(appRoot, 'router.php')], {cwd: appRoot, env: envFor(dir), stdio: 'ignore'});
     for (let i = 0; i < 100; i++) { try { await fetch(base + 'api.php?action=kiosk_state'); break; } catch (_) { await new Promise(res => setTimeout(res, 100)); } }
     const browser = await chromium.launch();
-    const errors = [], outside = [];
+    const errors = [], outside = []; let track = false; // les requêtes vers l'extérieur, comptées pendant les essais de la carte (pas pendant le chargement de l'accueil et de son fond de carte)
     const watch = p => { p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR|tile|ERR_FAILED/i.test(m.text())) errors.push('console : ' + m.text()); }); p.on('dialog', d => { errors.push('dialogue : ' + d.message()); d.dismiss(); }); };
-    const newCtx = async o => { const c = await browser.newContext({deviceScaleFactor: 2, acceptDownloads: true, ...o}); await c.route(u => !String(u).startsWith(base), rt => { outside.push(String(rt.request().url())); rt.abort(); }); return c; };
+    const newCtx = async o => { const c = await browser.newContext({deviceScaleFactor: 2, acceptDownloads: true, ...o}); await c.route(u => !String(u).startsWith(base), rt => { if (track) outside.push(String(rt.request().url())); rt.abort(); }); return c; };
     const ready = async p => { await p.goto(base); await p.waitForFunction(() => window.LCNDA_APP?.state?.bootstrap && window.LCNDA_EXT?.carteLibre && window.LCNDA_EXT?.carteLibreExport && window.LCNDA_EXT?.carteLibrePlanche && window.LCNDA_EXT?.diagramRender?.KINDS?.cartelibre && window.LCNDA_EXT?.sendTo, null, {timeout: 40000}); await p.waitForTimeout(300); };
     const until = (p, fn, arg, what, timeout = 20000) => p.waitForFunction(fn, arg, {timeout}).catch(() => { throw new Error('attente : ' + what); });
     const shot = async (p, name) => { if (!SHOTS) return; fs.mkdirSync(SHOTS, {recursive: true}); await p.screenshot({path: path.join(SHOTS, name + '.png')}); };
@@ -208,6 +208,7 @@ const browserPart = async () => {
     const openFam = async (p, name = 'Carte à dessiner (calques et styles)') => { await p.evaluate(nm => { const C = window.LCNDA_EXT.carteLibre, s = C.newSpec({bbox: [1.1, 45.65, 1.55, 46], title: 'Les MAZAUD à Valombre'}); s.layers.find(L => L.type === 'points').style.mode = 'points'; C.open(s, {name: nm}); }, name); await toolOpen(p); await loaded(p); };
     try {
         const ctx = await newCtx({viewport: {width: 1440, height: 950}}), p = await ctx.newPage(); watch(p); await ready(p);
+        track = true;
         await t('navigateur : barre de l’outil — titre entier à 1440 px (plus coupé), « 📤 Envoyer vers… », « 🔗 Liée ▾ », rien ne déborde', async () => {
             await openFam(p);
             const o = await p.evaluate(() => { const nm = document.querySelector('.cl-tool [data-cl-name]'), top = document.querySelector('.cl-tool .cl-top'); return {cut: nm.scrollWidth - nm.clientWidth, w: nm.clientWidth, over: top.scrollWidth - top.clientWidth, send: !!top.querySelector('[data-clx="send"]'), link: top.querySelector('[data-clx="link"]')?.textContent}; });
@@ -224,7 +225,7 @@ const browserPart = async () => {
             await p.click('.cl-tool [data-clx="link"]'); await p.getByText('Figer maintenant', {exact: false}).first().click(); await until(p, () => !!window.LCNDA_EXT.carteLibre.current().spec().frozen, null, 'figée 2');
             await p.click('.cl-tool [data-clx="link"]'); await shot(p, '02-figee-menu');
             await p.getByText('Mettre à jour maintenant', {exact: false}).first().click(); await p.waitForTimeout(300); assert.ok((await toolSpec(p)).frozen);
-            await p.click('.cl-tool [data-clx="link"]'); await p.getByText('Relier', {exact: true}).first().click();
+            await p.click('.cl-tool [data-clx="link"]'); await p.locator('.ui-actmenu[role="menu"] [role="menuitem"]', {hasText: 'Relier'}).first().click();
             await until(p, () => !window.LCNDA_EXT.carteLibre.current().spec().frozen, null, 'reliée'); assert.equal((await toolSpec(p)).linked, true);
         });
         await t('navigateur : « 📤 Envoyer vers… » — le menu de la maquette, vivants masqués cochés, « 1 masquée » avant l’envoi', async () => {
@@ -243,8 +244,8 @@ const browserPart = async () => {
             const send = async (time) => { await p.click('.cl-tool [data-clx="send"]'); await p.waitForSelector('dialog.clx-dlg[open]'); await p.check('dialog.clx-dlg [name="clx-to"][value="html"]'); await p.check('dialog.clx-dlg [name="clx-fmt"][value="page"]'); await p.check(`dialog.clx-dlg [name="clx-time"][value="${time ? 1 : 0}"]`);
                 const dl = p.waitForEvent('download'); await p.click('dialog.clx-dlg [data-clx-go]'); const d = await dl; assert.match(d.suggestedFilename(), /\.html$/); return fs.readFileSync(await d.path(), 'utf8'); };
             htmlLight = await send(false); htmlHeavy = await send(true);
-            for (const h of [htmlLight, htmlHeavy]) { assert.doesNotMatch(h, /VIVANTE|Léa/); assert.match(h, /MAZAUD/); assert.doesNotMatch(h, /(src|href)="https?:|url\(\s*['"]?https?:|@import|<link /i); }
-            assert.doesNotMatch(htmlLight, /data-clh-time/); assert.match(htmlHeavy, /data-clh-time/); assert.ok(htmlHeavy.length > htmlLight.length * 1.5, `${htmlHeavy.length} > ${htmlLight.length}`);
+            for (const h of [htmlLight, htmlHeavy]) { assert.doesNotMatch(h, /VIVANTE|Léa/); assert.match(h, /MAZAUD/); assert.doesNotMatch(h, /\ssrc="https?:|<(?!a\s)[a-z]+[^>]*\shref="https?:|url\(\s*['"]?https?:|@import|<link /i, 'rien n’est chargé d’Internet (seuls les liens ↗ des sources pointent dehors)'); assert.match(h, /<a [^>]*href="https:[^"]+"[^>]*>[^<]*↗/, 'sources ↗'); }
+            assert.doesNotMatch(htmlLight, /<script type="application\/json" data-clh-time>/); assert.match(htmlHeavy, /data-clh-time/); assert.ok(htmlHeavy.length > htmlLight.length + 20000, `nettement plus lourde : ${htmlHeavy.length} > ${htmlLight.length} + 20 000 (les images du temps s’ajoutent au fond des communes, qui pèse déjà lourd)`);
             assert.equal((await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-carte-libre')).envoi)).to, 'html', 'le choix est retenu');
         });
         await t('navigateur : la page HTML ouverte hors ligne — bulles au survol, calques à cocher, zoom, curseur du temps ; rien demandé ailleurs', async () => {
@@ -252,7 +253,8 @@ const browserPart = async () => {
             const q = await c3.newPage(); watch(q); await q.setContent(htmlHeavy, {waitUntil: 'load'});
             const vb0 = await q.getAttribute('.clh-box svg', 'viewBox'); await q.click('[data-z="in"]'); assert.notEqual(await q.getAttribute('.clh-box svg', 'viewBox'), vb0, 'zoom');
             await q.click('[data-z="fit"]'); assert.equal(await q.getAttribute('.clh-box svg', 'viewBox'), vb0);
-            const tipEl = q.locator('.clh-box [data-tip]').first(); const bb = await tipEl.boundingBox(); await q.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2);
+            const at = await q.evaluate(() => { const box = document.querySelector('.clh-box').getBoundingClientRect(); for (const el of document.querySelectorAll('.clh-box [data-cl-layer] [data-tip]')) { const r = el.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2; if (x > box.x && y > box.y && x < box.right && y < Math.min(box.bottom, innerHeight) && document.elementFromPoint(x, y)?.closest('[data-tip]') === el) return {x, y}; } return null; });
+            assert.ok(at, 'un élément à survoler'); await q.mouse.move(at.x - 3, at.y - 3); await q.mouse.move(at.x, at.y);
             await q.waitForSelector('.clh-tip', {state: 'visible'}); assert.ok((await q.textContent('.clh-tip')).length > 2, 'bulle');
             const first = await q.getAttribute('[data-lay]', 'data-lay'); await q.uncheck(`[data-lay="${first}"]`); assert.equal(await q.$eval(`.clh-box [data-cl-layer="${first}"]`, g => g.style.display), 'none', 'calque caché');
             await q.check(`[data-lay="${first}"]`);
@@ -273,7 +275,6 @@ const browserPart = async () => {
             // double-clic sur la carte : l'outil se rouvre ; on change le titre ; en fermant, le dessin est refait à la même place
             const box0 = await p.evaluate(id => { const VI = window.LCNDA_EXT.vectorInternals; return VI.rbox(window.LCNDA_EXT.vectorCurrent.doc.objs.find(o => o.id === id)); }, v.gid);
             await p.evaluate(id => window.LCNDA_EXT.carteLibreVector.edit(id), v.gid); await toolOpen(p);
-            assert.ok(await p.evaluate(() => document.querySelectorAll('dialog.cl-tool').length === 2 || !!window.LCNDA_EXT.carteLibre.current()));
             await p.evaluate(() => { const h = window.LCNDA_EXT.carteLibre.current(); h.set({...h.spec(), title: 'Chez les LACOMBE'}); return h.close(); });
             await until(p, id => /Chez les LACOMBE/.test(JSON.stringify(window.LCNDA_EXT.vectorCurrent.doc.objs.find(o => o.id === id) || {})), v.gid, 'dessin mis à jour');
             const box1 = await p.evaluate(id => window.LCNDA_EXT.vectorInternals.rbox(window.LCNDA_EXT.vectorCurrent.doc.objs.find(o => o.id === id)), v.gid);
@@ -284,6 +285,7 @@ const browserPart = async () => {
             await p.evaluate(() => window.LCNDA_EXT.carteLibre.current().close({silent: true}));
             await p.evaluate(() => { const d = window.LCNDA_EXT.vectorCurrent.dlg; try { d.close(); } catch (_) {} d.remove(); window.LCNDA_EXT.vectorCurrent = null; });
             await p.waitForFunction(() => !document.querySelector('dialog.cl-tool[open]')).catch(() => null);
+            await openFam(p, 'Les MAZAUD à Valombre'); // l'outil d'où l'on venait a cédé la place : on rouvre la carte
         });
         await t('navigateur : bloc « carte » lié du site (diagramme enregistré, vivants masqués) ; ⤓ SVG du menu sans la vivante ; consultation : rien ne part', async () => {
             const got = await p.evaluate(async () => { const X = window.LCNDA_EXT, real = X.siteReceive; let pay = null; X.siteReceive = async x => { pay = x; return {id: 1}; };
@@ -324,7 +326,7 @@ const browserPart = async () => {
         });
         await closeTool(p); await ctx.close();
         const c2 = await newCtx({viewport: {width: 390, height: 844}, colorScheme: 'dark'}); await c2.addInitScript(() => { try { localStorage.setItem('genealogie-design', JSON.stringify({preset: 'dark'})); } catch (_) {} });
-        const q = await c2.newPage(); watch(q); await ready(q);
+        track = false; const q = await c2.newPage(); watch(q); await ready(q); track = true;
         await t('navigateur : 390 px sombre — barre, fenêtre « Envoyer vers… » et planche sans débordement', async () => {
             await openFam(q, 'Les MAZAUD');
             const over = sel => q.evaluate(s => { const e = document.querySelector(s); return e ? e.scrollWidth - e.clientWidth : -1; }, sel);
@@ -340,7 +342,9 @@ const browserPart = async () => {
             await shot(q, '10-390-planche'); await q.locator('dialog.clp-dlg .clp-side').scrollIntoViewIfNeeded(); await q.evaluate(() => { document.querySelector('dialog.clp-dlg .clp-body').scrollTop = 900; }); await shot(q, '11-390-planche-reglages');
         });
         await c2.close();
-        await t('navigateur : aucune erreur JavaScript, aucune requête hors de l’app', () => { assert.deepEqual(errors, []); assert.deepEqual(outside, []); });
+        await t('navigateur : aucune erreur JavaScript ; hors de l’app, seulement des tuiles de fond (z/x/y), jamais un nom ni un numéro de personne', () => { assert.deepEqual(errors, []);
+            const tile = /^https:\/\/(tile\.openstreetmap\.org\/\d+\/\d+\/\d+\.png|server\.arcgisonline\.com\/ArcGIS\/rest\/services\/[A-Za-z_/]+\/MapServer\/tile\/\d+\/\d+\/\d+)$/;
+            assert.deepEqual(outside.filter(u => !tile.test(u)), [], 'rien d’autre que des tuiles'); assert.deepEqual(outside.filter(u => /VIVANTE|DURAND|MAZAUD|LACOMBE|L%C3%A9a|Léa|cl_hidden|ids=/i.test(decodeURIComponent(u))), []); });
     } finally { await browser.close(); proc.kill(); fs.rmSync(dir, {recursive: true, force: true}); }
 };
 

@@ -16,7 +16,8 @@
     const UI = () => window.LCNDA_UI || {};
     const T = (k, v) => (window.LCNDA_I18N?.t ? window.LCNDA_I18N.t(k, v) : String(k).replace(/\{(\w+)\}/g, (_, x) => v?.[x] ?? ''));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-    const RN = () => ext.animRender, EX = () => ext.animExport;
+    const RN = () => ext.animRender, EX = () => ext.animExport, FX = () => ext.animFx, AE = () => ext.audioEngine;
+    let kfClip = null; // 📋 les images clés copiées (d'un élément, d'un film à l'autre)
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const kiosk = () => document.body.classList.contains('is-kiosk');
     const uid = () => Math.random().toString(36).slice(2, 9);
@@ -63,7 +64,7 @@
     };
 
     /* ═════ ouvrir le Studio ═════ */
-    async function open({id = 0, diagram = null, template = '', onClose = null, toMontage = null, image = null, audio = null, vectormap = null, house = null} = {}) {
+    async function open({id = 0, diagram = null, template = '', onClose = null, toMontage = null, remake = false, image = null, audio = null, vectormap = null, house = null} = {}) {
         if (!RN() || !EX()) return A().toast(T('Le Studio d’animation n’est pas encore chargé : réessaie dans un instant.'), 'error');
         let P = {id: 0, title: T('Mon film'), data: newProject()};
         if (id) { try { const r = await A().api('anim_project', {id}); P = {id: r.project.id, title: r.project.title, data: {...newProject(), ...(r.project.data || {})}}; } catch (e) { return A().toast(e.message, 'error'); } }
@@ -82,7 +83,7 @@
         if (house?.id) { P.data.scenes.push(await houseScene(house)); P.dirtyFromSend = 'scene'; }
         // 🎧 un son envoyé par le Studio son (heritage-envoyer.js) : la voix du film, dès le début (« 🎵 En faire la musique » dans l'onglet Film)
         if (audio?.filename) { P.data.voices = [...(P.data.voices || []), {media: {id: Number(audio.id), filename: audio.filename, title: audio.title || ''}, at: 0, vol: 1, len: Math.round((await audioLen(audio)) * 10) / 10}]; P.dirtyFromSend = P.dirtyFromSend || 'audio'; }
-        studio(P, onClose, toMontage);
+        studio(P, onClose, toMontage, remake);
     }
     ext.openAnimStudio = open;
     /** la durée d'un son des médias (secondes ; 5 si on ne sait pas) */
@@ -103,9 +104,11 @@
     }
 
     /* ═════ l'écran ═════ */
-    function studio(P, onClose, toMontage = null) { // toMontage(media) : ouvert depuis le 🎬 Montage vidéo, le film y retourne
+    function studio(P, onClose, toMontage = null, remake = false) { // toMontage(media, {animId}) : ouvert depuis le 🎬 Montage vidéo, le film y retourne ; remake : « ✎ Modifier l'animation » d'un morceau du montage (au retour il est refait)
         const ro = kiosk(), D = () => P.data;
         let sel = 0, t = 0, playing = false, raf = 0, hist = [], hpos = -1, dirty = false, saveT = 0, tab = 'scene', liveCam = null, drawing = false, again = false, lastPrevW = 0, pq = 540;
+        let aSel = '', durs = {}, peaksOf = {}, aSrc = null, aKey = '', aBuf = null, openSnap = ''; // 🔊 le son choisi, les durées et ondes des sons, la lecture du son
+        (P.data.voices || []).forEach(v => { if (v && !v.id) v.id = uid(); }); (P.data.scenes || []).forEach(sc => (sc.pics || []).forEach(pc => { if (pc && !pc.id) pc.id = uid(); }));
         let elOpen = false, elSel = '', elSt = null, lastInfo = null; // ✎ personnaliser chaque élément : ouvert ou non, l'élément choisi, la préparation de la scène, la dernière image (ses cadres)
         const dlg = document.createElement('dialog'); dlg.className = 'modal an-dlg'; dlg.dataset.ownClose = '1';
         dlg.innerHTML = `<div class="an">
@@ -114,15 +117,15 @@
                 <span class="an-hist"><button type="button" class="icon-button small" data-an="undo" title="${esc(T('Annuler'))}" aria-label="${esc(T('Annuler'))}">↶</button><button type="button" class="icon-button small" data-an="redo" title="${esc(T('Rétablir'))}" aria-label="${esc(T('Rétablir'))}">↷</button></span>
                 <span class="spacer"></span><span class="ui-status" data-ui-status></span>
                 <button type="button" class="button small secondary" data-an="playall">▶ ${esc(T('Tout regarder'))}</button>
-                <button type="button" class="button small" data-an="export">⤓ ${esc(T('Exporter…'))}</button>
+                ${toMontage && remake && !ro ? `<button type="button" class="button small" data-an="backmontage" title="${esc(T('Le film est refait puis remplace le morceau dans le Montage vidéo.'))}">🎬 ${esc(T('Mettre à jour dans le montage'))}</button>` : ''}<button type="button" class="button small${toMontage && remake ? ' secondary' : ''}" data-an="export">⤓ ${esc(T('Exporter…'))}</button>
                 <button type="button" class="icon-button small" data-an="more" title="${esc(T('Plus'))}" aria-label="${esc(T('Plus'))}">⋯</button>
                 ${ext.fullButton ? ext.fullButton('anim') : ''}<button type="button" class="icon-button" data-an="close" aria-label="${esc(T('Fermer'))}" title="${esc(T('Fermer'))}">×</button></header>
             <div class="an-main">
                 <aside class="an-scenes"><div data-an-list data-ord-off></div><button type="button" class="button small secondary an-add" data-an="add" ${ro ? 'hidden' : ''}>＋ ${esc(T('Scène'))}</button></aside>
-                <section class="an-stage"><div class="an-view" data-an-view><canvas data-an-cv></canvas><div class="an-camhint" data-an-camhint hidden></div><div class="an-elsel" data-an-elsel hidden></div><div class="an-wait" data-an-wait hidden>⏳ ${esc(T('Préparation (données, fond de carte)…'))}</div></div>
+                <section class="an-stage"><div class="an-view" data-an-view><canvas data-an-cv></canvas><div class="an-camhint" data-an-camhint hidden></div><div class="an-elsel" data-an-elsel hidden></div><svg class="an-path" data-an-path hidden aria-hidden="true"></svg><div class="an-wait" data-an-wait hidden>⏳ ${esc(T('Préparation (données, fond de carte)…'))}</div></div>
                     <div class="an-ctl"><button type="button" class="icon-button small" data-an="prev" title="${esc(T('Scène d’avant'))}" aria-label="${esc(T('Scène d’avant'))}">⏮</button><button type="button" class="button small an-play" data-an="play" aria-label="${esc(T('Lire'))}">▶</button><button type="button" class="icon-button small" data-an="next" title="${esc(T('Scène suivante'))}" aria-label="${esc(T('Scène suivante'))}">⏭</button>
                         <input type="range" class="an-scrub" data-an-scrub data-ui-done="1" min="0" max="1000" step="1" value="0" aria-label="${esc(T('Moment du film'))}"><span class="an-time" data-an-time></span><span class="an-cambar" data-an-cambar></span></div></section>
-                <aside class="an-side"><nav class="segmented an-tabs"><button type="button" data-an-tab="scene">${esc(T('Scène'))}</button><button type="button" data-an-tab="film">${esc(T('Film'))}</button></nav><div class="an-pane" data-an-pane></div></aside>
+                <aside class="an-side"><nav class="segmented an-tabs"><button type="button" data-an-tab="scene">${esc(T('Scène'))}</button><button type="button" data-an-tab="son">🔊 ${esc(T('Son'))}</button><button type="button" data-an-tab="film">${esc(T('Film'))}</button></nav><div class="an-pane" data-an-pane></div></aside>
             </div>
             <footer class="an-time-area"><div data-an-tl></div></footer></div>`;
         document.body.appendChild(dlg); ext.fullInit?.(dlg, 'anim', true); dlg.showModal();
@@ -187,9 +190,20 @@
             if (from !== null) t = from; else if (t >= tot - .05) t = 0;
             let last = performance.now();
             const step = async now => { if (!playing || !dlg.isConnected) return; t += (now - last) / 1000; last = now; if (t >= tot) { t = tot; stopPlay(); draw(); return; } $('[data-an-scrub]').value = String(Math.round(t / tot * 1000)); await draw(); raf = requestAnimationFrame(step); };
-            raf = requestAnimationFrame(step);
+            raf = requestAnimationFrame(step); startAudio();
         }
-        function stopPlay() { playing = false; cancelAnimationFrame(raf); const b = $('[data-an="play"]'); if (b) b.textContent = '▶'; }
+        function stopPlay() { playing = false; cancelAnimationFrame(raf); stopAudio(); const b = $('[data-an="play"]'); if (b) b.textContent = '▶'; }
+        /* 🔊 le son pendant la lecture : toutes les pistes mélangées (le même mélange que l'export), parti au moment où on en est */
+        async function startAudio() {
+            try {
+                const key = JSON.stringify([D().music, D().voices, D().tracks, Math.round(total() * 10)]);
+                if (key !== aKey) { aKey = key; aBuf = null; aBuf = await EX().mixAudio(D(), total()); }
+                if (!aBuf || !playing || aSrc) return;
+                const ctx = AE()?.ctx ? AE().ctx() : new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') await ctx.resume().catch(() => {});
+                if (!playing) return; aSrc = ctx.createBufferSource(); aSrc.buffer = aBuf; aSrc.connect(ctx.destination); aSrc.start(0, clamp(t, 0, Math.max(0, aBuf.duration - .01)));
+            } catch (_) { aSrc = null; }
+        }
+        function stopAudio() { try { aSrc?.stop(); } catch (_) {} try { aSrc?.disconnect(); } catch (_) {} aSrc = null; }
         const goScene = i => { sel = clamp(i, 0, D().scenes.length - 1); t = sceneStart(sel) + .01; liveCam = null; elSel = ''; paintAll(); };
 
         /* ── les scènes ── */
@@ -490,8 +504,7 @@
         async function paintTimeline() {
             const box = $('[data-an-tl]'), s = S(), tot = total() || 1;
             const film = `<div class="an-trk-row"><b>🎞 ${esc(T('Film'))}</b><div class="an-trk an-film" data-an-film>${D().scenes.map((x, i) => `<button type="button" class="an-blk${i === sel ? ' is-on' : ''}" style="left:${sceneStart(i) / tot * 100}%;width:${RN().durOf(x) / tot * 100}%" data-an-go="${i}" title="${esc(x.name || '')}">${TYPES[x.type]?.icon || ''} ${esc(x.name || '')}</button>`).join('')}<span class="an-head" data-an-head></span></div></div>
-                <div class="an-trk-row"><b>🎵 ${esc(T('Musique'))}</b><div class="an-trk">${D().music?.media ? `<span class="an-wave" style="left:0;width:100%"></span>` : ''}<span class="an-head" data-an-head></span></div></div>
-                <div class="an-trk-row"><b>🎙 ${esc(T('Voix'))}</b><div class="an-trk" data-an-voices>${(D().voices || []).map((v, i) => `<span class="an-blk g" style="left:${(Number(v.at) || 0) / tot * 100}%;width:${Math.max(1, (Number(v.len) || 4) / tot * 100)}%" data-an-voice="${i}" title="${esc(T('Glisser pour changer le moment'))}">🎙</span>`).join('')}<span class="an-head" data-an-head></span></div></div>`;
+                ${tracksHtml()}`;
             let scene = '';
             if (s) {
                 const [W, H] = RN().sizeOf(D().format, pq), st = await RN().prepare(s, W, H), rg = RN().range(s), dated = Number.isFinite(Number(rg.from)) && Number.isFinite(Number(rg.to)) && rg.to > rg.from;
@@ -507,8 +520,10 @@
                     ${paramsOf(s).map(P => `<div class="an-trk-row an-prow"><b title="${esc(T(P.label))}">🎚 ${esc(T(P.label))}</b><div class="an-trk" data-an-ptrk="${esc(P.key)}">${(s.params?.[P.key] || []).map((k, i) => `<span class="an-key an-pkey${k.e === 'ease' ? ' is-ease' : ''}" style="left:${clamp(Number(k.t) || 0, 0, 1) * 100}%" data-an-pkey="${esc(P.key)}|${i}" title="${esc(`${T(P.label)} : ${fmtPv(P, Number(k.v))} — ${T('clic : réglages · glisser : déplacer · double-clic : enlever')}`)}"></span>`).join('')}<span class="an-head" data-an-shead></span></div><span class="an-pact"><output data-an-pvo="${esc(P.key)}">${esc(fmtPv(P, pvNow(s, P)))}</output>${ro ? '' : `<button type="button" class="link-button" data-an="pkey" data-an-k="${esc(P.key)}">◆ ${esc(T('Point ici'))}</button>`}</span></div>`).join('')}
                     <div class="an-trk-row"><b>💬 ${esc(T('Légendes'))}</b><div class="an-trk" data-an-caps>${autos.join('')}${caps.join('')}<span class="an-head" data-an-shead></span></div>${ro ? '' : `<button type="button" class="link-button" data-an="capadd">＋ ${esc(T('Légende ici'))}</button>`}</div>
                     ${s.type !== 'title' ? `<div class="an-trk-row"><b>🖼 ${esc(T('Images'))}</b><div class="an-trk" data-an-pics>${pics}<span class="an-head" data-an-shead></span></div>${ro ? '' : `<button type="button" class="link-button" data-an="picadd">＋ ${esc(T('Image ici'))}</button>`}</div>` : ''}`;
+                scene += layersRowHtml(s) + kfRowsHtml(s);
             }
             box.innerHTML = `<div class="an-tl">${film}${scene}</div>`;
+            paintWaves(); loadDurs().then(fresh => { if (fresh && dlg.isConnected) paintTimeline(); });
             paintPlayhead();
         }
         function paintPlayhead() {
@@ -523,6 +538,126 @@
         const paintFmt = () => { $('[data-an-fmt]').innerHTML = [['16:9', '16:9'], ['1:1', T('Carré')], ['9:16', T('Vertical')], ['4:3', '4:3']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${D().format === k}" class="${D().format === k ? 'is-active' : ''}" data-an-fmtv="${k}" ${ro ? 'disabled' : ''}>${esc(l)}</button>`).join(''); };
         function paintAll() { paintFmt(); paintList(); paintPane(); paintTimeline(); draw(); }
 
+        /* ═════ 🔊 les pistes son (comme le Montage vidéo : plusieurs pistes, sons déplaçables et coupables, onde, fondus, courbe de volume, muet / solo) ═════
+         * Données (contrat en tête de heritage-anim-fx.js) : D().tracks (absentes : Musique, Voix, Bruitages), D().music (la musique de fond),
+         * D().voices (les sons posés : {id, track, media, at, in, len, vol, fadeIn, fadeOut, loop, env}). Le mélange : le moteur son commun. */
+        const tracks = () => FX().tracksOf(D());
+        const ownTracks = () => { if (!Array.isArray(D().tracks) || !D().tracks.length) D().tracks = FX().TRACKS0(); return D().tracks; };
+        const planNow = () => FX().audioPlan(D(), total() || 1, durs);
+        const clipById = id => (id === 'bg' ? (D().music?.media ? D().music : null) : (D().voices || []).find(v => v.id === id) || null);
+        const planClip = id => { for (const x of planNow()) { const c = x.clips.find(c => c.id === id); if (c) return {...c, track: x.track}; } return null; };
+        const ck = (id, k) => (id === 'bg' && k === 'in' ? 'start' : k);
+        const srcDur = m => durs[m?.filename] || 0;
+        /** la musique de fond devient des sons posés sur sa piste (pour la couper, la déplacer…) ; sa baisse sous la voix passe à la piste */
+        function bgToClips() {
+            const mc = planClip('bg'); if (!mc) return null; const m = D().music, L = ownTracks(), tr = L.find(x => x.id === mc.track.id);
+            if (tr) { tr.duck = m.duck !== false; tr.duckLevel = Number(m.duckLevel ?? .3); }
+            const v = {id: uid(), track: mc.track.id, media: m.media, at: mc.at, in: mc.in, len: Math.round(mc.len * 100) / 100, vol: mc.vol, fadeIn: mc.fadeIn, fadeOut: mc.fadeOut, loop: mc.loop, env: (m.env || []).slice()};
+            D().voices = D().voices || []; D().voices.push(v); D().music = null; if (aSel === 'bg') aSel = v.id; return v;
+        }
+        /** la durée de chaque son (lue une fois) : pour l'onde, la longueur d'un son qui ne boucle pas */
+        async function loadDurs() {
+            const files = new Map(); planNow().forEach(x => x.clips.forEach(c => files.set(c.media.filename, c.media))); let fresh = false;
+            for (const [fn, m] of files) { if (durs[fn] !== undefined) continue; durs[fn] = 0; const b = await EX().decodeKept?.(m); if (b) { durs[fn] = b.duration; peaksOf[fn] = AE()?.peaks ? AE().peaks(b, Math.max(64, Math.round(b.length / 4000))) : null; fresh = true; } }
+            return fresh;
+        }
+        function tracksHtml() {
+            const tot = total() || 1, solo = tracks().some(t => t.solo);
+            return planNow().map(({track: tr, clips}) => { const K = FX().TRACK_KINDS[tr.kind] || FX().TRACK_KINDS.sfx, off = tr.mute || (solo && !tr.solo);
+                return `<div class="an-trk-row an-arow${off ? ' is-off' : ''}"><b class="an-tname" title="${esc(tr.name)}">${K.icon} ${esc(T(tr.name))}</b><div class="an-trk an-atrk" data-an-atrk="${esc(tr.id)}">${clips.map(c => `<div class="an-clip${aSel === c.id ? ' is-on' : ''}${c.bg ? ' is-bg' : ''}" style="left:${c.at / tot * 100}%;width:${Math.max(.4, Math.min(c.len, tot - c.at) / tot * 100)}%" data-an-clip="${esc(c.id)}" title="${esc(`${c.media.title || c.media.filename} · ${fmtT(c.at)} → ${fmtT(c.at + c.len)} — ${T('glisser : déplacer (ou changer de piste) · bords : raccourcir · clic : réglages')}`)}"><canvas data-an-wave="${esc(c.id)}" aria-hidden="true"></canvas><span class="an-clip-n">${c.loop ? '🔁 ' : ''}${esc(c.media.title || c.media.filename)}</span>${ro ? '' : '<i class="an-trim l" data-an-trim="l"></i><i class="an-trim r" data-an-trim="r"></i>'}</div>`).join('')}<span class="an-head" data-an-head></span></div>
+                    <span class="an-tact">${ro ? '' : `<button type="button" class="an-tb${tr.mute ? ' is-on' : ''}" data-an-tmute="${esc(tr.id)}" aria-pressed="${!!tr.mute}" title="${esc(T('Muet'))}" aria-label="${esc(T('Muet'))}">M</button><button type="button" class="an-tb${tr.solo ? ' is-on' : ''}" data-an-tsolo="${esc(tr.id)}" aria-pressed="${!!tr.solo}" title="${esc(T('Solo : seulement cette piste'))}" aria-label="${esc(T('Solo'))}">S</button><button type="button" class="an-tb" data-an-trec="${esc(tr.id)}" title="${esc(T('Enregistrer ma voix sur cette piste, d’ici'))}" aria-label="${esc(T('Enregistrer'))}">🎙</button><button type="button" class="an-tb" data-an-timp="${esc(tr.id)}" title="${esc(T('Importer un son sur cette piste, ici'))}" aria-label="${esc(T('Importer un son'))}">＋</button>`}</span></div>`; }).join('')
+                + (ro ? '' : `<div class="an-trk-row an-arow-add"><b></b><span><button type="button" class="link-button" data-an="trackadd">＋ ${esc(T('Piste son'))}</button></span></div>`);
+        }
+        /** les ondes des sons sur la ligne de temps : le son, ses fondus (en clair), sa courbe de volume */
+        function paintWaves() {
+            dlg.querySelectorAll('[data-an-wave]').forEach(cv2 => {
+                const c = planClip(cv2.dataset.anWave); if (!c) return; const box = cv2.parentElement, w = Math.max(2, Math.round(box.clientWidth)), h = Math.max(2, Math.round(box.clientHeight));
+                cv2.width = w; cv2.height = h; const g2 = cv2.getContext('2d'), pk = peaksOf[c.media.filename], sd = srcDur(c.media), dark = document.documentElement.dataset.theme === 'dark';
+                g2.clearRect(0, 0, w, h); g2.fillStyle = dark ? 'rgba(140,200,255,.7)' : 'rgba(26,61,143,.55)';
+                if (pk && sd) for (let x = 0; x < w; x++) { let tt = c.in + x / w * c.len; if (c.loop) tt %= sd; if (tt > sd) break; const i = Math.min(pk.mn.length - 1, Math.floor(tt / sd * pk.mn.length)), a = (pk.mx[i] - pk.mn[i]) / 2 * c.vol * FX().envAt(c.env, x / w * c.len); g2.fillRect(x, h / 2 - a * h * .9 / 2 - .5, 1, Math.max(1, a * h * .9)); }
+                const fi = c.fadeIn / c.len * w, fo = c.fadeOut / c.len * w; g2.fillStyle = 'rgba(255,255,255,.55)';
+                if (fi > 1) { g2.beginPath(); g2.moveTo(0, 0); g2.lineTo(fi, 0); g2.lineTo(0, h); g2.fill(); }
+                if (fo > 1) { g2.beginPath(); g2.moveTo(w, 0); g2.lineTo(w - fo, 0); g2.lineTo(w, h); g2.fill(); }
+                if (c.env?.length) { g2.strokeStyle = '#e0861a'; g2.lineWidth = 1.5; g2.beginPath(); for (let x = 0; x <= w; x += 2) { const v = FX().envAt(c.env, x / w * c.len); g2[x ? 'lineTo' : 'moveTo'](x, h - clamp(v / 2, 0, 1) * h); } g2.stroke(); }
+            });
+        }
+        /** un son sur la ligne de temps : glisser (et changer de piste), tirer un bord ; clic : le choisir */
+        function clipDrag(e, el) {
+            const id = el.dataset.anClip, trim = e.target.closest('[data-an-trim]')?.dataset.anTrim || '', c0 = planClip(id); if (!c0) return;
+            const trk = el.parentElement, r = trk.getBoundingClientRect(), tot = total() || 1, x0 = e.clientX; let moved = false, d = 0;
+            const sd = srcDur(c0.media);
+            const mv = ev => { if (!moved && Math.abs(ev.clientX - x0) < 3) return; moved = true; d = (ev.clientX - x0) / r.width * tot;
+                if (trim === 'l') { d = clamp(d, -Math.min(c0.at, c0.in), c0.len - .1); el.style.left = (c0.at + d) / tot * 100 + '%'; el.style.width = (c0.len - d) / tot * 100 + '%'; }
+                else if (trim === 'r') { const mx = c0.loop || !sd ? tot - c0.at : Math.min(tot - c0.at, sd - c0.in); d = clamp(d, .1 - c0.len, mx - c0.len); el.style.width = (c0.len + d) / tot * 100 + '%'; }
+                else { d = clamp(d, -c0.at, tot - c0.at - .05); el.style.left = (c0.at + d) / tot * 100 + '%'; } };
+            const up = ev => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up);
+                if (!moved) { aSel = id; tab = 'son'; paintPane(); dlg.querySelectorAll('.an-clip').forEach(b => b.classList.toggle('is-on', b.dataset.anClip === aSel)); return; }
+                const over = document.elementFromPoint(ev.clientX, ev.clientY)?.closest?.('[data-an-atrk]'), toTrack = over && over.dataset.anAtrk !== c0.track.id ? over.dataset.anAtrk : '';
+                let v = clipById(id); if (!v) return;
+                if (id === 'bg' && (trim || toTrack || Math.abs(d) > 1e-3)) { v = bgToClips(); if (!v) return; }
+                const r2 = x => Math.round(x * 100) / 100;
+                if (trim === 'l') { v.at = r2(c0.at + d); v[ck(v.id || id, 'in')] = r2(c0.in + d); v.len = r2(c0.len - d); if (Array.isArray(v.env)) v.env = v.env.map(k => ({...k, t: r2(k.t - d)})); }
+                else if (trim === 'r') v.len = r2(c0.len + d);
+                else v.at = r2(c0.at + d);
+                if (toTrack && v.id) v.track = toTrack;
+                aSel = v.id || id; changed({pane: tab === 'son'});
+            };
+            window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+        }
+        /** ✂ couper le son choisi à la tête de lecture : deux sons */
+        function cutClip(id) {
+            let c = planClip(id); if (!c || t <= c.at + .05 || t >= c.at + c.len - .05) { A().toast(T('Mets la tête de lecture sur le son pour le couper.'), 'error'); return; }
+            let v = clipById(id); if (id === 'bg') { v = bgToClips(); c = {...c, id: v.id}; }
+            const k = Math.round((t - c.at) * 100) / 100, b = {...JSON.parse(JSON.stringify(v)), id: uid(), at: Math.round((c.at + k) * 100) / 100, in: Math.round((c.in + k) * 100) / 100, len: Math.round((c.len - k) * 100) / 100, fadeIn: 0, env: (v.env || []).filter(x => x.t >= k).map(x => ({...x, t: Math.round((x.t - k) * 100) / 100}))};
+            v.len = k; v.fadeOut = 0; v.env = (v.env || []).filter(x => x.t <= k); D().voices.splice(D().voices.indexOf(v) + 1, 0, b); aSel = b.id; changed({pane: true});
+        }
+        function removeClip(id) {
+            if (id === 'bg') { const old = D().music; D().music = null; aSel = ''; changed({pane: true}); A().undoToast?.(T('Musique retirée.'), {undo: () => { D().music = old; changed({pane: true}); }}); return; }
+            const i = (D().voices || []).findIndex(v => v.id === id); if (i < 0) return; const old = D().voices.splice(i, 1)[0]; aSel = ''; changed({pane: true});
+            A().undoToast?.(T('Son retiré.'), {undo: () => { D().voices.splice(i, 0, old); changed({pane: true}); }});
+        }
+        /** un son posé sur une piste, à la tête de lecture (sa durée lue) */
+        async function placeSound(m, trackId) {
+            const tr = tracks().find(x => x.id === trackId) || tracks().find(x => x.kind === 'voice') || tracks()[0];
+            const b = await EX().decodeKept?.(m).catch(() => null), len = b ? b.duration : 5; if (b) durs[m.filename] = b.duration;
+            const at = Math.round(clamp(t, 0, Math.max(0, total() - .1)) * 10) / 10, v = {id: uid(), track: tr.id, media: m, at, in: 0, len: Math.round(Math.min(len, Math.max(.5, total() - at) + (tr.kind === 'music' ? 0 : len)) * 100) / 100, vol: tr.kind === 'music' ? .7 : 1, fadeIn: tr.kind === 'music' ? 1 : 0, fadeOut: tr.kind === 'music' ? 2 : .1};
+            if (tr.id !== 'voice' || D().tracks) ownTracks(); D().voices = D().voices || []; D().voices.push(v); aSel = v.id; tab = 'son'; changed({pane: true});
+        }
+        async function importSound(trackId, fromPc = false) {
+            if (!fromPc) { const m = await pickAudio(); if (m) await placeSound(m, trackId); return; }
+            const inp = Object.assign(document.createElement('input'), {type: 'file', accept: 'audio/*,.mp3,.wav,.ogg,.m4a,.flac,.opus,.webm'}); inp.hidden = true; document.body.appendChild(inp);
+            inp.addEventListener('change', async () => { const f = inp.files?.[0]; inp.remove(); if (!f) return; try { const it = await window.LCNDA_MEDIA_PICKER.importMediaFile(f, ['audio']); await placeSound({id: Number(it.id), filename: it.filename, title: it.title || f.name}, trackId); A().toast(T('Son importé (il est aussi dans les Médias).')); } catch (err) { A().toast(err.message, 'error'); } }, {once: true});
+            inp.click();
+        }
+        function trackMenu(btn) {
+            UI().menuAt?.(btn, Object.entries(FX().TRACK_KINDS).map(([k, d]) => ({icon: d.icon, label: T('Piste : {n}', {n: T(d.label)}), run: () => { const L = ownTracks(), n = L.filter(x => x.kind === k).length + 1; L.push({id: uid(), name: n > 1 ? `${T(d.label)} ${n}` : T(d.label), kind: k}); changed({pane: true}); }})), {title: T('Ajouter une piste son')});
+        }
+        function sonPane() {
+            const L = tracks(), c = aSel ? planClip(aSel) : null, v = c ? clipById(aSel) : null;
+            const tRow = tr => `<div class="an-tk"><div class="an-tk-h">${FX().TRACK_KINDS[tr.kind]?.icon || '🔔'} <input type="text" value="${esc(T(tr.name))}" data-an-tf="${esc(tr.id)}|name" maxlength="40" aria-label="${esc(T('Nom de la piste'))}" ${ro ? 'readonly' : ''}>
+                    <button type="button" class="an-tb${tr.mute ? ' is-on' : ''}" data-an-tmute="${esc(tr.id)}" aria-pressed="${!!tr.mute}" title="${esc(T('Muet'))}" ${ro ? 'disabled' : ''}>M</button><button type="button" class="an-tb${tr.solo ? ' is-on' : ''}" data-an-tsolo="${esc(tr.id)}" aria-pressed="${!!tr.solo}" title="${esc(T('Solo : seulement cette piste'))}" ${ro ? 'disabled' : ''}>S</button>${ro ? '' : `<button type="button" class="an-tb" data-an-tdel="${esc(tr.id)}" title="${esc(T('Supprimer la piste'))}" aria-label="${esc(T('Supprimer la piste'))}">🗑</button>`}</div>
+                    <label class="an-f"><span>${esc(T('Volume de la piste'))}</span><span class="an-pv"><input type="range" min="0" max="2" step=".05" value="${esc(tr.vol ?? 1)}" data-an-tf="${esc(tr.id)}|vol" ${ro ? 'disabled' : ''}><output>${Math.round((tr.vol ?? 1) * 100)} %</output></span></label>
+                    ${tr.kind === 'music' ? `<label class="ui-toggle an-f an-ftog"><input type="checkbox" data-an-tf="${esc(tr.id)}|duck" ${tr.duck !== false && (tr.duck !== undefined || D().music?.duck !== false) ? 'checked' : ''} ${ro ? 'disabled' : ''}><i></i>${esc(T('Plus bas quand une voix parle'))}</label>` : ''}</div>`;
+            let clipH = `<p class="muted">${esc(T('Clique un son sur la ligne de temps pour le régler : glisse-le, tire ses bords, ✂ coupe-le à la tête de lecture.'))}</p>`;
+            if (c && v) {
+                const f = (k, label, min, max, st, val) => `<label class="an-f"><span>${esc(T(label))}</span><input type="number" min="${min}" max="${max}" step="${st}" value="${esc(String(Math.round(Number(val) * 100) / 100))}" data-an-cf="${k}" ${ro ? 'readonly' : ''}></label>`;
+                const envList = (c.env || []).map((k, i) => `<span class="an-envpt">${esc(fmtT(c.at + Number(k.t)))} · ${Math.round(Number(k.v) * 100)} %${ro ? '' : ` <button type="button" class="link-button" data-an-envdel="${i}" aria-label="${esc(T('Enlever le point'))}">×</button>`}</span>`).join('');
+                clipH = `<p class="an-media">${FX().TRACK_KINDS[c.track.kind]?.icon || '🔔'} <b>${esc(c.media.title || c.media.filename)}</b>${c.bg ? ` <small class="muted">${esc(T('(musique de fond)'))}</small>` : ''}</p>
+                    ${c.bg ? '' : `<label class="an-f"><span>${esc(T('Piste'))}</span><select data-an-cf="track" ${ro ? 'disabled' : ''}>${L.map(tr => `<option value="${esc(tr.id)}" ${tr.id === c.track.id ? 'selected' : ''}>${esc(T(tr.name))}</option>`).join('')}</select></label>`}
+                    ${f('at', 'Commence à (s dans le film)', 0, 36000, .1, c.at)}${f('in', 'Part du son à (s)', 0, 36000, .1, c.in)}${f('len', 'Durée (s)', .1, 36000, .1, c.len)}
+                    <label class="an-f"><span>${esc(T('Volume'))}</span><span class="an-pv"><input type="range" min="0" max="2" step=".05" value="${esc(c.vol)}" data-an-cf="vol" ${ro ? 'disabled' : ''}><output>${Math.round(c.vol * 100)} %</output></span></label>
+                    ${f('fadeIn', 'Fondu au début (s)', 0, 30, .1, c.fadeIn)}${f('fadeOut', 'Fondu à la fin (s)', 0, 30, .1, c.fadeOut)}
+                    <label class="ui-toggle an-f an-ftog"><input type="checkbox" data-an-cf="loop" ${c.loop ? 'checked' : ''} ${ro ? 'disabled' : ''}><i></i>${esc(T('En boucle (le son recommence)'))}</label>
+                    <h4>📈 ${esc(T('Courbe de volume'))}</h4><p class="muted">${esc(T('Mets la tête de lecture sur le son, choisis le volume, « ◆ Point ici ». Entre deux points, le volume glisse.'))}</p>
+                    <div class="an-envlist">${envList || `<small class="muted">${esc(T('Aucun point : le volume reste le même.'))}</small>`}</div>
+                    ${ro ? '' : `<div class="an-row"><select data-an-envv aria-label="${esc(T('Volume du point'))}">${[0, .25, .5, .75, 1, 1.25, 1.5].map(x => `<option value="${x}" ${x === 1 ? 'selected' : ''}>${Math.round(x * 100)} %</option>`).join('')}</select><button type="button" class="button small secondary" data-an="envadd">◆ ${esc(T('Point ici'))}</button></div>
+                    <div class="an-row an-cbtns"><button type="button" class="button small secondary" data-an="clipcut">✂ ${esc(T('Couper ici'))}</button><button type="button" class="button small secondary" data-an="clipdup">⧉ ${esc(T('Dupliquer'))}</button><button type="button" class="button small secondary" data-an="clipdel">🗑 ${esc(T('Retirer'))}</button></div>`}`;
+            }
+            return `<h4>🔊 ${esc(T('Pistes son'))}</h4><p class="muted">${esc(T('Comme dans le Montage vidéo : plusieurs pistes (musique, voix, bruitages), muet / solo, la musique baisse toute seule sous la voix.'))}</p>${L.map(tRow).join('')}
+                ${ro ? '' : `<button type="button" class="button small secondary" data-an="trackadd">＋ ${esc(T('Piste son'))}</button>
+                <h4>＋ ${esc(T('Ajouter un son ici'))}</h4><div class="an-row"><button type="button" class="button small secondary" data-an="rec">🎙 ${esc(T('Enregistrer ma voix d’ici'))}</button><button type="button" class="button small secondary" data-an="sndmedia">＋ ${esc(T('Un son des médias'))}</button><button type="button" class="button small secondary" data-an="sndpc">⤒ ${esc(T('Un son de l’ordinateur'))}</button></div>`}
+                <h4>🎚 ${esc(T('Le son choisi'))}</h4>${clipH}`;
+        }
         /* ── glisser sur la ligne de temps ── */
         function dragOn(track, el, onMove, onEnd) {
             const r = track.getBoundingClientRect(); let moved = false;

@@ -230,8 +230,9 @@ ${body}
         return ext.openVectorEditor({name: name || spec0.title || T('Carte'), doc: {w: r.w, h: r.h, bg: '#ffffff', kind: 'map', map: {on: true, style: 'modern', auto: false, geo: r.geo}, objs: [r.group]}});
     }
     /** double-clic sur la carte dans le vectoriel : l'outil se rouvre ; en le fermant, le dessin est refait à la même place et à la même taille */
-    function editInVector(oid) {
+    async function editInVector(oid) {
         const V = ext.vectorCurrent, VI = ext.vectorInternals, C = CL(); if (!V?.doc || !C) return null;
+        const was = C.current(); if (was?.id?.()) { try { await was.save(); } catch (_) {} } // l'outil déjà ouvert (d'où l'on venait) est enregistré avant de céder la place
         const find = arr => { for (const o of arr || []) { if (o.id === oid) return o; const f = find(o.children); if (f) return f; } return null; };
         const o = find(V.doc.objs); if (!o?.carteLibre?.spec) return null;
         const meta = o.carteLibre, before = JSON.stringify(C.normalize(meta.spec));

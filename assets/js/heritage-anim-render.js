@@ -63,7 +63,7 @@
     };
 
     /* ═════ le temps du film ═════ */
-    const durOf = s => clamp(Number(s?.dur) || 0, 0.2, 3600);
+    const durOf = s => clamp((Number(s?.dur) || 0) / clamp(Number(s?.speed) || 1, .1, 10), 0.2, 3600); // ⏩ vitesse de la scène (speed) : ×2 → deux fois plus court
     const totalDur = proj => (proj?.scenes || []).reduce((t, s) => t + durOf(s), 0);
     /** la scène de l'instant t : {i, scene, t0, local (s), p (0..1)} ; null si le film est vide */
     function scenesAt(proj, t) {
@@ -205,7 +205,7 @@
 
     /* ═════ préparer une scène (données, images, fond de carte) — gardé tant que ses réglages ne changent pas ═════ */
     const cache = new Map();
-    const NOPREP = new Set(['captions', 'name', 'dur', 'trans', 'transDur', 'hiddenAuto', 'title', 'showTitle', 'overlays', 'ease', 'doc', 'fade', 'labels', 'params', 'els', 'footPos', 'minText']); // els : ✎ les réglages de chaque élément (lus à chaque image) // params : les points ◆ des réglages qui bougent (lus à chaque image) // doc : la copie d'une carte (docRev change avec elle)
+    const NOPREP = new Set(['captions', 'name', 'dur', 'trans', 'transDur', 'hiddenAuto', 'title', 'showTitle', 'overlays', 'ease', 'doc', 'fade', 'labels', 'params', 'els', 'footPos', 'minText', 'kf', 'layers', 'fx', 'speed', 'reverse']); // els : ✎ les réglages de chaque élément (lus à chaque image) // params : les points ◆ des réglages qui bougent (lus à chaque image) // doc : la copie d'une carte (docRev change avec elle)
     /** ce qui oblige à refaire la préparation (pas le nom, la durée, les légendes à soi… ni ce que la préparation a trouvé : _from, _to) */
     const sig = s => JSON.stringify(Object.fromEntries(Object.entries(s).filter(([k]) => !NOPREP.has(k) && !k.startsWith('_'))));
     /** une image ; au bout de ms sans réponse (pas de réseau, site lent) : null, le dessin continue sans elle */
@@ -643,8 +643,29 @@
                 props: (Array.isArray(e.props) ? e.props : ['hide', 'op']).filter(p => ['hide', 'size', 'color', 'font', 'weight', 'move', 'op', 'stroke'].includes(p))}));
     }
     /** ✎ la liste des éléments d'une scène (st : sa préparation, pour ne montrer que ce qui est dans le dessin) */
-    function elementsOf(s, st = null) {
+    /** ＋ les éléments ajoutés à la scène (scene.layers) et les images de la ligne de temps (scene.pics) : chacun réglable et animable ◆ */
+    const LAYER_EL = {
+        text: {icon: '🅣', label: 'Texte', props: ['hide', 'size', 'color', 'font', 'weight', 'move', 'op']},
+        shape: {icon: '⬟', label: 'Forme', props: ['hide', 'size', 'color', 'move', 'op']},
+        film: {icon: '🎞', label: 'Film (précomposition)', props: ['hide', 'size', 'move', 'op']},
+        adjust: {icon: '🎛', label: 'Calque d’ajustement', props: ['hide']},
+    };
+    function extraElements(s) {
+        const out = [];
+        (Array.isArray(s.layers) ? s.layers : []).forEach(L => { const d = LAYER_EL[L?.kind]; if (!d || !L.id) return; out.push({key: 'L:' + L.id, icon: d.icon, label: L.name || (L.kind === 'text' ? String(L.text || '').split('\n')[0].slice(0, 40) : '') || d.label, props: d.props, layer: L.id, kind: L.kind, anim: L.kind !== 'adjust'}); });
+        if (s.type !== 'title') (Array.isArray(s.pics) ? s.pics : []).forEach((pc, i) => out.push({key: 'pic:' + (pc.id || i), icon: '🖼', label: pc.media?.title || 'Image', props: ['hide', 'size', 'move', 'op'], anim: true}));
+        return out;
+    }
+    function elementsOf(s, st = null, {all = false} = {}) {
         if (!s) return [];
+        const base = elementsOf0(s, st), extra = extraElements(s);
+        // all : ◆ le dessin entier de toutes les sortes (carte des migrations, course, pyramide…) s'anime aussi
+        if (all && !['title'].includes(s.type) && !base.some(e => e.key === 'picture')) base.splice(Math.max(0, base.findIndex(e => e.key === 'caption')), 0, {key: 'picture', ...EL_CANVAS.picture, label: s.type === 'image' ? 'La photo' : 'Le dessin entier', props: ['hide', 'size', 'move', 'op']});
+        const i = base.findIndex(e => e.key === 'caption');
+        if (extra.length) base.splice(i < 0 ? base.length : i, 0, ...extra);
+        return base;
+    }
+    function elementsOf0(s, st = null) {
         const out = [], add = (key, d, extra = {}) => out.push({key, ...d, ...extra});
         if (s.type === 'title') { add('heading', EL_CANVAS.heading); add('subtitle', EL_CANVAS.subtitle); add('caption', EL_CANVAS.caption); return out; }
         if (s.type === 'image') { add('imgtext', EL_CANVAS.imgtext); add('caption', EL_CANVAS.caption); return out; }
@@ -742,17 +763,17 @@
     function fitRect(c, x, y, w, h, W, H) { const k = elSize(c), [dx, dy] = elMove(c, W, H), cx = x + w / 2 + dx, cy = y + h / 2 + dy; return [cx - w * k / 2, cy - h * k / 2, w * k, h * k]; }
 
     /** une image du film : g = contexte 2D d'un canevas W×H ; renvoie {scene, year} pour l'interface */
-    async function drawFrame(g, proj, t, W, H, {preview = false} = {}) {
+    async function drawFrame(g, proj, t, W, H, {preview = false, depth = 0} = {}) {
         await fontsReady(proj); // 🔤 les polices embarquées chargées avant le canevas
         const at = scenesAt(proj, t); g.save(); g.fillStyle = proj.bg || '#111'; g.fillRect(0, 0, W, H);
         if (!at) { g.restore(); return {scene: null}; }
         const s = at.scene, trans = s.trans || 'fade', td = clamp(Number(s.transDur ?? .8), 0, durOf(s) / 2);
-        let info = await drawScene(g, proj, s, at.p, W, H, at.local);
+        let info = await drawScene(g, proj, s, at.p, W, H, at.local, {depth, t});
         if (at.i > 0 && trans !== 'cut' && at.local < td) {
             const prev = proj.scenes[at.i - 1], k = at.local / (td || 1);
             if (trans === 'fade') { // l'image d'avant, de moins en moins visible
                 const off = makeCanvas(W, H), g2 = off.getContext('2d'); g2.fillStyle = proj.bg || '#111'; g2.fillRect(0, 0, W, H);
-                await drawScene(g2, proj, prev, 1, W, H, durOf(prev)); g.globalAlpha = 1 - easing.smooth(k); g.drawImage(off, 0, 0); g.globalAlpha = 1;
+                await drawScene(g2, proj, prev, 1, W, H, durOf(prev), {depth, t}); g.globalAlpha = 1 - easing.smooth(k); g.drawImage(off, 0, 0); g.globalAlpha = 1;
             } else if (trans === 'black') { g.fillStyle = `rgba(0,0,0,${1 - k})`; g.fillRect(0, 0, W, H); }
         }
         if (trans === 'black' && at.i < proj.scenes.length - 1 && durOf(s) - at.local < td) { const k = (durOf(s) - at.local) / (td || 1); g.fillStyle = `rgba(0,0,0,${1 - k})`; g.fillRect(0, 0, W, H); }
@@ -760,68 +781,168 @@
         g.restore();
         return {...info, scene: s, i: at.i};
     }
-    async function drawScene(g, proj, s, p, W, H, local) {
-        const st = await prepare(s, W, H), R = range(s), font = fontOf(proj), ov = {...(proj.overlays || {}), ...(s.overlays || {})};
-        let year = ['diagram', 'migrations', 'race', 'pyramid', 'line', 'borders', 'vectormap'].includes(s.type) ? yearAt(R, p, st.warp) : NaN;
-        let legend = [], epochCap = '';
-        if (s.type === 'title') st.titleBoxes = drawTitle(g, s, p, W, H, font);
-        else if (s.type === 'image') st.textBox = drawImage(g, s, st, p, W, H);
-        else if (s.type === 'diagram') await drawDiagram(g, s, st, p, year, W, H, proj, local);
-        else if (s.type === 'vectormap') await drawVectorMap(g, s, st, p, year, W, H, proj);
-        else if (s.type === 'house') { const r = await drawHouse(g, s, st, p, W, H, proj); year = Number.isFinite(r.year) ? r.year : NaN; epochCap = r.cap || ''; }
-        else if (s.type === 'migrations') legend = drawMigrations(g, s, st, p, year, W, H, font);
-        else if (s.type === 'race') legend = drawRace(g, s, st, year, W, H, font, proj);
-        else if (s.type === 'pyramid') drawPyramid(g, s, st, year, W, H, font, proj);
-        else if (s.type === 'line') drawLine(g, s, st, year, W, H, font, proj);
-        else if (s.type === 'tree') drawTree(g, s, st, p, W, H, font, proj);
-        else if (s.type === 'borders') { if (st.geo && ext.frontieres) ext.frontieres.draw(g, Number.isFinite(year) ? year : num(R.from), W, H, {geo: st.geo, view: s.view, color: s.color, sea: s.sea, land: s.land, year: false, labels: s.events !== false}); }
-        // les images posées sur la ligne de temps
-        for (const pc of s.pics || []) {
-            const t0 = Number(pc.t) || 0, d = Math.max(.5, Number(pc.dur) || 3) / durOf(s); if (p < t0 || p > t0 + d) continue;
-            const im = st.pics.get(mid(pc.media)); if (!im) continue;
-            const k = Math.min(1, (p - t0) / (d * .15), (t0 + d - p) / (d * .15)), sz = clamp(Number(pc.size) || .28, .1, .9), w = Math.min(W, H) * sz * 1.3, h = w * im.height / im.width, m = Math.min(W, H) * .04;
-            const pos = pc.pos || 'tr', x = pos.includes('l') ? m : pos === 'center' ? (W - w) / 2 : W - w - m, y = pos.includes('b') ? H - h - m - H * .1 : pos === 'center' ? (H - h) / 2 : m + H * .08;
-            g.globalAlpha = clamp(k, 0, 1); g.fillStyle = '#fff'; g.fillRect(x - 6, y - 6, w + 12, h + 12); g.drawImage(im, x, y, w, h); g.globalAlpha = 1;
+    /* ═════ ◆ images clés et effets (heritage-anim-fx.js) : chaque élément passe par fx(clé, dessin) — rien d'animé : dessiné tel quel ═════ */
+    const FXL = () => ext.animFx || (typeof require === 'function' ? (() => { try { return require('./heritage-anim-fx.js'); } catch (_) { return null; } })() : null);
+    const PICT_IN = new Set(['diagram', 'vectormap', 'house']); // le dessin entier se place lui-même (taille, décalage, opacité) ; les autres : par le calque
+    const subCache = new Map();
+    /** 🎞 un autre film du Studio posé comme élément (précomposition) : relu une fois (clearCache le relit) */
+    function subProject(id) {
+        id = Number(id) || 0; if (!id) return Promise.resolve(null);
+        if (!subCache.has(id)) subCache.set(id, A()?.api ? A().api('anim_project', {id}).then(r => ({...(r.project?.data || {}), _title: r.project?.title || ''})).catch(() => null) : Promise.resolve(null));
+        return subCache.get(id);
+    }
+    /** un texte ajouté (scene.layers, kind 'text') : à sa place (x, y : part de l'image), avec son animateur (machine à écrire, lettre par lettre…) */
+    function drawTextLayer(g, s, L, p, W, H, font) {
+        const F = FXL(), c = elc(s, 'L:' + L.id), dur = durOf(s), t0 = clamp(Number(L.t) || 0, 0, 1);
+        const size = Math.max(4, Math.round(H * clamp(Number(L.size) || .07, .01, .5))), f2 = elFont(c, FONT[L.font] || font), wt = elWeight(c, Number(L.weight) || 700);
+        const txt = String(L.text ?? ''), ak = L.anim && L.anim !== 'none' ? clamp(((p - t0) * dur) / Math.max(.1, Number(L.animDur) || 1.5), 0, 1) : 1;
+        const pieces = F ? F.textPieces(txt, L.anim, ak) : txt.split('\n').map(l => [{s: l, a: 1}]);
+        g.font = `${wt} ${size}px ${f2}`;
+        const lines = txt.split('\n'), lh = size * 1.2, widths = lines.map(l => g.measureText(l).width), w = Math.max(size, ...widths), h = lines.length * lh, pad = L.box ? size * .45 : size * .1;
+        const cx = clamp(Number(L.x ?? .5), -1, 2) * W, cy = clamp(Number(L.y ?? .5), -1, 2) * H, al = ['left', 'right'].includes(L.align) ? L.align : 'center';
+        const box = {x: cx - w / 2 - pad, y: cy - h / 2 - pad, w: w + pad * 2, h: h + pad * 2};
+        if (L.box) { g.fillStyle = /^#[0-9a-f]{6}$/i.test(L.boxColor || '') ? L.boxColor : 'rgba(0,0,0,.62)'; g.fillRect(box.x, box.y, box.w, box.h); }
+        const col = elCol(c, /^#[0-9a-f]{6}$/i.test(L.color || '') ? L.color : '#ffffff'), a0 = g.globalAlpha;
+        pieces.forEach((parts, i) => {
+            let x = al === 'left' ? cx - w / 2 : al === 'right' ? cx + w / 2 - widths[i] : cx - widths[i] / 2; const y = cy - h / 2 + i * lh + size * .95;
+            parts.forEach(pt => { if (pt.a > 0 && pt.s) { g.globalAlpha = a0 * pt.a; if (L.stroke && /^#[0-9a-f]{6}$/i.test(L.stroke)) { g.font = `${wt} ${size}px ${f2}`; g.lineWidth = Math.max(1, size * .08); g.strokeStyle = L.stroke; g.lineJoin = 'round'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.strokeText(pt.s, x, y); } text(g, pt.s, x, y, {size, weight: wt, color: col, font: f2}); } g.font = `${wt} ${size}px ${f2}`; x += g.measureText(pt.s).width; });
+            if (L.anim === 'type' && ak < 1 && parts[0]?.s.length < lines[i].length && (i === 0 || pieces[i - 1][0]?.s.length === lines[i - 1].length)) { g.globalAlpha = a0 * (Math.floor(p * dur * 2.5) % 2 ? .2 : 1); g.fillStyle = col; g.fillRect(x + size * .05, y - size * .8, Math.max(1, size * .07), size * .95); }
+        });
+        g.globalAlpha = a0;
+        return box;
+    }
+    /** une forme ajoutée (kind 'shape') : rectangle, ellipse, étoile, ligne ; tracé progressif (trim) ; répétiteur (ligne, cercle, grille) */
+    function drawShapeLayer(g, s, L, W, H) {
+        const c = elc(s, 'L:' + L.id), w = clamp(Number(L.w) || .25, .005, 3) * W, h = clamp(Number(L.h) || .25, .005, 3) * H, cx = clamp(Number(L.x ?? .5), -1, 2) * W, cy = clamp(Number(L.y ?? .5), -1, 2) * H;
+        const trim = c.trim === undefined || c.trim === '' ? 1 : clamp(Number(c.trim), 0, 1), col = elCol(c, /^#[0-9a-f]{6}$/i.test(L.color || '') ? L.color : '#ffd84a');
+        const sw = Math.max(1, (Number(L.strokeW) || 0) * H / 100 || H * .008), shape = L.shape || 'rect';
+        const path = (x, y) => {
+            g.beginPath();
+            if (shape === 'ellipse') g.ellipse(x, y, w / 2, h / 2, 0, -Math.PI / 2, Math.PI * 1.5);
+            else if (shape === 'line') { g.moveTo(x - w / 2, y); g.lineTo(x + w / 2, y); }
+            else if (shape === 'star') { for (let i = 0; i <= 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? .45 : 1; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * w / 2 * r, y + Math.sin(a) * h / 2 * r); } }
+            else { g.moveTo(x - w / 2, y - h / 2); g.lineTo(x + w / 2, y - h / 2); g.lineTo(x + w / 2, y + h / 2); g.lineTo(x - w / 2, y + h / 2); g.closePath(); }
+        };
+        const len = shape === 'ellipse' ? Math.PI * (3 * (w + h) / 2 - Math.sqrt((3 * w / 2 + h / 2) * (w / 2 + 3 * h / 2))) : shape === 'line' ? w : shape === 'star' ? 10 * Math.hypot(w / 2 * .55, h / 2 * .3) : 2 * (w + h);
+        const rp = L.repeat && typeof L.repeat === 'object' ? L.repeat : null, n = rp ? clamp(Math.round(Number(rp.n) || 1), 1, 60) : 1, gap = (Number(rp?.gap) || .08) * W;
+        const spots = []; for (let i = 0; i < n; i++) {
+            if (!rp || rp.mode === 'line') spots.push([cx + (i - (n - 1) / 2) * (w + gap), cy]);
+            else if (rp.mode === 'circle') { const a = i / n * Math.PI * 2 - Math.PI / 2, r = (Number(rp.r) || .25) * Math.min(W, H); spots.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); }
+            else { const cols = Math.ceil(Math.sqrt(n)), rr = Math.floor(i / cols), cc = i % cols, rows = Math.ceil(n / cols); spots.push([cx + (cc - (cols - 1) / 2) * (w + gap), cy + (rr - (rows - 1) / 2) * (h + gap)]); }
         }
-        // titre, grande année, légende des couleurs, légendes de texte (✎ chacun réglable : scene.els)
-        const light = isLight(s), boxes = [];
-        if (st.lastPut && s.type === 'diagram') { const q = st.lastPut; boxes.push({key: 'picture', x: q.x, y: q.y, w: q.w, h: q.h}); }
-        else if (st.pictBox) boxes.push({key: 'picture', ...st.pictBox});
+        spots.forEach(([x, y]) => {
+            path(x, y);
+            if (trim >= .999 && L.fill !== false && shape !== 'line') { g.fillStyle = col; g.fill(); }
+            if (trim < .999 || L.fill === false || shape === 'line' || /^#[0-9a-f]{6}$/i.test(L.stroke || '')) { g.save(); g.strokeStyle = /^#[0-9a-f]{6}$/i.test(L.stroke || '') ? L.stroke : col; g.lineWidth = sw; g.lineCap = 'round'; if (trim < .999) g.setLineDash([Math.max(.01, len * trim), len + 10]); g.stroke(); g.restore(); }
+        });
+        const xs = spots.map(q => q[0]), ys = spots.map(q => q[1]);
+        return {x: Math.min(...xs) - w / 2 - sw, y: Math.min(...ys) - h / 2 - sw, w: Math.max(...xs) - Math.min(...xs) + w + sw * 2, h: Math.max(...ys) - Math.min(...ys) + h + sw * 2};
+    }
+    async function drawFilmLayer(g, s, L, p, W, H, opt) {
+        const sub = (opt.depth || 0) < 2 ? await subProject(L.projectId) : null, k = clamp(Number(L.size) || .5, .05, 2), w = W * k, h = H * k, x = clamp(Number(L.x ?? .5), -1, 2) * W - w / 2, y = clamp(Number(L.y ?? .5), -1, 2) * H - h / 2;
+        if (!sub || !(sub.scenes || []).length) { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x, y, w, h); text(g, '🎞 ' + (L.title || T('Film')), x + w / 2, y + h / 2, {size: Math.round(H * .03), align: 'center', base: 'middle', font: FONT.system}); return {x, y, w, h}; }
+        const tot = totalDur(sub); let tt = (p - (Number(L.t) || 0)) * durOf(s) * clamp(Number(L.speed) || 1, .1, 10) + (Number(L.in) || 0);
+        tt = L.loop && tot ? ((tt % tot) + tot) % tot : clamp(tt, 0, Math.max(0, tot - 1e-3));
+        const F = FXL(), C = F ? F.take(W, H) : makeCanvas(W, H);
+        try { await drawFrame(C.getContext('2d'), sub, tt, W, H, {depth: (opt.depth || 0) + 1}); g.drawImage(C, x, y, w, h); } finally { F?.give(C); }
+        if (L.border !== false) { g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(1, H * .004); g.strokeRect(x, y, w, h); }
+        return {x, y, w, h};
+    }
+    async function drawScene(g, proj, s0, p, W, H, local, opt = {}) {
+        const st = await prepare(s0, W, H), F = FXL(), dur = durOf(s0), s = F ? F.applyKf(s0, p, dur) : s0;
+        const R = range(s0), font = fontOf(proj), ov = {...(proj.overlays || {}), ...(s.overlays || {})};
+        const cp = s0.reverse ? 1 - p : p, cl = s0.reverse ? dur - local : local; // ⏪ à l'envers : le contenu recule (les éléments ajoutés, eux, suivent le temps)
+        let year = ['diagram', 'migrations', 'race', 'pyramid', 'line', 'borders', 'vectormap'].includes(s.type) ? yearAt(R, cp, st.warp) : NaN;
+        let legend = [], epochCap = '';
+        const boxes = [];
+        /** un élément : ses effets de l'instant (rotation, flou, ombre, masque…) ; geo : sa place et sa taille aussi par le calque */
+        const fx = async (key, draw, geo = false, extra = {}) => {
+            if (!F) return draw(g);
+            const c = elc(s, key); if (c.hide) return null;
+            const f = F.fxOf(c, H, {geo, prev: c.mblur ? F.trailOf(s0, key, p, dur, c) : null});
+            const b = await F.composite(g, W, H, f, draw, extra); if (b && b.w > 0) boxes.push({key, ...b});
+            return b;
+        };
+        // le dessin de la scène (« le dessin entier »)
+        const picBox = async gx => {
+            if (s.type === 'image') drawImage(gx, s, st, cp, W, H, true);
+            else if (s.type === 'diagram') await drawDiagram(gx, s, st, cp, year, W, H, proj, cl);
+            else if (s.type === 'vectormap') await drawVectorMap(gx, s, st, cp, year, W, H, proj);
+            else if (s.type === 'house') { const r = await drawHouse(gx, s, st, cp, W, H, proj); year = Number.isFinite(r.year) ? r.year : NaN; epochCap = r.cap || ''; }
+            else if (s.type === 'migrations') legend = drawMigrations(gx, s, st, cp, year, W, H, font);
+            else if (s.type === 'race') legend = drawRace(gx, s, st, year, W, H, font, proj);
+            else if (s.type === 'pyramid') drawPyramid(gx, s, st, year, W, H, font, proj);
+            else if (s.type === 'line') drawLine(gx, s, st, year, W, H, font, proj);
+            else if (s.type === 'tree') drawTree(gx, s, st, cp, W, H, font, proj);
+            else if (s.type === 'borders') { if (st.geo && ext.frontieres) ext.frontieres.draw(gx, Number.isFinite(year) ? year : num(R.from), W, H, {geo: st.geo, view: s.view, color: s.color, sea: s.sea, land: s.land, year: false, labels: s.events !== false}); }
+            return s.type === 'diagram' && st.lastPut ? {x: st.lastPut.x, y: st.lastPut.y, w: st.lastPut.w, h: st.lastPut.h} : PICT_IN.has(s.type) && st.pictBox ? {...st.pictBox} : {x: 0, y: 0, w: W, h: H};
+        };
+        if (s.type === 'title') { drawTitle(g, s, p, W, H, font, 'bg'); for (const k of ['heading', 'subtitle']) await fx(k, async gx => (drawTitle(gx, s, p, W, H, font, k)[0] || null)); }
+        else {
+            const geo = !PICT_IN.has(s.type), pc = elc(s, 'picture');
+            if (geo && pc.hide) { g.fillStyle = s.bg || '#111'; g.fillRect(0, 0, W, H); } else await fx('picture', picBox, geo);
+        }
+        if (s.type === 'image') { const tc = elc(s, 'imgtext'); if (s.text && !tc.hide) await fx('imgtext', async gx => drawCaption(gx, s.text, W, H, FONT.system, {}, tc)); }
+        // les images posées sur la ligne de temps (chacune : un élément « pic:… », animable)
+        for (const [i, pc] of (s.pics || []).entries()) {
+            const t0 = Number(pc.t) || 0, d = Math.max(.5, Number(pc.dur) || 3) / dur; if (p < t0 || p > t0 + d) continue;
+            const im = st.pics.get(mid(pc.media)); if (!im) continue;
+            await fx('pic:' + (pc.id || i), async gx => {
+                const k = Math.min(1, (p - t0) / (d * .15), (t0 + d - p) / (d * .15)), sz = clamp(Number(pc.size) || .28, .1, .9), w = Math.min(W, H) * sz * 1.3, h = w * im.height / im.width, m = Math.min(W, H) * .04;
+                const pos = pc.pos || 'tr', x = pos.includes('l') ? m : pos === 'center' ? (W - w) / 2 : W - w - m, y = pos.includes('b') ? H - h - m - H * .1 : pos === 'center' ? (H - h) / 2 : m + H * .08;
+                const a0 = gx.globalAlpha; gx.globalAlpha = a0 * clamp(k, 0, 1); gx.fillStyle = '#fff'; gx.fillRect(x - 6, y - 6, w + 12, h + 12); gx.drawImage(im, x, y, w, h); gx.globalAlpha = a0;
+                return {x: x - 6, y: y - 6, w: w + 12, h: h + 12};
+            }, true);
+        }
+        // ＋ les éléments ajoutés (textes, formes, autres films, calques d'ajustement), dans l'ordre : chacun par-dessus ceux d'avant
+        const layers = Array.isArray(s.layers) ? s.layers : [], mattes = new Set(layers.map(L => elc(s, 'L:' + L.id).matte?.key).filter(Boolean));
+        const drawLayer = async (gx, L) => (L.kind === 'text' ? drawTextLayer(gx, s, L, p, W, H, font) : L.kind === 'shape' ? drawShapeLayer(gx, s, L, W, H) : L.kind === 'film' ? drawFilmLayer(gx, s, L, p, W, H, opt) : null);
+        const live = L => { const t0 = clamp(Number(L.t) || 0, 0, 1), d = (Number(L.dur) > 0 ? Number(L.dur) : dur) / dur; return p >= t0 - 1e-9 && p <= t0 + d + 1e-9; };
+        for (const L of layers) {
+            if (!L || !L.id || !live(L) || mattes.has('L:' + L.id)) continue;
+            if (L.kind === 'adjust') { if (F && !elc(s, 'L:' + L.id).hide) F.adjust(g, W, H, L.fx, Math.floor((opt.t ?? local) * 24)); continue; }
+            const key = 'L:' + L.id, mk = elc(s, key).matte?.key, ML = mk && layers.find(x => 'L:' + x.id === mk);
+            let matteSrc = null;
+            if (F && ML && live(ML)) { matteSrc = F.take(W, H); const gm = matteSrc.getContext('2d'), mc = elc(s, mk); await F.composite(gm, W, H, F.fxOf({...mc, hide: false}, H, {geo: true}), gx => drawLayer(gx, ML)); }
+            try { await fx(key, gx => drawLayer(gx, L), true, {matteSrc}); } finally { if (matteSrc) F.give(matteSrc); }
+        }
+        // titre, grande année, légende des couleurs, légendes de texte (✎ chacun réglable : scene.els ; ◆ animable)
+        const light = isLight(s);
         const tc = elc(s, 'title');
-        if (s.showTitle !== false && !tc.hide && s.title && s.type !== 'title') { // le titre dans un cartouche, lisible sur tous les fonds
+        if (s.showTitle !== false && !tc.hide && s.title && s.type !== 'title') await fx('title', async gx => { // le titre dans un cartouche, lisible sur tous les fonds
             const k = elSize(tc), sz = Math.round(H * (Number(ov.titleSize) || .042) * k), f2 = elFont(tc, font), wt = elWeight(tc, 700), max = Math.min(W * .94, W * .62 * Math.max(1, k));
-            g.font = `${wt} ${sz}px ${f2}`; const tw = Math.min(max, g.measureText(s.title).width), bw = tw + sz * .8, bh = sz * 1.45;
+            gx.font = `${wt} ${sz}px ${f2}`; const tw = Math.min(max, gx.measureText(s.title).width), bw = tw + sz * .8, bh = sz * 1.45;
             let [bx, by] = hasPos(tc) ? placeBox(tc.pos, bw, bh, W, H, W * .02) : [W * .03 - sz * .4, H * .075 - sz * 1.05];
             const [dx, dy] = elMove(tc, W, H); bx += dx; by += dy;
-            g.globalAlpha = elOp(tc);
-            if ((tc.box ?? ov.titleBox) !== false) { g.fillStyle = light ? 'rgba(255,255,255,.82)' : 'rgba(0,0,0,.5)'; g.fillRect(bx, by, bw, bh); }
-            text(g, s.title, bx + sz * .4, by + sz * 1.05, {size: sz, weight: wt, color: elCol(tc, ov.titleColor || (light ? '#141414' : '#ffffff')), font: f2, max});
-            g.globalAlpha = 1; boxes.push({key: 'title', x: bx, y: by, w: bw, h: bh});
-        }
+            const a0 = gx.globalAlpha; gx.globalAlpha = a0 * elOp(tc);
+            if ((tc.box ?? ov.titleBox) !== false) { gx.fillStyle = light ? 'rgba(255,255,255,.82)' : 'rgba(0,0,0,.5)'; gx.fillRect(bx, by, bw, bh); }
+            text(gx, s.title, bx + sz * .4, by + sz * 1.05, {size: sz, weight: wt, color: elCol(tc, ov.titleColor || (light ? '#141414' : '#ffffff')), font: f2, max});
+            gx.globalAlpha = a0; return {x: bx, y: by, w: bw, h: bh};
+        });
         const yc = elc(s, 'year');
-        if (Number.isFinite(year) && ov.year !== 'off' && !yc.hide) {
+        if (Number.isFinite(year) && ov.year !== 'off' && !yc.hide) await fx('year', async gx => {
             const pos = ov.year || 'tr', sz = Math.round(H * .11 * (Number(ov.yearSize) || 1) * elSize(yc)), f2 = elFont(yc, font), wt = elWeight(yc, 800), label = String(Math.floor(year + 1e-6));
-            g.font = `${wt} ${sz}px ${f2}`; const tw = g.measureText(label).width;
+            gx.font = `${wt} ${sz}px ${f2}`; const tw = gx.measureText(label).width;
             let [bx, by] = hasPos(yc) ? placeBox(yc.pos, tw, sz, W, H, W * .03) : [pos.includes('l') ? W * .03 : W * .97 - tw, pos.includes('b') ? H * .95 - sz * .85 : H * .03];
             const [dx, dy] = elMove(yc, W, H); bx += dx; by += dy;
-            g.globalAlpha = elOp(yc);
-            text(g, label, bx, by + sz * .85, {size: sz, weight: wt, color: elCol(yc, ov.yearColor || (light ? 'rgba(20,20,20,.32)' : 'rgba(255,255,255,.9)')), align: 'left', font: f2, shadow: !light});
-            g.globalAlpha = 1; boxes.push({key: 'year', x: bx, y: by, w: tw, h: sz});
-        }
-        if (legend.length && ov.legend !== 'off' && !elc(s, 'legend').hide) { const b = drawLegend(g, legend, W, H, font, ov.legend || 'br', elc(s, 'legend')); if (b) boxes.push({key: 'legend', ...b}); }
+            const a0 = gx.globalAlpha; gx.globalAlpha = a0 * elOp(yc);
+            text(gx, label, bx, by + sz * .85, {size: sz, weight: wt, color: elCol(yc, ov.yearColor || (light ? 'rgba(20,20,20,.32)' : 'rgba(255,255,255,.9)')), align: 'left', font: f2, shadow: !light});
+            gx.globalAlpha = a0; return {x: bx, y: by, w: tw, h: sz};
+        });
+        if (legend.length && ov.legend !== 'off' && !elc(s, 'legend').hide) await fx('legend', async gx => drawLegend(gx, legend, W, H, font, ov.legend || 'br', elc(s, 'legend')));
         const caps = [...(s.captions || []).map(c => ({...c})), ...((st.caps || []).filter(c => !(s.hiddenAuto || []).includes(c.text)))];
         const cur = caps.map(c => { const start = Number.isFinite(c.year) && Number.isFinite(year) ? null : Number(c.t) || 0; return {c, start}; })
-            .find(({c, start}) => { if (start === null) { const yd = (Number(c.dur) || 3.5) / durOf(s) * ((R.to - R.from) || 1); return year >= c.year && year < c.year + yd; } const d = (Number(c.dur) || 3.5) / durOf(s); return p >= start && p < start + d; });
+            .find(({c, start}) => { if (start === null) { const yd = (Number(c.dur) || 3.5) / dur * ((R.to - R.from) || 1); return year >= c.year && year < c.year + yd; } const d = (Number(c.dur) || 3.5) / dur; return p >= start && p < start + d; });
         const cc = elc(s, 'caption'), capText = cur ? cur.c.text : epochCap; // 🏠 l'époque montrée (sa date, son nom)
-        if (capText && ov.caption !== 'off' && !cc.hide) { const b = drawCaption(g, capText, W, H, font, ov, cc); if (b) boxes.push({key: 'caption', ...b}); }
-        if (s.type === 'title' && st.titleBoxes) boxes.push(...st.titleBoxes);
-        if (s.type === 'image' && st.textBox) boxes.push(st.textBox);
+        if (capText && ov.caption !== 'off' && !cc.hide) await fx('caption', async gx => drawCaption(gx, capText, W, H, font, ov, cc));
+        // 🎛 les effets de toute la scène (flou, couleurs, vignette, grain…), par-dessus tout
+        if (F && s.fx) F.adjust(g, W, H, s.fx, Math.floor((opt.t ?? local) * 24));
         return {year, boxes, put: s.type === 'diagram' ? st.lastPut || null : null};
     }
     const lum = hex => { const m = /^#([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return 1; const n = parseInt(m[1], 16); return ((n >> 16) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114) / 255; };
     const isLight = s => (s.type === 'migrations' ? !['sepia'].includes(s.tone) && (Number(s.dim ?? .18) > .05 || s.basemap !== 'dark') : s.type === 'image' ? false : lum(s.bg || '#ffffff') > .55);
-    function drawTitle(g, s, p, W, H, font) {
-        g.fillStyle = s.bg || '#141414'; g.fillRect(0, 0, W, H);
+    function drawTitle(g, s, p, W, H, font, part = 'all') { // part : 'bg' (le fond), 'heading', 'subtitle' (chacun à part : ◆ animable), 'all'
+        if (part === 'all' || part === 'bg') { g.fillStyle = s.bg || '#141414'; g.fillRect(0, 0, W, H); } if (part === 'bg') return [];
         const k = easing.out(clamp(p * 4, 0, 1)), col = s.color || '#ffffff', al = s.align || 'center', x = al === 'left' ? W * .08 : W / 2, out = [];
         const hc = elc(s, 'heading'), sc = elc(s, 'subtitle');
         const size = Math.round(H * .085 * (Number(s.size) || 1) * elSize(hc)), hf = elFont(hc, font), hw = elWeight(hc, 800);
@@ -831,31 +952,32 @@
         let bx = al === 'left' ? x : x - lw / 2, by = H * .46 - (lines.length - 1) / 2 * lh - size * .85;
         if (hasPos(hc)) [bx, by] = placeBox(hc.pos, lw, lines.length * lh, W, H, W * .05);
         { const [dx, dy] = elMove(hc, W, H); bx += dx; by += dy; }
-        if (!hc.hide) {
-            g.globalAlpha = k * elOp(hc);
+        const a0 = g.globalAlpha;
+        if (!hc.hide && (part === 'all' || part === 'heading')) {
+            g.globalAlpha = a0 * k * elOp(hc);
             const cx = hasPos(hc) ? (hc.pos[1] === 'l' ? bx : hc.pos[1] === 'r' ? bx + lw : bx + lw / 2) : (al === 'left' ? bx : bx + lw / 2), align = hasPos(hc) ? (hc.pos[1] === 'l' ? 'left' : hc.pos[1] === 'r' ? 'right' : 'center') : al === 'left' ? 'left' : 'center';
             lines.forEach((l, i) => text(g, l, cx, by + size * .85 + i * lh - drop, {size, weight: hw, color: elCol(hc, col), align, font: hf}));
             out.push({key: 'heading', x: bx, y: by - drop, w: lw, h: lines.length * lh});
         }
-        if (s.subtitle && !sc.hide) {
+        if (s.subtitle && !sc.hide && (part === 'all' || part === 'subtitle')) {
             const ss = Math.round(size / elSize(hc) * .42 * elSize(sc)), sf = elFont(sc, font), sw2 = elWeight(sc, 500);
             g.font = `${sw2} ${ss}px ${sf}`; const tw = Math.min(W * .84, g.measureText(s.subtitle).width);
             let sx = al === 'left' ? x : x - tw / 2, sy = H * .46 + lines.length * size * .6 + size * .6 - ss * .85;
             if (hasPos(sc)) [sx, sy] = placeBox(sc.pos, tw, ss * 1.2, W, H, W * .05);
             const [dx, dy] = elMove(sc, W, H); sx += dx; sy += dy;
-            g.globalAlpha = k * elOp(sc);
+            g.globalAlpha = a0 * k * elOp(sc);
             text(g, s.subtitle, sx, sy + ss * .85, {size: ss, weight: sw2, color: elCol(sc, col), align: 'left', font: sf, max: W * .84});
             out.push({key: 'subtitle', x: sx, y: sy, w: tw, h: ss * 1.2});
         }
-        g.globalAlpha = 1;
+        g.globalAlpha = a0;
         return out;
     }
-    function drawImage(g, s, st, p, W, H) {
+    function drawImage(g, s, st, p, W, H, noText = false) {
         const im = st.img; if (!im) { text(g, T('Image introuvable'), W / 2, H / 2, {size: H * .04, align: 'center', font: FONT.system}); return null; }
         const c = camAt({mode: 'kenburns', z0: Number(s.z0) || 1, z1: Number(s.z1) || 1.15, x0: s.x0, x1: s.x1, y0: s.y0, y1: s.y1}, p);
         const fit = s.fit === 'contain' ? Math.min(W / im.width, H / im.height) : Math.max(W / im.width, H / im.height), w = im.width * fit, h = im.height * fit;
         g.save(); g.translate(W / 2, H / 2); g.scale(c.z, c.z); g.translate(-W / 2 + (.5 - c.x) * W * .4, -H / 2 + (.5 - c.y) * H * .4); g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); g.restore();
-        const tc = elc(s, 'imgtext'); if (s.text && !tc.hide) { const b = drawCaption(g, s.text, W, H, FONT.system, {}, tc); return b ? {key: 'imgtext', ...b} : null; }
+        const tc = elc(s, 'imgtext'); if (s.text && !tc.hide && !noText) { const b = drawCaption(g, s.text, W, H, FONT.system, {}, tc); return b ? {key: 'imgtext', ...b} : null; }
         return null;
     }
     async function drawDiagram(g, s, st, p, year, W, H, proj, local = 0) {
@@ -1011,6 +1133,6 @@
         });
     }
 
-    ext.animRender = {elementsOf, kindElements, svgBoxes, dgElsSig, EL_SVG, POS9, animParamsOf, paramAt, paramValue, paramValues, diagramSvgAt, mapYears, houseAt, epochLabel, epochYear, FORMATS, sizeOf, scenesAt, totalDur, durOf, yearAt, makeWarp, camAt, camRect, prepare, drawFrame, autoCaptions, raceData, pyramidData, lineData, fanData, easing, loadPeople, indexPeople, PALETTE, FONT, range, clearCache: (all = true) => { cache.clear(); if (all) { people = null; bgCache.clear(); tileCache.clear(); } }};
+    ext.animRender = {elementsOf, LAYER_EL, drawTextLayer, drawShapeLayer, kindElements, svgBoxes, dgElsSig, EL_SVG, POS9, animParamsOf, paramAt, paramValue, paramValues, diagramSvgAt, mapYears, houseAt, epochLabel, epochYear, FORMATS, sizeOf, scenesAt, totalDur, durOf, yearAt, makeWarp, camAt, camRect, prepare, drawFrame, autoCaptions, raceData, pyramidData, lineData, fanData, easing, loadPeople, indexPeople, PALETTE, FONT, range, subProject, clearCache: (all = true) => { cache.clear(); subCache.clear(); if (all) { people = null; bgCache.clear(); tileCache.clear(); } }};
     if (typeof module === 'object' && module.exports) module.exports = ext.animRender;
 })();

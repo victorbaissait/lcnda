@@ -591,7 +591,8 @@
         const m = await P.openMediaPicker({types, eyebrow: 'PRÉSENTATION', title, okLabel: 'Choisir'});
         return m ? {media_id: Number(m.id), filename: m.filename, kind: m.media_type === 'video' ? 'video' : 'audio', title: m.title || ''} : null;
     }
-    const BASE_FONTS = ['Helvetica Neue', 'Helvetica', 'Arial', 'Avenir Next', 'Futura', 'Gill Sans', 'Optima', 'Verdana', 'Trebuchet MS', 'Segoe UI', 'Calibri', 'Candara', 'Georgia', 'Garamond', 'EB Garamond', 'Palatino', 'Book Antiqua', 'Baskerville', 'Times New Roman', 'Didot', 'Bodoni 72', 'Cochin', 'Hoefler Text', 'Rockwell', 'Courier New', 'American Typewriter', 'Copperplate', 'Brush Script MT', 'Snell Roundhand', 'Zapfino', 'Apple Chancery', 'Lucida Handwriting', 'Papyrus', 'Impact', 'Chalkboard SE', 'Comic Sans MS', 'serif', 'sans-serif', 'monospace', 'cursive'];
+    const BASE_FONTS = [...new Set([...(window.LCNDA_FONTS?.LIST || []).slice(1).map(r => window.LCNDA_FONTS.nameOf(r[0])).filter(Boolean), // 🔤 toute la liste commune (app-fonts.js)
+        'Helvetica Neue', 'Helvetica', 'Arial', 'Avenir Next', 'Futura', 'Gill Sans', 'Optima', 'Verdana', 'Trebuchet MS', 'Segoe UI', 'Calibri', 'Candara', 'Georgia', 'Garamond', 'EB Garamond', 'Palatino', 'Book Antiqua', 'Baskerville', 'Times New Roman', 'Didot', 'Bodoni 72', 'Cochin', 'Hoefler Text', 'Rockwell', 'Courier New', 'American Typewriter', 'Copperplate', 'Brush Script MT', 'Snell Roundhand', 'Zapfino', 'Apple Chancery', 'Lucida Handwriting', 'Papyrus', 'Impact', 'Chalkboard SE', 'Comic Sans MS', 'serif', 'sans-serif', 'monospace', 'cursive'])];
     let localFonts = null;
     const fontList = () => { const mine = readJ(FONTS_KEY, []); return [...new Set([...(Array.isArray(mine) ? mine : []).map(fontOk).filter(Boolean), ...(localFonts || []), ...BASE_FONTS])]; };
     async function loadLocalFonts() {

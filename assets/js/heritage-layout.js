@@ -74,9 +74,10 @@
         dg._formatMm = () => sel.value === 'design' ? null : {w: clamp(mmW(), 30, 1500), h: clamp(mmH(), 30, 1500)};
         note();
     }
-    const BASE_FONTS = ['Georgia', 'Garamond', 'EB Garamond', 'Palatino', 'Book Antiqua', 'Baskerville', 'Times New Roman', 'Didot', 'Bodoni 72', 'Cochin', 'Hoefler Text', 'Big Caslon', 'Constantia', 'Cambria',
+    const BASE_FONTS = [...new Set([...(window.LCNDA_FONTS?.LIST || []).slice(1).map(r => window.LCNDA_FONTS.nameOf(r[0])).filter(Boolean), // 🔤 toute la liste commune (app-fonts.js)
+        'Georgia', 'Garamond', 'EB Garamond', 'Palatino', 'Book Antiqua', 'Baskerville', 'Times New Roman', 'Didot', 'Bodoni 72', 'Cochin', 'Hoefler Text', 'Big Caslon', 'Constantia', 'Cambria',
         'Helvetica Neue', 'Helvetica', 'Arial', 'Avenir', 'Avenir Next', 'Futura', 'Gill Sans', 'Optima', 'Verdana', 'Trebuchet MS', 'Segoe UI', 'Calibri', 'Candara', 'Franklin Gothic Medium', 'Courier New', 'American Typewriter',
-        'Copperplate', 'Brush Script MT', 'Snell Roundhand', 'Savoye LET', 'Zapfino', 'Apple Chancery', 'Lucida Handwriting', 'Papyrus', 'Impact', 'Rockwell', 'serif', 'sans-serif', 'monospace', 'cursive'];
+        'Copperplate', 'Brush Script MT', 'Snell Roundhand', 'Savoye LET', 'Zapfino', 'Apple Chancery', 'Lucida Handwriting', 'Papyrus', 'Impact', 'Rockwell', 'serif', 'sans-serif', 'monospace', 'cursive'])];
     const BLENDS = [['normal', 'Normal'], ['multiply', 'Produit'], ['screen', 'Superposition (écran)'], ['overlay', 'Incrustation'], ['soft-light', 'Lumière tamisée'], ['hard-light', 'Lumière crue'], ['darken', 'Obscurcir'], ['lighten', 'Éclaircir'], ['color-dodge', 'Densité couleur −'], ['color-burn', 'Densité couleur +'], ['difference', 'Différence'], ['exclusion', 'Exclusion'], ['hue', 'Teinte'], ['saturation', 'Saturation'], ['color', 'Couleur'], ['luminosity', 'Luminosité']];
     const DASHES = [['solid', 'Plein'], ['dash', 'Tirets'], ['dot', 'Pointillés'], ['dashdot', 'Tiret-point'], ['long', 'Tirets longs']];
     const WRAPS = [['none', 'Aucun habillage'], ['box', 'Autour du cadre'], ['shape', 'Autour de la forme (ellipse)'], ['jump', 'Saut d’objet (rien à côté)']];

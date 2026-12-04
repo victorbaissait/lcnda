@@ -140,7 +140,8 @@
     /** les ancêtres rangés par génération : [[racine], [père, mère], [4 grands-parents]…] (null là où personne n'est connu) */
     function coGens(tr, root, gens) { const by = [[root]]; for (let g = 1; g < gens; g++) { const row = []; by[g - 1].forEach(c => { const p = c ? tr.byId.get(c.id) : null; row.push(p?.father ? tr.byId.get(p.father) : null, p?.mother ? tr.byId.get(p.mother) : null); }); by.push(row); } return by; }
     function coloringSvg(T, tr, rootId, gens = 4, o = {}) {
-        const design = CO_DESIGNS[o.design] ? o.design : 'arbre', font = CO_FONTS[o.font] || CO_FONTS.serif, sw = Number(o.stroke) || 3, label = o.label || 'complet';
+        const design = CO_DESIGNS[o.design] ? o.design : 'arbre', font = CO_FONTS[o.font] || window.LCNDA_FONTS?.stack?.(o.font) || CO_FONTS.serif, // 🔤 + toute la liste commune
+            sw = Number(o.stroke) || 3, label = o.label || 'complet';
         const W = 1100, H = 1400, root = tr.byId.get(rootId), byGen = coGens(tr, root, gens), s = [];
         const txt = (x, y, size, t, extra = '') => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" fill="#000" stroke="none" font-family='${font}'${extra}>${T.esc(t)}</text>`;
         const names = (p, g) => { if (!p) return ['…', '']; const first = (p.first || T.name(p)).split(' ')[0], last = (p.last || '').toUpperCase(); return label === 'prenom' ? [first, ''] : label === 'nom' ? [first, last] : [first, `${last}${p.by ? ` · ${p.by}` : ''}`]; };
@@ -212,7 +213,7 @@
                 <label>${i18n('Générations')}${sel('g', {3: '3', 4: '4', 5: '5 (petites cases)'}, saved.g || 4)}</label></div>
             <div class="h-tr-co-designs" role="radiogroup" aria-label="${T.esc(i18n('Le dessin'))}">${Object.entries(CO_DESIGNS).map(([k, l]) => `<label class="h-tr-co-d"><input type="radio" name="design" value="${k}"${(saved.design || 'arbre') === k ? ' checked' : ''}><span>${T.esc(i18n(l))}</span></label>`).join('')}</div>
             <div class="h-tr-row"><label>${i18n('Les noms')}${sel('label', {prenom: 'Le prénom seul (petits)', nom: 'Prénom et nom', complet: 'Prénom, nom et année'}, saved.label || 'complet')}</label>
-                <label>${i18n('L’écriture')}${sel('font', {serif: 'Classique', ecole: 'D’écolier', baton: 'Bâton (lettres rondes)'}, saved.font || 'serif')}</label>
+                <label>${i18n('L’écriture')}${window.LCNDA_FONTS ? `<select name="font">${window.LCNDA_FONTS.options(saved.font || 'serif', {first: null, extra: [['serif', 'Classique'], ['ecole', 'D’écolier'], ['baton', 'Bâton (lettres rondes)']], extraTop: true})}</select>` : sel('font', {serif: 'Classique', ecole: 'D’écolier', baton: 'Bâton (lettres rondes)'}, saved.font || 'serif')}</label>
                 <label>${i18n('Le trait')}${sel('stroke', {2: 'Fin (grands)', 3: 'Moyen', 5: 'Épais (petits, gros feutres)'}, saved.stroke || 3)}</label>
                 <label>${i18n('Le cadre')}${sel('frame', {aucun: 'Sans', simple: 'Double trait', feuilles: 'Guirlande de feuilles', etoiles: 'Étoiles'}, saved.frame || 'aucun')}</label>
                 <label>${i18n('Le titre')}<input name="title" value="${T.esc(saved.title || '')}" placeholder="${T.esc(i18n('L’arbre de …'))}" maxlength="60"></label></div>

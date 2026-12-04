@@ -46,7 +46,7 @@
     }
     const wrap = (t, n) => { const out = []; let cur = ''; String(t).split(/\s+/).forEach(w => { if ((cur + ' ' + w).trim().length > n && cur) { out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); }); if (cur) out.push(cur); return out; };
     function cardSvg(T, lines, styleKey, o = {}) {
-        const S0 = STYLES[styleKey] || STYLES.classique, S = {...S0, ...(o.bg ? {bg: o.bg} : {}), ...(o.ink ? {ink: o.ink} : {}), ...(o.accent ? {accent: o.accent} : {}), ...(o.font && o.font !== 'style' && FP_FONTS[o.font] ? {font: FP_FONTS[o.font]} : {})};
+        const S0 = STYLES[styleKey] || STYLES.classique, S = {...S0, ...(o.bg ? {bg: o.bg} : {}), ...(o.ink ? {ink: o.ink} : {}), ...(o.accent ? {accent: o.accent} : {}), ...(o.font && o.font !== 'style' && (FP_FONTS[o.font] || window.LCNDA_FONTS?.stack?.(o.font)) ? {font: FP_FONTS[o.font] || window.LCNDA_FONTS.stack(o.font)} : {})}; // 🔤 + toute la liste commune
         const [, W, H] = FP_FORMATS[o.format] || FP_FORMATS.a6, k = (Number(o.scale) || 100) / 100 * Math.min(1, W / 600), size = {s: 22 * k, m: 27 * k, l: 58 * k}, per = {s: Math.round(40 * W / 600 / k), m: Math.round(34 * W / 600 / k), l: Math.round(18 * W / 600 / k)};
         const left = o.align === 'gauche', tx = left ? 70 : W / 2, photoH = o.photo ? Math.min(W, H) * 0.3 : 0;
         const rows = lines.flatMap(l => wrap(l.t, per[l.s] || 40).map(t => ({t, s: l.s}))), total = rows.reduce((n, r) => n + size[r.s] * 1.55, 0) + 30 * lines.length;
@@ -66,14 +66,15 @@
             minimal: `<path d="M${W / 2 - 30} ${H - 70}h60" stroke="#111" stroke-width="2"/>`}[styleKey] || '';
         return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="${S.bg}"/>${deco}${ph}<g text-anchor="${left ? 'start' : 'middle'}" font-family='${S.font}' fill="${S.ink}">${txt}</g></svg>`;
     }
-    const svgToPng = (svg, scale = 2) => new Promise((res, rej) => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = img.width * scale; c.height = img.height * scale; const x = c.getContext('2d'); x.scale(scale, scale); x.drawImage(img, 0, 0); c.toBlob(b => (b ? res(b) : rej(new Error('image impossible'))), 'image/png'); }; img.onerror = () => rej(new Error('image impossible')); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+    const svgToPng = async (svg, scale = 2) => { if (window.LCNDA_FONTS?.embedSvg) svg = await window.LCNDA_FONTS.embedSvg(svg); return svgToPng0(svg, scale); }; // 🔤 une police embarquée mise dans l'image
+    const svgToPng0 = (svg, scale = 2) => new Promise((res, rej) => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = img.width * scale; c.height = img.height * scale; const x = c.getContext('2d'); x.scale(scale, scale); x.drawImage(img, 0, 0); c.toBlob(b => (b ? res(b) : rej(new Error('image impossible'))), 'image/png'); }; img.onerror = () => rej(new Error('image impossible')); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
     async function renderCard(host, T) {
         const tr = await T.tree(), st = T.start(tr), first = tr.people.find(p => p.by && !p.living) || st;
         host.innerHTML = `<div class="h-tr-split"><form class="h-tr-panel" data-fp><div><span class="pk-lab">${i18n('La personne')}</span>${T.personField('who', first?.id)}</div>
             <label>${i18n('L’événement')}<select name="ev"></select></label><label>${i18n('Le style')}<select name="st">${Object.entries(STYLES).map(([k, s]) => `<option value="${k}">${T.esc(i18n(s.label))}</option>`).join('')}</select></label>
             <details class="h-tr-fp-more" open><summary>${i18n('🎨 Plus d’options')}</summary><div class="form-grid">
                 <label>${i18n('Le format')}<select name="format">${Object.entries(FP_FORMATS).map(([k, [l]]) => `<option value="${k}">${T.esc(i18n(l))}</option>`).join('')}</select></label>
-                <label>${i18n('L’écriture')}<select name="font">${Object.entries(FP_FONT_LABEL).map(([k, l]) => `<option value="${k}">${T.esc(i18n(l))}</option>`).join('')}</select></label>
+                <label>${i18n('L’écriture')}<select name="font">${window.LCNDA_FONTS ? window.LCNDA_FONTS.options('style', {first: null, extra: Object.entries(FP_FONT_LABEL), extraTop: true}) : Object.entries(FP_FONT_LABEL).map(([k, l]) => `<option value="${k}">${T.esc(i18n(l))}</option>`).join('')}</select></label>
                 <label>${i18n('Taille du texte')}<input type="range" name="scale" min="70" max="140" value="100"></label>
                 <label>${i18n('Alignement')}<select name="align"><option value="centre">${i18n('Centré')}</option><option value="gauche">${i18n('À gauche')}</option></select></label>
                 <label>${i18n('Les ornements')}<select name="ornament"><option value="style">${i18n('Ceux du style')}</option><option value="aucun">${i18n('Aucun')}</option></select></label>

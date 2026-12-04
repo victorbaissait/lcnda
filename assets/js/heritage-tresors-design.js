@@ -29,7 +29,7 @@
     const C = () => ext.cadres || null;
     const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 
-    /** les polices : la liste commune de l'app (app-fonts.js : réglages d'apparence + les deux embarquées de l'Accessibilité) */
+    /** les polices : la liste commune de l'app (app-fonts.js : toutes les polices, en familles, + mes polices ; le bouton « Aa… » ouvre la fenêtre commune) */
     const F = window.LCNDA_FONTS, FONTS = F.LIST;
     const cleanFontName = F.clean;
     const fontStack = F.stack;
@@ -234,7 +234,7 @@
             <div class="trd-body">
             ${t[ALL] ? `<p class="trd-note">${esc(i18n('Un design commun à tous les trésors s’applique aussi.'))} <button type="button" class="trd-linkbtn" data-trd-reset-all>${esc(i18n('L’enlever'))}</button></p>` : ''}
             <section><h3>${esc(i18n('Le texte'))}</h3>
-              <div class="trd-row"><span class="trd-lab">${esc(i18n('Police'))}</span><div class="trd-inline"><select data-trd-font aria-label="${esc(i18n('Police'))}">${FONTS.map(([v, l, st]) => `<option value="${esc(v)}"${(d.font || '') === v ? ' selected' : ''}${st ? ` style="font-family:${esc(st)}"` : ''}>${esc(i18n(l))}</option>`).join('')}${d.font?.startsWith('local:') ? `<option value="${esc(d.font)}" selected>${esc(d.font.slice(6))}</option>` : ''}</select><button type="button" class="button small secondary" data-trd-fontpick>${esc(i18n('Autre police…'))}</button></div></div>
+              <div class="trd-row"><span class="trd-lab">${esc(i18n('Police'))}</span><div class="trd-inline"><select data-trd-font aria-label="${esc(i18n('Police'))}" data-lcf-sample="${esc(i18n('Les trésors de la famille'))}" data-lcf-title="${esc(i18n('La police de ce trésor'))}">${F.options(d.font || '')}</select></div></div>
               ${range('title', 'Taille du titre', 40)}${range('text', 'Taille du texte', 16)}${range('small', 'Petits textes', 13)}${range('lh', 'Interligne', 1.5, 0.1)}
             </section>
             <section><h3>${esc(i18n('Les couleurs'))}</h3>

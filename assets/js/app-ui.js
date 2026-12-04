@@ -1338,7 +1338,12 @@
     const cleanFont = f => (typeof f === 'string' ? f.replace(/["'<>\\;{}\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80) : '');
     UI.rememberFont = f => { f = cleanFont(f); if (!f) return; const r = store.get(RECENT_F, []); store.set(RECENT_F, [f, ...(Array.isArray(r) ? r : []).filter(x => x !== f)].slice(0, 8)); };
     /** E5 — openFontPicker({value, sample, top}) → Promise<nom de la police | null> ; top = polices conseillées, en tête */
-    UI.openFontPicker = ({value = '', sample = 'Louise Borie', title = 'Choisir une police', top = []} = {}) => new Promise(resolve => {
+    // 🔤 la fenêtre commune de app-fonts.js (LCNDA_FONTS.open : toute la liste en familles, favorites, récentes, mes polices,
+    // polices de l'ordinateur, « Autre police… ») ; rend un NOM de police, comme avant. L'ancienne fenêtre ci-dessous : si app-fonts.js manque.
+    UI.openFontPicker = (o = {}) => (window.LCNDA_FONTS?.open
+        ? window.LCNDA_FONTS.open({value: o.value || '', format: 'name', sample: o.sample ?? 'Louise Borie', title: o.title || 'Choisir une police', top: o.top || []}).then(r => (r && r.name) || null)
+        : oldFontPicker(o));
+    const oldFontPicker = ({value = '', sample = 'Louise Borie', title = 'Choisir une police', top = []} = {}) => new Promise(resolve => {
         const dlg = h('dialog', 'modal small-modal ui-fontpick');
         dlg.innerHTML = `<form method="dialog"><div class="modal-head"><div><span class="eyebrow">POLICE</span><h2>${esc(title)}</h2></div><button type="button" class="icon-button" data-ui-x aria-label="Fermer">×</button></div>
             <div class="ui-fontpick-body"><div data-ui-fq></div><div class="ui-fontpick-list" role="listbox" tabindex="-1" data-ui-fl>${UI.spinner('Les polices de l’ordinateur…')}</div><div class="ui-fontpick-more" data-ui-fmore></div></div>

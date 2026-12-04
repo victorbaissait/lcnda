@@ -30,7 +30,7 @@
     const setPrefs = p => { try { localStorage.setItem(PREF_KEY, JSON.stringify(p)); } catch (_) {} };
     const pref = (k, d) => { const v = prefs()[k]; return v === undefined ? d : v; };
     const LANGS = [['fr', 'Français'], ['en', 'Anglais'], ['de', 'Allemand'], ['es', 'Espagnol'], ['it', 'Italien'], ['pt', 'Portugais'], ['nl', 'Néerlandais'], ['la', 'Latin'], ['oc', 'Occitan'], ['br', 'Breton'], ['pl', 'Polonais']];
-    const FONTS = ['Georgia', 'Garamond', 'Palatino', 'Times New Roman', 'Baskerville', 'Didot', 'Helvetica Neue', 'Arial', 'Verdana', 'Calibri', 'Courier New', 'American Typewriter', 'Snell Roundhand', 'Brush Script MT'];
+    const FONTS = [...new Set([...(window.LCNDA_FONTS?.LIST || []).slice(1).map(r => window.LCNDA_FONTS.nameOf(r[0])).filter(Boolean), /* 🔤 toute la liste commune (app-fonts.js) */ 'Georgia', 'Garamond', 'Palatino', 'Times New Roman', 'Baskerville', 'Didot', 'Helvetica Neue', 'Arial', 'Verdana', 'Calibri', 'Courier New', 'American Typewriter', 'Snell Roundhand', 'Brush Script MT'])];
     const SIZES = [8, 9, 10, 10.5, 11, 12, 13, 14, 16, 18, 20, 24, 28, 32, 36, 48, 60, 72];
     const BLOCK_TAGS = /^(P|H[1-6]|LI|DIV|BLOCKQUOTE|PRE|TD|TH|FIGCAPTION)$/;
     const isBlock = n => n?.nodeType === 1 && /^(P|H[1-6]|LI|UL|OL|TABLE|FIGURE|HR|DIV|BLOCKQUOTE|PRE)$/.test(n.tagName);

@@ -166,8 +166,40 @@
         const buf = await (await fetch(`media/${encodeURIComponent(fn)}`)).arrayBuffer();
         const Ctx = root.AudioContext || root.webkitAudioContext, ctx = new Ctx(); try { return await ctx.decodeAudioData(buf); } finally { ctx.close?.(); }
     }
-    /** → AudioBuffer (48 kHz, stéréo) de la durée du film, ou null s'il n'y a pas de son */
-    async function mixAudio(proj, total) {
+    /** les sons décodés, gardés (le même son sur plusieurs pistes, la lecture de l'aperçu puis l'export) */
+    const decCache = new Map();
+    const decodeKept = m => { const fn = m?.filename || ''; if (!fn) return Promise.resolve(null); if (!decCache.has(fn)) { decCache.set(fn, decode(m).catch(() => null)); if (decCache.size > 40) decCache.delete(decCache.keys().next().value); } return decCache.get(fn); };
+    /** → AudioBuffer (48 kHz, stéréo) de la durée du film, ou null s'il n'y a pas de son.
+     *  Les pistes (heritage-anim-fx.js : audioPlan) passent par le moteur son commun (heritage-audio-engine.js : E.mixdown, E.duckPoints) :
+     *  volume, muet / solo par piste, volume, fondus et courbe de chaque son, sons en boucle, musique plus basse quand une voix parle. */
+    async function mixAudio(proj, total, {onlyTrack = null} = {}) {
+        const F = ext.animFx, E = ext.audioEngine;
+        if (!F || !E?.mixdown) return mixLegacy(proj, total);
+        const files = new Map(); F.audioPlan(proj, total).forEach(x => x.clips.forEach(c => files.set(c.media.filename, c.media)));
+        if (!files.size) return null;
+        const bufs = {}, durs = {};
+        for (const [fn, m] of files) { const b = await decodeKept(m); if (b) { bufs[fn] = b; durs[fn] = b.duration; } }
+        const plan = F.audioPlan(proj, total, durs).filter(x => !onlyTrack || x.track.id === onlyTrack);
+        if (!plan.some(x => x.clips.some(c => bufs[c.media.filename]))) return null;
+        const sr = 48000;
+        // 🎙 la musique baisse sous la voix : les points calculés sur les pistes de voix mélangées (comme dans le Montage vidéo)
+        let duck = null;
+        const voiceTr = plan.filter(x => x.track.kind === 'voice'), anyDuck = plan.some(x => x.track.kind === 'music' && x.track.duck !== false && (proj.music?.duck !== false || x.clips.some(c => !c.bg)));
+        if (anyDuck && voiceTr.some(x => x.clips.length)) {
+            const vt = F.engineTracks(voiceTr, durs, total).map(t => ({...t, solo: false}));
+            const vb = await E.mixdown({tracks: vt}, {...bufs}, {sr});
+            const lvl = clamp(Number(plan.find(x => x.track.kind === 'music')?.track.duckLevel ?? proj.music?.duckLevel ?? .3), 0, 1);
+            duck = E.duckPoints(vb, {db: E.linToDb(Math.max(.001, lvl)), total, ret: .5, att: .4}).map(p => ({t: p.t, v: p.v}));
+        }
+        if (proj.music?.media && proj.music.duck === false) plan.forEach(x => { if (x.clips.some(c => c.bg)) x.track = {...x.track, duck: false}; });
+        const tracks = F.engineTracks(plan, durs, total, duck);
+        const mix = await E.mixdown({tracks}, {...bufs}, {sr});
+        const n = Math.max(1, Math.ceil(total * sr)), out = new AudioBuffer({length: n, numberOfChannels: 2, sampleRate: sr});
+        for (let c = 0; c < 2; c++) out.copyToChannel(mix.getChannelData(Math.min(c, mix.numberOfChannels - 1)).subarray(0, n), c);
+        return out;
+    }
+    /** (sans le moteur son commun) la musique et les voix, comme avant */
+    async function mixLegacy(proj, total) {
         const mus = proj.music?.media ? proj.music : null, voices = (proj.voices || []).filter(v => v.media);
         if (!mus && !voices.length) return null;
         const Off = root.OfflineAudioContext || root.webkitOfflineAudioContext; if (!Off) return null;
@@ -327,6 +359,6 @@
         return {blob: new Blob([mp4({w: W, h: H, fps, frames, avcC, audio: null})], {type: 'video/mp4'}), ext: 'mp4'};
     }
 
-    ext.animExport = {capabilities, makeVideo, makeGif, makePngZip, srt, cues, mixAudio, webm, mp4, gif, zip, crc32, lzw, encodeFrames};
+    ext.animExport = {capabilities, makeVideo, makeGif, makePngZip, srt, cues, mixAudio, decodeKept, webm, mp4, gif, zip, crc32, lzw, encodeFrames};
     if (typeof module === 'object' && module.exports) module.exports = ext.animExport;
 })();

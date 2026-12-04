@@ -47,7 +47,7 @@
         if (typeof o.cb !== 'string' || !CB[o.cb]) o.cb = 'none';
         o.fix = clamp(o.fix, 0, 100, d.fix); o.size = clamp(o.size, 90, 160, 100); o.lh = o.lh == null ? null : clamp(o.lh, 1, 2, null);
         o.ls = clamp(o.ls, 0, 0.2, 0); o.ws = clamp(o.ws, 0, 0.5, 0); o.rate = clamp(o.rate, 0.5, 2, 1); o.toastX = [1, 2, 3].includes(Number(o.toastX)) ? Number(o.toastX) : 1;
-        if (typeof o.font !== 'string' || !FONTS[o.font]) o.font = 'app';
+        if (typeof o.font !== 'string' || (!FONTS[o.font] && !otherStack(o.font))) o.font = 'app'; // 🔤 ou une police de la liste commune (app-fonts.js)
         o.voice = typeof o.voice === 'string' ? o.voice.slice(0, 200) : '';
         return o;
     };
@@ -121,6 +121,8 @@
         dys: {label: 'OpenDyslexic', group: 'dys', face: 'OpenDyslexic', stack: 'OpenDyslexic, "Comic Sans MS", Verdana, sans-serif'},
         comic: {label: 'Comic Sans', group: 'dys', system: 'Comic Sans MS', stack: '"Comic Sans MS", "Comic Sans", "Comic Neue", OpenDyslexic, Verdana, sans-serif'},
     };
+    /** une police de la liste commune de l'app (app-fonts.js : « Toutes les polices… »), autre que les quatre d'ici */
+    const otherStack = k => (k && !FONTS[k] && window.LCNDA_FONTS?.stack?.(k)) || '';
     function fontExists(name) {
         try {
             const c = fontExists.c || (fontExists.c = document.createElement('canvas').getContext('2d')), t = 'mmmmmmmmmwwwwwwwlli1ÉgQ';
@@ -162,7 +164,7 @@
         set('--a11y-zoom', P.size !== 100 ? String(P.size / 100) : null);
         set('--a11y-lh', P.lh != null ? String(P.lh) : null);
         set('--a11y-ls', P.ls > 0 ? `${P.ls}em` : null); set('--a11y-ws', P.ws > 0 ? `${P.ws}em` : null);
-        set('--a11y-font', P.font !== 'app' ? FONTS[P.font].stack : null);
+        set('--a11y-font', P.font !== 'app' ? (FONTS[P.font]?.stack || otherStack(P.font) || null) : null);
         root.dataset.a11yToast = String(P.toastX);
         applyGender(); remapCharts(); showSimBanner(); updateFloating();
         if (document.body) { applySubs(); applyAlt(); updateSimpleBar(); trackModule(); if (!P.dictate || dictationWhy()) { dictStop(true); hideMic(); } }
@@ -726,6 +728,18 @@
         legible: 'Atkinson Hyperlegible : faite pour les personnes qui voient mal (lettres qu’on ne confond pas : I l 1, O 0). Toujours disponible.',
         dys: 'Lettres alourdies en bas, pour qu’elles ne se retournent pas. Toujours disponible.',
     };
+    /* 🔤 « Toutes les polices… » : n'importe quelle police de la liste commune (app-fonts.js), ou de l'ordinateur */
+    const otherCard = () => {
+        const F = window.LCNDA_FONTS; if (!F?.open) return '';
+        const on = !FONTS[P.font] && !!otherStack(P.font), st = on ? `font-family:${esc(otherStack(P.font))}` : '';
+        return `<label class="a11y-font-card a11y-font-other ${on ? 'is-on' : ''}"><input type="radio" name="a11y-font" value="${esc(on ? P.font : '')}" data-a11y-font-other ${on ? 'checked' : ''}><b style="${st}">${esc(on ? F.label(P.font) : i18n('Une autre police'))}</b><span class="a11y-font-sample" style="${st}">Jean-Baptiste MARTIN, né en 1784 à Saint-Céré</span><small>${esc(i18n('Toutes les polices de l’app, en familles, et celles de l’ordinateur.'))}</small><button type="button" class="button small secondary" data-a11y-font-pick>Aa… ${esc(i18n('Toutes les polices'))}</button></label>`;
+    };
+    async function pickOtherFont(page) {
+        const F = window.LCNDA_FONTS; if (!F?.open) return;
+        const r = await F.open({value: FONTS[P.font] ? '' : P.font, format: 'key', sample: 'Jean-Baptiste MARTIN', title: i18n('La police de toute l’app')});
+        if (r && r.value) { P.font = r.value; save(); apply(); }
+        refreshPage();
+    }
     const fontCard = k => {
         const f = FONTS[k], st = f.stack ? `font-family:${esc(f.stack)}` : '';
         let note = FONT_NOTE[k] || '', warn = false;
@@ -773,7 +787,7 @@
             ${range('ws', 'Espace entre les mots', {min: 0, max: 0.5, step: 0.02, unit: '%', factor: 100, def: 0})}
             <p><button type="button" class="link-button" data-a11y-dys>Mettre les espacements conseillés pour la dyslexie</button></p>
             <h4>Police</h4><div class="a11y-fonts" role="radiogroup" aria-label="Police">${['app', 'legible'].map(fontCard).join('')}
-                <div class="a11y-font-group" role="group" aria-labelledby="a11y-font-dys"><span class="a11y-font-group-t" id="a11y-font-dys">Pour la dyslexie : choisis celle qui te va</span><div class="a11y-font-pair">${['dys', 'comic'].map(fontCard).join('')}</div></div></div>
+                <div class="a11y-font-group" role="group" aria-labelledby="a11y-font-dys"><span class="a11y-font-group-t" id="a11y-font-dys">Pour la dyslexie : choisis celle qui te va</span><div class="a11y-font-pair">${['dys', 'comic'].map(fontCard).join('')}</div></div>${otherCard()}</div>
             <p class="muted a11y-small">« Atkinson Hyperlegible » et « OpenDyslexic » sont rangées dans l’app (polices libres, licence SIL OFL) : rien à installer, et elles marchent sans internet.</p>
             <div class="a11y-toggles">${toggle('underline', 'Liens toujours soulignés', 'Pour reconnaître un lien sans compter sur sa couleur.')}</div>
         </section>
@@ -928,11 +942,13 @@
             const t = e.target;
             if (t.matches('[data-a11y-bool]')) { P[t.dataset.a11yBool] = t.checked; save(); apply(); afterChange(t.dataset.a11yBool); if (t.dataset.a11yBool === 'simple' && t.checked) toast('Une chose à la fois : moins de boutons. Pour tout réafficher, clique sur « Tout afficher » en bas à droite.'); return; }
             if (t.name === 'a11y-cb') { P.cb = t.value; if (t.value !== 'none' && !P.safe) { P.safe = true; const s = page.querySelector('[data-a11y-bool="safe"]'); if (s) s.checked = true; } save(); apply(); afterChange('cb'); return; }
+            if (t.name === 'a11y-font' && t.hasAttribute('data-a11y-font-other') && !t.value) { pickOtherFont(page); return; } // 🔤 une autre police : la fenêtre commune
             if (t.name === 'a11y-font') { P.font = t.value; save(); apply(); afterChange('font'); return; }
             if (t.matches('[data-a11y-voice]')) { P.voice = t.value; save(); }
         });
         page.addEventListener('click', async e => {
             const b = e.target.closest('button, a'); if (!b) return;
+            if (b.hasAttribute('data-a11y-font-pick')) { e.preventDefault(); pickOtherFont(page); return; }
             if (b.dataset.a11ySim != null) { simulate(b.dataset.a11ySim); return; }
             if (b.dataset.a11yToastx) { P.toastX = Number(b.dataset.a11yToastx); save(); apply(); page.querySelectorAll('[data-a11y-toastx]').forEach(x => { const on = x === b; x.classList.toggle('is-active', on); x.setAttribute('aria-pressed', String(on)); }); return; }
             if (b.hasAttribute('data-a11y-go-theme')) { const st = A().state; if (st) st.maintenanceTab = 'look_theme'; await A().setModule?.('maintenance');
