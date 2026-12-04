@@ -68,7 +68,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/audit-personnes.css?v=7">
     <link rel="stylesheet" href="assets/css/audit-dashboard.css?v=4">
     <link rel="stylesheet" href="assets/css/audit-options.css?v=4">
-    <link rel="stylesheet" href="assets/css/anim-studio.css?v=6">
+    <link rel="stylesheet" href="assets/css/anim-studio.css?v=7">
     <link rel="stylesheet" href="assets/css/onglets-plus.css?v=5">
     <link rel="stylesheet" href="assets/css/scene.css?v=1">
     <link rel="stylesheet" href="assets/css/oeuvres.css?v=2">
@@ -205,7 +205,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/carte-libre-export.css?v=1">
     <link rel="stylesheet" href="assets/css/cartes-perso.css?v=1">
     <link rel="stylesheet" href="assets/css/cartes-nouvelles.css?v=3">
-    <link rel="stylesheet" href="assets/css/communes-monde.css?v=3"><!-- 🏘 communes du monde sur la Carte hors ligne (heritage-communes-monde.js) -->
+    <link rel="stylesheet" href="assets/css/communes-monde.css?v=4"><!-- 🏘 communes du monde sur la Carte hors ligne (heritage-communes-monde.js) -->
     <link rel="stylesheet" href="assets/css/traitement-texte.css?v=6">
     <link rel="stylesheet" href="assets/css/site-web.css?v=17">
     <link rel="stylesheet" href="assets/css/editeurs.css?v=4">
@@ -1317,7 +1317,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-ui.js?v=54" defer></script>
 <script src="assets/js/heritage-cadres.js?v=13" defer></script><!-- 🖌 cadres : trait, couleur, coins des blocs, widgets et sections -->
 <script src="assets/js/heritage-cadres-traits.js?v=3" defer></script><!-- ✏️ Mes traits : dessiner un trait de cadre à soi -->
-<script src="assets/js/heritage-cadres-pages.js?v=15" defer></script><!-- 🖼 Cadres… de chaque page, onglet et carte -->
+<script src="assets/js/heritage-cadres-pages.js?v=16" defer></script><!-- 🖼 Cadres… de chaque page, onglet et carte -->
 <script src="assets/js/app-tableur-engine.js?v=11" defer></script>
 <script src="assets/js/app-aide-lecture.js?v=5" defer></script>
 <!-- aide-langues : une langue = un fichier (assets/js/aide-langues/README-format.md) -->
@@ -1573,7 +1573,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-diagram-ensembles.js?v=1" defer></script><!-- ⭐ Favoris, mes ensembles, onglets de la galerie des diagrammes -->
 <script src="assets/js/heritage-graphs.js?v=8" defer></script>
 <script src="assets/js/heritage-diagram-chiffres.js?v=6" defer></script>
-<script src="assets/js/heritage-diagram-cartes.js?v=26" defer></script>
+<script src="assets/js/heritage-diagram-cartes.js?v=27" defer></script>
 <script src="assets/js/heritage-diagram-more.js?v=9" defer></script>
 <script src="assets/js/heritage-diagram-famille.js?v=7" defer></script>
 <script src="assets/js/heritage-diagram-vie.js?v=6" defer></script>
@@ -1749,10 +1749,10 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-house-equip.js?v=1" defer></script>
 <script src="assets/js/heritage-house-objets.js?v=1" defer></script>
 <script src="assets/js/heritage-frontieres.js?v=2" defer></script>
-<script src="assets/js/heritage-anim-fx.js?v=1" defer></script><!-- 🎞 ◆ images clés, effets, pistes son du Studio d’animation -->
-<script src="assets/js/heritage-anim-render.js?v=9" defer></script>
+<script src="assets/js/heritage-anim-fx.js?v=2" defer></script><!-- 🎞 ◆ images clés, effets, pistes son du Studio d’animation -->
+<script src="assets/js/heritage-anim-render.js?v=10" defer></script>
 <script src="assets/js/heritage-anim-export.js?v=4" defer></script>
-<script src="assets/js/heritage-anim-studio.js?v=13" defer></script>
+<script src="assets/js/heritage-anim-studio.js?v=14" defer></script>
 <script src="assets/js/heritage-envoyer.js?v=2" defer></script>
 <script src="assets/js/heritage-dna.js?v=29" defer></script>
 <script src="assets/js/heritage-press-ads.js?v=11" defer></script>
@@ -1840,8 +1840,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-telech-m.js?v=5" defer></script>
 <script src="assets/js/app-lot-n-archives.js?v=3" defer></script>
 <script src="assets/js/app-lot-n2-chiffres.js?v=3" defer></script>
-<script src="assets/js/app-grands-packs.js?v=7" defer></script><!-- 📦 grands packs des lots K, L, V (galeries) et W (communes du monde), installés à la demande (lib/grands_packs.php) -->
-<script src="assets/js/heritage-communes-monde.js?v=2" defer></script><!-- 🏘 communes des autres pays, téléchargées pays par pays (cartes des diagrammes, Mes grilles, Carte libre) -->
+<script src="assets/js/app-grands-packs.js?v=8" defer></script><!-- 📦 grands packs des lots K, L, V (galeries) et W (communes du monde), installés à la demande (lib/grands_packs.php) -->
+<script src="assets/js/heritage-communes-monde.js?v=3" defer></script><!-- 🏘 communes des autres pays, téléchargées pays par pays (cartes des diagrammes, Mes grilles, Carte libre) -->
 <script src="assets/js/heritage-telech-k.js?v=7" defer></script>
 <script src="assets/js/heritage-telech-l.js?v=4" defer></script><!-- 🌐 Les équivalents d’ailleurs (lot L) -->
 <script src="assets/js/heritage-telech-j.js?v=2" defer></script>

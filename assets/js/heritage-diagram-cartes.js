@@ -186,7 +186,14 @@
     function load(id) {
         const f = fileOf(id); if (!f) return Promise.reject(new Error('Fond de carte inconnu.'));
         const hit = store.get(id); if (hit?.data) return Promise.resolve(hit.data); if (hit?.promise) return hit.promise;
-        const get = () => fetch(`${f.url}?v=${GEO_V}`, {credentials: 'same-origin'}).then(r => { if (!r.ok) throw new Error('Fond de carte introuvable.'); return readGeo(r, f.gz); });
+        const get1 = url => fetch(`${url}?v=${GEO_V}`, {credentials: 'same-origin'}).then(r => { if (!r.ok) throw new Error('Fond de carte introuvable.'); return readGeo(r, f.gz); });
+        // 🏘 un pays découpé par région (États-Unis : un pack par État, heritage-communes-monde.js) : les régions installées réunies (« more »)
+        const parts = f.world ? (CMW()?.installedPacks?.(id.slice(2, 4)) || []) : [];
+        const get = () => (parts.length > 1 || (parts[0] && !f.url.endsWith(`/${parts[0]}.json.gz`))
+            ? Promise.all(parts.map(pk => get1(`assets/data/${pk}.json.gz`))).then(list => { const [a, ...rest] = list; const bb = list.map(x => x.bbox).filter(b => Array.isArray(b) && b.length === 4);
+                return {...a, more: [...(Array.isArray(a.more) ? a.more : []), ...rest.flatMap(x => [x.topo, ...(Array.isArray(x.more) ? x.more : [])])], units: list.reduce((n, x) => n + (Number(x.units) || 0), 0),
+                    bbox: bb.length ? [Math.min(...bb.map(b => b[0])), Math.min(...bb.map(b => b[1])), Math.max(...bb.map(b => b[2])), Math.max(...bb.map(b => b[3]))] : a.bbox}; })
+            : get1(f.url));
         const raw0 = !f.shared ? get() : rawMem.get(f.url) || (rawMem.set(f.url, get().catch(e => { rawMem.delete(f.url); throw e; })), rawMem.get(f.url));
         const promise = (f.sub ? Promise.all([raw0, paysIndex().catch(() => null)]).then(([raw]) => nutsPart(raw, f.sub)) : raw0)
             .then(async raw => { const data = decode(raw, id); if (f.world && data.parentBase && fileOf(data.parentBase)) await load(data.parentBase).catch(() => {}); /* 🏘 « Valombre (Bavière) » : la région d'abord */ store.set(id, {data}); redrawWaiting(); return data; })

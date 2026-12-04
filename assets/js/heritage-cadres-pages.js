@@ -343,6 +343,7 @@
     const HEAD = 'h1, h2, h3, h4, h5, legend, .ui-card-name, .eyebrow, summary, strong, b';
     /** la clé d'un cadre, stable d'un dessin à l'autre : « d.<attribut>.<valeur> », « id.… », « href.… », sinon « h.<classe>.<titre> » */
     function frameKey(el) {
+        if (el.classList && el.classList.contains('pb-tile') && el.firstElementChild) { const k = frameKey(el.firstElementChild); if (k) return k; } // (le bloc enveloppe 🧱 sans attribut : la clé de ce qu'il contient)
         const at = [...el.attributes].filter(a => a.name.startsWith('data-') && !NOISE.test(a.name) && a.value && a.value.length <= 40 && !/^(true|false)$/.test(a.value));
         const pick = at.find(a => /^data-(.+-)?id$/.test(a.name)) || at.find(a => /key$/.test(a.name)) || at[0];
         if (pick) return safeK(`d.${pick.name.slice(5)}.${pick.value}`);
@@ -359,7 +360,7 @@
         else if (p === 'id') sel = '[id]'; else if (p === 'href') sel = '[href]';
         else if (p === 'h' && /^c_[A-Za-z0-9_-]+$/.test(a || '')) sel = `.${CSS.escape(a.slice(2))}`; else if (p === 'h' && /^t_[a-z0-9]+$/.test(a || '')) sel = a.slice(2);
         if (!sel) return [];
-        try { return [...w.querySelectorAll(sel)].filter(el => canFrame(el) && frameKey(el) === fk); } catch (_) { return []; }
+        try { return [...w.querySelectorAll(sel)].map(el => { const t = el.parentElement; return t && t.classList.contains('pb-tile') && t.firstElementChild === el && canFrame(t) ? t : el; }).filter((el, i, all) => all.indexOf(el) === i && canFrame(el) && frameKey(el) === fk); } catch (_) { return []; }
     }
     /** marque (data-cadre-fr) tous les cadres de la page qui se voient : pour « tous les cadres de la page » (au plus toutes les 0,7 s) */
     let markAt = 0, markLater = 0;

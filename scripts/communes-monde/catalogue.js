@@ -135,5 +135,50 @@ function main() {
     const n = k => out.filter(o => o.q === k && !o.off).length;
     console.log(`${out.length} pays (${out.filter(o => o.off).length} mis de côté : licence à vérifier) : ${n('complet')} complets, ${n('partiel')} partiels, ${n('approximatif')} approximatifs ; ${skipped.length} sans jeu ouvert`);
 }
-if (require.main === module) main();
+/**
+ * node scripts/communes-monde/catalogue.js --index [<communes-monde.json fabriqué>]
+ * Refait le petit index livré (assets/data/geo/communes-monde.json) pour TOUS les pays de pays.json : les pays déjà fabriqués gardent
+ * leur ligne (taille vraie) ; les autres ont une taille estimée (est: true, ≈ 170 octets par commune) jusqu'au passage de l'atelier ;
+ * les pays mis de côté (licence à vérifier) ont une ligne « off » (lien seulement) ; un pays découpé : ses régions (Natural Earth, livré).
+ */
+function makeIndex(builtFile) {
+    const zlib = require('node:zlib');
+    const conf = JSON.parse(fs.readFileSync(OUT, 'utf8')).countries;
+    const xf = path.join(ROOT, 'assets/data/geo/communes-monde.json');
+    const cur = JSON.parse(fs.readFileSync(xf, 'utf8'));
+    const built = new Map([...(cur.countries || []), ...(builtFile ? JSON.parse(fs.readFileSync(builtFile, 'utf8')).countries || [] : [])].filter(e => !e.est && !e.off).map(e => [e.c, e]));
+    const ix = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/data/geo/pays/index.json'), 'utf8')).countries;
+    const nameOf = c => ix.find(x => x.c === c)?.n || c;
+    const OSM_L = {licence: 'ODbL 1.0 — © les contributeurs d’OpenStreetMap', source: 'OpenStreetMap (extrait Geofabrik)', url: 'https://www.openstreetmap.org/copyright'};
+    const est = units => Math.round(units * 170 + 2000);
+    const rows = conf.map(c => {
+        const base = {c: c.c, n: nameOf(c.c), ct: c.ct || '', word: c.word || 'communes', q: c.q || 'complet', ...(c.qn ? {qn: c.qn} : {}), src: c.src};
+        if (c.off) return {...base, off: true, licenceStatus: c.licenceStatus || 'à vérifier', units: 0, size: 0, qn: c.qn || c.plan, plan: c.plan, url: c.url, licence: '', source: ''};
+        const b = built.get(c.c);
+        // un pays déjà fabriqué : sa ligne, avec la qualité et le continent du catalogue (et son ancien découpage s'il a changé : estimé)
+        if (b && (!!c.split === !!b.parts)) return {...b, ...base, n: b.n || base.n};
+        const lic = c.src === 'osm' ? OSM_L : {licence: `${(require('./licences.js').OUVERTES[c.gbLicence] || [c.gbLicence])[0]} ; compilation geoBoundaries (CC BY 4.0)`, source: `geoBoundaries gbOpen ${String(c.gb || '').replace('/', ' ')}`,
+            url: (require('./licences.js').OUVERTES[c.gbLicence] || [])[1] || 'https://www.geoboundaries.org/'};
+        const row = {...base, pack: `tw-communes_${c.c.toLowerCase()}`, units: c.units || 0, size: est(c.units || 0), est: true, ...lic};
+        if (c.split) {
+            const f = path.join(ROOT, 'assets/data/geo/pays', `adm1-${c.c}.json.gz`);
+            const regs = fs.existsSync(f) ? JSON.parse(zlib.gunzipSync(fs.readFileSync(f)).toString('utf8')).topo.objects.z.geometries.map(g => ({code: String(g.properties.i), n: String(g.properties.n || g.properties.i)})) : [];
+            const used = new Set(), per = Math.max(1, Math.round((c.units || 0) / Math.max(1, regs.length)));
+            delete row.pack;
+            row.parts = regs.sort((a, b) => a.code.localeCompare(b.code)).map(r => { const p = partId(r.code, used); used.add(p); return {p, n: r.n, code: r.code, pack: `tw-communes_${c.c.toLowerCase()}_${p}`, size: est(per), units: per, est: true}; });
+        }
+        return row;
+    }).sort((a, b) => a.n.localeCompare(b.n, 'fr'));
+    const out = {v: 2, _: cur._, version: cur.version || '', countries: rows};
+    fs.writeFileSync(xf, JSON.stringify(out, null, 1) + '\n');
+    console.log(`index : ${rows.length} pays (${rows.filter(r => !r.est && !r.off).length} fabriqués, ${rows.filter(r => r.est).length} estimés, ${rows.filter(r => r.off).length} mis de côté)`);
+}
+// le même nom de région que build.js (« US-CA » → « ca »)
+function partId(code, used) {
+    let p = String(code).split('-').pop().toLowerCase().replace(/[0-9]/g, d => 'abcdefghij'[d]).replace(/[^a-z]/g, '').slice(0, 8);
+    if (p.length < 2) p = (p + 'xx').slice(0, 2);
+    let q = p, i = 0; while (used.has(q)) q = (p.slice(0, 6) + 'abcdefghijklmnopqrstuvwxyz'[i++ % 26] + 'z').slice(0, 8);
+    return q;
+}
+if (require.main === module) { if (process.argv[2] === '--index') makeIndex(process.argv[3]); else main(); }
 module.exports = {OSM, GB_FIX, SHIPPED, OFFICIEL};

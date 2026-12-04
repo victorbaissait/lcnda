@@ -17,3 +17,18 @@
 @media (max-width: 480px) { .cmw-map { font-size: 11px; left: 6px; top: 6px; max-width: calc(100% - 12px); } }
 :root[data-theme="dark"] .cmw-map { background: #222; border-color: #444; color: #e8e8e8; }
 :root[data-theme="dark"] .cmw-map .muted { color: #aaa; }
+/* 🌍 tous les pays : recherche, continents, qualité (✅ complet, ◐ partiel, ≈ approximatif) ; régions d'un pays découpé */
+.cmw-q { display: inline-block; padding: 0 6px; border: 1px solid currentColor; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; line-height: 1.5; }
+.cmw-q-complet { color: #1d7a3a; } .cmw-q-partiel { color: #9a6400; } .cmw-q-approximatif { color: #5a5a5a; }
+:root[data-theme="dark"] .cmw-q-complet { color: #7fd69a; } :root[data-theme="dark"] .cmw-q-partiel { color: #f0c36b; } :root[data-theme="dark"] .cmw-q-approximatif { color: #bbb; }
+.cmw-search { width: 100%; max-width: 100%; box-sizing: border-box; margin: 6px 0 10px; }
+.cmw-cat-group { margin: 6px 0; } .cmw-cat-group > summary { cursor: pointer; padding: 4px 0; }
+.cmw-cat-list { list-style: none; margin: 0; padding: 0; }
+.cmw-cat-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--line-soft, rgba(127,127,127,.25)); overflow-wrap: anywhere; }
+.cmw-cat-row[hidden], .cmw-cat-group[hidden], [data-cmw-part-row][hidden] { display: none; }
+.cmw-cat-name { min-width: 0; flex: 1; } .cmw-cat-act { flex: none; text-align: right; }
+.cmw-cat-row.is-on .cmw-cat-name b::after { content: " ✓"; }
+.cmw-parts { max-height: 50vh; overflow: auto; }
+.cmw-fam-split { display: flex; flex-direction: column; gap: 4px; padding: 4px 0; } .cmw-fam-split .cmw-fam-row { padding-left: 18px; }
+.cmw-map .cmw-links { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 480px) { .cmw-cat-row { flex-direction: column; align-items: flex-start; } .cmw-cat-act { text-align: left; } }

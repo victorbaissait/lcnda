@@ -31,11 +31,13 @@
     const DC = () => ext.diagramCartes || null;
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const kiosk = () => !!(root.document?.body?.classList.contains('is-kiosk') || root.LCNDA_GUEST);
-    const INDEX_URL = 'assets/data/geo/communes-monde.json', INDEX_V = 1;
+    const INDEX_URL = 'assets/data/geo/communes-monde.json', INDEX_V = 2;
     const CC_RE = /^[A-Z]{2}$/;
     const packOf = cc => `tw-communes_${String(cc).toLowerCase()}`;
     const baseId = cc => `w-${String(cc).toUpperCase()}-communes`;
-    const ccOfPack = id => { const m = String(id).match(/^tw-communes_([a-z]{2})$/); return m ? m[1].toUpperCase() : ''; };
+    const PACK_RE = /^tw-communes_([a-z]{2})(?:_([a-z]{2,8}))?$/; // tw-communes_de ; un pays découpé : tw-communes_us_ca (un pack par État, région…)
+    const ccOfPack = id => { const m = String(id).match(PACK_RE); return m ? m[1].toUpperCase() : ''; };
+    const partOfPack = id => { const m = String(id).match(PACK_RE); return m?.[2] || ''; };
     const fmtSize = b => (GP()?.fmtSize ? GP().fmtSize(b) : `${(Math.round((Number(b) || 0) / 1e5) / 10).toLocaleString('fr-FR')} ${T('Mo')}`);
 
     /* ─────────── le petit index livré (aucune requête vers Internet) ─────────── */
@@ -55,20 +57,34 @@
     const fr = () => (root.LCNDA_I18N?.lang || 'fr') === 'fr';
     const ofCountry = cc => { const n = countryName(cc), c = String(cc).toUpperCase(); if (!fr()) return n;
         if (DES.has(c)) return `des ${n.replace(/^(les|Les) /, '')}`; if (DU.has(c)) return `du ${n.replace(/^(le|Le) /, '')}`; return /^[AEIOUYÉÈÂÎÔ]/i.test(n) ? `d’${n}` : `de ${n}`; };
-    const approx = id => { const e = entry(ccOfPack(id) || id); return Number(e?.size) || 0; };
+    const approx = id => { const e = entry(ccOfPack(id) || id), p = partOfPack(id); if (p) return Number(e?.parts?.find(x => x.p === p)?.size) || 0; return Number(e?.size) || 0; };
+    const isSplit = cc => Array.isArray(entry(cc)?.parts) && entry(cc).parts.length > 0;
+    /** les packs d'un pays : un seul, ou un par région (« US » → tw-communes_us_ca, tw-communes_us_tx…) */
+    const packsOf = cc => isSplit(cc) ? entry(cc).parts.map(x => x.pack || `${packOf(cc)}_${x.p}`) : [packOf(cc)];
+    const partName = id => { const e = entry(ccOfPack(id)), p = partOfPack(id); return p ? (e?.parts?.find(x => x.p === p)?.n || p.toUpperCase()) : ''; };
+    /** « 🏘 Communes · États-Unis · Californie » (app-grands-packs.js, Réglages → Données) */
+    const packName = id => [countryName(ccOfPack(id)), partName(id)].filter(Boolean).join(' · ');
+    // la qualité de chaque pays (scripts/communes-monde/catalogue.js) : complet, partiel, approximatif
+    const QUAL = {complet: ['✅', 'complet', 'le niveau local (communes ou équivalent), sur tout le pays'], partiel: ['◐', 'partiel', 'le niveau local, mais pas sur tout le pays'],
+        approximatif: ['≈', 'approximatif', 'seulement un niveau plus large (districts, cantons…) : un lieu tombe dans la bonne zone, pas dans sa commune']};
+    const qualHtml = e => { const q = QUAL[e?.q] || null; if (!q) return ''; return `<span class="cmw-q cmw-q-${esc(e.q)}" title="${esc(T(q[2]))}${e.qn ? ' — ' + esc(e.qn) : ''}">${q[0]} ${esc(T(q[1]))}</span>`; };
+    const srcLink = e => { const u = /^https:\/\//.test(e?.url || '') ? e.url : ''; const t = [e?.source, e?.licence].filter(Boolean).join(' · '); return t ? (u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a>` : esc(t)) : ''; };
 
     /* ─────────── ce qui est installé (lu sur l'ordinateur : gp_status) ─────────── */
-    let installed = new Set();
+    let installed = new Set(), parts = new Map(); // parts : pays découpé → les régions installées
     function refresh() {
         const gp = GP(); if (!gp?.status) return Promise.resolve(false);
         // → true si la liste a changé
-        return gp.status(true).then(st => { const was = [...installed].sort().join(); installed = new Set(Object.keys(st?.packs || {}).map(ccOfPack).filter(Boolean));
-            return was !== [...installed].sort().join(); }).catch(() => false);
+        return gp.status(true).then(st => { const was = tileSig(); const ids = Object.keys(st?.packs || {}).filter(id => PACK_RE.test(id));
+            installed = new Set(ids.map(ccOfPack)); parts = new Map(); ids.forEach(id => { const p = partOfPack(id); if (!p) return; const c = ccOfPack(id); if (!parts.has(c)) parts.set(c, new Set()); parts.get(c).add(p); });
+            return was !== tileSig(); }).catch(() => false);
     }
     /** la première fois qu'on en a besoin : lire ce qui est installé (puis tout se redessine si la liste change) */
     let started = false;
     function ensure() { if (started) return; started = true; refresh().then(d => { if (d) changed(); }); }
     const isInstalled = cc => { ensure(); return installed.has(String(cc || '').toUpperCase()); };
+    /** les packs installés d'un pays (pour le lire : heritage-diagram-cartes.js les réunit) */
+    const installedPacks = cc => { cc = String(cc || '').toUpperCase(); ensure(); if (!installed.has(cc)) return []; const ps = parts.get(cc); return ps?.size ? [...ps].sort().map(p => `${packOf(cc)}_${p}`) : [packOf(cc)]; };
     const installedList = () => { ensure(); return [...installed].sort((a, b) => countryName(a).localeCompare(countryName(b), 'fr')); };
     /** un pays installé ou retiré : le fond est relu, les réglages ouverts se refont, la carte libre connaît la source */
     function changed() {
@@ -85,33 +101,94 @@
     function offerHtml(cc) {
         cc = String(cc || '').toUpperCase(); if (!CC_RE.test(cc)) return '';
         if (!idx) { index(); return `<p class="muted" data-cmw-offer="${esc(cc)}"></p>`; }
-        const e = entry(cc);
+        const e = entry(cc), all = kiosk() ? '' : ` <button type="button" class="btn-link" data-cmw-catalog="">🌍 ${esc(T('Tous les pays…'))}</button>`;
         if (isInstalled(cc)) {
-            return `<p class="muted cmw-offer" data-cmw-offer="${esc(cc)}">🏘 ${esc(T('Communes {p} installées : le niveau « Communes (villes) » marche sans Internet.', {p: ofCountry(cc)}))}${e?.licence ? ` <small>${esc(T('Source : {s} ({l})', {s: e.source || '', l: e.licence}))}</small>` : ''}`
-                + `${kiosk() ? '' : ` <button type="button" class="btn-link" data-cmw-remove="${esc(cc)}" title="${esc(T('Désinstaller les communes {p}', {p: ofCountry(cc)}))}">🗑 ${esc(T('Désinstaller'))}</button>`}</p>`;
+            const ps = parts.get(cc), sub = ps?.size ? ` (${[...ps].map(p => partName(`${packOf(cc)}_${p}`)).sort((a, b) => a.localeCompare(b, 'fr')).join(', ')})` : '';
+            return `<p class="muted cmw-offer" data-cmw-offer="${esc(cc)}">🏘 ${esc(T('Communes {p} installées : le niveau « Communes (villes) » marche sans Internet.', {p: ofCountry(cc)}))}${esc(sub)} ${qualHtml(e)}${e ? ` <small>${srcLink(e)}</small>` : ''}`
+                + `${kiosk() ? '' : `${isSplit(cc) ? ` <button type="button" class="btn-link" data-cmw-choose="${esc(cc)}">＋ ${esc(T('Autres régions…'))}</button>` : ''} <button type="button" class="btn-link" data-cmw-remove="${esc(cc)}" title="${esc(T('Désinstaller les communes {p}', {p: ofCountry(cc)}))}">🗑 ${esc(T('Désinstaller'))}</button>`}</p>`;
         }
-        if (!e) return `<p class="muted cmw-offer" data-cmw-offer="${esc(cc)}">${esc(T('Les communes {p} ne sont pas encore proposées au téléchargement.', {p: ofCountry(cc)}))}</p>`;
+        if (!e) return `<p class="muted cmw-offer" data-cmw-offer="${esc(cc)}">${esc(T('Les communes {p} ne sont pas encore proposées au téléchargement.', {p: ofCountry(cc)}))}${all}</p>`;
+        if (e.off) return `<p class="muted cmw-offer" data-cmw-offer="${esc(cc)}">${esc(T('Communes {p} : source officielle prévue, mais sa licence n’a pas encore pu être lue ; pas encore proposées.', {p: ofCountry(cc)}))} ${/^https:\/\//.test(e.url || '') ? `<a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(T('La source'))} ↗</a>` : ''}${all}</p>`;
         if (kiosk()) return `<p class="muted cmw-offer" data-cmw-offer="${esc(cc)}">${esc(T('Mode consultation : rien ne se télécharge.'))}</p>`;
         const size = Number(e.size) || 0;
-        return `<div class="cmw-offer" data-cmw-offer="${esc(cc)}"><button type="button" class="button small secondary" style="white-space:normal;max-width:100%;height:auto;text-align:left" data-cmw-install="${esc(cc)}">⤓ ${esc(size ? T('Télécharger les communes {p} (≈ {s})', {p: ofCountry(cc), s: fmtSize(size)}) : T('Télécharger les communes {p}', {p: ofCountry(cc)}))}</button> <span class="muted" data-gp-progress="${esc(packOf(cc))}"></span>`
-            + `<br><small class="muted">${esc(T('{n} {w}. Seul le nom du pack est demandé au dépôt de LCNDA : rien de personnel n’est envoyé.', {n: Number(e.units || 0).toLocaleString('fr-FR'), w: e.word || T('communes')}))}${e.licence ? ' ' + esc(T('Source : {s} ({l})', {s: e.source || '', l: e.licence})) : ''}</small></div>`;
+        const btn = isSplit(cc)
+            ? `<button type="button" class="button small secondary" style="white-space:normal;max-width:100%;height:auto;text-align:left" data-cmw-choose="${esc(cc)}">⤓ ${esc(T('Choisir les régions {p} à télécharger…', {p: ofCountry(cc)}))}</button>`
+            : `<button type="button" class="button small secondary" style="white-space:normal;max-width:100%;height:auto;text-align:left" data-cmw-install="${esc(cc)}">⤓ ${esc(size ? T('Télécharger les communes {p} (≈ {s})', {p: ofCountry(cc), s: fmtSize(size)}) : T('Télécharger les communes {p}', {p: ofCountry(cc)}))}</button>`;
+        return `<div class="cmw-offer" data-cmw-offer="${esc(cc)}">${btn} ${qualHtml(e)} <span class="muted" data-gp-progress="${esc(packOf(cc))}"></span>`
+            + `<br><small class="muted">${esc(T('{n} {w}. Seul le nom du pack est demandé au dépôt de LCNDA : rien de personnel n’est envoyé.', {n: Number(e.units || 0).toLocaleString('fr-FR'), w: e.word || T('communes')}))}${e.qn ? ' ' + esc(e.qn) : ''} ${srcLink(e)}</small>${all}</div>`;
     }
     function paintOffers() { root.document?.querySelectorAll?.('[data-cmw-offer]').forEach(el => { const h = offerHtml(el.dataset.cmwOffer); if (!h) return; const t = root.document.createElement('div'); t.innerHTML = h; const n = t.firstElementChild; if (n && n.outerHTML !== el.outerHTML) el.replaceWith(n); }); }
 
-    async function install(cc) {
+    /** ⤓ installer : un pays entier, ou les régions choisies d'un pays découpé (ids : packs) */
+    async function install(cc, ids = null) {
         cc = String(cc || '').toUpperCase(); if (!CC_RE.test(cc)) return false;
         if (kiosk()) { A().toast?.(T('Mode consultation : rien ne se télécharge.'), 'error'); return false; }
         const gp = GP(); if (!gp?.install) return false;
-        const ok = await gp.install(packOf(cc));
+        await index();
+        if (entry(cc)?.off) return false;
+        if (!ids && isSplit(cc)) return chooseParts(cc);
+        const ok = await gp.install(ids || [packOf(cc)]);
         await refresh(); changed();
         return ok;
     }
     async function remove(cc) {
         cc = String(cc || '').toUpperCase(); if (!CC_RE.test(cc) || kiosk()) return false;
         const gp = GP(); if (!gp?.remove) return false;
-        await gp.remove(packOf(cc));
+        for (const id of installedPacks(cc)) await gp.remove(id);
         await refresh(); changed();
         return true;
+    }
+    /** un pays découpé (États-Unis : un pack par État) : on coche les régions voulues ; rien n'est coché d'avance */
+    async function chooseParts(cc, pre = []) {
+        await index(); await refresh();
+        const e = entry(cc); if (!e?.parts?.length || !ext.openDialog) return false;
+        const have = new Set([...(parts.get(cc) || [])]);
+        const rows = e.parts.slice().sort((a, b) => a.n.localeCompare(b.n, 'fr')).map(x => `<label class="cmw-fam-row" data-cmw-part-row="${esc(fold(x.n))}"><input type="checkbox" name="pk" value="${esc(x.pack || packOf(cc) + '_' + x.p)}" data-size="${Number(x.size) || 0}"${have.has(x.p) ? ' checked disabled' : pre.includes(x.p) ? ' checked' : ''}> <span><b>${esc(x.n)}</b> · ${esc(Number(x.units || 0).toLocaleString('fr-FR'))} · ${have.has(x.p) ? esc(T('installé')) : `≈ ${esc(fmtSize(x.size))}`}</span></label>`).join('');
+        return new Promise(resolve => {
+            let started = false;
+            ext.openDialog({eyebrow: T('🏘 COMMUNES DU MONDE'), title: T('Communes {p} : choisir les régions', {p: ofCountry(cc)}), submitLabel: T('Installer'),
+                body: `<p class="ui-hint">${esc(T('Ce pays est découpé par région pour rester léger : coche celles qu’il te faut. Seul le nom de chaque pack est demandé au dépôt de LCNDA.'))} ${qualHtml(e)}</p>${e.qn ? `<p class="muted"><small>${esc(e.qn)}</small></p>` : ''}
+                    <input type="search" class="cmw-search" data-cmw-part-search placeholder="${esc(T('Chercher une région…'))}" aria-label="${esc(T('Chercher une région…'))}">
+                    <div class="cmw-fam-list cmw-parts">${rows}</div><p class="muted" data-cmw-fam-total></p><p class="muted"><small>${srcLink(e)}</small></p>`,
+                onSubmit: form => { const ids = [...form.querySelectorAll('input[name=pk]:checked:not(:disabled)')].map(i => i.value); if (!ids.length) return true;
+                    started = true; GP()?.install?.(ids).then(() => refresh()).then(() => { changed(); resolve(true); }, () => resolve(false)); return true; },
+                onOpen: d => { const total = () => { const t = [...d.querySelectorAll('input[name=pk]:checked:not(:disabled)')].reduce((a, i) => a + Number(i.dataset.size || 0), 0); const el = d.querySelector('[data-cmw-fam-total]'); if (el) el.textContent = t ? T('À télécharger : ≈ {s}', {s: fmtSize(t)}) : T('Rien de coché.'); };
+                    d.addEventListener('change', total); total();
+                    d.querySelector('[data-cmw-part-search]')?.addEventListener('input', ev => { const q = fold(ev.target.value); d.querySelectorAll('[data-cmw-part-row]').forEach(r => { r.hidden = !!q && !r.dataset.cmwPartRow.includes(q); }); });
+                    d.addEventListener('close', () => { if (!started) resolve(false); }); }});
+        });
+    }
+    const fold = v => String(v ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    /** 🌍 tous les pays proposés : recherche, regroupés par continent, qualité, taille, source ↗ ; installer, choisir les régions, retirer */
+    const CONT_ORDER = ['Europe', 'Afrique', 'Amérique du Nord', 'Amérique latine et Caraïbes', 'Asie', 'Océanie'];
+    async function catalogDialog(focus = '') {
+        await index(); await refresh();
+        if (!ext.openDialog) return false;
+        const k = kiosk(), list = (idx || []).slice().sort((a, b) => countryName(a.c).localeCompare(countryName(b.c), 'fr'));
+        const row = e => {
+            const on = installed.has(e.c), size = Number(e.size) || 0;
+            const act = e.off ? `<span class="muted">${esc(T('licence à vérifier'))}</span>` : k ? '' : on ? `${isSplit(e.c) ? `<button type="button" class="btn-link" data-cmw-choose="${esc(e.c)}">＋ ${esc(T('régions'))}</button> ` : ''}<button type="button" class="btn-link" data-cmw-remove="${esc(e.c)}">🗑 ${esc(T('Désinstaller'))}</button>`
+                : isSplit(e.c) ? `<button type="button" class="button small secondary" data-cmw-choose="${esc(e.c)}">⤓ ${esc(T('Choisir les régions…'))}</button>` : `<button type="button" class="button small secondary" data-cmw-install="${esc(e.c)}">⤓ ${size ? `≈ ${esc(fmtSize(size))}` : esc(T('Télécharger'))}</button>`;
+            return `<li class="cmw-cat-row${on ? ' is-on' : ''}" data-cmw-cat-row="${esc(fold(countryName(e.c) + ' ' + e.c + ' ' + (e.word || '')))}"><span class="cmw-cat-name"><b>${esc(countryName(e.c))}</b>${on ? ` · ${esc(T('installé'))}` : ''} ${qualHtml(e)}<br>`
+                + `<small class="muted">${e.off ? esc(e.qn || T('Source officielle prévue, licence à vérifier.')) : `${esc(Number(e.units || 0).toLocaleString('fr-FR'))} ${esc(e.word || T('communes'))}${isSplit(e.c) ? ' · ' + esc(T('{n} régions', {n: e.parts.length})) : ''} · ${srcLink(e)}`}</small></span><span class="cmw-cat-act">${act}</span></li>`;
+        };
+        const groups = new Map(); list.forEach(e => { const c = e.ct || T('Autres'); if (!groups.has(c)) groups.set(c, []); groups.get(c).push(e); });
+        const order = [...groups.keys()].sort((a, b) => ((CONT_ORDER.indexOf(a) + 1) || 99) - ((CONT_ORDER.indexOf(b) + 1) || 99) || a.localeCompare(b, 'fr'));
+        const nIn = list.filter(e => installed.has(e.c)).length;
+        const body = `<p class="ui-hint">${esc(T('Les contours des communes (ou de l’unité locale la plus fine qui soit ouverte) de {n} pays, à télécharger pays par pays. Seul le nom du pack est demandé au dépôt de LCNDA : rien de personnel n’est envoyé.', {n: list.filter(e => !e.off).length}))}</p>`
+            + `<p class="muted"><small>${Object.entries(QUAL).map(([kq, q]) => `${q[0]} <b>${esc(T(q[1]))}</b> : ${esc(T(q[2]))}`).join('<br>')}</small></p>`
+            + `<input type="search" class="cmw-search" data-cmw-cat-search placeholder="${esc(T('Chercher un pays…'))}" aria-label="${esc(T('Chercher un pays…'))}" value="${esc(focus)}">`
+            + (nIn ? `<p class="muted" data-cmw-cat-installed>${esc(T('{n} pays installés.', {n: nIn}))}</p>` : '')
+            + order.map(c => `<details class="cmw-cat-group" data-cmw-cat-group open><summary><b>${esc(T(c))}</b> <span class="muted">(${groups.get(c).length})</span></summary><ul class="cmw-cat-list">${groups.get(c).map(row).join('')}</ul></details>`).join('')
+            + `<p class="muted" data-cmw-cat-none hidden>${esc(T('Aucun pays ne correspond.'))}</p>`;
+        const d = ext.openDialog({eyebrow: T('🏘 COMMUNES DU MONDE'), title: T('Tous les pays'), wide: true, submitLabel: T('Fermer'), body, onSubmit: () => true,
+            onOpen: dlg => { dlg.classList.add('cmw-cat-dlg');
+                const filter = () => { const q = fold(dlg.querySelector('[data-cmw-cat-search]')?.value || '').trim(); let any = false;
+                    dlg.querySelectorAll('[data-cmw-cat-group]').forEach(g => { let n = 0; g.querySelectorAll('[data-cmw-cat-row]').forEach(r => { const hit = !q || r.dataset.cmwCatRow.includes(q); r.hidden = !hit; if (hit) n++; }); g.hidden = !n; if (q && n) g.open = true; any = any || n > 0; });
+                    const none = dlg.querySelector('[data-cmw-cat-none]'); if (none) none.hidden = any; };
+                dlg.querySelector('[data-cmw-cat-search]')?.addEventListener('input', filter); filter();
+                const close = () => dlg.close(); dlg.addEventListener('click', ev => { if (ev.target.closest('[data-cmw-install], [data-cmw-choose], [data-cmw-remove]')) setTimeout(close, 0); }); }});
+        return !!d;
     }
 
     /* ─────────── lire un pays installé ; compter ce qui tombe dans chaque commune ─────────── */
@@ -172,7 +249,8 @@
     /* ─────────── 🗺 la Carte, fond « Hors ligne » : les contours sont dessinés par le serveur (lib/offline_world_communes.php,
        dès le zoom 9) ; ici : la source ↗ de chaque pack affiché, la proposition « ⤓ Contours des communes de … » pour le pays
        regardé, et « 👪 Pays de ma famille… ». Rien ne part sur Internet : le pays sous le centre est trouvé sur l'ordinateur. ─────────── */
-    const tileSig = () => [...installed].sort().join('.').toLowerCase();
+    const tileSig = () => { const v = [...installed].sort().map(c => c + (parts.get(c)?.size ? '_' + [...parts.get(c)].sort().join('_') : '')).join('.').toLowerCase();
+        if (v.length <= 40) return v; let h = 5381; for (let i = 0; i < v.length; i++) h = ((h * 33) ^ v.charCodeAt(i)) >>> 0; return 'h' + h.toString(36); }; // court : beaucoup d'États installés
     let owc = null, owcP = null;
     function owcInfo(force = false) {
         if (force) { owc = null; owcP = null; }
@@ -208,17 +286,17 @@
             const [inf, cc] = await Promise.all([owcInfo(), z >= 5 && !kiosk() ? whereIs(lon, lat) : Promise.resolve('')]);
             if (cc && !BUILTIN.has(cc)) await index();
             if (seq !== mapSeq || !box.isConnected) return;
-            const parts = [];
+            const bits = [];
             if (z >= inf.min) inf.packs.filter(p => Array.isArray(p.bbox) && !(p.bbox[2] < view[0] || p.bbox[0] > view[2] || p.bbox[3] < view[1] || p.bbox[1] > view[3])).forEach(p => {
                 const href = /^https:\/\//.test(p.licence_url || '') ? p.licence_url : '';
-                parts.push(`<span class="cmw-attr">🏘 ${esc(T('Communes : {p}', {p: countryName(p.cc)}))} — ${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(p.licence || p.source)} ↗</a>` : esc(p.licence || p.source)}${p.source ? ` <small class="muted">· ${esc(p.source)}</small>` : ''}</span>`);
+                bits.push(`<span class="cmw-attr">🏘 ${esc(T('Communes : {p}', {p: [countryName(p.cc), p.part_name].filter(Boolean).join(' · ')}))} — ${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(p.licence || p.source)} ↗</a>` : esc(p.licence || p.source)}${p.source ? ` <small class="muted">· ${esc(p.source)}</small>` : ''}</span>`);
             });
             const e = cc && !BUILTIN.has(cc) ? entry(cc) : null;
-            if (e && !installed.has(cc) && !dismissed().has(cc) && !kiosk()) {
-                parts.push(`<span class="cmw-offer-map"><button type="button" class="button small secondary" data-cmw-install="${esc(cc)}" title="${esc(T('Seul le nom du pack est demandé au dépôt de LCNDA : rien de personnel n’est envoyé.'))}">⤓ ${esc(Number(e.size) ? T('Contours des communes {p} (≈ {s})', {p: ofCountry(cc), s: fmtSize(e.size)}) : T('Contours des communes {p}', {p: ofCountry(cc)}))}</button><button type="button" class="cmw-x" data-cmw-dismiss="${esc(cc)}" aria-label="${esc(T('Ne plus proposer'))}" title="${esc(T('Ne plus proposer'))}">✕</button></span>`);
+            if (e && !e.off && !installed.has(cc) && !dismissed().has(cc) && !kiosk()) {
+                bits.push(`<span class="cmw-offer-map"><button type="button" class="button small secondary" data-cmw-install="${esc(cc)}" title="${esc(T('Seul le nom du pack est demandé au dépôt de LCNDA : rien de personnel n’est envoyé.'))}">⤓ ${esc(isSplit(cc) ? T('Contours des communes {p} (par région)…', {p: ofCountry(cc)}) : Number(e.size) ? T('Contours des communes {p} (≈ {s})', {p: ofCountry(cc), s: fmtSize(e.size)}) : T('Contours des communes {p}', {p: ofCountry(cc)}))}</button><button type="button" class="cmw-x" data-cmw-dismiss="${esc(cc)}" aria-label="${esc(T('Ne plus proposer'))}" title="${esc(T('Ne plus proposer'))}">✕</button></span>`);
             }
-            if (!kiosk() && (parts.length || z >= 5)) parts.push(`<button type="button" class="btn-link cmw-fam" data-cmw-family>👪 ${esc(T('Installer les pays de ma famille…'))}</button>`);
-            const html = parts.join('');
+            if (!kiosk() && (bits.length || z >= 5)) bits.push(`<span class="cmw-links"><button type="button" class="btn-link cmw-fam" data-cmw-family>👪 ${esc(T('Installer les pays de ma famille…'))}</button> <button type="button" class="btn-link" data-cmw-catalog="">🌍 ${esc(T('Tous les pays…'))}</button></span>`);
+            const html = bits.join('');
             if (box.innerHTML !== html) box.innerHTML = html;
             box.hidden = !html;
         }, 350);
@@ -228,22 +306,29 @@
         if (kiosk()) { A().toast?.(T('Mode consultation : rien ne se télécharge.'), 'error'); return false; }
         const [, , fam] = await Promise.all([index(), refresh(), Promise.resolve(A().api ? A().api('gp_owc_family') : {countries: []}).catch(() => ({countries: []}))]);
         const list = (fam?.countries || []).filter(c => CC_RE.test(c.cc));
-        const offer = list.filter(c => entry(c.cc)), here = list.filter(c => BUILTIN.has(c.cc)), none = list.filter(c => !entry(c.cc) && !BUILTIN.has(c.cc));
+        const offer = list.filter(c => entry(c.cc) && !entry(c.cc).off), here = list.filter(c => BUILTIN.has(c.cc)), none = list.filter(c => (!entry(c.cc) || entry(c.cc).off) && !BUILTIN.has(c.cc));
         const n = v => Number(v || 0).toLocaleString('fr-FR');
-        const row = c => { const e = entry(c.cc), on = installed.has(c.cc);
-            return `<label class="cmw-fam-row"><input type="checkbox" name="cc" value="${esc(c.cc)}" data-size="${Number(e.size) || 0}"${on ? ' disabled checked' : ''}> <span><b>${esc(countryName(c.cc))}</b> · ${esc(T('{n} événements', {n: n(c.n)}))} · ${on ? esc(T('installé')) : `≈ ${esc(fmtSize(e.size))}`}</span></label>`; };
+        const box = (id, size, on, label) => `<label class="cmw-fam-row"><input type="checkbox" name="pk" value="${esc(id)}" data-size="${Number(size) || 0}"${on ? ' disabled checked' : ''}> <span>${label} · ${on ? esc(T('installé')) : `≈ ${esc(fmtSize(size))}`}</span></label>`;
+        const row = c => { const e = entry(c.cc);
+            if (!isSplit(c.cc)) return box(packOf(c.cc), e.size, installed.has(c.cc), `<b>${esc(countryName(c.cc))}</b> · ${esc(T('{n} événements', {n: n(c.n)}))} ${qualHtml(e)}`);
+            // un pays découpé : les régions où il y a des événements (par les coordonnées du lieu)
+            const have = parts.get(c.cc) || new Set(), regs = Object.entries(c.parts || {}).map(([code, k]) => [e.parts.find(x => x.code === code), k]).filter(([x]) => x).sort((a, b) => b[1] - a[1]);
+            return `<div class="cmw-fam-split"><b>${esc(countryName(c.cc))}</b> · ${esc(T('{n} événements', {n: n(c.n)}))} ${qualHtml(e)}`
+                + (regs.length ? regs.map(([x, k]) => box(x.pack || `${packOf(c.cc)}_${x.p}`, x.size, have.has(x.p), `${esc(x.n)} · ${esc(T('{n} événements', {n: n(k)}))}`)).join('') : '')
+                + `<button type="button" class="btn-link" data-cmw-choose="${esc(c.cc)}">${esc(T('Autres régions…'))}</button></div>`; };
         const body = `<p class="ui-hint">${esc(T('Les pays où ta généalogie a des événements (comptés sur l’ordinateur). Coche ceux dont tu veux les contours des communes : rien ne s’installe sans ton accord, et seul le nom de chaque pack est demandé au dépôt de LCNDA.'))}</p>`
             + (offer.length ? `<div class="cmw-fam-list">${offer.map(row).join('')}</div><p class="muted" data-cmw-fam-total></p>` : `<p class="muted">${esc(T('Aucun pays à proposer : les événements sont en France, en Belgique, en Suisse ou au Luxembourg (déjà dans l’app), ou dans un pays pas encore proposé.'))}</p>`)
             + (here.length ? `<p class="muted"><small>${esc(T('Déjà dans l’app : {l}.', {l: here.map(c => countryName(c.cc)).join(', ')}))}</small></p>` : '')
-            + (none.length ? `<p class="muted"><small>${esc(T('Pas encore proposés : {l}.', {l: none.map(c => countryName(c.cc)).join(', ')}))}</small></p>` : '');
+            + (none.length ? `<p class="muted"><small>${esc(T('Pas encore proposés : {l}.', {l: none.map(c => countryName(c.cc) + (entry(c.cc)?.off ? ' (' + T('licence à vérifier') + ')' : '')).join(', ')}))}</small></p>` : '');
         const ext2 = ext.openDialog; if (!ext2) return false;
         return new Promise(resolve => {
             let started = false;
-            ext2({eyebrow: T('🏘 COMMUNES DU MONDE'), title: T('Installer les pays de ma famille'), submitLabel: offer.some(c => !installed.has(c.cc)) ? T('Installer') : T('Fermer'), body,
-                onSubmit: form => { const ids = [...form.querySelectorAll('input[name=cc]:checked:not(:disabled)')].map(i => packOf(i.value));
+            ext2({eyebrow: T('🏘 COMMUNES DU MONDE'), title: T('Installer les pays de ma famille'), submitLabel: offer.length ? T('Installer') : T('Fermer'), body,
+                onSubmit: form => { const ids = [...form.querySelectorAll('input[name=pk]:checked:not(:disabled)')].map(i => i.value);
                     if (!ids.length) return true;
                     started = true; GP()?.install?.(ids).then(() => refresh()).then(() => { changed(); resolve(true); }, () => resolve(false)); return true; },
-                onOpen: d => { const total = () => { const t = [...d.querySelectorAll('input[name=cc]:checked:not(:disabled)')].reduce((a, i) => a + Number(i.dataset.size || 0), 0); const el = d.querySelector('[data-cmw-fam-total]'); if (el) el.textContent = t ? T('À télécharger : ≈ {s}', {s: fmtSize(t)}) : T('Rien de coché.'); };
+                onOpen: d => { d.addEventListener('click', ev => { if (ev.target.closest('[data-cmw-choose]')) setTimeout(() => d.close(), 0); });
+                    const total = () => { const t = [...d.querySelectorAll('input[name=pk]:checked:not(:disabled)')].reduce((a, i) => a + Number(i.dataset.size || 0), 0); const el = d.querySelector('[data-cmw-fam-total]'); if (el) el.textContent = t ? T('À télécharger : ≈ {s}', {s: fmtSize(t)}) : T('Rien de coché.'); };
                     d.addEventListener('change', total); total(); d.addEventListener('close', () => { if (!started) resolve(false); }); }});
         });
     }
@@ -252,7 +337,9 @@
     if (root.document) {
         root.document.addEventListener('click', ev => {
             const b = ev.target.closest?.('[data-cmw-install]'); if (b) { ev.preventDefault(); b.disabled = true; install(b.dataset.cmwInstall).finally(() => { if (b.isConnected) b.disabled = false; }); return; }
-            const r = ev.target.closest?.('[data-cmw-remove]'); if (r) { ev.preventDefault(); remove(r.dataset.cmwRemove); }
+            const r = ev.target.closest?.('[data-cmw-remove]'); if (r) { ev.preventDefault(); remove(r.dataset.cmwRemove); return; }
+            const ch = ev.target.closest?.('[data-cmw-choose]'); if (ch) { ev.preventDefault(); chooseParts(String(ch.dataset.cmwChoose || '').toUpperCase()); return; }
+            const ca = ev.target.closest?.('[data-cmw-catalog]'); if (ca) { ev.preventDefault(); catalogDialog(ca.dataset.cmwCatalog ? countryName(ca.dataset.cmwCatalog) : ''); return; }
             const x = ev.target.closest?.('[data-cmw-dismiss]'); if (x) { ev.preventDefault(); dismiss(x.dataset.cmwDismiss); x.closest('.cmw-offer-map')?.remove(); return; }
             const f = ev.target.closest?.('[data-cmw-family]'); if (f) { ev.preventDefault(); familyDialog(); }
         });
@@ -264,6 +351,6 @@
         const boot = () => { registerSources(); setTimeout(ensure, 1500); };
         if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', boot, {once: true}); else boot();
     }
-    ext.communesMonde = {tileSig, owcInfo, whereIs, familyDialog, ofCountry, index, refresh, isInstalled, installedList, countryName, approx, packOf, baseId, offerHtml, install, remove, load, toGeoJSON, countEvents, placeOf, sourceDef, registerSources,
+    ext.communesMonde = {tileSig, owcInfo, whereIs, familyDialog, catalogDialog, chooseParts, installedPacks, packsOf, packName, isSplit, qualHtml, ofCountry, index, refresh, isInstalled, installedList, countryName, approx, packOf, baseId, offerHtml, install, remove, load, toGeoJSON, countEvents, placeOf, sourceDef, registerSources,
         get list() { return idx || []; }};
 })(typeof window !== 'undefined' ? window : globalThis);

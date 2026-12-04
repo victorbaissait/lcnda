@@ -580,7 +580,7 @@
     /** les polices d'un film (le film, chaque élément de chaque scène) chargées avant de dessiner : sinon le canevas prend une police par défaut */
     async function fontsReady(proj) {
         const F = root.LCNDA_FONTS; if (!F?.ready) return;
-        const keys = new Set([proj?.font]); (proj?.scenes || []).forEach(s => Object.values(s?.els || {}).forEach(c => { if (c && typeof c === 'object' && c.font) keys.add(c.font); }));
+        const keys = new Set([proj?.font]); (proj?.scenes || []).forEach(s => { Object.values(s?.els || {}).forEach(c => { if (c && typeof c === 'object' && c.font) keys.add(c.font); }); (Array.isArray(s?.layers) ? s.layers : []).forEach(L => { if (L?.font) keys.add(L.font); }); }); // + les polices des textes ajoutés
         const sig = [...keys].filter(Boolean).sort().join('|'); if (!sig) return; if (fontsReady.done === sig) return;
         await F.ready([...keys].filter(Boolean).map(k => fontStack(k))); fontsReady.done = sig;
     }

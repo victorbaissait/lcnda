@@ -16,7 +16,7 @@
  * Le département, la province, l'État de chaque commune (pour départager les homonymes) : le fond des régions déjà livré avec l'app
  * (assets/data/geo/pays/adm1-<CC>.json.gz, Natural Earth, domaine public), par un point sûr de la commune.
  * Sortie, dans <dossier de sortie> :
- *   tw-communes_<cc>.json.gz : {v, id: "w-<CC>-communes", cc, name, word, codes, attr, licence, licence_url, source, url, built, pfx,
+ *   tw-communes_<cc>.json.gz (ou, pour un pays découpé « split » : tw-communes_<cc>_<région>.json.gz, un par région, même id) : {v, id: "w-<CC>-communes", cc, name, word, codes, attr, licence, licence_url, source, url, built, pfx,
  *     parentBase: "adm1-<CC>", country, view, bbox, rows: [] (les communes sont dans topo), units: N, topo} — le même TopoJSON que les autres fonds
  *     des communes (heritage-diagram-cartes.js) : chaque commune i (code), n (nom), a (autres noms), p (région), l (étiquette) ;
  *   telech-w-manifest.json : le sommaire de la version GitHub « telech-w-communes » (complété : les autres pays gardent leur ligne) ;
@@ -105,6 +105,7 @@ async function main() {
     if (!/^[A-Z]{2}$/.test(CC) || !SRC || !OUT) { console.error('Usage : NODE_PATH=… node scripts/communes-monde/build.js <CC> <dossier des sources> <dossier de sortie>'); process.exit(2); }
     const {topology} = require('topojson-server'), {presimplify, simplify, quantile} = require('topojson-simplify'), {feature, quantize} = require('topojson-client');
     const c = CONF.countries.find(x => x.c === CC) || {c: CC, codes: '', word: 'communes'};
+    if (c.off) { console.error(`${CC} : mis de côté (licence ${c.licenceStatus || 'à vérifier'}) : rien n'est fabriqué.`); process.exit(5); }
     const dir = path.join(SRC, CC), has = f => fs.existsSync(path.join(dir, f));
     let comms, meta;
     if (has('osm.geojsonseq')) {
@@ -135,46 +136,75 @@ async function main() {
         return {type: 'Feature', geometry: k.geometry, properties: {i: k.code, n: k.name, a: k.alt.slice(0, 8), p: regions.length && pt ? regionAt(pt) : ''}};
     });
 
-    // une topologie (limites partagées), simplifiée jusqu'à ≈ 40 points par commune, puis quantifiée
-    let topo = topology({z: {type: 'FeatureCollection', features: feats}}, 1e6);
-    const total = topo.arcs.reduce((n, a) => n + a.length, 0), target = 40 * feats.length + 4000, keep = Math.min(1, target / Math.max(1, total));
-    // un pas de quantification d'environ 60 m (2e4 pour un pays moyen, plus pour un très grand pays)
-    const span = Math.max(...[0, 1].map(k => { let lo = Infinity, hi = -Infinity; feats.forEach(f => { const b = bboxOf(f.geometry); lo = Math.min(lo, b[k]); hi = Math.max(hi, b[k + 2]); }); return hi - lo; }));
-    const q = Math.round(Math.max(2e4, Math.min(2e5, span * 111 / .06)));
-    if (keep < 1) { topo = presimplify(topo); topo = simplify(topo, quantile(topo, keep)); topo = quantize(topo, q); } else topo = topology({z: {type: 'FeatureCollection', features: feats}}, q);
-    const simple = feature(topo, topo.objects.z).features;
-    topo.objects.z.geometries.forEach((g, i) => {
-        const p = g.properties || {}, geom = simple[i]?.geometry, b = bboxOf(geom), pt = geom && insidePoint(geom);
-        if (pt && polysOf(geom).length) { const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, big = polysOf(geom).sort((x, y) => Math.abs(ringArea(y[0])) - Math.abs(ringArea(x[0])))[0]; if (!inPoly(cx, cy, big)) p.l = pt.map(r3); }
-        Object.keys(p).forEach(k => { if (p[k] === undefined || p[k] === '' || (Array.isArray(p[k]) && !p[k].length)) delete p[k]; });
-        g.properties = p; delete g.id;
-    });
-    topo.objects.z.geometries = topo.objects.z.geometries.filter(g => g.type);
-    const kept = topo.objects.z.geometries;
-    const bb = [Infinity, Infinity, -Infinity, -Infinity]; simple.forEach(f => { const b = bboxOf(f.geometry); if (b[0] < bb[0]) bb[0] = b[0]; if (b[1] < bb[1]) bb[1] = b[1]; if (b[2] > bb[2]) bb[2] = b[2]; if (b[3] > bb[3]) bb[3] = b[3]; });
-    const built = new Date().toISOString().slice(0, 10), cc = CC.toLowerCase(), pack = `tw-communes_${cc}`;
     const ix = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/data/geo/pays/index.json'), 'utf8')).countries.find(x => x.c === CC);
-    const nameFr = ix?.n || CC;
-    const out = {v: 1, id: `w-${CC}-communes`, cc: CC, name: `${nameFr} — communes (${c.word || 'communes'})`, word: c.word || 'communes', codes: c.codes || '',
-        ...meta, built, pfx: `${CC}-`, ...(regions.length ? {parentBase: `adm1-${CC}`, parentWord: 'la région'} : {}),
-        country: adm1?.country || [fold(nameFr), cc, ...(ix?.a || [])], view: adm1?.view || ix?.v || bb.map(r3), bbox: bb.map(r3),
-        rows: [], units: kept.length, topo}; // rows : vide (les communes sont dans topo) ; le lecteur des grands packs veut seulement la clé
-    fs.mkdirSync(OUT, {recursive: true});
-    const buf = zlib.gzipSync(JSON.stringify(out), {level: 9}), file = path.join(OUT, `${pack}.json.gz`);
-    fs.writeFileSync(file, buf);
-    console.log(`${pack} : ${kept.length} ${c.word || 'communes'}, ${(buf.length / 1e6).toFixed(2)} Mo (gzip), ${meta.licence}`);
+    const nameFr = ix?.n || CC, built = new Date().toISOString().slice(0, 10), cc = CC.toLowerCase();
+    const regionName = new Map(regions.map(z => [z.id, String(adm1.topo.objects.z.geometries.find(g => String(g.properties.i) === z.id)?.properties?.n || z.id)]));
+
+    /** un pack : topologie (limites partagées) simplifiée jusqu'à ≈ 40 points par commune, puis quantifiée */
+    function makePack(list, part) {
+        let topo = topology({z: {type: 'FeatureCollection', features: list}}, 1e6);
+        const total = topo.arcs.reduce((n, a) => n + a.length, 0), target = 40 * list.length + 4000, keep = Math.min(1, target / Math.max(1, total));
+        // un pas de quantification d'environ 60 m (2e4 pour un pays moyen, plus pour un très grand pays)
+        const span = Math.max(...[0, 1].map(k => { let lo = Infinity, hi = -Infinity; list.forEach(f => { const b = bboxOf(f.geometry); lo = Math.min(lo, b[k]); hi = Math.max(hi, b[k + 2]); }); return hi - lo; }));
+        const q = Math.round(Math.max(2e4, Math.min(2e5, span * 111 / .06)));
+        if (keep < 1) { topo = presimplify(topo); topo = simplify(topo, quantile(topo, keep)); topo = quantize(topo, q); } else topo = topology({z: {type: 'FeatureCollection', features: list}}, q);
+        const simple = feature(topo, topo.objects.z).features;
+        topo.objects.z.geometries.forEach((g, i) => {
+            const pr = g.properties || {}, geom = simple[i]?.geometry, b = bboxOf(geom), pt = geom && insidePoint(geom);
+            if (pt && polysOf(geom).length) { const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, big = polysOf(geom).sort((x, y) => Math.abs(ringArea(y[0])) - Math.abs(ringArea(x[0])))[0]; if (!inPoly(cx, cy, big)) pr.l = pt.map(r3); }
+            Object.keys(pr).forEach(k => { if (pr[k] === undefined || pr[k] === '' || (Array.isArray(pr[k]) && !pr[k].length)) delete pr[k]; });
+            g.properties = pr; delete g.id;
+        });
+        topo.objects.z.geometries = topo.objects.z.geometries.filter(g => g.type);
+        const kept = topo.objects.z.geometries;
+        const bb = [Infinity, Infinity, -Infinity, -Infinity]; simple.forEach(f => { const b = bboxOf(f.geometry); if (b[0] < bb[0]) bb[0] = b[0]; if (b[1] < bb[1]) bb[1] = b[1]; if (b[2] > bb[2]) bb[2] = b[2]; if (b[3] > bb[3]) bb[3] = b[3]; });
+        const pack = `tw-communes_${cc}${part ? '_' + part.p : ''}`;
+        const out = {v: 1, id: `w-${CC}-communes`, cc: CC, ...(part ? {part: part.p, partName: part.n, partCode: part.code} : {}),
+            name: `${nameFr}${part ? ' · ' + part.n : ''} — communes (${c.word || 'communes'})`, word: c.word || 'communes', codes: c.codes || '',
+            ...meta, built, quality: c.q || '', pfx: `${CC}-`, ...(regions.length ? {parentBase: `adm1-${CC}`, parentWord: 'la région'} : {}),
+            country: adm1?.country || [fold(nameFr), cc, ...(ix?.a || [])], view: adm1?.view || ix?.v || bb.map(r3), bbox: bb.map(r3),
+            rows: [], units: kept.length, topo}; // rows : vide (les communes sont dans topo) ; le lecteur des grands packs veut seulement la clé
+        fs.mkdirSync(OUT, {recursive: true});
+        const buf = zlib.gzipSync(JSON.stringify(out), {level: 9});
+        fs.writeFileSync(path.join(OUT, `${pack}.json.gz`), buf);
+        console.log(`${pack} : ${kept.length} ${c.word || 'communes'}, ${(buf.length / 1e6).toFixed(2)} Mo (gzip), ${meta.licence}`);
+        if (buf.length > 20e6) console.warn(`::warning::${pack} dépasse 20 Mo : à découper (split dans pays.json)`);
+        return {pack, buf, units: kept.length, bbox: bb.map(r3)};
+    }
+    const made = [];
+    if (c.split && regions.length) {
+        // un pack par région (État, province…) : le code de la région → un nom de pack court (« US-CA » → tw-communes_us_ca)
+        const byRegion = new Map(); feats.forEach(f => { const k = f.properties.p || ''; if (!byRegion.has(k)) byRegion.set(k, []); byRegion.get(k).push(f); });
+        const used = new Set();
+        for (const [code, list] of [...byRegion.entries()].sort()) {
+            if (!code || list.length < 1) { console.warn(`${CC} : ${list.length} commune(s) hors des régions : mises de côté`); continue; }
+            const p = partId(code, used); used.add(p);
+            made.push({...makePack(list, {p, n: regionName.get(code) || code, code}), part: {p, n: regionName.get(code) || code, code}});
+        }
+    } else made.push(makePack(feats, null));
 
     // le sommaire de la version GitHub, et le petit index des pays (les autres lignes sont gardées)
     const mf = path.join(OUT, 'telech-w-manifest.json');
     let m = {version: '', packs: {}}; try { const o = JSON.parse(fs.readFileSync(mf, 'utf8')); if (o && typeof o.packs === 'object') m = o; } catch (_) {}
-    m.packs[pack] = {name: `${pack}.json.gz`, size: buf.length, sha256: crypto.createHash('sha256').update(buf).digest('hex'), built, rows: kept.length, licence: meta.licence, source: meta.source, url: meta.url};
+    Object.keys(m.packs).filter(k => k === `tw-communes_${cc}` || k.startsWith(`tw-communes_${cc}_`)).forEach(k => delete m.packs[k]); // l'ancien découpage du pays
+    made.forEach(x => { m.packs[x.pack] = {name: `${x.pack}.json.gz`, size: x.buf.length, sha256: crypto.createHash('sha256').update(x.buf).digest('hex'), built, rows: x.units, licence: meta.licence, source: meta.source, url: meta.url}; });
     m.version = built; fs.writeFileSync(mf, JSON.stringify(m, null, 1) + '\n');
     const xf = path.join(OUT, 'communes-monde.json');
     let x = null; try { x = JSON.parse(fs.readFileSync(xf, 'utf8')); } catch (_) {}
     if (!x || !Array.isArray(x.countries)) x = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/data/geo/communes-monde.json'), 'utf8'));
     x.countries = x.countries.filter(e => e.c !== CC);
-    x.countries.push({c: CC, pack, n: nameFr, word: c.word || 'communes', units: kept.length, size: buf.length, built, licence: meta.licence, source: meta.source, url: meta.licence_url});
+    const sum = k => made.reduce((n, y) => n + (k === 'size' ? y.buf.length : y.units), 0);
+    x.countries.push({c: CC, ...(c.split && made[0]?.part ? {parts: made.map(y => ({p: y.part.p, n: y.part.n, code: y.part.code, pack: y.pack, size: y.buf.length, units: y.units, bbox: y.bbox}))} : {pack: made[0].pack}),
+        n: nameFr, ct: c.ct || '', word: c.word || 'communes', units: sum('units'), size: sum('size'), built, q: c.q || 'complet', ...(c.qn ? {qn: c.qn} : {}),
+        licence: meta.licence, source: meta.source, url: meta.licence_url, src: c.src || ''});
     x.countries.sort((a, b) => a.n.localeCompare(b.n, 'fr')); x.version = built;
     fs.writeFileSync(xf, JSON.stringify(x, null, 1) + '\n');
+}
+/** « US-CA » → « ca » ; « FI-01 » → « ab » (lettres seulement : le nom du pack n'accepte que a-z) ; unique */
+function partId(code, used) {
+    let p = String(code).split('-').pop().toLowerCase().replace(/[0-9]/g, d => 'abcdefghij'[d]).replace(/[^a-z]/g, '').slice(0, 8);
+    if (p.length < 2) p = (p + 'xx').slice(0, 2);
+    let q = p, i = 0; while (used.has(q)) q = (p.slice(0, 6) + 'abcdefghijklmnopqrstuvwxyz'[i++ % 26] + 'z').slice(0, 8);
+    return q;
 }
 main().catch(e => { console.error(e); process.exit(1); });

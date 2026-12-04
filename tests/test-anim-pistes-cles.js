@@ -320,7 +320,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             if (SHOT) await q.screenshot({path: path.join(SHOT, `export-${w}${dark ? '-sombre' : ''}.png`)});
             assert.deepEqual(e2, []); await c2.close();
         });
-    } finally { await browser.close(); proc.kill(); }
+    } finally { await browser.close(); proc.kill(); try { fs.rmSync(tmp, {recursive: true, force: true}); } catch (_) {} }
     console.log(fails ? `\n${fails} essai(s) raté(s).` : '\nPistes son, images clés, aller-retour avec le montage et fenêtre d’export : tout marche.');
     process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

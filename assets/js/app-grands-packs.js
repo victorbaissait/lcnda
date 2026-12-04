@@ -57,7 +57,7 @@
     // 🏘 lot W : les communes d'un pays (tw-communes_<pays>) — nom et poids lus dans le petit index livré (heritage-communes-monde.js)
     const CMW = () => ext.communesMonde || null;
     const nameOf = id => { const m = String(id).match(/^tk-patrimoine_([a-z]{2})$/); if (m) return `🏛 ${T('Biens protégés')} · ${T(PAYS[m[1]] || m[1].toUpperCase())}`;
-        const w = String(id).match(/^tw-communes_([a-z]{2})$/); if (w) return `🏘 ${T('Communes')} · ${CMW()?.countryName?.(w[1].toUpperCase()) || w[1].toUpperCase()}`;
+        const w = String(id).match(/^tw-communes_([a-z]{2})(?:_([a-z]{2,8}))?$/); if (w) return `🏘 ${T('Communes')} · ${CMW()?.packName?.(id) || [w[1].toUpperCase(), w[2] ? w[2].toUpperCase() : ''].filter(Boolean).join(' · ')}`;
         return T(OTHER[id] || id); };
     const approx = id => { const m = String(id).match(/^tk-patrimoine_([a-z]{2})$/); if (m) return SIZE[m[1]] || 0; if (/^tw-/.test(String(id))) return CMW()?.approx?.(id) || 0; return SIZE[id] || 0; };
     const KNOWN = [...Object.keys(PAYS).map(c => `tk-patrimoine_${c}`), ...Object.keys(OTHER)];
@@ -179,7 +179,8 @@
     const FAMILY = {id: 'gp', icon: '📦', theme: 'Lieux et histoire', tab: '', status: 'gp_status', info: 'gp_dl_info', pre: 'gp', finish: 'gp_dl_finish', body: k => ({id: k}), multi: true,
         source: 'Wikidata ; USGS (voir chaque pack)', licence: 'CC0 1.0, domaine public', url: 'https://github.com/victorbaissait/lcnda/releases',
         installed: (s, k) => !!s?.packs?.[k], built: (s, k) => s?.packs?.[k]?.built || '', size: (s, k) => s?.packs?.[k]?.size || 0, online: (i, k) => i?.packs?.[k],
-        itemsOf: (s, i) => [...new Set([...KNOWN, ...Object.keys(s?.packs || {}), ...Object.keys(i?.packs || {})])].filter(id => ID_RE.test(id))
+        // 🏘 les communes du monde (des centaines de packs) : seulement celles qui sont installées ; les autres se choisissent dans « 🌍 Tous les pays… »
+        itemsOf: (s, i) => [...new Set([...KNOWN, ...Object.keys(s?.packs || {}), ...Object.keys(i?.packs || {})])].filter(id => ID_RE.test(id) && (!/^tw-/.test(id) || !!s?.packs?.[id]))
             .map(k => ({k, name: nameOf(k), what: [i?.packs?.[k]?.rows ? T('{n} lignes', {n: Number(i.packs[k].rows).toLocaleString('fr-FR')}) : '', s?.packs?.[k]?.taille ? T(TAILLE_LABEL[s.packs[k].taille] || TAILLE_LABEL.petit) : ''].filter(Boolean).join(' · '), approx: approx(k), licence: s?.packs?.[k]?.licence || i?.packs?.[k]?.licence || ''}))};
     function addFamily() { const M = ext.listesMaj; if (!M?.families || M.families.some(f => f.id === FAMILY.id)) return !!M?.families; M.families.push(FAMILY); return true; }
     if (root.document && !addFamily()) root.document.addEventListener('DOMContentLoaded', () => { if (!addFamily()) setTimeout(addFamily, 500); }, {once: true});

@@ -12,7 +12,9 @@
 #    s'arrête si elle n'est pas dans la liste des licences ouvertes (scripts/communes-monde/build.js, OUVERTES).
 # Pas de secret : seulement le jeton GitHub de l'atelier (contents: write) pour la version et la branche.
 #
-# Lancer : onglet « Actions » → « Communes du monde » → « Run workflow » ; « pays » = tout, ou une liste (DE,IT,ES).
+# Lancer : onglet « Actions » → « Communes du monde » → « Run workflow » ; « pays » = tout, gb, osm, ou une liste (DE,IT,ES).
+# Tous les pays (scripts/communes-monde/pays.json, refait par catalogue.js) ; les États-Unis : un pack par État (tw-communes_us_<état>).
+# Royaume-Uni, Irlande, Slovaquie, Slovénie : sources officielles prévues mais mises de côté (licence à vérifier) : jamais fabriqués.
 # Un pays déjà déposé est remplacé ; un pays raté n'empêche pas les autres (il est dit dans le journal).
 
 name: Communes du monde
@@ -21,7 +23,7 @@ on:
   workflow_dispatch:
     inputs:
       pays:
-        description: 'tout, ou des codes de pays séparés par des virgules (ex. DE,IT,ES)'
+        description: 'tout, gb (geoBoundaries, rapide), osm (OpenStreetMap, long), ou des codes de pays séparés par des virgules (ex. DE,IT,ES)'
         required: true
         default: 'tout'
   push:
@@ -65,7 +67,12 @@ jobs:
         env:
           PAYS: ${{ github.event.inputs.pays }}
         run: |
-          if [ "$PAYS" = tout ]; then LISTE="$(jq -r '.countries[].c' scripts/communes-monde/pays.json)"; else LISTE="$(echo "$PAYS" | tr ',' ' ' | tr '[:lower:]' '[:upper:]')"; fi
+          # tout | gb (geoBoundaries seulement, rapide) | osm (OpenStreetMap seulement, long) | une liste (DE,IT,ES) ; les pays mis de côté (licence à vérifier) jamais
+          case "$PAYS" in
+            tout) LISTE="$(jq -r '.countries[] | select(.off != true) | .c' scripts/communes-monde/pays.json)";;
+            gb|osm) LISTE="$(jq -r --arg s "$PAYS" '.countries[] | select(.off != true and .src == $s) | .c' scripts/communes-monde/pays.json)";;
+            *) LISTE="$(echo "$PAYS" | tr ',' ' ' | tr '[:lower:]' '[:upper:]')";;
+          esac
           ok=0
           for c in $LISTE; do
             echo "::group::$c"
@@ -73,7 +80,7 @@ jobs:
             rm -rf "$RUNNER_TEMP/src/$c"
             echo "::endgroup::"
           done
-          ls -l sortie
+          ls -l sortie | tail -n 5; echo "$ok pays fabriqués"
           [ "$ok" -gt 0 ] || { echo "::error::aucun pays fabriqué"; exit 1; }
       - name: Déposer les packs dans la version « telech-w-communes »
         env:
@@ -83,8 +90,10 @@ jobs:
           gh release view telech-w-communes --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
             gh release create telech-w-communes --repo "$GITHUB_REPOSITORY" --title "Communes du monde (LCNDA)" --prerelease \
               --notes "Un pack par pays : contours simplifiés des communes (niveau local), codes officiels quand la source les donne, noms. Installés à la demande par l'app (cartes des diagrammes, Mes grilles, Carte libre). Sources et licences : OpenStreetMap (© les contributeurs d'OpenStreetMap, ODbL 1.0, https://www.openstreetmap.org/copyright ; extraits Geofabrik) et geoBoundaries gbOpen (https://www.geoboundaries.org, CC BY 4.0 pour la compilation ; licence de chaque jeu dans le sommaire telech-w-manifest.json). Détail : docs/telechargements-communes-monde.md."
-          gh release upload telech-w-communes --repo "$GITHUB_REPOSITORY" --clobber sortie/tw-communes_*.json.gz sortie/telech-w-manifest.json
-          cat sortie/telech-w-manifest.json
+          # par lots (beaucoup de fichiers) ; le sommaire en dernier
+          ls sortie/tw-communes_*.json.gz | xargs -n 40 gh release upload telech-w-communes --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload telech-w-communes --repo "$GITHUB_REPOSITORY" --clobber sortie/telech-w-manifest.json
+          jq -r '"\(.packs | length) packs dans le sommaire"' sortie/telech-w-manifest.json
       - name: Enregistrer le petit index des pays dans la branche
         run: |
           cp sortie/communes-monde.json assets/data/geo/communes-monde.json

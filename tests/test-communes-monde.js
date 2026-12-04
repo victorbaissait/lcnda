@@ -254,7 +254,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await k.close(); fs.unlinkSync(path.join(tmp, 'consultation.json'));
             assert.deepEqual(outside.filter(u => !/tile/.test(u)), [], 'rien sur Internet'); assert.deepEqual(errs, []);
         });
-    } finally { await browser.close(); proc.kill(); }
+    } finally { await browser.close(); proc.kill(); try { fs.rmSync(tmp, {recursive: true, force: true}); } catch (_) {} }
 }
 
 (async () => {
