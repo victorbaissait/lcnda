@@ -40,6 +40,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/heritage-diagram-famille.css?v=1">
     <link rel="stylesheet" href="assets/css/heritage-diagram-adn-chiffres.css?v=3">
     <link rel="stylesheet" href="assets/css/heritage-diagram-cartes2.css?v=1">
+    <link rel="stylesheet" href="assets/css/heritage-diagram-calques.css?v=1">
     <link rel="stylesheet" href="assets/css/heritage-diagram-options.css?v=8">
     <link rel="stylesheet" href="assets/css/heritage-diagram-perso.css?v=7">
     <link rel="stylesheet" href="assets/css/heritage-diagram-donnees.css?v=1">
@@ -1518,12 +1519,12 @@ header('X-Content-Type-Options: nosniff');
 
 <script src="assets/js/heritage-genealogies.js?v=7" defer></script>
 <script src="assets/js/heritage-periodicals.js?v=21" defer></script>
-<script src="assets/js/heritage-diagrams-render.js?v=14" defer></script>
-<script src="assets/js/heritage-diagrams.js?v=56" defer></script>
+<script src="assets/js/heritage-diagrams-render.js?v=15" defer></script>
+<script src="assets/js/heritage-diagrams.js?v=57" defer></script>
 <script src="assets/js/app-diagrammes-onglet.js?v=9" defer></script><!-- 📈 l’onglet Diagrammes : tout s’ouvre dedans (galerie, éditeur, dossiers, ⭐, 🗑 corbeille) -->
 <script src="assets/js/heritage-diagram-options.js?v=12" defer></script>
 <script src="assets/js/heritage-diagram-genea.js?v=9" defer></script>
-<script src="assets/js/heritage-vector.js?v=47" defer></script>
+<script src="assets/js/heritage-vector.js?v=48" defer></script>
 <script src="assets/js/heritage-vector-plus.js?v=3" defer></script>
 <script src="assets/js/heritage-vector-map.js?v=22" defer></script>
 <script src="assets/js/heritage-vector-tree.js?v=18" defer></script>
@@ -1582,7 +1583,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-diagram-ensembles.js?v=1" defer></script><!-- ⭐ Favoris, mes ensembles, onglets de la galerie des diagrammes -->
 <script src="assets/js/heritage-graphs.js?v=8" defer></script>
 <script src="assets/js/heritage-diagram-chiffres.js?v=6" defer></script>
-<script src="assets/js/heritage-diagram-cartes.js?v=30" defer></script>
+<script src="assets/js/heritage-diagram-cartes.js?v=31" defer></script>
 <script src="assets/js/heritage-diagram-more.js?v=9" defer></script>
 <script src="assets/js/heritage-diagram-famille.js?v=7" defer></script>
 <script src="assets/js/heritage-diagram-vie.js?v=6" defer></script>
@@ -1801,6 +1802,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-carte-libre-export.js?v=2" defer></script><!-- 🖌 Carte à dessiner : « 📤 Envoyer vers… », page HTML autonome, liée / figée, vivants masqués à l’export (vague 2) -->
 <script src="assets/js/heritage-carte-libre-planche.js?v=2" defer></script><!-- 🖌 Carte à dessiner : planche de villes côte à côte et atlas une page par ville (vague 2) -->
 <script src="assets/js/heritage-carte-libre-outils.js?v=4" defer></script><!-- 🖌 Carte à dessiner : outils (zone à X km, réunir, découper, temps), « ➕ Ajouter des données » (généalogie, listes de l’app, fichiers GeoJSON / Shapefile / GPX / KML / CSV…), 📅 calendriers (vague 2) -->
+<script src="assets/js/heritage-diagram-calques.js?v=1" defer></script><!-- 🗂 Diagrammes de carte : Calques (masquer, verrouiller, ordre, police), plus de réglages (frontières, mer, vignettes, papier ancien, parties cachées), « ✏ Dessin vectoriel » lié -->
 <script src="assets/js/heritage-droit-pouvoir.js?v=4" defer></script>
 <script src="assets/js/heritage-brevets-annuaires.js?v=4" defer></script>
 <script src="assets/js/heritage-pays-memoire.js?v=4" defer></script>

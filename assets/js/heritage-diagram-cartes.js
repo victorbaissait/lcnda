@@ -690,10 +690,13 @@
     /** le dessin du fond : mer, pays autour, zones (remplies par fillOf), encarts d'outre-mer */
     function drawBase(spec, base, ctx, pr, w, h, fillOf, uid) {
         const o = spec.o || {}, key = `${pr.kind}|${pr.view.join(',')}|${Math.round(w)}x${Math.round(h)}`, bare = !!(o.__frame && o.__frame.bare); // 🗂 une couche : pas de fond (dessiné une fois, dessous)
-        let line = color(o.borderColor, '#ffffff'); const lw = clamp(num(o.borderWidth) || (base.communes ? .2 : .8), .1, 6); // communes : traits fins
+        // 🗂 Calques → frontières par niveau (zones, pays autour, limites des départements) et couleur de la mer : o.cq (heritage-diagram-calques.js)
+        const cqb = k => { const b = o.cq?.bd?.[k]; return b && typeof b === 'object' ? b : {}; }, cqw = (k, d) => { const v = num(cqb(k).w); return v > 0 ? clamp(v, .1, 8) : d; };
+        let line = color(cqb('zones').c || o.borderColor, '#ffffff'); const lw = cqw('zones', clamp(num(o.borderWidth) || (base.communes ? .2 : .8), .1, 6)); // communes : traits fins
         let svg = `<defs><clipPath id="${uid}c"><rect width="${r1(w)}" height="${r1(h)}"/></clipPath></defs><g clip-path="url(#${uid}c)">`;
         const rim = pr.explicit && pr.outline ? pr.outline() : ''; // 🧭 une projection choisie : la mer dans le bord de la Terre (ellipse, cercle du globe)
-        const oldBg = () => (o.sea !== false ? (rim ? `<path d="${rim}" fill="${color(o.seaColor, SEA)}"/>` : `<rect width="${r1(w)}" height="${r1(h)}" fill="${color(o.seaColor, SEA)}"/>`) : '') + (ctx ? `<path d="${pathsOf(ctx, pr, w, h, key).join('')}" fill="${color(o.landColor, LAND)}" stroke="${LAND_LINE}" stroke-width=".6" stroke-linejoin="round"/>` : '');
+        const seaC = color(o.cq?.sea || o.seaColor, SEA);
+        const oldBg = () => (o.sea !== false ? (rim ? `<path d="${rim}" fill="${seaC}"/>` : `<rect width="${r1(w)}" height="${r1(h)}" fill="${seaC}"/>`) : '') + (ctx ? `<path d="${pathsOf(ctx, pr, w, h, key).join('')}" fill="${color(o.landColor, LAND)}" stroke="${color(cqb('ctx').c, LAND_LINE)}" stroke-width="${cqw('ctx', .6)}" stroke-linejoin="round"/>` : '');
         // 🗺 le fond choisi dans ⚙️ Personnaliser (aucun, couleur, frontières seules, tuiles de l'app, opacité, filtre) : heritage-diagram-fond-carte.js
         let bgx = null; if (!bare) { try { bgx = ext.diagramFondCarte?.under(o, ctx ? () => pathsOf(ctx, pr, w, h, key) : null, pr, w, h, uid, oldBg) || null; } catch (e) { console.error(e); } }
         if (bgx) { svg += bgx.svg; line = bgx.line(line); } else if (!bare) svg += oldBg();
@@ -711,7 +714,7 @@
         const fillZ = f => { const id = pat && pat.map.get(String(f.fill).toLowerCase()); return id ? `url(#${id})` : f.fill; };
         if (titled.length) svg += `<g stroke="${pat ? '#222' : line}" stroke-width="${lw}" stroke-linejoin="round">${titled.map(x => `<path class="dgm-z" d="${x.d}" fill="${fillZ(x.f)}"><title>${esc(x.f.title)}</title></path>`).join('')}</g>`;
         if (rim && !bare) svg += `<path d="${rim}" fill="none" stroke="#8a96a3" stroke-width=".8" data-map-rim="1"/>`;
-        if (base.communes && o.parentLines !== false) { const ab = pr.awayBoxes || [], d = linesPath(base, pr, w, h, key, !!pr.allOutre, ab.length ? ln => !ab.some(q => ln.bbox[0] >= q[0] - .01 && ln.bbox[2] <= q[2] + .01 && ln.bbox[1] >= q[1] - .01 && ln.bbox[3] <= q[3] + .01) : null); if (d) svg += `<path d="${d}" fill="none" stroke="${PARENT_LINE}" stroke-opacity=".7" stroke-width="${r2(clamp(lw * 4 * Math.sqrt(Math.min(1, w / 900)), .4, 3))}" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>`; }
+        if (base.communes && o.parentLines !== false) { const ab = pr.awayBoxes || [], d = linesPath(base, pr, w, h, key, !!pr.allOutre, ab.length ? ln => !ab.some(q => ln.bbox[0] >= q[0] - .01 && ln.bbox[2] <= q[2] + .01 && ln.bbox[1] >= q[1] - .01 && ln.bbox[3] <= q[3] + .01) : null); if (d) svg += `<path d="${d}" fill="none" stroke="${color(cqb('parent').c, PARENT_LINE)}" stroke-opacity=".7" stroke-width="${r2(cqw('parent', clamp(lw * 4 * Math.sqrt(Math.min(1, w / 900)), .4, 3)))}" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>`; }
         svg += '</g>';
         return {svg, zones, pat};
     }
@@ -898,7 +901,8 @@
             const title = zoomTitle(Zm), tf = Math.max(6, Math.min(cap, (S - 8) / Math.max(1, textW(title, 1)))), tag = Zm.k === 'pc' || Zm.k === 'idf' ? 'idf' : 'zoom';
             const ins = `<g data-geo-inset="${tag}" data-geo-zoom="${zi}" data-x="${r1(x0)}" data-y="${r1(y0)}" transform="translate(${r1(x0)} ${r1(y0)})"><rect width="${r1(S)}" height="${r1(H)}" rx="4" fill="${th.panel}"/>`
                 + `<g transform="translate(0 ${r1(cap * 1.7)})">${B.svg}${labs}</g><rect width="${r1(S)}" height="${r1(H)}" rx="4" fill="none" stroke="${th.stroke}" stroke-width="1"/>${T(S / 2, cap * .95, title, {anchor: 'middle', size: tf, weight: 600, fill: th.text})}</g>`;
-            out.push({svg: pick.below ? ins : mark + ins, mark: pick.below ? mark : '', below: !!pick.below, belowH: pick.below ? y0 - h + H + 4 : 0, box: [x0, y0, S, H], geo: {x: x0, y: y0 + cap * 1.7, w: S, h: ih, pr: ipr}});
+            const markG = mark && o.cq ? `<g data-geo-zoommark="${zi}">${mark}</g>` : mark; // 🗂 calques : le cadre et le trait suivent leur zoom (masquer, ordre)
+            out.push({svg: pick.below ? ins : markG + ins, mark: pick.below ? markG : '', below: !!pick.below, belowH: pick.below ? y0 - h + H + 4 : 0, box: [x0, y0, S, H], geo: {x: x0, y: y0 + cap * 1.7, w: S, h: ih, pr: ipr}});
         });
         return out;
     }
@@ -1147,7 +1151,7 @@
         const o = o0, view = viewOf(o), baseId = baseIdOf(o, view), ctxId = ctxIdOf(o, baseId, view);
         const wait = needBases(spec, W, [baseId, ctxId]); if (wait) return wait;
         const base = loaded(baseId), ctx = ctxId ? loaded(ctxId) : null, uid = 'dgm' + (++uidSeq);
-        const legPos = o.legend === 'none' ? 'none' : o.legend === 'right' ? 'right' : 'bottom';
+        const legPos = o.legend === 'none' || o.cq?.L?.legende?.h ? 'none' : o.legend === 'right' ? 'right' : 'bottom';
         const legW = legPos === 'right' ? clamp(W * .24, 110, 220) : 0, w = W - legW - (legW ? fs : 0);
         const pr = fitProj(projOf(o, view), view, w, clamp(num(o.height) || 2400, 120, 3000), !num(o.height));
         const h = pr.h, unit = o.unit ? ' ' + String(o.unit).slice(0, 30) : '', series = String(spec.series?.[0]?.name || '').slice(0, 60);
@@ -1169,6 +1173,8 @@
         (okFrame(o.__frame) ? [] : zoomInsets(spec, base, ctx, pr, w, h, fillOf, boxes, lf, byZone, uid)).forEach(Z => {
             if (Z.below) { belowSvg += Z.svg; svg += Z.mark; below = Math.max(below, Z.belowH); } else { svg += Z.svg; boxes = [...boxes, Z.box]; } insetGeo.push(Z.geo); });
         // étiquettes : les plus grandes zones d'abord, sans se chevaucher (communes : seulement celles qui ont un chiffre, en automatique)
+        // 🗂 étiquettes : chacune dans son groupe (glissée une à une : o.cq.labs[clé] = [dx, dy]), toutes dans le calque « étiquettes »
+        const labOff = o.cq?.labs && typeof o.cq.labs === 'object' ? o.cq.labs : {}; let labSvg = '';
         if (lab !== 'none') {
             const placed = [...boxes.map(([x, y, bw, bh]) => [x, y, x + bw, y + bh])];
             const cand = B.zones.filter(x => (!x.z.outre || pr.allOutre) && (!base.communes || lab !== 'auto' || byZone.get(x.z)?.has)).map(x => { const [lx, ly] = pr.p(x.z.label[0], x.z.label[1]); const bb = [pr.p(x.z.bbox[0], x.z.bbox[1]), pr.p(x.z.bbox[2], x.z.bbox[3])]; return {...x, lx, ly, area: Math.abs((bb[1][0] - bb[0][0]) * (bb[1][1] - bb[0][1]))}; })
@@ -1184,9 +1190,13 @@
                 if (box[0] < 0 || box[2] > w || placed.some(b => !(box[2] < b[0] || box[0] > b[2] || box[3] < b[1] || box[1] > b[3]))) return;
                 placed.push(box);
                 const fc = contrast(x.f.fill), halo = fc === '#ffffff' ? 'rgba(0,0,0,.35)' : 'rgba(255,255,255,.7)';
-                lines.forEach((t, i) => { svg += T(x.lx, x.ly - th / 2 + lf * .58 + i * lf * 1.15, t, {anchor: 'middle', size: i ? lf * .92 : lf, weight: i ? 400 : 600, fill: fc, halo}); });
+                const lk = String(x.z.id || x.z.name || '').slice(0, 60), off = Array.isArray(labOff[lk]) && labOff[lk].length === 2 && labOff[lk].every(isF) ? labOff[lk] : null;
+                labSvg += `<g data-cq-lab="${esc(lk)}"${off ? ` transform="translate(${r1(clamp(off[0], -w, w))} ${r1(clamp(off[1], -h, h))})"` : ''}>`;
+                lines.forEach((t, i) => { labSvg += T(x.lx, x.ly - th / 2 + lf * .58 + i * lf * 1.15, t, {anchor: 'middle', size: i ? lf * .92 : lf, weight: i ? 400 : 600, fill: fc, halo}); });
+                labSvg += '</g>';
             });
         }
+        if (labSvg) svg += `<g data-cq="etiq">${labSvg}</g>`;
         svg += `<text x="${r1(w - 4)}" y="${r1(h - 4)}" font-size="${r2(clamp(fs * .62, 7, 12))}" text-anchor="end" fill="${th.muted}" fill-opacity=".85">${esc(attrOf(base, ctx))}</text>`;
         svg += `<rect data-geo-hit="1" width="${r1(w)}" height="${r1(h)}" fill="none" stroke="#c8cdd3" stroke-width=".6"/></g>`;
         // légende
@@ -1222,7 +1232,7 @@
             }
         }
         let out = svg + belowSvg, H = h + below;
-        if (leg) { if (legPos === 'right') out += `<g transform="translate(${r1(w + fs)} ${r1(Math.max(0, h / 2 - legH / 2))})">${leg}</g>`; else { out += `<g transform="translate(0 ${r1(h + below + fs * .9)})">${leg}</g>`; H = h + below + fs * .9 + legH; } }
+        if (leg) { if (legPos === 'right') out += `<g data-cq="legende" transform="translate(${r1(w + fs)} ${r1(Math.max(0, h / 2 - legH / 2))})">${leg}</g>`; else { out += `<g data-cq="legende" transform="translate(0 ${r1(h + below + fs * .9)})">${leg}</g>`; H = h + below + fs * .9 + legH; } }
         if (missing.length && o.showMissing !== false) { out += T(0, H + fs * .9, i18n('⚠ Pas trouvé sur ce fond : {list}', {list: missing.slice(0, 12).join(', ') + (missing.length > 12 ? '…' : '')}), {size: fs * .78, fill: '#a5552a'}); H += fs * 1.6; }
         if (!rowsOf(spec).length) { out += T(w / 2, h / 2, 'Ajoute des zones et leurs chiffres (onglet Données ou « Depuis l’app »).', {anchor: 'middle', size: fs, fill: '#555', halo: '#ffffffcc'}); }
         return {h: H, svg: out, geo: {uid, pr, w, h, insets: insetGeo}};
@@ -2394,4 +2404,5 @@
         okFrame, jenks, centreOf, DIVERGE, patternsFor, patternize, bundleFlows, polyPath, cutEnd, pending: () => Promise.allSettled([...store.values()].filter(x => x.promise).map(x => x.promise)),
         zoomsOf, zoomStore, islesCfg, islandGroups, ZOOM_PRESETS, zoomTemplates, writeZoomTemplates, ZT_KEY, // 🔍 zooms et îles ; ☆ mes modèles de zoom
         mapOf, levelOf, viewOf, baseIdOf, ctxIdOf, needBases, drawBase, attrOf, autoProj, projOf, PROJS, PROJ_GROUPS, GLOBE, lambert93, lambert93inv, projChoices, fitView, mapOpts, remember, afterDraw, fillZones, communeOfPlace, zoneAt, RAMPS, rampAt, SEA, LAND, FROM_APP};
+    ext.diagramCartes.zoomTitle = zoomTitle; // 🗂 les noms des zooms dans les Calques (heritage-diagram-calques.js)
 })();

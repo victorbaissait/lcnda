@@ -136,19 +136,23 @@
         const fg = color(o.fg, '#1d1d1f'), bgv = o.bg === 'transparent' ? '' : color(o.bg === 'custom' ? o.bgColor : '#ffffff', '#ffffff');
         let y = pad, head = '';
         // ✎ le Studio d'animation (o.__ae) : chaque élément dans son groupe (titre, sous-titre, légende, source), pour le régler à part
-        const tag = (cls, s) => (o.__ae && s ? `<g class="${cls}">${s}</g>` : s);
-        if (o.title) { head += tag('dg-title', T(o.titleAlign === 'left' ? pad : W / 2, y + fs * .9, o.title, {size: fs * 1.6, weight: 700, anchor: o.titleAlign === 'left' ? 'start' : 'middle'})); y += fs * 2.2; }
-        if (o.subtitle) { head += tag('dg-subtitle', T(o.titleAlign === 'left' ? pad : W / 2, y + fs * .6, o.subtitle, {size: fs * 1.05, anchor: o.titleAlign === 'left' ? 'start' : 'middle', fill: fg, style: 'italic'})); y += fs * 1.8; }
+        // 🗂 Calques d'une carte (o.cq, heritage-diagram-calques.js) : titre, légende, source dans leur groupe (masquer, ordre, police, glisser)
+        const cq = o.cq && typeof o.cq === 'object' && !Array.isArray(o.cq) ? o.cq : null, cqHide = k => !!(cq?.L?.[k]?.h);
+        const tagOn = !!(o.__ae || cq || kind.group === 'Cartes');
+        const tag = (cls, s) => (tagOn && s ? `<g class="${cls}">${s}</g>` : s);
+        if (o.title && !cqHide('titre')) { head += tag('dg-title', T(o.titleAlign === 'left' ? pad : W / 2, y + fs * .9, o.title, {size: fs * 1.6, weight: 700, anchor: o.titleAlign === 'left' ? 'start' : 'middle'})); y += fs * 2.2; }
+        if (o.subtitle && !cqHide('titre')) { head += tag('dg-subtitle', T(o.titleAlign === 'left' ? pad : W / 2, y + fs * .6, o.subtitle, {size: fs * 1.05, anchor: o.titleAlign === 'left' ? 'start' : 'middle', fill: fg, style: 'italic'})); y += fs * 1.8; }
         if (o.title || o.subtitle) y += fs * .4;
-        const legPos = kind.noLegend || txc(o, 'leg').hide ? 'none' : (o.legend || kind.legend || 'bottom');
+        const legPos = kind.noLegend || txc(o, 'leg').hide || cqHide('legende') ? 'none' : (o.legend || kind.legend || 'bottom');
         const legSt = {size: txSize(o, 'leg', fs), sw: txc(o, 'leg').sw, ...txStyle(o, 'leg', '')}; if (!legSt.fill) delete legSt.fill;
         const fpos = TX_POS.includes(o.tx?.pos) ? o.tx.pos : 'below';
-        let body = kind.render(spec, W - pad * 2, fs), foot = footOf(o, body);
+        const footOf2 = (oo, b) => { const f = footOf(oo, b); return cqHide('source') ? f.filter(x => x.k !== 'src') : f; };
+        let body = kind.render(spec, W - pad * 2, fs), foot = footOf2(o, body);
         let legW = 0, colW = 0;
         if (legPos === 'right' && body.legend?.length) legW = Math.min(W * .4, Math.max(...body.legend.map(it => legSt.size * 1.3 * clamp(num(legSt.sw) || 1, .3, 4) + 8 + textW(it.label, legSt.size))) + 10);
         if ((fpos === 'left' || fpos === 'right') && foot.some(x => !txc(o, x.k === 'warn' ? 'note' : x.k).hide)) colW = Math.round(clamp(W * .3, Math.min(W * .45, fs * 12), W * .45));
         const bodyW = W - pad * 2 - (legW ? legW + pad : 0) - (colW ? colW + pad : 0), bodyX = pad + (fpos === 'left' && colW ? colW + pad : 0);
-        if (legW || colW) { body = kind.render(spec, bodyW, fs); foot = footOf(o, body); }
+        if (legW || colW) { body = kind.render(spec, bodyW, fs); foot = footOf2(o, body); }
         let out = '';
         if (fpos === 'above' && foot.length) { const F = footSvg(foot, o, pad, y, W - pad * 2, fs, fg); if (F.h) { out += F.svg; y += F.h + fs * .8; } }
         const top = y;
@@ -162,6 +166,8 @@
         if (colW && foot.length) { const F = footSvg(foot, o, fpos === 'left' ? pad : W - pad - colW, top, colW, fs, fg); out += F.svg; bottom = Math.max(bottom, top + F.h); }
         const H = Math.ceil(bottom + pad);
         // ⚙️ Personnaliser (heritage-diagram-perso.js) : les axes du dessin (lignes de repère, annotations à une date), puis ce qu'on pose dessus
+        // 🗂 la carte dessinée (sa projection, sa place dans l'image) : lue par les calques (échelle, nord, masques) juste après, dans finish
+        try { if (ext.diagramRender) ext.diagramRender.__last = {geo: body.geo || null, x: bodyX, y: top, W: Math.ceil(W), H: Math.ceil(bottom + pad), fs}; } catch (_) {}
         const shift = a => a && {...a, x0: a.x0 + bodyX, y0: a.y0 + top, ...(Array.isArray(a.points) ? {points: a.points.map(([t, x]) => [t, x + bodyX])} : {})};
         const R0 = ext.diagramRender, ctx = {W: Math.ceil(W), H, fs, pad, top, axis: shift(body.axis), time: shift(body.time)};
         let deco = ''; if (typeof R0?.overlay === 'function') { try { deco = R0.overlay(spec, ctx) || ''; } catch (e) { console.error(e); } }
