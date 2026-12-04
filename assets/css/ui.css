@@ -723,3 +723,13 @@ tbody.ui-person-tb > tr.ui-person-tb-head .ui-person-card-head { padding-bottom:
 :root[data-theme="dark"] .lcf-row { border-bottom-color: var(--ui-line); }
 :root[data-theme="dark"] .lcf-row:hover { background: #1d2f4d; }
 :root[data-theme="dark"] .lcf-star.on { color: #ffcc4d; }
+.lcf-dlg .lcf-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; column-gap: 8px; }
+.lcf-dlg .lcf-row > .lcf-name { min-width: 0; }
+.lcf-dlg .lcf-list { max-height: min(44vh, 420px); }
+@media (max-width: 560px) {
+    .lcf-dlg .lcf-row > .lcf-name i { display: none; }
+    .lcf-dlg .lcf-row > small.lcf-miss { font-size: 0; width: 14px; }
+    .lcf-dlg .lcf-row > small.lcf-miss::before { content: "∅"; font-size: 13px; }
+    .lcf-dlg .lcf-row > small { max-width: 34vw; }
+    .lcf-dlg .ui-fontpick-body { padding: 10px; }
+}
