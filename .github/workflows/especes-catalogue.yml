@@ -10,7 +10,7 @@
 # de l'atelier (contents: write) pour la version et la branche. Rien de personnel n'est envoyé : ce sont des questions sur Wikidata.
 #
 # Lancer : onglet « Actions » → « Espèces du monde : catalogue » → « Run workflow » ;
-#   « articles » : le nombre d'articles minimum (dans les Wikipédias) d'une espèce sauvage pour être cherchée (9 par défaut) ;
+#   « articles » : le nombre d'articles minimum (dans les Wikipédias) d'une espèce sauvage pour être cherchée (6 par défaut ; le cœur livré reste plafonné par groupe, le pack prend tout) ;
 #   « pack » : oui pour aussi fabriquer et déposer le pack complet.
 
 name: "Espèces du monde : catalogue"
@@ -21,7 +21,7 @@ on:
       articles:
         description: 'nombre d’articles minimum d’une espèce sauvage (Wikipédias), 3 à 30'
         required: false
-        default: '9'
+        default: '6'
       pack:
         description: 'fabriquer et déposer aussi le pack complet tv-especes_monde (oui / non)'
         required: false
@@ -72,11 +72,11 @@ jobs:
       - name: "Wikidata (service de requêtes, CC0) → le cœur et le pack complet"
         timeout-minutes: 240
         env:
-          ARTICLES: ${{ github.event.inputs.articles || '9' }}
+          ARTICLES: ${{ github.event.inputs.articles || '6' }}
           PACK: ${{ github.event.inputs.pack || 'oui' }}
         run: |
-          case "$ARTICLES" in ''|*[!0-9]*) ARTICLES=9;; esac
-          [ "$ARTICLES" -ge 3 ] && [ "$ARTICLES" -le 30 ] || ARTICLES=9
+          case "$ARTICLES" in ''|*[!0-9]*) ARTICLES=6;; esac
+          [ "$ARTICLES" -ge 3 ] && [ "$ARTICLES" -le 30 ] || ARTICLES=6
           mkdir -p gp-pack
           if [ "$PACK" = oui ]; then FULL="--full gp-pack/tv-especes_monde.json.gz"; else FULL=""; fi
           python3 -u -I scripts/especes/catalogue-monde.py --min-sl "$ARTICLES" --core assets/data/especes-monde.json.gz $FULL

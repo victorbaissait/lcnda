@@ -39723,7 +39723,6 @@
  "Installer ou vérifier la lecture approfondie…": "Installa o verifica la lettura approfondita…",
  "Installer tous les décès depuis 1970 ?": "Installare tutti i decessi dal 1970?",
  "Installer tout ({n} packs, {s})": "Installa tutto ({n} pacchetti, {s})",
- "Installer toutes les espèces": "Installa tutte le specie",
  "Installer Unsloth : macOS ou Linux « curl -fsSL https://unsloth.ai/install.sh | sh » ; Windows (PowerShell) « irm https://unsloth.ai/install.ps1 | iex » ; Homebrew « brew install --cask unsloth ». Puis « unsloth studio -p 8888 » (adresse : http://127.0.0.1:8888).": "Installare Unsloth: macOS o Linux «curl -fsSL https://unsloth.ai/install.sh | sh»; Windows (PowerShell) «irm https://unsloth.ai/install.ps1 | iex»; Homebrew «brew install --cask unsloth». Poi «unsloth studio -p 8888» (indirizzo: http://127.0.0.1:8888).",
  "Installer…": "Installa…",
  "Installés : {n} packs, {s} sur le disque.": "Installati: {n} pacchetti, {s} sul disco.",

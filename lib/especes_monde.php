@@ -164,8 +164,8 @@ function esp_monde_search(string $kind, string $text, string $g = '', string $pa
     $where = ['kind = ?']; $args = [$kind];
     if ($g !== '' && preg_match('/^[a-z]{2,20}$/', $g)) { $where[] = 'g = ?'; $args[] = $g; }
     if ($pays !== '' && preg_match('/^[A-Z]{2}$/', $pays)) { $where[] = "(',' || pays || ',') LIKE ?"; $args[] = '%,' . $pays . ',%'; }
-    // chaque mot tapé doit se trouver (dans l'ordre qu'on veut) ; le nom français qui commence par ce qu'on a tapé d'abord
-    foreach (array_slice(array_filter(explode('-', $f)), 0, 6) as $wd) { $where[] = 'hay LIKE ?'; $args[] = '%' . $wd . '%'; }
+    // ce qu'on a tapé, tel quel (sans accents, sans majuscules), dans un des noms ; le nom français qui commence par là d'abord
+    if ($f !== '') { $where[] = 'hay LIKE ?'; $args[] = '%' . $f . '%'; }
     $order = $f !== '' ? 'CASE WHEN ffr = ? THEN 0 WHEN ffr LIKE ? THEN 1 WHEN hay LIKE ? THEN 2 ELSE 3 END, sl DESC, fr' : 'sl DESC, fr';
     $oargs = $f !== '' ? [$f, $f . '%', '% ' . $f . '%'] : [];
     $limit = max(1, min(400, $limit));

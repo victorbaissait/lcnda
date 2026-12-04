@@ -44,14 +44,14 @@ la demande par `esp_plants_ensure` : pas de migration numérotée. Aucun nouveau
 ## 🌍 Le catalogue des espèces du monde
 
 En plus du petit catalogue écrit à la main (inchangé : mêmes numéros, mêmes catégories), l'app livre un **catalogue du monde**
-(`assets/data/especes-monde.json.gz`, ≈ __TAILLE__) : __TOTAL__ entrées — faune sauvage de tous les continents (mammifères, oiseaux,
+(`assets/data/especes-monde.json.gz`, 2,3 Mo) : 62 820 entrées (fabriqué le 4 décembre 2026 : 3 338 mammifères, 9 800 oiseaux, 7 658 reptiles, 6 232 amphibiens, 4 149 poissons, 4 577 insectes, 2 674 araignées et acariens, 848 mollusques, 291 crustacés, 683 autres invertébrés, 3 424 races domestiques de 136 pays ; 1 724 arbres, 789 plantes cultivées, 11 518 plantes à fleurs, 221 fougères, 83 mousses, 4 811 variétés et cépages) — faune sauvage de tous les continents (mammifères, oiseaux,
 reptiles, amphibiens, poissons, insectes, araignées, crustacés, mollusques, autres invertébrés), **races domestiques de tous les pays**
 (chiens, chats, chevaux, ânes, bovins, moutons, chèvres, porcs, poules, canards, oies, dindons, pigeons, lapins… avec l'espèce et le
 **pays d'origine**), plantes (arbres et conifères, plantes cultivées et utiles, plantes à fleurs, fougères, mousses), variétés et cépages.
 Pour chacune : numéro Wikidata, nom français, noms en anglais, espagnol, allemand, italien, portugais, polonais et néerlandais, nom
 scientifique, groupe, titre de l'article de Wikipédia en français. Ne sont gardées que les entrées qui ont un article dans Wikipédia
 en français ou au moins un nom français (autre que le nom scientifique) ; les espèces sauvages : les plus connues de chaque groupe
-(nombre d'articles dans les Wikipédias). Source : **[Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing), CC0 1.0** (service de
+(9 articles ou plus dans les Wikipédias pour le fichier livré). Source : **[Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing), CC0 1.0** (service de
 requêtes officiel `query.wikidata.org`, User-Agent descriptif, une requête à la fois, pauses) — rappelé dans la fenêtre avec un lien ↗.
 
 - **Lu sans Internet, jamais au démarrage** : à la première recherche, `lib/especes_monde.php` déplie le fichier (une espèce par ligne)
@@ -60,8 +60,8 @@ requêtes officiel `query.wikidata.org`, User-Agent descriptif, une requête à 
   autres noms) ; « Chercher » (Entrée) demande en plus Wikidata en ligne, comme avant. Deux listes : **groupe** et **pays d'origine**
   (races et variétés). Chaque ligne dit son groupe, l'espèce d'une race et son pays (drapeau). La fiche courte (hors ligne) a un lien
   direct vers l'article de Wikipédia.
-- **Le pack complet** `tv-especes_monde` (📦 grands packs, version `telech-v-donnees`, ≈ __PACK__) : toutes les espèces trouvées
-  (__FULL__ entrées) ; installé, il remplace le cœur livré. « Installer toutes les espèces » dans la fenêtre.
+- **Le pack complet** `tv-especes_monde` (📦 grands packs, version `telech-v-donnees`, ≈ 3,5 Mo, estimé : pas encore fabriqué) : toutes les espèces trouvées
+  (espèces sauvages de 6 articles ou plus au lieu de 9 : davantage d’insectes, de poissons, de plantes) ; installé (Réglages → 🗂 Données), il remplace le cœur livré.
 - **Refaire** : `python3 -I scripts/especes/catalogue-monde.py --core assets/data/especes-monde.json.gz --full <pack>` ou, sur GitHub,
   Actions → « **Espèces du monde : catalogue** » (`.github/workflows/especes-catalogue.yml`) : le cœur est enregistré dans la branche
   lancée (avec `assets/data/manifest.json`), le pack complet déposé dans `telech-v-donnees`. Essai : `tests/test-especes-monde.js`.

@@ -210,7 +210,11 @@ function esp_search(array $q): array
     $text = mb_substr($text, 0, 80);
     // d'abord le catalogue livré (sans Internet), puis les espèces déjà gardées, puis Wikidata
     $local = esp_catalog(['kind' => $kind, 'q' => $text])['rows'];
-    foreach (esp_local_search($text, $kind) as $x) { if (!in_array($x['qid'], array_column($local, 'qid'), true)) { $local[] = $x; } }
+    foreach (esp_local_search($text, $kind) as $x) {
+        $i = array_search($x['qid'], array_column($local, 'qid'), true);
+        if ($i === false) { $local[] = $x; }
+        else { $local[$i]['cached'] = true; if (($local[$i]['img'] ?? '') === '' && ($x['img'] ?? '') !== '') { $local[$i]['img'] = $x['img']; } } // (une espèce du catalogue déjà gardée)
+    }
     $r = esp_cached('search', ($kind === 'plante' ? 'plante:' : '') . esp_fold($text), static function () use ($text, $kind) {
         $s = esp_wd(esp_step('wd-search', $text), ['action' => 'wbsearchentities', 'search' => $text, 'language' => 'fr', 'uselang' => 'fr', 'type' => 'item', 'limit' => 20]);
         $ids = array_values(array_filter(array_map(static fn($x) => esp_qid($x['id'] ?? ''), $s['search'] ?? [])));

@@ -40,8 +40,9 @@
         'tv-vehicles': 38e6, 'tv-vehicles_cars': 47e6, 'tv-vehicles_other': 44e6,
         // 🐾🌱 estimé (pas encore fabriqué, décembre 2026) : ≈ 180 / 200 espèces × (photo WebP 320 px ≈ 15 Ko + carte ≈ 12 Ko pour une sur trois) + observations
         'tv-especes_animaux': 4.5e6, 'tv-especes_plantes': 4.5e6,
-        // 🌍 le catalogue complet des espèces du monde (scripts/especes/catalogue-monde.py --full ; estimé, décembre 2026)
-        'tv-especes_monde': 12e6};
+        // 🌍 le catalogue complet des espèces du monde (scripts/especes/catalogue-monde.py --full, espèces de 6 articles ou plus ; estimé
+        //    d'après la fabrication de décembre 2026 : 62 820 espèces de 9 articles ou plus = 2,4 Mo)
+        'tv-especes_monde': 3.5e6};
     const OTHER = {'tl-cimetieres': '✝️ Cimetières du monde (Wikidata)', 'tl-mines': '⛏ Mines du monde (USGS MRDS)',
         // 🖼 lot V : une galerie d'images par famille (Wikidata CC0 + Wikimedia Commons, licence de chaque image dans le pack)
         'tv-flags': '🚩 Galerie : drapeaux', 'tv-decorations': '🎖 Galerie : décorations', 'tv-processes': '🖼 Galerie : procédés photo', 'tv-vehicles': '🚲 Galerie : véhicules',

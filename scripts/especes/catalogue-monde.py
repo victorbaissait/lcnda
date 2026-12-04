@@ -5,8 +5,8 @@
 # Lu SANS Internet par lib/especes_monde.php (le sélecteur « 🐾 L'espèce » et celui des plantes).
 #
 #   python3 -I scripts/especes/catalogue-monde.py [--core FICHIER] [--full FICHIER] [--min-sl N]
-#     --core : le cœur livré avec l'app (assets/data/especes-monde.json.gz) : les plus connues de chaque groupe (nombre d'articles
-#              dans les Wikipédias), plafonnées par groupe (CORE_CAP), toutes les races et variétés ayant un nom français ;
+#     --core : le cœur livré avec l'app (assets/data/especes-monde.json.gz, ≈ 2,5 Mo) : les plus connues de chaque groupe (nombre
+#              d'articles dans les Wikipédias), plafonnées par groupe (dernier nombre de GROUPS), toutes les races ayant un nom français ;
 #     --full : le pack facultatif « toutes les espèces » (tv-especes_monde.json.gz : 📦 grands packs, version telech-v-donnees) ;
 #     --min-sl : ne pas chercher les espèces de moins de N articles dans les Wikipédias (défaut 9 ; 15 pour un essai rapide du seul cœur).
 #
@@ -32,25 +32,25 @@ SOURCE_URL = 'https://www.wikidata.org/wiki/Wikidata:Licensing'
 # groupe → (sorte, icône, nom, racines (taxons), découper d'emblée (trop gros pour une seule requête), plafond du cœur)
 GROUPS = {
     'animal': [
-        ['mammiferes', '🦊', 'Mammifères', ['Q7377'], False, 3000],
-        ['oiseaux', '🐦', 'Oiseaux', ['Q5113'], False, 5000],
-        ['reptiles', '🦎', 'Reptiles', ['Q10811'], False, 1800],
-        ['amphibiens', '🐸', 'Amphibiens', ['Q10908'], False, 1400],
-        ['poissons', '🐟', 'Poissons', ['Q127282', 'Q25371', 'Q168422', 'Q59166', 'Q261485', 'Q15100334'], False, 3500],
-        ['insectes', '🐝', 'Insectes', ['Q1390'], True, 3500],
-        ['araignees', '🕷', 'Araignées, scorpions, acariens', ['Q1358'], False, 700],
-        ['crustaces', '🦀', 'Crustacés', ['Q25364'], False, 700],
-        ['mollusques', '🐌', 'Mollusques', ['Q25326'], False, 1300],
-        ['invertebres', '🪱', 'Vers, oursins, méduses, éponges…', ['Q25522', 'Q25823', 'Q44631', 'Q25441', 'Q18960'], False, 700],
+        ['mammiferes', '🦊', 'Mammifères', ['Q7377'], False, 4000],
+        ['oiseaux', '🐦', 'Oiseaux', ['Q5113'], False, 10500],
+        ['reptiles', '🦎', 'Reptiles', ['Q10811'], False, 8500],
+        ['amphibiens', '🐸', 'Amphibiens', ['Q10908'], False, 7000],
+        ['poissons', '🐟', 'Poissons', ['Q127282', 'Q25371', 'Q168422', 'Q59166', 'Q261485', 'Q15100334'], False, 5000],
+        ['insectes', '🐝', 'Insectes', ['Q1390'], True, 5500],
+        ['araignees', '🕷', 'Araignées, scorpions, acariens', ['Q1358'], False, 3000],
+        ['crustaces', '🦀', 'Crustacés', ['Q25364'], False, 800],
+        ['mollusques', '🐌', 'Mollusques', ['Q25326'], False, 1500],
+        ['invertebres', '🪱', 'Vers, oursins, méduses, éponges…', ['Q25522', 'Q25823', 'Q44631', 'Q25441', 'Q18960'], False, 900],
         ['races', '🐕', 'Races domestiques', [], False, 0],
     ],
     'plante': [
         ['arbres', '🌳', 'Arbres et conifères', ['Q133712'], False, 2500],
-        ['cultivees', '🥕', 'Plantes cultivées et utiles', [], False, 2500],
-        ['fleurs', '🌸', 'Plantes à fleurs et herbes', ['Q25314'], True, 9000],
+        ['cultivees', '🥕', 'Plantes cultivées et utiles', [], False, 1500],
+        ['fleurs', '🌸', 'Plantes à fleurs et herbes', ['Q25314'], True, 13000],
         ['fougeres', '🌿', 'Fougères', ['Q373615'], False, 500],
         ['mousses', '🍀', 'Mousses', ['Q25347'], False, 250],
-        ['varietes', '🍎', 'Variétés et cépages', [], False, 3000],
+        ['varietes', '🍎', 'Variétés et cépages', [], False, 5500],
     ],
 }
 # races : la classe Wikidata (« race de chien »…) → l'espèce (nom français court, mot de recherche)
