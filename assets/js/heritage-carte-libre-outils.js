@@ -409,7 +409,7 @@
         const seen = new Map(); (fc?.features || []).slice(0, 500).forEach(f => Object.entries(f.properties || {}).forEach(([k, v]) => { if (k.startsWith('_') && !['_year', '_date', '_zname'].includes(k)) return; const s = seen.get(k) || {n: 0, num: 0, date: 0}; s.n++; if (typeof v === 'number') s.num++; if (/^-?\d{3,4}(-\d{2}(-\d{2})?)?$/.test(String(v))) s.date++; seen.set(k, s); }));
         return [...seen.entries()].map(([k, s]) => ({key: k, label: k === '_year' ? T('Année') : k === '_date' ? T('Date') : k === '_zname' ? T('Commune') : k, type: k === '_date' || (s.date / s.n > .8 && /date|annee|year|jour/i.test(k)) ? 'date' : k === '_year' || /^(annee|year|an)$/i.test(k) ? 'year' : s.num / s.n >= .8 ? 'number' : 'text'}));
     }
-    const geomKind = fc => { const t = new Set((fc?.features || []).slice(0, 2000).map(f => f.geometry?.type || '')); return [...t].every(x => /Point/.test(x)) ? 'points' : [...t].every(x => /Line/.test(x)) ? 'lines' : 'polygons'; };
+    const geomKind = fc => { const t = new Set((fc?.features || []).slice(0, 2000).map(f => f.geometry?.type || '')); return [...t].some(x => /Polygon/.test(x)) ? 'polygons' : [...t].some(x => /Line/.test(x)) ? 'lines' : 'points'; };
     /** les résultats lus → des calques (un par fichier, ou un seul si « réunir ») */
     function buildLayers(results, {merge = false, startColor = 0} = {}) {
         const ok = results.filter(r => r.fc && r.fc.features.length);
@@ -524,7 +524,7 @@
         if (st.valueBy) {
             const fd = fieldOf(L, st.valueBy), raw = feats.map(f => (st.valueBy === '_year' ? yearOfProps(f.properties) : f.properties?.[st.valueBy]));
             const numeric = fd.type !== 'text' || raw.filter(v => v != null && v !== '').every(v => Number.isFinite(+v));
-            const title = st.legendTitle || (L.name ? `${L.name} — ${fd.label}` : fd.label);
+            const title = st.legendTitle || (L.name && fold(L.name) !== fold(fd.label) ? `${L.name} — ${fd.label}` : fd.label);
             if (numeric) {
                 const vals = raw.map(v => (v == null || v === '' ? NaN : st.valueBy === '_date' ? NaN : +v)), br = String(st.breaks || '').trim() ? String(st.breaks).split(/[;,\s]+/).map(Number).filter(Number.isFinite).sort((a, b) => a - b) : classesOf(vals, clamp(num(st.classes, 5), 2, 9), st.classMethod);
                 const stops = RAMPS[st.ramp] || [th.land || '#fffaf1', st.fill || th.acc || '#d7301f'], colors = br.map((_, i) => rampAt(stops, br.length > 1 ? .12 + .88 * i / (br.length - 1) : 1));
@@ -574,7 +574,7 @@
     /** ce qui se pose par-dessus : l'année lue (dans le calendrier de la carte) et la note du passage au grégorien */
     function overlay(spec, c) {
         const at = timeAt(spec, c.tool); if (at == null) return '';
-        const o = calOf(null, spec), th = c.th || {}, lab = yearLabel(at, {...o, double: o.double || o.cal !== 'gregorian'}), size = Math.max(18, Math.min(42, c.W / 22));
+        const o = calOf(null, spec), th = c.th || {}, lab = yearLabel(at, {...o, double: o.double || o.cal !== 'gregorian'}), size = Math.max(16, Math.min(30, c.W / 30));
         const x = 24, y = c.H - 72, font = c.fontStack ? c.fontStack(th.font) : 'Georgia,serif';
         let out = `<g data-clo-year="${Math.round(at)}"><text x="${x}" y="${y}" font-family="${esc(font)}" font-size="${size}" font-weight="800" fill="${esc(th.ink || '#222')}" fill-opacity=".55" stroke="${esc(th.bg || '#fff')}" stroke-width="${(size * .18).toFixed(1)}" paint-order="stroke">${esc(lab)}</text></g>`;
         const note = switchNote(spec); if (note) out += `<text x="${x}" y="${y + 16}" font-family="system-ui,sans-serif" font-size="9" fill="${esc(th.ink || '#222')}" opacity=".7" data-clo-note="1">${esc(note.text)} (${esc(T('source : Wikipédia'))})</text>`;
@@ -651,7 +651,7 @@
             <footer class="clo-foot"><span class="clo-msg" data-clo-msg aria-live="polite"></span><span class="cl-sp"></span><button type="button" class="cl-tb" data-clo-x>${esc(T('Fermer'))}</button>${onOk ? `<button type="submit" class="cl-tb cl-pri" data-clo-ok>${esc(ok)}</button>` : ''}</footer></form>`;
         const prev = document.activeElement; document.body.appendChild(el); try { el.showModal(); } catch (_) { el.setAttribute('open', ''); }
         const close = () => { try { el.close(); } catch (_) {} el.remove(); // le clavier revient à l'outil (⌘Z / Ctrl+Z pour ↶ Annuler)
-            const back = prev?.isConnected ? prev : document.querySelector('dialog.cl-tool[open] [data-cl-cmd="tools"], dialog.cl-tool[open] [data-cl-cmd="close"]'); try { back?.focus({preventScroll: true}); } catch (_) {} };
+            const back = prev?.isConnected && prev.closest?.('dialog.cl-tool[open]') ? prev : document.querySelector('dialog.cl-tool[open] [data-cl-cmd="tools"], dialog.cl-tool[open] [data-cl-cmd="close"]'); try { back?.focus({preventScroll: true}); } catch (_) {} };
         el.addEventListener('cancel', e => { e.preventDefault(); close(); });
         el.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } });
         el.querySelectorAll('[data-clo-x]').forEach(b => b.addEventListener('click', close));
@@ -909,7 +909,7 @@
         if (!t) { if (bar) bar.remove(); clearInterval(playT); playT = 0; liveAt = null; return; }
         const o = calOf(null, spec), at = liveAt ?? num(t.at, t.from), lab = yearLabel(at, {...o, double: o.double || o.cal !== 'gregorian'}), note = switchNote(spec);
         if (bar && bar.dataset.sig === `${t.from}|${t.to}|${t.step}|${t.mode}|${t.window}|${o.cal}|${o.double}`) { const r = bar.querySelector('[data-clo-range]'); if (document.activeElement !== r) r.value = at; bar.querySelector('[data-clo-ylab]').textContent = lab; return; }
-        if (!bar) { bar = document.createElement('div'); bar.className = 'clo-time'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', T('Animation dans le temps')); (stick || tool.el.querySelector('.cl-canvas')).appendChild(bar); }
+        if (!bar) { bar = document.createElement('div'); bar.className = 'clo-time'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', T('Animation dans le temps')); const map = tool.el.querySelector('[data-cl-map]'); if (map) map.insertAdjacentElement('afterend', bar); else (stick || tool.el.querySelector('.cl-canvas')).appendChild(bar); }
         bar.dataset.sig = `${t.from}|${t.to}|${t.step}|${t.mode}|${t.window}|${o.cal}|${o.double}`;
         bar.innerHTML = `<button type="button" class="cl-tb" data-cl-cmd="clo-play" aria-label="${esc(T('Lire / arrêter'))}">${playT ? '⏸' : '▶'}</button>
             <input type="range" min="${t.from}" max="${t.to}" step="${Math.max(1, num(t.step, 1))}" value="${at}" data-clo-range aria-label="${esc(T('Année'))}">

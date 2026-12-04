@@ -311,7 +311,7 @@
 
     /* ═════ Le bouton « Aa… » à côté d'un menu de polices ═════ */
     function enhance(sel) {
-        if (!sel || sel.tagName !== 'SELECT' || sel.dataset.lcfDone || sel.multiple) return;
+        if (!sel || sel.tagName !== 'SELECT' || sel.dataset.lcfDone || sel.multiple || sel.hidden) return; // un menu caché (Apparence : son propre bouton « Aa ») : rien
         const o0 = sel.querySelector('option[data-lcf]'), fmt = sel.dataset.lcfFormat || o0?.dataset.lcf || 'key';
         sel.dataset.lcfDone = '1';
         const b = root.document.createElement('button');

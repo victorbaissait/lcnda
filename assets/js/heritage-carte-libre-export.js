@@ -223,7 +223,13 @@ ${body}
         const clean = inner => String(inner || '').replace(/<(rect|path|circle|ellipse|polygon)\b[^>]*\/>/g, el => {
             const f = el.match(/\sfill="([^"]*)"/), pu = f && f[1].match(/^url\(#([^)]+)\)/);
             if (/\sfilter="/.test(el) && !f) return ''; if (pu && pats.has(pu[1])) return ''; return el; });
-        const part = (inner, nm) => { let objs = []; try { objs = VI.importSvgText(wrapOne(clean(inner))); } catch (_) { objs = []; } return objs.length ? {id: uidv(), type: 'group', name: nm, children: objs} : null; };
+        // le halo des noms (contour couleur du papier, paint-order="stroke") : le vectoriel le connaît (o.halo) mais l'import le perd ; on le remet,
+        // sinon un nom de commune passe en clair sous le titre ou la légende
+        const halos = txt => { try { const dd = new DOMParser().parseFromString(txt, 'image/svg+xml'); return [...dd.querySelectorAll('text')].filter(e => (e.textContent || '').trim()).map(e => { const po = e.getAttribute('paint-order') || '', st = e.getAttribute('stroke'); return /stroke/.test(po) && st && st !== 'none' ? st : ''; }); } catch (_) { return []; } };
+        const texts = arr => arr.flatMap(o => (o.children ? texts(o.children) : o.type === 'text' ? [o] : []));
+        const part = (inner, nm) => { let objs = []; const svgT = wrapOne(clean(inner)); try { objs = VI.importSvgText(svgT); } catch (_) { objs = []; }
+            const hs = halos(svgT), ts = texts(objs); if (hs.length === ts.length) ts.forEach((o, k) => { if (hs[k]) o.halo = hs[k]; });
+            return objs.length ? {id: uidv(), type: 'group', name: nm, children: objs} : null; };
         const fond = groupOf(svg, '', '<g data-cl-fond') || `<rect width="${W}" height="${H}" fill="${esc(P.spec.theme.bg)}"/>`;
         const kids = [base === 'plan' ? null : part(fond, T('Fond')), ...P.spec.layers.map(L => { const g = groupOf(svg, L.id); return g ? part(g, layerName(L)) : null; }), part(groupOf(svg, '', '<g data-cl-deco="1"'), T('Titre, légende, échelle, nord')), part((svg.match(/<text[^>]*data-cl-attrib[\s\S]*?<\/text>/) || [''])[0], T('Sources'))].filter(Boolean);
         const pr = C.project(P.spec.view.bbox, W, H, P.spec.view.projection), v = pr.view;

@@ -287,14 +287,20 @@ const browserPart = async () => {
                 await new Promise((ok, ko) => { img.onload = ok; img.onerror = ko; img.src = url; });
                 const c = document.createElement('canvas'); c.width = d.w; c.height = d.h; const x = c.getContext('2d'); x.drawImage(img, 0, 0, d.w, d.h);
                 const px = []; for (let i = 1; i < 10; i++) for (let j = 1; j < 6; j++) px.push([...x.getImageData(Math.round(W * i / 10), Math.round(H * j / 6), 1, 1).data].slice(0, 3));
-                return {big, clip: g.clip ? VI.rbox(g.clip) : null, W, H, bg: d.bg, bm: !!d.map?.bm, auto: d.map?.auto, px}; });
+                return {haloN: leaves.filter(o => o.type === 'text' && o.halo).length, big, clip: g.clip ? VI.rbox(g.clip) : null, W, H, bg: d.bg, bm: !!d.map?.bm, auto: d.map?.auto, px}; });
             assert.equal(f.big.length, 1, `un seul fond plein cadre : ${JSON.stringify(f.big)}`); assert.equal(String(f.big[0].fill).toLowerCase(), String(bgc).toLowerCase(), 'la couleur du fond de la carte'); assert.equal(f.big[0].op, 1, 'fond opaque');
-            assert.ok(f.clip && Math.abs(f.clip.w - f.W) < 1 && Math.abs(f.clip.h - f.H) < 1, 'découpée au cadre');
+            assert.ok(f.haloN > 0, 'le halo des noms est gardé (pas de nom en clair sous le titre)'); assert.ok(f.clip && Math.abs(f.clip.w - f.W) < 1 && Math.abs(f.clip.h - f.H) < 1, 'découpée au cadre');
             assert.equal(String(f.bg).toLowerCase(), String(bgc).toLowerCase()); assert.equal(f.bm, false, 'pas de fond de carte du mode Plan'); assert.equal(f.auto, false, 'pas de noms ajoutés tout seuls');
             const cream = f.px.filter(([r, gg, b]) => r >= 225 && gg >= 215 && b >= 190 && r - b >= 6).length; assert.ok(cream >= f.px.length * .7, `rendu crème, pas gris : ${cream}/${f.px.length} ${JSON.stringify(f.px.slice(0, 6))}`);
             // la barre du vectoriel : rien ne recouvre le menu « Affichage »
             const cover = await p.evaluate(() => { const sm = [...document.querySelectorAll('.vx-menus summary')].find(x => /Affichage/.test(x.textContent)); if (!sm) return 'absent'; const r = sm.getBoundingClientRect(), out = [];
-                for (const fx of [.2, .5, .8]) { const e = document.elementFromPoint(r.x + r.width * fx, r.y + r.height / 2); if (e && !sm.contains(e)) out.push(`${e.tagName}.${e.className}`); } return out.join(' ; '); });
+                for (const fx of [.2, .5, .8]) { const e = document.elementFromPoint(r.x + r.width * fx, r.y + r.height / 2); if (e && !sm.contains(e)) out.push(`${e.tagName}.${e.className}`); }
+                // aussi ce qui est dessiné par-dessus sans prendre la souris (pointer-events: none)
+                const vis = e => { const cs = getComputedStyle(e); return cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity > 0; };
+                document.querySelectorAll('.vx-top *').forEach(e => { if (sm.contains(e) || e.contains(sm) || !vis(e)) return; const b = e.getBoundingClientRect(); if (b.width < 2 || b.height < 2) return;
+                    const ix = Math.min(b.right, r.right) - Math.max(b.x, r.x), iy = Math.min(b.bottom, r.bottom) - Math.max(b.y, r.y); if (ix > 4 && iy > 4) out.push(`${e.tagName}.${e.className}[${e.getAttribute('data-vx-cmd') || e.getAttribute('title') || ''}]@${Math.round(b.x)},${Math.round(b.width)}`); });
+                if (out.length) { const nv = sm.closest('nav'), nb = nv.getBoundingClientRect(), cs = getComputedStyle(nv); out.push(`(nav ${Math.round(nb.x)}+${Math.round(nb.width)} scroll ${nv.scrollWidth} flex ${cs.flex} ov ${cs.overflow} minw ${cs.minWidth} maxw ${cs.maxWidth} w ${cs.width}; summary ${Math.round(r.x)}+${Math.round(r.width)})`); }
+                return out.join(' ; '); });
             assert.equal(cover, '', 'menu Affichage recouvert par : ' + cover);
             await shot(p, '05-vectoriel-carte');
             // double-clic sur la carte : l'outil se rouvre ; on change le titre ; en fermant, le dessin est refait à la même place

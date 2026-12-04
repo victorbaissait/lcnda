@@ -1008,9 +1008,10 @@
         }
         dlg.addEventListener('input', e => { aeInput(e, false); });
         /** 🎬 refait le film et le renvoie au Montage vidéo (le morceau garde le lien vers ce film : « ✎ Modifier l'animation ») */
-        async function sendToMontage({q = Number(D().quality) || 1080, fps = Number(D().fps) || 30, fmt = 'mp4', onProgress = null, signal = null, keepOpen = false} = {}) {
+        async function sendToMontage({q = Number(D().quality) || 1080, fps = Number(D().fps) || 30, fmt = '', onProgress = null, signal = null, keepOpen = false} = {}) {
             if (!toMontage && !ext.openAvEditor) return;
             await save(); const [W, H] = RN().sizeOf(D().format, q);
+            if (!fmt) { const cap = await EX().capabilities(W, H); fmt = cap.webcodecs && cap.avc ? 'mp4' : cap.webcodecs && (cap.vp9 || cap.vp8) ? 'webm' : 'mp4'; } // le plus rapide que sait cet ordinateur
             let bar = null; if (!onProgress) { bar = document.createElement('div'); bar.className = 'an-recbar an-mkbar'; bar.innerHTML = `⏳ <span>${esc(T('Le film est refait pour le montage…'))}</span>`; $('.an-stage').prepend(bar); onProgress = (k, m) => { const sp = bar.querySelector('span'); if (sp) sp.textContent = `${T('Le film est refait pour le montage…')} ${Math.round(k * 100)} %`; }; }
             try {
                 const out = await EX().makeVideo(D(), {format: fmt === 'webm' ? 'webm' : 'mp4', W, H, fps, onProgress, signal});

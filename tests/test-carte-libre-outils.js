@@ -296,6 +296,7 @@ const browserPart = async () => {
             await p.click('dialog.clo-dlg [data-clo-ok]'); await p.waitForSelector('dialog.clo-dlg', {state: 'detached'});
             const s = await toolSpec(p); const z = s.layers.find(L => /À moins de 10 km de Valombre/.test(L.name)); assert.ok(z); assert.equal(s.layers.find(L => L.id === mid).clip.zone, z.id);
             await shot(p, '04-zone-10-km');
+            const foc = await p.evaluate(() => (document.activeElement?.closest('dialog.cl-tool') ? 'outil' : document.activeElement?.outerHTML?.slice(0, 120))); assert.equal(foc, 'outil', 'le clavier revient à l’outil');
             await p.keyboard.press('Control+z'); await until(p, () => !window.LCNDA_EXT.carteLibre.current().spec().layers.some(L => /À moins de/.test(L.name)), null, '↶ annule la zone');
         });
         await t('navigateur : ⏳ animation dans le temps : curseur sous la carte, ▶, année affichée, calendrier julien', async () => {
@@ -320,7 +321,7 @@ const browserPart = async () => {
             await shot(q, '06-390-ajouter');
             await q.click('dialog.clo-dlg [data-clo-ok]'); await q.waitForSelector('dialog.clo-dlg', {state: 'detached'});
             await menuPick(q, 'Animation dans le temps'); await q.waitForSelector('.cl-tool .clo-time');
-            const tb = await q.evaluate(() => { const e = document.querySelector('.cl-tool .clo-time'), b = e.getBoundingClientRect(); return {x: b.x, r: b.right, sw: e.scrollWidth - e.clientWidth}; }); assert.ok(tb.x >= 0 && tb.r <= 391 && tb.sw <= 1, JSON.stringify(tb));
+            const tb = await q.evaluate(() => { const e = document.querySelector('.cl-tool .clo-time'), b = e.getBoundingClientRect(), m = document.querySelector('.cl-tool [data-cl-map]').getBoundingClientRect(); return {x: b.x, r: b.right, sw: e.scrollWidth - e.clientWidth, h: b.height, gap: b.top - m.bottom, par: e.parentElement.className}; }); if (SHOTS) await q.locator('.cl-tool .clo-time').screenshot({path: path.join(SHOTS, '08-390-curseur.png')}); assert.ok(tb.x >= 0 && tb.r <= 391 && tb.sw <= 1, JSON.stringify(tb));
             await q.locator('.cl-tool .clo-time').scrollIntoViewIfNeeded(); await shot(q, '07-390-temps');
         });
         await c2.close();
