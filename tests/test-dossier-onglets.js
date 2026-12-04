@@ -75,7 +75,7 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env});
             const {ctx, pg, errs} = await open(1440, 900);
             assert.equal(await pg.locator('.succ-tabbar[data-succ-layout="line"]').count(), 1);
             assert.equal(await pg.locator('.segmented.succ-tabs, .succ-tabs.segmented').count(), 0, 'plus de bouton segmenté pour les onglets');
-            const tops = await pg.$$eval('.succ-tabrow > [data-succ-tab]', bs => [...new Set(bs.map(b => Math.round(b.getBoundingClientRect().top)))]);
+            const tops = await pg.$$eval('.succ-tabrow > [data-succ-tab]', bs => [...new Set(bs.filter(b => b.getBoundingClientRect().width).map(b => Math.round(b.getBoundingClientRect().top)))]); // les onglets qui ne tiennent pas en entier sont rangés dans « Plus ▾ » (cachés de la ligne)
             assert.equal(tops.length, 1, 'une seule ligne : ' + tops);
             assert.equal(await pg.$eval('.succ-tabrow', e => getComputedStyle(e).display), 'flex');
             assert.match(await pg.textContent('[data-succ-tab="pieces"] .succ-k'), /^\d+ \/ \d+$/, 'Pièces : compteur');
@@ -99,7 +99,7 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env});
             await pg.click('[data-succ-more]');
             await pg.waitForSelector('.ui-actmenu');
             const labels = await pg.$$eval('.ui-actmenu .ui-actmenu-i', bs => bs.map(b => b.textContent.trim()));
-            assert.ok(labels.some(l => /Disposition des onglets/.test(l)), labels.join(' | '));
+            assert.ok(!labels.some(l => /Disposition des onglets/.test(l)), labels.join(' | ')); // retiré à la demande : « Organiser les onglets… » suffit
             assert.ok(labels.length >= 3, 'des onglets dans « Plus ▾ »');
             await shot(pg, 'a1-390-plus');
             const target = labels.find(l => /Dossier/.test(l)) ? 'dossier' : null;
@@ -107,7 +107,7 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env});
             await pg.waitForTimeout(400);
             if (target) await pg.waitForSelector('.succ-tabrow .is-active');
             assert.notEqual(await pg.$eval('.succ-tabrow .is-active', b => b.dataset.succTab), 'journal', 'un autre onglet ouvert depuis « Plus ▾ »');
-            for (const k of ['notary', 'fees', 'heirs']) { await pg.click(`[data-succ-tab="${k}"]`); await pg.waitForSelector(`.succ-tabrow [data-succ-tab="${k}"].is-active`); assert.equal(await noSide(pg), true, k); }
+            for (const k of ['notary', 'fees', 'heirs']) { await pg.$eval(`.succ-tabrow [data-succ-tab="${k}"]`, x => x.click()); /* l'onglet peut être rangé dans « Plus ▾ » à 390 px */ await pg.waitForSelector(`.succ-tabrow [data-succ-tab="${k}"].is-active`); assert.equal(await noSide(pg), true, k); }
             assert.deepEqual(errs, []); await ctx.close();
         });
         await t('réglage dans « Outils du dossier : réglages » : un menu de choix unique, la conseillée d’abord', async () => {
