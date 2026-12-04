@@ -1,0 +1,43 @@
+# 🐾 Espèces animales — sources et licences
+
+Lu et vérifié le 4 décembre 2026. La fiche d'une espèce (🧰 Données → 🌾 Champs, bêtes et plantes → « 🐾 Espèces animales », ou le
+bouton « 🐾 L'espèce » de la fiche d'un animal) est remplie **en ligne, à la demande**, puis gardée sur l'ordinateur
+(`<données>/cache/especes-animales/` : une fiche par espèce, les vignettes dans `img/`). Rien n'est livré avec l'app.
+
+## Fichiers
+
+| Rôle | Fichier |
+|---|---|
+| Serveur (recherche, fiche, carte, vignettes, espèce d'un animal) | `lib/especes_animales.php` (routes `esp_*` dans `api.php`) |
+| Écran (fenêtre, fiche, bouton des animaux, carte « lien » des Données) | `assets/js/heritage-especes-animales.js` |
+| Style | `assets/css/especes-animales.css` |
+| Textes traduits | `assets/i18n/src/especes-animales.tsv` |
+| Essai (sans Internet : réponses écrites dans le format des API) | `tests/test-especes-animales.js` |
+
+L'espèce choisie pour un animal est rangée dans sa fiche (`pets.data_json` : `taxon_qid`, `taxon_label` — `lib/pets.php`) : pas de
+nouvelle table, pas de migration. Aucun nouveau réglage (`localStorage`).
+
+## Ce qui part sur Internet
+
+Seulement le **nom tapé** (recherche) ou le **numéro de l'espèce** (Wikidata `Q…`, GBIF) : jamais une personne, un animal de la base,
+un lieu de la famille. User-Agent : `LCNDA-genealogie/1.0 (application de bureau ; …)`, API officielles seulement, pas de
+contournement. En **mode consultation** et pour un **appareil invité** du réseau local (`kiosk_state()`), **rien ne part** : seules
+les fiches déjà gardées s'affichent, avec un message qui le dit. Hors ligne : la fiche gardée (même ancienne), sinon un message honnête.
+Une fiche incomplète (site très demandé, vignettes pas venues) est redemandée le lendemain ; sinon elle est gardée 90 jours
+(« ↻ Mettre à jour » pour la recharger).
+
+## Sources, licences lues, ce qu'on en fait
+
+| Source | Ce qu'on prend | Licence (lue) | Comment on respecte |
+|---|---|---|---|
+| [Wikidata](https://www.wikidata.org/) — API `wbsearchentities`, `wbgetentities` | noms (français, latin P225, autres noms P1843 et alias), rang, description courte, taille P2043/P2048/P2050, masse P2067, longévité P2250/P4214, statut UICN P141 (et n° P627), domestication (P31/P279 « mammifère domestique »…), usages P366, n° GBIF P846, n° iNaturalist P3151, images P18, carte de répartition P181 | **CC0 1.0** — [Wikidata:Licensing](https://www.wikidata.org/wiki/Wikidata:Licensing) : « All structured data (…) is released into the public domain under Creative Commons Zero » | lien ↗ vers l'élément sur la fiche. Le statut UICN est celui **donné par Wikidata** (lien ↗ vers la Liste rouge, sans rien lui demander) |
+| [Wikipédia en français](https://fr.wikipedia.org/) — API `TextExtracts` | les premières phrases de l'article | **CC BY-SA 4.0** (texte de Wikipédia) | titre de l'article + lien ↗ + licence ↗ sous le texte, texte non modifié |
+| [Wikimedia Commons](https://commons.wikimedia.org/) — API `query` (`imageinfo` + `extmetadata`, recherche `haswbstatement:P180=…`) | photos de l'espèce, carte de répartition | **par fichier**. Lu : [Commons:Reusing content outside Wikimedia](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia) — certaines licences exigent l'auteur, le nom de la licence (et son lien), le partage à l'identique ; domaine public : attribution recommandée | **seulement** `cc0`, `pd`, `cc-by-*`, `cc-by-sa-*` (code `License` de chaque fichier) ; NC, ND, GFDL seule, licence vide ou inconnue → écartée (et comptée : « N image(s) écartée(s) »). Toujours : auteur, licence (lien ↗), page du fichier ↗. Vignette 480 px gardée sans retouche |
+| [GBIF](https://www.gbif.org/) — API `species/{clé}`, `species/match` | classification (règne → genre) | **GBIF Backbone Taxonomy : CC BY 4.0** (lu par l'API `dataset/d7dddbf4-…` : `license` = CC BY 4.0, citation « GBIF Secretariat. GBIF Backbone Taxonomy. https://doi.org/10.15468/39omei ») | « GBIF Backbone Taxonomy ↗ (CC BY 4.0) » sous la classification, chaque rang lié ↗ |
+| GBIF — API `occurrence/search` | carte des observations (jusqu'à 300 observations regroupées par degré), pays | **par jeu de données** (CC0 1.0, CC BY 4.0 ou CC BY-NC 4.0, champ `license` de chaque observation) | demandé avec `license=CC0_1_0&license=CC_BY_4_0` **et** relu sur chaque observation (une CC BY-NC est écartée). Sous la carte : nombre montré / total, licences, nombre de jeux de données, « GBIF.org (date), recherche d'observations ↗ » (le lien refait la même recherche filtrée). Points dessinés sur le fond de carte de l'app (pas les tuiles GBIF) |
+| [iNaturalist](https://www.inaturalist.org/) | — | — | **seulement un lien ↗** vers la page de l'espèce : rien n'est demandé à son API |
+
+Pas pu lire : les conditions de [www.gbif.org/terms](https://www.gbif.org/terms) répondent 403 aux programmes (pas contourné) ; on
+s'en tient aux licences données par l'API pour chaque jeu de données et chaque observation (CC0 et CC BY seulement), et à la
+citation que l'API fournit. `api.inaturalist.org` était refusé par le réseau de l'environnement de fabrication : de toute façon,
+seul un lien est fait.

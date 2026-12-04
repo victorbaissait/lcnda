@@ -20,7 +20,8 @@ const PET_TEXT_FIELDS = ['name' => 120, 'registered_name' => 200, 'call_name' =>
     'color' => 120, 'markings' => 300, 'coat' => 120, 'eyes' => 80, 'height' => 40, 'weight' => 40, 'birth_date' => 40, 'birth_place' => 200, 'death_date' => 40, 'death_place' => 200,
     'death_cause' => 300, 'burial' => 300, 'microchip' => 40, 'tattoo' => 40, 'passport' => 60, 'registry' => 120, 'registration' => 80, 'pedigree_number' => 80, 'ueln' => 40,
     'dna' => 200, 'breeder' => 200, 'affix' => 120, 'breeder_address' => 300, 'litter' => 80, 'sire_name' => 200, 'dam_name' => 200, 'sire_registration' => 80, 'dam_registration' => 80,
-    'vet' => 200, 'insurance' => 200, 'food' => 600, 'character' => 2000, 'habits' => 2000, 'allergies' => 600, 'medical' => 4000, 'story' => 20000, 'memories' => 20000, 'notes' => 8000, 'sources' => 4000];
+    'vet' => 200, 'insurance' => 200, 'food' => 600, 'character' => 2000, 'habits' => 2000, 'allergies' => 600, 'medical' => 4000, 'story' => 20000, 'memories' => 20000, 'notes' => 8000, 'sources' => 4000,
+    'taxon_qid' => 20, 'taxon_label' => 200]; // 🐾 l'espèce sur Wikidata (« 🐾 L'espèce », lib/especes_animales.php)
 const PET_LIST_FIELDS = [
     'owners' => ['person_id' => 'int', 'name' => 200, 'role' => 40, 'from' => 40, 'to' => 40, 'note' => 300],
     'titles' => ['date' => 40, 'event' => 200, 'place' => 200, 'title' => 200, 'judge' => 120, 'result' => 120],
@@ -37,6 +38,7 @@ function pet_clean(array $d): array
     // espèces de l'app, ou une espèce à soi (Réglages des animaux : « my_… »)
     $out['species'] = isset(PET_SPECIES[$out['species']]) || preg_match('/^my_[a-z0-9_-]{1,30}$/', $out['species']) ? $out['species'] : ($out['species'] === '' ? 'chien' : 'autre');
     $out['sex'] = in_array($out['sex'], ['M', 'F'], true) ? $out['sex'] : '';
+    if (!preg_match('/^Q[1-9]\d{0,11}$/', $out['taxon_qid'])) { $out['taxon_qid'] = ''; $out['taxon_label'] = ''; }
     $out['neutered'] = !empty($d['neutered']);
     $out['deceased'] = !empty($d['deceased']) || $out['death_date'] !== '';
     $out['sire_id'] = max(0, (int) ($d['sire_id'] ?? 0));

@@ -250,7 +250,7 @@
         const PE = {identity: 'pe1', ident: 'pe2', parents: 'pe3', owners: 'pe4', titles: 'pe5', health: 'pe6', measures: 'pe7', life: 'pe8', story: 'pe9', photos: 'pe10'};
         const out = [], sec = (k, title, body, cls = '') => { const more = PE[k] ? customDl(PE[k]) : ''; body = (body || '') + more; if (body) out.push({k, title, body, cls}); return ''; };
         void `
-            ${sec('identity', '🪪 Identité', dl([['Nom', d.name], ['Nom d’affixe / nom officiel', d.registered_name], ['Appelé', d.call_name], ['Espèce', speciesLabel(d.species)], ['Race', d.breed], ['Variété', d.variety], ['Sexe', SEX[d.sex]], ['Stérilisé', d.neutered ? 'oui' + (d.neutered_date ? ' (' + d.neutered_date + ')' : '') : ''],
+            ${sec('identity', '🪪 Identité', dl([['Nom', d.name], ['Nom d’affixe / nom officiel', d.registered_name], ['Appelé', d.call_name], ['Espèce', speciesLabel(d.species)], ['Race', d.breed], ['Variété', d.variety], [i18n('Fiche de l’espèce'), ext.especes?.petButton?.(d, id) || '', true], ['Sexe', SEX[d.sex]], ['Stérilisé', d.neutered ? 'oui' + (d.neutered_date ? ' (' + d.neutered_date + ')' : '') : ''],
                 ['Robe, couleur', d.color], ['Marques particulières', d.markings], ['Poil', d.coat], ['Yeux', d.eyes], ['Taille', d.height], ['Poids', d.weight], ['Naissance', [d.birth_date, d.birth_place && 'à ' + d.birth_place].filter(Boolean).join(' ')], ['Âge', age],
                 ['Décès', [d.death_date, d.death_place && 'à ' + d.death_place].filter(Boolean).join(' ')], ['Cause du décès', d.death_cause], ['Repose', d.burial]]) || '<p class="muted">À compléter avec « ✎ Modifier ».</p>')}
             ${sec('ident', '🔖 Identification et origines', dl([['Puce électronique', d.microchip], ['Tatouage', d.tattoo], ['Passeport', d.passport], ['Livre des origines', d.registry], ['N° d’inscription', d.registration], ['N° de pedigree', d.pedigree_number], ['UELN', d.ueln], ['ADN', d.dna],
@@ -419,6 +419,7 @@
                 // champs à soi : ceux du formulaire, et ceux qu'on a gardés (champ supprimé des réglages)
                 data.custom = {...(d.custom || {})};
                 pr.customFields.forEach(cf => { const el = form.elements['cf__' + cf.k]; if (!el) return; const v = el.type === 'checkbox' ? (el.checked ? 'oui' : '') : el.value.trim(); if (v) data.custom[cf.k] = v; else delete data.custom[cf.k]; });
+                data.taxon_qid = d.taxon_qid || ''; data.taxon_label = d.taxon_label || ''; // 🐾 l'espèce choisie avec « 🐾 L'espèce » (heritage-especes-animales.js) : gardée
                 data.neutered = form.elements.neutered.checked; data.deceased = form.elements.deceased.checked;
                 data.sire_id = Number(form.elements.sire_id.value) || 0; data.dam_id = Number(form.elements.dam_id.value) || 0;
                 for (const list of Object.keys(LISTS)) data[list] = readRows(form, list);

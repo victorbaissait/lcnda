@@ -1,0 +1,61 @@
+/* LCNDA — 🐾 Espèces animales (assets/js/heritage-especes-animales.js) : bords noirs, coins carrés, ombre bleue décalée (app.css) */
+.esp-dialog .h-dialog-body { min-width: 0; }
+.esp-search { display: flex; gap: 8px; flex-wrap: wrap; align-items: stretch; }
+.esp-search input { flex: 1 1 220px; min-width: 0; border: var(--line); border-radius: 0; padding: 8px 10px; background: var(--white); color: var(--ink); font-size: 15px; }
+.esp-forpet { margin: 8px 0 0; font-weight: 700; }
+.esp-note { margin: 6px 0; min-height: 0; }
+.esp-note:empty { display: none; }
+.esp-privacy { font-size: 12px; margin: 12px 0 0; }
+.esp-results { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.esp-results li { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.esp-hit { flex: 1 1 auto; min-width: 0; display: flex; gap: 10px; align-items: center; text-align: left; border: var(--line); border-radius: 0; background: var(--white); color: var(--ink); padding: 6px 8px; cursor: pointer; font: inherit; }
+.esp-hit:hover, .esp-hit:focus-visible { background: var(--blue-soft); box-shadow: var(--shadow-small); }
+.esp-hit > span { min-width: 0; display: grid; overflow-wrap: anywhere; }
+.esp-hit img, .esp-hit-ic { flex: 0 0 48px; width: 48px; height: 48px; object-fit: cover; border: 1px solid var(--ink); display: grid; place-items: center; font-size: 24px; }
+.esp-tag { flex: 0 0 auto; display: inline-block; border: 1px solid var(--ink); padding: 1px 6px; font-size: 11.5px; background: var(--blue-soft); color: var(--ink); }
+.esp-tag.is-warn { background: #fff3c4; color: #222; }
+.esp-back { margin: 8px 0; }
+.esp-off { border: var(--line); padding: 10px; background: var(--blue-soft); }
+.esp-card { border: var(--line); box-shadow: var(--shadow-small); background: var(--white); padding: 14px; margin-top: 8px; min-width: 0; }
+.esp-head { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: flex-start; }
+.esp-head > div { min-width: 0; }
+.esp-head h3 { margin: 0; font-size: 22px; overflow-wrap: anywhere; }
+.esp-latin { margin: 2px 0; font-size: 15px; }
+.esp-other { margin: 2px 0; font-size: 13px; overflow-wrap: anywhere; }
+.esp-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.esp-iucn { border: 2px solid var(--ink); padding: 2px 8px; font-size: 13px; background: var(--white); color: var(--ink); }
+.esp-iucn b { display: inline-block; min-width: 22px; text-align: center; padding: 0 3px; color: #fff; background: #555; }
+.esp-iucn-LC b { background: #2e7d32; } .esp-iucn-NT b { background: #7cb342; color: #111; } .esp-iucn-VU b { background: #f9a825; color: #111; }
+.esp-iucn-EN b { background: #ef6c00; } .esp-iucn-CR b { background: #c62828; } .esp-iucn-EW b, .esp-iucn-EX b { background: #000; }
+.esp-petbar { margin: 10px 0 0; }
+.esp-photos, .esp-range { display: flex; gap: 10px; overflow-x: auto; padding: 10px 2px 6px; scroll-snap-type: x proximity; }
+.esp-fig { flex: 0 0 200px; margin: 0; font-size: 11px; line-height: 1.35; scroll-snap-align: start; min-width: 0; }
+.esp-fig img { display: block; width: 200px; height: 150px; object-fit: cover; border: 2px solid var(--ink); background: var(--blue-soft); }
+.esp-fig.is-range { flex-basis: 320px; }
+.esp-fig.is-range img { width: 320px; height: auto; max-height: 240px; object-fit: contain; background: #fff; }
+.esp-fig figcaption { margin-top: 3px; overflow-wrap: anywhere; }
+.esp-noimg { width: 200px; height: 150px; border: 1px dashed var(--ink); display: grid; place-items: center; padding: 8px; text-align: center; }
+.esp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 6px; }
+.esp-sec { border: 2px solid var(--ink); padding: 10px 12px; min-width: 0; overflow-wrap: anywhere; }
+.esp-sec h4 { margin: 0 0 6px; font-size: 15px; }
+.esp-sec p { margin: 4px 0; }
+.esp-mapsec { margin-top: 12px; }
+.esp-map .person-map-stage { border: 2px solid var(--ink); }
+.esp-dl { margin: 0; display: grid; gap: 3px; }
+.esp-dl > div { display: grid; grid-template-columns: minmax(110px, 40%) 1fr; gap: 6px; }
+.esp-dl dt { color: var(--muted); } .esp-dl dd { margin: 0; }
+.esp-cls { margin: 0; padding-left: 18px; }
+.esp-src { font-size: 12px; color: var(--muted); }
+.esp-wp p { font-size: 13.5px; }
+.esp-foot { margin-top: 10px; font-size: 13px; }
+.esp-links { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.esp-sources > summary { cursor: pointer; }
+.esp-petbtns { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+@media (max-width: 520px) {
+    .esp-card { padding: 10px; box-shadow: 3px 3px 0 rgba(5, 93, 255, .28); }
+    .esp-fig { flex-basis: 160px; } .esp-fig img, .esp-noimg { width: 160px; height: 120px; }
+    .esp-fig.is-range { flex-basis: 240px; } .esp-fig.is-range img { width: 240px; }
+    .esp-grid { grid-template-columns: minmax(0, 1fr); }
+    .esp-results li { flex-wrap: wrap; }
+}
+@media print { .esp-back, .esp-petbar, [data-esp-fresh] { display: none; } }

@@ -117,6 +117,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/lot10-voir-village.css?v=1">
     <link rel="stylesheet" href="assets/css/telech-a.css?v=2">
     <link rel="stylesheet" href="assets/css/lot9-sons-enfance.css?v=1">
+    <link rel="stylesheet" href="assets/css/especes-animales.css?v=1"><!-- 🐾 Espèces animales (heritage-especes-animales.js) -->
     <link rel="stylesheet" href="assets/css/lot8-soldats-noms.css?v=1">
     <link rel="stylesheet" href="assets/css/lot9-monde-coutumes.css?v=1">
     <link rel="stylesheet" href="assets/css/lot10-regles-actes.css?v=1">
@@ -1467,7 +1468,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-editorkeys.js?v=23" defer></script>
 <script src="assets/js/heritage-livrets.js?v=21" defer></script>
 
-<script src="assets/js/heritage-pets.js?v=37" defer></script>
+<script src="assets/js/heritage-pets.js?v=38" defer></script>
+<script src="assets/js/heritage-especes-animales.js?v=1" defer></script><!-- 🐾 Espèces animales : fiche d’une espèce (Wikidata, Commons, GBIF), bouton « 🐾 L’espèce » des animaux -->
 <script src="assets/js/heritage-board-shapes.js?v=2" defer></script>
 <script src="assets/js/heritage-board-kit.js?v=34" defer></script>
 <script src="assets/js/heritage-board-shapelib.js?v=4" defer></script>

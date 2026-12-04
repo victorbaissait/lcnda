@@ -148,6 +148,10 @@ Ces composants gardent leur propre licence :
 Les fonds de carte (OpenStreetMap, CARTO, OpenTopoMap, IGN, Esri…) sont chargés depuis internet, uniquement quand
 vous affichez une carte, et restent soumis aux conditions de leurs fournisseurs.
 
+La fiche d'une espèce animale (🧰 Données → « 🐾 Espèces animales ») est remplie à la demande depuis Wikidata (CC0),
+Wikipédia (CC BY-SA 4.0), Wikimedia Commons (seulement CC0, domaine public, CC BY, CC BY-SA, avec auteur et licence) et GBIF
+(classification CC BY 4.0, observations CC0 et CC BY 4.0 seulement) : voir [docs/especes-animales.md](docs/especes-animales.md).
+
 ## Pour les développeurs
 
 Prérequis : [Node.js](https://nodejs.org) 22.12 ou plus récent.
