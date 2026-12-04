@@ -1420,7 +1420,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-calendar-more.js?v=7" defer></script>
 <script src="assets/js/heritage-lecture-autrefois.js?v=10" defer></script>
 <script src="assets/js/heritage-links.js?v=30" defer></script>
-<script src="assets/js/heritage-more.js?v=432" defer></script>
+<script src="assets/js/heritage-more.js?v=433" defer></script>
 <script src="assets/js/heritage-organiser-nouveau.js?v=1" defer></script>
 <script src="assets/js/heritage-controle.js?v=15" defer></script>
 <script src="assets/js/heritage-commune-histoire.js?v=2" defer></script>
@@ -1658,7 +1658,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-successoral-outils-core.js?v=2" defer></script>
 <script src="assets/js/heritage-successoral-plus2-core.js?v=5" defer></script>
 <script src="assets/js/heritage-successoral-plus3-core.js?v=1" defer></script>
-<script src="assets/js/heritage-successoral.js?v=21" defer></script>
+<script src="assets/js/heritage-successoral.js?v=24" defer></script>
 <script src="assets/js/heritage-successoral-dossiers.js?v=15" defer></script>
 <script src="assets/js/heritage-successoral-outils.js?v=3" defer></script>
 <script src="assets/js/heritage-successoral-plus2.js?v=7" defer></script>

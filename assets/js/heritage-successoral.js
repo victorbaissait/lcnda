@@ -370,7 +370,7 @@
             help: [D.deceased ? `${esc(D.deceased)}${years ? ` (${esc(years)})` : ''}` : '', badge(stateLabel(D.state), stateKind(D.state))].filter(Boolean).join(' '),
             back: `<button type="button" class="button small secondary" data-succ-back>${esc(i18n('← Tous les dossiers'))}</button>`,
             actions: [`<span class="succ-chrono-slot" data-succ-chrono-slot>${OUT().chronoButton?.(D) || ''}</span>`, ...(P2().caseActions?.(D) || []), `<button type="button" class="button secondary" data-succ-loi="case" title="${esc(i18n('⚖️ Un doute sur la loi ?'))}">${esc(i18n('⚖️ Un doute ?'))}</button>`, ...(D.archived ? [] : [`<button type="button" class="button secondary" data-succ-edit="${D.id}">${esc(i18n('✎ Modifier'))}</button>`])],
-            more: [D.deceased_id ? `<button type="button" data-h-person="${D.deceased_id}">${esc(i18n('↗ Fiche du défunt'))}</button>` : '', `<button type="button" data-succ-org="case">🗂 ${esc(i18n('Organiser les onglets…'))}</button>`, `<button type="button" data-sp2-setlink="tabs_layout">🗂 ${esc(i18n('Disposition des onglets…'))}</button>`, ext.pageBlocs && !ext.pageBlocs.readOnly() ? `<button type="button" data-pb-open="succ">⚙︎ ${esc(i18n('Disposition des blocs…'))}</button>` : '', D.state === 'clos' ? `<button type="button" data-succ-archive>${esc(i18n('🗄 Archiver le dossier clos'))}</button>` : '', ...(ext.succDossiers?.caseMore?.(D) || []), ...(P2().caseMore?.(D) || []), `<button type="button" class="danger" data-succ-del="${D.id}">${esc(i18n('🗑 Supprimer'))}</button>`]})}
+            more: [D.deceased_id ? `<button type="button" data-h-person="${D.deceased_id}">${esc(i18n('↗ Fiche du défunt'))}</button>` : '', `<button type="button" data-succ-org="case">🗂 ${esc(i18n('Organiser les onglets…'))}</button>`, ext.pageBlocs && !ext.pageBlocs.readOnly() ? `<button type="button" data-pb-open="succ">⚙︎ ${esc(i18n('Disposition des blocs…'))}</button>` : '', D.state === 'clos' ? `<button type="button" data-succ-archive>${esc(i18n('🗄 Archiver le dossier clos'))}</button>` : '', ...(ext.succDossiers?.caseMore?.(D) || []), ...(P2().caseMore?.(D) || []), `<button type="button" class="danger" data-succ-del="${D.id}">${esc(i18n('🗑 Supprimer'))}</button>`]})}
             ${D.archived ? UI().notice('info', i18n('Dossier archivé : les adresses des vivants ont été retirées, le journal reste.')) : `<div class="succ-steps" role="group" aria-label="${esc(i18n('État du dossier'))}">${STATES.map(([k, l], i) => `<button type="button" class="succ-step${i < stIdx ? ' is-done' : ''}${i === stIdx ? ' is-on' : ''}" data-succ-state="${k}" aria-pressed="${i === stIdx}">${i < stIdx ? '✓ ' : ''}${esc(i18n(l))}</button>`).join('')}</div>`}
             ${tabNavHtml(TABS, tabCounts(D, R, P_))}</section>`;
         fitTabs(w);
@@ -394,7 +394,7 @@
     }
 
     /* ── 🗂 Les onglets d'un dossier (maquette docs/design/dossier-et-transcriptions.html, A ; essai tests/test-dossier-onglets.js) :
-     *  réglage « tabs_layout » (⚙️ Outils du dossier : réglages, et ⋯ → « 🗂 Disposition des onglets… ») :
+     *  réglage « tabs_layout » (⚙️ Outils du dossier : réglages) :
      *  line (conseillé) : une ligne d'onglets C5 ; ce qui ne tient pas dans la largeur passe dans « Plus ▾ » (la ligne défile aussi) ;
      *  families : cinq familles (📁 🔎 📑 ✉️ 🕓), puis les onglets de la famille ; side : une colonne à gauche (un menu de choix
      *  unique quand la place manque). Les compteurs restent visibles (Héritiers, Pièces 1 / 2, Contactés 2 / 6, Échanges).
@@ -463,12 +463,11 @@
         more.addEventListener('click', () => {
             const TABS = tabsOf(), counts = cur.data ? tabCounts(cur.data, cur.R, cur.R && !cur.R.error ? piecesOf(cur.data, cur.R) : null) : {};
             const items = (bar._out || []).map(k => { const [ic, nm] = tabName(TABS, k); return {icon: ic, label: counts[k] ? `${nm} · ${counts[k].t}` : nm, run: () => goTab(k)}; });
-            UI().menuAt(more, [...items, '-', {icon: '🗂', label: i18n('Disposition des onglets…'), run: () => openTabsSetting()}, ...(ext.pageBlocs && !ext.pageBlocs.readOnly() ? [{icon: '⚙︎', label: i18n('Disposition des blocs…'), run: () => ext.pageBlocs.open(document.querySelector('#workspace [data-succ-tabbody]'))}] : [])], {title: i18n('Plus')});
+            UI().menuAt(more, [...items, ...(ext.pageBlocs && !ext.pageBlocs.readOnly() ? ['-', {icon: '⚙︎', label: i18n('Disposition des blocs…'), run: () => ext.pageBlocs.open(document.querySelector('#workspace [data-succ-tabbody]'))}] : [])], {title: i18n('Plus')});
         });
     }
     /** ouvrir un onglet (retenu ; en familles, la famille retient son dernier onglet) */
     const goTab = k => { cur.tab = cur.force = k; store.set('genealogie-succ-tab', k); const f = FAMS.find(x => x[2].includes(k)) || FAMS.at(-1); store.set('genealogie-succ-famtab', {...store.get('genealogie-succ-famtab', {}), [f[0]]: k}); render(); };
-    const openTabsSetting = () => { const b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.dataset.sp2Setlink = 'tabs_layout'; document.body.appendChild(b); b.click(); b.remove(); };
     /** 📁 Dossier, en bas : où en est le dossier, cliquable (au lieu des boutons des onglets une deuxième fois) */
     function recapHtml(D, R, P_) {
         const c = tabCounts(D, R, P_), next = (D.deadlines || []).filter(x => !x.done && x.due).sort((a, b) => String(a.due).localeCompare(String(b.due)))[0];

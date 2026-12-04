@@ -104,8 +104,9 @@
      *    étiquettes, bulles ; overlay fn(spec, ctx) → svg posé par-dessus (l'année lue…) ; prepare async fn(spec) avant collect (fonds à charger) ;
      *  panel fn(ctx) → html : des sections en plus du panneau de style (leurs champs data-cl-k passent par apply : style.*, params.*, calendar.*, time.*) ;
      *  command [clé, fn(poignée, bouton, {sel})] : un data-cl-cmd en plus ; layerAction {key, icon, label} : un bouton sous la liste des calques ;
-     *  draw fn(poignée) : après chaque dessin de la carte dans l'outil. */
-    const hooks = {filter: [], styler: [], overlay: [], prepare: [], panel: [], command: {}, layerAction: [], draw: []};
+     *  draw fn(poignée) : après chaque dessin de la carte dans l'outil ;
+     *  hide fn(L, spec, proj) → true : ne pas dessiner ce calque maintenant (visibilité selon le zoom, heritage-carte-libre-sig.js). */
+    const hooks = {filter: [], styler: [], overlay: [], prepare: [], panel: [], command: {}, layerAction: [], draw: [], hide: []};
     function addHook(kind, x) {
         if (kind === 'command') { if (Array.isArray(x) && x[0] && typeof x[1] === 'function') hooks.command[x[0]] = x[1]; return; }
         if (kind === 'layerAction') { if (x?.key && !hooks.layerAction.some(a => a.key === x.key)) hooks.layerAction.push(x); return; }
@@ -122,6 +123,7 @@
     function project(bbox, W, H, type = 'auto', pad = 0) {
         let [w, s, e, n] = (Array.isArray(bbox) && bbox.length === 4 ? bbox : [-5, 41, 10, 51.5]).map(Number);
         if (!(e > w)) e = w + .01; if (!(n > s)) n = s + .01;
+        if (type && !['auto', 'mercator', 'equirect'].includes(type) && ext.diagramCartes?.makeProj) { try { const o = projectOther([w, s, e, n], W, H, type, pad); if (o) return o; } catch (_) {} }
         const lat0 = (s + n) / 2, lon0 = (w + e) / 2, c0 = Math.cos(lat0 * Math.PI / 180), merc = type === 'mercator' || (type === 'auto' && n - s > 12);
         const my = lat => 180 / Math.PI * Math.log(Math.tan(Math.PI / 4 + clamp(lat, -85, 85) * Math.PI / 360));
         const iy = y => 360 / Math.PI * Math.atan(Math.exp(y * Math.PI / 180)) - 90;
@@ -134,6 +136,22 @@
         const mpp = (merc ? 111320 * Math.cos(lat0 * Math.PI / 180) : 111320) / k; // mètres par pixel au centre
         const view = [...inv(0, H), ...inv(W, 0)]; // ce qu'on voit vraiment (plus large que bbox d'un côté)
         return {p, inv, k, mpp, W, H, view, merc, type: merc ? 'mercator' : 'equirect'};
+    }
+    /** ⌗ une autre projection de l'app (Lambert-93, Lambert conique, Cassini, Bonne…), celles des cartes des diagrammes (makeProj) */
+    function projectOther(bb, W, H, type, pad) {
+        const P = ext.diagramCartes.makeProj({kind: type}, bb), R = Math.PI / 180; if (!P?.f || !P?.inv) return null;
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (let i = 0; i <= 16; i++) for (const [lo, la] of [[bb[0] + (bb[2] - bb[0]) * i / 16, bb[1]], [bb[0] + (bb[2] - bb[0]) * i / 16, bb[3]], [bb[0], bb[1] + (bb[3] - bb[1]) * i / 16], [bb[2], bb[1] + (bb[3] - bb[1]) * i / 16]]) {
+            const q = P.f(lo * R, la * R); if (!Number.isFinite(q[0]) || !Number.isFinite(q[1])) continue; x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }
+        if (!(x1 > x0) || !(y1 > y0)) return null;
+        const k = Math.min((W - 2 * pad) / (x1 - x0), (H - 2 * pad) / (y1 - y0)), ox = W / 2 - k * (x0 + x1) / 2, oy = H / 2 + k * (y0 + y1) / 2;
+        const p = (lon, lat) => { const q = P.f(lon * R, lat * R); return [ox + k * q[0], oy - k * q[1]]; };
+        const inv = (x, y) => { const q = P.inv((x - ox) / k, (oy - y) / k); return [q[0] / R, q[1] / R]; };
+        const c = inv(W / 2, H / 2), c2 = inv(W / 2 + 10, H / 2), r = Math.PI / 180, hv = Math.sin((c2[1] - c[1]) * r / 2) ** 2 + Math.cos(c[1] * r) * Math.cos(c2[1] * r) * Math.sin((c2[0] - c[0]) * r / 2) ** 2;
+        const mpp = 2 * 6371008.8 * Math.asin(Math.min(1, Math.sqrt(hv))) / 10 || 1;
+        const cs = [inv(0, 0), inv(W, 0), inv(0, H), inv(W, H), inv(W / 2, 0), inv(W / 2, H), inv(0, H / 2), inv(W, H / 2)].filter(q => q.every(Number.isFinite));
+        const view = cs.length ? [Math.min(...cs.map(q => q[0])), Math.min(...cs.map(q => q[1])), Math.max(...cs.map(q => q[0])), Math.max(...cs.map(q => q[1]))] : bb.slice();
+        return {p, inv, k, mpp, W, H, view, merc: false, type};
     }
     const NICE = [1, 2, 5];
     /** l'échelle graphique : une longueur ronde (1, 2, 5 × 10ⁿ m) d'environ un cinquième de la largeur */
@@ -364,7 +382,7 @@
     function txtAttr(th, st, {size, fill, weight, italic, ls} = {}) {
         const sz = size ?? num(st.size, 14), font = fontStack(st.font || th.font), w = weight ?? (st.weight ?? th.weight ?? 400), it = italic ?? (st.italic ?? th.italic);
         const halo = st.halo ?? th.halo ?? 'halo', col = fill ?? (st.color || th.ink);
-        let h = ''; if (halo === 'halo') h = ` stroke="${esc(th.bg)}" stroke-width="${f1(sz * .25)}" paint-order="stroke" stroke-linejoin="round"`; else if (halo === 'contour') h = ` stroke="#000" stroke-width="${f1(sz * .08)}" paint-order="stroke"`;
+        let h = ''; if (halo === 'halo') h = ` stroke="${esc(st.haloColor || th.bg)}" stroke-width="${f1(st.haloWidth != null && st.haloWidth !== '' ? clamp(st.haloWidth, 0, 20) : sz * .25)}" paint-order="stroke" stroke-linejoin="round"`; else if (halo === 'contour') h = ` stroke="#000" stroke-width="${f1(sz * .08)}" paint-order="stroke"`;
         return `font-family="${esc(font)}" font-size="${f1(sz)}" font-weight="${num(w, 400)}"${it ? ' font-style="italic"' : ''} letter-spacing="${f2(ls ?? num(st.ls ?? th.ls, 0))}" fill="${esc(col)}"${h}`;
     }
     const up = (st, th, t) => ((st.caps ?? th.caps) ? String(t).toLocaleUpperCase('fr') : String(t));
@@ -428,6 +446,7 @@
         const boxOf = (c, x, y, anchor) => { const w = c.w, p = c.size * .18 + 1, x0 = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x; return [x0 - p, y - c.size * .82 - p, x0 + w + p, y + c.size * .24 + p]; };
         q.map((c, k) => k).sort((a, b) => q[b].prio - q[a].prio || a - b).forEach(k => {
             const c = q[k]; c.w = measureLabel(c.text, c.size, c.font); const h = c.size * 1.15;
+            if (c.always) { const [x, y, an] = first(c); taken.push(boxOf(c, x, y, an)); out[k] = txt(c, x, y, an); return; } // « toujours écrire » (étiquettes avancées)
             const tries = c.kind === 'poly'
                 ? [[0, 0], [0, -h], [0, h], [-c.w * .3, 0], [c.w * .3, 0], [0, -2 * h], [0, 2 * h], [-c.w * .3, -h], [c.w * .3, h], [c.w * .3, -h], [-c.w * .3, h]].map(([dx, dy]) => [c.x + dx, c.y + c.size * .35 + dy, 'middle'])
                     .filter(([x, y]) => !c.pb || (x >= c.pb[0] && x <= c.pb[2] && y - c.size * .35 >= c.pb[1] && y - c.size * .35 <= c.pb[3]))
@@ -475,6 +494,9 @@
             }
             if (L.type === 'image') {
                 if (!st.href) return tool ? `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-family="system-ui" font-size="14" fill="${esc(th.ink)}" opacity=".6">${esc(T('Calque image : choisis une image dans le panneau de droite'))}</text>` : '';
+                const gr = st.georef; if (gr && Array.isArray(gr.m) && gr.m.length === 6 && gr.m.every(Number.isFinite) && num(gr.w, 0) > 0 && num(gr.h, 0) > 0) { // 🗺 vieille carte calée (pixel de l'image → lon, lat)
+                    const m = gr.m, ll = (px, py) => pr.p(m[0] * px + m[1] * py + m[2], m[3] * px + m[4] * py + m[5]), s0 = ll(0, 0), s1 = ll(gr.w, 0), s2 = ll(0, gr.h);
+                    return `<image href="${esc(st.href)}" x="0" y="0" width="${f1(gr.w)}" height="${f1(gr.h)}" preserveAspectRatio="none" transform="matrix(${[(s1[0] - s0[0]) / gr.w, (s1[1] - s0[1]) / gr.w, (s2[0] - s0[0]) / gr.h, (s2[1] - s0[1]) / gr.h, s0[0], s0[1]].map(v => Math.round(v * 1e5) / 1e5).join(' ')})"/>`; }
                 let x = 0, y = 0, w = W, h = H; if (Array.isArray(st.bbox) && st.bbox.length === 4) { const a = pr.p(st.bbox[0], st.bbox[3]), b = pr.p(st.bbox[2], st.bbox[1]); x = a[0]; y = a[1]; w = b[0] - a[0]; h = b[1] - a[1]; }
                 return `<image href="${esc(st.href)}" x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" preserveAspectRatio="${st.fit === 'cover' ? 'xMidYMid slice' : 'none'}"/>`;
             }
@@ -504,7 +526,7 @@
                     if (sty?.fill) { const c = sty.fill(f); if (c) { fill = c; op = num(st.fillOpacity, .85); } }
                     out += `<path d="${d}" fill="${esc(fill)}" fill-opacity="${f2(op)}" fill-rule="evenodd" stroke="${sw > 0 ? esc(stroke) : 'none'}" stroke-width="${f1(sw)}" stroke-linejoin="round"${DASH(st.dash, sw)}>${tip || counts ? `<title>${esc(tip)}${counts ? ` : ${esc(T('{n} événement(s)', {n: counts[i]}))}` : ''}</title>` : ''}</path>`;
                     if (st.labels && nm) { const c = centroidOf(g), q = pr.p(c[0], c[1]); if (q[0] > 0 && q[0] < W && q[1] > 0 && q[1] < H) { const gb = geomBox(g), a = pr.p(gb[0], gb[3]), b = pr.p(gb[2], gb[1]), sz = num(st.size, 10);
-                        labels += labelSlot(labQ, {kind: 'poly', x: q[0], y: q[1], size: sz, text: up(st, th, nm), attrs: txtAttr(th, st, {size: sz}), font: labelFont(th, st), pb: [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])], prio: num(f.properties?.population, 0) || Math.abs((b[0] - a[0]) * (b[1] - a[1]))}); } }
+                        labels += labelSlot(labQ, {kind: 'poly', x: q[0], y: q[1], size: sz, text: up(st, th, nm), attrs: txtAttr(th, st, {size: sz}), font: labelFont(th, st), pb: [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])], prio: (num(f.properties?.population, 0) || Math.abs((b[0] - a[0]) * (b[1] - a[1]))) + num(st.labelPrio, 0) * 1e14, always: !!st.labelAlways}); } }
                 } else if (g.type === 'LineString' || g.type === 'MultiLineString') {
                     const lines = g.type === 'LineString' ? [g.coordinates] : g.coordinates, w = sw * (role === 'line' ? [0, .6, 1.15, 3.2][clamp(rank, 1, 3)] : 1);
                     const sk = sty?.fill?.(f) || stroke;
@@ -515,7 +537,7 @@
                             if (st.follow !== false) { const id = `${u}-ln${L.id}-${i}`; defs.push(`<path id="${id}" d="M${pts.map(p => f1(p[0]) + ' ' + f1(p[1])).join('L')}"/>`);
                                 labels += `<text ${txtAttr(th, st, {size: sz, fill: st.color || (role === 'water' ? th.labelColor : th.ink)})} dy="${role === 'water' ? f1(sz * .35) : f1(-w / 2 - 2)}"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc(up(st, th, nm))}</textPath></text>`; }
                             else { const m = pts[Math.floor(pts.length / 2)]; labels += `<text x="${f1(m[0])}" y="${f1(m[1] - w)}" text-anchor="middle" ${txtAttr(th, st, {size: sz, fill: st.color || (role === 'water' ? th.labelColor : th.ink)})}>${esc(up(st, th, nm))}</text>`; } } });
-                } else if (g.type === 'Point') { const q = pr.p(...g.coordinates), pc = sty?.fill?.(f) || (sty ? st.color : '') || stroke; out += `<g>${tip ? `<title>${esc(tip)}</title>` : ''}${shapeAt(q[0], q[1], num(sty?.size?.(f), num(st.pointSize, 2.5)), sty?.shape?.(f) || st.shape || 'rond', `fill="${esc(pc)}"${sty ? ` stroke="${esc(th.bg)}" stroke-width=".8"` : ''}`)}</g>`; if (st.labels && nm) labels += labelSlot(labQ, {kind: 'point', x: q[0], y: q[1], size: num(st.size, 10), text: up(st, th, nm), attrs: txtAttr(th, st, {size: num(st.size, 10)}), font: labelFont(th, st), prio: 1e12 / Math.max(1, rank)}); }
+                } else if (g.type === 'Point') { const q = pr.p(...g.coordinates), pc = sty?.fill?.(f) || (sty ? st.color : '') || stroke; out += `<g>${tip ? `<title>${esc(tip)}</title>` : ''}${shapeAt(q[0], q[1], num(sty?.size?.(f), num(st.pointSize, 2.5)), sty?.shape?.(f) || st.shape || 'rond', `fill="${esc(pc)}"${sty ? ` stroke="${esc(th.bg)}" stroke-width=".8"` : ''}`)}</g>`; if (st.labels && nm) labels += labelSlot(labQ, {kind: 'point', x: q[0], y: q[1], size: num(st.size, 10), text: up(st, th, nm), attrs: txtAttr(th, st, {size: num(st.size, 10)}), font: labelFont(th, st), prio: 1e12 / Math.max(1, rank) + num(st.labelPrio, 0) * 1e14, always: !!st.labelAlways}); }
             });
             if (sty?.legend?.length && st.legend !== false) legend.push(...sty.legend);
             else if (st.legend !== false && !counts && L.name && feats.length && role !== 'none') legend.push({kind: feats[0].geometry.type.includes('Line') ? 'line' : 'fill', label: L.name, color: feats[0].geometry.type.includes('Line') ? stroke : fillC, stroke, sw});
@@ -561,6 +583,7 @@
         body = `<g data-cl-fond="1">${body}</g><g data-cl-pan="1">`;
         spec.layers.forEach(L => { // du fond vers le dessus
             if (L.visible === false) return;
+            if (hooks.hide.some(fn => { try { return fn(L, spec, pr) === true; } catch (e) { console.error(e); return false; } })) return;
             let inner = ''; try { inner = draw(L); } catch (e) { console.error(e); inner = ''; }
             try { labObs.push(...labelObstacles(L, inner, th)); } catch (_) {} // points d'événements, symboles, textes et annotations
             const bl = L.blend && L.blend !== 'normal' ? ` style="mix-blend-mode:${esc(L.blend)}"` : '';
@@ -1087,7 +1110,8 @@
             if (!silent) opts.onClose?.(id);
             if (!silent && dirty && !ro && !id) A().toast?.(T('Carte fermée sans l’enregistrer.'));
         }
-        const api = {el, spec: () => clone(spec), set: s => { mutate(x => { Object.keys(x).forEach(k => delete x[k]); Object.assign(x, normalize(s)); }); }, close, save, id: () => id, select: lid => { sel = lid; drawAll(); }, redraw: () => drawAll(), drawMap: () => drawMap(), sel: () => sel, ro};
+        const api = {el, spec: () => clone(spec), set: s => { mutate(x => { Object.keys(x).forEach(k => delete x[k]); Object.assign(x, normalize(s)); }); }, close, save, id: () => id, select: lid => { sel = lid; drawAll(); }, redraw: () => drawAll(), drawMap: () => drawMap(), sel: () => sel, ro,
+            dataOf: lid => { const L = layerOf(lid); return L ? dataSync(L, spec) : null; }, load: lid => { const L = layerOf(lid); return L ? loadLayer(L, spec) : Promise.resolve(null); }};
         current = api;
         drawAll(); status(id && !dirty ? 'saved' : '');
         openHooks.forEach(fn => { try { fn(api, opts); } catch (e) { console.error(e); } });
