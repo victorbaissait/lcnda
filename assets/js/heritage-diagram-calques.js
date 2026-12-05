@@ -420,8 +420,8 @@
         const part = (key, inner) => { if (!inner) return null; let objs = []; try { objs = VI.importSvgText(head + defs + inner + '</svg>'); } catch (_) { objs = []; } if (!objs.length) return null;
             const g = {id: vuid(), type: 'group', name: `${ICONS[key] || (key.startsWith('zoom:') ? '🔍' : '')} ${nameOf(s0, key)}`.trim(), children: objs, dgKey: key, dgData: DATA(key)}; g.dgSig = sigOf(g); return g; };
         const kids = [part('fond', fond), part('carte', carte), ...layers.map(([k, h]) => part(k, h))].filter(Boolean);
-        const nm = String(name || o.title || i18n('Carte')).slice(0, 120), lk = !!linked && Number(id) > 0;
-        const group = {id: vuid(), type: 'group', name: `🗺 ${nm}`, clip: {id: vuid(), type: 'svgpath', name: i18n('Cadre'), d: `M0 0H${W}V${H}H0Z`, fill: '#000000', stroke: 'none', sw: 0}, children: kids,
+        const map = isMap(s0), nm = String(name || o.title || i18n(map ? 'Carte' : 'Diagramme')).slice(0, 120), lk = !!linked && Number(id) > 0;
+        const group = {id: vuid(), type: 'group', name: `${map ? '🗺' : '📊'} ${nm}`, clip: {id: vuid(), type: 'svgpath', name: i18n('Cadre'), d: `M0 0H${W}V${H}H0Z`, fill: '#000000', stroke: 'none', sw: 0}, children: kids,
             diagLink: {id: Number(id) || 0, linked: lk, sig: dataSig(s0), w: W, h: H, name: nm}};
         return {group, w: W, h: H};
     }

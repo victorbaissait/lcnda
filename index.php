@@ -1521,7 +1521,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-genealogies.js?v=7" defer></script>
 <script src="assets/js/heritage-periodicals.js?v=21" defer></script>
 <script src="assets/js/heritage-diagrams-render.js?v=15" defer></script>
-<script src="assets/js/heritage-diagrams.js?v=57" defer></script>
+<script src="assets/js/heritage-diagrams.js?v=58" defer></script>
 <script src="assets/js/app-diagrammes-onglet.js?v=9" defer></script><!-- 📈 l’onglet Diagrammes : tout s’ouvre dedans (galerie, éditeur, dossiers, ⭐, 🗑 corbeille) -->
 <script src="assets/js/heritage-diagram-options.js?v=12" defer></script>
 <script src="assets/js/heritage-diagram-genea.js?v=9" defer></script>
@@ -1605,7 +1605,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-diagram-graphique.js?v=19" defer></script>
 <script src="assets/js/heritage-diagram-nouveaux.js?v=8" defer></script>
 <script src="assets/js/heritage-diagram-manquants.js?v=4" defer></script>
-<script src="assets/js/heritage-diagram-assistant.js?v=4" defer></script>
+<script src="assets/js/heritage-diagram-assistant.js?v=5" defer></script>
 <script src="assets/js/heritage-diagram-lot-c.js?v=2" defer></script>
 <script src="assets/js/app-diagram-plus-core.js?v=2" defer></script>
 <script src="assets/js/heritage-diagram-plus.js?v=6" defer></script>
@@ -1620,6 +1620,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-diagram-nouveaux2.js?v=1" defer></script><!-- 📊 impasses, sources par génération, progression, grappes ADN, cM partagés, flux de la succession, arbre de dévolution, infographie d'une vie -->
 <script src="assets/js/heritage-diagram-nouveaux1.js?v=4" defer></script><!-- 📊 éventail de descendance, génogramme, consanguinité couple par couple, taille des familles, tresse des lignées, famille et Histoire, horizon, comparer deux familles -->
 <script src="assets/js/heritage-diagram-nouveaux4.js?v=2" defer></script><!-- 📊 barres d’erreur, barres OHLC, graphique Kagi, point et figure -->
+<script src="assets/js/heritage-diagram-logigramme.js?v=2" defer></script><!-- 🔀 arbre de décision / logigramme, clé, couloirs, métro, arête de poisson, cycle, états, possibilités, mur d’enquête, 2×2, frise qui se divise, chemin critique -->
 <script src="assets/js/heritage-diagram-couches.js?v=4" defer></script><!-- 🗂 carte en couches (superposer plusieurs cartes), ▦ motifs au lieu des couleurs -->
 <script src="assets/js/heritage-carte-libre.js?v=10" defer></script><!-- 🖌 Carte à dessiner : calques, styles tout faits, textes et annotations (type des Diagrammes, Outils de modification, « Dessiner cette carte ») -->
 <script src="assets/js/heritage-artist.js?v=19" defer></script>
@@ -1805,7 +1806,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-carte-libre-outils.js?v=5" defer></script><!-- 🖌 Carte à dessiner : outils (zone à X km, réunir, découper, temps), « ➕ Ajouter des données » (généalogie, listes de l’app, fichiers GeoJSON / Shapefile / GPX / KML / CSV…), 📅 calendriers (vague 2) -->
 <script src="assets/js/heritage-carte-libre-sig.js?v=2" defer></script><!-- 🖌 Carte à dessiner, vague 3 « façon QGIS » : questions (sans eval), géométrie (mesures, comptes par zone, le plus proche, Voronoï, enveloppes), relief, exports GeoJSON / KML / GPX / CSV / GeoPackage, style par règles, zoom, grille -->
 <script src="assets/js/heritage-carte-libre-sig-ui.js?v=2" defer></script><!-- 🖌 Carte à dessiner, vague 3 : les fenêtres et les modes (dessin, règle, calage, table, analyses, relief, cadastre, rideau, vues, export des données, groupes) -->
-<script src="assets/js/heritage-diagram-calques.js?v=1" defer></script><!-- 🗂 Diagrammes de carte : Calques (masquer, verrouiller, ordre, police), plus de réglages (frontières, mer, vignettes, papier ancien, parties cachées), « ✏ Dessin vectoriel » lié -->
+<script src="assets/js/heritage-diagram-calques.js?v=2" defer></script><!-- 🗂 Diagrammes de carte : Calques (masquer, verrouiller, ordre, police), plus de réglages (frontières, mer, vignettes, papier ancien, parties cachées), « ✏ Dessin vectoriel » lié -->
 <script src="assets/js/heritage-droit-pouvoir.js?v=4" defer></script>
 <script src="assets/js/heritage-brevets-annuaires.js?v=4" defer></script>
 <script src="assets/js/heritage-pays-memoire.js?v=4" defer></script>

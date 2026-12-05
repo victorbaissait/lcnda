@@ -158,12 +158,21 @@
             const rows = [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 60).map(([k, value]) => { const [from, to] = k.split('\u0001'); return {from, to, value}; });
             if (rows.length) { add('chordlines', titled(i18n('Les mariages entre familles'), q), 'Les noms en cercle, un trait par mariage entre deux familles.', {rows}); add('sankey', titled(i18n('Les mariages entre familles'), q), 'Des flux entre familles : la largeur dit le nombre de mariages.', {rows}); }
         }
-        const message = !S ? i18n('Je n’ai pas compris de quoi tu parles : essaie avec « naissances », « décès », « âge au décès », « prénoms », « métiers », « d’où viennent », « migrations », « mois », « mariages entre familles »…') : !items.length ? i18n('Compris, mais ta base n’a pas assez de données pour ça (ou les filtres sont trop serrés).') : '';
+        // 🔀 des dessins qui ne comptent rien (logigramme, clé, cycle, plan de métro…) : des mots les appellent, avec leur modèle prêt
+        // (ext.diagramAssistantWords = [{rx, kind, preset?, reason}], heritage-diagram-logigramme.js) ; placés devant les autres
+        const tf = ` ${fold(text)} `, hits = [];
+        (Array.isArray(ext.diagramAssistantWords) ? ext.diagramAssistantWords : []).forEach(w => {
+            const K0 = R()?.KINDS?.[w?.kind]; if (!K0 || !(w.rx instanceof RegExp) || !w.rx.test(tf) || hits.some(h => h.kind === w.kind)) return;
+            const p = w.preset && Array.isArray(K0.presets) ? K0.presets.find(x => x?.id === w.preset) : null;
+            let spec = null; try { spec = JSON.parse(JSON.stringify(p ? p.sample() : K0.sample())); } catch (_) { spec = null; } if (!spec) return;
+            hits.push({kind: w.kind, title: spec.o?.title || i18n(p?.label || K0.label), reason: i18n(w.reason || ''), spec: {...spec, kind: w.kind}}); });
+        if (hits.length) items.unshift(...hits);
+        const message = items.length ? '' : !S ? i18n('Je n’ai pas compris de quoi tu parles : essaie avec « naissances », « décès », « âge au décès », « prénoms », « métiers », « d’où viennent », « migrations », « mois », « mariages entre familles »…') : i18n('Compris, mais ta base n’a pas assez de données pour ça (ou les filtres sont trop serrés).');
         return {q, items: items.slice(0, 3), message};
     }
 
     /* ═════ dans la galerie ═════ */
-    const EXAMPLES = ['L’âge au décès selon le siècle', 'Les prénoms les plus donnés dans ma famille', 'D’où venaient les gens nés entre 1800 et 1850', 'Les naissances des hommes et des femmes au XIXe siècle', 'Les migrations de la famille', 'Les mariages entre familles', 'Les naissances selon le mois'];
+    const EXAMPLES = ['L’âge au décès selon le siècle', 'Les prénoms les plus donnés dans ma famille', 'D’où venaient les gens nés entre 1800 et 1850', 'Les naissances des hommes et des femmes au XIXe siècle', 'Les migrations de la famille', 'Les mariages entre familles', 'Les naissances selon le mois', 'Où chercher un acte : un arbre de décision'];
     const html = () => `<div class="h-dga" data-dga><label class="h-dga-lab" for="h-dga-q">💬 ${esc(i18n('Je veux représenter…'))}</label><div class="h-dga-row"><input id="h-dga-q" data-dga-q type="search" placeholder="${esc(i18n('ex. l’âge au décès selon le siècle'))}" autocomplete="off"><button type="button" class="button small" data-dga-go>${esc(i18n('Proposer', {ctx: 'diagramme'}))}</button></div>
         <div class="h-dga-ex">${EXAMPLES.map(x => `<button type="button" class="link-button" data-dga-ex>${esc(i18n(x))}</button>`).join(' · ')}</div><div class="h-dga-out" data-dga-out aria-live="polite"></div></div>`;
     let D = null;

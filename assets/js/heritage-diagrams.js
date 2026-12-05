@@ -47,7 +47,7 @@
         app.__critWrapped = true;
     }
     function critPanel(pane, kind, value, onSum, goSel = '') {
-        if (!ext.criteria || CRIT_SKIP.has(kind) || pane.querySelector('[data-crit-panel]')) return null;
+        if (!ext.criteria || CRIT_SKIP.has(kind) || R()?.KINDS?.[kind]?.noCrit || pane.querySelector('[data-crit-panel]')) return null; // noCrit : une sorte qui ne prend pas de personnes (modèles du logigramme)
         const go = goSel ? pane.querySelector(goSel) : [...pane.querySelectorAll('button')].find(b => [...b.attributes].some(a => /^data-[a-z0-9]+-go$/.test(a.name)) && !b.closest('details, [data-dgo-box]'));
         if (!go) return null; // rien à prendre dans la base : pas de critère
         const host = document.createElement('div'); host.className = 'h-crit-panel'; host.dataset.critPanel = kind;
@@ -385,6 +385,8 @@
             if (k === 'parliament') [['arc', '🌈', 'Arc élargi (Assemblée en éventail)'], ['horseshoe', '🧲', 'Fer à cheval'], ['westminster', '🇬🇧', 'Westminster (bancs face à face)'], ['circle', '⭕', 'Cercle complet (conseil)'], ['classroom', '🏫', 'Salle face à la tribune (conseil municipal…)']]
                 .forEach(([layout, icon, label]) => out.push({kind: k, icon, label, group: kind.group, o: {layout}}));
             if (k === 'timeline') { out.push({kind: k, icon: '🌳', label: 'Frise de vies (des personnes de la base)', group: kind.group, preset: 'lives'}); out.push({kind: k, icon: '🗓️', label: 'Planning (tâches d’une enquête, Gantt)', group: kind.group, preset: 'gantt'}); }
+            // kind.presets = [{id, icon, label, sample}] : des modèles prêts, chacun sa tuile (🔀 logigramme : « Où chercher un acte ? »… heritage-diagram-logigramme.js) ; le premier est l'exemple de la sorte
+            if (Array.isArray(kind.presets)) kind.presets.slice(1).forEach(p => { if (p && p.id && typeof p.sample === 'function') out.push({kind: k, icon: p.icon || kind.icon, label: p.label, group: kind.group, preset: p.id}); });
         }
         return out;
     };
@@ -392,6 +394,8 @@
         const kind = R().KINDS[t.kind], s = {kind: t.kind, ...clone(kind.sample())}; s.o = {...(s.o || {}), ...(t.o || {})};
         if (t.o?.layout === 'westminster') { s.o.title = 'Chambre'; s.rows = [{name: 'Président', seats: 1, color: '#444444', side: 'speaker'}, {name: 'Majorité', seats: 180, color: '#e15759', side: 'gov'}, {name: 'Opposition', seats: 140, color: '#4e79a7', side: 'opp'}, {name: 'Petits partis', seats: 30, color: '#f2c94c', side: 'opp'}, {name: 'Indépendants', seats: 12, color: '#bab0ac', side: 'cross'}]; }
         if (t.o?.layout === 'classroom' || t.o?.layout === 'circle') { s.o.title = 'Conseil municipal'; s.rows = [{name: 'Liste du maire', seats: 19, color: '#4e79a7'}, {name: 'Opposition', seats: 6, color: '#e15759'}, {name: 'Sans étiquette', seats: 2, color: '#bab0ac'}]; }
+        const own = t.preset && Array.isArray(kind.presets) ? kind.presets.find(p => p && p.id === t.preset) : null;
+        if (own) { const p = clone(own.sample()); Object.assign(s, p, {kind: t.kind}); s.o = {...(p.o || {})}; }
         if (t.preset === 'lives') Object.assign(s, {o: {title: 'Vies de la famille', order: 'start'}, rows: [{name: 'Jean Martin', roles: 'Homme', start: '1792', end: '1868'}, {name: 'Marie Durand', roles: 'Femme', start: '1798', end: '1871'}, {name: 'Pierre Martin', roles: 'Homme', start: '1820', end: '1890'}, {name: 'Rose Martin', roles: 'Femme', start: '1823', end: '1901'}],
             roles: [{role: 'Homme', color: '#4e79a7'}, {role: 'Femme', color: '#e15759'}], events: [{date: '1815', label: 'Mariage', kind: 'autre'}, {date: '1870', label: 'Guerre', kind: 'tour'}]});
         if (t.preset === 'gantt') Object.assign(s, {o: {title: i18n('Planning de recherche'), defaultRole: i18n('Tâche')}, rows: [{name: i18n('Relevés paroissiaux'), roles: i18n('Archives'), start: '2026-01', end: '2026-04'}, {name: i18n('Recensements'), roles: i18n('En ligne'), start: '2026-03', end: '2026-06'}, {name: i18n('Visite aux AD'), roles: i18n('Déplacement'), start: '2026-06-10', end: '2026-06-20'}, {name: i18n('Rédaction'), roles: i18n('Écriture'), start: '2026-07', end: '2026-12'}],
@@ -482,7 +486,7 @@
         const travel = d => { snap(); const j = hi + d; if (j < 0 || j >= hist.length) return; hi = j; const v = JSON.parse(hist[hi]); rec.name = v.name; spec = v.spec; rec.links = v.links; dlg.querySelector('[data-dg-name]').value = rec.name; onRename?.(rec.name); dirty = true; paint(); draw(); undoBtns(); ver++; clearTimeout(autoT); autoT = setTimeout(() => saveInline(), 300); };
         // « ✓ Enregistré » / « • modifié » au même endroit, sans toast (E1)
         const showStatus = () => window.LCNDA_UI?.savedStatus?.(dlg.querySelector('[data-ui-status]'), dirty ? 'dirty' : 'saved');
-        const draw = async () => { showStatus(); const dbtn = dlg.querySelector('[data-dg-draw]'); if (dbtn) dbtn.hidden = !(ext.carteLibre && kindOf().group === 'Cartes'); const vbtn = dlg.querySelector('[data-dg-vector]'); if (vbtn) vbtn.hidden = !(ext.diagramCalques?.toVector && ext.openVectorEditor && kindOf().group === 'Cartes'); const s = await resolveLive(spec); prev.innerHTML = R().svg(s); kindOf().afterDraw?.(prev, kindApi); ext.diagramPerso?.afterDraw(prev, s, kindApi); }; // ⚙️ Personnaliser : annotations à glisser, curseur ▶ des années (heritage-diagram-perso.js)
+        const draw = async () => { showStatus(); const dbtn = dlg.querySelector('[data-dg-draw]'); if (dbtn) dbtn.hidden = !(ext.carteLibre && kindOf().group === 'Cartes'); const vbtn = dlg.querySelector('[data-dg-vector]'); if (vbtn) { vbtn.hidden = !(ext.diagramCalques?.toVector && ext.openVectorEditor && (kindOf().group === 'Cartes' || kindOf().vector)); if (kindOf().group !== 'Cartes') vbtn.title = i18n('Ouvrir ce diagramme dans le Dessin vectoriel : chaque forme devient un objet à retoucher à la main'); } const s = await resolveLive(spec); prev.innerHTML = R().svg(s); kindOf().afterDraw?.(prev, kindApi); ext.diagramPerso?.afterDraw(prev, s, kindApi); }; // ⚙️ Personnaliser : annotations à glisser, curseur ▶ des années (heritage-diagram-perso.js)
         // kind.afterDraw(aperçu, api) : une sorte qui se règle aussi dans l'aperçu (cadrage d'une carte à la souris) ; api.set({réglages}) change spec.o
         // kind.dataPane(onglet, api) : une sorte qui enrichit son tableau (champ « Zone » des cartes) ; api.changed() : spec modifié à la main, redessiner
         const kindApi = {spec: () => spec, id: () => rec.id, name: () => rec.name, redraw: () => draw(), set: patch => { spec.o = {...(spec.o || {}), ...patch}; later(); if (tab === 'opts') { const y = pane.scrollTop; paint(); pane.scrollTop = y; } }, changed: () => later()};
@@ -526,7 +530,7 @@
             const k = spec.kind, people = k === 'timeline' || k === 'chrono', stats = TABLE_KINDS.includes(k) || STAT_KINDS.includes(k) || !!kindOf().pairs, kApp = kindOf().app;
             const tf = DGO()?.treeFields(k) || [], tq = DGO() ? DGO().norm({...(spec.live?.tq || {}), live: !!spec.live?.tree}) : null;
             // une sorte peut apporter ses propres données de l'arbre : kind.app = {sources: [[clé, nom]], fill: async (spec, clé) => spec}
-            return `<div class="h-dg-app">${kApp?.sources?.length ? `<h4>🌳 Des données de mon arbre</h4><p class="muted">Remplace le tableau par des chiffres calculés dans ta base (tu peux ensuite les retoucher à la main).</p><label>${stats ? 'Données' : 'Graphique'}<select data-dg-kapp>${kApp.sources.map(([key, label]) => `<option value="${esc(key)}" ${spec.live?.tree === key ? 'selected' : ''}>${esc(label)}</option>`).join('')}</select></label>${tf.length ? `<div data-dgo-tree>${DGO().html(tq, {fields: tf, kind: k, period: 'birth'})}</div>` : ''}<button type="button" class="button small" data-dg-kappgo>Prendre ces données</button>` : ''}${stats ? `<h4>📊 Des chiffres de l’app</h4><p class="muted">Remplace le tableau par des chiffres calculés dans ta base : « 🧮 Compter dans ma base » (ce qu’on compte, le groupe de personnes, la période, le regroupement… tout se règle ci-dessous), un exemple, une statistique de l’app ou un de « Mes graphiques » (faits dans Réglages → Éditeur de graphiques).</p>
+            return `<div class="h-dg-app">${kApp?.sources?.length ? `<h4>${esc(i18n(kApp.title || '🌳 Des données de mon arbre'))}</h4><p class="muted">${esc(i18n(kApp.hint || 'Remplace le tableau par des chiffres calculés dans ta base (tu peux ensuite les retoucher à la main).'))}</p><label>${stats ? 'Données' : 'Graphique'}<select data-dg-kapp>${kApp.sources.map(([key, label]) => `<option value="${esc(key)}" ${spec.live?.tree === key ? 'selected' : ''}>${esc(label)}</option>`).join('')}</select></label>${tf.length ? `<div data-dgo-tree>${DGO().html(tq, {fields: tf, kind: k, period: 'birth'})}</div>` : ''}<button type="button" class="button small" data-dg-kappgo>Prendre ces données</button>` : ''}${stats ? `<h4>📊 Des chiffres de l’app</h4><p class="muted">Remplace le tableau par des chiffres calculés dans ta base : « 🧮 Compter dans ma base » (ce qu’on compte, le groupe de personnes, la période, le regroupement… tout se règle ci-dessous), un exemple, une statistique de l’app ou un de « Mes graphiques » (faits dans Réglages → Éditeur de graphiques).</p>
                 <label>Graphique<select data-dg-src><option value="">Chargement…</option></select></label><div data-dgo-stats></div><button type="button" class="button small" data-dg-srcgo>Prendre ces chiffres</button>` : ''}
                 ${people ? `<h4>👥 Des personnes de la base</h4><p class="muted">${k === 'timeline' ? 'Chaque personne devient une ligne, de sa naissance à son décès (rôle : Homme ou Femme, à changer à volonté).' : 'Leurs naissances, mariages et décès deviennent des dates de la frise.'}</p>
                 <div class="h-pr-addlink" data-dg-pq>${window.LCNDA_PICKER.pickerField({name: 'dg_addp', kind: 'person'})}</div>` : ''}
@@ -566,7 +570,7 @@
                     if (acrit) { critFilterSpec(pane, spec, acrit); const cv = acrit.get(); if (cv.rules.some(r => ext.criteria.useful(r))) spec.crit = cv; else delete spec.crit; critAfter(pane, acrit); }
                     if (tq?.live) spec.live = {tree: key, label: kSel.selectedOptions[0]?.textContent || '', dg: O.dgParams(tq), tq: {...tq, live: true}, sum: tsum(tq)};
                     appSum = tq ? tsum(tq) : acrit ? lastSum : ''; // « Seulement : … » ou « ne changent pas ce dessin-ci » (critAfter)
-                    tab = 'data'; paint(); later(); toast('Données prises dans ton arbre.'); } catch (err) { toast(err.message, 'error'); } finally { b.disabled = false; } });
+                    tab = 'data'; paint(); later(); toast(i18n(kindOf().app?.done || 'Données prises dans ton arbre.')); } catch (err) { toast(err.message, 'error'); } finally { b.disabled = false; } });
             // 📊 des chiffres de l'app (« Graphique ») : la source, puis les options communes (ce qu'on compte, groupe, période, regroupement, tri, N premiers, Autres, Inconnu, unité, Tenir à jour)
             const sel = pane.querySelector('[data-dg-src]'), shost = pane.querySelector('[data-dgo-stats]');
             if (!sel) return;
@@ -795,8 +799,11 @@
         dlg.querySelector('[data-dg-type]').addEventListener('click', async () => {
             const t = await chooseType({current: spec.kind, title: 'Changer de type'}); if (!t) return;
             const isTable = k => TABLE_KINDS.includes(k) || !!R().KINDS[k]?.table, tableToTable = isTable(t.kind) && isTable(spec.kind); // kind.table : mêmes catégories × séries
-            const same = t.kind === spec.kind;
-            if (same || tableToTable) { spec.kind = t.kind; spec.o = {...spec.o, ...(t.o || {})}; }
+            const model = !!(t.preset && R().KINDS[t.kind]?.presets?.some(p => p?.id === t.preset)); // un modèle prêt de la même sorte (🔀 logigramme) : il remplace les données, « ↶ Annuler » pour revenir
+            const same = t.kind === spec.kind && !model;
+            if (model) { const before = clone(spec), keepO = {palette: spec.o?.palette, width: spec.o?.width, bg: spec.o?.bg}; spec = presetSpec(t); Object.entries(keepO).forEach(([k, v]) => { if (v !== undefined && v !== '') spec.o[k] = v; });
+                A().undoToast?.(i18n('Modèle pris : « {x} ».', {x: i18n(t.label)}), {icon: t.icon || '📋', undo: () => { spec = before; dirty = true; touched(); paint(); draw(); }}); }
+            else if (same || tableToTable) { spec.kind = t.kind; spec.o = {...spec.o, ...(t.o || {})}; }
             else { const hasData = (spec.rows || []).length; const keepO = {title: spec.o.title, subtitle: spec.o.subtitle, source: spec.o.source, palette: spec.o.palette, width: spec.o.width, bg: spec.o.bg};
                 if (hasData && !await A().confirmBox('Ce type ne lit pas le même tableau : l’exemple remplace tes données. Continuer ?', {title: 'Changer de type', okLabel: 'Remplacer mes données'})) return;
                 spec = presetSpec(t); Object.entries(keepO).forEach(([k, v]) => { if (v !== undefined && v !== '') spec.o[k] = v; }); }
