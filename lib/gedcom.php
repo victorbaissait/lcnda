@@ -894,12 +894,17 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
         $writeName = static function (array $n, ?string $type, ?string $lcndaType) use ($line, $version): void {
             $given = trim(implode(' ', array_filter([trim((string) ($n['first_name'] ?? '')), trim((string) ($n['middle_name'] ?? ''))])));
             $surname = trim((string) ($n['last_name'] ?? ''));
-            $line(1, 'NAME', trim($given . ' /' . $surname . '/ ' . trim((string) ($n['suffix'] ?? ''))));
+            // une particule (« de », « d’ », « van der »…) va avec le nom (SPFX), un titre (« Dr ») devant le prénom (NPFX)
+            $pre = trim((string) ($n['prefix'] ?? ''));
+            $spfx = $pre !== '' && $surname !== '' && name_prefix_is_particle($pre) ? $pre : '';
+            $fullSurname = $spfx !== '' ? (preg_match("/['’]$/u", $spfx) ? $spfx . $surname : $spfx . ' ' . $surname) : $surname;
+            $line(1, 'NAME', trim($given . ' /' . $fullSurname . '/ ' . trim((string) ($n['suffix'] ?? ''))));
             if ($type !== null) { $line(2, 'TYPE', $version === '7' ? strtoupper($type) : $type); } // GEDCOM 7 : AKA, MARRIED
             if ($lcndaType !== null) { $line(2, '_TYPE', $lcndaType); }
-            if (trim((string) ($n['prefix'] ?? '')) !== '') { $line(2, 'NPFX', (string) $n['prefix']); }
+            if ($pre !== '' && $spfx === '') { $line(2, 'NPFX', $pre); }
             if ($given !== '') { $line(2, 'GIVN', $given); }
             if (trim((string) ($n['middle_name'] ?? '')) !== '') { $line(2, '_MIDN', trim((string) $n['middle_name'])); }
+            if ($spfx !== '') { $line(2, 'SPFX', $spfx); }
             if ($surname !== '') { $line(2, 'SURN', $surname); }
             if (trim((string) ($n['suffix'] ?? '')) !== '') { $line(2, 'NSFX', (string) $n['suffix']); }
         };
@@ -1512,6 +1517,10 @@ function import_gedcom_into_db(PDO $pdo, string $path, ?string $mediaBaseDir = n
             if ($var === 'surname' && $keepSurname) { continue; }
             if (($c = gedimport_child($n, $tag)) && trim($c->value) !== '') { $$var = trim($c->value); }
         }
+        // retour d'un export LCNDA (ou d'un logiciel qui fait pareil) : « /de Lacombe/ » + SPFX de + SURN Lacombe → particule « de », nom « Lacombe »
+        if ($keepSurname && $prefix === '' && ($sp = trim((string) gedimport_child($n, 'SPFX')->value)) !== '' && name_prefix_is_particle($sp)
+            && ($sn = gedimport_child($n, 'SURN')) && ($sv = trim($sn->value)) !== ''
+            && in_array(mb_strtolower($surname), [mb_strtolower($sp . ' ' . $sv), mb_strtolower($sp . $sv)], true)) { $prefix = $sp; $surname = $sv; }
         $middle = '';
         if (($c = gedimport_child($n, '_MIDN')) && ($m = trim($c->value)) !== '' && str_ends_with($given, ' ' . $m)) {
             $middle = $m;

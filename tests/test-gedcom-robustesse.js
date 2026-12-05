@@ -559,6 +559,24 @@ ${deep}
             }
         });
 
+        await step('particule du nom (« de », « van ») : écrite dans NAME + SPFX/SURN (pas NPFX), relue pareille ; un titre « Dr » reste en NPFX', async () => {
+            const src = `0 @I1@ INDI\n1 NAME Jean /de LACOMBE/\n2 GIVN Jean\n2 SPFX de\n2 SURN LACOMBE\n1 SEX M\n0 @I2@ INDI\n1 NAME Anna /van VALOMBRE/\n2 SPFX van\n2 SURN VALOMBRE\n1 SEX F\n0 @I3@ INDI\n1 NAME Paul /DURAND/\n2 NPFX Dr\n2 SURN DURAND\n1 SEX M\n`;
+            for (const v of ['5.5.1', '7']) {
+                const first = await importOk(ged(src, '5.5.1'));
+                const rows = () => sql("SELECT first_name, prefix, last_name FROM persons ORDER BY id");
+                assert.deepEqual(rows().map(r => [r.prefix, r.last_name]), [['de', 'LACOMBE'], ['van', 'VALOMBRE'], ['Dr', 'DURAND']], 'import ' + v);
+                const txt = await exportGed(v);
+                assert.match(txt, /1 NAME Jean \/de LACOMBE\/\r?\n(2 [A-Z]+ .*\r?\n)*?2 SPFX de\r?\n2 SURN LACOMBE/, v);
+                assert.match(txt, /1 NAME Anna \/van VALOMBRE\//, v);
+                assert.match(txt, /2 NPFX Dr\r?\n/, v);
+                assert.doesNotMatch(txt, /2 NPFX (de|van)\r?\n/, v);
+                await undo(first);
+                const again = await importOk(txt, 'retour.ged');
+                assert.deepEqual(rows().map(r => [r.first_name, r.prefix, r.last_name]), [['Jean', 'de', 'LACOMBE'], ['Anna', 'van', 'VALOMBRE'], ['Paul', 'Dr', 'DURAND']], 'retour ' + v);
+                await undo(again);
+            }
+        });
+
         // ═══ 4. 50 000 fiches ═══
         await step('50 000 fiches (25 000 couples sur 12 générations) : import en moins de 4 minutes, Sosa 1 trouvé', async () => {
             const N = 50000; const lines = [HEAD()];
