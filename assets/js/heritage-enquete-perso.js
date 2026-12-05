@@ -9,6 +9,10 @@
  *     champs, compteur / objectif, questions-réponses, bloc composé, carte de l'enquête, recherche enregistrée, extrait d'acte, grille des
  *     sources, kanban, échéancier (rappels), courriers (+ lettre de demande aux archives), temps passé, petit arbre, arbre des hypothèses,
  *     lien vers une autre enquête, note vocale, croquis (le diagramme : le bloc « Diagramme » des fiches, « Comme dans les fiches ») ;
+ *     et 26 de plus (heritage-blocs-communs3.js / 4.js, lots 3 et 4 : candidats, paroisses voisines, dépouillement, ADN, contexte, presse,
+ *     preuve, prochaine étape, version à partager, fichiers joints, fil, bloc privé, mots-clés, parcours, adresse, cadastre, témoignage,
+ *     photo à dater, mots illisibles, bibliographie, où chercher, carte mentale, sommaire, confiance, changements, calendrier) — l'hôte
+ *     leur prête aussi ctx() (pistes, champs, recherches vides, conclusion), toc() et shareText() ;
  *     chacune renommable, avec icône et couleur, dans les modèles et « ⭐ Par défaut » (la forme sans le contenu) ; validées côté serveur
  *     (lib/enquetes_plus.php, enqp_custom_one) ; « ＋ Ajouter un bloc » : une recherche en haut, des rubriques repliables ;
  *     UN cadre commun pour tous les blocs (.enq-frame : un trait net, coins carrés, l'ombre bleue décalée, même marge, même en-tête),
@@ -188,6 +192,8 @@
     const widthOf = (e, k) => e.layout.widths[k] || BUILTIN.find(b => b[0] === k)?.[4] || '12';
     const isDefaultStatuses = st => st.length === DEF_STATUSES.length && st.every((s, i) => s.key === DEF_STATUSES[i].key && s.name === DEF_STATUSES[i].name && s.base === DEF_STATUSES[i].base && !s.color && !s.icon);
     const blockLabel = (e, k) => { const b = BUILTIN.find(x => x[0] === k); if (b) return `${b[1]} ${T(b[2])}`; const g = e.groups?.find(x => x.id === k); if (g) return `${g.icon || '🗂'} ${g.title || T('Section')}`; const f = e.fb?.find(x => x.id === k); if (f) return `${fbKind(f.type)[1]} ${fbTitle(f)}`; const c = e.custom.find(x => x.id === k); return c ? `${c.icon || KINDS[c.kind]?.[0] || '📝'} ${c.title || T('Cadre')}` : k; };
+    /** 🗂 le sommaire : un bloc riche sans titre prend le nom de sa sorte (« 📰 Revue de presse » plutôt que « Cadre ») */
+    const tocLabel = (e, k) => { const c = e.custom.find(x => x.id === k); if (c && !c.title) { const kk = ext.blocsCommuns?.kindOf?.(c.kind, 'enquete'); if (kk) return `${c.icon || kk[0]} ${T(kk[1])}`; } return blockLabel(e, k); };
 
     /* ═════════ l'enquête affichée ═════════ */
     let cur = {id: 0, perso: {}, places: {}, data: null, ctx: null};
@@ -199,7 +205,7 @@
         if (p.layout && typeof p.layout === 'object') { p.layout = obj(p.layout); p.layout.widths = obj(p.layout.widths); if ('parent' in p.layout) p.layout.parent = obj(p.layout.parent); }
         return p;
     }
-    function prepare(id, plus) { coteCache.clear(); /* une fiche de cote faite ailleurs (liste « 🏷 Cotes ») se voit tout de suite */ cur = {id: Number(id), perso: fixPerso(clone(plus?.extras?.perso)), places: obj(plus?.places), data: null, ctx: null, ex: plus?.extras || {}}; }
+    function prepare(id, plus) { coteCache.clear(); /* une fiche de cote faite ailleurs (liste « 🏷 Cotes ») se voit tout de suite */ cur = {id: Number(id), perso: fixPerso(clone(plus?.extras?.perso)), places: obj(plus?.places), data: null, ctx: null, ex: plus?.extras || {}, neg: Array.isArray(plus?.negatives) ? plus.negatives : []}; }
     const E = () => eff(cur.perso);
 
     /** enregistrer le réglage de l'enquête (tout), avec « ↶ Annuler » ; redessine la page */
@@ -526,7 +532,8 @@
         if (!l.length && !cm.length) return emptyLine('🗓', d?.reason ? T(d.reason) : T('Rien de noté pour ses lieux et son époque.'));
         return `<ul class="enq-xlist enq-ctx">${cm.map(c => `<li class="is-commune">🏛 <b>${esc(c.title)}</b> <small>${esc(c.detail)}</small>${src(c.url, c.src)}</li>`).join('')}${l.map(x => `<li${x.local ? ' class="is-local"' : ''}><b>${esc(x.from)}${x.to > x.from ? '–' + esc(x.to) : ''}</b> ${esc(x.title)}${x.local ? ` <span class="ui-badge is-green">${esc(T('près de chez lui·elle'))}</span>` : ''}${x.phrase ? `<br><small>${esc(x.phrase)}</small>` : ''}${x.hint ? `<br><small class="muted">💡 ${esc(x.hint)}</small>` : ''}${src(x.url, x.src)}</li>`).join('')}</ul>`;
     }
-    function pinsMap(points, width) {
+    /** des épingles sur le fond de carte hors ligne ; {line: true} : reliées dans l'ordre par un trait (🛤 Parcours d'une vie), p.num écrit sur l'épingle */
+    function pinsMap(points, width, opts = {}) {
         const W = Math.max(260, Math.min(1200, Math.round(width || 700))), H = Math.round(Math.min(380, Math.max(220, W * 0.5)));
         const px = (lat, lon, z) => { const n = 256 * 2 ** z, s = Math.sin(lat * Math.PI / 180); return [(lon + 180) / 360 * n, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n]; };
         const lats = points.map(x => x.lat), lons = points.map(x => x.lon);
@@ -536,7 +543,9 @@
         let tiles = '';
         for (let tx = Math.floor(left / 256); tx <= Math.floor((left + W) / 256); tx++) for (let ty = Math.floor(top / 256); ty <= Math.floor((top + H) / 256); ty++) { if (ty < 0 || ty >= world) continue; tiles += `<img class="enq-map-tile" alt="" loading="lazy" src="${esc(tile(z, tx, ty))}" style="left:${Math.round(tx * 256 - left)}px;top:${Math.round(ty * 256 - top)}px">`; }
         const ic = {person: '👤', linked: '👥', piste: '🧭'};
-        return `<div class="enq-map" style="height:${H}px;max-width:${W}px" role="img" aria-label="${esc(T('Carte des lieux de l’enquête'))}">${tiles}${points.map(p => { const [x, y] = px(p.lat, p.lon, z); return `<span class="enq-map-pin is-${esc(p.kind)}" style="left:${Math.round(x - left)}px;top:${Math.round(y - top)}px" title="${esc(`${p.name} · ${p.labels.join(' · ')}`)}"><span aria-hidden="true">${ic[p.kind] || '📍'}</span></span>`; }).join('')}</div>`;
+        const at = p => { const [x, y] = px(p.lat, p.lon, z); return [Math.round(x - left), Math.round(y - top)]; };
+        const line = opts.line && points.length > 1 ? `<svg class="enq-map-line" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${points.map(p => at(p).join(',')).join(' ')}"/></svg>` : '';
+        return `<div class="enq-map" style="height:${H}px;max-width:${W}px" role="img" aria-label="${esc(opts.label || T('Carte des lieux de l’enquête'))}">${tiles}${line}${points.map(p => { const [x, y] = at(p); return `<span class="enq-map-pin is-${esc(p.kind)}${p.num ? ' has-num' : ''}" style="left:${x}px;top:${y}px" title="${esc(`${p.name} · ${p.labels.join(' · ')}`)}"><span aria-hidden="true">${p.num ? esc(p.num) : ic[p.kind] || '📍'}</span></span>`; }).join('')}</div>`;
     }
     function mapBlockHtml(d, o, width) {
         const pts = d?.points || [];
@@ -706,7 +715,7 @@
     async function reportPrep(id, perso, order) {
         const keys = (order || []).filter(k => AUTO.includes(k) || NEEDS_PERSON.includes(k)), e = eff(perso), fbs = e.fb.filter(b => (order || []).includes(b.id));
         if (fbs.some(b => ['people', 'auto'].includes(b.type))) keys.push('fiches');
-        await X3()?.prep?.(arr(e.custom).filter(c => (order || []).includes(c.id))); // 🔎 🌳 🔗 les cadres à toi qui lisent la base : lus avant d'écrire le rapport
+        await X3()?.prep?.(arr(e.custom).filter(c => (order || []).includes(c.id)), H3()); // 🔎 🌳 🔗 les cadres à toi qui lisent la base : lus avant d'écrire le rapport
         if (!keys.length && !fbs.length) return {};
         const r = await get('blocks', {id, keys: keys.filter(k => AUTO.includes(k) || k === 'fiches').join(',')});
         for (const b of fbs.filter(x => x.type === 'photo' && x.inquiry)) { try { r['ep:' + b.inquiry] = await A().api('ep', {op: 'get', id: Number(b.inquiry)}); } catch (error) { r['ep:' + b.inquiry] = {error: error.message}; } }
@@ -944,7 +953,7 @@
         MORE.forEach(([k, ic, n, , , sec]) => { gen[k] = () => head(k, ic, T(n), T(LIB_SECTIONS.find(x => x[0] === sec)?.[1] || '').toUpperCase()) + `<div class="enq-xb" data-enq-xb="${k}">${moreBody(k, e, ctx, {ro})}</div>`; });
         const els = {};
         e.layout.order.forEach(key => {
-            const custom = e.custom.find(c => c.id === key), group = e.groups.find(g => g.id === key), fbb = e.fb.find(b => b.id === key);
+            const custom = e.custom.find(c => c.id === key && !(ro && c.kind === 'priv')), group = e.groups.find(g => g.id === key), fbb = e.fb.find(b => b.id === key); // 🔐 un bloc privé : jamais en consultation
             if (!BKEYS.includes(key) && !custom && !group && !fbb) return;
             const blk = document.createElement('section');
             blk.className = `enq-blk enq-w-${widthOf(e, key)}${e.layout.folded.includes(key) && !ro ? ' is-folded' : ''}${custom ? ' enq-custom' : ''}${group ? ' enq-group' : ''}${isMore(key) || fbb ? ' enq-more' : ''}${fbb ? ' enq-fb is-' + fbb.type : ''}`;
@@ -1137,7 +1146,18 @@
     /** l’adaptateur de l’hôte « enquete » pour la bibliothèque commune (heritage-blocs-communs.js) : où ranger (perso.custom), ↶ Annuler, consultation */
     const H3 = () => ({host: 'enquete', linkHtml, cleanUrl, rich, toast, dialog, kiosk, pinsMap, get, post, invId: () => cur.id, undoToast, fail: (el, m) => (UI().fail && el ? UI().fail(el, m) : toast(m, 'error')),
         getC: ref => custIn(E().custom, ref), saveC: (ref, mut, msg, opts) => save(p => { const x = custOf(p, ref); if (x) mut(x); }, msg, opts),
-        oldBody: (c, o) => (o.plain ? customReport(c) || `<p>—</p>` : customBody(c, o.ro)), oldReport: c => customReport(c) || '<p>—</p>'});
+        oldBody: (c, o) => (o.plain ? customReport(c) || `<p>—</p>` : customBody(c, o.ro)), oldReport: c => customReport(c) || '<p>—</p>',
+        // 🧱 lots 3 et 4 (heritage-blocs-communs3.js / 4.js) : ce que la page sait déjà (✅ preuve, 🎯 prochaine étape, 📆 calendrier), 🗂 le sommaire, 📤 le texte à partager
+        ctx: () => { const e = E(), inv = obj(cur.ctx?.inv); return {inv, items: arr(cur.data?.items), neg: arr(cur.neg), custom: e.custom, fields: iid => fieldsOf(e, iid), conclusion: cur.ex?.conclusion || '', proof: cur.ex?.proof || '', personId: Number(inv.person_id) || 0}; },
+        toc: () => { const e = E(), L = e.layout; return flatOrder(e).filter(k => !L.hidden.includes(k) && (BKEYS.includes(k) || e.custom.some(c => c.id === k) || e.groups.some(g => g.id === k) || e.fb.some(b => b.id === k))).map(k => ({id: k, kind: e.custom.find(c => c.id === k)?.kind || '', label: tocLabel(e, k), lvl: isGroup(k) ? 1 : L.parent[k] ? 3 : 2, sel: `[data-enq-blk="${CSS.escape(k)}"]`})); },
+        shareText: () => shareText()});
+    /** 📤 « Version à partager » : la question, ce qu'on sait, les pistes faites, la conclusion — en texte simple (le serveur retire les vivants) */
+    function shareText() {
+        const inv = obj(cur.ctx?.inv), items = arr(cur.data?.items), plain = t => { const d = document.createElement('div'); d.innerHTML = rich(String(t || ''), {plain: true}); return d.textContent.replace(/\n{3,}/g, '\n\n').trim(); };
+        const done = items.filter(i => ['explored', 'closed'].includes(String(i.status)) || /explor|done|dead/.test(String(i.status)));
+        return [inv.title ? `${inv.title}` : '', inv.person_name ? T('Au sujet de : {n}', {n: inv.person_name}) : '', inv.question ? `${T('La question')} :\n${plain(inv.question)}` : '', inv.known_facts ? `${T('Ce que je sais')} :\n${plain(inv.known_facts)}` : '',
+            done.length ? `${T('Ce qui a été cherché')} :\n${done.map(i => `- ${i.title}`).join('\n')}` : '', cur.ex?.conclusion ? `${T('Conclusion')} :\n${plain(cur.ex.conclusion)}` : ''].filter(Boolean).join('\n\n');
+    }
     /** ⭐ / modèles : un cadre sans son contenu (gardés : colonnes, champs, objectif, parties) */
     const custSkeleton = c => (X3()?.skeleton ? X3().skeleton(c) : {id: c.id, title: c.title, icon: c.icon, kind: c.kind, text: '', items: []});
 
@@ -1423,7 +1443,7 @@
             if (!name) { toast(T('Donne un nom au modèle.'), 'error'); return; }
             const m = {id: uid('m_'), name: name.slice(0, 80), icon: f.icon.value.trim().slice(0, 8) || '🧩', question: f.question.checked ? String(inv.question || '') : '',
                 items: f.items.checked ? items.map(it => [it.kind, it.title, ['to_explore_priority', 'to_explore'].includes(it.status) ? it.status : 'to_explore', it.url || '']) : [],
-                perso: {layout: e.layout, groups: e.groups, cadres: e.cadres, fb: e.fb.map(b => (b.type === 'photo' ? {...b, inquiry: 0} : b)), ...(f.content.checked && Object.keys(e.bx).length ? {bx: clone(e.bx)} : {}), custom: e.custom.map(c => (f.content.checked ? clone(c) : custSkeleton(c))), statuses: e.statuses, fields: e.fields, buttonsOff: e.buttonsOff, head: e.head, look: {...e.look, cover: 0}}};
+                perso: {layout: e.layout, groups: e.groups, cadres: e.cadres, fb: e.fb.map(b => (b.type === 'photo' ? {...b, inquiry: 0} : b)), ...(f.content.checked && Object.keys(e.bx).length ? {bx: clone(e.bx)} : {}), custom: e.custom.map(c => (f.content.checked && c.kind !== 'priv' ? clone(c) : custSkeleton(c))), /* 🔐 un bloc privé : jamais son contenu dans un modèle */ statuses: e.statuses, fields: e.fields, buttonsOff: e.buttonsOff, head: e.head, look: {...e.look, cover: 0}}};
             dlg.close();
             const act = () => lsSet(MKEY, [...models(), m]);
             if (A().undoLocalChange) A().undoLocalChange(T('Modèle « {n} » enregistré : « 🗂 Depuis un modèle… »', {n: m.name}), [MKEY], act); else { act(); toast(T('Modèle « {n} » enregistré', {n: m.name})); }

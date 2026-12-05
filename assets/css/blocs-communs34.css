@@ -1,0 +1,143 @@
+/* LCNDA — 🧱 blocs riches, lots 3 et 4 (heritage-blocs-communs3.js, heritage-blocs-communs4.js) : enquête ET fiches.
+ * Traits noirs nets, coins carrés, ombre bleue décalée pour ce qui se détache ; rien ne déborde à 390 px ; mode sombre plus bas. */
+.enq-k-scroll { max-width: 100%; overflow-x: auto; }
+.enq-k-qhead { margin: 0 0 6px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; min-width: 0; overflow-wrap: anywhere; }
+.enq-k-note { margin: 6px 0 0; overflow-wrap: anywhere; }
+.enq-k-inline { display: inline-flex; gap: 4px; align-items: center; }
+.enq-k-inline select { max-width: 9rem; }
+.enq-k-acts { display: inline-flex; flex-wrap: wrap; gap: 2px; margin-left: 4px; vertical-align: middle; }
+.enq-k-h4 { margin: 10px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+.enq-k-warn { margin: 0 0 6px; padding: 6px 10px; border: 2px solid #b42318; background: #fde2df; color: #7a1a10; font-weight: 600; }
+.enq-k-okline { margin: 0 0 6px; padding: 6px 10px; border: 2px solid #1aa34a; background: #e3f6e9; color: #0f5a2a; }
+.enq-k-st { white-space: nowrap; font-size: 13px; }
+.enq-k-inlineform, .enq-k-tagform, .enq-k-thform { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+.enq-k-inlineform input:not([type=date]), .enq-k-tagform input { flex: 1 1 10rem; min-width: 0; }
+.enq-k-thform input { flex: 1 1 9rem; min-width: 0; } .enq-k-thform textarea { flex: 1 1 100%; min-width: 0; }
+.enq-k-filter { width: 100%; margin-bottom: 6px; }
+.enq-k-pick { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow: auto; display: grid; gap: 2px; }
+.enq-k-pick label { overflow-wrap: anywhere; }
+
+/* 👥 candidats */
+.enq-k-cands th[scope=row] { white-space: nowrap; font-size: 13px; color: var(--muted); }
+.enq-k-cands .is-base { background: rgba(5, 93, 255, .07); }
+.enq-k-score { font-size: 1.1em; } .enq-k-score.is-hi { color: #0f7a35; } .enq-k-score.is-mid { color: #a86b00; } .enq-k-score.is-lo { color: #b42318; }
+.enq-k-sugg { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 6px 0 0; }
+
+/* ⛪ 🌐 listes à états */
+.enq-k-par, .enq-k-where { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.enq-k-par li, .enq-k-where li { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; justify-content: space-between; padding: 4px 6px; border-left: 4px solid #c9ced6; min-width: 0; }
+.enq-k-par li > span, .enq-k-where li > span { flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
+.enq-k-par li select, .enq-k-where li select { max-width: 100%; }
+.enq-k-par .is-found, .enq-k-where .is-found { border-left-color: #1aa34a; }
+.enq-k-par .is-none, .enq-k-where .is-none { border-left-color: #8a8f98; opacity: .8; }
+.enq-k-par .is-seen, .enq-k-where .is-done { border-left-color: #c98f00; }
+
+/* 📖 🧬 📰 📎 💬 */
+.enq-k-dep td { font-size: 13px; }
+.enq-k-dna, .enq-k-press, .enq-k-files, .enq-k-clues, .enq-k-bib, .enq-k-addr, .enq-k-route, .enq-k-chg, .enq-k-calcs, .enq-k-callist, .enq-k-marks { margin: 4px 0; padding-left: 18px; display: grid; gap: 4px; }
+.enq-k-dna li, .enq-k-press li, .enq-k-files li, .enq-k-clues li, .enq-k-bib li, .enq-k-addr li, .enq-k-route li, .enq-k-chg li, .enq-k-marks li { overflow-wrap: anywhere; min-width: 0; }
+.enq-k-files li { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: space-between; }
+.enq-k-files a { font-weight: 600; }
+.enq-k-prh { margin: 0; } .enq-k-prx { margin: 4px 0; padding: 2px 0 2px 10px; border-left: 3px solid var(--line-color, #bbb); white-space: pre-wrap; }
+.enq-k-thread { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.enq-k-thread li { border: 2px solid var(--ink, #111); padding: 6px 10px; box-shadow: 3px 3px 0 var(--blue-bright, #055dff); background: var(--card-bg, #fff); min-width: 0; }
+.enq-k-thh { margin: 0 0 2px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+.enq-k-tht { margin: 0; overflow-wrap: anywhere; }
+
+/* ✅ 🎯 */
+.enq-k-gpsl { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.enq-k-gps-h { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.enq-k-gps.is-miss b { color: #b42318; }
+.enq-k-hint { color: var(--muted); } .enq-k-hint.is-good { color: #0f7a35; }
+.enq-k-next1 { margin: 0 0 6px; padding: 8px 12px; border: 2px solid var(--ink, #111); box-shadow: 4px 4px 0 var(--blue-bright, #055dff); font-size: 1.05em; overflow-wrap: anywhere; }
+.enq-k-nextl { margin: 4px 0; padding-left: 20px; display: grid; gap: 4px; }
+
+/* 📤 🔐 🏷 */
+.enq-k-share { white-space: pre-wrap; font-family: inherit; margin: 0; padding: 8px 10px; border: 2px solid var(--ink, #111); background: var(--card-bg, #fff); max-height: 24rem; overflow: auto; overflow-wrap: anywhere; }
+.enq-k-privnote { margin: 0 0 6px; padding: 4px 8px; border: 2px dashed #7a1a10; color: #7a1a10; font-size: 13px; }
+.enq-k-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.enq-k-tag { display: inline-flex; align-items: center; gap: 2px; border: 2px solid var(--ink, #111); padding: 0 6px; font-size: 13px; background: var(--card-bg, #fff); }
+.enq-k-tagx { border: 0; background: none; color: inherit; cursor: pointer; font-size: 15px; padding: 0 2px; line-height: 1; }
+.enq-k-tagbar { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 0 0 0 8px; max-width: 100%; }
+.h-fi-tagbar { display: flex; margin: 0 0 10px; }
+.enq-k-tagf { border: 2px solid var(--ink, #111); background: var(--card-bg, #fff); color: inherit; padding: 1px 8px; font: inherit; font-size: 13px; cursor: pointer; border-radius: 0; }
+.enq-k-tagf.is-on { background: var(--blue-bright, #055dff); color: #fff; box-shadow: 2px 2px 0 var(--ink, #111); }
+
+/* 🛤 la carte reliée */
+.enq-map-line { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.enq-map-line polyline { fill: none; stroke: #d0182f; stroke-width: 3; stroke-dasharray: 8 5; stroke-linejoin: round; }
+.enq-map-pin.has-num > span { font-size: 11px; font-weight: 800; }
+
+/* 📐 🔤 📸 les images */
+.enq-k-plan { position: relative; display: inline-block; max-width: 100%; border: 2px solid var(--ink, #111); }
+.enq-k-plan img { display: block; max-width: 100%; max-height: 32rem; }
+.enq-k-mark { position: absolute; border: 3px solid #d92d20; background: rgba(217, 45, 32, .12); box-sizing: border-box; }
+.enq-k-mark b { position: absolute; left: -3px; top: -3px; background: #d92d20; color: #fff; font-size: 11px; padding: 0 4px; }
+.enq-k-rectpad { position: relative; display: inline-block; max-width: 100%; touch-action: none; cursor: crosshair; border: 2px solid var(--ink, #111); user-select: none; }
+.enq-k-rectpad img { display: block; max-width: 100%; max-height: 55vh; pointer-events: none; }
+.enq-k-rect { position: absolute; border: 3px solid #d92d20; background: rgba(217, 45, 32, .15); box-sizing: border-box; pointer-events: none; }
+.enq-k-rectnums { grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); }
+.enq-k-pdpic { margin: 0 0 6px; } .enq-k-pdpic img { display: block; max-width: 100%; max-height: 22rem; border: 2px solid var(--ink, #111); }
+.enq-k-pdg { margin: 4px 0; } .enq-k-pdg fieldset { border: 1px solid var(--line-color, #bbb); margin: 4px 0; display: grid; gap: 2px; min-width: 0; }
+.enq-k-words { margin: 0; padding-left: 20px; display: grid; gap: 10px; }
+.enq-k-words > li { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; min-width: 0; }
+.enq-k-wcrop { flex: 0 1 16rem; min-width: 0; }
+.enq-k-crop { display: block; width: 100%; max-height: 6rem; border: 2px solid var(--ink, #111); background: #fff; }
+.enq-k-wr { flex: 1 1 10rem; min-width: 0; }
+.enq-k-reads { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.enq-k-reads .is-pick { font-weight: 700; }
+.enq-k-readb { border: 0; background: none; cursor: pointer; font-size: 15px; padding: 0 2px; color: inherit; }
+
+/* 🗣 */
+.enq-k-qs { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.enq-k-qs li { overflow-wrap: anywhere; } .enq-k-qs li.is-done { color: var(--muted); text-decoration: line-through; }
+.enq-k-voice audio { display: block; width: 100%; max-width: 26rem; margin-top: 2px; }
+
+/* 🧠 carte mentale */
+.enq-k-mindbox { border: 2px solid var(--ink, #111); background: var(--card-bg, #fff); }
+.enq-k-mind { display: block; width: 100%; height: auto; touch-action: none; color: var(--ink, #111); }
+.enq-k-mn rect { fill: #fff; stroke: #111; stroke-width: 2; }
+.enq-k-mn text { font-size: 16px; fill: #111; pointer-events: none; }
+.enq-k-mn[tabindex] { cursor: grab; outline: none; }
+.enq-k-mn[tabindex]:focus rect, .enq-k-mn.is-drag rect { stroke: #055dff; stroke-width: 4; }
+.enq-k-mar line { stroke: currentColor; stroke-width: 2; }
+.enq-k-mar text { font-size: 13px; fill: currentColor; }
+.enq-k-mlist ul { margin: 4px 0; padding-left: 18px; }
+.enq-k-swatch span { display: inline-block; min-width: 1.6rem; height: 1.2rem; border: 2px solid var(--ink, #111); vertical-align: middle; font-size: 11px; }
+
+/* 🗂 📊 📆 */
+.enq-k-toc { margin: 0; padding-left: 22px; display: grid; gap: 2px; }
+.enq-k-toc .lvl-1 { font-weight: 700; margin-top: 4px; } .enq-k-toc .lvl-3 { margin-left: 14px; }
+.enq-k-conf tr.is-one td { background: #fde2df; } .enq-k-conf tr.is-zero td { color: var(--muted); }
+.enq-k-conf-b { white-space: nowrap; font-weight: 600; } .enq-k-conf-b.is-one { color: #b42318; } .enq-k-conf-b.is-ok { color: #0f7a35; }
+.enq-k-calh { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; margin-bottom: 4px; text-transform: capitalize; }
+.enq-k-calnav { display: inline-flex; gap: 2px; }
+.enq-k-cal { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.enq-k-cal th { font-size: 11px; font-weight: 700; padding: 2px 0; text-transform: capitalize; overflow: hidden; }
+.enq-k-cal td { border: 1px solid var(--ink, #111); height: 2.6rem; vertical-align: top; padding: 1px 2px; font-size: 12px; overflow: hidden; }
+.enq-k-cal td.is-today { outline: 3px solid #055dff; outline-offset: -3px; }
+.enq-k-cal td.has-ev { background: rgba(5, 93, 255, .08); }
+.enq-k-cald { display: block; font-weight: 700; }
+.enq-k-calev { display: block; font-size: 11px; white-space: nowrap; overflow: hidden; }
+
+/* 🌙 sombre */
+:root[data-theme="dark"] .enq-k-warn { background: #3a1714; color: #ffb4ab; border-color: #ff6b5e; }
+:root[data-theme="dark"] .enq-k-okline { background: #12301d; color: #a6e9b9; border-color: #3ccf6e; }
+:root[data-theme="dark"] .enq-k-privnote { color: #ffb4ab; border-color: #ff6b5e; }
+:root[data-theme="dark"] .enq-k-thread li, :root[data-theme="dark"] .enq-k-share, :root[data-theme="dark"] .enq-k-tag, :root[data-theme="dark"] .enq-k-tagf, :root[data-theme="dark"] .enq-k-mindbox { background: #242424; color: #e8e8e8; border-color: #e8e8e8; }
+:root[data-theme="dark"] .enq-k-tagf.is-on { background: #3b7bff; color: #fff; }
+:root[data-theme="dark"] .enq-k-next1 { border-color: #e8e8e8; }
+:root[data-theme="dark"] .enq-k-mind { color: #e8e8e8; }
+:root[data-theme="dark"] .enq-k-mn rect { fill: #2e2e2e; stroke: #e8e8e8; }
+:root[data-theme="dark"] .enq-k-mn text { fill: #e8e8e8; }
+:root[data-theme="dark"] .enq-k-conf tr.is-one td { background: #3a1714; }
+:root[data-theme="dark"] .enq-k-cal td { border-color: #8a8f98; }
+:root[data-theme="dark"] .enq-k-cal td.has-ev { background: rgba(59, 123, 255, .18); }
+:root[data-theme="dark"] .enq-k-score.is-hi, :root[data-theme="dark"] .enq-k-hint.is-good, :root[data-theme="dark"] .enq-k-conf-b.is-ok { color: #6fe39a; }
+:root[data-theme="dark"] .enq-k-score.is-lo, :root[data-theme="dark"] .enq-k-gps.is-miss b, :root[data-theme="dark"] .enq-k-conf-b.is-one { color: #ff8a7e; }
+:root[data-theme="dark"] .enq-k-cands .is-base { background: rgba(59, 123, 255, .16); }
+@media (max-width: 520px) {
+    .enq-k-cal td { height: 2.2rem; font-size: 11px; }
+    .enq-k-calev { font-size: 9px; }
+    .enq-k-wcrop { flex-basis: 100%; }
+}

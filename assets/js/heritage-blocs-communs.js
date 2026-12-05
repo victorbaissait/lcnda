@@ -14,6 +14,8 @@
  *  sources, documents de la base, liens web « ↗ Nom du site » sans utm_*…) · 🧾 Fiche à champs · 📈 Compteur / objectif ·
  *  ❓ Questions-réponses (ouverte / résolue) · 🧱 Bloc composé (plusieurs parties dans un seul cadre ; adresse « c_… / p_… »).
  *  La suite (carte, recherche enregistrée, extrait d'acte, grille des sources…) : heritage-blocs-communs2.js, branchée par add().
+ *  Lots 3 et 4 (candidats, paroisses voisines, dépouillement, preuve, fichiers joints, bloc privé, carte mentale, sommaire…) :
+ *  heritage-blocs-communs3.js et heritage-blocs-communs4.js (add({… NOPART}) : ces sortes-là jamais dans un bloc composé).
  * API : window.LCNDA_EXT.blocsCommuns (= enqCadresPlus) = {KINDS, HOSTS, LIB, libFor(host), fits(kind, host), kindOf(kind, host),
  *       fresh, skeleton, body, report, bind, prep, reportCss, add}. Essais : tests/test-enquete-perso.js, tests/test-fiches-blocs-communs.js */
 (() => {
@@ -82,7 +84,7 @@
     const PLUGS = [];
     const plugOf = k => PLUGS.find(x => x.KINDS && x.KINDS[k]);
     function add(pl) {
-        PLUGS.push(pl); Object.assign(KINDS, pl.KINDS || {}); LIB.push(...(pl.LIB || [])); Object.assign(HOSTS, pl.HOSTS || {}); Object.assign(GROUP, pl.GROUP || {}); Object.assign(ENQ_GROUP, pl.ENQ_GROUP || {}); Object.entries(pl.LABELS || {}).forEach(([h, v]) => { LABELS[h] = {...LABELS[h], ...v}; }); PART_KINDS.push(...Object.keys(pl.KINDS || {}).filter(k => !PART_KINDS.includes(k)));
+        PLUGS.push(pl); Object.assign(KINDS, pl.KINDS || {}); LIB.push(...(pl.LIB || [])); Object.assign(HOSTS, pl.HOSTS || {}); Object.assign(GROUP, pl.GROUP || {}); Object.assign(ENQ_GROUP, pl.ENQ_GROUP || {}); Object.entries(pl.LABELS || {}).forEach(([h, v]) => { LABELS[h] = {...LABELS[h], ...v}; }); PART_KINDS.push(...Object.keys(pl.KINDS || {}).filter(k => !PART_KINDS.includes(k) && !arr(pl.NOPART).includes(k))); // NOPART : jamais dans un bloc composé (bloc privé, sommaire…)
         api.reportCss = reportCss + PLUGS.map(x => x.reportCss || '').join('');
     }
     /** une nouvelle sorte, prête à remplir */
@@ -256,6 +258,7 @@
     }
     /** pour le rapport (imprimé, exporté) : sans bouton ni formulaire */
     function report(c, H) {
+        if (c.kind === 'priv') return ''; // 🔐 un bloc privé n'est jamais imprimé ni exporté
         const o = {ro: true, plain: true};
         const head = `<h2>${esc(c.icon || kindOf(c.kind, H.host)[0])} ${esc(c.title || T(kindOf(c.kind, H.host)[1]))}</h2>`;
         if (c.kind === 'compose') return head + arr(c.parts).map(p => `<h3>${esc(p.icon || kindOf(p.kind, H.host)[0])} ${esc(p.title || T(kindOf(p.kind, H.host)[1]))}</h3>${KINDS[p.kind] ? body(p, o, H) : H.oldReport(p)}`).join('');
@@ -446,7 +449,7 @@
     }
 
     /** pour le rapport : les données à lire d'abord (recherche enregistrée, petit arbre, autre enquête…) */
-    const prep = list => Promise.all(PLUGS.map(pl => (pl.prep ? pl.prep(arr(list)).catch(() => null) : null)));
+    const prep = (list, H) => Promise.all(PLUGS.map(pl => (pl.prep ? pl.prep(arr(list), H).catch(() => null) : null)));
     const api = {stripHtml, KINDS, HOSTS, LIB, TYPES, PART_KINDS, GROUPS, GROUP, ENQ_GROUP, groupsFor, libSearch, libSearchHtml, fits, libFor, fresh, skeleton, body, report, bind, reportCss, kindOf, add, prep};
     ext.blocsCommuns = api;
     ext.enqCadresPlus = api; // le nom d'avant (heritage-enquete-perso.js)

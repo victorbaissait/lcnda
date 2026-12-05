@@ -25,8 +25,10 @@ const {findPhp, phpRuntimeArgs, devBundledPhp} = require('../electron/php-server
 let fails = 0;
 const t = async (name, fn) => { if (process.env.FBC_ONLY && !new RegExp(process.env.FBC_ONLY).test(name)) return; try { await fn(); console.log('✓ ' + name); } catch (e) { fails++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 8).join('\n  ')); } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const SHARED = ['table', 'fields', 'qa', 'compose', 'map', 'query', 'excerpt', 'grid', 'ptree', 'htree', 'inv', 'voice', 'sketch'];
-const ENQ_ONLY = ['timeline', 'gallery', 'links', 'counter', 'kanban', 'sched', 'mail', 'chrono', 'list'];
+const SHARED = ['table', 'fields', 'qa', 'compose', 'map', 'query', 'excerpt', 'grid', 'ptree', 'htree', 'inv', 'voice', 'sketch',
+    // 🧱 lots 3 et 4 (heritage-blocs-communs3.js / 4.js ; essais à part : tests/test-blocs-communs34.js)
+    'epoque', 'press', 'datecalc', 'share', 'files', 'thread', 'priv', 'tags', 'route', 'addr', 'cadas', 'oral', 'photod', 'biblio', 'where2', 'mind', 'toc', 'changes'];
+const ENQ_ONLY = ['timeline', 'gallery', 'links', 'counter', 'kanban', 'sched', 'mail', 'chrono', 'list', 'cands', 'parishes', 'depouil', 'dnam', 'proof', 'next', 'illeg', 'conf', 'cal'];
 const HABITUELS = ['text', 'images', 'people', 'dates', 'quote', 'links', 'divider', 'screen', 'diagram', 'widget', 'photomap', 'auto', 'basket', 'data'];
 
 (async () => {
@@ -196,7 +198,7 @@ echo json_encode(topic_kits_kiosk($pdo, $blocks), JSON_UNESCAPED_UNICODE);`));
             await toastUndo('ajouté');
             assert.strictEqual((await kits(SID)).length, 0, '↶ : retiré'); assert.strictEqual(confirms, 0, 'jamais de confirm()');
         });
-        await t('les 13 sortes partagées se créent dans une fiche, chacune dans le cadre commun (un trait, coins carrés, l’ombre)', async () => {
+        await t('les sortes partagées (13, puis 18 des lots 3 et 4) se créent dans une fiche, chacune dans le cadre commun (un trait, coins carrés, l’ombre)', async () => {
             for (const k of SHARED) await addKit(k);
             const k = await kits(SID); assert.deepStrictEqual(k.map(b => b.kit.kind), SHARED);
             const r = await p.evaluate(() => [...document.querySelectorAll('#workspace .h-fi-block')].filter(b => b.querySelector('.h-fi-kit')).map(b => { const s = getComputedStyle(b); return {bw: s.borderTopWidth, radius: s.borderTopLeftRadius, shadow: s.boxShadow !== 'none', head: !!b.querySelector('.card-head h3, .card-head')}; }));

@@ -481,8 +481,8 @@
         // 🔄 relu à chaque ouverture : les recherches, l'arbre, l'autre enquête
         for (const k of [...cache.keys()]) if (/^(q|kin|inv):/.test(k)) cache.delete(k);
         const hydrate = () => page.querySelectorAll('[data-enq-k-load]:not([data-enq-k-busy])').forEach(el => {
-            el.dataset.enqKBusy = '1'; const [ref, c] = cOf(el); if (!c) return;
-            const all = needOf(c), want = all.find(x => x[0] === el.dataset.enqKLoad) || all[0]; if (!want) return;
+            const [ref, c] = cOf(el); if (!c || !KINDS[c.kind]) return; // les sortes des lots 3 et 4 se lisent dans leur fichier (heritage-blocs-communs3.js / 4.js)
+            const all = needOf(c), want = all.find(x => x[0] === el.dataset.enqKLoad) || all[0]; if (!want) return; el.dataset.enqKBusy = '1';
             load(want[0], want[1]).then(() => rerender(ref));
         });
         hydrate(); page.addEventListener('enq-k-drawn', hydrate);

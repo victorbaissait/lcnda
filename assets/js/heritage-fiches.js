@@ -7,6 +7,8 @@
  * ↩ « Cité dans » en bas de la fiche, et « 📒 Fiches qui la citent » sur la fiche d'une personne ; 🕘 Versions (L3) ;
  * bloc 🤖 « Les personnes de la base qui… » ; ⤓ Exporter (Markdown, page web) ; suppression d'une fiche ou d'un modèle
  * tout de suite avec « ↶ Annuler » ; mode consultation : rien à modifier ; « Chercher dans cette page » (R13).
+ * 🧱 Blocs riches (heritage-blocs-communs*.js, lots 1 à 4) : l'hôte leur prête toc() (🗂 sommaire), shareText() (📤 version à partager),
+ * peopleIds() (🔁 ce qui a changé) ; 🔐 un bloc privé n'est jamais imprimé, exporté ni partagé (pub()) ; 🏷 les mots-clés filtrent la liste.
  */
 (() => {
     'use strict';
@@ -60,11 +62,18 @@
     const isKit = b => !!(b && b.type === 'kit' && b.kit && LIBK()?.KINDS?.[b.kit.kind]);
     const kindOfB = b => { if (b?.type !== 'kit') return kindOf(b?.type); const k = LIBK()?.kindOf?.(b.kit?.kind, 'fiche') || ['🧱', 'Bloc']; return ['kit', b.kit?.icon || k[0], k[1], '']; };
     const kitIn = (blocks, ref) => { const [cid, pid] = String(ref).split('/'); const b = (blocks || []).find(x => x?.type === 'kit' && x.kit?.id === cid); if (!b) return null; return pid ? (Array.isArray(b.kit.parts) ? b.kit.parts : []).find(p => p && p.id === pid) || null : b.kit; };
+    let tagSel = ''; // 🏷 le mot-clé choisi au-dessus de la liste des fiches
     const kitUid = () => 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    /** 🔐 la fiche sans ses blocs privés : ce qui s'imprime, s'exporte, se partage (heritage-blocs-communs3.js, bloc « Bloc privé ») */
+    const pub = c => (c ? {...c, blocks: (c.blocks || []).filter(b => !(b?.type === 'kit' && b.kit?.kind === 'priv'))} : c);
     function kitH() {
         const K = ext.enqPerso?.hostKit?.() || {};
         return {...K, host: 'fiche', kiosk, invId: () => 0, sheetId: () => Number(cur?.id) || 0, undoToast: (m, o) => A().undoToast?.(m, o),
             getC: ref => kitIn(cur?.blocks, ref), saveC: kitSave,
+            // 🧱 lots 3 et 4 (heritage-blocs-communs3.js / 4.js) : 🗂 le sommaire, 📤 le texte à partager (sans bloc privé), 🔁 les personnes de la fiche
+            ctx: () => ({}), toc: () => (cur?.blocks || []).map((b, i) => ({id: b.type === 'kit' ? b.kit?.id : String(b.id || i), kind: b.type === 'kit' ? b.kit?.kind : '', label: `${kindOfB(b)[1]} ${titleOf(b)}`.trim(), lvl: b.type === 'divider' ? 1 : 2, sel: `#workspace [data-fi-block="${i}"]`})),
+            shareText: () => (cur ? sheetMarkdown(pub({...cur, blocks: cur.blocks.filter(b => !(b.type === 'kit' && b.kit?.kind === 'share'))})).replace(/^#+\s*/gm, '').replace(/[*_`]/g, '').trim() : ''),
+            peopleIds: () => [...new Set((cur?.blocks || []).flatMap(b => (['people', 'auto'].includes(b.type) && Array.isArray(b.ids) ? b.ids : b.type === 'kit' ? [...(b.kit?.pp || []).map(p => p.id), b.kit?.pid].filter(Boolean) : []).map(Number)))].filter(Boolean),
             oldBody: K.oldBody || ((c) => `<p>${esc(c.text || '')}</p>`), oldReport: K.oldReport || ((c) => `<p>${esc(c.text || '')}</p>`)};
     }
     /** ↶ / ↷ : remettre toute la liste des blocs de la fiche (encore ouverte : la fiche relue garde le même numéro) */
@@ -186,21 +195,27 @@
         // la recherche et le tri de la colonne rangent aussi l'accueil (fiches et modèles) ; ☰ Liste : un tableau
         const words = foldT(filter).split(/\s+/).filter(Boolean), keep = x => words.every(w => foldT(`${x.title} ${x.subtitle || ''} ${x.text || ''}`).includes(w));
         const order = list => (UIx().sortItems ? UIx().sortItems(list, fsort, {name: x => x.title, date: x => x.updated_at}) : list);
-        const shown = order(sheets.filter(keep)), tplShown = order(tpls.filter(keep)), asList = indexView() === 'list' && !!UIx().listTableHtml;
+        // 🏷 les mots-clés des fiches (blocs « Mots-clés ») : un filtre de plus
+        const allTags = [...new Map(sheets.flatMap(s => s.tags || []).map(t => [String(t).toLowerCase(), t])).values()].sort((a, b) => String(a).localeCompare(String(b), 'fr'));
+        if (tagSel && !allTags.some(t => t.toLowerCase() === tagSel.toLowerCase())) tagSel = '';
+        const tagOk = x => !tagSel || (x.tags || []).some(t => String(t).toLowerCase() === tagSel.toLowerCase());
+        const tagBar = allTags.length ? `<div class="h-fi-tagbar enq-k-tagbar" role="group" aria-label="${esc(i18n('Mots-clés'))}"><span class="muted">🏷</span>${allTags.map(t => `<button type="button" class="enq-k-tagf${tagSel.toLowerCase() === t.toLowerCase() ? ' is-on' : ''}" data-fi-tag="${esc(t)}" aria-pressed="${tagSel.toLowerCase() === t.toLowerCase()}">${esc(t)}</button>`).join('')}</div>` : '';
+        const shown = order(sheets.filter(keep).filter(tagOk)), tplShown = order(tpls.filter(keep)), asList = indexView() === 'list' && !!UIx().listTableHtml;
         A().$('#workspace').innerHTML = `<section class="page h-fi h-fi-index">
-            ${ph}
+            ${ph}${tagBar}
             ${shown.length ? (asList ? indexTable(shown, false) : `<div class="h-fi-cards">${shown.map(s => `<button type="button" class="h-fi-card" data-fi-open="${s.id}" style="${s.color ? `--fi-c:${esc(s.color)}` : ''}">${s.cover ? `<span class="h-fi-cover">${A().mediaThumbHtml(s.cover)}</span>` : `<span class="h-fi-cover is-icon">${esc(s.icon || '📒')}</span>`}<strong>${esc(s.icon || '')} ${esc(s.title)}</strong><small>${esc(s.subtitle || '')}</small><small class="muted">${s.blocks} bloc${s.blocks > 1 ? 's' : ''}</small></button>`).join('')}</div>`) : sheets.length ? `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">🔍</span><span class="empty-line-text">${esc(i18n('Aucune fiche pour « {nm} »', {nm: filter.trim()}))}</span></p>` : A().emptyState({icon: '📒', text: 'Aucune fiche pour l’instant', hint: 'Une fiche rassemble texte, images, personnes, cartes et listes sur un sujet.', action: kiosk() ? null : {label: '＋ Nouvelle fiche', attrs: 'data-fi-new'}})}
             ${tplShown.length && !kiosk() ? `<h3 class="h-fi-modhead">⭐ Mes modèles <small class="muted">— des fiches toutes prêtes à remplir, proposées dans « Nouvelle fiche »</small></h3>${asList ? indexTable(tplShown, true) : `<div class="h-fi-cards is-models">${tplShown.map(s => `<button type="button" class="h-fi-card" data-fi-open="${s.id}" style="${s.color ? `--fi-c:${esc(s.color)}` : ''}"><span class="h-fi-cover is-icon">${esc(s.icon || '📒')}</span><strong>⭐ ${esc(s.title)}</strong><small>${esc(s.subtitle || '')}</small><small class="muted">${s.blocks.length} bloc${s.blocks.length > 1 ? 's' : ''}</small></button>`).join('')}</div>`}` : ''}
         </section>`;
         const ws = A().$('#workspace');
         if (asList) ws.querySelectorAll('table.ui-ltab').forEach((tb, i) => UIx().listTableSort(tb, {bar: bar?.isConnected ? bar : null, map: {name: ['az', 'za'], updated: ['old', 'recent']}, key: i ? 'fiches-modeles' : 'fiches'}));
         ws.querySelectorAll('[data-fi-new]').forEach(b => b.addEventListener('click', newSheet));
+        ws.querySelectorAll('[data-fi-tag]').forEach(b => b.addEventListener('click', () => { const t = b.dataset.fiTag; tagSel = tagSel.toLowerCase() === t.toLowerCase() ? '' : t; renderIndex(token, tpls); }));
         ws.querySelectorAll('[data-fi-open]').forEach(b => b.addEventListener('click', () => { S().ficheId = Number(b.dataset.fiOpen); A().setModule('fiches'); }));
     }
     /** Les blocs vidés de leur contenu : même ordre, mêmes titres, largeurs, couleurs et réglages (écran, widget, disposition des images) */
     const emptyBlocks = (blocks, keepContent = false) => JSON.parse(JSON.stringify(blocks)).map(b => {
         const o = {...b, id: uid()};
-        if (o.type === 'kit' && o.kit) o.kit = {...(keepContent || !LIBK()?.skeleton ? o.kit : LIBK().skeleton(o.kit)), id: kitUid()}; // 🧱 un bloc riche : sa forme (colonnes, champs, parties), sans le contenu
+        if (o.type === 'kit' && o.kit) o.kit = {...((keepContent && o.kit.kind !== 'priv') || !LIBK()?.skeleton ? o.kit : LIBK().skeleton(o.kit)), id: kitUid()}; // 🔐 un bloc privé : jamais son contenu dans un modèle // 🧱 un bloc riche : sa forme (colonnes, champs, parties), sans le contenu
         if (!keepContent) { if ('text' in o) o.text = ''; if (o.source !== undefined) o.source = ''; if (o.caption !== undefined) o.caption = ''; if (o.note !== undefined) o.note = ''; if (Array.isArray(o.rows)) o.rows = []; if (Array.isArray(o.ids)) o.ids = []; if (o.snap) { delete o.snap; o.mode = 'live'; } }
         return o;
     });
@@ -309,6 +324,7 @@
         const CD = ext.cadres, pageCadre = c.cadre || {};
         const cadreOf = b => (CD ? CD.attrs(CD.merge(pageCadre, b.cadre)) : {cls: '', css: ''}); // 🖌 le cadre de la page, puis celui du bloc
         const one = (b, i) => {
+            if (kiosk() && b.type === 'kit' && b.kit?.kind === 'priv') return ''; // 🔐 un bloc privé : jamais en consultation
             const cb = editing && CD ? CD.buttonHtml(`data-fi-cadre="${i}"`, {title: i18n('Cadre : trait, couleur, coins'), cls: 'h-bt'}) : '';
             const frameBtn = editing && CD && b.type === 'divider' ? `<button type="button" class="h-bt h-fi-framebtn" data-fi-frame="${i}" aria-pressed="${!!b.frame}" title="${esc(i18n('Cadre autour de la section'))}">${esc(b.frame ? i18n('▣ Cadre autour : oui') : i18n('▢ Cadre autour : non'))}</button>` : '';
             const tools = editing ? `<span class="h-fi-tools">${frameBtn}<button type="button" class="h-bt h-fi-arrow" data-fi-up="${i}" title="Avant">↑</button><button type="button" class="h-bt h-fi-arrow" data-fi-down="${i}" title="Après">↓</button><button type="button" class="h-bt" data-fi-edit="${i}" title="Modifier">✎</button>${b.type === 'divider' && !b.frame ? '' : cb}<button type="button" class="h-bt" data-fi-dup="${i}" title="Dupliquer">⧉</button><button type="button" class="h-bt" data-fi-del="${i}" title="Supprimer">🗑</button></span>`
@@ -536,7 +552,7 @@
     }
     /** ⤓ Tous les formats (la fenêtre d'export commune, app-fiche-exports.js) : ⚙ les blocs choisis, dans l'ordre ; 📤 vers un outil de l'app */
     function exportAll() {
-        const c = cur; if (!c || !UIx().openExportDialog) return;
+        const c = pub(cur); if (!c || !UIx().openExportDialog) return; // 🔐 sans bloc privé
         const kOf = (b, i) => String(b.id || 'b' + i), byKey = new Map(c.blocks.map((b, i) => [kOf(b, i), b]));
         const pick = sel => ({...c, blocks: sel.isDefault ? c.blocks : sel.keys.map(k => byKey.get(k)).filter(Boolean)});
         const bodyOf = h => (/<body[^>]*>([\s\S]*)<\/body>/i.exec(h) || [, h])[1], cssOf = h => ((/<style>([\s\S]*?)<\/style>/i.exec(h) || [, ''])[1]).replace(/body\{[^}]*\}/, '');
@@ -546,7 +562,7 @@
                 get: async sel => { const cc = pick(sel), h = sheetHtml(cc); return {title: c.title, html: bodyOf(h), css: cssOf(h), md: sheetMarkdown(cc), rows: rowsOf(cc), json: {format: 'lcnda-fiche', version: 1, exported: new Date().toISOString(), fiche: cc}}; }}});
     }
     function exportMenu(anchor) {
-        const c = cur, base = A().safeExportFilename ? A().safeExportFilename(c.title, 'fiche') : 'fiche';
+        const c = pub(cur), base = A().safeExportFilename ? A().safeExportFilename(c.title, 'fiche') : 'fiche'; // 🔐 sans bloc privé
         const items = [{icon: '⤓', label: i18n('Tous les formats… (choisir les blocs, envoyer dans un outil)'), run: () => exportAll()}, '-', {icon: '📝', label: i18n('Markdown (.md)'), run: () => { download(sheetMarkdown(c), `${base}.md`, 'text/markdown;charset=utf-8'); toast(i18n('Fiche exportée en Markdown.'), 'success'); }},
             {icon: '🌐', label: i18n('Page web (.html)'), run: () => { download(sheetHtml(c), `${base}.html`, 'text/html;charset=utf-8'); toast(i18n('Fiche exportée en page web.'), 'success'); }},
             ...(window.LCNDA_TEXT?.fromMarkdown ? (() => { // les formats du traitement de texte (app-texte-formats.js), à partir du Markdown de la fiche
@@ -576,7 +592,7 @@
         return d;
     };
     ext.fiches.list = async () => { await loadList(); return sheets.map(x => ({id: x.id, title: x.title, icon: x.icon})); };
-    ext.fiches.exportMarkdown = () => (cur ? sheetMarkdown(cur) : ''); ext.fiches.exportHtml = () => (cur ? sheetHtml(cur) : ''); // (essais)
+    ext.fiches.exportMarkdown = () => (cur ? sheetMarkdown(pub(cur)) : ''); ext.fiches.exportHtml = () => (cur ? sheetHtml(pub(cur)) : ''); // (essais)
     /* 🕘 Versions (L3, app-versions.js) : l'état d'avant chaque enregistrement ; « ↺ Revenir » garde l'état actuel d'abord */
     function openVersions() {
         const c = cur, U = UIx(); if (!U.openVersions) return toast(i18n('La fenêtre « Versions » n’est pas encore chargée.'), 'error');
@@ -967,7 +983,7 @@
                 const k = String(new FormData(form).get('kind') || 'text');
                 if (k.startsWith('kit:')) { // 🧱 un bloc riche : posé tout de suite en bas de la fiche, prêt à remplir ; « ↶ Annuler » le retire
                     const kind = k.slice(4); if (!L?.KINDS?.[kind]) return false;
-                    const c = cur, b = {id: uid(), type: 'kit', title: '', width: ['table', 'compose', 'grid', 'htree', 'map', 'excerpt', 'ptree', 'sketch'].includes(kind) ? '12' : '6', kit: {id: kitUid(), kind, title: '', icon: '', ...L.fresh(kind)}};
+                    const c = cur, b = {id: uid(), type: 'kit', title: '', width: ['table', 'compose', 'grid', 'htree', 'map', 'excerpt', 'ptree', 'sketch', 'route', 'cadas', 'mind', 'datecalc', 'photod', 'oral', 'share'].includes(kind) ? '12' : '6', kit: {id: kitUid(), kind, title: '', icon: '', ...L.fresh(kind)}};
                     const before = JSON.parse(JSON.stringify(c.blocks)); c.blocks.push(b); await save(); const after = JSON.parse(JSON.stringify(c.blocks));
                     A().undoToast?.(i18n('Bloc « {nm} » ajouté', {nm: titleOf(b)}), {undo: () => putBlocks(c.id, before), redo: () => putBlocks(c.id, after)});
                     setTimeout(() => { refresh(); setTimeout(() => A().$(`#workspace [data-enq-cbody="${b.kit.id}"]`)?.scrollIntoView?.({block: 'center'}), 80); }, 30);
@@ -1095,9 +1111,9 @@
 
     /* ─── Imprimer : une page propre (texte, images, personnes, dates, citations, liens ; les écrans et widgets en titre) ─── */
     async function printSheet() {
-        const c = cur, UI = window.LCNDA_UI; if (!UI?.openPrintDialog) return toast('La fenêtre « Imprimer » n’est pas chargée.', 'error');
+        const c = pub(cur), UI = window.LCNDA_UI; if (!UI?.openPrintDialog) return toast('La fenêtre « Imprimer » n’est pas chargée.', 'error'); // 🔐 sans bloc privé
         const kits = c.blocks.filter(isKit).map(b => b.kit); // sans bloc riche, rien à attendre : la fenêtre s'ouvre tout de suite, comme avant
-        if (kits.length) try { await LIBK()?.prep?.(kits); } catch (_) {} // 🧱 ce que les blocs riches vont chercher (recherche enregistrée, petit arbre…)
+        if (kits.length) try { await LIBK()?.prep?.(kits, kitH()); } catch (_) {} // 🧱 ce que les blocs riches vont chercher (recherche enregistrée, petit arbre…)
         const abs = u => new URL(u, location.href).href;
         // L1 : ce qu'on imprime — textes et images, personnes et dates, écrans et widgets (en titre), citations et liens
         const group = t => (t === 'data' ? 'data' : ['text', 'images', 'diagram', 'photomap'].includes(t) ? 'texts' : ['people', 'dates'].includes(t) ? 'people' : ['screen', 'widget'].includes(t) ? 'screens' : ['quote', 'links'].includes(t) ? 'quotes' : 'texts');

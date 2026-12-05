@@ -6,7 +6,7 @@
  *    📝 Où j'en suis, ⚖️ Contradictions entre sources, ✍️ Signatures comparées ;
  *  - à remplir (perso.bx, ↶ Annuler comme les autres) : 🧭 La méthode pas à pas, 🎲 Hypothèses en %, 📌 Mur d'enquête (fiches et fils
  *    rouges, dessiné en SVG), 🖼 Comparer deux images (côte à côte ou avec un curseur), et les parties « à toi » des registres et
- *    des contradictions ; 📆 Convertisseur de dates (rien de gardé).
+ *    des contradictions ; 📆 Convertisseur de dates (républicain, julien, âge → naissance, écart entre deux dates ; rien de gardé ; aussi le bloc « 🧮 Calcul de dates » des Fiches).
  * Rien ne part en ligne : les liens ↗ s'ouvrent dans le navigateur ; la météo et la lune viennent des données installées
  * (app-lot-o-vie.js, bulletinLines) ; rien pour une personne vivante ou une fiche confidentielle. Mode consultation : on lit, rien ne change.
  * Essais : tests/test-enquete-blocs2.js */
@@ -186,6 +186,10 @@
                 <label>${esc(T('Âge'))} <input type="number" min="0" max="120" value="30" data-eb2-dt="age"></label>
                 <label>${esc(T('à la date du'))} <input type="date" value="1850-06-15" data-eb2-dt="ad"></label></div>
                 <output data-eb2-out="age"></output></fieldset>
+            <fieldset><legend>${esc(T('Écart entre deux dates'))}</legend><div class="eb2-row">
+                <label>${esc(T('du'))} <input type="date" value="1802-04-12" data-eb2-dt="d1"></label>
+                <label>${esc(T('au'))} <input type="date" value="1871-11-03" data-eb2-dt="d2"></label></div>
+                <output data-eb2-out="gap"></output></fieldset>
             ${src(H, WP.rep, 'Wikipédia')}</div>`;
     }
     const fmtG = g => { try { return new Date(Date.UTC(g.year, g.month - 1, g.day, 12)).toLocaleDateString(lang(), {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'}); } catch (_) { return `${g.day}/${g.month}/${g.year}`; } };
@@ -209,6 +213,19 @@
                 out('age').textContent = T('Né(e) entre le {a} et le {b} (vers {y}).', {a: fmtG(from), b: fmtG(to), y: String(ad[0] - age)});
             } else out('age').textContent = '';
         }
+        // ⇔ l'écart entre deux dates : années, mois, jours (l'âge au décès, la durée d'un mariage…)
+        const d1 = v('d1').split('-').map(Number), d2 = v('d2').split('-').map(Number);
+        if (out('gap')) out('gap').textContent = d1.length === 3 && d1[0] && d2.length === 3 && d2[0] ? gapText(d1, d2) : '';
+    }
+    /** [a, m, j] → [a, m, j] : « 69 ans, 6 mois et 22 jours (25 407 jours) » */
+    function gapText(a, b) {
+        const P = A(); let x = a, y = b; const ja = P.gregorianToJdn ? P.gregorianToJdn(x[0], x[1], x[2]) : null, jb = P.gregorianToJdn ? P.gregorianToJdn(y[0], y[1], y[2]) : null;
+        if (ja !== null && jb !== null && jb < ja) [x, y] = [y, x];
+        let yy = y[0] - x[0], mm = y[1] - x[1], dd = y[2] - x[2];
+        if (dd < 0) { mm -= 1; dd += new Date(Date.UTC(y[0], y[1] - 1, 0)).getUTCDate(); }
+        if (mm < 0) { yy -= 1; mm += 12; }
+        const days = ja !== null && jb !== null ? Math.abs(jb - ja) : null;
+        return T('{y} an(s), {m} mois et {d} jour(s)', {y: yy, m: mm, d: dd}) + (days !== null ? ` · ${T('{n} jours', {n: days.toLocaleString(lang())})}` : '');
     }
 
     /* ═════════ 🗃 Registres vus et à voir ═════════ */
@@ -504,5 +521,5 @@
         return {x: (ev.clientX - r.left) / Math.max(1, r.width) * WALL_W, y: (ev.clientY - r.top) / Math.max(1, r.height) * WALL_H};
     }
 
-    ext.enqBlocs2 = {MORE, AUTO, KEYS, body, bind, mount, contraText, summaryLines, steps};
+    ext.enqBlocs2 = {MORE, AUTO, KEYS, body, bind, mount, contraText, summaryLines, steps, datesHtml, datesCalc, gapText}; // 📆 datesHtml / datesCalc : aussi le bloc « 🧮 Calcul de dates » des Fiches (heritage-blocs-communs3.js)
 })();

@@ -157,9 +157,11 @@ function topic_sheets_list(PDO $pdo): array
         $blocks = is_array($d['blocks'] ?? null) ? $d['blocks'] : [];
         $pids = [];
         foreach ($blocks as $b) { if (is_array($b) && ($b['type'] ?? '') === 'people' && is_array($b['ids'] ?? null)) { $pids = array_merge($pids, array_map('intval', $b['ids'])); } }
+        $tags = []; // 🏷 les mots-clés des blocs « Mots-clés » (filtre de la liste)
+        foreach ($blocks as $b) { if (is_array($b) && ($b['type'] ?? '') === 'kit' && (($b['kit']['kind'] ?? '') === 'tags')) { foreach (is_array($b['kit']['tags'] ?? null) ? $b['kit']['tags'] : [] as $t) { if (is_string($t) && $t !== '') { $tags[mb_strtolower($t)] = $t; } } } }
         return ['id' => (int) $r['id'], 'title' => $r['title'], 'subtitle' => $r['subtitle'], 'icon' => $r['icon'], 'color' => $r['color'],
             'blocks' => count($blocks), 'cover' => topic_sheet_cover($media[(int) $r['id']] ?? []), 'labels' => $labels[(int) $r['id']] ?? [], 'updated_at' => $r['updated_at'],
-            'text' => mb_substr(topic_plain_text($blocks), 0, 20000), 'people_ids' => array_values(array_unique(array_filter($pids)))]; // 🔍 chercher dans le contenu ; 📒 sur la fiche d'une personne
+            'text' => mb_substr(topic_plain_text($blocks), 0, 20000), 'people_ids' => array_values(array_unique(array_filter($pids))), 'tags' => array_values($tags)]; // 🔍 chercher dans le contenu ; 📒 sur la fiche d'une personne
     }, $rows);
 }
 
@@ -304,6 +306,8 @@ function topic_kits_kiosk(PDO $pdo, array $blocks): array
 {
     if (!function_exists('kiosk_state') || empty(kiosk_state()['on'])) { return $blocks; }
     if (!function_exists('enqp_custom_kiosk')) { require_once __DIR__ . '/enquetes_plus.php'; }
+    // 🔐 un bloc privé n'est jamais montré en consultation : le bloc entier disparaît
+    $blocks = array_values(array_filter($blocks, static fn($b) => !(($b['type'] ?? '') === 'kit' && (($b['kit']['kind'] ?? '') === 'priv'))));
     $idx = []; foreach ($blocks as $i => $b) { if (($b['type'] ?? '') === 'kit') { $idx[] = $i; } }
     if (!$idx) { return $blocks; }
     $red = enqp_custom_kiosk($pdo, array_map(static fn($i) => $blocks[$i]['kit'], $idx));

@@ -521,11 +521,15 @@
         if(state.enquetesTab==='tableaux'&&window.LCNDA_EXT?.boards)return window.LCNDA_EXT.boards(token);
         if((state.enquetesTab==='photo'||state.enquetesTab==='pistes')&&window.LCNDA_EXT?.enqSix)return window.LCNDA_EXT.enqSix.render(state.enquetesTab,token); // 📷 📌 app-enquetes-six.js
         const wait=waitLater(token,'Chargement des enquêtes…');
-        let data,times={};
-        try{[data,times]=await Promise.all([api('investigations',{status:state.investigationStatus,q:state.investigationQuery}),plusGet('times').then(r=>r.times||{}).catch(()=>({}))]);}finally{clearTimeout(wait);}
+        let data,times={},tags={};
+        try{[data,times,tags]=await Promise.all([api('investigations',{status:state.investigationStatus,q:state.investigationQuery}),plusGet('times').then(r=>r.times||{}).catch(()=>({})),plusGet('ktags').then(r=>r.inv||{}).catch(()=>({}))]);}finally{clearTimeout(wait);} // 🏷 ktags : les mots-clés des blocs « Mots-clés » (heritage-blocs-communs3.js)
         if(token!==state.workspaceToken||state.module!=='enquetes')return;
         const pid=Number(state.investigationPerson)||0;
-        const list=pid?data.investigations.filter(item=>Number(item.person_id)===pid):data.investigations;
+        const allTags=[...new Map(Object.values(tags).flat().map(t=>[String(t).toLowerCase(),t])).values()].sort((a,b)=>String(a).localeCompare(String(b),'fr'));
+        let tagSel=String(state.investigationTag||'');if(tagSel&&!allTags.some(t=>t.toLowerCase()===tagSel.toLowerCase()))tagSel=state.investigationTag='';
+        const tagOk=item=>!tagSel||(tags[item.id]||[]).some(t=>String(t).toLowerCase()===tagSel.toLowerCase());
+        const list=(pid?data.investigations.filter(item=>Number(item.person_id)===pid):data.investigations).filter(tagOk);
+        const tagBar=allTags.length?`<span class="enq-k-tagbar" role="group" aria-label="${escapeHtml(i18n('Mots-clés'))}"><span class="muted">🏷</span>${allTags.map(t=>`<button type="button" class="enq-k-tagf${tagSel.toLowerCase()===t.toLowerCase()?' is-on':''}" data-enq-tagf="${escapeHtml(t)}" aria-pressed="${tagSel.toLowerCase()===t.toLowerCase()}">${escapeHtml(t)}</button>`).join('')}</span>`:'';
         const sortedInvestigations=applyListSort(list,state.investigationSort,'title','created_at');
         const statusOf=st=>st==='closed'?['Terminée','grey']:st==='paused'?['En pause','yellow']:['En cours','blue'];
         const timeOf=item=>times[item.id]?.elapsed?` · ⏱ ${hm(times[item.id].elapsed)}`:'';
@@ -538,9 +542,10 @@
         const cardsBy=invGroups&&cards?window.LCNDA_UI.personCardsHtml(invGroups.map(g=>window.LCNDA_UI.personCardHtml({id:g.key,name:g.key?g.name:i18n('Sans personne'),count:plural(g.items.length,'enquête'),body:invCards(g.items)})).join('')):cards;
         const csvRows=[[i18n('Personne'),i18n('Enquête'),i18n('État'),i18n('Pistes'),i18n('Médias'),i18n('Temps passé'),i18n('Question'),i18n('Créée le')],...sortedInvestigations.map(item=>[item.person_name||'',item.title,i18n(statusOf(item.status)[0]),item.item_count,item.media_count,times[item.id]?.elapsed?hm(times[item.id].elapsed):'',item.question||'',item.created_at||''])];
         const primary=kiosk()?'':`<button type="button" class="button" data-enq-new>＋ ${escapeHtml(i18n('Nouvelle enquête'))}</button>`;
-        $('#workspace').innerHTML=`<section class="page enq-list-page">${window.LCNDA_UI.pageHeader({title:'Enquêtes',help:'Questions en cours, documents consultés, pistes prometteuses et hypothèses écartées.',primary,actions:[exportButtons()],more:kiosk()?[]:[`<button type="button" data-enq-tpl>🗂 ${escapeHtml(i18n('Nouvelle enquête depuis un modèle…'))}</button>`]})}<div class="inv-countbar"><span class="muted">${plural(sortedInvestigations.length,'enquête')}</span></div>${state.investigationDisplay==='cards'?`<div class="investigation-cards">${cardsBy||emptyState({text: 'Aucune enquête dans cette sélection.', icon:'🔍',hint:'Une enquête rassemble les pistes, médias et notes d’une question à résoudre.',action:{label:'＋ Nouvelle enquête',attrs:'data-empty-click="#new-investigation-global"'}})}</div>`:investigationTable(rows,invGroups)}</section>`;bindInvestigationLinks();
+        $('#workspace').innerHTML=`<section class="page enq-list-page">${window.LCNDA_UI.pageHeader({title:'Enquêtes',help:'Questions en cours, documents consultés, pistes prometteuses et hypothèses écartées.',primary,actions:[exportButtons()],more:kiosk()?[]:[`<button type="button" data-enq-tpl>🗂 ${escapeHtml(i18n('Nouvelle enquête depuis un modèle…'))}</button>`]})}<div class="inv-countbar"><span class="muted">${plural(sortedInvestigations.length,'enquête')}</span>${tagBar}</div>${state.investigationDisplay==='cards'?`<div class="investigation-cards">${cardsBy||emptyState({text: 'Aucune enquête dans cette sélection.', icon:'🔍',hint:'Une enquête rassemble les pistes, médias et notes d’une question à résoudre.',action:{label:'＋ Nouvelle enquête',attrs:'data-empty-click="#new-investigation-global"'}})}</div>`:investigationTable(rows,invGroups)}</section>`;bindInvestigationLinks();
         const page=$('.enq-list-page');bindRowMenus(page);readOnly(page);
         if(state.investigationDisplay!=='cards'&&!invGroups)UI().listTableSort?.(page,{bar:document.querySelector('#sidebar-content [data-enq-bar] .ui-listbar'),map:{name:['alpha_asc','alpha_desc'],created:['date_asc','date_desc']},key:'enquetes'});page.querySelector('.inv-countbar')?.append(window.LCNDA_UI.framesOption?.('enquetes',()=>renderInvestigations())||'');
+        page.querySelectorAll('[data-enq-tagf]').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.enqTagf;state.investigationTag=String(state.investigationTag||'').toLowerCase()===t.toLowerCase()?'':t;renderInvestigations();}));
         page.querySelector('[data-enq-new]')?.addEventListener('click',()=>openInvestigationDialog(state.currentPersonId));
         page.querySelector('[data-enq-tpl]')?.addEventListener('click',()=>openTemplateDialog());
         page.querySelector('[data-enq-export]')?.addEventListener('click',()=>exportList('enquetes',csvRows,i18n('Enquêtes')));
