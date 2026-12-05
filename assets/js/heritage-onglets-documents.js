@@ -1161,8 +1161,10 @@
         if (b.matches('[data-ong-recread]')) { b.closest('details')?.removeAttribute('open'); readRecueil(Number(b.dataset.ongRecread)); return; }
         if (pick.on && !cur && b.matches('[data-ong-doc]')) { e.preventDefault(); togglePick(Number(b.dataset.ongDoc)); return; }
         let d = cache.get(cur);
-        // la page affichée peut venir d'avant un vidage du cache (ouverture de l'app, média changé ailleurs) : on relit le document au lieu de ne rien faire
-        if (!d && !b.matches('[data-ong-doc], [data-ong-back], [data-ong-medias], [data-ong-import]')) {
+        // la page affichée peut venir d'avant un vidage du cache (ouverture de l'app, média changé ailleurs) : on relit le document au lieu de ne rien faire.
+        // Seulement sur la page D'UN document : la liste (🔎 les cartes des enquêtes photo, leur ⋯, leurs vignettes…) n'a aucun document à relire
+        // (ses boutons ont leurs propres écouteurs) ; avant, chacun de ces clics montrait un faux « pas pu être relu ».
+        if (!d && page.dataset.ongPage === 'document' && !b.matches('[data-ong-doc], [data-ong-back], [data-ong-medias], [data-ong-import]')) {
             const id = Number(page.dataset.ongId) || cur;
             if (id) { try { d = (await A().api('onglets', {op: 'document', id})).document; if (d) { cache.set(id, d); if (!cur) cur = id; } } catch (_) {} }
             if (!d) return A().toast(T('Ce document n’a pas pu être relu : réessaie dans un instant.'), 'error');

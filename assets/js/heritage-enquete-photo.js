@@ -34,6 +34,15 @@
     const DEF = {ai: false, tol: 6, view: 'one', guided: true, numbers: true, tenMinutes: false};
     const prefs = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || '{}'); return {...DEF, ...(v && typeof v === 'object' ? v : {})}; } catch (_) { return {...DEF}; } };
     const setPrefs = patch => { try { localStorage.setItem(KEY, JSON.stringify({...prefs(), ...patch})); } catch (_) {} };
+    /* 🎨 la couleur et l'épaisseur du trait (◯ ▭ ➚ ✎, et la couleur du texte T) : gardées sur chaque forme (color, sw : facteur de
+       l'épaisseur habituelle) ; celles de la prochaine forme, dans l'enquête (settings.stroke). Par défaut : le jaune et l'épaisseur d'avant. */
+    const STROKE_DEF = '#ffd84d';
+    const TYPE_COL = {vline: '#1a7f37', shadow: '#5b3fbf', line: '#0a6cff', crop: '#d1242f', blur: '#888'};
+    const STYLED = ['circle', 'rect', 'arrow', 'free', 'text'];
+    const COLORS = [['#ffd84d', 'Jaune'], ['#d1242f', 'Rouge'], ['#f97316', 'Orange'], ['#1a7f37', 'Vert'], ['#0a6cff', 'Bleu'], ['#c026d3', 'Violet'], ['#ffffff', 'Blanc'], ['#000000', 'Noir']];
+    const WIDTHS = [[0.6, 'Fin'], [1, 'Moyen'], [2, 'Épais'], [3.5, 'Très épais']];
+    const colOf = s => s.color || TYPE_COL[s.t] || STROKE_DEF;
+    const swOf = s => (Number(s.sw) > 0 ? Number(s.sw) : 1);
 
     /* ═════════ les mots communs ═════════ */
     const CERT = {proven: ['Prouvé', 'green'], probable: ['Probable', 'blue'], supposed: ['Supposé', 'yellow'], refuted: ['Réfuté', 'red']};
@@ -243,14 +252,19 @@
             const TOOLS = [['hand', '✋', 'Déplacer, choisir (V)'], ['circle', '◯', 'Entourer (O)'], ['rect', '▭', 'Encadrer (R)'], ['arrow', '➚', 'Flèche (A)'], ['text', 'T', 'Texte (T)'], ['free', '✎', 'Main levée (F)'], ['blur', '▦', 'Flouter un visage (B)'], '|',
                 ['vline', '📏', 'Tracer un objet droit (poteau, mur, personne debout)'], ['shadow', '🌑', 'Tracer son ombre'], ['line', '📐', 'Une ligne de perspective'], ['crop', '✂', 'Découper un morceau (comparer, reflets)']];
             box.innerHTML = `<div class="ep-toolset" role="toolbar" aria-label="${esc(T('Outils de dessin'))}">${TOOLS.map(t => (t === '|' ? '<span class="ep-sep" aria-hidden="true"></span>' : `<button type="button" class="ep-tool${this.st.tool === t[0] ? ' is-active' : ''}" data-ep-tool="${t[0]}" title="${esc(T(t[2]))}" aria-label="${esc(T(t[2]))}" aria-pressed="${this.st.tool === t[0]}" ${this.ro && t[0] !== 'hand' ? 'disabled' : ''}>${esc(t[1])}</button>`)).join('')}</div>
-                <span class="ep-sp"></span><button type="button" class="icon-button small" data-ep-z="out" aria-label="${esc(T('Dézoomer'))}" title="${esc(T('Dézoomer'))}">−</button><button type="button" class="icon-button small" data-ep-z="in" aria-label="${esc(T('Zoomer'))}" title="${esc(T('Zoomer'))}">＋</button><button type="button" class="button small secondary" data-ep-z="fit" title="${esc(T('Voir toute l’image'))}">⤢</button><span class="ep-better" data-ep-better>${this.betterHtml()}</span>`;
+                ${this.ro ? '' : `<span class="ep-style" data-ep-style>${this.styleHtml()}</span>`}<span class="ep-sp"></span><button type="button" class="icon-button small" data-ep-z="out" aria-label="${esc(T('Dézoomer'))}" title="${esc(T('Dézoomer'))}">−</button><button type="button" class="icon-button small" data-ep-z="in" aria-label="${esc(T('Zoomer'))}" title="${esc(T('Zoomer'))}">＋</button><button type="button" class="button small secondary" data-ep-z="fit" title="${esc(T('Voir toute l’image'))}">⤢</button><span class="ep-better" data-ep-better>${this.betterHtml()}</span>`;
             box.onclick = e => {
                 if (this.betterClick(e)) return;
+                if (e.target.closest('[data-ep-stylebtn]')) { this.st.styleOpen = !this.st.styleOpen; return this.syncStyle(); }
+                const c = e.target.closest('[data-ep-col]'); if (c) return this.setStyle({color: c.dataset.epCol});
+                const w = e.target.closest('[data-ep-sw]'); if (w) return this.setStyle({sw: Number(w.dataset.epSw)});
+                if (e.target.closest('[data-ep-stylelayer]')) { const s = this.styleTarget(); if (s) this.setStyle({color: colOf(s), ...(s.t === 'text' ? {} : {sw: swOf(s)})}, {layer: true}); return; }
                 const t = e.target.closest('[data-ep-tool]'); if (t && !t.disabled) return this.setTool(t.dataset.epTool);
                 const z = e.target.closest('[data-ep-z]'); if (!z) return;
                 if (z.dataset.epZ === 'in') this.zoomBy(1.25); else if (z.dataset.epZ === 'out') this.zoomBy(0.8); else if (z.dataset.epZ === 'fit') this.fit();
             };
-            box.oninput = e => this.betterInput(e, true); box.onchange = e => this.betterInput(e, false);
+            box.oninput = e => { if (e.target.matches?.('[data-ep-colpick]')) return; this.betterInput(e, true); };
+            box.onchange = e => { if (e.target.matches?.('[data-ep-colpick]')) return this.setStyle({color: e.target.value}); this.betterInput(e, false); };
         }
         setTool(t) { this.st.tool = t; this.dlg.querySelectorAll('[data-ep-tool]').forEach(b => { const on = b.dataset.epTool === t; b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', String(on)); }); this.dlg.querySelector('[data-ep-stage]')?.setAttribute('data-tool', t); }
         /* ─── 🎚️ Mieux voir : le même panneau que l'atelier de transcription (ext.txView, heritage-transcribe-view.js), sur l'image
@@ -397,6 +411,7 @@
                 if (clue) items.push({icon: '↗', label: T('Ouvrir l’indice {n}', {n: clue.num}), run: () => this.openClue(clue)});
                 else if (!this.ro && !['vline', 'shadow', 'line', 'crop'].includes(s.t)) items.push({icon: '＋', label: T('En faire un indice…'), run: () => this.shapeToClue(s)});
                 if (s.t === 'crop' && ext.enquetePhotoAides) items.push({icon: '🌐', label: T('Comparer en ligne…'), run: () => ext.enquetePhotoAides.compareOnline(this.api(), s)}, {icon: '🪞', label: T('Reflets : agrandir et retourner'), run: () => ext.enquetePhotoAides.mirror(this.api(), s)});
+                if (!this.ro && STYLED.includes(s.t)) items.push({icon: '🎨', label: T('Couleur et épaisseur…'), run: () => { this.st.styleOpen = true; this.syncStyle(); this.dlg.querySelector('[data-ep-stylepop] .ep-swatch')?.focus(); }});
                 if (!this.ro) items.push('-', {icon: '🗑', label: T('Effacer la forme'), danger: true, run: () => this.deleteShape(s.id)});
                 UI().menuAt?.({x: e.clientX, y: e.clientY}, items);
             };
@@ -417,12 +432,42 @@
             try { for (const id of ids) { const im = this.imgById(id); if (im) await post('image_save', {image_id: id, layers: this.layersOf(im)}); } this.status('saved'); }
             catch (e) { ids.forEach(id => this.dirty.add(id)); this.status('error'); toast(e.message, 'error', {retry: () => this.flush()}); }
         }
-        select(id) { this.st.sel = id; this.dlg.querySelectorAll('[data-shape]').forEach(n => n.classList.toggle('is-sel', n.dataset.shape === id)); }
+        select(id) { this.st.sel = id; this.dlg.querySelectorAll('[data-shape]').forEach(n => n.classList.toggle('is-sel', n.dataset.shape === id)); this.syncStyle(); }
+        /* ─── 🎨 couleur et épaisseur : la forme choisie (✋), sinon la prochaine forme ─── */
+        nextStroke() { const s = this.inq.settings?.stroke || {}; return {color: /^#[0-9a-f]{6}$/i.test(s.color || '') ? s.color.toLowerCase() : STROKE_DEF, sw: Number(s.sw) > 0 ? Number(s.sw) : 1}; }
+        styleTarget() { const s = this.st.sel ? this.findShape(this.st.sel) : null; return s && STYLED.includes(s.t) ? s : null; }
+        styleHtml() {
+            if (this.ro) return '';
+            const s = this.styleTarget(), cur = s ? {color: colOf(s).toLowerCase(), sw: swOf(s)} : this.nextStroke(), open = !!this.st.styleOpen, isText = s?.t === 'text';
+            const l = s ? this.layerOfShape(s.id) : null;
+            const pop = open ? `<div class="ep-stylepop" data-ep-stylepop role="group" aria-label="${esc(T('Couleur et épaisseur du trait'))}">
+                <p class="ep-stylefor">${esc(s ? T('Pour la forme choisie') : T('Pour la prochaine forme'))} <small class="muted">${esc(s ? T('(✋ clique ailleurs pour régler la prochaine forme)') : T('(✋ choisis une forme pour la changer)'))}</small></p>
+                <div class="ep-swatches">${COLORS.map(([c, n]) => `<button type="button" class="ep-swatch${cur.color === c ? ' is-on' : ''}" data-ep-col="${c}" style="--sw:${c}" aria-pressed="${cur.color === c}" title="${esc(T(n))}" aria-label="${esc(T(n))}"></button>`).join('')}
+                    <label class="ep-colpick" title="${esc(T('Autre couleur'))}"><input type="color" data-ep-colpick value="${esc(cur.color)}" aria-label="${esc(T('Autre couleur'))}"></label></div>
+                <div class="ep-widths" ${isText ? 'hidden' : ''}>${WIDTHS.map(([w, n]) => `<button type="button" class="ep-width${cur.sw === w ? ' is-on' : ''}" data-ep-sw="${w}" aria-pressed="${cur.sw === w}"><i style="--h:${Math.max(1, Math.round(w * 2.4))}px" aria-hidden="true"></i>${esc(T(n, {ctx: 'trait'}))}</button>`).join('')}</div>
+                ${s && l && l.shapes.filter(x => STYLED.includes(x.t)).length > 1 ? `<button type="button" class="button small secondary" data-ep-stylelayer>${esc(T('Appliquer à tout le calque « {name} »', {name: l.name || T('Calque')}))}</button>` : ''}</div>` : '';
+            return `<button type="button" class="ep-tool ep-stylebtn${open ? ' is-active' : ''}" data-ep-stylebtn aria-expanded="${open}" title="${esc(T('Couleur et épaisseur du trait'))}" aria-label="${esc(T('Couleur et épaisseur du trait'))}"><i class="ep-swprev" style="--sw:${esc(cur.color)};--h:${Math.max(1, Math.round(cur.sw * 2.4))}px" aria-hidden="true"></i></button>${pop}`;
+        }
+        syncStyle() { const box = this.dlg.querySelector('[data-ep-style]'); if (box) box.innerHTML = this.styleHtml(); }
+        setStyle(patch, {layer = false} = {}) {
+            if (this.ro) return;
+            const im = this.img, s = this.styleTarget();
+            const clean = x => { if (patch.color) { if (patch.color.toLowerCase() === (TYPE_COL[x.t] || STROKE_DEF)) delete x.color; else x.color = patch.color.toLowerCase(); } if (patch.sw && x.t !== 'text') { if (patch.sw === 1) delete x.sw; else x.sw = patch.sw; } };
+            // la prochaine forme suit le dernier choix (gardé dans l'enquête)
+            const st = {...this.nextStroke(), ...patch}; this.inq.settings = {...(this.inq.settings || {}), stroke: {color: st.color.toLowerCase(), sw: st.sw}};
+            clearTimeout(this.strokeT); this.strokeT = setTimeout(() => post('update', {id: this.inq.id, settings: this.inq.settings}).catch(e => toast(e.message, 'error')), 400);
+            if (s && im) {
+                const l = this.layerOfShape(s.id, im); if (l?.locked) { this.syncStyle(); return toast(T('Ce calque est verrouillé 🔒.'), 'error'); }
+                this.change(im, () => (layer && l ? l.shapes.filter(x => STYLED.includes(x.t)) : [s]).forEach(clean));
+                undoToast(layer ? T('Trait changé sur tout le calque') : patch.color ? T('Couleur de la forme changée') : T('Épaisseur de la forme changée'), {undo: () => { this.undo(); this.syncStyle(); }, redo: () => { this.redo(); this.syncStyle(); }});
+            }
+            this.syncStyle();
+        }
         deleteShape(id) {
             const im = this.img, l = this.layerOfShape(id, im); if (!l || this.ro) return;
             if (l.locked) return toast(T('Ce calque est verrouillé 🔒.'), 'error');
             this.change(im, () => { l.shapes = l.shapes.filter(s => s.id !== id); if (!l.shapes.length && l.id !== 'notes') this.layersOf(im).splice(this.layersOf(im).indexOf(l), 1); });
-            this.st.sel = null;
+            this.st.sel = null; this.syncStyle();
             undoToast(T('Forme effacée'), {undo: () => this.undo(), redo: () => this.redo()});
         }
         renderLayers() {
@@ -448,6 +493,7 @@
             const t = this.st.tool, [x0, y0] = this.norm(e, view);
             if (t === 'text') { this.addText(im, x0, y0); return; }
             const shape = {id: uid(), t, x: x0, y: y0, w: 0, h: 0};
+            if (STYLED.includes(t)) { const ns = this.nextStroke(); if (ns.color !== STROKE_DEF) shape.color = ns.color; if (ns.sw !== 1) shape.sw = ns.sw; }
             if (t === 'free') shape.pts = [[x0, y0]];
             if (t === 'vline' || t === 'shadow' || t === 'line') shape.pts = [[x0, y0], [x0, y0]];
             this.drawing = {shape, view, im};
@@ -487,7 +533,7 @@
         }
         async addText(im, x, y) {
             const v = await A().askText?.({title: T('Écrire sur l’image'), placeholder: T('clocher à bulbe ?')}); if (!v) return;
-            this.change(im, () => this.notesLayer(im).shapes.push({id: uid(), t: 'text', x, y, w: 0, h: 0, text: v}));
+            const ns = this.nextStroke(); this.change(im, () => this.notesLayer(im).shapes.push({id: uid(), t: 'text', x, y, w: 0, h: 0, text: v, ...(ns.color !== STROKE_DEF ? {color: ns.color} : {})}));
         }
         /** une forme entourée → un indice (sur son propre calque « 3 · Deux soldats ») */
         shapeToClue(s) {
@@ -505,22 +551,23 @@
             svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
             const P = (x, y) => `${(x * W).toFixed(1)},${(y * H).toFixed(1)}`;
             const one = (s, layer) => {
-                const col = s.color || ({vline: '#1a7f37', shadow: '#5b3fbf', line: '#0a6cff', crop: '#d1242f', blur: '#888'}[s.t] || '#ffd84d');
-                const st = `stroke="${col}" stroke-width="${(u * 1.2).toFixed(1)}" fill="none" vector-effect="non-scaling-stroke"`;
+                const col = colOf(s);
+                const st = `stroke="${esc(col)}" stroke-width="${(u * 1.2 * swOf(s)).toFixed(1)}" fill="none" vector-effect="non-scaling-stroke"`;
                 const lock = layer?.locked ? ' data-locked="1"' : '';
                 const num = s.n && prefs().numbers && !['vline', 'shadow', 'line'].includes(s.t) ? `<g class="ep-num"><circle cx="${(s.x * W).toFixed(1)}" cy="${(s.y * H).toFixed(1)}" r="${(u * 7).toFixed(1)}" fill="#055dff"/><text x="${(s.x * W).toFixed(1)}" y="${(s.y * H + u * 3).toFixed(1)}" font-size="${(u * 9).toFixed(1)}" text-anchor="middle" fill="#fff" font-weight="700">${esc(String(s.n))}</text></g>` : '';
                 let body = '';
                 if (s.t === 'circle') body = `<ellipse cx="${((s.x + s.w / 2) * W).toFixed(1)}" cy="${((s.y + s.h / 2) * H).toFixed(1)}" rx="${(Math.abs(s.w) * W / 2).toFixed(1)}" ry="${(Math.abs(s.h) * H / 2).toFixed(1)}" ${st}/>`;
                 else if (s.t === 'rect' || s.t === 'crop' || s.t === 'fontframe') body = `<rect x="${(Math.min(s.x, s.x + s.w) * W).toFixed(1)}" y="${(Math.min(s.y, s.y + s.h) * H).toFixed(1)}" width="${(Math.abs(s.w) * W).toFixed(1)}" height="${(Math.abs(s.h) * H).toFixed(1)}" ${st}${s.t === 'crop' ? ' stroke-dasharray="6 4"' : ''}/>`;
-                else if (s.t === 'arrow') body = `<line x1="${(s.x * W).toFixed(1)}" y1="${(s.y * H).toFixed(1)}" x2="${((s.x + s.w) * W).toFixed(1)}" y2="${((s.y + s.h) * H).toFixed(1)}" ${st} marker-end="url(#ep-arrow-${im.id})"/>`;
-                else if (s.t === 'text') body = `<text x="${(s.x * W).toFixed(1)}" y="${(s.y * H).toFixed(1)}" font-size="${(u * 11).toFixed(1)}" fill="${s.color || '#ffd84d'}" stroke="#000" stroke-width="${(u * 0.35).toFixed(1)}" paint-order="stroke" font-weight="700">${esc(s.text || '')}</text>`;
+                else if (s.t === 'arrow') body = `<line x1="${(s.x * W).toFixed(1)}" y1="${(s.y * H).toFixed(1)}" x2="${((s.x + s.w) * W).toFixed(1)}" y2="${((s.y + s.h) * H).toFixed(1)}" ${st} marker-end="url(#ep-arrow-${im.id}-${col.replace('#', '')})"/>`;
+                else if (s.t === 'text') body = `<text x="${(s.x * W).toFixed(1)}" y="${(s.y * H).toFixed(1)}" font-size="${(u * 11).toFixed(1)}" fill="${esc(col)}" stroke="#000" stroke-width="${(u * 0.35).toFixed(1)}" paint-order="stroke" font-weight="700">${esc(s.text || '')}</text>`;
                 else if (s.t === 'free') body = `<polyline points="${(s.pts || []).map(p => P(p[0], p[1])).join(' ')}" ${st} stroke-linejoin="round" stroke-linecap="round"/>`;
                 else if (s.t === 'vline' || s.t === 'shadow' || s.t === 'line') { const [a, b] = s.pts || [[0, 0], [0, 0]]; body = `<line x1="${(a[0] * W).toFixed(1)}" y1="${(a[1] * H).toFixed(1)}" x2="${(b[0] * W).toFixed(1)}" y2="${(b[1] * H).toFixed(1)}" ${st}${s.t === 'shadow' ? ' stroke-dasharray="8 5"' : ''}/><circle cx="${(a[0] * W).toFixed(1)}" cy="${(a[1] * H).toFixed(1)}" r="${(u * 2.2).toFixed(1)}" fill="${col}"/>${s.n ? `<text x="${(b[0] * W + u * 4).toFixed(1)}" y="${(b[1] * H).toFixed(1)}" font-size="${(u * 8).toFixed(1)}" fill="${col}" stroke="#fff" stroke-width="${(u * 0.4).toFixed(1)}" paint-order="stroke">${s.t === 'vline' ? '📏' : s.t === 'shadow' ? '🌑' : ''}${s.n}</text>` : ''}`; }
                 else if (s.t === 'blur') { const x = Math.min(s.x, s.x + s.w) * W, y = Math.min(s.y, s.y + s.h) * H, w = Math.abs(s.w) * W, h = Math.abs(s.h) * H, cid = `ep-c-${im.id}-${s.id}`;
                     body = `<clipPath id="${cid}"><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/></clipPath><image href="${esc(src)}" x="0" y="0" width="${W}" height="${H}" clip-path="url(#${cid})" filter="url(#ep-blur-${im.id})"/><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="transparent" stroke="${col}" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`; }
                 return `<g class="ep-shape is-${s.t}" data-shape="${esc(s.id)}"${lock}>${body}${num}</g>`;
             };
-            const defs = `<defs><marker id="ep-arrow-${im.id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ffd84d"/></marker><filter id="ep-blur-${im.id}"><feGaussianBlur stdDeviation="${(u * 6).toFixed(1)}"/></filter></defs>`;
+            const arrowCols = [...new Set([...this.layersOf(im).flatMap(l => l.shapes), ...(extra ? [extra] : [])].filter(s => s.t === 'arrow').map(s => colOf(s)).concat(STROKE_DEF))].filter(c => /^#[0-9a-f]{6}$/i.test(c));
+            const defs = `<defs>${arrowCols.map(c => `<marker id="ep-arrow-${im.id}-${c.replace('#', '')}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`).join('')}<filter id="ep-blur-${im.id}"><feGaussianBlur stdDeviation="${(u * 6).toFixed(1)}"/></filter></defs>`;
             const body = this.layersOf(im).filter(l => l.visible).map(l => l.shapes.map(s => one(s, l)).join('')).join('') + (extra ? one(extra) : '');
             svg.innerHTML = defs + body;
             if (this.st.sel) svg.querySelector(`[data-shape="${CSS.escape(this.st.sel)}"]`)?.classList.add('is-sel');
@@ -542,11 +589,11 @@
             if (layers && !blurOnly) {
                 g.lineWidth = u * 1.4; g.lineJoin = 'round'; g.lineCap = 'round';
                 shapes.forEach(s => {
-                    g.strokeStyle = s.color || ({vline: '#1a7f37', shadow: '#5b3fbf', line: '#0a6cff', crop: '#d1242f'}[s.t] || '#ffd84d'); g.fillStyle = g.strokeStyle; g.beginPath();
+                    g.strokeStyle = colOf(s); g.fillStyle = g.strokeStyle; g.lineWidth = u * 1.4 * swOf(s); g.beginPath();
                     if (s.t === 'circle') { g.ellipse((s.x + s.w / 2) * W, (s.y + s.h / 2) * H, Math.abs(s.w) * W / 2, Math.abs(s.h) * H / 2, 0, 0, Math.PI * 2); g.stroke(); }
                     else if (s.t === 'rect' || s.t === 'crop') { g.strokeRect(Math.min(s.x, s.x + s.w) * W, Math.min(s.y, s.y + s.h) * H, Math.abs(s.w) * W, Math.abs(s.h) * H); }
-                    else if (s.t === 'arrow') { const x1 = s.x * W, y1 = s.y * H, x2 = (s.x + s.w) * W, y2 = (s.y + s.h) * H, a = Math.atan2(y2 - y1, x2 - x1), k = u * 7; g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - k * Math.cos(a - 0.45), y2 - k * Math.sin(a - 0.45)); g.lineTo(x2 - k * Math.cos(a + 0.45), y2 - k * Math.sin(a + 0.45)); g.closePath(); g.fill(); }
-                    else if (s.t === 'text') { g.font = `bold ${u * 11}px system-ui, sans-serif`; g.lineWidth = u * 0.7; g.strokeStyle = '#000'; g.strokeText(s.text || '', s.x * W, s.y * H); g.fillStyle = s.color || '#ffd84d'; g.fillText(s.text || '', s.x * W, s.y * H); g.lineWidth = u * 1.4; }
+                    else if (s.t === 'arrow') { const x1 = s.x * W, y1 = s.y * H, x2 = (s.x + s.w) * W, y2 = (s.y + s.h) * H, a = Math.atan2(y2 - y1, x2 - x1), k = u * 7 * Math.max(1, Math.sqrt(swOf(s))); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - k * Math.cos(a - 0.45), y2 - k * Math.sin(a - 0.45)); g.lineTo(x2 - k * Math.cos(a + 0.45), y2 - k * Math.sin(a + 0.45)); g.closePath(); g.fill(); }
+                    else if (s.t === 'text') { g.font = `bold ${u * 11}px system-ui, sans-serif`; g.lineWidth = u * 0.7; g.strokeStyle = '#000'; g.strokeText(s.text || '', s.x * W, s.y * H); g.fillStyle = colOf(s); g.fillText(s.text || '', s.x * W, s.y * H); }
                     else if (s.pts) { s.pts.forEach((p, i) => (i ? g.lineTo(p[0] * W, p[1] * H) : g.moveTo(p[0] * W, p[1] * H))); g.stroke(); }
                     if (s.n && prefs().numbers && !['vline', 'shadow', 'line'].includes(s.t)) { g.beginPath(); g.fillStyle = '#055dff'; g.arc(s.x * W, s.y * H, u * 7, 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff'; g.font = `bold ${u * 9}px system-ui, sans-serif`; g.textAlign = 'center'; g.fillText(String(s.n), s.x * W, s.y * H + u * 3); g.textAlign = 'start'; }
                 });

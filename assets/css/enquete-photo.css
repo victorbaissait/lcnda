@@ -180,6 +180,23 @@
     .ep-sform, .ep-cmp, .ep-2 { grid-template-columns: 1fr; }
     .ep-canvas img.ep-photo { max-height: 50vh; }
 }
+/* 🎨 couleur et épaisseur du trait (◯ ▭ ➚ ✎ T) : la forme choisie, sinon la prochaine */
+.ep-style { display: contents; }
+.ep-stylebtn { display: inline-flex; align-items: center; justify-content: center; }
+.ep-swprev { display: block; width: 18px; height: var(--h, 3px); max-height: 9px; background: var(--sw, #ffd84d); outline: 1px solid var(--ink, #080808); }
+.ep-stylepop { flex: 1 1 100%; order: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; max-width: 100%; box-sizing: border-box; padding: 8px 10px; border: var(--line, 2px solid #080808); border-radius: 0; background: var(--card-bg, #fff); color: var(--ink, #080808); box-shadow: var(--shadow-small, 4px 4px 0 rgba(5, 93, 255, .28)); }
+.ep-stylefor { flex: 1 1 100%; margin: 0; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+.ep-stylefor small { font-weight: 400; }
+.ep-swatches, .ep-widths { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
+.ep-swatch { width: 28px; height: 28px; padding: 0; border: 2px solid var(--ink, #080808); border-radius: 0; background: var(--sw); cursor: pointer; }
+.ep-swatch.is-on { box-shadow: 3px 3px 0 var(--blue-bright, #055dff); outline: 2px solid var(--card-bg, #fff); outline-offset: -4px; }
+.ep-colpick { display: inline-flex; width: 28px; height: 28px; border: 2px solid var(--ink, #080808); border-radius: 0; overflow: hidden; cursor: pointer; background: conic-gradient(#d1242f, #ffd84d, #1a7f37, #0a6cff, #c026d3, #d1242f); }
+.ep-colpick input { width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+.ep-width { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px; border: 2px solid var(--ink, #080808); border-radius: 0; background: var(--card-bg, #fff); color: inherit; font-size: 12.5px; cursor: pointer; }
+.ep-width i { display: block; width: 18px; height: var(--h, 3px); background: currentColor; }
+.ep-width.is-on { background: var(--blue-soft, #eaf2ff); box-shadow: 3px 3px 0 var(--blue-bright, #055dff); }
+.ep-stylepop [data-ep-stylelayer] { max-width: 100%; white-space: normal; text-align: left; }
+@media (max-width: 480px) { .ep-stylepop { padding: 6px; gap: 6px; } .ep-swatch, .ep-colpick { width: 26px; height: 26px; } }
 /* ═════ Mode sombre automatique (scripts/build-dark-css.py, ne pas modifier à la main) ═════ */
 :root[data-theme="dark"] .ep-up{color:#a9e5ba}
 :root[data-theme="dark"] .ep-because{color:#a9e5ba}

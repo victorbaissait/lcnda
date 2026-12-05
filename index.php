@@ -100,8 +100,8 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/atelier-plus2.css?v=3">
     <link rel="stylesheet" href="assets/css/atelier-plus3.css?v=2">
     <link rel="stylesheet" href="assets/css/atelier-pages-noms.css?v=2">
-    <link rel="stylesheet" href="assets/css/enquete-photo.css?v=9">
-    <link rel="stylesheet" href="assets/css/enquete-photo-galeries.css?v=11">
+    <link rel="stylesheet" href="assets/css/enquete-photo.css?v=10">
+    <link rel="stylesheet" href="assets/css/enquete-photo-galeries.css?v=12">
     <link rel="stylesheet" href="assets/css/enquete-photo-voir.css?v=5">
     <link rel="stylesheet" href="assets/css/enquete-photo-plaques.css?v=1">
     <link rel="stylesheet" href="assets/css/enquete-photo-guides2.css?v=1">
@@ -1705,7 +1705,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-blocs-school.js?v=4" defer></script>
 <script src="assets/js/heritage-creations.js?v=5" defer></script>
 <script src="assets/js/app-correspondances-core.js?v=2" defer></script>
-<script src="assets/js/heritage-onglets-documents.js?v=42" defer></script>
+<script src="assets/js/heritage-onglets-documents.js?v=43" defer></script>
 <script src="assets/js/heritage-liseuse.js?v=3" defer></script>
 <script src="assets/js/app-albums-core.js?v=1" defer></script>
 <script src="assets/js/heritage-albums.js?v=2" defer></script>
@@ -1928,12 +1928,12 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-enquete-photo-core.js?v=4" defer></script>
 <script src="assets/js/heritage-enquete-photo-guides-data.js?v=3" defer></script>
 <script src="assets/js/heritage-enquete-photo-guides.js?v=2" defer></script>
-<script src="assets/js/heritage-enquete-photo-galeries.js?v=15" defer></script><!-- 🖼 galeries d'images des guides (drapeaux livrés, le reste en packs tv-* à la demande) -->
+<script src="assets/js/heritage-enquete-photo-galeries.js?v=16" defer></script><!-- 🖼 galeries d'images des guides (drapeaux livrés, le reste en packs tv-* à la demande) -->
 <script src="assets/js/heritage-enquete-photo-voir.js?v=3" defer></script><!-- 👁 Ce que je vois : critères d’après Wikidata (sorte, marque, pays, année…), couleurs, détails, ressemblance avec un morceau entouré (galeries et grilles des guides) -->
 <script src="assets/js/heritage-enquete-photo-maisons.js?v=1" defer></script><!-- 🏡 maisons traditionnelles : « 📍 Où on la trouve » (fonds de carte livrés), près de chez mes ancêtres, maisons typiques d’un lieu -->
 <script src="assets/js/heritage-enquete-photo-plaques-data.js?v=1" defer></script><!-- 🚘 plaques d’immatriculation du monde, coques et avions : les faits (formats, couleurs, années), chacun avec sa source ↗ -->
 <script src="assets/js/heritage-enquete-photo-plaques.js?v=1" defer></script><!-- 🚘 Lire une plaque, ⚓ une coque, ✈ un avion : tout se calcule ici, jamais de recherche du propriétaire -->
-<script src="assets/js/heritage-enquete-photo.js?v=8" defer></script>
+<script src="assets/js/heritage-enquete-photo.js?v=9" defer></script>
 <script src="assets/js/heritage-enquete-photo-aides.js?v=7" defer></script>
 <script src="assets/js/heritage-enquete-photo-plus.js?v=1" defer></script>
 <script src="assets/js/heritage-enquete-photo-suite.js?v=2" defer></script>

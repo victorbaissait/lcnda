@@ -34,7 +34,11 @@
  *   clueOf(famille, ligne, api) (l'indice d'une image : aussi pour 🔍 Chercher dans mes données) ; filter.pack : un seul pack (« tv-vehicles_cars ») ; filter.pick : l’id d’une image, montrée agrandie à l’ouverture.
  *   familles : flags, decorations, processes, vehicles, coiffes, uniforms, churches, buildings, tools, household, signs, stamps, arms, houses (🏡 maisons traditionnelles) ;
  *   filter : la clé d'un groupe d'étape (« voitures ») ou {cat: 'historique', q: 'France', country: 'fr'} ; open('drapeaux', …) marche aussi (ALIASES).
- * Essai : tests/test-galeries.js.
+ * ⏱ Un grand pack (tv-plates : 4 560 images) : lu dans un fil à part et montré par paquets (les premières images tout de suite), gardé en
+ *   mémoire d'une ouverture à l'autre (relu seulement si un de SES packs change) ; la grille : 36 cartes d'abord, le reste à l'image suivante ;
+ *   la recherche attend la fin de la frappe (grande galerie). 🌍 « Tous les pays » : les pays présents, avec leur nombre d'images, et
+ *   « Pays inconnu (N) » pour les images sans pays (rien n'est deviné).
+ * Essais : tests/test-galeries.js, tests/test-galeries-pays-vitesse.js (mesures avant / après : GAL_JS=ancienne-version.js BENCH_ONLY=1).
  */
 (function () {
     'use strict';
@@ -131,7 +135,18 @@
         'gb-nir': 'Irlande du Nord', 'sh-ac': 'Île de l’Ascension', 'sh-hl': 'Sainte-Hélène', 'sh-ta': 'Tristan da Cunha', eu: 'Union européenne', un: 'Nations unies', asean: 'ASEAN',
         arab: 'Ligue arabe', cefta: 'ALECE (CEFTA)', eac: 'Communauté d’Afrique de l’Est', pc: 'Communauté du Pacifique', xk: 'Kosovo', cp: 'Île Clipperton', dg: 'Diego Garcia'};
     let regionNames = null;
-    const countryName = cc => { if (!cc) return ''; try { regionNames = regionNames || new Intl.DisplayNames([window.LCNDA_I18N?.lang || 'fr', 'fr'], {type: 'region'}); return regionNames.of(cc.toUpperCase()) || cc.toUpperCase(); } catch (_) { return cc.toUpperCase(); } };
+    /* 🌍 les anciens codes ISO encore portés par Wikidata (P297) : le navigateur les donne pour le pays d'aujourd'hui (DD → « Allemagne »,
+     *  SU → « Russie », YU → « Serbie ») ; une ligne d'avant 1990 a besoin de son vrai nom (et la liste des pays, d'aucun doublon) */
+    const OLD_CC = {dd: 'Allemagne de l’Est (RDA)', su: 'Union soviétique (URSS)', yu: 'Yougoslavie', cs: 'Serbie-et-Monténégro', zr: 'Zaïre', an: 'Antilles néerlandaises'};
+    const ccMemo = new Map(); let ccLang = '';
+    const countryName = cc => {
+        if (!cc) return ''; const lang = window.LCNDA_I18N?.lang || 'fr';
+        if (lang !== ccLang) { ccLang = lang; ccMemo.clear(); regionNames = null; }
+        let n = ccMemo.get(cc); if (n !== undefined) return n; // des milliers de lignes : un nom par pays, calculé une fois
+        if (OLD_CC[cc]) n = T(OLD_CC[cc]);
+        else { try { regionNames = regionNames || new Intl.DisplayNames([lang, 'fr'], {type: 'region'}); n = regionNames.of(cc.toUpperCase()) || cc.toUpperCase(); } catch (_) { n = cc.toUpperCase(); } }
+        ccMemo.set(cc, n); return n;
+    };
     const FI = {lic: 'MIT', author: 'flag-icons (Panayiotis Lipiridis et contributeurs)', page: 'https://github.com/lipis/flag-icons', licurl: 'https://github.com/lipis/flag-icons/blob/main/LICENSE'};
     const cache = {};
     async function readGz(r) {
@@ -158,17 +173,25 @@
             const buf = new Uint8Array(await r.arrayBuffer());
             let txt = buf[0] === 0x1f && buf[1] === 0x8b ? await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text() : new TextDecoder().decode(buf);
             const j = JSON.parse(txt); txt = null; // (la mémoire : le texte n'est plus utile)
-            const rows = Array.isArray(j.rows) ? j.rows : null, imgs = j.imgs && typeof j.imgs === 'object' ? Object.entries(j.imgs) : [];
+            const rows = Array.isArray(j.rows) ? j.rows : null, all = j.imgs && typeof j.imgs === 'object' ? j.imgs : {};
             delete j.rows; delete j.imgs; post({meta: j, hasRows: !!rows});
-            if (rows) for (let i = 0; i < rows.length; i += 4000) post({rows: rows.slice(i, i + 4000)});
-            for (let i = 0; i < imgs.length; i += 500) { post({imgs: imgs.slice(i, i + 500)}); imgs.fill(null, i, i + 500); } // envoyé : oublié ici
+            // les lignes avec leurs images, par petits paquets (le premier tout petit : la grille se montre tout de suite)
+            if (rows) for (let i = 0, n = 150; i < rows.length; i += n, n = Math.min(1500, n * 2)) {
+                const part = rows.slice(i, i + n), im = [];
+                for (const r of part) { const f = r && r[7]; if (f != null && all[f] !== undefined) { im.push([f, all[f]]); delete all[f]; } } // envoyée : oubliée ici
+                post({rows: part, imgs: im});
+            }
+            const rest = Object.entries(all); // les images sans ligne (🕘 les anciennes versions d'un drapeau)
+            for (let i = 0; i < rest.length; i += 500) { post({imgs: rest.slice(i, i + 500)}); rest.fill(null, i, i + 500); }
             post({end: true, ok: true});
         } catch (x) { post({end: true, ok: false, err: String(x && x.message || x)}); }
     };`;
     let workerUrl = null;
     /** laisser la page répondre (un clic, un autre onglet) au milieu d'un long calcul ; pas setTimeout (ralenti à 1 s dans un onglet caché) */
     const yieldNow = () => (globalThis.scheduler?.yield ? globalThis.scheduler.yield() : new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); }));
-    function readPackInWorker(url) {
+    /** onPart(lignes, images) : chaque paquet de lignes, avec leurs images, dès qu'il arrive (la galerie montre les premières images
+     *  sans attendre tout le pack) ; sans onPart, tout arrive à la fin, comme avant */
+    function readPackInWorker(url, onPart = null) {
         if (typeof Worker === 'undefined' || typeof DecompressionStream === 'undefined') return Promise.resolve(undefined);
         return new Promise(resolve => {
             let w;
@@ -177,10 +200,10 @@
             const finish = v => { try { w.terminate(); } catch (_) {} resolve(v); };
             w.onmessage = e => {
                 const m = e.data || {};
-                if (m.meta) { meta = m.meta; hasRows = !!m.hasRows; }
-                else if (m.rows) { for (const r of m.rows) rows.push(r); }
-                else if (m.imgs) { for (const [k, v] of m.imgs) imgs[k] = v; }
-                else if (m.end) finish(m.ok && meta ? {...meta, ...(hasRows ? {rows} : {}), imgs} : null);
+                if (m.meta) { meta = m.meta; hasRows = !!m.hasRows; return; }
+                if (m.end) { finish(m.ok && meta ? {...meta, ...(hasRows ? {rows} : {}), imgs} : null); return; }
+                if (m.imgs) for (const [k, v] of m.imgs) imgs[k] = v;
+                if (m.rows) { for (const r of m.rows) rows.push(r); if (onPart) try { onPart(m.rows, imgs); } catch (_) {} }
             };
             w.onerror = ev => { ev.preventDefault?.(); finish(undefined); };
             w.postMessage({url: new URL(url, document.baseURI).href});
@@ -188,52 +211,85 @@
     }
     /** {rows, installed, meta, versions, packs} ; un pack absent : installed = false (404 : pas installé) ;
      *  packs = {tv-…: {installed, n, built}} (🚩 : tv-flags et chaque pack d'une partie du monde) */
-    async function readPack(id) {
+    async function readPack(id, onPart = null) {
         const url = `assets/data/${id}.json.gz`;
-        const viaWorker = await readPackInWorker(url).catch(() => undefined);
+        const viaWorker = await readPackInWorker(url, onPart).catch(() => undefined);
         if (viaWorker !== undefined) return viaWorker;
         try { const r = await fetch(url, {credentials: 'same-origin', cache: 'no-cache'}); if (r.ok) return await readGz(r); } catch (_) {}
         return null;
     }
     /** les packs des parties du monde installés (le sommaire des grands packs ; sans lui, on essaie de les lire tous) */
-    async function morePacks(fam) {
+    async function morePacks(fam, onPart = null) {
         if (!fam.more?.length) return [];
         const inst = await ext.grandsPacks?.installed?.(/^tv-/).catch(() => null);
         const list = Array.isArray(inst) ? fam.more.filter(m => inst.includes(m.id)) : fam.more;
-        return Promise.all(list.map(async m => ({m, meta: await readPack(m.id)})));
+        return Promise.all(list.map(async m => ({m, meta: await readPack(m.id, onPart && ((rows, imgs) => onPart(m, rows, imgs)))})));
     }
-    function load(key) {
+    /** l'empreinte des packs d'une galerie (installé, taille, date) : un autre pack installé ou retiré ne fait pas relire celle-ci */
+    async function packSig(key) {
+        const s = await ext.grandsPacks?.status?.(true).catch(() => null); if (!s) return null;
+        return packsOf(key).map(id => { const x = s.packs?.[id]; return x ? `${id}:${x.size || 0}:${x.built || ''}:${x.taille || ''}` : ''; }).join('|');
+    }
+    const sigs = {}; // la clé → l'empreinte au moment de la lecture
+    const live = {}; // la clé → {rows, on} : la lecture en cours (les lignes déjà là, et qui veut les voir)
+    /** les lignes d'une galerie ; onPart({rows}) : pendant la lecture, les lignes déjà arrivées (pour montrer les premières images tout de suite) */
+    const suspect = new Set(); // les galeries gardées en mémoire à revérifier (un pack installé ou retiré quelque part)
+    function load(key, onPart = null) {
         key = keyOf(key); if (!key) return Promise.resolve({rows: [], installed: false, packs: {}});
-        if (cache[key]) return cache[key];
+        if (cache[key] && suspect.has(key)) { // gardée seulement si ses packs n'ont pas changé (même taille, même date) ; sinon relue
+            suspect.delete(key); const old = cache[key], was = sigs[key];
+            const chk = cache[key] = packSig(key).catch(() => null).then(sg => (sg != null && was != null && sg === was ? old : null))
+                .then(v => { if (v) return v; if (cache[key] === chk) delete cache[key]; return load(key, onPart); });
+            return chk;
+        }
+        if (cache[key]) { if (onPart && live[key]) { live[key].on.add(onPart); if (live[key].rows.length) try { onPart({rows: live[key].rows, partial: true}); } catch (_) {} } return cache[key]; }
+        const lv = live[key] = {rows: [], on: new Set(onPart ? [onPart] : [])};
+        let lastTell = 0, tellT = 0;
+        const tell = (force = false) => { // la première fois tout de suite, ensuite au plus toutes les 250 ms
+            if (!lv.on.size || !lv.rows.length) return; const now = performance.now();
+            if (!force && lastTell && now - lastTell < 250) { if (!tellT) tellT = setTimeout(() => { tellT = 0; tell(true); }, 250 - (now - lastTell)); return; }
+            lastTell = now; lv.on.forEach(f => { try { f({rows: lv.rows, partial: true}); } catch (_) {} });
+        };
         cache[key] = (async () => {
             const fam = FAMILIES[key];
+            packSig(key).then(sg => { sigs[key] = sg; }).catch(() => {});
             const base = fam.shipped ? await shippedFlags().catch(() => []) : [];
-            const [meta, more] = await Promise.all([readPack(packOf(key)), morePacks(fam)]);
-            const rows = [...base], imgs = {}, packs = {}, seen = new Set();
+            const rows = lv.rows, imgs = {}, packs = {}, seen = new Set(), counts = {};
+            rows.push(...base);
             const ccCont = {}; base.forEach(r => { if (r.id.startsWith('fi-') && /^fi-[a-z]{2}$/.test(r.id) && r.cont) ccCont[r.cc] = r.cont; }); // le continent de chaque pays (liste livrée)
-            const add = async (id, m, cont) => {
-                const im0 = m?.imgs || {}; let n = 0, step = 0;
-                Object.assign(imgs, im0);
-                if (m && Array.isArray(m.rows)) {
-                    for (const [q, name, cat0, from, to, place, cc, file, desc, iso, per, plus] of m.rows) { // iso, per : packs fabriqués depuis l'ajout des versions (facultatifs) ; plus : 🏡 maisons (sorte, zones, matériaux, points)
-                        if (++step % 4000 === 0) await yieldNow(); // des dizaines de milliers de lignes : la page respire entre deux paquets
-                        const im = imgOk(im0[file]); if (!im) continue;
-                        const k2 = `${q}|${file}`; if (seen.has(k2)) continue; seen.add(k2); // le même drapeau dans deux packs : une seule ligne
-                        n++;
-                        // 🚗 tv-vehicles_cars publié avec « ville » pour sorte (le fabricant prenait « auto » pour la sorte des drapeaux) : ce sont des automobiles
-                        const cat = id === 'tv-vehicles_cars' && cat0 === 'ville' ? 'auto' : cat0;
-                        rows.push({id: `${q}-${rows.length}`, q, name, cat, lieu: typeof place === 'string' ? place : '', plus: plus && typeof plus === 'object' && !Array.isArray(plus) ? plus : null, from: Number.isFinite(from) ? from : null, to: Number.isFinite(to) ? to : null, place: place || (cc ? countryName(cc) : ''), cc: cc || '', cont: ccCont[cc] || (cont ? T(CONT[cont] || cont) : ''),
-                            src: im[0], lic: im[1] || '', author: im[2] || '', licurl: im[3] || '', page: commonsPage(file), file, desc: desc || '', pack: id,
-                            iso: /^[a-z]{2}$/.test(String(iso || '')) ? iso : '', per: Array.isArray(per) ? per.filter(Array.isArray) : null});
-                    }
+            const contOf = {[packOf(key)]: ''}; (fam.more || []).forEach(m => { contOf[m.id] = m.cont; });
+            const addRows = (id, list, im0) => {
+                for (const [q, name, cat0, from, to, place, cc, file, desc, iso, per, plus] of list) { // iso, per : packs fabriqués depuis l'ajout des versions (facultatifs) ; plus : 🏡 maisons (sorte, zones, matériaux, points)
+                    const im = imgOk(im0[file]); if (!im) continue;
+                    const k2 = `${q}|${file}`; if (seen.has(k2)) continue; seen.add(k2); // le même drapeau dans deux packs : une seule ligne
+                    counts[id] = (counts[id] || 0) + 1;
+                    // 🚗 tv-vehicles_cars publié avec « ville » pour sorte (le fabricant prenait « auto » pour la sorte des drapeaux) : ce sont des automobiles
+                    const cat = id === 'tv-vehicles_cars' && cat0 === 'ville' ? 'auto' : cat0, cont = contOf[id] || '';
+                    rows.push({id: `${q}-${rows.length}`, q, name, cat, lieu: typeof place === 'string' ? place : '', plus: plus && typeof plus === 'object' && !Array.isArray(plus) ? plus : null, from: Number.isFinite(from) ? from : null, to: Number.isFinite(to) ? to : null, place: place || (cc ? countryName(cc) : ''), cc: cc || '', cont: ccCont[cc] || (cont ? T(CONT[cont] || cont) : ''),
+                        src: im[0], lic: im[1] || '', author: im[2] || '', licurl: im[3] || '', page: commonsPage(file), file, desc: desc || '', pack: id,
+                        iso: /^[a-z]{2}$/.test(String(iso || '')) ? iso : '', per: Array.isArray(per) ? per.filter(Array.isArray) : null});
                 }
-                packs[id] = {installed: !!m, n, built: m?.built || ''};
             };
-            await add(packOf(key), meta, '');
-            for (const mp of fam.more || []) await add(mp.id, more.find(x => x.m === mp)?.meta || null, mp.cont);
+            // le pack de la galerie d'abord (ses lignes tout de suite à l'écran), les packs en plus ensuite, dans l'ordre (pas de doublon : le premier garde la ligne)
+            const streamed = new Set();
+            const mainP = readPack(packOf(key), (list, im0) => { streamed.add(packOf(key)); addRows(packOf(key), list, im0); tell(); });
+            const moreP = morePacks(fam);
+            const meta = await mainP;
+            if (meta && !streamed.has(packOf(key)) && Array.isArray(meta.rows)) { for (let i = 0; i < meta.rows.length; i += 4000) { addRows(packOf(key), meta.rows.slice(i, i + 4000), meta.imgs || {}); await yieldNow(); } }
+            if (meta?.imgs) Object.assign(imgs, meta.imgs);
+            packs[packOf(key)] = {installed: !!meta, n: counts[packOf(key)] || 0, built: meta?.built || ''};
+            tell(true);
+            const more = await moreP;
+            for (const mp of fam.more || []) {
+                const m = more.find(x => x.m === mp)?.meta || null;
+                if (m && Array.isArray(m.rows)) for (let i = 0; i < m.rows.length; i += 4000) { addRows(mp.id, m.rows.slice(i, i + 4000), m.imgs || {}); await yieldNow(); } // des dizaines de milliers de lignes : la page respire entre deux paquets
+                if (m?.imgs) Object.assign(imgs, m.imgs);
+                packs[mp.id] = {installed: !!m, n: counts[mp.id] || 0, built: m?.built || ''};
+                if (m) tell();
+            }
             const versions = fam.shipped ? buildVersions(rows, await versionsIndex(), imgs) : {};
             return {rows, installed: !!meta, meta, versions, packs};
-        })().catch(e => { delete cache[key]; throw e; });
+        })().catch(e => { delete cache[key]; throw e; }).finally(() => { clearTimeout(tellT); if (live[key] === lv) delete live[key]; });
         return cache[key];
     }
     /** 🚩 les packs des parties du monde : installés (📦 · N images · 🗑) ou à installer (« 📦 Installer les drapeaux d'Europe de l'Ouest (≈ 50 Mo) ») */
@@ -296,10 +352,15 @@
         return groups;
     }
 
-    window.addEventListener('lcnda:installs-changed', () => { Object.keys(cache).forEach(k => delete cache[k]); document.querySelectorAll('[data-epg]').forEach(dg => dg._epgReload?.()); });
+    /* un pack installé ou retiré : seules les galeries dont un pack a changé sont relues (avant : toutes, même pour un pack de 📊 Données
+     *  sans rapport — et la galerie suivante repartait de zéro : des secondes de « Chargement… ») */
+    window.addEventListener('lcnda:installs-changed', () => { Object.keys(cache).forEach(k => suspect.add(k)); document.querySelectorAll('[data-epg]').forEach(dg => dg._epgReload?.()); });
 
     const period = r => (r.from != null && r.to != null ? `${r.from}–${r.to}` : r.from != null ? `${r.from}–…` : r.to != null ? `…–${r.to}` : ''); // « 1830–1848 », toujours en usage : « 1991–… »
     /** 🏡 le texte en plus d'une ligne (sorte d'un exemple, régions, matériaux) : trouvé par la recherche */
+    const CC_RE = /^[a-z]{2}$/;
+    /** le texte cherché d'une ligne, calculé une fois (minuscules, sans accents) */
+    const searchText = r => { if (r._s === undefined || r._sl !== ccLang) { r._s = norm(`${r.name} ${r.place} ${r.desc} ${period(r)} ${countryName(r.cc)} ${plusText(r)}`); r._sl = ccLang; } return r._s; };
     const plusText = r => { const p = r.plus; if (!p) return ''; return [p.kl, ...(p.z || []).map(z => z?.[1]), ...(p.mat || []).map(m => m?.[1]), ...(p.ep || []).map(m => m?.[1])].filter(Boolean).join(' '); };
     const imgStyle = mode => (mode === 'color' ? '' : `filter:url(#epg-${mode})`);
 
@@ -319,7 +380,7 @@
             body: `<div class="epg" data-epg-root>
                 <div class="epg-bar">
                     <input type="search" class="epg-q" data-epg-q placeholder="${esc(T('Chercher un nom, un lieu, une date…'))}" aria-label="${esc(T('Chercher dans la galerie'))}" value="${esc(st.q)}">
-                    <select data-epg-where aria-label="${esc(T('Pays ou continent'))}"><option value="">${esc(T('Tous les pays'))}</option></select>
+                    <select data-epg-where aria-label="${esc(T('Pays ou continent'))}" disabled><option value="">${esc(T('Chargement…'))}</option></select>
                 </div>
                 <div class="epg-bar" data-epg-cats></div>
                 <div class="epg-bar">${seg(MODE_LABEL.map(([m, l]) => ({on: m === st.mode, attrs: `data-epg-mode="${m}"`, html: esc(T(l))})), T('Rendu des images'))}</div>
@@ -340,9 +401,10 @@
         const $ = s => dg.querySelector(s);
         const filtered = () => {
             const q = norm(st.q).trim(), words = q ? q.split(/\s+/) : [];
+            const where = st.where, cc = where.startsWith('cc:') ? where.slice(3) : null, cont = where.startsWith('cont:') ? where.slice(5) : null;
             const out = data.rows.filter(r => (!st.cat || r.cat === st.cat) && (!st.pack || r.pack === st.pack)
-                && (!st.where || (st.where.startsWith('cc:') ? r.cc === st.where.slice(3) : r.cont === st.where.slice(5)))
-                && (!words.length || words.every(w => norm(`${r.name} ${r.place} ${r.desc} ${period(r)} ${countryName(r.cc)} ${plusText(r)}`).includes(w))));
+                && (!where || (cc === '?' ? !CC_RE.test(r.cc) : cc != null ? r.cc === cc : r.cont === cont)) // « cc:? » : les images dont le pack ne dit pas le pays
+                && (!words.length || words.every(w => searchText(r).includes(w))));
             return dg._epgVoir ? dg._epgVoir(out) : out; // 👁 Ce que je vois (heritage-enquete-photo-voir.js) : couleurs, détails, ressemblance
         };
         function drawPack() {
@@ -357,20 +419,41 @@
             const cats = Object.entries(fam.cats).filter(([c]) => present.has(c));
             const only = st.pack ? `<button type="button" class="ui-badge epg-only" data-epg-only aria-label="${esc(T('Montrer tous les packs'))}" title="${esc(T('Montrer tous les packs'))}">📦 ${esc(ext.grandsPacks?.nameOf?.(st.pack) || st.pack)} ✕</button>` : '';
             $('[data-epg-cats]').innerHTML = only + (cats.length > 1 ? seg([{on: !st.cat, attrs: 'data-epg-cat=""', html: esc(T('Tout'))}, ...cats.map(([c, l]) => ({on: st.cat === c, attrs: `data-epg-cat="${c}"`, html: esc(T(l))}))], T('Sorte')) : '');
-            const conts = [...new Set(data.rows.map(r => r.cont).filter(Boolean))].sort((x, y) => x.localeCompare(y, 'fr'));
-            const ccs = [...new Set(data.rows.map(r => r.cc).filter(c => /^[a-z]{2}$/.test(c)))].map(c => [c, countryName(c)]).sort((x, y) => x[1].localeCompare(y[1], 'fr'));
+            // 🌍 les pays et continents présents (dans le pack choisi, s'il y en a un), avec leur nombre d'images, rangés par nom dans la langue de l'app ;
+            //    les images sans pays : « Pays inconnu (N) » — rien n'est deviné
+            const nCont = new Map(), nCc = new Map(); let unknown = 0;
+            for (const r of data.rows) { if (st.pack && r.pack !== st.pack) continue; if (r.cont) nCont.set(r.cont, (nCont.get(r.cont) || 0) + 1); if (CC_RE.test(r.cc)) nCc.set(r.cc, (nCc.get(r.cc) || 0) + 1); else unknown++; }
+            const coll = new Intl.Collator(window.LCNDA_I18N?.lang || 'fr'), nf = n => n.toLocaleString(window.LCNDA_I18N?.lang || 'fr');
+            const conts = [...nCont].sort((x, y) => coll.compare(x[0], y[0]));
+            const ccs = [...nCc].map(([c, n]) => [c, countryName(c), n]).sort((x, y) => coll.compare(x[1], y[1]));
             const sel = $('[data-epg-where]');
-            sel.innerHTML = `<option value="">${esc(T('Tous les pays'))}</option>${conts.length ? `<optgroup label="${esc(T('Continents'))}">${conts.map(c => `<option value="cont:${esc(c)}">${esc(c)}</option>`).join('')}</optgroup>` : ''}${ccs.length ? `<optgroup label="${esc(T('Pays'))}">${ccs.map(([c, n]) => `<option value="cc:${c}">${esc(n)}</option>`).join('')}</optgroup>` : ''}`;
+            sel.innerHTML = `<option value="">${esc(T('Tous les pays'))}</option>${conts.length ? `<optgroup label="${esc(T('Continents'))}">${conts.map(([c, n]) => `<option value="cont:${esc(c)}">${esc(`${c} (${nf(n)})`)}</option>`).join('')}</optgroup>` : ''}${ccs.length ? `<optgroup label="${esc(T('Pays'))}">${ccs.map(([c, nm, n]) => `<option value="cc:${c}">${esc(`${nm} (${nf(n)})`)}</option>`).join('')}${unknown && (ccs.length || conts.length) ? `<option value="cc:?" title="${esc(T('Le pack ne dit pas le pays de ces images.'))}">${esc(T('Pays inconnu ({n})', {n: nf(unknown)}))}</option>` : ''}</optgroup>` : ''}`;
+            sel.disabled = false;
             sel.value = st.where; if (sel.value !== st.where) st.where = '';
             sel.hidden = !conts.length && ccs.length < 2;
         }
-        function drawGrid() {
-            const list = filtered(), shown = list.slice(0, st.n), style = imgStyle(st.mode);
-            $('[data-epg-grid]').innerHTML = shown.length ? shown.map(r => `<button type="button" class="epg-card${st.pick === r ? ' is-on' : ''}" data-epg-it="${esc(r.id)}" title="${esc(r.desc || r.name)}">
+        /* ⏱ la grille : les 36 premières cartes tout de suite, les autres à l'image suivante (la page se montre avant) ; « Voir plus… »
+         *  ajoute seulement les nouvelles (les vignettes déjà là ne sont pas redécodées) */
+        let gridSeq = 0, qT = 0;
+        const later = f => { let done = false; const go = () => { if (!done) { done = true; f(); } }; requestAnimationFrame(go); setTimeout(go, 120); };
+        const cardHtml = (r, style) => `<button type="button" class="epg-card${st.pick === r ? ' is-on' : ''}" data-epg-it="${esc(r.id)}" title="${esc(r.desc || r.name)}">
                 <span class="epg-img"><img src="${esc(r.src)}" alt="" loading="lazy" decoding="async" style="${style}"></span>
-                <b class="epg-name">${esc(r.name)}</b>${r.place ? `<small class="muted epg-place">${esc(r.place)}</small>` : ''}${period(r) ? `<small class="epg-when"${r.adopted ? ` title="${esc(T('Année de la version actuelle du dessin (Wikidata) : un simple changement de nuance compte aussi. Les drapeaux plus anciens sont dans « Historiques ».'))}"` : ''}>${esc(period(r))}</small>` : ''}${r.nv > 1 ? `<small class="ui-badge epg-nv" data-epg-nv>🕘 ${esc(T('{n} versions', {n: r.nv}))}</small>` : ''}${dg._epgBadge?.(r) || ''}</button>`).join('')
-                : empty(data.rows.length ? T('Rien ne correspond : change la recherche ou la sorte.') : T('Pas encore d’images pour cette galerie.'));
-            $('[data-epg-more]').innerHTML = list.length > shown.length ? `<button type="button" class="link-button" data-epg-more-btn>${esc(T('Voir plus… ({n})', {n: list.length - shown.length}))}</button>` : `<small class="muted">${esc(T('{n} images', {n: list.length.toLocaleString('fr-FR')}))}</small>`;
+                <b class="epg-name">${esc(r.name)}</b>${r.place ? `<small class="muted epg-place">${esc(r.place)}</small>` : ''}${period(r) ? `<small class="epg-when"${r.adopted ? ` title="${esc(T('Année de la version actuelle du dessin (Wikidata) : un simple changement de nuance compte aussi. Les drapeaux plus anciens sont dans « Historiques ».'))}"` : ''}>${esc(period(r))}</small>` : ''}${r.nv > 1 ? `<small class="ui-badge epg-nv" data-epg-nv>🕘 ${esc(T('{n} versions', {n: r.nv}))}</small>` : ''}${dg._epgBadge?.(r) || ''}</button>`;
+        function drawGrid({append = false} = {}) {
+            clearTimeout(qT); // une recherche en attente : faite ici (st.q est déjà à jour)
+            const seq = ++gridSeq, list = filtered(), shown = list.slice(0, st.n), style = imgStyle(st.mode), grid = $('[data-epg-grid]');
+            if (!shown.length && data.partial) return drawMore(list, 0); // les premières images arrivent : « Chargement… » reste
+            if (!shown.length) { grid.innerHTML = empty(data.rows.length ? T('Rien ne correspond : change la recherche ou la sorte.') : T('Pas encore d’images pour cette galerie.')); drawMore(list, 0); return; }
+            let from = 0;
+            if (append) { const have = [...grid.querySelectorAll('[data-epg-it]')].map(b => b.dataset.epgIt); if (have.length && have.every((id, i) => shown[i]?.id === id)) from = have.length; }
+            if (!from) grid.innerHTML = shown.slice(0, 36).map(r => cardHtml(r, style)).join('');
+            const start = from || Math.min(36, shown.length);
+            if (start < shown.length) { const put = () => { if (seq === gridSeq && dg.isConnected) grid.insertAdjacentHTML('beforeend', shown.slice(start).map(r => cardHtml(r, style)).join('')); }; if (from) put(); else later(put); }
+            drawMore(list, shown.length);
+        }
+        function drawMore(list, n) {
+            $('[data-epg-more]').innerHTML = (data.partial ? `<small class="muted epg-loading" data-epg-loading>${esc(T('Chargement… {n} images pour l’instant', {n: data.rows.length.toLocaleString('fr-FR')}))}</small> ` : '')
+                + (list.length > n ? `<button type="button" class="link-button" data-epg-more-btn>${esc(T('Voir plus… ({n})', {n: list.length - n}))}</button>` : data.partial ? '' : `<small class="muted">${esc(T('{n} images', {n: list.length.toLocaleString('fr-FR')}))}</small>`);
         }
         function drawDetail() {
             const r = st.pick, box = $('[data-epg-detail]'); if (!r) { box.hidden = true; box.innerHTML = ''; return; }
@@ -385,7 +468,11 @@
         }
         const redrawAll = () => { drawPack(); drawFilters(); drawGrid(); drawDetail(); };
         ext.enquetePhotoVoir?.attach?.(dg, {fam: k, st, data: () => data, api: () => api, redraw: () => { st.n = FIRST; drawGrid(); }}); // 👁 Ce que je vois
-        dg._epgReload = () => load(k).then(d => { data = d; st.pick = st.pickId ? data.rows.find(r => r.id === st.pickId) || null : null; st.pickId = ''; redrawAll(); if (st.pick) $('[data-epg-detail]')?.scrollIntoView?.({block: 'nearest'}); }).catch(e => toast(e.message, 'error'));
+        // ⏱ pendant la lecture d'un grand pack : les premières images dès qu'elles arrivent (la grille n'est redessinée que tant
+        //    qu'elle n'est pas pleine : ce qu'on regarde ne saute pas) ; la liste des pays et le reste, une fois tout lu
+        const onPart = part => { if (!dg.isConnected || data.installed) return; data = {rows: part.rows, installed: false, partial: true, packs: {}};
+            const n = $('[data-epg-grid]').querySelectorAll('[data-epg-it]').length; if (n < st.n) drawGrid(); else drawMore(filtered(), n); };
+        dg._epgReload = () => { const was = data; return load(k, onPart).then(d => { if (d === was) return; data = d; st.pick = st.pickId ? data.rows.find(r => r.id === st.pickId) || null : st.pick && data.rows.includes(st.pick) ? st.pick : null; st.pickId = ''; redrawAll(); if (st.pick) $('[data-epg-detail]')?.scrollIntoView?.({block: 'nearest'}); }).catch(e => toast(e.message, 'error')); };
         $('[data-epg-grid]').innerHTML = window.LCNDA_UI?.spinner ? window.LCNDA_UI.spinner(T('Chargement…')) : `<p class="muted">${esc(T('Chargement…'))}</p>`;
         dg._epgReload();
 
@@ -425,15 +512,17 @@
             dg.close();
             api.editClue(clueOf(k, r, api));
         }
-        dg.addEventListener('input', e => { if (e.target.closest('[data-epg-q]')) { st.q = e.target.value; st.n = FIRST; drawGrid(); } });
+        // la recherche : une petite galerie suit chaque lettre ; une grande (des milliers d'images à relire), une fois la frappe arrêtée
+        dg.addEventListener('input', e => { if (e.target.closest('[data-epg-q]')) { st.q = e.target.value; clearTimeout(qT);
+            if (data.rows.length < 1500) { st.n = FIRST; drawGrid(); return; } qT = setTimeout(() => { st.n = FIRST; if (dg.isConnected) drawGrid(); }, 150); } });
         dg.addEventListener('change', e => { if (e.target.closest('[data-epg-where]')) { st.where = e.target.value; st.n = FIRST; drawGrid(); } });
         dg.addEventListener('click', e => {
             const t = e.target;
             const c = t.closest('[data-epg-cat]'); if (c) { st.cat = c.dataset.epgCat; st.n = FIRST; segPick(c); drawGrid(); return; }
             const m = t.closest('[data-epg-mode]'); if (m) { st.mode = m.dataset.epgMode; segPick(m); $('[data-epg-why]').hidden = st.mode !== 'ortho'; drawGrid(); const bi = $('[data-epg-bigimg]'); if (bi) bi.style.filter = st.mode === 'color' ? '' : `url(#epg-${st.mode})`; paintCompare(); return; }
-            const it = t.closest('[data-epg-it]'); if (it) { st.pick = data.rows.find(r => r.id === it.dataset.epgIt) || null; drawGrid(); drawDetail(); $('[data-epg-detail]')?.scrollIntoView?.({block: 'nearest', behavior: 'smooth'}); return; }
+            const it = t.closest('[data-epg-it]'); if (it) { st.pick = data.rows.find(r => r.id === it.dataset.epgIt) || null; $('[data-epg-grid]').querySelectorAll('.epg-card.is-on').forEach(b => b.classList.remove('is-on')); it.classList.add('is-on'); drawDetail(); $('[data-epg-detail]')?.scrollIntoView?.({block: 'nearest', behavior: 'smooth'}); return; }
             if (t.closest('[data-epg-only]')) { st.pack = ''; st.n = FIRST; drawFilters(); drawGrid(); return; }
-            if (t.closest('[data-epg-more-btn]')) { st.n += FIRST * 2; drawGrid(); return; }
+            if (t.closest('[data-epg-more-btn]')) { st.n += FIRST * 2; drawGrid({append: true}); return; }
             if (t.closest('[data-epg-vers]')) { if (st.pick?.vkey) openVersions(st.pick.vkey, {api, mode: st.mode, close: () => dg.close()}); return; }
             if (t.closest('[data-epg-zoom]')) { const u = bigUrl(st.pick), im = $('[data-epg-bigimg]'), b = t.closest('[data-epg-zoom]'); if (!u || !im) return; // la grande image de Commons, à la demande
                 b.disabled = true; b.textContent = T('Chargement…'); const big = new Image();

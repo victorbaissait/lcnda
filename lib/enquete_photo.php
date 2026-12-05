@@ -967,7 +967,7 @@ function ep_image_save(PDO $pdo, array $d): array
     return ['ok' => true];
 }
 
-/** des calques : [{id, name, visible, locked, shapes: [{id, t, x, y, w, h, pts, text, color, clue}]}] — tout relu, coordonnées 0–1 */
+/** des calques : [{id, name, visible, locked, shapes: [{id, t, x, y, w, h, pts, text, color, sw, clue}]}] — tout relu, coordonnées 0–1 */
 function ep_clean_layers(mixed $v): array
 {
     $out = []; $num = static fn($x) => is_numeric($x) ? round(max(-1.0, min(2.0, (float) $x)), 5) : 0.0;
@@ -980,6 +980,7 @@ function ep_clean_layers(mixed $v): array
             if (isset($sh['pts']) && is_array($sh['pts'])) { $o['pts'] = array_map(static fn($p) => [$num($p[0] ?? 0), $num($p[1] ?? 0)], array_slice(array_filter($sh['pts'], 'is_array'), 0, 2000)); }
             if (isset($sh['text'])) { $o['text'] = ep_text($sh['text'], 300); }
             if (isset($sh['color']) && preg_match('/^#[0-9a-f]{6}$/i', (string) $sh['color'])) { $o['color'] = $sh['color']; }
+            if (isset($sh['sw']) && is_numeric($sh['sw']) && (float) $sh['sw'] > 0) { $o['sw'] = round(max(0.25, min(8.0, (float) $sh['sw'])), 2); } // 🎨 l'épaisseur du trait (facteur, 1 = l'habituelle)
             if (isset($sh['clue'])) { $o['clue'] = safe_int($sh['clue']); }
             if (isset($sh['n'])) { $o['n'] = safe_int($sh['n']); }
             $shapes[] = $o;

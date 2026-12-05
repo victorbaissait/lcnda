@@ -1,0 +1,24 @@
+fr ¦ en ¦ es ¦ de ¦ it ¦ pt ¦ pl ¦ nl
+# ═════ 🔎 Enquête photo : 🎨 couleur et épaisseur du trait (heritage-enquete-photo.js) ; 🖼 galeries : pays et chargement (heritage-enquete-photo-galeries.js) ═════
+Couleur et épaisseur du trait ¦ Stroke colour and width ¦ Color y grosor del trazo ¦ Strichfarbe und -stärke ¦ Colore e spessore del tratto ¦ Cor e espessura do traço ¦ Kolor i grubość linii ¦ Kleur en dikte van de lijn
+Pour la forme choisie ¦ For the selected shape ¦ Para la forma elegida ¦ Für die gewählte Form ¦ Per la forma scelta ¦ Para a forma escolhida ¦ Dla wybranego kształtu ¦ Voor de gekozen vorm
+Pour la prochaine forme ¦ For the next shape ¦ Para la próxima forma ¦ Für die nächste Form ¦ Per la prossima forma ¦ Para a próxima forma ¦ Dla następnego kształtu ¦ Voor de volgende vorm
+(✋ clique ailleurs pour régler la prochaine forme) ¦ (✋ click elsewhere to set the next shape) ¦ (✋ haz clic en otro sitio para ajustar la próxima forma) ¦ (✋ woanders klicken, um die nächste Form einzustellen) ¦ (✋ clicca altrove per regolare la prossima forma) ¦ (✋ clica noutro sítio para ajustar a próxima forma) ¦ (✋ kliknij gdzie indziej, aby ustawić następny kształt) ¦ (✋ klik ergens anders om de volgende vorm in te stellen)
+(✋ choisis une forme pour la changer) ¦ (✋ select a shape to change it) ¦ (✋ elige una forma para cambiarla) ¦ (✋ eine Form wählen, um sie zu ändern) ¦ (✋ scegli una forma per cambiarla) ¦ (✋ escolhe uma forma para a alterar) ¦ (✋ wybierz kształt, aby go zmienić) ¦ (✋ kies een vorm om die te wijzigen)
+Appliquer à tout le calque « {name} » ¦ Apply to the whole layer “{name}” ¦ Aplicar a toda la capa «{name}» ¦ Auf die ganze Ebene „{name}“ anwenden ¦ Applica a tutto il livello «{name}» ¦ Aplicar a toda a camada «{name}» ¦ Zastosuj do całej warstwy „{name}” ¦ Toepassen op de hele laag ‘{name}’
+Trait changé sur tout le calque ¦ Stroke changed on the whole layer ¦ Trazo cambiado en toda la capa ¦ Strich auf der ganzen Ebene geändert ¦ Tratto cambiato su tutto il livello ¦ Traço alterado em toda a camada ¦ Zmieniono linię na całej warstwie ¦ Lijn gewijzigd op de hele laag
+Couleur de la forme changée ¦ Shape colour changed ¦ Color de la forma cambiado ¦ Farbe der Form geändert ¦ Colore della forma cambiato ¦ Cor da forma alterada ¦ Zmieniono kolor kształtu ¦ Kleur van de vorm gewijzigd
+Épaisseur de la forme changée ¦ Shape stroke width changed ¦ Grosor de la forma cambiado ¦ Strichstärke der Form geändert ¦ Spessore della forma cambiato ¦ Espessura da forma alterada ¦ Zmieniono grubość kształtu ¦ Lijndikte van de vorm gewijzigd
+Couleur et épaisseur… ¦ Colour and width… ¦ Color y grosor… ¦ Farbe und Stärke… ¦ Colore e spessore… ¦ Cor e espessura… ¦ Kolor i grubość… ¦ Kleur en dikte…
+trait|Fin ¦ Thin ¦ Fino ¦ Dünn ¦ Sottile ¦ Fino ¦ Cienka ¦ Dun
+trait|Moyen ¦ Medium ¦ Medio ¦ Mittel ¦ Medio ¦ Médio ¦ Średnia ¦ Gemiddeld
+trait|Épais ¦ Thick ¦ Grueso ¦ Dick ¦ Spesso ¦ Grosso ¦ Gruba ¦ Dik
+trait|Très épais ¦ Very thick ¦ Muy grueso ¦ Sehr dick ¦ Molto spesso ¦ Muito grosso ¦ Bardzo gruba ¦ Heel dik
+# ── galeries : le choix du pays ──
+Union soviétique (URSS) ¦ Soviet Union (USSR) ¦ Unión Soviética (URSS) ¦ Sowjetunion (UdSSR) ¦ Unione Sovietica (URSS) ¦ União Soviética (URSS) ¦ Związek Radziecki (ZSRR) ¦ Sovjet-Unie (USSR)
+Serbie-et-Monténégro ¦ Serbia and Montenegro ¦ Serbia y Montenegro ¦ Serbien und Montenegro ¦ Serbia e Montenegro ¦ Sérvia e Montenegro ¦ Serbia i Czarnogóra ¦ Servië en Montenegro
+Zaïre ¦ Zaire ¦ Zaire ¦ Zaire ¦ Zaire ¦ Zaire ¦ Zair ¦ Zaïre
+Antilles néerlandaises ¦ Netherlands Antilles ¦ Antillas Neerlandesas ¦ Niederländische Antillen ¦ Antille Olandesi ¦ Antilhas Neerlandesas ¦ Antyle Holenderskie ¦ Nederlandse Antillen
+Pays inconnu ({n}) ¦ Country unknown ({n}) ¦ País desconocido ({n}) ¦ Land unbekannt ({n}) ¦ Paese sconosciuto ({n}) ¦ País desconhecido ({n}) ¦ Kraj nieznany ({n}) ¦ Land onbekend ({n})
+Le pack ne dit pas le pays de ces images. ¦ The pack does not give the country of these images. ¦ El paquete no indica el país de estas imágenes. ¦ Das Paket nennt das Land dieser Bilder nicht. ¦ Il pacchetto non indica il paese di queste immagini. ¦ O pacote não indica o país destas imagens. ¦ Pakiet nie podaje kraju tych obrazów. ¦ Het pakket vermeldt het land van deze afbeeldingen niet.
+Chargement… {n} images pour l’instant ¦ Loading… {n} images so far ¦ Cargando… {n} imágenes por ahora ¦ Wird geladen… bisher {n} Bilder ¦ Caricamento… {n} immagini per ora ¦ A carregar… {n} imagens até agora ¦ Wczytywanie… na razie {n} obrazów ¦ Laden… {n} afbeeldingen tot nu toe
