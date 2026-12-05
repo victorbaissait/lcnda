@@ -704,7 +704,7 @@
         ['👔 Les gens, et relier', [['deuil', '🖤', 'Deuil'], ['fete', '🎉', 'La fête du jour'], ['missing', '👥', 'Qui manque ?'], ['sisters', '🧩', 'Photos sœurs'], ['story', '📖', 'Raconter l’enquête'], ['safe', '🛡', 'Partager sans risque']]],
         ['✨ Et encore', [['g:cartepostale', '✉️', 'Le papier de la carte postale'], ['timbre', '📮', 'Timbre et oblitération'], ['ombres', '☀️', 'Ombres de plusieurs photos'], ['g:panneaux', '🪧', 'Panneaux et langue'], ['g:drapeaux', '🚩', 'Drapeaux'], ['g:civils', '📯', 'Uniformes civils'], ['classe', '🏫', 'Photo de classe'], ['nearby', '📍', 'Mes photos proches'], ['frise', '📏', 'Frise de la photo'], ['reperes', '📒', 'Carnet de repères'], ['ten', '⏱', 'Mode « 10 minutes »'], ['online', '🌐', 'Comparer en ligne'], ['ai', '🤖', 'Demander à l’IA']]]];
     function renderAides(api, pane) {
-        pane.innerHTML = `<p class="ui-hint">${esc(T('Chacune arrive au bon moment dans les questions, et chacune peut devenir un indice avec sa certitude.'))}</p>${[...AIDES, ...(ext.enquetePhotoPlaques?.AIDES || []), ...(ext.enquetePhotoPlus?.AIDES || [])].map(([g, list]) => `<h4 class="ep-ah">${esc(T(g))}</h4><div class="ep-agrid">${list.map(([k, i, l]) => `<button type="button" class="ep-aide" data-ep-aidek="${k}">${esc(i)} ${esc(T(l))}</button>`).join('')}</div>`).join('')}`;
+        pane.innerHTML = `<p class="ui-hint">${esc(T('Chacune arrive au bon moment dans les questions, et chacune peut devenir un indice avec sa certitude.'))}</p>${[...AIDES, ...(ext.enquetePhotoPlaques?.AIDES || []), ...(ext.enquetePhotoPlus?.AIDES || []), ...(ext.enquetePhotoGuides2?.AIDES || [])].map(([g, list]) => `<h4 class="ep-ah">${esc(T(g))}</h4><div class="ep-agrid">${list.map(([k, i, l]) => `<button type="button" class="ep-aide" data-ep-aidek="${k}">${esc(i)} ${esc(T(l))}</button>`).join('')}</div>`).join('')}`;
         pane.onclick = e => { const b = e.target.closest('[data-ep-aidek]'); if (b) open(b.dataset.epAidek, api); };
     }
     function simpleClue(api, title, hint, kind, chips) {
@@ -715,6 +715,7 @@
     function open(k, api) {
         if (ext.enquetePhotoPlaques?.has?.(k)) return ext.enquetePhotoPlaques.open(k, api); // 🚘 plaque, ⚓ coque, ✈ avion (heritage-enquete-photo-plaques.js)
         if (ext.enquetePhotoPlus?.has?.(k)) return ext.enquetePhotoPlus.open(k, api); // 26 aides de plus (heritage-enquete-photo-plus.js)
+        if (ext.enquetePhotoGuides2?.has?.(k)) return ext.enquetePhotoGuides2.open(k, api); // « g2:… » : 19 guides de plus (heritage-enquete-photo-guides2.js)
         if (k.startsWith('g:')) return guide(k.slice(2), api);
         const f = {
             exif: () => exif(api), photographe: () => photographers(api), perspective: () => perspective(api), reflets: () => { api.setTool('crop'); toast(T('Découpe le reflet (✂) : vitrine, flaque, miroir.')); },

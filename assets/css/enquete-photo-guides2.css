@@ -1,0 +1,35 @@
+/* LCNDA — 🔎 Enquête photo : les 19 guides de plus (assets/js/heritage-enquete-photo-guides2.js).
+ * Bords noirs nets, coins carrés, ombre bleue décalée ; couleurs par variables de l'app (--card-bg, --paper, --ink, --blue-bright) :
+ * le mode sombre suit. Les croquis restent sur un fond papier clair (traits noirs lisibles dans les deux thèmes). */
+.g2 { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.g2-safe { margin: 0; padding: 6px 10px; border: 2px solid var(--ink, #111); background: var(--paper, #fbfbfb); font-size: 13px; }
+.g2-tools, .g2-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+.g2-row input[type="search"] { flex: 1 1 180px; min-width: 0; max-width: 100%; border: 2px solid var(--ink, #111); border-radius: 0; padding: 6px 8px; background: var(--card-bg, #fff); color: inherit; font: inherit; box-sizing: border-box; }
+.g2-box { margin: 0; padding: 8px; border: 2px solid var(--ink, #111); border-radius: 0; background: var(--paper, #fbfbfb); min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.g2-box legend { font-weight: 700; padding: 0 4px; }
+.g2-crit { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 2px solid var(--ink, #111); background: var(--card-bg, #fff); box-shadow: 4px 4px 0 rgba(5, 93, 255, .3); min-width: 0; }
+.g2-crow { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; min-width: 0; }
+.g2-cl { font-weight: 700; font-size: 13px; }
+.g2-crow .ep-chipset { min-width: 0; }
+.g2-crow .ep-tag.is-on { background: var(--blue-bright, #055dff); color: #fff; }
+.g2-year { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; font-weight: 700; }
+.g2-year input { width: 7em; max-width: 100%; border: 2px solid var(--ink, #111); border-radius: 0; padding: 4px 6px; background: var(--card-bg, #fff); color: inherit; }
+.g2-count { margin: 0; font-size: 13px; color: var(--muted, #555); }
+.g2-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.g2-it { display: flex; gap: 10px; align-items: flex-start; padding: 8px; border: 2px solid var(--ink, #111); border-radius: 0; background: var(--card-bg, #fff); box-shadow: 4px 4px 0 rgba(5, 93, 255, .3); min-width: 0; overflow-wrap: anywhere; }
+.g2-txt { min-width: 0; flex: 1 1 auto; }
+.g2-draw { flex: 0 0 84px; display: block; }
+.g2-svg { display: block; width: 84px; height: 63px; background: #f4efe3; border: 2px solid #111; box-sizing: border-box; }
+.g2-sup { color: #8a5a00; font-size: 12px; }
+.g2-note { margin: 0; padding: 6px 10px; border-left: 4px solid var(--blue-bright, #055dff); background: var(--paper, #fbfbfb); font-size: 13px; }
+.g2-links { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+.g2-ll { font-family: "DejaVu Sans Mono", Consolas, monospace; user-select: all; overflow-wrap: anywhere; }
+.g2-steprow .button { max-width: 100%; white-space: normal; }
+:root[data-theme="dark"] .g2-sup { color: #f0c060; }
+:root[data-theme="dark"] .g2-it, :root[data-theme="dark"] .g2-crit { box-shadow: 4px 4px 0 rgba(120, 170, 255, .35); border-color: var(--line-color, #888); }
+:root[data-theme="dark"] .g2-safe, :root[data-theme="dark"] .g2-box, :root[data-theme="dark"] .g2-row input, :root[data-theme="dark"] .g2-year input { border-color: var(--line-color, #888); }
+@media (max-width: 560px) {
+    .g2-draw { flex-basis: 64px; }
+    .g2-svg { width: 64px; height: 48px; }
+    .g2-it { gap: 8px; padding: 6px; }
+}
