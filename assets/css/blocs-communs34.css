@@ -5,7 +5,7 @@
 .enq-k-note { margin: 6px 0 0; overflow-wrap: anywhere; }
 .enq-k-inline { display: inline-flex; gap: 4px; align-items: center; }
 .enq-k-inline select { max-width: 9rem; }
-.enq-k-acts { display: inline-flex; flex-wrap: wrap; gap: 2px; margin-left: 4px; vertical-align: middle; }
+span.enq-k-acts { display: inline-flex; flex-wrap: wrap; gap: 2px; margin-left: 4px; vertical-align: middle; }
 .enq-k-h4 { margin: 10px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
 .enq-k-warn { margin: 0 0 6px; padding: 6px 10px; border: 2px solid #b42318; background: #fde2df; color: #7a1a10; font-weight: 600; }
 .enq-k-okline { margin: 0 0 6px; padding: 6px 10px; border: 2px solid #1aa34a; background: #e3f6e9; color: #0f5a2a; }

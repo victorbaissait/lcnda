@@ -6,7 +6,7 @@
  *     « 12,5 » gardé tel quel, note vocale inconnue retirée) ; en consultation, ni vivant ni fiche confidentielle ; kq / kin / kinv ;
  *     note vocale (le contenu dit ce qu'il est, refus en consultation) ; un rappel par tâche datée / réponse attendue, retiré ensuite.
  *  2. Navigateur : « ＋ Ajouter un bloc » : les 14 blocs de toujours d'abord et dans leur ordre (« Les blocs habituels »), puis les
- *     rubriques Organiser, Montrer, Sourcer, Débattre, Relier, Mise en page ; la recherche filtre ; les rubriques se plient ;
+ *     rubriques ⭐ Mes blocs (tests/test-mes-blocs.js), Organiser, Montrer, Sourcer, Débattre, Relier, Mise en page ; la recherche filtre ; les rubriques se plient ;
  *     chaque sorte partagée se crée (↶ Annuler la retire), se remplit (↶), se renomme avec icône et couleur (↶) ; « Débat / hypothèses » ;
  *     la « Frise de dates » a sa petite frise ; consultation : lecture seule, sans vivant ; 🖨 Imprimer et ⤓ Markdown ; un modèle garde
  *     la forme sans le contenu ; 390 px clair et sombre sans débordement ; aucune erreur.
@@ -152,7 +152,7 @@ echo json_encode(topic_kits_kiosk($pdo, $blocks), JSON_UNESCAPED_UNICODE);`));
                     open: [...d.querySelectorAll('details[data-blk-lib-grp]')].every(x => x.open)}; });
             assert.deepStrictEqual(r.all.slice(0, 14), HABITUELS, 'les 14 tuiles de toujours, dans l’ordre');
             assert.deepStrictEqual(r.habituels, HABITUELS); assert.strictEqual(r.first, 'habituels'); assert.match(r.firstTitle, /Les blocs habituels/); assert.strictEqual(r.checked, 'text');
-            assert.deepStrictEqual(r.grps, ['habituels', 'organiser', 'montrer', 'sourcer', 'debattre', 'relier', 'mise']); assert.ok(r.open, 'rubriques ouvertes au départ');
+            assert.deepStrictEqual(r.grps, ['habituels', 'mesblocs', 'organiser', 'montrer', 'sourcer', 'debattre', 'relier', 'mise'], '⭐ Mes blocs juste après les blocs habituels'); assert.ok(r.open, 'rubriques ouvertes au départ');
             assert.deepStrictEqual(r.all.slice(14).map(x => x.replace(/^kit:/, '')).sort(), [...SHARED].sort(), 'les sortes partagées, une fois chacune');
             for (const k of ENQ_ONLY) assert.ok(!r.all.includes('kit:' + k), `« ${k} » n’est pas proposé dans une fiche`);
             const htree = await p.textContent('dialog[open] [data-fi-kind="kit:htree"]'); assert.match(htree, /Débat \/ hypothèses/, 'dans une fiche : « Débat / hypothèses »');
@@ -165,7 +165,7 @@ echo json_encode(topic_kits_kiosk($pdo, $blocks), JSON_UNESCAPED_UNICODE);`));
             await p.fill('dialog[open] [data-blk-lib-q]', 'micro'); v = await vis(); assert.deepStrictEqual(v.cards, ['kit:voice'], 'par l’aide (« une note dite au micro »)');
             await p.fill('dialog[open] [data-blk-lib-q]', 'hypotheses'); v = await vis(); assert.ok(v.cards.includes('kit:htree'), 'sans les accents');
             await p.fill('dialog[open] [data-blk-lib-q]', 'zzzz rien'); v = await vis(); assert.deepStrictEqual(v.cards, []); assert.ok(v.none, '« Aucun bloc ne correspond. »');
-            await p.fill('dialog[open] [data-blk-lib-q]', ''); v = await vis(); assert.strictEqual(v.cards.length, 14 + SHARED.length);
+            await p.fill('dialog[open] [data-blk-lib-q]', ''); v = await vis(); assert.strictEqual(v.cards.length, 14 + SHARED.length + 1, 'avec « ＋ Créer mon bloc… » (⭐ Mes blocs)');
             await p.press('dialog[open] [data-blk-lib-q]', 'Enter'); assert.ok(await p.$('dialog[open] [data-blk-lib-q]'), 'Entrée dans la recherche ne valide pas la fenêtre');
             await p.click('dialog[open] [data-blk-lib-grp="montrer"] > summary');
             assert.strictEqual(await p.evaluate(() => document.querySelector('dialog[open] [data-blk-lib-grp="montrer"]').open), false, 'rubrique pliée');
@@ -195,6 +195,9 @@ echo json_encode(topic_kits_kiosk($pdo, $blocks), JSON_UNESCAPED_UNICODE);`));
             await addKit('table');
             let k = await kits(SID); assert.strictEqual(k.length, 1); assert.strictEqual(k[0].kit.kind, 'table'); assert.match(k[0].kit.id, /^c_/);
             assert.ok(await p.$(`#workspace [data-enq-cbody="${k[0].kit.id}"] .enq-k-table, #workspace [data-enq-cbody="${k[0].kit.id}"] [data-enq-k-row-add]`), 'le tableau est dessiné');
+            const geo = await p.evaluate(id => { const tb = document.querySelector(`#workspace [data-enq-cbody="${id}"] .enq-k-table`); if (!tb) return null; const tr = tb.querySelector('thead tr').getBoundingClientRect(), t = tb.getBoundingClientRect(), th = tb.querySelector('thead th.enq-k-acts');
+                return {gap: Math.abs(t.right - tr.right), disp: th ? getComputedStyle(th).display : 'table-cell'}; }, k[0].kit.id);
+            if (geo) { assert.strictEqual(geo.disp, 'table-cell', 'la case des boutons reste une case du tableau'); assert.ok(geo.gap < 2, 'l’en-tête bleu va jusqu’au bord du tableau : ' + geo.gap); }
             await toastUndo('ajouté');
             assert.strictEqual((await kits(SID)).length, 0, '↶ : retiré'); assert.strictEqual(confirms, 0, 'jamais de confirm()');
         });
