@@ -597,17 +597,21 @@
      * « Liste » = lignes compactes ou tableau (vignette, nom, ligne grise, date) ; « Fiches » = cartes avec une grande vignette. */
     const VIEW_PREFIX = 'lcnda-view:';
     /** viewOf(key, dflt) → 'list' | 'cards' (ce que cette liste montrait la dernière fois) */
-    UI.viewOf = (key, dflt = 'list') => { try { const v = localStorage.getItem(VIEW_PREFIX + key); return v === 'cards' || v === 'list' ? v : dflt; } catch (_) { return dflt; } };
-    UI.setView = (key, v) => { try { localStorage.setItem(VIEW_PREFIX + key, v === 'cards' ? 'cards' : 'list'); } catch (_) {} };
+    // more : d'autres affichages permis pour cette liste (ex. ['folders'] : « 📁 Dossiers » de Mes fiches, heritage-fiches.js)
+    UI.viewOf = (key, dflt = 'list', more = []) => { try { const v = localStorage.getItem(VIEW_PREFIX + key); return v === 'cards' || v === 'list' || (v && more.includes(v)) ? v : dflt; } catch (_) { return dflt; } };
+    UI.setView = (key, v, more = []) => { try { localStorage.setItem(VIEW_PREFIX + key, v === 'cards' || more.includes(v) ? v : 'list'); } catch (_) {} };
     /** viewToggle({key, value, onChange, what}) → le choix segmenté « Liste | Fiches » (.value, .set(v)).
      *  Avec key, le choix est retenu (localStorage « lcnda-view:<key> ») ; sans key, c'est à l'appelant de le retenir. */
-    UI.viewToggle = ({key = '', value = null, onChange = null, what = 'éléments', dflt = 'list'} = {}) => {
-        let cur = value === 'cards' || value === 'list' ? value : (key ? UI.viewOf(key, dflt) : dflt);
+    UI.viewToggle = ({key = '', value = null, onChange = null, what = 'éléments', dflt = 'list', extra = []} = {}) => {
+        // extra : [[valeur, libellé, bulle]…] — un troisième affichage, retenu comme les deux autres (ex. « 📁 Dossiers » de Mes fiches)
+        const more = (Array.isArray(extra) ? extra : []).map(x => String(x[0]));
+        const ok = v => v === 'cards' || v === 'list' || more.includes(v);
+        let cur = ok(value) ? value : (key ? UI.viewOf(key, dflt, more) : dflt);
         const w = h('span', 'segmented ui-viewtoggle');
         w.setAttribute('role', 'group'); w.setAttribute('aria-label', i18n('Affichage des {what}', {what: i18n(what)}));
-        w.innerHTML = `<button type="button" data-view="list" title="En liste : une ligne par élément (vignette, nom, détails, date)">Liste</button><button type="button" data-view="cards" title="En fiches : une carte par élément, avec une grande vignette">Fiches</button>`;
+        w.innerHTML = `<button type="button" data-view="list" title="En liste : une ligne par élément (vignette, nom, détails, date)">Liste</button><button type="button" data-view="cards" title="En fiches : une carte par élément, avec une grande vignette">Fiches</button>${(Array.isArray(extra) ? extra : []).map(([v, l, t]) => `<button type="button" data-view="${esc(v)}"${t ? ` title="${esc(i18n(t))}"` : ''}>${esc(i18n(l))}</button>`).join('')}`;
         const paint = () => w.querySelectorAll('button').forEach(b => UI.segMark(b, b.dataset.view === cur));
-        w.set = (v, silent = false) => { const nv = v === 'cards' ? 'cards' : 'list'; if (nv === cur) return; cur = nv; if (key) UI.setView(key, cur); paint(); if (!silent) onChange?.(cur); };
+        w.set = (v, silent = false) => { const nv = ok(v) ? v : 'list'; if (nv === cur) return; cur = nv; if (key) UI.setView(key, cur, more); paint(); if (!silent) onChange?.(cur); };
         Object.defineProperty(w, 'value', {get: () => cur});
         w.addEventListener('click', e => { const b = e.target.closest('button[data-view]'); if (b) { e.preventDefault(); e.stopPropagation(); w.set(b.dataset.view); } });
         paint();
@@ -954,7 +958,7 @@
         /* Liste | Fiches */
         if (view) {
             const vo = view.nodeType ? null : (view === true ? {} : view);
-            const vt = view.nodeType ? view : UI.viewToggle({key: vo.key ?? key, value: vo.value ?? (saved?.view || null), dflt: vo.dflt || 'list', what: vo.what || 'éléments', onChange: v => { st.view = v; vo.onChange?.(v); emit('view'); }});
+            const vt = view.nodeType ? view : UI.viewToggle({key: vo.key ?? key, value: vo.value ?? (saved?.view || null), dflt: vo.dflt || 'list', what: vo.what || 'éléments', extra: vo.extra || [], onChange: v => { st.view = v; vo.onChange?.(v); emit('view'); }});
             st.view = vt.value; w.view = vt; $('.ui-listbar-view').appendChild(vt);
         } else $('.ui-listbar-view').remove();
         /* Trier : … ▾ */

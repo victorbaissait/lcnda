@@ -11,6 +11,10 @@ declare(strict_types=1);
  * au plus une toutes les 2 minutes, 60 par fiche ; « ↺ Revenir » garde l'état actuel d'abord) ; suppression d'une fiche ou
  * d'un modèle gardée pour « ↶ Annuler » (undelete) ; bloc 🤖 « Les personnes de la base qui… » (auto, tenu à jour) ;
  * ↩ « Cité dans » (cited_in : notes, enquêtes, lieux, autres fiches qui nomment la fiche) ; texte des blocs pour chercher.
+ * 📁 Dossiers et sous-dossiers (facultatifs, profondeur libre) : table topic_sheet_folders et colonne topic_sheets.folder, créées à la
+ * demande (topic_folders_ensure, sans changer le numéro de structure) ; une fiche sans dossier reste « à la racine ». L'arbre entier
+ * s'enregistre d'un coup (save_topic_folders : chaque geste et son « ↶ Annuler »), nettoyé comme celui de Graphiques (app-side-folders.js).
+ * ⭐ « Mes blocs » (Réglages → Éditeur de blocs, cibles « Fiches ») : un bloc kit de sorte « mine » (lib/enquetes_plus.php, enqp_custom_one).
  */
 
 const TOPIC_BLOCK_TYPES = ['text', 'images', 'people', 'dates', 'quote', 'links', 'divider', 'screen', 'widget', 'diagram', 'photomap', 'auto', 'data', 'kit', 'basket']; // kit : 🧱 un bloc riche commun avec l'enquête (lib/enquetes_plus.php, enqp_custom_one hôte « fiche ») ; photomap : 📸 carte de photos (lib/photomaps.php) ; data : 📊 une liste de données (topic_clean_data)
@@ -146,9 +150,76 @@ function topic_clean_block($b): ?array
     return $out;
 }
 
+/* ─── 📁 Dossiers des fiches ─── */
+const TOPIC_FOLDERS_MAX = 500;
+const TOPIC_FOLDERS_DEPTH = 32; // « profondeur libre » : une borne seulement contre les arbres absurdes
+function topic_folders_ensure(PDO $pdo): void
+{
+    static $done = false; if ($done) { return; }
+    $pdo->exec("CREATE TABLE IF NOT EXISTS topic_sheet_folders (id TEXT PRIMARY KEY, name TEXT NOT NULL DEFAULT '', parent TEXT NOT NULL DEFAULT '', position INTEGER NOT NULL DEFAULT 0)");
+    $cols = array_column($pdo->query('PRAGMA table_info(topic_sheets)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    if (!in_array('folder', $cols, true)) { $pdo->exec("ALTER TABLE topic_sheets ADD COLUMN folder TEXT NOT NULL DEFAULT ''"); }
+    $done = true;
+}
+/** l'arbre remis d'aplomb : ids f_…, noms bornés, parents qui existent, pas de boucle, profondeur bornée */
+function topic_folders_clean($raw): array
+{
+    $out = []; $seen = [];
+    foreach (array_slice(is_array($raw) ? array_values($raw) : [], 0, TOPIC_FOLDERS_MAX) as $f) {
+        if (!is_array($f)) { continue; }
+        $id = (string) ($f['id'] ?? '');
+        if (!preg_match('/^f_[a-z0-9]{1,16}$/', $id) || isset($seen[$id])) { continue; }
+        $seen[$id] = true;
+        $name = trim(preg_replace('/\s+/u', ' ', preg_replace('/[\x00-\x1f\x7f]+/u', ' ', topic_text($f['name'] ?? '', 200))));
+        $parent = (string) ($f['parent'] ?? '');
+        $out[$id] = ['id' => $id, 'name' => mb_substr($name, 0, 60) ?: 'Dossier', 'parent' => preg_match('/^f_[a-z0-9]{1,16}$/', $parent) && $parent !== $id ? $parent : ''];
+    }
+    foreach ($out as $id => $f) { if ($f['parent'] !== '' && !isset($out[$f['parent']])) { $out[$id]['parent'] = ''; } }
+    foreach (array_keys($out) as $id) { // pas de boucle, pas plus de TOPIC_FOLDERS_DEPTH niveaux
+        $path = [$id => true]; $p = $out[$id]['parent']; $n = 1;
+        while ($p !== '') { if (isset($path[$p]) || ++$n > TOPIC_FOLDERS_DEPTH) { $out[$id]['parent'] = ''; break; } $path[$p] = true; $p = $out[$p]['parent']; }
+    }
+    return array_values($out);
+}
+function topic_folders_get(PDO $pdo): array
+{
+    topic_folders_ensure($pdo);
+    $folders = array_map(static fn($r) => ['id' => (string) $r['id'], 'name' => (string) $r['name'], 'parent' => (string) $r['parent'] ?: null], $pdo->query('SELECT id, name, parent FROM topic_sheet_folders ORDER BY position, rowid')->fetchAll(PDO::FETCH_ASSOC));
+    $of = [];
+    foreach ($pdo->query("SELECT id, folder FROM topic_sheets WHERE folder<>''")->fetchAll(PDO::FETCH_ASSOC) as $r) { $of[(string) $r['id']] = (string) $r['folder']; }
+    $known = array_flip(array_column($folders, 'id'));
+    return ['folders' => $folders, 'of' => (object) array_filter($of, static fn($f) => isset($known[$f]))];
+}
+/** 📁 enregistrer l'arbre (tout l'arbre) et, pour les fiches nommées dans « of », leur dossier ('' : à la racine) */
+function save_topic_folders(PDO $pdo, array $data): array
+{
+    topic_folders_ensure($pdo);
+    $folders = topic_folders_clean($data['folders'] ?? []);
+    $known = array_flip(array_column($folders, 'id'));
+    $own = !$pdo->inTransaction(); // api.php ouvre déjà une transaction pour les écritures
+    if ($own) { $pdo->beginTransaction(); }
+    try {
+        $pdo->exec('DELETE FROM topic_sheet_folders');
+        $ins = $pdo->prepare('INSERT INTO topic_sheet_folders(id, name, parent, position) VALUES(?,?,?,?)');
+        foreach ($folders as $i => $f) { $ins->execute([$f['id'], $f['name'], $f['parent'], $i]); }
+        $set = $pdo->prepare("UPDATE topic_sheets SET folder=? WHERE id=? AND folder<>?");
+        foreach (array_slice(is_array($data['of'] ?? null) ? $data['of'] : [], 0, 20000, true) as $sid => $fid) {
+            $fid = is_string($fid) && isset($known[$fid]) ? $fid : '';
+            $set->execute([$fid, (int) $sid, $fid]);
+        }
+        // une fiche rangée dans un dossier qui n'existe plus : à la racine
+        $all = $folders ? implode(',', array_map(static fn($f) => $pdo->quote($f['id']), $folders)) : "''";
+        $pdo->exec("UPDATE topic_sheets SET folder='' WHERE folder<>'' AND folder NOT IN ($all)");
+        if ($own) { $pdo->commit(); }
+    } catch (Throwable $e) { if ($own && $pdo->inTransaction()) { $pdo->rollBack(); } throw $e; }
+    log_change($pdo, 'meta', 0, 'update', 'Dossiers des fiches rangés');
+    return topic_folders_get($pdo);
+}
+
 function topic_sheets_list(PDO $pdo): array
 {
-    $rows = array_values(array_filter($pdo->query('SELECT id, title, subtitle, icon, color, data_json, updated_at FROM topic_sheets ORDER BY title COLLATE NOCASE, id')->fetchAll(),
+    topic_folders_ensure($pdo); // 📁 la colonne folder
+    $rows = array_values(array_filter($pdo->query('SELECT id, title, subtitle, icon, color, data_json, updated_at, folder FROM topic_sheets ORDER BY title COLLATE NOCASE, id')->fetchAll(),
         static fn($r) => empty((json_decode((string) $r['data_json'], true) ?: [])['template'])));
     $media = heritage_media($pdo, 'topic_sheet', array_column($rows, 'id'));
     $labels = function_exists('collection_labels') ? collection_labels($pdo, 'topic_sheet', array_column($rows, 'id')) : []; // Listes › Fiches thématiques : Filtrer › Étiquette (H10)
@@ -159,7 +230,7 @@ function topic_sheets_list(PDO $pdo): array
         foreach ($blocks as $b) { if (is_array($b) && ($b['type'] ?? '') === 'people' && is_array($b['ids'] ?? null)) { $pids = array_merge($pids, array_map('intval', $b['ids'])); } }
         $tags = []; // 🏷 les mots-clés des blocs « Mots-clés » (filtre de la liste)
         foreach ($blocks as $b) { if (is_array($b) && ($b['type'] ?? '') === 'kit' && (($b['kit']['kind'] ?? '') === 'tags')) { foreach (is_array($b['kit']['tags'] ?? null) ? $b['kit']['tags'] : [] as $t) { if (is_string($t) && $t !== '') { $tags[mb_strtolower($t)] = $t; } } } }
-        return ['id' => (int) $r['id'], 'title' => $r['title'], 'subtitle' => $r['subtitle'], 'icon' => $r['icon'], 'color' => $r['color'],
+        return ['id' => (int) $r['id'], 'title' => $r['title'], 'subtitle' => $r['subtitle'], 'icon' => $r['icon'], 'color' => $r['color'], 'folder' => (string) ($r['folder'] ?? ''),
             'blocks' => count($blocks), 'cover' => topic_sheet_cover($media[(int) $r['id']] ?? []), 'labels' => $labels[(int) $r['id']] ?? [], 'updated_at' => $r['updated_at'],
             'text' => mb_substr(topic_plain_text($blocks), 0, 20000), 'people_ids' => array_values(array_unique(array_filter($pids))), 'tags' => array_values($tags)]; // 🔍 chercher dans le contenu ; 📒 sur la fiche d'une personne
     }, $rows);
@@ -295,7 +366,7 @@ function topic_kits_fix(PDO $pdo, array $blocks): array
 {
     if (!function_exists('enqp_custom_fix')) { require_once __DIR__ . '/enquetes_plus.php'; }
     $kits = []; $refs = ['media' => [], 'place' => []];
-    foreach ($blocks as $i => $b) { if (($b['type'] ?? '') === 'kit') { $r = ['media' => [], 'place' => []]; $k = enqp_custom_one($pdo, $b['kit'], false, $r, 'fiche'); if ($k) { $kits[$i] = $k; $refs['media'] = array_merge($refs['media'], $r['media']); $refs['place'] = array_merge($refs['place'], $r['place']); } } }
+    foreach ($blocks as $i => $b) { if (($b['type'] ?? '') === 'kit') { $r = ['media' => [], 'place' => []]; $k = enqp_custom_one($pdo, json_decode(json_encode($b['kit']), true) ?: [], false, $r, 'fiche'); /* déjà nettoyé par topic_clean_block : les « (object) » (cases d'un tableau…) redeviennent des tableaux, sinon le 2e nettoyage les vidait */ if ($k) { $kits[$i] = $k; $refs['media'] = array_merge($refs['media'], $r['media']); $refs['place'] = array_merge($refs['place'], $r['place']); } } }
     if (!$kits) { return $blocks; }
     $fixed = enqp_custom_fix($pdo, array_values($kits), $refs);
     foreach (array_keys($kits) as $n => $i) { $blocks[$i]['kit'] = $fixed[$n]; }

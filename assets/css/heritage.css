@@ -310,7 +310,7 @@ fieldset.h-citation legend{font-weight:700;font-size:.85em;padding:0 .3rem}
 .h-compare ul{margin:0;padding-left:1rem}
 .h-letter{font-family:inherit;width:100%}
 .is-up{color:#2e7d32}.is-down{color:#b5523b}
-@media (max-width:800px){.h-be-layout{grid-template-columns:1fr}.h-be-layout aside{position:static}}
+@media (max-width:800px){.h-be-layout{grid-template-columns:minmax(0,1fr)}.h-be-layout>*{min-width:0}.h-be-layout aside{position:static}}
 /* Blocs personnalisés : fiches remplies sans cadre dans le cadre ; palette d'émojis */
 .h-cb-entries{display:flex;flex-direction:column}
 .h-cb-entry+.h-cb-entry{border-top:1px solid var(--muted);margin-top:.6rem;padding-top:.6rem}
@@ -6128,3 +6128,47 @@ button.lb-acts-chip.is-unlinked{border-style:dashed}
 :root[data-theme="dark"] .h-bi-cmp header{background:#262d3b}
 :root[data-theme="dark"] .h-bi-gaps,:root[data-theme="dark"] .h-bi-agecalc,:root[data-theme="dark"] .h-bi-check{background:#1e2430;color:#e6e9ef;border-color:#3a4252}
 :root[data-theme="dark"] .h-bi-gaps header,:root[data-theme="dark"] .h-bi-agecalc header,:root[data-theme="dark"] .h-bi-check header{background:#262d3b;border-color:#3a4252}
+
+/* ═════ 📁 Dossiers de « Mes fiches » (heritage-fiches.js) : l'arbre à gauche, les fiches du dossier à droite ═════ */
+.h-fi-folders{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:16px;align-items:start}
+.h-fi-ftree{border:3px solid var(--ink,#111);background:var(--white);box-shadow:6px 6px 0 rgba(5,93,255,.25);padding:8px;min-width:0}
+.h-fi-fhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
+.h-fi-ftree ul{list-style:none;margin:0;padding:0}
+.h-fi-frow{display:flex;align-items:center;gap:2px;padding-left:calc(var(--fi-fd,0) * 14px);border:2px solid transparent;min-width:0}
+.h-fi-frow.is-sel{border-color:var(--ink,#111);background:rgba(5,93,255,.10)}
+.h-fi-frow.is-fdrop,.h-fi-fsub.is-fdrop,.h-fi-fmain.is-fdrop{outline:3px dashed var(--blue,#0066cc);outline-offset:-3px;background:rgba(5,93,255,.14)}
+.h-fi-fcar{flex:none;width:22px;height:26px;border:0;background:none;color:inherit;cursor:pointer;font:inherit;padding:0}
+.h-fi-fcar.is-none{display:inline-block}
+.h-fi-fname{flex:1;min-width:0;display:flex;align-items:center;gap:4px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:4px 2px}
+.h-fi-fnm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.h-fi-fn{margin-left:auto;padding:0 5px;border:1px solid var(--ink,#111);font-size:.8em;flex:none}
+.h-fi-fmenu{flex:none}
+.h-fi-fhint{font-size:.9em;margin:6px 0 0}
+.h-fi-fmain{min-width:0;padding:4px}
+.h-fi-fpath{margin:0 0 10px;overflow-wrap:anywhere}
+.h-fi-fsubs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.h-fi-fsub{border:2px solid var(--ink,#111);background:var(--white);color:inherit;font:inherit;padding:6px 10px;cursor:pointer;box-shadow:3px 3px 0 rgba(5,93,255,.25);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h-fi-fcard{display:flex;flex-direction:column;gap:6px;min-width:0}
+.h-fi-fcard[draggable="true"]{cursor:grab}
+.h-fi-fcard.is-dragging{opacity:.5}
+.h-fi-fcard .h-fi-card{width:100%}
+.h-fi-frange{align-self:flex-start}
+@media (max-width:760px){.h-fi-folders{grid-template-columns:minmax(0,1fr)}}
+:root[data-theme="dark"] .h-fi-frow.is-sel{background:rgba(120,160,255,.18)}
+
+/* ═════ ⭐ « Mes blocs » (heritage-more.js, heritage-mes-blocs.js) ═════ */
+.h-be-targets{border:2px solid var(--ink,#111);padding:.5rem .7rem;display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:center}
+.h-be-targets legend{font-weight:700;padding:0 .3rem}
+.h-be-targets small{flex-basis:100%}
+.h-be-tgs{display:inline-flex;gap:3px;vertical-align:middle}
+.h-be-tg{display:inline-block;border:1px solid var(--ink,#111);padding:0 4px;line-height:1.4}
+.h-be-filter{margin:.6rem 0;flex-wrap:wrap}
+.h-be-part.is-bad{border-color:#c0392b}
+.h-be-part .h-be-field-head{flex-wrap:wrap}.h-be-part .h-be-field-head input{min-width:8rem}.h-be-part .h-be-field-head .h-row-actions{margin-left:auto}
+.h-be-warn{color:#b5523b;margin:.2rem 0 0;font-size:.9em}
+.h-be-lib{margin:.4rem 0 .8rem}
+.h-be-lib .blk-lib-grp > summary h3{font-size:1rem;display:inline}
+.h-be-mbprev .enq-k-part{margin:.4rem 0}
+.mb-gone{border:2px dashed var(--ink,#111);padding:6px 8px;margin:0 0 8px;font-style:italic}
+.h-fi-mbnew{border-style:dashed;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+:root[data-theme="dark"] .h-be-warn{color:#ff8a7a}

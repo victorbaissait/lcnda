@@ -3,6 +3,10 @@
  *  📮 actes à demander (Registre de courriers) · 🌡️ épidémies, guerres, hivers · 🔐 copie chez un cousin
  *  👶 âges et écarts · 🧹 harmoniser les variantes · 📍 lieux mal placés · 📏 taille des ancêtres
  *  ✊ résistants · 🧩 éditeur de blocs · ⚖️ comparer deux fiches avant fusion · 🏷️ étiquettes sur tous les blocs
+ *  ⭐ « Mes blocs » : l'éditeur demande d'abord « Pour quoi fabriques-tu ce bloc ? » (👤 Personnes, 🔍 Enquêtes, 🗂 Fiches ; coché d'après l'endroit
+ *  d'où on l'ouvre) ; pour les enquêtes et les fiches, des morceaux de la bibliothèque commune des blocs riches (heritage-blocs-communs*.js,
+ *  par famille, avec 🔍), seulement ceux qui vont dans toutes les cibles ; liste avec pastilles 👤 🔍 🗂 et un filtre ; supprimer → « ↶ Annuler »
+ *  (gardé 30 jours). Les blocs posés dans une enquête ou une fiche suivent leur définition : heritage-mes-blocs.js. Essais : tests/test-mes-blocs.js
  * Chargé après app.js, heritage.js, heritage-tools.js et heritage-links.js (window.LCNDA_APP, window.LCNDA_EXT).
  */
 (() => {
@@ -566,7 +570,7 @@
         box.querySelector('.h-cb-flags')?.remove();
         try { defsCache = (await api('custom_blocks_defs')).blocks || []; } catch (_) { return; }
         const flagged = new Set((S().currentPerson?.heritage?.custom_blocks || []).filter(b => b.flagged).map(b => Number(b.id)));
-        const defs = defsCache.filter(b => b.display === 'flag');
+        const defs = defsCache.filter(b => b.display === 'flag' && (!Array.isArray(b.targets) || b.targets.includes('person'))); // ⭐ seulement les blocs faits pour les Personnes
         if (!defs.length) return;
         box.insertAdjacentHTML('beforeend', `<div class="h-cb-flags" data-cb-person="${Number(p.id)}">${defs.map(b => `<label class="checkbox-line"><input type="checkbox" data-cb-flag="${b.id}" ${flagged.has(Number(b.id)) ? 'checked' : ''}> ${esc(b.icon || '🧩')} ${esc(b.name)} <small style="font-weight:normal;color:#666">(mon bloc${b.description ? ' : ' + esc(b.description.slice(0, 80)) : ''})</small></label>`).join('')}</div>`);
     });
@@ -625,53 +629,118 @@
     ];
     const newField = (type, label, options) => ({key: 'f' + Math.random().toString(36).slice(2, 8), type, label: label || (type === 'person_info' ? INFOS[0][1] : typeInfo(type)[2]), help: '', options: type === 'select' ? (options?.length ? [...options] : ['Choix 1', 'Choix 2']) : [], info: type === 'person_info' ? (INFOS.find(i => i[1] === label || i[1].startsWith(label))?.[0] || {Métier: 'occupation', Parents: 'parents'}[label] || 'birth') : 'birth', from: 'self', accept: 'all', required: false, ...(type === 'journey' ? {jSource: 'manual', jLayout: 'vertical', jOrder: 'date', jMap: true, jDays: true, jWithPlace: false} : {})});
     let editorDef = null;
+    /* ⭐ « Mes blocs » : pour quoi est un bloc (👤 Personnes, 🔍 Enquêtes, 🗂 Fiches) ; pour les enquêtes et les fiches, ses morceaux sont des sortes
+     * de la bibliothèque commune des blocs riches (heritage-blocs-communs*.js), rangées par famille comme dans « ＋ Ajouter un bloc » ;
+     * seulement celles qui vont dans TOUTES les cibles cochées (Personnes garde les champs de toujours). Branché par heritage-mes-blocs.js. */
+    const BE_TARGETS = [['person', '👤', 'Personnes'], ['enquete', '🔍', 'Enquêtes'], ['fiche', '🗂', 'Fiches']];
+    const LIBK = () => ext.blocsCommuns;
+    const beTargets = d => (Array.isArray(d?.targets) && d.targets.length ? d.targets : ['person']).filter(t => BE_TARGETS.some(x => x[0] === t));
+    const beHosts = tg => tg.filter(t => t !== 'person');
+    /** les sortes qui peuvent être un morceau pour ces cibles : [clé, icône, nom, aide, famille] */
+    function partKinds(tg) {
+        const L = LIBK(), hosts = beHosts(tg); if (!L || !hosts.length) return [];
+        const help = Object.fromEntries((L.LIB || []).map(([k, h]) => [k, h]));
+        return (L.PART_KINDS || []).filter(k => !['compose', 'mine'].includes(k) && hosts.every(h => L.fits(k, h))).map(k => { const kk = L.kindOf(k, hosts[0]); return [k, kk[0], kk[1], help[k] || (k === 'text' ? 'Du texte, mis en forme simplement' : k === 'list' ? 'Des lignes à cocher' : ''), (L.GROUP || {})[k] || 'mise']; });
+    }
+    /** les tuiles des sortes, rangées par famille (mêmes familles que « ＋ Ajouter un bloc »), repliables, avec 🔍 */
+    function partKindsHtml(tg, attr) {
+        const L = LIBK(), list = partKinds(tg); if (!L || !list.length) return '';
+        const grp = ([g, n]) => { const cards = list.filter(x => x[4] === g); return cards.length ? `<details class="blk-lib-grp" data-blk-lib-grp="${esc(g)}" open><summary><h3>${esc(i18n(n))}</h3></summary><div class="h-templates">${cards.map(([k, ic, n2, h]) => `<button type="button" class="h-template" data-blk-lib-card ${attr}="${esc(k)}"><span>${esc(ic)}</span><strong>${esc(i18n(n2))}</strong><small>${esc(i18n(h))}</small></button>`).join('')}</div></details>` : ''; };
+        return `<div class="blk-lib h-be-lib">${L.libSearchHtml ? L.libSearchHtml() : ''}${(L.GROUPS || [['mise', 'Mise en page']]).map(grp).join('')}</div>`;
+    }
+    const tgBadges = d => beTargets(d).map(t => { const x = BE_TARGETS.find(y => y[0] === t); return `<span class="h-be-tg" data-be-tg="${t}" title="${esc(i18n(x[2]))}" aria-label="${esc(i18n(x[2]))}">${x[1]}</span>`; }).join('');
+    const tgChecks = (tg, name) => `<fieldset class="h-be-targets"><legend>${esc(i18n('Pour quoi fabriques-tu ce bloc ?'))}</legend>${BE_TARGETS.map(([k, ic, n]) => `<label class="checkbox-line"><input type="checkbox" name="${name}" value="${k}" ${tg.includes(k) ? 'checked' : ''}> ${ic} ${esc(i18n(n))}</label>`).join('')}<small class="muted">${esc(i18n('Plusieurs choix possibles. Les morceaux proposés dépendent de ce que tu coches.'))}</small></fieldset>`;
+    const BE_FILTER = 'lcnda-be-filtre';
+    const beChanged = () => document.dispatchEvent(new CustomEvent('lcnda-mes-blocs-changed'));
+    /** après l'enregistrement (ou ← Retour) : on revient là d'où l'éditeur a été ouvert (une enquête, une fiche), sinon la liste */
+    function beLeave(d) {
+        const from = d?._from; editorDef = null;
+        if (from?.module && from.module !== 'maintenance') { if (from.module === 'fiches' && from.ficheId) S().ficheId = from.ficheId; A().setModule(from.module); return; }
+        ext.maintenance.block_editor(++S().workspaceToken);
+    }
     ext.maintenance.block_editor = async token => {
         const data = await api('custom_blocks_defs');
         if (!isCurrent(token)) return;
         const blocks = data.blocks || [];
         if (editorDef) return renderBlockEditor(token);
-        A().$('#workspace').innerHTML = `<section class="page collection-page">${header('RÉGLAGES', 'Éditeur de blocs', 'Crée tes propres blocs pour les fiches (décorations, maisons, témoignages, carnet de santé…), sans rien programmer. Tu peux les partager avec un proche et importer ceux des autres.', '<button type="button" class="button" data-h-be-new>＋ Nouveau bloc</button>')}
+        const start = ext.blockEditorStart; ext.blockEditorStart = null; // ⭐ ouvert depuis une enquête ou une fiche : « ＋ Créer mon bloc… »
+        const filt = ['person', 'enquete', 'fiche'].includes(ls(BE_FILTER)) ? ls(BE_FILTER) : '';
+        const shown = blocks.filter(b => !filt || beTargets(b).includes(filt));
+        const fbtn = (k, l) => `<button type="button" class="${filt === k ? 'is-active' : ''}" aria-pressed="${filt === k}" data-be-filter="${k}">${esc(l)}</button>`;
+        const partsLine = b => (b.parts || []).map(p => { const kk = LIBK()?.kindOf?.(p.kind, beHosts(beTargets(b))[0] || 'fiche') || ['🧩', '']; return `${kk[0]} ${esc(p.title || i18n(kk[1]))}`; }).join(' · ');
+        A().$('#workspace').innerHTML = `<section class="page collection-page">${header('RÉGLAGES', 'Éditeur de blocs', 'Crée tes propres blocs pour les fiches des personnes, tes enquêtes et tes fiches (décorations, maisons, témoignages, carnet de santé, grille de dépouillement…), sans rien programmer. Tu peux les partager avec un proche et importer ceux des autres.', '<button type="button" class="button" data-h-be-new>＋ Nouveau bloc</button>')}
             <section class="maintenance-panel"><h3>Importer un bloc reçu</h3><p class="muted">Un fichier « .lcnda-bloc.json » envoyé par un cousin : seul le modèle du bloc est partagé, jamais les données des fiches.</p><input type="file" accept=".json,application/json" data-h-be-import></section>
-            ${blocks.length ? `<div class="h-records">${blocks.map(b => `<article class="h-record"><header><div><strong>${esc(b.icon)} ${esc(b.name)}</strong> <small>${plural(b.fields.length, 'champ', 'champs')} · ${plural(b.entry_count, 'fiche remplie', 'fiches remplies')}${b.author ? ' · par ' + esc(b.author) : ''}</small></div>${tools(`data-h-be-edit="${b.id}"`, `data-h-be-del="${b.id}"`, 'ce bloc')}</header>
-                ${b.description ? `<p>${esc(b.description)}</p>` : ''}<p class="muted">${b.fields.map(f => typeInfo(f.type)[1] + ' ' + esc(f.label)).join(' · ')}</p><p><small>📌 ${esc(DISPLAY[b.display] || '')}</small></p>
-                <div class="page-actions"><a class="button small secondary" href="api.php?action=export_custom_block_def&id=${b.id}" download>⤓ Partager (fichier)</a></div></article>`).join('')}</div>` : A().emptyState({icon: '🧱', text: 'Aucun bloc pour l’instant', hint: 'Un bloc ajoute tes propres rubriques aux fiches des personnes.', action: {label: '＋ Nouveau bloc', attrs: 'data-h-be-new'}})}</section>`;
+            ${blocks.length ? `<div class="segmented h-be-filter" role="group" aria-label="${esc(i18n('Montrer les blocs faits pour'))}">${fbtn('', i18n('Tous'))}${BE_TARGETS.map(([k, ic, n]) => fbtn(k, `${ic} ${i18n(n)}`)).join('')}</div>` : ''}
+            ${shown.length ? `<div class="h-records">${shown.map(b => `<article class="h-record" data-be-block="${b.id}" data-be-targets="${esc(beTargets(b).join(','))}"><header><div><strong>${esc(b.icon)} ${esc(b.name)}</strong> <span class="h-be-tgs">${tgBadges(b)}</span> <small>${beTargets(b).includes('person') ? `${plural(b.fields.length, 'champ', 'champs')} · ${plural(b.entry_count, 'fiche remplie', 'fiches remplies')}` : esc(plural((b.parts || []).length, i18n('morceau'), i18n('morceaux')))}${b.author ? ' · par ' + esc(b.author) : ''}</small></div>${tools(`data-h-be-edit="${b.id}"`, `data-h-be-del="${b.id}"`, 'ce bloc')}</header>
+                ${b.description ? `<p>${esc(b.description)}</p>` : ''}${beTargets(b).includes('person') ? `<p class="muted">${b.fields.map(f => typeInfo(f.type)[1] + ' ' + esc(f.label)).join(' · ')}</p><p><small>📌 ${esc(DISPLAY[b.display] || '')}</small></p>` : ''}${(b.parts || []).length ? `<p class="muted">${partsLine(b)}</p>` : ''}
+                <div class="page-actions"><a class="button small secondary" href="api.php?action=export_custom_block_def&id=${b.id}" download>⤓ Partager (fichier)</a></div></article>`).join('')}</div>` : blocks.length ? `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">🧱</span><span class="empty-line-text">${esc(i18n('Aucun bloc pour cette cible.'))}</span></p>` : A().emptyState({icon: '🧱', text: 'Aucun bloc pour l’instant', hint: 'Un bloc ajoute tes propres rubriques aux fiches des personnes, à tes enquêtes et à tes fiches.', action: {label: '＋ Nouveau bloc', attrs: 'data-h-be-new'}})}</section>`;
         const ws = A().$('#workspace');
-        ws.querySelectorAll('[data-h-be-new]').forEach(b => b.addEventListener('click', () => chooseTemplate(token, blocks)));
-        ws.querySelectorAll('[data-h-be-edit]').forEach(b => b.addEventListener('click', () => { const d = blocks.find(x => Number(x.id) === Number(b.dataset.hBeEdit)); editorDef = JSON.parse(JSON.stringify(d)); renderBlockEditor(++S().workspaceToken); }));
+        ws.querySelectorAll('[data-be-filter]').forEach(b => b.addEventListener('click', () => { lsSet(BE_FILTER, b.dataset.beFilter); ext.maintenance.block_editor(++S().workspaceToken); }));
+        ws.querySelectorAll('[data-h-be-new]').forEach(b => b.addEventListener('click', () => chooseTemplate(token, blocks, filt ? [filt] : ['person'])));
+        ws.querySelectorAll('[data-h-be-edit]').forEach(b => b.addEventListener('click', () => { const d = blocks.find(x => Number(x.id) === Number(b.dataset.hBeEdit)); editorDef = JSON.parse(JSON.stringify(d)); editorDef.targets = beTargets(editorDef); editorDef.parts = editorDef.parts || []; renderBlockEditor(++S().workspaceToken); }));
+        // 🗑 supprimé tout de suite, « ↶ Annuler » le remet (gardé 30 jours, avec ce qui avait été rempli) ; jamais de question avant
         ws.querySelectorAll('[data-h-be-del]').forEach(b => b.addEventListener('click', async () => {
-            const d = blocks.find(x => Number(x.id) === Number(b.dataset.hBeDel));
-            if (!await A().confirmBox(d.entry_count ? i18n('Supprimer le bloc « {name} » et ce qui a été rempli sur {n} ?', {name: d.name, n: plural(d.entry_count, 'fiche', 'fiches')}) : i18n('Supprimer le bloc « {name} » ?', {name: d.name}), {title: 'Supprimer le bloc', okLabel: 'Supprimer le bloc'})) return;
-            await api('delete_custom_block_def', {}, {method: 'POST', body: {id: d.id}}); toast('Bloc supprimé.'); ext.maintenance.block_editor(++S().workspaceToken);
+            const d = blocks.find(x => Number(x.id) === Number(b.dataset.hBeDel)); if (!d) return;
+            try { await api('delete_custom_block_def', {}, {method: 'POST', body: {id: d.id}}); } catch (error) { return toast(error.message, 'error'); }
+            beChanged();
+            const again = () => { beChanged(); if (S().module === 'maintenance' && S().maintenanceTab === 'block_editor' && !editorDef) ext.maintenance.block_editor(++S().workspaceToken); };
+            (A().undoToast || ((m) => toast(m)))(i18n('Bloc « {name} » supprimé', {name: d.name}), {undo: async () => { await api('undelete_custom_block_def', {}, {method: 'POST', body: {id: d.id}}); again(); }, redo: async () => { await api('delete_custom_block_def', {}, {method: 'POST', body: {id: d.id}}); again(); }});
+            ext.maintenance.block_editor(++S().workspaceToken);
         }));
         ws.querySelector('[data-h-be-import]').addEventListener('change', async e => {
             const file = e.target.files[0]; if (!file) return;
-            try { const r = await api('import_custom_block_def', {}, {method: 'POST', body: {json: await file.text()}}); toast(r.result.updated ? 'Bloc mis à jour.' : 'Bloc importé : il est prêt à être utilisé.'); ext.maintenance.block_editor(++S().workspaceToken); }
+            try { const r = await api('import_custom_block_def', {}, {method: 'POST', body: {json: await file.text()}}); toast(r.result.updated ? 'Bloc mis à jour.' : 'Bloc importé : il est prêt à être utilisé.'); beChanged(); ext.maintenance.block_editor(++S().workspaceToken); }
             catch (error) { toast(error.message, 'error'); }
         });
+        if (start) chooseTemplate(token, blocks, start.targets?.length ? start.targets : ['person'], start.from);
     };
-    function chooseTemplate(token, mine = []) {
-        const btn = (t, attr, sub) => `<button type="button" class="h-template" ${attr}><span>${esc(t.icon || '🧩')}</span><strong>${esc(t.name)}</strong><small>${esc(sub)}</small></button>`;
-        dialog({
-            eyebrow: 'NOUVEAU BLOC', title: 'Par quoi commencer ?', wide: true,
-            body: `<h4>Modèles</h4><div class="h-templates">${TEMPLATES.map((t, i) => btn(t, `data-h-tpl="${i}"`, t.fields.map(f => f[1]).join(', '))).join('')}</div>
+    /** « ＋ Nouveau bloc » : d'abord « Pour quoi fabriques-tu ce bloc ? » (Personnes, Enquêtes, Fiches — cochées d'après l'endroit d'où l'on vient),
+     *  puis par quoi commencer : les modèles et blocs de l'app (Personnes), une sorte de la bibliothèque commune (Enquêtes, Fiches), un de mes blocs */
+    function chooseTemplate(token, mine = [], targets = ['person'], from = null) {
+        let tg = targets.slice();
+        const btn = (t, attr, sub) => `<button type="button" class="h-template" data-blk-lib-card ${attr}><span>${esc(t.icon || '🧩')}</span><strong>${esc(t.name)}</strong><small>${esc(sub)}</small></button>`;
+        const starts = () => {
+            if (!tg.length) return `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">☝️</span><span class="empty-line-text">${esc(i18n('Coche au moins une case : Personnes, Enquêtes ou Fiches.'))}</span></p>`;
+            const person = tg.includes('person'), hosts = beHosts(tg), kinds = hosts.length ? partKindsHtml(tg, 'data-h-tpl-kind') : '';
+            const mineOk = mine.filter(b => tg.every(t => beTargets(b).includes(t)));
+            return `${person ? `<h4>Modèles</h4><div class="h-templates">${TEMPLATES.map((t, i) => btn(t, `data-h-tpl="${i}"`, t.fields.map(f => f[1]).join(', '))).join('')}</div>
                 <h4>Partir d’un bloc de l’app</h4><p class="muted">Ses champs sont repris dans un bloc à toi, que tu modifies comme tu veux (le bloc de l’app ne change pas).</p>
                 <h5>Blocs de la fiche</h5><div class="h-templates">${APP_BLOCK_TEMPLATES.map((t, i) => t.group === 'fiche' ? btn(t, `data-h-tpl-app="${i}"`, t.fields.map(f => f[1]).join(', ')) : '').join('')}</div>
-                <h5>Patrimoine, histoire, documents</h5><div class="h-templates">${APP_BLOCK_TEMPLATES.map((t, i) => t.group !== 'fiche' ? btn(t, `data-h-tpl-app="${i}"`, t.fields.map(f => f[1]).join(', ')) : '').join('')}</div>
-                ${mine.length ? `<h4>Partir d’un de mes blocs</h4><div class="h-templates">${mine.map(b => btn(b, `data-h-tpl-mine="${b.id}"`, b.fields.map(f => fieldLabel(f, b.fields)).join(', '))).join('')}</div>` : ''}`,
+                <h5>Patrimoine, histoire, documents</h5><div class="h-templates">${APP_BLOCK_TEMPLATES.map((t, i) => t.group !== 'fiche' ? btn(t, `data-h-tpl-app="${i}"`, t.fields.map(f => f[1]).join(', ')) : '').join('')}</div>` : ''}
+                ${hosts.length ? `<h4>${esc(i18n(person ? 'Pour les enquêtes et les fiches : partir d’un morceau' : 'Partir d’un morceau'))}</h4><p class="muted">${esc(i18n('Ton bloc est fait de morceaux de la bibliothèque des blocs (tableau, fiche à champs, questions-réponses…) : tu en ajoutes d’autres ensuite. Seuls ceux qui vont dans {w} sont proposés.', {w: hosts.map(h => i18n(BE_TARGETS.find(x => x[0] === h)[2])).join(i18n(' et '))}))}</p>${kinds || `<p class="muted">${esc(i18n('Aucun morceau ne va partout à la fois.'))}</p>`}` : ''}
+                ${mineOk.length ? `<h4>Partir d’un de mes blocs</h4><div class="h-templates">${mineOk.map(b => btn(b, `data-h-tpl-mine="${b.id}"`, beTargets(b).includes('person') ? b.fields.map(f => fieldLabel(f, b.fields)).join(', ') : (b.parts || []).map(p => p.title).join(', '))).join('')}</div>` : ''}`;
+        };
+        dialog({
+            eyebrow: 'NOUVEAU BLOC', title: 'Par quoi commencer ?', wide: true,
+            body: `${tgChecks(tg, 'be-target')}<div data-be-starts>${starts()}</div>`,
             onOpen: d => {
-                const start = (t, name, fields) => { editorDef = {id: 0, name, icon: t.icon, description: t.description || '', repeatable: t.repeatable ?? 1, display: 'flag', labels: 1, author: ls('lcnda-act-requester'), fields}; d.close(); renderBlockEditor(++S().workspaceToken); };
-                d.querySelectorAll('[data-h-tpl]').forEach(b => b.addEventListener('click', () => { const t = TEMPLATES[Number(b.dataset.hTpl)]; start(t, t.name === 'Bloc vide' ? '' : t.name, t.fields.map(([type, label]) => newField(type, label))); }));
-                d.querySelectorAll('[data-h-tpl-app]').forEach(b => b.addEventListener('click', () => { const t = APP_BLOCK_TEMPLATES[Number(b.dataset.hTplApp)]; start(t, t.name + ' (mon bloc)', t.fields.map(([type, label, options]) => newField(type, label, options))); }));
-                d.querySelectorAll('[data-h-tpl-mine]').forEach(b => b.addEventListener('click', () => {
-                    const t = mine.find(x => Number(x.id) === Number(b.dataset.hTplMine)); if (!t) return;
-                    // Nouvelles clés pour les champs, mais les « infos tirées d'une fiche » gardent leur lien vers le bon champ personne
-                    const keys = {}; const fields = JSON.parse(JSON.stringify(t.fields)).map(f => { const k = 'f' + Math.random().toString(36).slice(2, 8); keys[f.key] = k; return {...f, key: k}; });
-                    fields.forEach(f => { if (f.from && f.from !== 'self') f.from = keys[f.from] || 'self'; });
-                    start(t, 'Copie de ' + t.name, fields);
-                }));
+                const box = d.querySelector('[data-be-starts]');
+                const paint = () => { box.innerHTML = starts(); LIBK()?.libSearch?.(box); };
+                LIBK()?.libSearch?.(box);
+                d.addEventListener('change', e => { if (e.target.name !== 'be-target') return; tg = [...d.querySelectorAll('[name="be-target"]:checked')].map(x => x.value); paint(); });
+                const start = (t, name, fields, parts = []) => {
+                    if (!tg.length) return;
+                    editorDef = {id: 0, name, icon: t.icon, description: t.description || '', repeatable: t.repeatable ?? 1, display: 'flag', labels: 1, author: ls('lcnda-act-requester'), fields: tg.includes('person') ? (fields.length ? fields : [newField('text', 'Titre')]) : fields, targets: tg.slice(), parts, _from: from};
+                    d.close(); renderBlockEditor(++S().workspaceToken);
+                };
+                box.addEventListener('click', e => {
+                    const b = e.target.closest('button'); if (!b) return;
+                    if (b.dataset.hTpl !== undefined) { const t = TEMPLATES[Number(b.dataset.hTpl)]; return start(t, t.name === 'Bloc vide' ? '' : t.name, t.fields.map(([type, label]) => newField(type, label))); }
+                    if (b.dataset.hTplApp !== undefined) { const t = APP_BLOCK_TEMPLATES[Number(b.dataset.hTplApp)]; return start(t, t.name + ' (mon bloc)', t.fields.map(([type, label, options]) => newField(type, label, options))); }
+                    if (b.dataset.hTplKind) { const k = b.dataset.hTplKind, kk = partKinds(tg).find(x => x[0] === k); if (!kk) return; return start({icon: kk[1], description: ''}, '', [], [newPart(k)]); }
+                    if (b.dataset.hTplMine) {
+                        const t = mine.find(x => Number(x.id) === Number(b.dataset.hTplMine)); if (!t) return;
+                        // Nouvelles clés pour les champs, mais les « infos tirées d'une fiche » gardent leur lien vers le bon champ personne
+                        const keys = {}; const fields = JSON.parse(JSON.stringify(t.fields || [])).map(f => { const k = 'f' + Math.random().toString(36).slice(2, 8); keys[f.key] = k; return {...f, key: k}; });
+                        fields.forEach(f => { if (f.from && f.from !== 'self') f.from = keys[f.from] || 'self'; });
+                        return start(t, 'Copie de ' + t.name, fields, (t.parts || []).map(p => ({...JSON.parse(JSON.stringify(p)), id: 'p' + Math.random().toString(36).slice(2, 10)})));
+                    }
+                });
             },
         });
     }
+    /** un morceau tout neuf (la forme de départ de sa sorte) */
+    const newPart = k => { const L = LIBK(), kk = L?.kindOf?.(k, 'fiche') || ['🧩', '']; return {id: 'p' + Math.random().toString(36).slice(2, 10), kind: k, title: i18n(kk[1]), icon: kk[0], text: '', items: [], ...(L?.KINDS?.[k] ? L.fresh(k) : {})}; };
     const EMOJIS = {
         'Visages': '😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 🫠 😉 😊 😇 🥰 😍 🤩 😘 😗 ☺️ 😚 😙 🥲 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🫢 🫣 🤫 🤔 🫡 🤐 🤨 😐 😑 😶 🫥 😶‍🌫️ 😏 😒 🙄 😬 😮‍💨 🤥 🫨 😌 😔 😪 🤤 😴 😷 🤒 🤕 🤢 🤮 🤧 🥵 🥶 🥴 😵 😵‍💫 🤯 🤠 🥳 🥸 😎 🤓 🧐 😕 🫤 😟 🙁 ☹️ 😮 😯 😲 😳 🥺 🥹 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 ☠️ 💩 🤡 👹 👺 👻 👽 👾 🤖 😺 😸 😹 😻 😼 😽 🙀 😿 😾 🙈 🙉 🙊 💌 💘 💝 💖 💗 💓 💞 💕 💟 ❣️ 💔 ❤️‍🔥 ❤️‍🩹 ❤️ 🩷 🧡 💛 💚 💙 🩵 💜 🤎 🖤 🩶 🤍 💋 💯 💢 💥 💫 💦 💨 🕳️ 💬 👁️‍🗨️ 🗨️ 🗯️ 💭 💤',
         'Personnes': '👋 👋🏻 👋🏼 👋🏽 👋🏾 👋🏿 🤚 🤚🏻 🤚🏼 🤚🏽 🤚🏾 🤚🏿 🖐️ 🖐🏻 🖐🏼 🖐🏽 🖐🏾 🖐🏿 ✋ ✋🏻 ✋🏼 ✋🏽 ✋🏾 ✋🏿 🖖 🖖🏻 🖖🏼 🖖🏽 🖖🏾 🖖🏿 🫱 🫱🏻 🫱🏼 🫱🏽 🫱🏾 🫱🏿 🫲 🫲🏻 🫲🏼 🫲🏽 🫲🏾 🫲🏿 🫳 🫳🏻 🫳🏼 🫳🏽 🫳🏾 🫳🏿 🫴 🫴🏻 🫴🏼 🫴🏽 🫴🏾 🫴🏿 🫷 🫷🏻 🫷🏼 🫷🏽 🫷🏾 🫷🏿 🫸 🫸🏻 🫸🏼 🫸🏽 🫸🏾 🫸🏿 👌 👌🏻 👌🏼 👌🏽 👌🏾 👌🏿 🤌 🤌🏻 🤌🏼 🤌🏽 🤌🏾 🤌🏿 🤏 🤏🏻 🤏🏼 🤏🏽 🤏🏾 🤏🏿 ✌️ ✌🏻 ✌🏼 ✌🏽 ✌🏾 ✌🏿 🤞 🤞🏻 🤞🏼 🤞🏽 🤞🏾 🤞🏿 🫰 🫰🏻 🫰🏼 🫰🏽 🫰🏾 🫰🏿 🤟 🤟🏻 🤟🏼 🤟🏽 🤟🏾 🤟🏿 🤘 🤘🏻 🤘🏼 🤘🏽 🤘🏾 🤘🏿 🤙 🤙🏻 🤙🏼 🤙🏽 🤙🏾 🤙🏿 👈 👈🏻 👈🏼 👈🏽 👈🏾 👈🏿 👉 👉🏻 👉🏼 👉🏽 👉🏾 👉🏿 👆 👆🏻 👆🏼 👆🏽 👆🏾 👆🏿 🖕 🖕🏻 🖕🏼 🖕🏽 🖕🏾 🖕🏿 👇 👇🏻 👇🏼 👇🏽 👇🏾 👇🏿 ☝️ ☝🏻 ☝🏼 ☝🏽 ☝🏾 ☝🏿 🫵 🫵🏻 🫵🏼 🫵🏽 🫵🏾 🫵🏿 👍 👍🏻 👍🏼 👍🏽 👍🏾 👍🏿 👎 👎🏻 👎🏼 👎🏽 👎🏾 👎🏿 ✊ ✊🏻 ✊🏼 ✊🏽 ✊🏾 ✊🏿 👊 👊🏻 👊🏼 👊🏽 👊🏾 👊🏿 🤛 🤛🏻 🤛🏼 🤛🏽 🤛🏾 🤛🏿 🤜 🤜🏻 🤜🏼 🤜🏽 🤜🏾 🤜🏿 👏 👏🏻 👏🏼 👏🏽 👏🏾 👏🏿 🙌 🙌🏻 🙌🏼 🙌🏽 🙌🏾 🙌🏿 🫶 🫶🏻 🫶🏼 🫶🏽 🫶🏾 🫶🏿 👐 👐🏻 👐🏼 👐🏽 👐🏾 👐🏿 🤲 🤲🏻 🤲🏼 🤲🏽 🤲🏾 🤲🏿 🤝 🙏 🙏🏻 🙏🏼 🙏🏽 🙏🏾 🙏🏿 ✍️ ✍🏻 ✍🏼 ✍🏽 ✍🏾 ✍🏿 💅 💅🏻 💅🏼 💅🏽 💅🏾 💅🏿 🤳 🤳🏻 🤳🏼 🤳🏽 🤳🏾 🤳🏿 💪 💪🏻 💪🏼 💪🏽 💪🏾 💪🏿 🦾 🦿 🦵 🦵🏻 🦵🏼 🦵🏽 🦵🏾 🦵🏿 🦶 🦶🏻 🦶🏼 🦶🏽 🦶🏾 🦶🏿 👂 👂🏻 👂🏼 👂🏽 👂🏾 👂🏿 🦻 🦻🏻 🦻🏼 🦻🏽 🦻🏾 🦻🏿 👃 👃🏻 👃🏼 👃🏽 👃🏾 👃🏿 🧠 🫀 🫁 🦷 🦴 👀 👁️ 👅 👄 🫦 👶 👶🏻 👶🏼 👶🏽 👶🏾 👶🏿 🧒 🧒🏻 🧒🏼 🧒🏽 🧒🏾 🧒🏿 👦 👦🏻 👦🏼 👦🏽 👦🏾 👦🏿 👧 👧🏻 👧🏼 👧🏽 👧🏾 👧🏿 🧑 🧑🏻 🧑🏼 🧑🏽 🧑🏾 🧑🏿 👱 👱🏻 👱🏼 👱🏽 👱🏾 👱🏿 👨 👨🏻 👨🏼 👨🏽 👨🏾 👨🏿 🧔 🧔🏻 🧔🏼 🧔🏽 🧔🏾 🧔🏿 🧔‍♂️ 🧔🏻‍♂️ 🧔🏼‍♂️ 🧔🏽‍♂️ 🧔🏾‍♂️ 🧔🏿‍♂️ 🧔‍♀️ 🧔🏻‍♀️ 🧔🏼‍♀️ 🧔🏽‍♀️ 🧔🏾‍♀️ 🧔🏿‍♀️ 👨‍🦰 👨🏻‍🦰 👨🏼‍🦰 👨🏽‍🦰 👨🏾‍🦰 👨🏿‍🦰 👨‍🦱 👨🏻‍🦱 👨🏼‍🦱 👨🏽‍🦱 👨🏾‍🦱 👨🏿‍🦱 👨‍🦳 👨🏻‍🦳 👨🏼‍🦳 👨🏽‍🦳 👨🏾‍🦳 👨🏿‍🦳 👨‍🦲 👨🏻‍🦲 👨🏼‍🦲 👨🏽‍🦲 👨🏾‍🦲 👨🏿‍🦲 👩 👩🏻 👩🏼 👩🏽 👩🏾 👩🏿 👩‍🦰 👩🏻‍🦰 👩🏼‍🦰 👩🏽‍🦰 👩🏾‍🦰 👩🏿‍🦰 🧑‍🦰 🧑🏻‍🦰 🧑🏼‍🦰 🧑🏽‍🦰 🧑🏾‍🦰 🧑🏿‍🦰 👩‍🦱 👩🏻‍🦱 👩🏼‍🦱 👩🏽‍🦱 👩🏾‍🦱 👩🏿‍🦱 🧑‍🦱 🧑🏻‍🦱 🧑🏼‍🦱 🧑🏽‍🦱 🧑🏾‍🦱 🧑🏿‍🦱 👩‍🦳 👩🏻‍🦳 👩🏼‍🦳 👩🏽‍🦳 👩🏾‍🦳 👩🏿‍🦳 🧑‍🦳 🧑🏻‍🦳 🧑🏼‍🦳 🧑🏽‍🦳 🧑🏾‍🦳 🧑🏿‍🦳 👩‍🦲 👩🏻‍🦲 👩🏼‍🦲 👩🏽‍🦲 👩🏾‍🦲 👩🏿‍🦲 🧑‍🦲 🧑🏻‍🦲 🧑🏼‍🦲 🧑🏽‍🦲 🧑🏾‍🦲 🧑🏿‍🦲 👱‍♀️ 👱🏻‍♀️ 👱🏼‍♀️ 👱🏽‍♀️ 👱🏾‍♀️ 👱🏿‍♀️ 👱‍♂️ 👱🏻‍♂️ 👱🏼‍♂️ 👱🏽‍♂️ 👱🏾‍♂️ 👱🏿‍♂️ 🧓 🧓🏻 🧓🏼 🧓🏽 🧓🏾 🧓🏿 👴 👴🏻 👴🏼 👴🏽 👴🏾 👴🏿 👵 👵🏻 👵🏼 👵🏽 👵🏾 👵🏿 🙍 🙍🏻 🙍🏼 🙍🏽 🙍🏾 🙍🏿 🙍‍♂️ 🙍🏻‍♂️ 🙍🏼‍♂️ 🙍🏽‍♂️ 🙍🏾‍♂️ 🙍🏿‍♂️ 🙍‍♀️ 🙍🏻‍♀️ 🙍🏼‍♀️ 🙍🏽‍♀️ 🙍🏾‍♀️ 🙍🏿‍♀️ 🙎 🙎🏻 🙎🏼 🙎🏽 🙎🏾 🙎🏿 🙎‍♂️ 🙎🏻‍♂️ 🙎🏼‍♂️ 🙎🏽‍♂️ 🙎🏾‍♂️ 🙎🏿‍♂️ 🙎‍♀️ 🙎🏻‍♀️ 🙎🏼‍♀️ 🙎🏽‍♀️ 🙎🏾‍♀️ 🙎🏿‍♀️ 🙅 🙅🏻 🙅🏼 🙅🏽 🙅🏾 🙅🏿 🙅‍♂️ 🙅🏻‍♂️ 🙅🏼‍♂️ 🙅🏽‍♂️ 🙅🏾‍♂️ 🙅🏿‍♂️ 🙅‍♀️ 🙅🏻‍♀️ 🙅🏼‍♀️ 🙅🏽‍♀️ 🙅🏾‍♀️ 🙅🏿‍♀️ 🙆 🙆🏻 🙆🏼 🙆🏽 🙆🏾 🙆🏿 🙆‍♂️ 🙆🏻‍♂️ 🙆🏼‍♂️ 🙆🏽‍♂️ 🙆🏾‍♂️ 🙆🏿‍♂️ 🙆‍♀️ 🙆🏻‍♀️ 🙆🏼‍♀️ 🙆🏽‍♀️ 🙆🏾‍♀️ 🙆🏿‍♀️ 💁 💁🏻 💁🏼 💁🏽 💁🏾 💁🏿 💁‍♂️ 💁🏻‍♂️ 💁🏼‍♂️ 💁🏽‍♂️ 💁🏾‍♂️ 💁🏿‍♂️ 💁‍♀️ 💁🏻‍♀️ 💁🏼‍♀️ 💁🏽‍♀️ 💁🏾‍♀️ 💁🏿‍♀️ 🙋 🙋🏻 🙋🏼 🙋🏽 🙋🏾 🙋🏿 🙋‍♂️ 🙋🏻‍♂️ 🙋🏼‍♂️ 🙋🏽‍♂️ 🙋🏾‍♂️ 🙋🏿‍♂️ 🙋‍♀️ 🙋🏻‍♀️ 🙋🏼‍♀️ 🙋🏽‍♀️ 🙋🏾‍♀️ 🙋🏿‍♀️ 🧏 🧏🏻 🧏🏼 🧏🏽 🧏🏾 🧏🏿 🧏‍♂️ 🧏🏻‍♂️ 🧏🏼‍♂️ 🧏🏽‍♂️ 🧏🏾‍♂️ 🧏🏿‍♂️ 🧏‍♀️ 🧏🏻‍♀️ 🧏🏼‍♀️ 🧏🏽‍♀️ 🧏🏾‍♀️ 🧏🏿‍♀️ 🙇 🙇🏻 🙇🏼 🙇🏽 🙇🏾 🙇🏿 🙇‍♂️ 🙇🏻‍♂️ 🙇🏼‍♂️ 🙇🏽‍♂️ 🙇🏾‍♂️ 🙇🏿‍♂️ 🙇‍♀️ 🙇🏻‍♀️ 🙇🏼‍♀️ 🙇🏽‍♀️ 🙇🏾‍♀️ 🙇🏿‍♀️ 🤦 🤦🏻 🤦🏼 🤦🏽 🤦🏾 🤦🏿 🤦‍♂️ 🤦🏻‍♂️ 🤦🏼‍♂️ 🤦🏽‍♂️ 🤦🏾‍♂️ 🤦🏿‍♂️ 🤦‍♀️ 🤦🏻‍♀️ 🤦🏼‍♀️ 🤦🏽‍♀️ 🤦🏾‍♀️ 🤦🏿‍♀️ 🤷 🤷🏻 🤷🏼 🤷🏽 🤷🏾 🤷🏿 🤷‍♂️ 🤷🏻‍♂️ 🤷🏼‍♂️ 🤷🏽‍♂️ 🤷🏾‍♂️ 🤷🏿‍♂️ 🤷‍♀️ 🤷🏻‍♀️ 🤷🏼‍♀️ 🤷🏽‍♀️ 🤷🏾‍♀️ 🤷🏿‍♀️ 🧑‍⚕️ 🧑🏻‍⚕️ 🧑🏼‍⚕️ 🧑🏽‍⚕️ 🧑🏾‍⚕️ 🧑🏿‍⚕️ 👨‍⚕️ 👨🏻‍⚕️ 👨🏼‍⚕️ 👨🏽‍⚕️ 👨🏾‍⚕️ 👨🏿‍⚕️ 👩‍⚕️ 👩🏻‍⚕️ 👩🏼‍⚕️ 👩🏽‍⚕️ 👩🏾‍⚕️ 👩🏿‍⚕️ 🧑‍🎓 🧑🏻‍🎓 🧑🏼‍🎓 🧑🏽‍🎓 🧑🏾‍🎓 🧑🏿‍🎓 👨‍🎓 👨🏻‍🎓 👨🏼‍🎓 👨🏽‍🎓 👨🏾‍🎓 👨🏿‍🎓 👩‍🎓 👩🏻‍🎓 👩🏼‍🎓 👩🏽‍🎓 👩🏾‍🎓 👩🏿‍🎓 🧑‍🏫 🧑🏻‍🏫 🧑🏼‍🏫 🧑🏽‍🏫 🧑🏾‍🏫 🧑🏿‍🏫 👨‍🏫 👨🏻‍🏫 👨🏼‍🏫 👨🏽‍🏫 👨🏾‍🏫 👨🏿‍🏫 👩‍🏫 👩🏻‍🏫 👩🏼‍🏫 👩🏽‍🏫 👩🏾‍🏫 👩🏿‍🏫 🧑‍⚖️ 🧑🏻‍⚖️ 🧑🏼‍⚖️ 🧑🏽‍⚖️ 🧑🏾‍⚖️ 🧑🏿‍⚖️ 👨‍⚖️ 👨🏻‍⚖️ 👨🏼‍⚖️ 👨🏽‍⚖️ 👨🏾‍⚖️ 👨🏿‍⚖️ 👩‍⚖️ 👩🏻‍⚖️ 👩🏼‍⚖️ 👩🏽‍⚖️ 👩🏾‍⚖️ 👩🏿‍⚖️ 🧑‍🌾 🧑🏻‍🌾 🧑🏼‍🌾 🧑🏽‍🌾 🧑🏾‍🌾 🧑🏿‍🌾 👨‍🌾 👨🏻‍🌾 👨🏼‍🌾 👨🏽‍🌾 👨🏾‍🌾 👨🏿‍🌾 👩‍🌾 👩🏻‍🌾 👩🏼‍🌾 👩🏽‍🌾 👩🏾‍🌾 👩🏿‍🌾 🧑‍🍳 🧑🏻‍🍳 🧑🏼‍🍳 🧑🏽‍🍳 🧑🏾‍🍳 🧑🏿‍🍳 👨‍🍳 👨🏻‍🍳 👨🏼‍🍳 👨🏽‍🍳 👨🏾‍🍳 👨🏿‍🍳 👩‍🍳 👩🏻‍🍳 👩🏼‍🍳 👩🏽‍🍳 👩🏾‍🍳 👩🏿‍🍳 🧑‍🔧 🧑🏻‍🔧 🧑🏼‍🔧 🧑🏽‍🔧 🧑🏾‍🔧 🧑🏿‍🔧 👨‍🔧 👨🏻‍🔧 👨🏼‍🔧 👨🏽‍🔧 👨🏾‍🔧 👨🏿‍🔧 👩‍🔧 👩🏻‍🔧 👩🏼‍🔧 👩🏽‍🔧 👩🏾‍🔧 👩🏿‍🔧 🧑‍🏭 🧑🏻‍🏭 🧑🏼‍🏭 🧑🏽‍🏭 🧑🏾‍🏭 🧑🏿‍🏭 👨‍🏭 👨🏻‍🏭 👨🏼‍🏭 👨🏽‍🏭 👨🏾‍🏭 👨🏿‍🏭 👩‍🏭 👩🏻‍🏭 👩🏼‍🏭 👩🏽‍🏭 👩🏾‍🏭 👩🏿‍🏭 🧑‍💼 🧑🏻‍💼 🧑🏼‍💼 🧑🏽‍💼 🧑🏾‍💼 🧑🏿‍💼 👨‍💼 👨🏻‍💼 👨🏼‍💼 👨🏽‍💼 👨🏾‍💼 👨🏿‍💼 👩‍💼 👩🏻‍💼 👩🏼‍💼 👩🏽‍💼 👩🏾‍💼 👩🏿‍💼 🧑‍🔬 🧑🏻‍🔬 🧑🏼‍🔬 🧑🏽‍🔬 🧑🏾‍🔬 🧑🏿‍🔬 👨‍🔬 👨🏻‍🔬 👨🏼‍🔬 👨🏽‍🔬 👨🏾‍🔬 👨🏿‍🔬 👩‍🔬 👩🏻‍🔬 👩🏼‍🔬 👩🏽‍🔬 👩🏾‍🔬 👩🏿‍🔬 🧑‍💻 🧑🏻‍💻 🧑🏼‍💻 🧑🏽‍💻 🧑🏾‍💻 🧑🏿‍💻 👨‍💻 👨🏻‍💻 👨🏼‍💻 👨🏽‍💻 👨🏾‍💻 👨🏿‍💻 👩‍💻 👩🏻‍💻 👩🏼‍💻 👩🏽‍💻 👩🏾‍💻 👩🏿‍💻 🧑‍🎤 🧑🏻‍🎤 🧑🏼‍🎤 🧑🏽‍🎤 🧑🏾‍🎤 🧑🏿‍🎤 👨‍🎤 👨🏻‍🎤 👨🏼‍🎤 👨🏽‍🎤 👨🏾‍🎤 👨🏿‍🎤 👩‍🎤 👩🏻‍🎤 👩🏼‍🎤 👩🏽‍🎤 👩🏾‍🎤 👩🏿‍🎤 🧑‍🎨 🧑🏻‍🎨 🧑🏼‍🎨 🧑🏽‍🎨 🧑🏾‍🎨 🧑🏿‍🎨 👨‍🎨 👨🏻‍🎨 👨🏼‍🎨 👨🏽‍🎨 👨🏾‍🎨 👨🏿‍🎨 👩‍🎨 👩🏻‍🎨 👩🏼‍🎨 👩🏽‍🎨 👩🏾‍🎨 👩🏿‍🎨 🧑‍✈️ 🧑🏻‍✈️ 🧑🏼‍✈️ 🧑🏽‍✈️ 🧑🏾‍✈️ 🧑🏿‍✈️ 👨‍✈️ 👨🏻‍✈️ 👨🏼‍✈️ 👨🏽‍✈️ 👨🏾‍✈️ 👨🏿‍✈️ 👩‍✈️ 👩🏻‍✈️ 👩🏼‍✈️ 👩🏽‍✈️ 👩🏾‍✈️ 👩🏿‍✈️ 🧑‍🚀 🧑🏻‍🚀 🧑🏼‍🚀 🧑🏽‍🚀 🧑🏾‍🚀 🧑🏿‍🚀 👨‍🚀 👨🏻‍🚀 👨🏼‍🚀 👨🏽‍🚀 👨🏾‍🚀 👨🏿‍🚀 👩‍🚀 👩🏻‍🚀 👩🏼‍🚀 👩🏽‍🚀 👩🏾‍🚀 👩🏿‍🚀 🧑‍🚒 🧑🏻‍🚒 🧑🏼‍🚒 🧑🏽‍🚒 🧑🏾‍🚒 🧑🏿‍🚒 👨‍🚒 👨🏻‍🚒 👨🏼‍🚒 👨🏽‍🚒 👨🏾‍🚒 👨🏿‍🚒 👩‍🚒 👩🏻‍🚒 👩🏼‍🚒 👩🏽‍🚒 👩🏾‍🚒 👩🏿‍🚒 👮 👮🏻 👮🏼 👮🏽 👮🏾 👮🏿 👮‍♂️ 👮🏻‍♂️ 👮🏼‍♂️ 👮🏽‍♂️ 👮🏾‍♂️ 👮🏿‍♂️ 👮‍♀️ 👮🏻‍♀️ 👮🏼‍♀️ 👮🏽‍♀️ 👮🏾‍♀️ 👮🏿‍♀️ 🕵️ 🕵🏻 🕵🏼 🕵🏽 🕵🏾 🕵🏿 🕵️‍♂️ 🕵🏻‍♂️ 🕵🏼‍♂️ 🕵🏽‍♂️ 🕵🏾‍♂️ 🕵🏿‍♂️ 🕵️‍♀️ 🕵🏻‍♀️ 🕵🏼‍♀️ 🕵🏽‍♀️ 🕵🏾‍♀️ 🕵🏿‍♀️ 💂 💂🏻 💂🏼 💂🏽 💂🏾 💂🏿 💂‍♂️ 💂🏻‍♂️ 💂🏼‍♂️ 💂🏽‍♂️ 💂🏾‍♂️ 💂🏿‍♂️ 💂‍♀️ 💂🏻‍♀️ 💂🏼‍♀️ 💂🏽‍♀️ 💂🏾‍♀️ 💂🏿‍♀️ 🥷 🥷🏻 🥷🏼 🥷🏽 🥷🏾 🥷🏿 👷 👷🏻 👷🏼 👷🏽 👷🏾 👷🏿 👷‍♂️ 👷🏻‍♂️ 👷🏼‍♂️ 👷🏽‍♂️ 👷🏾‍♂️ 👷🏿‍♂️ 👷‍♀️ 👷🏻‍♀️ 👷🏼‍♀️ 👷🏽‍♀️ 👷🏾‍♀️ 👷🏿‍♀️ 🫅 🫅🏻 🫅🏼 🫅🏽 🫅🏾 🫅🏿 🤴 🤴🏻 🤴🏼 🤴🏽 🤴🏾 🤴🏿 👸 👸🏻 👸🏼 👸🏽 👸🏾 👸🏿 👳 👳🏻 👳🏼 👳🏽 👳🏾 👳🏿 👳‍♂️ 👳🏻‍♂️ 👳🏼‍♂️ 👳🏽‍♂️ 👳🏾‍♂️ 👳🏿‍♂️ 👳‍♀️ 👳🏻‍♀️ 👳🏼‍♀️ 👳🏽‍♀️ 👳🏾‍♀️ 👳🏿‍♀️ 👲 👲🏻 👲🏼 👲🏽 👲🏾 👲🏿 🧕 🧕🏻 🧕🏼 🧕🏽 🧕🏾 🧕🏿 🤵 🤵🏻 🤵🏼 🤵🏽 🤵🏾 🤵🏿 🤵‍♂️ 🤵🏻‍♂️ 🤵🏼‍♂️ 🤵🏽‍♂️ 🤵🏾‍♂️ 🤵🏿‍♂️ 🤵‍♀️ 🤵🏻‍♀️ 🤵🏼‍♀️ 🤵🏽‍♀️ 🤵🏾‍♀️ 🤵🏿‍♀️ 👰 👰🏻 👰🏼 👰🏽 👰🏾 👰🏿 👰‍♂️ 👰🏻‍♂️ 👰🏼‍♂️ 👰🏽‍♂️ 👰🏾‍♂️ 👰🏿‍♂️ 👰‍♀️ 👰🏻‍♀️ 👰🏼‍♀️ 👰🏽‍♀️ 👰🏾‍♀️ 👰🏿‍♀️ 🤰 🤰🏻 🤰🏼 🤰🏽 🤰🏾 🤰🏿 🫃 🫃🏻 🫃🏼 🫃🏽 🫃🏾 🫃🏿 🫄 🫄🏻 🫄🏼 🫄🏽 🫄🏾 🫄🏿 🤱 🤱🏻 🤱🏼 🤱🏽 🤱🏾 🤱🏿 👩‍🍼 👩🏻‍🍼 👩🏼‍🍼 👩🏽‍🍼 👩🏾‍🍼 👩🏿‍🍼 👨‍🍼 👨🏻‍🍼 👨🏼‍🍼 👨🏽‍🍼 👨🏾‍🍼 👨🏿‍🍼 🧑‍🍼 🧑🏻‍🍼 🧑🏼‍🍼 🧑🏽‍🍼 🧑🏾‍🍼 🧑🏿‍🍼 👼 👼🏻 👼🏼 👼🏽 👼🏾 👼🏿 🎅 🎅🏻 🎅🏼 🎅🏽 🎅🏾 🎅🏿 🤶 🤶🏻 🤶🏼 🤶🏽 🤶🏾 🤶🏿 🧑‍🎄 🧑🏻‍🎄 🧑🏼‍🎄 🧑🏽‍🎄 🧑🏾‍🎄 🧑🏿‍🎄 🦸 🦸🏻 🦸🏼 🦸🏽 🦸🏾 🦸🏿 🦸‍♂️ 🦸🏻‍♂️ 🦸🏼‍♂️ 🦸🏽‍♂️ 🦸🏾‍♂️ 🦸🏿‍♂️ 🦸‍♀️ 🦸🏻‍♀️ 🦸🏼‍♀️ 🦸🏽‍♀️ 🦸🏾‍♀️ 🦸🏿‍♀️ 🦹 🦹🏻 🦹🏼 🦹🏽 🦹🏾 🦹🏿 🦹‍♂️ 🦹🏻‍♂️ 🦹🏼‍♂️ 🦹🏽‍♂️ 🦹🏾‍♂️ 🦹🏿‍♂️ 🦹‍♀️ 🦹🏻‍♀️ 🦹🏼‍♀️ 🦹🏽‍♀️ 🦹🏾‍♀️ 🦹🏿‍♀️ 🧙 🧙🏻 🧙🏼 🧙🏽 🧙🏾 🧙🏿 🧙‍♂️ 🧙🏻‍♂️ 🧙🏼‍♂️ 🧙🏽‍♂️ 🧙🏾‍♂️ 🧙🏿‍♂️ 🧙‍♀️ 🧙🏻‍♀️ 🧙🏼‍♀️ 🧙🏽‍♀️ 🧙🏾‍♀️ 🧙🏿‍♀️ 🧚 🧚🏻 🧚🏼 🧚🏽 🧚🏾 🧚🏿 🧚‍♂️ 🧚🏻‍♂️ 🧚🏼‍♂️ 🧚🏽‍♂️ 🧚🏾‍♂️ 🧚🏿‍♂️ 🧚‍♀️ 🧚🏻‍♀️ 🧚🏼‍♀️ 🧚🏽‍♀️ 🧚🏾‍♀️ 🧚🏿‍♀️ 🧛 🧛🏻 🧛🏼 🧛🏽 🧛🏾 🧛🏿 🧛‍♂️ 🧛🏻‍♂️ 🧛🏼‍♂️ 🧛🏽‍♂️ 🧛🏾‍♂️ 🧛🏿‍♂️ 🧛‍♀️ 🧛🏻‍♀️ 🧛🏼‍♀️ 🧛🏽‍♀️ 🧛🏾‍♀️ 🧛🏿‍♀️ 🧜 🧜🏻 🧜🏼 🧜🏽 🧜🏾 🧜🏿 🧜‍♂️ 🧜🏻‍♂️ 🧜🏼‍♂️ 🧜🏽‍♂️ 🧜🏾‍♂️ 🧜🏿‍♂️ 🧜‍♀️ 🧜🏻‍♀️ 🧜🏼‍♀️ 🧜🏽‍♀️ 🧜🏾‍♀️ 🧜🏿‍♀️ 🧝 🧝🏻 🧝🏼 🧝🏽 🧝🏾 🧝🏿 🧝‍♂️ 🧝🏻‍♂️ 🧝🏼‍♂️ 🧝🏽‍♂️ 🧝🏾‍♂️ 🧝🏿‍♂️ 🧝‍♀️ 🧝🏻‍♀️ 🧝🏼‍♀️ 🧝🏽‍♀️ 🧝🏾‍♀️ 🧝🏿‍♀️ 🧞 🧞‍♂️ 🧞‍♀️ 🧟 🧟‍♂️ 🧟‍♀️ 🧌 💆 💆🏻 💆🏼 💆🏽 💆🏾 💆🏿 💆‍♂️ 💆🏻‍♂️ 💆🏼‍♂️ 💆🏽‍♂️ 💆🏾‍♂️ 💆🏿‍♂️ 💆‍♀️ 💆🏻‍♀️ 💆🏼‍♀️ 💆🏽‍♀️ 💆🏾‍♀️ 💆🏿‍♀️ 💇 💇🏻 💇🏼 💇🏽 💇🏾 💇🏿 💇‍♂️ 💇🏻‍♂️ 💇🏼‍♂️ 💇🏽‍♂️ 💇🏾‍♂️ 💇🏿‍♂️ 💇‍♀️ 💇🏻‍♀️ 💇🏼‍♀️ 💇🏽‍♀️ 💇🏾‍♀️ 💇🏿‍♀️ 🚶 🚶🏻 🚶🏼 🚶🏽 🚶🏾 🚶🏿 🚶‍♂️ 🚶🏻‍♂️ 🚶🏼‍♂️ 🚶🏽‍♂️ 🚶🏾‍♂️ 🚶🏿‍♂️ 🚶‍♀️ 🚶🏻‍♀️ 🚶🏼‍♀️ 🚶🏽‍♀️ 🚶🏾‍♀️ 🚶🏿‍♀️ 🧍 🧍🏻 🧍🏼 🧍🏽 🧍🏾 🧍🏿 🧍‍♂️ 🧍🏻‍♂️ 🧍🏼‍♂️ 🧍🏽‍♂️ 🧍🏾‍♂️ 🧍🏿‍♂️ 🧍‍♀️ 🧍🏻‍♀️ 🧍🏼‍♀️ 🧍🏽‍♀️ 🧍🏾‍♀️ 🧍🏿‍♀️ 🧎 🧎🏻 🧎🏼 🧎🏽 🧎🏾 🧎🏿 🧎‍♂️ 🧎🏻‍♂️ 🧎🏼‍♂️ 🧎🏽‍♂️ 🧎🏾‍♂️ 🧎🏿‍♂️ 🧎‍♀️ 🧎🏻‍♀️ 🧎🏼‍♀️ 🧎🏽‍♀️ 🧎🏾‍♀️ 🧎🏿‍♀️ 🧑‍🦯 🧑🏻‍🦯 🧑🏼‍🦯 🧑🏽‍🦯 🧑🏾‍🦯 🧑🏿‍🦯 👨‍🦯 👨🏻‍🦯 👨🏼‍🦯 👨🏽‍🦯 👨🏾‍🦯 👨🏿‍🦯 👩‍🦯 👩🏻‍🦯 👩🏼‍🦯 👩🏽‍🦯 👩🏾‍🦯 👩🏿‍🦯 🧑‍🦼 🧑🏻‍🦼 🧑🏼‍🦼 🧑🏽‍🦼 🧑🏾‍🦼 🧑🏿‍🦼 👨‍🦼 👨🏻‍🦼 👨🏼‍🦼 👨🏽‍🦼 👨🏾‍🦼 👨🏿‍🦼 👩‍🦼 👩🏻‍🦼 👩🏼‍🦼 👩🏽‍🦼 👩🏾‍🦼 👩🏿‍🦼 🧑‍🦽 🧑🏻‍🦽 🧑🏼‍🦽 🧑🏽‍🦽 🧑🏾‍🦽 🧑🏿‍🦽 👨‍🦽 👨🏻‍🦽 👨🏼‍🦽 👨🏽‍🦽 👨🏾‍🦽 👨🏿‍🦽 👩‍🦽 👩🏻‍🦽 👩🏼‍🦽 👩🏽‍🦽 👩🏾‍🦽 👩🏿‍🦽 🏃 🏃🏻 🏃🏼 🏃🏽 🏃🏾 🏃🏿 🏃‍♂️ 🏃🏻‍♂️ 🏃🏼‍♂️ 🏃🏽‍♂️ 🏃🏾‍♂️ 🏃🏿‍♂️ 🏃‍♀️ 🏃🏻‍♀️ 🏃🏼‍♀️ 🏃🏽‍♀️ 🏃🏾‍♀️ 🏃🏿‍♀️ 💃 💃🏻 💃🏼 💃🏽 💃🏾 💃🏿 🕺 🕺🏻 🕺🏼 🕺🏽 🕺🏾 🕺🏿 🕴️ 🕴🏻 🕴🏼 🕴🏽 🕴🏾 🕴🏿 👯 👯‍♂️ 👯‍♀️ 🧖 🧖🏻 🧖🏼 🧖🏽 🧖🏾 🧖🏿 🧖‍♂️ 🧖🏻‍♂️ 🧖🏼‍♂️ 🧖🏽‍♂️ 🧖🏾‍♂️ 🧖🏿‍♂️ 🧖‍♀️ 🧖🏻‍♀️ 🧖🏼‍♀️ 🧖🏽‍♀️ 🧖🏾‍♀️ 🧖🏿‍♀️ 🧗 🧗🏻 🧗🏼 🧗🏽 🧗🏾 🧗🏿 🧗‍♂️ 🧗🏻‍♂️ 🧗🏼‍♂️ 🧗🏽‍♂️ 🧗🏾‍♂️ 🧗🏿‍♂️ 🧗‍♀️ 🧗🏻‍♀️ 🧗🏼‍♀️ 🧗🏽‍♀️ 🧗🏾‍♀️ 🧗🏿‍♀️ 🤺 🏇 🏇🏻 🏇🏼 🏇🏽 🏇🏾 🏇🏿 ⛷️ 🏂 🏂🏻 🏂🏼 🏂🏽 🏂🏾 🏂🏿 🏌️ 🏌🏻 🏌🏼 🏌🏽 🏌🏾 🏌🏿 🏌️‍♂️ 🏌🏻‍♂️ 🏌🏼‍♂️ 🏌🏽‍♂️ 🏌🏾‍♂️ 🏌🏿‍♂️ 🏌️‍♀️ 🏌🏻‍♀️ 🏌🏼‍♀️ 🏌🏽‍♀️ 🏌🏾‍♀️ 🏌🏿‍♀️ 🏄 🏄🏻 🏄🏼 🏄🏽 🏄🏾 🏄🏿 🏄‍♂️ 🏄🏻‍♂️ 🏄🏼‍♂️ 🏄🏽‍♂️ 🏄🏾‍♂️ 🏄🏿‍♂️ 🏄‍♀️ 🏄🏻‍♀️ 🏄🏼‍♀️ 🏄🏽‍♀️ 🏄🏾‍♀️ 🏄🏿‍♀️ 🚣 🚣🏻 🚣🏼 🚣🏽 🚣🏾 🚣🏿 🚣‍♂️ 🚣🏻‍♂️ 🚣🏼‍♂️ 🚣🏽‍♂️ 🚣🏾‍♂️ 🚣🏿‍♂️ 🚣‍♀️ 🚣🏻‍♀️ 🚣🏼‍♀️ 🚣🏽‍♀️ 🚣🏾‍♀️ 🚣🏿‍♀️ 🏊 🏊🏻 🏊🏼 🏊🏽 🏊🏾 🏊🏿 🏊‍♂️ 🏊🏻‍♂️ 🏊🏼‍♂️ 🏊🏽‍♂️ 🏊🏾‍♂️ 🏊🏿‍♂️ 🏊‍♀️ 🏊🏻‍♀️ 🏊🏼‍♀️ 🏊🏽‍♀️ 🏊🏾‍♀️ 🏊🏿‍♀️ ⛹️ ⛹🏻 ⛹🏼 ⛹🏽 ⛹🏾 ⛹🏿 ⛹️‍♂️ ⛹🏻‍♂️ ⛹🏼‍♂️ ⛹🏽‍♂️ ⛹🏾‍♂️ ⛹🏿‍♂️ ⛹️‍♀️ ⛹🏻‍♀️ ⛹🏼‍♀️ ⛹🏽‍♀️ ⛹🏾‍♀️ ⛹🏿‍♀️ 🏋️ 🏋🏻 🏋🏼 🏋🏽 🏋🏾 🏋🏿 🏋️‍♂️ 🏋🏻‍♂️ 🏋🏼‍♂️ 🏋🏽‍♂️ 🏋🏾‍♂️ 🏋🏿‍♂️ 🏋️‍♀️ 🏋🏻‍♀️ 🏋🏼‍♀️ 🏋🏽‍♀️ 🏋🏾‍♀️ 🏋🏿‍♀️ 🚴 🚴🏻 🚴🏼 🚴🏽 🚴🏾 🚴🏿 🚴‍♂️ 🚴🏻‍♂️ 🚴🏼‍♂️ 🚴🏽‍♂️ 🚴🏾‍♂️ 🚴🏿‍♂️ 🚴‍♀️ 🚴🏻‍♀️ 🚴🏼‍♀️ 🚴🏽‍♀️ 🚴🏾‍♀️ 🚴🏿‍♀️ 🚵 🚵🏻 🚵🏼 🚵🏽 🚵🏾 🚵🏿 🚵‍♂️ 🚵🏻‍♂️ 🚵🏼‍♂️ 🚵🏽‍♂️ 🚵🏾‍♂️ 🚵🏿‍♂️ 🚵‍♀️ 🚵🏻‍♀️ 🚵🏼‍♀️ 🚵🏽‍♀️ 🚵🏾‍♀️ 🚵🏿‍♀️ 🤸 🤸🏻 🤸🏼 🤸🏽 🤸🏾 🤸🏿 🤸‍♂️ 🤸🏻‍♂️ 🤸🏼‍♂️ 🤸🏽‍♂️ 🤸🏾‍♂️ 🤸🏿‍♂️ 🤸‍♀️ 🤸🏻‍♀️ 🤸🏼‍♀️ 🤸🏽‍♀️ 🤸🏾‍♀️ 🤸🏿‍♀️ 🤼 🤼‍♂️ 🤼‍♀️ 🤽 🤽🏻 🤽🏼 🤽🏽 🤽🏾 🤽🏿 🤽‍♂️ 🤽🏻‍♂️ 🤽🏼‍♂️ 🤽🏽‍♂️ 🤽🏾‍♂️ 🤽🏿‍♂️ 🤽‍♀️ 🤽🏻‍♀️ 🤽🏼‍♀️ 🤽🏽‍♀️ 🤽🏾‍♀️ 🤽🏿‍♀️ 🤾 🤾🏻 🤾🏼 🤾🏽 🤾🏾 🤾🏿 🤾‍♂️ 🤾🏻‍♂️ 🤾🏼‍♂️ 🤾🏽‍♂️ 🤾🏾‍♂️ 🤾🏿‍♂️ 🤾‍♀️ 🤾🏻‍♀️ 🤾🏼‍♀️ 🤾🏽‍♀️ 🤾🏾‍♀️ 🤾🏿‍♀️ 🤹 🤹🏻 🤹🏼 🤹🏽 🤹🏾 🤹🏿 🤹‍♂️ 🤹🏻‍♂️ 🤹🏼‍♂️ 🤹🏽‍♂️ 🤹🏾‍♂️ 🤹🏿‍♂️ 🤹‍♀️ 🤹🏻‍♀️ 🤹🏼‍♀️ 🤹🏽‍♀️ 🤹🏾‍♀️ 🤹🏿‍♀️ 🧘 🧘🏻 🧘🏼 🧘🏽 🧘🏾 🧘🏿 🧘‍♂️ 🧘🏻‍♂️ 🧘🏼‍♂️ 🧘🏽‍♂️ 🧘🏾‍♂️ 🧘🏿‍♂️ 🧘‍♀️ 🧘🏻‍♀️ 🧘🏼‍♀️ 🧘🏽‍♀️ 🧘🏾‍♀️ 🧘🏿‍♀️ 🛀 🛀🏻 🛀🏼 🛀🏽 🛀🏾 🛀🏿 🛌 🛌🏻 🛌🏼 🛌🏽 🛌🏾 🛌🏿 🧑‍🤝‍🧑 👭 👫 👬 💏 👩‍❤️‍💋‍👨 👨‍❤️‍💋‍👨 👩‍❤️‍💋‍👩 💑 👩‍❤️‍👨 👨‍❤️‍👨 👩‍❤️‍👩 👨‍👩‍👦 👨‍👩‍👧 👨‍👩‍👧‍👦 👨‍👩‍👦‍👦 👨‍👩‍👧‍👧 👨‍👨‍👦 👨‍👨‍👧 👨‍👨‍👧‍👦 👨‍👨‍👦‍👦 👨‍👨‍👧‍👧 👩‍👩‍👦 👩‍👩‍👧 👩‍👩‍👧‍👦 👩‍👩‍👦‍👦 👩‍👩‍👧‍👧 👨‍👦 👨‍👦‍👦 👨‍👧 👨‍👧‍👦 👨‍👧‍👧 👩‍👦 👩‍👦‍👦 👩‍👧 👩‍👧‍👦 👩‍👧‍👧 🗣️ 👤 👥 🫂 👪 👣',
@@ -742,8 +811,22 @@
         const fake = {id: 0, data: {}, media: [], people: {}};
         return `<div class="card span-12 h-be-preview"><header class="card-head"><div class="card-title"><h3>${esc(d.icon || '🧩')} ${esc(d.name || 'Mon bloc')}</h3></div></header><div class="card-body">${d.description ? `<p class="muted">${esc(d.description)}</p>` : ''}<div class="form-grid">${d.fields.map(f => fieldInputHtml(f, '', fake, d.fields)).join('')}${d.fields.filter(f => f.type === 'media').map(f => `<label>${esc(f.label)}<input type="file" disabled></label>`).join('')}</div>${Number(d.labels) ? '<p><small>🏷️ Étiquettes</small></p>' : ''}</div></div>`;
     }
+    /** ⭐ un morceau dans l'éditeur (Enquêtes, Fiches) : titre, sorte, ↑ ↓ 🗑 ; ⚠️ s'il ne va plus dans une des cibles cochées */
+    function partRowHtml(p, i, all, tg) {
+        const L = LIBK(), ok = partKinds(tg).some(x => x[0] === p.kind), kk = L?.kindOf?.(p.kind, beHosts(tg)[0] || 'fiche') || ['🧩', ''];
+        return `<div class="h-be-field h-be-part${ok ? '' : ' is-bad'}" data-bp-i="${i}"><div class="h-be-field-head"><span class="h-be-type" title="${esc(i18n(kk[1]))}">${esc(p.icon || kk[0])}</span><input data-bp="title" value="${esc(p.title || '')}" maxlength="80" placeholder="${esc(i18n('Titre du morceau'))}" aria-label="${esc(i18n('Titre du morceau'))}"><small class="muted">${esc(i18n(kk[1]))}</small>
+            <span class="h-row-actions"><button type="button" class="icon-button" data-bp-up title="${esc(i18n('Monter'))}" aria-label="${esc(i18n('Monter'))}" ${i ? '' : 'disabled'}>↑</button><button type="button" class="icon-button" data-bp-down title="${esc(i18n('Descendre'))}" aria-label="${esc(i18n('Descendre'))}" ${i < all.length - 1 ? '' : 'disabled'}>↓</button><button type="button" class="icon-button danger" data-bp-del title="${esc(i18n('Retirer ce morceau'))}" aria-label="${esc(i18n('Retirer ce morceau'))}">🗑</button></span></div>
+            ${ok ? '' : `<p class="h-be-warn">⚠️ ${esc(i18n('Ce morceau ne va pas dans toutes les cibles cochées : il ne sera pas gardé.'))}</p>`}</div>`;
+    }
+    /** l'aperçu des morceaux, réglable sur place (colonnes d'un tableau, champs, objectif…) : seule la forme est gardée */
+    function partsPreviewHtml(d, H) {
+        const L = LIBK(); if (!L) return '';
+        return `<div class="card span-12 h-be-mbprev"><header class="card-head"><div class="card-title"><h3>${esc(d.icon || '⭐')} ${esc(d.name || i18n('Mon bloc'))}</h3></div></header><div class="card-body">${(d.parts || []).length ? `<div class="enq-k-parts">${d.parts.map(p => { const kk = L.kindOf(p.kind, H.host); return `<section class="enq-k-part" data-enq-cbody="${esc(p.id)}"><div class="enq-k-part-h"><h4>${esc(p.icon || kk[0])} ${esc(p.title || i18n(kk[1]))}</h4></div><div class="enq-k-part-b">${L.KINDS[p.kind] ? L.body(p, {ro: false}, H, p.id) : H.oldBody(p, {ro: true})}</div></section>`; }).join('')}</div>` : `<p class="muted">${esc(i18n('Aucun morceau : clique sur une sorte à gauche.'))}</p>`}</div></div>`;
+    }
     function renderBlockEditor(token) {
         const d = editorDef;
+        d.targets = beTargets(d); d.parts = Array.isArray(d.parts) ? d.parts : [];
+        const tg = d.targets, person = tg.includes('person'), hosts = beHosts(tg);
         A().$('#workspace').innerHTML = `<section class="page collection-page h-be">${header('ÉDITEUR DE BLOCS', d.id ? i18n('Modifier « {name} »', {name: d.name}) : 'Nouveau bloc', 'Trois étapes : nomme le bloc, ajoute ses champs en cliquant sur les boutons, puis enregistre. L’aperçu à droite montre ce que tu verras sur une fiche.', '<button type="button" class="button secondary" data-be-cancel>← Retour</button>')}
             <div class="h-be-layout"><div>
             <section class="maintenance-panel"><h3>1. Le bloc</h3><div class="form-grid">
@@ -751,19 +834,44 @@
                 <div class="h-be-icon-field span-2"><span class="h-be-icon-title">Icône</span><span class="h-be-icons"><input data-bd="icon" value="${esc(d.icon)}" maxlength="16" class="h-be-icon" aria-label="Icône (n’importe quel émoji)"><button type="button" class="button small secondary" data-be-emoji-open>Choisir un émoji…</button></span>
                     <small class="muted">${i18n('Ou colle n’importe quel émoji dans la case ({keys}).', {keys: /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '') ? '⌃⌘Espace' : '⊞ + .'})}</small>${emojiPanelHtml()}</div>
                 <label class="span-2">Description <small>(facultatif)</small><input data-bd="description" value="${esc(d.description)}" placeholder="À quoi sert ce bloc ?"></label>
-                <fieldset class="span-2 h-be-display"><legend>Où apparaît ce bloc ?</legend>${Object.entries(DISPLAY).map(([k, l]) => `<label class="checkbox-line"><input type="radio" name="be-display" value="${k}" ${d.display === k ? 'checked' : ''}> ${esc(l)}</label>`).join('')}<p class="muted">${i18n('Avec le premier choix, une case « {name} » apparaît dans la fenêtre Identité, rubrique « Blocs à afficher sur la fiche », à côté de Départs, Poilu, Résistant…', {name: esc(d.icon || '🧩') + ' ' + esc(d.name || i18n('Mon bloc'))})}</p></fieldset>
+                <div class="span-2">${tgChecks(tg, 'be-tg')}</div>
+                ${person ? `<fieldset class="span-2 h-be-display"><legend>Où apparaît ce bloc ?</legend>${Object.entries(DISPLAY).map(([k, l]) => `<label class="checkbox-line"><input type="radio" name="be-display" value="${k}" ${d.display === k ? 'checked' : ''}> ${esc(l)}</label>`).join('')}<p class="muted">${i18n('Avec le premier choix, une case « {name} » apparaît dans la fenêtre Identité, rubrique « Blocs à afficher sur la fiche », à côté de Départs, Poilu, Résistant…', {name: esc(d.icon || '🧩') + ' ' + esc(d.name || i18n('Mon bloc'))})}</p></fieldset>
                 <label class="checkbox-line"><input type="checkbox" data-bd="repeatable" ${Number(d.repeatable) ? 'checked' : ''}> Plusieurs fois sur une même fiche (ex. plusieurs médailles)</label>
-                <label class="checkbox-line"><input type="checkbox" data-bd="labels" ${Number(d.labels) ? 'checked' : ''}> Pouvoir y mettre des étiquettes</label>
+                <label class="checkbox-line"><input type="checkbox" data-bd="labels" ${Number(d.labels) ? 'checked' : ''}> Pouvoir y mettre des étiquettes</label>` : ''}
                 <label>Créé par <small>(apparaît quand tu le partages)</small><input data-bd="author" value="${esc(d.author || '')}"></label></div></section>
-            <section class="maintenance-panel"><h3>2. Les champs</h3><p class="muted">Clique sur un bouton pour ajouter un champ :</p>
+            ${person ? `<section class="maintenance-panel"><h3>${hosts.length ? esc(i18n('2. Les champs (👤 Personnes)')) : '2. Les champs'}</h3><p class="muted">Clique sur un bouton pour ajouter un champ :</p>
                 <div class="h-be-palette">${FIELD_TYPES.map(([t, icon, label, help]) => `<button type="button" class="button small secondary" data-be-add="${t}" title="${esc(help)}">${icon} ${esc(label)}</button>`).join('')}</div>
-                <div data-be-fields>${d.fields.map((f, i) => fieldRowHtml(f, i, d.fields)).join('') || '<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">🧩</span><span class="empty-line-text">Aucun champ.</span></p>'}</div></section>
+                <div data-be-fields>${d.fields.map((f, i) => fieldRowHtml(f, i, d.fields)).join('') || '<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">🧩</span><span class="empty-line-text">Aucun champ.</span></p>'}</div></section>` : ''}
+            ${hosts.length ? `<section class="maintenance-panel h-be-parts-panel"><h3>${esc(i18n(person ? '2 bis. Les morceaux (🔍 Enquêtes, 🗂 Fiches)' : '2. Les morceaux'))}</h3><p class="muted">${esc(i18n('Clique sur une sorte pour l’ajouter à ton bloc. Règle sa forme dans l’aperçu (colonnes, champs…) : le contenu se remplit ensuite dans chaque enquête ou fiche.'))}</p>
+                ${partKindsHtml(tg, 'data-bp-add')}
+                <div data-bp-list>${d.parts.map((p, i) => partRowHtml(p, i, d.parts, tg)).join('') || `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">⭐</span><span class="empty-line-text">${esc(i18n('Aucun morceau.'))}</span></p>`}</div></section>` : ''}
             <div class="page-actions"><button type="button" class="button" data-be-save>3. Enregistrer le bloc</button><button type="button" class="button secondary" data-be-cancel>Annuler</button></div></div>
-            <aside><h3>Aperçu</h3><div data-be-preview>${previewHtml(d)}</div></aside></div></section>`;
+            <aside><h3>Aperçu</h3>${person ? `<div data-be-preview>${previewHtml(d)}</div>` : ''}${hosts.length ? `${person ? `<h4>${esc(i18n('Dans une enquête ou une fiche'))}</h4>` : ''}<div data-bp-preview></div>` : ''}</aside></div></section>`;
         const ws = A().$('#workspace');
-        const preview = () => { ws.querySelector('[data-be-preview]').innerHTML = previewHtml(d); };
+        // ⭐ l'aperçu des morceaux : le même dessin que dans une enquête / une fiche, réglable sur place (seule la forme est gardée)
+        const K = ext.enqPerso?.hostKit?.() || {}, findPart = ref => d.parts.find(p => p.id === String(ref).split('/')[0]) || null;
+        const Hp = {...K, host: hosts.includes('fiche') ? 'fiche' : 'enquete', kiosk: () => false, invId: () => 0, sheetId: () => 0, undoToast: () => {}, ctx: () => ({}), toc: () => [], shareText: () => '', peopleIds: () => [],
+            getC: ref => { const [cid, pid] = String(ref).split('/'); const p = findPart(cid); return pid ? (Array.isArray(p?.parts) ? p.parts : []).find(x => x.id === pid) || null : p; },
+            saveC: async (ref, mut) => { const x = Hp.getC(ref); if (!x) return false; mut(x); paintParts(); return true; },
+            oldBody: K.oldBody || (c => `<p>${esc(c.text || '')}</p>`), oldReport: K.oldReport || (c => `<p>${esc(c.text || '')}</p>`)};
+        const pbox = ws.querySelector('[data-bp-preview]');
+        const paintParts = () => { if (pbox) pbox.innerHTML = partsPreviewHtml(d, Hp); };
+        paintParts();
+        if (pbox && LIBK()?.bind) LIBK().bind(pbox, Hp);
+        const preview = () => { const el = ws.querySelector('[data-be-preview]'); if (el) el.innerHTML = previewHtml(d); paintParts(); };
         const again = () => renderBlockEditor(token);
-        ws.querySelectorAll('[data-be-cancel]').forEach(b => b.addEventListener('click', () => { editorDef = null; ext.maintenance.block_editor(++S().workspaceToken); }));
+        LIBK()?.libSearch?.(ws.querySelector('.h-be-parts-panel') || ws);
+        ws.querySelectorAll('[name="be-tg"]').forEach(el => el.addEventListener('change', () => { d.targets = [...ws.querySelectorAll('[name="be-tg"]:checked')].map(x => x.value); if (d.targets.includes('person') && !d.fields.length) d.fields.push(newField('text', 'Titre')); again(); }));
+        ws.querySelectorAll('[data-bp-add]').forEach(b => b.addEventListener('click', () => { if (d.parts.length >= 12) return toast(i18n('12 morceaux au plus.'), 'error'); d.parts.push(newPart(b.dataset.bpAdd)); again(); setTimeout(() => { const rows = A().$$('[data-bp-i]'); rows[rows.length - 1]?.querySelector('[data-bp=title]')?.select(); }, 0); }));
+        const plist = ws.querySelector('[data-bp-list]');
+        plist?.addEventListener('input', e => { const row = e.target.closest('[data-bp-i]'); if (!row || e.target.dataset.bp !== 'title') return; d.parts[Number(row.dataset.bpI)].title = e.target.value.slice(0, 80); paintParts(); });
+        plist?.addEventListener('click', e => {
+            const row = e.target.closest('[data-bp-i]'); if (!row) return; const i = Number(row.dataset.bpI);
+            if (e.target.closest('[data-bp-del]')) { d.parts.splice(i, 1); again(); }
+            if (e.target.closest('[data-bp-up]') && i > 0) { [d.parts[i - 1], d.parts[i]] = [d.parts[i], d.parts[i - 1]]; again(); }
+            if (e.target.closest('[data-bp-down]') && i < d.parts.length - 1) { [d.parts[i + 1], d.parts[i]] = [d.parts[i], d.parts[i + 1]]; again(); }
+        });
+        ws.querySelectorAll('[data-be-cancel]').forEach(b => b.addEventListener('click', () => beLeave(d)));
         ws.querySelectorAll('[data-bd]').forEach(el => el.addEventListener('input', () => { d[el.dataset.bd] = el.type === 'checkbox' ? (el.checked ? 1 : 0) : el.value; preview(); }));
         ws.querySelectorAll('[data-bd][type=checkbox]').forEach(el => el.addEventListener('change', () => { d[el.dataset.bd] = el.checked ? 1 : 0; preview(); }));
         ws.querySelectorAll('[name=be-display]').forEach(el => el.addEventListener('change', () => { d.display = el.value; }));
@@ -776,7 +884,7 @@
             if (pick) { d.icon = pick.dataset.beIcon; ws.querySelector('[data-bd=icon]').value = d.icon; panel.hidden = true; preview(); }
         });
         ws.querySelectorAll('[data-be-add]').forEach(b => b.addEventListener('click', () => { d.fields.push(newField(b.dataset.beAdd)); again(); setTimeout(() => { const rows = A().$$('.h-be-field'); rows[rows.length - 1]?.querySelector('[data-be=label]')?.select(); }, 0); }));
-        const box = ws.querySelector('[data-be-fields]');
+        const box = ws.querySelector('[data-be-fields]') || document.createElement('div');
         box.addEventListener('click', e => {
             const sn = e.target.closest('[data-be-stat-new]'), se = e.target.closest('[data-be-stat-edit]');
             if (sn || se) { const key = (sn || se).dataset[sn ? 'beStatNew' : 'beStatEdit']; const f = d.fields.find(x => x.key === key); ext.blockStatReturn = {key}; if (se && f?.widget) ext.editStatFor?.(f.widget); else ext.newStatFor?.(); }
@@ -818,8 +926,16 @@
         });
         ws.querySelector('[data-be-save]').addEventListener('click', async () => {
             if (!String(d.name).trim()) return window.LCNDA_UI.fail(ws.querySelector('[data-bd=name]'), 'Donne un nom au bloc.');
-            try { await api('save_custom_block_def', {}, {method: 'POST', body: d}); toast(d.display === 'flag' ? 'Bloc enregistré : coche-le dans Identité → « Blocs à afficher sur la fiche ».' : 'Bloc enregistré.'); editorDef = null; ext.maintenance.block_editor(++S().workspaceToken); }
-            catch (error) { toast(error.message, 'error'); }
+            if (!d.targets.length) return toast(i18n('Coche au moins une case : Personnes, Enquêtes ou Fiches.'), 'error');
+            // ⭐ les morceaux : seulement ceux qui vont dans toutes les cibles, et seulement leur forme (sans contenu)
+            const okKinds = new Set(partKinds(d.targets).map(x => x[0])), L = LIBK();
+            const parts = hosts.length ? d.parts.filter(p => okKinds.has(p.kind)).map(p => ({...(L?.skeleton ? L.skeleton(p) : p), id: p.id})) : [];
+            const {_from, ...body} = d;
+            try {
+                await api('save_custom_block_def', {}, {method: 'POST', body: {...body, fields: person ? d.fields : [], parts}});
+                toast(person && d.display === 'flag' && !hosts.length ? 'Bloc enregistré : coche-le dans Identité → « Blocs à afficher sur la fiche ».' : hosts.length ? i18n('Bloc enregistré : il est dans « ＋ Ajouter un bloc » → ⭐ Mes blocs.') : 'Bloc enregistré.');
+                beChanged(); beLeave(d);
+            } catch (error) { toast(error.message, 'error'); }
         });
     }
 

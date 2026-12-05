@@ -9,6 +9,13 @@
  * tout de suite avec « ↶ Annuler » ; mode consultation : rien à modifier ; « Chercher dans cette page » (R13).
  * 🧱 Blocs riches (heritage-blocs-communs*.js, lots 1 à 4) : l'hôte leur prête toc() (🗂 sommaire), shareText() (📤 version à partager),
  * peopleIds() (🔁 ce qui a changé) ; 🔐 un bloc privé n'est jamais imprimé, exporté ni partagé (pub()) ; 🏷 les mots-clés filtrent la liste.
+ * 📁 « Mes fiches » a un 3e affichage (facultatif) : ☰ Liste | ▦ Fiches | 📁 Dossiers (retenu comme les deux autres, « lcnda-view:fiches »).
+ * À gauche l'arbre des dossiers et sous-dossiers (profondeur libre, comptes, repliables), à droite les fiches du dossier choisi ; glisser une
+ * fiche sur un dossier la range, « 📁 Ranger dans… » aussi (au clavier) ; ⋯ d'un dossier : renommer, nouveau sous-dossier, déplacer, supprimer
+ * (ses fiches remontent d'un niveau, rien n'est supprimé). Chaque geste a « ↶ Annuler ». La logique de l'arbre est celle de Graphiques
+ * (LCNDA_SIDE_FOLDERS.tree, app-side-folders.js) ; rangé dans la base (lib/topic_sheets.php : topic_sheet_folders, topic_sheets.folder).
+ * Consultation (et invités du réseau) : on voit et on parcourt les dossiers, rien ne se range.
+ * ⭐ « Mes blocs » (heritage-mes-blocs.js) : dans « ＋ Ajouter un bloc », les blocs à soi faits pour les Fiches, et « ＋ Créer mon bloc… ».
  */
 (() => {
     'use strict';
@@ -133,8 +140,9 @@
     }
 
     let sheets = [], cur = null, editing = false, filter = '', fsort = 'az', lastTpls = [], bar = null;
-    /** ☰ Liste | ▦ Fiches de l'accueil « Mes fiches » (retenu : « lcnda-view:fiches », comme les autres listes) */
-    const indexView = () => (UIx().viewOf ? UIx().viewOf('fiches', 'cards') : 'cards');
+    /** ☰ Liste | ▦ Fiches | 📁 Dossiers de l'accueil « Mes fiches » (retenu : « lcnda-view:fiches », comme les autres listes) */
+    const VIEW_MORE = [['folders', '📁 Dossiers', 'Les fiches rangées dans des dossiers et sous-dossiers (facultatif)']];
+    const indexView = () => (UIx().viewOf ? UIx().viewOf('fiches', 'cards', ['folders']) : 'cards');
     async function loadList() { try { sheets = (await api('topic_sheets')).sheets || []; } catch (e) { toast(e.message, 'error'); sheets = []; } }
 
     /* ─── Colonne de gauche ─── */
@@ -158,7 +166,7 @@
         // ☰ Liste | ▦ Fiches : l'accueil « Mes fiches » (la recherche et le tri d'ici le rangent aussi)
         const again = () => { if (S().module === 'fiches' && !Number(S().ficheId) && A().$('#workspace .h-fi-index')) renderIndex(S().workspaceToken, lastTpls); };
         bar = UI.listBar ? UI.listBar({key: 'fiches:colonne', search: {placeholder: i18n('Chercher dans les fiches… (titre, texte, citations)')}, sort: {options: [['az', 'A → Z'], ['za', 'Z → A'], ['recent', 'Les plus récentes'], ['old', 'Les plus anciennes']], value: 'az'},
-            view: UI.viewToggle ? {key: 'fiches', value: indexView(), what: 'fiches'} : null,
+            view: UI.viewToggle ? {key: 'fiches', value: indexView(), what: 'fiches', extra: VIEW_MORE} : null,
             onChange: (b, {what} = {}) => { q = b.q || ''; filter = q; sort = fsort = b.sort || 'az'; draw(); again(); }}) : null;
         if (bar) { content.querySelector('[data-fi-bar]').appendChild(bar); q = filter = bar.state?.q || q; sort = fsort = bar.state?.sort || sort; }
         else { content.querySelector('[data-fi-bar]').innerHTML = `<input type="search" data-fi-q placeholder="${esc(i18n('Chercher dans les fiches…'))}" value="${esc(filter)}">`; content.querySelector('[data-fi-q]').addEventListener('input', e => { q = filter = e.target.value; draw(); }); }
@@ -174,7 +182,7 @@
         await loadList();
         if (!isCurrent(token)) return;
         const id = Number(S().ficheId) || 0;
-        if (!id) { cur = null; let tpls = []; try { tpls = (await api('topic_sheet_templates')).templates || []; } catch (_) {} if (!isCurrent(token)) return; lastTpls = tpls; return renderIndex(token, tpls); }
+        if (!id) { cur = null; let tpls = []; try { tpls = (await api('topic_sheet_templates')).templates || []; } catch (_) {} if (indexView() === 'folders') await loadFolders(); if (!isCurrent(token)) return; lastTpls = tpls; return renderIndex(token, tpls); }
         try { cur = await api('topic_sheet', {id}); } catch (e) { toast(e.message, 'error'); S().ficheId = 0; return renderIndex(token); }
         if (!isCurrent(token)) return;
         renderSheet(token);
@@ -200,10 +208,11 @@
         if (tagSel && !allTags.some(t => t.toLowerCase() === tagSel.toLowerCase())) tagSel = '';
         const tagOk = x => !tagSel || (x.tags || []).some(t => String(t).toLowerCase() === tagSel.toLowerCase());
         const tagBar = allTags.length ? `<div class="h-fi-tagbar enq-k-tagbar" role="group" aria-label="${esc(i18n('Mots-clés'))}"><span class="muted">🏷</span>${allTags.map(t => `<button type="button" class="enq-k-tagf${tagSel.toLowerCase() === t.toLowerCase() ? ' is-on' : ''}" data-fi-tag="${esc(t)}" aria-pressed="${tagSel.toLowerCase() === t.toLowerCase()}">${esc(t)}</button>`).join('')}</div>` : '';
-        const shown = order(sheets.filter(keep).filter(tagOk)), tplShown = order(tpls.filter(keep)), asList = indexView() === 'list' && !!UIx().listTableHtml;
-        A().$('#workspace').innerHTML = `<section class="page h-fi h-fi-index">
+        const shown = order(sheets.filter(keep).filter(tagOk)), tplShown = order(tpls.filter(keep)), asFolders = indexView() === 'folders' && !!FT(), asList = !asFolders && indexView() === 'list' && !!UIx().listTableHtml;
+        if (asFolders && !ftree) { loadFolders().then(() => { if (isCurrent(token) && !Number(S().ficheId)) renderIndex(token, tpls); }); }
+        A().$('#workspace').innerHTML = `<section class="page h-fi h-fi-index${asFolders ? ' is-folders' : ''}">
             ${ph}${tagBar}
-            ${shown.length ? (asList ? indexTable(shown, false) : `<div class="h-fi-cards">${shown.map(s => `<button type="button" class="h-fi-card" data-fi-open="${s.id}" style="${s.color ? `--fi-c:${esc(s.color)}` : ''}">${s.cover ? `<span class="h-fi-cover">${A().mediaThumbHtml(s.cover)}</span>` : `<span class="h-fi-cover is-icon">${esc(s.icon || '📒')}</span>`}<strong>${esc(s.icon || '')} ${esc(s.title)}</strong><small>${esc(s.subtitle || '')}</small><small class="muted">${s.blocks} bloc${s.blocks > 1 ? 's' : ''}</small></button>`).join('')}</div>`) : sheets.length ? `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">🔍</span><span class="empty-line-text">${esc(i18n('Aucune fiche pour « {nm} »', {nm: filter.trim()}))}</span></p>` : A().emptyState({icon: '📒', text: 'Aucune fiche pour l’instant', hint: 'Une fiche rassemble texte, images, personnes, cartes et listes sur un sujet.', action: kiosk() ? null : {label: '＋ Nouvelle fiche', attrs: 'data-fi-new'}})}
+            ${asFolders && sheets.length ? foldersHtml(shown) : shown.length ? (asList ? indexTable(shown, false) : `<div class="h-fi-cards">${shown.map(s => `<button type="button" class="h-fi-card" data-fi-open="${s.id}" style="${s.color ? `--fi-c:${esc(s.color)}` : ''}">${s.cover ? `<span class="h-fi-cover">${A().mediaThumbHtml(s.cover)}</span>` : `<span class="h-fi-cover is-icon">${esc(s.icon || '📒')}</span>`}<strong>${esc(s.icon || '')} ${esc(s.title)}</strong><small>${esc(s.subtitle || '')}</small><small class="muted">${s.blocks} bloc${s.blocks > 1 ? 's' : ''}</small></button>`).join('')}</div>`) : sheets.length ? `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">🔍</span><span class="empty-line-text">${esc(i18n('Aucune fiche pour « {nm} »', {nm: filter.trim()}))}</span></p>` : A().emptyState({icon: '📒', text: 'Aucune fiche pour l’instant', hint: 'Une fiche rassemble texte, images, personnes, cartes et listes sur un sujet.', action: kiosk() ? null : {label: '＋ Nouvelle fiche', attrs: 'data-fi-new'}})}
             ${tplShown.length && !kiosk() ? `<h3 class="h-fi-modhead">⭐ Mes modèles <small class="muted">— des fiches toutes prêtes à remplir, proposées dans « Nouvelle fiche »</small></h3>${asList ? indexTable(tplShown, true) : `<div class="h-fi-cards is-models">${tplShown.map(s => `<button type="button" class="h-fi-card" data-fi-open="${s.id}" style="${s.color ? `--fi-c:${esc(s.color)}` : ''}"><span class="h-fi-cover is-icon">${esc(s.icon || '📒')}</span><strong>⭐ ${esc(s.title)}</strong><small>${esc(s.subtitle || '')}</small><small class="muted">${s.blocks.length} bloc${s.blocks.length > 1 ? 's' : ''}</small></button>`).join('')}</div>`}` : ''}
         </section>`;
         const ws = A().$('#workspace');
@@ -211,6 +220,141 @@
         ws.querySelectorAll('[data-fi-new]').forEach(b => b.addEventListener('click', newSheet));
         ws.querySelectorAll('[data-fi-tag]').forEach(b => b.addEventListener('click', () => { const t = b.dataset.fiTag; tagSel = tagSel.toLowerCase() === t.toLowerCase() ? '' : t; renderIndex(token, tpls); }));
         ws.querySelectorAll('[data-fi-open]').forEach(b => b.addEventListener('click', () => { S().ficheId = Number(b.dataset.fiOpen); A().setModule('fiches'); }));
+        if (asFolders) bindFolders(ws.querySelector('[data-fi-folders]'), token, tpls);
+    }
+
+    /* ─── 📁 Dossiers (et sous-dossiers) de « Mes fiches » ─── */
+    const FT = () => window.LCNDA_SIDE_FOLDERS?.tree || null; // 🌳 la logique de l'arbre de Graphiques (app-side-folders.js)
+    const FDEPTH = 32, FMAX = 500, FUI = 'lcnda-fiches-dossiers';
+    let ftree = null; // [{id, name, parent}] tels que rangés dans la base
+    async function loadFolders() { try { ftree = (await api('topic_folders')).folders || []; } catch (_) { ftree = ftree || []; } }
+    const fui = () => { try { const v = JSON.parse(localStorage.getItem(FUI) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (_) { return {}; } };
+    const fuiSet = mut => { const v = fui(); mut(v); try { localStorage.setItem(FUI, JSON.stringify(v)); } catch (_) {} };
+    /** l'arbre du moment {folders, of, closed} : les dossiers de la base, le dossier de chaque fiche (liste), ce qui est replié (ce navigateur) */
+    function fdata() {
+        const of = {}; sheets.forEach(x => { if (x.folder) of[String(x.id)] = x.folder; });
+        return FT().clean({folders: ftree || [], of, closed: fui().closed || []}, {itemId: /^\d{1,12}$/, maxDepth: FDEPTH, maxFolders: FMAX});
+    }
+    const fsel = d => { const v = fui().sel || ''; return v && FT().folderById(d, v) ? v : ''; };
+    const fwalk = (d, fn, parent = null, depth = 0) => FT().childrenOf(d, parent).forEach(f => { fn(f, depth); fwalk(d, fn, f.id, depth + 1); });
+    function foldersHtml(shown) {
+        const T = FT(), d = fdata(), sel = fsel(d), ro = kiosk(), closed = new Set(d.closed);
+        const looseN = sheets.filter(x => !d.of[String(x.id)]).length;
+        const row = (f, depth) => {
+            const kids = T.childrenOf(d, f.id), open = !closed.has(f.id), n = T.countIn(d, f.id);
+            return `<li role="treeitem" aria-expanded="${kids.length ? open : 'false'}" aria-selected="${sel === f.id}"><div class="h-fi-frow${sel === f.id ? ' is-sel' : ''}" data-fi-fdrop="${esc(f.id)}" style="--fi-fd:${depth}">
+                ${kids.length ? `<button type="button" class="h-fi-fcar" data-fi-ftog="${esc(f.id)}" aria-label="${esc(i18n(open ? 'Replier le dossier' : 'Déplier le dossier'))}" title="${esc(i18n(open ? 'Replier le dossier' : 'Déplier le dossier'))}">${open ? '▾' : '▸'}</button>` : '<span class="h-fi-fcar is-none" aria-hidden="true"></span>'}
+                <button type="button" class="h-fi-fname" data-fi-fsel="${esc(f.id)}" aria-current="${sel === f.id}"><span aria-hidden="true">📁</span> <span class="h-fi-fnm">${esc(f.name)}</span> <small class="h-fi-fn" title="${esc(A().plural(n, i18n('fiche')))}">${n}</small></button>
+                ${ro ? '' : `<button type="button" class="h-bt h-fi-fmenu" data-fi-fmenu="${esc(f.id)}" aria-label="${esc(i18n('Actions du dossier « {nm} »', {nm: f.name}))}" title="${esc(i18n('Renommer, nouveau sous-dossier, supprimer…'))}">⋯</button>`}</div>
+                ${kids.length && open ? `<ul role="group">${kids.map(k => row(k, depth + 1)).join('')}</ul>` : ''}</li>`;
+        };
+        const tree = `<nav class="h-fi-ftree" aria-label="${esc(i18n('Dossiers des fiches'))}"><div class="h-fi-fhead"><b>📁 ${esc(i18n('Dossiers'))}</b>${ro ? '' : `<button type="button" class="button small secondary" data-fi-fnew>${esc(i18n('＋ Dossier'))}</button>`}</div>
+            <ul role="tree" class="h-fi-froot"><li role="treeitem" aria-selected="${!sel}"><div class="h-fi-frow is-root${!sel ? ' is-sel' : ''}" data-fi-fdrop="" style="--fi-fd:0"><span class="h-fi-fcar is-none" aria-hidden="true"></span><button type="button" class="h-fi-fname" data-fi-fsel="" aria-current="${!sel}"><span aria-hidden="true">🗂</span> <span class="h-fi-fnm">${esc(i18n('Sans dossier'))}</span> <small class="h-fi-fn">${looseN}</small></button></div></li>
+            ${T.childrenOf(d, null).map(f => row(f, 0)).join('')}</ul>
+            ${d.folders.length ? '' : `<p class="muted h-fi-fhint">${esc(i18n(ro ? 'Aucun dossier.' : 'Aucun dossier pour l’instant : « ＋ Dossier » pour en créer un. Les dossiers sont facultatifs.'))}</p>`}</nav>`;
+        const path = sel ? T.pathOf(d, sel).map(id => T.folderById(d, id)) : [];
+        const crumb = `<p class="h-fi-fpath"><button type="button" class="link-button" data-fi-fsel="">🗂 ${esc(i18n('Sans dossier'))}</button>${path.map((f, i) => ` › ${i === path.length - 1 ? `<b>📁 ${esc(f.name)}</b>` : `<button type="button" class="link-button" data-fi-fsel="${esc(f.id)}">📁 ${esc(f.name)}</button>`}`).join('')}</p>`;
+        const subs = T.childrenOf(d, sel || null);
+        const mine = shown.filter(x => (d.of[String(x.id)] || '') === sel);
+        const card = x => `<div class="h-fi-fcard"${ro ? '' : ` draggable="true" data-fi-fdrag="${x.id}"`}><button type="button" class="h-fi-card" data-fi-open="${x.id}" style="${x.color ? `--fi-c:${esc(x.color)}` : ''}">${x.cover ? `<span class="h-fi-cover">${A().mediaThumbHtml(x.cover)}</span>` : `<span class="h-fi-cover is-icon">${esc(x.icon || '📒')}</span>`}<strong>${esc(x.icon || '')} ${esc(x.title)}</strong><small>${esc(x.subtitle || '')}</small></button>${ro ? '' : `<button type="button" class="button small secondary h-fi-frange" data-fi-frange="${x.id}" aria-label="${esc(i18n('Ranger « {nm} » dans un dossier', {nm: x.title}))}">${esc(i18n('📁 Ranger dans…'))}</button>`}</div>`;
+        const main = `<div class="h-fi-fmain" data-fi-fdrop="${esc(sel)}" data-fi-fmainsel="${esc(sel)}">${crumb}
+            ${subs.length ? `<div class="h-fi-fsubs">${subs.map(f => `<button type="button" class="h-fi-fsub" data-fi-fsel="${esc(f.id)}" data-fi-fdrop="${esc(f.id)}">📁 ${esc(f.name)} <small>${T.countIn(d, f.id)}</small></button>`).join('')}</div>` : ''}
+            ${mine.length ? `<div class="h-fi-cards h-fi-fcards">${mine.map(card).join('')}</div>` : `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">📂</span><span class="empty-line-text">${esc(i18n(ro ? 'Aucune fiche ici.' : sel ? 'Ce dossier est vide : glisse une fiche sur un dossier, ou « 📁 Ranger dans… ».' : 'Aucune fiche sans dossier.'))}</span></p>`}</div>`;
+        return `<div class="h-fi-folders" data-fi-folders>${tree}${main}</div>`;
+    }
+    /** l'état complet (pour ↶ / ↷) : l'arbre, et le dossier de CHAQUE fiche */
+    const fsnap = d => ({folders: JSON.parse(JSON.stringify(d.folders)), of: Object.fromEntries(sheets.map(x => [String(x.id), d.of[String(x.id)] || '']))});
+    async function fput(state) {
+        await post('save_topic_folders', {folders: state.folders.map(f => ({id: f.id, name: f.name, parent: f.parent || ''})), of: state.of});
+        await loadList(); await loadFolders();
+        if (S().module === 'fiches' && !Number(S().ficheId) && A().$('#workspace .h-fi-index')) renderIndex(S().workspaceToken, lastTpls);
+        A().renderSidebar?.();
+    }
+    /** un geste sur les dossiers : enregistré tout de suite, « ↶ Annuler » remet l'état d'avant (jamais de question) */
+    async function fcommit(msg, mut) {
+        if (kiosk()) { toast(i18n('Mode consultation : rien ne peut être modifié.'), 'error'); return false; }
+        const d0 = fdata(), before = fsnap(d0), work = JSON.parse(JSON.stringify(d0));
+        if (mut(work) === false) return false;
+        const after = fsnap(work);
+        try { await fput(after); } catch (e) { toast(e.message, 'error'); return false; }
+        A().undoToast?.(msg, {undo: () => fput(before), redo: () => fput(after)});
+        return true;
+    }
+    async function fnew(parent = '') {
+        const T = FT(), d = fdata();
+        if (d.folders.length >= FMAX) return toast(i18n('{n} dossiers au plus.', {n: FMAX}), 'error');
+        const pf = parent ? T.folderById(d, parent) : null;
+        const name = T.cleanName(await A().askText({title: i18n(pf ? '＋ Nouveau sous-dossier' : '＋ Nouveau dossier'), message: pf ? i18n('Il sera rangé dans « {f} ».', {f: pf.name}) : i18n('Le nom du dossier, pour ranger tes fiches.'), placeholder: i18n('Ex. Les métiers'), okLabel: i18n('Créer le dossier')}) || '');
+        if (!name) return;
+        const f = {id: T.newId(), name, parent: pf ? pf.id : null};
+        await fcommit(i18n('Dossier « {f} » créé', {f: name}), w => { w.folders.push(f); if (pf) w.closed = w.closed.filter(x => x !== pf.id); });
+        if (pf) fuiSet(v => { v.closed = (v.closed || []).filter(x => x !== pf.id); });
+    }
+    async function frename(id) {
+        const T = FT(), f = T.folderById(fdata(), id); if (!f) return;
+        const name = T.cleanName(await A().askText({title: i18n('✎ Renommer le dossier'), value: f.name, okLabel: i18n('Renommer')}) || '');
+        if (!name || name === f.name) return;
+        await fcommit(i18n('Dossier renommé « {f} »', {f: name}), w => { const x = T.folderById(w, id); if (x) x.name = name; });
+    }
+    async function fdelete(id) {
+        const T = FT(), d = fdata(), f = T.folderById(d, id); if (!f) return;
+        const parent = f.parent || '';
+        const ok = await fcommit(i18n('Dossier « {f} » supprimé : ses fiches remontent d’un niveau', {f: f.name}), w => T.removeFolder(w, id));
+        if (ok && fui().sel === id) fuiSet(v => { v.sel = parent; });
+        if (ok) renderIndex(S().workspaceToken, lastTpls);
+    }
+    function fmoveSheet(sid, target) {
+        const T = FT(), d = fdata(), x = sheets.find(y => Number(y.id) === Number(sid)); if (!x) return;
+        const now = d.of[String(sid)] || '', to = target && T.folderById(d, target) ? target : '';
+        if (now === to) return;
+        const fname = to ? T.folderById(d, to).name : '';
+        return fcommit(to ? i18n('📁 « {nm} » rangé dans « {f} »', {nm: x.title, f: fname}) : i18n('« {nm} » sorti des dossiers', {nm: x.title}), w => { if (to) w.of[String(sid)] = to; else delete w.of[String(sid)]; });
+    }
+    /** les dossiers où aller, dans l'ordre de l'arbre (un menu ; ✓ là où l'élément est déjà) */
+    function fpickItems(d, here, run, skip = () => false) {
+        const out = [{icon: here ? '🗂' : '✓', label: i18n('Sans dossier'), disabled: !here, run: () => run('')}, '-'];
+        fwalk(d, (f, depth) => { if (skip(f)) return; out.push({icon: f.id === here ? '✓' : '📁', label: `${'  '.repeat(depth)}${f.name}`, disabled: f.id === here, run: () => run(f.id)}); });
+        return out;
+    }
+    function frangeMenu(btn, sid) {
+        const d = fdata(), x = sheets.find(y => Number(y.id) === Number(sid)); if (!x) return;
+        UIx().menuAt?.(btn, [...fpickItems(d, d.of[String(sid)] || '', to => fmoveSheet(sid, to)), '-', {icon: '＋', label: i18n('Un nouveau dossier…'), run: async () => { const before = new Set(fdata().folders.map(f => f.id)); await fnew(fsel(fdata())); const nf = fdata().folders.find(f => !before.has(f.id)); if (nf) fmoveSheet(sid, nf.id); }}], {title: i18n('📁 Ranger « {nm} » dans…', {nm: x.title})});
+    }
+    function ffolderMenu(btn, id) {
+        const T = FT(), d = fdata(), f = T.folderById(d, id); if (!f) return;
+        const moveTo = to => fcommit(to ? i18n('Dossier « {f} » rangé dans « {p} »', {f: f.name, p: T.folderById(fdata(), to)?.name || ''}) : i18n('Dossier « {f} » remis au premier niveau', {f: f.name}), w => { const y = T.folderById(w, id); if (!y || T.moveFolderError(w, id, to || null, FDEPTH)) return false; y.parent = to || null; });
+        UIx().menuAt?.(btn, [
+            {icon: '✎', label: i18n('Renommer'), run: () => frename(id)},
+            {icon: '＋', label: i18n('Nouveau sous-dossier'), run: () => fnew(id)},
+            {icon: '↪', label: i18n('Déplacer le dossier dans…'), run: () => UIx().menuAt?.(btn, fpickItems(d, f.parent || '', moveTo, g => g.id === id || T.isInside(d, g.id, id)), {title: i18n('📁 Déplacer « {f} » dans…', {f: f.name})})},
+            {icon: '🗑', label: i18n('Supprimer le dossier'), help: i18n('les fiches remontent d’un niveau'), danger: true, run: () => fdelete(id)}], {title: `📁 ${f.name}`});
+    }
+    function bindFolders(box, token, tpls) {
+        if (!box) return;
+        const again = () => renderIndex(token, tpls);
+        box.addEventListener('click', e => {
+            const t = e.target.closest('button'); if (!t || !box.contains(t)) return;
+            const d = t.dataset;
+            if (d.fiFsel !== undefined) { fuiSet(v => { v.sel = d.fiFsel; if (d.fiFsel) { const p = FT().pathOf(fdata(), d.fiFsel); v.closed = (v.closed || []).filter(x => !p.includes(x) || x === d.fiFsel); } }); return again(); }
+            if (d.fiFtog !== undefined) { fuiSet(v => { const c = new Set(v.closed || []); if (c.has(d.fiFtog)) c.delete(d.fiFtog); else c.add(d.fiFtog); v.closed = [...c]; }); again(); requestAnimationFrame(() => A().$(`#workspace [data-fi-ftog="${CSS.escape(d.fiFtog)}"]`)?.focus()); return; }
+            if (kiosk()) return;
+            if (d.fiFnew !== undefined) return fnew(fsel(fdata()));
+            if (d.fiFmenu !== undefined) return ffolderMenu(t, d.fiFmenu);
+            if (d.fiFrange !== undefined) return frangeMenu(t, d.fiFrange);
+        });
+        if (kiosk()) return;
+        // glisser une fiche sur un dossier (à gauche, un sous-dossier à droite, ou « Sans dossier ») : elle y est rangée
+        const MIME = 'text/x-lcnda-fiche';
+        box.addEventListener('dragstart', e => { const c = e.target.closest?.('[data-fi-fdrag]'); if (!c) return; e.dataTransfer.setData(MIME, c.dataset.fiFdrag); e.dataTransfer.setData('text/plain', 'fiche:' + c.dataset.fiFdrag); e.dataTransfer.effectAllowed = 'move'; c.classList.add('is-dragging'); });
+        box.addEventListener('dragend', e => { e.target.closest?.('[data-fi-fdrag]')?.classList.remove('is-dragging'); box.querySelectorAll('.is-fdrop').forEach(x => x.classList.remove('is-fdrop')); });
+        const target = e => { const z = e.target.closest?.('[data-fi-fdrop]'); return z && box.contains(z) && [...(e.dataTransfer?.types || [])].some(x => x === MIME || x === 'text/plain') ? z : null; };
+        box.addEventListener('dragover', e => { const z = target(e); if (!z) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; box.querySelectorAll('.is-fdrop').forEach(x => { if (x !== z) x.classList.remove('is-fdrop'); }); z.classList.add('is-fdrop'); });
+        box.addEventListener('dragleave', e => { const z = target(e); if (z && !z.contains(e.relatedTarget)) z.classList.remove('is-fdrop'); });
+        box.addEventListener('drop', e => {
+            const z = target(e); if (!z) return; e.preventDefault(); z.classList.remove('is-fdrop');
+            const raw = e.dataTransfer.getData(MIME) || String(e.dataTransfer.getData('text/plain') || '').replace(/^fiche:/, ''); if (!/^\d+$/.test(raw)) return;
+            fmoveSheet(Number(raw), z.dataset.fiFdrop || '');
+        });
     }
     /** Les blocs vidés de leur contenu : même ordre, mêmes titres, largeurs, couleurs et réglages (écran, widget, disposition des images) */
     const emptyBlocks = (blocks, keepContent = false) => JSON.parse(JSON.stringify(blocks)).map(b => {
@@ -971,16 +1115,25 @@
     /* ─── Ajouter un bloc ─── */
     /** ＋ Ajouter un bloc : d'abord « Les blocs habituels » (les 14 de toujours, dans leur ordre), puis les blocs riches communs avec
      * l'enquête rangés par rubrique (Organiser, Montrer, Sourcer, Débattre, Relier, Mise en page) ; une recherche en haut, des rubriques repliables */
-    function addBlock() {
-        const L = LIBK();
+    async function addBlock() {
+        const L = LIBK(), MB = ext.mesBlocs; // ⭐ « Mes blocs » (heritage-mes-blocs.js) : les définitions d'abord
+        if (MB && !MB.loaded()) await MB.load().catch(() => {});
         const card = (v, ic, l, h, first) => `<label class="h-fi-tpl" data-blk-lib-card data-fi-kind="${esc(v)}"><input type="radio" name="kind" value="${esc(v)}" ${first ? 'checked' : ''}><span>${ic}</span><strong>${esc(i18n(l))}</strong><small>${esc(i18n(h))}</small></label>`;
         const grp = (key, name, cards) => `<details class="blk-lib-grp" data-blk-lib-grp="${esc(key)}" open><summary><h3>${esc(i18n(name))}</h3></summary><div class="h-fi-kinds">${cards}</div></details>`;
         const more = L?.groupsFor ? L.groupsFor('fiche').map(([g, n, list]) => grp(g, n, list.map(([k, h]) => { const kk = L.kindOf(k, 'fiche'); return card('kit:' + k, kk[0], kk[1], h); }).join(''))).join('') : '';
         ext.openDialog({eyebrow: 'FICHE', title: '＋ Ajouter un bloc', wide: true, submitLabel: 'Ajouter',
-            body: `<div class="blk-lib h-fi-lib">${L?.libSearchHtml ? L.libSearchHtml() : ''}${grp('habituels', 'Les blocs habituels', KINDS.map(([k, ic, l, h], i) => card(k, ic, l, h, !i)).join(''))}${more}</div>`,
-            onOpen: dlg => { L?.libSearch?.(dlg); setTimeout(() => { try { dlg.querySelector('[data-blk-lib-q]')?.focus({preventScroll: true}); } catch (_) {} }, 30); },
+            body: `<div class="blk-lib h-fi-lib">${L?.libSearchHtml ? L.libSearchHtml() : ''}${grp('habituels', 'Les blocs habituels', KINDS.map(([k, ic, l, h], i) => card(k, ic, l, h, !i)).join(''))}${MB ? grp('mesblocs', `⭐ ${i18n('Mes blocs')}`, MB.cardsFor('fiche').map(d => card('mine:' + d.id, esc(d.icon), d.name, d.hint)).join('') + `<button type="button" class="h-fi-tpl h-fi-mbnew" data-blk-lib-card data-fi-mbnew><span>＋</span><strong>${esc(i18n('Créer mon bloc…'))}</strong><small>${esc(i18n('Un bloc à toi, fait de morceaux, pour tes fiches'))}</small></button>`) : ''}${more}</div>`,
+            onOpen: dlg => { L?.libSearch?.(dlg); dlg.querySelector('[data-fi-mbnew]')?.addEventListener('click', e => { e.preventDefault(); const d = e.target.closest('dialog'); if (d) { d.dataset.ownClose = '1'; delete d.dataset.dirty; d.close(); } MB?.openEditor({targets: ['fiche']}); }); setTimeout(() => { try { dlg.querySelector('[data-blk-lib-q]')?.focus({preventScroll: true}); } catch (_) {} }, 30); },
             onSubmit: async form => {
                 const k = String(new FormData(form).get('kind') || 'text');
+                if (k.startsWith('mine:')) { // ⭐ un bloc de « Mes blocs » : il renvoie à sa définition ; « ↶ Annuler » le retire
+                    const def = MB?.byId(k.slice(5)); if (!def || !L?.KINDS?.mine) return false;
+                    const c = cur, b = {id: uid(), type: 'kit', title: '', width: '12', kit: MB.instance(def)};
+                    const before = JSON.parse(JSON.stringify(c.blocks)); c.blocks.push(b); await save(); const after = JSON.parse(JSON.stringify(c.blocks));
+                    A().undoToast?.(i18n('Bloc « {nm} » ajouté', {nm: def.name}), {undo: () => putBlocks(c.id, before), redo: () => putBlocks(c.id, after)});
+                    setTimeout(() => { refresh(); setTimeout(() => A().$(`#workspace [data-enq-cbody="${b.kit.id}"]`)?.scrollIntoView?.({block: 'center'}), 80); }, 30);
+                    return;
+                }
                 if (k.startsWith('kit:')) { // 🧱 un bloc riche : posé tout de suite en bas de la fiche, prêt à remplir ; « ↶ Annuler » le retire
                     const kind = k.slice(4); if (!L?.KINDS?.[kind]) return false;
                     const c = cur, b = {id: uid(), type: 'kit', title: '', width: ['table', 'compose', 'grid', 'htree', 'map', 'excerpt', 'ptree', 'sketch', 'route', 'cadas', 'mind', 'datecalc', 'photod', 'oral', 'share'].includes(kind) ? '12' : '6', kit: {id: kitUid(), kind, title: '', icon: '', ...L.fresh(kind)}};

@@ -716,6 +716,7 @@ try {
         'saint_stats' => json_response(saint_stats_data($pdo)),
         'boards' => json_response(['boards' => boards_list($pdo, $_GET)]),
         'topic_sheets' => json_response(['sheets' => topic_sheets_list($pdo)]),
+        'topic_folders' => json_response(topic_folders_get($pdo)), // 📁 les dossiers de « Mes fiches » (lib/topic_sheets.php)
         'cadres_overview' => json_response(['groups' => cadres_overview($pdo)]), // 🖼 Tous les cadres (lib/cadres.php), lecture seule
         'periodicals' => json_response(periodicals_all($pdo)),
         'diagrams' => json_response(diagrams_all($pdo, $_GET)),
@@ -10434,6 +10435,7 @@ function handle_write(PDO $pdo, string $action, array $data): never
             'save_booklet_design' => save_booklet_design($pdo,$data),
             'save_board' => save_board($pdo,$data),
             'save_topic_sheet' => save_topic_sheet($pdo,$data),
+            'save_topic_folders' => save_topic_folders($pdo,$data), // 📁 l'arbre des dossiers des fiches, et le dossier de chaque fiche
             'save_biography' => bio_save($pdo,$data),
             'save_history_event' => world_save_event($pdo,$data),
             'delete_history_event' => world_delete_event($pdo,$data),
@@ -10659,6 +10661,7 @@ function handle_write(PDO $pdo, string $action, array $data): never
             'clear_voter_cards' => clear_voter_cards($pdo,$data),
             'save_custom_block_def' => save_custom_block_def($pdo,$data),
             'delete_custom_block_def' => delete_custom_block_def($pdo,$data),
+            'undelete_custom_block_def' => undelete_custom_block_def($pdo,$data), // ↶ Annuler la suppression d'un bloc à soi (gardé 30 jours)
             'import_custom_block_def' => import_custom_block_def($pdo,$data),
             'save_custom_block_entry' => save_custom_block_entry($pdo,$data),
             'delete_custom_block_entry' => delete_custom_block_entry($pdo,$data),

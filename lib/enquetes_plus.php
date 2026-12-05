@@ -21,7 +21,9 @@ declare(strict_types=1);
  * - 🧩 blocs automatiques de la page (op blocks : arbre, frise, homonymes, ADN, contexte, carte, besoins, temps par semaine…) : lib/enquete_blocs.php.
  * - 🧱 lots 3 et 4 de la bibliothèque commune (27 sortes : candidats, paroisses voisines, dépouillement, ADN, contexte, presse, preuve, fichiers joints,
  *   fil de discussion, bloc privé, mots-clés, parcours, adresse, cadastre, témoignage, photo à dater, bibliographie, carte mentale, sommaire…) : lib/blocs_communs3.php.
- * Essais : tests/test-audit-enquetes.js, tests/test-enquete-perso.js, tests/test-enquete-blocs.js, tests/test-blocs-communs34.js
+ * - ⭐ « Mes blocs » : la sorte « mine » (un bloc fait dans Réglages → Éditeur de blocs, cible Enquêtes ou Fiches) : def (sa définition,
+ *   lib/heritage_more.php) et ses morceaux, vérifiés comme les parties d'un bloc composé.
+ * Essais : tests/test-mes-blocs.js, tests/test-audit-enquetes.js, tests/test-enquete-perso.js, tests/test-enquete-blocs.js, tests/test-blocs-communs34.js
  */
 
 require_once __DIR__ . '/blocs_communs3.php'; // 🧱 lots 3 et 4 des blocs riches (enquête et fiches)
@@ -104,10 +106,10 @@ function enqp_perso_store(PDO $pdo, int $id, array $perso): void
  *    relus dans la base, notes vocales seulement dans leur dossier. En consultation, enqp_custom_kiosk masque les vivants et
  *    les fiches confidentielles. Les tâches datées et les réponses attendues ont leur rappel (enqp_reminders_sync). ── */
 const ENQP_NEW_KINDS = ['map', 'query', 'excerpt', 'grid', 'kanban', 'sched', 'mail', 'chrono', 'ptree', 'htree', 'inv', 'voice', 'sketch'];
-const ENQP_CUSTOM_KINDS = ['text', 'list', 'budget', 'table', 'timeline', 'gallery', 'links', 'fields', 'counter', 'qa', 'compose', ...ENQP_NEW_KINDS, ...ENQP3_E];
+const ENQP_CUSTOM_KINDS = ['text', 'list', 'budget', 'table', 'timeline', 'gallery', 'links', 'fields', 'counter', 'qa', 'compose', 'mine', ...ENQP_NEW_KINDS, ...ENQP3_E];
 const ENQP_PART_KINDS = ['text', 'list', 'table', 'timeline', 'gallery', 'links', 'fields', 'counter', 'qa', ...ENQP_NEW_KINDS, ...ENQP3_E, 'datecalc'];
 // dans une fiche : pas de frise, galerie ni liens (ceux des Fiches), ni ce qui ne sert qu'à une enquête (compteur, kanban, échéancier, courriers, temps)
-const ENQP_FICHE_KINDS = ['text', 'table', 'fields', 'qa', 'compose', 'map', 'query', 'excerpt', 'grid', 'ptree', 'htree', 'inv', 'voice', 'sketch', ...ENQP3_F];
+const ENQP_FICHE_KINDS = ['text', 'table', 'fields', 'qa', 'compose', 'mine', 'map', 'query', 'excerpt', 'grid', 'ptree', 'htree', 'inv', 'voice', 'sketch', ...ENQP3_F];
 const ENQP_COL_TYPES = ['text', 'number', 'date', 'check', 'choice', 'person', 'link'];
 const ENQP_LETTER_ACTS = ['naissance', 'bapteme', 'mariage', 'deces', 'sepulture', 'autre'];
 const ENQP_AUDIO_RE = '~^enquetes-audio/(?:enq|fiche)\d{1,9}-[a-f0-9]{16}\.(?:webm|ogg|m4a)$~';
@@ -169,7 +171,7 @@ function enqp_custom_one(?PDO $pdo, $c, bool $part, array &$media, string $host 
     if (!is_array($c)) { return null; }
     $kind = (string) ($c['kind'] ?? 'text');
     if (!in_array($kind, $host === 'fiche' ? ENQP_FICHE_KINDS : ($part ? ENQP_PART_KINDS : ENQP_CUSTOM_KINDS), true)) { return null; }
-    if ($part && ($kind === 'compose' || in_array($kind, ENQP3_NOPART, true))) { return null; } // pas de bloc composé (ni privé, sommaire, mots-clés, version à partager) dans un bloc composé
+    if ($part && ($kind === 'compose' || $kind === 'mine' || in_array($kind, ENQP3_NOPART, true))) { return null; } // pas de bloc composé (ni ⭐ bloc à soi) (ni privé, sommaire, mots-clés, version à partager) dans un bloc composé
     if (!$part && $kind === 'datecalc' && $host !== 'fiche') { return null; } // 🧮 dans l'enquête : le bloc « 📆 Convertisseur de dates » (heritage-enquete-blocs2.js)
     $out = $c; // les sortes anciennes (texte, liste, budget) gardent leur forme ; on borne quand même
     $out['id'] = $part ? enqp_sid($c['id'] ?? '', 'p') : (preg_match('~^c_[A-Za-z0-9]{1,40}$~', (string) ($c['id'] ?? '')) ? (string) $c['id'] : 'c_' . bin2hex(random_bytes(4)));
@@ -354,6 +356,12 @@ function enqp_custom_one(?PDO $pdo, $c, bool $part, array &$media, string $host 
                 $strokes[] = ['c' => preg_match('~^#[0-9a-fA-F]{6}$~', (string) ($x['c'] ?? '')) ? (string) $x['c'] : '#111111', 'w' => max(1, min(20, (int) ($x['w'] ?? 3))), 'p' => $pts];
             }
             $out['vw'] = $vw; $out['vh'] = $vh; $out['strokes'] = $strokes;
+            break;
+        }
+        case 'mine': { // ⭐ un bloc de « Mes blocs » (Réglages → Éditeur de blocs) : le numéro de sa définition, ses morceaux remplis ; la forme vient de la définition (heritage-mes-blocs.js)
+            $out = ['id' => $out['id'], 'kind' => 'mine', 'title' => $out['title'], 'icon' => $out['icon'], 'def' => max(0, (int) ($c['def'] ?? 0)),
+                'dn' => enqp_str($c['dn'] ?? '', 80), 'di' => enqp_str($c['di'] ?? '', 16), 'parts' => []] + (isset($out['color']) ? ['color' => $out['color']] : []);
+            foreach (array_slice(is_array($c['parts'] ?? null) ? $c['parts'] : [], 0, 12) as $pp) { $x = enqp_custom_one($pdo, $pp, true, $media, $host); if ($x) { $out['parts'][] = $x; } }
             break;
         }
         case 'compose': {

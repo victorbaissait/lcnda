@@ -1045,6 +1045,48 @@ function resistance_overview(PDO $pdo): array
 }
 
 /* ─── 🧩 Éditeur de blocs ─────────────────────────────────────────────── */
+/* ⭐ « Mes blocs » : un bloc à soi est fait pour une ou plusieurs cibles (targets : person, enquete, fiche). Pour les Personnes : ses champs
+ * (fields_json, comme avant) ; pour les Enquêtes et les Fiches : ses morceaux (parts_json), des sortes de la bibliothèque commune des blocs
+ * riches (heritage-blocs-communs*.js), gardées sans contenu et vérifiées pour chaque cible (enqp_custom_one) ; un bloc posé dans une enquête
+ * ou une fiche (sorte « mine », lib/enquetes_plus.php) renvoie à sa définition. Supprimer une définition la garde 30 jours (deleted_at) :
+ * « ↶ Annuler » la remet, avec ce qui avait été rempli. Colonnes créées à la demande (custom_blocks_ensure). */
+const CUSTOM_TARGETS = ['person', 'enquete', 'fiche'];
+function custom_blocks_ensure(PDO $pdo): void
+{
+    static $done = false; if ($done) { return; }
+    $cols = array_column($pdo->query('PRAGMA table_info(custom_block_defs)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    if ($cols && !in_array('targets', $cols, true)) { $pdo->exec("ALTER TABLE custom_block_defs ADD COLUMN targets TEXT NOT NULL DEFAULT 'person'"); }
+    if ($cols && !in_array('parts_json', $cols, true)) { $pdo->exec("ALTER TABLE custom_block_defs ADD COLUMN parts_json TEXT NOT NULL DEFAULT '[]'"); }
+    if ($cols && !in_array('deleted_at', $cols, true)) { $pdo->exec('ALTER TABLE custom_block_defs ADD COLUMN deleted_at TEXT'); }
+    $done = true;
+}
+function custom_targets_clean($v): array
+{
+    $l = is_array($v) ? $v : explode(',', (string) (is_scalar($v) ? $v : ''));
+    return array_values(array_intersect(CUSTOM_TARGETS, array_map(static fn($x) => is_scalar($x) ? (string) $x : '', $l)));
+}
+/** les morceaux d'un bloc pour les enquêtes et les fiches : la forme seulement, et seulement des sortes valables pour chaque cible */
+function custom_parts_clean(PDO $pdo, $parts, array $targets): array
+{
+    if (!function_exists('enqp_custom_one')) { require_once __DIR__ . '/enquetes_plus.php'; }
+    $hosts = array_values(array_intersect(['enquete', 'fiche'], $targets));
+    if (!$hosts) { return []; }
+    $out = []; $seen = [];
+    foreach (array_slice(is_array($parts) ? array_values($parts) : [], 0, 12) as $p) {
+        $x = null;
+        foreach ($hosts as $h) { $m = ['media' => [], 'place' => []]; $y = enqp_custom_one($pdo, $p, true, $m, $h); if (!$y) { $x = null; break; } $x = $x ?? $y; }
+        if (!$x || isset($seen[$x['id']])) { continue; }
+        $seen[$x['id']] = true;
+        $out[] = $x;
+    }
+    return $out;
+}
+/** 🗑 les définitions supprimées depuis plus de 30 jours partent pour de bon (avec ce qui avait été rempli sur les fiches) */
+function custom_blocks_purge(PDO $pdo): void
+{
+    custom_blocks_ensure($pdo);
+    foreach ($pdo->query("SELECT id FROM custom_block_defs WHERE deleted_at IS NOT NULL AND deleted_at < datetime('now', '-30 days')")->fetchAll(PDO::FETCH_COLUMN) as $id) { custom_block_def_erase($pdo, (int) $id); }
+}
 
 const CUSTOM_FIELD_TYPES = ['text', 'longtext', 'date', 'number', 'select', 'checkbox', 'url', 'person', 'place', 'media', 'person_info', 'map', 'journey', 'widget', 'stat'];
 
@@ -1071,8 +1113,13 @@ function custom_fields_clean(array $fields): array
 
 function custom_blocks_defs(PDO $pdo): array
 {
-    $rows = $pdo->query('SELECT * FROM custom_block_defs ORDER BY position, id')->fetchAll();
-    foreach ($rows as &$r) { $r['fields'] = json_decode((string) $r['fields_json'], true) ?: []; unset($r['fields_json']); $r['entry_count'] = (int) $pdo->query('SELECT count(*) FROM custom_block_entries WHERE block_id=' . (int) $r['id'])->fetchColumn(); }
+    custom_blocks_ensure($pdo);
+    $rows = $pdo->query('SELECT * FROM custom_block_defs WHERE deleted_at IS NULL ORDER BY position, id')->fetchAll();
+    foreach ($rows as &$r) {
+        $r['fields'] = json_decode((string) $r['fields_json'], true) ?: []; unset($r['fields_json']); $r['entry_count'] = (int) $pdo->query('SELECT count(*) FROM custom_block_entries WHERE block_id=' . (int) $r['id'])->fetchColumn();
+        $r['targets'] = custom_targets_clean($r['targets'] ?? 'person') ?: ['person'];
+        $r['parts'] = json_decode((string) ($r['parts_json'] ?? '[]'), true) ?: []; unset($r['parts_json'], $r['deleted_at']);
+    }
     unset($r);
     return $rows;
 }
@@ -1080,34 +1127,61 @@ function custom_blocks_defs(PDO $pdo): array
 function save_custom_block_def(PDO $pdo, array $data): array
 {
     $id = safe_int($data['id'] ?? 0);
+    custom_blocks_ensure($pdo);
     $name = mb_substr(safe_text($data['name'] ?? ''), 0, 80);
     if ($name === '') { throw new RuntimeException('Donne un nom au bloc.'); }
-    $fields = custom_fields_clean(is_array($data['fields'] ?? null) ? $data['fields'] : []);
-    if (!$fields) { throw new RuntimeException('Ajoute au moins un champ.'); }
+    // ⭐ pour quoi : Personnes (les champs), Enquêtes et / ou Fiches (les morceaux) ; un ancien bloc (sans « targets ») : Personnes
+    $targets = array_key_exists('targets', $data) ? custom_targets_clean($data['targets']) : ['person'];
+    if (!$targets) { throw new RuntimeException('Dis pour quoi est ce bloc : Personnes, Enquêtes ou Fiches.'); }
+    $fields = in_array('person', $targets, true) ? custom_fields_clean(is_array($data['fields'] ?? null) ? $data['fields'] : []) : [];
+    if (in_array('person', $targets, true) && !$fields) { throw new RuntimeException('Ajoute au moins un champ.'); }
+    $parts = custom_parts_clean($pdo, $data['parts'] ?? [], $targets);
+    if (array_intersect(['enquete', 'fiche'], $targets) && !$parts) { throw new RuntimeException('Ajoute au moins un morceau (pour les enquêtes et les fiches).'); }
     $display = in_array($data['display'] ?? '', ['flag', 'always', 'filled'], true) ? $data['display'] : 'flag';
-    $vals = [$name, mb_substr(safe_text($data['icon'] ?? '🧩'), 0, 16) ?: '🧩', h_long($data, 'description', 2000), json_encode($fields, JSON_UNESCAPED_UNICODE), !empty($data['repeatable']) ? 1 : 0, $display, !isset($data['labels']) || !empty($data['labels']) ? 1 : 0, safe_text($data['author'] ?? '')];
-    if ($id) { $pdo->prepare('UPDATE custom_block_defs SET name=?, icon=?, description=?, fields_json=?, repeatable=?, display=?, labels=?, author=?, version=version+1, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([...$vals, $id]); }
-    else { $pdo->prepare('INSERT INTO custom_block_defs(name, icon, description, fields_json, repeatable, display, labels, author, uid, position) VALUES(?,?,?,?,?,?,?,?,?,(SELECT COALESCE(max(position),0)+1 FROM custom_block_defs))')->execute([...$vals, safe_text($data['uid'] ?? '') ?: bin2hex(random_bytes(8))]); $id = (int) $pdo->lastInsertId(); }
+    $vals = [$name, mb_substr(safe_text($data['icon'] ?? '🧩'), 0, 16) ?: '🧩', h_long($data, 'description', 2000), json_encode($fields, JSON_UNESCAPED_UNICODE), !empty($data['repeatable']) ? 1 : 0, $display, !isset($data['labels']) || !empty($data['labels']) ? 1 : 0, safe_text($data['author'] ?? ''),
+        implode(',', $targets), json_encode($parts, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)];
+    if ($id) { $pdo->prepare('UPDATE custom_block_defs SET name=?, icon=?, description=?, fields_json=?, repeatable=?, display=?, labels=?, author=?, targets=?, parts_json=?, version=version+1, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([...$vals, $id]); }
+    else { $pdo->prepare('INSERT INTO custom_block_defs(name, icon, description, fields_json, repeatable, display, labels, author, targets, parts_json, uid, position) VALUES(?,?,?,?,?,?,?,?,?,?,?,(SELECT COALESCE(max(position),0)+1 FROM custom_block_defs))')->execute([...$vals, safe_text($data['uid'] ?? '') ?: bin2hex(random_bytes(8))]); $id = (int) $pdo->lastInsertId(); }
     log_change($pdo, 'meta', 0, 'update', 'Bloc personnalisé enregistré : ' . $name);
     return ['id' => $id];
 }
 
+/** 🗑 supprimer une définition : gardée 30 jours (deleted_at) ; « ↶ Annuler » la remet avec ce qui avait été rempli (undelete_custom_block_def) */
 function delete_custom_block_def(PDO $pdo, array $data): array
 {
+    custom_blocks_ensure($pdo);
     $id = safe_int($data['id'] ?? 0);
+    $s = $pdo->prepare('UPDATE custom_block_defs SET deleted_at=CURRENT_TIMESTAMP WHERE id=? AND deleted_at IS NULL'); $s->execute([$id]);
+    if (!$s->rowCount()) { throw new RuntimeException('Bloc introuvable.'); }
+    log_change($pdo, 'meta', 0, 'delete', 'Bloc personnalisé supprimé (gardé 30 jours)');
+    custom_blocks_purge($pdo);
+    return ['ok' => true, 'id' => $id];
+}
+function undelete_custom_block_def(PDO $pdo, array $data): array
+{
+    custom_blocks_ensure($pdo);
+    $id = safe_int($data['id'] ?? 0);
+    $s = $pdo->prepare('UPDATE custom_block_defs SET deleted_at=NULL WHERE id=?'); $s->execute([$id]);
+    if (!$s->rowCount()) { throw new RuntimeException('Ce bloc ne peut plus être remis.'); }
+    return ['ok' => true, 'id' => $id];
+}
+/** effacer pour de bon : la définition, ce qui a été rempli, les cases cochées */
+function custom_block_def_erase(PDO $pdo, int $id): void
+{
     foreach ($pdo->query('SELECT id FROM custom_block_entries WHERE block_id=' . $id)->fetchAll(PDO::FETCH_COLUMN) as $e) { heritage_delete_media_links($pdo, 'custom_block_entry', (int) $e); }
     $pdo->prepare('DELETE FROM custom_block_entries WHERE block_id=?')->execute([$id]);
     $pdo->prepare('DELETE FROM custom_block_flags WHERE block_id=?')->execute([$id]);
     $pdo->prepare('DELETE FROM custom_block_defs WHERE id=?')->execute([$id]);
-    return ['ok' => true];
 }
 
 /** Partage : le modèle du bloc seulement (jamais les données des fiches). */
 function export_custom_block_def(PDO $pdo, int $id): never
 {
-    $s = $pdo->prepare('SELECT * FROM custom_block_defs WHERE id=?'); $s->execute([$id]); $d = $s->fetch();
+    custom_blocks_ensure($pdo);
+    $s = $pdo->prepare('SELECT * FROM custom_block_defs WHERE id=? AND deleted_at IS NULL'); $s->execute([$id]); $d = $s->fetch();
     if (!$d) { json_response(['error' => 'Bloc introuvable'], 404); }
     $out = ['format' => 'lcnda-block', 'version' => 1, 'uid' => $d['uid'], 'name' => $d['name'], 'icon' => $d['icon'], 'description' => $d['description'], 'fields' => json_decode((string) $d['fields_json'], true) ?: [],
+        'targets' => custom_targets_clean($d['targets'] ?? 'person') ?: ['person'], 'parts' => json_decode((string) ($d['parts_json'] ?? '[]'), true) ?: [],
         'repeatable' => (int) $d['repeatable'], 'display' => $d['display'], 'labels' => (int) $d['labels'], 'author' => $d['author'], 'block_version' => (int) $d['version'], 'exported_at' => date('c')];
     header('Content-Type: application/json; charset=utf-8');
     header('Content-Disposition: attachment; filename="bloc-' . preg_replace('/[^a-z0-9]+/i', '-', ascii_fold((string) $d['name'])) . '.lcnda-bloc.json"');
@@ -1121,7 +1195,8 @@ function import_custom_block_def(PDO $pdo, array $data): array
     if (!is_array($b) || ($b['format'] ?? '') !== 'lcnda-block') { throw new RuntimeException('Ce fichier n’est pas un bloc LCNDA.'); }
     $exists = $pdo->prepare('SELECT id FROM custom_block_defs WHERE uid=?'); $exists->execute([safe_text($b['uid'] ?? '')]);
     $id = (int) $exists->fetchColumn();
-    $res = save_custom_block_def($pdo, ['id' => $id, 'uid' => $b['uid'] ?? '', 'name' => $b['name'] ?? '', 'icon' => $b['icon'] ?? '🧩', 'description' => $b['description'] ?? '', 'fields' => $b['fields'] ?? [], 'repeatable' => $b['repeatable'] ?? 1, 'display' => $b['display'] ?? 'flag', 'labels' => $b['labels'] ?? 1, 'author' => $b['author'] ?? '']);
+    if ($id) { $pdo->prepare('UPDATE custom_block_defs SET deleted_at=NULL WHERE id=?')->execute([$id]); } // un bloc supprimé puis réimporté revient
+    $res = save_custom_block_def($pdo, ['id' => $id, 'uid' => $b['uid'] ?? '', 'name' => $b['name'] ?? '', 'icon' => $b['icon'] ?? '🧩', 'description' => $b['description'] ?? '', 'fields' => $b['fields'] ?? [], 'targets' => $b['targets'] ?? ['person'], 'parts' => $b['parts'] ?? [], 'repeatable' => $b['repeatable'] ?? 1, 'display' => $b['display'] ?? 'flag', 'labels' => $b['labels'] ?? 1, 'author' => $b['author'] ?? '']);
     return ['id' => $res['id'], 'updated' => (bool) $id];
 }
 
@@ -1150,7 +1225,7 @@ function person_info_value(PDO $pdo, int $pid, string $info): string
 /** Blocs personnalisés d'une fiche : définitions, cases cochées et fiches remplies (avec infos calculées). */
 function custom_blocks_for_person(PDO $pdo, int $personId): array
 {
-    $defs = custom_blocks_defs($pdo);
+    $defs = array_values(array_filter(custom_blocks_defs($pdo), static fn($d) => in_array('person', $d['targets'], true))); // ⭐ seulement ceux faits pour les Personnes
     if (!$defs) { return []; }
     $flags = array_fill_keys(array_map('intval', $pdo->query('SELECT block_id FROM custom_block_flags WHERE person_id=' . $personId)->fetchAll(PDO::FETCH_COLUMN)), true);
     $out = [];
@@ -1188,7 +1263,8 @@ function save_custom_block_entry(PDO $pdo, array $data): array
     $blockId = safe_int($data['block_id'] ?? 0);
     $personId = safe_int($data['person_id'] ?? 0);
     h_person_exists($pdo, $personId);
-    $s = $pdo->prepare('SELECT * FROM custom_block_defs WHERE id=?'); $s->execute([$blockId]); $def = $s->fetch();
+    custom_blocks_ensure($pdo);
+    $s = $pdo->prepare('SELECT * FROM custom_block_defs WHERE id=? AND deleted_at IS NULL'); $s->execute([$blockId]); $def = $s->fetch();
     if (!$def) { throw new RuntimeException('Bloc introuvable'); }
     $fields = json_decode((string) $def['fields_json'], true) ?: [];
     $in = is_array($data['data'] ?? null) ? $data['data'] : [];

@@ -5,6 +5,9 @@
  * Tout est nettoyé à la lecture (noms bornés, ids f_…, parents qui existent, pas de boucle, 3 niveaux, 200 dossiers).
  * Ranger : en glissant (seulement « Mes diagrammes ») ou par le bouton « 📁 Ranger » de la page d'un élément.
  * Chaque rangement se défait (« ↶ Annuler »). En mode consultation : on voit et on ouvre les dossiers, rien d'autre.
+ * 🌳 La logique de l'arbre (nettoyer, enfants, profondeur, chemin, déplacer un dossier, supprimer un dossier en faisant remonter
+ * son contenu) est partagée : LCNDA_SIDE_FOLDERS.tree (aussi pour les 📁 Dossiers de « Mes fiches », heritage-fiches.js, rangés
+ * dans la base : lib/topic_sheets.php, profondeur libre).
  */
 (() => {
     'use strict';
@@ -23,11 +26,12 @@
     const cleanName = v => String(v ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, MAX_NAME);
 
     /* ─── lecture nettoyée ─── */
-    function cleanKind(raw, kind) {
+    /** un arbre {folders, of, closed} remis d'aplomb ; o : {itemId (RegExp des clés de « of »), maxDepth, maxFolders} */
+    function cleanTree(raw, {itemId = /^\d{1,12}$/, maxDepth = MAX_DEPTH, maxFolders = MAX_FOLDERS} = {}) {
         const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
         const folders = [], seen = new Set();
         for (const f of Array.isArray(r.folders) ? r.folders : []) {
-            if (folders.length >= MAX_FOLDERS) break;
+            if (folders.length >= maxFolders) break;
             if (!f || typeof f !== 'object') continue;
             const id = String(f.id ?? ''); if (!FID.test(id) || seen.has(id)) continue;
             seen.add(id);
@@ -44,7 +48,7 @@
             let d = 1;
             if (f.parent) {
                 const pd = fix(byId.get(f.parent));
-                if (pd >= MAX_DEPTH) { let p = byId.get(f.parent); while (p && depth.get(p.id) >= MAX_DEPTH) p = byId.get(p.parent); f.parent = p ? p.id : null; d = p ? depth.get(p.id) + 1 : 1; }
+                if (pd >= maxDepth) { let p = byId.get(f.parent); while (p && depth.get(p.id) >= maxDepth) p = byId.get(p.parent); f.parent = p ? p.id : null; d = p ? depth.get(p.id) + 1 : 1; }
                 else d = pd + 1;
             }
             depth.set(f.id, d); return d;
@@ -55,12 +59,13 @@
         let n = 0;
         for (const [k, v] of Object.entries(rawOf)) {
             if (n >= MAX_ENTRIES) break;
-            if (!ITEM_ID[kind].test(k) || typeof v !== 'string' || !byId.has(v)) continue;
+            if (!itemId.test(k) || typeof v !== 'string' || !byId.has(v)) continue;
             of[k] = v; n++;
         }
         const closed = [...new Set((Array.isArray(r.closed) ? r.closed : []).filter(id => typeof id === 'string' && byId.has(id)))];
         return {folders, of, closed};
     }
+    const cleanKind = (raw, kind) => cleanTree(raw, {itemId: ITEM_ID[kind]});
     function readAll() {
         let raw = null;
         try { raw = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) { raw = null; }
@@ -81,13 +86,26 @@
     function isInside(data, id, ancestor) { let f = folderById(data, id); while (f) { if (f.id === ancestor) return true; f = f.parent ? folderById(data, f.parent) : null; } return false; }
     const pathOf = (data, id) => { const out = []; let f = folderById(data, id); while (f) { out.unshift(f.id); f = f.parent ? folderById(data, f.parent) : null; } return out; };
     /** peut-on mettre le dossier id dans parent (null = premier niveau) ? renvoie un message si non */
-    function moveFolderError(data, id, parent) {
+    function moveFolderError(data, id, parent, maxDepth = MAX_DEPTH) {
         if (!parent) return '';
         if (parent === id) return 'Un dossier ne peut pas aller dans lui-même.';
         if (isInside(data, parent, id)) return 'Un dossier ne peut pas aller dans un de ses propres sous-dossiers.';
-        if (depthOf(data, parent) + heightOf(data, id) > MAX_DEPTH) return 'Trois niveaux de dossiers au plus : choisis un dossier moins profond.';
+        if (depthOf(data, parent) + heightOf(data, id) > maxDepth) return 'Trois niveaux de dossiers au plus : choisis un dossier moins profond.';
         return '';
     }
+    /** supprimer un dossier dans l'arbre d (changé sur place) : ses sous-dossiers prennent sa place, ses éléments remontent d'un niveau */
+    function removeFolder(d, id) {
+        const at = d.folders.findIndex(x => x.id === id); if (at < 0) return;
+        const parent = d.folders[at].parent || null;
+        const kids = d.folders.filter(x => x.parent === id);
+        kids.forEach(k => { k.parent = parent; });
+        d.folders = d.folders.filter(x => x.id !== id && !kids.includes(x));
+        d.folders.splice(Math.min(at, d.folders.length), 0, ...kids); // les sous-dossiers prennent sa place
+        Object.keys(d.of).forEach(k => { if (d.of[k] === id) { if (parent) d.of[k] = parent; else delete d.of[k]; } });
+        d.closed = (d.closed || []).filter(x => x !== id);
+    }
+    /** combien d'éléments dans un dossier et ses sous-dossiers */
+    const countIn = (data, id) => Object.values(data.of).filter(v => v === id).length + childrenOf(data, id).reduce((n, c) => n + countIn(data, c.id), 0);
     const clone = d => JSON.parse(JSON.stringify(d));
 
     /** ↶ chaque rangement se défait */
@@ -166,16 +184,7 @@
     /** supprimer : ses éléments et ses sous-dossiers remontent d'un niveau, rien n'est supprimé */
     function deleteFolder(kind, id) {
         const f = folderById(read(kind), id); if (!f || kiosk()) return;
-        commit(kind, `Dossier « ${f.name} » supprimé : son contenu remonte d’un niveau`, d => {
-            const at = d.folders.findIndex(x => x.id === id); if (at < 0) return;
-            const parent = d.folders[at].parent || null;
-            const kids = d.folders.filter(x => x.parent === id);
-            kids.forEach(k => { k.parent = parent; });
-            d.folders = d.folders.filter(x => x.id !== id && !kids.includes(x));
-            d.folders.splice(Math.min(at, d.folders.length), 0, ...kids); // les sous-dossiers prennent sa place
-            Object.keys(d.of).forEach(k => { if (d.of[k] === id) { if (parent) d.of[k] = parent; else delete d.of[k]; } });
-            d.closed = d.closed.filter(x => x !== id);
-        });
+        commit(kind, `Dossier « ${f.name} » supprimé : son contenu remonte d’un niveau`, d => removeFolder(d, id));
     }
     function toggleFolder(kind, id) {
         const d = read(kind); if (!folderById(d, id)) return;
@@ -368,5 +377,7 @@
         });
     }
 
-    window.LCNDA_SIDE_FOLDERS = {KEY, read, readAll, write: writeKind, clean: cleanKind, sectionHtml, bind, openRange, rangeButtonHtml, forget, moveFolderError, MAX_DEPTH, MAX_FOLDERS};
+    /** 🌳 la logique de l'arbre, sans stockage ni dessin : partagée avec les 📁 Dossiers de « Mes fiches » (heritage-fiches.js) */
+    const tree = {clean: cleanTree, childrenOf, folderById, depthOf, heightOf, isInside, pathOf, moveFolderError, removeFolder, countIn, newId, cleanName, FID};
+    window.LCNDA_SIDE_FOLDERS = {KEY, read, readAll, write: writeKind, clean: cleanKind, sectionHtml, bind, openRange, rangeButtonHtml, forget, moveFolderError, MAX_DEPTH, MAX_FOLDERS, tree};
 })();

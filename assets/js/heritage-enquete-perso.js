@@ -32,7 +32,9 @@
  *     notaires, dates, méthode, où j'en suis, contradictions, hypothèses en %, mur d'enquête, journée de l'acte, registres, comparer deux images) (bibliothèque : Sur la personne, Pour chercher, Pour s'organiser, Pour conclure) : automatiques (lib/enquete_blocs.php,
  *     un seul appel, seulement montrés et dépliés) ou à remplir (perso.bx) ; 16. 🗂 sections (perso.groups, layout.parent) ;
  *     17. 📒 « Comme dans les fiches » (heritage-fiches.js, LCNDA_EXT.fichesBlocks) et 📷 enquête photo reliée (perso.fb).
- * Mode consultation : rien à modifier, la page telle qu'elle a été rangée. Essais : tests/test-enquete-perso.js, tests/test-enquete-blocs.js,
+ * 18. ⭐ « Mes blocs » (heritage-mes-blocs.js, chargé avant) : dans « ＋ Ajouter un bloc », les blocs à soi faits pour les Enquêtes (Réglages →
+ *     Éditeur de blocs) et « ＋ Créer mon bloc… » (l'éditeur, « Enquêtes » déjà coché) ; le bloc posé suit sa définition.
+ * Mode consultation : rien à modifier, la page telle qu'elle a été rangée. Essais : tests/test-mes-blocs.js, tests/test-enquete-perso.js, tests/test-enquete-blocs.js,
  * tests/test-fiches-blocs-communs.js (les blocs riches dans une fiche)
  */
 (() => {
@@ -1175,6 +1177,8 @@
     const alsoDefault = (dlg, key, value) => { if (!dlg.querySelector('[name=as_default]')?.checked) return; const d = defaults(); d[key] = clone(value); lsSet(KEY, d); };
     /** ＋ la bibliothèque des blocs ; target : la section où mettre le bloc choisi */
     function openLibrary(target = '') {
+        const MB = ext.mesBlocs; // ⭐ « Mes blocs » (heritage-mes-blocs.js) : les définitions d'abord
+        if (MB && !MB.loaded()) { MB.load().then(() => openLibrary(target)).catch(() => {}); return; }
         const e = E(), g = target ? e.groups.find(x => x.id === target) : null;
         if (target && !g) target = '';
         const moreKeys = MORE.map(m => m[0]);
@@ -1193,9 +1197,10 @@
         // 🗂 rubriques repliables + 🔍 recherche (heritage-blocs-communs.js) ; les sortes de la bibliothèque commune vont dans la rubrique qu'elles disent (ENQ_GROUP)
         const xLib = X3()?.libFor ? X3().libFor('enquete') : X3()?.LIB || [], xGroup = k => X3()?.ENQ_GROUP?.[k] || '';
         const xCard = ([k, h]) => card(`data-enq-lib-xkind="${k}"`, KINDS[k][0], T(KINDS[k][1]), T(h));
-        const grp = (k, n, inner, open = true) => `<details class="blk-lib-grp" data-blk-lib-grp="${k}"${open ? ' open' : ''}><summary><h3>${esc(n)}</h3></summary><div class="enq-lib-grid"${['hidden', 'own'].includes(k) ? '' : ` data-enq-lib-sec="${k}"`}>${inner}</div></details>`;
+        const grp = (k, n, inner, open = true) => `<details class="blk-lib-grp" data-blk-lib-grp="${k}"${open ? ' open' : ''}><summary><h3>${esc(n)}</h3></summary><div class="enq-lib-grid"${['hidden', 'own', 'mine'].includes(k) ? '' : ` data-enq-lib-sec="${k}"`}>${inner}</div></details>`;
         const secs = LIB_SECTIONS.map(([k, n]) => grp(k, T(n), MORE.filter(m => m[5] === k).map(moreCard).join('') + xLib.filter(([x]) => xGroup(x) === k).map(xCard).join(''))).join('');
         const dlg = dialog('enq-lib', g ? T('SECTION « {t} »', {t: g.title}) : T('BIBLIOTHÈQUE DES BLOCS'), `＋ ${T('Ajouter un bloc')}`, `${X3()?.libSearchHtml ? X3().libSearchHtml() : ''}${hiddenB.length || hiddenC.length ? grp('hidden', T('Blocs cachés'), `${hiddenB.map(b => card(`data-enq-lib-show="${b[0]}"`, b[1], T(b[2]), T(b[3]))).join('')}${hiddenC.map(c => card(`data-enq-lib-show="${c.id}"`, c.icon || (isGroup(c.id) ? '🗂' : '📝'), c.title, isGroup(c.id) ? T('Section') : T(KINDS[c.kind]?.[1] || ''))).join('')}`) : ''}
+            ${MB ? grp('mine', `⭐ ${T('Mes blocs')}`, `${MB.cardsFor('enquete').map(d => card(`data-enq-lib-mine="${d.id}"`, d.icon, d.name, d.hint)).join('')}${card('data-enq-lib-mine-new', '＋', T('Créer mon bloc…'), T('Un bloc à toi, fait de morceaux, pour tes enquêtes'))}`) : ''}
             ${secs}
             ${grp('fiches', T('Comme dans les fiches'), fbCards)}
             ${grp('own', T('Tes propres cadres'), `${PRESETS.map(([n, ic, k], i) => card(`data-enq-lib-preset="${i}"`, ic, T(n), T(KINDS[k][1]))).join('')}${xLib.filter(([x]) => !LIB_SECTIONS.some(([k]) => k === xGroup(x))).map(xCard).join('')}${card('data-enq-lib-blank', '✎', T('Un cadre vide…'), T('Ton titre, ton icône, ta couleur : texte, liste, budget, tableau…'))}${target ? '' : card('data-enq-lib-group', '🗂', T('Une section…'), T('Un grand titre qui range plusieurs blocs'))}`)}`, {okLabel: ''});
@@ -1208,6 +1213,8 @@
             else if (gr) { dlg.close(); openGroupDialog(null); }
             else if (ev.target.closest('[data-enq-lib-fb]')) { dlg.close(); addFb(ev.target.closest('[data-enq-lib-fb]').dataset.enqLibFb, target); }
             else if (ev.target.closest('[data-enq-lib-preset-text]')) { dlg.close(); await addCustom({title: T('Texte'), icon: '📝', kind: 'text', group: target}); }
+            else if (ev.target.closest('[data-enq-lib-mine]')) { dlg.close(); const def = MB?.byId(ev.target.closest('[data-enq-lib-mine]').dataset.enqLibMine); if (def) await addMine(def, target); }
+            else if (ev.target.closest('[data-enq-lib-mine-new]')) { dlg.close(); MB?.openEditor({targets: ['enquete']}); }
             else if (ev.target.closest('[data-enq-lib-xkind]')) { dlg.close(); const k = ev.target.closest('[data-enq-lib-xkind]').dataset.enqLibXkind; await addCustom({title: T(KINDS[k][1]), icon: KINDS[k][0], kind: k, group: target}); }
         });
     }
@@ -1215,6 +1222,11 @@
         const k = KINDS[kind] ? kind : 'text';
         const c = {id: uid('c_'), title: String(title).slice(0, 80), icon: String(icon || '').slice(0, 8), kind: k, text: '', items: [], ...(X3()?.KINDS?.[k] ? X3().fresh(k) : {}), ...(/^#[0-9a-f]{6}$/i.test(String(color || '')) ? {color} : {})};
         await save(p => { own(p, 'custom').push(c); const L = own(p, 'layout'); L.order = [...L.order.filter(k => k !== c.id), c.id]; L.hidden = L.hidden.filter(k => k !== c.id); if (group) { L.parent = obj(L.parent); L.parent[c.id] = group; } }, T('Cadre « {t} » ajouté', {t: c.title}));
+    }
+    /** ⭐ un bloc de « Mes blocs » : il renvoie à sa définition (heritage-mes-blocs.js), ses morceaux prêts à remplir ; « ↶ Annuler » le retire */
+    async function addMine(def, group = '') {
+        const c = ext.mesBlocs.instance(def);
+        await save(p => { own(p, 'custom').push(c); const L = own(p, 'layout'); L.order = [...L.order.filter(k => k !== c.id), c.id]; L.hidden = L.hidden.filter(k => k !== c.id); L.widths = obj(L.widths); L.widths[c.id] = '12'; if (group) { L.parent = obj(L.parent); L.parent[c.id] = group; } }, T('Bloc « {t} » ajouté', {t: c.title}));
     }
     /* 🗂 les sections : un grand titre (sur-titre, icône) qui range plusieurs blocs */
     function openGroupDialog(key) {
@@ -1285,7 +1297,7 @@
     function openCustomDialog(key, group = '') {
         const c = key ? E().custom.find(x => x.id === key) : null;
         const col0 = /^#[0-9a-f]{6}$/i.test(String(c?.color || '')) ? c.color : '';
-        const dlg = dialog('enq-cust-dlg', T('CADRE À TOI'), c ? T('Titre et icône du cadre') : T('Un cadre à toi'), `<div class="form-grid"><label class="span-2">${esc(T('Titre'))}<input name="title" maxlength="80" required value="${esc(c?.title || '')}" placeholder="${esc(T('Ex. Hypothèses'))}"></label><label>${esc(T('Icône'))}<input name="icon" maxlength="8" value="${esc(c?.icon || '📝')}"></label>${c ? '' : `<label>${esc(T('Sorte'))}<select name="kind">${Object.entries(KINDS).map(([k, [ic, l]]) => `<option value="${k}">${ic} ${esc(T(l))}</option>`).join('')}</select></label>`}</div>
+        const dlg = dialog('enq-cust-dlg', T('CADRE À TOI'), c ? T('Titre et icône du cadre') : T('Un cadre à toi'), `<div class="form-grid"><label class="span-2">${esc(T('Titre'))}<input name="title" maxlength="80" required value="${esc(c?.title || '')}" placeholder="${esc(T('Ex. Hypothèses'))}"></label><label>${esc(T('Icône'))}<input name="icon" maxlength="8" value="${esc(c?.icon || '📝')}"></label>${c ? '' : `<label>${esc(T('Sorte'))}<select name="kind">${Object.entries(KINDS).filter(([k]) => k !== 'mine').map(([k, [ic, l]]) => `<option value="${k}">${ic} ${esc(T(l))}</option>`).join('')}</select></label>`}</div>
             <fieldset class="enq-look-f"><legend>${esc(T('Couleur'))}</legend><div class="enq-swatches">${['', ...COLORS].map(x => `<label class="enq-swatch${x ? '' : ' is-none'}" title="${esc(x || T('Sans couleur'))}"${x ? ` style="--sw:${x}"` : ''}><input type="radio" name="color" value="${x}"${col0 === x ? ' checked' : ''}><span>${x ? '' : '∅'}</span></label>`).join('')}</div></fieldset>`);
         dlg.querySelector('form').addEventListener('submit', async ev => {
             ev.preventDefault(); const f = ev.target, title = f.title.value.trim();
