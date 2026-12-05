@@ -44,7 +44,10 @@
     const nameOf = p => {
         if (!p) return '';
         if (typeof A().personName === 'function') { try { const n = A().personName(p); if (n) return String(n); } catch (_) {} }
-        return [p.prefix, p.first_name, p.middle_name, p.last_name, p.suffix].map(x => String(x || '').trim()).filter(Boolean).join(' ') || String(p.name || p.title || '');
+        // une particule (de, d', van…) va devant le nom ; un titre (Dr, Abbé…) devant le prénom (comme app.js personName)
+        const pre = String(p.prefix || '').trim(), last = String(p.last_name || '').trim(), part = pre && /^(?:de|d['’]|du|des|de la|de l['’]|le|la|les|l['’]|van|van der|van den|van de|von|von der|von und zu|zu|di|da|del|della|dello|dos|das|do|ter|ten|af|av|y)$/i.test(pre);
+        const lastFull = part && last ? (/['’]$/.test(pre) ? pre + last : `${pre} ${last}`) : (last || (part ? pre : ''));
+        return [part ? '' : pre, p.first_name, p.middle_name, lastFull, p.suffix].map(x => String(x || '').trim()).filter(Boolean).join(' ') || String(p.name || p.title || '');
     };
     const lifeOf = p => { const b = p?.birth_year || '', d = p?.death_year || ''; return b || d ? `${b || '?'}–${d}` : ''; };
     const GENDER = {male: 'Homme', female: 'Femme', nonbinary: 'Non binaire', unknown: 'Inconnu'};

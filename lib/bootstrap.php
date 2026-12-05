@@ -1434,15 +1434,25 @@ function request_json(): array
     return is_array($data) ? $data : $_POST;
 }
 
+/** Une particule de nom (de, d', du, van, von…) : elle s'écrit devant le NOM, pas devant le prénom. */
+function name_prefix_is_particle(string $prefix): bool
+{
+    return (bool) preg_match("/^(?:de|d['’]|du|des|de la|de l['’]|le|la|les|l['’]|van|van der|van den|van de|von|von der|von und zu|zu|di|da|del|della|dello|dos|das|do|ter|ten|af|av|y)$/iu", trim($prefix));
+}
+
+/** « Jean de LACOMBE », « Jeanne d'ARC », mais « Dr Jean LACOMBE » : la particule va devant le nom, un titre devant le prénom. */
 function full_name(array $person): string
 {
-    return trim(implode(' ', array_filter([
-        $person['prefix'] ?? '',
+    $pre = trim((string) ($person['prefix'] ?? '')); $last = trim((string) ($person['last_name'] ?? ''));
+    $part = $pre !== '' && name_prefix_is_particle($pre);
+    $lastFull = $part ? ($last === '' ? $pre : (preg_match("/['’]$/u", $pre) ? $pre . $last : $pre . ' ' . $last)) : $last;
+    return trim(preg_replace('/\s+/u', ' ', implode(' ', array_filter([
+        $part ? '' : $pre,
         $person['first_name'] ?? '',
         $person['middle_name'] ?? '',
-        $person['last_name'] ?? '',
+        $lastFull,
         $person['suffix'] ?? '',
-    ])));
+    ]))));
 }
 
 function log_change(PDO $pdo, string $entityType, ?int $entityId, string $action, string $summary, ?array $before = null, ?array $after = null): void

@@ -195,7 +195,12 @@
     const accord = (who, word, opts) => window.LCNDA_ACCORD ? window.LCNDA_ACCORD.accord(who, word, opts) : String(word?.m ?? word ?? '');
     const lifeText = (status, gender) => { if (window.LCNDA_ACCORD) return window.LCNDA_ACCORD.life(status, gender); const m = gender === 'male'; return ({living: m ? 'Vivant' : 'Vivante', deceased: m ? 'Décédé' : 'Décédée', unknown: 'À vérifier'}[status] || 'À vérifier'); };
     const genderText = gender => ({male:'Masculin', female:'Féminin', nonbinary:'Autre / non binaire', unknown:'Non renseigné'}[gender] || 'Non renseigné');
-    const personName = person => [person.prefix, person.first_name, person.middle_name, person.last_name, person.suffix].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim() || 'Personne sans nom';
+    /* le préfixe : une particule (de, d', du, van, von…) va devant le NOM (« Jean de LACOMBE », « Jeanne d'ARC ») ; un titre (Dr, Abbé…) devant le prénom */
+    const NAME_PARTICLE = /^(?:de|d['’]|du|des|de la|de l['’]|le|la|les|l['’]|van|van der|van den|van de|von|von der|von und zu|zu|di|da|del|della|dello|dos|das|do|ter|ten|af|av|y)$/i;
+    const nameParts = person => { const pre = String(person.prefix || '').trim(), last = String(person.last_name || '').trim(), part = pre && NAME_PARTICLE.test(pre);
+        const lastFull = part && last ? (/['’]$/.test(pre) ? pre + last : `${pre} ${last}`) : last;
+        return [part ? '' : pre, person.first_name, person.middle_name, lastFull || (part ? pre : ''), person.suffix]; };
+    const personName = person => nameParts(person).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim() || 'Personne sans nom';
     const years = person => {
         const birth = person.birth_date || person.birth_year || '?';
         const death = person.death_date || (person.living_status === 'living' ? 'aujourd’hui' : person.death_year || '?');
