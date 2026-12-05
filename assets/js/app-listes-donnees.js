@@ -9,6 +9,7 @@
  *     fields: [{key, label, type: 'text'|'number'|'year'|'enum'|'place'|'bool'|'date'|'url', values?: […]}],
  *     period: row => [de, à],                      // « 📅 Période » (à = null → une seule année)
  *     geo: row => [lat, lon],                      // « 📍 Autour de… » + 🗺 carte
+ *     mapPoint?: row => ({color, r, stroke, sw, n, ink}), mapLayer?: rows => ({paths, points, cluster})   // 🗺 l'allure des points, ce qui est dessiné dessous
  *     open: row => …,                              // un clic sur la ligne
  *     installed: () => bool | Promise, install: (hôte) => …,   // packs : sinon une offre « 📦 Installer »
  *     enabled: () => bool,                         // facultatif : false = pas montrée (ex. fonction éteinte dans Réglages)
@@ -462,13 +463,17 @@
         ws()?.querySelector('[data-ld-back-map]')?.remove();
         const was = ext.carteFiche?.of?.(res), oldCtl = was && ext.miniMapOf?.(res); // redessinée sur place (ex. 👪 les lieux arrivent) : même cadrage, la fiche reste ouverte
         if (oldCtl) { if (!cur.mapView) cur.mapView = oldCtl.getView?.() || null; const r0 = res.__ldMapRows?.[was.current()]; if (r0 && !cur.mapReopen) cur.mapReopen = rowKeyOf(d, r0); }
-        cur.rows.forEach(r => { const g = geoOf(d, r); if (g) { rows.push(r); pts.push({lat: g[0], lon: g[1], label: pointLabel(d, r), color: '#0066cc'}); } }); // au survol : le titre et la date
+        const styleOf = r => { try { const o = d.mapPoint?.(r); return o && typeof o === 'object' ? o : null; } catch (_) { return null; } }; // d.mapPoint(row) : {color, r, stroke, sw, n, ink} (ex. 🚇 une station blanche cerclée de noir)
+        cur.rows.forEach(r => { const g = geoOf(d, r); if (g) { rows.push(r); pts.push({lat: g[0], lon: g[1], label: pointLabel(d, r), color: '#0066cc', ...styleOf(r)}); } }); // au survol : le titre et la date
         if (st.near) pts.push({lat: st.near.lat, lon: st.near.lon, label: st.near.title, color: '#d4380d', n: '★'});
         if (!rows.length) { res.innerHTML = A().empty ? A().empty(T('Aucune de ces lignes n’a de position sur la carte.'), {icon: '🗺'}) : ''; paintMore(); return; }
         const view = cur.mapView; cur.mapView = null;
         const circles = [...(st.near && Number(st.near.km) > 0 ? [{lat: st.near.lat, lon: st.near.lon, km: Number(st.near.km)}] : []), // + 👪 les cercles des lieux de la famille (app-listes-reunies-plus.js)
             ...(ext.listesCarteFamille?.(d, st, pts, () => { if (cur.st === st && st.view === 'map' && res.isConnected) paintMap(res); }) || [])];
-        res.innerHTML = `${ext.miniMap ? ext.miniMap(pts, [], {height: 520, view, circles}) : `<p>${esc(T('La carte n’est pas chargée.'))}</p>`}<div class="ld-map-note" data-ld-map-note aria-live="polite"></div>`;
+        // d.mapLayer(rows) : ce que la liste ajoute sous ses points (🚇 le tracé des lignes à leur couleur, les stations) : {paths, points, cluster}
+        let lay = null; try { lay = d.mapLayer?.(rows, st) || null; } catch (e) { console.error(e); }
+        const lpaths = Array.isArray(lay?.paths) ? lay.paths : [], lpts = Array.isArray(lay?.points) ? lay.points : [];
+        res.innerHTML = `${ext.miniMap ? ext.miniMap([...pts, ...lpts], lpaths, {height: 520, view, circles, ...(lay && typeof lay.cluster === 'boolean' ? {cluster: lay.cluster} : {})}) : `<p>${esc(T('La carte n’est pas chargée.'))}</p>`}<div class="ld-map-note" data-ld-map-note aria-live="polite"></div>`;
         const marks = [...res.querySelectorAll('.h-map-point')];
         const CF = ext.carteFiche;
         marks.forEach((m, i) => {
@@ -503,6 +508,7 @@
         if (reopen && cf) { const i = rows.findIndex(r => rowKeyOf(d, r) === reopen); if (i >= 0) setTimeout(() => { if (res.isConnected) cf.open(i); }, 0); }
         if (cur.mapFocus && ctl) { const g = cur.mapFocus, i = rows.findIndex(r => { const x = geoOf(d, r); return x && Math.abs(x[0] - g[0]) < 1e-9 && Math.abs(x[1] - g[1]) < 1e-9; }); if (marks[i]) { marks[i].focus({preventScroll: true}); } }
         cur.mapFocus = null;
+        if (d.paintedOnMap) { try { d.painted?.(res, pageApi()); } catch (e) { console.error(e); } } // (ex. 🚇 la barre « Installés : 🗺 Valombre » aussi au-dessus de la carte)
         paintMore();
     }
     /* ── 🗺 la fiche d'un point (app-carte-fiche.js) : un titre, les colonnes montrées (au plus 6), 👪 Dans la famille, ↗ la source ── */

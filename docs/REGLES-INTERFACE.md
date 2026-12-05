@@ -142,6 +142,7 @@ Maquette : `docs/design/harmonisation-L.html` (versions « Proposé »).
   - Les deux états d'une même page (lecture / organisation) gardent les mêmes boutons aux mêmes places (une seule clé) ; un bouton d'organisation (« ＋ Bloc ») reste en lecture et y passe tout seul.
   - Une page qui range déjà sa barre elle-même (enquête : « Boutons du haut » ; fiche personne : « Boutons de l'en-tête ») garde son réglage : `data-bar-own` (débordement seulement) et « ⚙ Réorganiser cette barre… » ouvre sa propre fenêtre.
   - Consultation, base en lecture seule, appareil invité : la barre telle qu'elle a été rangée, sans « ⚙ Réorganiser ».
+  - **Règle durable, pour toute nouvelle barre (pages, fenêtres, panneaux, ex. 🗺 Plan du réseau `data-bar-key="metros-plan"`)** : jamais une rangée de boutons faite à la main ; toujours `app-barres.js` (`data-bar-key`, `data-bar-item`, `UI.bars.arrange(row)`), donc « ⚙ Réorganiser dans ⋯ », une seule ligne sur grand écran, le reste dans ⋯. Style : traits noirs nets, coins carrés, ombre bleue décalée ; thème sombre ; rien ne déborde à 390 px. Un essai vérifie la barre (classe `bar-on`, ⋯ et « ⚙ Réorganiser ») et la largeur à 1440 et 390 px, clair et sombre.
 
 ## Premier lancement et base d'exemple (validé)
 

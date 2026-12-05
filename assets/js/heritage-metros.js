@@ -16,10 +16,17 @@
  *    grandi (arrêts ouverts par année), les arrêts dans l'ordre sur un trait de sa couleur avec leurs correspondances, sources ↗ ;
  *    « 📊 En faire un diagramme » dit clairement qu'un nouveau diagramme « Plan de métro » est créé dans l'onglet Diagrammes.
  *  - Diagrammes, 🚇 Plan de métro : « Partir des données » → « 🚇 Un vrai réseau… » (une ville installée, ses lignes au choix).
+ *  - 🗺 Plan du réseau (networkPlan) : la carte d'une ville installée, chaque ligne d'un trait de sa couleur, stations en ronds blancs
+ *    cerclés de noir (correspondances plus grosses) ; à gauche : 🔎 une station, opacité (fond / lignes), pastilles rondes des lignes
+ *    (montrer / cacher, Toutes / Aucune), Stations / 👻 fermées / 🚪 Sorties (zoom ≥ 16) ; tracé « d'une station à l'autre (comme
+ *    JPGR) » ou « le long des voies » (gardé : localStorage « lcnda-metros-plan ») ; dessous : la station cliquée (lignes et « desservie
+ *    depuis », sorties : un clic la centre), le tableau des lignes (un clic : cette ligne seule). Barre ⚙ app-barres.js (« metros-plan »).
+ *    Ouvert depuis la barre « Installés » des listes, la liste des villes, la fiche d'une ligne ou d'une station.
+ *    La carte des listes (lignes, stations) dessine aussi le tracé des lignes et les stations (mapLayer / mapPoint du moteur).
  *  - La fiche d'une personne (🌍 Le monde autour) : les gares et arrêts près de ses lieux, à son époque (seulement ceux déjà ouverts).
  * window.LCNDA_EXT.metros = {index, refresh, installedList, isInstalled, packName, approx, entryOf, load, loadAll, offerHtml, install, remove,
  *   catalogDialog, stationCard, lineCard, nearPlace, nearLife, metroSpec, pickNetwork, stationRows, lineRows, oldRows, wireDiagram}
- * Le « 👁 Ce que je vois » (photo-guide) n'est pas encore fait. Essai : tests/test-metros.js.
+ * Le « 👁 Ce que je vois » (photo-guide) n'est pas encore fait. Essais : tests/test-metros.js, tests/test-metros-plan.js.
  */
 (function (root) {
     'use strict';
@@ -77,7 +84,7 @@
     const installedList = () => { ensure(); return [...installed].sort((a, b) => (isVille(b) - isVille(a)) || packName(a).localeCompare(packName(b), 'fr')); };
     const LISTS = ['metros_stations', 'metros_lignes', 'metros_trams'];
     function changed() {
-        packs.forEach((p, id) => { if (!installed.has(id)) packs.delete(id); });
+        packs.forEach((p, id) => { if (!installed.has(id)) packs.delete(id); }); ready.forEach((p, id) => { if (!installed.has(id)) ready.delete(id); });
         LISTS.forEach(id => { try { E()?.forget?.(id); } catch (_) {} });
         paintOffers();
         try { root.dispatchEvent?.(new CustomEvent('lcnda:metros', {detail: {installed: installedList()}})); } catch (_) {}
@@ -110,7 +117,7 @@
     }
     function load(id) {
         if (!PACK_RE.test(String(id))) return Promise.reject(new Error(T('Pack inconnu.')));
-        if (!packs.has(id)) packs.set(id, readGz(`assets/data/${id}.json.gz`).then(j => normalize(id, j)).catch(e => { packs.delete(id); throw e; }));
+        if (!packs.has(id)) packs.set(id, readGz(`assets/data/${id}.json.gz`).then(j => { const P = normalize(id, j); ready.set(id, P); return P; }).catch(e => { packs.delete(id); throw e; }));
         return packs.get(id);
     }
     async function loadAll() { await refresh(); const out = []; for (const id of installedList()) { try { out.push(await load(id)); } catch (_) {} } return out; }
@@ -152,7 +159,7 @@
         const row = e => { const on = installed.has(e.pack), n = e.n, sub = isVille(e.pack) ? `${paysName(e.c)}${e.modes?.length ? ' · ' + e.modes.map(modeLabel).join(', ') : ''}` : T('gares et haltes, ouvertes ou fermées ; tramways d’autrefois');
             const cnt = Number(e.stations) ? ` · ${esc(T('{n} stations', {n: nf(e.stations)}))}` : '';
             return `<li class="mtr-cat-row${on ? ' is-on' : ''}" data-mtr-cat-row="${esc(fold(n + ' ' + e.c + ' ' + paysName(e.c)))}"><span class="mtr-cat-name"><b>${esc(n)}</b>${on ? ` · ${esc(T('installé'))}` : ''}<br><small class="muted">${esc(sub)}${cnt}</small></span>`
-                + `<span class="mtr-cat-act">${k ? '' : offerHtml(e.pack)}</span></li>`; };
+                + `<span class="mtr-cat-act">${on && isVille(e.pack) ? netBtn(e.pack) + ' ' : ''}${k ? '' : offerHtml(e.pack)}</span></li>`; };
         const villes = idx.villes.slice().sort((a, b) => (a.c === 'FR' ? -1 : 0) - (b.c === 'FR' ? -1 : 0) || paysName(a.c).localeCompare(paysName(b.c), 'fr') || a.n.localeCompare(b.n, 'fr'));
         const pays = idx.pays.slice().sort((a, b) => (a.c === 'FR' ? -1 : 0) - (b.c === 'FR' ? -1 : 0) || a.n.localeCompare(b.n, 'fr'));
         const liens = (idx.liens || []).filter(l => /^https:\/\//.test(l.url || ''));
@@ -187,7 +194,9 @@
     async function lineRows() {
         const out = [];
         for (const P of await loadAll()) for (const l of P.lines) {
-            const st = l.stops.map(x => P.byId.get(x)).filter(Boolean), mid = st[Math.floor(st.length / 2)] || (P.stations.find(s => s.lines.includes(l.id)));
+            // 🗺 le point de la ligne (sa pastille, sur la carte de la liste) : entre ses deux arrêts du milieu, pas sur une station
+            const st = l.stops.map(x => P.byId.get(x)).filter(Boolean), m1 = st[Math.floor(st.length / 2)], m0 = st[Math.floor(st.length / 2) - 1];
+            const mid = m0 && m1 ? {lat: (m0.lat + m1.lat) / 2, lon: (m0.lon + m1.lon) / 2} : m1 || P.stations.find(s => s.lines.includes(l.id));
             out.push({line: lineLabel(l), where: P.n, mode: modeLabel(l.mode), opened: l.opened || null, closed: l.closed || null, state: l.state === 'open' || !l.state ? T('Ouverte') : T('Fermée'), stations: st.length || P.stations.filter(s => s.lines.includes(l.id)).length,
                 lat: mid?.lat ?? null, lon: mid?.lon ?? null, wd: wdUrl(l.wd), osm: osmUrl(l.osm), _p: P.id, _id: l.id, _c: l.colour});
         }
@@ -217,7 +226,7 @@
             + (s.entrances ? `<div><dt>${esc(T('Sorties'))}</dt><dd>${esc(nf(s.entrances))}</dd></div>` : '')
             + `<div><dt>${esc(T('Position'))}</dt><dd>${esc(`${s.lat.toFixed(5)}, ${s.lon.toFixed(5)}`)}</dd></div></dl>`
             + `<p class="mtr-src"><small>${esc(T('Sources :'))} ${src || '—'}<br><span class="muted">${esc(P.licence)}</span></small></p>`
-            + (P.kind === 'ville' && ls.length ? planCta(P, ls.map(l => l.id), ls.length > 1) : '')
+            + (P.kind === 'ville' && ls.length ? `<p class="mtr-net-row">${netBtn(P.id, {station: s.id})}</p>` + planCta(P, ls.map(l => l.id), ls.length > 1) : '')
             + '</div>';
     }
     async function stationCard(packId, sid) {
@@ -257,6 +266,7 @@
                 + `${effOpen(s) ? ` <small class="muted">${esc(String(effOpen(s)))}</small>` : ''}${s.state === 'closed' ? ` <small class="mtr-badge is-closed">${esc(T('Fermée'))}</small>` : ''}`
                 + (other.length ? `<span class="mtr-stop-conn">${other.map(o => `<span class="mtr-line mtr-line-s"${o.colour ? ` style="--mtr-c:${o.colour}"` : ''} title="${esc(lineLabel(o))}"><i aria-hidden="true"></i>${esc(o.ref || lineLabel(o))}</span>`).join('')}</span>` : '') + `</li>`; }).join('')}</ol>`;
         const body = `<div class="mtr-card mtr-linecard">${head}<div class="mtr-tiles">${tiles}</div>`
+            + (P.kind === 'ville' ? `<p class="mtr-net-row">${netBtn(P.id, {line: l.id})}</p>` : '')
             + (P.kind === 'ville' && st.length > 1 ? planCta(P, [l.id], false) : '')
             + hist + conn + stops
             + `<p class="mtr-src"><small>${esc(T('Sources :'))} ${[link(osmUrl(l.osm), 'OpenStreetMap'), link(wdUrl(l.wd), 'Wikidata')].filter(Boolean).join(' ') || '—'}${P.licence ? `<br><span class="muted">${esc(P.licence)}</span>` : ''}</small></p></div>`;
@@ -381,27 +391,265 @@
         if (ext.openDiagramEditor) ext.openDiagramEditor(null, {spec}); else A().toast?.(T('Les diagrammes ne sont pas chargés.'), 'error');
     }
 
+    /* ─────────── 🗺 le plan du réseau d'une ville (sur la carte : les lignes à leur couleur, les stations, les sorties) ─────────── */
+    // comme le plan du « jeu de piste » de Paris : chaque ligne d'un trait de sa couleur, les stations en ronds blancs cerclés de noir,
+    // les correspondances plus grosses ; tracé « d'une station à l'autre » (comme JPGR) ou « le long des voies » (le tracé OSM du pack).
+    const PLAN_KEY = 'lcnda-metros-plan';
+    const planPrefs = () => { let v = {}; try { v = JSON.parse(localStorage.getItem(PLAN_KEY) || '{}') || {}; } catch (_) {}
+        const pct = (x, d) => (Number.isFinite(Number(x)) ? Math.max(0, Math.min(100, Math.round(Number(x)))) : d);
+        return {trace: v.trace === 'geo' ? 'geo' : 'stops', bg: pct(v.bg, 100), ln: pct(v.ln, 100), st: v.st !== false, ghost: v.ghost === true, exits: v.exits !== false}; };
+    const savePlanPrefs = p => { try { localStorage.setItem(PLAN_KEY, JSON.stringify(p)); } catch (_) {} };
+    const MODE_RANK = {subway: 0, light_rail: 1, monorail: 2, train: 3, tram: 4, funicular: 5, trolleybus: 6};
+    const WIDTH = {subway: 5, light_rail: 5, monorail: 4, train: 4, tram: 4, funicular: 3, trolleybus: 3};
+    const inkOf = hex => { if (!HEX.test(hex || '')) return '#fff'; const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6 ? '#111' : '#fff'; };
+    const colOf = l => l?.colour || '#5a7fb8';
+    const refOf = l => String(l.ref || l.name || l.id).slice(0, 6);
+    const natCmp = (a, b) => String(a).localeCompare(String(b), 'fr', {numeric: true});
+    /** le réseau d'un pack : les stations regroupées (même nom, à moins de 350 m : quais, métro et tram, grande gare) et les lignes rangées */
+    const NETS = new WeakMap();
+    function netOf(P) {
+        if (NETS.has(P)) return NETS.get(P);
+        const groups = [], byName = new Map(), ofStation = new Map();
+        P.stations.forEach(s => { const k = fold(s.name); let list = byName.get(k); if (!list) byName.set(k, list = []);
+            let g = list.find(x => km(x.lat0, x.lon0, s.lat, s.lon) < 0.35);
+            if (!g) { g = {id: s.id, name: s.name, members: [], lines: new Set(), lat0: s.lat, lon0: s.lon}; list.push(g); groups.push(g); }
+            g.members.push(s); s.lines.forEach(x => g.lines.add(x)); ofStation.set(s.id, g); });
+        groups.forEach(g => { const m = g.members.filter(s => s.lines.length).length ? g.members.filter(s => s.lines.length) : g.members;
+            g.lat = m.reduce((a, s) => a + s.lat, 0) / m.length; g.lon = m.reduce((a, s) => a + s.lon, 0) / m.length;
+            g.closed = g.members.every(s => s.state === 'closed');
+            g.exits = g.members.flatMap(s => P.exits.get(s.id) || []); });
+        const lines = P.lines.filter(l => l.stops.length > 1 || l.geo.length).sort((a, b) => ((MODE_RANK[a.mode] ?? 9) - (MODE_RANK[b.mode] ?? 9)) || natCmp(a.ref || a.name, b.ref || b.name));
+        const n = {groups, byId: new Map(groups.map(g => [g.id, g])), ofStation, lines};
+        NETS.set(P, n); return n;
+    }
+    /** les morceaux de trait d'une ligne : le long des voies (si le pack a son tracé) ou d'une station à l'autre */
+    function pathsOf(P, l, trace) {
+        if (trace === 'geo' && l.geo.length) return l.geo;
+        const st = l.stops.map(x => P.byId.get(x)).filter(Boolean);
+        return st.length > 1 ? [st.map(s => [s.lat, s.lon])] : [];
+    }
+    const lenOf = pieces => pieces.reduce((a, p) => { for (let i = 1; i < p.length; i++) a += km(p[i - 1][0], p[i - 1][1], p[i][0], p[i][1]); return a; }, 0);
+    /** l'année depuis laquelle une ligne passe à cette station (la plus tardive de la station et de la ligne, quand on la sait) */
+    const servedSince = (g, l) => { const ys = g.members.filter(s => s.lines.includes(l.id)).map(s => s.opened).filter(Number.isFinite); const a = ys.length ? Math.min(...ys) : null, b = Number.isFinite(l.opened) ? l.opened : null; return a && b ? Math.max(a, b) : a || b || null; };
+    // la taille des ronds suit le zoom (de loin : petits, pour voir les lignes ; de près : comme sur un plan)
+    const sizeK = z => (z < 12 ? 0.5 : z < 13.5 ? 0.7 : z < 15 ? 0.85 : 1);
+    const stationPt = (g, sel, k = 1) => ({lat: g.lat, lon: g.lon, label: g.name, color: '#fff', stroke: sel ? '#055dff' : '#111', sw: sel ? 4 : k < 0.6 ? 1.5 : 2, r: Math.round(((g.lines.size > 1 ? 7 : 4.5) * k + (sel ? 2 : 0)) * 10) / 10, key: `mtr-g|${g.id}`, cls: 'mtr-pt'});
+    const ghostPt = g => ({lat: g.lat, lon: g.lon, label: `👻 ${g.name}${g.members[0]?.closed ? ` (${T('fermée en {y}', {y: String(g.members[0].closed)})})` : ''}`, color: '#e4e4e4', stroke: '#777', sw: 1.5, dash: true, r: 4.5, key: `mtr-g|${g.id}`, cls: 'mtr-pt mtr-ghost'});
+    const HOW = {stairs: ['🪜', 'escalier'], esc: ['↗', 'escalator'], lift: ['🛗', 'ascenseur']};
+    const WHEEL = {y: ['♿', 'accessible en fauteuil'], l: ['♿', 'en partie accessible en fauteuil'], n: ['🚫', 'pas accessible en fauteuil']};
+    const exitLabel = e => [e.ref ? T('Sortie {r}', {r: e.ref}) : T('Sortie', {ctx: 'metro'}), e.name].filter(Boolean).join(' · ');
+
+    /** 🗺 Plan du réseau : ouvre la fenêtre (ville installée ; au besoin une ligne seule ou une station choisie) */
+    async function networkPlan(packId, {line = '', station = ''} = {}) {
+        await refresh();
+        const villes = installedList().filter(isVille);
+        if (!packId || !villes.includes(packId)) packId = villes[0];
+        if (!packId || !ext.openDialog || !ext.miniMap) { A().toast?.(T('Aucune ville téléchargée : télécharge d’abord un réseau (🧰 Données → 🚇 Stations de métro, arrêts de tram et gares).'), 'error'); return null; }
+        root.document?.querySelectorAll('dialog.mtr-card-dlg[open]').forEach(d => d.close());
+        const body = `<div class="mtr-plan" data-mtr-plan-root>
+            <div class="mtr-pl-head"><div class="mtr-pl-bar" data-bar-key="metros-plan">
+                <button type="button" class="button small" data-bar-item="diagram" data-mtr-pl-diagram>📊 ${esc(T('En faire un diagramme'))}</button>
+                <button type="button" class="button small secondary" data-bar-item="fit" data-mtr-pl-fit>⤢ ${esc(T('Tout voir'))}</button>
+                <button type="button" class="button small secondary" data-bar-item="nb" data-mtr-pl-nb>◐ ${esc(T('Noir et blanc'))}</button>
+                ${ext.carteLibre ? `<button type="button" class="button small secondary" data-bar-item="draw" data-mtr-pl-draw>🖌 ${esc(T('Dessiner'))}</button>` : ''}
+                <button type="button" class="button small secondary" data-bar-item="cities" data-bar-def="menu" data-mtr-catalog>🚇 ${esc(kiosk() ? T('Voir les villes et les pays…') : T('Télécharger d’autres villes ou pays…'))}</button>
+            </div></div>
+            <div class="mtr-pl-grid">
+                <aside class="mtr-pl-side" data-mtr-pl-side></aside>
+                <div class="mtr-pl-main"><div class="mtr-pl-map" data-mtr-pl-map></div><p class="mtr-pl-zoom muted" data-mtr-pl-zoom aria-live="polite"></p>
+                    <div class="mtr-pl-card" data-mtr-pl-card hidden></div></div>
+            </div>
+            <h4 class="mtr-h">🚇 ${esc(T('Les lignes', {ctx: 'metro'}))} <small class="muted">${esc(T('(un clic : cette ligne seule ; un autre clic : toutes)'))}</small></h4>
+            <div class="mtr-pl-tablewrap" data-mtr-pl-table></div>
+            <p class="mtr-src" data-mtr-pl-src></p></div>`;
+        const dlg = ext.openDialog({eyebrow: `🗺 ${T('PLAN DU RÉSEAU')}`, title: T('Plan du réseau'), wide: true, submitLabel: T('Fermer'), body, onSubmit: () => true,
+            onOpen: d => { d.classList.add('mtr-plan-dlg'); }});
+        if (!dlg) return null;
+        const S = {P: null, net: null, pr: planPrefs(), hidden: new Set(), only: '', sel: '', selExit: -1, exitsOn: false, box: null, villes, k: 0};
+        const $ = sel => dlg.querySelector(sel);
+        const host = $('[data-mtr-pl-map]');
+        const visible = () => S.net.lines.filter(l => (S.only ? l.id === S.only : !S.hidden.has(l.id)));
+        const applyOpacity = () => { const r = $('[data-mtr-plan-root]'); r.style.setProperty('--mtr-op-bg', String(S.pr.bg / 100)); r.style.setProperty('--mtr-op-ln', String(S.pr.ln / 100)); };
+        const ctl = () => ext.miniMapOf?.(host) || null;
+        const zoomNow = () => ctl()?.getView?.()?.zoom ?? 0;
+        /** la carte, redessinée (même cadrage, sauf fit) */
+        function draw({fit = false} = {}) {
+            const c = ctl(), view = fit ? null : c?.getView?.() || null, P = S.P, vis = visible(), visIds = new Set(vis.map(l => l.id));
+            const paths = [], k = S.k = view ? sizeK(view.zoom) : S.k || 0.7;
+            vis.slice().reverse().forEach(l => pathsOf(P, l, S.pr.trace).forEach(coords => paths.push({coords, color: colOf(l), width: Math.round((WIDTH[l.mode] || 4) * Math.max(0.6, k) * 10) / 10})));
+            const pts = [], shown = S.net.groups.filter(g => !g.closed && [...g.lines].some(x => visIds.has(x)));
+            if (S.pr.ghost) S.net.groups.filter(g => g.closed && g.id !== S.sel).forEach(g => pts.push(ghostPt(g)));
+            if (S.pr.st) shown.forEach(g => pts.push(stationPt(g, g.id === S.sel, k)));
+            const selG = S.sel && S.net.byId.get(S.sel); if (selG && !(S.pr.st && shown.includes(selG))) pts.push(stationPt(selG, true, k)); // la station choisie : toujours sur la carte
+            // 🚪 les sorties : seulement de près (zoom 16 et plus), autour de ce qu'on voit
+            const z = view ? view.zoom : 0, b = c?.bounds?.();
+            S.exitsOn = !!(S.pr.exits && !fit && z >= 16 && b);
+            S.box = null;
+            if (S.exitsOn) {
+                const dx = b.east - b.west, dy = b.north - b.south; S.box = {west: b.west - dx, east: b.east + dx, south: b.south - dy, north: b.north + dy};
+                const near = shown.concat(S.sel && !shown.some(g => g.id === S.sel) ? [S.net.byId.get(S.sel)].filter(Boolean) : []);
+                near.forEach(g => g.exits.forEach((e, i) => { if (e.lat < S.box.south || e.lat > S.box.north || e.lon < S.box.west || e.lon > S.box.east) return;
+                    const on = g.id === S.sel && i === S.selExit;
+                    pts.push({lat: e.lat, lon: e.lon, label: `🚪 ${exitLabel(e)} — ${g.name}`, color: on ? '#d4380d' : '#1a7f37', stroke: '#fff', sw: 1.5, r: on ? 6 : 3.5, key: `mtr-x|${g.id}|${i}`, cls: 'mtr-pt mtr-exit'}); }));
+            }
+            if (!pts.length && !paths.length) { const all = P.stations.length ? P.stations : [{lat: 0, lon: 0}]; pts.push({lat: all.reduce((a, s) => a + s.lat, 0) / all.length, lon: all.reduce((a, s) => a + s.lon, 0) / all.length, label: '', color: 'transparent', stroke: 'transparent', r: 0.01}); }
+            host.innerHTML = ext.miniMap(pts, paths, {height: 600, view, cluster: false});
+            host.dataset.mtrTrace = S.pr.trace; host.dataset.mtrLines = vis.map(l => l.id).join(',');
+            ext.miniMapOf?.(host);
+            paintZoom();
+        }
+        function paintZoom() {
+            const z = zoomNow(), el = $('[data-mtr-pl-zoom]'); if (!el) return;
+            const hasExits = S.net.groups.some(g => g.exits.length);
+            el.textContent = !S.pr.exits || !hasExits ? '' : z >= 16 ? T('🚪 Les sorties sont sur la carte (points verts).') : T('🚪 Zoome davantage pour voir les sorties (à partir du zoom 16).');
+        }
+        host.addEventListener('minimap-view', e => {
+            const z = e.detail?.zoom ?? 0, b = e.detail?.bounds; paintZoom();
+            const want = !!(S.pr.exits && z >= 16);
+            const out = want && S.box && b && (b.west < S.box.west || b.east > S.box.east || b.south < S.box.south || b.north > S.box.north);
+            if (want !== S.exitsOn || out || sizeK(z) !== S.k) draw();
+        });
+        const chipBtn = l => `<button type="button" class="mtr-rchip" data-mtr-pl-line="${esc(l.id)}" aria-pressed="${S.only ? l.id === S.only : !S.hidden.has(l.id)}" style="--mtr-c:${colOf(l)};--mtr-ink:${inkOf(colOf(l))}" title="${esc(lineLabel(l))}"><span>${esc(refOf(l))}</span></button>`;
+        function paintSide() {
+            const p = S.pr, cities = S.villes.length > 1 ? `<label class="mtr-pl-f">${esc(T('Ville'))} <select data-mtr-pl-city>${S.villes.map(id => `<option value="${esc(id)}"${id === S.P.id ? ' selected' : ''}>${esc(entryOf(id)?.n || id)}</option>`).join('')}</select></label>` : '';
+            $('[data-mtr-pl-side]').innerHTML = `${cities}
+                <label class="mtr-pl-f">🔎 ${esc(T('Chercher une station'))}<input type="search" data-mtr-pl-q autocomplete="off" placeholder="${esc(T('Nom de la station…'))}"></label>
+                <ul class="mtr-pl-hits" data-mtr-pl-hits></ul>
+                <fieldset class="mtr-pl-fs"><legend>${esc(T('Tracé', {ctx: 'metro'}))}</legend>
+                    <label class="mtr-pl-ck"><input type="radio" name="mtr-trace" value="stops" data-mtr-pl-trace${p.trace === 'stops' ? ' checked' : ''}> ⟋ ${esc(T('D’une station à l’autre (comme JPGR)'))}</label>
+                    <label class="mtr-pl-ck"><input type="radio" name="mtr-trace" value="geo" data-mtr-pl-trace${p.trace === 'geo' ? ' checked' : ''}> 〰 ${esc(T('Le long des voies'))}</label>
+                    ${S.net.lines.some(l => !l.geo.length) && S.net.lines.some(l => l.geo.length) ? `<small class="muted">${esc(T('Les lignes sans tracé des voies sont dessinées d’une station à l’autre.'))}</small>` : !S.net.lines.some(l => l.geo.length) ? `<small class="muted">${esc(T('Ce pack n’a pas encore le tracé des voies : d’une station à l’autre.'))}</small>` : ''}</fieldset>
+                <fieldset class="mtr-pl-fs"><legend>${esc(T('Opacité'))}</legend>
+                    <label class="mtr-pl-f">${esc(T('Fond de carte'))} <span data-mtr-pl-opv="bg">${p.bg} %</span><input type="range" min="0" max="100" step="5" value="${p.bg}" data-mtr-pl-op="bg"></label>
+                    <label class="mtr-pl-f">${esc(T('Lignes', {ctx: 'metro'}))} <span data-mtr-pl-opv="ln">${p.ln} %</span><input type="range" min="0" max="100" step="5" value="${p.ln}" data-mtr-pl-op="ln"></label></fieldset>
+                <fieldset class="mtr-pl-fs"><legend>${esc(T('Lignes', {ctx: 'metro'}))}</legend>
+                    <div class="mtr-pl-chips" data-mtr-pl-chips>${S.net.lines.map(chipBtn).join('')}</div>
+                    <div class="mtr-pl-all"><button type="button" class="button small secondary" data-mtr-pl-all="1">${esc(T('Toutes'))}</button><button type="button" class="button small secondary" data-mtr-pl-all="0">${esc(T('Aucune'))}</button></div></fieldset>
+                <fieldset class="mtr-pl-fs"><legend>${esc(T('Sur la carte'))}</legend>
+                    <label class="mtr-pl-ck"><input type="checkbox" data-mtr-pl-show="st"${p.st ? ' checked' : ''}> ⚪ ${esc(T('Stations'))}</label>
+                    <label class="mtr-pl-ck"><input type="checkbox" data-mtr-pl-show="ghost"${p.ghost ? ' checked' : ''}> 👻 ${esc(T('Stations fermées'))}</label>
+                    <label class="mtr-pl-ck"><input type="checkbox" data-mtr-pl-show="exits"${p.exits ? ' checked' : ''}> 🚪 ${esc(T('Sorties'))} <small class="muted">${esc(T('(de près : zoom 16 et plus)'))}</small></label></fieldset>`;
+        }
+        const syncChips = () => dlg.querySelectorAll('[data-mtr-pl-line]').forEach(b => b.setAttribute('aria-pressed', String(S.only ? b.dataset.mtrPlLine === S.only : !S.hidden.has(b.dataset.mtrPlLine))));
+        function paintTable() {
+            const rows = S.net.lines.map(l => { const st = l.stops.length || S.P.stations.filter(s => s.lines.includes(l.id)).length, len = lenOf(pathsOf(S.P, l, S.pr.trace));
+                const cls = [S.only === l.id ? 'is-only' : '', (S.only ? S.only !== l.id : S.hidden.has(l.id)) ? 'is-off' : ''].filter(Boolean).join(' ');
+                return `<tr data-mtr-pl-row="${esc(l.id)}" tabindex="0"${cls ? ` class="${cls}"` : ''}><td><span class="mtr-rchip is-static" style="--mtr-c:${colOf(l)};--mtr-ink:${inkOf(colOf(l))}"><span>${esc(refOf(l))}</span></span></td><td>${esc(l.name || lineLabel(l))} <small class="muted">${esc(modeLabel(l.mode))}</small></td><td>${l.opened ? esc(String(l.opened)) : '—'}</td><td class="mtr-num">${esc(nf(st))}</td><td class="mtr-num">${len ? `${esc(nf(len, 1))} km` : '—'}</td></tr>`; }).join('');
+            $('[data-mtr-pl-table]').innerHTML = `<table class="mtr-pl-table"><thead><tr><th>${esc(T('Ligne', {ctx: 'metro'}))}</th><th>${esc(T('Nom', {ctx: 'metro'}))}</th><th>${esc(T('Ouverture', {ctx: 'metro'}))}</th><th>${esc(T('Stations'))}</th><th>${esc(T('Longueur'))}</th></tr></thead><tbody>${rows}</tbody></table>`;
+        }
+        function paintCard() {
+            const box = $('[data-mtr-pl-card]'), g = S.sel && S.net.byId.get(S.sel);
+            if (!g) { box.hidden = true; box.innerHTML = ''; return; }
+            const ls = [...g.lines].map(x => S.P.byLine.get(x)).filter(Boolean).sort((a, b) => S.net.lines.indexOf(a) - S.net.lines.indexOf(b));
+            const m0 = g.members.find(s => s.lines.length) || g.members[0], op = g.members.map(effOpen).filter(Boolean);
+            const meta = [[...new Set(g.members.map(s => kindLabel(s.kind)))].join(', '), op.length ? T('ouverte en {y}', {y: String(Math.min(...op))}) : '', g.closed ? T('Fermée') : ''].filter(Boolean).join(' · ');
+            const ex = g.exits.map((e, i) => { const h = HOW[e.how], w = WHEEL[e.wheel];
+                return `<li><button type="button" class="mtr-pl-exit${i === S.selExit ? ' is-on' : ''}" data-mtr-pl-exit="${i}"><b>🚪 ${esc(exitLabel(e))}</b>${h ? ` <span title="${esc(T(h[1]))}">${h[0]} ${esc(T(h[1]))}</span>` : ''}${w ? ` <span class="mtr-wheel is-${e.wheel}" title="${esc(T(w[1]))}">${w[0]} ${esc(T(w[1]))}</span>` : ''}${e.exitOnly ? ` <span class="mtr-badge">${esc(T('sortie seulement'))}</span>` : ''}</button></li>`; }).join('');
+            box.innerHTML = `<div class="mtr-pl-card-head"><h4>${esc(g.name)}</h4><button type="button" class="icon-button small" data-mtr-pl-unsel aria-label="${esc(T('Fermer'))}" title="${esc(T('Fermer'))}">×</button></div>
+                ${meta ? `<p class="muted">${esc(meta)}</p>` : ''}
+                ${ls.length ? `<ul class="mtr-pl-serv">${ls.map(l => { const y = servedSince(g, l); return `<li><span class="mtr-rchip is-static" style="--mtr-c:${colOf(l)};--mtr-ink:${inkOf(colOf(l))}"><span>${esc(refOf(l))}</span></span> ${esc(lineLabel(l))}${y ? ` <small class="muted">— ${esc(T('desservie depuis {y}', {y: String(y)}))}</small>` : ''}</li>`; }).join('')}</ul>` : ''}
+                ${g.exits.length ? `<h5 class="mtr-h">🚪 ${esc(T('Sorties'))} (${g.exits.length}) <small class="muted">${esc(T('un clic : la sortie au centre de la carte'))}</small></h5><ul class="mtr-pl-exits">${ex}</ul>` : `<p class="muted">${esc(T('Pas de sortie connue dans OpenStreetMap.'))}</p>`}
+                <p><button type="button" class="btn-link" data-mtr-station="${esc(S.P.id)}|${esc(m0.id)}">${esc(T('La fiche de la station…'))}</button></p>`;
+            box.hidden = false;
+        }
+        function select(gid, {center = false, z = 16} = {}) {
+            S.sel = gid || ''; S.selExit = -1; paintCard();
+            const g = S.sel && S.net.byId.get(S.sel), c = ctl();
+            if (g && center && c) { c.setView(g.lat, g.lon, Math.max(z, zoomNow()), true); }
+            draw();
+        }
+        function paintSrc() {
+            $('[data-mtr-pl-src]').innerHTML = `<small>${esc(T('Sources :'))} ${link('https://www.openstreetmap.org/copyright', T('OpenStreetMap (ODbL)'))} ${link('https://www.wikidata.org/wiki/Wikidata:Licensing', T('Wikidata (CC0)'))}${S.P.built ? ` · <span class="muted">${esc(T('pack du {d}', {d: S.P.built}))}</span>` : ''}${S.P.attribution ? `<br><span class="muted">${esc(S.P.attribution)}</span>` : ''}</small>`;
+        }
+        async function show(id) {
+            const P = await load(id); S.P = P; S.net = netOf(P); S.hidden = new Set(); S.only = ''; S.sel = ''; S.selExit = -1;
+            const h = dlg.querySelector('.modal-head h2'); if (h) h.textContent = T('Plan du réseau · {v}', {v: P.n || entryOf(id)?.n || id});
+            paintSide(); paintTable(); paintSrc(); paintCard(); applyOpacity();
+            dlg.querySelector('[data-mtr-pl-diagram]').hidden = !S.net.lines.some(l => l.stops.length > 1);
+            draw({fit: true});
+        }
+        dlg.addEventListener('click', ev => {
+            const t = ev.target;
+            const k = t.closest?.('[data-mm-key]'); if (k && host.contains(k)) { ev.preventDefault(); ev.stopPropagation(); const [kind, gid, i] = k.dataset.mmKey.split('|');
+                if (kind === 'mtr-g') select(gid); else if (kind === 'mtr-x') { S.sel = gid; S.selExit = Number(i); paintCard(); draw(); } return; }
+            const ln = t.closest?.('[data-mtr-pl-line]'); if (ln) { const id = ln.dataset.mtrPlLine;
+                if (S.only) { S.hidden = new Set(S.net.lines.map(l => l.id).filter(x => x !== S.only)); S.only = ''; }
+                if (S.hidden.has(id)) S.hidden.delete(id); else S.hidden.add(id); syncChips(); paintTable(); draw(); return; }
+            const all = t.closest?.('[data-mtr-pl-all]'); if (all) { S.only = ''; S.hidden = all.dataset.mtrPlAll === '1' ? new Set() : new Set(S.net.lines.map(l => l.id)); syncChips(); paintTable(); draw({fit: all.dataset.mtrPlAll === '1'}); return; }
+            const row = t.closest?.('[data-mtr-pl-row]'); if (row) { const id = row.dataset.mtrPlRow; S.only = S.only === id ? '' : id; if (!S.only) S.hidden = new Set(); syncChips(); paintTable(); draw({fit: true}); return; }
+            const ex = t.closest?.('[data-mtr-pl-exit]'); if (ex) { const g = S.net.byId.get(S.sel), e = g?.exits[Number(ex.dataset.mtrPlExit)]; if (!e) return; S.selExit = Number(ex.dataset.mtrPlExit); paintCard(); ctl()?.setView(e.lat, e.lon, Math.max(17, zoomNow()), true); draw(); return; }
+            const hit = t.closest?.('[data-mtr-pl-hit]'); if (hit) { $('[data-mtr-pl-hits]').innerHTML = ''; select(hit.dataset.mtrPlHit, {center: true}); return; }
+            if (t.closest?.('[data-mtr-pl-unsel]')) { select(''); return; }
+            if (t.closest?.('[data-mtr-pl-fit]')) { ctl()?.fit(); return; }
+            if (t.closest?.('[data-mtr-pl-nb]')) { host.querySelector('[data-mm-nb]')?.click(); return; }
+            if (t.closest?.('[data-mtr-pl-draw]')) { host.querySelector('[data-cl-draw]')?.click(); return; }
+            if (t.closest?.('[data-mtr-pl-diagram]')) { const ids = visible().filter(l => l.stops.length > 1).map(l => l.id); if (!ids.length) { A().toast?.(T('Montre au moins une ligne.'), 'error'); return; } dlg.close(); openPlan(S.P.id, ids).catch(e => A().toast?.(e.message, 'error')); }
+        });
+        dlg.addEventListener('keydown', ev => {
+            if (ev.key === 'Enter' && ev.target.matches?.('[data-mtr-pl-q]')) { ev.preventDefault(); dlg.querySelector('[data-mtr-pl-hit]')?.click(); return; }
+            if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches?.('[data-mtr-pl-row]')) { ev.preventDefault(); ev.target.click(); }
+        });
+        dlg.addEventListener('input', ev => {
+            const t = ev.target;
+            if (t.matches('[data-mtr-pl-q]')) { const q = fold(t.value).trim(), list = q ? S.net.groups.filter(g => fold(g.name).includes(q)).sort((a, b) => (b.lines.size ? 1 : 0) - (a.lines.size ? 1 : 0) || (fold(a.name).startsWith(q) ? 0 : 1) - (fold(b.name).startsWith(q) ? 0 : 1) || a.name.localeCompare(b.name, 'fr')).slice(0, 8) : [];
+                $('[data-mtr-pl-hits]').innerHTML = q && !list.length ? `<li class="muted">${esc(T('Rien ne correspond.'))}</li>` : list.map(g => `<li><button type="button" class="btn-link" data-mtr-pl-hit="${esc(g.id)}">${esc(g.name)}</button> ${[...g.lines].map(x => S.P.byLine.get(x)).filter(Boolean).map(l => `<span class="mtr-rchip is-static is-s" style="--mtr-c:${colOf(l)};--mtr-ink:${inkOf(colOf(l))}"><span>${esc(refOf(l))}</span></span>`).join('')}${g.closed ? ` <small class="muted">${esc(T('Fermée'))}</small>` : ''}</li>`).join(''); return; }
+            if (t.matches('[data-mtr-pl-op]')) { S.pr[t.dataset.mtrPlOp] = Number(t.value); const v = dlg.querySelector(`[data-mtr-pl-opv="${t.dataset.mtrPlOp}"]`); if (v) v.textContent = `${t.value} %`; applyOpacity(); savePlanPrefs(S.pr); }
+        });
+        dlg.addEventListener('change', ev => {
+            const t = ev.target;
+            if (t.matches('[data-mtr-pl-trace]')) { S.pr.trace = t.value === 'geo' ? 'geo' : 'stops'; savePlanPrefs(S.pr); paintTable(); draw(); return; }
+            if (t.matches('[data-mtr-pl-show]')) { S.pr[t.dataset.mtrPlShow] = t.checked; savePlanPrefs(S.pr); paintZoom(); draw(); return; }
+            if (t.matches('[data-mtr-pl-city]')) { show(t.value).catch(e => A().toast?.(e.message, 'error')); }
+        });
+        try { await show(packId); } catch (e) { A().toast?.(e.message, 'error'); dlg.close(); return null; }
+        const bar = dlg.querySelector('[data-bar-key="metros-plan"]'); try { root.LCNDA_UI?.bars?.arrange?.(bar); } catch (_) {}
+        if (line && S.P.byLine.has(line)) { S.only = line; syncChips(); paintTable(); draw({fit: true}); }
+        if (station) { const g = S.net.ofStation.get(station); if (g) select(g.id, {center: true}); }
+        return dlg;
+    }
+    const netBtn = (packId, {line = '', station = '', cls = 'button small secondary'} = {}) => `<button type="button" class="${cls} mtr-net-btn" data-mtr-network="${esc(packId)}|${esc(line)}|${esc(station)}">🗺 ${esc(T('Plan du réseau'))}</button>`;
+
+    /* ─────────── 🗺 la carte des listes 🧰 : les lignes à leur couleur, les stations blanches cerclées de noir ─────────── */
+    const ready = new Map(); // les packs déjà lus (la carte des listes se dessine sans attendre)
+    function listLayer(rows, {lineRowsMode = false} = {}) {
+        const trace = planPrefs().trace, paths = [], pts = [], seenL = new Set(), seenG = new Set();
+        const byPack = new Map(); rows.forEach(r => { const P = ready.get(r._p); if (!P || P.kind !== 'ville') return; if (!byPack.has(P)) byPack.set(P, []); byPack.get(P).push(r); });
+        byPack.forEach((rs, P) => { const N = netOf(P);
+            const lines = lineRowsMode ? rs.map(r => P.byLine.get(r._id)).filter(Boolean) : N.lines.filter(l => rs.some(r => l.stops.includes(r._id) || P.byId.get(r._id)?.lines.includes(l.id)));
+            lines.sort((a, b) => (MODE_RANK[b.mode] ?? 9) - (MODE_RANK[a.mode] ?? 9)).forEach(l => { if (seenL.has(P.id + l.id)) return; seenL.add(P.id + l.id); pathsOf(P, l, trace).forEach(coords => paths.push({coords, color: colOf(l), width: WIDTH[l.mode] || 4})); });
+            if (lineRowsMode) { const ids = new Set(lines.map(l => l.id)); N.groups.forEach(g => { if (g.closed || seenG.has(P.id + g.id) || ![...g.lines].some(x => ids.has(x))) return; seenG.add(P.id + g.id); pts.push({...stationPt(g, false, 0.6), key: `mtr-st|${P.id}|${g.members.find(s => s.lines.length)?.id || g.id}`}); }); }
+        });
+        return {paths, points: pts};
+    }
+    const linePoint = r => { const P = ready.get(r._p), l = P?.byLine.get(r._id), c = HEX.test(r._c || '') ? r._c : '#5a7fb8', ref = l ? refOf(l) : '';
+        return {color: c, stroke: '#111', sw: 2, ink: inkOf(c), ...(ref && ref.length <= 3 ? {n: ref} : {r: 8})}; };
+    const stationPoint = r => { const P = ready.get(r._p), s = P?.byId.get(r._id); if (!s) return null;
+        if (s.state === 'closed') return {color: '#e4e4e4', stroke: '#777', sw: 1.5, dash: true, r: 4.5};
+        const g = P.kind === 'ville' ? netOf(P).ofStation.get(s.id) : null; return {color: '#fff', stroke: '#111', sw: 1.5, r: (g ? g.lines.size : s.lines.length) > 1 ? 4.5 : 3}; };
+
     /* ─────────── 🧰 Données : trois listes (le moteur commun) ─────────── */
     const anyInstalled = async () => { await refresh(); return installed.size > 0; };
     const installHost = () => catalogDialog();
-    const barHtml = () => { const ls = installedList(); return `<div class="mtr-bar" data-mtr-bar>🚇 ${esc(T('Installés :'))} ${ls.length ? ls.map(id => `<span class="mtr-chip">${esc(entryOf(id)?.n || id)}</span>`).join(' ') : '—'} <button type="button" class="btn-link" data-mtr-catalog>${kiosk() ? esc(T('Voir les villes et les pays…')) : `⤓ ${esc(T('Télécharger d’autres villes ou pays…'))}`}</button></div>`; };
+    const barHtml = () => { const ls = installedList(); return `<div class="mtr-bar" data-mtr-bar>🚇 ${esc(T('Installés :'))} ${ls.length ? ls.map(id => (isVille(id) ? `<button type="button" class="mtr-chip mtr-chip-btn" data-mtr-network="${esc(id)}||" title="${esc(T('Plan du réseau'))}">${esc(entryOf(id)?.n || id)}</button>` : `<span class="mtr-chip">${esc(entryOf(id)?.n || id)}</span>`)).join(' ') : '—'} <button type="button" class="btn-link" data-mtr-catalog>${kiosk() ? esc(T('Voir les villes et les pays…')) : `⤓ ${esc(T('Télécharger d’autres villes ou pays…'))}`}</button></div>`; };
     const painted = res => { const page = res?.closest?.('.ld-page'); if (!page) return; const old = page.querySelector('[data-mtr-bar]'), h = barHtml(); if (old) { if (old.outerHTML !== h) old.outerHTML = h; return; } const bar = page.querySelector('.ld-bar'); if (bar) bar.insertAdjacentHTML('beforebegin', h); };
     const SOURCE = 'OpenStreetMap (ODbL) · Wikidata (CC0) · Wikimedia Commons';
     function registerLists() {
         const L = ext.dataLists = ext.dataLists || [];
         if (L.some(d => d && d.id === 'metros_stations')) return;
         L.push({id: 'metros_stations', icon: '🚇', label: 'Stations de métro, arrêts de tram et gares (téléchargés)', group: 'Le monde', theme: 'routes', source: SOURCE, sourceUrl: 'https://www.openstreetmap.org/copyright',
-            installed: anyInstalled, install: installHost, painted, load: stationRows, defaultSort: ['name', 'asc'], cards: true,
+            installed: anyInstalled, install: installHost, painted, paintedOnMap: true, load: stationRows, defaultSort: ['name', 'asc'], cards: true,
             fields: [{key: 'name', label: 'Station ou gare', type: 'text'}, {key: 'where', label: 'Ville ou pays', type: 'enum'}, {key: 'kind', label: 'Sorte', type: 'enum'}, {key: 'lines', label: 'Lignes', type: 'enum'},
                 {key: 'opened', label: 'Ouverture', type: 'year'}, {key: 'closed', label: 'Fermeture', type: 'year'}, {key: 'state', label: 'Ouverte ou fermée', type: 'enum'}, {key: 'wd', label: 'Wikidata', type: 'url'}, {key: 'osm', label: 'OpenStreetMap', type: 'url'}],
-            period: r => [r.opened, r.closed], geo: r => (r.lat != null ? [r.lat, r.lon] : null), open: r => stationCard(r._p, r._id), cardTitle: r => r.name});
+            period: r => [r.opened, r.closed], geo: r => (r.lat != null ? [r.lat, r.lon] : null), open: r => stationCard(r._p, r._id), cardTitle: r => r.name,
+            mapPoint: stationPoint, mapLayer: rows => ({...listLayer(rows), ...(rows.length <= 1500 ? {cluster: false} : {})})});
         L.push({id: 'metros_lignes', icon: '🚇', label: 'Lignes de métro, de tram et de train (téléchargées)', group: 'Le monde', theme: 'routes', source: SOURCE, sourceUrl: 'https://www.openstreetmap.org/copyright',
-            installed: anyInstalled, install: installHost, painted, load: lineRows, defaultSort: ['where', 'asc'], cards: true,
+            installed: anyInstalled, install: installHost, painted, paintedOnMap: true, load: lineRows, defaultSort: ['where', 'asc'], cards: true,
             fields: [{key: 'line', label: 'Ligne', type: 'text', html: r => `<span class="mtr-line"${HEX.test(r._c || '') ? ` style="--mtr-c:${r._c}"` : ''}><i aria-hidden="true"></i>${esc(r.line)}</span>`}, {key: 'where', label: 'Ville ou pays', type: 'enum'}, {key: 'mode', label: 'Sorte', type: 'enum'},
                 {key: 'opened', label: 'Ouverture', type: 'year'}, {key: 'closed', label: 'Fermeture', type: 'year'}, {key: 'state', label: 'Ouverte ou fermée', type: 'enum'}, {key: 'stations', label: 'Arrêts', type: 'number'}, {key: 'wd', label: 'Wikidata', type: 'url'}, {key: 'osm', label: 'OpenStreetMap', type: 'url'}],
-            period: r => [r.opened, r.closed], geo: r => (r.lat != null ? [r.lat, r.lon] : null), open: r => lineCard(r._p, r._id)});
+            period: r => [r.opened, r.closed], geo: r => (r.lat != null ? [r.lat, r.lon] : null), open: r => lineCard(r._p, r._id),
+            mapPoint: linePoint, mapLayer: rows => ({...listLayer(rows, {lineRowsMode: true}), cluster: false})});
         L.push({id: 'metros_trams', icon: '🚋', label: 'Tramways d’autrefois (réseaux et voies disparues)', group: 'Le monde', theme: 'routes', source: SOURCE, sourceUrl: 'https://www.wikidata.org/wiki/Wikidata:Licensing',
-            installed: anyInstalled, install: installHost, painted, load: oldRows, defaultSort: ['from', 'asc'],
+            installed: anyInstalled, install: installHost, painted, paintedOnMap: true, load: oldRows, defaultSort: ['from', 'asc'],
             fields: [{key: 'name', label: 'Tramway', type: 'text'}, {key: 'where', label: 'Lieu', type: 'enum'}, {key: 'what', label: 'Sorte', type: 'enum'}, {key: 'from', label: 'Ouverture', type: 'year'}, {key: 'to', label: 'Fermeture', type: 'year'},
                 {key: 'km', label: 'Longueur (km)', type: 'number'}, {key: 'wd', label: 'Wikidata', type: 'url'}, {key: 'osm', label: 'OpenStreetMap', type: 'url'}],
             period: r => [r.from, r.to], geo: r => (r.lat != null ? [r.lat, r.lon] : null)});
@@ -414,6 +662,8 @@
             const r = ev.target.closest?.('[data-mtr-remove]'); if (r) { ev.preventDefault(); remove(r.dataset.mtrRemove); return; }
             const c = ev.target.closest?.('[data-mtr-catalog]'); if (c) { ev.preventDefault(); root.document.querySelectorAll('dialog[open]').forEach(d => { if (d.querySelector('[data-mtr-catalog]') === c || d.contains(c)) d.close(); }); catalogDialog(); return; }
             const s = ev.target.closest?.('[data-mtr-station]'); if (s) { ev.preventDefault(); const [p, id] = String(s.dataset.mtrStation).split('|'); stationCard(p, id); return; }
+            const nw = ev.target.closest?.('[data-mtr-network]'); if (nw) { ev.preventDefault(); const [p, line, station] = String(nw.dataset.mtrNetwork).split('|'); root.document.querySelectorAll('dialog[open]').forEach(d => { if (d.contains(nw) && !d.matches('.mtr-plan-dlg')) d.close(); }); networkPlan(p, {line, station}).catch(e => A().toast?.(e.message, 'error')); return; }
+            const mk = ev.target.closest?.('[data-mm-key^="mtr-st|"]'); if (mk && !mk.closest('.mtr-plan')) { ev.preventDefault(); const [, p, id] = String(mk.dataset.mmKey).split('|'); stationCard(p, id); return; }
             const pl = ev.target.closest?.('[data-mtr-plan]'); if (pl) { ev.preventDefault(); openPlan(pl.dataset.mtrPlan, String(pl.dataset.mtrLines || '').split(',').filter(Boolean)).catch(e => A().toast?.(e.message, 'error')); }
         });
         root.addEventListener?.('lcnda:installs-changed', () => { setTimeout(() => refresh().then(d => { if (d) changed(); }), 0); });
@@ -423,5 +673,5 @@
         if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', boot, {once: true}); else boot();
     }
     ext.metros = {index, refresh, installedList, isInstalled, packName, approx, entryOf, load, loadAll, normalize, offerHtml, install, remove, catalogDialog, stationCard, lineCard,
-        nearPlace, nearLife, metroSpec, pickNetwork, stationRows, lineRows, oldRows, wireDiagram, registerLists, PACK_RE};
+        nearPlace, nearLife, metroSpec, pickNetwork, stationRows, lineRows, oldRows, wireDiagram, registerLists, PACK_RE, networkPlan, netOf, pathsOf, planPrefs};
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -85,3 +85,39 @@ Comment la ligne a grandi ¦ How the line grew ¦ Cómo creció la línea ¦ Wie
 metro|Correspondances ¦ Connections ¦ Correspondencias ¦ Umsteigemöglichkeiten ¦ Coincidenze ¦ Ligações ¦ Przesiadki ¦ Overstappen
 Les arrêts, dans l’ordre ¦ The stops, in order ¦ Las paradas, en orden ¦ Die Haltestellen, der Reihe nach ¦ Le fermate, in ordine ¦ As paragens, por ordem ¦ Przystanki po kolei ¦ De haltes, op volgorde
 Les arrêts ¦ The stops ¦ Las paradas ¦ Die Haltestellen ¦ Le fermate ¦ As paragens ¦ Przystanki ¦ De haltes
+Plan du réseau ¦ Network map ¦ Plano de la red ¦ Netzplan ¦ Mappa della rete ¦ Mapa da rede ¦ Plan sieci ¦ Netwerkkaart
+PLAN DU RÉSEAU ¦ NETWORK MAP ¦ PLANO DE LA RED ¦ NETZPLAN ¦ MAPPA DELLA RETE ¦ MAPA DA REDE ¦ PLAN SIECI ¦ NETWERKKAART
+Plan du réseau · {v} ¦ Network map · {v} ¦ Plano de la red · {v} ¦ Netzplan · {v} ¦ Mappa della rete · {v} ¦ Mapa da rede · {v} ¦ Plan sieci · {v} ¦ Netwerkkaart · {v}
+(de près : zoom 16 et plus) ¦ (close up: zoom 16 and above) ¦ (de cerca: zoom 16 o más) ¦ (aus der Nähe: ab Zoomstufe 16) ¦ (da vicino: zoom 16 e oltre) ¦ (de perto: zoom 16 ou mais) ¦ (z bliska: powiększenie 16 i więcej) ¦ (van dichtbij: zoom 16 en meer)
+(un clic : cette ligne seule ; un autre clic : toutes) ¦ (one click: this line only; another click: all of them) ¦ (un clic: solo esta línea; otro clic: todas) ¦ (ein Klick: nur diese Linie; noch ein Klick: alle) ¦ (un clic: solo questa linea; un altro clic: tutte) ¦ (um clique: só esta linha; outro clique: todas) ¦ (jedno kliknięcie: tylko ta linia; kolejne: wszystkie) ¦ (één klik: alleen deze lijn; nog een klik: alle)
+Ce pack n’a pas encore le tracé des voies : d’une station à l’autre. ¦ This pack does not have the track geometry yet: drawn from station to station. ¦ Este paquete aún no tiene el trazado de las vías: de una estación a otra. ¦ Dieses Paket hat noch keinen Gleisverlauf: von Station zu Station gezeichnet. ¦ Questo pacchetto non ha ancora il tracciato dei binari: da una stazione all’altra. ¦ Este pacote ainda não tem o traçado das vias: de uma estação à outra. ¦ Ten pakiet nie ma jeszcze przebiegu torów: od stacji do stacji. ¦ Dit pakket heeft nog geen spoorverloop: van station tot station getekend.
+Chercher une station ¦ Search for a station ¦ Buscar una estación ¦ Eine Station suchen ¦ Cerca una stazione ¦ Procurar uma estação ¦ Szukaj stacji ¦ Een station zoeken
+Nom de la station… ¦ Station name… ¦ Nombre de la estación… ¦ Name der Station… ¦ Nome della stazione… ¦ Nome da estação… ¦ Nazwa stacji… ¦ Naam van het station…
+D’une station à l’autre (comme JPGR) ¦ From one station to the next (like JPGR) ¦ De una estación a otra (como JPGR) ¦ Von Station zu Station (wie JPGR) ¦ Da una stazione all’altra (come JPGR) ¦ De uma estação à outra (como JPGR) ¦ Od stacji do stacji (jak JPGR) ¦ Van station tot station (zoals JPGR)
+Le long des voies ¦ Along the tracks ¦ A lo largo de las vías ¦ Entlang der Gleise ¦ Lungo i binari ¦ Ao longo das vias ¦ Wzdłuż torów ¦ Langs het spoor
+Les lignes sans tracé des voies sont dessinées d’une station à l’autre. ¦ Lines without track geometry are drawn from station to station. ¦ Las líneas sin trazado de vías se dibujan de una estación a otra. ¦ Linien ohne Gleisverlauf werden von Station zu Station gezeichnet. ¦ Le linee senza tracciato dei binari sono disegnate da una stazione all’altra. ¦ As linhas sem traçado das vias são desenhadas de uma estação à outra. ¦ Linie bez przebiegu torów są rysowane od stacji do stacji. ¦ Lijnen zonder spoorverloop worden van station tot station getekend.
+metro|Lignes ¦ Lines ¦ Líneas ¦ Linien ¦ Linee ¦ Linhas ¦ Linie ¦ Lijnen
+metro|Ligne ¦ Line ¦ Línea ¦ Linie ¦ Linea ¦ Linha ¦ Linia ¦ Lijn
+metro|Les lignes ¦ The lines ¦ Las líneas ¦ Die Linien ¦ Le linee ¦ As linhas ¦ Linie ¦ De lijnen
+metro|Nom ¦ Name ¦ Nombre ¦ Name ¦ Nome ¦ Nome ¦ Nazwa ¦ Naam
+metro|Ouverture ¦ Opened ¦ Apertura ¦ Eröffnung ¦ Apertura ¦ Abertura ¦ Otwarcie ¦ Geopend
+metro|Tracé ¦ Route drawing ¦ Trazado ¦ Linienführung ¦ Tracciato ¦ Traçado ¦ Przebieg ¦ Tracé
+metro|Sortie ¦ Exit ¦ Salida ¦ Ausgang ¦ Uscita ¦ Saída ¦ Wyjście ¦ Uitgang
+Sortie {r} ¦ Exit {r} ¦ Salida {r} ¦ Ausgang {r} ¦ Uscita {r} ¦ Saída {r} ¦ Wyjście {r} ¦ Uitgang {r}
+Stations ¦ Stations ¦ Estaciones ¦ Stationen ¦ Stazioni ¦ Estações ¦ Stacje ¦ Stations
+Stations fermées ¦ Closed stations ¦ Estaciones cerradas ¦ Geschlossene Stationen ¦ Stazioni chiuse ¦ Estações encerradas ¦ Zamknięte stacje ¦ Gesloten stations
+Montre au moins une ligne. ¦ Show at least one line. ¦ Muestra al menos una línea. ¦ Zeige mindestens eine Linie. ¦ Mostra almeno una linea. ¦ Mostra pelo menos uma linha. ¦ Pokaż co najmniej jedną linię. ¦ Toon minstens één lijn.
+La fiche de la station… ¦ The station’s page… ¦ La ficha de la estación… ¦ Die Seite der Station… ¦ La scheda della stazione… ¦ A ficha da estação… ¦ Karta stacji… ¦ De fiche van het station…
+OpenStreetMap (ODbL) ¦ OpenStreetMap (ODbL) ¦ OpenStreetMap (ODbL) ¦ OpenStreetMap (ODbL) ¦ OpenStreetMap (ODbL) ¦ OpenStreetMap (ODbL) ¦ OpenStreetMap (ODbL) ¦ OpenStreetMap (ODbL)
+Pas de sortie connue dans OpenStreetMap. ¦ No exit known in OpenStreetMap. ¦ No hay salida conocida en OpenStreetMap. ¦ Kein Ausgang in OpenStreetMap bekannt. ¦ Nessuna uscita nota in OpenStreetMap. ¦ Nenhuma saída conhecida no OpenStreetMap. ¦ Brak znanego wyjścia w OpenStreetMap. ¦ Geen uitgang bekend in OpenStreetMap.
+desservie depuis {y} ¦ served since {y} ¦ con servicio desde {y} ¦ bedient seit {y} ¦ servita dal {y} ¦ servida desde {y} ¦ obsługiwana od {y} ¦ bediend sinds {y}
+sortie seulement ¦ exit only ¦ solo salida ¦ nur Ausgang ¦ solo uscita ¦ só saída ¦ tylko wyjście ¦ alleen uitgang
+un clic : la sortie au centre de la carte ¦ one click: the exit in the middle of the map ¦ un clic: la salida en el centro del mapa ¦ ein Klick: der Ausgang in der Kartenmitte ¦ un clic: l’uscita al centro della mappa ¦ um clique: a saída no centro do mapa ¦ jedno kliknięcie: wyjście na środku mapy ¦ één klik: de uitgang midden op de kaart
+🚪 Les sorties sont sur la carte (points verts). ¦ 🚪 The exits are on the map (green dots). ¦ 🚪 Las salidas están en el mapa (puntos verdes). ¦ 🚪 Die Ausgänge sind auf der Karte (grüne Punkte). ¦ 🚪 Le uscite sono sulla mappa (punti verdi). ¦ 🚪 As saídas estão no mapa (pontos verdes). ¦ 🚪 Wyjścia są na mapie (zielone punkty). ¦ 🚪 De uitgangen staan op de kaart (groene punten).
+🚪 Zoome davantage pour voir les sorties (à partir du zoom 16). ¦ 🚪 Zoom in further to see the exits (from zoom 16). ¦ 🚪 Acerca más para ver las salidas (desde el zoom 16). ¦ 🚪 Weiter hineinzoomen, um die Ausgänge zu sehen (ab Zoomstufe 16). ¦ 🚪 Ingrandisci ancora per vedere le uscite (dallo zoom 16). ¦ 🚪 Aproxima mais para ver as saídas (a partir do zoom 16). ¦ 🚪 Powiększ bardziej, aby zobaczyć wyjścia (od powiększenia 16). ¦ 🚪 Zoom verder in om de uitgangen te zien (vanaf zoom 16).
+escalier ¦ stairs ¦ escalera ¦ Treppe ¦ scale ¦ escadas ¦ schody ¦ trap
+escalator ¦ escalator ¦ escalera mecánica ¦ Rolltreppe ¦ scala mobile ¦ escada rolante ¦ schody ruchome ¦ roltrap
+ascenseur ¦ lift ¦ ascensor ¦ Aufzug ¦ ascensore ¦ elevador ¦ winda ¦ lift
+accessible en fauteuil ¦ wheelchair accessible ¦ accesible en silla de ruedas ¦ rollstuhlgerecht ¦ accessibile in sedia a rotelle ¦ acessível em cadeira de rodas ¦ dostępne dla wózków ¦ rolstoeltoegankelijk
+en partie accessible en fauteuil ¦ partly wheelchair accessible ¦ parcialmente accesible en silla de ruedas ¦ teilweise rollstuhlgerecht ¦ in parte accessibile in sedia a rotelle ¦ parcialmente acessível em cadeira de rodas ¦ częściowo dostępne dla wózków ¦ deels rolstoeltoegankelijk
+pas accessible en fauteuil ¦ not wheelchair accessible ¦ no accesible en silla de ruedas ¦ nicht rollstuhlgerecht ¦ non accessibile in sedia a rotelle ¦ não acessível em cadeira de rodas ¦ niedostępne dla wózków ¦ niet rolstoeltoegankelijk
