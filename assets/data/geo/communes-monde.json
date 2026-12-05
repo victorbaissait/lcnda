@@ -1,7 +1,7 @@
 {
  "v": 2,
  "_": "🏘 Communes du monde : les pays proposés au téléchargement (scripts/communes-monde/build.js ; refait par .github/workflows/communes-monde.yml). size : poids du pack (octets) ; est : estimé (pas encore fabriqué).",
- "version": "2026-12-04",
+ "version": "2026-12-05",
  "countries": [
   {
    "c": "AF",
@@ -3378,12 +3378,12 @@
    "n": "Tchéquie",
    "ct": "Europe",
    "word": "obce",
-   "units": 3,
-   "size": 3755,
-   "built": "2026-12-04",
+   "units": 5975,
+   "size": 787599,
+   "built": "2026-12-05",
    "q": "complet",
    "licence": "ODbL 1.0 — © les contributeurs d’OpenStreetMap",
-   "source": "OpenStreetMap, extrait Geofabrik du 2026-12-03",
+   "source": "OpenStreetMap, extrait Geofabrik du 2026-12-05",
    "url": "https://www.openstreetmap.org/copyright",
    "src": "osm"
   },
