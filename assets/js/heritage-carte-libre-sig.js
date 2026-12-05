@@ -298,12 +298,12 @@
     /** un polygone quelconque (anneau ouvert) coupé par un polygone CONVEXE ouvert, sens inverse des aiguilles (Sutherland–Hodgman) */
     function clipByConvex(subject, convex) {
         let out = subject.slice(); for (let i = 0; i < convex.length && out.length; i++) { const a = convex[i], b = convex[(i + 1) % convex.length]; // gauche de a→b = dedans
-            out = clipHalf(out, -(b[1] - a[1]), b[0] - a[0], -(b[1] - a[1]) * a[0] + (b[0] - a[0]) * a[1]); }
+            out = clipHalf(out, b[1] - a[1], -(b[0] - a[0]), (b[1] - a[1]) * a[0] - (b[0] - a[0]) * a[1]); }
         return out;
     }
     const area2 = r => { let s = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length]; s += p[0] * q[1] - q[0] * p[1]; } return s / 2; };
     /** ⬡ les zones d'influence (Voronoï) de points, coupées au cadre bbox [o, s, e, n] et, si donné, aux zones « clip » (polygones) */
-    function voronoi(fc, bbox, {clip = null, max = 4000} = {}) {
+    function voronoi(fc, bbox, {clip = null, max = 3000} = {}) {
         const pts0 = pointsOf(fc), seen = new Map();
         pts0.forEach(x => { const k = x.c[0].toFixed(6) + ',' + x.c[1].toFixed(6); const s = seen.get(k); if (s) s.n += weightOf(x.f); else seen.set(k, {c: x.c, f: x.f, n: weightOf(x.f)}); });
         const sites = [...seen.values()]; if (sites.length > max) throw new Error(T('Trop de points pour les zones d’influence ({n} au plus).', {n: max}));
@@ -402,8 +402,8 @@
         for (let b = 0; b < offs.length; b++) {
             let blk = await inflate(u8.subarray(offs[b], offs[b] + (cnts[b] || 0)));
             const bw = tw, rowB = bw * spp * bpsB;
-            if (pred === 2 && bps <= 32 && fmt !== 3) { const d2 = new DataView(blk.buffer, blk.byteOffset, blk.byteLength), rows = Math.floor(blk.length / rowB); blk = new Uint8Array(blk); const dd = new DataView(blk.buffer); // différences horizontales
-                for (let r = 0; r < rows; r++) for (let x = spp; x < bw * spp; x++) { const o = r * rowB + x * bpsB, p = o - spp * bpsB; if (bps === 8) blk[o] = (blk[o] + blk[p]) & 255; else if (bps === 16) dd.setUint16(o, (dd.getUint16(o, le) + dd.getUint16(p, le)) & 0xffff, le); else dd.setUint32(o, (dd.getUint32(o, le) + dd.getUint32(p, le)) >>> 0, le); } void d2; }
+            if (pred === 2 && bps <= 32 && fmt !== 3) { const rows = Math.floor(blk.length / rowB); blk = new Uint8Array(blk); const dd = new DataView(blk.buffer); // différences horizontales
+                for (let r = 0; r < rows; r++) for (let x = spp; x < bw * spp; x++) { const o = r * rowB + x * bpsB, p = o - spp * bpsB; if (bps === 8) blk[o] = (blk[o] + blk[p]) & 255; else if (bps === 16) dd.setUint16(o, (dd.getUint16(o, le) + dd.getUint16(p, le)) & 0xffff, le); else dd.setUint32(o, (dd.getUint32(o, le) + dd.getUint32(p, le)) >>> 0, le); } }
             if (pred === 3 && fmt === 3) { const rows = Math.floor(blk.length / rowB), o2 = new Uint8Array(blk.length), src = new Uint8Array(blk); // prédicteur « flottant » : octets rangés par poids, puis différences
                 for (let r = 0; r < rows; r++) { const s0 = r * rowB; for (let k = 1; k < rowB; k++) src[s0 + k] = (src[s0 + k] + src[s0 + k - 1]) & 255; const nv = bw * spp; for (let x = 0; x < nv; x++) for (let by = 0; by < bpsB; by++) o2[s0 + x * bpsB + (le ? bpsB - 1 - by : by)] = src[s0 + by * nv + x]; }
                 blk = o2; }
@@ -413,7 +413,7 @@
         }
         const sc = arr(tags[33550]), tp = arr(tags[33922]);
         if (sc.length < 2 || tp.length < 6) throw new Error(T('TIFF sans géoréférence (pas un GeoTIFF) : utilise une grille ASCII (.asc) ou un GeoTIFF.'));
-        const gk = arr(tags[34735]); let epsg = 0; for (let k = 4; k + 3 < gk.length; k += 4) if ((gk[k] === 3072 || gk[k] === 2048) && gk[k + 1] === 0) epsg = epsg || gk[k + 3];
+        const gk = arr(tags[34735]), key = id => { for (let k = 4; k + 3 < gk.length; k += 4) if (gk[k] === id && gk[k + 1] === 0) return gk[k + 3]; return 0; }, epsg = key(3072) || key(2048);
         const x0 = tp[3] - tp[0] * sc[0], y1 = tp[4] + tp[1] * sc[1];
         const crs = epsg === 2154 ? 'l93' : epsg === 4326 || epsg === 4258 || epsg === 4171 ? 'wgs84' : epsg === 3857 || epsg === 900913 ? 'webmerc' : guessCrs(x0, y1);
         return {w, h, x0, y1, cx: sc[0], cy: sc[1], nodata: nodataTag, z, crs, epsg};
@@ -612,7 +612,7 @@
         };
         const build = (cells, type, rightChild) => { // une page B-arbre : en-tête, pointeurs, cellules depuis la fin
             const pg = alloc(), buf = new Uint8Array(U), dv = new DataView(buf.buffer), hs = type === 0x05 ? 12 : 8, hoff = pg === 1 ? 100 : 0;
-            buf[hoff] = type; dv.setUint16(hoff + 3, cells.length); let top = U; cells.forEach((c, i) => { top -= c.length; buf.set(c, top); dv.setUint16(hoff + hs + i * 2, top); }); dv.setUint16(hoff + 5, top === U ? 0 : top); if (type === 0x05) dv.setUint32(hoff + 8, rightChild);
+            buf[hoff] = type; dv.setUint16(hoff + 3, cells.length); let top = U; cells.forEach((c, i) => { top -= c.length; buf.set(c, top); dv.setUint16(hoff + hs + i * 2, top); }); dv.setUint16(hoff + 5, top); if (type === 0x05) dv.setUint32(hoff + 8, rightChild);
             pages.set(pg, buf); return pg;
         };
         let level = []; let cur = [], used = 8;
@@ -640,18 +640,15 @@
             const keys = [...new Set(feats.flatMap(f => Object.keys(propsOut(f.properties))))].filter(k => !/^(fid|geom)$/i.test(k)).slice(0, 100);
             const typ = k => (feats.every(f => { const v = propsOut(f.properties)[k]; return v == null || (typeof v === 'number' && Number.isInteger(v)); }) ? 'INTEGER' : feats.every(f => { const v = propsOut(f.properties)[k]; return v == null || typeof v === 'number'; }) ? 'REAL' : 'TEXT');
             const types = keys.map(typ), gt = (() => { const s = new Set(feats.map(f => f.geometry.type)); return s.size === 1 ? [...s][0].toUpperCase() : 'GEOMETRY'; })();
-            mk(t, `CREATE TABLE ${q(t)} (fid INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, geom ${gt}${keys.map((k, i) => `, ${q(k)} ${types[i]}`).join('')})`,
+            mk(t, `CREATE TABLE ${q(t)} (fid INTEGER PRIMARY KEY NOT NULL, geom ${gt}${keys.map((k, i) => `, ${q(k)} ${types[i]}`).join('')})`,
                 feats.map((f, i) => { const p = propsOut(f.properties); return [i + 1, record([null, gpkgGeom(f.geometry), ...keys.map((k, j) => { const v = p[k]; return v == null ? null : types[j] === 'TEXT' ? String(v) : typeof v === 'boolean' ? Number(v) : v; })])]; }));
             const b = feats.length ? boxOf({type: 'GeometryCollection', geometries: feats.map(f => f.geometry)}) : [null, null, null, null];
             contents.push([t, record([t, 'features', t, String(L.name || t).slice(0, 200), now, ...b.map(v => (Number.isFinite(v) ? v : null)), 4326])]);
             geomcols.push(record([t, 'geom', gt, 4326, 0, 0]));
         });
-        mk('gpkg_contents', 'CREATE TABLE gpkg_contents (table_name TEXT NOT NULL PRIMARY KEY, data_type TEXT NOT NULL, identifier TEXT UNIQUE, description TEXT DEFAULT \'\', last_change DATETIME NOT NULL DEFAULT (strftime(\'%Y-%m-%dT%H:%M:%fZ\',\'now\')), min_x DOUBLE, min_y DOUBLE, max_x DOUBLE, max_y DOUBLE, srs_id INTEGER)', contents.map((c, i) => [i + 1, c[1]]));
-        mk('gpkg_geometry_columns', 'CREATE TABLE gpkg_geometry_columns (table_name TEXT NOT NULL, column_name TEXT NOT NULL, geometry_type_name TEXT NOT NULL, srs_id INTEGER NOT NULL, z TINYINT NOT NULL, m TINYINT NOT NULL, CONSTRAINT pk_geom_cols PRIMARY KEY (table_name, column_name))', geomcols.map((r, i) => [i + 1, r]));
-        // les index automatiques des clés primaires texte (sqlite_autoindex_…) : des index vides suffisent à la lecture ; on les déclare
-        const idx = (tbl, n) => { const pg = alloc(), buf = new Uint8Array(PAGE); buf[0] = 0x0a; pages.set(pg, buf); master.push(['index', `sqlite_autoindex_${tbl}_${n}`, tbl, pg, null]); };
-        // (les index restent vides : SQLite les lit, mais une recherche par clé passerait par eux ; on les remplit donc vraiment ci-dessous)
-        void idx;
+        // (sans PRIMARY KEY ni UNIQUE sur du texte : pas d'index automatique à écrire ; les lecteurs — QGIS, GDAL — n'en ont pas besoin)
+        mk('gpkg_contents', 'CREATE TABLE gpkg_contents (table_name TEXT NOT NULL, data_type TEXT NOT NULL, identifier TEXT, description TEXT DEFAULT \'\', last_change DATETIME NOT NULL DEFAULT (strftime(\'%Y-%m-%dT%H:%M:%fZ\',\'now\')), min_x DOUBLE, min_y DOUBLE, max_x DOUBLE, max_y DOUBLE, srs_id INTEGER)', contents.map((c, i) => [i + 1, c[1]]));
+        mk('gpkg_geometry_columns', 'CREATE TABLE gpkg_geometry_columns (table_name TEXT NOT NULL, column_name TEXT NOT NULL, geometry_type_name TEXT NOT NULL, srs_id INTEGER NOT NULL, z TINYINT NOT NULL, m TINYINT NOT NULL)', geomcols.map((r, i) => [i + 1, r]));
         // page 1 : sqlite_master (doit tenir dans une page : peu de tables)
         const mrows = master.map((m, i) => [i + 1, record(m)]);
         const total = mrows.reduce((s, r) => s + r[1].length + 12, 0); if (total > PAGE - 200) throw new Error(T('Trop de calques pour un GeoPackage (une vingtaine au plus).'));
@@ -677,7 +674,6 @@
         const res = {...(base || {})};
         res.fill = f => { const r = pick(f); return r?.color || base?.fill?.(f) || null; };
         res.size = f => { const r = pick(f); return num(r?.size, 0) > 0 ? num(r.size, 0) : base?.size?.(f); };
-        if (!base?.size) delete res.size, res.size = f => { const r = pick(f); return num(r?.size, 0) > 0 ? num(r.size, 0) : undefined; };
         const kind = feats.some(f => /Polygon/.test(f.geometry?.type || '')) ? 'box' : feats.some(f => /Line/.test(f.geometry?.type || '')) ? 'line' : 'shape';
         const rows = rules.filter(r => r.color).map(r => ({kind, shape: st.shape || 'rond', r: 4, sw: 2, color: r.color, op: .9, label: String(r.label || r.when).slice(0, 50)}));
         res.legend = [...(base?.legend?.length ? base.legend : []), ...(rows.length ? [{kind: 'title', label: L.name || T('Règles')}, ...rows, ...(base?.legend?.length ? [] : [{kind, shape: st.shape || 'rond', r: 4, sw: 2, color: st.fill || st.color || st.stroke || th.acc || '#d7301f', op: .6, label: T('Autres')}])] : [])];
