@@ -289,7 +289,7 @@ const browserPart = async () => {
             await p.click('.cl-tool [data-cl-cmd="undo"]'); await until(p, n => window.LCNDA_EXT.carteLibre.current().spec().layers.length === n, n0, '↶ enlève les calques de la ville');
             assert.deepEqual((await toolSpec(p)).view.bbox, b0, '↶ remet le cadre');
         });
-        await t('navigateur : 🗺 Contours de communes : deux choisies → un calque ; une de plus ajoutée au même calque ; « tout le cadre » compte ; ↶', async () => {
+        await t('navigateur : 🗺 Contours de communes : deux choisies → un calque ; une de plus ajoutée au même calque ; « tout le cadre » compte ; autour d’une ville de départ (voisines, rayon) ; ↶', async () => {
             const n0 = await p.evaluate(() => window.LCNDA_EXT.carteLibre.current().spec().layers.length);
             const labs = await p.evaluate(async () => { const P = await window.LCNDA_EXT.carteLibreSigUi.places(); return ['Limoges', 'Isle', 'Panazol'].map(n => P.find(x => x.kind === 'com' && x.name === n)?.label); });
             assert.ok(labs.every(Boolean), 'communes connues : ' + labs);
@@ -317,6 +317,30 @@ const browserPart = async () => {
             assert.equal((await toolSpec(p)).layers.length, n0 + 1, 'pas de nouveau calque');
             await p.click('.cl-tool [data-cl-cmd="undo"]'); await until(p, id => window.LCNDA_EXT.carteLibre.current().spec().layers.find(x => x.id === id)?.data.features.length === 2, L.id, '↶ retire la dernière');
             await p.click('.cl-tool [data-cl-cmd="undo"]'); await until(p, n => window.LCNDA_EXT.carteLibre.current().spec().layers.length === n, n0, '↶ retire le calque');
+            // autour d'une ville de départ : ses voisines (qui la touchent), puis un rayon en km
+            await p.click('.cl-tool .cl-top [data-cl-cmd="addlayer"]'); await p.getByText('Contours de communes…', {exact: true}).first().click();
+            await p.waitForSelector('dialog.clo-dlg[open] [data-sig-cplace]');
+            await p.check('dialog.clo-dlg[open] input[name="how"][value="around"]');
+            await p.fill('dialog.clo-dlg[open] [data-sig-cstart]', labs[0]); await p.dispatchEvent('dialog.clo-dlg[open] [data-sig-cstart]', 'change');
+            await p.selectOption('dialog.clo-dlg[open] [data-sig-cmode]', 'ring1');
+            await until(p, () => /Limoges/.test(document.querySelector('dialog.clo-dlg[open] [data-sig-carinfo]')?.textContent || ''), null, 'compte autour de Limoges');
+            await p.click('dialog.clo-dlg[open] [data-clo-ok]'); await until(p, () => !document.querySelector('dialog.clo-dlg[open]'), null, 'fenêtre fermée');
+            await until(p, n => window.LCNDA_EXT.carteLibre.current().spec().layers.length === n + 1, n0, 'calque autour de Limoges');
+            s = await toolSpec(p); const R = s.layers[s.layers.length - 1], names = R.data.features.map(f => f.properties.name);
+            assert.ok(/autour de Limoges/.test(R.name), R.name);
+            assert.ok(names.includes('Limoges') && names.includes('Isle') && names.includes('Panazol'), 'Limoges et ses voisines : ' + names);
+            assert.ok(names.length < 30, 'seulement les voisines : ' + names.length);
+            await p.click('.cl-tool [data-cl-cmd="undo"]'); await until(p, n => window.LCNDA_EXT.carteLibre.current().spec().layers.length === n, n0, '↶');
+            await p.click('.cl-tool .cl-top [data-cl-cmd="addlayer"]'); await p.getByText('Contours de communes…', {exact: true}).first().click();
+            await p.waitForSelector('dialog.clo-dlg[open] [data-sig-cplace]');
+            await p.check('dialog.clo-dlg[open] input[name="how"][value="around"]');
+            await p.fill('dialog.clo-dlg[open] [data-sig-cstart]', labs[0]); await p.dispatchEvent('dialog.clo-dlg[open] [data-sig-cstart]', 'change');
+            await p.fill('dialog.clo-dlg[open] [data-sig-ckm]', '20'); await p.dispatchEvent('dialog.clo-dlg[open] [data-sig-ckm]', 'change');
+            await p.click('dialog.clo-dlg[open] [data-clo-ok]'); await until(p, () => !document.querySelector('dialog.clo-dlg[open]'), null, 'fenêtre fermée');
+            await until(p, n => window.LCNDA_EXT.carteLibre.current().spec().layers.length === n + 1, n0, 'calque du rayon');
+            s = await toolSpec(p); const K = s.layers[s.layers.length - 1];
+            assert.ok(K.data.features.length > names.length, `20 km : plus que les voisines (${K.data.features.length} > ${names.length})`);
+            await p.click('.cl-tool [data-cl-cmd="undo"]'); await until(p, n => window.LCNDA_EXT.carteLibre.current().spec().layers.length === n, n0, '↶');
         });
         await t('navigateur : ✂ Extrait d’une carte : départements, un lieu (Haute-Vienne) ou un rectangle tracé sur la petite carte → un calque coupé au cadre ; ↶', async () => {
             await p.click('.cl-tool .cl-top [data-cl-cmd="addlayer"]'); await p.getByText('Extrait d’une carte…', {exact: true}).first().click();

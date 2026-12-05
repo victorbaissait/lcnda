@@ -217,8 +217,22 @@
             </div>
             <fieldset class="clo-fs"><legend>${esc(T('Lesquels ?'))}</legend>
               <label class="cl-chk"><input type="radio" name="how" value="pick" checked> ${esc(T('Ceux que je choisis'))}</label>
+              <label class="cl-chk"><input type="radio" name="how" value="around"> ${esc(T('Autour d’une ville de départ'))}</label>
               <label class="cl-chk"><input type="radio" name="how" value="view"> ${esc(T('Tous ceux qu’on voit dans le cadre de la carte'))}</label>
             </fieldset>
+            <div data-sig-caround hidden>
+              <div class="clo-row"><input type="text" list="sig-caplaces" autocomplete="off" data-sig-cstart aria-label="${esc(T('Ville de départ'))}" placeholder="${esc(T('Ville de départ, ex. : Valombre'))}"><datalist id="sig-caplaces"></datalist></div>
+              <div class="clo-grid">
+                <label>${esc(T('Jusqu’où'))}<select name="around" data-sig-cmode>
+                  <option value="ring1">${esc(T('ses voisines (qui la touchent)'))}</option>
+                  <option value="ring2">${esc(T('ses voisines et les voisines des voisines'))}</option>
+                  <option value="ring3">${esc(T('trois rangs de voisines'))}</option>
+                  <option value="km" selected>${esc(T('dans un rayon de… km'))}</option>
+                </select></label>
+                <label data-sig-ckmwrap>${esc(T('Rayon (km)'))}<input type="number" name="km" min="1" max="300" step="1" value="10" data-sig-ckm></label>
+              </div>
+              <p class="cl-mini" data-sig-carinfo aria-live="polite">${esc(T('Choisis la ville de départ dans la liste.'))}</p>
+            </div>
             <div data-sig-cpick>
               <div class="clo-row"><input type="text" list="sig-cplaces" autocomplete="off" data-sig-cplace aria-label="${esc(T('Nom'))}" placeholder="${esc(T('ex. : Valombre'))}"><datalist id="sig-cplaces"></datalist></div>
               <p class="cl-mini" data-sig-clist aria-live="polite">${esc(T('Rien de choisi pour l’instant.'))}</p>
@@ -227,10 +241,31 @@
             <label class="cl-chk"><input type="checkbox" name="labels" checked> ${esc(T('Écrire les noms'))}</label>`;
         const picked = new Map();
         const kindOf = el => el.querySelector('[data-sig-ckind]').value;
+        let start = null;
+        const ctr = z => [(z.bbox[0] + z.bbox[2]) / 2, (z.bbox[1] + z.bbox[3]) / 2];
+        const kmBetween = (a, b) => { const R = 6371, r = Math.PI / 180, dl = (b[1] - a[1]) * r, dg = (b[0] - a[0]) * r, h = Math.sin(dl / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin(dg / 2) ** 2; return 2 * R * Math.asin(Math.min(1, Math.sqrt(h))); };
+        const ptsOf = z => { const o = new Set(); for (const pp of z.polys || []) for (const r of pp) for (let i = 0; i < r.length; i += 2) o.add(r[i].toFixed(4) + ',' + r[i + 1].toFixed(4)); return o; };
+        /** autour de la ville de départ : un rayon (de centre à centre) ou des rangs de voisines (un point de bord en commun) */
+        const around = async (kind, sel, km) => {
+            if (!start) return [];
+            const base = await G()?.load(CONTOUR_KINDS[kind][0]).catch(() => null), all = (base?.zones || []).filter(z => okBox(z.bbox));
+            const z0 = all.find(z => String(z.id) === String(start.code)) || start.z; if (!z0?.bbox) return [];
+            if (sel === 'km') { const c0 = ctr(z0), k = Math.max(1, Math.min(300, Number(km) || 10)); return all.filter(z => z === z0 || kmBetween(c0, ctr(z)) <= k); }
+            const rings = Number(String(sel).slice(4)) || 1, got = new Map([[String(z0.id), z0]]); let front = [z0];
+            for (let i = 0; i < rings && front.length; i++) {
+                const pts = new Set(); front.forEach(z => ptsOf(z).forEach(x => pts.add(x)));
+                const bb = front.reduce((b, z) => [Math.min(b[0], z.bbox[0]), Math.min(b[1], z.bbox[1]), Math.max(b[2], z.bbox[2]), Math.max(b[3], z.bbox[3])], [Infinity, Infinity, -Infinity, -Infinity]);
+                const pad = [bb[0] - 1e-3, bb[1] - 1e-3, bb[2] + 1e-3, bb[3] + 1e-3], next = [];
+                for (const z of all) { if (got.has(String(z.id)) || !boxHit(z.bbox, pad)) continue; for (const x of ptsOf(z)) if (pts.has(x)) { got.set(String(z.id), z); next.push(z); break; } }
+                front = next;
+            }
+            return [...got.values()];
+        };
         const inView = async kind => { const V = tool.spec().view.bbox, base = await G()?.load(CONTOUR_KINDS[kind][0]).catch(() => null); return (base?.zones || []).filter(z => okBox(z.bbox) && boxHit(z.bbox, V)); };
         const D = dlg(T('🗺 Contours de communes'), body, {wide: true, ok: T('Ajouter les contours'), onOk: async el => {
             const f = Object.fromEntries(new FormData(el.querySelector('form')).entries()), kind = f.kind;
-            let zones = f.how === 'view' ? await inView(kind) : [...picked.values()].map(p => p.z);
+            if (f.how === 'around' && !start) throw new Error(T('Choisis d’abord la ville de départ dans la liste.'));
+            let zones = f.how === 'view' ? await inView(kind) : f.how === 'around' ? await around(kind, f.around, f.km) : [...picked.values()].map(p => p.z);
             if (!zones.length) throw new Error(f.how === 'view' ? T('Aucun contour dans le cadre de la carte.') : T('Choisis au moins un lieu dans la liste.'));
             if (zones.length > CONTOUR_MAX) throw new Error(T('{n} contours dans le cadre : c’est trop. Rapproche-toi (zoom) ou choisis une autre sorte.', {n: zones.length}));
             const src = kind === 'pays' ? {attribution: 'Natural Earth', licence: 'domaine public', url: 'https://www.naturalearthdata.com/about/terms-of-use/'} : {attribution: 'IGN ADMIN EXPRESS / INSEE', licence: 'Licence Ouverte Etalab 2.0', url: 'https://geoservices.ign.fr/adminexpress'};
@@ -244,11 +279,11 @@
                 if (A().undoToast) A().undoToast(text, {undo: () => { const c = tool.el.querySelector('[data-cl-cmd="undo"]'); if (c && !c.disabled) c.click(); }}); else toast(text);
                 return true;
             }
-            const name = f.how === 'view' ? T('{sorte} du cadre', {sorte: T(CONTOUR_KINDS[kind][1])}) : (feats.length === 1 ? T('Contour : {n}', {n: feats[0].properties.name}) : T('{sorte} choisies ({n})', {sorte: T(CONTOUR_KINDS[kind][1]), n: feats.length}));
+            const name = f.how === 'view' ? T('{sorte} du cadre', {sorte: T(CONTOUR_KINDS[kind][1])}) : f.how === 'around' ? T('{sorte} autour de {ville} ({n})', {sorte: T(CONTOUR_KINDS[kind][1]), ville: start.name, n: feats.length}) : (feats.length === 1 ? T('Contour : {n}', {n: feats[0].properties.name}) : T('{sorte} choisies ({n})', {sorte: T(CONTOUR_KINDS[kind][1]), n: feats.length}));
             const L = layer('source', {name, source: null, locked: true, data: FC(feats, src), style: {role: 'none', strokeWidth: kind === 'com' ? 1.2 : 1.8, labels: !!f.labels && feats.length <= 400}, meta: {contours: {kind}}});
             const bb = feats.reduce((b, x) => { const z = zones.find(q => q.id === x.properties.code); return z?.bbox ? [Math.min(b[0], z.bbox[0]), Math.min(b[1], z.bbox[1]), Math.max(b[2], z.bbox[2]), Math.max(b[3], z.bbox[3])] : b; }, [Infinity, Infinity, -Infinity, -Infinity]);
             const V = s.view.bbox, inside = okBox(bb) && bb[0] >= V[0] && bb[1] >= V[1] && bb[2] <= V[2] && bb[3] <= V[3];
-            addLayers(tool, [L], {bbox: f.how === 'pick' && !inside && okBox(bb) ? C().fitBox([Math.min(bb[0], V[0]), Math.min(bb[1], V[1]), Math.max(bb[2], V[2]), Math.max(bb[3], V[3])], .04) : null, label: T('{n} contour(s) ajouté(s)', {n: feats.length})});
+            addLayers(tool, [L], {bbox: f.how !== 'view' && !inside && okBox(bb) ? C().fitBox([Math.min(bb[0], V[0]), Math.min(bb[1], V[1]), Math.max(bb[2], V[2]), Math.max(bb[3], V[3])], .04) : null, label: T('{n} contour(s) ajouté(s)', {n: feats.length})});
             return true;
         }});
         if (!D) return; const el = D.el, inp = el.querySelector('[data-sig-cplace]'), listEl = el.querySelector('[data-sig-clist]'), viewEl = el.querySelector('[data-sig-cview]');
@@ -259,11 +294,16 @@
         listEl.addEventListener('click', e => { const b = e.target.closest('[data-sig-cdel]'); if (b) { picked.delete(b.dataset.sigCdel); showList(); } });
         const sync = async () => {
             const how = el.querySelector('input[name="how"]:checked').value;
-            el.querySelector('[data-sig-cpick]').hidden = how !== 'pick'; viewEl.hidden = how !== 'view';
+            el.querySelector('[data-sig-cpick]').hidden = how !== 'pick'; viewEl.hidden = how !== 'view'; el.querySelector('[data-sig-caround]').hidden = how !== 'around';
+            el.querySelector('[data-sig-ckmwrap]').hidden = el.querySelector('[data-sig-cmode]').value !== 'km';
+            if (how === 'around') { const info = el.querySelector('[data-sig-carinfo]'); if (!start) info.textContent = T('Choisis la ville de départ dans la liste.'); else { info.textContent = '…'; const n = (await around(kindOf(el), el.querySelector('[data-sig-cmode]').value, el.querySelector('[data-sig-ckm]').value)).length; info.textContent = n > CONTOUR_MAX ? T('{n} contours autour de {ville} : c’est trop. Prends un rayon plus petit.', {n, ville: start.name}) : T('{n} contour(s) autour de {ville}, elle comprise.', {n, ville: start.name}); } }
             if (how === 'view') { viewEl.textContent = '…'; const n = (await inView(kindOf(el))).length; viewEl.textContent = n > CONTOUR_MAX ? T('{n} contours dans le cadre : c’est trop. Rapproche-toi (zoom) ou choisis une autre sorte.', {n}) : T('{n} contour(s) dans le cadre actuel de la carte.', {n}); }
         };
         el.querySelectorAll('input[name="how"]').forEach(r => r.addEventListener('change', sync));
-        el.querySelector('[data-sig-ckind]').addEventListener('change', () => { picked.clear(); showList(); inp.value = ''; sync(); });
+        el.querySelector('[data-sig-ckind]').addEventListener('change', () => { picked.clear(); showList(); inp.value = ''; if (start && start.kind !== kindOf(el)) { start = null; el.querySelector('[data-sig-cstart]').value = ''; } sync(); });
+        el.querySelector('[data-sig-cmode]').addEventListener('change', sync);
+        el.querySelector('[data-sig-ckm]').addEventListener('change', sync);
+        placeField(el, el.querySelector('[data-sig-cstart]'), ['com', 'dep', 'pays'], p => { start = p; if (p.kind !== kindOf(el)) el.querySelector('[data-sig-ckind]').value = p.kind; sync(); });
         placeField(el, inp, ['com', 'dep', 'pays'], p => {
             if (p.kind !== kindOf(el)) { el.querySelector('[data-sig-ckind]').value = p.kind; if (picked.size && [...picked.values()][0].kind !== p.kind) picked.clear(); }
             picked.set(p.kind + ':' + p.code, p); inp.value = ''; showList();
