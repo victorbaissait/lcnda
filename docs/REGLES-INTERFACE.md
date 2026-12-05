@@ -140,6 +140,13 @@ Maquette : `docs/design/premier-lancement.html`. Code : `lib/premier.php`, `lib/
 - Un usage ne change que l'affichage (onglets montrés / cachés par les réglages du menu, onglets à soi, noms, premier écran) : aucune donnée supprimée, réversible dans Réglages → Apparence → « 🧭 Usage de l'app ». Un nouvel usage s'ajoute dans `USAGES` (app-premier.js) et `PREMIER_USAGES` (premier.php).
 - **Base d'exemple** : toujours une généalogie à part (« Mes généalogies »), jamais dans la vraie base ; **personne né après 1950, aucun vivant** (règle de l'utilisateur, vérifiée par `exemple_build` et le test) ; noms inventés, vraies communes ; images dessinées par `scripts/exemple-photos.php` (sépia, sans visage, rien de téléchargé).
 
+## Diagrammes : plusieurs données par défaut (validé par l'utilisateur — très important)
+
+- Tout diagramme qui prend des chiffres (« 📊 Partir des données » : Mon arbre, Une liste, Une question) permet d'en mettre **plusieurs** dès qu'il a du sens : « ＋ Ajouter une donnée » et « ＋ Un calcul (A ÷ B, A − B…) », le mécanisme commun de `assets/js/heritage-diagram-options.js` (pas une copie à part).
+- Cela vaut pour **chaque nouveau type de diagramme créé à l'avenir**, cartes comprises (plusieurs calques ou un bouton pour passer d'une donnée à l'autre, ou un calcul par zone).
+- Seuls les dessins qui ne montrent qu'un chiffre (jauge, compteur…) gardent une seule donnée ; dire pourquoi dans le commentaire du type.
+- Un essai le vérifie pour chaque nouveau type.
+
 ## Habitudes
 
 - Après une modif d'un asset, monter son `?v=N` dans `index.php`.
