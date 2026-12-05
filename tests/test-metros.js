@@ -219,6 +219,24 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
             await p.setViewportSize({width: 1280, height: 900});
         });
+        await t('la fiche d’une ligne : bandeau de couleur, terminus, chiffres, correspondances, arrêts dans l’ordre, « 📊 Créer le diagramme » clair ; 390 px clair et sombre', async () => {
+            const lid = await p.evaluate(async () => (await window.LCNDA_EXT.metros.load('tu-metro_fr_valombre')).lines.find(l => l.stops.length === 4 && /1/.test(l.ref || l.name)).id);
+            await p.evaluate(id => window.LCNDA_EXT.metros.lineCard('tu-metro_fr_valombre', id), lid);
+            await p.waitForSelector('dialog[open] .mtr-linecard', {timeout: 10000});
+            const c = await txt('dialog[open] .mtr-linecard');
+            assert.match(c, /Mazaud\s*⇄/); assert.match(c, /Durand/); assert.match(c, /4\s*arrêts/); assert.match(c, /≈ [\d,]+ km/); assert.match(c, /Ouverte/);
+            assert.deepEqual(await p.$$eval('dialog[open] .mtr-route .mtr-stop', b => b.map(x => x.textContent)), ['Mazaud', 'Lacombe', 'Gare de Valombre', 'Durand']);
+            assert.match(c, /Correspondances/); assert.ok(await p.$('dialog[open] .mtr-route li .mtr-stop-conn'), 'une correspondance sur un arrêt');
+            assert.match(await txt('dialog[open] .mtr-cta'), /En faire un diagramme.*nouveau diagramme « Plan de métro » dans l’onglet Diagrammes.*Créer le diagramme →/s);
+            assert.equal(await p.$eval('dialog[open] .mtr-cta-btn', b => b.dataset.mtrLines), lid);
+            await p.setViewportSize({width: 390, height: 844}); await sleep(150);
+            assert.ok(await noOverflow(p), 'la fiche de ligne tient dans 390 px (clair)');
+            if (process.env.MTR_SHOTS) await p.screenshot({path: path.join(process.env.MTR_SHOTS, 'fiche-ligne-390-clair.png')});
+            await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark')); await sleep(150);
+            assert.ok(await noOverflow(p), 'la fiche de ligne tient dans 390 px (sombre)');
+            await p.evaluate(() => { document.documentElement.removeAttribute('data-theme'); document.querySelectorAll('dialog[open]').forEach(d => d.close()); });
+            await p.setViewportSize({width: 1280, height: 900});
+        });
         await t('🚇 plan de métro : « Partir des données » → « 🚇 Un vrai réseau… » → Valombre, lignes cochées → arrêts, correspondance, source', async () => {
             await p.evaluate(() => { window.__ed = window.LCNDA_EXT.openDiagramEditor(null, {kind: 'metro'}); });
             await p.waitForSelector('dialog.h-dg-dlg[open] [data-dg-preview] svg', {timeout: 20000});

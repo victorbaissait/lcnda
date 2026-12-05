@@ -12,6 +12,9 @@
  *    « 🚋 Tramways d’autrefois » (le moteur commun : filtres ville, ligne, année d'ouverture, ouverte / fermée, 📍 autour de…, 🗺) ;
  *    pas encore installé : « 📦 Installer » ouvre la liste des villes et des pays, « ⤓ Télécharger le métro de Paris (≈ X Mo) ».
  *  - La fiche d'une station : dates, lignes (leur couleur), sorties, image avec son auteur et sa licence, sources ↗.
+ *  - La fiche d'une ligne : bandeau de sa couleur, terminus, chiffres (arrêts, longueur ≈, ouverture, correspondances), comment elle a
+ *    grandi (arrêts ouverts par année), les arrêts dans l'ordre sur un trait de sa couleur avec leurs correspondances, sources ↗ ;
+ *    « 📊 En faire un diagramme » dit clairement qu'un nouveau diagramme « Plan de métro » est créé dans l'onglet Diagrammes.
  *  - Diagrammes, 🚇 Plan de métro : « Partir des données » → « 🚇 Un vrai réseau… » (une ville installée, ses lignes au choix).
  *  - La fiche d'une personne (🌍 Le monde autour) : les gares et arrêts près de ses lieux, à son époque (seulement ceux déjà ouverts).
  * window.LCNDA_EXT.metros = {index, refresh, installedList, isInstalled, packName, approx, entryOf, load, loadAll, offerHtml, install, remove,
@@ -211,20 +214,49 @@
             + (s.entrances ? `<div><dt>${esc(T('Sorties'))}</dt><dd>${esc(nf(s.entrances))}</dd></div>` : '')
             + `<div><dt>${esc(T('Position'))}</dt><dd>${esc(`${s.lat.toFixed(5)}, ${s.lon.toFixed(5)}`)}</dd></div></dl>`
             + `<p class="mtr-src"><small>${esc(T('Sources :'))} ${src || '—'}<br><span class="muted">${esc(P.licence)}</span></small></p>`
-            + (P.kind === 'ville' && ls.length ? `<p><button type="button" class="button small secondary" data-mtr-plan="${esc(P.id)}" data-mtr-lines="${esc(ls.map(l => l.id).join(','))}">🚇 ${esc(T('Plan de métro de ces lignes'))}</button></p>` : '')
+            + (P.kind === 'ville' && ls.length ? planCta(P, ls.map(l => l.id), ls.length > 1) : '')
             + '</div>';
     }
     async function stationCard(packId, sid) {
         const P = await load(packId), s = P.byId.get(sid); if (!s || !ext.openDialog) return null;
         return ext.openDialog({eyebrow: `🚇 ${T('STATION')}`, title: s.name, submitLabel: T('Fermer'), body: stationHtml(P, s), onSubmit: () => true, onOpen: d => d.classList.add('mtr-card-dlg')});
     }
+    /** 📊 le cadre « En faire un diagramme » : dit clairement qu'un nouveau diagramme est créé dans l'onglet Diagrammes */
+    const planCta = (P, ids, many) => `<div class="mtr-cta"><div class="mtr-cta-txt"><b>📊 ${esc(T('En faire un diagramme'))}</b><br><small>${esc(many ? T('Crée un nouveau diagramme « Plan de métro » dans l’onglet Diagrammes, avec ces lignes et leurs arrêts. Tu pourras ensuite tout modifier.') : T('Crée un nouveau diagramme « Plan de métro » dans l’onglet Diagrammes, avec cette ligne et ses arrêts. Tu pourras ensuite tout modifier.'))}</small></div>`
+        + `<button type="button" class="button mtr-cta-btn" data-mtr-plan="${esc(P.id)}" data-mtr-lines="${esc(ids.join(','))}">📊 ${esc(T('Créer le diagramme'))} →</button></div>`;
+    /** les chiffres d'une ligne : arrêts, longueur (arrêts dans l'ordre), terminus, ouvertures par année, correspondances */
+    function lineFacts(P, l, st) {
+        const ordered = l.stops.length > 1;
+        let len = 0; if (ordered) for (let i = 1; i < st.length; i++) len += km(st[i - 1].lat, st[i - 1].lon, st[i].lat, st[i].lon);
+        const years = new Map(); st.forEach(s => { const y = effOpen(s); if (y) years.set(y, (years.get(y) || 0) + 1); });
+        const conn = new Map(); st.forEach(s => s.lines.forEach(x => { if (x !== l.id && P.byLine.has(x)) conn.set(x, P.byLine.get(x)); }));
+        return {len: ordered ? len : 0, ordered, years: [...years].sort((a, b) => a[0] - b[0]), conn: [...conn.values()], first: ordered ? st[0] : null, last: ordered ? st[st.length - 1] : null};
+    }
     async function lineCard(packId, lid) {
         const P = await load(packId), l = P.byLine.get(lid); if (!l || !ext.openDialog) return null;
         const st = l.stops.length ? l.stops.map(x => P.byId.get(x)).filter(Boolean) : P.stations.filter(s => s.lines.includes(lid));
-        const body = `<p>${chip(l)} · ${esc(modeLabel(l.mode))} · ${esc(P.n)}${l.opened ? ` · ${esc(T('ouverte en {y}', {y: String(l.opened)}))}` : ''}${l.closed ? ` · ${esc(T('fermée en {y}', {y: String(l.closed)}))}` : ''}</p>`
-            + `<ol class="mtr-stops">${st.map(s => `<li><button type="button" class="btn-link" data-mtr-station="${esc(P.id)}|${esc(s.id)}">${esc(s.name)}</button>${effOpen(s) ? ` <small class="muted">${esc(String(effOpen(s)))}</small>` : ''}</li>`).join('')}</ol>`
-            + `<p class="mtr-src"><small>${esc(T('Sources :'))} ${[link(osmUrl(l.osm), 'OpenStreetMap'), link(wdUrl(l.wd), 'Wikidata')].filter(Boolean).join(' ') || '—'}</small></p>`
-            + (P.kind === 'ville' && st.length > 1 ? `<p><button type="button" class="button small secondary" data-mtr-plan="${esc(P.id)}" data-mtr-lines="${esc(l.id)}">🚇 ${esc(T('Plan de métro de cette ligne'))}</button></p>` : '');
+        const F = lineFacts(P, l, st), closed = l.state && l.state !== 'open';
+        const tile = (v, k) => `<div class="mtr-tile"><b>${esc(v)}</b><small>${esc(k)}</small></div>`;
+        const tiles = [tile(nf(st.length), T('arrêts', {ctx: 'metro'})),
+            F.len ? tile(`≈ ${nf(F.len, 1)} km`, T('de long (d’arrêt en arrêt)')) : '',
+            tile(l.opened ? String(l.opened) : '—', T('ouverture', {ctx: 'metro'})),
+            closed ? tile(l.closed ? String(l.closed) : '?', T('fermeture', {ctx: 'metro'})) : '',
+            F.conn.length ? tile(nf(F.conn.length), T('lignes en correspondance')) : ''].join('');
+        const head = `<div class="mtr-head"${l.colour ? ` style="--mtr-c:${l.colour}"` : ''}><span class="mtr-head-band" aria-hidden="true"></span>`
+            + `<div class="mtr-head-txt"><span class="mtr-badge">${esc(modeLabel(l.mode))}</span> <span class="mtr-badge">📍 ${esc(P.n)}</span> ${l.network && fold(l.network) !== fold(P.n) ? `<span class="mtr-badge">🏢 ${esc(l.network)}</span> ` : ''}<span class="mtr-badge ${closed ? 'is-closed' : 'is-open'}">${esc(closed ? T('Fermée') : T('Ouverte'))}</span>`
+            + (F.first && F.last ? `<p class="mtr-term">${esc(F.first.name)} <span aria-hidden="true">⇄</span><span class="mtr-sr">${esc(T('jusqu’à', {ctx: 'metro'}))}</span> ${esc(F.last.name)}</p>` : '') + `</div></div>`;
+        const hist = F.years.length > 1 ? `<h4 class="mtr-h">📅 ${esc(T('Comment la ligne a grandi'))}</h4><ul class="mtr-years">${F.years.map(([y, n]) => `<li><b>${esc(String(y))}</b> · ${esc(n > 1 ? T('{n} arrêts ouverts', {n: nf(n)}) : T('1 arrêt ouvert'))}</li>`).join('')}</ul>` : '';
+        const conn = F.conn.length ? `<h4 class="mtr-h">🔀 ${esc(T('Correspondances', {ctx: 'metro'}))}</h4><p class="mtr-lines">${F.conn.map(chip).join(' ')}</p>` : '';
+        const stops = `<h4 class="mtr-h">🚏 ${esc(F.ordered ? T('Les arrêts, dans l’ordre') : T('Les arrêts'))}</h4><ol class="mtr-route${F.ordered ? '' : ' is-loose'}"${l.colour ? ` style="--mtr-c:${l.colour}"` : ''}>${st.map((s, i) => {
+            const other = s.lines.filter(x => x !== l.id).map(x => P.byLine.get(x)).filter(Boolean);
+            const term = F.ordered && (i === 0 || i === st.length - 1);
+            return `<li class="${term ? 'is-term' : ''}"><button type="button" class="btn-link mtr-stop" data-mtr-station="${esc(P.id)}|${esc(s.id)}">${esc(s.name)}</button>`
+                + `${effOpen(s) ? ` <small class="muted">${esc(String(effOpen(s)))}</small>` : ''}${s.state === 'closed' ? ` <small class="mtr-badge is-closed">${esc(T('Fermée'))}</small>` : ''}`
+                + (other.length ? `<span class="mtr-stop-conn">${other.map(o => `<span class="mtr-line mtr-line-s"${o.colour ? ` style="--mtr-c:${o.colour}"` : ''} title="${esc(lineLabel(o))}"><i aria-hidden="true"></i>${esc(o.ref || lineLabel(o))}</span>`).join('')}</span>` : '') + `</li>`; }).join('')}</ol>`;
+        const body = `<div class="mtr-card mtr-linecard">${head}<div class="mtr-tiles">${tiles}</div>`
+            + (P.kind === 'ville' && st.length > 1 ? planCta(P, [l.id], false) : '')
+            + hist + conn + stops
+            + `<p class="mtr-src"><small>${esc(T('Sources :'))} ${[link(osmUrl(l.osm), 'OpenStreetMap'), link(wdUrl(l.wd), 'Wikidata')].filter(Boolean).join(' ') || '—'}${P.licence ? `<br><span class="muted">${esc(P.licence)}</span>` : ''}</small></p></div>`;
         return ext.openDialog({eyebrow: `🚇 ${T('LIGNE')}`, title: lineLabel(l), submitLabel: T('Fermer'), body, onSubmit: () => true, onOpen: d => d.classList.add('mtr-card-dlg')});
     }
 
