@@ -7,6 +7,8 @@
  *  - 👪 Les dominos des générations : la variante « parents et enfants » du jeu de dominos (app-jeu-dominos.js, faces: 'famille').
  * Nouveaux : cartes à collectionner, livre « Il était une fois… », abécédaire, étiquettes, timbre de fantaisie, maquette en papier,
  * frise géante sur plusieurs feuilles, arbre à empreintes, mots croisés et mots mêlés, jeu des symboles (plan projectif), habiller l'ancêtre.
+ * Lot 21 quater : les mots fléchés (H.arrowWords, définitions courtes H.shortClues) dans le même générateur ; habiller l'ancêtre : le choix
+ * de l'époque des habits, ou toute la garde-robe (une page par époque).
  * Règles : ni vivants ni fiches confidentielles dans ce qui s'imprime (p.living, p.priv, p.sh) ; les jeux laissent aussi de côté les
  * personnes « respect » (p.mem). Tout est dessiné dans le navigateur (SVG), rien ne part sur Internet. Consultation : lecture seule.
  */
@@ -452,9 +454,37 @@
         });
         return [...out].map(([w, clue]) => ({w, clue}));
     };
-    async function renderWords(host, T) {
+    /** lot 21 quater : des définitions courtes, qui tiennent dans une case de mots fléchés → [{w, clue}] */
+    H.shortClues = (T, tr) => {
+        const out = new Map(), add = (w, clue) => { const u = H.up(w); if (u.length >= 3 && u.length <= 10 && !out.has(u)) out.set(u, clue); }, fst = p => String(p.first || '').split(/[\s-]/)[0];
+        tr.people.filter(H.play).forEach(p => { const f = fst(p); if (!f) return;
+            if (p.occ) add(p.occ, i18n('Métier de {first}', {first: f}));
+            const bp = T.place(tr, p.bplace); if (bp) add(bp, i18n('Village natal de {first}', {first: f}));
+            const mo = tr.byId.get(p.mother); if (H.play(mo) && mo.first) add(fst(mo), i18n('Mère de {first}', {first: f}));
+            const fa = tr.byId.get(p.father); if (H.play(fa) && fa.first) add(fst(fa), i18n('Père de {first}', {first: f}));
+            (tr.fams.get(p.id) || []).forEach(fm => { const o = tr.byId.get(fm.a === p.id ? fm.b : fm.a); if (H.play(o) && o.last) add(o.last, T.g(p, 'Nom de l’épouse de {first}', 'Nom de l’époux de {first}', {first: f})); }); });
+        return [...out].map(([w, clue]) => ({w, clue}));
+    };
+    /** lot 21 quater : les mots fléchés — la grille des mots croisés, chaque définition dans la case qui précède son mot (flèche → ou ↓) */
+    H.arrowWords = (entries, size = 15) => {
+        const {cells, placed} = H.crossword(entries, size), clues = new Map(), extra = [];
+        placed.forEach(p => { const r = p.dir === 'h' ? p.r : p.r - 1, c = p.dir === 'h' ? p.c - 1 : p.c, k = `${r},${c}`; if (cells.has(k)) { extra.push(p); return; } if (!clues.has(k)) clues.set(k, []); clues.get(k).push(p); });
+        const all = [...cells.keys(), ...clues.keys()].map(k => k.split(',').map(Number)), r0 = Math.min(...all.map(x => x[0])), c0 = Math.min(...all.map(x => x[1]));
+        return {cells, clues, extra, placed, r0, c0, rows: Math.max(...all.map(x => x[0])) - r0 + 1, cols: Math.max(...all.map(x => x[1])) - c0 + 1};
+    };
+    H.arrowSvg = (m, sol) => {
+        const cell = Math.min(15, 186 / m.cols, 230 / m.rows), ox = (210 - m.cols * cell) / 2, oy = 28, X = c => H.r(ox + (c - m.c0) * cell), Y = r => H.r(oy + (r - m.r0) * cell); let s = '';
+        m.cells.forEach((ch, k) => { const [r, c] = k.split(',').map(Number); s += `<rect x="${X(c)}" y="${Y(r)}" width="${H.r(cell)}" height="${H.r(cell)}" fill="#fff" stroke="#111" stroke-width="0.5"/>${sol ? `<text x="${H.r(X(c) + cell / 2)}" y="${H.r(Y(r) + cell * 0.7)}" text-anchor="middle" font-size="${H.r(cell * 0.55)}" font-family="system-ui,sans-serif">${ch}</text>` : ''}`; });
+        m.clues.forEach((ps, k) => { const [r, c] = k.split(',').map(Number), fs = H.r(Math.max(1.6, cell * 0.15)); s += `<rect x="${X(c)}" y="${Y(r)}" width="${H.r(cell)}" height="${H.r(cell)}" fill="#e6e1d3" stroke="#111" stroke-width="0.5" data-clue-cell="${ps.length}"/>`;
+            ps.sort((a, b) => (a.dir === 'h' ? 0 : 1) - (b.dir === 'h' ? 0 : 1)).forEach((p, i) => { const h = cell / ps.length, y = Y(r) + i * h, lines = H.wrap(p.clue, Math.max(6, Math.floor(cell / (fs * 0.55)))).slice(0, Math.max(1, Math.floor(h / (fs * 1.15)) - (ps.length > 1 ? 0 : 0)));
+                if (i) s += `<line x1="${X(c)}" y1="${H.r(y)}" x2="${H.r(X(c) + cell)}" y2="${H.r(y)}" stroke="#111" stroke-width="0.3"/>`;
+                s += H.lines(H.r(X(c) + cell / 2), H.r(y + fs * 1.05), lines, fs, 1.1, 'text-anchor="middle" font-family="system-ui,sans-serif"');
+                s += p.dir === 'h' ? `<path d="M${H.r(X(c) + cell + 0.3)},${H.r(y + h / 2 - 1.2)} l1.6,1.2 l-1.6,1.2 Z" fill="#111"/>` : `<path d="M${H.r(X(c) + cell / 2 - 1.2)},${H.r(Y(r) + cell + 0.3)} l1.2,1.6 l1.2,-1.6 Z" fill="#111"/>`; }); });
+        return {svg: s, bottom: oy + m.rows * cell};
+    };
+    async function renderWords(host, T, mode0 = 'search') {
         const tr = await T.tree();
-        H.creation(host, T, {controls: `<div><span class="pk-lab">${esc(i18n('Le jeu'))}</span>${H.seg('mode', [['search', i18n('🔎 Mots mêlés')], ['cross', i18n('✏️ Mots croisés')]], 'search')}</div>
+        H.creation(host, T, {controls: `<div><span class="pk-lab">${esc(i18n('Le jeu'))}</span>${H.seg('mode', [['search', i18n('🔎 Mots mêlés')], ['cross', i18n('✏️ Mots croisés')], ['arrow', i18n('➡️ Mots fléchés')]], mode0)}</div>
                 <div><span class="pk-lab">${esc(i18n('Le niveau'))}</span>${H.seg('lvl', [['easy', i18n('Facile')], ['hard', i18n('Difficile')]], 'easy')}</div>
                 <label>${esc(i18n('Le tirage'))}<input type="number" name="seed" min="1" max="9999" value="1" style="width:80px"></label>`,
             draw: form => {
@@ -467,6 +497,11 @@
                     const wl = list.map((w, i) => `<text x="${20 + (i % 3) * 60}" y="${ly + Math.floor(i / 3) * 7}" font-size="5" font-family="system-ui,sans-serif">☐ ${w}</text>`).join('');
                     return {pages: [H.a4(`<text x="105" y="20" text-anchor="middle" font-size="9" font-weight="700">${H.x(i18n('Les mots mêlés de la famille'))}</text><g data-grid>${g(false)}</g>${wl}`), H.a4(`<text x="105" y="20" text-anchor="middle" font-size="7">${H.x(i18n('Solution'))}</text>${g(true)}`)], title: i18n('Mots mêlés'), name: 'mots-meles', model: {grid, placed}};
                 }
+                if (mode === 'arrow') { // ➡️ les mots fléchés (lot 21 quater)
+                    const R2 = T.rng(seed * 23), m = H.arrowWords(H.shortClues(T, tr).sort(() => R2() - 0.5).slice(0, hard ? 14 : 9), 15); if (m.placed.length < 3) return null;
+                    const g0 = H.arrowSvg(m, false), g1 = H.arrowSvg(m, true), more = m.extra.map((p, i) => `${i + 1}. ${p.clue} (${p.w.length})`);
+                    return {pages: [H.a4(`<text x="105" y="18" text-anchor="middle" font-size="9" font-weight="700">${H.x(i18n('Les mots fléchés de la famille'))}</text><g data-grid data-arrow>${g0.svg}</g>${more.length ? H.lines(15, g0.bottom + 10, more, 3.8, 1.35) : ''}`), H.a4(`<text x="105" y="18" text-anchor="middle" font-size="7">${H.x(i18n('Solution'))}</text>${g1.svg}`)], title: i18n('Mots fléchés'), name: 'mots-fleches', model: {placed: m.placed}};
+                }
                 const R = T.rng(seed * 17), entries = H.clues(T, tr).sort(() => R() - 0.5).slice(0, hard ? 16 : 10); if (entries.length < 3) return null;
                 const size = 17, {cells, placed} = H.crossword(entries, size), ox = (210 - size * cell) / 2, oy = 26;
                 const grid = sol => { let s = ''; for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) { const ch = cells.get(`${r},${c}`); if (!ch) continue; const num = placed.find(p => p.r === r && p.c === c);
@@ -476,7 +511,8 @@
                 return {pages: [H.a4(`<text x="105" y="18" text-anchor="middle" font-size="9" font-weight="700">${H.x(i18n('Les mots croisés de la famille'))}</text><g data-grid>${grid(false)}</g>${H.lines(15, oy + size * cell + 8, lines, 3.8, 1.35)}`), H.a4(`<text x="105" y="18" text-anchor="middle" font-size="7">${H.x(i18n('Solution'))}</text>${grid(true)}`)], title: i18n('Mots croisés'), name: 'mots-croises', model: {placed}};
             }});
     }
-    F.push({key: 'mots-croises', group: 'jouer', icon: '🔠', title: 'Mots croisés et mots mêlés de la famille', desc: 'Des grilles faites avec les prénoms, les noms, les villages et les métiers de l’arbre, et des définitions tirées des fiches. Avec la solution.', render: renderWords});
+    F.push({key: 'mots-croises', group: 'jouer', icon: '🔠', title: 'Mots croisés et mots mêlés de la famille', desc: 'Des grilles faites avec les prénoms, les noms, les villages et les métiers de l’arbre, et des définitions tirées des fiches. Avec la solution.', render: (host, T) => renderWords(host, T)});
+    H.renderWords = renderWords; // ➡️ les mots fléchés du lot 21 quater ouvrent cette page, sur la grille « Mots fléchés »
 
     /* ═════════ 🪿 Le jeu de l'oie à imprimer (avec les vrais événements) ═════════ */
     H.GOOSE = {5: 'oie', 9: 'oie', 14: 'oie', 18: 'oie', 23: 'oie', 27: 'oie', 32: 'oie', 36: 'oie', 41: 'oie', 45: 'oie', 50: 'oie', 54: 'oie', 59: 'oie', 6: 'pont', 19: 'hotel', 31: 'puits', 42: 'laby', 52: 'prison', 58: 'depart'};
@@ -573,8 +609,8 @@
             {name: era === '1930' ? 'Béret' : era === '1900' ? 'Casquette' : 'Chapeau', d: era === '1930' ? 'M14 14 Q30 0 46 14 Q30 18 14 14 Z' : era === '1900' ? 'M16 16 Q30 2 44 16 L54 18 L16 18 Z' : 'M18 14 Q30 -2 42 14 L52 16 Q30 22 8 16 Z'},
             {name: era === '1930' ? 'Souliers' : 'Sabots', d: 'M14 146 L26 146 L27 152 L12 152 Z M34 146 L46 146 L48 152 L33 152 Z'}];
     };
-    H.dollPage = (T, p, coif, color) => {
-        const fem = p.gender === 'female', era = H.eraOf(p.by ? p.by + 20 : null), cl = H.clothes(fem, era), stroke = 'stroke="#111" stroke-width="0.6"';
+    H.dollPage = (T, p, coif, color, eraWanted = '') => {
+        const fem = p.gender === 'female', era = ERA_LABEL[eraWanted] ? eraWanted : H.eraOf(p.by ? p.by + 20 : null), cl = H.clothes(fem, era), stroke = 'stroke="#111" stroke-width="0.6"';
         const doll = `<g transform="translate(15,40)"><circle cx="30" cy="16" r="10" fill="#fbe3cf" ${stroke}/><path d="M22 28 L38 28 L40 34 L52 62 L46 64 L40 46 L40 80 L44 146 L34 146 L31 96 L29 96 L26 146 L16 146 L20 80 L20 46 L14 64 L8 62 L20 34 Z" fill="#fbe3cf" ${stroke}/><path d="M20 70 L40 70 L41 86 L19 86 Z" fill="#eee" ${stroke}/><rect x="10" y="150" width="40" height="8" fill="#ddd" ${stroke}/><text x="30" y="166" text-anchor="middle" font-size="4">${H.x(p.first || '')}</text></g>`;
         let s = `<text x="105" y="14" text-anchor="middle" font-size="8" font-weight="700">${H.x(i18n('Habille {first} !', {first: p.first || T.name(p)}))}</text><text x="105" y="21" text-anchor="middle" font-size="4" fill="#555">${H.x(i18n('Les habits de l’époque : {era}', {era: i18n(ERA_LABEL[era])}))}${coif ? ' · ' + H.x(coif) : ''}</text>${doll}`;
         cl.forEach((c, i) => { const x = 85 + (i % 2) * 62, y = 30 + Math.floor(i / 2) * 82, top = c.name === 'Pantalon' ? 80 : c.name === 'Sabots' || c.name === 'Souliers' ? 140 : 0;
@@ -586,11 +622,13 @@
         const tr = await T.tree(), list = tr.people.filter(H.safe), def = T.ancestors(tr, T.start(tr)?.id || 0, 4).map(a => tr.byId.get(a.id)).find(H.safe) || list[0];
         if (!def) { injectCss(); host.innerHTML = T.empty(i18n('Il faut au moins une personne disparue dans l’arbre.'), {icon: '👗'}); return; }
         let coifInfo = {who: 0, rows: []};
-        const c = H.creation(host, T, {controls: `<label>${esc(i18n('L’ancêtre à habiller'))}<select name="who">${H.personOptions(T, list, def.id)}</select></label><label class="checkbox-line"><input type="checkbox" name="color"> ${esc(i18n('En couleurs (sinon, à colorier)'))}</label>`,
+        const c = H.creation(host, T, {controls: `<label>${esc(i18n('L’ancêtre à habiller'))}<select name="who">${H.personOptions(T, list, def.id)}</select></label><label class="checkbox-line"><input type="checkbox" name="color"> ${esc(i18n('En couleurs (sinon, à colorier)'))}</label>
+                <div><span class="pk-lab">${esc(i18n('Les habits de quelle époque ?'))}</span>${H.seg('era', [['auto', i18n('Son époque')], ...Object.keys(ERA_LABEL).map(k => [k, i18n(ERA_LABEL[k])]), ['all', i18n('Toute la garde-robe (une page par époque)')]], 'auto')}</div>`,
             draw: async form => { const p = tr.byId.get(Number(form.elements.who.value)); if (!p) return null;
                 if (coifInfo.who !== p.id) { coifInfo = {who: p.id, rows: []}; if (p.bplace) { const r = await T.api('tr_place', {place_id: p.bplace}).catch(() => null); coifInfo.rows = (r?.coiffes || []).slice(0, 3); } }
-                const coif = coifInfo.rows[0]?.items?.[0]?.name || coifInfo.rows[0]?.region || '', pg = H.dollPage(T, p, coif, form.elements.color.checked);
-                return {pages: [pg.svg], title: i18n('Habille {first} !', {first: p.first || T.name(p)}), name: `habiller-${p.first || 'ancetre'}`, coif: coifInfo.rows};
+                const coif = coifInfo.rows[0]?.items?.[0]?.name || coifInfo.rows[0]?.region || '', era = H.segVal(form, 'era') || 'auto'; // lot 21 quater : le choix de l'époque, ou toute la garde-robe
+                const pages = era === 'all' ? Object.keys(ERA_LABEL).map(k => H.dollPage(T, p, coif, form.elements.color.checked, k).svg) : [H.dollPage(T, p, coif, form.elements.color.checked, era === 'auto' ? '' : era).svg];
+                return {pages, title: i18n('Habille {first} !', {first: p.first || T.name(p)}), name: `habiller-${p.first || 'ancetre'}`, coif: coifInfo.rows};
             },
             after: (r, out) => { const rows = r.coif || []; out.insertAdjacentHTML('beforeend', `<div class="h-l21-panel" data-coif><h3>${esc(i18n('👒 Les coiffes et costumes de son pays'))}</h3>${rows.length ? `<ul class="h-l21-list">${rows.map(x => `<li><b>${esc(x.region)}</b>${x.items?.length ? ` : ${esc(x.items.map(it => it.name).join(', '))}` : ''} ${H.src(x.category || x.url, i18n('Photos (Wikimedia Commons)'))}</li>`).join('')}</ul>` : `<p class="h-l21-note">${esc(i18n('Pas de coiffe connue pour son lieu de naissance dans les données livrées.'))}</p>`}
                 <p class="h-l21-note">${esc(i18n('Les habits sont dessinés ici, simplifiés, d’après les grandes lignes de chaque époque à la campagne ; les vraies coiffes sont à voir sur les photos.'))} ${H.src('https://fr.wikipedia.org/wiki/Coiffe', i18n('La coiffe (Wikipédia)'))} ${H.src('https://fr.wikipedia.org/wiki/Blouse_(v%C3%AAtement)', i18n('La blouse (Wikipédia)'))}</p></div>`); }});
