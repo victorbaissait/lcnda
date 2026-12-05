@@ -26,10 +26,10 @@ declare(strict_types=1);
 /** mode consultation (la famille regarde) : rien ne s'écrit, et ni les vivants ni les fiches confidentielles ne sortent */
 function tresor_kiosk(): bool { return function_exists('kiosk_state') && !empty(kiosk_state()['on']); }
 
-const TRESOR_KINDS = ['letter', 'candle', 'passport', 'stamp', 'sense', 'hunt', 'gazette', 'share', 'story', 'reminder', 'recipe', 'song', 'interview', 'object_to', 'blason', 'height', 'drawing', 'first', 'voices', 'secret', 'planted', 'challenge']; // lot 21 (heritage-tresors-lot21*.js) : height 📏 la toise, drawing 🖍️ dessins des enfants, first 🌟 premières fois, voices 🎧 mur des voix, secret 🔐 boîte à secrets (chiffrée dans le navigateur), planted 🌳 arbres plantés, challenge 🎯 défis de la semaine ; object_to : « à qui il ira » d'un objet de famille (🏺 L'inventaire des objets, heritage-tresors-jeux2.js) ; blason : 🛡️ le blason de la famille (heritage-tresors-creer2.js)
+const TRESOR_KINDS = ['letter', 'candle', 'passport', 'stamp', 'sense', 'hunt', 'gazette', 'share', 'story', 'reminder', 'recipe', 'song', 'interview', 'object_to', 'blason', 'height', 'drawing', 'first', 'voices', 'secret', 'planted', 'challenge', 'kidword', 'value', 'trip', 'feast', 'chinese', 'visit', 'talent']; // lot 21 ter (heritage-tresors-lot21ter*.js) : kidword 🗣️ mots d'enfants, value 🧭 valeurs de la famille, trip 🧳 carnet de voyage, feast 🎊 fêtes de famille, chinese 🀄 portrait chinois, visit 👵 visites aux aînés, talent 🌳 arbre des talents ; lot 21 (heritage-tresors-lot21*.js) : height 📏 la toise, drawing 🖍️ dessins des enfants, first 🌟 premières fois, voices 🎧 mur des voix, secret 🔐 boîte à secrets (chiffrée dans le navigateur), planted 🌳 arbres plantés, challenge 🎯 défis de la semaine ; object_to : « à qui il ira » d'un objet de famille (🏺 L'inventaire des objets, heritage-tresors-jeux2.js) ; blason : 🛡️ le blason de la famille (heritage-tresors-creer2.js)
 
 /** consultation : ni la boîte à secrets ni ce qui parle des enfants d'aujourd'hui (toise, dessins, premières fois, arbres plantés pour leur naissance) */
-const TRESOR_KIOSK_HIDDEN = ['secret', 'height', 'drawing', 'first', 'planted'];
+const TRESOR_KIOSK_HIDDEN = ['secret', 'height', 'drawing', 'first', 'planted', 'kidword', 'trip', 'feast', 'visit', 'talent']; // lot 21 ter : les mots des enfants, les voyages, les fêtes, les visites aux aînés et les talents parlent des vivants d'aujourd'hui
 
 function tresors_ensure(PDO $pdo): void
 {

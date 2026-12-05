@@ -3429,7 +3429,7 @@ function list_data(PDO $pdo): never
         'reminders' => reminder_list_rows($pdo, $like, $fetchLimit, $offset, $reminderMode, $reminderCategory),
         'research_budget' => research_budget_rows($pdo, $like, $fetchLimit, $offset),
         'courriers' => courrier_rows($pdo, $like, $fetchLimit, $offset, $courrierFilter),
-        'living_contacts' => living_contact_rows($pdo, $like, $fetchLimit, $offset),
+        'living_contacts' => function_exists('kiosk_state') && !empty(kiosk_state()['on']) ? [] : living_contact_rows($pdo, $like, $fetchLimit, $offset), // 🔒 mode consultation / invité du réseau : le répertoire des vivants (adresses, téléphones) ne sort pas
         'sosa' => sosa_list_rows($pdo, $like, $fetchLimit, $offset, $sosaRootId, $sosaSort, $sosaMissing, $sosaImpossible),
         'daboville' => daboville_list_rows($pdo, $like, $fetchLimit, $offset, $sosaRootId, $dabovilleSort),
         'signatures' => signature_list_rows($pdo, $like, $fetchLimit, $offset),
@@ -3528,7 +3528,7 @@ function count_list_remaining(PDO $pdo,string $type,string $like,int $loaded,str
         'reminders'=>reminder_list_count($pdo,$like,$reminderMode,$reminderCategory),
         'research_budget'=>research_budget_count($pdo,$like),
         'courriers'=>courrier_count($pdo,$like,$courrierFilter),
-        'living_contacts'=>living_contact_count($pdo,$like),
+        'living_contacts'=>function_exists('kiosk_state') && !empty(kiosk_state()['on']) ? 0 : living_contact_count($pdo,$like),
         'sosa'=>sosa_list_count($pdo,$like,$sosaRootId,$sosaSort,$sosaMissing,$sosaImpossible),
         'daboville'=>daboville_list_count($pdo,$like,$sosaRootId,$dabovilleSort),
         'signatures'=>signature_list_count($pdo,$like),
