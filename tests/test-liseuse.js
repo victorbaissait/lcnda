@@ -185,7 +185,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.setViewportSize({width: 1440, height: 900}); await p.evaluate(() => { const A = window.LCNDA_APP; localStorage.setItem('genealogie-design', JSON.stringify({...A.readDesignSettings(), preset: 'portfolio'})); A.applyDesign(); });
             await p.click('#workspace [data-ong-lineimg]'); await p.waitForFunction(() => !document.querySelector('#workspace [data-ong-act] .lcr-crop'));
         });
-        await t('📑 un acte sur deux images : la ligne écrite sur l’autre image montre son morceau, avec « Dans l’autre image (page 2) »', async () => {
+        await t('📑 un acte sur deux images : la ligne écrite sur l’autre image montre son morceau, avec « Dans l’autre image (page 2) » ; 🔦 un mot souligné est encadré sur le morceau', async () => {
             const d = (await api('onglets', {op: 'document', id: 4})).document;
             assert.deepEqual(d.acts[0].zl, [[60, 100, 380, 30, 0, 22], [60, 200, 400, 30, 34, 51, 5]]);
             assert.equal(d.acts[0].zpages[5].n, 2); assert.equal(d.acts[0].zpages[5].filename, 'r2.png');
@@ -196,6 +196,12 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.waitForFunction(() => document.querySelectorAll('#workspace [data-ong-act] .lcr-crop.is-drawn').length === 2, null, {timeout: 10000});
             const o = await p.evaluate(() => { const ln = document.querySelector('#workspace [data-ong-act] .lcr-ln.is-other'); return ln ? {n: ln.dataset.n, src: ln.querySelector('[data-lcr-src]')?.dataset.lcrSrc, where: ln.querySelector('.lcr-where')?.textContent} : null; });
             assert.ok(o, 'une ligne venant de l’autre image'); assert.equal(o.n, '3'); assert.equal(o.src, 'media/r2.png'); assert.match(o.where, /autre image \(page 2\)/);
+            // 🔦 un mot souligné dans le texte → son cadre sur le morceau d'image d'à côté (ici « Rose », sur l'autre image)
+            await p.evaluate(() => { const tx = document.querySelector('#workspace [data-ong-act] .lcr-ln[data-n="3"] .lcr-tx'), n = tx.firstChild, i = n.textContent.indexOf('Rose'), r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 4); getSelection().removeAllRanges(); getSelection().addRange(r); });
+            await p.waitForFunction(() => document.querySelector('#workspace [data-ong-act] .lcr-ln[data-n="3"] .lcr-hl'), null, {timeout: 5000});
+            const hl = await p.evaluate(() => { const h = document.querySelector('#workspace .lcr-hl'), c = h.parentElement.getBoundingClientRect(), b = h.getBoundingClientRect(); return {n: document.querySelectorAll('#workspace .lcr-hl').length, left: (b.left - c.left) / c.width, w: b.width / c.width}; });
+            assert.equal(hl.n, 1, 'un seul cadre'); assert.ok(hl.left > .2 && hl.left < .45 && hl.w > .05 && hl.w < .5, 'au bon endroit de la ligne : ' + JSON.stringify(hl));
+            await p.evaluate(() => getSelection().removeAllRanges()); await p.waitForFunction(() => !document.querySelector('.lcr-hl'));
             await p.click('#workspace [data-ong-lineimg]'); await p.waitForFunction(() => !document.querySelector('#workspace [data-ong-act] .lcr-crop'));
         });
         await t('mode consultation : on lit (liseuse ouverte, rien à modifier) ; la personne vivante n’est pas nommée dans les infos', async () => {

@@ -56,6 +56,7 @@
         if (!(w > 0 && h > 0)) return false;
         const k = Math.min(width / w, maxH / h, 2), dpr = Math.min(2, window.devicePixelRatio || 1);
         cv.width = Math.max(1, Math.round(w * k * dpr)); cv.height = Math.max(1, Math.round(h * k * dpr)); cv.style.width = `${Math.round(w * k)}px`;
+        cv.dataset.crop = [x, y, w, h].join(',');
         const g = cv.getContext('2d'); if (!g) return false; if (filter) g.filter = filter; g.imageSmoothingQuality = 'high'; g.drawImage(im, x, y, w, h, 0, 0, cv.width, cv.height);
         return true;
     }
@@ -65,7 +66,7 @@
         const zz = (zl || []).filter(z => !z[6] || pages?.[z[6]]?.filename);
         return `<div class="tx-num lcr ${cls}">${linesOf(text).map(l => { const z = zoneOf(l, zz), o = z?.[6] ? pages[z[6]] : null;
             const where = o ? (o.n ? T('Dans l’autre image (page {n})', {n: o.n}) : T('Dans l’autre image')) + (o.title ? ` : ${o.title}` : '') : '';
-            return `<span class="tx-ln lcr-ln${z ? ' has-z' : ''}${o ? ' is-other' : ''}" data-n="${l.n}"><span class="lcr-tx">${esc(l.text) || '​'}</span>${z ? `<span class="lcr-crop" data-lcr="${z.slice(0, 4).join(',')}"${o ? ` data-lcr-src="media/${esc(encodeURIComponent(o.filename))}"` : ''} title="${esc(where || T('La ligne de l’image'))}">${o ? `<small class="lcr-where">🖼 ${esc(where)}</small>` : ''}<canvas role="img" aria-label="${esc(where || T('La ligne de l’image'))}"></canvas></span>` : ''}</span>`; }).join('')}</div>`;
+            return `<span class="tx-ln lcr-ln${z ? ' has-z' : ''}${o ? ' is-other' : ''}" data-n="${l.n}" data-ls="${l.s}"><span class="lcr-tx">${esc(l.text) || '​'}</span>${z ? `<span class="lcr-crop" data-lcr="${z.slice(0, 4).join(',')}" data-lcr-se="${z[4]},${z[5]}"${o ? ` data-lcr-src="media/${esc(encodeURIComponent(o.filename))}"` : ''} title="${esc(where || T('La ligne de l’image'))}">${o ? `<small class="lcr-where">🖼 ${esc(where)}</small>` : ''}<span class="lcr-cv"><canvas role="img" aria-label="${esc(where || T('La ligne de l’image'))}"></canvas></span></span>` : ''}</span>`; }).join('')}</div>`;
     }
     /** dessine les morceaux quand ils deviennent visibles (une seule lecture de l'image) */
     function mountCrops(box, src, {filter = '', width} = {}) {
@@ -77,7 +78,31 @@
         const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); draw(e.target); } }), {rootMargin: '200px'});
         todo.forEach(el => io.observe(el));
     }
-    ext.lineCrops = {html: cropsHtml, mount: mountCrops, linesOf, zoneOf, draw: drawCrop, on: () => prefs().lineImg, set: v => save({lineImg: !!v})};
+    /* 🔦 un mot choisi (souligné) dans le texte → son cadre sur le morceau d'image d'à côté, comme dans l'Atelier (≈ d'après la place des lettres) */
+    function selBoxes() {
+        document.querySelectorAll('.lcr-hl').forEach(x => x.remove());
+        const sel = getSelection(); if (!sel || !sel.rangeCount || sel.isCollapsed) return;
+        const r = sel.getRangeAt(0), col = ext.txCtx?.wordColor?.() || '#e8590c';
+        const root = (r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentElement)?.closest?.('.lcr') || null;
+        const lines = root ? [...root.querySelectorAll('.lcr-ln.has-z')] : [...document.querySelectorAll('.lcr .lcr-ln.has-z')].filter(ln => r.intersectsNode(ln));
+        for (const ln of lines) {
+            if (!r.intersectsNode(ln)) continue;
+            const tx = ln.querySelector('.lcr-tx'), crop = ln.querySelector('.lcr-crop'), cv = crop?.querySelector('canvas'); if (!tx || !cv?.dataset.crop) continue;
+            const full = tx.textContent.replace(/\u200b/g, ''), off = (node, o) => { const q = document.createRange(); q.setStart(tx, 0); q.setEnd(node, o); return q.toString().length; };
+            let a = tx.contains(r.startContainer) ? off(r.startContainer, r.startOffset) : 0, b = tx.contains(r.endContainer) ? off(r.endContainer, r.endOffset) : full.length;
+            if (!tx.contains(r.startContainer) && r.comparePoint(tx, 0) > 0) continue; // la ligne est avant le choix
+            while (a < b && /\s/.test(full[a])) a++; while (b > a && /\s/.test(full[b - 1])) b--; if (b <= a) continue;
+            const z = crop.dataset.lcr.split(',').map(Number), [zs, ze] = crop.dataset.lcrSe.split(',').map(Number), ls = Number(ln.dataset.ls) || 0;
+            const zt = full.slice(Math.max(0, zs - ls), Math.max(0, ze - ls)), lead = zt.length - zt.replace(/^\s+/, '').length, core = Math.max(1, zt.trim().length), base = Math.max(0, zs - ls) + lead;
+            const f0 = Math.min(1, Math.max(0, (a - base) / core)), f1 = Math.min(1, Math.max(f0 + .02, (b - base) / core));
+            const [cx, cy, cw, ch] = cv.dataset.crop.split(',').map(Number), bx = z[0] + z[2] * f0, bw = z[2] * (f1 - f0), pad = z[3] * .1;
+            const hl = document.createElement('span'); hl.className = 'lcr-hl'; hl.title = T('≈ place estimée d’après la position des mots dans la ligne');
+            Object.assign(hl.style, {left: `${((bx - cx) / cw * 100).toFixed(2)}%`, width: `${(bw / cw * 100).toFixed(2)}%`, top: `${((z[1] + pad - cy) / ch * 100).toFixed(2)}%`, height: `${((z[3] - 2 * pad) / ch * 100).toFixed(2)}%`, '--c': col});
+            cv.parentElement.appendChild(hl);
+        }
+    }
+    let selRaf = 0; document.addEventListener('selectionchange', () => { if (!selRaf) selRaf = requestAnimationFrame(() => { selRaf = 0; if (document.querySelector('.lcr .lcr-ln.has-z')) selBoxes(); else document.querySelectorAll('.lcr-hl').forEach(x => x.remove()); }); });
+    ext.lineCrops = {html: cropsHtml, selBoxes, mount: mountCrops, linesOf, zoneOf, draw: drawCrop, on: () => prefs().lineImg, set: v => save({lineImg: !!v})};
 
     /* ═════ 📖 la Liseuse ═════ */
     const BGS = [['dark', 'Sombre'], ['paper', 'Papier'], ['white', 'Blanc'], ['custom', 'Couleur à choisir']];
