@@ -9,7 +9,8 @@
  *   node scripts/metros-monde/build.js index <dossier de sortie>       (l'index refait depuis le catalogue, en gardant ce qui est connu)
  * Le pack (gzip, JSON) : tu-metro_<pays>_<p>.json.gz ou tu-gares_<pays>.json.gz :
  *   {v, kind: ville|pays, pack, c, n, built, source, licence, attribution, urls, osmDate,
- *    lines: [{id, ref, name, mode, colour, network, opened, closed, state, wd, osm, stops: [id de station…]}],
+ *    lines: [{id, ref, name, mode, colour, network, opened, closed, state, wd, osm, stops: [id de station…], geo: [[[lat, lon]…]…] (le tracé, ville)}],
+ *    exits: {id de station: [[lat, lon, numéro, nom, fauteuil y|n|l, stairs|esc|lift, 1 = sortie seulement, osm]…]} (ville),
  *    fields: [...], rows: [[…], …] (les stations, gares, arrêts), old: [anciennes voies de tram], systems: [réseaux de tram (pays)],
  *    images: {clé: {d: data:…, a: auteur, l: licence, lu: adresse de la licence, u: page Commons}}}
  * Sources et licences (docs/telechargements-metros.md) : OpenStreetMap (ODbL 1.0, © les contributeurs d'OpenStreetMap), Wikidata
@@ -146,11 +147,46 @@ function oldTrams(ways) {
     return out.sort((a, b) => b.km - a.km).slice(0, 4000);
 }
 
+/* ───────── une sortie de métro (railway=subway_entrance) : numéro, nom, fauteuil, escalier / escalator / ascenseur, sortie seulement ───────── */
+const num0 = v => { const m = String(v ?? '').match(/\d+/); return m ? Number(m[0]) : 9999; };
+function exitRow(e) {
+    const t = e.tags, w = {yes: 'y', no: 'n', limited: 'l'}[t.wheelchair] || '';
+    const how = t.elevator === 'yes' || t.highway === 'elevator' ? 'lift' : (['yes', 'forward', 'backward', 'reversible'].includes(t.conveying) || t.escalator === 'yes' ? 'esc' : (t.highway === 'steps' || t.step_count || t.stairs === 'yes' ? 'stairs' : ''));
+    return [R5(e.pt[0]), R5(e.pt[1]), String(t.ref || '').slice(0, 12), String(t.name || t.description || '').slice(0, 80), w, how, t.entrance === 'exit' ? 1 : 0, e.osm];
+}
+/* ───────── le tracé d'une ligne : les voies de sa relation, mises bout à bout puis simplifiées (≈ 8 m), en [lat, lon] ───────── */
+function simplify(pts, tol) {
+    if (pts.length < 3) return pts;
+    const k = Math.cos(pts[0][0] * Math.PI / 180) * 111320, xy = pts.map(([la, lo]) => [lo * k, la * 110540]);
+    const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1;
+    const st = [[0, pts.length - 1]];
+    while (st.length) { const [a, b] = st.pop(); let md = 0, mi = -1; const [x1, y1] = xy[a], [x2, y2] = xy[b], dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1;
+        for (let i = a + 1; i < b; i++) { const d = Math.abs(dy * xy[i][0] - dx * xy[i][1] + x2 * y1 - y2 * x1) / L; if (d > md) { md = d; mi = i; } }
+        if (md > tol) { keep[mi] = 1; st.push([a, mi], [mi, b]); } }
+    return pts.filter((_, i) => keep[i]);
+}
+function routeGeo(osm, r) {
+    if (!r) return [];
+    const parts = [];
+    for (const x of r.members) {
+        if (x.type !== 'w' || /^(stop|platform)/.test(x.role)) continue;
+        const w = osm.ways.get(x.ref); if (!w || w.coords.length < 2) continue;
+        const pts = w.coords.map(([lo, la]) => [la, lo]);
+        const last = parts[parts.length - 1], same = (a, b) => a && b && Math.abs(a[0] - b[0]) < 1e-7 && Math.abs(a[1] - b[1]) < 1e-7;
+        if (last && same(last[last.length - 1], pts[0])) last.push(...pts.slice(1));
+        else if (last && same(last[last.length - 1], pts[pts.length - 1])) last.push(...pts.reverse().slice(1));
+        else if (last && last.length === parts[parts.length - 1].length && same(last[0], pts[pts.length - 1])) last.unshift(...pts.slice(0, -1));
+        else if (last && same(last[0], pts[0])) last.unshift(...pts.reverse().slice(0, -1));
+        else parts.push(pts);
+    }
+    return parts.map(p => simplify(p, 8).map(([la, lo]) => [R5(la), R5(lo)])).filter(p => p.length > 1).slice(0, 60);
+}
+
 /* ───────── les stations OSM (nœuds ou chemins), fondues quand elles sont deux fois là ───────── */
 function osmStations(osm) {
     const rows = [], entrances = [];
     const take = (type, o, pt) => {
-        if (o.tags.railway === 'subway_entrance') { if (pt) entrances.push(pt); return; }
+        if (o.tags.railway === 'subway_entrance') { if (pt) entrances.push({pt, tags: o.tags, osm: `${{n: 'node', w: 'way'}[type]}/${o.id}`}); return; }
         const k = stationKind(o.tags); if (!k || !pt) return;
         const name = o.tags.name || o.tags['name:fr'] || o.tags[`${LIFE.find(p => o.tags[p + ':name'])}:name`] || o.tags.old_name || ''; if (!name) return;
         rows.push({id: `${type}${o.id}`, name, kind: k.kind, lat: R5(pt[0]), lon: R5(pt[1]), lines: [], opened: yearOf(o.tags.start_date || o.tags.opening_date), closed: yearOf(o.tags.end_date || o.tags.closing_date) || null,
@@ -186,7 +222,7 @@ function osmLines(osm, stations) {
         const t = {...(g.routes[0]?.tags || {}), ...(g.master?.tags || {})};
         const ref = String(t.ref || '').slice(0, 12), name = String(t.name || '').slice(0, 120); if (!ref && !name) continue;
         const id = key.startsWith('m') ? `r${g.master.id}` : `r${g.routes[0].id}`;
-        let best = [];
+        let best = [], bestR = null;
         for (const r of g.routes) {
             const seq = [];
             for (const x of r.members) {
@@ -207,12 +243,13 @@ function osmLines(osm, stations) {
                 }
                 if (s && seq[seq.length - 1] !== s.id) seq.push(s.id);
             }
-            if (seq.length > best.length) best = seq;
+            if (seq.length > best.length) { best = seq; bestR = r; }
         }
         if (best.length < 2) continue;
         const life = LIFE.find(p => t[`${p}:route`] || t[`${p}:route_master`]);
         const line = {id, ref, name: name || ref, mode: g.mode, colour: colour(t.colour || t.color), network: String(t.network || '').slice(0, 80), opened: yearOf(t.start_date || t.opening_date), closed: yearOf(t.end_date || t.closing_date),
             state: life || (t.disused === 'yes' ? 'disused' : 'open'), wd: /^Q\d+$/.test(t.wikidata || '') ? t.wikidata : '', osm: `relation/${id.slice(1)}`, stops: best};
+        const geo = routeGeo(osm, bestR); if (geo.length) line.geo = geo;
         lines.push(line);
         best.forEach(sid => { const s = byId.get(sid); if (s && !s.lines.includes(id)) s.lines.push(id); });
     }
@@ -270,12 +307,16 @@ function buildVille(conf, src) {
     const wdLine = W.lines;
     lines.forEach(l => { const w = l.wd && wdLine.get(l.wd); if (w) { l.opened ||= w.opened; l.closed ||= w.closed; } });
     // les sorties de métro : comptées pour la station la plus proche (400 m)
-    entrances.forEach(p => { let best = null, bd = .4; st.forEach(s => { if (s.kind !== 'metro' && s.kind !== 'gare' && s.kind !== 'lrt') return; const d = km(s.lat, s.lon, p[0], p[1]); if (d < bd) { bd = d; best = s; } }); if (best) best.entrances++; });
+    // et gardées une à une (exits[id de station] : [lat, lon, numéro, nom, fauteuil y|n|l|'', escalier|esc|lift|'', 1 = sortie seulement, osm])
+    const exits = {};
+    entrances.forEach(e => { const p = e.pt; let best = null, bd = .4; st.forEach(s => { if (s.kind !== 'metro' && s.kind !== 'gare' && s.kind !== 'lrt') return; const d = km(s.lat, s.lon, p[0], p[1]); if (d < bd) { bd = d; best = s; } }); if (!best) return; best.entrances++;
+        (exits[best.id] ||= []).push(exitRow(e)); });
     // une station : ouverte avant sa première ligne ? non : sa date, sinon la plus ancienne de ses lignes (dite « au plus tard »)
     const keep = st.filter(s => s.kind !== 'gare' && s.kind !== 'halte' || s.lines.length || s.src.includes('wd'));
     const {rows, images} = finish(keep, src.img);
+    const kept = new Set(rows.map(r => r[0])); Object.keys(exits).forEach(k => { if (!kept.has(k)) delete exits[k]; else exits[k].sort((a, b) => num0(a[2]) - num0(b[2]) || String(a[2]).localeCompare(String(b[2]), 'fr')).splice(40); });
     const modes = [...new Set(lines.map(l => l.mode))];
-    return {v: 1, kind: 'ville', p: conf.p, c: conf.c, n: conf.n, center: [conf.lat, conf.lon], r: conf.r, modes, lines, fields: FIELDS, rows, old: oldTrams(osm.ways), images};
+    return {v: 1, kind: 'ville', p: conf.p, c: conf.c, n: conf.n, center: [conf.lat, conf.lon], r: conf.r, modes, lines, fields: FIELDS, rows, old: oldTrams(osm.ways), images, exits};
 }
 function buildPays(conf, src) {
     const osm = parseOpl(src.opl);

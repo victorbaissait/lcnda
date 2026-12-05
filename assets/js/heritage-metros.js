@@ -92,9 +92,12 @@
         return JSON.parse(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
     }
     /** le pack brut → {id, kind, n, c, lines, byLine, stations, old, systems, images, licence, attribution, built} ; les stations en objets */
+    // le tracé d'une ligne (des morceaux de [lat, lon]) et les sorties d'une station : seulement des nombres et des textes courts
+    const geoOf = g => (Array.isArray(g) ? g.filter(Array.isArray).map(p => p.filter(q => Array.isArray(q) && Number.isFinite(q[0]) && Number.isFinite(q[1])).map(q => [q[0], q[1]])).filter(p => p.length > 1) : []);
+    const exitsOf = x => { const o = new Map(); if (x && typeof x === 'object') Object.entries(x).forEach(([k, v]) => { if (!Array.isArray(v)) return; const l = v.filter(e => Array.isArray(e) && Number.isFinite(e[0]) && Number.isFinite(e[1])).map(e => ({lat: e[0], lon: e[1], ref: String(e[2] ?? '').slice(0, 12), name: String(e[3] ?? '').slice(0, 80), wheel: ['y', 'n', 'l'].includes(e[4]) ? e[4] : '', how: ['stairs', 'esc', 'lift'].includes(e[5]) ? e[5] : '', exitOnly: e[6] === 1, osm: /^(node|way)\/\d+$/.test(e[7] || '') ? e[7] : ''})); if (l.length) o.set(k, l); }); return o; };
     function normalize(id, j) {
         const F = Array.isArray(j?.fields) ? j.fields : [], at = k => F.indexOf(k);
-        const lines = (Array.isArray(j?.lines) ? j.lines : []).filter(l => l && l.id).map(l => ({...l, colour: HEX.test(l.colour || '') ? l.colour : '', stops: Array.isArray(l.stops) ? l.stops : []}));
+        const lines = (Array.isArray(j?.lines) ? j.lines : []).filter(l => l && l.id).map(l => ({...l, colour: HEX.test(l.colour || '') ? l.colour : '', stops: Array.isArray(l.stops) ? l.stops : [], geo: geoOf(l.geo)}));
         const byLine = new Map(lines.map(l => [l.id, l]));
         const stations = (Array.isArray(j?.rows) ? j.rows : []).map(r => { const o = {}; F.forEach((k, i) => { o[k] = r[i]; }); return o; })
             .filter(s => s.id && s.name && Number.isFinite(Number(s.lat)) && Number.isFinite(Number(s.lon)))
@@ -103,7 +106,7 @@
         const images = {}; Object.entries(j?.images || {}).forEach(([k, v]) => { if (v && DATA_IMG.test(String(v.d || ''))) images[k] = {d: v.d, a: String(v.a || ''), l: String(v.l || ''), lu: /^https:\/\//.test(v.lu || '') ? v.lu : '', u: /^https:\/\//.test(v.u || '') ? v.u : ''}; });
         return {id, kind: j?.kind === 'pays' ? 'pays' : 'ville', n: String(j?.n || ''), c: String(j?.c || ''), lines, byLine, stations, byId: new Map(stations.map(s => [s.id, s])),
             old: (Array.isArray(j?.old) ? j.old : []).filter(o => o && Number.isFinite(Number(o.lat))), systems: (Array.isArray(j?.systems) ? j.systems : []).filter(s => s && s.name),
-            images, licence: String(j?.licence || ''), attribution: String(j?.attribution || ''), built: String(j?.built || ''), urls: j?.urls || {}};
+            images, exits: exitsOf(j?.exits), licence: String(j?.licence || ''), attribution: String(j?.attribution || ''), built: String(j?.built || ''), urls: j?.urls || {}};
     }
     function load(id) {
         if (!PACK_RE.test(String(id))) return Promise.reject(new Error(T('Pack inconnu.')));

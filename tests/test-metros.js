@@ -67,6 +67,10 @@ async function scripts() {
         const L = Object.fromEntries(ville.lines.map(l => [l.ref, l])), name = id => ville.rows.find(r => r[0] === id)[1];
         assert.deepEqual(L['1'].stops.map(name), ['Mazaud', 'Lacombe', 'Gare de Valombre', 'Durand'], 'route_master : la plus longue des deux directions');
         assert.deepEqual(L['2'].stops.map(name), ['Les Tilleuls', 'Place Lacombe', 'Gare de Valombre', 'Valombre-Sud']);
+        assert.deepEqual(L['1'].geo, [[[45.1, 4.18], [45.102, 4.195], [45.1, 4.21]]], 'le tracé : deux voies mises bout à bout (la 2e à l’envers), le point presque aligné retiré');
+        assert.equal(L['2'].geo, undefined, 'pas de voie dans la relation : pas de tracé');
+        const mzId = ville.rows.find(r => r[1] === 'Mazaud' && r[2] === 'metro')[0];
+        assert.deepEqual(ville.exits[mzId], [[45.1002, 4.1801, '1', '', '', '', 0, 'node/310'], [45.0998, 4.1799, '2', 'Place Mazaud', 'y', 'lift', 1, 'node/311']], 'les sorties : numéro, nom, fauteuil, ascenseur, sortie seulement');
         assert.deepEqual(L.T1.stops.map(name), ['Mazaud', 'Hôtel de Ville', 'Les Tilleuls']);
         assert.deepEqual([L['1'].colour, L['2'].colour, L.T1.colour], ['#ffcd00', '#0055a4', '#e3000f'], 'colour= (et « blue » → #0055a4)');
         assert.deepEqual([L['1'].opened, L['2'].opened, L.T1.opened, L['1'].wd], [1902, 1911, 2001, 'Q90000010']);
@@ -74,7 +78,7 @@ async function scripts() {
         assert.deepEqual(g.find(x => x.kind === 'metro').lines.sort(), ['r100', 'r110'], 'correspondance des lignes 1 et 2');
         assert.deepEqual([g.find(x => x.kind === 'gare').opened, g.find(x => x.kind === 'gare').wd], [1857, 'Q90000002']);
         const mz = row('Mazaud'); assert.equal(mz.length, 2, 'métro + tram (les deux quais du tram fondus)');
-        const mm = mz.find(x => x.kind === 'metro'); assert.deepEqual([mm.opened, mm.entrances, mm.img, mm.wd], [1902, 1, 'Station Mazaud.jpg', 'Q90000001']);
+        const mm = mz.find(x => x.kind === 'metro'); assert.deepEqual([mm.opened, mm.entrances, mm.img, mm.wd], [1902, 2, 'Station Mazaud.jpg', 'Q90000001']);
         assert.equal(row('Hôtel de Ville')[0]?.kind, 'tram', 'un arrêt sans station dessinée devient la station');
         const sr = row('Valombre-Saint-Roch')[0]; assert.deepEqual([sr.state, sr.opened, sr.closed, sr.src], ['closed', 1870, 1938, ['wd']], 'gare disparue, seulement dans Wikidata');
         assert.equal(row('Lacombe-les-Bois').length, 0, 'hors du cercle de la ville');
@@ -201,7 +205,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.click(`.ld-table tbody tr:nth-child(${i + 1}) [data-ld-open]`);
             await p.waitForSelector('dialog[open] .mtr-card', {timeout: 10000});
             const c = await txt('dialog[open] .mtr-card');
-            assert.match(c, /Ouverte en 1902/); assert.match(c, /Sorties\s*1/); assert.match(c, /Photo : Jean DURAND — ↗ CC BY-SA 4\.0/); assert.match(c, /Métro 1/);
+            assert.match(c, /Ouverte en 1902/); assert.match(c, /Sorties\s*2/); assert.match(c, /Photo : Jean DURAND — ↗ CC BY-SA 4\.0/); assert.match(c, /Métro 1/);
             assert.match(await p.$eval('dialog[open] .mtr-card img', im => im.getAttribute('src')), /^data:image\/png;base64,/, 'image lue dans le pack (rien sur Internet)');
             const hrefs = await p.$$eval('dialog[open] .mtr-card a', as => as.map(a => [a.href, a.target]));
             for (const h of ['https://www.openstreetmap.org/node/1', 'https://www.wikidata.org/wiki/Q90000001', 'https://commons.wikimedia.org/wiki/File:Station_Mazaud.jpg', 'https://creativecommons.org/licenses/by-sa/4.0']) assert.ok(hrefs.some(([x, tg]) => x === h && tg === '_blank'), h + ' ' + JSON.stringify(hrefs));
