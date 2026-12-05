@@ -199,7 +199,7 @@ async function rescue(systems, places, near, ask = sparql) {
     let pl = placesOf([...places, ...extra]);
     const cityish = p => p && p.pt && p.cc && p.pop && [...p.cls].some(c => CITY_RE.test(c)) && isCity(p.cls);
     // sans stations, une « ville-préfecture » chinoise (grande comme un département) ne dit pas où est le réseau : Wuyi → Nanping, à 120 km
-    const local = p => cityish(p) && ![...p.cls].some(c => /^prefecture-level city$/i.test(c));
+    const local = p => cityish(p) && ![...p.cls].some(c => /^prefecture-level city( of china)?$/i.test(c));
     const byName = [];
     for (const s of left) {
         const e = info.get(s.id), first = e.y.length ? Math.min(...e.y) : 0;
@@ -243,6 +243,9 @@ async function rescue(systems, places, near, ask = sparql) {
     out.places = extra.filter(b => used.has(qid(b.p)));
     return out;
 }
+
+/** la position du réseau n'est que celle d'un de ses lieux P131 (région, comté) recopiée */
+const regionCopy = (s, places) => !!s.coord && s.locs.some(q => { const p = places.get(q); return p && p.pt && km(p.pt.lat, p.pt.lon, s.coord.lat, s.coord.lon) < 1; });
 
 /* ───────── villes ───────── */
 const fold = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -361,6 +364,9 @@ async function main() {
         for (const x of systems) {
             if (x.locs.some(q => pl.get(q)?.pt && pl.get(q)?.cc && isCity(pl.get(q).cls))) continue;
             const cc = x.locs.map(q => pl.get(q)?.cc).find(Boolean), bare = bareName(x.label);
+            // une position recopiée de sa région (à moins d'1 km du point de son lieu P131) ne situe pas le réseau : le tram d'Aarhus
+            // porte le point du Jutland-Central, à 15 km de Silkeborg et 40 km d'Aarhus ; il est repris par le centre de ses stations
+            if (x.coord && regionCopy(x, pl)) continue;
             if (!x.coord) { if (cc && bare.length > 2) byName.push({x, cc, bare}); continue; }
             const by = new Map(); for (const b of (await sparql(qNear(x.coord))).results.bindings) { const q = qid(b.p); if (!by.has(q)) by.set(q, {pop: Number(b.pop.value) || 0, cls: new Set()}); by.get(q).cls.add(b.tl.value); }
             const best = [...by.entries()].filter(([, v]) => [...v.cls].some(c => CITY_RE.test(c))).sort((a, b) => b[1].pop - a[1].pop)[0];
@@ -419,5 +425,5 @@ function stringify(cat) {
     return `{\n${top.join(',\n')}\n}\n`;
 }
 
-module.exports = {systemsOf, placesOf, merge, rescue, qRescue, qStations, bareName, nameTries, isCity, qClasses, qNear, extractsOf, pickExtract, newId, radiusOf, continentOf, circle, inGeom, stringify, qSystems, qPlaces, METRO, TRAM};
+module.exports = {systemsOf, placesOf, merge, rescue, regionCopy, qRescue, qStations, bareName, nameTries, isCity, qClasses, qNear, extractsOf, pickExtract, newId, radiusOf, continentOf, circle, inGeom, stringify, qSystems, qPlaces, METRO, TRAM};
 if (require.main === module) main().catch(e => { console.error(e.stack || e); process.exit(1); });

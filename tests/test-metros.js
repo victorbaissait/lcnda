@@ -170,18 +170,21 @@ async function scripts() {
             {s: u('Q3'), sLabel: lit('Tramways de l’Ariège'), t: u('Q12162186')},                   // ouvert en 1911, pas d'état : d'autrefois
             {s: u('Q4'), sLabel: lit('Edmonton Light Rail Transit'), t: u('Q1268865'), loc: u('Q930')}, // la province → le nom
             {s: u('Q5'), sLabel: lit('Q5'), t: u('Q12162186')},                                     // rien
-            {s: u('Q6'), sLabel: lit('Wuyi Tram'), t: u('Q12162186')}];                             // seulement une ville-préfecture plus haut : pas assez précis
+            {s: u('Q6'), sLabel: lit('Wuyi Tram'), t: u('Q12162186')},
+            {s: u('Q7'), sLabel: lit('Aarhus Letbane'), t: u('Q12162186'), loc: u('Q960'), coord: pt(9.5, 56.166666666), state: u('Q55654238')}]; // le point de sa région, recopié                             // seulement une ville-préfecture plus haut : pas assez précis
         const pl = (id, lon, lat, pop, cc, fr, cls) => [{p: u(id), ...(lon === null ? {} : {coord: pt(lon, lat)}), pop: lit(pop), cc: lit(cc), l_fr: lit(fr), l_en: lit(fr)}, ...cls.map(c => ({p: u(id), tl: lit(c)}))];
-        const places = [...pl('Q900', -16.6, 28.3, 900000, 'ES', 'Tenerife', ['island']), ...pl('Q910', null, 0, 0, 'CN', 'Donghu', ['development zone']), ...pl('Q930', -115, 55, 4e6, 'CA', 'Alberta', ['province of Canada'])];
+        const places = [...pl('Q900', -16.6, 28.3, 900000, 'ES', 'Tenerife', ['island']), ...pl('Q910', null, 0, 0, 'CN', 'Donghu', ['development zone']), ...pl('Q930', -115, 55, 4e6, 'CA', 'Alberta', ['province of Canada']), ...pl('Q960', 9.5, 56.166666666, 1.3e6, 'DK', 'Jutland-Central', ['region of Denmark'])];
         const world = {Q901: pl('Q901', -16.2546, 28.4682, 209000, 'ES', 'Santa Cruz de Tenerife', ['municipality of Spain']), Q902: pl('Q902', -16.3159, 28.4853, 158000, 'ES', 'San Cristóbal de La Laguna', ['municipality of Spain']),
             Q911: pl('Q911', 114.3, 30.59, 1.2e7, 'CN', 'Wuhan', ['sub-provincial city', 'megacity']), Q912: pl('Q912', 112, 31, 5.8e7, 'CN', 'Hubei', ['province of China']),
-            Q940: pl('Q940', 118.17, 26.64, 2.7e6, 'CN', 'Nanping', ['prefecture-level city']),
+            Q940: pl('Q940', 118.17, 26.64, 2.7e6, 'CN', 'Nanping', ['big city', 'prefecture-level city of China']),
+            Q961: pl('Q961', 10.2039, 56.1567, 290000, 'DK', 'Aarhus', ['municipality of Denmark', 'city']),
             Q931: pl('Q931', -113.49, 53.54, 1e6, 'CA', 'Edmonton', ['city']), Q932: pl('Q932', 1.0, 51.0, 3000, 'GB', 'Edmonton', ['village'])};
         const asked = [];
         const ask = async q => {
             asked.push(q); const B = x => ({results: {bindings: x}});
+            if (q.includes('wikibase:around') && q.includes('Point(10.')) return B([['Q961', 290000, 'municipality of Denmark'], ['Q961', 290000, 'city']].map(([p, pop, tl]) => ({p: u(p), pop: lit(pop), tl: lit(tl)})));
             if (q.includes('wikibase:around')) return B([['Q901', 209000, 'municipality of Spain'], ['Q902', 158000, 'municipality of Spain'], ['Q900', 900000, 'island']].map(([p, pop, tl]) => ({p: u(p), pop: lit(pop), tl: lit(tl)})));
-            if (q.includes('COUNT(DISTINCT ?st)')) return B([{sys: u('Q1'), n: lit(25), la: lit(28.4767), lo: lit(-16.2853)}, {sys: u('Q4'), n: lit(1), la: lit(53), lo: lit(-113)}]);
+            if (q.includes('COUNT(DISTINCT ?st)')) return B([{sys: u('Q1'), n: lit(25), la: lit(28.4767), lo: lit(-16.2853)}, {sys: u('Q4'), n: lit(1), la: lit(53), lo: lit(-113)}, {sys: u('Q7'), n: lit(50), la: lit(56.2), lo: lit(10.15)}]);
             if (q.includes('BIND("y"')) return B([{sys: u('Q3'), k: lit('y'), y: lit('1911-01-01T00:00:00Z')}, {sys: u('Q2'), k: lit('up'), p: u('Q910')}, {sys: u('Q2'), k: lit('up'), p: u('Q911')}, {sys: u('Q2'), k: lit('up'), p: u('Q912')},
                 {sys: u('Q2'), k: lit('y'), y: lit('2017-07-28T00:00:00Z')}, {sys: u('Q4'), k: lit('cc'), cc: lit('ca')}, {sys: u('Q6'), k: lit('up'), p: u('Q940')}, {sys: u('Q6'), k: lit('state'), state: u('Q55654238')}, {sys: u('Q6'), k: lit('cc'), cc: lit('CN')}, {sys: u('Q4'), k: lit('y'), y: lit('1978')}, {sys: u('Q4'), k: lit('state'), state: u('Q55654238')}]);
             if (q.includes('rdfs:label ?name .')) return B([{p: u('Q931'), name: lit('Edmonton')}, {p: u('Q932'), name: lit('Edmonton')}]);
@@ -189,18 +192,20 @@ async function scripts() {
             return B(ids.flatMap(x => world[x].filter(b => !!b.tl === tl)));
         };
         const systems = D.systemsOf(sys), r = await D.rescue(systems, places, {}, ask);
-        assert.deepEqual(r.near, {Q1: 'Q901', Q2: 'Q911', Q4: 'Q931'}, JSON.stringify(r));
+        // le tram d'Aarhus : sa position est celle du Jutland-Central (pas la sienne) → pas « la ville la plus proche » (Silkeborg), mais ses stations
+        assert.equal(D.regionCopy(systems.find(x => x.id === 'Q7'), D.placesOf(places)), true); assert.equal(D.regionCopy({coord: {lat: 53.53, lon: -113.49}, locs: ['Q930']}, D.placesOf(places)), false);
+        assert.deepEqual(r.near, {Q1: 'Q901', Q2: 'Q911', Q4: 'Q931', Q7: 'Q961'}, JSON.stringify(r));
         assert.match(r.why.Q3, /1911/); assert.match(r.why.Q5, /ni position/); assert.match(r.why.Q6, /Wuyi/); assert.deepEqual(r.cover.Q1, [28.4767, -16.2853]);
         assert.ok(asked.length <= 12, `requêtes groupées (${asked.length})`); assert.ok(!asked.some(q => q.includes('wd:Q3 ') && q.includes('around')));
         const P = D.placesOf([...places, ...r.places]);
         const cat = {villes: [], pays: [], extraits: {}}, m = D.merge(cat, systems, P, [], {near: r.near, cover: r.cover});
         const V = Object.fromEntries(m.report.added.map(x => [x.split(' ').slice(2).join(' '), x.split(' ')[0]]));
-        assert.deepEqual(Object.keys(V).sort(), ['Edmonton', 'Santa Cruz de Tenerife', 'Wuhan']);
+        assert.deepEqual(Object.keys(V).sort(), ['Aarhus', 'Edmonton', 'Santa Cruz de Tenerife', 'Wuhan']);
         // (sans index Geofabrik les villes nouvelles attendent leur extrait : on lit le rayon dans le rapport de merge)
         const all = D.merge(cat, systems, P, D.extractsOf({features: [{properties: {id: 'world'}, geometry: {type: 'Polygon', coordinates: [[[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]]]}}]}), {near: r.near, cover: r.cover}).villes;
         const tf = all.find(v => v.wd === 'Q901'), dLL = (a, b, c, d) => { const k = Math.PI / 180, x = Math.sin((c - a) * k / 2) ** 2 + Math.cos(a * k) * Math.cos(c * k) * Math.sin((d - b) * k / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
         assert.ok(tf.r >= dLL(tf.lat, tf.lon, 28.4853, -16.3159), `le cercle de Santa Cruz couvre La Laguna (${tf.r} km)`);
-        assert.equal(all.length, 3);
+        assert.equal(all.length, 4);
         // un lieu Wikidata qui ne porte pas le nom de la ville (Brasília ↔ District fédéral) : ses noms ne sont pas pris pour ceux de la ville
         const bz = D.merge({villes: [{p: 'brasilia', c: 'BR', n: 'Brasília', lat: -15.79, lon: -47.88, r: 20, geofabrik: 'x', wd: 'Q119158', k: 'sa', m: ['metro']}], pays: [], extraits: {}},
             [{id: 'Q9', label: 'Metrô do Distrito Federal', modes: new Set(['metro']), locs: ['Q119158'], coord: null}],
@@ -281,7 +286,11 @@ async function scripts() {
         const cat = JSON.parse(src('scripts/metros-monde/villes.json')), ix = JSON.parse(src('assets/data/geo/metros-monde.json'));
         const OLD = 'paris lyon marseil lille toulouse rennes bordeaux nantes strasbg grenoble montpel nice rouen nancy reims brest angers caen lemans tours dijon orleans stetienn clermont mulhouse valencie besancon avignon lehavre limoges bruxelle lausanne geneve zurich london glasgow berlin hamburg munchen madrid barcelon lisboa porto roma milano torino napoli wien praha budapest amsterdm stockhol oslo kobenhvn helsinki warszawa bucurest athina istanbul moskva alger lecaire montreal newyork mexico buenosai saopaulo santiago tokyo'.split(' ');
         assert.equal(OLD.length, 69); for (const p of OLD) assert.ok(cat.villes.some(v => v.p === p), p);
-        assert.ok(cat.villes.length >= 400, String(cat.villes.length)); assert.equal(new Set(cat.villes.map(v => v.p)).size, cat.villes.length, 'noms courts uniques');
+        assert.ok(cat.villes.length >= 400, String(cat.villes.length));
+        // des réseaux nommés par l'utilisateur ; le tram d'Aarhus (position recopiée de sa région) n'est pas « Silkeborg »
+        for (const [p, m] of [['aarhus', 'tram'], ['odense', 'tram'], ['bergen', 'tram'], ['tampere', 'tram'], ['luxembou', 'tram'], ['besancon', 'tram'], ['avignon', 'tram'], ['edmonton', 'tram'], ['denver', 'tram'], ['phoenix', 'tram'], ['santacru', 'tram']]) assert.ok(cat.villes.some(v => v.p === p && v.m.includes(m)), p);
+        assert.ok(!cat.villes.some(v => v.p === 'silkebor') && cat.retires.includes('silkebor'));
+        for (const v of cat.villes) assert.ok(!cat.retires.includes(v.p), `nom court retiré réutilisé : ${v.p}`); assert.equal(new Set(cat.villes.map(v => v.p)).size, cat.villes.length, 'noms courts uniques');
         for (const v of cat.villes) {
             assert.match(v.p, /^[a-z]{2,8}$/); assert.match(v.c, /^[A-Z]{2}$/); assert.match(v.geofabrik, /^[a-z0-9-]+(\/[a-z0-9-]+)*$/, v.p); assert.ok(['eu', 'as', 'af', 'na', 'sa', 'oc'].includes(v.k), v.p + ' ' + v.k);
             assert.ok(Array.isArray(v.m) && v.m.length && v.m.every(x => ['metro', 'tram'].includes(x)), v.p); assert.ok(v.r >= 4 && v.r <= 30 && Math.abs(v.lat) <= 90 && Math.abs(v.lon) <= 180, v.p);

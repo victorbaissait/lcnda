@@ -30,7 +30,9 @@ sauf un petit index (noms, poids, nombres).
   (plus d'un millier de trams d'autrefois) ne font pas de ville : ils restent dans les packs pays (« tramways d'autrefois »).
 - La ville d'un réseau : son lieu P131 dont le nom est dans celui du réseau, sinon le plus peuplé ; une région (État, province,
   comté…) ne compte pas : alors la ville la plus peuplée à moins de 20 km de la position du réseau (P625), ou celle qui porte le nom du
-  réseau dans le même pays. Une ville à moins de la moitié du rayon d'une plus grande (même pays) s'y ajoute.
+  réseau dans le même pays. Une ville à moins de la moitié du rayon d'une plus grande (même pays) s'y ajoute. Une position du réseau
+  qui n'est que celle de sa région recopiée (à moins d'1 km du point de son lieu P131 : le tram d'Aarhus porte le point du
+  Jutland-Central, près de Silkeborg) n'est pas prise : le réseau est repris par le centre de ses stations (ci-dessous).
 - Les réseaux encore sans ville sont repris, en quelques requêtes groupées : le centre de leurs stations (P16, P361, P1192, P81, ou
   les stations de leurs lignes) → la ville la plus peuplée à moins de 20 km, et le cercle va deux fois plus loin que ce centre (le
   tram de Tenerife : Santa Cruz et La Laguna) ; sinon la chaîne P131 vers le haut (un quartier → sa ville) ; sinon les lieux servis

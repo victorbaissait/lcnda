@@ -387,7 +387,7 @@
   {"p":"newcastl","c":"GB","n":"Newcastle upon Tyne","k":"eu","m":["tram"],"pack":"tu-metro_gb_newcastl","lat":54.9778,"lon":-1.6133,"r":10,"size":0,"stations":0,"lines":0,"old":0,"modes":[],"built":""},
   {"p":"sintra","c":"PT","n":"Sintra","k":"eu","m":["tram"],"pack":"tu-metro_pt_sintra","lat":38.7974,"lon":-9.3904,"r":10,"size":0,"stations":0,"lines":0,"old":0,"modes":[],"built":""},
   {"p":"catania","c":"IT","n":"Catane","ns":{"en":"Catania","es":"Catania","de":"Catania","it":"Catania","pt":"Catânia","pl":"Katania","nl":"Catania"},"k":"eu","m":["metro"],"pack":"tu-metro_it_catania","lat":37.5027,"lon":15.0873,"r":10,"size":0,"stations":0,"lines":0,"old":0,"modes":[],"built":""},
-  {"p":"miami","c":"US","n":"Miami","k":"na","m":["metro"],"pack":"tu-metro_us_miami","lat":25.7742,"lon":-80.1936,"r":10,"size":0,"stations":0,"lines":0,"old":0,"modes":[],"built":""},
+  {"p":"miami","c":"US","n":"Miami","k":"na","m":["metro"],"pack":"tu-metro_us_miami","lat":25.7742,"lon":-80.1936,"r":11,"size":0,"stations":0,"lines":0,"old":0,"modes":[],"built":""},
   {"p":"setif","c":"FR","n":"Sétif","ns":{"pt":"Setif","pl":"Satif"},"k":"eu","m":["tram"],"pack":"tu-metro_fr_setif","lat":36.19,"lon":5.41,"r":10,"size":0,"stations":0,"lines":0,"old":0,"modes":[],"built":""},
   {"p":"clujnapo","c":"RO","n":"Cluj-Napoca","ns":{"pl":"Kluż-Napoka"},"k":"eu","m":["tram"],"pack":"tu-metro_ro_clujnapo","lat":46.7689,"lon":23.5907,"r":10,"size":0,"stations":0,"lines":0,"old":0,"modes":[],"built":""},
   {"p":"ostrava","c":"CZ","n":"Ostrava","ns":{"pl":"Ostrawa"},"k":"eu","m":["tram"],"pack":"tu-metro_cz_ostrava","lat":49.8356,"lon":18.2925,"r":10,"size":0,"stations":0,"lines":0,"old":0,"modes":[],"built":""},
@@ -466,7 +466,7 @@
   {"p":"kamyansk","c":"UA","n":"Kamianske","ns":{"en":"Kamyanske","es":"Kamianské","de":"Kamjanske","it":"Kam\"jans'ke","pl":"Kamieńskie","nl":"Kamjanske"},"k":"eu","m":["tram"],"pack":"tu-metro_ua_kamyansk","lat":48.5167,"lon":34.6133,"r":10,"size":0,"stations":0,"lines":0,"old":0,"modes":[],"built":""},
   {"p":"mostagan","c":"FR","n":"Mostaganem","ns":{"pl":"Mustaghanam"},"k":"eu","m":["tram"],"pack":"tu-metro_fr_mostagan","lat":35.9333,"lon":0.0903,"r":8,"size":0,"stations":0,"lines":0,"old":0,"modes":[],"built":""},
   {"p":"trondhei","c":"NO","n":"Trondheim","ns":{"es":"Municipalidad de Trondheim","de":"Gemeinde Trondheim","pt":"Trondheim (comuna)","nl":"Gemeente Trondheim"},"k":"eu","m":["tram"],"pack":"tu-metro_no_trondhei","lat":63.4281,"lon":10.3969,"r":10,"size":0,"stations":0,"lines":0,"old":0,"modes":[],"built":""},
-  {"p":"saltlake","c":"US","n":"Salt Lake City","k":"na","m":["tram"],"pack":"tu-metro_us_saltlake","lat":40.75,"lon":-111.8833,"r":10,"size":0,"stations":0,"lines":0,"old":0,"modes":[],"built":""},
+  {"p":"saltlake","c":"US","n":"Salt Lake City","k":"na","m":["tram"],"pack":"tu-metro_us_saltlake","lat":40.75,"lon":-111.8833,"r":16,"size":0,"stations":0,"lines":0,"old":0,"modes":[],"built":""},
   {"p":"arad","c":"RO","n":"Arad","k":"eu","m":["tram"],"pack":"tu-metro_ro_arad","lat":46.1667,"lon":21.3167,"r":8,"size":0,"stations":0,"lines":0,"old":0,"modes":[],"built":""},
   {"p":"salavat","c":"RU","n":"Salavat","ns":{"de":"Salawat","pl":"Saławat"},"k":"eu","m":["tram"],"pack":"tu-metro_ru_salavat","lat":53.3667,"lon":55.9333,"r":8,"size":0,"stations":0,"lines":0,"old":0,"modes":[],"built":""},
   {"p":"angarsk","c":"RU","n":"Angarsk","k":"as","m":["tram"],"pack":"tu-metro_ru_angarsk","lat":52.5667,"lon":103.9167,"r":10,"size":0,"stations":0,"lines":0,"old":0,"modes":[],"built":""},
@@ -515,7 +515,6 @@
   {"p":"cadiz","c":"ES","n":"Cadix","ns":{"en":"Cádiz","es":"Cádiz","de":"Cádiz","it":"Cadice","pt":"Cádis","pl":"Kadyks","nl":"Cádiz"},"k":"eu","m":["tram"],"pack":"tu-metro_es_cadiz","lat":36.535,"lon":-6.2975,"r":8,"size":0,"stations":0,"lines":0,"old":0,"modes":[],"built":""},
   {"p":"norrkopi","c":"SE","n":"Norrköping","k":"eu","m":["tram"],"pack":"tu-metro_se_norrkopi","lat":58.5793,"lon":16.1493,"r":6,"size":0,"stations":0,"lines":0,"old":0,"modes":[],"built":""},
   {"p":"navapola","c":"BY","n":"Navapolatsk","ns":{"en":"Navapolack","de":"Nawapolazk","it":"Navapolack","pl":"Nowopołock"},"k":"eu","m":["tram"],"pack":"tu-metro_by_navapola","lat":55.5333,"lon":28.6667,"r":6,"size":0,"stations":0,"lines":0,"old":0,"modes":[],"built":""},
-  {"p":"silkebor","c":"DK","n":"Silkeborg","k":"eu","m":["tram"],"pack":"tu-metro_dk_silkebor","lat":56.1783,"lon":9.5514,"r":6,"size":0,"stations":0,"lines":0,"old":0,"modes":[],"built":""},
   {"p":"kalamata","c":"GR","n":"Kalamáta","ns":{"en":"Kalamata","es":"Kalamata","de":"Kalamata","it":"Calamata","pt":"Kalamata","pl":"Kalamata"},"k":"eu","m":["tram"],"pack":"tu-metro_gr_kalamata","lat":37.0378,"lon":22.1111,"r":6,"size":0,"stations":0,"lines":0,"old":0,"modes":[],"built":""},
   {"p":"zwickau","c":"DE","n":"Zwickau","k":"eu","m":["tram"],"pack":"tu-metro_de_zwickau","lat":50.7189,"lon":12.4961,"r":6,"size":0,"stations":0,"lines":0,"old":0,"modes":[],"built":""},
   {"p":"frankfde","c":"DE","n":"Francfort-sur-l'Oder","ns":{"en":"Frankfurt (Oder)","es":"Fráncfort del Óder","de":"Frankfurt (Oder)","it":"Francoforte sull'Oder","pt":"Frankfurt an der Oder","pl":"Frankfurt nad Odrą","nl":"Frankfort aan de Oder"},"k":"eu","m":["tram"],"pack":"tu-metro_de_frankfde","lat":52.3421,"lon":14.5517,"r":6,"size":0,"stations":0,"lines":0,"old":0,"modes":[],"built":""},
@@ -565,7 +564,8 @@
   {"p":"honolulu","c":"US","n":"Honolulu","k":"na","m":["metro"],"pack":"tu-metro_us_honolulu","lat":21.3047,"lon":-157.8572,"r":18,"size":0,"stations":0,"lines":0,"old":0,"modes":[],"built":""},
   {"p":"portloui","c":"MU","n":"Port-Louis","ns":{"en":"Port Louis","es":"Port Louis","de":"Port Louis","it":"Port Louis","pt":"Port Louis","pl":"Port Louis","nl":"Port Louis"},"k":"af","m":["tram"],"pack":"tu-metro_mu_portloui","lat":-20.1619,"lon":57.4989,"r":21,"size":0,"stations":0,"lines":0,"old":0,"modes":[],"built":""},
   {"p":"santacru","c":"ES","n":"Santa Cruz de Ténérife","ns":{"en":"Santa Cruz de Tenerife","es":"Santa Cruz de Tenerife","de":"Santa Cruz de Tenerife","it":"Santa Cruz de Tenerife","pt":"Santa Cruz de Tenerife","pl":"Santa Cruz de Tenerife","nl":"Santa Cruz de Tenerife"},"k":"eu","m":["tram"],"pack":"tu-metro_es_santacru","lat":28.4667,"lon":-16.25,"r":10,"size":0,"stations":0,"lines":0,"old":0,"modes":[],"built":""},
-  {"p":"jinpingt","c":"CN","n":"Jinping","ns":{"en":"Jinping Town"},"k":"as","m":["tram"],"pack":"tu-metro_cn_jinpingt","lat":24.0438,"lon":104.1934,"r":8,"size":0,"stations":0,"lines":0,"old":0,"modes":[],"built":""}
+  {"p":"jinpingt","c":"CN","n":"Jinping","ns":{"en":"Jinping Town"},"k":"as","m":["tram"],"pack":"tu-metro_cn_jinpingt","lat":24.0438,"lon":104.1934,"r":8,"size":0,"stations":0,"lines":0,"old":0,"modes":[],"built":""},
+  {"p":"aarhus","c":"DK","n":"Aarhus","k":"eu","m":["tram"],"pack":"tu-metro_dk_aarhus","lat":56.1667,"lon":10.25,"r":10,"size":0,"stations":0,"lines":0,"old":0,"modes":[],"built":""}
  ],
  "pays": [
   {"c":"FR","n":"France","pack":"tu-gares_fr","size":0,"stations":0,"lines":0,"old":0,"systems":0,"built":""},

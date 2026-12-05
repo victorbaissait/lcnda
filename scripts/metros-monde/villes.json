@@ -401,7 +401,7 @@
   {"p":"newcastl","c":"GB","n":"Newcastle upon Tyne","lat":54.9778,"lon":-1.6133,"r":10,"geofabrik":"europe/united-kingdom/england/tyne-and-wear","wd":"Q1425428","k":"eu","m":["tram"],"pop":300196},
   {"p":"sintra","c":"PT","n":"Sintra","lat":38.7974,"lon":-9.3904,"r":10,"geofabrik":"europe/portugal","wd":"Q190187","k":"eu","m":["tram"],"pop":449956},
   {"p":"catania","c":"IT","n":"Catane","lat":37.5027,"lon":15.0873,"r":10,"geofabrik":"europe/italy/isole","wd":"Q1903","k":"eu","m":["metro"],"pop":296349,"ns":{"en":"Catania","es":"Catania","de":"Catania","it":"Catania","pt":"Catânia","pl":"Katania","nl":"Catania"}},
-  {"p":"miami","c":"US","n":"Miami","lat":25.7742,"lon":-80.1936,"r":10,"geofabrik":"north-america/us/florida","wd":"Q8652","k":"na","m":["metro"],"pop":442241},
+  {"p":"miami","c":"US","n":"Miami","lat":25.7742,"lon":-80.1936,"r":11,"geofabrik":"north-america/us/florida","wd":"Q8652","k":"na","m":["metro"],"pop":442241},
   {"p":"setif","c":"FR","n":"Sétif","lat":36.19,"lon":5.41,"r":10,"geofabrik":"africa/algeria","wd":"Q244004","k":"eu","m":["tram"],"pop":288461,"ns":{"pt":"Setif","pl":"Satif"}},
   {"p":"clujnapo","c":"RO","n":"Cluj-Napoca","lat":46.7689,"lon":23.5907,"r":10,"geofabrik":"europe/romania","wd":"Q100188","k":"eu","m":["tram"],"pop":286598,"ns":{"pl":"Kluż-Napoka"}},
   {"p":"ostrava","c":"CZ","n":"Ostrava","lat":49.8356,"lon":18.2925,"r":10,"geofabrik":"europe/czech-republic/moravskoslezky","wd":"Q8385","k":"eu","m":["tram"],"pop":283187,"ns":{"pl":"Ostrawa"}},
@@ -480,7 +480,7 @@
   {"p":"kamyansk","c":"UA","n":"Kamianske","lat":48.5167,"lon":34.6133,"r":10,"geofabrik":"europe/ukraine","wd":"Q156719","k":"eu","m":["tram"],"pop":226845,"ns":{"en":"Kamyanske","es":"Kamianské","de":"Kamjanske","it":"Kam\"jans'ke","pl":"Kamieńskie","nl":"Kamjanske"}},
   {"p":"mostagan","c":"FR","n":"Mostaganem","lat":35.9333,"lon":0.0903,"r":8,"geofabrik":"africa/algeria","wd":"Q849524","k":"eu","m":["tram"],"pop":145696,"ns":{"pl":"Mustaghanam"}},
   {"p":"trondhei","c":"NO","n":"Trondheim","lat":63.4281,"lon":10.3969,"r":10,"geofabrik":"europe/norway/trondelag","wd":"Q1324436","k":"eu","m":["tram"],"pop":218460,"ns":{"es":"Municipalidad de Trondheim","de":"Gemeinde Trondheim","pt":"Trondheim (comuna)","nl":"Gemeente Trondheim"}},
-  {"p":"saltlake","c":"US","n":"Salt Lake City","lat":40.75,"lon":-111.8833,"r":10,"geofabrik":"north-america/us/utah","wd":"Q23337","k":"na","m":["tram"],"pop":218428},
+  {"p":"saltlake","c":"US","n":"Salt Lake City","lat":40.75,"lon":-111.8833,"r":16,"geofabrik":"north-america/us/utah","wd":"Q23337","k":"na","m":["tram"],"pop":218428},
   {"p":"arad","c":"RO","n":"Arad","lat":46.1667,"lon":21.3167,"r":8,"geofabrik":"europe/romania","wd":"Q173591","k":"eu","m":["tram"],"pop":145078},
   {"p":"salavat","c":"RU","n":"Salavat","lat":53.3667,"lon":55.9333,"r":8,"geofabrik":"russia/volga-fed-district","wd":"Q193443","k":"eu","m":["tram"],"pop":144970,"ns":{"de":"Salawat","pl":"Saławat"}},
   {"p":"angarsk","c":"RU","n":"Angarsk","lat":52.5667,"lon":103.9167,"r":10,"geofabrik":"russia/siberian-fed-district","wd":"Q103565","k":"as","m":["tram"],"pop":216973},
@@ -529,7 +529,6 @@
   {"p":"cadiz","c":"ES","n":"Cadix","lat":36.535,"lon":-6.2975,"r":8,"geofabrik":"europe/spain/andalucia","wd":"Q15682","k":"eu","m":["tram"],"pop":109950,"ns":{"en":"Cádiz","es":"Cádiz","de":"Cádiz","it":"Cadice","pt":"Cádis","pl":"Kadyks","nl":"Cádiz"}},
   {"p":"norrkopi","c":"SE","n":"Norrköping","lat":58.5793,"lon":16.1493,"r":6,"geofabrik":"europe/sweden","wd":"Q25724","k":"eu","m":["tram"],"pop":98229},
   {"p":"navapola","c":"BY","n":"Navapolatsk","lat":55.5333,"lon":28.6667,"r":6,"geofabrik":"europe/belarus","wd":"Q750424","k":"eu","m":["tram"],"pop":94666,"ns":{"en":"Navapolack","de":"Nawapolazk","it":"Navapolack","pl":"Nowopołock"}},
-  {"p":"silkebor","c":"DK","n":"Silkeborg","lat":56.1783,"lon":9.5514,"r":6,"geofabrik":"europe/denmark","wd":"Q505151","k":"eu","m":["tram"],"pop":90719},
   {"p":"kalamata","c":"GR","n":"Kalamáta","lat":37.0378,"lon":22.1111,"r":6,"geofabrik":"europe/greece","wd":"Q167895","k":"eu","m":["tram"],"pop":57706,"ns":{"en":"Kalamata","es":"Kalamata","de":"Kalamata","it":"Calamata","pt":"Kalamata","pl":"Kalamata"}},
   {"p":"zwickau","c":"DE","n":"Zwickau","lat":50.7189,"lon":12.4961,"r":6,"geofabrik":"europe/germany/sachsen","wd":"Q3778","k":"eu","m":["tram"],"pop":86405},
   {"p":"frankfde","c":"DE","n":"Francfort-sur-l'Oder","lat":52.3421,"lon":14.5517,"r":6,"geofabrik":"europe/poland/lubuskie","wd":"Q4024","k":"eu","m":["tram"],"pop":56586,"ns":{"en":"Frankfurt (Oder)","es":"Fráncfort del Óder","de":"Frankfurt (Oder)","it":"Francoforte sull'Oder","pt":"Frankfurt an der Oder","pl":"Frankfurt nad Odrą","nl":"Frankfort aan de Oder"}},
@@ -579,7 +578,8 @@
   {"p":"honolulu","c":"US","n":"Honolulu","lat":21.3047,"lon":-157.8572,"r":18,"geofabrik":"north-america/us/hawaii","wd":"Q18094","k":"na","m":["metro"],"pop":350964},
   {"p":"portloui","c":"MU","n":"Port-Louis","lat":-20.1619,"lon":57.4989,"r":21,"geofabrik":"africa/mauritius","wd":"Q3929","k":"af","m":["tram"],"pop":149194,"ns":{"en":"Port Louis","es":"Port Louis","de":"Port Louis","it":"Port Louis","pt":"Port Louis","pl":"Port Louis","nl":"Port Louis"}},
   {"p":"santacru","c":"ES","n":"Santa Cruz de Ténérife","lat":28.4667,"lon":-16.25,"r":10,"geofabrik":"africa/canary-islands","wd":"Q14328","k":"eu","m":["tram"],"pop":211957,"ns":{"en":"Santa Cruz de Tenerife","es":"Santa Cruz de Tenerife","de":"Santa Cruz de Tenerife","it":"Santa Cruz de Tenerife","pt":"Santa Cruz de Tenerife","pl":"Santa Cruz de Tenerife","nl":"Santa Cruz de Tenerife"}},
-  {"p":"jinpingt","c":"CN","n":"Jinping","lat":24.0438,"lon":104.1934,"r":8,"geofabrik":"asia/china/yunnan","wd":"Q14281486","k":"as","m":["tram"],"pop":120971,"ns":{"en":"Jinping Town"}}
+  {"p":"jinpingt","c":"CN","n":"Jinping","lat":24.0438,"lon":104.1934,"r":8,"geofabrik":"asia/china/yunnan","wd":"Q14281486","k":"as","m":["tram"],"pop":120971,"ns":{"en":"Jinping Town"}},
+  {"p":"aarhus","c":"DK","n":"Aarhus","lat":56.1667,"lon":10.25,"r":10,"geofabrik":"europe/denmark","wd":"Q240262","k":"eu","m":["tram"],"pop":361544}
  ],
  "extraits": {
   "africa/algeria": 301898190,
@@ -955,5 +955,8 @@
    "wd": "Q16",
    "geofabrik": "north-america/canada"
   }
+ ],
+ "retires": [
+  "silkebor"
  ]
 }
