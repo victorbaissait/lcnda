@@ -1624,6 +1624,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-diagram-nouveaux1.js?v=4" defer></script><!-- 📊 éventail de descendance, génogramme, consanguinité couple par couple, taille des familles, tresse des lignées, famille et Histoire, horizon, comparer deux familles -->
 <script src="assets/js/heritage-diagram-nouveaux4.js?v=2" defer></script><!-- 📊 barres d’erreur, barres OHLC, graphique Kagi, point et figure -->
 <script src="assets/js/heritage-diagram-logigramme.js?v=2" defer></script><!-- 🔀 arbre de décision / logigramme, clé, couloirs, métro, arête de poisson, cycle, états, possibilités, mur d’enquête, 2×2, frise qui se divise, chemin critique -->
+<script src="assets/js/heritage-diagram-lot17.js?v=2" defer></script><!-- 📊 lot 17 : course de barres, bulles qui bougent, vie en semaines, rivière de vie, Marey, arbre décoratif, cercle des cousins, tableau des parentés, frise à deux étages, noms qui se ressemblent, jour × mois -->
+<script src="assets/js/heritage-diagram-lot17b.js?v=2" defer></script><!-- 📊 lot 17 bis : Pareto, Lorenz, UpSet, cube espace-temps, rose des départs, code-barres, conscrits, lignée directe, contradictions, mur des visages, matrice de nuages, pouvoir d’achat ; éventail par métier, carte en étoile, nuage en forme, berceau en cercles -->
 <script src="assets/js/heritage-diagram-couches.js?v=4" defer></script><!-- 🗂 carte en couches (superposer plusieurs cartes), ▦ motifs au lieu des couleurs -->
 <script src="assets/js/heritage-carte-libre.js?v=10" defer></script><!-- 🖌 Carte à dessiner : calques, styles tout faits, textes et annotations (type des Diagrammes, Outils de modification, « Dessiner cette carte ») -->
 <script src="assets/js/heritage-artist.js?v=19" defer></script>
