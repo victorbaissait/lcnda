@@ -362,16 +362,67 @@
         if (inp.style.width === '100%' || (inp.parentElement && /grid/.test(getComputedStyle(inp.parentElement).display) && !compact)) w.classList.add('is-wide');
         if (!compact && inp.offsetHeight >= 30) w.style.setProperty('--ui-ch', `${Math.min(46, inp.offsetHeight)}px`);
         inp.parentNode.insertBefore(w, inp); w.appendChild(inp); inp.classList.add('ui-color-native'); inp.tabIndex = -1;
-        let picking = false;
+        inp._uiColorBtn = true; // (le filet ci-dessous laisse cet input à sa pastille)
         const paint = colorButton(w, {get: () => rawGet(inp), set: (v, final) => { rawSet(inp, (v || '#000000').slice(0, 7)); fire(inp, 'input'); if (final) fire(inp, 'change'); },
-            disabled: () => inp.disabled, other: cb => { picking = true; try { inp.showPicker ? inp.showPicker() : inp.click(); } catch (_) { inp.click(); } setTimeout(() => { picking = false; }, 400); }});
+            disabled: () => inp.disabled});
         // un clic sur l'étiquette ouvre notre fenêtre plutôt que celle du système
-        inp.addEventListener('click', e => { if (picking) return; e.preventDefault(); w.querySelector('.ui-color-btn')?.click(); });
+        inp.addEventListener('click', e => { e.preventDefault(); w.querySelector('.ui-color-btn')?.click(); });
         inp.addEventListener('input', paint); inp.addEventListener('change', () => { rememberColor(rawGet(inp)); paint(); });
         watchValue(inp, paint);
         new MutationObserver(paint).observe(inp, {attributes: true, attributeFilter: ['disabled']});
         return true;
     }
+    /* 🎨 Le filet « partout » : AUCUN input type=color n'ouvre la petite fenêtre du système (dégradé + R/V/B), toujours le sélecteur de l'app.
+       Avant, seuls les inputs visibles recevaient la pastille ; restaient natifs : les inputs transparents posés sur une pastille
+       arc-en-ciel de l'outil (« Une couleur à moi », « autre couleur »), les inputs cachés ouverts par .click() / .showPicker(),
+       les inputs créés à la volée (même hors de la page), ceux sous data-ui-off ou dans un petit menu.
+       Ici : un clic (souris, Espace, Entrée, étiquette, .click()) est intercepté avant tout le monde, .showPicker() aussi ;
+       le sélecteur s'ouvre contre l'input (ou ce qu'on vient de cliquer s'il est caché). Les essais envoient « input »,
+       OK / une pastille envoient « input » puis « change » (qui remontent) : les écouteurs de l'outil marchent comme avant.
+       Exception voulue : data-ui-native sur l'input ou un parent laisse la fenêtre du système. */
+    const nativeColor = inp => !!inp.closest?.('[data-ui-native]');
+    let lastPtr = null;
+    addEventListener('pointerdown', e => { const t = e.composedPath?.()[0] || e.target; if (t instanceof Element) lastPtr = {el: t, t: Date.now(), x: e.clientX, y: e.clientY}; }, true);
+    let colorGhost = null;
+    function colorAnchor(inp) {
+        // une fenêtre modale ouverte rend tout le reste inerte (même un petit cadre posé par-dessus) : on s'accroche dedans
+        const modal = [...document.querySelectorAll('dialog[open]')].filter(d => { try { return d.matches(':modal'); } catch (_) { return false; } }).at(-1);
+        const vis = el => el instanceof Element && el.isConnected && (!modal || modal.contains(el)) && el.getClientRects().length > 0 && (() => { const r = el.getBoundingClientRect(); return r.width > 0 || r.height > 0; })();
+        if (vis(inp)) return inp;
+        const lab = inp.labels && [...inp.labels].find(vis); if (lab) return lab;
+        if (lastPtr && Date.now() - lastPtr.t < 2000 && vis(lastPtr.el)) return lastPtr.el.closest('button, label, [role=button], a') || lastPtr.el;
+        const ae = document.activeElement; if (ae && ae !== document.body && vis(ae)) return ae;
+        let p = inp.parentElement; while (p && !vis(p)) p = p.parentElement; if (p && p !== document.body && p !== document.documentElement) return p;
+        // rien à montrer : un point fantôme au milieu de l'écran (ou là où l'on a cliqué)
+        colorGhost?.remove(); colorGhost = h('span', 'ui-menu-ghost');
+        const x = lastPtr && Date.now() - lastPtr.t < 2000 ? lastPtr.x : innerWidth / 2 - 165, y = lastPtr && Date.now() - lastPtr.t < 2000 ? lastPtr.y : 80;
+        colorGhost.style.cssText = `position:fixed;left:${Math.round(x)}px;top:${Math.round(y)}px;width:1px;height:1px;pointer-events:none`;
+        (modal || [...document.querySelectorAll('dialog[open]')].at(-1) || document.body).appendChild(colorGhost);
+        return colorGhost;
+    }
+    function openAppColor(inp) {
+        if (inp.disabled || inp.readOnly) return;
+        const own = inp._uiColorBtn && inp.closest('.ui-color')?.querySelector('.ui-color-btn');
+        if (own && own.getClientRects().length) { own.click(); return; }
+        const anchor = colorAnchor(inp), start = rawGet(inp);
+        let moved = false;
+        openColorBox(anchor, {get: () => rawGet(inp), set: (v, final) => {
+            const c = (hex6(v) || start || '#000000').slice(0, 7);
+            if (!moved && c === rawGet(inp).toLowerCase()) return; // même couleur (Annuler sans rien essayer, OK sans changer) : rien ne part, comme la fenêtre du système
+            moved = true; inp.value = c; fire(inp, 'input'); if (final) fire(inp, 'change');
+        }}, () => {});
+    }
+    UI.openColorFor = openAppColor;
+    addEventListener('click', e => {
+        const inp = e.composedPath?.()[0] || e.target;
+        if (!(inp instanceof HTMLInputElement) || inp.type !== 'color' || nativeColor(inp)) return;
+        if (inp._uiColorBtn) return; // la pastille de l'app s'en occupe (son propre écouteur)
+        e.preventDefault(); openAppColor(inp);
+    }, true);
+    const IP = HTMLInputElement.prototype, natShow = IP.showPicker, natClick = IP.click;
+    if (natShow) IP.showPicker = function (...a) { if (this.type === 'color' && !nativeColor(this)) { openAppColor(this); return; } return natShow.apply(this, a); };
+    // un input créé à la volée et jamais posé dans la page : son clic n'atteint pas l'écouteur ci-dessus
+    IP.click = function (...a) { if (this.type === 'color' && !this.isConnected && !nativeColor(this)) { openAppColor(this); return; } return natClick.apply(this, a); };
 
     /* ═════ C3 Curseurs ═════ */
     const NUM_RE = /^([-−+]?\d+(?:[.,]\d+)?)\s*(%|°|px|mm|cm|pt|ppp|dpi|ms|s|x|×)?$/i;

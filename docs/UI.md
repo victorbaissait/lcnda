@@ -28,7 +28,7 @@ Un `MutationObserver` (comme `app-harmony.js`) habille ce qui apparaît dans la 
 
 Ce qui n’est **pas** touché :
 - les `input[type=date]` (le format envoyé changerait) : passer à `data-ui-date` à la main ;
-- un `input[type=color]` caché ou transparent (posé sur un dessin de l’outil, ex. 🎨 du dessin vectoriel) ;
+- un `input[type=color]` caché ou transparent (posé sur un dessin de l’outil, ex. 🎨 du dessin vectoriel) : pas de pastille, mais son clic, `.click()` et `.showPicker()` ouvrent quand même la fenêtre des couleurs de l’app (le filet, voir C2) ;
 - un curseur qui a déjà sa case chiffrée (`input[type=number]` voisin) ;
 - un curseur dont la valeur affichée n’a pas de rapport simple avec sa valeur (ex. un curseur 0–20 affiché « 2 mm ») : on le laisse tel quel (`data-ui-done="other-scale"`). Pour qu’il ait la case, mettre `data-unit` et afficher la vraie valeur, ou utiliser `rangeField`.
 
@@ -53,6 +53,8 @@ parent.appendChild(box);                 // box.input = la case
 ## C2 — Couleur
 
 `<input type="color" name="color" value="#7a2a2a">` → habillé tout seul : la fenêtre standard des couleurs (couleurs de l’app, récentes, puis « Choisir une autre couleur » avec les onglets Nuances · TLS · RVB · CMJN, 💧 pipette, code #, Annuler / OK). C’est **la** façon de choisir une couleur dans l’app : pas de fenêtre du système, pas de sélecteur maison (voir REGLES-INTERFACE.md, C2).
+
+**Le filet (app-ui.js)** : n’importe quel `input[type=color]` (visible, transparent, caché, ajouté plus tard, dans une fenêtre, même jamais posé dans la page) ouvre cette fenêtre, jamais celle du système — clic, étiquette, Espace / Entrée, `.click()`, `.showPicker()`. Les essais envoient `input`, OK ou une pastille `input` puis `change` (qui remontent). `UI.openColorFor(input)` l’ouvre pour un input donné. Seule sortie : `data-ui-native` sur l’input ou un parent (à justifier). Garde : `tests/test-couleurs-partout.js`.
 
 Pour l’ouvrir sous un autre élément (les deux carrés de la retouche, une pastille dessinée par l’outil) :
 
