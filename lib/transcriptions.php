@@ -316,12 +316,22 @@ function act_transcriptions_for_media(PDO $pdo, int $mediaId): array
     // 📑 l'image est une page d'un acte en plusieurs pages (un seul texte) : cet acte aussi, marqué page_of
     if (!$rows && ($owner = act_page_owner($pdo, $mediaId))) { $o = $pdo->prepare('SELECT id, title, kind, date_text, place, source, body, data_json, updated_at, media_id FROM act_transcriptions WHERE id=?'); $o->execute([$owner]); $rows = $o->fetchAll(); }
     $hide = act_doc_hidden_ids($pdo);
-    return array_map(static function ($r) use ($hide, $mediaId) { $r['page_of'] = (int) $r['media_id'] !== $mediaId ? (int) $r['media_id'] : 0; $home = (int) $r['media_id']; unset($r['media_id']); $d = json_decode((string) $r['data_json'], true) ?: []; unset($r['data_json']);
+    // 🖼 les autres pages (images) de l'acte que la consultation peut voir : leurs zones aussi, avec leur image (« dans l'autre image »)
+    $pageInfo = static function (array $ids) use ($pdo): array {
+        $ids = array_values(array_filter(array_map('intval', $ids), static fn($v) => $v > 0)); if (!$ids) { return []; }
+        $s = $pdo->query('SELECT m.id, m.filename, COALESCE(m.title, \'\') AS title FROM media m WHERE m.id IN (' . implode(',', $ids) . ") AND COALESCE(m.filename, '') <> ''" . (function_exists('sealed_media_sql') ? sealed_media_sql($pdo) : ''));
+        $out = []; foreach ($s->fetchAll() as $m) { $out[(int) $m['id']] = ['filename' => (string) $m['filename'], 'title' => (string) $m['title']]; } return $out;
+    };
+    return array_map(static function ($r) use ($hide, $mediaId, $pageInfo) { $r['page_of'] = (int) $r['media_id'] !== $mediaId ? (int) $r['media_id'] : 0; $home = (int) $r['media_id']; unset($r['media_id']); $d = json_decode((string) $r['data_json'], true) ?: []; unset($r['data_json']);
         $r['id'] = (int) $r['id']; $r['zones'] = count(is_array($d['zones'] ?? null) ? $d['zones'] : []);
         // 🖼 les zones posées sur CETTE image, reliées à un passage du texte : [x, y, w, h, s, e] (la ligne de l'image à côté de la ligne écrite, 📖 la Liseuse)
-        $r['zl'] = [];
-        foreach (is_array($d['zones'] ?? null) ? $d['zones'] : [] as $z) { if (!is_array($z) || (int) ($z['e'] ?? 0) <= (int) ($z['s'] ?? 0) || ((int) ($z['p'] ?? 0) ?: $home) !== $mediaId || ($z['kind'] ?? '') === 'skip') { continue; }
-            $r['zl'][] = [(int) round((float) ($z['x'] ?? 0)), (int) round((float) ($z['y'] ?? 0)), (int) round((float) ($z['w'] ?? 0)), (int) round((float) ($z['h'] ?? 0)), (int) $z['s'], (int) $z['e']]; if (count($r['zl']) >= 3000) { break; } } if (is_array($d['reason'] ?? null) && $r['kind'] === 'notoriete') { $r['reason'] = $d['reason']; }
+        $r['zl'] = []; $order = is_array($d['pages'] ?? null) ? array_values(array_map('intval', $d['pages'])) : [$home]; if (!in_array($home, $order, true)) { array_unshift($order, $home); }
+        $other = $pageInfo(array_filter($order, static fn($v) => $v !== $mediaId)); $r['zpages'] = [];
+        foreach (is_array($d['zones'] ?? null) ? $d['zones'] : [] as $z) { $zp = is_array($z) ? ((int) ($z['p'] ?? 0) ?: $home) : 0; if (!is_array($z) || (int) ($z['e'] ?? 0) <= (int) ($z['s'] ?? 0) || ($zp !== $mediaId && !isset($other[$zp])) || ($z['kind'] ?? '') === 'skip') { continue; }
+            $one = [(int) round((float) ($z['x'] ?? 0)), (int) round((float) ($z['y'] ?? 0)), (int) round((float) ($z['w'] ?? 0)), (int) round((float) ($z['h'] ?? 0)), (int) $z['s'], (int) $z['e']];
+            if ($zp !== $mediaId) { $one[] = $zp; if (!isset($r['zpages'][$zp])) { $n = array_search($zp, $order, true); $r['zpages'][$zp] = $other[$zp] + ['n' => $n === false ? 0 : $n + 1]; } }
+            $r['zl'][] = $one; if (count($r['zl']) >= 3000) { break; } }
+        if (!$r['zpages']) { $r['zpages'] = new stdClass(); } if (is_array($d['reason'] ?? null) && $r['kind'] === 'notoriete') { $r['reason'] = $d['reason']; }
         $r['status'] = in_array($d['status'] ?? '', ['todo', 'doing', 'checked', 'done'], true) ? $d['status'] : (trim((string) $r['body']) === '' ? 'todo' : 'doing');
         if ($hide) { $d['people'] = array_values(array_filter(is_array($d['people'] ?? null) ? $d['people'] : [], static fn($p) => is_array($p) && !isset($hide[(int) ($p['person_id'] ?? 0)]))); } $r['people'] = array_values(array_map(static fn($p) => ['name' => (string) ($p['name'] ?? ''), 'role' => (string) ($p['role'] ?? ''), 'person_id' => (int) ($p['person_id'] ?? 0)], array_filter(is_array($d['people'] ?? null) ? $d['people'] : [], 'is_array'))); return $r;     }, $rows);
 }

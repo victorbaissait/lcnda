@@ -44,6 +44,10 @@ $body = "Naissance de Jean DURAND\nfils de Pierre DURAND\net de Marie LACOMBE";
 $zones = [['id' => 'a', 'x' => 60, 'y' => 100, 'w' => 380, 'h' => 30, 's' => 0, 'e' => 24], ['id' => 'b', 'x' => 60, 'y' => 200, 'w' => 400, 'h' => 30, 's' => 25, 'e' => 46],
           ['id' => 'c', 'x' => 60, 'y' => 300, 'w' => 420, 'h' => 30, 's' => 47, 'e' => 67], ['id' => 'd', 'x' => 1, 'y' => 1, 'w' => 5, 'h' => 5, 's' => 0, 'e' => 5, 'p' => 3]];
 $pdo->prepare("INSERT INTO act_transcriptions(media_id,kind,title,date_text,place,body,data_json) VALUES(1,'naissance','Naissance de Jean DURAND','1872','Valombre',?,?)")->execute([$body, json_encode(['zones' => $zones])]);
+// 📑 un acte sur deux images (pages 4 puis 5) : la 2ᵉ ligne est sur l'autre image
+$m->execute([4, 'Acte, première image', 'r1.png', 'r1.png', 'image', '1874', '', '', '']);
+$m->execute([5, 'Acte, deuxième image', 'r2.png', 'r2.png', 'image', '1874', '', '', '']);
+$pdo->prepare("INSERT INTO act_transcriptions(media_id,kind,title,date_text,place,body,data_json) VALUES(4,'mariage','Mariage MAZAUD','1874','Valombre',?,?)")->execute(["Mariage de Paul MAZAUD\n— page 2 —\navec Rose LACOMBE", json_encode(['pages' => [4, 5], 'zones' => [['id' => 'e', 'x' => 60, 'y' => 100, 'w' => 380, 'h' => 30, 's' => 0, 'e' => 22, 'p' => 4], ['id' => 'f', 'x' => 60, 'y' => 200, 'w' => 400, 'h' => 30, 's' => 34, 'e' => 51, 'p' => 5]]])]);
 echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
     if (seed.status !== 0 || !/"ok"/.test(seed.stdout)) { console.error(seed.stderr || seed.stdout); process.exit(1); }
     const port = await new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
@@ -179,6 +183,19 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             assert.ok(m.above && m.inside, JSON.stringify(m));
             await p.$eval('#workspace [data-ong-act]', el => el.scrollIntoView()); if (SHOT) await p.screenshot({path: path.join(SHOT, 'transcription-lignes-390-sombre.png')});
             await p.setViewportSize({width: 1440, height: 900}); await p.evaluate(() => { const A = window.LCNDA_APP; localStorage.setItem('genealogie-design', JSON.stringify({...A.readDesignSettings(), preset: 'portfolio'})); A.applyDesign(); });
+            await p.click('#workspace [data-ong-lineimg]'); await p.waitForFunction(() => !document.querySelector('#workspace [data-ong-act] .lcr-crop'));
+        });
+        await t('📑 un acte sur deux images : la ligne écrite sur l’autre image montre son morceau, avec « Dans l’autre image (page 2) »', async () => {
+            const d = (await api('onglets', {op: 'document', id: 4})).document;
+            assert.deepEqual(d.acts[0].zl, [[60, 100, 380, 30, 0, 22], [60, 200, 400, 30, 34, 51, 5]]);
+            assert.equal(d.acts[0].zpages[5].n, 2); assert.equal(d.acts[0].zpages[5].filename, 'r2.png');
+            await p.evaluate(() => { location.hash = '#documents/4'; });
+            await p.waitForSelector('#workspace [data-ong-act] [data-ong-lineimg]', {timeout: 15000});
+            if (await p.getAttribute('#workspace [data-ong-lineimg]', 'aria-pressed') !== 'true') await p.click('#workspace [data-ong-lineimg]');
+            await p.$eval('#workspace [data-ong-act]', el => el.scrollIntoView());
+            await p.waitForFunction(() => document.querySelectorAll('#workspace [data-ong-act] .lcr-crop.is-drawn').length === 2, null, {timeout: 10000});
+            const o = await p.evaluate(() => { const ln = document.querySelector('#workspace [data-ong-act] .lcr-ln.is-other'); return ln ? {n: ln.dataset.n, src: ln.querySelector('[data-lcr-src]')?.dataset.lcrSrc, where: ln.querySelector('.lcr-where')?.textContent} : null; });
+            assert.ok(o, 'une ligne venant de l’autre image'); assert.equal(o.n, '3'); assert.equal(o.src, 'media/r2.png'); assert.match(o.where, /autre image \(page 2\)/);
             await p.click('#workspace [data-ong-lineimg]'); await p.waitForFunction(() => !document.querySelector('#workspace [data-ong-act] .lcr-crop'));
         });
         await t('mode consultation : on lit (liseuse ouverte, rien à modifier) ; la personne vivante n’est pas nommée dans les infos', async () => {

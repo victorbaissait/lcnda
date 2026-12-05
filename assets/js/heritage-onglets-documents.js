@@ -900,7 +900,7 @@
     // 3c : le texte montré comme dans l'Atelier, avec les mêmes numéros de ligne (heritage-transcribe-aligne.js ; réglage « Numéros de ligne »)
     const trText = v => (ext.txAligne ? ext.txAligne.numberedHtml(v, {cls: 'ong-tr'}) : `<div class="ong-tr">${esc(v)}</div>`);
     const lineImgOn = () => !!ext.lineCrops?.on();
-    const trBody = (a, isImg) => (isImg && ext.lineCrops && lineImgOn() && (a.zl || []).length ? ext.lineCrops.html(a.body, a.zl, {cls: 'ong-tr'}) : trText(a.body));
+    const trBody = (a, isImg) => (isImg && ext.lineCrops && lineImgOn() && (a.zl || []).length ? ext.lineCrops.html(a.body, a.zl, {cls: 'ong-tr', pages: a.zpages}) : trText(a.body));
     function trHtml(d, isImg, ro) {
         const lineBtn = a => (isImg && ext.lineCrops && (a.zl || []).length ? `<button type="button" class="button small secondary ong-lineimg" data-ong-lineimg aria-pressed="${lineImgOn()}" title="${esc(T('Montrer à côté de chaque ligne le morceau de l’image qui lui correspond'))}">🖼 ${esc(T('Voir la ligne de l’image'))}</button>` : '');
         const acts = d.acts || [], wp = ext.openTextDoc ? `<button type="button" class="button small secondary" data-ong-wp>${esc(T('📝 Dans le traitement de texte'))}</button>` : '';

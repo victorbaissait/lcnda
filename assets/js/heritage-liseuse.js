@@ -60,16 +60,19 @@
         return true;
     }
     /** les lignes numérotées (comme la page du document) avec, pour celles qui ont une zone, une place pour leur morceau d'image */
-    function cropsHtml(text, zl, {cls = ''} = {}) {
-        return `<div class="tx-num lcr ${cls}">${linesOf(text).map(l => { const z = zoneOf(l, zl);
-            return `<span class="tx-ln lcr-ln${z ? ' has-z' : ''}" data-n="${l.n}"><span class="lcr-tx">${esc(l.text) || '​'}</span>${z ? `<span class="lcr-crop" data-lcr="${z.slice(0, 4).join(',')}" title="${esc(T('La ligne de l’image'))}"><canvas role="img" aria-label="${esc(T('La ligne de l’image'))}"></canvas></span>` : ''}</span>`; }).join('')}</div>`;
+    //  zones d'une autre page de l'acte (7e valeur : l'image) : leur image vient de pages[id] = {filename, title, n}, avec « dans l'autre image »
+    function cropsHtml(text, zl, {cls = '', pages = null} = {}) {
+        const zz = (zl || []).filter(z => !z[6] || pages?.[z[6]]?.filename);
+        return `<div class="tx-num lcr ${cls}">${linesOf(text).map(l => { const z = zoneOf(l, zz), o = z?.[6] ? pages[z[6]] : null;
+            const where = o ? (o.n ? T('Dans l’autre image (page {n})', {n: o.n}) : T('Dans l’autre image')) + (o.title ? ` : ${o.title}` : '') : '';
+            return `<span class="tx-ln lcr-ln${z ? ' has-z' : ''}${o ? ' is-other' : ''}" data-n="${l.n}"><span class="lcr-tx">${esc(l.text) || '​'}</span>${z ? `<span class="lcr-crop" data-lcr="${z.slice(0, 4).join(',')}"${o ? ` data-lcr-src="media/${esc(encodeURIComponent(o.filename))}"` : ''} title="${esc(where || T('La ligne de l’image'))}">${o ? `<small class="lcr-where">🖼 ${esc(where)}</small>` : ''}<canvas role="img" aria-label="${esc(where || T('La ligne de l’image'))}"></canvas></span>` : ''}</span>`; }).join('')}</div>`;
     }
     /** dessine les morceaux quand ils deviennent visibles (une seule lecture de l'image) */
     function mountCrops(box, src, {filter = '', width} = {}) {
         if (!box || !src) return;
         const todo = [...box.querySelectorAll('[data-lcr]:not([data-lcr-done])')]; if (!todo.length) return;
         const draw = el => { el.dataset.lcrDone = '1'; const z = el.dataset.lcr.split(',').map(Number);
-            imgOf(src).then(im => { if (drawCrop(el.querySelector('canvas'), im, z, {filter, width: width || Math.max(160, Math.min(560, (el.clientWidth || 300)))})) el.classList.add('is-drawn'); else el.hidden = true; }).catch(() => { el.hidden = true; }); };
+            imgOf(el.dataset.lcrSrc || src).then(im => { if (drawCrop(el.querySelector('canvas'), im, z, {filter, width: width || Math.max(160, Math.min(560, (el.clientWidth || 300)))})) el.classList.add('is-drawn'); else el.hidden = true; }).catch(() => { el.hidden = true; }); };
         if (!('IntersectionObserver' in window)) { todo.forEach(draw); return; }
         const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); draw(e.target); } }), {rootMargin: '200px'});
         todo.forEach(el => io.observe(el));
@@ -148,8 +151,8 @@
             const pr = A().api('onglets', {op: 'document', id: d.id}).then(r => r.document || d).catch(() => d);
             det.set(d.id, pr); return pr;
         }
-        const actsOf = d => ((d.acts || []).filter(a => String(a.body || '').trim()).length ? d.acts.filter(a => String(a.body || '').trim()).map(a => ({body: String(a.body), zl: a.zl || [], title: a.title || ''})) : (String(d.transcription || '').trim() ? [{body: String(d.transcription), zl: [], title: ''}] : []));
-        const hasZones = d => actsOf(d).some(a => a.zl.length);
+        const actsOf = d => ((d.acts || []).filter(a => String(a.body || '').trim()).length ? d.acts.filter(a => String(a.body || '').trim()).map(a => ({body: String(a.body), zl: a.zl || [], zpages: a.zpages || {}, title: a.title || ''})) : (String(d.transcription || '').trim() ? [{body: String(d.transcription), zl: [], title: ''}] : []));
+        const hasZones = d => actsOf(d).some(a => a.zl.some(z => !z[6]));
         function paint() {
             P = prefs(); applyLook(); help.hidden = true;
             const ids = shown(); idx = ids[0] === idx || ids.includes(idx) ? idx : ids[0];
@@ -192,7 +195,7 @@
                 const d = pages.find(x => String(x.id) === el.dataset.lisPg)?._det; ov.innerHTML = '';
                 if (!P.tr || P.trMode !== 'overlay' || !d || !im?.naturalWidth) return;
                 const W = im.naturalWidth, H = im.naturalHeight;
-                ov.innerHTML = actsOf(d).map(a => linesOf(a.body).map(l => { const zz = zoneOf(l, a.zl); if (!zz || !l.text.trim()) return '';
+                ov.innerHTML = actsOf(d).map(a => linesOf(a.body).map(l => { const zz = zoneOf(l, a.zl.filter(z => !z[6])); if (!zz || !l.text.trim()) return '';
                     return `<span class="lis-ol" data-lis-zh="${zz[3] / H}" style="left:${(zz[0] / W * 100).toFixed(3)}%;top:${(zz[1] / H * 100).toFixed(3)}%;width:${(zz[2] / W * 100).toFixed(3)}%;height:${(zz[3] / H * 100).toFixed(3)}%">${esc(l.text)}</span>`; }).join('')).join('');
             });
             overlayFonts();
@@ -208,7 +211,7 @@
                 const head = ids.length > 1 ? `<h4>${esc(T('p. {n}', {n: String(pages[i]._num || i + 1)}))}</h4>` : '';
                 if (!acts) return `${head}<p class="lis-muted">${esc(T('Chargement…'))}</p>`;
                 if (!acts.length) return `${head}<p class="lis-muted">${esc(T('Pas de transcription pour cette page.'))}</p>`;
-                return head + acts.map(a => `${a.title && acts.length > 1 ? `<h5>${esc(a.title)}</h5>` : ''}<div class="lis-txt" data-lis-txt="${pages[i].id}">${P.lineImg && a.zl.length && isImg(pages[i]) ? cropsHtml(a.body, a.zl) : (ext.txAligne ? ext.txAligne.numberedHtml(a.body) : `<div class="tx-plain">${esc(a.body)}</div>`)}</div>`).join('');
+                return head + acts.map(a => `${a.title && acts.length > 1 ? `<h5>${esc(a.title)}</h5>` : ''}<div class="lis-txt" data-lis-txt="${pages[i].id}">${P.lineImg && a.zl.length && isImg(pages[i]) ? cropsHtml(a.body, a.zl, {pages: a.zpages}) : (ext.txAligne ? ext.txAligne.numberedHtml(a.body) : `<div class="tx-plain">${esc(a.body)}</div>`)}</div>`).join('');
             }).join('');
             side.querySelectorAll('[data-lis-txt]').forEach(b => { const d = pages.find(x => String(x.id) === b.dataset.lisTxt); if (d && isImg(d)) mountCrops(b, srcOf(d), {filter: filterOf(P)}); });
             requestAnimationFrame(() => layout(false));
