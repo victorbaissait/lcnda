@@ -3,13 +3,14 @@
  * et on le pose à sa place sur la frise. Juste : il reste et on marque un point. Faux : il se range à sa vraie place et on perd une vie.
  * Les dates « vers » sont comprises comme partout (C4) et marquées « ≈ » ; deux dates qu'on ne peut pas départager vont dans les deux sens.
  */
+// 🖼️ mode « photos » (le trésor « Devine l'année », heritage-tresors-lot21c.js) : les photos datées de la famille, sans les vivants
 (() => {
     'use strict';
     const J = () => window.LCNDA_JEUX_FAMILLE, L = () => window.LCNDA_JEUX_LOGIQUE;
     if (!J()) return;
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : s);
     const GAPS = [['0', 'Tout'], ['1', '1 an'], ['5', '5 ans'], ['10', '10 ans'], ['25', '25 ans']];
-    const KINDS = [['naissance', '👶 Naissances'], ['mariage', '💍 Mariages'], ['deces', '✝ Décès']];
+    const KINDS = [['naissance', '👶 Naissances'], ['mariage', '💍 Mariages'], ['deces', '✝ Décès'], ['photo', '🖼️ Photos datées (devine l’année)']];
     J().register({
         key: 'timeline', short: 'La bonne date', icon: '📅', label: '📅 La bonne date', title: 'La bonne date', eyebrow: 'LA BONNE DATE', unit: 'événement', minPeople: 4,
         desc: 'Pose chaque événement de la famille à sa place sur la frise, de la plus ancienne à la plus récente : naissances, mariages, décès, et si tu veux des dates de l’histoire de France.',
@@ -31,7 +32,7 @@
             if (t.dataset.jftKind) { const on = [...form.querySelectorAll('[data-jft-kind]')].filter(x => x.checked).map(x => x.dataset.jftKind); if (!on.length) { t.checked = true; return window.LCNDA_UI?.fail?.(t, i18n('Garde au moins une sorte d’événement.')); } c.kinds = on; }
             if (t.matches('[data-jft-history]')) c.history = t.checked;
         },
-        usable: (people, c) => window.LCNDA_JEUX_LOGIQUE.timelineEvents(null, people, {history: c.history, kinds: c.kinds}).length,
+        usable: (people, c, data) => window.LCNDA_JEUX_LOGIQUE.timelineEvents(data || null, people, {history: c.history, kinds: c.kinds}).length, // data : les photos datées (mode « photos »)
         async start(c, {data, people}) {
             const ev = L().timelineEvents(data, people, {history: c.history, kinds: c.kinds}), deck = L().timelineDeck(ev, c.cards + 1, Number(c.gap), c.seed);
             if (deck.length < 5) return {error: i18n('Pas assez d’événements datés avec ces réglages (il en faut au moins 5). Ajoute les dates de l’histoire, un écart plus petit ou un ensemble plus grand.')};
@@ -41,7 +42,7 @@
         mount(host, g, api) {
             const {esc} = api, L_ = api.L, name = i => g.cfg.players[i]?.name || i18n('Joueur {n}', {n: i + 1}), lives = g.cfg.lives > 0;
             const card = () => g.deck[g.pos], over = () => g.finished || g.pos >= g.deck.length || g.players.every(p => p.out);
-            const evHtml = (e, withDate, cls = '') => `<div class="jft-card ${cls} k-${e.kind}" data-k="${esc(e.id)}"><span class="jft-ico" aria-hidden="true">${e.icon}</span>${withDate ? `<b class="jft-date">${esc(L_.dateText(e.date))}</b>` : ''}<span class="jft-t">${esc(e.text)}</span>${e.where ? `<small>📍 ${esc(e.where)}</small>` : ''}</div>`;
+            const evHtml = (e, withDate, cls = '') => `<div class="jft-card ${cls} k-${e.kind}" data-k="${esc(e.id)}">${e.img ? `<img class="jft-img" src="${esc(e.img)}" alt="" loading="lazy" style="display:block;width:100%;max-width:150px;height:96px;object-fit:cover;border:2px solid var(--ink,#111);margin:0 auto 4px">` : `<span class="jft-ico" aria-hidden="true">${e.icon}</span>`}${withDate ? `<b class="jft-date">${esc(L_.dateText(e.date))}</b>` : ''}<span class="jft-t">${esc(e.text)}</span>${e.where ? `<small>📍 ${esc(e.where)}</small>` : ''}</div>`;
             const draw = () => {
                 const end = over(), cur = card();
                 if (end && !g.finished) { g.finished = true; g.status = i18n('Terminée'); api.save(); api.sidebar(); }

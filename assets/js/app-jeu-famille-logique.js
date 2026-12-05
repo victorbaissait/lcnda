@@ -140,6 +140,9 @@
             if (kinds.includes('deces') && p.ddate?.y) out.push({id: `d${p.id}`, kind: 'deces', icon: '✝', text: i18n('Décès de {name}', {name: p.name}), where: p.dtown, date: dkey(p.ddate), pid: p.id});
         });
         if (kinds.includes('mariage')) (data?.families || []).forEach(f => { if (!f.marr?.date?.y || !(ok.has(f.a) || ok.has(f.b))) return; const a = byId.get(f.a), b = byId.get(f.b); if ((f.a && !a) || (f.b && !b)) return; out.push({id: `m${f.id}`, kind: 'mariage', icon: '💍', text: a && b ? i18n('Mariage de {a} et {b}', {a: a.name, b: b.name}) : i18n('Mariage de {name}', {name: (a || b).name}), where: townOf(f.marr.place), date: dkey(f.marr.date), pid: (a || b).id}); });
+        // 🖼️ « Devine l'année » (trésor du lot 21) : les photos datées où ne paraissent que des personnes jouables (ni vivants ni fiches confidentielles)
+        if (kinds.includes('photo')) (data?.media || []).forEach(m => { if (!m || m.doc || !m.date?.y || !m.src || !(m.people || []).length || !m.people.every(id => ok.has(id))) return;
+            out.push({id: `ph${m.id}`, kind: 'photo', icon: '🖼️', text: String(m.title || '').replace(/\b(1[5-9]\d\d|20\d\d)\b/g, '…').trim() || i18n('Une photo de famille') /* l'année du titre est cachée : c'est elle qu'on devine */, where: m.place || '', date: dkey(m.date), img: m.thumb || m.src}); });
         if (history) HISTORY.forEach(([y, t], i) => out.push({id: `h${i}`, kind: 'histoire', icon: '📜', text: i18n(t), where: '', date: {y, m: 0, d: 0, about: false}}));
         return out;
     }

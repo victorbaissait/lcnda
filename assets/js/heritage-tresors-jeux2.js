@@ -241,7 +241,7 @@
                     ${chain.length ? `<dt>${T.esc(i18n('Il a appartenu à'))}</dt><dd>${T.esc(chain.join(' · '))}</dd>` : ''}
                     ${now ? `<dt>${T.esc(i18n('Où il est maintenant'))}</dt><dd>${T.esc(now)}</dd>` : ''}
                     <dt>${T.esc(i18n('À qui il ira'))}</dt><dd data-obj-heir>${h ? T.esc([hp ? T.name(hp) : h.data?.to_text, h.body].filter(Boolean).join(' — ')) : `<span class="h-tr-muted">${T.esc(i18n('pas encore décidé'))}</span>`}</dd></dl>
-                <div class="h-tr2-acts h-tr-noprint">${ro() ? '' : `<button type="button" class="button small secondary" data-obj-heir-edit="${o.id}">${T.esc(i18n('🎁 À qui il ira'))}</button><button type="button" class="button small secondary" data-obj-edit="${o.id}">${T.esc(i18n('✎ Modifier l’objet'))}</button>`}<button type="button" class="button small secondary" data-obj-chain="${o.id}" aria-expanded="false">${T.esc(i18n('📜 Dans les actes'))}</button></div><div data-obj-chain-box hidden></div></div></article>`;
+                <div class="h-tr2-acts h-tr-noprint">${ext.tresorObjectTrip ? `<button type="button" class="button small secondary" data-obj-trip="${o.id}">${T.esc(i18n('🗺️ Son voyage'))}</button>` : ''}${ro() ? '' : `<button type="button" class="button small secondary" data-obj-heir-edit="${o.id}">${T.esc(i18n('🎁 À qui il ira'))}</button><button type="button" class="button small secondary" data-obj-edit="${o.id}">${T.esc(i18n('✎ Modifier l’objet'))}</button>`}<button type="button" class="button small secondary" data-obj-chain="${o.id}" aria-expanded="false">${T.esc(i18n('📜 Dans les actes'))}</button></div><div data-obj-chain-box hidden></div></div></article>`;
         };
         const draw = () => {
             if (!objs.length) { host.innerHTML = T.empty(i18n('Aucun objet de famille pour l’instant'), {icon: '🏺', hint: i18n('La bague, l’horloge, le livre de messe… : ajoute-les avec leur photo, d’où ils viennent et qui les a eus.')}); return; }
@@ -281,6 +281,7 @@
             const ed = e.target.closest('[data-obj-edit]'); if (ed) { openObject(Number(ed.dataset.objEdit)); return; }
             const he = e.target.closest('[data-obj-heir-edit]'); if (he) { editHeir(o(he.dataset.objHeirEdit)); return; }
             const ch = e.target.closest('[data-obj-chain]'); if (ch) { showChain(o(ch.dataset.objChain), ch); return; }
+            const tp = e.target.closest('[data-obj-trip]'); if (tp) { ext.tresorObjectTrip?.(Number(tp.dataset.objTrip)); return; } // 🗺️ le voyage de l'objet (heritage-tresors-lot21c.js)
             if (e.target.closest('[data-obj-succ]')) goList('successions');
         });
         host.addEventListener('input', e => { if (!e.target.matches('[data-obj-q]')) return; q = e.target.value; const pos = e.target.selectionStart; draw(); const i = host.querySelector('[data-obj-q]'); i.focus(); try { i.setSelectionRange(pos, pos); } catch (_) {} });

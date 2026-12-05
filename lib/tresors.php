@@ -26,7 +26,10 @@ declare(strict_types=1);
 /** mode consultation (la famille regarde) : rien ne s'écrit, et ni les vivants ni les fiches confidentielles ne sortent */
 function tresor_kiosk(): bool { return function_exists('kiosk_state') && !empty(kiosk_state()['on']); }
 
-const TRESOR_KINDS = ['letter', 'candle', 'passport', 'stamp', 'sense', 'hunt', 'gazette', 'share', 'story', 'reminder', 'recipe', 'song', 'interview', 'object_to', 'blason']; // object_to : « à qui il ira » d'un objet de famille (🏺 L'inventaire des objets, heritage-tresors-jeux2.js) ; blason : 🛡️ le blason de la famille (heritage-tresors-creer2.js)
+const TRESOR_KINDS = ['letter', 'candle', 'passport', 'stamp', 'sense', 'hunt', 'gazette', 'share', 'story', 'reminder', 'recipe', 'song', 'interview', 'object_to', 'blason', 'height', 'drawing', 'first', 'voices', 'secret', 'planted', 'challenge']; // lot 21 (heritage-tresors-lot21*.js) : height 📏 la toise, drawing 🖍️ dessins des enfants, first 🌟 premières fois, voices 🎧 mur des voix, secret 🔐 boîte à secrets (chiffrée dans le navigateur), planted 🌳 arbres plantés, challenge 🎯 défis de la semaine ; object_to : « à qui il ira » d'un objet de famille (🏺 L'inventaire des objets, heritage-tresors-jeux2.js) ; blason : 🛡️ le blason de la famille (heritage-tresors-creer2.js)
+
+/** consultation : ni la boîte à secrets ni ce qui parle des enfants d'aujourd'hui (toise, dessins, premières fois, arbres plantés pour leur naissance) */
+const TRESOR_KIOSK_HIDDEN = ['secret', 'height', 'drawing', 'first', 'planted'];
 
 function tresors_ensure(PDO $pdo): void
 {
@@ -388,7 +391,7 @@ function tresors_dispatch(PDO $pdo, string $action, bool $isWrite, array $payloa
         if (!$isWrite && $action === 'tresors') {
             $kind = (string) ($_GET['kind'] ?? ''); if ($kind !== '' && !in_array($kind, TRESOR_KINDS, true)) { $kind = '-'; }
             $hid = tresor_hidden_people($pdo);
-            json_response(['items' => array_values(array_filter(tresors_list($pdo, $kind, safe_int($_GET['person_id'] ?? 0)), static fn($it) => !isset($hid[(int) ($it['person_id'] ?? 0)]) && !(!empty($it['sealed']) && tresor_kiosk())))]); // consultation : une lettre scellée (capsule temporelle) reste invisible
+            json_response(['items' => array_values(array_filter(tresors_list($pdo, $kind, safe_int($_GET['person_id'] ?? 0)), static fn($it) => !isset($hid[(int) ($it['person_id'] ?? 0)]) && !(!empty($it['sealed']) && tresor_kiosk()) && !(tresor_kiosk() && in_array($it['kind'], TRESOR_KIOSK_HIDDEN, true))))]); // consultation (et invités du réseau local, kiosk_state) : ni secrets ni enfants d'aujourd'hui // consultation : une lettre scellée (capsule temporelle) reste invisible
         }
         if (!$isWrite && $action === 'tresor_tree') {
             // 🐘 l'arbre entier (200 000 fiches : 7 s, 130 Mo) : gardé déjà encodé tant que les tables lues ne changent pas ;

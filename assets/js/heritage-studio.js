@@ -237,7 +237,8 @@
         'lcnda-research-forms', // les formulaires de recherche remplis : des brouillons
         'lcnda-succ-chrono', 'lcnda-succ-chrono-act', // le chronomètre des Successions en marche
         'lcnda-premier-choice', 'lcnda-premier-go', 'lcnda-shape-one', 'lcnda-insee-checked', 'lcnda-insee-told', 'lcnda-ael-reminded', // premier lancement, « déjà montré », dates
-        'lcnda-sa-warned', 'lcnda-sd-warned', 'lcnda-vd-told', 'lcnda-offsite-warned'];
+        'lcnda-sa-warned', 'lcnda-sd-warned', 'lcnda-vd-told', 'lcnda-offsite-warned',
+        'lcnda-tresors-avent-ouvertes']; // les cases déjà ouvertes du calendrier de l'Avent (Trésors) : « déjà montré »
     const LCNDA_SKIP_RX = [/^lcnda-relecture-/, /^lcnda-visite-/, /^lcnda-(roles|scene)-view:/]; // réponses d'une relecture, carnet d'une visite, vue d'UN projet
     // une clé gardée hors des deux préfixes (aucune pour l'instant) ; et celles qui ne le sont pas, avec leur raison (le test les vérifie)
     const ALL_EXTRA = [];

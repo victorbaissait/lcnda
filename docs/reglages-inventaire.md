@@ -665,6 +665,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `lcnda-trajets-jour` | local | heritage-cartes-outils.js | oui |  |
 | `lcnda-trajets-onglet` | local | heritage-cartes-outils.js | oui |  |
 | `lcnda-tresors-order` | local | heritage-tresors.js | oui |  |
+| `lcnda-tresors-avent-ouvertes` | local | heritage-tresors-lot21c.js | non | « déjà montré » (cases ouvertes du calendrier de l’Avent) |
 | `lcnda-vault-owner` | local | heritage-more.js | non | ton nom : privé |
 | `lcnda-vault-reminded` | session | heritage-more.js | non | sessionStorage : passager (cet onglet) |
 | `lcnda-vd-told` | local | heritage-veille-deces.js | non | « déjà dit » |
