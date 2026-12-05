@@ -365,3 +365,8 @@
 .ep-facet input { max-width: 100%; box-sizing: border-box; }
 :root[data-theme="dark"] .ep-tree-sub { border-left-color: #5b8dff; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ep-tree-sub { border-left-color: #5b8dff; } }
+/* 🔎 N sur l'image d'une carte : en bas à gauche de l'image (en haut à droite : le ⋯ du bloc, .pb-more) ; ailleurs, si l'hôte a son ⋯ de bloc : à gauche */
+.ui-card-thumb { position: relative; }
+.ui-card-thumb > .ep-pill.is-thumb { top: auto; right: auto; bottom: 6px; left: 6px; box-shadow: 0 0 0 2px var(--white, #fff); }
+:root[data-theme="dark"] .ui-card-thumb > .ep-pill.is-thumb { box-shadow: 0 0 0 2px #1b1b1b; }
+.ep-pill-host:has(> .pb-more) > .ep-pill:not(.is-thumb) { right: auto; left: 4px; }

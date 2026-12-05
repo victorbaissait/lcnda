@@ -129,11 +129,12 @@
         w.querySelectorAll('[data-cadre-pg]').forEach(el => { if (!lay.has(el)) { K.apply(el, baseOf(el) || {}); delete el.dataset.cadrePg; } });
         if (JSON.stringify(cnt) !== JSON.stringify(counted)) { Object.assign(counted, cnt); saveCounts(cnt, pid); }
         // l'entrée « 🖼 Cadres… » dans le ⋯ de l'en-tête de CHAQUE page (sans sorte connue : « tous les cadres de la page » tout de suite)
-        const has = w.querySelector('[data-cadres-page]'), drop = () => (has?.closest('[data-cadres-tb]') || has)?.remove();
+        // (dans une barre à la carte, app-barres.js : seulement la ligne, jamais le ⋯ de la barre, qui a d'autres boutons)
+        const has = w.querySelector('[data-cadres-page]'), drop = () => { const d = has?.closest('[data-cadres-tb]'); (d && !d.parentElement?.hasAttribute('data-bar-key') ? d : has)?.remove(); };
         const head = [...w.querySelectorAll('.page-header')].find(h => !h.closest('dialog, .cadre-pop, .ui-actmenu'));
         const strip = head ? null : stripOf(w), mark = !strip && pg && pg.kinds.length ? pg.id : `all:${pid}`;
         if (!pid || ro()) { drop(); return; }
-        if (has && has.dataset.cadresPage === mark && has.isConnected && (!strip || strip.contains(has))) { if (strip) placeTb(strip, has.closest('[data-cadres-tb]')); return; }
+        if (has && has.dataset.cadresPage === mark && has.isConnected && (!strip || strip.contains(has))) { if (strip && !strip.hasAttribute('data-bar-key')) placeTb(strip, has.closest('[data-cadres-tb]')); return; }
         drop();
         if (strip) { addTb(strip, mark); return; }
         if (!head) return;
@@ -150,7 +151,10 @@
     /** tout au bout de la barre (un menu ⚙ / Outils à droite est donc juste avant) ; remis au bout si la page ajoute un bouton après */
     const placeTb = (strip, d) => { if (d && strip.lastElementChild !== d) strip.append(d); };
     function addTb(strip, mark) {
-        if ([...strip.querySelectorAll('button, a, summary, label')].some(b => isCadreLabel(b.textContent || ''))) return; // (la barre a déjà son 🖌)
+        // (la barre a déjà son « Cadre… » ; le mot seul : « 🖌 Dessiner cette carte » n'est pas un réglage des cadres — la Carte n'avait pas de ⋯)
+        if ([...strip.querySelectorAll('button, a, summary, label')].some(b => isFrameWord(b.textContent || ''))) return;
+        // une barre à la carte (app-barres.js : Graphiques, Carte…) : la ligne dans la barre ; elle va dans son ⋯ (data-ph-more), avec « ⚙ Réorganiser »
+        if (strip.hasAttribute('data-bar-key')) { strip.insertAdjacentHTML('beforeend', `<button type="button" class="button secondary" data-cadres-page="${esc(mark)}" data-ph-more title="${esc(T('Le trait, la couleur, les coins et l’ombre des cadres de cette page'))}">🖼 ${esc(T('Cadres de la page…'))}</button>`); window.LCNDA_UI?.bars?.tool?.(strip, strip.dataset.barKey); return; }
         const d = document.createElement('details');
         d.className = 'ui-ph-more cadres-tb-more no-export'; d.setAttribute('data-cadres-tb', '');
         d.innerHTML = `<summary class="button secondary ui-ph-more-btn" title="${esc(T('Plus d’actions'))}" aria-label="${esc(T('Plus d’actions'))}">⋯</summary><div class="ui-ph-menu" role="menu">`
@@ -387,6 +391,7 @@
     const editPage = anchor => editT(pageTarget(), anchor, 'page');
     const MORE_RX = /^(⋯|…|•••|⋮|︙|\.\.\.)$/;
     const isMore = b => b instanceof Element && (MORE_RX.test((b.textContent || '').trim()) || /(^|[\s_-])more(\s|$)|-more\b/.test(typeof b.className === 'string' ? b.className : '') || /plus d.actions/i.test(b.getAttribute('aria-label') || b.getAttribute('title') || ''));
+    const isFrameWord = v => /(^|[^a-zà-ÿ])(cadres?|frames?)([^a-zà-ÿ]|$)/i.test(v);
     const isCadreLabel = v => /🖌/.test(v) || /(^|[^a-zà-ÿ])(cadres?|frames?)([^a-zà-ÿ]|$)/i.test(v); // (🖼 seul ne suffit pas : « 🖼 Couverture… », « 🖼 Photo »)
     const hasCadre = items => items.some(it => it && typeof it === 'object' && isCadreLabel(`${it.icon || ''} ${it.label || ''}`));
     const oldCard = from => { if (!(from instanceof Element)) return false; const pg = current(); if (!pg) return false; const sel = pg.kinds.map(x => x[2]).join(', '); const el = sel ? from.closest(sel) : null; return !!(el && itemKey(el)); }; // (comme avant : n'importe quel menu d'une carte connue)

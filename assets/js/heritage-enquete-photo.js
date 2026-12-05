@@ -1047,8 +1047,12 @@
             if (!n) { old?.remove(); return; }
             if (old) { old.textContent = `🔎 ${n}`; return; }
             const p = document.createElement('span'); p.className = 'ep-pill'; p.textContent = `🔎 ${n}`; p.title = T('{n} sur cette image', {n: plural(n, 'enquête photo', 'enquêtes photo')}); p.setAttribute('aria-label', p.title);
-            if (getComputedStyle(host).position === 'static') host.classList.add('ep-pill-host');
-            host.appendChild(p);
+            // une carte (ui-card) : sur son image, en bas à gauche — le coin d'en haut à droite de la carte est celui de son ⋯ de bloc
+            // (.pb-more, ui-page-blocs.js) : la pastille posée sur la carte le recouvrait (« 🔎 1 » et un petit carré gris mêlés)
+            const thumb = host.matches('.ui-card') ? host.querySelector(':scope > .ui-card-thumb') : null, box = thumb && img && thumb.contains(img) ? thumb : host;
+            if (box === thumb) p.classList.add('is-thumb');
+            if (getComputedStyle(box).position === 'static') box.classList.add('ep-pill-host');
+            box.appendChild(p);
         });
     }
     const mo = new MutationObserver(() => { clearTimeout(pillT); pillT = setTimeout(() => { if (counts && Object.keys(counts.by).length) decorateAll(); lightboxButton(); const ws = document.getElementById('workspace'); if (ws) decorate(ws); }, 180); });

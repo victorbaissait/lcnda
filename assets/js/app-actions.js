@@ -64,6 +64,7 @@
         const sum = e.target.closest?.('summary'); if (!sum) return;
         const d = sum.parentElement; if (!d?.matches?.(MORE_DETAILS) || d.closest('[data-ctx-off]')) return;
         if (!detailsItems(d).length) return;
+        if (UI.bars?.rich?.(d)) return; // (une barre à la carte dont le ⋯ a un champ — liste, case, curseur : il s'ouvre tel quel, app-barres.js)
         e.preventDefault(); e.stopPropagation();
         openDetailsMenu(d);
     }, true);

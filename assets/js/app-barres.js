@@ -12,6 +12,11 @@
  * - Consultation (kiosque), base en lecture seule, appareil invité : les choix gardés s'appliquent, « ⚙ Réorganiser » n'est pas proposé.
  * - Une barre qui se range elle-même (data-bar-own, ex. la page d'une enquête et ses « Boutons du haut ») : seulement le
  *   débordement dans ⋯ ; « ⚙ Réorganiser » appelle row._barOpen() (sa propre fenêtre).
+ * - Les barres d'outils des pages sans en-tête (TOOLBARS : Graphiques, Statistiques, Monographie, Carte, la barre de la liste des
+ *   Diagrammes ; et la barre d'une partie de page qui a 3 boutons ou plus) sont inscrites toutes seules (clé « outils:… ») ; elles gardent
+ *   leur mise en page (à la ligne, ou qui défile : rien ne passe tout seul dans ⋯) ; le titre (sur-titre, nom) reste devant, l'espace (.spacer) juste avant ⋯ ; un groupe de boutons (gp-tools, map-tools, cht-ctl)
+ *   est défait (chaque bouton à part) ; un champ et ce qui l'accompagne (étiquette + case, interrupteur + année, zoom) bougent ensemble.
+ *   Un ⋯ qui contient un champ (liste, case, curseur) s'ouvre tel quel (le vrai champ, sous le ⋯) et non en menu de l'app.
  */
 (() => {
     'use strict';
@@ -42,7 +47,7 @@
 
     /* ── les boutons d'une barre ── */
     const SKIP_DATA = /^data-(ui-|bar-|ia-|k-|tip|help|ph-|enq-hk|sc-|dirty|i18n|lc-)/;
-    const textOf = el => (el.dataset.barLabel || [...el.childNodes].filter(n => n.nodeType === 3 || (n.nodeType === 1 && !n.matches('svg, .ui-badge, [aria-hidden="true"]:empty'))).map(n => n.textContent).join(' ') || '').replace(/\s+/g, ' ').trim();
+    const textOf = el => (el.dataset.barLabel || [...el.childNodes].filter(n => n.nodeType === 3 || (n.nodeType === 1 && !n.matches('svg, .ui-badge, [aria-hidden="true"]:empty, select, option, output, textarea, input'))).map(n => n.textContent).join(' ') || '').replace(/\s+/g, ' ').trim();
     const nameOf = el => { const t = textOf(el); const bare = t.replace(EMOJI_RE, '').trim(); return bare.length >= 2 ? t : (el.getAttribute('aria-label') || el.title || t || '•').trim(); };
     function idFor(el) {
         if (el.id) return '#' + el.id;
@@ -50,6 +55,7 @@
         if (a) return a.name.slice(5) + (/^[a-z][\w-]{0,23}$/i.test(a.value) ? '=' + a.value : '');
         return 't:' + fold(nameOf(el).replace(EMOJI_RE, '')).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32);
     }
+    const isBlank = el => !el.textContent.trim() && !el.querySelector('button, input, select, img, svg, canvas') && !el.matches('button, input, select, img, svg') && !el.getAttribute('aria-label') && !el.title; // (une place vide : rien à ranger)
     const isFixed = el => el.matches('details.ui-ph-more, .ui-ph-saved, [data-sc-star], .h-sc-star, [data-bar-cfg], [data-bar-fixed], .bar-measure');
     const pageHidden = el => el.hidden || el.style.display === 'none';
     function parts(row) {
@@ -111,10 +117,11 @@
         if (needMore && !more) { more = document.createElement('details'); more.className = 'ui-ph-more'; more.innerHTML = moreHtml(); menu = more.querySelector('.ui-ph-menu'); }
         if (!ro && menu && !cfg) { const t = document.createElement('div'); t.innerHTML = cfgHtml(); cfg = t.firstElementChild; }
         if (ro && cfg) { cfg.remove(); cfg = null; }
-        const lead = [...row.children].filter(el => el.matches('.ui-ph-saved'));
-        const others = [...row.children].filter(el => !el.hasAttribute('data-bar-item') && !el.matches('.ui-ph-saved, details.ui-ph-more'));
+        const lead = [...row.children].filter(el => el.matches('.ui-ph-saved, [data-bar-lead]'));
+        const gaps = [...row.children].filter(el => el.matches('[data-bar-gap]')); // (une barre d'outils : l'espace, puis ⋯ tout au bout)
+        const others = [...row.children].filter(el => !el.hasAttribute('data-bar-item') && !el.matches('.ui-ph-saved, [data-bar-lead], [data-bar-gap], details.ui-ph-more'));
         inRow.forEach(toRow); [...over, ...rest, ...hiddenEls].forEach(toMenu);
-        const wantRow = [...lead, ...inRow, ...(needMore ? [more] : []), ...others];
+        const wantRow = [...lead, ...inRow, ...gaps, ...(needMore ? [more] : []), ...others];
         if (!sameKids(row, wantRow)) wantRow.forEach(el => row.appendChild(el));
         if (menu) { const wantMenu = [...over, ...rest, ...hiddenEls, ...(cfg ? [cfg] : [])]; if (!sameKids(menu, wantMenu)) wantMenu.forEach(el => menu.appendChild(el)); }
         if (!needMore && more) { [...menu.children].forEach(el => { if (el.hasAttribute('data-bar-item')) row.insertBefore(el, more); }); more.remove(); }
@@ -156,7 +163,7 @@
         if (!row.isConnected || !row.dataset.barKey) return;
         if (row.hasAttribute('data-bar-own')) return fitOwn(row);
         let n = Infinity;
-        if (window.innerWidth > SMALL) {
+        if (!row.hasAttribute('data-bar-nofit') && window.innerWidth > SMALL) { // (data-bar-nofit : une barre d'outils garde sa mise en page : à la ligne, ou qui défile)
             const avail = availOf(row), gap = parseFloat(getComputedStyle(row).columnGap) || 8;
             const P = plan(row).filter(x => x.st === 'button' && !pageHidden(x.el));
             const fixed = [...row.children].filter(el => !el.hasAttribute('data-bar-item') && !el.matches('details.ui-ph-more') && !pageHidden(el));
@@ -239,7 +246,7 @@
         row.closest('details')?.removeAttribute('open'); row.querySelector('details.ui-ph-more')?.removeAttribute('open');
         if (row.hasAttribute('data-bar-own')) { if (typeof row._barOpen === 'function') return row._barOpen(); return null; }
         const key = row.dataset.barKey; prepare(row);
-        const listed = () => { const r = rowOf(key) || row; prepare(r); return plan(r).filter(x => !pageHidden(x.el)); };
+        const listed = () => { const r = rowOf(key) || row; prepare(r); return plan(r).filter(x => !pageHidden(x.el) && !isBlank(x.el)); };
         const body = `<div class="lc-hh-dlg order-editor bar-cfg"><p class="muted">${esc(T('Pour chaque bouton : « Affiché » (dans la barre), « Dans ⋯ » (dans le menu ⋯) ou « Masqué » (nulle part : on le remet ici). Glisse ⠿, ou ↑ / ↓, pour l’ordre : il vaut aussi dans le menu ⋯.'))}</p>
             <div class="lc-hh-dlg-foot"><button type="button" class="button small secondary" data-ui-reset data-bar-reset>↺ ${esc(T('Réinitialiser'))}</button></div>
             <div class="order-list block-order-list lc-hh-order" data-bar-list></div>
@@ -270,5 +277,115 @@
         open(row);
     }, true);
 
-    UI.bars = {KEY, STATES, prefsOf, savePrefs, prepare, plan, arrange, fit, open, autoKey, readOnly, schedule, nameOf};
+    /* ── les barres d'outils des pages sans en-tête (Graphiques, Statistiques, Monographie, Carte, liste des Diagrammes) ── */
+    const TOOLBARS = [
+        {sel: '.tool-strip', tool: true, key: () => { const st = A().state || {}, m = st.module || 'page'; return `outils:${m}${m === 'graphiques' ? ':' + (st.graphMode === 'stats' ? 'stats' : st.graphMode || '') : ''}`; }},
+        {sel: '.dgo-bar', tool: true, key: () => 'outils:diagrammes'},
+        // la barre d'une partie de page (« PIÈCES — Médias évalués » d'une enquête…) : à partir de 3 boutons
+        {sel: '.section-title > .page-actions', min: 3, key: row => { const st = A().state || {}, sec = row.parentElement;
+            const nm = fold(sec.querySelector('.eyebrow')?.textContent || sec.querySelector('h2, h3, h4')?.textContent || '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24);
+            return nm ? `outils:${st.module || 'page'}:${nm}` : ''; }},
+    ];
+    const LEAD = '.eyebrow, strong, .ld-count, h1, h2, h3';            // devant, jamais rangé : où l'on est, de qui l'on parle, combien
+    const GAP = '.spacer, .dgo-sp';                                    // l'espace : juste avant ⋯
+    const SPLIT = '.gp-tools, .map-tools, .cht-ctl, [data-bar-split]';  // un groupe de boutons : chacun à part
+    const JOIN = 'input, select, textarea, output, .gp-marks-n';       // un champ seul : avec ce qui le précède (son étiquette, son interrupteur)
+    const GENERIC = /^(button|small|secondary|icon|icon-button|ui-toggle|muted|ui-select|is-active|has-active)$/;
+    let nSeq = 0;
+    /** un id stable (pas le texte, qui change avec un nombre ou la langue) : son id, son data-…, celui de son champ, sa classe */
+    function toolId(el) {
+        if (el.id) return '#' + el.id;
+        const own = [...el.attributes].find(x => x.name.startsWith('data-') && !SKIP_DATA.test(x.name)); if (own) return idFor(el);
+        const inner = el.querySelector('[id], button, input, select'); if (inner?.id) return '#' + inner.id;
+        const ia = inner && [...inner.attributes].find(x => x.name.startsWith('data-') && !SKIP_DATA.test(x.name));
+        if (ia) return 'in:' + ia.name.slice(5);
+        const cls = [...el.classList].find(c => !GENERIC.test(c) && !c.startsWith('bar-')); if (cls) return '.' + cls;
+        return 't:' + fold(nameOf(el).replace(EMOJI_RE, '')).replace(/[0-9]+/g, '').replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '').slice(0, 32);
+    }
+    /** le nom d'une place de la barre (sans le texte de ses listes ni de ses valeurs ; « − Zoom ＋ » → « Zoom ») */
+    function toolName(el) {
+        const c = el.cloneNode(true); c.querySelectorAll('select, option, output, textarea, input, .sr, [hidden], svg').forEach(x => x.remove());
+        const parts = [], walk = document.createTreeWalker(c, NodeFilter.SHOW_TEXT); while (walk.nextNode()) parts.push(walk.currentNode.textContent); // (« − » « Zoom » « ＋ » : des mots à part)
+        let t = parts.join(' ').replace(/\s+/g, ' ').trim();
+        const words = t.split(' '), keep = words.filter(w => !/^[−＋+–-]$/.test(w));
+        if (keep.length && keep.length < words.length) t = keep.join(' ');
+        if (t.replace(EMOJI_RE, '').trim().length >= 2) return t;
+        const ctl = el.matches('button, a, input, select') ? el : el.querySelector('button, a, input, select');
+        return (el.getAttribute('aria-label') || el.title || ctl?.getAttribute('aria-label') || ctl?.title || t || '').trim();
+    }
+    /** UI.bars.tool(row, key) : une barre d'outils devient une barre à la carte (idempotent : appelé à chaque changement de la page) */
+    function tool(row, key, o = {}) {
+        if (!row || !key) return;
+        if (row.dataset.barKey !== key) { row.dataset.barKey = key; row._barSig = ''; row._barFit = Infinity; }
+        row.setAttribute('data-bar-nofit', ''); // (elle garde sa mise en page : la barre des graphiques passe à la ligne, celle de la carte défile ; rien ne passe tout seul dans ⋯)
+        if (o.tool) row.setAttribute('data-bar-tool', '');
+        const kids = () => [...row.children];
+        // 1. un groupe de boutons : chacun à part (le groupe reste, vide : la page sait qu'elle l'a posé)
+        kids().forEach(g => { if (!g.matches(SPLIT) || g.hasAttribute('data-bar-item') || g.hasAttribute('data-bar-split-done')) return;
+            const kids = [...g.children]; let at = g; kids.forEach(k => { at.after(k); at = k; }); g.textContent = '';
+            // (sa marque — data-gp-tools… — passe à son premier bouton : la page la retrouve, et elle se voit)
+            if (kids[0]) [...g.attributes].filter(x => x.name.startsWith('data-') && !x.name.startsWith('data-bar-')).forEach(x => { if (!kids[0].hasAttribute(x.name)) kids[0].setAttribute(x.name, x.value); g.removeAttribute(x.name); }); g.setAttribute('data-bar-split-done', ''); g.setAttribute('data-bar-gap', ''); g.setAttribute('data-bar-fixed', ''); });
+        // 2. un champ seul : avec ce qui le précède (une seule place)
+        kids().forEach(el => { if (!el.matches(JOIN) || el.hasAttribute('data-bar-item')) return;
+            const prev = el.previousElementSibling; if (!prev || prev.matches('[data-bar-fixed], [data-bar-lead], [data-bar-gap], details.ui-ph-more')) return;
+            let unit = prev;
+            if (!prev.classList.contains('bar-unit')) { unit = document.createElement('span'); unit.className = 'bar-unit';
+                ['barItem', 'barN', 'barDef'].forEach(k => { if (prev.dataset[k] != null) { unit.dataset[k] = prev.dataset[k]; delete prev.dataset[k]; } });
+                unit.dataset.barLabel = toolName(prev); prev.before(unit); unit.appendChild(prev); if (!unit.dataset.barItem) unit.dataset.barItem = toolId(prev); }
+            unit.appendChild(el); });
+        // 3. ce qui ne se range pas : devant (le titre), l'espace (avant ⋯)
+        kids().forEach(el => { if (el.hasAttribute('data-bar-item') || el.matches('details.ui-ph-more')) return;
+            if (el.matches(GAP)) { el.setAttribute('data-bar-gap', ''); el.setAttribute('data-bar-fixed', ''); }
+            else if (el.matches(LEAD) && !el.querySelector('button, input, select, a')) { el.setAttribute('data-bar-lead', ''); el.setAttribute('data-bar-fixed', ''); } });
+        // 4. l'ordre de la page : chaque nouveau venu à côté de son voisin (posé avant l'espace : avant lui ; ajouté au bout : au bout)
+        const list = kids().filter(el => !el.matches('details.ui-ph-more')), more = row.querySelector(':scope > details.ui-ph-more');
+        const num = el => Number(el.dataset.barN), has = el => el.dataset.barN != null && Number.isFinite(num(el));
+        const all = () => [...list, ...(more ? [...more.querySelectorAll(':scope > .ui-ph-menu > *')] : [])].filter(has);
+        if (!all().length) list.forEach((el, i) => { el.dataset.barN = String(i); });
+        else list.forEach(el => { if (has(el)) return;
+            const max = Math.max(0, ...all().map(num));
+            const next = el.nextElementSibling, prev = el.previousElementSibling;
+            if (more && (more.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) el.dataset.barN = String(max + 1);
+            else if (next && has(next)) el.dataset.barN = String(num(next) - 0.001 + (++nSeq) * 1e-7);
+            else if (prev && has(prev)) el.dataset.barN = String(num(prev) + (++nSeq) * 1e-7);
+            else el.dataset.barN = String(max + 1); });
+        // 5. un id stable et un nom lisible pour chaque place
+        const used = new Set(all().map(el => el.dataset.barItem).filter(Boolean));
+        list.forEach(el => { if (isFixed(el) || el.hasAttribute('data-bar-item')) return;
+            if (!el.dataset.barLabel) { const nm = toolName(el); if (nm) el.dataset.barLabel = nm; }
+            const id = toolId(el); let k = id, i = 2; while (used.has(k)) k = `${id}-${i++}`; used.add(k); el.dataset.barItem = k; });
+        prepare(row, el => (el.hasAttribute('data-ph-more') ? 'menu' : 'button'));
+        arrange(row);
+        // (le même ⋯ que celui que posait heritage-cadres-pages.js au bout d'une barre d'outils : son allure, cadres.css ; jamais exporté)
+        if (row.matches('.tool-strip')) row.querySelector(':scope > details.ui-ph-more')?.classList.add('cadres-tb-more', 'no-export');
+    }
+    let scanQ = false;
+    const scan = () => { scanQ = false; const ws = document.getElementById('workspace'); if (!ws) return;
+        const ctl = el => el.matches('button, a.button, label, select, details, .segmented') && !el.hidden;
+        TOOLBARS.forEach(c => ws.querySelectorAll(c.sel).forEach(row => { if (row.closest('dialog, .page-header, .ui-actmenu, .ui-ph-menu, [data-bar-own]')) return;
+            if (c.min && !row.dataset.barKey && [...row.children].filter(ctl).length < c.min) return; // (moins de 3 boutons : pas de ⋯)
+            try { tool(row, row.getAttribute('data-bar-key-fixed') || c.key(row), c); } catch (e) { console.warn(e); } })); };
+    const startScan = () => { const ws = document.getElementById('workspace'); if (!ws) { setTimeout(startScan, 400); return; }
+        new MutationObserver(() => { if (scanQ) return; scanQ = true; requestAnimationFrame(scan); }).observe(ws, {childList: true, subtree: true}); scan(); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startScan); else startScan();
+
+    /* ── un ⋯ qui contient un champ (liste, case, curseur, texte) : il s'ouvre tel quel, sous le ⋯ (pas en menu de l'app) ── */
+    const MENU_OK = 'button, a[href], label.button, label[for], label:has(input[type=file]), [data-bar-cfg]';
+    /** UI.bars.rich(details) : vrai si le menu ⋯ d'une barre a quelque chose que le menu de l'app ne sait pas montrer */
+    const rich = d => { const menu = d?.querySelector(':scope > .ui-ph-menu'); if (!menu || !d.parentElement?.hasAttribute('data-bar-key')) return false;
+        return [...menu.children].some(el => !el.hidden && !el.hasAttribute('data-bar-hidden') && el.style.display !== 'none' && !isBlank(el) && !el.matches(MENU_OK)); };
+    const placeMenu = d => { const menu = d.querySelector(':scope > .ui-ph-menu'), sum = d.querySelector(':scope > summary'); if (!menu || !sum) return;
+        // (fixe : la barre peut couper ce qui dépasse) ; calé à droite du ⋯, jamais hors de l'écran
+        const r = sum.getBoundingClientRect(), w = Math.min(340, innerWidth - 16);
+        menu.classList.add('bar-menu-open');
+        const below = innerHeight - r.bottom - 18, above = r.top - 18, up = below < 280 && above > below; // (peu de place dessous : au-dessus du ⋯)
+        const left = Math.round(Math.max(8, Math.min(r.right - w, innerWidth - w - 8)));
+        menu.style.cssText = `position:fixed;${up ? `bottom:${Math.round(innerHeight - r.top + 6)}px;top:auto` : `top:${Math.round(r.bottom + 6)}px;bottom:auto`};left:${left}px;right:auto;width:${w}px;max-width:${w}px;max-height:${Math.max(160, Math.round(up ? above : below))}px;overflow:auto;z-index:400`; };
+    document.addEventListener('toggle', e => { const d = e.target; if (!(d instanceof Element) || !d.matches('[data-bar-key] > details.ui-ph-more')) return;
+        const menu = d.querySelector(':scope > .ui-ph-menu'); if (!menu) return;
+        d.parentElement.classList.toggle('bar-menu-up', d.open); // (la barre passe devant le reste de la page tant que son ⋯ est ouvert)
+        if (d.open) placeMenu(d); else { menu.classList.remove('bar-menu-open'); menu.style.cssText = ''; } }, true);
+    window.addEventListener('scroll', e => document.querySelectorAll('[data-bar-key] > details.ui-ph-more[open]').forEach(d => { if (!(e.target instanceof Node && d.contains(e.target))) placeMenu(d); }), true); // (pas quand on fait défiler le menu lui-même)
+
+    UI.bars = {KEY, STATES, prefsOf, savePrefs, prepare, plan, arrange, fit, open, autoKey, readOnly, schedule, nameOf, tool, rich};
 })();

@@ -96,6 +96,9 @@
         const sum = e.target.closest?.('details.ui-ph-more > summary, details.ui-more > summary');
         if (sum) { const m = sum.parentElement.querySelector('.ui-ph-menu'); if (m) fillMenu(m); }
         const inMenu = e.target.closest?.('.ui-ph-menu');
+        // un champ dans le ⋯ (une barre à la carte : liste, curseur, année…) : le menu reste ouvert pendant qu'on s'en sert
+        const unit = inMenu && e.target.closest('.ui-ph-menu > *');
+        if (unit && (unit.matches('select, input, textarea') || unit.querySelector('select, textarea, input:not([type=checkbox]):not([type=radio]):not([type=file])'))) return;
         document.querySelectorAll(MORE_SEL).forEach(d => { if (!d.open) return; if (inMenu ? d.contains(inMenu) : !d.contains(e.target)) setTimeout(() => d.removeAttribute('open')); });
     });
     document.addEventListener('click', e => { const p = e.target.closest?.('.ui-ph-text > p.is-clamped'); if (p && !e.target.closest('a, button')) p.classList.toggle('is-open'); });

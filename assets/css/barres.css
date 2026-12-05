@@ -25,3 +25,27 @@
 dialog.bar-cfg-dlg .lc-hh-order .ord-row .ord-arrow { display: inline-flex !important; }
 /* un ⋯ fermé ne prend aucune place (Chrome garde une boîte au contenu d'un <details> fermé : elle « dépasserait » de l'écran) */
 [data-bar-key] > details.ui-ph-more:not([open]) > .ui-ph-menu { display: none; }
+/* les barres d'outils des pages sans en-tête (Graphiques, Statistiques, Monographie, Carte, liste des Diagrammes ; app-barres.js TOOLBARS) :
+   elles gardent leur mise en page (Graphiques : à la ligne ; Carte : défile de côté dans la barre), ⋯ tout au bout ; au téléphone, ⋯ reste collé à droite */
+[data-bar-tool][data-bar-key] > [data-bar-gap]:not(.spacer):not(.dgo-sp) { display: none; } /* (un groupe défait : vide) */
+[data-bar-tool][data-bar-key] > details.ui-ph-more { flex: 0 0 auto; margin-left: auto; position: relative; }
+[data-bar-tool][data-bar-key] > details.ui-ph-more > summary.ui-ph-more-btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 32px; min-width: 36px; padding: 4px 10px; font-size: 18px; line-height: 1; white-space: nowrap; cursor: pointer; }
+@media (max-width: 700px) {
+    .tool-strip[data-bar-key] > details.ui-ph-more { position: sticky; right: 0; z-index: 1; padding-left: 6px; background: inherit; box-shadow: 24px 0 0 var(--white, #fff); }
+    :root[data-theme="dark"] .tool-strip[data-bar-key] > details.ui-ph-more { box-shadow: 24px 0 0 #1e1e1e; }
+}
+.bar-unit { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; white-space: nowrap; }
+.tool-strip .bar-unit input[type="number"] { width: 5.5em; }
+/* un ⋯ qui s'ouvre tel quel (un champ dedans) : placé par app-barres.js (fixe, sous le ⋯), les champs gardent leur allure */
+.ui-ph-menu.bar-menu-open { display: grid; }
+.ui-ph-menu > :is(label, .bar-unit, div, span):not(button) { cursor: default; flex-wrap: wrap; }
+.ui-ph-menu > :is(label, .bar-unit, div, span) :is(select, input[type="number"], input[type="text"]) { border: 2px solid var(--ink) !important; background: var(--white, #fff) !important; color: var(--ink) !important; min-height: 32px; }
+.ui-ph-menu > :is(.graph-zoom-buttons, .bar-unit) .icon-button { border: 2px solid var(--ink) !important; background: var(--white, #fff) !important; }
+:root[data-theme="dark"] .ui-ph-menu > :is(label, .bar-unit, div, span) :is(select, input[type="number"], input[type="text"]) { background: #2a2a2a !important; color: #e8e8e8 !important; border-color: #4a4a4a !important; }
+.ui-ph-menu.bar-menu-open > *, .ui-ph-menu.bar-menu-open > * :is(label, .button, button:not(.icon-button), span) { font-size: 13.5px; }
+.ui-ph-menu.bar-menu-open > .icon-button { width: 100% !important; height: auto !important; min-width: 0 !important; }
+.ui-ph-menu.bar-menu-open > :is(div, span) > .button:only-child { border: 0 !important; box-shadow: none !important; background: transparent !important; padding: 0 !important; min-height: 0; color: inherit !important; }
+[data-bar-key].bar-menu-up { position: relative; z-index: 450; }
+.tool-strip[data-bar-key].bar-menu-up { position: sticky; }
+/* la barre d'une partie de page (3 boutons ou plus) : son ⋯ à la taille de ses petits boutons */
+[data-bar-nofit][data-bar-key] > details.ui-ph-more > summary.ui-ph-more-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; min-width: 36px; padding: 4px 10px; font-size: 16px; line-height: 1; }

@@ -92,7 +92,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/bunker.css?v=19">
     <link rel="stylesheet" href="assets/css/graphs.css?v=1">
     <link rel="stylesheet" href="assets/css/apparence.css?v=11">
-    <link rel="stylesheet" href="assets/css/barres.css?v=3"><!-- ⚙ barres d’actions à la carte -->
+    <link rel="stylesheet" href="assets/css/barres.css?v=4"><!-- ⚙ barres d’actions à la carte -->
     <link rel="stylesheet" href="assets/css/aide-haut.css?v=4">
     <link rel="stylesheet" href="assets/css/sections.css?v=7">
     <link rel="stylesheet" href="assets/css/transcribe.css?v=31">
@@ -100,7 +100,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/atelier-plus2.css?v=3">
     <link rel="stylesheet" href="assets/css/atelier-plus3.css?v=2">
     <link rel="stylesheet" href="assets/css/atelier-pages-noms.css?v=2">
-    <link rel="stylesheet" href="assets/css/enquete-photo.css?v=10">
+    <link rel="stylesheet" href="assets/css/enquete-photo.css?v=11">
     <link rel="stylesheet" href="assets/css/enquete-photo-galeries.css?v=12">
     <link rel="stylesheet" href="assets/css/enquete-photo-voir.css?v=5">
     <link rel="stylesheet" href="assets/css/enquete-photo-plaques.css?v=1">
@@ -1337,7 +1337,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-ui.js?v=59" defer></script>
 <script src="assets/js/heritage-cadres.js?v=13" defer></script><!-- 🖌 cadres : trait, couleur, coins des blocs, widgets et sections -->
 <script src="assets/js/heritage-cadres-traits.js?v=3" defer></script><!-- ✏️ Mes traits : dessiner un trait de cadre à soi -->
-<script src="assets/js/heritage-cadres-pages.js?v=17" defer></script><!-- 🖼 Cadres… de chaque page, onglet et carte -->
+<script src="assets/js/heritage-cadres-pages.js?v=18" defer></script><!-- 🖼 Cadres… de chaque page, onglet et carte -->
 <script src="assets/js/app-tableur-engine.js?v=11" defer></script>
 <script src="assets/js/app-aide-lecture.js?v=5" defer></script>
 <!-- aide-langues : une langue = un fichier (assets/js/aide-langues/README-format.md) -->
@@ -1388,12 +1388,12 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-portraits.js?v=4" defer></script>
 <script src="assets/js/app-colonne.js?v=11" defer></script>
 <script src="assets/js/app-tips.js?v=3" defer></script>
-<script src="assets/js/app-actions.js?v=13" defer></script>
+<script src="assets/js/app-actions.js?v=14" defer></script>
 <script src="assets/js/app-editeurs.js?v=5" defer></script>
 <script src="assets/js/app-versions.js?v=5" defer></script>
 <script src="assets/js/app-formats.js?v=1" defer></script>
-<script src="assets/js/app-pages.js?v=22" defer></script>
-<script src="assets/js/app-barres.js?v=1" defer></script><!-- ⚙ barres d’actions à la carte : « ⚙ Réorganiser cette barre… », une ligne, le reste dans ⋯ -->
+<script src="assets/js/app-pages.js?v=23" defer></script>
+<script src="assets/js/app-barres.js?v=2" defer></script><!-- ⚙ barres d’actions à la carte : « ⚙ Réorganiser cette barre… », une ligne, le reste dans ⋯ -->
 <script src="assets/js/app-access.js?v=22" defer></script>
 <script src="assets/js/app-mode-simple.js?v=17" defer></script>
 <script src="assets/js/app-sidegroups.js?v=17" defer></script>
@@ -1933,7 +1933,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-enquete-photo-maisons.js?v=1" defer></script><!-- 🏡 maisons traditionnelles : « 📍 Où on la trouve » (fonds de carte livrés), près de chez mes ancêtres, maisons typiques d’un lieu -->
 <script src="assets/js/heritage-enquete-photo-plaques-data.js?v=1" defer></script><!-- 🚘 plaques d’immatriculation du monde, coques et avions : les faits (formats, couleurs, années), chacun avec sa source ↗ -->
 <script src="assets/js/heritage-enquete-photo-plaques.js?v=1" defer></script><!-- 🚘 Lire une plaque, ⚓ une coque, ✈ un avion : tout se calcule ici, jamais de recherche du propriétaire -->
-<script src="assets/js/heritage-enquete-photo.js?v=9" defer></script>
+<script src="assets/js/heritage-enquete-photo.js?v=10" defer></script>
 <script src="assets/js/heritage-enquete-photo-aides.js?v=7" defer></script>
 <script src="assets/js/heritage-enquete-photo-plus.js?v=1" defer></script>
 <script src="assets/js/heritage-enquete-photo-suite.js?v=2" defer></script>
