@@ -14,6 +14,7 @@ declare(strict_types=1);
  *                     vignette data: fabriquée ici (rien ne sort de l'ordinateur ; aucun visage n'est cherché ailleurs) ;
  *  - heights        : 📏 tailles des conscrits — « taille 1,65 m », « 1 m 65 », « 165 cm » lus dans les événements (titre, description) ;
  *  - heritages      : 💰 Lorenz — la valeur des biens de chaque dossier de succession (la monnaie la plus fréquente).
+ *  - dates, households, deeds, dowries, careers, blended, weather : 📊 lot 17 ter (lib/diagram_lot17ter.php).
  * Confidentialité : une fiche confidentielle n'est jamais prise ; en mode consultation 🔒 ou avec share=1, un vivant devient
  * « Personne vivante » (et son portrait n'est jamais donné, ni dans un cas ni dans l'autre).
  */
@@ -229,6 +230,12 @@ function diagram_lot17_data(PDO $pdo, array $q): array
 {
     $q = array_map(static fn($v) => is_scalar($v) ? (string) $v : '', $q);
     $what = (string) ($q['what'] ?? '');
+    if (in_array($what, ['dates', 'households', 'deeds', 'dowries', 'careers', 'blended', 'weather'], true)) { // 📊 lot 17 ter (lib/diagram_lot17ter.php)
+        foreach (['root', 'gens'] as $k) { if (($q[$k] ?? '') !== '' && !preg_match('/^\d{1,9}$/', $q[$k])) { throw new LcndaBadInput('Valeur incorrecte : ' . $k . '.'); } }
+        if (($q['which'] ?? '') !== '' && !in_array($q['which'], ['marr', 'bapt', 'birt'], true)) { throw new LcndaBadInput('Valeur incorrecte : which.'); }
+        require_once __DIR__ . '/diagram_lot17ter.php';
+        return diagram_lot17ter_data($pdo, $what, $q, ($q['share'] ?? '') === '1' || dl17_kiosk());
+    }
     if (!in_array($what, DL17_WHAT, true)) { throw new LcndaBadInput('Donnée inconnue.'); }
     foreach (['root', 'gens'] as $k) { if (($q[$k] ?? '') !== '' && !preg_match('/^\d{1,9}$/', $q[$k])) { throw new LcndaBadInput('Valeur incorrecte : ' . $k . '.'); } }
     $mask = ($q['share'] ?? '') === '1' || dl17_kiosk();
