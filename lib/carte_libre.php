@@ -19,6 +19,7 @@ declare(strict_types=1);
  *     sans décès connu), une fiche ou un événement confidentiel ; RIEN en mode consultation ni pour un invité du wifi
  *     (kiosk_state()['on'], qui couvre les deux).
  *  - GET cl_streets&bbox=O,S,E,N[&insee=75056][&fresh=1]   → {ok, type: 'FeatureCollection', features, counts, cached, source}
+ *        [&extra=rail|building|poi] : une requête à part (voies ferrées et gares, bâtiments, culte / cimetières / écoles) — toujours le cadre seul
  *  - GET cl_places[&bbox=O,S,E,N][&geocode=1][&online=1]   → {ok, items:[…], sent, kiosk}
  *  - GET cl_hidden&ids=1,2,3                              → {ok, hidden:[ids]} : parmi ces personnes, les vivantes, peut-être vivantes ou confidentielles
  *                                                            (« Masquer les personnes vivantes » des exports publics : heritage-carte-libre-export.js) ; rien ne sort
@@ -116,10 +117,17 @@ function cl_bbox_text(array $b): string { return sprintf(CL_F . ',' . CL_F . ','
 /* ═════════════════════ 1. rues, eau, parcs (Overpass) ═════════════════════ */
 
 /** la requête Overpass : le cadre (et le code INSEE pour la limite), rien d'autre */
-function cl_overpass_ql(array $b, string $insee): string
+/** 🏙 les « en plus » (une requête à part, gardée à part) : voies ferrées et gares, bâtiments, lieux de culte / cimetières / écoles */
+const CL_EXTRA = [
+    'rail' => 'way["railway"~"^(rail|light_rail|tram|subway|narrow_gauge)$"];node["railway"~"^(station|halt)$"];',
+    'building' => 'way["building"];',
+    'poi' => 'nwr["amenity"~"^(place_of_worship|grave_yard|school)$"];way["landuse"="cemetery"];rel["landuse"="cemetery"];',
+];
+function cl_overpass_ql(array $b, string $insee, string $extra = ''): string
 {
     [$w, $s, $e, $n] = $b;
     $box = sprintf(CL_F . ',' . CL_F . ',' . CL_F . ',' . CL_F, $s, $w, $n, $e);
+    if (isset(CL_EXTRA[$extra])) { return "[out:json][timeout:90][maxsize:268435456][bbox:{$box}];(" . CL_EXTRA[$extra] . ');out geom qt;'; }
     $hw = 'motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|pedestrian|road|service|track|path|footway|cycleway|steps|bridleway';
     $ql = "[out:json][timeout:90][maxsize:268435456][bbox:{$box}];("
         . "way[\"highway\"~\"^({$hw})$\"];"
@@ -190,15 +198,24 @@ function cl_road_kind(string $hw, string $name): ?string
     return null;
 }
 /** une réponse Overpass → des objets GeoJSON simplifiés, rangés par calque (street, water, park, boundary) */
-function cl_osm_features(array $j): array
+function cl_osm_features(array $j, string $extra = ''): array
 {
-    $out = []; $counts = ['street' => 0, 'water' => 0, 'park' => 0, 'boundary' => 0]; $truncated = false;
+    $out = []; $counts = ['street' => 0, 'water' => 0, 'park' => 0, 'boundary' => 0, 'rail' => 0, 'building' => 0, 'poi' => 0]; $truncated = false;
     foreach ($j['elements'] ?? [] as $el) {
         if (count($out) >= CL_MAX_FEATURES) { $truncated = true; break; }
         $t = is_array($el['tags'] ?? null) ? $el['tags'] : [];
         $name = trim((string) ($t['name'] ?? ''));
         $layer = ''; $kind = '';
-        if (isset($t['highway'])) { $kind = cl_road_kind((string) $t['highway'], $name); if ($kind === null) { continue; } $layer = 'street'; }
+        if ($extra === 'rail' && isset($t['railway'])) { $layer = 'rail'; $kind = in_array($t['railway'], ['station', 'halt'], true) ? 'station' : (string) $t['railway']; }
+        elseif ($extra === 'building' && isset($t['building'])) { $layer = 'building'; $kind = 'building'; }
+        elseif ($extra === 'poi' && (($t['amenity'] ?? '') !== '' || ($t['landuse'] ?? '') === 'cemetery')) {
+            $a = (string) ($t['amenity'] ?? '');
+            $kind = $a === 'place_of_worship' ? 'culte' : ($a === 'school' ? 'ecole' : ($a === 'grave_yard' || ($t['landuse'] ?? '') === 'cemetery' ? 'cimetiere' : ''));
+            if ($kind === '') { continue; }
+            $layer = 'poi';
+        }
+        elseif ($extra !== '') { continue; }
+        elseif (isset($t['highway'])) { $kind = cl_road_kind((string) $t['highway'], $name); if ($kind === null) { continue; } $layer = 'street'; }
         elseif (($t['boundary'] ?? '') === 'administrative') { $layer = 'boundary'; $kind = 'commune'; }
         elseif (isset($t['waterway'])) { $layer = 'water'; $kind = in_array($t['waterway'], ['riverbank', 'dock'], true) ? 'water' : (string) $t['waterway']; }
         elseif (($t['natural'] ?? '') === 'water') { $layer = 'water'; $kind = 'water'; }
@@ -208,11 +225,14 @@ function cl_osm_features(array $j): array
         $props = ['layer' => $layer, 'k' => $kind, 'osm' => ($el['type'] ?? 'way') . '/' . (int) ($el['id'] ?? 0)] + ($name !== '' ? ['name' => mb_substr($name, 0, 120)] : []);
         if ($layer === 'boundary' && isset($t['ref:INSEE'])) { $props['insee'] = (string) $t['ref:INSEE']; }
         $geom = null;
-        if (($el['type'] ?? '') === 'way') {
+        if (($el['type'] ?? '') === 'node') {
+            if (!isset($el['lat'], $el['lon'])) { continue; }
+            $geom = ['type' => 'Point', 'coordinates' => [round((float) $el['lon'], 5), round((float) $el['lat'], 5)]];
+        } elseif (($el['type'] ?? '') === 'way') {
             $pts = cl_line($el['geometry'] ?? []);
             if (count($pts) < 2) { continue; }
             $closed = $pts[0] === end($pts) && count($pts) > 3;
-            $area = $closed && ($layer === 'park' || ($layer === 'water' && $kind === 'water'));
+            $area = $closed && ($layer === 'park' || $layer === 'building' || $layer === 'poi' || ($layer === 'water' && $kind === 'water'));
             $pts = cl_simplify($pts);
             if ($area) { if (count($pts) < 4) { continue; } $geom = ['type' => 'Polygon', 'coordinates' => [$pts]]; }
             else { $geom = ['type' => 'LineString', 'coordinates' => $pts]; }
@@ -258,10 +278,12 @@ function cl_streets(array $q): array
         return ['ok' => false, 'too_big' => true, 'message' => i18n_t('Cadre trop grand pour les rues : rapproche-toi (une ville, un quartier).')];
     }
     $insee = preg_match('/^(\d[\dAB]\d{3})$/', (string) ($q['insee'] ?? ''), $m) ? $m[1] : '';
-    $key = 'streets:' . cl_bbox_text($b) . ':' . $insee;
+    $extra = isset(CL_EXTRA[(string) ($q['extra'] ?? '')]) ? (string) $q['extra'] : '';
+    if ($extra !== '') { $insee = ''; }
+    $key = 'streets:' . cl_bbox_text($b) . ':' . $insee . ($extra !== '' ? ':' . $extra : '');
     $c = cl_cache_get($key);
     $fresh = !empty($q['fresh']);
-    $meta = ['source' => CL_OSM, 'bbox' => $b, 'insee' => $insee];
+    $meta = ['source' => CL_OSM, 'bbox' => $b, 'insee' => $insee] + ($extra !== '' ? ['extra' => $extra] : []);
     if ($c && (!$fresh || cl_kiosk()) && ((int) $c['at'] > time() - CL_TTL['streets'] || cl_kiosk())) {
         return $c['data'] + $meta + ['cached' => true, 'fetched_at' => (int) $c['at']];
     }
@@ -270,11 +292,11 @@ function cl_streets(array $q): array
         return ['ok' => false, 'kiosk' => true, 'message' => i18n_t('Mode consultation : les rues ne sont pas téléchargées (rien n’est envoyé à un site extérieur).')] + $meta;
     }
     try {
-        $raw = cl_http('overpass.json', CL_OVERPASS, ['data' => cl_overpass_ql($b, $insee)]);
+        $raw = cl_http($extra !== '' ? "overpass-{$extra}.json" : 'overpass.json', CL_OVERPASS, ['data' => cl_overpass_ql($b, $insee, $extra)]);
         $j = json_decode($raw, true);
         if (!is_array($j)) { throw new RuntimeException(i18n_t('Réponse illisible du site.')); }
         if (!empty($j['remark']) && empty($j['elements'])) { throw new RuntimeException(i18n_t('Le site est très demandé en ce moment : réessaie dans une minute.')); }
-        [$features, $counts, $truncated] = cl_osm_features($j);
+        [$features, $counts, $truncated] = cl_osm_features($j, $extra);
         $data = ['ok' => true, 'type' => 'FeatureCollection', 'features' => $features, 'counts' => $counts, 'truncated' => $truncated];
     } catch (Throwable $e) {
         if ($c) { return $c['data'] + $meta + ['cached' => true, 'stale' => true, 'fetched_at' => (int) $c['at']]; }

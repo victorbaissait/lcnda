@@ -8,6 +8,7 @@
  *        IGN ADMIN EXPRESS COG CARTO, Licence Ouverte 2.0 (https://www.data.gouv.fr/fr/datasets/admin-express/). Sans réseau.
  *        ctx.events (ou ctx.rows) : chaque zone reçoit properties.count (un événement « Paris 12e », le code 75112 ou 75012,
  *        ou un point dans l'arrondissement compte dans 75112 — voir arrOf).
+ *  - osm_rail, osm_buildings, osm_poi (🏙) : voies ferrées et gares, bâtiments, culte / cimetières / écoles — même chemin, &extra=… ;
  *  - osm_streets, osm_water, osm_parks, osm_boundary : rues (k = avenue | rue | chemin), eau, parcs et bois, limite de la commune —
  *        OpenStreetMap par Overpass (serveur, gardé sur l'ordinateur). On n'envoie QUE ctx.bbox (et ctx.insee pour la limite).
  *        © contributeurs OpenStreetMap, ODbL 1.0. options.oldNames (oui par défaut) : « rue X (anc. rue Y) » à Paris
@@ -249,13 +250,13 @@
 
         // ── rues : une requête au serveur par cadre, gardée en mémoire, partagée par les quatre calques ──
         const streetsMem = new Map();
-        async function streets(ctx) {
+        async function streets(ctx, extra = '') {
             const b = bboxOf(ctx); if (!b) return {ok: false, notice: notice('nobbox', T('Choisis d’abord la ville ou le cadre de la carte.'))};
-            const insee = /^\d[\dAB]\d{3}$/.test(String(ctx?.insee || '')) ? String(ctx.insee) : '';
-            const k = b.map(v => v.toFixed(4)).join(',') + '|' + insee + (optsOf(ctx).fresh ? '|f' : '');
+            const insee = !extra && /^\d[\dAB]\d{3}$/.test(String(ctx?.insee || '')) ? String(ctx.insee) : '';
+            const k = b.map(v => v.toFixed(4)).join(',') + '|' + insee + (optsOf(ctx).fresh ? '|f' : '') + (extra ? '|' + extra : '');
             let p = streetsMem.get(k);
             if (!p) {
-                p = Promise.resolve(deps.api('cl_streets', {bbox: b.map(v => v.toFixed(4)).join(','), ...(insee ? {insee} : {}), ...(optsOf(ctx).fresh ? {fresh: 1} : {})})).then(r => {
+                p = Promise.resolve(deps.api('cl_streets', {bbox: b.map(v => v.toFixed(4)).join(','), ...(insee ? {insee} : {}), ...(extra ? {extra} : {}), ...(optsOf(ctx).fresh ? {fresh: 1} : {})})).then(r => {
                     if (!r || r.ok === false) { streetsMem.delete(k); return {ok: false, features: [], notice: notice(r?.kiosk ? 'kiosk' : r?.too_big ? 'too_big' : 'offline', r?.message || r?.error || T('Pas de connexion à Internet : réessaie quand tu seras connecté.'))}; }
                     return {ok: true, features: r.features || [], cached: !!r.cached, stale: !!r.stale, fetchedAt: r.fetched_at || 0, truncated: !!r.truncated};
                 }, e => { streetsMem.delete(k); return {ok: false, features: [], notice: notice('offline', e?.message || T('Pas de connexion à Internet : réessaie quand tu seras connecté.'))}; });
@@ -263,10 +264,11 @@
             }
             return p;
         }
+        const EXTRA = {rail: 'rail', building: 'building', poi: 'poi'}; // 🏙 une requête à part (lib/carte_libre.php CL_EXTRA)
         const osmLayer = (layer, label) => ({
-            label, group: T('Rues et paysage (OpenStreetMap)'), needsNet: true, bbox: true, kind: layer === 'street' || layer === 'boundary' ? 'lines' : 'polygons', ...OSM,
+            label, group: T('Rues et paysage (OpenStreetMap)'), needsNet: true, bbox: true, kind: layer === 'street' || layer === 'boundary' || layer === 'rail' ? 'lines' : 'polygons', ...OSM,
             async load(ctx = {}) {
-                const r = await streets(ctx);
+                const r = await streets(ctx, EXTRA[layer] || '');
                 const features = (r.features || []).filter(f => f.properties?.layer === layer).map(f => ({...f, properties: {...f.properties}}));
                 const fc = fcOf(features, OSM, {cached: !!r.cached, stale: !!r.stale, fetchedAt: r.fetchedAt || 0, truncated: !!r.truncated});
                 if (r.notice) fc.notice = r.notice;
@@ -344,6 +346,7 @@
         return {
             arr_plm: arrSource('arr_plm', ''), arr_paris: arrSource('arr_paris', 'Paris'), arr_lyon: arrSource('arr_lyon', 'Lyon'), arr_marseille: arrSource('arr_marseille', 'Marseille'),
             osm_streets: osmLayer('street', T('Rues (avenues, rues, chemins)')), osm_water: osmLayer('water', T('Eau (rivières, canaux, étangs)')), osm_parks: osmLayer('park', T('Parcs et bois')), osm_boundary: osmLayer('boundary', T('Limite de la commune')),
+            osm_rail: osmLayer('rail', T('Voies ferrées et gares')), osm_buildings: osmLayer('building', T('Bâtiments')), osm_poi: osmLayer('poi', T('Lieux de culte, cimetières, écoles')),
             famille_adresses: family, rues_ancetres: ancestorsStreets, vieux_plan: oldMap,
         };
     }

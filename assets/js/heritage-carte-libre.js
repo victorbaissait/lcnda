@@ -106,10 +106,11 @@
      *  command [clé, fn(poignée, bouton, {sel})] : un data-cl-cmd en plus ; layerAction {key, icon, label} : un bouton sous la liste des calques ;
      *  draw fn(poignée) : après chaque dessin de la carte dans l'outil ;
      *  hide fn(L, spec, proj) → true : ne pas dessiner ce calque maintenant (visibilité selon le zoom, heritage-carte-libre-sig.js). */
-    const hooks = {filter: [], styler: [], overlay: [], prepare: [], panel: [], command: {}, layerAction: [], draw: [], hide: []};
+    const hooks = {filter: [], styler: [], overlay: [], prepare: [], panel: [], command: {}, layerAction: [], draw: [], hide: [], addItem: []};
     function addHook(kind, x) {
         if (kind === 'command') { if (Array.isArray(x) && x[0] && typeof x[1] === 'function') hooks.command[x[0]] = x[1]; return; }
         if (kind === 'layerAction') { if (x?.key && !hooks.layerAction.some(a => a.key === x.key)) hooks.layerAction.push(x); return; }
+        if (kind === 'addItem') { if (x?.key && typeof x.run === 'function' && !hooks.addItem.some(a => a.key === x.key)) hooks.addItem.push(x); return; } // en tête du menu « ＋ Calque ▾ » : {key, icon, label, help, run(poignée, ancre)}
         if (hooks[kind] && typeof x === 'function' && !hooks[kind].includes(x)) hooks[kind].push(x);
     }
     const runFilters = (fc, L, ctx) => { let out = fc; for (const fn of hooks.filter) { try { const r = fn(out, L, ctx); if (r && Array.isArray(r.features)) out = r; } catch (e) { console.error(e); } } return out; };
@@ -340,6 +341,7 @@
 
     /* ── les fonds livrés avec l'app (communes et départements de France, IGN / INSEE, Licence Ouverte) ── */
     const IGN = {attribution: 'IGN ADMIN EXPRESS / INSEE', licence: 'Licence Ouverte Etalab 2.0', url: 'https://geoservices.ign.fr/adminexpress'};
+    const NE = {attribution: 'Natural Earth', licence: 'Domaine public', url: 'https://www.naturalearthdata.com/'};
     const zonesToFC = (base, bbox) => {
         const bb = bbox || [-180, -90, 180, 90], out = [];
         (base?.zones || []).forEach(z => { if (!boxHit(z.bbox, bb)) return;
@@ -347,7 +349,7 @@
             if (polys.length) out.push(feat({type: 'MultiPolygon', coordinates: polys}, {kind: 'commune', name: z.name, code: z.id})); });
         return FC(out);
     };
-    [['communes-fr', 'fr-communes', 'Communes de France'], ['departements-fr', 'fr-departements', 'Départements de France']].forEach(([key, file, label]) => registerSource(key, {label, group: 'Fonds de l’app', ...IGN, bbox: true,
+    [['communes-fr', 'fr-communes', 'Communes de France', IGN], ['departements-fr', 'fr-departements', 'Départements de France', IGN], ['pays-monde', 'monde-50m', 'Pays du monde', NE]].forEach(([key, file, label, SRC]) => registerSource(key, {label, group: 'Fonds de l’app', ...SRC, bbox: true,
         load: async ctx => { const G = ext.diagramCartes; if (!G?.load) throw new Error(T('Les fonds de carte ne sont pas chargés.')); const b = ctx.bbox; const big = b ? [b[0] - (b[2] - b[0]) * .5, b[1] - (b[3] - b[1]) * .5, b[2] + (b[2] - b[0]) * .5, b[3] + (b[3] - b[1]) * .5] : null; return zonesToFC(await G.load(file), big); }}));
 
     /* ═════════ La Spec ═════════ */
@@ -800,10 +802,36 @@
                 const ext2 = unionBox(rs.map((r, i) => (r.status === 'fulfilled' ? layerExtent(layerOf(ids[i]), r.value, JSON.parse(bb0)) : null)).filter(Boolean)); if (!ext2) return;
                 const v = spec.view.bbox, vw = v[2] - v[0], vh = v[3] - v[1], ew = ext2[2] - ext2[0], eh = ext2[3] - ext2[1];
                 const outside = !boxHit(ext2, v), small = ew < vw * .25 && eh < vh * .25;
-                if (hadExtent && !outside && !small) return;
+                const based = autoBase(ids, ext2); // des points seuls sur le papier : un fond géographique dessous (même étape ↶)
+                if (hadExtent && !outside && !small && !based) return;
                 spec.view.bbox = fitBox(ext2); dirty = true; touch(); drawMap(); drawLayers(); // sans nouvelle étape : ↶ remet le cadre d'avant avec le calque
                 if (panel0()) drawPanel();
             });
+        }
+        /** 🗺 des points (points, chaleur, hexagones) posés sur une carte sans fond géographique : un fond de contexte dessous,
+         *  choisi par l'étendue des points (quelques km en France → communes ; la France → départements ; ailleurs, le monde → pays) ;
+         *  posé sans nouvelle étape : ↶ enlève les points et ce fond ensemble */
+        const isPtLayer = L => ['points', 'heat', 'hex'].includes(L?.type) || (L?.type === 'source' && isPointSource(sources[srcOf(L)]));
+        const isBase = L => L && L.visible !== false && !isPtLayer(L) && (L.type === 'image' || (L.type === 'source' && (srcOf(L) ? !!sources[srcOf(L)] : (L.data?.features || []).some(f => !/Point$/.test(f.geometry?.type || '')))));
+        function baseFor(ext) {
+            const FR = [-5.6, 41.2, 9.9, 51.3], inFr = ext[0] >= FR[0] && ext[1] >= FR[1] && ext[2] <= FR[2] && ext[3] <= FR[3], span = Math.max(ext[2] - ext[0], ext[3] - ext[1]);
+            if (inFr && span < .8 && sources['communes-fr']) return ['communes-fr', T('Fond : communes')];
+            if (inFr && sources['departements-fr']) return ['departements-fr', T('Fond : départements')];
+            return sources['pays-monde'] ? ['pays-monde', T('Fond : pays')] : sources['departements-fr'] ? ['departements-fr', T('Fond : départements')] : null;
+        }
+        function autoBase(ids, ext) {
+            if (ro || !ids.some(lid => isPtLayer(layerOf(lid))) || ids.some(lid => !isPtLayer(layerOf(lid))) || spec.layers.some(L => !ids.includes(L.id) && isBase(L))) return false;
+            const b = baseFor(ext); if (!b) return false;
+            spec.layers.unshift(newLayer('source', {name: b[1], source: b[0], params: {}, locked: true, opacity: .9, meta: {autoBase: true}, style: {role: 'land', strokeWidth: .6, labels: false, legend: false}}));
+            return true;
+        }
+        function addBase(key, label) { const L = newLayer('source', {name: label, source: key, params: {}, locked: true, meta: {autoBase: true}, style: {role: 'land', strokeWidth: .6, labels: false, legend: false}}); mutate(s => { s.layers.unshift(L); }, '', {panel: false}); drawAll(); }
+        function baseMenu(anchor) {
+            const items = [['departements-fr', '🗺', T('Départements de France')], ['communes-fr', '🏘', T('Communes de France')], ['pays-monde', '🌍', T('Pays du monde')], ['arr_plm', '🏙', T('Arrondissements de Paris, Lyon et Marseille')]]
+                .filter(([k]) => sources[k]).map(([k, i, l]) => ({icon: i, label: l, help: T(sources[k].attribution || ''), run: () => addBase(k, l)}));
+            if (sources.vieux_plan) items.push({icon: '🖼', label: T('Vieille carte en fond'), run: () => oldMapMenu(anchor)});
+            items.push('-', {icon: '＋', label: T('Tous les calques…'), run: () => addMenu(anchor)});
+            if (UI().menuAt) UI().menuAt(anchor, items); else items[0]?.run();
         }
         const panel0 = () => sel === '_fond' || sel === '_deco';
         const travel = d => { const from = d < 0 ? hist : fut, to = d < 0 ? fut : hist; if (!from.length) { A().toast?.(d < 0 ? T('Rien à annuler.') : T('Rien à rétablir.')); return; } to.push(snap()); spec = normalize(JSON.parse(from.pop())); lastKey = ''; if (!layerOf(sel) && !sel.startsWith('_')) sel = '_fond'; dirty = true; touch(); drawAll(); };
@@ -825,7 +853,7 @@
             mapBox.querySelectorAll('[data-cl-layer]').forEach(g => g.classList.toggle('is-sel', g.dataset.clLayer === sel));
             lockUi();
             if (!spec.layers.length && !ro) { const d = document.createElement('div'); d.className = 'cl-empty'; d.setAttribute('data-cl-empty', '');
-                d.innerHTML = `<p><b>${esc(T('Une carte vierge'))}</b><br>${esc(T('Commence par ce que tu veux montrer :'))}</p><p class="cl-empty-acts">${hooks.command['clo-add'] ? `<button type="button" class="cl-tb cl-pri" data-cl-cmd="clo-add">＋ ${esc(T('Ajouter des données'))}</button>` : ''}<button type="button" class="cl-tb" data-cl-cmd="addlayer">＋ ${esc(T('Un fond de carte'))}</button><button type="button" class="cl-tb" data-cl-cmd="tovector">✏ ${esc(T('Dessiner à la main (Dessin vectoriel)'))}</button><button type="button" class="cl-tb" data-cl-cmd="example">🏘 ${esc(T('Partir de l’exemple (ville inventée)'))}</button></p>`;
+                d.innerHTML = `<p><b>${esc(T('Une carte vierge'))}</b><br>${esc(T('Commence par ce que tu veux montrer :'))}</p><p class="cl-empty-acts">${hooks.command['clo-add'] ? `<button type="button" class="cl-tb cl-pri" data-cl-cmd="clo-add">＋ ${esc(T('Ajouter des données'))}</button>` : ''}<button type="button" class="cl-tb" data-cl-cmd="addlayer" data-cl-base="1" aria-haspopup="menu">＋ ${esc(T('Un fond de carte'))} ▾</button><button type="button" class="cl-tb" data-cl-cmd="tovector">✏ ${esc(T('Dessiner à la main (Dessin vectoriel)'))}</button><button type="button" class="cl-tb" data-cl-cmd="example">🏘 ${esc(T('Partir de l’exemple (ville inventée)'))}</button></p>`;
                 d.addEventListener('pointerdown', e => e.stopPropagation()); d.addEventListener('wheel', e => e.stopPropagation()); mapBox.appendChild(d); }
             hooks.draw.forEach(fn => { try { fn(api); } catch (e) { console.error(e); } });
         }
@@ -918,6 +946,7 @@
             h += sec('texte', 'Texte', tb);
             // fond
             if (sel === '_fond' || !L || ['source', 'image'].includes(L?.type)) h += sec('fond', 'Fond de la carte', `<div class="cl-row">${seg('theme.fond', [['uni', 'Uni'], ['papier', 'Papier'], ['quadrille', 'Quadrillé'], ['image', 'Image…']], th.fond)}</div>${colorIn('theme.bg', th.bg, 'Couleur')}
+                ${sel === '_fond' ? `<p class="cl-mini" data-cl-fondnote>${esc(T('Le « Fond », c’est seulement le papier (couleur, texture) : les contours des pays, départements ou communes sont des calques à part.'))}</p>${ro ? '' : `<div class="cl-row"><button type="button" class="cl-tb" data-cl-cmd="addbase" aria-haspopup="menu">＋ ${esc(T('Un fond de carte'))} ▾</button></div>`}` : ''}
                 ${sources.vieux_plan ? `<div class="cl-row"><button type="button" class="cl-tb" data-cl-cmd="oldmap" aria-haspopup="menu">🗺 ${esc(T('Vieille carte en fond'))} ▾</button></div>` : ''}
                 ${th.fond === 'image' ? `<div class="cl-row"><button type="button" class="cl-tb" data-cl-cmd="fondimg">🖼 ${esc(T(th.fondImage ? 'Changer l’image' : 'Choisir une image'))}</button></div>${range('theme.fondOpacity', 'Opacité', num(th.fondOpacity, 60), 5, 100, 5, ' %')}` : ''}`);
             // couleurs
@@ -1006,6 +1035,7 @@
         function addMenu(anchor) {
             const famP = spec.layers.find(L => L.type === 'points');
             const items = [
+                ...hooks.addItem.flatMap((x, i, a) => [{icon: x.icon || '＋', label: T(x.label), help: x.help ? T(x.help) : '', run: () => x.run(api, anchor)}, ...(i === a.length - 1 ? ['-'] : [])]),
                 {icon: '📍', label: T('Points de la famille'), run: () => addLayer(newLayer('points', {source: 'famille', params: {}, style: {mode: 'cat', size: 4.5}}))},
                 {icon: '🔥', label: T('Carte de chaleur'), run: () => addLayer(newLayer('heat', {source: famP?.source || 'famille', params: clone(famP?.params || {}), style: {}}))},
                 {icon: '⬡', label: T('Hexagones de densité'), run: () => addLayer(newLayer('hex', {source: famP?.source || 'famille', params: clone(famP?.params || {}), style: {}}))},
@@ -1045,7 +1075,8 @@
             if (ro) return;
             if (c === 'addtext') { const L = newLayer('text', {style: {text: T('Texte libre'), x: W0() / 2, y: H0() / 3, size: 20}}); addLayer(L, {msg: T('Texte ajouté : double-clic pour l’écrire, glisse pour le placer')}); return; }
             if (c === 'addnote') { const c0 = project(spec.view.bbox, W0(), H0(), spec.view.projection).inv(W0() * .55, H0() * .5); addLayer(newLayer('annotation', {style: {text: T('Ici, la mairie'), x: W0() * .62, y: H0() * .18, tgt: c0, bend: 30, size: 12}}), {msg: T('Annotation avec flèche courbée ajoutée : glisse le texte, ou le rond bleu de la flèche')}); return; }
-            if (c === 'addlayer') return addMenu(btn);
+            if (c === 'addlayer') return btn?.dataset.clBase ? baseMenu(btn) : addMenu(btn); // la carte vierge : « ＋ Un fond de carte ▾ » propose d'abord les fonds
+            if (c === 'addbase') return baseMenu(btn);
             if (c === 'oldmap') return oldMapMenu(btn);
             if (c === 'example') { const x = sample(); sel = (x.layers.find(L => L.type === 'points') || {}).id || sel; return mutate(s => { Object.keys(s).forEach(k => delete s[k]); Object.assign(s, clone(x)); }); }
             if (c === 'tovector') { if (!ext.carteLibreVector?.send) { A().toast?.(T('Le Dessin vectoriel n’est pas chargé.'), 'error'); return; }

@@ -693,7 +693,8 @@
         const read = []; // résultats lus : {name, format, fc|table, cols, cal, warn}
         const tabs = [['genea', '🌳', 'Ma généalogie'], ['liste', '🧰', 'Données de l’app'], ['fichier', '📄', 'Fichiers']];
         const cur = tab || (files ? 'fichier' : 'genea');
-        const body = `<div class="clo-tabs" role="tablist">${tabs.map(([k, i, l]) => `<button type="button" role="tab" class="cl-tb" data-clo-tab="${k}" aria-selected="${k === cur}">${i} ${esc(T(l))}</button>`).join('')}</div>
+        const quick = (C().hooks?.addItem || []).filter(x => x.top); // ✂ Extrait d'une carte, 🏙 Une ville… (heritage-carte-libre-sig-ui.js)
+        const body = `${quick.length ? `<p class="clo-quick">${quick.map(x => `<button type="button" class="cl-tb" data-clo-quick="${esc(x.key)}">${esc(x.icon || '')} ${esc(T(x.label))}</button>`).join('')}</p>` : ''}<div class="clo-tabs" role="tablist">${tabs.map(([k, i, l]) => `<button type="button" role="tab" class="cl-tb" data-clo-tab="${k}" aria-selected="${k === cur}">${i} ${esc(T(l))}</button>`).join('')}</div>
             <section data-clo-pane="genea"${cur === 'genea' ? '' : ' hidden'}>
               <div class="clo-grid">
                 <label>${esc(T('Quoi'))}<select name="what">${optH('events', T('Les événements (un point par acte)'), 'events')}${optH('persons', T('Les personnes (un point chacune)'), '')}${optH('places', T('Les lieux (un point par lieu, avec le nombre)'), '')}</select></label>
@@ -749,6 +750,7 @@
             return n0 >= 0;
         }});
         const el = D.el;
+        el.addEventListener('click', e => { const q = e.target.closest('[data-clo-quick]'); if (!q) return; const x = quick.find(i => i.key === q.dataset.cloQuick); D.close(); x?.run(tool, null); });
         el.addEventListener('click', e => { const b = e.target.closest('[data-clo-tab]'); if (!b) return; pane = b.dataset.cloTab; el.querySelectorAll('[data-clo-tab]').forEach(x => x.setAttribute('aria-selected', String(x === b))); el.querySelectorAll('[data-clo-pane]').forEach(s => { s.hidden = s.dataset.cloPane !== pane; }); if (pane === 'liste') drawLists(); });
         el.querySelector('[name="what"]').addEventListener('change', e => { el.querySelector('[data-clo-when="persons"]').hidden = e.target.value !== 'persons'; });
         A().api?.('branches').then(r => { const s = el.querySelector('[data-clo-branches]'); if (s) s.insertAdjacentHTML('beforeend', (r?.branches || []).map(b => optH(b.id, b.name || b.root_name || `#${b.id}`, '')).join('')); }).catch(() => {});
@@ -1089,7 +1091,7 @@
     if (hasDoc()) document.addEventListener('DOMContentLoaded', () => { install(); ensureKindTime(); });
 
     const api = {readFile, parseGeoJSON, parseGPX, parseKML, parseShapefileZip, parseTable, pasteTable, tableToFC, guessCols, buildLayers, fieldsOf, fitBudget, dissolve, neighbours, circle, clipFC, kmBetween,
-        fmtDate, yearLabel, readDate, calendars, SWITCH, SWITCH_URL, switchOf, switchNote, lambert93ToWgs84, filter, styler, overlay, openAdd, install, ensureKindTime, yearsRange, loadCommunes, _set: o => { if ('communes' in o) { communesBase = o.communes; zoneIdx = null; } if ('liveAt' in o) liveAt = o.liveAt; }};
+        fmtDate, yearLabel, readDate, calendars, SWITCH, SWITCH_URL, switchOf, switchNote, lambert93ToWgs84, filter, styler, overlay, openAdd, dlg, msg, optH, resolvePlace, familyPlaces, install, ensureKindTime, yearsRange, loadCommunes, _set: o => { if ('communes' in o) { communesBase = o.communes; zoneIdx = null; } if ('liveAt' in o) liveAt = o.liveAt; }};
     ext.carteLibreOutils = api;
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

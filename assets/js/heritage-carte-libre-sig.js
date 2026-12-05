@@ -120,13 +120,13 @@
     }
     const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
     /** un champ : son nom exact, sinon sans accents ni majuscules (espaces = _), « année » → _year / year */
-    function fieldOf(p, name) {
-        if (!p || typeof p !== 'object') return null; if (own(p, name)) return p[name];
+    function fieldOf(p, name, miss = null) {
+        if (!p || typeof p !== 'object') return miss; if (own(p, name)) return p[name];
         const want = fold(name).replace(/[\s-]+/g, '_'); for (const k of Object.keys(p)) if (fold(k).replace(/[\s-]+/g, '_') === want) return p[k];
         if (/^(annee|an|year)$/.test(want)) for (const k of ['_year', 'year', 'annee']) if (own(p, k)) return p[k];
         if (/^(nom|name)$/.test(want)) for (const k of ['name', 'nom', 'label', 'person']) if (own(p, k)) return p[k];
         if (/^(famille|patronyme)$/.test(want) && own(p, 'family')) return p.family;
-        return null;
+        return miss;
     }
     const toN = v => (typeof v === 'number' ? v : typeof v === 'boolean' ? NaN : v != null && /^\s*-?\d+(?:[.,]\d+)?\s*$/.test(String(v)) ? Number(String(v).replace(',', '.')) : NaN);
     const isEmpty = v => v == null || v === '' || (typeof v === 'number' && !Number.isFinite(v));
@@ -138,6 +138,8 @@
         const x = both ? na : fold(a), y = both ? nb : fold(b);
         switch (op) { case '=': return x === y; case '!=': return x !== y; case '<': return x < y; case '>': return x > y; case '<=': return x <= y; case '>=': return x >= y; default: return false; }
     }
+    /** à droite d'une comparaison, un mot qui n'est pas un champ est un texte : « métier = tisserand » comme « métier = 'tisserand' » */
+    const NOPE = Symbol('absent'), bare = (n, ctx) => (n.t === 'f' && fieldOf(ctx.p, n.v, NOPE) === NOPE ? n.v : evalNode(n, ctx));
     function evalNode(n, ctx) {
         switch (n.t) {
         case 'lit': return n.v;
@@ -146,7 +148,7 @@
         case 'and': return truthy(evalNode(n.a, ctx)) && truthy(evalNode(n.b, ctx));
         case 'or': return truthy(evalNode(n.a, ctx)) || truthy(evalNode(n.b, ctx));
         case 'not': return !truthy(evalNode(n.a, ctx));
-        case 'cmp': return cmpV(n.op, evalNode(n.a, ctx), evalNode(n.b, ctx));
+        case 'cmp': return cmpV(n.op, evalNode(n.a, ctx), bare(n.b, ctx));
         case 'between': { const v = evalNode(n.a, ctx); return cmpV('>=', v, evalNode(n.lo, ctx)) && cmpV('<=', v, evalNode(n.hi, ctx)); }
         case 'empty': { const e = isEmpty(evalNode(n.a, ctx)); return n.neg ? !e : e; }
         case 'neg': { const v = toN(evalNode(n.a, ctx)); return Number.isFinite(v) ? -v : null; }
@@ -300,6 +302,39 @@
         let out = subject.slice(); for (let i = 0; i < convex.length && out.length; i++) { const a = convex[i], b = convex[(i + 1) % convex.length]; // gauche de a→b = dedans
             out = clipHalf(out, b[1] - a[1], -(b[0] - a[0]), (b[1] - a[1]) * a[0] - (b[0] - a[0]) * a[1]); }
         return out;
+    }
+    /** ✂ un segment coupé au rectangle b (Liang–Barsky) : [p, q] ou null */
+    function segInRect(p, q, b) {
+        let t0 = 0, t1 = 1; const dx = q[0] - p[0], dy = q[1] - p[1];
+        for (const [pp, qq] of [[-dx, p[0] - b[0]], [dx, b[2] - p[0]], [-dy, p[1] - b[1]], [dy, b[3] - p[1]]]) {
+            if (pp === 0) { if (qq < 0) return null; continue; }
+            const r = qq / pp; if (pp < 0) { if (r > t1) return null; if (r > t0) t0 = r; } else { if (r < t0) return null; if (r < t1) t1 = r; }
+        }
+        return [[p[0] + t0 * dx, p[1] + t0 * dy], [p[0] + t1 * dx, p[1] + t1 * dy]];
+    }
+    const boxHit = (a, b) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
+    /** ✂ l'extrait d'une carte : les entités qui touchent le rectangle b [o, s, e, n] ; cut = formes coupées au bord (sinon entières) */
+    function clipRect(fc, b, {cut = true} = {}) {
+        const rect = [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]], inB = c => c[0] >= b[0] && c[0] <= b[2] && c[1] >= b[1] && c[1] <= b[3];
+        const round = c => [Math.round(c[0] * 1e6) / 1e6, Math.round(c[1] * 1e6) / 1e6];
+        const cutLine = l => { const runs = []; let cur = null;
+            for (let i = 1; i < l.length; i++) { const sg = segInRect(l[i - 1], l[i], b); if (!sg) { cur = null; continue; }
+                if (cur && cur[cur.length - 1][0] === sg[0][0] && cur[cur.length - 1][1] === sg[0][1]) cur.push(sg[1]); else { cur = [sg[0], sg[1]]; runs.push(cur); }
+                if (!inB(l[i])) cur = null; }
+            return runs.map(r => r.map(round)); };
+        const cutPoly = p => { if (!p?.[0]?.length) return null; const o = clipByConvex(openRing(p[0]), rect); if (o.length < 3) return null; const rings = [o, ...p.slice(1).map(r => clipByConvex(openRing(r), rect)).filter(r => r.length >= 3)]; return rings.map(r => [...r.map(round), round(r[0])]); };
+        const out = [];
+        for (const f of fc?.features || []) {
+            const g = f.geometry; if (!g) continue; const bb = boxOf(g); if (!bb.every(Number.isFinite) || !boxHit(bb, b)) continue;
+            let ng = g;
+            if (g.type === 'Point') { if (!inB(g.coordinates)) continue; }
+            else if (g.type === 'MultiPoint') { const c = g.coordinates.filter(inB); if (!c.length) continue; ng = cut ? {type: 'MultiPoint', coordinates: c} : g; }
+            else if (/LineString$/.test(g.type)) { const runs = linesOf(g).flatMap(cutLine).filter(r => r.length > 1); if (!runs.length) continue; if (cut) ng = runs.length === 1 ? {type: 'LineString', coordinates: runs[0]} : {type: 'MultiLineString', coordinates: runs}; }
+            else if (/Polygon$/.test(g.type)) { const ps = polysOf(g).map(cutPoly).filter(Boolean); if (!ps.length) continue; if (cut) ng = ps.length === 1 ? {type: 'Polygon', coordinates: ps[0]} : {type: 'MultiPolygon', coordinates: ps}; }
+            else continue;
+            out.push({type: 'Feature', geometry: ng, properties: {...(f.properties || {})}});
+        }
+        return FC(out);
     }
     const area2 = r => { let s = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length]; s += p[0] * q[1] - q[0] * p[1]; } return s / 2; };
     /** ⬡ les zones d'influence (Voronoï) de points, coupées au cadre bbox [o, s, e, n] et, si donné, aux zones « clip » (polygones) */
@@ -757,7 +792,7 @@
     if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => install());
 
     const api = {tokenize, parse, compile, checkExpr, fieldOf, kmBetween, lineKm, ringKm2, geomAreaKm2, geomLengthKm, fmtLen, fmtArea, inGeom, boxOf, centreOf, pointsInZones, nearest, convexHull, hullsAndCentres, voronoi,
-        clipHalf, clipByConvex, affineFit, applyAffine, georefBox, parseASC, parseGeoTIFF, gridGeoref, downsample, gridRange, hillshade, contours, niceStep, toLL, zoomOf, dms, graticule,
+        clipHalf, clipByConvex, clipRect, segInRect, affineFit, applyAffine, georefBox, parseASC, parseGeoTIFF, gridGeoref, downsample, gridRange, hillshade, contours, niceStep, toLL, zoomOf, dms, graticule,
         toGeoJSON, toKML, toGPX, toCSV, toWKT, toGPKG, rulesStyler, rulesFilter, zoomHidden, rulesOf, models, saveModel, dropModel, restoreModels, styleForModel, projList, install, EX, local};
     ext.carteLibreSig = api;
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
