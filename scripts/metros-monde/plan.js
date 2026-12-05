@@ -85,6 +85,24 @@ function fusion(manifest, parts, oldIndex, cat = catalogue()) {
     return {manifest: m, index: ix};
 }
 
+/**
+ * la liste des villes à enregistrer à la fin d'un lancement : celle de la branche (elle a pu changer pendant les heures du
+ * lancement : villes ajoutées à la main) + ce que le lancement a appris (l'extrait Geofabrik suivi de chaque ville et de chaque
+ * pays, les villes nouvelles trouvées par « decouvrir »). Rien de la branche n'est perdu.
+ */
+function villes(fromRun, onBranch) {
+    const out = {...onBranch, villes: (onBranch.villes || []).map(v => ({...v})), pays: (onBranch.pays || []).map(p => ({...p})), extraits: {...(fromRun.extraits || {}), ...(onBranch.extraits || {})}};
+    const run = new Map((fromRun.villes || []).map(v => [v.p, v])), runP = new Map((fromRun.pays || []).map(p => [p.c, p]));
+    for (const v of out.villes) { const x = run.get(v.p); if (x && x.geofabrik && x.c === v.c) v.geofabrik = x.geofabrik; }
+    for (const p of out.pays) { const x = runP.get(p.c); if (x && x.geofabrik) p.geofabrik = x.geofabrik; }
+    const ids = new Set(out.villes.map(v => v.p)), wds = new Set(out.villes.map(v => v.wd).filter(Boolean)), gone = new Set(onBranch.retires || []);
+    for (const v of fromRun.villes || []) if (!ids.has(v.p) && !(v.wd && wds.has(v.wd)) && !gone.has(v.p)) { out.villes.push({...v}); ids.add(v.p); }
+    for (const [k, n] of Object.entries(fromRun.extraits || {})) if (n) out.extraits[k] = n;
+    const used = new Set([...out.villes, ...out.pays].map(x => x.geofabrik));
+    out.extraits = Object.fromEntries(Object.entries(out.extraits).filter(([k]) => used.has(k)).sort());
+    return out;
+}
+
 function main() {
     const [cmd, ...a] = process.argv.slice(2);
     if (cmd === 'lots') {
@@ -109,8 +127,12 @@ function main() {
         console.log(`${parts.length} packs neufs ; ${Object.keys(r.manifest.packs).length} packs dans le sommaire`);
         return;
     }
-    console.error('usage : plan.js lots <quoi> <sommaire> <lots.json> | lot <lots.json> <n> | frais <sommaire> <kind> <id> <date> | fusion <sommaire> <morceaux> <index> <sortie>'); process.exit(2);
+    if (cmd === 'villes') {
+        const D = require('./decouvrir-villes.js'), r = villes(readJ(a[0], {villes: []}), readJ(a[1], null) || (() => { throw new Error('liste de la branche illisible'); })());
+        fs.writeFileSync(a[1], D.stringify(r)); console.log(`${r.villes.length} villes`); return;
+    }
+    console.error('usage : plan.js lots <quoi> <sommaire> <lots.json> | lot <lots.json> <n> | frais <sommaire> <kind> <id> <date> | fusion <sommaire> <morceaux> <index> <sortie> | villes <liste du lancement> <liste de la branche>'); process.exit(2);
 }
 
-module.exports = {items, lots, frais, fusion, groupCost, BUDGET, COST, ASSET_MAX};
+module.exports = {items, lots, frais, fusion, villes, groupCost, BUDGET, COST, ASSET_MAX};
 if (require.main === module) { try { main(); } catch (e) { console.error(e.stack || e); process.exit(1); } }

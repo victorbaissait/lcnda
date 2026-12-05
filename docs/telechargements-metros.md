@@ -31,6 +31,12 @@ sauf un petit index (noms, poids, nombres).
 - La ville d'un réseau : son lieu P131 dont le nom est dans celui du réseau, sinon le plus peuplé ; une région (État, province,
   comté…) ne compte pas : alors la ville la plus peuplée à moins de 20 km de la position du réseau (P625), ou celle qui porte le nom du
   réseau dans le même pays. Une ville à moins de la moitié du rayon d'une plus grande (même pays) s'y ajoute.
+- Les réseaux encore sans ville sont repris, en quelques requêtes groupées : le centre de leurs stations (P16, P361, P1192, P81, ou
+  les stations de leurs lignes) → la ville la plus peuplée à moins de 20 km, et le cercle va deux fois plus loin que ce centre (le
+  tram de Tenerife : Santa Cruz et La Laguna) ; sinon la chaîne P131 vers le haut (un quartier → sa ville) ; sinon les lieux servis
+  (P931) ou le lieu (P276) ; sinon la ville qui porte le nom du réseau, dans son pays (P17). Un réseau sans état (P5817) ouvert avant
+  1950 est pris pour un réseau d'autrefois. Ceux qui restent sont nommés, avec la raison, à la fin du rapport. Le service Wikidata se
+  limite parfois à une requête par minute (réponse 429) : le script attend alors une minute entre deux requêtes.
 - Rayon : selon la population (6 à 30 km ; 10 km au moins avec un métro). Noms : français, et dans les 7 autres langues de l'app
   seulement s'ils diffèrent (`ns`). Continent (`k`) par pays (Russie et Turquie selon la longitude). `m` : métro et/ou tram.
 - Stable : les villes déjà au catalogue gardent leur nom court (`p`), leur nom et leur centre ; une ville que Wikidata ne donne plus
@@ -51,7 +57,9 @@ une liste ; `decouvrir,nouvelles` enchaîne les deux. Option `forcer` : refaire 
    même date OpenStreetMap (state.txt de Geofabrik, puis l'en-tête de l'extrait) et de la même version de fabrication (PACK_V de
    build.js), n'est pas refait ; une ville ratée est reprise une fois ; plus rien n'est commencé après 4 h 50.
 3. « publier » : un seul travail dépose les packs de tous les lots, puis le sommaire réuni (jamais deux travaux qui écrivent le
-   sommaire), et enregistre l'index (et la liste des villes après `decouvrir`) dans la branche.
+   sommaire), et enregistre l'index (et la liste des villes après `decouvrir`) dans la branche : la liste de la branche telle
+   qu'elle est à la fin (des villes ont pu y être ajoutées pendant le lancement), avec les extraits suivis et les villes nouvelles
+   du lancement (`plan.js villes`), puis l'index refait sur cette liste.
 - Traductions : `assets/i18n/src/metros.tsv` (8 langues).
 - Essai : `tests/test-metros.js`, avec un réseau inventé (`tests/fixtures/metros/valombre-essai.osm`, Wikidata d'essai
   `wikidata-essai.json`, catalogue d'essai) passé par les vrais scripts (osmium compris).

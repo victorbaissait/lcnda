@@ -59,7 +59,8 @@ jobs:
   plan:
     if: github.event_name != 'push'
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # « decouvrir » : le service Wikidata se limite parfois à une requête par minute (les réseaux sans ville en demandent une trentaine)
+    timeout-minutes: 120
     outputs:
       matrix: ${{ steps.lots.outputs.matrix }}
       n: ${{ steps.lots.outputs.n }}
@@ -218,9 +219,11 @@ jobs:
           for _ in 1 2 3 4 5; do
             # (l'index fabriqué ici fait foi : on le pose sur la branche telle qu'elle est maintenant, sans rebase qui se bloque)
             git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard FETCH_HEAD || { sleep 15; continue; }
-            cp "$RUNNER_TEMP/index.json" assets/data/geo/metros-monde.json
-            # la liste des villes (refaite avec « decouvrir », ou seulement ses extraits Geofabrik suivis)
-            cp "$RUNNER_TEMP/villes.json" scripts/metros-monde/villes.json
+            # la liste des villes : celle de la branche (des villes ont pu y être ajoutées pendant le lancement) + les extraits
+            # Geofabrik suivis et les villes nouvelles de « decouvrir » ; puis l'index refait sur cette liste (rien de perdu)
+            node scripts/metros-monde/plan.js villes "$RUNNER_TEMP/villes.json" scripts/metros-monde/villes.json
+            node scripts/metros-monde/plan.js fusion final/telech-u-manifest.json "$RUNNER_TEMP/aucun" "$RUNNER_TEMP/index.json" "$RUNNER_TEMP/fx"
+            cp "$RUNNER_TEMP/fx/metros-monde.json" assets/data/geo/metros-monde.json
             git add assets/data/geo/metros-monde.json scripts/metros-monde/villes.json
             git diff --cached --quiet && { echo "rien de neuf"; ok=1; break; }
             git commit -q -m "Métros, trams et gares du monde : index refait sur GitHub (OpenStreetMap ODbL, Wikidata CC0)"

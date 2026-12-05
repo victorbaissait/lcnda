@@ -161,6 +161,61 @@ async function scripts() {
         assert.deepEqual([D.continentOf('RU', 37.6), D.continentOf('RU', 82.9), D.continentOf('TR', 28.97), D.continentOf('TR', 32.8), D.continentOf('BR', -46), D.continentOf('AU', 144)], ['eu', 'as', 'eu', 'as', 'sa', 'oc']);
         assert.ok(D.qSystems().includes('wd:Q5503') && D.qSystems().includes('wd:Q12162186') && D.qSystems().includes('P5817'));
     });
+    await t('decouvrir-villes.js : réseaux sans ville rattrapés (centre des stations, chaîne P131, nom), réseaux d’autrefois laissés, cercle qui couvre les stations', async () => {
+        const D = require('../scripts/metros-monde/decouvrir-villes.js');
+        const E = 'http://www.wikidata.org/entity/', u = v => ({value: E + v}), lit = v => ({value: String(v)}), pt = (lon, lat) => lit(`Point(${lon} ${lat})`);
+        const sys = [
+            {s: u('Q1'), sLabel: lit('Tenerife Tram'), t: u('Q1268865'), loc: u('Q900')},          // l'île : le centre des stations → Santa Cruz, cercle jusqu'à La Laguna
+            {s: u('Q2'), sLabel: lit('Optics Valley Tram'), t: u('Q12162186'), loc: u('Q910')},    // un quartier sans position → sa ville (P131)
+            {s: u('Q3'), sLabel: lit('Tramways de l’Ariège'), t: u('Q12162186')},                   // ouvert en 1911, pas d'état : d'autrefois
+            {s: u('Q4'), sLabel: lit('Edmonton Light Rail Transit'), t: u('Q1268865'), loc: u('Q930')}, // la province → le nom
+            {s: u('Q5'), sLabel: lit('Q5'), t: u('Q12162186')},                                     // rien
+            {s: u('Q6'), sLabel: lit('Wuyi Tram'), t: u('Q12162186')}];                             // seulement une ville-préfecture plus haut : pas assez précis
+        const pl = (id, lon, lat, pop, cc, fr, cls) => [{p: u(id), ...(lon === null ? {} : {coord: pt(lon, lat)}), pop: lit(pop), cc: lit(cc), l_fr: lit(fr), l_en: lit(fr)}, ...cls.map(c => ({p: u(id), tl: lit(c)}))];
+        const places = [...pl('Q900', -16.6, 28.3, 900000, 'ES', 'Tenerife', ['island']), ...pl('Q910', null, 0, 0, 'CN', 'Donghu', ['development zone']), ...pl('Q930', -115, 55, 4e6, 'CA', 'Alberta', ['province of Canada'])];
+        const world = {Q901: pl('Q901', -16.2546, 28.4682, 209000, 'ES', 'Santa Cruz de Tenerife', ['municipality of Spain']), Q902: pl('Q902', -16.3159, 28.4853, 158000, 'ES', 'San Cristóbal de La Laguna', ['municipality of Spain']),
+            Q911: pl('Q911', 114.3, 30.59, 1.2e7, 'CN', 'Wuhan', ['sub-provincial city', 'megacity']), Q912: pl('Q912', 112, 31, 5.8e7, 'CN', 'Hubei', ['province of China']),
+            Q940: pl('Q940', 118.17, 26.64, 2.7e6, 'CN', 'Nanping', ['prefecture-level city']),
+            Q931: pl('Q931', -113.49, 53.54, 1e6, 'CA', 'Edmonton', ['city']), Q932: pl('Q932', 1.0, 51.0, 3000, 'GB', 'Edmonton', ['village'])};
+        const asked = [];
+        const ask = async q => {
+            asked.push(q); const B = x => ({results: {bindings: x}});
+            if (q.includes('wikibase:around')) return B([['Q901', 209000, 'municipality of Spain'], ['Q902', 158000, 'municipality of Spain'], ['Q900', 900000, 'island']].map(([p, pop, tl]) => ({p: u(p), pop: lit(pop), tl: lit(tl)})));
+            if (q.includes('COUNT(DISTINCT ?st)')) return B([{sys: u('Q1'), n: lit(25), la: lit(28.4767), lo: lit(-16.2853)}, {sys: u('Q4'), n: lit(1), la: lit(53), lo: lit(-113)}]);
+            if (q.includes('BIND("y"')) return B([{sys: u('Q3'), k: lit('y'), y: lit('1911-01-01T00:00:00Z')}, {sys: u('Q2'), k: lit('up'), p: u('Q910')}, {sys: u('Q2'), k: lit('up'), p: u('Q911')}, {sys: u('Q2'), k: lit('up'), p: u('Q912')},
+                {sys: u('Q2'), k: lit('y'), y: lit('2017-07-28T00:00:00Z')}, {sys: u('Q4'), k: lit('cc'), cc: lit('ca')}, {sys: u('Q6'), k: lit('up'), p: u('Q940')}, {sys: u('Q6'), k: lit('state'), state: u('Q55654238')}, {sys: u('Q6'), k: lit('cc'), cc: lit('CN')}, {sys: u('Q4'), k: lit('y'), y: lit('1978')}, {sys: u('Q4'), k: lit('state'), state: u('Q55654238')}]);
+            if (q.includes('rdfs:label ?name .')) return B([{p: u('Q931'), name: lit('Edmonton')}, {p: u('Q932'), name: lit('Edmonton')}]);
+            const ids = [...q.matchAll(/wd:(Q\d+)/g)].map(m => m[1]).filter(x => world[x]), tl = q.includes('?p ?tl WHERE');
+            return B(ids.flatMap(x => world[x].filter(b => !!b.tl === tl)));
+        };
+        const systems = D.systemsOf(sys), r = await D.rescue(systems, places, {}, ask);
+        assert.deepEqual(r.near, {Q1: 'Q901', Q2: 'Q911', Q4: 'Q931'}, JSON.stringify(r));
+        assert.match(r.why.Q3, /1911/); assert.match(r.why.Q5, /ni position/); assert.match(r.why.Q6, /Wuyi/); assert.deepEqual(r.cover.Q1, [28.4767, -16.2853]);
+        assert.ok(asked.length <= 12, `requêtes groupées (${asked.length})`); assert.ok(!asked.some(q => q.includes('wd:Q3 ') && q.includes('around')));
+        const P = D.placesOf([...places, ...r.places]);
+        const cat = {villes: [], pays: [], extraits: {}}, m = D.merge(cat, systems, P, [], {near: r.near, cover: r.cover});
+        const V = Object.fromEntries(m.report.added.map(x => [x.split(' ').slice(2).join(' '), x.split(' ')[0]]));
+        assert.deepEqual(Object.keys(V).sort(), ['Edmonton', 'Santa Cruz de Tenerife', 'Wuhan']);
+        // (sans index Geofabrik les villes nouvelles attendent leur extrait : on lit le rayon dans le rapport de merge)
+        const all = D.merge(cat, systems, P, D.extractsOf({features: [{properties: {id: 'world'}, geometry: {type: 'Polygon', coordinates: [[[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]]]}}]}), {near: r.near, cover: r.cover}).villes;
+        const tf = all.find(v => v.wd === 'Q901'), dLL = (a, b, c, d) => { const k = Math.PI / 180, x = Math.sin((c - a) * k / 2) ** 2 + Math.cos(a * k) * Math.cos(c * k) * Math.sin((d - b) * k / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
+        assert.ok(tf.r >= dLL(tf.lat, tf.lon, 28.4853, -16.3159), `le cercle de Santa Cruz couvre La Laguna (${tf.r} km)`);
+        assert.equal(all.length, 3);
+        // un lieu Wikidata qui ne porte pas le nom de la ville (Brasília ↔ District fédéral) : ses noms ne sont pas pris pour ceux de la ville
+        const bz = D.merge({villes: [{p: 'brasilia', c: 'BR', n: 'Brasília', lat: -15.79, lon: -47.88, r: 20, geofabrik: 'x', wd: 'Q119158', k: 'sa', m: ['metro']}], pays: [], extraits: {}},
+            [{id: 'Q9', label: 'Metrô do Distrito Federal', modes: new Set(['metro']), locs: ['Q119158'], coord: null}],
+            D.placesOf([{p: u('Q119158'), coord: pt(-47.8, -15.78), pop: lit(3e6), cc: lit('BR'), l_fr: lit('District fédéral'), l_en: lit('Federal District')}, {p: u('Q119158'), tl: lit('federative unit of Brazil')}, {p: u('Q119158'), tl: lit('city')}]), []).villes[0];
+        assert.equal(bz.ns, undefined, JSON.stringify(bz));
+    });
+    await t('plan.js villes : la liste de la branche gardée, extraits suivis et villes nouvelles du lancement ajoutées', () => {
+        const PL = require('../scripts/metros-monde/plan.js');
+        const branch = {villes: [{p: 'paris', c: 'FR', wd: 'Q90', geofabrik: 'europe/france/ile-de-france'}, {p: 'faite', c: 'FR', wd: 'Q5', geofabrik: 'europe/france'}], pays: [{c: 'GB', geofabrik: 'europe/great-britain'}], extraits: {'europe/france': 4e9, 'europe/france/ile-de-france': 3e8, 'europe/great-britain': 2e9}, retires: ['vieille']};
+        const run = {villes: [{p: 'paris', c: 'FR', wd: 'Q90', geofabrik: 'europe/france'}, {p: 'neuve', c: 'ES', wd: 'Q7', geofabrik: 'europe/spain'}, {p: 'doublon', c: 'FR', wd: 'Q5', geofabrik: 'europe/france'}, {p: 'vieille', c: 'FR', geofabrik: 'europe/france'}],
+            pays: [{c: 'GB', geofabrik: 'europe/united-kingdom'}], extraits: {'europe/spain': 1e9, 'europe/united-kingdom': 2e9}};
+        const r = PL.villes(run, branch);
+        assert.deepEqual(r.villes.map(v => `${v.p}:${v.geofabrik}`), ['paris:europe/france', 'faite:europe/france', 'neuve:europe/spain'], 'la ville ajoutée à la main pendant le lancement reste');
+        assert.equal(r.pays[0].geofabrik, 'europe/united-kingdom'); assert.deepEqual(Object.keys(r.extraits), ['europe/france', 'europe/spain', 'europe/united-kingdom']); assert.deepEqual(r.retires, ['vieille']);
+    });
     await t('plan.js : lots par extrait (un téléchargement par extrait), moins de 4 h chacun, « nouvelles », pack à jour passé, réunion des sommaires', () => {
         const PL = require('../scripts/metros-monde/plan.js');
         const cat = {villes: [], pays: [{c: 'FR', n: 'France', geofabrik: 'europe/france'}], extraits: {'europe/france': 4.5e9, 'x/a': 3e8, 'x/b': 5e7}};

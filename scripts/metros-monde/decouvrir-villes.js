@@ -99,13 +99,15 @@ function pickExtract(ext, lat, lon, r) {
 }
 
 /* ───────── Wikidata ───────── */
-async function sparql(q, tries = 5) {
+let gap = 2000; // pause après chaque requête ; une minute dès que le service dit 429 (« 1 requête par minute » pendant ses pannes)
+async function sparql(q, tries = 6) {
     for (let i = 0; ; i++) {
         let r;
         try { r = await fetch(SPARQL, {method: 'POST', headers: {'User-Agent': UA, Accept: 'application/sparql-results+json', 'Content-Type': 'application/x-www-form-urlencoded'}, body: 'query=' + encodeURIComponent(q)}); }
         catch (e) { if (i >= tries) throw e; await sleep(10000 * (i + 1)); continue; }
-        if (r.ok) { try { const j = await r.json(); await sleep(2000); return j; } catch (e) { if (i >= tries) throw e; await sleep(10000 * (i + 1)); continue; } }
-        if ((r.status === 429 || r.status >= 500) && i < tries) { await sleep(Math.max((Number(r.headers.get('retry-after')) || 0) * 1000, 15000 * (i + 1))); continue; }
+        if (r.ok) { try { const j = await r.json(); await sleep(gap); return j; } catch (e) { if (i >= tries) throw e; await sleep(10000 * (i + 1)); continue; } }
+        if (r.status === 429) { if (gap < 61000) console.error('Wikidata : une requête par minute (429)'); gap = 61000; }
+        if ((r.status === 429 || r.status >= 500) && i < tries) { await sleep(Math.max((Number(r.headers.get('retry-after')) || 0) * 1000, r.status === 429 ? 61000 : 15000 * (i + 1))); continue; }
         throw new Error(`Wikidata HTTP ${r.status}`);
     }
 }
@@ -121,7 +123,23 @@ const qClasses = ids => `SELECT ?p ?tl WHERE { VALUES ?p { ${ids.map(x => 'wd:' 
 /** le lieu peuplé qui porte le nom du réseau sans ses mots de mode (« Edmonton Light Rail Transit » → Edmonton), dans le pays */
 const MODE_WORDS = /\b(light rail( transit)?|metro(rail)?|subway|underground|u-bahn|s-bahn|stadtbahn|tram(way)?s?|streetcar|trolley|lrt|mrt|rapid transit|transit|system|network|line|rail|monorail|in|the|of|de|du|la|le)\b/gi;
 const bareName = l => String(l || '').replace(MODE_WORDS, ' ').replace(/[^\p{L}\p{M}' .-]/gu, ' ').replace(/\s+/g, ' ').trim();
+/** les noms à essayer pour un réseau, du plus long au plus court : son nom sans les mots de mode, puis les premiers mots de son nom
+ *  (« Vienna Pre-metro » → Vienna ; « The Hague semi-metro » → The Hague ; « Huai'an Modern Tram » → Huai'an Modern, Huai'an) */
+const nameTries = label => {
+    const w = String(label || '').replace(/[,()/]/g, ' ').split(/\s+/).map(x => x.replace(/-.*$/, '')).filter(Boolean), out = [];
+    const bare = bareName(label); if (bare.length > 2 && !/-$/.test(bare)) out.push(bare);
+    for (let k = Math.min(3, w.length - 1); k >= 1; k--) { const n = w.slice(0, k).join(' '); if (n.length > 2 && !/^(the|la|le|les|el|il|de|der|die|das|new|great|greater)$/i.test(n)) out.push(n); }
+    return [...new Set(out)];
+};
 const qByName = names => `SELECT ?p ?name WHERE { VALUES ?name { ${names.map(n => JSON.stringify(n) + '@en').join(' ')} } ?p rdfs:label ?name . }`;
+/** les réseaux restés sans ville : leurs années (P1619, P571), état, pays (P17), lieux servis (P931), lieu (P276), et la chaîne P131 vers le haut */
+const qRescue = ids => `SELECT ?sys ?k ?p ?y ?state ?cc WHERE { VALUES ?sys { ${ids.map(x => 'wd:' + x).join(' ')} }
+  { ?sys wdt:P1619|wdt:P571 ?y . BIND("y" AS ?k) } UNION { ?sys wdt:P5817 ?state . BIND("state" AS ?k) } UNION { ?sys wdt:P17/(wdt:P17|wdt:P361)?/wdt:P297 ?cc . BIND("cc" AS ?k) }
+  UNION { ?sys wdt:P931 ?p . BIND("serves" AS ?k) } UNION { ?sys wdt:P276 ?p . BIND("loc" AS ?k) } UNION { ?sys wdt:P131/wdt:P131* ?p . BIND("up" AS ?k) } }`;
+/** le centre de leurs stations (P16 réseau, P361 partie de, P1192 desservi par, P81 ligne ; ou les stations de leurs lignes) */
+const qStations = ids => `SELECT ?sys (COUNT(DISTINCT ?st) AS ?n) (AVG(?lat) AS ?la) (AVG(?lon) AS ?lo) WHERE { VALUES ?sys { ${ids.map(x => 'wd:' + x).join(' ')} }
+  { ?st wdt:P16|wdt:P361|wdt:P1192|wdt:P81 ?sys . } UNION { ?line wdt:P361|wdt:P16 ?sys . ?st wdt:P81 ?line . }
+  ?st p:P625/psv:P625 ?v . ?v wikibase:geoLatitude ?lat ; wikibase:geoLongitude ?lon . } GROUP BY ?sys`;
 const qNear = pt => `SELECT ?p ?pop ?tl WHERE { SERVICE wikibase:around { ?p wdt:P625 ?c . bd:serviceParam wikibase:center "Point(${pt.lon} ${pt.lat})"^^geo:wktLiteral . bd:serviceParam wikibase:radius "20" . }
   ?p wdt:P1082 ?pop . FILTER(?pop > 20000) ?p wdt:P31 ?t . ?t rdfs:label ?tl . FILTER(LANG(?tl) = "en") } ORDER BY DESC(?pop) LIMIT 40`;
 const CITY_RE = /\b(city|town|municipality|commune|comune|capital|metropolis|megacity|settlement|village|borough|gemeinde|urban district|district with city status)\b/i;
@@ -158,6 +176,74 @@ function placesOf(rows) {
     return m;
 }
 
+
+/**
+ * les réseaux encore sans ville, par ordre : leur position (P625, déjà essayée), le centre de leurs stations → la ville la plus
+ * peuplée à moins de 20 km ; la chaîne P131 vers le haut (un quartier → sa ville) ; les lieux servis (P931) ou le lieu (P276) ;
+ * le nom du réseau sans ses mots de mode, dans son pays. Un réseau sans état (P5817) ouvert avant 1950 est pris pour un réseau
+ * d'autrefois (pas une ville). → {near: {réseau: lieu}, cover: {réseau: [lat, lon]}, why: {réseau: raison}, places: [lignes]}
+ */
+async function rescue(systems, places, near, ask = sparql) {
+    const pl0 = placesOf(places), left = systems.filter(s => !placeOfSystem(s, pl0, near));
+    const out = {near: {}, cover: {}, why: {}, places: []};
+    if (!left.length) return out;
+    const ids = left.map(s => s.id), info = new Map(ids.map(id => [id, {y: [], state: [], cc: '', serves: [], loc: [], up: []}]));
+    for (let i = 0; i < ids.length; i += 200) for (const b of (await ask(qRescue(ids.slice(i, i + 200)))).results.bindings) {
+        const e = info.get(qid(b.sys)); if (!e) continue; const k = b.k.value;
+        if (k === 'y') { const y = Number(String(b.y.value).slice(0, 4)); if (y) e.y.push(y); } else if (k === 'state') e.state.push(qid(b.state)); else if (k === 'cc') e.cc = e.cc || b.cc.value.toUpperCase(); else e[k].push(qid(b.p));
+    }
+    const cen = new Map();
+    for (let i = 0; i < ids.length; i += 200) for (const b of (await ask(qStations(ids.slice(i, i + 200)))).results.bindings) { const n = Number(b.n.value) || 0; if (n >= 2) cen.set(qid(b.sys), {lat: Number(b.la.value), lon: Number(b.lo.value), n}); }
+    const pids = [...new Set([...info.values()].flatMap(e => [...e.serves, ...e.loc, ...e.up]))].filter(q => !pl0.has(q)), extra = [];
+    for (let i = 0; i < pids.length; i += 300) { extra.push(...(await ask(qPlaces(pids.slice(i, i + 300)))).results.bindings); extra.push(...(await ask(qClasses(pids.slice(i, i + 300)))).results.bindings); }
+    let pl = placesOf([...places, ...extra]);
+    const cityish = p => p && p.pt && p.cc && p.pop && [...p.cls].some(c => CITY_RE.test(c)) && isCity(p.cls);
+    // sans stations, une « ville-préfecture » chinoise (grande comme un département) ne dit pas où est le réseau : Wuyi → Nanping, à 120 km
+    const local = p => cityish(p) && ![...p.cls].some(c => /^prefecture-level city$/i.test(c));
+    const byName = [];
+    for (const s of left) {
+        const e = info.get(s.id), first = e.y.length ? Math.min(...e.y) : 0;
+        if (!e.state.length && first && first < 1950) { out.why[s.id] = `réseau d'autrefois ? (ouvert en ${first}, pas d'état P5817)`; continue; }
+        const c = cen.get(s.id);
+        if (c) {
+            const by = new Map(); for (const b of (await ask(qNear(c))).results.bindings) { const q = qid(b.p); if (!by.has(q)) by.set(q, {pop: Number(b.pop.value) || 0, cls: new Set()}); by.get(q).cls.add(b.tl.value); }
+            const best = [...by.entries()].filter(([, v]) => [...v.cls].some(x => CITY_RE.test(x))).sort((a, b) => b[1].pop - a[1].pop)[0];
+            if (best) { out.near[s.id] = best[0]; out.cover[s.id] = [Math.round(c.lat * 1e4) / 1e4, Math.round(c.lon * 1e4) / 1e4]; continue; }
+        }
+        // sans stations, il faut un réseau d'aujourd'hui (un état P5817, ou ouvert depuis 1950) : « Trams in A Coruña » (fermé en 1962,
+        // sans date de fin dans Wikidata) n'est pas une ville à trams
+        const current = e.state.length || first >= 1950;
+        // un quartier → sa ville : la plus petite ville (en population) de la chaîne P131
+        const up = current && e.up.map(q => pl.get(q)).filter(local).sort((a, b) => a.pop - b.pop)[0];
+        if (up) { out.near[s.id] = up.id; continue; }
+        const served = current && [...e.serves, ...e.loc].map(q => pl.get(q)).filter(local).sort((a, b) => b.pop - a.pop)[0];
+        if (served) { out.near[s.id] = served.id; continue; }
+        const cc = e.cc || s.locs.map(q => pl.get(q)?.cc).find(Boolean), bare = nameTries(s.label);
+        if (cc && bare.length && current && !/^Q\d+$/.test(s.label)) byName.push({s, cc, bare});
+        else out.why[s.id] = c ? 'aucune ville de plus de 20 000 habitants à moins de 20 km de ses stations' : !cc || !bare.length || /^Q\d+$/.test(s.label) ? 'ni position, ni stations, ni ville dans Wikidata' : 'ni position, ni stations, ni lieu ; ni état ni date d’ouverture (réseau d’autrefois ?)';
+    }
+    if (byName.length) {
+        const named = new Map();
+        const allNames = [...new Set(byName.flatMap(y => y.bare))];
+        for (let i = 0; i < allNames.length; i += 150) for (const b of (await ask(qByName(allNames.slice(i, i + 150)))).results.bindings) { const n = b.name.value; if (!named.has(n)) named.set(n, new Set()); named.get(n).add(qid(b.p)); }
+        const nids = [...new Set([...named.values()].flatMap(v => [...v]))].filter(q => !pl.has(q));
+        for (let i = 0; i < nids.length; i += 300) { extra.push(...(await ask(qPlaces(nids.slice(i, i + 300)))).results.bindings); extra.push(...(await ask(qClasses(nids.slice(i, i + 300)))).results.bindings); }
+        pl = placesOf([...places, ...extra]);
+        for (const {s, cc, bare} of byName) {
+            // le nom le plus long qui est une ville du pays (« The Hague semi-metro » → The Hague, pas Hague) ; à égalité la plus peuplée
+            let best = null;
+            for (const n of bare) { best = [...(named.get(n) || [])].map(q => pl.get(q)).filter(p => cityish(p) && p.cc === cc).sort((a, b) => b.pop - a.pop)[0]; if (best) break; }
+            if (best) out.near[s.id] = best.id; else out.why[s.id] = `aucune ville du pays (${cc}) nommée ${bare.slice(0, 3).map(n => `« ${n} »`).join(', ')} dans Wikidata`;
+        }
+    }
+    // les villes trouvées autour des stations : leurs noms, position, pays et nature
+    const fetchIds = [...new Set(Object.values(out.near))].filter(q => !pl.has(q));
+    for (let i = 0; i < fetchIds.length; i += 300) { extra.push(...(await ask(qPlaces(fetchIds.slice(i, i + 300)))).results.bindings); extra.push(...(await ask(qClasses(fetchIds.slice(i, i + 300)))).results.bindings); }
+    const used = new Set(Object.values(out.near));
+    out.places = extra.filter(b => used.has(qid(b.p)));
+    return out;
+}
+
 /* ───────── villes ───────── */
 const fold = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const radiusOf = (pop, metro) => { const r = pop >= 1e7 ? 30 : pop >= 5e6 ? 25 : pop >= 2e6 ? 20 : pop >= 1e6 ? 15 : pop >= 5e5 ? 12 : pop >= 2e5 ? 10 : pop >= 1e5 ? 8 : pop ? 6 : 8; return metro ? Math.max(r, 10) : r; };
@@ -170,7 +256,7 @@ function placeOfSystem(s, places, near = {}) {
     return (named.length ? named : L).slice().sort((a, b) => b.pop - a.pop)[0];
 }
 /** « Ville d'Édimbourg », « City of Nottingham », « dème de Thessalonique », « Bergen Municipality » → le nom de la ville */
-const clean = n => String(n || '').replace(/^(ville d['’]|ville de |city of |town of |resort town of |dème de |district de |municipio de |municipalité de |gmina |comune di |municipality of )/i, '')
+const clean = n => String(n || '').replace(/^(ville d['’]|ville de |bourg de |city of |town of |resort town of |dème de |district de |municipio de |municipalité de |gmina |comune di |municipality of )/i, '')
     .replace(/ (municipality|kommune|kommun|gemeente|municipalité|city municipality|metropolitan municipality|urban district)$/i, '').trim() || String(n || '');
 const nameOf = p => clean(p.names.fr || p.names.mul || p.names.en || Object.values(p.names)[0] || p.id);
 /** les noms dans les autres langues de l'app, seulement s'ils diffèrent du nom français */
@@ -188,7 +274,7 @@ function newId(label, cc, taken) {
  * le catalogue mis à jour : {villes, extraits, report}
  * old : le catalogue actuel ; systems : systemsOf(...) ; places : placesOf(...) ; ext : extractsOf(...) (vide : extraits gardés)
  */
-function merge(old, systems, places, ext, {retired = [], near = {}} = {}) {
+function merge(old, systems, places, ext, {retired = [], near = {}, cover = {}} = {}) {
     const report = {systems: systems.length, noPlace: [], added: [], merged: [], kept: [], extractChanged: [], partial: []};
     // 1. un candidat par lieu Wikidata
     const cand = new Map();
@@ -196,6 +282,8 @@ function merge(old, systems, places, ext, {retired = [], near = {}} = {}) {
         const p = placeOfSystem(s, places, near); if (!p) { report.noPlace.push(`${s.id} ${s.label}`); continue; }
         let c = cand.get(p.id); if (!c) cand.set(p.id, c = {wd: p.id, place: p, modes: new Set(), sys: []});
         s.modes.forEach(m => c.modes.add(m)); c.sys.push(s.id);
+        // un réseau trouvé par le centre de ses stations : le cercle doit aller deux fois plus loin que ce centre (Tenerife : Santa Cruz et La Laguna)
+        if (cover[s.id] && p.pt) c.reach = Math.max(c.reach || 0, Math.min(30, Math.ceil(2 * km(p.pt.lat, p.pt.lon, cover[s.id][0], cover[s.id][1]))));
     }
     // 2. les plus peuplés d'abord ; un lieu à moins de la moitié du rayon d'un plus grand du même pays s'y ajoute
     const list = [...cand.values()].sort((a, b) => rank(b.place) - rank(a.place) || a.wd.localeCompare(b.wd));
@@ -210,11 +298,13 @@ function merge(old, systems, places, ext, {retired = [], near = {}} = {}) {
             if (!v.wd) { v.wd = c.wd; byWd.set(c.wd, v); report.kept.push(v.p); } else if (v.wd !== c.wd) report.merged.push(`${nameOf(c.place)} → ${v.p}`);
             if (!v.k) v.k = continentOf(v.c, v.lon);
             if (!v.pop && pop) v.pop = pop;
-            if (!v.ns && v.wd === c.wd) { const ns = namesOf(c.place, v.n); if (Object.keys(ns).length) v.ns = ns; }
+            if (c.reach > v.r && v.wd === c.wd) v.r = c.reach;
+            // les autres noms seulement si le lieu Wikidata porte bien le nom de la ville (pas « District fédéral » pour Brasília)
+            if (!v.ns && v.wd === c.wd && fold(nameOf(c.place)) === fold(v.n)) { const ns = namesOf(c.place, v.n); if (Object.keys(ns).length) v.ns = ns; }
             continue;
         }
         const n = nameOf(c.place), metro = c.modes.has('metro');
-        const nv = {p: newId(clean(c.place.names.en || c.place.names.mul) || n, cc, taken), c: cc, n, lat: Math.round(pt.lat * 1e4) / 1e4, lon: Math.round(pt.lon * 1e4) / 1e4, r: radiusOf(pop, metro), geofabrik: '',
+        const nv = {p: newId(clean(c.place.names.en || c.place.names.mul) || n, cc, taken), c: cc, n, lat: Math.round(pt.lat * 1e4) / 1e4, lon: Math.round(pt.lon * 1e4) / 1e4, r: Math.max(radiusOf(pop, metro), c.reach || 0), geofabrik: '',
             wd: c.wd, k: continentOf(cc, pt.lon), m: ['metro', 'tram'].filter(m => c.modes.has(m)), pop: pop || 0};
         const ns = namesOf(c.place, n); if (Object.keys(ns).length) nv.ns = ns;
         villes.push(nv); byWd.set(c.wd, nv); report.added.push(`${nv.p} ${cc} ${n}`);
@@ -292,16 +382,22 @@ async function main() {
         const mids = [...more];
         for (let i = 0; i < mids.length; i += 300) { places.push(...(await sparql(qPlaces(mids.slice(i, i + 300)))).results.bindings); places.push(...(await sparql(qClasses(mids.slice(i, i + 300)))).results.bindings); }
         rows = {systems: s.results.bindings, places, near};
-        if (opt('--garder')) fs.writeFileSync(opt('--garder'), JSON.stringify(rows));
     }
+    // les réseaux encore sans ville : centre des stations, chaîne P131, lieux servis, nom (une fois ; --secours le refait sur un cache)
+    if (!a.includes('--extraits') && (!rows.secours || a.includes('--secours'))) {
+        const sec = await rescue(systemsOf(rows.systems), rows.places, rows.near || {});
+        rows = {...rows, near: {...(rows.near || {}), ...sec.near}, cover: {...(rows.cover || {}), ...sec.cover}, places: [...rows.places, ...sec.places], secours: sec.why};
+    }
+    if (opt('--garder')) fs.writeFileSync(opt('--garder'), JSON.stringify(rows));
     const systems = systemsOf(rows.systems), places = placesOf(rows.places);
     let ext = [];
     try { ext = extractsOf(await getJson(opt('--geofabrik') || GEOFABRIK)); if (ext.length < 100) throw new Error(`${ext.length} extraits seulement`); } catch (e) { ext = []; console.error(`index Geofabrik illisible (${e.message}) : les extraits déjà choisis sont gardés, les nouvelles villes attendent`); }
-    const res = merge(cat, systems, places, ext, {retired: cat.retires || [], near: rows.near || {}});
+    const res = merge(cat, systems, places, ext, {retired: cat.retires || [], near: rows.near || {}, cover: rows.cover || {}});
     if (ext.length && !a.includes('--sec') && !opt('--geofabrik')?.match(/^\//)) await sizes([...new Set([...res.villes, ...res.pays].map(v => v.geofabrik))], res.extraits);
     const r = res.report;
     console.log(`Wikidata : ${r.systems} réseaux en service ; ${r.noPlace.length} sans lieu (laissés) ; ${r.added.length} villes nouvelles ; ${r.kept.length} villes du catalogue reconnues ; ${r.merged.length} lieux ajoutés à une ville proche`);
     console.log(`Villes : ${res.villes.length} (métro ${res.villes.filter(v => v.m.includes('metro')).length}, tram ${res.villes.filter(v => v.m.includes('tram')).length}) ; extraits : ${new Set(res.villes.map(v => v.geofabrik)).size}`);
+    for (const x of r.noPlace) console.log(`sans ville : ${x}${rows.secours?.[x.split(' ')[0]] ? ' — ' + rows.secours[x.split(' ')[0]] : ''}`);
     if (r.extractChanged.length) console.log('extrait changé : ' + r.extractChanged.join(' ; '));
     if (r.partial.length) console.log('cercle pas tout entier dans l’extrait : ' + r.partial.join(' ; '));
     if (res.missing.length) console.log('sans extrait (attendent) : ' + res.missing.join(', '));
@@ -323,5 +419,5 @@ function stringify(cat) {
     return `{\n${top.join(',\n')}\n}\n`;
 }
 
-module.exports = {systemsOf, placesOf, merge, isCity, qClasses, qNear, extractsOf, pickExtract, newId, radiusOf, continentOf, circle, inGeom, stringify, qSystems, qPlaces, METRO, TRAM};
+module.exports = {systemsOf, placesOf, merge, rescue, qRescue, qStations, bareName, nameTries, isCity, qClasses, qNear, extractsOf, pickExtract, newId, radiusOf, continentOf, circle, inGeom, stringify, qSystems, qPlaces, METRO, TRAM};
 if (require.main === module) main().catch(e => { console.error(e.stack || e); process.exit(1); });
