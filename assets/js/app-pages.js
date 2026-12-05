@@ -4,6 +4,8 @@
  *   à droite : bouton principal bleu, 2 boutons au plus, « ⋯ » pour le reste, puis ⭐.
  * - Tout en-tête de page (.page-header) de #workspace est rangé pareil, même s’il n’a pas été fait par UI.pageHeader
  *   (UI.harmonizePageHeader : mêmes éléments, mêmes écouteurs ; les boutons sont déplacés, jamais recréés).
+ * - ⚙ Chaque barre d’en-tête est « à la carte » (app-barres.js, UI.bars) : data-bar-key, « ⚙ Réorganiser cette barre… » dans ⋯,
+ *   une seule ligne sur grand écran (le reste passe dans ⋯) ; la règle K5 ci-dessus donne seulement la place de départ.
  * - UI.autoSave(...) : dans les Réglages, chaque changement est gardé tout de suite ; « ✓ Enregistré » à droite du titre
  *   et un message H7 avec « ↶ Annuler » pour le dernier changement.
  */
@@ -66,11 +68,12 @@
      * - icon : l’icône du titre (par défaut : celle du menu) ; title / titleHtml : le nom (jamais un nombre : le nombre va dans la barre H10) ;
      * - help : une phrase d’aide (HTML), helpId pour la mettre à jour ; back : un lien « ← Tous les… » (HTML) ;
      * - primary : le bouton principal bleu (HTML) ; actions : [HTML] (2 visibles, le reste dans « ⋯ ») ; more : [HTML] toujours dans « ⋯ » ;
-     * - saved : true sur une page de réglages (« ✓ Enregistré ») ; detail : true pour la page d’un élément (« Listes · Recueils »).
+     * - saved : true sur une page de réglages (« ✓ Enregistré ») ; detail : true pour la page d’un élément (« Listes · Recueils ») ;
+     * - barKey : la clé stable de la barre (⚙ Réorganiser cette barre…, app-barres.js) ; sans elle, une clé « auto:… » d’après la page.
      */
     UI.pageHeader = (o = {}) => {
         const icon = o.icon ?? '';
-        const attrs = [o.where != null ? `data-ph-where="${esc(o.where)}"` : '', o.detail ? 'data-ph-detail' : '', o.attrs || ''].filter(Boolean).join(' ');
+        const attrs = [o.where != null ? `data-ph-where="${esc(o.where)}"` : '', o.detail ? 'data-ph-detail' : '', o.barKey ? `data-bar-key="${esc(o.barKey)}"` : '', o.attrs || ''].filter(Boolean).join(' ');
         const acts = [].concat(o.actions || []).filter(Boolean), more = [].concat(o.more || []).filter(Boolean);
         const where = o.where != null ? o.where : '';
         return `<header class="page-header ui-ph${o.cls ? ' ' + o.cls : ''}"${attrs ? ' ' + attrs : ''}><div class="ui-ph-text">${o.back || ''}<span class="eyebrow">${esc(where)}</span>`
@@ -159,7 +162,7 @@
         let more = acts.querySelector(':scope > details.ui-ph-more');
         const saved = acts.querySelector(':scope > .ui-ph-saved');
         const star = acts.querySelector(':scope > [data-sc-star]');
-        const items = [...acts.children].filter(el => el !== more && el !== saved && el !== star).concat(more ? [...more.querySelector('.ui-ph-menu').children] : []);
+        const items = [...acts.children].filter(el => el !== more && el !== saved && el !== star).concat(more ? [...more.querySelector('.ui-ph-menu').children] : []).filter(el => !el.hasAttribute('data-bar-cfg'));
         const vis = items.filter(shown);
         const primary = vis.find(isPrimary) || null;
         const reset = vis.find(isReset) || null;
@@ -170,6 +173,20 @@
         const front = [reset, ...others].filter(Boolean).slice(0, 2); // (data-ph-more : toujours dans ⋯, ex. « 🖼 Cadres… », heritage-cadres-pages.js)
         const over = items.filter(x => x !== primary && !front.includes(x));
         if (reset && !reset.children.length && !same(reset.textContent.trim(), '↺ Remettre comme au départ')) reset.textContent = '↺ Remettre comme au départ';
+        // ⚙ la barre à la carte (app-barres.js) : la règle ci-dessus donne la place de départ de chaque bouton, les choix gardés
+        // (Affiché / Dans ⋯ / Masqué, l'ordre) et la place sur la ligne font le reste ; « ⚙ Réorganiser cette barre… » au bout du ⋯
+        const B = UI.bars;
+        if (B && head.closest('#workspace') && !head.hasAttribute('data-bar-own') && !acts.hasAttribute('data-bar-own')) { // (data-bar-own : la page range sa barre elle-même)
+            const key = head.getAttribute('data-bar-key') || acts.getAttribute('data-bar-key') || B.autoKey(head);
+            if (acts.getAttribute('data-bar-key') !== key) { acts.setAttribute('data-bar-key', key); acts._barSig = ''; acts._barFit = Infinity; }
+            const first = !acts.dataset.barInit; acts.dataset.barInit = '1';
+            if (first) [primary, ...front, ...over].filter(Boolean).forEach((el, i) => { if (!el.dataset.barN) el.dataset.barN = String(i); }); // l'ordre K5 : bouton bleu, ↺, 2 boutons, le reste
+            const shownDefs = () => items.filter(x => x.dataset.barDef === 'button' && x !== primary).length;
+            B.prepare(acts, el => (first ? ((el === primary || front.includes(el)) && !el.hasAttribute('data-ph-more') ? 'button' : 'menu')
+                : el === primary || (el.parentElement === acts && !el.hasAttribute('data-ph-more') && shownDefs() < 2) ? 'button' : 'menu'));
+            B.arrange(acts);
+            if (saved && acts.firstElementChild !== saved) acts.prepend(saved);
+        } else {
         if (over.length && !more) { more = document.createElement('details'); more.className = 'ui-ph-more'; more.innerHTML = moreHtml; }
         const want = [saved, primary, ...front, over.length ? more : null, star].filter(Boolean);
         const cur = [...acts.children];
@@ -179,6 +196,7 @@
             const curM = [...menu.children];
             if (over.length !== curM.length || over.some((x, i) => curM[i] !== x)) over.forEach(x => menu.appendChild(x));
             if (!over.length) more.remove();
+        }
         }
         // ⭐ en dernier (les listes, Fiches, Enquêtes, Graphiques)
         if (!star) window.LCNDA_EXT?.shortcuts?.placeStar?.();
@@ -201,7 +219,7 @@
      * Une seule écoute sur #workspace dans les Réglages : après chaque changement fait dans la page (case, menu, curseur, glisser, bouton),
      * on lit les réglages gardés sur cet ordinateur ; s’ils ont changé : « ✓ Enregistré » à droite du titre + « ↶ Annuler » (H7).
      * Une page qui garde un brouillon (Réglages des tableaux, des animaux, Montage…, ADN) donne sa fonction save() avec UI.autoSave. */
-    const VOLATILE = /^(lcnda-listbar:|lcnda-sort:|lcnda-view:|lcnda-journal-erreurs|lcnda-abc-)|ui-sections|reglages-ouverts|last-route|-ui-v\d|ui-state|recent|-tab$|-open$|warned|dashboard-recent|-groups$|organiser-vus|toolbar-sets|succ-chrono-act/; // succ-chrono-act : l’heure du dernier geste (chronomètre du successoral), pas un réglage ; lcnda-abc- : l’alphabet regardé dans l’outil 🔤 Alphabets (Réglages → Calendriers), pas un réglage
+    const VOLATILE = /^(lcnda-barres$|lcnda-listbar:|lcnda-sort:|lcnda-view:|lcnda-journal-erreurs|lcnda-abc-)|ui-sections|reglages-ouverts|last-route|-ui-v\d|ui-state|recent|-tab$|-open$|warned|dashboard-recent|-groups$|organiser-vus|toolbar-sets|succ-chrono-act/; // succ-chrono-act : l’heure du dernier geste (chronomètre du successoral), pas un réglage ; lcnda-abc- : l’alphabet regardé dans l’outil 🔤 Alphabets (Réglages → Calendriers), pas un réglage
     const snap = () => { const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && !VOLATILE.test(k)) o[k] = localStorage.getItem(k); } } catch (_) {} return o; };
     const write = v => Object.entries(v).forEach(([k, x]) => { try { if (x == null) localStorage.removeItem(k); else localStorage.setItem(k, x); } catch (_) {} });
     let page = {token: -1, base: null, save: null, redraw: null, label: '', timer: 0};

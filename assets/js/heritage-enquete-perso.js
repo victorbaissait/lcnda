@@ -34,6 +34,8 @@
  *     17. 📒 « Comme dans les fiches » (heritage-fiches.js, LCNDA_EXT.fichesBlocks) et 📷 enquête photo reliée (perso.fb).
  * 18. ⭐ « Mes blocs » (heritage-mes-blocs.js, chargé avant) : dans « ＋ Ajouter un bloc », les blocs à soi faits pour les Enquêtes (Réglages →
  *     Éditeur de blocs) et « ＋ Créer mon bloc… » (l'éditeur, « Enquêtes » déjà coché) ; le bloc posé suit sa définition.
+ * 19. ⚙ La barre du haut (clé « enquete », app-barres.js, data-bar-own : rangée ici, d'après « Boutons du haut ») : « 🧩 Organiser » et « ⏱ »
+ *     y viennent (plus de 2e ligne) ; « ⚙ Réorganiser cette barre… » au bout du ⋯ ouvre « Boutons du haut » ; ce qui ne tient pas passe dans ⋯.
  * Mode consultation : rien à modifier, la page telle qu'elle a été rangée. Essais : tests/test-mes-blocs.js, tests/test-enquete-perso.js, tests/test-enquete-blocs.js,
  * tests/test-fiches-blocs-communs.js (les blocs riches dans une fiche)
  */
@@ -941,6 +943,9 @@
         };
         const grid = document.createElement('div'); grid.className = 'enq-grid'; grid.dataset.enqGrid = ''; grid.dataset.dndOff = ''; grid.dataset.ordOff = ''; // les blocs ont leur poignée à eux (heritage-dnd.js ne s'en mêle pas)
         (summary || meta || page.querySelector(':scope > .page-header'))?.after(grid);
+        // ⚙ « 🧩 Organiser » et « ⏱ » rejoignent la ligne des boutons du haut (une seule ligne ; ce qui ne tient pas passe dans ⋯, app-barres.js)
+        const hrow = page.querySelector(':scope > .page-header > .ui-ph-actions');
+        if (meta && hrow) { const mo = hrow.querySelector(':scope > details.ui-ph-more'); hrow.insertBefore(meta, mo || hrow.querySelector(':scope > .h-sc-star')); UI().bars?.schedule?.(hrow); }
         const sum = (key, icon, title, eyebrow, body, acts = '') => `<div class="investigation-summary enq-sum-one"><article class="enq-sum" data-enq-sum="${key}"><div class="section-title enq-gen-head"><div><span class="eyebrow">${esc(eyebrow)}</span><h3><span aria-hidden="true">${esc(icon)}</span> ${esc(title)}</h3></div><div class="page-actions">${acts}</div></div><div class="enq-sum-body">${body}</div></article></div>`;
         const pen = f => (ro ? '' : `<button type="button" class="icon-action icon-edit" data-enq-text="${f}" title="${esc(T('Écrire ici'))}" aria-label="${esc(T('Écrire ici'))}">${PEN}</button>`);
         const gen = {
@@ -1322,6 +1327,9 @@
             if (st === 'button' && row) { if (el.closest('.ui-ph-menu')) el.classList.add('button', 'small', 'secondary'); el.classList.add('enq-hbtn'); more && more.parentElement === row ? row.insertBefore(el, more) : row.appendChild(el); }
             else if (st === 'menu' && menu) { if (el.classList.contains('enq-hbtn') || !el.closest('.ui-ph-menu')) el.classList.remove('button', 'small', 'secondary', 'enq-hbtn'); menu.appendChild(el); }
         });
+        // ⚙ la barre « enquete » se range ici (ses réglages : ceux de l'enquête) ; app-barres.js y met « ⚙ Réorganiser cette barre… »
+        // au bout du ⋯ (il ouvre « Boutons du haut ») et fait passer dans ⋯ ce qui ne tient pas sur la ligne
+        if (row) { row.setAttribute('data-bar-key', 'enquete'); row.setAttribute('data-bar-own', ''); row._barOpen = openButtonsDialog; UI().bars?.arrange?.(row); }
         // le ⋯ : seulement s'il lui reste une action ; un menu vide disparaît
         if (more) more.hidden = e.head.st.more === 'hidden' || ![...(menu?.children || [])].some(c => !c.hidden);
         const star = head.querySelector('.h-sc-star'); if (star) star.hidden = e.head.st.star === 'hidden';

@@ -1,6 +1,6 @@
 /* LCNDA — K14 « ⋯ » et clic droit : toujours le même menu d'actions de l'app (UI.menuAt, maquette harmonisation K14, validée).
  * - « ⋯ » fait d'un <details> (en-têtes de page, vignettes…) : un clic ouvre UI.menuAt avec les mêmes boutons (cliqués pour de vrai :
- *   leurs écouteurs ne changent pas).
+ *   leurs écouteurs ne changent pas) ; sans ceux qui sont cachés (hidden, « Masqué » d'une barre à la carte : data-bar-hidden, app-barres.js).
  * - Clic droit sur une ligne de liste, une vignette, une carte : le menu de son « ⋯ » à l'endroit de la souris, sinon un menu fait
  *   de ses boutons (↗ Ouvrir d'abord, 🗑 Supprimer en rouge en bas).
  * - Clic droit sur un objet d'un éditeur (dessin, mise en page, présentation, tableau, maison) : Couper, Copier, Coller, Dupliquer,
@@ -52,7 +52,7 @@
     const MORE_DETAILS = 'details.ui-ph-more, details.ui-more, details.ui-card-more';
     function detailsItems(d) {
         const menu = d.querySelector(':scope > :not(summary)'); if (!menu) return [];
-        return itemsOf([...menu.querySelectorAll('button, a[href], label.button, label[for], label:has(input[type=file])')].filter(b => !b.closest('summary') && b.closest('details') === d));
+        return itemsOf([...menu.querySelectorAll('button, a[href], label.button, label[for], label:has(input[type=file])')].filter(b => !b.closest('summary') && b.closest('details') === d && !b.closest('[hidden], [data-bar-hidden]') && b.style.display !== 'none')); // (« Masqué » d'une barre à la carte, app-barres.js : nulle part)
     }
     function openDetailsMenu(d, at = null) {
         const sum = d.querySelector(':scope > summary'), items = detailsItems(d); if (!items.length) return false;

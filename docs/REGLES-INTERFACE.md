@@ -133,6 +133,16 @@ Maquette : `docs/design/harmonisation-L.html` (versions « Proposé »).
 - **L5 Une seule aide grise sous les champs** : `.ui-hint` (12,5 px, gris #666 / #a5abb6 en sombre, interligne 1,45, 4 px sous le champ, 60 lettres au plus), sous le champ (sous le texte pour un interrupteur ou une case), une ou deux phrases, puis « En savoir plus (FAQ) → » ; le « ? » C8 reste pour le pourquoi ; une seule ligne à la fois : ⛔ K1 > ⚠️ / ✓ Compris > aide (`.is-ok`, `.is-error`). Plus de classe d’aide propre à un outil.
 - **L6 Chercher dans une page des Réglages** : toute page de plus de ~20 lignes ou 4 cadres a la case C1 sous l’en-tête K5, collée en haut ; « / », Échap, × ; filtre lignes, réglages, titres, aides et touches ; « 2 sur 22 » sur les rubriques, cadres avec un résultat ouverts, les autres repliés en une ligne grise ; lettres surlignées ; « N lignes · N cachées · Tout montrer » ; rien trouvé : ligne K10 avec « 🔍 Chercher dans tous les Réglages » ; vidée en quittant la page.
 
+## Barres d'actions (validé)
+
+- **Barres d'actions : ⚙ Réorganiser dans ⋯, une ligne sur grand écran, débordement dans ⋯.** Toute barre de boutons du haut d'une page qui a un menu « ⋯ » est « à la carte » : `assets/js/app-barres.js` (`UI.bars`), essais `tests/test-barres.js`.
+  - La barre porte une clé stable `data-bar-key` (`UI.pageHeader({barKey: 'fiche'})`, ou `data-bar-key` sur `<header class="page-header">`) ; sans clé, l'en-tête rangé par K5 en reçoit une (`auto:module:…`). Chaque bouton : `data-bar-item="id"` (sinon tiré de son `data-…` ou de son nom), `data-bar-def="button|menu"` pour sa place de départ (sinon la règle K5).
+  - Au bout du ⋯ : « ⚙ Réorganiser cette barre… » : chaque bouton « Affiché » / « Dans ⋯ » / « Masqué », ⠿ glisser ou ↑ / ↓, « ↺ Réinitialiser », « ↶ Annuler » pour chaque changement (jamais `confirm()`). « ⋯ » et « ⚙ Réorganiser » ne se cachent jamais. Gardé sur l'appareil (`lcnda-barres`, une entrée par clé).
+  - Grand écran : une seule ligne ; ce qui ne tient pas passe tout seul dans ⋯ (mesuré, ResizeObserver). ≤ 600 px : la barre peut passer à la ligne, jamais de débordement à 390 px.
+  - Les deux états d'une même page (lecture / organisation) gardent les mêmes boutons aux mêmes places (une seule clé) ; un bouton d'organisation (« ＋ Bloc ») reste en lecture et y passe tout seul.
+  - Une page qui range déjà sa barre elle-même (enquête : « Boutons du haut » ; fiche personne : « Boutons de l'en-tête ») garde son réglage : `data-bar-own` (débordement seulement) et « ⚙ Réorganiser cette barre… » ouvre sa propre fenêtre.
+  - Consultation, base en lecture seule, appareil invité : la barre telle qu'elle a été rangée, sans « ⚙ Réorganiser ».
+
 ## Premier lancement et base d'exemple (validé)
 
 Maquette : `docs/design/premier-lancement.html`. Code : `lib/premier.php`, `lib/exemple.php`, `assets/js/app-premier.js`, `assets/css/premier.css`. Test : `tests/test-premier-lancement.js`.

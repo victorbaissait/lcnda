@@ -1,0 +1,27 @@
+/* LCNDA — ⚙ Barres d'actions à la carte (assets/js/app-barres.js ; docs/REGLES-INTERFACE.md « Barres d'actions »).
+   Un bouton « Masqué » n'est nulle part ; grand écran : une seule ligne (ce qui ne tient pas passe dans ⋯, mesuré par app-barres.js) ;
+   petit écran (≤ 600 px) : la barre peut passer à la ligne. Traits noirs, coins carrés, ombre bleue : ceux des menus ⋯ et des fenêtres. */
+[data-bar-hidden] { display: none !important; }
+.bar-measure { position: fixed !important; left: -10000px !important; top: 0 !important; visibility: hidden !important; pointer-events: none !important; display: flex !important; flex-wrap: nowrap !important; width: auto !important; contain: layout style; }
+@media (min-width: 601px) {
+    #workspace .page-header .ui-ph-actions[data-bar-key] { flex-wrap: nowrap; max-width: 100%; }
+}
+@media (max-width: 600px) {
+    #workspace .page-header .ui-ph-actions[data-bar-key] { flex-wrap: wrap; justify-content: flex-start; max-width: 100%; }
+}
+/* « ⚙ Réorganiser cette barre… » : toujours au bout du ⋯, séparé des actions */
+.ui-ph-menu > [data-bar-cfg] { box-shadow: inset 0 2px 0 var(--line, #d9d9d9) !important; margin-top: 4px !important; padding-top: 9px !important; color: var(--muted, #555) !important; }
+.ui-ph-menu > [data-bar-cfg]:only-child { box-shadow: none !important; margin-top: 0 !important; padding-top: 7px !important; }
+/* une enquête : « 🧩 Organiser » et « ⏱ » dans la même ligne que les autres boutons */
+.ui-ph-actions > .enq-meta-bar { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin: 0; flex: 0 0 auto; }
+.ui-ph-actions > .enq-meta-bar > .button { min-height: 36px; padding: 7px 12px; font-size: 13px; white-space: nowrap; }
+@media (max-width: 600px) { .ui-ph-actions > .enq-meta-bar { flex-wrap: wrap; } }
+/* la fenêtre « Réorganiser cette barre » : la liste de « Boutons de l'en-tête » (apparence.css), une phrase en bas */
+.bar-cfg-dlg .bar-cfg-note { margin: 12px 0 0; font-size: 13px; }
+.bar-cfg-dlg .lc-hh-order { max-width: 100%; }
+@media (max-width: 600px) { .bar-cfg-dlg .lc-hh-order .order-row > .lc-hh-seg { flex: 1 1 100%; order: 5; } }
+:root[data-theme="dark"] .ui-ph-menu > [data-bar-cfg] { box-shadow: inset 0 2px 0 #3a3a3a !important; color: #cfcfcf !important; }
+/* ↑ / ↓ toujours visibles dans cette fenêtre (au clavier aussi : Alt + ↑ / ↓ sur ⠿), même avec une souris (editeurs.css les cache ailleurs) */
+dialog.bar-cfg-dlg .lc-hh-order .ord-row .ord-arrow { display: inline-flex !important; }
+/* un ⋯ fermé ne prend aucune place (Chrome garde une boîte au contenu d'un <details> fermé : elle « dépasserait » de l'écran) */
+[data-bar-key] > details.ui-ph-more:not([open]) > .ui-ph-menu { display: none; }

@@ -19,6 +19,7 @@
  *  - l'ancien rangement de la page simple « fiche d'animal » ('genealogie-pet-sections') est repris une fois dans l'ordre
  *    des blocs des animaux (migratePetLayout).
  * API : window.LCNDA_SECTIONS (aussi pour les essais) ; app.js appelle renderSheet() pour le corps de la fiche.
+ * ⚙ Le ⋯ de l'en-tête de la fiche : « ⚙ Réorganiser cette barre… » (le nom commun, app-barres.js) ouvre « Boutons de l'en-tête » (app-apparence.js).
  */
 (() => {
     'use strict';
@@ -796,7 +797,7 @@
             {key: 'print', icon: '🖨', label: 'Imprimer', run: () => { const b = document.querySelector('#workspace [data-print-person]'); if (b) b.click(); else UI().printPage?.(A().personName?.(p) || ''); }},
             '-',
             {key: 'arrange', icon: '⚙️', label: 'Ranger les sections…', run: () => openArrangeDialog()},
-            {key: 'head-buttons', icon: '⚙️', label: 'Boutons de l’en-tête…', run: () => (ext.openHeadButtons ? ext.openHeadButtons() : openSheetsPage('lc-hh-buttons'))}, // la fenêtre, sur la fiche (app-apparence.js)
+            {key: 'head-buttons', icon: '⚙', label: 'Réorganiser cette barre…', run: () => (ext.openHeadButtons ? ext.openHeadButtons() : openSheetsPage('lc-hh-buttons'))}, // « Boutons de l’en-tête » : la fenêtre, sur la fiche (app-apparence.js) ; le même nom que dans toutes les barres (app-barres.js) ; jamais caché
             '-',
             ext.readingAid ? {key: 'reading-aid', icon: '📜', label: 'Aide à la lecture des actes…', run: () => ext.readingAid.open()} : null, // heritage-lecture-autrefois.js
             ext.autrefois ? {key: 'autrefois', icon: '🪙', label: 'Convertisseur d’autrefois…', run: () => ext.autrefois.open()} : null,

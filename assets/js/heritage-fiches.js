@@ -16,6 +16,8 @@
  * (LCNDA_SIDE_FOLDERS.tree, app-side-folders.js) ; rangé dans la base (lib/topic_sheets.php : topic_sheet_folders, topic_sheets.folder).
  * Consultation (et invités du réseau) : on voit et on parcourt les dossiers, rien ne se range.
  * ⭐ « Mes blocs » (heritage-mes-blocs.js) : dans « ＋ Ajouter un bloc », les blocs à soi faits pour les Fiches, et « ＋ Créer mon bloc… ».
+ * ⚙ La barre du haut d'une fiche (clé « fiche », app-barres.js) : la même en lecture et en organisation (✏️ Organiser / ✓ Terminé,
+ * ＋ Bloc, ⤓ Exporter ▾, 🖨 Imprimer, ⋯, ⭐) ; « ⚙ Réorganiser cette barre… » dans ⋯ ; une ligne sur grand écran, le reste dans ⋯.
  */
 (() => {
     'use strict';
@@ -492,9 +494,11 @@
         if (kiosk()) editing = false;
         const ro = kiosk(), bt = (attrs, label, cls = 'secondary') => `<button type="button" class="button ${cls}" ${attrs}>${esc(i18n(label))}</button>`;
         // R1 : l'en-tête commun ; R4 : ⤓ Exporter ▾ et 🖨 Imprimer en haut à droite ; R6 : rien à modifier en consultation
-        const head = UIx().pageHeader ? UIx().pageHeader({where: c.template ? i18n('⭐ Modèle de fiche') : undefined, icon: c.icon || '📒', title: c.title, help: c.subtitle ? esc(c.subtitle) : '', detail: true, cls: 'h-fi-head',
-            primary: ro ? '' : `<button type="button" class="button ${editing ? '' : 'secondary'}" data-fi-mode>${esc(i18n(editing ? '✓ Terminé' : '✏️ Organiser'))}</button>`,
-            actions: [ro ? '' : bt('data-fi-add', '＋ Bloc'), c.template && !ro ? bt('data-fi-use', '＋ Créer une fiche avec ce modèle', '') : '', bt('data-fi-export', '⤓ Exporter ▾'), bt('data-fi-print', '🖨 Imprimer')].filter(Boolean),
+        // ⚙ une seule barre « fiche » pour la lecture et l'organisation (app-barres.js) : les mêmes boutons, à la même place
+        // (« ＋ Bloc » aussi en lecture : il passe en organisation puis ouvre « Ajouter un bloc ») ; une ligne, le reste dans ⋯
+        const head = UIx().pageHeader ? UIx().pageHeader({where: c.template ? i18n('⭐ Modèle de fiche') : undefined, icon: c.icon || '📒', title: c.title, help: c.subtitle ? esc(c.subtitle) : '', detail: true, cls: 'h-fi-head', barKey: 'fiche',
+            primary: ro ? '' : `<button type="button" class="button ${editing ? '' : 'secondary'}" data-fi-mode data-bar-item="mode" data-bar-def="button">${esc(i18n(editing ? '✓ Terminé' : '✏️ Organiser'))}</button>`,
+            actions: [ro ? '' : bt('data-fi-add data-bar-item="add" data-bar-def="button"', '＋ Bloc'), c.template && !ro ? bt('data-fi-use data-bar-item="use"', '＋ Créer une fiche avec ce modèle', '') : '', bt('data-fi-export data-bar-item="export" data-bar-def="button"', '⤓ Exporter ▾'), bt('data-fi-print data-bar-item="print" data-bar-def="button"', '🖨 Imprimer')].filter(Boolean),
             more: [ro ? '' : `<button type="button" data-fi-props>${esc(i18n('⚙️ Titre, icône, couleur'))}</button>`, ro || !ext.cadres?.attrs ? '' : `<button type="button" data-fi-cadreall>${esc(i18n('🖌 Cadre de tous les blocs…'))}</button>`, ro ? '' : `<button type="button" data-fi-copy>${esc(i18n('⧉ Dupliquer'))}</button>`, ro ? '' : `<button type="button" data-fi-versions>${esc(i18n('🕘 Versions'))}${c.versions ? ` (${c.versions})` : ''}</button>`, ro ? '' : `<button type="button" class="danger" data-fi-delete>${esc(i18n('🗑 Supprimer'))}</button>`].filter(Boolean)})
             : `<header class="page-header h-fi-head"><div><h2>${esc(c.icon || '📒')} ${esc(c.title)}</h2></div></header>`;
         const cited = (c.cited_in || []);
@@ -517,7 +521,7 @@
             const d = t.dataset, i = Number(d.fiUp ?? d.fiDown ?? d.fiEdit ?? d.fiDel ?? d.fiDup ?? -1);
             if (kiosk() && (d.fiCadre !== undefined || d.fiCadreall !== undefined || d.fiFrame !== undefined || d.fiDfreeze !== undefined || d.fiMode !== undefined || d.fiAdd !== undefined || d.fiProps !== undefined || d.fiEdit !== undefined || d.fiDelete !== undefined || d.fiCopy !== undefined || d.fiUse !== undefined || d.fiVersions !== undefined)) return toast(i18n('Mode consultation : rien ne peut être modifié.'), 'error');
             if (d.fiMode !== undefined) { editing = !editing; return renderSheet(token); }
-            if (d.fiAdd !== undefined) return addBlock();
+            if (d.fiAdd !== undefined) { if (!editing) { editing = true; renderSheet(token); } return addBlock(); } // ＋ Bloc en lecture : on passe en organisation, puis « Ajouter un bloc »
             if (d.fiProps !== undefined) return editProps();
             if (d.fiCadreall !== undefined) { const dt = t.closest('details'); dt?.removeAttribute('open'); return cadrePage(dt?.querySelector('summary') || t); }
             if (d.fiCadre !== undefined) return cadreBlock(Number(d.fiCadre), t);

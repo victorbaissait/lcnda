@@ -27,6 +27,7 @@
  *  📒 Albums photo (heritage-albums.js, lib/albums.php) : pas une 10ᵉ case (la grille 3 × 3 reste entière) ; la case « 📚 Recueils »
  *  devient le couple « 📚 Recueils | 📒 Albums photo » (petit choix dessous, le dernier retenu : lastBook) ; « ☑ Choisir plusieurs »
  *  → « 📒 Mettre dans un album… », ☑ Cocher → la barre commune, clic droit, « ⋯ » d'un document.
+ *  - ⚙ barres du haut : clés « documents » (la liste) et « document » (un document ouvert) ; app-barres.js (« ⚙ Réorganiser cette barre… »).
  */
 (() => {
     'use strict';
@@ -863,7 +864,7 @@
         if (cur && !byId(cur)) { lost = !failed && /^#documents\/\d/.test(location.hash) ? cur : 0; cur = 0; if (lost) history.replaceState(null, '', hashFor(0)); }
         if (cur) return showDoc(cur, token);
         const ro = kiosk();
-        ws.innerHTML = `<section class="page ong-page" data-ong-page="documents">${UI().pageHeader ? UI().pageHeader({title: 'Documents', icon: '📄',
+        ws.innerHTML = `<section class="page ong-page" data-ong-page="documents">${UI().pageHeader ? UI().pageHeader({title: 'Documents', icon: '📄', barKey: 'documents',
             help: 'Les médias et pièces d’archives de ta base, comme les personnes : la liste à gauche (A → Z, 👤 par personne, 📚 par recueil ou en 📁 dossiers), la fiche à droite.',
             primary: ro ? '' : '<button type="button" class="button" data-ong-import>⤒ Importer des documents</button>',
             actions: [ro || !window.LCNDA_IMPORT_DOSSIER ? '' : `<button type="button" class="button secondary" data-ong-importdir title="${esc(T('Toutes les images et tous les PDF d’un dossier et de ses sous-dossiers'))}">${esc(T('📁 Importer un dossier'))}</button>`, ro ? '' : `<button type="button" class="button secondary" data-ong-pick aria-pressed="${pick.on}">${esc(T('☑ Choisir plusieurs'))}</button>`, '<button type="button" class="button secondary" data-ong-medias>↗ Listes → Médias</button>'].filter(Boolean)}) : '<h1>Documents</h1>'}
@@ -944,7 +945,7 @@
         const field = (k, v, raw = false) => v ? `<dt>${esc(k)}</dt><dd>${raw ? v : esc(v)}</dd>` : '';
         const ppl = d.people || [];
         ws.innerHTML = `<section class="page ong-page ong-docpage" data-ong-page="document" data-ong-id="${id}">
-            ${UI().pageHeader({where: ['Documents', ...path].join(' › '), icon, title: d.title, help: esc(help || 'Document de ta base.'), detail: true,
+            ${UI().pageHeader({where: ['Documents', ...path].join(' › '), icon, title: d.title, help: esc(help || 'Document de ta base.'), detail: true, barKey: 'document', // ⚙ app-barres.js
                 primary: ro ? '' : '<button type="button" class="button" data-ong-edit>✎ Modifier</button>',
                 // 🔎 Enquête photo (heritage-enquete-photo.js) : à côté de l'Atelier ; devient « 🔎 Enquête · 5 indices · lieu probable » ; en consultation, seulement s'il y en a une
                 actions: ro ? [ext.enquetePhoto ? epBtn(d) : ''].filter(Boolean) : [isImg && ext.openActTranscriber ? `<button type="button" class="button secondary" data-ong-tx title="${esc(T('Ouvrir l’outil de transcription complet sur cette image'))}">${esc(T('📜 Atelier de transcription'))}</button>` : '', ext.enquetePhoto ? epBtn(d) : '', SF()?.rangeButtonHtml ? SF().rangeButtonHtml('document', id, d.title) : ''].filter(Boolean), more})}

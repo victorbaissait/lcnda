@@ -8,7 +8,7 @@
  * - Cocher « Carte de sa vie » → un bouton carré 🗺 (bulle « Carte de sa vie »), absent du menu ⋯, le clic ouvre la carte.
  * - « ↶ Annuler » (K2) ; ordre changé (Alt + ↑) gardé après rechargement ; un module ajouté plus tard vient tout seul (décoché).
  * - 🖨 « Dans ⋯ » : « Imprimer » revient dans le menu ⋯ ; « Caché » : nulle part. ⋯ ne peut pas être caché (toujours là tant qu'il reste une action).
- * - ⋯ → « ⚙️ Boutons de l'en-tête… » : la fenêtre, sur la fiche ; tout s'applique tout de suite (bouton, Dans ⋯, Caché, ordre dans la
+ * - ⋯ → « ⚙ Réorganiser cette barre… » (anciennement « ⚙️ Boutons de l'en-tête… », le nom commun des barres, app-barres.js) : la fenêtre, sur la fiche ; tout s'applique tout de suite (bouton, Dans ⋯, Caché, ordre dans la
  *   rangée et dans le menu), ↶ Annuler, « ↺ Comme au départ », clavier (← →) ; « Plus de réglages » → le bon cadre des Réglages.
  * - Un ancien réglage (sans v : 🖨 décoché) est relu « Dans ⋯ ».
  * - 390 px : tout en bouton, l'en-tête ne déborde pas ; la fenêtre en sombre à 390 px. Aucune erreur dans la console.
@@ -203,7 +203,7 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env: envFor(tmp)});
         // ── ⋯ → « ⚙️ Boutons de l'en-tête… » : la fenêtre, sur la fiche ──
         const openDlg = async page => {
             await page.click('#workspace .person-hero-actions [data-fsec-hero-more]'); await page.waitForSelector('.ui-actmenu');
-            await page.locator('.ui-actmenu button', {hasText: 'Boutons de l’en-tête'}).click();
+            await page.locator('.ui-actmenu button', {hasText: 'Réorganiser cette barre'}).click(); // (« ⚙️ Boutons de l’en-tête… » s’appelle maintenant comme dans toutes les barres)
             await page.waitForSelector(`${DLG} .order-row`, {timeout: 10000}); await page.waitForTimeout(300);
         };
         const closeDlg = async page => { await page.keyboard.press('Escape'); await page.waitForTimeout(300); if (await page.$('dialog.lc-hh-modal[open]')) { await page.click('dialog.lc-hh-modal [data-h-close]'); await page.waitForTimeout(300); } };

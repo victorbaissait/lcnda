@@ -549,6 +549,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `lcnda-archives-dispo` | local | heritage-archives-dispo.js | oui |  |
 | `lcnda-autrefois-region` | local | heritage-lecture-autrefois.js (+1) | oui |  |
 | `lcnda-autrefois-tab` | local | heritage-lecture-autrefois.js | oui |  |
+| `lcnda-barres` | local | app-barres.js (+1) | oui |  |
 | `lcnda-bp-tab` | session | heritage-board-kit.js (+1) | non | sessionStorage : passager (cet onglet) |
 | `lcnda-bunker` | local | heritage-bunker.js | non | les parties et coloriages : des données |
 | `lcnda-bunker-records` | local | heritage-bunker.js | non | scores et records : des données |

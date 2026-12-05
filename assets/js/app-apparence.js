@@ -13,6 +13,7 @@
  *    localStorage['genealogie-person-header'] = {frame: 'show'|'hide', order: [...], hidden: [...], cols: 1|2, pf: 'button'|'badges'}
  *    + on: ['m_<action>'] (actions du menu ⋯ montrées en bouton, cachées au départ), names: {'m_<action>': [icône, nom]} ;
  *    order mêle les boutons et les actions du menu. Ancien réglage sans « on » : rien ne change (⋯ ne se cache plus : il reste tant qu'il a une action).
+ *    « ⚙ Réorganiser cette barre… » (m_head-buttons, le nom commun à toutes les barres, app-barres.js) ne peut pas être « Caché ».
  * 3. Boutons en haut à droite (Réglages → Apparence → « Boutons en haut à droite ») : ordre et boutons montrés.
  *    localStorage['genealogie-topbar-buttons'] = {order: [...], hidden: [...]} (🧮 et 🧓 : leur propre réglage)
  * Les clés suivent la base et les « 💾 Réglages enregistrés » (comme tous les réglages « genealogie-* »).
@@ -448,6 +449,7 @@
      * dans le menu ⋯ si on décoche le bouton. */
     const TWIN = {print: 'print', toutsur: 'search'}; // clé dans le menu → clé du bouton
     const MK = k => 'm_' + k, isMenuKey = k => /^m_/.test(String(k || ''));
+    const NO_HIDE = 'm_head-buttons'; // « ⚙ Réorganiser cette barre… » : jamais caché (sinon plus moyen de revenir ici depuis la fiche)
     const okMenuKey = k => typeof k === 'string' && /^m_[a-z0-9-]{1,48}$/.test(k);
     /* Chaque bouton (HEAD_BUTTONS) et chaque action du menu ⋯ a l'un de trois états : « Bouton » (carré dans l'en-tête),
      * « Dans ⋯ » (dans le menu ⋯, à sa place dans la liste) ou « Caché » (nulle part). Rangement (v: 2) :
@@ -468,7 +470,7 @@
             lay: ['c1', 'c2', 'r2'].includes(v.lay) ? v.lay : Number(v.cols) === 2 ? 'c2' : 'r2', pf: v.pf === 'badges' ? 'badges' : 'button', on, off, names}; // r2 : sur 2 lignes (défaut) · c1 : 1 colonne · c2 : 2 colonnes
     }
     /** l'état d'un bouton ou d'une action : 'button' | 'menu' | 'hidden' (⋯ : toujours 'button') */
-    const stateOf = (cfg, k) => (k === 'more' ? 'button' : isMenuKey(k) ? (cfg.on.includes(k) ? 'button' : cfg.off.includes(k) ? 'hidden' : 'menu') : cfg.hidden.includes(k) ? 'hidden' : cfg.inMenu.includes(k) ? 'menu' : 'button');
+    const stateOf = (cfg, k) => (k === 'more' ? 'button' : isMenuKey(k) ? (cfg.on.includes(k) ? 'button' : cfg.off.includes(k) && k !== NO_HIDE ? 'hidden' : 'menu') : cfg.hidden.includes(k) ? 'hidden' : cfg.inMenu.includes(k) ? 'menu' : 'button');
     /** sur la fiche : sans menu ⋯ (lecture seule, kiosque), « Dans ⋯ » reste un bouton */
     const liveState = (cfg, k) => { const s = stateOf(cfg, k); return s === 'menu' && isRO() ? 'button' : s; };
     /** les actions du menu ⋯ d'une fiche (sans les traits) */
@@ -641,7 +643,7 @@
         const menu = isMenuKey(k), c = menu ? cat.find(x => MK(x.key) === k) : null, b = menu ? null : HEAD_BUTTONS.find(x => x[0] === k); if (!c && !b) return '';
         const nm = menu ? i18n(c.name) : i18n(b[2]), icon = menu ? c.icon : b[1], more = k === 'more', st = stateOf(cfg, k);
         const note = more ? i18n('Toujours là tant qu’il reste une action dedans.') : menu ? i18n('Action du menu ⋯') : k === 'profils' && !profilsOn() ? i18n('Outil des profils pas chargé.') : k === 'obs' ? i18n('Seulement sur les fiches d’animaux.') : '';
-        const seg = `<div class="segmented lc-hh-seg" role="radiogroup" aria-label="${esc(i18n('Où mettre « {nm} »', {nm}))}">${HH_STATES.map(([v, l]) => `<button type="button" role="radio" data-hh-st="${v}" class="${st === v ? 'is-active' : ''}" aria-checked="${st === v}" tabindex="${st === v ? 0 : -1}"${more && v !== 'button' ? ' disabled' : ''}>${esc(i18n(l))}</button>`).join('')}</div>`;
+        const seg = `<div class="segmented lc-hh-seg" role="radiogroup" aria-label="${esc(i18n('Où mettre « {nm} »', {nm}))}">${HH_STATES.map(([v, l]) => `<button type="button" role="radio" data-hh-st="${v}" class="${st === v ? 'is-active' : ''}" aria-checked="${st === v}" tabindex="${st === v ? 0 : -1}"${(more && v !== 'button') || (k === NO_HIDE && v === 'hidden') ? ' disabled' : ''}>${esc(i18n(l))}</button>`).join('')}</div>`;
         return `<div class="order-row has-visibility lc-hh-row${menu ? ' lc-hh-mrow' : ''} is-${st}" data-order-key="${esc(k)}"><span class="order-grip" draggable="true" aria-hidden="true">⠿</span><span class="order-number">${String(i + 1).padStart(2, '0')}</span><span class="lc-hh-ico" aria-hidden="true">${esc(icon)}</span><b>${esc(nm)}${note ? ` <small class="muted">${esc(note)}</small>` : ''}</b>${seg}<span class="page-actions"><button type="button" class="icon-button small" data-hh-move="-1" title="${esc(i18n('Monter'))}" aria-label="${esc(i18n('Monter'))}">↑</button><button type="button" class="icon-button small" data-hh-move="1" title="${esc(i18n('Descendre'))}" aria-label="${esc(i18n('Descendre'))}">↓</button></span></div>`;
     }
     const hhListHtml = (cfg = headerCfg(), cat = menuCatalog(cfg)) => fullOrder(cfg, cat).map((k, i) => hhRowHtml(cfg, cat, k, i)).join('');

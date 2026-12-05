@@ -24,6 +24,7 @@
  *  « Diagrammes, infographies et cartes » (app-premier.js). En consultation, il ramène à la liste.
  *  API : LCNDA_EXT.diagrammesOnglet = {on, setOn, open, edit, create, trash, restore, render, sidebar, hash, refresh, saved, prefs, current}
  *  Essai : tests/test-onglet-diagrammes.js
+ *  ⚙ La barre du haut d'un diagramme ouvert : clé « diagramme » (app-barres.js : « ⚙ Réorganiser cette barre… » dans ⋯, une ligne, le reste dans ⋯).
  */
 (() => {
     'use strict';
@@ -442,7 +443,7 @@
     /** en lecture (mode consultation, ou 📈 un graphique suivi) : le dessin, ⤓ Exporter */
     async function renderView(ws, d, crumb) {
         const s = await I().resolveLive(I().specOf(d)), fid = followId(d);
-        ws.innerHTML = `<section class="page dgo-page" data-dgo-page="view"><header class="page-header"><div>${crumb}<h2>${esc(d.name)}</h2>${fid ? `<p>${esc(T('📈 Ce diagramme montre un de tes graphiques : il se modifie dans l’Éditeur de graphiques.'))}</p>` : ''}</div>
+        ws.innerHTML = `<section class="page dgo-page" data-dgo-page="view"><header class="page-header" data-bar-key="diagramme"><div>${crumb}<h2>${esc(d.name)}</h2>${fid ? `<p>${esc(T('📈 Ce diagramme montre un de tes graphiques : il se modifie dans l’Éditeur de graphiques.'))}</p>` : ''}</div>
             <div class="page-actions"><button type="button" class="button secondary" data-dgo-nav="all">${esc(T('← Mes diagrammes'))}</button><button type="button" class="button secondary" data-dgo-export="${d.id}">⤓ ${esc(T('Exporter'))}</button>${fid && !kiosk() ? `<button type="button" class="button" data-dgo-editgraph="${esc(fid)}">↗ ${esc(T('Ouvrir dans l’Éditeur de graphiques'))}</button>` : ''}</div></header>
             ${kioskLine()}<div class="card h-dg-big"><div class="h-dg-svg" data-dgo-svg>${I().drawSpec(s)}</div></div><p class="dgo-usedline">${usedHtml(d)}</p></section>`;
         ext.diagramPerso?.mount?.(ws.querySelector('[data-dgo-svg]'), s);
