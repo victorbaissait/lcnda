@@ -1419,7 +1419,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche.js?v=43" defer></script>
 <script src="assets/js/app-recherche-outils.js?v=8" defer></script>
 <script src="assets/js/app-recherche-kit.js?v=4" defer></script><!-- 🔎 🗺 Carte · 🧺 📎 sur les résultats de recherche -->
-<script src="assets/js/app-graphiques.js?v=32" defer></script>
+<script src="assets/js/app-graphiques.js?v=33" defer></script>
 <script src="assets/js/app-side-folders.js?v=4" defer></script>
 <script src="assets/js/sea-route.js?v=1" defer></script>
 <script src="assets/js/heritage.js?v=54" defer></script>
@@ -1472,7 +1472,7 @@ header('X-Content-Type-Options: nosniff');
 
 <script src="assets/js/heritage-atelier-donnees.js?v=5" defer></script><!-- 📊 Données téléchargées : widget du projet, widget du tableau de bord, élément de l’Atelier -->
 <script src="assets/js/heritage-voters.js?v=12" defer></script>
-<script src="assets/js/heritage-widgets.js?v=62" defer></script>
+<script src="assets/js/heritage-widgets.js?v=63" defer></script>
 <script src="assets/js/heritage-shortcuts.js?v=21" defer></script>
 <script src="assets/js/heritage-tabs.js?v=20" defer></script>
 <script src="assets/js/app-onglets-plus.js?v=13" defer></script>

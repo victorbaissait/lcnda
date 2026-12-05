@@ -1505,7 +1505,8 @@
         const datas = await loadData(d);
         if (token !== S().workspaceToken || S().module !== 'graphiques') return;
         // le titre et le texte sont déjà en haut de la page : la carte ne les répète pas
-        ws.querySelector('.card-grid').innerHTML = widgetCard({...d, name: '', note: ''}, '01', 'span-12', datas).replace(/<h3>\s*Mon widget/, '<h3>Résultat');
+        const grid = ws.querySelector('.card-grid'); if (!grid) return; // la page a été remplacée entre-temps
+        grid.innerHTML = widgetCard({...d, name: '', note: ''}, '01', 'span-12', datas).replace(/<h3>\s*Mon widget/, '<h3>Résultat');
         A().bindTableLinks?.();
         ws.querySelector('[data-cs-edit]').addEventListener('click', async () => {
             mode = 'stats'; S().maintenanceTab = 'stats_editor'; await A().setModule('maintenance');

@@ -195,7 +195,9 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
     }
     async function renderGraph(token=++state.workspaceToken) {
         const current = summaryFromState();
-        const waitTimer=setTimeout(()=>{if(token!==state.workspaceToken||state.module!=='graphiques')return;const st=$('#workspace .tree-stage, #workspace .stats-stage');if(st)st.classList.add('is-loading');else $('#workspace').innerHTML=window.LCNDA_UI?.spinner?.(i18n('Chargement du graphique…'))||'';},250); // R10 : l'attente commune (C7)
+        const before=$('#workspace')?.firstElementChild||null; // ce qui est à l'écran avant ce dessin
+        // l'attente ne remplace que ce qui était là avant : une page déjà dessinée qui attend encore ses chiffres (Mes graphiques…) reste, sinon la suite écrit dans le vide (« setting 'innerHTML' »)
+        const waitTimer=setTimeout(()=>{if(token!==state.workspaceToken||state.module!=='graphiques'||($('#workspace')?.firstElementChild||null)!==before)return;const st=$('#workspace .tree-stage, #workspace .stats-stage');if(st)st.classList.add('is-loading');else $('#workspace').innerHTML=window.LCNDA_UI?.spinner?.(i18n('Chargement du graphique…'))||'';},250); // R10 : l'attente commune (C7)
         try{return await renderGraphInner(token,current);}finally{clearTimeout(waitTimer);}
     }
     async function renderGraphInner(token,current){
@@ -226,7 +228,8 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
                 api('tree',{id:state.currentPersonId,mode:'descendants',depth:state.graphDepth,pets:treePets()?1:undefined}),
             ]);
             if(token!==state.workspaceToken||state.module!=='graphiques')return;
-            stageHtml = `<div class="hourglass-grid"><section><span class="section-label">ASCENDANTS</span><div class="tree"><ul><li>${treeHtml(ancestors.tree,{asc:true,level:0,depth:state.graphDepth})}</li></ul></div></section><section><span class="section-label">DESCENDANTS</span><div class="tree"><ul><li>${treeHtml(descendants.tree)}</li></ul></div></section></div>`;
+            const half=(node,opts)=>`<div class="tree">${node?`<ul><li>${treeHtml(node,opts)}</li></ul>`:emptyState({text: 'Aucune relation disponible.', icon:'🔗',hint:'Ajoute des parents, conjoints ou enfants sur la fiche.'})}</div>`; // sans personne (ou disparue) : comme les ascendants
+            stageHtml = `<div class="hourglass-grid"><section><span class="section-label">ASCENDANTS</span>${half(ancestors.tree,{asc:true,level:0,depth:state.graphDepth})}</section><section><span class="section-label">DESCENDANTS</span>${half(descendants.tree)}</section></div>`;
         } else {
             const apiMode = state.graphMode === 'descendants' ? 'descendants' : 'ancestors';
             const data = await api('tree',{id:state.currentPersonId,mode:apiMode,depth:state.graphDepth,pets:treePets()?1:undefined});
