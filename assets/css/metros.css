@@ -133,3 +133,16 @@ dialog.h-modal.h-modal-wide.mtr-plan-dlg { width: var(--modal-win-w, min(1500px,
 :root[data-theme="dark"] .mtr-pl-table th { background: #242424; }
 :root[data-theme="dark"] .mtr-pl-table tbody tr:hover, :root[data-theme="dark"] .mtr-pl-table tr.is-only, :root[data-theme="dark"] .mtr-pl-exit:hover, :root[data-theme="dark"] .mtr-pl-exit.is-on, :root[data-theme="dark"] .mtr-chip-btn:hover { background: #14223d; }
 :root[data-theme="dark"] .mtr-wheel.is-n { color: #ff8a80; }
+/* la liste des villes (des centaines) : filtres métro / tram, continents, pays, badges */
+.mtr-cat-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.mtr-cat-filters .mtr-chip-btn.is-on { background: var(--accent, #2563eb); color: #fff; border-color: transparent; }
+.mtr-cat-filters .mtr-chip-btn.is-on .muted { color: inherit; opacity: .85; }
+.mtr-cat-h { margin: 10px 0 2px; font-size: 1em; }
+.mtr-cat-cont > summary { font-size: 1.02em; }
+.mtr-cat-cc { padding: 8px 0 2px; border-bottom: 1px solid var(--line-soft, rgba(127,127,127,.25)); }
+.mtr-cat-cc[hidden], .mtr-cat-list[hidden] { display: none; }
+.mtr-kb { display: inline-block; font-size: .72em; font-weight: 600; line-height: 1.5; padding: 0 6px; margin-left: 4px; border-radius: 9px; vertical-align: 1px; white-space: nowrap; }
+.mtr-kb.is-metro { background: #dbeafe; color: #1e3a8a; }
+.mtr-kb.is-tram { background: #dcfce7; color: #14532d; }
+:root[data-theme="dark"] .mtr-kb.is-metro { background: #1e3a8a; color: #dbeafe; }
+:root[data-theme="dark"] .mtr-kb.is-tram { background: #14532d; color: #dcfce7; }

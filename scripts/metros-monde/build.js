@@ -27,6 +27,9 @@ const MODES = ['subway', 'light_rail', 'tram', 'trolleybus', 'funicular', 'monor
 const LICENCE = 'ODbL 1.0 (© les contributeurs d’OpenStreetMap) ; Wikidata : CC0 ; images : licence de chaque image (Wikimedia Commons)';
 const ATTR = '© les contributeurs d’OpenStreetMap (ODbL) ; Wikidata (CC0)';
 const NOW_Y = new Date().getUTCFullYear();
+// la version de la fabrication : un pack déjà déposé, fait depuis la même date OpenStreetMap et la même version, n'est pas refait
+// (plan.js) ; changer ce nombre quand le contenu d'un pack change (nouveau champ, autre filtre…)
+const PACK_V = 1;
 
 /* ───────── OPL (osmium cat -f opl) ───────── */
 const unesc = s => String(s).replace(/%([0-9a-fA-F]+)%/g, (m, h) => String.fromCodePoint(parseInt(h, 16)));
@@ -221,7 +224,7 @@ function osmLines(osm, stations) {
     for (const [key, g] of groups) {
         const t = {...(g.routes[0]?.tags || {}), ...(g.master?.tags || {})};
         const ref = String(t.ref || '').slice(0, 12), name = String(t.name || '').slice(0, 120); if (!ref && !name) continue;
-        const id = key.startsWith('m') ? `r${g.master.id}` : `r${g.routes[0].id}`;
+        const id = g.master ? `r${g.master.id}` : `r${g.routes[0].id}`; // (pas key.startsWith('m') : « monorail|… » commence aussi par m)
         let best = [], bestR = null;
         for (const r of g.routes) {
             const seq = [];
@@ -339,10 +342,15 @@ const packOf = (kind, id, cc) => (kind === 'ville' ? `tu-metro_${String(cc).toLo
 const ID_RE = /^tu-[a-z]+(_[a-z]{2,8}){0,2}$/;
 function indexFrom(cat, old = {}) {
     const ov = new Map((old.villes || []).map(e => [e.p, e])), op = new Map((old.pays || []).map(e => [e.c, e]));
-    return {v: 1, _: 'Index des packs « 🚇 Métros, trams et gares du monde » (lot U), refait par scripts/metros-monde/build.js ; size = poids du pack en octets (0 : pas encore fabriqué).',
+    return {v: 1, _: 'Index des packs « 🚇 Métros, trams et gares du monde » (lot U), refait par scripts/metros-monde/build.js ; size = poids du pack en octets (0 : pas encore fabriqué) ; k = continent, m = métro/tram (Wikidata), ns = le nom dans les autres langues.',
         release: 'telech-u-metros', liens: cat.liensSeulement || [],
-        villes: cat.villes.map(v => ({p: v.p, c: v.c, n: v.n, pack: packOf('ville', v.p, v.c), lat: v.lat, lon: v.lon, r: v.r, size: 0, stations: 0, lines: 0, old: 0, modes: [], built: '', ...(ov.get(v.p) ? pick(ov.get(v.p)) : {})})),
+        villes: cat.villes.map(v => ({p: v.p, c: v.c, n: v.n, ...(v.ns && Object.keys(v.ns).length ? {ns: v.ns} : {}), k: v.k || '', m: Array.isArray(v.m) ? v.m : [], pack: packOf('ville', v.p, v.c), lat: v.lat, lon: v.lon, r: v.r, size: 0, stations: 0, lines: 0, old: 0, modes: [], built: '', ...(ov.get(v.p) ? pick(ov.get(v.p)) : {})})),
         pays: cat.pays.map(p => ({c: p.c, n: p.n, pack: packOf('pays', p.c), size: 0, stations: 0, lines: 0, old: 0, systems: 0, built: '', ...(op.get(p.c) ? pick(op.get(p.c)) : {})}))};
+}
+/** l'index écrit une entrée par ligne (des centaines de villes : petit, et les différences restent lisibles) */
+function indexText(ix) {
+    const list = a => `[\n${a.map(e => '  ' + JSON.stringify(e)).join(',\n')}\n ]`;
+    return `{\n${Object.entries(ix).map(([k, v]) => ` ${JSON.stringify(k)}: ${k === 'villes' || k === 'pays' ? list(v) : JSON.stringify(v)}`).join(',\n')}\n}\n`;
 }
 const pick = e => Object.fromEntries(Object.entries(e).filter(([k]) => ['size', 'stations', 'lines', 'old', 'systems', 'modes', 'built', 'images'].includes(k)));
 
@@ -360,7 +368,7 @@ function writePack(pack, outDir, meta) {
 function main() {
     const [kind, id, a, b] = process.argv.slice(2);
     const cat = readJ(process.env.LCNDA_METROS_CATALOGUE || path.join(__dirname, 'villes.json'), null); if (!cat) throw new Error('catalogue illisible');
-    if (kind === 'index') { const out = id; fs.mkdirSync(out, {recursive: true}); const f = path.join(out, 'metros-monde.json'); fs.writeFileSync(f, JSON.stringify(indexFrom(cat, readJ(f, {})), null, 1) + '\n'); console.log('index : ' + f); return; }
+    if (kind === 'index') { const out = id; fs.mkdirSync(out, {recursive: true}); const f = path.join(out, 'metros-monde.json'); fs.writeFileSync(f, indexText(indexFrom(cat, readJ(f, {})))); console.log('index : ' + f); return; }
     if (!['ville', 'pays'].includes(kind) || !id || !a || !b) { console.error('usage : build.js ville <p> | pays <CC> <sources> <sortie> ; build.js index <sortie>'); process.exit(2); }
     const conf = kind === 'ville' ? cat.villes.find(v => v.p === id) : cat.pays.find(p => p.c === id);
     if (!conf) throw new Error('inconnu dans le catalogue : ' + id);
@@ -374,15 +382,18 @@ function main() {
     // le sommaire de la version GitHub (les autres packs gardés)
     const mf = path.join(b, 'telech-u-manifest.json'), m = readJ(mf, {version: '', packs: {}});
     m.version = built; m.packs = m.packs || {};
-    m.packs[w.id] = {name: w.name, size: w.size, sha256: w.sha256, built, rows: w.rows, licence: LICENCE, source: 'OpenStreetMap (Geofabrik) + Wikidata + Wikimedia Commons'};
+    m.packs[w.id] = {name: w.name, size: w.size, sha256: w.sha256, built, rows: w.rows, licence: LICENCE, source: 'OpenStreetMap (Geofabrik) + Wikidata + Wikimedia Commons', osm: src.meta.date || '', pv: PACK_V};
     fs.writeFileSync(mf, JSON.stringify(m, null, 1) + '\n');
     // l'index livré avec l'app
     const xf = path.join(b, 'metros-monde.json'), ix = indexFrom(cat, readJ(xf, {}));
     const e = kind === 'ville' ? ix.villes.find(x => x.p === id) : ix.pays.find(x => x.c === id);
     Object.assign(e, {size: w.size, stations: w.rows, lines: pack.lines.length, old: pack.old.length, built, images: Object.keys(pack.images).length}, kind === 'ville' ? {modes: pack.modes} : {systems: pack.systems.length});
-    fs.writeFileSync(xf, JSON.stringify(ix, null, 1) + '\n');
+    fs.writeFileSync(xf, indexText(ix));
+    // le morceau de ce pack (plan.js fusion : le dernier travail réunit les sommaires et l'index de tous les lots, sans course)
+    fs.mkdirSync(path.join(b, 'parts'), {recursive: true});
+    fs.writeFileSync(path.join(b, 'parts', w.id + '.json'), JSON.stringify({id: w.id, kind, key: kind === 'ville' ? id : conf.c, manifest: m.packs[w.id], index: pick(e)}) + '\n');
     console.log(`${w.id} : ${w.rows} stations, ${pack.lines.length} lignes, ${pack.old.length} anciennes voies de tram${kind === 'pays' ? `, ${pack.systems.length} réseaux de tram` : ''}, ${Object.keys(pack.images).length} images, ${(w.size / 1e6).toFixed(2)} Mo`);
 }
 
-module.exports = {parseOpl, yearOf, fold, stationKind, osmStations, osmLines, oldTrams, wdStations, wdSystems, joinWikidata, buildVille, buildPays, indexFrom, packOf, FIELDS, colour};
+module.exports = {parseOpl, yearOf, fold, stationKind, osmStations, osmLines, oldTrams, wdStations, wdSystems, joinWikidata, buildVille, buildPays, indexFrom, indexText, pick, readJ, packOf, FIELDS, colour, PACK_V, LICENCE};
 if (require.main === module) { try { main(); } catch (e) { console.error(e.stack || e); process.exit(1); } }

@@ -46,7 +46,7 @@
     const wdUrl = q => (/^Q\d+$/.test(String(q || '')) ? `https://www.wikidata.org/wiki/${q}` : '');
     const HEX = /^#[0-9a-f]{6}$/i;
     const DATA_IMG = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
-    const INDEX_URL = 'assets/data/geo/metros-monde.json', INDEX_V = 1;
+    const INDEX_URL = 'assets/data/geo/metros-monde.json', INDEX_V = 2;
     const PACK_RE = /^tu-(metro|gares)_([a-z]{2})(?:_([a-z]{2,8}))?$/;
     const KINDS = {metro: 'Métro', lrt: 'Métro léger', tram: 'Tram', trolley: 'Trolleybus', funi: 'Funiculaire', gare: 'Gare', halte: 'Halte'};
     const MODES = {subway: 'Métro', light_rail: 'Métro léger', tram: 'Tram', trolleybus: 'Trolleybus', funicular: 'Funiculaire', monorail: 'Monorail', train: 'Train'};
@@ -67,10 +67,12 @@
     const paysName = cc => (idx?.pays || []).find(e => e.c === cc)?.n || root.LCNDA_EXT?.diagramCartes?.paysName?.(cc) || cc;
     /** « Métro, tram · Paris » ou « Gares · France » (Réglages → Données, toasts) */
     const packName = id => { const e = entryOf(id), m = String(id).match(PACK_RE); if (!m) return String(id);
-        return isVille(id) ? T('Métro et tram · {v}', {v: e?.n || m[3] || ''}) : T('Gares · {p}', {p: e?.n || m[2].toUpperCase()}); };
+        return isVille(id) ? T('Métro et tram · {v}', {v: (e && cityName(e)) || m[3] || ''}) : T('Gares · {p}', {p: e?.n || m[2].toUpperCase()}); };
+    /** le nom d'un pack pour les listes et les menus (une ville : dans la langue de l'app) */
+    const nameOfPack = id => { const e = entryOf(id); return e ? (isVille(id) ? cityName(e) : e.n) : String(id); };
     const approx = id => Number(entryOf(id)?.size) || 0;
     /** « du métro de Paris », « des gares de France » */
-    const whatOf = id => { const e = entryOf(id); return isVille(id) ? T('le métro et le tram de {v}', {v: e?.n || id}) : T('les gares de {p}', {p: e?.n || id}); };
+    const whatOf = id => { const e = entryOf(id); return isVille(id) ? T('le métro et le tram de {v}', {v: (e && cityName(e)) || id}) : T('les gares de {p}', {p: e?.n || id}); };
 
     /* ─────────── ce qui est installé (gp_status, sur l'ordinateur) ─────────── */
     let installed = new Set();
@@ -151,31 +153,70 @@
         return true;
     }
     const SRC_NOTE = () => T('Sources : OpenStreetMap (ODbL, © les contributeurs d’OpenStreetMap), Wikidata (CC0), images de Wikimedia Commons (licence de chaque image). Seul le nom du pack est demandé au dépôt de LCNDA : rien de personnel n’est envoyé.');
+    /* ─────────── la liste des villes (des centaines) : langue de l'app, continents, pays, métro / tram ─────────── */
+    const lang = () => String(root.LCNDA_I18N?.lang || root.document?.documentElement?.lang || 'fr').slice(0, 2);
+    /** le nom d'une ville dans la langue de l'app (ns : les noms qui diffèrent du français, venus de Wikidata) */
+    const cityName = e => String((e?.ns && typeof e.ns === 'object' && typeof e.ns[lang()] === 'string' && e.ns[lang()]) || e?.n || '');
+    let dn = null, dnLang = '';
+    const countryName = cc => { const c = String(cc || '').toUpperCase(); if (!/^[A-Z]{2}$/.test(c)) return c;
+        try { if (!dn || dnLang !== lang()) { dn = new Intl.DisplayNames([lang(), 'fr'], {type: 'region'}); dnLang = lang(); } const n = dn.of(c); if (n && n !== c) return n; } catch (_) {}
+        return paysName(c); };
+    const CONTS = [['eu', 'Europe'], ['af', 'Afrique'], ['as', 'Asie'], ['na', 'Amérique du Nord'], ['sa', 'Amérique du Sud'], ['oc', 'Océanie'], ['', 'Autres']];
+    /** métro et/ou tram : ce que le pack a vraiment (modes d'OpenStreetMap), sinon ce que dit le catalogue (Wikidata) */
+    const kindsOf = e => { const md = Array.isArray(e?.modes) ? e.modes : [], m = Array.isArray(e?.m) ? e.m : [];
+        const metro = md.includes('subway') || (!md.length && m.includes('metro')), tram = md.includes('tram') || md.includes('light_rail') || (!md.length && m.includes('tram'));
+        return {metro, tram}; };
+    const badges = e => { const k = kindsOf(e); return `${k.metro ? `<span class="mtr-kb is-metro">${esc(T('Métro'))}</span>` : ''}${k.tram ? `<span class="mtr-kb is-tram">${esc(T('Tram'))}</span>` : ''}`; };
     /** 🚇 toutes les villes et tous les pays : recherche, taille, ⤓ / 🗑 ; les sources mises de côté (lien seulement) */
     async function catalogDialog(focus = '') {
         await index(); await refresh();
         if (!ext.openDialog) return false;
-        const k = kiosk();
-        const row = e => { const on = installed.has(e.pack), n = e.n, sub = isVille(e.pack) ? `${paysName(e.c)}${e.modes?.length ? ' · ' + e.modes.map(modeLabel).join(', ') : ''}` : T('gares et haltes, ouvertes ou fermées ; tramways d’autrefois');
-            const cnt = Number(e.stations) ? ` · ${esc(T('{n} stations', {n: nf(e.stations)}))}` : '';
-            return `<li class="mtr-cat-row${on ? ' is-on' : ''}" data-mtr-cat-row="${esc(fold(n + ' ' + e.c + ' ' + paysName(e.c)))}"><span class="mtr-cat-name"><b>${esc(n)}</b>${on ? ` · ${esc(T('installé'))}` : ''}<br><small class="muted">${esc(sub)}${cnt}</small></span>`
-                + `<span class="mtr-cat-act">${on && isVille(e.pack) ? netBtn(e.pack) + ' ' : ''}${k ? '' : offerHtml(e.pack)}</span></li>`; };
-        const villes = idx.villes.slice().sort((a, b) => (a.c === 'FR' ? -1 : 0) - (b.c === 'FR' ? -1 : 0) || paysName(a.c).localeCompare(paysName(b.c), 'fr') || a.n.localeCompare(b.n, 'fr'));
-        const pays = idx.pays.slice().sort((a, b) => (a.c === 'FR' ? -1 : 0) - (b.c === 'FR' ? -1 : 0) || a.n.localeCompare(b.n, 'fr'));
+        const k = kiosk(), coll = (() => { try { return new Intl.Collator(lang(), {sensitivity: 'base', numeric: true}); } catch (_) { return {compare: (a, b) => String(a).localeCompare(String(b))}; } })();
+        const row = e => { const on = installed.has(e.pack), ville = isVille(e.pack), n = ville ? cityName(e) : (countryName(e.c) || e.n), kd = kindsOf(e);
+            const sub = ville ? `${e.modes?.length ? e.modes.map(modeLabel).join(', ') : ''}` : T('gares et haltes, ouvertes ou fermées ; tramways d’autrefois');
+            const cnt = Number(e.stations) ? `${sub ? ' · ' : ''}${esc(T('{n} stations', {n: nf(e.stations)}))}` : '';
+            const words = fold([n, e.n, ...Object.values(e.ns || {}), e.c, countryName(e.c), paysName(e.c)].join(' '));
+            return `<li class="mtr-cat-row${on ? ' is-on' : ''}" data-mtr-cat-row="${esc(words)}" data-mtr-kind="${kd.metro ? 'm' : ''}${kd.tram ? 't' : ''}"${on ? ' data-mtr-on' : ''}><span class="mtr-cat-name"><b>${esc(n)}</b>${ville ? ' ' + badges(e) : ''}${on ? ` · ${esc(T('installé'))}` : ''}${sub || cnt ? `<br><small class="muted">${esc(sub)}${cnt}</small>` : ''}</span>`
+                + `<span class="mtr-cat-act">${on && ville ? netBtn(e.pack) + ' ' : ''}${k ? '' : offerHtml(e.pack)}</span></li>`; };
+        // les villes : par continent, puis par pays (nom dans la langue de l'app), puis par nom
+        const byCont = new Map(CONTS.map(([c]) => [c, new Map()]));
+        for (const e of idx.villes) { const c = CONTS.some(([x]) => x && x === e.k) ? e.k : ''; const m = byCont.get(c); if (!m.has(e.c)) m.set(e.c, []); m.get(e.c).push(e); }
+        const nMetro = idx.villes.filter(e => kindsOf(e).metro).length, nTram = idx.villes.filter(e => kindsOf(e).tram).length;
+        const mine = new Set(idx.villes.filter(e => installed.has(e.pack)).map(e => e.k || ''));
+        const contHtml = ([c, label]) => { const m = byCont.get(c); if (!m?.size) return '';
+            const ccs = [...m.keys()].sort((a, b) => coll.compare(countryName(a), countryName(b)));
+            const n = [...m.values()].reduce((s, l) => s + l.length, 0), open = idx.villes.length <= 40 || (c === 'eu' && !mine.size) || mine.has(c) || !!focus;
+            return `<details class="mtr-cat-group mtr-cat-cont" data-mtr-cat-group data-mtr-cont="${esc(c)}"${open ? ' open' : ''}><summary><b>${esc(T(label))}</b> <span class="muted" data-mtr-cat-n>(${n})</span></summary>`
+                + ccs.map(cc => { const l = m.get(cc).slice().sort((a, b) => coll.compare(cityName(a), cityName(b)));
+                    return `<ul class="mtr-cat-list" data-mtr-cat-cc="${esc(cc)}"><li class="mtr-cat-cc"><b>${esc(countryName(cc))}</b> <span class="muted" data-mtr-cc-n>(${l.length})</span></li>${l.map(row).join('')}</ul>`; }).join('')
+                + '</details>'; };
+        const filters = `<div class="mtr-cat-filters" role="group" aria-label="${esc(T('Métro ou tram'))}">${[['', T('Tout'), idx.villes.length], ['m', T('Métro'), nMetro], ['t', T('Tram'), nTram], ['on', T('Installés'), idx.villes.filter(e => installed.has(e.pack)).length]].map(([v, l, n], i) => `<button type="button" class="mtr-chip mtr-chip-btn${i ? '' : ' is-on'}" data-mtr-cat-kind="${v}" aria-pressed="${i ? 'false' : 'true'}">${esc(l)} <span class="muted">${nf(n)}</span></button>`).join(' ')}</div>`;
+        const pays = idx.pays.slice().sort((a, b) => (a.c === 'FR' ? -1 : 0) - (b.c === 'FR' ? -1 : 0) || coll.compare(countryName(a.c) || a.n, countryName(b.c) || b.n));
         const liens = (idx.liens || []).filter(l => /^https:\/\//.test(l.url || ''));
         const body = `<p class="ui-hint">${esc(T('Un pack par ville (métro, tram, trolleybus, funiculaire : stations, lignes et leurs couleurs, dates d’ouverture) et un pack par pays (toutes les gares et haltes, même fermées, et les réseaux de tram d’autrefois). À télécharger une fois, puis lus sans Internet.'))}</p>`
             + (k ? `<p class="muted">${esc(T('Mode consultation : rien ne se télécharge.'))}</p>` : '')
             + `<input type="search" class="mtr-search" data-mtr-cat-search placeholder="${esc(T('Chercher une ville ou un pays…'))}" aria-label="${esc(T('Chercher une ville ou un pays…'))}" value="${esc(focus)}">`
-            + `<details class="mtr-cat-group" data-mtr-cat-group open><summary><b>🚇 ${esc(T('Villes'))}</b> <span class="muted" data-mtr-cat-n>(${villes.length})</span></summary><ul class="mtr-cat-list">${villes.map(row).join('')}</ul></details>`
+            + filters
+            + `<h4 class="mtr-cat-h">🚇 ${esc(T('Villes'))} <span class="muted" data-mtr-cat-total>(${nf(idx.villes.length)})</span></h4>`
+            + CONTS.map(contHtml).join('')
             + `<details class="mtr-cat-group" data-mtr-cat-group open><summary><b>🚂 ${esc(T('Pays (gares)'))}</b> <span class="muted" data-mtr-cat-n>(${pays.length})</span></summary><ul class="mtr-cat-list">${pays.map(row).join('')}</ul></details>`
             + `<p class="muted" data-mtr-cat-none hidden>${esc(T('Rien ne correspond.'))}</p>`
             + `<p class="muted"><small>${esc(SRC_NOTE())} ${link('https://www.openstreetmap.org/copyright', 'OpenStreetMap')} ${link('https://www.wikidata.org/wiki/Wikidata:Licensing', 'Wikidata')}</small></p>`
             + (liens.length ? `<details class="mtr-links"><summary>${esc(T('Autres sources (lien seulement : licence pas assez claire pour les reprendre)'))}</summary><ul>${liens.map(l => `<li>${link(l.url, l.n)} — <small class="muted">${esc(T(l.why || ''))}</small></li>`).join('')}</ul></details>` : '');
         const d = ext.openDialog({eyebrow: T('🚇 MÉTROS, TRAMS ET GARES DU MONDE'), title: T('Télécharger des réseaux'), wide: true, submitLabel: T('Fermer'), body, onSubmit: () => true,
             onOpen: dlg => { dlg.classList.add('mtr-cat-dlg');
-                const filter = () => { const q = fold(dlg.querySelector('[data-mtr-cat-search]')?.value || '').trim(); let any = false;
-                    dlg.querySelectorAll('[data-mtr-cat-group]').forEach(g => { let n = 0; g.querySelectorAll('[data-mtr-cat-row]').forEach(r => { const hit = !q || r.dataset.mtrCatRow.includes(q); r.hidden = !hit; if (hit) n++; }); g.hidden = !n; const cn = g.querySelector('[data-mtr-cat-n]'); if (cn) cn.textContent = `(${n})`; any = any || n > 0; });
+                let kind = '';
+                const filter = () => { const q = fold(dlg.querySelector('[data-mtr-cat-search]')?.value || '').trim(); let any = false, total = 0;
+                    const hitRow = r => (!q || q.split(/\s+/).every(w => r.dataset.mtrCatRow.includes(w))) && (!kind || (kind === 'on' ? r.hasAttribute('data-mtr-on') : (r.dataset.mtrKind || '').includes(kind)));
+                    dlg.querySelectorAll('[data-mtr-cat-group]').forEach(g => { let n = 0;
+                        g.querySelectorAll('.mtr-cat-list').forEach(ul => { let c = 0; ul.querySelectorAll('[data-mtr-cat-row]').forEach(r => { const hit = hitRow(r); r.hidden = !hit; if (hit) c++; });
+                            const cc = ul.querySelector('.mtr-cat-cc'); if (cc) { cc.hidden = !c; const x = cc.querySelector('[data-mtr-cc-n]'); if (x) x.textContent = `(${c})`; } ul.hidden = !c; n += c; });
+                        g.hidden = !n; const cn = g.querySelector('[data-mtr-cat-n]'); if (cn) cn.textContent = `(${n})`; any = any || n > 0;
+                        if (g.dataset.mtrCont !== undefined) { total += n; if ((q || kind) && n && n <= 60) g.open = true; } });
+                    const t = dlg.querySelector('[data-mtr-cat-total]'); if (t) t.textContent = `(${nf(total)})`;
                     const none = dlg.querySelector('[data-mtr-cat-none]'); if (none) none.hidden = any; };
+                dlg.querySelectorAll('[data-mtr-cat-kind]').forEach(b => b.addEventListener('click', () => { kind = b.dataset.mtrCatKind || '';
+                    dlg.querySelectorAll('[data-mtr-cat-kind]').forEach(x => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); filter(); }));
                 dlg.querySelector('[data-mtr-cat-search]')?.addEventListener('input', filter); filter(); }});
         return !!d;
     }
@@ -353,7 +394,7 @@
         if (!villes.length) {
             const some = (idx?.villes || []).filter(e => e.c === 'FR').slice(0, 6).concat((idx?.villes || []).filter(e => e.c !== 'FR').slice(0, 3));
             ext.openDialog({eyebrow: `🚇 ${T('UN VRAI RÉSEAU')}`, title: T('Aucune ville téléchargée'), submitLabel: T('Fermer'), onSubmit: () => true,
-                body: `<p class="ui-hint">${esc(T('Pour dessiner un vrai réseau, télécharge d’abord le métro ou le tram d’une ville (une fois, puis sans Internet).'))}</p>${kiosk() ? `<p class="muted">${esc(T('Mode consultation : rien ne se télécharge.'))}</p>` : `<ul class="mtr-cat-list">${some.map(e => `<li class="mtr-cat-row"><span class="mtr-cat-name"><b>${esc(e.n)}</b></span><span class="mtr-cat-act">${offerHtml(e.pack)}</span></li>`).join('')}</ul><p><button type="button" class="btn-link" data-mtr-catalog>${esc(T('Toutes les villes…'))}</button></p>`}`});
+                body: `<p class="ui-hint">${esc(T('Pour dessiner un vrai réseau, télécharge d’abord le métro ou le tram d’une ville (une fois, puis sans Internet).'))}</p>${kiosk() ? `<p class="muted">${esc(T('Mode consultation : rien ne se télécharge.'))}</p>` : `<ul class="mtr-cat-list">${some.map(e => `<li class="mtr-cat-row"><span class="mtr-cat-name"><b>${esc(cityName(e))}</b></span><span class="mtr-cat-act">${offerHtml(e.pack)}</span></li>`).join('')}</ul><p><button type="button" class="btn-link" data-mtr-catalog>${esc(T('Toutes les villes…'))}</button></p>`}`});
             throw new Error(T('Aucune ville téléchargée : télécharge d’abord un réseau (🧰 Données → 🚇 Stations de métro, arrêts de tram et gares).'));
         }
         return new Promise((resolve, reject) => {
@@ -361,7 +402,7 @@
             const lineBoxes = P => { const grp = new Map(); P.lines.filter(l => l.stops.length > 1).forEach(l => { const m = modeLabel(l.mode); if (!grp.has(m)) grp.set(m, []); grp.get(m).push(l); });
                 let k = 0; const m0 = [...grp.keys()][0]; return [...grp.entries()].map(([m, ls]) => `<fieldset class="mtr-pick-grp"><legend>${esc(m)}</legend>${ls.map(l => `<label class="mtr-pick-row"><input type="checkbox" name="ln" value="${esc(l.id)}"${m === m0 && k++ < 4 ? ' checked' : ''}> ${chip(l)} <small class="muted">${esc(T('{n} arrêts', {n: l.stops.length}))}</small></label>`).join('')}</fieldset>`).join('') || `<p class="muted">${esc(T('Pas de ligne dans ce pack.'))}</p>`; };
             ext.openDialog({eyebrow: `🚇 ${T('UN VRAI RÉSEAU')}`, title: T('Dessiner un vrai réseau'), submitLabel: T('Prendre ce réseau'),
-                body: `<label>${esc(T('Ville'))} <select name="pk" data-mtr-pick-city>${villes.map(id => `<option value="${esc(id)}">${esc(entryOf(id)?.n || id)}</option>`).join('')}</select></label>
+                body: `<label>${esc(T('Ville'))} <select name="pk" data-mtr-pick-city>${villes.map(id => `<option value="${esc(id)}">${esc(nameOfPack(id))}</option>`).join('')}</select></label>
                     <div data-mtr-pick-lines class="mtr-pick-lines"><p class="muted">${esc(T('Chargement…'))}</p></div>
                     <label class="mtr-pick-row"><input type="checkbox" name="geo" checked> ${esc(T('Placer les arrêts comme sur la carte (sinon : en plan simplifié)'))}</label>
                     <label class="mtr-pick-row"><input type="checkbox" name="dates" checked> ${esc(T('Écrire l’année d’ouverture de chaque arrêt'))}</label>
@@ -511,7 +552,7 @@
         });
         const chipBtn = l => `<button type="button" class="mtr-rchip" data-mtr-pl-line="${esc(l.id)}" aria-pressed="${S.only ? l.id === S.only : !S.hidden.has(l.id)}" style="--mtr-c:${colOf(l)};--mtr-ink:${inkOf(colOf(l))}" title="${esc(lineLabel(l))}"><span>${esc(refOf(l))}</span></button>`;
         function paintSide() {
-            const p = S.pr, cities = S.villes.length > 1 ? `<label class="mtr-pl-f">${esc(T('Ville'))} <select data-mtr-pl-city>${S.villes.map(id => `<option value="${esc(id)}"${id === S.P.id ? ' selected' : ''}>${esc(entryOf(id)?.n || id)}</option>`).join('')}</select></label>` : '';
+            const p = S.pr, cities = S.villes.length > 1 ? `<label class="mtr-pl-f">${esc(T('Ville'))} <select data-mtr-pl-city>${S.villes.map(id => `<option value="${esc(id)}"${id === S.P.id ? ' selected' : ''}>${esc(nameOfPack(id))}</option>`).join('')}</select></label>` : '';
             $('[data-mtr-pl-side]').innerHTML = `${cities}
                 <label class="mtr-pl-f">🔎 ${esc(T('Chercher une station'))}<input type="search" data-mtr-pl-q autocomplete="off" placeholder="${esc(T('Nom de la station…'))}"></label>
                 <ul class="mtr-pl-hits" data-mtr-pl-hits></ul>
@@ -563,7 +604,7 @@
         }
         async function show(id) {
             const P = await load(id); S.P = P; S.net = netOf(P); S.hidden = new Set(); S.only = ''; S.sel = ''; S.selExit = -1;
-            const h = dlg.querySelector('.modal-head h2'); if (h) h.textContent = T('Plan du réseau · {v}', {v: P.n || entryOf(id)?.n || id});
+            const h = dlg.querySelector('.modal-head h2'); if (h) h.textContent = T('Plan du réseau · {v}', {v: P.n || nameOfPack(id)});
             paintSide(); paintTable(); paintSrc(); paintCard(); applyOpacity();
             dlg.querySelector('[data-mtr-pl-diagram]').hidden = !S.net.lines.some(l => l.stops.length > 1);
             draw({fit: true});
@@ -630,7 +671,7 @@
     /* ─────────── 🧰 Données : trois listes (le moteur commun) ─────────── */
     const anyInstalled = async () => { await refresh(); return installed.size > 0; };
     const installHost = () => catalogDialog();
-    const barHtml = () => { const ls = installedList(); return `<div class="mtr-bar" data-mtr-bar>🚇 ${esc(T('Installés :'))} ${ls.length ? ls.map(id => (isVille(id) ? `<button type="button" class="mtr-chip mtr-chip-btn" data-mtr-network="${esc(id)}||" title="${esc(T('Plan du réseau'))}">${esc(entryOf(id)?.n || id)}</button>` : `<span class="mtr-chip">${esc(entryOf(id)?.n || id)}</span>`)).join(' ') : '—'} <button type="button" class="btn-link" data-mtr-catalog>${kiosk() ? esc(T('Voir les villes et les pays…')) : `⤓ ${esc(T('Télécharger d’autres villes ou pays…'))}`}</button></div>`; };
+    const barHtml = () => { const ls = installedList(); return `<div class="mtr-bar" data-mtr-bar>🚇 ${esc(T('Installés :'))} ${ls.length ? ls.map(id => (isVille(id) ? `<button type="button" class="mtr-chip mtr-chip-btn" data-mtr-network="${esc(id)}||" title="${esc(T('Plan du réseau'))}">${esc(nameOfPack(id))}</button>` : `<span class="mtr-chip">${esc(nameOfPack(id))}</span>`)).join(' ') : '—'} <button type="button" class="btn-link" data-mtr-catalog>${kiosk() ? esc(T('Voir les villes et les pays…')) : `⤓ ${esc(T('Télécharger d’autres villes ou pays…'))}`}</button></div>`; };
     const painted = res => { const page = res?.closest?.('.ld-page'); if (!page) return; const old = page.querySelector('[data-mtr-bar]'), h = barHtml(); if (old) { if (old.outerHTML !== h) old.outerHTML = h; return; } const bar = page.querySelector('.ld-bar'); if (bar) bar.insertAdjacentHTML('beforebegin', h); };
     const SOURCE = 'OpenStreetMap (ODbL) · Wikidata (CC0) · Wikimedia Commons';
     function registerLists() {
@@ -672,6 +713,6 @@
         const boot = () => { registerLists(); wireDiagram(); setTimeout(ensure, 1500); try { new MutationObserver(schedule).observe(root.document.documentElement, {childList: true, subtree: true}); } catch (_) {} };
         if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', boot, {once: true}); else boot();
     }
-    ext.metros = {index, refresh, installedList, isInstalled, packName, approx, entryOf, load, loadAll, normalize, offerHtml, install, remove, catalogDialog, stationCard, lineCard,
+    ext.metros = {index, refresh, cityName, kindsOf, installedList, isInstalled, packName, approx, entryOf, load, loadAll, normalize, offerHtml, install, remove, catalogDialog, stationCard, lineCard,
         nearPlace, nearLife, metroSpec, pickNetwork, stationRows, lineRows, oldRows, wireDiagram, registerLists, PACK_RE, networkPlan, netOf, pathsOf, planPrefs};
 })(typeof window !== 'undefined' ? window : globalThis);

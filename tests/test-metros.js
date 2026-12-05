@@ -121,6 +121,126 @@ async function scripts() {
         assert.match(src('index.php'), /<script src="assets\/js\/heritage-metros\.js\?v=\d+" defer><\/script>/); assert.match(src('index.php'), /assets\/css\/metros\.css\?v=\d+/);
         for (const l of ['en', 'es', 'de', 'it', 'pt', 'pl', 'nl']) { const d = JSON.parse(src(`assets/i18n/${l}.json`)); for (const k of ['Stations de métro, arrêts de tram et gares (téléchargés)', 'Télécharger {w} (≈ {s})', '🚇 Un vrai réseau (métro, tram) d’une ville téléchargée…', 'Pendant sa vie, près de {p} :']) assert.ok(d[k], `${l} : ${k}`); }
     });
+    await t('decouvrir-villes.js : réseaux en service seulement, ville du réseau (pas la région), fusion des proches, noms courts stables, plus petit extrait', () => {
+        const D = require('../scripts/metros-monde/decouvrir-villes.js');
+        const E = 'http://www.wikidata.org/entity/', u = v => ({value: E + v}), lit = v => ({value: String(v)}), pt = (lon, lat) => lit(`Point(${lon} ${lat})`);
+        const sys = [
+            {s: u('Q1'), sLabel: lit('Valombre Metro'), t: u('Q5503'), loc: u('Q100'), state: u('Q55654238')},
+            {s: u('Q2'), sLabel: lit('Trams in Valombre'), t: u('Q12162186'), loc: u('Q100')},
+            {s: u('Q3'), sLabel: lit('Tramway de Lacombe'), t: u('Q12162186'), loc: u('Q101'), end: lit('1934-01-01T00:00:00Z')},           // fermé
+            {s: u('Q4'), sLabel: lit('Ancien tram de Mazaud'), t: u('Q12162186'), loc: u('Q102'), state: u('Q11639308')},                  // désaffecté
+            {s: u('Q5'), sLabel: lit('Mazaud light rail'), t: u('Q1268865'), loc: u('Q103'), open: lit('2031-01-01T00:00:00Z')},          // pas encore ouvert
+            {s: u('Q6'), sLabel: lit('Sud-Valombre tram'), t: u('Q12162186'), loc: u('Q104')},                                            // à 3 km : ajouté à Valombre
+            {s: u('Q7'), sLabel: lit('Durand Stadtbahn'), t: u('Q2140646'), loc: u('Q105'), coord: pt(5.0, 46.0)},                         // région → la ville proche
+            {s: u('Q8'), sLabel: lit('Paris tram T9'), t: u('Q12162186'), loc: u('Q106')}];                                                // déjà au catalogue
+        const pl = (id, lon, lat, pop, cc, fr, en, cls) => [{p: u(id), coord: pt(lon, lat), pop: lit(pop), cc: lit(cc), l_fr: lit(fr), l_en: lit(en)}, ...cls.map(c => ({p: u(id), tl: lit(c)}))];
+        const places = [...pl('Q100', 4.2, 45.1, 250000, 'FR', 'Valombre', 'Valombre', ['commune of France']), ...pl('Q104', 4.2, 45.073, 30000, 'FR', 'Sud-Valombre', 'South Valombre', ['commune of France']),
+            ...pl('Q105', 5.5, 46.5, 4000000, 'FR', 'Région Durand', 'Durand Region', ['region of France']), ...pl('Q107', 5.01, 46.01, 120000, 'FR', 'Durand-Ville', 'Durand City', ['city', 'commune of France']),
+            ...pl('Q106', 2.35, 48.86, 2100000, 'FR', 'Paris', 'Paris', ['city', 'commune of France'])];
+        const systems = D.systemsOf(sys), P = D.placesOf(places);
+        assert.deepEqual(systems.map(s => s.id).sort(), ['Q1', 'Q2', 'Q6', 'Q7', 'Q8'], 'fermés, désaffectés et pas encore ouverts laissés');
+        assert.equal(D.isCity(P.get('Q105').cls), false); assert.equal(D.isCity(P.get('Q100').cls), true);
+        // l'index Geofabrik : un pays et une région dedans (la région plus petite)
+        const sq = (x0, y0, x1, y1) => ({type: 'Polygon', coordinates: [[[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]]});
+        const gf = {features: [{properties: {id: 'europe', urls: {pbf: 'https://download.geofabrik.de/europe-latest.osm.pbf'}}, geometry: sq(-20, 30, 40, 70)},
+            {properties: {id: 'france', parent: 'europe', urls: {pbf: 'https://download.geofabrik.de/europe/france-latest.osm.pbf'}}, geometry: sq(-5, 41, 9, 51)},
+            {properties: {id: 'rhone-alpes', parent: 'france', urls: {pbf: 'https://download.geofabrik.de/europe/france/rhone-alpes-latest.osm.pbf'}}, geometry: sq(3.5, 44, 7.5, 46.5)},
+            {properties: {id: 'bourgogne', parent: 'france', bytes: 9e7}, geometry: sq(2.5, 45.995, 5.5, 48.5)}]};
+        const ext = D.extractsOf(gf);
+        assert.deepEqual(ext.map(e => e.path), ['europe', 'europe/france', 'europe/france/rhone-alpes', 'europe/france/bourgogne'], 'le chemin par la chaîne des parents');
+        assert.equal(D.pickExtract(ext, 45.1, 4.2, 8).path, 'europe/france/rhone-alpes', 'le plus petit qui contient tout le cercle');
+        assert.equal(D.pickExtract(ext, 48.86, 2.35, 25).path, 'europe/france');
+        const cat = {villes: [{p: 'paris', c: 'FR', n: 'Paris', lat: 48.8566, lon: 2.3522, r: 25, geofabrik: 'europe/france/ile-de-france'}], pays: [], extraits: {}};
+        const r = D.merge(cat, systems, P, ext, {near: {Q7: 'Q107'}, retired: ['valombr']});
+        const V = Object.fromEntries(r.villes.map(v => [v.n, v]));
+        assert.equal(r.villes[0].p, 'paris', 'les villes du catalogue gardent leur place et leur nom court'); assert.equal(V.Paris.wd, 'Q106'); assert.equal(V.Paris.geofabrik, 'europe/france', 'extrait refait');
+        assert.deepEqual(Object.keys(V).sort(), ['Durand-Ville', 'Paris', 'Valombre'], 'Sud-Valombre ajouté à Valombre ; la région Durand → la ville proche');
+        assert.deepEqual([V.Valombre.m, V.Valombre.k, V.Valombre.r, V.Valombre.geofabrik], [['metro', 'tram'], 'eu', 10, 'europe/france/rhone-alpes']);
+        assert.equal(V.Valombre.p, 'valombre'); assert.deepEqual(V['Durand-Ville'].ns, {en: 'Durand City'}, 'seulement les noms qui diffèrent');
+        assert.equal(D.newId('Valombre', 'FR', new Set(['valombre'])), 'valombfr'); assert.equal(D.newId('Ürümqi', 'CN', new Set()), 'urumqi'); assert.match(D.newId('東京', 'JP', new Set()), /^[a-z]{2,8}$/);
+        assert.deepEqual([D.continentOf('RU', 37.6), D.continentOf('RU', 82.9), D.continentOf('TR', 28.97), D.continentOf('TR', 32.8), D.continentOf('BR', -46), D.continentOf('AU', 144)], ['eu', 'as', 'eu', 'as', 'sa', 'oc']);
+        assert.ok(D.qSystems().includes('wd:Q5503') && D.qSystems().includes('wd:Q12162186') && D.qSystems().includes('P5817'));
+    });
+    await t('plan.js : lots par extrait (un téléchargement par extrait), moins de 4 h chacun, « nouvelles », pack à jour passé, réunion des sommaires', () => {
+        const PL = require('../scripts/metros-monde/plan.js');
+        const cat = {villes: [], pays: [{c: 'FR', n: 'France', geofabrik: 'europe/france'}], extraits: {'europe/france': 4.5e9, 'x/a': 3e8, 'x/b': 5e7}};
+        for (let i = 0; i < 150; i++) cat.villes.push({p: 'v' + String.fromCharCode(97 + (i % 26)) + String.fromCharCode(97 + Math.floor(i / 26)), c: 'FR', n: 'V' + i, lat: 45, lon: 4, r: 8, geofabrik: i < 100 ? 'x/a' : 'x/b'});
+        const man = {packs: {[`tu-metro_fr_${cat.villes[0].p}`]: {osm: '2026-12-01T20:21:00Z', pv: B.PACK_V, sha256: 'a'.repeat(64)}}};
+        assert.equal(PL.items(cat, 'nouvelles', man).items.length, 149); assert.deepEqual(PL.items(cat, 'FR,zz', man).warn, ['zz']);
+        const its = PL.items(cat, 'tout', man).items, L = PL.lots(cat, its).lots;
+        assert.equal(its.length, 151); assert.equal(L.reduce((s, l) => s + l.groups.reduce((a, g) => a + g.items.length, 0), 0), 151, 'rien de perdu');
+        assert.ok(L.every(l => l.cost <= PL.BUDGET * 1.1), L.map(l => l.cost).join(',')); assert.ok(L.length >= 2 && L.length <= 6, String(L.length));
+        for (const l of L) assert.equal(new Set(l.groups.map(g => g.g)).size, l.groups.length, 'un extrait une fois par lot');
+        process.env.LCNDA_METROS_CATALOGUE = ''; delete process.env.LCNDA_METROS_CATALOGUE;
+        assert.equal(PL.frais(man, 'ville', cat.villes[0].p, '2026-12-01T20:21:00Z', cat), true); assert.equal(PL.frais(man, 'ville', cat.villes[0].p, '2026-12-02T20:21:00Z', cat), false);
+        assert.equal(PL.frais({packs: {[`tu-metro_fr_${cat.villes[0].p}`]: {osm: '2026-12-01T20:21:00Z', pv: B.PACK_V - 1}}}, 'ville', cat.villes[0].p, '2026-12-01T20:21:00Z', cat), false, 'autre version : refait');
+        process.env.LCNDA_METROS_FORCER = 'true'; assert.equal(PL.frais(man, 'ville', cat.villes[0].p, '2026-12-01T20:21:00Z', cat), false, 'forcer'); delete process.env.LCNDA_METROS_FORCER;
+        const parts = [{id: 'tu-metro_fr_vaa', kind: 'ville', key: 'vaa', manifest: {name: 'tu-metro_fr_vaa.json.gz', size: 10, sha256: 'b'.repeat(64), built: '2026-12-06', osm: 'x', pv: 1}, index: {size: 10, stations: 3, modes: ['tram'], built: '2026-12-06'}},
+            {id: '../evil', kind: 'ville', key: 'x', manifest: {sha256: 'c'.repeat(64)}}];
+        const f = PL.fusion({version: '2026-12-05', packs: {'tu-gares_fr': {size: 5, rows: 2, built: '2026-12-05', sha256: 'd'.repeat(64)}}}, parts, {}, cat);
+        assert.deepEqual(Object.keys(f.manifest.packs).sort(), ['tu-gares_fr', 'tu-metro_fr_vaa'], 'les packs déjà en ligne gardés ; un nom refusé laissé'); assert.equal(f.manifest.version, '2026-12-06');
+        assert.deepEqual([f.index.villes.find(e => e.p === 'vaa').stations, f.index.pays[0].size], [3, 5]);
+        // le vrai catalogue : au plus 1000 fichiers dans la version, des lots de moins de 4 h
+        const real = JSON.parse(src('scripts/metros-monde/villes.json')), all = PL.items(real, 'tout').items, RL = PL.lots(real, all).lots;
+        assert.ok(all.length + 1 <= PL.ASSET_MAX, String(all.length)); assert.ok(RL.every(l => l.cost <= PL.BUDGET * 1.1));
+    });
+    await t('sources.sh decoupe : plusieurs villes d’un extrait en une lecture → le même OPL que ville par ville', () => {
+        if (!osmiumOk) { console.log('  … osmium absent'); return; }
+        const a = path.join(work, 'dec-a'), b = path.join(work, 'dec-b'), sh = path.join(root, 'scripts/metros-monde/sources.sh');
+        let r = spawnSync('bash', [sh, 'ville', 'valombre', a], {env: envB, encoding: 'utf8'}); assert.equal(r.status, 0, r.stderr);
+        r = spawnSync('bash', [sh, 'decoupe', 'europe/france/rhone-alpes', b, 'valombre'], {env: envB, encoding: 'utf8'}); assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /découpé.*1 villes/);
+        assert.ok(fs.existsSync(path.join(b, 'ville-valombre/zone.osm.pbf')));
+        r = spawnSync('bash', [sh, 'ville', 'valombre', b], {env: envB, encoding: 'utf8'}); assert.equal(r.status, 0, r.stderr);
+        assert.equal(fs.readFileSync(path.join(b, 'ville-valombre/osm.opl'), 'utf8'), fs.readFileSync(path.join(a, 'ville-valombre/osm.opl'), 'utf8'));
+        assert.equal(spawnSync('bash', [sh, 'decoupe', '../etc', b, 'valombre'], {env: envB, encoding: 'utf8'}).status, 2, 'chemin d’extrait refusé');
+        for (const f of ['sources.sh', 'lot.sh']) assert.equal(spawnSync('bash', ['-n', path.join(root, 'scripts/metros-monde', f)]).status, 0, f);
+    });
+    await t('lot.sh (un lot de l’atelier, de bout en bout, sans réseau) : un extrait, la ville et le pays, les morceaux du sommaire ; relancé : « déjà à jour »', () => {
+        if (!osmiumOk) { console.log('  … osmium absent'); return; }
+        const d = path.join(work, 'lot'), pbf = path.join(d, 'essai.osm.pbf'), stub = path.join(d, 'wd-essai.js'); fs.mkdirSync(d, {recursive: true});
+        assert.equal(spawnSync('osmium', ['cat', path.join(FIXD, 'valombre-essai.osm'), '-o', pbf, '--output-header=osmosis_replication_timestamp=2026-12-01T20:21:00Z', '--overwrite']).status, 0);
+        fs.writeFileSync(stub, `const fs=require('fs'),p=require('path');const [k,id,o]=process.argv.slice(2);const j=JSON.parse(fs.readFileSync(${JSON.stringify(path.join(FIXD, 'wikidata-essai.json'))},'utf8'));const x=p.join(o,k+'-'+id);fs.mkdirSync(x,{recursive:true});fs.writeFileSync(p.join(x,'wd.json'),JSON.stringify(j.wd));fs.writeFileSync(p.join(x,'img.json'),JSON.stringify(j.img));`);
+        const env = {...envB, LCNDA_METROS_LOCAL: pbf, LCNDA_METROS_WIKIDATA: stub}, plan = path.join(root, 'scripts/metros-monde/plan.js'), lot = path.join(root, 'scripts/metros-monde/lot.sh');
+        fs.writeFileSync(path.join(d, 'm0.json'), '{"version":"","packs":{}}');
+        let r = spawnSync(process.execPath, [plan, 'lots', 'tout', path.join(d, 'm0.json'), path.join(d, 'lots.json')], {env, encoding: 'utf8'}); assert.equal(r.status, 0, r.stderr);
+        assert.deepEqual(JSON.parse(r.stdout).include.map(x => [x.lot, x.n]), [[1, 2]], 'peu de travail : un seul lot');
+        const L = JSON.parse(fs.readFileSync(path.join(d, 'lots.json'), 'utf8')); assert.deepEqual(L.lots.flatMap(l => l.groupes.map(g => g.g)).sort(), ['europe/france', 'europe/france/rhone-alpes']);
+        r = spawnSync('bash', [lot, path.join(d, 'lots.json'), '1', path.join(d, 'm0.json'), path.join(d, 'src'), path.join(d, 'sortie')], {env, encoding: 'utf8'}); assert.equal(r.status, 0, r.stderr + r.stdout); assert.match(r.stdout, /2 faits, 0 déjà à jour, 0 ratés/, r.stdout);
+        assert.deepEqual(fs.readdirSync(path.join(d, 'sortie/parts')).sort(), ['tu-gares_fr.json', 'tu-metro_fr_valombre.json']);
+        const part = JSON.parse(fs.readFileSync(path.join(d, 'sortie/parts/tu-metro_fr_valombre.json'), 'utf8'));
+        assert.deepEqual([part.manifest.osm, part.manifest.pv, part.key], ['2026-12-01T20:21:00Z', B.PACK_V, 'valombre']);
+        assert.ok(!fs.existsSync(path.join(d, 'src/ville-valombre')), 'les sources de la ville effacées après');
+        r = spawnSync(process.execPath, [plan, 'fusion', path.join(d, 'm0.json'), path.join(d, 'sortie/parts'), path.join(d, 'absent.json'), path.join(d, 'final')], {env, encoding: 'utf8'}); assert.equal(r.status, 0, r.stderr);
+        const m = JSON.parse(fs.readFileSync(path.join(d, 'final/telech-u-manifest.json'), 'utf8')), buf = fs.readFileSync(path.join(d, 'sortie/tu-metro_fr_valombre.json.gz'));
+        assert.equal(m.packs['tu-metro_fr_valombre'].sha256, crypto.createHash('sha256').update(buf).digest('hex'));
+        const ix = JSON.parse(fs.readFileSync(path.join(d, 'final/metros-monde.json'), 'utf8')); assert.ok(ix.villes[0].size === buf.length && ix.villes[0].stations > 0);
+        // relancé avec le sommaire réuni : rien n'est refait
+        r = spawnSync('bash', [lot, path.join(d, 'lots.json'), '1', path.join(d, 'final/telech-u-manifest.json'), path.join(d, 'src2'), path.join(d, 'sortie2')], {env, encoding: 'utf8'});
+        assert.equal(r.status, 0); assert.match(r.stdout, /0 faits, 2 déjà à jour/, r.stdout); assert.ok(!fs.existsSync(path.join(d, 'sortie2/parts')));
+        r = spawnSync('bash', [lot, path.join(d, 'lots.json'), '1', path.join(d, 'final/telech-u-manifest.json'), path.join(d, 'src3'), path.join(d, 'sortie3')], {env: {...env, LCNDA_METROS_FORCER: 'true'}, encoding: 'utf8'});
+        assert.match(r.stdout, /2 faits, 0 déjà à jour/, 'forcer');
+        r = spawnSync('bash', [lot, path.join(d, 'lots.json'), '1', path.join(d, 'm0.json'), path.join(d, 'src4'), path.join(d, 'sortie4')], {env: {...env, LCNDA_METROS_MAX_S: '-1'}, encoding: 'utf8'});
+        assert.match(r.stdout, /0 faits, 0 déjà à jour, 0 ratés, 2 pas commencés/, 'arrêt propre avant la limite de temps');
+    });
+    await t('le catalogue mondial : les 69 villes d’avant gardent leur nom court ; noms uniques ; continent, métro/tram, extrait ; l’index reste petit', () => {
+        const cat = JSON.parse(src('scripts/metros-monde/villes.json')), ix = JSON.parse(src('assets/data/geo/metros-monde.json'));
+        const OLD = 'paris lyon marseil lille toulouse rennes bordeaux nantes strasbg grenoble montpel nice rouen nancy reims brest angers caen lemans tours dijon orleans stetienn clermont mulhouse valencie besancon avignon lehavre limoges bruxelle lausanne geneve zurich london glasgow berlin hamburg munchen madrid barcelon lisboa porto roma milano torino napoli wien praha budapest amsterdm stockhol oslo kobenhvn helsinki warszawa bucurest athina istanbul moskva alger lecaire montreal newyork mexico buenosai saopaulo santiago tokyo'.split(' ');
+        assert.equal(OLD.length, 69); for (const p of OLD) assert.ok(cat.villes.some(v => v.p === p), p);
+        assert.ok(cat.villes.length >= 400, String(cat.villes.length)); assert.equal(new Set(cat.villes.map(v => v.p)).size, cat.villes.length, 'noms courts uniques');
+        for (const v of cat.villes) {
+            assert.match(v.p, /^[a-z]{2,8}$/); assert.match(v.c, /^[A-Z]{2}$/); assert.match(v.geofabrik, /^[a-z0-9-]+(\/[a-z0-9-]+)*$/, v.p); assert.ok(['eu', 'as', 'af', 'na', 'sa', 'oc'].includes(v.k), v.p + ' ' + v.k);
+            assert.ok(Array.isArray(v.m) && v.m.length && v.m.every(x => ['metro', 'tram'].includes(x)), v.p); assert.ok(v.r >= 4 && v.r <= 30 && Math.abs(v.lat) <= 90 && Math.abs(v.lon) <= 180, v.p);
+        }
+        for (const k of ['eu', 'as', 'af', 'na', 'sa', 'oc']) assert.ok(cat.villes.some(v => v.k === k), k);
+        assert.ok(cat.villes.filter(v => v.m.includes('metro')).length >= 150 && cat.villes.filter(v => v.m.includes('tram')).length >= 300);
+        assert.equal(ix.villes.length, cat.villes.length); assert.ok(ix.villes.every(e => e.k && Array.isArray(e.m)));
+        assert.ok(Buffer.byteLength(src('assets/data/geo/metros-monde.json')) < 220000, 'index petit');
+        assert.ok(Object.keys(cat.extraits).length > 50 && Object.values(cat.extraits).every(n => n > 0));
+        const wf = src('.github/workflows/metros-monde.yml');
+        for (const w of [/group: metros-monde/, /cancel-in-progress: false/, /max-parallel: [1-6]\b/, /fromJSON\(needs\.plan\.outputs\.matrix\)/, /plan\.js lots/, /plan\.js fusion/, /lot\.sh/, /nouvelles/, /decouvrir-villes\.js/, /needs: \[plan, lots\]/]) assert.match(wf, w);
+        assert.ok(!/plan\.js fusion[\s\S]*\n  lots:/.test(wf), 'le sommaire est réuni seulement dans « publier »');
+        assert.match(src('scripts/metros-monde/decouvrir-villes.js'), /User-Agent': UA/); assert.match(src('scripts/metros-monde/decouvrir-villes.js'), /CC0/);
+    });
 }
 
 /* ── 2. serveur et navigateur ── */
@@ -298,6 +418,47 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             // carte et les vignettes des pièces de monnaie de la fiche viennent d'autres modules de l'app, et sont bloquées ici)
             assert.deepEqual(outside.slice(before).filter(u => !/^https:\/\/tile\.openstreetmap\.org\//.test(u)), [], 'rien sur Internet en consultation');
             assert.deepEqual(outside.filter(u => /valombre|mazaud|lacombe|durand|Q9000|tu-metro|tu-gares|telech-u|github|wikidata\.org|geofabrik|overpass|citylines|mobilitydatabase/i.test(u)), [], 'rien sur Internet pour les métros'); assert.deepEqual(errs, [], 'aucune erreur JS');
+        });
+        await t('la liste des réseaux avec des centaines de villes : continents, pays, badges métro / tram, recherche, filtres, tri ; 390 px clair et sombre', async () => {
+            const big = JSON.parse(testIndex), real = JSON.parse(src('assets/data/geo/metros-monde.json'));
+            big.villes.forEach(e => { e.k = 'eu'; }); // (Valombre est en France)
+            big.villes = big.villes.concat(real.villes.filter(e => !big.villes.some(x => x.pack === e.pack)));
+            const c2 = await browser.newContext({viewport: {width: 1280, height: 900}});
+            await c2.addInitScript(() => { try { localStorage.setItem('genealogie-premier-vu', '1'); localStorage.setItem('genealogie-visite-guidee', JSON.stringify({seen: true})); } catch (_) {} });
+            await c2.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => { outside.push(r.request().url()); return r.abort(); });
+            await c2.route(/assets\/data\/geo\/metros-monde\.json/, r => r.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify(big)}));
+            const q = await c2.newPage(); q.on('pageerror', e => errs.push(e.message));
+            await q.goto(base); await q.waitForFunction(() => window.LCNDA_EXT?.metros && window.LCNDA_EXT?.grandsPacks, null, {timeout: 60000});
+            const t0 = Date.now(); await q.evaluate(() => window.LCNDA_EXT.metros.catalogDialog()); await q.waitForSelector('dialog[open] [data-mtr-cat-search]');
+            assert.ok(Date.now() - t0 < 8000, 'ouverte vite : ' + (Date.now() - t0) + ' ms');
+            const info = await q.evaluate(() => { const d = document.querySelector('dialog[open]');
+                return {conts: [...d.querySelectorAll('[data-mtr-cont]')].map(g => [g.dataset.mtrCont, g.open, Number(g.querySelector('[data-mtr-cat-n]').textContent.replace(/\D/g, ''))]),
+                    rows: d.querySelectorAll('[data-mtr-cont] [data-mtr-cat-row]').length, metro: d.querySelectorAll('.mtr-kb.is-metro').length, tram: d.querySelectorAll('.mtr-kb.is-tram').length,
+                    fr: [...d.querySelectorAll('[data-mtr-cat-cc="FR"] [data-mtr-cat-row] .mtr-cat-name b')].map(b => b.textContent),
+                    chips: [...d.querySelectorAll('[data-mtr-cat-kind]')].map(b => b.textContent.replace(/\s+/g, ' ').trim())}; });
+            assert.equal(info.rows, big.villes.length, 'toutes les villes');
+            assert.ok(info.conts.length >= 6, JSON.stringify(info.conts)); assert.equal(info.conts.reduce((s, c) => s + c[2], 0), big.villes.length, 'les nombres par continent');
+            assert.deepEqual(info.conts.filter(c => c[1]).map(c => c[0]), ['eu'], 'seule l’Europe (où est le pack installé) ouverte d’abord');
+            assert.ok(info.metro >= 150 && info.tram >= 300, `${info.metro} / ${info.tram}`);
+            assert.deepEqual(info.fr, info.fr.slice().sort((a, b) => a.localeCompare(b, 'fr', {sensitivity: 'base'})), 'triées par nom'); assert.ok(info.fr.includes('Paris') && info.fr.includes('Valombre'));
+            assert.match(info.chips.join(' | '), /^Tout \d+ \| Métro \d+ \| Tram \d+ \| Installés 1$/, 'Valombre installé');
+            const vis = () => q.evaluate(() => [...document.querySelectorAll('dialog[open] [data-mtr-cont] [data-mtr-cat-row]')].filter(r => !r.hidden && !r.closest('[hidden]')).map(r => r.querySelector('b').textContent));
+            await q.fill('dialog[open] [data-mtr-cat-search]', 'tokyo'); await sleep(100);
+            assert.deepEqual(await vis(), ['Tokyo']); assert.ok(await q.evaluate(() => document.querySelector('dialog[open] [data-mtr-cont="as"]').open), 'le continent trouvé s’ouvre');
+            await q.fill('dialog[open] [data-mtr-cat-search]', 'japon'); await sleep(100); assert.ok((await vis()).length >= 5, 'par le nom du pays');
+            await q.fill('dialog[open] [data-mtr-cat-search]', 'beijing'); await sleep(100); assert.deepEqual(await vis(), ['Pékin'], 'par le nom dans une autre langue');
+            await q.fill('dialog[open] [data-mtr-cat-search]', ''); await q.click('dialog[open] [data-mtr-cat-kind="m"]'); await sleep(100);
+            const onlyM = await q.evaluate(() => [...document.querySelectorAll('dialog[open] [data-mtr-cont] [data-mtr-cat-row]')].filter(r => !r.hidden).every(r => r.dataset.mtrKind.includes('m')));
+            assert.ok(onlyM, 'seulement les métros'); assert.equal((await vis()).length, Number(info.chips[1].replace(/\D/g, '')));
+            await q.setViewportSize({width: 390, height: 844}); await q.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark')); await sleep(200);
+            assert.ok(await noOverflow(q), 'la liste des villes tient dans 390 px (sombre)');
+            const bg = await q.$eval('dialog[open] .mtr-kb.is-metro', el => getComputedStyle(el).backgroundColor); assert.equal(bg, 'rgb(30, 58, 138)', 'badge en thème sombre');
+            await q.evaluate(() => document.documentElement.removeAttribute('data-theme')); await sleep(100); assert.ok(await noOverflow(q), '390 px (clair)');
+            if (process.env.MTR_SHOTS) await q.screenshot({path: path.join(process.env.MTR_SHOTS, 'villes-390.png')});
+            // en anglais : noms et tri dans la langue de l'app
+            const en = await q.evaluate(() => { const e = {n: 'Pékin', ns: {en: 'Beijing'}, pack: 'tu-metro_cn_beijing'}; const o = window.LCNDA_I18N; window.LCNDA_I18N = Object.defineProperty(Object.create(o), 'lang', {value: 'en'}); const r = window.LCNDA_EXT.metros.cityName(e); window.LCNDA_I18N = o; return [r, window.LCNDA_EXT.metros.cityName(e)]; });
+            assert.deepEqual(en, ['Beijing', 'Pékin']);
+            await c2.close();
         });
     } finally { await browser.close(); proc.kill(); try { fs.rmSync(tmp, {recursive: true, force: true}); } catch (_) {} }
 }

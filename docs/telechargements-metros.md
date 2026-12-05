@@ -13,9 +13,45 @@ sauf un petit index (noms, poids, nombres).
   `tu-metro_<pays>_<ville>` et `tu-gares_<pays>`). Rien de nouveau dans `api.php`, aucune table, aucun réglage `genealogie-*`.
 - Index (petit, livré) : `assets/data/geo/metros-monde.json` (villes, pays, poids « ≈ X Mo », nombre de stations, de lignes).
   Lu seulement quand on ouvre une liste, la fenêtre des réseaux ou le plan de métro.
-- Fabrication : `scripts/metros-monde/villes.json` (le catalogue : 69 villes, 19 pays), `scripts/metros-monde/sources.sh`
-  (extrait OpenStreetMap + osmium), `scripts/metros-monde/wikidata.js` (Wikidata + Commons), `scripts/metros-monde/build.js`
-  (le pack, le sommaire, l'index), `.github/workflows/metros-monde.yml`.
+- Fabrication : `scripts/metros-monde/villes.json` (le catalogue : toutes les villes du monde qui ont un métro ou un tram en
+  service, 19 pays, et le poids des extraits Geofabrik utilisés), `scripts/metros-monde/decouvrir-villes.js` (la liste des villes
+  refaite depuis Wikidata, et le plus petit extrait Geofabrik qui contient le cercle de chaque ville), `scripts/metros-monde/sources.sh`
+  (extrait OpenStreetMap + osmium ; « decoupe » : toutes les villes d'un extrait en une lecture), `scripts/metros-monde/wikidata.js`
+  (Wikidata + Commons), `scripts/metros-monde/build.js` (le pack, le sommaire, l'index), `scripts/metros-monde/plan.js` (les lots de
+  l'atelier, « déjà à jour ? », la réunion des sommaires), `scripts/metros-monde/lot.sh` (un lot), `.github/workflows/metros-monde.yml`.
+
+## La liste des villes (decouvrir-villes.js)
+
+- Wikidata (CC0), service officiel de requêtes, 3 à 6 requêtes en tout plus une petite requête « autour de » par réseau sans ville :
+  les réseaux dont la nature (P31) est métro (Q5503 rapid transit, Q207842, Q25615850, Q113455515, Q115755619) ou tram (Q12162186
+  réseau de tramway, Q844054 tram-train, Q2393012, Q11480750, Q30749148, Q1268865 métro léger, Q2140646 Stadtbahn, Q1425942 prémétro).
+- Seulement ceux **en service** : pas de date de fin (P576, P3999, P730) ; état (P5817) « en service », « en service partiel »,
+  « en reconstruction », « fermé pour un temps », ou pas d'état ; pas encore ouverts (P1619 dans le futur) laissés. Les réseaux fermés
+  (plus d'un millier de trams d'autrefois) ne font pas de ville : ils restent dans les packs pays (« tramways d'autrefois »).
+- La ville d'un réseau : son lieu P131 dont le nom est dans celui du réseau, sinon le plus peuplé ; une région (État, province,
+  comté…) ne compte pas : alors la ville la plus peuplée à moins de 20 km de la position du réseau (P625), ou celle qui porte le nom du
+  réseau dans le même pays. Une ville à moins de la moitié du rayon d'une plus grande (même pays) s'y ajoute.
+- Rayon : selon la population (6 à 30 km ; 10 km au moins avec un métro). Noms : français, et dans les 7 autres langues de l'app
+  seulement s'ils diffèrent (`ns`). Continent (`k`) par pays (Russie et Turquie selon la longitude). `m` : métro et/ou tram.
+- Stable : les villes déjà au catalogue gardent leur nom court (`p`), leur nom et leur centre ; une ville que Wikidata ne donne plus
+  reste. Un nouveau nom court : 2 à 8 lettres a-z, unique.
+- Extrait : l'index des extraits de Geofabrik (index-v1.json, avec leurs contours) ; le plus petit qui contient tout le cercle, sans
+  jamais prendre plus de 4 fois le poids du plus petit qui contient le centre (sinon un extrait d'un continent entier pour une ville
+  frontalière) : le cercle peut alors être un peu coupé à la frontière. Si Geofabrik refuse la connexion, la copie de cet index livrée
+  dans le paquet Python pyrosm (PyPI) ; sinon les villes connues gardent leur extrait et les nouvelles attendent.
+
+## L'atelier en lots
+
+`quoi` = `decouvrir` (la liste refaite, enregistrée dans la branche), `nouvelles` (les villes sans pack), `villes`, `pays`, `tout`, ou
+une liste ; `decouvrir,nouvelles` enchaîne les deux. Option `forcer` : refaire même ce qui est à jour.
+1. « plan » : les packs demandés groupés par extrait Geofabrik, répartis en lots de moins de ≈ 4 h prévues (200 s par ville,
+   900 s par pays, le téléchargement et la lecture de chaque extrait selon son poids) ; refus si la version dépasse 1000 fichiers.
+2. « lots » : une matrice, 4 lots à la fois au plus ; un extrait est téléchargé une fois par lot, filtré une fois (osmium
+   tags-filter) puis découpé pour toutes ses villes en une lecture (osmium extract -c) et effacé ; un pack déjà déposé, fait de la
+   même date OpenStreetMap (state.txt de Geofabrik, puis l'en-tête de l'extrait) et de la même version de fabrication (PACK_V de
+   build.js), n'est pas refait ; une ville ratée est reprise une fois ; plus rien n'est commencé après 4 h 50.
+3. « publier » : un seul travail dépose les packs de tous les lots, puis le sommaire réuni (jamais deux travaux qui écrivent le
+   sommaire), et enregistre l'index (et la liste des villes après `decouvrir`) dans la branche.
 - Traductions : `assets/i18n/src/metros.tsv` (8 langues).
 - Essai : `tests/test-metros.js`, avec un réseau inventé (`tests/fixtures/metros/valombre-essai.osm`, Wikidata d'essai
   `wikidata-essai.json`, catalogue d'essai) passé par les vrais scripts (osmium compris).
@@ -73,7 +109,8 @@ P131, P11693 (nœud OpenStreetMap), P17.
 
 ## Ce qui n'a pas pu être vérifié ici
 
-- Les chemins des extraits Geofabrik du catalogue (download.geofabrik.de injoignable d'ici) : un chemin faux fait seulement
-  rater ce pack (« pack raté » dans le journal), les autres continuent.
+- Les chemins des extraits Geofabrik du catalogue (download.geofabrik.de injoignable d'ici) : choisis avec la copie de l'index de
+  Geofabrik du paquet pyrosm (contours et poids du 2026-11-20) ; un chemin faux fait seulement rater ce pack (« raté » dans le
+  résumé du lot), les autres continuent ; « decouvrir » les refait avec l'index du jour.
 - La forme des réponses de l'API de Commons (limite de requêtes atteinte pendant l'essai) : écrite d'après sa documentation.
 - La taille réelle des packs : l'index livré dit 0 (« pas encore fabriqué ») jusqu'à la première fabrication.
