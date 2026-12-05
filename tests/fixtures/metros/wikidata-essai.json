@@ -1,0 +1,256 @@
+{
+ "wd": {
+  "date": "2026-12-05T00:00:00Z",
+  "source": "Wikidata (essai)",
+  "licence": "CC0 1.0",
+  "stations": {
+   "head": {
+    "vars": []
+   },
+   "results": {
+    "bindings": [
+     {
+      "s": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q90000001"
+      },
+      "sLabel": {
+       "type": "literal",
+       "value": "Mazaud"
+      },
+      "t": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q928830"
+      },
+      "coord": {
+       "type": "literal",
+       "value": "Point(4.18 45.1)"
+      },
+      "open": {
+       "type": "literal",
+       "value": "1902-07-19T00:00:00Z"
+      },
+      "img": {
+       "type": "uri",
+       "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Station%20Mazaud.jpg"
+      }
+     },
+     {
+      "s": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q90000002"
+      },
+      "sLabel": {
+       "type": "literal",
+       "value": "Gare de Valombre"
+      },
+      "t": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q55488"
+      },
+      "coord": {
+       "type": "literal",
+       "value": "Point(4.2 45.0995)"
+      },
+      "open": {
+       "type": "literal",
+       "value": "1857-01-01T00:00:00Z"
+      },
+      "img": {
+       "type": "uri",
+       "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Gare%20non%20libre.jpg"
+      },
+      "osm": {
+       "type": "literal",
+       "value": "8"
+      }
+     },
+     {
+      "s": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q90000003"
+      },
+      "sLabel": {
+       "type": "literal",
+       "value": "Valombre-Saint-Roch"
+      },
+      "t": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q4663385"
+      },
+      "coord": {
+       "type": "literal",
+       "value": "Point(4.215 45.092)"
+      },
+      "open": {
+       "type": "literal",
+       "value": "1870-01-01T00:00:00Z"
+      },
+      "close": {
+       "type": "literal",
+       "value": "1938-01-01T00:00:00Z"
+      }
+     },
+     {
+      "s": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q90000004"
+      },
+      "sLabel": {
+       "type": "literal",
+       "value": "Lacombe-les-Bois"
+      },
+      "t": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q55678"
+      },
+      "coord": {
+       "type": "literal",
+       "value": "Point(4.6 45.5)"
+      },
+      "open": {
+       "type": "literal",
+       "value": "1881-01-01T00:00:00Z"
+      }
+     }
+    ]
+   }
+  },
+  "lines": {
+   "head": {
+    "vars": []
+   },
+   "results": {
+    "bindings": [
+     {
+      "s": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q90000001"
+      },
+      "line": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q90000010"
+      },
+      "lineLabel": {
+       "type": "literal",
+       "value": "Métro 1 de Valombre"
+      },
+      "lopen": {
+       "type": "literal",
+       "value": "1902-07-19T00:00:00Z"
+      }
+     },
+     {
+      "s": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q90000002"
+      },
+      "line": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q90000011"
+      },
+      "lineLabel": {
+       "type": "literal",
+       "value": "Ligne de Valombre à Lacombe-les-Bois"
+      },
+      "lopen": {
+       "type": "literal",
+       "value": "1857-01-01T00:00:00Z"
+      }
+     },
+     {
+      "s": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q90000004"
+      },
+      "line": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q90000011"
+      },
+      "lineLabel": {
+       "type": "literal",
+       "value": "Ligne de Valombre à Lacombe-les-Bois"
+      },
+      "lopen": {
+       "type": "literal",
+       "value": "1857-01-01T00:00:00Z"
+      }
+     }
+    ]
+   }
+  },
+  "systems": {
+   "head": {
+    "vars": []
+   },
+   "results": {
+    "bindings": [
+     {
+      "s": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q90000020"
+      },
+      "sLabel": {
+       "type": "literal",
+       "value": "Tramway de Valombre"
+      },
+      "open": {
+       "type": "literal",
+       "value": "1898-01-01T00:00:00Z"
+      },
+      "close": {
+       "type": "literal",
+       "value": "1934-01-01T00:00:00Z"
+      },
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q90000030"
+      },
+      "placeLabel": {
+       "type": "literal",
+       "value": "Valombre"
+      },
+      "pcoord": {
+       "type": "literal",
+       "value": "Point(4.2 45.1)"
+      }
+     },
+     {
+      "s": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q90000021"
+      },
+      "sLabel": {
+       "type": "literal",
+       "value": "Tramway à chevaux de Lacombe"
+      },
+      "open": {
+       "type": "literal",
+       "value": "1880-01-01T00:00:00Z"
+      },
+      "close": {
+       "type": "literal",
+       "value": "1912-01-01T00:00:00Z"
+      },
+      "coord": {
+       "type": "literal",
+       "value": "Point(4.6 45.5)"
+      }
+     }
+    ]
+   }
+  }
+ },
+ "img": {
+  "Station Mazaud.jpg": {
+   "d": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDK+mmyAAAAABJRU5ErkJggg==",
+   "a": "Jean DURAND",
+   "l": "CC BY-SA 4.0",
+   "lu": "https://creativecommons.org/licenses/by-sa/4.0",
+   "u": "https://commons.wikimedia.org/wiki/File:Station_Mazaud.jpg"
+  },
+  "Gare non libre.jpg": {
+   "skip": "licence non libre : CC BY-NC 4.0"
+  }
+ }
+}

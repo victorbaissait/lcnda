@@ -1,0 +1,122 @@
+# 🚇 Métros, trams et gares du monde : un pack par ville (métro, tram, trolleybus, funiculaire : stations, lignes et leurs couleurs,
+# dates, sorties, anciennes voies de tram) et un pack par pays (gares et haltes, ouvertes ou fermées, réseaux de tram d'autrefois),
+# déposés dans la version « telech-u-metros » du dépôt avec leur sommaire telech-u-manifest.json (taille, sha256, date, nombre de
+# stations, licence) ; le petit index (assets/data/geo/metros-monde.json : la taille annoncée avant de télécharger) est ensuite
+# enregistré dans la branche lancée.
+#
+# L'app n'embarque aucun de ces packs : Listes → 🧰 Données → « 🚇 Stations, arrêts et gares » → « ⤓ Télécharger le métro de Paris
+# (≈ X Mo) » (assets/js/heritage-metros.js) ; le pack est téléchargé, vérifié (taille, empreinte, gzip) et rangé par
+# lib/grands_packs.php (lot « u »), puis lu sans Internet. Rien de personnel n'est envoyé : seul le nom du pack est demandé.
+# Sources (scripts/metros-monde/villes.json, docs/telechargements-metros.md, assets/data/geo/LICENCES.txt point 10) :
+#  - OpenStreetMap : extraits de Geofabrik (download.geofabrik.de), ODbL 1.0, « © les contributeurs d'OpenStreetMap » ; osmium-tool
+#    garde les stations, arrêts, sorties, lignes (route=subway|light_rail|tram|trolleybus|funicular|monorail) et anciennes voies de tram ;
+#  - Wikidata (CC0) par le service officiel de requêtes : dates d'ouverture et de fermeture, lignes, image, gares disparues, réseaux de
+#    tram d'autrefois ; Wikimedia Commons (API officielle) : la licence et l'auteur de chaque image, seulement les licences libres.
+#  - Citylines, Mobility Database (GTFS), trainline-eu/stations : lien seulement (voir docs/telechargements-metros.md).
+# Pas de secret : seulement le jeton GitHub de l'atelier (contents: write) pour la version et la branche.
+#
+# Lancer : onglet « Actions » → « Métros, trams et gares du monde » → « Run workflow » ;
+#   « quoi » = villes (toutes les villes), pays (tous les pays), tout, ou une liste (ex. paris,lyon,FR : des villes par leur nom court
+#   du catalogue, des pays par leur code en majuscules).
+# Un pack déjà déposé est remplacé ; un pack raté n'empêche pas les autres (il est dit dans le journal).
+
+name: Métros, trams et gares du monde
+
+on:
+  workflow_dispatch:
+    inputs:
+      quoi:
+        description: 'villes, pays, tout, ou une liste (ex. paris,lyon,FR) : villes par leur nom court (scripts/metros-monde/villes.json), pays par leur code'
+        required: true
+        default: 'villes'
+  push:
+    # un envoi qui touche ce fichier fait seulement connaître l'atelier à GitHub (rien n'est fabriqué)
+    branches: ['claude/**']
+    paths: ['.github/workflows/metros-monde.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: metros-monde
+  cancel-in-progress: false
+
+jobs:
+  packs:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: "Préférer IPv4 (pas d’IPv6 sur la machine GitHub)"
+        run: echo 'precedence ::ffff:0:0/96 100' | sudo tee -a /etc/gai.conf
+      - name: Outils (osmium-tool, jq)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y osmium-tool jq
+      - name: Le sommaire déjà en ligne (pour garder les autres packs)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p sortie
+          gh release download telech-u-metros --repo "$GITHUB_REPOSITORY" --pattern telech-u-manifest.json --dir sortie 2>/dev/null || echo '{"version":"","packs":{}}' > sortie/telech-u-manifest.json
+          cp assets/data/geo/metros-monde.json sortie/metros-monde.json
+      - name: Fabriquer les packs demandés
+        env:
+          QUOI: ${{ github.event.inputs.quoi }}
+        run: |
+          CAT=scripts/metros-monde/villes.json
+          case "$QUOI" in
+            villes) LISTE="$(jq -r '.villes[] | "ville:\(.p)"' $CAT)";;
+            pays) LISTE="$(jq -r '.pays[] | "pays:\(.c)"' $CAT)";;
+            tout) LISTE="$(jq -r '(.villes[] | "ville:\(.p)"), (.pays[] | "pays:\(.c)")' $CAT)";;
+            *) LISTE=""; for x in $(echo "$QUOI" | tr ',' ' '); do
+                 if jq -e --arg p "$x" '.villes[] | select(.p == $p)' $CAT >/dev/null; then LISTE="$LISTE ville:$x";
+                 elif jq -e --arg c "$x" '.pays[] | select(.c == $c)' $CAT >/dev/null; then LISTE="$LISTE pays:$x";
+                 else echo "::warning::inconnu dans le catalogue : $x"; fi; done;;
+          esac
+          # les villes d'une même région ensemble : l'extrait Geofabrik n'est téléchargé qu'une fois (gardé dans _extraits tant qu'il sert)
+          LISTE="$(for x in $LISTE; do k="${x%%:*}"; i="${x#*:}"; if [ "$k" = ville ]; then g="$(jq -r --arg p "$i" '.villes[] | select(.p == $p) | .geofabrik' $CAT)"; else g="$(jq -r --arg c "$i" '.pays[] | select(.c == $c) | .geofabrik' $CAT)"; fi; echo "$g $x"; done | sort | awk '{print $2}')"
+          ok=0; last=""
+          for x in $LISTE; do
+            k="${x%%:*}"; i="${x#*:}"
+            if [ "$k" = ville ]; then g="$(jq -r --arg p "$i" '.villes[] | select(.p == $p) | .geofabrik' $CAT)"; else g="$(jq -r --arg c "$i" '.pays[] | select(.c == $c) | .geofabrik' $CAT)"; fi
+            # un autre extrait : l'ancien part (place sur le disque)
+            if [ -n "$last" ] && [ "$g" != "$last" ]; then rm -rf "$RUNNER_TEMP/src/_extraits"; fi; last="$g"
+            echo "::group::$k $i"
+            if bash scripts/metros-monde/sources.sh "$k" "$i" "$RUNNER_TEMP/src" && node scripts/metros-monde/wikidata.js "$k" "$i" "$RUNNER_TEMP/src" && node scripts/metros-monde/build.js "$k" "$i" "$RUNNER_TEMP/src" sortie; then ok=$((ok+1)); else echo "::warning::pack raté : $k $i"; fi
+            rm -rf "$RUNNER_TEMP/src/$k-$i"
+            echo "::endgroup::"
+          done
+          ls -l sortie | tail -n 5; echo "$ok packs fabriqués"
+          [ "$ok" -gt 0 ] || { echo "::error::aucun pack fabriqué"; exit 1; }
+      - name: Déposer les packs dans la version « telech-u-metros »
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          gh release view telech-u-metros --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create telech-u-metros --repo "$GITHUB_REPOSITORY" --title "Métros, trams et gares du monde (LCNDA)" --prerelease \
+              --notes "Un pack par ville (métro, tram, trolleybus, funiculaire : stations, lignes, couleurs des lignes, dates d'ouverture et de fermeture, anciennes voies de tram) et un pack par pays (gares et haltes, ouvertes ou fermées ; réseaux de tram d'autrefois). Installés à la demande par l'app (Listes → Données). Sources et licences : OpenStreetMap (© les contributeurs d'OpenStreetMap, ODbL 1.0, https://www.openstreetmap.org/copyright ; extraits Geofabrik), Wikidata (CC0, https://www.wikidata.org/wiki/Wikidata:Licensing), images de Wikimedia Commons (licence et auteur de chaque image gardés dans le pack ; seulement les licences libres). Détail : docs/telechargements-metros.md."
+          ls sortie/tu-*.json.gz | xargs -n 40 gh release upload telech-u-metros --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload telech-u-metros --repo "$GITHUB_REPOSITORY" --clobber sortie/telech-u-manifest.json
+          jq -r '"\(.packs | length) packs dans le sommaire"' sortie/telech-u-manifest.json
+      - name: Enregistrer le petit index dans la branche
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp sortie/metros-monde.json "$RUNNER_TEMP/index.json"
+          ok=
+          for i in 1 2 3 4 5; do
+            # (l'index fabriqué ici fait foi : on le pose sur la branche telle qu'elle est maintenant, sans rebase qui se bloque)
+            git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard FETCH_HEAD || { sleep 15; continue; }
+            cp "$RUNNER_TEMP/index.json" assets/data/geo/metros-monde.json
+            git add assets/data/geo/metros-monde.json
+            git diff --cached --quiet && { echo "rien de neuf"; ok=1; break; }
+            git commit -q -m "Métros, trams et gares du monde : index refait sur GitHub (OpenStreetMap ODbL, Wikidata CC0)"
+            git push origin "HEAD:$GITHUB_REF_NAME" && { ok=1; break; }; sleep 15
+          done
+          [ -n "$ok" ] || { echo "::error::pas enregistré dans la branche"; exit 1; }

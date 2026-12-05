@@ -309,3 +309,30 @@ Pas livrés (lien seulement) :
   La qualité de chaque pays (complet, partiel, approximatif) est écrite dans l'index et montrée dans l'app.
   États-Unis : OpenStreetMap (ODbL 1.0, mêmes conditions que plus haut), villes, villages et townships (admin_level 7 et 8),
   extraits Geofabrik des États, un pack par État (tw-communes_us_<état>.json.gz).
+
+
+10. metros-monde.json et les packs tu-metro_<pays>_<ville>.json.gz, tu-gares_<pays>.json.gz — 🚇 Métros, trams et gares du monde
+--------------------------------------------------------------------------------------------------------------------------------
+Livré avec l'app : seulement le petit index metros-monde.json (noms des villes et des pays, poids et nombres de chaque pack ; aucune
+donnée d'OpenStreetMap ni de Wikidata dedans). Les packs sont téléchargés à la demande depuis la version GitHub « telech-u-metros »
+(fabriqués par .github/workflows/metros-monde.yml, scripts/metros-monde/ ; détail : docs/telechargements-metros.md).
+  - OpenStreetMap, extraits Geofabrik (https://download.geofabrik.de) : ODbL 1.0, « © les contributeurs d'OpenStreetMap »
+    (https://www.openstreetmap.org/copyright). Stations, arrêts, sorties de métro, lignes (nom, numéro, couleur, dates), anciennes
+    voies de tram. Le pack est une base dérivée : même licence (ODbL 1.0), source dite dans l'app (fiche de chaque station, listes,
+    plan de métro : « Source : OpenStreetMap (© les contributeurs d'OpenStreetMap, ODbL) »).
+  - Wikidata (https://www.wikidata.org/wiki/Wikidata:Licensing, page lue en décembre 2026) : « All structured data (i.e. the main,
+    Property, Lexeme, and EntitySchema namespaces) is released into the public domain under Creative Commons Zero. » Dates
+    d'ouverture (P1619) et de fermeture (P3999), lignes (P81), gares disparues, réseaux de tram (Q12162186) et tramways à chevaux
+    (Q832003).
+  - Wikimedia Commons (https://commons.wikimedia.org/wiki/Commons:Licensing, page lue en décembre 2026) : chaque image a sa licence ;
+    seulement les licences libres (domaine public, CC0, CC BY, CC BY-SA ; jamais NC, ND ni « fair use »), lues image par image par
+    l'API officielle (extmetadata LicenseShortName, Artist) ; la vignette de 160 px est gardée avec son auteur, sa licence et le
+    lien vers sa page, montrés sous l'image.
+  Pas de logo ni de marque de réseau : seulement les noms, les numéros et la couleur des lignes.
+  Pas livrés (lien seulement) :
+  - Citylines (https://www.citylines.co/data) : le README du projet dit les données « ouvertes » sans nommer de licence (le code
+    est sous MIT) ; la page des conditions n'était pas joignable depuis la machine de construction. Lien seulement.
+  - Mobility Database (https://mobilitydatabase.org) : catalogue sous CC0 (README lu), mais chaque flux GTFS a la licence de son
+    exploitant. Lien seulement.
+  - trainline-eu/stations (https://github.com/trainline-eu/stations) : ODbL (README et LICENCE.txt lus), en partie tiré
+    d'OpenStreetMap : pas repris pour ne pas compter deux fois les mêmes gares. Lien seulement.

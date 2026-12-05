@@ -1,0 +1,39 @@
+/* LCNDA — 🚇 Métros, trams et gares du monde (assets/js/heritage-metros.js) : la liste des villes et des pays à télécharger, la fiche
+ * d'une station, le choix d'un vrai réseau pour le plan de métro, la barre des packs installés dans 🧰 Données. Bords noirs nets, coins
+ * carrés, ombre bleue décalée ; thème sombre ; rien ne déborde à 390 px. Pas de logo de réseau : seulement la couleur de chaque ligne. */
+.mtr-search { width: 100%; max-width: 100%; box-sizing: border-box; margin: 6px 0 10px; }
+.mtr-cat-group { margin: 6px 0; } .mtr-cat-group > summary { cursor: pointer; padding: 4px 0; }
+.mtr-cat-list { list-style: none; margin: 0; padding: 0; }
+.mtr-cat-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--line-soft, rgba(127,127,127,.25)); overflow-wrap: anywhere; }
+.mtr-cat-row[hidden], .mtr-cat-group[hidden] { display: none; }
+.mtr-cat-name { min-width: 0; flex: 1; } .mtr-cat-act { flex: none; text-align: right; max-width: 60%; }
+.mtr-cat-row.is-on .mtr-cat-name b::after { content: " ✓"; }
+.mtr-offer .button, .mtr-get { white-space: normal; height: auto; text-align: left; max-width: 100%; }
+.mtr-links { margin-top: 8px; } .mtr-links ul { margin: 6px 0 0; padding-left: 18px; }
+/* une ligne : un carré de sa couleur et son nom (pas de logo) */
+.mtr-line { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; overflow-wrap: anywhere; }
+.mtr-line > i { flex: none; width: 12px; height: 12px; border: 2px solid #111; border-radius: 0; background: var(--mtr-c, transparent); }
+.mtr-lines { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+/* la fiche d'une station */
+.mtr-card { overflow-wrap: anywhere; }
+.mtr-fig { margin: 0 0 10px; border: 2px solid #111; border-radius: 0; box-shadow: var(--shadow-small, 4px 4px 0 rgba(5, 93, 255, .28)); background: var(--paper, #fff); max-width: 100%; }
+.mtr-fig img { display: block; width: 100%; max-width: 100%; max-height: 260px; object-fit: contain; background: #eee; }
+.mtr-fig figcaption { padding: 4px 8px; font-size: 12px; }
+.mtr-dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0 0 8px; }
+.mtr-dl > div { display: contents; } .mtr-dl dt { font-weight: 700; } .mtr-dl dd { margin: 0; min-width: 0; }
+.mtr-src { margin: 6px 0; }
+.mtr-stops { margin: 6px 0; padding-left: 22px; max-height: 50vh; overflow: auto; }
+.mtr-near { margin: 4px 0 10px; padding-left: 18px; } .mtr-near li { margin: 3px 0; overflow-wrap: anywhere; }
+/* la barre « Installés : … » au-dessus de la liste 🧰 */
+.mtr-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 10px; padding: 6px 10px; border: 2px solid #111; border-radius: 0; box-shadow: var(--shadow-small, 4px 4px 0 rgba(5, 93, 255, .28)); background: var(--paper, #fff); overflow-wrap: anywhere; }
+.mtr-chip { display: inline-block; padding: 0 6px; border: 1px solid currentColor; border-radius: 0; font-size: 12px; font-weight: 700; }
+/* « 🚇 Un vrai réseau… » : la ville, les lignes */
+.mtr-pick-lines { max-height: 46vh; overflow: auto; margin: 8px 0; }
+.mtr-pick-grp { border: 2px solid #111; border-radius: 0; margin: 0 0 8px; padding: 4px 8px; min-width: 0; }
+.mtr-pick-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 4px 0; overflow-wrap: anywhere; }
+.mtr-pick-row input { flex: none; }
+.mtr-near-line { overflow-wrap: anywhere; }
+@media (max-width: 480px) { .mtr-cat-row { flex-direction: column; align-items: flex-start; } .mtr-cat-act { text-align: left; max-width: 100%; } .mtr-dl { grid-template-columns: 1fr; } .mtr-dl dt { margin-top: 4px; } }
+:root[data-theme="dark"] .mtr-line > i, :root[data-theme="dark"] .mtr-fig, :root[data-theme="dark"] .mtr-bar, :root[data-theme="dark"] .mtr-pick-grp { border-color: #e8e8e8; }
+:root[data-theme="dark"] .mtr-fig, :root[data-theme="dark"] .mtr-bar { background: #1a1a1a; box-shadow: 4px 4px 0 rgba(77, 159, 255, .35); color: #e8e8e8; }
+:root[data-theme="dark"] .mtr-fig img { background: #333; }

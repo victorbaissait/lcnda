@@ -22,7 +22,7 @@
     const toast = (m, k) => A().toast?.(m, k);
     const kiosk = () => !!(root.document?.body?.classList.contains('is-kiosk') || root.LCNDA_GUEST);
     const fmtSize = b => { b = Number(b) || 0; return b >= 1e6 ? `${(Math.round(b / 1e5) / 10).toLocaleString('fr-FR')} ${T('Mo')}` : `${Math.max(1, Math.round(b / 1e3))} ${T('Ko')}`; };
-    const ID_RE = /^t[klvw]-[a-z]+(_[a-z]{2,8}){0,2}$/; // v : 🖼 les galeries d'images de l'Enquête photo (heritage-enquete-photo-galeries.js) ; w : 🏘 les communes du monde (heritage-communes-monde.js)
+    const ID_RE = /^t[kluvw]-[a-z]+(_[a-z]{2,8}){0,2}$/; // u : 🚇 métros, trams et gares du monde (heritage-metros.js) ; v : 🖼 les galeries d'images de l'Enquête photo (heritage-enquete-photo-galeries.js) ; w : 🏘 les communes du monde (heritage-communes-monde.js)
 
     /* les packs connus de l'app et leur poids (≈, la dernière fabrication) : le bouton le dit sans rien demander à Internet */
     const PAYS = {gb: 'Royaume-Uni', ie: 'Irlande', nl: 'Pays-Bas', be: 'Belgique', lu: 'Luxembourg', de: 'Allemagne', ch: 'Suisse', at: 'Autriche', it: 'Italie', es: 'Espagne',
@@ -67,9 +67,10 @@
     // 🏘 lot W : les communes d'un pays (tw-communes_<pays>) — nom et poids lus dans le petit index livré (heritage-communes-monde.js)
     const CMW = () => ext.communesMonde || null;
     const nameOf = id => { const m = String(id).match(/^tk-patrimoine_([a-z]{2})$/); if (m) return `🏛 ${T('Biens protégés')} · ${T(PAYS[m[1]] || m[1].toUpperCase())}`;
+        if (/^tu-/.test(String(id))) return `🚇 ${ext.metros?.packName?.(id) || String(id).slice(3)}`; // 🚇 lot U : le nom et le poids lus dans le petit index livré (heritage-metros.js)
         const w = String(id).match(/^tw-communes_([a-z]{2})(?:_([a-z]{2,8}))?$/); if (w) return `🏘 ${T('Communes')} · ${CMW()?.packName?.(id) || [w[1].toUpperCase(), w[2] ? w[2].toUpperCase() : ''].filter(Boolean).join(' · ')}`;
         return T(OTHER[id] || id); };
-    const approx = id => { const m = String(id).match(/^tk-patrimoine_([a-z]{2})$/); if (m) return SIZE[m[1]] || 0; if (/^tw-/.test(String(id))) return CMW()?.approx?.(id) || 0; return SIZE[id] || 0; };
+    const approx = id => { const m = String(id).match(/^tk-patrimoine_([a-z]{2})$/); if (m) return SIZE[m[1]] || 0; if (/^tw-/.test(String(id))) return CMW()?.approx?.(id) || 0; if (/^tu-/.test(String(id))) return ext.metros?.approx?.(id) || 0; return SIZE[id] || 0; };
     const KNOWN = [...Object.keys(PAYS).map(c => `tk-patrimoine_${c}`), ...Object.keys(OTHER)];
 
     /* ─────────── l'état (local) et le sommaire en ligne (au clic seulement) ─────────── */

@@ -1,0 +1,39 @@
+{
+ "_": "Catalogue d’essai (inventé) : tests/test-metros.js",
+ "liensSeulement": [
+  {
+   "n": "Citylines",
+   "url": "https://www.citylines.co/data",
+   "why": "les données sont dites « ouvertes » dans le README du projet, mais aucune licence n’est nommée pour les données (le code est sous licence MIT) et la page des conditions n’a pas pu être lue : lien seulement."
+  },
+  {
+   "n": "Mobility Database (flux GTFS)",
+   "url": "https://mobilitydatabase.org",
+   "why": "le catalogue est sous CC0, mais chaque flux GTFS a la licence de son exploitant (une par flux, à relire une à une) : lien seulement."
+  },
+  {
+   "n": "trainline-eu/stations",
+   "url": "https://github.com/trainline-eu/stations",
+   "why": "ODbL (LICENCE.txt lue), fait en partie depuis OpenStreetMap : pas pris pour ne pas compter deux fois les mêmes gares ; lien seulement."
+  }
+ ],
+ "villes": [
+  {
+   "p": "valombre",
+   "c": "FR",
+   "n": "Valombre",
+   "lat": 45.1,
+   "lon": 4.2,
+   "r": 5,
+   "geofabrik": "europe/france/rhone-alpes"
+  }
+ ],
+ "pays": [
+  {
+   "c": "FR",
+   "n": "France",
+   "wd": "Q142",
+   "geofabrik": "europe/france"
+  }
+ ]
+}
