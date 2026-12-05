@@ -140,6 +140,33 @@ echo json_encode(['r' => $r, 'list' => $list], JSON_UNESCAPED_UNICODE);`));
             assert.ok(await p.$(`#workspace .h-fi-fsubs [data-fi-fsel="${b}"]`), 'ses sous-dossiers en haut');
         });
 
+        await t('☰ Liste dans un dossier (retenu) ; les dossiers aussi dans la colonne de gauche (repliables, un clic ouvre le dossier)', async () => {
+            const a = await fid('Les métiers'), b = await fid('Meuniers');
+            await sel(a);
+            await p.click('#workspace [data-fi-flook="list"]'); await sleep(300);
+            assert.deepStrictEqual(await p.$$eval('#workspace .h-fi-flist .h-fi-flrow', x => x.map(e => (e.classList.contains('is-folder') ? 'D:' : '') + e.querySelector('strong').textContent.trim())), ['D:Meuniers', 'Les MAZAUD de Tulle'], 'liste : les sous-dossiers puis les fiches');
+            assert.ok(await p.$(`#workspace .h-fi-flist .is-folder [data-fi-fsel="${b}"]`), 'le sous-dossier est une ligne de la liste');
+            assert.ok(await p.$(`#workspace .h-fi-flist [data-fi-open="${ID.mazaud}"]`) && await p.$(`#workspace .h-fi-flist [data-fi-frange="${ID.mazaud}"]`), 'la fiche, avec « Ranger dans… »');
+            assert.ok(!await p.$('#workspace .h-fi-fmain .h-fi-fcards'), 'plus de cartes');
+            await p.reload(); await p.waitForSelector('#workspace .h-fi-flist', {timeout: 20000});
+            assert.ok(await p.$(`#workspace .h-fi-flist [data-fi-open="${ID.mazaud}"]`), 'retenu après rechargement');
+            await p.click('#workspace [data-fi-flook="cards"]'); await sleep(300);
+            assert.ok(await p.$('#workspace .h-fi-fmain .h-fi-fcards'), 'retour aux cartes');
+            // à gauche : le dossier, et la fiche rangée dedans, plus haut que les fiches sans dossier
+            await p.waitForSelector(`#sidebar-content [data-fi-sfsel="${a}"]`, {timeout: 10000});
+            const side = await p.$$eval('#sidebar-content [data-fi-rows] > *, #sidebar-content .h-fi-sfolders > *', x => x.map(e => e.dataset.fiSfsel ? 'D:' + e.dataset.fiSfsel : e.querySelector?.('[data-fi-sfsel]') ? 'D:' + e.querySelector('[data-fi-sfsel]').dataset.fiSfsel : e.dataset.fiOpen ? 'F:' + e.dataset.fiOpen : ''));
+            assert.ok(side.indexOf('D:' + a) >= 0 && side.indexOf('F:' + ID.mazaud) > side.indexOf('D:' + a), 'la fiche sous son dossier : ' + side.join(' '));
+            await p.click(`#sidebar-content [data-fi-stog="${a}"]`); await sleep(300);
+            assert.ok(!await p.$(`#sidebar-content [data-fi-open="${ID.mazaud}"]`), 'replié à gauche');
+            await p.click(`#sidebar-content [data-fi-stog="${a}"]`); await sleep(300);
+            assert.ok(await p.$(`#sidebar-content [data-fi-open="${ID.mazaud}"]`), 'déplié à gauche');
+            const over = await p.$$eval('#sidebar-content .h-fi-side .h-fi-sitem, #sidebar-content .h-fi-sfold', (x) => { const box = document.querySelector('#sidebar-content [data-fi-rows]').getBoundingClientRect(); return x.filter(e => e.getBoundingClientRect().right > box.right + 1).map(e => e.textContent.trim()); });
+            assert.deepStrictEqual(over, [], 'rien ne dépasse à droite dans la colonne');
+            await p.click(`#sidebar-content [data-fi-sfsel="${b}"]`); await sleep(600);
+            assert.ok(await p.$(`#workspace .h-fi-frow.is-sel [data-fi-fsel="${b}"]`), 'un clic à gauche ouvre le dossier à droite');
+            await sel(a);
+        });
+
         await t('supprimer un dossier : ses fiches et sous-dossiers remontent d’un niveau, rien n’est supprimé ; ↶ remet tout', async () => {
             const a = await fid('Les métiers'), b = await fid('Meuniers'), c = await fid('Au moulin');
             await p.click(`#workspace [data-fi-fmenu="${b}"]`); await menuPick('Supprimer le dossier');

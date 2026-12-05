@@ -160,7 +160,21 @@
             let rows = sheets.map(x => ({x, hay: foldT(`${x.title} ${x.subtitle || ''}`), body: foldT(x.text || '')})).filter(r => words.every(w => r.hay.includes(w) || r.body.includes(w)));
             rows = UI.sortItems ? UI.sortItems(rows.map(r => ({...r, title: r.x.title, updated_at: r.x.updated_at})), sort, {name: r => r.title, date: r => r.updated_at}) : rows;
             bar?.setCount?.(`${A().plural(rows.length, 'fiche')}${rows.length !== sheets.length ? ` sur ${sheets.length}` : ''}`);
-            rowsBox.innerHTML = `<button type="button" class="h-fi-sitem ${!S().ficheId ? 'is-active' : ''}" data-fi-open="0"><span>📚</span><strong>${esc(i18n('Toutes les fiches'))}</strong><small>${sheets.length}</small></button>
+            const item = (x, depth = 0) => `<button type="button" class="h-fi-sitem ${Number(S().ficheId) === x.id ? 'is-active' : ''}" data-fi-open="${x.id}"${depth ? ` style="--fi-sd:${depth}"` : ''}><span>${esc(x.icon || '📒')}</span><strong>${esc(x.title)}</strong><small>${x.blocks}</small></button>`;
+            const allBtn = `<button type="button" class="h-fi-sitem ${!S().ficheId ? 'is-active' : ''}" data-fi-open="0"><span>📚</span><strong>${esc(i18n('Toutes les fiches'))}</strong><small>${sheets.length}</small></button>`;
+            // 📁 sans recherche, s'il y a des dossiers : les fiches rangées dans leurs dossiers et sous-dossiers (repliables), puis celles sans dossier
+            if (!words.length && FT() && ftree && ftree.length) {
+                const T = FT(), d = fdata(), closed = new Set(d.closed), sel = indexView() === 'folders' && !Number(S().ficheId) ? fsel(d) : null;
+                const inF = id => rows.filter(r => (d.of[String(r.x.id)] || '') === id).map(r => r.x);
+                const fold = (f, depth) => { const open = !closed.has(f.id), n = T.countIn(d, f.id);
+                    return `<div class="h-fi-sfold${sel === f.id ? ' is-sel' : ''}" style="--fi-sd:${depth}" data-fi-sfdrop="${esc(f.id)}"><button type="button" class="h-fi-scar" data-fi-stog="${esc(f.id)}" aria-expanded="${open}" aria-label="${esc(i18n(open ? 'Replier le dossier' : 'Déplier le dossier'))}">${open ? '▾' : '▸'}</button><button type="button" class="h-fi-sfname" data-fi-sfsel="${esc(f.id)}" title="${esc(i18n('Voir ce dossier'))}"><span aria-hidden="true">📁</span><strong>${esc(f.name)}</strong><small>${n}</small></button></div>`
+                        + (open ? T.childrenOf(d, f.id).map(k => fold(k, depth + 1)).join('') + inF(f.id).map(x => item(x, depth + 1)).join('') : ''); };
+                const loose = inF('');
+                rowsBox.innerHTML = allBtn + `<div class="h-fi-sfolders" role="group" aria-label="${esc(i18n('Dossiers des fiches'))}">${T.childrenOf(d, null).map(f => fold(f, 0)).join('')}</div>`
+                    + (loose.length ? `<p class="h-fi-sloose">🗂 ${esc(i18n('Sans dossier'))}</p>${loose.map(x => item(x)).join('')}` : '');
+                return;
+            }
+            rowsBox.innerHTML = `${allBtn}
                 ${rows.map(({x, hay}) => { const inText = words.length && !words.every(w => hay.includes(w)), sn = inText ? snippet(x.text || '', words.find(w => !hay.includes(w)) || words[0]) : '';
                     return `<button type="button" class="h-fi-sitem ${Number(S().ficheId) === x.id ? 'is-active' : ''}" data-fi-open="${x.id}"><span>${esc(x.icon || '📒')}</span><strong>${esc(x.title)}</strong><small>${x.blocks}</small>${sn ? `<em class="h-fi-snip" data-fi-snip>${esc(sn)}</em>` : ''}</button>`; }).join('')
                 || `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">🗂️</span><span class="empty-line-text">${esc(q.trim() ? i18n('Aucune fiche pour « {nm} »', {nm: q.trim()}) : i18n('Aucune fiche.'))}</span></p>`}`;
@@ -173,6 +187,13 @@
         if (bar) { content.querySelector('[data-fi-bar]').appendChild(bar); q = filter = bar.state?.q || q; sort = fsort = bar.state?.sort || sort; }
         else { content.querySelector('[data-fi-bar]').innerHTML = `<input type="search" data-fi-q placeholder="${esc(i18n('Chercher dans les fiches…'))}" value="${esc(filter)}">`; content.querySelector('[data-fi-q]').addEventListener('input', e => { q = filter = e.target.value; draw(); }); }
         draw();
+        if (ftree === null && FT()) loadFolders().then(() => { if (S().module === 'fiches' && rowsBox.isConnected) draw(); });
+        content.addEventListener('click', e => {
+            const tg = e.target.closest('[data-fi-stog]');
+            if (tg) { const id = tg.dataset.fiStog; fuiSet(v => { const c = new Set(v.closed || []); if (c.has(id)) c.delete(id); else c.add(id); v.closed = [...c]; }); draw(); again(); requestAnimationFrame(() => rowsBox.querySelector(`[data-fi-stog="${CSS.escape(id)}"]`)?.focus()); return; }
+            const fs = e.target.closest('[data-fi-sfsel]');
+            if (fs) { const id = fs.dataset.fiSfsel; fuiSet(v => { v.sel = id; const c = new Set(v.closed || []); c.delete(id); v.closed = [...c]; }); try { localStorage.setItem('lcnda-view:fiches', 'folders'); } catch (_) {} S().ficheId = 0; editing = false; A().setModule('fiches'); }
+        });
         content.addEventListener('click', e => { const b = e.target.closest('[data-fi-open]'); if (!b) return; S().ficheId = Number(b.dataset.fiOpen) || 0; editing = false; A().setModule('fiches'); });
         footer.innerHTML = kiosk() ? '' : `<button type="button" class="button small" data-fi-new>${esc(i18n('＋ Nouvelle fiche'))}</button>`;
         footer.querySelector('[data-fi-new]')?.addEventListener('click', newSheet);
@@ -259,9 +280,15 @@
         const subs = T.childrenOf(d, sel || null);
         const mine = shown.filter(x => (d.of[String(x.id)] || '') === sel);
         const card = x => `<div class="h-fi-fcard"${ro ? '' : ` draggable="true" data-fi-fdrag="${x.id}"`}><button type="button" class="h-fi-card" data-fi-open="${x.id}" style="${x.color ? `--fi-c:${esc(x.color)}` : ''}">${x.cover ? `<span class="h-fi-cover">${A().mediaThumbHtml(x.cover)}</span>` : `<span class="h-fi-cover is-icon">${esc(x.icon || '📒')}</span>`}<strong>${esc(x.icon || '')} ${esc(x.title)}</strong><small>${esc(x.subtitle || '')}</small></button>${ro ? '' : `<button type="button" class="button small secondary h-fi-frange" data-fi-frange="${x.id}" aria-label="${esc(i18n('Ranger « {nm} » dans un dossier', {nm: x.title}))}">${esc(i18n('📁 Ranger dans…'))}</button>`}</div>`;
-        const main = `<div class="h-fi-fmain" data-fi-fdrop="${esc(sel)}" data-fi-fmainsel="${esc(sel)}">${crumb}
-            ${subs.length ? `<div class="h-fi-fsubs">${subs.map(f => `<button type="button" class="h-fi-fsub" data-fi-fsel="${esc(f.id)}" data-fi-fdrop="${esc(f.id)}">📁 ${esc(f.name)} <small>${T.countIn(d, f.id)}</small></button>`).join('')}</div>` : ''}
-            ${mine.length ? `<div class="h-fi-cards h-fi-fcards">${mine.map(card).join('')}</div>` : `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">📂</span><span class="empty-line-text">${esc(i18n(ro ? 'Aucune fiche ici.' : sel ? 'Ce dossier est vide : glisse une fiche sur un dossier, ou « 📁 Ranger dans… ».' : 'Aucune fiche sans dossier.'))}</span></p>`}</div>`;
+        // ☰ Liste | ▦ Fiches : le contenu du dossier en cartes ou en lignes (retenu dans ce navigateur)
+        const look = fui().look === 'list' ? 'list' : 'cards';
+        const lookBar = `<div class="h-fi-flook ui-seg" role="group" aria-label="${esc(i18n('Affichage du dossier'))}">${[['list', '☰ Liste'], ['cards', '▦ Fiches']].map(([k, l]) => `<button type="button" class="button small ${look === k ? '' : 'secondary'}" data-fi-flook="${k}" aria-pressed="${look === k}">${esc(i18n(l))}</button>`).join('')}</div>`;
+        const lrow = x => `<li class="h-fi-flrow"${ro ? '' : ` draggable="true" data-fi-fdrag="${x.id}"`}><button type="button" class="h-fi-flopen" data-fi-open="${x.id}" style="${x.color ? `--fi-c:${esc(x.color)}` : ''}"><span aria-hidden="true">${esc(x.icon || '📒')}</span><strong>${esc(x.title)}</strong>${x.subtitle ? `<small>${esc(x.subtitle)}</small>` : ''}<small class="muted">${A().plural(Number(x.blocks || 0), i18n('bloc'))}</small></button>${ro ? '' : `<button type="button" class="button small secondary h-fi-frange" data-fi-frange="${x.id}" aria-label="${esc(i18n('Ranger « {nm} » dans un dossier', {nm: x.title}))}">${esc(i18n('📁 Ranger dans…'))}</button>`}</li>`;
+        const subHtml = look === 'list'
+            ? subs.map(f => `<li class="h-fi-flrow is-folder"><button type="button" class="h-fi-flopen" data-fi-fsel="${esc(f.id)}" data-fi-fdrop="${esc(f.id)}"><span aria-hidden="true">📁</span><strong>${esc(f.name)}</strong><small class="muted">${A().plural(T.countIn(d, f.id), i18n('fiche'))}</small></button></li>`).join('')
+            : (subs.length ? `<div class="h-fi-fsubs">${subs.map(f => `<button type="button" class="h-fi-fsub" data-fi-fsel="${esc(f.id)}" data-fi-fdrop="${esc(f.id)}">📁 ${esc(f.name)} <small>${T.countIn(d, f.id)}</small></button>`).join('')}</div>` : '');
+        const main = `<div class="h-fi-fmain" data-fi-fdrop="${esc(sel)}" data-fi-fmainsel="${esc(sel)}"><div class="h-fi-fmhead">${crumb}${lookBar}</div>
+            ${look === 'list' && (subs.length || mine.length) ? `<ul class="h-fi-flist">${subHtml}${mine.map(lrow).join('')}</ul>` : `${look === 'list' ? '' : subHtml}${mine.length ? `<div class="h-fi-cards h-fi-fcards">${mine.map(card).join('')}</div>` : `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">📂</span><span class="empty-line-text">${esc(i18n(ro ? 'Aucune fiche ici.' : sel ? 'Ce dossier est vide : glisse une fiche sur un dossier, ou « 📁 Ranger dans… ».' : 'Aucune fiche sans dossier.'))}</span></p>`}`}</div>`;
         return `<div class="h-fi-folders" data-fi-folders>${tree}${main}</div>`;
     }
     /** l'état complet (pour ↶ / ↷) : l'arbre, et le dossier de CHAQUE fiche */
@@ -337,8 +364,9 @@
         box.addEventListener('click', e => {
             const t = e.target.closest('button'); if (!t || !box.contains(t)) return;
             const d = t.dataset;
-            if (d.fiFsel !== undefined) { fuiSet(v => { v.sel = d.fiFsel; if (d.fiFsel) { const p = FT().pathOf(fdata(), d.fiFsel); v.closed = (v.closed || []).filter(x => !p.includes(x) || x === d.fiFsel); } }); return again(); }
-            if (d.fiFtog !== undefined) { fuiSet(v => { const c = new Set(v.closed || []); if (c.has(d.fiFtog)) c.delete(d.fiFtog); else c.add(d.fiFtog); v.closed = [...c]; }); again(); requestAnimationFrame(() => A().$(`#workspace [data-fi-ftog="${CSS.escape(d.fiFtog)}"]`)?.focus()); return; }
+            if (d.fiFsel !== undefined) { fuiSet(v => { v.sel = d.fiFsel; if (d.fiFsel) { const p = FT().pathOf(fdata(), d.fiFsel); v.closed = (v.closed || []).filter(x => !p.includes(x) || x === d.fiFsel); } }); again(); A().renderSidebar?.(); return; }
+            if (d.fiFlook !== undefined) { fuiSet(v => { v.look = d.fiFlook === 'list' ? 'list' : 'cards'; }); again(); requestAnimationFrame(() => A().$(`#workspace [data-fi-flook="${CSS.escape(d.fiFlook)}"]`)?.focus()); return; }
+            if (d.fiFtog !== undefined) { fuiSet(v => { const c = new Set(v.closed || []); if (c.has(d.fiFtog)) c.delete(d.fiFtog); else c.add(d.fiFtog); v.closed = [...c]; }); again(); A().renderSidebar?.(); requestAnimationFrame(() => A().$(`#workspace [data-fi-ftog="${CSS.escape(d.fiFtog)}"]`)?.focus()); return; }
             if (kiosk()) return;
             if (d.fiFnew !== undefined) return fnew(fsel(fdata()));
             if (d.fiFmenu !== undefined) return ffolderMenu(t, d.fiFmenu);
