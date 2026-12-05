@@ -52,7 +52,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/tresors.css?v=18">
     <link rel="stylesheet" href="assets/css/tresors-design.css?v=1"><!-- 🎨 Design de chaque trésor -->
     <link rel="stylesheet" href="assets/css/diagrams.css?v=30">
-    <link rel="stylesheet" href="assets/css/ui.css?v=40">
+    <link rel="stylesheet" href="assets/css/ui.css?v=41">
     <link rel="stylesheet" href="assets/css/saisies.css?v=4">
     <link rel="stylesheet" href="assets/css/board-shapelib.css?v=2">
     <link rel="stylesheet" href="assets/css/shape-picker.css?v=1"><!-- 📚 le sélecteur de formes commun (avatar, traits de cadre, fonds) -->

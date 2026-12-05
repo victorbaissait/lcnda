@@ -218,6 +218,16 @@ require 'lib/bootstrap.php'; $pdo = db(); echo 'ok';`], { cwd: appRoot, encoding
                     assert.ok(r.scrolls, `y=${y} : le menu défile`); assert.ok(r.lastIn, `y=${y} : le dernier choix se voit en défilant`);
                 }
             });
+            await t(`${tag} les autres menus et listes de suggestions (⋯ de page, menus des outils, suggestions de lieux…) ne dépassent pas de l’écran et défilent`, async () => {
+                const bad = await p.evaluate(() => {
+                    const cls = ['ui-ph-menu', 'wp-menu-list', 'xl-menu-list', 'ly-menu-list', 'vx-menu-list', 'h-rt-menulist', 'h-at-menu', 'h-bd-pop', 'h-emoji-pop', 'pk-rolemenu', 'cp-fr-menu', 'cad-pop', 'cp-pop', 'cpo-pop', 'sv-map-pop', 'wx-pop', 'dashboard-person-suggestions', 'map-route-person-suggestions', 'map-surname-fixed-suggestions', 'place-suggestions'];
+                    const out = [];
+                    for (const c of cls) { const el = document.createElement('div'); el.className = c; el.style.cssText = 'position:fixed;top:4px;left:4px;display:block;visibility:hidden';
+                        el.innerHTML = Array.from({length: 120}, (_, i) => `<div style="height:24px">ligne ${i}</div>`).join(''); document.body.appendChild(el);
+                        const r = el.getBoundingClientRect(), cs = getComputedStyle(el); if (r.height > innerHeight || !/auto|scroll/.test(cs.overflowY)) out.push(`${c} ${Math.round(r.height)}px ${cs.overflowY}`); el.remove(); }
+                    return out; });
+                assert.deepEqual(bad, []);
+            });
             await t(`${tag} aucune erreur JavaScript, aucun texte piégé exécuté`, async () => {
                 assert.deepEqual(errors, []); assert.equal(await p.evaluate(() => window.__xss || 0), 0);
             });

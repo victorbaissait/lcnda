@@ -792,3 +792,13 @@ button.ui-ltab-title:hover, button.ui-ltab-title:focus-visible { color: var(--bl
 }
 .ui-ltab td.enq-row-act { display: table-cell; }
 @media (max-width: 700px) { .ui-ltab tr.ui-ltab-row > td.enq-row-act { display: block; } }
+
+/* Menus, listes de choix et suggestions qui s'ouvrent par-dessus la page : jamais plus hauts que l'écran, ils défilent.
+   :where() = priorité nulle → un menu qui a déjà sa propre hauteur maximale la garde. (Les menus de l'app UI.menuAt / popup
+   sont en plus limités à la place libre par app-ui.js.) */
+:where(.ui-pop, .ui-actmenu, .ui-ph-menu, .wp-menu-list, .xl-menu-list, .ly-menu-list, .vx-menu-list, .h-rt-menulist, .h-at-menu, .h-bd-pop,
+       .h-dg-expmenu .h-dg-exp, .h-hs-menu > div, .h-emoji-pop, .pk-rolemenu, .cp-fr-menu, .cad-pop, .cp-pop, .cpo-pop, .sv-map-pop, .wx-pop,
+       .dashboard-person-suggestions, .map-route-person-suggestions, .map-surname-fixed-suggestions, .place-suggestions,
+       #list-media-city-suggestions, #surname-group-suggestions, #research-place-suggestions) {
+    max-height: min(80vh, calc(100vh - 24px)); overflow-y: auto; overscroll-behavior: contain;
+}

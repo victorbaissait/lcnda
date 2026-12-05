@@ -104,16 +104,17 @@ const browserPart = async () => {
             await until(p, b => JSON.stringify(window.LCNDA_EXT.carteLibre.current().spec().view.bbox) !== JSON.stringify(b), bb0, 'cadrée sur Paris', 30000); await loaded(p);
             const s = await toolSpec(p), L = s.layers[s.layers.length - 1], c = await cover(p, L.id);
             assert.ok(c && (c.w > .4 || c.h > .4), 'Paris remplit la carte : ' + JSON.stringify(c)); assert.ok(Number(c.scale) <= 5000, 'barre d’échelle en mètres / quelques km : ' + c.scale);
-            await p.keyboard.press('Control+z'); await until(p, () => !window.LCNDA_EXT.carteLibre.current().spec().layers.length, null, '↶ retire le calque');
+            await p.click('.cl-tool [data-cl-cmd="undo"]'); await until(p, () => !window.LCNDA_EXT.carteLibre.current().spec().layers.length, null, '↶ retire le calque');
             assert.deepEqual((await toolSpec(p)).view.bbox, bb0, '↶ remet le cadre d’avant');
         });
         await t('navigateur : chaque source ajoutée à une carte vierge se cadre sur son étendue (> 40 % de la largeur ou de la hauteur) et l’échelle suit', async () => {
             const cases = [['arr_lyon', 'source'], ['arr_marseille', 'source'], ['arr_plm', 'source'], ['communes-fr', 'source'], ['departements-fr', 'source'], ['demo', 'source'], ['famille', 'points'], ['famille', 'heat'], ['famille', 'hex'], ['demo-lieux', 'points'], ['clo-genea', 'points']];
             for (const [src, type] of cases) {
                 const has = await p.evaluate(k => !!window.LCNDA_EXT.carteLibre.sources[k], src); if (!has) continue;
-                await p.evaluate(() => { const T = window.LCNDA_EXT.carteLibre.current(); T.set({...T.spec(), view: {...T.spec().view, bbox: [-30, 20, 40, 65]}, layers: []}); });
+                const start = /fr$/.test(src) ? [-5.2, 41.3, 9.6, 51.2] : [-30, 20, 40, 65]; // les fonds de France : depuis la carte vierge (la France)
+                await p.evaluate(b => { const T = window.LCNDA_EXT.carteLibre.current(); T.set({...T.spec(), view: {...T.spec().view, bbox: b}, layers: []}); }, start);
                 const lid = await p.evaluate(([k, ty]) => { const T = window.LCNDA_EXT.carteLibre.current(), s = T.spec(), id = 'essai_' + k.replace(/\W/g, '') + ty; s.layers.push({id, type: ty, source: k, params: {}, visible: true, style: ty === 'source' ? {role: 'land'} : {}}); T.set(s); return id; }, [src, type]);
-                await until(p, () => { const b = window.LCNDA_EXT.carteLibre.current().spec().view.bbox; return b[2] - b[0] < 60; }, null, `cadrée : ${src} (${type})`, 40000); await loaded(p);
+                await until(p, b0 => JSON.stringify(window.LCNDA_EXT.carteLibre.current().spec().view.bbox) !== JSON.stringify(b0), start, `cadrée : ${src} (${type})`, 40000); await loaded(p);
                 const c = await cover(p, lid); assert.ok(c && (c.w > .4 || c.h > .4), `${src} (${type}) remplit la carte : ${JSON.stringify(c)}`);
                 const s = await toolSpec(p), span = s.view.bbox[3] - s.view.bbox[1], m = Number(c.scale);
                 assert.ok(m < span * 111000, `${src} : la barre d’échelle (${m} m) est plus petite que la carte (${Math.round(span * 111)} km)`);
