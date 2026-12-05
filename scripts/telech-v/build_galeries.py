@@ -27,6 +27,13 @@
 #                  même contenu et mêmes licences ; scripts/grands-packs.js v le range dans la ligne du pack (« variants »: {"grand": …}) ;
 #   TV_IMAGES      « » (télécharger), « skip » (ne rien télécharger : seulement les images déjà dans le cache), « mock » (essai local :
 #                  une image grise à la place de chaque vignette — un pack « mock » ne doit jamais être publié).
+#   TV_FIXTURE     un fichier JSON d'essai (tests/test-plaques.js) : aucun appel réseau, les réponses viennent de ce fichier
+#                  ({"codes": [...], "files": {"Category:…": ["File:…"]}, "info": {"fichier": {lic, author, licurl, page, mime, size, url, thumb}}}) ;
+#                  force TV_IMAGES=mock : un tel pack porte « mock » et ne doit jamais être publié.
+# 🚘 plates : des photos de plaques d'immatriculation, par les catégories de Commons « License plates of <pays> » (et leurs sous-catégories
+#   directes) — la licence de CHAQUE fichier est lue (imageinfo), comme pour les autres familles ; et, en plus des lignes, « codes » : les codes de
+#   plaque des pays et des subdivisions (Wikidata P395, CC0), [code, nom, pays, pas avant, pas après, QID, sorte] (sorte : « pays » pour l'ovale
+#   international d'un pays, sinon « lieu ») — lus par « 🚘 Lire une plaque » (assets/js/heritage-enquete-photo-plaques.js).
 # Chaque famille est écrite dès qu'elle est finie (tv-<famille>.json.gz) ; le workflow lance une famille par tâche.
 import base64, gzip, json, os, re, sys, time, urllib.parse
 
@@ -58,7 +65,9 @@ THUMB_MAX = (240 if GRAND else 80) * 1024
 SUFFIX = '-grand' if GRAND else ''
 T0 = time.time()
 BUDGET = float(os.environ.get('TV_BUDGET_MIN') or 0) * 60
-IMAGES = (os.environ.get('TV_IMAGES') or '').strip().lower()
+FIXTURE = (os.environ.get('TV_FIXTURE') or '').strip()
+FIX = json.load(open(FIXTURE, encoding='utf-8')) if FIXTURE else None   # essai hors ligne (tests) : rien n'est demandé à Internet
+IMAGES = 'mock' if FIX is not None else (os.environ.get('TV_IMAGES') or '').strip().lower()
 MOCK = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNoAAAAggCBd81ytgAAAABJRU5ErkJggg=='
 IMG_STOP = 60            # échecs d'affilée sur les images : le site refuse (429…) — on arrête les images de cette famille
 
@@ -422,6 +431,130 @@ def q_house_examples(root, limit=EXAMPLE_MAX):
     return TwoStep(core, enrich, chunk=150, plus=house_plus)
 
 
+class CommonsCat:
+    """une partie faite d'une catégorie de Wikimedia Commons (pas de Wikidata) : ses fichiers, et ceux de ses sous-catégories directes
+    (au plus SUB_MAX sous-catégories, FILES_MAX fichiers chacune) ; la sorte d'une sous-catégorie se devine à son nom (moto, ancienne)"""
+    def __init__(self, cat, cc, place=''):
+        self.cat, self.cc, self.place = cat, cc, place   # place « » : l'app montre le nom du pays (cc) dans la langue choisie
+
+
+SUB_MAX, FILES_MAX = 40, 120
+PLATE_COUNTRIES = [('France', 'fr'), ('Germany', 'de'), ('the United Kingdom', 'gb'), ('Belgium', 'be'), ('Italy', 'it'), ('Switzerland', 'ch'), ('Spain', 'es'),
+                   ('the Netherlands', 'nl'), ('Luxembourg', 'lu'), ('Austria', 'at'), ('Portugal', 'pt'), ('Poland', 'pl'), ('Denmark', 'dk'), ('Sweden', 'se'),
+                   ('the United States', 'us'), ('Canada', 'ca'), ('Mexico', 'mx'), ('Brazil', 'br'), ('Australia', 'au')]
+
+
+def plate_cat_of(name, default='plaque'):
+    n = name.lower()
+    if re.search(r'motorcycle|moped|scooter', n):
+        return 'moto'
+    if re.search(r'\b(old|historic|historical|former|vintage|antique)\b|\b(18|19)\d\d', n):
+        return 'ancienne'
+    return default
+
+
+def commons_members(title, kind):
+    """les membres d'une catégorie de Commons (API officielle, list=categorymembers) : kind « file » ou « subcat »"""
+    if FIX is not None:
+        return [t for t in (FIX.get('files' if kind == 'file' else 'subcats') or {}).get(title, [])]
+    out, cont = [], {}
+    while True:
+        r = json.loads(wm.get(COMMONS_API + '?' + urllib.parse.urlencode({
+            'action': 'query', 'list': 'categorymembers', 'cmtitle': title, 'cmtype': kind, 'cmlimit': '200', 'format': 'json', 'formatversion': '2', 'maxlag': '5', **cont})))
+        out += [m['title'] for m in r.get('query', {}).get('categorymembers', [])]
+        cont = r.get('continue') or {}
+        if not cont or len(out) >= (FILES_MAX if kind == 'file' else SUB_MAX):
+            break
+    return out[:FILES_MAX if kind == 'file' else SUB_MAX]
+
+
+def run_commons(key, part, cat):
+    """les lignes d'une catégorie de Commons : [« », nom tiré du fichier, sorte, —, —, pays (nom), code pays, fichier, catégorie, « », []]"""
+    rows, titles = [], [(part.cat, cat)]
+    try:
+        titles += [(t, plate_cat_of(t, cat)) for t in commons_members(part.cat, 'subcat')]
+    except wm.Budget:
+        raise
+    except Exception as e:  # noqa
+        log(f'  {key} : sous-catégories de {part.cat} pas lues ({str(e)[-120:]})')
+    for t, c in titles:
+        if over_budget():
+            LOST['budget'] += 1
+            break
+        try:
+            files = commons_members(t, 'file')
+        except wm.Budget:
+            LOST['budget'] += 1
+            break
+        except Exception as e:  # noqa
+            log(f'  {key} : {t} pas lue ({str(e)[-120:]})')
+            LOST['requete'] += 1
+            continue
+        for f in files:
+            name = f.split(':', 1)[-1]
+            label = re.sub(r'[_]+', ' ', re.sub(r'\.(jpe?g|png|gif|svg|webp|tiff?)$', '', name, flags=re.I)).strip()
+            rows.append(['', label[:120], plate_cat_of(name, c), None, None, part.place, part.cc, name, t.split(':', 1)[-1][:160], '', []])
+    log(f'  {key} : {part.cat} → {len(titles)} catégories, {len(rows)} fichiers')
+    return rows
+
+
+# les codes de plaque (Wikidata P395) : le cœur (≈ 98 000 déclarations, ≈ 20 s), les « parents » qui ont le même code (une commune sous son
+#   district : le code est celui du district, gardé une fois), puis par paquets les noms, le pays, et les dates de chaque déclaration (P580 / P582)
+Q_P395 = 'SELECT ?x ?code WHERE { ?x p:P395/ps:P395 ?code . }'
+Q_P395_PARENT = 'SELECT ?x ?p WHERE { ?x wdt:P395 [] ; wdt:P131 ?p . ?p wdt:P395 [] }'
+Q_P395_NAMES = 'SELECT ?x ?xLabel ?cc ?iso WHERE { VALUES ?x { {values} } OPTIONAL { ?x wdt:P17/wdt:P297 ?cc } OPTIONAL { ?x wdt:P297 ?iso } ' + LABELS_WIDE + ' }'
+Q_P395_DATES = 'SELECT ?x ?code ?from ?to WHERE { VALUES ?x { {values} } ?x p:P395 ?s . ?s ps:P395 ?code . OPTIONAL { ?s pq:P580 ?from } OPTIONAL { ?s pq:P582 ?to } }'
+CODES_CHUNK = 1500
+
+
+def plate_codes(key):
+    """[[code, nom, pays, de, à, QID, sorte]] ; une partie ratée ou le temps écoulé : ce qui est là (le pack est « partiel »)"""
+    if FIX is not None:
+        return [list(c) for c in FIX.get('codes') or []]
+    res = wm.sparql(Q_P395)
+    codes = {}
+    for b in res:
+        q, c = wm.qid(val(b, 'x')), val(b, 'code').strip()
+        if re.match(r'^Q\d+$', q) and c and len(c) <= 8:
+            codes.setdefault(q, set()).add(c)
+    try:
+        par = wm.sparql(Q_P395_PARENT)
+    except Exception as e:  # noqa
+        par = []
+        log(f'  {key} : parents pas lus ({str(e)[-120:]}) — tous les éléments gardés')
+    drop = set()
+    for b in par:
+        q, p = wm.qid(val(b, 'x')), wm.qid(val(b, 'p'))
+        if q in codes and p in codes and codes[q] <= codes[p]:
+            drop.add(q)
+    xs = sorted((q for q in codes if q not in drop), key=lambda q: int(q[1:]))
+    log(f'  {key} : codes P395 : {len(codes)} éléments, {len(drop)} avec le même code que leur parent, {len(xs)} gardés — {(len(xs) + CODES_CHUNK - 1) // CODES_CHUNK} paquets')
+    out = []
+    for i in range(0, len(xs), CODES_CHUNK):
+        if over_budget():
+            LOST['budget'] += len(xs) - i
+            log(f'  {key} : temps écoulé — {len(xs) - i} éléments sans nom (laissés de côté)')
+            break
+        vals = ' '.join('wd:' + x for x in xs[i:i + CODES_CHUNK])
+        try:
+            names = {wm.qid(val(b, 'x')): b for b in wm.sparql(Q_P395_NAMES.replace('{values}', vals))}
+            dates = wm.sparql(Q_P395_DATES.replace('{values}', vals))
+        except Exception as e:  # noqa
+            LOST['requete'] += 1
+            log(f'  {key} : codes, paquet {i // CODES_CHUNK + 1} raté ({str(e)[-120:]})')
+            continue
+        seen = set()
+        for b in dates:
+            q, c = wm.qid(val(b, 'x')), val(b, 'code').strip()
+            n = names.get(q) or {}
+            name, iso, cc = val(n, 'xLabel'), val(n, 'iso').lower()[:2], (val(n, 'iso') or val(n, 'cc')).lower()[:2]
+            if not c or not name or re.match(r'^Q\d+$', name) or (q, c) in seen:
+                continue
+            seen.add((q, c))
+            out.append([c, name[:80], cc, wm.year(val(b, 'from')), wm.year(val(b, 'to')), q, 'pays' if iso else 'lieu'])
+    return out
+
+
 FAMILIES = {
     'flags': {'title': 'Drapeaux (régions, villes, d’autrefois)', 'parts': [
         ('historique', Q_FLAGS_DATED), ('historique', Q_FLAGS_STATES), ('autre', Q_FLAGS_ITEMS), ('region', Q_FLAGS_REGIONS), ('ville', Q_FLAGS_CITIES)]},
@@ -513,6 +646,9 @@ FAMILIES = {
     # 🏡 maisons et habitations traditionnelles : les sortes, puis des exemples localisés de chaque sorte traditionnelle (voir plus haut)
     'houses': {'title': 'Maisons et habitations traditionnelles', 'parts': [
         ('sorte', q_house_sorts()), ('sorte', q_house_sorts(vernacular=True))] + [('exemple', q_house_examples(r)) for r in EXAMPLE_ROOTS]},
+    # 🚘 photos de plaques (Commons, catégorie par pays) + codes de lieu (Wikidata P395) : voir plus haut (CommonsCat, plate_codes)
+    'plates': {'title': 'Plaques d’immatriculation du monde', 'codes': True, 'parts': [
+        ('plaque', CommonsCat(f'Category:License plates of {n}', cc, '')) for n, cc in PLATE_COUNTRIES]},
     'arms': {'title': 'Blasons des communes, départements et provinces', 'parts': [
         ('region', q_simple('VALUES ?k { wd:Q36784 wd:Q6465 wd:Q3024240 } ?x wdt:P31 ?k ; wdt:P17|wdt:P30 ?c ; wdt:P94 ?img . FILTER(?c IN (wd:Q142, wd:Q46))', 3000, date_from='wdt:P571', date_to='wdt:P576')),
         # les communes : en deux temps (≈ 45 s en une seule requête avec les noms, trop près de la limite de 60 s)
@@ -545,6 +681,8 @@ def lic_ok(name):
 
 def commons_info(files):
     """{fichier: {lic, author, licurl, page, mime, size, url, thumb}} par paquets de 50 (API officielle de Commons)"""
+    if FIX is not None:   # essai hors ligne : les licences viennent du fichier d'essai (celles qui manquent : pas de ligne)
+        return {f: {'lic': '', 'author': '', 'licurl': '', 'page': '', 'mime': '', 'size': 0, 'url': '', 'thumb': '', **v} for f, v in (FIX.get('info') or {}).items() if f in set(files)}
     out = {}
     files = sorted(set(f for f in files if f))   # toujours dans le même ordre : les mêmes paquets, donc le cache sert
     nb, t0 = (len(files) + 49) // 50, time.time()
@@ -819,6 +957,18 @@ def build(key, out_dir):
             skipped['requete'] += 1
             continue
         t0 = time.time()
+        if isinstance(q, CommonsCat):   # 🚘 une catégorie de Commons : des lignes sans élément Wikidata
+            try:
+                got = run_commons(key, q, cat)
+            except Exception as e:  # noqa
+                log(f'  {key}/{cat} : {q.cat} ratée ({str(e)[-200:]}) — partie laissée de côté')
+                skipped['requete'] += 1
+                continue
+            for r in got:
+                if (r[0], r[7]) not in seen:
+                    seen[(r[0], r[7])] = len(rows)
+                    rows.append(r)
+            continue
         log(f'  {key}/{cat} ({j}/{nparts}) : requête Wikidata…')
         try:
             res = run_part(key, cat, q)
@@ -904,6 +1054,17 @@ def build(key, out_dir):
             'cols': ['q', 'nom', 'cat', 'de', 'a', 'lieu', 'pays', 'fichier', 'desc', 'iso', 'periodes'] + (['plus'] if any(len(r) > 11 for r in keep) else []), 'rows': keep, 'imgs': imgs, 'cats': cats, 'skipped': skipped}
     if skipped['budget'] or skipped['requete'] or any(v == 'budget' for v in notread.values()):
         meta['partial'] = True   # pas tout : le temps manquait ou une requête a raté — la prochaine fabrication complète (cache)
+    if fam.get('codes'):   # 🚘 les codes de plaque des pays et des subdivisions (Wikidata P395, CC0)
+        try:
+            meta['codes'] = plate_codes(key) if not over_budget() else []
+        except Exception as e:  # noqa
+            meta['codes'] = []
+            skipped['requete'] += 1
+            log(f'  {key} : codes P395 ratés ({str(e)[-200:]})')
+        if skipped['requete'] or LOST['budget'] or LOST['requete']:
+            meta['partial'] = True
+        meta['codes_cols'] = ['code', 'nom', 'pays', 'de', 'a', 'q', 'sorte']
+        log(f'  {key} : {len(meta["codes"])} codes de plaque')
     if IMAGES == 'mock':
         meta['mock'] = True
     meta['taille'], meta['thumb'] = TAILLE, THUMB   # petit (120 px) | grand (330 px) : l'app le lit dans le sommaire de la version
@@ -926,8 +1087,11 @@ def main():
     log(f'familles : {" ".join(wanted)} ; temps donné : {f"{BUDGET / 60:.0f} min" if BUDGET else "sans limite"} ; cache : {wm.CACHE} ; '
         f'pause Wikidata {wm.GAP["query.wikidata.org"]:.0f} s, Commons {wm.GAP["commons.wikimedia.org"]:.1f} s, images {wm.GAP["upload.wikimedia.org"]:.1f} s'
         + (f' ; images : {IMAGES}' if IMAGES else '') + f' ; taille : {TAILLE} ({THUMB} px)')
-    # la licence de Wikidata, relue au moment de fabriquer
-    wm.licence_check('https://www.wikidata.org/w/index.php?title=Wikidata:Copyright&action=raw', 'Creative Commons CC0 License', '*/*')
+    # la licence de Wikidata, relue au moment de fabriquer (pas en essai hors ligne : TV_FIXTURE)
+    if FIX is None:
+        wm.licence_check('https://www.wikidata.org/w/index.php?title=Wikidata:Copyright&action=raw', 'Creative Commons CC0 License', '*/*')
+    else:
+        log(f'essai hors ligne (TV_FIXTURE={FIXTURE}) : aucun appel réseau, images « mock »')
     counts = {}
     for k in wanted:
         log(f'— {k} —')

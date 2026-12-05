@@ -352,7 +352,8 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
                 const f = out.searchClueForm; assert.match(f.text, /Uniforme de la garde de Valombre/); assert.equal(f.from, '1872'); assert.match(f.why, /CC BY 4\.0/); assert.equal(f.url, 'https://www.wikidata.org/wiki/Q910201');
             });
             t('chaque question a sa rangée « 🖼 Mes images » (les galeries qui vont avec) et 🔎', () => {
-                assert.deepEqual(out.qrow, { gal: ['vehicles', 'tools', 'household', 'flags'], search: true });
+                // 'plates' : la galerie 🚘 des plaques d'immatriculation (pack tv-plates), ajoutée aux objets
+                assert.deepEqual(out.qrow, { gal: ['vehicles', 'plates', 'tools', 'household', 'flags'], search: true });
                 assert.deepEqual(out.qrows.support, ['processes']); assert.deepEqual(out.qrows.texte, ['signs']); assert.deepEqual(out.qrows.lieu, ['houses', 'churches', 'buildings', 'arms']);
                 assert.deepEqual(out.qrows.gens, ['uniforms', 'decorations', 'coiffes']); assert.deepEqual(out.qrows.date, ['stamps']);
             });

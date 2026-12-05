@@ -629,7 +629,7 @@
         }
         chips(group, list) { return `<div class="ep-chipset" data-ep-chips="${group}">${list.map(c => `<button type="button" class="ep-tag" data-ep-chip="${esc(c)}" ${this.ro ? 'disabled' : ''}>${esc(T(c))}</button>`).join('')}</div>`; }
         qBody(k) {
-            const X = ext.enquetePhotoAides, XP = ext.enquetePhotoPlus, roOk = ['frise', 'missing', 'journal', 'nearby', 'sisters', ...(XP?.READONLY || [])];
+            const X = ext.enquetePhotoAides, XP = ext.enquetePhotoPlus, roOk = ['frise', 'missing', 'journal', 'nearby', 'sisters', 'plaque', 'coque', 'avion', ...(XP?.READONLY || [])]; // 🚘 ⚓ ✈ : on lit aussi en consultation (rien ne s'écrit)
             const mk = (attrs, label, cls = 'button small secondary') => `<button type="button" class="${cls}" ${attrs} ${this.ro && !(/data-ep-guide/.test(attrs) || roOk.some(k => attrs.includes(`data-ep-aide="${k}"`))) ? 'disabled' : ''}>${esc(label)}</button>`;
             const plus = XP?.stepButtons ? XP.stepButtons(k, mk) : '';
             const skip = this.ro ? '' : `<button type="button" class="link-button" data-ep-skip="${k}">${esc(T('Passer cette question'))}</button>`;
@@ -645,7 +645,7 @@
             if (k === 'texte') return `<p class="ui-hint">${esc(T('Entoure chaque texte, puis recopie ce que tu lis. Un mot illisible : mets « ? ».'))}</p>${head}${tree()}
                 <div class="ep-row">${mk('data-ep-newtext', T('＋ Un autre texte'))}${mk('data-ep-atelier', T('📜 Lire avec l’atelier'))}${prefs().ai ? mk('data-ep-ai="texte"', T('🤖 Demander à l’IA')) : ''}${mk('data-ep-notext', T('Pas de texte'))}</div>
                 <div class="ep-row">${mk('data-ep-aide="police"', T('🔤 Essayer une police'))}<small class="ui-hint">${esc(T('Une enseigne à moitié cachée : écris ce que tu crois lire, et pose-le sur la photo dans une police qui ressemble.'))}</small></div>
-                <div class="ep-row">${mk('data-ep-aide="affiches"', T('🪧 Affiches et enseignes'))}${mk('data-ep-guide="panneaux"', T('🪧 Panneaux et langue'))}${mk('data-ep-guide="plaques"', T('🔢 Plaques et numéros'))}</div>${plus}${skip}`;
+                <div class="ep-row">${mk('data-ep-aide="affiches"', T('🪧 Affiches et enseignes'))}${mk('data-ep-guide="panneaux"', T('🪧 Panneaux et langue'))}${mk('data-ep-guide="plaques"', T('🔢 Plaques et numéros'))}${mk('data-ep-aide="plaque"', T('🚘 Lire une plaque'))}</div>${plus}${skip}`;
             if (k === 'lieu') return `<p class="ui-hint">${esc(T('Décris-le même sans savoir ce que c’est.'))}</p>${head}
                 ${tree(`${this.chips('lieu', ['Clocher', 'Château', 'Pont', 'Montagne', 'Mer', 'Usine', 'Gare', 'Monument aux morts', 'Place', 'Rue', 'Ferme', 'Studio de photographe'])}
                 ${this.chips('lieu2', ['à bulbe', 'pointu', 'carré', 'toit d’ardoise', 'toit de tuiles'])}`)}
@@ -657,7 +657,8 @@
                 <div class="ep-row">${mk('data-ep-aide="age"', T('🧒 Âge apparent'))}${mk('data-ep-aide="missing"', T('👥 Qui manque ?'))}${mk('data-ep-aide="fete"', T('🎉 La fête du jour'))}${mk('data-ep-aide="deuil"', T('🖤 Deuil'))}${mk('data-ep-aide="classe"', T('🏫 Photo de classe'))}</div>${plus}${skip}`;
             if (k === 'objets') return `<p class="ui-hint">${esc(T('Une voiture, un vélo, une affiche donnent souvent un « pas avant telle année ».'))}</p>${head}
                 ${tree(this.chips('objet', ['Voiture', 'Vélo', 'Tramway', 'Train', 'Outil', 'Affiche', 'Drapeau', 'Plaque de rue']))}
-                <div class="ep-row">${mk('data-ep-guide="vehicules"', T('🚲 Véhicules (guide)'))}${mk('data-ep-guide="drapeaux"', T('🚩 Drapeaux'))}${mk('data-ep-guide="retouches"', T('🖌 Retouches anciennes'))}</div>${plus}${skip}`;
+                <div class="ep-row">${mk('data-ep-guide="vehicules"', T('🚲 Véhicules (guide)'))}${mk('data-ep-guide="drapeaux"', T('🚩 Drapeaux'))}${mk('data-ep-guide="retouches"', T('🖌 Retouches anciennes'))}</div>
+                <div class="ep-row">${mk('data-ep-aide="plaque"', T('🚘 Lire une plaque'))}${mk('data-ep-aide="coque"', T('⚓ Lire une coque'))}${mk('data-ep-aide="avion"', T('✈ Lire une immatriculation d’avion'))}</div>${plus}${skip}`;
             if (k === 'date') { const w = C().dateWindow(this.clues);
                 return `<p class="ui-hint">${esc(T('Chaque indice réduit la fenêtre de dates : « pas avant 1904 », « pas après 1915 ».'))}</p>${head}
                 <div class="ep-frise-mini" data-ep-frise>${X ? X.friseHtml(this.api()) : esc(w.from || w.to ? `${w.from || '…'} – ${w.to || '…'}` : '')}</div>

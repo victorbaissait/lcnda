@@ -83,6 +83,9 @@
         arms: F('🛡', 'Blasons', {region: 'Provinces et départements', commune: 'Communes'}, {kind: 'lieu', clue: 'Blason ressemblant : {n}'}),
         // 🏡 les sortes de maisons traditionnelles et des maisons localisées (heritage-enquete-photo-maisons.js : « 📍 Où on la trouve »)
         houses: F('🏡', 'Maisons et habitations traditionnelles', {sorte: 'Sortes de maisons', exemple: 'Exemples'}, {kind: 'lieu', clue: 'Maison ressemblante : {n}'}),
+        // 🚘 des photos de plaques d'immatriculation (Commons, « License plates of … », licence lue image par image) ; le pack porte aussi les codes de lieu
+        //  de Wikidata (P395, meta.codes) que lit « 🚘 Lire une plaque » (heritage-enquete-photo-plaques.js)
+        plates: F('🚘', 'Plaques d’immatriculation', {plaque: 'Photos de plaques', moto: 'Plaques de motos', ancienne: 'Plaques anciennes'}, {kind: 'texte', clue: 'Plaque ressemblante : {n}', guide: 'immatriculation'}),
     };
     const KEYS = Object.keys(FAMILIES);
     /** d'autres noms qui mènent à une galerie (guides, étapes, français) */
@@ -90,7 +93,7 @@
         procedes: 'processes', tirages: 'processes', formats: 'processes', coiffe: 'coiffes', costumes: 'coiffes', uniformes: 'uniforms', militaire: 'uniforms', civils: 'uniforms', grades: 'uniforms',
         objets: 'household', interieur: 'household', maison: 'household', outils: 'tools', agricole: 'tools', batiments: 'buildings', eglises: 'churches', clochers: 'churches', religieux: 'churches',
         maisons: 'houses', habitations: 'houses', habitat: 'houses', fermes: 'houses', plaques: 'signs', enseignes: 'signs', pub: 'signs', timbres: 'stamps', poste: 'stamps', blasons: 'arms', armoiries: 'arms', insignia: 'uniforms',
-        automobiles: 'vehicles', camions: 'vehicles', autobus: 'vehicles', tracteurs: 'vehicles', trains: 'vehicles', locomotives: 'vehicles', avions: 'vehicles', bateaux: 'vehicles'};
+        immatriculation: 'plates', immatriculations: 'plates', plaque: 'plates', automobiles: 'vehicles', camions: 'vehicles', autobus: 'vehicles', tracteurs: 'vehicles', trains: 'vehicles', locomotives: 'vehicles', avions: 'vehicles', bateaux: 'vehicles'};
     const keyOf = k => (FAMILIES[k] ? k : ALIASES[k] || '');
     const packOf = k => `tv-${keyOf(k)}`;
     /** tous les packs d'une galerie : le sien, et pour 🚩 ceux des parties du monde */

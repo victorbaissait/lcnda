@@ -100,6 +100,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/enquete-photo.css?v=9">
     <link rel="stylesheet" href="assets/css/enquete-photo-galeries.css?v=11">
     <link rel="stylesheet" href="assets/css/enquete-photo-voir.css?v=5">
+    <link rel="stylesheet" href="assets/css/enquete-photo-plaques.css?v=1">
     <link rel="stylesheet" href="assets/css/albums.css?v=4">
     <link rel="stylesheet" href="assets/css/liseuse.css?v=2">
     <link rel="stylesheet" href="assets/css/import-dossier.css?v=3">
@@ -1860,7 +1861,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-telech-m.js?v=5" defer></script>
 <script src="assets/js/app-lot-n-archives.js?v=3" defer></script>
 <script src="assets/js/app-lot-n2-chiffres.js?v=3" defer></script>
-<script src="assets/js/app-grands-packs.js?v=13" defer></script><!-- 📦 grands packs des lots K, L, U (métros, trams et gares), V (galeries) et W (communes du monde), installés à la demande (lib/grands_packs.php) -->
+<script src="assets/js/app-grands-packs.js?v=14" defer></script><!-- 📦 grands packs des lots K, L, U (métros, trams et gares), V (galeries) et W (communes du monde), installés à la demande (lib/grands_packs.php) -->
 <script src="assets/js/heritage-communes-monde.js?v=4" defer></script><!-- 🏘 communes des autres pays, téléchargées pays par pays (cartes des diagrammes, Mes grilles, Carte libre) -->
 <script src="assets/js/heritage-metros.js?v=5" defer></script><!-- 🚇 métros, trams et gares du monde, téléchargés ville par ville et pays par pays (🧰 Données, fiche d’une station, plan de métro d’un vrai réseau, près de chez l’ancêtre) -->
 <script src="assets/js/heritage-telech-k.js?v=7" defer></script>
@@ -1900,16 +1901,18 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-enquete-photo-core.js?v=4" defer></script>
 <script src="assets/js/heritage-enquete-photo-guides-data.js?v=3" defer></script>
 <script src="assets/js/heritage-enquete-photo-guides.js?v=2" defer></script>
-<script src="assets/js/heritage-enquete-photo-galeries.js?v=14" defer></script><!-- 🖼 galeries d'images des guides (drapeaux livrés, le reste en packs tv-* à la demande) -->
+<script src="assets/js/heritage-enquete-photo-galeries.js?v=15" defer></script><!-- 🖼 galeries d'images des guides (drapeaux livrés, le reste en packs tv-* à la demande) -->
 <script src="assets/js/heritage-enquete-photo-voir.js?v=3" defer></script><!-- 👁 Ce que je vois : critères d’après Wikidata (sorte, marque, pays, année…), couleurs, détails, ressemblance avec un morceau entouré (galeries et grilles des guides) -->
 <script src="assets/js/heritage-enquete-photo-maisons.js?v=1" defer></script><!-- 🏡 maisons traditionnelles : « 📍 Où on la trouve » (fonds de carte livrés), près de chez mes ancêtres, maisons typiques d’un lieu -->
-<script src="assets/js/heritage-enquete-photo.js?v=7" defer></script>
-<script src="assets/js/heritage-enquete-photo-aides.js?v=5" defer></script>
+<script src="assets/js/heritage-enquete-photo-plaques-data.js?v=1" defer></script><!-- 🚘 plaques d’immatriculation du monde, coques et avions : les faits (formats, couleurs, années), chacun avec sa source ↗ -->
+<script src="assets/js/heritage-enquete-photo-plaques.js?v=1" defer></script><!-- 🚘 Lire une plaque, ⚓ une coque, ✈ un avion : tout se calcule ici, jamais de recherche du propriétaire -->
+<script src="assets/js/heritage-enquete-photo.js?v=8" defer></script>
+<script src="assets/js/heritage-enquete-photo-aides.js?v=6" defer></script>
 <script src="assets/js/heritage-enquete-photo-plus.js?v=1" defer></script>
 <script src="assets/js/heritage-enquete-photo-suite.js?v=2" defer></script>
 <script src="assets/js/heritage-enquete-photo-classement.js?v=2" defer></script>
 <script src="assets/js/app-listes-galeries.js?v=8" defer></script><!-- 🚩 Drapeaux et les autres galeries, 📚 repères, 📜 mots anciens et latin, 👔 tenues : en listes de données (Listes et 📊 Données) -->
-<script src="assets/js/heritage-enquete-photo-donnees.js?v=8" defer></script><!-- 🔎 Enquête photo : les galeries, guides et listes de données téléchargés branchés sur l'enquête (🖼 Mes images téléchargées, 🔍 Chercher dans mes données) -->
+<script src="assets/js/heritage-enquete-photo-donnees.js?v=9" defer></script><!-- 🔎 Enquête photo : les galeries, guides et listes de données téléchargés branchés sur l'enquête (🖼 Mes images téléchargées, 🔍 Chercher dans mes données) -->
 <script>
 (function () {
     var toggle = document.getElementById('lightbox-tag-toggle');

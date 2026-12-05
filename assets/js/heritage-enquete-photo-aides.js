@@ -78,7 +78,15 @@
         vehicules: {icon: '🚲', title: 'Véhicules', intro: 'Un modèle reconnu donne un « pas avant » sa sortie.', items: [
             {n: 'Bicyclette « de sécurité » (deux roues égales, chaîne)', from: 1885, url: WE('Safety_bicycle')}, {n: 'Ford T', from: 1908, url: W('Ford_T')},
             {n: 'Citroën Traction Avant', from: 1934, url: W('Citroën_Traction_Avant')}, {n: 'Renault 4CV', from: 1946, url: W('Renault_4CV')},
-            {n: 'Citroën 2CV', from: 1948, url: W('Citroën_2CV')}, {n: 'Citroën DS', from: 1955, url: W('Citroën_DS')}, {n: 'Renault 4', from: 1961, url: W('Renault_4')}]},
+            {n: 'Citroën 2CV', from: 1948, url: W('Citroën_2CV')}, {n: 'Citroën DS', from: 1955, url: W('Citroën_DS')}, {n: 'Renault 4', from: 1961, url: W('Renault_4')}], after: (dg, api) => plateButton(dg, api)},
+        // 🚘 les plaques d'immatriculation : les grandes époques françaises ; « 🚘 Lire une plaque » (heritage-enquete-photo-plaques.js) pour tous les pays
+        immatriculation: {icon: '🚘', title: 'Plaques d’immatriculation', kind: 'texte', intro: 'Le format d’une plaque donne une époque, et souvent une région. Attention : une voiture ancienne peut garder sa vieille plaque longtemps.', items: [
+            {n: 'Plaque « 456 M » (numéro + lettre de la région)', t: 'France : une lettre par arrondissement minéralogique (M : Marseille, E, G, I, U, X : Paris…).', from: 1901, to: 1928, url: WE('Vehicle_registration_plates_of_France')},
+            {n: 'Plaque « 3178 ZA1 » (deux lettres du département)', t: 'France : chaque département avait ses groupes de deux lettres (ZA à ZD : Vaucluse).', from: 1928, to: 1950, url: WE('Vehicle_registration_plates_of_France')},
+            {n: 'Plaque « 1234 AB 75 » (numéro du département à la fin)', t: 'France : noire à caractères blancs ou argentés, puis réfléchissante (blanche devant, jaune derrière) à partir de 1963.', from: 1950, to: 2009, url: WE('Vehicle_registration_plates_of_France')},
+            {n: 'Plaque « AB-123-CD » (bande bleue, département à droite)', t: 'France : le numéro suit la voiture toute sa vie.', from: 2009, url: WE('Vehicle_registration_plates_of_France')},
+            {n: 'Plaque américaine de 6 × 12 pouces', t: 'États-Unis et Canada : la même taille partout depuis les plaques de 1956 (millésime 1957).', from: 1956, url: WE('Vehicle_license_plates_of_the_United_States')}],
+            after: (dg, api) => plateButton(dg, api)},
         civils: {icon: '📯', title: 'Uniformes civils', intro: 'Ils aident à relier une photo aux métiers de l’arbre (cherche le métier dans « 🧰 Chercher dans les données »).', items: [
             {n: 'Garde champêtre', t: 'Plaque au baudrier marquée « LA LOI ».', url: W('Garde_champêtre')}, {n: 'Facteur', t: 'Sacoche, casquette ou képi des Postes.', url: W('Facteur')},
             {n: 'Gendarme', url: W('Gendarmerie_nationale_(France)')}, {n: 'Sapeur-pompier', t: 'Casque à cimier.', url: W('Sapeur-pompier_en_France')},
@@ -102,6 +110,14 @@
         cabinet: '<svg viewBox="0 0 44 66" aria-hidden="true"><rect x="2" y="2" width="40" height="62" fill="#e8dcc0" stroke="#777"/><rect x="6" y="6" width="32" height="46" fill="#8f7a5c"/><rect x="10" y="56" width="24" height="3" fill="#777"/></svg>',
         adrian: '<svg viewBox="0 0 60 36" aria-hidden="true"><path d="M8 28 Q30 -2 52 28 Z" fill="#6d7f8e"/><path d="M30 4 L30 26" stroke="#4b5a66" stroke-width="3"/><path d="M2 30 H58" stroke="#4b5a66" stroke-width="4" stroke-linecap="round"/></svg>',
         divided: '<svg viewBox="0 0 60 40" aria-hidden="true"><rect x="2" y="2" width="56" height="36" fill="#f3ead6" stroke="#777"/><path d="M30 6 V34" stroke="#777"/><rect x="46" y="6" width="9" height="11" fill="none" stroke="#777"/><path d="M34 22 H54 M34 28 H54" stroke="#999"/></svg>'};
+    /** « 🚘 Lire une plaque » en haut des guides 🚲 Véhicules et 🚘 Plaques d'immatriculation (heritage-enquete-photo-plaques.js) */
+    function plateButton(dg, api) {
+        const P = ext.enquetePhotoPlaques, host = dg.querySelector('.h-dialog-body'); if (!P || !host || host.querySelector('[data-ep-plate]')) return;
+        const p = document.createElement('p'); p.className = 'ep-row';
+        p.innerHTML = `<button type="button" class="button small" data-ep-plate="plaque">🚘 ${esc(T('Lire une plaque'))}</button> <button type="button" class="button small secondary" data-ep-plate="coque">⚓ ${esc(T('Lire une coque'))}</button> <button type="button" class="button small secondary" data-ep-plate="avion">✈ ${esc(T('Lire une immatriculation d’avion'))}</button>`;
+        host.prepend(p);
+        p.addEventListener('click', e => { const b = e.target.closest('[data-ep-plate]'); if (!b) return; e.preventDefault(); e.stopPropagation(); dg.close(); P.open(b.dataset.epPlate, api); });
+    }
     function guide(key, api) {
         const g = GUIDES[key]; if (!g) return;
         const can = api && !api.ro;
@@ -679,7 +695,7 @@
     const AIDES = [
         ['📷 Lire la photo elle-même', [['exif', '🏷', 'Métadonnées cachées (EXIF)'], ['g:tirages', '🖼', 'Type de tirage'], ['photographe', '📮', 'Le photographe'], ['perspective', '📐', 'Perspective'], ['reflets', '🪞', 'Reflets']]],
         ['🗺 Retrouver le lieu', [['horizon', '⛰', 'Ligne d’horizon'], ['avantapres', '↔', 'Avant / après'], ['hypmap', '🗺', 'Carte des hypothèses'], ['affiches', '🪧', 'Affiches et enseignes']]],
-        ['🎖 Les gens et les objets', [['g:insignes', '🎖', 'Guide des insignes'], ['g:vehicules', '🚲', 'Véhicules'], ['age', '🧒', 'Âge apparent']]],
+        ['🎖 Les gens et les objets', [['g:insignes', '🎖', 'Guide des insignes'], ['g:vehicules', '🚲', 'Véhicules'], ['g:immatriculation', '🚘', 'Plaques d’immatriculation'], ['age', '🧒', 'Âge apparent']]],
         ['🧠 Mieux raisonner', [['hyps', '⚖', 'Hypothèses concurrentes'], ['manque', '❓', 'Qu’est-ce qui me manque ?'], ['journal', '📜', 'Journal de l’enquête']]],
         ['👪 Avec la famille, et apprendre', [['cousin', '✉️', 'Demander à un cousin'], ['serie', '🗂', 'Série de photos'], ['wall', '🧱', 'Mur des photos sans nom'], ['exercice', '🎓', 'Exercices']]],
         ['🔍 Encore sur l’image', [['recadrage', '✂', 'Recadrage d’origine'], ['g:retouches', '🖌', 'Retouches anciennes'], ['ecriture', '✍', 'L’écriture au dos'], ['agrandir', '🔎', 'Agrandir sans inventer'], ['police', '🔤', 'Essayer une police']]],
@@ -688,7 +704,7 @@
         ['👔 Les gens, et relier', [['deuil', '🖤', 'Deuil'], ['fete', '🎉', 'La fête du jour'], ['missing', '👥', 'Qui manque ?'], ['sisters', '🧩', 'Photos sœurs'], ['story', '📖', 'Raconter l’enquête'], ['safe', '🛡', 'Partager sans risque']]],
         ['✨ Et encore', [['g:cartepostale', '✉️', 'Le papier de la carte postale'], ['timbre', '📮', 'Timbre et oblitération'], ['ombres', '☀️', 'Ombres de plusieurs photos'], ['g:panneaux', '🪧', 'Panneaux et langue'], ['g:drapeaux', '🚩', 'Drapeaux'], ['g:civils', '📯', 'Uniformes civils'], ['classe', '🏫', 'Photo de classe'], ['nearby', '📍', 'Mes photos proches'], ['frise', '📏', 'Frise de la photo'], ['reperes', '📒', 'Carnet de repères'], ['ten', '⏱', 'Mode « 10 minutes »'], ['online', '🌐', 'Comparer en ligne'], ['ai', '🤖', 'Demander à l’IA']]]];
     function renderAides(api, pane) {
-        pane.innerHTML = `<p class="ui-hint">${esc(T('Chacune arrive au bon moment dans les questions, et chacune peut devenir un indice avec sa certitude.'))}</p>${[...AIDES, ...(ext.enquetePhotoPlus?.AIDES || [])].map(([g, list]) => `<h4 class="ep-ah">${esc(T(g))}</h4><div class="ep-agrid">${list.map(([k, i, l]) => `<button type="button" class="ep-aide" data-ep-aidek="${k}">${esc(i)} ${esc(T(l))}</button>`).join('')}</div>`).join('')}`;
+        pane.innerHTML = `<p class="ui-hint">${esc(T('Chacune arrive au bon moment dans les questions, et chacune peut devenir un indice avec sa certitude.'))}</p>${[...AIDES, ...(ext.enquetePhotoPlaques?.AIDES || []), ...(ext.enquetePhotoPlus?.AIDES || [])].map(([g, list]) => `<h4 class="ep-ah">${esc(T(g))}</h4><div class="ep-agrid">${list.map(([k, i, l]) => `<button type="button" class="ep-aide" data-ep-aidek="${k}">${esc(i)} ${esc(T(l))}</button>`).join('')}</div>`).join('')}`;
         pane.onclick = e => { const b = e.target.closest('[data-ep-aidek]'); if (b) open(b.dataset.epAidek, api); };
     }
     function simpleClue(api, title, hint, kind, chips) {
@@ -697,6 +713,7 @@
             onOpen: dg => dg.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; const c = chips[Number(b.dataset.c)]; dg.close(); api.editClue({kind, text: T(c.t), certainty: c.cert || 'supposed', date_from: c.from || null, date_to: c.to || null, why: c.why ? T(c.why) : '', url: c.url || '', images: {[api.img?.id]: 'yes'}}); }), onSubmit: () => true});
     }
     function open(k, api) {
+        if (ext.enquetePhotoPlaques?.has?.(k)) return ext.enquetePhotoPlaques.open(k, api); // 🚘 plaque, ⚓ coque, ✈ avion (heritage-enquete-photo-plaques.js)
         if (ext.enquetePhotoPlus?.has?.(k)) return ext.enquetePhotoPlus.open(k, api); // 26 aides de plus (heritage-enquete-photo-plus.js)
         if (k.startsWith('g:')) return guide(k.slice(2), api);
         const f = {

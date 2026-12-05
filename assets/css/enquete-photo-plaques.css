@@ -1,0 +1,42 @@
+/* LCNDA — 🔎 Enquête photo : 🚘 lire une plaque, ⚓ une coque, ✈ un avion (assets/js/heritage-enquete-photo-plaques.js).
+ * Bords noirs nets, coins carrés, ombre bleue décalée ; couleurs par variables de l'app (--card-bg, --paper, --line, --muted, --blue-bright) :
+ * le mode sombre suit. Les dessins de plaques gardent leurs vraies couleurs (une plaque blanche reste blanche en mode sombre). */
+.pq { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.pq-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.pq-tab { border: 2px solid var(--ink, #111); border-radius: 0; background: var(--card-bg, #fff); color: inherit; font: inherit; font-weight: 700; padding: 6px 10px; cursor: pointer; min-height: 36px; }
+.pq-tab.is-on { background: var(--blue-bright, #055dff); color: #fff; box-shadow: 3px 3px 0 rgba(5, 93, 255, .35); }
+.pq-tab:focus-visible { outline: 3px solid var(--blue-bright, #055dff); outline-offset: 2px; }
+.pq-safe { margin: 0; padding: 6px 10px; border: 2px solid var(--ink, #111); background: var(--paper, #fbfbfb); font-size: 13px; }
+.pq-q { display: flex; flex-direction: column; gap: 4px; font-weight: 700; min-width: 0; }
+.pq-q input { font: 700 20px/1.2 "DejaVu Sans Mono", Consolas, monospace; letter-spacing: .06em; text-transform: uppercase; padding: 8px 10px; border: 2px solid var(--ink, #111); border-radius: 0; min-width: 0; width: 100%; box-sizing: border-box; background: var(--card-bg, #fff); color: inherit; }
+.pq-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 10px; min-width: 0; }
+.pq-filters label { display: flex; flex-direction: column; gap: 2px; font-size: 13px; min-width: 0; }
+.pq-filters select, .pq-filters input { min-width: 0; max-width: 100%; border-radius: 0; }
+.pq-results, .pq-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.pq-res { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: 10px; align-items: start; padding: 8px; border: 2px solid var(--ink, #111); border-radius: 0; background: var(--card-bg, #fff); box-shadow: 4px 4px 0 rgba(5, 93, 255, .3); min-width: 0; overflow-wrap: anywhere; }
+.pq-res.is-partial { border-style: dashed; }
+.pq-res > div { min-width: 0; }
+.pq-list li { padding: 6px 8px; border-left: 4px solid var(--blue-bright, #055dff); background: var(--paper, #fbfbfb); overflow-wrap: anywhere; }
+.pq-draw { display: block; min-width: 0; }
+.pq-svg { display: block; width: 100%; height: auto; max-width: 260px; }
+.pq-svg.is-two { max-width: 120px; }
+.pq-svg.is-us { max-width: 180px; }
+.pq-oval { display: inline-grid; place-items: center; width: 84px; height: 52px; border: 3px solid #111; border-radius: 50%; background: #f4f4ef; color: #111; font: 700 22px/1 "DejaVu Sans Mono", Consolas, monospace; }
+.pq-hull { display: inline-block; padding: 6px 10px; border: 2px solid #111; background: #1f2d3d; color: #f4f4ef; font: 700 20px/1.1 "DejaVu Sans Mono", Consolas, monospace; letter-spacing: .08em; max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
+.pq-coll { margin-top: 6px; padding: 8px; border: 2px solid #b26a00; background: #fff6e0; color: #3d2a00; }
+.pq-clues summary { cursor: pointer; font-weight: 700; margin-top: 4px; }
+.pq-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+.pq-cols ul { margin: 4px 0; padding-left: 18px; }
+.pq-period { display: flex; gap: 6px; align-items: flex-start; margin-top: 6px; font-size: 13px; }
+.pq-sup, .pq-warn { color: #8a5a00; font-size: 12px; }
+.pq-pack { font-size: 13px; padding-top: 6px; border-top: 2px solid var(--ink, #111); }
+.pq-h { margin: 8px 0 4px; }
+:root[data-theme="dark"] .pq-coll { background: #2e2715; color: #f6e7c1; border-color: #d89a2b; }
+:root[data-theme="dark"] .pq-sup, :root[data-theme="dark"] .pq-warn { color: #f0c060; }
+:root[data-theme="dark"] .pq-res { box-shadow: 4px 4px 0 rgba(120, 170, 255, .35); border-color: var(--line-color, #888); }
+:root[data-theme="dark"] .pq-tab, :root[data-theme="dark"] .pq-safe, :root[data-theme="dark"] .pq-q input { border-color: var(--line-color, #888); }
+@media (max-width: 560px) {
+    .pq-res { grid-template-columns: minmax(0, 1fr); }
+    .pq-tab { flex: 1 1 auto; padding: 6px 8px; }
+    .pq-q input { font-size: 17px; }
+}

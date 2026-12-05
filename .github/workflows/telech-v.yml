@@ -8,6 +8,8 @@
 # un nom d'outil descriptif ; seulement les API officielles (service de requêtes de Wikidata, API de Commons, vignettes standard).
 # Familles : flags decorations processes vehicles coiffes uniforms churches buildings tools household signs stamps arms
 #   + 🏡 houses (maisons et habitations traditionnelles : les sortes, leurs régions, matériaux et points, et des exemples localisés)
+#   + 🚘 plates (photos de plaques d'immatriculation, catégories « License plates of <pays> » de Commons, licence de chaque fichier ;
+#     et les codes de plaque des pays et des subdivisions, Wikidata P395 : « 🚘 Lire une plaque » de l'Enquête photo)
 #   + 🚲 deux packs de véhicules en plus, réunis dans la galerie des véhicules : vehicles_cars (tous les modèles d'automobile jusqu'en
 #   1990, ≈ 8 700 avec une image sur Wikidata en décembre 2026) et vehicles_other (locomotives, avions, bateaux) ;
 #   + tous les drapeaux connus de Wikidata, un pack par partie du monde (installés à part ; l'app les réunit dans 🚩 Drapeaux) :
@@ -31,7 +33,7 @@ on:
   workflow_dispatch:
     inputs:
       familles:
-        description: 'tout, ou une liste : flags decorations processes vehicles vehicles_cars vehicles_other coiffes uniforms churches buildings tools household signs stamps arms houses flags_europe_west flags_europe_north flags_europe_central flags_europe_south flags_europe_east flags_americas flags_asia flags_africa flags_oceania'
+        description: 'tout, ou une liste : flags decorations processes vehicles vehicles_cars vehicles_other coiffes uniforms churches buildings tools household signs stamps arms houses plates flags_europe_west flags_europe_north flags_europe_central flags_europe_south flags_europe_east flags_americas flags_asia flags_africa flags_oceania'
         required: false
         default: 'tout'
       taille:
@@ -64,7 +66,7 @@ jobs:
           case "$TAILLE" in petites) T=" petites ";; grandes) T=" grandes ";; "les deux") T=" petites grandes ";; *) echo "taille refusée : $TAILLE"; exit 1;; esac
           echo "tailles :$T"
           echo "tailles=$T" >> "$GITHUB_OUTPUT"
-          ALL="flags decorations processes vehicles vehicles_cars vehicles_other coiffes uniforms churches buildings tools household signs stamps arms houses flags_europe_west flags_europe_north flags_europe_central flags_europe_south flags_europe_east flags_americas flags_asia flags_africa flags_oceania"
+          ALL="flags decorations processes vehicles vehicles_cars vehicles_other coiffes uniforms churches buildings tools household signs stamps arms houses plates flags_europe_west flags_europe_north flags_europe_central flags_europe_south flags_europe_east flags_americas flags_asia flags_africa flags_oceania"
           case "$FAMILLES" in *[!a-z_\ ]*) echo "familles refusées : $FAMILLES"; exit 1;; esac
           [ -z "${FAMILLES// /}" ] || [ "$FAMILLES" = tout ] && FAMILLES="$ALL"
           L=""
@@ -86,7 +88,7 @@ jobs:
         # 🖼 petites (120 px) | grandes (330 px) : seules celles demandées travaillent
         taille: [petites, grandes]
         # liste fixe (une liste calculée au démarrage a fait refuser le fichier) : les familles non demandées s'arrêtent tout de suite
-        famille: [flags, decorations, processes, vehicles, vehicles_cars, vehicles_other, coiffes, uniforms, churches, buildings, tools, household, signs, stamps, arms, houses,
+        famille: [flags, decorations, processes, vehicles, vehicles_cars, vehicles_other, coiffes, uniforms, churches, buildings, tools, household, signs, stamps, arms, houses, plates,
                   flags_europe_west, flags_europe_north, flags_europe_central, flags_europe_south, flags_europe_east, flags_americas, flags_asia, flags_africa, flags_oceania]
     env:
       PYTHONUNBUFFERED: '1'

@@ -40,6 +40,8 @@
         'tv-vehicles': 38e6, 'tv-vehicles_cars': 47e6, 'tv-vehicles_other': 44e6,
         // 🏡 estimé (pas encore fabriqué, décembre 2026) : ≈ 410 sortes + ≈ 2 000 exemples localisés, ≈ 6 Ko par vignette
         'tv-houses': 14e6,
+        // 🚘 estimé (pas encore fabriqué, décembre 2026) : ≈ 1 500 photos de plaques de Commons (licence libre) × ≈ 6 Ko + ≈ 32 000 codes de lieu (Wikidata P395)
+        'tv-plates': 10e6,
         // 🐾🌱 estimé (pas encore fabriqué, décembre 2026) : ≈ 180 / 200 espèces × (photo WebP 320 px ≈ 15 Ko + carte ≈ 12 Ko pour une sur trois) + observations
         'tv-especes_animaux': 4.5e6, 'tv-especes_plantes': 4.5e6,
         // 🌍 le catalogue complet des espèces du monde (scripts/especes/catalogue-monde.py --full, espèces de 6 articles ou plus ; estimé
@@ -49,7 +51,7 @@
         // 🖼 lot V : une galerie d'images par famille (Wikidata CC0 + Wikimedia Commons, licence de chaque image dans le pack)
         'tv-flags': '🚩 Galerie : drapeaux', 'tv-decorations': '🎖 Galerie : décorations', 'tv-processes': '🖼 Galerie : procédés photo', 'tv-vehicles': '🚲 Galerie : véhicules',
         'tv-coiffes': '👒 Galerie : coiffes et costumes', 'tv-uniforms': '🎩 Galerie : uniformes et grades', 'tv-churches': '⛪ Galerie : églises et calvaires', 'tv-buildings': '🏛 Galerie : bâtiments',
-        'tv-tools': '🔨 Galerie : outils', 'tv-household': '🛋 Galerie : objets de la maison', 'tv-signs': '🪧 Galerie : plaques émaillées', 'tv-stamps': '📮 Galerie : timbres-poste', 'tv-arms': '🛡 Galerie : blasons', 'tv-houses': '🏡 Galerie : maisons traditionnelles',
+        'tv-tools': '🔨 Galerie : outils', 'tv-household': '🛋 Galerie : objets de la maison', 'tv-signs': '🪧 Galerie : plaques émaillées', 'tv-stamps': '📮 Galerie : timbres-poste', 'tv-arms': '🛡 Galerie : blasons', 'tv-houses': '🏡 Galerie : maisons traditionnelles', 'tv-plates': '🚘 Galerie : plaques d’immatriculation',
         // 🚩 tous les drapeaux de Wikidata, un pack par partie du monde (heritage-enquete-photo-galeries.js : réunis dans la galerie des drapeaux)
         'tv-flags_europe_west': '🚩 Galerie : drapeaux d’Europe de l’Ouest', 'tv-flags_europe_north': '🚩 Galerie : drapeaux d’Europe du Nord',
         'tv-flags_europe_central': '🚩 Galerie : drapeaux d’Europe centrale', 'tv-flags_europe_south': '🚩 Galerie : drapeaux d’Europe du Sud et des Balkans',

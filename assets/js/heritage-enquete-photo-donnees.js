@@ -38,13 +38,13 @@
     const canWrite = api => !!api && typeof api.editClue === 'function' && !api.ro && !kiosk();
 
     /* ═════ quelles galeries pour quel guide, pour quelle question ═════ */
-    const GUIDE_FAMS = {vehicules: ['vehicles'], uniformes: ['uniforms', 'decorations'], civils: ['uniforms', 'coiffes'], insignes: ['decorations', 'uniforms'], drapeaux: ['flags'],
+    const GUIDE_FAMS = {vehicules: ['vehicles'], immatriculation: ['plates', 'vehicles'], uniformes: ['uniforms', 'decorations'], civils: ['uniforms', 'coiffes'], insignes: ['decorations', 'uniforms'], drapeaux: ['flags'],
         panneaux: ['signs'], plaques: ['signs'], tirages: ['processes'], retouches: ['processes'], grain: ['processes'], cartepostale: ['processes', 'stamps'],
         interieur: ['household'], toits: ['buildings', 'churches'], cultures: ['tools'], metiers: ['tools', 'uniforms'], occasions: ['coiffes', 'uniforms'],
         coiffes: ['coiffes', 'uniforms'], eglises: ['churches', 'buildings'], batiments: ['buildings', 'churches'], outils: ['tools', 'household'], maison: ['household'],
         timbres: ['stamps', 'processes'], armoiries: ['arms', 'flags'], maisons: ['houses']};
     const STEP_FAMS = {support: ['processes'], dos: ['stamps', 'processes'], texte: ['signs'], lieu: ['houses', 'churches', 'buildings', 'arms'], gens: ['uniforms', 'decorations', 'coiffes'],
-        objets: ['vehicles', 'tools', 'household', 'flags'], date: ['stamps'], conclusion: []};
+        objets: ['vehicles', 'plates', 'tools', 'household', 'flags'], date: ['stamps'], conclusion: []};
     /* les guides des familles qui n'en avaient pas : faits des choix des questions guidées (groupes de heritage-enquete-photo-guides-data.js) */
     const NEW_GUIDES = {
         coiffes: {fam: 'coiffes', icon: '👒', title: 'Coiffes et costumes', kind: 'gens', intro: 'Une coiffe dit souvent une région ; elle a été portée longtemps, alors elle date mal.', from: [['gens', 'coiffes'], ['gens', 'hommes']]},
@@ -65,7 +65,7 @@
         'tv-vehicles_other': 'train locomotive avion bateau navire paquebot', 'tv-flags': 'drapeau bannière', 'tv-uniforms': 'uniforme soldat militaire grade casque kepi shako', 'tv-decorations': 'medaille decoration croix ordre ruban',
         'tv-processes': 'tirage procede daguerreotype ferrotype carte', 'tv-coiffes': 'coiffe chapeau costume', 'tv-churches': 'eglise clocher calvaire chapelle', 'tv-buildings': 'mairie lavoir halle kiosque phare moulin gare batiment',
         'tv-tools': 'outil charrue faux batteuse machine', 'tv-household': 'lampe poele telephone radio couture horloge', 'tv-signs': 'plaque enseigne publicite', 'tv-stamps': 'timbre poste semeuse marianne', 'tv-arms': 'blason armoiries ecu',
-        'tv-houses': 'maison ferme mas bastide borie longere chaumiere chalet colombages isba trullo cortijo horreo rorbu habitation'};
+        'tv-plates': 'plaque immatriculation numero voiture moto camion garage collection', 'tv-houses': 'maison ferme mas bastide borie longere chaumiere chalet colombages isba trullo cortijo horreo rorbu habitation'};
 
     /* ═════ l'état des packs (local : gp_status ; rien d'Internet) ═════ */
     const statusNow = async () => { try { return (await GP()?.status?.()) || {packs: {}}; } catch (_) { return {packs: {}}; } };
