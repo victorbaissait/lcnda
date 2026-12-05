@@ -19,6 +19,13 @@ CONF="$(jq -c --arg c "$CC" '.countries[] | select(.c == $c)' "$HERE/pays.json")
 UA='LCNDA-communes-monde/1.0 (+https://github.com/victorbaissait/lcnda)'
 DIR="$OUT/$CC"; mkdir -p "$DIR"
 get() { curl -fL --retry 4 --retry-delay 20 --connect-timeout 30 -A "$UA" -o "$2" "$1"; }
+# un extrait OpenStreetMap (ODbL) : Geofabrik d'abord ; s'il refuse la connexion (vu depuis les machines GitHub en déc. 2026),
+# le miroir des extraits d'OpenStreetMap France (mêmes données OSM, ODbL ; chemins avec « _ » au lieu de « - »)
+getosm() {
+  curl -fL --retry 4 --retry-all-errors --retry-delay 20 --connect-timeout 30 -A "$UA" -o "$2" "https://download.geofabrik.de/$1-latest.osm.pbf" && return 0
+  echo "Geofabrik injoignable pour $1 : miroir OpenStreetMap France" >&2
+  curl -fL --retry 4 --retry-all-errors --retry-delay 20 --connect-timeout 30 -A "$UA" -o "$2" "https://download.openstreetmap.fr/extracts/${1//-/_}-latest.osm.pbf"
+}
 SRC="$(jq -r .src <<<"$CONF")"
 if [ "$SRC" = gb ]; then
   P="$(jq -r .gb <<<"$CONF")"; ISO3="${P%/*}"; ADM="${P#*/}"
@@ -37,7 +44,7 @@ elif [ "$SRC" = osm ]; then
   : > "$DIR/osm.geojsonseq"; DATE=""
   for P in $PARTS; do
     PBF="$DIR/extrait.osm.pbf"
-    get "https://download.geofabrik.de/$P-latest.osm.pbf" "$PBF"
+    getosm "$P" "$PBF"
     # les limites administratives (relations et leurs chemins), puis seulement les niveaux voulus (deux filtres : « et »)
     osmium tags-filter --overwrite "$PBF" r/boundary=administrative -o "$DIR/adm.osm.pbf"
     osmium tags-filter --overwrite "$DIR/adm.osm.pbf" "r/admin_level=$LV" -o "$DIR/niv.osm.pbf"

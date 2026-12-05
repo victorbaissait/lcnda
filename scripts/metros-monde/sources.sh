@@ -20,6 +20,13 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 CAT="${LCNDA_METROS_CATALOGUE:-$HERE/villes.json}"
 UA='LCNDA-metros-monde/1.0 (+https://github.com/victorbaissait/lcnda)'
 get() { curl -fL --retry 4 --retry-delay 20 --connect-timeout 30 -A "$UA" -o "$2" "$1"; }
+# un extrait OpenStreetMap (ODbL) : Geofabrik d'abord ; s'il refuse la connexion (vu depuis les machines GitHub en déc. 2026),
+# le miroir des extraits d'OpenStreetMap France (mêmes données OSM, ODbL ; chemins avec « _ » au lieu de « - »)
+getosm() {
+  curl -fL --retry 4 --retry-all-errors --retry-delay 20 --connect-timeout 30 -A "$UA" -o "$2" "https://download.geofabrik.de/$1-latest.osm.pbf" && return 0
+  echo "Geofabrik injoignable pour $1 : miroir OpenStreetMap France" >&2
+  curl -fL --retry 4 --retry-all-errors --retry-delay 20 --connect-timeout 30 -A "$UA" -o "$2" "https://download.openstreetmap.fr/extracts/${1//-/_}-latest.osm.pbf"
+}
 case "$KIND" in
   ville) CONF="$(jq -c --arg p "$ID" '.villes[] | select(.p == $p)' "$CAT")";;
   pays) CONF="$(jq -c --arg c "$ID" '.pays[] | select(.c == $c)' "$CAT")";;
@@ -32,7 +39,7 @@ URL="https://download.geofabrik.de/$G-latest.osm.pbf"
 if [ -n "${LCNDA_METROS_LOCAL:-}" ]; then PBF="$LCNDA_METROS_LOCAL"; URL="(essai : $(basename "$PBF"))";
 else
   PBF="$OUT/_extraits/$(echo "$G" | tr '/' '_').osm.pbf"
-  [ -s "$PBF" ] || get "$URL" "$PBF"
+  [ -s "$PBF" ] || getosm "$G" "$PBF"
 fi
 DATE="$(osmium fileinfo -g header.option.osmosis_replication_timestamp "$PBF" 2>/dev/null || true)"
 EXT=(--overwrite)
