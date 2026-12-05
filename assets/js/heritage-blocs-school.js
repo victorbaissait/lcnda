@@ -3,6 +3,7 @@
  * les bulletins et livrets, les photos de classe, les maîtres et les camarades (menu de choix avec rôles).
  * Le bloc de la fiche : frise du parcours, tableau des diplômes, photo de classe et camarades, livrets et bulletins.
  * Noyau : heritage-blocs.js (BL). API : ext.education.listFor(pid) → {steps, diplomas}, ganttHtml(steps), diplomasHtml(list).
+ * 🧩 La « Scolarité » des blocs de la fiche en plus (heritage-blocs-personne-plus.js) est CE bloc : une étape a aussi sa source (texte et lien ↗).
  */
 (() => {
     'use strict';
@@ -52,13 +53,16 @@
                 {key: 'subjects', label: 'Matières', type: 'text', star: true},
                 {key: 'results', label: 'Résultats', type: 'longtext', star: true},
                 {key: 'prizes', label: 'Prix de fin d’année (🏆)', short: 'Prix', type: 'items', kinds: ['award'], star: true},
-                {key: '_dipl', label: 'Diplômes passés pendant cette étape', type: 'computed', view: 'bl_step_diplomas', star: true}]},
+                {key: '_dipl', label: 'Diplômes passés pendant cette étape', type: 'computed', view: 'bl_step_diplomas', star: true},
+                // 🧩 « Scolarité » (blocs de la fiche en plus) : ce bloc-ci le couvre déjà ; d'où vient l'information
+                {key: 'source', label: 'Source', type: 'text', star: true, ph: 'registre matricule (degré d’instruction), palmarès du journal, livret scolaire…'},
+                {key: 'source_url', label: 'Lien vers la source', type: 'url', star: true}]},
             {key: 'photos', label: 'Photos de classe', zone: 'left', fields: [{key: 'photos', label: 'Photos de classe', type: 'photos', star: true, pickTitle: 'Photos de classe', labels: [['classe', 'Photo de classe'], ['groupe', 'Groupe'], ['batiment', 'Bâtiment'], ['autre', 'Autre']]}]},
             {key: 'docs', label: 'Livrets et bulletins', icon: '📒', zone: 'right', fields: [{key: 'docs', label: 'Livrets, bulletins, contrats', short: 'Documents', type: 'medialist', star: true, bare: true, addLabel: 'Ajouter un bulletin, un livret…'}]},
             {key: 'notes', label: 'Notes', icon: '📝', zone: 'right', fields: [{key: 'notes', label: 'Notes', type: 'longtext', star: true, bare: true}]}],
         listExtra: [BL.OWNER_COL],
         list: ['photos', 'date', 'title', 'stype', 'level', 'place', 'board', 'c_who'], card: ['date', 'level', 'place'],
-        export: ['date', 'title', 'stype', 'school', 'place', 'level', 'board', 'teachers', 'mates', 'subjects', 'results', 'notes'],
+        export: ['date', 'title', 'stype', 'school', 'place', 'level', 'board', 'teachers', 'mates', 'subjects', 'results', 'source', 'source_url', 'notes'],
         filters: () => [BL.WHO, {id: 'stype', group: 'Sorte', label: 'Sorte', type: 'check', options: STYPES, test: (it, v) => !v?.length || v.includes(it.data.stype)},
             {id: 'withphoto', group: 'Photos', label: 'Avec une photo de classe', type: 'check', test: (it, v) => !v || ART.normPhotos(it.data.photos).length > 0}],
         quick: {filter: 'stype', options: STYPES, value: it => it.data.stype},

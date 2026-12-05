@@ -7,6 +7,10 @@
  *  d'où on l'ouvre) ; pour les enquêtes et les fiches, des morceaux de la bibliothèque commune des blocs riches (heritage-blocs-communs*.js,
  *  par famille, avec 🔍), seulement ceux qui vont dans toutes les cibles ; liste avec pastilles 👤 🔍 🗂 et un filtre ; supprimer → « ↶ Annuler »
  *  (gardé 30 jours). Les blocs posés dans une enquête ou une fiche suivent leur définition : heritage-mes-blocs.js. Essais : tests/test-mes-blocs.js
+ *  🧩 « ＋ Nouveau bloc » : « Bloc vide » en tête, 🔍 une seule recherche, ⭐ Mes blocs, les modèles par famille filtrés par les cibles cochées
+ *  (heritage-modeles-blocs.js, sans doublon : un modèle proche d'un bloc de l'app part de lui), les blocs de l'app et les 🧩 blocs de la fiche
+ *  en plus (heritage-blocs-personne-plus.js) ; chaque bloc a une 🎨 couleur et une 🔒 confidentialité (vivants / décédés seulement, vérifiée
+ *  par le serveur) ; champ « 🤖 Calculé par l’app » (lieux, contexte, chiffres, dates…). Essais : tests/test-modeles-blocs.js, tests/test-blocs-personne-plus.js
  * Chargé après app.js, heritage.js, heritage-tools.js et heritage-links.js (window.LCNDA_APP, window.LCNDA_EXT).
  */
 (() => {
@@ -392,6 +396,7 @@
         ['journey', '🧭', 'Parcours jour par jour', 'Des étapes datées sur une frise et une carte (comme dans Résistants), écrites à la main ou reprises de la fiche'],
         ['stat', '📊', 'Graphique', 'Un graphique, des chiffres ou une liste réglés à fond comme dans l’Éditeur de graphiques ; ils peuvent dépendre de la personne de la fiche (ses ancêtres, sa famille…)'],
         ['widget', '🧱', 'Widget', 'Un de tes widgets (chiffres, liste, graphique, texte…) ou un écran de l’app (la fiche de la personne, une liste, un diagramme…) dans le bloc'],
+        ['auto', '🤖', 'Calculé par l’app', 'Tous ses lieux sur une carte, sa vie à côté de son époque, ses chiffres, ses anniversaires… calculés d’après la fiche'],
     ];
     /** Champ « Widget » : l'écran ou le widget dessiné sur la fiche ; « person:self » = la personne de la fiche */
     function widgetFieldHtml(f) {
@@ -465,13 +470,14 @@
             case 'number': return v === '' || v === null || v === undefined ? '' : esc(fmt(v, 2));
             case 'map': return '';
             case 'widget': case 'stat': return widgetFieldHtml(f);
+            case 'auto': return ''; // 🤖 dessiné une fois pour tout le bloc (autoFields)
             case 'journey': return ext.journeyHtml ? ext.journeyHtml({jSource: f.jSource, steps: Array.isArray(v) ? v : [], jLayout: f.jLayout, jOrder: f.jOrder, jMap: f.jMap !== false, jDays: f.jDays !== false, jWithPlace: !!f.jWithPlace, jPerson: 1, color: '#0066cc'}, f.jSource === 'person' ? [{detail: blockDetail || {events: []}}] : []) : '';
             default: return esc(v ?? '');
         }
     }
     let blockDetail = null; // la fiche affichée (pour un parcours repris de ses événements)
     function entryHtml(def, e, editable) {
-        const rows = def.fields.filter(f => f.type !== 'map').map(f => { const h = fieldValueHtml(def, f, e); return h ? `<div class="data-row"><dt>${esc(fieldLabel(f, def.fields))}</dt><dd>${h}</dd></div>` : ''; }).join('');
+        const rows = def.fields.filter(f => f.type !== 'map' && f.type !== 'auto').map(f => { const h = fieldValueHtml(def, f, e); return h ? `<div class="data-row"><dt>${esc(fieldLabel(f, def.fields))}</dt><dd>${h}</dd></div>` : ''; }).join('');
         return `<article class="h-cb-entry"><div class="h-cb-entry-head">${ext.labelChips(e.labels)}${editable ? tools(`data-h-cb-edit="${e.id}" data-h-cb-block="${def.id}"`, `data-h-cb-del="${e.id}"`, 'cette fiche du bloc') : ''}</div><dl class="data-list">${rows || '<p class="muted">Vide.</p>'}</dl></article>`;
     }
     let currentBlocks = [];
@@ -485,16 +491,25 @@
         blocks.forEach(b => {
             const show = b.display === 'always' || b.entries.length || (b.display === 'flag' && b.flagged);
             if (!show) { if (b.display === 'filled') waiting.push(b); return; }
-            const canAdd = Number(b.repeatable) || !b.entries.length;
+            const canAdd = (Number(b.repeatable) || !b.entries.length) && b.fields.some(f => !['auto', 'map', 'person_info', 'widget', 'stat'].includes(f.type));
             const hasMap = b.fields.some(f => f.type === 'map');
             const pts = hasMap ? blockPoints(b, b.entries) : [];
             const selfInfos = b.fields.filter(f => f.type === 'person_info' && f.from === 'self' && b.self_info?.[f.key]).map(f => `<span class="collection-kind">${esc(infoLabel(f, b.fields))} : ${esc(b.self_info[f.key])}</span>`).join(' ');
             // champs « Widget » : affichés sur la fiche, même quand rien n'est encore rempli dans le bloc
             const widgetFields = b.entries.length ? '' : b.fields.filter(f => ['widget', 'stat'].includes(f.type) && f.widget).map(f => `<div class="h-cb-widget"><span class="section-label">${esc(f.label)}</span>${widgetFieldHtml(f)}</div>`).join('');
-            const onlyWidgets = b.fields.length && b.fields.every(f => ['widget', 'stat', 'map', 'person_info'].includes(f.type));
-            const body = `${b.description ? `<p class="muted">${esc(b.description)}</p>` : ''}${widgetFields}${b.entries.length ? '' : selfInfos ? `<p>${selfInfos}</p>` : ''}
-                ${b.entries.length ? `<div class="${pts.length ? 'h-voyage-layout' : ''}"><div class="h-cb-entries">${b.entries.map(e => entryHtml(b, e, editable)).join('')}</div>${pts.length && ext.miniMap ? `<div>${ext.miniMap(pts, pts.length > 1 ? [{coords: pts.map(x => [x.lat, x.lon]), color: '#555', dashed: true}] : [], {height: 300})}</div>` : ''}</div>` : onlyWidgets && widgetFields ? '' : empty('Rien de rempli pour l’instant.')}`;
-            cards.push(card(index, `${b.icon || '🧩'} ${b.name}`, b.entries.length || '', body, 'span-12', editOnly(canAdd ? `<button type="button" class="button small secondary" data-h-cb-edit="0" data-h-cb-block="${b.id}">＋ Remplir</button>` : '')));
+            const onlyWidgets = b.fields.length && b.fields.every(f => ['widget', 'stat', 'map', 'person_info', 'auto'].includes(f.type));
+            // 🤖 champs « Calculé par l'app » (lieux de sa vie, frise avec le contexte, chiffres, anniversaires…) : toujours montrés, en haut
+            const autoFields = ext.bpp?.autoHtml ? b.fields.filter(f => f.type === 'auto').map(f => ext.bpp.autoHtml(f, b, detail)).join('') : '';
+            const body = `${b.description ? `<p class="muted">${esc(b.description)}</p>` : ''}${autoFields}${widgetFields}${b.entries.length ? '' : selfInfos ? `<p>${selfInfos}</p>` : ''}
+                ${b.entries.length ? `<div class="${pts.length ? 'h-voyage-layout' : ''}"><div class="h-cb-entries">${b.entries.map(e => entryHtml(b, e, editable)).join('')}</div>${pts.length && ext.miniMap ? `<div>${ext.miniMap(pts, pts.length > 1 ? [{coords: pts.map(x => [x.lat, x.lon]), color: '#555', dashed: true}] : [], {height: 300})}</div>` : ''}</div>` : onlyWidgets && (widgetFields || autoFields) ? '' : autoFields && !canAdd ? '' : empty('Rien de rempli pour l’instant.')}`;
+            // 🎨 la couleur du bloc ; ✎ Personnaliser (nom, icône, couleur, champs : l'Éditeur de blocs) ; ✕ retirer un bloc posé (↶ Annuler)
+            const own = editable && !document.body.classList.contains('is-kiosk');
+            const acts = `${canAdd ? `<button type="button" class="button small secondary" data-h-cb-edit="0" data-h-cb-block="${b.id}">＋ Remplir</button>` : ''}${own ? `<button type="button" class="button small secondary" data-h-cb-custom="${b.id}" title="${esc(i18n('Nom, icône, couleur, champs'))}">✎ ${esc(i18n('Personnaliser'))}</button>` : ''}${own && b.flagged && !b.entries.length && b.display === 'flag' ? `<button type="button" class="button small secondary" data-bpp-remove="${b.id}" data-pid="${Number(p.id)}" data-name="${esc(b.name)}">✕ ${esc(i18n('Retirer'))}</button>` : ''}`;
+            let html = card(index, `${b.icon || '🧩'} ${b.name}`, b.entries.length || '', body, 'span-12', editOnly(acts));
+            const col = /^#[0-9a-f]{6}$/i.test(String(b.color || '')) ? b.color : '';
+            // (la classe d'abord : app.js pose data-pblock sur « <section class="card » ; le premier bloc garde ainsi son data-pblock)
+            html = html.replace(/<section class="card ([^"]*)"/, (m, c) => `<section class="card h-cb-card ${c}" data-cb-def="${Number(b.id)}"${b.builtin ? ` data-cb-builtin="${esc(b.builtin)}"` : ''}${col ? ` style="--cb-color:${col}" data-cb-color` : ''}`);
+            cards.push(html);
         });
         if (waiting.length && editable) cards.push(editOnly(card(index, 'Mes blocs', '', `<p class="muted">Blocs créés dans Réglages → Éditeur de blocs, affichés seulement une fois remplis :</p><div class="page-actions">${waiting.map(b => `<button type="button" class="button small secondary" data-h-cb-edit="0" data-h-cb-block="${b.id}">${esc(b.icon || '🧩')} ${esc(b.name)}</button>`).join('')}</div>`, 'span-6')));
         return cards.join('');
@@ -502,6 +517,8 @@
     document.addEventListener('click', async event => {
         const edit = event.target.closest?.('[data-h-cb-edit]');
         if (edit) { openEntryDialog(Number(edit.dataset.hCbBlock), Number(edit.dataset.hCbEdit)); return; }
+        const cust = event.target.closest?.('[data-h-cb-custom]');
+        if (cust) { event.preventDefault(); ext.blockEditorEdit(Number(cust.dataset.hCbCustom)); return; }
         const del = event.target.closest?.('[data-h-cb-del]');
         if (del) A().deleteWithUndo({action: 'delete_custom_block_entry', body: {id: del.dataset.hCbDel}, type: 'custom_block_entry', id: del.dataset.hCbDel, message: i18n('Ligne du bloc supprimée'), after: () => refresh()}); // H7 : ↶ Annuler au lieu de demander
     });
@@ -519,6 +536,7 @@
             case 'place': return `<label>${esc(f.label)}${help}${ext.placeField ? ext.placeField(name, value?.text || '', value?.lat ?? '', value?.lon ?? '', 'Commune, adresse…') : `<input name="${name}" value="${esc(value?.text || '')}">`}</label>`;
             case 'person_info': return `<div class="h-cb-info"><strong>ℹ️ ${esc(infoLabel(f, allFields))}</strong> <small class="muted">${f.from !== 'self' ? i18n('(repris tout seul de la fiche choisie)') : i18n('(repris tout seul de la fiche)')}</small>${value ? ` : ${esc(value)}` : ` : <span class="muted">${i18n('rien de connu pour l’instant')}</span>`}</div>`;
             case 'map': return `<p class="muted span-2">🗺️ ${i18n('{name} : la carte montrera les lieux de ce bloc.', {name: esc(f.label)})}</p>`;
+            case 'auto': return `<p class="muted span-2">🤖 ${i18n('{name} : calculé tout seul d’après la fiche.', {name: esc(f.label)})}</p>`;
             case 'widget': case 'stat': return `<p class="muted span-2">${f.type === 'stat' ? '📊' : '🧱'} ${f.type === 'stat' ? i18n('{name} : le graphique s’affiche tout seul sur la fiche.', {name: esc(f.label)}) : i18n('{name} : le widget s’affiche tout seul sur la fiche.', {name: esc(f.label)})}</p>`;
             case 'journey': return f.jSource === 'person' ? `<p class="muted span-2">🧭 ${i18n('{name} : les étapes sont les événements datés de cette fiche, repris tout seuls.', {name: esc(f.label)})}</p>`
                 : `<div class="span-2 h-be-journey" data-be-journey="${esc(f.key)}"><span class="section-label">🧭 ${esc(f.label)}</span>${help}<div class="h-jr-rows" data-j-rows>${(Array.isArray(value) ? value : []).map((x, i) => ext.journeyRowHtml?.(x, i) || '').join('')}</div><button type="button" class="button small secondary" data-j-add>＋ Étape</button></div>`;
@@ -526,6 +544,7 @@
             default: return `<label>${esc(f.label)}${help}<input name="${name}" value="${esc(value ?? '')}"${req}${f.type === 'date' ? ' placeholder="12 mai 1885"' : ''}></label>`;
         }
     }
+    ext.customBlockEntry = (blockId, entryId = 0) => openEntryDialog(Number(blockId), Number(entryId)); // 🧩 « Remplir » ouvert par un autre outil (heritage-blocs-personne-plus.js)
     async function openEntryDialog(blockId, entryId) {
         let def = currentBlocks.find(b => Number(b.id) === blockId);
         if (!def) { const d = await api('custom_blocks_defs'); def = (d.blocks || []).find(b => Number(b.id) === blockId); }
@@ -627,7 +646,7 @@
         {name: 'Mémoire familiale', icon: '📖', description: 'Recettes, expressions, chansons, surnoms.', repeatable: 1, fields: [['select', 'Sorte', ['recette', 'expression', 'chanson', 'surnom', 'tradition', 'anecdote']], ['text', 'Titre'], ['longtext', 'Texte'], ['person', 'Transmis par'], ['media', 'Enregistrement, photo']]},
         {name: 'Recensement', icon: '🏠', description: 'Une ligne de recensement.', repeatable: 1, fields: [['text', 'Année'], ['place', 'Commune'], ['text', 'Adresse, quartier'], ['text', 'Rang dans le ménage'], ['person_info', 'Métier'], ['url', 'Lien vers la page'], ['media', 'Page du recensement']]},
     ];
-    const newField = (type, label, options) => ({key: 'f' + Math.random().toString(36).slice(2, 8), type, label: label || (type === 'person_info' ? INFOS[0][1] : typeInfo(type)[2]), help: '', options: type === 'select' ? (options?.length ? [...options] : ['Choix 1', 'Choix 2']) : [], info: type === 'person_info' ? (INFOS.find(i => i[1] === label || i[1].startsWith(label))?.[0] || {Métier: 'occupation', Parents: 'parents'}[label] || 'birth') : 'birth', from: 'self', accept: 'all', required: false, ...(type === 'journey' ? {jSource: 'manual', jLayout: 'vertical', jOrder: 'date', jMap: true, jDays: true, jWithPlace: false} : {})});
+    const newField = (type, label, options) => ({key: 'f' + Math.random().toString(36).slice(2, 8), type, label: label || (type === 'person_info' ? INFOS[0][1] : typeInfo(type)[2]), help: '', options: type === 'select' ? (options?.length ? [...options] : ['Choix 1', 'Choix 2']) : [], info: type === 'person_info' ? (INFOS.find(i => i[1] === label || i[1].startsWith(label))?.[0] || {Métier: 'occupation', Parents: 'parents'}[label] || 'birth') : 'birth', from: 'self', accept: 'all', required: false, ...(type === 'journey' ? {jSource: 'manual', jLayout: 'vertical', jOrder: 'date', jMap: true, jDays: true, jWithPlace: false} : {}), ...(type === 'auto' ? {calc: 'figures'} : {})});
     let editorDef = null;
     /* ⭐ « Mes blocs » : pour quoi est un bloc (👤 Personnes, 🔍 Enquêtes, 🗂 Fiches) ; pour les enquêtes et les fiches, ses morceaux sont des sortes
      * de la bibliothèque commune des blocs riches (heritage-blocs-communs*.js), rangées par famille comme dans « ＋ Ajouter un bloc » ;
@@ -643,10 +662,10 @@
         return (L.PART_KINDS || []).filter(k => !['compose', 'mine'].includes(k) && hosts.every(h => L.fits(k, h))).map(k => { const kk = L.kindOf(k, hosts[0]); return [k, kk[0], kk[1], help[k] || (k === 'text' ? 'Du texte, mis en forme simplement' : k === 'list' ? 'Des lignes à cocher' : ''), (L.GROUP || {})[k] || 'mise']; });
     }
     /** les tuiles des sortes, rangées par famille (mêmes familles que « ＋ Ajouter un bloc »), repliables, avec 🔍 */
-    function partKindsHtml(tg, attr) {
+    function partKindsHtml(tg, attr, search = true) {
         const L = LIBK(), list = partKinds(tg); if (!L || !list.length) return '';
         const grp = ([g, n]) => { const cards = list.filter(x => x[4] === g); return cards.length ? `<details class="blk-lib-grp" data-blk-lib-grp="${esc(g)}" open><summary><h3>${esc(i18n(n))}</h3></summary><div class="h-templates">${cards.map(([k, ic, n2, h]) => `<button type="button" class="h-template" data-blk-lib-card ${attr}="${esc(k)}"><span>${esc(ic)}</span><strong>${esc(i18n(n2))}</strong><small>${esc(i18n(h))}</small></button>`).join('')}</div></details>` : ''; };
-        return `<div class="blk-lib h-be-lib">${L.libSearchHtml ? L.libSearchHtml() : ''}${(L.GROUPS || [['mise', 'Mise en page']]).map(grp).join('')}</div>`;
+        return `<div class="blk-lib h-be-lib">${search && L.libSearchHtml ? L.libSearchHtml() : ''}${(L.GROUPS || [['mise', 'Mise en page']]).map(grp).join('')}</div>`;
     }
     const tgBadges = d => beTargets(d).map(t => { const x = BE_TARGETS.find(y => y[0] === t); return `<span class="h-be-tg" data-be-tg="${t}" title="${esc(i18n(x[2]))}" aria-label="${esc(i18n(x[2]))}">${x[1]}</span>`; }).join('');
     const tgChecks = (tg, name) => `<fieldset class="h-be-targets"><legend>${esc(i18n('Pour quoi fabriques-tu ce bloc ?'))}</legend>${BE_TARGETS.map(([k, ic, n]) => `<label class="checkbox-line"><input type="checkbox" name="${name}" value="${k}" ${tg.includes(k) ? 'checked' : ''}> ${ic} ${esc(i18n(n))}</label>`).join('')}<small class="muted">${esc(i18n('Plusieurs choix possibles. Les morceaux proposés dépendent de ce que tu coches.'))}</small></fieldset>`;
@@ -671,7 +690,7 @@
         A().$('#workspace').innerHTML = `<section class="page collection-page">${header('RÉGLAGES', 'Éditeur de blocs', 'Crée tes propres blocs pour les fiches des personnes, tes enquêtes et tes fiches (décorations, maisons, témoignages, carnet de santé, grille de dépouillement…), sans rien programmer. Tu peux les partager avec un proche et importer ceux des autres.', '<button type="button" class="button" data-h-be-new>＋ Nouveau bloc</button>')}
             <section class="maintenance-panel"><h3>Importer un bloc reçu</h3><p class="muted">Un fichier « .lcnda-bloc.json » envoyé par un cousin : seul le modèle du bloc est partagé, jamais les données des fiches.</p><input type="file" accept=".json,application/json" data-h-be-import></section>
             ${blocks.length ? `<div class="segmented h-be-filter" role="group" aria-label="${esc(i18n('Montrer les blocs faits pour'))}">${fbtn('', i18n('Tous'))}${BE_TARGETS.map(([k, ic, n]) => fbtn(k, `${ic} ${i18n(n)}`)).join('')}</div>` : ''}
-            ${shown.length ? `<div class="h-records">${shown.map(b => `<article class="h-record" data-be-block="${b.id}" data-be-targets="${esc(beTargets(b).join(','))}"><header><div><strong>${esc(b.icon)} ${esc(b.name)}</strong> <span class="h-be-tgs">${tgBadges(b)}</span> <small>${beTargets(b).includes('person') ? `${plural(b.fields.length, 'champ', 'champs')} · ${plural(b.entry_count, 'fiche remplie', 'fiches remplies')}` : esc(plural((b.parts || []).length, i18n('morceau'), i18n('morceaux')))}${b.author ? ' · par ' + esc(b.author) : ''}</small></div>${tools(`data-h-be-edit="${b.id}"`, `data-h-be-del="${b.id}"`, 'ce bloc')}</header>
+            ${shown.length ? `<div class="h-records">${shown.map(b => `<article class="h-record" data-be-block="${b.id}" data-be-targets="${esc(beTargets(b).join(','))}"><header><div><strong>${esc(b.icon)} ${esc(b.name)}</strong> <span class="h-be-tgs">${tgBadges(b)}</span>${b.builtin ? ` <span class="h-be-builtin" title="${esc(i18n('Bloc de l’app, personnalisé ou non'))}">🧩</span>` : ''}${b.privacy ? ` <span class="h-be-priv" title="${esc(i18n(PRIVACY.find(x => x[0] === b.privacy)?.[1] || ''))}">🔒</span>` : ''} <small>${beTargets(b).includes('person') ? `${plural(b.fields.length, 'champ', 'champs')} · ${plural(b.entry_count, 'fiche remplie', 'fiches remplies')}` : esc(plural((b.parts || []).length, i18n('morceau'), i18n('morceaux')))}${b.author ? ' · par ' + esc(b.author) : ''}</small></div>${tools(`data-h-be-edit="${b.id}"`, `data-h-be-del="${b.id}"`, 'ce bloc')}</header>
                 ${b.description ? `<p>${esc(b.description)}</p>` : ''}${beTargets(b).includes('person') ? `<p class="muted">${b.fields.map(f => typeInfo(f.type)[1] + ' ' + esc(f.label)).join(' · ')}</p><p><small>📌 ${esc(DISPLAY[b.display] || '')}</small></p>` : ''}${(b.parts || []).length ? `<p class="muted">${partsLine(b)}</p>` : ''}
                 <div class="page-actions"><a class="button small secondary" href="api.php?action=export_custom_block_def&id=${b.id}" download>⤓ Partager (fichier)</a></div></article>`).join('')}</div>` : blocks.length ? `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">🧱</span><span class="empty-line-text">${esc(i18n('Aucun bloc pour cette cible.'))}</span></p>` : A().emptyState({icon: '🧱', text: 'Aucun bloc pour l’instant', hint: 'Un bloc ajoute tes propres rubriques aux fiches des personnes, à tes enquêtes et à tes fiches.', action: {label: '＋ Nouveau bloc', attrs: 'data-h-be-new'}})}</section>`;
         const ws = A().$('#workspace');
@@ -695,38 +714,76 @@
         if (start) chooseTemplate(token, blocks, start.targets?.length ? start.targets : ['person'], start.from);
     };
     /** « ＋ Nouveau bloc » : d'abord « Pour quoi fabriques-tu ce bloc ? » (Personnes, Enquêtes, Fiches — cochées d'après l'endroit d'où l'on vient),
-     *  puis par quoi commencer : les modèles et blocs de l'app (Personnes), une sorte de la bibliothèque commune (Enquêtes, Fiches), un de mes blocs */
+     *  puis par quoi commencer, avec une seule 🔍 recherche : « Bloc vide » toujours en tête, ⭐ Mes blocs, les modèles rangés par famille
+     *  (heritage-modeles-blocs.js : seulement ceux qui vont dans TOUTES les cibles cochées), les blocs de l'app (Personnes : blocs de la fiche,
+     *  patrimoine, 🧩 blocs de la fiche en plus de heritage-blocs-personne-plus.js), une sorte de la bibliothèque commune (Enquêtes, Fiches). */
     function chooseTemplate(token, mine = [], targets = ['person'], from = null) {
         let tg = targets.slice();
-        const btn = (t, attr, sub) => `<button type="button" class="h-template" data-blk-lib-card ${attr}><span>${esc(t.icon || '🧩')}</span><strong>${esc(t.name)}</strong><small>${esc(sub)}</small></button>`;
+        const MD = () => ext.blocModels, BP = () => ext.bpp;
+        const btn = (t, attr, sub) => `<button type="button" class="h-template" data-blk-lib-card ${attr}><span>${esc(t.icon || '🧩')}</span><strong>${esc(i18n(t.name))}</strong><small>${esc(sub)}</small></button>`;
+        const grp = (key, title, cards, open = true) => cards ? `<details class="blk-lib-grp h-be-grp" data-blk-lib-grp="${esc(key)}"${open ? ' open' : ''}><summary><h3>${esc(title)}</h3></summary><div class="h-templates">${cards}</div></details>` : '';
+        const appTpl = name => APP_BLOCK_TEMPLATES.find(t => t.name === name) || null;
+        const flds = l => (l || []).map(f => f[1]).join(', ');
+        const bppList = () => [...(BP()?.CATALOGUE || []), ...(BP()?.MERGED || [])];
+        const startBtn = (m, attr) => btn(m, attr, i18n(m.desc || '') + (m.from || m.fromParts ? ' · ' + i18n('à partir de « {b} »', {b: i18n(m.from || m.fromParts)}) : ''));
+        const modelAttr = m => tg.includes('person') && m.old !== undefined ? `data-h-tpl="${m.old}" data-model-id="${esc(m.id)}"` : `data-h-model="${esc(m.id)}" data-model-id="${esc(m.id)}"`;
         const starts = () => {
             if (!tg.length) return `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">☝️</span><span class="empty-line-text">${esc(i18n('Coche au moins une case : Personnes, Enquêtes ou Fiches.'))}</span></p>`;
-            const person = tg.includes('person'), hosts = beHosts(tg), kinds = hosts.length ? partKindsHtml(tg, 'data-h-tpl-kind') : '';
+            const person = tg.includes('person'), hosts = beHosts(tg), kinds = hosts.length ? partKindsHtml(tg, 'data-h-tpl-kind', false) : '';
             const mineOk = mine.filter(b => tg.every(t => beTargets(b).includes(t)));
-            return `${person ? `<h4>Modèles</h4><div class="h-templates">${TEMPLATES.map((t, i) => btn(t, `data-h-tpl="${i}"`, t.fields.map(f => f[1]).join(', '))).join('')}</div>
-                <h4>Partir d’un bloc de l’app</h4><p class="muted">Ses champs sont repris dans un bloc à toi, que tu modifies comme tu veux (le bloc de l’app ne change pas).</p>
-                <h5>Blocs de la fiche</h5><div class="h-templates">${APP_BLOCK_TEMPLATES.map((t, i) => t.group === 'fiche' ? btn(t, `data-h-tpl-app="${i}"`, t.fields.map(f => f[1]).join(', ')) : '').join('')}</div>
-                <h5>Patrimoine, histoire, documents</h5><div class="h-templates">${APP_BLOCK_TEMPLATES.map((t, i) => t.group !== 'fiche' ? btn(t, `data-h-tpl-app="${i}"`, t.fields.map(f => f[1]).join(', ')) : '').join('')}</div>` : ''}
-                ${hosts.length ? `<h4>${esc(i18n(person ? 'Pour les enquêtes et les fiches : partir d’un morceau' : 'Partir d’un morceau'))}</h4><p class="muted">${esc(i18n('Ton bloc est fait de morceaux de la bibliothèque des blocs (tableau, fiche à champs, questions-réponses…) : tu en ajoutes d’autres ensuite. Seuls ceux qui vont dans {w} sont proposés.', {w: hosts.map(h => i18n(BE_TARGETS.find(x => x[0] === h)[2])).join(i18n(' et '))}))}</p>${kinds || `<p class="muted">${esc(i18n('Aucun morceau ne va partout à la fois.'))}</p>`}` : ''}
-                ${mineOk.length ? `<h4>Partir d’un de mes blocs</h4><div class="h-templates">${mineOk.map(b => btn(b, `data-h-tpl-mine="${b.id}"`, beTargets(b).includes('person') ? b.fields.map(f => fieldLabel(f, b.fields)).join(', ') : (b.parts || []).map(p => p.title).join(', '))).join('')}</div>` : ''}`;
+            const models = (MD()?.MODELS || TEMPLATES.map((t, i) => ({...t, id: 'old' + i, old: i, family: t.name === 'Bloc vide' ? 'start' : 'p_vie', targets: ['person']}))).filter(m => (MD()?.fits || ((x, y) => y.every(z => x.targets.includes(z))))(m, tg));
+            const vide = models.find(m => m.family === 'start');
+            const fams = (MD()?.FAMILIES || [['p_vie', '👪', 'Modèles']]).filter(f => f[0] !== 'start').map(([k, ic, n]) => grp('m_' + k, `${ic} ${i18n(n)}`, models.filter(m => m.family === k).map(m => startBtn(m, modelAttr(m))).join(''))).join('');
+            const merged = (MD()?.MERGED_MODELS || []).filter(x => person || x.where === 'model');
+            return `${vide ? `<div class="h-templates h-be-first" data-be-first>${startBtn(vide, modelAttr(vide))}</div>` : ''}
+                ${mineOk.length ? grp('mine', `⭐ ${i18n('Mes blocs')}`, mineOk.map(b => btn(b, `data-h-tpl-mine="${b.id}"`, beTargets(b).includes('person') ? b.fields.map(f => fieldLabel(f, b.fields)).join(', ') : (b.parts || []).map(p => p.title).join(', '))).join('')) : ''}
+                <h4>${esc(i18n('Modèles'))}</h4>${fams || `<p class="muted">${esc(i18n('Aucun modèle ne va partout à la fois.'))}</p>`}
+                ${merged.length ? `<p class="muted h-be-merged"><small>ℹ️ ${esc(i18n('Pas de doublon : {list}.', {list: merged.map(x => i18n('« {a} » est dans « {b} »', {a: i18n(x.name), b: i18n(x.into)})).join(' ; ')}))}</small></p>` : ''}
+                ${person ? `<h4>${esc(i18n('Partir d’un bloc de l’app'))}</h4><p class="muted">${esc(i18n('Ses champs sont repris dans un bloc à toi, que tu modifies comme tu veux (le bloc de l’app ne change pas).'))}</p>
+                ${grp('app_fiche', i18n('Blocs de la fiche'), APP_BLOCK_TEMPLATES.map((t, i) => t.group === 'fiche' ? btn(t, `data-h-tpl-app="${i}"`, flds(t.fields)) : '').join(''))}
+                ${grp('app_patri', i18n('Patrimoine, histoire, documents'), APP_BLOCK_TEMPLATES.map((t, i) => t.group !== 'fiche' ? btn(t, `data-h-tpl-app="${i}"`, flds(t.fields)) : '').join(''))}
+                ${grp('app_plus', `🧩 ${i18n('Blocs de la fiche en plus')}`, bppList().map(c => btn(c, `data-h-tpl-bpp="${esc(c.key)}"`, flds(c.fields))).join(''))}` : ''}
+                ${hosts.length ? `<h4>${esc(i18n(person ? 'Pour les enquêtes et les fiches : partir d’un morceau' : 'Partir d’un morceau'))}</h4><p class="muted">${esc(i18n('Ton bloc est fait de morceaux de la bibliothèque des blocs (tableau, fiche à champs, questions-réponses…) : tu en ajoutes d’autres ensuite. Seuls ceux qui vont dans {w} sont proposés.', {w: hosts.map(h => i18n(BE_TARGETS.find(x => x[0] === h)[2])).join(i18n(' et '))}))}</p>${kinds || `<p class="muted">${esc(i18n('Aucun morceau ne va partout à la fois.'))}</p>`}` : ''}`;
         };
+        /** un morceau d'un modèle : sa sorte toute neuve, son titre, ses colonnes ou ses champs */
+        const mkPart = sp => { const p = newPart(sp.k); if (sp.t) p.title = i18n(sp.t); if (sp.i) p.icon = sp.i; const id = () => 'k' + Math.random().toString(36).slice(2, 9);
+            if (sp.cols) p.cols = sp.cols.map(([n, t, o]) => ({id: id(), n: i18n(n), t, ...(o ? {o: o.slice()} : {})}));
+            if (sp.fields) p.fields = sp.fields.map(([n, t, o]) => ({id: id(), n: i18n(n), t, ...(o ? {o: o.slice()} : {}), v: t === 'check' ? false : ''}));
+            return p; };
+        /** un bloc de l'app vu comme un morceau « fiche à champs » (Enquêtes, Fiches) */
+        const COLT = {text: 'text', longtext: 'text', date: 'date', select: 'choice', person: 'person', place: 'text', number: 'number', checkbox: 'check', url: 'link'};
+        const appAsPart = name => { const t = appTpl(name); if (!t) return null; return {k: 'fields', t: name, i: t.icon, fields: t.fields.filter(f => COLT[f[0]]).map(([ty, l, o]) => [l, COLT[ty], ty === 'select' ? o : undefined])}; };
+        /** les champs d'un modèle (Personnes) : ceux du bloc dont il part, puis les siens (sans deux fois le même intitulé) */
+        const modelFields = m => {
+            const base = m.old !== undefined ? TEMPLATES[m.old].fields : m.from ? (appTpl(m.from)?.fields || []) : [], seen = new Set(), out = [];
+            [...base, ...(m.extra || []), ...(m.old !== undefined ? [] : m.fields || [])].forEach(f => { const k = String(f[1]).toLowerCase(); if (seen.has(k)) return; seen.add(k); out.push(f); });
+            return out.map(([type, label, o]) => ({...newField(type, label, Array.isArray(o) ? o : undefined), ...(type === 'auto' ? {calc: o?.calc || 'figures'} : {})}));
+        };
+        const modelParts = m => { const okK = new Set(partKinds(tg).map(x => x[0])); return [...(m.fromParts ? [appAsPart(m.fromParts)].filter(Boolean) : []), ...(m.parts || [])].filter(sp => okK.has(sp.k)).slice(0, 12).map(mkPart); };
         dialog({
             eyebrow: 'NOUVEAU BLOC', title: 'Par quoi commencer ?', wide: true,
-            body: `${tgChecks(tg, 'be-target')}<div data-be-starts>${starts()}</div>`,
+            body: `${tgChecks(tg, 'be-target')}${LIBK()?.libSearchHtml ? LIBK().libSearchHtml() : ''}<div data-be-starts>${starts()}</div>`,
             onOpen: d => {
                 const box = d.querySelector('[data-be-starts]');
-                const paint = () => { box.innerHTML = starts(); LIBK()?.libSearch?.(box); };
-                LIBK()?.libSearch?.(box);
-                d.addEventListener('change', e => { if (e.target.name !== 'be-target') return; tg = [...d.querySelectorAll('[name="be-target"]:checked')].map(x => x.value); paint(); });
+                const refilter = () => d.querySelector('[data-blk-lib-q]')?.dispatchEvent(new Event('input'));
+                const paint = () => { box.innerHTML = starts(); refilter(); };
+                LIBK()?.libSearch?.(d);
+                // d'autres cases : d'autres cartes, la recherche repart de zéro (rien ne reste caché par un mot tapé avant)
+                d.addEventListener('change', e => { if (e.target.name !== 'be-target') return; tg = [...d.querySelectorAll('[name="be-target"]:checked')].map(x => x.value); const q = d.querySelector('[data-blk-lib-q]'); if (q) q.value = ''; paint(); });
                 const start = (t, name, fields, parts = []) => {
                     if (!tg.length) return;
-                    editorDef = {id: 0, name, icon: t.icon, description: t.description || '', repeatable: t.repeatable ?? 1, display: 'flag', labels: 1, author: ls('lcnda-act-requester'), fields: tg.includes('person') ? (fields.length ? fields : [newField('text', 'Titre')]) : fields, targets: tg.slice(), parts, _from: from};
+                    const hosts = beHosts(tg);
+                    editorDef = {id: 0, name, icon: t.icon, description: i18n(t.description || t.desc || ''), repeatable: t.repeatable ?? 1, display: 'flag', labels: 1, author: ls('lcnda-act-requester'), color: '', privacy: t.privacy || '',
+                        fields: tg.includes('person') ? (fields.length ? fields : [newField('text', 'Titre')]) : fields, targets: tg.slice(), parts: hosts.length ? parts : [], _from: from};
                     d.close(); renderBlockEditor(++S().workspaceToken);
                 };
                 box.addEventListener('click', e => {
                     const b = e.target.closest('button'); if (!b) return;
-                    if (b.dataset.hTpl !== undefined) { const t = TEMPLATES[Number(b.dataset.hTpl)]; return start(t, t.name === 'Bloc vide' ? '' : t.name, t.fields.map(([type, label]) => newField(type, label))); }
+                    const m = b.dataset.modelId ? MD()?.byId?.(b.dataset.modelId) : null;
+                    if (b.dataset.hTpl !== undefined) { const t = TEMPLATES[Number(b.dataset.hTpl)]; const mm = m || {old: Number(b.dataset.hTpl)}; return start(t, t.name === 'Bloc vide' ? '' : t.name, modelFields(mm), m ? modelParts(m) : []); }
+                    if (b.dataset.hModel !== undefined && m) { const t = m.old !== undefined ? TEMPLATES[m.old] : m; return start({...t, desc: m.desc}, m.id === 'vide' ? '' : i18n(m.name), tg.includes('person') ? modelFields(m) : [], modelParts(m)); }
                     if (b.dataset.hTplApp !== undefined) { const t = APP_BLOCK_TEMPLATES[Number(b.dataset.hTplApp)]; return start(t, t.name + ' (mon bloc)', t.fields.map(([type, label, options]) => newField(type, label, options))); }
+                    if (b.dataset.hTplBpp) { const c = bppList().find(x => x.key === b.dataset.hTplBpp); if (!c) return; return start({...c, privacy: c.privacy || ''}, i18n(c.name) + ' ' + i18n('(mon bloc)'), c.fields.map(([type, label, o]) => ({...newField(type, label, Array.isArray(o) ? o : undefined), ...(type === 'auto' ? {calc: o?.calc || 'figures'} : {})}))); }
                     if (b.dataset.hTplKind) { const k = b.dataset.hTplKind, kk = partKinds(tg).find(x => x[0] === k); if (!kk) return; return start({icon: kk[1], description: ''}, '', [], [newPart(k)]); }
                     if (b.dataset.hTplMine) {
                         const t = mine.find(x => Number(x.id) === Number(b.dataset.hTplMine)); if (!t) return;
@@ -799,17 +856,18 @@
             <label>Ordre<select data-be="jOrder"><option value="date" ${f.jOrder !== 'manual' ? 'selected' : ''}>par date</option><option value="manual" ${f.jOrder === 'manual' ? 'selected' : ''}>dans l’ordre écrit</option></select></label>
             <label class="checkbox-line"><input type="checkbox" data-be="jMap" ${f.jMap !== false ? 'checked' : ''}> carte du trajet</label><label class="checkbox-line"><input type="checkbox" data-be="jDays" ${f.jDays !== false ? 'checked' : ''}> « Jour 1, Jour 9… » et durées</label>
             ${f.jSource === 'person' ? `<label class="checkbox-line"><input type="checkbox" data-be="jWithPlace" ${f.jWithPlace ? 'checked' : ''}> seulement les événements avec un lieu</label>` : ''}`;
+        if (f.type === 'auto') extra = `<label class="span-2">${esc(i18n('Ce qui est calculé'))}<select data-be="calc">${(ext.bpp?.CALCS || [['figures', '🔢 Sa vie en chiffres']]).map(([k, l]) => `<option value="${k}" ${f.calc === k ? 'selected' : ''}>${esc(i18n(l))}</option>`).join('')}</select></label>`;
         if (f.type === 'widget') extra = widgetChoiceHtml(f);
         if (f.type === 'stat') extra = statChoiceHtml(f);
         if (f.type === 'person_info') extra = `<p class="muted span-2">ℹ️ Rien à taper : l’info est reprise toute seule de la fiche, et se met à jour quand la fiche change.</p><label>Quelle info ?<select data-be="info">${INFOS.map(([k, l]) => `<option value="${k}" ${f.info === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label><label>De quelle fiche ?<select data-be="from"><option value="self">La fiche où est le bloc</option>${personFields.map(p => `<option value="${esc(p.key)}" ${f.from === p.key ? 'selected' : ''}>La personne du champ « ${esc(p.label)} »</option>`).join('')}</select></label>`;
         const canRequire = ['text', 'longtext', 'date', 'select', 'person'].includes(f.type);
         return `<div class="h-be-field" data-be-i="${i}"><div class="h-be-field-head"><span class="h-be-type" title="${esc(typeName)}">${icon}</span><input data-be="label" value="${esc(f.label)}" placeholder="Nom du champ" aria-label="Nom du champ"><small class="muted">${esc(typeName)}</small>
             <span class="h-row-actions"><button type="button" class="icon-button" data-be-up title="Monter">↑</button><button type="button" class="icon-button" data-be-down title="Descendre">↓</button><button type="button" class="icon-button danger" data-be-del title="Retirer ce champ">🗑</button></span></div>
-            <div class="form-grid">${extra}${['map', 'person_info', 'widget', 'stat'].includes(f.type) ? '' : `<label>Aide <small>(facultatif)</small><input data-be="help" value="${esc(f.help)}" placeholder="Exemple de ce qu’il faut écrire"></label>`}${canRequire ? `<label class="checkbox-line"><input type="checkbox" data-be="required" ${f.required ? 'checked' : ''}> Obligatoire</label>` : ''}</div></div>`;
+            <div class="form-grid">${extra}${['map', 'person_info', 'widget', 'stat', 'auto'].includes(f.type) ? '' : `<label>Aide <small>(facultatif)</small><input data-be="help" value="${esc(f.help)}" placeholder="Exemple de ce qu’il faut écrire"></label>`}${canRequire ? `<label class="checkbox-line"><input type="checkbox" data-be="required" ${f.required ? 'checked' : ''}> Obligatoire</label>` : ''}</div></div>`;
     }
     function previewHtml(d) {
         const fake = {id: 0, data: {}, media: [], people: {}};
-        return `<div class="card span-12 h-be-preview"><header class="card-head"><div class="card-title"><h3>${esc(d.icon || '🧩')} ${esc(d.name || 'Mon bloc')}</h3></div></header><div class="card-body">${d.description ? `<p class="muted">${esc(d.description)}</p>` : ''}<div class="form-grid">${d.fields.map(f => fieldInputHtml(f, '', fake, d.fields)).join('')}${d.fields.filter(f => f.type === 'media').map(f => `<label>${esc(f.label)}<input type="file" disabled></label>`).join('')}</div>${Number(d.labels) ? '<p><small>🏷️ Étiquettes</small></p>' : ''}</div></div>`;
+        return `<div class="card span-12 h-be-preview h-cb-card"${/^#[0-9a-f]{6}$/i.test(String(d.color || '')) ? ` style="--cb-color:${d.color}" data-cb-color` : ''}><header class="card-head"><div class="card-title"><h3>${esc(d.icon || '🧩')} ${esc(d.name || 'Mon bloc')}</h3></div></header><div class="card-body">${d.description ? `<p class="muted">${esc(d.description)}</p>` : ''}<div class="form-grid">${d.fields.map(f => fieldInputHtml(f, '', fake, d.fields)).join('')}${d.fields.filter(f => f.type === 'media').map(f => `<label>${esc(f.label)}<input type="file" disabled></label>`).join('')}</div>${Number(d.labels) ? '<p><small>🏷️ Étiquettes</small></p>' : ''}</div></div>`;
     }
     /** ⭐ un morceau dans l'éditeur (Enquêtes, Fiches) : titre, sorte, ↑ ↓ 🗑 ; ⚠️ s'il ne va plus dans une des cibles cochées */
     function partRowHtml(p, i, all, tg) {
@@ -823,6 +881,20 @@
         const L = LIBK(); if (!L) return '';
         return `<div class="card span-12 h-be-mbprev"><header class="card-head"><div class="card-title"><h3>${esc(d.icon || '⭐')} ${esc(d.name || i18n('Mon bloc'))}</h3></div></header><div class="card-body">${(d.parts || []).length ? `<div class="enq-k-parts">${d.parts.map(p => { const kk = L.kindOf(p.kind, H.host); return `<section class="enq-k-part" data-enq-cbody="${esc(p.id)}"><div class="enq-k-part-h"><h4>${esc(p.icon || kk[0])} ${esc(p.title || i18n(kk[1]))}</h4></div><div class="enq-k-part-b">${L.KINDS[p.kind] ? L.body(p, {ro: false}, H, p.id) : H.oldBody(p, {ro: true})}</div></section>`; }).join('')}</div>` : `<p class="muted">${esc(i18n('Aucun morceau : clique sur une sorte à gauche.'))}</p>`}</div></div>`;
     }
+    /** 🎨 la couleur du bloc et 🔒 sa confidentialité (Personnes) ; un bloc de l'app (heritage-blocs-personne-plus.js) garde au moins la sienne */
+    const PRIVACY = [['', 'Partout (comme les autres blocs)'], ['living', '🔒 Jamais pour une personne vivante ni une fiche confidentielle (écran, exports, consultation)'], ['deceased', '⚖️ Seulement pour une personne décédée, jamais en consultation']];
+    function colorPrivacyHtml(d, person) {
+        const col = /^#[0-9a-f]{6}$/i.test(String(d.color || '')) ? d.color : '', floor = ext.bpp?.byKey?.(d.builtin)?.privacy || '', rank = {'': 0, living: 1, deceased: 2};
+        return `<div class="span-2 h-be-colorrow"><span class="h-be-icon-title">${esc(i18n('Couleur'))}</span><label class="checkbox-line"><input type="checkbox" data-be-hascolor ${col ? 'checked' : ''}> ${esc(i18n('Une couleur pour ce bloc'))}</label><input type="color" data-be-color value="${esc(col || '#0066cc')}" aria-label="${esc(i18n('Couleur du bloc'))}"></div>
+            ${person ? `<label class="span-2">${esc(i18n('Confidentialité'))}<select data-be-privacy>${PRIVACY.map(([k, l]) => `<option value="${k}" ${(d.privacy || '') === k ? 'selected' : ''} ${rank[k] < rank[floor] ? 'disabled' : ''}>${esc(i18n(l))}</option>`).join('')}</select>${d.builtin ? `<small class="muted">🧩 ${esc(i18n('Bloc de l’app : tu peux tout changer, sa confidentialité ne descend pas sous celle de départ.'))}</small>` : ''}</label>` : ''}`;
+    }
+    /** ✎ Personnaliser (depuis la fiche) : l'éditeur ouvert sur ce bloc ; on revient ensuite sur la fiche */
+    ext.blockEditorEdit = async id => {
+        let d = null; try { d = ((await api('custom_blocks_defs')).blocks || []).find(x => Number(x.id) === Number(id)); } catch (error) { return toast(error.message, 'error'); }
+        if (!d) return toast('Bloc introuvable.', 'error');
+        editorDef = JSON.parse(JSON.stringify(d)); editorDef.targets = beTargets(editorDef); editorDef.parts = editorDef.parts || []; editorDef._from = {module: S().module, ficheId: S().ficheId};
+        S().maintenanceTab = 'block_editor'; A().setModule('maintenance');
+    };
     function renderBlockEditor(token) {
         const d = editorDef;
         d.targets = beTargets(d); d.parts = Array.isArray(d.parts) ? d.parts : [];
@@ -834,6 +906,7 @@
                 <div class="h-be-icon-field span-2"><span class="h-be-icon-title">Icône</span><span class="h-be-icons"><input data-bd="icon" value="${esc(d.icon)}" maxlength="16" class="h-be-icon" aria-label="Icône (n’importe quel émoji)"><button type="button" class="button small secondary" data-be-emoji-open>Choisir un émoji…</button></span>
                     <small class="muted">${i18n('Ou colle n’importe quel émoji dans la case ({keys}).', {keys: /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '') ? '⌃⌘Espace' : '⊞ + .'})}</small>${emojiPanelHtml()}</div>
                 <label class="span-2">Description <small>(facultatif)</small><input data-bd="description" value="${esc(d.description)}" placeholder="À quoi sert ce bloc ?"></label>
+                ${colorPrivacyHtml(d, person)}
                 <div class="span-2">${tgChecks(tg, 'be-tg')}</div>
                 ${person ? `<fieldset class="span-2 h-be-display"><legend>Où apparaît ce bloc ?</legend>${Object.entries(DISPLAY).map(([k, l]) => `<label class="checkbox-line"><input type="radio" name="be-display" value="${k}" ${d.display === k ? 'checked' : ''}> ${esc(l)}</label>`).join('')}<p class="muted">${i18n('Avec le premier choix, une case « {name} » apparaît dans la fenêtre Identité, rubrique « Blocs à afficher sur la fiche », à côté de Départs, Poilu, Résistant…', {name: esc(d.icon || '🧩') + ' ' + esc(d.name || i18n('Mon bloc'))})}</p></fieldset>
                 <label class="checkbox-line"><input type="checkbox" data-bd="repeatable" ${Number(d.repeatable) ? 'checked' : ''}> Plusieurs fois sur une même fiche (ex. plusieurs médailles)</label>
@@ -875,6 +948,11 @@
         ws.querySelectorAll('[data-bd]').forEach(el => el.addEventListener('input', () => { d[el.dataset.bd] = el.type === 'checkbox' ? (el.checked ? 1 : 0) : el.value; preview(); }));
         ws.querySelectorAll('[data-bd][type=checkbox]').forEach(el => el.addEventListener('change', () => { d[el.dataset.bd] = el.checked ? 1 : 0; preview(); }));
         ws.querySelectorAll('[name=be-display]').forEach(el => el.addEventListener('change', () => { d.display = el.value; }));
+        // 🎨 couleur (cocher = vouloir une couleur ; choisir une couleur coche) ; 🔒 confidentialité (jamais sous celle du bloc de l'app d'origine)
+        const hc = ws.querySelector('[data-be-hascolor]'), ci = ws.querySelector('[data-be-color]');
+        ci?.addEventListener('input', () => { d.color = ci.value; if (hc) hc.checked = true; preview(); });
+        hc?.addEventListener('change', () => { d.color = hc.checked ? ci.value : ''; preview(); });
+        ws.querySelector('[data-be-privacy]')?.addEventListener('change', e => { d.privacy = e.target.value; });
         const panel = ws.querySelector('.h-emoji-panel');
         ws.querySelector('[data-be-emoji-open]').addEventListener('click', () => { panel.hidden = !panel.hidden; });
         panel.addEventListener('click', e => {

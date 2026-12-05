@@ -11,11 +11,12 @@
     const A = () => window.LCNDA_APP, U = ART.util, esc = U.esc;
 
     const CATS = [['sport', '🏅 Sport'], ['jeu', '🃏 Jeu'], ['gastronomie', '🍽 Gastronomie'], ['insolite', '🤪 Insolite'], ['agricole', '🐄 Agricole'], ['artistique', '🎨 Artistique'], ['scolaire', '🎓 Scolaire'],
-        ['professionnel', '🛠 Professionnel'], ['invention', '💡 Invention'], ['science', '🔬 Science'], ['beaute', '💄 Beauté'], ['bravoure', '🦸 Bravoure'], ['decoration', '🎖 Décoration']];
+        ['professionnel', '🛠 Professionnel'], ['invention', '💡 Invention'], ['science', '🔬 Science'], ['beaute', '💄 Beauté'], ['bravoure', '🦸 Bravoure'], ['decoration', '🎖 Décoration'],
+        ['comice', '🐄 Comice agricole'], ['certificat', '📜 Certificat, diplôme d’honneur'], ['fete', '🎪 Fête, concours du village']]; // 🧩 les « Prix et distinctions locales » (blocs de la fiche en plus) sont CE bloc
     const CATS_PL = {decoration: '🎖 Décorations'};
     const LEVELS = [['', '—'], ['local', 'Local'], ['departemental', 'Départemental'], ['regional', 'Régional'], ['national', 'National'], ['international', 'International'], ['mondial', 'Mondial']];
     const MEDALS = [['', '—'], ['or', '🥇 Or · 1er'], ['argent', '🥈 Argent · 2e'], ['bronze', '🥉 Bronze · 3e'], ['laureat', '🏆 Lauréat'], ['finaliste', 'Finaliste'], ['mention', 'Mention'], ['accessit', 'Accessit'], ['record', '⏱ Record'], ['participation', 'Participation']];
-    const COLOR = {sport: 'c-spo', decoration: 'c-pol', invention: 'c-inv', science: 'c-inv', professionnel: 'c-art', artistique: 'c-art', insolite: 'c-med', gastronomie: 'c-med', jeu: 'c-gr', agricole: 'c-agr', scolaire: 'c-pol', beaute: 'c-med', bravoure: 'c-spo'};
+    const COLOR = {sport: 'c-spo', decoration: 'c-pol', invention: 'c-inv', science: 'c-inv', professionnel: 'c-art', artistique: 'c-art', insolite: 'c-med', gastronomie: 'c-med', jeu: 'c-gr', agricole: 'c-agr', scolaire: 'c-pol', beaute: 'c-med', bravoure: 'c-spo', comice: 'c-agr', certificat: 'c-pol', fete: 'c-med'};
     const lab = (l, v) => BL.labelOf(l, v);
     const catLabel = v => BL.bare(lab(CATS, v)) || String(v || '');
     const isFirst = d => d.medal === 'or' || /^\s*(1(er|re|ère)?|premier|première)\b/i.test(String(d.rank || ''));

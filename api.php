@@ -10666,6 +10666,7 @@ function handle_write(PDO $pdo, string $action, array $data): never
             'save_custom_block_entry' => save_custom_block_entry($pdo,$data),
             'delete_custom_block_entry' => delete_custom_block_entry($pdo,$data),
             'set_custom_block_flags' => set_custom_block_flags($pdo,$data),
+            'set_custom_block_flag' => set_custom_block_flag($pdo,$data), // 🧩 un seul bloc posé / retiré sur une fiche (heritage-blocs-personne-plus.js)
             'delete_help_request' => delete_help_request($pdo,$data),
             'check_links' => check_links($pdo,$data),
             'replace_link' => replace_link($pdo,$data),

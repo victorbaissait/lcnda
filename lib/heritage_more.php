@@ -1058,7 +1058,42 @@ function custom_blocks_ensure(PDO $pdo): void
     if ($cols && !in_array('targets', $cols, true)) { $pdo->exec("ALTER TABLE custom_block_defs ADD COLUMN targets TEXT NOT NULL DEFAULT 'person'"); }
     if ($cols && !in_array('parts_json', $cols, true)) { $pdo->exec("ALTER TABLE custom_block_defs ADD COLUMN parts_json TEXT NOT NULL DEFAULT '[]'"); }
     if ($cols && !in_array('deleted_at', $cols, true)) { $pdo->exec('ALTER TABLE custom_block_defs ADD COLUMN deleted_at TEXT'); }
+    // 🧩 blocs de la fiche « en plus » (heritage-blocs-personne-plus.js) : couleur, bloc de l'app d'origine, confidentialité
+    if ($cols && !in_array('color', $cols, true)) { $pdo->exec("ALTER TABLE custom_block_defs ADD COLUMN color TEXT NOT NULL DEFAULT ''"); }
+    if ($cols && !in_array('builtin', $cols, true)) { $pdo->exec("ALTER TABLE custom_block_defs ADD COLUMN builtin TEXT NOT NULL DEFAULT ''"); }
+    if ($cols && !in_array('privacy', $cols, true)) { $pdo->exec("ALTER TABLE custom_block_defs ADD COLUMN privacy TEXT NOT NULL DEFAULT ''"); }
     $done = true;
+}
+/* 🧩 Les blocs de la fiche « en plus » (assets/js/heritage-blocs-personne-plus.js) : des blocs de l'app faits avec ce même moteur,
+ * créés la première fois qu'on les pose sur une fiche (builtin = leur clé), puis personnalisables comme tous les blocs à soi
+ * (nom, icône, couleur, champs ajoutés / retirés / rangés). Confidentialité (privacy) : '' partout ; 'living' caché pour une personne
+ * vivante ou une fiche confidentielle (écran, exports, consultation) ; 'deceased' seulement pour une personne décédée, jamais en
+ * consultation ni pour un invité du réseau local. Un bloc de l'app garde au moins la confidentialité de son modèle. */
+const CUSTOM_BUILTINS = ['adresses' => '', 'lieux' => '', 'frise_contexte' => '', 'loisirs' => '', 'recettes' => '', 'apparence' => '', 'papiers' => 'living',
+    'biens' => '', 'ecrits' => '', 'parrainages' => '', 'fonctions' => '', 'justice' => 'deceased', 'a_verifier' => '', 'chiffres' => '', 'dates' => ''];
+const CUSTOM_PRIVACY = ['' => 0, 'living' => 1, 'deceased' => 2];
+/** les champs « 🤖 Calculé par l'app » : ce qui est calculé (dans le navigateur, d'après la fiche) */
+const CUSTOM_AUTO_CALCS = ['places', 'context', 'figures', 'dates', 'godchildren', 'amounts', 'witness'];
+function custom_privacy_clean($v, string $builtin = ''): string
+{
+    $p = is_string($v) && isset(CUSTOM_PRIVACY[$v]) ? $v : '';
+    $floor = CUSTOM_BUILTINS[$builtin] ?? '';
+    return CUSTOM_PRIVACY[$floor] > CUSTOM_PRIVACY[$p] ? $floor : $p;
+}
+/** ce bloc est-il caché pour cette personne ? (vivante, confidentielle, consultation) */
+function custom_block_hidden(PDO $pdo, array $def, int $personId): bool
+{
+    $priv = (string) ($def['privacy'] ?? '');
+    if ($priv === '') { return false; }
+    static $cache = [];
+    if (!isset($cache[$personId])) {
+        $s = $pdo->prepare("SELECT living_status, is_private, (SELECT count(*) FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag IN ('DEAT','BURI','CREM')) AS dead FROM persons p WHERE p.id=?");
+        $s->execute([$personId]); $cache[$personId] = $s->fetch(PDO::FETCH_ASSOC) ?: ['living_status' => 'living', 'is_private' => 1, 'dead' => 0];
+    }
+    $p = $cache[$personId];
+    if ($p['living_status'] === 'living' || !empty($p['is_private'])) { return true; }
+    if ($priv === 'deceased') { return ($p['living_status'] !== 'deceased' && !(int) $p['dead']) || kiosk_state()['on']; }
+    return false;
 }
 function custom_targets_clean($v): array
 {
@@ -1088,7 +1123,7 @@ function custom_blocks_purge(PDO $pdo): void
     foreach ($pdo->query("SELECT id FROM custom_block_defs WHERE deleted_at IS NOT NULL AND deleted_at < datetime('now', '-30 days')")->fetchAll(PDO::FETCH_COLUMN) as $id) { custom_block_def_erase($pdo, (int) $id); }
 }
 
-const CUSTOM_FIELD_TYPES = ['text', 'longtext', 'date', 'number', 'select', 'checkbox', 'url', 'person', 'place', 'media', 'person_info', 'map', 'journey', 'widget', 'stat'];
+const CUSTOM_FIELD_TYPES = ['text', 'longtext', 'date', 'number', 'select', 'checkbox', 'url', 'person', 'place', 'media', 'person_info', 'map', 'journey', 'widget', 'stat', 'auto'];
 
 function custom_fields_clean(array $fields): array
 {
@@ -1106,7 +1141,9 @@ function custom_fields_clean(array $fields): array
                 'jOrder' => ($f['jOrder'] ?? '') === 'manual' ? 'manual' : 'date', 'jMap' => !array_key_exists('jMap', $f) || !empty($f['jMap']), 'jDays' => !array_key_exists('jDays', $f) || !empty($f['jDays']), 'jWithPlace' => !empty($f['jWithPlace'])] : [])
             // Widget : un des widgets à soi (cw_…) ou un écran de l'app (screen:list:villages, screen:person:self…)
             + (in_array($f['type'], ['widget', 'stat'], true) ? ['widget' => preg_match('/^(cw_[a-z0-9]{4,24}|screen:[a-z_]{2,12}:[a-z0-9_]{1,40})$/i', (string) ($f['widget'] ?? '')) ? (string) $f['widget'] : '',
-                'height' => max(240, min(2000, safe_int($f['height'] ?? 560) ?: 560))] : []);
+                'height' => max(240, min(2000, safe_int($f['height'] ?? 560) ?: 560))] : [])
+            // 🤖 Calculé par l'app : lieux de sa vie, frise avec le contexte, sa vie en chiffres, dates à retenir…
+            + ($f['type'] === 'auto' ? ['calc' => in_array($f['calc'] ?? '', CUSTOM_AUTO_CALCS, true) ? $f['calc'] : 'figures'] : []);
     }
     return $out;
 }
@@ -1119,6 +1156,7 @@ function custom_blocks_defs(PDO $pdo): array
         $r['fields'] = json_decode((string) $r['fields_json'], true) ?: []; unset($r['fields_json']); $r['entry_count'] = (int) $pdo->query('SELECT count(*) FROM custom_block_entries WHERE block_id=' . (int) $r['id'])->fetchColumn();
         $r['targets'] = custom_targets_clean($r['targets'] ?? 'person') ?: ['person'];
         $r['parts'] = json_decode((string) ($r['parts_json'] ?? '[]'), true) ?: []; unset($r['parts_json'], $r['deleted_at']);
+        $r['color'] = (string) ($r['color'] ?? ''); $r['builtin'] = (string) ($r['builtin'] ?? ''); $r['privacy'] = (string) ($r['privacy'] ?? '');
     }
     unset($r);
     return $rows;
@@ -1138,10 +1176,21 @@ function save_custom_block_def(PDO $pdo, array $data): array
     $parts = custom_parts_clean($pdo, $data['parts'] ?? [], $targets);
     if (array_intersect(['enquete', 'fiche'], $targets) && !$parts) { throw new RuntimeException('Ajoute au moins un morceau (pour les enquêtes et les fiches).'); }
     $display = in_array($data['display'] ?? '', ['flag', 'always', 'filled'], true) ? $data['display'] : 'flag';
+    // 🧩 couleur, bloc de l'app d'origine, confidentialité : gardés s'ils ne sont pas donnés (un import, un ancien écran)
+    $old = $id ? ($pdo->query('SELECT color, builtin, privacy FROM custom_block_defs WHERE id=' . $id)->fetch(PDO::FETCH_ASSOC) ?: []) : [];
+    $builtin = array_key_exists('builtin', $data) ? (is_string($data['builtin']) && isset(CUSTOM_BUILTINS[$data['builtin']]) ? $data['builtin'] : '') : (string) ($old['builtin'] ?? '');
+    if ($builtin !== '' && !in_array('person', $targets, true)) { $builtin = ''; }
+    if ($builtin !== '' && !$id) { // un bloc de l'app n'existe qu'une fois : on rend celui qui est déjà là
+        $dup = $pdo->prepare('SELECT id FROM custom_block_defs WHERE builtin=? AND deleted_at IS NULL ORDER BY id LIMIT 1'); $dup->execute([$builtin]);
+        if ($found = (int) $dup->fetchColumn()) { return ['id' => $found, 'existing' => true]; }
+    }
+    $color = array_key_exists('color', $data) ? (preg_match('/^#[0-9a-f]{6}$/i', (string) $data['color']) ? strtolower((string) $data['color']) : '') : (string) ($old['color'] ?? '');
+    $privacy = custom_privacy_clean(array_key_exists('privacy', $data) ? $data['privacy'] : ($old['privacy'] ?? ''), $builtin);
     $vals = [$name, mb_substr(safe_text($data['icon'] ?? '🧩'), 0, 16) ?: '🧩', h_long($data, 'description', 2000), json_encode($fields, JSON_UNESCAPED_UNICODE), !empty($data['repeatable']) ? 1 : 0, $display, !isset($data['labels']) || !empty($data['labels']) ? 1 : 0, safe_text($data['author'] ?? ''),
         implode(',', $targets), json_encode($parts, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)];
-    if ($id) { $pdo->prepare('UPDATE custom_block_defs SET name=?, icon=?, description=?, fields_json=?, repeatable=?, display=?, labels=?, author=?, targets=?, parts_json=?, version=version+1, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([...$vals, $id]); }
-    else { $pdo->prepare('INSERT INTO custom_block_defs(name, icon, description, fields_json, repeatable, display, labels, author, targets, parts_json, uid, position) VALUES(?,?,?,?,?,?,?,?,?,?,?,(SELECT COALESCE(max(position),0)+1 FROM custom_block_defs))')->execute([...$vals, safe_text($data['uid'] ?? '') ?: bin2hex(random_bytes(8))]); $id = (int) $pdo->lastInsertId(); }
+    array_push($vals, $color, $builtin, $privacy);
+    if ($id) { $pdo->prepare('UPDATE custom_block_defs SET name=?, icon=?, description=?, fields_json=?, repeatable=?, display=?, labels=?, author=?, targets=?, parts_json=?, color=?, builtin=?, privacy=?, version=version+1, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([...$vals, $id]); }
+    else { $pdo->prepare('INSERT INTO custom_block_defs(name, icon, description, fields_json, repeatable, display, labels, author, targets, parts_json, color, builtin, privacy, uid, position) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,(SELECT COALESCE(max(position),0)+1 FROM custom_block_defs))')->execute([...$vals, safe_text($data['uid'] ?? '') ?: bin2hex(random_bytes(8))]); $id = (int) $pdo->lastInsertId(); }
     log_change($pdo, 'meta', 0, 'update', 'Bloc personnalisé enregistré : ' . $name);
     return ['id' => $id];
 }
@@ -1182,7 +1231,8 @@ function export_custom_block_def(PDO $pdo, int $id): never
     if (!$d) { json_response(['error' => 'Bloc introuvable'], 404); }
     $out = ['format' => 'lcnda-block', 'version' => 1, 'uid' => $d['uid'], 'name' => $d['name'], 'icon' => $d['icon'], 'description' => $d['description'], 'fields' => json_decode((string) $d['fields_json'], true) ?: [],
         'targets' => custom_targets_clean($d['targets'] ?? 'person') ?: ['person'], 'parts' => json_decode((string) ($d['parts_json'] ?? '[]'), true) ?: [],
-        'repeatable' => (int) $d['repeatable'], 'display' => $d['display'], 'labels' => (int) $d['labels'], 'author' => $d['author'], 'block_version' => (int) $d['version'], 'exported_at' => date('c')];
+        'repeatable' => (int) $d['repeatable'], 'display' => $d['display'], 'labels' => (int) $d['labels'], 'author' => $d['author'], 'block_version' => (int) $d['version'],
+        'color' => (string) ($d['color'] ?? ''), 'privacy' => (string) ($d['privacy'] ?? ''), 'exported_at' => date('c')];
     header('Content-Type: application/json; charset=utf-8');
     header('Content-Disposition: attachment; filename="bloc-' . preg_replace('/[^a-z0-9]+/i', '-', ascii_fold((string) $d['name'])) . '.lcnda-bloc.json"');
     echo json_encode($out, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
@@ -1230,6 +1280,7 @@ function custom_blocks_for_person(PDO $pdo, int $personId): array
     $flags = array_fill_keys(array_map('intval', $pdo->query('SELECT block_id FROM custom_block_flags WHERE person_id=' . $personId)->fetchAll(PDO::FETCH_COLUMN)), true);
     $out = [];
     foreach ($defs as $d) {
+        if (custom_block_hidden($pdo, $d, $personId)) { continue; } // 🔒 papiers d'identité, justice… : jamais pour une personne vivante ou confidentielle
         $s = $pdo->prepare('SELECT * FROM custom_block_entries WHERE block_id=? AND person_id=? ORDER BY position, id'); $s->execute([$d['id'], $personId]);
         $entries = $s->fetchAll();
         $ids = array_map(static fn($e) => (int) $e['id'], $entries);
@@ -1266,6 +1317,7 @@ function save_custom_block_entry(PDO $pdo, array $data): array
     custom_blocks_ensure($pdo);
     $s = $pdo->prepare('SELECT * FROM custom_block_defs WHERE id=? AND deleted_at IS NULL'); $s->execute([$blockId]); $def = $s->fetch();
     if (!$def) { throw new RuntimeException('Bloc introuvable'); }
+    if (custom_block_hidden($pdo, $def, $personId)) { throw new RuntimeException(i18n_t('Ce bloc n’est pas permis sur cette fiche (personne vivante, fiche confidentielle ou consultation).')); }
     $fields = json_decode((string) $def['fields_json'], true) ?: [];
     $in = is_array($data['data'] ?? null) ? $data['data'] : [];
     $clean = [];
@@ -1291,7 +1343,7 @@ function save_custom_block_entry(PDO $pdo, array $data): array
                 }
                 $clean[$f['key']] = $steps;
                 break;
-            case 'media': case 'person_info': case 'map': break;
+            case 'media': case 'person_info': case 'map': case 'auto': case 'widget': case 'stat': break;
             case 'longtext': $clean[$f['key']] = mb_substr((string) ($v ?? ''), 0, 40000); break;
             default: $clean[$f['key']] = mb_substr(safe_text($v ?? ''), 0, 2000);
         }
@@ -1318,6 +1370,21 @@ function delete_custom_block_entry(PDO $pdo, array $data): array
     heritage_delete_media_links($pdo, 'custom_block_entry', $id);
     $pdo->prepare("DELETE FROM label_links WHERE entity_type='custom_block_entry' AND entity_id=?")->execute([$id]);
     $pdo->prepare('DELETE FROM custom_block_entries WHERE id=?')->execute([$id]);
+    return ['ok' => true];
+}
+
+/** 🧩 poser / retirer UN bloc sur une fiche (sans toucher aux autres cases) ; ↶ Annuler fait l'inverse */
+function set_custom_block_flag(PDO $pdo, array $data): array
+{
+    custom_blocks_ensure($pdo);
+    $personId = safe_int($data['person_id'] ?? 0); $blockId = safe_int($data['block_id'] ?? 0);
+    h_person_exists($pdo, $personId);
+    $s = $pdo->prepare('SELECT * FROM custom_block_defs WHERE id=? AND deleted_at IS NULL'); $s->execute([$blockId]); $def = $s->fetch();
+    if (!$def) { throw new RuntimeException('Bloc introuvable'); }
+    if (!empty($data['on'])) {
+        if (custom_block_hidden($pdo, $def, $personId)) { throw new RuntimeException(i18n_t('Ce bloc n’est pas permis sur cette fiche (personne vivante, fiche confidentielle ou consultation).')); }
+        $pdo->prepare('INSERT OR IGNORE INTO custom_block_flags(block_id, person_id) VALUES(?,?)')->execute([$blockId, $personId]);
+    } else { $pdo->prepare('DELETE FROM custom_block_flags WHERE block_id=? AND person_id=?')->execute([$blockId, $personId]); }
     return ['ok' => true];
 }
 
