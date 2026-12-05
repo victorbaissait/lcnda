@@ -47,7 +47,8 @@ async function get(url, {accept = 'application/json', tries = 5, binary = false}
     for (let i = 0; ; i++) {
         let r;
         try { r = await fetch(url, {headers: {'User-Agent': UA, Accept: accept}}); } catch (e) { if (i >= tries) throw e; await sleep(5000 * (i + 1)); continue; }
-        if (r.ok) return binary ? {buf: Buffer.from(await r.arrayBuffer()), type: r.headers.get('content-type') || ''} : r.json();
+        // la réponse peut être coupée en route (« TypeError: terminated ») : on la relit en entier, sinon on redemande
+        if (r.ok) { try { return binary ? {buf: Buffer.from(await r.arrayBuffer()), type: r.headers.get('content-type') || ''} : await r.json(); } catch (e) { if (i >= tries) throw e; await sleep(5000 * (i + 1)); continue; } }
         if ((r.status === 429 || r.status >= 500) && i < tries) { const ra = Number(r.headers.get('retry-after')) || 0; await sleep(Math.max(ra * 1000, 10000 * (i + 1))); continue; }
         throw new Error(`HTTP ${r.status} : ${url.slice(0, 120)}`);
     }
