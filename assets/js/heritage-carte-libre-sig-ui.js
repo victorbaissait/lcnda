@@ -182,7 +182,7 @@
             if (!city) throw new Error(T('Choisis d’abord la ville dans la liste.'));
             const f = Object.fromEntries(new FormData(el.querySelector('form')).entries()), w = k => f['w_' + k] === 'on';
             const bb = city.bbox, cityName = city.name, add = [], N = l => `${l} — ${cityName}`;
-            const osm = (src, l, style, extra = {}) => add.push(layer('source', {name: N(l), source: src, params: {}, locked: true, style: {labels: false, ...style}, meta: {city: {name: cityName, code: city.code}}, ...extra}));
+            const osm = (src, l, style, extra = {}) => add.push(layer('source', {name: N(l), source: src, params: {bbox: bb.slice()}, locked: true, style: {labels: false, ...style}, meta: {city: {name: cityName, code: city.code}}, ...extra}));
             if (net && w('parks')) osm('osm_parks', T('Parcs et bois'), {role: 'park', strokeWidth: .4});
             if (net && w('water')) osm('osm_water', T('Eau'), {role: 'water', strokeWidth: .8, labels: true});
             if (net && w('buildings')) osm('osm_buildings', T('Bâtiments'), {role: 'land', strokeWidth: .2, fillOpacity: .45});
@@ -190,7 +190,7 @@
             if (net && w('streets')) osm('osm_streets', f.streets === 'big' ? T('Grands axes') : T('Rues'), {role: 'line', strokeWidth: 1, labels: true}, f.streets === 'big' ? {where: [{key: 'k', op: 'eq', value: 'avenue'}]} : {});
             if (net && w('poi')) osm('osm_poi', T('Lieux de culte, cimetières, écoles'), {role: 'land', strokeWidth: .6, fillOpacity: .7, pointSize: 4, labels: true});
             if (w('arr') && PLM[city.code] && C().sources[PLM[city.code]]) add.push(layer('source', {name: N(T('Arrondissements')), source: PLM[city.code], params: {}, style: {role: 'none', strokeWidth: 1.2, dash: 'tirets', labels: true}}));
-            if (w('boundary')) add.push(layer('source', {name: N(T('Limite de la commune')), source: null, locked: true, data: FC([{type: 'Feature', geometry: zoneGeom(city.z), properties: {name: cityName, code: city.code}}], {attribution: 'IGN ADMIN EXPRESS / INSEE', licence: 'Licence Ouverte Etalab 2.0', url: 'https://geoservices.ign.fr/adminexpress'}), style: {role: 'none', strokeWidth: 2.4, labels: false}}));
+            if (w('boundary')) add.push(layer('source', {name: N(T('Limite de la commune')), source: null, locked: true, data: FC([{type: 'Feature', geometry: zoneGeom(city.z), properties: {name: cityName, code: city.code}}], {attribution: 'IGN ADMIN EXPRESS / INSEE', licence: 'Licence Ouverte Etalab 2.0', url: 'https://geoservices.ign.fr/adminexpress'}), style: {role: 'none', strokeWidth: 2.4, labels: false}, meta: {contours: {kind: 'com'}}}));
             if (w('family')) add.push(layer('points', {name: N(T('Lieux de ma famille')), source: 'clo-genea', params: {what: 'places'}, clip: {bbox: bb.slice()}, style: {mode: 'prop', size: 5}, meta: {origin: 'genea'}}));
             if (!add.length) throw new Error(T('Coche au moins une chose à dessiner.'));
             addLayers(tool, add, {bbox: C().fitBox(bb, .06), label: T('{ville} : {n} calque(s) ajouté(s)', {ville: cityName, n: add.length})});
@@ -200,6 +200,77 @@
         placeField(el, inp, ['com'], p => { city = p; el.querySelector('[data-sig-arr]').hidden = !PLM[p.code];
             el.querySelector('[data-sig-cityinfo]').textContent = T('{ville} ({dep}) : le cadre de la commune servira pour les rues et le reste.', {ville: p.name, dep: p.z?.parent || String(p.code).slice(0, 2)}); });
         places().catch(() => { el.querySelector('[data-sig-cityinfo]').textContent = T('Les communes ne sont pas chargées.'); });
+        return D;
+    }
+
+    /* ═════════════ 🗺 Contours : des communes (départements, pays) choisies, ou toutes celles du cadre ═════════════ */
+    const CONTOUR_KINDS = {com: ['fr-communes', 'Communes'], dep: ['fr-departements', 'Départements'], pays: ['monde-50m', 'Pays']};
+    const CONTOUR_MAX = 6000;
+    const contourLayers = tool => tool.spec().layers.filter(L => L.type === 'source' && !L.source && L.meta?.contours && Array.isArray(L.data?.features));
+    function openContours(tool) {
+        if (!tool) return; if (tool.ro) { toast(T('Mode consultation : rien ne peut être ajouté.')); return; }
+        const targets = contourLayers(tool);
+        const body = `<p class="cl-mini">${esc(T('Ajoute les contours que tu veux : quelques communes choisies une par une, ou toutes celles qu’on voit dans le cadre de la carte. Les formes viennent de l’app : rien n’est demandé à Internet.'))}</p>
+            <div class="clo-grid">
+              <label>${esc(T('Sorte de contours'))}<select name="kind" data-sig-ckind>${Object.entries(CONTOUR_KINDS).map(([k, [, l]]) => `<option value="${k}">${esc(T(l))}</option>`).join('')}</select></label>
+              <label>${esc(T('Mettre dans'))}<select name="target">${`<option value="">${esc(T('un nouveau calque'))}</option>`}${targets.map(L => `<option value="${esc(L.id)}">${esc(L.name)}</option>`).join('')}</select></label>
+            </div>
+            <fieldset class="clo-fs"><legend>${esc(T('Lesquels ?'))}</legend>
+              <label class="cl-chk"><input type="radio" name="how" value="pick" checked> ${esc(T('Ceux que je choisis'))}</label>
+              <label class="cl-chk"><input type="radio" name="how" value="view"> ${esc(T('Tous ceux qu’on voit dans le cadre de la carte'))}</label>
+            </fieldset>
+            <div data-sig-cpick>
+              <div class="clo-row"><input type="text" list="sig-cplaces" autocomplete="off" data-sig-cplace aria-label="${esc(T('Nom'))}" placeholder="${esc(T('ex. : Valombre'))}"><datalist id="sig-cplaces"></datalist></div>
+              <p class="cl-mini" data-sig-clist aria-live="polite">${esc(T('Rien de choisi pour l’instant.'))}</p>
+            </div>
+            <p class="cl-mini" data-sig-cview hidden aria-live="polite"></p>
+            <label class="cl-chk"><input type="checkbox" name="labels" checked> ${esc(T('Écrire les noms'))}</label>`;
+        const picked = new Map();
+        const kindOf = el => el.querySelector('[data-sig-ckind]').value;
+        const inView = async kind => { const V = tool.spec().view.bbox, base = await G()?.load(CONTOUR_KINDS[kind][0]).catch(() => null); return (base?.zones || []).filter(z => okBox(z.bbox) && boxHit(z.bbox, V)); };
+        const D = dlg(T('🗺 Contours de communes'), body, {wide: true, ok: T('Ajouter les contours'), onOk: async el => {
+            const f = Object.fromEntries(new FormData(el.querySelector('form')).entries()), kind = f.kind;
+            let zones = f.how === 'view' ? await inView(kind) : [...picked.values()].map(p => p.z);
+            if (!zones.length) throw new Error(f.how === 'view' ? T('Aucun contour dans le cadre de la carte.') : T('Choisis au moins un lieu dans la liste.'));
+            if (zones.length > CONTOUR_MAX) throw new Error(T('{n} contours dans le cadre : c’est trop. Rapproche-toi (zoom) ou choisis une autre sorte.', {n: zones.length}));
+            const src = kind === 'pays' ? {attribution: 'Natural Earth', licence: 'domaine public', url: 'https://www.naturalearthdata.com/about/terms-of-use/'} : {attribution: 'IGN ADMIN EXPRESS / INSEE', licence: 'Licence Ouverte Etalab 2.0', url: 'https://geoservices.ign.fr/adminexpress'};
+            const feats = zones.map(z => ({type: 'Feature', geometry: zoneGeom(z), properties: {name: z.name, code: z.id}})).filter(x => x.geometry.coordinates.length);
+            const s = tool.spec(), tgt = f.target ? s.layers.find(L => L.id === f.target) : null;
+            if (tgt) {
+                const have = new Set(tgt.data.features.map(x => String(x.properties?.code ?? ''))), more = feats.filter(x => !have.has(String(x.properties.code)));
+                if (!more.length) throw new Error(T('Ces contours sont déjà dans ce calque.'));
+                tgt.data.features.push(...more); tool.set(s); tool.select(tgt.id);
+                const text = T('{n} contour(s) ajouté(s) à « {c} »', {n: more.length, c: tgt.name});
+                if (A().undoToast) A().undoToast(text, {undo: () => { const c = tool.el.querySelector('[data-cl-cmd="undo"]'); if (c && !c.disabled) c.click(); }}); else toast(text);
+                return true;
+            }
+            const name = f.how === 'view' ? T('{sorte} du cadre', {sorte: T(CONTOUR_KINDS[kind][1])}) : (feats.length === 1 ? T('Contour : {n}', {n: feats[0].properties.name}) : T('{sorte} choisies ({n})', {sorte: T(CONTOUR_KINDS[kind][1]), n: feats.length}));
+            const L = layer('source', {name, source: null, locked: true, data: FC(feats, src), style: {role: 'none', strokeWidth: kind === 'com' ? 1.2 : 1.8, labels: !!f.labels && feats.length <= 400}, meta: {contours: {kind}}});
+            const bb = feats.reduce((b, x) => { const z = zones.find(q => q.id === x.properties.code); return z?.bbox ? [Math.min(b[0], z.bbox[0]), Math.min(b[1], z.bbox[1]), Math.max(b[2], z.bbox[2]), Math.max(b[3], z.bbox[3])] : b; }, [Infinity, Infinity, -Infinity, -Infinity]);
+            const V = s.view.bbox, inside = okBox(bb) && bb[0] >= V[0] && bb[1] >= V[1] && bb[2] <= V[2] && bb[3] <= V[3];
+            addLayers(tool, [L], {bbox: f.how === 'pick' && !inside && okBox(bb) ? C().fitBox([Math.min(bb[0], V[0]), Math.min(bb[1], V[1]), Math.max(bb[2], V[2]), Math.max(bb[3], V[3])], .04) : null, label: T('{n} contour(s) ajouté(s)', {n: feats.length})});
+            return true;
+        }});
+        if (!D) return; const el = D.el, inp = el.querySelector('[data-sig-cplace]'), listEl = el.querySelector('[data-sig-clist]'), viewEl = el.querySelector('[data-sig-cview]');
+        const showList = () => {
+            if (!picked.size) { listEl.textContent = T('Rien de choisi pour l’instant.'); return; }
+            listEl.innerHTML = [...picked.values()].map(p => `<button type="button" class="cl-tb" data-sig-cdel="${esc(p.kind + ':' + p.code)}" title="${esc(T('Retirer'))}">${esc(p.name)} ✕</button>`).join(' ');
+        };
+        listEl.addEventListener('click', e => { const b = e.target.closest('[data-sig-cdel]'); if (b) { picked.delete(b.dataset.sigCdel); showList(); } });
+        const sync = async () => {
+            const how = el.querySelector('input[name="how"]:checked').value;
+            el.querySelector('[data-sig-cpick]').hidden = how !== 'pick'; viewEl.hidden = how !== 'view';
+            if (how === 'view') { viewEl.textContent = '…'; const n = (await inView(kindOf(el))).length; viewEl.textContent = n > CONTOUR_MAX ? T('{n} contours dans le cadre : c’est trop. Rapproche-toi (zoom) ou choisis une autre sorte.', {n}) : T('{n} contour(s) dans le cadre actuel de la carte.', {n}); }
+        };
+        el.querySelectorAll('input[name="how"]').forEach(r => r.addEventListener('change', sync));
+        el.querySelector('[data-sig-ckind]').addEventListener('change', () => { picked.clear(); showList(); inp.value = ''; sync(); });
+        placeField(el, inp, ['com', 'dep', 'pays'], p => {
+            if (p.kind !== kindOf(el)) { el.querySelector('[data-sig-ckind]').value = p.kind; if (picked.size && [...picked.values()][0].kind !== p.kind) picked.clear(); }
+            picked.set(p.kind + ':' + p.code, p); inp.value = ''; showList();
+        });
+        // les communes déjà dans un calque « Contours » choisi : la sorte suit ce calque
+        el.querySelector('select[name="target"]').addEventListener('change', e => { const L = targets.find(x => x.id === e.target.value); if (L?.meta?.contours?.kind) { el.querySelector('[data-sig-ckind]').value = L.meta.contours.kind; sync(); } });
+        places().catch(() => { listEl.textContent = T('Les communes ne sont pas chargées.'); });
         return D;
     }
 
@@ -680,6 +751,7 @@
         const CL = C(); if (!CL?.addHook || !S() || install.done) return !!install.done; install.done = true;
         CL.addHook('addItem', {key: 'sig-extract', icon: '✂', label: 'Extrait d’une carte…', help: 'un morceau d’une carte de l’app : un rectangle ou un lieu', top: true, run: tool => openExtract(tool)});
         CL.addHook('addItem', {key: 'sig-city', icon: '🏙', label: 'Une ville, ce que je veux…', help: 'la limite, les rues, l’eau, les parcs… d’une commune', top: true, run: tool => openCity(tool)});
+        CL.addHook('addItem', {key: 'sig-contours', icon: '🗺', label: 'Contours de communes…', help: 'celles que tu choisis, ou toutes celles du cadre', top: true, run: tool => openContours(tool)});
         CL.registerTool('sig-lock', {label: 'Bloquer / débloquer la vue', icon: '🔒', hint: 'la molette et le glisser ne bougent plus la carte', run: (spec, {tool}) => { tool?.el.querySelector('[data-cl-cmd="lockview"]')?.click(); return null; }});
         TOOLS.forEach(([k, icon, label, hint, fn]) => CL.registerTool(k, {label, icon, hint, run: (spec, {tool}) => { if (tool) fn(tool); return null; }}));
         CL.registerExporter('sig-data', {label: 'Données : GeoJSON, KML, GPX, CSV, GeoPackage…', icon: '🗂', hint: 'pour QGIS, Google Earth, un GPS, un tableur', run: (spec, o) => exportData(spec, o)});
@@ -691,7 +763,7 @@
         extra.forEach(fn => { try { fn(CL); } catch (e) { console.error(e); } });
         return true;
     }
-    const api = {openExtract, openCity, openDraw, openMeasure, openTable, analysis, openGeoref, openRelief, openCadastre, openCurtain, openViews, exportData, calcFilter, classRules, places, findPlaces, zoneGeom, addLayers, install, state: stOf, _extra: extra};
+    const api = {openExtract, openCity, openContours, openDraw, openMeasure, openTable, analysis, openGeoref, openRelief, openCadastre, openCurtain, openViews, exportData, calcFilter, classRules, places, findPlaces, zoneGeom, addLayers, install, state: stOf, _extra: extra};
     ext.carteLibreSigUi = api;
     if (!install()) { document.addEventListener('lcnda:carte-libre-ready', install, {once: true}); document.addEventListener('DOMContentLoaded', () => install()); }
 })();

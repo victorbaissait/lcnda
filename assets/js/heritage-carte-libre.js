@@ -198,10 +198,12 @@
     const srcOf = L => (L.type === 'text' || L.type === 'annotation' || L.type === 'image' || (L.data && !L.source) ? null : L.source ||(L.type === 'source' ? 'demo' : 'famille'));
     const baseKey = (key, L) => `${key}|${JSON.stringify(L.params || {})}`;
     /** une source dépend du cadre sauf si elle dit bbox: false (les miennes, toutes en mémoire) */
-    const cacheKey = (key, L, spec) => { const def = sources[key]; const bb = def?.bbox === false ? '' : (spec.view?.bbox || []).map(x => x.toFixed(4)).join(','); return `${baseKey(key, L)}|${bb}`; };
+    /** un calque peut garder son propre cadre (params.bbox : 🏙 une ville) : il ne redemande rien quand on bouge la carte */
+    const pinBox = L => { const b = L?.params?.bbox; return Array.isArray(b) && b.length === 4 && b.every(Number.isFinite) && b[0] < b[2] && b[1] < b[3] ? b.slice() : null; };
+    const cacheKey = (key, L, spec) => { const def = sources[key]; const bb = def?.bbox === false || pinBox(L) ? '' : (spec.view?.bbox || []).map(x => x.toFixed(4)).join(','); return `${baseKey(key, L)}|${bb}`; };
     const lastGood = new Map(), staleIds = new Set(); // clé sans cadre → les dernières données (montrées pendant qu'on recharge après un déplacement)
     /** ctx = {bbox, view, width, params, options (= params), insee, layer, spec} */
-    const ctxOf = (L, spec) => ({bbox: spec.view?.bbox?.slice(), view: clone(spec.view), width: spec.view?.width, params: clone(L.params || {}), options: clone(L.params || {}), insee: L.params?.insee || '', layer: clone(L), spec});
+    const ctxOf = (L, spec) => ({bbox: pinBox(L) || spec.view?.bbox?.slice(), view: clone(spec.view), width: spec.view?.width, params: clone(L.params || {}), options: clone(L.params || {}), insee: L.params?.insee || '', layer: clone(L), spec});
     /** les données d'un calque, sans attendre : figées, posées dans le calque, déjà en mémoire, ou synchrones ; sinon null (et lancées) */
     function dataSync(L, spec, extra) {
         if (extra && extra[L.id]) return extra[L.id];
@@ -209,10 +211,10 @@
         if (L.data?.features) return L.data;
         const key = srcOf(L); if (!key) return null;
         const def = sources[key]; if (!def) return null;
-        const ck = cacheKey(key, L, spec), hit = dataCache.get(ck);
-        if (hit?.fc) return hit.fc;
+        const ck = cacheKey(key, L, spec), hit = dataCache.get(ck), due = !!hit?.retry && Date.now() > hit.retry;
+        if (hit?.fc && !due) return hit.fc;
         if (def.loadSync) { try { const fc = def.loadSync(ctxOf(L, spec)); if (fc) { dataCache.set(ck, {fc}); return fc; } } catch (e) { console.error(e); } }
-        if (!hit) loadLayer(L, spec).catch(() => {});
+        if (!hit || due) { if (due) dataCache.delete(ck); loadLayer(L, spec).catch(() => {}); if (due && hit.fc) { staleIds.add(L.id); return hit.fc; } }
         const old = lastGood.get(baseKey(key, L)); if (old) staleIds.add(L.id);
         return old || null;
     }
@@ -224,7 +226,13 @@
         const ck = cacheKey(key, L, spec), hit = dataCache.get(ck);
         if (hit?.fc) return hit.fc; if (hit?.promise) return hit.promise;
         const ctx = ctxOf(L, spec);
-        const promise = (async () => { let fc = def.loadSync ? def.loadSync(ctx) : await def.load(ctx); fc = fc && Array.isArray(fc.features) ? fc : FC([]); dataCache.set(ck, {fc}); lastGood.set(baseKey(key, L), fc); if (dataCache.size > 80) dataCache.delete(dataCache.keys().next().value); return fc; })()
+        const promise = (async () => { let fc = def.loadSync ? def.loadSync(ctx) : await def.load(ctx); fc = fc && Array.isArray(fc.features) ? fc : FC([]);
+                // une source qui n'a pas pu répondre (site très demandé, pas de connexion) : on garde ce qu'on montrait, et on redemandera plus tard
+                const old = lastGood.get(baseKey(key, L));
+                const retry = Date.now() + 60000;
+                if (!fc.features.length && fc.notice && old?.features?.length) { const keep = {...old, notice: fc.notice}; dataCache.set(ck, {fc: keep, retry}); return keep; }
+                if (!fc.features.length && fc.notice) { dataCache.set(ck, {fc, retry}); return fc; }
+                dataCache.set(ck, {fc}); lastGood.set(baseKey(key, L), fc); if (dataCache.size > 80) dataCache.delete(dataCache.keys().next().value); return fc; })()
             .catch(e => { dataCache.set(ck, {error: e.message || String(e), fc: FC([])}); throw e; });
         dataCache.set(ck, {promise});
         return promise;

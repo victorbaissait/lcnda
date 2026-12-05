@@ -289,6 +289,35 @@ const browserPart = async () => {
             await p.click('.cl-tool [data-cl-cmd="undo"]'); await until(p, n => window.LCNDA_EXT.carteLibre.current().spec().layers.length === n, n0, '↶ enlève les calques de la ville');
             assert.deepEqual((await toolSpec(p)).view.bbox, b0, '↶ remet le cadre');
         });
+        await t('navigateur : 🗺 Contours de communes : deux choisies → un calque ; une de plus ajoutée au même calque ; « tout le cadre » compte ; ↶', async () => {
+            const n0 = await p.evaluate(() => window.LCNDA_EXT.carteLibre.current().spec().layers.length);
+            const labs = await p.evaluate(async () => { const P = await window.LCNDA_EXT.carteLibreSigUi.places(); return ['Limoges', 'Isle', 'Panazol'].map(n => P.find(x => x.kind === 'com' && x.name === n)?.label); });
+            assert.ok(labs.every(Boolean), 'communes connues : ' + labs);
+            const pick = async lab => { await p.fill('dialog.clo-dlg[open] [data-sig-cplace]', lab); await p.dispatchEvent('dialog.clo-dlg[open] [data-sig-cplace]', 'change'); };
+            await p.click('.cl-tool .cl-top [data-cl-cmd="addlayer"]'); await p.getByText('Contours de communes…', {exact: true}).first().click();
+            await p.waitForSelector('dialog.clo-dlg[open] [data-sig-cplace]');
+            await pick(labs[0]); await pick(labs[1]);
+            assert.equal(await p.locator('dialog.clo-dlg[open] [data-sig-cdel]').count(), 2, 'deux communes choisies');
+            // « tous ceux du cadre » : un nombre s'affiche
+            await p.check('dialog.clo-dlg[open] input[name="how"][value="view"]');
+            await until(p, () => /\d/.test(document.querySelector('dialog.clo-dlg[open] [data-sig-cview]')?.textContent || ''), null, 'compte du cadre');
+            await p.check('dialog.clo-dlg[open] input[name="how"][value="pick"]');
+            await p.click('dialog.clo-dlg[open] [data-clo-ok]'); await until(p, () => !document.querySelector('dialog.clo-dlg[open]'), null, 'fenêtre fermée');
+            await until(p, n => window.LCNDA_EXT.carteLibre.current().spec().layers.length === n + 1, n0, 'calque des contours');
+            let s = await toolSpec(p); const L = s.layers[s.layers.length - 1];
+            assert.equal(L.meta?.contours?.kind, 'com'); assert.equal(L.data.features.length, 2, 'deux contours');
+            assert.ok(L.data.features.every(f => /Polygon$/.test(f.geometry.type) && f.properties.name), 'des zones nommées');
+            // une de plus, dans le même calque
+            await p.click('.cl-tool .cl-top [data-cl-cmd="addlayer"]'); await p.getByText('Contours de communes…', {exact: true}).first().click();
+            await p.waitForSelector('dialog.clo-dlg[open] [data-sig-cplace]');
+            await p.selectOption('dialog.clo-dlg[open] select[name="target"]', L.id);
+            await pick(labs[2]); await pick(labs[0]);
+            await p.click('dialog.clo-dlg[open] [data-clo-ok]'); await until(p, () => !document.querySelector('dialog.clo-dlg[open]'), null, 'fenêtre fermée');
+            await until(p, id => window.LCNDA_EXT.carteLibre.current().spec().layers.find(x => x.id === id).data.features.length === 3, L.id, 'trois contours, sans doublon');
+            assert.equal((await toolSpec(p)).layers.length, n0 + 1, 'pas de nouveau calque');
+            await p.click('.cl-tool [data-cl-cmd="undo"]'); await until(p, id => window.LCNDA_EXT.carteLibre.current().spec().layers.find(x => x.id === id)?.data.features.length === 2, L.id, '↶ retire la dernière');
+            await p.click('.cl-tool [data-cl-cmd="undo"]'); await until(p, n => window.LCNDA_EXT.carteLibre.current().spec().layers.length === n, n0, '↶ retire le calque');
+        });
         await t('navigateur : ✂ Extrait d’une carte : départements, un lieu (Haute-Vienne) ou un rectangle tracé sur la petite carte → un calque coupé au cadre ; ↶', async () => {
             await p.click('.cl-tool .cl-top [data-cl-cmd="addlayer"]'); await p.getByText('Extrait d’une carte…', {exact: true}).first().click();
             await p.waitForSelector('dialog.clo-dlg[open] [data-sig-xsrc]'); await p.selectOption('dialog.clo-dlg[open] [data-sig-xsrc]', 'departements-fr');
