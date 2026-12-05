@@ -494,14 +494,15 @@
         if ((m = s.match(/^(\d{3,4})$/))) return {label: m[1], extra: ' (l’année seulement)', y: +m[1], k: +m[1] * 10000};
         return null;
     }
-    /** C4 — interprète une date écrite librement → {ok:true, html} | {ok:false, html} | null (vide) */
+    /** C4 — interprète une date écrite librement → {ok:true, label, extra, k, y} | {ok:false, text} | null (vide) ;
+     *  k : une clé pour trier (AAAAMMJJ, le premier jour d'une fourchette), y : l'année (frises) — absentes si on ne sait pas */
     UI.readDate = raw => {
         const s = fold(raw).trim().replace(/\s+/g, ' ').replace(/,/g, '');
         if (!s) return null;
         // « 12345678901234567890 » : un nombre de plus de 8 chiffres (ou un texte de plus de 80 lettres) n'est pas une date
         if (s.length > 80 || /\d{9,}/.test(s)) return {ok: false, text: 'ce n’est pas une date : un nombre trop long (exemples : 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II)'};
         let low = 0; // une année avant l'an 1000 : comprise, mais la base ne la range pas encore
-        const bad = t => ({ok: false, text: t}), good = (label, extra = '') => ({ok: true, label, extra, ...(low ? {warn: `année ${low} : l’app ne range pas encore les dates d’avant l’an ${MIN_YEAR} (le texte est gardé tel quel, mais il ne sert ni au tri, ni aux âges, ni aux frises)`} : {})});
+        const bad = t => ({ok: false, text: t}), good = (label, extra = '', d = null) => ({ok: true, label, extra, ...(d && Number.isFinite(d.k) ? {k: d.k, y: d.y} : {}), ...(low ? {warn: `année ${low} : l’app ne range pas encore les dates d’avant l’an ${MIN_YEAR} (le texte est gardé tel quel, mais il ne sert ni au tri, ni aux âges, ni aux frises)`} : {})});
         const check = d => { if (!d) return null; if (d.error) return d; if (d.y === 0 || d.y !== undefined && d.y !== null && Number(d.y) === 0) return {error: 'date impossible : l’an 0 n’existe pas (on passe de l’an 1 avant J.-C. à l’an 1)'}; if (d.y > NOW_Y) return {error: `date dans le futur : ${d.label}`}; if (d.y && d.y < MIN_YEAR) low = d.y; return d; };
         let m;
         // une heure après un jour précis : « 7 mai 1925 à 14 h 30 », « 12/08/2019 18:42:07 » (cartes de photos, frise)
@@ -510,19 +511,19 @@
             if (d && !d.error && d.k % 100) {
                 const hh = +m[2], mm = +(m[3] || 0), ss = +(m[4] || 0);
                 if (hh > 23 || mm > 59 || ss > 59) return bad(`heure impossible : ${m[2]} h ${m[3] || '00'}${m[4] ? ` ${m[4]} s` : ''}`);
-                return good(`${d.label} à ${hh} h ${String(mm).padStart(2, '0')}${ss ? ` ${String(ss).padStart(2, '0')} s` : ''}`, d.extra || '');
+                return good(`${d.label} à ${hh} h ${String(mm).padStart(2, '0')}${ss ? ` ${String(ss).padStart(2, '0')} s` : ''}`, d.extra || '', d);
             }
             if (d?.error) return bad(d.error);
         }
         if ((m = s.match(/^(?:entre|de|du)\s+(.+?)\s+(?:et|a|au|-)\s+(.+)$/))) {
             const a = check(oneDate(m[1])), b = check(oneDate(m[2]));
             if (a?.error) return bad(a.error); if (b?.error) return bad(b.error);
-            if (a && b) return a.k > b.k ? bad(`la première date est après la seconde (${a.label} / ${b.label})`) : good(`entre ${a.label} et ${b.label}`);
+            if (a && b) return a.k > b.k ? bad(`la première date est après la seconde (${a.label} / ${b.label})`) : good(`entre ${a.label} et ${b.label}`, '', a);
         }
-        if ((m = s.match(/^(vers|environ|env\.?|circa|ca\.?|c\.|~)\s*(.+)$/))) { const d = check(oneDate(m[2])); if (d?.error) return bad(d.error); if (d) return good(`vers ${d.label}`, ` (environ, ± ${/^(\d{1,2}|1er)\s/.test(d.label) ? 'quelques jours' : /^[a-zéû]+\s\d/.test(d.label) ? 'quelques semaines' : '1 an'})`); }
-        if ((m = s.match(/^(avant|av\.?)\s+(.+)$/))) { const d = check(oneDate(m[2])); if (d?.error) return bad(d.error); if (d) return good(`avant ${d.label}`); }
-        if ((m = s.match(/^(apres|ap\.?|depuis)\s+(.+)$/))) { const d = check(oneDate(m[2])); if (d?.error) return bad(d.error); if (d) return good(`après ${d.label}`); }
-        const d = check(oneDate(s)); if (d?.error) return bad(d.error); if (d) return good(d.label, d.extra || '');
+        if ((m = s.match(/^(vers|environ|env\.?|circa|ca\.?|c\.|~)\s*(.+)$/))) { const d = check(oneDate(m[2])); if (d?.error) return bad(d.error); if (d) return good(`vers ${d.label}`, ` (environ, ± ${/^(\d{1,2}|1er)\s/.test(d.label) ? 'quelques jours' : /^[a-zéû]+\s\d/.test(d.label) ? 'quelques semaines' : '1 an'})`, d); }
+        if ((m = s.match(/^(avant|av\.?)\s+(.+)$/))) { const d = check(oneDate(m[2])); if (d?.error) return bad(d.error); if (d) return good(`avant ${d.label}`, '', d); }
+        if ((m = s.match(/^(apres|ap\.?|depuis)\s+(.+)$/))) { const d = check(oneDate(m[2])); if (d?.error) return bad(d.error); if (d) return good(`après ${d.label}`, '', d); }
+        const d = check(oneDate(s)); if (d?.error) return bad(d.error); if (d) return good(d.label, d.extra || '', d);
         const p = A().parsedGenealogyDate?.(raw); if (p?.year) return bad(`je ne comprends que l’année : ${p.year}`);
         return bad('je ne comprends pas cette date (exemples : 7 mai 1925, 08/12/1960, vers 1784, entre 1880 et 1885, an II)');
     };

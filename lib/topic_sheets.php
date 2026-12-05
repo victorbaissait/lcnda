@@ -13,7 +13,7 @@ declare(strict_types=1);
  * ↩ « Cité dans » (cited_in : notes, enquêtes, lieux, autres fiches qui nomment la fiche) ; texte des blocs pour chercher.
  */
 
-const TOPIC_BLOCK_TYPES = ['text', 'images', 'people', 'dates', 'quote', 'links', 'divider', 'screen', 'widget', 'diagram', 'photomap', 'auto', 'data']; // photomap : 📸 carte de photos (lib/photomaps.php) ; data : 📊 une liste de données (topic_clean_data)
+const TOPIC_BLOCK_TYPES = ['text', 'images', 'people', 'dates', 'quote', 'links', 'divider', 'screen', 'widget', 'diagram', 'photomap', 'auto', 'data', 'kit', 'basket']; // kit : 🧱 un bloc riche commun avec l'enquête (lib/enquetes_plus.php, enqp_custom_one hôte « fiche ») ; photomap : 📸 carte de photos (lib/photomaps.php) ; data : 📊 une liste de données (topic_clean_data)
 const TOPIC_DATA_MAX_ROWS = 500;      // 📊 une copie figée : au plus 500 lignes,
 const TOPIC_DATA_MAX_BYTES = 300000;  //    et 300 Ko une fois écrite (sinon les dernières lignes sont laissées de côté)
 const TOPIC_WIDTHS = ['3', '4', '6', '8', '9', '12'];
@@ -110,6 +110,7 @@ function topic_clean_block($b): ?array
                 if ($u !== '' || $l !== '') { $rows[] = ['label' => $l, 'url' => $u, 'note' => topic_text($r['note'] ?? '', 500)]; }
             }
             $out['rows'] = $rows; break;
+        case 'basket': $out['basket'] = max(0, (int) ($b['basket'] ?? 0)); $out['limit'] = max(1, min(500, (int) ($b['limit'] ?? 50))); break; // 🧺 un panier (heritage-connexions.js), tenu à jour
         case 'photomap': // 📸 une carte de photos (ou toutes : mapId vide), sa période, le filtre photos / vidéos
             $c = is_array($b['config'] ?? null) ? $b['config'] : [];
             $out['config'] = ['mapId' => max(0, (int) ($c['mapId'] ?? 0)) ?: null, 'mapName' => topic_text($c['mapName'] ?? '', 160),
@@ -131,6 +132,13 @@ function topic_clean_block($b): ?array
             $out['from'] = max(0, min(2999, (int) ($b['from'] ?? 0))); $out['to'] = max(0, min(2999, (int) ($b['to'] ?? 0)));
             $out['limit'] = max(5, min(300, (int) ($b['limit'] ?? 60))); $out['note'] = topic_text($b['note'] ?? '', 2000); break;
         case 'data': $out += topic_clean_data($b); break;
+        case 'kit': { // 🧱 tableau, fiche à champs, questions-réponses, bloc composé, carte, recherche enregistrée, extrait d'acte, grille des sources, petit arbre…
+            $refs = ['media' => [], 'place' => []];
+            if (!function_exists('enqp_custom_one')) { require_once __DIR__ . '/enquetes_plus.php'; }
+            $k = enqp_custom_one(null, $b['kit'] ?? null, false, $refs, 'fiche');
+            if (!$k) { return null; }
+            $out['kit'] = $k; break;
+        }
         case 'widget':
             $w = (string) ($b['widget'] ?? '');
             $out['widget'] = preg_match('/^cw_[a-z0-9]{4,24}$/', $w) ? $w : ''; break;
@@ -280,6 +288,29 @@ function topic_sheet_templates(PDO $pdo): array
     return $out;
 }
 
+/** 🧱 les blocs riches (type kit) d'une fiche : médias et lieux relus dans la base (enqp_custom_fix) */
+function topic_kits_fix(PDO $pdo, array $blocks): array
+{
+    if (!function_exists('enqp_custom_fix')) { require_once __DIR__ . '/enquetes_plus.php'; }
+    $kits = []; $refs = ['media' => [], 'place' => []];
+    foreach ($blocks as $i => $b) { if (($b['type'] ?? '') === 'kit') { $r = ['media' => [], 'place' => []]; $k = enqp_custom_one($pdo, $b['kit'], false, $r, 'fiche'); if ($k) { $kits[$i] = $k; $refs['media'] = array_merge($refs['media'], $r['media']); $refs['place'] = array_merge($refs['place'], $r['place']); } } }
+    if (!$kits) { return $blocks; }
+    $fixed = enqp_custom_fix($pdo, array_values($kits), $refs);
+    foreach (array_keys($kits) as $n => $i) { $blocks[$i]['kit'] = $fixed[$n]; }
+    return $blocks;
+}
+/** 🧱 en mode consultation (kiosque) : les blocs riches sans personne vivante ou confidentielle ni média privé (enqp_custom_kiosk) */
+function topic_kits_kiosk(PDO $pdo, array $blocks): array
+{
+    if (!function_exists('kiosk_state') || empty(kiosk_state()['on'])) { return $blocks; }
+    if (!function_exists('enqp_custom_kiosk')) { require_once __DIR__ . '/enquetes_plus.php'; }
+    $idx = []; foreach ($blocks as $i => $b) { if (($b['type'] ?? '') === 'kit') { $idx[] = $i; } }
+    if (!$idx) { return $blocks; }
+    $red = enqp_custom_kiosk($pdo, array_map(static fn($i) => $blocks[$i]['kit'], $idx));
+    foreach ($idx as $n => $i) { $blocks[$i]['kit'] = $red[$n] ?? $blocks[$i]['kit']; }
+    return $blocks;
+}
+
 function topic_sheet_detail(PDO $pdo, int $id): array
 {
     $s = $pdo->prepare('SELECT * FROM topic_sheets WHERE id=?'); $s->execute([$id]);
@@ -292,7 +323,7 @@ function topic_sheet_detail(PDO $pdo, int $id): array
         $v = $pdo->prepare('SELECT * FROM topic_sheet_versions WHERE id=? AND sheet_id=?'); $v->execute([$vid, $id]); $vr = $v->fetch(PDO::FETCH_ASSOC);
         if (!$vr) { throw new RuntimeException('Version introuvable.'); }
         $vd = json_decode((string) $vr['data_json'], true) ?: [];
-        $vb = array_values(array_filter(array_map('topic_clean_block', is_array($vd['blocks'] ?? null) ? $vd['blocks'] : [])));
+        $vb = topic_kits_kiosk($pdo, array_values(array_filter(array_map('topic_clean_block', is_array($vd['blocks'] ?? null) ? $vd['blocks'] : []))));
         return ['id' => $id, 'version' => $vid, 'title' => $vr['title'], 'subtitle' => $vr['subtitle'], 'blocks' => $vb, 'text' => topic_plain_text($vb), 'saved_at' => $vr['saved_at']];
     }
     $d = json_decode((string) $r['data_json'], true) ?: [];
@@ -300,6 +331,7 @@ function topic_sheet_detail(PDO $pdo, int $id): array
     // 🤖 les blocs « Les personnes de la base qui… » : recalculés à chaque ouverture
     foreach ($blocks as &$b) { if ($b['type'] === 'auto') { $b['ids'] = topic_auto_people($pdo, $b); } }
     unset($b);
+    $blocks = topic_kits_kiosk($pdo, $blocks); // 🧱 en consultation : pas de personne vivante ou confidentielle, pas d'image privée
     // les personnes des blocs « Personnes » : nom, dates, portrait
     $ids = [];
     foreach ($blocks as $b) { if ($b['type'] === 'people' || $b['type'] === 'auto') { $ids = array_merge($ids, $b['ids']); } }
@@ -339,6 +371,7 @@ function save_topic_sheet(PDO $pdo, array $data): array
     $icon = topic_text($data['icon'] ?? '📒', 16) ?: '📒';
     $color = preg_match('/^#[0-9a-f]{6}$/i', (string) ($data['color'] ?? '')) ? (string) $data['color'] : '';
     $blocks = array_values(array_filter(array_map('topic_clean_block', array_slice(is_array($data['blocks'] ?? null) ? $data['blocks'] : [], 0, 300))));
+    $blocks = topic_kits_fix($pdo, $blocks); // 🧱 les blocs riches : noms de fichier des images et coordonnées des lieux relus dans la base
     $template = !empty($data['template']);
     $oldCadre = null;
     if ($id) { // une fiche garde ce qu'elle est (fiche ou modèle)

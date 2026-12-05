@@ -600,6 +600,57 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid, 'sourc
             await post('enquetes_plus', {op: 'perso_save', investigation_id: ID.inv, perso: pp});
         });
 
+        /* ═════════ 🟦 un seul cadre, le même pour tous les blocs ═════════ */
+        await t('🟦 un seul cadre pour toutes les familles de blocs (trait, coins carrés, ombre, marge, en-tête pleine largeur) ; compacte / aérée ; « Sans cadre » sur demande ; 390 px clair et sombre', async () => {
+            const pp0 = await perso(ID.inv);
+            try {
+            // le cadre propre d'un bloc (🖌, sur demande) est mis de côté : on regarde le cadre commun
+            await post('enquetes_plus', {op: 'perso_save', investigation_id: ID.inv, perso: {...pp0, cadres: {}, look: {...(pp0.look || {}), density: '', frame: ''}, custom: [...(pp0.custom || []), {id: 'c_cadretab', kind: 'table', title: 'Tableau', icon: '📋', cols: [{id: 'k1', n: 'Nom', t: 'text'}], rows: []}, {id: 'c_cadrekb', kind: 'kanban', title: 'Kanban', icon: '🧷', cols: [{id: 'k1', n: 'À faire'}], cards: []}]}});
+            const measure = () => p.evaluate(() => {
+                const grid = document.querySelector('.investigation-detail [data-enq-grid]');
+                const blocks = [...grid.querySelectorAll('.enq-blk:not(.enq-group)')].filter(b => !b.hidden && b.getBoundingClientRect().width && !b.classList.contains('is-divider') && !b.querySelector(':scope > .enq-xb > .h-fi-divider, .enq-fb.is-divider'));
+                return blocks.filter(b => !b.classList.contains('is-divider')).map(b => {
+                    const own = [b, ...b.querySelectorAll('.enq-frame')].filter(x => x.classList.contains('enq-frame') && x.closest('.enq-blk') === b), f = own[0];
+                    if (!f) return {key: b.dataset.enqBlk, n: 0};
+                    const s = getComputedStyle(f), h = f.querySelector(':scope > .enq-blk-head'), fr = f.getBoundingClientRect(), hr = h?.getBoundingClientRect();
+                    return {key: b.dataset.enqBlk, n: own.length, bw: s.borderTopWidth, bs: s.borderTopStyle, bc: s.borderTopColor, r: s.borderTopLeftRadius, sh: s.boxShadow, pl: s.paddingLeft, pr: s.paddingRight,
+                        head: !!h, full: hr ? Math.abs(hr.width - (fr.width - parseFloat(s.borderLeftWidth) - parseFloat(s.borderRightWidth))) <= 2 : false, nested: [...f.querySelectorAll('.cadre-box, .investigation-summary.card, .card')].filter(x => x.closest('.enq-blk') === b && getComputedStyle(x).borderTopStyle !== 'none' && parseFloat(getComputedStyle(x).borderTopWidth) >= 2 && getComputedStyle(x).boxShadow !== 'none').length};
+                });
+            });
+            await openInv(ID.inv); await sleep(600);
+            let m = await measure();
+            assert.ok(m.length >= 8, `des blocs de toutes les familles : ${m.length}`);
+            for (const k of ['question', 'conclusion', 'c_cadretab', 'c_cadrekb', 'documents', 'journal']) assert.ok(m.some(x => x.key === k), `${k} est sur la page`);
+            const bad = m.filter(x => x.n !== 1 || !x.head || !x.full || x.r !== '0px' || x.sh === 'none' || parseFloat(x.bw) < 1 || x.bs === 'none' || x.nested);
+            assert.deepStrictEqual(bad, [], 'un cadre par bloc, le même');
+            const one = (list, f) => new Set(list.filter(x => !/cadre/.test(x.key)).map(f)).size;
+            assert.strictEqual(one(m, x => x.pl), 1, 'même marge partout : ' + JSON.stringify([...new Set(m.map(x => x.pl))]));
+            assert.strictEqual(one(m, x => x.sh), 1, 'la même ombre partout');
+            assert.strictEqual(one(m, x => x.bw + x.bc), 1, 'le même trait partout');
+            const base = parseFloat(m[0].pl);
+            for (const [density, cmp] of [['compact', (a, b) => a < b], ['airy', (a, b) => a > b]]) {
+                await post('enquetes_plus', {op: 'perso_save', investigation_id: ID.inv, perso: {...(await perso(ID.inv)), look: {...((await perso(ID.inv)).look || {}), density}}});
+                await openInv(ID.inv); await sleep(500); m = await measure();
+                assert.strictEqual(new Set(m.map(x => x.pl)).size, 1, `${density} : la même marge partout`); assert.ok(cmp(parseFloat(m[0].pl), base), `${density} : ${m[0].pl} / ${base}px`);
+                assert.deepStrictEqual(m.filter(x => x.n !== 1 || x.sh === 'none'), [], `${density} : le cadre reste`);
+            }
+            await post('enquetes_plus', {op: 'perso_save', investigation_id: ID.inv, perso: {...(await perso(ID.inv)), look: {...((await perso(ID.inv)).look || {}), density: '', frame: 'none'}}});
+            await openInv(ID.inv); await sleep(500); m = await measure();
+            assert.ok(m.every(x => x.sh === 'none'), '« Sans cadre » : pas d’ombre'); assert.ok(m.every(x => /rgba\(0, 0, 0, 0\)|transparent/.test(x.bc)), '« Sans cadre » : trait invisible');
+            await post('enquetes_plus', {op: 'perso_save', investigation_id: ID.inv, perso: {...(await perso(ID.inv)), look: {...((await perso(ID.inv)).look || {}), frame: ''}}});
+            for (const dark of [false, true]) {
+                await p.setViewportSize({width: 390, height: 860});
+                await p.evaluate(d => { document.documentElement.dataset.theme = d ? 'dark' : 'light'; }, dark);
+                await openInv(ID.inv); await sleep(600); m = await measure();
+                assert.deepStrictEqual(m.filter(x => x.n !== 1 || !x.full || x.sh === 'none'), [], `390 px ${dark ? 'sombre' : 'clair'} : le même cadre`);
+                assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2), 'pas de défilement horizontal');
+            }
+            } finally {
+                await post('enquetes_plus', {op: 'perso_save', investigation_id: ID.inv, perso: pp0});
+                await p.evaluate(() => { document.documentElement.dataset.theme = 'light'; }); await p.setViewportSize({width: 1440, height: 900});
+            }
+        });
+
         /* ═════════ ⭐ défaut, 390 px, sombre ═════════ */
         await t('⭐ par défaut : une nouvelle enquête garde les blocs en plus (sans leur contenu)', async () => {
             await closeDialogs(); await openInv(ID.inv); await organise(); await orgMore('[data-enq-asdefault]'); await sleep(500); await done();

@@ -53,6 +53,38 @@
         }
     }
     const kindOf = t => KINDS.find(k => k[0] === t) || KINDS[0];
+    /* 🧱 les blocs riches communs avec l'enquête (heritage-blocs-communs.js, hôte « fiche ») : un bloc {type: 'kit', kit: {id: 'c_…', kind, …}}
+     * — tableau, fiche à champs, questions-réponses, bloc composé, carte, recherche enregistrée, extrait d'acte, grille des sources, petit arbre,
+     * débat / hypothèses, lien vers une enquête, note vocale, croquis. Chaque geste est enregistré tout de suite, avec « ↶ Annuler ». */
+    const LIBK = () => ext.blocsCommuns;
+    const isKit = b => !!(b && b.type === 'kit' && b.kit && LIBK()?.KINDS?.[b.kit.kind]);
+    const kindOfB = b => { if (b?.type !== 'kit') return kindOf(b?.type); const k = LIBK()?.kindOf?.(b.kit?.kind, 'fiche') || ['🧱', 'Bloc']; return ['kit', b.kit?.icon || k[0], k[1], '']; };
+    const kitIn = (blocks, ref) => { const [cid, pid] = String(ref).split('/'); const b = (blocks || []).find(x => x?.type === 'kit' && x.kit?.id === cid); if (!b) return null; return pid ? (Array.isArray(b.kit.parts) ? b.kit.parts : []).find(p => p && p.id === pid) || null : b.kit; };
+    const kitUid = () => 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    function kitH() {
+        const K = ext.enqPerso?.hostKit?.() || {};
+        return {...K, host: 'fiche', kiosk, invId: () => 0, sheetId: () => Number(cur?.id) || 0, undoToast: (m, o) => A().undoToast?.(m, o),
+            getC: ref => kitIn(cur?.blocks, ref), saveC: kitSave,
+            oldBody: K.oldBody || ((c) => `<p>${esc(c.text || '')}</p>`), oldReport: K.oldReport || ((c) => `<p>${esc(c.text || '')}</p>`)};
+    }
+    /** ↶ / ↷ : remettre toute la liste des blocs de la fiche (encore ouverte : la fiche relue garde le même numéro) */
+    async function putBlocks(sid, blocks) {
+        if (!cur || Number(cur.id) !== Number(sid)) throw new Error('la fiche n’est plus ouverte');
+        cur.blocks = JSON.parse(JSON.stringify(blocks)); await save();
+        if (S().module === 'fiches') renderSheet(S().workspaceToken);
+    }
+    /** un geste dans un bloc riche : enregistré, la fiche redessinée, « ↶ Annuler » / « ↷ Refaire » (toute la liste des blocs d'avant / d'après) */
+    async function kitSave(ref, mut, msg, {quiet = false, redraw = true} = {}) {
+        if (kiosk()) { toast(i18n('Mode consultation : rien ne peut être modifié.'), 'error'); return false; }
+        const c = cur; if (!c) return false;
+        const before = JSON.parse(JSON.stringify(c.blocks)), x = kitIn(c.blocks, ref); if (!x) return false;
+        mut(x);
+        const after = JSON.parse(JSON.stringify(c.blocks));
+        if (!await save()) { c.blocks = before; return false; }
+        if (!quiet) A().undoToast?.(msg || i18n('Bloc enregistré'), {undo: () => putBlocks(c.id, before), redo: () => putBlocks(c.id, after)});
+        if (redraw && S().module === 'fiches' && cur === c) renderSheet(S().workspaceToken);
+        return true;
+    }
     const WIDTHS = [['12', 'toute la largeur'], ['6', '½'], ['4', '⅓'], ['3', '¼'], ['8', '⅔'], ['9', '¾']];
     const TEMPLATES = [
         {name: 'Sujet d’histoire', icon: '🏛️', subtitle: 'Le contexte historique d’une époque ou d’un pays', blocks: [
@@ -168,6 +200,7 @@
     /** Les blocs vidés de leur contenu : même ordre, mêmes titres, largeurs, couleurs et réglages (écran, widget, disposition des images) */
     const emptyBlocks = (blocks, keepContent = false) => JSON.parse(JSON.stringify(blocks)).map(b => {
         const o = {...b, id: uid()};
+        if (o.type === 'kit' && o.kit) o.kit = {...(keepContent || !LIBK()?.skeleton ? o.kit : LIBK().skeleton(o.kit)), id: kitUid()}; // 🧱 un bloc riche : sa forme (colonnes, champs, parties), sans le contenu
         if (!keepContent) { if ('text' in o) o.text = ''; if (o.source !== undefined) o.source = ''; if (o.caption !== undefined) o.caption = ''; if (o.note !== undefined) o.note = ''; if (Array.isArray(o.rows)) o.rows = []; if (Array.isArray(o.ids)) o.ids = []; if (o.snap) { delete o.snap; o.mode = 'live'; } }
         return o;
     });
@@ -238,8 +271,8 @@
             }});
     }
     const save = async (quiet = true, extra = {}) => {
-        try { await post('save_topic_sheet', {id: cur.id, title: cur.title, subtitle: cur.subtitle, icon: cur.icon, color: cur.color, blocks: cur.blocks, cadre: cur.cadre || {}, ...extra}); if (!quiet) toast('Fiche enregistrée.'); }
-        catch (e) { toast(e.message, 'error'); }
+        try { await post('save_topic_sheet', {id: cur.id, title: cur.title, subtitle: cur.subtitle, icon: cur.icon, color: cur.color, blocks: cur.blocks, cadre: cur.cadre || {}, ...extra}); if (!quiet) toast('Fiche enregistrée.'); return true; }
+        catch (e) { toast(e.message, 'error'); return false; }
     };
 
     /* Le contenu d'un bloc */
@@ -253,7 +286,8 @@
                 if (!crit) return `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">🤖</span><span class="empty-line-text">${esc(i18n('Rien de choisi : ✎ pour dire qui montrer (un métier, un lieu, une période).'))}</span></p>`;
                 return `<p class="h-fi-autocrit muted">🤖 ${esc(crit)} · ${esc(A().plural(ps.length, i18n('personne')))}${ps.length >= (Number(b.limit) || 60) ? ` ${esc(i18n('(les premières)'))}` : ''}</p>` + blockBody({...b, type: 'people', ids: b.ids || []}); }
             case 'people': { const ps = (b.ids || []).map(i => cur.people?.[i]).filter(Boolean); return (ps.length ? `<div class="h-fi-people">${ps.map(p => `<button type="button" class="h-fi-person" data-h-person="${Number(p.id)}"><span class="h-fi-ini ${p.gender === 'female' ? 'is-f' : p.gender === 'male' ? 'is-m' : ''}">${esc(((p.first_name || '')[0] || '') + ((p.last_name || '')[0] || ''))}</span><span><strong>${esc(A().personName(p))}</strong><small>${esc([p.birth_year || p.death_year ? `${p.birth_year || '?'} – ${p.death_year || '?'}` : '', p.occupation].filter(Boolean).join(' · '))}</small></span></button>`).join('')}</div>` : '<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">👤</span><span class="empty-line-text">Aucune personne : ✎ pour en ajouter.</span></p>') + (b.note ? `<p class="h-fi-caption">${esc(b.note)}</p>` : ''); }
-            case 'dates': return (b.rows || []).length ? `<ol class="h-fi-dates">${b.rows.map(r => `<li><span>${esc(r.date)}</span><p>${esc(r.text)}</p></li>`).join('')}</ol>` : '<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">📅</span><span class="empty-line-text">Aucune date : ✎ pour en ajouter.</span></p>';
+            case 'kit': return isKit(b) ? `<div class="h-fi-kit" data-enq-cbody="${esc(b.kit.id)}">${LIBK().body(b.kit, {ro: kiosk()}, kitH(), b.kit.id)}</div>` : '<p class="muted">Bloc indisponible.</p>';
+            case 'dates': return (b.rows || []).length ? `${(b.rows || []).length > 1 && LIBK()?.stripHtml ? LIBK().stripHtml(b.rows.map(r => ({d: r.date, t: r.text}))) : ''}<ol class="h-fi-dates">${b.rows.map(r => `<li><span>${esc(r.date)}</span><p>${esc(r.text)}</p></li>`).join('')}</ol>` : '<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">📅</span><span class="empty-line-text">Aucune date : ✎ pour en ajouter.</span></p>';
             case 'links': return (b.rows || []).length ? `<ul class="h-fi-links">${b.rows.map(r => `<li>${r.url ? `${window.LCNDA_UI.extLink(r.url, r.label || r.url)}` : esc(r.label)}${r.note ? ` <small class="muted">— ${esc(r.note)}</small>` : ''}</li>`).join('')}</ul>` : '<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">📭</span><span class="empty-line-text">Aucun lien : ✎ pour en ajouter.</span></p>';
             case 'screen': {
                 const as = ext.appScreen; if (!as) return '<p class="muted">Écran indisponible.</p>';
@@ -268,7 +302,7 @@
             default: return '';
         }
     }
-    const titleOf = b => b.title || (b.type === 'data' ? dTitle(b) : b.type === 'screen' && ext.appScreen ? ext.appScreen.label(b.target) : b.type === 'widget' ? (ext.customWidgetDefs?.()[b.widget]?.name || 'Widget') : b.type === 'diagram' ? ((ext.diagramItems?.() || []).find(x => Number(x[0]) === Number(b.diagram))?.[1].replace(/^\S+\s/, '') || 'Diagramme') : kindOf(b.type)[2]);
+    const titleOf = b => b.title || (b.type === 'data' ? dTitle(b) : b.type === 'screen' && ext.appScreen ? ext.appScreen.label(b.target) : b.type === 'widget' ? (ext.customWidgetDefs?.()[b.widget]?.name || 'Widget') : b.type === 'diagram' ? ((ext.diagramItems?.() || []).find(x => Number(x[0]) === Number(b.diagram))?.[1].replace(/^\S+\s/, '') || 'Diagramme') : b.type === 'kit' ? i18n(kindOfB(b)[2]) : kindOf(b.type)[2]);
     function renderSheet(token) {
         const c = cur;
         if (kiosk()) editing = false; // R6 : avant de dessiner les blocs (pas d'outils ✎ en consultation)
@@ -280,7 +314,7 @@
             const tools = editing ? `<span class="h-fi-tools">${frameBtn}<button type="button" class="h-bt h-fi-arrow" data-fi-up="${i}" title="Avant">↑</button><button type="button" class="h-bt h-fi-arrow" data-fi-down="${i}" title="Après">↓</button><button type="button" class="h-bt" data-fi-edit="${i}" title="Modifier">✎</button>${b.type === 'divider' && !b.frame ? '' : cb}<button type="button" class="h-bt" data-fi-dup="${i}" title="Dupliquer">⧉</button><button type="button" class="h-bt" data-fi-del="${i}" title="Supprimer">🗑</button></span>`
                 : (['screen'].includes(b.type) ? `<button type="button" class="button small secondary" data-ct-open-screen="${esc(b.target)}" title="Ouvrir en grand">↗</button>` : '') + (kiosk() ? '' : `<button type="button" class="h-bt h-fi-quickedit" data-fi-edit="${i}" title="Modifier">✎</button>`);
             if (b.type === 'divider') return b.frame ? `<div class="cadre-head h-fi-divider is-framed" data-fi-block="${i}" style="${b.color ? `--fi-c:${esc(b.color)}` : ''}"><h3>${esc(b.title || 'Intertitre')}</h3>${tools}</div>` : `<div class="span-12 h-fi-divider" data-fi-block="${i}" style="${b.color ? `--fi-c:${esc(b.color)}` : ''}"><h3>${esc(b.title || 'Intertitre')}</h3>${tools}</div>`;
-            const html = A().card(i + 1, '\u0001', '', blockBody(b), 'span-' + (b.width || '12'), tools).replace('\u0001', `${kindOf(b.type)[1]} ${esc(titleOf(b))}`);
+            const html = A().card(i + 1, '\u0001', '', blockBody(b), 'span-' + (b.width || '12'), tools).replace('\u0001', `${kindOfB(b)[1]} ${esc(titleOf(b))}`);
             const cd = cadreOf(b);
             return html.replace('<section class="card', `<section data-fi-block="${i}" style="${b.color ? `--fi-c:${esc(b.color)};` : ''}${cd.css}" class="h-fi-block ${b.color ? 'has-color' : ''} ${cd.cls} card`);
         };
@@ -314,6 +348,7 @@
         fillBaskets(ws);
         ws.querySelectorAll('[data-fi-photomap]').forEach(el => { let c = {}; try { c = JSON.parse(el.dataset.fiPhotomap || '{}'); } catch (_) {} if (ext.photomapEmbed) ext.photomapEmbed(el, c); else el.innerHTML = '<p class="muted">Carte de photos indisponible.</p>'; });
         ws.querySelectorAll('[data-fi-widget]').forEach(el => { if (ext.renderCustomWidgetInto) ext.renderCustomWidgetInto(el, el.dataset.fiWidget).catch?.(() => { el.innerHTML = '<p class="muted">Ce widget n’existe plus.</p>'; }); else el.innerHTML = '<p class="muted">Widget indisponible.</p>'; });
+        if (LIBK()?.bind && c.blocks.some(isKit)) LIBK().bind(ws.querySelector('.h-fi'), kitH()); // 🧱 les gestes des blocs riches
         dMount(ws, c); // 📊 les blocs « Données » à jour : la liste relue à chaque ouverture
         A().bindTableLinks?.();
         pageFind(ws.querySelector('.h-fi'));
@@ -345,7 +380,7 @@
                 return A().setModule('fiches'); }
             if (d.fiUp !== undefined && i > 0) { [c.blocks[i - 1], c.blocks[i]] = [c.blocks[i], c.blocks[i - 1]]; await save(); return renderSheet(token); }
             if (d.fiDown !== undefined && i < c.blocks.length - 1) { [c.blocks[i + 1], c.blocks[i]] = [c.blocks[i], c.blocks[i + 1]]; await save(); return renderSheet(token); }
-            if (d.fiDup !== undefined) { const b = JSON.parse(JSON.stringify(c.blocks[i])); b.id = uid(); c.blocks.splice(i + 1, 0, b); await save(); return renderSheet(token); }
+            if (d.fiDup !== undefined) { const b = JSON.parse(JSON.stringify(c.blocks[i])); b.id = uid(); if (b.kit) b.kit.id = kitUid(); c.blocks.splice(i + 1, 0, b); await save(); return renderSheet(token); }
             if (d.fiDel !== undefined) { // H7 : supprimé tout de suite, « ↶ Annuler » le remet à sa place
                 const b = c.blocks[i]; c.blocks.splice(i, 1); await save();
                 const same = () => { if (cur !== c) throw new Error('la fiche n’est plus ouverte'); };
@@ -436,11 +471,14 @@
             else if (b.type === 'links') out.push((b.rows || []).map(r => `- ${r.url ? `[${r.label || r.url}](${r.url})` : r.label}${r.note ? ` — ${r.note}` : ''}`).join('\n'));
             else if (b.type === 'people' || b.type === 'auto') out.push((b.ids || []).map(i => cur.people?.[i]).filter(Boolean).map(p => `- ${A().personName(p)}${p.birth_year || p.death_year ? ` (${p.birth_year || '?'}–${p.death_year || '?'})` : ''}`).join('\n'));
             else if (b.type === 'data') out.push(dMarkdown(b));
+            else if (b.type === 'kit') { const d = document.createElement('div'); d.innerHTML = kitPlain(b).replace(/<\/(p|li|tr|h\d|div|dt|dd|figcaption)>/g, '$&\n'); out.push(d.textContent.replace(/\n{3,}/g, '\n\n').trim()); }
             else if (b.type === 'images') out.push(mediaOf(b).map(m => `![${m.title || ''}](media/${encodeURIComponent(m.filename || '')})`).join('\n') + (b.caption ? `\n\n_${b.caption}_` : ''));
             else out.push(i18n('_(écran de l’app : à voir dans LCNDA)_'));
         });
         return out.filter(x => x !== '').join('\n\n') + '\n';
     }
+    /** 🧱 un bloc riche, sans bouton ni formulaire (impression, export) */
+    const kitPlain = b => (isKit(b) ? LIBK().body(b.kit, {ro: true, plain: true}, kitH(), b.kit.id) : '');
     function sheetHtml(c) {
         const abs = u => new URL(u, location.href).href;
         const body = c.blocks.map(b => {
@@ -449,11 +487,12 @@
             if (b.type === 'images') inner = mediaOf(b).filter(m => /\.(jpe?g|png|gif|webp)$/i.test(m.filename || '')).map(m => `<img src="${esc(abs('media/' + encodeURIComponent(m.filename)))}" alt="${esc(m.title || '')}">`).join('') + (b.caption ? `<p><i>${esc(b.caption)}</i></p>` : '');
             else if (['screen', 'widget', 'diagram', 'photomap', 'basket'].includes(b.type)) inner = `<p><i>${esc(i18n('(écran de l’app : à voir dans LCNDA)'))}</i></p>`;
             else if (b.type === 'data') inner = dStatic(b);
+            else if (b.type === 'kit') inner = kitPlain(b);
             else inner = blockBody(b).replace(/<button[^>]*>/g, '<div class="p">').replace(/<\/button>/g, '</div>');
             const cs = ext.cadres?.attrs ? ext.cadres.inline(ext.cadres.merge(c.cadre, b.cadre)) : ''; // 🖌 le cadre choisi, en CSS simple
             return `<section${cs ? ` style="${esc(cs)};padding:8px 12px;margin:10px 0"` : ''}><h3>${esc(titleOf(b))}</h3>${inner}</section>`;
         }).join('');
-        return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(c.title)}</title><style>body{font-family:Georgia,serif;max-width:860px;margin:2rem auto;padding:0 16px;color:#111;line-height:1.5}h2{border-bottom:2px solid #111}img{max-width:100%;margin:4px 0}blockquote{border-left:3px solid #999;margin:0;padding-left:12px;font-style:italic}.p{margin:2px 0}${D_CSS}@media (prefers-color-scheme:dark){body{background:#111;color:#eee}h2{border-color:#eee}}</style></head><body><h1>${esc(c.icon || '')} ${esc(c.title)}</h1>${c.subtitle ? `<p><i>${esc(c.subtitle)}</i></p>` : ''}${body}<footer><small>${esc(i18n('Fiche exportée de LCNDA le {d}', {d: new Date().toLocaleDateString('fr-FR')}))}</small></footer></body></html>`;
+        return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(c.title)}</title><style>body{font-family:Georgia,serif;max-width:860px;margin:2rem auto;padding:0 16px;color:#111;line-height:1.5}h2{border-bottom:2px solid #111}img{max-width:100%;margin:4px 0}blockquote{border-left:3px solid #999;margin:0;padding-left:12px;font-style:italic}.p{margin:2px 0}${D_CSS}@media (prefers-color-scheme:dark){body{background:#111;color:#eee}h2{border-color:#eee}}${LIBK()?.reportCss || ''}</style></head><body><h1>${esc(c.icon || '')} ${esc(c.title)}</h1>${c.subtitle ? `<p><i>${esc(c.subtitle)}</i></p>` : ''}${body}<footer><small>${esc(i18n('Fiche exportée de LCNDA le {d}', {d: new Date().toLocaleDateString('fr-FR')}))}</small></footer></body></html>`;
     }
     function download(text, name, type) {
         const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name;
@@ -914,11 +953,26 @@
     ext.fichesData = {run: dRun, model: dModel, html: dHtml, markdown: dMarkdown}; // (essais)
 
     /* ─── Ajouter un bloc ─── */
+    /** ＋ Ajouter un bloc : d'abord « Les blocs habituels » (les 14 de toujours, dans leur ordre), puis les blocs riches communs avec
+     * l'enquête rangés par rubrique (Organiser, Montrer, Sourcer, Débattre, Relier, Mise en page) ; une recherche en haut, des rubriques repliables */
     function addBlock() {
+        const L = LIBK();
+        const card = (v, ic, l, h, first) => `<label class="h-fi-tpl" data-blk-lib-card data-fi-kind="${esc(v)}"><input type="radio" name="kind" value="${esc(v)}" ${first ? 'checked' : ''}><span>${ic}</span><strong>${esc(i18n(l))}</strong><small>${esc(i18n(h))}</small></label>`;
+        const grp = (key, name, cards) => `<details class="blk-lib-grp" data-blk-lib-grp="${esc(key)}" open><summary><h3>${esc(i18n(name))}</h3></summary><div class="h-fi-kinds">${cards}</div></details>`;
+        const more = L?.groupsFor ? L.groupsFor('fiche').map(([g, n, list]) => grp(g, n, list.map(([k, h]) => { const kk = L.kindOf(k, 'fiche'); return card('kit:' + k, kk[0], kk[1], h); }).join(''))).join('') : '';
         ext.openDialog({eyebrow: 'FICHE', title: '＋ Ajouter un bloc', wide: true, submitLabel: 'Ajouter',
-            body: `<div class="h-fi-kinds">${KINDS.map(([k, ic, l, h], i) => `<label class="h-fi-tpl"><input type="radio" name="kind" value="${k}" ${i ? '' : 'checked'}><span>${ic}</span><strong>${esc(i18n(l))}</strong><small>${esc(i18n(h))}</small></label>`).join('')}</div>`,
-            onSubmit: form => {
-                const k = new FormData(form).get('kind') || 'text';
+            body: `<div class="blk-lib h-fi-lib">${L?.libSearchHtml ? L.libSearchHtml() : ''}${grp('habituels', 'Les blocs habituels', KINDS.map(([k, ic, l, h], i) => card(k, ic, l, h, !i)).join(''))}${more}</div>`,
+            onOpen: dlg => { L?.libSearch?.(dlg); setTimeout(() => { try { dlg.querySelector('[data-blk-lib-q]')?.focus({preventScroll: true}); } catch (_) {} }, 30); },
+            onSubmit: async form => {
+                const k = String(new FormData(form).get('kind') || 'text');
+                if (k.startsWith('kit:')) { // 🧱 un bloc riche : posé tout de suite en bas de la fiche, prêt à remplir ; « ↶ Annuler » le retire
+                    const kind = k.slice(4); if (!L?.KINDS?.[kind]) return false;
+                    const c = cur, b = {id: uid(), type: 'kit', title: '', width: ['table', 'compose', 'grid', 'htree', 'map', 'excerpt', 'ptree', 'sketch'].includes(kind) ? '12' : '6', kit: {id: kitUid(), kind, title: '', icon: '', ...L.fresh(kind)}};
+                    const before = JSON.parse(JSON.stringify(c.blocks)); c.blocks.push(b); await save(); const after = JSON.parse(JSON.stringify(c.blocks));
+                    A().undoToast?.(i18n('Bloc « {nm} » ajouté', {nm: titleOf(b)}), {undo: () => putBlocks(c.id, before), redo: () => putBlocks(c.id, after)});
+                    setTimeout(() => { refresh(); setTimeout(() => A().$(`#workspace [data-enq-cbody="${b.kit.id}"]`)?.scrollIntoView?.({block: 'center'}), 80); }, 30);
+                    return;
+                }
                 const b = {id: uid(), type: k, title: '', width: k === 'divider' || k === 'screen' || k === 'data' ? '12' : '6', text: '', rows: [], ids: [], layout: 'grid', target: 'module:carte', height: 560};
                 setTimeout(() => editBlock(-1, b), 50);
             }});
@@ -927,7 +981,7 @@
     /* ─── Modifier un bloc (ou en créer un : i = -1) ─── */
     /** ✎ : comme les widgets du tableau de bord, le bloc se retourne et montre ses réglages sur place (un nouveau bloc s'ouvre dans une fenêtre) */
     function editBlock(i, fresh = null, host = null) {
-        const b = fresh || JSON.parse(JSON.stringify(cur.blocks[i])), [, ic, label] = kindOf(b.type);
+        const b = fresh || JSON.parse(JSON.stringify(cur.blocks[i])), [, ic, label] = kindOfB(b);
         // comme le verso d'un widget : titre, largeur en boutons (1, 1/2, 1/3…), couleur sur une ligne
         const W_CHOICES = [['12', '1'], ['6', '1/2'], ['4', '1/3'], ['3', '1/4'], ['8', '2/3'], ['9', '3/4']];
         const common = `<label>Titre du bloc <small>(facultatif)</small><input name="title" value="${esc(b.title || '')}" maxlength="200" placeholder="${esc(label)}"></label>
@@ -936,6 +990,7 @@
         let body = '';
         const rowsEditor = (rows, cols) => `<div class="h-fi-rows" data-fi-rows>${(rows.length ? rows : [{}]).map(r => `<div class="h-fi-row">${cols.map(([k, l, w]) => `<input data-k="${k}" placeholder="${esc(l)}" value="${esc(r[k] || '')}" style="flex:${w}">`).join('')}<button type="button" class="h-bt" data-fi-rowdel title="Retirer">×</button></div>`).join('')}</div><button type="button" class="button small secondary" data-fi-rowadd>＋ Une ligne</button>`;
         if (b.type === 'text') body = `<label class="h-fi-big">Texte<textarea name="text" rows="8">${esc(b.text || '')}</textarea></label><p class="muted h-fi-help"># Titre · ## Sous-titre · - liste · 1. liste numérotée · **gras** · *italique* · __souligné__ · [texte du lien](https://…) · > citation · --- trait</p>`;
+        if (b.type === 'kit') body = `<label>${esc(i18n('Icône'))} <small>(${esc(i18n('facultatif'))})</small><input name="kicon" value="${esc(b.kit?.icon || '')}" maxlength="8" placeholder="${esc(kindOfB({type: 'kit', kit: {kind: b.kit?.kind}})[1])}"></label><p class="muted">${esc(i18n('Le contenu se change dans le bloc lui-même.'))}</p>`;
         if (b.type === 'quote') body = `<label class="h-fi-big">Citation<textarea name="text" rows="6">${esc(b.text || '')}</textarea></label><label>Source<input name="source" value="${esc(b.source || '')}" maxlength="400" placeholder="Mémoires de…, p. 12"></label>`;
         if (b.type === 'images') body = `<label>Présentation<select name="layout">${[['grid', 'mosaïque'], ['large', 'une grande image'], ['strip', 'bandeau qui défile']].map(([v, l]) => `<option value="${v}" ${b.layout === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label><label>Légende <small>(facultatif)</small><input name="caption" value="${esc(b.caption || '')}" maxlength="1000"></label>`
             + (ext.mediaEditorHtml ? ext.mediaEditorHtml('topic_sheet', cur.id, mediaOf(b), [[b.id, 'Images et documents', 'image/*,application/pdf']]) : '');
@@ -992,10 +1047,13 @@
                 if (b.type === 'basket') { b.basket = Number(f.basket) || 0; b.limit = Math.max(5, Math.min(300, Number(f.limit) || 50)); }
                 if (b.type === 'photomap') b.config = ext.photomapConfigRead ? ext.photomapConfigRead(form) : {};
                 if (b.type === 'diagram') b.diagram = Number(f.diagram) || 0;
+                if (b.type === 'kit' && b.kit) { b.kit.title = b.title.slice(0, 80); b.kit.icon = String(f.kicon || '').trim().slice(0, 8); if (b.color) b.kit.color = b.color; else delete b.kit.color; }
+                const kitBefore = b.type === 'kit' && !fresh ? JSON.parse(JSON.stringify(cur.blocks)) : null;
                 if (b.type === 'data' && await dRead(form, b) === false) return false;
                 const before = fresh ? null : cur.blocks[i], c0 = cur;
                 if (fresh) cur.blocks.push(b); else cur.blocks[i] = b;
                 await save();
+                if (kitBefore) { const after = JSON.parse(JSON.stringify(c0.blocks)); A().undoToast?.(i18n('Bloc « {nm} » enregistré', {nm: titleOf(b)}), {undo: () => putBlocks(c0.id, kitBefore), redo: () => putBlocks(c0.id, after)}); }
                 if (b.type === 'data') dUndo(c0, before, b, fresh); // ↶ le bloc d'avant (ou pas de bloc)
                 if (b.type === 'images' && ext.uploadMediaEditor) await ext.uploadMediaEditor(form, 'topic_sheet', cur.id);
                 refresh();
@@ -1036,8 +1094,10 @@
     }
 
     /* ─── Imprimer : une page propre (texte, images, personnes, dates, citations, liens ; les écrans et widgets en titre) ─── */
-    function printSheet() {
+    async function printSheet() {
         const c = cur, UI = window.LCNDA_UI; if (!UI?.openPrintDialog) return toast('La fenêtre « Imprimer » n’est pas chargée.', 'error');
+        const kits = c.blocks.filter(isKit).map(b => b.kit); // sans bloc riche, rien à attendre : la fenêtre s'ouvre tout de suite, comme avant
+        if (kits.length) try { await LIBK()?.prep?.(kits); } catch (_) {} // 🧱 ce que les blocs riches vont chercher (recherche enregistrée, petit arbre…)
         const abs = u => new URL(u, location.href).href;
         // L1 : ce qu'on imprime — textes et images, personnes et dates, écrans et widgets (en titre), citations et liens
         const group = t => (t === 'data' ? 'data' : ['text', 'images', 'diagram', 'photomap'].includes(t) ? 'texts' : ['people', 'dates'].includes(t) ? 'people' : ['screen', 'widget'].includes(t) ? 'screens' : ['quote', 'links'].includes(t) ? 'quotes' : 'texts');
@@ -1049,13 +1109,14 @@
             else if (b.type === 'diagram') inner = document.querySelector(`[data-dg-embed="${Number(b.diagram)}"] .h-dg-svg`)?.innerHTML || '';
             else if (b.type === 'screen' || b.type === 'widget') inner = '<p><i>(écran de l’app : à voir dans LCNDA)</i></p>';
             else if (b.type === 'data') inner = dStatic(b);
+            else if (b.type === 'kit') inner = kitPlain(b);
             else inner = blockBody(b).replace(/<button[^>]*data-h-person[^>]*>/g, '<div class="p">').replace(/<\/button>/g, '</div>');
             const cs = ext.cadres?.attrs ? ext.cadres.inline(ext.cadres.merge(c.cadre, b.cadre)) : ''; // 🖌 le cadre choisi
             return `<section style="width:${Math.round(Number(b.width || 12) / 12 * 100) - 2}%${cs ? `;${esc(cs)};padding:6px 10px;box-sizing:border-box` : ''}"><h3>${esc(titleOf(b))}</h3>${inner}</section>`;
         }).join('');
         UI.openPrintDialog({title: c.title || 'La fiche', key: 'fiche', zone: 'Fiche', margin: 12,
             options: [{key: 'texts', label: 'Textes et images', checked: true}, {key: 'people', label: 'Personnes et dates', checked: true}, {key: 'screens', label: 'Écrans et widgets (en titre)', checked: false}, {key: 'quotes', label: 'Citations et liens', checked: true}, {key: 'data', label: i18n('📊 Données (tableaux, avec leurs sources)'), checked: true}],
-            html: o => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(c.title)}</title><style>body{font-family:Georgia,serif;margin:0;color:#111}h1{margin:0}main{display:flex;flex-wrap:wrap;gap:2%}section{break-inside:avoid;margin-bottom:14px}h2{width:100%;border-bottom:2px solid #111;margin:18px 0 8px}h3{font-size:15px;margin:6px 0}img{max-width:100%;max-height:340px;margin:4px 4px 0 0}blockquote{margin:0;padding-left:12px;border-left:3px solid #999;font-style:italic}ol,ul{padding-left:18px}.p{margin:2px 0}.p small{color:#666;margin-left:6px}${D_CSS}</style></head><body><h1>${esc(c.icon || '')} ${esc(c.title)}</h1>${c.subtitle ? `<p>${esc(c.subtitle)}</p>` : ''}<main>${body(o)}</main></body></html>`});
+            html: o => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(c.title)}</title><style>body{font-family:Georgia,serif;margin:0;color:#111}h1{margin:0}main{display:flex;flex-wrap:wrap;gap:2%}section{break-inside:avoid;margin-bottom:14px}h2{width:100%;border-bottom:2px solid #111;margin:18px 0 8px}h3{font-size:15px;margin:6px 0}img{max-width:100%;max-height:340px;margin:4px 4px 0 0}blockquote{margin:0;padding-left:12px;border-left:3px solid #999;font-style:italic}ol,ul{padding-left:18px}.p{margin:2px 0}.p small{color:#666;margin-left:6px}${D_CSS}${LIBK()?.reportCss || ''}</style></head><body><h1>${esc(c.icon || '')} ${esc(c.title)}</h1>${c.subtitle ? `<p>${esc(c.subtitle)}</p>` : ''}<main>${body(o)}</main></body></html>`});
     }
     /* ─── Listes → 📒 Fiches ─── */
     ext.lists = ext.lists || {};

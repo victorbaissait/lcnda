@@ -3,7 +3,16 @@
  *  1. blocs à la carte (Question, Ce que je sais, Documents disponibles, Conclusion, Journal, Recherches sans résultat, Pièces,
  *     📊 Avancement, cadres à toi) : glisser pour ranger (ou ↑ ↓), cacher, plier, largeur 1 · 1/2 · 1/3 · 1/4 · 2/3 · 3/4, « ＋ Ajouter un bloc »,
  *     ↶ Annuler ; gardé pour l'enquête, et « ⭐ Par défaut » pour les nouvelles enquêtes ;
- *  2. cadres à toi : texte (mise en forme simple), liste à cocher, budget (avec le total) — « Hypothèses », « Contacts »… ;
+ *  2. cadres à toi : texte (mise en forme simple), liste à cocher, budget (avec le total) — « Hypothèses », « Contacts »… ; et les 21 sortes
+ *     de la bibliothèque commune des blocs riches (heritage-blocs-communs.js + heritage-blocs-communs2.js, LCNDA_EXT.blocsCommuns, partagée
+ *     avec les Fiches par un petit « hôte » : getC / saveC, ↶ Annuler, consultation, impression) : tableau, frise, galerie, liens, fiche à
+ *     champs, compteur / objectif, questions-réponses, bloc composé, carte de l'enquête, recherche enregistrée, extrait d'acte, grille des
+ *     sources, kanban, échéancier (rappels), courriers (+ lettre de demande aux archives), temps passé, petit arbre, arbre des hypothèses,
+ *     lien vers une autre enquête, note vocale, croquis (le diagramme : le bloc « Diagramme » des fiches, « Comme dans les fiches ») ;
+ *     chacune renommable, avec icône et couleur, dans les modèles et « ⭐ Par défaut » (la forme sans le contenu) ; validées côté serveur
+ *     (lib/enquetes_plus.php, enqp_custom_one) ; « ＋ Ajouter un bloc » : une recherche en haut, des rubriques repliables ;
+ *     UN cadre commun pour tous les blocs (.enq-frame : un trait net, coins carrés, l'ombre bleue décalée, même marge, même en-tête),
+ *     « Sans cadre » seulement si on le choisit (Apparence) ;
  *  3. les boutons du haut montrés ; 4. l'apparence (couleur, icône, image de couverture prise dans les pièces, compacte / aérée) ;
  *  5-6. Documents disponibles : une adresse devient « ↗ Nom du site » (sans utm_*, fbclid… ; l'adresse complète en bulle),
  *     un état par document (à consulter, consulté, commandé, reçu, rien trouvé), filtres par état, « → piste », « → source » ;
@@ -19,7 +28,8 @@
  *     notaires, dates, méthode, où j'en suis, contradictions, hypothèses en %, mur d'enquête, journée de l'acte, registres, comparer deux images) (bibliothèque : Sur la personne, Pour chercher, Pour s'organiser, Pour conclure) : automatiques (lib/enquete_blocs.php,
  *     un seul appel, seulement montrés et dépliés) ou à remplir (perso.bx) ; 16. 🗂 sections (perso.groups, layout.parent) ;
  *     17. 📒 « Comme dans les fiches » (heritage-fiches.js, LCNDA_EXT.fichesBlocks) et 📷 enquête photo reliée (perso.fb).
- * Mode consultation : rien à modifier, la page telle qu'elle a été rangée. Essais : tests/test-enquete-perso.js, tests/test-enquete-blocs.js
+ * Mode consultation : rien à modifier, la page telle qu'elle a été rangée. Essais : tests/test-enquete-perso.js, tests/test-enquete-blocs.js,
+ * tests/test-fiches-blocs-communs.js (les blocs riches dans une fiche)
  */
 (() => {
     'use strict';
@@ -96,6 +106,9 @@
     const SPLIT_FROM = {diagrams: 'pieces', boards: 'diagrams'};
     const WIDTHS = [['12', '1'], ['6', '1/2'], ['4', '1/3'], ['3', '1/4'], ['8', '2/3'], ['9', '3/4']]; // comme ailleurs (fiche, sections, livrets)
     const KINDS = {text: ['📝', 'Texte'], list: ['☑️', 'Liste à cocher'], budget: ['💶', 'Budget']};
+    const X3 = () => ext.blocsCommuns; // 🧱 la bibliothèque commune des blocs riches (heritage-blocs-communs.js et …2.js, chargés avant ; aussi dans les Fiches) : tableau, frise, galerie, liens, fiche à champs, compteur, questions-réponses, bloc composé, carte, recherche enregistrée, extrait d’acte…
+    Object.assign(KINDS, X3()?.KINDS || {});
+    const isX3 = c => !!(c && X3()?.KINDS?.[c.kind]);
     const PRESETS = [['Hypothèses', '🧪', 'list'], ['À demander aux archives', '📮', 'list'], ['Contacts', '📇', 'list'], ['Cotes à consulter', '🏷', 'list'], ['Budget', '💶', 'budget'], ['Notes', '📝', 'text']];
     const BUTTONS = [['edit', '✎', 'Modifier'], ['export', '⤓', 'Exporter'], ['print', '🖨', 'Imprimer'], ['more', '⋯', 'Plus d’actions (⋯)'], ['star', '⭐', 'Raccourci (⭐)'], ['chrono', '⏱', 'Chronomètre']];
     /* 🔘 les boutons du haut et les actions du ⋯ : Bouton / Dans ⋯ / Caché, dans l'ordre choisi (comme « ⚙️ Boutons de l'en-tête » de la fiche,
@@ -138,7 +151,9 @@
     /** 🖌 les cadres de la page (heritage-cadres.js) : {__all: tous les blocs, <bloc>: le sien, <section>: le cadre autour} — validés */
     const CAD = () => ext.cadres || null;
     function cleanCadres(v, keys) { const out = {}, C = CAD(); if (!C) return out; Object.entries(obj(v)).forEach(([k, st]) => { if (k !== '__all' && !keys.includes(k) && !(/^in:g_[a-z0-9]+$/i.test(k) && keys.includes(k.slice(3)))) return; const c = C.clean(st); if (!C.isEmpty(c)) out[k] = c; }); return out; }
-    const cadreTarget = blk => blk.querySelector(':scope > .investigation-summary > .enq-sum') || blk; // la boîte qui a déjà un trait (Question, Ce que je sais…), sinon le bloc
+    /** 🟦 la boîte qui porte LE cadre d'un bloc (un seul par bloc, enquete-perso.css « UN SEUL CADRE ») : la seule boîte intérieure
+     *  de Question / Ce que je sais / Documents, de Conclusion et de Recherches sans résultat ; sinon le bloc lui-même */
+    const cadreTarget = blk => blk.querySelector(':scope > .investigation-summary > .enq-sum, :scope > .enq-conclusion:only-child, :scope > .enq-negatives:only-child') || blk;
     function eff(perso) {
         const p = fixPerso(clone(perso)), d = defaults();
         const custom = (Array.isArray(p.custom) ? p.custom : Array.isArray(d.custom) ? d.custom : []).filter(c => c && /^c_[a-z0-9]+$/i.test(String(c.id)));
@@ -393,6 +408,7 @@
 
     /* ═════════ les cadres à toi ═════════ */
     function customBody(c, ro) {
+        if (isX3(c)) return X3().body(c, {ro}, H3());
         if (c.kind === 'text') return c.text ? rich(c.text) : `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">📝</span><span class="empty-line-text">${esc(T(ro ? 'Vide.' : 'Vide : ✎ pour écrire.'))}</span></p>`;
         const items = Array.isArray(c.items) ? c.items : [], budget = c.kind === 'budget';
         const total = items.reduce((s, x) => s + num(x.amount), 0);
@@ -690,6 +706,7 @@
     async function reportPrep(id, perso, order) {
         const keys = (order || []).filter(k => AUTO.includes(k) || NEEDS_PERSON.includes(k)), e = eff(perso), fbs = e.fb.filter(b => (order || []).includes(b.id));
         if (fbs.some(b => ['people', 'auto'].includes(b.type))) keys.push('fiches');
+        await X3()?.prep?.(arr(e.custom).filter(c => (order || []).includes(c.id))); // 🔎 🌳 🔗 les cadres à toi qui lisent la base : lus avant d'écrire le rapport
         if (!keys.length && !fbs.length) return {};
         const r = await get('blocks', {id, keys: keys.filter(k => AUTO.includes(k) || k === 'fiches').join(',')});
         for (const b of fbs.filter(x => x.type === 'photo' && x.inquiry)) { try { r['ep:' + b.inquiry] = await A().api('ep', {op: 'get', id: Number(b.inquiry)}); } catch (error) { r['ep:' + b.inquiry] = {error: error.message}; } }
@@ -882,6 +899,7 @@
         const look = e.look;
         if (/^#[0-9a-f]{3,8}$/i.test(String(look.color || ''))) { page.style.setProperty('--enq-c', look.color); page.classList.add('enq-has-color'); }
         page.classList.toggle('enq-dense', look.density === 'compact'); page.classList.toggle('enq-airy', look.density === 'airy');
+        page.classList.toggle('enq-noframe', look.frame === 'none'); // 🟦 « Sans cadre » : seulement si on le choisit
         const h2 = page.querySelector(':scope > .page-header h2');
         if (h2 && look.icon && !h2.querySelector('.enq-ico')) h2.insertAdjacentHTML('afterbegin', `<span class="enq-ico" aria-hidden="true">${esc(String(look.icon).slice(0, 8))}</span> `);
         const cover = look.cover ? (data.media || []).find(m => Number(m.id) === Number(look.cover)) : null;
@@ -912,12 +930,12 @@
         };
         const grid = document.createElement('div'); grid.className = 'enq-grid'; grid.dataset.enqGrid = ''; grid.dataset.dndOff = ''; grid.dataset.ordOff = ''; // les blocs ont leur poignée à eux (heritage-dnd.js ne s'en mêle pas)
         (summary || meta || page.querySelector(':scope > .page-header'))?.after(grid);
-        const sum = (key, icon, title, body, acts = '') => `<div class="investigation-summary enq-sum-one"><article class="enq-sum" data-enq-sum="${key}"><div class="section-title enq-gen-head"><div><h3>${esc(icon)} ${esc(title)}</h3></div><div class="page-actions">${acts}</div></div><div class="enq-sum-body">${body}</div></article></div>`;
+        const sum = (key, icon, title, eyebrow, body, acts = '') => `<div class="investigation-summary enq-sum-one"><article class="enq-sum" data-enq-sum="${key}"><div class="section-title enq-gen-head"><div><span class="eyebrow">${esc(eyebrow)}</span><h3><span aria-hidden="true">${esc(icon)}</span> ${esc(title)}</h3></div><div class="page-actions">${acts}</div></div><div class="enq-sum-body">${body}</div></article></div>`;
         const pen = f => (ro ? '' : `<button type="button" class="icon-action icon-edit" data-enq-text="${f}" title="${esc(T('Écrire ici'))}" aria-label="${esc(T('Écrire ici'))}">${PEN}</button>`);
         const gen = {
-            question: () => sum('question', '❓', T('Question'), rich(inv.question || '—'), pen('question')),
-            known: () => sum('known', '💡', T('Ce que je sais'), inv.known_facts ? rich(inv.known_facts) : '<p>—</p>', pen('known_facts')),
-            documents: () => sum('documents', '📄', T('Documents disponibles'), docsHtml(e, inv.documents, ro), pen('documents')),
+            question: () => sum('question', '❓', T('Question'), T('QUESTION'), rich(inv.question || '—'), pen('question')),
+            known: () => sum('known', '💡', T('Ce que je sais'), T('CE QUE JE SAIS'), inv.known_facts ? rich(inv.known_facts) : '<p>—</p>', pen('known_facts')),
+            documents: () => sum('documents', '📄', T('Documents disponibles'), T('DOCUMENTS'), docsHtml(e, inv.documents, ro), pen('documents')),
             progress: () => head('progress', '📊', T('Avancement'), T('AVANCEMENT')) + progressHtml(e, data.items || [], inv.documents, ctx.ex?.elapsed || 0),
             persons: () => (parts.persons.length ? head('persons', '👥', T('Personnes liées'), T('PERSONNES')) : ''),
             diagrams: () => head('diagrams', '📊', T('Diagrammes'), T('DIAGRAMMES')),
@@ -939,6 +957,12 @@
             (parts[key] || []).forEach(el => blk.appendChild(el));
             if (!blk.children.length) return;
             const h = blk.querySelector('.section-title');
+            // 🟦 un seul cadre par bloc, le même pour tous (sauf une section, encadrée seulement sur demande, et un séparateur)
+            if (!group && !(fbb && fbb.type === 'divider')) {
+                const fr = cadreTarget(blk); fr.classList.add('cadre-box', 'enq-frame');
+                const fh = fr.querySelector(':scope > .section-title'); if (fh) fh.classList.add('cadre-head');
+                if (custom && /^#[0-9a-f]{6}$/i.test(String(custom.color || ''))) fr.style.setProperty('--enq-cc', custom.color);
+            }
             if (h) {
                 h.classList.add('enq-blk-head');
                 const acts = h.querySelector('.page-actions');
@@ -1107,7 +1131,15 @@
         undoToast(T('« {b} » enregistré', {b: names[field]}), {undo: async () => { await post('set_text', {investigation_id: id, field, value: r.before}); await reload?.(); }, redo: async () => { await post('set_text', {investigation_id: id, field, value}); await reload?.(); }});
         await reload?.();
     }
-    const custOf = (p, key) => own(p, 'custom').find(c => c.id === key);
+    /** un cadre à toi, ou une partie d'un bloc composé (« c_… / p_… ») */
+    const custIn = (list, ref) => { const [cid, pid] = String(ref).split('/'); const c = (Array.isArray(list) ? list : []).find(x => x && x.id === cid); return pid ? (Array.isArray(c?.parts) ? c.parts : []).find(x => x && x.id === pid) : c; };
+    const custOf = (p, key) => custIn(own(p, 'custom'), key);
+    /** l’adaptateur de l’hôte « enquete » pour la bibliothèque commune (heritage-blocs-communs.js) : où ranger (perso.custom), ↶ Annuler, consultation */
+    const H3 = () => ({host: 'enquete', linkHtml, cleanUrl, rich, toast, dialog, kiosk, pinsMap, get, post, invId: () => cur.id, undoToast, fail: (el, m) => (UI().fail && el ? UI().fail(el, m) : toast(m, 'error')),
+        getC: ref => custIn(E().custom, ref), saveC: (ref, mut, msg, opts) => save(p => { const x = custOf(p, ref); if (x) mut(x); }, msg, opts),
+        oldBody: (c, o) => (o.plain ? customReport(c) || `<p>—</p>` : customBody(c, o.ro)), oldReport: c => customReport(c) || '<p>—</p>'});
+    /** ⭐ / modèles : un cadre sans son contenu (gardés : colonnes, champs, objectif, parties) */
+    const custSkeleton = c => (X3()?.skeleton ? X3().skeleton(c) : {id: c.id, title: c.title, icon: c.icon, kind: c.kind, text: '', items: []});
 
     /* ═════════ les fenêtres ═════════ */
     function dialog(cls, eyebrow, title, body, {okLabel = T('Enregistrer'), withDefault = false} = {}) {
@@ -1128,7 +1160,7 @@
         const moreKeys = MORE.map(m => m[0]);
         const hiddenB = BUILTIN.filter(b => !moreKeys.includes(b[0]) && e.layout.hidden.includes(b[0]));
         const hiddenC = [...e.custom, ...e.groups].filter(c => e.layout.hidden.includes(c.id) && c.id !== target);
-        const card = (attrs, icon, name, hint, extra = '') => `<button type="button" class="enq-lib-card${extra ? ' is-there' : ''}" ${attrs}><span class="enq-lib-ico" aria-hidden="true">${esc(icon)}</span><b>${esc(name)}</b><small class="muted">${esc(hint)}</small>${extra}</button>`;
+        const card = (attrs, icon, name, hint, extra = '') => `<button type="button" class="enq-lib-card${extra ? ' is-there' : ''}" data-blk-lib-card ${attrs}><span class="enq-lib-ico" aria-hidden="true">${esc(icon)}</span><b>${esc(name)}</b><small class="muted">${esc(hint)}</small>${extra}</button>`;
         const moreCard = m => { const on = !e.layout.hidden.includes(m[0]), inHere = target && e.layout.parent[m[0]] === target;
             if (on && (!target || inHere)) return card(`disabled aria-disabled="true" data-enq-lib-there="${m[0]}"`, m[1], T(m[2]), T(m[3]), `<small class="enq-lib-there">✓ ${esc(T('déjà sur la page'))}</small>`);
             return card(`data-enq-lib-show="${m[0]}"`, m[1], T(m[2]), T(m[3]), on ? `<small class="enq-lib-there">${esc(T('déjà sur la page : le mettre ici'))}</small>` : ''); };
@@ -1138,11 +1170,16 @@
             if (mg) { const m = MORE.find(x => x[0] === mg); return moreCard([mg, ic, n, T('C’est le bloc « {b} » de la page', {b: `${m[1]} ${T(m[2])}`}), m[4], m[5]]); }
             return FB_TYPES.includes(k) ? card(`data-enq-lib-fb="${k}"`, ic, T(n), T(h)) : '';
         }), card('data-enq-lib-fb="photo"', '📷', T('Enquête photo'), T('Une enquête photo reliée : la photo, ses indices, sa date, les personnes'))].join('');
-        const secs = LIB_SECTIONS.map(([k, n]) => `<h3>${esc(T(n))}</h3><div class="enq-lib-grid" data-enq-lib-sec="${k}">${MORE.filter(m => m[5] === k).map(moreCard).join('')}</div>`).join('');
-        const dlg = dialog('enq-lib', g ? T('SECTION « {t} »', {t: g.title}) : T('BIBLIOTHÈQUE DES BLOCS'), `＋ ${T('Ajouter un bloc')}`, `${hiddenB.length || hiddenC.length ? `<h3>${esc(T('Blocs cachés'))}</h3><div class="enq-lib-grid">${hiddenB.map(b => card(`data-enq-lib-show="${b[0]}"`, b[1], T(b[2]), T(b[3]))).join('')}${hiddenC.map(c => card(`data-enq-lib-show="${c.id}"`, c.icon || (isGroup(c.id) ? '🗂' : '📝'), c.title, isGroup(c.id) ? T('Section') : T(KINDS[c.kind]?.[1] || ''))).join('')}</div>` : ''}
+        // 🗂 rubriques repliables + 🔍 recherche (heritage-blocs-communs.js) ; les sortes de la bibliothèque commune vont dans la rubrique qu'elles disent (ENQ_GROUP)
+        const xLib = X3()?.libFor ? X3().libFor('enquete') : X3()?.LIB || [], xGroup = k => X3()?.ENQ_GROUP?.[k] || '';
+        const xCard = ([k, h]) => card(`data-enq-lib-xkind="${k}"`, KINDS[k][0], T(KINDS[k][1]), T(h));
+        const grp = (k, n, inner, open = true) => `<details class="blk-lib-grp" data-blk-lib-grp="${k}"${open ? ' open' : ''}><summary><h3>${esc(n)}</h3></summary><div class="enq-lib-grid"${['hidden', 'own'].includes(k) ? '' : ` data-enq-lib-sec="${k}"`}>${inner}</div></details>`;
+        const secs = LIB_SECTIONS.map(([k, n]) => grp(k, T(n), MORE.filter(m => m[5] === k).map(moreCard).join('') + xLib.filter(([x]) => xGroup(x) === k).map(xCard).join(''))).join('');
+        const dlg = dialog('enq-lib', g ? T('SECTION « {t} »', {t: g.title}) : T('BIBLIOTHÈQUE DES BLOCS'), `＋ ${T('Ajouter un bloc')}`, `${X3()?.libSearchHtml ? X3().libSearchHtml() : ''}${hiddenB.length || hiddenC.length ? grp('hidden', T('Blocs cachés'), `${hiddenB.map(b => card(`data-enq-lib-show="${b[0]}"`, b[1], T(b[2]), T(b[3]))).join('')}${hiddenC.map(c => card(`data-enq-lib-show="${c.id}"`, c.icon || (isGroup(c.id) ? '🗂' : '📝'), c.title, isGroup(c.id) ? T('Section') : T(KINDS[c.kind]?.[1] || ''))).join('')}`) : ''}
             ${secs}
-            <h3>${esc(T('Comme dans les fiches'))}</h3><div class="enq-lib-grid" data-enq-lib-sec="fiches">${fbCards}</div>
-            <h3>${esc(T('Tes propres cadres'))}</h3><div class="enq-lib-grid">${PRESETS.map(([n, ic, k], i) => card(`data-enq-lib-preset="${i}"`, ic, T(n), T(KINDS[k][1]))).join('')}${card('data-enq-lib-blank', '✎', T('Un cadre vide…'), T('Ton titre, ton icône : texte, liste ou budget'))}${target ? '' : card('data-enq-lib-group', '🗂', T('Une section…'), T('Un grand titre qui range plusieurs blocs'))}</div>`, {okLabel: ''});
+            ${grp('fiches', T('Comme dans les fiches'), fbCards)}
+            ${grp('own', T('Tes propres cadres'), `${PRESETS.map(([n, ic, k], i) => card(`data-enq-lib-preset="${i}"`, ic, T(n), T(KINDS[k][1]))).join('')}${xLib.filter(([x]) => !LIB_SECTIONS.some(([k]) => k === xGroup(x))).map(xCard).join('')}${card('data-enq-lib-blank', '✎', T('Un cadre vide…'), T('Ton titre, ton icône, ta couleur : texte, liste, budget, tableau…'))}${target ? '' : card('data-enq-lib-group', '🗂', T('Une section…'), T('Un grand titre qui range plusieurs blocs'))}`)}`, {okLabel: ''});
+        X3()?.libSearch?.(dlg);
         dlg.addEventListener('click', async ev => {
             const s = ev.target.closest('[data-enq-lib-show]'), pr = ev.target.closest('[data-enq-lib-preset]'), bl = ev.target.closest('[data-enq-lib-blank]'), gr = ev.target.closest('[data-enq-lib-group]');
             if (s) { dlg.close(); const k = s.dataset.enqLibShow; await save(p => { const L = own(p, 'layout'); L.hidden = L.hidden.filter(x => x !== k); if (target && !isGroup(k)) { L.parent = obj(L.parent); L.parent[k] = target; L.order = [...L.order.filter(x => x !== k), k]; } }, target ? T('Bloc « {b} » ajouté dans « {s} »', {b: blockLabel(e, k), s: g.title}) : T('Bloc « {b} » ajouté', {b: blockLabel(e, k)})); }
@@ -1151,10 +1188,12 @@
             else if (gr) { dlg.close(); openGroupDialog(null); }
             else if (ev.target.closest('[data-enq-lib-fb]')) { dlg.close(); addFb(ev.target.closest('[data-enq-lib-fb]').dataset.enqLibFb, target); }
             else if (ev.target.closest('[data-enq-lib-preset-text]')) { dlg.close(); await addCustom({title: T('Texte'), icon: '📝', kind: 'text', group: target}); }
+            else if (ev.target.closest('[data-enq-lib-xkind]')) { dlg.close(); const k = ev.target.closest('[data-enq-lib-xkind]').dataset.enqLibXkind; await addCustom({title: T(KINDS[k][1]), icon: KINDS[k][0], kind: k, group: target}); }
         });
     }
-    async function addCustom({title, icon, kind, group = ''}) {
-        const c = {id: uid('c_'), title: String(title).slice(0, 80), icon: String(icon || '').slice(0, 8), kind: KINDS[kind] ? kind : 'text', text: '', items: []};
+    async function addCustom({title, icon, kind, group = '', color = ''}) {
+        const k = KINDS[kind] ? kind : 'text';
+        const c = {id: uid('c_'), title: String(title).slice(0, 80), icon: String(icon || '').slice(0, 8), kind: k, text: '', items: [], ...(X3()?.KINDS?.[k] ? X3().fresh(k) : {}), ...(/^#[0-9a-f]{6}$/i.test(String(color || '')) ? {color} : {})};
         await save(p => { own(p, 'custom').push(c); const L = own(p, 'layout'); L.order = [...L.order.filter(k => k !== c.id), c.id]; L.hidden = L.hidden.filter(k => k !== c.id); if (group) { L.parent = obj(L.parent); L.parent[c.id] = group; } }, T('Cadre « {t} » ajouté', {t: c.title}));
     }
     /* 🗂 les sections : un grand titre (sur-titre, icône) qui range plusieurs blocs */
@@ -1225,13 +1264,16 @@
     }
     function openCustomDialog(key, group = '') {
         const c = key ? E().custom.find(x => x.id === key) : null;
-        const dlg = dialog('enq-cust-dlg', T('CADRE À TOI'), c ? T('Titre et icône du cadre') : T('Un cadre à toi'), `<div class="form-grid"><label class="span-2">${esc(T('Titre'))}<input name="title" maxlength="80" required value="${esc(c?.title || '')}" placeholder="${esc(T('Ex. Hypothèses'))}"></label><label>${esc(T('Icône'))}<input name="icon" maxlength="8" value="${esc(c?.icon || '📝')}"></label>${c ? '' : `<label>${esc(T('Sorte'))}<select name="kind">${Object.entries(KINDS).map(([k, [ic, l]]) => `<option value="${k}">${ic} ${esc(T(l))}</option>`).join('')}</select></label>`}</div>`);
+        const col0 = /^#[0-9a-f]{6}$/i.test(String(c?.color || '')) ? c.color : '';
+        const dlg = dialog('enq-cust-dlg', T('CADRE À TOI'), c ? T('Titre et icône du cadre') : T('Un cadre à toi'), `<div class="form-grid"><label class="span-2">${esc(T('Titre'))}<input name="title" maxlength="80" required value="${esc(c?.title || '')}" placeholder="${esc(T('Ex. Hypothèses'))}"></label><label>${esc(T('Icône'))}<input name="icon" maxlength="8" value="${esc(c?.icon || '📝')}"></label>${c ? '' : `<label>${esc(T('Sorte'))}<select name="kind">${Object.entries(KINDS).map(([k, [ic, l]]) => `<option value="${k}">${ic} ${esc(T(l))}</option>`).join('')}</select></label>`}</div>
+            <fieldset class="enq-look-f"><legend>${esc(T('Couleur'))}</legend><div class="enq-swatches">${['', ...COLORS].map(x => `<label class="enq-swatch${x ? '' : ' is-none'}" title="${esc(x || T('Sans couleur'))}"${x ? ` style="--sw:${x}"` : ''}><input type="radio" name="color" value="${x}"${col0 === x ? ' checked' : ''}><span>${x ? '' : '∅'}</span></label>`).join('')}</div></fieldset>`);
         dlg.querySelector('form').addEventListener('submit', async ev => {
             ev.preventDefault(); const f = ev.target, title = f.title.value.trim();
             if (!title) { UI().fail ? UI().fail(f.title, T('Donne un titre au cadre.')) : toast(T('Donne un titre au cadre.'), 'error'); return; }
             dlg.close();
-            if (c) await save(p => { const x = custOf(p, key); if (x) { x.title = title.slice(0, 80); x.icon = f.icon.value.trim().slice(0, 8); } }, T('Cadre « {t} » renommé', {t: title}));
-            else await addCustom({title, icon: f.icon.value.trim(), kind: f.kind.value, group});
+            const color = f.querySelector('[name=color]:checked')?.value || '';
+            if (c) await save(p => { const x = custOf(p, key); if (x) { x.title = title.slice(0, 80); x.icon = f.icon.value.trim().slice(0, 8); if (color) x.color = color; else delete x.color; } }, T('Cadre « {t} » renommé', {t: title}));
+            else await addCustom({title, icon: f.icon.value.trim(), kind: f.kind.value, group, color});
         });
     }
     /** 🔘 les boutons du haut et le ⋯ : chacun à sa place (Bouton dans la rangée, Dans ⋯, Caché), dans l'ordre choisi.
@@ -1283,10 +1325,11 @@
         const dlg = dialog('enq-look-dlg', T('PAGE DE L’ENQUÊTE'), `🎨 ${T('Apparence')}`, `<fieldset class="enq-look-f"><legend>${esc(T('Couleur'))}</legend><div class="enq-swatches">${['', ...COLORS].map(c => `<label class="enq-swatch${c ? '' : ' is-none'}" title="${esc(c || T('Sans couleur'))}"${c ? ` style="--sw:${c}"` : ''}><input type="radio" name="color" value="${c}"${(look.color || '') === c ? ' checked' : ''}><span>${c ? '' : '∅'}</span></label>`).join('')}<label class="enq-swatch is-own" title="${esc(T('Une autre couleur'))}"><input type="radio" name="color" value="own"${look.color && !COLORS.includes(look.color) ? ' checked' : ''}><input type="color" name="own" value="${esc(look.color && !COLORS.includes(look.color) ? look.color : '#055dff')}" aria-label="${esc(T('Une autre couleur'))}"></label></div></fieldset>
             <fieldset class="enq-look-f"><legend>${esc(T('Icône'))}</legend><div class="enq-icons">${['', ...ICONS].map(ic => `<label class="enq-iconpick"><input type="radio" name="icon" value="${esc(ic)}"${(look.icon || '') === ic ? ' checked' : ''}><span>${ic ? esc(ic) : '∅'}</span></label>`).join('')}</div><label>${esc(T('ou une autre'))} <input name="icon_own" maxlength="8" value="${esc(look.icon && !ICONS.includes(look.icon) ? look.icon : '')}"></label></fieldset>
             <fieldset class="enq-look-f"><legend>${esc(T('Image de couverture'))}</legend>${imgs.length ? `<div class="enq-covers"><label class="enq-coverpick"><input type="radio" name="cover" value="0"${look.cover ? '' : ' checked'}><span>∅ ${esc(T('Aucune'))}</span></label>${imgs.map(m => `<label class="enq-coverpick"><input type="radio" name="cover" value="${Number(m.id)}"${Number(look.cover) === Number(m.id) ? ' checked' : ''}><img src="media/${encodeURIComponent(m.thumbnail || m.filename)}" alt="${esc(m.title || '')}"></label>`).join('')}</div>` : `<p class="muted">${esc(T('Ajoute une image dans les pièces de l’enquête pour en faire la couverture.'))}</p>`}</fieldset>
-            <fieldset class="enq-look-f"><legend>${esc(T('Espacement'))}</legend><div class="enq-check-list is-row">${[['', 'Normal'], ['compact', 'Compacte'], ['airy', 'Aérée']].map(([v, l]) => `<label class="radio-line"><input type="radio" name="density" value="${v}"${(look.density || '') === v ? ' checked' : ''}> ${esc(T(l))}</label>`).join('')}</div></fieldset>`, {withDefault: true});
+            <fieldset class="enq-look-f"><legend>${esc(T('Espacement'))}</legend><div class="enq-check-list is-row">${[['', 'Normal'], ['compact', 'Compacte'], ['airy', 'Aérée']].map(([v, l]) => `<label class="radio-line"><input type="radio" name="density" value="${v}"${(look.density || '') === v ? ' checked' : ''}> ${esc(T(l))}</label>`).join('')}</div></fieldset>
+            <fieldset class="enq-look-f"><legend>${esc(T('Cadres des blocs'))}</legend><div class="enq-check-list is-row">${[['', 'Le même cadre pour tous (trait noir, ombre bleue)'], ['none', 'Sans cadre']].map(([v, l]) => `<label class="radio-line"><input type="radio" name="frame" value="${v}"${(look.frame || '') === v ? ' checked' : ''}> ${esc(T(l))}</label>`).join('')}</div></fieldset>`, {withDefault: true});
         dlg.querySelector('form').addEventListener('submit', async ev => {
             ev.preventDefault(); const f = ev.target, cv = f.querySelector('[name=color]:checked')?.value || '';
-            const next = {color: cv === 'own' ? f.own.value : cv, icon: (f.icon_own.value.trim() || f.querySelector('[name=icon]:checked')?.value || '').slice(0, 8), cover: Number(f.querySelector('[name=cover]:checked')?.value) || 0, density: f.querySelector('[name=density]:checked')?.value || ''};
+            const next = {color: cv === 'own' ? f.own.value : cv, icon: (f.icon_own.value.trim() || f.querySelector('[name=icon]:checked')?.value || '').slice(0, 8), cover: Number(f.querySelector('[name=cover]:checked')?.value) || 0, density: f.querySelector('[name=density]:checked')?.value || '', frame: f.querySelector('[name=frame]:checked')?.value === 'none' ? 'none' : ''};
             alsoDefault(dlg, 'look', {...next, cover: 0}); dlg.close();
             await save(p => { p.look = next; }, T('Apparence changée'));
         });
@@ -1362,7 +1405,7 @@
     }
     /** ⭐ ce rangement pour les nouvelles enquêtes (les cadres sans leur contenu) ; ↶ Annuler */
     function asDefault() {
-        const e = E(), d = {layout: e.layout, groups: e.groups, cadres: e.cadres, fb: e.fb.map(b => (b.type === 'photo' ? {...b, inquiry: 0} : b)), custom: e.custom.map(c => ({id: c.id, title: c.title, icon: c.icon, kind: c.kind, text: '', items: []})), statuses: e.statuses, fields: e.fields, buttonsOff: e.buttonsOff, head: e.head, look: {...e.look, cover: 0}};
+        const e = E(), d = {layout: e.layout, groups: e.groups, cadres: e.cadres, fb: e.fb.map(b => (b.type === 'photo' ? {...b, inquiry: 0} : b)), custom: e.custom.map(custSkeleton), statuses: e.statuses, fields: e.fields, buttonsOff: e.buttonsOff, head: e.head, look: {...e.look, cover: 0}};
         const act = () => lsSet(KEY, clone(d));
         if (A().undoLocalChange) A().undoLocalChange(T('Les nouvelles enquêtes auront cette page'), [KEY], act, () => cur.ctx?.reload?.());
         else { act(); toast(T('Les nouvelles enquêtes auront cette page')); }
@@ -1380,7 +1423,7 @@
             if (!name) { toast(T('Donne un nom au modèle.'), 'error'); return; }
             const m = {id: uid('m_'), name: name.slice(0, 80), icon: f.icon.value.trim().slice(0, 8) || '🧩', question: f.question.checked ? String(inv.question || '') : '',
                 items: f.items.checked ? items.map(it => [it.kind, it.title, ['to_explore_priority', 'to_explore'].includes(it.status) ? it.status : 'to_explore', it.url || '']) : [],
-                perso: {layout: e.layout, groups: e.groups, cadres: e.cadres, fb: e.fb.map(b => (b.type === 'photo' ? {...b, inquiry: 0} : b)), ...(f.content.checked && Object.keys(e.bx).length ? {bx: clone(e.bx)} : {}), custom: e.custom.map(c => (f.content.checked ? clone(c) : {id: c.id, title: c.title, icon: c.icon, kind: c.kind, text: '', items: []})), statuses: e.statuses, fields: e.fields, buttonsOff: e.buttonsOff, head: e.head, look: {...e.look, cover: 0}}};
+                perso: {layout: e.layout, groups: e.groups, cadres: e.cadres, fb: e.fb.map(b => (b.type === 'photo' ? {...b, inquiry: 0} : b)), ...(f.content.checked && Object.keys(e.bx).length ? {bx: clone(e.bx)} : {}), custom: e.custom.map(c => (f.content.checked ? clone(c) : custSkeleton(c))), statuses: e.statuses, fields: e.fields, buttonsOff: e.buttonsOff, head: e.head, look: {...e.look, cover: 0}}};
             dlg.close();
             const act = () => lsSet(MKEY, [...models(), m]);
             if (A().undoLocalChange) A().undoLocalChange(T('Modèle « {n} » enregistré : « 🗂 Depuis un modèle… »', {n: m.name}), [MKEY], act); else { act(); toast(T('Modèle « {n} » enregistré', {n: m.name})); }
@@ -1404,6 +1447,7 @@
     function bind(page, ctx) {
         const id = cur.id, ro = kiosk(), e = () => E();
         try { X2()?.bind?.(page, ctx, host2()); } catch (error) { console.error(error); }
+        try { X3()?.bind?.(page, H3()); } catch (error) { console.error(error); }
         page.addEventListener('click', async ev => {
             const t = ev.target.closest('button, [data-enq-org]'); if (!t || !page.contains(t)) return;
             const d = t.dataset;
@@ -1461,7 +1505,7 @@
             if (d.enqBfold) { const k = d.enqBfold; return save(p => { const L = own(p, 'layout'); L.folded = L.folded.includes(k) ? L.folded.filter(x => x !== k) : [...L.folded, k]; }, '', {quiet: true}); }
             if (d.enqCedit) return openCustomDialog(d.enqCedit);
             if (d.enqText) { const f = d.enqText, host = t.closest('.enq-sum')?.querySelector('.enq-sum-body'); return openEditor(host, {value: ctx.inv[f] || '', rich: f === 'known_facts', label: f, save: v => saveText(f, v)}); }
-            if (d.enqCtext) { const k = d.enqCtext, c = e().custom.find(x => x.id === k), host = page.querySelector(`[data-enq-cbody="${CSS.escape(k)}"]`); return openEditor(host, {value: c?.text || '', rich: true, label: c?.title || '', save: v => save(p => { const x = custOf(p, k); if (x) x.text = v.slice(0, 60000); }, T('Cadre « {t} » enregistré', {t: c?.title || ''}))}); }
+            if (d.enqCtext) { const k = d.enqCtext, c = custIn(e().custom, k), host = page.querySelector(`[data-enq-cbody="${CSS.escape(k)}"]`); return openEditor(host, {value: c?.text || '', rich: true, label: c?.title || '', save: v => save(p => { const x = custOf(p, k); if (x) x.text = v.slice(0, 60000); }, T('Cadre « {t} » enregistré', {t: c?.title || ''}))}); }
             if (d.enqCiDel !== undefined) { const k = t.closest('[data-enq-cbody]').dataset.enqCbody, i = Number(d.enqCiDel); return save(p => { const x = custOf(p, k); if (x && Array.isArray(x.items)) x.items.splice(i, 1); }, T('Ligne retirée')); }
             if (d.enqDocPiste) { const line = docLines(ctx.inv.documents).find(l => hash(l) === d.enqDocPiste); if (!line) return; const u = cleanUrl(docUrl(line)); return addPiste({kind: u ? 'link' : 'document', title: docTitle(line), url: u, cote: cotesIn(line)[0] || '', docKey: d.enqDocPiste}); }
             if (d.enqDocSource) return docToSource(d.enqDocSource);
@@ -1576,18 +1620,28 @@
         if (fbb) { if (fbb.type === 'divider') return `<h2>${esc(fbTitle(fbb))}</h2>`; const body = fbBody(fbb, e, {plain: true, ro: true}, auto || {}); return `<h2>${esc(fbKind(fbb.type)[1])} ${esc(fbTitle(fbb))}</h2>${body.replace(/<form[\s\S]*?<\/form>/g, '').replace(/<button\b[^>]*>/g, '<span>').replace(/<\/button>/g, '</span>').replace(/<iframe[\s\S]*?<\/iframe>/g, '')}`; }
         const m = MORE.find(x => x[0] === key);
         if (m) { const body = moreBody(key, e, {data: d, inv: d.investigation}, {plain: true, ro: true}, auto || {}); return `<h2>${esc(m[1])} ${esc(T(m[2]))}</h2>${body.replace(/<form[\s\S]*?<\/form>/g, '')}`; }
-        const c = e.custom.find(x => x.id === key); if (!c) return '';
-        if (c.kind === 'text') return c.text ? `<h2>${esc(c.icon || '')} ${esc(c.title)}</h2>${reportText(c.text)}` : '';
+        const c = custIn(e.custom, key); if (!c) return '';
+        if (isX3(c)) return X3().report(c, H3());
+        const b = customReport(c);
+        return b ? `<h2>${esc(c.icon || '')} ${esc(c.title)}</h2>${b}` : '';
+    }
+    /** le contenu d'un cadre texte, liste ou budget pour le rapport ('' : vide) */
+    function customReport(c) {
+        if (c.kind === 'text') return c.text ? reportText(c.text) : '';
         const items = Array.isArray(c.items) ? c.items : []; if (!items.length) return '';
         const total = items.reduce((s, x) => s + num(x.amount), 0);
-        return `<h2>${esc(c.icon || '')} ${esc(c.title)}</h2><ul>${items.map(x => `<li>${c.kind === 'budget' ? '' : x.done ? '☑ ' : '☐ '}${esc(x.t)}${c.kind === 'budget' ? ` — ${esc(money(num(x.amount)))}` : ''}</li>`).join('')}</ul>${c.kind === 'budget' ? `<p><b>${esc(T('Total'))} : ${esc(money(total))}</b></p>` : ''}`;
+        return `<ul>${items.map(x => `<li>${c.kind === 'budget' ? '' : x.done ? '☑ ' : '☐ '}${esc(x.t)}${c.kind === 'budget' ? ` — ${esc(money(num(x.amount)))}` : ''}</li>`).join('')}</ul>${c.kind === 'budget' ? `<p><b>${esc(T('Total'))} : ${esc(money(total))}</b></p>` : ''}`;
     }
     const reportCss = '.enq-rt p{margin:3pt 0}.enq-rt ul,.enq-rt ol{margin:3pt 0 3pt 16pt;padding:0}.enq-prog-nums{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6pt 14pt}'
         + '.enq-rpt-sect{margin:18pt 0 2pt;border-bottom:2px solid #333}.enq-rpt-sect h1{font-size:16pt;margin:0}.enq-rpt-sect small{letter-spacing:.08em;color:#666}'
         + '.enq-tree-row{display:flex;gap:6pt;margin:3pt 0}.enq-tree-c{flex:1;border:1px solid #bbb;padding:3pt;font-size:9pt;display:grid}.enq-tree-c span{display:grid}.enq-kv dt{font-weight:bold;float:left;clear:left;width:28mm}.enq-kv dd{margin:0 0 3pt 30mm}'
         + '.enq-life,.enq-xlist,.enq-dl,.enq-letters,.enq-clist,.enq-time{margin:3pt 0 3pt 14pt;padding:0}.enq-life-gap{color:#a00}.enq-dl .is-late{color:#a00}.enq-postit{border:1px solid #bbb;background:#fff7b0;padding:6pt}'
-        + '.enq-pc{border:1px solid #bbb;padding:4pt 6pt;margin:4pt 0}.enq-pc-cols{display:flex;gap:10pt}.enq-pc-col{flex:1}.enq-pc-col h4{margin:2pt 0}.enq-gal{display:flex;flex-wrap:wrap;gap:6pt}.enq-gal figure{margin:0;width:40mm;font-size:8pt}.enq-gal img{width:40mm;height:30mm;object-fit:cover}.enq-time-bar{display:none}.enq-map-legend{margin:0 0 0 14pt;padding:0}';
+        + '.enq-pc{border:1px solid #bbb;padding:4pt 6pt;margin:4pt 0}.enq-pc-cols{display:flex;gap:10pt}.enq-pc-col{flex:1}.enq-pc-col h4{margin:2pt 0}.enq-gal{display:flex;flex-wrap:wrap;gap:6pt}.enq-gal figure{margin:0;width:40mm;font-size:8pt}.enq-gal img{width:40mm;height:30mm;object-fit:cover}.enq-time-bar{display:none}.enq-map-legend{margin:0 0 0 14pt;padding:0}'
+        + (X3()?.reportCss || '');
 
     ext.enqPerso = {prepare, paint, linkHtml, kanbanCols, colOfItem: it => colOfItem(it), setItemCol, itemMenu, rich, cleanUrl, cotesIn, printChoices, printBlocks, reportText, reportDocs, reportBlock, reportPrep, reportWrap, reportCss, statusWord, MORE, flatOrder,
-        modelTemplates, renameModel, deleteModel, models, eff, defaults, KEY, MKEY};
+        modelTemplates, renameModel, deleteModel, models, eff, defaults, KEY, MKEY,
+        /** 🧱 ce que les Fiches empruntent pour leurs blocs riches (heritage-fiches.js, hôte « fiche » de heritage-blocs-communs.js) */
+        hostKit: () => ({linkHtml, cleanUrl, rich, dialog, pinsMap, get, post, toast, fail: (el, m) => (UI().fail && el ? UI().fail(el, m) : toast(m, 'error')),
+            oldBody: (c, o) => (o.plain ? customReport(c) || '<p>—</p>' : customBody(c, o.ro)), oldReport: c => customReport(c) || '<p>—</p>'})};
 })();

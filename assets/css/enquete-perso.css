@@ -36,12 +36,41 @@
 .enq-org-btn.is-active { background: var(--blue-soft); border-color: var(--blue-bright); }
 .enq-meta-bar { gap: 6px; flex-wrap: wrap; }
 
-/* ── question, ce que je sais, documents : un bloc chacun (le style des encadrés gardé) ── */
-.enq-blk .investigation-summary.enq-sum-one { display: block; margin: 0; }
-.enq-blk .enq-sum { white-space: normal; min-width: 0; overflow-wrap: anywhere; }
-.enq-sum .section-title { margin: 0 0 8px; }
-.enq-sum .section-title h3 { margin: 0; font-size: 14px; text-transform: uppercase; letter-spacing: .06em; }
+/* ── 🟦 UN SEUL CADRE pour tous les blocs de la page (intégrés, blocs en plus, cadres à toi, « Comme dans les fiches ») ──
+ * Avant, chaque famille de blocs avait son trait (ou rien) : Question dans un encadré, Conclusion encadrée dans un bloc encadré
+ * (deux traits), Pièces, Diagrammes, Tableaux sans trait, des marges différentes. Maintenant, paint() (heritage-enquete-perso.js)
+ * pose .enq-frame (+ .cadre-box, le bloc de l'app) sur UNE boîte par bloc — le bloc lui-même, ou sa seule boîte intérieure
+ * (Question / Ce que je sais / Documents, Conclusion, Recherches sans résultat) — et .cadre-head sur son en-tête : même trait,
+ * même ombre, même marge, même en-tête (sur-titre + titre, boutons à droite), toute la largeur de sa colonne. Rien d'autre n'a de
+ * trait autour. « Sans cadre » : un choix de l'Apparence (.enq-noframe), jamais le départ. Une section (🗂) n'est encadrée que
+ * si on le demande (« Cadre autour : oui ») ; un séparateur n'a pas de cadre. */
+.enq-perso { --enq-pad: 14px; }
+.enq-perso.enq-dense { --enq-pad: 9px; }
+.enq-perso.enq-airy { --enq-pad: 22px; }
+.enq-grid .enq-frame { border: var(--line); border-radius: 0; box-shadow: var(--shadow-small); background: var(--card-bg); color: var(--ink); padding: 0 var(--enq-pad) var(--enq-pad); margin: 0; min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+.enq-grid .enq-frame.cadre-pad-auto:not(.has-cadre-pd) { padding: 0 var(--enq-pad) var(--enq-pad) !important; }
+.enq-grid .enq-frame > .enq-blk-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin: 0 calc(-1 * var(--enq-pad)) 12px; padding: 10px var(--enq-pad); border-bottom: var(--line); background: var(--card-head-bg); min-height: 0; }
+.enq-grid .enq-frame > .enq-blk-head > div:first-child { min-width: 0; flex: 1 1 10rem; }
+.enq-grid .enq-frame > .enq-blk-head h3 { margin: 0; font-size: 17px; line-height: 1.25; text-transform: none; letter-spacing: 0; overflow-wrap: anywhere; }
+.enq-grid .enq-frame > .enq-blk-head .eyebrow { display: block; }
+.enq-grid .enq-frame > .enq-blk-head .page-actions { margin: 0; }
+.enq-blk.is-folded .enq-frame > .enq-blk-head { margin-bottom: 0; border-bottom: 0; }
+.enq-blk.is-folded .enq-frame { padding-bottom: 0; }
+.enq-blk > .investigation-summary.enq-sum-one { display: block; margin: 0; padding: 0; border: 0; }
 .enq-gen-head h3 { overflow-wrap: anywhere; }
+/* 🟦 « Sans cadre » (Apparence) : seulement si on le choisit */
+.enq-noframe .enq-grid .enq-frame { border-color: transparent; box-shadow: none; background: transparent; }
+.enq-noframe .enq-grid .enq-frame > .enq-blk-head { background: transparent; }
+/* sombre : le même cadre, sur un fond sombre même quand une apparence claire a posé ses couleurs sur la page */
+:root[data-theme="dark"] .enq-grid .enq-frame { background: #242424; color: #e8e8e8; }
+:root[data-theme="dark"] .enq-grid .enq-frame > .enq-blk-head { background: #2e2e2e; }
+:root[data-theme="dark"] .enq-noframe .enq-grid .enq-frame, :root[data-theme="dark"] .enq-noframe .enq-grid .enq-frame > .enq-blk-head { background: transparent; }
+/* une couleur à l'enquête (Apparence) : le haut de chaque cadre, pareil pour tous */
+.enq-has-color .enq-grid .enq-frame { border-top: 4px solid var(--enq-c); }
+.enq-has-color .enq-blk.enq-group { border-top-color: var(--enq-c); }
+/* 🎨 la couleur d'un cadre à toi : son sur-titre et un liseré dans l'en-tête (le trait du cadre ne change pas) */
+.enq-grid .enq-frame[style*="--enq-cc"] > .enq-blk-head { box-shadow: inset 5px 0 0 var(--enq-cc); }
+.enq-grid .enq-frame[style*="--enq-cc"] > .enq-blk-head .eyebrow { color: var(--enq-cc); }
 
 /* ── texte mis en forme, @mentions, cotes ── */
 .enq-rt p { margin: 0 0 6px; white-space: pre-wrap; }
@@ -119,10 +148,6 @@
 .enq-prog-nums { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .enq-prog-nums b { font-size: 1.25em; }
 
-/* ── cadres à toi et avancement : un encadré comme Question / Ce que je sais (lisible en clair et en sombre) ── */
-.enq-blk.enq-custom, .enq-blk[data-enq-blk="progress"] { border: 2px solid var(--ink); background: var(--card-bg); color: var(--ink); padding: 14px 16px; }
-.enq-blk.enq-custom > .section-title, .enq-blk[data-enq-blk="progress"] > .section-title { margin: 0 0 8px; }
-:root[data-theme="dark"] .enq-blk.enq-custom, :root[data-theme="dark"] .enq-blk[data-enq-blk="progress"] { background: #2a2a2a; border-color: #444; color: #e8e8e8; }
 /* ── cadres à toi ── */
 .enq-clist { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; }
 .enq-clist li { display: flex; gap: 6px; align-items: flex-start; min-width: 0; }
@@ -134,19 +159,190 @@
 .enq-ci-add input[name=t] { flex: 1 1 10rem; min-width: 0; }
 .enq-ci-add input[name=amount] { flex: 0 1 7rem; min-width: 0; }
 
+/* ── 🧩 cadres à toi plus poussés (heritage-blocs-communs.js) : tableau, frise, galerie, liens, fiche à champs, compteur,
+ *    questions-réponses, bloc composé — dans le cadre commun ; rien ne déborde à 390 px (le tableau défile dans sa boîte) ── */
+.enq-k-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.enq-k-tablewrap { max-width: 100%; overflow-x: auto; }
+.enq-k-table { width: 100%; }
+.enq-k-table th button { border: 0; background: none; font: inherit; font-weight: 700; cursor: pointer; color: inherit; padding: 0; text-align: left; }
+.enq-k-table td { vertical-align: top; overflow-wrap: anywhere; }
+.enq-k-table .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.enq-k-table td.enq-k-acts, .enq-k-table th.enq-k-acts { white-space: nowrap; width: 1%; }
+.enq-k-table tfoot td { border-top: 2px solid var(--ink); }
+.enq-k-fields dd input[type=checkbox] { margin: 0; }
+.enq-k-tl { position: relative; height: 34px; margin: 4px 10px 8px; }
+.enq-k-tl-line { position: absolute; left: 0; right: 0; top: 9px; border-top: 3px solid var(--enq-c, var(--blue-bright, #055dff)); }
+.enq-k-tl-dot { position: absolute; top: 4px; width: 13px; height: 13px; margin-left: -6.5px; border-radius: 50%; background: var(--card-bg); border: 3px solid var(--enq-c, var(--blue-bright, #055dff)); box-sizing: border-box; }
+.enq-k-tl-y { position: absolute; top: 18px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.enq-k-tl-y.is-a { left: -10px; } .enq-k-tl-y.is-b { right: -10px; }
+.enq-k-tl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.enq-k-tl-list li { display: grid; grid-template-columns: minmax(6rem, max-content) minmax(0, 1fr) auto; gap: 8px; align-items: baseline; min-width: 0; }
+.enq-k-tl-list time { font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.enq-k-tl-list span { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .enq-k-tl-list li { grid-template-columns: minmax(0, 1fr) auto; } .enq-k-tl-list li > span { grid-column: 1; } }
+.enq-k-gal figcaption { display: flex; flex-wrap: wrap; gap: 2px 4px; align-items: center; }
+.enq-k-links li { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.enq-k-count { margin: 0 0 6px; font-size: 1.05em; }
+.enq-k-count b { font-size: 1.5em; font-variant-numeric: tabular-nums; }
+.enq-k-bar { height: 14px; border: 2px solid var(--ink); background: #eef0f3; overflow: hidden; }
+.enq-k-bar span { display: block; height: 100%; background: #1aa34a; }
+.enq-k-qa { display: grid; gap: 8px; }
+.enq-k-q { border-left: 4px solid #c98f00; padding: 4px 0 4px 10px; min-width: 0; }
+.enq-k-q.is-done { border-left-color: #1aa34a; }
+.enq-k-q-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.enq-k-q-head > b { flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
+.enq-k-q-head select { max-width: 100%; }
+.enq-k-a { margin-top: 4px; min-width: 0; }
+.enq-k-a .muted { margin: 0; }
+.enq-k-parts { display: grid; gap: 14px; }
+.enq-k-part { min-width: 0; }
+.enq-k-part + .enq-k-part { border-top: 1px solid var(--line-color); padding-top: 10px; }
+.enq-k-part-h { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin-bottom: 6px; }
+.enq-k-part-h h4 { margin: 0; flex: 1 1 10rem; min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
+.enq-k-part-tools { display: inline-flex; flex-wrap: wrap; gap: 2px; }
+.enq-k-collist { display: grid; gap: 6px; }
+.enq-k-colrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px; border: 1px solid var(--line-color); }
+.enq-k-colrow input[name=n] { flex: 1 1 9rem; min-width: 0; }
+.enq-k-colrow input[name=o] { flex: 1 1 100%; min-width: 0; }
+.enq-k-colrow select { max-width: 100%; }
+.enq-k-form > * { min-width: 0; }
+:root[data-theme="dark"] .enq-k-bar { background: #262a31; }
+:root[data-theme="dark"] .enq-k-tl-y { color: #a5abb6; }
+/* ── 🧱 la suite de la bibliothèque commune (heritage-blocs-communs2.js) : carte, recherche enregistrée, extrait d'acte, grille des sources,
+ *    kanban, échéancier, courriers, temps passé, petit arbre, arbre des hypothèses, lien vers une enquête, note vocale, croquis ── */
+.enq-k-wait { margin: 4px 0; }
+.enq-k-maplist { margin: 6px 0; }
+.enq-k-maplist li { overflow-wrap: anywhere; }
+.enq-k-qhead { margin: 0 0 4px; overflow-wrap: anywhere; }
+.enq-k-qans { margin: 0 0 4px; padding: 6px 8px; border-left: 4px solid var(--blue-bright, #055dff); background: color-mix(in srgb, var(--blue-bright, #055dff) 7%, transparent); overflow-wrap: anywhere; }
+.enq-k-qres { columns: 2 14rem; column-gap: 18px; }
+.enq-k-qres li { break-inside: avoid; }
+.enq-k-txs { display: grid; gap: 12px; }
+.enq-k-tx { margin: 0; min-width: 0; }
+.enq-k-txpic { display: block; width: 100%; max-height: 420px; background: #f3f1ec; border: 1px solid var(--line-color); }
+.enq-k-txpic.is-full { max-height: 560px; }
+.enq-k-txtext { margin-top: 6px; padding: 6px 10px; border-left: 3px solid #c98f00; font-family: Georgia, "Times New Roman", serif; overflow-wrap: anywhere; }
+.enq-k-txtext p { margin: 2px 0; }
+.enq-k-tx figcaption { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.enq-k-grid th[scope=row] { min-width: 8rem; }
+.enq-k-grid .enq-k-acts { display: inline-flex; margin-left: 4px; }
+.enq-k-gc.is-ok { background: #e3f6e8; }
+.enq-k-gc.is-diff { background: #fde8e8; }
+.enq-k-gcell { display: block; width: 100%; min-height: 1.8em; text-align: left; border: 1px dashed var(--line-color); background: transparent; font: inherit; color: inherit; padding: 2px 4px; cursor: pointer; overflow-wrap: anywhere; }
+.enq-k-gcell:hover, .enq-k-gcell:focus-visible { border-style: solid; border-color: var(--ink); }
+.enq-k-legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; font-size: 12px; }
+.enq-k-legend .enq-k-gc { padding: 1px 8px; border: 1px solid var(--line-color); }
+.enq-k-kb { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 10px; align-items: start; }
+.enq-k-kbcol { border: 2px solid var(--ink); background: color-mix(in srgb, var(--ink) 3%, var(--card-bg)); padding: 6px; min-width: 0; display: grid; gap: 6px; }
+.enq-k-kbcol.is-over { outline: 3px dashed var(--blue-bright, #055dff); outline-offset: 2px; }
+.enq-k-kbh { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.enq-k-kbh b { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.enq-k-kbcards { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-height: 8px; }
+.enq-k-kbcard { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 6px 8px; background: var(--card-bg); border: 1px solid var(--ink); box-shadow: 2px 2px 0 var(--blue-bright, #055dff); cursor: grab; min-width: 0; }
+.enq-k-kbcard.is-drag { opacity: .5; }
+.enq-k-kbcard:focus-visible { outline: 3px solid var(--blue-bright, #055dff); outline-offset: 1px; }
+.enq-k-kbt { flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; }
+.enq-k-kbadd { justify-self: start; }
+.enq-k-sch, .enq-k-mails, .enq-k-chl, .enq-k-voice { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.enq-k-schi, .enq-k-chl li { display: grid; grid-template-columns: auto minmax(5.5rem, max-content) minmax(0, 1fr) auto; gap: 8px; align-items: baseline; min-width: 0; }
+.enq-k-chl li { grid-template-columns: minmax(5.5rem, max-content) minmax(3.5rem, max-content) minmax(0, 1fr) auto; }
+.enq-k-schi > span, .enq-k-chl li > span { min-width: 0; overflow-wrap: anywhere; }
+.enq-k-schi time, .enq-k-chl time { font-variant-numeric: tabular-nums; font-weight: 700; }
+.enq-k-schi.is-done > span { text-decoration: line-through; color: var(--muted); }
+.enq-k-schi.is-late time { color: #b42318; }
+.enq-k-schi .enq-k-acts, .enq-k-chl .enq-k-acts { white-space: nowrap; }
+@media (max-width: 520px) {
+    .enq-k-schi { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .enq-k-schi > span:not(.enq-k-acts):not(.ui-badge) { grid-column: 2 / -1; }
+    .enq-k-chl li { grid-template-columns: minmax(0, 1fr) auto; }
+    .enq-k-chl li > span { grid-column: 1 / -1; }
+}
+.enq-k-mail { display: flex; gap: 8px; align-items: flex-start; padding: 4px 0; border-bottom: 1px solid var(--line-color); min-width: 0; }
+.enq-k-mail.is-late .enq-k-mbody small { color: #b42318; }
+.enq-k-mdir { font-size: 1.2em; line-height: 1.2; }
+.enq-k-mbody { flex: 1 1 auto; display: grid; min-width: 0; overflow-wrap: anywhere; }
+.enq-k-letter, .enq-k-letter-dlg textarea[name=txt] { width: 100%; min-height: 16rem; font: 14px/1.5 Georgia, "Times New Roman", serif; box-sizing: border-box; }
+.enq-k-run { margin: 0 0 6px; font-weight: 700; color: #b42318; }
+.enq-k-ch-add input[name=m] { flex: 0 1 6rem; min-width: 0; }
+.enq-k-ch-add input[name=n], .enq-k-sch-add input[name=t] { flex: 1 1 10rem; min-width: 0; }
+.enq-k-treewrap { max-width: 100%; overflow-x: auto; padding-bottom: 4px; }
+.enq-k-tree { position: relative; margin: 0 auto; }
+.enq-k-tree svg { position: absolute; inset: 0; overflow: visible; }
+.enq-k-tl-p, .enq-k-tl-s { fill: none; stroke: var(--ink); stroke-width: 2; }
+.enq-k-tl-f { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 5 4; }
+.enq-k-tl-ft { font-size: 11px; fill: var(--muted); }
+.enq-k-tn { position: absolute; box-sizing: border-box; display: grid; align-content: center; gap: 1px; padding: 3px 6px; border: 2px solid var(--ink); background: var(--card-bg); color: var(--ink); font: inherit; font-size: 12px; text-align: center; overflow: hidden; box-shadow: 2px 2px 0 var(--blue-bright, #055dff); }
+.enq-k-tn b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.enq-k-tn small { color: var(--muted); }
+button.enq-k-tn { cursor: pointer; }
+button.enq-k-tn:hover, button.enq-k-tn:focus-visible { outline: 3px solid var(--blue-bright, #055dff); outline-offset: 1px; }
+.enq-k-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.enq-k-ht { list-style: none; margin: 0; padding: 0 0 0 18px; display: grid; gap: 8px; border-left: 2px solid var(--line-color); }
+.enq-k-ht.is-root { padding-left: 0; border-left: 0; }
+.enq-k-hn { min-width: 0; }
+.enq-k-hbox { border: 1px solid var(--ink); border-left: 5px solid #c98f00; padding: 6px 8px; background: var(--card-bg); min-width: 0; }
+.enq-k-hn.is-ok > .enq-k-hbox { border-left-color: #1aa34a; }
+.enq-k-hn.is-ko > .enq-k-hbox { border-left-color: #b42318; opacity: .8; }
+.enq-k-hq { margin: 0 0 4px; overflow-wrap: anywhere; }
+.enq-k-hmeta { margin: 0 0 4px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.enq-k-hmeta select { max-width: 100%; }
+.enq-k-hevs { list-style: none; margin: 0 0 4px; padding: 0; display: grid; gap: 2px; }
+.enq-k-hev { overflow-wrap: anywhere; }
+.enq-k-hev.is-pro { color: #116b31; }
+.enq-k-hev.is-con { color: #a1271d; }
+.enq-k-hn + .enq-k-hn { margin-top: 0; }
+.enq-k-inv p { margin: 0 0 4px; overflow-wrap: anywhere; }
+.enq-k-invc { margin-top: 6px; padding: 6px 8px; border-left: 4px solid #1aa34a; }
+.enq-k-invc > b { display: block; }
+.enq-k-voice li { display: grid; gap: 4px; padding: 4px 0; border-bottom: 1px solid var(--line-color); min-width: 0; }
+.enq-k-vh { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; overflow-wrap: anywhere; }
+.enq-k-voice audio { width: 100%; max-width: 100%; height: 36px; }
+.enq-k-recb.is-on { background: #b42318; border-color: #b42318; color: #fff; }
+.enq-k-skbox { border: 1px solid var(--line-color); background: #fff; }
+.enq-k-sk { display: block; width: 100%; height: auto; }
+.enq-k-skpad { border: 2px solid var(--ink); background: #fff; touch-action: none; }
+.enq-k-sk.is-pad { cursor: crosshair; touch-action: none; }
+.enq-k-skbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.enq-k-skbar > span { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.enq-k-skc { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--ink); background: var(--c); cursor: pointer; padding: 0; }
+.enq-k-skc.is-on { outline: 3px solid var(--blue-bright, #055dff); outline-offset: 2px; }
+.enq-k-skbar .button.is-on { background: var(--ink); color: var(--card-bg); }
+.enq-k-sk-dlg .enq-dlg-body { max-width: 100%; }
+.h-fi-kit { min-width: 0; }
+/* 📒 les blocs d'une fiche : le même cadre que ceux d'une enquête (un trait net, coins carrés, l'ombre bleue décalée, en-tête pleine largeur) */
+.h-fi-grid > .h-fi-block.card, .h-fi-secgrid > .h-fi-block.card { border-radius: 0; min-width: 0; overflow-wrap: anywhere; }
+.h-fi-grid > .h-fi-block.card > .card-body { min-width: 0; }
+.h-fi-block .enq-k-tl { margin-top: 2px; }
+/* 🗂 « ＋ Ajouter un bloc » (Fiches et enquête) : la recherche en haut, des rubriques repliables ; à 390 px les tuiles passent sur une colonne */
+.blk-lib-search { display: block; position: sticky; top: 0; z-index: 2; background: var(--card-bg); padding: 0 0 8px; }
+.blk-lib-search input { width: 100%; box-sizing: border-box; font-size: 16px; }
+.blk-lib-grp { margin: 0 0 10px; border-top: 2px solid var(--ink); padding-top: 4px; }
+.blk-lib-grp > summary { cursor: pointer; list-style: revert; padding: 4px 0; }
+.blk-lib-grp > summary h3 { display: inline; margin: 0; font-size: 15px; }
+.blk-lib-grp[hidden] { display: none; }
+.h-fi-lib .h-fi-kinds { margin-top: 6px; }
+.h-fi-lib .h-fi-tpl[hidden], .enq-lib-grid [hidden] { display: none; }
+@media (max-width: 520px) { .h-fi-lib .h-fi-kinds { grid-template-columns: minmax(0, 1fr); } }
+:root[data-theme="dark"] .enq-k-gc.is-ok { background: #14301f; }
+:root[data-theme="dark"] .enq-k-gc.is-diff { background: #3a1218; }
+:root[data-theme="dark"] .enq-k-txpic { background: #1d2026; }
+:root[data-theme="dark"] .enq-k-qans { background: #18294a; }
+:root[data-theme="dark"] .enq-k-hev.is-pro { color: #8fe0a8; }
+:root[data-theme="dark"] .enq-k-hev.is-con { color: #ffb3bd; }
+:root[data-theme="dark"] .enq-k-run, :root[data-theme="dark"] .enq-k-schi.is-late time, :root[data-theme="dark"] .enq-k-mail.is-late .enq-k-mbody small { color: #ff8a8a; }
+:root[data-theme="dark"] .enq-k-kbcol { background: #1d2026; }
+:root[data-theme="dark"] .enq-k-tn small, :root[data-theme="dark"] .enq-k-tl-ft { color: #a5abb6; fill: #a5abb6; }
+
 /* ── apparence : couleur, icône, couverture, densité ── */
-.enq-has-color .enq-blk { border-top: 4px solid var(--enq-c); padding-top: 6px; }
 .enq-has-color > .page-header h2 { box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--enq-c) 35%, transparent); }
 .enq-has-color .enq-blk-head .eyebrow { color: var(--enq-c); }
 .enq-ico { margin-right: 4px; }
 .enq-cover { margin: 0 0 12px; max-height: 220px; overflow: hidden; border: 2px solid var(--ink); }
 .enq-cover img { display: block; width: 100%; height: 220px; object-fit: cover; }
 @media (max-width: 520px) { .enq-cover img { height: 140px; } }
-.enq-dense .enq-grid { gap: 8px; }
-.enq-dense .investigation-summary article { padding: 10px; }
+.enq-dense .enq-grid, .enq-dense .enq-gbody { gap: 8px; }
 .enq-dense .investigation-item { padding-top: 6px; padding-bottom: 6px; }
-.enq-airy .enq-grid { gap: 28px; }
-.enq-airy .investigation-summary article { padding: 24px; }
+.enq-airy .enq-grid, .enq-airy .enq-gbody { gap: 28px; }
 /* les boutons du haut montrés ou non */
 [data-enq-off~="edit"] #edit-investigation,
 [data-enq-off~="export"] [data-enq-export],
@@ -229,9 +425,7 @@
 .enq-lib-there { color: var(--muted); font-style: italic; }
 .enq-flash { outline: 3px solid var(--blue-bright); outline-offset: 2px; transition: outline-color .3s; }
 
-/* ── 🧱 les blocs en plus : un encadré comme les cadres à toi ── */
-.enq-blk.enq-more { border: 2px solid var(--ink); background: var(--card-bg); color: var(--ink); padding: 14px 16px; min-width: 0; overflow-wrap: anywhere; }
-.enq-blk.enq-more > .section-title { margin: 0 0 8px; }
+/* ── 🧱 les blocs en plus (leur cadre : celui de tous les blocs, plus haut) ── */
 .enq-blk.enq-fb.is-divider { border: 0; background: none; padding: 0; }
 .enq-xb { min-width: 0; }
 .enq-xb img { max-width: 100%; }
@@ -329,7 +523,6 @@ article.enq-pc { border: 1px solid var(--line-color); padding: 8px 10px; margin:
 .enq-fb .h-ct-frame { width: 100%; border: 1px solid var(--line-color); }
 
 /* ── mode sombre (blocs en plus, sections) ── */
-:root[data-theme="dark"] .enq-blk.enq-more { background: #2a2a2a; border-color: #444; color: #e8e8e8; }
 :root[data-theme="dark"] .enq-blk.enq-fb.is-divider { background: none; }
 :root[data-theme="dark"] .enq-blk.enq-group { border-top-color: #8a8f99; }
 :root[data-theme="dark"] .enq-tree-b, :root[data-theme="dark"] .enq-tree-c > span { background: #23262b; border-color: #8a8f99; color: #eef0f3; }
@@ -348,8 +541,8 @@ article.enq-pc { border: 1px solid var(--line-color); padding: 8px 10px; margin:
 :root[data-theme="dark"] .enq-gal-b, :root[data-theme="dark"] .enq-ep-imgb { border-color: #8a8f99; }
 
 /* ── 🖌 cadres (assets/css/cadres.css) : une section « Cadre autour : oui », le bouton ▣ ── */
-.enq-blk.enq-group.cadre-box { border-top: var(--line); padding: 0 14px 14px; }
-.enq-blk.enq-group.cadre-box > .enq-blk-head { margin: 0 -14px 12px; padding: 8px 14px; }
+.enq-blk.enq-group.cadre-box { border-top: var(--line); padding: 0 var(--enq-pad, 14px) var(--enq-pad, 14px); }
+.enq-blk.enq-group.cadre-box > .enq-blk-head { margin: 0 calc(-1 * var(--enq-pad, 14px)) 12px; padding: 10px var(--enq-pad, 14px); }
 .enq-gframe[aria-pressed="true"] { background: var(--blue-soft); border-color: var(--blue-bright); }
 :root[data-theme="dark"] .enq-gframe[aria-pressed="true"] { background: #14213a; }
 :root[data-theme="dark"] .enq-blk.enq-group.cadre-box { background: #23262b; border-color: #8a8f99; }
@@ -361,8 +554,8 @@ article.enq-pc { border: 1px solid var(--line-color); padding: 8px 10px; margin:
 /* 📊 Diagrammes et 🧩 Tableaux, sortis de « Pièces » : leur propre titre suffit (on garde leurs boutons ＋) */
 .enq-blk[data-enq-blk="diagrams"] .h-dg-host > .section-title > div:first-child,
 .enq-blk[data-enq-blk="boards"] .h-bd-host > .h-panel-head > h3 { display: none; }
-.enq-blk[data-enq-blk="diagrams"] .h-dg-host > .section-title { margin-top: 0; justify-content: flex-end; }
-.enq-blk[data-enq-blk="boards"] .h-bd-host > .h-panel-head { justify-content: flex-end; }
+.enq-blk[data-enq-blk="diagrams"] .h-dg-host > .section-title { margin: 0 0 8px; padding: 0; border-bottom: 0; justify-content: flex-end; }
+.enq-blk[data-enq-blk="boards"] .h-bd-host > .h-panel-head { justify-content: flex-end; border-bottom: 0; }
 [data-enq-holder] { display: none !important; }
 
 /* ── 🏷 cotes : le nom à côté d'une cote reconnue, la fiche d'une cote, la liste « 🏷 Cotes » (assets/js/heritage-cotes.js) ── */

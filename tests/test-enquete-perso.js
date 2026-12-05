@@ -421,6 +421,51 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
             await closeDialogs();
         });
 
+        /* ═════════ 15. 🧱 la bibliothèque commune des blocs riches (heritage-blocs-communs.js, heritage-blocs-communs2.js) ═════════ */
+        await t('🧱 bibliothèque commune : 🔍 recherche, rubriques ; les 21 sortes se créent dans le cadre commun, se remplissent (↶), se lisent en consultation, s’impriment', async () => {
+            const K21 = ['table', 'timeline', 'gallery', 'links', 'fields', 'counter', 'qa', 'compose', 'map', 'query', 'excerpt', 'grid', 'kanban', 'sched', 'mail', 'chrono', 'ptree', 'htree', 'inv', 'voice', 'sketch'];
+            const keep = await perso(ID.inv2);
+            await openInv(ID.inv2); await organise();
+            await p.click('.enq-orgbar [data-enq-add]'); await p.waitForSelector('dialog.enq-lib[open] [data-blk-lib-q]');
+            const lib = await p.evaluate(() => { const d = document.querySelector('dialog.enq-lib[open]'); return {x: [...d.querySelectorAll('[data-enq-lib-xkind]')].map(b => [b.dataset.enqLibXkind, b.closest('[data-blk-lib-grp]')?.dataset.blkLibGrp]), grps: [...d.querySelectorAll('[data-blk-lib-grp]')].map(x => x.dataset.blkLibGrp)}; });
+            assert.deepStrictEqual(lib.x.map(x => x[0]).sort(), [...K21].sort(), 'les 21 sortes, une fois chacune');
+            assert.ok(lib.x.every(([, g]) => ['person', 'search', 'organize', 'conclude'].includes(g)), 'rangées dans les rubriques de l’enquête : ' + JSON.stringify(lib.x));
+            assert.deepStrictEqual(lib.grps.filter(g => ['person', 'search', 'organize', 'conclude', 'fiches'].includes(g)), ['person', 'search', 'organize', 'conclude', 'fiches'], 'les rubriques de toujours, d’abord et dans l’ordre');
+            const shown = () => p.evaluate(() => { const d = document.querySelector('dialog.enq-lib[open]'); return {cards: [...d.querySelectorAll('[data-blk-lib-card]')].filter(x => !x.hidden).map(x => x.dataset.enqLibXkind || x.textContent.trim().slice(0, 20)), none: !d.querySelector('[data-blk-lib-none]').hidden}; });
+            await p.fill('dialog.enq-lib [data-blk-lib-q]', 'kanban'); let v = await shown(); assert.deepStrictEqual(v.cards, ['kanban']);
+            await p.fill('dialog.enq-lib [data-blk-lib-q]', 'echeancier'); v = await shown(); assert.deepStrictEqual(v.cards, ['sched'], 'sans les accents');
+            await p.fill('dialog.enq-lib [data-blk-lib-q]', 'zzzz rien'); v = await shown(); assert.deepStrictEqual(v.cards, []); assert.ok(v.none);
+            await p.fill('dialog.enq-lib [data-blk-lib-q]', ''); await p.click('dialog.enq-lib [data-blk-lib-grp="person"] > summary');
+            assert.strictEqual(await p.evaluate(() => document.querySelector('dialog.enq-lib [data-blk-lib-grp="person"]').open), false, 'une rubrique se plie');
+            await closeDialogs();
+            for (const k of K21) { await p.click('.enq-orgbar [data-enq-add]'); await p.waitForSelector('dialog.enq-lib[open]'); await act(`dialog.enq-lib [data-enq-lib-xkind="${k}"]`); }
+            let pp = await perso(ID.inv2);
+            assert.deepStrictEqual(pp.custom.map(c => c.kind).filter(k => K21.includes(k)), K21);
+            await done();
+            const mine = pp.custom.filter(c => K21.includes(c.kind));
+            const frames = await p.evaluate(ids => ids.map(id => { const b = document.querySelector(`[data-enq-blk="${id}"]`), f = b?.querySelector('.enq-frame') || (b?.classList.contains('enq-frame') ? b : null); if (!f) return null; const s = getComputedStyle(f); return {bw: parseFloat(s.borderTopWidth), r: s.borderTopLeftRadius, sh: s.boxShadow !== 'none', nested: f.querySelectorAll('.enq-frame').length}; }), mine.map(c => c.id));
+            frames.forEach((f, i) => { assert.ok(f, `${K21[i]} : dans le cadre commun`); assert.ok(f.bw >= 1 && f.r === '0px' && f.sh, `${K21[i]} : ${JSON.stringify(f)}`); assert.strictEqual(f.nested, 0, `${K21[i]} : pas de cadre dans le cadre`); });
+            const id = k => pp.custom.find(c => c.kind === k).id;
+            await act(`[data-enq-blk="${id('counter')}"] [data-enq-k-inc="1"]`);
+            assert.strictEqual(Number((await perso(ID.inv2)).custom.find(c => c.kind === 'counter').n), 1);
+            await toastUndo('Compteur'); assert.strictEqual(Number((await perso(ID.inv2)).custom.find(c => c.kind === 'counter').n), 0, '↶ Annuler');
+            await p.fill(`[data-enq-blk="${id('sched')}"] [data-enq-k-sch-add] [name=d]`, '2031-04-02'); await p.fill(`[data-enq-blk="${id('sched')}"] [data-enq-k-sch-add] [name=t]`, 'Écrire aux archives de Tulle');
+            await act(() => p.press(`[data-enq-blk="${id('sched')}"] [data-enq-k-sch-add] [name=t]`, 'Enter'));
+            assert.strictEqual(php(`echo $pdo->query("SELECT count(*) FROM standalone_reminders WHERE reminder_category='Enquêtes' AND reminder_due_at='2031-04-02'")->fetchColumn();`), '1', 'la tâche datée a son rappel');
+            await p.fill(`[data-enq-blk="${id('qa')}"] [data-enq-k-qa-add] [name=q]`, 'Où est née Marie ?'); await act(() => p.press(`[data-enq-blk="${id('qa')}"] [data-enq-k-qa-add] [name=q]`, 'Enter'));
+            pp = await perso(ID.inv2); assert.strictEqual(pp.custom.find(c => c.kind === 'qa').qs[0].q, 'Où est née Marie ?');
+            const html = await p.evaluate(async i => (await window.LCNDA_PARTS.enqReportHtml(i)).html, ID.inv2);
+            for (const re of [/Écrire aux archives de Tulle/, /Où est née Marie/, /Kanban/, /Croquis/]) assert.match(html, re);
+            assert.doesNotMatch(html, /<button|<form|<select/, 'le rapport n’a ni bouton ni formulaire');
+            await p.evaluate(() => document.body.classList.add('is-kiosk'));
+            try {
+                await openInv(ID.inv2);
+                const n = await p.evaluate(() => document.querySelectorAll('.investigation-detail .enq-custom [data-enq-k-inc], .investigation-detail .enq-custom [data-enq-k-sch-add], .investigation-detail .enq-custom [data-enq-k-qa-add], .investigation-detail .enq-custom [data-enq-k-kb-add], .investigation-detail .enq-custom [data-enq-k-row-add], .investigation-detail .enq-custom [data-enq-k-sk-edit], .investigation-detail .enq-custom input:not([disabled])').length);
+                assert.strictEqual(n, 0, 'consultation : rien à changer');
+            } finally { await p.evaluate(() => { document.body.classList.remove('is-kiosk'); window.LCNDA_APP.renderSidebar(); }); }
+            await post('enquetes_plus', {op: 'perso_save', investigation_id: ID.inv2, perso: keep || {}});
+        });
+
         /* ═════════ consultation ═════════ */
         await t('mode consultation : la page telle qu’elle a été rangée, rien à modifier', async () => {
             await p.evaluate(() => document.body.classList.add('is-kiosk'));
