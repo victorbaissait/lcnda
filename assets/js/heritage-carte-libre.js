@@ -238,6 +238,25 @@
     /** ce qui n'a pas marché (erreur) ou ce que la source fait savoir (fc.notice : hors ligne, consultation, cadre trop grand…) */
     const dataError = (L, spec) => { const key = srcOf(L); if (!key || spec.frozen?.data?.[L.id] || L.data) return ''; const h = dataCache.get(cacheKey(key, L, spec)); return h?.error || h?.fc?.notice?.text || ''; };
     const isPointSource = d => !!d && (d.kind === 'points' || d.points || ['famille', 'inline', 'demo-lieux'].includes(d.key));
+    /** l'étendue propre d'un calque [o, s, e, n] (ses données, ou fc.bbox quand la source le donne) ; null s'il n'en a pas :
+     *  texte, image, ou source qui dépend du cadre (communes et départements coupés au cadre, OpenStreetMap, vieille carte en fond) */
+    const extMem = new WeakMap();
+    function layerExtent(L, fc, v = null) {
+        if (!fc || !L || ['text', 'annotation'].includes(L.type)) return null;
+        if (L.type === 'image') { const g = L.style?.georef; if (g?.m && g.w && g.h) { const cs = [[0, 0], [g.w, 0], [0, g.h], [g.w, g.h]].map(([x, y]) => [g.m[0] * x + g.m[1] * y + g.m[2], g.m[3] * x + g.m[4] * y + g.m[5]]); return [Math.min(...cs.map(c => c[0])), Math.min(...cs.map(c => c[1])), Math.max(...cs.map(c => c[0])), Math.max(...cs.map(c => c[1]))]; } return Array.isArray(L.style?.bbox) && L.style.bbox.length === 4 ? L.style.bbox.slice() : null; }
+        if (Array.isArray(fc.bbox) && fc.bbox.length === 4 && fc.bbox.every(Number.isFinite) && fc.bbox[2] > fc.bbox[0]) return fc.bbox.slice();
+        let b = extMem.get(fc); if (!b) { b = [Infinity, Infinity, -Infinity, -Infinity];
+        for (const f of fc.features || []) { const g = geomBox(f.geometry); if (g[0] < b[0]) b[0] = g[0]; if (g[1] < b[1]) b[1] = g[1]; if (g[2] > b[2]) b[2] = g[2]; if (g[3] > b[3]) b[3] = g[3]; } extMem.set(fc, b); }
+        if (!(b.every(Number.isFinite) && Math.abs(b[0]) <= 540 && Math.abs(b[1]) <= 90)) return null;
+        // une source coupée au cadre (communes, départements, OpenStreetMap…) : son étendue compte seulement si ses données tiennent
+        // dans le cadre demandé sans toucher le bord (toute la France vue de loin) ; sinon elle n'a pas d'étendue propre
+        const key = srcOf(L); if (key && sources[key]?.bbox === true) { if (!Array.isArray(v)) return null; const w = v[2] - v[0], h = v[3] - v[1], big = [v[0] - w * .5, v[1] - h * .5, v[2] + w * .5, v[3] + h * .5], e = Math.max(w, h) * .02;
+            if (!(b[0] > big[0] + e && b[1] > big[1] + e && b[2] < big[2] - e && b[3] < big[3] - e)) return null; }
+        return b.slice();
+    }
+    /** un cadre autour d'une étendue, avec une marge (un point seul : ~1 km autour) */
+    const fitBox = (b, m = .08) => { const w = Math.max(.012, b[2] - b[0]), h = Math.max(.009, b[3] - b[1]), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2; return [cx - w * (.5 + m), cy - h * (.5 + m), cx + w * (.5 + m), cy + h * (.5 + m)]; };
+    const unionBox = list => list.reduce((a, b) => (a ? [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])] : b.slice()), null);
 
     /* ── la source interne « lieux de ma famille » : les événements géolocalisés de la base ── */
     let rawFam = null;
@@ -751,7 +770,7 @@
               <aside class="cl-layers cl-panel" aria-label="${esc(T('Calques'))}"><h4>${esc(T('Calques'))} <span class="cl-mini">${esc(T('(du dessus au fond)'))}</span></h4><ul class="cl-lay" data-cl-lay></ul>${hooks.layerAction.length && !ro ? `<div class="cl-layacts">${hooks.layerAction.map(a => `<button type="button" class="cl-tb" data-cl-cmd="${esc(a.key)}">${esc(a.icon || '')} ${esc(T(a.label))}</button>`).join('')}</div>` : ''}
                 <p class="cl-mini">${esc(T('Glisse ⋮⋮ (ou ▲▼ sur téléphone) pour changer l’ordre. Un calque 🔒 ne bouge plus à la souris.'))}</p></aside>
               <main class="cl-canvas"><div class="cl-stick"><div class="cl-map" data-cl-map tabindex="0" aria-label="${esc(T('La carte : glisser pour se déplacer, molette pour zoomer'))}"></div>
-                <div class="cl-zoom" role="toolbar" aria-label="${esc(T('Zoom'))}"><button type="button" class="cl-tb" data-cl-cmd="zin" aria-label="${esc(T('Zoomer'))}">＋</button><button type="button" class="cl-tb" data-cl-cmd="zout" aria-label="${esc(T('Dézoomer'))}">−</button><button type="button" class="cl-tb" data-cl-cmd="fit" title="${esc(T('Recadrer sur les points'))}">⤢ ${esc(T('Tout voir'))}</button></div>
+                <div class="cl-zoom" role="toolbar" aria-label="${esc(T('Zoom'))}"><button type="button" class="cl-tb" data-cl-cmd="zin" aria-label="${esc(T('Zoomer'))}">＋</button><button type="button" class="cl-tb" data-cl-cmd="zout" aria-label="${esc(T('Dézoomer'))}">−</button><button type="button" class="cl-tb" data-cl-cmd="fit" title="${esc(T('Recadrer sur les points'))}">⤢ ${esc(T('Tout voir'))}</button><button type="button" class="cl-tb cl-lockbtn" data-cl-cmd="lockview" aria-pressed="false" title="${esc(T('La molette et le glisser ne bougent plus la carte (la page défile) ; ＋, − et Tout voir marchent toujours'))}">🔒 ${esc(T('Bloquer la vue'))}</button></div>
                 <p class="cl-mini cl-tip">${esc(T('Astuce : attrape la légende, l’échelle, la flèche du nord ou une annotation et déplace-les. Double-clic sur un texte pour l’écrire.'))}</p></div></main>
               <aside class="cl-style cl-panel" data-cl-style aria-label="${esc(T('Style'))}"></aside>
             </div>`;
@@ -767,9 +786,26 @@
             if (ro) return;
             const now = Date.now(); if (!(key && key === lastKey && now - lastT < 900)) { hist.push(snap()); if (hist.length > 120) hist.shift(); fut.length = 0; }
             lastKey = key; lastT = now;
+            const before = new Set(spec.layers.map(L => L.id)), bb0 = JSON.stringify(spec.view.bbox);
             fn(spec); dirty = true; touch();
             if (layers) drawLayers(); if (redraw) drawMap(); if (panel) drawPanel(); undoBtns();
+            // un calque de données ajouté : la carte se cadre sur lui (carte vide, ou calque hors du cadre, ou bien plus petit que lui)
+            const fresh = spec.layers.filter(L => !before.has(L.id) && L.visible !== false);
+            if (fresh.length && JSON.stringify(spec.view.bbox) === bb0) autoFit(fresh.map(L => L.id), spec.layers.some(L => before.has(L.id) && L.visible !== false && layerExtent(L, dataSync(L, spec), spec.view.bbox)));
         }
+        function autoFit(ids, hadExtent) {
+            const bb0 = JSON.stringify(spec.view.bbox);
+            Promise.allSettled(ids.map(lid => { const L = layerOf(lid); return L ? Promise.resolve(srcOf(L) && !L.data ? loadLayer(L, spec) : dataSync(L, spec)) : null; })).then(rs => {
+                if (!el.isConnected || JSON.stringify(spec.view.bbox) !== bb0) return; // on a bougé la carte entre-temps : on n'y touche plus
+                const ext2 = unionBox(rs.map((r, i) => (r.status === 'fulfilled' ? layerExtent(layerOf(ids[i]), r.value, JSON.parse(bb0)) : null)).filter(Boolean)); if (!ext2) return;
+                const v = spec.view.bbox, vw = v[2] - v[0], vh = v[3] - v[1], ew = ext2[2] - ext2[0], eh = ext2[3] - ext2[1];
+                const outside = !boxHit(ext2, v), small = ew < vw * .25 && eh < vh * .25;
+                if (hadExtent && !outside && !small) return;
+                spec.view.bbox = fitBox(ext2); dirty = true; touch(); drawMap(); drawLayers(); // sans nouvelle étape : ↶ remet le cadre d'avant avec le calque
+                if (panel0()) drawPanel();
+            });
+        }
+        const panel0 = () => sel === '_fond' || sel === '_deco';
         const travel = d => { const from = d < 0 ? hist : fut, to = d < 0 ? fut : hist; if (!from.length) { A().toast?.(d < 0 ? T('Rien à annuler.') : T('Rien à rétablir.')); return; } to.push(snap()); spec = normalize(JSON.parse(from.pop())); lastKey = ''; if (!layerOf(sel) && !sel.startsWith('_')) sel = '_fond'; dirty = true; touch(); drawAll(); };
         const undoBtns = () => { $('[data-cl-cmd="undo"]').disabled = !hist.length; $('[data-cl-cmd="redo"]').disabled = !fut.length; };
         /* ── enregistrer : le premier enregistrement crée la carte ; ensuite enregistrée toute seule ── */
@@ -787,10 +823,18 @@
             const pend = mapBox.querySelector('svg')?.getAttribute('data-cl-pending');
             if (pend) { clearTimeout(drawT); Promise.allSettled(pend.split(' ').map(lid => layerOf(lid) && loadLayer(layerOf(lid), spec))).then(() => { drawT = setTimeout(() => { if (el.isConnected) { drawMap(); drawLayers(); } }, 30); }); }
             mapBox.querySelectorAll('[data-cl-layer]').forEach(g => g.classList.toggle('is-sel', g.dataset.clLayer === sel));
+            lockUi();
             if (!spec.layers.length && !ro) { const d = document.createElement('div'); d.className = 'cl-empty'; d.setAttribute('data-cl-empty', '');
                 d.innerHTML = `<p><b>${esc(T('Une carte vierge'))}</b><br>${esc(T('Commence par ce que tu veux montrer :'))}</p><p class="cl-empty-acts">${hooks.command['clo-add'] ? `<button type="button" class="cl-tb cl-pri" data-cl-cmd="clo-add">＋ ${esc(T('Ajouter des données'))}</button>` : ''}<button type="button" class="cl-tb" data-cl-cmd="addlayer">＋ ${esc(T('Un fond de carte'))}</button><button type="button" class="cl-tb" data-cl-cmd="tovector">✏ ${esc(T('Dessiner à la main (Dessin vectoriel)'))}</button><button type="button" class="cl-tb" data-cl-cmd="example">🏘 ${esc(T('Partir de l’exemple (ville inventée)'))}</button></p>`;
                 d.addEventListener('pointerdown', e => e.stopPropagation()); d.addEventListener('wheel', e => e.stopPropagation()); mapBox.appendChild(d); }
             hooks.draw.forEach(fn => { try { fn(api); } catch (e) { console.error(e); } });
+        }
+        /** 🔒 vue bloquée (spec.view.lock) : la molette fait défiler la page, le glisser ne déplace plus la carte */
+        const locked = () => !!spec.view.lock;
+        function lockUi() {
+            const on = locked(), b = el.querySelector('[data-cl-cmd="lockview"]'); mapBox.classList.toggle('is-locked', on);
+            if (b) { b.setAttribute('aria-pressed', String(on)); b.classList.toggle('is-on', on); b.textContent = '🔒 ' + T(on ? 'Vue bloquée' : 'Bloquer la vue'); }
+            let bd = mapBox.querySelector('.cl-lockbadge'); if (on && !bd) { bd = document.createElement('span'); bd.className = 'cl-lockbadge'; bd.setAttribute('role', 'status'); bd.textContent = '🔒 ' + T('Vue bloquée'); mapBox.appendChild(bd); } else if (!on && bd) bd.remove();
         }
         /* ── les calques (du dessus au fond) ── */
         const lname = L => L.name || (L.type === 'text' ? String(L.style?.text || T('Texte libre')).slice(0, 28) : L.type === 'annotation' ? String(L.style?.text || T('Annotation')).slice(0, 28) : T(sources[srcOf(L)]?.label || L.type));
@@ -1009,6 +1053,7 @@
             if (c === 'resetpos') return mutate(s => { ['legend', 'scale', 'north', 'title'].forEach(k => { delete s.deco[k].x; delete s.deco[k].y; }); });
             if (c === 'zin' || c === 'zout') return zoomAt(W0() / 2, H0() / 2, c === 'zin' ? .7 : 1 / .7);
             if (c === 'fit') return fitPoints();
+            if (c === 'lockview') { if (ro) { spec.view.lock = !spec.view.lock; return lockUi(); } return mutate(s => { s.view.lock = !s.view.lock; }, '', {panel: false, layers: false}); }
             if (c === 'nopersons') return apply('params.persons', []);
             if (c === 'savestyle') { const P = presets(), base = T(P[spec.preset]?.label || 'Mon style'); const nm = UI().freeName ? UI().freeName(T('Mon style'), Object.values(P).map(p => T(p.label))) : `${T('Mon style')} ${myStyles().length + 1}`;
                 const p = readPref(), key = uid('m'); p.styles = [...myStyles(), {key, label: nm, theme: Object.fromEntries(THEME_KEYS.map(k => [k, spec.theme[k]]))}].slice(-20); writePref(p);
@@ -1061,6 +1106,7 @@
             }
             // se déplacer
             const lid = e.target.closest('[data-cl-layer]')?.dataset.clLayer; if (lid && layerOf(lid) && sel !== lid) { sel = lid; drawLayers(); drawPanel(); }
+            if (locked()) return; // 🔒 vue bloquée : pas de déplacement
             drag = {kind: 'pan', x0: pt[0], y0: pt[1], svg, moved: false, mapG: svg.querySelector('[data-cl-pan]')}; mapBox.setPointerCapture?.(e.pointerId);
         });
         mapBox.addEventListener('pointermove', e => {
@@ -1080,14 +1126,13 @@
         mapBox.addEventListener('pointerup', endDrag); mapBox.addEventListener('pointercancel', () => { if (drag?.kind === 'pan') drag.mapG?.removeAttribute('transform'); drag = null; });
         function zoomAt(x, y, f) { const pr = project(spec.view.bbox, W0(), H0(), spec.view.projection), a = pr.inv(x - x * f, H0() - (H0() - y) * f), b = pr.inv(x + (W0() - x) * f, y - y * f); mutate(s => { s.view.bbox = [a[0], a[1], b[0], b[1]]; }, 'zoom', {panel: false, layers: false}); }
         let wheelT = 0;
-        mapBox.addEventListener('wheel', e => { e.preventDefault(); const now = Date.now(); if (now - wheelT < 90) return; wheelT = now; const svg = mapBox.querySelector('svg'); if (!svg) return; const [x, y] = svgPt(e, svg); zoomAt(x, y, e.deltaY < 0 ? .8 : 1.25); }, {passive: false});
-        mapBox.addEventListener('keydown', e => { const st = 60, map = {ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st]}; if (map[e.key]) { e.preventDefault(); const [dx, dy] = map[e.key]; const pr = project(spec.view.bbox, W0(), H0(), spec.view.projection), a = pr.inv(dx, H0() + dy), b = pr.inv(W0() + dx, dy); mutate(s => { s.view.bbox = [a[0], a[1], b[0], b[1]]; }, 'pan', {panel: false, layers: false}); } else if (e.key === '+' || e.key === '=') { e.preventDefault(); cmd('zin'); } else if (e.key === '-') { e.preventDefault(); cmd('zout'); } });
+        mapBox.addEventListener('wheel', e => { if (locked()) return; /* 🔒 la page défile */ e.preventDefault(); const now = Date.now(); if (now - wheelT < 90) return; wheelT = now; const svg = mapBox.querySelector('svg'); if (!svg) return; const [x, y] = svgPt(e, svg); zoomAt(x, y, e.deltaY < 0 ? .8 : 1.25); }, {passive: false});
+        mapBox.addEventListener('keydown', e => { if (locked() && /^Arrow/.test(e.key)) return; const st = 60, map = {ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st]}; if (map[e.key]) { e.preventDefault(); const [dx, dy] = map[e.key]; const pr = project(spec.view.bbox, W0(), H0(), spec.view.projection), a = pr.inv(dx, H0() + dy), b = pr.inv(W0() + dx, dy); mutate(s => { s.view.bbox = [a[0], a[1], b[0], b[1]]; }, 'pan', {panel: false, layers: false}); } else if (e.key === '+' || e.key === '=') { e.preventDefault(); cmd('zin'); } else if (e.key === '-') { e.preventDefault(); cmd('zout'); } });
+        /** ⤢ Tout voir : l'étendue de tous les calques visibles qui en ont une (points, zones, fichiers, dessins, vieille carte calée…) */
         function fitPoints() {
-            const P = spec.layers.find(L => ['points', 'heat', 'hex'].includes(L.type) && L.visible !== false), fc = P && dataSync(P, spec);
-            const pts = (fc?.features || []).map(f => f.geometry?.coordinates).filter(c => c && c.every(Number.isFinite));
-            if (!pts.length) { A().toast?.(T('Aucun point à cadrer.')); return; }
-            const xs = pts.map(c => c[0]), ys = pts.map(c => c[1]), mx = Math.max(.004, (Math.max(...xs) - Math.min(...xs)) * .12), my = Math.max(.003, (Math.max(...ys) - Math.min(...ys)) * .12);
-            mutate(s => { s.view.bbox = [Math.min(...xs) - mx, Math.min(...ys) - my, Math.max(...xs) + mx, Math.max(...ys) + my]; }, '', {panel: false, layers: false});
+            const b = unionBox(spec.layers.filter(L => L.visible !== false).map(L => layerExtent(L, dataSync(L, spec), spec.view.bbox)).filter(Boolean));
+            if (!b) { A().toast?.(T('Aucun point à cadrer.')); return; }
+            mutate(s => { s.view.bbox = fitBox(b, .1); }, '', {panel: false, layers: false});
         }
         // double-clic : écrire le texte là où il est
         mapBox.addEventListener('dblclick', e => {
@@ -1111,7 +1156,7 @@
             if (!silent && dirty && !ro && !id) A().toast?.(T('Carte fermée sans l’enregistrer.'));
         }
         const api = {el, spec: () => clone(spec), set: s => { mutate(x => { Object.keys(x).forEach(k => delete x[k]); Object.assign(x, normalize(s)); }); }, close, save, id: () => id, select: lid => { sel = lid; drawAll(); }, redraw: () => drawAll(), drawMap: () => drawMap(), sel: () => sel, ro,
-            dataOf: lid => { const L = layerOf(lid); return L ? dataSync(L, spec) : null; }, load: lid => { const L = layerOf(lid); return L ? loadLayer(L, spec) : Promise.resolve(null); }};
+            dataOf: lid => { const L = layerOf(lid); return L ? dataSync(L, spec) : null; }, extentOf: lid => { const L = layerOf(lid); return L ? layerExtent(L, dataSync(L, spec), spec.view.bbox) : null; }, load: lid => { const L = layerOf(lid); return L ? loadLayer(L, spec) : Promise.resolve(null); }};
         current = api;
         drawAll(); status(id && !dirty ? 'saved' : '');
         openHooks.forEach(fn => { try { fn(api, opts); } catch (e) { console.error(e); } });
@@ -1160,7 +1205,7 @@
     }
 
     const carteLibre = {open, render, renderSync, registerSource, registerTool, registerExporter, registerPlacer, onOpen, addHook, hooks, sources, tools, exporters, collect, exportAs, newSpec, sample, normalize,
-        fromMap, fromMiniMap, fromDiagram, drawFrom, PRESETS, presets, breaks, project, scaleBar, familyPoints, current: () => current, KIND, CATS, openTool, registerKind, dataCache};
+        fromMap, fromMiniMap, fromDiagram, drawFrom, layerExtent, fitBox, PRESETS, presets, breaks, project, scaleBar, familyPoints, current: () => current, KIND, CATS, openTool, registerKind, dataCache};
     ext.carteLibre = carteLibre;
     // les sources arrivées avant le moteur (heritage-carte-libre-sources.js : LCNDA_EXT.carteLibrePending = [[clé, def]…])
     const flushPending = () => { const P = ext.carteLibrePending; if (!Array.isArray(P)) return; while (P.length) { const [k, d] = P.shift() || []; if (k && d && !sources[k]) { try { registerSource(k, d); } catch (e) { console.error(e); } } } };

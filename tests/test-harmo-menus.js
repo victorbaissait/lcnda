@@ -203,6 +203,21 @@ require 'lib/bootstrap.php'; $pdo = db(); echo 'ok';`], { cwd: appRoot, encoding
                 if (shots) await p.screenshot({ path: path.join(shots, `k14-editeur-${tag}.png`) });
                 await p.keyboard.press('Escape');
             });
+            await t(`${tag} un menu trop long ne dépasse pas de l’écran : il est limité à la place libre et défile jusqu’au dernier choix`, async () => {
+                for (const y of [120, 450, 820]) {
+                    const r = await p.evaluate(async (y) => {
+                        const b = document.createElement('button'); b.textContent = 'menu'; b.style.cssText = `position:fixed;left:40px;top:${y}px;z-index:9`; document.body.appendChild(b);
+                        window.LCNDA_UI.menuAt(b, Array.from({length: 45}, (_, i) => ({icon: '•', label: 'Choix ' + (i + 1), run: () => {}})));
+                        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+                        const m = [...document.querySelectorAll('.ui-actmenu')].filter(x => x.getBoundingClientRect().width).pop(), mr = m.getBoundingClientRect();
+                        const last = [...m.querySelectorAll('.ui-actmenu-i')].pop(); last.scrollIntoView({block: 'nearest'});
+                        const lr = last.getBoundingClientRect(), out = {top: mr.top, bottom: mr.bottom, vh: innerHeight, scrolls: m.scrollHeight > m.clientHeight + 1, lastIn: lr.bottom <= mr.bottom + 1 && lr.top >= mr.top - 1};
+                        document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true})); b.remove(); return out;
+                    }, y);
+                    assert.ok(r.top >= 0 && r.bottom <= r.vh + 0.5, `y=${y} : menu ${Math.round(r.top)}→${Math.round(r.bottom)} dans ${r.vh}`);
+                    assert.ok(r.scrolls, `y=${y} : le menu défile`); assert.ok(r.lastIn, `y=${y} : le dernier choix se voit en défilant`);
+                }
+            });
             await t(`${tag} aucune erreur JavaScript, aucun texte piégé exécuté`, async () => {
                 assert.deepEqual(errors, []); assert.equal(await p.evaluate(() => window.__xss || 0), 0);
             });

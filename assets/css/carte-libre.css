@@ -150,3 +150,11 @@ dialog.cl-tool::backdrop { background: rgba(0, 0, 0, .3); }
 .cl-empty p { margin: 0 0 8px; }
 .cl-empty-acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 !important; }
 :root[data-theme="dark"] .cl-empty { background: #1b1e24; color: #e6eaf2; border-color: #cfd6e4; }
+
+/* 🔒 vue bloquée : la molette fait défiler la page, le glisser ne bouge plus la carte */
+.cl-map.is-locked { cursor: default; touch-action: auto; }
+.cl-map.is-locked:active { cursor: default; }
+.cl-lockbadge { position: absolute; top: 6px; left: 6px; z-index: 2; padding: 2px 7px; border: 2px solid var(--ink, #080808); background: var(--white, #fff); color: var(--ink, #080808); font: 700 12px/1.3 var(--font-family, Arial, sans-serif); box-shadow: 3px 3px 0 rgba(5, 93, 255, .28); pointer-events: none; }
+.cl-lockbtn.is-on { background: var(--ink, #080808); color: var(--white, #fff); box-shadow: var(--shadow-small, 4px 4px 0 rgba(5, 93, 255, .28)); }
+:root[data-theme="dark"] .cl-lockbadge { background: #1b1e24; color: #e6eaf2; border-color: #cfd6e4; }
+:root[data-theme="dark"] .cl-lockbtn.is-on { background: #e6eaf2; color: #08111f; }

@@ -45,9 +45,17 @@
         host.appendChild(el);
         if (CAN_POP) { try { el.showPopover(); } catch (_) {} }
         const place = () => {
-            const r = anchor.getBoundingClientRect(), w = el.offsetWidth, ht = el.offsetHeight, vw = innerWidth, vh = innerHeight;
-            let left = Math.min(Math.max(8, align === 'right' ? r.right - w : r.left), vw - w - 8), top = r.bottom + 6;
-            if (top + ht > vh - 8 && r.top - ht - 6 > 8) top = r.top - ht - 6;
+            const r = anchor.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+            // un menu plus haut que l'écran ne dépasse jamais : il est limité à la place libre (en dessous, sinon au-dessus) et défile
+            el.style.maxHeight = `${Math.max(120, vh - 16)}px`; if (!el.style.overflowY) el.style.overflowY = 'auto'; el.style.overscrollBehavior = 'contain';
+            const full = el.scrollHeight, w = el.offsetWidth, below = vh - r.bottom - 14, above = r.top - 14;
+            let left = Math.min(Math.max(8, align === 'right' ? r.right - w : r.left), vw - w - 8), top;
+            if (full <= below) top = r.bottom + 6;
+            else if (full <= above) top = r.top - full - 6;
+            else if (below >= above && below >= 160) { el.style.maxHeight = `${below}px`; top = r.bottom + 6; }
+            else if (above >= 160) { el.style.maxHeight = `${above}px`; top = r.top - el.offsetHeight - 6; }
+            else top = 8; // très petit écran : tout l'écran, et ça défile
+            const ht = el.offsetHeight;
             el.style.left = `${Math.max(8, left)}px`; el.style.top = `${Math.max(8, Math.min(top, vh - ht - 8))}px`;
         };
         place();
