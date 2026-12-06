@@ -31,7 +31,13 @@ get() { curl -fL --retry 4 --retry-delay 20 --connect-timeout 30 -A "$UA" -o "$2
 getosm() {
   curl -fL --retry 4 --retry-all-errors --retry-delay 20 --connect-timeout 30 -A "$UA" -o "$2" "https://download.geofabrik.de/$1-latest.osm.pbf" && return 0
   echo "Geofabrik injoignable pour $1 : miroir OpenStreetMap France" >&2
-  curl -fL --retry 4 --retry-all-errors --retry-delay 20 --connect-timeout 30 -A "$UA" -o "$2" "https://download.openstreetmap.fr/extracts/${1//-/_}-latest.osm.pbf"
+  local m="$1" b="${1##*/}" d="${1%/*}"
+  # le miroir n'a pas le dernier niveau répété de Geofabrik (europe/ukraine/ukraine → europe/ukraine)
+  if [ "${d##*/}" = "$b" ]; then m="$d"; fi
+  curl -fL --retry 4 --retry-all-errors --retry-delay 20 --connect-timeout 30 -A "$UA" -o "$2" "https://download.openstreetmap.fr/extracts/${m//-/_}-latest.osm.pbf" && return 0
+  # dernier essai sur Geofabrik, plus tard (refus passagers depuis les machines GitHub)
+  echo "miroir introuvable pour $1 : Geofabrik encore une fois dans 3 min" >&2; sleep 180
+  curl -fL --retry 6 --retry-all-errors --retry-delay 60 --connect-timeout 30 -A "$UA" -o "$2" "https://download.geofabrik.de/$1-latest.osm.pbf"
 }
 pbfname() { echo "$OUT/_extraits/$(echo "$1" | tr '/' '_').osm.pbf"; }
 osmdate() { osmium fileinfo -g header.option.osmosis_replication_timestamp "$1" 2>/dev/null || true; }
