@@ -206,8 +206,16 @@ jobs:
             gh release create telech-u-metros --repo "$GITHUB_REPOSITORY" --title "Métros, trams et gares du monde (LCNDA)" --prerelease \
               --notes "Un pack par ville (métro, tram, trolleybus, funiculaire : stations, lignes, couleurs des lignes, dates d'ouverture et de fermeture, anciennes voies de tram) et un pack par pays (gares et haltes, ouvertes ou fermées ; réseaux de tram d'autrefois). Installés à la demande par l'app (Listes → Données). Sources et licences : OpenStreetMap (© les contributeurs d'OpenStreetMap, ODbL 1.0, https://www.openstreetmap.org/copyright ; extraits Geofabrik), Wikidata (CC0, https://www.wikidata.org/wiki/Wikidata:Licensing), images de Wikimedia Commons (licence et auteur de chaque image gardés dans le pack ; seulement les licences libres). Détail : docs/telechargements-metros.md."
           # d'abord les packs (le sommaire en ligne ne change qu'après : jamais une empreinte annoncée avant son pack)
-          find sortie -maxdepth 1 -name 'tu-*.json.gz' -print0 | xargs -0 -n 40 gh release upload telech-u-metros --repo "$GITHUB_REPOSITORY" --clobber
-          gh release upload telech-u-metros --repo "$GITHUB_REPOSITORY" --clobber final/telech-u-manifest.json
+          # un fichier à la fois, avec une pause : GitHub refuse les envois trop serrés (« secondary rate limit », 403) ;
+          # chaque envoi refusé est repris jusqu'à 6 fois, en attendant de plus en plus (1, 2, 4… minutes)
+          up() { local f="$1" i w=60; for i in 1 2 3 4 5 6; do
+              gh release upload telech-u-metros --repo "$GITHUB_REPOSITORY" --clobber "$f" && return 0
+              echo "::warning::envoi refusé ($i/6) : $f ; nouvel essai dans $w s"; sleep "$w"; w=$((w * 2)); done; return 1; }
+          RATES=0
+          while IFS= read -r -d '' f; do up "$f" || { RATES=$((RATES + 1)); echo "::error::pas déposé : $f"; }; sleep 3; done \
+            < <(find sortie -maxdepth 1 -name 'tu-*.json.gz' -print0 | sort -z)
+          [ "$RATES" -eq 0 ] || { echo "::error::$RATES packs non déposés : le sommaire n'est pas mis à jour (relancer « publier »)"; exit 1; }
+          up final/telech-u-manifest.json
           N="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/telech-u-metros" --jq '.assets | length')"
           echo "$(jq '.packs | length' final/telech-u-manifest.json) packs dans le sommaire ; $N fichiers dans la version (au plus 1000)" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Enregistrer l'index (et la liste des villes refaite) dans la branche
