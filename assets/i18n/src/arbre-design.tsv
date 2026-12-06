@@ -1,0 +1,152 @@
+fr ¦ en ¦ es ¦ de ¦ it ¦ pt ¦ pl ¦ nl
+# 🎨 Créer mon design d’arbre (assets/js/app-arbre-design.js) : moteur des cases d’arbre et éditeur ; les textes déjà traduits ailleurs ne sont pas répétés ici
+Surnom (champ à moi) ¦ Nickname (my own field) ¦ Apodo (campo propio) ¦ Spitzname (eigenes Feld) ¦ Soprannome (campo mio) ¦ Alcunha (campo meu) ¦ Przydomek (własne pole) ¦ Bijnaam (eigen veld)
+Sexe (♂ ♀) ¦ Sex (♂ ♀) ¦ Sexo (♂ ♀) ¦ Geschlecht (♂ ♀) ¦ Sesso (♂ ♀) ¦ Sexo (♂ ♀) ¦ Płeć (♂ ♀) ¦ Geslacht (♂ ♀)
+Années (1901–1975) ¦ Years (1901–1975) ¦ Años (1901–1975) ¦ Jahre (1901–1975) ¦ Anni (1901–1975) ¦ Anos (1901–1975) ¦ Lata (1901–1975) ¦ Jaren (1901–1975)
+Statut (vivant, défunt, à vérifier) ¦ Status (living, deceased, to check) ¦ Estado (vivo, fallecido, por verificar) ¦ Status (lebend, verstorben, zu prüfen) ¦ Stato (vivo, defunto, da verificare) ¦ Estado (vivo, falecido, a verificar) ¦ Status (żyje, zmarły, do sprawdzenia) ¦ Status (levend, overleden, te controleren)
+Nombre de sources ¦ Number of sources ¦ Número de fuentes ¦ Anzahl der Quellen ¦ Numero di fonti ¦ Número de fontes ¦ Liczba źródeł ¦ Aantal bronnen
+Mini (nom) ¦ Mini (name) ¦ Mini (nombre) ¦ Mini (Name) ¦ Mini (nome) ¦ Mini (nome) ¦ Mini (nazwisko) ¦ Mini (naam)
+Complet ¦ Full ¦ Completo ¦ Vollständig ¦ Completo ¦ Completo ¦ Pełny ¦ Volledig
+Pour imprimer ¦ For printing ¦ Para imprimir ¦ Zum Drucken ¦ Da stampare ¦ Para imprimir ¦ Do druku ¦ Om af te drukken
+tout à faire ¦ start from scratch ¦ todo por hacer ¦ alles selbst machen ¦ tutto da fare ¦ tudo por fazer ¦ wszystko od zera ¦ alles zelf doen
+noir, blanc, bleu ¦ black, white, blue ¦ negro, blanco, azul ¦ schwarz, weiß, blau ¦ nero, bianco, blu ¦ preto, branco, azul ¦ czarny, biały, niebieski ¦ zwart, wit, blauw
+à encadrer ¦ to frame ¦ para enmarcar ¦ zum Einrahmen ¦ da incorniciare ¦ para emoldurar ¦ do oprawienia ¦ om in te lijsten
+Moderne pastel ¦ Modern pastel ¦ Pastel moderno ¦ Modernes Pastell ¦ Pastello moderno ¦ Pastel moderno ¦ Nowoczesny pastel ¦ Modern pastel
+doux, arrondi ¦ soft, rounded ¦ suave, redondeado ¦ weich, abgerundet ¦ morbido, arrotondato ¦ suave, arredondado ¦ miękki, zaokrąglony ¦ zacht, afgerond
+demi-cercle ¦ half circle ¦ semicírculo ¦ Halbkreis ¦ semicerchio ¦ semicírculo ¦ półkole ¦ halve cirkel
+Botanique ¦ Botanical ¦ Botánico ¦ Botanisch ¦ Botanico ¦ Botânico ¦ Botaniczny ¦ Botanisch
+{n} a ¦ {n} y ¦ {n} a ¦ {n} J. ¦ {n} a ¦ {n} a ¦ {n} l. ¦ {n} j
+1 enfant ¦ 1 child ¦ 1 hijo ¦ 1 Kind ¦ 1 figlio ¦ 1 filho ¦ 1 dziecko ¦ 1 kind
+Défunt·e ¦ Deceased ¦ Fallecido/a ¦ Verstorben ¦ Defunto/a ¦ Falecido/a ¦ Zmarły/a ¦ Overleden
+1 source ¦ 1 source ¦ 1 fuente ¦ 1 Quelle ¦ 1 fonte ¦ 1 fonte ¦ 1 źródło ¦ 1 bron
+Conjoint : {d} ¦ Spouse: {d} ¦ Cónyuge: {d} ¦ Ehepartner: {d} ¦ Coniuge: {d} ¦ Cônjuge: {d} ¦ Małżonek: {d} ¦ Partner: {d}
+↻ Déjà dans l’arbre : {nm} ¦ ↻ Already in the tree: {nm} ¦ ↻ Ya en el árbol: {nm} ¦ ↻ Schon im Baum: {nm} ¦ ↻ Già nell’albero: {nm} ¦ ↻ Já na árvore: {nm} ¦ ↻ Już w drzewie: {nm} ¦ ↻ Al in de boom: {nm}
+↻ Déjà dans l’arbre : Sosa {n} ¦ ↻ Already in the tree: Sosa {n} ¦ ↻ Ya en el árbol: Sosa {n} ¦ ↻ Schon im Baum: Sosa {n} ¦ ↻ Già nell’albero: Sosa {n} ¦ ↻ Já na árvore: Sosa {n} ¦ ↻ Już w drzewie: Sosa {n} ¦ ↻ Al in de boom: Sosa {n}
+↻ Déjà dans l’arbre ¦ ↻ Already in the tree ¦ ↻ Ya en el árbol ¦ ↻ Schon im Baum ¦ ↻ Già nell’albero ¦ ↻ Já na árvore ¦ ↻ Już w drzewie ¦ ↻ Al in de boom
+Trait : homme ¦ Outline: man ¦ Borde: hombre ¦ Rand: Mann ¦ Bordo: uomo ¦ Contorno: homem ¦ Obrys: mężczyzna ¦ Rand: man
+Trait : femme ¦ Outline: woman ¦ Borde: mujer ¦ Rand: Frau ¦ Bordo: donna ¦ Contorno: mulher ¦ Obrys: kobieta ¦ Rand: vrouw
+Trait : branche paternelle ¦ Outline: paternal line ¦ Borde: rama paterna ¦ Rand: väterliche Linie ¦ Bordo: ramo paterno ¦ Contorno: ramo paterno ¦ Obrys: linia ojca ¦ Rand: vaderlijke tak
+Trait : branche maternelle ¦ Outline: maternal line ¦ Borde: rama materna ¦ Rand: mütterliche Linie ¦ Bordo: ramo materno ¦ Contorno: ramo materno ¦ Obrys: linia matki ¦ Rand: moederlijke tak
+Ascendance de {personne} ¦ Ancestors of {personne} ¦ Ascendencia de {personne} ¦ Vorfahren von {personne} ¦ Ascendenza di {personne} ¦ Ascendência de {personne} ¦ Przodkowie: {personne} ¦ Voorouders van {personne}
+Sosa {a}–{b} ¦ Sosa {a}–{b} ¦ Sosa {a}–{b} ¦ Sosa {a}–{b} ¦ Sosa {a}–{b} ¦ Sosa {a}–{b} ¦ Sosa {a}–{b} ¦ Sosa {a}–{b}
+Plus de place pour enregistrer ce design. ¦ No room left to save this design. ¦ No queda espacio para guardar este diseño. ¦ Kein Platz mehr, um dieses Design zu speichern. ¦ Non c’è più spazio per salvare questo design. ¦ Sem espaço para guardar este design. ¦ Brak miejsca na zapisanie tego wyglądu. ¦ Geen ruimte meer om dit ontwerp op te slaan.
+Mon design ¦ My design ¦ Mi diseño ¦ Mein Design ¦ Il mio design ¦ O meu design ¦ Mój wygląd ¦ Mijn ontwerp
+Ce fichier est trop gros pour un design d’arbre. ¦ This file is too big for a tree design. ¦ Este archivo es demasiado grande para un diseño de árbol. ¦ Diese Datei ist zu groß für ein Baumdesign. ¦ Questo file è troppo grande per un design di albero. ¦ Este ficheiro é grande demais para um design de árvore. ¦ Ten plik jest za duży jak na wygląd drzewa. ¦ Dit bestand is te groot voor een boomontwerp.
+Ce fichier n’est pas un design d’arbre LCNDA. ¦ This file is not an LCNDA tree design. ¦ Este archivo no es un diseño de árbol LCNDA. ¦ Diese Datei ist kein LCNDA-Baumdesign. ¦ Questo file non è un design di albero LCNDA. ¦ Este ficheiro não é um design de árvore LCNDA. ¦ Ten plik nie jest wyglądem drzewa LCNDA. ¦ Dit bestand is geen LCNDA-boomontwerp.
+Ce design vient d’une version plus récente de l’application. ¦ This design comes from a newer version of the app. ¦ Este diseño viene de una versión más reciente de la aplicación. ¦ Dieses Design stammt aus einer neueren Version der App. ¦ Questo design viene da una versione più recente dell’app. ¦ Este design vem de uma versão mais recente da aplicação. ¦ Ten wygląd pochodzi z nowszej wersji aplikacji. ¦ Dit ontwerp komt uit een nieuwere versie van de app.
+Design importé ¦ Imported design ¦ Diseño importado ¦ Importiertes Design ¦ Design importato ¦ Design importado ¦ Zaimportowany wygląd ¦ Geïmporteerd ontwerp
+Fond et titre ¦ Background and title ¦ Fondo y título ¦ Hintergrund und Titel ¦ Sfondo e titolo ¦ Fundo e título ¦ Tło i tytuł ¦ Achtergrond en titel
+Police et thème ¦ Font and theme ¦ Fuente y tema ¦ Schrift und Thema ¦ Carattere e tema ¦ Letra e tema ¦ Czcionka i motyw ¦ Lettertype en thema
+Ascendants, de bas en haut ¦ Ancestors, bottom to top ¦ Ascendientes, de abajo arriba ¦ Vorfahren, von unten nach oben ¦ Ascendenti, dal basso in alto ¦ Ascendentes, de baixo para cima ¦ Przodkowie, od dołu do góry ¦ Voorouders, van onder naar boven
+Ascendants, de haut en bas ¦ Ancestors, top to bottom ¦ Ascendientes, de arriba abajo ¦ Vorfahren, von oben nach unten ¦ Ascendenti, dall’alto in basso ¦ Ascendentes, de cima para baixo ¦ Przodkowie, od góry do dołu ¦ Voorouders, van boven naar onder
+Ascendants, de gauche à droite ¦ Ancestors, left to right ¦ Ascendientes, de izquierda a derecha ¦ Vorfahren, von links nach rechts ¦ Ascendenti, da sinistra a destra ¦ Ascendentes, da esquerda para a direita ¦ Przodkowie, od lewej do prawej ¦ Voorouders, van links naar rechts
+Écart entre cases ¦ Gap between boxes ¦ Separación entre casillas ¦ Abstand zwischen Kästchen ¦ Spazio tra le caselle ¦ Espaço entre caixas ¦ Odstęp między polami ¦ Ruimte tussen vakken
+Bande des générations ¦ Generation band ¦ Banda de generaciones ¦ Generationsband ¦ Fascia delle generazioni ¦ Faixa das gerações ¦ Pas pokoleń ¦ Generatieband
+Dessin de la bande ¦ Band style ¦ Estilo de la banda ¦ Bandstil ¦ Stile della fascia ¦ Estilo da faixa ¦ Wygląd pasa ¦ Stijl van de band
+Rayures alternées ¦ Alternating stripes ¦ Rayas alternas ¦ Abwechselnde Streifen ¦ Strisce alternate ¦ Riscas alternadas ¦ Naprzemienne pasy ¦ Afwisselende strepen
+Étiquette seule ¦ Label only ¦ Solo etiqueta ¦ Nur Beschriftung ¦ Solo etichetta ¦ Só etiqueta ¦ Tylko etykieta ¦ Alleen label
+Règle avec années ¦ Ruler with years ¦ Regla con años ¦ Lineal mit Jahren ¦ Righello con anni ¦ Régua com anos ¦ Linijka z latami ¦ Liniaal met jaren
+Nom de bande ¦ Band name ¦ Nombre de la banda ¦ Bandname ¦ Nome della fascia ¦ Nome da faixa ¦ Nazwa pasa ¦ Naam van de band
+Génération 1, 2, 3… ¦ Generation 1, 2, 3… ¦ Generación 1, 2, 3… ¦ Generation 1, 2, 3… ¦ Generazione 1, 2, 3… ¦ Geração 1, 2, 3… ¦ Pokolenie 1, 2, 3… ¦ Generatie 1, 2, 3…
+Parents, Grands-parents… ¦ Parents, Grandparents… ¦ Padres, Abuelos… ¦ Eltern, Großeltern… ¦ Genitori, Nonni… ¦ Pais, Avós… ¦ Rodzice, Dziadkowie… ¦ Ouders, Grootouders…
+Sosa 2–3, 4–7… ¦ Sosa 2–3, 4–7… ¦ Sosa 2–3, 4–7… ¦ Sosa 2–3, 4–7… ¦ Sosa 2–3, 4–7… ¦ Sosa 2–3, 4–7… ¦ Sosa 2–3, 4–7… ¦ Sosa 2–3, 4–7…
+Coudés (équerre) ¦ Elbowed (right angle) ¦ Acodados (escuadra) ¦ Abgewinkelt (rechter Winkel) ¦ A gomito (squadra) ¦ Em cotovelo (esquadro) ¦ Łamane (pod kątem) ¦ Haaks (rechte hoek)
+Accolade ¦ Bracket ¦ Llave ¦ Klammer ¦ Graffa ¦ Chaveta ¦ Klamra ¦ Accolade
+Courbure ¦ Curvature ¦ Curvatura ¦ Krümmung ¦ Curvatura ¦ Curvatura ¦ Krzywizna ¦ Kromming
+Couleur du parent (homme / femme) ¦ Parent’s colour (man / woman) ¦ Color del progenitor (hombre / mujer) ¦ Farbe des Elternteils (Mann / Frau) ¦ Colore del genitore (uomo / donna) ¦ Cor do progenitor (homem / mulher) ¦ Kolor rodzica (mężczyzna / kobieta) ¦ Kleur van de ouder (man / vrouw)
+Pilule ¦ Pill ¦ Píldora ¦ Pille ¦ Pillola ¦ Pílula ¦ Pigułka ¦ Pil
+Coins coupés ¦ Cut corners ¦ Esquinas cortadas ¦ Abgeschnittene Ecken ¦ Angoli tagliati ¦ Cantos cortados ¦ Ścięte rogi ¦ Afgesneden hoeken
+Médaillon ovale ¦ Oval medallion ¦ Medallón ovalado ¦ Ovales Medaillon ¦ Medaglione ovale ¦ Medalhão oval ¦ Owalny medalion ¦ Ovaal medaillon
+Régler les coins en pixels ¦ Set corners in pixels ¦ Ajustar las esquinas en píxeles ¦ Ecken in Pixeln einstellen ¦ Regola gli angoli in pixel ¦ Ajustar os cantos em píxeis ¦ Ustaw rogi w pikselach ¦ Hoeken in pixels instellen
+Coin par coin ¦ Corner by corner ¦ Esquina por esquina ¦ Ecke für Ecke ¦ Angolo per angolo ¦ Canto a canto ¦ Każdy róg osobno ¦ Hoek per hoek
+Selon la génération ¦ By generation ¦ Según la generación ¦ Nach Generation ¦ Secondo la generazione ¦ Segundo a geração ¦ Według pokolenia ¦ Per generatie
+Selon la branche ¦ By line ¦ Según la rama ¦ Nach Linie ¦ Secondo il ramo ¦ Segundo o ramo ¦ Według linii ¦ Per tak
+Sexe non renseigné ¦ Sex not given ¦ Sexo no indicado ¦ Geschlecht nicht angegeben ¦ Sesso non indicato ¦ Sexo não indicado ¦ Płeć nieznana ¦ Geslacht niet ingevuld
+Ombre décalée bleue ¦ Offset blue shadow ¦ Sombra azul desplazada ¦ Versetzter blauer Schatten ¦ Ombra blu sfalsata ¦ Sombra azul deslocada ¦ Przesunięty niebieski cień ¦ Verschoven blauwe schaduw
+Le trait autour d’une personne ¦ The outline around a person ¦ El borde alrededor de una persona ¦ Der Rand um eine Person ¦ Il bordo attorno a una persona ¦ O contorno à volta de uma pessoa ¦ Obrys wokół osoby ¦ De rand rond een persoon
+Règles (la dernière qui s’applique gagne) ¦ Rules (the last one that applies wins) ¦ Reglas (gana la última que se aplica) ¦ Regeln (die letzte zutreffende gewinnt) ¦ Regole (vince l’ultima che si applica) ¦ Regras (ganha a última que se aplica) ¦ Reguły (wygrywa ostatnia pasująca) ¦ Regels (de laatste die geldt wint)
+Par génération : plus fin en s’éloignant ¦ By generation: thinner further out ¦ Por generación: más fino al alejarse ¦ Nach Generation: dünner mit der Entfernung ¦ Per generazione: più sottile allontanandosi ¦ Por geração: mais fino ao afastar-se ¦ Według pokolenia: cieńszy dalej ¦ Per generatie: dunner verder weg
+En moins par génération ¦ Less per generation ¦ Menos por generación ¦ Weniger pro Generation ¦ In meno per generazione ¦ Menos por geração ¦ Mniej na pokolenie ¦ Minder per generatie
+Couleur, plus pâle en s’éloignant ¦ Colour, paler further out ¦ Color, más pálido al alejarse ¦ Farbe, blasser mit der Entfernung ¦ Colore, più chiaro allontanandosi ¦ Cor, mais pálida ao afastar-se ¦ Kolor, jaśniejszy dalej ¦ Kleur, bleker verder weg
+Par statut ¦ By status ¦ Por estado ¦ Nach Status ¦ Per stato ¦ Por estado ¦ Według statusu ¦ Per status
+Couleur : défunt ¦ Colour: deceased ¦ Color: fallecido ¦ Farbe: verstorben ¦ Colore: defunto ¦ Cor: falecido ¦ Kolor: zmarły ¦ Kleur: overleden
+« À vérifier » ¦ “To check” ¦ «Por verificar» ¦ „Zu prüfen“ ¦ «Da verificare» ¦ «A verificar» ¦ „Do sprawdzenia” ¦ ‘Te controleren’
+Couleur : « à vérifier » ¦ Colour: “to check” ¦ Color: «por verificar» ¦ Farbe: „zu prüfen“ ¦ Colore: «da verificare» ¦ Cor: «a verificar» ¦ Kolor: „do sprawdzenia” ¦ Kleur: ‘te controleren’
+Son trait ¦ Their outline ¦ Su borde ¦ Ihr Rand ¦ Il suo bordo ¦ O seu contorno ¦ Jej obrys ¦ Hun rand
+Couleur de son trait ¦ Colour of their outline ¦ Color de su borde ¦ Farbe ihres Randes ¦ Colore del suo bordo ¦ Cor do seu contorno ¦ Kolor jej obrysu ¦ Kleur van hun rand
+Marquer les fiches sans source ¦ Mark people without a source ¦ Marcar las fichas sin fuente ¦ Personen ohne Quelle markieren ¦ Segna le schede senza fonte ¦ Marcar as fichas sem fonte ¦ Oznacz osoby bez źródła ¦ Personen zonder bron markeren
+Opacité de la case ¦ Box opacity ¦ Opacidad de la casilla ¦ Deckkraft des Kästchens ¦ Opacità della casella ¦ Opacidade da caixa ¦ Krycie pola ¦ Dekking van het vak
+Qu’est-ce qui compte comme « sourcé » ? ¦ What counts as “sourced”? ¦ ¿Qué cuenta como «con fuente»? ¦ Was gilt als „belegt“? ¦ Cosa conta come «con fonte»? ¦ O que conta como «com fonte»? ¦ Co liczy się jako „ze źródłem”? ¦ Wat telt als ‘met bron’?
+Une source sur la fiche ¦ A source on the person ¦ Una fuente en la ficha ¦ Eine Quelle bei der Person ¦ Una fonte sulla scheda ¦ Uma fonte na ficha ¦ Źródło przy osobie ¦ Een bron bij de persoon
+Une source sur un de ses événements ¦ A source on one of their events ¦ Una fuente en uno de sus eventos ¦ Eine Quelle bei einem ihrer Ereignisse ¦ Una fonte su uno dei suoi eventi ¦ Uma fonte num dos seus eventos ¦ Źródło przy jednym z jej wydarzeń ¦ Een bron bij een van hun gebeurtenissen
+Une source sur son mariage (sa famille) ¦ A source on their marriage (family) ¦ Una fuente en su matrimonio (su familia) ¦ Eine Quelle bei der Ehe (Familie) ¦ Una fonte sul matrimonio (famiglia) ¦ Uma fonte no casamento (família) ¦ Źródło przy małżeństwie (rodzinie) ¦ Een bron bij het huwelijk (gezin)
+Un document (média) relié ¦ A linked document (media) ¦ Un documento (medio) vinculado ¦ Ein verknüpftes Dokument (Medium) ¦ Un documento (media) collegato ¦ Um documento (média) ligado ¦ Powiązany dokument (media) ¦ Een gekoppeld document (media)
+Un recensement ¦ A census ¦ Un censo ¦ Eine Volkszählung ¦ Un censimento ¦ Um recenseamento ¦ Spis ludności ¦ Een volkstelling
+Il faut ¦ Required ¦ Hace falta ¦ Erforderlich ¦ Serve ¦ É preciso ¦ Wymagane ¦ Nodig
+au moins une source, n’importe où ¦ at least one source, anywhere ¦ al menos una fuente, en cualquier sitio ¦ mindestens eine Quelle, egal wo ¦ almeno una fonte, ovunque ¦ pelo menos uma fonte, em qualquer lado ¦ co najmniej jedno źródło, gdziekolwiek ¦ minstens één bron, waar dan ook
+une source sur la naissance ¦ a source on the birth ¦ una fuente en el nacimiento ¦ eine Quelle bei der Geburt ¦ una fonte sulla nascita ¦ uma fonte no nascimento ¦ źródło przy narodzinach ¦ een bron bij de geboorte
+naissance ET décès sourcés ¦ birth AND death sourced ¦ nacimiento Y defunción con fuente ¦ Geburt UND Tod belegt ¦ nascita E morte con fonte ¦ nascimento E óbito com fonte ¦ narodziny I śmierć ze źródłem ¦ geboorte EN overlijden met bron
+Ne pas marquer les personnes vivantes ¦ Do not mark living people ¦ No marcar a las personas vivas ¦ Lebende Personen nicht markieren ¦ Non segnare le persone vive ¦ Não marcar as pessoas vivas ¦ Nie oznaczaj żyjących osób ¦ Levende personen niet markeren
+Dans la légende « ⚠ Sans source » ¦ In the legend “⚠ No source” ¦ En la leyenda «⚠ Sin fuente» ¦ In der Legende „⚠ Ohne Quelle“ ¦ Nella legenda «⚠ Senza fonte» ¦ Na legenda «⚠ Sem fonte» ¦ W legendzie „⚠ Bez źródła” ¦ In de legenda ‘⚠ Zonder bron’
+Papier ancien ¦ Old paper ¦ Papel antiguo ¦ Altes Papier ¦ Carta antica ¦ Papel antigo ¦ Stary papier ¦ Oud papier
+Deuxième couleur ¦ Second colour ¦ Segundo color ¦ Zweite Farbe ¦ Secondo colore ¦ Segunda cor ¦ Drugi kolor ¦ Tweede kleur
+Texte du titre ¦ Title text ¦ Texto del título ¦ Titeltext ¦ Testo del titolo ¦ Texto do título ¦ Tekst tytułu ¦ Titeltekst
+Couleur du titre ¦ Title colour ¦ Color del título ¦ Titelfarbe ¦ Colore del titolo ¦ Cor do título ¦ Kolor tytułu ¦ Titelkleur
+Légende (couleurs, sans source) ¦ Legend (colours, no source) ¦ Leyenda (colores, sin fuente) ¦ Legende (Farben, ohne Quelle) ¦ Legenda (colori, senza fonte) ¦ Legenda (cores, sem fonte) ¦ Legenda (kolory, bez źródła) ¦ Legenda (kleuren, zonder bron)
+Couleur du texte de la légende ¦ Legend text colour ¦ Color del texto de la leyenda ¦ Textfarbe der Legende ¦ Colore del testo della legenda ¦ Cor do texto da legenda ¦ Kolor tekstu legendy ¦ Tekstkleur van de legenda
+Contour pointillé ¦ Dotted outline ¦ Contorno punteado ¦ Gepunkteter Rand ¦ Contorno punteggiato ¦ Contorno pontilhado ¦ Kropkowany obrys ¦ Gestippelde rand
+Contour plein ¦ Solid outline ¦ Contorno continuo ¦ Durchgehender Rand ¦ Contorno pieno ¦ Contorno contínuo ¦ Pełny obrys ¦ Doorgetrokken rand
+Pastille ¦ Dot ¦ Punto ¦ Punkt ¦ Pallino ¦ Ponto ¦ Kropka ¦ Stip
+Couleur de la case ¦ Box colour ¦ Color de la casilla ¦ Farbe des Kästchens ¦ Colore della casella ¦ Cor da caixa ¦ Kolor pola ¦ Kleur van het vak
+Case pâlie (opacité) ¦ Faded box (opacity) ¦ Casilla atenuada (opacidad) ¦ Verblasstes Kästchen (Deckkraft) ¦ Casella sbiadita (opacità) ¦ Caixa esbatida (opacidade) ¦ Wyblakłe pole (krycie) ¦ Vervaagd vak (dekking)
+Mon arbre de famille ¦ My family tree ¦ Mi árbol familiar ¦ Mein Stammbaum ¦ Il mio albero di famiglia ¦ A minha árvore de família ¦ Moje drzewo rodzinne ¦ Mijn stamboom
+GRAPHIQUES · ARBRES ¦ CHARTS · TREES ¦ GRÁFICOS · ÁRBOLES ¦ DIAGRAMME · BÄUME ¦ GRAFICI · ALBERI ¦ GRÁFICOS · ÁRVORES ¦ WYKRESY · DRZEWA ¦ GRAFIEKEN · BOMEN
+🎨 Créer mon design d’arbre ¦ 🎨 Create my tree design ¦ 🎨 Crear mi diseño de árbol ¦ 🎨 Mein Baumdesign erstellen ¦ 🎨 Crea il mio design di albero ¦ 🎨 Criar o meu design de árvore ¦ 🎨 Utwórz własny wygląd drzewa ¦ 🎨 Mijn boomontwerp maken
+Partir de… ¦ Start from… ¦ Partir de… ¦ Ausgehen von… ¦ Partire da… ¦ Partir de… ¦ Zacznij od… ¦ Beginnen met…
+Zoom de l’aperçu ¦ Preview zoom ¦ Zoom de la vista previa ¦ Vorschau-Zoom ¦ Zoom dell’anteprima ¦ Zoom da pré-visualização ¦ Powiększenie podglądu ¦ Zoom van het voorbeeld
+Nom du design ¦ Design name ¦ Nombre del diseño ¦ Name des Designs ¦ Nome del design ¦ Nome do design ¦ Nazwa wyglądu ¦ Naam van het ontwerp
+⤓ Envoyer en fichier ¦ ⤓ Send as a file ¦ ⤓ Enviar como archivo ¦ ⤓ Als Datei senden ¦ ⤓ Invia come file ¦ ⤓ Enviar como ficheiro ¦ ⤓ Wyślij jako plik ¦ ⤓ Als bestand versturen
+⤒ Ouvrir un fichier ¦ ⤒ Open a file ¦ ⤒ Abrir un archivo ¦ ⤒ Datei öffnen ¦ ⤒ Apri un file ¦ ⤒ Abrir um ficheiro ¦ ⤒ Otwórz plik ¦ ⤒ Bestand openen
+Chaque réglage est gardé tout de suite dans la base (le design en cours). « 💾 Enregistrer » le garde aussi sous son nom, pour le retrouver plus tard. ¦ Every setting is kept in the database at once (the current design). “💾 Save” also keeps it under its name, to find it again later. ¦ Cada ajuste se guarda enseguida en la base (el diseño actual). «💾 Guardar» también lo guarda con su nombre, para encontrarlo después. ¦ Jede Einstellung wird sofort in der Datenbank gespeichert (das aktuelle Design). „💾 Speichern“ legt es zusätzlich unter seinem Namen ab, um es später wiederzufinden. ¦ Ogni impostazione è salvata subito nella base (il design attuale). «💾 Salva» lo conserva anche con il suo nome, per ritrovarlo dopo. ¦ Cada ajuste é guardado logo na base (o design atual). «💾 Guardar» também o guarda com o seu nome, para o reencontrar mais tarde. ¦ Każde ustawienie od razu trafia do bazy (bieżący wygląd). „💾 Zapisz” zachowuje go też pod nazwą, by łatwo go odnaleźć. ¦ Elke instelling wordt meteen in de database bewaard (het huidige ontwerp). ‘💾 Opslaan’ bewaart het ook onder zijn naam, om het later terug te vinden.
+✓ enregistré sous ce nom ¦ ✓ saved under this name ¦ ✓ guardado con este nombre ¦ ✓ unter diesem Namen gespeichert ¦ ✓ salvato con questo nome ¦ ✓ guardado com este nome ¦ ✓ zapisano pod tą nazwą ¦ ✓ opgeslagen onder deze naam
+● pas encore enregistré sous un nom ¦ ● not yet saved under a name ¦ ● aún no guardado con un nombre ¦ ● noch nicht unter einem Namen gespeichert ¦ ● non ancora salvato con un nome ¦ ● ainda não guardado com um nome ¦ ● jeszcze nie zapisano pod nazwą ¦ ● nog niet onder een naam opgeslagen
+Thèmes en un clic ¦ One-click themes ¦ Temas en un clic ¦ Themen mit einem Klick ¦ Temi in un clic ¦ Temas num clique ¦ Motywy jednym kliknięciem ¦ Thema’s met één klik
+Ce qui compte comme « sourcé » est vérifié par le serveur quand l’arbre est dessiné. Dans l’aperçu, Rose DURAND et Antoine LACOMBE n’ont pas de source. ¦ What counts as “sourced” is checked by the server when the tree is drawn. In the preview, Rose DURAND and Antoine LACOMBE have no source. ¦ Lo que cuenta como «con fuente» lo comprueba el servidor al dibujar el árbol. En la vista previa, Rose DURAND y Antoine LACOMBE no tienen fuente. ¦ Was als „belegt“ gilt, prüft der Server beim Zeichnen des Baums. In der Vorschau haben Rose DURAND und Antoine LACOMBE keine Quelle. ¦ Ciò che conta come «con fonte» è verificato dal server quando l’albero viene disegnato. Nell’anteprima, Rose DURAND e Antoine LACOMBE non hanno fonti. ¦ O que conta como «com fonte» é verificado pelo servidor quando a árvore é desenhada. Na pré-visualização, Rose DURAND e Antoine LACOMBE não têm fonte. ¦ To, co liczy się jako „ze źródłem”, sprawdza serwer przy rysowaniu drzewa. W podglądzie Rose DURAND i Antoine LACOMBE nie mają źródła. ¦ Wat als ‘met bron’ telt, controleert de server bij het tekenen van de boom. In het voorbeeld hebben Rose DURAND en Antoine LACOMBE geen bron.
+Dans le titre, {personne} est remplacé par le nom de la personne de départ. ¦ In the title, {personne} is replaced by the name of the starting person. ¦ En el título, {personne} se sustituye por el nombre de la persona de partida. ¦ Im Titel wird {personne} durch den Namen der Ausgangsperson ersetzt. ¦ Nel titolo, {personne} è sostituito dal nome della persona di partenza. ¦ No título, {personne} é substituído pelo nome da pessoa de partida. ¦ W tytule {personne} zastępuje się imieniem osoby startowej. ¦ In de titel wordt {personne} vervangen door de naam van de beginpersoon.
+Symboles (° † ◆) ¦ Symbols (° † ◆) ¦ Símbolos (° † ◆) ¦ Symbole (° † ◆) ¦ Simboli (° † ◆) ¦ Símbolos (° † ◆) ¦ Symbole (° † ◆) ¦ Symbolen (° † ◆)
+En toutes lettres (Naissance : …) ¦ In full (Birth: …) ¦ Con todas las letras (Nacimiento: …) ¦ Ausgeschrieben (Geburt: …) ¦ Per esteso (Nascita: …) ¦ Por extenso (Nascimento: …) ¦ Pełnymi słowami (Narodziny: …) ¦ Voluit (Geboorte: …)
+La valeur seule ¦ The value only ¦ Solo el valor ¦ Nur der Wert ¦ Solo il valore ¦ Só o valor ¦ Tylko wartość ¦ Alleen de waarde
+Comme saisie ¦ As entered ¦ Como se escribió ¦ Wie eingegeben ¦ Come inserita ¦ Como foi escrita ¦ Jak wpisano ¦ Zoals ingevoerd
+12 mars 1901 ¦ 12 March 1901 ¦ 12 de marzo de 1901 ¦ 12. März 1901 ¦ 12 marzo 1901 ¦ 12 de março de 1901 ¦ 12 marca 1901 ¦ 12 maart 1901
+12/03/1901 ¦ 12/03/1901 ¦ 12/03/1901 ¦ 12.03.1901 ¦ 12/03/1901 ¦ 12/03/1901 ¦ 12.03.1901 ¦ 12-03-1901
+mars 1901 ¦ March 1901 ¦ marzo de 1901 ¦ März 1901 ¦ marzo 1901 ¦ março de 1901 ¦ marzec 1901 ¦ maart 1901
+1901 ¦ 1901 ¦ 1901 ¦ 1901 ¦ 1901 ¦ 1901 ¦ 1901 ¦ 1901
+si c’est rempli ¦ if filled in ¦ si está rellenado ¦ wenn ausgefüllt ¦ se compilato ¦ se estiver preenchido ¦ jeśli wypełnione ¦ als ingevuld
+toujours (« — » si vide) ¦ always (“—” if empty) ¦ siempre («—» si está vacío) ¦ immer („—“ wenn leer) ¦ sempre («—» se vuoto) ¦ sempre («—» se vazio) ¦ zawsze („—” gdy puste) ¦ altijd (‘—’ als leeg)
+seulement moi et mes parents ¦ only me and my parents ¦ solo yo y mis padres ¦ nur ich und meine Eltern ¦ solo io e i miei genitori ¦ só eu e os meus pais ¦ tylko ja i moi rodzice ¦ alleen ik en mijn ouders
+seulement la personne de départ ¦ only the starting person ¦ solo la persona de partida ¦ nur die Ausgangsperson ¦ solo la persona di partenza ¦ só a pessoa de partida ¦ tylko osoba startowa ¦ alleen de beginpersoon
+⚙ ouvre la mise en forme d’une ligne. Glisse ⠿ ou utilise ↑ ↓ pour ranger. Les lignes décochées restent en bas, prêtes à être remises. ¦ ⚙ opens a line’s formatting. Drag ⠿ or use ↑ ↓ to reorder. Unticked lines stay at the bottom, ready to be put back. ¦ ⚙ abre el formato de una línea. Arrastra ⠿ o usa ↑ ↓ para ordenar. Las líneas desmarcadas quedan abajo, listas para volver. ¦ ⚙ öffnet die Formatierung einer Zeile. Ziehe ⠿ oder nutze ↑ ↓ zum Ordnen. Abgewählte Zeilen bleiben unten, bereit zum Zurückholen. ¦ ⚙ apre la formattazione di una riga. Trascina ⠿ o usa ↑ ↓ per ordinare. Le righe non spuntate restano in fondo, pronte a tornare. ¦ ⚙ abre a formatação de uma linha. Arrasta ⠿ ou usa ↑ ↓ para ordenar. As linhas desmarcadas ficam em baixo, prontas a voltar. ¦ ⚙ otwiera formatowanie wiersza. Przeciągnij ⠿ lub użyj ↑ ↓, by ułożyć. Odznaczone wiersze zostają na dole, gotowe do przywrócenia. ¦ ⚙ opent de opmaak van een regel. Sleep ⠿ of gebruik ↑ ↓ om te ordenen. Uitgevinkte regels blijven onderaan, klaar om terug te zetten.
+Montrer : {what} ¦ Show: {what} ¦ Mostrar: {what} ¦ Zeigen: {what} ¦ Mostra: {what} ¦ Mostrar: {what} ¦ Pokaż: {what} ¦ Tonen: {what}
+même ligne ¦ same line ¦ misma línea ¦ gleiche Zeile ¦ stessa riga ¦ mesma linha ¦ ten sam wiersz ¦ zelfde regel
+Sur la même ligne que la précédente ¦ On the same line as the previous one ¦ En la misma línea que la anterior ¦ In derselben Zeile wie die vorige ¦ Sulla stessa riga della precedente ¦ Na mesma linha que a anterior ¦ W tym samym wierszu co poprzedni ¦ Op dezelfde regel als de vorige
+Ordre des données ¦ Order of the data ¦ Orden de los datos ¦ Reihenfolge der Daten ¦ Ordine dei dati ¦ Ordem dos dados ¦ Kolejność danych ¦ Volgorde van de gegevens
+Départ : {what} ¦ Start: {what} ¦ Inicio: {what} ¦ Ausgang: {what} ¦ Partenza: {what} ¦ Partida: {what} ¦ Start: {what} ¦ Begin: {what}
+Thème : {what} ¦ Theme: {what} ¦ Tema: {what} ¦ Thema: {what} ¦ Tema: {what} ¦ Tema: {what} ¦ Motyw: {what} ¦ Thema: {what}
+Dessin « sans source » ¦ “No source” style ¦ Estilo «sin fuente» ¦ Stil „ohne Quelle“ ¦ Stile «senza fonte» ¦ Estilo «sem fonte» ¦ Wygląd „bez źródła” ¦ Stijl ‘zonder bron’
+Données : {what} ¦ Data: {what} ¦ Datos: {what} ¦ Daten: {what} ¦ Dati: {what} ¦ Dados: {what} ¦ Dane: {what} ¦ Gegevens: {what}
+↺ Remis comme au départ ¦ ↺ Back to the starting point ¦ ↺ Vuelto al punto de partida ¦ ↺ Auf den Ausgangspunkt zurückgesetzt ¦ ↺ Tornato al punto di partenza ¦ ↺ Reposto como no início ¦ ↺ Przywrócono punkt wyjścia ¦ ↺ Terug naar het beginpunt
+⤓ Fichier prêt : « {f} » ¦ ⤓ File ready: “{f}” ¦ ⤓ Archivo listo: «{f}» ¦ ⤓ Datei bereit: „{f}“ ¦ ⤓ File pronto: «{f}» ¦ ⤓ Ficheiro pronto: «{f}» ¦ ⤓ Plik gotowy: „{f}” ¦ ⤓ Bestand klaar: ‘{f}’
+💾 Design « {nm} » enregistré ¦ 💾 Design “{nm}” saved ¦ 💾 Diseño «{nm}» guardado ¦ 💾 Design „{nm}“ gespeichert ¦ 💾 Design «{nm}» salvato ¦ 💾 Design «{nm}» guardado ¦ 💾 Zapisano wygląd „{nm}” ¦ 💾 Ontwerp ‘{nm}’ opgeslagen
+⧉ Copie « {nm} » créée ¦ ⧉ Copy “{nm}” created ¦ ⧉ Copia «{nm}» creada ¦ ⧉ Kopie „{nm}“ erstellt ¦ ⧉ Copia «{nm}» creata ¦ ⧉ Cópia «{nm}» criada ¦ ⧉ Utworzono kopię „{nm}” ¦ ⧉ Kopie ‘{nm}’ gemaakt
+⤒ Design « {nm} » ouvert et gardé ¦ ⤒ Design “{nm}” opened and kept ¦ ⤒ Diseño «{nm}» abierto y guardado ¦ ⤒ Design „{nm}“ geöffnet und gespeichert ¦ ⤒ Design «{nm}» aperto e salvato ¦ ⤒ Design «{nm}» aberto e guardado ¦ ⤒ Otwarto i zachowano wygląd „{nm}” ¦ ⤒ Ontwerp ‘{nm}’ geopend en bewaard
+Ouvrir un fichier ¦ Open a file ¦ Abrir un archivo ¦ Datei öffnen ¦ Apri un file ¦ Abrir um ficheiro ¦ Otwórz plik ¦ Bestand openen
+ce design d’arbre ¦ this tree design ¦ este diseño de árbol ¦ dieses Baumdesign ¦ questo design di albero ¦ este design de árvore ¦ ten wygląd drzewa ¦ dit boomontwerp
+Design « {nm} » ¦ Design “{nm}” ¦ Diseño «{nm}» ¦ Design „{nm}“ ¦ Design «{nm}» ¦ Design «{nm}» ¦ Wygląd „{nm}” ¦ Ontwerp ‘{nm}’
+✎ Renommé en « {nm} » ¦ ✎ Renamed to “{nm}” ¦ ✎ Renombrado como «{nm}» ¦ ✎ Umbenannt in „{nm}“ ¦ ✎ Rinominato in «{nm}» ¦ ✎ Renomeado para «{nm}» ¦ ✎ Zmieniono nazwę na „{nm}” ¦ ✎ Hernoemd naar ‘{nm}’
+🗑 Design « {nm} » supprimé ¦ 🗑 Design “{nm}” deleted ¦ 🗑 Diseño «{nm}» eliminado ¦ 🗑 Design „{nm}“ gelöscht ¦ 🗑 Design «{nm}» eliminato ¦ 🗑 Design «{nm}» eliminado ¦ 🗑 Usunięto wygląd „{nm}” ¦ 🗑 Ontwerp ‘{nm}’ verwijderd
+Naissance : {d} ¦ Birth: {d} ¦ Nacimiento: {d} ¦ Geburt: {d} ¦ Nascita: {d} ¦ Nascimento: {d} ¦ Narodziny: {d} ¦ Geboorte: {d}
+Décès : {d} ¦ Death: {d} ¦ Defunción: {d} ¦ Tod: {d} ¦ Morte: {d} ¦ Óbito: {d} ¦ Śmierć: {d} ¦ Overlijden: {d}
+Baptême : {d} ¦ Baptism: {d} ¦ Bautismo: {d} ¦ Taufe: {d} ¦ Battesimo: {d} ¦ Batismo: {d} ¦ Chrzest: {d} ¦ Doop: {d}
+Sépulture : {d} ¦ Burial: {d} ¦ Sepultura: {d} ¦ Bestattung: {d} ¦ Sepoltura: {d} ¦ Sepultura: {d} ¦ Pochówek: {d} ¦ Begrafenis: {d}
+Mariage : {d} ¦ Marriage: {d} ¦ Matrimonio: {d} ¦ Heirat: {d} ¦ Matrimonio: {d} ¦ Casamento: {d} ¦ Ślub: {d} ¦ Huwelijk: {d}
+Ouvrir un design d’arbre ¦ Open a tree design ¦ Abrir un diseño de árbol ¦ Ein Baumdesign öffnen ¦ Apri un design di albero ¦ Abrir um design de árvore ¦ Otwórz wygląd drzewa ¦ Een boomontwerp openen

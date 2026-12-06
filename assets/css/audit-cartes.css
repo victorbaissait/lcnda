@@ -68,6 +68,47 @@
 .tree-card.tree-card-unknown small { font-size: 10px; }
 .tree-card.tree-card-unknown:hover { border-color: var(--blue); color: var(--blue); background: #f3f8ff; }
 .gp-marked { outline: 4px solid var(--gp-mark, #d6336c); outline-offset: 2px; }
+.tree-card.gp-ns, .kinship-person.gp-ns, .network-node.gp-ns, .tree-pet-card.gp-ns { position: relative; }
+/* « Sans source » : le dessin choisi dans le design d'arbre (🎨, ns.style) ; sans design, le contour rose de 4 px d'avant */
+.gp-ns.gp-ns-outline { outline: var(--gp-ns-w, 4px) solid var(--gp-ns-color, #d6336c); outline-offset: 2px; }
+.gp-ns.gp-ns-dashed { outline: var(--gp-ns-w, 3px) dashed var(--gp-ns-color, #d6336c); outline-offset: 2px; }
+.gp-ns.gp-ns-hatch { outline: 0; background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--gp-ns-color, #d6336c) 32%, transparent) 0 4px, transparent 4px 9px) !important; }
+.gp-ns.gp-ns-color { outline: 0; background-image: linear-gradient(color-mix(in srgb, var(--gp-ns-color, #d6336c) 24%, transparent), color-mix(in srgb, var(--gp-ns-color, #d6336c) 24%, transparent)) !important; color: var(--gp-ns-color, #d6336c) !important; }
+.gp-ns.gp-ns-fade { outline: 0; opacity: var(--gp-ns-op, .45); }
+.gp-ns.gp-ns-dot, .gp-ns.gp-ns-text { outline: 0; }
+.gp-ns.gp-ns-dot::before { content: ""; position: absolute; top: -7px; right: -7px; width: 13px; height: 13px; border-radius: 50%; background: var(--gp-ns-color, #d6336c); border: 2px solid var(--ink, #111); z-index: 2; pointer-events: none; }
+.gp-ns.gp-ns-text::before { content: var(--gp-ns-text, "sans source"); position: absolute; top: -10px; left: 6px; z-index: 2; padding: 0 4px; font-size: 10px; font-weight: 800; line-height: 1.4; white-space: nowrap; background: var(--white, #fff); color: var(--gp-ns-color, #d6336c); border: 1px solid currentColor; pointer-events: none; }
+/* les parts de l'éventail (SVG) */
+svg .gp-marked, svg .gp-ns.gp-ns-outline { outline: 0; stroke: var(--gp-mark, var(--gp-ns-color, #d6336c)); stroke-width: var(--gp-ns-w, 4px); }
+svg .gp-ns.gp-ns-dashed, svg .gp-ns.gp-ns-dot, svg .gp-ns.gp-ns-text { outline: 0; stroke: var(--gp-ns-color, #d6336c); stroke-width: var(--gp-ns-w, 3px); stroke-dasharray: 6 3; }
+svg .gp-ns.gp-ns-hatch, svg .gp-ns.gp-ns-color { stroke: var(--gp-ns-color, #d6336c); fill: color-mix(in srgb, var(--gp-ns-color, #d6336c) 30%, var(--white, #fff)); }
+svg .gp-ns::before { content: none; }
+.gp-legend { position: absolute; left: 14px; bottom: 14px; z-index: 8; display: flex; flex-wrap: wrap; gap: 6px 14px; max-width: calc(100% - 240px); padding: 6px 10px; background: var(--white, #fff); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--blue, #055dff); font-size: 12px; font-weight: 700; }
+.gp-legend-item { display: inline-flex; align-items: center; gap: 8px; }
+.gp-legend-swatch { position: relative; display: inline-block; width: 26px; height: 16px; border: 2px solid var(--ink); background: var(--white, #fff); }
+.gp-legend-swatch.gp-ns-text::before { top: -3px; left: 30px; }
+/* ↪ renvoi d'implexe : l'ancêtre déjà dessiné plus haut */
+.tree-card.tree-card-repeat, .diagram-person.tree-card-repeat { width: auto; min-width: 110px; max-width: 190px; min-height: 0; padding: 5px 8px; border-style: dashed; box-shadow: none; background: var(--white, #fff); font-size: 12px; }
+.tree-card-repeat small { display: block; font-size: 10px; color: var(--muted, #666); }
+/* 🪶 aperçu allégé : nom seul, sans ombre */
+.gp-lite .tree-card, .gp-lite .diagram-person { width: 132px; min-height: 0; padding: 5px 7px; box-shadow: none !important; font-size: 12px; }
+.gp-lite .tree-card small, .gp-lite .diagram-person small { font-size: 10px; }
+.gp-lite .tree-card .tree-card-extras, .gp-lite .lc-av { display: none; }
+.tree-continuation.gp-cut { background: #c92a2a; }
+.tree-continuation.gp-cut::after { background: #c92a2a; }
+/* les messages au-dessus de l'arbre (générations, éventail borné, arbre coupé) */
+.gp-notes { display: grid; gap: 6px; padding: 8px 12px 0; min-width: 0; }
+.gp-notes .ui-notice { margin: 0; flex-wrap: wrap; }
+.gp-notes .ui-notice > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.gp-notes .gp-gens-note.is-danger { border-color: #c92a2a; }
+.gp-notes .button { margin: 2px 4px 0 0; }
+.gp-depth .h-gens { vertical-align: middle; }
+#gp-lite.is-active { border-color: var(--blue); color: var(--blue); }
+.gp-lite-dlg { width: min(520px, calc(100vw - 32px)); }
+.gp-lite-body fieldset { display: grid; gap: 8px; border: 2px solid var(--ink); padding: 8px 12px; margin: 0 0 12px; min-width: 0; }
+.gp-lite-body label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.gp-lite-body input[type="number"] { width: 6em; }
+:root[data-theme="dark"] .gp-legend, :root[data-theme="dark"] .tree-card-repeat { background: #222; color: #e8e8e8; }
 .tree-card.is-branch-hidden { position: relative; }
 .tree-card.is-branch-hidden::after { content: "▸ …"; position: absolute; top: -12px; right: -6px; background: #fff3bf; border: 1px solid #111; font-size: 10px; padding: 0 4px; }
 .gp-minimap { position: absolute; right: 14px; bottom: 14px; z-index: 8; background: #fff; border: 2px solid var(--ink); box-shadow: 3px 3px 0 rgba(0,0,0,.2); padding: 3px; }

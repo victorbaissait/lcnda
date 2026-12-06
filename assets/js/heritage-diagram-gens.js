@@ -7,7 +7,8 @@
  * Seuls les menus dont tous les choix sont des nombres (le libellé reprend le nombre : « 8 », « 8 générations », « tout ») sont pris :
  * les quartiers (« 8 quartiers » pour 3) ou « g3 » restent comme avant.
  * Le serveur borne aussi (lib/*.php : au plus 50, moins pour l'éventail, les cousins, l'accordéon).
- * API : LCNDA_EXT.diagramGens = {upgrade(select, {max}), scan(racine), CAPS, SHORT, MAX}. Essai : tests/test-diagram-bulle-gens.js.
+ * upgrade(select, {max}) : un max donné par l'appel peut aller jusqu'à 100 (HARD : les arbres de 📊 Graphiques) ; sans lui, 50 au plus.
+ * API : LCNDA_EXT.diagramGens = {upgrade(select, {max}), scan(racine), CAPS, SHORT, MAX, HARD}. Essai : tests/test-diagram-bulle-gens.js.
  */
 (() => {
     'use strict';
@@ -15,7 +16,7 @@
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     if (ext.diagramGens) return;
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-    const MAX = 50, SHORT = [2, 3, 4, 5, 6, 8, 10, 12, 15, 20];
+    const MAX = 50, HARD = 100, SHORT = [2, 3, 4, 5, 6, 8, 10, 12, 15, 20]; // HARD : le plus grand max qu'un appel peut demander (📊 Graphiques → arbres : 100)
     /** les diagrammes dont le calcul s'arrête plus tôt (le dessin, ou un calcul qui grossit trop vite) */
     const CAPS = {fan: 10, genbars: 10, ancestorgrid: 10, accordion: 5, cousinage: 6, rings: 10, n1descfan: 8, n1braid: 7};
     const DESC = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
@@ -28,7 +29,7 @@
         let tpl = null;
         for (const o of opts) {
             const v = o.value.trim(), t = o.textContent.trim();
-            if (!/^\d{1,2}$/.test(v)) return null;
+            if (!/^\d{1,3}$/.test(v)) return null;
             if (v === '0') continue; // « tout »
             if (!new RegExp(`(^|\\D)${v}(\\D|$)`).test(t)) return null;
             const m = t.replace(new RegExp(`(^|\\D)${v}(?=\\D|$)`), '$1{n}');
@@ -41,7 +42,8 @@
     function upgrade(sel, {max = 0} = {}) {
         if (!sel || sel._gens || sel.tagName !== 'SELECT' || !sel.isConnected) return null;
         const model = modelOf(sel); if (!model) return null;
-        const cap = Math.min(MAX, max || CAPS[kindOf(sel)] || MAX), hasAll = !!model.all;
+        // un max donné par l'appel (jusqu'à 100) ; sinon le plafond du diagramme, au plus 50
+        const cap = Number(max) > 0 ? Math.min(HARD, Math.round(Number(max))) : Math.min(MAX, CAPS[kindOf(sel)] || MAX), hasAll = !!model.all;
         const orig = [...sel.options].map(o => Number(o.value)).filter(n => n > 0);
         const lo = 1;
         const clampN = v => { const n = Math.round(Number(v)); if (!Number.isFinite(n)) return null; if (n === 0 && hasAll) return 0; return Math.max(lo, Math.min(cap, n)); };
@@ -99,5 +101,5 @@
     });
     const start = () => { mo.observe(document.body, {childList: true, subtree: true}); document.querySelectorAll('.h-dg-dlg').forEach(scan); };
     if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
-    ext.diagramGens = {upgrade, scan, CAPS, SHORT, MAX};
+    ext.diagramGens = {upgrade, scan, CAPS, SHORT, MAX, HARD};
 })();
