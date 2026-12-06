@@ -255,7 +255,7 @@
     /** C2 — openColorBox(élément, {get, set(v, final)}) : le cadre des couleurs posé sous n'importe quel élément (les deux carrés de la retouche…) */
     /** Un menu d'actions sous un bouton (⋯) : il s'ouvre au clic et reste ouvert tant qu'on n'a rien choisi (on peut y promener la souris) ;
         Échap ou un clic ailleurs le ferme. items : [{icon, label, help, danger, run}] ; title : petit titre en haut */
-    UI.menuAt = (anchor, items, {title = '', onClose = null, at = null} = {}) => {
+    UI.menuAt = (anchor, items, {title = '', onClose = null, at = null, id = '', reorder = true} = {}) => {
         /* K14 — le même menu partout : sous un bouton « ⋯ », ou à l'endroit de la souris (clic droit : at = {x, y}, ou anchor = {x, y}).
            items : [{icon, label, help, shortcut, danger, disabled, run}] ; '-' ou null = un trait ; Supprimer (danger) toujours en bas, en rouge. */
         if (anchor && !(anchor instanceof Element)) { at = anchor; anchor = null; }
@@ -272,10 +272,13 @@
             const under = document.elementFromPoint?.(at.x, at.y), host = under?.closest?.('dialog[open]') || anchor?.closest?.('dialog[open]') || [...document.querySelectorAll('dialog[open]')].at(-1) || document.body; host.appendChild(ghost); }
         const list = (items || []).filter(it => it !== undefined && it !== false);
         const plain = [], danger = []; list.forEach(it => (it && it !== '-' && it.danger ? danger : plain).push(it));
-        const rows = [...plain, ...(danger.length && plain.some(x => x && x !== '-') ? ['-'] : []), ...danger].filter((it, i, arr) => !((it === '-' || it === null) && (i === 0 || i === arr.length - 1 || arr[i - 1] === '-' || arr[i - 1] === null)));
+        let rows = [...plain, ...(danger.length && plain.some(x => x && x !== '-') ? ['-'] : []), ...danger].filter((it, i, arr) => !((it === '-' || it === null) && (i === 0 || i === arr.length - 1 || arr[i - 1] === '-' || arr[i - 1] === null)));
+        // ⚙ le menu à la carte (app-menus.js) : l'ordre et les lignes masquées gardés pour ce menu, puis « ⚙ Réorganiser ce menu… » au bout
+        try { if (UI.menus?.apply) rows = UI.menus.apply(rows, {id, title, reorder}); } catch (err) { console.warn(err); }
         const keysHtml = k => (k ? `<span class="ui-actmenu-k">${A().keys ? A().keys.html(k) : esc(k)}</span>` : '');
         const m = h('div', 'ui-actmenu'); m._uiFor = anchor || ghost; m.setAttribute('role', 'menu'); if (at) m.classList.add('is-at');
-        m.innerHTML = (title ? `<div class="ui-actmenu-t">${esc(title)}</div>` : '') + rows.map((it, i) => (it === '-' || it === null ? '<hr class="ui-actmenu-sep">' : `<button type="button" role="menuitem" class="ui-actmenu-i${it.danger ? ' is-danger' : ''}${it.shortcut ? ' has-k' : ''}" data-i="${i}"${it.disabled ? ' disabled' : ''}><span class="ui-actmenu-ico" aria-hidden="true">${esc(it.icon || '')}</span><b>${esc(it.label)}</b>${keysHtml(it.shortcut)}${it.help ? `<small>${esc(it.help)}</small>` : ''}</button>`)).join('');
+        if (rows._menuId) m.dataset.menuId = rows._menuId;
+        m.innerHTML = (title ? `<div class="ui-actmenu-t">${esc(title)}</div>` : '') + rows.map((it, i) => (it === '-' || it === null ? '<hr class="ui-actmenu-sep">' : it.cfg ? `<button type="button" role="menuitem" class="ui-actmenu-cfg" data-menu-cfg data-i="${i}" title="${esc(i18n('L’ordre des lignes de ce menu, et celles à montrer ou à masquer'))}"><span class="ui-actmenu-ico" aria-hidden="true">${esc(it.icon || '')}</span><b>${esc(it.label)}</b></button>` : `<button type="button" role="menuitem" class="ui-actmenu-i${it.danger ? ' is-danger' : ''}${it.shortcut ? ' has-k' : ''}" data-i="${i}"${it._menuKey ? ` data-menu-key="${esc(it._menuKey)}"` : ''}${it.disabled ? ' disabled' : ''}><span class="ui-actmenu-ico" aria-hidden="true">${esc(it.icon || '')}</span><b>${esc(it.label)}</b>${keysHtml(it.shortcut)}${it.help ? `<small>${esc(it.help)}</small>` : ''}</button>`)).join('');
         const own = anchor || ghost;
         if (anchor) { anchor.classList.add('is-open'); anchor.setAttribute('aria-expanded', 'true'); }
         const pop = popup(own, m, {align: at ? 'left' : 'right', onClose: () => { if (anchor) { anchor.classList.remove('is-open'); anchor.setAttribute('aria-expanded', 'false'); } ghost?.remove(); onClose?.(); }});
@@ -320,7 +323,7 @@
                 o.remove && {icon: '🗑', label: 'Supprimer', help: 'On peut encore l’annuler juste après.', danger: true, run: () => run(o.remove, i)},
             ].filter(Boolean);
             const li = btn.closest('li'); li?.classList.add('is-menu');
-            UI.menuAt(btn, items, {title: `« ${it.name} »`, onClose: () => li?.classList.remove('is-menu')}); };
+            UI.menuAt(btn, items, {title: `« ${it.name} »`, id: 'reglages-enregistres', onClose: () => li?.classList.remove('is-menu')}); };
         box.addEventListener('click', async e => {
             const b = e.target.closest('button'); if (!b || !box.contains(b)) return; const i = Number(b.closest('[data-i]')?.dataset.i), it = list()[i];
             if (b.matches('[data-ps-toggle]')) { isOpen = !isOpen; const s = openSet(); if (isOpen) s[o.id] = 1; else delete s[o.id]; try { localStorage.setItem(PF_OPEN, JSON.stringify(s)); } catch (_) {} mode = ''; renaming = -1; draw(); return; }

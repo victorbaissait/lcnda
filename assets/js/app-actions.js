@@ -48,6 +48,19 @@
         return out.sort((a, b) => order(a) - order(b));
     }
 
+    /* ⚙ l'id stable d'un menu fait ici (app-menus.js) : le module, puis le data-… ou la classe propre de l'élément (jamais son nom ni son numéro) */
+    const GENERIC = /^(ui-|is-|has-|button|small|secondary|icon|card|row|item|list|more|menu|no-export|cadres-)/;
+    function menuSig(el) {
+        const mod = A().state?.module || 'page';
+        for (let x = el, n = 0; x && x !== document.body && n < 4; x = x.parentElement, n++) {
+            const da = [...x.attributes].find(a => a.name.startsWith('data-') && !/^data-(i18n|ia-|k-|tip|help|lc-|bar-|ctx-|sel-id|n$|i$|id$)/.test(a.name));
+            if (da) return `${mod}:${da.name.slice(5)}`.slice(0, 70);
+            const cl = [...x.classList].find(c => !GENERIC.test(c));
+            if (cl) return `${mod}:${cl}`.slice(0, 70);
+            if (x.tagName === 'TR') return `${mod}:tr`;
+        }
+        return mod;
+    }
     /* ── « ⋯ » fait d'un <details> : le menu de l'app ── */
     const MORE_DETAILS = 'details.ui-ph-more, details.ui-more, details.ui-card-more';
     function detailsItems(d) {
@@ -57,7 +70,7 @@
     function openDetailsMenu(d, at = null) {
         const sum = d.querySelector(':scope > summary'), items = detailsItems(d); if (!items.length) return false;
         d.removeAttribute('open');
-        UI.menuAt(at ? {x: at.x, y: at.y} : sum, items);
+        UI.menuAt(at ? {x: at.x, y: at.y} : sum, items, {id: 'more:' + menuSig(d.parentElement || d)});
         return true;
     }
     document.addEventListener('click', e => {
@@ -89,7 +102,7 @@
         items = items.filter((it, i, arr) => it !== '-' || (i > 0 && i < arr.length - 1));
         if (!items.filter(i => i !== '-').length) return false;
         const title = clean(row.querySelector('.table-link, strong, b, h3, h4, .ui-row-name, .ui-card-name')?.textContent || '').slice(0, 50);
-        UI.menuAt({x: at.x, y: at.y}, items, {title});
+        UI.menuAt({x: at.x, y: at.y}, items, {title, id: 'ligne:' + menuSig(row)});
         return true;
     }
 
@@ -152,7 +165,7 @@
             if (!editorItems(dlg).some(i => i !== '-') && !edEx.length) return; // un éditeur sans ces commandes : rien à proposer
             e.preventDefault();
             const obj = isObject(t, stage); if (obj) selectFirst(obj, e);
-            setTimeout(() => { const items = [...editorItems(dlg), ...(edEx.length ? ['-', ...edEx] : [])].filter((x, i, a) => x !== '-' || (i > 0 && i < a.length - 1)); if (items.some(i => i !== '-')) UI.menuAt(at, items); }, obj ? 30 : 0);
+            setTimeout(() => { const items = [...editorItems(dlg), ...(edEx.length ? ['-', ...edEx] : [])].filter((x, i, a) => x !== '-' || (i > 0 && i < a.length - 1)); if (items.some(i => i !== '-')) UI.menuAt(at, items, {id: 'editeur:' + menuSig(stage)}); }, obj ? 30 : 0);
             return;
         }
         const row = t.closest(ROW);

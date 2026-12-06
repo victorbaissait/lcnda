@@ -943,7 +943,7 @@ ${window.LCNDA_EXT?.importPlusPanel?.()||''}
     const MC_NAMES={'genealogie-design':'Apparence (thème, couleurs, police)','genealogie-menu-hidden':'Onglets cachés du menu','genealogie-menu-added':'Onglets ajoutés au menu','genealogie-menu-order':'Ordre du menu',
         'genealogie-research-kind-order':'Ordre des types de recherche','genealogie-research-kind-hidden':'Types de recherche cachés','genealogie-maintenance-groups':'Rangement des pages des Réglages','genealogie-maintenance-order':'Ordre des pages des Réglages',
         'genealogie-research-replace':'Chercher et remplacer : où chercher, majuscules, mot entier','genealogie-ui-sections':'Sections ouvertes ou fermées',
-        'genealogie-barres':'Barres d’actions : boutons affichés, menu ⋯ et son ordre','genealogie-tresors-groups':'Dossiers des Trésors'};
+        'genealogie-barres':'Barres d’actions : boutons affichés, menu ⋯ et son ordre','genealogie-menus':'Menus d’actions : ordre des lignes et lignes masquées','genealogie-tresors-groups':'Dossiers des Trésors'};
     function changedSettings(){
         const out=[];let n=0;try{n=localStorage.length;}catch(_){return out;}
         for(let i=0;i<n;i++){const key=localStorage.key(i);if(!key||!/^genealogie-/.test(key)||MC_SKIP.test(key))continue;

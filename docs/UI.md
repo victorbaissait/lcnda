@@ -535,6 +535,8 @@ UI.contextMenu(event, items);   // le même menu à l’endroit de la souris (cl
 - « ⋯ » fait d’un `<details class="ui-more | ui-ph-more | ui-card-more">` : ouvre ce menu tout seul (ses boutons sont cliqués pour de vrai).
 - Clic droit sur une ligne (`tbody tr`, `.ui-row`, `.ui-card`, `[data-ctx-menu]`, vignettes…) : le menu de son ⋯ à la souris, sinon un menu fait de ses boutons (↗ Ouvrir d’abord). Sur un objet d’un éditeur (`.vx-stage`, `.ly-canvas`, `.kn-stage`, `.h-board-stage`, `.h-hs-stage`) : l’objet est choisi, puis Couper, Copier, Coller, Dupliquer, Premier plan, Avancer, Reculer, Arrière-plan, Grouper, Dissocier, Verrouiller, Supprimer — les commandes de l’éditeur, avec leurs touches.
 - Maj + clic droit, une case de texte, du texte choisi, une carte Leaflet : le menu du navigateur. `data-ctx-off` : pas de menu de l’app.
+- **⚙ Réorganiser ce menu…** (app-menus.js, `UI.menus`) : la dernière ligne de tout menu de plus d’une ligne ; ordre (⠿, ↑ / ↓), « Affiché » / « Masqué » par ligne, « ↺ Revenir au réglage d’origine », « ↶ Annuler » ; gardé dans `genealogie-menus` (la base, « 💾 Réglages enregistrés »). Donner un id stable au menu et une clé aux lignes dont le nom change :
+  `UI.menuAt(btn, [{key: 'open', icon: '↗', label: i18n('Ouvrir'), run}, {key: 'fav', …}], {title, id: 'module:objet'})` ; `{reorder: false}` pour un menu de choix (émojis). Règle complète : REGLES-INTERFACE.md, « Menus d'actions ».
 
 ## K3 et K11 — Les mêmes mots, un symbole par action (app-mots.js)
 

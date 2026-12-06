@@ -952,8 +952,8 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
         e.preventDefault();
         const mine=gpCardMenu(card),orig=UI.contextMenu,at={clientX:e.clientX,clientY:e.clientY,preventDefault(){}};
         let used=false;
-        UI.contextMenu=(ev,items,o)=>{UI.contextMenu=orig;used=true;const more=(items||[]).filter(it=>!(it&&it!=='-'&&/^Ouvrir la fiche$/.test(String(it.label||''))));return orig(ev,[...mine,...(more.length?['-',...more]:[])],o);};
-        setTimeout(()=>{if(!used){UI.contextMenu=orig;orig(at,mine,{title:(card.querySelector('strong')?.textContent||'').trim()});}},0);
+        UI.contextMenu=(ev,items,o)=>{UI.contextMenu=orig;used=true;const more=(items||[]).filter(it=>!(it&&it!=='-'&&/^Ouvrir la fiche$/.test(String(it.label||''))));return orig(ev,[...mine,...(more.length?['-',...more]:[])],{...(o||{}),id:'graphiques:carte'});};
+        setTimeout(()=>{if(!used){UI.contextMenu=orig;orig(at,mine,{title:(card.querySelector('strong')?.textContent||'').trim(),id:'graphiques:carte'});}},0);
     },true);
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',gpBoot);else gpBoot();
     /* ⌨ ⌘+ ⌘− zoomer, ⌘0 taille réelle, ↑ ↓ une génération de plus ou de moins, ⌘P imprimer (seulement dans Graphiques, hors champ et hors fenêtre) */

@@ -43,7 +43,7 @@
                     window.LCNDA_APP.undoLocalChange(i18n('Filtres « {name} » oubliés', {name: it.name}), [SAVED_KEY], () => setSaved(type, savedOf(type).filter(x => x.name !== it.name)), () => paintBtn());
                     paintBtn();
                 }})),
-            ], {title: i18n('Filtres enregistrés')});
+            ], {title: i18n('Filtres enregistrés'), id: `listes:${type}:filtres`});
         });
     }
     /* ☑ actions groupées (app-selection.js) sur Personnes et Événements ; ✎ corriger dans la cellule (Événements : date, lieu) */
@@ -72,7 +72,7 @@
         const items = [pid && {icon: '↗', label: type === 'persons' ? i18n('Ouvrir') : i18n('Ouvrir la fiche'), run: () => window.LCNDA_APP.openPersonById(pid)},
             !kiosk() && (type === 'persons' ? {icon: '✎', label: i18n('Modifier'), run: () => window.LCNDA_APP.openPersonById(pid)} : {icon: '✎', label: i18n('Corriger la date'), help: i18n('Ou double-clic sur la case'), run: () => { const td = tr?.querySelector('[data-cell-edit="date_text"]'); if (td) startCellEdit(td, type); }}),
             ...acts.filter(a => !(a.edit && kiosk())).map(a => ({icon: a.icon, label: a.label, help: a.help, danger: a.danger, run: () => a.run([id], one)}))];
-        UI.menuAt(btn, items, {title: type === 'persons' ? personName(row) : [row.type, row.date_text].filter(Boolean).join(' · ')});
+        UI.menuAt(btn, items, {title: type === 'persons' ? personName(row) : [row.type, row.date_text].filter(Boolean).join(' · '), id: `listes:${type}:ligne`}); // ⚙ app-menus.js
     }
     function startCellEdit(td, type) {
         if (kiosk() || td.querySelector('[data-cell-input]')) return;

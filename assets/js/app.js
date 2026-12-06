@@ -2915,15 +2915,16 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         const p=(state.people||[]).find(x=>Number(x.id)===id)||{id};
         const withDetail=async fn=>{try{const d=await api('person',{id});await fn(d);}catch(error){toast(error.message,'error');}};
         const items=[
-            {icon:'👁',label:i18n('Ouvrir'),run:()=>selectPerson(id)},
-            ...(ro?[]:[{icon:'✎',label:i18n('Modifier'),run:()=>withDetail(d=>{if(Number(d.person?.is_locked))return toast(i18n('Cette fiche est verrouillée.'),'error');openPersonDialog(d);})}]),
-            ...(ro?[]:[{icon:Number(p.is_bookmarked)?'★':'☆',label:Number(p.is_bookmarked)?i18n('Retirer des signets'):i18n('Ajouter aux signets'),run:async()=>{try{await api('set_person_bookmark',{},{method:'POST',body:{person_id:id,bookmarked:Number(p.is_bookmarked)?0:1}});await loadPeople();}catch(error){toast(error.message,'error');}}}]),
-            {icon:'🧭',label:i18n('Ton lien avec cette personne'),run:()=>withDetail(d=>openKinPathDialog(d.person))},
-            {icon:'⤓',label:i18n('Exporter la fiche (JSON)'),run:()=>withDetail(d=>exportPersonJson(d))},
-            ...(ro?[]:['-',{icon:'🗑',label:i18n('Supprimer la fiche'),danger:true,run:()=>withDetail(d=>deletePerson(d))}]),
+            {key:'open',icon:'👁',label:i18n('Ouvrir'),run:()=>selectPerson(id)},
+            ...(ro?[]:[{key:'edit',icon:'✎',label:i18n('Modifier'),run:()=>withDetail(d=>{if(Number(d.person?.is_locked))return toast(i18n('Cette fiche est verrouillée.'),'error');openPersonDialog(d);})}]),
+            ...(ro?[]:[{key:'bookmark',icon:Number(p.is_bookmarked)?'★':'☆',label:Number(p.is_bookmarked)?i18n('Retirer des signets'):i18n('Ajouter aux signets'),run:async()=>{try{await api('set_person_bookmark',{},{method:'POST',body:{person_id:id,bookmarked:Number(p.is_bookmarked)?0:1}});await loadPeople();}catch(error){toast(error.message,'error');}}}]),
+            {key:'kin',icon:'🧭',label:i18n('Ton lien avec cette personne'),run:()=>withDetail(d=>openKinPathDialog(d.person))},
+            {key:'export',icon:'⤓',label:i18n('Exporter la fiche (JSON)'),run:()=>withDetail(d=>exportPersonJson(d))},
+            ...(ro?[]:['-',{key:'delete',icon:'🗑',label:i18n('Supprimer la fiche'),danger:true,run:()=>withDetail(d=>deletePerson(d))}]),
         ];
         const title=personName(p)||'';
-        if(event)UI.menuAt({x:event.clientX,y:event.clientY},items,{title});else UI.menuAt(anchor,items,{title});
+        const o={title,id:'personnes:ligne'};// ⚙ un seul réglage pour toutes les lignes (app-menus.js)
+        if(event)UI.menuAt({x:event.clientX,y:event.clientY},items,o);else UI.menuAt(anchor,items,o);
     }
     async function loadPeopleAndPerson() {
         await loadPeople();
@@ -7029,7 +7030,7 @@ ${backupSectionHtml()}
         const MENU_EMOJI_MORE=['🏠','👥','👪','🌳','📊','📈','🗺️','📍','📋','🗂️','🕰️','📅','🔎','🕵️','⚖️','📒','🧬','📄','📷','🎨','✨','📜','⚙️','⭐','❤️','🏛️','✉️','🧭'];
         const menuIconSuggest=key=>MENU_EMOJI_SUGGEST[key]||splitMenuIcon(customTabs().find(t=>t.id===key)?.icon||'').icon||'⭐';
         $$('[data-menu-icon-pick]').forEach(btn=>btn.addEventListener('click',()=>{const key=btn.dataset.menuIconPick,inp=btn.parentElement?.querySelector('[data-menu-icon]');if(!inp||!window.LCNDA_UI?.menuAt)return;const put=v=>{inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));inp.focus();};const sug=menuIconSuggest(key);
-            window.LCNDA_UI.menuAt(btn,[{icon:sug,label:i18n('Le conseillé'),run:()=>put(sug)},{icon:'—',label:i18n('Aucun émoji'),run:()=>put('')},'-',...MENU_EMOJI_MORE.filter(e=>e!==sug).map(e=>({icon:e,label:e,run:()=>put(e)}))],{title:i18n('Émoji devant le nom')});}));
+            window.LCNDA_UI.menuAt(btn,[{icon:sug,label:i18n('Le conseillé'),run:()=>put(sug)},{icon:'—',label:i18n('Aucun émoji'),run:()=>put('')},'-',...MENU_EMOJI_MORE.filter(e=>e!==sug).map(e=>({icon:e,label:e,run:()=>put(e)}))],{title:i18n('Émoji devant le nom'),reorder:false});}));
         $('[data-menu-icons-suggest]')?.addEventListener('click',()=>{let n=0;$$('#menu-order [data-menu-icon]').forEach(inp=>{if(!cleanMenuIcon(inp.value)){inp.value=menuIconSuggest(inp.dataset.menuIcon);inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));n++;}});toast(n?i18n('Émojis posés dans les cases vides.'):i18n('Chaque onglet a déjà un émoji.'));});
         $('[data-menu-names-reset]')?.addEventListener('click',()=>{localStorage.removeItem('genealogie-menu-names');localStorage.removeItem('genealogie-menu-icons');applyMenuOrder();renderSidebar();renderDesignTools();toast('Noms d’origine des onglets remis.');});
         $$('[data-order-save]').forEach(button=>button.addEventListener('click',()=>{

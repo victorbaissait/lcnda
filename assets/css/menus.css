@@ -1,0 +1,26 @@
+/* LCNDA — ⚙ Menus d'actions à la carte (assets/js/app-menus.js ; docs/REGLES-INTERFACE.md « Menus d'actions »).
+   « ⚙ Réorganiser ce menu… » : la dernière ligne de tout menu de l'app (UI.menuAt), après un trait, jamais grisée.
+   La fenêtre reprend la liste de « Réorganiser cette barre » (apparence.css, barres.css) : traits noirs, coins carrés, ombre bleue. */
+/* (sa propre classe, pas .ui-actmenu-i : ce n'est pas une action de l'objet ; la même allure que les lignes, ui.css) */
+.ui-actmenu-cfg { display: grid; grid-template-columns: 22px 1fr; gap: 1px 8px; padding: 9px 12px; border: 0; background: #fff; text-align: left; cursor: pointer; color: inherit; border-radius: 0; box-shadow: none; font: inherit; opacity: 1; }
+.ui-actmenu.is-at .ui-actmenu-cfg { padding: 7px 12px; }
+.ui-actmenu-cfg b { font-weight: 600; font-size: 14px; }
+.ui-actmenu-cfg .ui-actmenu-ico { font-size: 14px; color: #6b7280; }
+.ui-actmenu-cfg:hover, .ui-actmenu-cfg:focus-visible { background: #f3f6ff; outline: 0; }
+:root[data-theme="dark"] .ui-actmenu-cfg { background: #24272c; color: #eee; }
+:root[data-theme="dark"] .ui-actmenu-cfg:hover, :root[data-theme="dark"] .ui-actmenu-cfg:focus-visible { background: #30343a; }
+:root[data-theme="dark"] .ui-actmenu-cfg .ui-actmenu-ico { color: #b8bec8; }
+.menu-cfg-dlg .lc-hh-order { max-width: 100%; }
+.menu-cfg-dlg .menu-cfg-seg { grid-template-columns: repeat(2, auto); }
+.menu-cfg-dlg .menu-cfg-note { margin: 12px 0 0; font-size: 13px; }
+/* un nouveau groupe du menu (un trait dans le menu) : un peu d'air au-dessus */
+.menu-cfg-dlg .menu-cfg-row.is-gstart { margin-top: 12px; }
+/* une ligne rouge (Supprimer, Cacher…) : rouge ici aussi, où qu'elle soit rangée */
+.menu-cfg-dlg .menu-cfg-row.is-danger { box-shadow: inset 4px 0 0 #b42318; }
+.menu-cfg-dlg .menu-cfg-row.is-danger > b, .menu-cfg-dlg .menu-cfg-row.is-danger > .lc-hh-ico { color: #b42318; }
+.menu-cfg-dlg .menu-cfg-row.is-hidden > b, .menu-cfg-dlg .menu-cfg-row.is-hidden > .lc-hh-ico { opacity: .55; }
+.menu-cfg-dlg .menu-cfg-row.is-hidden > b { text-decoration: line-through; text-decoration-thickness: 1px; }
+dialog.menu-cfg-dlg .lc-hh-order .ord-row .ord-arrow { display: inline-flex !important; }
+@media (max-width: 600px) { .menu-cfg-dlg .lc-hh-order .order-row > .lc-hh-seg { flex: 1 1 100%; order: 5; } }
+:root[data-theme="dark"] .menu-cfg-dlg .menu-cfg-row.is-danger { box-shadow: inset 4px 0 0 #ff8a8a; }
+:root[data-theme="dark"] .menu-cfg-dlg .menu-cfg-row.is-danger > b, :root[data-theme="dark"] .menu-cfg-dlg .menu-cfg-row.is-danger > .lc-hh-ico { color: #ff8a8a; }

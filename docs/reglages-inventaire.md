@@ -331,6 +331,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `genealogie-menu-successoral` | local | app.js | oui |  |
 | `genealogie-menu-suivi` | local | app.js | oui |  |
 | `genealogie-menu-tresors` | local | app.js | oui |  |
+| `genealogie-menus` | local | app-menus.js | oui | menus d’actions (⋯, clic droit) : ordre des lignes et lignes masquées, par menu ; suit la base |
 | `genealogie-mes-cartes-presets` | local | heritage-cartes-perso.js | oui |  |
 | `genealogie-messages` | local | app.js | oui |  |
 | `genealogie-meteo` | local | heritage-meteo.js | oui |  |
