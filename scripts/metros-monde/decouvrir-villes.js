@@ -77,6 +77,9 @@ function bbox(g) {
 }
 
 /* ───────── les extraits de Geofabrik ───────── */
+/** « europe/france/ile-de-france/ile-de-france » → « europe/france/ile-de-france » : la copie de l'index livrée avec pyrosm
+ *  (servie quand Geofabrik refuse la connexion) répète le dernier nom ; Geofabrik n'a aucun chemin ainsi fait */
+const onePath = p => String(p || '').replace(/(^|\/)([a-z0-9-]+)\/\2$/, '$1$2');
 /** index-v1.json → [{path, id, bytes, area, geometry, box}] ; le chemin vient de la chaîne des parents (europe/france/ile-de-france) */
 function extractsOf(gj) {
     const byId = new Map((gj?.features || []).map(f => [f.properties?.id, f]));
@@ -84,6 +87,7 @@ function extractsOf(gj) {
     return (gj?.features || []).filter(f => f.geometry && f.properties?.id).map(f => {
         let p = pathOf(f.properties.id); const u = String(f.properties.urls?.pbf || f.properties.pbf || '');
         const m = u.match(/^https:\/\/download\.geofabrik\.de\/(.+)-latest\.osm\.pbf$/); if (m && m[1].split('/').pop() === p.split('/').pop() && f.properties.urls) p = m[1];
+        p = onePath(p);
         return {path: p, id: f.properties.id, bytes: Number(f.properties.bytes) || 0, area: areaOf(f.geometry), geometry: f.geometry, box: bbox(f.geometry)};
     }).filter(e => /^[a-z0-9-]+(\/[a-z0-9-]+)*$/.test(e.path));
 }
@@ -425,5 +429,5 @@ function stringify(cat) {
     return `{\n${top.join(',\n')}\n}\n`;
 }
 
-module.exports = {systemsOf, placesOf, merge, rescue, regionCopy, qRescue, qStations, bareName, nameTries, isCity, qClasses, qNear, extractsOf, pickExtract, newId, radiusOf, continentOf, circle, inGeom, stringify, qSystems, qPlaces, METRO, TRAM};
+module.exports = {onePath, systemsOf, placesOf, merge, rescue, regionCopy, qRescue, qStations, bareName, nameTries, isCity, qClasses, qNear, extractsOf, pickExtract, newId, radiusOf, continentOf, circle, inGeom, stringify, qSystems, qPlaces, METRO, TRAM};
 if (require.main === module) main().catch(e => { console.error(e.stack || e); process.exit(1); });

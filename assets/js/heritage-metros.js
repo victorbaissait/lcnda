@@ -66,7 +66,7 @@
     function index() {
         if (idx) return Promise.resolve(idx);
         if (!idxP) idxP = (typeof fetch === 'function' ? fetch(`${INDEX_URL}?v=${INDEX_V}`, {credentials: 'same-origin'}) : Promise.reject(new Error('fetch')))
-            .then(r => (r.ok ? r.json() : {})).then(j => { idx = {villes: (j?.villes || []).filter(e => e && /^tu-metro_/.test(e.pack) && PACK_RE.test(e.pack)), pays: (j?.pays || []).filter(e => e && PACK_RE.test(e.pack)), liens: Array.isArray(j?.liens) ? j.liens : []}; paintOffers(); return idx; })
+            .then(r => (r.ok ? r.json() : {})).then(j => { idx = {villes: (j?.villes || []).filter(e => e && /^tu-metro_/.test(e.pack) && PACK_RE.test(e.pack)), pays: (j?.pays || []).filter(e => e && PACK_RE.test(e.pack)), liens: Array.isArray(j?.liens) ? j.liens : []}; paintOffers(); paintBars(); return idx; })
             .catch(() => { idxP = null; return {villes: [], pays: [], liens: []}; });
         return idxP;
     }
@@ -77,7 +77,9 @@
     const packName = id => { const e = entryOf(id), m = String(id).match(PACK_RE); if (!m) return String(id);
         return isVille(id) ? T('Métro et tram · {v}', {v: (e && cityName(e)) || m[3] || ''}) : T('Gares · {p}', {p: e?.n || m[2].toUpperCase()}); };
     /** le nom d'un pack pour les listes et les menus (une ville : dans la langue de l'app) */
-    const nameOfPack = id => { const e = entryOf(id); return e ? (isVille(id) ? cityName(e) : e.n) : String(id); };
+    const nameOfPack = id => { const e = entryOf(id); if (e) return isVille(id) ? cityName(e) : e.n;
+        const m = String(id).match(PACK_RE); if (!m) return String(id); // l'index n'est pas encore là : un nom lisible quand même
+        return m[3] ? m[3].charAt(0).toUpperCase() + m[3].slice(1) : paysName(m[2]); };
     const approx = id => Number(entryOf(id)?.size) || 0;
     /** « du métro de Paris », « des gares de France » */
     const whatOf = id => { const e = entryOf(id); return isVille(id) ? T('le métro et le tram de {v}', {v: (e && cityName(e)) || id}) : T('les gares de {p}', {p: e?.n || id}); };
@@ -747,7 +749,9 @@
     /* ─────────── 🧰 Données : trois listes (le moteur commun) ─────────── */
     const anyInstalled = async () => { await refresh(); return installed.size > 0; };
     const installHost = () => catalogDialog();
-    const barHtml = () => { const ls = installedList(); return `<div class="mtr-bar" data-mtr-bar>🚇 ${esc(T('Installés :'))} ${ls.length ? ls.map(id => (isVille(id) ? `<button type="button" class="mtr-chip mtr-chip-btn" data-mtr-network="${esc(id)}||" title="${esc(T('Plan du réseau'))}">${esc(nameOfPack(id))}</button>` : `<span class="mtr-chip">${esc(nameOfPack(id))}</span>`)).join(' ') : '—'} <button type="button" class="btn-link" data-mtr-catalog>${kiosk() ? esc(T('Voir les villes et les pays…')) : `⤓ ${esc(T('Télécharger d’autres villes ou pays…'))}`}</button></div>`; };
+    const barHtml = () => { const ls = installedList(); if (!idx) index(); return `<div class="mtr-bar" data-mtr-bar>🚇 ${esc(T('Installés :'))} ${ls.length ? ls.map(id => (isVille(id) ? `<button type="button" class="mtr-chip mtr-chip-btn" data-mtr-network="${esc(id)}||" title="${esc(T('Plan du réseau'))}">${esc(nameOfPack(id))}</button>` : `<span class="mtr-chip">🚉 ${esc(packName(id))}</span>`)).join(' ') : '—'} <button type="button" class="btn-link" data-mtr-catalog>${kiosk() ? esc(T('Voir les villes et les pays…')) : `⤓ ${esc(T('Télécharger d’autres villes ou pays…'))}`}</button></div>`; };
+    /** les noms propres arrivent avec le petit index : la barre déjà dessinée est refaite (sinon « tu-metro_fr_paris ») */
+    function paintBars() { root.document?.querySelectorAll?.('[data-mtr-bar]').forEach(el => { const h = barHtml(); if (el.outerHTML !== h) el.outerHTML = h; }); }
     const painted = res => { const page = res?.closest?.('.ld-page'); if (!page) return; const old = page.querySelector('[data-mtr-bar]'), h = barHtml(); if (old) { if (old.outerHTML !== h) old.outerHTML = h; return; } const bar = page.querySelector('.ld-bar'); if (bar) bar.insertAdjacentHTML('beforebegin', h); };
     const SOURCE = 'OpenStreetMap (ODbL) · Wikidata (CC0) · Wikimedia Commons';
     function registerLists() {

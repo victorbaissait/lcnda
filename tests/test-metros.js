@@ -220,6 +220,11 @@ async function scripts() {
         const r = PL.villes(run, branch);
         assert.deepEqual(r.villes.map(v => `${v.p}:${v.geofabrik}`), ['paris:europe/france', 'faite:europe/france', 'neuve:europe/spain'], 'la ville ajoutée à la main pendant le lancement reste');
         assert.equal(r.pays[0].geofabrik, 'europe/united-kingdom'); assert.deepEqual(Object.keys(r.extraits), ['europe/france', 'europe/spain', 'europe/united-kingdom']); assert.deepEqual(r.retires, ['vieille']);
+        // Geofabrik refuse la connexion : la copie de l'index (pyrosm) répète le dernier nom et n'a pas de poids → la branche ne perd rien
+        const r2 = PL.villes({villes: [{p: 'paris', c: 'FR', geofabrik: 'europe/france/ile-de-france/ile-de-france'}, {p: 'faite', c: 'FR', geofabrik: 'europe/vieux/chemin'}], pays: [{c: 'GB', geofabrik: 'europe/great-britain/great-britain'}], extraits: {}}, branch);
+        assert.deepEqual(r2.villes.map(v => `${v.p}:${v.geofabrik}`), ['paris:europe/france/ile-de-france', 'faite:europe/france']); assert.equal(r2.pays[0].geofabrik, 'europe/great-britain');
+        assert.deepEqual(Object.keys(r2.extraits), ['europe/france', 'europe/france/ile-de-france', 'europe/great-britain'], 'les poids gardés');
+        assert.equal(require('../scripts/metros-monde/decouvrir-villes.js').onePath('europe/france/france'), 'europe/france');
     });
     await t('plan.js : lots par extrait (un téléchargement par extrait), moins de 4 h chacun, « nouvelles », pack à jour passé, réunion des sommaires', () => {
         const PL = require('../scripts/metros-monde/plan.js');
@@ -368,7 +373,8 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         await t('la liste (moteur commun) : lignes des deux packs ; filtres ville, ligne, année d’ouverture, fermée ; barre « Installés »', async () => {
             await openList('metros_stations');
             await p.waitForSelector('.ld-page:not([data-ld-missing]) .ld-table tbody tr', {timeout: 20000});
-            assert.match(await txt('.ld-page [data-mtr-bar]'), /Installés : Valombre France/);
+            assert.match(await txt('.ld-page [data-mtr-bar]'), /Installés : Valombre 🚉 Gares · France/);
+            assert.doesNotMatch(await txt('.ld-page [data-mtr-bar]'), /tu-(metro|gares)_/, 'des noms propres, jamais le nom du fichier');
             const r = await p.evaluate(async () => { const E = window.LCNDA_EXT.dataListsEngine, d = E.list().find(x => x.id === 'metros_stations'), S = c => ({...E.blank(), crit: c});
                 const n = async c => (await E.fetchPage(d, S(c), 0, 500)).rows;
                 return {all: (await n([])).length, val: (await n([{key: 'where', kind: 'enum', values: ['Valombre']}])).length, ligne2: (await n([{key: 'lines', kind: 'enum', values: ['Métro 2']}])).map(x => x.name).sort(),

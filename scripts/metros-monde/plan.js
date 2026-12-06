@@ -91,10 +91,15 @@ function fusion(manifest, parts, oldIndex, cat = catalogue()) {
  * pays, les villes nouvelles trouvées par « decouvrir »). Rien de la branche n'est perdu.
  */
 function villes(fromRun, onBranch) {
+    const one = require('./decouvrir-villes.js').onePath; // un extrait sans poids (copie de l'index sans « bytes ») ne remplace pas celui de la branche ; « …/ile-de-france/ile-de-france » (copie pyrosm de l'index) → « …/ile-de-france »
+    fromRun = {...fromRun, villes: (fromRun.villes || []).map(v => ({...v, geofabrik: one(v.geofabrik)})), pays: (fromRun.pays || []).map(p => ({...p, geofabrik: one(p.geofabrik)})),
+        extraits: Object.fromEntries(Object.entries(fromRun.extraits || {}).map(([k, n]) => [one(k), n]))};
+    onBranch = {...onBranch, villes: (onBranch.villes || []).map(v => ({...v, geofabrik: one(v.geofabrik)})), pays: (onBranch.pays || []).map(p => ({...p, geofabrik: one(p.geofabrik)}))};
     const out = {...onBranch, villes: (onBranch.villes || []).map(v => ({...v})), pays: (onBranch.pays || []).map(p => ({...p})), extraits: {...(fromRun.extraits || {}), ...(onBranch.extraits || {})}};
+    const known = g => !!(fromRun.extraits[g] || onBranch.extraits?.[g]); // un extrait au poids connu (Geofabrik l'a donné un jour)
     const run = new Map((fromRun.villes || []).map(v => [v.p, v])), runP = new Map((fromRun.pays || []).map(p => [p.c, p]));
-    for (const v of out.villes) { const x = run.get(v.p); if (x && x.geofabrik && x.c === v.c) v.geofabrik = x.geofabrik; }
-    for (const p of out.pays) { const x = runP.get(p.c); if (x && x.geofabrik) p.geofabrik = x.geofabrik; }
+    for (const v of out.villes) { const x = run.get(v.p); if (x && x.geofabrik && x.c === v.c && known(x.geofabrik)) v.geofabrik = x.geofabrik; }
+    for (const p of out.pays) { const x = runP.get(p.c); if (x && x.geofabrik && known(x.geofabrik)) p.geofabrik = x.geofabrik; }
     const ids = new Set(out.villes.map(v => v.p)), wds = new Set(out.villes.map(v => v.wd).filter(Boolean)), gone = new Set(onBranch.retires || []);
     for (const v of fromRun.villes || []) if (!ids.has(v.p) && !(v.wd && wds.has(v.wd)) && !gone.has(v.p)) { out.villes.push({...v}); ids.add(v.p); }
     for (const [k, n] of Object.entries(fromRun.extraits || {})) if (n) out.extraits[k] = n;
