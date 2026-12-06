@@ -243,7 +243,19 @@ const finish = () => { try { srv?.kill(); } catch (_) {} try { fs.rmSync(tmp, { 
             await page.click('#workspace [data-tr-more="ce-jour-la"]');
             const items = await page.$$eval('.ui-actmenu .ui-actmenu-i b', l => l.map(x => x.textContent));
             assert.ok(items.includes('Créer un trésor à partir de celui-ci'), items.join(' | '));
+            assert.ok(!items.includes('Supprimer ce trésor'), 'un trésor de l’app ne se supprime pas (il se cache) : ' + items.join(' | '));
             await page.keyboard.press('Escape');
+            // un trésor à moi : ⋯ → « 🗑 Supprimer ce trésor », puis ↶ Annuler le remet
+            const mk = await page.evaluate(id => window.LCNDA_EXT.tresorMes.keyOf(id), mineId);
+            await page.click(`#workspace [data-tr-more="${mk}"]`);
+            const mine = await page.$$eval('.ui-actmenu .ui-actmenu-i b', l => l.map(x => x.textContent));
+            assert.ok(mine.includes('Supprimer ce trésor'), mine.join(' | '));
+            await page.locator('.ui-actmenu .ui-actmenu-i', { hasText: 'Supprimer ce trésor' }).click();
+            await page.waitForFunction(k => !document.querySelector(`#workspace [data-tr-cell="${k}"]`) && !window.LCNDA_EXT.tresorMes.byId(Number(k.split('-').pop()) || -1), mk, { timeout: 10000 }).catch(() => {});
+            assert.ok(!await page.$(`#workspace [data-tr-cell="${mk}"]`), 'la carte a disparu');
+            await page.locator('.toast button, .undo-toast button, [data-undo]', { hasText: /Annuler/ }).last().click();
+            await page.waitForFunction(id => !!window.LCNDA_EXT.tresorMes.byId(id), mineId, { timeout: 10000 });
+            await page.waitForSelector(`#workspace [data-tr-cell="${mk}"]`, { timeout: 10000 });
         });
 
         await t('④ Mes trésors : liste, ⧉ dupliquer, ✎ renommer, 🗑 + ↶ Annuler', async () => {

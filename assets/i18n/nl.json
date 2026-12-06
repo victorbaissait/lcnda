@@ -17290,6 +17290,7 @@
  "avec {nm}": "met {nm}",
  "Avec {s}, le modèle se télécharge dans sa propre application (pas depuis LCNDA) : choisis-le et lance-le là-bas, puis « ↻ Tester la connexion ».": "Met {s} download je het model in de eigen app (niet vanuit LCNDA): kies en start het daar, dan ‘↻ Verbinding testen’.",
  "avec {x}": "met {x}",
+ "Avec ↶ Annuler juste après": "Met ↶ Ongedaan maken direct erna",
  "Avec + − * / et des parenthèses. Colonnes : {nm}.": "Met + − * / en haakjes. Kolommen: {nm}.",
  "avec adresse": {
   "one": "met adres",
@@ -72406,6 +72407,7 @@
  "Supprimer ce tableau": "Dit bord verwijderen",
  "Supprimer ce tableau (et ses dossiers)": "Dit bord verwijderen (met zijn mappen)",
  "Supprimer ce test, ses correspondances et ses segments ?": "Deze test, zijn matches en segmenten verwijderen?",
+ "Supprimer ce trésor": "Deze schat verwijderen",
  "Supprimer ce type": "Dit type verwijderen",
  "Supprimer ce voyage ?": "Deze reis verwijderen?",
  "Supprimer ce widget": "Deze widget verwijderen",

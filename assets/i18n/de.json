@@ -17290,6 +17290,7 @@
  "avec {nm}": "mit {nm}",
  "Avec {s}, le modèle se télécharge dans sa propre application (pas depuis LCNDA) : choisis-le et lance-le là-bas, puis « ↻ Tester la connexion ».": "Mit {s} wird das Modell in seiner eigenen App heruntergeladen (nicht aus LCNDA): wähle und starte es dort, dann „↻ Verbindung testen“.",
  "avec {x}": "mit {x}",
+ "Avec ↶ Annuler juste après": "Mit ↶ Rückgängig gleich danach",
  "Avec + − * / et des parenthèses. Colonnes : {nm}.": "Mit + − * / und Klammern. Spalten: {nm}.",
  "avec adresse": {
   "one": "mit Adresse",
@@ -72406,6 +72407,7 @@
  "Supprimer ce tableau": "Dieses Board löschen",
  "Supprimer ce tableau (et ses dossiers)": "Dieses Board löschen (mit seinen Ordnern)",
  "Supprimer ce test, ses correspondances et ses segments ?": "Diesen Test, seine Übereinstimmungen und Segmente löschen?",
+ "Supprimer ce trésor": "Diesen Schatz löschen",
  "Supprimer ce type": "Diesen Typ löschen",
  "Supprimer ce voyage ?": "Diese Reise löschen?",
  "Supprimer ce widget": "Dieses Widget löschen",

@@ -17290,6 +17290,7 @@
  "avec {nm}": "with {nm}",
  "Avec {s}, le modèle se télécharge dans sa propre application (pas depuis LCNDA) : choisis-le et lance-le là-bas, puis « ↻ Tester la connexion ».": "With {s}, the model is downloaded in its own app (not from LCNDA): choose and start it there, then “↻ Test the connection”.",
  "avec {x}": "with {x}",
+ "Avec ↶ Annuler juste après": "With ↶ Undo right after",
  "Avec + − * / et des parenthèses. Colonnes : {nm}.": "With + − * / and brackets. Columns: {nm}.",
  "avec adresse": {
   "one": "with an address",
@@ -72406,6 +72407,7 @@
  "Supprimer ce tableau": "Delete this board",
  "Supprimer ce tableau (et ses dossiers)": "Delete this board (and its folders)",
  "Supprimer ce test, ses correspondances et ses segments ?": "Delete this test, its matches and its segments?",
+ "Supprimer ce trésor": "Delete this treasure",
  "Supprimer ce type": "Delete this type",
  "Supprimer ce voyage ?": "Delete this journey?",
  "Supprimer ce widget": "Delete this widget",

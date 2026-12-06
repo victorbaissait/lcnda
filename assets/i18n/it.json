@@ -17393,6 +17393,7 @@
  "avec {nm}": "con {nm}",
  "Avec {s}, le modèle se télécharge dans sa propre application (pas depuis LCNDA) : choisis-le et lance-le là-bas, puis « ↻ Tester la connexion ».": "Con {s}, il modello si scarica nella sua applicazione (non da LCNDA): sceglilo e avvialo lì, poi «↻ Prova la connessione».",
  "avec {x}": "con {x}",
+ "Avec ↶ Annuler juste après": "Con ↶ Annulla subito dopo",
  "Avec + − * / et des parenthèses. Colonnes : {nm}.": "Con + − * / e parentesi. Colonne: {nm}.",
  "avec adresse": {
   "one": "con indirizzo",
@@ -73107,6 +73108,7 @@
  "Supprimer ce tableau": "Elimina questa lavagna",
  "Supprimer ce tableau (et ses dossiers)": "Elimina questa lavagna (e le sue cartelle)",
  "Supprimer ce test, ses correspondances et ses segments ?": "Eliminare questo test, le sue corrispondenze e i suoi segmenti?",
+ "Supprimer ce trésor": "Elimina questo tesoro",
  "Supprimer ce type": "Elimina questo tipo",
  "Supprimer ce voyage ?": "Eliminare questo viaggio?",
  "Supprimer ce widget": "Elimina questo widget",

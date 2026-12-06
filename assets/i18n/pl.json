@@ -17496,6 +17496,7 @@
  "avec {nm}": "z: {nm}",
  "Avec {s}, le modèle se télécharge dans sa propre application (pas depuis LCNDA) : choisis-le et lance-le là-bas, puis « ↻ Tester la connexion ».": "W {s} model pobiera się w jego własnej aplikacji (nie z LCNDA): wybierz go i uruchom tam, a potem „↻ Sprawdź połączenie”.",
  "avec {x}": "z {x}",
+ "Avec ↶ Annuler juste après": "Z ↶ Cofnij zaraz potem",
  "Avec + − * / et des parenthèses. Colonnes : {nm}.": "Z + − * / i nawiasami. Kolumny: {nm}.",
  "avec adresse": {
   "one": "z adresem",
@@ -73808,6 +73809,7 @@
  "Supprimer ce tableau": "Usuń tę tablicę",
  "Supprimer ce tableau (et ses dossiers)": "Usuń tę tablicę (z folderami)",
  "Supprimer ce test, ses correspondances et ses segments ?": "Usunąć ten test, jego dopasowania i segmenty?",
+ "Supprimer ce trésor": "Usuń ten skarb",
  "Supprimer ce type": "Usuń ten typ",
  "Supprimer ce voyage ?": "Usunąć tę podróż?",
  "Supprimer ce widget": "Usuń ten widżet",
