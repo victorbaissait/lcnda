@@ -240,8 +240,8 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
             ]);
             if(token!==state.workspaceToken||state.module!=='graphiques')return;
             const half2=Math.max(50,Math.floor(gpBoxMax()/2));gpPrepTree(ancestors,half2);gpPrepTree(descendants,half2);
-            const half=(node,opts)=>`<div class="tree${gpRC.lite?' gp-lite':''}">${node?`<ul><li>${treeHtml(node,opts)}</li></ul>`:emptyState({text: 'Aucune relation disponible.', icon:'🔗',hint:'Ajoute des parents, conjoints ou enfants sur la fiche.'})}</div>`; // sans personne (ou disparue) : comme les ascendants
-            stageHtml = `<div class="hourglass-grid"><section><span class="section-label">ASCENDANTS</span>${half(ancestors.tree,{asc:true,level:0,depth:gpDepth(),sosa:1})}</section><section><span class="section-label">DESCENDANTS</span>${half(descendants.tree)}</section></div>`;
+            const half=(node,opts,kind)=>`<div ${gpTreeAttrs(kind)}>${node?`<ul><li>${treeHtml(node,opts)}</li></ul>`:emptyState({text: 'Aucune relation disponible.', icon:'🔗',hint:'Ajoute des parents, conjoints ou enfants sur la fiche.'})}</div>`; // sans personne (ou disparue) : comme les ascendants
+            stageHtml = `<div class="hourglass-grid"><section><span class="section-label">ASCENDANTS</span>${half(ancestors.tree,{asc:true,level:0,depth:gpDepth(),sosa:1},'asc')}</section><section><span class="section-label">DESCENDANTS</span>${half(descendants.tree,null,'desc')}</section></div>`;
         } else {
             const apiMode = state.graphMode === 'descendants' ? 'descendants' : 'ancestors';
             const fan = state.graphMode === 'fan', depth = fan ? Math.min(FAN_CAP, gpDepth()) : gpDepth();
@@ -252,7 +252,7 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
                 if(gpDepth()>FAN_CAP)gpNotes.push(gpCapNote(FAN_CAP,true));
                 stageHtml = renderFanChart(data.tree);
             } else {
-                stageHtml = `<div class="tree${gpRC.lite?' gp-lite':''}">${data.tree ? `<ul><li>${treeHtml(data.tree,apiMode==='ancestors'?{asc:true,level:0,depth:gpDepth(),sosa:1}:null)}</li></ul>` : emptyState({text: 'Aucune relation disponible.', icon:'🔗',hint:'Ajoute des parents, conjoints ou enfants sur la fiche.'})}</div>`;
+                stageHtml = `<div ${gpTreeAttrs(apiMode==='ancestors'?'asc':'desc')}>${data.tree ? `<ul><li>${treeHtml(data.tree,apiMode==='ancestors'?{asc:true,level:0,depth:gpDepth(),sosa:1}:null)}</li></ul>` : emptyState({text: 'Aucune relation disponible.', icon:'🔗',hint:'Ajoute des parents, conjoints ou enfants sur la fiche.'})}</div>`;
             }
         }
         const compareAvailable = ['ancestors','descendants','fan'].includes(state.graphMode);
@@ -266,7 +266,7 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
             const half3=Math.max(50,Math.floor(gpBoxMax()/2));gpPrepTree(left,half3);gpPrepTree(right,half3);
             const leftName=state.graphCompare.aName||personName(left.tree?.person||{}); // (sans nom : « Personne sans nom », jamais « Personne #N »)
             const rightName=state.graphCompare.bName||personName(right.tree?.person||{});
-            const renderTree=node=>`<div class="tree${gpRC.lite?' gp-lite':''}">${node?`<ul><li>${treeHtml(node)}</li></ul>`:emptyState({text: 'Aucune relation disponible.', icon:'🔗',hint:'Ajoute des parents, conjoints ou enfants sur la fiche.'})}</div>`;
+            const renderTree=node=>`<div ${gpTreeAttrs(compareMode==='descendants'?'desc':'asc')}>${node?`<ul><li>${treeHtml(node)}</li></ul>`:emptyState({text: 'Aucune relation disponible.', icon:'🔗',hint:'Ajoute des parents, conjoints ou enfants sur la fiche.'})}</div>`;
             stageHtml=`<div class="graph-compare-layout is-${escapeHtml(state.graphCompare.orientation||'vertical')}"><section class="graph-compare-tree"><h3>${escapeHtml(leftName)}</h3>${renderTree(left.tree)}</section><section class="graph-compare-tree"><h3>${escapeHtml(rightName)}</h3>${renderTree(right.tree)}</section></div>`;
         }
         const compareButton=compareAvailable?`<button class="button small secondary" id="graph-compare-toggle">${state.graphCompare.enabled?'Masquer comparaison':'Comparer deux arbres'}</button>`:'';
@@ -305,6 +305,7 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
             persistUiState();
             if(before){stage.scrollLeft=before.x*state.graphZoom+offsetX-anchor.x;stage.scrollTop=before.y*state.graphZoom+offsetY-anchor.y;}
             if(recenter)requestAnimationFrame(centerTree);
+            gpLayersSoon();
         };
         const centerTree = () => { stage.scrollLeft = Math.max(0, (stage.scrollWidth - stage.clientWidth) / 2); stage.scrollTop = 0; };
         applyGraphZoom();
@@ -633,6 +634,15 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
         const T=TD();
         try{if(T?.use)T.use(d);else if(T?.set)T.set(d);else if(T?.apply)T.apply(d);else if(d&&typeof d==='object')gpSet('genealogie-tree-design',d);}catch(e){console.error(e);}
     }
+    /* ── 🎨 les calques des arbres (app-arbre-calques.js : liens en SVG, bande des générations) ── */
+    const TL=()=>window.LCNDA_EXT?.treeLayers||null;
+    /** les attributs du conteneur .tree : ascendance ou descendance (data-gp-kind), place des étiquettes de la bande (comptée par le zoom) */
+    function gpTreeAttrs(kind){const band=!gpRC.lite&&!!TL()&&!!window.LCNDA_EXT?.treeDesignShapes?.bandLook&&!!gpTry(()=>TD()?.current?.()?.layout?.band?.on,false);
+        return `class="tree${gpRC.lite?' gp-lite':''}${band?' gp-band-pad':''}" data-gp-kind="${kind==='desc'?'desc':'asc'}"`;}
+    const gpLayers=root=>gpTry(()=>TL()?.draw?.(root));
+    const gpLayersSoon=()=>gpTry(()=>TL()?.schedule?.());
+    /** 🧩 une feuille du grand format : ses propres id (flèches, filtres, dégradés des liens) */
+    const gpUniqIds=(html,k)=>String(html).replace(/(\bid="|url\(#)(gpl[a-z0-9]+)/g,`$1$2s${k}`);
     let gpTDHooked=null,gpTDTimer=0;
     function gpHookDesign(){const T=TD();if(!T||T===gpTDHooked||!T.onChange)return;gpTDHooked=T;
         gpTry(()=>T.onChange(()=>{clearTimeout(gpTDTimer);gpTDTimer=setTimeout(()=>{if(state.module==='graphiques'&&TREE_MODES.includes(state.graphMode)&&$('#workspace .tree-stage'))renderGraph();},120);}));}
@@ -694,6 +704,7 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
     function gpApplyHidden(){
         $$('#workspace .tree .tree-person-unit > .tree-card[data-tree-person]').forEach(card=>{const id=Number(card.dataset.treePerson),ul=card.closest('li')?.querySelector(':scope > ul');if(!ul)return;const off=gpHidden.has(id);ul.hidden=off;card.classList.toggle('is-branch-hidden',off);});
         const b=$('#gp-unhide');if(b){const n=$$('#workspace .tree-card.is-branch-hidden').length;b.hidden=!n;b.textContent=i18n('👁 Montrer les branches masquées ({n})',{n});}
+        gpLayersSoon();
     }
 
     /* ── 🧷 repères de couleur ── */
@@ -798,12 +809,12 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
     function gpPosterDoc(choix,src){
         const U=window.LCNDA_UI,W=src.w,H=src.h,plan=gpPosterPlan(W,H,choix.pageMm||[210,297],{cols:choix.cols,overlap:choix.overlap});
         const PX=96/25.4,k=plan.mmPerPx*PX,m=plan.margin,o=plan.o,r1=v=>Math.round(v*100)/100;
-        const content=(x0,y0)=>`<div class="gpp-win" style="left:${m}mm;top:${m}mm;width:${r1(plan.aw)}mm;height:${r1(plan.ah)}mm"><div class="gpp-src" style="left:${r1(-x0)}mm;top:${r1(-y0)}mm;width:${W}px;height:${H}px;transform:scale(${r1(k*1e4)/1e4})">${src.html}</div></div>`;
+        let sheetN=0;const content=(x0,y0)=>`<div class="gpp-win" style="left:${m}mm;top:${m}mm;width:${r1(plan.aw)}mm;height:${r1(plan.ah)}mm"><div class="gpp-src" style="left:${r1(-x0)}mm;top:${r1(-y0)}mm;width:${W}px;height:${H}px;transform:scale(${r1(k*1e4)/1e4})">${gpUniqIds(src.html,++sheetN)}</div></div>`;
         const pages=[];
         if(choix.map!==false){
             const cell=Math.min((plan.pw-30)/plan.C,(plan.ph-80)/plan.R),gw=cell*plan.C,gh=cell*plan.R,th=Math.min(gw/W,gh/H)*PX;
             pages.push({html:`<div class="gpp-map"><h1>${escapeHtml(i18n('Plan d’assemblage'))}</h1><p>${escapeHtml(i18n('{n} feuilles : {c} en largeur, {r} en hauteur. Affiche finie : {w} × {h} cm.',{n:plan.C*plan.R,c:plan.C,r:plan.R,w:Math.round(plan.posterW/10),h:Math.round(plan.posterH/10)}))}</p>
-                <div class="gpp-grid" style="width:${r1(gw)}mm;height:${r1(gh)}mm;grid-template-columns:repeat(${plan.C},1fr);grid-template-rows:repeat(${plan.R},1fr)"><div class="gpp-thumb" style="width:${W}px;height:${H}px;transform:scale(${r1(th*1e4)/1e4})">${src.html}</div>${plan.sheets.map(s=>`<span>${s.name}</span>`).join('')}</div>
+                <div class="gpp-grid" style="width:${r1(gw)}mm;height:${r1(gh)}mm;grid-template-columns:repeat(${plan.C},1fr);grid-template-rows:repeat(${plan.R},1fr)"><div class="gpp-thumb" style="width:${W}px;height:${H}px;transform:scale(${r1(th*1e4)/1e4})">${gpUniqIds(src.html,'p')}</div>${plan.sheets.map(s=>`<span>${s.name}</span>`).join('')}</div>
                 <ol class="gpp-steps"><li>${escapeHtml(i18n('Imprime à 100 % (sans « ajuster à la page »).'))}</li><li>${escapeHtml(i18n('Pose les feuilles dans l’ordre du plan : A1 en haut à gauche.'))}</li><li>${escapeHtml(i18n('Sur chaque feuille qui n’est pas dans la première colonne ou la première rangée, coupe la marge blanche le long du trait ✂.'))}</li><li>${escapeHtml(i18n('Pose-la sur sa voisine jusqu’au pointillé, en faisant coïncider les croix ⊕, puis colle.'))}</li></ol></div>`});
         }
         plan.sheets.forEach(s=>{
@@ -836,7 +847,9 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
     }
     function gpPosterSource(){
         const content=$('.tree-scale-content'),el=content?.firstElementChild;if(!el)return null;
-        const clone=el.cloneNode(true);clone.querySelectorAll('.no-export,.graph-export-toolbar,script,.tree-card-unknown,.tree-continuation').forEach(n=>n.remove());
+        const clone=el.cloneNode(true);clone.querySelectorAll('.no-export,.graph-export-toolbar,script').forEach(n=>n.remove());
+        // « ＋ ? » et ⋮ : enlevés ; avec les calques (mesurés à l'écran), ils gardent leur place, invisibles, et le lien du « ＋ ? » part
+        clone.querySelectorAll('.tree-card-unknown,.tree-continuation').forEach(n=>{if(n.closest('.tree.gp-svg-links,.tree:has(> .gp-calques)'))n.style.visibility='hidden';else n.remove();});clone.querySelectorAll('.gp-l-unk').forEach(n=>n.remove());
         clone.querySelectorAll('img[src]').forEach(img=>{try{img.src=new URL(img.getAttribute('src'),location.href).href;}catch(_){}});
         clone.querySelectorAll('ul[hidden]').forEach(n=>n.remove());
         return {html:clone.outerHTML,w:Math.max(200,el.scrollWidth||el.offsetWidth),h:Math.max(120,el.scrollHeight||el.offsetHeight),title:gpTitle()};
@@ -932,7 +945,7 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
         $('#gp-design')?.addEventListener('click',()=>gpTry(()=>TD()?.openEditor?.()));
         $$('#workspace [data-gp-layout]').forEach(b=>b.addEventListener('click',async()=>{state.graphMode=b.dataset.gpLayout;persistUiState();await renderGraph();renderSidebar();}));
         const stage=$('#workspace .tree-stage');
-        if(stage){gpTry(()=>TD()?.applyTo?.(stage));gpHookDesign();gpApplyHidden();gpApplyMarks();gpMinimap();}
+        if(stage){gpTry(()=>TD()?.applyTo?.(stage));gpHookDesign();gpApplyHidden();gpLayers(stage);gpApplyMarks();gpMinimap();}
         // 🧩 ⤓ Exporter un arbre trop grand pour une seule image : découpé en feuilles à assembler
         const strip=$('#workspace .graph-layout > .tool-strip');
         if(strip&&!strip._gpHuge){strip._gpHuge=true;strip.addEventListener('click',e=>{if(!e.target.closest?.('[data-graph-export]')||!gpHuge())return;e.preventDefault();e.stopPropagation();gpToast(i18n('Arbre trop grand pour une seule image : il est découpé en feuilles à assembler.'));gpPoster();},true);}

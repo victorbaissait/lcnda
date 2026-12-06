@@ -1,0 +1,22 @@
+/* 🎨 Design des arbres : les calques des vrais arbres de Graphiques (assets/js/app-arbre-calques.js) — les liens en SVG sous les
+   cases et la bande des générations derrière l'arbre. Dans chaque .tree : impression, export PNG / SVG et grand format les copient. */
+.tree[data-gp-kind] { position: relative; }
+/* la place des étiquettes de la bande, à gauche (posée dès le dessin de l'arbre : le zoom la compte) */
+.tree.gp-band-pad { padding-left: 112px; }
+.gp-calques { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.gp-calques > svg.gp-links { position: absolute; left: 0; top: 0; overflow: visible; color: var(--td-link-color, var(--ink)); }
+/* les liens CSS d'avant, cachés quand le SVG les dessine */
+.tree.gp-svg-links li::before, .tree.gp-svg-links li::after, .tree.gp-svg-links ul ul::before { content: none !important; }
+
+.gp-bands { position: absolute; inset: 0; }
+.gp-band { position: absolute; left: 0; right: 0; box-sizing: border-box; display: flex; align-items: center; padding: 0 0 0 8px; overflow: hidden; color: var(--ink); }
+.gp-band .tds-band-lab { max-width: 100px; font-family: var(--td-font-band, inherit); font-size: 12px; }
+.gp-band .tds-band-lab[style*="writing-mode"] { max-width: none; max-height: 100%; }
+
+@media (max-width: 600px) {
+    .tree.gp-band-pad { padding-left: 84px; }
+    .gp-band .tds-band-lab { max-width: 74px; font-size: 11px; }
+}
+@media print {
+    .gp-calques, .gp-band { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
