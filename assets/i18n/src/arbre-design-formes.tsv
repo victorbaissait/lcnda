@@ -1,0 +1,101 @@
+fr ¦ en ¦ es ¦ de ¦ it ¦ pt ¦ pl ¦ nl
+# 🎨 Design des arbres ++ (assets/js/app-arbre-design-formes.js) : catalogues de bandes, liens, cases, « sans source », fonds, « Mes … » et panneaux « ✎ Créer le mien »
+Trisaïeux ¦ Great-great-grandparents ¦ Tatarabuelos ¦ Ururgroßeltern ¦ Trisavoli ¦ Trisavós ¦ Prapradziadkowie ¦ Betovergrootouders
+1re ¦ 1st ¦ 1.ª ¦ 1. ¦ 1ª ¦ 1.ª ¦ 1. ¦ 1e
+Génération I, II, III ¦ Generation I, II, III ¦ Generación I, II, III ¦ Generation I, II, III ¦ Generazione I, II, III ¦ Geração I, II, III ¦ Pokolenie I, II, III ¦ Generatie I, II, III
+1re, 2e, 3e génération ¦ 1st, 2nd, 3rd generation ¦ 1.ª, 2.ª, 3.ª generación ¦ 1., 2., 3. Generation ¦ 1ª, 2ª, 3ª generazione ¦ 1.ª, 2.ª, 3.ª geração ¦ 1., 2., 3. pokolenie ¦ 1e, 2e, 3e generatie
+Moi, Père et mère, Aïeux ¦ Me, Father and mother, Forebears ¦ Yo, Padre y madre, Antepasados ¦ Ich, Vater und Mutter, Vorfahren ¦ Io, Padre e madre, Avi ¦ Eu, Pai e mãe, Antepassados ¦ Ja, Ojciec i matka, Przodkowie ¦ Ik, Vader en moeder, Voorouders
+Père et mère ¦ Father and mother ¦ Padre y madre ¦ Vater und Mutter ¦ Padre e madre ¦ Pai e mãe ¦ Ojciec i matka ¦ Vader en moeder
+Aïeux ¦ Forebears ¦ Antepasados ¦ Vorfahren ¦ Avi ¦ Antepassados ¦ Przodkowie ¦ Voorouders
+Bande pleine ¦ Solid band ¦ Banda llena ¦ Volles Band ¦ Banda piena ¦ Faixa cheia ¦ Pełny pas ¦ Volle band
+Alternée ¦ Alternating ¦ Alterna ¦ Abwechselnd ¦ Alternata ¦ Alternada ¦ Naprzemienna ¦ Afwisselend
+Filet ¦ Thin rule ¦ Filete ¦ Feine Linie ¦ Filetto ¦ Filete ¦ Cienka linia ¦ Fijne lijn
+Règle + années ¦ Ruler + years ¦ Regla + años ¦ Lineal + Jahre ¦ Righello + anni ¦ Régua + anos ¦ Linijka + lata ¦ Liniaal + jaren
+Onglet vertical ¦ Vertical tab ¦ Pestaña vertical ¦ Senkrechter Reiter ¦ Linguetta verticale ¦ Separador vertical ¦ Pionowa zakładka ¦ Verticaal tabblad
+Organique ¦ Organic ¦ Orgánico ¦ Organisch ¦ Organico ¦ Orgânico ¦ Organiczny ¦ Organisch
+Arc ¦ Arc ¦ Arco ¦ Bogen ¦ Arco ¦ Arco ¦ Łuk ¦ Boog
+En étoile ¦ Star ¦ En estrella ¦ Sternförmig ¦ A stella ¦ Em estrela ¦ Gwiaździsty ¦ Stervormig
+Fourche (Y) ¦ Fork (Y) ¦ Horquilla (Y) ¦ Gabel (Y) ¦ Forcella (Y) ¦ Forquilha (Y) ¦ Rozwidlenie (Y) ¦ Vork (Y)
+Rail ¦ Rail ¦ Raíl ¦ Schiene ¦ Binario ¦ Carril ¦ Szyna ¦ Rails
+Branches d’arbre ¦ Tree branches ¦ Ramas de árbol ¦ Baumäste ¦ Rami d’albero ¦ Ramos de árvore ¦ Gałęzie drzewa ¦ Boomtakken
+Trait-point ¦ Dash-dot ¦ Raya-punto ¦ Strich-Punkt ¦ Tratto-punto ¦ Traço-ponto ¦ Kreska-kropka ¦ Streep-punt
+Épais-fin ¦ Thick-thin ¦ Grueso-fino ¦ Dick-dünn ¦ Spesso-sottile ¦ Grosso-fino ¦ Gruba-cienka ¦ Dik-dun
+Médaillon double ¦ Double medallion ¦ Medallón doble ¦ Doppelmedaillon ¦ Medaglione doppio ¦ Medalhão duplo ¦ Podwójny medalion ¦ Dubbel medaillon
+Ticket ¦ Ticket ¦ Billete ¦ Eintrittskarte ¦ Biglietto ¦ Bilhete ¦ Bilet ¦ Kaartje
+Coin plié ¦ Folded corner ¦ Esquina doblada ¦ Eselsohr ¦ Angolo piegato ¦ Canto dobrado ¦ Zagięty róg ¦ Gevouwen hoek
+Filigrane « ? » ¦ “?” watermark ¦ Marca de agua «?» ¦ Wasserzeichen „?“ ¦ Filigrana «?» ¦ Marca-d’água «?» ¦ Znak wodny „?” ¦ Watermerk “?”
+Icône ⚠ ¦ ⚠ icon ¦ Icono ⚠ ¦ Symbol ⚠ ¦ Icona ⚠ ¦ Ícone ⚠ ¦ Ikona ⚠ ¦ Pictogram ⚠
+Bordure ondulée ¦ Wavy border ¦ Borde ondulado ¦ Gewellter Rand ¦ Bordo ondulato ¦ Borda ondulada ¦ Falista ramka ¦ Golvende rand
+Grisé ¦ Greyed out ¦ En gris ¦ Ausgegraut ¦ In grigio ¦ Acinzentado ¦ Wyszarzony ¦ Grijs
+Flou léger ¦ Slight blur ¦ Desenfoque leve ¦ Leicht unscharf ¦ Leggera sfocatura ¦ Desfoque leve ¦ Lekkie rozmycie ¦ Licht vervaagd
+Croix discrète ¦ Faint cross ¦ Cruz discreta ¦ Dezentes Kreuz ¦ Croce discreta ¦ Cruz discreta ¦ Dyskretny krzyżyk ¦ Subtiel kruis
+Coin coloré ¦ Coloured corner ¦ Esquina de color ¦ Farbige Ecke ¦ Angolo colorato ¦ Canto colorido ¦ Kolorowy róg ¦ Gekleurde hoek
+Nom souligné ¦ Underlined name ¦ Nombre subrayado ¦ Unterstrichener Name ¦ Nome sottolineato ¦ Nome sublinhado ¦ Podkreślone nazwisko ¦ Onderstreepte naam
+SANS SOURCE ¦ NO SOURCE ¦ SIN FUENTE ¦ OHNE QUELLE ¦ SENZA FONTE ¦ SEM FONTE ¦ BEZ ŹRÓDŁA ¦ ZONDER BRON
+Vignettage ¦ Vignette ¦ Viñeteado ¦ Vignettierung ¦ Vignettatura ¦ Vinheta ¦ Winieta ¦ Vignettering
+Damier doux ¦ Soft checkerboard ¦ Damero suave ¦ Sanftes Schachbrett ¦ Scacchiera tenue ¦ Xadrez suave ¦ Delikatna szachownica ¦ Zacht dambord
+Semis d’étoiles ¦ Scattered stars ¦ Estrellas sembradas ¦ Sternenstreu ¦ Pioggia di stelle ¦ Estrelas espalhadas ¦ Rozsiane gwiazdy ¦ Gestrooide sterren
+Mes bandes ¦ My bands ¦ Mis bandas ¦ Meine Bänder ¦ Le mie bande ¦ As minhas faixas ¦ Moje pasy ¦ Mijn banden
+Mes liens ¦ My links ¦ Mis enlaces ¦ Meine Verbindungen ¦ I miei collegamenti ¦ As minhas ligações ¦ Moje połączenia ¦ Mijn verbindingen
+Mes repères ¦ My markers ¦ Mis marcas ¦ Meine Markierungen ¦ I miei segni ¦ As minhas marcas ¦ Moje znaczniki ¦ Mijn markeringen
+« {nm} » supprimé de « {what} ». ¦ “{nm}” removed from “{what}”. ¦ «{nm}» eliminado de «{what}». ¦ „{nm}“ aus „{what}“ entfernt. ¦ «{nm}» rimosso da «{what}». ¦ «{nm}» removido de «{what}». ¦ „{nm}” usunięto z „{what}”. ¦ “{nm}” verwijderd uit “{what}”.
+« {nm} » est gardé dans « {what} ». ¦ “{nm}” is kept in “{what}”. ¦ «{nm}» se guarda en «{what}». ¦ „{nm}“ ist in „{what}“ gespeichert. ¦ «{nm}» è conservato in «{what}». ¦ «{nm}» fica guardado em «{what}». ¦ „{nm}” zachowano w „{what}”. ¦ “{nm}” is bewaard in “{what}”.
+Mes parents ¦ My parents ¦ Mis padres ¦ Meine Eltern ¦ I miei genitori ¦ Os meus pais ¦ Moi rodzice ¦ Mijn ouders
+Mes grands-parents ¦ My grandparents ¦ Mis abuelos ¦ Meine Großeltern ¦ I miei nonni ¦ Os meus avós ¦ Moi dziadkowie ¦ Mijn grootouders
+✎ Ma bande ¦ ✎ My band ¦ ✎ Mi banda ¦ ✎ Mein Band ¦ ✎ La mia banda ¦ ✎ A minha faixa ¦ ✎ Mój pas ¦ ✎ Mijn band
+Une bande sur deux ¦ Every other band ¦ Una banda de cada dos ¦ Jedes zweite Band ¦ Una banda su due ¦ Uma faixa em cada duas ¦ Co drugi pas ¦ Om de andere band
+Motif ¦ Pattern ¦ Motivo ¦ Muster ¦ Motivo ¦ Padrão ¦ Wzór ¦ Patroon
+✎ Mon trait ¦ ✎ My line ¦ ✎ Mi trazo ¦ ✎ Meine Linie ¦ ✎ Il mio tratto ¦ ✎ O meu traço ¦ ✎ Moja linia ¦ ✎ Mijn lijn
+Pointillé à moi ¦ My own dash pattern ¦ Mi propio punteado ¦ Eigene Strichelung ¦ Il mio tratteggio ¦ O meu tracejado ¦ Mój własny wzór kresek ¦ Mijn eigen streeppatroon
+trait espace trait espace… (en fois l’épaisseur) ¦ dash gap dash gap… (times the width) ¦ trazo espacio trazo espacio… (por el grosor) ¦ Strich Lücke Strich Lücke… (mal die Stärke) ¦ tratto spazio tratto spazio… (per lo spessore) ¦ traço espaço traço espaço… (vezes a espessura) ¦ kreska odstęp kreska odstęp… (razy grubość) ¦ streep ruimte streep ruimte… (maal de dikte)
+Bouts du trait ¦ Line ends ¦ Extremos del trazo ¦ Linienenden ¦ Estremità del tratto ¦ Pontas do traço ¦ Końce linii ¦ Lijnuiteinden
+Nets ¦ Square-cut ¦ Rectos ¦ Gerade ¦ Netti ¦ Retos ¦ Ucięte ¦ Recht
+Ronds ¦ Round ¦ Redondos ¦ Rund ¦ Tondi ¦ Redondos ¦ Okrągłe ¦ Rond
+Côté enfant ¦ Child end ¦ Lado del hijo ¦ Kindseite ¦ Lato figlio ¦ Lado do filho ¦ Strona dziecka ¦ Kant van het kind
+Côté parents ¦ Parents end ¦ Lado de los padres ¦ Elternseite ¦ Lato genitori ¦ Lado dos pais ¦ Strona rodziców ¦ Kant van de ouders
+Point de rencontre ¦ Junction ¦ Punto de unión ¦ Verbindungspunkt ¦ Punto d’incontro ¦ Ponto de encontro ¦ Punkt zbiegu ¦ Knooppunt
+droit ¦ square ¦ recto ¦ gerade ¦ dritto ¦ reto ¦ prosty ¦ recht
+rond ¦ round ¦ redondo ¦ rund ¦ tondo ¦ redondo ¦ okrągły ¦ rond
+coupé ¦ cut ¦ cortado ¦ abgeschnitten ¦ smussato ¦ cortado ¦ ścięty ¦ afgeschuind
+creux ¦ hollow ¦ hueco ¦ hohl ¦ incavato ¦ côncavo ¦ wklęsły ¦ hol
+encoche ¦ notch ¦ muesca ¦ Kerbe ¦ tacca ¦ entalhe ¦ wcięcie ¦ inkeping
+✎ Ma forme ¦ ✎ My shape ¦ ✎ Mi forma ¦ ✎ Meine Form ¦ ✎ La mia forma ¦ ✎ A minha forma ¦ ✎ Mój kształt ¦ ✎ Mijn vorm
+Dessiner avec des points ¦ Draw with points ¦ Dibujar con puntos ¦ Mit Punkten zeichnen ¦ Disegna con i punti ¦ Desenhar com pontos ¦ Rysuj punktami ¦ Tekenen met punten
+Importer un SVG ¦ Import an SVG ¦ Importar un SVG ¦ SVG importieren ¦ Importa un SVG ¦ Importar um SVG ¦ Importuj SVG ¦ Een SVG importeren
+┐ droit · ╮ rond · ◸ coupé · ◝ creux · ▟ encoche ¦ ┐ square · ╮ round · ◸ cut · ◝ hollow · ▟ notch ¦ ┐ recto · ╮ redondo · ◸ cortado · ◝ hueco · ▟ muesca ¦ ┐ gerade · ╮ rund · ◸ abgeschnitten · ◝ hohl · ▟ Kerbe ¦ ┐ dritto · ╮ tondo · ◸ smussato · ◝ incavato · ▟ tacca ¦ ┐ reto · ╮ redondo · ◸ cortado · ◝ côncavo · ▟ entalhe ¦ ┐ prosty · ╮ okrągły · ◸ ścięty · ◝ wklęsły · ▟ wcięcie ¦ ┐ recht · ╮ rond · ◸ afgeschuind · ◝ hol · ▟ inkeping
+Clique pour ajouter un point, glisse un point pour le bouger, double-clic pour l’enlever. ¦ Click to add a point, drag a point to move it, double-click to remove it. ¦ Haz clic para añadir un punto, arrástralo para moverlo, doble clic para quitarlo. ¦ Klicken, um einen Punkt hinzuzufügen, ziehen, um ihn zu verschieben, Doppelklick zum Entfernen. ¦ Clicca per aggiungere un punto, trascinalo per spostarlo, doppio clic per toglierlo. ¦ Clica para acrescentar um ponto, arrasta-o para o mover, duplo clique para o retirar. ¦ Kliknij, aby dodać punkt, przeciągnij, aby go przesunąć, kliknij dwukrotnie, aby go usunąć. ¦ Klik om een punt toe te voegen, sleep een punt om het te verplaatsen, dubbelklik om het te verwijderen.
+↺ Hexagone de départ ¦ ↺ Starting hexagon ¦ ↺ Hexágono inicial ¦ ↺ Ausgangs-Sechseck ¦ ↺ Esagono di partenza ¦ ↺ Hexágono inicial ¦ ↺ Sześciokąt początkowy ¦ ↺ Beginzeshoek
+Un dessin SVG (blason, cadre…) : seuls ses tracés sont gardés, ni texte, ni image, ni script, ni lien (16 Ko au plus). ¦ An SVG drawing (coat of arms, frame…): only its paths are kept, no text, image, script or link (16 KB at most). ¦ Un dibujo SVG (escudo, marco…): solo se conservan sus trazados, sin texto, imagen, script ni enlace (16 KB como máximo). ¦ Eine SVG-Zeichnung (Wappen, Rahmen…): nur ihre Pfade werden behalten, kein Text, Bild, Skript oder Link (höchstens 16 KB). ¦ Un disegno SVG (stemma, cornice…): si tengono solo i tracciati, niente testo, immagini, script o link (16 KB al massimo). ¦ Um desenho SVG (brasão, moldura…): só se guardam os traçados, sem texto, imagem, script nem ligação (16 KB no máximo). ¦ Rysunek SVG (herb, ramka…): zachowane są tylko ścieżki, bez tekstu, obrazów, skryptów i linków (najwyżej 16 KB). ¦ Een SVG-tekening (wapen, kader…): alleen de paden blijven, geen tekst, afbeelding, script of link (hoogstens 16 KB).
+⤒ Choisir un fichier SVG… ¦ ⤒ Choose an SVG file… ¦ ⤒ Elegir un archivo SVG… ¦ ⤒ SVG-Datei wählen… ¦ ⤒ Scegli un file SVG… ¦ ⤒ Escolher um ficheiro SVG… ¦ ⤒ Wybierz plik SVG… ¦ ⤒ Een SVG-bestand kiezen…
+Un dessin est gardé. ¦ A drawing is kept. ¦ Hay un dibujo guardado. ¦ Eine Zeichnung ist gespeichert. ¦ Un disegno è conservato. ¦ Há um desenho guardado. ¦ Rysunek jest zachowany. ¦ Er is een tekening bewaard.
+Double bordure ¦ Double border ¦ Borde doble ¦ Doppelter Rand ¦ Doppio bordo ¦ Borda dupla ¦ Podwójna ramka ¦ Dubbele rand
+Bordure intérieure ¦ Inner border ¦ Borde interior ¦ Innerer Rand ¦ Bordo interno ¦ Borda interior ¦ Ramka wewnętrzna ¦ Binnenrand
+Oui (pointillée) ¦ Yes (dotted) ¦ Sí (punteado) ¦ Ja (gepunktet) ¦ Sì (punteggiato) ¦ Sim (pontilhada) ¦ Tak (kropkowana) ¦ Ja (gestippeld)
+Aucune forme utilisable dans ce fichier. ¦ No usable shape in this file. ¦ No hay ninguna forma utilizable en este archivo. ¦ Keine verwendbare Form in dieser Datei. ¦ Nessuna forma utilizzabile in questo file. ¦ Nenhuma forma utilizável neste ficheiro. ¦ Brak kształtu do użycia w tym pliku. ¦ Geen bruikbare vorm in dit bestand.
+Gardé : {n} tracé(s), {x} élément(s) jeté(s). ¦ Kept: {n} path(s), {x} element(s) dropped. ¦ Guardado: {n} trazado(s), {x} elemento(s) descartado(s). ¦ Behalten: {n} Pfad(e), {x} Element(e) verworfen. ¦ Tenuto: {n} tracciato/i, {x} elemento/i scartato/i. ¦ Guardado: {n} traçado(s), {x} elemento(s) descartado(s). ¦ Zachowano: ścieżki {n}, odrzucono elementy {x}. ¦ Bewaard: {n} pad/paden, {x} element(en) weggelaten.
+✎ Mon repère « sans source » ¦ ✎ My “no source” marker ¦ ✎ Mi marca «sin fuente» ¦ ✎ Meine Markierung „ohne Quelle“ ¦ ✎ Il mio segno «senza fonte» ¦ ✎ A minha marca «sem fonte» ¦ ✎ Mój znacznik „bez źródła” ¦ ✎ Mijn markering “zonder bron”
+On peut tout combiner : un contour, un motif, un badge et un petit texte. ¦ You can combine everything: an outline, a pattern, a badge and a short text. ¦ Se puede combinar todo: un contorno, un motivo, una insignia y un texto corto. ¦ Alles lässt sich kombinieren: eine Kontur, ein Muster, ein Abzeichen und ein kurzer Text. ¦ Si può combinare tutto: un contorno, un motivo, un badge e un breve testo. ¦ Pode-se combinar tudo: um contorno, um padrão, um emblema e um pequeno texto. ¦ Można łączyć wszystko: obrys, wzór, odznakę i krótki tekst. ¦ Je kunt alles combineren: een omtrek, een patroon, een badge en een korte tekst.
+Ondulé ¦ Wavy ¦ Ondulado ¦ Gewellt ¦ Ondulato ¦ Ondulado ¦ Falisty ¦ Golvend
+Badge ¦ Badge ¦ Insignia ¦ Abzeichen ¦ Badge ¦ Emblema ¦ Odznaka ¦ Badge
+Place du badge ¦ Badge position ¦ Posición de la insignia ¦ Position des Abzeichens ¦ Posizione del badge ¦ Posição do emblema ¦ Położenie odznaki ¦ Plaats van de badge
+Texte sous la case ¦ Text under the box ¦ Texto bajo la casilla ¦ Text unter dem Kästchen ¦ Testo sotto la casella ¦ Texto sob a caixa ¦ Tekst pod polem ¦ Tekst onder het vak
+■ Couleur ¦ ■ Colour ¦ ■ Color ¦ ■ Farbe ¦ ■ Colore ¦ ■ Cor ¦ ■ Kolor ¦ ■ Kleur
+◐ Dégradé ¦ ◐ Gradient ¦ ◐ Degradado ¦ ◐ Verlauf ¦ ◐ Sfumatura ¦ ◐ Gradiente ¦ ◐ Gradient ¦ ◐ Verloop
+▦ Motif ¦ ▦ Pattern ¦ ▦ Motivo ¦ ▦ Muster ¦ ▦ Motivo ¦ ▦ Padrão ¦ ▦ Wzór ¦ ▦ Patroon
+Droit ¦ Linear ¦ Lineal ¦ Linear ¦ Lineare ¦ Linear ¦ Liniowy ¦ Lineair
+Position en % ¦ Position in % ¦ Posición en % ¦ Position in % ¦ Posizione in % ¦ Posição em % ¦ Położenie w % ¦ Positie in %
+＋ Couleur ¦ ＋ Colour ¦ ＋ Color ¦ ＋ Farbe ¦ ＋ Colore ¦ ＋ Cor ¦ ＋ Kolor ¦ ＋ Kleur
+Carreaux ¦ Squares ¦ Cuadros ¦ Karos ¦ Quadretti ¦ Quadrados ¦ Kratka ¦ Ruitjes
+✎ Mon fond ¦ ✎ My background ¦ ✎ Mi fondo ¦ ✎ Mein Hintergrund ¦ ✎ Il mio sfondo ¦ ✎ O meu fundo ¦ ✎ Moje tło ¦ ✎ Mijn achtergrond
+en couches, la première est au-dessus ¦ in layers, the first one is on top ¦ en capas, la primera está encima ¦ in Ebenen, die erste liegt oben ¦ a strati, il primo è sopra ¦ em camadas, a primeira fica por cima ¦ warstwami, pierwsza jest na wierzchu ¦ in lagen, de eerste ligt bovenop
+＋ Dégradé ¦ ＋ Gradient ¦ ＋ Degradado ¦ ＋ Verlauf ¦ ＋ Sfumatura ¦ ＋ Gradiente ¦ ＋ Gradient ¦ ＋ Verloop
+＋ Motif ¦ ＋ Pattern ¦ ＋ Motivo ¦ ＋ Muster ¦ ＋ Motivo ¦ ＋ Padrão ¦ ＋ Wzór ¦ ＋ Patroon
+🖼 Mon image ¦ 🖼 My image ¦ 🖼 Mi imagen ¦ 🖼 Mein Bild ¦ 🖼 La mia immagine ¦ 🖼 A minha imagem ¦ 🖼 Mój obraz ¦ 🖼 Mijn afbeelding
+Une image de tes médias, posée derrière l’arbre (seul son numéro est gardé dans le design). ¦ An image from your media, placed behind the tree (only its number is kept in the design). ¦ Una imagen de tus medios, detrás del árbol (en el diseño solo se guarda su número). ¦ Ein Bild aus deinen Medien, hinter dem Baum (im Design wird nur seine Nummer gespeichert). ¦ Un’immagine dei tuoi media, dietro l’albero (nel design si tiene solo il suo numero). ¦ Uma imagem dos teus média, atrás da árvore (no design só se guarda o seu número). ¦ Obraz z twoich mediów, za drzewem (w projekcie zapisany jest tylko jego numer). ¦ Een afbeelding uit je media, achter de boom (alleen het nummer wordt in het ontwerp bewaard).
+🖼 Choisir dans mes médias ¦ 🖼 Choose from my media ¦ 🖼 Elegir en mis medios ¦ 🖼 Aus meinen Medien wählen ¦ 🖼 Scegli nei miei media ¦ 🖼 Escolher nos meus média ¦ 🖼 Wybierz z moich mediów ¦ 🖼 Kiezen uit mijn media
+✕ Retirer « {nm} » ¦ ✕ Remove “{nm}” ¦ ✕ Quitar «{nm}» ¦ ✕ „{nm}“ entfernen ¦ ✕ Togli «{nm}» ¦ ✕ Retirar «{nm}» ¦ ✕ Usuń „{nm}” ¦ ✕ “{nm}” verwijderen
+l’image ¦ the image ¦ la imagen ¦ das Bild ¦ l’immagine ¦ a imagem ¦ obraz ¦ de afbeelding
+Couvrir ¦ Cover ¦ Cubrir ¦ Füllen ¦ Coprire ¦ Cobrir ¦ Wypełnij ¦ Vullen
+Couche supprimée. ¦ Layer removed. ¦ Capa eliminada. ¦ Ebene entfernt. ¦ Strato rimosso. ¦ Camada removida. ¦ Usunięto warstwę. ¦ Laag verwijderd.
+Une image pour le fond de l’arbre ¦ An image for the tree background ¦ Una imagen para el fondo del árbol ¦ Ein Bild für den Baumhintergrund ¦ Un’immagine per lo sfondo dell’albero ¦ Uma imagem para o fundo da árvore ¦ Obraz na tło drzewa ¦ Een afbeelding voor de achtergrond van de boom
+Cette image ne peut pas servir de fond. ¦ This image cannot be used as a background. ¦ Esta imagen no puede servir de fondo. ¦ Dieses Bild kann nicht als Hintergrund dienen. ¦ Questa immagine non può fare da sfondo. ¦ Esta imagem não pode servir de fundo. ¦ Ten obraz nie może służyć za tło. ¦ Deze afbeelding kan niet als achtergrond dienen.

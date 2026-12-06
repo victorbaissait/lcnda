@@ -13,6 +13,10 @@
 .td-card .td-repeat-of { font-style: italic; font-size: 85%; }
 button.td-card:hover { background: var(--blue) !important; color: var(--on-blue, #fff) !important; }
 button.td-card:hover .td-v { color: inherit !important; }
+/* une forme nouvelle (boîte à formes) : un SVG derrière le contenu (--td-fill, --td-line) ; la case n'a alors ni fond ni trait (cardStyle) */
+.td-card > svg.td-shape { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; overflow: visible; pointer-events: none; }
+.td-card > svg.td-shape * { vector-effect: non-scaling-stroke; }
+button.td-card:has(> svg.td-shape):hover { background: transparent !important; --td-fill: var(--blue) !important; }
 
 /* ── liens et fond des arbres en listes (applyTo) ── */
 .td-on { background: var(--td-bg); font-family: var(--td-font); }
@@ -25,6 +29,11 @@ button.td-card:hover .td-v { color: inherit !important; }
 .td-on.td-l-curve .tree li:first-child::after, .td-on.td-l-bracket .tree li:first-child::after { border-top-left-radius: var(--td-radius); }
 .td-on.td-l-none .tree li::before, .td-on.td-l-none .tree li::after, .td-on.td-l-none .tree ul ul::before { border-color: transparent; }
 
+/* un lien nouveau sans dessin CSS à lui : il garde l'équerre, avec son trait (tirets, couleur, épaisseur, arrondi) */
+.td-on.td-l-x .tree li:last-child::before, .td-on.td-l-x.tree li:last-child::before { border-top-right-radius: var(--td-radius); }
+.td-on.td-l-x .tree li:first-child::after, .td-on.td-l-x.tree li:first-child::after { border-top-left-radius: var(--td-radius); }
+.td-on .td-title { font-family: var(--td-font-title, inherit); }
+
 /* ── titre et légende ── */
 .td-title { font-weight: 700; text-align: center; margin: 4px 0 10px; line-height: 1.2; overflow-wrap: anywhere; }
 .td-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 12px; }
@@ -32,6 +41,47 @@ button.td-card:hover .td-v { color: inherit !important; }
 .td-leg-it i { width: 16px; height: 12px; display: inline-block; box-sizing: border-box; border: 1px solid rgba(0,0,0,.35); }
 
 /* ── l'éditeur ── */
+/* les tuiles (des aperçus à cliquer, jamais de menu déroulant du navigateur) : les choix d'avant, puis les nouveaux, « Mes … », ✎ Créer */
+.td-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); gap: 6px; min-width: 0; }
+.td-tile-wrap { position: relative; display: grid; min-width: 0; }
+.td-tile { display: grid; gap: 3px; justify-items: center; align-content: start; border: 2px solid var(--ink); background: var(--white); color: var(--ink); padding: 5px 3px 4px; min-width: 0; font: 600 11.5px/1.15 inherit; text-align: center; cursor: pointer; border-radius: 0; }
+.td-tile:hover { background: var(--soft, #eef4ff); }
+.td-tile.is-active { outline: 3px solid var(--blue); outline-offset: 1px; background: var(--soft, #eef4ff); }
+.td-tile-new { border-style: dashed; color: var(--blue); }
+.td-tile-pv { width: 64px; height: 40px; max-width: 100%; display: grid; place-items: center; overflow: hidden; position: relative; background: #fff; color: #111; border: 1px solid rgba(128,128,128,.35); }
+.td-tile-pv > svg { width: 100%; height: 100%; display: block; }
+.td-tile-new .td-tile-pv { background: transparent; border: 0; color: var(--blue); }
+.td-pv-plus { font-size: 22px; }
+.td-tile-l { overflow-wrap: anywhere; max-width: 100%; }
+.td-tile-x { position: absolute; top: 1px; right: 1px; border: 1px solid var(--ink); background: var(--white); color: var(--ink); font-size: 11px; line-height: 1; padding: 2px 3px; cursor: pointer; border-radius: 0; }
+.td-tile-x:hover { background: var(--danger, #c92a2a); color: #fff; }
+.td-pvbox { width: 46px; height: 26px; display: grid; place-items: center; box-sizing: border-box; border: 2px solid #080808; background: #fff; position: relative; font-size: 8px; }
+.td-pvns { border-width: 1px; }
+.td-pvns-dot { position: absolute; top: -4px; right: -4px; width: 8px; height: 8px; border: 1px solid #000; border-radius: 50%; }
+.td-pvbg { width: 100%; height: 100%; display: block; }
+.td-pvbands { display: grid; width: 100%; height: 100%; grid-template-rows: repeat(3, 1fr); }
+.td-pvbands i { display: flex; align-items: center; padding-left: 3px; color: #0b4f99; }
+.td-pvbands b { font: 700 7px/1 system-ui, sans-serif; }
+.td-pvnames { font: 700 7.5px/1.3 system-ui, sans-serif; color: #0b4f99; text-align: left; width: 100%; padding: 2px; overflow: hidden; }
+.td-pv-q { color: var(--muted); font-size: 14px; }
+.td-group-t { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 6px 0 0; }
+.td-more summary { cursor: pointer; font-size: 12.5px; font-weight: 600; margin: 4px 0; }
+.td-maker { border: 2px solid var(--blue); background: var(--soft, #eef4ff); padding: 8px 10px; min-width: 0; }
+.td-keep { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; border-top: 1px dashed var(--ink); padding-top: 8px; }
+.td-keep input { flex: 1 1 140px; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.td-keep .button { max-width: 100%; white-space: normal; }
+.td-names b { font-size: 13px; }
+.td-name-row { display: grid; grid-template-columns: minmax(0, 130px) minmax(0, 1fr); gap: 6px; align-items: center; font-size: 12.5px; }
+.td-name-row input { width: 100%; min-width: 0; box-sizing: border-box; }
+.td-seg.segmented { display: inline-flex; flex-wrap: wrap; max-width: 100%; }
+.td-seg.segmented > button { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.td-img-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.td-fonts { gap: 4px; }
+.td-font-row { display: grid; grid-template-columns: minmax(0, 90px) minmax(0, 1fr); gap: 6px; align-items: center; }
+.td-font-row.is-active .td-font-lab { color: var(--blue); }
+.td-font-lab { font-size: 12.5px; font-weight: 600; }
+.td-font-btn { justify-self: start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.td-fopts .td-lab-col { display: grid; gap: 4px; }
 dialog.modal.td-editor { width: var(--modal-xl, min(1180px, calc(100vw - 32px))); max-width: calc(100vw - 16px); }
 .td-editor .modal-head h2 { overflow-wrap: anywhere; }
 .td-body { display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 1fr); gap: 18px; padding: 14px 20px; align-items: start; }
@@ -102,6 +152,13 @@ dialog.td-editor .td-tabs.ui-tabs > button:focus-visible { outline: 3px solid va
 :root[data-theme="dark"] .td-pv-canvas { color: #111; }
 :root[data-theme="dark"] .td-fields li, :root[data-theme="dark"] .td-pane, :root[data-theme="dark"] .td-start, :root[data-theme="dark"] .td-chip { background: #232323; }
 :root[data-theme="dark"] .td-chip.is-active { background: var(--blue); }
+:root[data-theme="dark"] .td-tile, :root[data-theme="dark"] .td-tile-x { background: #232323; }
+:root[data-theme="dark"] .td-tile.is-active, :root[data-theme="dark"] .td-maker { background: #1f2c3d; }
+:root[data-theme="dark"] .td-tile-new .td-tile-pv { background: transparent; }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .td-tile, :root:not([data-theme="light"]) .td-tile-x { background: #232323; }
+    :root:not([data-theme="light"]) .td-tile.is-active, :root:not([data-theme="light"]) .td-maker { background: #1f2c3d; }
+}
 @media (max-width: 900px) {
     .td-body { grid-template-columns: minmax(0, 1fr); padding: 12px; }
     .td-main { order: -1; }
@@ -112,6 +169,8 @@ dialog.td-editor .td-tabs.ui-tabs > button:focus-visible { outline: 3px solid va
     .td-starts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     dialog.td-editor .td-tabs.ui-tabs > button { padding: 7px 2px; font-size: 11.5px; }
     .td-fopts { padding-left: 10px; }
+    .td-tiles { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
+    .td-name-row, .td-font-row { grid-template-columns: minmax(0, 1fr); }
     .td-editor .modal-head { padding: 12px; }
     .td-editor .modal-head h2 { font-size: 20px; }
 }

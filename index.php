@@ -71,7 +71,8 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/blocs-communs34.css?v=2"><!-- 🧱 blocs riches, lots 3 et 4 (enquête et fiches) -->
     <link rel="stylesheet" href="assets/css/blocs-communs56.css?v=1"><!-- 🧱 blocs riches, lots 5 et 6 (enquête et fiches) -->
     <link rel="stylesheet" href="assets/css/audit-cartes.css?v=12">
-    <link rel="stylesheet" href="assets/css/arbre-design.css?v=2"><!-- 🎨 design des arbres (app-arbre-design.js) -->
+    <link rel="stylesheet" href="assets/css/arbre-design.css?v=3"><!-- 🎨 design des arbres (app-arbre-design.js) -->
+    <link rel="stylesheet" href="assets/css/arbre-design-formes.css?v=1"><!-- 🎨 design des arbres ++ : formes, liens, bandes, fonds, « Créer le mien » (app-arbre-design-formes.js) -->
     <link rel="stylesheet" href="assets/css/audit-personnes.css?v=7">
     <link rel="stylesheet" href="assets/css/audit-dashboard.css?v=4">
     <link rel="stylesheet" href="assets/css/audit-options.css?v=4">
@@ -1384,7 +1385,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche.js?v=43" defer></script>
 <script src="assets/js/app-recherche-outils.js?v=8" defer></script>
 <script src="assets/js/app-recherche-kit.js?v=4" defer></script><!-- 🔎 🗺 Carte · 🧺 📎 sur les résultats de recherche -->
-<script src="assets/js/app-arbre-design.js?v=2" defer></script><!-- 🎨 Créer mon design d’arbre : moteur et éditeur (LCNDA_EXT.treeDesign) -->
+<script src="assets/js/app-arbre-design-formes.js?v=1" defer></script><!-- 🎨 design des arbres ++ : catalogues, dessins, « Mes … », panneaux « Créer le mien » (LCNDA_EXT.treeDesignShapes), avant app-arbre-design.js -->
+<script src="assets/js/app-arbre-design.js?v=3" defer></script><!-- 🎨 Créer mon design d’arbre : moteur et éditeur (LCNDA_EXT.treeDesign) -->
 <script src="assets/js/app-graphiques.js?v=38" defer></script>
 <script src="assets/js/app-side-folders.js?v=4" defer></script>
 <script src="assets/js/sea-route.js?v=1" defer></script>

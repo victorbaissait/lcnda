@@ -1,7 +1,19 @@
 /* 🎨 Design des arbres (Graphiques) : le moteur et l'éditeur « 🎨 Créer mon design d’arbre » (tâche n° 77, WP3).
  *
  * Réglages (localStorage, donc base, sauvegarde et « 💾 Réglages enregistrés ») :
- *   'genealogie-tree-design'  : le design en cours, un objet {v: 1, name, start, layout, link, box, border, rules, fields, ns, bg, title, legend, font, fontSize, theme}
+ *   'genealogie-tree-design'  : le design en cours, un objet {v: 2, name, start, layout, link, box, border, rules, fields, ns, bg, title, legend, font, fontSize, theme}
+ *       v2 (les choix d'avant restent, les nouveaux s'ajoutent ; un design v1 est relu et dessiné exactement comme avant) :
+ *         layout.band {on, kind (band|stripes|label|ruler, dessins de la boîte à formes, 'custom', 'mine:<id>'), names (num|word|sosa,
+ *                      'preset:<k>', 'custom'), custom[5 textes], num (none|roman|arabic|ordinal|alpha), numPos (before|after), color, mk}
+ *         link {shape (les 5 d'avant + ceux de la boîte à formes), dash (solid|dashed|dotted, comme avant), style ('' = dash ; sinon un
+ *               trait de la boîte à formes, 'custom', 'mine:<id>'), mk, …}
+ *         box {shape (les 5 d'avant + ceux de la boîte à formes, 'custom', 'mine:<id>'), mk, …}
+ *         ns {style (les 7 d'avant, relu aussi par app-graphiques.js), kind ('' = style ; sinon un dessin de la boîte, 'custom', 'mine:<id>'), mk, …}
+ *         bg {kind (plain|grad|paper|grid, ceux de la boîte, 'fond:<k>' de LCNDA_FOND, 'perso:<id>', 'custom', 'mine:<id>'), c1, c2, layers, img {media, id, fit, pos, opacity}}
+ *         font {name, dates, title, band} : chacun {f (clé de LCNDA_FONTS, '' = comme avant), w (0 = comme avant), size (0 = comme avant), ls (centièmes d'em), case}
+ *       Les dessins nouveaux viennent de window.LCNDA_EXT.treeDesignShapes (app-arbre-design-formes.js, appelé avec ?.) ; sans lui,
+ *       seuls les choix d'avant sont proposés et dessinés.
+ *   'genealogie-tree-design-mine' : « Mes bandes / liens / formes / repères / fonds » (tenu par la boîte à formes : mine.*)
  *   'genealogie-tree-designs' : les designs gardés, {"<id>": {name, date, design}}
  *   'genealogie-graph-marks'  : 🧷 Repères de Graphiques ; « "nosource" » = les fiches sans source sont montrées. C'est le SEUL interrupteur :
  *                               le bloc ns du design dit seulement COMMENT elles sont dessinées (dessin, couleur, critères, légende).
@@ -39,8 +51,41 @@
     const A = () => W.LCNDA_APP || {};
     const UI = () => W.LCNDA_UI || {};
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+    const escA = v => String(v ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])); // dans un style="…" : les ' des piles de polices restent
     const clone = o => JSON.parse(JSON.stringify(o));
-    const KEY = 'genealogie-tree-design', KEY_LIST = 'genealogie-tree-designs', VER = 1;
+    const KEY = 'genealogie-tree-design', KEY_LIST = 'genealogie-tree-designs', KEY_MINE = 'genealogie-tree-design-mine', VER = 2;
+    /** la boîte à formes (paquet A) : toujours appelée avec ?. ; sans elle, les choix d'avant seulement */
+    const SH = () => W.LCNDA_EXT?.treeDesignShapes || null;
+    const shTry = (fn, d = null) => { try { const v = fn(); return v === undefined || v === null ? d : v; } catch (e) { console.error(e); return d; } };
+    /** [{k, label}] ou [[k, label]] → [{k, label}] */
+    const listOf = l => (Array.isArray(l) ? l : []).map(x => (Array.isArray(x) ? {k: String(x[0] ?? ''), label: String(x[1] ?? x[0] ?? '')} : x && typeof x === 'object' ? {k: String(x.k ?? x.key ?? ''), label: String(x.label ?? x.k ?? ''), names: x.names} : null)).filter(x => x && /^[\w:-]{1,40}$/.test(x.k));
+    /* les choix d'avant (toujours proposés, en premier, avec le même dessin) */
+    const OLD = {
+        linkShape: ['elbow', 'straight', 'curve', 'bracket', 'none'], linkStyle: ['solid', 'dashed', 'dotted'], box: ['rect', 'round', 'pill', 'cut', 'oval'],
+        ns: ['dashed', 'outline', 'hatch', 'dot', 'color', 'fade', 'text'], bg: ['plain', 'grad', 'paper', 'grid'], band: ['band', 'stripes', 'label', 'ruler'], names: ['num', 'word', 'sosa'],
+    };
+    const SH_LIST = {linkShape: 'LINK_SHAPES', linkStyle: 'LINK_STYLES', box: 'BOX_SHAPES', ns: 'NS_KINDS', bg: 'BG_KINDS', band: 'BAND_DRAW'};
+    const MINE_CAT = {band: 'band', linkStyle: 'link', box: 'box', ns: 'ns', bg: 'bg'}; // la catégorie de « Mes … »
+    const MINE_RE = /^mine:([a-z0-9]{4,24})$/;
+    /** les nouveaux choix d'une catégorie (sans ceux d'avant) */
+    const newOf = cat => {
+        if (cat === 'names') return listOf(SH()?.BAND_NAMES).filter(x => !OLD.names.includes(x.k)).map(x => ({...x, k: 'preset:' + x.k, pk: x.k}));
+        return listOf(SH()?.[SH_LIST[cat]]).filter(x => !OLD[cat].includes(x.k) && x.k !== 'custom' && !x.k.startsWith('mine:'));
+    };
+    const fondKinds = () => (Array.isArray(W.LCNDA_FOND?.KINDS) ? W.LCNDA_FOND.KINDS : []).map(x => (Array.isArray(x) ? x[0] : x?.k ?? x?.id ?? x)).filter(k => typeof k === 'string' && /^[a-z0-9_-]{1,40}$/i.test(k));
+    /** une valeur de choix acceptée ? (celles d'avant, celles de la boîte à formes, « Mes … », 'custom', fonds de l'app) */
+    function kindOk(cat, v) {
+        if (typeof v !== 'string' || !v) return false;
+        if (OLD[cat].includes(v)) return true;
+        if (cat === 'names' && v === 'custom') return true; // ✎ Mes propres noms : dessinés ici, même sans la boîte à formes
+        if (!SH()) return false;
+        if (cat === 'names') return newOf('names').some(x => x.k === v);
+        if (MINE_CAT[cat] && (v === 'custom' || MINE_RE.test(v))) return true;
+        if (cat === 'bg' && (/^fond:[a-z0-9_-]{1,40}$/i.test(v) || /^perso:[a-z0-9_-]{1,40}$/i.test(v))) return true;
+        return newOf(cat).some(x => x.k === v);
+    }
+    /** un choix nouveau à dessiner par la boîte à formes (sinon : le dessin d'avant) */
+    const isNew = (cat, v) => !!v && !OLD[cat].includes(v) && kindOk(cat, v);
     const OLD_FIELDS = 'genealogie-tree-card-fields', OLD_GENDER = 'genealogie-gender-colors', OLD_DESIGNS = 'genealogie-designs', OLD_PORTRAITS = 'genealogie-portraits';
     const HEX = /^#[0-9a-f]{6}$/i;
     const MARKS = 'genealogie-graph-marks'; // 🧷 Repères (Graphiques) : le seul interrupteur des repères « sans source »
@@ -72,20 +117,45 @@
     };
     const CONTENT_LABEL = {mini: N('Mini (nom)'), classic: N('Classique'), full: N('Complet'), print: N('Pour imprimer')};
 
+    /* ── les polices : une par texte (noms, dates, titre, bandes) ── */
+    // les 7 polices d'avant, avec leur pile d'avant (un design d'avant est dessiné à l'identique) ; les autres : LCNDA_FONTS.stack(clé)
+    const FONTS = {arial: 'Arial, Helvetica, sans-serif', georgia: 'Georgia, serif', palatino: "'Palatino Linotype', Palatino, 'Book Antiqua', serif", times: "'Times New Roman', Times, serif", courier: "'Courier New', Courier, monospace", trebuchet: "'Trebuchet MS', sans-serif"};
+    const FONT_V1 = {app: '', arial: 'arial', georgia: 'georgia', palatino: 'palatino', times: 'times', mono: 'courier', trebuchet: 'trebuchet'}; // v1 → clé de LCNDA_FONTS
+    const FONT_ROLES = [['name', N('Noms')], ['dates', N('Dates')], ['title', N('Titre')], ['band', N('Bandes')]];
+    const CASES = [['none', N('Comme écrit')], ['upper', N('MAJUSCULES')], ['lower', N('minuscules')], ['caps', N('Petites capitales')], ['capitalize', N('Initiales')]];
+    const WEIGHTS = [0, 300, 400, 600, 700, 900];
+    const fontRole = (f = '') => ({f, w: 0, size: 0, ls: 0, case: 'none'});
+    const fontAll = f => ({name: fontRole(f), dates: fontRole(f), title: fontRole(f), band: fontRole(f)});
+    const fontStack = k => (k ? FONTS[k] || shTry(() => W.LCNDA_FONTS?.stack?.(k), '') || '' : '');
+    const fontName = k => (k ? shTry(() => W.LCNDA_FONTS?.nameOf?.(k), '') || {arial: 'Arial', georgia: 'Georgia', palatino: 'Palatino', times: 'Times', courier: t('Machine à écrire'), trebuchet: 'Trebuchet'}[k] || (k.startsWith('local:') ? k.slice(6) : k) : t('Comme l’app'));
+    const CASE_CSS = {upper: 'text-transform:uppercase;', lower: 'text-transform:lowercase;', capitalize: 'text-transform:capitalize;', caps: 'font-variant:small-caps;'};
+    /** le style d'un texte (vide si tout est « comme avant ») ; withFont : la police aussi */
+    const roleCss = (r, withFont = true) => (r ? `${withFont && r.f && fontStack(r.f) ? `font-family:${fontStack(r.f)};` : ''}${r.w ? `font-weight:${r.w};` : ''}${r.size ? `font-size:${r.size}px;` : ''}${r.ls ? `letter-spacing:${r.ls / 100}em;` : ''}${CASE_CSS[r.case] || ''}` : '');
+    const cleanFontKey = v => (typeof v === 'string' && (/^[a-z0-9][a-z0-9_-]{0,40}$/.test(v) || /^local:[^<>"'`;{}\\\u0000-\u001f]{1,60}$/.test(v)) ? v : '');
+    function cleanFont(raw) {
+        if (typeof raw === 'string') return fontAll(FONT_V1[raw] ?? ''); // v1 : une seule police pour tout (une police inconnue : celle de l'app)
+        const o = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}, out = {};
+        FONT_ROLES.forEach(([k]) => {
+            const r = o[k] && typeof o[k] === 'object' ? o[k] : {}, n = (v, lo, hi) => { const x = Number(v); return v !== null && v !== '' && typeof v !== 'boolean' && Number.isFinite(x) ? Math.min(hi, Math.max(lo, Math.round(x))) : 0; };
+            out[k] = {f: cleanFontKey(r.f), w: WEIGHTS.includes(Number(r.w)) ? Number(r.w) : 0, size: n(r.size, 0, 48), ls: n(r.ls, -10, 40), case: CASE_CSS[r.case] ? r.case : 'none'};
+        });
+        return out;
+    }
+
     /* ── le design vierge et les points de départ ── */
     const blank = () => ({
         v: VER, name: '', start: 'blank', theme: '',
-        layout: {orient: 'up', gapX: 16, gapY: 46, band: {on: false, style: 'band', label: 'word'}},
-        link: {shape: 'elbow', curve: 50, width: 2, dash: 'solid', color: '', bySex: false},
-        box: {shape: 'rect', radius: 0, radiusExact: false, radiusAll: 8, radiusEach: false, rTL: 8, rTR: 8, rBR: 8, rBL: 8, width: 150, minH: 0, pad: 7, fill: 'one', male: '#ffffff', female: '#ffffff', other: '#ffffff', text: '#111111', shadow: false, lineGap: 2},
+        layout: {orient: 'up', gapX: 16, gapY: 46, band: {on: false, kind: 'band', names: 'word', custom: ['', '', '', '', ''], num: 'none', numPos: 'before', color: '', mk: {}}},
+        link: {shape: 'elbow', curve: 50, width: 2, dash: 'solid', style: '', color: '', bySex: false, mk: {}},
+        box: {shape: 'rect', mk: {}, radius: 0, radiusExact: false, radiusAll: 8, radiusEach: false, rTL: 8, rTR: 8, rBR: 8, rBL: 8, width: 150, minH: 0, pad: 7, fill: 'one', male: '#ffffff', female: '#ffffff', other: '#ffffff', text: '#111111', shadow: false, lineGap: 2},
         border: {width: 2, style: 'solid', color: ''},
         rules: {sex: false, male: '#1c7ed6', female: '#d6336c', gen: false, genStep: 0.5, genColor: '', branch: false, pat: '#1971c2', mat: '#c2255c', status: false, deadStyle: 'solid', deadColor: '', checkStyle: 'dotted', checkColor: '', root: false, rootWidth: 4, rootColor: ''},
         fields: withRest(CONTENT.mini()),
-        ns: {style: 'dashed', color: '#d6336c', opacity: 45, text: 'sans source', width: 3, legend: true, crit: {person: true, event: true, family: false, media: false, census: false, need: 'any', livingSkip: false}},
-        bg: {kind: 'plain', c1: '', c2: '#eef4ff'},
+        ns: {style: 'dashed', kind: '', mk: {}, color: '#d6336c', opacity: 45, text: 'sans source', width: 3, legend: true, crit: {person: true, event: true, family: false, media: false, census: false, need: 'any', livingSkip: false}},
+        bg: {kind: 'plain', c1: '', c2: '#eef4ff', layers: [], img: null},
         title: {on: false, text: '', size: 18, color: '', legendColor: ''},
         legend: false,
-        font: 'app', fontSize: 12,
+        font: fontAll(''), fontSize: 12,
     });
     const deep = (a, b) => { const o = clone(a); Object.entries(b).forEach(([k, v]) => { o[k] = v && typeof v === 'object' && !Array.isArray(v) && o[k] && typeof o[k] === 'object' ? deep(o[k], v) : clone(v); }); return o; };
     const START_DEFS = {
@@ -96,12 +166,12 @@
         genre: {label: N('Couleurs homme / femme'), sub: N('fond pâle, trait de couleur'), d: () => { const c = portraitColors(); return {box: {width: 175, pad: 9, fill: 'sex', male: mix(c.m, '#ffffff', .86), female: mix(c.f, '#ffffff', .86), other: '#f4f4f4', text: '', shadow: true, lineGap: 3}, border: {width: 3}, rules: {sex: true, male: c.m, female: c.f}, ns: {style: 'outline', width: 4}, fontSize: 13, fields: withRest(CONTENT.lcnda())}; }},
         photo: {label: N('Avec photo'), sub: N('le portrait au-dessus du nom'), d: () => { const c = portraitColors(); return {box: {width: 160, pad: 9, fill: 'one', male: '#ffffff', text: '', shadow: true, lineGap: 3}, link: {shape: 'curve'}, rules: {sex: true, male: c.m, female: c.f}, ns: {style: 'outline', width: 4}, fontSize: 13, fields: withRest([mkField('photo', true), mkField('sosa', true, {size: 80, color: '#0066cc', bold: true}), ...CONTENT.lcnda()])}; }},
         mini: {label: N('Mini'), sub: N('le nom seul'), d: () => { const c = portraitColors(); return {box: {width: 120, pad: 6, fill: 'one', male: '#ffffff', text: '', shadow: true, lineGap: 2}, rules: {sex: true, male: c.m, female: c.f}, ns: {style: 'outline', width: 3}, fontSize: 12, fields: withRest(CONTENT.mini())}; }},
-        parchemin: {label: N('Parchemin'), sub: N('à encadrer'), d: {font: 'palatino', bg: {kind: 'paper', c1: '#efe2c2', c2: '#e2c595'}, box: {shape: 'round', radius: 10, male: '#f7eedb', female: '#f7eedb', other: '#f7eedb', text: '#4a3420'},
-            border: {width: 2, style: 'double', color: '#6b4a2b'}, link: {shape: 'curve', color: '#6b4a2b'}, title: {on: true, size: 22}, layout: {band: {on: true, style: 'label'}}, fields: withRest(CONTENT.classic())}},
-        pastel: {label: N('Moderne pastel'), sub: N('doux, arrondi'), d: {font: 'trebuchet', box: {shape: 'pill', radius: 20, fill: 'sex', male: '#d0ebff', female: '#ffdeeb', other: '#f1f3f5', text: '#222222'},
+        parchemin: {label: N('Parchemin'), sub: N('à encadrer'), d: {font: fontAll('palatino'), bg: {kind: 'paper', c1: '#efe2c2', c2: '#e2c595'}, box: {shape: 'round', radius: 10, male: '#f7eedb', female: '#f7eedb', other: '#f7eedb', text: '#4a3420'},
+            border: {width: 2, style: 'double', color: '#6b4a2b'}, link: {shape: 'curve', color: '#6b4a2b'}, title: {on: true, size: 22}, layout: {band: {on: true, kind: 'label'}}, fields: withRest(CONTENT.classic())}},
+        pastel: {label: N('Moderne pastel'), sub: N('doux, arrondi'), d: {font: fontAll('trebuchet'), box: {shape: 'pill', radius: 20, fill: 'sex', male: '#d0ebff', female: '#ffdeeb', other: '#f1f3f5', text: '#222222'},
             border: {width: 0, style: 'none', color: '#888888'}, link: {shape: 'curve', color: '#9aa5b1', width: 3}, bg: {kind: 'grad', c1: '#ffffff', c2: '#f1f3f5'}, legend: true, fields: withRest(CONTENT.classic())}},
         fan: {label: N('Éventail'), sub: N('demi-cercle'), d: {layout: {orient: 'fan'}, box: {fill: 'branch'}, title: {on: true, size: 18}, fields: withRest(CONTENT.print())}},
-        nb: {label: N('Noir et blanc'), sub: N('à imprimer'), d: {font: 'georgia', box: {text: '#000000'}, border: {color: '#000000'}, link: {color: '#000000'}, bg: {c1: '#ffffff'}, layout: {orient: 'down', band: {on: true, style: 'ruler', label: 'num'}}, fields: withRest(CONTENT.print()), rules: {status: true, root: true}}},
+        nb: {label: N('Noir et blanc'), sub: N('à imprimer'), d: {font: fontAll('georgia'), box: {text: '#000000'}, border: {color: '#000000'}, link: {color: '#000000'}, bg: {c1: '#ffffff'}, layout: {orient: 'down', band: {on: true, kind: 'ruler', names: 'num'}}, fields: withRest(CONTENT.print()), rules: {status: true, root: true}}},
     };
     /** la couleur des hommes et des femmes : celle des portraits (Couleurs des statistiques → Couleurs par sexe), comme l'ancien A5 */
     const portraitColors = () => { const po = readJSON(OLD_PORTRAITS) || {}; return {m: HEX.test(po.m || '') ? po.m.toLowerCase() : '#3c78d8', f: HEX.test(po.f || '') ? po.f.toLowerCase() : '#d9488f'}; };
@@ -113,33 +183,64 @@
         botanique: {label: N('Botanique'), bg: {kind: 'plain', c1: '#f7f5ec', c2: '#cfe3c0'}, box: {male: '#e3efd8', female: '#f1e6b8', other: '#ececec', text: '#2f3b26'}, border: {color: '#5c4127'}, link: {color: '#5f8a3a'}},
         deco: {label: N('Art déco'), bg: {kind: 'plain', c1: '#14161b', c2: '#2a2d35'}, box: {male: '#2a2d35', female: '#3a3226', other: '#2f2f2f', text: '#e9d9a6'}, border: {color: '#c9a24a'}, link: {color: '#c9a24a'}},
     };
-    const FONTS = {app: '', arial: 'Arial, Helvetica, sans-serif', georgia: 'Georgia, serif', palatino: "'Palatino Linotype', Palatino, 'Book Antiqua', serif", times: "'Times New Roman', Times, serif", mono: "'Courier New', Courier, monospace", trebuchet: "'Trebuchet MS', sans-serif"};
-    const FONT_LABEL = {app: N('Comme l’app'), arial: 'Arial', georgia: 'Georgia', palatino: 'Palatino', times: 'Times', mono: N('Machine à écrire'), trebuchet: 'Trebuchet'};
 
     /* ── validation stricte (fichier importé, valeur venue de la base) : chaque valeur est vérifiée, le reste est jeté ── */
     const ENUMS = {
-        start: [...Object.keys(START_DEFS), 'custom'], theme: ['', ...Object.keys(THEMES)], font: Object.keys(FONTS),
-        'layout.orient': ['up', 'down', 'right', 'fan'], 'layout.band.style': ['band', 'stripes', 'label', 'ruler'], 'layout.band.label': ['num', 'word', 'sosa'],
-        'link.shape': ['elbow', 'straight', 'curve', 'bracket', 'none'], 'link.dash': ['solid', 'dashed', 'dotted'],
-        'box.shape': ['rect', 'round', 'pill', 'cut', 'oval'], 'box.fill': ['sex', 'gen', 'branch', 'one'],
+        start: [...Object.keys(START_DEFS), 'custom'], theme: ['', ...Object.keys(THEMES)],
+        'layout.orient': ['up', 'down', 'right', 'fan'], 'layout.band.num': ['none', 'roman', 'arabic', 'ordinal', 'alpha'], 'layout.band.numPos': ['before', 'after'],
+        'link.dash': ['solid', 'dashed', 'dotted'], 'box.fill': ['sex', 'gen', 'branch', 'one'],
         'border.style': ['solid', 'dashed', 'dotted', 'double', 'none'], 'rules.deadStyle': ['solid', 'dashed', 'dotted', 'double'], 'rules.checkStyle': ['solid', 'dashed', 'dotted', 'double'],
-        'ns.style': ['dashed', 'outline', 'hatch', 'dot', 'color', 'fade', 'text'], 'ns.crit.need': ['any', 'birth', 'both'], 'bg.kind': ['plain', 'grad', 'paper', 'grid'],
+        'ns.style': ['dashed', 'outline', 'hatch', 'dot', 'color', 'fade', 'text'], 'ns.crit.need': ['any', 'birth', 'both'],
     };
+    // les choix qui s'étendent avec la boîte à formes : [catégorie, '' permis (= le choix d'avant)]
+    const KINDS = {'layout.band.kind': ['band'], 'layout.band.names': ['names'], 'link.shape': ['linkShape'], 'link.style': ['linkStyle', true], 'box.shape': ['box'], 'ns.kind': ['ns', true], 'bg.kind': ['bg']};
+    const MK = {'layout.band.mk': 'band', 'link.mk': 'link', 'box.mk': 'box', 'ns.mk': 'ns'}; // les réglages « ✎ Créer le mien »
     const FENUMS = {abbr: ['sym', 'word', 'none'], date: ['asis', 'full', 'num', 'my', 'year'], cond: ['filled', 'always', 'gen2', 'root']};
     const RANGES = {
-        v: [1, 1], 'layout.gapX': [0, 80], 'layout.gapY': [8, 160], 'link.curve': [0, 100], 'link.width': [0, 10], 'box.radius': [0, 40], 'box.width': [60, 320], 'box.minH': [0, 200],
+        v: [VER, VER], 'layout.gapX': [0, 80], 'layout.gapY': [8, 160], 'link.curve': [0, 100], 'link.width': [0, 10], 'box.radius': [0, 40], 'box.width': [60, 320], 'box.minH': [0, 200],
         'box.pad': [0, 30], 'box.radiusAll': [0, 60], 'box.rTL': [0, 60], 'box.rTR': [0, 60], 'box.rBR': [0, 60], 'box.rBL': [0, 60], 'box.lineGap': [0, 16], 'border.width': [0, 10], 'rules.genStep': [0, 2], 'rules.rootWidth': [0, 12], 'ns.opacity': [5, 100], 'ns.width': [1, 10],
         'title.size': [10, 48], fontSize: [8, 24],
     };
     const COLOR_KEYS = new Set(['color', 'male', 'female', 'other', 'text', 'pat', 'mat', 'c1', 'c2', 'genColor', 'deadColor', 'checkColor', 'rootColor', 'legendColor']);
-    const COLOR_NONE = new Set(['link.color', 'border.color', 'box.text', 'bg.c1', 'rules.genColor', 'rules.deadColor', 'rules.checkColor', 'rules.rootColor', 'title.color', 'title.legendColor']); // '' = comme l'app (suit le thème clair ou sombre)
+    const COLOR_NONE = new Set(['link.color', 'border.color', 'box.text', 'bg.c1', 'rules.genColor', 'rules.deadColor', 'rules.checkColor', 'rules.rootColor', 'title.color', 'title.legendColor', 'layout.band.color']); // '' = comme l'app (suit le thème clair ou sombre)
     const TEXT_MAX = {name: 60, 'title.text': 120, 'ns.text': 40};
     const cleanText = (v, max) => String(v).replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
+    /** sans la boîte à formes, ses réglages « à moi » sont gardés tels quels mais réduits au sûr (nombres, oui/non, couleurs, mots courts ; 16 Ko) */
+    function safeJson(v, depth = 0) {
+        if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+        if (typeof v === 'boolean') return v;
+        if (typeof v === 'string') return /^[\w #.,:%()+-]{0,80}$/u.test(v) && !/url|expression|javascript/i.test(v) ? v : (/^[MLHVCSQTAZmlhvcsqtaz0-9.,\s+-]{1,16000}$/.test(v) ? v : '');
+        if (depth > 4) return null;
+        if (Array.isArray(v)) return v.slice(0, 64).map(x => safeJson(x, depth + 1));
+        if (v && typeof v === 'object') { const o = {}; Object.keys(v).slice(0, 40).forEach(k => { if (/^[A-Za-z][\w-]{0,24}$/.test(k) && k !== '__proto__' && k !== 'constructor' && k !== 'prototype') o[k] = safeJson(v[k], depth + 1); }); return o; }
+        return null;
+    }
+    function cleanMk(cat, v) {
+        const f = SH()?.clean?.[cat];
+        if (typeof f === 'function') { const o = shTry(() => f(v), null); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
+        const o = v && typeof v === 'object' && !Array.isArray(v) ? safeJson(v) : {};
+        return JSON.stringify(o).length <= 16384 ? o : {};
+    }
+    /** 🖼 Mon image : une référence à un média de l'app (son nom de fichier), jamais l'image elle-même */
+    function cleanImg(v) {
+        if (SH()?.clean?.img) { const r = shTry(() => SH().clean.img(v), null); return r && typeof r === 'object' && r.media?.file ? r : null; }
+        if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+        const m = v.media && typeof v.media === 'object' ? v.media : {}, id = Math.floor(Number(m.id)), file = typeof m.file === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,150}$/.test(m.file) && !m.file.includes('..') ? m.file : '';
+        if (!(id > 0) || !file) return null;
+        const op = Number(v.opacity);
+        return {media: {id, file, name: cleanText(m.name || '', 80)}, fit: ['cover', 'contain', 'stretch', 'tile'].includes(v.fit) ? v.fit : 'cover', pos: ['center', 'top', 'bottom'].includes(v.pos) ? v.pos : 'center', opacity: Number.isFinite(op) && v.opacity !== null && v.opacity !== '' ? Math.min(100, Math.max(5, Math.round(op))) : 35};
+    }
     function cleanNode(tpl, raw, path) {
         const out = {};
         Object.entries(tpl).forEach(([k, def]) => {
             const p = path ? `${path}.${k}` : k, v = raw && typeof raw === 'object' ? raw[k] : undefined;
             if (p === 'fields') { out[k] = cleanFields(v); return; }
+            if (p === 'font') { out[k] = cleanFont(v); return; }
+            if (MK[p]) { out[k] = cleanMk(MK[p], v); return; }
+            if (p === 'layout.band.custom') { const a = Array.isArray(v) ? v : []; out[k] = Array.from({length: 5}, (_, i) => (typeof a[i] === 'string' ? cleanText(a[i], 40) : '')); return; }
+            if (p === 'bg.layers') { const o = cleanMk('bg', {layers: v, img: null}); out[k] = Array.isArray(o.layers) ? o.layers.slice(0, 12) : []; return; }
+            if (p === 'bg.img') { out[k] = cleanImg(v); return; }
+            if (KINDS[p]) { const [cat, empty] = KINDS[p]; out[k] = empty && v === '' ? '' : kindOk(cat, v) ? v : def; return; }
             if (def && typeof def === 'object') { out[k] = cleanNode(def, v && typeof v === 'object' && !Array.isArray(v) ? v : {}, p); return; }
             if (typeof def === 'boolean') { out[k] = typeof v === 'boolean' ? v : def; return; }
             if (typeof def === 'number') { const n = Number(v), r = RANGES[p]; out[k] = v !== null && v !== '' && typeof v !== 'boolean' && Number.isFinite(n) ? (r ? Math.min(r[1], Math.max(r[0], n)) : n) : def; return; }
@@ -149,6 +250,15 @@
             out[k] = def;
         });
         return out;
+    }
+    /** v1 → v2 : la bande (style → kind, label → names) ; la police (une clé → une par texte) se fait dans cleanFont */
+    function upgrade(raw) {
+        const r = {...raw}, b = raw.layout?.band;
+        if (b && typeof b === 'object' && !Array.isArray(b)) {
+            const nb = {...b}; if (nb.kind === undefined && b.style !== undefined) nb.kind = b.style; if (nb.names === undefined && b.label !== undefined) nb.names = b.label;
+            r.layout = {...raw.layout, band: nb};
+        }
+        return r;
     }
     function cleanFields(v) {
         if (!Array.isArray(v)) return withRest(CONTENT.lcnda());
@@ -162,7 +272,7 @@
         });
         return withRest(list);
     }
-    const clean = raw => cleanNode(blank(), raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}, '');
+    const clean = raw => cleanNode(blank(), raw && typeof raw === 'object' && !Array.isArray(raw) ? upgrade(raw) : {}, '');
 
     /* ── reprise des anciens réglages (une fois : rien n'est effacé) ── */
     const mix = (a, b, k) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v * (1 - k) + y[i] * k).toString(16).padStart(2, '0')).join(''); };
@@ -194,7 +304,7 @@
                 case 'genre': d.box.fill = 'sex'; d.box.male = mix(m, '#ffffff', .86); d.box.female = mix(f, '#ffffff', .86); break;
                 case 'photo': on('photo'); { const i = d.fields.findIndex(x => x.k === 'photo'); d.fields.unshift(d.fields.splice(i, 1)[0]); } break;
                 case 'mini': d.fields.forEach(x => { if (!['first', 'last'].includes(x.k)) x.on = false; }); break;
-                case 'parchemin': d.font = 'palatino'; d.box.male = d.box.female = d.box.other = '#f7eedb'; d.box.text = '#4a3420'; d.border = {width: 2, style: 'double', color: '#6b4a2b'}; break;
+                case 'parchemin': d.font = fontAll('palatino'); d.box.male = d.box.female = d.box.other = '#f7eedb'; d.box.text = '#4a3420'; d.border = {width: 2, style: 'double', color: '#6b4a2b'}; break;
                 case 'medaillon': d.box.shape = 'oval'; break;
                 case 'pastel': d.box.fill = 'gen'; d.box.shape = 'round'; d.box.radius = 8; break;
                 case 'trait': d.box.shadow = false; d.border.width = 1; d.box.fill = 'one'; d.box.male = '#ffffff'; break;
@@ -208,7 +318,7 @@
     /* ── lecture (avec un petit cache : cardHtml est appelé pour des milliers de cases) ── */
     let cache = null, cacheRaw = null;
     function cur() {
-        let raw = null, sig = ''; try { raw = localStorage.getItem(KEY); sig = (raw !== null ? raw : '\u0000' + [OLD_FIELDS, OLD_GENDER, OLD_DESIGNS, OLD_PORTRAITS].map(k => localStorage.getItem(k) || '').join('\u0001')) + '\u0002' + (marksRaw() || ''); } catch (_) {}
+        let raw = null, sig = ''; try { raw = localStorage.getItem(KEY); sig = (raw !== null ? raw : '\u0000' + [OLD_FIELDS, OLD_GENDER, OLD_DESIGNS, OLD_PORTRAITS].map(k => localStorage.getItem(k) || '').join('\u0001')) + '\u0002' + (marksRaw() || '') + (SH() ? '\u0003' + (localStorage.getItem(KEY_MINE) || '').length : ''); } catch (_) {}
         if (cache && sig === cacheRaw) return cache;
         cacheRaw = sig;
         let parsed = null; if (raw) { try { parsed = JSON.parse(raw); } catch (_) {} }
@@ -328,6 +438,32 @@
     }
     const condOk = (f, c) => !(f.cond === 'gen2' && c.gen > 1) && !(f.cond === 'root' && !c.isRoot);
     const fStyle = f => `font-size:${f.size}%;font-weight:${f.bold ? 700 : 400};${f.italic ? 'font-style:italic;' : ''}${f.color ? `color:${f.color};` : ''}`;
+    /* ── la boîte à formes : un choix nouveau et ses réglages (« ✎ Créer le mien » ou « Mes … ») ── */
+    const slug = k => String(k || '').replace(/[^a-z0-9_-]/gi, '-');
+    const mineMk = (cat, ref) => { const m = MINE_RE.exec(ref || ''); if (!m) return null; const x = shTry(() => SH()?.mine?.get?.(cat, m[1]), null); return x && typeof x === 'object' ? (x.mk && typeof x.mk === 'object' ? x.mk : x) : null; };
+    const mkFor = (cat, kind, own) => (kind === 'custom' ? own || {} : MINE_RE.test(kind || '') ? mineMk(cat, kind) || {} : {});
+    const memo = new WeakMap(); // les dessins de la boîte à formes, une fois par design (cardHtml est appelé pour des milliers de cases)
+    const memoOf = (d, k, fn) => { let m = memo.get(d); if (!m) memo.set(d, m = new Map()); if (!m.has(k)) m.set(k, fn()); return m.get(k); };
+    /** plus de ~1 500 cases dans le même dessin : les formes en CSS seulement (pas de SVG derrière chaque case) */
+    let bulkN = 0;
+    const tick = () => { if (!bulkN++) setTimeout(() => { bulkN = 0; }, 0); };
+    const BULK = 1500;
+    const isBulk = () => bulkN > BULK;
+    /** la forme nouvelle d'une case : {svg, css} (null : une forme d'avant, dessinée en CSS comme avant) */
+    function boxShape(d, sw) {
+        const k = d.box.shape; if (!isNew('box', k) || !SH()?.shapeOf) return null;
+        return memoOf(d, 'shape:' + sw, () => { const r = shTry(() => SH().shapeOf(k, d.box.width, Math.max(d.box.minH, 64), sw, mkFor('box', k, d.box.mk), {radius: d.box.radius}), null); return r && typeof r === 'object' ? r : null; });
+    }
+    function shapeSvg(sh, d) {
+        const s = String(sh?.svg || '').trim(); if (!s) return '';
+        if (/^<svg\b/i.test(s)) { const head = s.match(/^<svg\b[^>]*>/i)[0]; return (/\sclass="[^"]*\btd-shape\b/i.test(head) ? head : /\sclass="/i.test(head) ? head.replace(/\sclass="/i, ' class="td-shape ') : head.replace(/^<svg/i, '<svg class="td-shape"')) + s.slice(head.length); }
+        return `<svg class="td-shape" data-td-shape="1" viewBox="0 0 ${d.box.width} ${Math.max(d.box.minH, 64)}" preserveAspectRatio="none" aria-hidden="true" focusable="false">${s}</svg>`;
+    }
+    /** le dessin « sans source » nouveau : {boxCss, nameCss, svg, html} (null : un des 7 d'avant) */
+    function nsNew(d) {
+        const k = d.ns.kind; if (!k || !isNew('ns', k) || !SH()?.nsLook) return null;
+        return memoOf(d, 'ns', () => { const r = shTry(() => SH().nsLook(k, d.ns.color, {width: d.ns.width, opacity: d.ns.opacity, text: nsText(d)}, mkFor('ns', k, d.ns.mk)), null); return r && typeof r === 'object' ? r : null; });
+    }
     function photoHtml(p) {
         const ini = (firstOf(p)[0] || '') + (lastOf(p)[0] || '');
         return p.portrait ? `<span class="td-ph"><img src="media/${encodeURIComponent(String(p.portrait))}" alt=""></span>` : `<span class="td-ph td-ph-ini" aria-hidden="true">${esc(ini.toUpperCase() || '?')}</span>`;
@@ -341,7 +477,7 @@
             let v = valueOf(f, p, c);
             if (!v) { if (f.cond !== 'always') return; v = '—'; }
             const isName = f.k === 'first' || f.k === 'last'; if (isName) anyName = true;
-            const span = `<span class="td-v td-k-${f.k}" style="${fStyle(f)}">${esc(v)}</span>`;
+            const span = `<span class="td-v td-k-${f.k}" style="${escA(fStyle(f) + (isName ? roleCss(d.font.name, false) : DATE_KEYS.has(f.k) ? roleCss(d.font.dates, d.font.dates.f !== d.font.name.f) : ''))}">${esc(v)}</span>`;
             if (f.inline && lines.length) { const l = lines[lines.length - 1]; l.html += ' ' + span; l.name = l.name || isName; }
             else lines.push({html: span, name: isName});
         });
@@ -350,7 +486,7 @@
         let strongDone = false;
         const out = lines.map((l, i) => {
             const st = `style="${i ? `margin-top:${gap}px;` : ''}"`;
-            if (l.name && !strongDone) { strongDone = true; return `<strong class="td-line td-name" ${st}>${l.html}</strong>`; }
+            if (l.name && !strongDone) { strongDone = true; const nc = nsOn(d, p, c) ? String(nsNew(d)?.nameCss || '') : ''; return `<strong class="td-line td-name" ${nc ? `style="${i ? `margin-top:${gap}px;` : ''}${escA(nc)}"` : st}>${l.html}</strong>`; }
             return `<small class="td-line" ${st}>${l.html}</small>`;
         }).join('');
         let extra = '';
@@ -359,11 +495,17 @@
             const txt = nm ? t('↻ Déjà dans l’arbre : {nm}', {nm}) : s ? t('↻ Déjà dans l’arbre : Sosa {n}', {n: s}) : t('↻ Déjà dans l’arbre');
             extra += `<small class="td-line td-repeat-of" style="margin-top:${gap}px">${esc(txt)}</small>`;
         }
+        let under = '';
         if (nsOn(d, p, c)) {
-            if (d.ns.style === 'dot') extra += `<i class="td-ns-badge" style="background:${d.ns.color}" title="${esc(t('Sans source'))}"></i>`;
-            if (d.ns.style === 'text') extra += `<small class="td-line td-ns-label" style="color:${d.ns.color};margin-top:${gap}px">${esc(nsText(d))}</small>`;
+            const nn = nsNew(d);
+            if (nn) { extra += String(nn.html || ''); under += String(nn.svg || ''); }
+            else {
+                if (d.ns.style === 'dot') extra += `<i class="td-ns-badge" style="background:${d.ns.color}" title="${esc(t('Sans source'))}"></i>`;
+                if (d.ns.style === 'text') extra += `<small class="td-line td-ns-label" style="color:${d.ns.color};margin-top:${gap}px">${esc(nsText(d))}</small>`;
+            }
         }
-        return photo + out + extra;
+        if (isNew('box', d.box.shape) && !isBulk()) { const sh = boxShape(d, borderFor(d, p, c).w); if (sh) under = shapeSvg(sh, d) + under; }
+        return under + photo + out + extra;
     }
     const nsText = d => (d.ns.text === 'sans source' ? t('sans source') : d.ns.text) || t('sans source');
     function borderFor(d, p, c) {
@@ -398,30 +540,48 @@
     const radiusCss = b => (b.radiusExact ? (b.radiusEach ? `${b.rTL}px ${b.rTR}px ${b.rBR}px ${b.rBL}px` : `${b.radiusAll}px`) : b.shape === 'round' ? `${Math.max(4, b.radius)}px` : b.shape === 'pill' ? '999px' : b.shape === 'oval' ? '50%' : '0');
     function cardStyleD(d, person, ctx) {
         const p = person && typeof person === 'object' ? person : {}, c = normCtx(p, ctx), b = d.box, bd = borderFor(d, p, c);
-        const radius = radiusCss(b);
-        let s = `width:${b.width}px;${b.minH ? `min-height:${b.minH}px;` : ''}padding:${b.pad}px;border:${bd.style === 'none' || !bd.w ? '0' : `${bd.w}px ${bd.style} ${bd.color}`};border-radius:${radius};`
-            + `background:${fillFor(d, p, c)};${b.text ? `color:${b.text};` : ''}box-shadow:${b.shadow ? 'var(--shadow-small, 4px 4px 0 rgba(5,93,255,.28))' : 'none'};`
-            + `font-size:${d.fontSize}px;${FONTS[d.font] ? `font-family:${FONTS[d.font]};` : ''}${b.shape === 'oval' ? 'text-align:center;' : 'text-align:left;'}`;
+        const sh = isNew('box', b.shape) ? boxShape(d, bd.w) : null, svgMode = sh && sh.svg && !isBulk();
+        const radius = sh ? '0' : radiusCss(b), fill = fillFor(d, p, c);
+        let s;
+        if (svgMode) { // la forme est le SVG derrière le contenu (cardHtml) : la case elle-même n'a ni fond ni trait
+            s = `width:${b.width}px;${b.minH ? `min-height:${b.minH}px;` : ''}padding:${b.pad}px;border:0;border-radius:0;background:transparent;${b.text ? `color:${b.text};` : ''}box-shadow:none;`
+                + `--td-fill:${fill};--td-line:${bd.style === 'none' || !bd.w ? 'transparent' : bd.color};isolation:isolate;${b.shadow ? 'filter:drop-shadow(4px 4px 0 rgba(5,93,255,.28));' : ''}${/^[\d.]+px( [\d.]+px){0,3}$/.test(sh.pad || '') ? `padding:${sh.pad};` : ''}`;
+        } else {
+            s = `width:${b.width}px;${b.minH ? `min-height:${b.minH}px;` : ''}padding:${b.pad}px;border:${bd.style === 'none' || !bd.w ? '0' : `${bd.w}px ${bd.style} ${bd.color}`};border-radius:${radius};`
+                + `background:${fill};${b.text ? `color:${b.text};` : ''}box-shadow:${b.shadow ? 'var(--shadow-small, 4px 4px 0 rgba(5,93,255,.28))' : 'none'};`;
+        }
+        const ff = fontStack(d.font.name.f);
+        s += `font-size:${d.fontSize}px;${ff ? `font-family:${ff};` : ''}${b.shape === 'oval' || sh?.center ? 'text-align:center;' : 'text-align:left;'}`;
         if (b.shape === 'cut' && !b.radiusExact) s += 'clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);';
-        if (nsOn(d, p, c)) s += nsCss(d);
+        if (sh && !svgMode && sh.css) s += String(sh.css).replace(/[<>]/g, '');
+        if (nsOn(d, p, c)) { const nn = nsNew(d); s += nn ? String(nn.boxCss || '').replace(/[<>]/g, '') : nsCss(d); }
         return s;
     }
     function cardClassD(d, person, ctx) {
-        const p = person && typeof person === 'object' ? person : {}, c = normCtx(p, ctx);
-        return ['td-card', `td-sex-${sexOf(p)}`, `td-gen-${Math.min(c.gen, 9)}`, c.branch ? `td-br-${c.branch}` : '', c.isRoot ? 'td-root' : '', `td-shape-${d.box.shape}`,
-            nsOn(d, p, c) ? `td-ns td-ns-${d.ns.style}` : '', c.repeatOf ? 'td-repeat' : ''].filter(Boolean).join(' ');
+        const p = person && typeof person === 'object' ? person : {}, c = normCtx(p, ctx), nn = nsOn(d, p, c) ? nsNew(d) : null;
+        return ['td-card', `td-sex-${sexOf(p)}`, `td-gen-${Math.min(c.gen, 9)}`, c.branch ? `td-br-${c.branch}` : '', c.isRoot ? 'td-root' : '', `td-shape-${slug(d.box.shape)}`,
+            nsOn(d, p, c) ? (nn ? `td-ns td-ns-k td-ns-k-${slug(d.ns.kind)}` : `td-ns td-ns-${d.ns.style}`) : '', c.repeatOf ? 'td-repeat' : ''].filter(Boolean).join(' ');
     }
-    function nsStyleD(d) { const n = clone(d.ns); return {...n, text: nsText(d), cls: `td-ns td-ns-${n.style}`, css: nsCss(d)}; }
+    function nsStyleD(d) { const n = clone(d.ns), nn = nsNew(d); return {...n, text: nsText(d), cls: nn ? `td-ns td-ns-k td-ns-k-${slug(n.kind)}` : `td-ns td-ns-${n.style}`, css: nn ? String(nn.boxCss || '') : nsCss(d), look: nn}; }
+    /** le trait nouveau (une liste de couches {stroke, width, dash, opacity…}) ou null (Plein, Tirets, Pointillé : comme avant) */
+    function linkLayers(d, color) {
+        const L = d.link; if (!L.style || !isNew('linkStyle', L.style) || !SH()?.strokeLayers) return null;
+        const r = shTry(() => SH().strokeLayers(L.style, color, L.width, mkFor('link', L.style, L.mk)), null);
+        return Array.isArray(r) && r.length ? r.filter(x => x && typeof x === 'object') : null;
+    }
+    const dashOf = x => (Array.isArray(x) ? x.filter(n => Number.isFinite(Number(n))).join(' ') : typeof x === 'string' && /^[\d.\s,]+$/.test(x) ? x.replace(/,/g, ' ').trim() : '');
     function linkStyleD(d) {
         const L = d.link;
-        const dasharray = L.dash === 'dashed' ? '6 4' : L.dash === 'dotted' ? '2 3' : '';
-        const color = L.color || 'var(--ink)';
-        return {shape: L.shape, curve: L.curve, width: L.width, dash: L.dash, dasharray, color, bySex: L.bySex, male: d.rules.male, female: d.rules.female,
+        const color = L.color || 'var(--ink)', layers = linkLayers(d, color);
+        const dasharray = layers ? dashOf(layers[0].dash) : L.dash === 'dashed' ? '6 4' : L.dash === 'dotted' ? '2 3' : '';
+        const dash = layers ? (!dasharray ? 'solid' : Number(dasharray.split(' ')[0]) <= 2 ? 'dotted' : 'dashed') : L.dash;
+        return {shape: L.shape, curve: L.curve, width: L.width, dash, dasharray, color, bySex: L.bySex, male: d.rules.male, female: d.rules.female, style: L.style || L.dash, layers, mk: mkFor('link', L.style, L.mk),
             colorFor: parent => { if (!L.bySex || !parent) return color; const s = sexOf(parent); return s === 'm' ? d.rules.male : s === 'f' ? d.rules.female : color; },
             path: (x1, y1, x2, y2, horiz = false) => linkPath(L, x1, y1, x2, y2, horiz)};
     }
     function linkPath(L, x1, y1, x2, y2, horiz) {
         const k = L.curve / 100;
+        if (isNew('linkShape', L.shape) && SH()?.linkGeo) { const g = shTry(() => SH().linkGeo(L.shape, x1, y1, x2, y2, {horiz, horizontal: horiz, curve: L.curve, radius: Number(L.mk?.radius) || 0}), ''); if (typeof g === 'string' && /^[MLHVCSQTAZmlhvcsqtaz0-9.,\s+-]*$/.test(g)) return g; }
         if (L.shape === 'none') return '';
         if (L.shape === 'straight') return `M${x1} ${y1} L${x2} ${y2}`;
         if (L.shape === 'curve') return !horiz ? `M${x1} ${y1} C${x1} ${y1 + (y2 - y1) * k} ${x2} ${y2 - (y2 - y1) * k} ${x2} ${y2}` : `M${x1} ${y1} C${x1 + (x2 - x1) * k} ${y1} ${x2 - (x2 - x1) * k} ${y2} ${x2} ${y2}`;
@@ -433,7 +593,19 @@
         const m = !horiz ? (y1 + y2) / 2 : (x1 + x2) / 2;
         return !horiz ? `M${x1} ${y1} V${m} H${x2} V${y2}` : `M${x1} ${y1} H${m} V${y2} H${x2}`;
     }
+    /** 🖼 Mon image : une couche au-dessus du fond (pâlie selon son opacité) */
+    function imgLayer(img) {
+        if (!img?.media?.file) return '';
+        const a = Math.round((1 - img.opacity / 100) * 100) / 100, size = {cover: 'cover', contain: 'contain', stretch: '100% 100%', tile: 'auto'}[img.fit] || 'cover';
+        return `linear-gradient(rgba(255,255,255,${a}),rgba(255,255,255,${a})),url('media/${encodeURIComponent(img.media.file)}') ${img.pos === 'top' ? 'center top' : img.pos === 'bottom' ? 'center bottom' : 'center'}/${size} ${img.fit === 'tile' ? 'repeat' : 'no-repeat'}`;
+    }
     function bgCss(d) {
+        let base = bgOld(d);
+        if (isNew('bg', d.bg.kind) && SH()?.bgCss) { const r = shTry(() => SH().bgCss({...clone(d.bg), mk: mkFor('bg', d.bg.kind, {layers: d.bg.layers, img: d.bg.img})}), ''); if (typeof r === 'string' && r.trim() && !/[<>{};]/.test(r)) base = r.trim(); }
+        const im = d.bg.img && !/url\(/.test(base) ? imgLayer(d.bg.img) : '';
+        return im ? `${im},${base === 'transparent' ? 'var(--white, #fff)' : base}` : base;
+    }
+    function bgOld(d) {
         const b = d.bg, c1 = b.c1 || 'var(--white, #fff)';
         if (b.kind === 'grad') return `linear-gradient(180deg,${c1},${b.c2})`;
         if (b.kind === 'paper') return `radial-gradient(circle at 30% 20%,${c1},${b.c2})`;
@@ -449,7 +621,8 @@
             if (d.rules.branch) items.push(sw(`border:3px solid ${d.rules.pat}`, t('Trait : branche paternelle')), sw(`border:3px solid ${d.rules.mat}`, t('Trait : branche maternelle')));
             if (d.rules.root) items.push(sw(`border:${Math.min(5, d.rules.rootWidth)}px solid ${d.border.color || 'currentColor'}`, t('Personne de départ')));
         }
-        if (d.ns.on && d.ns.legend) {
+        if (d.ns.on && d.ns.legend && nsNew(d)) items.push(sw(`${String(nsNew(d).boxCss || '').replace(/[<>"]/g, '')};width:14px;height:10px;display:inline-block;border:2px dashed ${d.ns.color}`, `⚠ ${t('Sans source')}`));
+        else if (d.ns.on && d.ns.legend) {
             const n = d.ns, css = n.style === 'dashed' || n.style === 'outline' ? `border:2px ${n.style === 'dashed' ? 'dashed' : 'solid'} ${n.color}` : n.style === 'fade' ? `background:currentColor;opacity:${n.opacity / 100}` : n.style === 'hatch' ? `background:repeating-linear-gradient(45deg,${n.color} 0 2px,transparent 2px 5px)` : `background:${n.color}`;
             items.push(sw(css, `⚠ ${t('Sans source')}`));
         }
@@ -459,19 +632,48 @@
         if (!d.title.on) return '';
         const name = String(o.name || '').trim(), raw = d.title.text || t('Ascendance de {personne}');
         const txt = raw.replace(/\{personne\}/g, name).replace(/\s+/g, ' ').trim();
-        return txt ? `<div class="td-title" style="font-size:${d.title.size}px;${d.title.color ? `color:${d.title.color};` : ''}">${esc(txt)}</div>` : '';
+        return txt ? `<div class="td-title" style="font-size:${d.title.size}px;${d.title.color ? `color:${d.title.color};` : ''}${escA(roleCss(d.font.title, d.font.title.f !== d.font.name.f))}">${esc(txt)}</div>` : '';
     }
     const TD_CLASSES = ['td-on', 'td-l-elbow', 'td-l-straight', 'td-l-curve', 'td-l-bracket', 'td-l-none', 'td-o-up', 'td-o-down', 'td-o-right', 'td-o-fan', 'td-band'];
     function applyToD(d, el) {
         if (!el || !el.classList) return;
-        el.classList.remove(...TD_CLASSES);
-        el.classList.add('td-on', `td-l-${d.link.shape}`, `td-o-${d.layout.orient}`); if (d.layout.band.on) el.classList.add('td-band');
+        el.classList.remove(...TD_CLASSES); Array.from(el.classList).forEach(c => { if (/^td-l-x-/.test(c)) el.classList.remove(c); });
+        const newShape = isNew('linkShape', d.link.shape), L = linkStyleD(d);
+        el.classList.add('td-on', newShape ? 'td-l-elbow' : `td-l-${d.link.shape}`, `td-o-${d.layout.orient}`); if (newShape) el.classList.add('td-l-x', `td-l-x-${slug(d.link.shape)}`); if (d.layout.band.on) el.classList.add('td-band');
+        const ff = fontStack(d.font.name.f), mr = Number(L.mk?.radius);
         const v = {
-            '--td-link-color': d.link.color || 'var(--ink)', '--td-link-w': `${d.link.width}px`, '--td-link-style': d.link.dash,
-            '--td-bg': bgCss(d), '--td-font': FONTS[d.font] || 'inherit', '--td-fs': `${d.fontSize}px`, '--td-text': d.box.text || 'inherit',
-            '--td-gap-x': `${d.layout.gapX}px`, '--td-gap-y': `${d.layout.gapY}px`, '--td-box-w': `${d.box.width}px`, '--td-radius': `${Math.round(d.link.curve / 100 * 18)}px`,
+            '--td-link-color': d.link.color || 'var(--ink)', '--td-link-w': `${d.link.width}px`, '--td-link-style': L.dash,
+            '--td-bg': bgCss(d), '--td-font': ff || 'inherit', '--td-fs': `${d.fontSize}px`, '--td-text': d.box.text || 'inherit',
+            '--td-gap-x': `${d.layout.gapX}px`, '--td-gap-y': `${d.layout.gapY}px`, '--td-box-w': `${d.box.width}px`, '--td-radius': `${L.layers && Number.isFinite(mr) && mr ? mr : Math.round(d.link.curve / 100 * 18)}px`,
         };
         Object.entries(v).forEach(([k, x]) => el.style.setProperty(k, x));
+        // les polices des autres textes (titre, bandes), et le trait nouveau en CSS (la boîte à formes : des variables --td-…)
+        const extra = {'--td-font-title': fontStack(d.font.title.f) || 'inherit', '--td-font-band': fontStack(d.font.band.f) || 'inherit'};
+        if (L.layers && SH()?.linkCss) String(shTry(() => SH().linkCss(d), '') || '').split(';').forEach(x => { const m = x.match(/^\s*(--td-[\w-]+)\s*:\s*([^<>{}]+?)\s*$/); if (m) extra[m[1]] = m[2]; });
+        Object.entries(extra).forEach(([k, x]) => el.style.setProperty(k, x));
+    }
+
+    /* ── les bandes : nom écrit (choix d'avant, préréglages de la boîte, ✎ Mes propres noms, numérotation) et dessin nouveau ── */
+    const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+    function bandLabel(d, g) {
+        const b = d.layout.band;
+        const oldName = k => (k === 'num' ? t('Génération {n}', {n: g + 1}) : k === 'sosa' ? (g ? t('Sosa {a}–{b}', {a: 2 ** g, b: 2 ** (g + 1) - 1}) : 'Sosa 1') : t(GENWORD[Math.min(g, GENWORD.length - 1)]));
+        let base;
+        if (b.names === 'custom') base = b.custom[g] ?? '' ; else if (String(b.names).startsWith('preset:')) { const pr = newOf('names').find(x => x.k === b.names); base = pr && typeof pr.names === 'function' ? String(shTry(() => pr.names(g), '') || '') : ''; if (!base) base = oldName('word'); } else base = oldName(b.names);
+        if (b.names === 'custom' && !base && g >= 5) base = t('Génération {n}', {n: g + 1});
+        if (b.num === 'none') return base;
+        const n = {roman: `${ROMAN[g] || g + 1}.`, arabic: `${g + 1}.`, ordinal: g ? t('{n}e', {n: g + 1}) : t('1re'), alpha: `${'ABCDEFGHIJKL'[g] || g + 1}.`}[b.num] || '';
+        return b.numPos === 'before' ? `${n} ${base}`.trim() : base ? `${base} (${n.replace(/\.$/, '')})` : n.replace(/\.$/, '');
+    }
+    function bandLookNew(d, g) {
+        const b = d.layout.band; if (!SH()?.bandLook) return null;
+        const r = shTry(() => SH().bandLook(b.kind, g, mkFor('band', b.kind, b.mk), {color: b.color || '#0066cc', label: bandLabel(d, g), years: ''}), null);
+        return r && typeof r === 'object' ? {css: String(r.css || '').replace(/[<>"]/g, ''), html: String(r.html || '')} : null;
+    }
+    /** un lien en plusieurs couches (trait double, ombré, ruban…) de la boîte à formes */
+    function linkLayerPaths(dd, L, col, d) {
+        return L.layers.map(ly => { const da = dashOf(ly.dash), st = HEX.test(String(ly.stroke || '')) ? ly.stroke : col, w = Number(ly.width) > 0 ? Math.min(40, Number(ly.width)) : L.width, op = Number(ly.opacity);
+            return `<path d="${dd}" fill="none" stroke="${esc(st)}" stroke-width="${w}"${da ? ` stroke-dasharray="${da}"` : ''}${Number.isFinite(op) && op < 1 ? ` stroke-opacity="${op}"` : ''}${['round', 'square', 'butt'].includes(ly.cap || L.mk?.cap) ? ` stroke-linecap="${ly.cap || L.mk.cap}"` : ''}/>`; }).join('');
     }
 
     /* ── l'arbre fictif de l'aperçu (familles MAZAUD, LACOMBE, DURAND, VALOMBRE) ── */
@@ -529,24 +731,33 @@
                 const c = pos[s >> 1], p = pos[s]; let x1, y1, x2, y2;
                 if (!horiz) { x1 = c.x + bw / 2; x2 = p.x + bw / 2; const up = d.layout.orient !== 'down'; y1 = up ? c.y : c.y + bh; y2 = up ? p.y + bh : p.y; }
                 else { y1 = c.y + bh / 2; y2 = p.y + bh / 2; x1 = c.x + bw; x2 = p.x; }
-                links += `<path d="${L.path(x1, y1, x2, y2, horiz)}" fill="none" stroke="${L.colorFor(DEMO[s])}" stroke-width="${L.width}"${L.dasharray ? ` stroke-dasharray="${L.dasharray}"` : ''}/>`;
+                if ((L.layers || isNew('linkShape', d.link.shape)) && SH()?.linksSvg) { const col = L.colorFor(DEMO[s]); links += String(shTry(() => SH().linksSvg([[x1, y1, x2, y2]], {shape: d.link.shape, style: d.link.style || d.link.dash, color: HEX.test(col) ? col : '#080808', width: d.link.width, mk: L.mk, curve: d.link.curve, horiz, bh, uid: `tdpv${s}`, inner: true}), '') || ''); }
+                else if (L.layers) { const dd = L.path(x1, y1, x2, y2, horiz), col = L.colorFor(DEMO[s]); links += linkLayerPaths(dd, L, col, d); }
+                else links += `<path d="${L.path(x1, y1, x2, y2, horiz)}" fill="none" stroke="${L.colorFor(DEMO[s])}" stroke-width="${L.width}"${L.dasharray ? ` stroke-dasharray="${L.dasharray}"` : ''}/>`;
             }
             let band = '';
             if (d.layout.band.on) for (let g = 0; g < G; g++) {
-                const lab = d.layout.band.label === 'num' ? t('Génération {n}', {n: g + 1}) : d.layout.band.label === 'sosa' ? (g ? t('Sosa {a}–{b}', {a: 2 ** g, b: 2 ** (g + 1) - 1}) : 'Sosa 1') : t(GENWORD[g]);
-                const yrs = d.layout.band.style === 'ruler' ? `<br><span class="td-pv-yr">${esc(t('vers {y}', {y: [1932, 1903, 1873][g]}))}</span>` : '';
+                const lab = bandLabel(d, g), bk = d.layout.band.kind, look = isNew('band', bk) ? bandLookNew(d, g) : null, lc = roleCss(d.font.band, d.font.band.f !== d.font.name.f), ls = lc ? ` style="${escA(lc)}"` : '';
+                const yrs = bk === 'ruler' ? `<br><span class="td-pv-yr">${esc(t('vers {y}', {y: [1932, 1903, 1873][g]}))}</span>` : '';
+                if (look) {
+                    const y = !horiz ? topPad + (d.layout.orient === 'down' ? g : G - 1 - g) * (bh + gy) - gy / 2 : topPad;
+                    const labH = look.html ? `<span class="td-pv-bl"${ls}>${look.html}</span>` : `<span${ls}>${esc(lab)}</span>`;
+                    band += !horiz ? `<div class="td-pv-band td-pv-band-x" style="top:${y}px;height:${bh + gy}px;${look.css}">${labH}</div>`
+                        : `<div class="td-pv-band td-pv-band-h td-pv-band-x" style="top:${topPad}px;left:${12 + g * (bw + gy)}px;width:${bw}px;${look.css}">${labH}</div>`;
+                    continue;
+                }
                 if (!horiz) {
                     const row = d.layout.orient === 'down' ? g : G - 1 - g, y = topPad + row * (bh + gy) - gy / 2;
-                    const st = d.layout.band.style === 'stripes' ? (g % 2 ? 'background:rgba(5,93,255,.08);' : '') : d.layout.band.style === 'band' ? `background:${g % 2 ? 'rgba(0,0,0,.05)' : 'rgba(0,0,0,.02)'};border-top:1px solid rgba(0,0,0,.08);` : d.layout.band.style === 'ruler' ? 'border-top:1px dashed #888;' : '';
-                    band += `<div class="td-pv-band" style="top:${y}px;height:${bh + gy}px;${st}"><span>${esc(lab)}${yrs}</span></div>`;
-                } else band += `<div class="td-pv-band td-pv-band-h" style="top:${topPad}px;left:${12 + g * (bw + gy)}px;width:${bw}px">${esc(lab)}</div>`;
+                    const st = bk === 'stripes' ? (g % 2 ? 'background:rgba(5,93,255,.08);' : '') : bk === 'band' ? `background:${g % 2 ? 'rgba(0,0,0,.05)' : 'rgba(0,0,0,.02)'};border-top:1px solid rgba(0,0,0,.08);` : bk === 'ruler' ? 'border-top:1px dashed #888;' : '';
+                    band += `<div class="td-pv-band" style="top:${y}px;height:${bh + gy}px;${st}"><span${ls}>${esc(lab)}${yrs}</span></div>`;
+                } else band += `<div class="td-pv-band td-pv-band-h" style="top:${topPad}px;left:${12 + g * (bw + gy)}px;width:${bw}px${lc ? ';' + escA(lc) : ''}">${esc(lab)}</div>`;
             }
             const boxes = Object.entries(pos).map(([s, q]) => { const p = DEMO[s], c = demoCtx(+s); return `<div class="${cardClassD(d, p, c)}" title="${esc(`${firstOf(p)} ${lastOf(p)}`)}" style="position:absolute;left:${q.x}px;top:${q.y}px;min-height:${bh}px;${cardStyleD(d, p, c)}">${cardHtmlD(d, p, c)}</div>`; }).join('');
             inner = `${band}<svg class="td-pv-links" width="${Wd}" height="${H}" viewBox="0 0 ${Wd} ${H}">${links}</svg>${boxes}`;
         }
         const z = Math.max(0.2, Math.min(zoom, avail / Wd));
-        const font = FONTS[d.font] ? `font-family:${FONTS[d.font]};` : '';
-        const html = `<div class="td-pv-fit" style="width:${Math.floor(Wd * z)}px;height:${Math.ceil(H * z)}px"><div class="td-pv-canvas" style="width:${Wd}px;height:${H}px;transform:scale(${z});background:${bgCss(d) === 'transparent' ? 'var(--white, #fff)' : bgCss(d)};${d.box.text ? `color:${d.box.text};` : ''}${font}">${title}${inner}${legend ? `<div class="td-pv-legend">${legend}</div>` : ''}</div></div>`;
+        const font = fontStack(d.font.name.f) ? `font-family:${escA(fontStack(d.font.name.f))};` : '', bgc = bgCss(d);
+        const html = `<div class="td-pv-fit" style="width:${Math.floor(Wd * z)}px;height:${Math.ceil(H * z)}px"><div class="td-pv-canvas" style="width:${Wd}px;height:${H}px;transform:scale(${z});background:${bgc === 'transparent' ? 'var(--white, #fff)' : escA(bgc)};${d.box.text ? `color:${d.box.text};` : ''}${font}">${title}${inner}${legend ? `<div class="td-pv-legend">${legend}</div>` : ''}</div></div>`;
         return {html, W: Wd, H, bh, zoom: z};
     }
 
@@ -581,36 +792,58 @@
     const TABS = [['layout', N('Disposition')], ['links', N('Liens')], ['boxes', N('Cases')], ['content', N('Contenu')], ['ns', N('Sans source')], ['bg', N('Fond et titre')], ['font', N('Police et thème')]];
     const o2 = (...a) => a.map(([v, l]) => [v, l]);
     const STYLE_OPTS = o2(['solid', N('Plein')], ['dashed', N('Tirets')], ['dotted', N('Pointillé')], ['double', N('Double')]);
+    const NS_STYLES = [['dashed', N('Contour pointillé')], ['outline', N('Contour plein')], ['hatch', N('Hachures')], ['dot', N('Pastille')], ['color', N('Couleur de la case')], ['fade', N('Case pâlie (opacité)')], ['text', N('Texte')]];
+    /** les listes de tuiles : d'abord les choix d'avant (mêmes clés, même dessin), puis ceux de la boîte à formes, puis « Mes … » et « ✎ Créer » */
+    const TILES = {
+        names: {path: 'layout.band.names', old: o2(['num', N('Génération 1, 2, 3…')], ['word', N('Parents, Grands-parents…')], ['sosa', N('Sosa 2–3, 4–7…')]), make: N('✎ Mes propres noms')},
+        band: {path: 'layout.band.kind', old: o2(['band', N('Bande')], ['stripes', N('Rayures alternées')], ['label', N('Étiquette seule')], ['ruler', N('Règle avec années')]), make: N('✎ Créer la mienne')},
+        linkShape: {path: 'link.shape', old: o2(['elbow', N('Coudés (équerre)')], ['straight', N('Droits')], ['curve', N('Courbes')], ['bracket', N('Accolade')], ['none', N('Aucun lien')])},
+        linkStyle: {path: 'link.style', old: o2(['solid', N('Plein')], ['dashed', N('Tirets')], ['dotted', N('Pointillé')]), cur: d => d.link.style || d.link.dash, make: N('✎ Créer le mien')},
+        box: {path: 'box.shape', old: o2(['rect', N('Rectangle')], ['round', N('Arrondi')], ['pill', N('Pilule')], ['cut', N('Coins coupés')], ['oval', N('Médaillon ovale')]), make: N('✎ Créer la mienne')},
+        ns: {path: 'ns.kind', old: NS_STYLES, cur: d => d.ns.kind || d.ns.style, make: N('✎ Créer le mien')},
+        bg: {path: 'bg.kind', old: o2(['plain', N('Uni')], ['grad', N('Dégradé')], ['paper', N('Papier ancien')], ['grid', N('Quadrillage')]), make: N('✎ Créer le mien')},
+    };
+    const MINE_LABEL = {band: N('Mes bandes'), link: N('Mes liens'), box: N('Mes formes'), ns: N('Mes repères'), bg: N('Mes fonds')};
+    const SH_TILE = {names: 'bandName', band: 'band', linkShape: 'linkShape', linkStyle: 'link', box: 'box', ns: 'ns', bg: 'bg'}; // la catégorie de tile() dans la boîte
     const PANES = {
         layout: [
-            {k: 'layout.orient', type: 'select', label: N('Forme'), opts: o2(['up', N('Ascendants, de bas en haut')], ['down', N('Ascendants, de haut en bas')], ['right', N('Ascendants, de gauche à droite')], ['fan', N('Éventail (demi-cercle)')])},
+            {k: 'layout.orient', type: 'seg', label: N('Forme'), opts: o2(['up', N('Ascendants, de bas en haut')], ['down', N('Ascendants, de haut en bas')], ['right', N('Ascendants, de gauche à droite')], ['fan', N('Éventail (demi-cercle)')])},
             {k: 'layout.gapX', type: 'range', label: N('Écart entre cases'), min: 0, max: 80, step: 1, unit: 'px'},
             {k: 'layout.gapY', type: 'range', label: N('Écart entre générations'), min: 8, max: 160, step: 2, unit: 'px'},
             {k: 'layout.band.on', type: 'toggle', label: N('Bande des générations')},
-            {k: 'layout.band.style', type: 'select', label: N('Dessin de la bande'), opts: o2(['band', N('Bande')], ['stripes', N('Rayures alternées')], ['label', N('Étiquette seule')], ['ruler', N('Règle avec années')]), show: d => d.layout.band.on},
-            {k: 'layout.band.label', type: 'select', label: N('Nom de bande'), opts: o2(['num', N('Génération 1, 2, 3…')], ['word', N('Parents, Grands-parents…')], ['sosa', N('Sosa 2–3, 4–7…')]), show: d => d.layout.band.on},
+            {type: 'head', label: N('Nom de bande'), show: d => d.layout.band.on},
+            {type: 'tiles', cat: 'names', show: d => d.layout.band.on},
+            {type: 'bandNames', show: d => d.layout.band.on && d.layout.band.names === 'custom'},
+            {k: 'layout.band.num', type: 'seg', label: N('Numérotation'), opts: o2(['none', N('Aucune')], ['roman', 'I, II…'], ['arabic', '1, 2…'], ['ordinal', N('1re, 2e…')], ['alpha', 'A, B…']), show: d => d.layout.band.on},
+            {k: 'layout.band.numPos', type: 'seg', label: N('Place du numéro'), opts: o2(['before', N('Avant le nom')], ['after', N('Après, entre parenthèses')]), show: d => d.layout.band.on && d.layout.band.num !== 'none'},
+            {type: 'head', label: N('Dessin de la bande'), show: d => d.layout.band.on},
+            {k: 'layout.band.color', type: 'color', label: N('Couleur de la bande'), none: true, show: d => d.layout.band.on && !!SH()},
+            {type: 'tiles', cat: 'band', show: d => d.layout.band.on},
         ],
         links: [
-            {k: 'link.shape', type: 'select', label: N('Forme'), opts: o2(['elbow', N('Coudés (équerre)')], ['straight', N('Droits')], ['curve', N('Courbes')], ['bracket', N('Accolade')], ['none', N('Aucun lien')])},
-            {k: 'link.curve', type: 'range', label: N('Courbure'), min: 0, max: 100, step: 5, unit: '%', show: d => d.link.shape === 'curve' || d.link.shape === 'bracket'},
+            {type: 'head', label: N('Forme')},
+            {type: 'tiles', cat: 'linkShape'},
+            {k: 'link.curve', type: 'range', label: N('Courbure'), min: 0, max: 100, step: 5, unit: '%', show: d => d.link.shape === 'curve' || d.link.shape === 'bracket' || isNew('linkShape', d.link.shape)},
+            {type: 'head', label: N('Style du trait'), show: d => d.link.shape !== 'none'},
+            {type: 'tiles', cat: 'linkStyle', show: d => d.link.shape !== 'none'},
             {k: 'link.width', type: 'range', label: N('Épaisseur'), min: 0.5, max: 10, step: 0.5, unit: 'px', show: d => d.link.shape !== 'none'},
-            {k: 'link.dash', type: 'select', label: N('Style'), opts: o2(['solid', N('Plein')], ['dashed', N('Tirets')], ['dotted', N('Pointillé')]), show: d => d.link.shape !== 'none'},
             {k: 'link.color', type: 'color', label: N('Couleur'), none: true, show: d => d.link.shape !== 'none' && !d.link.bySex},
             {k: 'link.bySex', type: 'toggle', label: N('Couleur du parent (homme / femme)'), show: d => d.link.shape !== 'none'},
         ],
         boxes: [
-            {k: 'box.shape', type: 'select', label: N('Forme'), opts: o2(['rect', N('Rectangle')], ['round', N('Arrondi')], ['pill', N('Pilule')], ['cut', N('Coins coupés')], ['oval', N('Médaillon ovale')])},
+            {type: 'head', label: N('Forme')},
+            {type: 'tiles', cat: 'box'},
             {k: 'box.radius', type: 'range', label: N('Arrondi'), min: 0, max: 40, step: 1, unit: 'px', show: d => d.box.shape === 'round' && !d.box.radiusExact},
-            {k: 'box.radiusExact', type: 'toggle', label: N('Régler les coins en pixels')},
-            {k: 'box.radiusAll', type: 'range', label: N('Arrondi des coins'), min: 0, max: 60, step: 1, unit: 'px', show: d => d.box.radiusExact && !d.box.radiusEach},
-            {k: 'box.radiusEach', type: 'toggle', label: N('Coin par coin'), show: d => d.box.radiusExact},
-            {k: 'box.rTL', type: 'range', label: N('Haut gauche'), min: 0, max: 60, step: 1, unit: 'px', show: d => d.box.radiusExact && d.box.radiusEach},
-            {k: 'box.rTR', type: 'range', label: N('Haut droit'), min: 0, max: 60, step: 1, unit: 'px', show: d => d.box.radiusExact && d.box.radiusEach},
-            {k: 'box.rBR', type: 'range', label: N('Bas droit'), min: 0, max: 60, step: 1, unit: 'px', show: d => d.box.radiusExact && d.box.radiusEach},
-            {k: 'box.rBL', type: 'range', label: N('Bas gauche'), min: 0, max: 60, step: 1, unit: 'px', show: d => d.box.radiusExact && d.box.radiusEach},
+            {k: 'box.radiusExact', type: 'toggle', label: N('Régler les coins en pixels'), show: d => OLD.box.includes(d.box.shape)},
+            {k: 'box.radiusAll', type: 'range', label: N('Arrondi des coins'), min: 0, max: 60, step: 1, unit: 'px', show: d => OLD.box.includes(d.box.shape) && d.box.radiusExact && !d.box.radiusEach},
+            {k: 'box.radiusEach', type: 'toggle', label: N('Coin par coin'), show: d => OLD.box.includes(d.box.shape) && d.box.radiusExact},
+            {k: 'box.rTL', type: 'range', label: N('Haut gauche'), min: 0, max: 60, step: 1, unit: 'px', show: d => OLD.box.includes(d.box.shape) && d.box.radiusExact && d.box.radiusEach},
+            {k: 'box.rTR', type: 'range', label: N('Haut droit'), min: 0, max: 60, step: 1, unit: 'px', show: d => OLD.box.includes(d.box.shape) && d.box.radiusExact && d.box.radiusEach},
+            {k: 'box.rBR', type: 'range', label: N('Bas droit'), min: 0, max: 60, step: 1, unit: 'px', show: d => OLD.box.includes(d.box.shape) && d.box.radiusExact && d.box.radiusEach},
+            {k: 'box.rBL', type: 'range', label: N('Bas gauche'), min: 0, max: 60, step: 1, unit: 'px', show: d => OLD.box.includes(d.box.shape) && d.box.radiusExact && d.box.radiusEach},
             {k: 'box.width', type: 'range', label: N('Largeur'), min: 60, max: 320, step: 5, unit: 'px'},
             {k: 'box.pad', type: 'range', label: N('Marge intérieure'), min: 0, max: 30, step: 1, unit: 'px'},
-            {k: 'box.fill', type: 'select', label: N('Fond'), opts: o2(['sex', N('Selon le sexe')], ['gen', N('Selon la génération')], ['branch', N('Selon la branche')], ['one', N('Une seule couleur')])},
+            {k: 'box.fill', type: 'seg', label: N('Fond'), opts: o2(['sex', N('Selon le sexe')], ['gen', N('Selon la génération')], ['branch', N('Selon la branche')], ['one', N('Une seule couleur')])},
             {k: 'box.male', type: 'color', label: d => (d.box.fill === 'one' ? N('Couleur du fond') : N('Homme')), show: d => d.box.fill === 'sex' || d.box.fill === 'one'},
             {k: 'box.female', type: 'color', label: N('Femme'), show: d => d.box.fill === 'sex'},
             {k: 'box.other', type: 'color', label: N('Sexe non renseigné'), show: d => d.box.fill === 'sex' || d.box.fill === 'branch'},
@@ -618,7 +851,7 @@
             {k: 'box.shadow', type: 'toggle', label: N('Ombre décalée bleue')},
             {type: 'head', label: N('Le trait autour d’une personne')},
             {k: 'border.width', type: 'range', label: N('Épaisseur'), min: 0, max: 10, step: 0.5, unit: 'px'},
-            {k: 'border.style', type: 'select', label: N('Style'), opts: [...STYLE_OPTS, ['none', N('Aucun')]]},
+            {k: 'border.style', type: 'seg', label: N('Style'), opts: [...STYLE_OPTS, ['none', N('Aucun')]]},
             {k: 'border.color', type: 'color', label: N('Couleur'), none: true},
             {type: 'head', label: N('Règles (la dernière qui s’applique gagne)')},
             {k: 'rules.sex', type: 'toggle', label: N('Par sexe')},
@@ -631,9 +864,9 @@
             {k: 'rules.pat', type: 'color', label: N('Branche paternelle'), show: d => d.rules.branch},
             {k: 'rules.mat', type: 'color', label: N('Branche maternelle'), show: d => d.rules.branch},
             {k: 'rules.status', type: 'toggle', label: N('Par statut')},
-            {k: 'rules.deadStyle', type: 'select', label: N('Défunt'), opts: STYLE_OPTS, show: d => d.rules.status},
+            {k: 'rules.deadStyle', type: 'seg', label: N('Défunt'), opts: STYLE_OPTS, show: d => d.rules.status},
             {k: 'rules.deadColor', type: 'color', label: N('Couleur : défunt'), none: true, show: d => d.rules.status},
-            {k: 'rules.checkStyle', type: 'select', label: N('« À vérifier »'), opts: STYLE_OPTS, show: d => d.rules.status},
+            {k: 'rules.checkStyle', type: 'seg', label: N('« À vérifier »'), opts: STYLE_OPTS, show: d => d.rules.status},
             {k: 'rules.checkColor', type: 'color', label: N('Couleur : « à vérifier »'), none: true, show: d => d.rules.status},
             {k: 'rules.root', type: 'toggle', label: N('La personne de départ')},
             {k: 'rules.rootWidth', type: 'range', label: N('Son trait'), min: 0, max: 12, step: 0.5, unit: 'px', show: d => d.rules.root},
@@ -641,25 +874,29 @@
         ],
         ns: [ // montré ou non : 🧷 Repères (le même réglage, nsShow) ; le reste dit comment c'est dessiné
             {type: 'nsShow'},
-            {type: 'nsStyles'},
-            {k: 'ns.color', type: 'color', label: N('Couleur'), show: d => d.ns.style !== 'fade'},
-            {k: 'ns.opacity', type: 'range', label: N('Opacité de la case'), min: 5, max: 100, step: 5, unit: '%', show: d => d.ns.style === 'fade'},
-            {k: 'ns.text', type: 'text', label: N('Texte'), max: 40, show: d => d.ns.style === 'text'},
-            {k: 'ns.width', type: 'range', label: N('Épaisseur'), min: 1, max: 10, step: 1, unit: 'px', show: d => d.ns.style === 'dashed' || d.ns.style === 'outline'},
+            {type: 'head', label: N('Dessin')},
+            {type: 'tiles', cat: 'ns'},
+            {k: 'ns.color', type: 'color', label: N('Couleur'), show: d => d.ns.style !== 'fade' || !!d.ns.kind},
+            {k: 'ns.opacity', type: 'range', label: N('Opacité de la case'), min: 5, max: 100, step: 5, unit: '%', show: d => (d.ns.kind || d.ns.style) === 'fade'},
+            {k: 'ns.text', type: 'text', label: N('Texte'), max: 40, show: d => (d.ns.kind || d.ns.style) === 'text'},
+            {k: 'ns.width', type: 'range', label: N('Épaisseur'), min: 1, max: 10, step: 1, unit: 'px', show: d => ['dashed', 'outline'].includes(d.ns.kind || d.ns.style)},
             {type: 'head', label: N('Qu’est-ce qui compte comme « sourcé » ?')},
             {k: 'ns.crit.person', type: 'toggle', label: N('Une source sur la fiche')},
             {k: 'ns.crit.event', type: 'toggle', label: N('Une source sur un de ses événements')},
             {k: 'ns.crit.family', type: 'toggle', label: N('Une source sur son mariage (sa famille)')},
             {k: 'ns.crit.media', type: 'toggle', label: N('Un document (média) relié')},
             {k: 'ns.crit.census', type: 'toggle', label: N('Un recensement')},
-            {k: 'ns.crit.need', type: 'select', label: N('Il faut'), opts: o2(['any', N('au moins une source, n’importe où')], ['birth', N('une source sur la naissance')], ['both', N('naissance ET décès sourcés')])},
+            {k: 'ns.crit.need', type: 'seg', label: N('Il faut'), opts: o2(['any', N('au moins une source, n’importe où')], ['birth', N('une source sur la naissance')], ['both', N('naissance ET décès sourcés')])},
             {k: 'ns.crit.livingSkip', type: 'toggle', label: N('Ne pas marquer les personnes vivantes')},
             {k: 'ns.legend', type: 'toggle', label: N('Dans la légende « ⚠ Sans source »')},
         ],
         bg: [
-            {k: 'bg.kind', type: 'select', label: N('Fond'), opts: o2(['plain', N('Uni')], ['grad', N('Dégradé')], ['paper', N('Papier ancien')], ['grid', N('Quadrillage')])},
+            {type: 'head', label: N('Fond')},
             {k: 'bg.c1', type: 'color', label: N('Couleur'), none: true},
             {k: 'bg.c2', type: 'color', label: N('Deuxième couleur'), show: d => d.bg.kind !== 'plain'},
+            {type: 'tiles', cat: 'bg'},
+            {type: 'img'},
+            {type: 'head', label: N('Titre')},
             {k: 'title.on', type: 'toggle', label: N('Titre')},
             {k: 'title.text', type: 'text', label: N('Texte du titre'), max: 120, placeholder: N('Ascendance de {personne}'), show: d => d.title.on},
             {k: 'title.size', type: 'range', label: N('Taille'), min: 10, max: 48, step: 1, unit: 'px', show: d => d.title.on},
@@ -668,14 +905,43 @@
             {k: 'title.legendColor', type: 'color', label: N('Couleur du texte de la légende'), none: true, show: d => d.legend || d.ns.legend},
         ],
         font: [
-            {k: 'font', type: 'select', label: N('Police'), opts: Object.keys(FONTS).map(k => [k, FONT_LABEL[k]])},
+            {type: 'fonts'},
             {k: 'fontSize', type: 'range', label: N('Taille du texte'), min: 8, max: 24, step: 1, unit: 'px'},
             {type: 'themes'},
         ],
     };
-    const NS_STYLES = [['dashed', N('Contour pointillé')], ['outline', N('Contour plein')], ['hatch', N('Hachures')], ['dot', N('Pastille')], ['color', N('Couleur de la case')], ['fade', N('Case pâlie (opacité)')], ['text', N('Texte')]];
     const getP = (o, path) => path.split('.').reduce((a, k) => a?.[k], o);
     const setP = (o, path, v) => { const ks = path.split('.'), last = ks.pop(); ks.reduce((a, k) => a[k], o)[last] = v; };
+
+    /* ── les petites vignettes des tuiles (choix d'avant : dessinées ici, comme dans l'arbre) ── */
+    const PV_OUT = 'fill="#fff" stroke="#080808" stroke-width="1"';
+    function pvLinkShape(shape, dash = 'solid', layers = null) {
+        const L = {shape, curve: 60, mk: {}}, da = dash === 'dashed' ? '5 3' : dash === 'dotted' ? '1.5 2' : '';
+        const ps = shape === 'none' ? [] : [linkPath(L, 32, 31, 12, 10, false), linkPath(L, 32, 31, 52, 10, false)];
+        return `<svg viewBox="0 0 64 40" width="64" height="40"><rect x="2" y="3" width="20" height="7" ${PV_OUT}/><rect x="42" y="3" width="20" height="7" ${PV_OUT}/><rect x="22" y="31" width="20" height="7" ${PV_OUT}/>${ps.map(d => `<path d="${d}" fill="none" stroke="#080808" stroke-width="1.6"${da ? ` stroke-dasharray="${da}"` : ''}/>`).join('')}</svg>`;
+    }
+    const pvLinkStyle = dash => `<svg viewBox="0 0 64 40" width="64" height="40"><path d="M6 30 C26 30 38 10 58 10" fill="none" stroke="#080808" stroke-width="2"${dash === 'dashed' ? ' stroke-dasharray="6 4"' : dash === 'dotted' ? ' stroke-dasharray="2 3"' : ''}/></svg>`;
+    function pvOld(cat, k, d) {
+        switch (cat) {
+            case 'linkShape': return pvLinkShape(k);
+            case 'linkStyle': return pvLinkStyle(k);
+            case 'box': { const b = {...d.box, shape: k, radiusExact: false, radius: 10}; return `<span class="td-pvbox" style="border-radius:${radiusCss(b)};${k === 'cut' ? 'clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);' : ''}"></span>`; }
+            case 'ns': { const x = clone(d); x.ns.style = k; x.ns.width = Math.min(3, x.ns.width); const inner = k === 'dot' ? `<i class="td-pvns-dot" style="background:${x.ns.color}"></i>` : k === 'text' ? `<small style="color:${x.ns.color}">${esc(nsText(x))}</small>` : ''; return `<span class="td-pvbox td-pvns" style="${nsCss(x).replace('outline-offset:2px', 'outline-offset:1px')}">${inner}</span>`; }
+            case 'bg': { const x = clone(d); x.bg.kind = k; x.bg.img = null; const c = bgOld(x); return `<span class="td-pvbg" style="background:${c === 'transparent' ? '#fff' : c}"></span>`; }
+            case 'band': return `<span class="td-pvbands">${[0, 1, 2].map(g => `<i style="${k === 'stripes' ? (g % 2 ? 'background:rgba(5,93,255,.14);' : '') : k === 'band' ? `background:${g % 2 ? 'rgba(0,0,0,.08)' : 'rgba(0,0,0,.03)'};border-top:1px solid rgba(0,0,0,.12);` : k === 'ruler' ? 'border-top:1px dashed #888;' : ''}"><b>${['GP', 'P', t('Moi')][g]}</b></i>`).join('')}</span>`;
+            case 'names': { const x = clone(d); x.layout.band.names = k; return `<span class="td-pvnames">${[2, 1, 0].map(g => esc(bandLabel(x, g))).join('<br>')}</span>`; }
+            default: return '';
+        }
+    }
+    /** la vignette d'un choix nouveau, de « Mes … » ou de ✎ : la boîte à formes (ou rien) */
+    function pvNew(cat, k, d, mk) {
+        const key = cat === 'names' ? String(k).replace(/^preset:/, '') : k, m = cat === 'names' ? (k === 'custom' ? d.layout.band.custom : undefined) : mk || mkFor(MINE_CAT[cat], k, null) || {};
+        const h = shTry(() => SH()?.tile?.(SH_TILE[cat], key, m), '');
+        if (typeof h === 'string' && h.trim()) return h;
+        if (cat === 'linkShape') return pvLinkShape(k);
+        if (cat === 'names') return pvOld('names', k, d);
+        return '<span class="td-pvbox td-pv-q">?</span>';
+    }
 
     let openDlg = null;
     function openEditor(opts = {}) {
@@ -745,23 +1011,76 @@
                 return `<button type="button" class="td-start${cfg.start === k ? ' is-active' : ''}" data-td-start="${k}" aria-pressed="${cfg.start === k}"><span class="td-sw" aria-hidden="true">${sw.map(c => `<i style="background:${c}"></i>`).join('')}</span><b>${esc(t(s.label))}</b><small>${esc(t(s.sub))}</small></button>`; }).join('');
         };
 
-        /* contrôles */
+        /* contrôles : jamais de menu déroulant du navigateur — des tuiles, des boutons segmentés, des curseurs et le sélecteur de couleur de l'app */
+        let fontRole = 'name';
+        const segHtml = (attrs, opts, cur, label = '') => {
+            const items = opts.map(([v, l]) => ({on: String(v) === String(cur), attrs: `${attrs} data-v="${esc(String(v))}"`, html: esc(t(l))}));
+            return UI().segmented ? UI().segmented({items, label, cls: 'td-seg'}) : `<span class="segmented td-seg" role="group"${label ? ` aria-label="${esc(label)}"` : ''}>${items.map(x => `<button type="button"${x.on ? ' class="is-active"' : ''} ${x.attrs} aria-pressed="${x.on}">${x.html}</button>`).join('')}</span>`;
+        };
+        const curKind = cat => (TILES[cat].cur ? TILES[cat].cur(cfg) : getP(cfg, TILES[cat].path));
+        const mkOf = cat => (cat === 'bg' ? {layers: clone(cfg.bg.layers), img: cfg.bg.img ? clone(cfg.bg.img) : null} : clone(getP(cfg, {band: 'layout.band.mk', linkStyle: 'link.mk', box: 'box.mk', ns: 'ns.mk'}[cat]) || {}));
+        const tile = (cat, k, label, pv, on, extra = '') => `<span class="td-tile-wrap"><button type="button" class="td-tile${on ? ' is-active' : ''}${k === 'custom' ? ' td-tile-new' : ''}" data-tile="${cat}" data-tv="${esc(k)}"${cat === 'ns' ? ` data-td-ns="${esc(k)}"` : ''} aria-pressed="${on}" title="${esc(label)}"><span class="td-tile-pv" aria-hidden="true">${pv}</span><span class="td-tile-l">${esc(label)}</span></button>${extra}</span>`;
+        function tilesHtml(cat) {
+            const T = TILES[cat], cur = curKind(cat), mc = MINE_CAT[cat], A2 = SH();
+            let h = `<div class="td-tiles" role="group" data-td-tiles="${cat}">${T.old.map(([k, l]) => tile(cat, k, t(l), pvOld(cat, k, cfg), cur === k)).join('')}`;
+            h += newOf(cat).map(x => tile(cat, x.k, t(x.label), pvNew(cat, x.k, cfg), cur === x.k)).join('');
+            const canMake = cat === 'names' || !!(mc && A2?.makers?.[mc]);
+            if (canMake && T.make) h += tile(cat, 'custom', t(T.make), '<span class="td-pv-plus">✎</span>', cur === 'custom');
+            h += '</div>';
+            if (cat === 'bg') {
+                const fk = fondKinds();
+                if (A2 && fk.length) h += `<details class="td-more"${String(cur).startsWith('fond:') ? ' open' : ''}><summary>${esc(t('Les fonds de l’application ({n})', {n: fk.length}))}</summary><div class="td-tiles">${fk.map(k => tile('bg', `fond:${k}`, k, pvNew('bg', `fond:${k}`, cfg), cur === `fond:${k}`)).join('')}</div></details>`;
+            }
+            const mine = mc && A2?.mine?.list ? (shTry(() => A2.mine.list(mc), []) || []) : [];
+            if (Array.isArray(mine) && mine.length) {
+                h += `<div class="td-group-t">${esc(t(MINE_LABEL[mc]))}</div><div class="td-tiles" data-td-mine="${mc}">${mine.filter(x => x && /^[a-z0-9]{4,24}$/.test(String(x.id))).map(x => {
+                    const ref = `mine:${x.id}`, nm = String(x.name || '').slice(0, 40) || t(MINE_LABEL[mc]);
+                    return tile(cat, ref, nm, pvNew(cat, ref, cfg, x.mk), cur === ref, `<button type="button" class="td-tile-x" data-td-del="${mc}:${esc(x.id)}" title="${esc(t('Supprimer « {nm} »', {nm}))}" aria-label="${esc(t('Supprimer « {nm} »', {nm}))}">🗑</button>`);
+                }).join('')}</div>`;
+            }
+            if (cur === 'custom' && mc && A2?.makers?.[mc]) {
+                h += `<div class="td-maker" data-td-maker="${cat}"></div><div class="td-keep"><input type="text" maxlength="40" data-td-keepname="${cat}" placeholder="${esc(t('Nom (facultatif)'))}" aria-label="${esc(t('Nom'))}"><button type="button" class="button small" data-td-keep="${cat}">${esc(t('💾 Garder dans « {what} »', {what: t(MINE_LABEL[mc])}))}</button></div>`;
+            }
+            return `<div class="td-row td-row-wide">${h}</div>`;
+        }
         const fieldHtml = (c, i) => {
             if (c.show && !c.show(cfg)) return '';
             const label = esc(t(typeof c.label === 'function' ? c.label(cfg) : c.label || ''));
             if (c.type === 'head') return `<h3 class="td-h">${label}</h3>`;
+            if (c.type === 'tiles') return tilesHtml(c.cat);
             if (c.type === 'nsShow') return `<div class="td-row td-row-wide td-ns-show"><label class="ui-toggle"><input type="checkbox" data-td-marks${marksShown() ? ' checked' : ''}><i></i><span>${esc(t('Montrer sur les arbres'))}</span></label><p class="muted td-help">${esc(t('C’est le même réglage que « 🧷 Repères : Sans source » dans la barre des Graphiques. Ici, tu choisis comment les fiches sans source sont dessinées.'))}</p></div>`;
-            if (c.type === 'nsStyles') return `<div class="td-row td-row-wide"><span class="td-lab">${esc(t('Dessin'))}</span><div class="td-chips" role="group">${NS_STYLES.map(([k, l]) => `<button type="button" class="td-chip${cfg.ns.style === k ? ' is-active' : ''}" data-td-ns="${k}" aria-pressed="${cfg.ns.style === k}">${esc(t(l))}</button>`).join('')}</div></div>`;
             if (c.type === 'themes') return `<div class="td-row td-row-wide"><span class="td-lab">${esc(t('Thèmes en un clic'))}</span><div class="td-chips" role="group">${Object.entries(THEMES).map(([k, th]) => `<button type="button" class="td-chip${cfg.theme === k ? ' is-active' : ''}" data-td-theme="${k}"><i class="td-chip-sw" style="background:${th.box.male}"></i><i class="td-chip-sw" style="background:${th.border.color || '#080808'}"></i>${esc(t(th.label))}</button>`).join('')}</div></div>`;
+            if (c.type === 'bandNames') return `<div class="td-row td-row-wide td-maker td-names"><b>${esc(t('✎ Mes propres noms'))}</b><p class="muted td-help">${esc(t('Écris ce que tu veux pour chaque génération. Laisse vide pour ne rien écrire.'))}</p>${[t('Personne de départ'), ...[2, 3, 4, 5].map(n => t('Génération {n}', {n}))].map((l, j) => `<label class="td-name-row"><span>${esc(l)}</span><input type="text" maxlength="40" data-k="layout.band.custom.${j}" value="${esc(cfg.layout.band.custom[j] || '')}"></label>`).join('')}<p class="muted td-help">${esc(t('Au-delà, « Génération 6, 7… » (ou la numérotation choisie).'))}</p></div>`;
+            if (c.type === 'img') {
+                const im = cfg.bg.img, canPick = !!W.LCNDA_PICKER?.openMediaPicker;
+                return `<div class="td-row td-row-wide td-img"><span class="td-lab">${esc(t('🖼 Mon image'))}</span><span class="td-img-acts">${canPick ? `<button type="button" class="button small secondary" data-td-img>${esc(im ? t('🖼 Changer d’image') : t('🖼 Choisir dans mes médias'))}</button>` : ''}${im ? `<button type="button" class="button small secondary" data-td-imgdel>${esc(t('✕ Retirer l’image'))}</button>` : ''}</span>
+                    ${im ? `<div class="td-row"><span class="td-lab">${esc(t('Ajuster'))}</span>${segHtml('data-seg="bg.img.fit"', o2(['cover', N('Couvrir')], ['contain', N('Tout voir')], ['stretch', N('Étirer')], ['tile', N('Mosaïque')]), im.fit)}</div>
+                    <div class="td-row"><span class="td-lab">${esc(t('Place'))}</span>${segHtml('data-seg="bg.img.pos"', o2(['center', N('Centre')], ['top', N('Haut')], ['bottom', N('Bas')]), im.pos)}</div>
+                    <div class="td-row"><span class="td-lab">${esc(t('Opacité de l’image'))}</span><span class="td-mount" data-td-mount="img"></span></div>` : `<p class="muted td-help">${esc(t('Une image de tes médias, derrière l’arbre (pâlie pour garder les noms lisibles).'))}</p>`}</div>`;
+            }
+            if (c.type === 'fonts') {
+                const r = cfg.font[fontRole], roleLab = t(FONT_ROLES.find(x => x[0] === fontRole)[1]);
+                return `<div class="td-row td-row-wide td-fonts"><span class="td-lab">${esc(t('Une police pour chaque texte'))}</span>${FONT_ROLES.map(([k, l]) => { const f = cfg.font[k].f, st = fontStack(f); return `<div class="td-font-row${k === fontRole ? ' is-active' : ''}"><span class="td-font-lab">${esc(t(l))}</span><button type="button" class="button small secondary td-font-btn" data-td-font="${k}"${st ? ` style="font-family:${esc(st)}"` : ''} title="${esc(t('Choisir la police : {what}', {what: t(l)}))}">Aa ${esc(fontName(f))}</button></div>`; }).join('')}
+                    <button type="button" class="button small secondary" data-td-fontall>${esc(t('⧉ Cette police partout'))}</button></div>
+                    <h3 class="td-h">${esc(t('Mise en forme : {what}', {what: roleLab}))}</h3>
+                    <div class="td-row td-row-wide"><span class="td-lab">${esc(t('Pour quel texte ?'))}</span>${segHtml('data-td-role', FONT_ROLES, fontRole)}</div>
+                    <div class="td-row td-row-wide"><span class="td-lab">${esc(t('Graisse'))}</span>${segHtml(`data-seg="font.${fontRole}.w"`, [[0, N('Comme avant')], [300, N('Fine')], [400, N('Normale')], [600, N('Demi-gras')], [700, N('Gras')], [900, N('Noire')]], r.w)}</div>
+                    <div class="td-row"><span class="td-lab">${esc(t('Taille (0 = comme avant)'))}</span><span class="td-mount" data-td-mount="fsize"></span></div>
+                    <div class="td-row"><span class="td-lab">${esc(t('Espacement des lettres'))}</span><span class="td-mount" data-td-mount="fls"></span></div>
+                    <div class="td-row td-row-wide"><span class="td-lab">${esc(t('Casse'))}</span>${segHtml(`data-seg="font.${fontRole}.case"`, CASES, r.case)}</div>`;
+            }
             const v = getP(cfg, c.k);
             if (c.type === 'toggle') return `<div class="td-row"><label class="ui-toggle"><input type="checkbox" data-k="${c.k}"${v ? ' checked' : ''}><i></i><span>${label}</span></label></div>`;
-            if (c.type === 'select') return `<div class="td-row"><label class="td-lab-col"><span class="td-lab">${label}</span><select data-k="${c.k}">${c.opts.map(([ov, ol]) => `<option value="${esc(ov)}"${ov === v ? ' selected' : ''}>${esc(t(ol))}</option>`).join('')}</select></label></div>`;
+            if (c.type === 'seg') return `<div class="td-row td-row-wide"><span class="td-lab">${label}</span>${segHtml(`data-seg="${c.k}"`, c.opts, v, t(c.label))}</div>`;
             if (c.type === 'text') return `<div class="td-row"><label class="td-lab-col"><span class="td-lab">${label}</span><input type="text" maxlength="${c.max || 60}" data-k="${c.k}" value="${esc(c.k === 'ns.text' ? nsText(cfg) : v)}"${c.placeholder ? ` placeholder="${esc(t(c.placeholder))}"` : ''}></label></div>`;
             return `<div class="td-row"><span class="td-lab">${label}</span><span class="td-mount" data-td-mount="${i}"></span></div>`;
         };
+        const EXTRA_RANGES = {img: () => ({k: 'bg.img.opacity', type: 'range', label: N('Opacité de l’image'), min: 5, max: 100, step: 5, unit: '%'}),
+            fsize: () => ({k: `font.${fontRole}.size`, type: 'range', label: N('Taille (0 = comme avant)'), min: 0, max: 40, step: 1, unit: 'px'}),
+            fls: () => ({k: `font.${fontRole}.ls`, type: 'range', label: N('Espacement des lettres'), min: -10, max: 40, step: 1, unit: '%'})};
         const mountControls = (list, host) => {
             host.querySelectorAll('[data-td-mount]').forEach(m => {
-                const c = list[Number(m.dataset.tdMount)], v = getP(cfg, c.k), U = UI();
+                const c = EXTRA_RANGES[m.dataset.tdMount] ? EXTRA_RANGES[m.dataset.tdMount]() : list[Number(m.dataset.tdMount)], v = getP(cfg, c.k), U = UI();
                 let el;
                 if (c.type === 'range') {
                     if (U.rangeField) { el = U.rangeField({min: c.min, max: c.max, step: c.step, value: v, unit: c.unit, label: ''}); el.input.dataset.k = c.k; el.input.setAttribute('aria-label', t(c.label)); }
@@ -773,20 +1092,30 @@
                 if (el) m.replaceWith(el);
             });
         };
+        /** ✎ Créer le mien : l'atelier de la boîte à formes, monté sous les tuiles */
+        const mountMakers = host => host.querySelectorAll('[data-td-maker]').forEach(m => {
+            const cat = m.dataset.tdMaker, mc = MINE_CAT[cat], fn = SH()?.makers?.[mc]; if (typeof fn !== 'function') return;
+            shTry(() => fn(m, mkOf(cat), mk => {
+                if (!mk || typeof mk !== 'object') return;
+                snapshot();
+                if (cat === 'bg') { cfg.bg.layers = Array.isArray(mk.layers) ? mk.layers : []; if ('img' in mk) cfg.bg.img = mk.img; } else setP(cfg, {band: 'layout.band.mk', linkStyle: 'link.mk', box: 'box.mk', ns: 'ns.mk'}[cat], mk);
+                commit(t('✎ Mon dessin')); schedule();
+            }));
+        });
         const paintPane = () => {
             const pane = q('[data-td-pane]');
             qa('[data-td-tab]').forEach(b => { const on = b.dataset.tdTab === tab; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', String(on)); });
             if (tab === 'content') { paintContent(pane); return; }
             const list = PANES[tab];
             pane.innerHTML = `<div class="td-grid">${list.map(fieldHtml).join('')}</div>${tab === 'ns' ? `<p class="muted td-help">${esc(t('Ce qui compte comme « sourcé » est vérifié par le serveur quand l’arbre est dessiné. Dans l’aperçu, Rose DURAND et Antoine LACOMBE n’ont pas de source.'))} ${esc(t('Dans l’aperçu, le dessin est montré dans cet onglet même quand les repères sont cachés.'))}</p>` : ''}${tab === 'bg' ? `<p class="muted td-help">${esc(t('Dans le titre, {personne} est remplacé par le nom de la personne de départ.'))}</p>` : ''}`;
-            mountControls(list, pane);
+            mountControls(list, pane); mountMakers(pane);
         };
         /* Contenu : la liste des données, dans l'ordre */
         const openRows = new Set();
         const SIZE_OPTS = {abbr: o2(['sym', N('Symboles (° † ◆)')], ['word', N('En toutes lettres (Naissance : …)')], ['none', N('La valeur seule')]),
             date: o2(['asis', N('Comme saisie')], ['full', N('12 mars 1901')], ['num', N('12/03/1901')], ['my', N('mars 1901')], ['year', N('1901')]),
             cond: o2(['filled', N('si c’est rempli')], ['always', N('toujours (« — » si vide)')], ['gen2', N('seulement moi et mes parents')], ['root', N('seulement la personne de départ')])};
-        const sel = (i, k, v) => `<select data-fi="${i}" data-fs="${k}">${SIZE_OPTS[k].map(([ov, ol]) => `<option value="${ov}"${ov === v ? ' selected' : ''}>${esc(t(ol))}</option>`).join('')}</select>`;
+        const sel = (i, k, v) => segHtml(`data-fi="${i}" data-fseg="${k}"`, SIZE_OPTS[k], v);
         function paintContent(pane) {
             pane.innerHTML = `<div class="td-row td-row-wide"><span class="td-lab">${esc(t('Partir de'))}</span><div class="td-chips">${Object.entries(CONTENT_LABEL).map(([k, l]) => `<button type="button" class="td-chip" data-td-content="${k}">${esc(t(l))}</button>`).join('')}</div></div>
                 <p class="muted td-help">${esc(t('⚙ ouvre la mise en forme d’une ligne. Glisse ⠿ ou utilise ↑ ↓ pour ranger. Les lignes décochées restent en bas, prêtes à être remises.'))}</p>
@@ -800,9 +1129,9 @@
                         <label class="ui-toggle"><input type="checkbox" data-fi="${i}" data-fs="italic"${f.italic ? ' checked' : ''}><i></i><span><i>${esc(t('Italique'))}</i></span></label>
                         <label class="ui-toggle"><input type="checkbox" data-fi="${i}" data-fs="inline"${f.inline ? ' checked' : ''}><i></i><span>${esc(t('Sur la même ligne que la précédente'))}</span></label>
                         <div class="td-row"><span class="td-lab">${esc(t('Couleur'))}</span><span data-fmount="color" data-i="${i}"></span></div>
-                        <label class="td-lab-col"><span class="td-lab">${esc(t('Écriture'))}</span>${sel(i, 'abbr', f.abbr)}</label>
-                        ${DATE_KEYS.has(f.k) ? `<label class="td-lab-col"><span class="td-lab">${esc(t('Date'))}</span>${sel(i, 'date', f.date)}</label>` : ''}
-                        <label class="td-lab-col"><span class="td-lab">${esc(t('Quand'))}</span>${sel(i, 'cond', f.cond)}</label>
+                        <div class="td-lab-col"><span class="td-lab">${esc(t('Écriture'))}</span>${sel(i, 'abbr', f.abbr)}</div>
+                        ${DATE_KEYS.has(f.k) ? `<div class="td-lab-col"><span class="td-lab">${esc(t('Date'))}</span>${sel(i, 'date', f.date)}</div>` : ''}
+                        <div class="td-lab-col"><span class="td-lab">${esc(t('Quand'))}</span>${sel(i, 'cond', f.cond)}</div>
                     </div>` : ''}</li>`).join('')}</ul>
                 <div class="td-row"><span class="td-lab">${esc(t('Espace entre les lignes'))}</span><span class="td-mount" data-td-mount="0"></span></div>`;
             mountControls([{k: 'box.lineGap', type: 'range', label: N('Espace entre les lignes'), min: 0, max: 16, step: 1, unit: 'px'}], pane);
@@ -840,7 +1169,7 @@
         dlg.addEventListener('change', e => {
             const el = e.target;
             if (el.matches('[data-td-name]')) { cfg.name = cleanText(el.value, 60) || t('Mon arbre de famille'); el.value = cfg.name; save(); return; }
-            if ((el.dataset.k || el.dataset.fs) && pre) { if (el.dataset.k) setP(cfg, el.dataset.k, valueFrom(el)); commit(el.dataset.fs ? t('Mise en forme') : t('Réglage')); }
+            if ((el.dataset.k || el.dataset.fs) && pre) { if (el.dataset.k) setP(cfg, el.dataset.k, valueFrom(el)); commit(el.dataset.fs ? t('Mise en forme') : t('Réglage')); if (el.dataset.k?.startsWith('layout.band.custom.')) schedule(); }
         });
         dlg.addEventListener('click', async e => {
             const b = e.target.closest('button'); if (!b || !dlg.contains(b)) return;
@@ -849,7 +1178,16 @@
             if (b.dataset.tdZoom) { zoomPick = Number(b.dataset.tdZoom); qa('[data-td-zoom]').forEach(x => x.classList.toggle('is-active', x === b)); schedule(); return; }
             if (b.dataset.tdStart) { const k = b.dataset.tdStart, n = fromStart(k); n.name = cfg.name; replaceCfg(n, t('Départ : {what}', {what: t(START_DEFS[k].label)}), {toastUndo: true}); return; }
             if (b.dataset.tdTheme) { const th = THEMES[b.dataset.tdTheme], n = clone(cfg); Object.assign(n.bg, th.bg); Object.assign(n.box, th.box); if (n.box.fill === 'one') n.box.fill = 'sex'; Object.assign(n.border, th.border); Object.assign(n.link, th.link); n.theme = b.dataset.tdTheme; replaceCfg(n, t('Thème : {what}', {what: t(th.label)}), {toastUndo: true}); return; }
-            if (b.dataset.tdNs) { snapshot(); cfg.ns.style = b.dataset.tdNs; commit(t('Dessin « sans source »')); paintPane(); schedule(); return; }
+            if (b.dataset.tile) { pickTile(b.dataset.tile, b.dataset.tv); return; }
+            if (b.dataset.seg) { const k = b.dataset.seg, old = getP(cfg, k), raw = b.dataset.v; snapshot(); setP(cfg, k, typeof old === 'number' ? Number(raw) : typeof old === 'boolean' ? raw === 'true' : raw); commit(t('Réglage')); paintPane(); schedule(); return; }
+            if (b.dataset.fseg) { const f = cfg.fields[Number(b.dataset.fi)]; if (!f) return; snapshot(); f[b.dataset.fseg] = b.dataset.v; commit(t('Mise en forme')); paintPane(); schedule(); return; }
+            if (b.dataset.tdRole !== undefined) { fontRole = FONT_ROLES.some(x => x[0] === b.dataset.v) ? b.dataset.v : 'name'; paintPane(); return; }
+            if (b.dataset.tdFont) { await pickFont(b.dataset.tdFont); return; }
+            if (b.matches('[data-td-fontall]')) { const f = cfg.font[fontRole].f; snapshot(); FONT_ROLES.forEach(([k]) => { cfg.font[k].f = f; }); commit(t('⧉ Cette police partout')); paintPane(); schedule(); toast(t('⧉ « {f} » pour tous les textes', {f: fontName(f)})); return; }
+            if (b.matches('[data-td-img]')) { await pickImage(); return; }
+            if (b.matches('[data-td-imgdel]')) { snapshot(); cfg.bg.img = null; commit(t('✕ Retirer l’image')); paintPane(); schedule(); return; }
+            if (b.dataset.tdKeep) { keepMine(b.dataset.tdKeep); return; }
+            if (b.dataset.tdDel) { const [mc, id] = b.dataset.tdDel.split(':'); delMine(mc, id); return; }
             if (b.dataset.tdContent) { const n = clone(cfg); n.fields = withRest(CONTENT[b.dataset.tdContent]()); replaceCfg(n, t('Données : {what}', {what: t(CONTENT_LABEL[b.dataset.tdContent])}), {toastUndo: true}); return; }
             if (b.dataset.fmv) { const i = Number(b.dataset.i); moveField(i, i + Number(b.dataset.fmv)); return; }
             if (b.dataset.fopen) { const k = b.dataset.fopen; if (openRows.has(k)) openRows.delete(k); else openRows.add(k); paintPane(); return; }
@@ -860,6 +1198,56 @@
             if (b.matches('[data-td-export]')) { download(cfg); toast(t('⤓ Fichier prêt : « {f} »', {f: fileName(cfg.name)})); return; }
             if (b.matches('[data-td-import]')) { await importFile(); }
         });
+        /** une tuile : les choix d'avant gardent leurs clés d'avant (link.dash, ns.style) ; les nouveaux vont dans link.style, ns.kind… */
+        function pickTile(cat, k) {
+            if (k !== 'custom' && !kindOk(cat, k)) return;
+            snapshot();
+            if (cat === 'linkStyle') { if (OLD.linkStyle.includes(k)) { cfg.link.dash = k; cfg.link.style = ''; } else cfg.link.style = k; }
+            else if (cat === 'ns') { if (OLD.ns.includes(k)) { cfg.ns.style = k; cfg.ns.kind = ''; } else cfg.ns.kind = k; }
+            else setP(cfg, TILES[cat].path, k);
+            commit(cat === 'ns' ? t('Dessin « sans source »') : t('Réglage')); paintPane(); schedule();
+        }
+        /** 🔤 la fenêtre commune des polices (LCNDA_FONTS.open), pour un texte */
+        async function pickFont(role) {
+            fontRole = role; const F = W.LCNDA_FONTS, lab = t(FONT_ROLES.find(x => x[0] === role)?.[1] || '');
+            if (!F?.open) { paintPane(); return; }
+            const r = await F.open({value: cfg.font[role].f, format: 'key', sample: role === 'dates' ? '12 mars 1901 – 1975' : role === 'title' ? t('Ascendance de {personne}').replace('{personne}', personName || 'Jeanne MAZAUD') : 'Jeanne MAZAUD', title: t('Police : {what}', {what: lab})});
+            if (!r || !dlg.isConnected) { paintPane(); return; }
+            const k = cleanFontKey(typeof r === 'string' ? r : r.key ?? r.value ?? '');
+            snapshot(); cfg.font[role].f = k; commit(t('Police : {what}', {what: lab})); paintPane(); schedule();
+        }
+        /** 🖼 Mon image : un média de l'app (sa référence, jamais l'image) */
+        async function pickImage() {
+            const P = W.LCNDA_PICKER; if (!P?.openMediaPicker) return;
+            const m = await P.openMediaPicker({types: ['image'], title: t('🖼 Mon image derrière l’arbre')});
+            const it = Array.isArray(m) ? m[0] : m; if (!it || !dlg.isConnected) return;
+            const img = cleanImg({media: {id: it.id, file: String(it.filename || it.file || ''), name: String(it.title || it.name || it.filename || '')}, fit: cfg.bg.img?.fit, pos: cfg.bg.img?.pos, opacity: cfg.bg.img?.opacity ?? 35});
+            if (!img) { toast(t('Cette image ne peut pas servir de fond.'), 'error'); return; }
+            snapshot(); cfg.bg.img = img; commit(t('🖼 Mon image')); paintPane(); schedule();
+        }
+        /** « 💾 Garder dans Mes … » et 🗑 : la boîte à formes garde, l'app donne « ↶ Annuler » (la liste et le design reviennent ensemble) */
+        const mineAfter = () => { cache = null; cfg = clone(cur()); if (!cfg.name) cfg.name = t('Mon arbre de famille'); pre = null; if (dlg.isConnected) paintAll(); };
+        const withUndo = (msg, change) => { if (A().undoLocalChange) { A().undoLocalChange(msg, [KEY_MINE, KEY], change, mineAfter); mineAfter(); } else { change(); mineAfter(); toast(msg); } };
+        function keepMine(cat) {
+            const mc = MINE_CAT[cat], M = SH()?.mine; if (!mc || !M?.add) return;
+            const inp = q(`[data-td-keepname="${cat}"]`), n = (M.list ? (shTry(() => M.list(mc), []) || []).length : 0) + 1;
+            const name = cleanText(inp?.value || '', 40) || `${t(MINE_LABEL[mc])} ${n}`;
+            const mk = mkOf(cat), path = cat === 'linkStyle' ? 'link.style' : cat === 'ns' ? 'ns.kind' : TILES[cat].path;
+            withUndo(t('« {nm} » est gardé dans « {what} »', {nm: name, what: t(MINE_LABEL[mc])}), () => {
+                const id = shTry(() => M.add(mc, name, mk), null);
+                if (typeof id === 'string' && /^[a-z0-9]{4,24}$/.test(id)) { setP(cfg, path, `mine:${id}`); persist(cfg); }
+            });
+        }
+        function delMine(mc, id) {
+            const M = SH()?.mine; if (!M?.remove || !/^[a-z0-9]{4,24}$/.test(id)) return;
+            const x = shTry(() => M.get?.(mc, id), null), nm = String(x?.name || '') || t(MINE_LABEL[mc]), ref = `mine:${id}`;
+            withUndo(t('« {nm} » supprimé', {nm}), () => {
+                shTry(() => M.remove(mc, id));
+                const fix = (path, dflt) => { if (getP(cfg, path) === ref) setP(cfg, path, dflt); };
+                ({band: () => fix('layout.band.kind', 'band'), link: () => fix('link.style', ''), box: () => fix('box.shape', 'rect'), ns: () => fix('ns.kind', ''), bg: () => fix('bg.kind', 'plain')})[mc]?.();
+                persist(cfg);
+            });
+        }
         let dragI = null;
         dlg.addEventListener('dragstart', e => { const li = e.target.closest?.('[data-td-fields] li'); if (!li) return; dragI = Number(li.dataset.i); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', li.dataset.f); } catch (_) {} });
         dlg.addEventListener('dragover', e => { const li = e.target.closest?.('[data-td-fields] li'); if (!li || dragI === null) return; e.preventDefault(); qa('[data-td-fields] li').forEach(l => l.classList.toggle('is-over', l === li)); });
@@ -927,7 +1315,7 @@
 
     const api = {
         current: () => clone(cur()),
-        cardHtml: (person, ctx) => cardHtmlD(cur(), person, ctx),
+        cardHtml: (person, ctx) => { tick(); return cardHtmlD(cur(), person, ctx); },
         cardClass: (person, ctx) => cardClassD(cur(), person, ctx),
         cardStyle: (person, ctx) => cardStyleD(cur(), person, ctx),
         nsStyle: () => nsStyleD(cur()),

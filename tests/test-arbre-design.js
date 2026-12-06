@@ -27,14 +27,34 @@ const t = async (name, fn) => { try { await fn(); console.log('✓', name); } ca
 const TRAP = '<img src=x onerror=alert(1)>"\'&';
 
 /* ── 1. Bac à sable ── */
-function sandbox(store = {}) {
+const SHAPES = path.join(appRoot, 'assets/js/app-arbre-design-formes.js'); // la boîte à formes (paquet A), facultative
+function sandbox(store = {}, {shapes = false, src = null} = {}) {
     const ls = {getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; }};
     const win = {addEventListener() {}, LCNDA_EXT: {}};
     const sb = {window: win, localStorage: ls, document: {documentElement: {lang: 'fr'}}, console, Date, Intl, JSON, Math, setTimeout, clearTimeout};
     win.localStorage = ls;
     vm.createContext(sb);
-    vm.runInContext(fs.readFileSync(FILE, 'utf8'), sb, {filename: 'app-arbre-design.js'});
-    return {api: win.LCNDA_EXT.treeDesign, store};
+    if (shapes && fs.existsSync(SHAPES)) vm.runInContext(fs.readFileSync(SHAPES, 'utf8'), sb, {filename: 'app-arbre-design-formes.js'});
+    vm.runInContext(src || fs.readFileSync(FILE, 'utf8'), sb, {filename: 'app-arbre-design.js'});
+    return {api: win.LCNDA_EXT.treeDesign, store, shapes: win.LCNDA_EXT.treeDesignShapes || null};
+}
+/* ── v1 : le moteur d'avant (le commit d'avant le schéma v2), pour vérifier qu'un design d'avant est dessiné à l'identique ── */
+const V1_COMMIT = '13ff3187800a83fbe403e9d2509a77685b80c0df';
+const v1Src = (() => { const r = spawnSync('git', ['show', `${V1_COMMIT}:assets/js/app-arbre-design.js`], {cwd: appRoot, encoding: 'utf8', maxBuffer: 1 << 24}); return r.status === 0 && /VER = 1/.test(r.stdout) ? r.stdout : null; })();
+const PEOPLE = [[{first_name: 'Pierre', last_name: 'MAZAUD', gender: 'male', birth_date: '02/07/1901', death_date: '18/01/1975', occupation: 'Menuisier', living_status: 'deceased', kids: 2, src: 1}, {sosa: 2}],
+    [{first_name: 'Rose', last_name: 'DURAND', gender: 'female', birth_date: '1874', living_status: 'unknown'}, {sosa: 5, nosource: true}],
+    [{first_name: 'Jeanne', last_name: 'MAZAUD', gender: 'female', birth_date: '12/03/1932'}, {sosa: 1}],
+    [{first_name: 'Odile', last_name: 'VALOMBRE', gender: 'nonbinary'}, {sosa: 7, nosource: true, repeatOf: {name: 'Odile VALOMBRE'}}]];
+const deepMerge = (a, b) => { const o = JSON.parse(JSON.stringify(a)); for (const [k, v] of Object.entries(b)) o[k] = v && typeof v === 'object' && !Array.isArray(v) && o[k] && typeof o[k] === 'object' ? deepMerge(o[k], v) : v; return o; };
+/** tout ce que le moteur rend pour un design (cases, styles, classes, légende, titre, aperçu, liens, applyTo) */
+function renderAll(store, opts) {
+    const {api} = sandbox(store, opts);
+    const VARS = ['--td-link-color', '--td-link-w', '--td-link-style', '--td-bg', '--td-font', '--td-fs', '--td-text', '--td-gap-x', '--td-gap-y', '--td-box-w', '--td-radius'];
+    const el = {classList: {s: new Set(), add(...a) { a.forEach(x => this.s.add(x)); }, remove(...a) { a.forEach(x => this.s.delete(x)); }}, style: {v: {}, setProperty(k, x) { this.v[k] = x; }}};
+    api.applyTo(el); const L = api.linkStyle(), ns = api.nsStyle(), d = JSON.parse(store['genealogie-tree-design']);
+    return {cards: PEOPLE.map(([p, x]) => [api.cardHtml(p, x), api.cardStyle(p, x), api.cardClass(p, x)]), leg: api.legendHtml(), title: api.titleHtml({name: 'Jeanne MAZAUD'}), pv: api.previewHtml(d, 600),
+        ns: ['style', 'color', 'opacity', 'text', 'width', 'legend', 'crit', 'on', 'cls', 'css'].map(k => ns[k]), link: ['shape', 'curve', 'width', 'dash', 'dasharray', 'color', 'bySex', 'male', 'female'].map(k => L[k]),
+        paths: [L.path(0, 0, 40, 80), L.path(0, 0, 80, 40, true), L.colorFor({gender: 'female'})], apply: [[...el.classList.s].sort().join(' '), VARS.map(k => el.style.v[k])]};
 }
 const J = v => JSON.parse(JSON.stringify(v));
 const P = {id: 123, first_name: 'Pierre', last_name: 'MAZAUD', gender: 'male', birth_date: '02/07/1901', death_date: '18/01/1975', occupation: 'Menuisier', living_status: 'deceased', marr_date: '1925'};
@@ -42,7 +62,7 @@ const P = {id: 123, first_name: 'Pierre', last_name: 'MAZAUD', gender: 'male', b
 (async () => {
     await t('défaut « Comme l’application » : nom en gras, années, cases de 175 px, ombre, aucun numéro de fiche', () => {
         const {api} = sandbox();
-        const d = api.current(); assert.equal(d.start, 'lcnda'); assert.equal(d.v, 1);
+        const d = api.current(); assert.equal(d.start, 'lcnda'); assert.equal(d.v, 2);
         assert.deepEqual(d.fields.filter(f => f.on).map(f => f.k), ['first', 'last', 'years']);
         const html = api.cardHtml(P, {sosa: 2});
         assert.match(html, /<strong class="td-line td-name"[^>]*>.*Pierre.*MAZAUD/); assert.match(html, /02\/07\/1901 — 18\/01\/1975/);
@@ -104,7 +124,7 @@ const P = {id: 123, first_name: 'Pierre', last_name: 'MAZAUD', gender: 'male', b
             fields: [{k: 'id', on: true}, {k: 'last', on: true, color: 'url(x)', size: 9999}, {k: 'last', on: false}, {k: '__proto__'}], font: 'Comic', title: {text: 'a\u0000<script>'}, extra: {x: 1}});
         assert.doesNotMatch(d.name, /[<>]/); assert.equal(d.link.color, ''); assert.equal(d.link.width, 10); assert.equal(d.link.shape, 'elbow');
         assert.equal(d.box.male, '#ffffff'); assert.equal(d.box.width, 60); assert.equal(d.box.radiusAll, 60); assert.equal(d.box.rTL, 8);
-        assert.equal(d.ns.text, 'bx/b'); assert.equal(d.ns.style, 'dashed'); assert.equal(d.font, 'app'); assert.equal(d.title.text, 'ascript'); assert.equal(d.extra, undefined);
+        assert.equal(d.ns.text, 'bx/b'); assert.equal(d.ns.style, 'dashed'); assert.deepEqual(J(d.font.name), {f: '', w: 0, size: 0, ls: 0, case: 'none'}, 'police inconnue : celle de l’app'); assert.equal(d.title.text, 'ascript'); assert.equal(d.extra, undefined);
         assert.equal(d.fields[0].k, 'last'); assert.equal(d.fields[0].color, ''); assert.equal(d.fields[0].size, 200); assert.ok(!d.fields.some(f => f.k === 'id'));
         assert.equal(new Set(d.fields.map(f => f.k)).size, d.fields.length);
     });
@@ -153,6 +173,72 @@ const P = {id: 123, first_name: 'Pierre', last_name: 'MAZAUD', gender: 'male', b
         assert.equal(d.border.color, '#ff0000'); assert.doesNotMatch(d.name, /[<>]/);
         assert.throws(() => api.parseImport('{"x":1}')); assert.throws(() => api.parseImport('pas du json')); assert.throws(() => api.parseImport(JSON.stringify({lcnda: 'design-arbre', version: 9, design: {}})));
         const html = api.previewHtml(d, 600); assert.match(html, /MAZAUD/); assert.doesNotMatch(html, /<img src=x/);
+    });
+    await t('v1 → v2 : un design d’avant est relu (police, bande), gardé en v2, et accepté à l’import', () => {
+        const store = {'genealogie-tree-design': JSON.stringify({v: 1, name: 'Arbre MAZAUD', font: 'mono', fontSize: 14, layout: {orient: 'down', band: {on: true, style: 'ruler', label: 'num'}}, link: {shape: 'curve', dash: 'dotted'}, ns: {style: 'hatch'}, bg: {kind: 'paper', c1: '#efe2c2', c2: '#e2c595'}, box: {shape: 'oval'}})};
+        const {api} = sandbox(store), d = api.current();
+        assert.equal(d.v, 2); assert.deepEqual(d.font.name, {f: 'courier', w: 0, size: 0, ls: 0, case: 'none'}); assert.equal(d.font.title.f, 'courier', 'une police par texte, toutes celle d’avant');
+        assert.equal(d.layout.band.kind, 'ruler'); assert.equal(d.layout.band.names, 'num'); assert.equal(d.layout.band.num, 'none'); assert.equal(d.layout.band.style, undefined);
+        assert.equal(d.link.dash, 'dotted'); assert.equal(d.link.style, ''); assert.equal(d.ns.style, 'hatch'); assert.equal(d.ns.kind, ''); assert.equal(d.bg.kind, 'paper'); assert.equal(d.box.shape, 'oval'); assert.equal(d.bg.img, null);
+        assert.match(api.cardStyle(P, {sosa: 2}), /font-family:'Courier New', Courier, monospace;/);
+        const imp = api.parseImport(JSON.stringify({lcnda: 'design-arbre', version: 1, design: {v: 1, font: 'palatino', layout: {band: {on: true, label: 'sosa'}}}}));
+        assert.equal(imp.v, 2); assert.equal(imp.font.dates.f, 'palatino'); assert.equal(imp.layout.band.names, 'sosa');
+        for (const font of ['app', 'arial', 'georgia', 'palatino', 'times', 'mono', 'trebuchet']) assert.equal(api.clean({font}).font.name.f, {app: '', mono: 'courier'}[font] ?? font, font);
+    });
+    await t('« garder ce qu’on avait avant » : chaque clé v1 reste acceptée, et un design v1 est dessiné exactement comme avant (avec ou sans la boîte à formes)', () => {
+        const V1 = {'link.shape': ['elbow', 'straight', 'curve', 'bracket', 'none'], 'link.dash': ['solid', 'dashed', 'dotted'], 'box.shape': ['rect', 'round', 'pill', 'cut', 'oval'],
+            'ns.style': ['dashed', 'outline', 'hatch', 'dot', 'color', 'fade', 'text'], 'bg.kind': ['plain', 'grad', 'paper', 'grid'], 'layout.band.style': ['band', 'stripes', 'label', 'ruler'], 'layout.band.label': ['num', 'word', 'sosa'], 'layout.orient': ['up', 'down', 'right', 'fan']};
+        const V2 = {'layout.band.style': 'layout.band.kind', 'layout.band.label': 'layout.band.names'};
+        const get = (o, k) => k.split('.').reduce((a, x) => a?.[x], o), set = (o, k, v) => { const ks = k.split('.'), l = ks.pop(); ks.reduce((a, x) => (a[x] = a[x] || {}), o)[l] = v; };
+        for (const shapes of [false, true]) {
+            const {api} = sandbox({}, {shapes});
+            for (const [k, vals] of Object.entries(V1)) for (const v of vals) { const raw = {}; set(raw, k, v); assert.equal(get(api.clean(raw), V2[k] || k), v, `${k} = ${v}${shapes ? ' (boîte à formes)' : ''}`); }
+            assert.equal(api.starts().join(','), 'blank,lcnda,blanches,genre,photo,mini,parchemin,pastel,fan,nb');
+        }
+        if (!v1Src) { console.log('  (git ou le commit v1 manque : comparaison avec le moteur d’avant sautée)'); return; }
+        const old = sandbox({}, {src: v1Src}).api, base = old.fromStart('lcnda'), cases = old.starts().map(k => old.fromStart(k));
+        for (const s of ['rect', 'round', 'pill', 'cut', 'oval']) cases.push(deepMerge(base, {box: {shape: s, radius: 12}}));
+        for (const s of ['elbow', 'straight', 'curve', 'bracket', 'none']) for (const dash of ['solid', 'dashed', 'dotted']) cases.push(deepMerge(base, {link: {shape: s, dash, curve: 70, color: '#334455'}}));
+        for (const s of ['dashed', 'outline', 'hatch', 'dot', 'color', 'fade', 'text']) cases.push(deepMerge(base, {ns: {style: s, legend: true}, legend: true}));
+        for (const s of ['plain', 'grad', 'paper', 'grid']) cases.push(deepMerge(base, {bg: {kind: s, c1: '#fafafa', c2: '#abcdef'}}));
+        for (const s of ['band', 'stripes', 'label', 'ruler']) for (const l of ['num', 'word', 'sosa']) cases.push(deepMerge(base, {layout: {band: {on: true, style: s, label: l}}}));
+        for (const o of ['up', 'down', 'right', 'fan']) cases.push(deepMerge(base, {layout: {orient: o, band: {on: true}}, title: {on: true, text: 'Arbre de {personne}'}}));
+        for (const f of ['app', 'arial', 'georgia', 'palatino', 'times', 'mono', 'trebuchet']) cases.push(deepMerge(base, {font: f, fontSize: 14}));
+        cases.push(deepMerge(base, {box: {radiusExact: true, radiusEach: true, rTL: 3, rTR: 9, rBR: 0, rBL: 20}, rules: {sex: true, gen: true, genColor: '#445566', branch: true, status: true, root: true}}), deepMerge(base, {theme: 'nuit', box: {fill: 'gen'}}));
+        let n = 0;
+        for (const d of cases) for (const marks of ['""', '"nosource"']) {
+            const st = () => ({'genealogie-tree-design': JSON.stringify(d), 'genealogie-graph-marks': marks});
+            const want = renderAll(st(), {src: v1Src});
+            for (const shapes of [false, true]) { assert.deepEqual(renderAll(st(), {shapes}), want, `${JSON.stringify(d).slice(0, 120)}… ${marks}${shapes ? ' (boîte à formes)' : ''}`); n++; }
+        }
+        assert.ok(n >= 260, `${n} rendus comparés`);
+    });
+    await t('bandes : ✎ Mes propres noms et numérotation (I, II… ; 1re, 2e…)', () => {
+        const {api} = sandbox({});
+        const d = api.current(); d.layout.band = {...d.layout.band, on: true, names: 'custom', custom: ['Moi-même', 'Mes parents à moi', 'Aïeux', '', ''], num: 'roman', numPos: 'before'};
+        let html = api.previewHtml(d, 900); assert.match(html, /I\. Moi-même/); assert.match(html, /II\. Mes parents à moi/); assert.match(html, /III\. Aïeux/);
+        d.layout.band.num = 'ordinal'; d.layout.band.numPos = 'after'; html = api.previewHtml(d, 900); assert.match(html, /Moi-même \(1re\)/); assert.match(html, /Aïeux \(3e\)/);
+        d.layout.band.custom[0] = TRAP; html = api.previewHtml(d, 900); assert.doesNotMatch(html, /<img src=x/);
+        assert.deepEqual(J(api.clean({layout: {band: {custom: ['a<b>', 7, 'x'.repeat(80)]}}}).layout.band.custom), ['ab', '', 'x'.repeat(40), '', '']);
+    });
+    await t('boîte à formes : une forme, un lien, un repère et un fond nouveaux passent dans les vraies cases (SVG, CSS, applyTo)', () => {
+        if (!fs.existsSync(SHAPES)) { console.log('  (app-arbre-design-formes.js absent : sauté)'); return; }
+        const store = {'genealogie-graph-marks': '"nosource"'}, {api, shapes} = sandbox(store, {shapes: true});
+        const pick = (l, old) => (l || []).map(x => (Array.isArray(x) ? x[0] : x.k)).find(k => !old.includes(k));
+        const box = pick(shapes.BOX_SHAPES, ['rect', 'round', 'pill', 'cut', 'oval']), ns = pick(shapes.NS_KINDS, ['dashed', 'outline', 'hatch', 'dot', 'color', 'fade', 'text']), ls = pick(shapes.LINK_STYLES, ['solid', 'dashed', 'dotted']), bg = pick(shapes.BG_KINDS, ['plain', 'grad', 'paper', 'grid']);
+        const d = api.current(); d.box.shape = box; d.ns.kind = ns; d.link.style = ls; d.bg.kind = bg; d.font.name.f = 'georgia'; d.font.name.case = 'upper'; d.font.dates.f = 'courier';
+        d.fields = [{k: 'first', on: true}, {k: 'years', on: true}]; store['genealogie-tree-design'] = JSON.stringify(d);
+        const c = api.current(); assert.equal(c.box.shape, box); assert.equal(c.ns.kind, ns); assert.equal(c.link.style, ls); assert.equal(c.bg.kind, bg);
+        const h = api.cardHtml(P, {sosa: 2, nosource: true}), st = api.cardStyle(P, {sosa: 2, nosource: true});
+        assert.match(h, /^<svg class="td-shape/); assert.match(st, /background:transparent/); assert.match(st, /--td-fill:#/); assert.match(st, /font-family:Georgia, serif/);
+        assert.match(h, /text-transform:uppercase/); assert.match(h, /td-k-years" style="[^"]*Courier New/);
+        assert.match(api.cardClass(P, {sosa: 2, nosource: true}), new RegExp(`td-ns-k-${ns}`));
+        const el = {classList: {s: new Set(), add(...a) { a.forEach(x => this.s.add(x)); }, remove(...a) { a.forEach(x => this.s.delete(x)); }}, style: {v: {}, setProperty(k, x) { this.v[k] = x; }}};
+        api.applyTo(el); assert.ok(el.style.v['--td-bg'] && el.style.v['--td-bg'] !== 'transparent'); assert.match(el.style.v['--td-link-style'], /solid|dashed|dotted|double/);
+        assert.notDeepEqual(api.clean({...d, box: {shape: 'zz'}}).box.shape, 'zz');
+        // plus de 1 500 cases dans le même dessin : la forme en CSS seulement
+        for (let i = 0; i < 1600; i++) api.cardHtml(P, {sosa: 2});
+        assert.doesNotMatch(api.cardHtml(P, {sosa: 2}), /td-shape/); assert.doesNotMatch(api.cardStyle(P, {sosa: 2}), /background:transparent/);
     });
     await t('textes traduits : chaque t(…) et N(…) existe dans en.json', () => {
         const src = fs.readFileSync(FILE, 'utf8'), en = JSON.parse(fs.readFileSync(path.join(appRoot, 'assets/i18n/en.json'), 'utf8'));
@@ -212,7 +298,7 @@ const P = {id: 123, first_name: 'Pierre', last_name: 'MAZAUD', gender: 'male', b
         });
         await t('trait des cases : épaisseur, style, coins en pixels (tous puis coin par coin) → clé enregistrée et aperçu', async () => {
             await setRange(p, 'border.width', 5);
-            await p.selectOption('.td-editor select[data-k="border.style"]', 'dashed');
+            await p.click('.td-editor [data-seg="border.style"][data-v="dashed"]'); await p.waitForTimeout(60);
             let s = await stored(p); assert.equal(s.border.width, 5); assert.equal(s.border.style, 'dashed');
             assert.match(await firstCardStyle(p), /border:5px dashed/);
             await toggle(p, 'box.radiusExact'); await setRange(p, 'box.radiusAll', 22);
@@ -231,7 +317,7 @@ const P = {id: 123, first_name: 'Pierre', last_name: 'MAZAUD', gender: 'male', b
             let s = await stored(p); assert.equal(s.fields[0].k, 'last'); assert.equal(s.fields[1].k, 'first');
             const txt = await p.$eval('.td-editor .td-preview .td-card .td-line', e => e.textContent); assert.match(txt, /^MAZAUD/);
             await p.click('.td-editor [data-fopen="years"]');
-            await p.selectOption('.td-editor select[data-fs="date"]', 'year'); await p.waitForTimeout(100);
+            await p.click('.td-editor [data-fseg="date"][data-v="year"]'); await p.waitForTimeout(100);
             s = await stored(p); assert.equal(s.fields.find(f => f.k === 'years').date, 'year');
             assert.match(await p.$eval('.td-editor .td-preview', e => e.textContent), /1932–2019/);
             await p.click('.td-editor [data-td-fields] li[data-f="job"] input[data-fon]'); await p.waitForTimeout(80);
@@ -290,9 +376,9 @@ const P = {id: 123, first_name: 'Pierre', last_name: 'MAZAUD', gender: 'male', b
         });
         await t('toutes les couleurs, dans tous les onglets, passent par le sélecteur de l’app (jamais input type=color)', async () => {
             // tout ce qui a une couleur est allumé, pour que chaque champ soit visible
-            await p.evaluate(() => { const d = window.LCNDA_EXT.treeDesign.current(); Object.assign(d.rules, {sex: true, gen: true, branch: true, status: true, root: true}); d.box.fill = 'sex'; d.title.on = true; d.legend = true; d.bg.kind = 'grad'; d.link.bySex = false; d.ns.style = 'dashed'; localStorage.setItem('genealogie-tree-design', JSON.stringify(d)); });
+            await p.evaluate(() => { const d = window.LCNDA_EXT.treeDesign.current(); Object.assign(d.rules, {sex: true, gen: true, branch: true, status: true, root: true}); d.box.fill = 'sex'; d.title.on = true; d.legend = true; d.bg.kind = 'grad'; d.link.bySex = false; d.ns.style = 'dashed'; d.layout.band.on = true; localStorage.setItem('genealogie-tree-design', JSON.stringify(d)); });
             await open(p, 'layout');
-            const want = {links: ['link.color'], boxes: ['box.male', 'box.female', 'box.other', 'box.text', 'border.color', 'rules.male', 'rules.female', 'rules.genColor', 'rules.pat', 'rules.mat', 'rules.deadColor', 'rules.checkColor', 'rules.rootColor'],
+            const want = {layout: ['layout.band.color'], links: ['link.color'], boxes: ['box.male', 'box.female', 'box.other', 'box.text', 'border.color', 'rules.male', 'rules.female', 'rules.genColor', 'rules.pat', 'rules.mat', 'rules.deadColor', 'rules.checkColor', 'rules.rootColor'],
                 ns: ['ns.color'], bg: ['bg.c1', 'bg.c2', 'title.color', 'title.legendColor']};
             let total = 0;
             for (const k of ['layout', 'links', 'boxes', 'content', 'ns', 'bg', 'font']) {
@@ -366,6 +452,88 @@ const P = {id: 123, first_name: 'Pierre', last_name: 'MAZAUD', gender: 'male', b
             assert.match(cls, /td-on td-l-curve/); assert.match(cls, /\|2px/);
             await shot(p, 'td-1360');
         });
+        await t('chaque onglet : des tuiles avec aperçu, les choix d’avant d’abord (mêmes clés), jamais de liste <select>', async () => {
+            await p.evaluate(() => { const d = window.LCNDA_EXT.treeDesign.current(); d.layout.band.on = true; d.link.shape = 'elbow'; localStorage.setItem('genealogie-tree-design', JSON.stringify(d)); });
+            await open(p, 'layout');
+            const OLDK = {names: ['num', 'word', 'sosa'], band: ['band', 'stripes', 'label', 'ruler'], linkShape: ['elbow', 'straight', 'curve', 'bracket', 'none'], linkStyle: ['solid', 'dashed', 'dotted'],
+                box: ['rect', 'round', 'pill', 'cut', 'oval'], ns: ['dashed', 'outline', 'hatch', 'dot', 'color', 'fade', 'text'], bg: ['plain', 'grad', 'paper', 'grid']};
+            const where = {names: 'layout', band: 'layout', linkShape: 'links', linkStyle: 'links', box: 'boxes', ns: 'ns', bg: 'bg'};
+            for (const k of ['layout', 'links', 'boxes', 'content', 'ns', 'bg', 'font']) {
+                await tab(p, k);
+                if (k === 'content') { for (const f of ['first', 'last', 'years']) await p.click(`.td-editor [data-fopen="${f}"]`); }
+                assert.equal(await p.$$eval('.td-editor [data-td-pane] select', s => s.length), 0, `${k} : pas de <select>`);
+                for (const [cat, w] of Object.entries(where)) {
+                    if (w !== k) continue;
+                    const tiles = await p.$$eval(`.td-editor [data-tile="${cat}"]`, b => b.map(x => [x.dataset.tv, !!x.querySelector('.td-tile-pv')?.innerHTML.trim()]));
+                    assert.deepEqual(tiles.slice(0, OLDK[cat].length).map(x => x[0]), OLDK[cat], `${cat} : les choix d’avant d’abord`);
+                    assert.ok(tiles.length > OLDK[cat].length + 1, `${cat} : des choix nouveaux après (${tiles.length})`);
+                    assert.ok(tiles.every(x => x[1]), `${cat} : chaque tuile a son aperçu`);
+                }
+            }
+            await tab(p, 'boxes'); await p.click('.td-editor [data-tile="box"][data-tv="hex"]'); await p.waitForTimeout(100);
+            assert.equal((await stored(p)).box.shape, 'hex');
+            assert.ok(await p.$('.td-editor .td-preview .td-card > svg.td-shape'), 'aperçu : la case est dessinée en forme');
+            await p.click('.td-editor [data-tile="box"][data-tv="rect"]'); await p.waitForTimeout(80);
+            assert.equal(await p.$$eval('.td-editor .td-preview .td-card > svg.td-shape', s => s.length), 0, 'rectangle d’avant : comme avant');
+        });
+        await t('bandes : ✎ Mes propres noms et numérotation, vus dans l’aperçu', async () => {
+            await tab(p, 'layout');
+            await p.click('.td-editor [data-tile="names"][data-tv="custom"]'); await p.waitForTimeout(80);
+            await p.fill('.td-editor input[data-k="layout.band.custom.0"]', 'Les enfants MAZAUD');
+            await p.fill('.td-editor input[data-k="layout.band.custom.1"]', 'Les parents LACOMBE'); await p.keyboard.press('Tab'); await p.waitForTimeout(200);
+            let s = await stored(p); assert.equal(s.layout.band.names, 'custom'); assert.deepEqual(s.layout.band.custom.slice(0, 2), ['Les enfants MAZAUD', 'Les parents LACOMBE']);
+            let txt = await p.$eval('.td-editor .td-preview', e => e.textContent); assert.match(txt, /Les enfants MAZAUD/); assert.match(txt, /Les parents LACOMBE/);
+            await p.click('.td-editor [data-seg="layout.band.num"][data-v="roman"]'); await p.waitForTimeout(100);
+            txt = await p.$eval('.td-editor .td-preview', e => e.textContent); assert.match(txt, /I\. Les enfants MAZAUD/); assert.match(txt, /II\. Les parents LACOMBE/);
+            await p.click('.td-editor [data-tile="band"][data-tv="ruler"]'); await p.waitForTimeout(80);
+            assert.equal((await stored(p)).layout.band.kind, 'ruler');
+        });
+        await t('police : un bouton par texte ouvre le choix des polices de l’app ; une police pour les dates seulement, puis « ⧉ partout »', async () => {
+            await tab(p, 'font');
+            assert.deepEqual(await p.$$eval('.td-editor [data-td-font]', b => b.map(x => x.dataset.tdFont)), ['name', 'dates', 'title', 'band']);
+            const before = (await stored(p)).font.name.f;
+            await p.click('.td-editor [data-td-font="dates"]'); await p.waitForSelector('.lcf-dlg[open] .lcf-row[data-lcf-id="georgia"]');
+            await p.dblclick('.lcf-dlg[open] .lcf-row[data-lcf-id="georgia"]'); await p.waitForSelector('.lcf-dlg[open]', {state: 'detached', timeout: 5000}).catch(() => {}); await p.waitForTimeout(150);
+            let s = await stored(p); assert.equal(s.font.dates.f, 'georgia'); assert.equal(s.font.name.f, before, 'le nom garde sa police');
+            assert.ok(await p.$$eval('.td-editor .td-preview .td-card [style*="Georgia"]', x => x.length) > 0, 'aperçu : les dates en Georgia');
+            await p.click('.td-editor [data-seg="font.dates.w"][data-v="700"]'); await p.waitForTimeout(80);
+            assert.equal((await stored(p)).font.dates.w, 700);
+            await p.click('.td-editor [data-td-role][data-v="dates"]').catch(() => {}); await p.waitForTimeout(60);
+            await p.click('.td-editor [data-td-fontall]'); await p.waitForTimeout(100);
+            s = await stored(p); assert.deepEqual(['name', 'dates', 'title', 'band'].map(r => s.font[r].f), ['georgia', 'georgia', 'georgia', 'georgia']);
+        });
+        await t('« Mes formes » : ✎ Créer le mien, 💾 Garder, 🗑 puis ↶ Annuler', async () => {
+            await tab(p, 'boxes');
+            await p.click('.td-editor [data-tile="box"][data-tv="custom"]'); await p.waitForSelector('.td-editor .td-maker[data-td-maker="box"] *');
+            await p.fill('.td-editor [data-td-keepname="box"]', 'Cadre MAZAUD');
+            await p.click('.td-editor [data-td-keep="box"]'); await p.waitForTimeout(200);
+            const mine = () => p.evaluate(() => (window.LCNDA_EXT.treeDesignShapes.mine.list('box') || []).map(x => x.name));
+            assert.deepEqual(await mine(), ['Cadre MAZAUD']);
+            const ref = (await stored(p)).box.shape; assert.match(ref, /^mine:[a-z0-9]{4,24}$/);
+            assert.ok(await p.$(`.td-editor [data-tile="box"][data-tv="${ref}"]`), 'la tuile est dans « Mes formes »');
+            await p.click(`.td-editor .td-tile-wrap:has([data-tv="${ref}"]) .td-tile-x`); await p.waitForTimeout(200);
+            assert.deepEqual(await mine(), []); assert.equal((await stored(p)).box.shape, 'rect');
+            assert.equal(await p.$(`.td-editor [data-tile="box"][data-tv="${ref}"]`), null);
+            await p.evaluate(() => [...document.querySelectorAll('.ui-toast, .toast')].reverse().find(x => /supprimé/.test(x.textContent))?.querySelector('button')?.click()); await p.waitForTimeout(300);
+            assert.deepEqual(await mine(), ['Cadre MAZAUD'], '↶ Annuler : revenue'); assert.equal((await stored(p)).box.shape, ref);
+            assert.ok(await p.$(`.td-editor [data-tile="box"][data-tv="${ref}"]`), 'la tuile revient');
+        });
+        await t('vrai arbre de Graphiques : une forme nouvelle et la police du nom passent dans les cases', async () => {
+            const r = spawnSync(php, ['-r', `require "lib/paths.php"; $p = new PDO("sqlite:".DATA_DIR."/genealogy.sqlite"); $i = $p->prepare("INSERT INTO persons(first_name,last_name,gender) VALUES(?,?,?)");
+                foreach ([["Jeanne","MAZAUD","female"],["Pierre","MAZAUD","male"],["Rose","DURAND","female"]] as $x) $i->execute($x);
+                $p->exec("INSERT INTO families(partner1_id,partner2_id) VALUES(2,3)"); $p->exec("INSERT INTO family_children(family_id,child_id,position) VALUES(1,1,0)"); echo "ok";`], {cwd: appRoot, encoding: 'utf8', env: envFor(tmp)});
+            assert.match(r.stdout, /ok$/, r.stderr);
+            const g = await ctx.newPage(); watch(g); await ready(g);
+            await g.evaluate(() => { const d = window.LCNDA_EXT.treeDesign.current(); d.box.shape = 'hex'; d.font.name.f = 'georgia'; d.font.dates.f = ''; d.bg.kind = 'grid'; localStorage.setItem('genealogie-tree-design', JSON.stringify(d)); });
+            await g.reload(); await g.waitForFunction(() => window.LCNDA_APP?.state?.bootstrap && window.LCNDA_PARTS?.renderGraph && window.LCNDA_EXT?.treeDesign, null, {timeout: 30000});
+            await g.evaluate(async () => { const A = window.LCNDA_APP; Object.assign(A.state, {graphTab: 'types', currentPersonId: 1, graphMode: 'ancestors', graphDepth: 3}); if (A.state.module === 'graphiques') await window.LCNDA_PARTS.renderGraph(); else await A.setModule('graphiques'); });
+            await g.waitForSelector('#workspace .tree-card[data-tree-person="2"]', {timeout: 15000});
+            const c = await g.evaluate(() => { const card = document.querySelector('#workspace .tree-card[data-tree-person="1"]'); return {svg: !!card?.querySelector(':scope > svg.td-shape'), cls: card?.className || '', style: card?.getAttribute('style') || '', font: card ? getComputedStyle(card.querySelector('b, strong, span') || card).fontFamily : '', n: document.querySelectorAll('#workspace .tree-card > svg.td-shape').length}; });
+            assert.ok(c.svg, 'la case est dessinée en hexagone'); assert.ok(c.n >= 3, `${c.n} cases en forme`);
+            assert.match(c.cls, /td-shape-hex/); assert.match(c.style, /--td-fill/); assert.match(c.font, /Georgia/, 'le nom en Georgia');
+            assert.doesNotMatch(await g.$eval('#workspace', e => e.textContent), /Personne #/);
+            await g.close();
+        });
         await t('390 px, thème sombre : rien ne dépasse, dans chaque onglet', async () => {
             const m = await ctx.newPage(); watch(m); await m.setViewportSize({width: 390, height: 844}); await ready(m);
             await m.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
@@ -373,11 +541,17 @@ const P = {id: 123, first_name: 'Pierre', last_name: 'MAZAUD', gender: 'male', b
             for (const k of ['layout', 'links', 'boxes', 'content', 'ns', 'bg', 'font']) {
                 await tab(m, k);
                 if (k === 'content') await m.click('.td-editor [data-fopen="last"]');
-                if (k === 'boxes') { await toggle(m, 'box.radiusExact'); await toggle(m, 'box.radiusEach'); }
-                const over = await m.evaluate(() => { const vw = document.documentElement.clientWidth, bad = [];
+                if (k === 'boxes') { await m.click('.td-editor [data-tile="box"][data-tv="rect"]'); await m.waitForTimeout(60); await toggle(m, 'box.radiusExact'); await toggle(m, 'box.radiusEach'); }
+                const check = async what => { const over = await m.evaluate(() => { const vw = document.documentElement.clientWidth, bad = [];
                     document.querySelectorAll('.td-editor *').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && (r.right > vw + 1 || r.left < -1) && !e.closest('.td-pv-canvas')) bad.push(`${e.tagName}.${e.className} ${Math.round(r.left)}–${Math.round(r.right)}`); });
                     return {bad: bad.slice(0, 5), sw: document.documentElement.scrollWidth, vw}; });
-                assert.deepEqual(over.bad, [], k); assert.ok(over.sw <= over.vw + 1, `${k} : défilement horizontal`);
+                assert.deepEqual(over.bad, [], what); assert.ok(over.sw <= over.vw + 1, `${what} : défilement horizontal`); };
+                await check(k);
+                const make = {layout: 'band', links: 'linkStyle', boxes: 'box', ns: 'ns', bg: 'bg'}[k];
+                if (make && await m.$(`.td-editor [data-tile="${make}"][data-tv="custom"]`)) {
+                    await m.click(`.td-editor [data-tile="${make}"][data-tv="custom"]`); await m.waitForSelector(`.td-editor .td-maker[data-td-maker="${make}"] *`); await m.waitForTimeout(80);
+                    await check(`${k} : ✎ Créer le mien`);
+                }
             }
             const rows = await m.$eval('.td-editor .td-tabs', el => { const box = el.getBoundingClientRect(); return [...el.children].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.top), r.left >= box.left - 1 && r.right <= box.right + 1, b.scrollWidth <= b.clientWidth + 1]; }); });
             assert.equal(new Set(rows.map(r => r[0])).size, 2, '390 px : toujours 2 rangées'); assert.ok(rows.every(r => r[1] && r[2]), '390 px : chaque onglet tient dans sa case');
