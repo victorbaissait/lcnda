@@ -220,7 +220,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/cartes-perso.css?v=1">
     <link rel="stylesheet" href="assets/css/cartes-nouvelles.css?v=3">
     <link rel="stylesheet" href="assets/css/communes-monde.css?v=4"><!-- 🏘 communes du monde sur la Carte hors ligne (heritage-communes-monde.js) -->
-    <link rel="stylesheet" href="assets/css/metros.css?v=6"><!-- 🚇 métros, trams et gares du monde (heritage-metros.js) -->
+    <link rel="stylesheet" href="assets/css/metros.css?v=7"><!-- 🚇 métros, trams et gares du monde (heritage-metros.js) -->
     <link rel="stylesheet" href="assets/css/traitement-texte.css?v=6">
     <link rel="stylesheet" href="assets/css/site-web.css?v=17">
     <link rel="stylesheet" href="assets/css/editeurs.css?v=4">
@@ -1894,7 +1894,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-lot-n2-chiffres.js?v=3" defer></script>
 <script src="assets/js/app-grands-packs.js?v=14" defer></script><!-- 📦 grands packs des lots K, L, U (métros, trams et gares), V (galeries) et W (communes du monde), installés à la demande (lib/grands_packs.php) -->
 <script src="assets/js/heritage-communes-monde.js?v=4" defer></script><!-- 🏘 communes des autres pays, téléchargées pays par pays (cartes des diagrammes, Mes grilles, Carte libre) -->
-<script src="assets/js/heritage-metros.js?v=12" defer></script><!-- 🚇 métros, trams et gares du monde, téléchargés ville par ville et pays par pays (🧰 Données, fiche d’une station, plan de métro d’un vrai réseau, près de chez l’ancêtre) -->
+<script src="assets/js/heritage-metros.js?v=13" defer></script><!-- 🚇 métros, trams et gares du monde, téléchargés ville par ville et pays par pays (🧰 Données, fiche d’une station, plan de métro d’un vrai réseau, près de chez l’ancêtre) -->
 <script src="assets/js/heritage-telech-k.js?v=7" defer></script>
 <script src="assets/js/heritage-telech-l.js?v=4" defer></script><!-- 🌐 Les équivalents d’ailleurs (lot L) -->
 <script src="assets/js/heritage-telech-j.js?v=2" defer></script>

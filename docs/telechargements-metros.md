@@ -50,7 +50,7 @@ sauf un petit index (noms, poids, nombres).
 
 ## L'atelier en lots
 
-`quoi` = `decouvrir` (la liste refaite, enregistrée dans la branche), `nouvelles` (les villes sans pack), `villes`, `pays`, `tout`, ou
+`quoi` = `decouvrir` (la liste refaite, enregistrée dans la branche), `nouvelles` (les villes sans pack, ou au pack d'une version de fabrication plus ancienne), `villes`, `pays`, `tout`, ou
 une liste ; `decouvrir,nouvelles` enchaîne les deux. Option `forcer` : refaire même ce qui est à jour.
 1. « plan » : les packs demandés groupés par extrait Geofabrik, répartis en lots de moins de ≈ 4 h prévues (200 s par ville,
    900 s par pays, le téléchargement et la lecture de chaque extrait selon son poids) ; refus si la version dépasse 1000 fichiers.
@@ -95,7 +95,14 @@ fabriquer. Le sommaire en ligne garde les packs déjà faits ; l'index est enreg
   couleurs, sorties de métro, photo avec son auteur et sa licence, sources ↗ (OpenStreetMap, Wikidata, Commons).
 - Diagrammes, « 🚇 Plan de métro » : onglet « Partir des données » → « 🚇 Un vrai réseau (métro, tram) d'une ville téléchargée… » :
   on choisit la ville et les lignes ; les arrêts à leur vraie place (ou en plan simplifié), l'année d'ouverture sous chacun ;
-  « Source : OpenStreetMap… ; Wikidata » en bas du dessin. Tout reste modifiable.
+  « Source : OpenStreetMap… ; Wikidata » en bas du dessin. Tout reste modifiable. **Toutes les branches** de chaque ligne
+  (comme le 🗺 Plan du réseau) : la plus longue sous le nom de la ligne, chaque autre branche à partir de sa fourche sous
+  « <numéro> → <terminus> » (même couleur, dans la légende), jamais un tronçon deux fois. « 🚧 Lignes et stations futures »
+  (décoché au départ, « (en pointillé) ») montre les lignes en travaux / en projet, cochées : « 🚧 <ligne> (<année prévue>) »
+  en pointillé (le pointillé suit l'épaisseur du trait), leurs stations seulement futures en rond creux avec « 🚧 en travaux ·
+  ouverture prévue en … » au survol (colonne Note). Le dessin du plan de métro est dans `heritage-diagram-logigramme.js` (pas
+  touché) : `heritage-metros.js` ajoute le pointillé à ce qu'il rend (`futDash`, marque « 🚧 » au début du nom de la ligne, ou de la
+  note de l'arrêt). Les diagrammes déjà enregistrés se dessinent comme avant.
 - La fiche d'une personne (🌍 Le monde autour) : « 🚇 Pendant sa vie, près de <lieu> : la gare de … (ouverte en 1857, à 0,4 km) »,
   et « Tout voir (N) ». Seulement ce qui était **déjà ouvert** pendant sa vie (date connue, sinon l'ouverture de sa ligne) et pas
   fermé avant sa naissance ; rayons : 2 km (métro, tram), 5 km (halte), 8 km (gare), 10 km (réseau de tram d'une ville).
@@ -124,6 +131,40 @@ fabriquer. Le sommaire en ligne garde les packs déjà faits ; l'index est enreg
   listes : état « En travaux » / « En projet ». Jamais dans « près de chez l'ancêtre ».
 - Poids : le tracé des trains de banlieue et leurs gares (et leurs images) en plus ; à mesurer à la première fabrication (Paris :
   5,9 Mo en PACK_V 1).
+
+### Version de fabrication 3 (PACK_V 3, décembre 2026) — les packs de ville sont à refaire
+
+- **Lignes futures faites seulement de voies** (`trackLines` de build.js) : le Grand Paris Express (lignes 15 à 18) n'a presque pas de
+  relation `route` dans OpenStreetMap, seulement des voies `railway=construction` + `construction=subway|light_rail|tram|monorail`
+  (ou `railway=proposed` + `proposed=…`, ou `construction:railway=…` / `proposed:railway=…` sans `railway`), souvent avec `name`,
+  `ref`, `line`, `operator`. Avant : seules les stations futures étaient dans le pack (`fut.rows`), aucune ligne (`fut.lines` vide à
+  Paris). Maintenant :
+  - les voies réunies par nom (« Ligne 15 Sud », « Ligne 15 Est » : deux lignes), sinon par numéro (`ref`, `line` court, ou le numéro
+    lu dans le nom) ; une voie sans nom ni numéro rejoint la ligne qu'elle touche (même nœud, même famille : métro / tram / train),
+    sinon elle est laissée ; un groupe seulement numéroté rejoint le groupe nommé du même numéro ;
+  - `construction=rail` seulement pour un train de banlieue (RER, Transilien, S-Bahn… dans `network` / `name` / `operator`) : jamais
+    une LGV ni une voie de service (`service=*` : embranchement, atelier, voie de garage) ;
+  - coupées au carré de la ville ; au moins 1 km dedans (sinon : raccordement, atelier…) ; les stations futures (`fut.rows`, y
+    compris celles que seul Wikidata connaît) à moins de 300 m de la voie, d'une sorte qui va avec (pas un arrêt de tram sur une
+    voie de métro), rangées le long de la voie ; au moins deux stations, ou 2 km de voie ;
+  - `state` : construction ou proposed (le plus long l'emporte) ; `opened` : `opening_date` / `construction:end_date` des voies, sinon
+    Wikidata (`wikidata=` de la voie → la date d'ouverture P1619 de la ligne), sinon la plus proche des années prévues de ses stations ;
+    `colour` : celle des voies, sinon celle d'une ligne de même numéro ; `id` « w<la plus petite voie> », `osm` « way/… », `src: 'voies'` ;
+  - une ligne future déjà connue par sa relation (même nom, ou au moins deux stations en commun) n'est **pas refaite** : elle prend
+    seulement le tracé des voies s'il lui manquait.
+  Les stations rattachées prennent la ligne (`lines`), et une station future rangée « gare » seulement sur des lignes de métro
+  futures devient « métro ». La visionneuse n'a rien de nouveau à apprendre : ce sont des `fut.lines` comme les autres (🗺 Plan du
+  réseau : cachées au départ, en pointillé, l'année au survol) ; une ligne future sans deux stations connues est dessinée par sa voie.
+- `sources.sh` garde aussi les voies `construction:railway=` / `proposed:railway=subway|light_rail|tram|monorail|rail`
+  (`railway=construction|proposed` l'était déjà).
+- Les packs PACK_V 1 et 2 restent lisibles tels quels (sans ces lignes). `plan.js` : un pack fait d'une autre version n'est pas « à
+  jour » (refait par `villes`, `tout` ou une liste) ; **« nouvelles » prend maintenant aussi les villes dont le pack déposé est d'une
+  version plus ancienne** (`pv` < PACK_V, ou sans `pv`), en plus de celles sans pack.
+- Pas vérifié sur un vrai extrait : l'essai est fait sur des voies inventées (`tests/fixtures/metros/fourches-essai.osm` : la 16
+  « Mazaud – Lacombe – Durand – Valombre » en travaux, la 18 en projet avec son année par Wikidata, la voie « Ligne 15 Sud » d'une
+  relation déjà là, et un raccordement court, une voie sans nom, une LGV, une ligne hors de la ville, tous laissés). Le vrai pack de
+  Paris (PACK_V 2) n'a pas les voies : il faut la prochaine fabrication pour voir les lignes 15 à 18 (pas d'Overpass : seulement les
+  extraits officiels).
 
 ### Les cartes des grandes listes (🧰 Données, 🗺 Carte)
 

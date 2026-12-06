@@ -13,7 +13,8 @@
  *            br: [[id…]…] (PACK_V 2 : chaque branche de la ligne, dans l'ordre, si elle en a plusieurs ; stops reste la plus longue),
  *            loop: true (une vraie boucle : roundtrip=yes)}] ; mode « train » (ville, PACK_V 2) : RER, Transilien, S-Bahn… (trains de banlieue),
  *    fut: {lines: [...], rows: [...]} (ville, PACK_V 2) : lignes et stations en travaux ou en projet (state construction | proposed,
- *            opened = l'année prévue) ; à part pour que les versions d'avant de l'app ne les montrent pas comme ouvertes,
+ *            opened = l'année prévue) ; à part pour que les versions d'avant de l'app ne les montrent pas comme ouvertes ; PACK_V 3 : aussi
+ *            les lignes qui ne sont que des voies en travaux / en projet (id « w… », osm « way/… », src: 'voies' ; trackLines),
  *    exits: {id de station: [[lat, lon, numéro, nom, fauteuil y|n|l, stairs|esc|lift, 1 = sortie seulement, osm]…]} (ville),
  *    fields: [...], rows: [[…], …] (les stations, gares, arrêts), old: [anciennes voies de tram], systems: [réseaux de tram (pays)],
  *    images: {clé: {d: data:…, a: auteur, l: licence, lu: adresse de la licence, u: page Commons}}}
@@ -33,7 +34,8 @@ const ATTR = '© les contributeurs d’OpenStreetMap (ODbL) ; Wikidata (CC0)';
 const NOW_Y = new Date().getUTCFullYear();
 // la version de la fabrication : un pack déjà déposé, fait depuis la même date OpenStreetMap et la même version, n'est pas refait
 // (plan.js) ; changer ce nombre quand le contenu d'un pack change (nouveau champ, autre filtre…)
-const PACK_V = 2; // 2 : toutes les branches d'une ligne (br, tracé réuni), arrêts remis en ordre, trains de banlieue (train), lignes et stations futures (fut)
+const PACK_V = 3; // 2 : toutes les branches d'une ligne (br, tracé réuni), arrêts remis en ordre, trains de banlieue (train), lignes et stations futures (fut)
+                 // 3 : les lignes futures qui ne sont dans OSM que des voies (railway=construction|proposed + construction=subway…) : trackLines
 
 /* ───────── OPL (osmium cat -f opl) ───────── */
 const unesc = s => String(s).replace(/%([0-9a-fA-F]+)%/g, (m, h) => String.fromCodePoint(parseInt(h, 16)));
@@ -331,6 +333,137 @@ function osmLines(osm, stations, box = null) {
     return lines.sort((a, b) => ord[a.mode] - ord[b.mode] || num(a.ref) - num(b.ref) || a.ref.localeCompare(b.ref, 'fr') || a.name.localeCompare(b.name, 'fr'));
 }
 
+/* ───────── 🚧 les lignes futures qui ne sont que des voies (Grand Paris Express : railway=construction + construction=subway…) ───────── */
+// la sorte de voie → le mode de la ligne ; « rail » seulement pour un train de banlieue (RER, S-Bahn… : isCommuter), jamais une LGV
+const TRACK_MODE = {subway: 'subway', light_rail: 'light_rail', monorail: 'monorail', tram: 'tram', rail: 'train'};
+const TRACK_MIN_KM = 1;      // une voie de moins d'1 km (dans le carré de la ville) : un raccordement, un atelier… pas une ligne
+const TRACK_NEAR_KM = 0.3;   // une station future à moins de 300 m de la voie : une station de la ligne
+const familyOf = m => (m === 'tram' ? 'tram' : m === 'train' ? 'train' : 'metro');
+/** une voie future : {state, mode} ou null (pas une voie de ligne : service=siding/yard/spur…, autre sorte, grande ligne) */
+function trackOf(t) {
+    if (t.service) return null;
+    let state = '', k = '';
+    if (t.railway === 'construction') { state = 'construction'; k = t.construction || t['construction:railway']; }
+    else if (t.railway === 'proposed') { state = 'proposed'; k = t.proposed || t['proposed:railway']; }
+    else if (!t.railway && t['construction:railway']) { state = 'construction'; k = t['construction:railway']; }
+    else if (!t.railway && t['proposed:railway']) { state = 'proposed'; k = t['proposed:railway']; }
+    const mode = TRACK_MODE[k]; if (!state || !mode) return null;
+    if (mode === 'train' && !TRAIN_NET.test(`${t.network || ''} ${t.name || ''} ${t.operator || ''}`)) return null;
+    return {state, mode};
+}
+/** le numéro d'une ligne : ref, line (s'il est court), sinon pris dans le nom (« Ligne 15 Sud » → 15, « Tram T13 » → T13) */
+const refOfTrack = t => { const r = String(t.ref || '').trim(); if (r) return r.slice(0, 12);
+    const l = String(t.line || '').trim(); if (l && l.length <= 6 && !TRACK_MODE[l]) return l;
+    const m = String(t.name || '').match(/(?:^|\s)((?:[A-Z]{1,2})?\d{1,3}[a-z]?(?:bis)?)(?=\s|$)/); return m ? m[1] : ''; };
+/** des voies → des morceaux de [lat, lon] mis bout à bout (deux voies qui se touchent par un bout n'en font qu'une) */
+function chainWays(ways) {
+    const same = (a, b) => Math.abs(a[0] - b[0]) < 1e-7 && Math.abs(a[1] - b[1]) < 1e-7;
+    let parts = ways.filter(w => w.coords.length > 1).map(w => w.coords.map(([lo, la]) => [la, lo]));
+    for (let changed = true; changed;) {
+        changed = false;
+        for (let i = 0; i < parts.length && !changed; i++) for (let j = i + 1; j < parts.length && !changed; j++) {
+            const a = parts[i], b = parts[j]; let m = null;
+            if (same(a[a.length - 1], b[0])) m = a.concat(b.slice(1)); else if (same(a[a.length - 1], b[b.length - 1])) m = a.concat(b.slice(0, -1).reverse());
+            else if (same(a[0], b[b.length - 1])) m = b.concat(a.slice(1)); else if (same(a[0], b[0])) m = b.slice().reverse().concat(a.slice(1));
+            if (m) { parts[i] = m; parts.splice(j, 1); changed = true; }
+        }
+    }
+    return parts;
+}
+/** les morceaux mis dans l'ordre (le plus long, puis chaque fois le plus proche d'un des deux bouts) : de quoi ranger les stations */
+function orderParts(parts) {
+    const len = p => lenKm(p.map(([la, lo]) => [lo, la]));
+    const left = parts.slice().sort((a, b) => len(b) - len(a)); if (!left.length) return [];
+    const out = [left.shift()];
+    while (left.length) {
+        const h = out[0][0], tl = out[out.length - 1][out[out.length - 1].length - 1]; let best = null;
+        left.forEach((p, i) => { [[tl, p[0], 'end', false], [tl, p[p.length - 1], 'end', true], [h, p[p.length - 1], 'head', false], [h, p[0], 'head', true]].forEach(([x, y, where, rev]) => {
+            const d = km(x[0], x[1], y[0], y[1]); if (!best || d < best.d) best = {d, i, where, rev}; }); });
+        const p = left.splice(best.i, 1)[0], q = best.rev ? p.slice().reverse() : p;
+        if (best.where === 'end') out.push(q); else out.unshift(q);
+    }
+    return out;
+}
+/** une station sur les morceaux rangés : sa distance à la voie (km) et sa place le long de la voie (km depuis le début) */
+function alongOf(ordered, lat, lon) {
+    const c = Math.cos(lat * Math.PI / 180), X = p => [p[1] * c * 111.32, p[0] * 110.57], [px, py] = X([lat, lon]);
+    let best = {d: Infinity, at: 0}, off = 0;
+    for (const p of ordered) for (let i = 1; i < p.length; i++) {
+        const [ax, ay] = X(p[i - 1]), [bx, by] = X(p[i]), dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy, L = Math.sqrt(L2);
+        const u = L2 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L2)) : 0, d = Math.hypot(ax + u * dx - px, ay + u * dy - py);
+        if (d < best.d) best = {d, at: off + u * L};
+        off += L;
+    }
+    return best;
+}
+/**
+ * 🚧 les lignes futures faites seulement de voies (railway=construction|proposed + construction|proposed=subway|light_rail|tram|monorail,
+ * ou rail pour un train de banlieue ; construction:railway=… sans railway) : voies réunies par nom (« Ligne 15 Sud »), sinon par numéro
+ * (ref, line), les voies sans nom ni numéro rattachées à la ligne qu'elles touchent (sinon laissées) ; seulement dans le carré de la
+ * ville, au moins TRACK_MIN_KM ; les stations futures à moins de TRACK_NEAR_KM de la voie, dans l'ordre le long de la voie ; l'année :
+ * opening_date / construction:end_date des voies, sinon Wikidata (wikidata= de la voie), sinon la plus proche des stations. Une ligne
+ * future déjà connue par sa relation (même nom, ou au moins deux stations en commun) n'est pas refaite : elle prend le tracé s'il lui manque.
+ * Ajoute les lignes à « lines » (state construction | proposed) et leur id aux stations ; renvoie les lignes ajoutées.
+ */
+function trackLines(osm, stations, lines, box, wdLines = new Map()) {
+    const inB = p => !box || (p[1] >= box[0] && p[1] <= box[2] && p[0] >= box[1] && p[0] <= box[3]);
+    const tracks = [...osm.ways.values()].map(w => ({w, k: trackOf(w.tags)})).filter(x => x.k && x.w.coords.length > 1);
+    if (!tracks.length) return [];
+    // 1. les voies nommées (ou numérotées) en groupes ; 2. les autres rattachées par leurs nœuds ; 3. un groupe numéroté seul rejoint le groupe nommé du même numéro
+    const groups = new Map(), byNode = new Map(), gOf = new Map();
+    const put = (key, x) => { let g = groups.get(key); if (!g) groups.set(key, g = {key, ways: []}); g.ways.push(x); gOf.set(x.w.id, g); x.w.refs.forEach(n => { if (!byNode.has(n)) byNode.set(n, new Set()); byNode.get(n).add(g); }); };
+    const loose = [];
+    for (const x of tracks) { const t = x.w.tags, fam = familyOf(x.k.mode), nm = fold(t.name), rf = fold(refOfTrack(t));
+        if (nm) put(`${fam}|n|${nm}`, x); else if (rf) put(`${fam}|r|${rf}`, x); else loose.push(x); }
+    for (let more = true; more && loose.length;) { more = false;
+        for (let i = loose.length - 1; i >= 0; i--) { const x = loose[i], fam = familyOf(x.k.mode);
+            const g = x.w.refs.map(n => [...(byNode.get(n) || [])].find(y => y.key.startsWith(fam + '|'))).find(Boolean);
+            if (g) { put(g.key, x); loose.splice(i, 1); more = true; } } }
+    for (const g of [...groups.values()].filter(g => g.key.split('|')[1] === 'r')) {
+        const [fam, , rf] = g.key.split('|'), named = [...groups.values()].filter(h => h !== g && h.key.startsWith(fam + '|n|') && fold(refOfTrack(h.ways[0].w.tags)) === rf);
+        if (named.length === 1) { named[0].ways.push(...g.ways); groups.delete(g.key); }
+    }
+    const byId = new Map(stations.map(s => [s.id, s])), added = [];
+    for (const g of groups.values()) {
+        const tagsOf = k => g.ways.map(x => x.w.tags[k]).find(v => v && String(v).trim()) || '';
+        // le mode et l'état de la ligne : ceux de la plus grande longueur de voies
+        const lenBy = {}; g.ways.forEach(x => { const L = lenKm(x.w.coords); lenBy['m' + x.k.mode] = (lenBy['m' + x.k.mode] || 0) + L; lenBy['s' + x.k.state] = (lenBy['s' + x.k.state] || 0) + L; });
+        const mode = Object.keys(TRACK_MODE).map(k => TRACK_MODE[k]).sort((a, b) => (lenBy['m' + b] || 0) - (lenBy['m' + a] || 0))[0];
+        const state = (lenBy.sconstruction || 0) >= (lenBy.sproposed || 0) ? 'construction' : 'proposed';
+        // le tracé : coupé au carré de la ville
+        const cut = []; chainWays(g.ways.map(x => x.w)).forEach(p => { let cur = null; p.forEach(q => { if (inB(q)) { if (!cur) cut.push(cur = []); cur.push(q); } else cur = null; }); });
+        const parts = cut.filter(p => p.length > 1), total = parts.reduce((a, p) => a + lenKm(p.map(([la, lo]) => [lo, la])), 0);
+        if (total < TRACK_MIN_KM) continue;
+        const ordered = orderParts(parts);
+        // les stations futures près de la voie, dans l'ordre ; deux quais d'une même station (même nom, < 350 m) : la plus proche
+        const near = [];
+        for (const s of stations) { if (!s.fut || !compatible(s.kind, mode) || !inB([s.lat, s.lon])) continue; const a = alongOf(ordered, s.lat, s.lon); if (a.d <= TRACK_NEAR_KM) near.push({s, ...a}); }
+        near.sort((a, b) => a.d - b.d);
+        const kept = []; near.forEach(n => { if (!kept.some(k => fold(k.s.name) === fold(n.s.name) && km(k.s.lat, k.s.lon, n.s.lat, n.s.lon) < .35)) kept.push(n); });
+        const stops = kept.sort((a, b) => a.at - b.at).map(n => n.s.id);
+        if (stops.length < 2 && total < 2 * TRACK_MIN_KM) continue;
+        const name = String(tagsOf('name')).slice(0, 120), ref = refOfTrack({ref: tagsOf('ref'), line: tagsOf('line'), name});
+        // déjà là par sa relation (même nom, ou deux stations en commun, ou la moitié des siennes) : elle prend le tracé, rien de plus
+        const fam = familyOf(mode), twin = lines.find(l => FUT_STATES.has(l.state) && familyOf(l.mode) === fam && ((name && fold(l.name) === fold(name)) || (() => { const sh = l.stops.filter(x => stops.includes(x)).length; return sh >= 2 || (sh && sh >= Math.min(l.stops.length, stops.length) / 2); })()));
+        const geo = ordered.map(p => simplify(p, 8).map(([la, lo]) => [R5(la), R5(lo)])).filter(p => p.length > 1).slice(0, 80);
+        let opened = Math.min(...g.ways.map(x => yearOf(x.w.tags.opening_date || x.w.tags['construction:end_date'] || x.w.tags['proposed:opening_date'])).filter(Boolean));
+        const wd = /^Q\d+$/.test(tagsOf('wikidata')) ? tagsOf('wikidata') : /^Q\d+$/.test(tagsOf('line:wikidata')) ? tagsOf('line:wikidata') : '';
+        if (!Number.isFinite(opened)) opened = wdLines.get(wd)?.opened || null;
+        if (!opened) { const ys = stops.map(x => byId.get(x)?.opened).filter(y => y && y > NOW_Y); opened = ys.length ? Math.min(...ys) : null; }
+        if (twin) { if (!twin.geo?.length && geo.length) twin.geo = geo; twin.opened ||= opened; continue; }
+        const id = `w${Math.min(...g.ways.map(x => x.w.id))}`;
+        const same = lines.find(l => l.ref && ref && fold(l.ref) === fold(ref) && familyOf(l.mode) === fam && l.colour);
+        const line = {id, ref, name: name || ref, mode, colour: colour(tagsOf('colour') || tagsOf('color')) || same?.colour || '', network: String(tagsOf('network')).slice(0, 80), opened, closed: null,
+            state, wd, osm: `way/${id.slice(1)}`, stops, src: 'voies'};
+        if (!line.name) continue;
+        if (geo.length) line.geo = geo;
+        lines.push(line); added.push(line);
+        stops.forEach(sid => { const s = byId.get(sid); if (s && !s.lines.includes(id)) s.lines.push(id); });
+    }
+    return added;
+}
+const FUT_STATES = new Set(['construction', 'proposed']);
+
 /** les deux sources réunies : Wikidata complète OpenStreetMap (dates, image), et ajoute ce qu'OSM n'a plus (gares fermées) */
 function joinWikidata(stations, W, {box = null} = {}) {
     const byWd = new Map(stations.filter(s => s.wd).map(s => [s.wd, s])), byNode = new Map(stations.filter(s => s.osm.startsWith('node/')).map(s => [Number(s.osm.slice(5)), s]));
@@ -379,6 +512,10 @@ function buildVille(conf, src) {
     const W = wdStations(src.wd);
     joinWikidata(st, W, {box});
     const wdLine = W.lines;
+    // 🚧 les lignes futures qui ne sont que des voies (après Wikidata : ses stations futures y prennent place aussi)
+    trackLines(osm, st, lines, box, wdLine);
+    const lineMode = new Map(lines.map(l => [l.id, l.mode]));
+    st.forEach(s => { if (s.fut && s.kind === 'gare' && s.lines.length && s.lines.every(x => ['subway', 'light_rail', 'monorail'].includes(lineMode.get(x)))) s.kind = 'metro'; });
     lines.forEach(l => { const w = l.wd && wdLine.get(l.wd); if (w) { l.opened ||= w.opened; l.closed ||= w.closed; } if (l.state === 'open' && l.opened > NOW_Y) l.state = 'construction'; });
     // les sorties de métro : comptées pour la station la plus proche (400 m)
     // et gardées une à une (exits[id de station] : [lat, lon, numéro, nom, fauteuil y|n|l|'', escalier|esc|lift|'', 1 = sortie seulement, osm])
@@ -471,5 +608,5 @@ function main() {
     console.log(`${w.id} : ${w.rows} stations, ${pack.lines.length} lignes, ${pack.old.length} anciennes voies de tram${kind === 'pays' ? `, ${pack.systems.length} réseaux de tram` : ''}, ${Object.keys(pack.images).length} images, ${(w.size / 1e6).toFixed(2)} Mo`);
 }
 
-module.exports = {parseOpl, yearOf, fold, stationKind, osmStations, osmLines, oldTrams, wdStations, wdSystems, joinWikidata, buildVille, buildPays, indexFrom, indexText, pick, readJ, packOf, FIELDS, colour, PACK_V, LICENCE};
+module.exports = {parseOpl, yearOf, fold, stationKind, osmStations, osmLines, trackLines, trackOf, refOfTrack, oldTrams, wdStations, wdSystems, joinWikidata, buildVille, buildPays, indexFrom, indexText, pick, readJ, packOf, FIELDS, colour, PACK_V, LICENCE};
 if (require.main === module) { try { main(); } catch (e) { console.error(e.stack || e); process.exit(1); } }

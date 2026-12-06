@@ -91,12 +91,47 @@
   <node id="1088" version="1" lat="49.97" lon="8.005"><tag k="railway" v="station"/><tag k="train" v="yes"/><tag k="name" v="Tannstadt Süd"/></node>
   <node id="1089" version="1" lat="50.002" lon="8.01"><tag k="railway" v="station"/><tag k="station" v="subway"/><tag k="name" v="Tannstadt Rathaus"/></node>
   <node id="1090" version="1" lat="50.008" lon="8.03"><tag k="railway" v="station"/><tag k="station" v="subway"/><tag k="name" v="Tannstadt Zoo"/></node>
+  <node id="1100" version="1" lat="48.8" lon="2.4"></node>
+  <node id="1101" version="1" lat="48.802" lon="2.42"></node>
+  <node id="1102" version="1" lat="48.804" lon="2.435"></node>
+  <node id="1103" version="1" lat="48.806" lon="2.45"></node>
+  <node id="1104" version="1" lat="48.808" lon="2.47"></node>
+  <node id="1105" version="1" lat="48.8085" lon="2.4695"><tag k="railway" v="construction"/><tag k="construction" v="station"/><tag k="station" v="subway"/><tag k="name" v="Durand – Valombre"/></node>
+  <node id="1106" version="1" lat="48.8005" lon="2.4005"><tag k="construction:railway" v="station"/><tag k="station" v="subway"/><tag k="name" v="Mazaud"/></node>
+  <node id="1107" version="1" lat="48.8048" lon="2.436"><tag k="railway" v="construction"/><tag k="construction" v="station"/><tag k="station" v="subway"/><tag k="name" v="Lacombe"/></node>
+  <node id="1108" version="1" lat="48.803" lon="2.43"><tag k="railway" v="construction"/><tag k="construction" v="tram_stop"/><tag k="name" v="Valombre (tram)"/></node>
+  <node id="1110" version="1" lat="48.79" lon="2.23"></node>
+  <node id="1111" version="1" lat="48.791" lon="2.26"></node>
+  <node id="1112" version="1" lat="48.792" lon="2.29"></node>
+  <node id="1113" version="1" lat="48.7905" lon="2.232"><tag k="proposed:railway" v="station"/><tag k="station" v="light_rail"/><tag k="name" v="Valombre-Nord"/></node>
+  <node id="1114" version="1" lat="48.7915" lon="2.288"><tag k="railway" v="proposed"/><tag k="proposed" v="station"/><tag k="station" v="light_rail"/><tag k="name" v="Lacombe-Ouest"/></node>
+  <node id="1120" version="1" lat="48.825" lon="2.262"></node>
+  <node id="1121" version="1" lat="48.812" lon="2.302"></node>
+  <node id="1122" version="1" lat="48.788" lon="2.367"></node>
+  <node id="1130" version="1" lat="48.85" lon="2.3"></node>
+  <node id="1131" version="1" lat="48.852" lon="2.302"></node>
+  <node id="1132" version="1" lat="48.94" lon="2.3"></node>
+  <node id="1133" version="1" lat="48.94" lon="2.36"></node>
+  <node id="1134" version="1" lat="48.94" lon="2.22"></node>
+  <node id="1135" version="1" lat="48.94" lon="2.28"></node>
+  <node id="1136" version="1" lat="48.945" lon="2.4"></node>
+  <node id="1137" version="1" lat="49.05" lon="2.4"></node>
   <way id="5000" version="1"><nd ref="1008"/><nd ref="1009"/><nd ref="1010"/><tag k="railway" v="subway"/></way>
   <way id="5001" version="1"><nd ref="1011"/><nd ref="1012"/><nd ref="1013"/><tag k="railway" v="subway"/></way>
   <way id="5002" version="1"><nd ref="1014"/><nd ref="1015"/><nd ref="1016"/><nd ref="1017"/><tag k="railway" v="subway"/></way>
   <way id="5003" version="1"><nd ref="1051"/><nd ref="1052"/><nd ref="1053"/><nd ref="1054"/><nd ref="1055"/><nd ref="1056"/><tag k="railway" v="rail"/></way>
   <way id="5004" version="1"><nd ref="1057"/><nd ref="1058"/><nd ref="1059"/><tag k="railway" v="rail"/></way>
   <way id="5005" version="1"><nd ref="1060"/><nd ref="1061"/><nd ref="1062"/><tag k="railway" v="rail"/></way>
+  <way id="5100" version="1"><nd ref="1100"/><nd ref="1101"/><nd ref="1102"/><tag k="railway" v="construction"/><tag k="construction" v="subway"/><tag k="name" v="Ligne 16"/><tag k="ref" v="16"/><tag k="colour" v="#F3A4BA"/><tag k="construction:end_date" v="2030"/><tag k="network" v="Métro de Lutèce"/></way>
+  <way id="5101" version="1"><nd ref="1102"/><nd ref="1103"/><tag k="railway" v="construction"/><tag k="construction" v="subway"/><tag k="tunnel" v="yes"/></way>
+  <way id="5102" version="1"><nd ref="1104"/><nd ref="1103"/><tag k="railway" v="construction"/><tag k="construction" v="subway"/><tag k="name" v="Ligne 16"/></way>
+  <way id="5110" version="1"><nd ref="1110"/><nd ref="1111"/><nd ref="1112"/><tag k="railway" v="proposed"/><tag k="proposed" v="light_rail"/><tag k="name" v="Ligne 18"/><tag k="wikidata" v="Q90009018"/></way>
+  <way id="5120" version="1"><nd ref="1120"/><nd ref="1121"/><tag k="railway" v="construction"/><tag k="construction" v="subway"/><tag k="name" v="Ligne 15 Sud"/><tag k="ref" v="15"/></way>
+  <way id="5121" version="1"><nd ref="1121"/><nd ref="1122"/><tag k="railway" v="construction"/><tag k="construction" v="subway"/><tag k="name" v="Ligne 15 Sud"/><tag k="ref" v="15"/></way>
+  <way id="5130" version="1"><nd ref="1130"/><nd ref="1131"/><tag k="railway" v="construction"/><tag k="construction" v="subway"/><tag k="name" v="Raccordement Valombre"/></way>
+  <way id="5131" version="1"><nd ref="1132"/><nd ref="1133"/><tag k="railway" v="construction"/><tag k="construction" v="rail"/></way>
+  <way id="5132" version="1"><nd ref="1134"/><nd ref="1135"/><tag k="railway" v="construction"/><tag k="construction" v="rail"/><tag k="name" v="LGV Valombre – Lacombe"/><tag k="network" v="SNCF Réseau"/></way>
+  <way id="5133" version="1"><nd ref="1136"/><nd ref="1137"/><tag k="railway" v="construction"/><tag k="construction" v="subway"/><tag k="name" v="Ligne 17"/></way>
   <relation id="7000" version="1"><member type="way" ref="5000" role=""/><member type="way" ref="5001" role=""/><member type="node" ref="1000" role="stop"/><member type="node" ref="1001" role="stop"/><member type="node" ref="1002" role="stop"/><member type="node" ref="1003" role="stop"/><member type="node" ref="1004" role="stop"/><tag k="type" v="route"/><tag k="route" v="subway"/><tag k="ref" v="13"/><tag k="name" v="Métro 13 : Montparnasse → Saint-Denis"/></relation>
   <relation id="7001" version="1"><member type="way" ref="5001" role=""/><member type="way" ref="5000" role=""/><member type="node" ref="1004" role="stop"/><member type="node" ref="1003" role="stop"/><member type="node" ref="1002" role="stop"/><member type="node" ref="1001" role="stop"/><member type="node" ref="1000" role="stop"/><tag k="type" v="route"/><tag k="route" v="subway"/><tag k="ref" v="13"/><tag k="name" v="Métro 13 : Saint-Denis → Montparnasse"/></relation>
   <relation id="7002" version="1"><member type="way" ref="5000" role=""/><member type="way" ref="5002" role=""/><member type="node" ref="1000" role="stop"/><member type="node" ref="1001" role="stop"/><member type="node" ref="1002" role="stop"/><member type="node" ref="1005" role="stop"/><member type="node" ref="1006" role="stop"/><member type="node" ref="1007" role="stop"/><tag k="type" v="route"/><tag k="route" v="subway"/><tag k="ref" v="13"/><tag k="name" v="Métro 13 : Montparnasse → Les Courtilles"/></relation>

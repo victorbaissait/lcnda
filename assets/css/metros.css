@@ -32,6 +32,9 @@
 .mtr-pick-grp { border: 2px solid #111; border-radius: 0; margin: 0 0 8px; padding: 4px 8px; min-width: 0; }
 .mtr-pick-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 4px 0; overflow-wrap: anywhere; }
 .mtr-pick-row input { flex: none; }
+.mtr-pick-grp.is-fut { border-style: dashed; }
+.mtr-pick-futon { font-weight: 700; }
+.mtr-pick-grp[hidden] { display: none; }
 .mtr-near-line { overflow-wrap: anywhere; }
 @media (max-width: 480px) { .mtr-cat-row { flex-direction: column; align-items: flex-start; } .mtr-cat-act { text-align: left; max-width: 100%; } .mtr-dl { grid-template-columns: 1fr; } .mtr-dl dt { margin-top: 4px; } }
 :root[data-theme="dark"] .mtr-line > i, :root[data-theme="dark"] .mtr-fig, :root[data-theme="dark"] .mtr-bar, :root[data-theme="dark"] .mtr-pick-grp { border-color: #e8e8e8; }

@@ -15,7 +15,9 @@
  *  - La fiche d'une ligne : bandeau de sa couleur, terminus, chiffres (arrêts, longueur ≈, ouverture, correspondances), comment elle a
  *    grandi (arrêts ouverts par année), les arrêts dans l'ordre sur un trait de sa couleur avec leurs correspondances, sources ↗ ;
  *    « 📊 En faire un diagramme » dit clairement qu'un nouveau diagramme « Plan de métro » est créé dans l'onglet Diagrammes.
- *  - Diagrammes, 🚇 Plan de métro : « Partir des données » → « 🚇 Un vrai réseau… » (une ville installée, ses lignes au choix).
+ *  - Diagrammes, 🚇 Plan de métro : « Partir des données » → « 🚇 Un vrai réseau… » (une ville installée, ses lignes au choix) : toutes
+ *    les branches (« 13 → Les Courtilles »), chaque tronçon une fois ; 🚧 lignes futures au choix (décochées au départ), en pointillé
+ *    (futDash : ajouté à ce que rend heritage-diagram-logigramme.js, qui n'est pas touché).
  *  - 🗺 Plan du réseau (networkPlan) : la carte d'une ville installée, chaque ligne d'un trait de sa couleur, stations en ronds blancs
  *    cerclés de noir (correspondances plus grosses) ; à gauche : 🔎 une station, opacité (fond / lignes), pastilles rondes des lignes
  *    (montrer / cacher, Toutes / Aucune), Stations / 👻 fermées / 🚪 Sorties (zoom ≥ 16) ; tracé « d'une station à l'autre (comme
@@ -25,7 +27,7 @@
  *    La carte des listes (lignes, stations) dessine aussi le tracé des lignes et les stations (mapLayer / mapPoint du moteur).
  *  - La fiche d'une personne (🌍 Le monde autour) : les gares et arrêts près de ses lieux, à son époque (seulement ceux déjà ouverts).
  * window.LCNDA_EXT.metros = {index, refresh, installedList, isInstalled, packName, approx, entryOf, load, loadAll, offerHtml, install, remove,
- *   catalogDialog, stationCard, lineCard, nearPlace, nearLife, metroSpec, pickNetwork, stationRows, lineRows, oldRows, wireDiagram}
+ *   catalogDialog, stationCard, lineCard, nearPlace, nearLife, metroSpec, futDash, pickNetwork, stationRows, lineRows, oldRows, wireDiagram}
  *  - ⑂ Les branches d'une ligne (br, packs PACK_V 2) dessinées chacune, le tronc une seule fois ; les arrêts remis en ordre (cleanSeq :
  *    un arrêt revu plus loin, le retour au premier arrêt seulement pour une vraie boucle, un saut > 6 × la médiane coupé), aussi pour
  *    les vieux packs (le trait Asnières → Noisy-le-Sec du T1 de Paris) ; groupes du plan : Métro, Tram, Trains de banlieue / RER,
@@ -393,14 +395,37 @@
     }
 
     /* ─────────── 🚇 le plan de métro d'un vrai réseau (diagramme « metro ») ─────────── */
-    /** spec du diagramme : une ligne par ligne choisie, ses arrêts dans l'ordre ; geo : les arrêts à leur vraie place (o.pos) */
+    /** spec du diagramme : une ligne par ligne choisie, ses arrêts dans l'ordre ; geo : les arrêts à leur vraie place (o.pos).
+     *  ⑂ Chaque branche (br) aussi : la plus longue sous le nom de la ligne, puis chaque autre branche à partir de la fourche, sous
+     *  « <numéro> → <terminus> » (même couleur) ; un tronçon déjà dessiné ne l'est jamais deux fois. 🚧 Une ligne future (fut) :
+     *  « 🚧 <ligne> (<année prévue>) », dessinée en pointillé (FUT_MARK : marque lue par le dessin, wireDiagram) ; une station future :
+     *  la note « 🚧 en travaux · ouverture prévue en … » (au survol), rond creux. */
+    const FUT_MARK = '🚧';
     function metroSpec(P, lineIds, {geo = true, dates = true} = {}) {
         const ls = lineIds.map(id => P.byLine.get(id)).filter(l => l && l.stops.length > 1);
+        const N = netOf(P), gk = s => (N.ofStation.get(s.id) || s).id;
         const names = new Map(), used = new Set();
-        const label = l => { let b = lineLabel(l).slice(0, 60), x = b, i = 2; while (used.has(x)) x = `${b} (${i++})`; used.add(x); return x; };
+        const label = (b, max = 60) => { b = String(b).slice(0, max); let x = b, i = 2; while (used.has(x)) x = `${b.slice(0, max - 5)} (${i++})`; used.add(x); return x; };
         const lines = [], rows = [];
-        ls.forEach(l => { const nm = label(l); lines.push({name: nm, ...(l.colour ? {color: l.colour} : {})});
-            l.stops.map(x => P.byId.get(x)).filter(Boolean).forEach(s => { const stop = s.name.slice(0, 80); names.set(stop, s); if (rows.length < 2000) rows.push({line: nm, stop, date: dates && effOpen(s) ? String(effOpen(s)) : ''}); }); });
+        const futName = l => `${FUT_MARK} ${lineLabel(l).slice(0, 40)} (${l.opened ? String(l.opened) : l.state === 'construction' ? T('en travaux') : T('en projet')})`;
+        ls.forEach(l => {
+            const base = l.fut ? futName(l) : lineLabel(l).slice(0, 60);
+            // les morceaux à dessiner : chaque branche, sans les tronçons déjà faits (une branche commence à sa fourche)
+            const cl = cleaned(P, l).pieces, seqs = cl.length ? cl : [l.stops.map(x => P.byId.get(x)).filter(Boolean)], done = new Set(), seen = new Set(), pieces = [];
+            seqs.forEach(b => { let cur = null;
+                for (let i = 1; i < b.length; i++) { const a = gk(b[i - 1]), c = gk(b[i]), k = a < c ? `${a}|${c}` : `${c}|${a}`;
+                    if (a === c) continue;
+                    if (done.has(k)) { cur = null; continue; } done.add(k);
+                    if (!cur) { cur = {st: [b[i - 1]]}; pieces.push(cur); } cur.st.push(b[i]); } });
+            pieces.forEach((pc, k) => {
+                // le terminus d'une branche : le bout qui n'était pas encore desservi (l'autre bout est la fourche)
+                const end = !k ? null : !seen.has(gk(pc.st[0])) ? pc.st[0] : pc.st[pc.st.length - 1];
+                const short = `${l.fut ? FUT_MARK + ' ' : ''}${String(l.ref || lineLabel(l)).slice(0, 20)}`, nm = label(!k ? base : `${short} → ${end.name.slice(0, 34)}`);
+                pc.st.forEach(s => seen.add(gk(s)));
+                lines.push({name: nm, ...(l.colour ? {color: l.colour} : {}), ...(l.fut ? {fut: l.state} : {})});
+                pc.st.forEach(s => { const stop = s.name.slice(0, 80); names.set(stop, s); if (rows.length < 2000) rows.push({line: nm, stop, date: dates && effOpen(s) ? String(effOpen(s)) : '', ...(s.fut ? {note: `${FUT_MARK} ${futText({...s, opened: effOpen(s)})}`} : {})}); });
+            });
+        });
         const o = {title: T('{v} : le réseau', {v: P.n}), pos: {}, labels: 'tilt', dates: !!dates, source: T('Source : OpenStreetMap (© les contributeurs d’OpenStreetMap, ODbL) ; Wikidata (CC0)')};
         if (geo && names.size > 1) {
             const pts = [...names.values()], lat0 = pts.reduce((a, s) => a + s.lat, 0) / pts.length, lon0 = pts.reduce((a, s) => a + s.lon, 0) / pts.length, c = Math.cos(lat0 * Math.PI / 180);
@@ -409,6 +434,21 @@
             names.forEach((s, n) => { o.pos[n] = [Math.round((s.lon - lon0) * c * S), Math.round(-(s.lat - lat0) * S)]; });
         }
         return {kind: 'metro', o, lines, rows};
+    }
+    /** 🚧 le plan de métro dessiné : les lignes marquées « 🚧 » en pointillé, leurs arrêts qui ne sont que futurs en rond creux (le
+     *  dessin lui-même est dans heritage-diagram-logigramme.js : on ne fait qu'ajouter le pointillé à ce qu'il rend) */
+    function futDash(out, spec) {
+        if (!out || typeof out.svg !== 'string' || !out.svg.includes(FUT_MARK)) return out;
+        const fut = new Set(), now = new Set();
+        // une station seulement future : sa note « 🚧 en travaux · ouverture prévue en … » (une station ouverte où passera une ligne future reste pleine)
+        (Array.isArray(spec?.rows) ? spec.rows : []).forEach(r => { if (!r || !r.stop) return; (String(r.note || '').trim().startsWith(FUT_MARK) ? fut : now).add(String(r.stop).replace(/\s+/g, ' ').trim()); });
+        const unesc = x => x.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+        // le pointillé suit l'épaisseur du trait (bouts arrondis : le vide paraît plus court de l'épaisseur)
+        const dash = attrs => { const w = Number((attrs.match(/stroke-width="([\d.]+)"/) || [])[1]) || 7; return `stroke-dasharray="${Math.round(w * 1.6 * 10) / 10} ${Math.round(w * 2.2 * 10) / 10}"`; };
+        let svg = out.svg.replace(/(<g data-lg-line="\d+"><title>)([^<]*)(<\/title><path )([^>]*>)/g, (m, a, t, b, rest) => (unesc(t).trim().startsWith(FUT_MARK) && !/stroke-dasharray/.test(rest) ? `${a}${t}${b}${dash(rest)} class="mtr-dg-fut" ${rest}` : m));
+        svg = svg.replace(/(<line [^>]*?)(\/>)(?=<text[^>]*>🚧)/g, (m, a, b) => (/stroke-dasharray/.test(a) ? m : `${a} ${dash(a)}${b}`));
+        svg = svg.replace(/(<g data-lg-node=")([^"]*)("[^>]*>(?:<title>[^<]*<\/title>)?<(?:circle|rect) )(?![^>]*stroke-dasharray)/g, (m, a, n, b) => { const k = unesc(n); return fut.has(k) && !now.has(k) ? `${a}${n}${b}stroke-dasharray="3 3" ` : m; });
+        return {...out, svg};
     }
     /** « 🚇 Un vrai réseau… » : la ville (parmi celles installées), les lignes, à leur vraie place ou non → la spec (ou une erreur si rien) */
     async function pickNetwork(spec = {}) {
@@ -423,8 +463,14 @@
         }
         return new Promise((resolve, reject) => {
             let done = false;
-            const lineBoxes = P => { const grp = new Map(); P.lines.filter(l => l.stops.length > 1).forEach(l => { const m = modeLabel(l.mode); if (!grp.has(m)) grp.set(m, []); grp.get(m).push(l); });
-                let k = 0; const m0 = [...grp.keys()][0]; return [...grp.entries()].map(([m, ls]) => `<fieldset class="mtr-pick-grp"><legend>${esc(m)}</legend>${ls.map(l => `<label class="mtr-pick-row"><input type="checkbox" name="ln" value="${esc(l.id)}"${m === m0 && k++ < 4 ? ' checked' : ''}> ${chip(l)} <small class="muted">${esc(T('{n} arrêts', {n: l.stops.length}))}</small></label>`).join('')}</fieldset>`).join('') || `<p class="muted">${esc(T('Pas de ligne dans ce pack.'))}</p>`; };
+            // ⑂ le nombre d'arrêts : toutes les branches ; 🚧 les lignes futures à part, cachées tant que « Lignes et stations futures » n'est pas coché
+            const nStops = (P, l) => stopsOf(P, l).length || l.stops.length;
+            const row = (P, l, nm, on) => `<label class="mtr-pick-row"><input type="checkbox" name="${nm}" value="${esc(l.id)}"${on ? ' checked' : ''}> ${chip(l)} <small class="muted">${esc(T('{n} arrêts', {n: nStops(P, l)}))}${l.br.length > 1 ? ` · ⑂ ${esc(T('{n} branches', {n: l.br.length}))}` : ''}${l.fut ? ` · 🚧 ${esc(futText(l))}` : ''}</small></label>`;
+            const lineBoxes = P => { const grp = new Map(); P.lines.filter(l => l.stops.length > 1 && !l.fut).forEach(l => { const m = modeLabel(l.mode); if (!grp.has(m)) grp.set(m, []); grp.get(m).push(l); });
+                const fl = P.lines.filter(l => l.stops.length > 1 && l.fut).sort((a, b) => natCmp(a.ref || a.name, b.ref || b.name));
+                let k = 0; const m0 = [...grp.keys()][0]; return ([...grp.entries()].map(([m, ls]) => `<fieldset class="mtr-pick-grp"><legend>${esc(m)}</legend>${ls.map(l => row(P, l, 'ln', m === m0 && k++ < 4)).join('')}</fieldset>`).join('') || `<p class="muted">${esc(T('Pas de ligne dans ce pack.'))}</p>`)
+                    + (fl.length ? `<label class="mtr-pick-row mtr-pick-futon"><input type="checkbox" name="fut" data-mtr-pick-fut> 🚧 ${esc(T('Lignes et stations futures'))} <small class="muted">${esc(T('(en pointillé)'))}</small></label>
+                        <fieldset class="mtr-pick-grp is-fut" data-mtr-pick-futset hidden><legend>🚧 ${esc(T('En projet / en travaux'))}</legend>${fl.map(l => row(P, l, 'lnf', true)).join('')}</fieldset>` : ''); };
             ext.openDialog({eyebrow: `🚇 ${T('UN VRAI RÉSEAU')}`, title: T('Dessiner un vrai réseau'), submitLabel: T('Prendre ce réseau'),
                 body: `<label>${esc(T('Ville'))} <select name="pk" data-mtr-pick-city>${villes.map(id => `<option value="${esc(id)}">${esc(nameOfPack(id))}</option>`).join('')}</select></label>
                     <div data-mtr-pick-lines class="mtr-pick-lines"><p class="muted">${esc(T('Chargement…'))}</p></div>
@@ -433,8 +479,10 @@
                     <p class="muted"><small>${esc(T('Tout reste modifiable ensuite (onglet Données). Sources : OpenStreetMap (ODbL), Wikidata (CC0).'))}</small></p>`,
                 onOpen: d => { const sel = d.querySelector('[data-mtr-pick-city]'), host = d.querySelector('[data-mtr-pick-lines]');
                     const paint = () => load(sel.value).then(P => { host.innerHTML = lineBoxes(P); }).catch(e => { host.innerHTML = `<p class="error">${esc(e.message)}</p>`; });
+                    host.addEventListener('change', e => { if (e.target.matches?.('[data-mtr-pick-fut]')) { const f = host.querySelector('[data-mtr-pick-futset]'); if (f) f.hidden = !e.target.checked; } });
                     sel.addEventListener('change', paint); paint(); d.addEventListener('close', () => { if (!done) reject(new Error(T('Rien n’a été pris.'))); }); },
-                onSubmit: async form => { const P = await load(form.querySelector('[name=pk]').value), ids = [...form.querySelectorAll('input[name=ln]:checked')].map(i => i.value);
+                onSubmit: async form => { const P = await load(form.querySelector('[name=pk]').value), futOn = !!form.querySelector('[data-mtr-pick-fut]')?.checked;
+                    const ids = [...form.querySelectorAll('input[name=ln]:checked')].map(i => i.value).concat(futOn ? [...form.querySelectorAll('input[name=lnf]:checked')].map(i => i.value) : []);
                     if (!ids.length) throw new Error(T('Coche au moins une ligne.'));
                     const s = metroSpec(P, ids, {geo: form.querySelector('[name=geo]').checked, dates: form.querySelector('[name=dates]').checked});
                     done = true; resolve({...spec, ...s, o: {...(spec.o?.palette ? {palette: spec.o.palette} : {}), ...s.o}}); return true; }});
@@ -444,6 +492,8 @@
     function wireDiagram() {
         const K = ext.diagramRender?.KINDS, k = K?.metro; if (!k) return false;
         if (k.app?._mtr) return true;
+        // 🚧 le pointillé des lignes futures : ajouté à ce que rend le plan de métro (le dessin reste celui des diagrammes)
+        if (typeof k.render === 'function' && !k.render._mtr) { const r0 = k.render; k.render = Object.assign((spec, ...a) => futDash(r0(spec, ...a), spec), {_mtr: true}); }
         const old = k.app, label = () => T('🚇 Un vrai réseau (métro, tram) d’une ville téléchargée…');
         k.app = {_mtr: true, title: old?.title || '📋 Modèles prêts', hint: old?.hint || '', done: T('Réseau pris : tout reste modifiable.'),
             get sources() { return [['net:real', label()], ...((old?.sources) || [])]; },
@@ -495,7 +545,7 @@
     }
     /** les morceaux de trait d'une ligne : le long des voies (si le pack a son tracé) ou d'une station à l'autre */
     function pathsOf(P, l, trace) {
-        if (trace === 'geo' && l.geo.length) return l.geo;
+        if ((trace === 'geo' || l.stops.length < 2) && l.geo.length) return l.geo; // (une ligne future sans deux stations connues : sa voie)
         return stopPaths(P, l);
     }
     /** ⟋ d'une station à l'autre : chaque branche de la ligne (l.br ; sinon ses arrêts) remise en ordre (cleanSeq), puis les tronçons
@@ -801,5 +851,5 @@
         if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', boot, {once: true}); else boot();
     }
     ext.metros = {index, refresh, cityName, kindsOf, installedList, isInstalled, packName, approx, entryOf, load, loadAll, normalize, offerHtml, install, remove, updateAll, staleList, catalogDialog, stationCard, lineCard,
-        nearPlace, nearLife, metroSpec, pickNetwork, stationRows, lineRows, oldRows, wireDiagram, registerLists, PACK_RE, networkPlan, netOf, pathsOf, stopPaths, branchesOf, stopsOf, cleanSeq, planPrefs};
+        nearPlace, nearLife, metroSpec, futDash, pickNetwork, stationRows, lineRows, oldRows, wireDiagram, registerLists, PACK_RE, networkPlan, netOf, pathsOf, stopPaths, branchesOf, stopsOf, cleanSeq, planPrefs};
 })(typeof window !== 'undefined' ? window : globalThis);

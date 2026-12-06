@@ -232,6 +232,10 @@ async function scripts() {
         for (let i = 0; i < 150; i++) cat.villes.push({p: 'v' + String.fromCharCode(97 + (i % 26)) + String.fromCharCode(97 + Math.floor(i / 26)), c: 'FR', n: 'V' + i, lat: 45, lon: 4, r: 8, geofabrik: i < 100 ? 'x/a' : 'x/b'});
         const man = {packs: {[`tu-metro_fr_${cat.villes[0].p}`]: {osm: '2026-12-01T20:21:00Z', pv: B.PACK_V, sha256: 'a'.repeat(64)}}};
         assert.equal(PL.items(cat, 'nouvelles', man).items.length, 149); assert.deepEqual(PL.items(cat, 'FR,zz', man).warn, ['zz']);
+        // « nouvelles » : aussi les villes dont le pack déposé est d'une version de fabrication plus ancienne (pv < PACK_V, ou sans pv)
+        const manOld = {packs: {...man.packs, [`tu-metro_fr_${cat.villes[1].p}`]: {osm: 'x', pv: B.PACK_V - 1, sha256: 'e'.repeat(64)}, [`tu-metro_fr_${cat.villes[2].p}`]: {osm: 'x', sha256: 'f'.repeat(64)}}};
+        assert.equal(PL.items(cat, 'nouvelles', manOld).items.length, 149, 'deux packs d’avant : refaits ; celui de la même version : laissé');
+        assert.ok(!PL.items(cat, 'nouvelles', manOld).items.some(i => i.id === cat.villes[0].p)); assert.ok(PL.items(cat, 'nouvelles', manOld).items.some(i => i.id === cat.villes[1].p));
         const its = PL.items(cat, 'tout', man).items, L = PL.lots(cat, its).lots;
         assert.equal(its.length, 151); assert.equal(L.reduce((s, l) => s + l.groups.reduce((a, g) => a + g.items.length, 0), 0), 151, 'rien de perdu');
         assert.ok(L.every(l => l.cost <= PL.BUDGET * 1.1), L.map(l => l.cost).join(',')); assert.ok(L.length >= 2 && L.length <= 6, String(L.length));

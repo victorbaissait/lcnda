@@ -9,9 +9,14 @@ process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '
  *  - Lutèce : métro 13 et 7 à deux branches (Saint-Denis – Université / Les Courtilles ; Mairie d'Ivry / Villejuif – Louis Aragon), une
  *    vraie boucle (2, roundtrip=yes), un tram T1 dont la relation finit par son premier arrêt (le long trait Asnières → Noisy-le-Sec du plan
  *    de Paris), RER A–E (B vers l'aéroport ET Mitry, C à trois branches), Transilien H, J, L, et un TGV, un Intercités, un TER (pas gardés),
- *    la ligne 15 en travaux (ouverture prévue en 2031) avec deux stations futures ;
+ *    la ligne 15 en travaux (ouverture prévue en 2031) avec deux stations futures ; PACK_V 3 : des lignes futures qui ne sont QUE des voies
+ *    (railway=construction + construction=subway, railway=proposed + proposed=light_rail : la 16 « Mazaud – Lacombe – Durand – Valombre »,
+ *    la 18 « Valombre-Nord – Lacombe-Ouest », année par Wikidata), la voie de la 15 (relation déjà là : pas en double, elle prend le tracé),
+ *    et des voies à laisser (raccordement court, voie sans nom, LGV, ligne hors de la ville) ;
  *  - Tannburg : S-Bahn S1 et S8 (un ICE et un RE pas gardés), métro U1.
- * Le pack : br (branches), loop, geo réuni (le tronc une seule fois, coupé au carré de la ville), mode train, fut {lines, rows}, PACK_V 2.
+ * Le pack : br (branches), loop, geo réuni (le tronc une seule fois, coupé au carré de la ville), mode train, fut {lines, rows}, PACK_V 3.
+ * Le diagramme « Plan de métro » (« 🚇 Un vrai réseau… ») : chaque branche (13, 7) sans tronçon en double, le terminus de chaque branche ;
+ * 🚧 les lignes futures au choix (cachées au départ), en pointillé, l'année prévue au survol.
  * Le plan : chaque branche dessinée, aucun trait plus long que 6 × la médiane de la ligne (et 3 km), T1 sans trait d'un terminus à
  * l'autre, le groupe « Trains de banlieue / RER » à montrer / cacher, 🚧 lignes et stations futures (cachées au départ ; en pointillé
  * réglable ; l'année prévue au survol), la fiche d'une ligne à branches, la liste des stations (état « En travaux »).
@@ -45,7 +50,9 @@ function build(p) {
     if (r.status !== 0) throw new Error(r.stderr + r.stdout);
     // Wikidata : une station future connue seulement de Wikidata (P5817 : en travaux) ; rien d'autre
     const wd = p === 'lutece' ? {stations: {results: {bindings: [{s: {value: 'http://www.wikidata.org/entity/Q90009001'}, sLabel: {value: 'Saint-Cloud (15)'}, t: {value: 'http://www.wikidata.org/entity/Q928830'},
-        coord: {value: 'Point(2.215 48.84)'}, open: {value: '2031-01-01T00:00:00Z'}, use: {value: 'http://www.wikidata.org/entity/Q12377751'}}]}}} : {};
+        coord: {value: 'Point(2.215 48.84)'}, open: {value: '2031-01-01T00:00:00Z'}, use: {value: 'http://www.wikidata.org/entity/Q12377751'}}]}},
+        // la ligne 18 (Q90009018, seulement des voies en projet, wikidata= sur la voie) : ouverture prévue en 2033
+        lines: {results: {bindings: [{s: {value: 'http://www.wikidata.org/entity/Q90009001'}, line: {value: 'http://www.wikidata.org/entity/Q90009018'}, lineLabel: {value: 'ligne 18'}, lopen: {value: '2033-01-01T00:00:00Z'}}]}}} : {};
     fs.writeFileSync(path.join(d, 'wd.json'), JSON.stringify(wd)); fs.writeFileSync(path.join(d, 'img.json'), '{}');
     r = spawnSync(process.execPath, [path.join(root, 'scripts/metros-monde/build.js'), 'ville', p, srcDir, out], {env: envB, encoding: 'utf8'});
     if (r.status !== 0) throw new Error(r.stderr + r.stdout);
@@ -62,8 +69,8 @@ async function main() {
     const ends = (P, l) => { const n = nameOf(P); return new Set((l.br || [l.stops]).flatMap(b => [n(b[0]), n(b[b.length - 1])])); };
     const segs = (P, seq) => { const by = new Map(allRows(P).map(r => [r[0], r])); const o = []; for (let i = 1; i < seq.length; i++) { const a = by.get(seq[i - 1]), b = by.get(seq[i]); o.push(km(a[3], a[4], b[3], b[4])); } return o; };
 
-    await t('le pack : PACK_V 2 ; 13 et 7 avec leurs deux branches (br), tous leurs arrêts ; le tronc dessiné une seule fois', () => {
-        assert.equal(B.PACK_V, 2);
+    await t('le pack : PACK_V 3 ; 13 et 7 avec leurs deux branches (br), tous leurs arrêts ; le tronc dessiné une seule fois', () => {
+        assert.equal(B.PACK_V, 3);
         const l13 = line(L, '13'), l7 = line(L, '7'), n = nameOf(L);
         assert.equal(l13.br.length, 2); assert.equal(l7.br.length, 2, 'l’autre sens et le service partiel ne sont pas des branches');
         for (const w of ['Saint-Denis – Université', 'Les Courtilles', 'Montparnasse']) assert.ok(ends(L, l13).has(w), '13 : ' + w);
@@ -105,6 +112,22 @@ async function main() {
         assert.ok(fr.some(r => r[0] === 'Saint-Cloud (15)' && r[2] === 'construction'), 'Wikidata P5817 : en travaux');
         assert.ok(L.rows.every(r => r[8] === 'open' || r[8] === 'closed'));
         const vj = L.rows.find(r => r[1] === 'Villejuif – Louis Aragon'); assert.ok(vj[5].includes(l15.id), 'la station ouverte sait que la 15 y passera');
+    });
+    await t('le pack : 🚧 les lignes futures faites seulement de voies (16 en travaux, 18 en projet) : stations dans l’ordre, tracé, année ; la 15 pas en double ; rien pour les voies à laisser', () => {
+        const n = nameOf(L), l16 = line(L, '16'), l18 = line(L, '18');
+        assert.ok(l16 && L.fut.lines.includes(l16) && !L.lines.some(l => l.ref === '16'), 'la 16 avec les lignes futures (fut), pas avec les ouvertes');
+        assert.deepEqual([l16.state, l16.mode, l16.opened, l16.colour, l16.osm, l16.name], ['construction', 'subway', 2030, '#f3a4ba', 'way/5100', 'Ligne 16'], 'construction:end_date=2030 ; colour= ; la plus petite voie');
+        const s16 = l16.stops.map(n); assert.ok(['Mazaud,Lacombe,Durand – Valombre', 'Durand – Valombre,Lacombe,Mazaud'].includes(s16.join(',')), 'dans l’ordre le long de la voie : ' + s16);
+        assert.ok(!s16.includes('Valombre (tram)'), 'un arrêt de tram futur près d’une voie de métro : pas sur la ligne');
+        const pts = l16.geo.flat(); assert.ok(pts.some(q => q[0] === 48.806 && q[1] === 2.45), 'la voie sans nom qui touche la 16 en fait partie : ' + JSON.stringify(l16.geo));
+        assert.ok(pts.some(q => q[0] === 48.8 && q[1] === 2.4) && pts.some(q => q[0] === 48.808 && q[1] === 2.47), 'les deux bouts');
+        assert.deepEqual([l18.state, l18.mode, l18.opened, l18.stops.map(n).sort().join(',')], ['proposed', 'light_rail', 2033, 'Lacombe-Ouest,Valombre-Nord'], 'en projet ; l’année de Wikidata');
+        const l15 = L.fut.lines.filter(l => l.ref === '15'); assert.equal(l15.length, 1, 'la 15 (relation) et sa voie « Ligne 15 Sud » : une seule ligne');
+        assert.ok(l15[0].geo?.flat().some(q => q[0] === 48.812 && q[1] === 2.302), 'la 15 prend le tracé de sa voie');
+        for (const w of ['Raccordement', 'LGV', 'Ligne 17']) assert.ok(!L.fut.lines.some(l => l.name.includes(w)), w);
+        assert.equal(L.fut.lines.length, 3, L.fut.lines.map(l => l.name).join(', '));
+        const ma = L.fut.rows.find(r => r[1] === 'Mazaud'); assert.ok(ma[5].includes(l16.id) && ma[2] === 'metro' && ma[8] === 'construction');
+        assert.ok(L.rows.every(r => !r[5].includes(l16.id)), 'aucune station ouverte sur la 16');
     });
 
     let chromium = null; try { ({chromium} = require('playwright')); } catch (_) { try { ({chromium} = require('/opt/node22/lib/node_modules/playwright')); } catch (__) {} }
@@ -197,9 +220,14 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.check(`${plan} [data-mtr-pl-show="fut"]`);
             await p.waitForSelector(`${host} .mm-lines polyline.mtr-fut-line`, {timeout: 10000});
             const fl = await p.$$eval(`${host} .mm-lines polyline.mtr-fut-line`, ls => ls.map(l => [l.getAttribute('stroke-dasharray'), l.getAttribute('opacity'), l.querySelector('title')?.textContent || '']));
-            assert.ok(fl.length >= 1 && fl.every(x => x[0] === '10 7' && x[1] === '0.7' && /2031/.test(x[2]) && /travaux/.test(x[2])), JSON.stringify(fl));
+            assert.ok(fl.length >= 3 && fl.every(x => x[0] === '10 7' && x[1] === '0.7' && /travaux|projet/.test(x[2])), JSON.stringify(fl));
+            assert.ok(fl.some(x => /\b15\b/.test(x[2]) && /2031/.test(x[2]) && /travaux/.test(x[2])), '15 : 2031');
+            assert.ok(fl.some(x => /Ligne 16/.test(x[2]) && /2030/.test(x[2]) && /travaux/.test(x[2])), '16 (seulement des voies) : 2030 au survol');
+            assert.ok(fl.some(x => /Ligne 18/.test(x[2]) && /2033/.test(x[2]) && /projet/.test(x[2])), '18 (en projet) : 2033 au survol');
+            assert.ok(await p.$(`${host} .mm-lines polyline.mtr-fut-line[data-mm-line="mtr-l|w5100"]`), 'la 16 dessinée (d’une station à l’autre)');
             const fp = await p.$$eval(`${host} .h-map-point.mtr-fut`, gs => gs.map(g => [g.querySelector('title').textContent, g.querySelector('circle').getAttribute('stroke-dasharray')]));
             assert.ok(fp.some(x => /Fort d'Issy/.test(x[0]) && /2031/.test(x[0]) && x[1]), JSON.stringify(fp));
+            assert.ok(fp.some(x => /Mazaud/.test(x[0]) && x[1]) && fp.some(x => /Durand – Valombre/.test(x[0])), 'les stations de la 16, creuses');
             assert.ok(await p.$(`${plan} [data-mtr-pl-gtog="fut"]`), 'le groupe « En projet / en travaux »');
             assert.match(await p.$eval(`${plan} [data-mtr-pl-grp="fut"]`, g => g.textContent), /En projet \/ en travaux/);
             assert.ok(await p.$$eval(`${plan} [data-mtr-pl-row]`, rs => rs.some(r => /🚧/.test(r.textContent) && /2031/.test(r.textContent))));
@@ -226,6 +254,56 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             }
             await p.evaluate(() => document.documentElement.removeAttribute('data-theme')); await p.setViewportSize({width: 1440, height: 900});
             await p.uncheck(`${plan} [data-mtr-pl-show="fut"]`);
+        });
+        await t('📊 Plan de métro (metroSpec) : 13 et 7 avec toutes leurs branches, chaque tronçon une fois, une ligne par branche (son terminus, même couleur)', async () => {
+            const r = await p.evaluate(async pk => { const M = window.LCNDA_EXT.metros, P = await M.load(pk), id = ref => P.lines.find(l => l.ref === ref && !l.fut).id;
+                const s = M.metroSpec(P, [id('13'), id('7')], {geo: true, dates: true}), by = {}; s.rows.forEach(x => (by[x.line] ||= []).push(x.stop));
+                const edges = []; Object.values(by).forEach(st => st.slice(1).forEach((x, i) => edges.push([st[i], x].sort().join('|'))));
+                return {lines: s.lines, by, edges, colours: P.lines.filter(l => ['13', '7'].includes(l.ref)).map(l => l.colour)}; }, LU);
+            assert.equal(r.lines.length, 4, 'deux lignes, deux branches : ' + r.lines.map(l => l.name).join(' ; '));
+            assert.equal(new Set(r.edges).size, r.edges.length, 'aucun tronçon deux fois');
+            const all = Object.values(r.by).flat();
+            for (const w of ['Saint-Denis – Université', 'Les Courtilles', 'Mairie de Clichy', 'Brochant', 'Montparnasse', 'Villejuif – Louis Aragon', "Mairie d'Ivry", 'Le Kremlin-Bicêtre', 'Opéra']) assert.ok(all.includes(w), w);
+            const br = r.lines.filter(l => / → /.test(l.name)); assert.equal(br.length, 2);
+            assert.ok(br.some(l => /Les Courtilles|Saint-Denis – Université/.test(l.name)) && br.some(l => /Villejuif – Louis Aragon|Mairie d'Ivry/.test(l.name)), 'le terminus de chaque branche : ' + br.map(l => l.name));
+            for (const b of br) { const st = r.by[b.name], term = b.name.split(' → ')[1]; assert.ok(st[0].startsWith(term) || st[st.length - 1].startsWith(term), b.name + ' : ' + st); assert.ok(r.colours.includes(b.color), 'même couleur'); }
+            assert.ok(r.by[br[0].name].length >= 2 && r.by[br[0].name].length < 5, 'une branche part de sa fourche : ' + r.by[br[0].name]);
+        });
+        await t('📊 Plan de métro « 🚇 Un vrai réseau… » : 🚧 lignes futures cachées au départ ; cochées : en pointillé, l’année au survol ; les branches dessinées', async () => {
+            await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+            const pick = async (fut) => {
+                await p.evaluate(() => { window.__ed = window.LCNDA_EXT.openDiagramEditor(null, {kind: 'metro'}); });
+                await p.waitForSelector('dialog.h-dg-dlg[open] [data-dg-preview] svg', {timeout: 20000});
+                await p.click('[data-dg-tab="app"]');
+                await p.waitForSelector('[data-dg-kapp] option[value="net:real"]', {state: 'attached', timeout: 10000});
+                await p.selectOption('[data-dg-kapp]', 'net:real'); await p.click('[data-dg-kappgo]');
+                await p.waitForSelector('dialog[open] [data-mtr-pick-city]', {timeout: 10000});
+                await p.selectOption('dialog[open] [data-mtr-pick-city]', LU);
+                await p.waitForSelector('dialog[open] [data-mtr-pick-lines] [data-mtr-pick-fut]', {timeout: 10000});
+                assert.equal(await p.$eval('dialog[open] [data-mtr-pick-futset]', f => f.hidden), true, '🚧 cachées au départ');
+                assert.ok(!(await p.$$eval('dialog[open] input[name=ln]', is => is.map(i => i.value))).includes('w5100'), 'la 16 pas avec les lignes ouvertes');
+                await p.$$eval('dialog[open] input[name=ln]', is => is.forEach(i => { i.checked = false; }));
+                const id13 = await p.evaluate(async pk => (await window.LCNDA_EXT.metros.load(pk)).lines.find(l => l.ref === '13').id, LU);
+                await p.check(`dialog[open] input[name=ln][value="${id13}"]`);
+                if (fut) { await p.check('dialog[open] [data-mtr-pick-fut]'); assert.equal(await p.$eval('dialog[open] [data-mtr-pick-futset]', f => f.hidden), false);
+                    assert.ok(await p.$eval('dialog[open] input[name=lnf][value="w5100"]', i => i.checked), 'la 16 cochée dans les lignes futures'); }
+                await p.click('dialog[open] .modal-actions [type=submit]');
+                await p.waitForFunction(() => /Plan de métro : \d+ lignes/.test(document.querySelector('dialog.h-dg-dlg[open] [data-dg-preview] svg desc')?.textContent || ''), null, {timeout: 20000});
+                await p.waitForFunction(() => /Les Courtilles/.test(document.querySelector('dialog.h-dg-dlg[open] [data-dg-preview] svg')?.outerHTML || ''), null, {timeout: 20000});
+                const svg = await p.$eval('dialog.h-dg-dlg[open] [data-dg-preview] svg', s => s.outerHTML);
+                if (process.env.MTR_SHOTS) await (await p.$('dialog.h-dg-dlg[open] [data-dg-preview]')).screenshot({path: path.join(process.env.MTR_SHOTS, `diagramme-${fut ? 'futur' : 'branches'}.png`)});
+                await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => { d.close(); d.remove(); }));
+                return svg;
+            };
+            const s0 = await pick(false);
+            for (const w of ['Les Courtilles', 'Saint-Denis – Université', 'Mairie de Clichy', 'Montparnasse', ' → ']) assert.ok(s0.includes(w), w);
+            assert.ok(!s0.includes('mtr-dg-fut') && !s0.includes('🚧'), 'pas de ligne future sans la cocher');
+            const s1 = await pick(true);
+            assert.match(s1, /<path [^>]*stroke-dasharray="[\d.]+ [\d.]+"[^>]*class="mtr-dg-fut"/, 'la 16 en pointillé');
+            assert.match(s1, /<title>🚧 [^<]*16[^<]*2030[^<]*<\/title>/, 'l’année prévue au survol');
+            for (const w of ['Mazaud', 'Lacombe', 'Durand – Valombre', 'Les Courtilles']) assert.ok(s1.includes(w), w);
+            assert.match(s1, /data-lg-node="Mazaud"[^>]*><title>Mazaud — 2030 — 🚧 en travaux · ouverture prévue en 2030<\/title><(?:circle|rect) stroke-dasharray/, 'une station seulement future : rond creux (pointillé), « en travaux · 2030 » au survol');
+            assert.doesNotMatch(s1, /data-lg-node="Villejuif – Louis Aragon"[^>]*>(?:<title>[^<]*<\/title>)?<(?:circle|rect) stroke-dasharray/, 'une station ouverte où passera la 15 : pleine');
         });
         await t('la fiche de la 13 : ses branches (terminus, « Branche vers … », tous ses arrêts) ; la liste des stations : « En travaux » (filtre État)', async () => {
             await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));

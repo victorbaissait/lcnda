@@ -11,7 +11,8 @@
 #  Ville : station=subway, railway=station|halt|tram_stop|subway_entrance, les lignes route=subway|light_rail|tram|trolleybus|
 #          funicular|monorail|train (et leurs route_master ; train : build.js ne garde que les trains de banlieue — RER, Transilien,
 #          S-Bahn… —, coupés au carré de la ville), les lignes et stations futures (construction:/proposed:route, construction:/
-#          proposed:railway=station…, railway=construction|proposed), les anciennes voies de tram (disused:/abandoned:/razed:/historic:railway=tram).
+#          proposed:railway=station…, railway=construction|proposed : stations ET voies, dont build.js fait les lignes futures qui
+#          n'ont pas de relation ; construction:/proposed:railway=subway|light_rail|tram|monorail|rail), les anciennes voies de tram (disused:/abandoned:/razed:/historic:railway=tram).
 #  Pays  : les gares et haltes (railway=station|halt, et les anciennes : disused:/abandoned:/razed:railway=station|halt,
 #          historic=railway_station), les anciennes voies de tram.
 #   bash scripts/metros-monde/sources.sh extrait <chemin geofabrik> <dossier>        (télécharge l'extrait dans <dossier>/_extraits)
@@ -47,6 +48,7 @@ VILLE_FILTERS=(nwr/railway=station,halt,tram_stop,subway_entrance nwr/station=su
   r/route=subway,light_rail,tram,trolleybus,funicular,monorail,train r/route_master=subway,light_rail,tram,trolleybus,funicular,monorail,train
   r/construction:route=subway,light_rail,tram,monorail,train r/proposed:route=subway,light_rail,tram,monorail,train
   nwr/construction:railway=station,halt,tram_stop nwr/proposed:railway=station,halt,tram_stop nwr/railway=construction,proposed
+  w/construction:railway=subway,light_rail,tram,monorail,rail w/proposed:railway=subway,light_rail,tram,monorail,rail
   w/disused:railway=tram w/abandoned:railway=tram w/razed:railway=tram w/historic:railway=tram)
 # le carré autour du centre (r km), en degrés : 1° de latitude ≈ 111 km
 BOXJQ='. as $v | ($v.r / 111.0) as $dl | ($v.r / (111.0 * ((($v.lat | fabs) * 3.14159265 / 180) | cos))) as $dw'

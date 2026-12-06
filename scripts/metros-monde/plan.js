@@ -10,7 +10,8 @@
  *   node plan.js fusion <sommaire en ligne> <dossier des morceaux> <index> <sortie>
  *        → le sommaire (telech-u-manifest.json) et l'index (metros-monde.json) réunis : les morceaux (parts/*.json, un par pack
  *          fabriqué, de tous les lots) sur le sommaire en ligne ; fait par UN seul travail à la fin (aucune course entre les lots)
- * « quoi » : villes | pays | tout | nouvelles (les villes sans pack déposé) | une liste (paris,lyon,FR,nouvelles…).
+ * « quoi » : villes | pays | tout | nouvelles (les villes sans pack déposé, ou au pack d'une version de fabrication plus ancienne :
+ *   pv < PACK_V) | une liste (paris,lyon,FR,nouvelles…).
  * Les extraits Geofabrik et leur poids : villes.json (« extraits », refait par decouvrir-villes.js).
  */
 const fs = require('node:fs');
@@ -32,7 +33,8 @@ function items(cat, quoi, manifest = {packs: {}}) {
     for (const t of toks) {
         if (t === 'villes' || t === 'tout') cat.villes.forEach(v => add('ville', v.p));
         if (t === 'pays' || t === 'tout') cat.pays.forEach(p => add('pays', p.c));
-        if (t === 'nouvelles') cat.villes.filter(v => !manifest.packs?.[B.packOf('ville', v.p, v.c)]).forEach(v => add('ville', v.p));
+        // nouvelles : les villes sans pack déposé, et celles dont le pack est d'une version de fabrication plus ancienne (pv < PACK_V)
+        if (t === 'nouvelles') cat.villes.filter(v => { const e = manifest.packs?.[B.packOf('ville', v.p, v.c)]; return !e || !(Number(e.pv) >= B.PACK_V); }).forEach(v => add('ville', v.p));
         if (['villes', 'pays', 'tout', 'nouvelles'].includes(t)) continue;
         if (cat.villes.some(v => v.p === t)) add('ville', t);
         else if (cat.pays.some(p => p.c === t)) add('pays', t);
