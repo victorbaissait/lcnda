@@ -77,7 +77,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/onglets-plus.css?v=5">
     <link rel="stylesheet" href="assets/css/scene.css?v=1">
     <link rel="stylesheet" href="assets/css/oeuvres.css?v=2">
-    <link rel="stylesheet" href="assets/css/profils.css?v=5">
+    <link rel="stylesheet" href="assets/css/profils.css?v=6">
     <link rel="stylesheet" href="assets/css/sciences.css?v=2">
     <link rel="stylesheet" href="assets/css/faces.css?v=1">
     <link rel="stylesheet" href="assets/css/blocs.css?v=1">
@@ -1305,7 +1305,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=11" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=678" defer></script>
+<script src="assets/js/app.js?v=679" defer></script>
 <script src="assets/js/app-media-limits.js?v=2" defer></script>
 <script src="assets/js/app-verrou.js?v=11" defer></script>
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
@@ -1678,10 +1678,11 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-oeuvres-types.js?v=1" defer></script>
 <script src="assets/js/heritage-oeuvres-wizard.js?v=7" defer></script>
 <script src="assets/js/heritage-oeuvres-metiers.js?v=6" defer></script>
-<script src="assets/js/heritage-profils.js?v=13" defer></script>
+<script src="assets/js/heritage-profils.js?v=14" defer></script>
 <script src="assets/js/heritage-profils-politique.js?v=3" defer></script>
 <script src="assets/js/heritage-profils-sport.js?v=4" defer></script>
 <script src="assets/js/heritage-profils-liste.js?v=12" defer></script>
+<script src="assets/js/heritage-profils-choix.js?v=1" defer></script>
 <script src="assets/js/heritage-blocs.js?v=6" defer></script>
 <script src="assets/js/heritage-blocs-press.js?v=3" defer></script>
 <script src="assets/js/heritage-blocs-awards.js?v=5" defer></script>
@@ -1918,7 +1919,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-photos-import.js?v=2" defer></script>
 <script src="assets/js/app-apparence.js?v=38" defer></script>
 <script src="assets/js/app-designs.js?v=29" defer></script>
-<script src="assets/js/app-sections.js?v=21" defer></script>
+<script src="assets/js/app-sections.js?v=22" defer></script>
 
 <script src="assets/js/app-premier.js?v=8" defer></script>
 <script src="assets/js/app-visite.js?v=5" defer></script>

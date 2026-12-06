@@ -244,32 +244,52 @@
 
     /* ═════════ AA · La fenêtre « 🧩 Profils de … » ═════════ */
     let CHOOSER = null;
+    /** la disposition de la fenêtre sans réglage : les groupes de profils, chacun de A à Z (heritage-profils-choix.js la remplace
+     *  par celle de Réglages → « La liste « Cette personne était… » » : ordre, cachés, favoris, blocs de la fiche ajoutés) */
+    PF.defaultLayout = ({match = () => true} = {}) => PF.GROUPS.map(([g, gl]) => ({key: g, label: gl, mine: g === 'mine',
+        items: PF.all().filter(p => p.group === g && match(p)).sort((a, b) => a.label.localeCompare(b.label, 'fr')).map(p => ({...p, id: `p:${p.key}`, kind: 'profile'}))}));
     PF.openChooser = async (pid, {name = '', onDone = null} = {}) => {
         if (CHOOSER?.isConnected) CHOOSER.close();
-        let cur = [];
-        try { const r = await A().api('art', {op: 'profiles', person_id: pid}); cur = (r.profiles || []).map(p => p.key); PF.loadDefs(r.defs); defsAt = Date.now(); } catch (e) { toast(e.message, 'error'); return; }
-        const picked = new Set(cur);
+        let cur = [], blk0 = new Set();
+        try { const r = await A().api('art', {op: 'profiles', person_id: pid}); cur = (r.profiles || []).map(p => p.key); PF.loadDefs(r.defs); defsAt = Date.now();
+            Object.entries(r.flags || {}).forEach(([k, v]) => { if (Number(v)) blk0.add(`b:${k}`); }); (r.cblocks || []).forEach(i => blk0.add(`c:${Number(i)}`));
+        } catch (e) { toast(e.message, 'error'); return; }
+        await PF.pick?.ready?.();
+        const picked = new Set(cur), blk = new Set(blk0); // profils cochés ; blocs de la fiche cochés (« b:show_…_block », « c:<id> »)
+        const kiosk = document.body.classList.contains('is-kiosk');
         const dlg = document.createElement('dialog'); dlg.className = 'modal pf-dlg'; CHOOSER = dlg;
-        dlg.innerHTML = `<form method="dialog" class="pf-form"><div class="modal-head"><div><span class="eyebrow">CETTE PERSONNE ÉTAIT…</span><h2>🧩 Profils de ${esc(name || 'cette personne')}</h2><small class="muted">Coche ce qui la décrit ; tu pourras régler les sections de chacun.</small></div><button class="icon-button" type="button" data-pf-x aria-label="Fermer">×</button></div>
+        dlg.innerHTML = `<form method="dialog" class="pf-form"><div class="modal-head"><div><span class="eyebrow">CETTE PERSONNE ÉTAIT…</span><h2>🧩 Profils de ${esc(name || 'cette personne')}</h2><small class="muted">Coche ce qui la décrit ; tu pourras régler les sections de chacun.</small></div>${kiosk || !PF.pick ? '' : '<button type="button" class="link-button pf-set-link" data-pf-settings title="Réglages : les profils et blocs proposés ici, leur ordre, ceux cochés d’office sur une nouvelle fiche">⚙ Régler…</button>'}<button class="icon-button" type="button" data-pf-x aria-label="Fermer">×</button></div>
             <div class="pf-cbody"><input type="search" data-pf-q placeholder="Chercher un profil… (sportif, maire, médecin)" aria-label="Chercher un profil"><div class="pf-voc" data-pf-voc></div></div>
             <div class="modal-actions"><button type="button" class="button secondary" data-pf-create>＋ Créer mon propre profil…</button><span class="spacer"></span><button type="button" class="button secondary" data-pf-x>Annuler</button><button type="submit" class="button">Enregistrer</button></div></form>`;
         document.body.appendChild(dlg);
         const voc = dlg.querySelector('[data-pf-voc]'), q = dlg.querySelector('[data-pf-q]');
         const hl = (t, w) => { const s = esc(t); if (!w) return s; const i = fold(t).indexOf(fold(w)); return i < 0 || fold(t).length !== String(t).length ? s : `${esc(t.slice(0, i))}<mark>${esc(t.slice(i, i + w.length))}</mark>${esc(t.slice(i + w.length))}`; };
+        const isOn = e => (e.kind === 'profile' ? picked.has(e.key) : blk.has(e.id));
+        const ckHtml = (e, w) => { const col = e.kind === 'profile' ? (/^#[0-9a-f]{6}$/i.test(e.color || '') ? e.color : PF.color(e.key)) : '#6b7280';
+            const input = e.kind === 'profile' ? `<input type="checkbox" value="${esc(e.key)}" ${isOn(e) ? 'checked' : ''}>` : `<input type="checkbox" data-pf-blk="${esc(e.id)}" value="${esc(e.id)}" ${isOn(e) ? 'checked' : ''}>`;
+            const sub = [e.kind === 'flag' ? i18n('bloc de la fiche') : e.kind === 'cblock' ? i18n('mon bloc') : '', e.desc || ''].filter(Boolean).join(' · ');
+            const tag = e.masked ? `<em class="pf-masked" title="${esc(i18n('Caché dans la liste (Réglages), mais coché sur cette fiche : il reste là tant qu’il est coché.'))}">${esc(i18n('caché dans la liste'))}</em>` : '';
+            return `<label class="pf-ck${e.kind === 'profile' ? '' : ' is-blk'}${e.pin ? ' is-pin' : ''}" title="${esc(e.desc || '')}" style="--pf:${esc(col)}" data-pf-entry="${esc(e.id)}">${input}<span class="pf-ic">${esc(e.icon)}</span><span class="pf-lb">${hl(e.label, w)}${tag}${sub ? `<small>${esc(sub)}</small>` : ''}</span>${e.user ? `<span class="pf-tools"><button type="button" class="icon-button small" data-pf-editdef="${esc(e.key)}" title="Modifier ce profil">✎</button><button type="button" class="icon-button small" data-pf-deldef="${esc(e.key)}" title="Supprimer ce profil">🗑</button></span>` : ''}</label>`; };
         function paint() {
-            const w = q.value.trim(), all = PF.all(), match = p => !w || fold(`${p.label} ${p.desc || ''} ${PF.GROUPS.find(g => g[0] === p.group)?.[1] || ''}`).includes(fold(w));
-            const html = PF.GROUPS.map(([g, gl]) => { const l = all.filter(p => p.group === g && match(p)).sort((a, b) => a.label.localeCompare(b.label, 'fr')); if (!l.length && !(g === 'mine' && !w)) return '';
-                return `<div class="pf-vg ${g === 'mine' ? 'is-mine' : ''}"><div class="pf-grp">${esc(gl)}</div>${l.map(p => `<label class="pf-ck" title="${esc(p.desc || '')}" style="--pf:${esc(/^#[0-9a-f]{6}$/i.test(p.color || '') ? p.color : PF.color(p.key))}"><input type="checkbox" value="${esc(p.key)}" ${picked.has(p.key) ? 'checked' : ''}><span class="pf-ic">${esc(p.icon)}</span><span class="pf-lb">${hl(p.label, w)}${p.desc ? `<small>${esc(p.desc)}</small>` : ''}</span>${p.user ? `<span class="pf-tools"><button type="button" class="icon-button small" data-pf-editdef="${esc(p.key)}" title="Modifier ce profil">✎</button><button type="button" class="icon-button small" data-pf-deldef="${esc(p.key)}" title="Supprimer ce profil">🗑</button></span>` : ''}</label>`).join('')}${g === 'mine' && !l.length ? '<p class="empty-line pf-small"><span class="empty-line-ico" aria-hidden="true">🧩</span><span class="empty-line-text">Aucun pour l’instant : « ＋ Créer mon propre profil… ».</span></p>' : ''}</div>`; }).join('');
-            voc.innerHTML = html.replace(/<div class="pf-vg is-mine"><div class="pf-grp">[^<]*<\/div><p[^>]*>[^<]*<\/p><\/div>/, w ? '' : '$&') || `<p class="pf-none">${i18n('Aucun profil pour « {nm} ». Vérifie l’orthographe, ou :', {nm: esc(w)})} <button type="button" class="ar-linkbtn" data-pf-create>＋ ${i18n('Créer le profil « {nm} »', {nm: esc(w.slice(0, 60))})}</button></p>`;
+            const w = q.value.trim(), match = p => !w || fold(`${p.label} ${p.desc || ''} ${PF.GROUPS.find(g => g[0] === p.group)?.[1] || ''}`).includes(fold(w));
+            const groups = PF.pick?.layout ? PF.pick.layout({match, on: isOn}) : PF.defaultLayout({match});
+            const html = groups.map(G => { const l = G.items; if (!l.length && !(G.mine && !w)) return '';
+                return `<div class="pf-vg ${G.mine ? 'is-mine' : ''} ${G.cls || ''}" data-pf-group="${esc(G.key)}"><div class="pf-grp">${esc(G.label)}</div>${l.map(e => ckHtml(e, w)).join('')}${G.mine && !l.length ? '<p class="empty-line pf-small"><span class="empty-line-ico" aria-hidden="true">🧩</span><span class="empty-line-text">Aucun pour l’instant : « ＋ Créer mon propre profil… ».</span></p>' : ''}</div>`; }).join('');
+            voc.innerHTML = html.replace(/<div class="pf-vg is-mine [^"]*" data-pf-group="mine"><div class="pf-grp">[^<]*<\/div><p[^>]*>[\s\S]*?<\/p><\/div>/, w ? '' : '$&') || `<p class="pf-none">${i18n('Aucun profil pour « {nm} ». Vérifie l’orthographe, ou :', {nm: esc(w)})} <button type="button" class="ar-linkbtn" data-pf-create>＋ ${i18n('Créer le profil « {nm} »', {nm: esc(w.slice(0, 60))})}</button></p>`;
         }
         paint();
+        const setOn = (c, on) => { c.checked = on; if (c.dataset.pfBlk) { if (on) blk.add(c.dataset.pfBlk); else blk.delete(c.dataset.pfBlk); } else if (on) picked.add(c.value); else picked.delete(c.value); };
         q.addEventListener('input', paint);
-        q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const w = fold(q.value), l = [...voc.querySelectorAll('input[type=checkbox]:not(:checked)')], b = l.find(c => fold(ART.profiles[c.value]?.label).includes(w)) || l[0]; if (b) { b.checked = true; picked.add(b.value); } } }); // Entrée : le premier dont le NOM correspond
-        voc.addEventListener('change', e => { const c = e.target.closest('input[type=checkbox]'); if (!c) return; if (c.checked) picked.add(c.value); else picked.delete(c.value); });
+        q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const w = fold(q.value), l = [...voc.querySelectorAll('input[type=checkbox]:not(:checked)')], b = l.find(c => fold(c.closest('.pf-ck')?.querySelector('.pf-lb')?.firstChild?.textContent || ART.profiles[c.value]?.label).includes(w)) || l[0]; if (b) setOn(b, true); } }); // Entrée : le premier dont le NOM correspond
+        voc.addEventListener('change', e => { const c = e.target.closest('input[type=checkbox]'); if (c) setOn(c, c.checked); });
         dlg.addEventListener('close', () => { dlg.remove(); if (CHOOSER === dlg) CHOOSER = null; });
         dlg.addEventListener('click', async e => {
             const b = e.target.closest('button'); if (!b) return;
             if (b.hasAttribute('data-pf-x')) { e.preventDefault(); dlg.close(); return; }
+            if (b.hasAttribute('data-pf-settings')) { e.preventDefault(); // le formulaire de la fiche ouvert derrière et déjà modifié : on demande avant de le fermer
+                const pd = document.querySelector('#person-dialog[open]');
+                if (pd?.dataset.dirty === '1' && A().confirmBox && !(await A().confirmBox('Ce que tu as tapé dans cette fenêtre sera perdu.', {title: 'Fermer sans enregistrer ?', okLabel: 'Fermer sans enregistrer', cancelLabel: 'Continuer la saisie', danger: true}))) return;
+                dlg.close(); if (pd) { pd.dataset.dirty = ''; pd.close(); } PF.pick?.openSettings?.(); return; }
             if (b.hasAttribute('data-pf-create')) { e.preventDefault(); const k = await PF.openWizard({label: q.value.trim()}); if (k) { picked.add(k); q.value = ''; paint(); } return; }
             if (b.dataset.pfEditdef) { e.preventDefault(); e.stopPropagation(); await PF.openWizard({key: b.dataset.pfEditdef}); paint(); return; }
             if (b.dataset.pfDeldef) { e.preventDefault(); e.stopPropagation(); const k = b.dataset.pfDeldef;
@@ -277,19 +297,30 @@
                     A().undoToast(i18n('Profil « {nm} » supprimé', {nm: i18n(r.profile.label)}), {undo: async () => { await ART.write('save_profile_def', {key: r.profile.key, label: r.profile.label, icon: r.profile.icon, def: r.profile.def}); await PF.refreshDefs(true); paint(); }, redo: async () => { await ART.write('delete_profile_def', {key: k}); delete ART.profiles[k]; paint(); }});
                 } catch (er) { toast(er.message, 'error'); } return; }
         });
+        /** les blocs de la fiche : les cases « show_…_block » partent avec les profils, « Mes blocs » un par un */
+        const blkLabel = id => PF.pick?.labelOf?.(id) || id;
+        const writeAll = async (on, off, bOn, bOff) => {
+            const meta = k => { const p = ART.profiles[k] || {}; return {key: k, label: p.label || k, icon: p.icon || ''}; };
+            const flags = Object.fromEntries([...bOn.filter(x => x.startsWith('b:')).map(x => [x.slice(2), 1]), ...bOff.filter(x => x.startsWith('b:')).map(x => [x.slice(2), 0])]);
+            const r = await ART.write('set_profiles', {person_id: pid, on: on.map(meta), off, flags});
+            for (const x of [...bOn, ...bOff].filter(y => y.startsWith('c:'))) await A().api('set_custom_block_flag', {}, {method: 'POST', body: {person_id: pid, block_id: Number(x.slice(2)), on: bOn.includes(x) ? 1 : 0}});
+            const cb = new Set((r.cblocks || []).map(Number)); bOn.filter(x => x.startsWith('c:')).forEach(x => cb.add(Number(x.slice(2)))); bOff.filter(x => x.startsWith('c:')).forEach(x => cb.delete(Number(x.slice(2))));
+            return {profiles: r.profiles, blocks: {flags: r.flags || {}, cblocks: [...cb]}};
+        };
         dlg.querySelector('form').addEventListener('submit', async e => {
             e.preventDefault();
             const btn = dlg.querySelector('[type=submit]'); if (btn.disabled) return; btn.disabled = true;
             const order = [...cur.filter(k => picked.has(k)), ...[...picked].filter(k => !cur.includes(k))];
-            const meta = k => { const p = ART.profiles[k] || {}; return {key: k, label: p.label || k, icon: p.icon || ''}; };
             const off = cur.filter(k => !picked.has(k));
+            const bOn = [...blk].filter(x => !blk0.has(x)), bOff = [...blk0].filter(x => !blk.has(x));
             try {
-                const r = await ART.write('set_profiles', {person_id: pid, on: order.map(meta), off});
+                const r = await writeAll(order, off, bOn, bOff);
                 dlg.close();
-                const added = order.filter(k => !cur.includes(k)), msg = added.length || off.length ? i18n('Profils de {nm} : {x}', {nm: name || i18n('la fiche'), x: [added.length && `＋ ${added.map(k => i18n(ART.profiles[k]?.label || k)).join(', ')}`, off.length && `− ${off.map(k => i18n(ART.profiles[k]?.label || k)).join(', ')}`].filter(Boolean).join(' · ')}) : i18n('Profils enregistrés');
-                const back = async () => { const r2 = await ART.write('set_profiles', {person_id: pid, on: cur.map(meta), off: order.filter(k => !cur.includes(k))}); await onDone?.(r2.profiles); };
-                A().undoToast(msg, {undo: back, redo: async () => { const r3 = await ART.write('set_profiles', {person_id: pid, on: order.map(meta), off}); await onDone?.(r3.profiles); }});
-                await onDone?.(r.profiles);
+                const added = [...order.filter(k => !cur.includes(k)).map(k => i18n(ART.profiles[k]?.label || k)), ...bOn.map(blkLabel)], gone = [...off.map(k => i18n(ART.profiles[k]?.label || k)), ...bOff.map(blkLabel)];
+                const msg = added.length || gone.length ? i18n('Profils de {nm} : {x}', {nm: name || i18n('la fiche'), x: [added.length && `＋ ${added.join(', ')}`, gone.length && `− ${gone.join(', ')}`].filter(Boolean).join(' · ')}) : i18n('Profils enregistrés');
+                const back = async () => { const r2 = await writeAll(cur, order.filter(k => !cur.includes(k)), bOff, bOn); await onDone?.(r2.profiles, r2.blocks); };
+                A().undoToast(msg, {undo: back, redo: async () => { const r3 = await writeAll(order, off, bOn, bOff); await onDone?.(r3.profiles, r3.blocks); }});
+                await onDone?.(r.profiles, r.blocks);
             } catch (er) { btn.disabled = false; toast(er.message, 'error', {retry: () => dlg.querySelector('form').requestSubmit()}); }
         });
         dlg.showModal(); q.focus();
@@ -406,7 +437,9 @@
         draw(A()?.state?.currentPerson?.heritage?.profiles || (Number(p.is_artist) ? [{key: 'artist'}] : []));
         line.after(row);
         row.addEventListener('click', e => { if (!e.target.closest('[data-pf-formchoose]')) return; e.preventDefault();
-            PF.openChooser(Number(p.id), {name: nameOf(p), onDone: list => { draw(list); const cb = form.querySelector('#person-is-artist'), on = (list || []).some(x => x.key === 'artist'); if (cb && cb.checked !== on) { cb.checked = on; cb.dispatchEvent(new Event('change', {bubbles: true})); } }}); });
+            PF.openChooser(Number(p.id), {name: nameOf(p), onDone: (list, blocks) => { draw(list); const cb = form.querySelector('#person-is-artist'), on = (list || []).some(x => x.key === 'artist'); if (cb && cb.checked !== on) { cb.checked = on; cb.dispatchEvent(new Event('change', {bubbles: true})); }
+                // les blocs de la fiche cochés dans la fenêtre : les mêmes cases ici (sinon « Enregistrer » de ce formulaire les remettrait comme avant)
+                if (blocks) { Object.entries(blocks.flags || {}).forEach(([k, v]) => { const i = form.elements[k]; if (i && i.type === 'checkbox') i.checked = !!Number(v); }); const ids = new Set((blocks.cblocks || []).map(Number)); form.querySelectorAll('[data-cb-flag]').forEach(i => { i.checked = ids.has(Number(i.dataset.cbFlag)); }); } }}); });
     });
 
     /* ═════════ R · La page d'une personne à plusieurs profils ═════════ */

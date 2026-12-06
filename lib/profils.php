@@ -77,12 +77,31 @@ function profils_defs(PDO $pdo): array
         $pdo->query('SELECT key, label, icon, origin, def FROM profiles ORDER BY origin, label COLLATE NOCASE')->fetchAll(PDO::FETCH_ASSOC));
 }
 
-/** GET op=profiles : les profils d'une personne + le catalogue */
+/** les blocs « à afficher sur la fiche » qu'on peut aussi cocher dans « Cette personne était… » (Réglages → la liste proposée) */
+const PROFILS_FLAG_BLOCKS = ['show_voyage_block', 'show_placement_block', 'show_heraldry_block', 'show_poilu_block', 'show_resistance_block', 'show_voter_block', 'show_language_block'];
+
+/** les cases de blocs d'une fiche : {show_…_block: 0|1} et les « Mes blocs » cochés (ids) — pour la fenêtre « Cette personne était… » */
+function profils_blocks_of(PDO $pdo, int $personId): array
+{
+    $flags = [];
+    if ($personId > 0) {
+        foreach (PROFILS_FLAG_BLOCKS as $f) {
+            try { $s = $pdo->prepare("SELECT COALESCE($f,0) FROM persons WHERE id=?"); $s->execute([$personId]); $flags[$f] = (int) $s->fetchColumn(); } catch (Throwable $e) { /* colonne absente (vieille base) : rien */ }
+        }
+    }
+    $cb = [];
+    if ($personId > 0) {
+        try { $s = $pdo->prepare('SELECT block_id FROM custom_block_flags WHERE person_id=?'); $s->execute([$personId]); $cb = array_map('intval', $s->fetchAll(PDO::FETCH_COLUMN)); } catch (Throwable $e) { $cb = []; }
+    }
+    return ['flags' => $flags ?: new stdClass(), 'cblocks' => $cb];
+}
+
+/** GET op=profiles : les profils d'une personne + le catalogue (+ ses cases de blocs) */
 function profils_get(PDO $pdo, int $personId): array
 {
     $g = art_setting($pdo, 'global') ?? [];
     $pc = is_array($g['ppage']['profColors'] ?? null) ? array_filter($g['ppage']['profColors'], static fn($c) => is_string($c) && preg_match('/^#[0-9a-fA-F]{6}$/', $c)) : [];
-    return ['profiles' => $personId > 0 ? profils_of_person($pdo, $personId) : [], 'defs' => profils_defs($pdo), 'prof_colors' => $pc ?: new stdClass()];
+    return ['profiles' => $personId > 0 ? profils_of_person($pdo, $personId) : [], 'defs' => profils_defs($pdo), 'prof_colors' => $pc ?: new stdClass()] + profils_blocks_of($pdo, $personId);
 }
 
 /** « Appliquer » de la fenêtre des profils : plusieurs cases d'un coup (on : [{key, label, icon}], off : [clés]), dans l'ordre donné */
@@ -95,8 +114,10 @@ function profils_set_many(PDO $pdo, array $d): array
     profils_assert_unlocked($pdo, $pid);
     $on = array_slice(is_array($d['on'] ?? null) ? $d['on'] : [], 0, 80);
     $off = array_slice(is_array($d['off'] ?? null) ? $d['off'] : [], 0, 80);
+    $flags = is_array($d['flags'] ?? null) ? $d['flags'] : []; // les blocs de la fiche cochés / décochés dans la même fenêtre : {show_…_block: 0|1}
     $own = !$pdo->inTransaction(); if ($own) { $pdo->beginTransaction(); }
     try {
+        foreach ($flags as $f => $v) { if (in_array($f, PROFILS_FLAG_BLOCKS, true)) { $pdo->prepare("UPDATE persons SET $f=?, updated_at=CURRENT_TIMESTAMP WHERE id=?")->execute([((int) $v) ? 1 : 0, $pid]); } }
         foreach ($off as $k) { $k = scalar_text($k, 'off'); if (profils_key_ok($k)) { art_set_profile($pdo, ['person_id' => $pid, 'profile' => $k, 'on' => 0]); } }
         $ord = 0;
         foreach ($on as $p) {
@@ -108,7 +129,7 @@ function profils_set_many(PDO $pdo, array $d): array
         }
         if ($own) { $pdo->commit(); }
     } catch (Throwable $e) { if ($own) { $pdo->rollBack(); } throw $e; }
-    return ['profiles' => profils_of_person($pdo, $pid)];
+    return ['profiles' => profils_of_person($pdo, $pid)] + profils_blocks_of($pdo, $pid);
 }
 
 /** un profil créé par l'utilisateur (« ✎ Créer mon propre profil ») : nom, icône, couleur, groupe, sections (reprises ou siennes) */

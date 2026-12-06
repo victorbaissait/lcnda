@@ -724,7 +724,7 @@
     }
     /** l'ordre des cadres de la page (maquette reglages-fiches.html, P1) et le sommaire « Sur cette page » */
     const PAGE_ORDER = [['fsec-pres', 'Présentation de l’éditeur'], ['lc-person-header', 'En-tête de la fiche'], ['lc-head-elems', 'Éléments de l’en-tête'], ['lc-obs-place', '＋ Nouvelle observation'], ['fsec-cfg', 'Sections des fiches'], ['fsec-blocks', 'Ordre et visibilité des blocs'],
-        ['h-flag-config', 'Blocs à afficher sur demande'], ['@Cette personne était', 'Cette personne était…'], ['@Filtres du bloc Événements', 'Filtres du bloc Événements'], ['lineage-config', 'Ascendants et descendants'], ['web-search-config', 'Chercher sur internet'], ['@Fiches avec un réglage particulier', 'Fiches avec un réglage particulier']];
+        ['h-flag-config', 'Blocs à afficher sur demande'], ['@Cette personne était', 'Cette personne était…'], ['pf-picker-config', 'Liste « Cette personne était… »'], ['@Filtres du bloc Événements', 'Filtres du bloc Événements'], ['lineage-config', 'Ascendants et descendants'], ['web-search-config', 'Chercher sur internet'], ['@Fiches avec un réglage particulier', 'Fiches avec un réglage particulier']];
     const SPOT = {id: '', until: 0};
     function arrangeSheetsPage() {
         const st = A().state; if (st?.module !== 'maintenance' || st.maintenanceTab !== 'design_sheets') return;

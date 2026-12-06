@@ -147,6 +147,36 @@ button.pf-bar:hover { filter: brightness(1.12); z-index: 1; }
 .pfm-people { margin-top: 14px; } .pfm-plist { display: grid; gap: 6px; }
 .pfm-prow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 8px; align-items: center; padding: 6px 8px; border: 1.5px solid var(--ink, #111); background: var(--white, #fff); }
 
+/* — Réglages : « Liste « Cette personne était… » » (heritage-profils-choix.js) et la fenêtre qui la suit — */
+.pfc-grid .pfc-list { max-height: 560px; overflow: auto; padding-right: 2px; }
+.block-order-editor .pfc-list .order-row.has-visibility.pfc-row { grid-template-columns: 18px 26px 26px minmax(0, 1fr) auto; gap: 7px; padding: 7px 8px; }
+.pfc-row.is-off .pfc-name { opacity: .55; }
+.pfc-row:focus-within { outline: 2px solid var(--blue, #055dff); outline-offset: 1px; }
+.pfc-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pfc-name b { min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.2; }
+.pfc-name b small { display: block; font-weight: 600; font-size: 11px; }
+.pfc-ic { width: 26px; height: 26px; flex: 0 0 26px; display: grid; place-items: center; border: 2px solid var(--ink, #111); border-left: 5px solid var(--pf, #6b7280); background: var(--white, #fff); font-size: 14px; }
+.pfc-acts { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.pfc-pin.is-on { color: #b8860b; border-color: var(--ink, #111); box-shadow: 2px 2px 0 var(--blue, #055dff); }
+.pfc-def { display: inline-flex !important; align-items: center; gap: 4px; margin: 0 4px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--muted, #666); white-space: nowrap; }
+.pfc-def input { width: 16px !important; height: 16px !important; min-height: 0 !important; margin: 0; }
+.pfc-add { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-top: 12px; }
+.pfc-add label { display: grid; gap: 4px; flex: 1 1 200px; min-width: 0; font-size: 12px; font-weight: 800; }
+.pfc-add select { max-width: 100%; }
+.pfc-note { margin-top: 14px !important; font-size: 12px; }
+.pf-set-link { margin-left: auto; align-self: flex-start; white-space: nowrap; }
+.pf-vg.is-pins .pf-grp { color: #b8860b; }
+.pf-masked { display: inline-block; margin-left: 6px; padding: 0 4px; border: 1px dashed var(--muted, #666); font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--muted, #666); }
+.pfn-list { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.pfn-ck { display: inline-flex !important; align-items: center; gap: 4px; padding: 2px 6px; border: 1.5px solid var(--ink, #111); border-left: 4px solid var(--pf, #6b7280); background: var(--white, #fff); font-size: 12.5px; font-weight: 700; }
+.pfn-ck input { width: auto !important; min-height: 0 !important; margin: 0; }
+.pfn-row { flex-wrap: wrap; }
+@media (max-width: 600px) {
+    .block-order-editor .pfc-list .order-row.has-visibility.pfc-row { grid-template-columns: 16px 22px 24px minmax(0, 1fr); }
+    .pfc-acts { grid-column: 1 / -1; }
+    .pfc-grid .pfc-list { max-height: none; }
+}
+
 /* ═════ Mode sombre écrit à la main ═════ */
 :root[data-theme="dark"] .pf-hero.is-one { background: linear-gradient(90deg, var(--white), color-mix(in srgb, var(--pf) 22%, var(--white))); }
 :root[data-theme="dark"] .pf-tr { background: repeating-linear-gradient(90deg, #2a2d33 0 calc(100% / var(--steps, 5) - 1px), #3a3e46 calc(100% / var(--steps, 5) - 1px) calc(100% / var(--steps, 5))); }
@@ -154,6 +184,8 @@ button.pf-bar:hover { filter: brightness(1.12); z-index: 1; }
 :root[data-theme="dark"] .pf-medal { color: #111; }
 :root[data-theme="dark"] .pf-medal.a { background: #d5d8de; }
 :root[data-theme="dark"] .pf-b.is-add { color: var(--blue-bright); border-color: var(--blue-bright); }
+:root[data-theme="dark"] .pfc-pin.is-on, :root[data-theme="dark"] .pf-vg.is-pins .pf-grp { color: #f2c14e; }
+:root[data-theme="dark"] .pfc-ic, :root[data-theme="dark"] .pfn-ck { border-color: #8a8f99; }
 /* ═════ Mode sombre automatique (scripts/build-dark-css.py, ne pas modifier à la main) ═════ */
 :root[data-theme="dark"] .pf-grp{color:#c7c7c7;border-bottom:1px solid #474a52}
 :root[data-theme="dark"] .pf-none{border:1.5px dashed #494b50}
