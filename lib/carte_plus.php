@@ -25,10 +25,9 @@ function carte_plus_scope(PDO $pdo, string $json): array
     $layer = mcp_clean_layer(['kind' => 'births', 'f' => $f], 0);
     $scope = mcp_person_scope($pdo, $layer['f']);
     if (!empty($f['nosource']) && mcp_has_table($pdo, 'source_links')) {
-        $hasEv = mcp_has_col($pdo, 'events', 'source_id');
+        // events.source_id est la clé d'import (MacFamilyTree), pas une citation : seuls les source_links comptent (comme l'arbre, api.php tree_data ns=1)
         $sql = "SELECT p.id FROM persons p WHERE NOT EXISTS (SELECT 1 FROM source_links sl WHERE sl.entity_type='person' AND sl.entity_id=p.id)
-            AND NOT EXISTS (SELECT 1 FROM events e JOIN source_links sl ON sl.entity_type='event' AND sl.entity_id=e.id WHERE e.person_id=p.id)"
-            . ($hasEv ? ' AND NOT EXISTS (SELECT 1 FROM events e WHERE e.person_id=p.id AND COALESCE(e.source_id,0)>0)' : '');
+            AND NOT EXISTS (SELECT 1 FROM events e JOIN source_links sl ON sl.entity_type='event' AND sl.entity_id=e.id WHERE e.person_id=p.id)";
         $set = array_fill_keys(array_map('intval', $pdo->query($sql)->fetchAll(PDO::FETCH_COLUMN)), true);
         $scope = $scope === null ? $set : array_intersect_key($scope, $set);
     }

@@ -2984,28 +2984,328 @@ function attach_tree_partners(?array &$node, array $partners, array $people): vo
     if(!empty($node['children'])){foreach($node['children'] as &$child)attach_tree_partners($child,$partners,$people);unset($child);}
 }
 
+/** Les morceaux d'une liste d'identifiants (SQLite refuse plus de ~32 000 paramètres : les grands arbres passent par paquets) */
+function tree_id_chunks(array $ids, int $size = 500): array
+{
+    $ids = array_values(array_unique(array_filter(array_map('intval', $ids), static fn(int $v) => $v > 0)));
+    return $ids ? array_chunk($ids, $size) : [];
+}
+
+/** Une table (ou une colonne) existe-t-elle ? (les bases anciennes n'ont pas toutes les tables) */
+function tree_has(PDO $pdo, string $table, string $col = ''): bool
+{
+    static $m = [];
+    $k = $table . '.' . $col;
+    if (isset($m[$k])) { return $m[$k]; }
+    try {
+        $ok = (bool) $pdo->query("SELECT 1 FROM sqlite_master WHERE type='table' AND name=" . $pdo->quote($table))->fetchColumn();
+        if ($ok && $col !== '') { $ok = (bool) $pdo->query('SELECT 1 FROM pragma_table_info(' . $pdo->quote($table) . ') WHERE name=' . $pdo->quote($col))->fetchColumn(); }
+    } catch (Throwable) { $ok = false; }
+    return $m[$k] = $ok;
+}
+
+/** « a,b,c » → les seules valeurs permises, sans doublon */
+function tree_param_list(mixed $raw, array $allowed): array
+{
+    $out = [];
+    foreach (explode(',', is_string($raw) ? $raw : '') as $v) { $v = strtolower(trim($v)); if (in_array($v, $allowed, true)) { $out[$v] = $v; } }
+    return array_values($out);
+}
+
+/**
+ * Les fiches de l'arbre, par paquets. $light : seulement ce que dessinent les arbres (noms, sexe, dates et années de
+ * naissance et de décès, portrait, vivant, métier, confidentielle) ; sinon exactement les colonnes de person_select().
+ */
+function tree_people_rows(PDO $pdo, array $ids, bool $light): array
+{
+    $out = [];
+    $cols = ['id', 'first_name', 'middle_name', 'last_name', 'prefix', 'suffix', 'gender', 'living_status', 'is_private'];
+    foreach (['nickname', 'occupation'] as $c) { if (tree_has($pdo, 'persons', $c)) { $cols[] = $c; } }
+    $sel = implode(',', array_map(static fn(string $c) => 'p.' . $c, $cols));
+    foreach (tree_id_chunks($ids) as $chunk) {
+        if (!$light) { foreach (person_select_rows($pdo, $chunk) as $r) { $out[(int) $r['id']] = $r; } continue; }
+        $in = implode(',', $chunk);
+        $first = [];
+        foreach ($pdo->query("SELECT e.person_id, t.gedcom_tag, e.date_text, e.year FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id IN ($in) AND t.gedcom_tag IN ('BIRT','DEAT') ORDER BY e.id") as $e) {
+            $first[(int) $e['person_id']][$e['gedcom_tag']] ??= [$e['date_text'], $e['year']];
+        }
+        foreach ($pdo->query("SELECT $sel, g.name AS surname_group, (SELECT COALESCE(NULLIF(m.thumbnail,''),m.filename) FROM media m WHERE m.id=p.portrait_media_id) AS portrait FROM persons p LEFT JOIN surname_groups g ON g.id=p.surname_group_id WHERE p.id IN ($in)") as $r) {
+            $f = $first[(int) $r['id']] ?? [];
+            $r['birth_date'] = $f['BIRT'][0] ?? null; $r['birth_year'] = $f['BIRT'][1] ?? null;
+            $r['death_date'] = $f['DEAT'][0] ?? null; $r['death_year'] = $f['DEAT'][1] ?? null;
+            $out[(int) $r['id']] = $r;
+        }
+    }
+    return $out;
+}
+
+/** lieux de naissance et de décès (places=1), par paquets : le premier lieu connu dans l'ordre des événements */
+function tree_people_places(PDO $pdo, array &$people): void
+{
+    foreach (tree_id_chunks(array_keys($people)) as $chunk) {
+        $in = implode(',', $chunk);
+        foreach ($pdo->query("SELECT e.person_id,t.gedcom_tag,pl.name FROM events e JOIN event_types t ON t.id=e.event_type_id JOIN places pl ON pl.id=e.place_id WHERE e.person_id IN ($in) AND t.gedcom_tag IN ('BIRT','DEAT','CHR','BAPM','BURI') ORDER BY e.id") as $r) {
+            $pid = (int) $r['person_id'];
+            $k = in_array($r['gedcom_tag'], ['BIRT', 'CHR', 'BAPM'], true) ? 'birth_place' : 'death_place';
+            if (isset($people[$pid]) && empty($people[$pid][$k])) { $people[$pid][$k] = (string) $r['name']; }
+        }
+    }
+}
+
+/** l'âge en années pleines entre deux dates « AAAA-MM-JJ » (mois ou jour à 00 : à l'année près) */
+function tree_age_between(?string $from, ?int $fromYear, ?string $to, ?int $toYear): ?int
+{
+    $full = static fn(?string $d) => is_string($d) && preg_match('/^(\d{4})-(\d{2})-(\d{2})/', $d, $m) && (int) $m[2] > 0 && (int) $m[3] > 0 ? [(int) $m[1], (int) $m[2], (int) $m[3]] : null;
+    $a = $full($from); $b = $full($to);
+    if ($a && $b) { $age = $b[0] - $a[0] - (($b[1] < $a[1] || ($b[1] === $a[1] && $b[2] < $a[2])) ? 1 : 0); }
+    elseif ($fromYear && $toYear) { $age = $toYear - $fromYear; }
+    else { return null; }
+    return $age >= 0 && $age <= 125 ? $age : null;
+}
+
+/** extra=… : des chiffres en plus sur chaque fiche, calculés par paquets (jamais une requête par personne) */
+function tree_people_extras(PDO $pdo, array &$people, array $extra, string $mode, int $root, array $relations): void
+{
+    if (!$people || !$extra) { return; }
+    $want = array_flip($extra);
+    foreach ($people as &$p) {
+        if (isset($want['kids'])) { $p['kids'] = 0; }
+        if (isset($want['src'])) { $p['src'] = 0; }
+        if (isset($want['age'])) { $p['age'] = null; $p['age_living'] = false; }
+        if (isset($want['labels'])) { $p['labels'] = []; }
+        if (isset($want['custom'])) { $p['custom'] = []; }
+        if (isset($want['branch'])) { $p['branch'] = null; }
+    }
+    unset($p);
+    $today = date('Y-m-d'); $thisYear = (int) date('Y');
+    foreach (tree_id_chunks(array_keys($people)) as $chunk) {
+        $in = implode(',', $chunk);
+        if (isset($want['kids'])) {
+            foreach ($pdo->query("SELECT x.pid, COUNT(DISTINCT fc.child_id) AS n FROM (SELECT id AS fid, partner1_id AS pid FROM families WHERE partner1_id IN ($in) UNION ALL SELECT id, partner2_id FROM families WHERE partner2_id IN ($in)) x JOIN family_children fc ON fc.family_id=x.fid GROUP BY x.pid") as $r) { $people[(int) $r['pid']]['kids'] = (int) $r['n']; }
+        }
+        if (isset($want['src']) && tree_has($pdo, 'source_links')) {
+            // les sources de la fiche, de ses événements, de ses couples et de leurs événements (mariage…), chacune une fois
+            $sql = "SELECT pid, COUNT(DISTINCT sid) AS n FROM (
+                SELECT sl.entity_id AS pid, sl.source_record_id AS sid FROM source_links sl WHERE sl.entity_type='person' AND sl.entity_id IN ($in)
+                UNION ALL SELECT e.person_id, sl.source_record_id FROM events e JOIN source_links sl ON sl.entity_type='event' AND sl.entity_id=e.id WHERE e.person_id IN ($in)
+                UNION ALL SELECT f.partner1_id, sl.source_record_id FROM families f JOIN source_links sl ON sl.entity_type='family' AND sl.entity_id=f.id WHERE f.partner1_id IN ($in)
+                UNION ALL SELECT f.partner2_id, sl.source_record_id FROM families f JOIN source_links sl ON sl.entity_type='family' AND sl.entity_id=f.id WHERE f.partner2_id IN ($in)
+                UNION ALL SELECT f.partner1_id, sl.source_record_id FROM families f JOIN events e ON e.family_id=f.id JOIN source_links sl ON sl.entity_type='event' AND sl.entity_id=e.id WHERE f.partner1_id IN ($in)
+                UNION ALL SELECT f.partner2_id, sl.source_record_id FROM families f JOIN events e ON e.family_id=f.id JOIN source_links sl ON sl.entity_type='event' AND sl.entity_id=e.id WHERE f.partner2_id IN ($in)
+            ) GROUP BY pid";
+            foreach ($pdo->query($sql) as $r) { if (isset($people[(int) $r['pid']])) { $people[(int) $r['pid']]['src'] = (int) $r['n']; } }
+        }
+        if (isset($want['age'])) {
+            $d = [];
+            foreach ($pdo->query("SELECT e.person_id, t.gedcom_tag, e.sort_date, e.year FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id IN ($in) AND t.gedcom_tag IN ('BIRT','DEAT') ORDER BY e.id") as $e) {
+                $d[(int) $e['person_id']][$e['gedcom_tag']] ??= [$e['sort_date'], $e['year'] !== null ? (int) $e['year'] : null];
+            }
+            foreach ($chunk as $pid) {
+                if (!isset($people[$pid], $d[$pid]['BIRT'])) { continue; }
+                [$bs, $by] = $d[$pid]['BIRT'];
+                if (isset($d[$pid]['DEAT'])) { $people[$pid]['age'] = tree_age_between($bs, $by, $d[$pid]['DEAT'][0], $d[$pid]['DEAT'][1]); continue; }
+                if (($people[$pid]['living_status'] ?? '') === 'deceased') { continue; }
+                $age = tree_age_between($bs, $by, $today, $thisYear);
+                // sans décès connu, au-delà de 110 ans : sans doute décédé, pas d'« âge actuel »
+                if ($age !== null && $age <= 110) { $people[$pid]['age'] = $age; $people[$pid]['age_living'] = true; }
+            }
+        }
+        if (isset($want['labels']) && tree_has($pdo, 'label_links') && tree_has($pdo, 'labels')) {
+            foreach ($pdo->query("SELECT ll.entity_id AS pid, l.id, l.name, l.color FROM label_links ll JOIN labels l ON l.id=ll.label_id WHERE ll.entity_type='person' AND ll.entity_id IN ($in) ORDER BY l.name COLLATE NOCASE, l.id") as $r) {
+                $people[(int) $r['pid']]['labels'][] = ['id' => (int) $r['id'], 'name' => (string) $r['name'], 'color' => (string) $r['color']];
+            }
+        }
+        if (isset($want['custom']) && tree_has($pdo, 'custom_block_defs') && tree_has($pdo, 'custom_block_entries')) {
+            // 🧩 les blocs personnalisés (Fiche) : un bloc rempli (n fiches) ou seulement coché (n = 0)
+            $flags = tree_has($pdo, 'custom_block_flags') ? " UNION ALL SELECT person_id, block_id, 0 FROM custom_block_flags WHERE person_id IN ($in)" : '';
+            foreach ($pdo->query("SELECT x.pid, d.id, d.name, d.icon, SUM(x.n) AS n FROM (SELECT person_id AS pid, block_id, 1 AS n FROM custom_block_entries WHERE person_id IN ($in)$flags) x JOIN custom_block_defs d ON d.id=x.block_id GROUP BY x.pid, d.id ORDER BY d.position, d.id") as $r) {
+                $people[(int) $r['pid']]['custom'][] = ['id' => (int) $r['id'], 'name' => (string) $r['name'], 'icon' => (string) $r['icon'], 'n' => (int) $r['n']];
+            }
+        }
+    }
+    if (isset($want['branch']) && $mode === 'ancestors' && isset($people[$root])) {
+        // côté paternel ou maternel de la personne de départ (« both » : un ancêtre des deux côtés, implexe)
+        $parents = $relations[$root] ?? [];
+        $sides = [];
+        foreach ($parents as $i => $pid) {
+            $g = $people[$pid]['gender'] ?? '';
+            $sides[$pid] = $g === 'male' ? 'paternal' : ($g === 'female' ? 'maternal' : ($i === 0 ? 'paternal' : 'maternal'));
+        }
+        foreach ($sides as $start => $side) {
+            $seen = [$start => true]; $queue = [$start];
+            for ($h = 0; $h < count($queue); $h++) {
+                $pid = $queue[$h];
+                if (isset($people[$pid]) && $pid !== $root) { $cur = $people[$pid]['branch'] ?? null; $people[$pid]['branch'] = $cur === null || $cur === $side ? $side : 'both'; }
+                foreach ($relations[$pid] ?? [] as $n) { if (!isset($seen[$n]) && isset($people[$n])) { $seen[$n] = true; $queue[] = $n; } }
+            }
+        }
+    }
+    // ⚖️ une fiche masquée par le filtre des dossiers ne livre ni ses étiquettes ni ses blocs
+    foreach ($people as &$p) { if (!empty($p['succ_out'])) { if (isset($p['labels'])) { $p['labels'] = []; } if (isset($p['custom'])) { $p['custom'] = []; } } }
+    unset($p);
+}
+
+/** les critères « sans source » permis (ns_crit=…) ; par défaut ceux de la Carte (carte_plus_scope : la fiche et ses événements) */
+function tree_nosource_criteria(mixed $raw): array
+{
+    $crit = tree_param_list($raw, ['fiche', 'event', 'marriage', 'media', 'census', 'need_birth', 'need_birth_death', 'skip_living']);
+    if (!array_intersect($crit, ['fiche', 'event', 'marriage', 'media', 'census'])) { $crit = array_values(array_unique(array_merge(['fiche', 'event'], $crit))); }
+    return $crit;
+}
+
+/**
+ * ns=1 : person.nosource (vrai = aucune source selon les critères). fiche, event, marriage, media, census : ce qui compte
+ * comme une source (un seul suffit) ; need_birth : il faut en plus une naissance (ou baptême) sourcée ; need_birth_death :
+ * naissance sourcée et, pour une personne décédée, décès (ou inhumation) sourcé ; skip_living : un vivant n'est jamais marqué.
+ */
+function tree_people_nosource(PDO $pdo, array &$people, array $crit): void
+{
+    if (!$people) { return; }
+    $c = array_flip($crit);
+    $hasSl = tree_has($pdo, 'source_links'); $hasMl = tree_has($pdo, 'media_links');
+    $sourced = []; $birthOk = []; $deathOk = []; $deadEv = [];
+    foreach (tree_id_chunks(array_keys($people)) as $chunk) {
+        $in = implode(',', $chunk);
+        $q = [];
+        if ($hasSl && isset($c['fiche'])) { $q[] = "SELECT entity_id FROM source_links WHERE entity_type='person' AND entity_id IN ($in)"; }
+        if ($hasSl && isset($c['event'])) { $q[] = "SELECT e.person_id FROM events e JOIN source_links sl ON sl.entity_type='event' AND sl.entity_id=e.id WHERE e.person_id IN ($in)"; }
+        if ($hasSl && isset($c['marriage'])) {
+            foreach (['partner1_id', 'partner2_id'] as $col) {
+                $q[] = "SELECT f.$col FROM families f JOIN events e ON e.family_id=f.id JOIN source_links sl ON sl.entity_type='event' AND sl.entity_id=e.id WHERE f.$col IN ($in)";
+                $q[] = "SELECT f.$col FROM families f JOIN source_links sl ON sl.entity_type='family' AND sl.entity_id=f.id WHERE f.$col IN ($in)";
+            }
+        }
+        if ($hasMl && isset($c['media'])) {
+            $q[] = "SELECT entity_id FROM media_links WHERE entity_type='person' AND entity_id IN ($in)";
+            $q[] = "SELECT e.person_id FROM events e JOIN media_links ml ON ml.entity_type='event' AND ml.entity_id=e.id WHERE e.person_id IN ($in)";
+        }
+        if (isset($c['census']) && tree_has($pdo, 'census_members')) { $q[] = "SELECT person_id FROM census_members WHERE person_id IN ($in)"; }
+        foreach ($q as $sql) { foreach ($pdo->query($sql)->fetchAll(PDO::FETCH_COLUMN) as $pid) { $sourced[(int) $pid] = true; } }
+        if (isset($c['need_birth']) || isset($c['need_birth_death'])) {
+            $proof = [];
+            if ($hasSl) { $proof[] = "EXISTS(SELECT 1 FROM source_links sl WHERE sl.entity_type='event' AND sl.entity_id=e.id)"; }
+            if ($hasMl && isset($c['media'])) { $proof[] = "EXISTS(SELECT 1 FROM media_links ml WHERE ml.entity_type='event' AND ml.entity_id=e.id)"; }
+            $ok = $proof ? '(' . implode(' OR ', $proof) . ')' : '0';
+            foreach ($pdo->query("SELECT e.person_id, t.gedcom_tag, $ok AS ok FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id IN ($in) AND t.gedcom_tag IN ('BIRT','CHR','BAPM','DEAT','BURI')") as $r) {
+                $pid = (int) $r['person_id']; $birth = in_array($r['gedcom_tag'], ['BIRT', 'CHR', 'BAPM'], true);
+                if (!$birth) { $deadEv[$pid] = true; }
+                if ((int) $r['ok']) { if ($birth) { $birthOk[$pid] = true; } else { $deathOk[$pid] = true; } }
+            }
+        }
+    }
+    foreach ($people as $pid => &$p) {
+        $living = ($p['living_status'] ?? '') === 'living';
+        $no = !isset($sourced[$pid]);
+        if (isset($c['need_birth']) || isset($c['need_birth_death'])) { $no = $no || !isset($birthOk[$pid]); }
+        if (isset($c['need_birth_death']) && !$living && (isset($deadEv[$pid]) || ($p['living_status'] ?? '') === 'deceased')) { $no = $no || !isset($deathOk[$pid]); }
+        if ($living && isset($c['skip_living'])) { $no = false; }
+        $p['nosource'] = $no;
+    }
+    unset($p);
+}
+
+/**
+ * L'arbre en largeur (repeats=1) : chaque personne n'a son sous-arbre qu'une fois, à sa place la plus proche de la racine ;
+ * ses autres places (implexe) deviennent une case de renvoi {repeat_of: id} sans sous-arbre. Au-delà de $max cases, l'arbre
+ * est coupé (has_more sur la case, $ctx['truncated']).
+ */
+function tree_build_bfs(int $root, int $depth, array $people, array $relations, int $max, array &$ctx): ?array
+{
+    if ($root <= 0 || !isset($people[$root])) { return null; }
+    $flat = [['id' => $root, 'd' => 0, 'kids' => [], 'rep' => false, 'more' => false]];
+    $owner = [$root => true]; $count = 1;
+    for ($h = 0; $h < count($flat); $h++) {
+        if ($flat[$h]['rep']) { continue; }
+        $pid = $flat[$h]['id'];
+        if ($flat[$h]['d'] >= $depth) { $flat[$h]['more'] = !empty($relations[$pid]); continue; }
+        foreach ($relations[$pid] ?? [] as $next) {
+            $next = (int) $next;
+            if ($next <= 0) { continue; }
+            if (!isset($people[$next])) { if (isset($ctx['cut'][$next])) { $flat[$h]['more'] = true; $ctx['truncated'] = true; } continue; }
+            if ($count >= $max) { $flat[$h]['more'] = true; $ctx['truncated'] = true; continue; }
+            $rep = isset($owner[$next]); $owner[$next] = true;
+            $flat[$h]['kids'][] = count($flat);
+            $flat[] = ['id' => $next, 'd' => $flat[$h]['d'] + 1, 'kids' => [], 'rep' => $rep, 'more' => false];
+            $count++;
+            if ($rep) { $ctx['repeats']++; }
+        }
+    }
+    $ctx['nodes'] = $count; $ctx['persons'] = count($owner);
+    $nest = static function (int $k) use (&$nest, &$flat, $people): array {
+        $f = $flat[$k];
+        $node = ['person' => $people[$f['id']], 'children' => [], 'has_more' => $f['more']];
+        if ($f['rep']) { $node['repeat_of'] = $f['id']; }
+        foreach ($f['kids'] as $kk) { $node['children'][] = $nest($kk); }
+        return $node;
+    };
+    return $nest(0);
+}
+
+/** l'arbre en profondeur, comme avant (une personne déjà posée est sautée), avec la limite de $max cases */
+function tree_build_dfs(int $id, int $depth, array $people, array $relations, int $max, array &$ctx): array|false|null
+{
+    if ($id <= 0 || isset($ctx['seen'][$id])) { return null; }
+    if (!isset($people[$id])) { return isset($ctx['cut'][$id]) ? false : null; }
+    if (count($ctx['seen']) >= $max) { return false; }
+    $ctx['seen'][$id] = true;
+    $node = ['person' => $people[$id], 'children' => [], 'has_more' => false];
+    if ($depth <= 0) { $node['has_more'] = !empty($relations[$id]); return $node; }
+    foreach ($relations[$id] ?? [] as $nextId) {
+        $child = tree_build_dfs((int) $nextId, $depth - 1, $people, $relations, $max, $ctx);
+        if ($child === false) { $node['has_more'] = true; $ctx['truncated'] = true; }
+        elseif ($child) { $node['children'][] = $child; }
+    }
+    return $node;
+}
+
+/**
+ * action=tree : ascendance ou descendance, jusqu'à 100 générations.
+ *   id, mode=ancestors|descendants, depth (1 à 100, 4 par défaut), pets=1, places=1 (comme avant) ;
+ *   light=1 : fiches allégées ; extra=kids,src,age,labels,custom,branch ; ns=1 (+ ns_crit=…) : person.nosource ;
+ *   repeats=1 : implexe en cases de renvoi {repeat_of} ; max_nodes (50 à 50 000, 20 000 par défaut) : au-delà, truncated.
+ */
 function tree_data(PDO $pdo, int $id): never
 {
     $mode = in_array($_GET['mode'] ?? '', ['ancestors','descendants'], true) ? $_GET['mode'] : 'ancestors';
-    $depth = min(20, max(1, safe_int($_GET['depth'] ?? 4)));
+    $depth = min(100, max(1, safe_int($_GET['depth'] ?? 4)));
+    $light = ($_GET['light'] ?? '') === '1';
+    $repeats = ($_GET['repeats'] ?? '') === '1';
+    $maxNodes = min(50000, max(50, safe_int($_GET['max_nodes'] ?? 20000, 20000)));
+    $extra = tree_param_list($_GET['extra'] ?? '', ['kids', 'src', 'age', 'labels', 'custom', 'branch']);
+    $ns = ($_GET['ns'] ?? '') === '1';
+    $nsCrit = $ns ? tree_nosource_criteria($_GET['ns_crit'] ?? '') : [];
     $relations=[];
     $rows=$pdo->query('SELECT fc.child_id,f.partner1_id,f.partner2_id,fc.position FROM family_children fc JOIN families f ON f.id=fc.family_id ORDER BY fc.position')->fetchAll();
     foreach($rows as $row){$child=(int)$row['child_id'];$parents=array_values(array_filter([(int)($row['partner1_id']??0),(int)($row['partner2_id']??0)]));if($mode==='ancestors'){$relations[$child]=array_values(array_unique(array_merge($relations[$child]??[],$parents)));}else{foreach($parents as $parent)if(!in_array($child,$relations[$parent]??[],true))$relations[$parent][]=$child;}}
+    unset($rows);
+    // toutes les personnes à portée (des entiers : rapide même sur 100 générations), mais seules les $maxNodes premières
+    // (les plus proches de la racine) sont lues ; les autres font couper l'arbre
     $reachable=[$id=>true];$frontier=[$id];
     for($level=0;$level<$depth&&$frontier;$level++){$next=[];foreach($frontier as $personId)foreach($relations[$personId]??[] as $relatedId)if(!isset($reachable[$relatedId])){$reachable[$relatedId]=true;$next[]=$relatedId;}$frontier=$next;}
-    $ids=array_keys($reachable);$people=[];$partners=[];$allIds=$ids;
+    $total=count($reachable);
+    $ids=array_slice(array_keys($reachable),0,$maxNodes);
+    $ctx=['seen'=>[],'truncated'=>false,'repeats'=>0,'nodes'=>0,'persons'=>0,'cut'=>$total>$maxNodes?array_flip(array_slice(array_keys($reachable),$maxNodes)):[]];
+    $loaded=array_flip($ids);$people=[];$partners=[];$allIds=$ids;
     if($ids){
-        if($mode==='descendants'){$marks=implode(',',array_fill(0,count($ids),'?'));$partnerStmt=$pdo->prepare("SELECT partner1_id,partner2_id FROM families WHERE partner1_id IN ($marks) OR partner2_id IN ($marks)");$partnerStmt->execute(array_merge($ids,$ids));foreach($partnerStmt->fetchAll() as $family){$a=(int)($family['partner1_id']??0);$b=(int)($family['partner2_id']??0);if($a&&$b){if(isset($reachable[$a]))$partners[$a][$b]=$b;if(isset($reachable[$b]))$partners[$b][$a]=$a;$allIds[]=$a;$allIds[]=$b;}}}
-        $allIds=array_values(array_unique(array_filter($allIds)));$allMarks=implode(',',array_fill(0,count($allIds),'?'));$stmt=$pdo->prepare(person_select()." WHERE p.id IN ($allMarks)");$stmt->execute($allIds);foreach($stmt->fetchAll() as $person)$people[(int)$person['id']]=$person;
+        if($mode==='descendants'){foreach(tree_id_chunks($ids) as $chunk){$in=implode(',',$chunk);foreach($pdo->query("SELECT partner1_id,partner2_id FROM families WHERE partner1_id IN ($in) OR partner2_id IN ($in)") as $family){$a=(int)($family['partner1_id']??0);$b=(int)($family['partner2_id']??0);if($a&&$b){if(isset($loaded[$a]))$partners[$a][$b]=$b;if(isset($loaded[$b]))$partners[$b][$a]=$a;$allIds[]=$a;$allIds[]=$b;}}}}
+        $people=tree_people_rows($pdo,$allIds,$light);
         // en option : les animaux de chacun, posés à côté de leur maître
-        if(($_GET['pets']??'')==='1'&&function_exists('pets_by_owner'))foreach(pets_by_owner($pdo,array_keys($people)) as $ownerId=>$list)$people[$ownerId]['pets']=$list;
+        if(($_GET['pets']??'')==='1'&&function_exists('pets_by_owner'))foreach(tree_id_chunks(array_keys($people)) as $chunk)foreach(pets_by_owner($pdo,$chunk) as $ownerId=>$list)if(isset($people[$ownerId]))$people[$ownerId]['pets']=$list;
         // en option : les lieux de naissance et de décès (arbre décoratif)
-        if(($_GET['places']??'')==='1'&&$people){$pm=implode(',',array_fill(0,count($people),'?'));$ps=$pdo->prepare("SELECT e.person_id,t.gedcom_tag,pl.name FROM events e JOIN event_types t ON t.id=e.event_type_id JOIN places pl ON pl.id=e.place_id WHERE e.person_id IN ($pm) AND t.gedcom_tag IN ('BIRT','DEAT','CHR','BAPM','BURI') ORDER BY e.id");$ps->execute(array_keys($people));foreach($ps->fetchAll() as $r){$pid=(int)$r['person_id'];$k=in_array($r['gedcom_tag'],['BIRT','CHR','BAPM'],true)?'birth_place':'death_place';if(isset($people[$pid])&&empty($people[$pid][$k]))$people[$pid][$k]=(string)$r['name'];}}
+        if(($_GET['places']??'')==='1'&&$people)tree_people_places($pdo,$people);
     }
     if(function_exists('succ_tree_mask'))succ_tree_mask($pdo,$people); // ⚖️ filtre des dossiers : les fiches hors dossier, sans nom (grisées ou cachées)
-    $seen=[];$tree=tree_node_from_maps($id,$depth,$people,$relations,$seen);
+    if($extra)tree_people_extras($pdo,$people,$extra,$mode,$id,$relations);
+    if($ns)tree_people_nosource($pdo,$people,$nsCrit);
+    if($repeats){$tree=tree_build_bfs($id,$depth,$people,$relations,$maxNodes,$ctx);$nodeCount=$ctx['persons'];$nodes=$ctx['nodes'];}
+    else{$tree=tree_build_dfs($id,$depth,$people,$relations,$maxNodes,$ctx)?:null;$nodeCount=count($ctx['seen']);$nodes=$nodeCount;}
     if($mode==='descendants')attach_tree_partners($tree,$partners,$people);
-    json_response(['mode'=>$mode,'depth'=>$depth,'nodeCount'=>count($seen),'tree'=>$tree]);
+    $out=['mode'=>$mode,'depth'=>$depth,'nodeCount'=>$nodeCount,'tree'=>$tree,'maxDepth'=>100,'nodes'=>$nodes,'truncated'=>$ctx['truncated'],'totalCount'=>$total,'maxNodes'=>$maxNodes];
+    if($repeats)$out['repeatCount']=$ctx['repeats'];
+    if($light)$out['light']=true;
+    if($extra)$out['extra']=$extra;
+    if($ns)$out['ns_crit']=$nsCrit;
+    json_response($out);
 }
 
 function kinship_data(PDO $pdo,int $from,int $to): never
