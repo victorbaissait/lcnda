@@ -31,6 +31,7 @@ for G in "${GS[@]}"; do
   mapfile -t ITS < <(printf '%s\n' "${LINES[@]}" | awk -v g="$G" '$1 == g {print $2 " " $3}')
   if [ $(( $(date +%s) - T0 )) -gt "$MAX_S" ]; then for x in "${ITS[@]}"; do note "pas commencé (temps) : $x"; done; continue; fi
   echo "::group::$G (${#ITS[@]})"
+  echo "mémoire libre : $(free -m 2>/dev/null | awk '/^Mem/{print $7 " Mo"}') · disque libre : $(df -h "$SRC" 2>/dev/null | awk 'NR==2{print $4}')"
   # 1. la date de l'extrait sans le télécharger
   TS=""; [ -z "${LCNDA_METROS_LOCAL:-}" ] && TS="$(curl -fsS --max-time 30 -A "$UA" "https://download.geofabrik.de/$G-updates/state.txt" 2>/dev/null | sed -n 's/^timestamp=//p' | tr -d '\\\r')"
   TODO=()

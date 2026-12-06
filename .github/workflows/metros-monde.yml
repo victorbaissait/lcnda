@@ -141,7 +141,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y osmium-tool jq
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
-          df -h "$RUNNER_TEMP" | tail -n 1
+          # mémoire de secours : les gros extraits (Ukraine, Sibérie…) arrêtaient la machine net (« shutdown signal »)
+          sudo fallocate -l 8G /swap-lcnda && sudo chmod 600 /swap-lcnda && sudo mkswap /swap-lcnda >/dev/null && sudo swapon /swap-lcnda || echo "::warning::pas de mémoire de secours"
+          free -m; df -h "$RUNNER_TEMP" | tail -n 1
       - uses: actions/download-artifact@v4
         with:
           name: plan
