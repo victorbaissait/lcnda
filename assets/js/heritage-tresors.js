@@ -13,7 +13,7 @@
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
     const LNG = () => window.LCNDA_I18N?.lang || 'fr';
     ext.tresorFeatures = ext.tresorFeatures || [];
-    const GROUPS = [['memoire', '🕯️ Garder la mémoire'], ['decouvrir', '🔭 Découvrir'], ['jouer', '🎲 Jouer en famille'], ['creer', '🎨 Créer et fabriquer'], ['lieux', '🗺️ Lieux et voyages'], ['outils', '🧰 Outils malins']];
+    const GROUPS = [['mes', '🪄 Mes trésors'], ['memoire', '🕯️ Garder la mémoire'], ['decouvrir', '🔭 Découvrir'], ['jouer', '🎲 Jouer en famille'], ['creer', '🎨 Créer et fabriquer'], ['lieux', '🗺️ Lieux et voyages'], ['outils', '🧰 Outils malins']];
     const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
     /* ═════════ Les aides communes ═════════ */
@@ -166,7 +166,9 @@
         portraitUrl: p => (p?.portrait ? `media/${encodeURIComponent(p.portrait)}` : ''),
         openPerson: id => (A().openPersonById ? A().openPersonById(id) : A().selectPerson ? A().selectPerson(id) : (location.hash = `#personnes/${id}`)),
     };
-    ext.tresors = {T, render, open: k => openFeature(k)};
+    ext.tresors = {T, render, open: k => openFeature(k),
+        /** 🪄 les trésors à moi viennent d'arriver ou ont changé (heritage-tresors-mes.js) : les dossiers sont refaits, l'accueil redessiné */
+        refreshMine: () => { SG = null; redrawHub(); }};
 
     /* ═════════ Les boutons d'une page : un seul modèle pour les 44 pages ═════════
      * T.actions(host, {primary, exports, media, layout, print, more}) pose, à droite de l'en-tête (K5), dans cet ordre :
@@ -249,11 +251,11 @@
     };
     /** les dossiers à montrer : [[nom avec icône, [trésors]]] */
     function folders() {
-        const {hidden} = prefs(), vis = f => f && !hidden.includes(f.key), S = sg();
-        if (!S) return GROUPS.map(([g, label]) => [label, ordered().filter(f => f.group === g && vis(f))]);
+        const {hidden} = prefs(), vis = f => f && !hidden.includes(f.key) && !f.hiddenHub, S = sg(); // hiddenHub : un trésor à moi réglé « pas dans ✨ Trésors »
+        if (!S) return GROUPS.map(([g, label]) => [label, ordered().filter(f => f.group === g && vis(f)), 'g_' + g]);
         const p = S.prefs(), fOf = k => ext.tresorFeatures.find(f => f.key === k);
-        if (!p.enabled) return [['', ordered().filter(vis)]];
-        return p.groups.map(g => [`${g.icon} ${g.label}`, g.items.map(fOf).filter(vis)]);
+        if (!p.enabled) return [['', ordered().filter(vis), '']];
+        return p.groups.map(g => [`${g.icon} ${g.label}`, g.items.map(fOf).filter(vis), g.id]);
     }
     function openSettings() {
         const S = sg();
@@ -299,19 +301,26 @@
         const on = favs().includes(key);
         const items = [{icon: '↗', label: i18n('Ouvrir'), run: () => openFeature(key)}, {icon: on ? '☆' : '⭐', label: on ? i18n('Retirer des favoris') : i18n('Mettre en favori'), run: () => toggleFav(key)},
             ...(isRO() || !ext.tresorDesign ? [] : [{icon: '🎨', label: i18n('Design de ce trésor…'), help: i18n('Police, tailles, couleurs, mise en page, forme des blocs'), run: async () => { await openFeature(key); ext.tresorDesign.open(key); }}]),
+            ...(isRO() || !f.mine || !ext.tresorMesAtelier ? [] : [{icon: '✏️', label: i18n('Modifier dans l’atelier'), run: () => ext.tresorMesAtelier.open(f.id)}]),
+            ...(isRO() || !ext.tresorMesAtelier ? [] : [{icon: '🪄', label: i18n('Créer un trésor à partir de celui-ci'), help: i18n('Une copie à toi, que tu changes morceau par morceau'), run: () => ext.tresorMesAtelier.createFrom(key)}]),
             ...(isRO() ? [] : ['-', {icon: '🙈', label: i18n('Cacher ce trésor'), danger: true, run: () => hideFeature(key)}])];
         return ev ? UI.contextMenu?.(ev, items, {title: `${f.icon} ${i18n(f.title)}`}) : UI.menuAt?.(anchor, items, {title: `${f.icon} ${i18n(f.title)}`});
     }
-    const cardHtml = f => `<div class="h-tr-cell" data-tr-cell="${esc(f.key)}" data-tr-words="${esc(fold(`${i18n(f.title)} ${i18n(f.desc)} ${f.title} ${f.desc} ${f.key}`))}"><button type="button" class="h-tr-card" data-tr-open="${esc(f.key)}"><span class="h-tr-ic" aria-hidden="true">${esc(f.icon)}</span><b>${esc(i18n(f.title))}</b><small>${esc(i18n(f.desc))}</small></button><button type="button" class="h-tr-more" data-tr-more="${esc(f.key)}" title="${esc(i18n('Plus d’actions'))}" aria-label="${esc(i18n('Plus d’actions'))}">⋯</button><button type="button" class="h-tr-fav${favs().includes(f.key) ? ' is-on' : ''}" data-tr-fav="${esc(f.key)}" aria-pressed="${favs().includes(f.key)}" title="${esc(favs().includes(f.key) ? i18n('Retirer des favoris') : i18n('Mettre en favori'))}" aria-label="${esc(i18n('Favori'))}">${favs().includes(f.key) ? '★' : '☆'}</button></div>`;
+    const cardHtml = f => `<div class="h-tr-cell${f.mine ? ' is-mine' : ''}" data-tr-cell="${esc(f.key)}" data-tr-words="${esc(fold(`${i18n(f.title)} ${i18n(f.desc)} ${f.title} ${f.desc} ${f.key}`))}"><button type="button" class="h-tr-card" data-tr-open="${esc(f.key)}"><span class="h-tr-ic" aria-hidden="true">${esc(f.icon)}</span><b>${esc(i18n(f.title))}</b><small>${esc(i18n(f.desc))}</small></button>${f.mine ? `<span class="h-tr-mine-tag">${esc(i18n('À MOI'))}</span>` : ''}<button type="button" class="h-tr-more" data-tr-more="${esc(f.key)}" title="${esc(i18n('Plus d’actions'))}" aria-label="${esc(i18n('Plus d’actions'))}">⋯</button><button type="button" class="h-tr-fav${favs().includes(f.key) ? ' is-on' : ''}" data-tr-fav="${esc(f.key)}" aria-pressed="${favs().includes(f.key)}" title="${esc(favs().includes(f.key) ? i18n('Retirer des favoris') : i18n('Mettre en favori'))}" aria-label="${esc(i18n('Favori'))}">${favs().includes(f.key) ? '★' : '☆'}</button></div>`;
     const chipRow = (cls, label, keys) => { const l = keys.map(fOf).filter(f => f && !prefs().hidden.includes(f.key)); return l.length ? `<div class="h-tr-quick ${cls}"><span class="h-tr-quick-lab">${esc(label)}</span>${l.map(f => `<button type="button" class="h-tr-chip" data-tr-open="${esc(f.key)}" data-tr-chip="${esc(f.key)}"><span aria-hidden="true">${esc(f.icon)}</span> ${esc(i18n(f.title))}</button>`).join('')}</div>` : ''; };
     function hub() {
         const {hidden} = prefs(), nHid = ext.tresorFeatures.filter(f => hidden.includes(f.key)).length;
         const settingsBtn = isRO() ? '' : `<button type="button" class="button secondary" data-tr-settings title="${esc(nHid ? i18n('Les dossiers des trésors (les renommer, en créer, en effacer, choisir ce qui va dedans), l’ordre, ce qui s’affiche (en ce moment : {n})', {n: A().plural(nHid, 'trésor caché')}) : i18n('Les dossiers des trésors (les renommer, en créer, en effacer, choisir ce qui va dedans), l’ordre, ce qui s’affiche'))}">${esc(i18n('⚙️ Réglages'))}${nHid ? ` <span class="h-tr-hid">${nHid}</span>` : ''}</button>`;
+        const canCreate = !isRO() && !!ext.tresorMesAtelier;
+        const createBtn = canCreate ? `<button type="button" class="button" data-tr-create title="${esc(i18n('Une page vide, ou la copie d’un trésor à changer comme tu veux'))}">${esc(i18n('＋ Créer un trésor'))}</button>` : '';
+        const createCard = canCreate ? `<div class="h-tr-cell"><button type="button" class="h-tr-create" data-tr-create><span class="h-tr-ic" aria-hidden="true">＋</span><b>${esc(i18n('Créer un trésor'))}</b><small>${esc(i18n('Une page vide, ou la copie d’un trésor à changer comme tu veux'))}</small></button></div>` : '';
+        const manage = canCreate ? ` <button type="button" class="link-button h-tr-manage" data-tr-manage>${esc(i18n('Gérer mes trésors ›'))}</button>` : '';
+        const isMes = id => id === 'g_mes';
         return `<section class="page h-tr" data-tr-hub>
-            ${window.LCNDA_UI.pageHeader({where: i18n('Trésors'), icon: '✨', title: i18n('Trésors de famille'), help: i18n('Pour s’émerveiller, jouer, créer et garder la mémoire, à partir de ton arbre.'), actions: [settingsBtn]})}
+            ${window.LCNDA_UI.pageHeader({where: i18n('Trésors'), icon: '✨', title: i18n('Trésors de famille'), help: i18n('Pour s’émerveiller, jouer, créer et garder la mémoire, à partir de ton arbre.'), actions: [createBtn, settingsBtn]})}
             <div class="h-tr-find"><input type="search" data-tr-search placeholder="${esc(i18n('Chercher un trésor…'))}" aria-label="${esc(i18n('Chercher un trésor'))}" value="${esc(query)}" autocomplete="off"><span class="h-tr-find-count muted" data-tr-count aria-live="polite"></span></div>
             <div data-tr-quick>${chipRow('is-fav', i18n('⭐ Favoris'), favs())}${chipRow('is-recent', i18n('🕘 Récents'), recents())}</div>
-            ${folders().map(([label, fs]) => !fs.length ? (label ? `<h2 class="h-tr-group">${esc(i18n(label))}</h2>${A().empty(i18n('Dossier vide'), {icon: '📂', hint: i18n('⚙️ Réglages pour y ranger des trésors (ou l’effacer).')})}` : '') : `<div class="h-tr-sec">${label ? `<h2 class="h-tr-group">${esc(i18n(label))}</h2>` : ''}<div class="h-tr-grid">${fs.map(cardHtml).join('')}</div></div>`).join('')}
+            ${(fl => (canCreate && !fl.some(x => isMes(x[2])) ? [[GROUPS[0][1], [], 'g_mes'], ...fl] : fl))(folders()).map(([label, fs, gid]) => isMes(gid) ? (fs.length || createCard ? `<div class="h-tr-sec is-mes" data-tr-mes><h2 class="h-tr-group">${esc(i18n(label))}${manage}</h2><div class="h-tr-grid">${createCard}${fs.map(cardHtml).join('')}</div></div>` : '') : !fs.length ? (label ? `<h2 class="h-tr-group">${esc(i18n(label))}</h2>${A().empty(i18n('Dossier vide'), {icon: '📂', hint: i18n('⚙️ Réglages pour y ranger des trésors (ou l’effacer).')})}` : '') : `<div class="h-tr-sec">${label ? `<h2 class="h-tr-group">${esc(i18n(label))}</h2>` : ''}<div class="h-tr-grid">${fs.map(cardHtml).join('')}</div></div>`).join('')}
             <div data-tr-none hidden>${A().empty(i18n('Aucun trésor ne correspond'), {icon: '🔍', hint: i18n('Essaie un autre mot : « lettre », « carte », « jeu »…')})}</div>
         </section>`;
     }
@@ -320,7 +329,7 @@
         if (!root) return;
         const words = fold(query).split(/\s+/).filter(Boolean); let n = 0;
         root.querySelectorAll('[data-tr-cell]').forEach(c => { const ok = words.every(w => c.dataset.trWords.includes(w)); c.hidden = !ok; if (ok) n++; });
-        root.querySelectorAll('.h-tr-sec').forEach(sec => { sec.hidden = !sec.querySelector('[data-tr-cell]:not([hidden])'); });
+        root.querySelectorAll('.h-tr-sec').forEach(sec => { sec.hidden = !sec.querySelector('[data-tr-cell]:not([hidden])') && !(sec.matches('.is-mes') && !words.length); }); // « 🪄 Mes trésors » et sa carte « ＋ Créer » restent, sauf pendant une recherche
         const cnt = root.querySelector('[data-tr-count]'); if (cnt) cnt.textContent = words.length ? T.pl(n, i18n('trésor'), i18n('trésors')) : '';
         const none = root.querySelector('[data-tr-none]'); if (none) none.hidden = !words.length || n > 0;
         const quick = root.querySelector('[data-tr-quick]'); if (quick) quick.hidden = !!words.length;
@@ -337,13 +346,17 @@
     document.addEventListener('contextmenu', e => { const c = e.target.closest?.('.h-tr[data-tr-hub] [data-tr-cell], .h-tr[data-tr-hub] [data-tr-chip]'); if (!c || e.shiftKey) return; e.preventDefault(); cardMenu(c.dataset.trCell || c.dataset.trChip, null, e); });
     async function render(token) {
         const ws = A().$('#workspace'); if (!ws) return;
+        await ext.tresorMes?.ready?.().catch?.(() => null); // 🪄 mes trésors (leurs cartes) avant de dessiner
         const key = (location.hash.match(/^#tresors\/([\w-]+)/) || [])[1] || pending; pending = null;
+        if (key && ext.tresorMes?.handles?.(key) && ext.tresorMesAtelier) return ext.tresorMesAtelier.route(key, !location.hash.startsWith(`#tresors/${key}`));
         if (key && ext.tresorFeatures.some(f => f.key === key)) return openFeature(key, !location.hash.startsWith(`#tresors/${key}`));
         ws.innerHTML = hub(); applySearch(); void token;
     }
     async function openFeature(key, push = true) {
-        const f = ext.tresorFeatures.find(x => x.key === key), ws = A().$('#workspace'); if (!f || !ws) return;
         if (A().state.module !== 'tresors') { pending = key; return A().setModule('tresors'); }
+        if (ext.tresorMes?.handles?.(key) && ext.tresorMesAtelier) return ext.tresorMesAtelier.route(key, push);
+        if (String(key).startsWith('mt-') && !ext.tresorFeatures.some(x => x.key === key)) await ext.tresorMes?.ready?.(true).catch?.(() => null);
+        const f = ext.tresorFeatures.find(x => x.key === key), ws = A().$('#workspace'); if (!f || !ws) return;
         if (push && location.hash !== `#tresors/${key}`) history.pushState(null, '', `#tresors/${key}`);
         lsPut(RECENT_KEY, [key, ...recents().filter(k => k !== key)].slice(0, 6)); // 🕘 récents
         query = ''; // la recherche est vidée en quittant l'accueil
@@ -363,6 +376,8 @@
     document.addEventListener('click', e => {
         const o = e.target.closest('[data-tr-open]'); if (o && o.closest('.h-tr')) { e.preventDefault(); openFeature(o.dataset.trOpen); return; }
         if (e.target.closest('[data-tr-settings]')) { e.preventDefault(); openSettings(); return; }
+        if (e.target.closest('[data-tr-create]')) { e.preventDefault(); ext.tresorMesAtelier?.start(); return; } // 🪄 « Par quoi commencer ? »
+        if (e.target.closest('[data-tr-manage]')) { e.preventDefault(); openFeature('mes-tresors'); return; }
         const fv = e.target.closest('[data-tr-fav]'); if (fv && fv.closest('.h-tr')) { e.preventDefault(); toggleFav(fv.dataset.trFav); return; }
         const mo = e.target.closest('[data-tr-more]'); if (mo && mo.closest('.h-tr')) { e.preventDefault(); cardMenu(mo.dataset.trMore, mo); return; }
         const rel = e.target.closest('[data-tr-rel]'); if (rel) { e.preventDefault(); const [k, i] = rel.dataset.trRel.split(':'); ext.tresorRelated?.[k]?.[Number(i)]?.[1](); return; }

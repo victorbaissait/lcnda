@@ -51,6 +51,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/museum.css?v=1">
     <link rel="stylesheet" href="assets/css/tresors.css?v=18">
     <link rel="stylesheet" href="assets/css/tresors-design.css?v=1"><!-- 🎨 Design de chaque trésor -->
+    <link rel="stylesheet" href="assets/css/tresors-mes.css?v=2"><!-- 🪄 Créer son trésor -->
     <link rel="stylesheet" href="assets/css/diagrams.css?v=30">
     <link rel="stylesheet" href="assets/css/ui.css?v=41">
     <link rel="stylesheet" href="assets/css/saisies.css?v=4">
@@ -1399,7 +1400,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-barres.js?v=4" defer></script><!-- ⚙ barres d’actions à la carte : « ⚙ Réorganiser cette barre… », une ligne, le reste dans ⋯ -->
 <script src="assets/js/app-access.js?v=22" defer></script>
 <script src="assets/js/app-mode-simple.js?v=17" defer></script>
-<script src="assets/js/app-sidegroups.js?v=17" defer></script>
+<script src="assets/js/app-sidegroups.js?v=18" defer></script>
 <script src="assets/js/app-reordonner.js?v=3" defer></script>
 <script src="assets/js/app-listes.js?v=77" defer></script>
 <script src="assets/js/app-listes-donnees.js?v=28" defer></script>
@@ -1436,7 +1437,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-calendar-more.js?v=7" defer></script>
 <script src="assets/js/heritage-lecture-autrefois.js?v=10" defer></script>
 <script src="assets/js/heritage-links.js?v=30" defer></script>
-<script src="assets/js/heritage-more.js?v=439" defer></script>
+<script src="assets/js/heritage-more.js?v=440" defer></script>
 <script src="assets/js/heritage-blocs-personne-plus.js?v=1" defer></script><!-- 🧩 15 blocs de la fiche en plus (adresses, lieux, frise avec le contexte, loisirs, recettes, apparence, papiers, biens, écrits, parrainages, fonctions, justice, à vérifier, chiffres, dates) -->
 <script src="assets/js/heritage-modeles-blocs.js?v=1" defer></script><!-- 🧩 les modèles de l’Éditeur de blocs (Personnes, Enquêtes, Fiches) -->
 <script src="assets/js/heritage-organiser-nouveau.js?v=1" defer></script>
@@ -1511,7 +1512,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-retouch-gomme.js?v=3" defer></script>
 <script src="assets/js/heritage-retouch-bord.js?v=2" defer></script>
 <script src="assets/js/heritage-psd.js?v=2" defer></script>
-<script src="assets/js/heritage-tresors.js?v=18" defer></script>
+<script src="assets/js/heritage-tresors.js?v=19" defer></script>
 <script src="assets/js/heritage-tresors-design.js?v=3" defer></script>
 <script src="assets/js/heritage-bunker-moteur.js?v=18" defer></script>
 <script src="assets/js/heritage-bunker.js?v=28" defer></script>
@@ -1543,6 +1544,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-tresors-lot21quater-b.js?v=1" defer></script><!-- ✨ Trésors lot 21 quater : jeux sur papier (rébus, sudoku, cherche-et-trouve, petit bac…) -->
 <script src="assets/js/heritage-tresors-lot21quater-c.js?v=1" defer></script><!-- ✨ Trésors lot 21 quater : jouer ensemble, écrire (qui a dit ça, Kim, cartes à comparer, haïkus…) -->
 <script src="assets/js/heritage-tresors-lot21quater-d.js?v=1" defer></script><!-- ✨ Trésors lot 21 quater : ateliers et cousinade (aimants, mandala, juste prix, corvées…) -->
+<script src="assets/js/heritage-tresors-mes.js?v=1" defer></script><!-- 🪄 Créer son trésor : moteur (morceaux, {mots}, widget, bloc de fiche, onglet) -->
+<script src="assets/js/heritage-tresors-mes-atelier.js?v=1" defer></script><!-- 🪄 Créer son trésor : « Par quoi commencer ? », atelier, Mes trésors, partager -->
 <script src="assets/js/heritage-retouch-simple.js?v=16" defer></script>
 <script src="assets/js/heritage-fiches.js?v=49" defer></script>
 

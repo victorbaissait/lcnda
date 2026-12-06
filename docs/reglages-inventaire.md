@@ -493,6 +493,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `genealogie-tree-solidite` | local | heritage-preuve.js | oui |  |
 | `genealogie-tresors-favs` | local | heritage-tresors.js | oui |  |
 | `genealogie-tresors-groups` | local | heritage-tresors.js (app-sidegroups.js) | oui | les dossiers de la colonne des Trésors ; avant `lcnda-tresors-groups` (repris une fois, vague 2) ; suit la base |
+| `genealogie-tresors-mes-pour` | session | heritage-tresors-mes.js, heritage-tresors-mes-atelier.js | non | sessionStorage : passager (cet onglet) — 🪄 « Pour qui ? » choisi à l’ouverture d’un trésor à moi |
 | `genealogie-tresors-design` | local | heritage-tresors-design.js | oui | 🎨 « Design de ce trésor… » : `{_tous: design commun, clé du trésor: design}` (police, tailles, couleurs, mise en page des listes, cadre des blocs, espace, largeur) ; aussi dans le défaut du site (`SITE_DEFAULT_KEYS`) |
 | `genealogie-tresors-recent` | local | heritage-tresors.js | oui |  |
 | `genealogie-trouve-prefs` | local | heritage-transcribe-trouve.js | oui |  |

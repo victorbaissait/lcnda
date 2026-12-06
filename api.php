@@ -347,6 +347,10 @@ try {
         require_once __DIR__ . '/lib/tresors.php';
         tresors_dispatch($pdo, (string) $action, $isWrite, $payload);
     }
+    if ($action === 'tresors_mes' || $action === 'tresor_mes_write') { // 🪄 Mes trésors : les trésors fabriqués morceau par morceau (lib/tresors_mes.php)
+        require_once __DIR__ . '/lib/tresors_mes.php';
+        tresor_mes_dispatch($pdo, (string) $action, $isWrite, $payload);
+    }
     if ($action === 'albums' || $action === 'albums_write') { // 📒 Albums photo : photos dans l'ordre, légendes, mise en page (lib/albums.php)
         require_once __DIR__ . '/lib/albums.php';
         albums_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);

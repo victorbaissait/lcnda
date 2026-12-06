@@ -29,7 +29,7 @@
             // un groupe de départ nouveau (ex. « 🎨 Créations et carrières ») : il apparaît à sa place, même avec un rangement déjà enregistré
             keys.filter(k => !seen.has(k)).forEach(k => { const home = cfg.defaults.find(g => g[3].includes(k)); if (!home || groups.some(x => x.id === home[0])) return;
                 const at = cfg.defaults.indexOf(home), prev = cfg.defaults.slice(0, at).reverse().map(d => groups.findIndex(x => x.id === d[0])).find(i => i >= 0);
-                groups.splice(prev == null ? groups.length : prev + 1, 0, {id: home[0], icon: home[1], label: home[2], items: []}); });
+                groups.splice(prev == null ? (at === 0 ? 0 : groups.length) : prev + 1, 0, {id: home[0], icon: home[1], label: home[2], items: []}); }); // un nouveau premier groupe (ex. « 🪄 Mes trésors ») : en tête
             keys.filter(k => !seen.has(k)).forEach(k => { const home = cfg.defaults.find(g => g[3].includes(k)), g = groups.find(x => x.id === home?.[0]) || groups.at(-1);
                 if (!g) { groups.push({id: 'g_misc', icon: '📁', label: 'Autres', items: [k]}); return; }
                 const before = home ? home[3].slice(0, home[3].indexOf(k)).reverse().find(x => g.items.includes(x)) : null; // juste après sa voisine de départ

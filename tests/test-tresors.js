@@ -51,7 +51,7 @@ const t = async (name, fn) => { if (only && !name.includes(only)) return; try { 
             // ⚙️ Réglages : cacher un trésor, il disparaît ; on le remontre
             const n0 = await page.$$eval('.h-tr .h-tr-card', l => l.length);
             // ⚙️ Réglages : les dossiers (comme dans Listes) ; décocher un trésor le cache
-            await page.click('[data-tr-settings]'); await page.click('dialog.mt-reorder [data-gi="0"] [data-vis]'); await page.click('dialog.mt-reorder [data-save]'); await page.waitForTimeout(300); await page.waitForFunction(n => document.querySelectorAll('.h-tr .h-tr-card').length === n, n0 - 1, {timeout: 10000}).catch(() => {}); // la page redessinée (pas seulement 300 ms)
+            await page.click('[data-tr-settings]'); await page.locator('dialog.mt-reorder [data-gi] [data-vis]').first().click(); /* le premier trésor du premier dossier qui en a (« 🪄 Mes trésors », en premier, est vide au départ) */ await page.click('dialog.mt-reorder [data-save]'); await page.waitForTimeout(300); await page.waitForFunction(n => document.querySelectorAll('.h-tr .h-tr-card').length === n, n0 - 1, {timeout: 10000}).catch(() => {}); // la page redessinée (pas seulement 300 ms)
             assert.equal(await page.$$eval('.h-tr .h-tr-card', l => l.length), n0 - 1, 'un trésor caché');
             // un nouveau dossier vide se montre (pour y ranger des trésors), puis tout remis comme au départ
             await page.click('[data-tr-settings]'); await page.click('dialog.mt-reorder [data-gadd]'); await page.fill('dialog.mt-reorder [data-gi]:last-of-type [data-glabel]', 'Mes préférés'); await page.click('dialog.mt-reorder [data-save]'); await page.waitForTimeout(300);
