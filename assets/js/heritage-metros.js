@@ -86,9 +86,15 @@
 
     /* ─────────── ce qui est installé (gp_status, sur l'ordinateur) ─────────── */
     let installed = new Set();
+    let instBuilt = new Map(); // la date de fabrication de chaque pack installé
+    /** une version plus récente est en ligne (plans refaits : branches, RER et trains de banlieue, lignes futures…) */
+    const stale = id => { const e = entryOf(id), have = instBuilt.get(id); return !!(installed.has(id) && e?.built && /^\d{4}-\d\d-\d\d$/.test(String(e.built)) && (!have || String(e.built) > have)); };
+    const staleList = () => [...installed].filter(stale);
+    const dateFr = d => { const t = Date.parse(`${d}T12:00:00Z`); return Number.isFinite(t) ? new Date(t).toLocaleDateString(lang(), {day: 'numeric', month: 'short', year: 'numeric'}) : d; };
+    async function updateAll() { const ls = staleList(); if (!ls.length || kiosk()) return false; const gp = GP(); if (!gp?.install) return false; const ok = await gp.install(ls); await refresh(); changed(); return ok; }
     function refresh() {
         const gp = GP(); if (!gp?.status) return Promise.resolve(false);
-        return gp.status(true).then(st => { const was = [...installed].sort().join(','); installed = new Set(Object.keys(st?.packs || {}).filter(id => PACK_RE.test(id))); return was !== [...installed].sort().join(','); }).catch(() => false);
+        return gp.status(true).then(st => { const was = [...installed].sort().join(','); installed = new Set(Object.keys(st?.packs || {}).filter(id => PACK_RE.test(id))); instBuilt = new Map([...installed].map(id => [id, String(st.packs[id]?.built || '').slice(0, 10)])); return was !== [...installed].sort().join(','); }).catch(() => false);
     }
     let started = false;
     function ensure() { if (started) return; started = true; refresh().then(d => { if (d) changed(); }); }
@@ -98,7 +104,7 @@
     function changed() {
         packs.forEach((p, id) => { if (!installed.has(id)) packs.delete(id); }); ready.forEach((p, id) => { if (!installed.has(id)) ready.delete(id); });
         LISTS.forEach(id => { try { E()?.forget?.(id); } catch (_) {} });
-        paintOffers();
+        paintOffers(); paintBars();
         try { root.dispatchEvent?.(new CustomEvent('lcnda:metros', {detail: {installed: installedList()}})); } catch (_) {}
     }
 
@@ -142,7 +148,7 @@
     function offerHtml(id) {
         if (!idx) { index(); return `<span class="muted" data-mtr-offer="${esc(id)}"></span>`; }
         const e = entryOf(id); if (!e) return '';
-        if (installed.has(id)) return `<span class="mtr-offer" data-mtr-offer="${esc(id)}">✓ ${esc(T('installé'))}${kiosk() ? '' : ` <button type="button" class="btn-link" data-mtr-remove="${esc(id)}">🗑 ${esc(T('Désinstaller'))}</button>`}</span>`;
+        if (installed.has(id)) return `<span class="mtr-offer" data-mtr-offer="${esc(id)}">✓ ${esc(T('installé'))}${!kiosk() && stale(id) ? ` <button type="button" class="button small secondary mtr-get" data-mtr-install="${esc(id)}">↻ ${esc(T('Mettre à jour (version du {d})', {d: dateFr(entryOf(id).built)}))}</button> <span class="muted" data-gp-progress="${esc(id)}"></span>` : ''}${kiosk() ? '' : ` <button type="button" class="btn-link" data-mtr-remove="${esc(id)}">🗑 ${esc(T('Désinstaller'))}</button>`}</span>`;
         if (kiosk()) return `<span class="mtr-offer muted" data-mtr-offer="${esc(id)}">${esc(T('Mode consultation : rien ne se télécharge.'))}</span>`;
         const size = Number(e.size) || 0, w = whatOf(id);
         return `<span class="mtr-offer" data-mtr-offer="${esc(id)}"><button type="button" class="button small secondary mtr-get" data-mtr-install="${esc(id)}">⤓ ${esc(size ? T('Télécharger {w} (≈ {s})', {w, s: fmtSize(size)}) : T('Télécharger {w}', {w}))}</button> <span class="muted" data-gp-progress="${esc(id)}"></span>${size ? '' : ` <small class="muted">${esc(T('(pas encore fabriqué : la taille sera connue après)'))}</small>`}</span>`;
@@ -749,7 +755,7 @@
     /* ─────────── 🧰 Données : trois listes (le moteur commun) ─────────── */
     const anyInstalled = async () => { await refresh(); return installed.size > 0; };
     const installHost = () => catalogDialog();
-    const barHtml = () => { const ls = installedList(); if (!idx) index(); return `<div class="mtr-bar" data-mtr-bar>🚇 ${esc(T('Installés :'))} ${ls.length ? ls.map(id => (isVille(id) ? `<button type="button" class="mtr-chip mtr-chip-btn" data-mtr-network="${esc(id)}||" title="${esc(T('Plan du réseau'))}">${esc(nameOfPack(id))}</button>` : `<span class="mtr-chip">🚉 ${esc(packName(id))}</span>`)).join(' ') : '—'} <button type="button" class="btn-link" data-mtr-catalog>${kiosk() ? esc(T('Voir les villes et les pays…')) : `⤓ ${esc(T('Télécharger d’autres villes ou pays…'))}`}</button></div>`; };
+    const barHtml = () => { const ls = installedList(); if (!idx) index(); return `<div class="mtr-bar" data-mtr-bar>🚇 ${esc(T('Installés :'))} ${ls.length ? ls.map(id => (isVille(id) ? `<button type="button" class="mtr-chip mtr-chip-btn" data-mtr-network="${esc(id)}||" title="${esc(T('Plan du réseau'))}">${esc(nameOfPack(id))}</button>` : `<span class="mtr-chip">🚉 ${esc(packName(id))}</span>`)).join(' ') : '—'} ${!kiosk() && staleList().length ? `<button type="button" class="button small secondary" data-mtr-update-all title="${esc(T('Les plans refaits : branches, RER et trains de banlieue, lignes futures'))}">↻ ${esc(T('Mettre à jour {n} plan(s) téléchargé(s)', {n: staleList().length}))}</button> ` : ''}<button type="button" class="btn-link" data-mtr-catalog>${kiosk() ? esc(T('Voir les villes et les pays…')) : `⤓ ${esc(T('Télécharger d’autres villes ou pays…'))}`}</button></div>`; };
     /** les noms propres arrivent avec le petit index : la barre déjà dessinée est refaite (sinon « tu-metro_fr_paris ») */
     function paintBars() { root.document?.querySelectorAll?.('[data-mtr-bar]').forEach(el => { const h = barHtml(); if (el.outerHTML !== h) el.outerHTML = h; }); }
     const painted = res => { const page = res?.closest?.('.ld-page'); if (!page) return; const old = page.querySelector('[data-mtr-bar]'), h = barHtml(); if (old) { if (old.outerHTML !== h) old.outerHTML = h; return; } const bar = page.querySelector('.ld-bar'); if (bar) bar.insertAdjacentHTML('beforebegin', h); };
@@ -780,6 +786,7 @@
     if (root.document) {
         root.document.addEventListener('click', ev => {
             const b = ev.target.closest?.('[data-mtr-install]'); if (b) { ev.preventDefault(); b.disabled = true; install(b.dataset.mtrInstall).finally(() => { if (b.isConnected) b.disabled = false; }); return; }
+            const u = ev.target.closest?.('[data-mtr-update-all]'); if (u) { ev.preventDefault(); u.disabled = true; updateAll().finally(() => { if (u.isConnected) u.disabled = false; }); return; }
             const r = ev.target.closest?.('[data-mtr-remove]'); if (r) { ev.preventDefault(); remove(r.dataset.mtrRemove); return; }
             const c = ev.target.closest?.('[data-mtr-catalog]'); if (c) { ev.preventDefault(); root.document.querySelectorAll('dialog[open]').forEach(d => { if (d.querySelector('[data-mtr-catalog]') === c || d.contains(c)) d.close(); }); catalogDialog(); return; }
             const s = ev.target.closest?.('[data-mtr-station]'); if (s) { ev.preventDefault(); const [p, id] = String(s.dataset.mtrStation).split('|'); stationCard(p, id); return; }
@@ -793,6 +800,6 @@
         const boot = () => { registerLists(); wireDiagram(); setTimeout(ensure, 1500); try { new MutationObserver(schedule).observe(root.document.documentElement, {childList: true, subtree: true}); } catch (_) {} };
         if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', boot, {once: true}); else boot();
     }
-    ext.metros = {index, refresh, cityName, kindsOf, installedList, isInstalled, packName, approx, entryOf, load, loadAll, normalize, offerHtml, install, remove, catalogDialog, stationCard, lineCard,
+    ext.metros = {index, refresh, cityName, kindsOf, installedList, isInstalled, packName, approx, entryOf, load, loadAll, normalize, offerHtml, install, remove, updateAll, staleList, catalogDialog, stationCard, lineCard,
         nearPlace, nearLife, metroSpec, pickNetwork, stationRows, lineRows, oldRows, wireDiagram, registerLists, PACK_RE, networkPlan, netOf, pathsOf, stopPaths, branchesOf, stopsOf, cleanSeq, planPrefs};
 })(typeof window !== 'undefined' ? window : globalThis);

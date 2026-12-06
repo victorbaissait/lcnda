@@ -322,6 +322,7 @@ async function serverPart() {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-mtr-')), gpDir = path.join(tmp, 'gp'); fs.mkdirSync(gpDir);
     for (const f of ['tu-metro_fr_valombre.json.gz', 'tu-gares_fr.json.gz', 'telech-u-manifest.json']) fs.copyFileSync(path.join(out, f), path.join(gpDir, f));
     const testIndex = fs.readFileSync(path.join(out, 'metros-monde.json'), 'utf8');
+    let indexBody = testIndex; // un essai le change : un plan plus récent en ligne
     const env = {...process.env, GENEALOGY_DATA_DIR: tmp, GENEALOGY_MEDIA_DIR: path.join(tmp, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4', GENEALOGY_TEST: '1', LCNDA_TEST_GP_DIR: gpDir};
     const seed = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', String.raw`
 require 'lib/paths.php';
@@ -344,7 +345,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         await ctx.addInitScript(() => { try { localStorage.setItem('genealogie-premier-vu', '1'); localStorage.setItem('genealogie-visite-guidee', JSON.stringify({seen: true})); } catch (_) {} });
         await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => { outside.push(r.request().url()); return r.abort(); });
         // l'index d'essai (Valombre) à la place de l'index livré
-        await ctx.route(/assets\/data\/geo\/metros-monde\.json/, r => r.fulfill({status: 200, contentType: 'application/json', body: testIndex}));
+        await ctx.route(/assets\/data\/geo\/metros-monde\.json/, r => r.fulfill({status: 200, contentType: 'application/json', body: indexBody}));
         const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
         await p.goto(base); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.metros && window.LCNDA_EXT?.grandsPacks && window.LCNDA_EXT?.dataListsEngine, null, {timeout: 60000});
         const txt = sel => p.$eval(sel, el => el.textContent.replace(/\s+/g, ' ').trim());
@@ -375,6 +376,15 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.waitForSelector('.ld-page:not([data-ld-missing]) .ld-table tbody tr', {timeout: 20000});
             assert.match(await txt('.ld-page [data-mtr-bar]'), /Installés : Valombre 🚉 Gares · France/);
             assert.doesNotMatch(await txt('.ld-page [data-mtr-bar]'), /tu-(metro|gares)_/, 'des noms propres, jamais le nom du fichier');
+            assert.doesNotMatch(await txt('.ld-page [data-mtr-bar]'), /Mettre à jour/, 'à jour : pas de bouton');
+            // un plan refait en ligne (index plus récent que le pack installé) : « ↻ Mettre à jour 1 plan », et sur l'offre de la ville
+            const ix2 = JSON.parse(testIndex); ix2.villes.find(e => e.pack === 'tu-metro_fr_valombre').built = '2026-12-31'; indexBody = JSON.stringify(ix2);
+            await p.reload(); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.metros && window.LCNDA_EXT?.dataListsEngine, null, {timeout: 60000});
+            await openList('metros_stations'); await p.waitForSelector('.ld-page [data-mtr-bar] [data-mtr-update-all]', {timeout: 20000});
+            assert.match(await txt('.ld-page [data-mtr-update-all]'), /↻ Mettre à jour 1 plan/);
+            assert.match(await p.evaluate(() => window.LCNDA_EXT.metros.offerHtml('tu-metro_fr_valombre')), /↻ Mettre à jour \(version du 31 déc\. 2026\)/);
+            indexBody = testIndex; await p.reload(); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.metros && window.LCNDA_EXT?.dataListsEngine, null, {timeout: 60000});
+            await openList('metros_stations'); await p.waitForSelector('.ld-page:not([data-ld-missing]) .ld-table tbody tr', {timeout: 20000});
             const r = await p.evaluate(async () => { const E = window.LCNDA_EXT.dataListsEngine, d = E.list().find(x => x.id === 'metros_stations'), S = c => ({...E.blank(), crit: c});
                 const n = async c => (await E.fetchPage(d, S(c), 0, 500)).rows;
                 return {all: (await n([])).length, val: (await n([{key: 'where', kind: 'enum', values: ['Valombre']}])).length, ligne2: (await n([{key: 'lines', kind: 'enum', values: ['Métro 2']}])).map(x => x.name).sort(),
