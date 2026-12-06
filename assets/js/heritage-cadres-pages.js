@@ -405,7 +405,9 @@
     const cadreItems = (t, anchor) => [{icon: '🖼', label: isCardT(t) ? T('Cadre de cette carte…') : T('Cadre…'), help: isCardT(t) ? '' : T('Le trait, la couleur, les coins et l’ombre de ce cadre'), run: () => editT(t, anchor instanceof Element && anchor.isConnected ? anchor : t.el)},
         ...(hasT(t) ? [{icon: '↺', label: T('Comme les autres'), help: T('Retirer le cadre propre à cette carte'), run: () => dropT(t)}] : [])];
     /** un ⋯ de la page qui n'est dans aucun cadre (l'en-tête de la page, d'un dossier, d'un recueil…) : « 🖼 Cadres de la page… » */
-    const pageMenuOk = from => !ro() && from instanceof Element && isMore(from) && !!ws()?.contains(from) && !from.closest('.ui-actmenu, dialog, .cadre-pop, .ui-pop');
+    // (une barre à la carte qui a déjà sa place « 🖼 Cadres de la page… » — dans la barre, dans ⋯ ou masquée — n'en reçoit pas une 2ᵉ : une place est à un seul endroit, app-barres.js)
+    const barHas = from => !!window.LCNDA_UI?.bars?.holds?.(from, '[data-cadres-page], [data-cadres-tb]');
+    const pageMenuOk = from => !ro() && from instanceof Element && isMore(from) && !!ws()?.contains(from) && !from.closest('.ui-actmenu, dialog, .cadre-pop, .ui-pop') && !barHas(from);
     const pageItem = anchor => ({icon: '🖼', label: T('Cadres de la page…'), help: T('Le trait, la couleur, les coins et l’ombre des cadres de cette page'), run: () => editPage(anchor)});
     const augment = (items, from, ctx) => { if (!Array.isArray(items) || hasCadre(items)) return items; const t = menuTarget(from, ctx);
         return t ? [...items, '-', ...cadreItems(t, from)] : !ctx && pageMenuOk(from) ? [...items, '-', pageItem(from)] : items; };

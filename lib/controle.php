@@ -198,11 +198,11 @@ function controle_compute(PDO $pdo, array $th): array
     $hasKind = (bool) $pdo->query("SELECT 1 FROM pragma_table_info('persons') WHERE name='kind'")->fetchColumn();
     $P = []; $animals = [];
     foreach ($pdo->query('SELECT id, first_name, last_name, gender' . ($hasKind ? ", COALESCE(kind,'') AS kind" : ", '' AS kind") . ' FROM persons') as $r) {
-        if ($r['kind'] === 'animal') { $animals[(int) $r['id']] = trim($r['first_name'] . ' ' . $r['last_name']) ?: 'Animal #' . $r['id']; continue; }
+        if ($r['kind'] === 'animal') { $animals[(int) $r['id']] = trim($r['first_name'] . ' ' . $r['last_name']) ?: 'Animal sans nom'; continue; }
         $P[(int) $r['id']] = ['fn' => (string) $r['first_name'], 'ln' => (string) $r['last_name'], 'g' => (string) $r['gender'], 'b' => null, 'bapt' => null, 'd' => null, 'buri' => null, 'bs' => [], 'ds' => [], 'bpl' => [], 'dpl' => []];
     }
     $name = static function (int $id) use (&$P): string {
-        $p = $P[$id] ?? null; if (!$p) { return 'Personne #' . $id; }
+        $p = $P[$id] ?? null; if (!$p) { return 'Personne sans nom'; } // (jamais « Personne #N » : docs/REGLES-INTERFACE.md)
         $n = trim($p['fn'] . ' ' . mb_strtoupper($p['ln'])); return $n !== '' ? $n : 'Personne sans nom';
     };
     $first = static function (int $id) use (&$P, $name): string { $f = trim(explode(' ', trim($P[$id]['fn'] ?? ''))[0] ?? ''); return $f !== '' ? $f : $name($id); };

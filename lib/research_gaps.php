@@ -232,7 +232,7 @@ function research_gaps_data(PDO $pdo, array $q = []): array
     $add = static function (int $pid, string $kind, string $what, ?int $from, ?int $to, string $place, string $why) use (&$items, $sosaOf, $people) {
         $s = $sosaOf[$pid] ?? 0; $p = $people[$pid];
         $items[] = ['sosa' => $s, 'generation' => $s ? (int) floor(log($s, 2)) + 1 : 0, 'person_id' => $pid, 'kind' => $kind, 'what' => $what, 'from' => $from, 'to' => $to, 'place' => $place, 'why' => $why,
-            'name' => trim($p['first_name'] . ' ' . $p['last_name']) ?: 'Personne #' . $pid, 'gender' => $p['gender']];
+            'name' => trim($p['first_name'] . ' ' . $p['last_name']) ?: 'Personne sans nom', 'gender' => $p['gender']];
     };
     $census = [1836, 1841, 1846, 1851, 1856, 1861, 1866, 1872, 1876, 1881, 1886, 1891, 1896, 1901, 1906, 1911, 1921, 1926, 1931, 1936];
     foreach ($people as $pid => $p) {

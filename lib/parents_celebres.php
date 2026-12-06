@@ -442,7 +442,7 @@ function pcel_person_name(PDO $pdo, int $id): array
 {
     $s = $pdo->prepare('SELECT id, first_name, last_name, gender FROM persons WHERE id=?'); $s->execute([$id]);
     $r = $s->fetch(PDO::FETCH_ASSOC) ?: [];
-    return ['id' => $id, 'name' => trim(($r['first_name'] ?? '') . ' ' . mb_strtoupper((string) ($r['last_name'] ?? ''))) ?: '#' . $id, 'gender' => (string) ($r['gender'] ?? '')];
+    return ['id' => $id, 'name' => trim(($r['first_name'] ?? '') . ' ' . mb_strtoupper((string) ($r['last_name'] ?? ''))) ?: 'Personne sans nom', 'gender' => (string) ($r['gender'] ?? '')];
 }
 /** les célébrités trouvées depuis les fiches reliées : start Q → [lignes] */
 function pcel_found_by_start(PDO $pdo): array

@@ -238,7 +238,7 @@
     const sg = () => {
         if (SG || !window.LCNDA_SIDEGROUPS || !ext.tresorFeatures?.length) return SG;
         const fOf = k => ext.tresorFeatures.find(f => f.key === k);
-        SG = window.LCNDA_SIDEGROUPS({name: 'tresors', panelTitle: i18n('Les trésors et leurs dossiers'), key: 'lcnda-tresors-groups', eyebrow: i18n('TRÉSORS'), what: i18n('trésors'), defaultEnabled: true,
+        SG = window.LCNDA_SIDEGROUPS({name: 'tresors', panelTitle: i18n('Les trésors et leurs dossiers'), key: 'genealogie-tresors-groups', eyebrow: i18n('TRÉSORS'), what: i18n('trésors'), defaultEnabled: true,
             defaults: GROUPS.map(([g, label]) => { const [icon, ...rest] = label.split(' '); return ['g_' + g, icon, rest.join(' '), ordered().filter(f => f.group === g).map(f => f.key)]; }),
             allKeys: () => ext.tresorFeatures.map(f => f.key), label: k => { const f = fOf(k); return f ? `${f.icon} ${i18n(f.title)}` : k; },
             flatOrder: () => ordered().map(f => f.key), flatDefaults: () => ext.tresorFeatures.map(f => f.key),

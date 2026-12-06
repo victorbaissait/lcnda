@@ -221,7 +221,7 @@
     ];
     // « lcnda-… » : gardé aussi (Réordonner, groupes des Trésors, panneau de côté, cartes et calques, calculette, Atelier…), sauf :
     const LCNDA_SKIP = [
-        'lcnda-settings-renamed-v1', // marque interne de la reprise des anciens noms (app.js)
+        'lcnda-settings-renamed-v1', 'lcnda-settings-renamed-v2', // marques internes de la reprise des anciens noms (app.js)
         'lcnda-designs-ui-v2', // copie des designs au choix pour index.php : refaite à partir de « genealogie-designs »
         'lcnda-designs-ui-v1', 'lcnda-designs-open', 'lcnda-designs-prev-tab', // anciennes clés, retirées au démarrage
         'lcnda-langue', 'lcnda-i18n-banner-closed', // la langue de CET ordinateur (avec le cookie lcnda_lang lu par le serveur) ; un ensemble reçu d'un cousin ne la change pas
@@ -249,7 +249,7 @@
     };
     // l'ancien nom d'un réglage repris en « genealogie-… » (app.js, LCNDA_SETTING_RENAMES) n'est qu'un reflet du nouveau : gardé avec lui
     const ALL_LOCAL = ['lcnda-side-order', 'lcnda-tresors-order', 'lcnda-decor-tree', 'lcnda-cite-style', 'lcnda-layout-cite-style', 'lcnda-family-share', 'lcnda-decennale-gabarits',
-        'lcnda-museum-voice-rate', 'lcnda-vx-smart', 'lcnda-vx-alignto', 'lcnda-mt-rush-sort', 'lcnda-imgdup-mode', 'lcnda-imgdup-sens', 'lcnda-media-picker-size'];
+        'lcnda-museum-voice-rate', 'lcnda-vx-smart', 'lcnda-vx-alignto', 'lcnda-mt-rush-sort', 'lcnda-imgdup-mode', 'lcnda-imgdup-sens', 'lcnda-media-picker-size', 'lcnda-barres', 'lcnda-tresors-groups'];
     // 🔍 le tri et l'affichage (Liste | Fiches) de chaque liste (barre H10, UI.sortOf / UI.viewOf) : sans la recherche tapée ni les filtres
     const isListKey = key => /^lcnda-(sort|view|listbar):[A-Za-z0-9_:.-]{1,120}$/.test(key);
     const isBarKey = key => key.startsWith('lcnda-listbar:');
@@ -328,12 +328,12 @@
         Object.entries(settings).forEach(([key, value]) => {
             if (!isAllKey(key) || typeof value !== 'string') return;
             if (isMergeKey(key) && !undo) { let o = {}; try { o = JSON.parse(ls(key, '{}')) || {}; } catch (_) {} try { value = JSON.stringify({...o, ...JSON.parse(value)}); } catch (_) { return; } }
-            lsSet(key, value); if (/^genealogie-/.test(key)) set[key] = value; // (seuls les « genealogie-… » vont dans la base)
+            lsSet(key, value); if (toDb(key)) set[key] = window.LCNDA_SETTINGS_SYNC?.toBase(key, value) ?? value; // (les « genealogie-… » et les réglages des listes vont dans la base)
         });
         refreshEarly();
         try {
             const csrf = window.INSTALL_CSRF || S().csrf || '';
-            const r = await fetch('api.php?action=save_settings', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrf}, body: JSON.stringify({set, remove: removed.filter(k => /^genealogie-/.test(k)), csrf})});
+            const r = await fetch('api.php?action=save_settings', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrf}, body: JSON.stringify({set, remove: removed.filter(toDb), csrf})});
             if (!r.ok) throw new Error();
         } catch (_) { release(); toast(i18n('La base n’a pas pu enregistrer ces réglages : réessaie.'), 'error'); return; }
         location.reload();
@@ -355,6 +355,8 @@
     })();
     // un fichier reçu : les mêmes précautions que pour une mise en page
     const cleanAll = settings => cleanWith(isAllKey, settings);
+    /** ce qui va aussi dans la base (app.js, LCNDA_SETTINGS_SYNC : « genealogie-… » et les réglages de chaque liste) */
+    function toDb(key) { const f = window.LCNDA_SETTINGS_SYNC?.synced; return f ? f(key) : /^genealogie-/.test(key); }
     ext.designPanelsEnd.push(() => `<section class="person-block-config h-layouts" id="h-allsets"><header><span class="eyebrow">${i18n('TOUS LES RÉGLAGES')}</span><h3>💾 ${i18n('Réglages enregistrés : toute l’app')}</h3><p>${i18n('Garde <b>l’intégralité</b> des réglages de l’app sous un nom : l’Apparence, mais aussi les listes et leurs colonnes, les graphiques et onglets à soi, les widgets, les tableaux, les animaux, les livrets, les raccourcis, la recherche sur internet… Tu peux y revenir en un clic, ou les passer à un autre ordinateur avec un fichier. Ne sont pas gardés : tes données, ce qui vise une fiche précise (de cujus, exceptions d’une fiche), le code pour quitter le mode simple et la personne qui regarde, et ce qui est propre à cet ordinateur.')}</p></header>
             <div data-presets-slot="allsets"></div><div class="h-layouts-save"><button type="button" class="button small secondary" data-h-allset-export-now>${i18n('⤓ Exporter les réglages actuels')}</button></div></section>`);
     ext.afterDesign.push(() => {

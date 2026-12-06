@@ -109,7 +109,7 @@ function research_suggestions_data(PDO $pdo, int $limit = 40, int $root = 0, ?ar
     if ($limit > 0) { $items = array_slice($items, 0, max(1, min(200, $limit))); } // 0 : tout (« Que manque-t-il ? »)
     foreach ($items as &$it) {
         $p = $people[$it['person_id']];
-        $it['name'] = trim($p['first_name'] . ' ' . $p['last_name']) ?: 'Personne #' . $it['person_id'];
+        $it['name'] = trim($p['first_name'] . ' ' . $p['last_name']) ?: 'Personne sans nom';
         $it['gender'] = $p['gender'];
     }
     unset($it);

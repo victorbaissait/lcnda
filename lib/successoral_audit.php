@@ -83,7 +83,7 @@ function succ_audit_conflicts(PDO $pdo, int $id): array
     foreach ($others->fetchAll(PDO::FETCH_ASSOC) as $o) {
         foreach (array_intersect($mine, $peopleOf($o)) as $pid) {
             $n = $pdo->prepare("SELECT trim(COALESCE(first_name,'') || ' ' || COALESCE(last_name,'')) FROM persons WHERE id=?"); $n->execute([$pid]);
-            $out[] = ['person_id' => (int) $pid, 'name' => (string) ($n->fetchColumn() ?: '#' . $pid), 'case_id' => (int) $o['id'], 'number' => (string) $o['number'], 'title' => (string) $o['title'], 'state' => (string) $o['state']];
+            $out[] = ['person_id' => (int) $pid, 'name' => (string) ($n->fetchColumn() ?: 'Personne sans nom'), 'case_id' => (int) $o['id'], 'number' => (string) $o['number'], 'title' => (string) $o['title'], 'state' => (string) $o['state']];
         }
     }
     return array_slice($out, 0, 100);

@@ -196,7 +196,7 @@
         return items;
     }
     function currentPerson() { const st = A().state || {}; return st.module === 'personnes' && st.currentPersonId ? {id: Number(st.currentPersonId)} : null; }
-    function personLabel(pid) { const h = document.querySelector('#workspace .person-hero h2, #workspace .person-hero h1'); return (h?.textContent || '').trim() || `Fiche n° ${pid}`; }
+    function personLabel(pid) { const h = document.querySelector('#workspace .person-hero h2, #workspace .person-hero h1'); return (h?.textContent || '').trim() || window.LCNDA_APP?.personName?.({}) || 'Personne sans nom'; } // (jamais « Fiche n° N »)
     function refreshAfterHide() { document.querySelectorAll('.wx-line, .wx-fold').forEach(x => x.remove()); A().refreshScreen ? A().refreshScreen() : null; }
     function hideEvent(r) {
         const before = settings();

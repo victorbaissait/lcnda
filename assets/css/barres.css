@@ -9,8 +9,8 @@
 @media (max-width: 600px) {
     #workspace .page-header .ui-ph-actions[data-bar-key] { flex-wrap: wrap; justify-content: flex-start; max-width: 100%; }
 }
-/* « ⚙ Réorganiser cette barre… » : toujours au bout du ⋯, séparé des actions */
-.ui-ph-menu > [data-bar-cfg] { box-shadow: inset 0 2px 0 var(--line, #d9d9d9) !important; margin-top: 4px !important; padding-top: 9px !important; color: var(--muted, #555) !important; }
+/* « ⚙ Réorganiser cette barre… » : toujours au bout du ⋯, séparé des actions par un trait — une action comme les autres (jamais grisée) */
+.ui-ph-menu > [data-bar-cfg] { box-shadow: inset 0 2px 0 #e3e6eb !important; margin-top: 4px !important; padding-top: 9px !important; color: inherit !important; opacity: 1 !important; }
 .ui-ph-menu > [data-bar-cfg]:only-child { box-shadow: none !important; margin-top: 0 !important; padding-top: 7px !important; }
 /* une enquête : « 🧩 Organiser » et « ⏱ » dans la même ligne que les autres boutons */
 .ui-ph-actions > .enq-meta-bar { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin: 0; flex: 0 0 auto; }
@@ -20,7 +20,7 @@
 .bar-cfg-dlg .bar-cfg-note { margin: 12px 0 0; font-size: 13px; }
 .bar-cfg-dlg .lc-hh-order { max-width: 100%; }
 @media (max-width: 600px) { .bar-cfg-dlg .lc-hh-order .order-row > .lc-hh-seg { flex: 1 1 100%; order: 5; } }
-:root[data-theme="dark"] .ui-ph-menu > [data-bar-cfg] { box-shadow: inset 0 2px 0 #3a3a3a !important; color: #cfcfcf !important; }
+:root[data-theme="dark"] .ui-ph-menu > [data-bar-cfg] { box-shadow: inset 0 2px 0 #3a3f46 !important; color: inherit !important; }
 /* ↑ / ↓ toujours visibles dans cette fenêtre (au clavier aussi : Alt + ↑ / ↓ sur ⠿), même avec une souris (editeurs.css les cache ailleurs) */
 dialog.bar-cfg-dlg .lc-hh-order .ord-row .ord-arrow { display: inline-flex !important; }
 /* un ⋯ fermé ne prend aucune place (Chrome garde une boîte au contenu d'un <details> fermé : elle « dépasserait » de l'écran) */
@@ -49,3 +49,50 @@ dialog.bar-cfg-dlg .lc-hh-order .ord-row .ord-arrow { display: inline-flex !impo
 .tool-strip[data-bar-key].bar-menu-up { position: sticky; }
 /* la barre d'une partie de page (3 boutons ou plus) : son ⋯ à la taille de ses petits boutons */
 [data-bar-nofit][data-bar-key] > details.ui-ph-more > summary.ui-ph-more-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; min-width: 36px; padding: 4px 10px; font-size: 16px; line-height: 1; }
+/* ⋯ d'une barre à la carte ouvert tel quel (un interrupteur, un champ dedans) : le même menu que celui de l'app (UI.menuAt, .ui-actmenu) —
+   cadre noir de 2 px, coins carrés, ombre bleue décalée ; une ligne par place : colonne d'icône (22 px), nom, raccourci à droite ;
+   un interrupteur garde son interrupteur (à droite) ; un bouton redevient une ligne (plus de bouton dans le menu). app-barres.js : deco() */
+[data-bar-key] > details.ui-ph-more > .ui-ph-menu { padding: 0 !important; gap: 0 !important; border: 2px solid #111 !important; border-radius: 0 !important; background: #fff !important; color: #111 !important; box-shadow: 5px 5px 0 #c9d6ff !important; min-width: 270px; }
+[data-bar-key] > details.ui-ph-more > .ui-ph-menu > :not([hidden], [data-bar-hidden], [style*="display: none"], [style*="display:none"]) { display: flex !important; }
+[data-bar-key] > details.ui-ph-more > .ui-ph-menu > * { align-items: center; gap: 8px; box-sizing: border-box; width: 100% !important; min-width: 0 !important; height: auto !important; min-height: 40px; margin: 0 !important; padding: 9px 12px !important; border: 0 !important; border-bottom: 1px solid #d9dde3 !important; border-radius: 0 !important; box-shadow: none !important; background: #fff !important; color: inherit !important; font: inherit; font-size: 14px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; text-align: left; justify-content: flex-start !important; white-space: normal; transform: none !important; line-height: 1.3; }
+[data-bar-key] > details.ui-ph-more > .ui-ph-menu > :last-child { border-bottom: 0 !important; }
+[data-bar-key] > details.ui-ph-more > .ui-ph-menu > :is(button, a, label, .bar-mi-wrap):hover, [data-bar-key] > details.ui-ph-more > .ui-ph-menu > :is(button, a, label):focus-visible, [data-bar-key] > details.ui-ph-more > .ui-ph-menu > .bar-mi-wrap:focus-within { background: #f3f6ff !important; outline: 0; }
+[data-bar-key] > details.ui-ph-more > .ui-ph-menu > :is(button, a, label.bar-mi-switch) { cursor: pointer; }
+.ui-ph-menu .bar-mi-ico { flex: 0 0 22px; width: 22px; display: inline-flex; align-items: center; justify-content: center; text-align: center; font-weight: 400; pointer-events: none; }
+.ui-ph-menu .bar-mi-ico svg { width: 16px; height: 16px; }
+.ui-ph-menu .bar-mi [data-bar-svg] { display: none !important; }
+.ui-ph-menu .bar-mi-lbl { pointer-events: none; }
+.ui-ph-menu .bar-mi-k { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; border: 0; background: none; padding: 0; font: inherit; pointer-events: none; }
+.ui-ph-menu .bar-mi-k .k-cap { font-size: 10px; }
+/* un bouton seul dans son bloc (⤓ Exporter) : la ligne entière, c'est le bouton */
+[data-bar-key] > details.ui-ph-more > .ui-ph-menu > .bar-mi-wrap { padding: 0 !important; }
+[data-bar-key] > details.ui-ph-more > .ui-ph-menu > .bar-mi-wrap > :is(button, a) { display: flex !important; align-items: center; gap: 8px; width: 100% !important; min-height: 40px; margin: 0 !important; padding: 9px 12px !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; color: inherit !important; font: inherit !important; font-size: 14px !important; font-weight: 600 !important; text-align: left; justify-content: flex-start !important; transform: none !important; }
+/* un interrupteur : son nom à gauche (après l'icône), l'interrupteur à droite, toujours dessiné */
+.ui-ph-menu > .bar-mi-switch { cursor: pointer; }
+.ui-ph-menu > .bar-mi-switch > i, .ui-ph-menu > .bar-mi > label > input[type="checkbox"] + i { order: 9; margin-left: auto !important; display: inline-block !important; flex: none !important; width: 34px !important; height: 20px !important; border-radius: 12px !important; background: #b8bec9 !important; position: relative !important; border: 0 !important; box-shadow: none !important; }
+.ui-ph-menu > .bar-mi-switch > i::after, .ui-ph-menu > .bar-mi > label > input[type="checkbox"] + i::after { content: '' !important; position: absolute !important; left: 3px; top: 3px; width: 14px !important; height: 14px !important; border-radius: 50% !important; background: #fff !important; transition: left .15s; display: block !important; }
+.ui-ph-menu > .bar-mi-switch > input:checked + i, .ui-ph-menu > .bar-mi > label > input[type="checkbox"]:checked + i { background: var(--ui-blue, #055dff) !important; }
+.ui-ph-menu > .bar-mi-switch > input:checked + i::after, .ui-ph-menu > .bar-mi > label > input[type="checkbox"]:checked + i::after { left: 17px; }
+.ui-ph-menu > .bar-mi-switch > input:focus-visible + i { outline: 3px solid rgba(5, 93, 255, .4); outline-offset: 2px; }
+.ui-ph-menu > .bar-mi-switch > input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+/* un champ (Générations, Repères…) : son nom à gauche, le champ à droite ; une aide écrite (molette…) : petite, grise, sans clic */
+.ui-ph-menu > .bar-mi > :is(select, input:not([type="checkbox"])), .ui-ph-menu > .bar-mi > label > select { margin-left: auto; }
+.ui-ph-menu > label.bar-mi:not(.bar-mi-switch) { cursor: default; }
+[data-bar-key] > details.ui-ph-more > .ui-ph-menu > .bar-mi-note { font-size: 12.5px !important; font-weight: 400 !important; color: #6b7280 !important; cursor: default; }
+:root[data-theme="dark"] [data-bar-key] > details.ui-ph-more > .ui-ph-menu { background: #24272c !important; color: #eee !important; border-color: #666 !important; box-shadow: 5px 5px 0 rgba(5, 93, 255, .45) !important; }
+:root[data-theme="dark"] [data-bar-key] > details.ui-ph-more > .ui-ph-menu > * { background: #24272c !important; border-bottom-color: #3a3f46 !important; }
+:root[data-theme="dark"] [data-bar-key] > details.ui-ph-more > .ui-ph-menu > :is(button, a, label, .bar-mi-wrap):hover, :root[data-theme="dark"] [data-bar-key] > details.ui-ph-more > .ui-ph-menu > .bar-mi-wrap:focus-within { background: #30343a !important; }
+:root[data-theme="dark"] .ui-ph-menu > .bar-mi-switch > input:not(:checked) + i, :root[data-theme="dark"] .ui-ph-menu > .bar-mi > label > input[type="checkbox"]:not(:checked) + i { background: #555 !important; }
+:root[data-theme="dark"] [data-bar-key] > details.ui-ph-more > .ui-ph-menu > .bar-mi-note { color: #a8adb5 !important; }
+/* la fenêtre « Réorganiser cette barre » : l'ordre du menu ⋯ (une seconde liste, sans états) */
+.bar-cfg-dlg .bar-cfg-menu { margin-top: 16px; padding-top: 12px; border-top: 2px solid #e3e6eb; }
+.bar-cfg-dlg .bar-cfg-mhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.bar-cfg-dlg .bar-cfg-mhead h3 { margin: 0; font-size: 15px; }
+.bar-cfg-dlg .bar-cfg-menu > p.muted { margin: 6px 0 8px; font-size: 13px; }
+.bar-cfg-dlg .bar-cfg-empty { margin: 4px 0; font-size: 13px; }
+:root[data-theme="dark"] .bar-cfg-dlg .bar-cfg-menu { border-top-color: #3a3f46; }
+/* le zoom (− curseur +) dans ⋯ : sur une seule ligne, le curseur prend la place qui reste */
+.ui-ph-menu > .bar-mi.graph-zoom-buttons, .ui-ph-menu > .bar-mi:has(input[type="range"]) { flex-wrap: nowrap !important; }
+.ui-ph-menu > .bar-mi :is(.graph-zoom-control, label:has(> input[type="range"])) { display: flex; align-items: center; gap: 6px; flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; }
+.ui-ph-menu > .bar-mi input[type="range"] { flex: 1 1 auto; min-width: 50px; width: auto; }
+.ui-ph-menu > .bar-mi output { flex: none; }

@@ -552,7 +552,7 @@ function socface_gap_items(PDO $pdo, array $ids, array $sosaOf, array $people, i
             $s2 = $sosaOf[$pid] ?? 0; $g = ($p['gender'] ?? '') === 'female';
             $out[] = ['sosa' => $s2, 'generation' => $s2 ? (int) floor(log($s2, 2)) + 1 : 0, 'person_id' => $pid, 'kind' => 'socface', 'what' => 'recensement de ' . $y, 'from' => $y, 'to' => $y, 'place' => $best[0],
                 'why' => i18n_t($bd < 1 ? ($g ? 'vivante en {y}, à {place} vers {y} d’après un événement de la même année' : 'vivant en {y}, à {place} vers {y} d’après un événement de la même année') : ($g ? 'vivante en {y}, à {place} vers {y} d’après un événement proche' : 'vivant en {y}, à {place} vers {y} d’après un événement proche'), ['y' => $y, 'place' => $best[0]]),
-                'name' => trim($p['first_name'] . ' ' . $p['last_name']) ?: 'Personne #' . $pid, 'gender' => $p['gender'],
+                'name' => trim($p['first_name'] . ' ' . $p['last_name']) ?: 'Personne sans nom', 'gender' => $p['gender'],
                 'sf' => ['last' => (string) $p['last_name'], 'first' => (string) $p['first_name'], 'place' => $best[0], 'year' => $y, 'gender' => $g ? 'f' : (($p['gender'] ?? '') === 'male' ? 'h' : '')]];
             if (count($out) >= $max) { return $out; }
         }

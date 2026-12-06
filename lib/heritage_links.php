@@ -404,7 +404,7 @@ function question_find_person(PDO $pdo, string $text): int
 function question_person_name(PDO $pdo, int $id): string
 {
     $s = $pdo->prepare("SELECT trim(first_name||' '||last_name) FROM persons WHERE id=?"); $s->execute([$id]);
-    return (string) $s->fetchColumn() ?: '#' . $id;
+    return (string) $s->fetchColumn() ?: 'Personne sans nom'; // (jamais « #N » pour une personne)
 }
 
 function question_is_name(PDO $pdo, string $word): bool

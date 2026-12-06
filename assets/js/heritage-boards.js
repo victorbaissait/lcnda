@@ -275,7 +275,7 @@
     /* Les fiches posées : lues ensemble (une requête pour toutes), relues à chaque ouverture du tableau (elles suivent les fiches) */
     const personCache = new Map(), fullCache = new Map(), pq = new Map();
     let pqT = 0;
-    const missingPerson = id => ({id, name: i18n('Fiche #{id}', {id: String(id)}), missing: true, parents: [], partners: [], children: [], events: []});
+    const missingPerson = id => ({id, name: i18n('Fiche introuvable'), missing: true, parents: [], partners: [], children: [], events: []});
     function personData(id, full = false) {
         id = Number(id); const cache = full ? fullCache : personCache;
         if (cache.has(id)) return cache.get(id);
@@ -2695,7 +2695,7 @@
         const obPeople = new Map();
         const obName = it => {
             const clean = v => String(v ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-            if (it.type === 'person') { const pid = Number(it.person_id); if (!obPeople.has(pid)) { obPeople.set(pid, ''); personData(pid).then(p => { obPeople.set(pid, p?.name || ''); obSync(); }).catch(() => {}); } return obPeople.get(pid) || clean(it.title) || i18n('Fiche #{id}', {id: String(pid)}); }
+            if (it.type === 'person') { const pid = Number(it.person_id); if (!obPeople.has(pid)) { obPeople.set(pid, ''); personData(pid).then(p => { obPeople.set(pid, p?.name || clean(it.title) || i18n('Personne sans nom')); obSync(); }).catch(() => {}); } return obPeople.get(pid) || clean(it.title) || '…'; } // (jamais « Fiche #N »)
             if (it.type === 'media') { const m = media[it.media_id] || {}; return clean(it.title || m.title || m.filename); }
             if (it.type === 'table') return clean((it.cells || []).flat().find(v => String(v || '').trim()));
             if (it.type === 'checklist') return clean(it.title || it.checks?.[0]?.t);

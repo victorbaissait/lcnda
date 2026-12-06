@@ -823,7 +823,7 @@
             investigations:detail.investigations||[], battues:detail.battues||[], signatures:detail.signatures||[],
             children:detail.children||[], partners:detail.partners||[]
         };
-        const personTitle=personName(person)||i18n('Personne #{id}',{id:String(person.id)});
+        const personTitle=personName(person); // (sans nom : « Personne sans nom », jamais « Personne #N »)
         const listRows=(items,emptyText,mapper)=>items.length?`<div class="dashboard-list">${items.map(mapper).join('')}</div>`:empty(emptyText,{icon:'📭'});
         const mediaPreview=item=>mediaPreviewHtml(item,item.title||item.filename||'Média');
         const bodies={

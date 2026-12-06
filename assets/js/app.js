@@ -97,14 +97,23 @@
         let store;try{store=window.localStorage;store.length;}catch(_){return;}
         const UNSENT='genealogie-settings-unsent'; // envoyé en partant (keepalive) : peut arriver après le nouveau index.php → la page suivante le renvoie au lieu de le recouvrir
         const LOCAL_ONLY=new Set(['genealogie-auto-backup-lock','genealogie-baissait-ui-v2','genealogie-last-route','genealogie-bg-photo','genealogie-artist-keys',UNSENT]); // 🔑 genealogie-artist-keys : jetons personnels (Discogs, TMDb), jamais dans la base ni dans une sauvegarde // la photo du fond (app-fond.js) : lourde, elle reste sur cet ordinateur
-        const synced=key=>typeof key==='string'&&/^genealogie-[a-z0-9-]{1,80}$/.test(key)&&!LOCAL_ONLY.has(key);
+        // 🔍 les réglages de chaque liste (tri, Liste | Fiches, filtres, colonnes : « lcnda-sort|view|listbar:… », « lcnda-ld:… ») suivent aussi la base
+        // (même règle dans lib/settings.php, app_setting_key_allowed) ; la recherche tapée (« q ») reste sur cet ordinateur : retirée de ce qui part,
+        // gardée quand la valeur de la base est remise ici
+        const LIST_KEY=/^lcnda-(sort|view|listbar):[A-Za-z0-9_:.-]{1,120}$|^lcnda-ld:[A-Za-z0-9_.-]{1,80}$/;
+        const synced=key=>typeof key==='string'&&((/^genealogie-[a-z0-9-]{1,80}$/.test(key)&&!LOCAL_ONLY.has(key))||LIST_KEY.test(key));
+        const typed=key=>/^lcnda-(listbar|ld):/.test(key);
+        const obj=v=>{try{const o=JSON.parse(v);return o&&typeof o==='object'&&!Array.isArray(o)?o:null;}catch(_){return null;}};
+        const toBase=(key,v)=>{if(!typed(key))return v;const o=obj(v);if(!o||!('q' in o))return v;delete o.q;return JSON.stringify(o);};
+        window.LCNDA_SETTINGS_SYNC={synced,toBase:(k,v)=>toBase(k,v)}; // (heritage-studio.js : un ensemble appliqué envoie à la base les mêmes clés)
+        const keepTyped=(key,v)=>{if(!typed(key))return v;const o=obj(v),here=obj(store.getItem(key));return o&&here&&typeof here.q==='string'&&here.q?JSON.stringify({...o,q:here.q}):v;};
         const proto=Object.getPrototypeOf(store);
         const originalSet=proto.setItem,originalRemove=proto.removeItem;
         const pending={set:{},remove:new Set()};let timer=null;
         let detached=false;
         const flush=(keepalive=false)=>{
             clearTimeout(timer);timer=null;
-            const set=pending.set,remove=[...pending.remove];
+            const set=Object.fromEntries(Object.entries(pending.set).map(([k,v])=>[k,toBase(k,v)])),remove=[...pending.remove];
             if(!Object.keys(set).length&&!remove.length)return Promise.resolve();
             pending.set={};pending.remove.clear();
             const csrf=window.INSTALL_CSRF||'';
@@ -123,8 +132,8 @@
         const secondary=(()=>{try{return new URLSearchParams(location.search).has('view');}catch(_){return false;}})();
         const unsent=(()=>{try{const u=JSON.parse(store.getItem(UNSENT)||'null');return u&&typeof u==='object'?{set:u.set&&typeof u.set==='object'?u.set:{},remove:Array.isArray(u.remove)?u.remove:[]}:null;}catch(_){return null;}})();
         if(!secondary){
-            if(unsent){for(const [key,value] of Object.entries(unsent.set)){if(synced(key)&&typeof value==='string'){delete base[key];pending.set[key]=value;try{originalSet.call(store,key,value);}catch(_){}}}for(const key of unsent.remove){if(synced(key)){delete base[key];pending.remove.add(key);}}}
-            for(const [key,value] of Object.entries(base)){if(synced(key)&&typeof value==='string'){try{originalSet.call(store,key,value);}catch(_){}}}
+            if(unsent){for(const [key,value] of Object.entries(unsent.set)){if(synced(key)&&typeof value==='string'){delete base[key];pending.set[key]=value;try{originalSet.call(store,key,keepTyped(key,value));}catch(_){}}}for(const key of unsent.remove){if(synced(key)){delete base[key];pending.remove.add(key);}}}
+            for(const [key,value] of Object.entries(base)){if(synced(key)&&typeof value==='string'){try{originalSet.call(store,key,keepTyped(key,value));}catch(_){}}}
             for(let i=0;i<store.length;i++){const key=store.key(i);if(synced(key)&&!(key in base)){pending.set[key]=store.getItem(key);}}
         }
         if(Object.keys(pending.set).length||pending.remove.size)schedule();
@@ -149,6 +158,9 @@
         'lcnda-imgdup-mode':'genealogie-imgdup-mode','lcnda-imgdup-sens':'genealogie-imgdup-sens','lcnda-media-picker-size':'genealogie-media-picker-size','lcnda-controle-filtres':'genealogie-controle-filtres',
         'lcnda-gazette-style':'genealogie-gazette-style','lcnda-trajets-jour':'genealogie-trajets-jour','lcnda-aide-lecture-lang':'genealogie-aide-lecture-lang','lcnda-autrefois-region':'genealogie-autrefois-region',
         'lcnda-faces-speed':'genealogie-faces-speed','lcnda-tr-era':'genealogie-tr-era','lcnda-fond-ecran':'genealogie-fond-ecran',
+        // vague 2 (reprise à part : « lcnda-settings-renamed-v2 ») : les barres d'actions (boutons affichés, menu ⋯ et son ordre, aide de la molette) ;
+        // les dossiers des Trésors (comme ceux des Listes, genealogie-list-groups)
+        'lcnda-barres':'genealogie-barres','lcnda-tresors-groups':'genealogie-tresors-groups',
         // les jeux (lcnda-jeux-famille-prefs-v1, lcnda-laby-*) restent sur cet ordinateur : une partie n'écrit jamais dans la base (tests/test-jeux-cartes.js)
     };
     var LS_WRITES={n:0,on:false,echo:null}; // var : lu avant cette ligne au démarrage ; echo : les clés écrites pendant qu'on reprend un changement d'une autre fenêtre (plus bas)
@@ -160,9 +172,12 @@
         const toNew=new Map(Object.entries(SETTING_RENAMES)),toOld=new Map(Object.entries(SETTING_RENAMES).map(([o,n])=>[n,o]));
         // reprise une seule fois sur cet ordinateur : l'ancienne valeur passe sous le nouveau nom (la base, déjà relue, gagne si elle a
         // la nouvelle clé) ; ensuite l'ancien nom n'est plus qu'un reflet (retiré à chaque démarrage, réécrit avec le nouveau)
-        const DONE='lcnda-settings-renamed-v1',first=(()=>{try{return get.call(store,DONE)===null;}catch(_){return false;}})();
-        for(const [oldKey,newKey] of toNew){try{const old=get.call(store,oldKey);if(old===null)continue;if(first&&get.call(store,newKey)===null)store.setItem(newKey,old);remove.call(store,oldKey);}catch(_){}}
-        try{if(first)set.call(store,DONE,'1');}catch(_){}
+        // une vague de noms ajoutée plus tard a sa propre marque : un ordinateur déjà passé par la v1 reprend quand même ces anciennes valeurs
+        const WAVE2=new Set(['lcnda-barres','lcnda-tresors-groups']);
+        const notYet=flag=>{try{return get.call(store,flag)===null;}catch(_){return false;}};
+        const DONE='lcnda-settings-renamed-v1',DONE2='lcnda-settings-renamed-v2',first=notYet(DONE),first2=notYet(DONE2);
+        for(const [oldKey,newKey] of toNew){try{const old=get.call(store,oldKey);if(old===null)continue;if((WAVE2.has(oldKey)?first2:first)&&get.call(store,newKey)===null)store.setItem(newKey,old);remove.call(store,oldKey);}catch(_){}}
+        try{if(first)set.call(store,DONE,'1');if(first2)set.call(store,DONE2,'1');}catch(_){}
         // lire l'ancien nom = lire le nouveau (une autre généalogie ouverte ne reprend pas les réglages de la précédente)
         proto.getItem=function(key){if(this===store&&toNew.has(String(key)))return get.call(this,toNew.get(String(key)));return get.call(this,key);};
         // écrire l'un écrit les deux (le nouveau part dans la base) ; retirer l'un retire les deux
@@ -1293,7 +1308,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         if(currentId&&!state.currentPerson?.person){
             if(!people[currentId]){try{(await api('person_labels',{ids:String(currentId)})).people.forEach(person=>{people[person.id]=person;});}catch(_){}}
             const label=people[currentId]?`${personName(people[currentId])}${years(people[currentId])?` (${years(people[currentId])})`:''}`:'';
-            if(label)$$('.person-block-config h3').forEach(h3=>{if(h3.textContent===`Exception pour Personne #${currentId}`||h3.textContent===i18n('Exception pour {nm}',{nm:i18n('Personne #{n}',{n:String(currentId)})}))h3.textContent=i18n('Exception pour {nm}',{nm:label});});
+            if(label)$$('.person-block-config h3').forEach(h3=>{if(h3.textContent===`Exception pour ${personName({})}`||h3.textContent===i18n('Exception pour {nm}',{nm:personName({})}))h3.textContent=i18n('Exception pour {nm}',{nm:label});});
         }
         // Dans chaque rubrique : sur quelles fiches une exception a été mise
         $$('[data-exception-summary]').forEach(el=>{const ids=(found[el.dataset.exceptionSummary]||[]);el.innerHTML=ids.length?`<strong>${i18n('Exception mise sur {what} :',{what:plural(ids.length,'fiche')})}</strong> ${ids.map(id=>`<button class="link-button" type="button" data-exception-open="${id}">${escapeHtml(people[id]?personName(people[id]):i18n('Fiche n° {n}',{n:String(id)}))}</button>`).join(', ')}`:'<span class="empty-line"><span class="empty-line-ico" aria-hidden="true">🗂️</span><span class="empty-line-text">Aucune fiche n’a d’exception : toutes suivent ce réglage.</span></span>';});
@@ -4160,8 +4175,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     function savedViewPersonLabel(view){
         if(STATS_MODES.has(view.config?.mode)||view.config?.mode==='place_monograph'||view.module!=='graph')return null;
         const pid=Number(view.config?.personId||0); if(!pid)return null;
-        const p=state.people.find(p=>Number(p.id)===pid);
-        return p?personName(p):i18n('Personne #{n}',{n:String(pid)});
+        return {pid}; // (le nom : personNameSlot, cherché s'il n'est pas chargé — jamais « Personne #N »)
     }
     function savedView(view){
         const sub=savedViewPersonLabel(view);
@@ -4169,7 +4183,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             `<span class="order-grip saved-grip" draggable="true" title="Déplacer" aria-hidden="true">⠿</span>`+
             `<div class="saved-item-body">`+
                 `<span class="saved-item-name">${escapeHtml(view.name)}</span>`+
-                (sub?`<small class="saved-item-person">👤 ${escapeHtml(sub)}</small>`:'')+
+                (sub?`<small class="saved-item-person">👤 ${personNameSlot(sub.pid)}</small>`:'')+
                 labelsHtml(view.labels||[])+
             `</div>`+
             `<button class="saved-edit" data-edit-view="${view.id}" title="Modifier" aria-label="Modifier cette vue">✎</button>`+
@@ -4298,7 +4312,21 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         return `<div class="stats-chart">${rows.map((row,index)=>chartRow(row,max,index,data.type,palette)).join('')}</div>`;
     }
 
-    function summaryFromState(){return state.currentPerson?.person || state.people.find(p=>Number(p.id)===state.currentPersonId) || {first_name:'Personne',last_name:`#${state.currentPersonId}`};}
+    // 🪪 jamais « Personne #N » à l'écran (règle de l'utilisateur, docs/REGLES-INTERFACE.md) : le nom de la fiche, cherché au besoin (person_labels)
+    const namedPeople=new Map();
+    function summaryFromState(){const id=Number(state.currentPersonId)||0;return state.currentPerson?.person || state.people.find(p=>Number(p.id)===id) || namedPeople.get(id) || {id,first_name:'',last_name:'',unknownName:true};}
+    /** la fiche (au moins son nom et ses années) d'un id : déjà chargée, sinon demandée au serveur ; null si elle n'existe pas */
+    async function ensurePersonName(id){id=Number(id)||0;if(!id)return null;const have=(Number(state.currentPerson?.person?.id)===id?state.currentPerson.person:null)||state.people.find(p=>Number(p.id)===id)||namedPeople.get(id);if(have)return have;
+        try{(await api('person_labels',{ids:String(id)})).people?.forEach(p=>namedPeople.set(Number(p.id),p));}catch(_){}return namedPeople.get(id)||null;}
+    /** un nom gardé autrefois sous la forme « Personne #12 » (ou vide) : à refaire */
+    const staleName=v=>!v||/^(Personne|Person|Persona|Pessoa|Osoba|Persoon)\s*(#|n[°.º]|nr\.?|Nr\.)\s*\d+$/i.test(String(v).trim());
+    /** dans du HTML, le nom d'une fiche pas encore chargée : <span data-pn-fill="id">…</span>, rempli tout seul (jamais « Personne #N ») */
+    function personNameSlot(id){id=Number(id)||0;const p=(Number(state.currentPerson?.person?.id)===id?state.currentPerson.person:null)||state.people.find(x=>Number(x.id)===id)||namedPeople.get(id);return p?escapeHtml(personName(p)):`<span data-pn-fill="${id}">…</span>`;}
+    let pnFillT=0;
+    function pnFill(){pnFillT=0;const els=[...document.querySelectorAll('[data-pn-fill]')];if(!els.length)return;const want=[...new Set(els.map(e=>Number(e.dataset.pnFill)).filter(id=>id&&!namedPeople.has(id)))];
+        (want.length?api('person_labels',{ids:want.slice(0,500).join(',')}).then(r=>(r.people||[]).forEach(p=>namedPeople.set(Number(p.id),p))).catch(()=>{}):Promise.resolve())
+            .then(()=>els.forEach(e=>{if(!e.isConnected||!e.hasAttribute('data-pn-fill'))return;const p=namedPeople.get(Number(e.dataset.pnFill));e.textContent=p?personName(p):i18n('Personne sans nom');e.removeAttribute('data-pn-fill');}));}
+    new MutationObserver(()=>{if(!pnFillT&&document.querySelector('[data-pn-fill]'))pnFillT=setTimeout(pnFill,30);}).observe(document.documentElement,{childList:true,subtree:true});
 
     /* 🗺️ Carte : dans app-carte.js (chargé juste après app.js) ; ici, des relais. */
     async function renderMap(...a){const f=await appPartReady('renderMap');if(f)return f(...a);$('#workspace').innerHTML=emptyState({text: 'La carte n’a pas pu se charger (fichier app-carte.js manquant ?).', icon:'⚠️',hint:'Recharge la page ; si le problème continue, le fichier manque peut-être.'});}
@@ -4317,7 +4345,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         if(people.length)return people;
         if(state.currentPersonId){
             const current=summaryFromState();
-            return [{id:Number(state.currentPersonId),name:personName(current)}];
+            return [{id:Number(state.currentPersonId),name:current.unknownName?'':personName(current)}]; // (pas encore chargée : le nom est cherché à l'affichage)
         }
         return [];
     }
@@ -6573,8 +6601,8 @@ ${backupSectionHtml()}
         const rootId=sosaRootId();
         const map=sosaMap();
         const count=Object.keys(map).length;
-        const rootName=rootId?(localStorage.getItem('genealogie-sosa-root-name')||i18n('Personne #{n}',{n:String(rootId)})):'';
-        return `<div class="local-lock-inline sosa-inline"><div><strong data-help="La personne n°1 (le de cujus) ; son père a le n°2, sa mère le n°3, et ainsi de suite : le père d’un numéro N a toujours 2N, la mère 2N+1." data-help-faq="Sosa">Numérotation Sosa</strong>${rootId?`<span>Sosa n°1 (de cujus) : ${escapeHtml(rootName)} · ${plural(count,'personne numérotée','personnes numérotées')}</span>`:empty('Aucune personne racine définie pour le moment',{icon:'👤',action:{label:'⭐ Choisir la personne de départ',attrs:'data-empty-focus="#sosa-root-pick .pk-input"'}})}</div><div class="page-actions sosa-inline-actions"><div class="sosa-search-box" id="sosa-root-pick">${pkFieldLocal({name:'sosa_root_pick',kind:'person',value:rootId?(/^Personne #/.test(rootName)?rootId:{id:rootId,title:rootName,kind:'person'}):null})}<input type="hidden" id="sosa-root-search" value="${escapeHtml(rootId?rootName:'')}"><input type="hidden" id="sosa-root-input" value="${rootId||''}"></div><button class="button small" type="button" id="sosa-use-current" ${state.currentPersonId?'':'disabled'} title="Utiliser la personne actuellement ouverte">Utiliser la fiche ouverte</button><button class="button small" type="button" id="sosa-recalculate">Recalculer</button>${rootId?'<button class="button small secondary" type="button" id="sosa-clear">Retirer</button>':''}</div></div>`;
+        const storedRoot=localStorage.getItem('genealogie-sosa-root-name')||'',rootName=rootId&&!staleName(storedRoot)?storedRoot:''; // (le nom gardé ; sinon cherché : jamais « Personne #N »)
+        return `<div class="local-lock-inline sosa-inline"><div><strong data-help="La personne n°1 (le de cujus) ; son père a le n°2, sa mère le n°3, et ainsi de suite : le père d’un numéro N a toujours 2N, la mère 2N+1." data-help-faq="Sosa">Numérotation Sosa</strong>${rootId?`<span>Sosa n°1 (de cujus) : ${rootName?escapeHtml(rootName):personNameSlot(rootId)} · ${plural(count,'personne numérotée','personnes numérotées')}</span>`:empty('Aucune personne racine définie pour le moment',{icon:'👤',action:{label:'⭐ Choisir la personne de départ',attrs:'data-empty-focus="#sosa-root-pick .pk-input"'}})}</div><div class="page-actions sosa-inline-actions"><div class="sosa-search-box" id="sosa-root-pick">${pkFieldLocal({name:'sosa_root_pick',kind:'person',value:rootId?(!rootName?rootId:{id:rootId,title:rootName,kind:'person'}):null})}<input type="hidden" id="sosa-root-search" value="${escapeHtml(rootId?rootName:'')}"><input type="hidden" id="sosa-root-input" value="${rootId||''}"></div><button class="button small" type="button" id="sosa-use-current" ${state.currentPersonId?'':'disabled'} title="Utiliser la personne actuellement ouverte">Utiliser la fiche ouverte</button><button class="button small" type="button" id="sosa-recalculate">Recalculer</button>${rootId?'<button class="button small secondary" type="button" id="sosa-clear">Retirer</button>':''}</div></div>`;
     }
     function dabovilleRootId(){return Number(localStorage.getItem('genealogie-daboville-root'))||0;}
     function dabovilleMap(){try{return JSON.parse(localStorage.getItem('genealogie-daboville-map')||'{}');}catch(_){return {};}}
@@ -6591,8 +6619,8 @@ ${backupSectionHtml()}
         const rootId=dabovilleRootId();
         const map=dabovilleMap();
         const count=Object.keys(map).length;
-        const rootName=rootId?(localStorage.getItem('genealogie-daboville-root-name')||i18n('Personne #{n}',{n:String(rootId)})):'';
-        return `<div class="local-lock-inline sosa-inline"><div><strong data-help="Pour les descendants : la personne n°1, ses enfants 1.1, 1.2, 1.3…, les enfants de 1.2 sont 1.2.1, 1.2.2… Chaque point = une génération de plus." data-help-faq="Aboville">Numérotation d'Aboville</strong>${rootId?`<span>N°1 : ${escapeHtml(rootName)} · ${plural(count,'personne numérotée','personnes numérotées')}</span>`:empty('Aucune personne racine définie pour le moment',{icon:'👤',action:{label:'⭐ Choisir la personne de départ',attrs:'data-empty-focus="#daboville-root-pick .pk-input"'}})}</div><div class="page-actions sosa-inline-actions"><div class="sosa-search-box" id="daboville-root-pick">${pkFieldLocal({name:'daboville_root_pick',kind:'person',value:rootId?(/^Personne #/.test(rootName)?rootId:{id:rootId,title:rootName,kind:'person'}):null})}<input type="hidden" id="daboville-root-search" value="${escapeHtml(rootId?rootName:'')}"><input type="hidden" id="daboville-root-input" value="${rootId||''}"></div><button class="button small" type="button" id="daboville-use-current" ${state.currentPersonId?'':'disabled'} title="Utiliser la personne actuellement ouverte">Utiliser la fiche ouverte</button><button class="button small" type="button" id="daboville-recalculate">Recalculer</button>${rootId?'<button class="button small secondary" type="button" id="daboville-clear">Retirer</button>':''}</div></div>`;
+        const storedRoot=localStorage.getItem('genealogie-daboville-root-name')||'',rootName=rootId&&!staleName(storedRoot)?storedRoot:''; // (le nom gardé ; sinon cherché : jamais « Personne #N »)
+        return `<div class="local-lock-inline sosa-inline"><div><strong data-help="Pour les descendants : la personne n°1, ses enfants 1.1, 1.2, 1.3…, les enfants de 1.2 sont 1.2.1, 1.2.2… Chaque point = une génération de plus." data-help-faq="Aboville">Numérotation d'Aboville</strong>${rootId?`<span>N°1 : ${rootName?escapeHtml(rootName):personNameSlot(rootId)} · ${plural(count,'personne numérotée','personnes numérotées')}</span>`:empty('Aucune personne racine définie pour le moment',{icon:'👤',action:{label:'⭐ Choisir la personne de départ',attrs:'data-empty-focus="#daboville-root-pick .pk-input"'}})}</div><div class="page-actions sosa-inline-actions"><div class="sosa-search-box" id="daboville-root-pick">${pkFieldLocal({name:'daboville_root_pick',kind:'person',value:rootId?(!rootName?rootId:{id:rootId,title:rootName,kind:'person'}):null})}<input type="hidden" id="daboville-root-search" value="${escapeHtml(rootId?rootName:'')}"><input type="hidden" id="daboville-root-input" value="${rootId||''}"></div><button class="button small" type="button" id="daboville-use-current" ${state.currentPersonId?'':'disabled'} title="Utiliser la personne actuellement ouverte">Utiliser la fiche ouverte</button><button class="button small" type="button" id="daboville-recalculate">Recalculer</button>${rootId?'<button class="button small secondary" type="button" id="daboville-clear">Retirer</button>':''}</div></div>`;
     }
     function designFieldsHtml(design){
         design=design||{};
@@ -6745,7 +6773,7 @@ ${backupSectionHtml()}
         const graphStatsAllItems=orderedGraphStatsItems(true).map(([key,,label])=>[key,label]);const graphStatsHidden=graphStatsHiddenKeys();
         const tileHidden=tileLayerHiddenKeys();const tileAllCats=orderedTileCategories(true);const tileCatHidden=tileLayerHiddenCategories();
         const dashboardCatalogItems=orderedDashboardWidgetTypes(true).map(([key,,label])=>[key,label]);const dashboardCatalogHidden=dashboardWidgetCatalogHiddenKeys();
-        const current=summaryFromState(),personId=Number(state.currentPersonId)||0;
+        const current=(await ensurePersonName(state.currentPersonId))||summaryFromState(),personId=Number(state.currentPersonId)||0; // (le nom de la fiche, même pas encore chargée : jamais « Personne #N »)
         // la fiche ouverte est-elle un animal ? (son exception se règle dans « Fiches animaux », l'autre est grisée)
         let curIsAnimal=(current?.kind||state.currentPersonKind)==='animal';
         if(personId&&!current?.kind&&!state.currentPersonKind){try{curIsAnimal=(await api('person',{id:personId})).person?.kind==='animal';}catch(_){}}
@@ -6809,7 +6837,7 @@ ${backupSectionHtml()}
             if(dabovillePendingId&&dabovillePendingId!==dabovilleRootId()){
                 try{
                     const result=await recalculateDabovilleMap(dabovillePendingId);
-                    if(result.root_id){localStorage.setItem('genealogie-daboville-root-name',$('#daboville-root-search')?.value||`Personne #${dabovillePendingId}`);}
+                    if(result.root_id){const nm=$('#daboville-root-search')?.value||personName(await ensurePersonName(dabovillePendingId)||{});localStorage.setItem('genealogie-daboville-root-name',nm);}
                 }catch(error){toast(error.message,'error');}
             }
             // K2 : plus de bouton « Appliquer » : le formulaire est gardé tout seul (UI.autoSave) ; « ✓ Enregistré » à droite du titre
@@ -6940,9 +6968,9 @@ ${backupSectionHtml()}
         $$('[data-set-listed-person-lock]').forEach(button=>button.addEventListener('click',async()=>{
             try{const locked=Number(button.dataset.lockValue)||0;await api('set_person_lock',{}, {method:'POST',body:{person_id:button.dataset.setListedPersonLock,locked}});toast(locked?'Fiche verrouillée.':'Fiche déverrouillée.');await renderDesignTools();}catch(error){toast(error.message,'error');}
         }));
-        $('#sosa-use-current')?.addEventListener('click',()=>{
+        $('#sosa-use-current')?.addEventListener('click',async()=>{
             if(!state.currentPersonId)return;
-            const current=summaryFromState(),name=current?personName(current):`Personne #${state.currentPersonId}`;
+            const name=personName(await ensurePersonName(state.currentPersonId)||{});
             $('#sosa-root-input').value=state.currentPersonId;$('#sosa-root-search').value=name;
             pkSet($('#sosa-root-pick .pk'),{id:Number(state.currentPersonId),title:name,kind:'person'});
         });
@@ -6968,9 +6996,9 @@ ${backupSectionHtml()}
             renderDesignTools();
             if(state.module==='personnes'&&state.currentPersonId)selectPerson(state.currentPersonId,false);
         });
-        $('#daboville-use-current')?.addEventListener('click',()=>{
+        $('#daboville-use-current')?.addEventListener('click',async()=>{
             if(!state.currentPersonId)return;
-            const current=summaryFromState(),name=current?personName(current):`Personne #${state.currentPersonId}`;
+            const name=personName(await ensurePersonName(state.currentPersonId)||{});
             $('#daboville-root-input').value=state.currentPersonId;$('#daboville-root-search').value=name;
             pkSet($('#daboville-root-pick .pk'),{id:Number(state.currentPersonId),title:name,kind:'person'});
         });
@@ -6982,7 +7010,7 @@ ${backupSectionHtml()}
             try{
                 const result=await recalculateDabovilleMap(rootId);
                 if(!result.root_id){toast('Personne introuvable.','error');return;}
-                localStorage.setItem('genealogie-daboville-root-name',$('#daboville-root-search')?.value||i18n('Personne #{n}',{n:String(rootId)}));
+                localStorage.setItem('genealogie-daboville-root-name',$('#daboville-root-search')?.value||personName(await ensurePersonName(rootId)||{}));
                 toast(i18n('Numérotation d’Aboville recalculée : {n}.',{n:plural(result.count,'personne')}));
                 renderDesignTools();
                 if(state.module==='personnes'&&state.currentPersonId)selectPerson(state.currentPersonId,false);
@@ -9634,6 +9662,7 @@ ${backupSectionHtml()}
         uploadCollectionFiles,loadPeople,loadPeopleAndPerson,bindTableLinks,actionButton,openLightbox,showFaceSuggestionsOnLightbox,selectPerson,setModule,renderList,renderSidebar,lngToX,latToY,xToLng,yToLat,mapTileUrl,mapBackgroundValue,
         drawMap,renderMaintenance,renderLightboxItem,lightboxGoTo,openArchiveRoom,journalierWageSols,entityLabelsField,bindEntityLabelsFields,renderFairsList,askText,appModules:modules,defaultListTypes,defaultMaintenanceTabs,syncCustomDashboardWidgets,renderDashboard,dashboardBlockSettings,saveDashboardBlockSettings,dashboardNewWidget,orderedDashboardWidgetTypes,dashboardWidgetInfo,dashboardSpace,dashboardSpaceDo,applyMenuOrder,menuHiddenKeys,orderedMenuKeys,menuOwnLast,/* l'ordre et les fonds cachés de Réglages → Cartes et fonds de carte, relus à chaque fois */get tileLayerCategories(){return orderedTileCategories(false);},orderedTileCategories,sortTileKeys};
 
+    window.LCNDA_APP.ensurePersonName=ensurePersonName;window.LCNDA_APP.personNameSlot=personNameSlot; // 🪪 le nom d'une fiche pas encore chargée (jamais « Personne #N »)
     // pour les raccourcis à soi des outils de modification (montage, son, retouche, mise en page) : même lecture des touches
     // et mêmes conflits (système, menu de l'application) que l'onglet Raccourcis clavier
     window.LCNDA_APP.shortcutKit={IS_MAC,platform:SHORTCUT_PLATFORM,platformName:IS_MAC?'macOS':SHORTCUT_PLATFORM==='win'?'Windows':'Linux',eventCombo,comboLabel,kbd,

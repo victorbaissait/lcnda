@@ -70,7 +70,7 @@ function journal_has_column(PDO $pdo, string $table, string $col): bool
 function journal_person_title(array $p): string
 {
     $t = trim(trim((string) ($p['first_name'] ?? '')) . ' ' . mb_strtoupper(trim((string) ($p['last_name'] ?? ''))));
-    return $t !== '' ? $t : 'Personne #' . (int) ($p['id'] ?? 0);
+    return $t !== '' ? $t : 'Personne sans nom'; // (jamais « Personne #N »)
 }
 
 /** Titre d'un dépouillement : « Naissance · Tulle · 1823-1832 » ; sans type précis : la commune et la cote. */

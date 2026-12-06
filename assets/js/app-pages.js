@@ -99,6 +99,7 @@
         // un champ dans le ⋯ (une barre à la carte : liste, curseur, année…) : le menu reste ouvert pendant qu'on s'en sert
         const unit = inMenu && e.target.closest('.ui-ph-menu > *');
         if (unit && (unit.matches('select, input, textarea') || unit.querySelector('select, textarea, input:not([type=checkbox]):not([type=radio]):not([type=file])'))) return;
+        if (unit && unit.closest('[data-bar-key]') && unit.querySelector('input[type=checkbox] + i')) return; // (un interrupteur rangé dans ⋯ : on peut en basculer plusieurs, app-barres.js)
         document.querySelectorAll(MORE_SEL).forEach(d => { if (!d.open) return; if (inMenu ? d.contains(inMenu) : !d.contains(e.target)) setTimeout(() => d.removeAttribute('open')); });
     });
     document.addEventListener('click', e => { const p = e.target.closest?.('.ui-ph-text > p.is-clamped'); if (p && !e.target.closest('a, button')) p.classList.toggle('is-open'); });
@@ -222,7 +223,7 @@
      * Une seule écoute sur #workspace dans les Réglages : après chaque changement fait dans la page (case, menu, curseur, glisser, bouton),
      * on lit les réglages gardés sur cet ordinateur ; s’ils ont changé : « ✓ Enregistré » à droite du titre + « ↶ Annuler » (H7).
      * Une page qui garde un brouillon (Réglages des tableaux, des animaux, Montage…, ADN) donne sa fonction save() avec UI.autoSave. */
-    const VOLATILE = /^(lcnda-barres$|lcnda-listbar:|lcnda-sort:|lcnda-view:|lcnda-journal-erreurs|lcnda-abc-)|ui-sections|reglages-ouverts|last-route|-ui-v\d|ui-state|recent|-tab$|-open$|warned|dashboard-recent|-groups$|organiser-vus|toolbar-sets|succ-chrono-act/; // succ-chrono-act : l’heure du dernier geste (chronomètre du successoral), pas un réglage ; lcnda-abc- : l’alphabet regardé dans l’outil 🔤 Alphabets (Réglages → Calendriers), pas un réglage
+    const VOLATILE = /^(lcnda-settings-renamed-|lcnda-listbar:|lcnda-sort:|lcnda-view:|lcnda-journal-erreurs|lcnda-abc-)|ui-sections|reglages-ouverts|last-route|-ui-v\d|ui-state|recent|-tab$|-open$|warned|dashboard-recent|-groups$|organiser-vus|toolbar-sets|succ-chrono-act/; // succ-chrono-act : l’heure du dernier geste (chronomètre du successoral), pas un réglage ; lcnda-abc- : l’alphabet regardé dans l’outil 🔤 Alphabets (Réglages → Calendriers), pas un réglage
     const snap = () => { const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && !VOLATILE.test(k)) o[k] = localStorage.getItem(k); } } catch (_) {} return o; };
     const write = v => Object.entries(v).forEach(([k, x]) => { try { if (x == null) localStorage.removeItem(k); else localStorage.setItem(k, x); } catch (_) {} });
     let page = {token: -1, base: null, save: null, redraw: null, label: '', timer: 0};

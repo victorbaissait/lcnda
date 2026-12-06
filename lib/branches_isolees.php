@@ -113,7 +113,7 @@ function bis_list(PDO $pdo, bool $withIds = false): array
                 if ($k !== '') { $names[$k] = ($names[$k] ?? 0) + 1; }
                 $created[] = substr((string) $p['created_at'], 0, 10);
                 if ($p['gedcom_id'] !== '') { $gedcom++; }
-                if (count($sample) < 6) { $sample[] = ['id' => (int) $p['id'], 'name' => trim($p['first_name'] . ' ' . mb_strtoupper($ln)) ?: '#' . $p['id'], 'gender' => (string) $p['gender']]; }
+                if (count($sample) < 6) { $sample[] = ['id' => (int) $p['id'], 'name' => trim($p['first_name'] . ' ' . mb_strtoupper($ln)) ?: 'Personne sans nom', 'gender' => (string) $p['gender']]; }
             }
         }
         arsort($names);

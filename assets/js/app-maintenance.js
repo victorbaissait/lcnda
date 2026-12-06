@@ -657,7 +657,7 @@
             open({eyebrow:'SOSA 1',title:i18n('Qui est la personne n°1 ?'),submitLabel:i18n('Choisir'),
                 body:`<p class="muted">${i18n('La personne n°1 (le de cujus) : son père a le n°2, sa mère le n°3… C’est souvent toi.')}</p><div><span class="pk-lab">${i18n('Personne')}</span>${PK.pickerField({name:'start_pick',kind:'person',allowCreate:false})}</div>`,
                 onOpen:d=>{d.addEventListener('picker-change',e=>{picked=e.detail.item?.title||'';});setTimeout(()=>d.querySelector('.pk-input')?.focus(),30);},
-                onSubmit:f=>{const id=Number(f.elements.start_pick?.value)||0;if(!id)return UI.fail(f.elements.start_pick,i18n('Choisis une personne dans la liste.'));if(id!==cur.id)use({id,name:picked||i18n('Personne #{n}',{n:String(id)})});}});
+                onSubmit:f=>{const id=Number(f.elements.start_pick?.value)||0;if(!id)return UI.fail(f.elements.start_pick,i18n('Choisis une personne dans la liste.'));if(id!==cur.id)use({id,name:picked||window.LCNDA_APP.personName?.({})||i18n('Personne sans nom')});}});
         };
         paint();
     }
@@ -936,13 +936,14 @@ ${window.LCNDA_EXT?.importPlusPanel?.()||''}
 
     /* ── 🔎 Ce que j'ai changé : les réglages (clés « genealogie-* ») qui ne sont plus ceux de départ ── */
     const MC_GROUPS=[['g_look','🎨','Apparence',/design|theme|font|avatar|portrait|toast|look|colou?r|couleur|accessib|contrast|anim|fond|bg-|preset|style/],
-        ['g_menus','🧭','Menus, colonne et listes',/menu|order|sidegroup|groups|column|colonne|list|side|tabs|onglet|maintenance|topbar|buttons|bouton/],
+        ['g_menus','🧭','Menus, colonne et listes',/menu|order|sidegroup|groups|column|colonne|list|side|tabs|onglet|maintenance|topbar|buttons|bouton|barre/],
         ['g_search','🔎','Recherche',/research|search|recherche|web-site|websearch/],['g_maps','🗺','Cartes',/map|carte|tile|frontier|fonds/],
         ['g_sheets','👤','Fiches',/sheet|person|block|fiche|bloc|pet|animal/],['g_graphs','📊','Graphiques et tableau de bord',/graph|stat|diagram|dashboard|widget|board|chart/],['g_other','⚙️','Autres',/./]];
     const MC_SKIP=/^genealogie-(auto-backup-lock|baissait-ui-v2|last-route|settings-unsent|bg-photo|research-history)$|history|recent|seen|draft|cache|tour-done/;
     const MC_NAMES={'genealogie-design':'Apparence (thème, couleurs, police)','genealogie-menu-hidden':'Onglets cachés du menu','genealogie-menu-added':'Onglets ajoutés au menu','genealogie-menu-order':'Ordre du menu',
         'genealogie-research-kind-order':'Ordre des types de recherche','genealogie-research-kind-hidden':'Types de recherche cachés','genealogie-maintenance-groups':'Rangement des pages des Réglages','genealogie-maintenance-order':'Ordre des pages des Réglages',
-        'genealogie-research-replace':'Chercher et remplacer : où chercher, majuscules, mot entier','genealogie-ui-sections':'Sections ouvertes ou fermées'};
+        'genealogie-research-replace':'Chercher et remplacer : où chercher, majuscules, mot entier','genealogie-ui-sections':'Sections ouvertes ou fermées',
+        'genealogie-barres':'Barres d’actions : boutons affichés, menu ⋯ et son ordre','genealogie-tresors-groups':'Dossiers des Trésors'};
     function changedSettings(){
         const out=[];let n=0;try{n=localStorage.length;}catch(_){return out;}
         for(let i=0;i<n;i++){const key=localStorage.key(i);if(!key||!/^genealogie-/.test(key)||MC_SKIP.test(key))continue;

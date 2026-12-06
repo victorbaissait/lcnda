@@ -353,7 +353,7 @@
             }
             if (t.closest('[data-compl-hom-no]')) {
                 let r; try { r = await post({op: 'homonym_no', case_id: D.id, person_id: it.person.id, other_id: o.id}); } catch (err) { return toast(err.message, 'error'); }
-                A().undoToast(i18n('✓ Retenu : {a} ({y1}) et {b} ({y2}) sont deux personnes. L’alerte ne reviendra plus pour eux deux.', {a: it.person.name, y1: yearsOf(it.person) || '?', b: o.private ? `#${o.id}` : o.name, y2: yearsOf(o) || '?'}), {undo: async () => { await post({op: 'homonym_no_undo', case_id: D.id, a: r.a, b: r.b, had: r.had ? 1 : 0, dismissed: r.dismissed ? 1 : 0}); run(); }});
+                A().undoToast(i18n('✓ Retenu : {a} ({y1}) et {b} ({y2}) sont deux personnes. L’alerte ne reviendra plus pour eux deux.', {a: it.person.name, y1: yearsOf(it.person) || '?', b: o.private ? i18n('Personne confidentielle') : o.name, y2: yearsOf(o) || '?'}), {undo: async () => { await post({op: 'homonym_no_undo', case_id: D.id, a: r.a, b: r.b, had: r.had ? 1 : 0, dismissed: r.dismissed ? 1 : 0}); run(); }});
                 return run();
             }
         });

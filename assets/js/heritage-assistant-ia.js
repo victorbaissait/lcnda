@@ -207,7 +207,7 @@
         p.querySelector('textarea').disabled = !ready || BUSY; p.querySelector('[data-aia-form] button').disabled = !ready || BUSY;
         p.querySelector('[data-aia-suggest]').innerHTML = ready && !CONV ? SUGGEST().map(s => `<button type="button" class="aia-sugg" data-aia-suggestion>${esc(s)}</button>`).join('') : '';
         if (!ready) { th.innerHTML = offHtml(STATUS); return; }
-        const intro = PERSON && !CONV ? `<p class="muted aia-about">${esc(T('À propos de la fiche n° {n} : ta question lui sera rattachée.', {n: PERSON}))}</p>` : '';
+        const intro = PERSON && !CONV ? `<p class="muted aia-about">${esc(T('À propos de {nm} : ta question lui sera rattachée.', {nm: '\u0001'})).replace('\u0001', window.LCNDA_APP?.personNameSlot?.(PERSON) || '…')}</p>` : '';
         if (!CONV) { th.innerHTML = intro + `<div class="aia-empty"><p>${esc(T('Pose une question en français ordinaire sur ton arbre. L’assistant cherche dans ta base, puis répond en citant les fiches et les sources.'))}</p></div>`; return; }
         th.innerHTML = CONV.turns.map((t, i) => {
             const props = (t.proposals || []).map(id => CONV.proposals.find(x => x.id === id)).filter(Boolean);

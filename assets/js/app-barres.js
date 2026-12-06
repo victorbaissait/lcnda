@@ -8,7 +8,12 @@
  *   (nulle part, on le remet ici), ⠿ glisser ou ↑ / ↓ pour l'ordre, « ↺ Réinitialiser » ; chaque changement : « ↶ Annuler ».
  * - Grand écran : la barre tient sur UNE ligne ; ce qui ne tient pas passe tout seul dans ⋯ (mesuré, ResizeObserver).
  *   Petit écran (≤ 600 px) : la barre peut passer à la ligne.
- * - Gardé sur cet appareil : localStorage « lcnda-barres » = {clé: {order: [ids], st: {id: 'button'|'menu'|'hidden'}}}.
+ * - Gardé dans la base (et « 💾 Réglages enregistrés ») : « genealogie-barres » (avant : « lcnda-barres ») = {clé: {order: [ids], st: {id: 'button'|'menu'|'hidden'}, menu: [ids]}}
+ *   (menu : l'ordre propre du ⋯, réglé dans la même fenêtre, section « Dans le menu ⋯ » ; vide = l'ordre de la barre).
+ * - Dans ⋯, chaque place est une ligne de menu comme celles du menu de l'app (UI.menuAt) : colonne d'icône, nom, raccourci ;
+ *   un interrupteur garde son interrupteur (à droite), un champ son champ ; « ⚙ Réorganiser cette barre… » toujours au bout, jamais grisé.
+ * - Une place est à un seul endroit : un module qui ajoute une ligne au ⋯ à l'ouverture (🖼 Cadres de la page…) demande d'abord
+ *   UI.bars.holds(⋯, sélecteur) : la barre l'a déjà (dans la barre, dans ⋯ ou masquée) → rien à ajouter.
  * - Consultation (kiosque), base en lecture seule, appareil invité : les choix gardés s'appliquent, « ⚙ Réorganiser » n'est pas proposé.
  * - Une barre qui se range elle-même (data-bar-own, ex. la page d'une enquête et ses « Boutons du haut ») : seulement le
  *   débordement dans ⋯ ; « ⚙ Réorganiser » appelle row._barOpen() (sa propre fenêtre).
@@ -27,7 +32,7 @@
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const fold = t => String(t || '').toLocaleLowerCase('fr').normalize('NFD').replace(/[̀-ͯ]/g, '');
     const EMOJI_RE = /^((?:\p{Extended_Pictographic}|\p{Regional_Indicator}|[＋✓✎⤓⤒↺↶⧉⋯▾☆★⚙])(?:[️‍⃣]|\p{Extended_Pictographic}|\p{Emoji_Modifier})*)\s*/u;
-    const KEY = 'lcnda-barres';
+    const KEY = 'genealogie-barres'; // (avant : « lcnda-barres », repris une fois par app.js, SETTING_RENAMES)
     const STATES = [['button', 'Affiché'], ['menu', 'Dans ⋯'], ['hidden', 'Masqué']];
     const SMALL = 600; // ≤ 600 px : la barre peut passer à la ligne
     const readOnly = () => document.body.classList.contains('is-kiosk') || document.documentElement.classList.contains('base-readonly') || !!window.LCNDA_GUEST;
@@ -37,17 +42,19 @@
     function prefsOf(key) {
         const p = all()[key] || {};
         const st = {}; if (p.st && typeof p.st === 'object') Object.entries(p.st).forEach(([k, v]) => { if (STATES.some(s => s[0] === v)) st[k] = v; });
-        return {order: Array.isArray(p.order) ? p.order.filter(x => typeof x === 'string').slice(0, 200) : [], st};
+        const ids = a => (Array.isArray(a) ? a.filter(x => typeof x === 'string').slice(0, 200) : []);
+        return {order: ids(p.order), st, menu: ids(p.menu)};
     }
     function savePrefs(key, p) {
         const o = all();
-        if (!p || (!p.order.length && !Object.keys(p.st).length)) delete o[key]; else o[key] = {order: p.order, st: p.st};
+        const menu = p && Array.isArray(p.menu) ? p.menu : [];
+        if (!p || (!p.order.length && !Object.keys(p.st).length && !menu.length)) delete o[key]; else o[key] = {order: p.order, st: p.st, ...(menu.length ? {menu} : {})};
         try { if (Object.keys(o).length) localStorage.setItem(KEY, JSON.stringify(o)); else localStorage.removeItem(KEY); } catch (_) {}
     }
 
     /* ── les boutons d'une barre ── */
     const SKIP_DATA = /^data-(ui-|bar-|ia-|k-|tip|help|ph-|enq-hk|sc-|dirty|i18n|lc-)/;
-    const textOf = el => (el.dataset.barLabel || [...el.childNodes].filter(n => n.nodeType === 3 || (n.nodeType === 1 && !n.matches('svg, .ui-badge, [aria-hidden="true"]:empty, select, option, output, textarea, input'))).map(n => n.textContent).join(' ') || '').replace(/\s+/g, ' ').trim();
+    const textOf = el => (el.dataset.barLabel || [...el.childNodes].filter(n => n.nodeType === 3 || (n.nodeType === 1 && !n.matches('svg, .ui-badge, [aria-hidden="true"]:empty, select, option, output, textarea, input, .bar-mi-k'))).map(n => n.textContent).join(' ') || '').replace(/\s+/g, ' ').trim();
     const nameOf = el => { const t = textOf(el); const bare = t.replace(EMOJI_RE, '').trim(); return bare.length >= 2 ? t : (el.getAttribute('aria-label') || el.title || t || '•').trim(); };
     function idFor(el) {
         if (el.id) return '#' + el.id;
@@ -85,11 +92,56 @@
         natural.forEach((el, i) => { if (order.includes(el)) return; const prev = natural.slice(0, i).reverse().find(x => order.includes(x)); order.splice(prev ? order.indexOf(prev) + 1 : 0, 0, el); });
         return order.map(el => ({el, id: el.dataset.barItem, st: p.st[el.dataset.barItem] || el.dataset.barDef || 'button'}));
     }
+    /** l'ordre du ⋯ : celui que l'on a réglé (prefs.menu), sinon celui de la barre ; un nouveau venu reste après son voisin */
+    function menuOrder(key, els) {
+        const want = prefsOf(key).menu; if (!want.length) return els;
+        const byId = new Map(els.map(el => [el.dataset.barItem, el]));
+        const out = want.filter(id => byId.has(id)).map(id => byId.get(id));
+        els.forEach((el, i) => { if (out.includes(el)) return; const prev = els.slice(0, i).reverse().find(x => out.includes(x)); out.splice(prev ? out.indexOf(prev) + 1 : 0, 0, el); });
+        return out;
+    }
     const moreHtml = () => `<summary class="button secondary ui-ph-more-btn" title="${esc(T('Plus d’actions'))}" aria-label="${esc(T('Plus d’actions'))}">⋯</summary><div class="ui-ph-menu" role="menu"></div>`;
     const cfgHtml = () => `<button type="button" data-bar-cfg title="${esc(T('Ranger les boutons de cette barre : affichés, dans ⋯ ou masqués, et leur ordre'))}">⚙ ${esc(T('Réorganiser cette barre…'))}</button>`;
     const sameKids = (box, want) => { const cur = [...box.children]; return cur.length === want.length && want.every((x, i) => cur[i] === x); };
-    const toRow = el => { if (!el.classList.contains('button') && el.matches('button, a')) { el.classList.add('button', 'secondary'); el.dataset.barCls = '1'; } };
-    const toMenu = el => { if (el.dataset.barCls) { el.classList.remove('button', 'secondary'); delete el.dataset.barCls; } };
+    const toRow = el => { undeco(el); if (!el.classList.contains('button') && el.matches('button, a')) { el.classList.add('button', 'secondary'); el.dataset.barCls = '1'; } };
+    const toMenu = el => { if (el.dataset.barCls) { el.classList.remove('button', 'secondary'); delete el.dataset.barCls; } deco(el); };
+
+    /* ── dans ⋯ : une ligne de menu, comme celles du menu de l'app (UI.menuAt) — icône · nom · raccourci ; un interrupteur, à droite ── */
+    const DECO = 'data-bar-deco';
+    const keyOf = b => { const k = ((b.getAttribute('title') || '').match(/\(([^()]{1,12})\)/) || [])[1] || ''; return /[⌘⇧⌥⌃]|Ctrl|Maj/.test(k) ? k : ''; };
+    const firstText = host => [...host.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+    function deco(el) {
+        el.classList.add('bar-mi');
+        const host = el.matches('button, a, label') ? el : el.querySelector(':scope > button:only-child, :scope > a:only-child, :scope > label:first-child');
+        el.classList.toggle('bar-mi-wrap', !!host && host !== el && host.matches('button, a'));
+        el.classList.toggle('bar-mi-switch', !!el.querySelector(':scope > input[type="checkbox"], :scope > label > input[type="checkbox"]') && !!el.querySelector('input[type="checkbox"] + i'));
+        el.classList.toggle('bar-mi-note', !host && !el.querySelector('button, a, input, select, textarea'));
+        const box = host || el;
+        if (box.querySelector(`:scope > .bar-mi-ico[${DECO}]`)) return; // (déjà fait)
+        const ico = document.createElement('span'); ico.className = 'bar-mi-ico ui-actmenu-ico'; ico.setAttribute('aria-hidden', 'true'); ico.setAttribute(DECO, ''); ico.setAttribute('data-i18n-off', '');
+        const tn = firstText(box), t0 = tn ? tn.textContent.trim() : '';
+        // une icône en tête (🖨 Imprimer), ou un bouton qui n'a qu'un signe (⛶) : dans la colonne d'icône
+        const m = tn && (tn.textContent.trimStart().match(EMOJI_RE) || (box.matches('button, a') && [...t0].length <= 2 && !/[\p{L}\p{N}]/u.test(t0) ? [tn.textContent.trimStart(), t0] : null));
+        if (m) { ico.textContent = m[1]; tn.textContent = tn.textContent.trimStart().slice(m[0].length); }
+        const svg = !m && box.querySelector(':scope > svg');
+        if (svg) ico.appendChild(svg.cloneNode(true)); // (un bouton icône : son dessin dans la colonne d'icône, le vrai reste caché)
+        if (svg) svg.setAttribute('data-bar-svg', '');
+        box.insertBefore(ico, m ? tn : (box.matches('label') && box.querySelector(':scope > input[type="checkbox"] + i') ? firstText(box) || null : box.firstChild));
+        // un bouton sans nom écrit (⛶) : son nom (bulle) à côté
+        const said = [...box.childNodes].filter(n => !(n.nodeType === 1 && (n.hasAttribute(DECO) || n.matches('svg, select, input, output, textarea, i')))).map(n => n.textContent).join(' ').replace(EMOJI_RE, '').trim();
+        if (said.length < 2 && box.matches('button, a')) { const nm = (box.getAttribute('aria-label') || box.title || '').replace(/\s*\([^()]*\)\s*$/, '').trim(); if (nm) { const l = document.createElement('span'); l.className = 'bar-mi-lbl'; l.setAttribute(DECO, ''); l.textContent = nm; ico.after(l); } }
+        const k = box.matches('button, a') ? keyOf(box) : '';
+        if (k) { const c = document.createElement('kbd'); c.className = 'bar-mi-k ui-actmenu-k'; c.setAttribute(DECO, ''); c.setAttribute('aria-hidden', 'true'); c.dataset.k = k; c.innerHTML = A().keys?.html ? A().keys.html(k) : esc(k); box.appendChild(c); } // (un <kbd> : le menu de l'app y lit le raccourci, app-actions.js)
+    }
+    function undeco(el) {
+        if (!el.classList.contains('bar-mi')) return;
+        el.classList.remove('bar-mi', 'bar-mi-wrap', 'bar-mi-switch', 'bar-mi-note');
+        el.querySelectorAll(`[${DECO}]`).forEach(d => { if (d.classList.contains('bar-mi-ico') && !d.querySelector('svg') && d.textContent) d.replaceWith(document.createTextNode(d.textContent + ' ')); else d.remove(); });
+        el.querySelectorAll('[data-bar-svg]').forEach(s => s.removeAttribute('data-bar-svg'));
+        el.normalize();
+    }
+    /** UI.bars.holds(el, sel) : la barre de « el » (son ⋯, une de ses places) a-t-elle déjà une place qui répond à sel (montrée, dans ⋯ ou masquée) ? */
+    const holds = (el, sel) => { const bar = el?.closest?.('[data-bar-key]'); if (!bar) return false; const box = bar.closest('.page-header') || bar; try { return !!box.querySelector(sel); } catch (_) { return false; } };
 
     /** UI.bars.arrange(row) : chaque bouton à sa place (rangée, ⋯ ou masqué) ; ce qui ne tient pas (mesuré par fit) va dans ⋯ */
     function arrange(row) {
@@ -106,7 +158,7 @@
             inMenu.push(x.el);
         });
         // ce qui a débordé vient en tête du menu, dans l'ordre de la barre
-        const over = inMenu.filter(el => el.hasAttribute('data-bar-over')), rest = inMenu.filter(el => !el.hasAttribute('data-bar-over'));
+        const over = inMenu.filter(el => el.hasAttribute('data-bar-over')), rest = menuOrder(row.dataset.barKey, inMenu.filter(el => !el.hasAttribute('data-bar-over')));
         over.reverse();
         P.forEach(x => { if (x.st !== 'button') x.el.removeAttribute('data-bar-over'); });
         hiddenEls.forEach(el => el.setAttribute('data-bar-hidden', '')); P.filter(x => x.st !== 'hidden').forEach(x => x.el.removeAttribute('data-bar-hidden'));
@@ -120,7 +172,7 @@
         const lead = [...row.children].filter(el => el.matches('.ui-ph-saved, [data-bar-lead]'));
         const gaps = [...row.children].filter(el => el.matches('[data-bar-gap]')); // (une barre d'outils : l'espace, puis ⋯ tout au bout)
         const others = [...row.children].filter(el => !el.hasAttribute('data-bar-item') && !el.matches('.ui-ph-saved, [data-bar-lead], [data-bar-gap], details.ui-ph-more'));
-        inRow.forEach(toRow); [...over, ...rest, ...hiddenEls].forEach(toMenu);
+        inRow.forEach(toRow); [...over, ...rest, ...hiddenEls].forEach(toMenu); if (cfg) deco(cfg);
         const wantRow = [...lead, ...inRow, ...gaps, ...(needMore ? [more] : []), ...others];
         if (!sameKids(row, wantRow)) wantRow.forEach(el => row.appendChild(el));
         if (menu) { const wantMenu = [...over, ...rest, ...hiddenEls, ...(cfg ? [cfg] : [])]; if (!sameKids(menu, wantMenu)) wantMenu.forEach(el => menu.appendChild(el)); }
@@ -149,6 +201,7 @@
         if (el.parentElement === row && !pageHidden(el) && !el.hasAttribute('data-bar-hidden')) { const w = el.getBoundingClientRect().width; if (w) return w; }
         const box = measurer(), c = el.cloneNode(true);
         ['id', 'hidden', 'data-bar-hidden', 'data-bar-over'].forEach(a => c.removeAttribute(a));
+        if (c.classList.contains('bar-mi')) { c.querySelectorAll(`[${DECO}]`).forEach(d => { if (d.classList.contains('bar-mi-ico') && !d.querySelector('svg')) d.replaceWith(document.createTextNode(d.textContent + ' ')); else d.remove(); }); c.querySelectorAll('[data-bar-svg]').forEach(x => x.removeAttribute('data-bar-svg')); c.classList.remove('bar-mi', 'bar-mi-wrap', 'bar-mi-switch', 'bar-mi-note'); }
         if (!c.classList.contains('button') && c.matches('button, a')) c.classList.add('button', 'secondary');
         box.appendChild(c); const w = c.getBoundingClientRect().width; c.remove(); return w;
     }
@@ -224,6 +277,11 @@
         const seg = `<div class="segmented lc-hh-seg" role="radiogroup" aria-label="${esc(T('Où mettre « {nm} »', {nm: label}))}">${STATES.map(([v, l]) => `<button type="button" role="radio" data-hh-st="${v}" class="${x.st === v ? 'is-active' : ''}" aria-checked="${x.st === v}" tabindex="${x.st === v ? 0 : -1}">${esc(T(l))}</button>`).join('')}</div>`;
         return `<div class="order-row has-visibility lc-hh-row is-${x.st}" data-order-key="${esc(x.id)}"><span class="order-grip" draggable="true" aria-hidden="true">⠿</span><span class="order-number">${String(i + 1).padStart(2, '0')}</span><span class="lc-hh-ico" aria-hidden="true">${esc(icon)}</span><b>${esc(label)}</b>${seg}<span class="page-actions"><button type="button" class="icon-button small" data-hh-move="-1" title="${esc(T('Monter'))}" aria-label="${esc(T('Monter'))}">↑</button><button type="button" class="icon-button small" data-hh-move="1" title="${esc(T('Descendre'))}" aria-label="${esc(T('Descendre'))}">↓</button></span></div>`;
     }
+    /** une ligne de l'ordre du ⋯ : ⠿, n°, icône, nom, ↑ / ↓ (pas d'état : tout y est « Dans ⋯ ») */
+    function menuRowHtml(x, i) {
+        const nm = nameOf(x.el), m = nm.match(EMOJI_RE), icon = m ? m[1] : '•', label = m ? nm.slice(m[0].length) : nm;
+        return `<div class="order-row lc-hh-row bar-mrow" data-menu-key="${esc(x.id)}"><span class="order-grip" draggable="true" aria-hidden="true">⠿</span><span class="order-number">${String(i + 1).padStart(2, '0')}</span><span class="lc-hh-ico" aria-hidden="true">${esc(icon)}</span><b>${esc(label)}</b><span class="page-actions"><button type="button" class="icon-button small" data-hh-move="-1" title="${esc(T('Monter'))}" aria-label="${esc(T('Monter « {nm} » dans le menu ⋯', {nm: label}))}">↑</button><button type="button" class="icon-button small" data-hh-move="1" title="${esc(T('Descendre'))}" aria-label="${esc(T('Descendre « {nm} » dans le menu ⋯', {nm: label}))}">↓</button></span></div>`;
+    }
     /** la liste sans app-apparence.js : les mêmes gestes (états, ↑ / ↓, ⠿) */
     function bindList(list) {
         if (EXT().headButtonsList?.bind) return EXT().headButtonsList.bind(list);
@@ -247,27 +305,40 @@
         if (row.hasAttribute('data-bar-own')) { if (typeof row._barOpen === 'function') return row._barOpen(); return null; }
         const key = row.dataset.barKey; prepare(row);
         const listed = () => { const r = rowOf(key) || row; prepare(r); return plan(r).filter(x => !pageHidden(x.el) && !isBlank(x.el)); };
-        const body = `<div class="lc-hh-dlg order-editor bar-cfg"><p class="muted">${esc(T('Pour chaque bouton : « Affiché » (dans la barre), « Dans ⋯ » (dans le menu ⋯) ou « Masqué » (nulle part : on le remet ici). Glisse ⠿, ou ↑ / ↓, pour l’ordre : il vaut aussi dans le menu ⋯.'))}</p>
+        const body = `<div class="lc-hh-dlg order-editor bar-cfg"><p class="muted">${esc(T('Pour chaque bouton : « Affiché » (dans la barre), « Dans ⋯ » (dans le menu ⋯) ou « Masqué » (nulle part : on le remet ici). Glisse ⠿, ou ↑ / ↓, pour l’ordre dans la barre ; l’ordre du menu ⋯ se règle plus bas.'))}</p>
             <div class="lc-hh-dlg-foot"><button type="button" class="button small secondary" data-ui-reset data-bar-reset>↺ ${esc(T('Réinitialiser'))}</button></div>
             <div class="order-list block-order-list lc-hh-order" data-bar-list></div>
+            <section class="bar-cfg-menu" data-bar-msec><div class="bar-cfg-mhead"><h3>${esc(T('Ordre dans le menu ⋯'))}</h3><button type="button" class="button small secondary" data-bar-mreset title="${esc(T('L’ordre du menu ⋯ redevient celui de la barre'))}">↺ ${esc(T('Revenir au réglage d’origine'))}</button></div>
+            <p class="muted">${esc(T('Glisse ⠿, ou ↑ / ↓, pour ranger ce qui est « Dans ⋯ ». « ⚙ Réorganiser cette barre… » reste toujours en dernier.'))}</p>
+            <div class="order-list block-order-list lc-hh-order bar-cfg-mlist" data-bar-mlist></div></section>
             <p class="muted bar-cfg-note">${esc(T('« ⋯ » et « ⚙ Réorganiser cette barre… » restent toujours là. Sur un écran étroit, ce qui ne tient pas sur la ligne passe tout seul dans ⋯.'))}</p></div>`;
         const opener = EXT().openDialog;
         let dlg;
         if (opener) dlg = opener({eyebrow: T('BARRE D’ACTIONS'), title: T('Réorganiser cette barre'), wide: true, submitLabel: 'Fermer', onSubmit: () => true, body});
         else { dlg = document.createElement('dialog'); dlg.className = 'modal h-modal'; dlg.innerHTML = `<form method="dialog"><div class="modal-head"><div><span class="eyebrow">${esc(T('BARRE D’ACTIONS'))}</span><h2>${esc(T('Réorganiser cette barre'))}</h2></div><button class="icon-button" type="submit" aria-label="${esc(T('Fermer'))}">×</button></div>${body}</form>`; document.body.appendChild(dlg); dlg.addEventListener('close', () => dlg.remove()); dlg.showModal(); }
         dlg.classList.add('lc-hh-modal', 'bar-cfg-dlg'); dlg.dataset.barFor = key;
-        const list = dlg.querySelector('[data-bar-list]');
+        const list = dlg.querySelector('[data-bar-list]'), mlist = dlg.querySelector('[data-bar-mlist]');
         const draw = () => { list.innerHTML = listed().map(rowHtml).join(''); UI.scan?.(list); };
-        draw(); bindList(list);
+        // ⋯ : ce qui y est (« Dans ⋯ »), dans son ordre à lui ; redessiné quand ce qui y est change (pas pendant qu'on le range : le focus reste sur ↑ / ↓)
+        const inMenu = (natural = false) => { const xs = listed().filter(x => x.st === 'menu'), byEl = new Map(xs.map(x => [x.el, x])); return natural ? xs : menuOrder(key, xs.map(x => x.el)).map(el => byEl.get(el)); };
+        const drawMenu = (force = false, natural = false) => { const xs = inMenu(natural), ids = xs.map(x => x.id).join('|');
+            if (!force && ids.split('|').sort().join('|') === [...mlist.querySelectorAll('[data-menu-key]')].map(r => r.dataset.menuKey).sort().join('|') && mlist.childElementCount) return;
+            mlist.innerHTML = xs.length ? xs.map(menuRowHtml).join('') : `<p class="muted bar-cfg-empty">${esc(T('Rien dans ⋯ pour l’instant : choisis « Dans ⋯ » sur une ligne plus haut.'))}</p>`;
+            dlg.querySelector('[data-bar-mreset]').disabled = !prefsOf(key).menu.length && !natural; UI.scan?.(mlist); };
+        draw(); bindList(list); drawMenu(true); bindList(mlist);
+        mlist.addEventListener('change', () => { if (mlist.dataset.moved !== 'reset') mlist.dataset.moved = '1'; });
+        dlg.querySelector('[data-bar-mreset]').addEventListener('click', e => { e.preventDefault(); mlist.dataset.moved = 'reset'; drawMenu(true, true); mlist.dispatchEvent(new Event('change', {bubbles: true})); });
         ['input', 'change'].forEach(ev => dlg.addEventListener(ev, () => { dlg.dataset.dirty = ''; }));
         const read = () => { const rows = [...list.querySelectorAll('.order-row[data-order-key]')], prev = prefsOf(key), ids = rows.map(r => r.dataset.orderKey);
             const st = {...prev.st}; rows.forEach(r => { st[r.dataset.orderKey] = r.querySelector('[data-hh-st].is-active')?.dataset.hhSt || 'button'; });
-            return {order: [...ids, ...prev.order.filter(k => !ids.includes(k))], st}; };
-        UI.autoSaveDialog?.(dlg, {keys: [KEY], label: T('Barre d’actions'),
-            save: () => { savePrefs(key, read()); refresh(key); },
-            reload: () => { refresh(key); draw(); },
+            const mv = mlist.dataset.moved, menu = mv === 'reset' ? [] : mv ? [...mlist.querySelectorAll('[data-menu-key]')].map(r => r.dataset.menuKey) : prev.menu; mlist.dataset.moved = '';
+            return {order: [...ids, ...prev.order.filter(k => !ids.includes(k))], st, menu}; };
+        const saveNow = () => { savePrefs(key, read()); refresh(key); drawMenu(); dlg.querySelector('[data-bar-mreset]').disabled = !prefsOf(key).menu.length; };
+        UI.autoSaveDialog?.(dlg, {keys: [KEY], label: T('Barre d’actions'), onChange: () => UI.settingsRebase?.(), // (son « ↶ Annuler » suffit : pas de second « Réglage changé » d’une page de Réglages)
+            save: saveNow,
+            reload: () => { refresh(key); draw(); drawMenu(true); },
             reset: () => { savePrefs(key, null); refresh(key); }});
-        if (!UI.autoSaveDialog) list.addEventListener('change', () => { savePrefs(key, read()); refresh(key); });
+        if (!UI.autoSaveDialog) [list, mlist].forEach(l => l.addEventListener('change', saveNow));
         return dlg;
     }
     document.addEventListener('click', e => {
@@ -304,7 +375,7 @@
     }
     /** le nom d'une place de la barre (sans le texte de ses listes ni de ses valeurs ; « − Zoom ＋ » → « Zoom ») */
     function toolName(el) {
-        const c = el.cloneNode(true); c.querySelectorAll('select, option, output, textarea, input, .sr, [hidden], svg').forEach(x => x.remove());
+        const c = el.cloneNode(true); c.querySelectorAll('select, option, output, textarea, input, .sr, [hidden], svg, .bar-mi-k').forEach(x => x.remove());
         const parts = [], walk = document.createTreeWalker(c, NodeFilter.SHOW_TEXT); while (walk.nextNode()) parts.push(walk.currentNode.textContent); // (« − » « Zoom » « ＋ » : des mots à part)
         let t = parts.join(' ').replace(/\s+/g, ' ').trim();
         const words = t.split(' '), keep = words.filter(w => !/^[−＋+–-]$/.test(w));
@@ -387,5 +458,5 @@
         if (d.open) placeMenu(d); else { menu.classList.remove('bar-menu-open'); menu.style.cssText = ''; } }, true);
     window.addEventListener('scroll', e => document.querySelectorAll('[data-bar-key] > details.ui-ph-more[open]').forEach(d => { if (!(e.target instanceof Node && d.contains(e.target))) placeMenu(d); }), true); // (pas quand on fait défiler le menu lui-même)
 
-    UI.bars = {KEY, STATES, prefsOf, savePrefs, prepare, plan, arrange, fit, open, autoKey, readOnly, schedule, nameOf, tool, rich};
+    UI.bars = {KEY, STATES, prefsOf, savePrefs, prepare, plan, arrange, fit, open, autoKey, readOnly, schedule, nameOf, tool, rich, holds, menuOrder};
 })();

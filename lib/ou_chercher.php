@@ -74,7 +74,7 @@ function ouc_fold(string $s): string
 function ouc_name(array $p): string
 {
     $t = trim(trim((string) ($p['first_name'] ?? '')) . ' ' . mb_strtoupper(trim((string) ($p['last_name'] ?? ''))));
-    return $t !== '' ? $t : 'Personne #' . (int) ($p['id'] ?? 0);
+    return $t !== '' ? $t : 'Personne sans nom'; // (jamais « Personne #N »)
 }
 
 /** la racine des numéros Sosa : la même que « Que manque-t-il ? » (lib/suggestions.php) */

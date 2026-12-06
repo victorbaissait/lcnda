@@ -45,7 +45,7 @@
     function isKnownMapYear(year){year=Number(year);return Number.isFinite(year)&&year>0;}
     function mapRoutePeopleHtml(){
         const selected=routePeopleSelection();
-        return `<div class="map-route-people"><span>Personnes</span><div class="map-route-person-chips">${selected.map((person,index)=>`<span class="map-route-chip" style="--route-color:${mapRouteColor(index)}"><i></i>${escapeHtml(person.name||i18n('Personne #{id}',{id:String(person.id)}))}<button type="button" data-remove-route-person="${person.id}" aria-label="${escapeHtml(i18n('Retirer {name}',{name:person.name||i18n('cette personne')}))}">×</button></span>`).join('')||'<em>Aucune personne</em>'}</div><div class="map-route-person-search-wrap" id="map-route-person-search">${window.LCNDA_PICKER?.pickerField({name: 'map_route_person', kind: 'person', placeholder: '＋ Ajouter une personne…'}) || ''}</div></div>`; // menu de choix unique : la personne choisie rejoint le parcours
+        return `<div class="map-route-people"><span>Personnes</span><div class="map-route-person-chips">${selected.map((person,index)=>`<span class="map-route-chip" style="--route-color:${mapRouteColor(index)}"><i></i>${(person.name?escapeHtml(person.name):(window.LCNDA_APP.personNameSlot?.(person.id)||escapeHtml(personName({}))))}<button type="button" data-remove-route-person="${person.id}" aria-label="${escapeHtml(i18n('Retirer {name}',{name:person.name||i18n('cette personne')}))}">×</button></span>`).join('')||'<em>Aucune personne</em>'}</div><div class="map-route-person-search-wrap" id="map-route-person-search">${window.LCNDA_PICKER?.pickerField({name: 'map_route_person', kind: 'person', placeholder: '＋ Ajouter une personne…'}) || ''}</div></div>`; // menu de choix unique : la personne choisie rejoint le parcours
     }
     function eventRoutePoint(event, person, personIndex){
         const usePrecise=(state.mapLocationMode==='precise'||state.mapLocationMode==='combined')&&event.precise_lat!=null&&event.precise_lon!=null;
@@ -307,7 +307,7 @@ return `<button type="button" data-open-person="${item.person_id||''}"><span>${e
         if(state.mapYearFrom||state.mapYearTo)a.push({t:state.mapYearFrom&&state.mapYearTo?i18n('De {a} à {b}',{a:state.mapYearFrom,b:state.mapYearTo}):state.mapYearFrom?i18n('Depuis {a}',{a:state.mapYearFrom}):i18n('Jusqu’à {b}',{b:state.mapYearTo}),rm:()=>{state.mapYearFrom='';state.mapYearTo='';}});
         if(state.mapSurname)a.push({t:i18n('Nom : {x}',{x:state.mapSurname}),rm:()=>{state.mapSurname='';}});
         if(state.mapAgeFrom||state.mapAgeTo)a.push({t:i18n('Âge {a} – {b}',{a:state.mapAgeFrom||'0',b:state.mapAgeTo||'…'}),rm:()=>{state.mapAgeFrom='';state.mapAgeTo='';}});
-        if(L.person?.id){const rel={self:'{nm}',asc:'Ascendants de {nm}',desc:'Descendants de {nm}',both:'Famille de {nm}'}[L.rel]||'{nm}';a.push({t:i18n(rel,{nm:L.person.title||`#${L.person.id}`}),rm:()=>setLineage({...lineage(),person:null})});}
+        if(L.person?.id){const rel={self:'{nm}',asc:'Ascendants de {nm}',desc:'Descendants de {nm}',both:'Famille de {nm}'}[L.rel]||'{nm}';a.push({t:i18n(rel,{nm:L.person.title||personName({})}),rm:()=>setLineage({...lineage(),person:null})});}
         if(L.sosa)a.push({t:Number(L.sosaGens)?i18n('Ancêtres (Sosa) sur {n} générations',{n:L.sosaGens}):i18n('Ancêtres (Sosa)'),rm:()=>setLineage({...lineage(),sosa:false})});
         if(L.side)a.push({t:i18n(L.side==='father'?'Côté du père':'Côté de la mère'),rm:()=>setLineage({...lineage(),side:''})});
         if(Number(L.branch))a.push({t:i18n('Branche : {x}',{x:ch?.branches.find(b=>b.id===Number(L.branch))?.name||`#${L.branch}`}),rm:()=>setLineage({...lineage(),branch:0})});
@@ -461,7 +461,7 @@ return `<button type="button" data-open-person="${item.person_id||''}"><span>${e
         const box=$('#map-legend');if(!box)return;
         if(!mapOpts().legend||state.mapMode==='mine'){box.hidden=true;return;}
         let rows='';
-        if(state.mapMode==='life'){rows=routePeopleSelection().map((p,i)=>`<span><i style="background:${mapRouteColor(i)}"></i>${escapeHtml(p.name||'')}</span>`).join('');}
+        if(state.mapMode==='life'){rows=routePeopleSelection().map((p,i)=>`<span><i style="background:${mapRouteColor(i)}"></i>${p.name?escapeHtml(p.name):(window.LCNDA_APP.personNameSlot?.(p.id)||'')}</span>`).join('');}
         else if(state.mapDisplay==='markers'){const n=new Map();visible.forEach(p=>{const k=kindOf(p);n.set(k,(n.get(k)||0)+1);});const ro=kiosk(),shp=!!KC()?.shapesOn();
             // 🎨 une pastille = un raccourci vers la couleur de cette sorte (le réglage complet : « ⚙ Couleurs… »)
             rows=KINDS.filter(k=>n.has(k)).map(k=>{const c=kindColor(k),nm=escapeHtml(i18n(k[1])),sw=shp?`<i class="is-shape" data-kc="${k[0]}">${KC().shapeSvg(KC().shapeOf(k[0]),c,{size:13,sw:2.4})}</i>`:`<i data-kc="${k[0]}" style="background:${c}"></i>`;

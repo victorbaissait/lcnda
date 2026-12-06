@@ -10,7 +10,7 @@ La table en bas est produite par le crible du test (toutes les clés de `localSt
 ## La règle (pour du code nouveau)
 
 1. **Tout réglage rangé dans `localStorage` sous `genealogie-…` ou `lcnda-…` est gardé d’office** : rien à déclarer.
-   (`genealogie-…` part aussi dans la base et la sauvegarde ; `lcnda-…` reste sur l’ordinateur, mais un ensemble le garde quand même.)
+   (`genealogie-…` part aussi dans la base et la sauvegarde, comme les réglages de chaque liste `lcnda-sort|view|listbar|ld:…` ; les autres `lcnda-…` restent sur l’ordinateur, mais un ensemble les garde quand même.)
 2. Ce qui **ne doit pas** être gardé est listé dans le registre, **avec sa raison** :
    - secrets (jetons, clés d’API) ;
    - ce qui est propre à cet ordinateur (chemins de dossiers, langue de l’ordinateur, mode simple « propre à cet appareil », mises à jour de l’app installée) ;
@@ -20,6 +20,15 @@ La table en bas est produite par le crible du test (toutes les clés de `localSt
 3. Une clé **sans** ces préfixes est refusée par le test tant qu’elle n’est pas déclarée (`ALL_EXTRA` = gardée, `ALL_OUTSIDE` = pas gardée, avec la raison). Mieux : la renommer en `lcnda-…` / `genealogie-…` en relisant l’ancien nom (exemple : le puzzle, `lcnda_puzzle-prefs-v1` → `lcnda-puzzle-prefs`).
 4. Un nom suspect gardé (`key`, `token`, `draft`, `job`, `cache`, `-dl`, `recent`, `told`, `tip`, `last`…) fait échouer le test tant qu’il n’est pas soit exclu, soit relu (`REVIEWED_KEPT` dans le test).
 5. `sessionStorage` : **jamais** gardé (passager par nature, cet onglet).
+
+## Ce qui suit la base (table `app_settings`)
+
+- Toutes les clés `genealogie-…` (sauf celles propres à cet ordinateur : `APP_SETTINGS_LOCAL_ONLY` dans `lib/settings.php`, `LOCAL_ONLY` dans `app.js`).
+- **Les réglages de chaque liste** : `lcnda-sort:…`, `lcnda-view:…`, `lcnda-listbar:…`, `lcnda-ld:…` (tri, Liste | Fiches, filtres, colonnes) —
+  même règle des deux côtés (`LIST_KEY` dans `app.js`, `app_setting_key_allowed` dans `lib/settings.php`). La recherche tapée (`q`) n’y part
+  pas : elle reste sur cet ordinateur (retirée de ce qui est envoyé, gardée quand la valeur de la base est remise). La page verrouillée les efface aussi.
+- Les barres d’actions : `genealogie-barres` (avant `lcnda-barres`, repris une fois au démarrage) ; les dossiers des Trésors : `genealogie-tresors-groups` (avant `lcnda-tresors-groups`).
+- Les autres `lcnda-…` restent sur cet ordinateur (un ensemble « toute l’app » les garde quand même).
 
 ## Ce que fait un ensemble
 
@@ -117,6 +126,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `genealogie-av-prefs` | local | heritage-av.js | oui |  |
 | `genealogie-avatar-shapes` | local | app-apparence.js | oui |  |
 | `genealogie-baissait-ui-v2` | local | app.js | non | marque interne (cet ordinateur) |
+| `genealogie-barres` | local | app-barres.js (+1) | oui | barres d’actions : boutons affichés / dans ⋯ / masqués, ordre de la barre et du ⋯, aide de la molette ; suit la base |
 | `genealogie-base-mode` | local | app.js (+1) | oui |  |
 | `genealogie-bases-officielles` | local | heritage-bases-officielles.js | oui |  |
 | `genealogie-bases-officielles-dl` | local | heritage-bases-officielles.js | non | téléchargement en cours : passager |
@@ -482,6 +492,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `genealogie-tree-pets` | local | app-graphiques.js | oui |  |
 | `genealogie-tree-solidite` | local | heritage-preuve.js | oui |  |
 | `genealogie-tresors-favs` | local | heritage-tresors.js | oui |  |
+| `genealogie-tresors-groups` | local | heritage-tresors.js (app-sidegroups.js) | oui | les dossiers de la colonne des Trésors ; avant `lcnda-tresors-groups` (repris une fois, vague 2) ; suit la base |
 | `genealogie-tresors-design` | local | heritage-tresors-design.js | oui | 🎨 « Design de ce trésor… » : `{_tous: design commun, clé du trésor: design}` (police, tailles, couleurs, mise en page des listes, cadre des blocs, espace, largeur) ; aussi dans le défaut du site (`SITE_DEFAULT_KEYS`) |
 | `genealogie-tresors-recent` | local | heritage-tresors.js | oui |  |
 | `genealogie-trouve-prefs` | local | heritage-transcribe-trouve.js | oui |  |
@@ -549,7 +560,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `lcnda-archives-dispo` | local | heritage-archives-dispo.js | oui |  |
 | `lcnda-autrefois-region` | local | heritage-lecture-autrefois.js (+1) | oui |  |
 | `lcnda-autrefois-tab` | local | heritage-lecture-autrefois.js | oui |  |
-| `lcnda-barres` | local | app-barres.js (+1) | oui |  |
+| `lcnda-barres` | local | app.js (SETTING_RENAMES) | oui | ancien nom de `genealogie-barres`, repris une fois (marque `lcnda-settings-renamed-v2`) ; ensuite un simple reflet |
 | `lcnda-bp-tab` | session | heritage-board-kit.js (+1) | non | sessionStorage : passager (cet onglet) |
 | `lcnda-bunker` | local | heritage-bunker.js | non | les parties et coloriages : des données |
 | `lcnda-bunker-records` | local | heritage-bunker.js | non | scores et records : des données |

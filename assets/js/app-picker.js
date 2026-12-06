@@ -258,7 +258,7 @@
                 all.forEach(it => { const f = it._load && found[it.id]; if (f) { const keep = {role: it.role, primary: it.primary}; Object.assign(it, f, it.role !== undefined ? keep : {}); delete it._load; } });
             } catch (_) {}
         }
-        all.forEach(it => { if (it._load && !it.title) it.title = `#${it.id}`; delete it._load; });
+        all.forEach(it => { if (it._load && !it.title) it.title = it.kind === 'person' || it.kind === 'animal' ? i18n('Personne sans nom') : `#${it.id}`; delete it._load; }); // (une personne : jamais « #N »)
         if (c.el) renderChosen(c);
     }
 
@@ -729,11 +729,11 @@
     function pickerView(data = {}) {
         const main = norm(data.main, 'person'), people = (data.people || []).map(p => { const it = norm(p, 'person'); return it && {...it, role: p.role || '', primary: !!p.primary}; }).filter(Boolean);
         const all = [main, ...people].filter(Boolean), need = all.some(it => it._load);
-        const chip = p => `<button type="button" class="pk-vchip${p.free ? ' free' : ''}" data-pkv="${p.free ? 'free' : 'open'}" data-id="${p.id || ''}" data-title="${esc(p.title)}" data-ia-done="1" title="${p.free ? 'Personne sans fiche : clic pour créer sa fiche' : 'Ouvrir la fiche'}">${sym(p, 22)}${esc(p.title || `#${p.id}`)}${p.role ? ` <small>${esc(p.role)}</small>` : p.free ? ' <small>sans fiche</small>' : ''}</button>`;
+        const chip = p => `<button type="button" class="pk-vchip${p.free ? ' free' : ''}" data-pkv="${p.free ? 'free' : 'open'}" data-id="${p.id || ''}" data-title="${esc(p.title)}" data-ia-done="1" title="${p.free ? 'Personne sans fiche : clic pour créer sa fiche' : 'Ouvrir la fiche'}">${sym(p, 22)}${esc(p.title || '…')}${p.role ? ` <small>${esc(p.role)}</small>` : p.free ? ' <small>sans fiche</small>' : ''}</button>`;
         const prim = people.filter(p => p.primary), sec = people.filter(p => !p.primary);
         const sm = main ? sosaOf(main) : 0, sub = main ? [main.meta || main.short, sm ? `Sosa ${sm}` : ''].filter(Boolean).join(' · ') : '';
         return `<div class="pk-view"${need ? ` data-pk-view="${esc(JSON.stringify(data))}"` : ''}>`
-            + (main ? `<div class="pk-view-main" data-pkv="${main.free ? 'free' : 'open'}" data-id="${main.id || ''}" data-title="${esc(main.title)}" role="button" tabindex="0">${sym(main, 48).replace('class="pk-av', 'class="pk-av big')}<div><b>${esc(main.title || `#${main.id}`)}</b> <span class="pk-star">★ PRINCIPALE</span>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</div></div>` : '')
+            + (main ? `<div class="pk-view-main" data-pkv="${main.free ? 'free' : 'open'}" data-id="${main.id || ''}" data-title="${esc(main.title)}" role="button" tabindex="0">${sym(main, 48).replace('class="pk-av', 'class="pk-av big')}<div><b>${esc(main.title || '…')}</b> <span class="pk-star">★ PRINCIPALE</span>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</div></div>` : '')
             + (prim.length ? `<div class="pk-vrow"><span class="lbl">${esc(data.labels?.primary || '★ Principales')}</span><span class="pk-vchips">${prim.map(chip).join('')}</span></div>` : '')
             + (sec.length ? `<div class="pk-vrow sec"><span class="lbl">${esc(data.labels?.secondary || '☆ Secondaires')}</span><span class="pk-vchips">${sec.map(chip).join('')}</span></div>` : '')
             + (!all.length ? '<div class="pk-vrow sec"><span class="lbl">Personne</span><small>Aucune personne choisie</small></div>' : '') + '</div>';

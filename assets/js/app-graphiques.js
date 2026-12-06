@@ -194,11 +194,17 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
             <h3>Par génération</h3><div class="implexe-table-wrap">${table}</div></div>`;
     }
     async function renderGraph(token=++state.workspaceToken) {
-        const current = summaryFromState();
         const before=$('#workspace')?.firstElementChild||null; // ce qui est à l'écran avant ce dessin
         // l'attente ne remplace que ce qui était là avant : une page déjà dessinée qui attend encore ses chiffres (Mes graphiques…) reste, sinon la suite écrit dans le vide (« setting 'innerHTML' »)
         const waitTimer=setTimeout(()=>{if(token!==state.workspaceToken||state.module!=='graphiques'||($('#workspace')?.firstElementChild||null)!==before)return;const st=$('#workspace .tree-stage, #workspace .stats-stage');if(st)st.classList.add('is-loading');else $('#workspace').innerHTML=window.LCNDA_UI?.spinner?.(i18n('Chargement du graphique…'))||'';},250); // R10 : l'attente commune (C7)
-        try{return await renderGraphInner(token,current);}finally{clearTimeout(waitTimer);}
+        try{
+            // 🪪 la fiche pas encore chargée (on arrive tout droit sur Graphiques) : son nom, demandé au serveur — jamais « Personne #N »
+            // (après l'attente armée : le sablier s'affiche pendant cette demande aussi)
+            let current=summaryFromState();
+            if(current.unknownName&&state.currentPersonId)current=(await window.LCNDA_APP.ensurePersonName?.(state.currentPersonId))||current;
+            if(token!==state.workspaceToken)return;
+            return await renderGraphInner(token,current);
+        }finally{clearTimeout(waitTimer);}
     }
     async function renderGraphInner(token,current){
         if (state.graphMode === 'stats') { await renderGraphStats(token); return gpAfterRender(); }
@@ -248,13 +254,13 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
                 api('tree',{id:state.graphCompare.b,mode:compareMode,depth:state.graphDepth}),
             ]);
             if(token!==state.workspaceToken||state.module!=='graphiques')return;
-            const leftName=state.graphCompare.aName||personName(left.tree?.person||{})||i18n('Personne #{id}',{id:String(state.graphCompare.a)});
-            const rightName=state.graphCompare.bName||personName(right.tree?.person||{})||i18n('Personne #{id}',{id:String(state.graphCompare.b)});
+            const leftName=state.graphCompare.aName||personName(left.tree?.person||{}); // (sans nom : « Personne sans nom », jamais « Personne #N »)
+            const rightName=state.graphCompare.bName||personName(right.tree?.person||{});
             const renderTree=node=>`<div class="tree">${node?`<ul><li>${treeHtml(node)}</li></ul>`:emptyState({text: 'Aucune relation disponible.', icon:'🔗',hint:'Ajoute des parents, conjoints ou enfants sur la fiche.'})}</div>`;
             stageHtml=`<div class="graph-compare-layout is-${escapeHtml(state.graphCompare.orientation||'vertical')}"><section class="graph-compare-tree"><h3>${escapeHtml(leftName)}</h3>${renderTree(left.tree)}</section><section class="graph-compare-tree"><h3>${escapeHtml(rightName)}</h3>${renderTree(right.tree)}</section></div>`;
         }
         const compareButton=compareAvailable?`<button class="button small secondary" id="graph-compare-toggle">${state.graphCompare.enabled?'Masquer comparaison':'Comparer deux arbres'}</button>`:'';
-        $('#workspace').innerHTML = `<section class="graph-layout"><div class="tool-strip"><span class="eyebrow gp-where">${escapeHtml(gpWhere())}</span><strong class="gp-who">${escapeHtml(personName(current))}</strong><label>Générations <select id="graph-depth">${Array.from({length:19},(_,i)=>i+2).map(n=>`<option ${n===state.graphDepth?'selected':''}>${n}</option>`).join('')}</select></label>${['ancestors','descendants','hourglass'].includes(state.graphMode)?`<label class="ui-toggle" title="Montrer les animaux de chacun à côté de leur maître (trait pointillé)"><input type="checkbox" id="graph-pets" ${treePets()?'checked':''}><i></i>🐾 avec les animaux</label>`:''}<div class="graph-zoom-buttons"><button class="icon-button" id="graph-zoom-out" aria-label="Dézoomer" title="Dézoomer">−</button><label class="graph-zoom-control">Zoom <input id="graph-zoom" type="range" min="0.3" max="1.8" step="0.05" value="${state.graphZoom}"><output id="graph-zoom-value">${Math.round(state.graphZoom*100)} %</output></label><button class="icon-button" id="graph-zoom-in" aria-label="Zoomer" title="Zoomer">+</button></div><button class="button small secondary" id="graph-reset-zoom">100 %</button>${state.graphMode==='distribution'?`<label>Afficher <select id="distribution-name-mode"><option value="last_name" ${state.distributionNameMode==='group'?'':'selected'}>Nom inscrit</option><option value="group" ${state.distributionNameMode==='group'?'selected':''}>Famille / groupe</option></select></label>`:''}${gpTreeOptionsHtml()}<span class="spacer"></span><span class="wheel-hint">Molette : zoomer · Maj + molette ou glisser : déplacer</span>${graphExportToolbarHtml()}<button class="button small" id="graph-person">Choisir dans Personnes</button>${compareButton}</div>
+        $('#workspace').innerHTML = `<section class="graph-layout"><div class="tool-strip"><span class="eyebrow gp-where">${escapeHtml(gpWhere())}</span><strong class="gp-who">${escapeHtml(personName(current))}</strong><label>Générations <select id="graph-depth">${Array.from({length:19},(_,i)=>i+2).map(n=>`<option ${n===state.graphDepth?'selected':''}>${n}</option>`).join('')}</select></label>${['ancestors','descendants','hourglass'].includes(state.graphMode)?`<label class="ui-toggle" title="Montrer les animaux de chacun à côté de leur maître (trait pointillé)"><input type="checkbox" id="graph-pets" ${treePets()?'checked':''}><i></i>🐾 avec les animaux</label>`:''}<div class="graph-zoom-buttons"><button class="icon-button" id="graph-zoom-out" aria-label="Dézoomer" title="Dézoomer">−</button><label class="graph-zoom-control">Zoom <input id="graph-zoom" type="range" min="0.3" max="1.8" step="0.05" value="${state.graphZoom}"><output id="graph-zoom-value">${Math.round(state.graphZoom*100)} %</output></label><button class="icon-button" id="graph-zoom-in" aria-label="Zoomer" title="Zoomer">+</button></div><button class="button small secondary" id="graph-reset-zoom">100 %</button>${state.graphMode==='distribution'?`<label>Afficher <select id="distribution-name-mode"><option value="last_name" ${state.distributionNameMode==='group'?'':'selected'}>Nom inscrit</option><option value="group" ${state.distributionNameMode==='group'?'selected':''}>Famille / groupe</option></select></label>`:''}${gpTreeOptionsHtml()}<span class="spacer"></span><span class="wheel-hint" data-bar-label="${escapeHtml(i18n('🖱 Aide de la souris (molette, glisser)'))}">${escapeHtml(i18n('Molette : zoomer · Maj + molette ou glisser : déplacer'))}</span>${graphExportToolbarHtml()}<button class="button small" id="graph-person">Choisir dans Personnes</button>${compareButton}</div>
             ${compareAvailable?graphComparePanelHtml():''}<div class="tree-stage"><div class="tree-zoom-layer"><div class="tree-scale-content">${stageHtml}</div></div></div></section>`;
         $('#graph-depth').addEventListener('change',async event=>{state.graphDepth=Number(event.target.value);await renderGraph();});$('#graph-pets')?.addEventListener('change',async event=>{try{localStorage.setItem('genealogie-tree-pets',event.target.checked?'1':'0');}catch(_){}await renderGraph();});const distNameMode=$('#distribution-name-mode');if(distNameMode)distNameMode.addEventListener('change',async event=>{state.distributionNameMode=event.target.value;persistUiState();await renderGraph();});
         $('#graph-person').addEventListener('click',()=>setModule('personnes'));
@@ -466,7 +472,7 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
     /* ── 🖱 menu clic droit d'une case ── */
     const gpHidden=new Set();
     function gpCardMenu(card){
-        const id=Number(card.dataset.treePerson),name=(card.querySelector('strong')?.textContent||'').trim()||i18n('Personne #{id}',{id:String(id)}),yrs=(card.querySelector('small')?.textContent||'').trim();
+        const id=Number(card.dataset.treePerson),name=(card.querySelector('strong')?.textContent||'').trim()||personName({}),yrs=(card.querySelector('small')?.textContent||'').trim();
         const li=card.closest('.tree li'),canHide=!!li?.querySelector(':scope > ul')&&card.closest('.tree-person-unit')&&!card.classList.contains('tree-partner-card');
         return [{icon:'↗',label:i18n('Ouvrir la fiche'),run:()=>{state.currentPersonId=id;setModule('personnes');}},
             {icon:'🎯',label:i18n('Recentrer l’arbre ici'),run:async()=>{state.currentPersonId=id;persistUiState();await renderGraph();}},

@@ -41,7 +41,7 @@ $lang = i18n_page_lang();
         try {
             var s = window.localStorage, keys = [], i;
             for (i = 0; i < s.length; i++) keys.push(s.key(i));
-            for (i = 0; i < keys.length; i++) { var k = String(keys[i] || ''); if (!KEEP[k] && (SCREEN[k] || /^genealogie-[a-z0-9-]{1,80}$/.test(k))) { try { s.removeItem(k); } catch (_) {} } }
+            for (i = 0; i < keys.length; i++) { var k = String(keys[i] || ''); if (!KEEP[k] && (SCREEN[k] || /^genealogie-[a-z0-9-]{1,80}$/.test(k) || /^lcnda-(sort|view|listbar|ld):/.test(k))) { try { s.removeItem(k); } catch (_) {} } }
             try { s.setItem('lcnda-glock-ping', String(Date.now())); s.removeItem('lcnda-glock-ping'); } catch (_) {}
         } catch (_) {}
         try { window.sessionStorage.clear(); } catch (_) {}

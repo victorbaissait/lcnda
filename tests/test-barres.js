@@ -35,8 +35,9 @@ const read = f => fs.readFileSync(path.join(root, f), 'utf8');
         assert.ok(idx.includes('assets/css/barres.css?v='), 'barres.css');
         const b = read('assets/js/app-barres.js');
         assert.match(b, /UI\.bars = \{/); assert.match(b, /ResizeObserver/); assert.match(b, /autoSaveDialog/); assert.match(b, /data-bar-cfg/);
-        assert.match(b, /const KEY = 'lcnda-barres'/);
-        assert.ok(read('docs/reglages-inventaire.md').includes('`lcnda-barres`'), 'inventaire des réglages');
+        assert.match(b, /const KEY = 'genealogie-barres'/); // dans la base et « Réglages enregistrés » (avant : « lcnda-barres », repris une fois)
+        assert.match(read('assets/js/app.js'), /'lcnda-barres':'genealogie-barres'/, 'l’ancien nom est repris (SETTING_RENAMES)');
+        assert.ok(read('docs/reglages-inventaire.md').includes('`genealogie-barres`') && read('docs/reglages-inventaire.md').includes('`lcnda-barres`'), 'inventaire des réglages');
         assert.ok(read('docs/REGLES-INTERFACE.md').includes('Barres d\'actions : ⚙ Réorganiser dans ⋯, une ligne sur grand écran, débordement dans ⋯'), 'la règle');
     });
     await t('chaque barre d’en-tête de page avec un ⋯ a une clé (data-bar-key)', () => {
@@ -124,11 +125,11 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
         const toastUndo = async (re, pg = p) => { await pg.waitForFunction(r => [...document.querySelectorAll('.ui-toast')].some(x => new RegExp(r).test(x.textContent) && x.querySelector('button')), re, {timeout: 10000});
             await pg.evaluate(r => [...document.querySelectorAll('.ui-toast')].reverse().find(x => new RegExp(r).test(x.textContent) && x.querySelector('button')).querySelector('button').click(), re); await sleep(800); };
         const clearToasts = () => p.evaluate(() => document.querySelectorAll('.ui-toast').forEach(x => x.remove()));
-        const prefs = () => p.evaluate(() => JSON.parse(localStorage.getItem('lcnda-barres') || '{}'));
+        const prefs = () => p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-barres') || '{}'));
 
         let readRow = [];
         await t('une fiche en lecture : une seule ligne « ✏️ Organiser · ＋ Bloc · ⤓ Exporter ▾ · 🖨 Imprimer · ⋯ · ⭐ », « ⚙ Réorganiser » au bout du ⋯', async () => {
-            await p.evaluate(() => localStorage.removeItem('lcnda-barres'));
+            await p.evaluate(() => localStorage.removeItem('genealogie-barres'));
             await openFiche();
             const b = await bar();
             assert.strictEqual(b.key, 'fiche');
@@ -234,7 +235,7 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
             await p.click(`${BAR} [data-fi-mode]`); await p.waitForSelector('#workspace .h-fi:not(.is-editing)'); await sleep(300);
         });
         await t('une seule ligne : ce qui ne tient pas passe tout seul dans ⋯ (et davantage quand c’est plus étroit)', async () => {
-            await p.evaluate(() => localStorage.setItem('lcnda-barres', JSON.stringify({fiche: {order: [], st: {'fi-props': 'button', 'fi-cadreall': 'button', 'fi-copy': 'button', 'fi-versions': 'button', 'fi-delete': 'button'}}})));
+            await p.evaluate(() => localStorage.setItem('genealogie-barres', JSON.stringify({fiche: {order: [], st: {'fi-props': 'button', 'fi-cadreall': 'button', 'fi-copy': 'button', 'fi-versions': 'button', 'fi-delete': 'button'}}})));
             await openFiche();
             let b = await bar();
             assert.ok(oneLine(b), 'une ligne : ' + JSON.stringify(b.tops)); assert.ok(b.right <= b.headR + 1 && b.left >= b.headL - 1 && b.doc <= 0, JSON.stringify(b));
@@ -246,7 +247,7 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
             assert.deepStrictEqual(b.menu.slice(0, b.over.length), b.over, 'ce qui déborde : en tête du ⋯, dans l’ordre de la barre');
             await p.setViewportSize({width: 1440, height: 900}); await sleep(900);
             b = await bar(); assert.strictEqual(b.over.length, wide, 'de nouveau large : ils reviennent');
-            await p.evaluate(() => localStorage.removeItem('lcnda-barres'));
+            await p.evaluate(() => localStorage.removeItem('genealogie-barres'));
         });
         await t('une enquête : « 🧩 Organiser » et « ⏱ » sur la même ligne ; « ⚙ Réorganiser » ouvre « Boutons du haut »', async () => {
             await p.evaluate(i => { const A = window.LCNDA_APP; A.state.enquetesTab = 'enquetes'; A.state.currentInvestigationId = i; A.state.investigationFolderId = 0; A.setModule('enquetes'); }, ID.inv);
@@ -302,7 +303,7 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
             }
         });
         await t('consultation : la barre telle qu’elle a été rangée, sans « ⚙ Réorganiser »', async () => {
-            await p.evaluate(() => localStorage.setItem('lcnda-barres', JSON.stringify({fiche: {order: ['print', 'export'], st: {print: 'button'}}})));
+            await p.evaluate(() => localStorage.setItem('genealogie-barres', JSON.stringify({fiche: {order: ['print', 'export'], st: {print: 'button'}}})));
             kioskOn(true);
             try {
                 await p.reload(); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && document.body.classList.contains('is-kiosk') && window.LCNDA_EXT?.fiches?.render && window.LCNDA_UI?.bars, null, {timeout: 30000});
@@ -314,7 +315,7 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
                 assert.ok(!b.row.includes('add') && !b.row.includes('mode'), 'rien à modifier');
             } finally { kioskOn(false); }
             await p.reload(); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && !document.body.classList.contains('is-kiosk'), null, {timeout: 30000});
-            await p.evaluate(() => localStorage.removeItem('lcnda-barres'));
+            await p.evaluate(() => localStorage.removeItem('genealogie-barres'));
         });
         await t('aucune erreur JavaScript, jamais de dialogue du navigateur', async () => { assert.deepStrictEqual(errs, []); });
     } finally {

@@ -148,7 +148,7 @@ box.innerHTML = UI.itemsHtml(view, list.map(r => ({thumb: '<img …>', name: r.t
 
 ### H10 — La barre commune au-dessus de toutes les listes : `UI.listBar`
 
-Toujours dans cet ordre : 🔍 Chercher (C1) · Filtrer ▾ (pastille bleue = nombre de filtres actifs) · Liste | Fiches · Trier : … ▾. Sous la barre : « N éléments », les filtres actifs en pastilles bleues « Femmes × » (un clic les retire) et « Tout effacer ». Tout est retenu pour chaque liste (localStorage « `lcnda-listbar:<key>` », lu avec `UI.listBarState(key)`). Aussi `A().listBar`. Maquette : `docs/design/messages-et-listes.html`.
+Toujours dans cet ordre : 🔍 Chercher (C1) · Filtrer ▾ (pastille bleue = nombre de filtres actifs) · Liste | Fiches · Trier : … ▾. Sous la barre : « N éléments », les filtres actifs en pastilles bleues « Femmes × » (un clic les retire) et « Tout effacer ». Tout est retenu pour chaque liste (localStorage « `lcnda-listbar:<key>` », lu avec `UI.listBarState(key)`) et suit la base (`app_settings`, comme `lcnda-sort:` / `lcnda-view:` / `lcnda-ld:`), sauf la recherche tapée qui reste sur cet ordinateur. Aussi `A().listBar`. Maquette : `docs/design/messages-et-listes.html`.
 
 ```js
 const bar = UI.listBar({key: 'listes:persons',
