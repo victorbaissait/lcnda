@@ -150,9 +150,43 @@ const DESIGN = { name: 'Essai 77', ns: { on: true, style: 'hatch', color: '#2f9e
             noError();
         });
 
-        await t('« Sans source » : le dessin du design sur l’arbre, le diagramme carré et l’éventail ; légende ; trait de l’éventail', async () => {
-            // le design en cours (le moteur 🎨 le relit dans le stockage ; sans lui, la page le lit aussi là)
+        // un seul interrupteur : 🧷 Repères = « Sans source » ; le design (même avec l'ancien ns.on: true) dit seulement comment c'est dessiné
+        const nsState = () => p.evaluate(() => ({ gp: document.querySelectorAll('#workspace .gp-ns').length, td: document.querySelectorAll('#workspace .td-ns').length, legend: document.querySelector('#workspace [data-gp-legend]')?.textContent || '',
+            marks: localStorage.getItem('genealogie-graph-marks'), sel: document.querySelector('#gp-marks')?.value }));
+        await t('« Sans source » : rien par défaut (profil neuf, même un design d’avant avec ns.on), 🧷 Repères l’allume et l’éteint, gardé au rechargement', async () => {
+            await p.evaluate(() => { localStorage.removeItem('genealogie-graph-marks'); localStorage.removeItem('genealogie-tree-design'); });
+            await open({ graphMode: 'ancestors', graphDepth: 6, currentPersonId: 1 }); await ready();
+            await p.waitForFunction(() => document.querySelector('#gp-marks')?.dataset.filled, null, { timeout: 15000 }); await p.waitForTimeout(300);
+            let s = await nsState();
+            assert.equal(s.gp + s.td, 0, 'profil neuf : aucune case marquée'); assert.equal(s.legend, '', 'profil neuf : pas de légende « Sans source »'); assert.equal(s.sel, '', 'Repères : Aucun');
+            assert.equal(await p.evaluate(() => window.LCNDA_EXT?.treeDesign ? window.LCNDA_EXT.treeDesign.current().ns.on : false), false);
+            // un design enregistré avant ce correctif (ns.on: true, légende) : toujours rien tant que Repères = Aucun
             await p.evaluate(d => { const T = window.LCNDA_EXT?.treeDesign; localStorage.setItem('genealogie-tree-design', JSON.stringify(T?.clean ? { ...T.current(), ...d, ns: { ...T.current().ns, ...d.ns }, border: { ...T.current().border, ...d.border } } : d)); }, DESIGN);
+            await open({ graphMode: 'ancestors', graphDepth: 6, currentPersonId: 1 }); await ready(); await p.waitForTimeout(300);
+            s = await nsState(); assert.equal(s.gp + s.td, 0, 'design d’avant : aucune case marquée'); assert.equal(s.legend, '', 'design d’avant : pas de légende');
+            // Repères = Sans source : les cases et la légende
+            await p.selectOption('#gp-marks', 'nosource');
+            await p.waitForFunction(() => document.querySelectorAll('#workspace .tree-card.gp-ns').length > 0 && document.querySelector('#workspace [data-gp-legend]'), null, { timeout: 15000 });
+            s = await nsState(); assert.ok(s.gp > 0); assert.match(s.legend, /Sans source/); assert.equal(s.marks, '"nosource"');
+            assert.equal(await p.evaluate(() => window.LCNDA_EXT?.treeDesign ? window.LCNDA_EXT.treeDesign.current().ns.on : true), true, 'le design lit le même réglage');
+            // gardé au rechargement
+            await p.reload(); await p.waitForFunction(() => window.LCNDA_APP?.state?.bootstrap && window.LCNDA_PARTS?.renderGraph, null, { timeout: 30000 });
+            await open({ graphMode: 'ancestors', graphDepth: 6, currentPersonId: 1 }); await ready();
+            await p.waitForFunction(() => document.querySelectorAll('#workspace .tree-card.gp-ns').length > 0 && document.querySelector('#workspace [data-gp-legend]'), null, { timeout: 15000 });
+            s = await nsState(); assert.equal(s.sel, 'nosource', 'Repères retrouvé après rechargement'); assert.match(s.legend, /Sans source/);
+            // retour à Aucun : plus rien, ni case ni légende (ni la classe du design)
+            await p.selectOption('#gp-marks', '');
+            await p.waitForFunction(() => !document.querySelector('#workspace .gp-ns, #workspace .td-ns, #workspace [data-gp-legend]'), null, { timeout: 15000 }); await ready();
+            s = await nsState(); assert.equal(s.gp + s.td, 0); assert.equal(s.legend, ''); assert.equal(s.marks, '""');
+            await p.reload(); await p.waitForFunction(() => window.LCNDA_APP?.state?.bootstrap && window.LCNDA_PARTS?.renderGraph, null, { timeout: 30000 });
+            await open({ graphMode: 'ancestors', graphDepth: 6, currentPersonId: 1 }); await ready(); await p.waitForTimeout(300);
+            s = await nsState(); assert.equal(s.gp + s.td, 0, 'Aucun gardé au rechargement'); assert.equal(s.legend, '');
+            noError();
+        });
+
+        await t('« Sans source » : le dessin du design sur l’arbre, le diagramme carré et l’éventail ; légende ; trait de l’éventail', async () => {
+            // le design en cours (le moteur 🎨 le relit dans le stockage ; sans lui, la page le lit aussi là) ; montré par 🧷 Repères
+            await p.evaluate(d => { const T = window.LCNDA_EXT?.treeDesign; localStorage.setItem('genealogie-tree-design', JSON.stringify(T?.clean ? { ...T.current(), ...d, ns: { ...T.current().ns, ...d.ns }, border: { ...T.current().border, ...d.border } } : d)); localStorage.setItem('genealogie-graph-marks', '"nosource"'); }, DESIGN);
             await p.waitForTimeout(500);
             await open({ graphMode: 'ancestors', graphDepth: 6, currentPersonId: 1 }); await ready();
             await p.waitForFunction(() => document.querySelectorAll('#workspace .gp-ns').length > 0, null, { timeout: 15000 });

@@ -255,6 +255,8 @@
     }
     const isModified = (G, id) => { const d = defOf(id, G[id].v); return Object.keys(d).some(k => !SHARED.has(k) && k !== 'v' && G[id][k] !== d[k]); };
     const isOn = (G, id) => G[id].v !== 'avant' || isModified(G, id);
+    /** A5 posé sur la page : seulement sans le moteur du design d'arbre (sinon le design gagne : il a repris le choix A5) */
+    const a5Live = G => isOn(G, 'a5') && !(typeof window !== 'undefined' && window.LCNDA_EXT?.treeDesign);
 
     /* ── couleurs ── */
     const hx = h => [0, 2, 4].map(i => parseInt(h.slice(1 + i, 3 + i), 16));
@@ -295,7 +297,7 @@
             if (d.under !== 'dates') a['data-lc-funder'] = d.under;
             if (d.badges !== 'droite') a['data-lc-fbadges'] = d.badges;
         }
-        if (isOn(G, 'a5')) {
+        if (a5Live(G)) {
             const d = G.a5, b = B('a5'); a['data-lc-tree'] = d.v;
             if (d.tw !== b.tw) { a['data-lc-tw'] = '1'; v['--lc-tw'] = `${d.tw}px`; }
             if (d.links !== b.links) a['data-lc-tlinks'] = d.links;
@@ -607,7 +609,7 @@
     /** A5 : Sosa sur les cases, dates au survol */
     function treeCards(root, G) {
         root.querySelectorAll('.tree-card .lc-tree-sosa').forEach(x => x.remove());
-        const on = isOn(G, 'a5');
+        const on = a5Live(G);
         const pastel = on && G.a5.v === 'pastel';
         root.querySelectorAll('.tree-card').forEach(c => {
             if (pastel) { let n = 0, e = c.parentElement; while (e && e !== root) { if (e.classList?.contains('tree-node-shell')) n++; e = e.parentElement; } c.dataset.lcGen = String((n - 1 + 60) % 6); } else if (c.dataset.lcGen) delete c.dataset.lcGen;
@@ -645,7 +647,7 @@
     // sur la page : un seul passage par image, seulement quand un réglage le demande
     let queued = false, mo = null, busy = false, everDecorated = false;
     // ⏱ la page n'est relue (décorations à enlever) que si elle a déjà été décorée : avant, toute la page à chaque image (≈ 0,4 s à l'ouverture)
-    const needsWork = G => isOn(G, 'a3') || (isOn(G, 'a8') && G.a8.av) || isOn(G, 'a5') || (isOn(G, 'a7') && !G.a7.bar)
+    const needsWork = G => isOn(G, 'a3') || (isOn(G, 'a8') && G.a8.av) || a5Live(G) || (isOn(G, 'a7') && !G.a7.bar)
         || (everDecorated && document.querySelector('.lc-ic, .lc-row-av, .lc-tree-sosa, .lc-toast-s, [data-lc-title]'));
     function scheduleDecorate() {
         if (queued || typeof requestAnimationFrame !== 'function') return; queued = true;
@@ -931,7 +933,7 @@
     const tagHtml = (v, mod) => `${v.k === 'avant' ? '<span class="lcd-tag">Par défaut</span>' : '<span class="lcd-tag is-new">Nouveau</span>'}${mod ? '<span class="lcd-tag is-mod">retouché</span>' : ''}`;
     const whyList = why => `<ul class="lcd-why-list">${why.map(([i, t]) => `<li><span aria-hidden="true">${i}</span><span>${t}</span></li>`).join('')}</ul>`;
     let PAGE = null; // {box, data, G}
-    /** la page n'a plus A5 : les cases des arbres se règlent dans Graphiques → 🎨 Couleurs (fenêtre « Statistiques et arbres », ext.treeCards plus bas) */
+    /** la page n'a plus A5 : les cases des arbres se règlent dans Graphiques → « 🎨 Design » (🎨 Créer mon design d’arbre, LCNDA_EXT.treeDesign) */
     const PAGE_IDS = IDS.filter(id => !['a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8'].includes(id)); // A7 Mouvements : dans Réglages → Accessibilité, onglet « 🎞 Mouvement » ; A6 Boutons : dans Réglages → Notifications et boutons ; A2 Densité, A3 Icônes, A8 Listes : dans Menus, colonne et listes (même moteur, même stockage)
     /** A4 « Fiche d'une personne » est dans Réglages → Apparence → Fiches personnes et animaux (cadre « Forme de l'en-tête ») : même moteur, même stockage */
     const EMBS = {}; // {a4: {box, data}, a6: …} : les cadres posés ailleurs (A4 dans la page des fiches, A6 dans Notifications et boutons)
@@ -1139,70 +1141,18 @@
         commit(N, `${DEFS[id].title} : ${V(id, k).t}`, id);
         requestAnimationFrame(() => (embOf(id)?.box || PAGE?.box)?.querySelector(`[data-lcd-sec="${id}"] [data-lcd-v="${k}"]`)?.focus({preventScroll: true}));
     }
-    /* ═════════════════════════ 🌳 Cases des arbres (A5) : dans la fenêtre « Couleurs des statistiques et des arbres » ═════════════════════════
-     * Graphiques → 🎨 Couleurs (index.php #stats-colors-dialog, app.js openStatsColorsDialog) : les 4 choix et leurs réglages,
-     * gardés comme avant dans 'genealogie-designs'.a5 (réglages enregistrés, défaut du site, anciens réglages : rien ne change).
-     * Les couleurs homme / femme (celles des portraits K7) sont dans la rubrique « Couleurs par sexe » de la même fenêtre.
-     * La fenêtre a son bouton « Enregistrer » : ici on prépare, rien n'est gardé avant (ext.treeCards.save). */
-    const TC_SET = ['tw', 'links', 'dates', 'sosa'];
-    const tcSettings = () => DEFS.a5.settings.filter(x => TC_SET.includes(x.k));
-    function tcMount(host) {
-        if (!host) return null;
-        const st = {w: clone(cur().a5), data: null};
-        const paintCards = () => {
-            const box = host.querySelector('[data-tc-choices]'); if (!box) return;
-            const mod = isModified({a5: st.w}, 'a5');
-            box.innerHTML = DEFS.a5.variants.map(v => { const on = st.w.v === v.k;
-                return `<div class="lcd-choice${on ? ' is-active' : ''}" role="radio" tabindex="${on ? 0 : -1}" aria-checked="${on}" data-tc-v="${v.k}"><div class="lcd-choice-top"><span class="lcd-radio"></span><h3>${esc(v.t)}</h3>${tagHtml(v, on && mod)}</div><div class="lcd-choice-sub muted">${esc(v.sub || '')}</div><div class="lcd-stage" data-tc-stage></div></div>`; }).join('');
-            box.querySelectorAll('[data-tc-v]').forEach(c => { const w = c.dataset.tcV === st.w.v ? clone(st.w) : {...defOf('a5', c.dataset.tcV), m: st.w.m, f: st.w.f}; const S = clone(cur()); S.a5 = w; mountFrame(c.querySelector('[data-tc-stage]'), {G: S, dark: document.documentElement.dataset.theme === 'dark', screens: ['arbre'], data: st.data || {}, W: 880}); });
-        };
-        const paintSet = () => {
-            const box = host.querySelector('[data-tc-set]'); if (!box) return;
-            box.innerHTML = tcSettings().map(x => {
-                let ctl = '';
-                if (x.type === 'select') ctl = `<select data-tc-k="${x.k}" aria-label="${esc(x.label)}">${x.options.map(([v, t]) => `<option value="${v}"${st.w[x.k] === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
-                if (x.type === 'toggle') ctl = `<label class="ui-toggle"><input type="checkbox" data-tc-k="${x.k}"${st.w[x.k] ? ' checked' : ''}><i></i><span>${esc(x.text)}</span></label>`;
-                if (x.type === 'range') ctl = '<span class="lcd-slot" data-tc-slot></span>';
-                return `<div class="lcd-set"><div class="lcd-set-row"><span class="lcd-lab">${esc(x.label)}</span><div class="lcd-ctl">${ctl}</div></div><p class="lcd-why muted"><b>Pourquoi ?</b> ${esc(x.why)}</p></div>`;
-            }).join('');
-            const r = tcSettings().find(x => x.type === 'range'), slot = box.querySelector('[data-tc-slot]');
-            if (r && slot) {
-                const field = UI().rangeField ? UI().rangeField({min: r.min, max: r.max, step: r.step, value: st.w[r.k], unit: r.unit, default: defOf('a5', st.w.v)[r.k], label: ''}) : null;
-                let inp; if (field) { slot.appendChild(field); inp = field.input; } else { slot.innerHTML = `<input type="number" min="${r.min}" max="${r.max}" step="${r.step}" value="${st.w[r.k]}" data-unit="${r.unit}">`; inp = slot.querySelector('input'); }
-                inp.dataset.tcK = r.k; inp.setAttribute('aria-label', r.label);
-            }
-            UI().scan?.(box);
-        };
-        host.innerHTML = `<div class="lcd-trees"><div class="lcd-choices two" role="radiogroup" aria-label="Cases des arbres" data-tc-choices></div><div class="lcd-trees-set" data-tc-set></div></div>`;
-        st.pick = el => { const k = el.dataset.tcV; if (k === st.w.v && !isModified({a5: st.w}, 'a5')) return; st.w = {...defOf('a5', k), m: st.w.m, f: st.w.f}; paintCards(); paintSet(); host.querySelector(`[data-tc-v="${k}"]`)?.focus({preventScroll: true}); };
-        st.set = t => { const k = t.dataset?.tcK, x = k && tcSettings().find(y => y.k === k); if (!x) return; st.w[k] = x.type === 'toggle' ? !!t.checked : x.type === 'range' ? snap(Number(t.value), x) : t.value; paintCards(); };
-        if (!host.dataset.tcBound) { // une seule écoute par fenêtre, même si on la rouvre
-            host.dataset.tcBound = '1';
-            host.addEventListener('click', e => { const c = e.target.closest('[data-tc-v]'); if (c) host.tcState?.pick(c); });
-            host.addEventListener('keydown', e => {
-                const c = e.target.closest?.('[data-tc-v]'), S = host.tcState; if (!c || !S) return;
-                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); S.pick(c); return; }
-                if (['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(e.key)) { e.preventDefault(); const all = [...c.parentElement.querySelectorAll('[data-tc-v]')], i = all.indexOf(c); S.pick(all[(i + (/Right|Down/.test(e.key) ? 1 : all.length - 1)) % all.length]); }
-            });
-            host.addEventListener('change', e => host.tcState?.set(e.target));
-        }
-        host.tcState = st; st.paintCards = paintCards; st.paint = () => { paintCards(); paintSet(); };
-        paintCards(); paintSet();
-        loadData().then(d => { if (!host.isConnected || host.tcState !== st) return; st.data = d; paintCards(); }).catch(() => {});
-        return st;
-    }
-    ext.treeCards = {
-        /** dessine les choix dans host (la fenêtre des couleurs) à partir du réglage gardé */
-        mount: host => tcMount(host),
-        /** les couleurs homme / femme de la rubrique « Couleurs par sexe » : les aperçus les suivent */
-        colors: (host, m, f) => { const st = host?.tcState; if (!st) return; if (HEX.test(m || '')) st.w.m = m.toLowerCase(); if (HEX.test(f || '')) st.w.f = f.toLowerCase(); clearTimeout(st.t); st.t = setTimeout(() => { if (host.isConnected) st.paintCards(); }, 250); },
-        /** comme au départ (avant « Enregistrer ») */
-        reset: host => { const st = host?.tcState; if (!st) return; st.w = {...defOf('a5', 'avant'), m: K7_DEF.m, f: K7_DEF.f}; st.paint(); return {m: K7_DEF.m, f: K7_DEF.f}; },
-        /** les couleurs gardées (portraits K7) pour remplir la rubrique */
+    /* ═════════════════════════ 🌳 Cases des arbres (A5) : remplacées par « 🎨 Créer mon design d’arbre » ═════════════════════════
+     * Un seul endroit pour l'aspect des arbres : l'éditeur du design d'arbre (app-arbre-design.js, LCNDA_EXT.treeDesign).
+     * Le choix A5 gardé dans 'genealogie-designs'.a5 est repris par ce design (une fois) et n'est plus posé sur la page
+     * quand le moteur est là (a5Live) : le design gagne, rien ne se bat au dessin. Les 4 cases d'avant (Blanches, Couleurs
+     * homme / femme, Avec photo, Mini) sont des « Partir de… » de l'éditeur.
+     * La fenêtre « 🎨 Couleurs des statistiques » garde la couleur de chaque sexe (celle des portraits K7) : ext.portraitColors. */
+    ext.portraitColors = {
+        /** les couleurs gardées (portraits K7) pour remplir la rubrique « Couleurs par sexe » */
         current: () => ({m: cur().a5.m, f: cur().a5.f}),
-        /** « Enregistrer » de la fenêtre : garde A5 (et les couleurs des portraits), redessine l'app */
-        save: (host, m, f) => { const st = host?.tcState; const N = clone(cur()); N.a5 = {...(st ? st.w : N.a5)}; if (HEX.test(m || '')) N.a5.m = m.toLowerCase(); if (HEX.test(f || '')) N.a5.f = f.toLowerCase(); write(N); scheduleDecorate(); refreshAll(); },
-        isOn: () => isOn(cur(), 'a5'),
+        /** « Enregistrer » de la fenêtre : garde la couleur des hommes et des femmes (portraits), redessine l'app */
+        save: (m, f) => { const N = clone(cur()); if (HEX.test(m || '')) N.a5.m = m.toLowerCase(); if (HEX.test(f || '')) N.a5.f = f.toLowerCase(); write(N); scheduleDecorate(); refreshAll(); },
+        DEF: {...K7_DEF},
     };
 
     ext.maintenance = ext.maintenance || {};
@@ -1312,7 +1262,7 @@
     // si le réglage change dans un autre onglet du navigateur
     if (typeof window !== 'undefined') window.addEventListener?.('storage', e => { if (e.key === KEY || e.key === (P()?.KEY || 'genealogie-portraits')) { apply(); refreshAll(); } });
     window.LCNDA_DESIGNS = {A1_ATTRS, A1_VARS, setScope, ficheScope, KEY, VER, CACHE_KEY, OPEN_KEY, OLD_KEYS, DEFS, IDS, ATTRS, VARS, OLD_ATTRS, SV, GLYPHS, read, write, clean, migrate, portable, defaults, tidyStorage, apply, applyTo, attrsOf, decorate, decorateHero, wrapIcons, unwrapIcons, isOn, isModified, defOf, acteText, apparenceNoteHtml,
-        treePhoto: () => { const G = PREVIEW_G || cur(); return isOn(G, 'a5') && G.a5.v === 'photo'; },
+        treePhoto: () => { const G = PREVIEW_G || cur(); return a5Live(G) && G.a5.v === 'photo'; },
         listAv: () => { const G = PREVIEW_G || cur(); return isOn(G, 'a8') && G.a8.av; },
         snapshots: SNAP, render: renderPage,
         /** un aperçu vivant fait d'un HTML de l'app (ex. la vraie fiche, Réglages → Fiches) : même cadre réduit (scale), mêmes designs */

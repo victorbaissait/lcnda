@@ -316,21 +316,34 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             await page.click('#stats-colors-reset'); assert.equal(await n(), 100);
             await page.evaluate(() => { document.querySelector('#stats-colors-dialog').close(); localStorage.removeItem('genealogie-stats-colors'); });
         });
-        await t('A5 : 14 cases au choix (dont parchemin, médaillon, écusson, timbre, polaroïd, musée, pastel par génération, nuit) ; le pastel colore par génération', async () => {
+        await t('A5 : un seul endroit pour les cases des arbres — la fenêtre des couleurs n’a plus qu’un bouton vers « 🎨 Créer mon design d’arbre » ; les 14 choix gardés sont repris par le design, qui gagne au dessin', async () => {
             await page.evaluate(() => window.LCNDA_APP.openStatsColorsDialog());
-            await page.waitForSelector('#stats-colors-dialog[open] #tree-cards-panel [data-tc-v="parchemin"]');
-            const ks = await page.$$eval('#tree-cards-panel [data-tc-v]', l => l.map(x => x.dataset.tcV));
-            assert.deepEqual(ks, ['avant', 'genre', 'photo', 'mini', 'parchemin', 'medaillon', 'ecusson', 'postale', 'timbre', 'polaroid', 'musee', 'pastel', 'trait', 'nuit']);
-            await page.screenshot({path: require('path').join(require('os').tmpdir(), 'lcnda-a5-cases.png')});
-            await page.evaluate(() => document.querySelector('#stats-colors-dialog').close());
-            for (const v of ['parchemin', 'pastel', 'nuit']) {
+            await page.waitForSelector('#stats-colors-dialog[open] [data-open-tree-design]:not([hidden])');
+            assert.equal(await page.$$eval('#stats-colors-dialog #tree-cards-panel, #stats-colors-dialog [data-tc-v], #stats-colors-dialog #tree-card-fields-list', l => l.length), 0, 'plus de cases ni de données d’arbre dans la fenêtre');
+            assert.equal((await page.textContent('#stats-colors-dialog h2')).trim(), 'Couleurs des statistiques');
+            assert.ok(await page.$('#stats-colors-dialog #stats-colors-swatches input[name="color_0"]'), 'les couleurs des statistiques restent');
+            await page.click('#stats-colors-dialog [data-open-tree-design]');
+            await page.waitForSelector('.td-editor[open]');
+            assert.equal(await page.evaluate(() => document.querySelector('#stats-colors-dialog').open), false, 'la fenêtre des couleurs se ferme');
+            const starts = await page.$$eval('.td-editor [data-td-start]', l => l.map(x => x.dataset.tdStart));
+            for (const k of ['blanches', 'genre', 'photo', 'mini']) assert.ok(starts.includes(k), 'départ ' + k);
+            await page.evaluate(() => document.querySelector('.td-editor').close());
+            assert.deepEqual(await page.evaluate(() => window.LCNDA_DESIGNS.DEFS.a5.variants.map(v => v.k)), ['avant', 'genre', 'photo', 'mini', 'parchemin', 'medaillon', 'ecusson', 'postale', 'timbre', 'polaroid', 'musee', 'pastel', 'trait', 'nuit'], 'les anciens choix restent lisibles');
+            const had = await page.evaluate(() => localStorage.getItem('genealogie-tree-design'));
+            const checks = {parchemin: d => d.font === 'palatino' && d.border.style === 'double', pastel: d => d.box.fill === 'gen', medaillon: d => d.box.shape === 'oval', nuit: d => d.start === 'lcnda',
+                genre: d => d.box.fill === 'sex' && d.box.male !== '#ffffff', photo: d => d.fields[0].k === 'photo' && d.fields[0].on, mini: d => d.fields.filter(f => f.on).map(f => f.k).join() === 'first,last'};
+            for (const [v, ok] of Object.entries(checks)) {
                 await setDesigns(page, {ver: 2, a5: {v}});
-                assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-lc-tree')), v);
+                assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-lc-tree')), null, v + ' : A5 n’est plus posé (le design gagne)');
+                const d = await page.evaluate(() => { localStorage.removeItem('genealogie-tree-design'); return window.LCNDA_EXT.treeDesign.current(); });
+                assert.ok(ok(d), v + ' : repris par le design d’arbre');
             }
+            await page.evaluate(h => { if (h) localStorage.setItem('genealogie-tree-design', h); }, had);
             await setDesigns(page, {ver: 2, a5: {v: 'pastel'}});
-            const gens = await page.evaluate(() => { const root = document.createElement('div'); root.innerHTML = '<div class="tree-node-shell"><div class="tree-person-unit"><button class="tree-card gender-male" data-tree-person="1"><strong>A</strong></button></div><div class="tree-node-shell"><div class="tree-person-unit"><button class="tree-card gender-female" data-tree-person="2"><strong>B</strong></button></div></div></div>'; document.body.appendChild(root);
-                window.LCNDA_DESIGNS.decorate(root, window.LCNDA_DESIGNS.read()); const g = [...root.querySelectorAll('.tree-card')].map(c => c.dataset.lcGen); const bg = getComputedStyle(root.querySelector('.tree-card')).backgroundColor; root.remove(); return {g, bg}; });
-            assert.deepEqual(gens.g, ['0', '1']); assert.equal(gens.bg, 'rgb(253, 226, 228)');
+            const gens = await page.evaluate(() => { const root = document.createElement('div'); root.innerHTML = '<div class="tree-node-shell"><div class="tree-person-unit"><button class="tree-card gender-male" data-tree-person="1"><strong>A</strong></button></div></div>'; document.body.appendChild(root);
+                window.LCNDA_DESIGNS.decorate(root, window.LCNDA_DESIGNS.read()); const g = [...root.querySelectorAll('.tree-card')].map(c => c.dataset.lcGen || ''); root.remove(); return g; });
+            assert.deepEqual(gens, [''], 'A5 ne redécore plus les cases : le design les dessine');
+            assert.equal(await page.evaluate(() => window.LCNDA_DESIGNS.treePhoto()), false);
             await setDesigns(page, null);
         });
         await t('recoupements : A7 et « Réduire les animations », A5 et les portraits', async () => {
@@ -340,16 +353,20 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             await page.evaluate(() => document.documentElement.classList.add('a11y-calm'));
             assert.match(await anim(), /^(0s|1e-0\d*s|0\.00\d*s)$/, 'Réduire les animations : rien ne bouge');
             await page.evaluate(() => document.documentElement.classList.remove('a11y-calm'));
-            // A5 est dans Graphiques → 🎨 Couleurs des stats et des arbres : la couleur des hommes y est celle des portraits (K7)
+            // Graphiques → 🎨 Couleurs des statistiques, « Couleurs par sexe » : la couleur des hommes y est celle des portraits (K7) ;
+            // le fond changé là, le design d'arbre le suit (un seul réglage, pas deux qui se battent)
+            await setDesigns(page, {ver: 2, a5: {v: 'genre'}});
+            const hadTd = await page.evaluate(() => { const h = localStorage.getItem('genealogie-tree-design'); localStorage.setItem('genealogie-tree-design', JSON.stringify(window.LCNDA_EXT.treeDesign.current())); return h; });
             await page.evaluate(() => window.LCNDA_APP.openStatsColorsDialog());
-            await page.waitForSelector('#stats-colors-dialog[open] #tree-cards-panel [data-tc-v="genre"]');
-            await page.click('#tree-cards-panel [data-tc-v="genre"]');
-            await page.evaluate(() => { const i = document.querySelector('#stats-colors-dialog [name="gender_male_color"]'); i.value = '#123456'; i.dispatchEvent(new Event('input', {bubbles: true})); });
+            await page.waitForSelector('#stats-colors-dialog[open] [name="gender_male_color"]');
+            await page.evaluate(() => { const i = document.querySelector('#stats-colors-dialog [name="gender_male_color"]'); i.value = '#123456'; i.dispatchEvent(new Event('input', {bubbles: true})); const b = document.querySelector('#stats-colors-dialog [name="gender_female_bg"]'); b.value = '#fbe0ec'; b.dispatchEvent(new Event('input', {bubbles: true})); });
             await page.click('#stats-colors-dialog button[type="submit"]');
             await page.waitForFunction(() => JSON.parse(localStorage.getItem('genealogie-portraits') || '{}').m === '#123456');
-            assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem('genealogie-designs'))).a5.v, 'genre', 'le choix est gardé au même endroit');
-            assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-lc-tree')), 'genre');
+            assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem('genealogie-designs'))).a5.v, 'genre', 'l’ancien choix n’est pas effacé');
+            assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-lc-tree')), null, 'le design d’arbre gagne');
             assert.equal(await page.evaluate(() => window.LCNDA_PORTRAITS.read().m), '#123456');
+            assert.equal(await page.evaluate(() => window.LCNDA_EXT.treeDesign.current().box.female), '#fbe0ec', 'le design suit le fond des femmes');
+            await page.evaluate(h => { if (h) localStorage.setItem('genealogie-tree-design', h); else localStorage.removeItem('genealogie-tree-design'); localStorage.removeItem('genealogie-gender-colors'); }, hadTd);
             await setDesigns(page, null);
         });
         await t('les vrais écrans : fiche (4 en-têtes), liste, tableau de bord, arbre ; nom piégé échappé', async () => {

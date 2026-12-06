@@ -45,8 +45,15 @@ dialog.modal.td-editor { width: var(--modal-xl, min(1180px, calc(100vw - 32px)))
 .td-start:hover { background: var(--soft, #eef4ff); }
 .td-sw { display: flex; gap: 2px; margin-bottom: 3px; }
 .td-sw i { width: 16px; height: 12px; border: 1px solid var(--ink); display: block; }
-.td-tabs { margin: 0 0 10px; }
-.td-tabs > button { padding: 6px 9px; }
+/* les 7 onglets : une grille régulière de cases égales (4 puis 3, chaque rangée remplie), traits noirs nets, bleu = actif */
+dialog.td-editor .td-tabs.ui-tabs { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2px; width: 100%; box-sizing: border-box; margin: 0 0 10px; padding: 0; border: 2px solid var(--ui-ink, var(--ink)); background: var(--ui-ink, var(--ink)); box-shadow: var(--shadow-small); }
+dialog.td-editor .td-tabs.ui-tabs > button { grid-column: span 3; min-width: 0; margin: 0; padding: 8px 4px; border: 0; border-radius: 0; box-shadow: none; background: var(--ui-bg, var(--white)); color: var(--ui-ink, var(--ink)); font: 700 12.5px/1.2 system-ui, sans-serif; text-align: center; white-space: normal; overflow-wrap: anywhere; hyphens: auto; display: flex; align-items: center; justify-content: center; }
+dialog.td-editor .td-tabs.ui-tabs > button:nth-child(n+5) { grid-column: span 4; }
+dialog.td-editor .td-tabs.ui-tabs > button:hover:not(.is-active) { background: var(--ui-soft, var(--soft, #eef4ff)); }
+dialog.td-editor .td-tabs.ui-tabs > button.is-active { background: var(--ui-blue, var(--blue)); color: #fff; }
+dialog.td-editor .td-tabs.ui-tabs > button:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
+.td-ns-show { padding-bottom: 8px; border-bottom: 2px solid var(--ink); }
+.td-ns-show .td-help { margin: 0; }
 .td-pane { border: 2px solid var(--ink); background: var(--white); padding: 10px 12px; box-shadow: var(--shadow-small); min-width: 0; }
 .td-grid { display: grid; gap: 8px; }
 .td-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
@@ -103,7 +110,7 @@ dialog.modal.td-editor { width: var(--modal-xl, min(1180px, calc(100vw - 32px)))
     dialog.modal.td-editor { width: calc(100vw - 16px); }
     .td-row > .td-lab { flex: 1 1 100%; }
     .td-starts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .td-tabs > button { padding: 6px 7px; font-size: 12px; }
+    dialog.td-editor .td-tabs.ui-tabs > button { padding: 7px 2px; font-size: 11.5px; }
     .td-fopts { padding-left: 10px; }
     .td-editor .modal-head { padding: 12px; }
     .td-editor .modal-head h2 { font-size: 20px; }

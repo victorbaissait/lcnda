@@ -71,7 +71,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/blocs-communs34.css?v=2"><!-- 🧱 blocs riches, lots 3 et 4 (enquête et fiches) -->
     <link rel="stylesheet" href="assets/css/blocs-communs56.css?v=1"><!-- 🧱 blocs riches, lots 5 et 6 (enquête et fiches) -->
     <link rel="stylesheet" href="assets/css/audit-cartes.css?v=12">
-    <link rel="stylesheet" href="assets/css/arbre-design.css?v=1"><!-- 🎨 design des arbres (app-arbre-design.js) -->
+    <link rel="stylesheet" href="assets/css/arbre-design.css?v=2"><!-- 🎨 design des arbres (app-arbre-design.js) -->
     <link rel="stylesheet" href="assets/css/audit-personnes.css?v=7">
     <link rel="stylesheet" href="assets/css/audit-dashboard.css?v=4">
     <link rel="stylesheet" href="assets/css/audit-options.css?v=4">
@@ -867,7 +867,7 @@ header('X-Content-Type-Options: nosniff');
 
 <dialog class="modal" id="stats-colors-dialog">
     <form method="dialog" id="stats-colors-form">
-        <div class="modal-head"><div><span class="eyebrow">COULEURS</span><h2>Statistiques et arbres</h2></div><button class="icon-button" value="cancel" type="button">×</button></div>
+        <div class="modal-head"><div><span class="eyebrow">COULEURS</span><h2>Couleurs des statistiques</h2></div><button class="icon-button" value="cancel" type="button">×</button></div>
 
         <span class="eyebrow">STATISTIQUES</span>
         <strong style="font-size:.95em;display:block;margin:.3rem 0 .4rem">Palette des barres et des colonnes</strong>
@@ -882,17 +882,17 @@ header('X-Content-Type-Options: nosniff');
 
         <hr style="border:none;border-top:1px solid var(--line-color);margin:1.5rem 0 1.25rem">
 
-        <div style="margin-bottom:1.5rem" class="tc-block">
+        <div style="margin-bottom:1.5rem" class="tc-link">
             <span class="eyebrow">ARBRES</span>
-            <strong style="font-size:.95em;display:block;margin:.3rem 0 .4rem">🌳 Cases des arbres</strong>
-            <p style="margin:0 0 1rem;font-size:.83em;color:var(--muted);line-height:1.45">La forme des cases des personnes dans les arbres (Ascendants, Descendants, Sablier…). Choisis une carte, puis affine en dessous ; c’est gardé avec « Enregistrer ».</p>
-            <div id="tree-cards-panel"></div>
+            <strong style="font-size:.95em;display:block;margin:.3rem 0 .4rem">Cases des arbres</strong>
+            <p style="margin:0 0 .6rem;font-size:.83em;color:var(--muted);line-height:1.45">Les cases des arbres (forme, couleurs, contenu, liens, fiches sans source) se règlent à un seul endroit.</p>
+            <button type="button" class="button small secondary" data-open-tree-design>🎨 Ouvrir Créer mon design d’arbre</button>
         </div>
 
         <div style="margin-bottom:1.5rem">
             <span class="eyebrow">ARBRES</span>
             <strong style="font-size:.95em;display:block;margin:.3rem 0 .4rem">Couleurs par sexe</strong>
-            <p style="margin:0 0 1rem;font-size:.83em;color:var(--muted);line-height:1.45">La <b>couleur</b> de chaque sexe sert aux cases « Couleurs homme / femme » (une bande et un fond pâle de cette couleur), « Avec photo » et « Mini », et aux portraits ronds (listes, menu de choix). Le <b>fond</b> et le <b>texte</b> servent aux cases « Blanches », à l’éventail et aux liens de parenté. Rien de tout ça ne touche les Statistiques.</p>
+            <p style="margin:0 0 1rem;font-size:.83em;color:var(--muted);line-height:1.45">La couleur de chaque sexe sert aux portraits ronds (listes, menu de choix). Le fond et le texte servent à l’éventail, aux liens de parenté et au fond des cases des arbres : le design d’arbre les suit quand tu les changes ici. Rien de tout ça ne touche les Statistiques.</p>
             <div style="display:grid;gap:10px">
                 <div style="display:grid;grid-template-columns:minmax(64px,120px) repeat(3,minmax(0,1fr));gap:10px;align-items:center">
                     <strong style="font-size:.85em"></strong>
@@ -918,48 +918,6 @@ header('X-Content-Type-Options: nosniff');
                     <input type="color" name="gender_unknown_bg" value="#ffffff" style="width:100%;height:34px;padding:1px 2px;border:2px solid var(--line-color);border-radius:4px;cursor:pointer">
                     <input type="color" name="gender_unknown_text" value="#000000" style="width:100%;height:34px;padding:1px 2px;border:2px solid var(--line-color);border-radius:4px;cursor:pointer">
                 </div>
-            </div>
-        </div>
-
-        <hr style="border:none;border-top:1px solid var(--line-color);margin:1.5rem 0 1.25rem">
-
-        <div style="margin-bottom:1.5rem">
-            <span class="eyebrow">ARBRE GÉNÉALOGIQUE</span>
-            <strong style="font-size:.95em;display:block;margin:.3rem 0 .4rem">Informations affichées dans les fiches</strong>
-            <p style="margin:0 0 1rem;font-size:.83em;color:var(--muted);line-height:1.45">Choisissez les informations à afficher dans chaque fiche personne de l'arbre. Seules les informations renseignées sont affichées.</p>
-            <div id="tree-card-fields-list" style="display:flex;flex-direction:column;gap:6px;padding:0 2px">
-                <label style="display:flex;align-items:center;gap:10px;font-size:.88em;cursor:default;padding:8px 12px;border:1.5px solid #d0d0d0;border-radius:6px;background:#f5f5f5;opacity:.6">
-                    <input type="checkbox" name="tree_field_years" checked disabled style="width:15px;height:15px;flex-shrink:0;cursor:default">
-                    <span>★ / † &nbsp;Années (naissance — décès) <em style="color:var(--muted);font-size:.9em">— toujours affiché</em></span>
-                </label>
-                <label style="display:flex;align-items:center;gap:10px;font-size:.88em;cursor:pointer;padding:8px 12px;border:1.5px solid #d0d0d0;border-radius:6px;background:#ffffff;transition:border-color .15s,background .15s">
-                    <input type="checkbox" name="tree_field_occupation" style="width:15px;height:15px;flex-shrink:0">
-                    <span>◆ &nbsp;Profession</span>
-                </label>
-                <label style="display:flex;align-items:center;gap:10px;font-size:.88em;cursor:pointer;padding:8px 12px;border:1.5px solid #d0d0d0;border-radius:6px;background:#ffffff;transition:border-color .15s,background .15s">
-                    <input type="checkbox" name="tree_field_partners" style="width:15px;height:15px;flex-shrink:0">
-                    <span>∞ &nbsp;Conjoint(s) <em style="color:var(--muted);font-size:.9em">— dans les arbres de descendants</em></span>
-                </label>
-                <label style="display:flex;align-items:center;gap:10px;font-size:.88em;cursor:pointer;padding:8px 12px;border:1.5px solid #d0d0d0;border-radius:6px;background:#ffffff;transition:border-color .15s,background .15s">
-                    <input type="checkbox" name="tree_field_living_status" style="width:15px;height:15px;flex-shrink:0">
-                    <span>◷ &nbsp;Statut de vie (vivant · décédé · à vérifier)</span>
-                </label>
-                <label style="display:flex;align-items:center;gap:10px;font-size:.88em;cursor:pointer;padding:8px 12px;border:1.5px solid #d0d0d0;border-radius:6px;background:#ffffff;transition:border-color .15s,background .15s">
-                    <input type="checkbox" name="tree_field_marr" style="width:15px;height:15px;flex-shrink:0">
-                    <span>∞ &nbsp;Mariage (date)</span>
-                </label>
-                <label style="display:flex;align-items:center;gap:10px;font-size:.88em;cursor:pointer;padding:8px 12px;border:1.5px solid #d0d0d0;border-radius:6px;background:#ffffff;transition:border-color .15s,background .15s">
-                    <input type="checkbox" name="tree_field_buri" style="width:15px;height:15px;flex-shrink:0">
-                    <span>✚ &nbsp;Inhumation (date)</span>
-                </label>
-                <label style="display:flex;align-items:center;gap:10px;font-size:.88em;cursor:pointer;padding:8px 12px;border:1.5px solid #d0d0d0;border-radius:6px;background:#ffffff;transition:border-color .15s,background .15s">
-                    <input type="checkbox" name="tree_field_bapt" style="width:15px;height:15px;flex-shrink:0">
-                    <span>✝ &nbsp;Baptême (date)</span>
-                </label>
-                <label style="display:flex;align-items:center;gap:10px;font-size:.88em;cursor:pointer;padding:8px 12px;border:1.5px solid #d0d0d0;border-radius:6px;background:#ffffff;transition:border-color .15s,background .15s">
-                    <input type="checkbox" name="tree_field_id" style="width:15px;height:15px;flex-shrink:0">
-                    <span># &nbsp;Identifiant numérique de la personne</span>
-                </label>
             </div>
         </div>
 
@@ -1307,7 +1265,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=11" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=681" defer></script>
+<script src="assets/js/app.js?v=682" defer></script>
 <script src="assets/js/app-media-limits.js?v=2" defer></script>
 <script src="assets/js/app-verrou.js?v=11" defer></script>
 <script src="assets/js/app-reseau-local.js?v=5" defer></script>
@@ -1424,8 +1382,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche.js?v=43" defer></script>
 <script src="assets/js/app-recherche-outils.js?v=8" defer></script>
 <script src="assets/js/app-recherche-kit.js?v=4" defer></script><!-- 🔎 🗺 Carte · 🧺 📎 sur les résultats de recherche -->
-<script src="assets/js/app-arbre-design.js?v=1" defer></script><!-- 🎨 Créer mon design d’arbre : moteur et éditeur (LCNDA_EXT.treeDesign) -->
-<script src="assets/js/app-graphiques.js?v=36" defer></script>
+<script src="assets/js/app-arbre-design.js?v=2" defer></script><!-- 🎨 Créer mon design d’arbre : moteur et éditeur (LCNDA_EXT.treeDesign) -->
+<script src="assets/js/app-graphiques.js?v=37" defer></script>
 <script src="assets/js/app-side-folders.js?v=4" defer></script>
 <script src="assets/js/sea-route.js?v=1" defer></script>
 <script src="assets/js/heritage.js?v=55" defer></script>
@@ -1925,7 +1883,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-gedcom-rapport.js?v=3" defer></script>
 <script src="assets/js/heritage-photos-import.js?v=2" defer></script>
 <script src="assets/js/app-apparence.js?v=38" defer></script>
-<script src="assets/js/app-designs.js?v=29" defer></script>
+<script src="assets/js/app-designs.js?v=30" defer></script>
 <script src="assets/js/app-sections.js?v=22" defer></script>
 
 <script src="assets/js/app-premier.js?v=8" defer></script>

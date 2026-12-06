@@ -49,7 +49,44 @@ const P = {id: 123, first_name: 'Pierre', last_name: 'MAZAUD', gender: 'male', b
         assert.doesNotMatch(html, /123/);
         const st = api.cardStyle(P, {sosa: 2}); assert.match(st, /width:175px/); assert.match(st, /border:2px solid var\(--ink\)/); assert.match(st, /box-shadow:var\(--shadow-small/);
         assert.equal(d.fields.length, api.FIELD_KEYS.length); assert.ok(api.FIELD_KEYS.length >= 17);
-        assert.equal(api.starts().join(','), 'blank,lcnda,parchemin,pastel,fan,nb');
+        assert.equal(api.starts().join(','), 'blank,lcnda,blanches,genre,photo,mini,parchemin,pastel,fan,nb');
+    });
+    await t('les 4 cases de l’ancienne fenêtre des couleurs (A5) sont des départs : Blanches, Couleurs homme / femme, Avec photo, Mini', () => {
+        const {api} = sandbox({'genealogie-portraits': JSON.stringify({m: '#112288', f: '#aa2266'})});
+        const on = d => d.fields.filter(f => f.on).map(f => f.k).join();
+        const b = api.fromStart('blanches'); assert.equal(b.start, 'blanches'); assert.equal(b.box.fill, 'one'); assert.equal(b.box.male, '#ffffff'); assert.equal(b.box.width, 175); assert.equal(on(b), 'first,last,years');
+        const g = api.fromStart('genre'); assert.equal(g.box.fill, 'sex'); assert.equal(g.rules.sex, true); assert.equal(g.rules.male, '#112288'); assert.equal(g.rules.female, '#aa2266');
+        assert.notEqual(g.box.male, '#ffffff'); assert.notEqual(g.box.female, g.box.male, 'fond pâle de la couleur de chaque sexe');
+        const ph = api.fromStart('photo'); assert.equal(ph.fields[0].k, 'photo'); assert.ok(ph.fields[0].on); assert.equal(on(ph), 'photo,sosa,first,last,years'); assert.equal(ph.link.shape, 'curve'); assert.equal(ph.box.width, 160);
+        const m = api.fromStart('mini'); assert.equal(on(m), 'first,last'); assert.equal(m.box.width, 120); assert.equal(m.rules.sex, true);
+        for (const k of ['blanches', 'genre', 'photo', 'mini']) assert.deepEqual(api.clean(api.fromStart(k)), api.clean(JSON.parse(JSON.stringify(api.fromStart(k)))), k + ' : valide');
+    });
+    await t('« sans source » : un seul interrupteur, 🧷 Repères (genealogie-graph-marks) ; rien par défaut, même avec un design d’avant (ns.on)', () => {
+        const store = {}, {api} = sandbox(store);
+        const shown = () => ({ns: api.current().ns.on, cls: api.cardClass(P, {sosa: 2, nosource: true}).includes('td-ns'), st: /outline/.test(api.cardStyle(P, {sosa: 2, nosource: true})), leg: /Sans source/.test(api.legendHtml())});
+        assert.deepEqual(shown(), {ns: false, cls: false, st: false, leg: false}, 'profil neuf : rien');
+        // un design gardé avant ce correctif, avec ns.on: true et la légende : toujours rien
+        const old = api.current(); old.ns.on = true; old.ns.legend = true; store['genealogie-tree-design'] = JSON.stringify(old);
+        assert.deepEqual(shown(), {ns: false, cls: false, st: false, leg: false}, 'design d’avant : rien');
+        assert.equal('on' in api.clean(old).ns, false, 'le design ne garde pas « montré ou non »');
+        store['genealogie-graph-marks'] = '"nosource"';
+        assert.deepEqual(shown(), {ns: true, cls: true, st: true, leg: true}, 'Repères = Sans source : cases et légende');
+        store['genealogie-graph-marks'] = '"label:3"';
+        assert.deepEqual(shown(), {ns: false, cls: false, st: false, leg: false}, 'Repères = une étiquette : pas de « sans source »');
+        store['genealogie-graph-marks'] = '""';
+        assert.deepEqual(shown(), {ns: false, cls: false, st: false, leg: false}, 'Repères = Aucun : rien');
+        api.setMarks(true); assert.equal(store['genealogie-graph-marks'], '"nosource"'); assert.equal(api.marksShown(), true);
+        api.setMarks(false); assert.equal(store['genealogie-graph-marks'], '""'); assert.equal(api.marksShown(), false);
+        // l'aperçu montre le dessin seulement si on le lui demande (onglet « Sans source ») ou si les repères sont montrés
+        assert.doesNotMatch(api.previewHtml(old, 600), /td-ns/);
+    });
+    await t('« Couleurs par sexe » changées dans la fenêtre des couleurs : le design d’arbre les suit', () => {
+        const store = {}, {api} = sandbox(store);
+        const d = api.current(); store['genealogie-tree-design'] = JSON.stringify(d);
+        assert.equal(api.followGender({male: '#aabbcc', female: '#ddeeff'}), true);
+        assert.equal(api.current().box.male, '#aabbcc'); assert.equal(api.current().box.female, '#ddeeff');
+        assert.equal(JSON.parse(store['genealogie-tree-design']).box.female, '#ddeeff', 'gardé');
+        assert.equal(api.followGender({male: 'red;x'}), false, 'couleur refusée');
     });
     await t('reprise des anciens réglages, une fois, sans les effacer (et sans « # 123 »)', () => {
         const store = {'genealogie-tree-card-fields': JSON.stringify({occupation: true, marr: true, id: true}), 'genealogie-gender-colors': JSON.stringify({male: {bg: '#ddeeff', text: '#000000'}, female: {bg: '#ffe0ee', text: '#000000'}}), 'genealogie-designs': JSON.stringify({ver: 2, a5: {v: 'medaillon', tw: 190, sosa: true}})};
@@ -95,7 +132,7 @@ const P = {id: 123, first_name: 'Pierre', last_name: 'MAZAUD', gender: 'male', b
         assert.match(api.cardClass(P, {sosa: 5}), /td-br-pat/); assert.match(api.cardClass(P, {sosa: 6}), /td-br-mat/);
     });
     await t('« sans source » : 7 dessins, pastille et texte, vivants épargnés, légende ; liens', () => {
-        const store = {}, {api} = sandbox(store);
+        const store = {'genealogie-graph-marks': '"nosource"'}, {api} = sandbox(store);
         const d = api.current();
         for (const [st, re] of [['dashed', /outline:\d+px dashed/], ['outline', /outline:\d+px solid/], ['hatch', /repeating-linear-gradient/], ['color', /background-color:#/], ['fade', /opacity:0\./]]) {
             d.ns.style = st; store['genealogie-tree-design'] = JSON.stringify(d); assert.match(api.cardStyle(P, {sosa: 2, nosource: true}), re, st); assert.match(api.cardClass(P, {sosa: 2, nosource: true}), new RegExp(`td-ns-${st}`));
@@ -107,7 +144,8 @@ const P = {id: 123, first_name: 'Pierre', last_name: 'MAZAUD', gender: 'male', b
         assert.equal(api.nsStyle().style, 'text'); assert.match(api.legendHtml(), /Sans source/);
         d.link = {...d.link, shape: 'curve', dash: 'dashed', color: '#123456', bySex: true}; store['genealogie-tree-design'] = JSON.stringify(d);
         const L = api.linkStyle(); assert.equal(L.dasharray, '6 4'); assert.match(L.path(0, 0, 10, 50), /^M0 0 C/); assert.equal(L.colorFor({gender: 'female'}), d.rules.female);
-        d.ns.on = false; store['genealogie-tree-design'] = JSON.stringify(d); assert.equal(api.cardClass(P, {nosource: true}).includes('td-ns'), false);
+        store['genealogie-graph-marks'] = '""'; assert.equal(api.cardClass(P, {nosource: true}).includes('td-ns'), false, 'Repères = Aucun');
+        assert.doesNotMatch(api.legendHtml(), /Sans source/, 'pas de légende « Sans source » quand ce n’est pas montré');
     });
     await t('import : fichier valide accepté, piégé ou étranger refusé', () => {
         const {api} = sandbox();
@@ -162,9 +200,11 @@ const P = {id: 123, first_name: 'Pierre', last_name: 'MAZAUD', gender: 'male', b
         const ctx = await browser.newContext({viewport: {width: 1360, height: 950}, acceptDownloads: true});
         const p = await ctx.newPage(); watch(p); await ready(p);
         await open(p, 'boxes');
-        await t('l’éditeur s’ouvre dans l’app : 7 onglets, 6 départs, aperçu de l’arbre fictif, « 💾 Réglages enregistrés »', async () => {
+        await t('l’éditeur s’ouvre dans l’app : 7 onglets, 10 départs (dont les 4 cases d’avant), aperçu de l’arbre fictif, « 💾 Réglages enregistrés »', async () => {
             assert.equal(await p.$$eval('.td-editor [data-td-tab]', b => b.length), 7);
-            assert.equal(await p.$$eval('.td-editor [data-td-start]', b => b.length), 6);
+            assert.equal(await p.$$eval('.td-editor [data-td-start]', b => b.length), 10);
+            assert.deepEqual(await p.$$eval('.td-editor [data-td-start]', b => b.slice(2, 6).map(x => x.querySelector('b').textContent)), ['Blanches', 'Couleurs homme / femme', 'Avec photo', 'Mini']);
+            assert.equal(await p.$$eval('.td-editor [data-td-start="genre"] .td-sw i', b => b.length), 4, 'petit aperçu des couleurs');
             assert.equal(await p.$$eval('.td-editor .td-preview .td-card', b => b.length), 7);
             assert.match(await p.$eval('.td-editor .td-preview', e => e.textContent), /Jeanne.*MAZAUD/);
             assert.match(await p.$eval('.td-editor .ui-presets-head', e => e.textContent), /💾 Réglages enregistrés/);
@@ -202,6 +242,37 @@ const P = {id: 123, first_name: 'Pierre', last_name: 'MAZAUD', gender: 'male', b
             await p.waitForTimeout(120); s = await stored(p); assert.equal(s.fields[0].k, 'job', s.fields.slice(0, 4).map(f => f.k).join());
             assert.match(await p.$eval('.td-editor .td-preview .td-card .td-line', e => e.textContent), /Institutrice/);
             s = await stored(p); assert.ok(s.fields.find(f => f.k === 'job').on); assert.match(await p.$eval('.td-editor .td-preview', e => e.textContent), /Institutrice/);
+        });
+        await t('onglets : une grille régulière (4 puis 3 cases égales, chaque rangée pleine), sans bord irrégulier', async () => {
+            const g = await p.$eval('.td-editor .td-tabs', el => { const box = el.getBoundingClientRect(), bs = [...el.children].map(b => b.getBoundingClientRect());
+                const rows = []; bs.forEach(r => { const row = rows.find(x => Math.abs(x.top - r.top) < 2); if (row) row.items.push(r); else rows.push({top: r.top, items: [r]}); });
+                return {n: rows.map(r => r.items.length), w: rows.map(r => r.items.map(x => Math.round(x.width))), fill: rows.map(r => [Math.round(r.items[0].left - box.left), Math.round(box.right - r.items[r.items.length - 1].right)]), radius: getComputedStyle(el.children[0]).borderTopLeftRadius,
+                    active: getComputedStyle(el.querySelector('.is-active')).backgroundColor, idle: getComputedStyle(el.querySelector(':not(.is-active)')).backgroundColor, border: getComputedStyle(el).borderTopStyle}; });
+            assert.deepEqual(g.n, [4, 3], 'rangées');
+            g.w.forEach(r => assert.ok(Math.max(...r) - Math.min(...r) <= 1, 'largeurs égales ' + r.join()));
+            g.fill.forEach(([l, r]) => assert.ok(l <= 3 && r <= 3, 'rangée pleine ' + [l, r].join()));
+            assert.equal(g.radius, '0px'); assert.equal(g.border, 'solid'); assert.notEqual(g.active, g.idle, 'onglet actif en bleu');
+            assert.match(g.active, /rgb\(5, 93, 255\)|rgb\(61, 1/);
+        });
+        await t('« Sans source » : l’interrupteur est 🧷 Repères (la même clé), l’aperçu montre le dessin dans l’onglet', async () => {
+            await p.evaluate(() => localStorage.removeItem('genealogie-graph-marks')); await open(p, 'layout');
+            assert.equal(await p.$$eval('.td-editor .td-preview .td-ns', b => b.length), 0, 'repères cachés : rien dans l’aperçu');
+            await tab(p, 'ns');
+            assert.equal(await p.$eval('.td-editor [data-td-marks]', i => i.checked), false, 'éteint par défaut');
+            assert.match(await p.$eval('.td-editor .td-ns-show', e => e.textContent), /🧷 Repères : Sans source/);
+            assert.equal(await p.$$eval('.td-editor .td-preview .td-ns', b => b.length), 2, 'dans l’onglet, l’aperçu montre le dessin');
+            await p.click('.td-editor label.ui-toggle:has([data-td-marks])'); await p.waitForTimeout(80);
+            assert.equal(await p.evaluate(() => localStorage.getItem('genealogie-graph-marks')), '"nosource"');
+            assert.equal(await p.evaluate(() => window.LCNDA_EXT.treeDesign.current().ns.on), true);
+            assert.equal((await stored(p))?.ns?.on, undefined, 'pas gardé dans le design');
+            await tab(p, 'layout'); assert.equal(await p.$$eval('.td-editor .td-preview .td-ns', b => b.length), 2, 'montré : aussi hors de l’onglet');
+            await tab(p, 'ns'); await p.click('.td-editor label.ui-toggle:has([data-td-marks])'); await p.waitForTimeout(80);
+            assert.equal(await p.evaluate(() => localStorage.getItem('genealogie-graph-marks')), '""');
+            assert.equal(await p.$eval('.td-editor [data-td-marks]', i => i.checked), false);
+            await p.evaluate(() => [...document.querySelectorAll('.ui-toast')].reverse().find(x => /cachés/.test(x.textContent))?.querySelector('button')?.click()); await p.waitForTimeout(200);
+            assert.equal(await p.evaluate(() => localStorage.getItem('genealogie-graph-marks')), '"nosource"', '↶ Annuler');
+            assert.equal(await p.$eval('.td-editor [data-td-marks]', i => i.checked), true, 'l’interrupteur suit');
+            await p.evaluate(() => localStorage.removeItem('genealogie-graph-marks'));
         });
         await t('dessin « sans source » : hachures puis pastille → clé et aperçu (Rose DURAND, Antoine LACOMBE)', async () => {
             await tab(p, 'ns');
@@ -286,7 +357,8 @@ const P = {id: 123, first_name: 'Pierre', last_name: 'MAZAUD', gender: 'male', b
         });
         await t('« ↺ Comme au départ », départs et thèmes, onChange et applyTo', async () => {
             const n = await p.evaluate(() => { window.__tdN = 0; window.LCNDA_EXT.treeDesign.onChange(() => { window.__tdN++; }); return 0; });
-            await p.click('.td-editor [data-td-start="parchemin"]'); let s = await stored(p); assert.equal(s.start, 'parchemin'); assert.equal(s.border.style, 'double');
+            await p.click('.td-editor [data-td-start="genre"]'); let s = await stored(p); assert.equal(s.start, 'genre'); assert.equal(s.box.fill, 'sex'); assert.equal(s.rules.sex, true);
+            await p.click('.td-editor [data-td-start="parchemin"]'); s = await stored(p); assert.equal(s.start, 'parchemin'); assert.equal(s.border.style, 'double');
             await tab(p, 'font'); await p.click('.td-editor [data-td-theme="nuit"]'); s = await stored(p); assert.equal(s.theme, 'nuit');
             await p.click('.td-editor [data-td-reset]'); s = await stored(p); assert.equal(s.theme, ''); assert.equal(s.start, 'parchemin');
             assert.ok(await p.evaluate(() => window.__tdN) >= 3 + n);
@@ -307,6 +379,8 @@ const P = {id: 123, first_name: 'Pierre', last_name: 'MAZAUD', gender: 'male', b
                     return {bad: bad.slice(0, 5), sw: document.documentElement.scrollWidth, vw}; });
                 assert.deepEqual(over.bad, [], k); assert.ok(over.sw <= over.vw + 1, `${k} : défilement horizontal`);
             }
+            const rows = await m.$eval('.td-editor .td-tabs', el => { const box = el.getBoundingClientRect(); return [...el.children].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.top), r.left >= box.left - 1 && r.right <= box.right + 1, b.scrollWidth <= b.clientWidth + 1]; }); });
+            assert.equal(new Set(rows.map(r => r[0])).size, 2, '390 px : toujours 2 rangées'); assert.ok(rows.every(r => r[1] && r[2]), '390 px : chaque onglet tient dans sa case');
             const fit = await m.$eval('.td-editor .td-preview', e => e.scrollWidth <= e.clientWidth + 1); assert.ok(fit, 'aperçu à la largeur');
             await shot(m, 'td-390-sombre'); await m.close();
         });

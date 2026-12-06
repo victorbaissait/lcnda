@@ -3,6 +3,9 @@
  * Réglages (localStorage, donc base, sauvegarde et « 💾 Réglages enregistrés ») :
  *   'genealogie-tree-design'  : le design en cours, un objet {v: 1, name, start, layout, link, box, border, rules, fields, ns, bg, title, legend, font, fontSize, theme}
  *   'genealogie-tree-designs' : les designs gardés, {"<id>": {name, date, design}}
+ *   'genealogie-graph-marks'  : 🧷 Repères de Graphiques ; « "nosource" » = les fiches sans source sont montrées. C'est le SEUL interrupteur :
+ *                               le bloc ns du design dit seulement COMMENT elles sont dessinées (dessin, couleur, critères, légende).
+ *                               current().ns.on est relu de cette clé (jamais gardé dans le design ni dans un fichier). Par défaut : rien de montré.
  * Tant que 'genealogie-tree-design' n'existe pas, le design est « Comme l’application » relu depuis les anciens réglages
  * ('genealogie-tree-card-fields', 'genealogie-gender-colors', 'genealogie-designs'.a5) ; ils ne sont jamais effacés.
  * La première modification faite dans l'éditeur écrit 'genealogie-tree-design' : la reprise ne se fait donc qu'une fois.
@@ -16,13 +19,15 @@
  *        ctx    : {sosa, gen (0 = la personne de départ), branch ('pat'|'mat'), isRoot, nosource, repeatOf (Sosa ou {sosa, name})}
  *   cardClass(person, ctx)       → classes à ajouter à la case (td-card td-sex-m td-gen-2 td-br-pat td-ns td-ns-dashed…)
  *   cardStyle(person, ctx)       → style en ligne de la case : trait, fond, coins, largeur, marge, police, « sans source »
- *   nsStyle()                    → {on, style, color, opacity, text, width, legend, crit, cls, css} : l'aspect d'une case « sans source »
+ *   nsStyle()                    → {on (= 🧷 Repères « Sans source »), style, color, opacity, text, width, legend, crit, cls, css} : l'aspect d'une case « sans source »
  *   linkStyle()                  → {shape, curve, width, dash, dasharray, color, bySex, male, female, colorFor(parent), path(x1, y1, x2, y2, horizontal)}
  *   applyTo(rootEl)              → pose la classe td-on et les variables --td-* sur le conteneur d'un arbre (liens CSS, fond, police)
  *   legendHtml()                 → la légende (couleurs, branches, sans source, personne de départ) ou ''
  *   titleHtml({name})            → le titre de l'arbre ou '' ({personne} remplacé par le nom donné)
  *   openEditor(opts)             → ouvre l'éditeur ; opts {tab, name, onClose} ; rend {dialog, close}
  *   onChange(fn)                 → fn(design) à chaque changement enregistré ; rend la fonction qui désabonne
+ *   marksShown() / setMarks(on)  → les repères « sans source » montrés ? (la clé 'genealogie-graph-marks', la même que 🧷 Repères)
+ *   followGender({male, female, unknown}) → le fond des cases suit les « Couleurs par sexe » changées dans la fenêtre des couleurs
  *   aussi : clean(raw) (validation stricte), starts(), FIELD_KEYS, previewHtml(design, width) (pour les essais)
  */
 (() => {
@@ -38,6 +43,9 @@
     const KEY = 'genealogie-tree-design', KEY_LIST = 'genealogie-tree-designs', VER = 1;
     const OLD_FIELDS = 'genealogie-tree-card-fields', OLD_GENDER = 'genealogie-gender-colors', OLD_DESIGNS = 'genealogie-designs', OLD_PORTRAITS = 'genealogie-portraits';
     const HEX = /^#[0-9a-f]{6}$/i;
+    const MARKS = 'genealogie-graph-marks'; // 🧷 Repères (Graphiques) : le seul interrupteur des repères « sans source »
+    const marksRaw = () => { try { return localStorage.getItem(MARKS); } catch (_) { return null; } };
+    const marksShown = () => { const r = marksRaw(); if (r == null || r === '') return false; try { return JSON.parse(r) === 'nosource'; } catch (_) { return r === 'nosource'; } };
     const readJSON = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } };
     const toast = (m, k) => A().toast?.(m, k);
 
@@ -73,7 +81,7 @@
         border: {width: 2, style: 'solid', color: ''},
         rules: {sex: false, male: '#1c7ed6', female: '#d6336c', gen: false, genStep: 0.5, genColor: '', branch: false, pat: '#1971c2', mat: '#c2255c', status: false, deadStyle: 'solid', deadColor: '', checkStyle: 'dotted', checkColor: '', root: false, rootWidth: 4, rootColor: ''},
         fields: withRest(CONTENT.mini()),
-        ns: {on: true, style: 'dashed', color: '#d6336c', opacity: 45, text: 'sans source', width: 3, legend: true, crit: {person: true, event: true, family: false, media: false, census: false, need: 'any', livingSkip: false}},
+        ns: {style: 'dashed', color: '#d6336c', opacity: 45, text: 'sans source', width: 3, legend: true, crit: {person: true, event: true, family: false, media: false, census: false, need: 'any', livingSkip: false}},
         bg: {kind: 'plain', c1: '', c2: '#eef4ff'},
         title: {on: false, text: '', size: 18, color: '', legendColor: ''},
         legend: false,
@@ -83,6 +91,11 @@
     const START_DEFS = {
         blank: {label: N('Vierge'), sub: N('tout à faire'), d: {}},
         lcnda: {label: N('Comme l’application'), sub: N('noir, blanc, bleu'), d: {box: {width: 175, minH: 78, pad: 11, fill: 'sex', text: '', shadow: true, lineGap: 7}, ns: {style: 'outline', width: 4}, fontSize: 13, fields: withRest(CONTENT.lcnda())}},
+        // les 4 cases de l'ancienne fenêtre « Couleurs des stats et des arbres » (A5) : la couleur de chaque sexe est celle des portraits
+        blanches: {label: N('Blanches'), sub: N('comme avant'), d: () => ({box: {width: 175, pad: 9, fill: 'one', male: '#ffffff', text: '', shadow: true, lineGap: 3}, ns: {style: 'outline', width: 4}, fontSize: 13, fields: withRest(CONTENT.lcnda())})},
+        genre: {label: N('Couleurs homme / femme'), sub: N('fond pâle, trait de couleur'), d: () => { const c = portraitColors(); return {box: {width: 175, pad: 9, fill: 'sex', male: mix(c.m, '#ffffff', .86), female: mix(c.f, '#ffffff', .86), other: '#f4f4f4', text: '', shadow: true, lineGap: 3}, border: {width: 3}, rules: {sex: true, male: c.m, female: c.f}, ns: {style: 'outline', width: 4}, fontSize: 13, fields: withRest(CONTENT.lcnda())}; }},
+        photo: {label: N('Avec photo'), sub: N('le portrait au-dessus du nom'), d: () => { const c = portraitColors(); return {box: {width: 160, pad: 9, fill: 'one', male: '#ffffff', text: '', shadow: true, lineGap: 3}, link: {shape: 'curve'}, rules: {sex: true, male: c.m, female: c.f}, ns: {style: 'outline', width: 4}, fontSize: 13, fields: withRest([mkField('photo', true), mkField('sosa', true, {size: 80, color: '#0066cc', bold: true}), ...CONTENT.lcnda()])}; }},
+        mini: {label: N('Mini'), sub: N('le nom seul'), d: () => { const c = portraitColors(); return {box: {width: 120, pad: 6, fill: 'one', male: '#ffffff', text: '', shadow: true, lineGap: 2}, rules: {sex: true, male: c.m, female: c.f}, ns: {style: 'outline', width: 3}, fontSize: 12, fields: withRest(CONTENT.mini())}; }},
         parchemin: {label: N('Parchemin'), sub: N('à encadrer'), d: {font: 'palatino', bg: {kind: 'paper', c1: '#efe2c2', c2: '#e2c595'}, box: {shape: 'round', radius: 10, male: '#f7eedb', female: '#f7eedb', other: '#f7eedb', text: '#4a3420'},
             border: {width: 2, style: 'double', color: '#6b4a2b'}, link: {shape: 'curve', color: '#6b4a2b'}, title: {on: true, size: 22}, layout: {band: {on: true, style: 'label'}}, fields: withRest(CONTENT.classic())}},
         pastel: {label: N('Moderne pastel'), sub: N('doux, arrondi'), d: {font: 'trebuchet', box: {shape: 'pill', radius: 20, fill: 'sex', male: '#d0ebff', female: '#ffdeeb', other: '#f1f3f5', text: '#222222'},
@@ -90,7 +103,9 @@
         fan: {label: N('Éventail'), sub: N('demi-cercle'), d: {layout: {orient: 'fan'}, box: {fill: 'branch'}, title: {on: true, size: 18}, fields: withRest(CONTENT.print())}},
         nb: {label: N('Noir et blanc'), sub: N('à imprimer'), d: {font: 'georgia', box: {text: '#000000'}, border: {color: '#000000'}, link: {color: '#000000'}, bg: {c1: '#ffffff'}, layout: {orient: 'down', band: {on: true, style: 'ruler', label: 'num'}}, fields: withRest(CONTENT.print()), rules: {status: true, root: true}}},
     };
-    const fromStart = k => { const s = START_DEFS[k] || START_DEFS.lcnda; const d = deep(blank(), s.d); d.start = START_DEFS[k] ? k : 'lcnda'; return d; };
+    /** la couleur des hommes et des femmes : celle des portraits (Couleurs des statistiques → Couleurs par sexe), comme l'ancien A5 */
+    const portraitColors = () => { const po = readJSON(OLD_PORTRAITS) || {}; return {m: HEX.test(po.m || '') ? po.m.toLowerCase() : '#3c78d8', f: HEX.test(po.f || '') ? po.f.toLowerCase() : '#d9488f'}; };
+    const fromStart = k => { const s = START_DEFS[k] || START_DEFS.lcnda; const d = deep(blank(), typeof s.d === 'function' ? s.d() : s.d); d.start = START_DEFS[k] ? k : 'lcnda'; return d; };
     const THEMES = {
         app: {label: N('Comme l’app'), bg: {kind: 'plain', c1: '', c2: '#eef4ff'}, box: {male: '#eaf2ff', female: '#fdeef4', other: '#f4f4f4', text: '#111111'}, border: {color: ''}, link: {color: ''}},
         sepia: {label: N('Sépia'), bg: {kind: 'paper', c1: '#f4ead8', c2: '#d9c29b'}, box: {male: '#f6efe2', female: '#f6efe2', other: '#f6efe2', text: '#3b2a1a'}, border: {color: '#5b3f26'}, link: {color: '#5b3f26'}},
@@ -193,11 +208,12 @@
     /* ── lecture (avec un petit cache : cardHtml est appelé pour des milliers de cases) ── */
     let cache = null, cacheRaw = null;
     function cur() {
-        let raw = null, sig = ''; try { raw = localStorage.getItem(KEY); sig = raw !== null ? raw : '\u0000' + [OLD_FIELDS, OLD_GENDER, OLD_DESIGNS, OLD_PORTRAITS].map(k => localStorage.getItem(k) || '').join('\u0001'); } catch (_) {}
+        let raw = null, sig = ''; try { raw = localStorage.getItem(KEY); sig = (raw !== null ? raw : '\u0000' + [OLD_FIELDS, OLD_GENDER, OLD_DESIGNS, OLD_PORTRAITS].map(k => localStorage.getItem(k) || '').join('\u0001')) + '\u0002' + (marksRaw() || ''); } catch (_) {}
         if (cache && sig === cacheRaw) return cache;
         cacheRaw = sig;
         let parsed = null; if (raw) { try { parsed = JSON.parse(raw); } catch (_) {} }
         cache = parsed && typeof parsed === 'object' ? clean(parsed) : migrated();
+        cache.ns.on = marksShown(); // montré ou non : 🧷 Repères, jamais le design
         return cache;
     }
     const listeners = new Set();
@@ -207,7 +223,24 @@
         try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (_) { toast(t('Enregistrement impossible : la place du navigateur est pleine ?'), 'error'); }
         cache = null; notify();
     }
-    W.addEventListener('storage', e => { if (e.key === KEY) { cache = null; notify(); } });
+    W.addEventListener('storage', e => { if (e.key === KEY || e.key === MARKS) { cache = null; notify(); } });
+    /** 🧷 Repères = « Sans source » (on) ou « Aucun » (off) : la même clé que la barre des Graphiques */
+    function writeMarks(on) { try { localStorage.setItem(MARKS, JSON.stringify(on ? 'nosource' : '')); } catch (_) {} }
+    function setMarks(on) { on = !!on; if (on === marksShown()) return; writeMarks(on); cache = null; notify(); }
+    /** « Couleurs par sexe » changées dans la fenêtre des couleurs : le fond des cases du design les suit (le design pas encore écrit les relit déjà) */
+    function followGender(g) {
+        if (!g || typeof g !== 'object') return false;
+        let raw = null; try { raw = localStorage.getItem(KEY); } catch (_) {}
+        if (raw === null) { cache = null; notify(); return false; }
+        const d = clone(cur()); let ch = false;
+        [['male', 'male'], ['female', 'female'], ['unknown', 'other']].forEach(([k, b]) => {
+            const v = typeof g[k] === 'string' ? g[k] : g[k]?.bg;
+            if (b === 'male' && d.box.fill === 'one') return; // une seule couleur pour toutes les cases : ce n'est pas celle des hommes
+            if (typeof v === 'string' && HEX.test(v) && d.box[b] !== v.toLowerCase()) { d.box[b] = v.toLowerCase(); ch = true; }
+        });
+        if (ch) persist(d);
+        return ch;
+    }
 
     /* ── calculs d'une case ── */
     const PART = /^(?:de|d['’]|du|des|de la|de l['’]|le|la|les|l['’]|van|van der|van den|van de|von|von der|zu|di|da|del|della|dos|das|do|ter|ten|af|av|y)$/i;
@@ -453,8 +486,8 @@
     };
     const GENWORD = [N('Moi'), N('Parents'), N('Grands-parents')];
     const demoCtx = s => ({sosa: s, gen: Math.floor(Math.log2(s)), isRoot: s === 1, nosource: !!DEMO[s].nosource});
-    function previewHtml(d, avail = 600, zoom = 1, measuredH = 0, pvName = '') {
-        d = clean(d);
+    function previewHtml(d, avail = 600, zoom = 1, measuredH = 0, pvName = '', showNs = marksShown()) {
+        d = clean(d); d.ns.on = !!showNs; // l'aperçu montre le dessin « sans source » si les repères sont montrés (ou dans l'onglet « Sans source »)
         const G = 3, bw = d.box.width, gx = d.layout.gapX, gy = d.layout.gapY;
         const lines = d.fields.filter(f => f.on && f.k !== 'photo').length, ph = d.fields.some(f => f.on && f.k === 'photo') ? 30 : 0;
         const bh = Math.max(measuredH, d.box.minH, Math.round(ph + lines * d.fontSize * 1.3 + 2 * d.box.pad + 4), 34);
@@ -606,22 +639,22 @@
             {k: 'rules.rootWidth', type: 'range', label: N('Son trait'), min: 0, max: 12, step: 0.5, unit: 'px', show: d => d.rules.root},
             {k: 'rules.rootColor', type: 'color', label: N('Couleur de son trait'), none: true, show: d => d.rules.root},
         ],
-        ns: [
-            {k: 'ns.on', type: 'toggle', label: N('Marquer les fiches sans source')},
-            {type: 'nsStyles', show: d => d.ns.on},
-            {k: 'ns.color', type: 'color', label: N('Couleur'), show: d => d.ns.on && d.ns.style !== 'fade'},
-            {k: 'ns.opacity', type: 'range', label: N('Opacité de la case'), min: 5, max: 100, step: 5, unit: '%', show: d => d.ns.on && d.ns.style === 'fade'},
-            {k: 'ns.text', type: 'text', label: N('Texte'), max: 40, show: d => d.ns.on && d.ns.style === 'text'},
-            {k: 'ns.width', type: 'range', label: N('Épaisseur'), min: 1, max: 10, step: 1, unit: 'px', show: d => d.ns.on && (d.ns.style === 'dashed' || d.ns.style === 'outline')},
-            {type: 'head', label: N('Qu’est-ce qui compte comme « sourcé » ?'), show: d => d.ns.on},
-            {k: 'ns.crit.person', type: 'toggle', label: N('Une source sur la fiche'), show: d => d.ns.on},
-            {k: 'ns.crit.event', type: 'toggle', label: N('Une source sur un de ses événements'), show: d => d.ns.on},
-            {k: 'ns.crit.family', type: 'toggle', label: N('Une source sur son mariage (sa famille)'), show: d => d.ns.on},
-            {k: 'ns.crit.media', type: 'toggle', label: N('Un document (média) relié'), show: d => d.ns.on},
-            {k: 'ns.crit.census', type: 'toggle', label: N('Un recensement'), show: d => d.ns.on},
-            {k: 'ns.crit.need', type: 'select', label: N('Il faut'), opts: o2(['any', N('au moins une source, n’importe où')], ['birth', N('une source sur la naissance')], ['both', N('naissance ET décès sourcés')]), show: d => d.ns.on},
-            {k: 'ns.crit.livingSkip', type: 'toggle', label: N('Ne pas marquer les personnes vivantes'), show: d => d.ns.on},
-            {k: 'ns.legend', type: 'toggle', label: N('Dans la légende « ⚠ Sans source »'), show: d => d.ns.on},
+        ns: [ // montré ou non : 🧷 Repères (le même réglage, nsShow) ; le reste dit comment c'est dessiné
+            {type: 'nsShow'},
+            {type: 'nsStyles'},
+            {k: 'ns.color', type: 'color', label: N('Couleur'), show: d => d.ns.style !== 'fade'},
+            {k: 'ns.opacity', type: 'range', label: N('Opacité de la case'), min: 5, max: 100, step: 5, unit: '%', show: d => d.ns.style === 'fade'},
+            {k: 'ns.text', type: 'text', label: N('Texte'), max: 40, show: d => d.ns.style === 'text'},
+            {k: 'ns.width', type: 'range', label: N('Épaisseur'), min: 1, max: 10, step: 1, unit: 'px', show: d => d.ns.style === 'dashed' || d.ns.style === 'outline'},
+            {type: 'head', label: N('Qu’est-ce qui compte comme « sourcé » ?')},
+            {k: 'ns.crit.person', type: 'toggle', label: N('Une source sur la fiche')},
+            {k: 'ns.crit.event', type: 'toggle', label: N('Une source sur un de ses événements')},
+            {k: 'ns.crit.family', type: 'toggle', label: N('Une source sur son mariage (sa famille)')},
+            {k: 'ns.crit.media', type: 'toggle', label: N('Un document (média) relié')},
+            {k: 'ns.crit.census', type: 'toggle', label: N('Un recensement')},
+            {k: 'ns.crit.need', type: 'select', label: N('Il faut'), opts: o2(['any', N('au moins une source, n’importe où')], ['birth', N('une source sur la naissance')], ['both', N('naissance ET décès sourcés')])},
+            {k: 'ns.crit.livingSkip', type: 'toggle', label: N('Ne pas marquer les personnes vivantes')},
+            {k: 'ns.legend', type: 'toggle', label: N('Dans la légende « ⚠ Sans source »')},
         ],
         bg: [
             {k: 'bg.kind', type: 'select', label: N('Fond'), opts: o2(['plain', N('Uni')], ['grad', N('Dégradé')], ['paper', N('Papier ancien')], ['grid', N('Quadrillage')])},
@@ -632,7 +665,7 @@
             {k: 'title.size', type: 'range', label: N('Taille'), min: 10, max: 48, step: 1, unit: 'px', show: d => d.title.on},
             {k: 'title.color', type: 'color', label: N('Couleur du titre'), none: true, show: d => d.title.on},
             {k: 'legend', type: 'toggle', label: N('Légende (couleurs, sans source)')},
-            {k: 'title.legendColor', type: 'color', label: N('Couleur du texte de la légende'), none: true, show: d => d.legend || (d.ns.on && d.ns.legend)},
+            {k: 'title.legendColor', type: 'color', label: N('Couleur du texte de la légende'), none: true, show: d => d.legend || d.ns.legend},
         ],
         font: [
             {k: 'font', type: 'select', label: N('Police'), opts: Object.keys(FONTS).map(k => [k, FONT_LABEL[k]])},
@@ -683,8 +716,9 @@
         const renderPreview = () => {
             const host = q('[data-td-preview]'); if (!host) return;
             const avail = Math.max(200, host.clientWidth - 4);
-            let r = previewHtml(cfg, avail, zoomPick, 0, personName); host.innerHTML = r.html;
-            if (cfg.layout.orient !== 'fan') { const mh = Math.max(0, ...[...host.querySelectorAll('.td-card')].map(b => b.offsetHeight)); if (mh > r.bh + 1) { r = previewHtml(cfg, avail, zoomPick, mh, personName); host.innerHTML = r.html; } }
+            const ns = marksShown() || tab === 'ns';
+            let r = previewHtml(cfg, avail, zoomPick, 0, personName, ns); host.innerHTML = r.html;
+            if (cfg.layout.orient !== 'fan') { const mh = Math.max(0, ...[...host.querySelectorAll('.td-card')].map(b => b.offsetHeight)); if (mh > r.bh + 1) { r = previewHtml(cfg, avail, zoomPick, mh, personName, ns); host.innerHTML = r.html; } }
         };
         const schedule = () => { cancelAnimationFrame(pvTimer); pvTimer = requestAnimationFrame(renderPreview); };
         const ro = W.ResizeObserver ? new ResizeObserver(schedule) : null; ro?.observe(q('[data-td-preview]'));
@@ -707,7 +741,7 @@
 
         /* points de départ */
         const paintStarts = () => {
-            q('[data-td-starts]').innerHTML = Object.entries(START_DEFS).map(([k, s]) => { const d = fromStart(k); const sw = [d.bg.c1 || '#ffffff', d.box.male, d.box.female, d.border.color || '#080808'];
+            q('[data-td-starts]').innerHTML = Object.entries(START_DEFS).map(([k, s]) => { const d = fromStart(k); const sw = d.rules.sex ? [d.box.male, d.box.female, d.rules.male, d.rules.female] : [d.bg.c1 || '#ffffff', d.box.male, d.box.female, d.border.color || '#080808']; // petit aperçu des couleurs (trait homme / femme compris)
                 return `<button type="button" class="td-start${cfg.start === k ? ' is-active' : ''}" data-td-start="${k}" aria-pressed="${cfg.start === k}"><span class="td-sw" aria-hidden="true">${sw.map(c => `<i style="background:${c}"></i>`).join('')}</span><b>${esc(t(s.label))}</b><small>${esc(t(s.sub))}</small></button>`; }).join('');
         };
 
@@ -716,6 +750,7 @@
             if (c.show && !c.show(cfg)) return '';
             const label = esc(t(typeof c.label === 'function' ? c.label(cfg) : c.label || ''));
             if (c.type === 'head') return `<h3 class="td-h">${label}</h3>`;
+            if (c.type === 'nsShow') return `<div class="td-row td-row-wide td-ns-show"><label class="ui-toggle"><input type="checkbox" data-td-marks${marksShown() ? ' checked' : ''}><i></i><span>${esc(t('Montrer sur les arbres'))}</span></label><p class="muted td-help">${esc(t('C’est le même réglage que « 🧷 Repères : Sans source » dans la barre des Graphiques. Ici, tu choisis comment les fiches sans source sont dessinées.'))}</p></div>`;
             if (c.type === 'nsStyles') return `<div class="td-row td-row-wide"><span class="td-lab">${esc(t('Dessin'))}</span><div class="td-chips" role="group">${NS_STYLES.map(([k, l]) => `<button type="button" class="td-chip${cfg.ns.style === k ? ' is-active' : ''}" data-td-ns="${k}" aria-pressed="${cfg.ns.style === k}">${esc(t(l))}</button>`).join('')}</div></div>`;
             if (c.type === 'themes') return `<div class="td-row td-row-wide"><span class="td-lab">${esc(t('Thèmes en un clic'))}</span><div class="td-chips" role="group">${Object.entries(THEMES).map(([k, th]) => `<button type="button" class="td-chip${cfg.theme === k ? ' is-active' : ''}" data-td-theme="${k}"><i class="td-chip-sw" style="background:${th.box.male}"></i><i class="td-chip-sw" style="background:${th.border.color || '#080808'}"></i>${esc(t(th.label))}</button>`).join('')}</div></div>`;
             const v = getP(cfg, c.k);
@@ -743,7 +778,7 @@
             qa('[data-td-tab]').forEach(b => { const on = b.dataset.tdTab === tab; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', String(on)); });
             if (tab === 'content') { paintContent(pane); return; }
             const list = PANES[tab];
-            pane.innerHTML = `<div class="td-grid">${list.map(fieldHtml).join('')}</div>${tab === 'ns' ? `<p class="muted td-help">${esc(t('Ce qui compte comme « sourcé » est vérifié par le serveur quand l’arbre est dessiné. Dans l’aperçu, Rose DURAND et Antoine LACOMBE n’ont pas de source.'))}</p>` : ''}${tab === 'bg' ? `<p class="muted td-help">${esc(t('Dans le titre, {personne} est remplacé par le nom de la personne de départ.'))}</p>` : ''}`;
+            pane.innerHTML = `<div class="td-grid">${list.map(fieldHtml).join('')}</div>${tab === 'ns' ? `<p class="muted td-help">${esc(t('Ce qui compte comme « sourcé » est vérifié par le serveur quand l’arbre est dessiné. Dans l’aperçu, Rose DURAND et Antoine LACOMBE n’ont pas de source.'))} ${esc(t('Dans l’aperçu, le dessin est montré dans cet onglet même quand les repères sont cachés.'))}</p>` : ''}${tab === 'bg' ? `<p class="muted td-help">${esc(t('Dans le titre, {personne} est remplacé par le nom de la personne de départ.'))}</p>` : ''}`;
             mountControls(list, pane);
         };
         /* Contenu : la liste des données, dans l'ordre */
@@ -787,10 +822,17 @@
         const paintAll = () => { paintStarts(); paintPane(); q('[data-td-name]').value = cfg.name; schedule(); paintDirty(); };
 
         /* événements */
+        /** 🧷 Repères « sans source » : la même clé que la barre des Graphiques, avec « ↶ Annuler » */
+        const marksAfter = () => { cache = null; notify(); if (dlg.isConnected) { paintPane(); schedule(); } };
+        const toggleMarks = on => {
+            const msg = on ? t('🧷 Repères « sans source » montrés sur les arbres') : t('🧷 Repères « sans source » cachés');
+            if (A().undoLocalChange) { A().undoLocalChange(msg, [MARKS], () => writeMarks(on), marksAfter); marksAfter(); } else { writeMarks(on); marksAfter(); toast(msg); }
+        };
         const valueFrom = el => (el.type === 'checkbox' ? el.checked : el.type === 'range' || el.type === 'number' ? Number(el.value) : el.value);
         dlg.addEventListener('input', e => {
             const el = e.target;
             if (el.matches('[data-td-name]')) { cfg.name = cleanText(el.value, 60); paintDirty(); return; }
+            if (el.matches('[data-td-marks]')) { toggleMarks(el.checked); return; }
             if (el.dataset.k) { snapshot(); setP(cfg, el.dataset.k, valueFrom(el)); if (el.type === 'checkbox' || el.tagName === 'SELECT') { commit(t('Réglage')); paintPane(); } schedule(); return; }
             if (el.dataset.fon !== undefined) { snapshot(); const f = cfg.fields[Number(el.dataset.fon)]; f.on = el.checked; if (!f.on) { cfg.fields.push(cfg.fields.splice(Number(el.dataset.fon), 1)[0]); } commit(t('Donnée montrée')); paintPane(); schedule(); return; }
             if (el.dataset.fs) { snapshot(); const f = cfg.fields[Number(el.dataset.fi)]; if (f) f[el.dataset.fs] = el.dataset.fs === 'size' ? Number(el.value) : valueFrom(el); if (el.type === 'checkbox' || el.tagName === 'SELECT') { commit(t('Mise en forme')); paintPane(); } schedule(); }
@@ -803,7 +845,7 @@
         dlg.addEventListener('click', async e => {
             const b = e.target.closest('button'); if (!b || !dlg.contains(b)) return;
             if (b.matches('[data-td-x]')) { dlg.close(); return; }
-            if (b.dataset.tdTab) { tab = b.dataset.tdTab; paintPane(); return; }
+            if (b.dataset.tdTab) { tab = b.dataset.tdTab; paintPane(); schedule(); return; }
             if (b.dataset.tdZoom) { zoomPick = Number(b.dataset.tdZoom); qa('[data-td-zoom]').forEach(x => x.classList.toggle('is-active', x === b)); schedule(); return; }
             if (b.dataset.tdStart) { const k = b.dataset.tdStart, n = fromStart(k); n.name = cfg.name; replaceCfg(n, t('Départ : {what}', {what: t(START_DEFS[k].label)}), {toastUndo: true}); return; }
             if (b.dataset.tdTheme) { const th = THEMES[b.dataset.tdTheme], n = clone(cfg); Object.assign(n.bg, th.bg); Object.assign(n.box, th.box); if (n.box.fill === 'one') n.box.fill = 'sex'; Object.assign(n.border, th.border); Object.assign(n.link, th.link); n.theme = b.dataset.tdTheme; replaceCfg(n, t('Thème : {what}', {what: t(th.label)}), {toastUndo: true}); return; }
@@ -895,8 +937,9 @@
         titleHtml: (o = {}) => titleHtmlD(cur(), o),
         openEditor,
         onChange: fn => { if (typeof fn !== 'function') return () => {}; listeners.add(fn); return () => listeners.delete(fn); },
+        marksShown, setMarks, followGender, fromStart: k => clone(fromStart(k)),
         clean, starts: () => Object.keys(START_DEFS), FIELD_KEYS: [...FIELD_KEYS], previewHtml: (d, w = 600) => previewHtml(d || cur(), w).html, parseImport,
-        KEY, KEY_LIST,
+        KEY, KEY_LIST, MARKS,
     };
     ext.treeDesign = api;
 })();

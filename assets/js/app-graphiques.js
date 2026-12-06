@@ -12,7 +12,7 @@
             ${state.graphTab === 'types' ? `<div class="side-menu">
                 ${orderedGraphDiagramItems().map(([key,num,label])=>sideButton(key,num,label,state.graphMode)).join('')}
             </div>${state.graphMode==='kinship'?kinshipSearchPanel():''}<div class="section-label">Statistiques</div><div class="side-menu">${orderedGraphStatsItems().map(([key,num,label],index)=>statsSideButton([key,label],index)).join('')}</div>${customStatsSideHtml()}` : `<div class="saved-list">${views.map(view => savedView(view)).join('') || emptyState({text: 'Aucune vue enregistrée pour l’instant', icon:'💾',hint:'Règle un diagramme puis enregistre-le comme vue pour le retrouver ici.'})}</div>`}`;
-        footer.innerHTML = '<div style="display:flex;flex-direction:column;gap:8px"><button class="button small secondary" id="open-decor-tree" title="Éventail, roue ou arbre dessiné, en grand format, à retoucher puis imprimer">🌳 Arbre décoratif à imprimer</button><button class="button small secondary" id="open-stats-colors" title="La palette des statistiques, les cases des arbres et la couleur de chaque sexe">🎨 Couleurs des stats et des arbres</button><button class="button small secondary" id="open-graph-reorder" title="L’ordre des diagrammes et des statistiques dans cette colonne, et ceux qu’on cache">⠿ Réordonner les graphiques</button></div>';
+        footer.innerHTML = '<div style="display:flex;flex-direction:column;gap:8px"><button class="button small secondary" id="open-decor-tree" title="Éventail, roue ou arbre dessiné, en grand format, à retoucher puis imprimer">🌳 Arbre décoratif à imprimer</button><button class="button small secondary" id="open-stats-colors" title="La palette des statistiques et la couleur de chaque sexe">🎨 Couleurs des statistiques</button><button class="button small secondary" id="open-graph-reorder" title="L’ordre des diagrammes et des statistiques dans cette colonne, et ceux qu’on cache">⠿ Réordonner les graphiques</button></div>';
         window.LCNDA_SIDE_FOLDERS?.bind(content,{signal:sidebarSignal()}); // 📁 ouvrir, fermer, créer, renommer, supprimer, glisser
         content.addEventListener('click', async event => {
             const tab=event.target.closest('[data-graph-tab]');if(tab){state.graphTab=tab.dataset.graphTab;renderSidebar();return;}
@@ -485,11 +485,12 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
         const n=gpDesign()?.ns;if(!n||typeof n!=='object')return null;
         const raw=String(n.style||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(),style=NS_STYLES.includes(raw)?raw:(NS_ALIAS[raw]||'outline');
         const num=(x,lo,hi,d)=>{const k=Number(x);return Number.isFinite(k)?Math.max(lo,Math.min(hi,k)):d;};
-        return {on:n.on===true,style,color:/^#[0-9a-f]{3,8}$/i.test(String(n.color||''))?n.color:'#d6336c',opacity:num(n.opacity,10,100,45),width:num(n.width,1,8,3),
+        return {on:gpNsShown(),style,color:/^#[0-9a-f]{3,8}$/i.test(String(n.color||''))?n.color:'#d6336c',opacity:num(n.opacity,10,100,45),width:num(n.width,1,8,3),
             text:String(n.text||i18n('sans source')).replace(/["\\\n\r]/g,'').slice(0,24),legend:!!n.legend,crit:n.crit&&typeof n.crit==='object'?n.crit:null};
     }
-    /** « sans source » demandé : par 🧷 Repères ou par le design */
-    function gpNsWanted(){const ns=gpNsCfg();if(gpGet('genealogie-graph-marks','')==='nosource')return ns||{crit:null};return ns?.on?ns:null;}
+    /** « sans source » montré : seulement par 🧷 Repères = « Sans source » (le seul interrupteur ; le design dit comment c'est dessiné) */
+    const gpNsShown=()=>gpGet('genealogie-graph-marks','')==='nosource';
+    function gpNsWanted(){if(!gpNsShown())return null;return gpNsCfg()||{crit:null};}
     /** les données de fiche que lit le contenu des cases du design (extra=…) */
     function gpExtra(){
         const e=gpTry(()=>TD()?.extra?.(),null);if(Array.isArray(e))return e.join(',');if(typeof e==='string')return e;
@@ -710,7 +711,7 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
         stage.querySelectorAll('.gp-marked, .gp-ns').forEach(c=>{c.classList.remove('gp-marked',...NS_CLS);c.style.removeProperty('--gp-mark');});
         $('#workspace [data-gp-legend]')?.remove();
         const n=$('#gp-marks-n');if(n)n.textContent='';
-        const ns=gpNsCfg(),nsOn=v==='nosource'||!!ns?.on,st=ns?.style||'outline';
+        const ns=gpNsCfg(),nsOn=v==='nosource',st=ns?.style||'outline';
         ['--gp-ns-color','--gp-ns-w','--gp-ns-op','--gp-ns-text'].forEach(k=>stage.style.removeProperty(k));
         if(ns){stage.style.setProperty('--gp-ns-color',ns.color);stage.style.setProperty('--gp-ns-w',ns.width+'px');stage.style.setProperty('--gp-ns-op',String(ns.opacity/100));stage.style.setProperty('--gp-ns-text',`"${ns.text}"`);}
         if(!v&&!nsOn)return;
@@ -732,7 +733,7 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
             }
         }catch(error){gpToast(error.message,'error');return;}
         if(n&&v)n.textContent=k===1?i18n('1 case repérée'):i18n('{n} cases repérées',{n:k});
-        // ⚠ la légende « Sans source » (si le design la demande)
+        // ⚠ la légende « Sans source » (si le design la demande) : seulement quand les repères sont montrés
         if(nsOn&&ns?.legend&&kNs){
             const box=document.createElement('div');box.className='gp-legend';box.dataset.gpLegend='';
             const own=gpTry(()=>TD()?.legendHtml?.(),'');
@@ -923,7 +924,8 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
         if(state.module!=='graphiques')return;
         gpDecorate();
         $('#gp-portraits')?.addEventListener('change',async e=>{gpSet('genealogie-tree-portraits',e.target.checked);await renderGraph();});
-        $('#gp-marks')?.addEventListener('change',e=>{gpSet('genealogie-graph-marks',e.target.value);gpApplyMarks();});
+        // « Sans source » allumé ou éteint : l'arbre est redessiné (drapeaux du serveur, cases du design) ; une étiquette ou une branche : les repères seuls
+        $('#gp-marks')?.addEventListener('change',e=>{const was=gpNsShown();gpSet('genealogie-graph-marks',e.target.value);if(was!==gpNsShown()&&TD())renderGraph();else gpApplyMarks();});
         $('#gp-unhide')?.addEventListener('click',()=>{gpHidden.clear();gpApplyHidden();});
         $$('#workspace [data-tree-add-parent]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();gpAddRelation(Number(b.dataset.treeAddParent),'parent');}));
         $('#gp-lite')?.addEventListener('click',gpOpenLite);
