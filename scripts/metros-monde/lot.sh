@@ -24,6 +24,9 @@ one() { # kind id : sources (si pas déjà prêtes), Wikidata, pack
   [ -s "$SRC/$1-$2/osm.opl" ] || bash "$HERE/sources.sh" "$1" "$2" "$SRC" || return 1
   node "$WD" "$1" "$2" "$SRC" && node "$HERE/build.js" "$1" "$2" "$SRC" "$OUT"
 }
+# journal de la mémoire toutes les 15 s (pour comprendre un arrêt brutal de la machine GitHub, vu sur europe/ukraine)
+( while sleep 15; do free -m 2>/dev/null | awk -v t="$(date +%H:%M:%S)" '/^Mem/{m=$3" Mo utilisés, "$7" Mo dispo"} /^Swap/{s=$3" Mo"} END{print "  · " t " mémoire : " m ", échange " s}'; done ) &
+MEMLOG=$!; trap 'kill $MEMLOG 2>/dev/null' EXIT
 mapfile -t LINES < <(node "$HERE/plan.js" lot "$LOTS" "$N")
 [ "${#LINES[@]}" -gt 0 ] || { echo "lot $N vide ou inconnu" >&2; exit 1; }
 mapfile -t GS < <(printf '%s\n' "${LINES[@]}" | awk '{print $1}' | awk '!seen[$0]++')
@@ -39,6 +42,7 @@ for G in "${GS[@]}"; do
   if [ "${#TODO[@]}" -eq 0 ]; then echo "::endgroup::"; continue; fi
   # 2. l'extrait, une fois
   PBF="$(bash "$HERE/sources.sh" extrait "$G" "$SRC")" || { for x in "${TODO[@]}"; do note "raté (extrait $G) : $x"; done; echo "::endgroup::"; continue; }
+  echo "  · $(date +%H:%M:%S) extrait prêt : $(du -h "$PBF" 2>/dev/null | cut -f1)"
   D="$(osmium fileinfo -g header.option.osmosis_replication_timestamp "$PBF" 2>/dev/null || true)"
   VS=(); PS=()
   for x in "${TODO[@]}"; do set -- $x
@@ -46,6 +50,7 @@ for G in "${GS[@]}"; do
   done
   # 3. les pays (tout l'extrait), puis les villes en une seule lecture
   for c in "${PS[@]}"; do if bash "$HERE/sources.sh" pays "$c" "$SRC"; then :; else note "raté (sources) : pays $c"; fi; done
+  echo "  · $(date +%H:%M:%S) découpage de ${#VS[@]} villes"
   if [ "${#VS[@]}" -gt 0 ]; then bash "$HERE/sources.sh" decoupe "$G" "$SRC" "${VS[@]}" || echo "::warning::découpage raté pour $G : chaque ville relira l'extrait"; fi
   for c in "${PS[@]}"; do
     if [ -s "$SRC/pays-$c/osm.opl" ] && { one pays "$c" || one pays "$c"; }; then note "fait : pays $c"; else note "raté : pays $c"; fi
