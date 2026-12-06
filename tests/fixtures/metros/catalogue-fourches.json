@@ -1,0 +1,9 @@
+{
+ "_": "Catalogue d’essai (inventé) : tests/test-metros-branches.js — Lutèce (branches, trains de banlieue, lignes futures) et Tannburg (S-Bahn)",
+ "liensSeulement": [],
+ "villes": [
+  {"p": "lutece", "c": "FR", "n": "Lutèce", "lat": 48.86, "lon": 2.35, "r": 10, "geofabrik": "europe/france/ile-de-france"},
+  {"p": "tannburg", "c": "DE", "n": "Tannburg", "lat": 50.0, "lon": 8.0, "r": 8, "geofabrik": "europe/germany/hessen"}
+ ],
+ "pays": []
+}

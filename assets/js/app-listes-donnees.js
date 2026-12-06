@@ -52,7 +52,7 @@
     const toast = (m, k) => A().toast?.(m, k);
     const kiosk = () => document.body.classList.contains('is-kiosk');
     const GROUPS = [['Mes listes', '📒'], ['La personne', '👤'], ['Le lieu', '📍'], ['Le monde', '🌍'], ['Chercher', '🔎']]; // 📒 Mes listes : les listes faites soi-même (app-listes-perso.js)
-    const PAGE = 100, MAP_MAX = 1500, EXPORT_MAX = 20000;
+    const PAGE = 100, MAP_MAX = 1500, ZONE_MAX = 3000, EXPORT_MAX = 20000; // 🗺 toute la recherche : 1 500 points ; une zone zoomée : jusqu'à 3 000 (ce qu'on voit, au complet le plus souvent)
     const OVERVIEW = 'donnees';
 
     /* ═════════════ l'annuaire : ce qui est enregistré, avant ou après nous ═════════════ */
@@ -275,7 +275,7 @@
     async function installState(d) { if (!d.installed) return {ok: true}; try { return {ok: !!(await d.installed())}; } catch (e) { return {ok: false, err: e?.message || String(e)}; } }
 
     /* ═════════════ la page d'une liste ═════════════ */
-    const cur = {d: null, base: null, st: null, rows: [], total: 0, more: false, token: 0, seq: 0};
+    const cur = {d: null, base: null, st: null, rows: [], total: 0, more: false, token: 0, seq: 0, zoneSeq: 0, zone: null, all: null, overview: null};
     const ws = () => document.getElementById('workspace');
     const whereOf = d => { try { const w = ext.listesThemes?.whereOf?.(d); if (w) return w; } catch (_) {} return T(groupOf(d)); }; // 🗂 le thème (app-listes-themes.js), sinon le groupe
     /** le fil d'Ariane : « Listes · 🧰 Données », ou « 📊 Données » quand la page est ouverte dans l'onglet du haut (app-donnees-onglet.js) */
@@ -390,7 +390,10 @@
         if (my !== cur.seq) return;
         let found = -1;
         if (find) { found = page.rows.findIndex(r => rowKeyOf(d, r) === find); const keep = Math.max(PAGE, Math.ceil((found + 1) / PAGE) * PAGE); if (page.rows.length > keep) page = {...page, rows: page.rows.slice(0, keep)}; }
-        cur.rows = page.rows; cur.total = page.total; cur.more = page.more; cur.zone = null;
+        cur.rows = page.rows; cur.total = page.total; cur.more = page.more; cur.zone = null; cur.all = null; cur.overview = null; cur.fitZoom = null; cur.noPos = null;
+        // 🗺 une grande liste locale : pas « les 1 500 premières » (souvent toutes au même bout du monde), mais un échantillon réparti sur toute la carte
+        if (st.view === 'map' && d.geo && Array.isArray(page.all) && page.all.length > MAP_MAX) { cur.all = page.all; const sp = spreadRows(page.all, r => geoOf(d, r), MAP_MAX); cur.rows = sp; cur.noPos = sp.noPos; }
+        if (st.view === 'map') cur.overview = cur.rows;
         const c = ws()?.querySelector('[data-ld-count]'); if (c) c.textContent = countText();
         try { if (ext.guerresTemps?.paint?.(res, pageApi())) return; } catch (e) { console.error(e); } // ▶ Dans le temps : la carte année après année (heritage-guerres-temps.js)
         if (st.view === 'map' && d.geo) { paintMap(res); try { ext.listesChoix?.rowsPainted?.(res, cur.rows, pageApi()); } catch (e) { console.error(e); } return; }
@@ -457,7 +460,8 @@
             res.querySelector(`[data-ld-row="${start}"] button, [data-ld-row="${start}"] td`)?.focus?.();
         } catch (e) { toast(e.message, 'error'); btn.disabled = false; }
     }
-    /* 🗺 la carte : zoom, déplacement, points regroupés (heritage-mini-carte.js) ; au plus MAP_MAX points, et on dit combien */
+    /* 🗺 la carte : zoom, déplacement, points regroupés (heritage-mini-carte.js) ; au plus MAP_MAX points (une grande liste : répartis sur toute
+     * la carte, pas les premiers), puis en zoomant ceux de ce qu'on voit, tout seuls (autoZone, jusqu'à ZONE_MAX) ; on dit combien */
     function paintMap(res) {
         const d = cur.d, st = cur.st, pts = [], rows = [];
         ws()?.querySelector('[data-ld-back-map]')?.remove();
@@ -484,22 +488,28 @@
             const go = () => { try { d.open(rows[i]); } catch (e) { toast(e.message, 'error'); } };
             m.addEventListener('click', go); m.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
         });
-        const noPos = cur.rows.length - rows.length, capped = !cur.zone && (cur.more || cur.total > cur.rows.length);
+        const noPos = cur.zone ? 0 : cur.noPos ?? cur.rows.length - rows.length, capAll = cur.more || cur.total > (cur.overview || cur.rows).length + (cur.noPos || 0), capped = !cur.zone && capAll;
         const noteBox = res.querySelector('[data-ld-map-note]');
         const paintNote = zoomedIn => {
             if (!noteBox) return;
             const shown = rows.length === 1 ? T('1 point sur la carte') : T('{n} points sur la carte', {n: nf(rows.length)});
             const parts = [`<b>${esc(shown)}</b>`];
-            if (cur.zone) parts.push(esc(cur.zone.total > rows.length ? T('les {n} premiers de cette zone (il y en a {t})', {n: nf(rows.length), t: nf(cur.zone.total)}) : T('tous ceux de cette zone')));
-            else if (capped) parts.push(esc(T('sur {t} lignes : seulement les {n} premières sont placées.', {t: cur.more ? T('plus de {n}', {n: nf(cur.total)}) : nf(cur.total), n: nf(cur.rows.length)})));
+            if (cur.zone) parts.push(esc(cur.zone.total > rows.length ? (cur.zone.near ? T('les {n} plus près du centre de cette zone (il y en a {t})', {n: nf(rows.length), t: nf(cur.zone.total)}) : T('{n} répartis dans cette zone (il y en a {t})', {n: nf(rows.length), t: nf(cur.zone.total)})) : T('tous ceux de cette zone')));
+            else if (capped) parts.push(esc(cur.all ? T('sur {t} lignes : {n} placées, réparties sur toute la carte.', {t: nf(cur.total), n: nf(rows.length)}) : T('sur {t} lignes : seulement les {n} premières sont placées.', {t: cur.more ? T('plus de {n}', {n: nf(cur.total)}) : nf(cur.total), n: nf(cur.rows.length)})));
             if (noPos > 0) parts.push(esc(noPos === 1 ? T('1 ligne sans position') : T('{n} lignes sans position', {n: nf(noPos)})));
             let act = '';
             if (cur.zone) act = `<button type="button" class="button small secondary" data-ld-zone-reset>↺ ${esc(T('Toute la recherche'))}</button>`;
-            else if (capped) act = zoomedIn ? `<button type="button" class="button small" data-ld-zone>⤓ ${esc(T('Charger les points de cette zone'))}</button>` : `<small class="muted">${esc(T('Zoome sur une région pour charger ses points, ou ajoute un critère.'))}</small>`;
+            else if (capped) act = cur.zoneBusy ? `<small class="muted" data-ld-zone-busy>${esc(T('On charge les points de cette zone…'))}</small>` : zoomedIn && cur.zoneWhy ? `<small class="muted">${esc(cur.zoneWhy)}</small>` : `<small class="muted">${esc(T('Zoome sur une région : ses points se chargent tout seuls.'))}</small>`;
             noteBox.innerHTML = `<span>${parts.join(' · ')}</span>${act}`;
         };
         paintNote(false);
-        res.querySelector('.h-map')?.addEventListener('minimap-view', e => { const z = e.detail || {}; paintNote(z.zoom > (z.fitZoom ?? 0) + 0.9); });
+        // 🗺 en zoomant ou en se déplaçant : les points de ce qu'on voit se chargent tout seuls (une grande liste) ; dézoomé : de nouveau toute la recherche
+        res.querySelector('.h-map')?.addEventListener('minimap-view', e => { const z = e.detail || {};
+            if (!cur.zone && !Number.isFinite(cur.fitZoom) && Number.isFinite(z.fitZoom)) cur.fitZoom = z.fitZoom;
+            const zoomedIn = z.zoom > (cur.fitZoom ?? z.fitZoom ?? 0) + 0.9; paintNote(zoomedIn);
+            if (capAll) autoZone(res, z, zoomedIn); });
+        // ⤢ Tout voir, sur la carte d'une zone : toute la recherche (pas seulement la zone)
+        res.querySelector('.h-map')?.addEventListener('click', e => { if (cur.zone && e.target.closest?.('[data-mm-fit]')) { e.preventDefault(); e.stopPropagation(); resetZone(); } }, true);
         const ctl = ext.miniMapOf?.(res);
         res.__ldMapRows = rows;
         const cf = CF?.attach(res, {card: i => (rows[i] ? pointCard(d, st, rows[i]) : null), label: i => (rows[i] ? pointTitle(d, rows[i]).title : ''), sub: i => (rows[i] ? pointDate(d, rows[i], true) : ''),
@@ -565,30 +575,73 @@
         if (kind === 'open') { try { cur.d.open(r); } catch (e) { toast(e.message, 'error'); } return; } // ↗ Ouvrir : la page de la ligne (ex. la commune)
         if (kind === 'line') { const key = rowKeyOf(cur.d, r); cur.backMap = {view: ext.miniMapOf?.(res)?.getView?.() || null, key}; cur.findRow = key; cur.st.view = 'table'; rerun(); }
     }
-    /** « Charger les points de cette zone » : les lignes dont la position est dans le cadre de la carte (filtre sur place ; ou le serveur
-     *  cherche dans le cercle qui contient le cadre, et on garde ce qui est dans le cadre) */
-    async function loadZone(btn) {
+    /** ↺ Toute la recherche (ou ⤢ Tout voir de la carte d'une zone) : de nouveau l'échantillon de toute la recherche, cadré sur lui */
+    function resetZone() {
+        const r = ws()?.querySelector('[data-ld-results]'); clearTimeout(cur.zoneT); ++cur.zoneSeq; cur.zone = null; cur.zoneBusy = false; cur.zoneWhy = '';
+        if (!r || !cur.overview) return refresh();
+        cur.rows = cur.overview; cur.mapView = null; cur.fitZoom = null; paintMap(r);
+    }
+    /** les lignes d'une grande liste, réparties sur la carte : une grille sur le cadre (box, sinon celui des lignes), chaque case donne
+     *  à son tour sa première ligne (dans l'ordre de la liste), jusqu'à cap ; renvoie aussi noPos (les lignes sans position) */
+    function spreadRows(rows, gf, cap, box = null) {
+        const P = []; let noPos = 0, s = 90, n = -90, w = 180, e = -180;
+        for (const r of rows) { const g = gf(r); if (!g || !Number.isFinite(+g[0]) || !Number.isFinite(+g[1])) { noPos++; continue; } const la = +g[0], lo = +g[1]; P.push([r, la, lo]); if (!box) { if (la < s) s = la; if (la > n) n = la; if (lo < w) w = lo; if (lo > e) e = lo; } }
+        if (box) ({south: s, north: n, west: w, east: e} = box);
+        let out;
+        if (P.length <= cap) out = P.map(x => x[0]);
+        else {
+            const G = Math.max(8, Math.ceil(Math.sqrt(cap * 2))), dy = (n - s) || 1, dx = (e - w) || 1, cells = new Map();
+            for (const p of P) { const cy = Math.min(G - 1, Math.max(0, Math.floor((p[1] - s) / dy * G))), cx = Math.min(G - 1, Math.max(0, Math.floor((p[2] - w) / dx * G))), k = cy * G + cx; let c = cells.get(k); if (!c) cells.set(k, c = []); c.push(p[0]); }
+            const lists = [...cells.values()]; out = [];
+            for (let i = 0; out.length < cap; i++) { let any = false; for (const c of lists) { if (i < c.length) { out.push(c[i]); any = true; if (out.length >= cap) break; } } if (!any) break; }
+        }
+        out.noPos = noPos; return out;
+    }
+    const inBoxOf = b => g => { let lon = +g[1]; while (lon < b.west) lon += 360; while (lon >= b.west + 360) lon -= 360; return +g[0] >= b.south && +g[0] <= b.north && lon <= b.east; };
+    const boxIn = (a, b) => a.south >= b.south - 1e-9 && a.north <= b.north + 1e-9 && a.west >= b.west - 1e-9 && a.east <= b.east + 1e-9;
+    /** 🗺 après un mouvement de la carte d'une grande liste : zoomé → les points du cadre (s'ils ne sont pas déjà là) ; dézoomé → toute la recherche */
+    function autoZone(res, z, zoomedIn) {
+        clearTimeout(cur.zoneT);
+        if (!zoomedIn) {
+            cur.zoneWhy = '';
+            if (cur.zone || cur.zoneBusy) { cur.zoneBusy = false; ++cur.zoneSeq; cur.zone = null; cur.rows = cur.overview || cur.rows; cur.mapView = z.view || null; paintMap(res); }
+            return;
+        }
+        const b = z.bounds; if (!b) return;
+        if (cur.zone && cur.zone.box && boxIn(b, cur.zone.box) && (cur.zone.total <= cur.zone.n || z.zoom < cur.zone.z + 0.9)) return; // déjà là (ou rien de plus à montrer en zoomant)
+        cur.zoneT = setTimeout(() => { if (res.isConnected) loadZone(null, {auto: true}); }, 150);
+    }
+    /** « Charger les points de cette zone » (tout seul en zoomant) : les lignes dont la position est dans le cadre de la carte (liste locale :
+     *  filtrées sur place, réparties si trop nombreuses ; sinon le serveur cherche dans le cercle qui contient le cadre, les plus proches du centre d'abord) */
+    async function loadZone(btn, {auto = false} = {}) {
         const res = ws()?.querySelector('[data-ld-results]'), ctl = ext.miniMapOf?.(res), b = ctl?.bounds(); if (!b) return;
-        const d = cur.d, st = cur.st, view = ctl.getView(), my = cur.seq;
-        const inBox = g => { let lon = g[1]; while (lon < b.west) lon += 360; while (lon >= b.west + 360) lon -= 360; return g[0] >= b.south && g[0] <= b.north && lon <= b.east; };
-        btn.disabled = true; btn.textContent = T('On cherche…');
+        const d = cur.d, st = cur.st, view = ctl.getView(), my = cur.seq, zs = cur.zoneSeq = (cur.zoneSeq || 0) + 1;
+        const inBox = inBoxOf(b), busy = on => { cur.zoneBusy = on; const n = res.querySelector('[data-ld-map-note] small'); if (on && n) n.textContent = T('On charge les points de cette zone…'); };
+        if (btn) { btn.disabled = true; btn.textContent = T('On cherche…'); }
+        busy(true);
         try {
-            let found;
-            if (!d.query) found = (await fetchPage(d, st, 0, MAP_MAX)).all.filter(r => { const g = geoOf(d, r); return g && inBox(g); });
-            else {
+            let found, near = false;
+            if (!d.query) {
+                const all = cur.all || (await fetchPage(d, st, 0, MAP_MAX)).all;
+                const inside = all.filter(r => { const g = geoOf(d, r); return g && inBox(g); });
+                found = spreadRows(inside, r => geoOf(d, r), ZONE_MAX, b); if (inside.length > found.length) found.truncated = inside.length;
+            } else {
                 const lat = (b.north + b.south) / 2, lon = (b.west + b.east) / 2, r = Math.max(km(lat, lon, b.north, b.west), km(lat, lon, b.south, b.east), km(lat, lon, b.north, b.east), km(lat, lon, b.south, b.west));
-                if (r > 3000) { toast(T('Zoome encore un peu : la zone est trop grande.')); btn.disabled = false; paintMap(res); return; }
-                const zst = st.near ? st : {...st, near: {lat, lon, km: Math.ceil(r), title: ''}, sort: st.sort || ''};
-                const page = await fetchPage(d, zst, 0, MAP_MAX);
+                if (r > 3000) { cur.zoneBusy = false; if (auto) { cur.zoneWhy = T('Zoome encore un peu : la zone est trop grande.'); paintMap(res); return; } toast(T('Zoome encore un peu : la zone est trop grande.')); if (btn) btn.disabled = false; paintMap(res); return; }
+                const zst = st.near ? st : {...st, near: {lat, lon, km: Math.ceil(r), title: ''}, sort: '_km', dir: 'asc'}; near = !st.near;
+                const page = await fetchPage(d, zst, 0, ZONE_MAX);
                 found = page.rows.filter(x => { const g = geoOf(d, x); return g && inBox(g); }).map(x => (st.near ? x : (({_km, ...o}) => o)(x)));
                 if (page.total > page.rows.length) found.truncated = page.total;
             }
-            if (my !== cur.seq) return;
+            if (my !== cur.seq || zs !== cur.zoneSeq) return;
             const total = found.truncated ? Math.max(found.length, found.truncated) : found.length;
-            cur.zone = {total}; cur.rows = found.slice(0, MAP_MAX); cur.mapView = view;
+            cur.zoneBusy = false; cur.zoneWhy = '';
+            cur.zone = {total, box: b, z: view.zoom, n: Math.min(found.length, ZONE_MAX), near: near && total > found.length}; cur.rows = found.slice(0, ZONE_MAX); cur.mapView = view;
             paintMap(res);
         } catch (e) {
-            console.error(e); btn.disabled = false; btn.textContent = '⤓ ' + T('Charger les points de cette zone');
+            console.error(e); cur.zoneBusy = false; if (btn) { btn.disabled = false; btn.textContent = '⤓ ' + T('Charger les points de cette zone'); }
+            if (zs !== cur.zoneSeq) return;
+            if (auto) { cur.zoneWhy = T('Cette liste ne sait pas chercher dans une zone de la carte : ajoute plutôt un critère (📍 Autour de…).'); paintMap(res); return; }
             toast(T('Cette liste ne sait pas chercher dans une zone de la carte : ajoute plutôt un critère (📍 Autour de…).'), 'error');
         }
     }
@@ -790,7 +843,7 @@
             if (t.closest('[data-ld-clear]')) { cur.st = {...blank(), view: cur.st.view, hide: cur.st.hide, gps: cur.st.gps, chips: cur.st.chips, dview: cur.st.dview}; if (q) q.value = ''; return rerun(); }
             if (t.closest('[data-ld-cols]')) return openCols();
             if ((b = t.closest('[data-ld-zone]'))) return loadZone(b);
-            if (t.closest('[data-ld-zone-reset]')) return refresh();
+            if (t.closest('[data-ld-zone-reset]')) return resetZone();
             if (t.closest('[data-ld-back-map-go]')) { const b0 = cur.backMap; cur.backMap = null; if (b0?.view) cur.mapView = b0.view; cur.mapReopen = b0?.key || null; cur.st.view = 'map'; return rerun(); }
             if ((b = t.closest('[data-ld-gps-copy]'))) { const g = geoOf(cur.d, cur.rows[Number(b.dataset.ldGpsCopy)] || {}); if (g) copyText(gpsPlain(g)).then(ok => toast(ok ? T('Coordonnées copiées : {v}', {v: gpsPlain(g)}) : T('Copie impossible : {v}', {v: gpsPlain(g)}), ok ? undefined : 'error')); return; }
             if ((b = t.closest('[data-ld-gps-map]'))) { const g = geoOf(cur.d, cur.rows[Number(b.dataset.ldGpsMap)] || {}); if (g) { cur.mapView = {lat: g[0], lon: g[1], zoom: 13}; cur.mapFocus = g; cur.st.view = 'map'; rerun(); } return; }
@@ -838,7 +891,7 @@
         if (st.module === 'listes') { app.renderSidebar?.(); ext.lists[k]?.(++st.workspaceToken); } else app.setModule?.('listes');
     }
     /** ouvrir une liste de données d'ailleurs, déjà filtrée : LCNDA_EXT.dataListsEngine.open('hist_gares', {near: {lat, lon, km, title}}) */
-    ext.dataListsEngine = {open: (id, preset) => { const d = all().find(x => x.id === id); if (d) openKey(d.link ? null : keyOf(d), preset); }, keyOf, list: () => all(), applyLocal: localFilter, fetchPage, stateOf, critText, periodText, nearText, buildQuery,
+    ext.dataListsEngine = {open: (id, preset) => { const d = all().find(x => x.id === id); if (d) openKey(d.link ? null : keyOf(d), preset); }, keyOf, list: () => all(), applyLocal: localFilter, fetchPage, spreadRows, stateOf, critText, periodText, nearText, buildQuery,
         render: (d, token) => renderList(d, token), crumb, overview: token => renderOverview(token), sync: () => sync(), openKey, forget, loadAll, isInstalled, installState, forgetInstalls, shown, groupOf, geoOf, periodOf, km, fold, page: () => (cur.d && ws()?.querySelector('.ld-page') ? pageApi() : null), blank, sortRows, viewDef};
 
     /* ═════════════════════════════════════════════════════════════════════════════════════════

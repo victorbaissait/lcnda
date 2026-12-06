@@ -182,7 +182,7 @@
             const ys = all.map(r => yearOf(d, r)).filter(Number.isFinite);
             body = `${c.view === 'count' ? `<div class="atd-big">${nf(res.total)}${res.more ? '+' : ''} <small>${esc(T('lignes'))}</small></div>` : ''}${chartHtml(ys, c.chart)}`;
         } else if (c.view === 'map' && ext.miniMap && d.geo) {
-            const pts = all.slice(0, 300).map(r => { const g = E().geoOf?.(d, r); return g ? {lat: g[0], lon: g[1], label: rowTitle(d, r)} : null; }).filter(Boolean);
+            const pts = (all.length > 300 && E().spreadRows ? E().spreadRows(all, r => E().geoOf?.(d, r), 300) : all.slice(0, 300)).map(r => /* 🗺 une grande liste : 300 points répartis sur la carte, pas les 300 premiers */ { const g = E().geoOf?.(d, r); return g ? {lat: g[0], lon: g[1], label: rowTitle(d, r)} : null; }).filter(Boolean);
             body = `${ext.miniMap(pts, [], {height: c.size === 'S' ? 160 : 220})}<small class="muted">${esc(T('Lignes : {n}', {n: nf(res.total)}))}</small>`;
         } else if (c.view === 'table') {
             const cs = cellsOf(d, c);

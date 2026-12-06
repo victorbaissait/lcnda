@@ -228,7 +228,9 @@
             this.gCircles.setAttribute('class', 'mm-circles'); this.gLines.setAttribute('class', 'mm-lines'); this.gClusters.setAttribute('class', 'mm-clusters');
             svg.insertBefore(this.gLines, svg.firstChild); svg.insertBefore(this.gCircles, svg.firstChild); svg.appendChild(this.gClusters);
             svg.setAttribute('preserveAspectRatio', 'none');
-            this.lineEls = this.paths.map(p => { const l = document.createElementNS(SVGNS, 'polyline'); l.setAttribute('fill', 'none'); l.setAttribute('stroke', p.color || '#0066cc'); l.setAttribute('stroke-width', p.width || 3); if (p.dashed) l.setAttribute('stroke-dasharray', '8 6'); l.setAttribute('stroke-linecap', 'round'); l.setAttribute('stroke-linejoin', 'round'); l.setAttribute('opacity', '.9'); this.gLines.appendChild(l); return l; });
+            this.lineEls = this.paths.map(p => { const l = document.createElementNS(SVGNS, 'polyline'); l.setAttribute('fill', 'none'); l.setAttribute('stroke', p.color || '#0066cc'); l.setAttribute('stroke-width', p.width || 3); if (p.dashed) l.setAttribute('stroke-dasharray', typeof p.dashed === 'string' && /^[\d. ]{1,20}$/.test(p.dashed) ? p.dashed : '8 6'); l.setAttribute('stroke-linecap', 'round'); l.setAttribute('stroke-linejoin', 'round'); l.setAttribute('opacity', String(Number.isFinite(p.opacity) ? Math.max(0, Math.min(1, p.opacity)) : 0.9));
+                if (p.cls) l.setAttribute('class', String(p.cls)); if (p.key) l.dataset.mmLine = String(p.key); if (p.label) { const t = document.createElementNS(SVGNS, 'title'); t.textContent = String(p.label); l.appendChild(t); } // trajets : pointillé et opacité au choix, nom au survol
+                this.gLines.appendChild(l); return l; });
             this.circleEls = this.circles.map(c => { const l = document.createElementNS(SVGNS, 'polygon'); l.setAttribute('class', 'mm-circle'); if (c.color) l.style.stroke = c.color; this.gCircles.appendChild(l); return l; });
             this.clusterEls = [];
             const live = cfg.interactive !== false; // interactive: false → carte posée dans un autre outil qui a ses propres gestes (ex. Tableaux)

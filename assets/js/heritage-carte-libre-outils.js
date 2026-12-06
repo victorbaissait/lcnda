@@ -635,13 +635,13 @@
         if (p.yearFrom || p.yearTo) st.period = {from: num(p.yearFrom, -9999), to: num(p.yearTo, 9999), mode: 'overlap'};
         if (p.near?.km && Number.isFinite(+p.near.lat)) st.near = {lat: +p.near.lat, lon: +p.near.lon, km: +p.near.km, title: p.near.title || ''};
         const dv = En.viewDef ? En.viewDef(d, st) : d, max = clamp(num(p.max, 3000), 10, 10000);
-        const r = await En.fetchPage(dv, st, 0, max), rows = r.all ? r.all.slice(0, max) : r.rows || [];
+        const r = await En.fetchPage(dv, st, 0, max), spread = !!(r.all && r.all.length > max && En.spreadRows), rows = spread ? En.spreadRows(r.all, x => En.geoOf(dv, x), max) : r.all ? r.all.slice(0, max) : r.rows || []; // une grande liste : max points répartis sur la carte, pas les premiers
         const fields = (d.fields || []).filter(f => f.type !== 'url').slice(0, 12), first = fields.find(f => f.type === 'text') || fields[0];
         const fs = []; rows.forEach(row => { const g = En.geoOf(dv, row); if (!g || !Number.isFinite(+g[0]) || !Number.isFinite(+g[1]) || Math.abs(g[0]) > 90 || Math.abs(g[1]) > 180) return; const pp = {}; fields.forEach(f => { const v = row[f.key]; if (v != null && v !== '' && typeof v !== 'object') pp[f.label || f.key] = v; });
             const P = cleanProps(pp); let nm = ''; try { nm = d.cardTitle?.(row) || (first ? row[first.key] : '') || ''; } catch (_) {} P.name = String(nm).slice(0, 120); const per = En.periodOf(dv, row); if (per) { P._year = per[0]; P._date = String(per[0]); }
             fs.push(feat({type: 'Point', coordinates: [+g[1], +g[0]]}, P)); });
         const total = Number(r.total) || rows.length;
-        return FC(fs, {attribution: d.source ? T(d.source) : '', ...(total > rows.length || r.more ? {notice: {text: T('Les {n} premières lignes sur {t} (resserre la période ou la distance).', {n: rows.length, t: total})}} : {})});
+        return FC(fs, {attribution: d.source ? T(d.source) : '', ...(total > rows.length || r.more ? {notice: {text: spread ? T('{n} lignes réparties sur la carte, sur {t} (resserre la période ou la distance pour les avoir toutes).', {n: rows.length, t: total}) : T('Les {n} premières lignes sur {t} (resserre la période ou la distance).', {n: rows.length, t: total})}} : {})});
     }
 
     /* ═════════════ Les fenêtres (au-dessus de l'outil plein écran) ═════════════ */

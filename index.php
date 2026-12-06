@@ -219,7 +219,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/cartes-perso.css?v=1">
     <link rel="stylesheet" href="assets/css/cartes-nouvelles.css?v=3">
     <link rel="stylesheet" href="assets/css/communes-monde.css?v=4"><!-- 🏘 communes du monde sur la Carte hors ligne (heritage-communes-monde.js) -->
-    <link rel="stylesheet" href="assets/css/metros.css?v=5"><!-- 🚇 métros, trams et gares du monde (heritage-metros.js) -->
+    <link rel="stylesheet" href="assets/css/metros.css?v=6"><!-- 🚇 métros, trams et gares du monde (heritage-metros.js) -->
     <link rel="stylesheet" href="assets/css/traitement-texte.css?v=6">
     <link rel="stylesheet" href="assets/css/site-web.css?v=17">
     <link rel="stylesheet" href="assets/css/editeurs.css?v=4">
@@ -1296,7 +1296,7 @@ header('X-Content-Type-Options: nosniff');
 <script>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=2"></script>
 <?= i18n_page_script() ?>
-<script src="assets/js/app-i18n.js?v=140"></script>
+<script src="assets/js/app-i18n.js?v=141"></script>
 <script>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond.js?v=13" defer></script>
 <script src="assets/js/app-accord.js?v=1" defer></script>
@@ -1399,7 +1399,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-sidegroups.js?v=17" defer></script>
 <script src="assets/js/app-reordonner.js?v=3" defer></script>
 <script src="assets/js/app-listes.js?v=76" defer></script>
-<script src="assets/js/app-listes-donnees.js?v=27" defer></script>
+<script src="assets/js/app-listes-donnees.js?v=28" defer></script>
 <script src="assets/js/app-carte-fiche.js?v=3" defer></script><!-- 🗺 la fiche d'un point de carte (bulle, 📌 panneau, feuille en bas), sans quitter la carte -->
 <script src="assets/js/app-listes-themes.js?v=12" defer></script><!-- 🗂 Listes → Données par thème (20 thèmes), recherche sur toutes les listes ; Réglages → 🧰 Listes de données -->
 <script src="assets/js/app-listes-reunies.js?v=10" defer></script><!-- 🔀 listes réunies (🌋 Séismes réunis) : plusieurs sources, sans doublons -->
@@ -1422,8 +1422,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-graphiques.js?v=33" defer></script>
 <script src="assets/js/app-side-folders.js?v=4" defer></script>
 <script src="assets/js/sea-route.js?v=1" defer></script>
-<script src="assets/js/heritage.js?v=54" defer></script>
-<script src="assets/js/heritage-mini-carte.js?v=5" defer></script>
+<script src="assets/js/heritage.js?v=55" defer></script>
+<script src="assets/js/heritage-mini-carte.js?v=6" defer></script>
 <script src="assets/js/app-selection.js?v=4" defer></script>
 <script src="assets/js/app-sources-liste.js?v=4" defer></script>
 <script src="assets/js/heritage-tools.js?v=23" defer></script>
@@ -1470,7 +1470,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-columns.js?v=10" defer></script>
 <script src="assets/js/heritage-atelier-widgets.js?v=13" defer></script>
 
-<script src="assets/js/heritage-atelier-donnees.js?v=5" defer></script><!-- 📊 Données téléchargées : widget du projet, widget du tableau de bord, élément de l’Atelier -->
+<script src="assets/js/heritage-atelier-donnees.js?v=6" defer></script><!-- 📊 Données téléchargées : widget du projet, widget du tableau de bord, élément de l’Atelier -->
 <script src="assets/js/heritage-voters.js?v=12" defer></script>
 <script src="assets/js/heritage-widgets.js?v=63" defer></script>
 <script src="assets/js/heritage-shortcuts.js?v=21" defer></script>
@@ -1832,7 +1832,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-carte-libre-sources.js?v=3" defer></script><!-- 🗺 Carte libre : sources (arrondissements PLM, rues OpenStreetMap, vieux plans, lieux de la famille à l’adresse) ; s’enregistre auprès de heritage-carte-libre.js -->
 <script src="assets/js/heritage-carte-libre-export.js?v=2" defer></script><!-- 🖌 Carte à dessiner : « 📤 Envoyer vers… », page HTML autonome, liée / figée, vivants masqués à l’export (vague 2) -->
 <script src="assets/js/heritage-carte-libre-planche.js?v=2" defer></script><!-- 🖌 Carte à dessiner : planche de villes côte à côte et atlas une page par ville (vague 2) -->
-<script src="assets/js/heritage-carte-libre-outils.js?v=5" defer></script><!-- 🖌 Carte à dessiner : outils (zone à X km, réunir, découper, temps), « ➕ Ajouter des données » (généalogie, listes de l’app, fichiers GeoJSON / Shapefile / GPX / KML / CSV…), 📅 calendriers (vague 2) -->
+<script src="assets/js/heritage-carte-libre-outils.js?v=6" defer></script><!-- 🖌 Carte à dessiner : outils (zone à X km, réunir, découper, temps), « ➕ Ajouter des données » (généalogie, listes de l’app, fichiers GeoJSON / Shapefile / GPX / KML / CSV…), 📅 calendriers (vague 2) -->
 <script src="assets/js/heritage-carte-libre-sig.js?v=2" defer></script><!-- 🖌 Carte à dessiner, vague 3 « façon QGIS » : questions (sans eval), géométrie (mesures, comptes par zone, le plus proche, Voronoï, enveloppes), relief, exports GeoJSON / KML / GPX / CSV / GeoPackage, style par règles, zoom, grille -->
 <script src="assets/js/heritage-carte-libre-sig-ui.js?v=4" defer></script><!-- 🖌 Carte à dessiner, vague 3 : les fenêtres et les modes (dessin, règle, calage, table, analyses, relief, cadastre, rideau, vues, export des données, groupes) -->
 <script src="assets/js/heritage-diagram-calques.js?v=2" defer></script><!-- 🗂 Diagrammes de carte : Calques (masquer, verrouiller, ordre, police), plus de réglages (frontières, mer, vignettes, papier ancien, parties cachées), « ✏ Dessin vectoriel » lié -->
@@ -1890,7 +1890,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-lot-n2-chiffres.js?v=3" defer></script>
 <script src="assets/js/app-grands-packs.js?v=14" defer></script><!-- 📦 grands packs des lots K, L, U (métros, trams et gares), V (galeries) et W (communes du monde), installés à la demande (lib/grands_packs.php) -->
 <script src="assets/js/heritage-communes-monde.js?v=4" defer></script><!-- 🏘 communes des autres pays, téléchargées pays par pays (cartes des diagrammes, Mes grilles, Carte libre) -->
-<script src="assets/js/heritage-metros.js?v=9" defer></script><!-- 🚇 métros, trams et gares du monde, téléchargés ville par ville et pays par pays (🧰 Données, fiche d’une station, plan de métro d’un vrai réseau, près de chez l’ancêtre) -->
+<script src="assets/js/heritage-metros.js?v=10" defer></script><!-- 🚇 métros, trams et gares du monde, téléchargés ville par ville et pays par pays (🧰 Données, fiche d’une station, plan de métro d’un vrai réseau, près de chez l’ancêtre) -->
 <script src="assets/js/heritage-telech-k.js?v=7" defer></script>
 <script src="assets/js/heritage-telech-l.js?v=4" defer></script><!-- 🌐 Les équivalents d’ailleurs (lot L) -->
 <script src="assets/js/heritage-telech-j.js?v=2" defer></script>

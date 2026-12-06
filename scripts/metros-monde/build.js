@@ -9,7 +9,11 @@
  *   node scripts/metros-monde/build.js index <dossier de sortie>       (l'index refait depuis le catalogue, en gardant ce qui est connu)
  * Le pack (gzip, JSON) : tu-metro_<pays>_<p>.json.gz ou tu-gares_<pays>.json.gz :
  *   {v, kind: ville|pays, pack, c, n, built, source, licence, attribution, urls, osmDate,
- *    lines: [{id, ref, name, mode, colour, network, opened, closed, state, wd, osm, stops: [id de station…], geo: [[[lat, lon]…]…] (le tracé, ville)}],
+ *    lines: [{id, ref, name, mode, colour, network, opened, closed, state, wd, osm, stops: [id de station…], geo: [[[lat, lon]…]…] (le tracé, ville),
+ *            br: [[id…]…] (PACK_V 2 : chaque branche de la ligne, dans l'ordre, si elle en a plusieurs ; stops reste la plus longue),
+ *            loop: true (une vraie boucle : roundtrip=yes)}] ; mode « train » (ville, PACK_V 2) : RER, Transilien, S-Bahn… (trains de banlieue),
+ *    fut: {lines: [...], rows: [...]} (ville, PACK_V 2) : lignes et stations en travaux ou en projet (state construction | proposed,
+ *            opened = l'année prévue) ; à part pour que les versions d'avant de l'app ne les montrent pas comme ouvertes,
  *    exits: {id de station: [[lat, lon, numéro, nom, fauteuil y|n|l, stairs|esc|lift, 1 = sortie seulement, osm]…]} (ville),
  *    fields: [...], rows: [[…], …] (les stations, gares, arrêts), old: [anciennes voies de tram], systems: [réseaux de tram (pays)],
  *    images: {clé: {d: data:…, a: auteur, l: licence, lu: adresse de la licence, u: page Commons}}}
@@ -29,7 +33,7 @@ const ATTR = '© les contributeurs d’OpenStreetMap (ODbL) ; Wikidata (CC0)';
 const NOW_Y = new Date().getUTCFullYear();
 // la version de la fabrication : un pack déjà déposé, fait depuis la même date OpenStreetMap et la même version, n'est pas refait
 // (plan.js) ; changer ce nombre quand le contenu d'un pack change (nouveau champ, autre filtre…)
-const PACK_V = 1;
+const PACK_V = 2; // 2 : toutes les branches d'une ligne (br, tracé réuni), arrêts remis en ordre, trains de banlieue (train), lignes et stations futures (fut)
 
 /* ───────── OPL (osmium cat -f opl) ───────── */
 const unesc = s => String(s).replace(/%([0-9a-fA-F]+)%/g, (m, h) => String.fromCodePoint(parseInt(h, 16)));
@@ -71,9 +75,20 @@ const ptOf = v => { const m = String(v || '').match(/Point\((-?[\d.]+) (-?[\d.]+
 const LIFE = ['disused', 'abandoned', 'razed', 'demolished', 'historic', 'was'];
 
 /** une station OSM : sa sorte et son état, ou null */
+const STOP_T = ['station', 'halt', 'tram_stop'];
+/** une station future : en travaux ou en projet (construction:railway=station, railway=construction + construction=station, proposed…) */
+function futOf(t) {
+    if (STOP_T.includes(t['construction:railway']) || (t.railway === 'construction' && STOP_T.includes(t.construction))) return {base: t['construction:railway'] || t.construction, fut: 'construction'};
+    if (STOP_T.includes(t['proposed:railway']) || (t.railway === 'proposed' && STOP_T.includes(t.proposed))) return {base: t['proposed:railway'] || t.proposed, fut: 'proposed'};
+    return null;
+}
 function stationKind(t) {
     const rw = t.railway, st = t.station;
     if (rw === 'subway_entrance') return null;
+    const fu = !STOP_T.includes(rw) && futOf(t);
+    if (fu) { let kind = fu.base === 'tram_stop' ? 'tram' : fu.base === 'halt' ? 'halte' : 'gare'; const cs = st || t['construction:station'] || t['proposed:station'];
+        if (cs === 'subway' || t.subway === 'yes') kind = 'metro'; else if (cs === 'light_rail') kind = 'lrt'; else if (cs === 'tram') kind = 'tram';
+        return {kind, closed: false, fut: fu.fut}; }
     let closed = false, base = rw;
     if (!['station', 'halt', 'tram_stop'].includes(rw)) {
         for (const p of LIFE) { const v = t[`${p}:railway`]; if (['station', 'halt', 'tram_stop'].includes(v)) { base = v; closed = true; break; } }
@@ -86,7 +101,7 @@ function stationKind(t) {
     return {kind, closed};
 }
 const MODE_KIND = {subway: 'metro', light_rail: 'lrt', tram: 'tram', trolleybus: 'trolley', funicular: 'funi', monorail: 'metro'};
-const compatible = (kind, mode) => { const k = MODE_KIND[mode]; if (!k) return true; if (k === 'trolley') return true; if (k === 'metro' || k === 'lrt') return ['metro', 'lrt', 'gare', 'halte'].includes(kind); return kind === k || (k === 'tram' && kind === 'lrt'); };
+const compatible = (kind, mode) => { if (mode === 'train') return ['gare', 'halte', 'metro', 'lrt'].includes(kind); const k = MODE_KIND[mode]; if (!k) return true; if (k === 'trolley') return true; if (k === 'metro' || k === 'lrt') return ['metro', 'lrt', 'gare', 'halte'].includes(kind); return kind === k || (k === 'tram' && kind === 'lrt'); };
 
 /* ───────── Wikidata ───────── */
 function wdStations(wd) {
@@ -100,6 +115,8 @@ function wdStations(wd) {
         if (kinds[cls] && x.kind === 'gare') x.kind = kinds[cls];
         const o = yearOf(b.open?.value), c = yearOf(b.close?.value);
         if (o && (!x.open || o < x.open)) x.open = o; if (c && (!x.close || c > x.close)) x.close = c;
+        // 🚧 P5817 (état d'usage) : en travaux (Q12377751), en projet (Q811683, Q30108381) ; sinon une ouverture prévue après cette année
+        const use = wdOf(b.use?.value); if (use === 'Q12377751') x.use = 'construction'; else if (['Q811683', 'Q30108381'].includes(use) && !x.use) x.use = 'proposed';
         if (!x.img && b.img) x.img = fileOf(b.img.value);
         if (!x.osm && /^\d+$/.test(b.osm?.value || '')) x.osm = Number(b.osm.value);
         if (/^Q\d+$/.test(x.name)) x.name = b.sLabel?.value || x.name;
@@ -168,22 +185,56 @@ function simplify(pts, tol) {
         if (md > tol) { keep[mi] = 1; st.push([a, mi], [mi, b]); } }
     return pts.filter((_, i) => keep[i]);
 }
-function routeGeo(osm, r) {
-    if (!r) return [];
-    const parts = [];
-    for (const x of r.members) {
-        if (x.type !== 'w' || /^(stop|platform)/.test(x.role)) continue;
-        const w = osm.ways.get(x.ref); if (!w || w.coords.length < 2) continue;
-        const pts = w.coords.map(([lo, la]) => [la, lo]);
-        const last = parts[parts.length - 1], same = (a, b) => a && b && Math.abs(a[0] - b[0]) < 1e-7 && Math.abs(a[1] - b[1]) < 1e-7;
-        if (last && same(last[last.length - 1], pts[0])) last.push(...pts.slice(1));
-        else if (last && same(last[last.length - 1], pts[pts.length - 1])) last.push(...pts.reverse().slice(1));
-        else if (last && last.length === parts[parts.length - 1].length && same(last[0], pts[pts.length - 1])) last.unshift(...pts.slice(0, -1));
-        else if (last && same(last[0], pts[0])) last.unshift(...pts.reverse().slice(0, -1));
-        else parts.push(pts);
+function routeGeo(osm, routes, box = null) {
+    // toutes les branches retenues : chaque voie une seule fois (le tronc commun n'est pas dessiné deux fois)
+    const parts = [], seen = new Set();
+    for (const r of [].concat(routes || []).filter(Boolean)) {
+        let start = parts.length;
+        for (const x of r.members) {
+            if (x.type !== 'w' || /^(stop|platform)/.test(x.role) || seen.has(x.ref)) continue;
+            const w = osm.ways.get(x.ref); if (!w || w.coords.length < 2) continue;
+            seen.add(x.ref);
+            const pts = w.coords.map(([lo, la]) => [la, lo]);
+            const last = parts.length > start ? parts[parts.length - 1] : null, same = (a, b) => a && b && Math.abs(a[0] - b[0]) < 1e-7 && Math.abs(a[1] - b[1]) < 1e-7;
+            if (last && same(last[last.length - 1], pts[0])) last.push(...pts.slice(1));
+            else if (last && same(last[last.length - 1], pts[pts.length - 1])) last.push(...pts.reverse().slice(1));
+            else if (last && same(last[0], pts[pts.length - 1])) last.unshift(...pts.slice(0, -1));
+            else if (last && same(last[0], pts[0])) last.unshift(...pts.reverse().slice(0, -1));
+            else parts.push(pts);
+        }
+        start = parts.length;
     }
-    return parts.map(p => simplify(p, 8).map(([la, lo]) => [R5(la), R5(lo)])).filter(p => p.length > 1).slice(0, 60);
+    // un train de banlieue sort de la ville : son tracé est coupé au carré de la ville (un peu plus large)
+    let cut = parts;
+    if (box) { const dx = (box[2] - box[0]) * .05, dy = (box[3] - box[1]) * .05, inB = p => p[1] >= box[0] - dx && p[1] <= box[2] + dx && p[0] >= box[1] - dy && p[0] <= box[3] + dy;
+        cut = []; parts.forEach(p => { let cur = null; p.forEach(q => { if (inB(q)) { if (!cur) cut.push(cur = []); cur.push(q); } else cur = null; }); }); }
+    return cut.map(p => simplify(p, 8).map(([la, lo]) => [R5(la), R5(lo)])).filter(p => p.length > 1).slice(0, 80);
 }
+/** une suite d'arrêts remise d'aplomb : un arrêt revu plus loin (quai mal rangé dans la relation, ex. T1 de Paris : Noisy-le-Sec au début ET
+ *  à la fin) est gardé là où il fait le moins de détour ; le retour au premier arrêt n'est gardé que pour une vraie boucle (roundtrip=yes) */
+function cleanSeq(seq, byId, loop = false) {
+    const d = (a, b) => { const x = byId.get(a), y = byId.get(b); return x && y ? km(x.lat, x.lon, y.lat, y.lon) : 0; };
+    let a = seq.filter((x, i) => i === 0 || x !== seq[i - 1]);
+    const closed = loop && a.length > 3 && a[0] === a[a.length - 1]; if (closed) a = a.slice(0, -1);
+    const occ = new Map(); a.forEach((x, i) => { if (!occ.has(x)) occ.set(x, []); occ.get(x).push(i); });
+    const drop = new Set();
+    occ.forEach(is => { if (is.length < 2) return; const cost = i => { const p = a[i - 1], n = a[i + 1], x = a[i]; return p && n ? d(p, x) + d(x, n) - d(p, n) : p ? d(p, x) : n ? d(x, n) : 0; };
+        const keep = is.reduce((m, i) => (cost(i) < cost(m) ? i : m), is[0]); is.forEach(i => { if (i !== keep) drop.add(i); }); });
+    a = a.filter((_, i) => !drop.has(i)); a = a.filter((x, i) => i === 0 || x !== a[i - 1]);
+    if (closed && a.length > 2) a.push(a[0]);
+    return a;
+}
+// 🚆 trains de banlieue : route=train de service commuter / suburban, ou d'un réseau connu (RER, Transilien, S-Bahn…) ; jamais grande ligne
+const TRAIN_NET = /\b(RER|Transilien|S-?Bahn|S-?tog|Cercan[ií]as|Rodalies|Overground|Elizabeth|Thameslink|Merseyrail|Suburban[oe]?|Suburbane|Linee S|Esko|Pendelt[åa]g|Proastiakos|Comboios Urbanos|Trains? de banlieue|Commuter|Nahverkehr|Pendolino locale|Szybka Kolej Miejska|SKM|Esko|HÉV|Elektrichka|Train léger|R-Bahn)\b/i;
+function isCommuter(t) {
+    if (/^(high_speed|long_distance|night|car_shuttle|tourism|international)$/.test(t.service || '')) return false;
+    if (/^(commuter|suburban|urban)$/.test(t.service || '')) return true;
+    return TRAIN_NET.test(`${t.network || ''} ${t.name || ''} ${t.operator || ''}`);
+}
+/** une ligne future : state=construction|proposed, construction:route=… / proposed:route=… */
+const futLine = t => (t.state === 'construction' || t['construction:route'] || t['construction:route_master'] ? 'construction' : t.state === 'proposed' || t['proposed:route'] || t['proposed:route_master'] ? 'proposed' : '');
+const ALL_MODES = [...MODES, 'train'];
+const modeOf = (t, kind) => { const v = t[kind] || t[`construction:${kind}`] || t[`proposed:${kind}`]; return ALL_MODES.includes(v) ? v : ''; };
 
 /* ───────── les stations OSM (nœuds ou chemins), fondues quand elles sont deux fois là ───────── */
 function osmStations(osm) {
@@ -192,15 +243,15 @@ function osmStations(osm) {
         if (o.tags.railway === 'subway_entrance') { if (pt) entrances.push({pt, tags: o.tags, osm: `${{n: 'node', w: 'way'}[type]}/${o.id}`}); return; }
         const k = stationKind(o.tags); if (!k || !pt) return;
         const name = o.tags.name || o.tags['name:fr'] || o.tags[`${LIFE.find(p => o.tags[p + ':name'])}:name`] || o.tags.old_name || ''; if (!name) return;
-        rows.push({id: `${type}${o.id}`, name, kind: k.kind, lat: R5(pt[0]), lon: R5(pt[1]), lines: [], opened: yearOf(o.tags.start_date || o.tags.opening_date), closed: yearOf(o.tags.end_date || o.tags.closing_date) || null,
-            closedState: k.closed, wd: /^Q\d+$/.test(o.tags.wikidata || '') ? o.tags.wikidata : '', osm: `${{n: 'node', w: 'way'}[type]}/${o.id}`, img: '', entrances: 0, place: o.tags['addr:city'] || o.tags['is_in:city'] || '', src: ['osm']});
+        rows.push({id: `${type}${o.id}`, name, kind: k.kind, lat: R5(pt[0]), lon: R5(pt[1]), lines: [], opened: yearOf(k.fut ? o.tags.opening_date || o.tags['construction:end_date'] || o.tags.start_date : o.tags.start_date || o.tags.opening_date), closed: yearOf(o.tags.end_date || o.tags.closing_date) || null,
+            closedState: k.closed, ...(k.fut ? {fut: k.fut} : {}), wd: /^Q\d+$/.test(o.tags.wikidata || '') ? o.tags.wikidata : '', osm: `${{n: 'node', w: 'way'}[type]}/${o.id}`, img: '', entrances: 0, place: o.tags['addr:city'] || o.tags['is_in:city'] || '', src: ['osm']});
     };
     osm.nodes.forEach(n => take('n', n, n.lat != null ? [n.lat, n.lon] : null));
     osm.ways.forEach(w => take('w', w, centroid(w.coords)));
     // fondre : même nom, même sorte (ou métro / gare au même endroit), à moins de 250 m (deux quais d'un arrêt de tram, un nœud et son contour)
     const out = [];
     for (const r of rows.sort((a, b) => (b.wd ? 1 : 0) - (a.wd ? 1 : 0) || (a.id[0] === 'n' ? -1 : 1))) {
-        const f = fold(r.name), same = out.find(x => fold(x.name) === f && (x.kind === r.kind || (x.kind !== 'tram' && r.kind !== 'tram' && x.kind !== 'metro' && r.kind !== 'metro')) && km(x.lat, x.lon, r.lat, r.lon) < .25);
+        const f = fold(r.name), same = out.find(x => fold(x.name) === f && !x.fut === !r.fut && (x.kind === r.kind || (x.kind !== 'tram' && r.kind !== 'tram' && x.kind !== 'metro' && r.kind !== 'metro')) && km(x.lat, x.lon, r.lat, r.lon) < .25);
         if (same) { same.wd ||= r.wd; same.opened ||= r.opened; same.closed ||= r.closed; same.closedState = same.closedState && r.closedState; same.place ||= r.place; continue; }
         out.push(r);
     }
@@ -208,13 +259,15 @@ function osmStations(osm) {
 }
 
 /* ───────── les lignes (relations route=…, réunies par route_master) ───────── */
-function osmLines(osm, stations) {
-    const routes = [...osm.rels.values()].filter(r => r.tags.type === 'route' && MODES.includes(r.tags.route) || (MODES.includes(r.tags.route) && !r.tags.type));
-    const masters = [...osm.rels.values()].filter(r => MODES.includes(r.tags.route_master));
+function osmLines(osm, stations, box = null) {
+    const routeOk = r => { const m = modeOf(r.tags, 'route'); return m && (r.tags.type === 'route' || !r.tags.type) && (m !== 'train' || isCommuter(r.tags)); };
+    const masters = [...osm.rels.values()].filter(r => { const m = modeOf(r.tags, 'route_master'); return m && (m !== 'train' || isCommuter(r.tags)); });
     const masterOf = new Map(); masters.forEach(m => m.members.filter(x => x.type === 'r').forEach(x => masterOf.set(x.ref, m)));
+    // une route=train sans réseau connu, mais dans un route_master de trains de banlieue : prise aussi
+    const routes = [...osm.rels.values()].filter(r => routeOk(r) || (modeOf(r.tags, 'route') === 'train' && masterOf.has(r.id) && !/^(high_speed|long_distance|night)$/.test(r.tags.service || '')));
     const groups = new Map();
     for (const r of routes) {
-        const m = masterOf.get(r.id), mode = r.tags.route, key = m ? `m${m.id}` : `${mode}|${r.tags.network || ''}|${r.tags.ref || r.tags.name || r.id}`;
+        const m = masterOf.get(r.id), mode = modeOf(r.tags, 'route'), key = m ? `m${m.id}` : `${mode}|${r.tags.network || ''}|${r.tags.ref || r.tags.name || r.id}|${futLine(r.tags)}`;
         if (!groups.has(key)) groups.set(key, {master: m, mode, routes: []});
         groups.get(key).routes.push(r);
     }
@@ -225,8 +278,10 @@ function osmLines(osm, stations) {
         const t = {...(g.routes[0]?.tags || {}), ...(g.master?.tags || {})};
         const ref = String(t.ref || '').slice(0, 12), name = String(t.name || '').slice(0, 120); if (!ref && !name) continue;
         const id = g.master ? `r${g.master.id}` : `r${g.routes[0].id}`; // (pas key.startsWith('m') : « monorail|… » commence aussi par m)
-        let best = [], bestR = null;
+        const fut = futLine(t) || (g.routes.every(r => futLine(r.tags)) ? futLine(g.routes[0].tags) : '');
+        const cands = [];
         for (const r of g.routes) {
+            if (!fut && futLine(r.tags)) continue; // une variante en projet d'une ligne ouverte : pas avec elle
             const seq = [];
             for (const x of r.members) {
                 if (x.type === 'r') continue;
@@ -235,28 +290,43 @@ function osmLines(osm, stations) {
                 const p = ptOfMember(x); if (!p) continue;
                 if (x.role === '' && !stationKind(p.tags) && !p.tags.public_transport && !p.tags.highway) continue;
                 let s = byId.get(p.id);
+                if (s && s.fut && !fut) s = null;
                 if (!s) {
                     const nm = fold(p.tags.name); let bestD = Infinity;
-                    for (const c of stations) { if (!compatible(c.kind, g.mode)) continue; const d = km(c.lat, c.lon, p.pt[0], p.pt[1]); const ok = (nm && fold(c.name) === nm && d < .6) || d < .15; if (ok && d < bestD) { bestD = d; s = c; } }
+                    for (const c of stations) { if (!compatible(c.kind, g.mode) || (c.fut && !fut)) continue; const d = km(c.lat, c.lon, p.pt[0], p.pt[1]); const ok = (nm && fold(c.name) === nm && d < .6) || d < .15; if (ok && d < bestD) { bestD = d; s = c; } }
                 }
-                if (!s && p.tags.name && ['tram', 'trolleybus', 'funicular'].includes(g.mode)) { // un arrêt sans station dessinée : il devient la station
-                    s = {id: p.id, name: p.tags.name, kind: MODE_KIND[g.mode], lat: R5(p.pt[0]), lon: R5(p.pt[1]), lines: [], opened: null, closed: null, closedState: false, wd: '', osm: `${p.id[0] === 'n' ? 'node' : 'way'}/${p.id.slice(1)}`, img: '', entrances: 0, place: '', src: ['osm']};
-                    const twin = stations.find(c => c.kind === s.kind && fold(c.name) === fold(s.name) && km(c.lat, c.lon, s.lat, s.lon) < .25);
+                if (!s && p.tags.name && ['tram', 'trolleybus', 'funicular'].includes(g.mode) && (!box || (p.pt[1] >= box[0] && p.pt[1] <= box[2] && p.pt[0] >= box[1] && p.pt[0] <= box[3]))) { // un arrêt sans station dessinée : il devient la station
+                    s = {id: p.id, name: p.tags.name, kind: MODE_KIND[g.mode], lat: R5(p.pt[0]), lon: R5(p.pt[1]), lines: [], opened: null, closed: null, closedState: false, wd: '', osm: `${p.id[0] === 'n' ? 'node' : 'way'}/${p.id.slice(1)}`, img: '', entrances: 0, place: '', src: ['osm'], ...(fut ? {fut} : {})};
+                    const twin = stations.find(c => c.kind === s.kind && !c.fut === !s.fut && fold(c.name) === fold(s.name) && km(c.lat, c.lon, s.lat, s.lon) < .25);
                     if (twin) s = twin; else { stations.push(s); byId.set(s.id, s); }
                 }
                 if (s && seq[seq.length - 1] !== s.id) seq.push(s.id);
             }
-            if (seq.length > best.length) { best = seq; bestR = r; }
+            const clean = cleanSeq(seq, byId, r.tags.roundtrip === 'yes');
+            if (clean.length >= 2) cands.push({r, seq: clean, loop: r.tags.roundtrip === 'yes' && clean.length > 3 && clean[0] === clean[clean.length - 1]});
         }
-        if (best.length < 2) continue;
+        // ⑂ les branches : la plus longue d'abord, puis chaque variante qui dessert un arrêt pas encore vu (l'autre sens, les services
+        // partiels n'ajoutent rien et ne sont pas gardés)
+        cands.sort((a, b) => new Set(b.seq).size - new Set(a.seq).size || a.r.id - b.r.id);
+        const chosen = [], covered = new Set();
+        for (const c of cands) if (!chosen.length || c.seq.some(x => !covered.has(x))) { chosen.push(c); c.seq.forEach(x => covered.add(x)); }
+        if (!chosen.length) continue;
+        if (g.mode === 'train' && covered.size < 3) continue; // un train qui ne fait que passer au bord de la ville
+        const best = chosen[0].seq;
         const life = LIFE.find(p => t[`${p}:route`] || t[`${p}:route_master`]);
-        const line = {id, ref, name: name || ref, mode: g.mode, colour: colour(t.colour || t.color), network: String(t.network || '').slice(0, 80), opened: yearOf(t.start_date || t.opening_date), closed: yearOf(t.end_date || t.closing_date),
-            state: life || (t.disused === 'yes' ? 'disused' : 'open'), wd: /^Q\d+$/.test(t.wikidata || '') ? t.wikidata : '', osm: `relation/${id.slice(1)}`, stops: best};
-        const geo = routeGeo(osm, bestR); if (geo.length) line.geo = geo;
+        const line = {id, ref, name: name || ref, mode: g.mode, colour: colour(t.colour || t.color), network: String(t.network || '').slice(0, 80), opened: yearOf(t.opening_date || t.start_date), closed: yearOf(t.end_date || t.closing_date),
+            state: fut || life || (t.disused === 'yes' ? 'disused' : 'open'), wd: /^Q\d+$/.test(t.wikidata || '') ? t.wikidata : '', osm: `relation/${id.slice(1)}`, stops: best};
+        if (!fut) line.opened = yearOf(t.start_date || t.opening_date);
+        if (chosen.length > 1) line.br = chosen.slice(0, 12).map(c => c.seq);
+        if (chosen[0].loop) line.loop = true;
+        const geo = routeGeo(osm, chosen.map(c => c.r), g.mode === 'train' ? box : null); if (geo.length) line.geo = geo;
         lines.push(line);
-        best.forEach(sid => { const s = byId.get(sid); if (s && !s.lines.includes(id)) s.lines.push(id); });
+        covered.forEach(sid => { const s = byId.get(sid); if (s && !s.lines.includes(id)) s.lines.push(id); });
     }
-    const ord = {subway: 0, monorail: 1, light_rail: 2, tram: 3, funicular: 4, trolleybus: 5};
+    // une station future rangée « gare » mais seulement sur des lignes de métro futures : c'est une station de métro (Grand Paris Express…)
+    const lineMode = new Map(lines.map(l => [l.id, l.mode]));
+    stations.forEach(s => { if (s.fut && s.kind === 'gare' && s.lines.length && s.lines.every(x => ['subway', 'light_rail', 'monorail'].includes(lineMode.get(x)))) s.kind = 'metro'; });
+    const ord = {subway: 0, monorail: 1, light_rail: 2, train: 3, tram: 4, funicular: 5, trolleybus: 6};
     const num = s => { const m = String(s).match(/\d+/); return m ? Number(m[0]) : 999; };
     return lines.sort((a, b) => ord[a.mode] - ord[b.mode] || num(a.ref) - num(b.ref) || a.ref.localeCompare(b.ref, 'fr') || a.name.localeCompare(b.name, 'fr'));
 }
@@ -268,10 +338,11 @@ function joinWikidata(stations, W, {box = null} = {}) {
         if (box && (x.lon < box[0] || x.lat < box[1] || x.lon > box[2] || x.lat > box[3])) continue;
         let s = byWd.get(x.wd) || (x.osm && byNode.get(x.osm));
         if (!s) { const f = fold(x.name); s = stations.find(c => !c.wd && fold(c.name) === f && km(c.lat, c.lon, x.lat, x.lon) < .5 && (c.kind === x.kind || (c.kind !== 'tram' && x.kind !== 'tram'))); }
+        const fut = x.use || (x.open && x.open > NOW_Y ? 'construction' : '');
         if (!s) {
-            s = {id: x.wd, name: x.name, kind: x.kind, lat: R5(x.lat), lon: R5(x.lon), lines: [], opened: null, closed: null, closedState: x.closedClass, wd: x.wd, osm: x.osm ? `node/${x.osm}` : '', img: '', entrances: 0, place: '', src: []};
+            s = {id: x.wd, name: x.name, kind: x.kind, lat: R5(x.lat), lon: R5(x.lon), lines: [], opened: null, closed: null, closedState: x.closedClass, wd: x.wd, osm: x.osm ? `node/${x.osm}` : '', img: '', entrances: 0, place: '', src: [], ...(fut ? {fut} : {})};
             stations.push(s);
-        }
+        } else if (s.fut && x.use) s.fut = x.use;
         s.wd ||= x.wd; s.opened ||= x.open; s.closed ||= x.close; if (x.closedClass) s.closedState = true;
         if (!s.img && x.img) s.img = x.img;
         if (!s.src.includes('wd')) s.src.push('wd');
@@ -285,7 +356,7 @@ function finish(stations, images) {
     const used = {}, rows = [];
     for (const s of stations) {
         const closed = s.closed && s.closed <= NOW_Y ? s.closed : null;
-        const state = s.closedState || closed ? 'closed' : 'open';
+        const state = s.fut ? s.fut : s.closedState || closed ? 'closed' : 'open';
         let img = '';
         if (s.img && images[s.img]?.d) { img = s.img; used[img] = images[img]; }
         rows.push([s.id, s.name, s.kind, s.lat, s.lon, s.lines, s.opened || null, closed, state, s.wd || '', s.osm || '', img, s.entrances || 0, s.place || '', s.src]);
@@ -303,12 +374,12 @@ function buildVille(conf, src) {
     const osm = parseOpl(src.opl), box = boxOf(conf);
     const {rows: st0, entrances} = osmStations(osm);
     const st = st0.filter(s => s.lon >= box[0] && s.lon <= box[2] && s.lat >= box[1] && s.lat <= box[3]);
-    const lines = osmLines(osm, st);
+    const lines = osmLines(osm, st, box);
     // une gare de grande ligne sans métro ni tram dans une ville : gardée (correspondances), mais seulement si une ligne la touche ou si Wikidata la connaît
     const W = wdStations(src.wd);
     joinWikidata(st, W, {box});
     const wdLine = W.lines;
-    lines.forEach(l => { const w = l.wd && wdLine.get(l.wd); if (w) { l.opened ||= w.opened; l.closed ||= w.closed; } });
+    lines.forEach(l => { const w = l.wd && wdLine.get(l.wd); if (w) { l.opened ||= w.opened; l.closed ||= w.closed; } if (l.state === 'open' && l.opened > NOW_Y) l.state = 'construction'; });
     // les sorties de métro : comptées pour la station la plus proche (400 m)
     // et gardées une à une (exits[id de station] : [lat, lon, numéro, nom, fauteuil y|n|l|'', escalier|esc|lift|'', 1 = sortie seulement, osm])
     const exits = {};
@@ -316,10 +387,14 @@ function buildVille(conf, src) {
         (exits[best.id] ||= []).push(exitRow(e)); });
     // une station : ouverte avant sa première ligne ? non : sa date, sinon la plus ancienne de ses lignes (dite « au plus tard »)
     const keep = st.filter(s => s.kind !== 'gare' && s.kind !== 'halte' || s.lines.length || s.src.includes('wd'));
-    const {rows, images} = finish(keep, src.img);
-    const kept = new Set(rows.map(r => r[0])); Object.keys(exits).forEach(k => { if (!kept.has(k)) delete exits[k]; else exits[k].sort((a, b) => num0(a[2]) - num0(b[2]) || String(a[2]).localeCompare(String(b[2]), 'fr')).splice(40); });
-    const modes = [...new Set(lines.map(l => l.mode))];
-    return {v: 1, kind: 'ville', p: conf.p, c: conf.c, n: conf.n, center: [conf.lat, conf.lon], r: conf.r, modes, lines, fields: FIELDS, rows, old: oldTrams(osm.ways), images, exits};
+    const {rows: all, images} = finish(keep, src.img);
+    // 🚧 en travaux, en projet : à part (fut), pour que les versions d'avant de l'app ne les prennent pas pour des lignes ouvertes
+    const isF = x => x === 'construction' || x === 'proposed', rows = all.filter(r => !isF(r[8])), futRows = all.filter(r => isF(r[8]));
+    const open = lines.filter(l => !isF(l.state)), futLines = lines.filter(l => isF(l.state));
+    const kept = new Set(all.map(r => r[0])); Object.keys(exits).forEach(k => { if (!kept.has(k)) delete exits[k]; else exits[k].sort((a, b) => num0(a[2]) - num0(b[2]) || String(a[2]).localeCompare(String(b[2]), 'fr')).splice(40); });
+    const modes = [...new Set(open.map(l => l.mode))];
+    return {v: 1, kind: 'ville', p: conf.p, c: conf.c, n: conf.n, center: [conf.lat, conf.lon], r: conf.r, modes, lines: open, fields: FIELDS, rows, old: oldTrams(osm.ways), images, exits,
+        ...(futLines.length || futRows.length ? {fut: {lines: futLines, rows: futRows}} : {})};
 }
 function buildPays(conf, src) {
     const osm = parseOpl(src.opl);
@@ -331,9 +406,10 @@ function buildPays(conf, src) {
     const lines = [...W.lines.values()].filter(l => lineIds.has(l.id) && !/^Q\d+$/.test(l.name)).map(l => ({id: l.id, ref: '', name: l.name, mode: 'train', colour: '', network: '', opened: l.opened, closed: l.closed, state: l.closed && l.closed <= NOW_Y ? 'closed' : 'open', wd: l.id, osm: '', stops: []}));
     const keepLines = new Set(lines.map(l => l.id)); st.forEach(s => { s.lines = s.lines.filter(l => keepLines.has(l)); });
     const systems = wdSystems(src.wd);
-    const {rows, images} = finish(st, src.img);
+    const {rows: all, images} = finish(st, src.img);
+    const isF = x => x === 'construction' || x === 'proposed', rows = all.filter(r => !isF(r[8])), futRows = all.filter(r => isF(r[8])); // 🚧 gares futures : à part
     systems.forEach(s => { if (s.img && src.img[s.img]?.d) images[s.img] = src.img[s.img]; else s.img = ''; });
-    return {v: 1, kind: 'pays', c: conf.c, n: conf.n, modes: ['train'], lines, fields: FIELDS, rows, old: oldTrams(osm.ways), systems, images};
+    return {v: 1, kind: 'pays', c: conf.c, n: conf.n, modes: ['train'], lines, fields: FIELDS, rows, old: oldTrams(osm.ways), systems, images, ...(futRows.length ? {fut: {lines: [], rows: futRows}} : {})};
 }
 
 /* ───────── sommaire et index ───────── */

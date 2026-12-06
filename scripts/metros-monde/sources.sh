@@ -9,7 +9,9 @@
 #    référencés : les arrêts et les voies des lignes) ; les nœuds sont posés sur les chemins (add-locations-to-ways) ; le tout en
 #    OPL (texte, une ligne par objet) → osm.opl, lu par build.js. osm-meta.json garde l'adresse et la date de l'extrait.
 #  Ville : station=subway, railway=station|halt|tram_stop|subway_entrance, les lignes route=subway|light_rail|tram|trolleybus|
-#          funicular|monorail (et leurs route_master), les anciennes voies de tram (disused:/abandoned:/razed:/historic:railway=tram).
+#          funicular|monorail|train (et leurs route_master ; train : build.js ne garde que les trains de banlieue — RER, Transilien,
+#          S-Bahn… —, coupés au carré de la ville), les lignes et stations futures (construction:/proposed:route, construction:/
+#          proposed:railway=station…, railway=construction|proposed), les anciennes voies de tram (disused:/abandoned:/razed:/historic:railway=tram).
 #  Pays  : les gares et haltes (railway=station|halt, et les anciennes : disused:/abandoned:/razed:railway=station|halt,
 #          historic=railway_station), les anciennes voies de tram.
 #   bash scripts/metros-monde/sources.sh extrait <chemin geofabrik> <dossier>        (télécharge l'extrait dans <dossier>/_extraits)
@@ -36,7 +38,9 @@ osmdate() { osmium fileinfo -g header.option.osmosis_replication_timestamp "$1" 
 # shellcheck disable=SC2054 # (des virgules dans les filtres d’osmium, pas des séparateurs)
 VILLE_FILTERS=(nwr/railway=station,halt,tram_stop,subway_entrance nwr/station=subway,light_rail,monorail,funicular
   nwr/disused:railway=station,halt,tram_stop nwr/abandoned:railway=station,halt,tram_stop nwr/historic=railway_station
-  r/route=subway,light_rail,tram,trolleybus,funicular,monorail r/route_master=subway,light_rail,tram,trolleybus,funicular,monorail
+  r/route=subway,light_rail,tram,trolleybus,funicular,monorail,train r/route_master=subway,light_rail,tram,trolleybus,funicular,monorail,train
+  r/construction:route=subway,light_rail,tram,monorail,train r/proposed:route=subway,light_rail,tram,monorail,train
+  nwr/construction:railway=station,halt,tram_stop nwr/proposed:railway=station,halt,tram_stop nwr/railway=construction,proposed
   w/disused:railway=tram w/abandoned:railway=tram w/razed:railway=tram w/historic:railway=tram)
 # le carré autour du centre (r km), en degrés : 1° de latitude ≈ 111 km
 BOXJQ='. as $v | ($v.r / 111.0) as $dl | ($v.r / (111.0 * ((($v.lat | fabs) * 3.14159265 / 180) | cos))) as $dw'

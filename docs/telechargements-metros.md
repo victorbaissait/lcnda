@@ -101,6 +101,38 @@ fabriquer. Le sommaire en ligne garde les packs déjà faits ; l'index est enreg
   fermé avant sa naissance ; rayons : 2 km (métro, tram), 5 km (halte), 8 km (gare), 10 km (réseau de tram d'une ville).
 - Pas encore fait : la partie « 👁 Ce que je vois » (photo-guide Métro / gares).
 
+### Version de fabrication 2 (PACK_V 2, décembre 2026) — les packs déjà en ligne sont à refaire
+
+- **Branches** : une ligne garde toutes ses variantes utiles (la plus longue, puis chaque route du route_master qui dessert un arrêt
+  pas encore vu ; l'autre sens et les services partiels n'ajoutent rien) : `br` = les arrêts de chaque branche dans l'ordre
+  (`stops` reste la plus longue, comme avant), `geo` = les voies de toutes les branches, chaque voie une seule fois (le tronc commun
+  n'est pas dessiné deux fois). Avant : une seule route par ligne (la 13 de Paris sans Les Courtilles, la 7 sans Villejuif).
+- **Arrêts remis en ordre** : un arrêt revu plus loin dans la relation (T1 de Paris : Noisy-le-Sec au début ET à la fin, d'où un trait
+  de 14 km Asnières → Noisy-le-Sec) est gardé là où il fait le moins de détour ; le retour au premier arrêt seulement pour une vraie
+  boucle (`roundtrip=yes` → `loop: true`). La visionneuse fait la même chose pour les vieux packs, et coupe un trait plus long que
+  6 × la médiane de la ligne (au moins 3 km).
+- **Trains de banlieue** (mode `train`, « Trains de banlieue / RER » dans le plan) : `route=train` de service `commuter` / `suburban`,
+  ou d'un réseau connu (RER, Transilien, S-Bahn, S-tog, Cercanías, Rodalies, Overground, Elizabeth, Thameslink, Suburbane…),
+  jamais `high_speed` / `long_distance` / `night` ; au moins 3 arrêts dans le carré de la ville ; tracé coupé au carré (+ 5 %).
+  Couleur (`colour`) et numéro (`ref`) de la ligne. Leurs gares sont gardées (elles ont une ligne).
+- **Lignes et stations futures** (`fut: {lines, rows}`, à part pour que les versions d'avant de l'app ne les montrent pas comme
+  ouvertes) : routes `state=construction|proposed`, `construction:route=…`, `proposed:route=…` ; stations
+  `construction:railway=station…`, `proposed:railway=…`, `railway=construction|proposed` + `construction=station…` ; Wikidata
+  P5817 (en travaux Q12377751, en projet Q811683 / Q30108381) ou une ouverture P1619 à venir ; `state` = construction | proposed,
+  `opened` = l'année prévue. Dans le plan : « 🚧 Lignes et stations futures » (caché au départ), en pointillé (tirets longs,
+  courts ou points ; opacité réglable), stations creuses, l'année prévue au survol, groupe « En projet / en travaux » ; dans les
+  listes : état « En travaux » / « En projet ». Jamais dans « près de chez l'ancêtre ».
+- Poids : le tracé des trains de banlieue et leurs gares (et leurs images) en plus ; à mesurer à la première fabrication (Paris :
+  5,9 Mo en PACK_V 1).
+
+### Les cartes des grandes listes (🧰 Données, 🗺 Carte)
+
+Au-delà de 1 500 lignes, la carte ne place plus « les 1 500 premières » (dans l'ordre de la liste, souvent toutes au même bout du
+monde) : un échantillon **réparti** sur toute la carte (une grille, chaque case à son tour), puis, dès qu'on zoome, les points de
+**ce qu'on voit** arrivent tout seuls (jusqu'à 3 000, répartis s'il y en a plus ; une liste du serveur : les plus proches du centre).
+Dézoomé ou « ⤢ Tout voir » : de nouveau toute la recherche. Même échantillon réparti pour la carte d'un widget de l'atelier et pour
+« 🧰 Données de l'app » de la carte à dessiner.
+
 ## Sources et licences (lues)
 
 | Source | Licence lue | Utilisée |

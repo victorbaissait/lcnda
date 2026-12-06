@@ -123,3 +123,19 @@ en partie accessible en fauteuil ¦ partly wheelchair accessible ¦ parcialmente
 pas accessible en fauteuil ¦ not wheelchair accessible ¦ no accesible en silla de ruedas ¦ nicht rollstuhlgerecht ¦ non accessibile in sedia a rotelle ¦ não acessível em cadeira de rodas ¦ niedostępne dla wózków ¦ niet rolstoeltoegankelijk
 Installés ¦ Installed ¦ Instalados ¦ Installiert ¦ Installati ¦ Instalados ¦ Zainstalowane ¦ Geïnstalleerd
 Métro ou tram ¦ Metro or tram ¦ Metro o tranvía ¦ U-Bahn oder Straßenbahn ¦ Metro o tram ¦ Metro ou elétrico ¦ Metro lub tramwaj ¦ Metro of tram
+En travaux ¦ Under construction ¦ En obras ¦ Im Bau ¦ In costruzione ¦ Em obras ¦ W budowie ¦ In aanbouw
+En projet ¦ Planned ¦ En proyecto ¦ Geplant ¦ In progetto ¦ Em projeto ¦ Planowana ¦ Gepland
+en travaux ¦ under construction ¦ en obras ¦ im Bau ¦ in costruzione ¦ em obras ¦ w budowie ¦ in aanbouw
+en projet ¦ planned ¦ en proyecto ¦ geplant ¦ in progetto ¦ em projeto ¦ planowana ¦ gepland
+ouverture prévue en {y} ¦ opening planned in {y} ¦ apertura prevista en {y} ¦ Eröffnung geplant für {y} ¦ apertura prevista nel {y} ¦ abertura prevista em {y} ¦ otwarcie planowane w {y} ¦ opening gepland in {y}
+Pas encore ouverte ¦ Not open yet ¦ Aún no abierta ¦ Noch nicht eröffnet ¦ Non ancora aperta ¦ Ainda não aberta ¦ Jeszcze nieotwarta ¦ Nog niet open
+metro|branches ¦ branches ¦ ramales ¦ Äste ¦ diramazioni ¦ ramais ¦ odgałęzienia ¦ takken
+Terminus : {t} ¦ Termini: {t} ¦ Terminales: {t} ¦ Endstationen: {t} ¦ Capolinea: {t} ¦ Terminais: {t} ¦ Stacje końcowe: {t} ¦ Eindpunten: {t}
+Branche vers {t} ¦ Branch to {t} ¦ Ramal hacia {t} ¦ Ast nach {t} ¦ Diramazione per {t} ¦ Ramal para {t} ¦ Odgałęzienie do {t} ¦ Tak naar {t}
+Montrer ou cacher tout ce groupe ¦ Show or hide this whole group ¦ Mostrar u ocultar todo este grupo ¦ Diese ganze Gruppe zeigen oder ausblenden ¦ Mostra o nascondi tutto il gruppo ¦ Mostrar ou ocultar todo este grupo ¦ Pokaż lub ukryj całą grupę ¦ Deze hele groep tonen of verbergen
+Trains de banlieue / RER ¦ Commuter trains / RER ¦ Trenes de cercanías / RER ¦ S-Bahn / Vorortzüge ¦ Treni suburbani / RER ¦ Comboios suburbanos / RER ¦ Koleje podmiejskie / RER ¦ Voorstadstreinen / RER
+En projet / en travaux ¦ Planned / under construction ¦ En proyecto / en obras ¦ Geplant / im Bau ¦ In progetto / in costruzione ¦ Em projeto / em obras ¦ Planowane / w budowie ¦ Gepland / in aanbouw
+Lignes et stations futures ¦ Future lines and stations ¦ Líneas y estaciones futuras ¦ Künftige Linien und Stationen ¦ Linee e stazioni future ¦ Linhas e estações futuras ¦ Przyszłe linie i stacje ¦ Toekomstige lijnen en stations
+Tirets courts ¦ Short dashes ¦ Guiones cortos ¦ Kurze Striche ¦ Trattini corti ¦ Traços curtos ¦ Krótkie kreski ¦ Korte streepjes
+Opacité des lignes futures ¦ Opacity of future lines ¦ Opacidad de las líneas futuras ¦ Deckkraft der künftigen Linien ¦ Opacità delle linee future ¦ Opacidade das linhas futuras ¦ Krycie przyszłych linii ¦ Dekking van toekomstige lijnen
+prévue en {y} ¦ planned for {y} ¦ prevista para {y} ¦ geplant für {y} ¦ prevista per il {y} ¦ prevista para {y} ¦ planowana na {y} ¦ gepland voor {y}

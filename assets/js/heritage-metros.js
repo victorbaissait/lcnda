@@ -26,7 +26,11 @@
  *  - La fiche d'une personne (🌍 Le monde autour) : les gares et arrêts près de ses lieux, à son époque (seulement ceux déjà ouverts).
  * window.LCNDA_EXT.metros = {index, refresh, installedList, isInstalled, packName, approx, entryOf, load, loadAll, offerHtml, install, remove,
  *   catalogDialog, stationCard, lineCard, nearPlace, nearLife, metroSpec, pickNetwork, stationRows, lineRows, oldRows, wireDiagram}
- * Le « 👁 Ce que je vois » (photo-guide) n'est pas encore fait. Essais : tests/test-metros.js, tests/test-metros-plan.js.
+ *  - ⑂ Les branches d'une ligne (br, packs PACK_V 2) dessinées chacune, le tronc une seule fois ; les arrêts remis en ordre (cleanSeq :
+ *    un arrêt revu plus loin, le retour au premier arrêt seulement pour une vraie boucle, un saut > 6 × la médiane coupé), aussi pour
+ *    les vieux packs (le trait Asnières → Noisy-le-Sec du T1 de Paris) ; groupes du plan : Métro, Tram, Trains de banlieue / RER,
+ *    🚧 En projet / en travaux (fut : lignes et stations futures, cachées au départ, en pointillé réglable).
+ * Le « 👁 Ce que je vois » (photo-guide) n'est pas encore fait. Essais : tests/test-metros.js, tests/test-metros-plan.js, tests/test-metros-branches.js.
  */
 (function (root) {
     'use strict';
@@ -51,6 +55,10 @@
     const KINDS = {metro: 'Métro', lrt: 'Métro léger', tram: 'Tram', trolley: 'Trolleybus', funi: 'Funiculaire', gare: 'Gare', halte: 'Halte'};
     const MODES = {subway: 'Métro', light_rail: 'Métro léger', tram: 'Tram', trolleybus: 'Trolleybus', funicular: 'Funiculaire', monorail: 'Monorail', train: 'Train'};
     const kindLabel = k => T(KINDS[k] || k || '—');
+    const FUT = new Set(['construction', 'proposed']); // 🚧 en travaux, en projet
+    const stateLabel = x => (x.state === 'construction' ? T('En travaux') : x.state === 'proposed' ? T('En projet') : x.state === 'closed' || (x.state && x.state !== 'open' && !x.lines) ? T('Fermée') : T('Ouverte'));
+    const futText = x => `${x.state === 'construction' ? T('en travaux') : T('en projet')}${x.opened && x.opened > NOW_Y ? ` · ${T('ouverture prévue en {y}', {y: String(x.opened)})}` : ''}`;
+    const NOW_Y = new Date().getFullYear();
     const modeLabel = m => T(MODES[m] || m || '—');
 
     /* ─────────── le petit index livré (aucune requête vers Internet) ─────────── */
@@ -106,12 +114,16 @@
     const exitsOf = x => { const o = new Map(); if (x && typeof x === 'object') Object.entries(x).forEach(([k, v]) => { if (!Array.isArray(v)) return; const l = v.filter(e => Array.isArray(e) && Number.isFinite(e[0]) && Number.isFinite(e[1])).map(e => ({lat: e[0], lon: e[1], ref: String(e[2] ?? '').slice(0, 12), name: String(e[3] ?? '').slice(0, 80), wheel: ['y', 'n', 'l'].includes(e[4]) ? e[4] : '', how: ['stairs', 'esc', 'lift'].includes(e[5]) ? e[5] : '', exitOnly: e[6] === 1, osm: /^(node|way)\/\d+$/.test(e[7] || '') ? e[7] : ''})); if (l.length) o.set(k, l); }); return o; };
     function normalize(id, j) {
         const F = Array.isArray(j?.fields) ? j.fields : [], at = k => F.indexOf(k);
-        const lines = (Array.isArray(j?.lines) ? j.lines : []).filter(l => l && l.id).map(l => ({...l, colour: HEX.test(l.colour || '') ? l.colour : '', stops: Array.isArray(l.stops) ? l.stops : [], geo: geoOf(l.geo)}));
+        // 🚧 lignes et stations futures (en travaux, en projet) : à part dans le pack (fut), pour que les versions d'avant de l'app ne les montrent pas comme ouvertes
+        const fu = j?.fut && typeof j.fut === 'object' ? j.fut : {}, futL = (Array.isArray(fu.lines) ? fu.lines : []).filter(l => l && typeof l === 'object').map(l => ({...l, state: FUT.has(l.state) ? l.state : 'proposed'}));
+        const ids = a => (Array.isArray(a) ? a.filter(x => typeof x === 'string') : []);
+        const lines = (Array.isArray(j?.lines) ? j.lines : []).concat(futL).filter(l => l && l.id).map(l => ({...l, colour: HEX.test(l.colour || '') ? l.colour : '', stops: ids(l.stops), geo: geoOf(l.geo),
+            br: (Array.isArray(l.br) ? l.br : []).map(ids).filter(b => b.length > 1), loop: l.loop === true, fut: FUT.has(l.state)}));
         const byLine = new Map(lines.map(l => [l.id, l]));
-        const stations = (Array.isArray(j?.rows) ? j.rows : []).map(r => { const o = {}; F.forEach((k, i) => { o[k] = r[i]; }); return o; })
+        const stations = (Array.isArray(j?.rows) ? j.rows : []).concat(Array.isArray(fu.rows) ? fu.rows : []).filter(Array.isArray).map(r => { const o = {}; F.forEach((k, i) => { o[k] = r[i]; }); return o; })
             .filter(s => s.id && s.name && Number.isFinite(Number(s.lat)) && Number.isFinite(Number(s.lon)))
             .map(s => { const ls = (Array.isArray(s.lines) ? s.lines : []).filter(x => byLine.has(x)); const lo = ls.map(x => byLine.get(x).opened).filter(Number.isFinite);
-                return {...s, lat: Number(s.lat), lon: Number(s.lon), lines: ls, opened: Number(s.opened) || null, closed: Number(s.closed) || null, openedLine: !s.opened && lo.length ? Math.min(...lo) : null, pack: id}; });
+                return {...s, lat: Number(s.lat), lon: Number(s.lon), lines: ls, opened: Number(s.opened) || null, closed: Number(s.closed) || null, openedLine: !s.opened && lo.length ? Math.min(...lo) : null, fut: FUT.has(s.state), pack: id}; });
         const images = {}; Object.entries(j?.images || {}).forEach(([k, v]) => { if (v && DATA_IMG.test(String(v.d || ''))) images[k] = {d: v.d, a: String(v.a || ''), l: String(v.l || ''), lu: /^https:\/\//.test(v.lu || '') ? v.lu : '', u: /^https:\/\//.test(v.u || '') ? v.u : ''}; });
         return {id, kind: j?.kind === 'pays' ? 'pays' : 'ville', n: String(j?.n || ''), c: String(j?.c || ''), lines, byLine, stations, byId: new Map(stations.map(s => [s.id, s])),
             old: (Array.isArray(j?.old) ? j.old : []).filter(o => o && Number.isFinite(Number(o.lat))), systems: (Array.isArray(j?.systems) ? j.systems : []).filter(s => s && s.name),
@@ -227,7 +239,7 @@
     async function stationRows() {
         const out = [];
         for (const P of await loadAll()) for (const s of P.stations) {
-            out.push({name: s.name, where: P.n, kind: kindLabel(s.kind), lines: s.lines.map(x => lineLabel(P.byLine.get(x))), opened: effOpen(s), closed: s.closed, state: s.state === 'closed' ? T('Fermée') : T('Ouverte'),
+            out.push({name: s.name, where: P.n, kind: kindLabel(s.kind), lines: s.lines.map(x => lineLabel(P.byLine.get(x))), opened: effOpen(s), closed: s.closed, state: s.fut ? stateLabel(s) : s.state === 'closed' ? T('Fermée') : T('Ouverte'),
                 lat: s.lat, lon: s.lon, wd: wdUrl(s.wd), osm: osmUrl(s.osm), _p: P.id, _id: s.id});
         }
         return out;
@@ -236,9 +248,9 @@
         const out = [];
         for (const P of await loadAll()) for (const l of P.lines) {
             // 🗺 le point de la ligne (sa pastille, sur la carte de la liste) : entre ses deux arrêts du milieu, pas sur une station
-            const st = l.stops.map(x => P.byId.get(x)).filter(Boolean), m1 = st[Math.floor(st.length / 2)], m0 = st[Math.floor(st.length / 2) - 1];
+            const st = l.stops.map(x => P.byId.get(x)).filter(Boolean), m1 = st[Math.floor(st.length / 2)], m0 = st[Math.floor(st.length / 2) - 1], all = stopsOf(P, l);
             const mid = m0 && m1 ? {lat: (m0.lat + m1.lat) / 2, lon: (m0.lon + m1.lon) / 2} : m1 || P.stations.find(s => s.lines.includes(l.id));
-            out.push({line: lineLabel(l), where: P.n, mode: modeLabel(l.mode), opened: l.opened || null, closed: l.closed || null, state: l.state === 'open' || !l.state ? T('Ouverte') : T('Fermée'), stations: st.length || P.stations.filter(s => s.lines.includes(l.id)).length,
+            out.push({line: lineLabel(l), where: P.n, mode: modeLabel(l.mode), opened: l.opened || null, closed: l.closed || null, state: l.fut ? stateLabel(l) : l.state === 'open' || !l.state ? T('Ouverte') : T('Fermée'), stations: all.length || P.stations.filter(s => s.lines.includes(l.id)).length,
                 lat: mid?.lat ?? null, lon: mid?.lon ?? null, wd: wdUrl(l.wd), osm: osmUrl(l.osm), _p: P.id, _id: l.id, _c: l.colour});
         }
         return out;
@@ -256,13 +268,13 @@
     const chip = l => `<span class="mtr-line"${l.colour ? ` style="--mtr-c:${l.colour}"` : ''}><i aria-hidden="true"></i>${esc(lineLabel(l))}</span>`;
     function stationHtml(P, s) {
         const ls = s.lines.map(x => P.byLine.get(x)).filter(Boolean), img = s.img && P.images[s.img];
-        const open = s.opened ? T('Ouverte en {y}', {y: String(s.opened)}) : s.openedLine ? T('Date d’ouverture inconnue ; sa ligne a ouvert en {y}', {y: String(s.openedLine)}) : T('Date d’ouverture inconnue');
-        const close = s.state === 'closed' ? (s.closed ? T('Fermée en {y}', {y: String(s.closed)}) : T('Fermée (date inconnue)')) : '';
+        const open = s.fut ? T('Pas encore ouverte') : s.opened ? T('Ouverte en {y}', {y: String(s.opened)}) : s.openedLine ? T('Date d’ouverture inconnue ; sa ligne a ouvert en {y}', {y: String(s.openedLine)}) : T('Date d’ouverture inconnue');
+        const close = s.fut ? `🚧 ${futText(s)}` : s.state === 'closed' ? (s.closed ? T('Fermée en {y}', {y: String(s.closed)}) : T('Fermée (date inconnue)')) : '';
         const src = [link(osmUrl(s.osm), 'OpenStreetMap'), link(wdUrl(s.wd), 'Wikidata')].filter(Boolean).join(' ');
         return `<div class="mtr-card" data-mtr-card="${esc(s.id)}">`
             + (img ? `<figure class="mtr-fig"><img src="${esc(img.d)}" alt="${esc(s.name)}" loading="lazy"><figcaption>${esc(T('Photo : {a}', {a: img.a || T('auteur inconnu')}))} — ${img.lu ? link(img.lu, img.l) : esc(img.l)} ${link(img.u, 'Wikimedia Commons')}</figcaption></figure>` : '')
             + `<dl class="mtr-dl"><div><dt>${esc(T('Sorte'))}</dt><dd>${esc(kindLabel(s.kind))} · ${esc(P.n)}</dd></div>`
-            + `<div><dt>${esc(T('Ouverture'))}</dt><dd>${esc(open)}</dd></div>${close ? `<div><dt>${esc(T('Fermeture'))}</dt><dd>${esc(close)}</dd></div>` : ''}`
+            + `<div><dt>${esc(T('Ouverture'))}</dt><dd>${esc(open)}</dd></div>${close ? `<div><dt>${esc(s.fut ? T('État') : T('Fermeture'))}</dt><dd>${esc(close)}</dd></div>` : ''}`
             + (ls.length ? `<div><dt>${esc(T('Lignes'))}</dt><dd class="mtr-lines">${ls.map(chip).join(' ')}</dd></div>` : '')
             + (s.entrances ? `<div><dt>${esc(T('Sorties'))}</dt><dd>${esc(nf(s.entrances))}</dd></div>` : '')
             + `<div><dt>${esc(T('Position'))}</dt><dd>${esc(`${s.lat.toFixed(5)}, ${s.lon.toFixed(5)}`)}</dd></div></dl>`
@@ -287,17 +299,20 @@
     }
     async function lineCard(packId, lid) {
         const P = await load(packId), l = P.byLine.get(lid); if (!l || !ext.openDialog) return null;
-        const st = l.stops.length ? l.stops.map(x => P.byId.get(x)).filter(Boolean) : P.stations.filter(s => s.lines.includes(lid));
-        const F = lineFacts(P, l, st), closed = l.state && l.state !== 'open';
+        const st = l.stops.length ? branchesOf(P, l)[0] || l.stops.map(x => P.byId.get(x)).filter(Boolean) : P.stations.filter(s => s.lines.includes(lid));
+        const F = lineFacts(P, l, st), closed = l.state && l.state !== 'open' && !l.fut;
+        // ⑂ les branches (ex. 13 : Saint-Denis et Les Courtilles) : chacune ses arrêts après la fourche, sous le tronc
+        const main = new Set(st.map(s => s.id)), brs = branchesOf(P, l).slice(1).map(b => { const extra = b.filter(s => !main.has(s.id)); extra.forEach(s => main.add(s.id)); return {to: b[b.length - 1], extra}; }).filter(b => b.extra.length);
+        const nAll = main.size, terms = [F.first, F.last, ...brs.map(b => b.to)].filter(Boolean).filter((s, i, a) => a.findIndex(x => x.id === s.id) === i);
         const tile = (v, k) => `<div class="mtr-tile"><b>${esc(v)}</b><small>${esc(k)}</small></div>`;
-        const tiles = [tile(nf(st.length), T('arrêts', {ctx: 'metro'})),
+        const tiles = [tile(nf(nAll), T('arrêts', {ctx: 'metro'})), brs.length ? tile(nf(brs.length + 1), T('branches', {ctx: 'metro'})) : '',
             F.len ? tile(`≈ ${nf(F.len, 1)} km`, T('de long (d’arrêt en arrêt)')) : '',
             tile(l.opened ? String(l.opened) : '—', T('ouverture', {ctx: 'metro'})),
             closed ? tile(l.closed ? String(l.closed) : '?', T('fermeture', {ctx: 'metro'})) : '',
             F.conn.length ? tile(nf(F.conn.length), T('lignes en correspondance')) : ''].join('');
         const head = `<div class="mtr-head"${l.colour ? ` style="--mtr-c:${l.colour}"` : ''}><span class="mtr-head-band" aria-hidden="true"></span>`
-            + `<div class="mtr-head-txt"><span class="mtr-badge">${esc(modeLabel(l.mode))}</span> <span class="mtr-badge">📍 ${esc(P.n)}</span> ${l.network && fold(l.network) !== fold(P.n) ? `<span class="mtr-badge">🏢 ${esc(l.network)}</span> ` : ''}<span class="mtr-badge ${closed ? 'is-closed' : 'is-open'}">${esc(closed ? T('Fermée') : T('Ouverte'))}</span>`
-            + (F.first && F.last ? `<p class="mtr-term">${esc(F.first.name)} <span aria-hidden="true">⇄</span><span class="mtr-sr">${esc(T('jusqu’à', {ctx: 'metro'}))}</span> ${esc(F.last.name)}</p>` : '') + `</div></div>`;
+            + `<div class="mtr-head-txt"><span class="mtr-badge">${esc(modeLabel(l.mode))}</span> <span class="mtr-badge">📍 ${esc(P.n)}</span> ${l.network && fold(l.network) !== fold(P.n) ? `<span class="mtr-badge">🏢 ${esc(l.network)}</span> ` : ''}<span class="mtr-badge ${l.fut ? 'is-fut' : closed ? 'is-closed' : 'is-open'}">${esc(l.fut ? `🚧 ${futText(l)}` : closed ? T('Fermée') : T('Ouverte'))}</span>`
+            + (brs.length ? `<p class="mtr-term">${esc(T('Terminus : {t}', {t: terms.map(s => s.name).join(' · ')}))}</p>` : F.first && F.last ? `<p class="mtr-term">${esc(F.first.name)} <span aria-hidden="true">⇄</span><span class="mtr-sr">${esc(T('jusqu’à', {ctx: 'metro'}))}</span> ${esc(F.last.name)}</p>` : '') + `</div></div>`;
         const hist = F.years.length > 1 ? `<h4 class="mtr-h">📅 ${esc(T('Comment la ligne a grandi'))}</h4><ul class="mtr-years">${F.years.map(([y, n]) => `<li><b>${esc(String(y))}</b> · ${esc(n > 1 ? T('{n} arrêts ouverts', {n: nf(n)}) : T('1 arrêt ouvert'))}</li>`).join('')}</ul>` : '';
         const conn = F.conn.length ? `<h4 class="mtr-h">🔀 ${esc(T('Correspondances', {ctx: 'metro'}))}</h4><p class="mtr-lines">${F.conn.map(chip).join(' ')}</p>` : '';
         const stops = `<h4 class="mtr-h">🚏 ${esc(F.ordered ? T('Les arrêts, dans l’ordre') : T('Les arrêts'))}</h4><ol class="mtr-route${F.ordered ? '' : ' is-loose'}"${l.colour ? ` style="--mtr-c:${l.colour}"` : ''}>${st.map((s, i) => {
@@ -305,7 +320,8 @@
             const term = F.ordered && (i === 0 || i === st.length - 1);
             return `<li class="${term ? 'is-term' : ''}"><button type="button" class="btn-link mtr-stop" data-mtr-station="${esc(P.id)}|${esc(s.id)}">${esc(s.name)}</button>`
                 + `${effOpen(s) ? ` <small class="muted">${esc(String(effOpen(s)))}</small>` : ''}${s.state === 'closed' ? ` <small class="mtr-badge is-closed">${esc(T('Fermée'))}</small>` : ''}`
-                + (other.length ? `<span class="mtr-stop-conn">${other.map(o => `<span class="mtr-line mtr-line-s"${o.colour ? ` style="--mtr-c:${o.colour}"` : ''} title="${esc(lineLabel(o))}"><i aria-hidden="true"></i>${esc(o.ref || lineLabel(o))}</span>`).join('')}</span>` : '') + `</li>`; }).join('')}</ol>`;
+                + (other.length ? `<span class="mtr-stop-conn">${other.map(o => `<span class="mtr-line mtr-line-s"${o.colour ? ` style="--mtr-c:${o.colour}"` : ''} title="${esc(lineLabel(o))}"><i aria-hidden="true"></i>${esc(o.ref || lineLabel(o))}</span>`).join('')}</span>` : '') + `</li>`; }).join('')}</ol>`
+            + brs.map(b => `<h5 class="mtr-h mtr-branch-h">⑂ ${esc(T('Branche vers {t}', {t: b.to.name}))}</h5><ol class="mtr-route"${l.colour ? ` style="--mtr-c:${l.colour}"` : ''}>${b.extra.map((s, i) => `<li class="${i === b.extra.length - 1 ? 'is-term' : ''}"><button type="button" class="btn-link mtr-stop" data-mtr-station="${esc(P.id)}|${esc(s.id)}">${esc(s.name)}</button></li>`).join('')}</ol>`).join('');
         const body = `<div class="mtr-card mtr-linecard">${head}<div class="mtr-tiles">${tiles}</div>`
             + (P.kind === 'ville' ? `<p class="mtr-net-row">${netBtn(P.id, {line: l.id})}</p>` : '')
             + (P.kind === 'ville' && st.length > 1 ? planCta(P, [l.id], false) : '')
@@ -322,7 +338,7 @@
         const hits = [];
         for (const P of list) {
             for (const s of P.stations) {
-                const o = effOpen(s); if (!o || o > to) continue; // seulement si elle était déjà ouverte (date connue)
+                const o = effOpen(s); if (!o || o > to || s.fut) continue; // seulement si elle était déjà ouverte (date connue) ; jamais une station future
                 if (s.state === 'closed' && (!s.closed || s.closed < from)) continue;
                 const d = km(lat, lon, s.lat, s.lon); if (d > (RAD[s.kind] || 3)) continue;
                 hits.push({type: 'station', P, s, d, y: o, name: s.name});
@@ -438,7 +454,12 @@
     const PLAN_KEY = 'lcnda-metros-plan';
     const planPrefs = () => { let v = {}; try { v = JSON.parse(localStorage.getItem(PLAN_KEY) || '{}') || {}; } catch (_) {}
         const pct = (x, d) => (Number.isFinite(Number(x)) ? Math.max(0, Math.min(100, Math.round(Number(x)))) : d);
-        return {trace: v.trace === 'geo' ? 'geo' : 'stops', bg: pct(v.bg, 100), ln: pct(v.ln, 100), st: v.st !== false, ghost: v.ghost === true, exits: v.exits !== false}; };
+        return {trace: v.trace === 'geo' ? 'geo' : 'stops', bg: pct(v.bg, 100), ln: pct(v.ln, 100), st: v.st !== false, ghost: v.ghost === true, exits: v.exits !== false,
+            fut: v.fut === true, fdash: DASHES[v.fdash] ? v.fdash : 'long', fop: Math.max(20, pct(v.fop, 70))}; };
+    // 🚧 le pointillé des lignes futures (réglable) ; les groupes de lignes du plan (chacun se montre ou se cache d'un clic)
+    const DASHES = {long: '10 7', short: '4 4', dots: '1 6'};
+    const GROUPS = [['metro', 'Métro'], ['tram', 'Tram'], ['train', 'Trains de banlieue / RER'], ['fut', 'En projet / en travaux']];
+    const groupOf = l => (l.fut ? 'fut' : l.mode === 'train' ? 'train' : ['tram', 'trolleybus', 'funicular'].includes(l.mode) ? 'tram' : 'metro');
     const savePlanPrefs = p => { try { localStorage.setItem(PLAN_KEY, JSON.stringify(p)); } catch (_) {} };
     const MODE_RANK = {subway: 0, light_rail: 1, monorail: 2, train: 3, tram: 4, funicular: 5, trolleybus: 6};
     const WIDTH = {subway: 5, light_rail: 5, monorail: 4, train: 4, tram: 4, funicular: 3, trolleybus: 3};
@@ -457,24 +478,68 @@
             g.members.push(s); s.lines.forEach(x => g.lines.add(x)); ofStation.set(s.id, g); });
         groups.forEach(g => { const m = g.members.filter(s => s.lines.length).length ? g.members.filter(s => s.lines.length) : g.members;
             g.lat = m.reduce((a, s) => a + s.lat, 0) / m.length; g.lon = m.reduce((a, s) => a + s.lon, 0) / m.length;
-            g.closed = g.members.every(s => s.state === 'closed');
+            g.closed = g.members.every(s => s.state === 'closed'); g.fut = g.members.every(s => s.fut);
+            g.nNow = [...g.lines].filter(x => !P.byLine.get(x)?.fut).length; const oy = g.members.map(s => s.opened).filter(Number.isFinite); g.opened = oy.length ? Math.min(...oy) : null; g.state = g.members.find(s => s.fut)?.state || '';
             g.exits = g.members.flatMap(s => P.exits.get(s.id) || []); });
-        const lines = P.lines.filter(l => l.stops.length > 1 || l.geo.length).sort((a, b) => ((MODE_RANK[a.mode] ?? 9) - (MODE_RANK[b.mode] ?? 9)) || natCmp(a.ref || a.name, b.ref || b.name));
+        const lines = P.lines.filter(l => l.stops.length > 1 || l.geo.length).sort((a, b) => (a.fut - b.fut) || ((MODE_RANK[a.mode] ?? 9) - (MODE_RANK[b.mode] ?? 9)) || natCmp(a.ref || a.name, b.ref || b.name));
         const n = {groups, byId: new Map(groups.map(g => [g.id, g])), ofStation, lines};
         NETS.set(P, n); return n;
     }
     /** les morceaux de trait d'une ligne : le long des voies (si le pack a son tracé) ou d'une station à l'autre */
     function pathsOf(P, l, trace) {
         if (trace === 'geo' && l.geo.length) return l.geo;
-        const st = l.stops.map(x => P.byId.get(x)).filter(Boolean);
-        return st.length > 1 ? [st.map(s => [s.lat, s.lon])] : [];
+        return stopPaths(P, l);
+    }
+    /** ⟋ d'une station à l'autre : chaque branche de la ligne (l.br ; sinon ses arrêts) remise en ordre (cleanSeq), puis les tronçons
+     *  communs dessinés une seule fois : une polyligne par morceau, jamais un trait du dernier arrêt au premier (sauf vraie boucle) */
+    const STOPS = new WeakMap();
+    function branchesOf(P, l) {
+        return cleaned(P, l).lists;
+    }
+    function cleaned(P, l) {
+        const N = netOf(P); let c = STOPS.get(l); if (c && c.P === P) return c;
+        const seqs = (l.br.length ? l.br : [l.stops]).map(b => b.map(x => P.byId.get(x)).filter(Boolean));
+        const per = seqs.map(sq => cleanSeq(sq, s => N.ofStation.get(s.id) || s, l.loop));
+        STOPS.set(l, c = {P, pieces: per.flat().filter(b => b.length > 1), lists: per.map(ps => ps.flat()).filter(b => b.length > 1)}); return c;
+    }
+    function stopsOf(P, l) { const seen = new Set(), out = []; branchesOf(P, l).forEach(b => b.forEach(s => { if (!seen.has(s.id)) { seen.add(s.id); out.push(s); } })); return out.length ? out : l.stops.map(x => P.byId.get(x)).filter(Boolean); }
+    function stopPaths(P, l) {
+        const N = netOf(P), gk = s => (N.ofStation.get(s.id) || s).id, done = new Set(), out = [];
+        cleaned(P, l).pieces.forEach(b => { let cur = null;
+            for (let i = 1; i < b.length; i++) { const a = gk(b[i - 1]), c = gk(b[i]), k = a < c ? `${a}|${c}` : `${c}|${a}`;
+                if (done.has(k)) { cur = null; continue; } done.add(k);
+                if (!cur) { cur = [[b[i - 1].lat, b[i - 1].lon]]; out.push(cur); } cur.push([b[i].lat, b[i].lon]); } });
+        return out;
+    }
+    /** une suite d'arrêts remise d'aplomb (vieux packs compris) : arrêts répétés (quais d'une même station, une station revue plus loin :
+     *  on garde la place qui fait le moins de détour), le retour au premier arrêt seulement pour une vraie boucle (loop, ou un dernier saut
+     *  ordinaire), puis coupée là où un saut est bien plus long que d'habitude (> 6 × la médiane, au moins 3 km) : renvoie des morceaux */
+    function cleanSeq(sq, grp, loop = false) {
+        const d = (a, b) => km(a.lat, a.lon, b.lat, b.lon), med = xs => { const b = xs.slice().sort((x, y) => x - y); return b.length ? b[b.length >> 1] : 0; };
+        let a = sq.filter((s, i) => i === 0 || grp(s) !== grp(sq[i - 1]));
+        let closed = false;
+        if (a.length > 3 && grp(a[0]) === grp(a[a.length - 1])) { const ds = []; for (let i = 1; i < a.length - 1; i++) ds.push(d(a[i - 1], a[i])); closed = loop || d(a[a.length - 2], a[0]) <= Math.max(3 * med(ds), 0.3); a = a.slice(0, -1); }
+        const occ = new Map(); a.forEach((s, i) => { const g = grp(s); if (!occ.has(g)) occ.set(g, []); occ.get(g).push(i); });
+        const drop = new Set();
+        occ.forEach(is => { if (is.length < 2) return; const cost = i => { const p = a[i - 1], n = a[i + 1], x = a[i]; return p && n ? d(p, x) + d(x, n) - d(p, n) : p ? d(p, x) : n ? d(x, n) : 0; };
+            const keep = is.reduce((m, i) => (cost(i) < cost(m) ? i : m), is[0]); is.forEach(i => { if (i !== keep) drop.add(i); }); });
+        a = a.filter((_, i) => !drop.has(i)); a = a.filter((s, i) => i === 0 || grp(s) !== grp(a[i - 1]));
+        if (closed && a.length > 2) a.push(a[0]);
+        const ds = []; for (let i = 1; i < a.length; i++) ds.push(d(a[i - 1], a[i]));
+        const lim = Math.max(3, 6 * med(ds)), out = [a.slice(0, 1)];
+        for (let i = 1; i < a.length; i++) { if (ds[i - 1] > lim) out.push([a[i]]); else out[out.length - 1].push(a[i]); }
+        return out.filter(p => p.length > 1);
     }
     const lenOf = pieces => pieces.reduce((a, p) => { for (let i = 1; i < p.length; i++) a += km(p[i - 1][0], p[i - 1][1], p[i][0], p[i][1]); return a; }, 0);
     /** l'année depuis laquelle une ligne passe à cette station (la plus tardive de la station et de la ligne, quand on la sait) */
     const servedSince = (g, l) => { const ys = g.members.filter(s => s.lines.includes(l.id)).map(s => s.opened).filter(Number.isFinite); const a = ys.length ? Math.min(...ys) : null, b = Number.isFinite(l.opened) ? l.opened : null; return a && b ? Math.max(a, b) : a || b || null; };
     // la taille des ronds suit le zoom (de loin : petits, pour voir les lignes ; de près : comme sur un plan)
     const sizeK = z => (z < 12 ? 0.5 : z < 13.5 ? 0.7 : z < 15 ? 0.85 : 1);
-    const stationPt = (g, sel, k = 1) => ({lat: g.lat, lon: g.lon, label: g.name, color: '#fff', stroke: sel ? '#055dff' : '#111', sw: sel ? 4 : k < 0.6 ? 1.5 : 2, r: Math.round(((g.lines.size > 1 ? 7 : 4.5) * k + (sel ? 2 : 0)) * 10) / 10, key: `mtr-g|${g.id}`, cls: 'mtr-pt'});
+    const stationPt = (g, sel, k = 1) => (g.fut ? {lat: g.lat, lon: g.lon, label: `🚧 ${g.name} — ${futText(g)}`, color: 'rgba(255,255,255,.35)', stroke: sel ? '#055dff' : '#555', sw: sel ? 4 : 1.8, dash: true, r: Math.round((5.5 * k + (sel ? 2 : 0)) * 10) / 10, key: `mtr-g|${g.id}`, cls: 'mtr-pt mtr-fut'}
+        : {lat: g.lat, lon: g.lon, label: g.name, color: '#fff', stroke: sel ? '#055dff' : '#111', sw: sel ? 4 : k < 0.6 ? 1.5 : 2, r: Math.round(((g.nNow ?? g.lines.size) > 1 ? 7 : 4.5) * k * 10 + (sel ? 20 : 0)) / 10, key: `mtr-g|${g.id}`, cls: 'mtr-pt'});
+    /** le trait d'une ligne sur la carte : sa couleur ; une ligne future en pointillé (style et opacité du plan), son nom et son année au survol */
+    const linePath = (l, coords, width, pr = planPrefs()) => ({coords, color: colOf(l), width, key: `mtr-l|${l.id}`, label: l.fut ? `🚧 ${lineLabel(l)} — ${futText(l)}` : lineLabel(l),
+        ...(l.fut ? {dashed: DASHES[pr.fdash] || DASHES.long, opacity: pr.fop / 100, cls: 'mtr-fut-line'} : {})});
     const ghostPt = g => ({lat: g.lat, lon: g.lon, label: `👻 ${g.name}${g.members[0]?.closed ? ` (${T('fermée en {y}', {y: String(g.members[0].closed)})})` : ''}`, color: '#e4e4e4', stroke: '#777', sw: 1.5, dash: true, r: 4.5, key: `mtr-g|${g.id}`, cls: 'mtr-pt mtr-ghost'});
     const HOW = {stairs: ['🪜', 'escalier'], esc: ['↗', 'escalator'], lift: ['🛗', 'ascenseur']};
     const WHEEL = {y: ['♿', 'accessible en fauteuil'], l: ['♿', 'en partie accessible en fauteuil'], n: ['🚫', 'pas accessible en fauteuil']};
@@ -509,7 +574,7 @@
         const S = {P: null, net: null, pr: planPrefs(), hidden: new Set(), only: '', sel: '', selExit: -1, exitsOn: false, box: null, villes, k: 0};
         const $ = sel => dlg.querySelector(sel);
         const host = $('[data-mtr-pl-map]');
-        const visible = () => S.net.lines.filter(l => (S.only ? l.id === S.only : !S.hidden.has(l.id)));
+        const visible = () => S.net.lines.filter(l => (l.fut ? S.pr.fut : true) && (S.only ? l.id === S.only : !S.hidden.has(l.id)));
         const applyOpacity = () => { const r = $('[data-mtr-plan-root]'); r.style.setProperty('--mtr-op-bg', String(S.pr.bg / 100)); r.style.setProperty('--mtr-op-ln', String(S.pr.ln / 100)); };
         const ctl = () => ext.miniMapOf?.(host) || null;
         const zoomNow = () => ctl()?.getView?.()?.zoom ?? 0;
@@ -517,8 +582,8 @@
         function draw({fit = false} = {}) {
             const c = ctl(), view = fit ? null : c?.getView?.() || null, P = S.P, vis = visible(), visIds = new Set(vis.map(l => l.id));
             const paths = [], k = S.k = view ? sizeK(view.zoom) : S.k || 0.7;
-            vis.slice().reverse().forEach(l => pathsOf(P, l, S.pr.trace).forEach(coords => paths.push({coords, color: colOf(l), width: Math.round((WIDTH[l.mode] || 4) * Math.max(0.6, k) * 10) / 10})));
-            const pts = [], shown = S.net.groups.filter(g => !g.closed && [...g.lines].some(x => visIds.has(x)));
+            vis.slice().reverse().forEach(l => pathsOf(P, l, S.pr.trace).forEach(coords => paths.push(linePath(l, coords, Math.round((WIDTH[l.mode] || 4) * Math.max(0.6, k) * 10) / 10, S.pr))));
+            const pts = [], shown = S.net.groups.filter(g => !g.closed && (S.pr.fut || !g.fut) && [...g.lines].some(x => visIds.has(x)));
             if (S.pr.ghost) S.net.groups.filter(g => g.closed && g.id !== S.sel).forEach(g => pts.push(ghostPt(g)));
             if (S.pr.st) shown.forEach(g => pts.push(stationPt(g, g.id === S.sel, k)));
             const selG = S.sel && S.net.byId.get(S.sel); if (selG && !(S.pr.st && shown.includes(selG))) pts.push(stationPt(selG, true, k)); // la station choisie : toujours sur la carte
@@ -535,7 +600,7 @@
             }
             if (!pts.length && !paths.length) { const all = P.stations.length ? P.stations : [{lat: 0, lon: 0}]; pts.push({lat: all.reduce((a, s) => a + s.lat, 0) / all.length, lon: all.reduce((a, s) => a + s.lon, 0) / all.length, label: '', color: 'transparent', stroke: 'transparent', r: 0.01}); }
             host.innerHTML = ext.miniMap(pts, paths, {height: 600, view, cluster: false});
-            host.dataset.mtrTrace = S.pr.trace; host.dataset.mtrLines = vis.map(l => l.id).join(',');
+            host.dataset.mtrTrace = S.pr.trace; host.dataset.mtrLines = vis.map(l => l.id).join(','); host.dataset.mtrFut = String(!!S.pr.fut);
             ext.miniMapOf?.(host);
             paintZoom();
         }
@@ -564,18 +629,24 @@
                     <label class="mtr-pl-f">${esc(T('Fond de carte'))} <span data-mtr-pl-opv="bg">${p.bg} %</span><input type="range" min="0" max="100" step="5" value="${p.bg}" data-mtr-pl-op="bg"></label>
                     <label class="mtr-pl-f">${esc(T('Lignes', {ctx: 'metro'}))} <span data-mtr-pl-opv="ln">${p.ln} %</span><input type="range" min="0" max="100" step="5" value="${p.ln}" data-mtr-pl-op="ln"></label></fieldset>
                 <fieldset class="mtr-pl-fs"><legend>${esc(T('Lignes', {ctx: 'metro'}))}</legend>
-                    <div class="mtr-pl-chips" data-mtr-pl-chips>${S.net.lines.map(chipBtn).join('')}</div>
+                    ${GROUPS.map(([gk, gl]) => { const ls = S.net.lines.filter(l => groupOf(l) === gk); if (!ls.length || (gk === 'fut' && !p.fut)) return '';
+                        const on = ls.some(l => !S.hidden.has(l.id));
+                        return `<div class="mtr-pl-grp" data-mtr-pl-grp="${gk}"><button type="button" class="mtr-pl-gtog" data-mtr-pl-gtog="${gk}" aria-pressed="${on}" title="${esc(T('Montrer ou cacher tout ce groupe'))}">${gk === 'fut' ? '🚧 ' : ''}${esc(T(gl))} <small>(${ls.length})</small></button><div class="mtr-pl-chips" data-mtr-pl-chips>${ls.map(chipBtn).join('')}</div></div>`; }).join('')}
                     <div class="mtr-pl-all"><button type="button" class="button small secondary" data-mtr-pl-all="1">${esc(T('Toutes'))}</button><button type="button" class="button small secondary" data-mtr-pl-all="0">${esc(T('Aucune'))}</button></div></fieldset>
                 <fieldset class="mtr-pl-fs"><legend>${esc(T('Sur la carte'))}</legend>
                     <label class="mtr-pl-ck"><input type="checkbox" data-mtr-pl-show="st"${p.st ? ' checked' : ''}> ⚪ ${esc(T('Stations'))}</label>
                     <label class="mtr-pl-ck"><input type="checkbox" data-mtr-pl-show="ghost"${p.ghost ? ' checked' : ''}> 👻 ${esc(T('Stations fermées'))}</label>
-                    <label class="mtr-pl-ck"><input type="checkbox" data-mtr-pl-show="exits"${p.exits ? ' checked' : ''}> 🚪 ${esc(T('Sorties'))} <small class="muted">${esc(T('(de près : zoom 16 et plus)'))}</small></label></fieldset>`;
+                    <label class="mtr-pl-ck"><input type="checkbox" data-mtr-pl-show="exits"${p.exits ? ' checked' : ''}> 🚪 ${esc(T('Sorties'))} <small class="muted">${esc(T('(de près : zoom 16 et plus)'))}</small></label>
+                    ${S.net.lines.some(l => l.fut) || S.net.groups.some(g => g.fut) ? `<label class="mtr-pl-ck"><input type="checkbox" data-mtr-pl-show="fut"${p.fut ? ' checked' : ''}> 🚧 ${esc(T('Lignes et stations futures'))}</label>
+                    <div class="mtr-pl-futset" data-mtr-pl-futset${p.fut ? '' : ' hidden'}><label class="mtr-pl-f">${esc(T('Pointillé'))} <select data-mtr-pl-fdash>${[['long', 'Tirets longs'], ['short', 'Tirets courts'], ['dots', 'Points']].map(([v, t]) => `<option value="${v}"${p.fdash === v ? ' selected' : ''}>${esc(T(t))}</option>`).join('')}</select></label>
+                        <label class="mtr-pl-f">${esc(T('Opacité des lignes futures'))} <span data-mtr-pl-opv="fop">${p.fop} %</span><input type="range" min="20" max="100" step="5" value="${p.fop}" data-mtr-pl-op="fop"></label></div>` : ''}</fieldset>`;
         }
-        const syncChips = () => dlg.querySelectorAll('[data-mtr-pl-line]').forEach(b => b.setAttribute('aria-pressed', String(S.only ? b.dataset.mtrPlLine === S.only : !S.hidden.has(b.dataset.mtrPlLine))));
+        const syncChips = () => { dlg.querySelectorAll('[data-mtr-pl-line]').forEach(b => b.setAttribute('aria-pressed', String(S.only ? b.dataset.mtrPlLine === S.only : !S.hidden.has(b.dataset.mtrPlLine))));
+            dlg.querySelectorAll('[data-mtr-pl-gtog]').forEach(b => b.setAttribute('aria-pressed', String(S.net.lines.some(l => groupOf(l) === b.dataset.mtrPlGtog && (S.only ? l.id === S.only : !S.hidden.has(l.id)))))); };
         function paintTable() {
-            const rows = S.net.lines.map(l => { const st = l.stops.length || S.P.stations.filter(s => s.lines.includes(l.id)).length, len = lenOf(pathsOf(S.P, l, S.pr.trace));
+            const rows = S.net.lines.filter(l => !l.fut || S.pr.fut).map(l => { const st = stopsOf(S.P, l).length || S.P.stations.filter(s => s.lines.includes(l.id)).length, len = lenOf(pathsOf(S.P, l, S.pr.trace));
                 const cls = [S.only === l.id ? 'is-only' : '', (S.only ? S.only !== l.id : S.hidden.has(l.id)) ? 'is-off' : ''].filter(Boolean).join(' ');
-                return `<tr data-mtr-pl-row="${esc(l.id)}" tabindex="0"${cls ? ` class="${cls}"` : ''}><td><span class="mtr-rchip is-static" style="--mtr-c:${colOf(l)};--mtr-ink:${inkOf(colOf(l))}"><span>${esc(refOf(l))}</span></span></td><td>${esc(l.name || lineLabel(l))} <small class="muted">${esc(modeLabel(l.mode))}</small></td><td>${l.opened ? esc(String(l.opened)) : '—'}</td><td class="mtr-num">${esc(nf(st))}</td><td class="mtr-num">${len ? `${esc(nf(len, 1))} km` : '—'}</td></tr>`; }).join('');
+                return `<tr data-mtr-pl-row="${esc(l.id)}" tabindex="0"${cls ? ` class="${cls}"` : ''}><td><span class="mtr-rchip is-static" style="--mtr-c:${colOf(l)};--mtr-ink:${inkOf(colOf(l))}"><span>${esc(refOf(l))}</span></span></td><td>${esc(l.name || lineLabel(l))} <small class="muted">${esc(modeLabel(l.mode))}</small>${l.fut ? ` <small class="mtr-badge is-fut">🚧 ${esc(stateLabel(l))}</small>` : ''}</td><td>${l.opened ? esc(l.fut ? T('prévue en {y}', {y: String(l.opened)}) : String(l.opened)) : '—'}</td><td class="mtr-num">${esc(nf(st))}</td><td class="mtr-num">${len ? `${esc(nf(len, 1))} km` : '—'}</td></tr>`; }).join('');
             $('[data-mtr-pl-table]').innerHTML = `<table class="mtr-pl-table"><thead><tr><th>${esc(T('Ligne', {ctx: 'metro'}))}</th><th>${esc(T('Nom', {ctx: 'metro'}))}</th><th>${esc(T('Ouverture', {ctx: 'metro'}))}</th><th>${esc(T('Stations'))}</th><th>${esc(T('Longueur'))}</th></tr></thead><tbody>${rows}</tbody></table>`;
         }
         function paintCard() {
@@ -616,6 +687,9 @@
             const ln = t.closest?.('[data-mtr-pl-line]'); if (ln) { const id = ln.dataset.mtrPlLine;
                 if (S.only) { S.hidden = new Set(S.net.lines.map(l => l.id).filter(x => x !== S.only)); S.only = ''; }
                 if (S.hidden.has(id)) S.hidden.delete(id); else S.hidden.add(id); syncChips(); paintTable(); draw(); return; }
+            const gt = t.closest?.('[data-mtr-pl-gtog]'); if (gt) { const ls = S.net.lines.filter(l => groupOf(l) === gt.dataset.mtrPlGtog);
+                if (S.only) { S.hidden = new Set(S.net.lines.map(l => l.id).filter(x => x !== S.only)); S.only = ''; }
+                const on = ls.some(l => !S.hidden.has(l.id)); ls.forEach(l => (on ? S.hidden.add(l.id) : S.hidden.delete(l.id))); gt.setAttribute('aria-pressed', String(!on)); syncChips(); paintTable(); draw(); return; }
             const all = t.closest?.('[data-mtr-pl-all]'); if (all) { S.only = ''; S.hidden = all.dataset.mtrPlAll === '1' ? new Set() : new Set(S.net.lines.map(l => l.id)); syncChips(); paintTable(); draw({fit: all.dataset.mtrPlAll === '1'}); return; }
             const row = t.closest?.('[data-mtr-pl-row]'); if (row) { const id = row.dataset.mtrPlRow; S.only = S.only === id ? '' : id; if (!S.only) S.hidden = new Set(); syncChips(); paintTable(); draw({fit: true}); return; }
             const ex = t.closest?.('[data-mtr-pl-exit]'); if (ex) { const g = S.net.byId.get(S.sel), e = g?.exits[Number(ex.dataset.mtrPlExit)]; if (!e) return; S.selExit = Number(ex.dataset.mtrPlExit); paintCard(); ctl()?.setView(e.lat, e.lon, Math.max(17, zoomNow()), true); draw(); return; }
@@ -634,12 +708,13 @@
             const t = ev.target;
             if (t.matches('[data-mtr-pl-q]')) { const q = fold(t.value).trim(), list = q ? S.net.groups.filter(g => fold(g.name).includes(q)).sort((a, b) => (b.lines.size ? 1 : 0) - (a.lines.size ? 1 : 0) || (fold(a.name).startsWith(q) ? 0 : 1) - (fold(b.name).startsWith(q) ? 0 : 1) || a.name.localeCompare(b.name, 'fr')).slice(0, 8) : [];
                 $('[data-mtr-pl-hits]').innerHTML = q && !list.length ? `<li class="muted">${esc(T('Rien ne correspond.'))}</li>` : list.map(g => `<li><button type="button" class="btn-link" data-mtr-pl-hit="${esc(g.id)}">${esc(g.name)}</button> ${[...g.lines].map(x => S.P.byLine.get(x)).filter(Boolean).map(l => `<span class="mtr-rchip is-static is-s" style="--mtr-c:${colOf(l)};--mtr-ink:${inkOf(colOf(l))}"><span>${esc(refOf(l))}</span></span>`).join('')}${g.closed ? ` <small class="muted">${esc(T('Fermée'))}</small>` : ''}</li>`).join(''); return; }
-            if (t.matches('[data-mtr-pl-op]')) { S.pr[t.dataset.mtrPlOp] = Number(t.value); const v = dlg.querySelector(`[data-mtr-pl-opv="${t.dataset.mtrPlOp}"]`); if (v) v.textContent = `${t.value} %`; applyOpacity(); savePlanPrefs(S.pr); }
+            if (t.matches('[data-mtr-pl-op]')) { S.pr[t.dataset.mtrPlOp] = Number(t.value); const v = dlg.querySelector(`[data-mtr-pl-opv="${t.dataset.mtrPlOp}"]`); if (v) v.textContent = `${t.value} %`; applyOpacity(); savePlanPrefs(S.pr); if (t.dataset.mtrPlOp === 'fop') draw(); }
         });
         dlg.addEventListener('change', ev => {
             const t = ev.target;
             if (t.matches('[data-mtr-pl-trace]')) { S.pr.trace = t.value === 'geo' ? 'geo' : 'stops'; savePlanPrefs(S.pr); paintTable(); draw(); return; }
-            if (t.matches('[data-mtr-pl-show]')) { S.pr[t.dataset.mtrPlShow] = t.checked; savePlanPrefs(S.pr); paintZoom(); draw(); return; }
+            if (t.matches('[data-mtr-pl-show]')) { S.pr[t.dataset.mtrPlShow] = t.checked; savePlanPrefs(S.pr); paintZoom(); if (t.dataset.mtrPlShow === 'fut') { paintSide(); paintTable(); } draw(); return; }
+            if (t.matches('[data-mtr-pl-fdash]')) { S.pr.fdash = DASHES[t.value] ? t.value : 'long'; savePlanPrefs(S.pr); draw(); return; }
             if (t.matches('[data-mtr-pl-city]')) { show(t.value).catch(e => A().toast?.(e.message, 'error')); }
         });
         try { await show(packId); } catch (e) { A().toast?.(e.message, 'error'); dlg.close(); return null; }
@@ -657,7 +732,7 @@
         const byPack = new Map(); rows.forEach(r => { const P = ready.get(r._p); if (!P || P.kind !== 'ville') return; if (!byPack.has(P)) byPack.set(P, []); byPack.get(P).push(r); });
         byPack.forEach((rs, P) => { const N = netOf(P);
             const lines = lineRowsMode ? rs.map(r => P.byLine.get(r._id)).filter(Boolean) : N.lines.filter(l => rs.some(r => l.stops.includes(r._id) || P.byId.get(r._id)?.lines.includes(l.id)));
-            lines.sort((a, b) => (MODE_RANK[b.mode] ?? 9) - (MODE_RANK[a.mode] ?? 9)).forEach(l => { if (seenL.has(P.id + l.id)) return; seenL.add(P.id + l.id); pathsOf(P, l, trace).forEach(coords => paths.push({coords, color: colOf(l), width: WIDTH[l.mode] || 4})); });
+            lines.sort((a, b) => (MODE_RANK[b.mode] ?? 9) - (MODE_RANK[a.mode] ?? 9)).forEach(l => { if (seenL.has(P.id + l.id)) return; seenL.add(P.id + l.id); pathsOf(P, l, trace).forEach(coords => paths.push(linePath(l, coords, WIDTH[l.mode] || 4))); });
             if (lineRowsMode) { const ids = new Set(lines.map(l => l.id)); N.groups.forEach(g => { if (g.closed || seenG.has(P.id + g.id) || ![...g.lines].some(x => ids.has(x))) return; seenG.add(P.id + g.id); pts.push({...stationPt(g, false, 0.6), key: `mtr-st|${P.id}|${g.members.find(s => s.lines.length)?.id || g.id}`}); }); }
         });
         return {paths, points: pts};
@@ -666,6 +741,7 @@
         return {color: c, stroke: '#111', sw: 2, ink: inkOf(c), ...(ref && ref.length <= 3 ? {n: ref} : {r: 8})}; };
     const stationPoint = r => { const P = ready.get(r._p), s = P?.byId.get(r._id); if (!s) return null;
         if (s.state === 'closed') return {color: '#e4e4e4', stroke: '#777', sw: 1.5, dash: true, r: 4.5};
+        if (s.fut) return {color: 'rgba(255,255,255,.35)', stroke: '#555', sw: 1.5, dash: true, r: 4};
         const g = P.kind === 'ville' ? netOf(P).ofStation.get(s.id) : null; return {color: '#fff', stroke: '#111', sw: 1.5, r: (g ? g.lines.size : s.lines.length) > 1 ? 4.5 : 3}; };
 
     /* ─────────── 🧰 Données : trois listes (le moteur commun) ─────────── */
@@ -682,7 +758,7 @@
             fields: [{key: 'name', label: 'Station ou gare', type: 'text'}, {key: 'where', label: 'Ville ou pays', type: 'enum'}, {key: 'kind', label: 'Sorte', type: 'enum'}, {key: 'lines', label: 'Lignes', type: 'enum'},
                 {key: 'opened', label: 'Ouverture', type: 'year'}, {key: 'closed', label: 'Fermeture', type: 'year'}, {key: 'state', label: 'Ouverte ou fermée', type: 'enum'}, {key: 'wd', label: 'Wikidata', type: 'url'}, {key: 'osm', label: 'OpenStreetMap', type: 'url'}],
             period: r => [r.opened, r.closed], geo: r => (r.lat != null ? [r.lat, r.lon] : null), open: r => stationCard(r._p, r._id), cardTitle: r => r.name,
-            mapPoint: stationPoint, mapLayer: rows => ({...listLayer(rows), ...(rows.length <= 1500 ? {cluster: false} : {})})});
+            mapPoint: stationPoint, mapLayer: rows => ({...listLayer(rows), ...(rows.length <= 3000 ? {cluster: false} : {})})});
         L.push({id: 'metros_lignes', icon: '🚇', label: 'Lignes de métro, de tram et de train (téléchargées)', group: 'Le monde', theme: 'routes', source: SOURCE, sourceUrl: 'https://www.openstreetmap.org/copyright',
             installed: anyInstalled, install: installHost, painted, paintedOnMap: true, load: lineRows, defaultSort: ['where', 'asc'], cards: true,
             fields: [{key: 'line', label: 'Ligne', type: 'text', html: r => `<span class="mtr-line"${HEX.test(r._c || '') ? ` style="--mtr-c:${r._c}"` : ''}><i aria-hidden="true"></i>${esc(r.line)}</span>`}, {key: 'where', label: 'Ville ou pays', type: 'enum'}, {key: 'mode', label: 'Sorte', type: 'enum'},
@@ -714,5 +790,5 @@
         if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', boot, {once: true}); else boot();
     }
     ext.metros = {index, refresh, cityName, kindsOf, installedList, isInstalled, packName, approx, entryOf, load, loadAll, normalize, offerHtml, install, remove, catalogDialog, stationCard, lineCard,
-        nearPlace, nearLife, metroSpec, pickNetwork, stationRows, lineRows, oldRows, wireDiagram, registerLists, PACK_RE, networkPlan, netOf, pathsOf, planPrefs};
+        nearPlace, nearLife, metroSpec, pickNetwork, stationRows, lineRows, oldRows, wireDiagram, registerLists, PACK_RE, networkPlan, netOf, pathsOf, stopPaths, branchesOf, stopsOf, cleanSeq, planPrefs};
 })(typeof window !== 'undefined' ? window : globalThis);

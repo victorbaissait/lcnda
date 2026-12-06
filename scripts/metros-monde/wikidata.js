@@ -7,7 +7,7 @@
  *   node scripts/metros-monde/wikidata.js pays <CC> <dossier>
  * - Le service officiel de requêtes de Wikidata (https://query.wikidata.org/sparql) : les stations et gares (P31 : gare ferroviaire
  *   Q55488, halte Q55678, ancienne gare Q4663385, station de métro Q928830, de RER / S-Bahn Q1793804, souterraine Q22808403, station
- *   de tramway Q2175765) avec leur position (P625), ouverture (P1619), fermeture (P3999), image (P18), lignes (P81) et nœud
+ *   de tramway Q2175765) avec leur position (P625), ouverture (P1619, prévue si elle est à venir), fermeture (P3999), état d'usage (P5817 : en travaux, en projet), image (P18), lignes (P81) et nœud
  *   OpenStreetMap (P11693) ; les lignes (ouverture, fermeture) ; pour un pays, les réseaux de tramway (Q12162186) et de tramways à
  *   chevaux (Q832003), même fermés depuis longtemps. Licence des données structurées de Wikidata : CC0 (page Wikidata:Licensing lue).
  * - L'API officielle de Wikimedia Commons (https://commons.wikimedia.org/w/api.php, imageinfo + extmetadata) : pour chaque image,
@@ -36,7 +36,7 @@ function queries(kind, conf) {
     if (kind === 'ville') { const b = boxOf(conf); where = `SERVICE wikibase:box { ?s wdt:P625 ?coord . bd:serviceParam wikibase:cornerSouthWest "Point(${b[0]} ${b[1]})"^^geo:wktLiteral . bd:serviceParam wikibase:cornerNorthEast "Point(${b[2]} ${b[3]})"^^geo:wktLiteral . }`; }
     else { if (!/^Q\d+$/.test(conf.wd || '')) throw new Error('pays sans élément Wikidata : ' + conf.c); where = `?s wdt:P17 wd:${conf.wd} ; wdt:P625 ?coord .`; }
     const q = {
-        stations: `SELECT ?s ?sLabel ?t ?coord ?open ?close ?img ?osm WHERE { VALUES ?t { ${types} } ?s wdt:P31 ?t . ${where} OPTIONAL { ?s wdt:P1619 ?open } OPTIONAL { ?s wdt:P3999 ?close } OPTIONAL { ?s wdt:P18 ?img } OPTIONAL { ?s wdt:P11693 ?osm } SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en,mul". } }`,
+        stations: `SELECT ?s ?sLabel ?t ?coord ?open ?close ?img ?osm ?use WHERE { VALUES ?t { ${types} } ?s wdt:P31 ?t . ${where} OPTIONAL { ?s wdt:P1619 ?open } OPTIONAL { ?s wdt:P3999 ?close } OPTIONAL { ?s wdt:P18 ?img } OPTIONAL { ?s wdt:P11693 ?osm } OPTIONAL { ?s wdt:P5817 ?use } SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en,mul". } }`,
         lines: `SELECT ?s ?line ?lineLabel ?lopen ?lclose WHERE { VALUES ?t { ${types} } ?s wdt:P31 ?t . ${where} ?s wdt:P81 ?line . OPTIONAL { ?line wdt:P1619 ?lopen } OPTIONAL { ?line wdt:P3999 ?lclose } SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en,mul". } }`,
     };
     if (kind === 'pays') q.systems = `SELECT ?s ?sLabel ?open ?close ?coord ?place ?placeLabel ?pcoord ?img WHERE { VALUES ?t { ${SYSTEM_CLASSES.map(x => `wd:${x}`).join(' ')} } ?s wdt:P31 ?t ; wdt:P17 wd:${conf.wd} . OPTIONAL { ?s wdt:P1619 ?open } OPTIONAL { ?s wdt:P571 ?open } OPTIONAL { ?s wdt:P3999 ?close } OPTIONAL { ?s wdt:P576 ?close } OPTIONAL { ?s wdt:P625 ?coord } OPTIONAL { ?s wdt:P131 ?place . OPTIONAL { ?place wdt:P625 ?pcoord } } OPTIONAL { ?s wdt:P18 ?img } SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en,mul". } }`;

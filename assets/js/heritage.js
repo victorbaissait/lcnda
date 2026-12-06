@@ -287,7 +287,7 @@
             }
         }
         const px = c => [app.lngToX(c[1], zoom) - left, app.latToY(c[0], zoom) - top];
-        const lines = drawn.map(p => `<polyline points="${p.coords.map(c => px(c).map(v => v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${esc(p.color || '#0066cc')}" stroke-width="${p.width || 3}" ${p.dashed ? 'stroke-dasharray="8 6"' : ''} stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`).join('');
+        const lines = drawn.map(p => `<polyline points="${p.coords.map(c => px(c).map(v => v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${esc(p.color || '#0066cc')}" stroke-width="${p.width || 3}" ${p.dashed ? `stroke-dasharray="${typeof p.dashed === 'string' && /^[\d. ]{1,20}$/.test(p.dashed) ? p.dashed : '8 6'}"` : ''} stroke-linecap="round" stroke-linejoin="round" opacity="${Number.isFinite(p.opacity) ? Math.max(0, Math.min(1, p.opacity)) : '.9'}"/>`).join('');
         const marks = points.filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lon)).map(p => {
             const [x, y] = px([p.lat, p.lon]);
             // (au besoin : r, stroke, sw, dash, ink (couleur du texte n), key → data-mm-key, cls : ex. les stations blanches cerclées de noir d'un plan de métro)

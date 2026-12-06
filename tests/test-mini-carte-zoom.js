@@ -239,7 +239,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             const ok = await p.evaluate(() => { const ctl = window.LCNDA_EXT.miniMapOf(document.querySelector('.ld-results .h-map')); const el = document.querySelector('.ld-results .mm-circle'); const ys = el.getAttribute('points').split(' ').map(s => Number(s.split(',')[1])); const S = 256 * 2 ** ctl.view.z, rad = Math.PI / 180, merc = l => Math.log(Math.tan(Math.PI / 4 + l * rad / 2)) / (2 * Math.PI); return [(Math.max(...ys) - Math.min(...ys)) / S, merc(45.2675 + 25 / 111.2) - merc(45.2675 - 25 / 111.2)]; });
             assert.ok(Math.abs(ok[0] / ok[1] - 1) < 0.03, ok.join(' / '));
         });
-        await t('2 000 lignes : 1 500 points, on le dit ; zoomé → « Charger les points de cette zone » (filtre du cadre) ; ↺ Toute la recherche', async () => {
+        await t('2 000 lignes : 1 500 points répartis, on le dit ; zoomé → les points de cette zone arrivent tout seuls (filtre du cadre) ; ↺ Toute la recherche', async () => {
             await openList('data_test_mmm', {view: 'map'});
             await p.waitForSelector('.ld-results [data-mm-ready]');
             assert.strictEqual(await p.$$eval('.ld-results .h-map-point', a => a.length), 1500);
@@ -247,10 +247,8 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             assert.match(note, /1\s500 points sur la carte/); assert.match(note, /sur 2\s000 lignes/); assert.match(note, /Zoome sur une région/);
             assert.ok(await p.$$eval('.ld-results .h-map-cluster', a => a.some(g => g.style.display !== 'none')), 'pastilles');
             await p.evaluate(() => window.LCNDA_EXT.miniMapOf(document.querySelector('.ld-results .h-map')).setView(10, 0, 4, true));
-            await p.waitForSelector('[data-ld-zone]', {timeout: 5000});
             const bounds = await p.evaluate(() => window.LCNDA_EXT.miniMapOf(document.querySelector('.ld-results .h-map')).bounds());
-            await p.click('[data-ld-zone]');
-            await p.waitForSelector('[data-ld-zone-reset]');
+            await p.waitForSelector('[data-ld-zone-reset]', {timeout: 5000}); // sans bouton à cliquer : la zone se charge en zoomant
             note = await p.textContent('[data-ld-map-note]'); assert.match(note, /tous ceux de cette zone/);
             const want = await p.evaluate(([b]) => window.LCNDA_EXT.dataLists.find(d => d.id === 'test_mmm').load().then(rows => rows.filter(r => r.lat >= b.south && r.lat <= b.north && r.lon >= b.west && r.lon <= b.east).length), [bounds]);
             const n = await p.$$eval('.ld-results .h-map-point', a => a.length);
