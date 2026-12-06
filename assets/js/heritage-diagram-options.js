@@ -741,6 +741,11 @@
         const o = spec?.o || {}, mq = spec?.mq && typeof spec.mq === 'object' ? spec.mq : {}, f = {...mq};
         if (o.mPop !== undefined && o.mPop !== null) f.pop = o.mPop; if (o.mFrom) f.from = String(o.mFrom); if (o.mTo) f.to = String(o.mTo);
         if (o.mCert) f.cert = o.mCert; if (o.mVal) f.mval = String(o.mVal); if (o.mSex) f.msex = o.mSex;
+        // 🎯 une carte qui a ses propres années (De l'année… À l'année) : ce sont aussi celles des données de ma base (une seule case « Années »)
+        const DS = ext.diagramSource, yk = DS ? (R()?.KINDS?.[spec?.kind]?.options || []).filter(x => DS.role(spec.kind, x.k, x) === 'years' && !DS.migrated(spec.kind, x.k)).map(x => x.k) : [];
+        const ownOn = !(yk.includes('period') && o.period !== 'custom'), yo = v => (v === undefined || v === null || v === '' ? null : fromYear(v)); // le croisement des deux (aucun ancien diagramme ne change)
+        if (ownOn && yk.includes('from') && yo(o.from) !== null) { const a = fromYear(f.from); f.from = String(a === null ? yo(o.from) : Math.max(a, yo(o.from))); }
+        if (ownOn && yk.includes('to') && yo(o.to) !== null) { const b = toYear(f.to), c = toYear(o.to); f.to = String(b === null ? c : Math.min(b, c)); }
         return f;
     }
     /** les choses comptées d'une mesure (ou d'un réglage gardé), avec leur lieu : {items: [[personne, lieu, année, valeur, poids]], places, people} */
@@ -821,6 +826,9 @@
             catch (e) { s.o.__merr = String(e?.message || e).slice(0, 160); }
             if (all !== null) keys.forEach(k => { if (used.includes(o[k])) s.o[k] = all; });
             s.o.__mesure = Object.fromEntries(keys.filter(k => used.includes(o[k])).map(k => [k, {key: o[k], label: mLabel(o[k]), unit: unitOfOpt(o[k])}]));
+            // ＋ plusieurs données (spec.mq.more) : « Donnée montrée » (o.mShow) — une autre donnée, ou un calcul par lieu (A ÷ B…) montré comme une valeur par lieu
+            try { const sh = await moreShown(spec, kind, used, keys, f, shape); if (sh) { s.rows = sh.rows; Object.assign(s.places, sh.places); s.o.__mesure[keys[0]] = sh.mesure; if (!o.title || o.title === spec.o?.__mt) s.o.title = sh.mesure.label; } }
+            catch (e) { s.o.__merr = String(e?.message || e).slice(0, 160); }
             if (!s.o.title || s.o.title === spec.o?.__mt) { s.o.title = used.map(mLabel).join(' · '); }
             return r0 ? r0(s) : s;
         };
@@ -832,24 +840,61 @@
         }
         return true;
     }
+    /** ＋ plusieurs données d'une carte branchée : la liste (spec.mq.more), ses noms (A, B, calculs) et la donnée montrée */
+    const mapMore = (spec, main) => (Array.isArray(spec?.mq?.more) && spec.mq.more.length ? norm({what: isMeasure(realWhat(main)) ? realWhat(main) : 'persons', more: spec.mq.more}).more : []);
+    const calcOk = kind => (MAP_CFG[kind]?.units || []).includes('avg');
+    function mapMoreNames(spec, kind, main) { const m = mapMore(spec, main).filter(x => !x.op || calcOk(kind)); if (!m.length) return []; return moreNames({what: realWhat(main), more: m}).map((n, i) => (i === 0 ? mLabel(main) : n)); }
+    async function moreShown(spec, kind, used, keys, f, shape) {
+        const o = spec?.o || {}, more = mapMore(spec, used[0]).filter(x => !x.op || calcOk(kind));
+        if (!more.length || used.length !== 1 || keys.length !== 1) return null;
+        const show = Math.max(0, Math.min(more.length, Math.round(Number(o.mShow)) || 0)); if (!show) return null;
+        const m = more[show - 1];
+        if (!m.op) { const r = await items(m.what, f), mr = mapRows(r, m.what, {agg: shape === 'agg'}); return {rows: mr.rows, places: mr.places, mesure: {key: m.what, label: m.label || mLabel(m.what), unit: unitOfOpt(m.what)}}; }
+        const data = [used[0], ...more.filter(x => !x.op).map(x => x.what)];
+        const got = await Promise.all(data.map(k => items(k, f).then(r => mapRows(r, k, {agg: true}))));
+        const zoneOf = new Map(got.flatMap(g => g.rows.map(x => [x.label, x.zone]))), places = Object.assign({}, ...got.map(g => g.places));
+        const names = mapMoreNames(spec, kind, used[0]), comb = combine(got.map(g => ({rows: g.rows.map(x => ({label: x.label, value: Number(x.n)}))})), more, names);
+        const rows = comb.rows.filter(r => r.values[show] !== null && r.values[show] !== undefined).map(r => (shape === 'agg' ? {label: r.label, zone: zoneOf.get(r.label) || '', n: String(r.values[show])}
+            : {label: r.label, date: '', what: '', tag: '', name: '', surname: '', pid: 0, gen: '', zone: zoneOf.get(r.label) || '', ms: used[0], v: r.values[show]}));
+        return {rows, places, mesure: {key: used[0], label: comb.series[show] || names[show] || '', unit: 'avg'}};
+    }
     /** le bloc commun dans le panneau « Depuis l'app » d'une carte : rien ne change tant que « Ce qu'on compte » reste sur le choix de la carte */
     function adoptMap(pane, kind, io) {
         const c = MAP_CFG[kind], go = pane.querySelector('[data-cq-go], [data-c2-go], [data-dgm-go]'); if (!c || !go || pane.querySelector('.h-dgo-host')) return null;
-        const first = [['', 'Ce que cette carte prend d’habitude (conseillé)']];
-        const cfg = {fields: ['what', 'rules', 'pop', 'period'], kind, period: 'event', first, units: c.units, noSaved: false};
+        // les choix propres de la carte (naissances, décès… : ceux qu'elle prenait d'habitude) en tête du menu : ce menu-ci est le seul « Ce qui est compté »
+        const kOpt = (R()?.KINDS?.[kind]?.options || []).find(o => o.k === c.keys[0]);
+        const own = (kOpt?.choices || []).filter(([v]) => !isMeasure(v) && !String(v).startsWith('saved:')).map(([v, l]) => [String(v ?? ''), l]);
+        const first = own.length ? own : [['', 'Ce que cette carte prend d’habitude (conseillé)']];
+        const ownVal = v => own.some(([x]) => x === String(v ?? ''));
+        // 🎯 « Ce qui est compté » et les années propres de la carte sont dans le bloc en tête de l'onglet (heritage-diagram-source.js) : ici, seulement critères, groupe et période
+        const ownYears = (R()?.KINDS?.[kind]?.options || []).some(o => ext.diagramSource?.role(kind, o.k, o) === 'years' && !ext.diagramSource?.migrated(kind, o.k));
+        const cfg = {fields: ['what', 'rules', 'pop', ...(ownYears ? [] : ['period']), 'more'], kind, period: 'event', first, units: c.units, noSaved: false};
         const host = document.createElement('div'); host.className = 'h-dgo-host';
         const cur = io?.spec?.()?.o?.[c.keys[0]]; host.innerHTML = html({...DEF, what: isPicked(cur) ? cur : '', ...(io?.spec?.()?.mq || {})}, cfg);
         go.before(host);
         const box = host.querySelector('[data-dgo-box]');
-        const w = box.querySelector('[data-dgo="what"]'); if (w && !isPicked(cur)) w.value = '';
-        const showRows = () => { const on = isPicked(box.querySelector('[data-dgo="what"]')?.value); ['rules', 'pop', 'period', 'saved'].forEach(k => box.querySelectorAll(`[data-dgo-row="${k}"]`).forEach(r => { if (!on) r.hidden = true; })); };
-        bind(box, {cfg, onChange: () => showRows()}); showRows();
+        const w = box.querySelector('[data-dgo="what"]'); if (w && !isPicked(cur)) { const d = cur ?? kOpt?.def; w.value = ownVal(d) ? String(d ?? '') : (own[0]?.[0] ?? ''); }
+        if (!calcOk(kind)) host.querySelectorAll('[data-dgo-addcalc]').forEach(b => { b.hidden = true; }); // une carte qui ne compte que des événements : pas de calcul par lieu
+        // « Donnée montrée » : A (la première), B, C… ou un calcul — un bouton pour passer de l'une à l'autre (règle de l'interface)
+        const paintShow = () => { host.querySelector('[data-dgo-mshow]')?.remove(); const sp = io?.spec?.() || {}, names = isPicked(cur) ? mapMoreNames(sp, kind, cur) : []; if (names.length < 2) return;
+            const l = document.createElement('label'); l.className = 'h-dgo-row'; l.dataset.dgoMshow = '';
+            l.innerHTML = `<span class="h-dgo-lab">${esc(i18n('Donnée montrée'))}</span><select data-dgo-mshowsel>${names.map((n, i) => `<option value="${i}" ${Number(sp.o?.mShow || 0) === i ? 'selected' : ''}>${String.fromCharCode(65 + i)} · ${esc(n)}</option>`).join('')}</select>`;
+            box.append(l); l.querySelector('select').addEventListener('change', e => { const s = io.spec(); s.o = {...(s.o || {}), mShow: Number(e.target.value) || 0}; (io.set || io.apply)(s); }); };
+        paintShow();
+        const single = !!(pane.closest?.('.h-dg-pane') || pane).querySelector?.(`[data-dgs-src] [data-opt="${c.keys[0]}"]`); // le menu du bloc 🎯 en tête : pas un deuxième « Ce qui est compté »
+        const showRows = () => { const on = isPicked(box.querySelector('[data-dgo="what"]')?.value); if (single) box.querySelectorAll('[data-dgo-row="what"], [data-dgo-row="saved"]').forEach(r => { r.hidden = true; }); ['rules', 'pop', 'period', 'saved'].forEach(k => box.querySelectorAll(`[data-dgo-row="${k}"]`).forEach(r => { if (!on) r.hidden = true; })); };
+        // le groupe, les critères et la période suivent tout de suite (gardés dans spec.mq) : plus besoin d'un deuxième « Qui » dans les réglages
+        const keepMq = () => { const v = box.querySelector('[data-dgo="what"]')?.value || '';
+            if (!isPicked(v)) { const s = io?.spec?.(); if (io?.set && s && !single && ownVal(v) && String(s.o?.[c.keys[0]] ?? kOpt?.def ?? '') !== v) { s.o = {...(s.o || {}), [c.keys[0]]: v}; io.set(s); } return; } // un choix propre de la carte : tout de suite, comme avant dans Réglages
+            if (!io?.set) return; const q = read(box), s = io.spec();
+            s.mq = {pop: q.pop, root: q.root, gens: q.gens, label: q.label, list: q.list, search: q.search, ids: q.ids, from: q.from, to: q.to, rules: q.rules, match: q.match, cert: q.cert, mval: q.mval, ...(q.more?.length ? {more: q.more} : {})}; if (q.mval) s.o = {...(s.o || {}), mVal: q.mval}; io.set(s); paintShow(); };
+        bind(box, {cfg, onChange: () => { showRows(); keepMq(); }}); showRows();
         go.addEventListener('click', e => {
             const v = box.querySelector('[data-dgo="what"]')?.value || ''; if (!isPicked(v)) return; // le choix de la carte : son propre bouton
             e.stopImmediatePropagation(); e.preventDefault();
             if (!check(box)) return;
             const q = read(box), s = io.spec(); s.o = {...(s.o || {})};
-            s.o[c.keys[0]] = v; s.mq = {pop: q.pop, root: q.root, gens: q.gens, label: q.label, list: q.list, search: q.search, ids: q.ids, from: q.from, to: q.to, rules: q.rules, match: q.match, cert: q.cert, mval: q.mval};
+            s.o[c.keys[0]] = v; s.mq = {pop: q.pop, root: q.root, gens: q.gens, label: q.label, list: q.list, search: q.search, ids: q.ids, from: q.from, to: q.to, rules: q.rules, match: q.match, cert: q.cert, mval: q.mval, ...(q.more?.length ? {more: q.more} : {})};
             ['mPop', 'mFrom', 'mTo', 'mCert', 'mVal'].forEach(k => delete s.o[k]);
             if (q.mval) s.o.mVal = q.mval;
             s.o.title = mLabel(v); s.o.__mt = s.o.title;
@@ -898,8 +943,11 @@
         go.before(host);
         const box = host.querySelector('[data-dgo-box]'), w = box.querySelector('[data-dgo="what"]');
         if (w) { w.innerHTML = groupsHtml(mGroups({first, units: ['count'], saved: false, only: personMeasure}), isPicked(cur) ? cur : ''); }
-        const showRows = () => { const on = isPicked(w?.value); ['rules', 'pop', 'period'].forEach(k => box.querySelectorAll(`[data-dgo-row="${k}"]`).forEach(r => { if (!on) r.hidden = true; })); };
-        bind(box, {cfg, onChange: () => showRows()}); showRows();
+        const single = !!(pane.closest?.('.h-dg-pane') || pane).querySelector?.('[data-dgs-src] [data-opt="mWho"]'); // « Qui est compté » : le bloc 🎯 en tête de l'onglet
+        const showRows = () => { const on = isPicked(w?.value); if (single) box.querySelectorAll('[data-dgo-row="what"]').forEach(r => { r.hidden = true; }); ['rules', 'pop', 'period'].forEach(k => box.querySelectorAll(`[data-dgo-row="${k}"]`).forEach(r => { if (!on) r.hidden = true; })); };
+        const keepMq = () => { const v = w?.value || ''; if (!isPicked(v) || !io?.set) return; const q = read(box), s = io.spec(); s.o = {...(s.o || {}), mWho: v};
+            s.mq = {pop: q.pop, root: q.root, gens: q.gens, label: q.label, list: q.list, search: q.search, ids: q.ids, from: q.from, to: q.to, rules: q.rules, match: q.match, mval: q.mval}; io.set(s); };
+        bind(box, {cfg, onChange: () => { showRows(); keepMq(); }}); showRows();
         go.addEventListener('click', e => {
             const v = w?.value || '', s = io.spec(); s.o = {...(s.o || {})};
             if (!isPicked(v)) { if (s.o.mWho) { delete s.o.mWho; (io.set || io.apply)(s); } return; }

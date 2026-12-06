@@ -786,7 +786,7 @@
         network: {icon: '🕸️', label: 'Réseau de relations (témoins, parrains…)', group: 'Généalogie', render: network, legend: 'bottom', fromApp: netApp,
             grids: [LINKS_GRID, NODES_GRID, KINDS_GRID],
             options: [COLORBY, C('cluster', 'Rapprocher les points de même couleur', 'check'), C('edgeKinds', 'Liens colorés selon leur sorte', 'check', {def: true}), C('edgeLabels', 'Écrire la sorte du lien sur le trait (nom de l’enfant…)', 'check'), LABELS, C('sizeBy', 'Taille des points', 'select', {choices: [['', 'Selon le nombre de liens'], ['same', 'Tous pareils']]}),
-                C('nodeSize', 'Taille des points', 'range', {min: 3, max: 30, def: 9}), C('strength', 'Écartement', 'range', {min: .2, max: 4, step: .1, def: 1}), C('height', 'Hauteur', 'number', {unit: 'px', min: 220, max: 2400})],
+                C('nodeSize', 'Taille de base des points', 'range', {min: 3, max: 30, def: 9}), C('strength', 'Écartement', 'range', {min: .2, max: 4, step: .1, def: 1}), C('height', 'Hauteur', 'number', {unit: 'px', min: 220, max: 2400})],
             sample: () => ({o: {title: i18n('Témoins et parrains au village')}, ...sampleNet()})},
         arcs: {icon: '🌈', label: 'Arcs de liens (implexe, mariages entre familles)', group: 'Généalogie', render: arcs, legend: 'bottom', fromApp: arcsApp,
             grids: [LINKS_GRID, {...NODES_GRID, label: 'Les personnes, dans l’ordre de la ligne (facultatif)'}, KINDS_GRID],

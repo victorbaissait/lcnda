@@ -41,7 +41,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/heritage-diagram-adn-chiffres.css?v=3">
     <link rel="stylesheet" href="assets/css/heritage-diagram-cartes2.css?v=1">
     <link rel="stylesheet" href="assets/css/heritage-diagram-calques.css?v=1">
-    <link rel="stylesheet" href="assets/css/heritage-diagram-options.css?v=8">
+    <link rel="stylesheet" href="assets/css/heritage-diagram-options.css?v=9">
     <link rel="stylesheet" href="assets/css/heritage-diagram-perso.css?v=7">
     <link rel="stylesheet" href="assets/css/heritage-diagram-donnees.css?v=1">
     <link rel="stylesheet" href="assets/css/heritage-diagram-ensembles.css?v=2"><!-- ⭐ Favoris et ensembles de la galerie des diagrammes -->
@@ -1436,7 +1436,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-calendar-more.js?v=7" defer></script>
 <script src="assets/js/heritage-lecture-autrefois.js?v=10" defer></script>
 <script src="assets/js/heritage-links.js?v=30" defer></script>
-<script src="assets/js/heritage-more.js?v=438" defer></script>
+<script src="assets/js/heritage-more.js?v=439" defer></script>
 <script src="assets/js/heritage-blocs-personne-plus.js?v=1" defer></script><!-- 🧩 15 blocs de la fiche en plus (adresses, lieux, frise avec le contexte, loisirs, recettes, apparence, papiers, biens, écrits, parrainages, fonctions, justice, à vérifier, chiffres, dates) -->
 <script src="assets/js/heritage-modeles-blocs.js?v=1" defer></script><!-- 🧩 les modèles de l’Éditeur de blocs (Personnes, Enquêtes, Fiches) -->
 <script src="assets/js/heritage-organiser-nouveau.js?v=1" defer></script>
@@ -1548,11 +1548,12 @@ header('X-Content-Type-Options: nosniff');
 
 <script src="assets/js/heritage-genealogies.js?v=7" defer></script>
 <script src="assets/js/heritage-periodicals.js?v=21" defer></script>
-<script src="assets/js/heritage-diagrams-render.js?v=15" defer></script>
-<script src="assets/js/heritage-diagrams.js?v=58" defer></script>
+<script src="assets/js/heritage-diagrams-render.js?v=16" defer></script>
+<script src="assets/js/heritage-diagrams.js?v=59" defer></script>
 <script src="assets/js/app-diagrammes-onglet.js?v=10" defer></script><!-- 📈 l’onglet Diagrammes : tout s’ouvre dedans (galerie, éditeur, dossiers, ⭐, 🗑 corbeille) -->
-<script src="assets/js/heritage-diagram-options.js?v=12" defer></script>
-<script src="assets/js/heritage-diagram-genea.js?v=9" defer></script>
+<script src="assets/js/heritage-diagram-options.js?v=13" defer></script>
+<script src="assets/js/heritage-diagram-source.js?v=2" defer></script><!-- 🎯 Qui, les années, ce qui est compté : seulement dans « Partir des données » ; ＋ plusieurs données par type -->
+<script src="assets/js/heritage-diagram-genea.js?v=10" defer></script>
 <script src="assets/js/heritage-vector.js?v=48" defer></script>
 <script src="assets/js/heritage-vector-plus.js?v=3" defer></script>
 <script src="assets/js/heritage-vector-map.js?v=22" defer></script>
@@ -1612,7 +1613,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-diagram-ensembles.js?v=1" defer></script><!-- ⭐ Favoris, mes ensembles, onglets de la galerie des diagrammes -->
 <script src="assets/js/heritage-graphs.js?v=8" defer></script>
 <script src="assets/js/heritage-diagram-chiffres.js?v=6" defer></script>
-<script src="assets/js/heritage-diagram-cartes.js?v=31" defer></script>
+<script src="assets/js/heritage-diagram-cartes.js?v=32" defer></script>
 <script src="assets/js/heritage-diagram-more.js?v=9" defer></script>
 <script src="assets/js/heritage-diagram-famille.js?v=7" defer></script>
 <script src="assets/js/heritage-diagram-vie.js?v=6" defer></script>
@@ -1625,26 +1626,26 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-diagram-cartes-plus2.js?v=7" defer></script><!-- 🗺️ vague 2 : métiers, lignées, aire de vie, parrains, crises -->
 <script src="assets/js/heritage-diagram-cartes-plus3.js?v=14" defer></script><!-- 🗺️ vague 3 : avant / après, petites cartes, pics, pour 1 000 habitants, deux chiffres, grille -->
 <script src="assets/js/heritage-diagram-cartes-plus4.js?v=5" defer></script><!-- 🗺️ vague 4 : mariages, temps de trajet, frontières de l’époque, certitude, flux regroupés, carte animée -->
-<script src="assets/js/heritage-diagram-cartes-plus5.js?v=5" defer></script><!-- 🗺️ vague 5 : prénoms, longévité, sépultures, soldats, vies d’une famille, quartiers, signatures, typographie, communes disparues, saisons, lignes de crête -->
+<script src="assets/js/heritage-diagram-cartes-plus5.js?v=6" defer></script><!-- 🗺️ vague 5 : prénoms, longévité, sépultures, soldats, vies d’une famille, quartiers, signatures, typographie, communes disparues, saisons, lignes de crête -->
 <script src="assets/js/heritage-diagram-cartes-plus6.js?v=3" defer></script><!-- 🗺️ vague 6 : anamorphoses (formes étirées, réduites sur place, temps de trajet) -->
-<script src="assets/js/heritage-diagram-cartes-plus7.js?v=7" defer></script><!-- 🗺️ vague 7 : semis de points, courbes de niveau, surface lissée, petits graphiques, trois chiffres, zones d’influence, plus présent qu’attendu -->
+<script src="assets/js/heritage-diagram-cartes-plus7.js?v=8" defer></script><!-- 🗺️ vague 7 : semis de points, courbes de niveau, surface lissée, petits graphiques, trois chiffres, zones d’influence, plus présent qu’attendu -->
 <script src="assets/js/heritage-diagram-cartes-plus8.js?v=2" defer></script><!-- 🗺️ vague 8 : précision des lieux, variantes d’un nom, archives disponibles, documents et photos, carte en 3D, flux animés -->
 <script src="assets/js/heritage-diagram-cartes-plus9.js?v=7" defer></script><!-- 🗺️ vague 9 : carte aux drapeaux, parcours GPS -->
 <script src="assets/js/heritage-diagram-graphique.js?v=19" defer></script>
-<script src="assets/js/heritage-diagram-nouveaux.js?v=8" defer></script>
-<script src="assets/js/heritage-diagram-manquants.js?v=4" defer></script>
+<script src="assets/js/heritage-diagram-nouveaux.js?v=9" defer></script>
+<script src="assets/js/heritage-diagram-manquants.js?v=5" defer></script>
 <script src="assets/js/heritage-diagram-assistant.js?v=5" defer></script>
 <script src="assets/js/heritage-diagram-lot-c.js?v=2" defer></script>
 <script src="assets/js/app-diagram-plus-core.js?v=2" defer></script>
-<script src="assets/js/heritage-diagram-plus.js?v=6" defer></script>
+<script src="assets/js/heritage-diagram-plus.js?v=7" defer></script>
 <script src="assets/js/heritage-diagram-lot-b.js?v=2" defer></script>
-<script src="assets/js/heritage-diagram-perso.js?v=8" defer></script>
-<script src="assets/js/heritage-diagram-textes.js?v=1" defer></script><!-- 🔤 ⚙️ Personnaliser : textes autour du dessin (légende, groupes, note, source) -->
-<script src="assets/js/heritage-diagram-donnees.js?v=6" defer></script><!-- 📊 Partir des données : une liste, une question (maquette docs/design/diagrammes-donnees.html) -->
+<script src="assets/js/heritage-diagram-perso.js?v=9" defer></script>
+<script src="assets/js/heritage-diagram-textes.js?v=2" defer></script><!-- 🔤 ⚙️ Personnaliser : textes autour du dessin (légende, groupes, note, source) -->
+<script src="assets/js/heritage-diagram-donnees.js?v=7" defer></script><!-- 📊 Partir des données : une liste, une question (maquette docs/design/diagrammes-donnees.html) -->
 <script src="assets/js/heritage-diagram-fond-carte.js?v=4" defer></script><!-- 🗺 le fond des cartes des diagrammes (⚙️ Personnaliser) : aucun, couleur, frontières, tuiles de l'app, opacité, filtre -->
 <script src="assets/js/heritage-diagram-projections.js?v=1" defer></script><!-- 🧭 la projection des cartes des diagrammes (⚙️ Personnaliser) : 32 projections, centre, rotation du globe -->
 <script src="assets/js/heritage-diagram-lot-a.js?v=2" defer></script>
-<script src="assets/js/heritage-diagram-nouveaux3.js?v=4" defer></script><!-- 📊 plan avec données, barres radiales superposées, soleil hiérarchique -->
+<script src="assets/js/heritage-diagram-nouveaux3.js?v=5" defer></script><!-- 📊 plan avec données, barres radiales superposées, soleil hiérarchique -->
 <script src="assets/js/heritage-diagram-nouveaux2.js?v=1" defer></script><!-- 📊 impasses, sources par génération, progression, grappes ADN, cM partagés, flux de la succession, arbre de dévolution, infographie d'une vie -->
 <script src="assets/js/heritage-diagram-nouveaux1.js?v=4" defer></script><!-- 📊 éventail de descendance, génogramme, consanguinité couple par couple, taille des familles, tresse des lignées, famille et Histoire, horizon, comparer deux familles -->
 <script src="assets/js/heritage-diagram-nouveaux4.js?v=2" defer></script><!-- 📊 barres d’erreur, barres OHLC, graphique Kagi, point et figure -->
@@ -1654,6 +1655,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-diagram-lot17c.js?v=1" defer></script><!-- 📊 lot 17 ter (1) : le nom va-t-il s’éteindre, jour de la semaine × mois, durée d’une génération, strates, tournée de visites, « à ton âge », part d’ADN théorique, famille recomposée -->
 <script src="assets/js/heritage-diagram-lot17d.js?v=1" defer></script><!-- 📊 lot 17 ter (2) : carrière en escalier, maisonnée au recensement, terres de la famille, dots comparées, constellation des ancêtres, météo des naissances, cernes d’une vie, vies alignées par âge -->
 <script src="assets/js/heritage-diagram-couches.js?v=4" defer></script><!-- 🗂 carte en couches (superposer plusieurs cartes), ▦ motifs au lieu des couleurs -->
+<script src="assets/js/heritage-diagram-perso-plus.js?v=1" defer></script><!-- ⚙️ Personnaliser + : couleurs par nom, hachures, mise en avant, nombres, légende, signature, effets, nord et échelle, langue, accessibilité -->
 <script src="assets/js/heritage-carte-libre.js?v=11" defer></script><!-- 🖌 Carte à dessiner : calques, styles tout faits, textes et annotations (type des Diagrammes, Outils de modification, « Dessiner cette carte ») -->
 <script src="assets/js/heritage-artist.js?v=19" defer></script>
 <script src="assets/js/heritage-artist-fields.js?v=14" defer></script>

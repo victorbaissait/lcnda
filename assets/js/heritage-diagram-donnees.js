@@ -404,7 +404,7 @@
     async function frozen(spec) { const s = await resolve(spec, {share: true}); const out = clone(s); delete out.live; delete out.dataRecipe; return out; }
 
     /* ═════════ ⭐ Modèles : la mise en forme et la recette, jamais un chiffre ni un nom ═════════ */
-    const FORMAT_KEYS = ['palette', 'colors', 'font', 'bg', 'bgColor', 'fg', 'lineW', 'radius', 'scale', 'grid', 'style', 'legend', 'titleAlign', 'width', 'height', 'format', 'log', 'y2', 'facet', 'facetCols', 'values', 'sameScale', 'cols', 'chartHeight', 'colorBy', 'labels', 'sort', 'angle', 'hole', 'dotSize', 'opacity'];
+    const FORMAT_KEYS = ['palette', 'colors', 'font', 'bg', 'bgColor', 'fg', 'lineW', 'radius', 'scale', 'fontScale', 'grid', 'style', 'legend', 'titleAlign', 'width', 'height', 'format', 'log', 'y2', 'facet', 'facetCols', 'values', 'sameScale', 'cols', 'chartHeight', 'colorBy', 'labels', 'sort', 'angle', 'hole', 'dotSize', 'opacity'];
     const RECIPE_KEYS = ['src', 'list', 'from', 'to', 'fam', 'km', 'famOnly', 'x', 'y', 'color', 'size', 'label', 'group', 'time', 'bin', 'gal', 'live'];
     function modelOf(spec, name = '') {
         const o = spec?.o || {}, fo = {};
@@ -424,7 +424,8 @@
     }
 
     /* ═════════ 🖼 Format : écran, 16:9, A4, carré (le dessin est centré, le fond suit) ═════════ */
-    const RATIOS = {'169': 16 / 9, a4: 297 / 210, carre: 1};
+    // a4 = A4 couché (paysage), a4p = A4 debout (portrait), banner = bandeau 3:1, 916 = vertical 9:16 (téléphone, stories)
+    const RATIOS = {'169': 16 / 9, a4: 297 / 210, a4p: 210 / 297, carre: 1, banner: 3, '916': 9 / 16};
     function finish(svg, spec) {
         const r = RATIOS[spec?.o?.format]; if (!r || typeof svg !== 'string') return svg;
         const m = svg.match(/^<svg\b[^>]*viewBox="0 0 ([\d.]+) ([\d.]+)"/); if (!m) return svg;
@@ -440,11 +441,12 @@
     if (!prevFinish?.__dgd) { if (R()) installFinish(); else if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', installFinish); }
 
     /* ═════════ ⚙️ Personnaliser : format, note d'un clic, ⭐ modèle, deux panneaux / deuxième axe ═════════ */
-    const FORMATS = () => [['', T('Écran')], ['169', '16:9'], ['a4', 'A4'], ['carre', T('Carré (réseaux)')]];
+    const FORMATS = () => [['', T('Écran')], ['169', '16:9'], ['a4', T('A4 paysage')], ['a4p', T('A4 portrait')], ['carre', T('Carré (réseaux)')], ['banner', T('Bandeau')], ['916', T('9:16 (téléphone)')]];
     let armedNote = null;
     (ext.diagramPersoExtra = ext.diagramPersoExtra || []).push({
-        id: 'dgd-format', title: `🖼 ${T('Format, note, modèle')}`, hint: T('Le format change la forme de l’image (le dessin est centré). La note se pose d’un clic sur une colonne de l’aperçu. Un modèle garde la mise en forme et la recette, jamais les chiffres ni les noms.'),
+        id: 'dgd-format', title: `🖼 ${T('Format, note, modèle')}`, hint: T('Le format change la forme de l’image (le dessin est centré) ; la largeur, les marges, le cadre et son ombre se règlent dessous. La note se pose d’un clic sur une colonne de l’aperçu. Un modèle garde la mise en forme et la recette, jamais les chiffres ni les noms.'),
         html: s => `<div class="dgd-perso"><span class="h-dgp-row"><span>${esc(T('Format'))}</span>${window.LCNDA_UI.segmented({cls: 'sm', label: T('Format'), items: FORMATS().map(([k, l]) => ({on: (s.o?.format || '') === k, attrs: `data-dgd-format="${k}"`, html: esc(l)}))})}</span>
+            ${ext.diagramPersoPlus?.frameHtml ? ext.diagramPersoPlus.frameHtml(s) : ''}
             ${s.live?.data?.two ? `<span class="h-dgp-row"><span>${esc(T('Deux séries'))}</span>${window.LCNDA_UI.segmented({cls: 'sm', items: [{on: s.kind !== 'line', attrs: 'data-dgd-two="panels"', html: esc(T('Deux panneaux'))}, {on: s.kind === 'line', attrs: 'data-dgd-two="axis"', html: esc(T('Deuxième axe à droite'))}]})}</span>` : ''}
             <div class="dgd-perso-act"><button type="button" class="button small secondary" data-dgd-note>＋ ${esc(T('Ajouter une note'))}</button>${kiosk() ? '' : `<button type="button" class="button small secondary" data-dgd-model>⭐ ${esc(T('Enregistrer comme modèle'))}</button>`}</div></div>`,
         bind: (el, api, sig) => el.addEventListener('click', e => {

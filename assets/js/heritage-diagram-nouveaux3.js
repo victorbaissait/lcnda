@@ -471,7 +471,7 @@
                 C('value', 'Taille (un chiffre)', 'number', {when: s => s.o?.sizeBy === 'value'}), C('note', 'Note')]}],
             options: [C('plan', 'Fond', 'select', {choices: [['', 'L’image choisie'], ['cemetery', 'Plan dessiné : cimetière'], ['farm', 'Plan dessiné : ferme'], ['church', 'Plan dessiné : église'], ['village', 'Plan dessiné : cadastre de village']]}),
                 C('colorBy', 'Couleur des repères selon', 'select', {choices: COLOR_CHOICES, def: 'gen'}), C('markColor', 'Couleur (une seule)', 'color', {def: '#e15759', when: s => s.o?.colorBy === 'one'}), PALETTE,
-                C('sizeBy', 'Taille des repères', 'select', {choices: [['', 'Tous pareils'], ['value', 'Selon la colonne « Taille »']]}), C('markSize', 'Taille des repères', 'range', {unit: 'px', min: 6, max: 40, def: 13}),
+                C('sizeBy', 'Taille des repères', 'select', {choices: [['', 'Tous pareils'], ['value', 'Selon la colonne « Taille »']]}), C('markSize', 'Taille de base des repères', 'range', {unit: 'px', min: 6, max: 40, def: 13}),
                 C('list', 'La liste des repères', 'select', {choices: [['', 'Sous le plan'], ['side', 'À côté du plan'], ['none', 'Pas de liste']]}), C('life', 'Écrire les années', 'check', {def: true}), C('notes', 'Écrire les notes', 'check', {def: true}),
                 C('fit', 'Image', 'select', {choices: [['', 'Entière'], ['cover', 'Remplir (bords coupés)']]}), H_OPT],
             sample: samplePlan},

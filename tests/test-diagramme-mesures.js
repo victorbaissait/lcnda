@@ -297,12 +297,16 @@ async function browserPart(base) {
             await t(`navigateur : carte en grille — « Ce qui est compté » rangé par groupe (≥ 40), une moyenne dessinée, « Depuis l’app » avec le bloc commun (${label})`, async () => {
                 await closeAll(p); await p.evaluate(() => window.LCNDA_EXT.openDiagramEditor(null, {kind: 'tilegrid'}));
                 await p.waitForSelector('[data-dg-preview] svg .cq3-grid', {state: 'attached', timeout: 20000});
-                await p.click('[data-dg-tab="opts"]'); await p.waitForSelector('select[data-opt="what"]');
-                const info = await p.$eval('select[data-opt="what"]', s => ({groups: s.querySelectorAll('optgroup').length, n: s.options.length, first: s.options[0].value, sel: s.value}));
+                // « Ce qui est compté » : un seul endroit, le menu du bloc commun dans « Partir des données » (Réglages n'en montre que le résumé)
+                await p.click('[data-dg-tab="opts"]'); await p.waitForSelector('.h-dg-opts');
+                assert.equal(await p.$('.h-dg-opts select[data-opt="what"]'), null, '« Ce qui est compté » n’est plus en double dans Réglages');
+                await p.click('[data-dg-tab="app"]'); await p.waitForSelector('[data-cq-go]'); await p.waitForSelector('.cq-app [data-dgo="what"]');
+                const info = await p.$eval('.cq-app [data-dgo="what"]', s => ({groups: s.querySelectorAll('optgroup').length, n: s.options.length, first: [...s.options].find(o => o.value)?.value, sel: s.value}));
                 assert.ok(info.groups >= 7 && info.n >= 45, JSON.stringify(info)); assert.equal(info.first, 'births'); assert.equal(info.sel, 'births');
-                await p.selectOption('select[data-opt="what"]', 'age_death');
+                await p.selectOption('.cq-app [data-dgo="what"]', 'age_death');
+                assert.ok(await p.$('.cq-app [data-dgo="pop"], .cq-app [data-opt="mPop"]'), 'les filtres communs'); await p.click('[data-cq-go]');
                 await p.waitForFunction(() => /data-cq3-tile="19" data-n="60\.2"/.test(document.querySelector('[data-dg-preview]')?.innerHTML || ''), null, {timeout: 15000});
-                assert.ok(await p.$('[data-opt="mPop"]'), 'les filtres communs'); await noSide(); await shot(p, `grille-age-${tag}`);
+                await noSide(); await shot(p, `grille-age-${tag}`);
                 await p.click('[data-dg-tab="app"]'); await p.waitForSelector('[data-cq-go]');
                 assert.ok(await p.$('.cq-app [data-dgo-box] [data-dgo="what"]'), 'le bloc commun « Ce qu’on compte »');
                 await p.selectOption('.cq-app [data-dgo="what"]', 'p_cent'); await p.click('[data-cq-go]');

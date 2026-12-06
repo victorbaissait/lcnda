@@ -53,3 +53,37 @@
 .h-dgo .h-dgo-more-l{font-weight:800;min-width:1.2em;text-align:center}
 .h-dgo .h-dgo-more-it.is-calc{background:var(--panel-soft,rgba(127,127,127,.06))}
 .h-dgo .h-dgo-saved .h-dgo-two>select{flex:1 1 140px;min-width:0;width:auto}
+/* 🎯 Qui, les années, ce qui est compté : un seul endroit (heritage-diagram-source.js) — la phrase dans « Réglages », le bloc dans « Partir des données » */
+.h-dgs-sum{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 10px;border:2px solid var(--ink,#111);border-radius:0;background:var(--panel-soft,transparent);box-shadow:3px 3px 0 var(--blue,#0066cc);min-width:0}
+.h-dgs-sum .h-dgs-line{flex:1 1 180px;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.h-dgs-sum .button{flex:0 0 auto;max-width:100%;white-space:normal}
+.h-dgs-perso{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:10px 0 0;min-width:0}
+.h-dgs-perso>span{flex:1 1 180px;min-width:0}
+.h-dgs-src{margin:0 0 12px;padding:10px 12px;border:2px solid var(--ink,#111);border-radius:0;box-shadow:3px 3px 0 var(--blue,#0066cc);min-width:0}
+.h-dgs-src h4{margin:0}
+.h-dgs-src select,.h-dgs-src input:not([type=checkbox]):not([type=range]){width:100%;min-width:0;box-sizing:border-box}
+.h-dgs-src.is-flash,.h-dgo-host.is-flash,.h-dg-app.is-flash{outline:3px solid var(--blue,#0066cc);outline-offset:2px;transition:outline-color .4s}
+/* ⚙️ Personnaliser + (heritage-diagram-perso-plus.js) : couleurs par nom, nombres, légende, signature, effets, carte, langue, accessibilité */
+.dgpp,.dgpp-frame{display:grid;gap:8px;min-width:0}
+.dgpp-grp{display:grid;gap:6px;min-width:0;padding:8px 10px;border:2px solid var(--ink,#111);border-radius:0;box-shadow:3px 3px 0 var(--blue,#0066cc)}
+.dgpp-grp h5{margin:0;font-size:.95em}
+.dgpp .h-dgp-row,.dgpp-frame .h-dgp-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-width:0}
+.dgpp .h-dgp-row>span,.dgpp-frame .h-dgp-row>span{flex:1 1 140px;min-width:0}
+.dgpp .h-dgp-row>select,.dgpp .h-dgp-row>input:not([type=color]):not([type=range]),.dgpp .h-dgp-row>textarea,.dgpp-frame .h-dgp-row>select,.dgpp-frame .h-dgp-row>input:not([type=color]):not([type=range]){flex:1 1 160px;min-width:0;max-width:100%;box-sizing:border-box}
+.dgpp-names{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:260px;overflow:auto}
+.dgpp-names li{display:flex;align-items:center;gap:8px;min-width:0}
+.dgpp-names li>span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.dgpp-names input[type=color]{width:36px;height:28px;padding:0;flex:0 0 auto}
+.dgpp-logo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}
+.dgpp-logo img{width:48px;height:48px;object-fit:contain;border:2px solid var(--ink,#111);background:#fff}
+.dgpp-file{cursor:pointer;justify-self:start}
+.dgpp-auto{margin:0;overflow-wrap:anywhere}
+.dgpp-warn{margin:0;font-weight:700;color:#a5552a}
+.dgpp-ok{margin:0;color:#2e7d32;font-weight:600}
+.dgpp-contrast ul{margin:4px 0;padding-left:0;list-style:none;display:grid;gap:3px}
+.dgpp-contrast li{display:flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}
+.dgpp-sw{display:inline-block;width:14px;height:14px;flex:0 0 auto;border:1px solid var(--ink,#111)}
+:root[data-theme="dark"] .dgpp-grp{border-color:#e8eaed;box-shadow:3px 3px 0 #4d8fe0}
+:root[data-theme="dark"] .dgpp-warn{color:#f0a070}
+:root[data-theme="dark"] .dgpp-ok{color:#7fd17f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dgpp-grp{border-color:#e8eaed;box-shadow:3px 3px 0 #4d8fe0}}

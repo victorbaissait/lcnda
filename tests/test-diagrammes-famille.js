@@ -187,6 +187,11 @@ const serve = async (dir, port) => {
                 // les curseurs (C3) : au moins un change le dessin
                 let moved = false;
                 for (const rng of await p.$$('.h-dg-dlg input[type=range][data-opt]')) { const before = await preview(p); await rng.evaluate(r => { r.value = String(Number(r.min) + (Number(r.max) - Number(r.min)) * .8); r.dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForTimeout(450); if (await preview(p) !== before) { moved = true; break; } }
+                // « Taille des textes » (curseur commun) a déménagé dans ⚙️ Personnaliser → Style : on y cherche aussi
+                if (!moved) {
+                    await p.click('.h-dg-dlg [data-dg-tab="perso"]'); await p.waitForTimeout(200);
+                    for (const rng of await p.$$('.h-dg-dlg input[type=range][data-opt], .h-dg-dlg input[type=range][data-dgp-k]')) { const before = await preview(p); await rng.evaluate(r => { r.value = String(Number(r.min) + (Number(r.max) - Number(r.min)) * .8); r.dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForTimeout(450); if (await preview(p) !== before) { moved = true; break; } }
+                }
                 assert.ok(moved, k + ' : curseur');
             }
         });

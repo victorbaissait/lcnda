@@ -132,7 +132,8 @@
     /* ─── Assemblage : titre, sous-titre, dessin, légende, source ─── */
     let styleSeq = 0;
     function compose(spec, kind, W) {
-        const o = spec.o || {}, fs = 12 * clamp(num(o.scale) || 1, .5, 3), pad = 16;
+        // o.fontScale : la taille des textes (⚙️ Personnaliser) quand la sorte se sert d'o.scale pour autre chose (échelle, dégradé…) ; sinon o.scale, comme avant
+        const o = spec.o || {}, fs = 12 * clamp(num(o.fontScale) || num(o.scale) || 1, .5, 3), pad = 16;
         const fg = color(o.fg, '#1d1d1f'), bgv = o.bg === 'transparent' ? '' : color(o.bg === 'custom' ? o.bgColor : '#ffffff', '#ffffff');
         let y = pad, head = '';
         // ✎ le Studio d'animation (o.__ae) : chaque élément dans son groupe (titre, sous-titre, légende, source), pour le régler à part
@@ -140,27 +141,41 @@
         const cq = o.cq && typeof o.cq === 'object' && !Array.isArray(o.cq) ? o.cq : null, cqHide = k => !!(cq?.L?.[k]?.h);
         const tagOn = !!(o.__ae || cq || kind.group === 'Cartes');
         const tag = (cls, s) => (tagOn && s ? `<g class="${cls}">${s}</g>` : s);
-        if (o.title && !cqHide('titre')) { head += tag('dg-title', T(o.titleAlign === 'left' ? pad : W / 2, y + fs * .9, o.title, {size: fs * 1.6, weight: 700, anchor: o.titleAlign === 'left' ? 'start' : 'middle'})); y += fs * 2.2; }
-        if (o.subtitle && !cqHide('titre')) { head += tag('dg-subtitle', T(o.titleAlign === 'left' ? pad : W / 2, y + fs * .6, o.subtitle, {size: fs * 1.05, anchor: o.titleAlign === 'left' ? 'start' : 'middle', fill: fg, style: 'italic'})); y += fs * 1.8; }
+        // 🔤 titre et sous-titre, chacun réglé à part (o.tx.title, o.tx.sub : taille, couleur, police, graisse ; alignement : o.titleAlign, o.tx.sub.align)
+        const ttl = txc(o, 'title'), sub = txc(o, 'sub'), kT = clamp(num(ttl.size) || 1, .3, 6), kS = clamp(num(sub.size) || 1, .3, 6);
+        const alT = ['left', 'right'].includes(o.titleAlign) ? o.titleAlign : '', alS = ['left', 'right', 'center'].includes(sub.align) ? (sub.align === 'center' ? '' : sub.align) : alT;
+        const axT = a => (a === 'left' ? pad : a === 'right' ? W - pad : W / 2), anT = a => (a === 'left' ? 'start' : a === 'right' ? 'end' : 'middle');
+        const styT = (c, el) => { const st = txStyle(o, el, ''), ff = st.font ? ` font-family="${esc(st.font)}"` : ''; return {st, ff}; };
+        const withFont = (svgText, ff) => (ff ? svgText.replace('<text ', `<text${ff} `) : svgText);
+        if (o.title && !cqHide('titre')) { const {st, ff} = styT(ttl, 'title'); head += tag('dg-title', withFont(T(axT(alT), y + fs * .9 * kT, o.title, {size: fs * 1.6 * kT, weight: st.weight || 700, anchor: anT(alT), ...(st.fill ? {fill: esc(st.fill)} : {})}), ff)); y += fs * 2.2 * kT; }
+        if (o.subtitle && !cqHide('titre')) { const {st, ff} = styT(sub, 'sub'); head += tag('dg-subtitle', withFont(T(axT(alS), y + fs * .6 * kS, o.subtitle, {size: fs * 1.05 * kS, anchor: anT(alS), fill: st.fill ? esc(st.fill) : fg, style: 'italic', ...(st.weight ? {weight: st.weight} : {})}), ff)); y += fs * 1.8 * kS; }
         if (o.title || o.subtitle) y += fs * .4;
         const legPos = kind.noLegend || txc(o, 'leg').hide || cqHide('legende') ? 'none' : (o.legend || kind.legend || 'bottom');
         const legSt = {size: txSize(o, 'leg', fs), sw: txc(o, 'leg').sw, ...txStyle(o, 'leg', '')}; if (!legSt.fill) delete legSt.fill;
         const fpos = TX_POS.includes(o.tx?.pos) ? o.tx.pos : 'below';
         const footOf2 = (oo, b) => { const f = footOf(oo, b); return cqHide('source') ? f.filter(x => x.k !== 'src') : f; };
-        let body = kind.render(spec, W - pad * 2, fs), foot = footOf2(o, body);
+        // 🏷 la légende : son ordre (o.pp.legO : rev, az, za) et son titre (o.pp.legT) — ⚙️ Personnaliser → Légende
+        const pp = o.pp && typeof o.pp === 'object' ? o.pp : {};
+        const legFix = b => { if (!b || !Array.isArray(b.legend) || !b.legend.length) return b; let L = b.legend.slice();
+            if (pp.legO === 'rev') L.reverse(); else if (pp.legO === 'az' || pp.legO === 'za') { L.sort((a, c) => String(a.label).localeCompare(String(c.label), 'fr', {numeric: true})); if (pp.legO === 'za') L.reverse(); }
+            return L === b.legend ? b : {...b, legend: L}; };
+        let body = legFix(kind.render(spec, W - pad * 2, fs)), foot = footOf2(o, body);
         let legW = 0, colW = 0;
         if (legPos === 'right' && body.legend?.length) legW = Math.min(W * .4, Math.max(...body.legend.map(it => legSt.size * 1.3 * clamp(num(legSt.sw) || 1, .3, 4) + 8 + textW(it.label, legSt.size))) + 10);
         if ((fpos === 'left' || fpos === 'right') && foot.some(x => !txc(o, x.k === 'warn' ? 'note' : x.k).hide)) colW = Math.round(clamp(W * .3, Math.min(W * .45, fs * 12), W * .45));
         const bodyW = W - pad * 2 - (legW ? legW + pad : 0) - (colW ? colW + pad : 0), bodyX = pad + (fpos === 'left' && colW ? colW + pad : 0);
-        if (legW || colW) { body = kind.render(spec, bodyW, fs); foot = footOf2(o, body); }
+        if (legW || colW) { body = legFix(kind.render(spec, bodyW, fs)); foot = footOf2(o, body); }
+        const legT = String(pp.legT || '').trim().slice(0, 80), legTH = legT && body.legend?.length && legPos !== 'none' ? legSt.size * 1.5 : 0;
+        const legTitle = (x, y0, anchor = 'start') => (legTH ? `<text class="dg-legtitle" x="${r2(x)}" y="${r2(y0 + legSt.size * .9)}" font-size="${r2(legSt.size)}" font-weight="700" text-anchor="${anchor}"${txtAttrs({...legSt, weight: 0})}>${esc(legT)}</text>` : '');
+        if (legPos === 'top' && body.legend?.length) { const L0 = legendSvg(body.legend, 0, 0, bodyW, fs, false, legSt), lx = Math.max(bodyX, bodyX + (bodyW - L0.w) / 2); const t0 = legTitle(lx, y); const L = legendSvg(body.legend, lx, y + legTH, bodyW, fs, false, legSt); head += tag('dg-legend', t0 + L.svg); y += legTH + L.h + fs * .6; }
         let out = '';
         if (fpos === 'above' && foot.length) { const F = footSvg(foot, o, pad, y, W - pad * 2, fs, fg); if (F.h) { out += F.svg; y += F.h + fs * .8; } }
         const top = y;
         out += `<g transform="translate(${r2(bodyX)} ${r2(y)})">${body.svg}</g>`;
         let bottom = y + body.h;
-        if (body.legend?.length && legPos !== 'none') {
-            if (legPos === 'right') { const L = legendSvg(body.legend, bodyX + bodyW + pad, y + Math.max(0, body.h / 2 - body.legend.length * legSt.size * .85), legW, fs, true, legSt); out += tag('dg-legend', L.svg); bottom = Math.max(bottom, y + L.h); }
-            else { const L0 = legendSvg(body.legend, 0, 0, bodyW, fs, false, legSt); const L = legendSvg(body.legend, Math.max(bodyX, bodyX + (bodyW - L0.w) / 2), bottom + fs * .8, bodyW, fs, false, legSt); out += tag('dg-legend', L.svg); bottom += fs * .8 + L.h; }
+        if (body.legend?.length && legPos !== 'none' && legPos !== 'top') {
+            if (legPos === 'right') { const ly = y + Math.max(0, body.h / 2 - body.legend.length * legSt.size * .85); const L = legendSvg(body.legend, bodyX + bodyW + pad, ly + legTH, legW, fs, true, legSt); out += tag('dg-legend', legTitle(bodyX + bodyW + pad, ly) + L.svg); bottom = Math.max(bottom, ly + legTH + L.h); }
+            else { const L0 = legendSvg(body.legend, 0, 0, bodyW, fs, false, legSt), lx = Math.max(bodyX, bodyX + (bodyW - L0.w) / 2); const t0 = legTitle(lx, bottom + fs * .8); const L = legendSvg(body.legend, lx, bottom + fs * .8 + legTH, bodyW, fs, false, legSt); out += tag('dg-legend', t0 + L.svg); bottom += fs * .8 + legTH + L.h; }
         }
         if (fpos === 'below' && foot.length) { const F = footSvg(foot, o, pad, bottom + fs * .7, W - pad * 2, fs, fg); if (F.h) bottom += fs * .7 + F.h + fs * .3; out += F.svg; }
         if (colW && foot.length) { const F = footSvg(foot, o, fpos === 'left' ? pad : W - pad - colW, top, colW, fs, fg); out += F.svg; bottom = Math.max(bottom, top + F.h); }
@@ -769,8 +784,8 @@
     }
     const sampleParts = () => ({o: {title: 'Femmes et hommes'}, series: [{name: 'Personnes'}], rows: [['Femmes', 512, '#e15759'], ['Hommes', 498, '#4e79a7'], ['Inconnu', 23, '#bab0ac']].map(([label, s0, color]) => ({label, s0, color}))});
     // réglages communs à tous
-    const COMMON = [C('title', 'Titre'), C('subtitle', 'Sous-titre'), C('source', 'Source / note en bas'), C('titleAlign', 'Titre', 'select', {choices: [['', 'Centré'], ['left', 'À gauche']]}),
-        C('legend', 'Légende', 'select', {choices: [['', 'Selon le type'], ['bottom', 'En bas'], ['right', 'À droite'], ['none', 'Aucune']]}), C('palette', 'Couleurs par défaut', 'select', {choices: [['', 'Vives'], ['pastel', 'Pastel'], ['terre', 'Terre'], ['mer', 'Mer'], ['sepia', 'Sépia (ancien)'], ['gris', 'Gris']]}),
+    const COMMON = [C('title', 'Titre'), C('subtitle', 'Sous-titre'), C('source', 'Source / note en bas'), C('titleAlign', 'Alignement du titre', 'select', {choices: [['', 'Centré'], ['left', 'À gauche'], ['right', 'À droite']]}),
+        C('legend', 'Légende', 'select', {choices: [['', 'Selon le type'], ['bottom', 'En bas'], ['top', 'En haut'], ['right', 'À droite'], ['none', 'Aucune']]}), C('palette', 'Couleurs par défaut', 'select', {choices: [['', 'Vives'], ['pastel', 'Pastel'], ['terre', 'Terre'], ['mer', 'Mer'], ['sepia', 'Sépia (ancien)'], ['gris', 'Gris']]}),
         C('width', 'Largeur de l’image', 'number', {unit: 'px', min: 300, max: 4000, def: 900}), C('scale', 'Taille des textes', 'range', {min: .6, max: 2.5, step: .1, def: 1}),
         C('bg', 'Fond', 'select', {choices: [['', 'Blanc'], ['transparent', 'Transparent'], ['custom', 'Couleur…']]}), C('bgColor', 'Couleur du fond', 'color', {def: '#fdf8ee', when: s => s.o?.bg === 'custom'}), C('fg', 'Couleur des textes', 'color', {def: '#1d1d1f'})];
 

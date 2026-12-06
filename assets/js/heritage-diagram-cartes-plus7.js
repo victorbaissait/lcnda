@@ -601,7 +601,7 @@
             C('values', 'Les valeurs', 'select', {choices: [['', 'Les nombres'], ['share', 'La part du total du lieu (%)']]}),
             C('scale', 'Échelle', 'select', {choices: [['', 'La même pour tous (on compare)'], ['own', 'Chacun la sienne (on voit la forme)']]}), C('ladder', 'Petite échelle sous la carte', 'check', {def: true}),
             C('pal', 'Couleurs des catégories', 'select', {choices: [['', 'Automatique'], ['chrono', 'Dégradé chronologique (rouge foncé → violet)'], ['qual', 'Couleurs bien distinctes'], ['seq', 'Dégradé de bleus']]}),
-            C('legendStyle', 'Légende', 'select', {choices: [['', 'Légende simple'], ['rot', 'Noms penchés, en rangée']]}),
+            C('legendStyle', 'Style de la légende', 'select', {choices: [['', 'Légende simple'], ['rot', 'Noms penchés, en rangée']]}),
             C('groupBy', 'Un graphique par', 'select', {choices: [['', 'Lieu (commune)'], ['zone', 'Zone']]}), {...ZLVL, when: s => s.o?.groupBy === 'zone'},
             C('cluster', 'Regrouper les lieux proches', 'select', {choices: [['', 'Tout seul (quand ils ne tiennent pas)'], ['never', 'Jamais'], ['always', 'Toujours']]}),
             C('clusterPx', 'Taille des regroupements (0 = tout seul)', 'range', {min: 0, max: 200, step: 5, def: 0, when: s => s.o?.cluster !== 'never'}),

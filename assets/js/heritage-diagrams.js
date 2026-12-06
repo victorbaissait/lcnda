@@ -141,6 +141,8 @@
         return s;
     }
     ext.diagramFillFrom = (spec, pairs, label) => fillFrom(spec, pairs, label);
+    ext.diagramStatKinds = () => ({TABLE_KINDS, STAT_KINDS}); // les types remplis par « Graphique » (le bloc commun, ＋ plusieurs données)
+    ext.diagramOptHtml = (o, spec) => optHtml(o, spec); // un réglage d'un type, dessiné comme dans l'onglet Réglages (⚙️ Personnaliser, 🎯 Partir des données)
     /** 📈 un de mes graphiques (Éditeur de graphiques) posé comme un diagramme : son dessin, ses couleurs et ses chiffres suivent le graphique */
     const followId = spec => (spec?.live?.follow && /^my:cw_[a-z0-9]{4,24}$/.test(String(spec.live.key || '')) ? String(spec.live.key).slice(3) : '');
     async function resolveFollow(spec) {
@@ -460,7 +462,7 @@
         }
         const own = R().KINDS[rec.spec?.kind]?.openTool; // 🖌 une sorte qui a son propre outil plein écran (Carte à dessiner : heritage-carte-libre.js)
         if (own) return own({id: rec.id, name: rec.name, spec: rec.spec, host, onBack, onClose, onCreated, onSave});
-        let spec = rec.spec, tab = startData ? 'app' : 'data', dirty = !rec.id, timer = 0;
+        let spec = ext.diagramSource ? ext.diagramSource.migrate(rec.spec) : rec.spec, tab = startData ? 'app' : 'data', dirty = !rec.id, timer = 0, srcFocus = false; // 🎯 les anciens réglages de données (mPop, mFrom…) rangés sans bruit
         const shownRows = {}; // C6 : combien de lignes chaque tableau montre (« Voir les suivantes », « Tout voir »)
         const inline = !!host;
         const dlg = document.createElement(inline ? 'div' : 'dialog'); dlg.className = inline ? 'h-dg-dlg h-dg-inline' : 'modal h-dg-dlg'; dlg.dataset.ownClose = '1';
@@ -497,12 +499,15 @@
             dlg.querySelector('[data-dg-type]').textContent = `${kindOf().icon} ${kindOf().label} ▾`;
             dlg.querySelectorAll('[data-dg-tab]').forEach(b => b.classList.toggle('is-active', b.dataset.dgTab === tab));
             if (tab === 'data') pane.innerHTML = (spec.live?.sheet && ext.sheetLink ? ext.sheetLink.bannerHtml(spec) : spec.live ? `<p class="h-dg-live">${esc(i18n('🔄 Chiffres tenus à jour depuis « {src} » : ils sont relus à chaque affichage.', {src: spec.live.label || i18n('l’app')}))} <button type="button" class="link-button" data-dg-unlive>Les figer (les modifier à la main)</button></p>` : ext.openSheetEditor && !kindOf().noSheet ? '<div class="h-dg-sheetbar"><button type="button" class="button small secondary" data-dg-sheet title="Le tableur en grand, préparé avec les colonnes de ce diagramme : formules, tri, coller depuis Excel… puis « ✓ Enregistrer et revenir »">🧾 Modifier les données</button><small class="muted">dans le tableur (formules, tri, Excel…)</small></div>' : '') + kindOf().grids.map((g, gi) => gridHtml(g, gi, spec, shownRows[gi] || GRID_SHOWN)).join('');
-            else if (tab === 'opts') pane.innerHTML = `<div class="h-dg-opts"><h4>${esc(kindOf().label)}</h4>${kindOf().options.map(o => optHtml(o, spec)).join('') || '<p class="muted">Pas de réglage particulier.</p>'}<h4>Présentation</h4>${R().COMMON.map(o => optHtml(o, spec)).join('')}</div>`;
-            else if (tab === 'app') pane.innerHTML = appPaneHtml();
+            // 🎯 Qui, les années, ce qui est compté : seulement dans « Partir des données » (ici, la phrase et un bouton) ; la présentation : ⚙️ Personnaliser (heritage-diagram-source.js)
+            else if (tab === 'opts') { const DS = ext.diagramSource, own = DS ? DS.settingsOptions(spec.kind) : kindOf().options;
+                pane.innerHTML = `<div class="h-dg-opts">${DS ? DS.sumHtml(spec) : ''}<h4>${esc(kindOf().label)}</h4>${own.map(o => optHtml(o, spec)).join('') || `<p class="muted">${esc(i18n('Pas de réglage particulier.'))}</p>`}${DS ? `<p class="h-dgs-perso"><span class="muted">${esc(i18n('Titre, couleurs, fond, taille des textes, légende, format : tout est dans ⚙️ Personnaliser.'))}</span><button type="button" class="button small secondary" data-dgs-perso>⚙️ ${esc(i18n('Personnaliser'))}</button></p>` : `<h4>Présentation</h4>${R().COMMON.map(o => optHtml(o, spec)).join('')}`}</div>`; }
+            else if (tab === 'app') pane.innerHTML = (ext.diagramSource?.blockHtml(spec, optHtml) || '') + appPaneHtml();
             else if (tab === 'perso') { pane.innerHTML = ''; if (ext.diagramPerso) ext.diagramPerso.pane(pane, kindApi); else pane.innerHTML = '<p class="muted">Personnaliser n’est pas chargé.</p>'; }
             else pane.innerHTML = linksHtml();
             showSum(tab === 'app' ? lastSum : spec.live?.sum || appSum); // la phrase du réglage au-dessus de l'aperçu (options de « Depuis l'app ») : celle des chiffres pris, tant qu'on ne les retouche pas
-            if (tab === 'app') { bindAppPane(); ext.diagramData?.mount(pane, dataApi); } if (tab === 'links') bindLinks();
+            if (tab === 'app') { bindAppPane(); ext.diagramData?.mount(pane, dataApi); if (srcFocus) { srcFocus = false; const b = pane.querySelector('[data-dgs-src]') || pane.querySelector('.h-dgo-host, [data-dgo-box], .h-dg-app'); if (b) { b.classList.add('is-flash'); try { b.scrollIntoView({block: 'start', behavior: 'smooth'}); } catch (_) {} setTimeout(() => b.classList.remove('is-flash'), 1600); b.querySelector('select, input')?.focus({preventScroll: true}); } } }
+            if (tab === 'links') bindLinks();
             if (tab === 'data') { sortBars(); kindOf().dataPane?.(pane, kindApi); }
         };
         // C6 : « N lignes · Trier : [menu] » au-dessus de chaque tableau : range les lignes (le dessin suit)
@@ -538,6 +543,10 @@
         };
         function bindAppPane() {
             const O = DGO(), k = spec.kind;
+            // ＋ plusieurs données partout où elles ont un sens (règle de l'interface) : un type à séries sans bloc commun reçoit « 🧮 Ou compter dans ma base » (heritage-diagram-source.js : autoCount)
+            setTimeout(() => { if (!pane.isConnected || tab !== 'app' || !O?.countBlock || !ext.diagramSource?.autoCount?.(k)) return;
+                O.countBlock(pane, k, {spec: () => clone(spec), apply: s => { spec = s; delete spec.live; tab = 'data'; paint(); later(); }}, res => { const {names, rows} = O.countSeries(res);
+                    return {rows: rows.map(r => { const o = {label: r.label}; names.forEach((_, i) => { const x = r.values[i]; o['s' + i] = x === null || x === undefined || !Number.isFinite(x) ? '' : x; }); return o; }), series: names.map((n, i) => ({name: n, ...(spec.series?.[i]?.color ? {color: spec.series[i].color} : {})}))}; }); }, 0);
             if (kindOf().fromApp?.bind) {
                 const c = O?.CUSTOM[k], title = pane.querySelector('h4')?.textContent.replace(/^\W+\s*/u, '') || kindOf().label;
                 // « ＋ Ajouter un critère » dans un panneau sans le bloc ⚙ Options : gardés avec le diagramme (spec.crit)
@@ -550,9 +559,9 @@
                 // le groupe de personnes et la période communs, ajoutés au panneau propre du type (heritage-diagram-options.js)
                 if (!c) { ext.diagramGraphique?.mount(pane, k); return; } // « Graphique » : des points de départ tout prêts (heritage-diagram-graphique.js)
                 // la phrase : le premier choix du type (« Naissances (ou baptêmes) »…), puis le groupe et la période
-                function upd() { if (!box) return; const first = [...pane.querySelectorAll('select')].find(x => !x.closest('[data-dgo-box]') && !x.closest('.h-dgo-legacy') && x.offsetParent !== null);
+                function upd() { if (!box) return; const first = [...pane.querySelectorAll('select')].find(x => !x.closest('[data-dgo-box]') && !x.closest('.h-dgo-legacy') && !x.closest('[data-dgs-src]') && x.offsetParent !== null);
                     setSum(O.summary(O.read(box), {fields: O.customFields(k), period: c.period, source: first?.selectedOptions[0]?.textContent.trim() || title})); }
-                box = O.adopt(pane, k, {onChange: () => upd(), q: spec.dgq || null}); upd();
+                box = O.adopt(pane, k, {onChange: q => { upd(); if (ext.diagramSource?.syncYears(spec, q)) later(); }, q: spec.dgq || null}); upd(); // les années du bloc commun mènent aussi celles du type (une seule case « Années »)
                 ext.diagramGraphique?.mount(pane, k, {onApply: () => upd()});
                 pane.addEventListener('change', e => { if (!e.target.closest('[data-dgo-box]')) upd(); });
                 return;
@@ -594,7 +603,7 @@
             // la phrase dit aussi combien de personnes sont comptées (« — 3 personnes trouvées »), relue un peu après chaque changement
             let foundT = 0;
             const found = (q, cfg) => { clearTimeout(foundT); if (cfg.locked) return;
-                foundT = setTimeout(() => O.count(q).then(res => { if (draft !== q && JSON.stringify(O.params(draft)) !== JSON.stringify(O.params(q))) return; if (Number.isFinite(res?.people)) setSum(O.summary(q, {...cfg, found: res.people})); }).catch(() => {}), 450); };
+                foundT = setTimeout(() => O.count(q).then(res => { if (draft !== q && JSON.stringify(O.params(draft)) !== JSON.stringify(O.params(q))) return; if (Number.isFinite(res?.people)) setSum(O.summary(draft || q, {...cfg, found: res.people})); }).catch(() => {}), 450); };
             // « 🧮 Compter dans ma base » rangé par rubrique ; ce qui n'a pas de sens pour ce diagramme est grisé (« pas pour ce diagramme »)
             const fillSel = src => { const g = {};
                 (O ? O.PRESETS : []).forEach(([id, l, , rub, shape]) => { const fit = O.fits(k, shape) || srcKey === 'q:' + id; (g['🧮 Compter dans ma base' + (rub ? ' · ' + rub : '')] ||= []).push(['q:' + id, fit ? l : i18n('{name} — pas pour ce diagramme', {name: i18n(l)}), !fit]); });
@@ -724,6 +733,8 @@
             if (b.dataset.dgSort !== undefined) { const g = grid(b.dataset.dgSort), c = gridCols(g, spec).find(x => x.type === 'number'); spec[g.key].sort((x, y) => R().num(y[c.k]) - R().num(x[c.k])); return keep(); }
             if (b.dataset.dgClear !== undefined) { if (!await A().confirmBox('Vider ce tableau ?', {title: 'Vider le tableau', okLabel: 'Vider le tableau'})) return; spec[grid(b.dataset.dgClear).key] = []; delete spec.live; return keep(); }
             if (b.hasAttribute('data-dg-unlive')) { delete spec.live; return keep(); }
+            if (b.hasAttribute('data-dgs-go')) { tab = 'app'; srcFocus = true; return paint(); } // 🎯 « Modifier dans Partir des données »
+            if (b.hasAttribute('data-dgs-perso')) { tab = 'perso'; return paint(); }
             if (b.hasAttribute('data-dg-sheet')) return openSheet();
             if (b.dataset.dgMore !== undefined || b.dataset.dgMoreall !== undefined) return showMore(Number(b.dataset.dgMore ?? b.dataset.dgMoreall), b.dataset.dgMoreall !== undefined);
             if (b.dataset.dgBook !== undefined) return takeBook(Number(b.dataset.dgBook));

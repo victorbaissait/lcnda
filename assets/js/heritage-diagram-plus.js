@@ -716,10 +716,13 @@
         }),
     };
     const STEPS = [['10', 'Par décennie'], ['25', 'Par quart de siècle'], ['50', 'Par demi-siècle'], ['100', 'Par siècle']];
+    /** 🧮 « Ou compter dans ma base » : le bloc commun (plusieurs données, calculs A ÷ B…) sous le panneau propre ; une série par donnée */
+    const countMore = (pane, k, io) => ext.diagramAppOpts?.countBlock?.(pane, k, io, res => { const {names, rows} = ext.diagramAppOpts.countSeries(res);
+        return {rows: rows.map(r => { const o = {label: r.label}; names.forEach((_, i) => { const x = r.values[i]; o['s' + i] = x === null || x === undefined || !Number.isFinite(x) ? '' : String(x); }); return o; }), series: names.map(n => ({name: n}))}; });
     const periodsApp = k => ({
         html: () => box(k === 'dplbarline' ? '📊 Naissances et âge au décès' : '↔️ Naissances et décès', k === 'dplbarline' ? 'Les naissances de chaque période en barres (à gauche), l’âge moyen au décès en courbe (à droite).' : 'Les décès à gauche, les naissances à droite, période par période (ou les femmes et les hommes).',
             `${k === 'dpldiv' ? `<label>Face à face${sel('pair', [['bd', 'Décès ↔ naissances'], ['sex', 'Naissances : filles ↔ garçons']])}</label>` : ''}<label>Périodes${sel('step', STEPS, '25')}</label>${SCOPE}${ROOT()}`),
-        bind: (pane, io) => bindGo(pane, async () => {
+        bind: (pane, io) => { if (k === 'dplbarline') countMore(pane, k, io); return bindGo(pane, async () => {
             const r = await get({what: 'periods', step: v(pane, 'step').value, scope: v(pane, 'scope').value, root: rootOf(pane)});
             if (!r.rows?.length) throw new Error(i18n('Aucune naissance ni aucun décès daté.'));
             const s = io.spec(), pair = v(pane, 'pair')?.value;
@@ -728,18 +731,18 @@
             else { s.series = [{name: 'Décès', color: '#5f6b7a'}, {name: 'Naissances', color: '#59a14f'}]; s.rows = r.rows.map(x => ({label: x.label, s0: String(x.deaths), s1: String(x.births), ids: [x.ids, x.dids].filter(Boolean).join(',')})); }
             titleIf(s, k, k === 'dplbarline' ? 'Naissances et âge moyen au décès' : pair === 'sex' ? 'Filles et garçons à la naissance' : 'Décès et naissances'); io.apply(s);
             return i18n('{n} périodes prises dans ta base.', {n: r.rows.length});
-        }),
+        }); },
     });
     const hillsApp = {
         html: () => box('🏔 Les noms de famille au fil du temps', 'Les noms les plus portés : une colline par nom, la hauteur = les naissances de chaque période.', `<label>Noms${sel('top', [['4', '4 noms'], ['6', '6 noms'], ['8', '8 noms'], ['12', '12 noms']], '6')}</label><label>Périodes${sel('step', STEPS.slice(0, 3), '25')}</label>${SCOPE}${ROOT()}`),
-        bind: (pane, io) => bindGo(pane, async () => {
+        bind: (pane, io) => { countMore(pane, 'dplhills', io); return bindGo(pane, async () => {
             const r = await get({what: 'surnames', top: v(pane, 'top').value, step: v(pane, 'step').value, scope: v(pane, 'scope').value, root: rootOf(pane)});
             if (!r.series?.length) throw new Error('Aucune naissance datée avec un nom de famille.');
             const s = io.spec(); s.series = r.series.map((x, j) => ({name: x.name, color: s.series?.[j]?.color || ''})).map(x => (x.color ? x : {name: x.name}));
             s.rows = r.labels.map((label, i) => { const row = {label}; r.series.forEach((x, j) => { row['s' + j] = String(x.values[i]); }); return row; });
             titleIf(s, 'dplhills', 'Les noms de famille au fil du temps'); io.apply(s);
             return i18n('{n} noms sur {p} périodes.', {n: r.series.length, p: r.labels.length});
-        }),
+        }); },
     };
     const parallelApp = {
         html: () => box('🧵 Les vies de ma base', 'Pour chaque personne (vies finies seulement) : l’âge au premier mariage, au premier enfant, le nombre d’enfants et l’âge au décès ; une couleur par siècle de naissance.', `${SCOPE}${ROOT()}<label>Personnes au plus${sel('max', [['100', '100'], ['200', '200'], ['400', '400']], '200')}</label>`),

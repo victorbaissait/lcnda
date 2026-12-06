@@ -306,7 +306,7 @@
     /** un panneau : titre, phrase, la personne (ou non), des choix, « Prendre dans mon arbre » ; run(pane, tr) → {rows, o} (ou une promesse) ;
      *  dgo : le bloc commun « Ce qu'on compte » en plus, toRows(réponse, q) → lignes du dessin */
     function app6(title, intro, fields, run, {person = true, dgo = null} = {}) {
-        const dgoCfg = {fields: ['what', 'rules', 'pop', 'period', 'by', 'sort', 'limit', 'others', 'empty', 'unit'], period: 'event'};
+        const dgoCfg = {fields: ['what', 'rules', 'pop', 'period', 'by', 'more', 'sort', 'limit', 'others', 'empty', 'unit'], period: 'event'}; // ＋ plusieurs données : la dernière série (souvent le calcul) est dessinée (dgoPairs)
         return {html: () => `<div class="h-dg-app n6-app"><h4>${esc(title)}</h4><p class="muted">${esc(intro)}</p>${person && APP()?.pickerField ? `<span class="pk-lab">La personne</span>${APP().pickerField({name: 'n6_root', kind: 'person', animals: false, value: Number(APP().state?.bootstrap?.startPersonId) || null})}` : ''}${fields}
                 <button type="button" class="button small" data-n6-go>Prendre dans mon arbre</button><p class="muted" data-n6-msg aria-live="polite"></p>
                 ${dgo && DGO6()?.html ? `<details class="n6-dgo" data-n6-dgo><summary>🧮 Ou compter dans ma base (« Ce qu’on compte » : mesures, critères, groupe, période)</summary>${DGO6().html({...DGO6().DEF, limit: 15}, {...dgoCfg, kind: dgo.kind})}<button type="button" class="button small" data-n6-dgogo>Compter dans ma base</button></details>` : ''}</div>`,

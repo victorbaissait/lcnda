@@ -135,7 +135,7 @@ echo "ok";`], {cwd: appRoot, encoding: 'utf8', env: envFor(dir)});
         await open(p, NAME);
         if (SHOT) { fs.mkdirSync(SHOT, {recursive: true}); await p.screenshot({path: path.join(SHOT, 'diagramme-textes-avant-1440.png')}); }
         await t('navigateur : la section 🔤 liste la légende, les groupes, la note, la source ; la liste des polices est la liste commune', async () => {
-            assert.deepEqual(await p.$$eval('[data-dgtx-el]', l => l.map(x => x.dataset.dgtxEl)), ['leg', 'grp', 'note', 'src']);
+            assert.deepEqual(await p.$$eval('[data-dgtx-el]', l => l.map(x => x.dataset.dgtxEl)), ['title', 'sub', 'leg', 'grp', 'note', 'src']); // le titre et le sous-titre réglés ici aussi (⚙️ Personnaliser +)
             const n = await p.$$eval('[data-dgtx-el="note"] [data-p="font"] option:not([data-lcf-act])', o => o.map(x => x.value));
             assert.equal(await p.$$eval('[data-dgtx-el="note"] [data-p="font"] option[data-lcf-act]', o => o.length), 2, '« Autre police… » et « Polices de mon ordinateur… »');
             assert.deepEqual(n, await p.evaluate(() => window.LCNDA_FONTS.LIST.map(x => x[0])), 'les polices de la liste commune');

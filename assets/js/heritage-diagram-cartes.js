@@ -1531,7 +1531,7 @@
         C('hub', 'Carte en étoile : seulement les liens de ce lieu (vide = tous les flux)'), C('hubDir', 'Liens montrés', 'select', {choices: [['', 'Ceux qui arrivent et ceux qui partent'], ['in', 'Seulement ceux qui arrivent'], ['out', 'Seulement ceux qui partent']], when: s => !!String(s.o?.hub || '').trim()}),
         C('maxWidth', 'Épaisseur du plus gros flux', 'range', {min: 2, max: 50, def: 14}), C('minWidth', 'Épaisseur du plus petit flux', 'range', {min: .3, max: 10, step: .1, def: 1.2}),
         C('curve', 'Courbure des flèches', 'range', {unit: '%', min: 0, max: 60, def: 25, when: s => !(num(s.o?.bundle) > 0)}), C('bundle', 'Faisceaux : regrouper les flux proches en câbles (force)', 'range', {unit: '%', min: 0, max: 100, step: 5, def: 0}), C('arrows', 'Pointes de flèche', 'check', {def: true}), C('opacity', 'Opacité des flèches', 'range', {unit: '%', min: 10, max: 100, def: 75}),
-        C('colorBy', 'Couleur des flèches', 'select', {choices: [['', 'Une seule couleur'], ['origin', 'Selon le lieu de départ'], ['dest', 'Selon le lieu d’arrivée']]}), C('flowColor', 'Couleur des flèches', 'color', {def: '#c0392b', when: s => !s.o?.colorBy}),
+        C('colorBy', 'Couleur des flèches', 'select', {choices: [['', 'Une seule couleur'], ['origin', 'Selon le lieu de départ'], ['dest', 'Selon le lieu d’arrivée']]}), C('flowColor', 'Couleur (une seule)', 'color', {def: '#c0392b', when: s => !s.o?.colorBy}),
         C('dots', 'Ronds sur les lieux', 'check', {def: true}), C('dotSize', 'Taille des ronds', 'range', {min: 1, max: 30, def: 7}), C('dotColor', 'Couleur du tour des ronds', 'color', {def: '#1d1d1f'}),
         C('placeLabels', 'Noms des lieux', 'select', {choices: [['', 'Tous (sans se chevaucher)'], ['big', 'Les 12 plus importants'], ['none', 'Aucun']]}), C('labelSize', 'Taille des noms', 'range', {min: .5, max: 2.5, step: .1, def: 1}),
         C('zoneColor', 'Couleur des terres', 'color', {def: LAND}), C('borderColor', 'Couleur des limites', 'color', {def: '#cfcabe'}), C('unit', 'Unité (ex. : personnes)'), C('showMissing', 'Signaler les lieux sans position', 'check', {def: true})];
@@ -1685,7 +1685,7 @@
     async function resolve(spec) {
         if (mapOf(spec?.o || {}) === 'pays') await paysIndex().catch(() => {}); // 🌍 la liste des pays : cadrage, niveaux
         const s = JSON.parse(JSON.stringify(spec || {})), o = s.o || {}, q0 = parseLive(s.live?.key), q = q0 && s.live?.dg && typeof s.live.dg === 'object' ? {...q0, ...Object.fromEntries(Object.entries(s.live.dg).filter(([k, v]) => /^dg_[a-z]+$/.test(k) && (typeof v === 'string' || typeof v === 'number') && String(v).length <= 4000))} : q0; // dg : le groupe de personnes gardé avec « Tenir à jour »
-        if (q) { try { if (s.kind === 'flowmap') await fillFlows(s, q); else if (s.kind === 'bubblemap') await fillBubbles(s, q); else if (levelOf(o)[0] === 'par') await fillParishes(s, q); else await fillZones(s, q); } catch (_) {} }
+        if (q) { try { if (s.kind === 'flowmap') await fillFlows(s, q); else if (s.kind === 'bubblemap') await fillMany(s, q, fillBubbles); else if (levelOf(o)[0] === 'par') await fillParishes(s, q); else await fillMany(s, q, fillZones); } catch (_) {} } // ＋ plusieurs données gardées (o.mMore)
         if (MAPS[mapOf(o)].zoneBase) await load(MAPS[mapOf(o)].zoneBase).catch(() => {}); // cadrage sur un département, « nom (département) »
         const view = viewOf(o), ids = [baseIdOf(o, view), ctxIdOf(o, baseIdOf(o, view), view)];
         const pts = s.kind === 'flowmap' || s.kind === 'bubblemap';
@@ -2077,17 +2077,49 @@
 
     /* ═════════ L'onglet « Depuis l'app » ═════════ */
     const typeOptions = sel => eventTypes().map(t => `<option value="${t.id}" ${Number(sel) === t.id ? 'selected' : ''}>${esc(t.ic)} ${esc(t.label)}${t.scope === 'family' ? ' ' + i18n('(famille)') : ''}${t.n ? ` — ${t.n}` : ' — ' + i18n('pas encore utilisée')}</option>`).join('') || `<option value="">${i18n('Chargement des sortes d’événements…')}</option>`;
+    /* ─── ＋ Plusieurs données (règle de l'interface) : chaque donnée lue à part (fetchGeo), réunie par zone ou par lieu, un calcul
+     * par zone (A ÷ B, A − B, ‰…, le moteur commun DGO.combine) ; « Donnée montrée » (o.mShow) choisit la colonne dessinée (s0),
+     * les autres restent dans r.vals (un changement de donnée montrée ne relit rien). o.mMore : la liste, relue avec « Tenir à jour ». ─── */
+    const DGOx = () => window.LCNDA_EXT?.diagramAppOpts || null;
+    function showRows(s, show) {
+        const names = Array.isArray(s.o?.mNames) ? s.o.mNames : []; if (names.length < 2) return s;
+        const i = Math.max(0, Math.min(names.length - 1, Math.round(Number(show)) || 0)); s.o.mShow = i;
+        s.rows = rowsOf(s).map(r => (Array.isArray(r.vals) ? {...r, s0: r.vals[i] === null || r.vals[i] === undefined ? '' : r.vals[i]} : r));
+        s.series = [{...(s.series?.[0] || {}), name: String(names[i] || '')}];
+        return s;
+    }
+    async function fillMany(s, q, fill) {
+        const D = DGOx(), more0 = Array.isArray(s.o?.mMore) ? s.o.mMore : [], more = D && more0.length ? D.norm({what: 'persons', more: more0}).more : [];
+        const rep = await fill(s, q);
+        if (!more.length) { if (s.o) { delete s.o.mNames; delete s.o.mShow; } return rep; }
+        const keyOf = r => r.label, fin = v => (Number.isFinite(num(v)) ? num(v) : null), results = [{rows: rowsOf(s).map(r => ({label: keyOf(r), value: fin(r.s0)}))}], names = [String(s.series?.[0]?.name || srcLabel(q))];
+        const notes = new Map(rowsOf(s).filter(r => r.note).map(r => [r.label, r.note]));
+        for (const m of more) {
+            if (m.op) { names.push(''); continue; }
+            const c = JSON.parse(JSON.stringify(s)), q2 = {...q, what: m.what}; delete q2.type; if (String(m.what).startsWith('saved:')) Object.assign(q2, D.savedParams(m.what));
+            try { await fill(c, q2); } catch (_) { c.rows = []; }
+            results.push({rows: rowsOf(c).map(r => ({label: keyOf(r), value: fin(r.s0)}))}); names.push(String(m.label || c.series?.[0]?.name || D.mLabel(m.what)));
+            if (c.places) s.places = {...(s.places || {}), ...c.places};
+        }
+        const comb = D.combine(results, more, names), lastCalc = more.map(m => !!m.op).lastIndexOf(true);
+        s.o = s.o || {}; s.o.mNames = comb.series.map(String);
+        s.rows = comb.rows.map(r => ({label: r.label, s0: '', vals: r.values.map(v => (v === null || !Number.isFinite(Number(v)) ? null : Number(v))), ...(notes.get(r.label) ? {note: notes.get(r.label)} : {})}));
+        showRows(s, Number.isFinite(Number(s.o.mShow)) && s.o.mShow !== '' ? s.o.mShow : lastCalc >= 0 ? lastCalc + 1 : 0); // un calcul : c'est lui qu'on montre d'abord
+        return {...rep, zones: rep.zones ?? s.rows.length, points: rep.points ?? s.rows.length};
+    }
     function appPane(box, api) {
         const put = s => (api.set || api.apply)(s);
         const spec = api.spec(), flows = spec.kind === 'flowmap', bub = spec.kind === 'bubblemap', srcs = flows ? SRC_FLOWS : SRC_ZONES, cur = parseLive(spec.live?.key) || {};
         const P = window.LCNDA_PICKER;
         box.innerHTML = `<h4>📍 ${flows ? i18n('Les migrations de ton arbre') : i18n('Les lieux de ton arbre')}</h4>
             <p class="muted">${bub ? 'Chaque lieu de ta base devient un rond, plus gros quand plus de personnes y sont nées (mariées, décédées). Les lieux avec des coordonnées sont placés exactement ; les autres sont cherchés par leur nom sur la carte. Le tableau est remplacé.' : flows ? 'Chaque personne relie deux lieux de ta base (ceux qui ont des coordonnées, ou une zone de la carte reconnue). Le tableau est remplacé.' : 'Chaque lieu de ta base est rattaché à sa zone (d’après ses coordonnées, sinon son département, sa région ou son pays ; pour les communes : son code INSEE, puis son nom et son département), puis les zones sont comptées. Le tableau est remplacé.'}</p>${!flows && !bub ? `<p class="muted">${esc(i18n('⛪ Au niveau « Paroisses » (Réglages → Niveau de détail) : une zone autour de chaque église, d’après les paroisses d’Ancien Régime de tes lieux ; un lieu sans paroisse compte pour lui-même.'))}</p>` : ''}
-            <div class="dgm-form"><label>Quoi<select data-dgm-what>${flows ? srcs.map(([k, l]) => `<option value="${k}" ${cur.what === k ? 'selected' : ''}>${esc(l)}</option>`).join('') + `<option value="star">${esc(i18n('✳️ Tous les liens d’un lieu (carte en étoile)'))}</option>`
+            <div class="dgm-form"><label>${esc(i18n('Ce qu’on compte'))}<select data-dgm-what>${flows ? srcs.map(([k, l]) => `<option value="${k}" ${cur.what === k ? 'selected' : ''}>${esc(l)}</option>`).join('') + `<option value="star">${esc(i18n('✳️ Tous les liens d’un lieu (carte en étoile)'))}</option>`
                 : SRC_GROUPS.map(([g, items]) => `<optgroup label="${esc(g)}">${items.map(([k, l]) => `<option value="${k}" ${cur.what === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</optgroup>`).join('') + catalog(bub, cur.what)}</select></label>
             ${flows ? `<div data-dgm-starbox hidden><span class="pk-lab">${esc(i18n('Le village'))}</span><div data-dgm-hub>${P.pickerField({name: '', hiddenName: false, kind: 'place', inline: true})}</div>
                 ${[['in', 'Conjoints venus s’y marier'], ['out', 'Enfants partis (nés ici, morts ou mariés ailleurs)'], ['emig', 'Émigrés (morts dans un autre pays)']].map(([k, l]) => `<label class="checkbox-line"><input type="checkbox" data-dgm-link="${k}" checked> ${esc(i18n(l))}</label>`).join('')}</div>` : ''}
             ${flows ? '' : `<label data-dgm-typebox ${cur.what === 'type' ? '' : 'hidden'}>Quelle sorte d’événement<select data-dgm-type>${typeOptions(cur.type)}</select></label>`}
+            ${!flows && DGOx() ? `<div data-dgm-more>${DGOx().html({...DGOx().DEF, what: cur.what && DGOx().isMeasure(cur.what) ? cur.what : 'births', more: spec.o?.mMore || []}, {fields: ['more'], kind: spec.kind})}</div>` : ''}
+            ${!flows && (spec.o?.mNames || []).length > 1 ? `<label>${esc(i18n('Donnée montrée'))}<select data-dgm-show>${spec.o.mNames.map((n, i) => `<option value="${i}" ${Number(spec.o.mShow || 0) === i ? 'selected' : ''}>${esc(String.fromCharCode(65 + i))} · ${esc(n)}</option>`).join('')}</select></label>` : ''}
             <label class="checkbox-line"><input type="checkbox" data-dgm-anc ${cur.ancestors ? 'checked' : ''}> Seulement mes ancêtres (lignée Sosa)</label>
             <span class="dgm-period"><label>De l’année<input type="number" inputmode="numeric" data-dgm-from value="${esc(cur.from ?? '')}" placeholder="ex. 1700" min="-3000" max="3000"></label><label>à l’année<input type="number" inputmode="numeric" data-dgm-to value="${esc(cur.to ?? '')}" placeholder="ex. 1900" min="-3000" max="3000"></label></span>
             <label class="checkbox-line"><input type="checkbox" data-dgm-live ${spec.live?.key && cur.what ? 'checked' : ''}> 🔄 Tenir à jour (relire l’arbre à chaque affichage)</label>
@@ -2095,6 +2127,8 @@
             ${flows ? `<h4>＋ Ajouter un flux</h4><div class="dgm-form dgm-addflow"><span class="pk-lab">Départ</span><div data-dgm-pa>${P.pickerField({name: '', hiddenName: false, kind: 'place', inline: true})}</div><span class="pk-lab">Arrivée</span><div data-dgm-pb>${P.pickerField({name: '', hiddenName: false, kind: 'place', inline: true})}</div><label>Combien<input type="number" inputmode="decimal" min="0" value="1" data-dgm-n></label><button type="button" class="button small" data-dgm-addflow>＋ Ajouter ce flux</button></div>
             <h4>📍 Les lieux du tableau</h4><p class="muted">Un lieu sans position (⚠) : choisis-le dans ta base ou dans les communes et villes du monde, ou tape ses coordonnées dans le tableau (« Rennes 48.11, -1.68 »).</p><div data-dgm-places></div><button type="button" class="button small secondary" data-dgm-find>🔍 Retrouver les lieux sans position</button>` : ''}`;
         const msg = t => { box.querySelector('[data-dgm-msg]').textContent = t; };
+        const moreBox = box.querySelector('[data-dgm-more] [data-dgo-box]'); if (moreBox) DGOx().bind(moreBox, {cfg: {fields: ['more'], kind: spec.kind}});
+        box.querySelector('[data-dgm-show]')?.addEventListener('change', e => { const s = api.spec(); put(showRows(s, e.target.value)); }); // « Donnée montrée » : rien à relire
         if (!flows) loadTypes().then(() => { const sel = box.querySelector('[data-dgm-type]'); if (sel && box.isConnected) { const v = sel.value || cur.type; sel.innerHTML = typeOptions(v); } });
         box.querySelector('[data-dgm-what]').addEventListener('change', e => { const tb = box.querySelector('[data-dgm-typebox]'); if (tb) tb.hidden = e.target.value !== 'type'; const sb = box.querySelector('[data-dgm-starbox]'); if (sb) sb.hidden = e.target.value !== 'star'; });
         box.querySelector('[data-dgm-hub]')?.addEventListener('picker-change', e => { box._hub = e.detail?.item || null; });
@@ -2114,7 +2148,8 @@
             try {
                 const s = api.spec(), prevLabel = box._lastLabel || s.live?.label || '', label = srcLabel(q).replace(/…$/, '') + (q.ancestors ? ' ' + i18n('(mes ancêtres)') : '') + (q.from || q.to ? ` ${q.from ?? '…'}–${q.to ?? '…'}` : '');
                 const par = !flows && !bub && levelOf(s.o || {})[0] === 'par'; // ⛪ niveau « Paroisses »
-                const rep = flows ? await fillFlows(s, q) : bub ? await fillBubbles(s, q) : par ? await fillParishes(s, q) : await fillZones(s, q);
+                if (moreBox) { const mm = DGOx().read(moreBox).more || []; if (mm.length) s.o.mMore = mm; else delete s.o.mMore; delete s.o.mShow; }
+                const rep = flows ? await fillFlows(s, q) : bub ? await fillMany(s, q, fillBubbles) : par ? await fillParishes(s, q) : await fillMany(s, q, fillZones);
                 if (box.querySelector('[data-dgm-live]').checked) { const dg = Object.fromEntries(Object.entries(q).filter(([k]) => k.startsWith('dg_'))); s.live = {key: liveKey(q), label, ...(Object.keys(dg).length ? {dg} : {})}; } else delete s.live;
                 const smp = (flows ? FLOW_SAMPLE() : bub ? BUBBLE_SAMPLE() : CHORO_SAMPLE()).o; if (!s.o.title || s.o.title === smp.title || (prevLabel && s.o.title === prevLabel)) s.o.title = label; box._lastLabel = label; if (s.o.subtitle === smp.subtitle) s.o.subtitle = ''; if (s.o.unit === smp.unit && !flows) s.o.unit = '';
                 if (bub) msg(rep.points ? '✓ ' + i18n('{n} pris dans l’arbre.', {n: pl(rep.points, 'lieu')}) + (rep.lost ? ' ' + i18n(rep.lost > 1 ? '{n} : cherchés par leur nom sur la carte.' : '{n} : cherché par leur nom sur la carte.', {n: pl(rep.lost, 'lieu sans coordonnées', 'lieux sans coordonnées')}) : '') : i18n('Aucun lieu dans ton arbre pour ce choix.'));

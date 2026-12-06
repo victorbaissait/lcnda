@@ -62,7 +62,8 @@
         if (/^#[0-9a-f]{6}$/i.test(s.fg || '')) out.fg = s.fg;
         if (Number.isFinite(num(s.lineW))) out.lineW = clamp(num(s.lineW), .5, 12);
         if (Number.isFinite(num(s.radius))) out.radius = clamp(num(s.radius), 0, 24);
-        if (Number.isFinite(num(s.scale))) out.scale = clamp(num(s.scale), .5, 3);
+        const sc = Number.isFinite(num(s.fontScale)) ? num(s.fontScale) : num(s.scale); // fontScale : la taille du texte d'une sorte qui garde o.scale pour elle
+        if (Number.isFinite(sc)) out.scale = clamp(sc, .5, 3);
         if (['', 'light', 'strong', 'none'].includes(s.grid)) out.grid = s.grid;
         if (s.bulle && typeof s.bulle === 'object' && ext.diagramBulle?.clean) out.bulle = ext.diagramBulle.clean(s.bulle); // 💬 la bulle par défaut (heritage-diagram-bulle.js)
         return out;
@@ -76,14 +77,23 @@
     const loadDefault = () => { const d = ls.get(DEF_KEY, null); defStyle = d && typeof d === 'object' && d.v ? {id: String(d.id || ''), name: String(d.name || 'Mon style').slice(0, 60), v: cleanStyle(d.v)} : null; };
     function setDefault(st) { defStyle = st ? {id: st.id || '', name: st.name || 'Mon style', v: cleanStyle(st.v)} : null; if (hasDom) ls.set(DEF_KEY, defStyle); }
     /** les valeurs d'un style posées sur un diagramme (o.style = son nom ; « Comme avant » = 'none') */
+    /** une sorte qui se sert elle-même d'une clé du style (o.scale : échelle, dégradé… ; o.bg : la couleur du fond d'un arbre décoratif) :
+     *  le style ne l'écrase pas ; la taille du texte va dans o.fontScale */
+    const owns = (kind, k) => (R()?.KINDS?.[kind]?.options || []).some(x => x.k === k);
+    const OWNABLE = ['scale', 'bg', 'bgColor', 'palette'];
     function applyStyle(spec, st) {
         spec.o = spec.o || {};
-        STYLE_KEYS.forEach(k => { delete spec.o[k]; });
-        if (!st) { spec.o.style = 'none'; return spec; }
-        Object.assign(spec.o, clone(cleanStyle(st.v))); spec.o.style = st.id || st.name || 'mine'; delete spec.o.palette;
+        const keep = {}; OWNABLE.forEach(k => { if (owns(spec.kind, k) && spec.o[k] !== undefined) keep[k] = spec.o[k]; });
+        STYLE_KEYS.forEach(k => { delete spec.o[k]; }); delete spec.o.fontScale;
+        if (!st) { spec.o.style = 'none'; Object.assign(spec.o, keep); return spec; }
+        const v = clone(cleanStyle(st.v));
+        if (owns(spec.kind, 'scale') && v.scale !== undefined) { v.fontScale = v.scale; delete v.scale; }
+        if (owns(spec.kind, 'bg')) { delete v.bg; delete v.bgColor; }
+        Object.assign(spec.o, v); spec.o.style = st.id || st.name || 'mine'; if (!owns(spec.kind, 'palette')) delete spec.o.palette;
+        Object.assign(spec.o, keep);
         return spec;
     }
-    const ownStyle = o => STYLE_KEYS.reduce((m, k) => { if (o?.[k] !== undefined && o[k] !== '') m[k] = o[k]; return m; }, {});
+    const ownStyle = o => [...STYLE_KEYS, 'fontScale'].reduce((m, k) => { if (o?.[k] !== undefined && o[k] !== '') m[k] = o[k]; return m; }, {});
     /** <style> du dessin : coins, quadrillage (les traits des courbes : o.lineW, lu par le dessin) */
     function styleCss(o, scope = 'dgs') {
         let css = ''; const S = '.' + String(scope).replace(/[^a-z0-9_-]/gi, '') + ' '; // toujours limité au dessin (un SVG posé dans la page ne touche pas le reste)
@@ -134,7 +144,7 @@
     }
     /** le dessin commun appelle prepare avant d'assembler : style par défaut, petits multiples */
     function prepare(s, kind) {
-        if (!s.o.style && defStyle) { const v = defStyle.v; STYLE_KEYS.forEach(k => { if ((s.o[k] === undefined || s.o[k] === '') && v[k] !== undefined) s.o[k] = v[k]; }); if (v.colors && !s.o.colors) delete s.o.palette; }
+        if (!s.o.style && defStyle) { const v = defStyle.v; STYLE_KEYS.forEach(k => { if (v[k] === undefined) return; let key = k; if (k === 'scale' && owns(s.kind, 'scale')) key = 'fontScale'; else if ((k === 'bg' || k === 'bgColor') && owns(s.kind, 'bg')) return; if (s.o[key] === undefined || s.o[key] === '') s.o[key] = v[k]; }); if (v.colors && !s.o.colors && !owns(s.kind, 'palette')) delete s.o.palette; }
         if (s.o.facet && canFacet(s.kind) && seriesOf(s).length >= 2) return {spec: s, kind: facetKind(kind, s)};
         return null;
     }
@@ -397,11 +407,11 @@
             <div class="h-dgp-grid">
                 <div class="h-dgp-row"><span>Palette</span><span class="h-dgp-pal">${pal.map((c, j) => `<span class="h-dgp-pc"><input type="color" value="${esc(/^#[0-9a-f]{6}$/i.test(c) ? c : '#888888')}" data-dgp-pc="${j}" aria-label="Couleur ${j + 1}"><button type="button" class="h-dg-x" data-dgp-pcdel="${j}" aria-label="Retirer cette couleur" title="Retirer">×</button></span>`).join('')}<button type="button" class="link-button" data-dgp-pcadd>＋ Couleur</button></span></div>
                 <div class="h-dgp-row"><span>Police</span><button type="button" class="button small secondary" data-dgp-font style="font-family:${v('font') ? `'${esc(v('font'))}', ` : ''}inherit">Aa ${esc(v('font') || i18n('Police de l’app'))}</button>${o.font ? `<button type="button" class="link-button" data-dgp-fontreset>${i18n('↺ Police de l’app')}</button>` : ''}</div>
-                <label class="h-dgp-row"><span>Fond</span>${sel('data-dgp-k="bg"', [['', 'Blanc'], ['transparent', 'Transparent'], ['custom', 'Couleur…']], v('bg'))}${v('bg') === 'custom' ? `<input type="color" data-dgp-k="bgColor" value="${esc(/^#[0-9a-f]{6}$/i.test(v('bgColor') || '') ? v('bgColor') : '#fdf8ee')}" aria-label="Couleur du fond">` : ''}</label>
+                ${owns(spec.kind, 'bg') ? '' : `<label class="h-dgp-row"><span>Fond</span>${sel('data-dgp-k="bg"', [['', 'Blanc'], ['transparent', 'Transparent'], ['custom', 'Couleur…']], v('bg'))}${v('bg') === 'custom' ? `<input type="color" data-dgp-k="bgColor" value="${esc(/^#[0-9a-f]{6}$/i.test(v('bgColor') || '') ? v('bgColor') : '#fdf8ee')}" aria-label="Couleur du fond">` : ''}</label>`}
                 <label class="h-dgp-row"><span>Couleur des textes</span><input type="color" data-dgp-k="fg" value="${esc(/^#[0-9a-f]{6}$/i.test(v('fg') || '') ? v('fg') : '#1d1d1f')}"></label>
                 <label class="h-dgp-row"><span>Épaisseur des traits</span><input type="range" min="0.5" max="8" step="0.5" value="${esc(v('lineW') ?? 2.5)}" data-dgp-k="lineW" data-unit="px"></label>
                 <label class="h-dgp-row"><span>Coins arrondis</span><input type="range" min="0" max="16" step="1" value="${esc(v('radius') ?? 2)}" data-dgp-k="radius" data-unit="px"></label>
-                <label class="h-dgp-row"><span>Taille du texte</span><input type="range" min="0.6" max="2.5" step="0.1" value="${esc(v('scale') ?? 1)}" data-dgp-k="scale" data-unit="×"></label>
+                ${owns(spec.kind, 'scale') ? `<label class="h-dgp-row"><span>Taille du texte</span><input type="range" min="0.6" max="2.5" step="0.1" value="${esc(o.fontScale ?? (!o.style && defStyle ? defStyle.v.scale : undefined) ?? 1)}" data-dgp-k="fontScale" data-unit="×"></label>` : `<label class="h-dgp-row"><span>Taille du texte</span><input type="range" min="0.6" max="2.5" step="0.1" value="${esc(v('scale') ?? 1)}" data-dgp-k="scale" data-unit="×"></label>`}
                 <label class="h-dgp-row"><span>Quadrillage</span>${sel('data-dgp-k="grid"', [['', 'Selon le type'], ['light', 'Léger'], ['strong', 'Marqué'], ['none', 'Aucun']], v('grid'))}</label>
             </div>
             <div class="h-dgp-acts"><button type="button" class="button small secondary" data-dgp-all title="Tous mes diagrammes prennent ce style (même ceux qui avaient le leur)">Appliquer à tous les diagrammes</button><button type="button" class="button small secondary" data-dgp-def title="Les nouveaux diagrammes, et ceux sans style à eux, le prennent">⭐ Style par défaut</button>${defStyle ? '<button type="button" class="link-button" data-dgp-nodef>Plus de style par défaut</button>' : ''}</div>
@@ -468,7 +478,7 @@
         api.repaintPerso = () => { if (el.isConnected && el.querySelector('[data-dgp]')) paint(); };
         const o = () => { const s = spec(); s.o = s.o || {}; return s.o; };
         const ownColors = () => { const oo = o(); if (!Array.isArray(oo.colors) || !oo.colors.length) oo.colors = (defStyle?.v?.colors && !oo.style ? defStyle.v.colors : (R().PALETTES[oo.palette] || R().PALETTES.vive).slice(0, 8)).slice(); return oo.colors; };
-        const mineStyle = () => { const oo = o(); if (!oo.style || oo.style === 'none' || oo.style === 'default') { const base = !oo.style && defStyle ? defStyle.v : {}; STYLE_KEYS.forEach(k => { if (oo[k] === undefined && base[k] !== undefined) oo[k] = clone(base[k]); }); oo.style = 'custom'; } else if (!String(oo.style).endsWith('*') && oo.style !== 'custom') oo.style = String(oo.style) + '*'; };
+        const mineStyle = () => { const oo = o(); if (!oo.style || oo.style === 'none' || oo.style === 'default') { const base = !oo.style && defStyle ? defStyle.v : {}; const kd = spec().kind; STYLE_KEYS.forEach(k => { if (base[k] === undefined) return; if ((k === 'bg' || k === 'bgColor') && owns(kd, 'bg')) return; const key = k === 'scale' && owns(kd, 'scale') ? 'fontScale' : k; if (oo[key] === undefined) oo[key] = clone(base[k]); }); oo.style = 'custom'; } else if (!String(oo.style).endsWith('*') && oo.style !== 'custom') oo.style = String(oo.style) + '*'; };
         el.addEventListener('toggle', e => { const d = e.target.closest?.('[data-dgp-sec], [data-dgp-xsec]'); if (!d) return; const v = openSecs(), id = d.dataset.dgpSec || 'x:' + d.dataset.dgpXsec; if (d.open) v[id] = 1; else delete v[id]; ls.set(OPEN_KEY, v); }, {capture: true, signal: ac.signal});
         el.addEventListener('input', e => {
             const t = e.target;
