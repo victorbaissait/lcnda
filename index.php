@@ -53,7 +53,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/tresors-design.css?v=1"><!-- 🎨 Design de chaque trésor -->
     <link rel="stylesheet" href="assets/css/tresors-mes.css?v=2"><!-- 🪄 Créer son trésor -->
     <link rel="stylesheet" href="assets/css/diagrams.css?v=30">
-    <link rel="stylesheet" href="assets/css/ui.css?v=41">
+    <link rel="stylesheet" href="assets/css/ui.css?v=42">
     <link rel="stylesheet" href="assets/css/saisies.css?v=4">
     <link rel="stylesheet" href="assets/css/board-shapelib.css?v=2">
     <link rel="stylesheet" href="assets/css/shape-picker.css?v=1"><!-- 📚 le sélecteur de formes commun (avatar, traits de cadre, fonds) -->
@@ -1259,7 +1259,7 @@ header('X-Content-Type-Options: nosniff');
 <script>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=2"></script>
 <?= i18n_page_script() ?>
-<script src="assets/js/app-i18n.js?v=144"></script>
+<script src="assets/js/app-i18n.js?v=145"></script>
 <script>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond.js?v=13" defer></script>
 <script src="assets/js/app-accord.js?v=1" defer></script>
@@ -1298,7 +1298,7 @@ header('X-Content-Type-Options: nosniff');
 
 <script src="assets/js/app-chrono-recherche.js?v=1" defer></script>
 <script src="assets/js/app-harmony.js?v=11" defer></script>
-<script src="assets/js/app-fonts.js?v=6" defer></script><!-- 🔤 la liste commune des polices (toutes, en familles, + mes polices, ordinateur) et le sélecteur commun -->
+<script src="assets/js/app-fonts.js?v=7" defer></script><!-- 🔤 la liste commune des polices (toutes, en familles, + mes polices, ordinateur) et le sélecteur commun -->
 <script src="assets/js/app-ui.js?v=60" defer></script>
 <script src="assets/js/app-menus.js?v=1" defer></script><!-- ⚙ menus d’actions à la carte : « ⚙ Réorganiser ce menu… » au bout de tout ⋯ et clic droit -->
 <script src="assets/js/heritage-cadres.js?v=13" defer></script><!-- 🖌 cadres : trait, couleur, coins des blocs, widgets et sections -->
@@ -1354,7 +1354,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-portraits.js?v=4" defer></script>
 <script src="assets/js/app-colonne.js?v=11" defer></script>
 <script src="assets/js/app-tips.js?v=3" defer></script>
-<script src="assets/js/app-actions.js?v=15" defer></script>
+<script src="assets/js/app-actions.js?v=16" defer></script>
 <script src="assets/js/app-editeurs.js?v=5" defer></script>
 <script src="assets/js/app-versions.js?v=5" defer></script>
 <script src="assets/js/app-formats.js?v=1" defer></script>
@@ -1470,7 +1470,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-board-tx.js?v=3" defer></script>
 <script src="assets/js/heritage-dnd.js?v=19" defer></script>
 <script src="assets/js/heritage-retouch-rotation.js?v=2" defer></script>
-<script src="assets/js/heritage-studio.js?v=129" defer></script>
+<script src="assets/js/heritage-studio.js?v=130" defer></script>
 <script src="assets/js/heritage-retouch-plus.js?v=2" defer></script>
 <script src="assets/js/heritage-retouch-fluidite.js?v=3" defer></script>
 <script src="assets/js/heritage-retouch-gomme.js?v=3" defer></script>

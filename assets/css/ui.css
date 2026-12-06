@@ -726,6 +726,31 @@ tbody.ui-person-tb > tr.ui-person-tb-head .ui-person-card-head { padding-bottom:
 .lcf-dlg .lcf-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; column-gap: 8px; }
 .lcf-dlg .lcf-row > .lcf-name { min-width: 0; }
 .lcf-dlg .lcf-list { max-height: min(44vh, 420px); }
+/* 📥 Mes polices importées : importer un fichier (nom, aperçu), ✎ renommer, 🗑 supprimer (assets/js/app-fonts.js) */
+.lcf-acts { display: inline-flex; gap: 5px; flex: none; }
+.lcf-dlg .lcf-row .lcf-act { --card-bg: var(--ui-bg); width: 29px; height: 29px; border: 1.5px solid var(--ui-ink); border-radius: 0; background: var(--ui-bg); color: var(--ui-ink); font-size: 14px; line-height: 1; cursor: pointer; padding: 0; box-shadow: 2px 2px 0 var(--ui-shadow); }
+.lcf-dlg .lcf-row .lcf-act:hover, .lcf-dlg .lcf-row .lcf-act:focus-visible { background: var(--ui-blue); color: #fff; box-shadow: none; outline: none; }
+/* ✎ 🗑 deviennent les boutons-icônes de l'app (app-harmony.js : .icon-action) : leurs couleurs suivent la fenêtre (thème clair ou sombre) */
+.lcf-dlg .lcf-row .lcf-act.icon-action { width: 29px; height: 29px; flex: 0 0 29px; background: var(--ui-bg); color: var(--ui-ink); border: 1.5px solid var(--ui-ink); border-radius: 0; box-shadow: 2px 2px 0 var(--ui-shadow); }
+.lcf-dlg .lcf-row .lcf-act.icon-action.is-danger { color: #c62828; }
+.lcf-dlg .lcf-row .lcf-act.icon-action:hover, .lcf-dlg .lcf-row .lcf-act.icon-action:focus-visible { background: var(--ui-blue); color: #fff; box-shadow: none; }
+:root[data-theme="dark"] .lcf-dlg .lcf-row .lcf-act.icon-action.is-danger { color: #ff6b6b; }
+:root[data-theme="dark"] .lcf-dlg .lcf-row .lcf-act.icon-action.is-danger:hover { color: #fff; background: #c91d2e; }
+.lcf-imp-bar small { flex: 1 1 200px; min-width: 0; }
+.lcf-imp { border: 2px solid var(--ui-ink); border-radius: 0; background: var(--ui-bg); color: var(--ui-ink); box-shadow: 4px 4px 0 var(--ui-shadow); padding: 10px; display: grid; gap: 8px; min-width: 0; }
+.lcf-imp[hidden] { display: none; }
+.lcf-imp, .lcf-imp-msg { scroll-margin: 12px 0 96px; } /* montré en entier, au-dessus du bas de la fenêtre (Annuler, Choisir) */
+.lcf-imp-head { font: 700 12px system-ui, sans-serif; letter-spacing: .03em; overflow-wrap: anywhere; }
+.lcf-imp-name { display: grid; gap: 4px; font: 600 12.5px system-ui, sans-serif; min-width: 0; }
+.lcf-imp-name input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 36px; border: 2px solid var(--ui-ink); border-radius: 0; background: var(--ui-bg); color: var(--ui-ink); padding: 0 10px; font: 15px system-ui, sans-serif; }
+.lcf-imp-prev { font-size: 22px; line-height: 1.3; padding: 6px 8px; border: 1px dashed var(--ui-line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.lcf-imp-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.lcf-imp-msg { margin: 0; padding: 7px 10px; border: 2px solid var(--ui-ink); border-radius: 0; font-size: 13px; overflow-wrap: anywhere; background: var(--ui-soft); color: var(--ui-ink); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lcf-imp-msg[hidden] { display: none; }
+.lcf-imp-msg.is-error { border-color: #c62828; background: #fdecea; color: #7f1414; }
+.lcf-imp-msg.is-ok { border-color: #1b7f3b; background: #e9f7ee; color: #0f4d23; }
+:root[data-theme="dark"] .lcf-imp-msg.is-error { background: #3a1616; color: #ffb4ab; border-color: #ff6b5e; }
+:root[data-theme="dark"] .lcf-imp-msg.is-ok { background: #13321d; color: #a6e9b9; border-color: #4cc47a; }
 @media (max-width: 560px) {
     .lcf-dlg .lcf-row > .lcf-name i { display: none; }
     .lcf-dlg .lcf-row > small.lcf-miss .lcf-miss-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } /* ⚠ seul, le texte en infobulle et pour les lecteurs d'écran */

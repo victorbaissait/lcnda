@@ -316,6 +316,42 @@ if (font) apply(font);
 
 Une seule liste : recherche, récentes en haut (`localStorage['genealogie-recent-fonts']`), polices de l’app, puis celles de l’ordinateur (`queryLocalFonts` si déjà permis, ou bouton « 🔓 Voir toutes les polices de l’ordinateur » ; sinon les polices courantes trouvées sur l’ordinateur). Chaque nom est écrit dans sa police avec le texte choisi. ↑ ↓ Entrée, double-clic.
 
+### 📥 Importer un fichier de police (`assets/js/app-fonts.js`, `lib/polices_fichier.php`)
+
+Dans la fenêtre commune (`LCNDA_FONTS.open`, donc partout : Apparence, Trésors, Keynote, Mise en page, Livrets, Traitement de texte,
+Diagrammes, design de l’arbre…), sous « 💻 Voir les polices de mon ordinateur » : **« 📥 Importer un fichier de police… »**.
+
+- **Formats** : `.ttf`, `.otf`, `.woff`, `.woff2` ; **10 Mo** au plus par fichier, **100 Mo** et **60 polices** au plus en tout.
+- **Vérifié dans la page** (`LCNDA_FONTS.inspectFile(file)`) : extension, taille, premiers octets (`00010000`, `true`, `OTTO`, `wOFF`,
+  `wOF2`) et extension qui va avec ; puis le navigateur lit la police (`new FontFace(…, octets).load()`, son lecteur refuse un fichier
+  abîmé). Le nom proposé vient de la table `name` (n° 16, sinon n° 1 ; TTF / OTF, et WOFF après décompression `DecompressionStream`),
+  sinon du nom du fichier (WOFF2). On peut le changer avant d’importer ; un aperçu (« Jeanne VALOMBRE — 1850 ») est écrit dans la police.
+- **Vérifié par le serveur** (`polices_fichier_add`, multipart, jeton CSRF) : extension, taille, premiers octets, extension qui va avec,
+  table des tables plausible. Rangée sous un **nom tiré au hasard** (`<24 hex>.<ext>`) dans `SHARED_DATA_DIR/polices/` (commun à toutes
+  les généalogies, comme les réglages de police), la liste dans `polices/index.json`. Rien n’est exécuté ; aucun chemin ne vient de
+  dehors (l’identifiant est vérifié : `^[a-f0-9]{24}$`). Le nom est nettoyé des deux côtés (ni guillemets, ni `< > \ ; { } &`, ni
+  caractères de contrôle ou invisibles ; 80 caractères).
+- **Servie** par `api.php?action=polices_fichier_file&id=…` : `Content-Type: font/ttf|otf|woff|woff2`, `X-Content-Type-Options: nosniff`,
+  `Content-Security-Policy: default-src 'none'; sandbox`, gardée en cache (le contenu d’un identifiant ne change jamais).
+- **Pourquoi le serveur (et pas IndexedDB)** : l’app est déjà un serveur PHP qui garde médias et réglages dans le dossier des données ;
+  la police y survit aux redémarrages, à un changement de port ou de navigateur, sert à toutes les fenêtres, aux appareils invités et
+  au futur ordinateur après une copie du dossier. Le navigateur ne garde qu’une **copie de la liste** (`lcnda-polices-importees`, sans
+  les octets) pour que `stack('file:…')` réponde dès le démarrage, avant la réponse du serveur.
+- **Déclarée** au démarrage pour chaque police : `new FontFace(nom, url(…))` + `document.fonts.add` — le navigateur ne la télécharge
+  que quand un texte s’en sert (`LCNDA_FONTS.ready([...])` la charge avant un dessin dans un canevas).
+- **Dans la fenêtre** : famille **« 📥 Mes polices importées »** (aussi dans le menu des familles et dans chaque menu fait par
+  `options()`, optgroup `data-lcf-g="file"`), chaque ligne écrite dans sa police, avec ★, **✎ Renommer** (panneau dans la fenêtre) et
+  **🗑 Supprimer** (tout de suite, puis « ↶ Annuler » : la police est mise de côté un jour sur le serveur, `polices_fichier_restore`).
+  Renommer garde l’ancien nom comme **alias** déclaré lui aussi : un outil qui a gardé le NOM (Keynote, Mise en page…) l’affiche toujours.
+- **Clés** : `file:<id>` ; `stack('file:<id>')` → `"Nom",system-ui,sans-serif` ; `label`, `nameOf`, `rowOf` (aussi par le nom ou la pile).
+- **Exports** : `embedSvg(svg)` met l’`@font-face` (en `data:font/…;base64`) des polices importées employées dans le SVG (diagrammes,
+  trésors, cartes, PNG faits d’un SVG) ; `embedHtml(html)` fait de même pour une page à imprimer — la fenêtre « Imprimer » commune
+  (`app-actions.js`, aperçu et cadre d’impression) l’appelle toujours.
+- **Lecture seule** (mode consultation, appareil invité) : bouton éteint avec la raison, ni ✎ ni 🗑 ; le serveur refuse toute écriture
+  (`kiosk_guard`, `lan_guest_route` : 423). Les polices déjà importées restent utilisables.
+- API : `files()`, `loadFiles(force)`, `inspectFile(File)`, `importFile(File, nom)`, `renameFile(id, nom)`, `deleteFile(id)`,
+  `restoreFile(id)`, `embedHtml(html)`, `faceCss(texte)`, `readonly()`. Test : `tests/test-polices-fichier.js`.
+
 ---
 
 ## K5 — En-tête de page : `UI.pageHeader` (app-pages.js)

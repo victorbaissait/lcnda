@@ -21,6 +21,13 @@ La table en bas est produite par le crible du test (toutes les clés de `localSt
 4. Un nom suspect gardé (`key`, `token`, `draft`, `job`, `cache`, `-dl`, `recent`, `told`, `tip`, `last`…) fait échouer le test tant qu’il n’est pas soit exclu, soit relu (`REVIEWED_KEPT` dans le test).
 5. `sessionStorage` : **jamais** gardé (passager par nature, cet onglet).
 
+## Ce qui n’est pas dans `localStorage`
+
+- **📥 Les polices importées** (fichiers `.ttf .otf .woff .woff2`, fenêtre commune des polices) : rangées par le serveur dans le dossier
+  des données (`polices/`, commun à toutes les généalogies ; `lib/polices_fichier.php`), pas dans un ensemble de réglages. Le navigateur
+  n’en garde qu’une copie de la liste, `lcnda-polices-importees` (exclue : refaite au démarrage). Un réglage qui choisit l’une d’elles
+  garde sa clé `file:<id>` (ou son nom) comme n’importe quelle police.
+
 ## Ce qui suit la base (table `app_settings`)
 
 - Toutes les clés `genealogie-…` (sauf celles propres à cet ordinateur : `APP_SETTINGS_LOCAL_ONLY` dans `lib/settings.php`, `LOCAL_ONLY` dans `app.js`).
@@ -640,6 +647,7 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `lcnda-photomaps-track-all` | local | heritage-photomaps.js | oui |  |
 | `lcnda-photomaps-type` | local | heritage-photomaps.js | oui |  |
 | `lcnda-photomaps-view:*` | local | heritage-photomaps.js | oui |  |
+| `lcnda-polices-importees` | local | app-fonts.js | non | 📥 la liste des polices importées : une copie de celle du serveur (`lib/polices_fichier.php`, fichiers dans le dossier des données), refaite au démarrage |
 | `lcnda-premier-choice` | local | app-premier.js | non | premier lancement, « déjà montré », dates |
 | `lcnda-premier-go` | session | app-premier.js | non | sessionStorage : passager (cet onglet) |
 | `lcnda-premier-go` | local | app-premier.js | non | premier lancement, « déjà montré », dates |

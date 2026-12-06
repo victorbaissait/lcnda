@@ -209,7 +209,10 @@
     const withPageCss = (doc, o) => { const css = `<style data-k-print>${pageCss(o)}@media screen{html{background:#fff}body{margin:0}}</style>`; return /<\/head>/i.test(doc) ? doc.replace(/<\/head>/i, css + '</head>') : /^\s*<!doctype[^>]*>/i.test(doc) ? doc.replace(/^\s*<!doctype[^>]*>/i, m => m + css) : `<!doctype html><html lang="fr"><head><meta charset="utf-8"><base href="${esc(location.href)}">${css}</head><body>${doc}</body></html>`; };
     const imagesReady = doc => Promise.all([...(doc?.images || [])].map(im => (im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; setTimeout(r, 4000); }))));
     /** la page imprimée d'un document (dans un cadre caché, sans scripts) */
-    function printDoc(doc) {
+    // 🔤 les polices importées (📥 fichiers) et embarquées qu'emploie la page : mises dedans (@font-face en data:), le cadre ne voit pas celles de l'app
+    const embedFonts = async doc => { try { return window.LCNDA_FONTS?.embedHtml ? await window.LCNDA_FONTS.embedHtml(doc) : doc; } catch (_) { return doc; } };
+    async function printDoc(doc) {
+        doc = await embedFonts(doc);
         return new Promise(res => {
             const fr = document.createElement('iframe'); fr.setAttribute('sandbox', 'allow-same-origin allow-modals'); fr.setAttribute('aria-hidden', 'true'); fr.tabIndex = -1;
             fr.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
@@ -394,7 +397,7 @@
         };
         const checkPick = () => { const inp = $('[data-k-pick]'), m = pickProblem(); if (m && pg.pick.trim()) UI.fieldError?.(inp, m); else UI.clearFieldError?.(inp); return m; };
         const copiesProblem = v => (v > MAXCOPIES ? `${MAXCOPIES} exemplaires au plus.` : v < 1 ? 'Un exemplaire au moins.' : '');
-        const build = async () => { const doc = withPageCss(await docFor(), {...st, margin: o.margin, locked: !!o.sizeLocked}); try { pg.marked = topPages(new DOMParser().parseFromString(doc, 'text/html')).length; } catch (_) { pg.marked = 0; } return doc; };
+        const build = async () => { const doc = await embedFonts(withPageCss(await docFor(), {...st, margin: o.margin, locked: !!o.sizeLocked})); try { pg.marked = topPages(new DOMParser().parseFromString(doc, 'text/html')).length; } catch (_) { pg.marked = 0; } return doc; };
         const paintPages = () => {
             const n = nPages(), multi = n >= 2; $('[data-k-pages]').hidden = !multi; $('[data-k-copiesrow]').hidden = !multi;
             const all = dlg.querySelector('[data-k-pg="all"]'); if (all) all.textContent = multi ? `Toutes (${n})` : 'Toutes';

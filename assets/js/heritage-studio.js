@@ -235,6 +235,7 @@
         'lcnda-journal-erreurs', 'lcnda-l10r-mots', 'lcnda-terrain-n', 'lcnda-graphs-ping', 'lcnda-faces-job', // journal, cache, compte, signal, tâche en cours
         'lcnda-media-picker-recent', 'lcnda-mes-cartes-cur', 'lcnda-photomaps-current', // les derniers médias, la carte ouverte : des fiches de cette base
         'lcnda-research-forms', // les formulaires de recherche remplis : des brouillons
+        'lcnda-polices-importees', // 📥 la liste des polices importées (app-fonts.js) : une copie de celle du serveur (lib/polices_fichier.php), refaite au démarrage
         'lcnda-succ-chrono', 'lcnda-succ-chrono-act', // le chronomètre des Successions en marche
         'lcnda-premier-choice', 'lcnda-premier-go', 'lcnda-shape-one', 'lcnda-insee-checked', 'lcnda-insee-told', 'lcnda-ael-reminded', // premier lancement, « déjà montré », dates
         'lcnda-sa-warned', 'lcnda-sd-warned', 'lcnda-vd-told', 'lcnda-offsite-warned',
