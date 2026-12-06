@@ -403,6 +403,7 @@ function topic_sheet_detail(PDO $pdo, int $id): array
     }
     $d = json_decode((string) $r['data_json'], true) ?: [];
     $blocks = array_values(array_filter(array_map('topic_clean_block', is_array($d['blocks'] ?? null) ? $d['blocks'] : [])));
+    $blocks = topic_kits_fix($pdo, $blocks); // 🧱 les noms de fichier des images (◧ avant / après, 🎞 visite, 🎏 bandeau, 📐 plan…) relus dans la base : le nettoyage les vide
     // 🤖 les blocs « Les personnes de la base qui… » : recalculés à chaque ouverture
     foreach ($blocks as &$b) { if ($b['type'] === 'auto') { $b['ids'] = topic_auto_people($pdo, $b); } }
     unset($b);

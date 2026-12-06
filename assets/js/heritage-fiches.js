@@ -682,6 +682,7 @@
             else if (b.type === 'kit') inner = kitPlain(b);
             else inner = blockBody(b).replace(/<button[^>]*>/g, '<div class="p">').replace(/<\/button>/g, '</div>');
             const cs = ext.cadres?.attrs ? ext.cadres.inline(ext.cadres.merge(c.cadre, b.cadre)) : ''; // 🖌 le cadre choisi, en CSS simple
+            if (b.type === 'kit' && (LIBK()?.NOHEAD || []).includes(b.kit?.kind)) return inner; // ␣ ✂ espace, saut de page : sans titre
             return `<section${cs ? ` style="${esc(cs)};padding:8px 12px;margin:10px 0"` : ''}><h3>${esc(titleOf(b))}</h3>${inner}</section>`;
         }).join('');
         return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(c.title)}</title><style>body{font-family:Georgia,serif;max-width:860px;margin:2rem auto;padding:0 16px;color:#111;line-height:1.5}h2{border-bottom:2px solid #111}img{max-width:100%;margin:4px 0}blockquote{border-left:3px solid #999;margin:0;padding-left:12px;font-style:italic}.p{margin:2px 0}${D_CSS}@media (prefers-color-scheme:dark){body{background:#111;color:#eee}h2{border-color:#eee}}${LIBK()?.reportCss || ''}</style></head><body><h1>${esc(c.icon || '')} ${esc(c.title)}</h1>${c.subtitle ? `<p><i>${esc(c.subtitle)}</i></p>` : ''}${body}<footer><small>${esc(i18n('Fiche exportée de LCNDA le {d}', {d: new Date().toLocaleDateString('fr-FR')}))}</small></footer></body></html>`;
@@ -1168,8 +1169,8 @@
                 }
                 if (k.startsWith('kit:')) { // 🧱 un bloc riche : posé tout de suite en bas de la fiche, prêt à remplir ; « ↶ Annuler » le retire
                     const kind = k.slice(4); if (!L?.KINDS?.[kind]) return false;
-                    const c = cur, b = {id: uid(), type: 'kit', title: '', width: ['table', 'compose', 'grid', 'htree', 'map', 'excerpt', 'ptree', 'sketch', 'route', 'cadas', 'mind', 'datecalc', 'photod', 'oral', 'share'].includes(kind) ? '12' : '6', kit: {id: kitUid(), kind, title: '', icon: '', ...L.fresh(kind)}};
-                    const before = JSON.parse(JSON.stringify(c.blocks)); c.blocks.push(b); await save(); const after = JSON.parse(JSON.stringify(c.blocks));
+                    const c = cur, b = {id: uid(), type: 'kit', title: '', width: ['table', 'compose', 'grid', 'htree', 'map', 'excerpt', 'ptree', 'sketch', 'route', 'cadas', 'mind', 'datecalc', 'photod', 'oral', 'share', ...(L.WIDE || [])].includes(kind) ? '12' : '6', kit: {id: kitUid(), kind, title: '', icon: '', ...L.fresh(kind)}};
+                    const before = JSON.parse(JSON.stringify(c.blocks)); if ((L.TOP || []).includes(kind)) c.blocks.unshift(b); else c.blocks.push(b); await save(); // 📌 « À retenir » : posé en haut const after = JSON.parse(JSON.stringify(c.blocks));
                     A().undoToast?.(i18n('Bloc « {nm} » ajouté', {nm: titleOf(b)}), {undo: () => putBlocks(c.id, before), redo: () => putBlocks(c.id, after)});
                     setTimeout(() => { refresh(); setTimeout(() => A().$(`#workspace [data-enq-cbody="${b.kit.id}"]`)?.scrollIntoView?.({block: 'center'}), 80); }, 30);
                     return;
@@ -1313,6 +1314,7 @@
             else if (b.type === 'kit') inner = kitPlain(b);
             else inner = blockBody(b).replace(/<button[^>]*data-h-person[^>]*>/g, '<div class="p">').replace(/<\/button>/g, '</div>');
             const cs = ext.cadres?.attrs ? ext.cadres.inline(ext.cadres.merge(c.cadre, b.cadre)) : ''; // 🖌 le cadre choisi
+            if (b.type === 'kit' && (LIBK()?.NOHEAD || []).includes(b.kit?.kind)) return `<section style="width:100%;margin:0">${inner}</section>`; // ␣ ✂ espace, saut de page : sans titre
             return `<section style="width:${Math.round(Number(b.width || 12) / 12 * 100) - 2}%${cs ? `;${esc(cs)};padding:6px 10px;box-sizing:border-box` : ''}"><h3>${esc(titleOf(b))}</h3>${inner}</section>`;
         }).join('');
         UI.openPrintDialog({title: c.title || 'La fiche', key: 'fiche', zone: 'Fiche', margin: 12,

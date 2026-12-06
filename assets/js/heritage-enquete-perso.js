@@ -1203,12 +1203,13 @@
         const xLib = X3()?.libFor ? X3().libFor('enquete') : X3()?.LIB || [], xGroup = k => X3()?.ENQ_GROUP?.[k] || '';
         const xCard = ([k, h]) => card(`data-enq-lib-xkind="${k}"`, KINDS[k][0], T(KINDS[k][1]), T(h));
         const grp = (k, n, inner, open = true) => `<details class="blk-lib-grp" data-blk-lib-grp="${k}"${open ? ' open' : ''}><summary><h3>${esc(n)}</h3></summary><div class="enq-lib-grid"${['hidden', 'own', 'mine'].includes(k) ? '' : ` data-enq-lib-sec="${k}"`}>${inner}</div></details>`;
-        const secs = LIB_SECTIONS.map(([k, n]) => grp(k, T(n), MORE.filter(m => m[5] === k).map(moreCard).join('') + xLib.filter(([x]) => xGroup(x) === k).map(xCard).join(''))).join('');
+        const SECS = [...LIB_SECTIONS, ...(X3()?.ENQ_SECTIONS || []).filter(([k]) => !LIB_SECTIONS.some(x => x[0] === k))]; // 🧱 lots 5 et 6 : « Le lieu et l’époque », « Raconter et mettre en page »
+        const secs = SECS.map(([k, n]) => grp(k, T(n), MORE.filter(m => m[5] === k).map(moreCard).join('') + xLib.filter(([x]) => xGroup(x) === k).map(xCard).join(''))).join('');
         const dlg = dialog('enq-lib', g ? T('SECTION « {t} »', {t: g.title}) : T('BIBLIOTHÈQUE DES BLOCS'), `＋ ${T('Ajouter un bloc')}`, `${X3()?.libSearchHtml ? X3().libSearchHtml() : ''}${hiddenB.length || hiddenC.length ? grp('hidden', T('Blocs cachés'), `${hiddenB.map(b => card(`data-enq-lib-show="${b[0]}"`, b[1], T(b[2]), T(b[3]))).join('')}${hiddenC.map(c => card(`data-enq-lib-show="${c.id}"`, c.icon || (isGroup(c.id) ? '🗂' : '📝'), c.title, isGroup(c.id) ? T('Section') : T(KINDS[c.kind]?.[1] || ''))).join('')}`) : ''}
             ${MB ? grp('mine', `⭐ ${T('Mes blocs')}`, `${MB.cardsFor('enquete').map(d => card(`data-enq-lib-mine="${d.id}"`, d.icon, d.name, d.hint)).join('')}${card('data-enq-lib-mine-new', '＋', T('Créer mon bloc…'), T('Un bloc à toi, fait de morceaux, pour tes enquêtes'))}`) : ''}
             ${secs}
             ${grp('fiches', T('Comme dans les fiches'), fbCards)}
-            ${grp('own', T('Tes propres cadres'), `${PRESETS.map(([n, ic, k], i) => card(`data-enq-lib-preset="${i}"`, ic, T(n), T(KINDS[k][1]))).join('')}${xLib.filter(([x]) => !LIB_SECTIONS.some(([k]) => k === xGroup(x))).map(xCard).join('')}${card('data-enq-lib-blank', '✎', T('Un cadre vide…'), T('Ton titre, ton icône, ta couleur : texte, liste, budget, tableau…'))}${target ? '' : card('data-enq-lib-group', '🗂', T('Une section…'), T('Un grand titre qui range plusieurs blocs'))}`)}`, {okLabel: ''});
+            ${grp('own', T('Tes propres cadres'), `${PRESETS.map(([n, ic, k], i) => card(`data-enq-lib-preset="${i}"`, ic, T(n), T(KINDS[k][1]))).join('')}${xLib.filter(([x]) => !SECS.some(([k]) => k === xGroup(x))).map(xCard).join('')}${card('data-enq-lib-blank', '✎', T('Un cadre vide…'), T('Ton titre, ton icône, ta couleur : texte, liste, budget, tableau…'))}${target ? '' : card('data-enq-lib-group', '🗂', T('Une section…'), T('Un grand titre qui range plusieurs blocs'))}`)}`, {okLabel: ''});
         X3()?.libSearch?.(dlg);
         dlg.addEventListener('click', async ev => {
             const s = ev.target.closest('[data-enq-lib-show]'), pr = ev.target.closest('[data-enq-lib-preset]'), bl = ev.target.closest('[data-enq-lib-blank]'), gr = ev.target.closest('[data-enq-lib-group]');
@@ -1226,7 +1227,8 @@
     async function addCustom({title, icon, kind, group = '', color = ''}) {
         const k = KINDS[kind] ? kind : 'text';
         const c = {id: uid('c_'), title: String(title).slice(0, 80), icon: String(icon || '').slice(0, 8), kind: k, text: '', items: [], ...(X3()?.KINDS?.[k] ? X3().fresh(k) : {}), ...(/^#[0-9a-f]{6}$/i.test(String(color || '')) ? {color} : {})};
-        await save(p => { own(p, 'custom').push(c); const L = own(p, 'layout'); L.order = [...L.order.filter(k => k !== c.id), c.id]; L.hidden = L.hidden.filter(k => k !== c.id); if (group) { L.parent = obj(L.parent); L.parent[c.id] = group; } }, T('Cadre « {t} » ajouté', {t: c.title}));
+        const top = !group && arr(X3()?.TOP).includes(k), wide = arr(X3()?.WIDE).includes(k); // 📌 « À retenir » : en haut de la page ; 🗺 🗂 🎏… en pleine largeur
+        await save(p => { own(p, 'custom').push(c); const L = own(p, 'layout'); const rest = L.order.filter(x => x !== c.id); L.order = top ? [c.id, ...rest] : [...rest, c.id]; L.hidden = L.hidden.filter(x => x !== c.id); if (wide) { L.widths = obj(L.widths); L.widths[c.id] = '12'; } if (group) { L.parent = obj(L.parent); L.parent[c.id] = group; } }, T('Cadre « {t} » ajouté', {t: c.title}));
     }
     /** ⭐ un bloc de « Mes blocs » : il renvoie à sa définition (heritage-mes-blocs.js), ses morceaux prêts à remplir ; « ↶ Annuler » le retire */
     async function addMine(def, group = '') {

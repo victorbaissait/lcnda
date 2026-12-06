@@ -16,6 +16,8 @@
  *  La suite (carte, recherche enregistrée, extrait d'acte, grille des sources…) : heritage-blocs-communs2.js, branchée par add().
  *  Lots 3 et 4 (candidats, paroisses voisines, dépouillement, preuve, fichiers joints, bloc privé, carte mentale, sommaire…) :
  *  heritage-blocs-communs3.js et heritage-blocs-communs4.js (add({… NOPART}) : ces sortes-là jamais dans un bloc composé).
+ *  Lots 5 et 6 (temps qu'il faisait, ciel, carte ancienne, Sosa, quiz, vote, métier, prénoms, onglets, bandeau…) : heritage-blocs-communs5.js
+ *  et heritage-blocs-communs6.js (add({… GROUPS, ENQ_SECTIONS, WIDE, TOP}) : des rubriques en plus, pleine largeur, posé en haut).
  * API : window.LCNDA_EXT.blocsCommuns (= enqCadresPlus) = {KINDS, HOSTS, LIB, libFor(host), fits(kind, host), kindOf(kind, host),
  *       fresh, skeleton, body, report, bind, prep, reportCss, add}. Essais : tests/test-enquete-perso.js, tests/test-fiches-blocs-communs.js */
 (() => {
@@ -83,7 +85,13 @@
      * {KINDS, LIB, fresh(kind), skeleton(c), body(c, o, H, ref), bind(page, H, K), prep(list), reportCss} */
     const PLUGS = [];
     const plugOf = k => PLUGS.find(x => x.KINDS && x.KINDS[k]);
+    /* 🗂 d'autres rubriques (GROUPS, avant « Mise en page »), d'autres rubriques de l'enquête (ENQ_SECTIONS, après les siennes),
+     * les sortes posées en pleine largeur (WIDE) et celles posées en haut de la page (TOP, ex. 📌 À retenir) : lots 5 et 6 */
+    const ENQ_SECTIONS = [], WIDE = [], TOP = [], NOHEAD = []; // NOHEAD : imprimés sans titre (␣ espace, ✂ saut de page)
     function add(pl) {
+        arr(pl.GROUPS).forEach(g => { if (!GROUPS.some(x => x[0] === g[0])) GROUPS.splice(GROUPS.findIndex(x => x[0] === 'mise'), 0, g); });
+        arr(pl.ENQ_SECTIONS).forEach(g => { if (!ENQ_SECTIONS.some(x => x[0] === g[0])) ENQ_SECTIONS.push(g); });
+        WIDE.push(...arr(pl.WIDE)); TOP.push(...arr(pl.TOP)); NOHEAD.push(...arr(pl.NOHEAD));
         PLUGS.push(pl); Object.assign(KINDS, pl.KINDS || {}); LIB.push(...(pl.LIB || [])); Object.assign(HOSTS, pl.HOSTS || {}); Object.assign(GROUP, pl.GROUP || {}); Object.assign(ENQ_GROUP, pl.ENQ_GROUP || {}); Object.entries(pl.LABELS || {}).forEach(([h, v]) => { LABELS[h] = {...LABELS[h], ...v}; }); PART_KINDS.push(...Object.keys(pl.KINDS || {}).filter(k => !PART_KINDS.includes(k) && !arr(pl.NOPART).includes(k))); // NOPART : jamais dans un bloc composé (bloc privé, sommaire…)
         api.reportCss = reportCss + PLUGS.map(x => x.reportCss || '').join('');
     }
@@ -260,6 +268,7 @@
     function report(c, H) {
         if (c.kind === 'priv') return ''; // 🔐 un bloc privé n'est jamais imprimé ni exporté
         const o = {ro: true, plain: true};
+        if (NOHEAD.includes(c.kind)) return body(c, o, H);
         const head = `<h2>${esc(c.icon || kindOf(c.kind, H.host)[0])} ${esc(c.title || T(kindOf(c.kind, H.host)[1]))}</h2>`;
         if (c.kind === 'compose') return head + arr(c.parts).map(p => `<h3>${esc(p.icon || kindOf(p.kind, H.host)[0])} ${esc(p.title || T(kindOf(p.kind, H.host)[1]))}</h3>${KINDS[p.kind] ? body(p, o, H) : H.oldReport(p)}`).join('');
         return head + body(c, o, H);
@@ -450,7 +459,7 @@
 
     /** pour le rapport : les données à lire d'abord (recherche enregistrée, petit arbre, autre enquête…) */
     const prep = (list, H) => Promise.all(PLUGS.map(pl => (pl.prep ? pl.prep(arr(list), H).catch(() => null) : null)));
-    const api = {stripHtml, KINDS, HOSTS, LIB, TYPES, PART_KINDS, GROUPS, GROUP, ENQ_GROUP, groupsFor, libSearch, libSearchHtml, fits, libFor, fresh, skeleton, body, report, bind, reportCss, kindOf, add, prep};
+    const api = {stripHtml, KINDS, HOSTS, LIB, TYPES, PART_KINDS, GROUPS, GROUP, ENQ_GROUP, ENQ_SECTIONS, WIDE, TOP, NOHEAD, groupsFor, libSearch, libSearchHtml, fits, libFor, fresh, skeleton, body, report, bind, reportCss, kindOf, add, prep};
     ext.blocsCommuns = api;
     ext.enqCadresPlus = api; // le nom d'avant (heritage-enquete-perso.js)
 })();

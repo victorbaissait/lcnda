@@ -422,17 +422,20 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
         });
 
         /* ═════════ 15. 🧱 la bibliothèque commune des blocs riches (heritage-blocs-communs.js, heritage-blocs-communs2.js) ═════════ */
-        await t('🧱 bibliothèque commune : 🔍 recherche, rubriques ; les 47 sortes se créent dans le cadre commun, se remplissent (↶), se lisent en consultation, s’impriment', async () => {
+        await t('🧱 bibliothèque commune : 🔍 recherche, rubriques ; les 74 sortes se créent dans le cadre commun, se remplissent (↶), se lisent en consultation, s’impriment', async () => {
             const K21 = ['table', 'timeline', 'gallery', 'links', 'fields', 'counter', 'qa', 'compose', 'map', 'query', 'excerpt', 'grid', 'kanban', 'sched', 'mail', 'chrono', 'ptree', 'htree', 'inv', 'voice', 'sketch',
                 // 🧱 lots 3 et 4 (heritage-blocs-communs3.js / 4.js ; essais à part : tests/test-blocs-communs34.js)
                 'cands', 'parishes', 'depouil', 'dnam', 'epoque', 'press', 'proof', 'next', 'share', 'files', 'thread', 'priv', 'tags',
-                'route', 'addr', 'cadas', 'oral', 'photod', 'illeg', 'biblio', 'where2', 'mind', 'toc', 'conf', 'changes', 'cal'];
+                'route', 'addr', 'cadas', 'oral', 'photod', 'illeg', 'biblio', 'where2', 'mind', 'toc', 'conf', 'changes', 'cal',
+                // 🧱 lots 5 et 6 (heritage-blocs-communs5.js / 6.js ; essais à part : tests/test-blocs-communs56.js)
+                'meteo', 'sky', 'placeold', 'money', 'oldmap', 'house', 'same', 'goods', 'gloss', 'vote', 'pin', 'read',
+                'trade', 'cost', 'names', 'pop', 'travel', 'sign', 'lang', 'thatday', 'commons', 'missing', 'tabs', 'more', 'space', 'pbreak', 'banner'];
             const keep = await perso(ID.inv2);
             await openInv(ID.inv2); await organise();
             await p.click('.enq-orgbar [data-enq-add]'); await p.waitForSelector('dialog.enq-lib[open] [data-blk-lib-q]');
             const lib = await p.evaluate(() => { const d = document.querySelector('dialog.enq-lib[open]'); return {x: [...d.querySelectorAll('[data-enq-lib-xkind]')].map(b => [b.dataset.enqLibXkind, b.closest('[data-blk-lib-grp]')?.dataset.blkLibGrp]), grps: [...d.querySelectorAll('[data-blk-lib-grp]')].map(x => x.dataset.blkLibGrp)}; });
-            assert.deepStrictEqual(lib.x.map(x => x[0]).sort(), [...K21].sort(), 'les 47 sortes, une fois chacune');
-            assert.ok(lib.x.every(([, g]) => ['person', 'search', 'organize', 'conclude'].includes(g)), 'rangées dans les rubriques de l’enquête : ' + JSON.stringify(lib.x));
+            assert.deepStrictEqual(lib.x.map(x => x[0]).sort(), [...K21].sort(), 'les 74 sortes, une fois chacune');
+            assert.ok(lib.x.every(([, g]) => ['person', 'search', 'organize', 'conclude', 'epoque', 'share'].includes(g)), 'rangées dans les rubriques de l’enquête (et, lots 5 et 6, « Le lieu et l’époque », « Raconter et mettre en page ») : ' + JSON.stringify(lib.x));
             assert.deepStrictEqual(lib.grps.filter(g => ['person', 'search', 'organize', 'conclude', 'fiches'].includes(g)), ['person', 'search', 'organize', 'conclude', 'fiches'], 'les rubriques de toujours, d’abord et dans l’ordre');
             const shown = () => p.evaluate(() => { const d = document.querySelector('dialog.enq-lib[open]'); return {cards: [...d.querySelectorAll('[data-blk-lib-card]')].filter(x => !x.hidden).map(x => x.dataset.enqLibXkind || x.textContent.trim().slice(0, 20)), none: !d.querySelector('[data-blk-lib-none]').hidden}; });
             await p.fill('dialog.enq-lib [data-blk-lib-q]', 'kanban'); let v = await shown(); assert.deepStrictEqual(v.cards, ['kanban']);
@@ -443,7 +446,7 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid]);`], {
             await closeDialogs();
             for (const k of K21) { await p.click('.enq-orgbar [data-enq-add]'); await p.waitForSelector('dialog.enq-lib[open]'); await act(`dialog.enq-lib [data-enq-lib-xkind="${k}"]`); }
             let pp = await perso(ID.inv2);
-            assert.deepStrictEqual(pp.custom.map(c => c.kind).filter(k => K21.includes(k)), K21);
+            assert.deepStrictEqual(pp.custom.map(c => c.kind).filter(k => K21.includes(k)), K21, 'créées : ' + pp.custom.map(c => c.kind).join(','));
             await done();
             const mine = pp.custom.filter(c => K21.includes(c.kind));
             const frames = await p.evaluate(ids => ids.map(id => { const b = document.querySelector(`[data-enq-blk="${id}"]`), f = b?.querySelector('.enq-frame') || (b?.classList.contains('enq-frame') ? b : null); if (!f) return null; const s = getComputedStyle(f); return {bw: parseFloat(s.borderTopWidth), r: s.borderTopLeftRadius, sh: s.boxShadow !== 'none', nested: f.querySelectorAll('.enq-frame').length}; }), mine.map(c => c.id));

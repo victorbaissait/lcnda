@@ -116,7 +116,7 @@ echo json_encode($ids + ['inv' => $inv, 'inv2' => $inv2, 'media' => $mid, 'sourc
         await t('📚 bibliothèque : quatre rubriques + « Comme dans les fiches » ; les 20 blocs s’ajoutent un à un et s’affichent', async () => {
             await openInv(ID.inv); await library();
             const secs = await p.$$eval('dialog.enq-lib [data-enq-lib-sec]', l => l.map(x => x.dataset.enqLibSec));
-            assert.deepStrictEqual(secs, ['person', 'search', 'organize', 'conclude', 'fiches']);
+            assert.deepStrictEqual(secs, ['person', 'search', 'organize', 'conclude', 'epoque', 'share', 'fiches'], 'les quatre de toujours d’abord, puis (blocs communs, lots 5 et 6) « Le lieu et l’époque », « Raconter et mettre en page »');
             const h3 = await p.$$eval('dialog.enq-lib h3', l => l.map(x => x.textContent));
             assert.ok(['Sur la personne', 'Pour chercher', 'Pour s’organiser', 'Pour conclure', 'Tes propres cadres'].every(x => h3.includes(x)), h3.join('|'));
             await closeDialogs();

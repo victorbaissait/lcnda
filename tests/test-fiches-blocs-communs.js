@@ -27,8 +27,11 @@ const t = async (name, fn) => { if (process.env.FBC_ONLY && !new RegExp(process.
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const SHARED = ['table', 'fields', 'qa', 'compose', 'map', 'query', 'excerpt', 'grid', 'ptree', 'htree', 'inv', 'voice', 'sketch',
     // 🧱 lots 3 et 4 (heritage-blocs-communs3.js / 4.js ; essais à part : tests/test-blocs-communs34.js)
-    'epoque', 'press', 'datecalc', 'share', 'files', 'thread', 'priv', 'tags', 'route', 'addr', 'cadas', 'oral', 'photod', 'biblio', 'where2', 'mind', 'toc', 'changes'];
-const ENQ_ONLY = ['timeline', 'gallery', 'links', 'counter', 'kanban', 'sched', 'mail', 'chrono', 'list', 'cands', 'parishes', 'depouil', 'dnam', 'proof', 'next', 'illeg', 'conf', 'cal'];
+    'epoque', 'press', 'datecalc', 'share', 'files', 'thread', 'priv', 'tags', 'route', 'addr', 'cadas', 'oral', 'photod', 'biblio', 'where2', 'mind', 'toc', 'changes',
+    // 🧱 lots 5 et 6 (heritage-blocs-communs5.js / 6.js ; essais à part : tests/test-blocs-communs56.js)
+    'meteo', 'sky', 'placeold', 'money', 'oldmap', 'house', 'same', 'sosa', 'goods', 'gloss', 'ba', 'tour', 'quiz', 'pin', 'read',
+    'trade', 'cost', 'names', 'pop', 'travel', 'sign', 'lang', 'thatday', 'commons', 'missing', 'tabs', 'more', 'space', 'pbreak', 'banner'];
+const ENQ_ONLY = ['timeline', 'gallery', 'links', 'counter', 'kanban', 'sched', 'mail', 'chrono', 'list', 'cands', 'parishes', 'depouil', 'dnam', 'proof', 'next', 'illeg', 'conf', 'cal', 'vote'];
 const HABITUELS = ['text', 'images', 'people', 'dates', 'quote', 'links', 'divider', 'screen', 'diagram', 'widget', 'photomap', 'auto', 'basket', 'data'];
 
 (async () => {
@@ -144,7 +147,7 @@ echo json_encode(topic_kits_kiosk($pdo, $blocks), JSON_UNESCAPED_UNICODE);`));
 
         /* ═════════ 3. « ＋ Ajouter un bloc » ═════════ */
         const openAdd = async () => { await openSheet(SID, true); await p.click('[data-fi-add]'); await p.waitForSelector('dialog[open] [data-blk-lib-q]'); };
-        await t('« ＋ Ajouter un bloc » : les 14 de toujours d’abord, dans leur ordre ; puis Organiser, Montrer, Sourcer, Débattre, Relier, Mise en page', async () => {
+        await t('« ＋ Ajouter un bloc » : les 14 de toujours d’abord, dans leur ordre ; puis Organiser, Montrer, Sourcer, Débattre, Relier, Le lieu et l’époque, La famille, Raconter et partager, Mise en page', async () => {
             await openAdd();
             const r = await p.evaluate(() => { const d = document.querySelector('dialog[open]');
                 return {all: [...d.querySelectorAll('input[name=kind]')].map(x => x.value), first: [...d.querySelectorAll('[data-blk-lib-grp]')][0]?.dataset.blkLibGrp, firstTitle: d.querySelector('[data-blk-lib-grp] summary')?.textContent.trim(),
@@ -152,7 +155,7 @@ echo json_encode(topic_kits_kiosk($pdo, $blocks), JSON_UNESCAPED_UNICODE);`));
                     open: [...d.querySelectorAll('details[data-blk-lib-grp]')].every(x => x.open)}; });
             assert.deepStrictEqual(r.all.slice(0, 14), HABITUELS, 'les 14 tuiles de toujours, dans l’ordre');
             assert.deepStrictEqual(r.habituels, HABITUELS); assert.strictEqual(r.first, 'habituels'); assert.match(r.firstTitle, /Les blocs habituels/); assert.strictEqual(r.checked, 'text');
-            assert.deepStrictEqual(r.grps, ['habituels', 'mesblocs', 'organiser', 'montrer', 'sourcer', 'debattre', 'relier', 'mise'], '⭐ Mes blocs juste après les blocs habituels'); assert.ok(r.open, 'rubriques ouvertes au départ');
+            assert.deepStrictEqual(r.grps, ['habituels', 'mesblocs', 'organiser', 'montrer', 'sourcer', 'debattre', 'relier', 'epoque', 'famille', 'raconter', 'mise'], '⭐ Mes blocs juste après les blocs habituels'); assert.ok(r.open, 'rubriques ouvertes au départ');
             assert.deepStrictEqual(r.all.slice(14).map(x => x.replace(/^kit:/, '')).sort(), [...SHARED].sort(), 'les sortes partagées, une fois chacune');
             for (const k of ENQ_ONLY) assert.ok(!r.all.includes('kit:' + k), `« ${k} » n’est pas proposé dans une fiche`);
             const htree = await p.textContent('dialog[open] [data-fi-kind="kit:htree"]'); assert.match(htree, /Débat \/ hypothèses/, 'dans une fiche : « Débat / hypothèses »');
@@ -201,9 +204,9 @@ echo json_encode(topic_kits_kiosk($pdo, $blocks), JSON_UNESCAPED_UNICODE);`));
             await toastUndo('ajouté');
             assert.strictEqual((await kits(SID)).length, 0, '↶ : retiré'); assert.strictEqual(confirms, 0, 'jamais de confirm()');
         });
-        await t('les sortes partagées (13, puis 18 des lots 3 et 4) se créent dans une fiche, chacune dans le cadre commun (un trait, coins carrés, l’ombre)', async () => {
+        await t('les sortes partagées (13, puis 18 des lots 3 et 4, 30 des lots 5 et 6) se créent dans une fiche, chacune dans le cadre commun (un trait, coins carrés, l’ombre)', async () => {
             for (const k of SHARED) await addKit(k);
-            const k = await kits(SID); assert.deepStrictEqual(k.map(b => b.kit.kind), SHARED);
+            const k = await kits(SID); assert.deepStrictEqual(k.map(b => b.kit.kind), ['pin', ...SHARED.filter(x => x !== 'pin')], '📌 « À retenir » (lot 5) se pose en haut de la fiche, les autres en bas');
             const r = await p.evaluate(() => [...document.querySelectorAll('#workspace .h-fi-block')].filter(b => b.querySelector('.h-fi-kit')).map(b => { const s = getComputedStyle(b); return {bw: s.borderTopWidth, radius: s.borderTopLeftRadius, shadow: s.boxShadow !== 'none', head: !!b.querySelector('.card-head h3, .card-head')}; }));
             assert.strictEqual(r.length, SHARED.length);
             for (const x of r) { assert.ok(parseFloat(x.bw) >= 1, JSON.stringify(x)); assert.strictEqual(x.radius, '0px'); assert.ok(x.shadow, 'l’ombre décalée'); assert.ok(x.head); }
